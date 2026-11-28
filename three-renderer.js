@@ -21950,6 +21950,331 @@ const ThreeRenderer = (function () {
         clips.castMagic = clips.cast; clips.castHeal = clips.castSupport; clips.castAOE = clips.cast;
         return clips;
     }
+    /* 🚪 THE GOD OF DOORS (2026-11-28, thread "Design the god of doors"; mondo: "god of doors ... an archway for their legs, a door body
+       with a portal, keys for arms, and 2 opposite facing floating heads ... as impressive looking as the demiurge with separate
+       animated parts"; "I want him to throw his keys"; race key `janus`: his note the same day, "The Janitor is Janus ... god of
+       gates, transitions, beginnings and endings"). ONE file (Assets/characters/races/janus/male/janus.glb, put together from ten
+       Meshy parts by project files door-god/tools/assemble.py). No bones: every part is a node with its pivot where it turns:
+       ewDgAll > ewDgLegL / ewDgLegR (half the archway each, pivot = the hip up by the keystone: rw x < 0 swings the foot forward,
+       rw z + spreads L, - spreads R), ewDgKeystone, ewDgBody (the door frame, pivot = its foot: rw x > 0 tips it forward) >
+       ewDgFrame, ewDgPortal / ewDgPortalB (the portal's sheets), ewDgLeafL / R (the door leaves, hinge = local Y), ewDgKeyL / R
+       (the key arms float free: pivot = the bow, the shaft runs along local +X, r x turns the key in a lock), ewDgBan0..3 > ..b
+       > ..c (the banners, three pieces each), ewDgTop > ewDgHeads (turns about Y: which face leads) > ewDgHeadO (eyes lit),
+       ewDgHeadC (eyes shut); ewDgHalo; ewDgOrbit > ewDgDoor0..6 (the tiny doors; 6 = the finisher's). Metres, front +Z, its left = +X.
+       A clip is keyframes on those nodes (_abClip). WHAT A CLIP DOES NOT OWN: the heads' turn, the leaves and the portal. They
+       follow THE FACE THAT LEADS (_jnTick, after the mixer): the unit's `dgFaceClosed` status (battle.js TWO FACES), or the face of
+       the spell clip that is playing (_JN_CLIP_FACE), so the heads turn as the cast begins, on the host and on the guest alike.
+       A clip steers them through the made-up node ewDgCtl: its p = [gate, turn, power]: gate -1 … 1 pulls the leaves open (-) or
+       shut (+) whatever the face, turn = extra half turns of the heads, power 0 … 1 = the portal blazes.
+       The spell rows name their clips with `animSlot` (dgKey, dgSlam, dgRevolve, dgBolt, dgDoors, dgNoExit, dgOpening, dgLockdown).
+       ThreeRenderer.dgPose(slot, dur, pose) adds or replaces a slot for every one built after it. */
+    var _JN_NODES = ['ewDgAll', 'ewDgLegL', 'ewDgLegR', 'ewDgKeystone', 'ewDgBody', 'ewDgKeyL', 'ewDgKeyR', 'ewDgTop', 'ewDgHeadO', 'ewDgHeadC',
+        'ewDgHalo', 'ewDgOrbit', 'ewDgCtl'];
+    (function () { var i; for (i = 0; i < 4; i++) _JN_NODES.push('ewDgBan' + i, 'ewDgBan' + i + 'b', 'ewDgBan' + i + 'c'); for (i = 0; i < 7; i++) _JN_NODES.push('ewDgDoor' + i); })();
+    var _JN_CLIP_FACE = { dgKey: 0, dgRevolve: 0, dgDoors: 0, dgOpening: 0, dgSlam: 1, dgBolt: 1, dgNoExit: 1, dgLockdown: 1 };   // 0 = the Open face, 1 = the Closed
+    var _JN_LEAF = 112 * Math.PI / 180, _JN_RAISE = 38 * Math.PI / 180;
+    var _jnS = _vrS, _jnB = _vrBump, _jnSin = _abSin;
+    /* what always lives: the banners sway (three pieces, each a beat behind the one above; `wind` leans them back), the tiny
+       doors circle (`orbit` = sixths of a turn over the clip), the halo turns (`halo` = quarter turns), the keystone bobs and
+       glints, the two heads ride apart and together. o.spread 0 … 1 throws the ring of doors wide. */
+    function _jnLive(P, u, o) {
+        o = o || {};
+        var amp = o.amp == null ? 0.07 : o.amp, hz = o.hz || 2, wind = o.wind || 0, i;
+        for (i = 0; i < 4; i++) {
+            var ph = i * 0.23, sd = i % 2 ? -1 : 1, n = 'ewDgBan' + i;
+            P[n] = { r: [wind * 0.5 + amp * _jnSin(u, hz, ph), 0, 0.3 * amp * sd * _jnSin(u, hz, ph + 0.2)] };
+            P[n + 'b'] = { r: [wind * 0.35 + amp * 1.3 * _jnSin(u, hz, ph - 0.13), 0, 0] };
+            P[n + 'c'] = { r: [wind * 0.35 + amp * 1.7 * _jnSin(u, hz, ph - 0.26), 0, 0] };
+        }
+        var sp = o.spread || 0;
+        if (!P.ewDgOrbit) P.ewDgOrbit = { r: [0, u * (o.orbit == null ? 2 : o.orbit) * Math.PI / 3, 0], s: 1 + 1.6 * sp };
+        for (i = 0; i < 6; i++) if (!P['ewDgDoor' + i]) P['ewDgDoor' + i] = { p: [0, 0.025 * _jnSin(u, hz, i / 6), 0], r: [0, 0.35 * _jnSin(u, 1, i / 6), 0] };
+        if (!P.ewDgHalo) P.ewDgHalo = { r: [0, 0, u * (o.halo == null ? 1 : o.halo) * Math.PI / 2], s: 1 + 0.12 * (o.flare || 0) };
+        if (!P.ewDgKeystone) P.ewDgKeystone = { p: [0, 0.022 * _jnSin(u, hz, 0.3), 0], r: [0, 0, 0.12 * _jnSin(u, 1)], s: 1 + 0.05 * _jnSin(u, hz * 2) + 0.35 * (o.flare || 0) };
+        if (!P.ewDgHeadO) P.ewDgHeadO = { p: [0, 0.012 * _jnSin(u, hz, 0.3), 0], rw: [0.03 * _jnSin(u, 1, 0.1), 0, 0] };
+        if (!P.ewDgHeadC) P.ewDgHeadC = { p: [0, -0.012 * _jnSin(u, hz, 0.3), 0], rw: [-0.03 * _jnSin(u, 1, 0.1), 0, 0] };
+        return P;
+    }
+    /* a key arm: side 1 = his left (ewDgKeyL), -1 = his right. raise (radians up from its rest slope, in the frontal plane), fwd
+       (0 … 1 = a quarter turn round to point ahead), twist (the key turned about its own shaft), p (an offset in the body's frame) */
+    function _jnKey(P, side, o) {
+        o = o || {};
+        P[side > 0 ? 'ewDgKeyL' : 'ewDgKeyR'] = { p: o.p || [0, 0, 0], rw: [0, -side * (o.fwd || 0) * Math.PI / 2, side * (o.raise || 0)], r: [o.twist || 0, 0, 0], s: o.s == null ? 1 : o.s };
+        return P;
+    }
+    function _jnLegs(P, o) {
+        o = o || {};
+        P.ewDgLegL = { p: [o.gap || 0, o.liftL || 0, 0], rw: [-(o.swingL || 0), 0, (o.spread || 0) + (o.spreadL || 0)] };
+        P.ewDgLegR = { p: [-(o.gap || 0), o.liftR || 0, 0], rw: [-(o.swingR || 0), 0, -(o.spread || 0) - (o.spreadR || 0)] };
+        return P;
+    }
+    var _JN_POSES = {
+        /* idle (6 s): every piece rides its own beat, so the whole of him breathes: the body floats over the arch, the gap at the
+           keystone opens and shuts, the keys hang and tick like pendulums, the heads drift, the ring of doors goes round */
+        idle: [6.0, function (u) {
+            var br = _jnSin(u, 2);
+            var P = { ewDgBody: { p: [0, 0.035 * br, 0], rw: [0.012 * _jnSin(u, 1), 0.03 * _jnSin(u, 1, 0.2), 0.01 * _jnSin(u, 1, 0.4)] },
+                ewDgTop: { p: [0, 0.02 * _jnSin(u, 2, 0.15), 0] } };
+            _jnLegs(P, { gap: 0.008 * (1 + _jnSin(u, 2, 0.5)), spread: 0.006 * (1 + _jnSin(u, 2, 0.5)) });
+            _jnKey(P, 1, { raise: 0.07 * _jnSin(u, 3), twist: 0.3 * _jnSin(u, 1, 0.1), p: [0, 0.03 * _jnSin(u, 2, 0.4), 0] });
+            _jnKey(P, -1, { raise: 0.07 * _jnSin(u, 3, 0.5), twist: 0.3 * _jnSin(u, 1, 0.6), p: [0, 0.03 * _jnSin(u, 2, 0.9), 0] });
+            return _jnLive(P, u, { amp: 0.06, hz: 2 });
+        }],
+        /* walk (1.5 s loop): the archway comes apart at the keystone and the two halves stride as stone legs; the body rocks over
+           the leg that stands, the keys swing against the stride, the banners stream */
+        walk: [1.5, function (u) {
+            var s = Math.sin(u * Math.PI * 2), c = Math.cos(u * Math.PI * 2);
+            var P = { ewDgBody: { p: [0.03 * s, -0.04 * Math.abs(c) + 0.02, 0], rw: [0.06, 0.05 * s, -0.05 * s] }, ewDgTop: { p: [0, 0.03 * Math.abs(s), 0], rw: [0, 0, 0.04 * s] },
+                ewDgKeystone: { p: [0, 0.03 * Math.abs(c), 0], r: [0, 0, 0.3 * s], s: 1 } };
+            _jnLegs(P, { gap: 0.03, swingL: 0.3 * s, swingR: -0.3 * s, liftL: 0.11 * Math.max(0, c), liftR: 0.11 * Math.max(0, -c) });
+            _jnKey(P, 1, { fwd: -0.16 * s, raise: 0.08 * c, twist: 0.2 * s });
+            _jnKey(P, -1, { fwd: 0.16 * s, raise: -0.08 * c, twist: -0.2 * s });
+            return _jnLive(P, u, { amp: 0.1, hz: 2, wind: 0.3, orbit: 2 });
+        }],
+        /* the jab (basic attack / melee cast, 1.0 s, lands at 0.48): the right key draws back and stabs teeth first */
+        castMelee: [1.0, function (u) {
+            var back = _jnB(u, 0.0, 0.26, 0.4), go = _jnS(u, 0.36, 0.48) * (1 - _jnS(u, 0.62, 0.92));
+            var P = { ewDgBody: { p: [0, 0.03 * back, -0.08 * back + 0.14 * go], rw: [-0.08 * back + 0.16 * go, 0.25 * back - 0.3 * go, 0] } };
+            _jnLegs(P, { swingR: 0.18 * go, liftR: 0.03 * _jnB(u, 0.36, 0.42, 0.5) });
+            _jnKey(P, -1, { fwd: -0.35 * back + go, raise: 0.3 * back + _JN_RAISE * go, p: [0.1 * go, -0.25 * go, -0.2 * back + 0.75 * go], twist: 0.6 * _jnB(u, 0.48, 0.55, 0.7) });
+            _jnKey(P, 1, { fwd: -0.3 * go, raise: 0.25 * go });
+            return _jnLive(P, u, { amp: 0.1, hz: 3, wind: 0.25 * go });
+        }],
+        /* the cast (1.3 s, lets go at 0.55): he rises off the arch, both keys lift high and wide, the halo and the ring quicken */
+        cast: [1.3, function (u) {
+            var up = _jnS(u, 0.05, 0.4) * (1 - _jnS(u, 0.62, 0.95)), snap = _jnB(u, 0.5, 0.56, 0.75);
+            var P = { ewDgBody: { p: [0, 0.2 * up - 0.06 * snap, 0], rw: [-0.1 * up + 0.2 * snap, 0, 0] }, ewDgTop: { p: [0, 0.1 * up, 0] },
+                ewDgCtl: { p: [0, 0, up] } };
+            _jnLegs(P, { spread: 0.06 * up, gap: 0.03 * up });
+            _jnKey(P, 1, { raise: 1.5 * up - 0.5 * snap, fwd: 0.5 * snap, twist: 1.5 * up });
+            _jnKey(P, -1, { raise: 1.5 * up - 0.5 * snap, fwd: 0.5 * snap, twist: -1.5 * up });
+            return _jnLive(P, u, { amp: 0.12, hz: 3, wind: -0.2 * up, orbit: 6, halo: 4, flare: up, spread: 0.2 * up });
+        }],
+        /* the blessing (support / heal, 1.3 s): the keys cross before the portal and he bows over them */
+        castSupport: [1.3, function (u) {
+            var a = _jnS(u, 0.08, 0.42) * (1 - _jnS(u, 0.68, 0.96));
+            var P = { ewDgBody: { p: [0, 0.05 * a, 0], rw: [0.16 * a, 0, 0] }, ewDgTop: { rw: [0.15 * a, 0, 0] }, ewDgCtl: { p: [0, 0, 0.7 * a] } };
+            _jnLegs(P, {});
+            _jnKey(P, 1, { fwd: 0.95 * a, raise: 0.25 * a, p: [-0.35 * a, 0, 0.1 * a], twist: 0.8 * a });
+            _jnKey(P, -1, { fwd: 0.95 * a, raise: 0.25 * a, p: [0.35 * a, 0, 0.1 * a], twist: -0.8 * a });
+            return _jnLive(P, u, { amp: 0.08, hz: 2, flare: 0.6 * a, halo: 2 });
+        }],
+        /* hit (0.7 s): every piece is knocked outward from the blow, the gaps flash wide, he snaps back together; the heads rattle last */
+        hit: [0.7, function (u) {
+            var e = _jnB(u, 0.0, 0.14, 0.62), rat = _jnB(u, 0.3, 0.5, 0.98) * _jnSin(u, 7);
+            var P = { ewDgBody: { p: [0, 0.1 * e, -0.14 * e], rw: [-0.16 * e, 0.05 * rat, 0.04 * rat] }, ewDgTop: { p: [0, 0.16 * e, -0.05 * e], rw: [-0.1 * e, 0, 0] },
+                ewDgHeadO: { p: [0, 0, 0.1 * e], rw: [0.1 * rat, 0.25 * rat, 0] }, ewDgHeadC: { p: [0, 0, -0.1 * e], rw: [-0.1 * rat, -0.25 * rat, 0] },
+                ewDgKeystone: { p: [0, -0.12 * e, 0.1 * e], r: [0, 0, 2.2 * e], s: 1 + 0.4 * e } };
+            _jnLegs(P, { gap: 0.09 * e, spread: 0.1 * e });
+            _jnKey(P, 1, { raise: 0.55 * e, p: [0.28 * e, 0.05 * e, -0.1 * e], twist: 1.6 * e });
+            _jnKey(P, -1, { raise: 0.55 * e, p: [-0.28 * e, 0.05 * e, -0.1 * e], twist: -1.6 * e });
+            return _jnLive(P, u, { amp: 0.16, hz: 3, wind: 0.5 * e, spread: 0.45 * e });
+        }],
+        /* death (3.2 s, held): the keys drop first, then the heads sink with the halo and roll apart on the floor, the ring of doors
+           scatters, the legs fall away from each other, the keystone drops, and the door frame is left standing alone, dark */
+        death: [3.2, function (u) {
+            var k = _jnS(u, 0.06, 0.3), kb = _jnB(u, 0.3, 0.34, 0.4), hd = _jnS(u, 0.24, 0.6), lg = _jnS(u, 0.42, 0.74), lgb = _jnB(u, 0.74, 0.78, 0.85);
+            var st = _jnS(u, 0.5, 0.7), stb = _jnB(u, 0.7, 0.74, 0.8), fin = _jnS(u, 0.82, 0.98);
+            var P = { ewDgBody: { p: [0, -1.44 * st + 0.04 * stb, 0], rw: [-0.13 * fin, 0, 0.05 * fin] },
+                ewDgTop: { p: [0, -1.5 * hd * hd, 0.35 * hd], rw: [0.4 * hd, 0, 0] },
+                ewDgHeadO: { p: [0.25 * hd, -0.05 * hd, 0.3 * hd], rw: [1.3 * hd, 0, 0.5 * hd] }, ewDgHeadC: { p: [-0.3 * hd, -0.05 * hd, -0.25 * hd], rw: [-1.4 * hd, 0, -0.6 * hd] },
+                ewDgHalo: { p: [0, -0.1 * hd, -0.2 * hd], r: [1.45 * hd, 0, u * 3], s: 1 },
+                ewDgOrbit: { r: [0, u * 9, 0], s: 1 + 2.4 * _jnS(u, 0.2, 0.5) },
+                ewDgKeystone: { p: [0, -1.05 * _jnS(u, 0.4, 0.62) + 0.06 * _jnB(u, 0.62, 0.66, 0.72), 0.3 * _jnS(u, 0.4, 0.7)], r: [1.2 * lg, 0, 3 * lg], s: 1 },
+                ewDgCtl: { p: [0, 0, 0] } };
+            for (var i = 0; i < 6; i++) P['ewDgDoor' + i] = { s: 1 - 0.999 * _jnS(u, 0.36, 0.55), r: [u * 6, u * 4, 0] };
+            _jnLegs(P, {});
+            P.ewDgLegL = { p: [0.3 * lg, -1.14 * lg * lg + 0.05 * lgb, 0], rw: [0, 0, 1.5 * lg] };
+            P.ewDgLegR = { p: [-0.3 * lg, -1.14 * lg * lg + 0.05 * lgb, 0.1 * lg], rw: [0.12 * lg, 0, -1.5 * lg] };
+            _jnKey(P, 1, { raise: -0.9 * k, p: [0.2 * k, -0.95 * k * k + 0.06 * kb - 1.3 * st, 0.3 * k], twist: 2.5 * k });
+            _jnKey(P, -1, { raise: 0.66 * k, p: [-0.3 * k, -0.6 * k * k + 0.06 * kb - 1.65 * st, 0.45 * k], twist: -4 * k });
+            return _jnLive(P, u, { amp: 0.1 * (1 - st), hz: 4, wind: -0.3 * st });
+        }],
+        /* 🗝 SKELETON KEY (1.4 s, bites at 0.56, turns at 0.66): the left key draws back, drives in teeth first, then rolls a quarter turn */
+        dgKey: [1.4, function (u) {
+            var back = _jnB(u, 0.0, 0.2, 0.34), go = _jnS(u, 0.3, 0.4) * (1 - _jnS(u, 0.74, 0.96)), turn = _jnS(u, 0.44, 0.5) * (1 - _jnS(u, 0.78, 0.92)), click = _jnB(u, 0.47, 0.5, 0.56);
+            var P = { ewDgBody: { p: [0, 0.03 * back - 0.03 * click, -0.1 * back + 0.2 * go], rw: [-0.08 * back + 0.2 * go, -0.28 * back + 0.34 * go, 0.05 * click] },
+                ewDgCtl: { p: [0, 0, 0.6 * turn] } };
+            _jnLegs(P, { swingL: 0.2 * go, liftL: 0.04 * _jnB(u, 0.3, 0.36, 0.42), gap: 0.02 * go });
+            _jnKey(P, 1, { fwd: -0.4 * back + go, raise: 0.35 * back + _JN_RAISE * go, p: [-0.12 * go, -0.3 * go, -0.25 * back + 0.85 * go], twist: Math.PI / 2 * turn });
+            _jnKey(P, -1, { fwd: -0.35 * go, raise: 0.4 * go, twist: -0.4 * go });
+            return _jnLive(P, u, { amp: 0.1, hz: 3, wind: 0.3 * go, flare: 0.5 * click });
+        }],
+        /* 🚪 SLAM (1.6 s, lands at 0.5): he rears back on his legs with the leaves held wide, then the whole door pitches forward and
+           the leaves clap shut on the target */
+        dgSlam: [1.6, function (u) {
+            var rear = _jnS(u, 0.04, 0.34) * (1 - _jnS(u, 0.42, 0.5)), down = _jnS(u, 0.42, 0.5) * (1 - _jnS(u, 0.68, 0.95)), jolt = _jnB(u, 0.49, 0.52, 0.6);
+            var P = { ewDgBody: { p: [0, 0.22 * rear - 0.3 * down + 0.05 * jolt, -0.2 * rear + 0.55 * down], rw: [-0.38 * rear + 0.95 * down, 0, 0] },
+                ewDgTop: { p: [0, 0.05 * rear, 0], rw: [-0.2 * rear + 0.3 * down, 0, 0] },
+                ewDgCtl: { p: [-1 + _jnS(u, 0.46, 0.5) * 2, 0, rear] } };
+            _jnLegs(P, { spread: 0.1 * rear + 0.05 * down, swingL: -0.1 * rear + 0.12 * down, swingR: -0.1 * rear + 0.12 * down, gap: 0.04 * rear });
+            _jnKey(P, 1, { raise: 1.1 * rear + 0.3 * down, fwd: -0.5 * rear - 0.2 * down, twist: 0.8 * rear });
+            _jnKey(P, -1, { raise: 1.1 * rear + 0.3 * down, fwd: -0.5 * rear - 0.2 * down, twist: -0.8 * rear });
+            return _jnLive(P, u, { amp: 0.12, hz: 3, wind: -0.5 * rear + 0.7 * down, spread: 0.3 * jolt });
+        }],
+        /* 🌀 REVOLVING DOOR (1.5 s, trades at 0.5): the legs set wide, the door body goes round one whole turn on its axis, the keys
+           flung out level, the banners out flat */
+        dgRevolve: [1.5, function (u) {
+            var a = _jnS(u, 0.04, 0.22) * (1 - _jnS(u, 0.72, 0.96)), sp = _jnS(u, 0.16, 0.74);
+            var P = { ewDgBody: { p: [0, 0.14 * a, 0], rw: [0, sp * Math.PI * 2, 0] }, ewDgTop: { p: [0, 0.08 * a, 0] },
+                ewDgKeystone: { r: [0, 0, -sp * Math.PI * 4], p: [0, 0.05 * a, 0], s: 1 + 0.3 * a }, ewDgCtl: { p: [0, 0, a] } };
+            _jnLegs(P, { spread: 0.12 * a, gap: 0.04 * a });
+            _jnKey(P, 1, { raise: _JN_RAISE * a, p: [0.18 * a, 0, 0], twist: sp * Math.PI * 2 });
+            _jnKey(P, -1, { raise: _JN_RAISE * a, p: [-0.18 * a, 0, 0], twist: -sp * Math.PI * 2 });
+            return _jnLive(P, u, { amp: 0.05, hz: 4, wind: 0.9 * a, orbit: 12, halo: 4, spread: 0.3 * a });
+        }],
+        /* 🔒 DEADBOLT (1.6 s, the key leaves the hand at 0.34): he winds the right key up over his shoulder and THROWS it. It spins
+           away end over end, is gone while the bolt flies (the effect carries it), and comes spinning home to hang at his side */
+        dgBolt: [1.6, function (u) {
+            var wind = _jnS(u, 0.02, 0.26) * (1 - _jnS(u, 0.3, 0.36)), fl = _jnS(u, 0.32, 0.5), gone = _jnS(u, 0.44, 0.5) * (1 - _jnS(u, 0.78, 0.84)), home = _jnS(u, 0.8, 0.97);
+            var out = fl * (1 - home), thr = _jnB(u, 0.3, 0.38, 0.6);
+            var P = { ewDgBody: { p: [0, 0.05 * wind, -0.1 * wind + 0.16 * thr], rw: [-0.1 * wind + 0.22 * thr, 0.4 * wind - 0.45 * thr, 0] } };
+            _jnLegs(P, { swingR: -0.12 * wind + 0.2 * thr, swingL: 0.08 * wind });
+            _jnKey(P, -1, { raise: 1.35 * wind + _JN_RAISE * out, fwd: -0.5 * wind + out, p: [0.3 * out, 0.25 * wind - 0.2 * out, -0.3 * wind + 3.4 * out],
+                twist: 0, s: 1 - 0.999 * gone });
+            P.ewDgKeyR.r = [0, 0, -(fl * 5 + home * 3) * Math.PI * 2];   // end over end
+            _jnKey(P, 1, { raise: 0.5 * thr, fwd: -0.4 * thr });
+            return _jnLive(P, u, { amp: 0.1, hz: 3, wind: 0.4 * thr });
+        }],
+        /* 🚪🚪 DOOR TO DOOR (1.5 s, the doors stand at 0.55): both keys lift and part like a conductor's hands, two tiny doors leave
+           the ring, fly out ahead and grow as they go */
+        dgDoors: [1.5, function (u) {
+            var a = _jnS(u, 0.05, 0.3) * (1 - _jnS(u, 0.7, 0.95)), fly = _jnS(u, 0.3, 0.55), back = _jnS(u, 0.86, 0.98), gone = _jnS(u, 0.5, 0.56) * (1 - _jnS(u, 0.84, 0.88));
+            var P = { ewDgBody: { p: [0, 0.12 * a, 0], rw: [-0.08 * a, 0, 0] }, ewDgTop: { p: [0, 0.08 * a, 0] }, ewDgCtl: { p: [0, 0, a] },
+                ewDgOrbit: { r: [0, 0, 0], s: 1 } };
+            var f = fly * (1 - back);
+            P.ewDgDoor0 = { p: [-0.5 * f, -1.9 * f, 2.6 * f], s: (1 + 3.2 * f) * (1 - 0.999 * gone), r: [0, 0, 0] };
+            P.ewDgDoor3 = { p: [0.5 * f, -1.9 * f, 2.6 * f + 1.6 * f], s: (1 + 3.2 * f) * (1 - 0.999 * gone), r: [0, Math.PI * f, 0] };
+            _jnLegs(P, { spread: 0.05 * a });
+            _jnKey(P, 1, { raise: 1.0 * a, fwd: 0.6 * a * (1 - fly * 0.6), twist: 1.2 * a });
+            _jnKey(P, -1, { raise: 1.0 * a, fwd: 0.6 * a * (1 - fly * 0.6), twist: -1.2 * a });
+            return _jnLive(P, u, { amp: 0.1, hz: 3, flare: a, halo: 2 });
+        }],
+        /* ⛔ NO EXIT (1.6 s, the keys turn at 0.52): he rises, both keys swing to point straight down, he drops and drives them into
+           the ground, and they turn together */
+        dgNoExit: [1.6, function (u) {
+            var up = _jnS(u, 0.04, 0.3) * (1 - _jnS(u, 0.38, 0.45)), dn = _jnS(u, 0.38, 0.45) * (1 - _jnS(u, 0.74, 0.95)), pt = _jnS(u, 0.06, 0.3) * (1 - _jnS(u, 0.76, 0.96)), turn = _jnS(u, 0.5, 0.56) * (1 - _jnS(u, 0.74, 0.9)), jolt = _jnB(u, 0.44, 0.47, 0.55);
+            var P = { ewDgBody: { p: [0, 0.3 * up - 0.2 * dn + 0.04 * jolt, 0.1 * dn], rw: [0.14 * dn, 0, 0] }, ewDgTop: { p: [0, 0.06 * up, 0], rw: [0.2 * dn, 0, 0] },
+                ewDgCtl: { p: [_jnS(u, 0.44, 0.5) * (1 - _jnS(u, 0.9, 1)), 0, 0] } };
+            _jnLegs(P, { spread: 0.1 * dn, gap: 0.03 * up });
+            var straight = -(Math.PI / 2 - _JN_RAISE);
+            _jnKey(P, 1, { raise: straight * pt, fwd: 0.25 * pt, p: [-0.05 * pt, 0.25 * up - 0.55 * dn, 0.35 * pt], twist: Math.PI / 2 * turn });
+            _jnKey(P, -1, { raise: straight * pt, fwd: 0.25 * pt, p: [0.05 * pt, 0.25 * up - 0.55 * dn, 0.35 * pt], twist: -Math.PI / 2 * turn });
+            return _jnLive(P, u, { amp: 0.1, hz: 3, wind: -0.4 * up + 0.3 * dn, spread: 0.5 * turn });
+        }],
+        /* ✨ GRAND OPENING (2.6 s, the doors blow open at 0.5): the legs plant wide, the leaves shut, both keys swing in and go into
+           the sides of his own frame, turn together, and the leaves are thrown open on the portal */
+        dgOpening: [2.6, function (u) {
+            var plant = _jnS(u, 0.02, 0.16) * (1 - _jnS(u, 0.88, 0.99)), aim = _jnS(u, 0.12, 0.32) * (1 - _jnS(u, 0.8, 0.94)), ins = _jnS(u, 0.36, 0.42) * (1 - _jnS(u, 0.78, 0.86)), turn = _jnS(u, 0.44, 0.5) * (1 - _jnS(u, 0.78, 0.86));
+            var blow = _jnS(u, 0.48, 0.52), pw = blow * (1 - _jnS(u, 0.8, 0.92)), shake = pw * _jnSin(u, 26) * 0.012;
+            var P = { ewDgBody: { p: [shake, -0.1 * plant + 0.06 * pw, -0.12 * pw], rw: [-0.16 * pw, 0, shake * 2] }, ewDgTop: { p: [0, 0.1 * pw, -0.05 * pw], rw: [-0.3 * pw, 0, 0] },
+                ewDgCtl: { p: [_jnS(u, 0.06, 0.2) * (1 - blow) - blow * (1 - _jnS(u, 0.9, 1)), 0, pw] } };
+            _jnLegs(P, { spread: 0.16 * plant, gap: 0.05 * plant, liftL: 0.05 * _jnB(u, 0.02, 0.07, 0.14), liftR: 0.05 * _jnB(u, 0.05, 0.1, 0.17) });
+            /* the key lies level, teeth to the frame: raise = a half turn past its slope; it stands off to the side, then goes in */
+            var rz = (Math.PI - _JN_RAISE) * aim;
+            _jnKey(P, 1, { raise: -rz, p: [(1.05 - 0.22 * ins) * aim, -0.5 * aim, 0.06 * aim], twist: Math.PI / 2 * turn });
+            _jnKey(P, -1, { raise: -rz, p: [-(1.05 - 0.22 * ins) * aim, -0.5 * aim, 0.06 * aim], twist: -Math.PI / 2 * turn });
+            return _jnLive(P, u, { amp: 0.08 + 0.12 * pw, hz: 6, wind: 1.0 * pw, orbit: 12, halo: 8, flare: pw, spread: 0.5 * pw });
+        }],
+        /* 🔐 LOCKDOWN (2.6 s, he lands at 0.54): the heads spin, he rises off the arch with the keys crossed overhead, then drops; the
+           legs slam wide, the leaves shut, and every tiny door is thrown out over the field */
+        dgLockdown: [2.6, function (u) {
+            var up = _jnS(u, 0.05, 0.42) * (1 - _jnS(u, 0.48, 0.54)), land = _jnS(u, 0.48, 0.54) * (1 - _jnS(u, 0.8, 0.96)), jolt = _jnB(u, 0.53, 0.56, 0.66), out = _jnS(u, 0.54, 0.66) * (1 - _jnS(u, 0.88, 0.98));
+            var gone = _jnS(u, 0.64, 0.7) * (1 - _jnS(u, 0.88, 0.92));
+            var P = { ewDgBody: { p: [0, 0.55 * up - 0.14 * land + 0.05 * jolt, 0], rw: [-0.1 * up + 0.1 * land, 0, 0] }, ewDgTop: { p: [0, 0.14 * up, 0] },
+                ewDgAll: { p: [0, 0.25 * up, 0] },
+                ewDgCtl: { p: [_jnS(u, 0.5, 0.54) * (1 - _jnS(u, 0.94, 1)), 4 * _jnS(u, 0.06, 0.5), up] },
+                ewDgOrbit: { r: [0, u * 8 * Math.PI / 3, 0], s: 1 + 5.5 * out } };
+            for (var i = 0; i < 6; i++) P['ewDgDoor' + i] = { s: (1 + 1.6 * out) * (1 - 0.999 * gone), p: [0, -1.6 * out, 0], r: [0, 0, 0] };
+            _jnLegs(P, { spread: -0.04 * up + 0.2 * land, gap: 0.06 * land, liftL: 0.1 * up, liftR: 0.1 * up });
+            _jnKey(P, 1, { raise: 2.0 * up + 0.2 * land, p: [-0.3 * up, 0.1 * up, 0], twist: 2 * up });
+            _jnKey(P, -1, { raise: 2.0 * up + 0.2 * land, p: [0.3 * up, 0.1 * up, 0.08 * up], twist: -2 * up });
+            return _jnLive(P, u, { amp: 0.12, hz: 5, wind: -0.6 * up + 0.5 * land, halo: 8, flare: up });
+        }]
+    };
+    var _jnPortalTex = null, _jnPortalMat = null, _jnSpinAt = 0;
+    function _jnPortalMake() {
+        if (_jnPortalMat) return _jnPortalMat;
+        var c = document.createElement('canvas'); c.width = c.height = 256;
+        var g = c.getContext('2d'), i, a;
+        g.fillStyle = '#12032e'; g.fillRect(0, 0, 256, 256);
+        var rg = g.createRadialGradient(128, 128, 4, 128, 128, 182);
+        rg.addColorStop(0, '#fff6d8'); rg.addColorStop(0.1, '#ffd98a'); rg.addColorStop(0.24, '#c06bff'); rg.addColorStop(0.55, '#5a1fc0'); rg.addColorStop(1, '#16043a');
+        g.fillStyle = rg; g.fillRect(0, 0, 256, 256);
+        g.lineCap = 'round';
+        for (i = 0; i < 5; i++) {   // the arms of the vortex
+            g.beginPath();
+            for (a = 0; a <= 60; a++) { var t = a / 60, r = 6 + 175 * t, th = i * Math.PI * 2 / 5 + t * 4.4; g[a ? 'lineTo' : 'moveTo'](128 + r * Math.cos(th), 128 + r * Math.sin(th)); }
+            g.strokeStyle = i % 2 ? 'rgba(255,225,150,0.55)' : 'rgba(225,170,255,0.6)'; g.lineWidth = 9; g.stroke();
+            g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 2; g.stroke();
+        }
+        for (i = 0; i < 70; i++) { var sr = 20 + ((i * 53) % 160), sa = i * 2.399; g.fillStyle = 'rgba(255,255,255,' + (0.35 + (i % 5) * 0.13) + ')'; g.fillRect(128 + sr * Math.cos(sa), 128 + sr * Math.sin(sa), 1.6, 1.6); }
+        _jnPortalTex = new THREE.CanvasTexture(c); _jnPortalTex.center.set(0.5, 0.5);
+        if ('colorSpace' in _jnPortalTex && THREE.SRGBColorSpace) _jnPortalTex.colorSpace = THREE.SRGBColorSpace; else if (THREE.sRGBEncoding) _jnPortalTex.encoding = THREE.sRGBEncoding;
+        _jnPortalMat = new THREE.MeshBasicMaterial({ map: _jnPortalTex, toneMapped: false, fog: false, side: THREE.DoubleSide });
+        _jnPortalMat.name = 'ewDgPortalMat'; _jnPortalMat.userData.ewShared = true;
+        return _jnPortalMat;
+    }
+    function _jnBuild(root) {
+        var all = root.getObjectByName('ewDgAll'); if (!all || !root.getObjectByName('ewDgHeads') || !root.getObjectByName('ewDgKeyL')) return null;
+        if (!root.getObjectByName('ewDgCtl')) { var ctl = new THREE.Object3D(); ctl.name = 'ewDgCtl'; all.add(ctl); }
+        ['ewDgPortal', 'ewDgPortalB'].forEach(function (n) { var p = root.getObjectByName(n); if (p && p.isMesh) { p.material = _jnPortalMake(); p.userData.ewNoOutline = true; p.castShadow = false; } });
+        var R = { n: {} };
+        _JN_NODES.forEach(function (n) {
+            var o = root.getObjectByName(n);
+            if (o) R.n[n] = { p: o.position.clone(), q: o.quaternion.clone(), s: o.scale.clone() };
+        });
+        if (R.n.ewDgDoor6) R.n.ewDgDoor6.s.set(1, 1, 1);
+        var d0 = root.getObjectByName('ewDgDoor0'), d6 = root.getObjectByName('ewDgDoor6'); if (d0 && R.n.ewDgDoor6) R.n.ewDgDoor6.s.copy(d0.scale);
+        var clips = {};
+        Object.keys(_JN_POSES).forEach(function (slot) {
+            var p = _JN_POSES[slot];
+            clips[slot] = _abClip(slot, p[0], function (u, RR) { var P = p[1](u, RR) || {}; if (!P.ewDgDoor6) P.ewDgDoor6 = { s: 0.001 }; return P; }, R);   // the seventh door shows only once it is won (_jnTick)
+        });
+        clips.run = clips.walk; clips.attack = clips.castMelee; clips.castMagic = clips.cast; clips.castAOE = clips.cast;
+        clips.castRanged = clips.dgBolt; clips.castHeal = clips.castSupport; clips.castUltimate = clips.dgOpening;
+        return clips;
+    }
+    /* THE FACE THAT LEADS, after the mixer (the board's unit loop, only a `doorGod` rig): the heads' turn, the halo's flip, the
+       leaves, the portal. No scene walk: the unit's own parts, found once. */
+    var _jnHolds = {};
+    var _jnQ = new THREE.Quaternion(), _jnAxY = new THREE.Vector3(0, 1, 0), _jnAxX = new THREE.Vector3(1, 0, 0);
+    function _jnTick(entry, uid, dt, now) {
+        var m = entry.model; if (!m) return;
+        var R = entry._ew_dg;
+        if (!R) {
+            R = entry._ew_dg = { heads: m.getObjectByName('ewDgHeads'), leafL: m.getObjectByName('ewDgLeafL'), leafR: m.getObjectByName('ewDgLeafR'),
+                portal: m.getObjectByName('ewDgPortal'), portalB: m.getObjectByName('ewDgPortalB'), halo: m.getObjectByName('ewDgHalo'), ctl: m.getObjectByName('ewDgCtl'),
+                door6: m.getObjectByName('ewDgDoor6'), door0: m.getObjectByName('ewDgDoor0'), want: null, yaw: 0, yawT: 0, c: 0, force: null, until: 0, pw: 0 };
+            if (!R.heads || !R.ctl) { entry._ew_dg = { dead: true }; return; }
+            R.qH = R.heads.quaternion.clone(); R.qL = R.leafL ? R.leafL.quaternion.clone() : null; R.qR = R.leafR ? R.leafR.quaternion.clone() : null;
+            R.sP = R.portal ? R.portal.scale.clone() : null;
+        }
+        if (R.dead) return;
+        var u = _findUnit(uid), st = !!(u && u.status && u.status.faceClosed > 0), anim = entry._ew_curAnim, f = _JN_CLIP_FACE[anim];
+        if (f != null) { R.force = f; R.until = now + 1600; } else if (now > R.until) R.force = null;
+        var hd = _jnHolds[uid];   // ThreeRenderer.dgGate: a held face (his execution opens the door wide, then shuts it)
+        if (hd) { if (hd.until == null) hd.until = now + hd.ms; if (now < hd.until) { R.force = hd.f; R.until = hd.until; } else delete _jnHolds[uid]; }
+        var want = R.force != null ? R.force === 1 : st;
+        if (R.want == null) { R.want = want; R.c = want ? 1 : 0; R.yaw = R.yawT = want ? Math.PI : 0; }
+        if (want !== R.want) { R.want = want; R.yawT += Math.PI; }
+        var k = Math.min(1, (dt || 0.016) * 6.5), dying = _deathTweens.has(uid);
+        R.yaw += (R.yawT - R.yaw) * k; if (R.yawT - R.yaw < 0.002) { R.yaw = R.yawT = R.yawT % (Math.PI * 2); }
+        R.c += ((want ? 1 : 0) - R.c) * k;
+        var cp = R.ctl.position, g = Math.max(-1, Math.min(1, cp.x)), eff = g >= 0 ? R.c + (1 - R.c) * g : R.c * (1 + g);
+        R.heads.quaternion.copy(R.qH).multiply(_jnQ.setFromAxisAngle(_jnAxY, R.yaw + cp.y * Math.PI));
+        if (R.halo && R.yawT - R.yaw > 0.004) R.halo.quaternion.multiply(_jnQ.setFromAxisAngle(_jnAxX, R.yawT - R.yaw));   // the halo goes over with the heads
+        if (R.leafL) R.leafL.quaternion.copy(R.qL).multiply(_jnQ.setFromAxisAngle(_jnAxY, eff * _JN_LEAF));
+        if (R.leafR) R.leafR.quaternion.copy(R.qR).multiply(_jnQ.setFromAxisAngle(_jnAxY, -eff * _JN_LEAF));
+        R.pw += ((dying ? -1 : Math.max(0, cp.z)) - R.pw) * Math.min(1, (dt || 0.016) * (dying ? 2.5 : 9));
+        if (R.portal && R.sP) {
+            var ps = dying ? Math.max(0.001, 1 + R.pw) : (1 - 0.7 * eff) * (1 + 0.05 * Math.sin(now / 260)) + 0.1 * R.pw * (1 + 0.5 * Math.sin(now / 45));
+            R.portal.scale.set(R.sP.x * ps, R.sP.y * ps, R.sP.z);
+            if (R.portalB) R.portalB.scale.set(R.sP.x * ps, R.sP.y * ps, R.sP.z);
+        }
+        if (R.door6 && R.door0 && u && u._jnDoors > 0 && !dying) R.door6.scale.copy(R.door0.scale);   // 🚪 SHOWN THE DOOR: the door he won stays in the ring
+        if (_jnPortalTex && now !== _jnSpinAt) { _jnPortalTex.rotation = (now / 1400) % (Math.PI * 2); _jnSpinAt = now; }
+    }
     /* 🥜 THE NUTCRACKER'S JAW (same day): the Meshy rig plays the library like any unit; its jaw (a mesh skinned to the added bone
        ewJaw, project files character-concepts/jaw.py; rotation about its own x > 0 opens it) is set here after the clip, from
        the unit loop, only for a def with `jawBone`: it clacks through a cast or an attack, snaps on a hit, hangs open in death,
@@ -22666,7 +22991,9 @@ const ThreeRenderer = (function () {
         /* 🐟 THE DEEP SEA FISH IN PIECES (above, _dfBuild): the jaw, the lure and its jellyfish, the fans, the eel tail */
         deepFish: function (root) { return _dfBuild(root); },
         /* 🕷 THE VOIDWEAVER (above, _vwBuild): head-chest, abdomen, fangs, feelers and eight legs of three joints that reach for the floor */
-        voidweaver: function (root) { return _vwBuild(root); }
+        voidweaver: function (root) { return _vwBuild(root); },
+        /* 🚪 THE GOD OF DOORS (above, _jnBuild): archway legs, the door body and its leaves, two key arms, two heads, the halo, the ring of tiny doors */
+        doorGod: function (root) { return _jnBuild(root); }
     };
     _PROC_RIGS.unicornWings.deps = [UNI_WING_URL, UNI_HORN_URL];
     /* ♟ THE CHESS PIECE: one hinge, the same moves, for each of the six looks (sprites.js CHESS_PIECE_3D) */
@@ -25400,6 +25727,7 @@ const ThreeRenderer = (function () {
             if (entry.modelDef && entry.modelDef.procRig === 'abomination') _abLimbTick(entry, uid, dt);
             if (entry._ew_oriRace !== false) _oriWatch(entry, uid);   // 🕊 THE ORIGAMI IN A FIGHT: a held shape met from the state alone
             if (entry.modelDef && entry.modelDef.procRig === 'deepFish') _dfGlowTick(entry, now);   // 🐟 THE DEEP SEA FISH: the lure jellyfish gives light
+            if (entry.modelDef && entry.modelDef.procRig === 'doorGod') _jnTick(entry, uid, dt, now);   // 🚪 THE GOD OF DOORS: the face that leads (heads, leaves, portal)
             if (entry.modelDef && entry.modelDef.procRig === 'brainBody') _bbLidTick(entry);   // 🧠 THE FLOATING BRAIN: the lids draw over the ball
             if (entry.modelDef && entry.modelDef.jawBone) _jawTick(entry, uid, now);   // 🥜 THE NUTCRACKER'S JAW: clacks after the clip   // 🫀 THE ABOMINATION: the limbs it has, the cage away
             if (entry.modelDef && entry.modelDef.breakable) _bkTick(entry, uid, now);   // 🦴🪨 THE BREAKABLE BODIES: the pieces after the clip
@@ -116534,6 +116862,8 @@ const ThreeRenderer = (function () {
         snPose: function (slot, dur, pose) { if (slot && typeof pose === 'function') _SN_POSES[slot] = [+dur || 1, pose]; return true; },
         /* 🐟 THE DEEP SEA FISH: the same for its joints (three-renderer.js THE DEEP SEA FISH IN PIECES) */
         dfPose: function (slot, dur, pose) { if (slot && typeof pose === 'function') _DF_POSES[slot] = [+dur || 1, pose]; return true; },
+        dgGate: function (uid, closed, ms) { _jnHolds[uid] = { f: closed ? 1 : 0, ms: +ms || 1200, until: null }; return true; },   // 🚪 THE GOD OF DOORS: hold a face (0 = the Open one, the leaves wide; 1 = the Closed one, the leaves shut) for ms
+        dgPose: function (slot, dur, pose) { if (slot && typeof pose === 'function') _JN_POSES[slot] = [+dur || 1, pose]; return true; },   // 🚪 THE GOD OF DOORS: a spell's own clip
         vwPose: function (slot, dur, pose) { if (slot && typeof pose === 'function') _VW_POSES[slot] = [+dur || 1, pose]; return true; },   // 🕷 THE VOIDWEAVER: a spell's own clip
         /* 🥜 THE NUTCRACKER'S JAW: hold unit uid's jaw open (0 … 1) for ms, over whatever its clip does */
         /* 🕊 THE ORIGAMI IN A FIGHT: fold unit uid into a shape, its blow, the fortune's flap, Seven Folds on a victim (see the block) */
