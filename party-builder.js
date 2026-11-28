@@ -5806,7 +5806,7 @@ function PartyBuilder(props) {
           : previewNote ? h('div', { className: 'pb-stage-pill note' }, previewNote)
           : (previewOff && pbTab === 'tech') ? h('div', { className: 'pb-stage-pill off' }, 'PREVIEW OFF') : null,
         // Stage 5's sticky notes, stuck ON THE GLASS (2026-09-09 — the user: the bezel margin "shrinks the entire screen")
-        (pbTab !== 'roster' && !loMode && !(standalone && tbView === 'locker')) ? h(PbNotes, { notes: unitNotes, seed: unitRace + ':' + (identity.gender || ''), paper: notePaper, onOpen: () => { setNotesOpen(true); sfx('uiCursorMove'); } }) : null),
+        (pbTab !== 'roster' && !loMode && !creatorOpen && !(standalone && tbView === 'locker')) ? h(PbNotes, { notes: unitNotes, seed: unitRace + ':' + (identity.gender || ''), paper: notePaper, onOpen: () => { setNotesOpen(true); sfx('uiCursorMove'); } }) : null),
       pbTab === 'roster' ? quickCard : null),
     // the stats sit on GEAR / DOSSIER; TECHNIQUES gives their width to the family columns (2026-10-01)
     (pbTab !== 'roster' && (pbTab !== 'tech' || loMode || creatorOpen)) ? h('div', { key: 'stats', className: 'pb-zone pb-zone-stats' }, statsPanel) : null,
