@@ -25239,6 +25239,7 @@ const ThreeRenderer = (function () {
             entry.modelOutlineMats = _rig.outlineMats || [];
             entry._ew_procEye = _rig.procEye || null;   // THE PROCEDURAL RIGS
             entry._ew_sway = _rig.sway || null;         // THE SWAY: the kept rig keeps its swinging cape
+            entry._ew_carIdle = _rig.carIdle || null;   // THE SEDAN'S IDLES
             // The mixer never stopped, so whatever clip was playing carries
             // straight on — just tell the new entry which one that is.
             var _rst = _modelAnimState.get(unit.id);
@@ -25289,6 +25290,7 @@ const ThreeRenderer = (function () {
             if (def.hold2) { try { _unitAttachHeld(m, def.hold2, ts); } catch (_he2) { console.warn('[3D] second held prop failed', _he2); } }   // THE WEAPONS IN THE HANDS 11-22: the other hand (the Shogun's war fan)
             try { _unitGearSync(unit, inner, ts); } catch (_ge) { console.warn('[3D] gear failed', _ge); }   // THE GEAR ON THE BODY (row 24)
 
+            if (def.foldFx) { try { _sbotPlateWear(m, _sbotPlateOf(unit)); } catch (_pw) {} }   // THE PLATES: a sedan that is not SEDANIEL wears its own number (before the swap below)
             var hasSkin = false;
             var _stRef = _unitStencilRef(unit.id);
             var _mdiff = _modelDiffuseScale() * (apSpent ? 0.5 : 1);
@@ -25437,6 +25439,7 @@ const ThreeRenderer = (function () {
                 modelMats: entry.modelMats, silMats: entry.modelSilMats,
                 outlineMats: entry.modelOutlineMats
             };
+            if (def.foldFx && !def.foldBot) { try { entry._ew_carIdle = _rigRec.carIdle = _sbotIdleWireRoot(m); } catch (_ci) {} }   // THE SEDAN'S IDLES (the car form)
             _unitModelRigs.set(unit.id, _rigRec);
 
             // Mixer + retargeted clips: every clip GLB carries the same rig,
@@ -26184,6 +26187,7 @@ const ThreeRenderer = (function () {
                     }
                 }
             }
+            if (entry._ew_carIdle) _sbotIdleEntry(entry, dt, _displaceTweens.has(uid) || _strikeTweens.has(uid) || _walkTweens.has(uid) || _deathTweens.has(uid) || _flashTweens.has(uid));   // THE SEDAN'S IDLES: only while it stands; its wheels roll when it drives
             if (!entry.mixer) return;
             // Catch-all: if the dash tween vanished without completing (scene
             // teardown, snapshot restore), drop the sprint boost here.
@@ -88809,10 +88813,15 @@ const ThreeRenderer = (function () {
             if (def && def.model) { url = def.model; if (def.yawOffset != null) yawOff = def.yawOffset; }
             if (!url) url = 'https://cdn.entropywars.net/Assets/characters/races/hondacivic/Meshy_AI_1990s_sedan_0719015525_texture.glb';
             if (typeof THREE.GLTFLoader !== 'function') { var box = _hqBox(1.8, 1.4, 4.2, _hqMat(null, 1, 1, { color: 0x6a7a88, shininess: 40 })); box.position.y = 0.7 * U; g.add(box); return g; }
-            var tint = [0x9aa4b0, 0x6a3a34, 0x2c3a4a, 0xb8b0a0, 0x3a4a3a][(_hqProcSeed++) % 5];
+            var pSeed = _hqProcSeed++, tint = [0x9aa4b0, 0x6a3a34, 0x2c3a4a, 0xb8b0a0, 0x3a4a3a][pSeed % 5];
+            var plateKey = _sbotPlateOf({ id: 'parked-' + pSeed + '-' + ((_hq && _hq.roomId) || '') }), kitMap = null;   // THE PLATES (2026-11-28): a parked sedan is nobody's SEDANIEL: its own number
             var car = _miscModelInstance(url, true, 1.42 * U, {
                 fit: 'height',
-                matPick: function (n, sm) { var lm = _hqPropMatPick(n, sm); if (!lm) return null; var c = lm.clone(); c._ew_shared = false; c.color.lerp(new THREE.Color(tint), 0.35); return c; },
+                matPick: function (n, sm) { var lm = _hqPropMatPick(n, sm); if (!lm) return null; var c = lm.clone(); c._ew_shared = false;
+                    var nm = (sm && sm.name) || '';
+                    if (nm === 'ew_plate_kit') { kitMap = sm.map || kitMap; return c; }   // (the kit's primitive comes before the face's in every plate: bake-sedan-bot.py)
+                    if (nm === 'ew_plate') { var pt = kitMap ? _sbotPlateTex(plateKey, kitMap, c.map || sm.map) : null; if (pt) { c.map = pt; if (c.emissiveMap) c.emissiveMap = pt; } return c; }
+                    c.color.lerp(new THREE.Color(tint), 0.35); return c; },
                 onDone: function () { if (_hq) _hq.dirty = true; }
             });
             car.rotation.y = yawOff;
@@ -99668,10 +99677,12 @@ const ThreeRenderer = (function () {
        As a robot W / S walk (SHIFT runs), A / D turn on the spot. Viewer-local like every vehicle: nothing on `state`, nothing
        relayed (RULE #2). One ticker a bot, its own nodes only: no room read (RULE #1e). Notes: door-gun-skate-vehicles.md. */
     var _SBOT_A = { doorFL: [0, 0.22], doorFR: [0, 0.22], doorRL: [0.04, 0.26], doorRR: [0.04, 0.26], chest: [0.06, 0.28], roof: [0.10, 0.32],
-                    fenderL: [0.12, 0.30], fenderR: [0.12, 0.30], wheelFL: [0.12, 0.30], wheelFR: [0.12, 0.30], legL: [0.14, 0.32], legR: [0.14, 0.32], wheelRL: [0.14, 0.32], wheelRR: [0.14, 0.32] };
+                    fenderL: [0.12, 0.30], fenderR: [0.12, 0.30], wheelFL: [0.12, 0.30], wheelFR: [0.12, 0.30], legL: [0.14, 0.32], legR: [0.14, 0.32], wheelRL: [0.14, 0.32], wheelRR: [0.14, 0.32],
+                    hood: [0.06, 0.28], trunkL: [0.14, 0.32], trunkR: [0.14, 0.32] };   // (THE LIDS, 2026-11-28: in the change the hood rides the chest, a trunk half its leg)
     var _SBOT_B = { interior: [0.20, 0.46], swheel: [0.20, 0.46], floor: [0.30, 0.60], legL: [0.32, 0.64], legR: [0.32, 0.64], wheelRL: [0.32, 0.64], wheelRR: [0.32, 0.64],
                     chest: [0.42, 0.78], fenderL: [0.46, 0.82], fenderR: [0.46, 0.82], wheelFL: [0.46, 0.82], wheelFR: [0.46, 0.82], roof: [0.50, 0.86],
-                    doorRL: [0.55, 0.90], doorRR: [0.55, 0.90], doorFL: [0.60, 1], doorFR: [0.60, 1], plate: [0.50, 0.86] };
+                    doorRL: [0.55, 0.90], doorRR: [0.55, 0.90], doorFL: [0.60, 1], doorFR: [0.60, 1], plate: [0.50, 0.86],
+                    hood: [0.42, 0.78], trunkL: [0.32, 0.64], trunkR: [0.32, 0.64], bay: [0.20, 0.46], boot: [0.20, 0.46] };
     var _sbotM1 = null, _sbotM2 = null, _sbotP = null, _sbotQ = null, _sbotS = null, _sbotQ2 = null, _sbotAx = null;
     function _sbotRules() { return (_hqSeaRules().car || {}).bot || {}; }
     function _sbotOf(rec) { var g = rec && rec.grp && rec.grp._ew_botInst; return (g && g._ew_bot) || null; }
@@ -99684,6 +99695,7 @@ const ThreeRenderer = (function () {
         _asGltf(o.url || _hqModelUrl(cat), function (gltf) {   // (o.url: THE FOLD IN A FIGHT names the file itself)
             var sc = gltf.scene, by = {}, RB = _sbotRules(), body = null;
             sc.scale.setScalar(s);
+            if (o.plate) { try { _sbotPlateWear(sc, o.plate); } catch (ePl) {} }   // THE PLATES: a sedan that is not SEDANIEL (before the materials are dressed)
             sc.traverse(function (n) {   // (once, its own nodes)
                 if (n.name && !by[n.name]) by[n.name] = n;
                 if (!n.isMesh) return;
@@ -99704,11 +99716,12 @@ const ThreeRenderer = (function () {
                 if (k.indexOf('p_') !== 0) return;
                 var n = k.slice(2), nd = by[k], op = by['o_' + n] || nd;
                 var P = { n: n, node: nd, cp: nd.position.clone(), cq: nd.quaternion.clone(), cs: nd.scale.clone(), op: op.position.clone(), oq: op.quaternion.clone(), os: op.scale.clone(),
-                          r: by['r_' + n] || null, a: _SBOT_A[n] || null, b: _SBOT_B[n] || null, arc: (n === 'interior' || n === 'swheel' || n === 'floor') ? 0 : 0.4 };
+                          r: by['r_' + n] || null, a: _SBOT_A[n] || null, b: _SBOT_B[n] || null, arc: (n === 'interior' || n === 'swheel' || n === 'floor' || n === 'bay' || n === 'boot') ? 0 : 0.4 };
                 B.parts.push(P);
                 if (n.indexOf('wheel') === 0) B.wheels.push(P);
                 if (n === 'swheel') B.sw = P;
             });
+            if (!o.noTick) { try { B.idle = _sbotIdleWire(by, sc); } catch (eId) {} }   // THE SEDAN'S IDLES
             if (arm) arm.visible = false; if (body) body.visible = false;
             if (gltf.animations && gltf.animations.length && arm) {
                 B.mixer = new THREE.AnimationMixer(sc);
@@ -99716,7 +99729,7 @@ const ThreeRenderer = (function () {
                 if (!o.noLib) try { _sbotLib(B, sc); } catch (eLb) { try { console.warn('[HQ] the sedan bot: no library clips', eLb); } catch (e2) {} }
             }
             g.add(sc); g._ew_bot = B;
-            if (tickers && !o.noTick) tickers.push(function (dt) { var V = _hq && _hq.vehicle; if (V && V.on && V.rec && _sbotOf(V.rec) === B) return; _sbotTick(B, dt); });   // (driven: the wheel lays its parts itself, _hqTickCar, whatever room's list this sits in)
+            if (tickers && !o.noTick) tickers.push(function (dt) { var V = _hq && _hq.vehicle, I = B.idle; if (V && V.on && V.rec && _sbotOf(V.rec) === B) { if (I) { if (I.on) { _sbotIdleStop(I); B.steer0 = null; } _sbotPuffTick(I, dt); } return; } _sbotTick(B, dt); if (I && B.t <= 0 && !B.dir && _sbotIdleTick(I, dt, true, 0) && _hq) _hq.dirty = true; });   // (THE SEDAN'S IDLES: only while nobody is at its wheel)   // (driven: the wheel lays its parts itself, _hqTickCar, whatever room's list this sits in)
             if (o.onDone) o.onDone(g, s, new THREE.Box3(new THREE.Vector3(-0.97, 0, -2.25), new THREE.Vector3(0.97, 1.45, 2.25)));
             if (_hq) _hq.dirty = true;
         }, function (e) { try { console.warn('[HQ] the sedan bot did not load', e); } catch (e2) {} });
@@ -99842,6 +99855,184 @@ const ThreeRenderer = (function () {
         }
         B.wasOn = true; B.dirty = false;
     }
+    /* ══ THE SEDAN'S IDLES + THE PLATES (2026-11-28, mondo: "idle animations for the sedan like it's wheels turning or doors opening or
+       it's hood or trunk popping and smoke coming out of it like a vape hit ... make it's license plate better ... sedans that aren't
+       sedaniel ... need a different license plate maybe a generated one") ══════════════════════════════════════════════════════════
+       THE IDLES: a sedan that stands still (the garage's, the battle unit's car form, SEDANIEL and every other sedan in a room) does
+       one small thing every few seconds: turns its front wheels left and right, spins its rear wheels with a cough of exhaust, opens
+       a door (or all four, one after another), pops its hood or its trunk and lets out a thick white cloud. The model carries the
+       opened pose of each panel (`i_<part>`, bake-sedan-bot.py) and where the smoke leaves (`fx_hood`, `fx_trunk`, `fx_pipe`); the
+       game eases `p_<part>` to it and back. A sedan that moves shuts everything at once and its wheels ROLL with the ground it
+       covers. Picked by Math.random on each screen: an idle is a look, never a rule, so nothing is on `state` and nothing is relayed
+       (RULE #2: host and guest each see their own). RULE #1e: one record a car, its own nodes, no room read. No sound.
+       THE PLATES: the plate's face is a picture (material `ew_plate` = SEDANIEL's own: DOOR). Every other sedan's is written here
+       from the kit sheet in the same file (material `ew_plate_kit`: a blank plate + the characters): three letters and three
+       numbers out of the unit's id, on one of four sheet colours, the same on every screen. Off: window.EW_NO_SEDAN_IDLE.
+       Notes: docs/notes/door-gun-skate-vehicles.md "THE SEDAN'S IDLES + THE PLATES". */
+    var _SBOT_IDLE_PARTS = ['doorFL', 'doorFR', 'doorRL', 'doorRR', 'hood', 'trunkL', 'trunkR'], _sbotPuffT = null, _sbotPlateTexs = {}, _sbotIV = null, _sbotIQ = null, _sbotIQ2 = null, _sbotIA = null;
+    function _sbotPuffTex() {
+        if (_sbotPuffT || typeof document === 'undefined') return _sbotPuffT;
+        var c = document.createElement('canvas'); c.width = c.height = 128;
+        var x = c.getContext('2d'), i, B = [[64, 64, 50, 1], [44, 54, 32, 0.8], [84, 50, 30, 0.8], [52, 82, 32, 0.8], [82, 80, 30, 0.75], [64, 40, 26, 0.7]];
+        for (i = 0; i < B.length; i++) { var g = x.createRadialGradient(B[i][0], B[i][1], 0, B[i][0], B[i][1], B[i][2]); g.addColorStop(0, 'rgba(255,255,255,' + B[i][3] + ')'); g.addColorStop(0.6, 'rgba(255,255,255,' + (B[i][3] * 0.6) + ')'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); }
+        _sbotPuffT = new THREE.CanvasTexture(c);
+        return _sbotPuffT;
+    }
+    /* by = the model's nodes by name (made once, when the model is built) */
+    function _sbotIdleWire(by, root) {
+        var I = { root: root, on: false, kind: '', last: '', t: 0, dur: 1, wait: 1.5 + Math.random() * 4, parts: {}, wheels: [], fx: {}, puffs: null, pn: 0, live: 0, roll: 0, rev: 0, emit: 0, pick: null, lx: null, lz: 0, ws: 0, any: false };
+        _SBOT_IDLE_PARTS.forEach(function (n) { var p = by['p_' + n], i = by['i_' + n]; if (p && i) I.parts[n] = { node: p, p0: p.position.clone(), q0: p.quaternion.clone(), p1: i.position.clone(), q1: i.quaternion.clone(), k: 0 }; });
+        ['wheelFL', 'wheelFR', 'wheelRL', 'wheelRR'].forEach(function (n) { var p = by['p_' + n]; if (p) I.wheels.push({ node: p, q0: p.quaternion.clone(), front: n.charAt(5) === 'F' }); });
+        ['hood', 'trunk', 'pipe'].forEach(function (n) { var f = by['fx_' + n]; if (f) I.fx[n] = f.position.clone(); });
+        return (I.wheels.length || I.parts.hood || I.parts.doorFL) ? I : null;
+    }
+    function _sbotIdleWireRoot(root) { var by = {}; root.traverse(function (n) { if (n.name && !by[n.name]) by[n.name] = n; }); return _sbotIdleWire(by, root); }   // (once, at the build)
+    function _sbotIdleLay(I, n, k) { var P = I.parts[n]; if (!P || P.k === k) return; P.k = k; P.node.position.copy(P.p0).lerp(P.p1, k); P.node.quaternion.copy(P.q0).slerp(P.q1, k); }
+    function _sbotIdleWheels(I, steer) {
+        for (var i = 0; i < I.wheels.length; i++) { var Wh = I.wheels[i];
+            _sbotIQ.setFromAxisAngle(_sbotIA.set(1, 0, 0), I.roll + (Wh.front ? 0 : I.rev));
+            if (Wh.front && steer) { _sbotIQ2.setFromAxisAngle(_sbotIA.set(0, 1, 0), steer); _sbotIQ.premultiply(_sbotIQ2); }
+            Wh.node.quaternion.copy(Wh.q0).multiply(_sbotIQ); }
+    }
+    /* everything shut, now (it drove off, it was hit, the player took the wheel); the smoke already out thins on its own */
+    function _sbotIdleStop(I) {
+        for (var n in I.parts) _sbotIdleLay(I, n, 0);
+        if (I.on && (I.kind === 'steer' || I.kind === 'rev')) _sbotIdleWheels(I, 0);
+        I.on = false; I.kind = ''; I.wait = 4 + Math.random() * 7;
+    }
+    function _sbotPuff(I, at, vx, vy, vz, s0, s1, life, op, col) {
+        if (!at) return;
+        if (!I.puffs) {
+            var tex = _sbotPuffTex(); if (!tex) return;
+            I.puffs = [];
+            for (var i = 0; i < 30; i++) { var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0xffffff, transparent: true, opacity: 0, depthWrite: false })); sp.visible = false; sp.renderOrder = 4; sp._ew_noTwin = true; sp.raycast = function () {}; I.root.add(sp); I.puffs.push({ sp: sp, age: 0, life: 0, v: new THREE.Vector3(), s0: 0, s1: 0, op: 0 }); }
+        }
+        var Pf = I.puffs[I.pn++ % I.puffs.length];
+        Pf.sp.position.copy(at); Pf.sp.position.x += (Math.random() - 0.5) * 0.5; Pf.sp.position.z += (Math.random() - 0.5) * 0.3;
+        Pf.v.set(vx, vy, vz); Pf.age = 0; Pf.life = life; Pf.s0 = s0; Pf.s1 = s1; Pf.op = op;
+        Pf.sp.material.color.setHex(col || 0xf6f6f8); Pf.sp.material.rotation = Math.random() * 6.283; Pf.sp.material.opacity = 0; Pf.sp.visible = true;
+    }
+    function _sbotPuffTick(I, dt) {
+        if (!I.puffs) return 0;
+        var live = 0;
+        for (var i = 0; i < I.puffs.length; i++) { var Pf = I.puffs[i]; if (!Pf.sp.visible) continue;
+            Pf.age += dt; var u = Pf.age / Pf.life;
+            if (u >= 1) { Pf.sp.visible = false; Pf.sp.material.opacity = 0; continue; }
+            live++;
+            var dr = Math.exp(-2.6 * dt); Pf.v.x *= dr; Pf.v.z *= dr; Pf.v.y = Pf.v.y * dr + 0.22 * (1 - dr);   // a billow that slows, then hangs and lifts
+            Pf.sp.position.addScaledVector(Pf.v, dt);
+            var e = 1 - (1 - u) * (1 - u); Pf.sp.scale.setScalar(Pf.s0 + (Pf.s1 - Pf.s0) * e);
+            Pf.sp.material.opacity = Pf.op * Math.min(1, u * 9) * Math.pow(1 - u, 1.4); }
+        return live;
+    }
+    function _sbotEnv(u, a, b, c, d) {   // 0 -> 1 over a..b (a little past, then settles), held, 1 -> 0 over c..d (falls shut)
+        if (u <= a || u >= d) return 0;
+        if (u < b) { var k = (u - a) / (b - a) - 1; return 1 + 2.2 * k * k * k + 1.2 * k * k; }
+        if (u <= c) return 1;
+        var q = (u - c) / (d - c); return 1 - q * q;
+    }
+    /* still = it stands and nothing else has it; moved = the ground it covered this frame, world units. true = something of it changed */
+    function _sbotIdleTick(I, dt, still, moved) {
+        if (!_sbotIQ) { _sbotIV = new THREE.Vector3(); _sbotIQ = new THREE.Quaternion(); _sbotIQ2 = new THREE.Quaternion(); _sbotIA = new THREE.Vector3(); }
+        var ch = _sbotPuffTick(I, dt) > 0;
+        if (moved > 1e-5) {
+            if (I.on) _sbotIdleStop(I);
+            if (!(I.ws > 0)) I.ws = I.root.getWorldScale(_sbotIV).x || 1;
+            I.roll += moved / (0.31 * I.ws); _sbotIdleWheels(I, 0); I.wait = Math.max(I.wait, 2.5);
+            return true;
+        }
+        if (!still || (typeof window !== 'undefined' && window.EW_NO_SEDAN_IDLE)) { if (I.on) { _sbotIdleStop(I); return true; } I.wait = Math.max(I.wait, 2); return ch; }
+        if (!I.on) {
+            var forced = (typeof window !== 'undefined' && window.EW_SEDAN_IDLE) || '', K = [], k;   // (dev: EW_SEDAN_IDLE = 'hood' plays that one over and over, EW_SEDAN_IDLE_AT = 0..1 holds it there)
+            if (forced) I.wait = Math.min(I.wait, 0.5);
+            I.wait -= dt; if (I.wait > 0) return ch;
+            if (I.wheels.length) K.push('steer', 'rev');
+            if (I.parts.doorFL) K.push('door', 'doors');
+            if (I.parts.hood) K.push('hood', 'hood'); if (I.parts.trunkL) K.push('trunk', 'trunk');
+            do { k = K[Math.floor(Math.random() * K.length)]; } while (K.length > 2 && k === I.last);
+            if (forced && K.indexOf(forced) >= 0) k = forced;
+            I.on = true; I.kind = I.last = k; I.t = 0; I.emit = 0;
+            I.dur = k === 'steer' ? 2.6 : k === 'rev' ? 2.4 : k === 'door' ? 3.8 : k === 'doors' ? 4.6 : 5.4;
+            I.pick = ['doorFL', 'doorFR', 'doorRL', 'doorRR'][Math.floor(Math.random() * 4)];
+        }
+        if (typeof window !== 'undefined' && window.EW_SEDAN_IDLE_AT != null) I.t = +window.EW_SEDAN_IDLE_AT * I.dur - dt;
+        I.t += dt; var u = I.t / I.dur, kind = I.kind, n;
+        if (kind === 'steer') _sbotIdleWheels(I, Math.sin(u * 6.283) * 0.55 * Math.sin(Math.PI * Math.min(1, u)));
+        else if (kind === 'rev') {
+            var w = Math.sin(Math.PI * Math.min(1, u)); I.rev += dt * 34 * w * w; _sbotIdleWheels(I, 0);
+            I.emit -= dt; if (I.emit <= 0 && u < 0.8 && I.fx.pipe) { I.emit = 0.09; _sbotPuff(I, I.fx.pipe, (Math.random() - 0.5) * 0.4, 0.25, -(1.2 + Math.random()), 0.16, 0.8, 1.1 + Math.random() * 0.5, 0.5, 0xb9b9bd); }
+        }
+        else if (kind === 'door') _sbotIdleLay(I, I.pick, _sbotEnv(u, 0.02, 0.26, 0.72, 0.94));
+        else if (kind === 'doors') { var D = ['doorFL', 'doorFR', 'doorRL', 'doorRR']; for (n = 0; n < 4; n++) _sbotIdleLay(I, D[n], _sbotEnv(u, 0.02 + n * 0.08, 0.22 + n * 0.08, 0.76, 0.95)); }
+        else {
+            /* the lid jumps off its catch, waits, lifts; the cloud rolls out while it is up; it falls shut */
+            var hood = kind === 'hood', lift = u < 0.14 ? 0.11 * _sbotEnv(u, 0, 0.05, 0.9, 1) : 0.11 + 0.89 * _sbotEnv(u, 0.14, 0.34, 0.80, 0.95);
+            if (u >= 0.80) lift = _sbotEnv(u, 0, 0.01, 0.80, 0.95);
+            if (hood) _sbotIdleLay(I, 'hood', lift); else { _sbotIdleLay(I, 'trunkL', lift); _sbotIdleLay(I, 'trunkR', lift); }
+            I.emit -= dt;
+            if (u > 0.20 && u < 0.52 && I.emit <= 0) {
+                I.emit = 0.045; var dz = hood ? 1 : -1, at = hood ? I.fx.hood : I.fx.trunk;
+                _sbotPuff(I, at, (Math.random() - 0.5) * 1.6, 0.9 + Math.random() * 1.1, dz * (0.5 + Math.random() * 1.3), 0.5, 1.9 + Math.random() * 0.9, 2.3 + Math.random() * 1.2, 0.95, 0xf6f6f8);
+            }
+        }
+        if (u >= 1) _sbotIdleStop(I);
+        return true;
+    }
+    /* a unit's or a room character's car: how far its group went since the last frame says whether it stands */
+    function _sbotIdleEntry(entry, dt, busy) {
+        var I = entry._ew_carIdle, g = entry.group; if (!I || !g) return false;
+        var moved = 0;
+        if (I.lx != null) { var dx = g.position.x - I.lx, dz = g.position.z - I.lz; moved = Math.sqrt(dx * dx + dz * dz); if (moved > 40 * (I.ws || 1)) moved = 0; }   // (set down somewhere else: no roll)
+        I.lx = g.position.x; I.lz = g.position.z;
+        var shown = !!(entry.model && entry.model.visible !== false && g.visible !== false);
+        return _sbotIdleTick(I, dt, shown && !busy, shown ? moved : 0);
+    }
+    /* THE PLATES: which plate a sedan wears. null = SEDANIEL's own (the file's). Else 'LLL DDD|tint' out of its id: no vowels, so no words */
+    function _sbotPlateOf(unit) {
+        var s = String((unit && unit.id) || '') + '|' + String((unit && unit.name) || '');
+        if (/sedaniel/i.test(s)) return null;
+        var h = 2166136261, i; for (i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+        var nx = function (m) { h ^= h << 13; h ^= h >>> 17; h ^= h << 5; return (h >>> 0) % m; }, L = 'BCDFGHJKLMNPRSTVWXYZ', a = '', d = '';
+        for (i = 0; i < 3; i++) { a += L.charAt(nx(20)); d += String(nx(10)); }
+        return (nx(2) ? a + ' ' + d : d + ' ' + a) + '|' + nx(6);
+    }
+    function _sbotPlateTex(key, kit, ref) {
+        if (_sbotPlateTexs[key]) return _sbotPlateTexs[key];
+        var img = kit && kit.image; if (!img || typeof document === 'undefined') return null;
+        var kw = img.width || 1024, f = kw / 1024, c = document.createElement('canvas'); c.width = 512; c.height = 161;
+        var x = c.getContext('2d'), txt = key.split('|')[0], tint = [null, null, null, '#f4e08c', '#cfe1f4', '#d8edcf'][+key.split('|')[1] || 0];
+        var CH = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ', gw = 62, gh = 92, adv = 58, gap = 24, n = txt.replace(/ /g, '').length, px = 256 - (n * adv + (txt.indexOf(' ') >= 0 ? gap : 0)) / 2 + (adv - gw) / 2, i;
+        try {
+            x.drawImage(img, 0, 0, 1024 * f, 322 * f, 0, 0, 512, 161);
+            x.globalCompositeOperation = 'multiply';
+            for (i = 0; i < txt.length; i++) { var ci = CH.indexOf(txt.charAt(i)); if (ci < 0) { px += gap; continue; } x.drawImage(img, (ci % 12) * 85 * f, (322 + Math.floor(ci / 12) * 126) * f, 85 * f, 126 * f, px, 43, gw, gh); px += adv; }
+            if (tint) { x.fillStyle = tint; x.fillRect(0, 0, 512, 161); }
+            x.getImageData(0, 0, 1, 1);   // (a sheet the page may not read back throws here, not in the draw)
+        } catch (e) { try { console.warn('[HQ] the sedan plate was not written', e); } catch (e2) {} return null; }
+        var t = new THREE.CanvasTexture(c); t.flipY = false;
+        if (ref) { if ('colorSpace' in ref) t.colorSpace = ref.colorSpace; else if ('encoding' in ref) t.encoding = ref.encoding; t.anisotropy = ref.anisotropy || 1; }
+        t.needsUpdate = true; _sbotPlateTexs[key] = t;
+        return t;
+    }
+    /* at the build, before the model's materials are dressed: every mesh that wears `ew_plate` gets its own copy with this sedan's plate */
+    function _sbotPlateWear(root, key) {
+        if (!key || !root) return false;
+        var kit = null, faces = [];
+        root.traverse(function (n) {
+            if (!n.isMesh || !n.material) return;
+            var ms = Array.isArray(n.material) ? n.material : [n.material];
+            for (var i = 0; i < ms.length; i++) { var nm = (ms[i] && ms[i].name) || ''; if (nm === 'ew_plate_kit' && ms[i].map) kit = ms[i].map; else if (nm === 'ew_plate') faces.push([n, i]); }
+        });
+        if (!kit || !faces.length) return false;
+        var f0 = faces[0][0].material, ref = (Array.isArray(f0) ? f0[faces[0][1]] : f0).map, tex = _sbotPlateTex(key, kit, ref);
+        if (!tex) return false;
+        faces.forEach(function (F) {
+            var n = F[0], old = Array.isArray(n.material) ? n.material[F[1]] : n.material, m = old.clone();
+            m.name = 'ew_plate'; m.map = tex; if (m.emissiveMap) m.emissiveMap = tex; m.needsUpdate = true;
+            if (Array.isArray(n.material)) { n.material = n.material.slice(); n.material[F[1]] = m; } else n.material = m;
+        });
+        return true;
+    }
     /* ══ THE FOLD IN A FIGHT (2026-11-27, mondo: "yes i want the folding change in battle") ══════════════════════════════════════════
        The battle unit `honda civic` wears two models, the car and the robot (sprites.js overrideForms), and its Transform swapped one
        for the other with a ring. Now the swap plays the garage sedan's own change: a def with `foldFx` (the transforming file's URL;
@@ -99862,7 +100053,7 @@ const ThreeRenderer = (function () {
         if (!def || !def.foldFx || !unit || (typeof window !== 'undefined' && window.EW_NO_FOLD)) return null;
         var F = _sbotFolds.get(unit.id);
         if (F) return F;
-        F = { g: _sbotModel(null, 1, { url: def.foldFx, noTick: true, noLib: true }), on: false, t: 0, dir: 0, ts: 0, hold: 0, h: {}, hr: {} };
+        F = { g: _sbotModel(null, 1, { url: def.foldFx, noTick: true, noLib: true, plate: _sbotPlateOf(unit) }), on: false, t: 0, dir: 0, ts: 0, hold: 0, h: {}, hr: {} };
         F.g._ew_mover = true; F.g._ew_bunOut = true; F.g._ew_noBatch = true; F.g._ew_noInstance = true;
         _sbotFolds.set(unit.id, F);
         var fm = _sbotFoldForms();
@@ -104010,6 +104201,7 @@ const ThreeRenderer = (function () {
             /* THE MOVING REVEAL (2026-11-26): the walker counts as attached once its clips are on too (the card waits for it) */
             if (ch._attachPending && e._ew_animReady !== false) { ch._attachPending = false; H.playerAttached = true; if (H.portal && H.portal.issued) { try { _hqGunAttach(); } catch (err) {} } }   // DOOR DASH: an issued gun is strapped on (hidden) so the first dash has it in the hand
             e.model.rotation.y = ch.yaw;
+            if (e._ew_carIdle && _sbotIdleEntry(e, dt, !!ch.moving)) H.dirty = true;   // THE SEDAN'S IDLES (SEDANIEL, a sedan that lives in the room)
             if (ch.heldUpright && ch.heldBone) {
                 /* undo the hand's world rotation + scale so the held prop stays
                    world-upright at real size and only rides the hand's position */
@@ -116187,6 +116379,9 @@ const ThreeRenderer = (function () {
             /* the live scene graph (repo probes: playtest_maps.js PROBE) */
             scene: function () { return scene; },
             hqScene: function () { return _hq ? _hq.scene : null; },   // the walk's own scene (THE SPACESHIP probe, 2026-11-17)
+            /* THE SEDAN'S IDLES (playtest_sedan.js): every fight sedan's idle state; 'reset' shuts them and starts the next idle at once. sedanPlate(unit) = its plate */
+            sedanIdle: function (cmd) { var out = []; unitEntries.forEach(function (e, uid) { var I = e._ew_carIdle; if (!I) return; if (cmd === 'reset') { _sbotIdleStop(I); if (I.puffs) I.puffs.forEach(function (p) { p.sp.visible = false; }); I.wait = 0; } out.push({ id: uid, on: I.on, kind: I.kind, t: +I.t.toFixed(2), roll: +I.roll.toFixed(2), puffs: I.puffs ? I.puffs.filter(function (p) { return p.sp.visible; }).length : 0, open: Object.keys(I.parts).filter(function (k) { return I.parts[k].k > 0.5; }) }); }); return out; },
+            sedanPlate: function (u) { return _sbotPlateOf(u) || 'DOOR (his own)'; },
             /* what stands in the walker's way near (x, z), metres (2026-11-22, the gate probes: "why does the walk stop here"): the blockers within `r` m */
             /* why a step is refused (2026-11-24, the Hero workshop wall probe): the floor at (x, z) from feet curY, with and without the furniture, the terrain's own answer, and each blocker under it */
             why: function (x, z, curY) { if (!_hq) return null; var o = { all: _hqSurface(x, z, curY, false), bare: _hqSurface(x, z, curY, true), terr: _hq.terrain ? hqTerrainFeet(_hq.terrain, x, z, curY) : 'none', ground: _hqTerrainGround(x, z), hits: [] };
