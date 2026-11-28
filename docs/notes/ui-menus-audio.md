@@ -3258,3 +3258,6 @@ mockups): https://claude.ai/artifact/W8ab29S2ew5w6rg5vkZSCS.
   `flname … fldetail` (hud.js).
 - Probe: shots taken with a builder probe at 1280×720, 1512×860, 1920×1080 + WebGPU (headful xvfb): drag-trade + click-trade
   both verified.
+- 11-28 mondo: "opening the character creator should still be the same full screen menu it was before". ✎ LOOK now opens the
+  creator in GEAR's old layout (body `data-tab="gear"`: the creator column left, the stage, the stats right); `loMode` is off
+  while it is open; its ◂ ABILITIES button goes back.

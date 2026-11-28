@@ -4692,7 +4692,7 @@ function PartyBuilder(props) {
       }
       if (anyWindow || (standalone && tbView === 'locker')) return;
       const onButton = t && t.tagName === 'BUTTON';
-      const circuitKeys = pbTab === 'tech' && !!unitTiers;   // the rack owns the arrows on TECHNIQUES (SHIFT+← → still walks the row)
+      const circuitKeys = pbTab === 'tech' && !!unitTiers && !creatorOpen;   // the rack owns the arrows on TECHNIQUES (SHIFT+← → still walks the row)
       if (k === 'q' || k === 'Q' || k === '[') { e.preventDefault(); cycleTab(-1); }
       else if (k === 'e' || k === 'E' || k === ']') { e.preventDefault(); cycleTab(1); }
       else if (k >= '1' && k <= '4' && PB_TABS[+k - 1]) { e.preventDefault(); setTab(PB_TABS[+k - 1].id); }
@@ -4788,7 +4788,7 @@ function PartyBuilder(props) {
   const spUsedNow = unitTiers ? unitTiers.spUsed : pbSpUsed(customSpells || []);   // tier + upgrades (Phase 5)
   const spPend = pipPend ? techInfo.cost : 0;
   const spDrop = pipDrop ? techInfo.cost : 0;
-  const loMode = pbTab === 'tech' && useTree && !!unitTiers;   // THE LOADOUT LAYOUT (below)
+  const loMode = pbTab === 'tech' && useTree && !!unitTiers && !creatorOpen;   // (✎ LOOK: the creator opens in GEAR's old full layout, mondo 11-28)   // THE LOADOUT LAYOUT (below)
 
   /* ── HEAD: one row — the seal + FORGE-1, the tabs (L1 / R1 caps), the mode · slots, ESC ── */
   const tabbar = h('div', { className: 'pb-tabbar' },
@@ -5365,11 +5365,11 @@ function PartyBuilder(props) {
               : h('button', { className: 'ms-tty-btn primary', onClick: doStart, title: 'Seal the manifest and cross' }, h('b', null, 'SEAL YOUR FATE'), h('i', null, '↵')))));
 
   // TECHNIQUES (THE FAMILY COLUMNS, 2026-10-01): the hero stands in its own cell beside the columns, centred
-  const stageCx = (pbTab === 'roster' || pbTab === 'tech') ? 0.5 : PB_STAGE_CX;
+  const stageCx = (pbTab === 'roster' || (pbTab === 'tech' && !creatorOpen)) ? 0.5 : PB_STAGE_CX;
   // THE TECHNIQUE PANEL: its own FIXED cell under the hero, right of the family columns (2026-10-01 — it used to sit in an
   // auto-height row under the rack, so a hovered spell grew it over the cards it described and the hover flickered).
   // Only on TECHNIQUES with a rack; its height never follows its content (it scrolls inside).
-  const hasPanel = pbTab === 'tech' && !!(useTree && unitTiers);
+  const hasPanel = pbTab === 'tech' && !creatorOpen && !!(useTree && unitTiers);
   const panelZone = hasPanel ? h('div', { key: 'panel', className: 'pb-zone pb-zone-panel' },
     h(TechniquePanel, { info: techInfo, clsName, fc, spUsed: spUsedNow, spMax,
       raceLabel: (typeof window.getRaceLabel === 'function' ? window.getRaceLabel(unitRace) : unitRace),
@@ -5448,7 +5448,7 @@ function PartyBuilder(props) {
   const mpfbDefaultBody = (identity.gender === 'female' ? 'mpfb_female' : 'mpfb_male');   // THE MPFB BODIES: the creator's default
   const creatorPanel = h(React.Fragment, null,
     h('div', { className: 'pb-zone-head' }, h('b', null, 'Character creator'),
-      h('button', { className: 'ms-tty-btn ew-back', onClick: () => setCreatorOpen(false) }, '◂ BACK')),
+      h('button', { className: 'ms-tty-btn ew-back', onClick: () => setCreatorOpen(false) }, '◂ ABILITIES')),
     h('div', { className: 'pb-zone-body pb-creator' },
       !lookEditable
         ? h('p', null, 'Select a unit on the Roster tab to customize its look.')
@@ -5781,8 +5781,8 @@ function PartyBuilder(props) {
     loDetail = h('div', { key: 'panel', className: 'pb-zone pb-lo-detail' }, ...dBody.filter(Boolean));
   }
 
-  const zoneContent = pbTab === 'roster' ? rosterPanel : pbTab === 'tech' ? (loMode ? (creatorOpen ? creatorPanel : kitPanel) : techPanel) : pbTab === 'gear' ? (creatorOpen ? creatorPanel : gearPanel) : dossierPanel;
-  const body = h('div', { className: 'pb-body', 'data-tab': pbTab, 'data-panel': hasPanel ? '1' : '0', 'data-lo': loMode ? '1' : undefined },
+  const zoneContent = pbTab === 'roster' ? rosterPanel : pbTab === 'tech' ? (creatorOpen ? creatorPanel : loMode ? kitPanel : techPanel) : pbTab === 'gear' ? (creatorOpen ? creatorPanel : gearPanel) : dossierPanel;
+  const body = h('div', { className: 'pb-body', 'data-tab': (pbTab === 'tech' && creatorOpen) ? 'gear' : pbTab, 'data-panel': hasPanel ? '1' : '0', 'data-lo': loMode ? '1' : undefined },
     loMode ? loNameBar : null,
     h('div', { key: 'tech', className: 'pb-zone pb-zone-tech pb-zone-' + pbTab }, zoneContent),
     // The stage spans the WHOLE body on TECHNIQUES / GEAR / DOSSIER (the side
@@ -5809,7 +5809,7 @@ function PartyBuilder(props) {
         (pbTab !== 'roster' && !loMode && !(standalone && tbView === 'locker')) ? h(PbNotes, { notes: unitNotes, seed: unitRace + ':' + (identity.gender || ''), paper: notePaper, onOpen: () => { setNotesOpen(true); sfx('uiCursorMove'); } }) : null),
       pbTab === 'roster' ? quickCard : null),
     // the stats sit on GEAR / DOSSIER; TECHNIQUES gives their width to the family columns (2026-10-01)
-    (pbTab !== 'roster' && (pbTab !== 'tech' || loMode)) ? h('div', { key: 'stats', className: 'pb-zone pb-zone-stats' }, statsPanel) : null,
+    (pbTab !== 'roster' && (pbTab !== 'tech' || loMode || creatorOpen)) ? h('div', { key: 'stats', className: 'pb-zone pb-zone-stats' }, statsPanel) : null,
     loMode ? loDetail : panelZone,
     partyRow);
 
