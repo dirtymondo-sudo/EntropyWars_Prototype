@@ -57082,6 +57082,390 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     };
     SPELL_MAP['snSnowDay'] = { aoe: 'snSnowDay_aoe' };
 
+    /* ═══ 🚪 THE GOD OF DOORS (2026-11-28, thread "god of doors"; mondo: "a god of doors ... as impressive looking as the demiurge with
+       separate animated parts"; "I want him to throw his keys out"). FIRST PASS. Marble, gold, the violet of what is behind a door.
+       The parts on his body move in three-renderer.js (THE GOD OF DOORS: the key turns, the door body slams, the keys fly, the
+       leaves shut); these are what leaves the body: the doors and keys that stand on the board. Six quick looks (_PZ_SIGS), two
+       set pieces on the Demiurge's relayed beats (_DX_SPELLS: Grand Opening, Lockdown) and his execution (_sigShownTheDoor3D).
+       Kill-switch window.EW_NO_JANUS_VFX. Notes: champions-combat.md "THE GOD OF DOORS". ═══ */
+    var _JNV = { gold: 0xffc24a, deep: 0xe8a81c, hot: 0xffe6a0, violet: 0x8a4cff, vhot: 0xcbb0ff, marble: 0xf2ece0, shade: 0xb9ad9a };
+    function _jnOff() { return typeof window !== 'undefined' && !!window.EW_NO_JANUS_VFX; }
+    function _jnPortalTexV() {
+        return _sigTex('jn-portal', 256, function (g, S) {
+            var c = S / 2, i, a;
+            var rg = g.createRadialGradient(c, c, 3, c, c, c * 1.4);
+            rg.addColorStop(0, '#fff6d8'); rg.addColorStop(0.12, '#ffd98a'); rg.addColorStop(0.28, '#c06bff'); rg.addColorStop(0.6, '#5a1fc0'); rg.addColorStop(1, '#1a0544');
+            g.fillStyle = rg; g.fillRect(0, 0, S, S); g.lineCap = 'round';
+            for (i = 0; i < 5; i++) {
+                g.beginPath();
+                for (a = 0; a <= 50; a++) { var t = a / 50, r = 5 + c * 1.36 * t, th = i * Math.PI * 2 / 5 + t * 4.4; g[a ? 'lineTo' : 'moveTo'](c + r * Math.cos(th), c + r * Math.sin(th)); }
+                g.strokeStyle = i % 2 ? 'rgba(255,225,150,0.6)' : 'rgba(225,170,255,0.65)'; g.lineWidth = 8; g.stroke();
+            }
+        });
+    }
+    /* the same way through as a round pool for a floor (the square sheet read as a purple tile) */
+    function _jnPortalRoundTex() {
+        return _sigTex('jn-portal-round', 256, function (g, S) {
+            var c = S / 2, i, a2;
+            g.clearRect(0, 0, S, S);
+            var rg = g.createRadialGradient(c, c, 3, c, c, c);
+            rg.addColorStop(0, 'rgba(255,246,216,1)'); rg.addColorStop(0.14, 'rgba(255,217,138,0.95)'); rg.addColorStop(0.34, 'rgba(192,107,255,0.9)'); rg.addColorStop(0.7, 'rgba(90,31,192,0.7)'); rg.addColorStop(1, 'rgba(26,5,68,0)');
+            g.fillStyle = rg; g.beginPath(); g.arc(c, c, c, 0, Math.PI * 2); g.fill(); g.lineCap = 'round';
+            for (i = 0; i < 5; i++) {
+                g.beginPath();
+                for (a2 = 0; a2 <= 50; a2++) { var t = a2 / 50, r = 5 + c * 0.8 * t, th = i * Math.PI * 2 / 5 + t * 4.4; g[a2 ? 'lineTo' : 'moveTo'](c + r * Math.cos(th), c + r * Math.sin(th)); }
+                g.strokeStyle = i % 2 ? 'rgba(255,225,150,0.5)' : 'rgba(225,170,255,0.55)'; g.lineWidth = 6; g.stroke();
+            }
+        });
+    }
+    function _jnKeyholeTex() {
+        return _sigTex('jn-keyhole', 128, function (g, S) {
+            g.clearRect(0, 0, S, S); g.fillStyle = '#fff';
+            g.beginPath(); g.arc(S / 2, S * 0.36, S * 0.2, 0, Math.PI * 2); g.fill();
+            g.beginPath(); g.moveTo(S * 0.42, S * 0.42); g.lineTo(S * 0.58, S * 0.42); g.lineTo(S * 0.68, S * 0.9); g.lineTo(S * 0.32, S * 0.9); g.closePath(); g.fill();
+        });
+    }
+    /* the pointed leaf of a door, w wide and h tall, its foot at y 0, uv 0 … 1 */
+    function _jnLeafGeo(w, h) {
+        var g = new THREE.BufferGeometry(), sh = h * 0.7, hw = w / 2;
+        var P = [-hw, 0, 0, hw, 0, 0, hw, sh, 0, 0, h, 0, -hw, sh, 0], U = [], i;
+        for (i = 0; i < 5; i++) U.push(P[i * 3] / w + 0.5, P[i * 3 + 1] / h);
+        g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
+        g.setIndex([0, 1, 2, 0, 2, 4, 4, 2, 3]);
+        return g;
+    }
+    /* a door: marble posts and a pointed head, a gold edge, and a leaf that is the violet way through (shut 0) or shut stone
+       (shut 1). Its foot at y 0, facing +z. D.set(opacity, shut). */
+    function _jnDoor(parent, w, h) {
+        var g = new THREE.Group(), mm = _pzSolid(_JNV.marble, null, { depthWrite: true }), gm = _pzSolid(_JNV.deep, null, { depthWrite: true }), th = w * 0.13, sh = h * 0.7, hw = w / 2 + th * 0.5, i;
+        var bars = [[-hw, 0, -hw, sh], [hw, 0, hw, sh], [-hw, sh, 0, h + th * 0.6], [hw, sh, 0, h + th * 0.6]];
+        for (i = 0; i < 4; i++) {
+            _dxBarSet(_dxBar(mm, g), bars[i][0], bars[i][1], 0, bars[i][2], bars[i][3], 0, th);
+            _dxBarSet(_dxBar(gm, g), bars[i][0] * 0.86, bars[i][1], th * 0.56, bars[i][2] * 0.86, bars[i][3] - (i > 1 ? th * 0.5 : 0), th * 0.56, th * 0.3);
+        }
+        _dxBarSet(_dxBar(mm, g), -hw - th * 0.5, th * 0.25, 0, hw + th * 0.5, th * 0.25, 0, th * 0.9);
+        var geo = _jnLeafGeo(w, h);
+        var stoneM = _pzSolid(0xddd3c2, null, { depthWrite: true, side: THREE.DoubleSide }), stone = new THREE.Group(); g.add(stone); _pzMesh(geo, stoneM, stone, 0, 0, th * 0.34); _pzMesh(geo, stoneM, stone, 0, 0, -th * 0.34);
+        var panM = _pzSolid(_JNV.shade, null, { side: THREE.DoubleSide }); for (i = 0; i < 2; i++) { var pan = _pzMesh(_dxPlane(), panM, stone, (i ? 1 : -1) * w * 0.24, sh * 0.5, th * 0.36); pan.scale.set(w * 0.3, sh * 0.72, 1); }
+        var lineM = _pzSolid(_JNV.deep, null, { side: THREE.DoubleSide }), line = _dxBar(lineM, g); _dxBarSet(line, 0, 0, th * 0.2, 0, h * 0.97, th * 0.2, th * 0.22);
+        var knobM = _pzSolid(_JNV.deep, null, { side: THREE.DoubleSide }), k1 = _pzMesh(_dxSph(), knobM, g, -w * 0.12, h * 0.42, th * 0.3), k2 = _pzMesh(_dxSph(), knobM, g, w * 0.12, h * 0.42, th * 0.3); k1.scale.setScalar(th * 0.32); k2.scale.setScalar(th * 0.32);
+        var glowM = _pzGlow(0xffffff, _jnPortalTexV()), glow = _pzMesh(geo, glowM, g, 0, 0, 0); glow.renderOrder = 159;
+        if (parent) parent.add(g);
+        return { g: g, w: w, h: h, glow: glow, set: function (op, shut) {
+            op = Math.max(0, Math.min(1, op)); shut = Math.max(0, Math.min(1, shut == null ? 1 : shut));
+            mm.opacity = op; gm.opacity = op; stoneM.opacity = op * shut; panM.opacity = 0.55 * op * shut; lineM.opacity = op * shut; knobM.opacity = op * shut; glowM.opacity = 0.95 * op * (1 - shut);
+            stone.visible = line.visible = k1.visible = k2.visible = shut > 0.02; glow.visible = shut < 0.98;
+        } };
+    }
+    /* a gold key L long, lying along +z: the bow at z 0, the bit at z L. K.set(opacity). */
+    function _jnKey(parent, L) {
+        var g = new THREE.Group(), m = _pzSolid(_JNV.deep, null, { depthWrite: true }), gl = _pzGlow(_JNV.gold), i;
+        var sh = new THREE.Mesh(_dxBox(), m); sh.scale.set(L * 0.07, L * 0.07, L * 0.78); sh.position.z = L * 0.55; sh.renderOrder = 158; g.add(sh);
+        for (i = 0; i < 3; i++) { var bow = _pzMesh(new THREE.TorusGeometry(L * 0.085, L * 0.034, 6, 14), m, g, 0, i === 0 ? L * 0.1 : -L * 0.05, i === 0 ? L * 0.06 : (i === 1 ? -L * 0.03 : L * 0.15)); bow.rotation.y = Math.PI / 2; }
+        for (i = 0; i < 2; i++) { var t = new THREE.Mesh(_dxBox(), m); t.scale.set(L * 0.05, L * 0.15, L * 0.07); t.position.set(0, -L * 0.1, L * (0.8 + i * 0.11)); t.renderOrder = 158; g.add(t); }
+        var halo = _pzSpr(_JNV.gold, L * 0.9, g); halo.position.z = L * 0.5;
+        if (parent) parent.add(g);
+        return { g: g, set: function (op) { m.opacity = Math.max(0, Math.min(1, op)); halo.material.opacity = 0.35 * m.opacity; gl.opacity = 0; } };
+    }
+    function _jnSparks(F, n, y, col, v) {
+        for (var i = 0; i < n; i++) _pzP(F, rn(-0.1, 0.1) * F.ts, y + rn(-0.1, 0.1) * F.ts, rn(-0.1, 0.1) * F.ts, { sprite: i % 2 ? 'spark' : 'sparkle', tint: col, ml: rn(300, 620), size0: rn(4, 9), size1: 1, vx: rn(-v, v), vy: rn(-v, v), vz: rn(20, v), gravity: 260, drag: 0.92, opacity0: 1 });
+    }
+    function _jnH(uid, ts) { var h = _dxUnitH(uid, ts); return h > ts * 1.6 ? h : ts * 2.4; }
+    /* THE TURN: a keyhole of light on a body, it turns a quarter and clicks (Skeleton Key, Deadbolt, the execution) */
+    function _jnTurnAt(tx, ty, col, dir) {
+        if (!_pzSeen(tx, ty)) return;
+        var F = _nrvFrame(tx, ty), ts = F.ts, h = ts * 0.8, clicked = false;
+        var hole = _pzSpr(col || _JNV.hot, ts * 0.75, F.g, _jnKeyholeTex()); hole.position.y = h;
+        var back = _pzSpr(_JNV.violet, ts * 1.3, F.g); back.position.y = h;
+        return _sigRunOwned(F.g, 760, function (el) {
+            var op = _pzEnv(el, 0, 60, 460, 760), turn = _sigEaseOutBack(_sigClamp01((el - 130) / 170));
+            hole.material.rotation = -(dir || 1) * turn * Math.PI / 2; hole.material.opacity = op;
+            hole.scale.setScalar(ts * (0.6 + 0.15 * _sigClamp01(el / 90) + 0.25 * _pzEnv(el, 250, 290, 300, 420)));
+            back.material.opacity = 0.4 * op;
+            if (el > 270 && !clicked) { clicked = true; _jnSparks(F, 10, h, _JNV.hot, 150); _sigShockRing3D(tx, ty, { color: _JNV.gold, r1: ts * 0.75, ms: 300, opacity: 0.6, height: h }); try { _sigShake('light'); } catch (e) {} }
+        });
+    }
+
+    /* ── SKELETON KEY: the key is in them (three-renderer.js dgKey); a keyhole of light turns a quarter on the body and clicks ── */
+    EFFECTS['jnSkeletonKey_impact'] = _pzDef('jnSkeletonKey', {});
+    _PZ_SIGS.jnSkeletonKey = function (p) { if (_jnOff() || p.tx == null) return; _jnTurnAt(p.tx, p.ty, _JNV.hot, 1); };
+    SPELL_MAP['jnSkeletonKey'] = { impact: 'jnSkeletonKey_impact' };
+
+    /* ── SLAM: a shut marble door comes down on them, edge on to him, and stands a moment; dust, a ring, the board shakes ── */
+    EFFECTS['jnSlam_impact'] = _pzDef('jnSlam', { layers: [
+        { count: 5, anchor: 'floor', sprite: 'frost-mist', ml: [420, 720], offsetXY: 22, z: [2, 10], size0: [16, 24], size1: [38, 52], opacity0: 0.45 },
+    ] });
+    _PZ_SIGS.jnSlam = function (p) {
+        var tx = p.tx, ty = p.ty; if (_jnOff() || tx == null || !_pzSeen(tx, ty)) return;
+        var from = _pzFrom(tx, ty, p), F = _nrvFrame(tx, ty), ts = F.ts, ln = _nrvLine(F, from, tx, ty);
+        var hold = new THREE.Group(); hold.rotation.y = Math.atan2(ln.ux, ln.uz); hold.position.set(ln.ux * ts * 0.3, 0, ln.uz * ts * 0.3); F.g.add(hold);
+        var D = _jnDoor(hold, ts * 1.15, ts * 2.1), landed = false;
+        return _sigRunOwned(F.g, 1100, function (el) {
+            var dn = _sigEaseInCubic(_sigClamp01(el / 130));
+            D.g.position.y = ts * 2.4 * (1 - dn) + (el > 130 ? ts * 0.06 * Math.exp(-(el - 130) / 70) * Math.cos((el - 130) / 22) : 0);
+            D.set(_pzEnv(el, 0, 50, 760, 1100), 1);
+            if (el >= 130 && !landed) { landed = true; try { _sigShake('normal'); } catch (e) {} _dxKick(7, 200); _sigShockRing3D(tx, ty, { color: _JNV.marble, r1: ts * 1.2, ms: 380, opacity: 0.6 }); _sigShockRing3D(tx, ty, { color: _JNV.gold, r1: ts * 0.8, ms: 300, opacity: 0.5, height: ts * 0.8 }); _jnSparks(F, 8, ts * 0.3, _JNV.marble, 170); }
+        });
+    };
+    SPELL_MAP['jnSlam'] = { impact: 'jnSlam_impact' };
+
+    /* ── REVOLVING DOOR: a revolving door of light turns on both squares as the two trade places ── */
+    function _jnRevolve(x, y, delay) {
+        if (!_pzSeen(x, y)) return;
+        var F = _nrvFrame(x, y), ts = F.ts, H = ts * 1.9, R = ts * 0.52, i, leaves = [], spin = new THREE.Group(); F.g.add(spin);
+        var lm = _pzGlow(_JNV.vhot, _tvBeamTex()), em = _pzSolid(_JNV.deep);
+        for (i = 0; i < 2; i++) { var pl = new THREE.Mesh(_dxPlane(), lm); pl.scale.set(R * 2, H, 1); pl.position.y = H / 2; pl.rotation.y = i * Math.PI / 2; pl.renderOrder = 158; spin.add(pl); leaves.push(pl); }
+        for (i = 0; i < 4; i++) { var a = i * Math.PI / 2; _dxBarSet(_dxBar(em, spin), Math.cos(a) * R, 0, Math.sin(a) * R, Math.cos(a) * R, H, Math.sin(a) * R, ts * 0.035); }
+        var topM = _pzSolid(_JNV.deep, null, { side: THREE.DoubleSide }), top = _pzMesh(new THREE.RingGeometry(R * 0.9, R * 1.08, 36), topM, F.g, 0, H, 0), foot = _pzMesh(new THREE.RingGeometry(R * 0.9, R * 1.08, 36), topM, F.g, 0, ts * 0.04, 0); top.rotation.x = foot.rotation.x = -Math.PI / 2;
+        var drum = new THREE.Mesh(_dxCyl(), _pzGlow(_JNV.violet, _tvBeamTex())); drum.scale.set(R * 1.04, H, R * 1.04); drum.position.y = H / 2; drum.renderOrder = 156; F.g.add(drum);
+        var d0 = delay || 0;
+        return _sigRunOwned(F.g, 1000 + d0, function (el) {
+            var e = el - d0, op = _pzEnv(e, 0, 90, 620, 1000);
+            spin.rotation.y = e * 0.02 * (0.4 + _pzEnv(e, 0, 200, 500, 1000)); lm.opacity = 0.5 * op; em.opacity = op; topM.opacity = op; drum.material.opacity = 0.22 * op;
+        });
+    }
+    EFFECTS['jnRevolvingDoor_impact'] = _pzDef('jnRevolvingDoor', {});
+    _PZ_SIGS.jnRevolvingDoor = function (p) {
+        var tx = p.tx, ty = p.ty; if (_jnOff() || tx == null || !_pzOnce('jn:rev', 500)) return;
+        var from = _pzFrom(tx, ty, p);
+        _jnRevolve(tx, ty, 0); _jnRevolve(from.x, from.y, 0);
+        if (_pzSeen(tx, ty)) { var ts = _worldPos(tx, ty).ts; _sigShockRing3D(tx, ty, { color: _JNV.violet, r1: ts * 0.9, ms: 420, opacity: 0.6 }); }
+    };
+    SPELL_MAP['jnRevolvingDoor'] = { impact: 'jnRevolvingDoor_impact' };
+
+    /* ── DEADBOLT: the thrown key (three-renderer.js dgBolt lets one go): it flies flat and spinning, goes in, the keyhole turns
+       and a gold band shuts round them; then it flies home ── */
+    EFFECTS['jnDeadbolt_bolt'] = _pzDef('jnDeadbolt', { pzOwn: true });
+    _PZ_SIGS.jnDeadbolt = function (p) {
+        var fx = p.fromX, fy = p.fromY, tx = p.toX, ty = p.toY; if (_jnOff() || tx == null || fx == null) return;
+        var ms = p.flyMs > 0 ? p.flyMs : 360, ts = _worldPos(fx, fy).ts, tr = _brUnitAt(fx, fy, p.casterId), H = _jnH(tr ? tr.id : null, ts);
+        var K = _jnKey(null, ts * 0.95); K.set(1);
+        _pzFly(fx, fy, tx, ty, K.g, { ms: ms, arc: 0.06, h0: H * 0.66, h1: ts * 0.8, hideOnLand: true, spin: function (el, o) { o.rotation.z = el * 0.03; }, trail: { sprite: 'spark', tint: _JNV.gold, every: 20, size: 7 } });
+        _fxDelay(function () {
+            if (_suppressed()) return;
+            _jnTurnAt(tx, ty, _JNV.gold, -1);
+            if (_pzSeen(tx, ty)) {
+                var F = _nrvFrame(tx, ty), bm = _pzSolid(_JNV.deep, null, { side: THREE.DoubleSide }), band = new THREE.Mesh(_dxCyl(), bm); band.renderOrder = 158; band.position.y = ts * 0.7; F.g.add(band);
+                _sigRunOwned(F.g, 900, function (el) { var k = _sigEaseOutBack(_sigClamp01((el - 240) / 200)); band.scale.set(ts * (1.1 - 0.68 * k), ts * 0.12, ts * (1.1 - 0.68 * k)); band.rotation.y = el * 0.004; bm.opacity = 0.95 * _pzEnv(el, 200, 300, 640, 900); });
+            }
+        }, ms);
+        _fxDelay(function () {
+            if (_suppressed()) return;
+            var K2 = _jnKey(null, ts * 0.95); K2.set(1);
+            _pzFly(tx, ty, fx, fy, K2.g, { ms: 300, arc: 0.1, h0: ts * 0.8, h1: H * 0.66, hideOnLand: true, spin: function (el, o) { o.rotation.z = -el * 0.03; }, trail: { sprite: 'spark', tint: _JNV.gold, every: 26, size: 6 } });
+        }, ms + 420);
+    };
+    SPELL_MAP['jnDeadbolt'] = { bolt: 'jnDeadbolt_bolt' };
+
+    /* ── DOOR TO DOOR: one of the small doors leaves the ring round his head for each square (battle.js fires this once a door) ── */
+    EFFECTS['jnDoorToDoor_impact'] = _pzDef('jnDoorToDoor', {});
+    _PZ_SIGS.jnDoorToDoor = function (p) {
+        var tx = p.tx, ty = p.ty, fx = p.fromX, fy = p.fromY; if (_jnOff() || tx == null || fx == null) return;
+        var ts = _worldPos(fx, fy).ts, tr = _brUnitAt(fx, fy, p.casterId), H = _jnH(tr ? tr.id : null, ts), d0 = p.delay || 0;
+        _fxDelay(function () {
+            if (_suppressed()) return;
+            var D = _jnDoor(null, ts * 0.34, ts * 0.6); D.set(1, 0);
+            _pzFly(fx, fy, tx, ty, D.g, { ms: 460, arc: 0.3, h0: H * 0.95, h1: ts * 0.1, face: false, spin: function (el, o, t) { o.rotation.y = el * 0.012; o.scale.setScalar(1 + 1.8 * t); }, hideOnLand: true, trail: { sprite: 'sparkle', tint: _JNV.vhot, every: 24, size: 7 },
+                onLand: function () { if (!_pzSeen(tx, ty)) return; _sigShockRing3D(tx, ty, { color: _JNV.violet, r1: ts * 0.9, ms: 420, opacity: 0.65 }); _sigShockRing3D(tx, ty, { color: _JNV.gold, r1: ts * 0.6, ms: 320, opacity: 0.5, height: ts * 0.7 }); var F = _nrvFrame(tx, ty); _jnSparks(F, 10, ts * 0.6, _JNV.vhot, 140); _sigRunOwned(F.g, 60, function () {}); } });
+        }, d0);
+    };
+    SPELL_MAP['jnDoorToDoor'] = { impact: 'jnDoorToDoor_impact' };
+
+    /* ── NO EXIT: four shut doors come down on the four sides of the 3x3, one after another, and a gold line runs round them ── */
+    EFFECTS['jnNoExit_aoe'] = _pzDef('jnNoExit', { layers: [
+        { count: 6, anchor: 'floor', sprite: 'frost-mist', ml: [520, 860], offsetXY: 60, z: [2, 10], size0: [18, 26], size1: [40, 56], opacity0: 0.4 },
+    ] });
+    _PZ_SIGS.jnNoExit = function (p) {
+        var tx = p.cx != null ? p.cx : p.tx, ty = p.cy != null ? p.cy : p.ty; if (_jnOff() || tx == null || !_pzSeen(tx, ty) || !_pzOnce('jn:noexit', 500)) return;
+        var F = _nrvFrame(tx, ty), ts = F.ts, R = ts * 1.5, i, doors = [], hit = [];
+        for (i = 0; i < 4; i++) {
+            var a = i * Math.PI / 2, hd = new THREE.Group(); hd.position.set(Math.sin(a) * R, 0, Math.cos(a) * R); hd.rotation.y = a + Math.PI; F.g.add(hd);
+            doors.push({ D: _jnDoor(hd, ts * 1.5, ts * 2.3), at: i * 80 }); hit.push(false);
+        }
+        var cm = _pzSolid(_JNV.deep), cg = _pzGlow(_JNV.gold), chains = [];
+        for (i = 0; i < 4; i++) { var a0 = i * Math.PI / 2, a1 = a0 + Math.PI / 2, b = _dxBar(cm, F.g), b2 = _dxBar(cg, F.g); _dxBarSet(b, Math.sin(a0) * R + Math.cos(a0) * ts * 0.75, ts * 1.0, Math.cos(a0) * R - Math.sin(a0) * ts * 0.75, Math.sin(a1) * R - Math.cos(a1) * ts * 0.75, ts * 1.0, Math.cos(a1) * R + Math.sin(a1) * ts * 0.75, ts * 0.06); b2.position.copy(b.position); b2.quaternion.copy(b.quaternion); b2.scale.copy(b.scale); b2.scale.x = b2.scale.y = ts * 0.16; chains.push(b); }
+        var seal = _dxFloor(F, _jnKeyholeTex(), ts * 1.6, _JNV.gold, true, ts * 0.05);
+        return _sigRunOwned(F.g, 1900, function (el) {
+            var out = 1 - _sigClamp01((el - 1450) / 450);
+            for (var k = 0; k < 4; k++) {
+                var e = el - doors[k].at, dn = _sigEaseInCubic(_sigClamp01(e / 140));
+                doors[k].D.g.position.y = ts * 2.8 * (1 - dn) + (e > 140 ? ts * 0.05 * Math.exp(-(e - 140) / 70) * Math.cos((e - 140) / 22) : 0);
+                doors[k].D.set(e < 0 ? 0 : Math.min(1, e / 60) * out, 1);
+                if (e >= 140 && !hit[k]) { hit[k] = true; try { _sigShake(k === 3 ? 'normal' : 'light'); } catch (e2) {} _pzP(F, doors[k].D.g.parent.position.x, ts * 0.1, doors[k].D.g.parent.position.z, { sprite: 'frost-mist', tint: _JNV.marble, ml: 600, size0: 20, size1: 50, opacity0: 0.5 }); if (k === 3) { _dxKick(8, 220); _sigShockRing3D(tx, ty, { color: _JNV.gold, r0: R * 0.5, r1: R * 1.5, ms: 420, opacity: 0.6 }); } }
+            }
+            var ck = _sigClamp01((el - 380) / 160);
+            cm.opacity = 0.95 * ck * out; cg.opacity = (0.25 + 0.1 * Math.sin(el * 0.02)) * ck * out;
+            seal.material.opacity = 0.75 * _pzEnv(el, 380, 520, 1300, 1800); seal.rotation.z = _sigEaseOutBack(_sigClamp01((el - 420) / 240)) * Math.PI / 2;
+        });
+    };
+    SPELL_MAP['jnNoExit'] = { aoe: 'jnNoExit_aoe' };
+
+    /* ── GRAND OPENING (set piece): a gate of light as tall as a house stands up behind him while the keys go in; on the hit it
+       opens and the way through runs down the line, an arch over every square, and everything on it is drawn in ── */
+    _DX_SPELLS.jnGrandOpening = {
+        charge: function (L) {
+            if (_jnOff() || !_pzSeen(L.sx, L.sy)) return;
+            var F = _nrvFrame(L.sx, L.sy), ts = F.ts, H = _jnH(L.uid, ts), i;
+            var dx = Math.sign((L.tx != null ? L.tx : L.sx) - L.sx), dy = Math.sign((L.ty != null ? L.ty : L.sy) - L.sy); if (!dx && !dy) dx = 1;
+            var dl = Math.hypot(dx, dy), ux = dx / dl, uz = dy / dl, yaw = Math.atan2(ux, uz);
+            var seal = _dxFloor(F, _jnPortalRoundTex(), ts * 3.6, _JNV.vhot, true), ringF = _dxFloor(F, _sigGlowTex(), ts * 4.6, _JNV.gold, true, ts * 0.03);
+            /* the great gate, behind him, facing down the line */
+            var gate = new THREE.Group(); gate.rotation.y = yaw; gate.position.set(-ux * ts * 0.9, 0, -uz * ts * 0.9); F.g.add(gate);
+            var G = _jnDoor(gate, ts * 3.0, Math.max(ts * 5.2, H * 1.7));
+            var halo = _pzSpr(_JNV.violet, ts * 7, gate); halo.position.y = G.h * 0.5;
+            /* the way through: a strip of the far side down the line and an arch of light over each square of it */
+            var N = 6, lane = new THREE.Group(); lane.rotation.y = yaw; F.g.add(lane);
+            var stripM = _pzGlow(_JNV.vhot, _tvBeamTex()), strip = new THREE.Mesh(_dxPlane(), stripM); strip.rotation.x = -Math.PI / 2; strip.rotation.z = Math.PI / 2; strip.renderOrder = 157; lane.add(strip);
+            var arches = [];
+            for (i = 1; i <= N; i++) { var hd = new THREE.Group(); hd.position.z = ts * dl * i; lane.add(hd); arches.push({ D: _jnDoor(hd, ts * 1.2, ts * 2.2), on: false }); }
+            var beamM = _pzGlow(_JNV.vhot, _tvBeamTex()), beam = new THREE.Mesh(_dxCyl(), beamM); beam.rotation.x = Math.PI / 2; beam.renderOrder = 156; lane.add(beam);
+            var lastS = 0, LEN = ts * dl * N;
+            _dxRun(F.g, L, 1700, function (el, he) {
+                var hold = Math.max(500, (L.hold || 1300)), up = _sigEaseOutBack(_sigClamp01(el / Math.min(700, hold * 0.6))), out = he < 0 ? 1 : 1 - _sigClamp01((he - 1100) / 600);
+                seal.rotation.z = el * 0.002; seal.material.opacity = 0.7 * _sigClamp01(el / 300) * out; ringF.material.opacity = (0.2 + 0.06 * Math.sin(el * 0.01)) * out;
+                gate.scale.set(1, Math.max(0.01, up), 1);
+                var open = he < 0 ? 0 : _sigEaseOutCubic(_sigClamp01(he / 160));
+                G.set(_sigClamp01(el / 200) * out, 1 - open); G.glow.scale.set(1 + 0.04 * Math.sin(el * 0.03) * open, 1, 1);
+                halo.material.opacity = (0.12 + 0.5 * open) * out * (0.85 + 0.15 * Math.sin(el * 0.02));
+                /* before the hit: gold dust drawn to the gate. After: the way runs out and draws in */
+                if (he < 0 && el - lastS > 45) { lastS = el; var an = rn(0, 6.28), rr = ts * rn(1.2, 2.4); _pzP(F, Math.cos(an) * rr, rn(0.1, 1.6) * ts, Math.sin(an) * rr, { sprite: 'sparkle', tint: _JNV.hot, ml: rn(420, 700), size0: rn(4, 8), size1: 1, vx: -Math.cos(an) * rr * 1.4, vy: -Math.sin(an) * rr * 1.4, vz: rn(10, 60), opacity0: 0.9 }); }
+                var run = he < 0 ? 0 : _sigEaseOutCubic(_sigClamp01(he / 380)), len = Math.max(0.01, LEN * run);
+                strip.scale.set(len, ts * 0.95, 1); strip.position.set(0, ts * 0.05, len / 2); stripM.opacity = 0.75 * run * out;
+                beam.scale.set(ts * 0.42 * (1 + 0.1 * Math.sin(el * 0.05)), len, ts * 0.42); beam.position.set(0, H * 0.55, len / 2); beamM.opacity = 0.5 * _pzEnv(he, 0, 80, 520, 950);
+                for (var k = 0; k < N; k++) {
+                    var A = arches[k], ak = he < 0 ? 0 : _sigEaseOutBack(_sigClamp01((he - k * 60) / 200));
+                    A.D.g.scale.set(1, Math.max(0.01, ak), 1); A.D.set(ak * out, 0);
+                    if (ak > 0.5 && !A.on) { A.on = true; _pzP(F, ux * ts * (k + 1), ts * 0.2, uz * ts * (k + 1), { sprite: 'frost-mist', tint: _JNV.vhot, ml: 520, size0: 16, size1: 44, opacity0: 0.5 }); }
+                }
+                if (he >= 0 && he < 1000 && el - lastS > 26) { lastS = el; var d = rn(1, N) * ts * dl, sx = rn(-0.3, 0.3) * ts; _pzP(F, ux * d - uz * sx, rn(0.2, 1.4) * ts, uz * d + ux * sx, { sprite: 'spark', tint: he % 2 ? _JNV.vhot : _JNV.hot, ml: rn(260, 480), size0: rn(5, 10), size1: 1, vx: -ux * rn(500, 900), vy: -uz * rn(500, 900), opacity0: 1 }); }
+            });
+        },
+        hit: function (L) {
+            if (_jnOff() || !_pzSeen(L.sx, L.sy)) return;
+            var ts = _worldPos(L.sx, L.sy).ts;
+            _sigShake('heavy'); _dxKick(16, 340); _sigScreenFlash('#cbb0ff', 220, 0.22);
+            _sigShockRing3D(L.sx, L.sy, { color: _JNV.violet, r0: ts * 0.4, r1: ts * 3.2, ms: 560 });
+            _sigShockRing3D(L.sx, L.sy, { color: _JNV.gold, r0: ts * 0.3, r1: ts * 2.2, ms: 460, height: ts * 1.4 });
+        }
+    };
+
+    /* ── LOCKDOWN (set piece): the doors of his ring fly out to a circle three squares round him and turn there, open; on the hit
+       every one of them shuts and drops, a gold line locks them into one wall and the seal on the floor turns ── */
+    _DX_SPELLS.jnLockdown = {
+        charge: function (L) {
+            if (_jnOff() || !_pzSeen(L.sx, L.sy)) return;
+            var F = _nrvFrame(L.sx, L.sy), ts = F.ts, H = _jnH(L.uid, ts), R = ts * 3.2, N = 8, i, doors = [];
+            var seal = _dxFloor(F, _jnKeyholeTex(), ts * 2.6, _JNV.gold, true, ts * 0.05), plate = _dxFloor(F, _sigGlowTex(), R * 2.5, _JNV.gold, true, ts * 0.03);
+            var edgeM = _pzSolid(_JNV.deep, null, { side: THREE.DoubleSide }), edge = _pzMesh(new THREE.RingGeometry(R * 0.985, R * 1.015, 72), edgeM, F.g, 0, ts * 0.06, 0); edge.rotation.x = -Math.PI / 2;
+            var ring = new THREE.Group(); F.g.add(ring);
+            for (i = 0; i < N; i++) { var hd = new THREE.Group(); ring.add(hd); doors.push({ hd: hd, D: _jnDoor(hd, ts * 1.25, ts * 2.3), a: i / N * 6.2832 }); }
+            var wallM = _pzGlow(_JNV.gold, _tvBeamTex()), wall = new THREE.Mesh(_dxCyl(), wallM); wall.renderOrder = 156; F.g.add(wall);
+            var bandM = _pzSolid(_JNV.deep, null, { side: THREE.DoubleSide }), band = new THREE.Mesh(_dxCyl(), bandM); band.renderOrder = 158; F.g.add(band);
+            var slam = false;
+            _dxRun(F.g, L, 1900, function (el, he) {
+                var hold = Math.max(500, (L.hold || 1300)), fly = _sigEaseOutCubic(_sigClamp01(el / Math.min(900, hold * 0.75))), out = he < 0 ? 1 : 1 - _sigClamp01((he - 1300) / 600);
+                var shut = he < 0 ? 0 : _sigEaseInCubic(_sigClamp01(he / 110)), dn = he < 0 ? 0 : _sigEaseInCubic(_sigClamp01(he / 150));
+                var spin = he < 0 ? el * 0.0011 : (el - he) * 0.0011;
+                for (var k = 0; k < N; k++) {
+                    var d = doors[k], a = d.a + spin, rr = _dxLerp(ts * 0.5, R, fly), y = _dxLerp(H * 0.95, ts * 0.9, fly) * (1 - dn) + (he > 150 ? ts * 0.05 * Math.exp(-(he - 150) / 70) * Math.cos((he - 150) / 22) : 0);
+                    d.hd.position.set(Math.sin(a) * rr, y, Math.cos(a) * rr); d.hd.rotation.y = a + Math.PI; d.hd.scale.setScalar(_dxLerp(0.2, 1, fly));
+                    d.D.set(_sigClamp01(el / 160) * out, shut);
+                }
+                seal.material.opacity = 0.8 * _sigClamp01(el / 300) * out; seal.rotation.z = (he < 0 ? 0 : _sigEaseOutBack(_sigClamp01((he - 120) / 260))) * Math.PI / 2;
+                plate.material.opacity = (0.14 + 0.05 * Math.sin(el * 0.01)) * out; edgeM.opacity = 0.9 * fly * out;
+                wall.scale.set(R, ts * 2.3, R); wall.position.y = ts * 1.15; wallM.opacity = he < 0 ? 0 : 0.34 * _pzEnv(he, 100, 240, 700, 1500);
+                var bk = he < 0 ? 0 : _sigEaseOutCubic(_sigClamp01((he - 140) / 220));
+                band.scale.set(R * 1.01, ts * 0.1, R * 1.01); band.position.y = ts * 1.05; band.rotation.y = -el * 0.0006; bandM.opacity = 0.95 * bk * out;
+                if (he >= 150 && !slam) {
+                    slam = true;
+                    for (var j = 0; j < N; j++) { var p2 = doors[j].hd.position; _pzP(F, p2.x, ts * 0.1, p2.z, { sprite: 'frost-mist', tint: _JNV.marble, ml: 700, size0: 22, size1: 60, opacity0: 0.5 }); _jnSparks({ c: { x: F.c.x + p2.x, y: F.c.y + p2.z }, wp: F.wp, ts: ts }, 5, ts * 0.3, _JNV.hot, 160); }
+                }
+            });
+        },
+        hit: function (L) {
+            if (_jnOff() || !_pzSeen(L.sx, L.sy)) return;
+            var ts = _worldPos(L.sx, L.sy).ts;
+            _fxDelay(function () { if (_suppressed()) return; _sigShake('heavy'); _dxKick(18, 360); _sigScreenFlash('#ffc24a', 220, 0.2);
+                _sigShockRing3D(L.sx, L.sy, { color: _JNV.gold, r0: ts * 3.2, r1: ts * 0.4, ms: 520 });
+                _sigShockRing3D(L.sx, L.sy, { color: _JNV.marble, r0: ts * 2.8, r1: ts * 3.9, ms: 480 }); }, 150);
+            /* the lock reads on every body in the ring: a keyhole turns on it */
+            (L.tiles || []).forEach(function (t, i) { if (!t || (t.x === L.sx && t.y === L.sy) || !_dxTaken(t.x, t.y)) return; _fxDelay(function () { if (!_suppressed()) _jnTurnAt(t.x, t.y, _JNV.gold, -1); }, 240 + (i % 5) * 50); });
+        }
+    };
+
+    /* ═══ SHOWN THE DOOR, his execution: "They go in, the leaves shut, the key turns twice, and one more small door joins the ring
+       round his head." The leaves of his own door swing wide (the real body: ThreeRenderer.dgGate); the victim is lifted off the
+       floor and drawn across into the way through in his chest, smaller all the way (it is the victim's double, the real body is
+       hidden); the leaves slam on the hit; a great key comes to the door and turns, twice, a click each; and a small shut door
+       rises out of the chest to the ring. o = { ms, liftAt, pullAt, hitAt }. ═══ */
+    function _sigShownTheDoor3D(cx, cy, tx, ty, o) {
+        o = o || {};
+        if (!_canSpawn()) return false;
+        var wpT = _worldPos(tx, ty), wpC = _worldPos(cx, cy), ts = wpT.ts;
+        var ms = o.ms > 0 ? o.ms : 7600, liftAt = o.liftAt != null ? o.liftAt : 500, pullAt = o.pullAt != null ? o.pullAt : liftAt + 1100, hitAt = o.hitAt != null ? o.hitAt : pullAt + 1900;
+        var g = new THREE.Group(); g.position.set(wpT.x, wpT.y, wpT.z);
+        var F = { g: g, ts: ts, wp: wpT, c: tilePx(tx, ty), bz: tileZ(tx, ty) };
+        var cu = _finUnitAt(cx, cy), H = _jnH(cu ? cu.id : null, ts), TR = (typeof ThreeRenderer !== 'undefined') ? ThreeRenderer : null;
+        var dX = wpC.x - wpT.x, dY = wpC.y - wpT.y, dZ = wpC.z - wpT.z, dl = Math.max(1, Math.hypot(dX, dZ)), ux = -dX / dl, uz = -dZ / dl;   /* u: from him toward the victim */
+        var chest = { x: dX + ux * ts * 0.25, y: dY + H * 0.56, z: dZ + uz * ts * 0.25 }, headY = dY + H * 0.93;
+        try { if (TR && TR.dgGate && cu) TR.dgGate(cu.id, 0, hitAt + 200); } catch (e) {}
+        var floorT = _dxFloor(F, _jnPortalRoundTex(), ts * 2.4, _JNV.vhot, true), sealC = _dxFloor(F, _sigGlowTex(), ts * 5, _JNV.gold, true, ts * 0.03); sealC.position.x = dX; sealC.position.z = dZ;
+        var pack = new THREE.Group(); g.add(pack);
+        var body = _finDouble(tx, ty, ts, { hide: true, slot: ['hit', 'idle'] }); pack.add(body);
+        var VIOLET = new THREE.Color(_JNV.violet);
+        var maw = _pzSpr(_JNV.violet, ts * 1.0, g); maw.position.set(chest.x, chest.y, chest.z);
+        var mawT = _pzSpr(0xffffff, ts * 0.8, g, _jnPortalRoundTex()); mawT.position.set(chest.x + ux * ts * 0.1, chest.y, chest.z + uz * ts * 0.1);
+        /* the great key: before the door, pointing at it */
+        var kh = new THREE.Group(); kh.position.set(chest.x + ux * ts * 0.5, chest.y, chest.z + uz * ts * 0.5); kh.rotation.y = Math.atan2(-ux, -uz); g.add(kh);
+        var K = _jnKey(kh, ts * 1.5); K.set(0);
+        /* the door that is won */
+        var won = new THREE.Group(); g.add(won); var W = _jnDoor(won, ts * 0.36, ts * 0.62); W.set(0, 1);
+        var hit = false, clicks = 0, lastS = 0, joined = false;
+        return !!_sigRunOwned(g, ms, function (el) {
+            _fdTick(body, el);
+            var he = el - hitAt, gone = he < 0 ? 1 : 1 - _sigClamp01((he - 2300) / 500);
+            floorT.rotation.z = el * 0.003; floorT.material.opacity = 0.7 * _sigClamp01(el / 300) * (he < 0 ? 1 : 1 - _sigClamp01(he / 400));
+            sealC.material.opacity = (0.16 + 0.05 * Math.sin(el * 0.008)) * _sigClamp01(el / 400) * gone;
+            /* the lift, then the pull: slow, then all at once */
+            var lk = _sigEaseOutCubic(_sigClamp01((el - liftAt) / Math.max(1, pullAt - liftAt))), pk = el < pullAt ? 0 : _sigEaseInCubic(_sigClamp01((el - pullAt) / Math.max(1, hitAt - pullAt)));
+            pack.position.set(chest.x * pk, ts * 0.55 * lk * (1 - pk) + (chest.y - ts * 0.3) * pk + ts * 0.05 * Math.sin(el * 0.006) * lk * (1 - pk), chest.z * pk);
+            var sc = _dxLerp(1, 0.1, _sigClamp01(pk * 1.05)); pack.scale.setScalar(sc);
+            pack.rotation.set(-0.5 * lk * (1 - pk), pk * 9, 0.25 * Math.sin(el * 0.004) * lk);
+            _fdTint(body, VIOLET, Math.min(0.75, pk * 1.4)); pack.visible = he < 0;
+            var pull = _sigClamp01((el - liftAt) / 500) * (he < 0 ? 1 : 0);
+            maw.material.opacity = (0.22 + 0.3 * pk + 0.06 * Math.sin(el * 0.03)) * pull + (he >= 0 ? 0.7 * (1 - _sigClamp01(he / 160)) : 0); maw.scale.setScalar(ts * (0.9 + 0.7 * pk));
+            mawT.material.opacity = 0.9 * pull; mawT.material.rotation = el * 0.006; mawT.scale.setScalar(ts * (0.7 + 0.25 * pk));
+            if (he < 0 && el > liftAt && el - lastS > (el < pullAt ? 70 : 26) && _canSpawn()) {
+                lastS = el; var t = rn(0.05, 0.9), px = pack.position.x + (chest.x - pack.position.x) * t * 0 + rn(-0.4, 0.4) * ts, pz = pack.position.z + rn(-0.4, 0.4) * ts, py = pack.position.y + rn(0.1, 1.2) * ts;
+                var vx = chest.x - px, vy = chest.y - py, vz = chest.z - pz, vl = Math.max(1, Math.hypot(vx, vy, vz)), sp = rn(1.3, 2.2) * vl;
+                _pzP(F, px, py, pz, { sprite: 'spark', tint: (el | 0) % 2 ? _JNV.vhot : _JNV.hot, ml: rn(380, 620), size0: rn(4, 9), size1: 1, vx: vx / vl * sp, vy: vz / vl * sp, vz: vy / vl * sp, opacity0: 1 });
+            }
+            if (he >= 0 && !hit) {
+                hit = true; body.visible = false;
+                try { if (TR && TR.dgGate && cu) TR.dgGate(cu.id, 1, 5200); } catch (e) {}
+                _shake('heavy'); _dxKick(18, 360); _sigScreenFlash('#cbb0ff', 220, 0.22);
+                _sigShockRing3D(cx, cy, { color: _JNV.gold, r0: ts * 0.3, r1: ts * 3.0, ms: 600, height: H * 0.56 });
+                _sigShockRing3D(cx, cy, { color: _JNV.marble, r0: ts * 0.3, r1: ts * 2.2, ms: 520 });
+            }
+            /* the key: in at 250, a quarter turn at 620 and at 1050, out by 1700 */
+            var kin = _sigEaseOutCubic(_sigClamp01((he - 250) / 260)), kout = _sigClamp01((he - 1500) / 300), t1 = _sigEaseOutBack(_sigClamp01((he - 620) / 150)), t2 = _sigEaseOutBack(_sigClamp01((he - 1050) / 150));
+            K.g.position.z = _dxLerp(-ts * 0.9, ts * 0.12, kin) - ts * 0.8 * kout; K.g.rotation.z = (t1 + t2) * Math.PI / 2; K.set(he < 250 ? 0 : _sigClamp01((he - 250) / 120) * (1 - kout));
+            var cnow = (he > 700 ? 1 : 0) + (he > 1130 ? 1 : 0);
+            if (cnow > clicks) { clicks = cnow; _shake(clicks === 2 ? 'hard' : 'normal'); _dxKick(6 + clicks * 4, 200); _jnSparks({ c: { x: F.c.x + chest.x + ux * ts * 0.4, y: F.c.y + chest.z + uz * ts * 0.4 }, wp: wpT, ts: ts }, 12, chest.y, _JNV.hot, 170); _sigShockRing3D(cx, cy, { color: _JNV.gold, r0: ts * 0.2, r1: ts * (1.0 + clicks * 0.5), ms: 360, height: H * 0.56 }); }
+            /* the door he has won rises out of the chest to the ring */
+            var wk = _sigEaseOutCubic(_sigClamp01((he - 1650) / 600));
+            won.position.set(chest.x + ux * ts * 0.2 * (1 - wk) , _dxLerp(chest.y, headY, wk), chest.z + uz * ts * 0.2 * (1 - wk)); won.rotation.y = he * 0.006;
+            W.set(he < 1650 ? 0 : _sigClamp01((he - 1650) / 120) * (1 - _sigClamp01((he - 2350) / 250)), 1);
+            if (he > 2250 && !joined) { joined = true; _jnSparks({ c: { x: F.c.x + chest.x, y: F.c.y + chest.z }, wp: wpT, ts: ts }, 10, headY, _JNV.vhot, 120); }
+        });
+    }
+    /* SHOWN THE DOOR on the forge's stage */
+    _FIN_STAGE.shownTheDoor = function (P) {
+        P.circle(0xffc24a, 0x8a4cff);
+        P.at(P.CHARGE - 1400, function () { var H = 1400 + P.STRIKE; _sigShownTheDoor3D(P.cx, P.cy, P.tx, P.ty, { ms: P.STRIKE + 5200, liftAt: 200, pullAt: Math.round(H * 0.45), hitAt: H }); });
+        P.at(P.hitAt, function () { P.shake('heavy'); P.grade('#cbb0ff', 700); });
+    };
+
     /* ── THE NUTCRACKER ── */
     function _ncSplinters(F, n, z) {
         for (var i = 0; i < n; i++) {
@@ -82523,6 +82907,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         sigEventHorizon3D: _sigEventHorizon3D,
         sigHeatDeath3D: _sigHeatDeath3D,
         sigUnmade3D: _sigUnmade3D,
+        sigShownTheDoor3D: _sigShownTheDoor3D,   // 🚪 THE GOD OF DOORS: his execution
         sigUpUpAndAway3D: _sigUpUpAndAway3D,
         sigAirSupport3D: _sigAirSupport3D,
         sigDecommissioned3D: _sigDecommissioned3D,

@@ -8850,6 +8850,7 @@
                while the back one flew (or rebounded off the edge back to its tile). */
             const _lpOrder = hitTargets.slice().sort((a, b) =>
                 (((b.x - unit.x) * dx + (b.y - unit.y) * dy) - ((a.x - unit.x) * dx + (a.y - unit.y) * dy)));
+            if (spell.linePullIn) _lpOrder.reverse();   // 🚪 drawn in: the nearest body moves first, so the ones behind it have room
             const _lpStruck = new Set();   // ⚔️ one auto attack per enemy for the whole cast
             hitTargets._pushMark = _logMark();   // the caller's "hits N targets in a line" reads here, before the pushes
             for (const hit of _lpOrder) {
@@ -8858,9 +8859,12 @@
                 // waits a beat past the impact frame so the sequence still
                 // reads impact → knockback.
                 if (spell.kind === 'linePush' && !hit.dead) {
-                    const _lpD = _bankDir.get(hit.id) || { dx, dy };   // B1: a body the turned light caught goes its way
+                    let _lpD = _bankDir.get(hit.id) || { dx, dy };   // B1: a body the turned light caught goes its way
+                    if (spell.linePullIn) _lpD = { dx: -_lpD.dx, dy: -_lpD.dy };   // 🚪 Grand Opening (`linePullIn`): the line draws them IN, toward the caster
                     const _lpM0 = _logMark();
-                    const _lpSlide = resolveForcedSlide(hit, _lpD.dx, _lpD.dy, getUnitPushDistance(hit, spell.pushDistance || 1), {
+                    let _lpN = getUnitPushDistance(hit, spell.pushDistance || 1);
+                    if (spell.linePullIn) _lpN = Math.max(0, Math.min(_lpN, Math.max(Math.abs(hit.x - unit.x), Math.abs(hit.y - unit.y)) - 1));   // never through the caster
+                    const _lpSlide = resolveForcedSlide(hit, _lpD.dx, _lpD.dy, _lpN, {
                         byUnit: unit, label: `${spell.name}: `,
                         perStepMs: 120, delayMs: actionMs(320), _struck: _lpStruck
                     });
@@ -10955,6 +10959,9 @@
             if (payload.id === 'drowning' && typeof unitCanDrownHere === 'function' && !unitCanDrownHere(target)) return false;
             /* ⛄ THE SNOWMAN is snow already: nothing Freezes it (its own Snow Day over a pool froze its whole team, kit probe 11-27) */
             if (payload.id === 'frozen' && target.race === 'snowman') return false;
+            /* 🚪 THE GOD OF DOORS: Ajar and Locked are one mark; the one that lands takes the other off (the mark is spent) */
+            if (payload.id === 'ajar' && unitHasStatus(target, 'locked')) clearStatus(target, 'locked');
+            else if (payload.id === 'locked' && unitHasStatus(target, 'ajar')) clearStatus(target, 'ajar');
             // A flag carrier can't cloak — the flag stays visible no matter what.
             if (payload.id === 'invisible' && state.flags &&
                 [1, 2].some(p => state.flags[p] && state.flags[p].carriedBy === target.id)) {
@@ -14615,6 +14622,23 @@
             for (const r in _AC_ROLE_STATUS) if (unitHasStatus(unit, _AC_ROLE_STATUS[r])) clearStatus(unit, _AC_ROLE_STATUS[r]);
             if (_AC_ROLE_STATUS[role]) applyStatusPayload(unit, { id: _AC_ROLE_STATUS[role], duration: 99 }, '', unit);
             addLog(`🎭 ${_ctName(unit)} changes into ${_AC_ROLE_NAME[role] || role}.`, undefined, undefined, { actor: unit });
+            if (typeof markDirty === 'function') markDirty('board');
+        }
+        /* ═══ 🚪 THE GOD OF DOORS (2026-11-28, mondo: "a god of doors ... inspired by the god Janus"; data.js RACE_ABILITIES 'janus'). THE RULE,
+           TWO FACES (data.js jnTwoFaces): a row's `jnFace` is the face that casts it. After a cast that went through, that face leads
+           (_jnAfterCast: STATUS_DEFS faceOpen / faceClosed, one at a time; the heads turn by it in three-renderer.js). The marks Ajar and
+           Locked are one at a time too (applyStatusPayload below: one landing takes the other off), and each face's rows pay on the
+           other face's mark through their own `bonusVsStatus`. Statuses and numbers ride the state sync; only ids are stored (RULE #2).
+           `_jnDoors` = the doors he has won with Shown the Door (a number; the seventh door of his ring shows by it).
+           Notes: docs/notes/champions-combat.md "THE GOD OF DOORS". */
+        const _JN_FACE_STATUS = { open: 'faceOpen', closed: 'faceClosed' };
+        function _jnFaceOf(unit) { return unitHasStatus(unit, 'faceClosed') ? 'closed' : (unitHasStatus(unit, 'faceOpen') ? 'open' : null); }
+        function _jnAfterCast(unit, spell) {
+            if (!unit || unit.race !== 'janus' || !spell || !_JN_FACE_STATUS[spell.jnFace] || state.phase !== 'battle') return;
+            if (unit.dead || unit._dying || _jnFaceOf(unit) === spell.jnFace) return;
+            for (const f in _JN_FACE_STATUS) if (unitHasStatus(unit, _JN_FACE_STATUS[f])) clearStatus(unit, _JN_FACE_STATUS[f]);
+            applyStatusPayload(unit, { id: _JN_FACE_STATUS[spell.jnFace], duration: 99 }, '', unit);
+            addLog(`🚪 ${_ctName(unit)} turns the ${spell.jnFace === 'closed' ? 'Closed' : 'Open'} face to the front.`, undefined, undefined, { actor: unit });
             if (typeof markDirty === 'function') markDirty('board');
         }
         /* 🛹 THE BAIL (2026-11-16, the Skater polish): a hold that stops her rolling (_skaterBailOn: Stun, Sleep, Root, Frozen,
@@ -25958,6 +25982,48 @@
                 },
                 resolve(c) {
                     c.insert('UNMADE.', 'stamp', actionMs(1000));
+                }
+            },
+            /* ═════════ SHOWN THE DOOR (2026-11-28, mondo: "a god of doors ... as impressive looking as the demiurge"): the God of Doors' own execution ═════════
+               His own door swings wide, the victim is lifted and drawn across into the way through in his chest, the leaves slam, a great
+               key turns twice, and one more small door joins the ring round his head (three-vfx-effects.js _sigShownTheDoor3D; the real
+               leaves and heads by ThreeRenderer.dgGate). `_jnDoors` on the caster counts the doors won (a number: state-synced).
+               No insert cards on the way (mondo: minimal text); the stamp at the end is the one every execution has. */
+            shownTheDoor: {
+                chargeMs: 2000, strikeMs: 4200, resolveMs: 3000,
+                castSpell: { type: 'damage', dmg: 1, name: 'Shown the Door', kind: 'damage' },
+                siren(c) { c.snd('debuff'); c.dsnd('identSting'); c.grade('vignette', actionMs(900)); },
+                charge(c) {
+                    const V = c.VFX, u = c.unit;
+                    if (V.sigMagicCircle3D) V.sigMagicCircle3D(u.x, u.y, { radiusPx: c.ts * 0.9, growMs: 240, holdMs: c.CHARGE_MS, fadeMs: 400, spin: true, color: 0xffc24a, color2: 0x8a4cff });
+                    c.snd('thunderRumble');
+                },
+                cam(c) {
+                    const u = c.unit, p = c.pos(c.target), S = c.STRIKE_MS;
+                    if (typeof cineFaceCam === 'function') cineFaceCam(u, { dist: 3.4, tilt: 76, cut: true, duration: 400 }); else c.dive(u, 1.2, 300);   // the two faces
+                    /* the lift and the pull from the SIDE: both of them in frame, the victim crossing to the door */
+                    c.at(S - actionMs(3500), () => { if (!(typeof cineSideDolly === 'function' && cineSideDolly(u, c.target, { mode: 'hold', tilt: 78 })) && typeof cineFaceCam === 'function') cineFaceCam(c.target, { dist: 3.4, tilt: 80, cut: true, duration: 300 }); });
+                    c.at(S - actionMs(420), () => { c.slow(0.45, actionMs(520)); });
+                    c.at(S + actionMs(260), () => { c.slowClear(); if (typeof cineFaceCam === 'function') cineFaceCam(u, { dist: 3.0, tilt: 78, cut: true, duration: 300 }); });   // the key turns in the shut door
+                    c.at(S + actionMs(2500), () => { if (typeof cineEndCapReverse === 'function') cineEndCapReverse(u, c.target, {}); });
+                    return true;
+                },
+                stage(c) {
+                    const V = c.VFX, u = c.unit, p = c.pos(c.target), S = c.STRIKE_MS;
+                    if (V.sigShownTheDoor3D) V.sigShownTheDoor3D(u.x, u.y, p.x, p.y, { ms: S + actionMs(3000), liftAt: S - actionMs(3600), pullAt: S - actionMs(2300), hitAt: S });
+                    c.at(S - actionMs(3600), () => c.snd('thunderRumble'));
+                    c.at(S - actionMs(2300), () => c.snd('empBurst'));
+                    c.at(S + actionMs(700), () => { c.snd('freezeSolid'); c.dsnd('slam'); });   // the key, once
+                    c.at(S + actionMs(1130), () => { c.snd('freezeSolid'); c.dsnd('slam'); });   // and again
+                },
+                strike(c) {
+                    c.freeze(actionMs(150), { grade: 'desat' });
+                    c.kick(18, 300);
+                    c.snd('explosion'); c.dsnd('slam');
+                    if (c.unit && c.unit.race === 'janus') c.unit._jnDoors = (c.unit._jnDoors | 0) + 1;   // the door he won stays in his ring
+                },
+                resolve(c) {
+                    c.at(actionMs(1900), () => c.insert('SHOWN THE DOOR.', 'stamp', actionMs(1000)));
                 }
             },
             upUpAndAway: {
@@ -80288,6 +80354,7 @@
                 open: true, hp, maxHp: hp, owner: unit.player, ownerId: unit.id,
                 spellName: opts.spellName || 'Door', fixed: !!opts.fixed, placedRound: state.round || 0,
                 transit: !!opts.transit,   // THE SPELL AUDIT Batch D: Twin Doors — forced moves go through too
+                exitStatus: (opts.exitStatus && opts.exitStatus.id) ? { id: opts.exitStatus.id, duration: opts.exitStatus.duration || 1 } : null,   // 🚪 Door to Door: what an enemy comes out wearing
             });
             const a = mk(ax, ay, 'a'), b = mk(bx, by, 'b');
             _doors().push(a, b);   // read AFTER the cap loops — breakDoorPair reassigns state.doors
@@ -80378,6 +80445,11 @@
             addLog(door.fixed   // a Tunnel Network / Grave Passage gate is not a door: name it as the spell does
                 ? `🚪 ${_ctName(unit)} goes into the ${door.spellName || 'gate'} at ${coordLabel(fx, fy)} and comes out at ${coordLabel(twin.x, twin.y)}.`
                 : `🚪 ${_ctName(unit)} steps through the door at ${coordLabel(fx, fy)} and out at ${coordLabel(twin.x, twin.y)}.`);
+            /* 🚪 Door to Door (`doorExitStatus`): an enemy of the door's owner comes out marked */
+            if (door.exitStatus && door.exitStatus.id && sidesHostile(door.owner, unit.player) && !unit.dead) {
+                const _dxOwner = (typeof unitFromId === 'function') ? unitFromId(door.ownerId) : null;
+                applyStatusPayload(unit, { id: door.exitStatus.id, duration: door.exitStatus.duration || 1 }, `${door.spellName || 'Door'}: `, _dxOwner || undefined);
+            }
             _doorTouched();
             return true;
         }
@@ -87508,6 +87580,7 @@
                 _psAfterCast(unit, spell, x, y, z);   // 💉 THE PLASTIC SURGEON: Work Done, Liposuction's shield
                 _ogAfterCast(unit, spell, x, y, z);   // 🕊 THE ORIGAMI GIRL: THE FOLD (the shape she stays in), the fortune's flap
                 _acAfterCast(unit, spell);   // 🎭 THE ACTOR: the role's status goes on (In Character)
+                _jnAfterCast(unit, spell);   // 🚪 THE GOD OF DOORS: the face that cast it leads (Two Faces)
                 _wnAfterCast(unit, spell, x, y);   // ☂📺 THE WEATHERMAN + NEWS ANCHOR: The Forecast, the strike, Fake News, The Rundown
                 _chpgAfterCast(unit, spell, x, y);   // 📣🏀 THE CHEERLEADER + THE POINT GUARD: the toss's landing, the chant, the ankles, the lob, Spirit
                 if (_mpIs(unit)) { _mpAfterCast(unit, spell, unit._mpPickHeld); unit._mpPickHeld = null; state._bpPick = null; }   // 🎛 THE MUSIC PRODUCER: the song
@@ -90064,7 +90137,11 @@
                     }
                     /* THE SPELL AUDIT FIX (2026-10-26): Infernal Waltz's "an enemy partner is Charmed for 2 rounds" — the swap
                        never read the row's statusEffects. They land on an ENEMY partner only. */
-                    if (spell.statusEffects && spell.statusEffects.length && isEnemyUnit(target, unit) && !target.dead) {
+                    if (spell.swapDmg > 0 && isEnemyUnit(target, unit) && !target.dead) {
+                        /* 🚪 Revolving Door (`swapDmg`): an enemy partner takes the row's hit on the way round, as a plain damage row
+                           (its statuses and its bonusVsStatus land with the hit) */
+                        _applyDamageSpellHit(unit, Object.assign({}, spell, { kind: 'damage', type: 'damage', dmg: spell.swapDmg }), target, spellPowerOf(unit, spell), 'none');
+                    } else if (spell.statusEffects && spell.statusEffects.length && isEnemyUnit(target, unit) && !target.dead) {
                         applyStatusEffects(target, spell.statusEffects, `${spell.name}: `, unit);
                     }
                     /* 🪆 Play With Me (`faceAway`, the Haunted Doll): the partner lands with its back to the doll (the facing is real and
@@ -90990,7 +91067,14 @@
                 playSfx('uiConfirm');
                 _spellFocusCamera(unit, x, y);
                 unit.mp -= effectiveSpellCost;
-                placeDoorPair(unit, _pairPick.x, _pairPick.y, x, y, { spellName: spell.name, fixed: true, transit: true, perAgent: spell.maxActivePerCaster || 1 });
+                placeDoorPair(unit, _pairPick.x, _pairPick.y, x, y, { spellName: spell.name, fixed: true, transit: true, perAgent: spell.maxActivePerCaster || 1, exitStatus: spell.doorExitStatus || null });
+                /* 🚪 Door to Door: a small door leaves the ring round his head for each square (fire() is relayed: the guest sees it) */
+                if (spell.id === 'jnDoorToDoor' && !_skipVisuals() && window.ThreeVFXEffects && window.ThreeVFXEffects.hasMapping && window.ThreeVFXEffects.hasMapping(spell.id, 'impact')) {
+                    try {
+                        window.ThreeVFXEffects.fire('impact', spell.id, { tx: _pairPick.x, ty: _pairPick.y, fromX: unit.x, fromY: unit.y, casterId: unit.id, delay: 520 });
+                        window.ThreeVFXEffects.fire('impact', spell.id, { tx: x, ty: y, fromX: unit.x, fromY: unit.y, casterId: unit.id, delay: 700 });
+                    } catch (e) {}
+                }
                 if (window._doorGeom) {
                     window._doorGeom('raceDoorGun:shot', _pairPick.x, _pairPick.y, { fromX: unit.x, fromY: unit.y });
                     window._doorGeom('raceDoorGun:shot', x, y, { fromX: unit.x, fromY: unit.y, delay: 140 });

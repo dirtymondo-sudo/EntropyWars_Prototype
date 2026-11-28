@@ -421,6 +421,7 @@ const FINISHERS = {
     'bear':           { id: 'fin_bear', name: 'Mauled', glyph: '🐻', type: 'anomaly', sig: 'blurryFootage', built: true, tagline: 'YOU POKED THE BEAR', desc: 'The trees part, the bear stands up to its full height, and it comes down on the victim with everything it has.' },   // 2026-11-23 THE BEAR (mondo OK'd the kit) (borrows the blurryFootage staging)
     'demiurge':       { id: 'fin_demiurge', name: 'Unmade', glyph: '⬛', type: 'divine', sig: 'unmade', built: true, tagline: 'BACK INTO THE CUBE', desc: 'He made it. He can take it back. The victim is folded up, corner by corner, and put away in the black cube.' },   // 2026-11-26 THE DEMIURGE (mondo: the creator of the black cube, two forms) (its own staging since 11-27: battle.js `unmade` + three-vfx-effects.js _sigUnmade3D; the name is a first pass)
     'monster truck':  { id: 'fin_monster_truck', name: 'Crushed', glyph: '🛻', type: 'tech', sig: 'hitAndRun', built: true, tagline: 'MONSTER JAM', desc: 'The hood opens like a mouth, the wheels catch, and the truck drives up and over. What is left fits in a glovebox.' },   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells") (borrows the Honda Civic's staging; the name is a first pass)
+    'janus':          { id: 'fin_janus', name: 'Shown the Door', glyph: '🚪', type: 'divine', sig: 'shownTheDoor', built: true, tagline: 'AND STAY OUT', desc: 'The door in his chest opens for one guest. They go in, the leaves shut, the key turns twice, and one more small door joins the ring round his head.' },   // 2026-11-28 THE GOD OF DOORS (mondo: "a god of doors ... inspired by the god Janus"; his lore 11-28: the Janitor / Doorman IS Janus) (its own staging: battle.js `shownTheDoor` + three-vfx-effects.js _sigShownTheDoor3D; the name is a first pass)
     'snowman':        { id: 'fin_snowman', name: 'Snowed In', glyph: '⛄', type: 'anomaly', sig: 'flashFrozen', built: true, tagline: 'SCHOOL IS CANCELLED', lines: [['🧊 FLASH FROZEN', '⛄ SNOWED IN']], desc: 'The victim is packed in snow mid-scream, admired from three angles, and given a carrot.' },   // 2026-11-27 THE SNOWMAN (mondo: "a new character, Snowman ... unique animations for its spells") (borrows the Ice Queen's staging; the name is a first pass)
     'actor':          { id: 'fin_actor', name: 'That\'s a Wrap', glyph: '🎬', type: 'human', sig: 'farewellTour', built: true, tagline: 'AND... CUT', desc: 'The lights come up, the crew applauds, and the victim is written out of the script for good.' },   // 2026-11-27 THE ACTOR (borrows the farewellTour staging; the name is a first pass)
     'nutcracker':     { id: 'fin_nutcracker', name: 'Cracked', glyph: '🌰', type: 'anomaly', sig: 'joust', built: true, tagline: 'CRACK', desc: 'The lever goes down, the jaw comes up, and the shell gives. The Nutcracker salutes and marches off.' },   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells") (borrows the Knight\'s staging; the name is a first pass)
@@ -611,6 +612,7 @@ function statusAffinityElement(statusId, hitElement) {
 const RACE_ELEMENT_AFFINITY = {
     // ── polar ──
     'yeti':              { ice: 'resist', fire: 'weak' },
+    'janus':             { psychic: 'resist', sonic: 'weak' },   // 2026-11-28 THE GOD OF DOORS (mondo: "a god of doors ... inspired by the god Janus"; his lore 11-28: the Janitor / Doorman IS Janus): he is the way through, so a mind trick is one more door; a first pass
     'snowman':           { ice: 'resist', fire: 'weak' },   // 2026-11-27 THE SNOWMAN (mondo: "a new character, Snowman ... unique animations for its spells"): snow
     'ice queen':         { ice: 'immune', fire: 'weak' },
     'santa clause':      { ice: 'resist' },
@@ -3201,6 +3203,10 @@ const RACE_PROFILES = {
         label: 'Monster Truck',
         types: ['tech', 'anomaly']
     },
+    'janus': {   // 2026-11-28 THE GOD OF DOORS (mondo: "a god of doors ... inspired by the god Janus"; his lore 11-28: the Janitor / Doorman IS Janus) — the god of doors, in loose parts: archway legs, a door for a body, keys for arms, two faces
+        label: 'Janus',
+        types: ['divine']
+    },
     'snowman': {   // 2026-11-27 THE SNOWMAN (mondo: "a new character, Snowman ... unique animations for its spells") — a living snowman in parts
         label: 'Snowman',
         types: ['anomaly']
@@ -4051,6 +4057,10 @@ const PASSIVE_DEFS = {
         id: 'lpPotOfGold', icon: '🪙', name: 'Pot o\' Gold',
         desc: 'Every hit he lands on an enemy pockets 1 Gold (up to 5), and each Gold gives his spells +5% crit chance: the luck of the Irish. An enemy that hits him knocks 1 Gold loose.',
     },
+    jnTwoFaces: {   // 2026-11-28 THE GOD OF DOORS (mondo: "a god of doors ... inspired by the god Janus"; his lore 11-28: the Janitor / Doorman IS Janus): battle.js THE GOD OF DOORS (_jnAfterCast, applyStatusPayload); STATUS_DEFS faceOpen / faceClosed / ajar / locked
+        id: 'jnTwoFaces', icon: '🚪', name: 'Two Faces',
+        desc: 'Every spell belongs to one of his faces, and that face turns to the front when he casts it. The Open face: +1 Move. The Closed face: +1 DEF, +1 M.DEF. Open spells leave an enemy Ajar and Closed spells leave it Locked, for 2 rounds, one mark at a time. A spell of the other face hits a marked enemy 40% harder and spends the mark.',
+    },
     acInCharacter: {   // 2026-11-27 THE ACTOR: battle.js THE ACTOR (_acCastRow, _acAfterCast); STATUS_DEFS roleCarpet / roleRomance / roleAction
         id: 'acInCharacter', icon: '🎭', name: 'In Character',
         desc: 'Every spell is a role, and the costume goes on with it: Red Carpet (+1 M.DEF), Star-Crossed (+1 M.ATK) or Action Star (+1 ATK, +1 SPD). The costume and its edge stay on until another role\'s spell; an Audition spell takes it off. A spell from the role already worn hits and heals 25% harder.',
@@ -4158,6 +4168,7 @@ const RACE_PASSIVES = {
     'weatherman':    ['wnTheForecast', 'wnTheRundown'],   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR: his rule, her rule (each names who it is for)
     'leprechaun':    ['lpPotOfGold'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
     'medic':         ['mdCriticalCare'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: the Doctor's and the Nurse's
+    'janus':         ['jnTwoFaces'],   // 2026-11-28 THE GOD OF DOORS (mondo: "a god of doors ... inspired by the god Janus"; his lore 11-28: the Janitor / Doorman IS Janus)
     'actor':         ['acInCharacter'],   // 2026-11-27 THE ACTOR
     'centaur':       ['cenHitAndRun'],   // 2026-11-24 THE CENTAUR
     'cheerleader':   ['chSpirit'],   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD
@@ -4246,7 +4257,7 @@ const RACE_MERGED = { 'nun': { race: 'priest', gender: 'female' } };
 /* 👁🌑 THE REALM WINDOW: races that SEE a Shadow Realm pair on their own turns (they cannot touch it). A projecting
    spirit both sees and touches (battle.js unitSeesRealm / unitCrossesRealm). */
 const REALM_SIGHT_RACES = ['ghost', 'shadow entity'];
-const AVAILABLE_RACES = ['pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'actor', 'octopus girl'];
+const AVAILABLE_RACES = ['pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'janus', 'actor', 'octopus girl'];
 /* THE COMING RACES (2026-11-19, mondo: "wire them in the game at least in the relation web, give them sprite ai portraits ... my associate
    [does] their spell and combat plan on another account"): races whose model, sprite and name are in (sprites.js RACE_MODELS_3D,
    RACE_PROFILES) but whose kit is not. They are NOT playable: the Relationship Web lists them (docs/plans/story-web/build/fresh.js).
@@ -4465,6 +4476,7 @@ const RACE_CLASS = {
     'bear': 'bruiser',   // 2026-11-23 THE BEAR (mondo OK'd the kit)
     'demiurge': 'bruiser',   // 2026-11-26 THE DEMIURGE (mondo: the creator of the black cube, two forms)
     'monster truck': 'tank',   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells")
+    'janus': 'specialist',   // 2026-11-28 THE GOD OF DOORS (mondo: "a god of doors ... inspired by the god Janus"; his lore 11-28: the Janitor / Doorman IS Janus): two jobs, one a face
     'snowman': 'tank',   // 2026-11-27 THE SNOWMAN (mondo: "a new character, Snowman ... unique animations for its spells"): it holds a spot and the cold does the rest
     'octopus girl': 'specialist',   // 2026-11-28 THE OCTOPUS GIRL (mondo: "the octopus girl with her tentacles separately moving"): she reels them in and holds them
     'nutcracker': 'bruiser',   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells")
@@ -4561,6 +4573,7 @@ const RACE_TERRAIN_PREFERENCE = {
     'bear': 'mountain',   // 2026-11-23 THE BEAR (mondo OK'd the kit): the grizzly's slopes, the polar's ice field
     'demiurge': 'wasteland',   // 2026-11-26 THE DEMIURGE (mondo: the creator of the black cube, two forms): the cosmic wraith's ground, a first pass
     'monster truck': 'wasteland',   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells"): the dirt track
+    'janus': 'urban',   // 2026-11-28 THE GOD OF DOORS (mondo: "a god of doors ... inspired by the god Janus"; his lore 11-28: the Janitor / Doorman IS Janus): doors are where people are; a first pass
     'snowman': 'ice',   // 2026-11-27 THE SNOWMAN (mondo: "a new character, Snowman ... unique animations for its spells")
     'octopus girl': 'deep_water',   // 2026-11-28 THE OCTOPUS GIRL (mondo: "the octopus girl with her tentacles separately moving"): a sea creature (never drowns, like the Kraken)
     'nutcracker': 'urban',   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells")
@@ -4999,6 +5012,7 @@ const RACE_BASE_STATS = {
     'bear':               { hp: 1320, mp: 100, atk: 147, def: 120, mdef:  60, int:  70, vision: 3, crt: 15, spd: 105 },   // 2026-11-23 THE BEAR (mondo OK'd the kit) — first pass on the bruiser median: big and slow, soft to magic; LAB LOOP 11-23 PASS 2: HP 1250→1320, ATK 125→147 (37.4% over 136 games)
     'demiurge':           { hp: 1260, mp: 130, atk: 140, def: 125, mdef:  90, int:  70, vision: 3, crt: 16, spd: 100 },   // 2026-11-26 THE DEMIURGE (mondo: the creator of the black cube, two forms) — the ARMOURED form (physical), first pass on the bruiser median; the COSMIC form's row is RACE_GENDER_STATS below
     'monster truck':      { hp: 1340, mp: 110, atk: 140, def: 150, mdef:  65, int:  40, vision: 3, crt: 12, spd:  95 },   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells") — first pass on the tank median (the Trucker's row, heavier and slower)
+    'janus':              { hp: 1180, mp: 230, atk: 112, def: 112, mdef: 112, int: 118, vision: 3, crt: 12, spd:  88 },   // 2026-11-28 THE GOD OF DOORS (mondo: "a god of doors ... inspired by the god Janus"; his lore 11-28: the Janitor / Doorman IS Janus) — first pass: an even all-rounder, the face that leads does the specialising
     'snowman':            { hp: 1180, mp: 150, atk: 118, def: 128, mdef: 102, int:  92, vision: 3, crt: 10, spd:  72 },   // 2026-11-27 THE SNOWMAN (mondo: "a new character, Snowman ... unique animations for its spells") — first pass on the tank median (the Yeti's row, slower: it rolls on a ball)
     'octopus girl':       { hp:  960, mp: 200, atk: 118, def:  92, mdef: 112, int: 120, vision: 3, crt: 16, spd: 100 },   // 2026-11-28 THE OCTOPUS GIRL (mondo: "the octopus girl with her tentacles separately moving") — first pass on the specialist median: a grappler that casts
     'nutcracker':         { hp: 1120, mp: 130, atk: 138, def: 135, mdef:  80, int:  60, vision: 3, crt: 16, spd: 110 },   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells") — first pass on the bruiser median (hard wood)
@@ -5224,6 +5238,7 @@ const RACE_PHYSIQUE = {
     'bear':                { h: 2.40, w: 360 },   // 2026-11-23 THE BEAR (mondo OK'd the kit): stood up on its hind legs
     'demiurge':            { h: 2.60, w: 180 },   // 2026-11-26 THE DEMIURGE (mondo: the creator of the black cube, two forms)
     'monster truck':       { h: 2.40, w: 4200 },   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells"): a living truck on monster wheels
+    'janus':               { h: 3.60, w: 900 },   // 2026-11-28 THE GOD OF DOORS (mondo: "a god of doors ... inspired by the god Janus"; his lore 11-28: the Janitor / Doorman IS Janus): marble, gold and two faces
     'snowman':             { h: 2.10, w: 380 },   // 2026-11-27 THE SNOWMAN (mondo: "a new character, Snowman ... unique animations for its spells"): three balls of packed snow and a top hat
     'octopus girl':        { h: 1.75, w: 68 },   // 2026-11-28 THE OCTOPUS GIRL (mondo: "the octopus girl with her tentacles separately moving")
     'nutcracker':          { h: 1.90, w: 60 },   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells"): a man-sized toy soldier, hat included
@@ -12314,6 +12329,49 @@ const RACE_ABILITIES = {
           animSlot: 'mtBurnout',
           desc: 'Brakes on, wheels spinning, a ring of burning rubber and smoke. Deals MEDIUM physical damage to All Enemies within 2, Burns them for 2 rounds and Blinds them for 1, and fills its Revs (5). Cooldown: 3 rounds.' },
     ],
+    'janus': [
+        /* 🚪 THE GOD OF DOORS (2026-11-28, mondo: "a god of doors ... an archway for their legs, a door body with a portal, keys for arms, and 2
+           opposite facing floating heads. Inspired by the god Janus ... as impressive looking as the demiurge with separate animated
+           parts"; "I want him to throw his keys out"; his lore the same day: the Janitor / Doorman IS Janus). FIRST PASS: names and numbers
+           are his to change. THE RULE, TWO FACES (jnTwoFaces; battle.js THE GOD OF DOORS): a row's `jnFace` is the face that casts it,
+           and that face leads after the cast (STATUS_DEFS faceOpen: +1 Move / faceClosed: +1 DEF, +1 M.DEF; the heads turn). Open rows
+           leave Ajar, Closed rows leave Locked (2 rounds, one mark at a time), and each face's rows pay x1.4 on the OTHER face's mark
+           (`bonusVsStatus`), which the new mark then replaces. Every rung of his tree is one spell of each face. Every spell moves his
+           own parts (`animSlot` = his clips, three-renderer.js THE GOD OF DOORS). Notes: docs/notes/champions-combat.md "THE GOD OF DOORS". */
+        /* THE OPEN FACE */
+        { id: 'jnSkeletonKey', name: 'Skeleton Key', tier: 1, families: ['thresholds'], cost: 25, apCost: 1, spellType: 'divine', jnFace: 'open',
+          element: 'metal', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 85, range: 1, animSlot: 'dgKey', animStrikeMs: 700,
+          statStageBoost: { def: -1 }, statusEffects: [{ id: 'ajar', duration: 2 }], bonusVsStatus: { status: 'locked', mult: 1.4 },
+          desc: 'Puts a key in them and turns it. Deals WEAK physical damage to a Single Enemy next to him, lowers its DEF by 1 stage and leaves it Ajar for 2 rounds. 40% more against a Locked target.' },
+        { id: 'jnRevolvingDoor', name: 'Revolving Door', tier: 2, families: ['thresholds'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'divine', jnFace: 'open',
+          element: 'psychic', type: 'utility', kind: 'swap', range: 4, requiresLineOfSight: true, swapDmg: 115, damageType: 'magic', animSlot: 'dgRevolve', animStrikeMs: 750,
+          statusEffects: [{ id: 'ajar', duration: 2 }], bonusVsStatus: { status: 'locked', mult: 1.4 },
+          desc: 'In one side, out the other. Trades places with a Single Enemy within 4 that he can see. It takes MEDIUM magic damage on the way round and comes out Ajar for 2 rounds, 40% more if it went in Locked. Cooldown: 2 rounds.' },
+        { id: 'jnDoorToDoor', name: 'Door to Door', tier: 3, families: ['thresholds'], cost: 75, apCost: 1, cooldownRounds: 3, spellType: 'divine', jnFace: 'open',
+          element: 'psychic', type: 'utility', kind: 'deployPair', range: 4, maxActivePerCaster: 1, pairPicks: true, doorExitStatus: { id: 'ajar', duration: 2 }, animSlot: 'dgDoors', animStrikeMs: 820,
+          desc: 'Two of the small doors leave the ring round his head. Pick two empty tiles within 4: a linked pair of doors stands on them. Anyone who walks onto one, or is knocked, blown or pulled into it, comes out of the other, and an enemy comes out Ajar for 2 rounds. One pair at a time. Cooldown: 3 rounds.' },
+        { id: 'jnGrandOpening', name: 'Grand Opening', tier: 4, families: ['thresholds'], cost: 100, apCost: 1, cooldownRounds: 4, spellType: 'divine', jnFace: 'open',
+          element: 'psychic', type: 'damage', kind: 'linePush', damageType: 'magic', dmg: 160, range: 6, lineWidth: 1, pushDistance: 2, linePullIn: true, animSlot: 'dgOpening', animStrikeMs: 1300,
+          statusEffects: [{ id: 'ajar', duration: 2 }], bonusVsStatus: { status: 'locked', mult: 1.4 },
+          desc: 'Both keys go into his own door and it opens all the way. Deals HEAVY magic damage to All Enemies in a line of 6, drags each one 2 squares toward him and leaves them Ajar for 2 rounds. 40% more against Locked targets. Cooldown: 4 rounds.' },
+        /* THE CLOSED FACE */
+        { id: 'jnSlam', name: 'Slam', tier: 1, families: ['thresholds'], cost: 30, apCost: 1, spellType: 'divine', jnFace: 'closed',
+          element: 'physical', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 120, range: 1, animSlot: 'dgSlam', animStrikeMs: 800,
+          statusEffects: [{ id: 'stagger', duration: 1 }, { id: 'locked', duration: 2 }], bonusVsStatus: { status: 'ajar', mult: 1.4 },
+          desc: 'Shuts himself in their face. Deals MEDIUM physical damage to a Single Enemy next to him, Staggers it for 1 round and leaves it Locked for 2. 40% more against an Ajar target.' },
+        { id: 'jnDeadbolt', name: 'Deadbolt', tier: 2, families: ['thresholds'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'divine', jnFace: 'closed',
+          element: 'metal', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 120, range: 4, animSlot: 'dgBolt', animStrikeMs: 760,
+          statusEffects: [{ id: 'silence', duration: 1 }, { id: 'locked', duration: 2 }], bonusVsStatus: { status: 'ajar', mult: 1.4 },
+          desc: 'Throws a key. It goes in, turns once and comes back to him. Deals MEDIUM magic damage to a Single Enemy within 4, Silences it for 1 round and leaves it Locked for 2. 40% more against an Ajar target. Cooldown: 2 rounds.' },
+        { id: 'jnNoExit', name: 'No Exit', tier: 3, families: ['thresholds'], cost: 75, apCost: 1, cooldownRounds: 3, spellType: 'divine', jnFace: 'closed',
+          element: 'metal', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 115, range: 4, aoeRadius: 1, animSlot: 'dgNoExit', animStrikeMs: 750,
+          statusEffects: [{ id: 'root', duration: 1 }, { id: 'locked', duration: 2 }], bonusVsStatus: { status: 'ajar', mult: 1.4 },
+          desc: 'Four shut doors come down round them. Deals MEDIUM magic damage to every enemy in a 3x3 within 4, Roots them for 1 round and leaves them Locked for 2. 40% more against Ajar targets. Cooldown: 3 rounds.' },
+        { id: 'jnLockdown', name: 'Lockdown', tier: 4, families: ['thresholds'], cost: 100, apCost: 1, cooldownRounds: 4, spellType: 'divine', jnFace: 'closed',
+          element: 'metal', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 150, range: 0, aoeRadius: 3, aoeOriginSelf: true, animSlot: 'dgLockdown', animStrikeMs: 1400,
+          statusEffects: [{ id: 'stun', duration: 1, ifTargetHas: 'ajar' }, { id: 'locked', duration: 2 }], bonusVsStatus: { status: 'ajar', mult: 1.4 },
+          desc: 'Every door in the ring flies out and shuts at once. Deals HEAVY magic damage to All Enemies within 3 and leaves them Locked for 2 rounds. An Ajar one takes 40% more and is Stunned for 1 round. Cooldown: 4 rounds.' },
+    ],
     'snowman': [
         /* ⛄ THE SNOWMAN (2026-11-27, mondo: "a new character, Snowman, and make all the individual parts for it like the carrot and
            the stick arms and the 3 snow ball body parts, etc and give it unique animations for its spells"). FIRST PASS (names +
@@ -16370,6 +16428,32 @@ const STATUS_DEFS = {
             }
         },
         onRemove(unit) { delete unit._cracks; }
+    },
+    /* 🚪 THE TWO FACES (2026-11-28 THE GOD OF DOORS): the face that leads and what it gives him, one at a time (battle.js _jnAfterCast swaps
+       them; the heads turn by it, three-renderer.js THE GOD OF DOORS reads the status, so the guest sees it from the state sync).
+       dispelProof: a cleanse does not turn his head. AJAR / LOCKED: the mark each face leaves on an enemy, one at a time
+       (applyStatusPayload: one landing takes the other off); the other face's spells pay on it (the rows' bonusVsStatus). */
+    faceOpen: {
+        icon: '🚪', glyph: '🚪', short: 'OPN', label: 'The Open Face', colorText: 'led by the Open face',
+        kind: 'buff', category: 'buff', stack: 'replace', dispelProof: true, jnFace: 'open',
+        moveDelta: 1,
+        iconSrc: createStatusIconDataUri('🚪', '#181224', '#fff4ee', '#b98cff')
+    },
+    faceClosed: {
+        icon: '🔒', glyph: '🔒', short: 'CLS', label: 'The Closed Face', colorText: 'led by the Closed face',
+        kind: 'buff', category: 'buff', stack: 'replace', dispelProof: true, jnFace: 'closed',
+        stageMod: { def: 1, mdef: 1 },
+        iconSrc: createStatusIconDataUri('🔒', '#181224', '#fff4ee', '#e8b84a')
+    },
+    ajar: {
+        icon: '🚪', glyph: '🚪', short: 'AJR', label: 'Ajar', colorText: 'left ajar',
+        kind: 'debuff', category: 'status', stack: 'replace', jnMark: 'ajar',
+        iconSrc: createStatusIconDataUri('🚪', '#181224', '#fff4ee', '#8a5cf0')
+    },
+    locked: {
+        icon: '🔐', glyph: '🔐', short: 'LCK', label: 'Locked', colorText: 'locked',
+        kind: 'debuff', category: 'status', stack: 'replace', jnMark: 'locked',
+        iconSrc: createStatusIconDataUri('🔐', '#181224', '#fff4ee', '#c89a2a')
     },
     /* 🎭 THE ROLES (2026-11-27 THE ACTOR, the Actor's In Character): the costume worn and its edge. One at a time (battle.js _acAfterCast swaps them);
        a role spell keeps it on until another role's spell or an Audition spell. dispelProof: a cleanse does not undress anyone. The look
@@ -23035,6 +23119,7 @@ const EW_RACE_BIOMES = {
     'weatherman': ['urban'],   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR — Disaster City (Hero Plaza's news office)
     'leprechaun': ['forest'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC — the green, a first pass
     'medic': ['urban'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC — the hospital, a first pass
+    'janus': ['urban', 'space'],   // 2026-11-28 THE GOD OF DOORS (mondo: "a god of doors ... inspired by the god Janus"; his lore 11-28: the Janitor / Doorman IS Janus) — Disaster City (the Doorman's post) and Saturn's skies; a first pass
     'actor': ['urban'],   // 2026-11-27 THE ACTOR — a first pass (the Hollywood Hills are Disaster City's)
     'centaur': ['ancient', 'forest'],   // 2026-11-24 THE CENTAUR — Mount Olympus and its woods (Claude's pick: mondo named no home)
     'cheerleader': ['urban'],   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD — Disaster City University (the DCU Aftershocks)
@@ -23755,6 +23840,7 @@ const RACE_TREE = {
     'bear':          ['brPawSwipe', ['raceBite', 'raceMaul'], ['brBearHug', 'brHibernate'], 'brBearDown'],   // 2026-11-23 THE BEAR (mondo OK'd the kit)
     'demiurge':      [['dmSerpentStrike', 'dmVoidGaze'], ['dmCompassSweep', 'dmFractalBloom'], ['dmCornerstone', 'dmAsAbove'], ['dmGoldenSpiral', 'dmTesseract']],   // 2026-11-26 THE DEMIURGE (mondo: the creator of the black cube, two forms): every rung is one of each form (RACE_GENDER_SPELLS)
     'monster truck': ['mtChomp', 'mtRam', 'mtHydraulicSlam', 'mtBurnout'],   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells"): its own four
+    'janus':         [['jnSkeletonKey', 'jnSlam'], ['jnRevolvingDoor', 'jnDeadbolt'], ['jnDoorToDoor', 'jnNoExit'], ['jnGrandOpening', 'jnLockdown']],   // 2026-11-28 THE GOD OF DOORS (mondo: "a god of doors ... inspired by the god Janus"; his lore 11-28: the Janitor / Doorman IS Janus): every rung is one spell of each face
     'snowman':       ['snSnowball', 'snCarrotJab', 'snRollUp', 'snSnowDay'],   // 2026-11-27 THE SNOWMAN (mondo: "a new character, Snowman ... unique animations for its spells"): its own four
     'octopus girl':  ['ocHairLash', ['ocReelIn', 'ocSuckerPunch'], 'ocInkCloud', 'ocEmbrace'],   // 2026-11-28 THE OCTOPUS GIRL: the full kit (thread "Make Octopus Girl spells and VFX")
     'nutcracker':    ['ncClack', 'ncQuickMarch', 'ncCrackOpen', 'ncNutcrackerSuite'],   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells"): its own four
@@ -26257,6 +26343,16 @@ const SPELL_FAMILIES = {
         unique: 'monster truck',
         identity: { who: ['Monster Truck', 'Big Red', 'The Crusher'], adj: ['Revving', 'Fanged', 'Mud-Caked'], look: ['a hood full of fangs', 'skull hubcaps on monster tyres', 'red coil springs over chrome struts'], vibe: ['eats cars', 'never brakes'] }
     },
+    thresholds: {   // 2026-11-28 THE GOD OF DOORS (mondo: "a god of doors ... inspired by the god Janus"; his lore 11-28: the Janitor / Doorman IS Janus) — the god of doors' own
+        id: 'thresholds',
+        name: 'Thresholds',
+        glyph: '🚪',
+        color: '#b98cff',
+        kind: 'signature',
+        desc: 'Every spell is a door, and a door is two things: open or shut. One face opens them, the other locks them, and whatever one face marked the other one cashes in.',
+        unique: 'janus',
+        identity: { who: ['Janus', 'The Doorman', 'He Who Looks Both Ways'], adj: ['Two-Faced', 'Hinged', 'Double-Locked'], look: ['an archway for legs', 'a door in the chest with somewhere else behind it', 'two gold keys where arms would be'], vibe: ['sees you coming and going', 'was here before the building'] }
+    },
     snowman: {   // 2026-11-27 THE SNOWMAN (mondo: "a new character, Snowman ... unique animations for its spells") — the Snowman's own
         id: 'snowman',
         name: 'Snowman',
@@ -28644,6 +28740,7 @@ const RACE_FAMILIES = {
     'bear': ['bear', 'beastabilities', 'apexpredator', 'nature', 'ice'],   // 2026-11-23 THE BEAR (mondo OK'd the kit): Nature is the grizzly's, Ice the polar bear's (RACE_GENDER_SPELLS)
     'demiurge': ['demiurgy', 'cosmic', 'fractal', 'astral', 'ancientknowledge'],   // 2026-11-26 THE DEMIURGE (mondo: the creator of the black cube, two forms): mondo's themes (cosmic, spiritual, the architect, sacred geometry, fractal math)
     'monster truck': ['monstertruck', 'drivingskills', 'machinery', 'apexpredator', 'fire'],   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells"): a car, an engine, a mouth, the burnout
+    'janus': ['thresholds', 'doors', 'astral', 'ancientknowledge'],   // 2026-11-28 THE GOD OF DOORS (mondo: "a god of doors ... inspired by the god Janus"; his lore 11-28: the Janitor / Doorman IS Janus): his own doors, the Door Gun's, the far side, the old gods
     'snowman': ['snowman', 'winter', 'christmasspirit', 'northpole'],   // 2026-11-27 THE SNOWMAN (mondo: "a new character, Snowman ... unique animations for its spells"): snow, the season, the holiday
     'octopus girl': ['octopusgirl', 'tentacleappendages', 'water', 'deepsea'],   // 2026-11-28 THE OCTOPUS GIRL (mondo: "the octopus girl with her tentacles separately moving")
     'nutcracker': ['nutcracker', 'hauntedtoy', 'christmasspirit', 'militarysupport', 'swordsmanship'],   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells"): a toy come alive, the Christmas ballet, a soldier with a sabre
@@ -29320,6 +29417,7 @@ const CAMPAIGN_RACE_PRICES = {
   'bear': 450,   // 2026-11-23 THE BEAR (mondo OK'd the kit)
   'demiurge': 900,   // 2026-11-26 THE DEMIURGE (mondo: the creator of the black cube, two forms)
   'monster truck': 500,   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells")
+  'janus': 900,   // 2026-11-28 THE GOD OF DOORS (mondo: "a god of doors ... inspired by the god Janus"; his lore 11-28: the Janitor / Doorman IS Janus): the Demiurge's price, a first pass
   'snowman': 400,   // 2026-11-27 THE SNOWMAN (mondo: "a new character, Snowman ... unique animations for its spells")
   'octopus girl': 400,   // 2026-11-28 THE OCTOPUS GIRL (mondo: "the octopus girl with her tentacles separately moving")
   'nutcracker': 400,   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells")

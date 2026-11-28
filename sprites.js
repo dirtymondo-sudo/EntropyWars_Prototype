@@ -160,6 +160,7 @@ const EW_ASSET_MOVES = [
   ['Assets/Sprites/Races/point_guard/', 'Assets/characters/races/point_guard/'],   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD
   ['Assets/Sprites/Races/monster_truck/', 'Assets/characters/races/monster_truck/'],   // 2026-11-27 THE NEW CHARACTERS
   ['Assets/Sprites/Races/nutcracker/', 'Assets/characters/races/nutcracker/'],
+  ['Assets/Sprites/Races/janus/', 'Assets/characters/races/janus/'],   // 2026-11-28 THE GOD OF DOORS
   ['Assets/Sprites/Races/snowman/', 'Assets/characters/races/snowman/'],   // 2026-11-27 THE SNOWMAN   // 2026-11-27 THE NEW CHARACTERS
   ['Assets/Sprites/Races/octopus_girl/', 'Assets/characters/races/octopus_girl/'],   // 2026-11-28 THE OCTOPUS GIRL
   ['Assets/Sprites/Races/leopard_girl/', 'Assets/characters/races/leopard_girl/'],   // 2026-11-27 THE NEW CHARACTERS
@@ -631,6 +632,7 @@ const RACE_SPRITE_GENDERS = {
   'centaur': 'both',   // 2026-11-24 THE CENTAUR: a male (chestnut) and a female (dapple grey), one race
   'cheerleader': 'female',   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD
   'monster truck': 'male',   // 2026-11-27 THE NEW CHARACTERS (one truck; the model def sits under male)
+  'janus': 'male',   // 2026-11-28 THE GOD OF DOORS (one god; the model def sits under male)
   'snowman': 'male',   // 2026-11-27 THE SNOWMAN (one snowman; the model def sits under male)
   'octopus girl': 'female',   // 2026-11-28 THE OCTOPUS GIRL
   'nutcracker': 'male',   // 2026-11-27 THE NEW CHARACTERS
@@ -830,6 +832,7 @@ const _CHARACTER_SPRITES = {
   'centaur': `${_S}/Races/centaur/male/centaur_m_px.png`,   // 2026-11-24 THE CENTAUR — 128x128 pixel sprite (Sprite AI restyle of his built model)
   'cheerleader': `${_S}/Races/cheerleader/female/cheerleader_px.png`,   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD — 128x128 pixel sprite (Sprite AI restyle of her Meshy concept)
   'monster truck': `${_S}/Races/monster_truck/male/monster_truck_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)
+  'janus': `${_S}/Races/janus/male/janus_px.png`,   // 2026-11-28 THE GOD OF DOORS — 128x128 sprite (a render of his model)
   'snowman': `${_S}/Races/snowman/male/snowman_px.png`,   // 2026-11-27 THE SNOWMAN — 128x128 pixel sprite (Sprite AI restyle of a render of its model)
   'octopus girl': `${_S}/Races/octopus_girl/female/octopus_girl_px.png`,   // 2026-11-28 THE OCTOPUS GIRL — 128x128 pixel sprite (Sprite AI restyle of a render of her model)
   'nutcracker': `${_S}/Races/nutcracker/male/nutcracker_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)
@@ -2985,6 +2988,16 @@ const RACE_MODELS_3D = {
       sway: { stiffness: 3.0, gravity: 0.45, drag: 0.42, maxRoot: 14, maxBend: 15, wave: 0.18, waveHz: 0.3, caps: [], hair: 'octo' },   // hair: THE LIVING HAIR (three-renderer.js): her spells move the locks
       heightRatio: 0.97, basicAttackKind: 'claw',
     }),
+  },
+  /* 🚪 THE GOD OF DOORS (2026-11-28, mondo: "a god of doors ... an archway for their legs, a door body with a portal, keys for arms, and 2
+     opposite facing floating heads ... separate animated parts"; his own picture is the design): no bones; procRig 'doorGod'
+     (three-renderer.js THE GOD OF DOORS) moves its named parts. One GLB of 37 nodes put together from 10 Meshy part models (one leg
+     used twice, the keystone, the door frame, one door leaf twice, one key twice, the Open head, the Closed head, the halo, one small
+     door seven times, one banner four times in three pieces each) by project files door-god/tools/assemble.py; node names in
+     three-renderer.js _JN_NODES. Front +Z, floor y 0, 3.64 m tall. */
+  'janus': {
+    male: { model: 'https://cdn.entropywars.net/Assets/characters/races/janus/male/janus.glb', clips: {}, procRig: 'doorGod', heightRatio: 1.9, yawOffset: 0, basicAttackKind: 'physical',
+      moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1 },
   },
   'snowman': {
     male: { model: 'https://cdn.entropywars.net/Assets/characters/races/snowman/male/snowman.glb', clips: {}, procRig: 'snowman', heightRatio: 1.3, yawOffset: 0, basicAttackKind: 'physical',
@@ -8022,6 +8035,7 @@ const RACE_SPRITES = {
   'centaur': `${_S}/Races/centaur/male/centaur_m_px.png`,   // 2026-11-24 THE CENTAUR
   'cheerleader': `${_S}/Races/cheerleader/female/cheerleader_px.png`,   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD — 128x128 pixel sprite (Sprite AI restyle of her Meshy concept)
   'monster truck': `${_S}/Races/monster_truck/male/monster_truck_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)
+  'janus': `${_S}/Races/janus/male/janus_px.png`,   // 2026-11-28 THE GOD OF DOORS — 128x128 sprite (a render of his model)
   'snowman': `${_S}/Races/snowman/male/snowman_px.png`,   // 2026-11-27 THE SNOWMAN — 128x128 pixel sprite (Sprite AI restyle of a render of its model)
   'octopus girl': `${_S}/Races/octopus_girl/female/octopus_girl_px.png`,   // 2026-11-28 THE OCTOPUS GIRL — 128x128 pixel sprite (Sprite AI restyle of a render of her model)
   'nutcracker': `${_S}/Races/nutcracker/male/nutcracker_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)
