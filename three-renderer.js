@@ -23178,6 +23178,7 @@ const ThreeRenderer = (function () {
         if (S.tail) _mermTail(S.tail, model, dt);   // 🧜 THE MERMAID'S TAIL
         var o = S.o, caps = S.caps, fresh = S.fresh; S.fresh = false;
         var _swNow = o.wave ? ((typeof performance !== 'undefined' ? performance.now() : Date.now()) / 1000) : 0;
+        var HR = (o.hair && !fresh) ? _hairFrame(S, model) : null, _hw = 0;   // 🐙 THE LIVING HAIR: a spell's act aims the locks
         var capA = S._ca || (S._ca = caps.map(function () { return new THREE.Vector3(); }));
         var capB = S._cb || (S._cb = caps.map(function () { return new THREE.Vector3(); }));
         var capR = S._cr || (S._cr = []);
@@ -23189,6 +23190,7 @@ const ThreeRenderer = (function () {
             var bones = S.chains[c];
             for (var i = 0; i < bones.length; i++) {
                 var B = bones[i], j = B.j;
+                if (i === 0 && (HR || S._hrGrown)) j.scale.setScalar(HR ? _hairChain(HR, c, B.head) : 1);   // 🐙 a lock that strikes grows from the scalp
                 j.quaternion.copy(B.q0); j.updateWorldMatrix(false, false);
                 B.head.setFromMatrixPosition(j.matrixWorld);
                 _swA.copy(B.axis).applyMatrix4(j.matrixWorld);          // where the tail sits in the baked pose
@@ -23204,9 +23206,12 @@ const ThreeRenderer = (function () {
                 _swC.sub(B.head).setLength(wl).add(B.head);
                 for (var k = 0; k < caps.length; k++) _swayCapPush(_swC, capA[k], capB[k], capR[k] + o.rad * sc);
                 _swC.sub(B.head).setLength(wl).add(B.head);
+                _hw = HR ? _hairDir(HR, i, bones.length) : 0;
+                if (_hw > 0) { _swE.subVectors(_swC, B.head).multiplyScalar(1 / wl).lerp(_hrD, _hw); if (_swE.lengthSq() < 1e-6) _swE.copy(_hrD); _swE.normalize(); _swC.copy(_swE).multiplyScalar(wl).add(B.head); }   // 🐙 THE LIVING HAIR: the spring's answer blended to the act's aim
                 /* no folds: a bone turns at most maxRoot° (the first) / maxBend° (the rest) off its baked direction */
                 _swE.subVectors(_swC, B.head).multiplyScalar(1 / wl);
                 var lim = (i ? o.maxBend : o.maxRoot) * Math.PI / 180, ang = Math.acos(Math.max(-1, Math.min(1, _swE.dot(_swB))));
+                if (_hw > 0) lim = Math.max(lim, lim + ((i ? HR.bend : HR.root) - lim) * Math.min(1, _hw * 1.6));   // (the act's own limit: the skin tears past it)
                 if (ang > lim) { _swQ.setFromUnitVectors(_swB, _swE); _swQ2.identity().slerp(_swQ, lim / ang); _swC.copy(_swB).applyQuaternion(_swQ2).multiplyScalar(wl).add(B.head); }
                 B.prev.copy(B.cur); B.cur.copy(_swC);
                 /* turn the bone from its baked direction to the new one (in the parent's frame) */
@@ -23217,6 +23222,135 @@ const ThreeRenderer = (function () {
                 j.quaternion.premultiply(_swQ); j.updateWorldMatrix(false, false);
             }
         }
+        if (o.hair) S._hrGrown = !!HR;
+    }
+
+    /* 🐙 THE LIVING HAIR (2026-11-28, thread "Make Octopus Girl spells and VFX"; mondo: "give her spells and animations and vfx and
+       stuff"). A def whose sway says `hair: 'octo'` (the Octopus Girl: her hair is living tentacles, one spring chain a lock) gets
+       ACTS: for a spell the locks stop hanging and DO something. The whole head of hair is aimed in the world (back, then at the
+       victim; up and out; round and in) and each chain's spring result is blended to that aim. THE SKIN SETS THE LIMIT: the locks
+       share one mesh whose weights are smoothed from lock to lock and into the scalp, so two neighbours sent different ways, or a
+       lock grown long, tear it into webs (the first try: three "striker" locks at 2x). So an act moves ALL the hair as one field
+       (only the part that points out from the head differs by lock), each bone turns at most the act's own angle off its baked
+       hang (root / every further joint: the tips curl past it), and nothing grows more than a tenth. The reach across the squares
+       is the spell's own tentacles (three-vfx-effects.js THE OCTOPUS GIRL), thrown from the same head at the same moment.
+       ThreeRenderer.hairAct(uid, name, ms, {tx, ty}) starts one (fired on the spell's windup beat, which online.js relays, so the
+       guest sees the same); with none running, the clip's slot gives a small one (_hairSlot: a cast flares the hair, an attack
+       whips it, a hit pulls it in). Acts: lash (rears back, whips at the victim, ripples), reel (thrown forward, held taut and
+       trembling, hauled back), punch (winds back with a twist, thrown), ink (stands out all round and shivers), embrace (opens
+       wide, closes forward, squeezes three times), medusa (rises and writhes, then all of it goes for the victim: the finisher),
+       flare, flinch, tuck. Cosmetic and local. The probe: `window.__ewHairAct = '<act>'` loops one on every such model,
+       `window.__ewHairU = 0..1` holds it at that moment. */
+    var _HR_ACTS = { lash: [1300, 55, 24], reel: [1900, 55, 22], punch: [1300, 55, 24], ink: [1500, 60, 18], embrace: [2300, 62, 24], medusa: [5200, 78, 26], flare: [1200, 35, 14], flinch: [650, 20, 10], tuck: [700, 20, 10] };
+    var _hrState = (typeof WeakMap === 'function') ? new WeakMap() : null;   // clone root -> { act, t0, ms, target, until, slot, dead }
+    var _hrD = null, _hrF = null, _hrR = null, _hrH = null, _hrRad = null, _hrFr = { st: null, u: 0, t: 0, c: 0, pitch: 0, root: 0, bend: 0 };
+    function _hrNow() { return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); }
+    function _hairAct(uid, name, ms, target) {
+        var ue = _getUnitEntry(uid), r = ue && ue._ew_sway;
+        if (!_hrState || !r || !_HR_ACTS[name] || !(ue.modelDef && ue.modelDef.sway && ue.modelDef.sway.hair)) return false;
+        var st = _hrState.get(r); if (!st) { st = {}; _hrState.set(r, st); }
+        st.act = String(name); st.t0 = _hrNow(); st.ms = ms > 0 ? +ms : _HR_ACTS[name][0]; st.until = st.t0 + st.ms; st.target = null; st.tuid = null;
+        if (target && target.tx != null && target.x == null) {
+            var ts = CONFIG.tileSize || BASE_TILE, tu = null;
+            try { var us = state.units || []; for (var i = 0; i < us.length; i++) if (us[i] && !us[i].dead && us[i].x === target.tx && us[i].y === target.ty) { tu = us[i]; break; } } catch (e) {}
+            var te = tu ? _getUnitEntry(tu.id) : null, v = new THREE.Vector3();
+            if (te && te.group) te.group.getWorldPosition(v);
+            else { v.set(target.tx * ts + ts / 2, (typeof tileTopY === 'function' ? tileTopY(target.tx, target.ty) : 0), target.ty * ts + ts / 2); if (ue.group && ue.group.parent) ue.group.parent.localToWorld(v); }
+            st.target = v; st.tuid = tu ? tu.id : null;
+        } else if (target && target.x != null) st.target = new THREE.Vector3(target.x, target.y, target.z);
+        return true;
+    }
+    /* the board's part: with no act of a spell running, the clip's slot gives the hair a small one */
+    function _hairSlot(entry) {
+        var r = entry._ew_sway; if (!_hrState || !r) return;
+        var cur = entry._ew_curAnim || '', st = _hrState.get(r);
+        if (!st) { st = {}; _hrState.set(r, st); }
+        if (cur === st.slot) return;
+        st.slot = cur; st.dead = cur === 'death';
+        var now = _hrNow(), a = null;
+        if (st.act && now < (st.until || 0) && st.act !== 'flare' && st.act !== 'flinch' && st.act !== 'tuck') return;   // a spell's own act holds
+        if (/^attack|melee/i.test(cur)) a = 'lash';
+        else if (/^cast/i.test(cur) || cur === 'jump') a = 'flare';
+        else if (cur === 'hit') a = 'flinch';
+        else if (cur === 'block' || cur === 'dodge' || cur === 'dodgeRoll') a = 'tuck';
+        if (a) { st.act = a; st.t0 = now; st.ms = _HR_ACTS[a][0]; st.until = now + st.ms; st.target = null; st.tuid = null; }
+    }
+    /* once a frame a model: is an act running, where is the head, which way is the victim */
+    function _hairFrame(S, model) {
+        if (!_hrState) return null;
+        var st = _hrState.get(model), now = _hrNow(), F = _hrFr;
+        var dbg = (typeof window !== 'undefined') ? window.__ewHairAct : null, hold = dbg && typeof window.__ewHairU === 'number';
+        if (dbg && _HR_ACTS[dbg] && (!st || !st.act || (hold && st.act !== dbg) || now >= (st.until || 0) + 700)) {
+            if (!st) { st = {}; _hrState.set(model, st); }
+            st.act = dbg; st.t0 = now; st.ms = _HR_ACTS[dbg][0]; st.until = now + st.ms; st.target = null; st.tuid = null;
+        }
+        if (!st || !st.act || st.dead || !_HR_ACTS[st.act]) return null;
+        var u = (now - st.t0) / (st.ms || 1000);
+        if (hold) { u = window.__ewHairU; st.t0 = now - u * st.ms; st.until = now + 1000; }   // (the probe holds a moment of the act)
+        if (u >= 1 || u < 0) { st.act = null; return null; }
+        if (!_hrD) { _hrD = new THREE.Vector3(); _hrF = new THREE.Vector3(); _hrR = new THREE.Vector3(); _hrH = new THREE.Vector3(); _hrRad = new THREE.Vector3(); }
+        var c0 = S.chains[0]; if (!c0 || !c0[0] || !c0[0].j.parent) return null;
+        _hrH.setFromMatrixPosition(c0[0].j.parent.matrixWorld);   // the Head joint
+        F.pitch = 0;
+        if (st.target) {
+            if (st.tuid != null) { var te = _getUnitEntry(st.tuid); if (te && te.group && te.group.visible !== false) te.group.getWorldPosition(st.target); }   // the victim is hauled, knocked back, lifted: the hair follows
+            _hrF.subVectors(st.target, _hrH); var dy = _hrF.y; _hrF.y = 0; var L = _hrF.length();
+            if (L > 1e-4) { _hrF.multiplyScalar(1 / L); F.pitch = Math.max(-0.5, Math.min(0.2, (dy + _hrRad.setFromMatrixScale(model.matrixWorld).y * 1.0) / L)); }
+            else _hrF.set(0, 0, 1).transformDirection(model.matrixWorld);
+        } else _hrF.set(0, 0, 1).transformDirection(model.matrixWorld);
+        _hrF.y = 0; if (_hrF.lengthSq() < 1e-8) _hrF.set(0, 0, 1); _hrF.normalize();
+        _hrR.set(_hrF.z, 0, -_hrF.x);
+        F.st = st; F.u = u; F.t = (now - st.t0) / 1000; F.root = _HR_ACTS[st.act][1] * Math.PI / 180; F.bend = _HR_ACTS[st.act][2] * Math.PI / 180;
+        return F;
+    }
+    /* a chain's first bone: which way is out from the head for this lock (hd = its root's place last frame). Returns how much the
+       lock swells (never more than a tenth: more tears the scalp). */
+    function _hairChain(F, c, hd) {
+        _hrRad.set(hd.x - _hrH.x, 0, hd.z - _hrH.z);
+        if (_hrRad.lengthSq() < 1e-8) _hrRad.copy(_hrF).multiplyScalar(-1); _hrRad.normalize();
+        F.c = c;
+        var a = F.st.act, u = F.u;
+        if (a === 'ink') return 1 + 0.08 * _occBump(u, 0.02, 0.15, 0.85);
+        if (a === 'embrace') return 1 + 0.1 * _occS(u, 0.05, 0.3) * (1 - _occS(u, 0.8, 1));
+        if (a === 'medusa') return 1 + 0.1 * _occS(u, 0, 0.1) * (1 - _occS(u, 0.88, 1));
+        return 1;
+    }
+    /* bone i of n of the chain _hairChain was last asked about: its aim -> _hrD (a unit, in the world), returns how much of it (0..1) */
+    function _hairDir(F, i, n) {
+        var a = F.st.act, u = F.u, t = F.t, c = F.c, f = n > 1 ? i / (n - 1) : 0, w = 0;
+        var fx = 0, up = 0, rd = 0, rt = 0;   // forward, up, out from the head, to her right
+        if (a === 'lash') {
+            var sn = _occS(u, 0.2, 0.3), rip = (1 - _occS(u, 0.3, 0.7));
+            fx = -0.7 * (1 - sn) + sn; up = 0.7 * (1 - sn) + sn * (0.15 - 0.3 * f + F.pitch); rd = 0.25;
+            rt = sn * Math.sin(u * 42 - i * 1.3 + c * 0.5) * 0.35 * rip;
+            w = _occS(u, 0, 0.1) * (1 - _occS(u, 0.6, 0.92));
+        } else if (a === 'reel') {
+            var out = _occS(u, 0.08, 0.2), back = _occS(u, 0.7, 0.82), s2 = out * (1 - back);
+            fx = -0.4 * (1 - out) + out - 1.6 * back; up = 0.8 * (1 - out) + out * (0.1 - 0.2 * f + F.pitch) + 0.3 * back; rd = 0.15;
+            rt = Math.sin(t * 38 + i + c) * 0.06 * s2;
+            w = _occS(u, 0, 0.08) * (1 - _occS(u, 0.86, 1));
+        } else if (a === 'punch') {
+            var th = _occS(u, 0.26, 0.36), sw = (1 - th);
+            fx = -0.8 * sw + th; up = 0.45 * sw + th * (0.05 - 0.15 * f + F.pitch); rt = 0.7 * Math.sin(u * 22) * sw; rd = 0.2 * sw - 0.2 * th;
+            w = _occS(u, 0, 0.08) * (1 - _occS(u, 0.58, 0.9));
+        } else if (a === 'ink') {
+            rd = 1; up = 0.75 - 0.4 * f; rt = Math.sin(t * 45 + c * 2 + i) * 0.12;
+            w = 0.9 * _occBump(u, 0.02, 0.15, 0.85);
+        } else if (a === 'embrace') {
+            var cl = _occS(u, 0.26, 0.38), sq = (u > 0.38 && u < 0.8) ? Math.max(0, Math.sin((u - 0.38) / 0.42 * Math.PI * 3)) : 0;
+            fx = 0.1 * (1 - cl) + cl * (1 - 0.35 * sq); up = 0.7 * (1 - cl) + cl * (0.1 - 0.3 * f + F.pitch + 0.25 * sq); rd = (1 - cl) + cl * (0.45 - 0.9 * f - 0.3 * sq);
+            w = _occS(u, 0, 0.14) * (1 - _occS(u, 0.8, 1));
+        } else if (a === 'medusa') {
+            var go = _occS(u, 0.26, 0.36), wr = Math.sin(t * 5 + c * 1.3 - i * 0.8);
+            fx = go; up = (1 - go) + go * (0.45 - 0.5 * f + F.pitch); rd = (0.5 + 0.25 * wr) * (1 - go) + go * (0.3 * (1 - f) + 0.15 * wr);
+            rt = 0.22 * Math.cos(t * 4.1 + c) * (1 - 0.5 * go);
+            w = _occS(u, 0, 0.06) * (1 - _occS(u, 0.88, 1));
+        } else if (a === 'flare') { rd = 0.9; up = 0.5; w = 0.6 * _occBump(u, 0.05, 0.3, 0.95); }
+        else if (a === 'flinch' || a === 'tuck') { up = -1; rd = -0.25; fx = -0.2; w = 0.7 * _occBump(u, 0, 0.15, 1); }
+        _hrD.set(_hrF.x * fx + _hrRad.x * rd + _hrR.x * rt, up, _hrF.z * fx + _hrRad.z * rd + _hrR.z * rt);
+        if (_hrD.lengthSq() < 1e-8) return 0;
+        _hrD.normalize();
+        return w;
     }
 
     /* 🧜 THE MERMAID'S TAIL (2026-11-28, mondo: "I want the mermaid tail to be animated separately from her upper body so she can
@@ -25735,6 +25869,7 @@ const ThreeRenderer = (function () {
             var _hsR = _unitModelRigs.get(uid); if (_hsR && _hsR.hairSweep) _hsR.hairSweep();   // THE HAIR EVERYWHERE: the late hair
             if (entry._ew_sway && entry._ew_sway.userData.ewDemi) _demiSlot(entry);   // THE DEMIURGE: the cast's slot poses his parts
             if (entry._ew_sway && (entry._ew_sway.userData.ewWings || entry._ew_sway.userData.ewTail)) _wingSlot(entry);   // THE LOOSE WINGS EVERYWHERE: the wings answer the slot (🧜 and the mermaid's tail)
+            if (entry._ew_sway && entry.modelDef && entry.modelDef.sway && entry.modelDef.sway.hair) _hairSlot(entry);   // 🐙 THE LIVING HAIR: the hair answers the slot
             if (entry._ew_sway) _swayTick(entry._ew_sway, dt, entry.modelDef && entry.modelDef.sway);   // THE SWAY: the cape swings after the clip
             var act = (entry.actions && entry._ew_curAnim) ? entry.actions[entry._ew_curAnim] : null;
             if (act) _modelAnimState.set(uid, { name: entry._ew_curAnim, time: act.time });
@@ -116874,6 +117009,7 @@ const ThreeRenderer = (function () {
            (three-vfx-effects.js _sigBladeInst) swing it in place of the master sword. The caller owns it (S.dispose). */
         oriSword: function () { try { var S = _oriSheet(_ORI_SHEET.sword, {}); if (!S) return null; S.mats[0].emissive = new THREE.Color(0xffffff); S.mats[0].emissiveMap = _oriGrain(); S.mats[0].emissiveIntensity = 0.24; S.mats[1].emissive = new THREE.Color(0xa5182f); S.mats[1].emissiveIntensity = 0.3; S.set(S.total); return S; } catch (e) { return null; } },
         oriState: function (uid) { var r = _oriU.get(uid); return r ? { shape: r.shape, tau: +(+r.tau).toFixed(2), open: +(+r.open).toFixed(2), act: r.actShape, wad: !!r.wad, f7: !!r.f7, col: r.col } : null; },   // (a probe's read)
+        hairAct: function (uid, name, ms, target) { try { return _hairAct(uid, name, ms, target); } catch (e) { return false; } },   // 🐙 THE LIVING HAIR
         jawAct: function (uid, pat, ms) { var n = _animNow(); _jawHolds[uid] = { pat: String(pat || 'clack'), t0: n, until: n + (+ms || 900) }; return true; },   // 🌰 THE JAW'S SPELL PATTERNS
         jawOpen: function (uid, amt, ms) { _jawHolds[uid] = { amt: Math.max(0, Math.min(1.2, +amt || 0)), until: _animNow() + (+ms || 600) }; return true; },
         mountKeyFor: function (unit) { return _mountKeyFor(unit); },

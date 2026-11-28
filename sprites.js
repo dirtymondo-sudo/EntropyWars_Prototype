@@ -2985,7 +2985,7 @@ const RACE_MODELS_3D = {
   'octopus girl': {
     female: _mkUAL('octopus_girl/female', 'octopus_girl', {
       model: 'https://cdn.entropywars.net/Assets/characters/races/octopus_girl/female/Meshy_AI_octopus_girl_v3_writhe.glb',
-      sway: { stiffness: 3.0, gravity: 0.45, drag: 0.42, maxRoot: 14, maxBend: 15, wave: 0.18, waveHz: 0.3, caps: [] },
+      sway: { stiffness: 3.0, gravity: 0.45, drag: 0.42, maxRoot: 14, maxBend: 15, wave: 0.18, waveHz: 0.3, caps: [], hair: 'octo' },   // hair: THE LIVING HAIR (three-renderer.js): her spells move the locks
       heightRatio: 0.97, basicAttackKind: 'claw',
     }),
   },

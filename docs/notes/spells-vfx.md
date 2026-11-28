@@ -5678,6 +5678,26 @@ Sweet Perfume = scent rings + petals circling out; Spring Awakening = three ring
 fireGeometry keys from battle.js: `nr5Rosettes`, `nr5Ambush`, `nr5Drag`, `nr5Cowed` (a small crown dips over the head), `nr5Pollen`,
 `nr5PollenHeal` (motes to the healed ally + the soft heal), `nr5Vines` (three vines curl up round the rooted enemy).
 
+## THE OCTOPUS GIRL (2026-11-28, her spells' looks and sounds; rules in champions-combat.md "THE OCTOPUS GIRL, THE FULL KIT")
+three-vfx-effects.js "THE OCTOPUS GIRL" (after THE NEW RACES 5; kill switch `EW_NO_OCTO_VFX`).
+- THE TENTACLE (`_ocTent(parent, ts, {r0, r1, segs, sides, rep})` + `_ocPath`): a tapered tube in her hair's own skin (a canvas:
+  dark back, purple sides, a lilac belly strip with suckers), rings laid along a path and redrawn every frame; `T.draw(P, np, k,
+  swell)` draws the first k of the path, so it shoots out and whips back. A path arcs from her head to the body and, with `turns`,
+  winds round it. Any other tentacle unit can use the pair (a new skin = a new canvas).
+- Hair Lash = three thin ones whip out 85 ms apart, each cracks (a flash in the seat colour, spray). Reel In (`pull` intent,
+  `pzOwnTether`) = a thick one winds round the body and stays on it the whole drag (`_pzTrack`), a thin second beside it. Sucker
+  Punch = one fat arm with a fist, a star + ring in the seat colour. Ink Cloud = a jet of ink blobs from her to the square, then
+  the Kraken's ink-smoke (`_PZ_SIGS.f4Ink`) over the 3x3. Eight-Armed Embrace = eight fan out, wind round at eight heights,
+  squeeze three times (coils tighten, a seat-colour ring beats), lilac motes run back to her. Rule looks (fireGeometry):
+  `ocSucker` (suckers pop onto the body facing the lens), `ocPop` (they fly off). Finisher: `_sigHairDay3D`.
+- THE HAIR AT THE SAME MOMENT: `_OC_SPELL_ACTS` + `_ocWindup` on the windup beat start her real hair's act (three-renderer.js THE
+  LIVING HAIR) late enough that its strike meets the hit (`holdMs` minus the act's strike time).
+- SOUNDS: audio.js `ewOctoCue(kind, gain)`, made in code, no file: whip, reel, punch, ink, squeeze, pop, rise. The looks call it,
+  so a relayed look plays it on the guest too.
+
+- **THE PROBE'S SLOW CLOCK (11-28):** `playtest_octo.js` takes `SLOW=0.2` (the page's `performance.now` runs at a fifth and STOPS while a frame is held). The cloud draws 1-2 frames a second, so without it a look under ~1.5 s is never photographed mid-way and reads as "not drawing" (it cost this thread an hour). `ACTS=vfx:<spellId>` fires a look alone; real casts are `ACTS=<spellId>` / `FIN`. WebGPU proof: `EW_PROBE_HEADFUL=1 EW_PROBE_GL=webgpu GPU=webgpu SLOW=0.03 xvfb-run -a node playtest_octo.js` with `ACTS=vfx:ocEmbrace MARKS=700,1000` drew the bodies and the tentacles (11-28).
+- First tuning from the battle pictures: the Embrace is six arms (eight read as a cage and hid the body), the Sucker Punch arm bends and its fist is smaller, the lash and the punch stay out longer (920 / 980 ms).
+
 ## THE CASTER'S OWN BLADE (2026-11-27)
 mondo: "For origami girl her swordmanship abilities should use the paper sword instead of the normal sword model for those spell
 animations. Same thing with shogun and samurai slugs, use the katana model for their swordsman spell animations."
