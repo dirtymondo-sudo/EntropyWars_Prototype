@@ -3227,3 +3227,34 @@ Angry at the Party loadout entry (PR #2643) offering only a theme. What changed 
   - Party icons (`dock` piece, ICONS_DEF): Lead size, Others size, How many in a line (wraps into a grid), Space between lines,
     Line up; plus its parts (each ring, lead ring, other rings, each portrait, bars, name + HP plate, name, HP words).
   Proof: `/mnt/project-files/ui-maker-every-screen/7-12_*.png`.
+
+## THE LOADOUT LAYOUT (2026-11-28, the party builder's ABILITIES screen)
+mondo 11-28: "make the party builder abilities screen look more like the party menu from the pause menu ... the character is
+center and the stats are on the left and the abilities are on the right ... all of the functionality ... good UX ... Needs to
+not cover up the middle since that is where the spell preview plays". Then: no key-hint text at the bottom; HP + MP bars
+under the name, over the other stats; drag an unequipped spell onto a slot, also when the slots are full, replacing the one
+dropped on. Then: "isnt the gear tab obsolete now? ... I think we can fit all of that on this abilities screen". Plan (with
+mockups): https://claude.ai/artifact/W8ab29S2ew5w6rg5vkZSCS.
+- Tabs: ROSTER · ABILITIES · INFO (GEAR gone; `gearPanel` / `techPanel` stay as the fallback when a unit has no rack).
+- `loMode` (party-builder.js) = ABILITIES with a rack. Body `data-lo="1"` grid: party strip / name bar / stats · stage · kit /
+  detail line. Nothing is drawn over the stage (the sticky notes are a NOTES fold in the stats column on this tab).
+- THE NAME BAR `loNameBar`: name (click = rename, was GEAR's NAME), race · role, types, ✎ LOOK (the creator in the kit's
+  place; ◂ ABILITIES / ◂ BACK closes it), SLOTS pips + SP cells with the +/− forecast (a hovered slot during a trade too).
+- THE KIT `kitPanel`: 🎲 / ↺ / ✕ tools; the loadout (7 boxes in pick order, two columns, + the finisher box with ⚔ = the
+  basic attack); ⚙ on a slot opens its upgrades under that row; the 3 item boxes (click = the ITEMS tab); one tab a family
+  (`pbRackCols`: + TRAINING, GEAR, BORROW while Adaptable) + ITEMS; one list.
+- THE TRADE: `loSwapVerdict(idx, inId)` / `loSwap(idx, inId)`: drag a list row (or a slot) onto a slot. Empty = equip, a
+  slot of the loadout = move, a filled slot = out with its upgrades, in with the new one (the SP check counts the outgoing
+  one as gone). A click on a row with no free slot (or no SP while full) ARMS the trade (`swapArm`), then a slot click
+  finishes it; Esc cancels. A slot that would fail shows a red ✕ and its reason on hover.
+- Stats column: the same `statsPanel` (HP / MP first) + the zodiac wheel (was GEAR's) + NOTES. A hovered passive that is
+  not on shows its stat gain on the bars (`sFull` / `sDelta`).
+- THE DETAIL LINE `loDetail`: glyph, name, family · SP · MP · RNG · AOE · power, badges, the text, the verb (EQUIP / REMOVE /
+  SWAP / NEEDS N SP / SEALED / ✕ CANCEL), ▶ preview.
+- Keys: ↑ ↓ rows, ← → or Z / C tabs, TAB list ⇄ loadout (arrows walk the two columns), ENTER equip / remove / finish a
+  trade, U upgrades, SPACE preview, BACKSPACE remove, ESC trade → upgrades → back.
+- The party strip is ON TOP on every tab (CSS order only; the PbNotes fit measures to the body's foot when the bar is above).
+- CSS: styles-base.css "THE LOADOUT LAYOUT" (the end of the file; 720p and narrow fallbacks there). UI Maker: forge pieces
+  `flname … fldetail` (hud.js).
+- Probe: shots taken with a builder probe at 1280×720, 1512×860, 1920×1080 + WebGPU (headful xvfb): drag-trade + click-trade
+  both verified.
