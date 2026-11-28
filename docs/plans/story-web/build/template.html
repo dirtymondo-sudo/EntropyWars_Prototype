@@ -12,7 +12,7 @@
   --f-human: #3274c4; --f-divine: #c79a12; --f-unholy: #a02d63; --f-anomaly: #7d4fc4; --f-tech: #0e9393; --f-alien: #46962f; --f-none: #7b8580;
   --t-defends: #24854f; --t-allied: #0f8f8f; --t-family: #b87908; --t-loves: #cc3f86;
   --t-serves: #3f63c8; --t-worships: #8452c6; --t-employs: #516f82; --t-created: #94642f; --t-owes: #8c7a12;
-  --t-rivals: #d06a12; --t-hunts: #c6352b; --t-hates: #84201c; --t-fears: #6e747c; --t-other: #6b746f;
+  --t-rivals: #d06a12; --t-hunts: #c6352b; --t-hates: #84201c; --t-fears: #6e747c; --t-other: #6b746f; --t-next: #3d4844;
   --font-display: "Special Elite", "Courier New", ui-monospace, monospace;
   --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -26,7 +26,7 @@
   --f-human: #5f9fe8; --f-divine: #e4bd3d; --f-unholy: #df5f9b; --f-anomaly: #a98af0; --f-tech: #35c4c0; --f-alien: #77c85c; --f-none: #8d9893;
   --t-defends: #4fbf82; --t-allied: #38c2c0; --t-family: #e3a83a; --t-loves: #f078b3;
   --t-serves: #7b9af0; --t-worships: #b18cf0; --t-employs: #8fb0c4; --t-created: #c9975e; --t-owes: #c9b63c;
-  --t-rivals: #f39a45; --t-hunts: #f0665b; --t-hates: #d9534c; --t-fears: #a2a9b1; --t-other: #9aa5a0;
+  --t-rivals: #f39a45; --t-hunts: #f0665b; --t-hates: #d9534c; --t-fears: #a2a9b1; --t-other: #9aa5a0; --t-next: #b9c4bf;
   color-scheme: dark; } }
 :root[data-theme="dark"] {
   --bg: #141819; --dot: #262d2e; --panel: #1c2223; --panel2: #232a2b; --line: #323b3c;
@@ -37,7 +37,7 @@
   --f-human: #5f9fe8; --f-divine: #e4bd3d; --f-unholy: #df5f9b; --f-anomaly: #a98af0; --f-tech: #35c4c0; --f-alien: #77c85c; --f-none: #8d9893;
   --t-defends: #4fbf82; --t-allied: #38c2c0; --t-family: #e3a83a; --t-loves: #f078b3;
   --t-serves: #7b9af0; --t-worships: #b18cf0; --t-employs: #8fb0c4; --t-created: #c9975e; --t-owes: #c9b63c;
-  --t-rivals: #f39a45; --t-hunts: #f0665b; --t-hates: #d9534c; --t-fears: #a2a9b1; --t-other: #9aa5a0;
+  --t-rivals: #f39a45; --t-hunts: #f0665b; --t-hates: #d9534c; --t-fears: #a2a9b1; --t-other: #9aa5a0; --t-next: #b9c4bf;
   color-scheme: dark; }
 
 html, body { height: 100%; }
@@ -116,7 +116,8 @@ aside { background: var(--panel); display: flex; flex-direction: column; min-hei
 #stage.panning { cursor: grabbing; } #stage.linking, #stage.linkmode .node { cursor: crosshair; }
 #world { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-origin: 0 0; }
 #bgMap { position: absolute; left: 0; top: 0; image-rendering: pixelated; opacity: .5; pointer-events: none; border-radius: 6px; }
-#edges { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
+#edges, #fedges { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; }
+#ftags { position: absolute; left: 0; top: 0; }
 .edge .hit { stroke: transparent; stroke-width: 18; fill: none; cursor: pointer; pointer-events: stroke; }
 .edge .ln { fill: none; stroke-linecap: round; pointer-events: none; }
 .edge .ah { pointer-events: none; }
@@ -547,6 +548,39 @@ dl.facts dt { color: var(--ink3); font-size: 12px; } dl.facts dd { margin: 0; mi
 #story .klines summary { cursor: pointer; color: #aaa; font-size: 12px; } #story .klines div { font-size: 12px; padding: 2px 0; } #story .klines div b { font: 11px var(--font-mono); color: #ffd66b; } #story .klines div.ed { color: #5fe0d0; }
 @media (max-width: 860px) { #st_facts { grid-template-columns: 1fr; grid-auto-rows: minmax(320px, auto); overflow-y: auto; } }
 @media (max-width: 860px) { #st_map, #st_beat { grid-template-columns: 1fr; grid-auto-rows: minmax(320px, auto); overflow-y: auto; } #story .stbar { overflow-x: auto; } }
+
+/* ── THE FLOW BOARDS + the panel tabs (2026-11-28) ── */
+#bar [hidden] { display: none !important; }
+#rtabs { margin: 10px 12px 0; display: flex; flex: none; }
+#rtabs button { flex: 1 1 0; }
+#upanel, #gpanel { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+#upanel[hidden], #gpanel[hidden] { display: none; }
+#glist { flex: 1 1 0; overflow-y: auto; padding: 4px 10px 20px 12px; }
+.gpills { display: flex; flex-wrap: wrap; gap: 5px; padding-bottom: 6px; }
+.gpill { border: 0; border-radius: 14px; padding: 3px 11px; background: var(--gc); color: #fff; font: 600 12.5px system-ui, -apple-system, "Segoe UI", sans-serif; cursor: grab; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; touch-action: pan-y; }
+.gpill.fac { background: var(--panel); color: var(--gc); box-shadow: inset 0 0 0 2px var(--gc); }
+.gpill.pale { color: #1b2320; }
+.gpill.onb { opacity: .5; }
+#ghost .gpill { display: inline-block; box-shadow: 0 3px 10px rgba(0,0,0,.3); }
+.fcard { position: absolute; border-radius: 10px; border: 2px solid var(--gc); background: color-mix(in srgb, var(--gc) 8%, var(--card)); box-shadow: var(--shadow); cursor: grab; }
+.fcard.inner { box-shadow: 0 1px 4px rgba(0,0,0,.16); }
+.fcard .fhead { height: 32px; padding: 0 12px; display: flex; align-items: center; background: var(--gc); color: #fff; border-radius: 7px 7px 0 0; font: 700 14px system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fcard .fnote { padding: 3px 12px 0; font-size: 11.5px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fcard.sel { outline: 3px solid var(--ink); outline-offset: 3px; }
+.fcard.drop, .fcard.src { outline: 3px dashed var(--accent); outline-offset: 3px; }
+.fcard.grab, .fchip.grab { z-index: 30; opacity: .85; pointer-events: none; }
+.fcard .handle { position: absolute; right: -13px; top: 3px; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); border: 3px solid var(--panel); box-shadow: 0 1px 4px rgba(0,0,0,.4); cursor: crosshair; display: none; place-items: center; color: var(--accent-ink); }
+.fcard .handle svg { width: 12px; height: 12px; pointer-events: none; }
+.fcard.sel > .handle, .fcard:hover > .handle { display: grid; }
+#stage.linkmode .fcard .handle { display: none !important; }
+.fchip { position: absolute; cursor: grab; }
+.fchip.fpill { height: 28px; border-radius: 14px; padding: 0 11px; display: flex; align-items: center; justify-content: center; background: var(--gc); color: #fff; font: 600 12.5px system-ui, -apple-system, "Segoe UI", sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fchip.fpill.fac { background: var(--card); color: var(--gc); box-shadow: inset 0 0 0 2px var(--gc); }
+.fchip.funit { width: 0; height: 0; }
+.fchip.funit .pic { position: absolute; left: -26px; top: 0; width: 52px; height: 52px; --rw: 3px; image-rendering: pixelated; box-shadow: 0 2px 6px rgba(0,0,0,.25); font-size: 15px; }
+.fchip.funit .nm { position: absolute; top: 56px; left: 0; transform: translateX(-50%); width: 80px; text-align: center; font-size: 11px; font-weight: 600; line-height: 1.15; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.fchip.sel .pic, .fchip.fpill.sel { outline: 3px solid var(--ink); outline-offset: 3px; }
+.edge.fedge .ln { stroke-linecap: butt; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 </style>
 
@@ -561,7 +595,9 @@ dl.facts dt { color: var(--ink3); font-size: 12px; } dl.facts dd { margin: 0; mi
         <button data-act="newBoard">New blank board</button>
         <button data-act="renameBoard">Rename this board…</button>
         <button data-act="dupBoard">Duplicate this board</button>
+        <button data-act="newFlow">New flow board</button>
         <button data-act="gameBoard">Board: in the game now</button>
+        <button data-act="flowToggle" id="flowToggleBtn">Make it a flow board</button>
         <hr>
         <button data-act="delBoard" class="danger">Delete this board</button>
       </div>
@@ -572,6 +608,7 @@ dl.facts dt { color: var(--ink3); font-size: 12px; } dl.facts dd { margin: 0; mi
       <button class="btn" id="btnGroup" title="Lasso (G)">
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.6 2"><path d="M8 2.5c3.6 0 6 1.7 6 4s-2.4 4-6 4-6-1.7-6-4 2.4-4 6-4Z"/><path d="M5 10.2 4 14" stroke-dasharray="none"/></svg><span class="hide-phone">Lasso</span></button>
       <button class="btn" id="btnNote" title="Add a story-idea card (N)"><span class="hide-phone">+</span><span>Note</span></button>
+      <div class="seg" id="flowSeg" hidden><button data-fdir="down">Down</button><button data-fdir="across">Across</button></div>
       <div class="seg" id="orgSeg"><button data-org="place">Places</button><button data-org="faction">Factions</button></div>
       <button class="btn" id="btnGweb" title="Only the places or factions, and the ties between them (W)">Group web</button>
       <button class="btn" id="btnGroupNode"><span class="hide-phone">+</span><span>Group</span></button>
@@ -582,7 +619,7 @@ dl.facts dt { color: var(--ink3); font-size: 12px; } dl.facts dd { margin: 0; mi
       <button class="btn" id="btnStory" title="Plan the chapters and quests on the game's map">Story planner</button>
       <button class="btn" id="btnSheets" title="A full sheet for every character in the story">Character sheets</button>
     </div>
-    <div class="grp menuwrap hide-phone">
+    <div class="grp menuwrap hide-phone" id="grpArrange">
       <button class="btn" id="btnArrange" aria-haspopup="true">Arrange</button>
       <div class="menu left" id="arrangeMenu" hidden>
         <button data-act="arrGroups">Sort into groups</button>
@@ -616,6 +653,9 @@ dl.facts dt { color: var(--ink3); font-size: 12px; } dl.facts dd { margin: 0; mi
   </header>
   <div id="main">
     <aside id="roster" aria-label="Unit roster">
+      <div class="seg" id="rtabs"><button data-rt="units" class="on">Units</button><button data-rt="places">Places</button><button data-rt="factions">Factions</button></div>
+      <div id="gpanel" hidden><div class="rhead"><input class="inp" id="gq" type="search" placeholder="Search places" aria-label="Search"></div><div id="glist"></div></div>
+      <div id="upanel">
       <div class="rhead">
         <div class="row"><input class="inp" id="q" type="search" placeholder="Search units, story cast, sites…" aria-label="Search units"></div>
         <div class="chips" id="fchips"></div>
@@ -628,6 +668,7 @@ dl.facts dt { color: var(--ink3); font-size: 12px; } dl.facts dd { margin: 0; mi
         <div class="row"><span class="muted" id="rcount"></span><button class="btn sm" id="addShown" style="flex:none">Add all shown</button></div>
       </div>
       <div id="rlist"></div>
+      </div>
     </aside>
     <section id="stage" aria-label="Board">
       <div id="world">
@@ -635,6 +676,8 @@ dl.facts dt { color: var(--ink3); font-size: 12px; } dl.facts dd { margin: 0; mi
         <svg id="edges" xmlns="http://www.w3.org/2000/svg"></svg>
         <div id="tags"></div>
         <div id="nodes"></div>
+        <svg id="fedges" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div id="ftags"></div>
         <div id="tagedit" hidden><input id="tagInput" type="text" maxlength="160" placeholder="Why? Type the reason, press Enter" aria-label="Relationship label"></div>
       </div>
       <div id="hint" class="overlay" hidden></div>
