@@ -81,6 +81,7 @@ const SOURCES = [
     { re: /races\/(harpy|moth_queen)\/female\/Meshy_AI_(harpy|moth_queen)_v\d+_Running\.glb/, how: 'MESHY', src: "Meshy AI, mondo's own model (2026-11-28, inbox Meshy_AI_Harpy_girl / moth_queen_alien _20261128_texture.glb); wings cut off, the body rigged by Meshy, the wings put back on ewwing_L/R by Claude (bake-winged.py; project files harpy-moth/)" },
     { re: /races\/mermaid\/female\/mermaid_tail_v\d+\.glb/, how: 'MESHY', src: "Meshy AI: v1 = mondo's own model (2026-11-28) rigged in cloud Blender; v2 = a Meshy rigged woman (Claude's concept from his model, his pick A) + a Meshy tail piece, joined by bake-mermaid.py (legs cut, a swimming tail chain ewtail_0..6)" },
     { re: /origami_girl\/female\/origami_wings\.glb/, how: 'MESHY', src: "Meshy AI, made by Claude through the Meshy API (THE ORIGAMI GIRL's paper wings, mondo's OK 2026-11-27): one Meshy wing, mirrored into one flat pair by project files origami-girl/ (wings.py)" },
+    { re: /fx\/spell_props\/trades\/(oil_can|bleach_bottle|semi_cab|air_horn)\.glb/, how: 'MESHY', src: "Meshy AI, made by Claude through the Meshy API (THE TRADES' spell props, spell polish thread 1, mondo's OK 2026-11-28): concept picture, then image to 3D (project files spell-polish/thread1/)" },
     { re: /world\/props\/meshy\/(treadmill|welding_cart|photocopier|newspaper_bundles|studio_camera|pallet_jack|hand_truck|mailbox_bank)\.glb/, how: 'MESHY', src: 'Meshy AI, made by Claude through the Meshy API (Disaster City interiors, Hero Plaza second pass, mondo 2026-11-13: "make meshy versions of them"; claims in project files meshy/interior-claims.md)' },
     { re: /world\/props\/meshy\/(anatomy_skeleton|banker_lamp|brass_orrery|dinosaur_skeleton|espresso_machine|fume_hood|iv_stand|lab_glassware|library_chandelier|library_ladder|meteorite_plinth|microscope|pastry_case|privacy_screen|rope_stanchion|specimen_shelf|therapy_chaise|wheelchair)\.glb/, how: 'MESHY', src: 'Meshy AI, made by Claude through the Meshy API (THE CITY INTERIORS: the University second pass, mondo 2026-11-13 "make meshy versions of them"; concepts in project files university-interiors-2/meshy)' },
     { re: /ew_plant_(thornvine|gasplant|healflower|apple)\.glb/, how: 'MESHY', src: 'Meshy AI, made by Claude through the Meshy API (THE GARDEN: the plants the seeds grow into + the apple of the apple tree; plant concepts approved by mondo 2026-11-12)' },
@@ -139,6 +140,8 @@ const SOURCES = [
     { re: /Assets\/world\/props\/meshy\/(chesterfield_sofa|wingback_chair|bar_stool|key_rack|money_counter|deposit_box_wall|cash_cart|money_sacks|marble_bust|atm|evidence_board|reel_to_reel|radio_console|map_table|paper_shredder|newspaper_rack|floor_safe|stock_ticker|iron_garden_bench|bird_cage|stone_urn|concierge_podium)\.glb/, how: 'MESHY', src: 'Meshy AI, made by Claude through the Meshy API (concept -> image-to-3d; Disaster City Financial interiors, mondo 2026-11-13 22:33; originals in project files disaster-city-financial/meshy/)' },
     // THE INDUSTRIAL INTERIOR PIECES (2026-11-14, the Industrial interiors' second pass; mondo 11-13 22:33 "make meshy versions of them"; claims: project files meshy/interior-claims.md)
     { re: /Assets\/world\/props\/meshy\/(pd_[a-z0-9_]+)\.glb$/, how: 'MESHY', src: 'Meshy AI, made by Claude through the Meshy API (concept -> image-to-3d; the plot dungeons, mondo 2026-11-15: "Make a new lever"; originals in project files dungeons/meshy/)' },
+    // THE SPELL POLISH PROPS (2026-11-28, mondo: "otherwise make a meshy list"; the spell polish threads' own Meshy props)
+    { re: /Assets\/world\/props\/meshy\/spells\//, how: 'MESHY', src: 'Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d, textures 1024 px; THE SPELL POLISH, mondo 2026-11-28; originals in project files spell-polish/)' },
     // THE INTERNET MODELS + ICONS (2026-11-18, the Internet zone's real models; data.js THE INTERNET MODELS / ICONS)
     { re: /Assets\/world\/props\/meshy\/internet\//, how: 'MESHY', src: 'Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5; THE INTERNET MODELS, mondo 2026-11-18; originals in project files internet-models/)' },
     { re: /Assets\/world\/props\/internet_icons\//, how: 'CODE_FILE', src: 'THE INTERNET ICONS: a flat icon traced + extruded in code by Claude (cv2 + trimesh); icons from the SunGraphica Minimal Game Icons pack (envelope, speech bubble, folder, heart, like; credit SunGraphica) and Phosphor Icons (pointer, document, picture, bell; MIT)' },
@@ -439,12 +442,16 @@ for (const m of wpn.matchAll(/^\s+(\w+):\s*\{[^}]*?\b(file|url):\s*'([^']+)'/gm)
 const decor = block(R3, 'var _HQ_DECOR_GLB = {');
 for (const m of decor.matchAll(/(\w+):\s*'([^']+\.glb)'/g)) add('decor', m[1], CDN + 'Assets/decor/' + m[2]);
 for (const m of VFX.matchAll(/_WPN_MODELS\.(\w+) = \{ url: _DECOR_BASE \+ '([^']+)'/g)) add('spell', m[1], CDN + 'Assets/decor/' + m[2]);
+// THE TRADES (2026-11-28): the five trades' spell props, registered only when one of them is in the fight (_TD_PROPS)
+for (const m of block(VFX, 'var _TD_PROPS = {').matchAll(/(\w+):\s*'([^']+\.glb)'/g)) add('spell', m[1] + ' (the trades)', CDN + 'Assets/' + m[2]);
 // THE PROPS IN THE HAND + THE GEAR ON THE BODY (2026-11-03, PR #827): the Meshy pieces #47-72 on R2 Assets/props/
 const heldP = (VFX.match(/var P = \{([\s\S]*?)\};/) || [, ''])[1];
 for (const m of heldP.matchAll(/(\w+):\s*\['([^']+\.glb)'/g)) add('spell', m[1] + ' (held in the hand)', CDN + 'Assets/props/' + m[2]);
 // the ultimate spell props (2026-11-03): Lockdown barricades, Flat Earth disc, Weigh the Heart scales + feather; not held in the hand
 const ULT_PROPS = { policeBarricade: 'Lockdown', flatEarth: 'Flat Earth', heartScales: 'Weigh the Heart', maatFeather: 'Weigh the Heart' };
 for (const m of VFX.matchAll(/_WPN_MODELS\.(\w+) = \{ url: _PROPS_BASE \+ '([^']+)'/g)) add('spell', m[1] + (ULT_PROPS[m[1]] ? ' (' + ULT_PROPS[m[1]] + ' ultimate prop)' : ' (held in the hand)'), CDN + 'Assets/props/' + m[2]);
+// THE SHOWBIZ AND VICE POLISH (2026-11-28, spell polish thread 3): the props its 19 spells draw (three-vfx-effects.js _SV_FILES)
+for (const m of (block(VFX, 'var _SV_FILES = {') || '').matchAll(/(\w+):\s*'([^']+\.glb)'/g)) add('spell', m[1] + ' (showbiz and vice spell prop)', CDN + 'Assets/' + m[2]);
 const gearW = block(R3, 'var UNIT_GEAR_WEAR = {');
 for (const m of gearW.matchAll(/^\s+(\w+):\s*\{\s*file:\s*'([^']+\.glb)'/gm)) add('gear', m[1], CDN + 'Assets/props/' + m[2]);
 // the bats the bat_ procs draw (`_BAT_BASE + 'bat_' + kind + '.obj'`, a name built at run time)

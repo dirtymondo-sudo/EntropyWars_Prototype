@@ -960,3 +960,33 @@ ROUND 4 (2026-11-27, mondo: "yes i want the folding change in battle. Also that 
 THE PLATE, REMADE (bake-sedan-bot.py `plate()`): the plate Meshy painted between the tail lamps measures 0.655 x 0.16 m at z 0.775 (an ortho render, 1 mm a pixel); the new one is 0.70 x 0.22 at z 0.782, so nothing of it shows. Built in code, no texture: a dark raised frame of four bars, the pale face sunk inside it, a ruled navy line, a navy band at the left with a small door on it, DOOR pressed out thick (Blender's own font, `offset` for weight, a bevel), DISASTER CITY small over it, two bolt heads on washers, a red year tag. Same plate front and rear; the front one is joined into the chest panel, the rear one is the part `plate` (the robot's back). New files (a changed model always gets a new name): `ew_sedan_bot_e.glb`, `ew_sedan_unit_b_car.glb`, `ew_sedan_unit_b_robot.glb`.
 THE FOLD IN A FIGHT (three-renderer.js, beside THE SEDAN BOT): the battle unit's two forms carry `foldFx` (the transforming file's URL; `foldBot` on the robot). `_sbotFoldWarm` parses one copy of that file a unit at its first attach (`_sbotModel` with `url`, `noTick`, `noLib`); `_attachUnitModel`'s model-swap spot (where the ring pops) calls `_sbotFoldStart`; `_updateUnitModels` calls `_sbotFoldTick` only while a change runs. The copy stands in the unit's group over the hidden wrap (`entry.model.visible = false`, the stand-in sprite too), follows its place and facing, runs t 0 -> 1 or back over `HQ_SEA_RULES.car.bot.fold` (2 s), is sized from the car form's fitted height to the robot form's (each form's own bbox and heightRatio), wears the unit look (a Lambert with the sheet read raw, the self glow, the unit pop: in the garage's MeshStandard it stood near black on a board), and leaves three frames after the new form's body is shown and its stand-in sprite gone (or after 10 s). A Transform cast again mid-change turns it round where it stands. Nothing relayed, nothing on state: the swap is the synced `_spriteOverride`, so the guest plays it from its own rebuild, as it did the ring. Not in a dev auto-sim. Off: `window.EW_NO_FOLD`.
 Probe: `UNITS="honda civic:male,…" SPELLS=raceTransform REPEAT=2 FRAMES=11,1100 TAG=fold node playtest_kitfight.js` (REPEAT, FRAMES and the `transform` pick are new there).
+
+## THE SEDAN'S IDLES + THE PLATES (2026-11-28)
+mondo: "idle animations for the sedan like it's wheels turning or doors opening or it's hood or trunk popping and smoke coming out of
+it like a vape hit ... make it's license plate better ... a texture and not just plain color, maybe a different font ... sedans that
+aren't sedaniel and are out in the wild ... need a different license plate maybe a generated one".
+- THE LIDS (bake-sedan-bot.py): the hood's top skin (y -2.06..-1.02) and the trunk's (y 1.56..2.12, two halves L / R, they become
+  the shins) are cut out as their own panels `hood`, `trunkL`, `trunkR`; under them `bay` (an engine in code) and `boot` (a floor).
+  In the change the hood rides the chest, a trunk half its leg; bay + boot shrink into the torso with the cabin.
+- THE IDLE POSES: `i_<part>` empties = a door, the hood, a trunk half opened for an idle; `fx_hood`, `fx_trunk`, `fx_pipe` = where
+  the smoke leaves. Files (new names): `ew_sedan_bot_f.glb` (garage + the fold), `ew_sedan_unit_c_car.glb` / `_robot.glb` (the unit).
+- THE PLATES: `bake-plate.py` draws the sheets in Pillow, Barlow Condensed (OFL, a road-sign / plate face; fonts not in the repo,
+  from github.com/google/fonts ofl/barlowcondensed): `plate_sedaniel.png` (reflective film, grain, grime, scratches, a pressed rim,
+  DOOR embossed, the D.O.O.R. band with its door, DISASTER CITY, MOTOR POOL, a red '19 tag: his registration ran out in 2019) and
+  `plate_kit.png` (a blank plate, 0-9 A-Z embossed on white, the frame's plastic and the bolts' zinc). The model's plate face is
+  ONE quad wearing material `ew_plate` (SEDANIEL's); frame, backing, bolts, bay and boot wear swatches of `ew_plate_kit`.
+- three-renderer.js THE SEDAN'S IDLES + THE PLATES (before THE FOLD IN A FIGHT): `_sbotPlateOf(unit)` = null for SEDANIEL (id or
+  name), else 'LLL DDD|tint' hashed from the unit id (no vowels: no words), the same on every screen; `_sbotPlateTex` writes it on a
+  512 x 161 canvas from the kit (blank + characters multiplied on, a sheet tint); `_sbotPlateWear` swaps it onto the `ew_plate` face
+  before the model's materials are dressed (battle unit, the fold copy). Parked `parked_car` props get one too (their matPick).
+- THE IDLES: `_sbotIdleWire` reads the i_ / fx_ nodes once; `_sbotIdleTick` every few seconds picks one: `steer` (front wheels left
+  and right), `rev` (rear wheels spin, grey exhaust puffs), `door` / `doors` (one, or all four one after another), `hood` / `trunk`
+  (the lid jumps off its catch, lifts, a thick white cloud rolls out in 30 sprite puffs, the lid falls shut). Moving shuts it all at
+  once and the wheels ROLL with the ground covered. Where: the garage bot (its ticker, only while nobody is at its wheel and it is a
+  car), the battle unit's car form (`_updateUnitModels`, only while no walk / strike / dash / death / flash tween), and SEDANIEL or
+  any car a room character wears (`_hqTickChars`). Viewer-local (Math.random), nothing on state, nothing relayed. No sound.
+  Off: `window.EW_NO_SEDAN_IDLE`. Dev: `EW_SEDAN_IDLE = 'hood'` plays that one again and again, `EW_SEDAN_IDLE_AT = 0..1` holds it.
+- Probe: `playtest_sedan.js` (two sedans on P1 in a VS CPU fight; each idle held; a drive). Seen 11-28: garage + fight on WebGL
+  (hood, trunk, doors, steer, cloud, rolling wheels, three different plates PHH 305 / BTD 437 / TLL 829); WebGPU (headful xvfb) shows
+  doors, lids and the cloud, but draws ~0.25 frames a second in the cloud, so the cloud was aged by hand for its picture.
+- Not seen: the guest online (it runs its own idles from its own clock), SEDANIEL in the intro scene (his car is the same unit file).

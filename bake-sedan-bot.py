@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """THE SEDAN BOT (2026-11-27): Meshy sedan + robot core + interior + steering wheel -> one GLB the game transforms.
-Run: python3 -I bake-sedan-bot.py <models dir> <out.glb> [--shots <prefix>] [--unit <prefix>]      (needs `pip install bpy`)
+Run: python3 -I bake-sedan-bot.py <models dir> <out.glb> --plates <dir> [--shots <prefix>] [--unit <prefix>]      (needs `pip install bpy`)
+     --plates <dir> = plate_sedaniel.png + plate_kit.png, drawn by bake-plate.py (THE PLATES, 2026-11-28)
 In : <models dir>/sedan_car.glb, sedan_interior.glb, steering_wheel.glb, robot_core_rigged.glb, robot_core_walking.glb, robot_core_running.glb
 Out: nodes  p_<part>  a car panel, its origin on its hinge, standing in car mode
             o_<part>  the same panel swung open on its hinge (an empty)
             r_<part>  the same panel on the robot, a child of the bone that carries it (an empty)
+            i_<part>  a door / the hood lid / a trunk lid half opened for an IDLE (an empty; THE SEDAN'S IDLES, 2026-11-28)
+            fx_hood, fx_trunk, fx_pipe  where the smoke comes out (empties)
             p_interior, p_swheel, seat_driver (an empty at the driver's hips), Armature + char1 (the core, clips walk / run)
 Bake frame (Blender): metres, nose -Y, up Z, the car's left +X, ground z = 0. Exported: nose +Z, up Y.
 Meshy makes one closed shell a model: the sedan is CUT here into panels by planes, the glass is found by its place and colour
@@ -15,6 +18,7 @@ from mathutils import Matrix, Vector
 A = [a for a in sys.argv[1:] if not a.startswith('-')]
 SRC, OUT = A[0], A[1]
 SHOTS = sys.argv[sys.argv.index('--shots') + 1] if '--shots' in sys.argv else None
+PLATES = sys.argv[sys.argv.index('--plates') + 1]
 UNIT = sys.argv[sys.argv.index('--unit') + 1] if '--unit' in sys.argv else None      # also write <UNIT>_car.glb (the panels as a car, no bones) + <UNIT>_robot.glb (the core with the panels skinned to its bones: a unit the shared animation library moves)
 K = 1.45                                   # the core's scale: 3.2 m rigged -> 4.64 m
 WH = {'wheelFL': (1, -1.37), 'wheelFR': (-1, -1.37), 'wheelRL': (1, 1.17), 'wheelRR': (-1, 1.17)}
@@ -33,11 +37,15 @@ def bake_xf(o, M):
     if M.determinant() < 0: o.data.flip_normals()
 
 # ---------------------------------------------------------------- the cut
+HOOD, TRUNK = (-2.06, -1.02), (1.56, 2.12)
 def side_x(z): return 0.74 - (min(max(z, 0.97), 1.36) - 0.97) * 0.50
 def part_of(c, n):
     x, y, z = c; ax = abs(x); s = 'L' if x > 0 else 'R'
     for k, (sx, wy) in WH.items():
         if x * sx > 0.50 and (y - wy) ** 2 + (z - WZ) ** 2 < WR * WR: return k
+    if ax < 0.62 and n.z > 0.35 and z > 0.70:                       # THE LIDS (2026-11-28): the hood's top skin and the trunk's, cut out square so they open on their own
+        if HOOD[0] < y < HOOD[1]: return 'hood'
+        if TRUNK[0] < y < TRUNK[1]: return 'trunk' + s             # (two halves: the car's rear splits down the middle into the robot's shins)
     if y < -1.85: return 'floor' if (z < 0.22 and n.z < -0.5) else 'chest'
     if y < -1.02:
         if z < 0.22 and n.z < -0.3: return 'floor'
@@ -69,7 +77,7 @@ def is_glass(part, c):
         if z < 0.975 or 0.10 < y < 0.26: return False                                   # (the B pillar stays)
         return (y + 0.73) * 0.40 - (z - 0.97) * 0.43 > 0.02 and (1.10 - y) * 0.39 - (z - 0.97) * 0.27 > 0.02   # behind the A pillar's line, before the C pillar's
     return False
-PLANES += [((0, y, 0), (0, 1, 0)) for y in (-0.40, 1.06, 0.10, 0.26)] + \
+PLANES += [((0, y, 0), (0, 1, 0)) for y in (-0.40, 1.06, 0.10, 0.26, HOOD[0], TRUNK[1])] + \
           [((0.66, 0, 1.0), (1, 0, 0.28)), ((-0.66, 0, 1.0), (-1, 0, 0.28)),
            ((0, -0.73 + 0.05, 0.97), (0, 0.40, -0.43)), ((0, 1.10 - 0.051, 0.97), (0, -0.39, -0.27))]
 
@@ -97,64 +105,76 @@ for name, idx in groups.items():
     bmesh.ops.delete(b, geom=[f for f in b.faces if f.index not in keep], context='FACES'); b.to_mesh(p.data); b.free()
     parts[name] = p
 
-# ---------------------------------------------------------------- the plates: DOOR (mondo 11-27), a white plate with raised dark letters, on the car's own skin
+# ---------------------------------------------------------------- the plates: DOOR (mondo 11-27), now a PICTURE on the car's own skin
+# THE PLATES (2026-11-28, mondo: "make sure it has a texture and not just plain color, maybe a different font"): the face is one quad
+# wearing bake-plate.py's sheet (material `ew_plate`: SEDANIEL's own plate), in a thin moulded frame with two bolts; the frame and
+# the bolts wear swatches of the kit sheet (material `ew_plate_kit`), which also carries the blank plate and the characters the game
+# writes every OTHER sedan's plate from (three-renderer.js THE PLATES). Still 0.70 x 0.22: all of Meshy's painted plate is under it.
 from mathutils.bvhtree import BVHTree
-def flat(name, rgb, rough=0.5):
+UVN = car.data.uv_layers[0].name
+def tex_mat(name, png, rough=0.5):
     m = bpy.data.materials.new(name); m.use_nodes = True
-    b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); b.inputs['Base Color'].default_value = (*rgb, 1); b.inputs['Roughness'].default_value = rough; b.inputs['Metallic'].default_value = 0
+    b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'); b.inputs['Roughness'].default_value = rough; b.inputs['Metallic'].default_value = 0
+    t = m.node_tree.nodes.new('ShaderNodeTexImage'); t.image = bpy.data.images.load(os.path.join(PLATES, png)); m.node_tree.links.new(t.outputs['Color'], b.inputs['Base Color'])
     return m
-M_PLATE, M_INK = flat('ew_plate', (0.90, 0.90, 0.86), 0.45), flat('ew_plate_ink', (0.02, 0.05, 0.22), 0.35)
-M_PFRAME, M_PBOLT, M_PTAG = flat('ew_plate_frame', (0.025, 0.025, 0.03), 0.55), flat('ew_plate_bolt', (0.62, 0.63, 0.65), 0.3), flat('ew_plate_tag', (0.72, 0.08, 0.06), 0.5)
+M_PLATE, M_PKIT = tex_mat('ew_plate', 'plate_sedaniel.png', 0.45), tex_mat('ew_plate_kit', 'plate_kit.png', 0.5)
+SW_FRAME, SW_BOLT, SW_ALL = (8, 712, 504, 760), (520, 712, 1016, 760), None
+def uv_fit(o, rect, size=(1024, 768)):
+    """the object's local X (right) and Z (up) spread over `rect` (pixels, top-left origin) of a sheet; None = the whole sheet"""
+    me = o.data
+    uv = me.uv_layers[0] if me.uv_layers else me.uv_layers.new(name=UVN); uv.name = UVN
+    xs = [v.co.x for v in me.vertices]; zs = [v.co.z for v in me.vertices]; x0, x1, z0, z1 = min(xs), max(xs), min(zs), max(zs)
+    for l in me.loops:
+        c = me.vertices[l.vertex_index].co; a = (c.x - x0) / max(1e-6, x1 - x0); b = (c.z - z0) / max(1e-6, z1 - z0)
+        uv.data[l.index].uv = (a, b) if rect is None else ((rect[0] + a * (rect[2] - rect[0])) / size[0], 1 - (rect[3] - b * (rect[3] - rect[1])) / size[1])
+    return o
 _bvh = BVHTree.FromObject(car, bpy.context.evaluated_depsgraph_get())
-# THE PLATE, REMADE (mondo 11-27: "looks really bad ... add more details ... cover up the original one fully"). A long plate, PW x PH: the plate
-# Meshy painted between the tail lamps measures 0.655 x 0.16 at z 0.775 (ortho render, 1 mm a pixel), so 0.70 x 0.205 hides all of it.
-# Built facing local -Y: a dark raised frame, the pale face sunk inside it, a ruled line, a navy band with a small door on it, DOOR pressed out
-# thick, DISASTER CITY small over it, two bolt heads, a year tag. Six small materials; no texture.
 PW, PH = 0.70, 0.22
-def _box(w, d, h, cx, cy, cz, mat, bev=0.0):
+def _box(w, d, h, cx, cy, cz, mat, bev=0.0, sw=SW_FRAME):
     bpy.ops.mesh.primitive_cube_add(size=1); o = bpy.context.active_object; o.data.transform(T(cx, cy, cz) @ Matrix.Diagonal((w, d, h, 1)))
     if bev:
         m = o.modifiers.new('b', 'BEVEL'); m.width = bev; m.segments = 2; bpy.ops.object.modifier_apply(modifier='b')
-    o.data.materials.append(mat); return o
-def _text(body, size, ext, cx, cy, cz, mat, bold=0.0, space=1.0):
-    cu = bpy.data.curves.new('t', 'FONT'); cu.body = body; cu.align_x = 'CENTER'; cu.align_y = 'CENTER'; cu.size = size; cu.extrude = ext; cu.space_character = space; cu.offset = bold
-    cu.bevel_depth = min(0.0012, ext * 0.4); cu.bevel_resolution = 1
-    to = bpy.data.objects.new('t', cu); bpy.context.scene.collection.objects.link(to); bpy.context.view_layer.update()
-    me = bpy.data.meshes.new_from_object(to.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(to)
-    tx = bpy.data.objects.new('tm', me); bpy.context.scene.collection.objects.link(tx); me.transform(T(cx, cy, cz) @ R('X', 90)); me.materials.append(mat); return tx
-def plate(tag, z, sy):
+    o.data.materials.append(mat); return uv_fit(o, sw)
+def _cyl(r, d, n, loc, rot, sw):
+    bpy.ops.mesh.primitive_cylinder_add(vertices=n, radius=r, depth=d, location=loc, rotation=rot); o = bpy.context.active_object
+    bpy.ops.object.transform_apply(location=True, rotation=True, scale=True); o.data.materials.append(M_PKIT); return uv_fit(o, sw)
+def plate(tag, z, sy, out=0.012):
     hit, nrm, _, _ = _bvh.ray_cast(Vector((0, sy * 4, z)), Vector((0, -sy, 0)))
     n = Vector((0, nrm.y, nrm.z)).normalized(); n = n if n.y * sy > 0 else Vector((0, sy, 0))
     right = Vector((0, 0, 1)).cross(n).normalized(); up = n.cross(right)
-    M = Matrix((( right.x, -n.x, up.x, hit.x + n.x * 0.012), (right.y, -n.y, up.y, hit.y + n.y * 0.012), (right.z, -n.z, up.z, hit.z + n.z * 0.012), (0, 0, 0, 1)))
-    fw, band = 0.017, 0.072                                         # the frame's width; the navy band at the left
-    cxT = band / 2                                                  # the lettering's middle (the band pushes it right)
-    bits = [_box(PW - 0.004, 0.016, PH - 0.004, 0, 0.002, 0, M_PLATE)]                                   # the face, sunk
-    for sx in (-1, 1): bits.append(_box(fw, 0.026, PH, sx * (PW - fw) / 2, -0.001, 0, M_PFRAME, 0.004))  # the frame: four raised bars
-    for sz in (-1, 1): bits.append(_box(PW, 0.026, fw, 0, -0.001, sz * (PH - fw) / 2, M_PFRAME, 0.004))
-    iw, ih = PW - 2 * fw - 0.014, PH - 2 * fw - 0.014                                                   # the ruled line inside the frame
-    for sx in (-1, 1): bits.append(_box(0.0035, 0.004, ih, sx * iw / 2, -0.007, 0, M_INK))
-    for sz in (-1, 1): bits.append(_box(iw, 0.004, 0.0035, 0, -0.007, sz * ih / 2, M_INK))
-    bx = -PW / 2 + fw + band / 2
-    bits.append(_box(band, 0.004, PH - 2 * fw, bx, -0.0065, 0, M_INK))                                   # the band
-    bits.append(_box(0.030, 0.004, 0.058, bx, -0.0095, -0.006, M_PLATE, 0.001))                          # a small door on it
-    bits.append(_box(0.022, 0.003, 0.021, bx, -0.0115, 0.008, M_INK)); bits.append(_box(0.022, 0.003, 0.021, bx, -0.0115, -0.020, M_INK))
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.0032, segments=8, ring_count=5, location=(bx + 0.010, -0.012, -0.006)); k = bpy.context.active_object; k.data.materials.append(M_PBOLT); bits.append(k)
-    bits.append(_text('DOOR', 0.118, 0.0055, cxT, -0.006, -0.017, M_INK, bold=0.0035, space=1.16))       # the word, pressed out
-    bits.append(_text('DISASTER CITY', 0.021, 0.002, cxT, -0.006, 0.058, M_INK, bold=0.0006, space=1.25))
+    M = Matrix((( right.x, -n.x, up.x, hit.x + n.x * out), (right.y, -n.y, up.y, hit.y + n.y * out), (right.z, -n.z, up.z, hit.z + n.z * out), (0, 0, 0, 1)))
+    fw = 0.009                                                      # the frame's width (thin: the sheet has its own pressed rim inside it)
+    bits = [_box(PW - 0.004, 0.016, PH - 0.004, 0, 0.002, 0, M_PKIT)]                                    # the backing
+    bpy.ops.mesh.primitive_plane_add(size=1); f = bpy.context.active_object                              # the face: one quad, the whole sheet on it
+    f.data.transform(T(0, -0.0064, 0) @ R('X', 90) @ Matrix.Diagonal((PW - 0.006, PH - 0.006, 1, 1))); f.data.materials.append(M_PLATE); uv_fit(f, SW_ALL)
+    if f.data.polygons[0].normal.y > 0: f.data.flip_normals()
+    bits.append(f)
+    for sx in (-1, 1): bits.append(_box(fw, 0.026, PH, sx * (PW - fw) / 2, -0.001, 0, M_PKIT, 0.003))     # the frame: four raised bars
+    for sz in (-1, 1): bits.append(_box(PW, 0.026, fw, 0, -0.001, sz * (PH - fw) / 2, M_PKIT, 0.003))
     for sx in (-1, 1):                                                                                   # two bolt heads, a washer under each
-        bpy.ops.mesh.primitive_cylinder_add(vertices=14, radius=0.0115, depth=0.004, location=(cxT + sx * 0.205, -0.008, 0.058), rotation=(math.radians(90), 0, 0)); w = bpy.context.active_object; w.data.materials.append(M_PFRAME); bits.append(w)
-        bpy.ops.mesh.primitive_cylinder_add(vertices=6, radius=0.0078, depth=0.008, location=(cxT + sx * 0.205, -0.012, 0.058), rotation=(math.radians(90), 0, 0)); w = bpy.context.active_object; w.data.materials.append(M_PBOLT); bits.append(w)
-    bits.append(_box(0.036, 0.003, 0.028, PW / 2 - fw - 0.030, -0.0065, -0.058, M_PTAG))                 # the year tag
+        bits.append(_cyl(0.0115, 0.004, 14, (sx * 0.272, -0.0085, 0.074), (math.radians(90), 0, 0), SW_FRAME))
+        bits.append(_cyl(0.0078, 0.008, 6, (sx * 0.272, -0.0125, 0.074), (math.radians(90), 0, 0), SW_BOLT))
     bpy.ops.object.select_all(action='DESELECT')
     for o in bits: o.select_set(True)
     pl = bits[0]; bpy.context.view_layer.objects.active = pl; bpy.ops.object.join()
     pl.data.transform(M); pl.name = 'p_' + tag
     print('PLATE', tag, [round(v, 3) for v in hit], [round(v, 2) for v in n])
-    return pl, hit + n * 0.012
+    return pl, hit + n * out
+# THE BAY + THE BOOT (2026-11-28): what shows under an opened lid (a dark tray, an engine; a carpeted floor). On the robot they shrink
+# away into the torso with the cabin
+def bay():
+    bits = [_box(1.22, 1.02, 0.02, 0, -1.54, 0.66, M_PKIT), _box(0.56, 0.50, 0.15, 0, -1.48, 0.735, M_PKIT, 0.012, SW_BOLT),
+            _cyl(0.15, 0.05, 18, (0.02, -1.44, 0.835), (0, 0, 0), SW_FRAME), _box(0.22, 0.15, 0.13, 0.42, -1.80, 0.73, M_PKIT, 0.008),
+            _box(0.10, 0.34, 0.05, -0.40, -1.36, 0.70, M_PKIT, 0.008, SW_BOLT), _box(0.05, 0.60, 0.05, 0.20, -1.50, 0.80, M_PKIT, 0.01)]
+    bpy.ops.object.select_all(action='DESELECT')
+    for o in bits: o.select_set(True)
+    bpy.context.view_layer.objects.active = bits[0]; bpy.ops.object.join(); bits[0].name = 'p_bay'; return bits[0]
+def boot():
+    o = _box(1.20, 0.52, 0.02, 0, 1.84, 0.70, M_PKIT); o.name = 'p_boot'; return o
 pf, _ = plate('plateF', 0.45, -1)
 bpy.ops.object.select_all(action='DESELECT'); pf.select_set(True); parts['chest'].select_set(True); bpy.context.view_layer.objects.active = parts['chest']; bpy.ops.object.join()
-pr, PLATE_R = plate('plate', 0.782, 1); parts['plate'] = pr      # (over the plate Meshy painted between the tail lamps)
+pr, PLATE_R = plate('plate', 0.772, 1, 0.026); parts['plate'] = pr      # (over the plate Meshy painted between the tail lamps; out past the trunk's lip, which hid the sheet's top line)
+parts['bay'], parts['boot'] = bay(), boot()
 bpy.data.objects.remove(car)
 
 # ---------------------------------------------------------------- the interior + the steering wheel
@@ -170,11 +190,17 @@ sw.data.materials[0].name = 'ew_sedan_swheel'; parts['swheel'] = sw; sw.name = '
 MIR = Matrix.Diagonal((-1, 1, 1, 1))
 PIV = {'chest': (0, -1.02, 0.95), 'roof': (0, 1.5, 1.0), 'floor': (0, 0, 0.2), 'interior': (0, 0, 0.3), 'swheel': SWP,
        'doorFL': (0.86, -0.78, 0.6), 'doorRL': (0.86, 0.17, 0.6), 'fenderL': (0.80, -1.37, 0.31), 'legL': (0.45, 1.0, 0.3),
-       'wheelFL': (WX, -1.37, WZ), 'wheelRL': (WX, 1.17, WZ), 'plate': tuple(PLATE_R)}
+       'wheelFL': (WX, -1.37, WZ), 'wheelRL': (WX, 1.17, WZ), 'plate': tuple(PLATE_R),
+       'hood': (0, HOOD[1], 0.955), 'trunkL': (0.31, TRUNK[0], 1.04), 'bay': (0, -1.5, 0.7), 'boot': (0, 1.85, 0.7)}
 OPEN = {'chest': about(PIV['chest'], R('X', -38)), 'roof': about(PIV['roof'], R('X', -28)) @ T(0, 0, 0.05), 'floor': Matrix(),
         'interior': Matrix(), 'swheel': Matrix(), 'plate': Matrix(),
         'doorFL': about(PIV['doorFL'], R('Z', -68)), 'doorRL': about(PIV['doorRL'], R('Z', -62)),
         'fenderL': T(0.28, -0.05, 0.1), 'wheelFL': T(0.28, -0.05, 0.1), 'legL': T(0.16, 0.3, 0), 'wheelRL': T(0.16, 0.3, 0)}
+OPEN['hood'] = OPEN['chest']; OPEN['trunkL'] = OPEN['legL']; OPEN['bay'] = OPEN['boot'] = Matrix()      # (in the change a lid rides its panel)
+# THE SEDAN'S IDLES (2026-11-28): a panel opened on its own while the car stands (the game eases p_ -> i_ and back)
+IDLE = {'doorFL': about(PIV['doorFL'], R('Z', -58)), 'doorRL': about(PIV['doorRL'], R('Z', -54)),
+        'hood': about(PIV['hood'], R('X', -46)), 'trunkL': about(PIV['trunkL'], R('X', 54))}
+FX = {'fx_hood': (0, -1.55, 0.84), 'fx_trunk': (0, 1.86, 0.88), 'fx_pipe': (-0.42, 2.24, 0.30)}
 SH = T(1.02, 0.05, 3.95) @ R('Y', -18) @ T(-0.80, 1.37, -0.31)
 LG = T(-0.04, 0.0, 0.05) @ R('Z', 180) @ T(0, -1.72, 0)          # the car's right rear half turns round onto the LEFT shin: the tail lamps face front
 ROBOT = {'chest': ('Spine', T(0, -0.34, 4.02) @ R('X', 56) @ T(0, 1.02, -0.95)),
@@ -187,9 +213,10 @@ ROBOT = {'chest': ('Spine', T(0, -0.34, 4.02) @ R('X', 56) @ T(0, 1.02, -0.95)),
          'doorRL': ('Hips', T(0.80, 0.10, 1.72) @ R('Y', -8) @ T(-0.84, -0.55, -0.25)),
          'legR': ('LeftLeg', LG), 'wheelRR': ('LeftLeg', LG),
          'plate': ('Spine01', T(0, 0.735, 3.30) @ T(-PLATE_R[0], -PLATE_R[1], -PLATE_R[2]))}      # the rear plate: high on the robot's back, on the roof's skin
+ROBOT['hood'] = ROBOT['chest']; ROBOT['trunkR'] = ROBOT['legR']; ROBOT['bay'] = ROBOT['boot'] = ROBOT['interior']
 def swn(n): return n[:-1] + ('R' if n[-1] == 'L' else 'L')
 def swb(b): return b.replace('Left', '#').replace('Right', 'Left').replace('#', 'Right')
-for d in (PIV, OPEN):
+for d in (PIV, OPEN, IDLE):
     for k, v in list(d.items()):
         if k[-1] == 'L': d[swn(k)] = (-v[0], v[1], v[2]) if d is PIV else MIR @ v @ MIR
 for k, (b, m) in list(ROBOT.items()):
@@ -218,6 +245,8 @@ for name, p in parts.items():
     pv = PIV[name]; p.data.transform(T(-pv[0], -pv[1], -pv[2])); p.matrix_world = T(*pv)
     empty('o_' + name, OPEN[name] @ T(*pv))
     b, m = ROBOT[name]; empty('r_' + name, m @ T(*pv), b)
+    if name in IDLE: empty('i_' + name, IDLE[name] @ T(*pv))
+for k, v in FX.items(): empty(k, T(*v))
 empty('seat_driver', T(0.37, 0.02, 0.52))
 bpy.context.view_layer.update()
 for name, p in parts.items():
@@ -244,8 +273,11 @@ if SHOTS:
         for name, p in parts.items():
             p.matrix_world = bpy.data.objects[('o_' if which == 'open' else 'r_') + name].matrix_world.copy() if which != 'car' else T(*PIV[name])
         body.hide_render = which != 'robot'
-    pose('car'); shot('car_a', (1, -1.2, .6), (0, 0, .7), 5.6); shot('car_b', (1, 0.15, .12), (0, 0, .8), 5.2); shot('car_top', (0.01, 0.3, 1), (0, 0, .7), 5.2); shot('car_r', (0.35, 1, .3), (0, 0, .7), 5.2); shot('plate_r', (0.3, 1, .15), (0, 2.1, .75), 1.5); shot('plate_f', (0.3, -1, .15), (0, -2.1, .5), 1.5)
+    pose('car'); shot('car_a', (1, -1.2, .6), (0, 0, .7), 5.6); shot('car_b', (1, 0.15, .12), (0, 0, .8), 5.2); shot('car_top', (0.01, 0.3, 1), (0, 0, .7), 5.2); shot('car_r', (0.35, 1, .3), (0, 0, .7), 5.2); shot('plate_r', (0.3, 1, .35), (0, 2.1, .75), 1.5); shot('plate_f', (0.3, -1, .15), (0, -2.1, .5), 1.5)
     pose('open'); shot('open', (1, -1.2, .8), (0, 0, .8), 6.6)
+    pose('car')
+    for name in IDLE: parts[name].matrix_world = bpy.data.objects['i_' + name].matrix_world.copy()
+    shot('idle_a', (1, -1.2, .8), (0, 0, .8), 6.6); shot('idle_b', (-0.8, 1.2, .9), (0, 0, .8), 6.6)
     pose('robot')
     for n, d in [('f', (0, -1, .05)), ('q', (1, -1.3, .4)), ('s', (1, 0, 0)), ('b', (-.7, 1, .3))]: shot('bot_' + n, d, (0, 0, 2.4), 6.0, (700, 900))
     pose('car'); body.hide_render = False
@@ -295,7 +327,7 @@ if UNIT:
     def pick(obs):
         bpy.ops.object.select_all(action='DESELECT')
         for o in obs: o.select_set(True)
-    pick(list(parts.values()))
+    pick(list(parts.values()) + [o for o in bpy.data.objects if o.name[:2] == 'i_' or o.name[:3] == 'fx_'])
     bpy.ops.export_scene.gltf(filepath=UNIT + '_car.glb', export_animations=False, export_skins=False, **GL)
     print('WROTE', UNIT + '_car.glb', os.path.getsize(UNIT + '_car.glb'))
     arm.animation_data_clear()
@@ -303,7 +335,7 @@ if UNIT:
     bpy.context.scene.frame_set(0); bpy.context.view_layer.update()
     worn = []
     for name, p in parts.items():
-        if name in ('interior', 'swheel'): continue
+        if name in ('interior', 'swheel', 'bay', 'boot'): continue
         p.matrix_world = bpy.data.objects['r_' + name].matrix_world.copy(); bpy.context.view_layer.update()
         p.data.transform(p.matrix_world); p.matrix_world = Matrix()
         if p.matrix_world.determinant() < 0: p.data.flip_normals()

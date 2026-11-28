@@ -3184,8 +3184,9 @@ const RACE_PROFILES = {
            armoured dragon knight is the race's male side, the cosmic god its female side (the Bear's coats pattern), so each
            form keeps its own spells (RACE_GENDER_SPELLS), its own stats (RACE_GENDER_STATS) and its own model, and a team may
            bring one of each. `coats` replaces the ♂ / ♀ marks. */
-        labelMale: 'Armoured Demiurge',
-        labelFemale: 'Cosmic Demiurge',
+        // mondo 11-28: named "Demiurge Armoured" / "Demiurge Cosmic" so the party builder shows ONE panel under D (two first letters = a second panel).
+        labelMale: 'Demiurge Armoured',
+        labelFemale: 'Demiurge Cosmic',
         coats: { male: '⚔', female: '✦' },
         types: ['divine', 'anomaly']
     },
@@ -11333,6 +11334,7 @@ const RACE_ABILITIES = {
            Craps Shot's damage follows the roll (the total / 7); Let It Ride rolls three dice and keeps the best two; Double or Nothing
            flips a coin (tails: no hit and 10% of his own max HP); High Roller cashes the whole Streak in (+25% a stack) and spends it. */
         { id: 'nrCrapsShot', name: 'Craps Shot', tier: 1, families: ['highroller'], cost: 25, apCost: 1, spellType: 'human',
+          animClip: { name: 'baseball_pitching', lib: 8, ts: 1.3, trim: [0.9, 2.6], strikeAt: 1.75 },   // THE SHOWBIZ AND VICE POLISH (11-28): winds up and throws the dice
           vfxElement: 'arcane', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 90, range: 4, diceRoll: 'scale',
           desc: 'Throws the dice at a Single Enemy within 4. Deals WEAK-to-HEAVY magic damage that follows the roll (a 7 is the plain hit, a 12 nearly double). Hot Streak: 7+ adds a Streak, 2-4 busts it, double sixes always crit.' },
         { id: 'nrLetItRide', name: 'Let It Ride', tier: 2, families: ['highroller'], cost: 40, apCost: 1, cooldownRounds: 2, spellType: 'human',
@@ -11341,6 +11343,7 @@ const RACE_ABILITIES = {
           statusEffects: [{ id: 'letItRide', duration: 2 }],
           desc: 'He blows on the dice. His next dice roll (within 2 rounds) throws three dice and keeps the best two. Cooldown: 2 rounds.' },
         { id: 'nrDoubleOrNothing', name: 'Double or Nothing', tier: 3, families: ['highroller'], cost: 60, apCost: 1, cooldownRounds: 2, spellType: 'human',
+          animClip: { name: 'Half_Squat_with_Thumb_Up', lib: 9, ts: 1.4, trim: [0.5, 2.4], strikeAt: 0.99 },   // THE SHOWBIZ AND VICE POLISH (11-28): the thumb that flips the coin
           vfxElement: 'arcane', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 250, range: 3, diceRoll: true, coinFlip: { tailsSelfPct: 0.1 },
           desc: 'A coin in the air over a Single Enemy within 3. Heads: VERY HEAVY magic damage. Tails: nothing lands, and he loses 10% of his own max HP. The dice still roll for the Streak. Cooldown: 2 rounds.' },
         { id: 'nrHighRoller', name: 'High Roller', tier: 4, families: ['highroller'], cost: 90, apCost: 1, cooldownRounds: 3, spellType: 'human',
@@ -11354,17 +11357,21 @@ const RACE_ABILITIES = {
            STATUS_DEFS.encrypted.onApply), and the extra MP of every such cast goes to the Hacker who set it (_ransomPay, finishAction).
            Doxx shows its target through the fog (map.js computeVisibleTiles reads `doxxed`, like the Radioactive glow). */
         { id: 'nrPing', name: 'Ping', tier: 1, families: ['blackhat'], cost: 25, apCost: 1, spellType: 'tech',
+          animClip: { name: 'Texting_Walk', lib: 10, ts: 1.4, trim: [0, 1.9], strikeAt: 1.0, pinXZ: true },   // THE SHOWBIZ AND VICE POLISH (11-28): thumbs it in on his phone
           element: 'lightning', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 80, range: 5,
           desc: 'ping -t. Deals WEAK lightning magic damage to a Single Enemy within 5.' },
         { id: 'nrDoxx', name: 'Doxx', tier: 2, families: ['blackhat'], cost: 40, apCost: 1, cooldownRounds: 2, spellType: 'tech',
+          animClip: { name: 'Phone_Conversation', lib: 13, ts: 1.4, trim: [0.6, 2.6], strikeAt: 1.6 },   // THE SHOWBIZ AND VICE POLISH (11-28): makes the call
           type: 'debuff', kind: 'debuff', range: 5,
           statusEffects: [{ id: 'doxxed', duration: 2 }, { id: 'marked', duration: 2, bonusDamage: 40 }],
           desc: 'Name, address, browser history. A Single Enemy within 5 is Doxxed for 2 rounds (seen through the fog by his whole team) and Marked (the next physical hit on it deals +40). Cooldown: 2 rounds.' },
         { id: 'nrDDoS', name: 'DDoS', tier: 3, families: ['blackhat'], cost: 70, apCost: 1, cooldownRounds: 2, spellType: 'tech',
+          animClip: { name: 'Charged_Spell_Cast_1', lib: 8, ts: 1.4, trim: [1.0, 3.0], strikeAt: 1.98 },   // THE SHOWBIZ AND VICE POLISH (11-28): gathers the swarm and sends it
           element: 'lightning', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 120, range: 5, aoeRadius: 1,
           statusEffects: [{ id: 'jammed', duration: 1 }],
           desc: 'A million requests a second. Deals MEDIUM lightning magic damage to All Enemies in a 3×3 within 5 and Jams them for 1 round. Cooldown: 2 rounds.' },
         { id: 'nrCryptoLocker', name: 'Crypto Locker', tier: 4, families: ['blackhat'], cost: 80, apCost: 1, cooldownRounds: 3, spellType: 'tech',
+          animClip: { name: 'Neck_Slashing_Gesture', lib: 8, ts: 1.45, trim: [0.8, 2.9], strikeAt: 2.0 },   // THE SHOWBIZ AND VICE POLISH (11-28): you are locked out
           type: 'debuff', kind: 'debuff', range: 4,
           statusEffects: [{ id: 'encrypted', duration: 2 }],
           desc: 'YOUR SPELLS HAVE BEEN ENCRYPTED. A Single Enemy within 4 is Encrypted for 2 rounds: its two most expensive spells cost double MP, and the extra MP goes to the Hacker. Cooldown: 3 rounds.' },
@@ -12007,24 +12014,31 @@ const RACE_ABILITIES = {
            `bpPick` rows open THE PICKER first (hud.js _hrlgBeatBlades, like Tune Frequency's): state._bpPick, sent online as bpPick;
            a cast with no pick (the CPU) takes battle.js _mpAutoPick. battle.js "THE MUSIC PRODUCER"; notes champions-combat.md. */
         { id: 'mpLayItDown', name: 'Lay It Down', tier: 1, families: ['beatmaking'], cost: 20, apCost: 1, spellType: 'human',
+          animClip: { name: 'Hip_Hop_Dance', lib: 9, ts: 1.4, trim: [0, 2.0], strikeAt: 1.1 },   // THE SHOWBIZ AND VICE POLISH (11-28)
           element: 'sonic', type: 'buff', kind: 'buff', range: 0, bpPick: 'track',
           desc: 'He lays a new track into his song: pick Drums, Chords, Bass or Melody. Every track playing helps the units in his earshot (3 squares) at the end of each round: Drums by the tempo, Chords heal, Bass powers his hits, Melody by its style.' },
         { id: 'mpBeatSwitch', name: 'Beat Switch', tier: 1, families: ['beatmaking'], cost: 20, apCost: 1, spellType: 'human',
+          animClip: { name: 'Step_Hip_Hop_Dance', lib: 10, ts: 1.4, trim: [0.2, 2.2], strikeAt: 1.0 },   // THE SHOWBIZ AND VICE POLISH (11-28)
           element: 'sonic', type: 'buff', kind: 'buff', range: 0, bpPick: 'tempo', mpNeeds: 'drums',
           desc: 'Pick a new tempo for the drums. 90 Hip-hop: allies in earshot take 15% less damage. 120 Pop: allies in earshot get 15 MP each round. 140 Trap: enemies in earshot are Slowed. 160 Fast: allies in earshot are Quickened, but he takes 15% more damage. Needs the drums.' },
         { id: 'mpAddChord', name: 'Add Chord', tier: 2, families: ['beatmaking'], cost: 30, apCost: 1, spellType: 'human',
+          animClip: { name: 'Bass_Beats', lib: 10, ts: 1.4, trim: [3.3, 5.3], strikeAt: 4.1 },   // THE SHOWBIZ AND VICE POLISH (11-28)
           element: 'sonic', type: 'buff', kind: 'buff', range: 0, bpPick: 'chord', mpNeeds: 'chords',
           desc: 'Pick the next chord of the progression (up to 4; a fifth replaces the oldest), or Syncopate: the chords move off the beat and every enemy in earshot is Discorded for 1 round. Each round the chords heal allies in earshot: 10, +10 for every chord. Needs the chords.' },
         { id: 'mpMelodyStyle', name: 'Melody Style', tier: 2, families: ['beatmaking'], cost: 30, apCost: 1, spellType: 'human',
+          animClip: { name: 'You_Groove', lib: 10, ts: 1.4, trim: [8.4, 10.4], strikeAt: 9.0 },   // THE SHOWBIZ AND VICE POLISH (11-28)
           element: 'sonic', type: 'buff', kind: 'buff', range: 0, bpPick: 'melody', mpNeeds: 'melody',
           desc: 'Pick how the melody plays. Legato: allies in earshot heal 20 more each round. Staccato: allies in earshot are Focused (+crit) each round. Arpeggio: each round the notes run over up to 3 enemies in earshot, 30 sonic damage each. Needs the melody.' },
         { id: 'mpSlapBass', name: 'Slap Bass', tier: 2, families: ['beatmaking'], cost: 40, apCost: 1, cooldownRounds: 1, spellType: 'human',
+          animClip: { name: 'FunnyDancing_03', lib: 9, ts: 1.4, trim: [0.3, 2.2], strikeAt: 1.07 },   // THE SHOWBIZ AND VICE POLISH (11-28)
           element: 'sonic', type: 'damage', kind: 'displacement', damageType: 'magic', dmg: 100, range: 2, displaceDistance: 1, collisionBonus: 30, mpNeeds: 'bass',
           desc: 'He slaps the low string. Deals WEAK sonic magic damage to a Single Enemy within 2 and knocks it 1 square back; the bass line goes slap for 2 bars. Needs the bass. Cooldown: 1 round.' },
         { id: 'mpDrumFill', name: 'Drum Fill', tier: 3, families: ['beatmaking'], cost: 55, apCost: 1, cooldownRounds: 2, spellType: 'human',
+          animClip: { name: 'Boxing_Warmup', lib: 7, ts: 1.4, trim: [0.2, 2.2], strikeAt: 0.67 },   // THE SHOWBIZ AND VICE POLISH (11-28): the sticks
           element: 'sonic', type: 'damage', kind: 'multiHit', damageType: 'magic', range: 3, hitDamages: [35, 35, 40, 50], mpNeeds: 'drums',
           desc: 'Snare, snare, down the toms, crash. Deals MEDIUM sonic magic damage to a Single Enemy within 3 across 4 hits. Needs the drums. Cooldown: 2 rounds.' },
         { id: 'mpBassDrop', name: 'Bass Drop', tier: 4, families: ['beatmaking'], cost: 90, apCost: 1, cooldownRounds: 4, spellType: 'human',
+          animClip: { name: 'Fast_Lightning', lib: 10, ts: 1.4, trim: [6.6, 8.6], strikeAt: 7.94 },   // THE SHOWBIZ AND VICE POLISH (11-28): the hand comes down on the fader
           element: 'sonic', type: 'damage', kind: 'delayed', damageType: 'magic', dmg: 120, range: 4, aoeRadius: 2, delayTurns: 1, mpDrop: true, mpNeeds: 'bass',
           desc: 'The build-up: the drums and bass cut out and a riser climbs (the chords and melody keep going). At the end of the round the drop lands on the 5×5 within 4: HEAVY sonic magic damage, +15 for every track and every chord in his song. Then the drums and bass come back in, and the chords and melody are gone. Needs the bass. Cooldown: 4 rounds.' },
     ],
@@ -12099,17 +12113,21 @@ const RACE_ABILITIES = {
         { id: 'nrZoomIn', name: 'Zoom In', tier: 1, families: ['cameraman'], cost: 25, apCost: 1, spellType: 'human',
           element: 'light', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 85, range: 6,
           statusEffects: [{ id: 'marked', duration: 2, bonusDamage: 30 }],
+          animClip: { name: 'Lower_Weapon_Look_Raise', lib: 10, ts: 1.2, trim: [3.6, 5.2], strikeAt: 5.0 },   // THE TRADES (11-28): a cast of its own
           desc: 'Racks the lens all the way in. Deals WEAK magic damage to a Single Enemy within 6 and Marks it for 2 rounds. Puts it On Camera.' },
         { id: 'nrTiltShift', name: 'Tilt Shift', tier: 2, families: ['cameraman'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'human',
           element: 'light', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 70, range: 5, aoeRadius: 1,
           statusEffects: [{ id: 'minimize', duration: 2 }],
+          animClip: { name: 'Side_Shot', lib: 8, ts: 1.45, trim: [0.3, 2.3], strikeAt: 1.2 },   // THE TRADES (11-28): a cast of its own
           desc: 'Blurs the edges until the street looks like a model town. Deals WEAK magic damage to All Enemies in a 3×3 within 5 and Minimizes them (-2 ATK) for 2 rounds. Puts them On Camera. Cooldown: 2 rounds.' },
         { id: 'nrPhotographicEvidence', name: 'Photographic Evidence', tier: 2, families: ['cameraman'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'human',
           element: 'light', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 130, range: 6,
           bonusVsStatus: { status: 'onCamera', mult: 1.5 },
+          animClip: { name: 'Mirror_Viewing', lib: 9, ts: 1.45, trim: [1.4, 3.4], strikeAt: 2.1 },   // THE TRADES (11-28): a cast of its own
           desc: 'He has it on film. Deals MEDIUM magic damage to a Single Enemy within 6. Deals bonus damage to targets already On Camera. Cooldown: 2 rounds.' },
         { id: 'nrMoneyShot', name: 'Money Shot', tier: 3, families: ['cameraman'], cost: 75, apCost: 1, cooldownRounds: 3, spellType: 'human',
           element: 'light', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 140, range: 5, critChance: 1,
+          animClip: { name: 'Half_Squat_with_Thumb_Up', lib: 9, ts: 1.45, trim: [0.5, 2.5], strikeAt: 1.25 },   // THE TRADES (11-28): a cast of its own
           desc: 'The one shot that pays for the whole year. Deals MEDIUM magic damage to a Single Enemy within 5 and always lands a critical hit. Puts it On Camera. Cooldown: 3 rounds.' },
         { id: 'nrSayCheese', name: 'Say Cheese', tier: 4, families: ['cameraman'], cost: 100, apCost: 1, cooldownRounds: 4, spellType: 'human',
           animClip: { name: 'Big_Wave_Hello', lib: 9, ts: 1.45, trim: [0.5, 2.5], strikeAt: 1.45 },   // THE MESHY CASTS (11-24): the big wave: everybody smile
@@ -12125,10 +12143,12 @@ const RACE_ABILITIES = {
         { id: 'nrWrenchThrow', name: 'Wrench Throw', tier: 1, families: ['mechanic'], cost: 25, apCost: 1, spellType: 'human',
           element: 'metal', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 90, range: 3,
           bonusVsStatus: { status: 'machine', mult: 1.5 },
+          animClip: { name: 'baseball_pitching', lib: 8, ts: 1.45, trim: [0.6, 2.6], strikeAt: 1.85 },   // THE TRADES (11-28): a cast of its own
           desc: 'A 14 mm, end over end. Deals WEAK physical damage to a Single Enemy within 3. Deals bonus damage to machines.' },
         { id: 'nrOilChange', name: 'Oil Change', tier: 2, families: ['mechanic'], cost: 40, apCost: 1, cooldownRounds: 2, spellType: 'human',
           type: 'heal', kind: 'heal', range: 1, healPct: 0.1, cleanse: 2, healVsMachineMult: 2.5,
           statusEffects: [{ id: 'quickened', duration: 1 }],
+          animClip: { name: 'Stand_and_Drink', lib: 9, ts: 1.45, trim: [3.0, 5.0], strikeAt: 4.2 },   // THE TRADES (11-28): a cast of its own
           desc: 'Fresh oil, new filter. Heals a Single Ally beside him for 10% of its max HP (25% on a machine), cleanses 2 debuffs and Quickens it (+1 MOV) for 1 round. Cooldown: 2 rounds.' },
         { id: 'nrLaborFee', name: 'Labor Fee', tier: 2, families: ['mechanic'], cost: 20, apCost: 1, cooldownRounds: 2, spellType: 'human',
           animClip: { name: 'Checkout_Gesture', lib: 9, ts: 1.45, trim: [1.8, 3.8], strikeAt: 2.94 },   // THE MESHY CASTS (11-24): the hand out for the money
@@ -12137,6 +12157,7 @@ const RACE_ABILITIES = {
           desc: 'That will be extra. A Single Enemy within 3 loses 40 MP, which he pockets, and is Slowed for 1 round. Cooldown: 2 rounds.' },
         { id: 'nrPatchJob', name: 'Patch Job', tier: 3, families: ['mechanic'], cost: 60, apCost: 1, cooldownRounds: 2, spellType: 'human',
           type: 'heal', kind: 'heal', range: 3, healPct: 0.2, partsShield: 60, healVsMachineMult: 2,
+          animClip: { name: 'Victory_Fist_Pump', lib: 8, ts: 1.1, trim: [0, 1.5], strikeAt: 0.4 },   // THE TRADES (11-28): a cast of its own
           desc: 'Duct tape and a prayer. Heals a Single Ally within 3 for 20% of its max HP (double on a machine) and spends his Parts: +60 shield for each. Cooldown: 2 rounds.' },
         { id: 'nrJuryRig', name: 'Jury Rig', tier: 4, families: ['mechanic'], cost: 60, apCost: 1, cooldownRounds: 3, spellType: 'human',
           animClip: { name: 'Collect_Object', lib: 10, ts: 1.4, trim: [1.0, 3.0], strikeAt: 2.2 },   // THE MESHY CASTS (11-24): crouches to bolt the scrap together
@@ -12150,10 +12171,12 @@ const RACE_ABILITIES = {
         { id: 'nrMopSwing', name: 'Mop Swing', tier: 1, families: ['janitorial'], cost: 25, apCost: 1, spellType: 'human',
           element: 'water', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 95, range: 1, pushDistance: 1,
           wetFloor: { radius: 0, rounds: 2 },
+          animClip: { name: 'Left_Slash', lib: 8, ts: 1.3, trim: [0.3, 2.0], strikeAt: 1.0 },   // THE TRADES (11-28): a cast of its own
           desc: 'A wet mop across the shins. Deals WEAK physical damage to an adjacent enemy, pushes it 1 square and leaves the square it stood on a slippery puddle for 2 rounds.' },
         { id: 'nrBleach', name: 'Bleach', tier: 2, families: ['janitorial'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'human',
           element: 'poison', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 120, range: 3, purgeBuffs: true,
           statusEffects: [{ id: 'poison', duration: 2 }],
+          animClip: { name: 'Female_Crouch_Pick_Throw_Forward', lib: 10, ts: 1.4, trim: [0.9, 2.8], strikeAt: 2.21 },   // THE TRADES (11-28): a cast of its own
           desc: 'Do not mix with anything. Deals MEDIUM magic damage to a Single Enemy within 3, strips every buff it has and Poisons it for 2 rounds. Cooldown: 2 rounds.' },
         { id: 'nrWetFloorSign', name: 'Wet Floor Sign', tier: 2, families: ['janitorial'], cost: 40, apCost: 1, cooldownRounds: 3, spellType: 'human',
           animClip: { name: 'Female_Crouch_Pick_Up_Place_Side', lib: 10, ts: 1.4, trim: [1.0, 3.0], strikeAt: 2.4 },   // THE MESHY CASTS (11-24): bends to set the sign down
@@ -12162,11 +12185,13 @@ const RACE_ABILITIES = {
           desc: 'He did put a sign out. Sets a wet floor sign on a square within 3 (it blocks the way) and mops the 3×3 round it into a slippery puddle for 2 rounds. One at a time. Cooldown: 3 rounds.' },
         { id: 'nrMopUp', name: 'Mop Up', tier: 3, families: ['janitorial'], cost: 60, apCost: 1, cooldownRounds: 3, spellType: 'human',
           type: 'buff', kind: 'buff', range: 0, noDamage: true, mopUp: { radius: 2, healPctPer: 0.05, healPctMax: 0.3 },
+          animClip: { name: 'Axe_Spin_Attack', lib: 8, ts: 1.45, trim: [0.1, 2.1], strikeAt: 0.9 },   // THE TRADES (11-28): a cast of its own
           desc: 'Cleans up every mess within 2: fire, ooze, oil, sludge, poison ground, puddles, ice and enemy zones. Heals him 5% of his max HP for every square he cleans (up to 30%). Nothing to clean: refused. Cooldown: 3 rounds.' },
         { id: 'nrCleanupAisle4', name: 'Cleanup on Aisle 4', tier: 4, families: ['janitorial'], cost: 100, apCost: 1, cooldownRounds: 4, spellType: 'human',
           element: 'water', type: 'damage', kind: 'aoe', damageType: 'physical', dmg: 140, range: 4, aoeRadius: 1,
           aisleFour: { rounds: 2 },
           statusEffects: [{ id: 'wet', duration: 2 }],
+          animClip: { name: 'Jump_and_Slam_Back_Down', lib: 8, ts: 1.45, trim: [0.1, 2.1], strikeAt: 1.2 },   // THE TRADES (11-28): a cast of its own
           desc: 'Mop, bucket and a very bad mood. Deals MEDIUM physical damage to All Enemies in a 3×3 within 4 and Soaks them, cleans every mess in the 3×3 and leaves it a slippery puddle for 2 rounds. Cooldown: 4 rounds.' },
     ],
     'trucker': [
@@ -12183,6 +12208,7 @@ const RACE_ABILITIES = {
           desc: 'The trailer swings out. Barrels up to 4 squares in a line; every enemy on or beside the path takes MEDIUM physical damage. Cooldown: 2 rounds.' },
         { id: 'nrUnload', name: 'Unload', tier: 3, families: ['trucking'], cost: 60, apCost: 1, cooldownRounds: 3, spellType: 'human',
           type: 'buff', kind: 'buff', range: 0, noDamage: true, unload: { boxes: 3, dmg: 100, boxHp: 30, keep: 6 },
+          animClip: { name: 'Pull_Radish', lib: 10, ts: 1.45, trim: [1.9, 3.9], strikeAt: 3.3 },   // THE TRADES (11-28): a cast of its own
           desc: 'Rolls up the back door. Cardboard boxes tumble out onto the 3 squares behind him: each free square gets a box (cover that blocks the way, 30 HP), and an enemy standing there takes MEDIUM physical damage instead. Cooldown: 3 rounds.' },
         { id: 'nrBreakerBreaker', name: 'Breaker Breaker', tier: 4, families: ['trucking'], cost: 90, apCost: 1, cooldownRounds: 4, spellType: 'human',
           animClip: { name: 'Phone_Call_Gesture', lib: 9, ts: 1.45, trim: [1.2, 3.2], strikeAt: 2.2 },   // THE MESHY CASTS (11-24): the CB handset to his ear
@@ -12617,16 +12643,20 @@ const RACE_ABILITIES = {
         { id: 'nrPitchforkJab', name: 'Pitchfork Jab', tier: 1, families: ['farming'], cost: 25, apCost: 1, spellType: 'human',
           element: 'metal', type: 'damage', kind: 'line', damageType: 'physical', dmg: 95, range: 2, lineWidth: 1,
           statusEffects: [{ id: 'bleed', duration: 2 }],
+          animClip: { name: 'Punch_Forward_with_Both_Fists', lib: 8, ts: 1.45, trim: [0.5, 2.5], strikeAt: 1.45 },   // THE TRADES (11-28): a cast of its own
           desc: 'Three iron tines on a long handle. Deals WEAK physical damage to All Enemies in a 2-square line and makes them Bleed for 2 rounds.' },
         { id: 'nrSowField', name: 'Sow the Field', tier: 2, families: ['farming'], cost: 50, apCost: 1, cooldownRounds: 3, spellType: 'human',
           element: 'nature', type: 'utility', kind: 'aoe', range: 3, aoeRadius: 1, noDamage: true, sowField: { type: 'heal', max: 4 },
+          animClip: { name: 'Crouch_Pull_and_Throw', lib: 8, ts: 1.45, trim: [2.3, 4.3], strikeAt: 3.5 },   // THE TRADES (11-28): a cast of its own
           desc: 'A fistful of seed, broadcast wide. Plants Healing Seeds on up to 4 free squares of a 3×3 within 3 (the middle first). They need water to sprout, like every seed; his grow into Healing Flowers a round sooner. Cooldown: 3 rounds.' },
         { id: 'nrHayBale', name: 'Hay Bale', tier: 2, families: ['farming'], cost: 35, apCost: 1, cooldownRounds: 2, spellType: 'human',
           type: 'utility', kind: 'deployObject', range: 2, objectHp: 60, blocksMovement: true, maxActivePerCaster: 2,
+          animClip: { name: 'Grip_and_Throw_Down', lib: 8, ts: 1.45, trim: [1.9, 3.9], strikeAt: 3.55 },   // THE TRADES (11-28): a cast of its own
           desc: 'Drops a hay bale on an empty square within 2: cover that blocks the way and takes 60 damage to break. Two at a time. Cooldown: 2 rounds.' },
         { id: 'nrGetOffMyLand', name: 'Get Off My Land!', tier: 3, families: ['farming'], cost: 70, apCost: 1, cooldownRounds: 2, spellType: 'human',
           type: 'damage', kind: 'linePush', damageType: 'physical', dmg: 110, range: 3, lineWidth: 1, pushDistance: 2,
           statusEffects: [{ id: 'feared', duration: 1 }],
+          animClip: { name: 'Shouting_Angrily', lib: 8, ts: 1.45, trim: [0.3, 2.3], strikeAt: 1.15 },   // THE TRADES (11-28): a cast of its own
           desc: 'The pitchfork comes up and he means it. Deals MEDIUM physical damage to All Enemies in a 3-square line, shoves them 2 squares back and Fears them for 1 round. Cooldown: 2 rounds.' },
         { id: 'nrHarvestMoon', name: 'Harvest Moon', tier: 4, families: ['farming'], cost: 90, apCost: 1, cooldownRounds: 4, spellType: 'human',
           animClip: { name: 'Joyful_Dance_with_Hand_Sway', lib: 9, ts: 1.45, trim: [0, 2.0], strikeAt: 1.2 },   // THE MESHY CASTS (11-24): the harvest jig
@@ -34771,7 +34801,7 @@ const DOOR_HQ = {
            window.EW_NO_CAR_PACK is set). The pack's nose is +Z, so `turn` is skipped for it; the car is fitted to its own real
            length (× the editor's resize). A placed row may name `paint` ('red', 'grey', 'taxi', 'snow_red', …); else the paint
            is picked off the row's spot. The car_pack_N rows are the cars one by one for the editor. */
-        car_sedan_bot:     { bot: 'sedan', file: 'world/vehicles/sedan_bot/ew_sedan_bot_e.glb', base: 'asset', span: 4.5, h: 1.45, foot: 1.2, rect: { hw: 0.95, hd: 2.25 }, block: true, vehicle: true, label: 'The Sedan' },   // THE SEDAN BOT (2026-11-27): the Meshy sedan cut into panels (bake-sedan-bot.py); driven with the driver seen at the wheel, F = the robot and back
+        car_sedan_bot:     { bot: 'sedan', file: 'world/vehicles/sedan_bot/ew_sedan_bot_f.glb', base: 'asset', span: 4.5, h: 1.45, foot: 1.2, rect: { hw: 0.95, hd: 2.25 }, block: true, vehicle: true, label: 'The Sedan' },   // THE SEDAN BOT (2026-11-27): the Meshy sedan cut into panels (bake-sedan-bot.py); driven with the driver seen at the wheel, F = the robot and back
         car_pack_1:        { pack: 'car01', span: 4.1, foot: 1.1, rect: { hw: 0.9, hd: 2.05 }, block: true, vehicle: true },   // a seventies estate (+ snow paints)
         car_pack_2:        { pack: 'car02', span: 4.7, foot: 1.2, rect: { hw: 0.95, hd: 2.35 }, block: true, vehicle: true },  // a boxy saloon
         car_pack_3:        { pack: 'car03', span: 3.8, foot: 1.0, rect: { hw: 0.9, hd: 1.9 }, block: true, vehicle: true },    // a hatchback
