@@ -19264,7 +19264,7 @@ const ThreeRenderer = (function () {
             e.set(0, p.ay, p.az, 'YXZ'); q.setFromEuler(e); aq.push(q.x, q.y, q.z, q.w);
             bp.push(p.bpx, p.bpy, p.bpz);
             e.set(p.bt, p.ay + p.by + Math.PI / 2, p.bx, 'YXZ'); q.setFromEuler(e); bq.push(q.x, q.y, q.z, q.w);   // THE OPHAN: side-on to A, rolling in its own plane
-            var s = Math.max(SER_EYE_SHUT, p.eye); es.push(s, s, s);
+            var s = Math.max(SER_EYE_SHUT, 1 + 0.3 * p.eye); es.push(s, s, s);   // THE OPHAN'S EYE (mondo 11-28: "i dont see the middle eyeball"): open at rest (1), `eye` swells it, -3.4 shuts it (the fall)
         }
         return new THREE.AnimationClip(name, dur, [
             new THREE.VectorKeyframeTrack('ewSerRoot.position', tt, rp),
@@ -23346,7 +23346,7 @@ const ThreeRenderer = (function () {
             srcB.scale.multiplyScalar(SER_B);
             A.add(src); B.add(srcB);
             B.rotation.y = Math.PI / 2;            // THE OPHAN rest: the second hoop side-on, crossing the first at a right angle
-            E.scale.setScalar(SER_EYE_SHUT);
+            E.scale.setScalar(1);   // the core eye is open at rest (the ophan's middle eyeball)
             R.position.copy(c);
             R.add(A); R.add(B); R.add(E);
             par.add(R);
@@ -23404,10 +23404,10 @@ const ThreeRenderer = (function () {
             var death = _serClip('death', 1.6, [
                 [0,    {}],
                 [0.18, { rx: -0.3, y: 0.1, az: 0.9, bx: -0.6, eye: 0.8 }],
-                [0.55, { rx: Math.PI / 2, y: LIE, z: -0.12, az: T * 0.9, bx: -Math.PI / 2, by: -Math.PI / 2 }],
-                [0.66, { rx: Math.PI / 2, y: LIE + 0.07, z: -0.14, az: T, bx: -Math.PI / 2, by: -Math.PI / 2 }],
-                [0.78, { rx: Math.PI / 2, y: LIE, z: -0.15, az: T * 1.05, bx: -Math.PI / 2, by: -Math.PI / 2 }],
-                [1,    { rx: Math.PI / 2, y: LIE, z: -0.15, az: T * 1.05, bx: -Math.PI / 2, by: -Math.PI / 2 }]
+                [0.55, { eye: -3.4, rx: Math.PI / 2, y: LIE, z: -0.12, az: T * 0.9, bx: -Math.PI / 2, by: -Math.PI / 2 }],
+                [0.66, { eye: -3.4, rx: Math.PI / 2, y: LIE + 0.07, z: -0.14, az: T, bx: -Math.PI / 2, by: -Math.PI / 2 }],
+                [0.78, { eye: -3.4, rx: Math.PI / 2, y: LIE, z: -0.15, az: T * 1.05, bx: -Math.PI / 2, by: -Math.PI / 2 }],
+                [1,    { eye: -3.4, rx: Math.PI / 2, y: LIE, z: -0.15, az: T * 1.05, bx: -Math.PI / 2, by: -Math.PI / 2 }]
             ]);
             var clips = {
                 idle: idle, walk: walk, cast: bolt, castMelee: swing, hit: hit, death: death,

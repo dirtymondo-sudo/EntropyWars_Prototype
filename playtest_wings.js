@@ -20,6 +20,8 @@ const READ = () => {
     const js = [n]; let c = n; for (let k = 2; k <= 3; k++) { c = c && c.children.find(x => x.name === 'ewLW' + k); if (c) js.push(c); }
     const eu = o => { E.setFromQuaternion(o.quaternion, 'YZX'); return [d(E.x), d(E.y), d(E.z)]; };
     out.push(h.name + ' ' + (h.userData.ewBeat || '') + ' h' + JSON.stringify(eu(h)) + ' j' + JSON.stringify(js.map(eu))); });
+  sc.traverse(n => { if (n.name === 'ewSfCoreMesh' || n.name === 'ewSerEye' || n.name === 'ewGearWingL') { const q = new THREE.Quaternion(), v = new THREE.Vector3(0, 0, 1), s = new THREE.Vector3(); n.getWorldQuaternion(q); n.getWorldScale(s); v.applyQuaternion(q); const c = (ThreeCamera.getCamera && ThreeCamera.getCamera()); const cd = new THREE.Vector3(); if (c) c.getWorldDirection(cd);
+    out.push(n.name + ' fwd ' + [v.x, v.y, v.z].map(x => x.toFixed(2)) + ' cam ' + [cd.x, cd.y, cd.z].map(x => x.toFixed(2)) + ' scale ' + s.x.toFixed(3) + ' kids ' + n.children.length); } });
   return out;
 };
 (async () => {

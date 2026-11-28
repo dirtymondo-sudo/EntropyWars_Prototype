@@ -3091,7 +3091,7 @@ const RACE_MODELS_3D = {
   'seraph': (function () {
     const sf = {
       model: 'https://cdn.entropywars.net/Assets/characters/races/seraph/male/seraph_core.glb',
-      clips: {}, procRig: 'seraphBody', heightRatio: 1.35, yawOffset: Math.PI / 2, basicAttackKind: 'magic',
+      clips: {}, procRig: 'seraphBody', heightRatio: 1.35, yawOffset: 0, basicAttackKind: 'magic',
       moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1,
     };
     return { male: sf, female: sf };
