@@ -3882,6 +3882,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             if (intent === 'windup') try { _rideWindup(spellId, params); } catch (e) {}   // THE HORSES
             if (intent === 'windup') try { _demiWindup(spellId, params); } catch (e) {}   // THE DEMIURGE
             if (intent === 'windup') try { _ncWindup(spellId, params); } catch (e) {}   // THE NUTCRACKER's jaw
+            if (intent === 'windup') try { _ocWindup(spellId, params); } catch (e) {}   // 🐙 THE OCTOPUS GIRL's hair
             if (intent === 'windup') try { _bkWindup(spellId, params); } catch (e) {}   // THE BREAKABLE BODIES (skeleton, stone golem)
             if (intent === 'windup') try { _heldStart(spellId, params); } catch (e) { console.warn('[VFX] held prop failed', spellId, e); }   // THE PROPS IN THE HAND (row 24)
             if (intent === 'windup') try { _skwWindup(spellId, params); } catch (e) { console.warn('[VFX] skinwalker face failed', spellId, e); }   // THE SKINWALKER'S FACES (2026-11-24)
@@ -56153,6 +56154,330 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         nr5Pollen: _n5Pollen3D, nr5PollenHeal: _n5PollenHeal3D, nr5Vines: _n5Vines3D,
     });
 
+    /* ═══ 🐙 THE OCTOPUS GIRL (2026-11-28, thread "Make Octopus Girl spells and VFX"; mondo: "give her spells and animations and vfx
+       and stuff"). Her hair is purple tentacles with a lilac, suckered underside, so every spell is one or more TENTACLES thrown
+       from her head: a tapered tube in her hair's own skin (_ocTent: rings along a path, redrawn every frame), which crosses the
+       squares her real locks cannot (three-renderer.js THE LIVING HAIR aims and grows those at the same moment: _ocWindup on the
+       windup beat). The SIDE reads from the viewer's seat on every flash and ring (own cyan-blue, the other side pink-orange,
+       _brSeatOf); the tentacles are thin and sit round the body, so the caster, the target, the hit and the number read. Spell
+       looks ride fire() (SPELL_MAP pzSig -> _PZ_SIGS), the rule looks fireGeometry (battle.js: ocSucker / ocPop); online.js relays
+       both, so the guest sees and hears the same (RULE #2). Sounds: audio.js ewOctoCue. Kill switch window.EW_NO_OCTO_VFX. ═══ */
+    var _OC = { skin: 0x7a3aa6, dark: 0x3a1656, belly: 0xe6d0f4, ink: 0x0c0612, inkCore: 0x3a1a5a, mote: 0xd8a8ff };
+    function _ocOff() { return _catOff('spells') || (typeof window !== 'undefined' && !!window.EW_NO_OCTO_VFX); }
+    function _ocCue(kind, gain) { try { if (!_suppressed() && typeof window !== 'undefined' && typeof window.ewOctoCue === 'function') window.ewOctoCue(kind, gain); } catch (e) {} }
+    /* the skin round a tentacle: dark at the back, purple sides, a lilac belly strip with a row of suckers */
+    function _ocSkinTex() {
+        var t = _pzTex('ocSkin', 64, 64, function (g, w, h) {
+            var gr = g.createLinearGradient(0, 0, w, 0);
+            gr.addColorStop(0, '#3a1656'); gr.addColorStop(0.2, '#6a2f96'); gr.addColorStop(0.36, '#8f4fc0'); gr.addColorStop(0.42, '#e6d0f4');
+            gr.addColorStop(0.58, '#e6d0f4'); gr.addColorStop(0.64, '#8f4fc0'); gr.addColorStop(0.8, '#6a2f96'); gr.addColorStop(1, '#3a1656');
+            g.fillStyle = gr; g.fillRect(0, 0, w, h);
+            for (var i = 0; i < 2; i++) {
+                var y = 16 + i * 32;
+                g.fillStyle = '#b48ad6'; g.beginPath(); g.arc(w / 2, y, 6.5, 0, Math.PI * 2); g.fill();
+                g.fillStyle = '#f6ecff'; g.beginPath(); g.arc(w / 2, y, 4, 0, Math.PI * 2); g.fill();
+                g.fillStyle = '#9a62c4'; g.beginPath(); g.arc(w / 2, y, 1.6, 0, Math.PI * 2); g.fill();
+            }
+        });
+        t.wrapS = t.wrapT = THREE.RepeatWrapping;
+        return t;
+    }
+    /* a sucker seen head-on (the rule's mark on a body) */
+    function _ocSuckerTex() {
+        return _pzTex('ocSucker', 64, 64, function (g, w, h) {
+            g.fillStyle = '#8a4ab8'; g.beginPath(); g.arc(w / 2, h / 2, 30, 0, Math.PI * 2); g.fill();
+            g.fillStyle = '#f0e0ff'; g.beginPath(); g.arc(w / 2, h / 2, 22, 0, Math.PI * 2); g.fill();
+            g.fillStyle = '#b88ad8'; g.beginPath(); g.arc(w / 2, h / 2, 13, 0, Math.PI * 2); g.fill();
+            g.fillStyle = '#4a2068'; g.beginPath(); g.arc(w / 2, h / 2, 6, 0, Math.PI * 2); g.fill();
+        });
+    }
+    /* ONE TENTACLE: a tube of N rings of M sides in the skin, from r0 at the root to r1 at the tip. T.draw(P, np, k) lays it along
+       the first k (0..1) of the path P[0..np-1] (Vector3s in the parent's frame); k near 0 hides it. */
+    var _ocV1 = null, _ocV2 = null, _ocV3 = null, _ocV4 = null;
+    function _ocTent(parent, ts, o) {
+        o = o || {};
+        var N = o.segs || 22, M = o.sides || 7, r0 = o.r0 != null ? o.r0 : ts * 0.05, r1 = o.r1 != null ? o.r1 : ts * 0.012;
+        var pos = new Float32Array((N + 1) * (M + 1) * 3), uv = new Float32Array((N + 1) * (M + 1) * 2), idx = [];
+        for (var i = 0; i <= N; i++) for (var j = 0; j <= M; j++) { var q = i * (M + 1) + j; uv[q * 2] = j / M; uv[q * 2 + 1] = i / N * (o.rep || 7); }
+        for (i = 0; i < N; i++) for (j = 0; j < M; j++) { var a = i * (M + 1) + j, b = a + M + 1; idx.push(a, b, a + 1, b, b + 1, a + 1); }
+        var geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setIndex(idx);
+        var mat = _finBasic(0xffffff, { opacity: 1, side: THREE.DoubleSide, map: _ocSkinTex() });
+        var mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; mesh.renderOrder = 158; mesh.visible = false;
+        if (parent) parent.add(mesh);
+        if (!_ocV1) { _ocV1 = new THREE.Vector3(); _ocV2 = new THREE.Vector3(); _ocV3 = new THREE.Vector3(); _ocV4 = new THREE.Vector3(); }
+        var T = { mesh: mesh, mat: mat, tip: new THREE.Vector3(), N: N };
+        T.draw = function (P, np, k, swell) {
+            if (window.__ocDbg && !T._dbg && k > 0.3) { T._dbg = 1; var _pp = mesh.parent, _ch = []; while (_pp) { _ch.push((_pp.type || '?') + ':' + (_pp.visible ? 1 : 0)); _pp = _pp.parent; } console.log('[VFX] octo draw', k.toFixed(2), np, JSON.stringify(P[0]), JSON.stringify(P[np - 1]), _ch.join('>'), mat.opacity, mat.visible); }
+            if (!(k > 0.02) || np < 2) { mesh.visible = false; return; }
+            mesh.visible = true;
+            for (var i = 0; i <= N; i++) {
+                var s = Math.min(np - 1.001, k * (i / N) * (np - 1)), i0 = Math.floor(s), f = s - i0;
+                _ocV1.copy(P[i0]).lerp(P[i0 + 1], f);
+                _ocV2.subVectors(P[Math.min(np - 1, i0 + 1)], P[Math.max(0, i0 - (f < 0.5 ? 1 : 0))]);
+                if (_ocV2.lengthSq() < 1e-10) _ocV2.set(0, 0, 1); _ocV2.normalize();
+                _ocV3.set(-_ocV2.z, 0, _ocV2.x); if (_ocV3.lengthSq() < 1e-6) _ocV3.set(1, 0, 0); _ocV3.normalize();   // sideways
+                _ocV4.crossVectors(_ocV3, _ocV2);                                                                          // "down": the belly's side
+                var r = (r0 + (r1 - r0) * (i / N)) * (swell || 1);
+                for (var j = 0; j <= M; j++) {
+                    var an = j / M * Math.PI * 2 - Math.PI / 2, q = (i * (M + 1) + j) * 3, cs = Math.cos(an) * r, sn = Math.sin(an) * r;
+                    pos[q] = _ocV1.x + _ocV3.x * cs + _ocV4.x * sn; pos[q + 1] = _ocV1.y + _ocV3.y * cs + _ocV4.y * sn; pos[q + 2] = _ocV1.z + _ocV3.z * cs + _ocV4.z * sn;
+                }
+                if (i === N) T.tip.copy(_ocV1);
+            }
+            geo.attributes.position.needsUpdate = true;
+        };
+        return T;
+    }
+    /* A PATH for one: from A it arcs over to the body at B (o.arc = how high, o.side = how far out to one side, both as a part of
+       the way; o.wig / o.wigT = a wave that runs down it), and with o.turns it then winds round B (radius o.rb, from height o.y0 up
+       to o.y1 over the feet, starting at angle o.a0). Fills P, returns how many points. B = the body's foot point. */
+    function _ocPath(P, A, B, o) {
+        var n1 = o.turns ? 18 : 26, n2 = o.turns ? 22 : 0, dx = B.x - A.x, dz = B.z - A.z, L = Math.max(1e-3, Math.hypot(dx, dz));
+        var ux = dx / L, uz = dz / L, sx = -uz, sz = ux, ex, ey, ez;
+        if (o.turns) { ex = B.x + Math.cos(o.a0 || 0) * o.rb; ey = B.y + o.y0; ez = B.z + Math.sin(o.a0 || 0) * o.rb; }
+        else { ex = B.x + sx * (o.ex || 0); ey = B.y + (o.y0 || 0); ez = B.z + sz * (o.ex || 0); }
+        var cx = (A.x + ex) / 2 + sx * (o.side || 0) * L, cy = Math.max(A.y, ey) + (o.arc || 0) * L, cz = (A.z + ez) / 2 + sz * (o.side || 0) * L;
+        for (var i = 0; i < n1; i++) {
+            var t = i / (n1 - 1), a = (1 - t) * (1 - t), b = 2 * t * (1 - t), c = t * t;
+            var w = o.wig ? Math.sin((o.wigT || 0) - t * 7) * o.wig * Math.sin(Math.PI * t) : 0;
+            P[i].set(a * A.x + b * cx + c * ex + sx * w, a * A.y + b * cy + c * ey + (o.wig ? Math.cos((o.wigT || 0) * 0.8 - t * 6) * o.wig * 0.5 * Math.sin(Math.PI * t) : 0), a * A.z + b * cz + c * ez + sz * w);
+        }
+        for (var k = 1; k <= n2; k++) {
+            var q = k / n2, an = (o.a0 || 0) + q * o.turns * Math.PI * 2;
+            P[n1 - 1 + k].set(B.x + Math.cos(an) * o.rb, B.y + o.y0 + (o.y1 - o.y0) * q, B.z + Math.sin(an) * o.rb);
+        }
+        return n1 + n2;
+    }
+    function _ocPts() { var P = []; for (var i = 0; i < 42; i++) P.push(new THREE.Vector3()); return P; }
+    /* who casts on whom, in the victim tile's frame: A = her head, the victim's height, her side */
+    function _ocCtx(p, tuid) {
+        var tx = p.tx, ty = p.ty; if (_ocOff() || tx == null || !_pzSeen(tx, ty)) return null;
+        var C = _n5Caster(tx, ty, p), F = _nrvFrame(tx, ty), ts = F.ts, ln = _nrvLine(F, C.from, tx, ty), see = _pzSeen(C.from.x, C.from.y);
+        var hC = C.u ? _lgBodyH(C.u.id, ts) : ts * 0.5;
+        var A = see ? new THREE.Vector3(ln.dx, ln.dy + hC * 0.93, ln.dz) : new THREE.Vector3(ln.ux * ts * 1.2, ts * 0.5, ln.uz * ts * 1.2);
+        if (tuid == null) tuid = _lgUidAt(tx, ty);
+        return { F: F, ts: ts, C: C, A: A, ln: ln, seat: C.seat, hT: _lgBodyH(tuid, ts), tuid: tuid, B: new THREE.Vector3() };
+    }
+    function _ocFlash(X, at, size) { var s = _pzSpr(X.seat, size, X.F.g); s.position.copy(at); return s; }
+    function _ocDrops(X, at, n, tint) {
+        for (var i = 0; i < n; i++) _pzP(X.F, at.x + rn(-0.08, 0.08) * X.ts, at.y, at.z + rn(-0.08, 0.08) * X.ts, { sprite: 'water-splash', tint: tint || 0xc8a8f0, ml: rn(280, 480), size0: rn(4, 7), size1: 2, vx: rn(-90, 90), vy: rn(-90, 90), vz: rn(20, 120), gravity: 300, opacity0: 0.85 });
+    }
+
+    /* THE WINDUP: her real hair plays the spell's act (three-renderer.js THE LIVING HAIR), started so its strike meets the hit */
+    var _OC_SPELL_ACTS = { ocHairLash: ['lash', 1300, 330], ocReelIn: ['reel', 1900, 270], ocSuckerPunch: ['punch', 1300, 420], ocInkCloud: ['ink', 1500, 150], ocEmbrace: ['embrace', 2300, 600] };
+    function _ocWindup(spellId, p) {
+        var A = _OC_SPELL_ACTS[spellId];
+        if (!A || !p || p.uid == null) return;
+        var TR = (typeof ThreeRenderer !== 'undefined') ? ThreeRenderer : null;
+        if (!TR || typeof TR.hairAct !== 'function') return;
+        var hold = Math.max(250, Math.min(1400, +p.holdMs || 600)), wait = Math.max(0, hold - A[2]), uid = p.uid, tg = p.tx != null ? { tx: p.tx, ty: p.ty } : null;
+        if (wait > 30) _fxDelay(function () { TR.hairAct(uid, A[0], A[1], tg); }, wait); else TR.hairAct(uid, A[0], A[1], tg);
+    }
+
+    /* ── 🐙 HAIR LASH: three tentacles whip out one after the other, each cracks on the body (a flash in the seat colour, spray) ── */
+    EFFECTS['ocHairLash_impact'] = _pzDef('ocLash', { layers: [] });
+    _PZ_SIGS.ocLash = function (p) {
+        var X = _ocCtx(p); if (!X) return;
+        var ts = X.ts, tents = [], P = _ocPts();
+        if (window.__ocDbg) console.log('[VFX] octo lash', JSON.stringify({ ts: ts, A: X.A, hT: X.hT, ln: X.ln, gp: X.F.g.position, seat: X.seat }));
+        for (var i = 0; i < 3; i++) tents.push({ T: _ocTent(X.F.g, ts, { r0: ts * 0.04, r1: ts * 0.008 }), t0: i * 85, hit: false, fl: null, y: X.hT * (0.78 - 0.2 * i), sd: (i - 1) });
+        return _sigRunOwned(X.F.g, 760, function (el) {
+            for (var i = 0; i < tents.length; i++) {
+                var K = tents[i], e = el - K.t0, out = _sigEaseOutCubic(_sigClamp01(e / 90)), back = _sigEaseInCubic(_sigClamp01((e - 230) / 230));
+                X.B.set(0, 0, 0);
+                var np = _ocPath(P, X.A, X.B, { arc: 0.1 + 0.05 * i, side: K.sd * 0.16, y0: K.y, ex: K.sd * ts * 0.1, wig: ts * 0.1 * (1 - _sigClamp01(e / 300)), wigT: el * 0.03 + i * 2 });
+                K.T.draw(P, np, e > 0 ? out * (1 - back) : 0);
+                if (!K.hit && e >= 90) {
+                    K.hit = true; K.fl = _ocFlash(X, P[np - 1], ts * 0.55); K.flAt = el;
+                    _ocDrops(X, P[np - 1], 4); _ocCue('whip', 0.8);
+                    if (!_suppressed()) { try { _sigShake('light'); } catch (e2) {} }
+                }
+                if (K.fl) K.fl.material.opacity = 0.9 * _pzEnv(el - K.flAt, 0, 20, 60, 200);
+            }
+        });
+    };
+    /* ── 🐙 REEL IN: one thick tentacle shoots out, winds round the body and stays on it the whole drag (it follows the body), a thin
+       second one beside it; it lets go with a pop where the body lands ── */
+    EFFECTS['ocReelIn_pull'] = _pzDef('ocReel', { pzOwnTether: true, layers: [] });
+    _PZ_SIGS.ocReel = function (p) {
+        var X = _ocCtx(p, p.uid); if (!X) return;
+        var ts = X.ts, P = _ocPts(), P2 = _ocPts(), main = _ocTent(X.F.g, ts, { r0: ts * 0.06, r1: ts * 0.014, segs: 30, rep: 10 }), thin = _ocTent(X.F.g, ts, { r0: ts * 0.03, r1: ts * 0.008 });
+        var track = _pzTrack(p.tx, p.ty, p.uid), ring = _pzMesh(new THREE.TorusGeometry(ts * 0.25, ts * 0.02, 6, 28), _pzGlow(X.seat), X.F.g, 0, X.hT * 0.5, 0); ring.rotation.x = Math.PI / 2;
+        var grabbed = false, popped = false;
+        _ocCue('reel');
+        return _sigRunOwned(X.F.g, 1800, function (el) {
+            var d = track(); X.B.set(d ? d.x : 0, d ? d.y : 0, d ? d.z : 0);
+            var out = _sigEaseOutCubic(_sigClamp01(el / 170)), back = _sigEaseInCubic(_sigClamp01((el - 1480) / 280)), k = out * (1 - back);
+            var np = _ocPath(P, X.A, X.B, { arc: 0.05, turns: 1.6, rb: ts * 0.2, y0: X.hT * 0.38, y1: X.hT * 0.66, a0: Math.atan2(X.A.z - X.B.z, X.A.x - X.B.x) + 1.2, wig: ts * 0.03, wigT: el * 0.04 });
+            main.draw(P, np, k);
+            var np2 = _ocPath(P2, X.A, X.B, { arc: 0.12, side: 0.1, y0: X.hT * 0.8, wig: ts * 0.06, wigT: el * 0.02 });
+            thin.draw(P2, np2, _sigEaseOutCubic(_sigClamp01((el - 60) / 170)) * (1 - back));
+            ring.position.set(X.B.x, X.B.y + X.hT * 0.5, X.B.z); ring.material.opacity = 0.7 * _pzEnv(el, 150, 260, 1300, 1500);
+            if (!grabbed && el >= 170) { grabbed = true; _ocDrops(X, main.tip, 5); _ocCue('whip', 0.7); if (!_suppressed()) { try { _sigShake('light'); } catch (e) {} } }
+            if (!popped && el >= 1480) { popped = true; _ocCue('pop'); }
+        });
+    };
+    /* ── 🐙 SUCKER PUNCH: four locks as one fat arm with a fist on the end, thrown straight; a star in the seat colour where it lands ── */
+    EFFECTS['ocSuckerPunch_impact'] = _pzDef('ocPunch', { layers: [] });
+    _PZ_SIGS.ocPunch = function (p) {
+        var X = _ocCtx(p); if (!X) return;
+        var ts = X.ts, P = _ocPts(), arm = _ocTent(X.F.g, ts, { r0: ts * 0.075, r1: ts * 0.06, segs: 18, rep: 8 });
+        var fist = _pzMesh(new THREE.SphereGeometry(ts * 0.13, 12, 10), _finBasic(_OC.skin, { opacity: 1 }), X.F.g); fist.visible = false; try { _finShade(fist); } catch (e) {}
+        var knu = []; for (var i = 0; i < 4; i++) { var s = _pzMesh(new THREE.CircleGeometry(ts * 0.035, 10), _finBasic(_OC.belly, { opacity: 1, side: THREE.DoubleSide }), fist); knu.push(s); }
+        var star = _pzSpr(X.seat, ts * 1.2, X.F.g), hit = false;
+        return _sigRunOwned(X.F.g, 700, function (el) {
+            var out = _sigClamp01(el / 80), back = _sigEaseInCubic(_sigClamp01((el - 230) / 300)), k = out * out * (1 - back);
+            X.B.set(0, 0, 0);
+            var np = _ocPath(P, X.A, X.B, { arc: 0.02, y0: X.hT * 0.62, wig: ts * 0.02 * back, wigT: el * 0.05 });
+            arm.draw(P, np, k);
+            fist.visible = k > 0.03; fist.position.copy(arm.tip); fist.scale.setScalar(k > 0.9 && el < 260 ? 1.25 : 1);
+            var fx = X.B.x - X.A.x, fz = X.B.z - X.A.z, fl = Math.max(1e-3, Math.hypot(fx, fz));
+            for (var i = 0; i < knu.length; i++) { knu[i].position.set((fx / fl) * ts * 0.125 + (-fz / fl) * (i - 1.5) * ts * 0.05, ts * 0.02, (fz / fl) * ts * 0.125 + (fx / fl) * (i - 1.5) * ts * 0.05); knu[i].lookAt(knu[i].position.x * 9 + fist.position.x + X.F.g.position.x, fist.position.y + X.F.g.position.y, knu[i].position.z * 9 + fist.position.z + X.F.g.position.z); }
+            star.position.set(0, X.hT * 0.62, 0); star.material.opacity = 0.95 * _pzEnv(el, 78, 95, 150, 330);
+            if (!hit && el >= 80) {
+                hit = true; _ocCue('punch'); _ocDrops(X, star.position, 7);
+                if (!_suppressed()) { try { _sigShake('normal'); } catch (e) {} }
+                _sigShockRing3D(p.tx, p.ty, { color: X.seat, r1: ts * 1.1, ms: 360, opacity: 0.6 });
+            }
+        });
+    };
+    /* ── 🐙 INK CLOUD: a jet of ink from her to the square, then the cloud rolls over the 3x3 (the Kraken's ink-smoke) ── */
+    EFFECTS['ocInk_aura'] = _pzDef('ocInk', { aoeRadius: 1 });
+    var _ocInkLast = { k: '', t: 0 };
+    _PZ_SIGS.ocInk = function (p, id) {
+        if (_ocOff() || p.tx == null) return;
+        var key = p.tx + ',' + p.ty, now = Date.now(); if (_ocInkLast.k === key && now - _ocInkLast.t < 700) return;   // (aura and aoe both map here)
+        _ocInkLast.k = key; _ocInkLast.t = now;
+        var X = _ocCtx(p); if (!X) return;
+        var ts = X.ts, blobs = [], R = _sigRand(p.tx * 31 + p.ty * 7);
+        for (var i = 0; i < 9; i++) { var s = _afDarkSprite(i % 3 ? 0x140a1e : 0x2a1240, (typeof _f4PuffTex === 'function') ? _f4PuffTex() : _sigGlowTex(), ts * (0.22 + R() * 0.2)); X.F.g.add(s); blobs.push({ s: s, t0: i * 22, j: (R() - 0.5) * ts * 0.25, h: R() * ts * 0.2 }); }
+        _ocCue('ink');
+        _fxDelay(function () { if (_suppressed()) return; try { if (_PZ_SIGS.f4Ink) _PZ_SIGS.f4Ink({ tx: p.tx, ty: p.ty, aoeRadius: p.aoeRadius != null ? p.aoeRadius : 1 }, id); } catch (e) {} _sigShockRing3D(p.tx, p.ty, { color: X.seat, r1: ts * 1.7, ms: 520, opacity: 0.45 }); }, 230);
+        return _sigRunOwned(X.F.g, 620, function (el) {
+            for (var i = 0; i < blobs.length; i++) {
+                var b = blobs[i], t = _sigClamp01((el - b.t0) / 250);
+                b.s.position.set(X.A.x * (1 - t) + b.j * t, X.A.y * (1 - t) + ts * 0.3 * t + Math.sin(t * Math.PI) * (ts * 0.5 + b.h), X.A.z * (1 - t) + b.j * t);
+                b.s.material.opacity = (el > b.t0 ? 0.9 : 0) * (1 - _sigClamp01((el - b.t0 - 250) / 180)); b.s.scale.setScalar(ts * (0.2 + 0.35 * t));
+            }
+        });
+    };
+    /* ── 🐙 EIGHT-ARMED EMBRACE: eight tentacles fan out from her, close on the body, wind round it at eight heights and squeeze three
+       times (the coils tighten, a ring in the seat colour beats); what she drinks runs back to her as lilac motes; they let go ── */
+    EFFECTS['ocEmbrace_impact'] = _pzDef('ocEmbrace', { layers: [] });
+    _PZ_SIGS.ocEmbrace = function (p) {
+        var X = _ocCtx(p); if (window.__ocDbg) console.log('[VFX] octo embrace ctx', !!X, _ocOff(), _pzSeen(p.tx, p.ty), _sigActive); if (!X) return;
+        var ts = X.ts, P = _ocPts(), arms = [], base = Math.atan2(X.A.z, X.A.x);
+        for (var i = 0; i < 8; i++) arms.push({ T: _ocTent(X.F.g, ts, { r0: ts * 0.036, r1: ts * 0.008, segs: 26, rep: 9 }), t0: i * 28, sd: (i - 3.5) / 3.5, y: X.hT * (0.14 + 0.095 * i), a0: base + (i % 2 ? 1 : -1) * (0.7 + i * 0.25), dir: i % 2 ? 1 : -1 });
+        var ring = _pzMesh(new THREE.TorusGeometry(ts * 0.3, ts * 0.022, 6, 32), _pzGlow(X.seat), X.F.g, 0, X.hT * 0.5, 0); ring.rotation.x = Math.PI / 2;
+        var pulses = 0, lastMote = 0;
+        return _sigRunOwned(X.F.g, 1650, function (el) {
+            var sqT = el > 420 && el < 1170 ? (el - 420) / 250 : -1, sq = sqT >= 0 ? Math.max(0, Math.sin((sqT % 1) * Math.PI)) : 0;
+            X.B.set(0, 0, 0);
+            for (var i = 0; i < arms.length; i++) {
+                var K = arms[i], e = el - K.t0, out = _sigEaseOutCubic(_sigClamp01(e / 300)), back = _sigEaseInCubic(_sigClamp01((el - 1250) / 300));
+                var np = _ocPath(P, X.A, X.B, { arc: 0.1 + 0.12 * Math.abs(K.sd), side: K.sd * 0.42, turns: 1.15 * K.dir, rb: ts * (0.24 - 0.07 * sq), y0: K.y, y1: K.y + X.hT * 0.1, a0: K.a0, wig: ts * 0.035, wigT: el * 0.012 + i });
+                K.T.draw(P, np, e > 0 ? out * (1 - back) : 0, 1 + 0.25 * sq);
+            }
+            ring.scale.setScalar(1 - 0.25 * sq); ring.material.opacity = (0.35 + 0.5 * sq) * _pzEnv(el, 300, 420, 1170, 1300);
+            var k = sqT >= 0 ? Math.floor(sqT) + 1 : 0;
+            if (k > pulses && k <= 3) { pulses = k; _ocCue('squeeze'); if (!_suppressed()) { try { _sigShake(k === 3 ? 'normal' : 'light'); } catch (e2) {} } }
+            if (el > 440 && el < 1300 && el - lastMote > 55 && _canSpawn()) {   // what she drinks, back along the arms to her
+                lastMote = el; var t = Math.random();
+                _pzP(X.F, X.A.x * 0.1, X.hT * rn(0.3, 0.8), X.A.z * 0.1, { sprite: 'sparkle', tint: _OC.mote, ml: 420, size0: rn(4, 7), size1: 2, vx: X.A.x * 2.2 + rn(-20, 20), vy: X.A.z * 2.2 + rn(-20, 20), vz: (X.A.y - X.hT * 0.5) * 2.0, gravity: 0, drag: 0.2, opacity0: 0.9 });
+            }
+        });
+    };
+    /* ── 🐙 SUCKERS (geometry): r suckers pop onto the body, facing the lens, the newest one swells in; a rim in her seat colour ── */
+    function _ocSucker3D(tx, ty, r, o) {
+        if (_ocOff() || _afFogHides(tx, ty)) return null;
+        o = o || {};
+        var F = _nrvFrame(tx, ty), ts = F.ts, seat = _n5Seat(o.owner), n = Math.max(1, Math.min(3, r | 0)), cd = _nbCamDir(F), h = _lgBodyH(o.uid != null ? o.uid : _lgUidAt(tx, ty), ts);
+        var face = new THREE.Group(); face.rotation.y = Math.atan2(cd.x, cd.z); face.position.set(cd.x * ts * 0.3, h * 0.55, cd.z * ts * 0.3); F.g.add(face);
+        var ss = [];
+        for (var i = 0; i < n; i++) {
+            var x = (i - (n - 1) / 2) * ts * 0.17, y = (i % 2 ? 1 : -1) * ts * 0.05;
+            var rim = _pzMesh(new THREE.CircleGeometry(ts * 0.085, 18), _pzGlow(seat), face, x, y, 0);
+            var m = _pzMesh(new THREE.PlaneGeometry(ts * 0.14, ts * 0.14), _finBasic(0xffffff, { opacity: 0, side: THREE.DoubleSide, map: _ocSuckerTex(), depthWrite: false }), face, x, y, ts * 0.01);
+            ss.push({ m: m, rim: rim, fresh: i === n - 1 });
+        }
+        _ocCue('pop', 0.6);
+        return _sigRunOwned(F.g, 900, function (el) {
+            for (var j = 0; j < ss.length; j++) {
+                var S = ss[j], k = S.fresh ? _sigEaseOutBack(_sigClamp01(el / 200)) : 1, op = _pzEnv(el, 0, 60, 620, 900);
+                S.m.scale.setScalar(Math.max(0.01, k)); S.rim.scale.setScalar(Math.max(0.01, k * 1.15)); S.m.material.opacity = 0.95 * op; S.rim.material.opacity = 0.55 * op;
+            }
+        });
+    }
+    /* ── 🐙 THE SUCKERS COME OFF (geometry): r of them fly off the body, turning, and are gone ── */
+    function _ocPop3D(tx, ty, r, o) {
+        if (_ocOff() || _afFogHides(tx, ty)) return null;
+        o = o || {};
+        var F = _nrvFrame(tx, ty), ts = F.ts, n = Math.max(1, Math.min(3, r | 0)), h = _lgBodyH(o.uid != null ? o.uid : _lgUidAt(tx, ty), ts), ss = [];
+        for (var i = 0; i < n; i++) { var s = _finSprite(0xffffff, _ocSuckerTex(), ts * 0.16, 161); s.material.blending = THREE.NormalBlending; F.g.add(s); ss.push({ s: s, a: i / n * 6.28 + 0.6 }); }
+        _ocCue('pop');
+        return _sigRunOwned(F.g, 560, function (el) {
+            var k = _sigEaseOutCubic(_sigClamp01(el / 480));
+            for (var j = 0; j < ss.length; j++) { var S = ss[j]; S.s.position.set(Math.cos(S.a) * ts * 0.75 * k, h * 0.55 + ts * (0.55 * k - 0.5 * k * k), Math.sin(S.a) * ts * 0.75 * k); S.s.material.opacity = 0.95 * _pzEnv(el, 0, 30, 320, 560); S.s.material.rotation = el * 0.02; }
+        });
+    }
+    /* ── 🐙 HAIR DAY (her execution): her hair stands up (the 'medusa' act), eight tentacles cross the board to the victim a beat
+       apart and wind it up from the feet to the neck, it is lifted off the floor, squeezed three times, and dropped in a burst of
+       ink as every tentacle whips back. The victim's body is its own double (_finBodyMesh). ── */
+    function _sigHairDay3D(cx, cy, tx, ty, o) {
+        o = o || {};
+        if (!_canSpawn()) return false;
+        var wpC = _worldPos(cx, cy), wpT = _worldPos(tx, ty), ts = wpT.ts, ms = o.ms > 0 ? o.ms : 6800;
+        var outAt = o.outAt != null ? o.outAt : 900, liftAt = o.liftAt != null ? o.liftAt : outAt + 1800, hitAt = o.hitAt != null ? o.hitAt : liftAt + 1500;
+        var g = new THREE.Group(); g.position.set(wpT.x, wpT.y, wpT.z);
+        var cu = (typeof _finCastUnit === 'function' ? _finCastUnit('caster') : null) || _brUnitAt(cx, cy, o.uid), vu = (typeof _finCastUnit === 'function' ? _finCastUnit('victim') : null) || _brUnitAt(tx, ty, o.tuid);
+        var hC = cu ? _lgBodyH(cu.id, ts) : ts * 0.5, hT = vu ? _lgBodyH(vu.id, ts) : ts * 0.5, seat = cu ? _brSeatOf(cu) : _GT.rimAlly;
+        var A = new THREE.Vector3(wpC.x - wpT.x, (wpC.y - wpT.y) + hC * 0.95, wpC.z - wpT.z), B = new THREE.Vector3(), P = _ocPts();
+        try { if (cu && typeof ThreeRenderer !== 'undefined' && ThreeRenderer.hairAct) ThreeRenderer.hairAct(cu.id, 'medusa', hitAt + 700, { tx: tx, ty: ty }); } catch (e) {}
+        _ocCue('rise');
+        var body = _finBodyMesh(ts); g.add(body);
+        var arms = [], base = Math.atan2(A.z, A.x);
+        for (var i = 0; i < 8; i++) arms.push({ T: _ocTent(g, ts, { r0: ts * 0.05, r1: ts * 0.01, segs: 30, rep: 12 }), t0: outAt + i * 150, sd: (i - 3.5) / 3.5, y: hT * (0.08 + 0.105 * i), a0: base + (i % 2 ? 1 : -1) * (0.6 + i * 0.3), dir: i % 2 ? 1 : -1, hit: false });
+        var ring = new THREE.Mesh(new THREE.TorusGeometry(ts * 0.34, ts * 0.025, 6, 32), _finBasic(seat, { additive: true, opacity: 0 })); ring.rotation.x = Math.PI / 2; g.add(ring);
+        var pulses = 0, burst = false;
+        return !!_sigRunOwned(g, ms, function (el) {
+            var le = _sigClamp01((el - liftAt) / 700); le = le * le * (3 - 2 * le);
+            var lift = ts * 1.3 * le, hit = el >= hitAt, drop = hit ? _sigClamp01((el - hitAt) / 260) : 0;
+            var sqT = (el > hitAt - 1000 && el < hitAt - 100) ? (el - (hitAt - 1000)) / 300 : -1, sq = sqT >= 0 ? Math.max(0, Math.sin((sqT % 1) * Math.PI)) : 0;
+            var by = lift * (1 - drop * drop);
+            body.position.y = ts * 0.45 + by; body.rotation.z = Math.sin(el * 0.004) * 0.12 * le * (1 - drop); body.scale.set(1 - 0.14 * sq, 1 + 0.06 * sq, 1 - 0.14 * sq);
+            body.visible = !(hit && el - hitAt > 320);
+            B.set(0, by, 0);
+            for (var i = 0; i < arms.length; i++) {
+                var K = arms[i], e = el - K.t0, out = _sigEaseOutCubic(_sigClamp01(e / 420)), back = hit ? _sigEaseInCubic(_sigClamp01((el - hitAt) / 240)) : 0;
+                var np = _ocPath(P, A, B, { arc: 0.12 + 0.16 * Math.abs(K.sd), side: K.sd * 0.5, turns: 1.3 * K.dir, rb: ts * (0.26 - 0.08 * sq), y0: K.y, y1: K.y + hT * 0.11, a0: K.a0 + el * 0.0004 * K.dir, wig: ts * 0.05, wigT: el * 0.008 + i * 1.7 });
+                K.T.draw(P, np, e > 0 ? out * (1 - back) : 0, 1 + 0.3 * sq);
+                if (!K.hit && e >= 420) { K.hit = true; _ocCue('whip', 0.6); }
+            }
+            ring.position.set(0, by + hT * 0.5, 0); ring.scale.setScalar(1 - 0.28 * sq); ring.material.opacity = (0.3 + 0.55 * sq) * _pzEnv(el, liftAt, liftAt + 300, hitAt - 60, hitAt + 60);
+            var k = sqT >= 0 ? Math.floor(sqT) + 1 : 0;
+            if (k > pulses && k <= 3) { pulses = k; _ocCue('squeeze', 1.2); }
+            if (hit && !burst) {
+                burst = true; _ocCue('ink', 1.2); _ocCue('punch');
+                try { if (_PZ_SIGS.f4Ink) _PZ_SIGS.f4Ink({ tx: tx, ty: ty, aoeRadius: 1 }, 'ocInkCloud'); } catch (e2) {}
+                _sigShockRing3D(tx, ty, { color: seat, r1: ts * 2.4, ms: 560, opacity: 0.6 });
+                var c = tilePx(tx, ty), bz = tileZ(tx, ty);
+                for (var q = 0; q < 26; q++) { if (!_canSpawn()) break; _spawn({ x: c.x + rn(-10, 10), y: c.y + rn(-10, 10), z: bz + rn(20, 60), mode: 'billboard', sprite: 'inkblot', tint: 0x1a0e28, vx: rn(-260, 260), vy: rn(-260, 260), vz: rn(40, 260), gravity: 380, drag: 0.8, ml: rn(500, 900), size0: rn(8, 16), size1: rn(18, 30), opacity0: 0.9, opacity1: 0 }); }
+            }
+        });
+    }
+    _FIN_STAGE.hairDay = function (P) {
+        P.circle(0x5a2a8a, 0xe8d0ff);
+        P.at(P.CHARGE - 1400, function () { var H = 1400 + P.STRIKE; _sigHairDay3D(P.cx, P.cy, P.tx, P.ty, { ms: P.STRIKE + 5000, outAt: 100, liftAt: Math.round(H * 0.56), hitAt: H }); });
+        P.at(P.hitAt, function () { P.ring(0x5a2a8a, { r1: P.ts * 3.0, ms: 600 }); P.flash('#0c0612', 200, 0.6); P.shake('heavy'); P.grade('#5a2a8a', 700); });
+        P.at(P.hitAt + 300, function () { P.whiteout(0x0c0612, 5, { ms: 900, peak: 0.55 }); });
+    };
+    Object.assign(SPELL_MAP, {
+        ocHairLash: { impact: 'ocHairLash_impact' }, ocReelIn: { pull: 'ocReelIn_pull' }, ocSuckerPunch: { impact: 'ocSuckerPunch_impact' },
+        ocInkCloud: { aura: 'ocInk_aura', aoe: 'ocInk_aura' }, ocEmbrace: { impact: 'ocEmbrace_impact' },
+    });
+    Object.assign(_spell3DGeometry, { ocSucker: _ocSucker3D, ocPop: _ocPop3D });
+
     /* ═══ THE ABOMINATION (2026-11-23, mondo OK'd the kit + the VFX notes in the plan): wet red-pink flesh, dark blood where
        the tentacles burst out, Bleed drips, no white flashes. The seat colour of the ABOMINATION (own cyan-blue, the other side
        pink-orange, _brSeatOf) rings every grab, bite, cage and burst. Kill-switch window.EW_NO_HORROR_VFX. ═══ */
@@ -81834,6 +82159,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         sigGraveRobbery3D: _sigGraveRobbery3D,
         sigGardenVariety3D: _sigGardenVariety3D,
         sigReleaseTheKraken3D: _sigReleaseTheKraken3D,
+        sigHairDay3D: _sigHairDay3D,   // 🐙 THE OCTOPUS GIRL's execution
         sigNessieSurfaces3D: _sigNessieSurfaces3D,
         sigAvalanche3D: _sigAvalanche3D,
         sigSpaceDisco3D: _sigSpaceDisco3D,

@@ -1624,6 +1624,44 @@
         window.ewShipSound = ewShipSound;
         window.ewShipCue = ewShipCue;
 
+        /* 🐙 THE OCTOPUS GIRL'S SOUNDS (2026-11-28, thread "Make Octopus Girl spells and VFX"). Made here, no file: wet one-shots for
+           her spells, called by their looks (three-vfx-effects.js THE OCTOPUS GIRL: window.ewOctoCue(kind)), which online.js relays,
+           so each screen plays its own. whip (a lock cracks), reel (a lock stretches taut), punch (a wet thud), ink (the squirt),
+           squeeze (the coil tightens), pop (a sucker lands or lets go), rise (the hair goes up: the finisher). The SFX volume rules. */
+        let _octoNoise = null;
+        function ewOctoCue(kind, gain) {
+            if (!state.audioUnlocked) return;
+            try {
+                if (!_audioCtx) _audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                const ctx = _audioCtx, t = ctx.currentTime, vol = Math.max(0, Math.min(1, state.sfxVolume ?? 0.9)) * (gain > 0 ? gain : 1);
+                if (vol <= 0) return;
+                if (!_octoNoise) { _octoNoise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate); const d = _octoNoise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+                /* a band of noise: [filter type, f0, f1, Q, peak, attack, length, delay] */
+                const noise = (type, f0, f1, q, peak, att, len, at) => {
+                    const src = ctx.createBufferSource(); src.buffer = _octoNoise; src.loop = true;
+                    const f = ctx.createBiquadFilter(); f.type = type; f.Q.value = q; const a = t + (at || 0);
+                    f.frequency.setValueAtTime(f0, a); f.frequency.exponentialRampToValueAtTime(Math.max(20, f1), a + len);
+                    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, a); g.gain.exponentialRampToValueAtTime(peak * vol, a + att); g.gain.exponentialRampToValueAtTime(0.0001, a + len);
+                    src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(a); src.stop(a + len + 0.05);
+                };
+                /* a tone that slides: [wave, f0, f1, peak, attack, length, delay] */
+                const tone = (wave, f0, f1, peak, att, len, at) => {
+                    const o = ctx.createOscillator(), g = ctx.createGain(), a = t + (at || 0); o.type = wave;
+                    o.frequency.setValueAtTime(f0, a); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), a + len);
+                    g.gain.setValueAtTime(0.0001, a); g.gain.exponentialRampToValueAtTime(peak * vol, a + att); g.gain.exponentialRampToValueAtTime(0.0001, a + len);
+                    o.connect(g); g.connect(ctx.destination); o.start(a); o.stop(a + len + 0.05);
+                };
+                if (kind === 'whip') { noise('bandpass', 600, 5200, 1.4, 0.32, 0.07, 0.11); noise('highpass', 3200, 6400, 0.7, 0.5, 0.004, 0.07, 0.1); tone('sine', 190, 70, 0.3, 0.005, 0.12, 0.1); }
+                else if (kind === 'reel') { tone('sawtooth', 70, 210, 0.11, 0.08, 0.5); noise('bandpass', 300, 1400, 5, 0.2, 0.1, 0.5); for (let i = 0; i < 6; i++) tone('square', 900 + i * 60, 500, 0.05, 0.003, 0.03, 0.08 + i * 0.07); }
+                else if (kind === 'punch') { tone('sine', 150, 42, 0.75, 0.004, 0.22); noise('lowpass', 1800, 240, 0.9, 0.5, 0.004, 0.14); noise('bandpass', 900, 300, 6, 0.22, 0.01, 0.2, 0.03); }
+                else if (kind === 'ink') { noise('bandpass', 2600, 380, 1.1, 0.45, 0.03, 0.42); noise('lowpass', 700, 160, 2.5, 0.4, 0.05, 0.7, 0.12); tone('sine', 320, 90, 0.16, 0.02, 0.3); }
+                else if (kind === 'squeeze') { tone('sawtooth', 48, 96, 0.14, 0.12, 0.34); noise('bandpass', 420, 900, 7, 0.22, 0.1, 0.32); tone('sine', 110, 50, 0.4, 0.005, 0.16, 0.28); }
+                else if (kind === 'pop') { tone('sine', 380, 1250, 0.3, 0.004, 0.06); noise('bandpass', 1800, 2600, 3, 0.16, 0.003, 0.04); }
+                else if (kind === 'rise') { tone('sawtooth', 55, 150, 0.12, 0.4, 1.3); noise('bandpass', 260, 1900, 2.2, 0.26, 0.5, 1.3); tone('sine', 82, 164, 0.2, 0.5, 1.3); }
+            } catch (e) {}
+        }
+        window.ewOctoCue = ewOctoCue;
+
         function fadeTrackVolume(track, targetVolume, durationMs, version) {
             if (durationMs <= 0) {
                 try { track.volume = Math.max(0, Math.min(1, targetVolume)); } catch(e) {}

@@ -7060,6 +7060,36 @@ animations like how the centaurs do it".
   arm, all on its Hips: the biped's legs and arms no longer bend its arms (models-assets.md). Its kit and stats are unchanged.
 - Probes: `playtest_writhe_stage.js` (the party builder's stage, close up, no match) and `playtest_writhe.js` (in a battle).
 
+### THE OCTOPUS GIRL, THE FULL KIT (2026-11-28, thread "Make Octopus Girl spells and VFX"; mondo: "give her spells and animations and vfx and stuff")
+Replaces the first pass above (same four ids kept, one row added). All names and numbers are still a FIRST PASS for mondo to rename
+or change; no Balance Lab run yet.
+- HER RULE, SUCKERS (`ocSuckers`, data.js RACE_PASSIVES + STATUS_DEFS `sucker`; battle.js block "THE OCTOPUS GIRL" after THE NEW
+  RACES 5): every hit of hers on an enemy (a spell, her basic attack; not a DoT, an echo or the killing blow) leaves a Sucker
+  (`_ocOnHit` from applyDamageToUnit): -1 SPD stage a stack, up to 3, 2 rounds, a new one refreshes the clock (`_sucker` +
+  `_suckerSrcId` on the unit, plain numbers: the state sync carries them; `_ocSuckerStages` in getStatStageCount).
+- Kit (RACE_SPELL rows `['ocHairLash', ['ocReelIn', 'ocSuckerPunch'], 'ocInkCloud', 'ocEmbrace']`): Hair Lash (T1, WEAK physical
+  within 2, 2 Suckers: the hit's and the row's own) · Reel In (T2, pull 3 + Root 1) | Sucker Punch (T2, NEW: MEDIUM physical within
+  2, push 2, Stagger 1, +40 on a crash) · Ink Cloud (T3, 3x3 Blind zone 2 rounds) · Eight-Armed Embrace (T4, HEAVY physical drain
+  50 % + Stun 1, x1.3 on Rooted, `perSuckerStack: 0.25` = +25 % a Sucker in `_spellCritRoll` (`_ocStackMult`), `ocSpend`: its own
+  hit leaves none and every Sucker comes off the victim when the cast is done, `_ocAfterCast` in finishAction).
+- Finisher Hair Day is now HER OWN (data.js FINISHERS sig `hairDay`; battle.js the finisher table's `hairDay` entry next to
+  releaseTheKraken; three-vfx-effects.js `_sigHairDay3D` + `_FIN_STAGE.hairDay`): her hair stands up, eight tentacles cross the
+  board a beat apart and wind the victim from the feet to the neck, lift it, squeeze three times, drop it in a burst of ink.
+- CPU (ai.js): a Sucker's worth as a status, the Embrace's bonus a stack.
+- THE HAIR MOVES FOR EACH SPELL: three-renderer.js "THE LIVING HAIR" (def `sway.hair: 'octo'`). `ThreeRenderer.hairAct(uid, act,
+  ms, {tx, ty})` plays an ACT on her spring chains: lash, reel, punch, ink, embrace, medusa (the finisher), and small ones from the
+  clip's slot (`_hairSlot`: an attack whips it, a cast flares it, a hit pulls it in). An act aims the whole head of hair in the
+  world and blends each chain's spring result to it. LESSON (the first try tore her): the locks share one mesh whose weights are
+  smoothed from lock to lock and into the scalp, so neighbours sent different ways or a lock grown long become webs and sheets.
+  An act therefore moves ALL the hair as one field, each bone within the act's own angle off its baked hang (`_HR_ACTS` = [ms,
+  root deg, joint deg]), growth 10 % at most. The reach across the squares is the spell's own tentacle (the VFX, below).
+- VFX + sound: spells-vfx.md "THE OCTOPUS GIRL". Online (RULE #2): the rule is host state on the sync; the acts ride the windup
+  beat and the looks fire() / fireGeometry(), all relayed, so the guest sees and hears the same.
+- Probes: `playtest_octo_stage.js` (the hair acts close up on the party builder's stage, each held at chosen moments) and
+  `playtest_octo.js` (a real battle: basic attack, the five spells, FIN = the finisher).
+- OPEN for mondo: names, numbers, a home zone, Balance Lab; the T2 pair (Reel In or Sucker Punch) is a pick per unit as on the
+  other new races.
+
 ## THE VOIDWEAVER, IN MOVING PARTS (2026-11-28, thread "Remake the voidweaver with moving parts")
 mondo 11-28: "the deep sea fish and voidweaver would benefit from individually animated parts too, can you make new meshy models and
 pieces for them and custom animations for their spells/abilities". He picked look A of three (the black widow with deep space in its abdomen).

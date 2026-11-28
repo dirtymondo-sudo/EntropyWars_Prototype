@@ -1165,6 +1165,11 @@
             if (cur >= 3) return 8;
             return 30 + 15 * cur + Math.min(50, 0.1 * unitThreatOutput(g, tg, unit));
         }
+        /* 🐙 THE OCTOPUS GIRL (2026-11-28): a Sucker is -1 SPD and +25% on her Embrace; nearly nothing past the cap */
+        if (id === 'sucker') {
+            const cur = Math.max(0, Math.min(3, tg._sucker | 0));
+            return cur >= 3 ? 6 : 22 + 8 * cur;
+        }
         if (id === 'pollen') {
             const cur = Math.max(0, Math.min(3, tg._pollen | 0));
             if (cur >= 3) return 5;
@@ -4986,6 +4991,7 @@
         /* 🐆🐉🌸 THE NEW RACES 5 (2026-11-27): the Leopard Girl's ambush is a sure crit (half again on the blow); Kneel is worth its
            +40% a Cowed stack and the Stun at 3; a hit on a Pollen carrier of an allied Flower Girl heals the hitter 6% */
         if (unit.race === 'leopard girl' && unit._lgAmbush && est < effHp(tg)) val += 0.5 * est;
+        if (sp && sp.perSuckerStack > 0 && (tg._sucker | 0) > 0) val += est * sp.perSuckerStack * Math.min(3, tg._sucker | 0) * 0.8;   // 🐙 EIGHT-ARMED EMBRACE
         if (sp && sp.perCowedStack > 0 && (tg._cowed | 0) > 0) {
             const _cw = Math.min(3, tg._cowed | 0);
             val += est * sp.perCowedStack * _cw * 0.8 + (_cw >= 3 && est < effHp(tg) ? 0.6 * unitThreatOutput(g, tg, unit) + 40 : 0);
