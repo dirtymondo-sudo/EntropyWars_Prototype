@@ -11,7 +11,7 @@ const TAG = process.env.TAG || 'run', MAP = process.env.MAP || '';
 const FLAGS = (process.env.FLAGS || '').split(',').filter(Boolean);
 const N = +(process.env.SHOTS || 8), GAP = +(process.env.GAP || 110), ZOOM = +(process.env.ZOOM || 6); const FACE = process.env.FACE || 'right';   // FACE=left: the unit's back to the camera (hanging wings)
 const ACTS = (process.env.ACTS || 'attack,ocHairLash,ocReelIn,ocSuckerPunch,ocInkCloud,ocEmbrace,FIN').split(',');
-const DIST = { 'vfx:ocHairLash': 2, 'vfx:ocSuckerPunch': 2, 'vfx:ocEmbrace': 2, 'vfx:ocReelIn': 4, 'vfx:ocInkCloud': 3, attack: 2, ocHairLash: 2, ocSuckerPunch: 2, ocEmbrace: 2, ocReelIn: 4, ocInkCloud: 3, FIN: 3, hit: 1, death: 1 };
+const DIST = { 'vfx:ocHairLash': 2, 'vfx:ocSuckerPunch': 2, 'vfx:ocEmbrace': 2, 'vfx:ocReelIn': 4, 'vfx:ocInkCloud': 3, attack: 2, ocHairLash: 2, ocSuckerPunch: 2, ocEmbrace: 2, ocReelIn: 3, ocInkCloud: 3, FIN: 3, hit: 1, death: 1 };
 const RACES = (process.env.RACES || 'octopus girl:female').split(',').map(x => x.split(':'));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const READ = () => {
