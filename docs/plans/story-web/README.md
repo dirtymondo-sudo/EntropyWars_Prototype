@@ -320,3 +320,10 @@ factions that i've already made on the main board ... make a tab to switch betwe
   (`fold: 1`).
 - **Choices:** a THEN tie's panel has Label, **A choice** and a colour (`choice`, `col`): drawn dashed in that colour, the label on it.
 - **Box text:** an event's Summary (its `note`) shows under the title, up to five lines.
+
+### Flashbacks (2026-11-28)
+An event box can be a FLASHBACK (`fb: 1` on the group; Kind: Flashback in the inspector, or Flashback in "+ Group" on a flow
+board). It stands in the order the story TELLS it, drawn with a double border, a striped head and a FLASHBACK tag. Someone in a
+flashback after their death gets no ✝? mark and no "after dying" warning. In the Story planner a quest has a Flashback tick
+(`q.fb`, beside Underground); the plan board follows it, and setting Flashback on a plan box writes the tick back. The planner's
+checks skip flashback quests too (a dead character speaking in one, a dead character in the who-is-where chart).
