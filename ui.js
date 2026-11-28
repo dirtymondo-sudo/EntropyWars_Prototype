@@ -9118,7 +9118,7 @@
             return 'EW-' + (Math.abs(race.split('').reduce((a, c) => a + c.charCodeAt(0), 0) * 7) % 9000 + 1000);
         }
 
-        const _CODEX_SKY_RACES = ['harpy','moth queen','butterfly girl','virus','hollow','fairy','shadow entity','ai','angel','seraphim','orb of light','demon','mech','ghost','annunaki','gargoyle','djinn','mothman','glitch','demon prince','demon princess','fallen angel','cyborg','nephilim','vampire','superhero','antihero','chosen one','dragon','occulus','unicorn','valkraye','watcher','jellyfish','jellyfish ufo'];
+        const _CODEX_SKY_RACES = ['seraph', 'harpy','moth queen','butterfly girl','virus','hollow','fairy','shadow entity','ai','angel','seraphim','orb of light','demon','mech','ghost','annunaki','gargoyle','djinn','mothman','glitch','demon prince','demon princess','fallen angel','cyborg','nephilim','vampire','superhero','antihero','chosen one','dragon','occulus','unicorn','valkraye','watcher','jellyfish','jellyfish ufo'];
 
         function _codexTraits(race) {
             const traits = [];
