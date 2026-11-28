@@ -5695,6 +5695,9 @@ three-vfx-effects.js "THE OCTOPUS GIRL" (after THE NEW RACES 5; kill switch `EW_
 - SOUNDS: audio.js `ewOctoCue(kind, gain)`, made in code, no file: whip, reel, punch, ink, squeeze, pop, rise. The looks call it,
   so a relayed look plays it on the guest too.
 
+- **THE PROBE'S SLOW CLOCK (11-28):** `playtest_octo.js` takes `SLOW=0.2` (the page's `performance.now` runs at a fifth and STOPS while a frame is held). The cloud draws 1-2 frames a second, so without it a look under ~1.5 s is never photographed mid-way and reads as "not drawing" (it cost this thread an hour). `ACTS=vfx:<spellId>` fires a look alone; real casts are `ACTS=<spellId>` / `FIN`. WebGPU proof: `EW_PROBE_HEADFUL=1 EW_PROBE_GL=webgpu GPU=webgpu SLOW=0.03 xvfb-run -a node playtest_octo.js` with `ACTS=vfx:ocEmbrace MARKS=700,1000` drew the bodies and the tentacles (11-28).
+- First tuning from the battle pictures: the Embrace is six arms (eight read as a cage and hid the body), the Sucker Punch arm bends and its fist is smaller, the lash and the punch stay out longer (920 / 980 ms).
+
 ## THE CASTER'S OWN BLADE (2026-11-27)
 mondo: "For origami girl her swordmanship abilities should use the paper sword instead of the normal sword model for those spell
 animations. Same thing with shogun and samurai slugs, use the katana model for their swordsman spell animations."
