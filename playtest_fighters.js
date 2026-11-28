@@ -85,8 +85,9 @@ const PLAN = {
   /* the probe's own camera: at the side of the caster -> foe line, CAMYAW round from the line, looking at their middle */
   const VIEW = ([yaw, dist, gap, mid]) => { try {
       const r = ThreeRenderer.hq.dev.renderer(), sc = ThreeRenderer.hq.dev.scene(); if (!r || !sc) return 'no renderer';
-      const a = [0, 0, 0], b = [0, 0, 0]; ThreeRenderer.getUnitWorldPos(window.__ftId, a);
-      const ts = CONFIG.tileSize, P = window.__ftSpot;
+      const a = [0, 0, 0], b = [0, 0, 0]; const ts = CONFIG.tileSize, P = window.__ftSpot;
+      /* a body whose group is hidden this frame (the centaur's) has no place: read it off the foe, `foe.x - spot.x` squares west */
+      if (!ThreeRenderer.getUnitWorldPos(window.__ftId, a)) { const fo = GAME.state.units.find(u => u.id === window.__ftFoe); if (fo && ThreeRenderer.getUnitWorldPos(fo.id, b)) { a[0] = b[0] - ts * (fo.x - P.x); a[1] = b[1]; a[2] = b[2] - ts * (fo.y - P.y); } else if (window.__ftA0) { a[0] = window.__ftA0.x; a[1] = window.__ftA0.y; a[2] = window.__ftA0.z; } }
       const W = (x, y) => { try { const o = [0, 0, 0]; return null; } catch (e) { return null; } };
       const A = new THREE.Vector3(a[0], a[1], a[2]);
       if (!window.__ftA0 || window.__ftA0k !== P.x + ',' + P.y + ',' + gap) { window.__ftA0 = A.clone(); window.__ftA0k = P.x + ',' + P.y + ',' + gap; }
@@ -129,7 +130,9 @@ const PLAN = {
         return 'spell ' + GAME.doSpell(pg, t.x, t.y, t.z) + ' on ' + t.race; } catch (e) { return 'threw ' + e.message; } }, [act, plan]);
     console.log('ACT', act, r);
     let now = 0; const files = [];
-    for (const m of MARKS) {
+    /* MARKSX={"pgSlamDunk":[...]} = a spell's own picture times (a long charge, a late hit) */
+    const MX = (() => { try { return JSON.parse(process.env.MARKSX || '{}'); } catch (e) { return {}; } })();
+    for (const m of (MX[act] || MARKS)) {
       while (now < m) { const d = Math.min(STEP, m - now); try { await page.clock.runFor(d); } catch (e) { console.log('  timer threw', String(e.message).split('\n')[0].slice(0, 200)); } now += d; }
       const info = await page.evaluate(READ).catch(e => ({ err: e.message }));
       const v = await page.evaluate(VIEW, [CAMYAW, CAMDIST, plan[0] === 'self' ? 0.6 : gap, plan[0] === 'self' ? 0.25 : 0.5]).catch(e => 'view threw ' + e.message);

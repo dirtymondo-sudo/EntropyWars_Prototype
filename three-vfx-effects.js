@@ -73737,6 +73737,11 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     /* dev (the probe): start every prop of the pass, true when all have landed */
     if (typeof window !== 'undefined') window.EW_FT_WARM = function () { var ok = true; Object.keys(_FT_RACE_PROPS).forEach(function (r) { _FT_RACE_PROPS[r].forEach(function (k) { if (!_wpnReady(k)) ok = false; }); }); return ok; };
 
+    /* THE HIT IS THE BURST: a windup's holdMs is an estimate and the real hit may fire the burst early. A travel keeps a beat
+       ({ H }) under its caster's tile; the burst writes the true hit time into it, and the travel lands on H() from then on. */
+    var _ftBeats = {};
+    function _ftBeat(sx, sy, H) { var t0 = performance.now(), r = { hit: null, el: function () { return performance.now() - t0; }, H: function () { return r.hit != null ? Math.min(H, r.hit) : H; } }; _ftBeats[sx + ',' + sy] = r; return r; }
+    function _ftBeatHit(sx, sy) { var r = _ftBeats[sx + ',' + sy]; if (r && r.hit == null) r.hit = r.el(); }
     function _ftOff() { return _catOff('spells') || (typeof window !== 'undefined' && !!window.EW_NO_FT_VFX); }
     function _ftGone(x, y) { return x == null || !_pzSeen(x, y); }
     /* a prop model in a frame (hidden until _ftVis shows it), or null while its file streams */
@@ -73745,10 +73750,12 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var B = _propClone(key, size, false); if (!B) return null;
         B.g.visible = false; if (parent) parent.add(B.g); return B;
     }
+    function _ftLit(B, k) { if (B) B.mats.forEach(function (m) { if (m.color) m.color.multiplyScalar(k); }); }   /* a dark bake lifted for the stage */
     function _ftVis(B, f) { if (!B) return; B.g.visible = f > 0.02; if (B.g.visible) B.fade(Math.min(1, f)); }
     function _ftArrow(len, parent, tint) {
         if (!_wpnReady('arrow')) return null;
         var inst = _wpnInstance('arrow', len, tint ? { tint: tint } : null); if (!inst) return null;
+        inst.group.traverse(function (n) { if (n.isMesh) [].concat(n.material).forEach(function (m) { if (m.color) m.color.multiplyScalar(2.2); }); });   /* the bake is near black on the stage */
         var h = new THREE.Group(); h.add(inst.group); h.visible = false; if (parent) parent.add(h);
         return { g: h, fade: function (f) { h.visible = f > 0.02; if (h.visible) inst.setFade(Math.min(1, f)); } };
     }
@@ -73876,13 +73883,14 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     /* the clan crest: three commas chasing round a ring */
     function _ftMonTex() {
         return _pzTex('ft-mon', 256, 256, function (g, w, h) {
-            g.strokeStyle = '#ffffff'; g.lineWidth = 12; g.beginPath(); g.arc(w / 2, h / 2, 112, 0, 6.29); g.stroke();
+            g.strokeStyle = '#ffffff'; g.lineWidth = 10; g.beginPath(); g.arc(w / 2, h / 2, 114, 0, 6.29); g.stroke();
+            g.lineWidth = 3; g.beginPath(); g.arc(w / 2, h / 2, 100, 0, 6.29); g.stroke();
             g.fillStyle = '#ffffff';
             for (var i = 0; i < 3; i++) {
                 var a = i * 2.0944;
                 g.save(); g.translate(w / 2, h / 2); g.rotate(a);
-                g.beginPath(); g.arc(0, -48, 34, 0, 6.29); g.fill();
-                g.beginPath(); g.moveTo(-34, -48); g.quadraticCurveTo(-30, 20, 46, 40); g.quadraticCurveTo(0, 6, 22, -22); g.closePath(); g.fill();
+                g.beginPath(); g.arc(0, -56, 26, 0, 6.29); g.fill();
+                g.beginPath(); g.moveTo(-26, -56); g.quadraticCurveTo(-40, 6, 30, 62); g.quadraticCurveTo(-4, 10, 14, -34); g.closePath(); g.fill();
                 g.restore();
             }
         });
@@ -73965,12 +73973,13 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     /* NET TOSS, the throw (windup): the net leaves his hand, spins and opens on its way */
     function _ftNetFly(sx, sy, p) {
         if (_ftOff() || _ftGone(sx, sy) || p.tx == null) return;
-        var F = _nrvFrame(sx, sy), ts = F.ts, d = _ftDir(sx, sy, p.tx, p.ty, F), H = Math.max(300, p.holdMs || 700), t0 = H * 0.55;
-        var net = _ftP('ftNet', ts * 0.55, F.g); if (!net) { _sigDisposeGroup(F.g); return; }
+        var F = _nrvFrame(sx, sy), ts = F.ts, d = _ftDir(sx, sy, p.tx, p.ty, F), H0 = Math.max(300, p.holdMs || 700), t0 = H0 * 0.6, bt = _ftBeat(sx, sy, H0);
+        var net = _ftP('ftNet', ts * 0.6, F.g); if (!net) { _sigDisposeGroup(F.g); return; }
         var h0 = _ftBone(p.uid, F, ['RightHand'], { x: 0, y: ts * 0.45, z: 0 });
-        return _sigRunOwned(F.g, H + 40, function (el) {
-            if (el < t0) { _ftVis(net, 0); return; }
-            var e = _sigClamp01((el - t0) / (H - t0));
+        return _sigRunOwned(F.g, H0 + 40, function (el) {
+            var H = bt.H();
+            if (el < t0 || el > H + 30) { _ftVis(net, 0); return; }
+            var e = _sigClamp01((el - t0) / Math.max(60, H - t0));
             net.g.position.set(h0.x + (d.x * d.L - h0.x) * e, h0.y + (ts * 0.62 - h0.y) * e + Math.sin(e * Math.PI) * ts * 0.3, h0.z + (d.z * d.L - h0.z) * e);
             net.g.rotation.y = el * 0.014; net.g.rotation.x = 0.7 * (1 - e); net.g.scale.setScalar(0.3 + 0.7 * _sigEaseOutCubic(e));
             _ftVis(net, Math.min(1, (el - t0) / 70));
@@ -73980,14 +73989,14 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     _PZ_SIGS.ftNet = function (p) {
         if (_ftGone(p.tx, p.ty)) return;
         var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts;
-        var net = _ftP('ftNet', ts * 0.66, F.g), ring = _ftFlat(F, _sigRingTex(), C[0], ts * 0.03, true);
+        var net = _ftP('ftNet', ts * 0.85, F.g), ring = _ftFlat(F, _sigRingTex(), C[0], ts * 0.03, true);
         var wts = _ftBits(F, 8, _ftBeadTex(), [0x8a8a90, 0x6a6a70], { y: ts * 0.5, speed: 0.55, up: 0.2, size: 0.05, ms: 520, spread: 40 });
         _ftDust(F, 8, ts * 0.3, _FT.sand, { v: 0.5, size: 0.8 });
         try { _sigShake('light'); } catch (e) {}
         return _sigRunOwned(F.g, 1500, function (el) {
             var drop = _sigEaseOutCubic(_sigClamp01(el / 240));
             if (net) {
-                net.g.position.y = ts * (0.66 - 0.36 * drop); net.g.rotation.y = 0.5 + (1 - drop) * 1.4; net.g.rotation.x = 0.12 * Math.sin(el * 0.02) * Math.exp(-el / 300);
+                net.g.position.y = ts * (0.7 - 0.26 * drop); net.g.rotation.y = 0.5 + (1 - drop) * 1.4; net.g.rotation.x = 0.12 * Math.sin(el * 0.02) * Math.exp(-el / 300);
                 net.g.scale.set(1 - 0.22 * drop, 1, 1 - 0.22 * drop); _ftVis(net, _pzEnv(el, 0, 40, 1150, 1500));
             }
             var rs = ts * (0.6 + 0.7 * _sigClamp01(el / 320)); ring.scale.set(rs, rs, 1); ring.material.opacity = 0.7 * _pzEnv(el, 0, 40, 180, 520);
@@ -73999,9 +74008,9 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         if (p.sx == null || _ftGone(p.tx, p.ty)) return;
         var C = _psSide(p), F = _nrvFrame(p.sx, p.sy), ts = F.ts, d = _ftDir(p.sx, p.sy, p.tx, p.ty, F);
         var hold = new THREE.Group(); hold.rotation.y = d.yaw; hold.position.y = ts * 0.34; F.g.add(hold);   /* +Z = the lunge */
-        var blade = _ftP('ftGladius', ts * 1.25, hold); if (blade) blade.g.rotation.y = Math.PI / 2;   /* the file's tip is on -X */
+        var blade = _ftP('ftGladius', ts * 0.9, hold); if (blade) { blade.g.rotation.y = Math.PI / 2; _ftLit(blade, 1.7); }   /* the file's tip is on -X */
         var st = [], i;
-        for (i = 0; i < 2; i++) { var m = _pzMesh(new THREE.PlaneGeometry(ts * 0.34, ts * 2.3), _pzGlow(i ? C[0] : _FT.steel, _ftLanceTex()), hold, 0, 0, 0); m.rotation.x = Math.PI / 2; if (i) m.rotation.y = Math.PI / 2; st.push(m); }
+        for (i = 0; i < 2; i++) { var m = _pzMesh(new THREE.PlaneGeometry(ts * 0.16, ts * 2.1), _pzGlow(i ? C[0] : _FT.steel, _ftLanceTex()), hold, 0, 0, 0); m.rotation.x = Math.PI / 2; if (i) m.rotation.y = Math.PI / 2; st.push(m); }
         var ang = Math.atan2(d.z, d.x);
         var b1 = _ftBits(F, 9, _ftDotTex(), [_FT.blood, 0x7a0a16], { x: d.x * ts, z: d.z * ts, y: ts * 0.36, ang: ang, fan: 0.7, speed: 1.1, up: 0.5, size: 0.045, ms: 700, delay: 60 });
         var b2 = _ftBits(F, 9, _ftDotTex(), [_FT.blood, 0x7a0a16], { x: d.x * ts * 2, z: d.z * ts * 2, y: ts * 0.36, ang: ang, fan: 0.7, speed: 1.3, up: 0.5, size: 0.045, ms: 700, delay: 110 });
@@ -74010,8 +74019,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         try { _sigShake('light'); } catch (e) {}
         return _sigRunOwned(F.g, 1000, function (el) {
             var k = _sigEaseOutCubic(_sigClamp01(el / 140));
-            if (blade) { blade.g.position.z = ts * (0.3 + 1.55 * k); _ftVis(blade, _pzEnv(el, 0, 30, 300, 560)); }
-            for (var j = 0; j < 2; j++) { st[j].position.z = ts * (2.5 * k - 1.15 + 0.35); st[j].scale.y = 0.35 + 0.65 * k; st[j].material.opacity = (j ? 0.5 : 0.85) * _pzEnv(el, 0, 40, 170, 460); }
+            if (blade) { blade.g.position.z = ts * (0.35 + 1.15 * k); _ftVis(blade, _pzEnv(el, 0, 30, 300, 560)); }
+            for (var j = 0; j < 2; j++) { st[j].position.z = ts * (2.5 * k - 1.15 + 0.35); st[j].scale.y = 0.35 + 0.65 * k; st[j].material.opacity = (j ? 0.4 : 0.6) * _pzEnv(el, 0, 40, 170, 460); }
             b1(el); b2(el);
         });
     };
@@ -74021,6 +74030,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             if (_ftOff() || _ftGone(sx, sy) || p.uid == null) return;
             var F = _nrvFrame(sx, sy), ts = F.ts, H = Math.max(300, p.holdMs || 700);
             var sh = _ftP('shield', ts * 0.3, F.g); if (!sh) { _sigDisposeGroup(F.g); return; }
+            _ftLit(sh, 1.6);
             var beats = clang ? [H - 330, H - 60] : [], done = 0, total = H + (clang ? 700 : 160);
             return _sigRunOwned(F.g, total, function (el) {
                 var h = _ftBone(p.uid, F, ['LeftHand', 'LeftForeArm'], null); if (!h) { _ftVis(sh, 0); return; }
@@ -74039,7 +74049,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     _PZ_SIGS.ftBash = function (p) {
         if (p.sx == null || _ftGone(p.tx, p.ty)) return;
         var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, d = _ftDir(p.sx, p.sy, p.tx, p.ty, F);
-        var sh = _ftP('shield', ts * 0.56, F.g); if (sh) sh.g.rotation.y = d.yaw;
+        var sh = _ftP('shield', ts * 0.56, F.g); if (sh) { sh.g.rotation.y = d.yaw; _ftLit(sh, 1.6); }
         var star = _pzSprN(_FT.gold, ts, _ftStarTex(), F.g); star.material.blending = THREE.AdditiveBlending; star.position.set(0, ts * 0.38, 0);
         _ftSparks(F, 0, ts * 0.38, 0, 12, _FT.bronze); _ftDust(F, 6, ts * 0.2, _FT.sand, { v: 0.6 });
         _sigShockRing3D(p.tx, p.ty, { color: C[0], r0: ts * 0.12, r1: ts * 0.85, ms: 320 });
@@ -74099,9 +74109,9 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     _PZ_SIGS.ftFan = function (p) {
         if (p.sx == null || _ftGone(p.tx, p.ty)) return;
         var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, d = _ftDir(p.sx, p.sy, p.tx, p.ty, F);
-        var hold = new THREE.Group(); hold.rotation.y = d.yaw; hold.position.set(-d.x * ts * 0.3, ts * 0.2, -d.z * ts * 0.3); F.g.add(hold);
+        var hold = new THREE.Group(); hold.rotation.y = d.yaw; hold.position.set(-d.x * ts * 0.34, ts * 0.16, -d.z * ts * 0.34); F.g.add(hold);
         var arm = new THREE.Group(); hold.add(arm);
-        var fan = _ftP('ftFan', ts * 0.6, arm); if (fan) fan.g.position.y = ts * 0.2;
+        var fan = _ftP('ftFan', ts * 0.72, arm); if (fan) { fan.g.position.y = ts * 0.26; _ftLit(fan, 1.9); }
         var wind = _pzMesh(new THREE.PlaneGeometry(ts * 1.5, ts * 1.5), _pzGlow(0xffffff, _ftFanWindTex()), hold, 0, ts * 0.25, 0); wind.rotation.y = Math.PI / 2; wind.rotation.z = -Math.PI / 2;
         var wind2 = _ftFlat(F, _ftFanWindTex(), C[0], ts * 0.04, true); _ftAim(wind2, d);
         var bits = _ftBits(F, 8, _pzPetalTexAc(), [0xffffff, _FT.vermilion], { y: ts * 0.42, ang: Math.atan2(d.z, d.x), fan: 0.5, speed: 1.4, up: 0.3, grav: 0.5, flut: 0.05, size: 0.06, ms: 800 });
@@ -74110,7 +74120,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         try { _sigShake('light'); } catch (e) {}
         return _sigRunOwned(F.g, 1000, function (el) {
             var k = _sigEaseOutCubic(_sigClamp01(el / 170));
-            arm.rotation.z = 1.25 - 2.5 * k; if (fan) { var op = 0.45 + 0.55 * _sigClamp01(el / 90); fan.g.scale.set(op, 1, 1); _ftVis(fan, _pzEnv(el, 0, 30, 420, 640)); }
+            arm.rotation.z = 1.25 - 2.5 * k; if (fan) { var op = 0.45 + 0.55 * _sigClamp01(el / 90); fan.g.scale.set(op, 1, 1); _ftVis(fan, _pzEnv(el, 0, 30, 520, 760)); }
             var t = _sigClamp01((el - 60) / 420); wind.position.z = ts * (0.1 + 1.0 * t); wind.material.opacity = el < 60 ? 0 : 0.7 * (1 - t);
             var s2 = ts * (0.9 + 1.5 * t); wind2.scale.set(s2, s2, 1); wind2.position.set(d.x * ts * (0.3 + 0.7 * t), ts * 0.04, d.z * ts * (0.3 + 0.7 * t)); wind2.material.opacity = el < 60 ? 0 : 0.55 * (1 - t);
             bits(el);
@@ -74128,8 +74138,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         try { _sigShake('light'); } catch (e) {}
         return _sigRunOwned(F.g, 1700, function (el) {
             var s = ts * (0.5 + 0.75 * _sigEaseOutBack(_sigClamp01(el / 300)));
-            mon.scale.set(s, s, 1); mon.rotation.z = el * 0.0012; mon.material.opacity = 0.85 * _pzEnv(el, 0, 60, 700, 1300);
-            ink.scale.set(s, s, 1); ink.rotation.z = el * 0.0012; ink.material.opacity = 0.75 * _pzEnv(el, 100, 300, 1200, 1700);
+            mon.scale.set(s, s, 1); mon.rotation.z = el * 0.0012; mon.material.opacity = 0.6 * _pzEnv(el, 0, 60, 700, 1300);
+            ink.scale.set(s, s, 1); ink.rotation.z = el * 0.0012; ink.material.opacity = 0.6 * _pzEnv(el, 100, 300, 1200, 1700);
             crack.scale.set(ts * 1.1, ts * 1.1, 1); crack.material.opacity = 0.7 * _pzEnv(el, 0, 50, 1100, 1700);
             paper(el);
         });
@@ -74137,19 +74147,21 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     /* ARROW RAIN, the volley (windup, over the 3x3): real arrows come down out of the sky, bite the floor and stand there quivering */
     function _ftArrowRain(sx, sy, p) {
         if (_ftOff() || p.tx == null || _ftGone(p.tx, p.ty)) return;
-        var F = _nrvFrame(p.tx, p.ty), ts = F.ts, d = _ftDir(sx, sy, p.tx, p.ty, F), H = Math.max(300, p.holdMs || 700), A = [], n = 18;
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts, d = _ftDir(sx, sy, p.tx, p.ty, F), H0 = Math.max(300, p.holdMs || 700), A = [], n = 18, bt = _ftBeat(sx, sy, H0);
         var v = new THREE.Vector3(d.x * 0.42, -1, d.z * 0.42).normalize(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), v), L = ts * 0.5;
         for (var i = 0; i < n; i++) {
             var a = _ftArrow(L, F.g); if (!a) break;
             a.g.quaternion.copy(q);
             A.push({ a: a, x: (i < 9 ? (i % 3 - 1) : rn(-1.3, 1.3)) * ts * (i < 9 ? 0.9 : 1) + rn(-0.25, 0.25) * ts, z: (i < 9 ? (Math.floor(i / 3) - 1) : rn(-1.3, 1.3)) * ts * (i < 9 ? 0.9 : 1) + rn(-0.25, 0.25) * ts,
-                at: Math.max(60, H - 150 + rn(0, 330)), hit: false, ph: rn(0, 6.28) });
+                off: rn(-160, 170), hit: false, ph: rn(0, 6.28) });
         }
         if (!A.length) { _sigDisposeGroup(F.g); return; }
-        var fly = 250, total = H + 1500;
+        var fly = 250, total = H0 + 1500;
         return _sigRunOwned(F.g, total, function (el) {
+            var H = bt.H(), end = H + 1450;
             for (var j = 0; j < A.length; j++) {
-                var R = A[j], t = (el - (R.at - fly)) / fly;
+                var R = A[j]; if (!R.hit) R.at = Math.max(fly, H + R.off);
+                var t = (el - (R.at - fly)) / fly;
                 if (t < 0) { R.a.fade(0); continue; }
                 var k = Math.min(1, t), back = (1 - k) * ts * 4.2 + L * 0.3;
                 R.a.g.position.set(R.x - v.x * back, -v.y * back, R.z - v.z * back);
@@ -74158,7 +74170,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
                     var w = (el - R.at) / 1000, wob = 0.12 * Math.sin(w * 42 + R.ph) * Math.exp(-w * 5);
                     R.a.g.quaternion.copy(q); R.a.g.rotateX(wob);
                 }
-                R.a.fade(_pzEnv(el, R.at - fly, R.at - fly + 50, total - 420, total - 20));
+                R.a.fade(_pzEnv(el, R.at - fly, R.at - fly + 50, end - 420, end - 20));
             }
         });
     }
@@ -74186,9 +74198,9 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         if (gate) { gate.g.rotation.y = yaw; }
         if (drum) { drum.g.rotation.y = yaw + 1.2; }
         var land = Math.min(H * 0.55, 420), thud = false, rec = { beat: -9999, t0: performance.now() }, total = H + 1700, rings = [];
-        for (var i = 0; i < 2; i++) { var r = _pzMesh(new THREE.TorusGeometry(ts * 0.2, ts * 0.012, 5, 28), _pzGlow(_FT.paper), F.g, 0, 0, 0); rings.push(r); }
+        for (var i = 0; i < 2; i++) { var r = _pzMesh(new THREE.TorusGeometry(ts * 0.16, ts * 0.007, 5, 28), _pzGlow(_FT.paper), F.g, 0, 0, 0); rings.push(r); }
         _ftEdictLive = rec;
-        var gx = bx * ts * 0.62, gz = bz * ts * 0.62, dx = gx - bz * ts * 0.95, dz = gz + bx * ts * 0.95;
+        var gx = bx * ts * 1.05, gz = bz * ts * 1.05, dx = bx * ts * 0.55 - bz * ts * 0.85, dz = bz * ts * 0.55 + bx * ts * 0.85;
         return _sigRunOwned(F.g, total, function (el) {
             var k = _sigEaseOutCubic(_sigClamp01(el / land)), vis = _pzEnv(el, 0, 120, total - 380, total);
             if (gate) { gate.g.position.set(gx, ts * 0.84 + ts * 3.2 * (1 - k), gz); _ftVis(gate, vis); }
@@ -74196,8 +74208,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             if (!thud && el >= land) { thud = true; rec.beat = el; _ftDust(F, 8, ts * 0.5, _FT.sand, { x: gx, z: gz, v: 0.7 }); try { _sigShake('light'); } catch (e) {} }
             for (var j = 0; j < rings.length; j++) {
                 var b = el - rec.beat - j * 110, t = _sigClamp01(b / 420);
-                rings[j].position.set(dx, ts * 0.3, dz); rings[j].rotation.y = yaw + 1.2 - Math.PI / 2; rings[j].scale.setScalar(1 + 3.2 * t);
-                rings[j].material.opacity = (b < 0 || !drum) ? 0 : 0.7 * (1 - t);
+                rings[j].position.set(dx, ts * 0.3, dz); rings[j].rotation.y = yaw + 1.2 - Math.PI / 2; rings[j].scale.setScalar(1 + 1.6 * t);
+                rings[j].material.opacity = (b < 0 || !drum) ? 0 : 0.45 * (1 - t);
             }
         });
     }
@@ -74210,9 +74222,9 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         _sigShockRing3D(p.tx, p.ty, { color: _FT.gold, r0: ts * 0.3, r1: ts * 1.5, ms: 420 });
         try { _sigShake('normal'); } catch (e) {}
         return _sigRunOwned(F.g, 1700, function (el) {
-            var s = ts * (0.6 + 1.5 * _sigEaseOutBack(_sigClamp01(el / 360)));
+            var s = ts * (0.5 + 0.95 * _sigEaseOutBack(_sigClamp01(el / 360)));
             mon.scale.set(s, s, 1); glow.scale.set(s, s, 1); mon.rotation.z = glow.rotation.z = -el * 0.0015;
-            mon.material.opacity = 0.8 * _pzEnv(el, 0, 80, 1100, 1700); glow.material.opacity = 0.8 * _pzEnv(el, 0, 60, 300, 800);
+            mon.material.opacity = 0.55 * _pzEnv(el, 0, 80, 1100, 1700); glow.material.opacity = 0.5 * _pzEnv(el, 0, 60, 300, 800);
             var w = ts * (1 + 6.2 * _sigEaseOutCubic(_sigClamp01(el / 700))); wave.scale.set(w, w, 1); wave.material.opacity = 0.6 * _pzEnv(el, 0, 60, 420, 800);
             ups(el);
         });
@@ -74262,19 +74274,20 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     /* CALL OF THE HERD, the run (windup): wild horses come out of the dust behind it and thunder down the line of five */
     function _ftHerd(sx, sy, p) {
         if (_ftOff() || _ftGone(sx, sy) || p.tx == null) return;
-        var F = _nrvFrame(sx, sy), ts = F.ts, d = _ftDir(sx, sy, p.tx, p.ty, F), H = Math.max(300, p.holdMs || 700), hs = [], keys = ['horse_brown', 'horse', 'horse_black', 'horse_brown', 'horse_black'];
+        var F = _nrvFrame(sx, sy), ts = F.ts, d = _ftDir(sx, sy, p.tx, p.ty, F), H = Math.max(300, p.holdMs || 700), bt = _ftBeat(sx, sy, H), hs = [], keys = ['horse_brown', 'horse', 'horse_black', 'horse_brown', 'horse_black'];
         var lat = [0.3, -0.34, 0.02, -0.12, 0.38], sp = ts * 7.2 / 1000;
         for (var i = 0; i < 5; i++) {
             var an = _animal(keys[i], ts * rn(0.5, 0.6), { fit: 'height', clip: 'run', seed: i * 0.61 }) || (i ? null : _animal('horse', ts * 0.56, { fit: 'height', clip: 'run' }));
             if (!an) continue;
             an.group.rotation.y = d.yaw; an.group.visible = false; F.g.add(an.group);
-            hs.push({ g: an.group, lat: lat[i] * ts, t0: H - (2.4 * ts / sp) + i * 95, on: false, off: false, last: 0 });
+            hs.push({ g: an.group, lat: lat[i] * ts, i: i, t0: 0, on: false, off: false, last: 0 });
         }
         if (!hs.length) { _sigDisposeGroup(F.g); return; }
         var from = -1.4 * ts, to = 6.3 * ts, total = H + 1500;
         return _sigRunOwned(F.g, total, function (el) {
             for (var j = 0; j < hs.length; j++) {
-                var R = hs[j], s = from + (el - R.t0) * sp;
+                var R = hs[j]; if (!R.on) R.t0 = Math.max(0, bt.H() - (2.6 * ts / sp)) + R.i * 95;   /* the lead horse reaches the first foe on the hit */
+                var s = from + (el - R.t0) * sp;
                 if (el < R.t0 || s > to) { if (R.on && !R.off) { R.off = true; R.g.visible = false; _ftDust(F, 6, ts * 0.2, _FT.sand, { x: d.x * to - d.z * R.lat, z: d.z * to + d.x * R.lat, v: 0.6, size: 1.3 }); } continue; }
                 var x = d.x * s - d.z * R.lat, z = d.z * s + d.x * R.lat;
                 if (!R.on) { R.on = true; R.g.visible = true; _ftDust(F, 6, ts * 0.2, _FT.sand, { x: x, z: z, v: 0.6, size: 1.3 }); }
@@ -74305,7 +74318,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         if (_ftOff() || p.tx == null || _ftGone(p.tx, p.ty)) return;
         var F = _nrvFrame(p.tx, p.ty), ts = F.ts, d = _ftDir(sx, sy, p.tx, p.ty, F), H = Math.max(360, p.holdMs || 800), total = H + 900;
         var sky = _pzSprN(_FT.star, ts, _ftArcherTex(), F.g); sky.material.blending = THREE.AdditiveBlending; sky.scale.set(ts * 3.6, ts * 2.7, 1);
-        var top = { x: -d.x * ts * 1.6, y: ts * 3.3, z: -d.z * ts * 1.6 }; sky.position.set(top.x, top.y, top.z);
+        var top = { x: -d.x * ts * 1.1, y: ts * 2.25, z: -d.z * ts * 1.1 }; sky.position.set(top.x, top.y, top.z);
         var v = new THREE.Vector3(-top.x, -top.y, -top.z).normalize(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), v);
         var hold = new THREE.Group(); hold.quaternion.copy(q); F.g.add(hold);
         var ar = _ftArrow(ts * 1.5, hold, 0xbfd4ff);
@@ -74375,7 +74388,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         if (_ftGone(p.tx, p.ty)) return;
         var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, cd = _nbCamDir(F);
         var lot = _ftP('ftLotus', ts * 0.95, F.g), e = _wpnCache.ftLotus;
-        var halo = _pzSprN(_FT.gold, ts, _ftMandalaTex(), F.g); halo.material.blending = THREE.AdditiveBlending; halo.position.set(-cd.x * ts * 0.25, ts * 0.42, -cd.z * ts * 0.25);
+        var halo = _pzSprN(_FT.gold, ts, _ftMandalaTex(), F.g); halo.material.blending = THREE.AdditiveBlending; halo.position.set(-cd.x * ts * 0.2, ts * 0.5, -cd.z * ts * 0.2);
         var br = [_ftFlat(F, _sigRingTex(), _FT.jade, ts * 0.035, true), _ftFlat(F, _sigRingTex(), C[0], ts * 0.03, true)];
         var pet = _ftBits(F, 10, _pzPetalTexAc(), [_FT.lotus, 0xffffff], { y: ts * 0.1, jit: 0.3, speed: 0.25, up: 0.9, grav: 0.25, flut: 0.1, size: 0.08, ms: 1700, spread: 700 });
         var last = 0;
@@ -74386,7 +74399,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
                 lot.g.position.y = ts * 0.02 - (e && e.size ? e.size.y * 0.09 * s0 * k : 0);   /* the pads on the floor, the stem under it */
                 _ftVis(lot, _pzEnv(el, 0, 80, 1600, 2100));
             }
-            var hs = ts * (0.5 + 0.7 * _sigEaseOutCubic(_sigClamp01(el / 500))); halo.scale.set(hs, hs, 1); halo.material.rotation = el * 0.0009; halo.material.opacity = 0.65 * _pzEnv(el, 60, 420, 1500, 2100);
+            var hs = ts * (0.3 + 0.32 * _sigEaseOutCubic(_sigClamp01(el / 500))); halo.scale.set(hs, hs, 1); halo.material.rotation = el * 0.0009; halo.material.opacity = 0.55 * _pzEnv(el, 60, 420, 1500, 2100);
             for (var j = 0; j < 2; j++) { var t = ((el + j * 600) % 1200) / 1200, r = ts * (0.5 + 1.5 * t); br[j].scale.set(r, r, 1); br[j].material.opacity = 0.45 * (1 - t) * _pzEnv(el, 0, 200, 1500, 2000); }
             if (el - last > 110 && el < 1600) { last = el; var a = rn(0, 6.28); _pzP(F, Math.cos(a) * ts * 0.3, ts * 0.1, Math.sin(a) * ts * 0.3, { sprite: 'sparkle', tint: _FT.jade, ml: 800, size0: ts * 0.06, size1: 1, vz: ts * 0.9, opacity0: 0.9 }); }
             pet(el);
@@ -74439,16 +74452,16 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     function _ftBuddhaRise(sx, sy, p) {
         if (_ftOff() || _ftGone(sx, sy) || p.tx == null) return;
         var F = _nrvFrame(sx, sy), ts = F.ts, d = _ftDir(sx, sy, p.tx, p.ty, F), H = Math.max(300, p.holdMs || 700), total = H + 1150;
-        var bu = _ftP('ftBuddha', ts * 1.5, F.g);
+        var bu = _ftP('ftBuddha', ts * 1.3, F.g);
         if (bu) { bu.g.rotation.y = d.yaw; bu.mats.forEach(function (m) { if (m.color) m.color.setRGB(1.5, 1.22, 0.62); }); }
         var halo = _pzSprN(_FT.gold, ts, _ftMandalaTex(), F.g); halo.material.blending = THREE.AdditiveBlending;
-        var px = -d.x * ts * 0.85, pz = -d.z * ts * 0.85, up = Math.min(420, H * 0.6);
+        var px = -d.x * ts * 0.62, pz = -d.z * ts * 0.62, up = Math.min(520, H * 0.5);
         _ftDust(F, 8, ts * 0.3, _FT.sand, { x: px, z: pz, v: 0.5 });
         return _sigRunOwned(F.g, total, function (el) {
             var k = _sigEaseOutCubic(_sigClamp01(el / up)), vis = _pzEnv(el, 0, 160, total - 380, total);
             if (bu) { bu.g.position.set(px, ts * (0.75 - 0.9 * (1 - k)), pz); _ftVis(bu, vis * 0.96); }
-            var hs = ts * (1.0 + 0.5 * k + 0.06 * Math.sin(el * 0.006)); halo.scale.set(hs, hs, 1); halo.position.set(px * 1.08, ts * (1.25 - 0.9 * (1 - k)), pz * 1.08); halo.material.rotation = el * 0.0008;
-            halo.material.opacity = 0.7 * vis;
+            var hs = ts * (0.55 + 0.3 * k + 0.04 * Math.sin(el * 0.006)); halo.scale.set(hs, hs, 1); halo.position.set(px * 1.12, ts * (1.2 - 0.9 * (1 - k)), pz * 1.12); halo.material.rotation = el * 0.0008;
+            halo.material.opacity = 0.5 * vis;
         });
     }
     _PZ_SIGS.ftNirvana = function (p) {
@@ -74468,7 +74481,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             palm.scale.set(s * 0.83, s, 1); core.scale.set(s * 0.92, s * 1.1, 1);
             palm.material.opacity = 0.9 * _pzEnv(el, 0, 30, 380, 760); core.material.opacity = 0.8 * _pzEnv(el, 0, 30, 160, 420);
             rings(el, 120, 2.0);
-            var ss = ts * (0.8 + 1.5 * _sigEaseOutBack(_sigClamp01(el / 340))); star.scale.set(ss, ss, 1); star.rotation.z = el * 0.001; star.material.opacity = 0.8 * _pzEnv(el, 100, 200, 800, 1500);
+            var ss = ts * (0.6 + 0.9 * _sigEaseOutBack(_sigClamp01(el / 340))); star.scale.set(ss, ss, 1); star.rotation.z = el * 0.001; star.material.opacity = 0.6 * _pzEnv(el, 100, 200, 800, 1500);
             var r = ts * (0.8 + 1.8 * _sigEaseOutCubic(_sigClamp01(el / 420))); ring.scale.set(r, r, 1); ring.material.opacity = 0.65 * _pzEnv(el, 0, 40, 300, 700);
             pet(el);
         });
@@ -74597,6 +74610,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         _CHPG_ON_BURST[id] = function (p) {
             if (_ftOff()) { if (_FT_OLD_BURST[id]) return _FT_OLD_BURST[id](p); return; }
             if (!_pzOnce('ft:' + id + '@' + p.sx + ',' + p.sy, 350)) return;
+            _ftBeatHit(p.sx, p.sy);
             return _PZ_SIGS[sig](p);
         };
         if (!SPELL_MAP[id]) SPELL_MAP[id] = { impact: 'lmxQuiet_fx', aoe: 'lmxQuiet_fx', aura: 'lmxQuiet_fx' };
