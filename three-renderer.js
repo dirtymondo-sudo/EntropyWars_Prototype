@@ -23347,7 +23347,7 @@ const ThreeRenderer = (function () {
             A.add(src); B.add(srcB);
             B.rotation.y = Math.PI / 2;            // THE OPHAN rest: the second hoop side-on, crossing the first at a right angle
             E.scale.setScalar(1);   // the core eye is open at rest (the ophan's middle eyeball)
-            E.userData.eyePush = 0.13;   // _procRigEyeTrack sets the ball this far toward the viewer: the hoop edge-on through the middle never cuts it in half
+            E.userData.eyePush = 0.24;   // _procRigEyeTrack sets the ball this far toward the viewer: the hoop edge-on through the middle never cuts it in half
             R.position.copy(c);
             R.add(A); R.add(B); R.add(E);
             par.add(R);
