@@ -122,7 +122,7 @@ function sanitizeBoard(b) {
         m.id = raceId(m.race, m.g); if (m.id !== String(n.id)) remap[String(n.id)] = m.id; if (o.nodes[m.id] && m.id !== String(n.id)) return;
       }
       else if (n.kind === 'cast') { m.cast = n.cast; m.id = 's:' + n.cast; if (m.id !== String(n.id)) remap[String(n.id)] = m.id; }
-      else { m.kind = 'custom'; m.name = String(n.name || n.race || 'Unnamed').slice(0, 60); m.sub = String(n.sub || '').slice(0, 60); m.faction = FNAME[n.faction] ? n.faction : ''; m.shape = /^(character|org|boss|place|group)$/.test(n.shape) ? n.shape : 'character'; if (m.shape === 'group') { m.col = clamp(Math.round(num(n.col, 0)), 0, GCOL.length - 1); m.gk = n.gk === 'faction' || n.gk === 'event' ? n.gk : 'place'; if (n.parent) m.parent = String(n.parent); if (/^#[0-9a-f]{6}$/i.test(n.hex || '')) m.hex = n.hex; if (n.src) m.src = String(n.src).slice(0, 100); if (n.fold) m.fold = 1; if (n.side) m.side = 1; } if (RACE[n.race] && n.kind !== 'race') m.race = n.race; }
+      else { m.kind = 'custom'; m.name = String(n.name || n.race || 'Unnamed').slice(0, 60); m.sub = String(n.sub || '').slice(0, 60); m.faction = FNAME[n.faction] ? n.faction : ''; m.shape = /^(character|org|boss|place|group)$/.test(n.shape) ? n.shape : 'character'; if (m.shape === 'group') { m.col = clamp(Math.round(num(n.col, 0)), 0, GCOL.length - 1); m.gk = n.gk === 'faction' || n.gk === 'event' ? n.gk : 'place'; if (n.parent) m.parent = String(n.parent); if (/^#[0-9a-f]{6}$/i.test(n.hex || '')) m.hex = n.hex; if (n.src) m.src = String(n.src).slice(0, 100); if (n.fold) m.fold = 1; if (n.side) m.side = 1; if (n.fb && m.gk === 'event') m.fb = 1; } if (RACE[n.race] && n.kind !== 'race') m.race = n.race; }
       if ((m.kind === 'race' || m.kind === 'cast') && n.nick && String(n.nick).trim()) m.nick = String(n.nick).trim().slice(0, 60);
     }
     o.nodes[m.id] = m;
@@ -622,7 +622,7 @@ function renderInspector() {
     const n = B.nodes[sel.id], mem = Object.values(B.links).filter(l => l.type === 'member' && l.b === n.id), ties = defence(B, n.id).all.filter(it => it.l.type !== 'member');
     h += '<div class="idh"><div class="gchip' + (gkOf(n) === 'faction' ? ' fac' : '') + '" style="--gc:' + gcol(n) + '">' + esc(n.name) + '</div></div>';
     h += '<label class="field"><span>Name</span><input class="inp" id="cName" maxlength="40" value="' + esc(n.name) + '"></label>';
-    h += '<div><h4>Kind</h4><div class="seg">' + (B.flow || isEv(n) ? [['event', 'Event'], ['place', 'Place'], ['faction', 'Faction']] : [['place', 'Place'], ['faction', 'Faction']]).map(k => '<button data-gk="' + k[0] + '"' + (gkOf(n) === k[0] ? ' class="on"' : '') + '>' + k[1] + '</button>').join('') + '</div></div>';
+    h += '<div><h4>Kind</h4><div class="seg">' + (B.flow || isEv(n) ? [['event', 'Event'], ['flash', 'Flashback'], ['place', 'Place'], ['faction', 'Faction']] : [['place', 'Place'], ['faction', 'Faction']]).map(k => '<button data-gk="' + k[0] + '"' + ((n.fb ? 'flash' : gkOf(n)) === k[0] ? ' class="on"' : '') + '>' + k[1] + '</button>').join('') + '</div></div>';
     h += '<div><h4>Colour</h4><div class="gsw">' + GCOL.map((c, i) => '<button data-gcol="' + i + '"' + (!n.hex && (n.col || 0) === i ? ' class="on"' : '') + ' style="--gc:' + c + '" aria-label="Colour ' + (i + 1) + '"></button>').join('') + '</div></div>';
     if (!isEv(n)) { const bad = new Set([n.id].concat(descOf(n.id).map(k => k.id))), opts = Object.values(B.nodes).filter(g => isGrp(g) && gkOf(g) === gkOf(n) && !bad.has(g.id)).sort((a, b) => a.name.localeCompare(b.name)), par = parentOf(n), kids = kidsOf(n.id);
       h += '<label class="field"><span>Inside</span><select class="sel" id="gParent"><option value="">Nowhere</option>' + opts.map(g => '<option value="' + esc(g.id) + '"' + (par && par.id === g.id ? ' selected' : '') + '>' + esc(g.name) + '</option>').join('') + '</select></label>';
@@ -656,7 +656,7 @@ function renderInspector() {
     } else {
       h += '<div class="two"><label class="field"><span>Name</span><input class="inp" id="cName" maxlength="60" value="' + esc(n.name) + '"></label><label class="field"><span>Role or title</span><input class="inp" id="cSub" maxlength="60" value="' + esc(n.sub || '') + '"></label><label class="field"><span>Kind</span><select class="sel" id="cShape">' + [['character', 'Character'], ['boss', 'Boss'], ['org', 'Organisation'], ['place', 'Place']].map(x => '<option value="' + x[0] + '"' + (n.shape === x[0] ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label><label class="field"><span>Type</span><select class="sel" id="cFaction"><option value="">None</option>' + FACTIONS.map(f => '<option value="' + f[0] + '"' + (n.faction === f[0] ? ' selected' : '') + '>' + f[1] + '</option>').join('') + '</select></label></div><label class="field"><span>Portrait borrowed from</span><select class="sel" id="cRace"><option value="">Initials only</option>' + D.races.slice().sort((a, b) => a.n.localeCompare(b.n)).map(x => '<option value="' + esc(x.k) + '"' + (n.race === x.k ? ' selected' : '') + '>' + esc(x.n) + '</option>').join('') + '</select></label>';
     }
-    if (flowOn() && FLW) { const st = flowStory(n.id); if (st.length) h += '<div><h4>In the story (' + st.length + ')</h4><ul class="rel gmem">' + st.map((o, i) => '<li data-node="' + esc(o.ev) + '"' + (o.dead ? ' class="fdeadrow"' : '') + '><span>' + (i + 1) + '. ' + esc(nm(o.ev)) + (o.dead ? ' <b>\u271d after dying</b>' : '') + '</span><select class="sel sm" data-frole="' + esc(o.l.id) + '" aria-label="Role"><option value="">\u2014</option>' + Object.entries(FROLE).map(([k, v]) => '<option value="' + k + '"' + (o.l.role === k ? ' selected' : '') + '>' + v[0] + '</option>').join('') + '</select></li>').join('') + '</ul></div>'; }
+    if (flowOn() && FLW) { const st = flowStory(n.id); if (st.length) h += '<div><h4>In the story (' + st.length + ')</h4><ul class="rel gmem">' + st.map((o, i) => '<li data-node="' + esc(o.ev) + '"' + (o.dead ? ' class="fdeadrow"' : '') + '><span>' + (i + 1) + '. ' + esc(nm(o.ev)) + (o.fb ? ' <i>flashback</i>' : '') + (o.dead ? ' <b>\u271d after dying</b>' : '') + '</span><select class="sel sm" data-frole="' + esc(o.l.id) + '" aria-label="Role"><option value="">\u2014</option>' + Object.entries(FROLE).map(([k, v]) => '<option value="' + k + '"' + (o.l.role === k ? ' selected' : '') + '>' + v[0] + '</option>').join('') + '</select></li>').join('') + '</ul></div>'; }
     const gin = Object.values(B.links).filter(l => l.type === 'member' && l.a === n.id && isGrp(B.nodes[l.b]) && !(flowOn() && isEv(B.nodes[l.b]))).map(l => B.nodes[l.b]);
     const gsec = new Set(Object.values(B.links).filter(l => l.type === 'member' && l.a === n.id && l.secret).map(l => l.b));
     h += '<label class="field"><span>Add to a place or a faction</span><input class="inp" id="pickGrp" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" placeholder="Type a name: Hell, The Bowl, Illuminati\u2026"></label>' + (grpPicks(n.id), '') + '<div class="pickl" role="listbox" hidden></div>';
@@ -1380,7 +1380,7 @@ function panelClick(e) {
   if (b.dataset.ldir) return setLink({ dir: b.dataset.ldir });
   if (b.dataset.lstr) return setLink({ s: +b.dataset.lstr });
   if (b.dataset.unlink) { e.stopPropagation(); delete B.links[b.dataset.unlink]; return commit(); }
-  if (b.dataset.gk) { B.nodes[sel.id].gk = b.dataset.gk; return commit(); }
+  if (b.dataset.gk) { const n = B.nodes[sel.id], fb = b.dataset.gk === 'flash'; n.gk = fb ? 'event' : b.dataset.gk; if (fb) n.fb = 1; else delete n.fb; planFb(n); return commit(); }
   if (b.dataset.gcol) { B.nodes[sel.id].col = +b.dataset.gcol; delete B.nodes[sel.id].hex; return commit(); }
   if (b.dataset.link) { select({ kind: 'link', id: b.dataset.link }); return; }
   if (b.dataset.evunref) { const ev = sel && B.events && B.events[sel.id]; if (ev) { ev.refs = ev.refs.filter(r => r !== b.dataset.evunref); commit(); } return; }
@@ -1669,9 +1669,9 @@ function renderMapBg() {
   cv.style.width = W.w * k + 'px'; cv.style.height = W.h * k + 'px';
 }
 $('btnGroupNode').addEventListener('click', () => {
-  modal('<h2>Add a group</h2><label class="field"><span>Name</span><input class="inp" id="mName" maxlength="40" autofocus placeholder="The Circus"></label><div class="seg" id="mGk">' + (B.flow ? '<button data-gk="event" class="on">Event</button>' : '') + '<button data-gk="place"' + (!B.flow && orgK() === 'place' ? ' class="on"' : '') + '>Place</button><button data-gk="faction"' + (!B.flow && orgK() === 'faction' ? ' class="on"' : '') + '>Faction</button></div><div class="gsw" id="mCol">' + GCOL.map((c, i) => '<button data-col="' + i + '"' + (i ? '' : ' class="on"') + ' style="--gc:' + c + '" aria-label="Colour ' + (i + 1) + '"></button>').join('') + '</div><div class="acts"><button class="btn" data-x="cancel">Cancel</button><button class="btn pri" data-x="ok">Pin to board</button></div>', d => {
+  modal('<h2>Add a group</h2><label class="field"><span>Name</span><input class="inp" id="mName" maxlength="40" autofocus placeholder="The Circus"></label><div class="seg" id="mGk">' + (B.flow ? '<button data-gk="event" class="on">Event</button><button data-gk="flash">Flashback</button>' : '') + '<button data-gk="place"' + (!B.flow && orgK() === 'place' ? ' class="on"' : '') + '>Place</button><button data-gk="faction"' + (!B.flow && orgK() === 'faction' ? ' class="on"' : '') + '>Faction</button></div><div class="gsw" id="mCol">' + GCOL.map((c, i) => '<button data-col="' + i + '"' + (i ? '' : ' class="on"') + ' style="--gc:' + c + '" aria-label="Colour ' + (i + 1) + '"></button>').join('') + '</div><div class="acts"><button class="btn" data-x="cancel">Cancel</button><button class="btn pri" data-x="ok">Pin to board</button></div>', d => {
     let col = Object.values(B.nodes).filter(isGrp).length % GCOL.length, gk = B.flow ? 'event' : orgK(); [...$('mCol').children].forEach((c, i) => c.classList.toggle('on', i === col));
-    const ok = () => { const name = $('mName').value.trim(); if (!name) { $('mName').focus(); return; } const id = uid('c'), p = freeSpot(viewCentre(), takenList()); B.nodes[id] = { id, kind: 'custom', name, sub: '', shape: 'group', col, gk, faction: '', x: B.flow && gk === 'event' ? 1e7 : p.x, y: B.flow && gk === 'event' ? 1e7 : p.y, note: '' }; if (B.flow && gk !== 'event') { flowCalc(); const q = flowSpot(); B.nodes[id].x = q.x; B.nodes[id].y = q.y; } sel = { kind: 'node', id }; closeModal(); commit(); };
+    const ok = () => { const name = $('mName').value.trim(); if (!name) { $('mName').focus(); return; } const id = uid('c'), p = freeSpot(viewCentre(), takenList()); const fb = gk === 'flash'; if (fb) gk = 'event'; B.nodes[id] = { id, kind: 'custom', name, sub: '', shape: 'group', col, gk, faction: '', x: B.flow && gk === 'event' ? 1e7 : p.x, y: B.flow && gk === 'event' ? 1e7 : p.y, note: '' }; if (fb) B.nodes[id].fb = 1; if (B.flow && gk !== 'event') { flowCalc(); const q = flowSpot(); B.nodes[id].x = q.x; B.nodes[id].y = q.y; } sel = { kind: 'node', id }; closeModal(); commit(); };
     d.addEventListener('click', e => { const k = e.target.closest('[data-gk]'); if (k) { gk = k.dataset.gk; [...$('mGk').children].forEach(x => x.classList.toggle('on', x === k)); return; } const c = e.target.closest('[data-col]'); if (c) { col = +c.dataset.col; [...$('mCol').children].forEach((x, i) => x.classList.toggle('on', i === col)); return; } const x = e.target.dataset.x; if (x === 'ok') ok(); else if (x === 'cancel') closeModal(); }); d.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') ok(); });
   });
 });
@@ -1755,7 +1755,7 @@ function sanitizePlan(p) {
       boss: ENT[c.boss] ? c.boss : '', bossText: sStr(c.bossText, 120), reward: sStr(c.reward, 160), lie: sStr(c.lie, 300), trust: sStr(c.trust, 300), notes: sStr(c.notes, 4000), quests: [] };
     (Array.isArray(c.quests) ? c.quests : []).slice(0, 60).forEach(q => {
       if (!q || !q.id) return;
-      ch.quests.push({ id: sStr(q.id, 40), name: sStr(q.name, 100), kind: q.kind === 'side' ? 'side' : 'main', where: sRef(q.where), at: sPt(q.at), ug: !!q.ug, summary: sStr(q.summary, 2000), game: sStr(q.game, 60),
+      ch.quests.push({ id: sStr(q.id, 40), name: sStr(q.name, 100), kind: q.kind === 'side' ? 'side' : 'main', where: sRef(q.where), at: sPt(q.at), ug: !!q.ug, fb: !!q.fb, summary: sStr(q.summary, 2000), game: sStr(q.game, 60),
         steps: (Array.isArray(q.steps) ? q.steps : []).slice(0, 40).map(s => ({ id: sStr(s && s.id || uid('s'), 40), text: sStr(s && s.text, 300), at: sPt(s && s.at) })),
         cast: sIds(q.cast), scenes: (Array.isArray(q.scenes) ? q.scenes : []).slice(0, 30).map(s => ({ n: sStr(s && s.n, 100), how: s && s.how === 'played' ? 'played' : 'cut' })), reward: sStr(q.reward, 160), notes: sStr(q.notes, 4000) });
     });
@@ -1981,7 +1981,7 @@ function questForm(c, q) {
   h += fld('Name', '<input class="stinp" data-qf="name" value="' + esc(q.name) + '" placeholder="Quest name">');
   h += '<div class="strow" style="margin-top:8px">' + seg('kind', [['main', 'Main'], ['side', 'Side']], q.kind) + (q.game ? '<span class="stmuted">In the game: ' + esc(q.game) + '</span>' : '') + '</div>';
   h += fld('Chapter', '<select class="stinp" data-act="moveQ">' + plan().chapters.map((x, i) => '<option value="' + esc(x.id) + '"' + (x === c ? ' selected' : '') + '>Ch ' + (i + 1) + (x.name ? ' · ' + esc(x.name) : '') + '</option>').join('') + '</select>');
-  h += fld('Where', '<div class="strow">' + pickBox('where', p ? 'Change…' : 'Type a place…', p ? p.n : '') + '<button class="stbtn sm" data-act="pickQ">On map</button></div>' + (q.at ? '<div class="stsub">Pinned on the map · <button class="stlink" data-act="unpinQ">unpin</button></div>' : '') + '<label class="stcheck"><input type="checkbox" data-act="ug"' + (qUnder(q) ? ' checked' : '') + (UG_HUBS.has(zoneOfRef(q.where)) ? ' disabled' : '') + '> Underground</label>');
+  h += fld('Where', '<div class="strow">' + pickBox('where', p ? 'Change…' : 'Type a place…', p ? p.n : '') + '<button class="stbtn sm" data-act="pickQ">On map</button></div>' + (q.at ? '<div class="stsub">Pinned on the map · <button class="stlink" data-act="unpinQ">unpin</button></div>' : '') + '<label class="stcheck"><input type="checkbox" data-act="ug"' + (qUnder(q) ? ' checked' : '') + (UG_HUBS.has(zoneOfRef(q.where)) ? ' disabled' : '') + '> Underground</label><label class="stcheck"><input type="checkbox" data-act="fbq"' + (q.fb ? ' checked' : '') + '> Flashback</label>');
   h += questKitForm(c, q);
   h += fld('Summary', '<textarea class="stinp" data-qf="summary" rows="3">' + esc(q.summary) + '</textarea>');
   h += fld('Steps <span class="stmuted">(each can have its own pin)</span>', q.steps.map((s, i) => '<div class="ststep"><b>' + (i + 1) + '</b><input class="stinp" data-step="' + esc(s.id) + '" value="' + esc(s.text) + '"><button class="stbtn sm' + (s.at ? ' on' : '') + '" data-pickstep="' + esc(s.id) + '" title="Place this step on the map">⌖</button><button class="stx" data-delstep="' + esc(s.id) + '">×</button></div>').join('') + '<button class="stadd" data-act="addStep">+ Step</button>');
@@ -2129,6 +2129,7 @@ function bindStory() {
     if (t.dataset.act === 'squad' && c && t.value) { membersOf(t.value).filter(id => ENT[id]).forEach(id => { if (!c.enemies.includes(id)) c.enemies.push(id); }); storySave(); return; }
     if (t.dataset.act === 'moveQ' && fq) { const to = findC(t.value); if (to && to !== fq.c) { fq.c.quests = fq.c.quests.filter(x => x !== fq.q); to.quests.push(fq.q); storySave(); } return; }
     if (t.dataset.act === 'ug' && fq) { fq.q.ug = t.checked; storySave(); return; }
+    if (t.dataset.act === 'fbq' && fq) { fq.q.fb = t.checked; storySave(); return; }
   });
   root.addEventListener('keydown', e => {
     const t = e.target;
@@ -3041,7 +3042,7 @@ function renderWorld() {
       h += '<tr><td class="kwp">' + esc(entName(id)) + '</td>';
       let dead = '';
       C.forEach((c, i) => { const here = FQ.filter(f => f.ci === i && (f.q.cast.includes(id) || f.q.giver === id));
-        h += '<td class="' + (here.length ? 'on' : '') + (dead === 'p' && here.length ? ' bad' : '') + '">' + (dead && !here.length ? '<span class="kwdead">✝' + (dead === 'q' ? '?' : '') + '</span>' : '') + here.map(f => '<span class="kwq' + (f.q.kind === 'side' ? ' side' : '') + '" data-kgo="' + esc(f.q.id) + '" title="' + esc(f.no + ' ' + f.q.name) + '">' + esc(f.q.where ? (placeOf(f.q.where) || {}).short || placeName(f.q.where) : 'no place') + '</span>').join('') + '</td>';
+        h += '<td class="' + (here.length ? 'on' : '') + (dead === 'p' && here.some(f => !f.q.fb) ? ' bad' : '') + '">' + (dead && !here.length ? '<span class="kwdead">✝' + (dead === 'q' ? '?' : '') + '</span>' : '') + here.map(f => '<span class="kwq' + (f.q.kind === 'side' ? ' side' : '') + '" data-kgo="' + esc(f.q.id) + '" title="' + esc(f.no + ' ' + f.q.name) + '">' + esc(f.q.where ? (placeOf(f.q.where) || {}).short || placeName(f.q.where) : 'no place') + '</span>').join('') + '</td>';
         here.forEach(f => { const k = f.q.ends.filter(e => e.kills.includes(id)); if (k.length) dead = k.length === f.q.ends.length ? 'p' : (dead || 'q'); }); });
       h += '</tr>';
     });
@@ -3305,7 +3306,7 @@ function kitChecksMoreE(out, add) {
   const P = kp(), FQ = flatQuests(), E = sceneEdits(), used = new Set();
   FQ.forEach(f => { const q = kq(f.q); kitSceneAuto(q); q.scenes.forEach(s => { if (!s.id) return; used.add(s.id); if (!CUTS[s.id]) add('p', f.no + ' “' + (q.name || 'Untitled') + '”: the scene “' + (s.n || s.id) + '” links to a game cutscene that is gone.', { kind: 'quest', id: q.id }); }); });
   /* a dead character still speaks (on the first-endings path) */
-  FQ.forEach(f => { const q = f.q, lines = [].concat(...q.scenes.filter(s => CUTS[s.id]).map(s => cutLines(s.id, E))); if (!lines.length) return;
+  FQ.forEach(f => { const q = f.q, lines = q.fb ? [] : [].concat(...q.scenes.filter(s => CUTS[s.id]).map(s => cutLines(s.id, E))); if (!lines.length) return;
     const st = simRun(f.ci, null); st.dead.forEach(id => { const l = lines.find(x => whoIs(x.who, id)); if (l) add('p', entName(id) + ' is dead by Ch ' + (f.ci + 1) + ' (an earlier ending kills them) but speaks in ' + f.no + ' “' + (q.name || 'Untitled') + '”: “' + l.text.slice(0, 60) + '”', { kind: 'quest', id: q.id }); }); });
   /* tell-tale words in the spoken lines before a secret's first hint */
   P.clues.forEach(k => { const words = (k.words || '').split(',').map(w => w.trim().toLowerCase()).filter(w => w.length > 2), first = firstCh(k); if (!words.length || !first) return;
@@ -3500,11 +3501,14 @@ function flowSpot() {
   return { x, y };
 }
 function flowRestack(ids) { if (!flowOn()) return; flowCalc(); ids = ids.filter(id => B.nodes[id] && !FLW.inside.has(id) && B.nodes[id].kind !== 'note'); ids.forEach(id => { B.nodes[id].x = 1e7; }); ids.forEach(id => { const p = flowSpot(); B.nodes[id].x = p.x; B.nodes[id].y = p.y; }); }
+/* A FLASHBACK (fb): an event box shown in the order it is told; who is in it may be dead by then, so no ✝? there */
+function flowFb(id) { let n = B.nodes[id], s = 0; while (n && s++ < 40) { if (n.fb) return true; n = FLW && FLW.par[n.id] ? B.nodes[FLW.par[n.id]] : null; } return false; }
+function planFb(n) { const m = /^plan:[^:]+:(.+)$/.exec(n.src || ''), f = m && flatQuests().find(z => z.q.id === m[1]); if (!f || !!f.q.fb === !!n.fb) return; f.q.fb = !!n.fb; storySave(true); }
 /* FOLLOW A CHARACTER: the events a unit is in, in story order; `dead` = it is there after an event where it dies */
 function flowStory(uid0) {
   if (!FLW) return []; const out = [], died = [];
   FLW.order.forEach(ev => { const l = (FLW.items[ev] || []).find(q => q.a === uid0); if (l) { out.push({ ev, l }); if (l.role === 'dies') died.push(ev); } });
-  out.forEach(o => { o.dead = died.some(d => d !== o.ev && FLW.after(d, o.ev)); });
+  out.forEach(o => { o.fb = flowFb(o.ev); o.dead = !o.fb && died.some(d => d !== o.ev && FLW.after(d, o.ev)); });
   return out;
 }
 function flowHTML() {
@@ -3513,7 +3517,7 @@ function flowHTML() {
   fol.forEach(o => { let p = o.ev; while (p) { lit.add(p); p = FLW.par[p]; } });
   FLW.chips.forEach(c => { if (!c.g && ghost[c.id] === undefined) { const st = flowStory(c.id); ghost[c.id] = st.some(o => o.dead) ? new Set(st.filter(o => o.dead).map(o => o.ev)) : null; } });
   Object.entries(FLW.R).sort((a, b) => a[1].depth - b[1].depth).forEach(([id, r]) => { const n = B.nodes[id], m = FLW.M[id], nt = (n.note || '').trim(), can = (FLW.items[id] || []).length || (FLW.kids[id] || []).length;
-    h += '<div class="fcard' + (sid === id ? ' sel' : '') + (pendingSrc === id ? ' src' : '') + (r.depth ? ' inner' : '') + (n.side ? ' side' : '') + (lit && !lit.has(id) ? ' dim' : '') + '" data-fe="' + esc(id) + '" data-anc="' + esc(r.anc.join(' ')) + '" style="left:' + r.x + 'px;top:' + r.y + 'px;width:' + r.w + 'px;height:' + r.h + 'px;--gc:' + gcol(n) + '"><div class="fhead">' + (can ? '<button class="ffold" data-ffold="' + esc(id) + '" aria-label="' + (n.fold ? 'Open' : 'Fold') + '">' + (n.fold ? '\u25b8' : '\u25be') + '</button>' : '') + '<span>' + esc(n.name) + '</span>' + '</div>'
+    h += '<div class="fcard' + (sid === id ? ' sel' : '') + (pendingSrc === id ? ' src' : '') + (r.depth ? ' inner' : '') + (n.side ? ' side' : '') + (n.fb ? ' fb' : '') + (lit && !lit.has(id) ? ' dim' : '') + '" data-fe="' + esc(id) + '" data-anc="' + esc(r.anc.join(' ')) + '" style="left:' + r.x + 'px;top:' + r.y + 'px;width:' + r.w + 'px;height:' + r.h + 'px;--gc:' + gcol(n) + '"><div class="fhead">' + (can ? '<button class="ffold" data-ffold="' + esc(id) + '" aria-label="' + (n.fold ? 'Open' : 'Fold') + '">' + (n.fold ? '\u25b8' : '\u25be') + '</button>' : '') + '<span>' + esc(n.name) + '</span>' + (n.fb ? '<em class="ffb">Flashback</em>' : '') + '</div>'
       + (m.fold ? '<div class="fcount">' + [m.fold.e ? m.fold.e + (m.fold.e === 1 ? ' event' : ' events') : '', m.fold.u ? m.fold.u + (m.fold.u === 1 ? ' unit' : ' units') : ''].filter(Boolean).join(' · ') + '</div>' : nt && m.nl ? '<div class="fnote" style="-webkit-line-clamp:' + m.nl + ';max-height:' + (m.nl * 15 + 5) + 'px">' + esc(nt) + '</div>' : '') + '<div class="handle">' + arrow + '</div></div>'; });
   FLW.chips.forEach(c => { const n = B.nodes[c.id]; if (!n) return; const on = (sid === c.id ? ' sel' : '') + (lit && sid !== c.id ? ' dim' : ''), a = '" data-fn="' + esc(c.id) + '" data-fl="' + esc(c.l.id) + '" data-anc="' + esc(c.anc.join(' ')) + '" style="left:' + c.x + 'px;top:' + c.y + 'px;';
     if (c.g) h += '<div class="fchip fpill' + (gkOf(n) === 'faction' ? ' fac' : '') + on + a + 'width:' + c.w + 'px;--gc:' + gcol(n) + '">' + esc(n.name) + '</div>';
@@ -3656,6 +3660,7 @@ function planBoard(quiet) {
     if (c.boss) tie(unit(c.boss), cid, 'member', 'boss'); (c.enemies || []).forEach(u => { if (u !== c.boss) tie(unit(u), cid, 'member', 'enemy'); });
     let prevQ = null;
     c.quests.forEach(q => { const qid = box('pq_' + q.id, q.name || 'Untitled quest', i % GCOL.length, 'plan:' + c.id + ':' + q.id, q.summary || '', q.kind === 'side');
+      if (q.fb) N[qid].fb = 1; else delete N[qid].fb;
       tie(qid, cid, 'member'); if (q.kind !== 'side') { if (prevQ) tie(prevQ, qid, 'next'); prevQ = qid; }
       const kills = new Set(), joins = new Set(), all = (st, f, u) => st.has(u) && (q.ends || []).every(e => (e[f] || []).includes(u));   // a role only when every ending agrees
  (q.ends || []).forEach(e => { (e.kills || []).forEach(u => kills.add(u)); (e.joins || []).forEach(u => joins.add(u)); });
