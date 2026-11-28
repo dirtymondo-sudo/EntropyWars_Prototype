@@ -7026,6 +7026,42 @@ wings". Both are NEW races, female only, IN as COMING RACES (body + wings + spri
   + `moth_queen_px.png` (128px Sprite AI restyles of a front render). The v1 files (same, rigged in code by bake-winged.py without --rigged,
   when Meshy had no credits) stay on R2 unused. Project files `harpy-moth/` = sources, renders, proof.
 
+## THE HARPY + THE MOTH QUEEN, THE KITS (2026-11-28, thread "Make Harpy and Moth Queen spells")
+mondo 11-28: "start a thread on fable 5.2 to make their spells and choose their animations/vfx". ALL NAMES, NUMBERS AND FINISHERS ARE A
+FIRST PASS for him to rename / rebalance (the plan was posted in the thread; nothing waited on him). Both are in data.js + server.js
+AVAILABLE_RACES (`EW_COMING_RACES` is empty), both FLY (map.js SKY_RACES + ui.js _CODEX_SKY_RACES). No Balance Lab run yet: stats sit on
+the class medians. battle.js block "THE HARPY + THE MOTH QUEEN, THE KITS" (after THE NEW RACES 5).
+- 🪶 **Harpy** (`harpy`, female, assassin, anomaly; wind resist / lightning weak; family `harpy` "Snatcher" + wind, sonic, thievery,
+  apexpredator; finisher Snatched = upUpAndAway staging). RULE SNATCH (`hpSnatch`): every hit she lands on an enemy steals 12 MP for
+  herself (`_hpOnHit`, applyDamageToUnit; a cast row's `hpSteal` says more, kept on `unit._hpCastSteal` for the cast).
+  Kit: Snatch (T1, melee 95, steals 24) · Shriek (T2, Silence 1 within 2, `hpShriekMp: 15` each) | Quill Storm (T2, 3x3 within 4,
+  physical 80, Bleed 2) · Carry Off (T3, _mkCharge range 4, 115, Stagger; `hpCarry`: `_hpBeginCast` notes the square she dives from,
+  `_hpCarry` in finishAction flies her back to it and sets the victim on the free square beside it nearest where it stood; nothing in
+  Clash, on a cube or a static summon, or if she never left her square) · Feeding Frenzy (T4, lifeDrain 165 / 50 %, `hpStarve: { mp:
+  30, mult: 1.5 }` read by `_hpStarveMult` in _spellCritRoll: NOT in the damage forecast).
+- 🌙 **Moth Queen** (`moth queen`, female, caster, alien; psychic resist / fire weak; family `moonmoth` "Moonlight" + insectoid,
+  psychic, light, royalty; finisher Into the Light = intoTheSun staging). RULE DRAWN TO THE LIGHT (`mqDrawn`): her spells leave
+  enemies MOONSTRUCK (STATUS_DEFS `moonstruck`, her id `unit._moonSrcId`, no stacks); a Moonstruck unit whose turn starts is drawn 1
+  square toward her (`_mqDrawn` at the blitz hand-off, `_mqStep`: the longer axis first, the walker's own step rule; not in Clash).
+  Kit: Scale Dust (T1, range 4, 85, Moonstruck 2) · Moth-Eaten (T2, range 3, 100, -1 DEF and -1 M.DEF stage, Moonstruck) | Royal Silk
+  (T2, heal 70 + Protect 1 + Regen 2 + cleanse 1) · Porch Light (T3, `mqPorch: { reach: 5, pull: 3 }`: every Moonstruck enemy within 5
+  is dragged up to 3 squares to her, nearest first, the ones that end beside her Stunned 1; refused with none in reach; the buff
+  branch, `_mqPorch`) · Total Eclipse (T4, radius 2 round her, 150, Blind 1, bonusVsStatus moonstruck ×1.4).
+- THE WING MOVES OF A SPELL (three-renderer.js, beside THE LOOSE WINGS EVERYWHERE): `_WB_ACTS` = named moves of the wings over a
+  length u 0..1 (mantle, scream, buffet, dive, frenzy / dust, flick, wrap, beacon, eclipse), three new channels of the moment besides
+  spread / beat / fold: `fwd` (the wings swing forward round what is in front), `lift` (raised), `shiver` (a fast tremble). A spell's
+  move outranks the slot's plain flare / strike while it runs. `ThreeRenderer.wingAct(uid, name, ms)`; three-vfx-effects.js `_HM_WING`
+  names each spell's move on the cast's windup beat (relayed, so the guest sees it). ANY winged unit on THE BEATS can be given one:
+  add its spell to a table like _HM_WING. A beat row may set `fwd` (0..1) to tame the forward swing for wings that hang.
+- CASTS: THE MESHY CASTS rows (`animClip`, each clip with the setting its other rows use): Zombie_Scream (Shriek),
+  Cheer_with_Both_Hands_Up (Quill Storm, Porch Light), Talk_with_Hands_Open (Scale Dust), Dont_You_Dare (Moth-Eaten),
+  Big_Heart_Gesture (Royal Silk), Magic_Genie (Total Eclipse); Snatch / Carry Off / Feeding Frenzy keep the melee slot.
+- VFX: spells-vfx.md "THE HARPY + THE MOTH QUEEN VFX". CPU: ai.js scores Porch Light by the Moonstruck in reach (window._mqPorchTargets).
+- LEFT OUT ON PURPOSE (no lore invented): home zone / point of entry, residents, rarity, temper, quotes; the biomes + terrain are
+  Claude's picks, marked in data.js. NOT DONE: sound, the AI's read of Snatch / Moonstruck, Feeding Frenzy's bonus in the forecast.
+- Probe: `UNITS="harpy:female,moth queen:female,..." SPELLS=... EARLY=300,650 node playtest_kitfight.js` (it casts a spell round the
+  caster only with somebody in it now).
+
 ## THE MERMAID'S TAIL (2026-11-28)
 mondo 11-28 (inbox `Meshy_AI_mermaid_girl_20261128_texture.glb`, his own Meshy model, unrigged): "the mermaid which is just replacing
 the current model ... I want the mermaid tail to be animated separately from her upper body so she can still have the meshy
@@ -7046,6 +7082,51 @@ animations like how the centaurs do it".
   tail under it on the chain and lifts her so the fluke stands on the floor -> `mermaid_tail_v2.glb`. v1 stays on R2.
 - Any other tailed body (a siren, a naga) can use it: name the chain `ewtail_0..N` under the Hips; nothing else to wire.
 
+## THE DEEP SEA FISH IN PIECES (2026-11-28, thread "Remake the deep sea fish with moving parts")
+mondo 11-28: "i think the deep sea fish and voidweaver would benefit from individually animated parts too, can you make new meshy
+models and pieces for them and custom animations for their spells/abilities". Three looks were shown (project files
+`deep-sea-fish/concepts/sheet_heroes.jpg`); he picked C: an eel body, a gulper jaw, a jellyfish on the lure. The old model had no lure.
+- THE MODEL: Meshy concepts -> image-to-3D of five parts (the head WITHOUT its lower jaw, the lower jaw, the lure jellyfish, the
+  eel tail drawn straight, ONE side fan), put together by project files `deep-sea-fish/tools/assemble.py` (bpy; rerun:
+  `python3 -I assemble.py <models dir> <out.glb>`) into ONE file, `Assets/characters/races/deepseafish/male/deep_sea_fish_v1.glb`
+  (+ `.opt.glb`, in ASSET_MANIFEST; 52,000 triangles, colour pictures only). The old `Meshy_AI_alien_fish_Running.glb` stays on R2.
+  ONE skeleton, 38 joints, every joint's rest turn identity (x = nod, y = yaw, z = roll on any joint): `ewDfBody` > `ewDfHead` >
+  `ewDfJaw` (x > 0 opens; the rest is open 0.23) and `ewDfLure` > `ewsway_c0_0..5` (the stalk) > `ewDfJelly` > `ewDfJellyArms`;
+  `ewDfJaw` > `ewsway_c1_*`, `ewsway_c2_*` (two whip barbels); `ewDfBody` > `ewDfFinL` / `ewDfFinR` and `ewDfTail0..9` (the straight
+  Meshy tail bent along a curve in the script and skinned down the chain; the fluke rides Tail9). The stalk and the barbels are
+  tubes made in the script. A change of the file = a NEW name (v2): R2 files are cached for good.
+- THE RIG: three-renderer.js "THE DEEP SEA FISH IN PIECES", procRig `deepFish` (`_dfBuild`, `_DF_POSES`, clips made by the
+  Abomination's `_abClip`; `_dfLive` = what always lives: the tail's swimming wave, the fans' flutter, the jellyfish's beat, the
+  gulping jaw). idle (6 s), walk (the swim: tail let out and driving, fans swept back, lure streaming), castMelee (the bite: rear,
+  dart, snap), cast (the lure swings out, the jellyfish swells), castSupport (the lure lifted like a lamp), castAOE (one whirl),
+  castUltimate (it rises, the jaw unhinges), hit, death (it rolls onto its side on the floor, jaw open, lure flopped, the
+  jellyfish shrivels; held). THE SWAY swings the stalk and the barbels behind every move (def `sway`: stiffness 3.2, gravity 0.12,
+  wave 0.08). `_dfGlowTick` (the unit loop): the jellyfish's material shines by its own picture and beats; brighter as it swells,
+  out as it shrivels. `ThreeRenderer.dfPose(slot, dur, pose)` adds or replaces a slot.
+- THE SPELLS (data.js `animSlot` + `animStrikeMs` on its two rows; a cast clip is cut at 1.4 s on the board, `_maybeStartModelAnim`,
+  so both are 1.4 s): Lure = `dfLure` (750 ms: the head goes down, the lure swings right out ahead and grows, it jiggles the
+  jellyfish, then backs off reeling with the jaw coming up), Abyss Jaws = `dfJaws` (770 ms: the lure whips back, it coils low, the
+  jaw opens 72 degrees with the head thrown up, it strikes forward, clamps, shakes its catch, gulps). The passive Abyss Eyes has no move.
+- THE EFFECTS (three-vfx-effects.js `_afLure3D`, `_afJaws3D`): a caster that has the bone `ewDfJelly` / `ewDfJaw` IS the
+  anglerfish. Lure: no stand-in fish and no built stalk, the glow and the light's line ride its own jellyfish. Abyss Jaws: no
+  second anglerfish under the victim, only the great teeth. Any other caster of those rows keeps the stand-ins.
+- THE SPRITE: `Assets/characters/races/deepseafish/male/deep_sea_fish_px.png` (Sprite AI restyle of a render, hue set back to
+  teal); mondo's 10-04 `deepseacreature.png` stays on R2.
+- ONLINE (RULE #2): looks only. The clips ride the synced cast and the effects ride the spell intents; nothing new to relay.
+- THE PROBE: `TAG=a ZOOM=6 ACTS=idle,slot:dfLure,slot:dfJaws,sigLure,sigAbyssJaws,death node playtest_fish.js` (`slot:<clip>` plays
+  a clip straight on the live fish; a real cast starts seconds late on the cloud's software GPU: `MARKS=2500,3200,3900`;
+  `GPU=webgpu` with `EW_PROBE_HEADFUL=1 EW_PROBE_GL=webgpu xvfb-run -a`). Its vision is 2: the probe stands the foe 2 squares off.
+- NOT DONE: no new sound; the eyes do not move (they are part of the head); the finisher (The Lure, the Bloom's staging) is as it was;
+  rules and numbers untouched. Meshy: 16 pictures + 5 models. Sources, scripts, concepts: project files `deep-sea-fish/`.
+- v2, THE SERPENT TAIL (same day, mondo: "that tail is not working, clipping inside its jaw and not connected properly. cant you
+  make it not curl up like that? make it more serpent like"): the same five parts, `assemble.py` changed, no new Meshy spend. The
+  tail no longer hooks down and forward under the jaw: it trails BACK and down behind the head in one long S (`TAIL_HEAD`, never
+  past 72 degrees from straight back; 2.45 m, was 1.75) and ends lifting off the floor. THE NECK: the tail now starts INSIDE the
+  skull (`T0` at the head's widest, its open end hidden there) and is as wide as the skull where it comes out (`fatx` / `fatz`),
+  so there is no ring and no gap behind the head. The whole fish stands 0.42 m forward (`BACK`) so the square's middle is under
+  its body. File `deep_sea_fish_v2.glb` (+ `.opt.glb`; v1 stays on R2; manifest rows added BY HAND, `--merge --prefix` drops the
+  folder's other rows). The rig: a tail joint's x < 0 now hooks it down under the fish, x > 0 lifts it out behind; `_dfLive`'s
+  wave is a serpent's (bigger, 0.14 of a turn a joint, a little up and down with the side to side); the casts' `curl` values retuned.
 ## THE OCTOPUS GIRL (2026-11-28, mondo: "the octopus girl with her tentacles separately moving")
 - A NEW race, `'octopus girl'` (female only), from mondo's own Meshy model (R2 `dirtymondo` inbox/Meshy_AI_Octopus_girl_20261128_texture_remesh_tri.glb).
   Her tentacles are her HAIR (she has legs). Meshy rigged her (1.7 m); `bake-writhe.py --hair --locks 1 --cols 16 --min 0.06 --smooth 24` hangs one
@@ -7149,3 +7230,13 @@ blue / purple ("nettle 2"), and the blue jelly woman ("female 1").
 - THE PROBE: `TAG=a SHOTS=2 GAP=1200 ZOOM=7 FLAGS=__pgTilt=72,__pgDy=-0.6 ACTS=idle,raceJellyBloom node playtest_jelly.js` (MODEL=<url>
   swaps the male's file, `FLAGS=__pgGender=female` plays her, `TRACE=5000` = no pictures, the bell / body sampled every 50 ms).
 - Sources: project files `jellyfish-redesign/` (gen.py = the concepts and the part pictures, model.py, models/).
+- **THE COATS (same day, mondo 13:13Z):** "let's ditch the female one and have the lions mane and sea nettle be variations for the
+  jellyfish, while the deep sea crown can be a variation of the jellyfish UFO. Can we also make the jellyfish UFO bigger? It seems small".
+  Done the Bear's way (a second look = the race's FEMALE side, data.js RACE_PROFILES `coats` + `labelMale` / `labelFemale`):
+  `jellyfish` = Lion's Mane (male side) + Sea Nettle (female side, `jellyfish_nettle_v2.glb`), same spells, both procRig `jellyBody`;
+  `jellyfish ufo` = the UFO (male side, heightRatio 1.1 -> 1.5) + Deep Sea Crown (female side, `jellyfish_crown_v2.glb`, jellyBody,
+  heightRatio 1.3; RACE_SPRITE_GENDERS now `both`). The crown plays the UFO's kit on jellyBody's cast clips (no claws of its own).
+  The blue woman (`female/Meshy_AI_jellyfish_f_v2_Running.glb`) is unwired, on R2. New 128 px sprites (Sprite AI restyles of the
+  models' renders; say the colours in the prompt, a bare restyle turned the mane blue and the nettle orange):
+  `male/jellyfish_mane_px.png` (the race's sprite; his 10-04 `character_sprites/jellyfish.png` stays on R2), `jellyfish_nettle_px.png`,
+  `jellyfish_crown_px.png` (both in `_NEW_FEMALE_SPRITES`). Probe: `FLAGS=__pgRace=jellyfish ufo,__pgGender=female`.
