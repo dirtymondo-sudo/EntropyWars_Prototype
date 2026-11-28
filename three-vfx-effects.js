@@ -56208,7 +56208,6 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         if (!_ocV1) { _ocV1 = new THREE.Vector3(); _ocV2 = new THREE.Vector3(); _ocV3 = new THREE.Vector3(); _ocV4 = new THREE.Vector3(); }
         var T = { mesh: mesh, mat: mat, tip: new THREE.Vector3(), N: N };
         T.draw = function (P, np, k, swell) {
-            if (window.__ocDbg && !T._dbg && k > 0.3) { T._dbg = 1; var _pp = mesh.parent, _ch = []; while (_pp) { _ch.push((_pp.type || '?') + ':' + (_pp.visible ? 1 : 0)); _pp = _pp.parent; } console.log('[VFX] octo draw', k.toFixed(2), np, JSON.stringify(P[0]), JSON.stringify(P[np - 1]), _ch.join('>'), mat.opacity, mat.visible); }
             if (!(k > 0.02) || np < 2) { mesh.visible = false; return; }
             mesh.visible = true;
             for (var i = 0; i <= N; i++) {
@@ -56280,11 +56279,10 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     _PZ_SIGS.ocLash = function (p) {
         var X = _ocCtx(p); if (!X) return;
         var ts = X.ts, tents = [], P = _ocPts();
-        if (window.__ocDbg) console.log('[VFX] octo lash', JSON.stringify({ ts: ts, A: X.A, hT: X.hT, ln: X.ln, gp: X.F.g.position, seat: X.seat }));
         for (var i = 0; i < 3; i++) tents.push({ T: _ocTent(X.F.g, ts, { r0: ts * 0.04, r1: ts * 0.008 }), t0: i * 85, hit: false, fl: null, y: X.hT * (0.78 - 0.2 * i), sd: (i - 1) });
-        return _sigRunOwned(X.F.g, 760, function (el) {
+        return _sigRunOwned(X.F.g, 920, function (el) {
             for (var i = 0; i < tents.length; i++) {
-                var K = tents[i], e = el - K.t0, out = _sigEaseOutCubic(_sigClamp01(e / 90)), back = _sigEaseInCubic(_sigClamp01((e - 230) / 230));
+                var K = tents[i], e = el - K.t0, out = _sigEaseOutCubic(_sigClamp01(e / 90)), back = _sigEaseInCubic(_sigClamp01((e - 330) / 300));
                 X.B.set(0, 0, 0);
                 var np = _ocPath(P, X.A, X.B, { arc: 0.1 + 0.05 * i, side: K.sd * 0.16, y0: K.y, ex: K.sd * ts * 0.1, wig: ts * 0.1 * (1 - _sigClamp01(e / 300)), wigT: el * 0.03 + i * 2 });
                 K.T.draw(P, np, e > 0 ? out * (1 - back) : 0);
@@ -56322,19 +56320,19 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     EFFECTS['ocSuckerPunch_impact'] = _pzDef('ocPunch', { layers: [] });
     _PZ_SIGS.ocPunch = function (p) {
         var X = _ocCtx(p); if (!X) return;
-        var ts = X.ts, P = _ocPts(), arm = _ocTent(X.F.g, ts, { r0: ts * 0.075, r1: ts * 0.06, segs: 18, rep: 8 });
-        var fist = _pzMesh(new THREE.SphereGeometry(ts * 0.13, 12, 10), _finBasic(_OC.skin, { opacity: 1 }), X.F.g); fist.visible = false; try { _finShade(fist); } catch (e) {}
+        var ts = X.ts, P = _ocPts(), arm = _ocTent(X.F.g, ts, { r0: ts * 0.06, r1: ts * 0.045, segs: 18, rep: 8 });
+        var fist = _pzMesh(new THREE.SphereGeometry(ts * 0.1, 12, 10), _finBasic(_OC.skin, { opacity: 1 }), X.F.g); fist.visible = false; try { _finShade(fist); } catch (e) {}
         var knu = []; for (var i = 0; i < 4; i++) { var s = _pzMesh(new THREE.CircleGeometry(ts * 0.035, 10), _finBasic(_OC.belly, { opacity: 1, side: THREE.DoubleSide }), fist); knu.push(s); }
-        var star = _pzSpr(X.seat, ts * 1.2, X.F.g), hit = false;
-        return _sigRunOwned(X.F.g, 700, function (el) {
-            var out = _sigClamp01(el / 80), back = _sigEaseInCubic(_sigClamp01((el - 230) / 300)), k = out * out * (1 - back);
+        var star = _pzSpr(X.seat, ts * 0.8, X.F.g), hit = false;
+        return _sigRunOwned(X.F.g, 980, function (el) {
+            var out = _sigClamp01(el / 80), back = _sigEaseInCubic(_sigClamp01((el - 380) / 380)), k = out * out * (1 - back);
             X.B.set(0, 0, 0);
-            var np = _ocPath(P, X.A, X.B, { arc: 0.02, y0: X.hT * 0.62, wig: ts * 0.02 * back, wigT: el * 0.05 });
+            var np = _ocPath(P, X.A, X.B, { arc: 0.1, side: 0.12 * (1 - out * out), y0: X.hT * 0.62, wig: ts * 0.05 * back, wigT: el * 0.05 });
             arm.draw(P, np, k);
             fist.visible = k > 0.03; fist.position.copy(arm.tip); fist.scale.setScalar(k > 0.9 && el < 260 ? 1.25 : 1);
             var fx = X.B.x - X.A.x, fz = X.B.z - X.A.z, fl = Math.max(1e-3, Math.hypot(fx, fz));
-            for (var i = 0; i < knu.length; i++) { knu[i].position.set((fx / fl) * ts * 0.125 + (-fz / fl) * (i - 1.5) * ts * 0.05, ts * 0.02, (fz / fl) * ts * 0.125 + (fx / fl) * (i - 1.5) * ts * 0.05); knu[i].lookAt(knu[i].position.x * 9 + fist.position.x + X.F.g.position.x, fist.position.y + X.F.g.position.y, knu[i].position.z * 9 + fist.position.z + X.F.g.position.z); }
-            star.position.set(0, X.hT * 0.62, 0); star.material.opacity = 0.95 * _pzEnv(el, 78, 95, 150, 330);
+            for (var i = 0; i < knu.length; i++) { knu[i].position.set((fx / fl) * ts * 0.096 + (-fz / fl) * (i - 1.5) * ts * 0.04, ts * 0.02, (fz / fl) * ts * 0.096 + (fx / fl) * (i - 1.5) * ts * 0.04); knu[i].lookAt(knu[i].position.x * 9 + fist.position.x + X.F.g.position.x, fist.position.y + X.F.g.position.y, knu[i].position.z * 9 + fist.position.z + X.F.g.position.z); }
+            star.position.set(0, X.hT * 0.62, 0); star.material.opacity = 0.95 * _pzEnv(el, 78, 95, 170, 380);
             if (!hit && el >= 80) {
                 hit = true; _ocCue('punch'); _ocDrops(X, star.position, 7);
                 if (!_suppressed()) { try { _sigShake('normal'); } catch (e) {} }
@@ -56366,9 +56364,9 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
        times (the coils tighten, a ring in the seat colour beats); what she drinks runs back to her as lilac motes; they let go ── */
     EFFECTS['ocEmbrace_impact'] = _pzDef('ocEmbrace', { layers: [] });
     _PZ_SIGS.ocEmbrace = function (p) {
-        var X = _ocCtx(p); if (window.__ocDbg) console.log('[VFX] octo embrace ctx', !!X, _ocOff(), _pzSeen(p.tx, p.ty), _sigActive); if (!X) return;
+        var X = _ocCtx(p); if (!X) return;
         var ts = X.ts, P = _ocPts(), arms = [], base = Math.atan2(X.A.z, X.A.x);
-        for (var i = 0; i < 8; i++) arms.push({ T: _ocTent(X.F.g, ts, { r0: ts * 0.036, r1: ts * 0.008, segs: 26, rep: 9 }), t0: i * 28, sd: (i - 3.5) / 3.5, y: X.hT * (0.14 + 0.095 * i), a0: base + (i % 2 ? 1 : -1) * (0.7 + i * 0.25), dir: i % 2 ? 1 : -1 });
+        for (var i = 0; i < 6; i++) arms.push({ T: _ocTent(X.F.g, ts, { r0: ts * 0.046, r1: ts * 0.012, segs: 26, rep: 9 }), t0: i * 36, sd: (i - 2.5) / 2.5, y: X.hT * (0.12 + 0.12 * i), a0: base + (i % 2 ? 1 : -1) * (0.7 + i * 0.25), dir: i % 2 ? 1 : -1 });
         var ring = _pzMesh(new THREE.TorusGeometry(ts * 0.3, ts * 0.022, 6, 32), _pzGlow(X.seat), X.F.g, 0, X.hT * 0.5, 0); ring.rotation.x = Math.PI / 2;
         var pulses = 0, lastMote = 0;
         return _sigRunOwned(X.F.g, 1650, function (el) {
@@ -56376,7 +56374,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             X.B.set(0, 0, 0);
             for (var i = 0; i < arms.length; i++) {
                 var K = arms[i], e = el - K.t0, out = _sigEaseOutCubic(_sigClamp01(e / 300)), back = _sigEaseInCubic(_sigClamp01((el - 1250) / 300));
-                var np = _ocPath(P, X.A, X.B, { arc: 0.1 + 0.12 * Math.abs(K.sd), side: K.sd * 0.42, turns: 1.15 * K.dir, rb: ts * (0.24 - 0.07 * sq), y0: K.y, y1: K.y + X.hT * 0.1, a0: K.a0, wig: ts * 0.035, wigT: el * 0.012 + i });
+                var np = _ocPath(P, X.A, X.B, { arc: 0.1 + 0.12 * Math.abs(K.sd), side: K.sd * 0.2, turns: 1.15 * K.dir, rb: ts * (0.24 - 0.07 * sq), y0: K.y, y1: K.y + X.hT * 0.1, a0: K.a0, wig: ts * 0.035, wigT: el * 0.012 + i });
                 K.T.draw(P, np, e > 0 ? out * (1 - back) : 0, 1 + 0.25 * sq);
             }
             ring.scale.setScalar(1 - 0.25 * sq); ring.material.opacity = (0.35 + 0.5 * sq) * _pzEnv(el, 300, 420, 1170, 1300);
