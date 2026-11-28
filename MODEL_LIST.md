@@ -26,7 +26,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
 | Meshy AI | no | 1374 |
-| Meshy AI, reworked by Claude | no | 21 |
+| Meshy AI, reworked by Claude | no | 22 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 107 |
 | Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 14 |
@@ -244,6 +244,7 @@ Every race in the game. "creator look also baked" = a character-creator build of
 | robot (female) | `Assets/characters/races/robot/female/Meshy_AI_robot_f2_Running.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | samurai slug | `Assets/characters/races/samurai_slug/male/Meshy_AI_samurai_slug_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API (THE NEW RACES 2, mondo 2026-11-17 picks from the zone characters; concepts + models in project files new-races-2/; the Boltzmann Brain is unrigged) |
 | santa clause — creator look also baked | `Assets/characters/races/santaclause/Meshy_AI_Santa_Clause_biped_Character_output.glb` | Meshy AI | Meshy AI rigged character (mondo) |
+| saturn | `Assets/characters/races/saturn/male/saturn.glb` | Meshy AI, reworked by Claude | Made 2026-11-28 on mondo's order (a black cube with Saturn's rings and moons, Janus the biggest moon; the rings a red-orange accretion disk) and put together by Claude in Blender (project files saturn-boss/tools/assemble.py): the cube (six plates, edge lines, a core) and the four disk bands are shapes made in the script, textured by Meshy's retexture (saturn-boss/retex.py; the disk's bands then coloured by a heat ramp); the four ball moons are shapes made in the script wearing whole-surface maps painted on Meshy (text to image, saturn-boss/gen.py t_*) with relief worked out from the picture; the Janus moon is ONE Meshy image-to-3D face model (p_half) stood back to back with itself. Every part a named node with its pivot (no bones); three-renderer.js SATURN moves them |
 | scarecrow | `Assets/characters/races/scarecrow/male/Meshy_AI_scarecrow_biped_Character_output.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | seraphim | `Assets/characters/races/seraphim/Meshy_AI_a_circular_ring_of_ey_1026083741_texture.glb` | Meshy AI | Meshy AI (mondo) |
 | seraphim (female) | `Assets/characters/races/seraphim/Meshy_AI_a_circular_ring_of_ey_1026083741_texture.glb` | Meshy AI | Meshy AI (mondo) |

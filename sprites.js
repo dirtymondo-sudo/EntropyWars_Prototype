@@ -161,6 +161,7 @@ const EW_ASSET_MOVES = [
   ['Assets/Sprites/Races/monster_truck/', 'Assets/characters/races/monster_truck/'],   // 2026-11-27 THE NEW CHARACTERS
   ['Assets/Sprites/Races/nutcracker/', 'Assets/characters/races/nutcracker/'],
   ['Assets/Sprites/Races/janus/', 'Assets/characters/races/janus/'],   // 2026-11-28 THE GOD OF DOORS
+  ['Assets/Sprites/Races/saturn/', 'Assets/characters/races/saturn/'],   // 2026-11-28 SATURN
   ['Assets/Sprites/Races/snowman/', 'Assets/characters/races/snowman/'],   // 2026-11-27 THE SNOWMAN   // 2026-11-27 THE NEW CHARACTERS
   ['Assets/Sprites/Races/octopus_girl/', 'Assets/characters/races/octopus_girl/'],   // 2026-11-28 THE OCTOPUS GIRL
   ['Assets/Sprites/Races/leopard_girl/', 'Assets/characters/races/leopard_girl/'],   // 2026-11-27 THE NEW CHARACTERS
@@ -633,6 +634,7 @@ const RACE_SPRITE_GENDERS = {
   'cheerleader': 'female',   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD
   'monster truck': 'male',   // 2026-11-27 THE NEW CHARACTERS (one truck; the model def sits under male)
   'janus': 'male',   // 2026-11-28 THE GOD OF DOORS (one god; the model def sits under male)
+  'saturn': 'male',   // 2026-11-28 SATURN (one god; the model def sits under male)
   'snowman': 'male',   // 2026-11-27 THE SNOWMAN (one snowman; the model def sits under male)
   'octopus girl': 'female',   // 2026-11-28 THE OCTOPUS GIRL
   'nutcracker': 'male',   // 2026-11-27 THE NEW CHARACTERS
@@ -833,6 +835,7 @@ const _CHARACTER_SPRITES = {
   'cheerleader': `${_S}/Races/cheerleader/female/cheerleader_px.png`,   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD — 128x128 pixel sprite (Sprite AI restyle of her Meshy concept)
   'monster truck': `${_S}/Races/monster_truck/male/monster_truck_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)
   'janus': `${_S}/Races/janus/male/janus_px.png`,   // 2026-11-28 THE GOD OF DOORS — 128x128 sprite (a render of his model)
+  'saturn': `${_S}/Races/saturn/male/saturn_px.png`,   // 2026-11-28 SATURN — 128x128 sprite (a render of his model)
   'snowman': `${_S}/Races/snowman/male/snowman_px.png`,   // 2026-11-27 THE SNOWMAN — 128x128 pixel sprite (Sprite AI restyle of a render of its model)
   'octopus girl': `${_S}/Races/octopus_girl/female/octopus_girl_px.png`,   // 2026-11-28 THE OCTOPUS GIRL — 128x128 pixel sprite (Sprite AI restyle of a render of her model)
   'nutcracker': `${_S}/Races/nutcracker/male/nutcracker_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)
@@ -2997,6 +3000,16 @@ const RACE_MODELS_3D = {
      three-renderer.js _JN_NODES. Front +Z, floor y 0, 3.64 m tall. */
   'janus': {
     male: { model: 'https://cdn.entropywars.net/Assets/characters/races/janus/male/janus.glb', clips: {}, procRig: 'doorGod', heightRatio: 1.9, yawOffset: 0, basicAttackKind: 'physical',
+      moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1 },
+  },
+  /* 🪐 SATURN (2026-11-28, thread "Design the Saturn boss"; mondo: "a large black cube with saturn's rings and a few moon, with one moon
+     being janus, made of two faces smushed back to back in a moon shape"; the rings "more red/orange like a black hole accretion
+     disk"; "janus ... the biggest moon"): no bones; procRig 'saturnCube' (three-renderer.js SATURN) moves its named parts. One GLB of
+     28 nodes put together by project files saturn-boss/tools/assemble.py: the cube (six plates, the edge lines, a core) and the
+     four bands of the disk made in the script and textured by Meshy's retexture, four ball moons wearing surface maps painted on
+     Meshy, and the Janus moon = ONE Meshy face model stood back to back with itself. Front +Z; the cube's centre 2.05 m up. */
+  'saturn': {
+    male: { model: 'https://cdn.entropywars.net/Assets/characters/races/saturn/male/saturn.glb', clips: {}, procRig: 'saturnCube', heightRatio: 2.1, yawOffset: 0, basicAttackKind: 'magic',
       moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1 },
   },
   'snowman': {
@@ -8036,6 +8049,7 @@ const RACE_SPRITES = {
   'cheerleader': `${_S}/Races/cheerleader/female/cheerleader_px.png`,   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD — 128x128 pixel sprite (Sprite AI restyle of her Meshy concept)
   'monster truck': `${_S}/Races/monster_truck/male/monster_truck_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)
   'janus': `${_S}/Races/janus/male/janus_px.png`,   // 2026-11-28 THE GOD OF DOORS — 128x128 sprite (a render of his model)
+  'saturn': `${_S}/Races/saturn/male/saturn_px.png`,   // 2026-11-28 SATURN — 128x128 sprite (a render of his model)
   'snowman': `${_S}/Races/snowman/male/snowman_px.png`,   // 2026-11-27 THE SNOWMAN — 128x128 pixel sprite (Sprite AI restyle of a render of its model)
   'octopus girl': `${_S}/Races/octopus_girl/female/octopus_girl_px.png`,   // 2026-11-28 THE OCTOPUS GIRL — 128x128 pixel sprite (Sprite AI restyle of a render of her model)
   'nutcracker': `${_S}/Races/nutcracker/male/nutcracker_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)
