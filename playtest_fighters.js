@@ -33,7 +33,9 @@ const PLAN = {
   const errs = [];
   page.on('console', m => { const t = m.text(); if (/\[VFX\]/.test(t) || (m.type() === 'error' && !/Raycaster|Failed to load resource|ERR_/.test(t))) { console.log('CON', t.slice(0, 300)); errs.push(t.slice(0, 200)); } });
   page.on('pageerror', e => { console.log('PAGEERR', e.message.split('\n')[0].slice(0, 240)); errs.push('PAGEERR ' + e.message.slice(0, 200)); });
-  await page.clock.install();
+  const SLOW = +process.env.SLOW || 0;   // SLOW=0.1: no Playwright clock (WebGPU never presents on it); the page's own clock runs at a tenth and frames are held for the picture
+  if (!SLOW) await page.clock.install();
+  else { const ck = { install: async () => {}, resume: async () => {}, pauseAt: async () => {}, runFor: async (ms) => sleep(ms / SLOW) }; Object.defineProperty(page, 'clock', { value: ck }); }
   await page.goto('http://localhost:' + PORT + '/' + (process.env.QUERY || ''), { waitUntil: 'load', timeout: 120000 });
   for (let i = 0; i < 120; i++) { if (await page.evaluate(() => typeof window._goToVsCpu === 'function' && !!window.GAME).catch(() => false)) break; await sleep(1000); }
   await sleep(4000);
@@ -42,14 +44,15 @@ const PLAN = {
   await page.evaluate(() => { window.EW_DISABLE_INTRO_CINE = true; });
   await page.evaluate(() => window._goToVsCpu());
   await sleep(2500);
-  console.log('launch', await page.evaluate((id) => {
+  const LAUNCH = (id) => {
     try {
       const mi = id ? MS_MAP_LIST.findIndex(x => x.modeId === id || x.id === id) : -1; if (mi >= 0) _msSelectedMap = mi;
       const gi = MS_GAME_MODES.findIndex(x => x.id === 'tdm'); if (gi >= 0) _msSelectedGM = gi;
       if (typeof window._msConfirm === 'function') { window._msConfirm(); return 'confirm map ' + mi; }
     } catch (e) { return 'err:' + e.message; }
     return 'none';
-  }, MAP));
+  };
+  console.log('launch', await page.evaluate(LAUNCH, MAP));
   await sleep(2500);
   const START = () => { const st = GAME.state; try { window.applyPartyBuild(false); } catch (e) {}
     st.partyMeta[1] = st.partyMeta[1] || [];
@@ -58,7 +61,7 @@ const PLAN = {
   await page.evaluate(([r, g]) => { window.__ftRace = r; window.__ftGender = g; }, [RACE, GENDER]);
   console.log('start', await page.evaluate(START));
   for (let i = 0; i < 60; i++) { if (await page.evaluate(() => window.GAME?.state?.phase) === 'battle') break; await sleep(1000); }
-  { let ok = 0; for (let i = 0; i < 90 && ok < 5; i++) { await sleep(1000); const ph = await page.evaluate(() => GAME.state.phase); if (ph === 'battle') ok++; else { ok = 0; if (i % 8 === 7) { console.log('restart (phase ' + ph + ')'); await page.evaluate(START); } } } }
+  { let ok = 0; for (let i = 0; i < 90 && ok < 5; i++) { await sleep(1000); const ph = await page.evaluate(() => GAME.state.phase); if (ph === 'battle') ok++; else { ok = 0; if (i % 8 === 7) { console.log('restart (phase ' + ph + ')'); console.log('relaunch', await page.evaluate(LAUNCH, MAP).catch(e => e.message)); await sleep(2000); await page.evaluate(START); } } } }
   await page.evaluate(() => { window.GAME.state.controllers = { 1: 'local', 2: 'local' }; });
   const LOADING = () => { const vis = e => e && e.offsetParent && getComputedStyle(e).opacity > 0.1; return [...document.querySelectorAll('.ls-status, .ls-hint')].some(vis) || [...document.querySelectorAll('div,span')].some(e => e.childElementCount === 0 && /TAP TO SKIP/.test(e.textContent) && vis(e)); };
   for (let i = 0; i < 480; i++) { if (!(await page.evaluate(LOADING).catch(() => true))) break; if (i % 30 === 0) console.log('loading…'); await sleep(1000); }
@@ -112,6 +115,8 @@ const PLAN = {
   const hideUi = () => page.evaluate(() => { [...document.body.children].forEach(e => { if (e.tagName !== 'CANVAS' && !e.querySelector('canvas') && e.id !== 'ft-keep') e.style.visibility = 'hidden'; }); [...document.querySelectorAll('div,section,aside')].filter(e => !e.querySelector('canvas') && e.getBoundingClientRect().width > 0 && getComputedStyle(e).position === 'fixed').forEach(e => { e.style.visibility = 'hidden'; }); });
   /* THE FIGHTERS' SPELL POLISH: every prop of the pass streamed before the first cast (a first cast with a file still on its way draws nothing) */
   for (let i = 0; i < 90; i++) { const w = await page.evaluate(() => typeof window.EW_FT_WARM === 'function' ? window.EW_FT_WARM() : true).catch(() => false); if (w) { console.log('props ready after', i, 's'); break; } await sleep(1000); if (i === 89) console.log('props NOT ready'); }
+  /* pause the page clock a moment ahead of ITS own time (a clock that ran fast is ahead of node's; Playwright refuses the past) */
+  const PAUSE = async () => { for (let k = 1; k <= 12; k++) { try { await page.clock.pauseAt(new Date((await page.evaluate(() => Date.now())) + 1000 * k * k)); return; } catch (e) { if (k === 12) console.log('  pause failed', String(e.message).slice(0, 80)); } } };
   const rows = [];
   for (const act of ACTS) {
     const sp0 = await page.evaluate((a) => { const s = SPELL_BY_ID[a]; return s ? { range: s.range || 0, name: s.name } : null; }, act);
@@ -120,7 +125,8 @@ const PLAN = {
     await page.clock.resume();
     console.log(await page.evaluate(STAGE, [gap])); await sleep(3500);
     const L0 = await page.evaluate(() => GAME.state.logEntries.length);
-    await page.clock.pauseAt(new Date(Date.now() + 1000));
+    if (SLOW) await page.evaluate((k) => { if (window.__ftSlow) return; window.__ftSlow = 1; const raw = performance.now.bind(performance); let lr = raw(), v = lr; performance.now = function () { const r = raw(); if (!window.__ewHold) v += (r - lr) * k; lr = r; return v; }; }, SLOW);
+    await PAUSE();
     try { await page.clock.runFor(100); } catch (e) {}
     /* GUEST=1: record what fire() is handed during the cast, cut to the keys online.js relays (the guest's copy) */
     if (process.env.GUEST) await page.evaluate(() => { if (!window.__ftWrap) { window.__ftWrap = 1; const o = VFX3D.fire; const K = ['tx', 'ty', 'tz', 'sx', 'sy', 'fromX', 'fromY', 'dx', 'dy', 'range', 'spellType', 'casterX', 'casterY', 'aoeRadius', 'cx', 'cy', 'toX', 'toY', 'fromZ', 'toZ', 'flyMs', 'headGlow', 'hideGunRig', 'ax', 'ay', 'staggerMs', 'includePrimary', 'weight', 'archetype', 'dimMs', 'holdMs', 'fx', 'anchor', 'scale', 'tint', 'durMs', 'glowKey', 'glowHostile', 'glowStagger', 'mark', 'uid', 'owner'];
@@ -140,7 +146,9 @@ const PLAN = {
       const info = await page.evaluate(READ).catch(e => ({ err: e.message }));
       const v = await page.evaluate(VIEW, [CAMYAW, CAMDIST, plan[0] === 'self' ? 0.6 : gap, plan[0] === 'self' ? 0.25 : 0.5]).catch(e => 'view threw ' + e.message);
       await hideUi(); const f = `${OUT}/${TAG}_${act}_${String(m).padStart(4, '0')}.png`;
+      if (SLOW) await page.evaluate(() => { window.__ewHold = true; });
       try { await page.screenshot({ path: f, timeout: 30000 }); files.push(f); } catch (e) { console.log('  shot fail', String(e.message).slice(0, 80)); }
+      if (SLOW) await page.evaluate(() => { if (window.__ewRelease) window.__ewRelease(); else window.__ewHold = false; });
       console.log('SHOT', act, m, v, JSON.stringify(info)); rows.push([act, m, info]);
     }
     for (let i = 0; i < 30; i++) { try { await page.clock.runFor(100); } catch (e) {} }
@@ -152,7 +160,7 @@ const PLAN = {
       const mine = rec.filter(e => e[2] === act);
       console.log('GUEST beats', act, JSON.stringify(mine.map(e => [Math.round(e[0]), e[1]])));
       await page.clock.resume(); console.log(await page.evaluate(STAGE, [gap])); await sleep(2500);
-      await page.clock.pauseAt(new Date(Date.now() + 1000)); try { await page.clock.runFor(100); } catch (e) {}
+      await PAUSE(); try { await page.clock.runFor(100); } catch (e) {}
       await page.evaluate((m) => { window.__ftT0 = performance.now(); window.__ftReplaying = 1; m.forEach(e => setTimeout(() => { try { VFX3D.fire(e[1], e[2], e[3]); } catch (x) {} }, e[0])); }, mine);
       let gn = 0; const gfiles = [];
       for (const m of (MX[act] || MARKS)) {
