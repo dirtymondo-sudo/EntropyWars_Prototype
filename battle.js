@@ -7189,6 +7189,7 @@
             if (spell && spell._diceMult > 0 && dmg > 0) dmg = Math.max(1, Math.round(dmg * spell._diceMult));
             if (unit && unit.race === 'jellyfish ufo' && dmg > 0) dmg = Math.max(1, Math.round(dmg * _crChargeMult(unit, spell)));   // ⚡ BIOELECTRIC CHARGE
             if (spell && spell.perCowedStack > 0 && dmg > 0) dmg = Math.max(1, Math.round(dmg * _dcStackMult(spell, target)));   // 🐉 KNEEL: +40% a Cowed stack
+            if (spell && spell.perSuckerStack > 0 && dmg > 0) dmg = Math.max(1, Math.round(dmg * _ocStackMult(unit, spell, target)));   // 🐙 EIGHT-ARMED EMBRACE: +25% a Sucker
             if (spell && spell.hpStarve && dmg > 0) dmg = Math.max(1, Math.round(dmg * _hpStarveMult(spell, target)));   // 🪶 FEEDING FRENZY: a starved target
             if (unit && unit._lgAmbush && dmg > 0 && _lgAmbushCrit(unit, target)) {   // 🐆 ROSETTES: the first hit from hiding
                 unit._matchCrits = (unit._matchCrits || 0) + 1;
@@ -10204,6 +10205,7 @@
             if (stat === 'def' && unit.race === 'monk' && (unit.stillness | 0) > 0) stages += Math.min(3, unit.stillness | 0);   // 📿 THE STILLNESS
             if (unit.race === 'rat' && unit.appearance && unit.appearance.form === 'king') { if (stat === 'atk') stages += 2; else if (stat === 'def') stages += 1; }   // 👑 THE RAT KING: the crown's stages
             if ((unit._cowed | 0) > 0) stages += _dcCowedStages(unit, stat);   // 🐉 DOMINION: -1 ATK a Cowed stack
+            if ((unit._sucker | 0) > 0) stages += _ocSuckerStages(unit, stat);   // 🐙 SUCKERS: -1 SPD a Sucker
             return stages;
         }
 
@@ -16836,6 +16838,60 @@
             else if (unit.race === 'flower girl') _fgAfterCast(unit, spell);
         }
         window._lgRoundEnd = _lgRoundEnd; window._dcDominion = _dcDominion;   // (a probe can run them)
+
+        /* ═══ THE OCTOPUS GIRL (2026-11-28, thread "Make Octopus Girl spells and VFX"; mondo: "give her spells and animations and vfx
+           and stuff") ═══ One rule, SUCKERS (ocSuckers), host-side like THE NEW RACES 5: a status with a plain stack on the unit
+           (_sucker 1-3 + _suckerSrcId, an id: RULE #2), so the guest mirrors it through the state sync; the float rides
+           showFloatingTextForUnit's relay and the looks _sigVfxGeom (fireGeometry is relayed).
+           - Every hit of hers on an enemy (a spell, her basic attack; not a DoT, not an echo, not the killing blow) leaves a Sucker
+             (_ocOnHit, applyDamageToUnit): STATUS_DEFS.sucker, -1 SPD stage a stack, up to 3, 2 rounds (getStatStageCount).
+           - Eight-Armed Embrace (`perSuckerStack`: +25 % a Sucker on the hit, _spellCritRoll; `ocSpend`): its own hit leaves none,
+             and when the cast is done every Sucker on the victim comes off (_ocAfterCast).
+           Notes: docs/notes/champions-combat.md "THE OCTOPUS GIRL". */
+        const OC_STACK_MAX = 3;
+        function _ocStackFloat(u, was) {
+            if (!u || u.dead || state.phase !== 'battle') return;
+            const n = u._sucker | 0;
+            if (n <= (was | 0)) return;
+            if (!_skipVisuals()) showFloatingTextForUnit(u, `🐙 SUCKERS ${n}`, 'debuff', { durationMs: 1000, jitterY: -20 });
+            const src = _nr5Unit(u._suckerSrcId);
+            _nr5Fx('ocSucker', u, n, { owner: src ? src.player : null });
+        }
+        window._ocStackFloat = _ocStackFloat;
+        function _ocOnHit(src, target, damageType, opts) {
+            if (!src || src.race !== 'octopus girl' || !target || target.id === src.id || target.dead || !(target.hp > 0) || target._isCube) return;
+            if (damageType === 'dot' || (opts && opts._linkEcho) || !sidesHostile(src.player, target.player)) return;
+            if (src._ocSpendRound === (state.round || 0) && src._ocSpendTurn === state._blitzActiveUnitId) return;   // the Embrace is pulling them off
+            if (!unitHasPassive(src, 'ocSuckers')) return;
+            applyStatusPayload(target, { id: 'sucker', duration: 2 }, '🐙 Suckers: ', src);
+        }
+        function _ocSuckerStages(u, stat) {
+            if (stat !== 'spd' || !u || !((u._sucker | 0) > 0) || !(u.status && u.status.sucker > 0)) return 0;
+            return -Math.min(OC_STACK_MAX, u._sucker | 0);
+        }
+        /* _spellCritRoll: the Embrace's +25 % a Sucker; it marks the cast so its own hit leaves none */
+        function _ocStackMult(unit, spell, target) {
+            if (!spell || !(spell.perSuckerStack > 0)) return 1;
+            if (unit && spell.ocSpend) { unit._ocSpendRound = state.round || 0; unit._ocSpendTurn = state._blitzActiveUnitId; }
+            if (!target || !((target._sucker | 0) > 0) || !unitHasStatus(target, 'sucker')) return 1;
+            return 1 + spell.perSuckerStack * Math.min(OC_STACK_MAX, target._sucker | 0);
+        }
+        /* finishAction: the Embrace lets go, every Sucker comes off the victim */
+        function _ocAfterCast(unit, spell, x, y) {
+            if (!unit || !spell || unit.race !== 'octopus girl') return;
+            delete unit._ocSpendRound; delete unit._ocSpendTurn;
+            if (!spell.ocSpend) return;
+            for (const e of (state.units || [])) {
+                if (!e || e.dead || e.x !== x || e.y !== y || !((e._sucker | 0) > 0) || !unitHasStatus(e, 'sucker')) continue;
+                const n = Math.min(OC_STACK_MAX, e._sucker | 0);
+                clearStatus(e, 'sucker');
+                if (e._stHold) delete e._stHold.sucker;
+                delete e._sucker; delete e._suckerSrcId;
+                if (window.RenderBus) window.RenderBus.emit('unit:statusChanged', { unit: e });
+                addLog(`🐙 ${_ctName(unit)} pulls ${n} Sucker${n === 1 ? '' : 's'} off ${_ctName(e)}.`);
+                _nr5Fx('ocPop', e, n, { owner: unit.player });
+            }
+        }
 
         /* ═══ THE HARPY + THE MOTH QUEEN, THE KITS (2026-11-28, thread "Make Harpy and Moth Queen spells"; mondo: "make their spells and
            choose their animations/vfx") ═══ FIRST PASS, one rule each. Host-side like THE NEW RACES 5: plain numbers / ids on the unit
@@ -26575,6 +26631,54 @@
                     if (V.sigWhiteout3D) V.sigWhiteout3D(p.x, p.y, { color: 0x06040a, ms: 900, peak: 0.6, sizeTiles: 6, shake: false });
                     c.at(actionMs(400), () => c.snd('drowningDamage'));
                     c.insert('THE WHOLE THING.', 'stamp', actionMs(1000));
+                    c.at(actionMs(1200), () => { c.snd('waterCast'); c.insert('[INK]', 'terminal', actionMs(800)); });
+                }
+            },
+            /* 🐙 HAIR DAY (2026-11-28, THE OCTOPUS GIRL's own execution; thread "Make Octopus Girl spells and VFX"): her hair stands up
+               (three-renderer.js THE LIVING HAIR, 'medusa'), eight tentacles cross the board to the victim one a beat, wind it up off the
+               floor, squeeze three times and let it drop in a burst of ink. three-vfx-effects.js _sigHairDay3D. */
+            hairDay: {
+                chargeMs: 2000, strikeMs: 4200, resolveMs: 2300,
+                castSpell: { type: 'damage', dmg: 1, name: 'Hair Day', kind: 'damage' },
+                siren(c) { c.snd('waterCast'); c.dsnd('identSting'); c.grade('cool desat', actionMs(900)); },
+                charge(c) {
+                    const V = c.VFX, u = c.unit;
+                    if (V.sigMagicCircle3D) V.sigMagicCircle3D(u.x, u.y, { radiusPx: c.ts * 0.9, growMs: 240, holdMs: c.CHARGE_MS, fadeMs: 400, spin: true, color: 0x5a2a8a, color2: 0xe8d0ff });
+                    if (V.sigGasCloud3D) V.sigGasCloud3D(u.x, u.y, { color: 0x140a1e, coreColor: 0x5a2a8a, radiusTiles: 0.7, ms: c.CHARGE_MS, count: 8 });
+                    c.snd('waterCast');
+                },
+                cam(c) {
+                    const u = c.unit, p = c.pos(c.target);
+                    if (typeof cineFaceCam === 'function') cineFaceCam(u, { dist: 2.6, tilt: 74, cut: true, duration: 400 }); else c.dive(u, 1.2, 300);   // her, the hair going up
+                    c.at(c.STRIKE_MS - actionMs(3300), () => { if (typeof cineGodShot === 'function') cineGodShot(p, 7, { cut: false, duration: 900, tilt: 56 }); });   // the locks cross the board
+                    c.at(c.STRIKE_MS - actionMs(2200), () => { if (typeof cineWitnessCam === 'function') cineWitnessCam(c.target, { dist: 4.4, tilt: 58, duration: 800 }); });   // wound up
+                    c.at(c.STRIKE_MS - actionMs(1500), () => { if (typeof cineCrane === 'function') cineCrane(c.target, { duration: actionMs(900), tilt: 46, rise: 3.2 }); c.slow(0.6, actionMs(500)); });   // the lift
+                    c.at(c.STRIKE_MS - actionMs(200), () => { c.slow(0.3, actionMs(380)); });
+                    c.at(c.STRIKE_MS + actionMs(500), () => { c.slowClear(); if (typeof cineGodShot === 'function') cineGodShot(p, 6, { cut: false, duration: 900, tilt: 52 }); });   // the ink
+                    c.at(c.STRIKE_MS + actionMs(1500), () => { if (typeof cineEndCapReverse === 'function') cineEndCapReverse(u, c.target, {}); else if (typeof cineGodShot === 'function') cineGodShot(p, 6, { cut: false, duration: 520, tilt: 30 }); });
+                    return true;
+                },
+                stage(c) {
+                    const V = c.VFX, u = c.unit, p = c.pos(c.target);
+                    if (V.sigHairDay3D) V.sigHairDay3D(u.x, u.y, p.x, p.y, { ms: c.STRIKE_MS + actionMs(2600), outAt: c.STRIKE_MS - actionMs(3300), liftAt: c.STRIKE_MS - actionMs(1500), hitAt: c.STRIKE_MS, uid: u.id, tuid: c.target.id });
+                    c.at(actionMs(100), () => { c.insert('🐙 HAIR DAY', 'scripture', actionMs(900)); c.kick(5, 200); });
+                    for (let i = 0; i < 8; i++) c.at(c.STRIKE_MS - actionMs(3300) + actionMs(i * 150), () => { c.snd('waterImpact'); c.kick(3, 110); });   // a lock a beat
+                    c.at(c.STRIKE_MS - actionMs(2100), () => c.insert('ALL OF IT', 'stamp', actionMs(500)));
+                    c.at(c.STRIKE_MS - actionMs(1500), () => { c.snd('debuff'); c.insert('UP', 'signal', actionMs(600)); });
+                    for (let i = 0; i < 3; i++) c.at(c.STRIKE_MS - actionMs(1000) + actionMs(i * 300), () => { c.snd('physicalAbilityDamage'); c.kick(5, 140); });   // the squeeze, three times
+                },
+                strike(c) {
+                    const p = c.pos(c.target);
+                    c.freeze(actionMs(170), { grade: 'dim' });
+                    c.ring(p.x, p.y, 0x5a2a8a, { r1: c.ts * 3.0, ms: 600, torus: true });
+                    c.flash('#0c0612', 200, 0.6); c.kick(18, 300);
+                    c.snd('physicalAbilityDamage'); c.dsnd('slam');
+                },
+                resolve(c) {
+                    const V = c.VFX, p = c.pos(c.target);
+                    if (V.sigWhiteout3D) V.sigWhiteout3D(p.x, p.y, { color: 0x0c0612, ms: 900, peak: 0.55, sizeTiles: 5, shake: false });
+                    c.at(actionMs(400), () => c.snd('drowningDamage'));
+                    c.insert('AT ONCE.', 'stamp', actionMs(1000));
                     c.at(actionMs(1200), () => { c.snd('waterCast'); c.insert('[INK]', 'terminal', actionMs(800)); });
                 }
             },
@@ -46106,6 +46210,7 @@
                 if (sourceUnit && sourceUnit.race === 'centaur') _cenOnHit(sourceUnit, target, damageType, opts);   // 🐎 THE CENTAUR: Hit and Run
                 if (sourceUnit && sourceUnit.race === 'leopard girl') _lgOnHit(sourceUnit, target, damageType, opts);   // 🐆 ROSETTES: she landed one this round
                 if (target.race === 'leopard girl') _lgOnHurt(target, sourceUnit, damageType);   // 🐆 found: the ambush is gone
+                if (sourceUnit && sourceUnit.race === 'octopus girl') _ocOnHit(sourceUnit, target, damageType, opts);   // 🐙 SUCKERS: her hit leaves one
                 if ((target._pollen | 0) > 0 && target.hp > 0) _fgPollenHit(target, sourceUnit, damageType, opts);   // 🌸 POLLINATE: the hitter heals
                 if (sourceUnit && sourceUnit.race === 'harpy') _hpOnHit(sourceUnit, target, damageType, opts);   // 🪶 SNATCH: she takes its MP
                 /* Taking a hit blows your cover: blood spatter and the stagger of
@@ -87397,6 +87502,7 @@
                 if (unit.race === 'rat') unit._ratCastId = null;   // 👑 THE RAT KING
                 _bearAfterCast(unit, spell, x, y);   // 🐻 THE BEAR: Hibernate's sleep, Bear Hug's Root + Grudge
                 _nr5AfterCast(unit, spell, x, y);   // 🐆🐉🌸 THE NEW RACES 5: Drag the Kill, Kneel, Sweet Perfume + Spring Awakening
+                _ocAfterCast(unit, spell, x, y);   // 🐙 THE OCTOPUS GIRL: the Embrace pulls the Suckers off
                 _hmAfterCast(unit, spell, x, y);   // 🪶🌙 THE HARPY + THE MOTH QUEEN: Shriek's pockets, Carry Off
                 _abAfterCast(unit, spell);   // 🫀 THE ABOMINATION: the mouths close
                 _psAfterCast(unit, spell, x, y, z);   // 💉 THE PLASTIC SURGEON: Work Done, Liposuction's shield

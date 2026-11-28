@@ -439,7 +439,7 @@ const FINISHERS = {
     'ghoul':          { id: 'fin_ghoul', name: 'Grave Robbery', glyph: '⚰', type: 'unholy', sig: 'graveRobbery', built: true, tagline: 'THE PLOT WAS PRE-DUG', desc: 'The tile opens into a grave, the victim goes in, and the headstone already has the date on it.' },
     'gnome':          { id: 'fin_gnome', name: 'Garden Variety', glyph: '🍄', type: 'anomaly', sig: 'gardenVariety', built: true, tagline: 'A LOVELY LAWN ORNAMENT', desc: 'The victim is painted ceramic, placed in a garden, and hit by a lawnmower.' },
     'kraken':         { id: 'fin_kraken', name: 'Release the Kraken', glyph: '🐙', type: 'anomaly', sig: 'releaseTheKraken', built: true, tagline: 'THE WHOLE THING', desc: 'Eight arms come up through the board round one unit, and the ninth thing is the beak.' },
-    'octopus girl':   { id: 'fin_octopus_girl', name: 'Hair Day', glyph: '🐙', type: 'anomaly', sig: 'releaseTheKraken', built: true, tagline: 'ALL EIGHT', desc: 'Her hair lets go of her head and goes into the board, and every lock comes up round the victim at once.' },   // 2026-11-28 THE OCTOPUS GIRL (mondo: "the octopus girl with her tentacles separately moving"): the Kraken's set piece, her own name (a first pass)
+    'octopus girl':   { id: 'fin_octopus_girl', name: 'Hair Day', glyph: '🐙', type: 'anomaly', sig: 'hairDay', built: true, tagline: 'ALL OF IT, AT ONCE', desc: 'Every lock of her hair goes out across the board at once, winds the victim up off the floor, squeezes, and lets what is left drop in a burst of ink.' },   // 2026-11-28 THE OCTOPUS GIRL: her own set piece (battle.js FINISHER_SIGS hairDay, three-vfx-effects.js _sigHairDay3D)
     'loch ness monster': { id: 'fin_loch_ness_monster', name: 'Nessie Surfaces', glyph: '🦕', type: 'anomaly', sig: 'nessieSurfaces', built: true, tagline: 'ONE BLURRY PHOTO', desc: 'The loch rises through the map, the neck comes up under the victim, and the only evidence is out of focus.' },
     'yeti':           { id: 'fin_yeti', name: 'Avalanche', glyph: '🏔', type: 'anomaly', sig: 'avalanche', built: true, tagline: 'THE MOUNTAIN CAME TO YOU', desc: 'A mountain\'s worth of snow arrives from off the map and stops exactly on the victim.' },
     'barbarella':     { id: 'fin_barbarella', name: 'Space Disco', glyph: '🪩', type: 'tech', sig: 'spaceDisco', built: true, tagline: 'THE FINALE', desc: 'Every aerial shell at once, the mirror ball the size of a moon, and the victim has the worst seat in the house.' },
@@ -4027,6 +4027,10 @@ const PASSIVE_DEFS = {
         id: 'fgPollinate', icon: '🌸', name: 'Pollinate',
         desc: 'Her spells dust enemies with Pollen (up to 3). Whenever one of her allies hits an enemy carrying Pollen, that ally heals 6% of its max HP and the Pollen loses a stack.',
     },
+    ocSuckers: {   // 2026-11-28 THE OCTOPUS GIRL: battle.js THE OCTOPUS GIRL (_ocOnHit from applyDamageToUnit; STATUS_DEFS.sucker)
+        id: 'ocSuckers', icon: '🐙', name: 'Suckers',
+        desc: 'Every hit of hers leaves a Sucker on the enemy: -1 SPD stage for each, up to 3, for 2 rounds. Eight-Armed Embrace hits 25% harder for each Sucker and pulls them all off.',
+    },
     pgAssist: {   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD: battle.js THE CHEERLEADER + THE POINT GUARD (applyDamageToUnit)
         id: 'pgAssist', icon: '🏀', name: 'Assist',
         desc: 'Every enemy he hits with a basic attack or a spell is left Marked for 2 rounds, for his team: the next physical hit an ALLY lands on it deals bonus damage (his own hits never cash it).',
@@ -4161,6 +4165,7 @@ const RACE_PASSIVES = {
     'leopard girl':  ['lgRosettes'],   // 2026-11-27 THE NEW RACES 5
     'draconian':     ['dcDominion'],   // 2026-11-27 THE NEW RACES 5
     'flower girl':   ['fgPollinate'],   // 2026-11-27 THE NEW RACES 5
+    'octopus girl':  ['ocSuckers'],   // 2026-11-28 THE OCTOPUS GIRL
     'harpy':         ['hpSnatch'],   // 2026-11-28 THE HARPY + THE MOTH QUEEN (she flies too)
     'moth queen':    ['mqDrawn'],   // 2026-11-28 THE HARPY + THE MOTH QUEEN (she flies too)
     'point guard':   ['pgAssist'],   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD
@@ -12204,26 +12209,35 @@ const RACE_ABILITIES = {
           desc: 'Thirty-five miles an hour of bear. Charges up to 3 tiles at a Single Enemy and slams it for HEAVY physical damage. Deals bonus damage to the Bear\'s Grudge. Cooldown: 2 rounds.' }),
     ],
     'octopus girl': [
-        /* 🐙 THE OCTOPUS GIRL (2026-11-28, mondo's Meshy model: "the octopus girl with her tentacles separately moving"). Her hair is eight
-           tentacles on their own spring chains (bake-writhe.py --hair; three-renderer.js THE SWAY writhes them). Her style: a grappler that
-           casts. She reaches 2 squares with her hair, reels a foe in, wraps it and drinks from it, and hides in ink. FIRST PASS: names and
-           numbers are his to change. Notes: champions-combat.md "THE OCTOPUS GIRL". */
+        /* 🐙 THE OCTOPUS GIRL (2026-11-28, mondo's Meshy model: "the octopus girl with her tentacles separately moving"; the full kit:
+           thread "Make Octopus Girl spells and VFX", mondo: "give her spells and animations and vfx and stuff"). Her hair is living
+           tentacles on their own spring chains (bake-writhe.py --hair; three-renderer.js THE SWAY writhes them, THE LIVING HAIR moves
+           them for each spell). Her style: a grappler that casts. She reaches 2 squares with her hair, reels a foe in or knocks it
+           away, wraps it and drinks from it, and hides in ink. HER RULE, SUCKERS (ocSuckers): every hit of hers leaves a Sucker on the
+           enemy (`sucker`, -1 SPD stage a stack, up to 3; battle.js THE OCTOPUS GIRL). Eight-Armed Embrace hits 25% harder for each
+           Sucker and pulls them all off (`perSuckerStack`, `ocSpend`). FIRST PASS: names and numbers are his to change. Notes:
+           champions-combat.md "THE OCTOPUS GIRL". */
         { id: 'ocHairLash', name: 'Hair Lash', tier: 1, families: ['octopusgirl'], cost: 25, apCost: 1, spellType: 'anomaly',
           element: 'water', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 85, range: 2,
-          statusEffects: [{ id: 'slow', duration: 1 }],
-          desc: 'Three locks of her hair snap out like whips. Deals WEAK physical damage to a Single Enemy within 2 and Slows it for 1 round.' },
+          statusEffects: [{ id: 'sucker', duration: 2 }],
+          desc: 'Three locks of her hair snap out like whips. Deals WEAK physical damage to a Single Enemy within 2 and leaves 2 Suckers on it.' },
         { id: 'ocReelIn', name: 'Reel In', tier: 2, families: ['octopusgirl'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'anomaly',
           element: 'water', type: 'damage', kind: 'pull', damageType: 'physical', dmg: 70, range: 4, pullDistance: 3, lineOfSight: true,
           statusEffects: [{ id: 'root', duration: 1 }],
           desc: 'A tentacle of hair wraps a Single Enemy within 4 and drags it up to 3 tiles toward her: WEAK physical damage, and it is Rooted where it lands for 1 round. Cooldown: 2 rounds.' },
+        { id: 'ocSuckerPunch', name: 'Sucker Punch', tier: 2, families: ['octopusgirl'], cost: 45, apCost: 1, cooldownRounds: 2, spellType: 'anomaly',
+          element: 'water', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 110, range: 2, pushDistance: 2, collisionBonus: 40,
+          statusEffects: [{ id: 'stagger', duration: 1 }],
+          desc: 'Four locks wind into one fist and she throws it. Deals MEDIUM physical damage to a Single Enemy within 2, knocks it back 2 tiles and Staggers it for 1 round; crashing into a wall or another unit deals 40 more. Cooldown: 2 rounds.' },
         { id: 'ocInkCloud', name: 'Ink Cloud', tier: 3, families: ['octopusgirl'], cost: 75, apCost: 1, cooldownRounds: 3, spellType: 'anomaly',
           type: 'debuff', kind: 'zoneDebuff', range: 3, aoeRadius: 1, zoneDuration: 2,
           statusEffects: [{ id: 'blind', duration: 2 }],
           desc: 'She squirts a cloud of black ink over a 3x3 within 3 that hangs for 2 rounds. Enemies inside are Blinded for 2 rounds. Cooldown: 3 rounds.' },
         { id: 'ocEmbrace', name: 'Eight-Armed Embrace', tier: 4, families: ['octopusgirl'], cost: 95, apCost: 1, cooldownRounds: 3, spellType: 'anomaly',
-          element: 'water', type: 'damage', kind: 'lifeDrain', damageType: 'physical', dmg: 160, range: 2, drainPct: 0.5,
+          element: 'water', type: 'damage', kind: 'lifeDrain', damageType: 'physical', dmg: 150, range: 2, drainPct: 0.5,
           statusEffects: [{ id: 'stun', duration: 1 }], bonusVsStatus: { status: 'root', mult: 1.3 },
-          desc: 'All eight tentacles close round a Single Enemy within 2 and squeeze. Deals HEAVY physical damage, heals her half of it and Stuns the target for 1 round. Deals bonus damage to a Rooted target. Cooldown: 3 rounds.' },
+          perSuckerStack: 0.25, ocSpend: true,
+          desc: 'Every tentacle closes round a Single Enemy within 2 and squeezes. Deals HEAVY physical damage, heals her half of it and Stuns the target for 1 round. Deals 25% more for each Sucker on it, then pulls them all off. Deals bonus damage to a Rooted target. Cooldown: 3 rounds.' },
     ],
     'abomination': [
         /* THE LIMBS (2026-11-23, the Abomination; mondo OK'd the kit and named it; plan https://claude.ai/artifact/QYFEt8LpeEnqzhViCt1zME):
@@ -16237,6 +16251,21 @@ const STATUS_DEFS = {
         },
         onRemove(unit) { delete unit._cowed; delete unit._cowedSrcId; }
     },
+    /* 🐙 SUCKER (2026-11-28 THE OCTOPUS GIRL's rule, Suckers): -1 SPD stage a stack, up to 3. The stack is unit._sucker, her id _suckerSrcId (an id,
+       RULE #2); a new stack refreshes the clock. battle.js THE OCTOPUS GIRL (getStatStageCount reads it; Eight-Armed Embrace spends them). */
+    sucker: {
+        icon: '🐙', glyph: '🐙', short: 'SUK', label: 'Suckers',
+        colorText: 'stuck with suckers',
+        kind: 'debuff', category: 'status', stack: 'max',
+        iconSrc: createStatusIconDataUri('🐙', '#1a0e24', '#ecd8ff', '#8a4ab8'),
+        onApply(unit, src, info) {
+            const was = (info && info.refreshed && unit._sucker > 0) ? unit._sucker : 0;
+            unit._sucker = Math.min(3, was + 1);
+            if (src && src.id != null) unit._suckerSrcId = src.id;
+            if (typeof window !== 'undefined' && typeof window._ocStackFloat === 'function') window._ocStackFloat(unit, was);
+        },
+        onRemove(unit) { delete unit._sucker; delete unit._suckerSrcId; }
+    },
     /* 🌸 POLLEN (2026-11-27 THE NEW RACES 5, the Flower Girl's Pollinate): 1-3 stacks in unit._pollen, her id _pollenSrcId. An ally of hers that hits
        the carrier heals and takes a stack (battle.js THE NEW RACES 5 _fgPollenHit). */
     pollen: {
@@ -16874,6 +16903,7 @@ const STATUS_LIBRARY_DESCS = {
     caged:     'Shut in the Abomination\'s bone cage: its Grasp and Unfold hit this unit harder. Comes with the Root of Bone Cage.',
     grudge:    'The Bear holds a grudge: it hurt the Bear last (or was grabbed in a Bear Hug). Bear Down hits it harder. Ends when that Bear goes down or picks a new grudge.',
     cowed:     'Cowed by the Draconian: -1 ATK stage for each stack (up to 3). Kneel spends the stacks; at 3 it Stuns.',
+    sucker:    'Stuck with the Octopus Girl\'s Suckers: -1 SPD stage for each (up to 3). Eight-Armed Embrace hits 25% harder for each and pulls them off.',
     pollen:    'Dusted with the Flower Girl\'s pollen (up to 3 stacks): when one of her allies hits it, that ally heals 6% of its max HP and a stack comes off.',
     moonstruck: 'Cannot look away from the Moth Queen: drawn 1 tile toward her at the start of each of its turns. Porch Light drags it all the way; Total Eclipse hits it harder.',
     shorted:   'Bet against: if this unit goes down while Shorted, the short-seller restores 75 MP and heals 20% of their max HP.',
@@ -23726,7 +23756,7 @@ const RACE_TREE = {
     'demiurge':      [['dmSerpentStrike', 'dmVoidGaze'], ['dmCompassSweep', 'dmFractalBloom'], ['dmCornerstone', 'dmAsAbove'], ['dmGoldenSpiral', 'dmTesseract']],   // 2026-11-26 THE DEMIURGE (mondo: the creator of the black cube, two forms): every rung is one of each form (RACE_GENDER_SPELLS)
     'monster truck': ['mtChomp', 'mtRam', 'mtHydraulicSlam', 'mtBurnout'],   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells"): its own four
     'snowman':       ['snSnowball', 'snCarrotJab', 'snRollUp', 'snSnowDay'],   // 2026-11-27 THE SNOWMAN (mondo: "a new character, Snowman ... unique animations for its spells"): its own four
-    'octopus girl':  ['ocHairLash', 'ocReelIn', 'ocInkCloud', 'ocEmbrace'],   // 2026-11-28 THE OCTOPUS GIRL (mondo: "the octopus girl with her tentacles separately moving"): her own four
+    'octopus girl':  ['ocHairLash', ['ocReelIn', 'ocSuckerPunch'], 'ocInkCloud', 'ocEmbrace'],   // 2026-11-28 THE OCTOPUS GIRL: the full kit (thread "Make Octopus Girl spells and VFX")
     'nutcracker':    ['ncClack', 'ncQuickMarch', 'ncCrackOpen', 'ncNutcrackerSuite'],   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells"): its own four
     'origami girl':  ['ogSwordigami', ['ogKamikaze', 'ogPaperStar'], ['ogPickANumber', 'ogPaperFan'], 'ogThousandCranes'],   // 2026-11-27 THE ORIGAMI GIRL (mondo: "build her spells and vfx and all that"): her own four + two more folds
     'abomination':   ['abGrasp', 'abManyMouths', 'abBoneCage', 'abUnfold'],   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name): its own four
