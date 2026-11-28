@@ -22318,7 +22318,7 @@ const ThreeRenderer = (function () {
        saRings). ThreeRenderer.saPose(slot, dur, pose) adds or replaces one; ThreeRenderer.saLift(uid, ms, metres) raises the whole
        of him into the sky and holds him there, blazing (his execution, THE HARVEST); ThreeRenderer.saCubeAt(uid) = where the cube is. */
     var _SA_NODES = ['ewSaAll', 'ewSaCube', 'ewSaFacePX', 'ewSaFaceNX', 'ewSaFacePY', 'ewSaFaceNY', 'ewSaFacePZ', 'ewSaFaceNZ', 'ewSaEdges', 'ewSaCore', 'ewSaTilt',
-        'ewSaRing0', 'ewSaRing1', 'ewSaRing2', 'ewSaRing3', 'ewSaMoonTitan', 'ewSaMoonIce', 'ewSaMoonCrater', 'ewSaMoonTwo', 'ewSaJanus', 'ewSaJanusA', 'ewSaJanusB', 'ewSaCtl'];
+        'ewSaRing0', 'ewSaRing1', 'ewSaRing2', 'ewSaRing3', 'ewSaMoonTitan', 'ewSaMoonIce', 'ewSaMoonCrater', 'ewSaMoonTwo', 'ewSaJanus', 'ewSaJanusA', 'ewSaJanusB', 'ewSaGlass', 'ewSaCtl'];
     var _SA_FACE = { PX: [1, 0, 0], NX: [-1, 0, 0], PY: [0, 0, -1], NY: [0, 0, 1], PZ: [0, 1, 0], NZ: [0, -1, 0] };   // each plate's way out, in the cube's frame
     var _SA_MOONS = ['Crater', 'Ice', 'Two', 'Titan', 'Janus'];   // the order they are lost in: smallest first, Janus last
     var _saS = _vrS, _saB = _vrBump, _saSin = _abSin;
@@ -22335,6 +22335,7 @@ const ThreeRenderer = (function () {
         if (!P.ewSaTilt) P.ewSaTilt = { rw: [0.03 * a * _saSin(u, 1), 0, 0.03 * a * _saSin(u, 1, 0.25)] };
         if (!P.ewSaJanusA) { var j = 0.012 * (1 + _saSin(u, 2)) + (o.janus || 0); P.ewSaJanusA = { p: [j, 0, 0] }; P.ewSaJanusB = { p: [-j, 0, 0] }; }
         if (!P.ewSaJanus) P.ewSaJanus = { p: [0, 0.05 * _saSin(u, 2, 0.3), 0], rw: [0, 0, 0.06 * _saSin(u, 1, 0.4)] };
+        if (!P.ewSaGlass) P.ewSaGlass = { rw: [0.07 * a * _saSin(u, 1, 0.15) + (o.glassTip || 0), 0, 0.09 * a * _saSin(u, 1, 0.55)], r: [0, o.glassSpin || 0, 0] };
         if (!P.ewSaCtl) P.ewSaCtl = { p: [0, 0, 0] };
         return P;
     }
@@ -22366,7 +22367,7 @@ const ThreeRenderer = (function () {
             var up = _saS(u, 0.05, 0.4) * (1 - _saS(u, 0.62, 0.95)), snap = _saB(u, 0.5, 0.56, 0.75);
             var P = { ewSaCube: { p: [0, 0.22 * up - 0.06 * snap, 0], rw: [0, 0.5 * up, 0] }, ewSaCore: { s: 1 + 1.2 * up }, ewSaCtl: { p: [0.6 * up, 0.8 * up, up] } };
             _saFaces(P, 0.14 * up - 0.02 * snap);
-            return _saLive(P, u, { janus: 0.04 * up });
+            return _saLive(P, u, { janus: 0.04 * up, glassSpin: 6.283 * _saS(u, 0.1, 0.7), glassTip: 0.25 * up });
         }],
         /* the grant (support / heal, 1.3 s): the plates part and the core shows, quietly */
         castSupport: [1.3, function (u) {
@@ -22382,6 +22383,7 @@ const ThreeRenderer = (function () {
                 ewSaTilt: { rw: [0.22 * rat, 0, 0.16 * e - 0.12 * rat] }, ewSaCtl: { p: [0.5 * e, 0, -0.5 * e] } };
             _saFaces(P, 0.16 * e + 0.02 * Math.abs(rat));
             for (var i = 0; i < 4; i++) P['ewSaRing' + i] = { rw: [0.07 * rat * (i % 2 ? 1 : -1), 0, 0.05 * e * (i - 1.5)] };
+            P.ewSaGlass = { p: [0, 0.12 * e, 0], rw: [0.5 * e - 0.25 * rat, 0, 0.3 * rat] };
             return _saLive(P, u, { janus: 0.06 * e });
         }],
         /* death (3.8 s, held): the light goes out of the edges, the bands of the disk tip off one by one and are gone, the moons
@@ -22402,6 +22404,8 @@ const ThreeRenderer = (function () {
             });
             P.ewSaJanus = { p: [0, 2.6 * jn, 2.4 * jn], rw: [0, 5 * jn, 0.4 * jn], s: Math.max(0.001, 1 - _saS(u, 0.62, 0.72)) };
             P.ewSaJanusA = { p: [0.02, 0, 0] }; P.ewSaJanusB = { p: [-0.02, 0, 0] };
+            var gf = _saS(u, 0.16, 0.5);   /* the hourglass stops, tips over and drops to the floor on its side */
+            P.ewSaGlass = { p: [0, -1.55 * gf * gf, 0], rw: [1.57 * _saS(u, 0.1, 0.42), 0, 0.3 * gf] };
             /* the plates: off the core, then down. The top one sits on the heap, the four sides fall outward flat, the bottom drops */
             var out = 0.22 * _saS(u, 0.4, 0.56), drop = 1.12 * fall * fall - 0.04 * fb;
             for (var k2 in _SA_FACE) {
@@ -22455,7 +22459,7 @@ const ThreeRenderer = (function () {
             for (i = 0; i < 4; i++) { var t0 = 0.08 + i * 0.105; step += _saS(u, t0, t0 + 0.03); jolt += _saB(u, t0, t0 + 0.02, t0 + 0.07); }
             var stop = _saB(u, 0.48, 0.52, 0.66), ang = step * Math.PI / 8 * (1 - home);
             var P = { ewSaCube: { p: [0, 0.03 * jolt + 0.1 * stop, 0], rw: [0.03 * jolt, -ang, 0] }, ewSaCore: { s: 1 + stop }, ewSaCtl: { p: [0, 0, 0.25 * jolt + stop] },
-                ewSaRing3: { r: [0, -ang * 2, 0], s: 1 + 0.03 * jolt }, ewSaTilt: { rw: [0.04 * jolt, 0, 0] } };
+                ewSaRing3: { r: [0, -ang * 2, 0], s: 1 + 0.03 * jolt }, ewSaTilt: { rw: [0.04 * jolt, 0, 0] }, ewSaGlass: { p: [0, 0.06 * jolt, 0], rw: [0.1 * jolt, 0, 0.18 * stop] } };
             _saFaces(P, 0.01 + 0.02 * jolt + 0.06 * stop);
             return _saLive(P, u);
         }],
@@ -22501,6 +22505,63 @@ const ThreeRenderer = (function () {
         clips.castRanged = clips.saNotice; clips.castHeal = clips.castSupport; clips.castUltimate = clips.saEclipse;
         return clips;
     }
+    /* ⏳ THE HOURGLASS (2026-11-28, mondo: "an hourglass that revolves around the cube ... i want to be able to see sand actually fall
+       and pile up inside of it"). The frame is in the model (ewSaGlass > ewSaGlassFrame, project files saturn-boss/tools/glass_shape.py,
+       retextured by Meshy); the glass and the sand are made HERE, inside ewSaGlass, so they can move: the top bulb drains (a funnel
+       in its top), a thin stream and grains fall through the neck, the pile in the bottom bulb grows; when the top is empty the glass
+       turns over and it starts again. The sand's shapes are 49 fills of each bulb worked out once from the glass's own curve (same
+       volume both sides), swapped as the sand moves: no geometry is built after the first one. ThreeRenderer.saGlassTo(uid, x, y, z, ms)
+       sends it off its orbit to a point (Borrowed Time), saGlassAt(uid) = where it is. */
+    var _SAG = null;
+    function _saGlassKit() {
+        if (_SAG) return _SAG;
+        var GS = 1.15, Y0 = 0.43 * GS, RB = 0.228 * GS, N = 0.017 * GS, L = 48, IN = 0.93, M = 400, dy = Y0 / M, i, k;
+        function r(u) {   // a real glass's bulb: a funnel out of the neck, full in the middle, rounded in to the cap
+            u = Math.max(0, Math.min(1, u)); var f = Math.pow(Math.sin(Math.PI / 2 * Math.min(1, u / 0.68)), 1.25), e = u > 0.68 ? Math.sqrt(1 - 0.72 * Math.pow((u - 0.68) / 0.32, 2)) : 1;
+            return N + (RB - N) * f * e;
+        }
+        var vEnd = [0], vNeck = [0];
+        for (i = 1; i <= M; i++) { var a = r(1 - (i - 0.5) / M), b = r((i - 0.5) / M); vEnd.push(vEnd[i - 1] + Math.PI * a * a * dy); vNeck.push(vNeck[i - 1] + Math.PI * b * b * dy); }
+        var SAND = 0.5 * vEnd[M];
+        function hAt(arr, v) { for (var j = 1; j <= M; j++) if (arr[j] >= v) return (j - 1 + (v - arr[j - 1]) / Math.max(1e-9, arr[j] - arr[j - 1])) * dy; return Y0; }
+        var V2 = THREE.Vector2, bot = [null], top = [], botTop = [-Y0];
+        for (k = 1; k <= L; k++) {   // the pile: from the bottom end up to its level, a low cone on it
+            var t = k / L, hb = hAt(vEnd, t * SAND), yb = -Y0 + hb, pk = 0.055 * GS * Math.min(1, t * 5), pts = [new V2(0, -Y0 + 0.002)];
+            for (i = 0; i <= 10; i++) { var y = -Y0 + 0.002 + (hb - 0.002) * i / 10; pts.push(new V2(r(Math.abs(y) / Y0) * IN, y)); }
+            var rr = r(Math.abs(yb) / Y0) * IN; pts.push(new V2(rr * 0.6, yb + pk * 0.45), new V2(rr * 0.25, yb + pk * 0.85), new V2(0, yb + pk));
+            bot.push(new THREE.LatheGeometry(pts, 26)); botTop.push(yb + pk);
+        }
+        for (k = 0; k < L; k++) {    // the top: from the neck up to its level, a funnel sunk in its middle
+            var tt = 1 - k / L, ht = Math.max(0.006, hAt(vNeck, tt * SAND)), dp = Math.min(0.55 * ht, 0.05 * GS), q = [new V2(0, 0.002)];
+            for (i = 0; i <= 10; i++) { var yy = 0.002 + (ht - 0.002) * i / 10; q.push(new V2(r(yy / Y0) * IN, yy)); }
+            var r2 = r(ht / Y0) * IN; q.push(new V2(r2 * 0.55, ht - dp * 0.35), new V2(r2 * 0.18, ht - dp * 0.9), new V2(0, ht - dp));
+            top.push(new THREE.LatheGeometry(q, 26));
+        }
+        top.push(null);
+        var gp = [];
+        for (i = 0; i <= 60; i++) { var gy = -Y0 + 2 * Y0 * i / 60; gp.push(new V2(r(Math.abs(gy) / Y0) + 0.005 * GS, gy)); }
+        var cv = document.createElement('canvas'); cv.width = 128; cv.height = 8; var cx = cv.getContext('2d');
+        cx.fillStyle = 'rgba(200,225,255,0.10)'; cx.fillRect(0, 0, 128, 8);
+        [[10, 4, 0.5], [17, 2, 0.3], [70, 3, 0.38], [75, 1, 0.22]].forEach(function (sx) { cx.fillStyle = 'rgba(255,255,255,' + sx[2] + ')'; cx.fillRect(sx[0], 0, sx[1], 8); });
+        var gtex = new THREE.CanvasTexture(cv); gtex.wrapS = THREE.RepeatWrapping;
+        _SAG = { GS: GS, Y0: Y0, L: L, bot: bot, top: top, botTop: botTop,
+            glass: new THREE.LatheGeometry(gp, 32), stream: new THREE.CylinderGeometry(1, 1, 1, 6, 1, true), grain: new THREE.SphereGeometry(1, 5, 4),
+            mSand: new THREE.MeshLambertMaterial({ color: 0xdc9c3e, emissive: 0x5c3006, side: THREE.DoubleSide }),
+            mStream: new THREE.MeshBasicMaterial({ color: 0xffd98c }),
+            mGlass: new THREE.MeshBasicMaterial({ map: gtex, color: 0xffffff, transparent: true, depthWrite: false, side: THREE.DoubleSide }) };
+        return _SAG;
+    }
+    function _saGlassMake(node) {
+        if (node.userData.ewSaG) return node.userData.ewSaG;   // once a model: a unit's entry can be made again over the same model
+        var K = _saGlassKit(), g = new THREE.Group(), i, fr = node.getObjectByName('ewSaGlassFrame');
+        g.name = 'ewSaGlassIn';
+        function mk(geo, mat, ro) { var m = new THREE.Mesh(geo, mat); if (fr) m.layers.mask = fr.layers.mask; m.userData.ewNoOutline = true; m.castShadow = false; m.frustumCulled = false; if (ro) m.renderOrder = ro; g.add(m); return m; }
+        var G = { g: g, bot: mk(K.bot[1], K.mSand), top: mk(K.top[0], K.mSand), stream: mk(K.stream, K.mStream), grains: [], glass: mk(K.glass, K.mGlass, 3) };
+        G.bot.name = 'ewSaSandBot'; G.top.name = 'ewSaSandTop'; G.stream.name = 'ewSaStream'; G.glass.name = 'ewSaGlassBulb';
+        for (i = 0; i < 9; i++) { var gr = mk(K.grain, K.mStream); gr.scale.setScalar(0.0085 * K.GS); G.grains.push(gr); }
+        node.add(g); node.userData.ewSaG = G; return G;
+    }
+    var _saGlassSends = {}, _saV2 = new THREE.Vector3(), _saAxX = new THREE.Vector3(1, 0, 0);
     /* THE SKY ROUND HIM, after the mixer (the board's unit loop, only a `saturnCube` rig). No scene walk: his own parts, found once. */
     var _saLifts = {};
     var _saQ = new THREE.Quaternion(), _saAxY = new THREE.Vector3(0, 1, 0), _saV = new THREE.Vector3();
@@ -22528,6 +22589,8 @@ const ThreeRenderer = (function () {
             R.mD = _saLight(r0, 0xffffff, dm);
             if (R.mD) { R.mD.transparent = true; R.mD.depthWrite = false; }
             for (i = 1; i < 4; i++) { var rb = m.getObjectByName('ewSaRing' + i); if (rb && rb.isMesh && R.mD) rb.material = R.mD; }
+            var og = m.getObjectByName('ewSaOrbGlass'); R.gn = m.getObjectByName('ewSaGlass');
+            if (og && R.gn) { R.og = { o: og, q: og.quaternion.clone() }; R.G = _saGlassMake(R.gn); R.gt = Math.random() * 0.6; R.flip = null; R.thG = 0; }
         }
         if (R.dead) return;
         var d = Math.min(0.1, dt || 0.016), cp = R.ctl.position, u = _findUnit(uid), dying = _deathTweens.has(uid) || !!(u && (u.dead || u._dying));
@@ -22557,6 +22620,42 @@ const ThreeRenderer = (function () {
             var a = R.live[i];
             if (a < 0.995) { var g = 1 - a; M.position.z += 3.4 * g; M.position.y += 0.9 * g - 2.6 * g * g; M.scale.multiplyScalar(Math.max(0.001, Math.min(1, a * 2.2))); }
             if (i < 4) M.quaternion.multiply(_saQ.setFromAxisAngle(_saAxY, now / (2600 + i * 900)));
+        }
+        /* ⏳ the hourglass: round its own orbit the other way, the sand runs, it turns over when the top is empty */
+        if (R.G) {
+            var K = _saGlassKit(), G = R.G, fm = R.gn.getObjectByName('ewSaGlassFrame');
+            if (fm && G.glass.layers.mask !== fm.layers.mask) G.g.children.forEach(function (c) { c.layers.mask = fm.layers.mask; });   // the unit's own render layers, set after the model loads
+            R.thG += d * 0.16 * (1 + 4 * Math.max(0, cp.x) + 2 * lpw);
+            R.og.o.quaternion.copy(R.og.q).multiply(_saQ.setFromAxisAngle(_saAxY, -R.thG));
+            var gs = _saGlassSends[uid], gk = 0;
+            if (gs) {
+                if (gs.t0 == null) gs.t0 = now;
+                var ge = now - gs.t0;
+                if (ge >= gs.ms) delete _saGlassSends[uid];
+                else {
+                    gk = _vrS(ge, 0, gs.ms * 0.22) * (1 - _vrS(ge, gs.ms * 0.74, gs.ms));
+                    R.og.o.updateWorldMatrix(true, false); R.og.o.worldToLocal(_saV2.set(gs.x, gs.y, gs.z));
+                    R.gn.position.lerp(_saV2, gk); R.gn.scale.multiplyScalar(1 + 0.5 * gk);
+                }
+            }
+            if (!dying) {
+                if (R.flip == null) {
+                    R.gt += d * (gk > 0.5 ? 0.8 : (1 + 3 * Math.max(0, cp.x)) / 22);   // a turn of the glass = 22 s at rest; Borrowed Time pours it out
+                    if (R.gt >= 1) { if (gs) R.gt = 0.999; else { R.gt = 1; R.flip = now; } }
+                } else if (now - R.flip >= 1100) { R.flip = null; R.gt = 0; }
+            }
+            var fa = R.flip != null ? Math.PI * _vrS((now - R.flip) / 1100, 0, 1) : 0;
+            if (fa) R.gn.quaternion.multiply(_saQ.setFromAxisAngle(_saAxX, fa));
+            var lv = Math.max(0, Math.min(K.L, Math.round(R.gt * K.L)));
+            if (K.bot[lv]) { G.bot.geometry = K.bot[lv]; G.bot.visible = true; } else G.bot.visible = false;
+            if (K.top[lv]) { G.top.geometry = K.top[lv]; G.top.visible = true; } else G.top.visible = false;
+            var run = R.flip == null && lv < K.L && !dying, end = K.botTop[lv], len = Math.max(0.01, -end);
+            G.stream.visible = run;
+            if (run) { G.stream.position.set(0, -len / 2, 0); G.stream.scale.set(0.0042 * K.GS, len, 0.0042 * K.GS); }
+            for (i = 0; i < G.grains.length; i++) {
+                var gr = G.grains[i]; gr.visible = run;
+                if (run) { var f = ((now / 420) + i / G.grains.length) % 1; gr.position.set(0.006 * K.GS * Math.sin(i * 2.3 + now / 90), -f * len, 0.006 * K.GS * Math.cos(i * 1.7 + now / 110)); }
+            }
         }
         /* the glow: the edges and the core by `power`, the disk a little */
         var pwT = Math.max(-1, Math.min(1, cp.z)) + lpw; if (dying) pwT = Math.min(pwT, -0.6);
@@ -117346,7 +117445,9 @@ const ThreeRenderer = (function () {
         dgPose: function (slot, dur, pose) { if (slot && typeof pose === 'function') _JN_POSES[slot] = [+dur || 1, pose]; return true; },   // 🚪 THE GOD OF DOORS: a spell's own clip
         saPose: function (slot, dur, pose) { if (slot && typeof pose === 'function') _SA_POSES[slot] = [+dur || 1, pose]; return true; },   // 🪐 SATURN: a spell's own clip
         saLift: function (uid, ms, metres) { _saLifts[uid] = { ms: +ms || 3000, h: +metres || 0, t0: null }; return true; },   // 🪐 SATURN: the whole of him up into the sky and held there (THE HARVEST); metres = world units
-        saInfo: function (uid) { try { var e = _getUnitEntry(uid), out = []; e.model.traverse(function (o) { if (o.isMesh && /Ring0|Edges/.test(o.name)) { var m = o.material, v = new THREE.Vector3(), sc = new THREE.Vector3(); o.getWorldPosition(v); o.getWorldScale(sc); out.push([o.name, o.visible, m.type, m.transparent, m.opacity, m.alphaTest, !!m.map, !!m.emissiveMap, m.emissiveIntensity, m.side, m.depthWrite, o.renderOrder, o.frustumCulled, sc.x.toFixed(2), v.y.toFixed(1), o.parent.visible, o.layers.mask].join(',')); } }); return out.join(' | '); } catch (e2) { return 'err ' + e2.message; } },   // the probe's read of his glowing parts
+        saInfo: function (uid) { try { var e = _getUnitEntry(uid), out = []; e.model.traverse(function (o) { if (o.isMesh && /Ring0|Edges|Sand|Bulb|Stream|GlassFrame/.test(o.name)) { var m = o.material, v = new THREE.Vector3(), sc = new THREE.Vector3(); o.getWorldPosition(v); o.getWorldScale(sc); out.push([o.name, o.visible, m.type, m.transparent, m.opacity, m.alphaTest, !!m.map, !!m.emissiveMap, m.emissiveIntensity, m.side, m.depthWrite, o.renderOrder, o.frustumCulled, sc.x.toFixed(2), v.y.toFixed(1), o.parent.visible, o.layers.mask].join(',')); } }); var R = e._ew_sa; if (R && R.G) out.push('glass gt=' + R.gt.toFixed(3) + ' flip=' + (R.flip != null) + ' bot=' + R.G.bot.visible + ' top=' + R.G.top.visible + ' stream=' + R.G.stream.visible); return out.join(' | '); } catch (e2) { return 'err ' + e2.message; } },   // the probe's read of his glowing parts
+        saGlassTo: function (uid, x, y, z, ms) { if (uid == null || !(ms > 0)) return; _saGlassSends[uid] = { x: x, y: y, z: z, ms: ms, t0: null }; },   // ⏳ the hourglass goes to a world point and back (Borrowed Time)
+        saGlassAt: function (uid) { try { var e = _getUnitEntry(uid), c = e && e.model && e.model.getObjectByName('ewSaGlass'); if (!c) return null; var v = new THREE.Vector3(); c.getWorldPosition(v); return { x: v.x, y: v.y, z: v.z }; } catch (e2) { return null; } },
         saCubeAt: function (uid) { try { var e = _getUnitEntry(uid), c = e && e.model && e.model.getObjectByName('ewSaCube'); if (!c) return null; var v = new THREE.Vector3(); c.getWorldPosition(v); var sc = new THREE.Vector3(); c.getWorldScale(sc); return { x: v.x, y: v.y, z: v.z, half: 0.9 * sc.y }; } catch (e2) { return null; } },   // 🪐 SATURN: the cube's centre in the world and half its side
         vwPose: function (slot, dur, pose) { if (slot && typeof pose === 'function') _VW_POSES[slot] = [+dur || 1, pose]; return true; },   // 🕷 THE VOIDWEAVER: a spell's own clip
         /* 🥜 THE NUTCRACKER'S JAW: hold unit uid's jaw open (0 … 1) for ms, over whatever its clip does */

@@ -57628,20 +57628,28 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     };
     SPELL_MAP['saDeadline'] = { impact: 'saDeadline_impact' };
 
-    /* ── BORROWED TIME: what they had left runs out of them in a stream of sand-bright motes, up and across into the open Cube ── */
+    /* ── ⏳ BORROWED TIME (mondo 11-28: an hourglass round the cube, "at least one spell that features it (saturn god of time)"): his
+       hourglass leaves its orbit and hangs over them, three times its size (ThreeRenderer.saGlassTo moves the real one); what they
+       had left runs up out of them in a column of sand-bright motes into it, its sand pours through the neck all at once, and it
+       goes home. Back on its orbit it is empty on top and turns over. ── */
     EFFECTS['saBorrowed_impact'] = _pzDef('saBorrowed', {});
     _PZ_SIGS.saBorrowed = function (p) {
         var tx = p.tx, ty = p.ty; if (_saOff() || tx == null || !_pzSeen(tx, ty) || !_pzOnce('sa:borrow', 500)) return;
-        var from = _pzFrom(tx, ty, p), F = _nrvFrame(tx, ty), ts = F.ts, ln = _nrvLine(F, from, tx, ty), tr = _brUnitAt(from.x, from.y, p.casterId), H = _saH(tr ? tr.id : null, ts), lastS = 0;
-        var ex = ln.dx, ey = ln.dy + H * 0.6, ez = ln.dz;
-        var sm = _pzGlow(_SAV.gold, _tvBeamTex()), stream = _dxBar(sm, F.g); _dxBarSet(stream, 0, ts * 0.8, 0, ex, ey, ez, ts * 0.16);
-        var gl = _pzSpr(_SAV.orange, ts * 1.6, F.g); gl.position.y = ts * 0.8;
+        var from = _pzFrom(tx, ty, p), F = _nrvFrame(tx, ty), ts = F.ts, tr = _brUnitAt(from.x, from.y, p.casterId), vic = _brUnitAt(tx, ty);
+        var HV = _saH(vic ? vic.id : null, ts), hy = HV + ts * 1.6, lastS = 0, TR = (typeof ThreeRenderer !== 'undefined') ? ThreeRenderer : null;
+        try { if (TR && TR.saGlassTo && tr) TR.saGlassTo(tr.id, F.wp.x, F.wp.y + hy, F.wp.z, 1900); } catch (e) {}
+        var sm = _pzGlow(_SAV.gold, _tvBeamTex()), col = _dxBar(sm, F.g), cm = _pzGlow(_SAV.hot), core = _dxBar(cm, F.g);
+        _dxBarSet(col, 0, HV * 0.45, 0, 0, hy - ts * 0.35, 0, ts * 0.42); _dxBarSet(core, 0, HV * 0.45, 0, 0, hy - ts * 0.35, 0, ts * 0.05);
+        var gl = _pzSpr(_SAV.orange, ts * 1.6, F.g); gl.position.y = HV * 0.5;
+        var halo = _pzSpr(_SAV.gold, ts * 2.4, F.g); halo.position.y = hy;
         var ring = _dxFloor(F, _saClockTex(), ts * 1.8, _SAV.orange, false, ts * 0.06);
-        return _sigRunOwned(F.g, 1300, function (el) {
-            var op = _pzEnv(el, 0, 120, 800, 1300);
-            sm.opacity = 0.5 * op * (0.8 + 0.2 * Math.sin(el * 0.04)); gl.material.opacity = 0.45 * op; ring.material.opacity = 0.8 * op; ring.rotation.z = el * 0.006;   // the clock runs backwards
-            if (el < 900 && el - lastS > 20) { lastS = el; var d = Math.max(1, Math.hypot(ex, ey - ts * 0.8, ez)), sp = rn(1.6, 2.4);
-                _pzP(F, rn(-0.25, 0.25) * ts, ts * rn(0.3, 1.2), rn(-0.25, 0.25) * ts, { sprite: 'sparkle', tint: (el | 0) % 3 ? _SAV.gold : _SAV.hot, ml: rn(420, 560), size0: rn(5, 9), size1: 2, vx: ex * sp, vy: ez * sp, vz: (ey - ts * 0.8) * sp, opacity0: 1 }); }
+        return _sigRunOwned(F.g, 1900, function (el) {
+            var op = _pzEnv(el, 300, 480, 1250, 1550);
+            sm.opacity = 0.45 * op * (0.8 + 0.2 * Math.sin(el * 0.04)); cm.opacity = 0.7 * op; gl.material.opacity = 0.45 * op;
+            halo.material.opacity = 0.35 * _pzEnv(el, 350, 520, 1300, 1700); ring.material.opacity = 0.8 * _pzEnv(el, 0, 200, 1300, 1800); ring.rotation.z = el * 0.006;   // the clock runs backwards
+            if (el > 320 && el < 1300 && el - lastS > 18) { lastS = el;
+                var up = (hy - HV * 0.4) * rn(1.6, 2.2);
+                _pzP(F, rn(-0.22, 0.22) * ts, HV * rn(0.25, 0.75), rn(-0.22, 0.22) * ts, { sprite: 'sparkle', tint: (el | 0) % 3 ? _SAV.gold : _SAV.hot, ml: rn(420, 560), size0: rn(5, 9), size1: 2, vx: rn(-12, 12), vy: rn(-12, 12), vz: up, opacity0: 1 }); }
         });
     };
     SPELL_MAP['saBorrowed'] = { impact: 'saBorrowed_impact' };
