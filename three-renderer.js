@@ -74665,6 +74665,7 @@ const ThreeRenderer = (function () {
         }
         var dt = Math.min(v.clock.getDelta(), 0.1);
         if (v.mixer) v.mixer.update(dt);
+        if (v.procEye && v.model && v.cam) { try { v.model.updateMatrixWorld(true); _procRigEyeTrack(v.procEye, v.cam); } catch (eE) {} }   // the Ophan's middle eye looks at the stage camera (mondo 11-28: it showed its white back here)
         if (v.appearanceRig && v.model) { v.model.updateMatrixWorld(true); v.appearanceRig.tick(); }   // rev 9: the skirt against the legs
         if (v.sway && v.model) _swayTick(v.sway, dt, v.swayDef);   // THE SWAY: the cape in the viewer too
         if (v.yawTween) _cvYawTweenStep(v, dt);          // the preview turn (§5.3)
@@ -74940,7 +74941,8 @@ const ThreeRenderer = (function () {
             v.ownedMats = []; v.ownedTex = [];
             hasSkin = _cvOwnBakes(m, v.ownedMats, v.ownedTex);
             v.sway = (m.userData && m.userData.ewSway === true) ? m : null; v.swayDef = def.sway || null;   // THE SWAY
-            if (entry.procClips) { _procRigAttachEye(m, 'viewer'); hasSkin = true; }   // THE PROCEDURAL RIGS: a mixer for the assembly's clips
+            v.procEye = null;
+            if (entry.procClips) { v.procEye = _procRigAttachEye(m, 'viewer'); hasSkin = true; }   // THE PROCEDURAL RIGS: a mixer for the assembly's clips (the eye: tracked below)
             v.fitM = m; v.fitBB = bb;   // THE MPFB BODIES: the height slider re-fits this (see the same-character path)
             if (def.creatorBase) {
                 v.appearanceRig = _createAppearanceRig(m, appearance);
