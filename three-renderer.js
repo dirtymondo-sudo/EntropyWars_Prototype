@@ -117063,7 +117063,7 @@ const ThreeRenderer = (function () {
        of ordinary height keeps the old 2.7 m office. The walls are built TR_ROOM.wallH tall, so they always reach it; the
        ceiling lamp and the room's AO ride up with it. The camera frames that real top too (_trCameraTarget). */
     var _tr = null, _trLive = false;
-    var TR_ROOM = { w: 8.4, d: 6.4, h: 2.7, wallH: 7.5, headroom: 0.6, fixedH: 5.2, poseRoom: 1.2, back: -2.6, dado: 1.0, tile: 2.0, front: 12, wallTone: 0.78 };   // metres; the back wall's z; one sheet per `tile` metres; `front` = how far floor / ceiling / side walls run on toward the camera; `wallTone` = THE WHITE ROOM's drywall (below)
+    var TR_ROOM = { w: 16, w0: 8.4, d: 6.4, h: 2.7, wallH: 7.5, headroom: 0.6, fixedH: 5.2, poseRoom: 1.2, back: -2.6, dado: 1.0, tile: 2.0, front: 16, wallTone: 0.78 };   // metres; the back wall's z; one sheet per `tile` metres; `front` = how far floor / ceiling / side walls run on toward the camera; `wallTone` = THE WHITE ROOM's drywall (below)
     /* THE WHITE ROOM (2026-11-05, mondo on the Select Your Team room: "this room looks like it didnt get the fix that clouds and
        marble terrain got where they are too white and the light is making it too bright, it looks ugly af"). The fix the white
        maps got on 11-03 (rendering-loading-perf.md "THE WHITE SHEETS" + "THE WHITE DAYLIGHT"), made for this room:
@@ -117163,7 +117163,7 @@ const ThreeRenderer = (function () {
             var place = new THREE.Group();
             place.rotation.y = p.yaw || 0;
             if (p.on) { var host2 = T.props[p.on]; if (!host2) return; host2.slot.add(place); place.position.set((p.dx || 0) * U, 0, (p.dz || 0) * U); }
-            else { place.position.set(p.x * U, (p.y || 0) * U, p.z * U); sc.add(place); }
+            else { place.position.set(p.x * (R.w / (R.w0 || R.w)) * U, (p.y || 0) * U, p.z * U); sc.add(place); }   // THE WIDE ROOM: the props keep their corners
             var slot = new THREE.Group();   // what stands ON this prop (lifted to its top once it lands)
             place.add(slot);
             var fit = row.span ? 'span' : 'height', size = row.span || row.h || 1;
@@ -117382,10 +117382,10 @@ const ThreeRenderer = (function () {
            the units idle animations"): the camera no longer reads the team. It frames the room's one ceiling height (the
            tallest unit on the roster, poses included, under it) and the widest line-up, so it holds still on RANDOM, on a
            team switch and through every idle. */
-        var R = TR_ROOM, hMax = Math.max(1.6, (T.ceilH || _trFixedH()) - (R.headroom || 0.6)), xMax = 1.9 * (1.9 * TR_HUMAN_M / 1.9) + 1.9 * TR_HUMAN_M * 0.3;   // the widest spot of the biggest line-up (spread × 1.9 m) + half a body
+        var R = TR_ROOM, hMax = Math.max(1.6, (T.ceilH || _trFixedH()) - (R.headroom || 0.6)), xMax = R.w / 2 - 0.3;   // THE WIDE ROOM: the whole floor between the side walls, whatever stands on it
         var t = Math.tan((T.camera.fov * Math.PI / 180) / 2), tH = t * (T.camera.aspect || 1.6);
         var dist = Math.max((hMax * 1.06) / (0.82 * t), (xMax + 0.6) / Math.max(0.2, tH));
-        dist = Math.min(14, Math.max(4, dist));
+        dist = Math.min(18, Math.max(4, dist));   // THE WIDE ROOM: 18 m keeps the camera inside the room (front 16 m)
         return { dist: dist, y: 0.34 * dist * t };
     }
     /* THE HIGH CEILING: a member's real top in metres (its own box, never the room's), measured with the idle's pose */
@@ -117427,6 +117427,12 @@ const ThreeRenderer = (function () {
         _trFixedHv = Math.min((R.wallH || 7.5) - 0.05, Math.max(R.fixedH || R.h, tall + (R.poseRoom || 1.2)));
         return _trFixedHv;
     }
+    /* THE WIDE ROOM (2026-11-28, mondo: "the width needs to be extended too, a team with 4 big units the two on the side clip
+       through the wall, make sure the same issues dont arise with the wall as did with the ceiling"): ONE width, TR_ROOM.w = 16 m
+       (was 8.4), never read from the team. Measured with playtest_teamroom.js MAXTOP (each member's farthest reach from the
+       room's middle, meshes + bones, through idles and forced poses) on the biggest line-up (Janus, both Demiurges, Saturn):
+       the outer spots stand at 4.0 m, Saturn's rings reach 7.74 m, Janus 5.35 m, so the walls at 8 m clear them all. The props
+       keep their corners (x × w / w0), the camera frames the whole floor and holds still as before. */
     function _trCeilTick(T, dt, now) {
         /* THE STILL ROOM (2026-11-28, mondo: "it needs to stay the same height the whole time which would be whatever ceiling
            height clears the tallest unit, including any animations"): ONE height, _trFixedH() (5.2 m today). Measured on the
