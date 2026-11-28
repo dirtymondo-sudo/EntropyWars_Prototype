@@ -116468,8 +116468,14 @@ const ThreeRenderer = (function () {
        phones. Like the menu it stays HIDDEN (THE GATE) until the room's own files have landed; a member shows the moment its
        rig AND its idle are in (no stand-in, no T-pose). No fog; bloom only if the player turned it on (setSceneLook null).
        Tunables: TR_ROOM (metres), TR_PROPS (catalogue keys + where they stand), TR_SPOTS (where the team stands). */
+    /* THE HIGH CEILING (2026-11-28, mondo on Select Your Team: "give this room a higher ceiling so the bigger units can fit";
+       Janus, both Demiurge forms and the Sea Nettle stood through it). The ceiling is no longer fixed at TR_ROOM.h: it rises
+       to the tallest member's REAL top (its own box, wings, halo and floating bell included, measured when it shows and
+       again each second while it stands, never a room scan) + TR_ROOM.headroom, and eases there like the camera. A team
+       of ordinary height keeps the old 2.7 m office. The walls are built TR_ROOM.wallH tall, so they always reach it; the
+       ceiling lamp and the room's AO ride up with it. The camera frames that real top too (_trCameraTarget). */
     var _tr = null, _trLive = false;
-    var TR_ROOM = { w: 8.4, d: 6.4, h: 2.7, back: -2.6, dado: 1.0, tile: 2.0, front: 7, wallTone: 0.78 };   // metres; the back wall's z; one sheet per `tile` metres; `front` = how far floor / ceiling / side walls run on toward the camera; `wallTone` = THE WHITE ROOM's drywall (below)
+    var TR_ROOM = { w: 8.4, d: 6.4, h: 2.7, wallH: 7.5, headroom: 0.6, back: -2.6, dado: 1.0, tile: 2.0, front: 12, wallTone: 0.78 };   // metres; the back wall's z; one sheet per `tile` metres; `front` = how far floor / ceiling / side walls run on toward the camera; `wallTone` = THE WHITE ROOM's drywall (below)
     /* THE WHITE ROOM (2026-11-05, mondo on the Select Your Team room: "this room looks like it didnt get the fix that clouds and
        marble terrain got where they are too white and the light is making it too bright, it looks ugly af"). The fix the white
        maps got on 11-03 (rendering-loading-perf.md "THE WHITE SHEETS" + "THE WHITE DAYLIGHT"), made for this room:
@@ -116515,7 +116521,7 @@ const ThreeRenderer = (function () {
     /* a wall: a dado band + the drywall above it + two teal trim strips, facing into the room (normal +Z before `yaw`) */
     function _trWall(T, len, cx, cz, yaw) {
         var U = T.U, R = TR_ROOM, g = new THREE.Group();
-        var upH = R.h - R.dado;
+        var upH = (R.wallH || R.h) - R.dado;   // THE HIGH CEILING: the walls reach any ceiling height
         var tone = (R.wallTone > 0 && R.wallTone <= 1) ? R.wallTone : 1;   // THE WHITE ROOM: the drywall toned down in this room
         var up = new THREE.Mesh(new THREE.PlaneGeometry(len * U, upH * U), _hqMat('drywall', len / R.tile, upH / R.tile, { shininess: 4, color: new THREE.Color(tone, tone, tone) }));
         up.position.y = (R.dado + upH / 2) * U; g.add(up);
@@ -116543,6 +116549,7 @@ const ThreeRenderer = (function () {
         sc.add(new THREE.HemisphereLight(0xfff2e0, 0x8a7c6c, 0.7 * wk));   // a light ground colour: the ceiling reads
         var ceil = new THREE.PointLight(0xfff1d6, 0.42 * wk, 9 * U, 1);
         ceil.position.set(0, (R.h - 0.6) * U, 1.0 * U); sc.add(ceil);
+        T.ceilLamp = ceil; T.ceilH = R.h;   // THE HIGH CEILING
         var key = new THREE.DirectionalLight(0xfff0dc, 0.75 * wk);
         key.position.set(3 * U, 4 * U, 7 * U); sc.add(key);
         var rim = new THREE.DirectionalLight(0x9fb8ff, 0.28 * wk);
@@ -116556,6 +116563,7 @@ const ThreeRenderer = (function () {
         floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, cz * U); sc.add(floor);
         var ceilM = new THREE.Mesh(new THREE.PlaneGeometry(R.w * U, L * U), _hqMat('ceiling', R.w / 1.2, L / 1.2, { shininess: 2 }));
         ceilM.rotation.x = Math.PI / 2; ceilM.position.set(0, R.h * U, cz * U); sc.add(ceilM);
+        T.ceilMesh = ceilM;   // THE HIGH CEILING
         _trWall(T, R.w, 0, R.back, 0);
         _trWall(T, L, -R.w / 2, cz, Math.PI / 2);
         _trWall(T, L, R.w / 2, cz, -Math.PI / 2);
@@ -116721,6 +116729,7 @@ const ThreeRenderer = (function () {
                 if (_tr !== T || T.tok !== tok) return;
                 if (!dressed && mem.rig && !mem.rig.dressed()) { mem.rig.whenDressed(function () { show(true); }); return; }   // THE DRESSED REVEAL: the whole look at once
                 mem.shown = true; mem.wrap.visible = true;
+                _trMeasureTop(T, mem);   // THE HIGH CEILING
             }
             if (!hasSkin) { show(); return; }
             var mixer = mem.mixer = new THREE.AnimationMixer(m);
@@ -116784,12 +116793,53 @@ const ThreeRenderer = (function () {
         var hMax = 1.6, xMax = 0.8;
         for (var i = 0; i < T.members.length; i++) {
             var m = T.members[i]; if (!m.shown) continue;
-            hMax = Math.max(hMax, m.h); xMax = Math.max(xMax, Math.abs(m.wrap.position.x / T.U) + m.h * 0.3);
+            hMax = Math.max(hMax, m.top || m.h); xMax = Math.max(xMax, Math.abs(m.wrap.position.x / T.U) + m.h * 0.3);
         }
         var t = Math.tan((T.camera.fov * Math.PI / 180) / 2), tH = t * (T.camera.aspect || 1.6);
         var dist = Math.max((hMax * 1.06) / (0.82 * t), (xMax + 0.6) / Math.max(0.2, tH));
         dist = Math.min(14, Math.max(4, dist));
         return { dist: dist, y: 0.34 * dist * t };
+    }
+    /* THE HIGH CEILING: a member's real top in metres (its own box, never the room's), measured with the idle's pose */
+    var _trBox = null;
+    function _trMeasureTop(T, m) {
+        if (!m || !m.wrap || !m.shown) return;
+        try {
+            _trBox = _trBox || new THREE.Box3();
+            m.wrap.updateMatrixWorld(true);
+            _trBox.makeEmpty();
+            var boneTop = -1e9, seen = new Set(), v = new THREE.Vector3();
+            m.wrap.traverse(function (n) {
+                if (!n.isMesh || n === m.blob || !n.visible || !n.geometry) return;
+                /* a skinned mesh's geometry box is in its bind space (a Meshy body read 2 m too tall): its bones say where it is */
+                if (n.isSkinnedMesh) {
+                    var bones = (n.skeleton && n.skeleton.bones) || [];
+                    for (var i = 0; i < bones.length; i++) { var bo = bones[i]; if (!bo || seen.has(bo)) continue; seen.add(bo); bo.getWorldPosition(v); if (v.y > boneTop) boneTop = v.y; }
+                    return;
+                }
+                if (!n.geometry.boundingBox) n.geometry.computeBoundingBox();
+                var bb = n.geometry.boundingBox; if (!bb || bb.isEmpty()) return;
+                _trBox.union(bb.clone().applyMatrix4(n.matrixWorld));
+            });
+            var top = Math.max(_trBox.isEmpty() ? 0 : _trBox.max.y, boneTop > -1e8 ? boneTop + 0.12 * T.U : 0) / T.U;
+            m.top = Math.max(m.h, Math.min(8, isFinite(top) ? top : m.h));
+        } catch (e) {}
+    }
+    function _trCeilTick(T, dt, now) {
+        var R = TR_ROOM, U = T.U, top = 0;
+        for (var i = 0; i < T.members.length; i++) {
+            var m = T.members[i]; if (!m.shown) continue;
+            if (!(now < (m.topAt || 0))) { m.topAt = now + 1000; _trMeasureTop(T, m); }   // late gear (wings, halo) lands after the body
+            top = Math.max(top, m.top || m.h);
+        }
+        var want = Math.min((R.wallH || R.h) - 0.05, Math.max(R.h, top + (R.headroom || 0.6)));
+        var cur = T.ceilH || R.h, e = Math.min(1, dt * 2.5);
+        cur += (want - cur) * e;
+        if (Math.abs(want - cur) < 0.002) cur = want;
+        T.ceilH = cur;
+        if (T.ceilMesh) T.ceilMesh.position.y = cur * U;
+        if (T.ceilLamp) T.ceilLamp.position.y = (cur - 0.6) * U;
+        _HQ_AO.z = cur * U;
     }
     function _trTickPoses(T, now) {
         if (now < T.nextPose) return;
@@ -116852,6 +116902,7 @@ const ThreeRenderer = (function () {
             if (m.model && m.rig && !(now < (m.lookAt || 0))) { m.lookAt = now + 500; _trLookMats(m, m.model); }   // THE LATE PIECES
         }
         _trTickPoses(T, now);
+        _trCeilTick(T, dt, now);   // THE HIGH CEILING
         if (T.buildQ && T.buildQ.length) { var job = T.buildQ.shift(); try { job(); } catch (e) { console.warn('[TEAM ROOM] member build failed', e); } }   // THE ONE AT A TIME (drawn next frame)
         /* the camera eases to its framing and drifts a hand's width side to side */
         var want = _trCameraTarget(T), C = T.cam, U = T.U, e = C.dist ? Math.min(1, dt * 2.5) : 1;

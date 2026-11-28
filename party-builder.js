@@ -4015,6 +4015,15 @@ function PartyBuilder(props) {
     window._ewForgeOpen = null;
     if (!req) return;
     if (req.edit) { const t = getTeamPresets().find(x => x.id === req.edit); if (t) tbEditTeam(t); }
+    else if (req.random && Array.isArray(req.random.slots) && req.random.slots.length) {
+      /* THE RANDOM TEAM, KEPT (2026-11-28, map.js _sqForge): the desk's roll on a new, unsaved sheet; SAVE files it as a new team */
+      if (window.CONFIG) window.CONFIG.teamSize = Math.max(1, Math.min(8, req.random.slots.length));
+      loadTeamPreset(req.random);
+      setSlot(0);
+      setEditingTeamId(null);
+      setTeamNameDraft('');
+      setTbView('edit');
+    }
     else if (req.startNew) tbNewTeam();
   }, []);
 
