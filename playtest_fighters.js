@@ -17,7 +17,7 @@ const PORT = process.env.PORT || 3000;
 const ACTS = (process.env.ACTS || '').split(',').filter(Boolean);
 const FLAGS = (process.env.FLAGS || '').split(',').filter(Boolean);
 const MARKS = (process.env.MARKS || '300,600,900,1300,1800').split(',').map(Number);
-const STEP = +(process.env.STEP || 50), CAMYAW = +(process.env.CAMYAW || 62), CAMDIST = +(process.env.CAMDIST || 1);
+const STEP = +(process.env.STEP || 50), CAMYAW = +(process.env.CAMYAW || 62), CAMDIST = +(process.env.CAMDIST || 1) * (RACE === 'centaur' ? 1.6 : 1);   // the centaur is a horse's length: stand back
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 /* who a spell is cast at, and how far the first foe stands: [target, gap] (default: the foe, at the spell's range, 3 at most) */
 const PLAN = {
@@ -122,6 +122,9 @@ const PLAN = {
     const L0 = await page.evaluate(() => GAME.state.logEntries.length);
     await page.clock.pauseAt(new Date(Date.now() + 1000));
     try { await page.clock.runFor(100); } catch (e) {}
+    /* GUEST=1: record what fire() is handed during the cast, cut to the keys online.js relays (the guest's copy) */
+    if (process.env.GUEST) await page.evaluate(() => { if (!window.__ftWrap) { window.__ftWrap = 1; const o = VFX3D.fire; const K = ['tx', 'ty', 'tz', 'sx', 'sy', 'fromX', 'fromY', 'dx', 'dy', 'range', 'spellType', 'casterX', 'casterY', 'aoeRadius', 'cx', 'cy', 'toX', 'toY', 'fromZ', 'toZ', 'flyMs', 'headGlow', 'hideGunRig', 'ax', 'ay', 'staggerMs', 'includePrimary', 'weight', 'archetype', 'dimMs', 'holdMs', 'fx', 'anchor', 'scale', 'tint', 'durMs', 'glowKey', 'glowHostile', 'glowStagger', 'mark', 'uid', 'owner'];
+      VFX3D.fire = function (ph, id, p) { if (window.__ftRec && !window.__ftReplaying) { const q = {}; K.forEach(k => { if (p && p[k] !== undefined) q[k] = p[k]; }); if (p && p.tiles) q.tiles = p.tiles.map(t => ({ x: t.x, y: t.y })); window.__ftRec.push([performance.now() - window.__ftT0, ph, id, q]); } return o.apply(this, arguments); }; } window.__ftRec = []; });
     const r = await page.evaluate(([act, plan]) => { const st = GAME.state, pg = st.units.find(u => u.id === window.__ftId), foe = st.units.find(u => u.id === window.__ftFoe), pal = st.units.find(u => u.id === window.__ftPal);
       pg.ap = 9; pg._spellCooldowns = {}; pg._spellsUsedThisTurn = {}; pg.movesLeft = 9; pg.hasMoved = false; pg.hasAttacked = false;
       try { const sp = JSON.parse(JSON.stringify(SPELL_BY_ID[act])); pg.spells = [sp]; pg._spellSlots = [act]; st.actionMode = 'spell'; st.selectedTool = sp.name;
@@ -143,6 +146,25 @@ const PLAN = {
     for (let i = 0; i < 30; i++) { try { await page.clock.runFor(100); } catch (e) {} }
     const logs = await page.evaluate((n) => GAME.state.logEntries.slice(n).map(e => typeof e === 'string' ? e : e.m).slice(0, 10), L0);
     console.log('LOG', act, JSON.stringify(logs)); rows.push([act, 'log', logs, r]);
+    /* GUEST=1: the guest's screen: the board re-staged, no spell cast, only the recorded beats replayed on their own clock */
+    if (process.env.GUEST) {
+      const rec = await page.evaluate(() => (window.__ftRec || []).filter(e => e[2] === window.__ftAct || true));
+      const mine = rec.filter(e => e[2] === act);
+      console.log('GUEST beats', act, JSON.stringify(mine.map(e => [Math.round(e[0]), e[1]])));
+      await page.clock.resume(); console.log(await page.evaluate(STAGE, [gap])); await sleep(2500);
+      await page.clock.pauseAt(new Date(Date.now() + 1000)); try { await page.clock.runFor(100); } catch (e) {}
+      await page.evaluate((m) => { window.__ftT0 = performance.now(); window.__ftReplaying = 1; m.forEach(e => setTimeout(() => { try { VFX3D.fire(e[1], e[2], e[3]); } catch (x) {} }, e[0])); }, mine);
+      let gn = 0; const gfiles = [];
+      for (const m of (MX[act] || MARKS)) {
+        while (gn < m) { const d = Math.min(STEP, m - gn); try { await page.clock.runFor(d); } catch (e) {} gn += d; }
+        await page.evaluate(VIEW, [CAMYAW, CAMDIST, plan[0] === 'self' ? 0.6 : gap, plan[0] === 'self' ? 0.25 : 0.5]).catch(() => {});
+        await hideUi(); const f = `${OUT}/${TAG}_guest_${act}_${String(m).padStart(4, '0')}.png`;
+        try { await page.screenshot({ path: f, timeout: 30000 }); gfiles.push(f); } catch (e) {}
+      }
+      await page.evaluate(() => { window.__ftReplaying = 0; });
+      for (let i = 0; i < 30; i++) { try { await page.clock.runFor(100); } catch (e) {} }
+      try { cp.execFileSync('python3', ['-c', 'import sys\nfrom PIL import Image\nfs=sys.argv[2:]\nims=[Image.open(f).convert("RGB").resize((512,288)) for f in fs]\ns=Image.new("RGB",(512*len(ims),288))\n[s.paste(im,(i*512,0)) for i,im in enumerate(ims)]\ns.save(sys.argv[1],quality=82)', `${OUT}/${TAG}_guest_${act}.jpg`].concat(gfiles)); } catch (e) {}
+    }
     /* the strip: the spell's pictures side by side */
     try { cp.execFileSync('python3', ['-c', 'import sys\nfrom PIL import Image\nfs=sys.argv[2:]\nims=[Image.open(f).convert("RGB").resize((512,288)) for f in fs]\ns=Image.new("RGB",(512*len(ims),288))\n[s.paste(im,(i*512,0)) for i,im in enumerate(ims)]\ns.save(sys.argv[1],quality=82)', `${OUT}/${TAG}_${act}.jpg`, ...files]); } catch (e) { console.log('strip fail', String(e.message).slice(0, 120)); }
   }
