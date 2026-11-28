@@ -300,3 +300,30 @@ factions that i've already made on the main board ... make a tab to switch betwe
 - **The side panel tabs** (every board, `S.ui.rtab`): Units (the roster as before) | Places | Factions. Places and Factions list every place
   / faction group made on any board (the main board's first, by name) and, for places, every zone and district of the game's map (sections
   by the zone they sit in). Click or drag puts it on the board; the same name already on the board is reused (`ensureGroup`).
+
+## The flow boards, six more (2026-11-28, mondo: "add 1, 2, 3, 4, 5, 6")
+- **Board: the story plan** (Boards menu; app.js `planBoard`, board id `story_flow`): a flow board made from the Story planner. A box a
+  chapter (`pc_<chapter id>`, `src: plan:<ch>`), in it a box a quest (`pq_<quest id>`, `src: plan:<ch>:<q>`, its summary as the box's
+  text, side quests dashed: `side`), holding the quest's cast and giver; the chapter's boss and enemies stand in the chapter's box as
+  Boss / Enemy; a unit EVERY ending of a quest kills or brings in wears Dies / Joins. Chapters and main quests are chained. A new one
+  starts with its chapters folded. The ties the tool made carry `auto: 1`: asked again, or the board opened after the plan changed
+  (`b.plan` < the plan's `t`), boxes and auto ties follow the plan (names, new quests, cast added or removed); roles, choices, extra
+  members and boxes he made by hand stay. A plan box's text is the quest's summary: change it in the planner. The event panel's
+  **Open in the planner** goes to that chapter or quest.
+- **Follow a character:** pick a unit on a flow board: every box it is in stays lit, the rest dims, and a numbered dotted line runs
+  through its chips in story order (`flowStory`, `flowTrail`; order = a chapter, what is in it, then the next: `FLW.order`). The unit's
+  panel lists them (**In the story**), each with its role.
+- **Roles:** on the member tie (`role`: enemy, boss, ally, joins, dies, betrays; `FROLE`), set in the unit's In the story list, shown as
+  a badge over the chip. A unit standing in an event that comes after one where it dies (through the THEN ties, `FLW.after`) gets a red
+  ring and ✝?, and the list says so. This check is on the board, not in the planner's Checks tab.
+- **Fold:** the ▾ on a box's title (or Fold in its panel; **Fold all / Open all** on the bar) shuts it to its title and a count
+  (`fold: 1`).
+- **Choices:** a THEN tie's panel has Label, **A choice** and a colour (`choice`, `col`): drawn dashed in that colour, the label on it.
+- **Box text:** an event's Summary (its `note`) shows under the title, up to five lines.
+
+### Flashbacks (2026-11-28)
+An event box can be a FLASHBACK (`fb: 1` on the group; Kind: Flashback in the inspector, or Flashback in "+ Group" on a flow
+board). It stands in the order the story TELLS it, drawn with a double border, a striped head and a FLASHBACK tag. Someone in a
+flashback after their death gets no ✝? mark and no "after dying" warning. In the Story planner a quest has a Flashback tick
+(`q.fb`, beside Underground); the plan board follows it, and setting Flashback on a plan box writes the tick back. The planner's
+checks skip flashback quests too (a dead character speaking in one, a dead character in the who-is-where chart).
