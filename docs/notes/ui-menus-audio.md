@@ -905,6 +905,10 @@ button and it shows the random team and then i deploy. Pressing the button again
   the wall"): TR_ROOM.w 16 m (was 8.4, `w0` keeps the old width so the props keep their corners), fixed. MAXTOP also reports each
   member's farthest reach from the middle: on Janus + both Demiurges + Saturn the outer spots stand at 4.0 m, Saturn's rings reach
   7.74 m, Janus 5.44 m; walls at 8 m. The camera frames the whole floor (xMax = w/2 - 0.3, dist cap 18, front 16 m so it stays inside).
+- THE TEAM'S FRAME (same day; mondo: "It should still zoom in if the units are smaller, i just dont want the room to change sizes or
+  the camera to zoom in and out constantly with the characters breaths or idles"): `_trSetTeam` works out `T.camFit` ONCE per team from
+  each member's heightRatio x 1.75 m (x TR_FIT_TOP 1.3 for wings/halos/poses; side reach x TR_FIT_SIDE 0.6) and its spot;
+  `_trCameraTarget` reads only that. Small team = closer camera, big team = further, nothing a member does moves it. Room size stays fixed.
 
 ## THE NAMES + THE ONE BATTLE PAUSE MENU — 2026-09-30 (token 20260930-pause-01-cors)
 mondo: no random names, a unit is its race until the player types a name, rename in the story pause menu, one battle
