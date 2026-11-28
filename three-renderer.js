@@ -18337,6 +18337,132 @@ const ThreeRenderer = (function () {
        `procClips`: plain keyframe clips on named groups, wired into the board's own mixer / slots / one-shots exactly like
        a library bake (death, hits, the cast chains all resolve the same way). Display only and decided per screen from the
        synced state, so the online guest plays the same motion. */
+    /* 🔥 THE SERAPH (2026-11-28, mondo picked the Space Age look of the divine-creatures concepts: "seraph space age from this
+       batch"). Isaiah 6:2: "each one had six wings; with twain he covered his face, and with twain he covered his feet, and with
+       twain he did fly", and 6:6, the live coal taken off the altar with the tongs. A boneless assembly (THE PROCEDURAL RIGS):
+       the white fibreglass core (its own file, the def's model) floats; ONE Meshy wing (seraph_wing.glb, the shoulder on +X) is
+       doubled and mirrored by _ewWingPair and hung three times, a pair over the FACE (crossed over the crown, it never shows a
+       face), a pair to FLY (it beats), a pair over the FEET (crossed under it); the tongs (seraph_tongs.glb) ride the right hand
+       with the coal at their tip. The clips (_sfClip) move each pair on its own: the flight pair beats, the face pair opens
+       only on its big casts (be not afraid), the tongs thrust on a cast. Units: the core's file (1.9 tall, centred). Display
+       only, decided per screen from the synced state, so the online guest plays the same motion. */
+    var SF_WING_URL = 'https://cdn.entropywars.net/Assets/characters/races/seraph/male/seraph_wing.glb';
+    var SF_TONGS_URL = 'https://cdn.entropywars.net/Assets/characters/races/seraph/male/seraph_tongs.glb';
+    var SF_HOVER = 0.35;
+    /* the three pairs: shoulder (core units, +x = its left), wing length, rest turn of the LEFT wing (Euler YZX: y = swept
+       back/forward, z = up/down), the right one mirrored */
+    var SF_PAIRS = {
+        F: { at: [0.1, 0.72, 0.08], len: 0.95, rest: [-0.55, 2.0, 0] },    // up over the crown and crossed in front of the face
+        M: { at: [0.22, 0.32, -0.2], len: 1.45, rest: [0.35, 0.42, 0] },   // spread to fly
+        B: { at: [0.1, -0.62, 0.05], len: 0.9, rest: [-0.5, -2.05, 0] }    // down past the tail and crossed in front of the feet
+    };
+    function _sfBuild(root, deps) {
+        var core = null;
+        root.traverse(function (n) { if (!core && n.isMesh) core = n; });
+        if (!core || !core.parent) return null;
+        root.updateMatrixWorld(true);
+        /* the core baked into the root's own frame (a file's node turns would otherwise turn the whole assembly): a plain mesh,
+           centred, and the assembly hung straight on the root */
+        var rel = new THREE.Matrix4().copy(root.matrixWorld).invert().multiply(core.matrixWorld);
+        var cgeo = core.geometry.clone(); cgeo.applyMatrix4(rel); cgeo.computeBoundingBox();
+        var c = cgeo.boundingBox.getCenter(new THREE.Vector3());
+        cgeo.translate(-c.x, -c.y, -c.z); cgeo.computeBoundingSphere();
+        if (core.parent) core.parent.remove(core);
+        var cm = new THREE.Mesh(cgeo, Array.isArray(core.material) ? core.material[0] : core.material); cm.name = 'ewSfCoreMesh';
+        var par = root;
+        var R = new THREE.Group(); R.name = 'ewSfRoot';
+        var C = new THREE.Group(); C.name = 'ewSfCore'; C.add(cm); R.add(C);
+        var pair = deps[0] ? _ewWingPair(deps[0], 1) : null;
+        if (pair) {
+            ['F', 'M', 'B'].forEach(function (k) {
+                var P = SF_PAIRS[k];
+                [['L', pair.L, 1], ['R', pair.R, -1]].forEach(function (sd) {
+                    var m = new THREE.Mesh(sd[1], pair.material); m.name = 'ewSfWingMesh' + k + sd[0];
+                    m.scale.setScalar(P.len / EW_WING_LEN);
+                    m.rotation.set(P.rest[2], sd[2] * P.rest[0], sd[2] * P.rest[1], 'YZX');
+                    var h = new THREE.Group(); h.name = 'ewSfW' + k + sd[0];
+                    h.position.set(sd[2] * P.at[0], P.at[1], P.at[2]);
+                    h.add(m); C.add(h);
+                });
+            });
+        }
+        /* the tongs: one file, the coal at one end; laid along the right forearm, the coal forward and down */
+        var tg = null; if (deps[1]) deps[1].traverse(function (n) { if (!tg && n.isMesh) tg = n; });
+        var T = new THREE.Group(); T.name = 'ewSfTongs'; T.position.set(-0.42, -0.25, 0.16);
+        if (tg) {
+            deps[1].updateMatrixWorld(true);
+            var tgeo = tg.geometry.clone(); tgeo.applyMatrix4(tg.matrixWorld); tgeo.computeBoundingBox();
+            var tbb = tgeo.boundingBox, tc = tbb.getCenter(new THREE.Vector3()), tsz = tbb.getSize(new THREE.Vector3());
+            tgeo.translate(-tc.x, -tc.y, -tc.z);
+            var tm = new THREE.Mesh(tgeo, Array.isArray(tg.material) ? tg.material[0] : tg.material); tm.name = 'ewSfTongsMesh';
+            tm.scale.setScalar(0.85 / Math.max(tsz.x, tsz.y, tsz.z, 1e-6));
+            tm.rotation.set(-0.5, 0, 0.55);
+            T.add(tm);
+        }
+        C.add(T);
+        R.position.copy(c);
+        par.add(R);
+        var Tau = Math.PI * 2;
+        var idle = _sfClip('idle', 2.4, function (u) { var b = Math.sin(u * Tau); return { y: 0.04 * Math.sin(u * Tau), fl: 0.32 * b, fo: 0.05 * Math.sin(u * Tau * 2), ft: 0.06 * Math.sin(u * Tau * 2 + 1), tg: 0 }; });
+        var walk = _sfClip('walk', 0.9, function (u) { var b = Math.sin(u * Tau); return { y: 0.05 * Math.abs(b), rx: 0.12, fl: 0.55 * b, fo: 0.04, ft: 0.1 * b }; });
+        var bolt = _sfClip('cast', 1.2, function (u) {   /* the coal: the flight pair rears, the tongs thrust it at them */
+            var a = u < 0.35 ? u / 0.35 : u < 0.6 ? 1 : 1 - (u - 0.6) / 0.4; a = a * a * (3 - 2 * a);
+            return { y: 0.06 * a, rx: -0.15 * a + 0.2 * Math.max(0, Math.sin((u - 0.35) * Math.PI / 0.35)) * (u > 0.35 && u < 0.7 ? 1 : 0), fl: 0.6 * a, tg: u > 0.3 && u < 0.75 ? Math.sin((u - 0.3) / 0.45 * Math.PI) : 0, ft: 0.15 * a };
+        });
+        var flare = function (name, dur, open) {   /* be not afraid: every pair opens, the face pair last and widest */
+            return _sfClip(name, dur, function (u) {
+                var a = u < 0.3 ? u / 0.3 : u < 0.72 ? 1 : 1 - (u - 0.72) / 0.28; a = a * a * (3 - 2 * a);
+                return { y: 0.12 * a, fl: 0.8 * a, fo: open * a, ft: open * 0.8 * a, sp: u < 0.72 ? 0 : 0 };
+            });
+        };
+        var wrap = _sfClip('castSupport', 1.3, function (u) {   /* the cover: every pair folds in round the core */
+            var a = Math.sin(u * Math.PI); return { y: 0.05 * a, fl: -0.7 * a, fo: -0.25 * a, ft: -0.25 * a };
+        });
+        var swing = _sfClip('castMelee', 0.95, function (u) {
+            var a = u < 0.3 ? u / 0.3 : 1 - (u - 0.3) / 0.7; return { rx: u < 0.3 ? -0.35 * a : 0.45 * Math.sin((u - 0.3) / 0.7 * Math.PI), z: 0.3 * Math.sin(u * Math.PI), fl: 0.5 * a, tg: Math.sin(u * Math.PI) };
+        });
+        var hit = _sfClip('hit', 0.55, function (u) { var a = Math.sin(u * Math.PI); return { z: -0.15 * a, rx: -0.3 * a, fl: -0.4 * a, fo: -0.1 * a }; });
+        var LIE = -0.95 + 0.12 - SF_HOVER;
+        var death = _sfClip('death', 1.6, function (u) {
+            var a = Math.min(1, u / 0.6); a = a * a;
+            return { y: LIE * a + 0.08 * Math.sin(Math.min(1, u / 0.25) * Math.PI), rx: Math.PI / 2 * a, fl: -0.9 * a, fo: 0.5 * a, ft: 0.5 * a };
+        });
+        var clips = { idle: idle, walk: walk, cast: bolt, castMelee: swing, hit: hit, death: death,
+            castAOE: flare('castAOE', 1.5, 1.1), castSupport: wrap };
+        clips.castMagic = clips.cast; clips.castRanged = clips.cast; clips.castHeal = clips.castSupport; clips.castUltimate = flare('castUltimate', 1.8, 1.4);
+        return clips;
+    }
+    /* THE SERAPH clips: a pose is a function of u (0 … 1), sampled at 30 fps. Fields (default 0): y z (the body's lift / lean
+       forward, on top of SF_HOVER), rx (its tip forward), sp (its turn), fl (the flight pair's beat: > 0 = up), fo (the face pair
+       OPENS: > 0 = off the face, < 0 = tighter), ft (the feet pair opens the same way), tg (the tongs thrust: 0 … 1). */
+    function _sfClip(name, dur, pose) {
+        var N = Math.max(8, Math.round(dur * 30)), tt = [], rp = [], rq = [], tp = [], tq = [], W = {};
+        ['F', 'M', 'B'].forEach(function (k) { W[k + 'L'] = []; W[k + 'R'] = []; });
+        var e = new THREE.Euler(0, 0, 0, 'YXZ'), q = new THREE.Quaternion();
+        for (var i = 0; i <= N; i++) {
+            var u = i / N, p = pose(u) || {};
+            tt.push(u * dur);
+            rp.push(0, SF_HOVER + (p.y || 0), p.z || 0);
+            e.set(p.rx || 0, p.sp || 0, 0, 'YXZ'); q.setFromEuler(e); rq.push(q.x, q.y, q.z, q.w);
+            [['L', 1], ['R', -1]].forEach(function (sd) {
+                var sg = sd[1];
+                e.set(0, 0, sg * (p.fl || 0), 'YXZ'); q.setFromEuler(e); W['M' + sd[0]].push(q.x, q.y, q.z, q.w);
+                e.set(0, sg * -(p.fo || 0) * 0.6, sg * -(p.fo || 0), 'YXZ'); q.setFromEuler(e); W['F' + sd[0]].push(q.x, q.y, q.z, q.w);
+                e.set(0, sg * -(p.ft || 0) * 0.6, sg * (p.ft || 0), 'YXZ'); q.setFromEuler(e); W['B' + sd[0]].push(q.x, q.y, q.z, q.w);
+            });
+            var g = p.tg || 0;
+            tp.push(-0.42, -0.25 + 0.15 * g, 0.16 + 0.45 * g);
+            e.set(-0.9 * g, 0, 0, 'YXZ'); q.setFromEuler(e); tq.push(q.x, q.y, q.z, q.w);
+        }
+        var tracks = [
+            new THREE.VectorKeyframeTrack('ewSfRoot.position', tt, rp),
+            new THREE.QuaternionKeyframeTrack('ewSfRoot.quaternion', tt, rq),
+            new THREE.VectorKeyframeTrack('ewSfTongs.position', tt, tp),
+            new THREE.QuaternionKeyframeTrack('ewSfTongs.quaternion', tt, tq)
+        ];
+        Object.keys(W).forEach(function (k) { tracks.push(new THREE.QuaternionKeyframeTrack('ewSfW' + k + '.quaternion', tt, W[k])); });
+        return new THREE.AnimationClip(name, dur, tracks);
+    }
     var _procRigUrlMap = null, _procRigDefMap = {};
     function _procRigFor(url) {
         if (!_procRigUrlMap) {
@@ -18371,6 +18497,9 @@ const ThreeRenderer = (function () {
         var g = (def && def.gear) || {}, deps = [], at = {};
         var wf = g.wings ? (typeof g.wings === 'string' ? EW_WING_FILES[g.wings] : g.wings) : null;
         if (wf && wf.url) { at.wings = deps.length; deps.push(wf.url); }
+        /* THE CHERUB (2026-11-28): a second pair, `wings2: { url, root, lift }` (+ wing2Len, wing2Drop, beat2), hung under the first */
+        var wf2 = g.wings2 && g.wings2.url ? g.wings2 : null;
+        if (wf2) { at.wings2 = deps.length; deps.push(wf2.url); }
         if (g.halo) { at.halo = deps.length; deps.push(g.halo); }
         if (g.cape) { at.cape = deps.length; deps.push(g.cape); }
         if (g.held && g.held.url) { at.held = deps.length; deps.push(g.held.url); }
@@ -18378,7 +18507,7 @@ const ThreeRenderer = (function () {
         if (g.helmet && g.helmet.url) { at.helmet = deps.length; deps.push(g.helmet.url); }   // THE BUBBLE HELMET
         if (g.demi) _DM_PARTS.forEach(function (k) { if (g.demi[k]) { at['dm_' + k] = deps.length; deps.push(g.demi[k]); } });   // THE DEMIURGE's own parts
         try { var pm = def && def.weaponProj && _PROJ_MODELS[def.weaponProj]; if (pm && pm.url) _loadMiscModel(pm.url, true, function () {}); } catch (_pe) {}   // THE BALL IS OUT: the thrown ball's file is in before the first throw (an unloaded one flew as nothing)
-        var fn = function (root, anims, got) { try { _gearBuild(root, g, wf, at, got || []); } catch (e) { console.warn('[3D] unit gear failed', e); } return null; };
+        var fn = function (root, anims, got) { try { _gearBuild(root, g, wf, at, got || [], wf2); } catch (e) { console.warn('[3D] unit gear failed', e); } return null; };
         fn.deps = deps;
         return (_gearRigCache[url] = fn);
     }
@@ -18401,7 +18530,7 @@ const ThreeRenderer = (function () {
         bone.add(G);
         return G;
     }
-    function _gearBuild(root, g, wf, at, got) {
+    function _gearBuild(root, g, wf, at, got, wf2) {
         root.updateMatrixWorld(true);
         var bone = function (n) { return root.getObjectByName(n); };
         var chest = bone('Spine02') || bone('Spine01') || bone('Spine'), head = bone('Head'), neck = bone('neck') || bone('Neck') || head;
@@ -18422,6 +18551,22 @@ const ThreeRenderer = (function () {
                     var hinge = new THREE.Group(); hinge.name = 'ewGearWing' + sd[0]; hinge.scale.setScalar(ws); hinge.add(m);
                     hinge.userData.ewBeat = g.beat || (typeof g.wings === 'string' ? g.wings : 'angel');
                     _gearHang(chest, new THREE.Vector3(cp.x + sd[2] * 0.035 * H, cp.y + 0.03 * H, cp.z - 0.07 * H), hinge, 'ewGearWingMount' + sd[0]);
+                });
+                made = true;
+            }
+        }
+        /* THE CHERUB's second pair (2026-11-28, Ezekiel 1:11 "two covered their bodies"): its own file, hung lower on the back,
+           the same hinge names, so the beat (_gearTick, its own `beat2`) and THE LOOSE WINGS bones drive it like the first pair */
+        if (wf2 && at.wings2 != null && got[at.wings2]) {
+            var pair2 = _ewWingPair(got[at.wings2], wf2.root);
+            if (pair2) {
+                var ws2 = (g.wing2Len || 0.3) * H / EW_WING_LEN, lift2 = wf2.lift || 0, drop2 = (g.wing2Drop != null ? g.wing2Drop : 0.14) * H;
+                [['L', pair2.L, 1], ['R', pair2.R, -1]].forEach(function (sd) {
+                    var m = _wfSkin(sd[1], pair2.material, null, new THREE.Vector3(sd[2], 0, 0), EW_WING_LEN); m.userData.ewGear = true; m.name = 'ewGearWing2Mesh' + sd[0];
+                    m.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), sd[2] * lift2);
+                    var hinge = new THREE.Group(); hinge.name = 'ewGearWing' + sd[0]; hinge.scale.setScalar(ws2); hinge.add(m);
+                    hinge.userData.ewBeat = g.beat2 || 'stone';
+                    _gearHang(chest, new THREE.Vector3(cp.x + sd[2] * 0.03 * H, cp.y - drop2, cp.z - 0.06 * H), hinge, 'ewGearWing2Mount' + sd[0]);
                 });
                 made = true;
             }
@@ -19086,12 +19231,18 @@ const ThreeRenderer = (function () {
        units: the ring is 1 across). The eye is the game's own eyeball (ThreeRenderer.astralEye, the sky's eyeball OBJ),
        hung at the core and shut (scaled away) until an attack or a spell: then the inner wheel leaves through the hole
        and the eye opens behind it. Moves out of A's plane go through the hole first (A stays face-on), so nothing clips. */
-    var SER_B = 0.54, SER_HOVER = 0.14, SER_EYE_R = 0.15, SER_EYE_SHUT = 0.0001;
+    /* THE OPHAN (2026-11-28, mondo: "make the current seraphim in the game look more like ophan (the interlocking ring of eyes)
+       the current one is close but not quite"): the wheel is now ONE solid hoop with its eyes set in the rim (Meshy, from the
+       divine-creatures concepts), and B is the same hoop at the SAME size crossing A at a right angle, as in Ezekiel 1:16 ("a
+       wheel in the middle of a wheel"). B used to be a half-size copy tumbling inside A; two equal hoops would pass through each
+       other, so B now stands side-on to A (a quarter turn about the shared upright) and both ROLL in their own planes (az, bx),
+       which keeps them square to each other whatever the clips do. New pose field bt tips B (pi/2 = a flat halo). */
+    var SER_B = 1.0, SER_HOVER = 0.14, SER_EYE_R = 0.15, SER_EYE_SHUT = 0.0001;
     function _serClip(name, dur, keys) {
         /* keys: [[u, pose], ...] with u 0..1; pose fields (all default 0): y z rx rz (the whole angel), ay az (wheel A
            yaw / in-plane spin), bx by (wheel B tumble / yaw on top of A's), bpx bpy bpz (wheel B offset), eye (0 shut … 1).
            Each field eases (smoothstep) key to key, so multi-turn spins stay numeric and loop seams land exactly. */
-        var F = ['y', 'z', 'rx', 'rz', 'ay', 'az', 'bx', 'by', 'bpx', 'bpy', 'bpz', 'eye'];
+        var F = ['y', 'z', 'rx', 'rz', 'ay', 'az', 'bx', 'by', 'bt', 'bpx', 'bpy', 'bpz', 'eye'];
         function at(u, f) {
             var i = 0;
             while (i < keys.length - 2 && u > keys[i + 1][0]) i++;
@@ -19112,8 +19263,8 @@ const ThreeRenderer = (function () {
             e.set(p.rx, 0, p.rz, 'YXZ'); q.setFromEuler(e); rq.push(q.x, q.y, q.z, q.w);
             e.set(0, p.ay, p.az, 'YXZ'); q.setFromEuler(e); aq.push(q.x, q.y, q.z, q.w);
             bp.push(p.bpx, p.bpy, p.bpz);
-            e.set(Math.PI / 2 + p.bx, p.ay + p.by, 0, 'YXZ'); q.setFromEuler(e); bq.push(q.x, q.y, q.z, q.w);
-            var s = Math.max(SER_EYE_SHUT, p.eye); es.push(s, s, s);
+            e.set(p.bt, p.ay + p.by + Math.PI / 2, p.bx, 'YXZ'); q.setFromEuler(e); bq.push(q.x, q.y, q.z, q.w);   // THE OPHAN: side-on to A, rolling in its own plane
+            var s = Math.max(SER_EYE_SHUT, 1 + 0.3 * p.eye); es.push(s, s, s);   // THE OPHAN'S EYE (mondo 11-28: "i dont see the middle eyeball"): open at rest (1), `eye` swells it, -3.4 shuts it (the fall)
         }
         return new THREE.AnimationClip(name, dur, [
             new THREE.VectorKeyframeTrack('ewSerRoot.position', tt, rp),
@@ -23194,8 +23345,9 @@ const ThreeRenderer = (function () {
             srcB.position.multiplyScalar(SER_B);
             srcB.scale.multiplyScalar(SER_B);
             A.add(src); B.add(srcB);
-            B.rotation.x = Math.PI / 2;            // rest: the inner wheel level inside the upright one
-            E.scale.setScalar(SER_EYE_SHUT);
+            B.rotation.y = Math.PI / 2;            // THE OPHAN rest: the second hoop side-on, crossing the first at a right angle
+            E.scale.setScalar(1);   // the core eye is open at rest (the ophan's middle eyeball)
+            E.userData.eyePush = 0.24;   // _procRigEyeTrack sets the ball this far toward the viewer: the hoop edge-on through the middle never cuts it in half
             R.position.copy(c);
             R.add(A); R.add(B); R.add(E);
             par.add(R);
@@ -23227,10 +23379,10 @@ const ThreeRenderer = (function () {
                 return _serClip(name, dur, [
                     [0,    {}],
                     [0.16, { bpz: 0.5, bx: T / 2 }],
-                    [0.32, { bpz: 0.5, bpy: 0.86, bx: T, eye: eye * 0.5, y: lift * 0.5 }],
-                    [0.42, { bpy: 0.86, bx: T, by: spin * 0.15, az: spin * 0.15, eye: eye, y: lift }],
-                    [0.66, { bpy: 0.86, bx: T, by: spin * 0.85, az: spin * 0.85, eye: eye, y: lift }],
-                    [0.76, { bpz: 0.5, bpy: 0.86, bx: T, by: spin, az: spin, eye: eye * 0.5, y: lift * 0.5 }],
+                    [0.32, { bpz: 0.5, bpy: 1.1, bt: Math.PI / 2, bx: T, eye: eye * 0.5, y: lift * 0.5 }],
+                    [0.42, { bpy: 1.1, bt: Math.PI / 2, bx: T, by: spin * 0.15, az: spin * 0.15, eye: eye, y: lift }],
+                    [0.66, { bpy: 1.1, bt: Math.PI / 2, bx: T, by: spin * 0.85, az: spin * 0.85, eye: eye, y: lift }],
+                    [0.76, { bpz: 0.5, bpy: 1.1, bt: Math.PI / 2, bx: T, by: spin, az: spin, eye: eye * 0.5, y: lift * 0.5 }],
                     [0.88, { bpz: 0.5, bx: T * 1.5, by: spin, az: spin }],
                     [1,    { bx: T * 2, by: spin, az: spin }]
                 ]);
@@ -23253,10 +23405,10 @@ const ThreeRenderer = (function () {
             var death = _serClip('death', 1.6, [
                 [0,    {}],
                 [0.18, { rx: -0.3, y: 0.1, az: 0.9, bx: -0.6, eye: 0.8 }],
-                [0.55, { rx: Math.PI / 2, y: LIE, z: -0.12, az: T * 0.9, bx: -Math.PI / 2 }],
-                [0.66, { rx: Math.PI / 2, y: LIE + 0.07, z: -0.14, az: T, bx: -Math.PI / 2 }],
-                [0.78, { rx: Math.PI / 2, y: LIE, z: -0.15, az: T * 1.05, bx: -Math.PI / 2 }],
-                [1,    { rx: Math.PI / 2, y: LIE, z: -0.15, az: T * 1.05, bx: -Math.PI / 2 }]
+                [0.55, { eye: -3.4, rx: Math.PI / 2, y: LIE, z: -0.12, az: T * 0.9, bx: -Math.PI / 2, by: -Math.PI / 2 }],
+                [0.66, { eye: -3.4, rx: Math.PI / 2, y: LIE + 0.07, z: -0.14, az: T, bx: -Math.PI / 2, by: -Math.PI / 2 }],
+                [0.78, { eye: -3.4, rx: Math.PI / 2, y: LIE, z: -0.15, az: T * 1.05, bx: -Math.PI / 2, by: -Math.PI / 2 }],
+                [1,    { eye: -3.4, rx: Math.PI / 2, y: LIE, z: -0.15, az: T * 1.05, bx: -Math.PI / 2, by: -Math.PI / 2 }]
             ]);
             var clips = {
                 idle: idle, walk: walk, cast: bolt, castMelee: swing, hit: hit, death: death,
@@ -23385,8 +23537,11 @@ const ThreeRenderer = (function () {
         /* 🚪 THE GOD OF DOORS (above, _jnBuild): archway legs, the door body and its leaves, two key arms, two heads, the halo, the ring of tiny doors */
         doorGod: function (root) { return _jnBuild(root); },
         /* 🪐 SATURN (above, _saBuild): the cube's six plates, the disk's four bands, five moons */
-        saturnCube: function (root) { return _saBuild(root); }
+        saturnCube: function (root) { return _saBuild(root); },
+        /* 🔥 THE SERAPH (below, _sfBuild): the space-age core, six wings (face, flight, feet), the tongs and the coal */
+        seraphBody: function (root, anims, deps) { return _sfBuild(root, deps || []); }
     };
+    _PROC_RIGS.seraphBody.deps = [SF_WING_URL, SF_TONGS_URL];
     _PROC_RIGS.unicornWings.deps = [UNI_WING_URL, UNI_HORN_URL];
     /* ♟ THE CHESS PIECE: one hinge, the same moves, for each of the six looks (sprites.js CHESS_PIECE_3D) */
     ['Pawn', 'Knight', 'Bishop', 'Rook', 'Queen', 'King'].forEach(function (P) { _PROC_RIGS['chess' + P] = function (root) { return _chessUnitBuild(root); }; });
@@ -23458,6 +23613,7 @@ const ThreeRenderer = (function () {
         var gz = ud._occGaze ? Math.max(0, Math.min(1, ud._occGaze.scale.x)) : 0;
         if (gz > 0.001) { _procEyeV[0].normalize().lerp(_procEyeV[1], gz); if (_procEyeV[0].lengthSq() < 1e-8) _procEyeV[0].set(0, 0, 1); }
         ball.quaternion.setFromUnitVectors(_procEyeV[1], _procEyeV[0].normalize());
+        if (holder.userData && holder.userData.eyePush) ball.position.copy(_procEyeV[0]).multiplyScalar(holder.userData.eyePush);   // THE OPHAN: the eye sits out in front of the crossing
         /* THE LIVING EYE (the Occulus): the socket and its lids turn with the stare; the clip's look (ewOccLook: left, up, lids)
            turns the ball inside them and blinks */
         var sock = ud.eye.socket;
@@ -74511,6 +74667,7 @@ const ThreeRenderer = (function () {
         }
         var dt = Math.min(v.clock.getDelta(), 0.1);
         if (v.mixer) v.mixer.update(dt);
+        if (v.procEye && v.model && v.cam) { try { v.model.updateMatrixWorld(true); _procRigEyeTrack(v.procEye, v.cam); } catch (eE) {} }   // the Ophan's middle eye looks at the stage camera (mondo 11-28: it showed its white back here)
         if (v.appearanceRig && v.model) { v.model.updateMatrixWorld(true); v.appearanceRig.tick(); }   // rev 9: the skirt against the legs
         if (v.sway && v.model) _swayTick(v.sway, dt, v.swayDef);   // THE SWAY: the cape in the viewer too
         if (v.yawTween) _cvYawTweenStep(v, dt);          // the preview turn (§5.3)
@@ -74786,7 +74943,8 @@ const ThreeRenderer = (function () {
             v.ownedMats = []; v.ownedTex = [];
             hasSkin = _cvOwnBakes(m, v.ownedMats, v.ownedTex);
             v.sway = (m.userData && m.userData.ewSway === true) ? m : null; v.swayDef = def.sway || null;   // THE SWAY
-            if (entry.procClips) { _procRigAttachEye(m, 'viewer'); hasSkin = true; }   // THE PROCEDURAL RIGS: a mixer for the assembly's clips
+            v.procEye = null;
+            if (entry.procClips) { v.procEye = _procRigAttachEye(m, 'viewer'); hasSkin = true; }   // THE PROCEDURAL RIGS: a mixer for the assembly's clips (the eye: tracked below)
             v.fitM = m; v.fitBB = bb;   // THE MPFB BODIES: the height slider re-fits this (see the same-character path)
             if (def.creatorBase) {
                 v.appearanceRig = _createAppearanceRig(m, appearance);
@@ -117063,7 +117221,7 @@ const ThreeRenderer = (function () {
        of ordinary height keeps the old 2.7 m office. The walls are built TR_ROOM.wallH tall, so they always reach it; the
        ceiling lamp and the room's AO ride up with it. The camera frames that real top too (_trCameraTarget). */
     var _tr = null, _trLive = false;
-    var TR_ROOM = { w: 8.4, d: 6.4, h: 2.7, wallH: 7.5, headroom: 0.6, back: -2.6, dado: 1.0, tile: 2.0, front: 12, wallTone: 0.78 };   // metres; the back wall's z; one sheet per `tile` metres; `front` = how far floor / ceiling / side walls run on toward the camera; `wallTone` = THE WHITE ROOM's drywall (below)
+    var TR_ROOM = { w: 16, w0: 8.4, d: 6.4, h: 2.7, wallH: 7.5, headroom: 0.6, fixedH: 5.2, poseRoom: 1.2, back: -2.6, dado: 1.0, tile: 2.0, front: 16, wallTone: 0.78 };   // metres; the back wall's z; one sheet per `tile` metres; `front` = how far floor / ceiling / side walls run on toward the camera; `wallTone` = THE WHITE ROOM's drywall (below)
     /* THE WHITE ROOM (2026-11-05, mondo on the Select Your Team room: "this room looks like it didnt get the fix that clouds and
        marble terrain got where they are too white and the light is making it too bright, it looks ugly af"). The fix the white
        maps got on 11-03 (rendering-loading-perf.md "THE WHITE SHEETS" + "THE WHITE DAYLIGHT"), made for this room:
@@ -117137,7 +117295,7 @@ const ThreeRenderer = (function () {
         sc.add(new THREE.HemisphereLight(0xfff2e0, 0x8a7c6c, 0.7 * wk));   // a light ground colour: the ceiling reads
         var ceil = new THREE.PointLight(0xfff1d6, 0.42 * wk, 9 * U, 1);
         ceil.position.set(0, (R.h - 0.6) * U, 1.0 * U); sc.add(ceil);
-        T.ceilLamp = ceil; T.ceilH = R.h;   // THE HIGH CEILING
+        T.ceilLamp = ceil; T.ceilH = _trFixedH();   // THE HIGH CEILING (THE STILL ROOM: one height)
         var key = new THREE.DirectionalLight(0xfff0dc, 0.75 * wk);
         key.position.set(3 * U, 4 * U, 7 * U); sc.add(key);
         var rim = new THREE.DirectionalLight(0x9fb8ff, 0.28 * wk);
@@ -117163,7 +117321,7 @@ const ThreeRenderer = (function () {
             var place = new THREE.Group();
             place.rotation.y = p.yaw || 0;
             if (p.on) { var host2 = T.props[p.on]; if (!host2) return; host2.slot.add(place); place.position.set((p.dx || 0) * U, 0, (p.dz || 0) * U); }
-            else { place.position.set(p.x * U, (p.y || 0) * U, p.z * U); sc.add(place); }
+            else { place.position.set(p.x * (R.w / (R.w0 || R.w)) * U, (p.y || 0) * U, p.z * U); sc.add(place); }   // THE WIDE ROOM: the props keep their corners
             var slot = new THREE.Group();   // what stands ON this prop (lifted to its top once it lands)
             place.add(slot);
             var fit = row.span ? 'span' : 'height', size = row.span || row.h || 1;
@@ -117367,6 +117525,19 @@ const ThreeRenderer = (function () {
         var hMax = 0;
         slots.forEach(function (s) { var r = _cvResolveDef(s.race || 'door agent', s.gender || 'male', s.appearance); if (r && r.def) hMax = Math.max(hMax, (r.def.heightRatio || 1) * TR_HUMAN_M); });
         var spread = Math.max(1, hMax / 1.9);
+        /* THE TEAM'S FRAME (2026-11-28, mondo: "It should still zoom in if the units are smaller, i just dont want the room to change
+           sizes or the camera to zoom in and out constantly with the characters breaths or idles"): the camera's fit is worked out
+           ONCE here, when the team is set, from each member's height on file (heightRatio × 1.75 m, × TR_FIT_TOP for wings, halos
+           and poses) and its spot; nothing a member does afterwards (a breath, an idle, a pose, late gear) moves it. A smaller team
+           brings the camera closer, a bigger one sends it back, inside the room's one size. */
+        var fitH = 1.6, fitX = 0.8;
+        slots.forEach(function (s, i) {
+            var sp = spots[i]; if (!sp) return;
+            var r = _cvResolveDef(s.race || 'door agent', s.gender || 'male', s.appearance), h = Math.min(5, ((r && r.def && r.def.heightRatio) || 1) * TR_HUMAN_M);
+            fitH = Math.max(fitH, h * TR_FIT_TOP);
+            fitX = Math.max(fitX, Math.abs(sp[0] * spread) + h * TR_FIT_SIDE);
+        });
+        T.camFit = { h: Math.min(fitH, (T.ceilH || _trFixedH()) - 0.2), x: Math.min(fitX, TR_ROOM.w / 2 - 0.3) };
         slots.forEach(function (s, i) {
             var sp = spots[i]; if (!sp) return;
             var mem = _trAddMember(T, s, [sp[0] * spread, sp[1], sp[2]], tok);
@@ -117377,15 +117548,15 @@ const ThreeRenderer = (function () {
 
     /* the camera: level at chest height, pulled back until the tallest member fits the band between the page's title and
        its team bar (feet at 33 % of the height from the bottom, heads under 74 %) and every spot fits the width */
+    var TR_FIT_TOP = 1.3, TR_FIT_SIDE = 0.6;   // THE TEAM'S FRAME: a member's top / half width over its height on file (wings, halos, poses)
     function _trCameraTarget(T) {
-        var hMax = 1.6, xMax = 0.8;
-        for (var i = 0; i < T.members.length; i++) {
-            var m = T.members[i]; if (!m.shown) continue;
-            hMax = Math.max(hMax, m.top || m.h); xMax = Math.max(xMax, Math.abs(m.wrap.position.x / T.U) + m.h * 0.3);
-        }
+        /* THE STILL ROOM (2026-11-28, mondo: "The camera keeps zooming in and out and the ceiling keeps raising and lowering with
+           the units idle animations"): the camera never reads what a member is doing, only the team's frame worked out once
+           when the team is set (THE TEAM'S FRAME, _trSetTeam), so it holds still through every breath, idle and pose. */
+        var R = TR_ROOM, F = T.camFit, hMax = F ? F.h : 1.6, xMax = F ? F.x : 0.8;   // THE TEAM'S FRAME: fixed per team in _trSetTeam
         var t = Math.tan((T.camera.fov * Math.PI / 180) / 2), tH = t * (T.camera.aspect || 1.6);
         var dist = Math.max((hMax * 1.06) / (0.82 * t), (xMax + 0.6) / Math.max(0.2, tH));
-        dist = Math.min(14, Math.max(4, dist));
+        dist = Math.min(18, Math.max(4, dist));   // THE WIDE ROOM: 18 m keeps the camera inside the room (front 16 m)
         return { dist: dist, y: 0.34 * dist * t };
     }
     /* THE HIGH CEILING: a member's real top in metres (its own box, never the room's), measured with the idle's pose */
@@ -117413,18 +117584,33 @@ const ThreeRenderer = (function () {
             m.top = Math.max(m.h, Math.min(8, isFinite(top) ? top : m.h));
         } catch (e) {}
     }
+    /* THE STILL ROOM: the one ceiling height = TR_ROOM.fixedH, or the roster's tallest unit (heightRatio × 1.75 m, capped at 5 m like
+       a member) + TR_ROOM.poseRoom if a later race is taller; read once when the room is built, so it never moves after */
+    var _trFixedHv = 0;
+    function _trFixedH() {
+        if (_trFixedHv) return _trFixedHv;
+        var R = TR_ROOM, hr = 0;
+        try {
+            var M = (typeof RACE_MODELS_3D !== 'undefined') ? RACE_MODELS_3D : (typeof window !== 'undefined' ? window.RACE_MODELS_3D : null);
+            if (M) Object.keys(M).forEach(function (k) { var e = M[k]; if (!e) return; ['male', 'female'].forEach(function (g) { var d = e[g]; if (d && d.heightRatio > hr) hr = d.heightRatio; }); });
+        } catch (e) {}
+        var tall = Math.min(5, hr * TR_HUMAN_M);
+        _trFixedHv = Math.min((R.wallH || 7.5) - 0.05, Math.max(R.fixedH || R.h, tall + (R.poseRoom || 1.2)));
+        return _trFixedHv;
+    }
+    /* THE WIDE ROOM (2026-11-28, mondo: "the width needs to be extended too, a team with 4 big units the two on the side clip
+       through the wall, make sure the same issues dont arise with the wall as did with the ceiling"): ONE width, TR_ROOM.w = 16 m
+       (was 8.4), never read from the team. Measured with playtest_teamroom.js MAXTOP (each member's farthest reach from the
+       room's middle, meshes + bones, through idles and forced poses) on the biggest line-up (Janus, both Demiurges, Saturn):
+       the outer spots stand at 4.0 m, Saturn's rings reach 7.74 m, Janus 5.35 m, so the walls at 8 m clear them all. The props
+       keep their corners (x × w / w0), the camera frames the whole floor and holds still as before. */
     function _trCeilTick(T, dt, now) {
-        var R = TR_ROOM, U = T.U, top = 0;
-        for (var i = 0; i < T.members.length; i++) {
-            var m = T.members[i]; if (!m.shown) continue;
-            if (!(now < (m.topAt || 0))) { m.topAt = now + 1000; _trMeasureTop(T, m); }   // late gear (wings, halo) lands after the body
-            top = Math.max(top, m.top || m.h);
-        }
-        var want = Math.min((R.wallH || R.h) - 0.05, Math.max(R.h, top + (R.headroom || 0.6)));
-        var cur = T.ceilH || R.h, e = Math.min(1, dt * 2.5);
-        cur += (want - cur) * e;
-        if (Math.abs(want - cur) < 0.002) cur = want;
-        T.ceilH = cur;
+        /* THE STILL ROOM (2026-11-28, mondo: "it needs to stay the same height the whole time which would be whatever ceiling
+           height clears the tallest unit, including any animations"): ONE height, _trFixedH() (5.2 m today). Measured on the
+           tallest roster units through their idles and forced poses (playtest_teamroom.js MAXTOP=90: Janus 4.32 m at the top of a
+           pose, Saturn 3.79, the Demiurges 3.72, the Giant 3.65, the Unicorn rearing 3.40), so it clears every unit by about 0.9 m
+           and never moves with the team or an animation. */
+        var U = T.U, cur = T.ceilH || _trFixedH();
         if (T.ceilMesh) T.ceilMesh.position.y = cur * U;
         if (T.ceilLamp) T.ceilLamp.position.y = (cur - 0.6) * U;
         _HQ_AO.z = cur * U;

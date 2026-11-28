@@ -7265,3 +7265,34 @@ mondo 11-28: "a large black cube with saturn's rings and a few moon, with one mo
 - **THE HOURGLASS** (11-28, mondo: "an hourglass that revolves around the cube ... its own custom animations and at least one spell that features it (saturn god of time), and i want to be able to see sand actually fall and pile up inside of it"): the frame is in the model (`ewSaOrbGlass > ewSaGlass > ewSaGlassFrame`, made by project files `saturn-boss/tools/glass_shape.py`, retextured by Meshy as `glass_frame`, sized back to 1.0 m in assemble.py because Meshy hands it back bigger), on its own tipped orbit 4.3 m out, going round the other way. The glass and the sand are made in three-renderer.js (`_saGlassKit` / `_saGlassMake`, once per model: an entry can be made again over the same model, which first built it six times): 49 fills of each bulb worked out once from the glass's curve, swapped as the sand moves (top drains with a funnel, a stream and grains fall through the neck, the pile grows), 22 s a turn at rest, faster while he casts; when the top is empty it turns over (1.1 s). Its moves: sways in every clip, spins once on a cast, is knocked on a hit, jolts with Deadline's ticks, tips over and drops in death. Its spell is BORROWED TIME: `ThreeRenderer.saGlassTo(uid, x, y, z, ms)` sends it over the target half again its size, their time rises into it in a column of motes and the sand pours through at once; then it goes home and turns over. The game's glass must wear the frame's render layers (set after the model loads, copied in the tick). Proofs: project files `saturn-boss/proof/hourglass_sand_levels.png` (the game's own sand code at four levels) + `hourglass_ingame.jpg`.
 - **The probe**: `playtest_saturn.js` (the Janus probe's switches: `SPELLS=… TIMES=c1900,h250 TAG=a`, `IDLE=1`, `FX=1`, `PIECE=1` the set piece alone, `UNMADE=1` the real finisher, `EVAL=<js>`). Checked 11-28 on WebGL in the cloud at HEAD b452fce + this change: he stands and glows, all eight spells cast and land in a real VS CPU match, Rings of Saturn and Total Eclipse read, the real finisher runs to its banner with the beams on the victim.
 - **NOT done / not proven**: the cloud draws 1 to 2 frames a second, so the quick looks (the stamp, the thrown moon, the clock, the stream) were seen only as far stills and their timing against the hit is not judged; no WebGPU picture; in the finisher the Cube can leave the top of the frame (lift cut to 2.2 squares for that, not re-shot); no sound of his own; the AI plays him like any caster; no balance run; the story fight (moons as targets, the turn-clock attacks, the Janus moon thrown loose) is not built.
+
+## THE OPHAN, THE CHERUB + THE SERAPH (2026-11-28, mondo's divine creatures)
+mondo pasted a "biblically accurate angels" guide and asked for new divine creatures in moving parts. Concepts (two passes, 24 looks)
+in project files `divine-creatures/` (gen.py, sheet_all.jpg, sheet_v2.jpg, PARTS_PLAN.md). His picks: the Cherub Gatekeeper (pass 1),
+the Seraph Space Age (pass 2); the old Seraphim to look like the ophan (two interlocking rings of eyes); the man-shaped angel skipped.
+- **THE OPHAN** = the race id `seraphim`, renamed in RACE_PROFILES only (label 'Ophan'; mondo: "should our seraphim be renamed to ophan
+  so the new seraph can be seraph?"). Its spells, stats and saves keep the id. Model: ONE Meshy hoop of eyes
+  (`Assets/characters/races/seraphim/ophan_hoop.glb`, thinned by divine-creatures/tools/ophan_hoop.py). three-renderer.js seraphRings:
+  B is the same hoop at the SAME size (SER_B 1), side-on to A (a quarter turn about the shared upright), and both ROLL in their own
+  planes, so they stay square to each other through every clip (two equal hoops tumbling would pass through each other). New pose
+  field `bt` tips B (the halo: flat over the crown); death folds B into A's plane (`by`). The ring of loose eyeballs stays on R2.
+  Its kit still holds Seraphic Fire (Live Coal, Holy Holy Holy), which is Isaiah's seraph: moving it to the new Seraph is his call.
+- **THE CHERUB** (race `cherub`, divine, tank, price 600): Meshy body rigged by Meshy (`cherub_Running.glb`) on the shared library,
+  wearing THE UNIT GEAR: the upper wings (`wings`), a NEW second pair hung lower over the body (`wings2` + `wing2Len`, `wing2Drop`,
+  `beat2`; same hinge names, so the beat and the loose-wing bones drive it), the flame sword (`held`). Rule: eagleEyed (never Blind).
+  Kit (family `gatekeeper`): Flaming Sword, Turned Every Way / No Admittance, Four Faces, East of Eden.
+- **THE SERAPH** (race `seraph`, divine, caster, flies, price 600): procRig `seraphBody` (three-renderer.js THE SERAPH, `_sfBuild` /
+  `_sfClip`): the core (`seraph_core.glb`), ONE wing file (`seraph_wing.glb`) hung six times (SF_PAIRS: F over the face, M to fly, B
+  over the feet), the tongs + coal (`seraph_tongs.glb`, deps). Clips: the flight pair beats, castAOE / castUltimate open every pair
+  (the face pair last: be not afraid), castSupport folds them round it, cast thrusts the tongs. Rule: thermalRegen. Kit (family
+  `burningone`): Unclean Lips, With Twain He Covered / The Posts of the Door, Purged, The Burning One.
+- FIRST PASS: no own finisher (the divine type's default), no own spell VFX (the elements' looks), no balance run. Probe:
+  `RACES=seraphim:male,cherub:male,seraph:male node playtest_wings.js`; `playtest_divine.js` (RACE=) for casts.
+
+FIX (11-28, mondo: "the seraph is facing sideways, and i dont see the middle eyeball of the ophan in the party builder"):
+- The Seraph's core faces +Z in its file: `yawOffset` is 0. (A battle probe with the probe's string facing makes a unit face its
+  nearest foe, +X; that looked "sideways" from above and I wrongly set PI/2. Judge facing on the party builder stage,
+  playtest_writhe_stage.js RACES=..., not the battle probe.)
+- The Ophan's middle eye is OPEN at rest now (`_serClip` eye = 1 + 0.3 x the key's `eye`; the fall's keys shut it with -3.4).
+- The party builder stage tracks it (`v.procEye`, `_procRigEyeTrack(v.procEye, v.cam)` in `_cvFrame`); it showed its white back.
+- `ewSerEye.userData.eyePush` sets the ball out toward the viewer; a hoop exactly edge-on still crosses in front of it for a moment.

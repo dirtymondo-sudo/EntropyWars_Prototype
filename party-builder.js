@@ -639,7 +639,9 @@ const EW = {
 const PB_TABS = [
   { id: 'roster',  label: 'ROSTER',     hint: 'CHOOSE A VESSEL' },
   { id: 'tech',    label: 'TECHNIQUES', hint: 'EQUIP ITS SPELLS' },
-  { id: 'gear',    label: 'GEAR',       hint: 'ARM IT · NAME IT' },
+  /* THE LOADOUT LAYOUT (2026-11-28, mondo: "isnt the gear tab obsolete now? ... we can fit all of that on this abilities
+     screen"): GEAR's name, look, items and zodiac live on TECHNIQUES now; the tab is gone (its panel code stays as the
+     fallback for a kit with no rack). */
   { id: 'dossier', label: 'DOSSIER',    hint: 'THE CUSTOMS FILE' },
 ];
 if (typeof window !== 'undefined') window.PB_TABS = PB_TABS;
@@ -907,6 +909,8 @@ const CODEX_LORE = {
   'leopard girl': 'Anomaly. A leopard girl in spotted fur from ears to tail, a big cat that walks on two legs. A stalker: a round in which she lands no hit, she fades into the long grass (Invisible), and the first hit she lands from hiding is a sure critical. She rakes, pounces, drags the kill away from its friends and finishes it with one bite.',   // 2026-11-27 THE NEW RACES 5
   'draconian': 'Alien. The Draconian, the old royal bloodline of the reptilians: tall, scaled green and gold, a crest and a tail, no wings. Any enemy that starts its turn within 2 of him is Cowed (-1 ATK a stack, up to 3); his talons and his eye add more, his bite feeds on it, and Kneel spends every stack: 3 stacks and they kneel (Stunned).',   // 2026-11-27 THE NEW RACES 5
   'flower girl': 'Anomaly. A flower girl dressed in petals with a flower crown and vines up her legs. A support who turns her team\'s hits into heals: her spells dust enemies with Pollen, and an ally who hits a Pollen carrier heals 6% of its max HP. A bouquet for a friend, pollen in the eyes, a perfume nobody resists and spring all at once.',   // 2026-11-27 THE NEW RACES 5
+  'cherub': 'Divine. A cherub as Ezekiel saw it: one head with four faces (a man, a lion, an ox, an eagle), four wings, straight legs on brass calf hooves and eyes all over. The guard of Eden\'s gate. A tank with a flaming sword.',
+  'seraph': 'Divine. A seraph as Isaiah saw it: six wings, two over its face, two over its feet, two to fly, and a live coal in its tongs. It flies. A caster that burns and purifies.',
   'harpy': 'Anomaly. A bird woman with feathered wings down to her shins and talons for feet, one of the snatchers of the old stories. She flies. An assassin who empties your pockets: every hit she lands steals MP for herself. She Silences a crowd with a Shriek, throws a hail of quills, dives on a victim and carries it off to drop it next to her, and a target with no MP left is a meal.',   // 2026-11-28 THE HARPY + THE MOTH QUEEN
   'moth queen': 'Alien. A pale moth queen with a crescent moon on each wing. She flies. A caster who pulls the board to her: her spells leave enemies Moonstruck, and a Moonstruck enemy is drawn a tile toward her every turn. Porch Light drags them all the way and Stuns the ones that arrive; Total Eclipse punishes everything standing around her.',
   'music producer': 'Human. A Disaster City music producer in a black hoodie, headphones round his neck and a grey beat pad on a strap. He builds one song over the fight, a track at a time, all in C major: drums, chords, bass and melody. Every track playing helps his side within 3 squares at the end of each round, and Bass Drop spends the whole song on one big hit. Stun or silence him and the record scratches.',   // 2026-11-24 THE MUSIC PRODUCER
@@ -3492,7 +3496,8 @@ function PbNotes({ notes, seed, paper, onOpen }) {
       const body = el.closest('.pb-body');
       const party = body && body.querySelector(':scope > .pb-party');
       if (!party) return;
-      const room = Math.floor(party.getBoundingClientRect().top - el.getBoundingClientRect().top - 10);
+      const pt = party.getBoundingClientRect().top, et = el.getBoundingClientRect().top;   // (THE LOADOUT LAYOUT: the bar is on top now; then the body's foot)
+      const room = Math.floor((pt > et ? pt : body.getBoundingClientRect().bottom) - et - 10);
       if (room > 60 && el.scrollHeight > room) {
         el.style.maxHeight = room + 'px';
         for (const c of el.children) c.style.minHeight = '0';
@@ -3740,10 +3745,24 @@ function PartyBuilder(props) {
      reference it"): SHOW ORIGINAL MODEL puts the race's own Meshy model on the stage for a look, nothing saved. Kept as the
      player:slot:race:gender it was pressed on, so another slot / race / gender (or closing the creator) is back on the look. */
   const [creatorRef, setCreatorRef] = React.useState(null);
-  const setTab = (id) => { if (!PB_TABS.some(t => t.id === id) || id === pbTab) return; setPbTab(id); sfx('uiCursorMove'); };
+  const setTab = (id) => { if (!PB_TABS.some(t => t.id === id) || id === pbTab) return; setPbTab(id); setCreatorOpen(false); sfx('uiCursorMove'); };
   const cycleTab = (d) => { const i = Math.max(0, PB_TABS.findIndex(t => t.id === pbTab)); setTab(PB_TABS[(i + d + PB_TABS.length) % PB_TABS.length].id); };
   React.useEffect(() => { window._pbSetTab = setTab; return () => { if (window._pbSetTab === setTab) delete window._pbSetTab; }; });
   const [equipPicker, setEquipPicker] = React.useState(null);        // 'item' | 'accessory1' | 'accessory2'
+  /* THE LOADOUT LAYOUT (2026-11-28): the right column's open list (a family tab key, 'items'), the upgrades box under a slot,
+     the click swap (the spell waiting for a slot + the keyboard's slot), the drag (the spell on the pointer + the slot under it),
+     the keyboard's side (list | loadout), the notes fold, the name being typed. Per-viewer UI, never relayed (RULE #2). */
+  const [famTab, setFamTab] = React.useState(null);
+  const [upOpen, setUpOpen] = React.useState(null);
+  const [swapArm, setSwapArm] = React.useState(null);
+  const [swapIdx, setSwapIdx] = React.useState(0);
+  const [dragId, setDragId] = React.useState(null);
+  const [slotHover, setSlotHover] = React.useState(null);
+  const [kitFocus, setKitFocus] = React.useState('list');
+  const [notesFold, setNotesFold] = React.useState(false);
+  const [nameEdit, setNameEdit] = React.useState(false);
+  const [itemHover, setItemHover] = React.useState(null);
+  const loNavRef = React.useRef(null);
   React.useEffect(() => { st.builderSelectedSlot = slot; }, [slot]);
 
   const getFavRaces = () => {
@@ -4272,7 +4291,7 @@ function PartyBuilder(props) {
   React.useEffect(() => { setFlSocketPick(null); }, [player, slot, clsName, unitRace]);
   React.useEffect(() => () => { if (treeNoteTimer.current) clearTimeout(treeNoteTimer.current); }, []);
   const treeShakeTimer = React.useRef(null);
-  React.useEffect(() => { setTechSel(null); setTechHover(null); setPreviewState(null); }, [player, slot, clsName, unitRace]);
+  React.useEffect(() => { setTechSel(null); setTechHover(null); setPreviewState(null); setUpOpen(null); setSwapArm(null); setDragId(null); setSlotHover(null); setNameEdit(false); }, [player, slot, clsName, unitRace]);
   React.useEffect(() => {
     const cv = window.EWCharViewer;
     if (cv && typeof cv.onState === 'function') cv.onState((ps) => setPreviewState(ps && ps.playing ? ps : null));
@@ -4454,6 +4473,68 @@ function PartyBuilder(props) {
     }
     st.teamLockedIn = false; sfx('uiCursorMove'); refresh();
   }
+  /* THE SWAP (2026-11-28, mondo: "drag an unequipped spell to a spell slot as well, even when my slots are full, replacing
+     which ever one i hover over and let go on"): `inId` onto loadout slot `idx`. An empty slot equips it (the loadout is pick
+     order, so it joins the end); a filled slot trades: the verdict is data.js spellAddVerdict's on the loadout WITHOUT the
+     outgoing spell (its upgrades leave with it), so a full loadout can still trade. An equipped spell dropped on another slot
+     trades places. loSwapVerdict is the same check without the write (the slot's red ✕ and the meters' forecast). */
+  function loSwapVerdict(idx, inId) {
+    if (!unitTiers || !inId) return { ok: false, note: 'NOTHING TO PLACE' };
+    const eq = unitTiers.equipped, outId = eq[idx];
+    if (unitTiers.inherent && unitTiers.inherent.has(inId)) return { ok: false, note: 'ALWAYS KNOWN · NO SLOT' };
+    if (eq.includes(inId)) return { ok: true, move: true, net: 0 };
+    if (!outId) { const v = pbSpellVerdict(unitTiers, inId) || { ok: false }; return Object.assign({ net: pbSpCost(inId) }, v); }
+    const eq2 = eq.filter(x => x !== outId);
+    const ups2 = Object.assign({}, unitTiers.ups || {}); delete ups2[outId];
+    const outSp = pbSpCost(outId) + ((unitTiers.ups && unitTiers.ups[outId] && typeof window.spellUpgradesSpOf === 'function') ? window.spellUpgradesSpOf(unitTiers.ups, outId) : 0);
+    const v = typeof window.spellAddVerdict === 'function' ? window.spellAddVerdict(unitRace, clsName, eq2, inId, unitTiers.pool, ups2, unitGender) : { ok: true };
+    return Object.assign({ out: outId, net: pbSpCost(inId) - outSp }, v);
+  }
+  function loSwap(idx, inId) {
+    if (!unitTiers || !inId) return;
+    const v = loSwapVerdict(idx, inId);
+    if (!v.ok) { flashTreeNote(v.note || 'NOT A LEGAL PICK'); sfx('uiError'); shakeTreeNode(inId); return; }
+    if (!st.partyMeta[player]) st.partyMeta[player] = [];
+    if (!st.partyMeta[player][slot]) st.partyMeta[player][slot] = {};
+    const m = st.partyMeta[player][slot];
+    if (!Array.isArray(m.customSpells)) m.customSpells = [];
+    const arr = m.customSpells.slice();
+    const outId = arr[idx];
+    const spIn = typeof window.getSpellById === 'function' ? window.getSpellById(inId) : null;
+    if (v.move) {
+      const j = arr.indexOf(inId);
+      if (outId && j !== idx) { arr[j] = outId; arr[idx] = inId; m.customSpells = arr; }
+      else return;
+    } else if (!outId) {
+      arr.push(inId); m.customSpells = arr;
+    } else {
+      arr[idx] = inId; m.customSpells = arr;
+      if (m.spellUpgrades && m.spellUpgrades[outId]) { m.spellUpgrades = Object.assign({}, m.spellUpgrades); delete m.spellUpgrades[outId]; }
+      const spOut = typeof window.getSpellById === 'function' ? window.getSpellById(outId) : null;
+      flashTreeNote((spOut ? spOut.name : outId).toUpperCase() + ' OUT · ' + (spIn ? spIn.name : inId).toUpperCase() + ' IN');
+    }
+    setSwapArm(null); setSlotHover(null); setDragId(null); setTechSel(inId);
+    if (upOpen && upOpen === outId) setUpOpen(null);
+    if (!v.move && spIn && spIn.kind !== 'passive') pbPreview(spIn, { equip: true });
+    st.teamLockedIn = false; sfx('uiCursorMove'); refresh();
+  }
+  /* the list's click (THE LOADOUT LAYOUT): the rack's rule (equip, or select then remove), and a spell that has no free slot
+     arms THE SWAP: the slots go red and the next slot clicked trades (ESC lets go) */
+  function loRowClick(id) {
+    if (!unitTiers || !id) return;
+    const always = unitTiers.inherent && unitTiers.inherent.has(id);
+    const st8 = pbSpellState(unitTiers, id);
+    const wasSel = techSel === id;
+    setTechSel(id);
+    if (always) return;
+    if (st8 === 'equipped') { if (wasSel) tierSpellClick(id); return; }
+    const full = unitTiers.equipped.length >= unitTiers.cap;
+    if (st8 === 'slots' || (full && st8 === 'sp')) {
+      if (swapArm === id) { setSwapArm(null); return; }
+      setSwapArm(id); setSwapIdx(0); setKitFocus('loadout'); sfx('uiCursorMove'); return;
+    }
+    tierSpellClick(id);
+  }
   /* ⚙ THE UPGRADES (SPELL_LIBRARY_PLAN.md §6.3, Phase 5): a toggle in the technique panel — on → off gives its SP back;
      off → on when data.js spellUpgradeVerdict allows (equipped, allowed, ≤ 2, one of a kind, the SP) — else the bar says why.
      The map lives in meta.spellUpgrades beside customSpells (party-config, saves and the last party carry it). */
@@ -4508,8 +4589,9 @@ function PartyBuilder(props) {
   /* THE BORROW POOL — family by family since Phase 7 (data.js spellFamilyGroups; each sp carries _famKey for the headers);
      'B0' = every tier (the rack by family), 'B1'–'B4' = one tier (the rack by tier) */
   const flSocketPool = React.useMemo(() => {
-    if (!flSocketPick || !unitTiers || !unitTiers.borrows) return [];
-    const t = +String(flSocketPick).slice(1);
+    const pick = flSocketPick || (pbTab === 'tech' && famTab === 'borrow' ? 'B0' : null);   // THE LOADOUT LAYOUT: BORROW is a list tab
+    if (!pick || !unitTiers || !unitTiers.borrows) return [];
+    const t = +String(pick).slice(1);
     const ids = unitTiers.parts.borrowRace.filter(id => {
       const sp = typeof window.getSpellById === 'function' ? window.getSpellById(id) : null;
       return sp && (!t || pbTierOf(sp) === t) && clashSpellOk(sp);
@@ -4518,7 +4600,7 @@ function PartyBuilder(props) {
     const out = [];
     for (const g of groups) for (const id of g.ids) { const sp = window.getSpellById(id); if (sp) out.push({ sp, fam: g.fam || '', famName: g.name, famGlyph: g.glyph, famColor: g.color }); }
     return out;
-  }, [flSocketPick, unitTiers, _]);
+  }, [flSocketPick, unitTiers, pbTab, famTab, _]);
   const spellPool = [];   // the flat-pool fallback's library read went with the jobs (2026-09-27) — the rack is the pool
 
   const numerals = ['I','II','III','IV','V','VI','VII','VIII'];
@@ -4603,15 +4685,58 @@ function PartyBuilder(props) {
       const k = e.key;
       if (k === 'Escape') {
         e.preventDefault();
+        if (!anyWindow && loMode && swapArm) { setSwapArm(null); setSlotHover(null); sfx('uiCursorMove'); return; }   // THE LOADOUT LAYOUT: a trade first, then the upgrades
+        if (!anyWindow && loMode && upOpen) { setUpOpen(null); sfx('uiCursorMove'); return; }
         if (anyWindow) closeWindows(); else backOut();
         return;
       }
       if (anyWindow || (standalone && tbView === 'locker')) return;
       const onButton = t && t.tagName === 'BUTTON';
-      const circuitKeys = pbTab === 'tech' && !!unitTiers;   // the rack owns the arrows on TECHNIQUES (SHIFT+← → still walks the row)
+      const circuitKeys = pbTab === 'tech' && !!unitTiers && !creatorOpen;   // the rack owns the arrows on TECHNIQUES (SHIFT+← → still walks the row)
       if (k === 'q' || k === 'Q' || k === '[') { e.preventDefault(); cycleTab(-1); }
       else if (k === 'e' || k === 'E' || k === ']') { e.preventDefault(); cycleTab(1); }
       else if (k >= '1' && k <= '4' && PB_TABS[+k - 1]) { e.preventDefault(); setTab(PB_TABS[+k - 1].id); }
+      else if (loMode && loNavRef.current && !e.shiftKey && (k === 'ArrowUp' || k === 'ArrowDown' || k === 'ArrowLeft' || k === 'ArrowRight' || k === 'Tab' || k === 'z' || k === 'Z' || k === 'c' || k === 'C' || k === 'u' || k === 'U' || (k === 'Enter' && !onButton))) {
+        /* THE LOADOUT LAYOUT's keys: the list (↑ ↓ rows, ← → / Z C tabs) or the loadout (arrows walk the two columns + the finisher),
+           TAB between them, ENTER equips / removes / trades, U opens a slot's upgrades */
+        e.preventDefault();
+        const nav = loNavRef.current;
+        const stepTab = (d) => { const i = nav.tabs.indexOf(nav.open); const n = nav.tabs[(i + d + nav.tabs.length) % nav.tabs.length]; setFamTab(n); setKitFocus('list'); sfx('uiCursorMove'); };
+        const hoverPrev = (id) => { setTechSel(id); setTechHover(null); sfx('uiCursorMove');
+          if (id === PB_FIN_KEY) pbPreviewFinisher({ hover: true });
+          else { const sp = id && id !== 'root' && typeof window.getSpellById === 'function' ? window.getSpellById(id) : null; if (sp || id === 'root') pbPreview(sp, { hover: true }); } };
+        const cells = nav.cap + 1;   // the slots + the finisher
+        if (k === 'Tab') { setKitFocus(kitFocus === 'list' ? 'loadout' : 'list'); sfx('uiCursorMove'); }
+        else if (k === 'z' || k === 'Z') stepTab(-1);
+        else if (k === 'c' || k === 'C') stepTab(1);
+        else if (k === 'u' || k === 'U') { if (techSel && nav.eq.includes(techSel)) { setUpOpen(upOpen === techSel ? null : techSel); sfx('uiCursorMove'); } }
+        else if (kitFocus === 'loadout' || swapArm) {
+          let i = swapArm ? swapIdx : Math.max(0, techSel === PB_FIN_KEY ? nav.cap : nav.eq.indexOf(techSel));
+          if (k === 'Enter') {
+            if (swapArm) { if (i < nav.cap) loSwap(i, swapArm); }
+            else if (i < nav.cap && nav.eq[i]) tierSpellClick(nav.eq[i]);
+            else if (i === nav.cap) pbPreviewFinisher();
+          } else {
+            const d = k === 'ArrowLeft' ? -1 : k === 'ArrowRight' ? 1 : k === 'ArrowUp' ? -2 : 2;
+            i = Math.min(cells - 1, Math.max(0, i + d));
+            if (swapArm) { setSwapIdx(Math.min(i, nav.cap - 1)); sfx('uiCursorMove'); }
+            else if (i === nav.cap) hoverPrev(PB_FIN_KEY);
+            else if (nav.eq[i]) hoverPrev(nav.eq[i]);
+            else { setSwapIdx(i); sfx('uiCursorMove'); }
+          }
+        } else {
+          if (k === 'ArrowLeft') stepTab(-1);
+          else if (k === 'ArrowRight') stepTab(1);
+          else if (k === 'Enter') { if (techSel && nav.ids.includes(techSel)) loRowClick(techSel); }
+          else if (nav.ids.length) {
+            const i = nav.ids.indexOf(techSel);
+            const n = i < 0 ? 0 : Math.min(nav.ids.length - 1, Math.max(0, i + (k === 'ArrowUp' ? -1 : 1)));
+            hoverPrev(nav.ids[n]);
+            const elx = crtRef.current && crtRef.current.querySelector('.pb-lo-row[data-spell="' + nav.ids[n] + '"]');
+            if (elx && elx.scrollIntoView) elx.scrollIntoView({ block: 'nearest' });
+          }
+        }
+      }
       else if (circuitKeys && !e.shiftKey && (k === 'ArrowUp' || k === 'ArrowDown' || k === 'ArrowLeft' || k === 'ArrowRight')) {
         e.preventDefault();
         const dir = k === 'ArrowUp' ? 'up' : k === 'ArrowDown' ? 'down' : k === 'ArrowLeft' ? 'left' : 'right';
@@ -4663,6 +4788,7 @@ function PartyBuilder(props) {
   const spUsedNow = unitTiers ? unitTiers.spUsed : pbSpUsed(customSpells || []);   // tier + upgrades (Phase 5)
   const spPend = pipPend ? techInfo.cost : 0;
   const spDrop = pipDrop ? techInfo.cost : 0;
+  const loMode = pbTab === 'tech' && useTree && !!unitTiers && !creatorOpen;   // (✎ LOOK: the creator opens in GEAR's old full layout, mondo 11-28)   // THE LOADOUT LAYOUT (below)
 
   /* ── HEAD: one row — the seal + FORGE-1, the tabs (L1 / R1 caps), the mode · slots, ESC ── */
   const tabbar = h('div', { className: 'pb-tabbar' },
@@ -4778,6 +4904,56 @@ function PartyBuilder(props) {
       })),
     rosterMenu);
 
+  /* the BORROW pool's controls (THE LOADOUT LAYOUT shares them between the old window and the list tab) */
+  const pbBorrowCtl = () => {
+        const bt = +String(flSocketPick || 'B0').slice(1);   // 0 = every tier (the rack by family, Phase 7)
+        const F = flSocketFilt;
+        // a family's name finds its members too (the search box)
+        const famHit = (e, f) => !!(f.q && f.q.trim() && String(e.famName || '').toLowerCase().includes(f.q.trim().toLowerCase()));
+        const match = (e, f) => pbSocketFilterMatch(e.sp, f) || (famHit(e, f) && pbSocketFilterMatch(e.sp, { ...f, q: '' }));
+        const setF = (patch) => setFlSocketFilt(prev => ({ ...prev, ...patch }));
+        // the tabs count within the OTHER filters, so a tab never lies
+        const sansCat = { ...F, cat: 'all' };
+        const tabCount = {};
+        for (const e of flSocketPool) { if (!match(e, sansCat)) continue; const c = classifySpellLocal(e.sp); tabCount[c] = (tabCount[c] || 0) + 1; tabCount.all = (tabCount.all || 0) + 1; }
+        const socketTiers = bt ? [] : ['I', 'II', 'III', 'IV'];   // one tier per window in the tier fold; the family fold filters by tier
+        const poolTypes = new Set(flSocketPool.map(e => (e.sp.spellType || '').toLowerCase()));
+        const shown = flSocketPool.filter(e => match(e, F));
+        const filtOn = pbSocketFilterActive(F);
+        const tabs = h('div', { className: 'pb-socket-tabs' },
+          ...PB_SOCKET_TABS.map(t => {
+            const n = tabCount[t.id] || 0;
+            const cc = PB_CAT[t.id];
+            return h('button', { key: t.id, className: 'pb-tab' + (F.cat === t.id ? ' on' : '') + (n ? '' : ' none'),
+              style: cc ? { '--pb-fc': cc.color } : undefined,
+              onClick: () => { setF({ cat: t.id }); sfx('uiCursorMove'); }, title: t.label + ' · ' + n },
+              cc ? h('i', null, cc.icon) : null, t.label, h('em', null, n));
+          }));
+        const filters = h('div', { className: 'pb-wall-filters pb-socket-filters' },
+          h('span', { className: 'pb-wall-flabel' }, 'DMG'),
+          ...[['physical', 'PHYS', '#ff9a4a', 'Physical damage — scales with ATK, blocked by DEF'], ['magic', 'MAGIC', '#c58cff', 'Magic damage — scales with M ATK, blocked by M DEF']].map(([id, label, c, title]) =>
+            h('button', { key: id, className: 'pb-ring-btn' + (F.dmg === id ? ' on' : ''), style: { '--fc': c },
+              onClick: () => setF({ dmg: F.dmg === id ? null : id }), title }, label)),
+          h('span', { className: 'pb-wall-fsep' }),
+          h('span', { className: 'pb-wall-flabel' }, 'TYPE'),
+          ...['human','alien','divine','unholy','tech','anomaly'].map(t => {
+            const on = F.type === t, c = getTypeColor(t), has = poolTypes.has(t);
+            return h('button', { key: t, className: 'pb-type-disc' + (on ? ' on' : '') + (has ? '' : ' none'), style: { '--tc': c }, disabled: !has,
+              onClick: () => setF({ type: on ? null : t }), title: t.toUpperCase() + (has ? '' : ' — none in this pool') }, PB_TYPE_GLYPH[t] || t.slice(0, 2).toUpperCase());
+          }),
+          h('span', { className: 'pb-wall-fsep' }),
+          h('span', { className: 'pb-wall-flabel' }, 'SHAPE'),
+          ...PB_SOCKET_SHAPES.map(sh => h('button', { key: sh.id, className: 'pb-pill-btn' + (F.shape === sh.id ? ' on' : ''),
+            onClick: () => setF({ shape: F.shape === sh.id ? null : sh.id }), title: sh.title }, sh.label)),
+          socketTiers.length > 1 ? h('span', { className: 'pb-wall-fsep' }) : null,
+          socketTiers.length > 1 ? h('span', { className: 'pb-wall-flabel' }, 'COST') : null,
+          ...(socketTiers.length > 1 ? socketTiers : []).map((t, ti) => h('button', { key: t, className: 'pb-pill-btn' + (F.tier === t ? ' on' : ''),
+            onClick: () => setF({ tier: F.tier === t ? null : t }), title: (ti + 1) + ' SP spells' }, (ti + 1) + ' SP')),
+          h('span', { style: { flex: 1 } }),
+          h('input', { className: 'pb-pill-input', placeholder: 'SEARCH…', value: F.q, onChange: e => setF({ q: e.target.value }), 'aria-label': 'Search the pool' }),
+          filtOn ? h('button', { className: 'pb-pill-btn danger', onClick: () => setFlSocketFilt(PB_SOCKET_FILTER_EMPTY), title: 'Clear every filter' }, '✕ CLEAR') : null);
+        return { bt, tabs, filters, shown };
+  };
   // TECHNIQUES: the abilities head, the tree (or the rack + flat pool fallback), the node picker
   const techPanel = h(React.Fragment, null,
     // one bar: the tab's name, the slot pips, the three tools — nothing else
@@ -4910,54 +5086,10 @@ function PartyBuilder(props) {
       const close = () => { setFlSocketPick(null); hideSpellTip(); };
       let title, sub, rows;
       {
-        const bt = +String(flSocketPick).slice(1);   // 0 = every tier (the rack by family, Phase 7)
+        const bc = pbBorrowCtl();
+        const bt = bc.bt, tabs = bc.tabs, filters = bc.filters, shown = bc.shown;
         title = '＋ BORROW · BY FAMILY';
         sub = (bt ? bt + ' SP EACH' : '1–4 SP') + ' · ANY OTHER RACE\'S FAMILY · ' + spUsedNow + '/' + spMax + ' SP · ' + (customSpells || []).length + '/' + slotCap + ' SLOTS';
-        const F = flSocketFilt;
-        // a family's name finds its members too (the search box)
-        const famHit = (e, f) => !!(f.q && f.q.trim() && String(e.famName || '').toLowerCase().includes(f.q.trim().toLowerCase()));
-        const match = (e, f) => pbSocketFilterMatch(e.sp, f) || (famHit(e, f) && pbSocketFilterMatch(e.sp, { ...f, q: '' }));
-        const setF = (patch) => setFlSocketFilt(prev => ({ ...prev, ...patch }));
-        // the tabs count within the OTHER filters, so a tab never lies
-        const sansCat = { ...F, cat: 'all' };
-        const tabCount = {};
-        for (const e of flSocketPool) { if (!match(e, sansCat)) continue; const c = classifySpellLocal(e.sp); tabCount[c] = (tabCount[c] || 0) + 1; tabCount.all = (tabCount.all || 0) + 1; }
-        const socketTiers = bt ? [] : ['I', 'II', 'III', 'IV'];   // one tier per window in the tier fold; the family fold filters by tier
-        const poolTypes = new Set(flSocketPool.map(e => (e.sp.spellType || '').toLowerCase()));
-        const shown = flSocketPool.filter(e => match(e, F));
-        const filtOn = pbSocketFilterActive(F);
-        const tabs = h('div', { className: 'pb-socket-tabs' },
-          ...PB_SOCKET_TABS.map(t => {
-            const n = tabCount[t.id] || 0;
-            const cc = PB_CAT[t.id];
-            return h('button', { key: t.id, className: 'pb-tab' + (F.cat === t.id ? ' on' : '') + (n ? '' : ' none'),
-              style: cc ? { '--pb-fc': cc.color } : undefined,
-              onClick: () => { setF({ cat: t.id }); sfx('uiCursorMove'); }, title: t.label + ' · ' + n },
-              cc ? h('i', null, cc.icon) : null, t.label, h('em', null, n));
-          }));
-        const filters = h('div', { className: 'pb-wall-filters pb-socket-filters' },
-          h('span', { className: 'pb-wall-flabel' }, 'DMG'),
-          ...[['physical', 'PHYS', '#ff9a4a', 'Physical damage — scales with ATK, blocked by DEF'], ['magic', 'MAGIC', '#c58cff', 'Magic damage — scales with M ATK, blocked by M DEF']].map(([id, label, c, title]) =>
-            h('button', { key: id, className: 'pb-ring-btn' + (F.dmg === id ? ' on' : ''), style: { '--fc': c },
-              onClick: () => setF({ dmg: F.dmg === id ? null : id }), title }, label)),
-          h('span', { className: 'pb-wall-fsep' }),
-          h('span', { className: 'pb-wall-flabel' }, 'TYPE'),
-          ...['human','alien','divine','unholy','tech','anomaly'].map(t => {
-            const on = F.type === t, c = getTypeColor(t), has = poolTypes.has(t);
-            return h('button', { key: t, className: 'pb-type-disc' + (on ? ' on' : '') + (has ? '' : ' none'), style: { '--tc': c }, disabled: !has,
-              onClick: () => setF({ type: on ? null : t }), title: t.toUpperCase() + (has ? '' : ' — none in this pool') }, PB_TYPE_GLYPH[t] || t.slice(0, 2).toUpperCase());
-          }),
-          h('span', { className: 'pb-wall-fsep' }),
-          h('span', { className: 'pb-wall-flabel' }, 'SHAPE'),
-          ...PB_SOCKET_SHAPES.map(sh => h('button', { key: sh.id, className: 'pb-pill-btn' + (F.shape === sh.id ? ' on' : ''),
-            onClick: () => setF({ shape: F.shape === sh.id ? null : sh.id }), title: sh.title }, sh.label)),
-          socketTiers.length > 1 ? h('span', { className: 'pb-wall-fsep' }) : null,
-          socketTiers.length > 1 ? h('span', { className: 'pb-wall-flabel' }, 'COST') : null,
-          ...(socketTiers.length > 1 ? socketTiers : []).map((t, ti) => h('button', { key: t, className: 'pb-pill-btn' + (F.tier === t ? ' on' : ''),
-            onClick: () => setF({ tier: F.tier === t ? null : t }), title: (ti + 1) + ' SP spells' }, (ti + 1) + ' SP')),
-          h('span', { style: { flex: 1 } }),
-          h('input', { className: 'pb-pill-input', placeholder: 'SEARCH…', value: F.q, onChange: e => setF({ q: e.target.value }), 'aria-label': 'Search the pool' }),
-          filtOn ? h('button', { className: 'pb-pill-btn danger', onClick: () => setFlSocketFilt(PB_SOCKET_FILTER_EMPTY), title: 'Clear every filter' }, '✕ CLEAR') : null);
         sub += ' · ' + shown.length + ' / ' + flSocketPool.length;
         /* THE BORROW WINDOW BY FAMILY (Phase 7): a header per family (glyph · name · its count here), its members tier I → IV */
         const famCount = {};
@@ -5078,6 +5210,38 @@ function PartyBuilder(props) {
   const unitNotes = pbUnitNotes(identity, clsName, unitEquipment, customSpells || []);
   const notePaper = 'yellow';
 
+  /* THE LOADOUT LAYOUT: a hovered passive that is not on shows what it would add on the bars (the same sum the slot would get) */
+  let sFull = fullStats, sDelta = statDeltas;
+  if (loMode && techHover && !(customSpells || []).includes(techHover) && typeof window.spellIsPassive === 'function' && window.spellIsPassive(techHover)) {
+    try {
+      const nx = (customSpells || []).concat([techHover]);
+      const f = computeFullStats(unitRace, clsName, secJob, nx, pbEffUps(unitRace, clsName, nx, st.partyMeta?.[player]?.[slot]?.spellUpgrades), identity.zodiac || 'aries', unitGender).final;
+      const d = Object.assign({}, statDeltas);
+      for (const k in f) if (typeof f[k] === 'number' && typeof fullStats[k] === 'number' && f[k] !== fullStats[k]) d[k] = (d[k] || 0) + (f[k] - fullStats[k]);
+      sFull = f; sDelta = d;
+    } catch (_) {}
+  }
+  /* THE LOADOUT LAYOUT: the zodiac (was GEAR) + the notes as a fold, at the foot of the stats column */
+  const loStatsExtra = loMode ? (() => {
+    const cur = identity.zodiac || 'aries';
+    const el = PB_ZODIAC_ELEMENT[cur] || 'air';
+    const natal = typeof window.zodiacNatalSummary === 'function' ? window.zodiacNatalSummary(cur) : '';
+    const nNotes = unitNotes.passives.length + (unitNotes.terrain.length ? 1 : 0);
+    return h(React.Fragment, null,
+      h('div', { className: 'pb-lo-zod' },
+        h('div', { className: 'pb-lo-sechd' }, 'ZODIAC', h('span', null, (window.ZODIAC_ICONS?.[cur] || '') + ' ' + cur.toUpperCase() + ' · ' + el.toUpperCase())),
+        h('div', { className: 'pb-lo-zwheel', role: 'radiogroup', 'aria-label': 'Zodiac sign' },
+          zodiacs.map(z => h('button', { key: z, type: 'button', className: 'pb-zodiac-chip' + (z === cur ? ' on' : ''), 'data-el': PB_ZODIAC_ELEMENT[z] || 'air', 'aria-pressed': z === cur,
+            title: z.charAt(0).toUpperCase() + z.slice(1) + ((typeof window.zodiacNatalSummary === 'function' && window.zodiacNatalSummary(z)) ? ' · ' + window.zodiacNatalSummary(z) : ''),
+            onClick: () => { if (z !== cur) { handleZodiacChange(z); sfx('uiCursorMove'); } } }, window.ZODIAC_ICONS?.[z] || z.slice(0, 2).toUpperCase()))),
+        natal ? h('div', { className: 'pb-lo-znatal' }, natal) : null),
+      nNotes ? h('div', { className: 'pb-lo-notes' + (notesFold ? ' open' : '') },
+        h('button', { type: 'button', className: 'pb-lo-sechd', onClick: () => { setNotesFold(!notesFold); sfx('uiCursorMove'); } }, (notesFold ? '▾ ' : '▸ ') + 'NOTES', h('span', null, String(nNotes))),
+        notesFold ? h('div', { className: 'pb-lo-nbody', onClick: () => { setNotesOpen(true); sfx('uiCursorMove'); } },
+          ...unitNotes.passives.map(pn => h('p', { key: 'p' + pn.id }, h('b', null, pn.name), ' ', pn.desc || '')),
+          ...unitNotes.terrain.slice(0, 4).map((t, i) => h('p', { key: 't' + i }, t.icon, ' ', h('b', null, t.name), ' ', t.desc))) : null) : null);
+  })() : null;
+
   // STATS column (every tab but ROSTER): identity, vitals, the sheet, footprints, the type chart, the elements
   const zMod = (mapped) => zodiacNatal ? ((zodiacNatal[mapped]||0) > 0 ? 'up' : (zodiacNatal[mapped]||0) < 0 ? 'dn' : null) : null;
   const statsPanel = h(React.Fragment, null,
@@ -5089,14 +5253,14 @@ function PartyBuilder(props) {
     h('div', { style:{ flex:1, minHeight:0, display:'flex', flexDirection:'column', gap:6, overflowY:'auto', overflowX:'hidden', paddingTop:4 } },
       h('div', { style:{ display:'flex', flexDirection:'column', gap:3, flexShrink:0, paddingBottom:6, marginBottom:2, borderBottom:`1px solid ${EW.panelEdge}` } },
         VITAL_KEYS.map(k => {
-          const mapped = STAT_MAP[k], val = fullStats[mapped]??0;
-          return h(VitalBar, { key:k, label:k, statKey:k, val, max:STAT_MAX_PB[k]||100, vital:k.toLowerCase(), zodiacMod:zMod(mapped), delta:statDeltas[mapped]??0,
+          const mapped = STAT_MAP[k], val = sFull[mapped]??0;
+          return h(VitalBar, { key:k, label:k, statKey:k, val, max:STAT_MAX_PB[k]||100, vital:k.toLowerCase(), zodiacMod:zMod(mapped), delta:sDelta[mapped]??0,
             tip: window.STAT_HELP?.[mapped] || null, gradeKey: mapped });
         })),
       h('div', { style:{ display:'flex', flexDirection:'column', gap:2, flexShrink:0 } },
         BAR_KEYS.map(k => {
-          const mapped = STAT_MAP[k], val = fullStats[mapped]??fullStats[k]??fullStats[k.toLowerCase()]??0;
-          const d = statDeltas[mapped]??statDeltas[k]??statDeltas[k.toLowerCase()]??0;
+          const mapped = STAT_MAP[k], val = sFull[mapped]??sFull[k]??sFull[k.toLowerCase()]??0;
+          const d = sDelta[mapped]??sDelta[k]??sDelta[k.toLowerCase()]??0;
           return h(StatBar, { key:k, label:statLabel(k), statKey:k, val, max:STAT_MAX_PB[k]||100, compact:true, zodiacMod:zMod(mapped), delta:d,
             suffix: STAT_PCT[k] ? '%' : pbVisMax(k, fullStats).suffix, tip: pbVisMax(k, fullStats).tip || window.STAT_HELP?.[mapped] || null, gradeKey: mapped });
         })),
@@ -5112,6 +5276,7 @@ function PartyBuilder(props) {
       h('div', { style:{ flexShrink:0, display:'flex', flexDirection:'column', gap:4, paddingTop:5 } },
         h('div', { style:{ fontSize:9, color:fc, letterSpacing:'0.14em', fontWeight:600, flexShrink:0 } }, 'ELEMENTS'),
         h(PbElementRing, { race: unitRace })),
+      loStatsExtra,
 ));
 
   // ROSTER's quick read under the hero: name · race · role · types · four pills · CONFIRM.
@@ -5200,11 +5365,11 @@ function PartyBuilder(props) {
               : h('button', { className: 'ms-tty-btn primary', onClick: doStart, title: 'Seal the manifest and cross' }, h('b', null, 'SEAL YOUR FATE'), h('i', null, '↵')))));
 
   // TECHNIQUES (THE FAMILY COLUMNS, 2026-10-01): the hero stands in its own cell beside the columns, centred
-  const stageCx = (pbTab === 'roster' || pbTab === 'tech') ? 0.5 : PB_STAGE_CX;
+  const stageCx = (pbTab === 'roster' || (pbTab === 'tech' && !creatorOpen)) ? 0.5 : PB_STAGE_CX;
   // THE TECHNIQUE PANEL: its own FIXED cell under the hero, right of the family columns (2026-10-01 — it used to sit in an
   // auto-height row under the rack, so a hovered spell grew it over the cards it described and the hover flickered).
   // Only on TECHNIQUES with a rack; its height never follows its content (it scrolls inside).
-  const hasPanel = pbTab === 'tech' && !!(useTree && unitTiers);
+  const hasPanel = pbTab === 'tech' && !creatorOpen && !!(useTree && unitTiers);
   const panelZone = hasPanel ? h('div', { key: 'panel', className: 'pb-zone pb-zone-panel' },
     h(TechniquePanel, { info: techInfo, clsName, fc, spUsed: spUsedNow, spMax,
       raceLabel: (typeof window.getRaceLabel === 'function' ? window.getRaceLabel(unitRace) : unitRace),
@@ -5247,7 +5412,7 @@ function PartyBuilder(props) {
      An edit turns it off, so the change shows at once. */
   const refKey = player + ':' + slot + ':' + unitRace + ':' + (identity.gender || 'male');
   const refHasModel = (typeof RACE_MODELS_3D !== 'undefined') && !!RACE_MODELS_3D[unitRace];
-  const refAvail = creatorOpen && pbTab === 'gear' && lookEditable && !slotOriginal && !!appearance && refHasModel;   // the toggle sits on the stage (top middle) while the creator is open
+  const refAvail = creatorOpen && (pbTab === 'gear' || pbTab === 'tech') && lookEditable && !slotOriginal && !!appearance && refHasModel;   // the toggle sits on the stage (top middle) while the creator is open
   const refShown = refAvail && creatorRef === refKey;
   const changeAppearance = (changes, gender) => {
     if (isWaitingOnline || !lookEditable) return;   // HOMOSAPIEN OUT (2026-10-23): the creator dresses the DOOR Agent (+ THE RACE LOOKS)
@@ -5283,7 +5448,7 @@ function PartyBuilder(props) {
   const mpfbDefaultBody = (identity.gender === 'female' ? 'mpfb_female' : 'mpfb_male');   // THE MPFB BODIES: the creator's default
   const creatorPanel = h(React.Fragment, null,
     h('div', { className: 'pb-zone-head' }, h('b', null, 'Character creator'),
-      h('button', { className: 'ms-tty-btn ew-back', onClick: () => setCreatorOpen(false) }, 'BACK TO GEAR')),
+      h('button', { className: 'ms-tty-btn ew-back', onClick: () => setCreatorOpen(false) }, '◂ ABILITIES')),
     h('div', { className: 'pb-zone-body pb-creator' },
       !lookEditable
         ? h('p', null, 'Select a unit on the Roster tab to customize its look.')
@@ -5331,8 +5496,294 @@ function PartyBuilder(props) {
               h('button', { className: 'ms-tty-btn', onClick: () => window.EWCharViewer?.viewHead() }, 'FACE CLOSE-UP'),
               window.EWFaceLab?.enabled() ? h('button', { className: 'ms-tty-btn', title: 'Experimental: the face shapes (mouth, eyes, expressions) on this body', onClick: () => window.EWFaceLab.toggle() }, 'FACE LAB') : null))));   // THE FACE LAB (three-renderer.js EW_FACE_LAB; Settings > Developer / ?facelab=1) + (THE WALK STYLE rev 2: PLAY WALK / STOP WALK sits on the Walk row, CreatorControls)
 
-  const zoneContent = pbTab === 'roster' ? rosterPanel : pbTab === 'tech' ? techPanel : pbTab === 'gear' ? (creatorOpen ? creatorPanel : gearPanel) : dossierPanel;
-  const body = h('div', { className: 'pb-body', 'data-tab': pbTab, 'data-panel': hasPanel ? '1' : '0' },
+  /* ══ THE LOADOUT LAYOUT (2026-11-28, mondo: "make the party builder abilities screen look more like the party menu from the
+     pause menu ... the character is center and the stats are on the left and the abilities are on the right ... Needs to not
+     cover up the middle since that is where the spell preview plays"). TECHNIQUES with a rack is four boxes round the stage:
+     THE NAME BAR (name, race, types, LOOK, the SLOTS + SP meters), the stats column (HP / MP first, zodiac, notes), the KIT
+     on the right (the loadout in two columns + the finisher, the items, one tab a family + ITEMS, one list) and THE DETAIL
+     LINE under all three. Nothing is drawn over the stage. A list row drags onto a slot (a filled slot trades, full or not);
+     a click on a spell with no free slot arms the same trade. CSS: styles-base.css "THE LOADOUT LAYOUT". ══ */
+  let kitPanel = null, loNameBar = null, loDetail = null;
+  if (loMode) {
+    const ctx = unitTiers;
+    const eq = ctx.equipped;
+    const spellOf = (id) => (id && typeof window.getSpellById === 'function') ? window.getSpellById(id) : null;
+    const look = (sp) => { const cat = pbColourCat(sp); return { nc: cat ? (TREE_CAT_C[cat] || TREE_CAT_C.utility) : EW.time, glyph: cat ? pbCatGlyph(sp, cat) : '◇' }; };
+    const upN = (id) => (ctx.ups && ctx.ups[id]) ? ctx.ups[id].length : 0;
+    const upSpOf = (id) => (upN(id) && typeof window.spellUpgradesSpOf === 'function') ? window.spellUpgradesSpOf(ctx.ups, id) : 0;
+    const FAM = window.SPELL_FAMILIES || {};
+    const inId = dragId || swapArm;
+    const dragData = (e) => { let x = dragId; try { x = e.dataTransfer.getData('text/plain') || x; } catch (_) {} return x; };
+    const startDrag = (e, id) => { try { e.dataTransfer.setData('text/plain', id); e.dataTransfer.effectAllowed = 'move'; } catch (_) {} setDragId(id); setSwapArm(null); };
+    const endDrag = () => { setDragId(null); setSlotHover(null); };
+
+    /* ── THE LOADOUT: seven slots in pick order (two columns) + the finisher (⚔ = the basic attack) ── */
+    const cells = [];
+    for (let i = 0; i < ctx.cap; i++) {
+      const id = eq[i], sp = spellOf(id);
+      const hv = slotHover === i || (swapArm && kitFocus === 'loadout' && swapIdx === i && slotHover == null);
+      const v = (inId && hv) ? loSwapVerdict(i, inId) : null;
+      const { nc, glyph } = look(sp);
+      const fam = id ? (FAM[ctx.famOf(id)] || {}) : {};
+      const canUp = !!id && typeof window.spellAllowedUpgrades === 'function' && window.spellAllowedUpgrades(id).length > 0;
+      cells.push(h('div', { key: 's' + i, role: 'button', tabIndex: -1, 'data-slot': i,
+        className: 'pb-lo-slot' + (id ? '' : ' empty') + (id && techSel === id ? ' sel' : '') + (id && techHover === id ? ' hov' : '') + (swapArm ? ' arm' : '')
+          + (v ? (v.ok ? ' drop-ok' : ' drop-no') : '') + (v && v.ok && id && !v.move ? ' leaving' : '') + (dragId && dragId === id ? ' drag' : '') + (upOpen === id && id ? ' upopen' : ''),
+        style: { '--nc': nc, '--fam': fam.color || '#8a8270' },
+        draggable: !!id,
+        onDragStart: id ? (e) => startDrag(e, id) : undefined,
+        onDragEnd: endDrag,
+        onDragOver: (e) => { if (!dragId) return; e.preventDefault(); if (slotHover !== i) setSlotHover(i); },
+        onDragLeave: () => { if (slotHover === i) setSlotHover(null); },
+        onDrop: (e) => { e.preventDefault(); const x = dragData(e); endDrag(); if (x) loSwap(i, x); },
+        onMouseEnter: (e) => { if (swapArm) setSlotHover(i); else if (id) treeNodeHoverIn(id, sp, e); },
+        onMouseLeave: () => { if (swapArm) setSlotHover(null); else if (id) treeNodeHoverOut(id); },
+        onClick: () => {
+          if (swapArm) { loSwap(i, swapArm); return; }
+          if (!id) { setKitFocus('list'); return; }
+          setKitFocus('loadout');
+          if (techSel === id) tierSpellClick(id); else setTechSel(id);
+        },
+        title: id ? (sp ? sp.name : id) + ' · ' + (pbSpCost(id) + upSpOf(id)) + ' SP' : 'Slot ' + (i + 1) },
+        h('span', { className: 'pb-lo-disc' }, id ? ((sp && sp.kind === 'passive') ? (sp.icon || '◈') : glyph) : String(i + 1)),
+        h('span', { className: 'pb-lo-sname' }, id ? (sp ? sp.name : id) : ''),
+        id ? h('b', { className: 'pb-lo-cost' }, (pbSpCost(id) + upSpOf(id)) + ' SP') : null,
+        canUp ? h('button', { type: 'button', className: 'pb-lo-up' + (upN(id) ? ' on' : '') + (upOpen === id ? ' open' : ''), title: 'Upgrades · ' + upN(id) + ' / ' + (window.SPELL_UPGRADE_MAX || 2),
+          onClick: (e) => { e.stopPropagation(); setTechSel(id); setUpOpen(upOpen === id ? null : id); sfx('uiCursorMove'); } }, '⚙' + (upN(id) || '')) : null,
+        id ? h('span', { className: 'pb-lo-x', role: 'button', title: 'Remove',
+          onClick: (e) => { e.stopPropagation(); if (upOpen === id) setUpOpen(null); tierSpellClick(id); } }, '✕') : null,
+        (v && !v.ok) ? h('i', { className: 'pb-lo-no', title: v.note || '' }, '✕') : null));
+    }
+    {
+      const fin = unitFinisher;
+      const ft = fin ? String(fin.type || 'anomaly').toLowerCase() : 'anomaly';
+      cells.push(h('div', { key: 'fin', role: 'button', tabIndex: -1, className: 'pb-lo-slot pb-lo-fin' + (techSel === PB_FIN_KEY ? ' sel' : ''), style: { '--fam': TYPE_C[ft] || EW.time, '--nc': TYPE_C[ft] || EW.time },
+          onClick: () => { setTechSel(PB_FIN_KEY); setKitFocus('loadout'); pbPreviewFinisher(); },
+          onMouseEnter: (e) => treeNodeHoverIn(PB_FIN_KEY, null, e), onMouseLeave: () => treeNodeHoverOut(PB_FIN_KEY),
+          title: fin ? 'Finisher · ' + fin.name : 'Finisher' },
+        h('span', { className: 'pb-lo-disc' }, fin ? (fin.glyph || '☠') : '☠'),
+        h('span', { className: 'pb-lo-sname' }, fin ? fin.name : 'Finisher'),
+        h('button', { type: 'button', className: 'pb-lo-basic' + (techSel === 'root' ? ' on' : ''), title: 'Basic Attack',
+          onClick: (e) => { e.stopPropagation(); setTechSel('root'); setKitFocus('loadout'); pbPreview(null); },
+          onMouseEnter: (e) => { e.stopPropagation(); treeNodeHoverIn('root', null, e); }, onMouseLeave: () => treeNodeHoverOut('root') }, '⚔')));
+    }
+    // ⚙ THE UPGRADES, under the slot's row (the whole width): each one a toggle with its SP price
+    if (upOpen && eq.includes(upOpen)) {
+      const idx = eq.indexOf(upOpen);
+      const rows = pbUpgradeRows(ctx, upOpen);
+      const usp = spellOf(upOpen);
+      const upMax = window.SPELL_UPGRADE_MAX || 2;
+      const box = h('div', { key: 'ups', className: 'pb-lo-ups' },
+        h('div', { className: 'pb-lo-ups-head' }, h('b', null, '⚙ ' + (usp ? usp.name : upOpen)), h('span', null, upN(upOpen) + ' / ' + upMax),
+          h('button', { type: 'button', className: 'pb-lo-ups-x', title: 'Close', onClick: () => setUpOpen(null) }, '✕')),
+        ...rows.map(u => {
+          const on = u.st8 === 'on', ok = u.st8 === 'ok';
+          const c = typeof window.spellUpgradeSp === 'function' ? window.spellUpgradeSp(u.id) : (u.row.sp || 1);
+          return h('button', { key: u.id, type: 'button', className: 'pb-lo-uprow' + (on ? ' on' : ok ? '' : ' no'), disabled: !on && !ok,
+              title: (u.row.desc || '') + (on || ok ? '' : ' · ' + u.note), onClick: () => tierUpgradeClick(upOpen, u.id) },
+            h('i', null), h('b', null, u.row.name || u.id), h('span', null, on || ok ? (u.row.desc || '') : u.note), h('em', null, c + ' SP'));
+        }));
+      cells.splice(Math.min(cells.length, idx - (idx % 2) + 2), 0, box);
+    }
+
+    /* ── THE ITEMS (was GEAR): the carried items; a click opens the ITEMS list, ✕ drops one ── */
+    const itemsRow = h('div', { className: 'pb-lo-items' },
+      h('span', { className: 'pb-lo-items-label' }, 'ITEMS'),
+      ...Array.from({ length: itemSlotMax }).map((_, ii) => {
+        const ik = itemUnits[ii];
+        const rule = ik ? (window.ITEM_RULES || {})[ik] : null;
+        return h('div', { key: ii, role: 'button', className: 'pb-lo-item' + (rule ? '' : ' empty'), title: rule ? rule.name : 'Items',
+            onClick: () => { setFamTab('items'); setKitFocus('list'); sfx('uiCursorMove'); },
+            onMouseEnter: () => { if (rule) setItemHover(ik); }, onMouseLeave: () => setItemHover(null) },
+          h('i', null, rule ? (rule.icon || '📦') : '+'),
+          h('span', null, rule ? rule.name : ''),
+          rule ? h('b', { role: 'button', title: 'Remove', onClick: (e) => { e.stopPropagation(); setItemCount(ik, -1); } }, '✕') : null);
+      }));
+
+    /* ── THE TABS: one a family (+ TRAINING, GEAR, BORROW while Adaptable is on), then ITEMS ── */
+    const tabs = pbRackCols(ctx).concat([{ key: 'items', kind: 'items', name: 'Items', glyph: '🎒', color: '#c9b98a', ids: [], on: totalItemsUsed }]);
+    const open = tabs.find(t => t.key === famTab) || tabs[0];
+    const tabRow = h('div', { className: 'pb-lo-tabs', role: 'tablist' },
+      ...tabs.map(t => h('button', { key: t.key, role: 'tab', type: 'button', 'aria-selected': t === open,
+          className: 'pb-lo-tab k-' + t.kind + (t === open ? ' on' : '') + (t.on ? ' has' : ''), style: { '--fam': t.color }, title: t.name,
+          onClick: () => { setFamTab(t.key); setKitFocus('list'); sfx('uiCursorMove'); } },
+        h('i', null, t.glyph),
+        h('small', null, t.kind === 'items' ? (totalItemsUsed + '/' + itemSlotMax) : t.kind === 'borrow' ? String(t.on || 0) : t.kind === 'inherent' ? '★' : ((t.on || 0) + '/' + t.ids.length)))));
+
+    /* ── one list row: disc · name · numbers · SP; drags onto a slot ── */
+    const row = (id) => {
+      const sp = spellOf(id);
+      if (!sp) return null;
+      const st8 = pbSpellState(ctx, id);
+      const always = st8 === 'always';
+      const { nc, glyph } = look(sp);
+      const isPas = sp.kind === 'passive';
+      const on = st8 === 'equipped';
+      const n = upN(id);
+      const cost = pbSpCost(id) + (on ? upSpOf(id) : 0);
+      const meta = pbNodeMeta(sp).slice(0, 3);
+      const canDrag = !always && st8 !== 'sealed';
+      return h('div', { key: id, role: 'button', tabIndex: -1, 'data-spell': id, draggable: canDrag,
+          className: 'pb-lo-row is-' + (always ? 'always' : st8) + (isPas ? ' pas' : '') + (techSel === id ? ' sel' : '') + (techHover === id ? ' hov' : '') + (swapArm === id ? ' arm' : '') + (dragId === id ? ' drag' : ''),
+          style: { '--nc': nc, animation: treeShake === id ? 'ewTreeShake 0.3s linear' : undefined },
+          onClick: () => { setKitFocus('list'); loRowClick(id); },
+          onMouseEnter: (e) => treeNodeHoverIn(id, sp, e), onMouseLeave: () => treeNodeHoverOut(id),
+          onDragStart: canDrag ? (e) => { startDrag(e, id); treeNodeHoverOut(id); } : undefined,
+          onDragEnd: endDrag,
+          title: sp.name + (always ? ' · always known' : ' · ' + cost + ' SP') },
+        h('span', { className: 'pb-lo-disc' }, st8 === 'sealed' ? '🔒' : isPas ? (sp.icon || '◈') : glyph),
+        h('span', { className: 'pb-lo-rname' }, sp.name),
+        h('span', { className: 'pb-lo-meta' }, ...meta.map(([tx, c], i) => h('em', { key: i, style: c ? { color: c } : undefined }, tx))),
+        always ? h('b', { className: 'pb-lo-cost on' }, '★')
+          : h('b', { className: 'pb-lo-cost' + (on ? ' on' : '') + (st8 === 'sp' ? ' no' : '') }, cost + ' SP' + (on && n ? ' ⚙' + n : '')));
+    };
+    let listHead = '', listCount = '', listBody = [], navIds = [];
+    if (open.kind === 'items') {
+      listHead = open.glyph + ' Items'; listCount = totalItemsUsed + ' / ' + itemSlotMax;
+      listBody = allItemKeys.map(ik => {
+        const rule = (window.ITEM_RULES || {})[ik];
+        if (!rule) return null;
+        const count = unitItems[ik] || 0;
+        const capped = count >= itemCapOf(ik, rule) || totalItemsUsed >= itemSlotMax;
+        return h('div', { key: ik, role: 'button', className: 'pb-lo-row pb-lo-irow' + (count ? ' is-equipped' : '') + (capped && !count ? ' is-sp' : ''),
+            onClick: () => setItemCount(ik, 1), onMouseEnter: () => setItemHover(ik), onMouseLeave: () => setItemHover(null) },
+          h('span', { className: 'pb-lo-disc' }, rule.icon || '📦'),
+          h('span', { className: 'pb-lo-rname' }, rule.name),
+          h('span', { className: 'pb-lo-step' },
+            h('button', { type: 'button', disabled: !count, title: 'One less', onClick: (e) => { e.stopPropagation(); setItemCount(ik, -1); } }, '−'),
+            h('b', null, count),
+            h('button', { type: 'button', disabled: capped, title: 'One more', onClick: (e) => { e.stopPropagation(); setItemCount(ik, 1); } }, '+')));
+      });
+    } else if (open.kind === 'borrow') {
+      const bc = pbBorrowCtl();
+      listHead = open.glyph + ' Borrow'; listCount = bc.shown.length + ' / ' + flSocketPool.length;
+      listBody = [h('div', { key: 'bctl', className: 'pb-lo-bctl' }, bc.tabs, bc.filters)];
+      let lastFam = null;
+      for (const e of bc.shown) {
+        if (e.fam !== lastFam) {
+          lastFam = e.fam;
+          listBody.push(h('div', { key: 'fh-' + (e.fam || '_'), className: 'pb-lo-famhd', style: { '--fam': e.famColor || '#8a8270' } }, (e.famGlyph || '◇') + ' ' + (e.famName || '')));
+        }
+        listBody.push(row(e.sp.id));
+        navIds.push(e.sp.id);
+      }
+      if (!bc.shown.length) listBody.push(h('div', { key: 'none', className: 'pb-lo-empty' }, '—'));
+    } else {
+      listHead = open.glyph + ' ' + open.name;
+      listCount = open.kind === 'inherent' ? '' : (open.on || 0) + ' / ' + open.ids.length;
+      listBody = open.ids.map(row);
+      navIds = open.ids.slice();
+    }
+    loNavRef.current = { ids: navIds, tabs: tabs.map(t => t.key), open: open.key, cap: ctx.cap, eq: eq.slice() };
+
+    kitPanel = h('div', { className: 'pb-lo-kit' + (swapArm ? ' arming' : '') + (dragId ? ' dragging' : '') },
+      h('div', { className: 'pb-lo-khead' },
+        h('b', null, 'Abilities'),
+        h('span', { style: { flex: 1 } }),
+        !isArena && h('span', { className: 'pb-lo-tools' },
+          h('button', { type: 'button', onClick: randomizeSpells, className: 'pb-mini', title: 'Random loadout' }, '🎲', h('span', null, 'RANDOM')),
+          h('button', { type: 'button', onClick: resetCustomSpells, className: 'pb-mini', title: 'Default loadout' }, '↺', h('span', null, 'DEFAULT')),
+          h('button', { type: 'button', onClick: clearAllSpells, className: 'pb-mini danger', disabled: !eq.length, title: 'Clear every slot' }, '✕', h('span', null, 'CLEAR')))),
+      h('div', { className: 'pb-lo-loadout', 'aria-label': 'Equipped spells', onMouseLeave: () => { if (!dragId) setSlotHover(null); } }, ...cells),
+      itemsRow,
+      tabRow,
+      h('div', { className: 'pb-lo-lhead', style: { '--fam': open.color } }, h('b', null, listHead), h('span', null, listCount)),
+      h('div', { className: 'pb-lo-list', onMouseLeave: () => { treeNodeHoverOut(); setItemHover(null); } }, ...listBody));
+
+    /* ── THE NAME BAR: the name (click to rename), race · role, types, LOOK (the creator), the SLOTS + SP meters ── */
+    let fPend = pipPend, fDrop = pipDrop, fSpPend = spPend, fSpDrop = spDrop;
+    if (inId && slotHover != null) {
+      const v = loSwapVerdict(slotHover, inId);
+      fPend = 0; fDrop = 0; fSpPend = 0; fSpDrop = 0;
+      if (v.ok && !v.move) { if (!eq[slotHover]) fPend = 1; if (v.net > 0) fSpPend = v.net; else if (v.net < 0) fSpDrop = -v.net; }
+    }
+    const used = eq.length;
+    const meters = h('div', { className: 'pb-lo-meters' },
+      h('div', { className: 'pb-lo-meter' },
+        h('span', { className: 'pb-lo-mlabel' }, 'SLOTS'),
+        h('span', { className: 'pb-pips' + (used > slotCap ? ' over' : '') },
+          ...Array.from({ length: Math.max(slotCap, used, used + fPend) }).map((_, i) => h('i', { key: i,
+            className: i < used ? ('on' + (fDrop && i >= used - fDrop ? ' drop' : '')) : (fPend && i < used + fPend ? ('pend' + (i >= slotCap ? ' over' : '')) : '') }))),
+        h('small', { className: fPend && used + fPend > slotCap ? 'over' : '' }, fPend ? used + '+' + fPend + ' / ' + slotCap : fDrop ? used + '−' + fDrop + ' / ' + slotCap : used + ' / ' + slotCap)),
+      h('div', { className: 'pb-lo-meter' },
+        h('span', { className: 'pb-lo-mlabel' }, 'SP'),
+        h('span', { className: 'pb-sp' + (spUsedNow > spMax ? ' over' : '') },
+          h('span', { className: 'pb-sp-cells' },
+            ...Array.from({ length: Math.max(spMax, spUsedNow, spUsedNow + fSpPend) }).map((_, i) => h('i', { key: i,
+              className: i < spUsedNow ? ('on' + (fSpDrop && i >= spUsedNow - fSpDrop ? ' drop' : '')) : (fSpPend && i < spUsedNow + fSpPend ? ('pend' + (i >= spMax ? ' over' : '')) : '') })))),
+        h('small', { className: fSpPend && spUsedNow + fSpPend > spMax ? 'over' : '' }, fSpPend ? spUsedNow + '+' + fSpPend + ' / ' + spMax : fSpDrop ? spUsedNow + '−' + fSpDrop + ' / ' + spMax : spUsedNow + ' / ' + spMax)));
+    loNameBar = h('div', { key: 'name', className: 'pb-zone pb-lo-namebar' },
+      h('div', { className: 'pb-lo-who' },
+        nameEdit
+          ? h('input', { key: 'nm', autoFocus: true, className: 'pb-lo-name-input', defaultValue: unitCustomName, placeholder: unitName, maxLength: 18, 'aria-label': 'Name',
+              onBlur: (e) => { handleNameChange(e.target.value); setNameEdit(false); refresh(); },
+              onKeyDown: (e) => { if (e.key === 'Enter') e.target.blur(); else if (e.key === 'Escape') { e.preventDefault(); setNameEdit(false); } } })
+          : h('b', { className: 'pb-lo-name', role: 'button', title: 'Rename', onClick: () => setNameEdit(true) }, unitName, h('i', null, '✎')),
+        h('span', null, raceLabelTxt.toUpperCase() + ' · ' + pbRoleLabel(unitRace))),
+      h('div', { className: 'pb-lo-types' }, ...unitTypes.map((t, i) => h(TypeChip, { key: i, type: t, size: 9 }))),
+      lookEditable ? h('button', { type: 'button', className: 'ms-tty-btn sm pb-lo-look' + (creatorOpen ? ' on' : ''), title: 'Character creator',
+        onClick: () => { setCreatorOpen(!creatorOpen); sfx('uiCursorMove'); } }, creatorOpen ? '◂ ABILITIES' : '✎ LOOK') : null,
+      h('div', { style: { flex: 1 } }),
+      meters);
+
+    /* ── THE DETAIL LINE: the hovered / selected row's numbers + text, its verb, ▶ ── */
+    const info = techInfo;
+    const note = treeNote ? h('span', { key: 'n:' + treeNote, className: 'pb-lo-note' }, treeNote) : null;
+    let dBody;
+    const itemRule = itemHover ? (window.ITEM_RULES || {})[itemHover] : null;
+    if (itemRule) {
+      dBody = [h('span', { key: 'g', className: 'pb-lo-dglyph' }, itemRule.icon || '📦'), h('b', { key: 'n', className: 'pb-lo-dname' }, itemRule.name),
+        h('span', { key: 'd', className: 'pb-lo-ddesc' }, itemRule.desc || ''), note];
+    } else if (info && info.st8 === 'finisher') {
+      const fin = info.fin;
+      const t = fin ? String(fin.type || 'anomaly').toLowerCase() : 'anomaly';
+      dBody = fin ? [h('span', { key: 'g', className: 'pb-lo-dglyph', style: { color: TYPE_C[t] || EW.time } }, fin.glyph || '☠'),
+        h('b', { key: 'n', className: 'pb-lo-dname' }, fin.name),
+        h('span', { key: 'm', className: 'pb-lo-dmeta' }, 'FINISHER · ', h('span', { className: 'pb-badge', style: pbTypeBadgeStyle(t, 10) }, t.toUpperCase())),
+        h('span', { key: 'd', className: 'pb-lo-ddesc' }, (fin.tagline ? fin.tagline + ' · ' : '') + (fin.desc || '')),
+        note,
+        h('button', { key: 'p', type: 'button', className: 'pb-verb ghost' + (previewState ? ' live' : ''), disabled: !!previewOff, onClick: () => pbPreviewFinisher(), title: 'Preview' }, previewState ? '■' : '▶')] : [note];
+    } else if (info) {
+      const sp = info.spD || info.sp;
+      const isRoot = info.st8 === 'root';
+      const { nc, glyph } = isRoot ? { nc: '#e6e9f2', glyph: '⚔' } : look(sp);
+      const parts = [];
+      if (info.fam) parts.push(info.fam.glyph + ' ' + info.fam.name.toUpperCase());
+      if (!isRoot && info.st8 !== 'always') parts.push(info.cost + ' SP' + (info.upSp ? ' + ' + info.upSp + ' ⚙' : ''));
+      if (sp) {
+        if (sp.cost) parts.push('MP ' + sp.cost);
+        if (sp.chessPiece) parts.push(PB_CHESS_REACH[sp.chessPiece] || 'PATTERN');
+        else if (sp.range != null && sp.kind !== 'passive') parts.push(sp.range === 0 ? 'SELF' : 'RNG ' + sp.range);
+        const aoe = pbAoeLabel(sp); if (aoe) parts.push('AOE ' + aoe);
+        const pw = pbPowerStat(sp); if (pw) parts.push(pw.value + ' ' + pw.unit);
+      }
+      const st8 = info.st8;
+      const full = eq.length >= ctx.cap;
+      let verb = null, vCls = '', vDo = null;
+      if (swapArm && swapArm === info.key) { verb = '✕ CANCEL'; vCls = 'danger'; vDo = () => setSwapArm(null); }
+      else if (st8 === 'equipped') { verb = 'REMOVE'; vCls = 'danger'; vDo = () => tierSpellClick(info.key); }
+      else if (st8 === 'ok') { verb = 'EQUIP'; vCls = 'primary'; vDo = () => tierSpellClick(info.key); }
+      else if (st8 === 'slots' || (full && st8 === 'sp')) { verb = 'SWAP'; vCls = 'gold'; vDo = () => loRowClick(info.key); }
+      else if (st8 === 'sp') { verb = 'NEEDS ' + info.cost + ' SP'; vCls = 'off'; }
+      else if (st8 === 'sealed') { verb = 'SEALED'; vCls = 'off'; }
+      const canPreview = isRoot || (sp && sp.kind !== 'passive');
+      dBody = [h('span', { key: 'g', className: 'pb-lo-dglyph', style: { color: nc, borderColor: nc } }, (sp && sp.kind === 'passive') ? (sp.icon || '◈') : glyph),
+        h('b', { key: 'n', className: 'pb-lo-dname' }, isRoot ? 'Basic Attack' : (sp ? sp.name : '')),
+        h('span', { key: 'm', className: 'pb-lo-dmeta' }, parts.join(' · ')),
+        sp ? h('span', { key: 'b', className: 'pb-lo-dbadges' }, ...pbSpellBadges(sp, 4), pbAoeTiles(sp, false)) : null,
+        h('span', { key: 'd', className: 'pb-lo-ddesc' }, isRoot ? '' : (sp ? (sp.desc || '') : '')),
+        note,
+        swapArm && swapArm === info.key ? h('span', { key: 'sw', className: 'pb-lo-note swap' }, 'PICK A SLOT') : null,
+        verb ? h('button', { key: 'v', type: 'button', className: 'pb-verb ' + vCls, disabled: vCls === 'off', onClick: vDo || undefined }, verb) : null,
+        canPreview ? h('button', { key: 'p', type: 'button', className: 'pb-verb ghost' + (previewState ? ' live' : ''), disabled: !!previewOff, title: 'Preview',
+          onClick: () => pbPreview(isRoot ? null : (info.sp || null)) }, previewState ? '■' : '▶') : null];
+    } else dBody = [note];
+    loDetail = h('div', { key: 'panel', className: 'pb-zone pb-lo-detail' }, ...dBody.filter(Boolean));
+  }
+
+  const zoneContent = pbTab === 'roster' ? rosterPanel : pbTab === 'tech' ? (creatorOpen ? creatorPanel : loMode ? kitPanel : techPanel) : pbTab === 'gear' ? (creatorOpen ? creatorPanel : gearPanel) : dossierPanel;
+  const body = h('div', { className: 'pb-body', 'data-tab': (pbTab === 'tech' && creatorOpen) ? 'gear' : pbTab, 'data-panel': hasPanel ? '1' : '0', 'data-lo': loMode ? '1' : undefined },
+    loMode ? loNameBar : null,
     h('div', { key: 'tech', className: 'pb-zone pb-zone-tech pb-zone-' + pbTab }, zoneContent),
     // The stage spans the WHOLE body on TECHNIQUES / GEAR / DOSSIER (the side
     // zones are transparent over it — the hero's environment is the backdrop);
@@ -5355,11 +5806,11 @@ function PartyBuilder(props) {
           : previewNote ? h('div', { className: 'pb-stage-pill note' }, previewNote)
           : (previewOff && pbTab === 'tech') ? h('div', { className: 'pb-stage-pill off' }, 'PREVIEW OFF') : null,
         // Stage 5's sticky notes, stuck ON THE GLASS (2026-09-09 — the user: the bezel margin "shrinks the entire screen")
-        (pbTab !== 'roster' && !(standalone && tbView === 'locker')) ? h(PbNotes, { notes: unitNotes, seed: unitRace + ':' + (identity.gender || ''), paper: notePaper, onOpen: () => { setNotesOpen(true); sfx('uiCursorMove'); } }) : null),
+        (pbTab !== 'roster' && !loMode && !creatorOpen && !(standalone && tbView === 'locker')) ? h(PbNotes, { notes: unitNotes, seed: unitRace + ':' + (identity.gender || ''), paper: notePaper, onOpen: () => { setNotesOpen(true); sfx('uiCursorMove'); } }) : null),
       pbTab === 'roster' ? quickCard : null),
     // the stats sit on GEAR / DOSSIER; TECHNIQUES gives their width to the family columns (2026-10-01)
-    (pbTab !== 'roster' && pbTab !== 'tech') ? h('div', { key: 'stats', className: 'pb-zone pb-zone-stats' }, statsPanel) : null,
-    panelZone,
+    (pbTab !== 'roster' && (pbTab !== 'tech' || loMode || creatorOpen)) ? h('div', { key: 'stats', className: 'pb-zone pb-zone-stats' }, statsPanel) : null,
+    loMode ? loDetail : panelZone,
     partyRow);
 
   /* ══ TEAM ARCHIVE — standalone landing view (Pokémon-Showdown locker), a

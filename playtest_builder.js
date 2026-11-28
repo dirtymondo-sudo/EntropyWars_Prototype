@@ -120,7 +120,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await page.evaluate(() => { const n = document.querySelector('#teamBuilderPage .pb-tn.is-reachable') || document.querySelector('#teamBuilderPage .pb-tn.is-equipped'); if (n) n.click(); }); await sleep(600);
   console.log('stage pill:', await page.evaluate(() => (document.querySelector('#teamBuilderPage .pb-stage-pill') || {}).textContent || null));
   await shot('tech_preview');
-  await page.evaluate(() => window._pbSetTab && window._pbSetTab('gear')); await sleep(500);
+  await page.evaluate(() => window._pbSetTab && window._pbSetTab('tech')); await sleep(500);
   await shot('gear');
   const lanes = await page.evaluate(() => { const q = s => document.querySelector('#teamBuilderPage ' + s); const r = e => { if (!e) return null; const b = e.getBoundingClientRect(); return [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)]; }; return { body: r(q('.pb-body')), tech: r(q('.pb-zone-tech')), stage: r(q('.pb-stage')), stats: r(q('.pb-zone-stats')), lanes: r(q('.pb-lanes')), technique: r(q('.pb-technique')), scroll: (q('.pb-circuit-scroll') || {}).scrollHeight + '/' + (q('.pb-circuit-scroll') || {}).clientHeight, notes: r(q('.pb-notes')), party: r(q('.pb-party')) }; });
   console.log('geometry:', JSON.stringify(lanes));
