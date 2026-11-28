@@ -553,7 +553,7 @@
             if (acts) acts.innerHTML = `<span class="sq-team-size" role="group" aria-label="Team size">`
                 + [4, 5].map(k => `<button class="sq-ghost sq-size-btn${SQ_DEPLOY === k ? ' is-on' : ''}" data-sq-team="${k}">${k}v${k}</button>`).join('') + `</span>`
                 + `<button class="sq-ghost" data-sq-random>Random</button>`
-                + (rnd ? '' : `<button class="sq-ghost" data-sq-edit="${_sqEsc(t.id)}">Edit</button>`)
+                + `<button class="sq-ghost" data-sq-edit="${_sqEsc(t.id)}">Edit</button>`   // THE RANDOM TEAM, KEPT: a roll opens in the forge too
                 + (_sqSavedCount() < max ? `<button class="sq-ghost" data-sq-new>New Team</button>` : '')
                 + `<button class="sq-cta${locked ? '' : ' is-ready'}" data-sq-go${locked ? ' disabled' : ''}>Deploy</button>`;
             if (bump) _sqBump(plate, 'sq-swap');
@@ -974,12 +974,24 @@
         function _sqForge(teamId) {
             if (_sqBusy) return;
             window._ewForgeReturn = { mode: _sqMode, next: _sqNext };
-            window._ewForgeOpen = teamId ? { edit: teamId } : { startNew: true };
+            /* THE RANDOM TEAM, KEPT (2026-11-28, mondo: "When i hit edit after pressing random it goes back to the default units, i
+               want it to have the ones that were on this screen"): EDIT on a roll opens the forge on THE ROLLED UNITS as a new,
+               unsaved sheet; SAVE files it as a team of his own (the roll then leaves the desk, the saved team stands focused),
+               BACK without saving keeps the roll on the desk. */
+            if (teamId === SQ_RANDOM_ID && _sqRandom) {
+                window._ewForgeOpen = { random: JSON.parse(JSON.stringify({ name: '', slots: _sqRandom.slots })) };
+                window._ewForgeFromRandom = true;
+            } else {
+                window._ewForgeOpen = teamId ? { edit: teamId } : { startNew: true };
+                window._ewForgeFromRandom = false;
+            }
             window._goToTeamBuilder();
         }
         window._ewForgeSaved = function (id) {
             if (!window._ewForgeReturn) return false;
             if (id) { _sqNewId = id; _sqFocusId = id; }
+            if (id && window._ewForgeFromRandom) window._sqRandomDrop();   // THE RANDOM TEAM, KEPT: saved, it is a team on file now
+            window._ewForgeFromRandom = false;
             window._teamBuilderBack();
             return true;
         };

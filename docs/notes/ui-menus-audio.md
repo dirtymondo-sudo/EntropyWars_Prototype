@@ -884,6 +884,17 @@ button and it shows the random team and then i deploy. Pressing the button again
   count saved teams only. DEPLOY sends it like any team (VS CPU desk / online hub, ready room, PvP level 100 as usual).
 - Never filed: `_sqDeploy` skips lastUsed/lastPick for it; `profile.teamPresets` is never touched. 4v4 <-> 5v5 tops up one
   more random unit / drops the last. `_sqRandomDrop` clears it on desk BACK and whenever the main menu shows.
+- THE RANDOM TEAM, KEPT (2026-11-28, token 20261128-teamroom-02-cors; mondo: "When i hit edit after pressing random it goes back
+  to the default units, i want it to have the ones that were on this screen"): the roll now HAS an EDIT. map.js `_sqForge('sq-random')`
+  sets `_ewForgeOpen = { random: {slots} }` + `_ewForgeFromRandom`; party-builder.js loads those slots on a new unsaved sheet
+  (`editingTeamId` null). SAVE TEAM files it as a new team ("Team N"), the desk comes back focused on it and the roll is dropped;
+  BACK without saving keeps the roll on the desk.
+- THE HIGH CEILING (same day; mondo: "give this room in the team select a higher ceiling so the bigger units can fit"): three-renderer.js
+  `_trCeilTick` lifts the team room's ceiling (and its lamp, `_HQ_AO.z`) to the tallest member's REAL top + `TR_ROOM.headroom` (0.6 m),
+  never under the old 2.7 m; walls are built `TR_ROOM.wallH` (7.5 m) tall, the floor/ceiling run `front` 12 m so the pulled-back camera
+  stays inside. `_trMeasureTop` = a member's own box (non-skinned meshes' boxes + skinned meshes' BONES; a skinned geometry box is bind
+  space and read a unicorn 2 m too tall), on show and once a second (late gear). `_trCameraTarget` frames that real top, not heightRatio.
+  Probe: `playtest_teamroom.js` (big team shot + RANDOM -> EDIT -> SAVE check).
 
 ## THE NAMES + THE ONE BATTLE PAUSE MENU — 2026-09-30 (token 20260930-pause-01-cors)
 mondo: no random names, a unit is its race until the player types a name, rename in the story pause menu, one battle
