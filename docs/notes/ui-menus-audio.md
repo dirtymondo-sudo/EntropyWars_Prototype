@@ -895,6 +895,16 @@ button and it shows the random team and then i deploy. Pressing the button again
   stays inside. `_trMeasureTop` = a member's own box (non-skinned meshes' boxes + skinned meshes' BONES; a skinned geometry box is bind
   space and read a unicorn 2 m too tall), on show and once a second (late gear). `_trCameraTarget` frames that real top, not heightRatio.
   Probe: `playtest_teamroom.js` (big team shot + RANDOM -> EDIT -> SAVE check).
+- THE STILL ROOM (2026-11-28 later, token 20261128-teamroom-03-cors; mondo: "the ceiling keeps changing sizes with the height of the
+  tallest unit when i hit random team, it needs to stay the same height the whole time ... The camera keeps zooming in and out"):
+  the ceiling and the camera no longer read the team. `_trFixedH()` = max(TR_ROOM.fixedH 5.2 m, roster's tallest heightRatio × 1.75
+  (cap 5) + poseRoom 1.2), read once; `_trCameraTarget` frames that height and the widest line-up, so it never moves on RANDOM, a team
+  switch or an idle. Measured with `MAXTOP=90 node playtest_teamroom.js` (every member's real top through idles + forced poses):
+  Janus 4.32 m, Saturn 3.79, Demiurges 3.72, Giant 3.65, Unicorn rearing 3.40; ceiling 5.225, one camera position over 90 s.
+- THE WIDE ROOM (same day; mondo: "the width needs to be extended too, a team with 4 big units the two on the side clip through
+  the wall"): TR_ROOM.w 16 m (was 8.4, `w0` keeps the old width so the props keep their corners), fixed. MAXTOP also reports each
+  member's farthest reach from the middle: on Janus + both Demiurges + Saturn the outer spots stand at 4.0 m, Saturn's rings reach
+  7.74 m, Janus 5.44 m; walls at 8 m. The camera frames the whole floor (xMax = w/2 - 0.3, dist cap 18, front 16 m so it stays inside).
 
 ## THE NAMES + THE ONE BATTLE PAUSE MENU — 2026-09-30 (token 20260930-pause-01-cors)
 mondo: no random names, a unit is its race until the player types a name, rename in the story pause menu, one battle

@@ -40,6 +40,30 @@ const BIG = (process.env.TEAM || 'janus:male,demiurge:female,demiurge:male,jelly
   };
   await waitRoom(4, 'big');
   await page.screenshot({ path: path.join(OUT, TAG + '_1_big_team.png') });
+  /* MAXTOP=<s>: every member's real top (meshes + bones, as the room measured it) through idles and forced poses, the max kept;
+     the camera and the ceiling are read on each pass (THE STILL ROOM: both must never move) */
+  if (process.env.MAXTOP) {
+    const r = await page.evaluate(async (secs) => {
+      const T = ThreeRenderer.teamRoom.dev.rec(), U = T.U, v = new THREE.Vector3(), box = new THREE.Box3(), max = {}, wide = {}, cams = new Set(), ceils = new Set();
+      const end = performance.now() + secs * 1000;
+      while (performance.now() < end) {
+        T.nextPose = 0; T.members.forEach(m => { if (m.pose && Math.random() < 0.02) {} });
+        T.members.forEach(m => { if (!m.shown) return; let top = 0; box.makeEmpty(); m.wrap.updateMatrixWorld(true);
+          m.wrap.traverse(n => { if (!n.isMesh || n === m.blob || !n.visible || !n.geometry) return;
+            if (n.isSkinnedMesh) { (n.skeleton ? n.skeleton.bones : []).forEach(b => { b.getWorldPosition(v); top = Math.max(top, v.y + 0.12 * U); }); return; }
+            if (!n.geometry.boundingBox) n.geometry.computeBoundingBox(); box.union(n.geometry.boundingBox.clone().applyMatrix4(n.matrixWorld)); });
+          if (!box.isEmpty()) top = Math.max(top, box.max.y); const k = m.def && m.mkey; max[k] = Math.max(max[k] || 0, +(top / U).toFixed(2));
+          /* THE WIDE ROOM: how far out from the room's middle the member reaches (meshes + bones), against the side wall */
+          let side = box.isEmpty() ? 0 : Math.max(Math.abs(box.min.x), Math.abs(box.max.x));
+          m.wrap.traverse(n => { if (n.isSkinnedMesh && n.skeleton) n.skeleton.bones.forEach(b => { b.getWorldPosition(v); side = Math.max(side, Math.abs(v.x) + 0.15 * U); }); });
+          wide[k] = Math.max(wide[k] || 0, +(side / U).toFixed(2)); });
+        cams.add(T.camera.position.z.toFixed(1) + '/' + T.camera.position.y.toFixed(2)); ceils.add(T.ceilMesh.position.y / U);
+        await new Promise(r => setTimeout(r, 250));
+      }
+      return { max, wide, wall: 8, ceils: [...ceils], camZY: [...cams].slice(0, 6), camCount: cams.size };
+    }, +process.env.MAXTOP);
+    console.log('maxtop', JSON.stringify(r));
+  }
   if (SKIP_RANDOM) { await browser.close(); return; }
   const plate = () => page.evaluate(() => ({ name: (document.querySelector('.sq-plate-name') || {}).textContent, units: [...document.querySelectorAll('.sq-plate-slot em')].map(e => e.textContent), acts: [...document.querySelectorAll('#sqActions button')].map(b => b.textContent) }));
   await page.click('[data-sq-random]');
