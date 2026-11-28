@@ -117063,7 +117063,7 @@ const ThreeRenderer = (function () {
        of ordinary height keeps the old 2.7 m office. The walls are built TR_ROOM.wallH tall, so they always reach it; the
        ceiling lamp and the room's AO ride up with it. The camera frames that real top too (_trCameraTarget). */
     var _tr = null, _trLive = false;
-    var TR_ROOM = { w: 8.4, d: 6.4, h: 2.7, wallH: 7.5, headroom: 0.6, back: -2.6, dado: 1.0, tile: 2.0, front: 12, wallTone: 0.78 };   // metres; the back wall's z; one sheet per `tile` metres; `front` = how far floor / ceiling / side walls run on toward the camera; `wallTone` = THE WHITE ROOM's drywall (below)
+    var TR_ROOM = { w: 8.4, d: 6.4, h: 2.7, wallH: 7.5, headroom: 0.6, fixedH: 5.2, poseRoom: 1.2, back: -2.6, dado: 1.0, tile: 2.0, front: 12, wallTone: 0.78 };   // metres; the back wall's z; one sheet per `tile` metres; `front` = how far floor / ceiling / side walls run on toward the camera; `wallTone` = THE WHITE ROOM's drywall (below)
     /* THE WHITE ROOM (2026-11-05, mondo on the Select Your Team room: "this room looks like it didnt get the fix that clouds and
        marble terrain got where they are too white and the light is making it too bright, it looks ugly af"). The fix the white
        maps got on 11-03 (rendering-loading-perf.md "THE WHITE SHEETS" + "THE WHITE DAYLIGHT"), made for this room:
@@ -117137,7 +117137,7 @@ const ThreeRenderer = (function () {
         sc.add(new THREE.HemisphereLight(0xfff2e0, 0x8a7c6c, 0.7 * wk));   // a light ground colour: the ceiling reads
         var ceil = new THREE.PointLight(0xfff1d6, 0.42 * wk, 9 * U, 1);
         ceil.position.set(0, (R.h - 0.6) * U, 1.0 * U); sc.add(ceil);
-        T.ceilLamp = ceil; T.ceilH = R.h;   // THE HIGH CEILING
+        T.ceilLamp = ceil; T.ceilH = _trFixedH();   // THE HIGH CEILING (THE STILL ROOM: one height)
         var key = new THREE.DirectionalLight(0xfff0dc, 0.75 * wk);
         key.position.set(3 * U, 4 * U, 7 * U); sc.add(key);
         var rim = new THREE.DirectionalLight(0x9fb8ff, 0.28 * wk);
@@ -117378,11 +117378,11 @@ const ThreeRenderer = (function () {
     /* the camera: level at chest height, pulled back until the tallest member fits the band between the page's title and
        its team bar (feet at 33 % of the height from the bottom, heads under 74 %) and every spot fits the width */
     function _trCameraTarget(T) {
-        var hMax = 1.6, xMax = 0.8;
-        for (var i = 0; i < T.members.length; i++) {
-            var m = T.members[i]; if (!m.shown) continue;
-            hMax = Math.max(hMax, m.top || m.h); xMax = Math.max(xMax, Math.abs(m.wrap.position.x / T.U) + m.h * 0.3);
-        }
+        /* THE STILL ROOM (2026-11-28, mondo: "The camera keeps zooming in and out and the ceiling keeps raising and lowering with
+           the units idle animations"): the camera no longer reads the team. It frames the room's one ceiling height (the
+           tallest unit on the roster, poses included, under it) and the widest line-up, so it holds still on RANDOM, on a
+           team switch and through every idle. */
+        var R = TR_ROOM, hMax = Math.max(1.6, (T.ceilH || _trFixedH()) - (R.headroom || 0.6)), xMax = 1.9 * (1.9 * TR_HUMAN_M / 1.9) + 1.9 * TR_HUMAN_M * 0.3;   // the widest spot of the biggest line-up (spread × 1.9 m) + half a body
         var t = Math.tan((T.camera.fov * Math.PI / 180) / 2), tH = t * (T.camera.aspect || 1.6);
         var dist = Math.max((hMax * 1.06) / (0.82 * t), (xMax + 0.6) / Math.max(0.2, tH));
         dist = Math.min(14, Math.max(4, dist));
@@ -117413,18 +117413,27 @@ const ThreeRenderer = (function () {
             m.top = Math.max(m.h, Math.min(8, isFinite(top) ? top : m.h));
         } catch (e) {}
     }
+    /* THE STILL ROOM: the one ceiling height = TR_ROOM.fixedH, or the roster's tallest unit (heightRatio × 1.75 m, capped at 5 m like
+       a member) + TR_ROOM.poseRoom if a later race is taller; read once when the room is built, so it never moves after */
+    var _trFixedHv = 0;
+    function _trFixedH() {
+        if (_trFixedHv) return _trFixedHv;
+        var R = TR_ROOM, hr = 0;
+        try {
+            var M = (typeof RACE_MODELS_3D !== 'undefined') ? RACE_MODELS_3D : (typeof window !== 'undefined' ? window.RACE_MODELS_3D : null);
+            if (M) Object.keys(M).forEach(function (k) { var e = M[k]; if (!e) return; ['male', 'female'].forEach(function (g) { var d = e[g]; if (d && d.heightRatio > hr) hr = d.heightRatio; }); });
+        } catch (e) {}
+        var tall = Math.min(5, hr * TR_HUMAN_M);
+        _trFixedHv = Math.min((R.wallH || 7.5) - 0.05, Math.max(R.fixedH || R.h, tall + (R.poseRoom || 1.2)));
+        return _trFixedHv;
+    }
     function _trCeilTick(T, dt, now) {
-        var R = TR_ROOM, U = T.U, top = 0;
-        for (var i = 0; i < T.members.length; i++) {
-            var m = T.members[i]; if (!m.shown) continue;
-            if (!(now < (m.topAt || 0))) { m.topAt = now + 1000; _trMeasureTop(T, m); }   // late gear (wings, halo) lands after the body
-            top = Math.max(top, m.top || m.h);
-        }
-        var want = Math.min((R.wallH || R.h) - 0.05, Math.max(R.h, top + (R.headroom || 0.6)));
-        var cur = T.ceilH || R.h, e = Math.min(1, dt * 2.5);
-        cur += (want - cur) * e;
-        if (Math.abs(want - cur) < 0.002) cur = want;
-        T.ceilH = cur;
+        /* THE STILL ROOM (2026-11-28, mondo: "it needs to stay the same height the whole time which would be whatever ceiling
+           height clears the tallest unit, including any animations"): ONE height, _trFixedH() (5.2 m today). Measured on the
+           tallest roster units through their idles and forced poses (playtest_teamroom.js MAXTOP=90: Janus 4.32 m at the top of a
+           pose, Saturn 3.79, the Demiurges 3.72, the Giant 3.65, the Unicorn rearing 3.40), so it clears every unit by about 0.9 m
+           and never moves with the team or an animation. */
+        var U = T.U, cur = T.ceilH || _trFixedH();
         if (T.ceilMesh) T.ceilMesh.position.y = cur * U;
         if (T.ceilLamp) T.ceilLamp.position.y = (cur - 0.6) * U;
         _HQ_AO.z = cur * U;
