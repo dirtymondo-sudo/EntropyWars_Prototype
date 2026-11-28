@@ -1682,6 +1682,11 @@ const EW_ANIM_LIB_URLS = [
   // the head bone renamed `Head`). A UE-named rig, in-place loops: the retarget reads it like UAL1/2. The Point Guard's own
   // slots play it (RACE_MODELS_3D 'point guard' `lib:`), nobody else's default does.
   'https://cdn.entropywars.net/Assets/characters/animations/BKB1_Blaze.glb',
+  // lib 13 — MAL9_Sniper.glb (2026-11-28, THE SPELL POLISH clip pull, mondo: "reference the meshy animation library we have downloaded,
+  // and what else is on meshy for animation that would be useful"): 51 more on the sniper rig (punch combos, knee + high kicks, flips,
+  // bow shots, door opens, pushes, a golf drive, a kettlebell swing, phone + talk + cheer gestures, ten dances, three victim reactions).
+  // A NEW file. Spell rows play them through `animClip: { name, lib: 13, ts, trim, strikeAt }`. Notes: spells-vfx.md "THE SPELL POLISH CLIPS".
+  'https://cdn.entropywars.net/Assets/characters/animations/MAL9_Sniper.glb',
 ];
 
 // Game slot → library clip (+ which library file) + timeScale. Durations are
