@@ -2999,7 +2999,8 @@ const RACE_MODELS_3D = {
      door seven times, one banner four times in three pieces each) by project files door-god/tools/assemble.py; node names in
      three-renderer.js _JN_NODES. Front +Z, floor y 0, 3.64 m tall. */
   'janus': {
-    male: { model: 'https://cdn.entropywars.net/Assets/characters/races/janus/male/janus.glb', clips: {}, procRig: 'doorGod', heightRatio: 1.9, yawOffset: 0, basicAttackKind: 'physical',
+    male: { model: 'https://cdn.entropywars.net/Assets/characters/races/janus/male/janus2.glb', clips: {}, procRig: 'doorGod', heightRatio: 2.3,   // janus2 = THE STALKER (mondo picked the tall body, 11-28)
+      yawOffset: 0, basicAttackKind: 'physical',
       moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1 },
   },
   /* 🪐 SATURN (2026-11-28, thread "Design the Saturn boss"; mondo: "a large black cube with saturn's rings and a few moon, with one moon
