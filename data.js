@@ -696,6 +696,8 @@ const RACE_ELEMENT_AFFINITY = {
     'flower girl': { nature: 'resist', fire: 'weak' },   // 2026-11-27 THE NEW RACES 5: in full bloom; petals burn
     'harpy': { wind: 'resist', lightning: 'weak' },   // 2026-11-28 THE HARPY + THE MOTH QUEEN: a storm spirit rides the wind; Zeus's own hounds answer to the thunderbolt
     'moth queen': { psychic: 'resist', fire: 'weak' },   // 2026-11-28 THE HARPY + THE MOTH QUEEN: nothing gets into her head; a moth and a flame
+    'cherub': { fire: 'resist', shadow: 'weak' },   // 2026-11-28 THE CHERUB + THE SERAPH (mondo's divine creatures, Ezekiel 1 + 10, Isaiah 6): first pass: the flaming sword is his; the dark is what he keeps out
+    'seraph': { fire: 'resist', ice: 'weak' },   // 2026-11-28 THE CHERUB + THE SERAPH (mondo's divine creatures, Ezekiel 1 + 10, Isaiah 6): first pass: the burning one
     'origami girl': { fire: 'weak', water: 'weak' },   // 2026-11-27 THE ORIGAMI GIRL (mondo: "weak to fire and water"): paper burns, paper soaks
     'point guard': { wind: 'resist', ice: 'weak' },   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD: quick on his feet; the cold gets in his knees
     'music producer': { sonic: 'resist', water: 'weak' },   // 2026-11-24 THE MUSIC PRODUCER: he lives in the loud; water and his gear do not mix
@@ -2817,7 +2819,7 @@ const RACE_PROFILES = {
         types: ['divine']
     },
     seraphim: {
-        label: 'Seraphim',
+        label: 'Ophan',   // 2026-11-28 THE OPHAN (mondo: "should our seraphim be renamed to ophan so the new seraph can be seraph?"): the wheel within a wheel of eyes is Ezekiel's ophan; the id stays 'seraphim' so its spells, stats and saves hold
         types: ['divine']
     },
     'orb of light': {
@@ -3245,6 +3247,14 @@ const RACE_PROFILES = {
     'harpy': {   // 2026-11-28 THE HARPY (kit: THE HARPY + THE MOTH QUEEN, THE KITS) — a bird woman, feathered wings to her shins, talons
         label: 'Harpy',
         types: ['anomaly']
+    },
+    'cherub': {   // 2026-11-28 THE CHERUB + THE SERAPH (mondo's divine creatures, Ezekiel 1 + 10, Isaiah 6): first pass — the guard of Eden's gate: four faces, four wings, calf hooves, eyes all over
+        label: 'Cherub',
+        types: ['divine']
+    },
+    'seraph': {   // 2026-11-28 THE CHERUB + THE SERAPH (mondo's divine creatures, Ezekiel 1 + 10, Isaiah 6): first pass — the burning one: six wings (face, feet, flight), the tongs and the live coal
+        label: 'Seraph',
+        types: ['divine']
     },
     'moth queen': {   // 2026-11-28 THE MOTH QUEEN (kit: THE HARPY + THE MOTH QUEEN, THE KITS) — a pale alien moth, crescent-moon eyes on her wings
         label: 'Moth Queen',
@@ -4191,6 +4201,8 @@ const RACE_PASSIVES = {
     'octopus girl':  ['ocSuckers'],   // 2026-11-28 THE OCTOPUS GIRL
     'harpy':         ['hpSnatch'],   // 2026-11-28 THE HARPY + THE MOTH QUEEN (she flies too)
     'moth queen':    ['mqDrawn'],   // 2026-11-28 THE HARPY + THE MOTH QUEEN (she flies too)
+    'cherub':        ['eagleEyed'],   // 2026-11-28 THE CHERUB + THE SERAPH (mondo's divine creatures, Ezekiel 1 + 10, Isaiah 6): first pass: eyes all over and an eagle's face: never Blind
+    'seraph':        ['thermalRegen'],   // 2026-11-28 THE CHERUB + THE SERAPH (mondo's divine creatures, Ezekiel 1 + 10, Isaiah 6): first pass: a burning one; fire feeds it (flying takes the other slot, SKY_RACES)
     'point guard':   ['pgAssist'],   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD
     'music producer': ['mpOnLoop'],   // 2026-11-24 THE MUSIC PRODUCER
 };
@@ -4269,7 +4281,7 @@ const RACE_MERGED = { 'nun': { race: 'priest', gender: 'female' } };
 /* 👁🌑 THE REALM WINDOW: races that SEE a Shadow Realm pair on their own turns (they cannot touch it). A projecting
    spirit both sees and touches (battle.js unitSeesRealm / unitCrossesRealm). */
 const REALM_SIGHT_RACES = ['ghost', 'shadow entity'];
-const AVAILABLE_RACES = ['pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'janus', 'actor', 'octopus girl', 'saturn'];
+const AVAILABLE_RACES = ['cherub', 'seraph', 'pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'janus', 'actor', 'octopus girl', 'saturn'];
 /* THE COMING RACES (2026-11-19, mondo: "wire them in the game at least in the relation web, give them sprite ai portraits ... my associate
    [does] their spell and combat plan on another account"): races whose model, sprite and name are in (sprites.js RACE_MODELS_3D,
    RACE_PROFILES) but whose kit is not. They are NOT playable: the Relationship Web lists them (docs/plans/story-web/build/fresh.js).
@@ -4468,6 +4480,8 @@ const RACE_CLASS = {
     'flower girl': 'support',   // 2026-11-27 THE NEW RACES 5
     'harpy': 'assassin',   // 2026-11-28 THE HARPY + THE MOTH QUEEN: a snatcher, in and out
     'moth queen': 'caster',   // 2026-11-28 THE HARPY + THE MOTH QUEEN: she pulls the board to her
+    'cherub': 'tank',   // 2026-11-28 THE CHERUB + THE SERAPH (mondo's divine creatures, Ezekiel 1 + 10, Isaiah 6): first pass: he keeps the gate
+    'seraph': 'caster',   // 2026-11-28 THE CHERUB + THE SERAPH (mondo's divine creatures, Ezekiel 1 + 10, Isaiah 6): first pass
     'origami girl': 'specialist',   // 2026-11-27 THE ORIGAMI GIRL (body in, kit = her spell thread): a first pass
     'point guard': 'ranged',   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD
     'music producer': 'specialist',   // 2026-11-24 THE MUSIC PRODUCER: he builds the song, the song does the work
@@ -5010,6 +5024,8 @@ const RACE_BASE_STATS = {
     'flower girl':        { hp:  980, mp: 230, atk:  50, def:  75, mdef: 135, int: 150, vision: 4, crt: 15, spd: 115 },   // 2026-11-27 THE NEW RACES 5: first pass on the support median
     'harpy':              { hp:  940, mp: 140, atk: 150, def:  75, mdef:  70, int:  55, vision: 5, crt: 26, spd: 155 },   // 2026-11-28 THE HARPY + THE MOTH QUEEN: first pass on the assassin median (quick, thin, sees far)
     'moth queen':         { hp:  860, mp: 240, atk:  30, def:  65, mdef: 140, int: 155, vision: 4, crt: 18, spd: 125 },   // 2026-11-28 THE HARPY + THE MOTH QUEEN: first pass on the caster median
+    'cherub':             { hp: 1150, mp: 160, atk: 135, def: 150, mdef: 120, int:  80, vision: 5, crt: 12, spd:  70 },   // 2026-11-28 THE CHERUB + THE SERAPH (mondo's divine creatures, Ezekiel 1 + 10, Isaiah 6): first pass
+    'seraph':             { hp:  820, mp: 260, atk:  30, def:  95, mdef: 170, int: 190, vision: 5, crt: 18, spd:  95 },   // 2026-11-28 THE CHERUB + THE SERAPH (mondo's divine creatures, Ezekiel 1 + 10, Isaiah 6): first pass
     'origami girl':       { hp:  880, mp: 220, atk:  95, def:  60, mdef: 110, int: 140, vision: 4, crt: 22, spd: 130 },   // 2026-11-27 THE ORIGAMI GIRL (body in, kit = her spell thread) — a first pass: light, quick, thin as paper
     'point guard':        { hp:  940, mp: 140, atk: 112, def:  78, mdef:  62, int:  40, vision: 4, crt: 26, spd: 150 },   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD — first pass on the ranged median, the fastest hands on the court
     'music producer':     { hp:  980, mp: 230, atk:  60, def:  80, mdef: 120, int: 160, vision: 3, crt: 18, spd: 105 },   // 2026-11-24 THE MUSIC PRODUCER — first pass on the specialist median
@@ -5237,6 +5253,8 @@ const RACE_PHYSIQUE = {
     'flower girl':         { h: 1.65, w: 50 },   // 2026-11-27 THE NEW RACES 5
     'harpy':               { h: 1.68, w: 48 },   // 2026-11-28 THE HARPY + THE MOTH QUEEN: hollow bones
     'moth queen':          { h: 1.85, w: 60 },   // 2026-11-28 THE HARPY + THE MOTH QUEEN
+    'cherub':              { h: 2.60, w: 260 },   // 2026-11-28 THE CHERUB + THE SERAPH (mondo's divine creatures, Ezekiel 1 + 10, Isaiah 6): first pass
+    'seraph':              { h: 2.30, w: 60 },   // 2026-11-28 THE CHERUB + THE SERAPH (mondo's divine creatures, Ezekiel 1 + 10, Isaiah 6): first pass
     'origami girl':        { h: 1.68, w: 2 },   // 2026-11-27 THE ORIGAMI GIRL (body in, kit = her spell thread): paper
     'point guard':         { h: 1.88, w: 84 },   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD
     'music producer':      { h: 1.80, w: 74 },   // 2026-11-24 THE MUSIC PRODUCER
@@ -11930,6 +11948,53 @@ const RACE_ABILITIES = {
         { id: 'hpFeedingFrenzy', name: 'Feeding Frenzy', tier: 4, families: ['harpy'], cost: 85, apCost: 1, cooldownRounds: 3, spellType: 'anomaly',
           element: 'blood', type: 'damage', kind: 'lifeDrain', damageType: 'physical', dmg: 165, range: 1, drainPct: 0.5, hpStarve: { mp: 30, mult: 1.5 },
           desc: 'She eats. Deals HEAVY physical damage to a Single Enemy beside her and half of it comes back to her as HP; bonus damage if the target has less than 30 MP left. Cooldown: 3 rounds.' },
+    ],
+    'cherub': [
+        /* 🛡 THE CHERUB (2026-11-28 THE CHERUB + THE SERAPH (mondo's divine creatures, Ezekiel 1 + 10, Isaiah 6): first pass). Genesis 3:24: "cherubims, and a flaming sword which turned every way, to keep the way of the
+           tree of life". The gate's own guard. FIRST PASS: every name and number is mondo's to change. */
+        { id: 'chFlamingSword', name: 'Flaming Sword', tier: 1, families: ['gatekeeper'], cost: 20, apCost: 1, spellType: 'divine',
+          animClip: { name: 'Left_Slash', lib: 8, ts: 1.3, trim: [0.3, 2.0], strikeAt: 1.0 },
+          element: 'fire', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 100, range: 1,
+          statusEffects: [{ id: 'burn', duration: 1 }],
+          desc: 'The sword that keeps the way. Deals WEAK physical damage to a Single Enemy beside him and Burns it for 1 round.' },
+        { id: 'chEveryWay', name: 'Turned Every Way', tier: 2, families: ['gatekeeper'], cost: 45, apCost: 1, cooldownRounds: 2, spellType: 'divine',
+          element: 'fire', type: 'damage', kind: 'aoe', damageType: 'physical', dmg: 95, range: 0, aoeRadius: 1, aoeOriginSelf: true,
+          statusEffects: [{ id: 'burn', duration: 1 }],
+          desc: 'The sword goes all the way round him. Deals WEAK physical damage to All Enemies beside him and Burns them for 1 round. Cooldown: 2 rounds.' },
+        { id: 'chNoAdmittance', name: 'No Admittance', tier: 2, families: ['gatekeeper'], cost: 40, apCost: 1, cooldownRounds: 2, spellType: 'divine',
+          element: 'light', type: 'debuff', kind: 'debuff', noDamage: true, range: 3,
+          statusEffects: [{ id: 'taunt', duration: 1 }, { id: 'root', duration: 1 }],
+          desc: 'Not on the list. A Single Enemy within 3 is Taunted and Rooted for 1 round. Cooldown: 2 rounds.' },
+        { id: 'chFourFaces', name: 'Four Faces', tier: 3, families: ['gatekeeper'], cost: 70, apCost: 1, cooldownRounds: 2, spellType: 'divine',
+          type: 'damage', kind: 'multiHit', damageType: 'physical', range: 1, hitDamages: [45, 45, 45, 45],
+          desc: 'The man, the lion, the ox and the eagle, one after another. Deals MEDIUM physical damage to a Single Enemy beside him across 4 hits. Cooldown: 2 rounds.' },
+        { id: 'chEastOfEden', name: 'East of Eden', tier: 4, families: ['gatekeeper'], cost: 95, apCost: 1, cooldownRounds: 3, spellType: 'divine',
+          element: 'fire', type: 'damage', kind: 'linePush', range: 4, lineWidth: 1, dmg: 150, damageType: 'magic', pushDistance: 3,
+          statusEffects: [{ id: 'burn', duration: 2 }],
+          desc: 'So he drove out the man. Deals HEAVY magic damage to everything in a line of 4, throws it 3 tiles back and Burns it for 2 rounds. Cooldown: 3 rounds.' },
+    ],
+    'seraph': [
+        /* 🔥 THE SERAPH (2026-11-28 THE CHERUB + THE SERAPH (mondo's divine creatures, Ezekiel 1 + 10, Isaiah 6): first pass). Isaiah 6: six wings, the cry that moved the posts of the door, the live coal laid on the
+           lips. The Ophan keeps its own Seraphic Fire spells (Live Coal, Holy Holy Holy) until mondo says. FIRST PASS. */
+        { id: 'sfUncleanLips', name: 'Unclean Lips', tier: 1, families: ['burningone'], cost: 25, apCost: 1, spellType: 'divine',
+          element: 'fire', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 85, range: 3,
+          statusEffects: [{ id: 'silence', duration: 1 }],
+          desc: 'Lo, this hath touched thy lips. Deals WEAK magic damage to a Single Enemy within 3 and Silences it for 1 round.' },
+        { id: 'sfCovered', name: 'With Twain He Covered', tier: 2, families: ['burningone'], cost: 40, apCost: 1, cooldownRounds: 3, spellType: 'divine',
+          element: 'light', type: 'buff', kind: 'buff', range: 0, cleanse: 1,
+          statusEffects: [{ id: 'protect', duration: 2 }],
+          desc: 'Four wings close over it. Protect for 2 rounds and 1 debuff cleansed. Cooldown: 3 rounds.' },
+        { id: 'sfDoorposts', name: 'The Posts of the Door', tier: 2, families: ['burningone'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'divine', vfxElement: 'sonic',
+          element: 'sonic', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 85, range: 0, aoeRadius: 2, aoeOriginSelf: true,
+          statusEffects: [{ id: 'stagger', duration: 1 }],
+          desc: 'The posts of the door moved at the voice. Deals WEAK magic damage to All Enemies within 2 and Staggers them for 1 round. Cooldown: 2 rounds.' },
+        { id: 'sfPurged', name: 'Purged', tier: 3, families: ['burningone'], cost: 70, apCost: 1, cooldownRounds: 2, spellType: 'divine',
+          element: 'fire', type: 'heal', kind: 'heal', range: 3, healAmt: 150, cleanse: 2,
+          desc: 'Thine iniquity is taken away. Restores MEDIUM HP to a Single Ally within 3 and cleanses 2 debuffs. Cooldown: 2 rounds.' },
+        { id: 'sfBurningOne', name: 'The Burning One', tier: 4, families: ['burningone'], cost: 100, apCost: 1, cooldownRounds: 3, spellType: 'divine',
+          element: 'fire', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 165, range: 4, aoeRadius: 1,
+          statusEffects: [{ id: 'burn', duration: 2 }], bonusVsStatus: { status: 'burn', mult: 1.5 },
+          desc: 'It stops covering its face. Deals HEAVY magic damage to All Enemies in a 3×3 within 4 and Burns them for 2 rounds. Deals bonus damage to Burning targets. Cooldown: 3 rounds.' },
     ],
     'moth queen': [
         /* THE MOTH QUEEN (2026-11-28 THE HARPY + THE MOTH QUEEN, THE KITS). FIRST PASS: every name and number is mondo's to change. A pale
@@ -23221,6 +23286,8 @@ const EW_RACE_BIOMES = {
     'flower girl': ['forest'],   // 2026-11-27 THE NEW RACES 5 — The Fairy Forest (Claude's pick)
     'harpy': ['ancient'],   // 2026-11-28 THE HARPY + THE MOTH QUEEN — the old world's ruins (Claude's pick, no home zone set)
     'moth queen': ['space'],   // 2026-11-28 THE HARPY + THE MOTH QUEEN — an alien (Claude's pick, no home zone set)
+    'cherub': ['divine'],   // 2026-11-28 THE CHERUB + THE SERAPH (mondo's divine creatures, Ezekiel 1 + 10, Isaiah 6): first pass
+    'seraph': ['divine'],   // 2026-11-28 THE CHERUB + THE SERAPH (mondo's divine creatures, Ezekiel 1 + 10, Isaiah 6): first pass
     'point guard': ['urban'],   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD — Disaster City's Sports district
     'music producer': ['urban'],   // 2026-11-24 THE MUSIC PRODUCER — Disaster City
     'streamer': ['neon_city', 'urban'],   // 2026-11-18 THE STREAMER + E-GIRL (mondo approved the kit) — The Internet's stage
@@ -23917,6 +23984,8 @@ const RACE_TREE = {
     'flower girl':   ['fgPetalDart', ['fgBouquet', 'fgHayFever'], 'fgSweetPerfume', 'fgSpringAwakening'],   // 2026-11-27 THE NEW RACES 5
     'harpy':         ['hpSnatch', ['hpShriek', 'hpQuillStorm'], 'hpCarryOff', 'hpFeedingFrenzy'],   // 2026-11-28 THE HARPY + THE MOTH QUEEN
     'moth queen':    ['mqScaleDust', ['mqMothEaten', 'mqRoyalSilk'], 'mqPorchLight', 'mqTotalEclipse'],   // 2026-11-28 THE HARPY + THE MOTH QUEEN
+    'cherub':        ['chFlamingSword', ['chEveryWay', 'chNoAdmittance'], 'chFourFaces', 'chEastOfEden'],   // 2026-11-28 THE CHERUB + THE SERAPH (mondo's divine creatures, Ezekiel 1 + 10, Isaiah 6): first pass
+    'seraph':        ['sfUncleanLips', ['sfCovered', 'sfDoorposts'], 'sfPurged', 'sfBurningOne'],   // 2026-11-28 THE CHERUB + THE SERAPH (mondo's divine creatures, Ezekiel 1 + 10, Isaiah 6): first pass
     'point guard':   ['pgChestPass', 'pgCrossover', 'pgAlleyOop', 'pgBuzzerBeater'],   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD: his own four
     'music producer': ['mpLayItDown', ['mpAddChord', 'mpMelodyStyle'], 'mpDrumFill', 'mpBassDrop'],   // 2026-11-24 THE MUSIC PRODUCER (Beat Switch + Slap Bass ride RACE_DEFAULT_KIT_EXTRAS)
     'streamer':      ['nrClipIt', ['nrUwu', 'nrRageQuit'], 'nrDonationGoal', 'nrRaid'],   // 2026-11-18 THE STREAMER + E-GIRL (mondo approved the kit): the rung 2 pair is one of each version (RACE_GENDER_SPELLS)
@@ -26155,6 +26224,26 @@ const SPELL_FAMILIES = {
         desc: 'The harpy\'s table manners: talons in the purse, a shriek nobody can think through, a hail of quills, a flight you did not ask for and a meal.',
         unique: 'harpy',
         identity: { who: ['Harpy', 'Snatcher', 'Storm Hag'], adj: ['Screeching', 'Grasping', 'Ravenous'], look: ['feathered wings to the shins', 'talons for feet', 'feather cuffs'], vibe: ['takes the food off your plate', 'carries you off'] }
+    },
+    gatekeeper: {   // 2026-11-28 THE CHERUB + THE SERAPH (mondo's divine creatures, Ezekiel 1 + 10, Isaiah 6): first pass — the Cherub's own
+        id: 'gatekeeper',
+        name: 'Gatekeeper',
+        glyph: '🛡',
+        color: '#d8b46a',
+        kind: 'signature',
+        desc: 'The first door ever shut, and the one who stands at it: a sword that turns every way, a list you are not on, four faces and the long walk east.',
+        unique: 'cherub',
+        identity: { who: ['Cherub', 'Gatekeeper', 'Living Creature'], adj: ['Four-Faced', 'Many-Eyed', 'Unmoved'], look: ['four faces on one head', 'eyes all over its wings', 'brass calf hooves'], vibe: ['you are not on the list', 'has never once looked away'] }
+    },
+    burningone: {   // 2026-11-28 THE CHERUB + THE SERAPH (mondo's divine creatures, Ezekiel 1 + 10, Isaiah 6): first pass — the Seraph's own
+        id: 'burningone',
+        name: 'Burning One',
+        glyph: '🔥',
+        color: '#ff8a3a',
+        kind: 'signature',
+        desc: 'Six wings and a coal: one pair over the face, one over the feet, one to fly, and a voice that moves the doorposts.',
+        unique: 'seraph',
+        identity: { who: ['Seraph', 'Burning One', 'Choir'], adj: ['Six-Winged', 'Burning', 'Faceless'], look: ['six white wings with burning tips', 'a body nobody sees', 'tongs and a live coal'], vibe: ['holy, holy, holy', 'quality control'] }
     },
     moonmoth: {   // 2026-11-28 THE HARPY + THE MOTH QUEEN — the Moth Queen's own
         id: 'moonmoth',
@@ -28828,6 +28917,8 @@ const RACE_FAMILIES = {
     'flower girl': ['blossom', 'nature', 'healingmagic', 'seduction', 'fae'],   // 2026-11-27 THE NEW RACES 5
     'harpy': ['harpy', 'wind', 'sonic', 'thievery', 'apexpredator'],   // 2026-11-28 THE HARPY + THE MOTH QUEEN
     'moth queen': ['moonmoth', 'insectoid', 'psychic', 'light', 'royalty'],   // 2026-11-28 THE HARPY + THE MOTH QUEEN
+    'cherub': ['gatekeeper', 'angelic', 'light', 'heavenlyhost'],   // 2026-11-28 THE CHERUB + THE SERAPH (mondo's divine creatures, Ezekiel 1 + 10, Isaiah 6): first pass
+    'seraph': ['burningone', 'angelic', 'light', 'biblestudy'],   // 2026-11-28 THE CHERUB + THE SERAPH (mondo's divine creatures, Ezekiel 1 + 10, Isaiah 6): first pass
     'point guard': ['basketball', 'athleticism', 'teamwork', 'stagepresence'],   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD
     'music producer': ['beatmaking', 'sonic', 'stagepresence', 'maincharacter'],   // 2026-11-24 THE MUSIC PRODUCER
     'streamer': ['streaming', 'stagepresence', 'computerhacking', 'internetaddiction'],   // 2026-11-18 THE STREAMER + E-GIRL (mondo approved the kit)
@@ -29506,6 +29597,8 @@ const CAMPAIGN_RACE_PRICES = {
   'flower girl': 400,   // 2026-11-27 THE NEW RACES 5
   'harpy': 400,   // 2026-11-28 THE HARPY + THE MOTH QUEEN
   'moth queen': 400,   // 2026-11-28 THE HARPY + THE MOTH QUEEN
+  'cherub': 600,   // 2026-11-28 THE CHERUB + THE SERAPH (mondo's divine creatures, Ezekiel 1 + 10, Isaiah 6): first pass
+  'seraph': 600,   // 2026-11-28 THE CHERUB + THE SERAPH (mondo's divine creatures, Ezekiel 1 + 10, Isaiah 6): first pass
   'point guard': 400,   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD
   'music producer': 400,   // 2026-11-24 THE MUSIC PRODUCER
   'streamer': 400,   // 2026-11-18 THE STREAMER + E-GIRL (mondo approved the kit)

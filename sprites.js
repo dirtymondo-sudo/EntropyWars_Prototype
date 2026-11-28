@@ -643,6 +643,8 @@ const RACE_SPRITE_GENDERS = {
   'flower girl': 'female',   // 2026-11-27 THE NEW CHARACTERS
   'origami girl': 'female',   // 2026-11-27 THE ORIGAMI GIRL
   'harpy': 'female',   // 2026-11-28 THE HARPY + THE MOTH QUEEN
+  'cherub': 'male',   // 2026-11-28 THE CHERUB + THE SERAPH (divine creatures; one form each, no ♂/♀)
+  'seraph': 'male',
   'moth queen': 'female',
   'leprechaun': 'both',   // 2026-11-27 THE NEW CHARACTERS
   'medic': 'both',   // 2026-11-27 THE NEW CHARACTERS (one race: the male is the Doctor, the female the Nurse)
@@ -844,6 +846,8 @@ const _CHARACTER_SPRITES = {
   'flower girl': `${_S}/Races/flower_girl/female/flower_girl_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)
   'origami girl': `${_S}/Races/origami_girl/female/origami_girl_px.png`,   // 2026-11-27 THE ORIGAMI GIRL — 128x128 pixel sprite (Sprite AI restyle of a straight-on render of her model)
   'harpy': `${_S}/Races/harpy/female/harpy_px.png`,   // 2026-11-28 THE HARPY — 128x128 pixel sprite (Sprite AI restyle of a straight-on render of her model)
+  'cherub': `${_S}/Races/cherub/male/cherub_px.png`,   // 2026-11-28 THE CHERUB — 128x128 pixel sprite (Sprite AI restyle of the concept mondo picked)
+  'seraph': `${_S}/Races/seraph/male/seraph_px.png`,   // 2026-11-28 THE SERAPH — 128x128 pixel sprite (Sprite AI restyle of the concept mondo picked)
   'moth queen': `${_S}/Races/moth_queen/female/moth_queen_px.png`,   // 2026-11-28 THE MOTH QUEEN — 128x128 pixel sprite (Sprite AI restyle of a straight-on render of her model)
   'leprechaun': `${_S}/Races/leprechaun/male/leprechaun_m_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)
   'medic': `${_S}/Races/medic/male/doctor_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)
@@ -3065,6 +3069,33 @@ const RACE_MODELS_3D = {
      body rigged IN CODE by repo tool bake-winged.py (Meshy's 24 bone names, so every library clip plays; Meshy had no credits), the wings
      put back on `ewwing_L/R`: THE LOOSE WINGS EVERYWHERE bends them down their span (_wfSplitBaked) to their own beat (_WB harpy / mothqueen).
      Kits are not in: data.js EW_COMING_RACES. */
+  /* 🛡 THE CHERUB (2026-11-28, mondo picked "the cherub gatekeeper from the first batch" of the divine-creatures concepts):
+     Ezekiel 1 + 10 and Genesis 3:24. The Meshy body (four faces on one head, eyes on the skin, straight legs on brass calf
+     hooves) rigged by Meshy, on the shared library; its loose parts (three-renderer.js THE UNIT GEAR): the upper wing pair
+     spread to fly, the LOWER pair hung under it over the body (`wings2`, THE CHERUB's second pair, a slow beat of its own),
+     the flaming sword in the right hand. */
+  'cherub': {
+    male: _mkUAL('cherub', 'cherub', {
+      model: 'https://cdn.entropywars.net/Assets/characters/races/cherub/male/cherub_Running.glb',
+      heightRatio: 1.55, basicAttackKind: 'melee',
+      procRig: 'unitGear', gear: {
+        wings: { url: 'https://cdn.entropywars.net/Assets/characters/races/cherub/male/cherub_wing_up.glb', root: 1, lift: 0.45 }, wingLen: 0.8, beat: 'angel',
+        wings2: { url: 'https://cdn.entropywars.net/Assets/characters/races/cherub/male/cherub_wing_low.glb', root: 1, lift: 0 }, wing2Len: 0.34, wing2Drop: 0.1, beat2: 'stone',
+        held: { url: 'https://cdn.entropywars.net/Assets/characters/races/cherub/male/cherub_sword.glb', len: 0.62, grip: 0.1 },
+      },
+    }),
+  },
+  /* 🔥 THE SERAPH (2026-11-28, mondo picked "seraph space age" of the divine-creatures concepts): Isaiah 6. A boneless
+     assembly, procRig 'seraphBody' (three-renderer.js THE SERAPH): the fibreglass core, six wings (face, flight, feet), the
+     tongs with the live coal. */
+  'seraph': (function () {
+    const sf = {
+      model: 'https://cdn.entropywars.net/Assets/characters/races/seraph/male/seraph_core.glb',
+      clips: {}, procRig: 'seraphBody', heightRatio: 1.35, yawOffset: Math.PI / 2, basicAttackKind: 'magic',
+      moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1,
+    };
+    return { male: sf, female: sf };
+  })(),
   'harpy': {
     female: _mkUAL('harpy', 'harpy', {
       model: 'https://cdn.entropywars.net/Assets/characters/races/harpy/female/Meshy_AI_harpy_v2_Running.glb',
@@ -3909,7 +3940,7 @@ const RACE_MODELS_3D = {
   // eyeball opens at the core). 2.4 m (data.js physique) → 1.25 like the djinn.
   'seraphim': (function () {
     const ring = {
-      model: `${_S}/Races/seraphim/Meshy_AI_a_circular_ring_of_ey_1026083741_texture.glb`,
+      model: `${_S}/Races/seraphim/ophan_hoop.glb`,   // 2026-11-28 THE OPHAN (mondo: "make the current seraphim look more like ophan (the interlocking ring of eyes)"): ONE solid hoop with its eyes in the rim (Meshy, project files divine-creatures/tools/ophan_hoop.py); the rig crosses two at the same size. The ring of loose eyeballs stays on R2
       clips: {},
       procRig: 'seraphRings',
       heightRatio: 1.25,
@@ -8064,6 +8095,8 @@ const RACE_SPRITES = {
   'flower girl': `${_S}/Races/flower_girl/female/flower_girl_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)
   'origami girl': `${_S}/Races/origami_girl/female/origami_girl_px.png`,   // 2026-11-27 THE ORIGAMI GIRL — 128x128 pixel sprite (Sprite AI restyle of a straight-on render of her model)
   'harpy': `${_S}/Races/harpy/female/harpy_px.png`,   // 2026-11-28 THE HARPY — 128x128 pixel sprite (Sprite AI restyle of a straight-on render of her model)
+  'cherub': `${_S}/Races/cherub/male/cherub_px.png`,   // 2026-11-28 THE CHERUB — 128x128 pixel sprite (Sprite AI restyle of the concept mondo picked)
+  'seraph': `${_S}/Races/seraph/male/seraph_px.png`,   // 2026-11-28 THE SERAPH — 128x128 pixel sprite (Sprite AI restyle of the concept mondo picked)
   'moth queen': `${_S}/Races/moth_queen/female/moth_queen_px.png`,   // 2026-11-28 THE MOTH QUEEN — 128x128 pixel sprite (Sprite AI restyle of a straight-on render of her model)
   'leprechaun': `${_S}/Races/leprechaun/male/leprechaun_m_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)
   'medic': `${_S}/Races/medic/male/doctor_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)
