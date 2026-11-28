@@ -34774,7 +34774,7 @@ const DOOR_HQ = {
            window.EW_NO_CAR_PACK is set). The pack's nose is +Z, so `turn` is skipped for it; the car is fitted to its own real
            length (× the editor's resize). A placed row may name `paint` ('red', 'grey', 'taxi', 'snow_red', …); else the paint
            is picked off the row's spot. The car_pack_N rows are the cars one by one for the editor. */
-        car_sedan_bot:     { bot: 'sedan', file: 'world/vehicles/sedan_bot/ew_sedan_bot_e.glb', base: 'asset', span: 4.5, h: 1.45, foot: 1.2, rect: { hw: 0.95, hd: 2.25 }, block: true, vehicle: true, label: 'The Sedan' },   // THE SEDAN BOT (2026-11-27): the Meshy sedan cut into panels (bake-sedan-bot.py); driven with the driver seen at the wheel, F = the robot and back
+        car_sedan_bot:     { bot: 'sedan', file: 'world/vehicles/sedan_bot/ew_sedan_bot_f.glb', base: 'asset', span: 4.5, h: 1.45, foot: 1.2, rect: { hw: 0.95, hd: 2.25 }, block: true, vehicle: true, label: 'The Sedan' },   // THE SEDAN BOT (2026-11-27): the Meshy sedan cut into panels (bake-sedan-bot.py); driven with the driver seen at the wheel, F = the robot and back
         car_pack_1:        { pack: 'car01', span: 4.1, foot: 1.1, rect: { hw: 0.9, hd: 2.05 }, block: true, vehicle: true },   // a seventies estate (+ snow paints)
         car_pack_2:        { pack: 'car02', span: 4.7, foot: 1.2, rect: { hw: 0.95, hd: 2.35 }, block: true, vehicle: true },  // a boxy saloon
         car_pack_3:        { pack: 'car03', span: 3.8, foot: 1.0, rect: { hw: 0.9, hd: 1.9 }, block: true, vehicle: true },    // a hatchback
