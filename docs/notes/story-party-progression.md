@@ -1243,3 +1243,27 @@ line skips it; ai.js's loot search skips a body whose pockets are the searcher's
 (VS CPU, the story bag bound the way a story launch binds it, a P1 unit killed by a real attack, the real mouse opens the
 body's square and clicks Inspect; `BAG=0` = a plain match). Before: the Inspect click never came back (12 min). After: 26 ms.
 The trail's 4.2 GB model memory, the 3-7 s stalls (before battle) and the NaN geometry lines were not part of this freeze.
+
+## PRISON OR PLAYGROUND, THE COSMOLOGY + THE 14 CHAPTERS, CANON (2026-11-28, mondo)
+His notes + his answers the same day; he said "everything is good now". Written to the live board, planner and cast
+(D1 `story_web_docs`; backup rows `backup/20261128T1522Z/boards_main|story_plan|story_cast`). The review doc with the
+reasoning: https://claude.ai/artifact/S1UrwLtgr7imtefS38kYAf. This REPLACES the 11-25 line "the Doorman may be the Demiurge".
+- THE QUESTION of the game: is the world a prison (Dorian) or a playground. The player never fully sides with Dorian: his view is flawed.
+- SATURN = time, physical limit, harvest. Not made: it IS. Natural, not malevolent, part of the cosmic game; the forgetting is
+  Saturn's. Gods ARE their phenomena. THE BLACK CUBE = Saturn's machine, needed for reality, cold and bureaucratic. Neither is the jailer.
+- THE DEMIURGE = a creature, not a god; the jailer; lives inside the Cube ("his home"). His maker is UNKNOWN for now.
+  ARMOURED form = the physical creature. COSMIC form = what he becomes if the Cube breaks: a "god" who starts a war with the angels.
+- THE DOORMAN and THE JANITOR = JANUS, one of Saturn's moons (mop = staff, key ring = keys, two faces). Serves Saturn, not the
+  Demiurge. He gave the parents' execution order himself. THE GOD OF DOORS (race `janus`) is his true form and the LAST BOSS ON EVERY PATH.
+- DORIAN: his daughter (10 to 12) died of the sickness he now has; a living version of her was in a reality DOOR burned, and
+  finding that out turned him on DOOR. DOOR has two rulebooks: Saturn's (close doors) and the jailer's (burn the witnesses).
+- THE ENDING, 14 chapters. Ch12 Saturn: Dorian, then THE MAIN CHOICE as he dies, fire his last shot at the Cube or not. Fired:
+  the SATURN / BLACK CUBE boss (break path only), Janus's moon falls on DOOR HQ, the Cosmic form rises. Ch13 "The Creature"
+  (Armoured, inside the Cube; kill him or leave him) or "The God" (Cosmic at Heaven's Gate; WINNABLE, beaten he drops back into
+  his Armoured form in the Cube; he brings Dorian's daughter back as a gift). Ch14 H-Wing: Janus, his opening face set by the path.
+  Endings: Your Own Door / Closed Door / Open Door. Bosses of the path not taken = optional fights behind a postgame H-Wing door.
+- A boss fight is always winnable (mondo: "why would I want a boss fight where the player can't win?").
+- New quest The Night Ward (ch 5). Left alone: Olympus and the Giants (he may add Zeus, Poseidon, Hades, Aphrodite later).
+- NOT DONE: the room inside the Cube still has the Cosmic form as its boss (the story wants the Armoured one there). Dorian's
+  daughter has concepts only: `/mnt/project-files/dorian-daughter/concepts/` (Meshy refuses the usual A-pose wording for a
+  child; `dorian-daughter/gen.py` has the wording that passes). No model, no name yet.
