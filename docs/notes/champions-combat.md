@@ -7288,3 +7288,11 @@ the Seraph Space Age (pass 2); the old Seraphim to look like the ophan (two inte
   `burningone`): Unclean Lips, With Twain He Covered / The Posts of the Door, Purged, The Burning One.
 - FIRST PASS: no own finisher (the divine type's default), no own spell VFX (the elements' looks), no balance run. Probe:
   `RACES=seraphim:male,cherub:male,seraph:male node playtest_wings.js`; `playtest_divine.js` (RACE=) for casts.
+
+FIX (11-28, mondo: "the seraph is facing sideways, and i dont see the middle eyeball of the ophan in the party builder"):
+- The Seraph's core faces +Z in its file: `yawOffset` is 0. (A battle probe with the probe's string facing makes a unit face its
+  nearest foe, +X; that looked "sideways" from above and I wrongly set PI/2. Judge facing on the party builder stage,
+  playtest_writhe_stage.js RACES=..., not the battle probe.)
+- The Ophan's middle eye is OPEN at rest now (`_serClip` eye = 1 + 0.3 x the key's `eye`; the fall's keys shut it with -3.4).
+- The party builder stage tracks it (`v.procEye`, `_procRigEyeTrack(v.procEye, v.cam)` in `_cvFrame`); it showed its white back.
+- `ewSerEye.userData.eyePush` sets the ball out toward the viewer; a hoop exactly edge-on still crosses in front of it for a moment.
