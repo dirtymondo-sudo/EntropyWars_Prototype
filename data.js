@@ -3184,8 +3184,9 @@ const RACE_PROFILES = {
            armoured dragon knight is the race's male side, the cosmic god its female side (the Bear's coats pattern), so each
            form keeps its own spells (RACE_GENDER_SPELLS), its own stats (RACE_GENDER_STATS) and its own model, and a team may
            bring one of each. `coats` replaces the ♂ / ♀ marks. */
-        labelMale: 'Armoured Demiurge',
-        labelFemale: 'Cosmic Demiurge',
+        // mondo 11-28: named "Demiurge Armoured" / "Demiurge Cosmic" so the party builder shows ONE panel under D (two first letters = a second panel).
+        labelMale: 'Demiurge Armoured',
+        labelFemale: 'Demiurge Cosmic',
         coats: { male: '⚔', female: '✦' },
         types: ['divine', 'anomaly']
     },
