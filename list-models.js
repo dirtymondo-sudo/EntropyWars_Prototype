@@ -139,6 +139,8 @@ const SOURCES = [
     { re: /Assets\/world\/props\/meshy\/(chesterfield_sofa|wingback_chair|bar_stool|key_rack|money_counter|deposit_box_wall|cash_cart|money_sacks|marble_bust|atm|evidence_board|reel_to_reel|radio_console|map_table|paper_shredder|newspaper_rack|floor_safe|stock_ticker|iron_garden_bench|bird_cage|stone_urn|concierge_podium)\.glb/, how: 'MESHY', src: 'Meshy AI, made by Claude through the Meshy API (concept -> image-to-3d; Disaster City Financial interiors, mondo 2026-11-13 22:33; originals in project files disaster-city-financial/meshy/)' },
     // THE INDUSTRIAL INTERIOR PIECES (2026-11-14, the Industrial interiors' second pass; mondo 11-13 22:33 "make meshy versions of them"; claims: project files meshy/interior-claims.md)
     { re: /Assets\/world\/props\/meshy\/(pd_[a-z0-9_]+)\.glb$/, how: 'MESHY', src: 'Meshy AI, made by Claude through the Meshy API (concept -> image-to-3d; the plot dungeons, mondo 2026-11-15: "Make a new lever"; originals in project files dungeons/meshy/)' },
+    // THE SPELL POLISH PROPS (2026-11-28, mondo: "otherwise make a meshy list"; the spell polish threads' own Meshy props)
+    { re: /Assets\/world\/props\/meshy\/spells\//, how: 'MESHY', src: 'Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d, textures 1024 px; THE SPELL POLISH, mondo 2026-11-28; originals in project files spell-polish/)' },
     // THE INTERNET MODELS + ICONS (2026-11-18, the Internet zone's real models; data.js THE INTERNET MODELS / ICONS)
     { re: /Assets\/world\/props\/meshy\/internet\//, how: 'MESHY', src: 'Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5; THE INTERNET MODELS, mondo 2026-11-18; originals in project files internet-models/)' },
     { re: /Assets\/world\/props\/internet_icons\//, how: 'CODE_FILE', src: 'THE INTERNET ICONS: a flat icon traced + extruded in code by Claude (cv2 + trimesh); icons from the SunGraphica Minimal Game Icons pack (envelope, speech bubble, folder, heart, like; credit SunGraphica) and Phosphor Icons (pointer, document, picture, bell; MIT)' },
@@ -445,6 +447,8 @@ for (const m of heldP.matchAll(/(\w+):\s*\['([^']+\.glb)'/g)) add('spell', m[1] 
 // the ultimate spell props (2026-11-03): Lockdown barricades, Flat Earth disc, Weigh the Heart scales + feather; not held in the hand
 const ULT_PROPS = { policeBarricade: 'Lockdown', flatEarth: 'Flat Earth', heartScales: 'Weigh the Heart', maatFeather: 'Weigh the Heart' };
 for (const m of VFX.matchAll(/_WPN_MODELS\.(\w+) = \{ url: _PROPS_BASE \+ '([^']+)'/g)) add('spell', m[1] + (ULT_PROPS[m[1]] ? ' (' + ULT_PROPS[m[1]] + ' ultimate prop)' : ' (held in the hand)'), CDN + 'Assets/props/' + m[2]);
+// THE SHOWBIZ AND VICE POLISH (2026-11-28, spell polish thread 3): the props its 19 spells draw (three-vfx-effects.js _SV_FILES)
+for (const m of (block(VFX, 'var _SV_FILES = {') || '').matchAll(/(\w+):\s*'([^']+\.glb)'/g)) add('spell', m[1] + ' (showbiz and vice spell prop)', CDN + 'Assets/' + m[2]);
 const gearW = block(R3, 'var UNIT_GEAR_WEAR = {');
 for (const m of gearW.matchAll(/^\s+(\w+):\s*\{\s*file:\s*'([^']+\.glb)'/gm)) add('gear', m[1], CDN + 'Assets/props/' + m[2]);
 // the bats the bat_ procs draw (`_BAT_BASE + 'bat_' + kind + '.obj'`, a name built at run time)

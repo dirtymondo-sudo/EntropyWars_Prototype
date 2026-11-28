@@ -11333,6 +11333,7 @@ const RACE_ABILITIES = {
            Craps Shot's damage follows the roll (the total / 7); Let It Ride rolls three dice and keeps the best two; Double or Nothing
            flips a coin (tails: no hit and 10% of his own max HP); High Roller cashes the whole Streak in (+25% a stack) and spends it. */
         { id: 'nrCrapsShot', name: 'Craps Shot', tier: 1, families: ['highroller'], cost: 25, apCost: 1, spellType: 'human',
+          animClip: { name: 'baseball_pitching', lib: 8, ts: 1.3, trim: [0.9, 2.6], strikeAt: 1.75 },   // THE SHOWBIZ AND VICE POLISH (11-28): winds up and throws the dice
           vfxElement: 'arcane', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 90, range: 4, diceRoll: 'scale',
           desc: 'Throws the dice at a Single Enemy within 4. Deals WEAK-to-HEAVY magic damage that follows the roll (a 7 is the plain hit, a 12 nearly double). Hot Streak: 7+ adds a Streak, 2-4 busts it, double sixes always crit.' },
         { id: 'nrLetItRide', name: 'Let It Ride', tier: 2, families: ['highroller'], cost: 40, apCost: 1, cooldownRounds: 2, spellType: 'human',
@@ -11341,6 +11342,7 @@ const RACE_ABILITIES = {
           statusEffects: [{ id: 'letItRide', duration: 2 }],
           desc: 'He blows on the dice. His next dice roll (within 2 rounds) throws three dice and keeps the best two. Cooldown: 2 rounds.' },
         { id: 'nrDoubleOrNothing', name: 'Double or Nothing', tier: 3, families: ['highroller'], cost: 60, apCost: 1, cooldownRounds: 2, spellType: 'human',
+          animClip: { name: 'Half_Squat_with_Thumb_Up', lib: 9, ts: 1.4, trim: [0.5, 2.4], strikeAt: 0.99 },   // THE SHOWBIZ AND VICE POLISH (11-28): the thumb that flips the coin
           vfxElement: 'arcane', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 250, range: 3, diceRoll: true, coinFlip: { tailsSelfPct: 0.1 },
           desc: 'A coin in the air over a Single Enemy within 3. Heads: VERY HEAVY magic damage. Tails: nothing lands, and he loses 10% of his own max HP. The dice still roll for the Streak. Cooldown: 2 rounds.' },
         { id: 'nrHighRoller', name: 'High Roller', tier: 4, families: ['highroller'], cost: 90, apCost: 1, cooldownRounds: 3, spellType: 'human',
@@ -11354,17 +11356,21 @@ const RACE_ABILITIES = {
            STATUS_DEFS.encrypted.onApply), and the extra MP of every such cast goes to the Hacker who set it (_ransomPay, finishAction).
            Doxx shows its target through the fog (map.js computeVisibleTiles reads `doxxed`, like the Radioactive glow). */
         { id: 'nrPing', name: 'Ping', tier: 1, families: ['blackhat'], cost: 25, apCost: 1, spellType: 'tech',
+          animClip: { name: 'Texting_Walk', lib: 10, ts: 1.4, trim: [0, 1.9], strikeAt: 1.0, pinXZ: true },   // THE SHOWBIZ AND VICE POLISH (11-28): thumbs it in on his phone
           element: 'lightning', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 80, range: 5,
           desc: 'ping -t. Deals WEAK lightning magic damage to a Single Enemy within 5.' },
         { id: 'nrDoxx', name: 'Doxx', tier: 2, families: ['blackhat'], cost: 40, apCost: 1, cooldownRounds: 2, spellType: 'tech',
+          animClip: { name: 'Phone_Conversation', lib: 13, ts: 1.4, trim: [0.6, 2.6], strikeAt: 1.6 },   // THE SHOWBIZ AND VICE POLISH (11-28): makes the call
           type: 'debuff', kind: 'debuff', range: 5,
           statusEffects: [{ id: 'doxxed', duration: 2 }, { id: 'marked', duration: 2, bonusDamage: 40 }],
           desc: 'Name, address, browser history. A Single Enemy within 5 is Doxxed for 2 rounds (seen through the fog by his whole team) and Marked (the next physical hit on it deals +40). Cooldown: 2 rounds.' },
         { id: 'nrDDoS', name: 'DDoS', tier: 3, families: ['blackhat'], cost: 70, apCost: 1, cooldownRounds: 2, spellType: 'tech',
+          animClip: { name: 'Charged_Spell_Cast_1', lib: 8, ts: 1.4, trim: [1.0, 3.0], strikeAt: 1.98 },   // THE SHOWBIZ AND VICE POLISH (11-28): gathers the swarm and sends it
           element: 'lightning', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 120, range: 5, aoeRadius: 1,
           statusEffects: [{ id: 'jammed', duration: 1 }],
           desc: 'A million requests a second. Deals MEDIUM lightning magic damage to All Enemies in a 3×3 within 5 and Jams them for 1 round. Cooldown: 2 rounds.' },
         { id: 'nrCryptoLocker', name: 'Crypto Locker', tier: 4, families: ['blackhat'], cost: 80, apCost: 1, cooldownRounds: 3, spellType: 'tech',
+          animClip: { name: 'Neck_Slashing_Gesture', lib: 8, ts: 1.45, trim: [0.8, 2.9], strikeAt: 2.0 },   // THE SHOWBIZ AND VICE POLISH (11-28): you are locked out
           type: 'debuff', kind: 'debuff', range: 4,
           statusEffects: [{ id: 'encrypted', duration: 2 }],
           desc: 'YOUR SPELLS HAVE BEEN ENCRYPTED. A Single Enemy within 4 is Encrypted for 2 rounds: its two most expensive spells cost double MP, and the extra MP goes to the Hacker. Cooldown: 3 rounds.' },
@@ -11998,24 +12004,31 @@ const RACE_ABILITIES = {
            `bpPick` rows open THE PICKER first (hud.js _hrlgBeatBlades, like Tune Frequency's): state._bpPick, sent online as bpPick;
            a cast with no pick (the CPU) takes battle.js _mpAutoPick. battle.js "THE MUSIC PRODUCER"; notes champions-combat.md. */
         { id: 'mpLayItDown', name: 'Lay It Down', tier: 1, families: ['beatmaking'], cost: 20, apCost: 1, spellType: 'human',
+          animClip: { name: 'Hip_Hop_Dance', lib: 9, ts: 1.4, trim: [0, 2.0], strikeAt: 1.1 },   // THE SHOWBIZ AND VICE POLISH (11-28)
           element: 'sonic', type: 'buff', kind: 'buff', range: 0, bpPick: 'track',
           desc: 'He lays a new track into his song: pick Drums, Chords, Bass or Melody. Every track playing helps the units in his earshot (3 squares) at the end of each round: Drums by the tempo, Chords heal, Bass powers his hits, Melody by its style.' },
         { id: 'mpBeatSwitch', name: 'Beat Switch', tier: 1, families: ['beatmaking'], cost: 20, apCost: 1, spellType: 'human',
+          animClip: { name: 'Step_Hip_Hop_Dance', lib: 10, ts: 1.4, trim: [0.2, 2.2], strikeAt: 1.0 },   // THE SHOWBIZ AND VICE POLISH (11-28)
           element: 'sonic', type: 'buff', kind: 'buff', range: 0, bpPick: 'tempo', mpNeeds: 'drums',
           desc: 'Pick a new tempo for the drums. 90 Hip-hop: allies in earshot take 15% less damage. 120 Pop: allies in earshot get 15 MP each round. 140 Trap: enemies in earshot are Slowed. 160 Fast: allies in earshot are Quickened, but he takes 15% more damage. Needs the drums.' },
         { id: 'mpAddChord', name: 'Add Chord', tier: 2, families: ['beatmaking'], cost: 30, apCost: 1, spellType: 'human',
+          animClip: { name: 'Bass_Beats', lib: 10, ts: 1.4, trim: [3.3, 5.3], strikeAt: 4.1 },   // THE SHOWBIZ AND VICE POLISH (11-28)
           element: 'sonic', type: 'buff', kind: 'buff', range: 0, bpPick: 'chord', mpNeeds: 'chords',
           desc: 'Pick the next chord of the progression (up to 4; a fifth replaces the oldest), or Syncopate: the chords move off the beat and every enemy in earshot is Discorded for 1 round. Each round the chords heal allies in earshot: 10, +10 for every chord. Needs the chords.' },
         { id: 'mpMelodyStyle', name: 'Melody Style', tier: 2, families: ['beatmaking'], cost: 30, apCost: 1, spellType: 'human',
+          animClip: { name: 'You_Groove', lib: 10, ts: 1.4, trim: [8.4, 10.4], strikeAt: 9.0 },   // THE SHOWBIZ AND VICE POLISH (11-28)
           element: 'sonic', type: 'buff', kind: 'buff', range: 0, bpPick: 'melody', mpNeeds: 'melody',
           desc: 'Pick how the melody plays. Legato: allies in earshot heal 20 more each round. Staccato: allies in earshot are Focused (+crit) each round. Arpeggio: each round the notes run over up to 3 enemies in earshot, 30 sonic damage each. Needs the melody.' },
         { id: 'mpSlapBass', name: 'Slap Bass', tier: 2, families: ['beatmaking'], cost: 40, apCost: 1, cooldownRounds: 1, spellType: 'human',
+          animClip: { name: 'FunnyDancing_03', lib: 9, ts: 1.4, trim: [0.3, 2.2], strikeAt: 1.07 },   // THE SHOWBIZ AND VICE POLISH (11-28)
           element: 'sonic', type: 'damage', kind: 'displacement', damageType: 'magic', dmg: 100, range: 2, displaceDistance: 1, collisionBonus: 30, mpNeeds: 'bass',
           desc: 'He slaps the low string. Deals WEAK sonic magic damage to a Single Enemy within 2 and knocks it 1 square back; the bass line goes slap for 2 bars. Needs the bass. Cooldown: 1 round.' },
         { id: 'mpDrumFill', name: 'Drum Fill', tier: 3, families: ['beatmaking'], cost: 55, apCost: 1, cooldownRounds: 2, spellType: 'human',
+          animClip: { name: 'Boxing_Warmup', lib: 7, ts: 1.4, trim: [0.2, 2.2], strikeAt: 0.67 },   // THE SHOWBIZ AND VICE POLISH (11-28): the sticks
           element: 'sonic', type: 'damage', kind: 'multiHit', damageType: 'magic', range: 3, hitDamages: [35, 35, 40, 50], mpNeeds: 'drums',
           desc: 'Snare, snare, down the toms, crash. Deals MEDIUM sonic magic damage to a Single Enemy within 3 across 4 hits. Needs the drums. Cooldown: 2 rounds.' },
         { id: 'mpBassDrop', name: 'Bass Drop', tier: 4, families: ['beatmaking'], cost: 90, apCost: 1, cooldownRounds: 4, spellType: 'human',
+          animClip: { name: 'Fast_Lightning', lib: 10, ts: 1.4, trim: [6.6, 8.6], strikeAt: 7.94 },   // THE SHOWBIZ AND VICE POLISH (11-28): the hand comes down on the fader
           element: 'sonic', type: 'damage', kind: 'delayed', damageType: 'magic', dmg: 120, range: 4, aoeRadius: 2, delayTurns: 1, mpDrop: true, mpNeeds: 'bass',
           desc: 'The build-up: the drums and bass cut out and a riser climbs (the chords and melody keep going). At the end of the round the drop lands on the 5×5 within 4: HEAVY sonic magic damage, +15 for every track and every chord in his song. Then the drums and bass come back in, and the chords and melody are gone. Needs the bass. Cooldown: 4 rounds.' },
     ],
