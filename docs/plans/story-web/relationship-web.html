@@ -564,8 +564,22 @@ dl.facts dt { color: var(--ink3); font-size: 12px; } dl.facts dd { margin: 0; mi
 #ghost .gpill { display: inline-block; box-shadow: 0 3px 10px rgba(0,0,0,.3); }
 .fcard { position: absolute; border-radius: 10px; border: 2px solid var(--gc); background: color-mix(in srgb, var(--gc) 8%, var(--card)); box-shadow: var(--shadow); cursor: grab; }
 .fcard.inner { box-shadow: 0 1px 4px rgba(0,0,0,.16); }
-.fcard .fhead { height: 32px; padding: 0 12px; display: flex; align-items: center; background: var(--gc); color: #fff; border-radius: 7px 7px 0 0; font: 700 14px system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fcard .fnote { padding: 3px 12px 0; font-size: 11.5px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fcard .fhead { height: 32px; padding: 0 12px 0 6px; display: flex; align-items: center; gap: 6px; background: var(--gc); color: #fff; border-radius: 7px 7px 0 0; font: 700 14px system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: .01em; }
+.fcard .fhead span { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fcard .ffold { flex: none; width: 22px; height: 22px; border: 0; border-radius: 5px; background: rgba(0,0,0,.18); color: #fff; font-size: 12px; line-height: 1; padding: 0; }
+.fcard .ffold:hover { background: rgba(0,0,0,.34); }
+.fcard .fnote { padding: 5px 12px 0; font-size: 11.5px; line-height: 15px; color: var(--ink2); display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; overflow-wrap: anywhere; }
+.fcard .fcount { padding: 6px 12px 0; font: 11px var(--font-mono); color: var(--ink2); }
+.fcard.side { border-style: dashed; }
+.fcard.dim { opacity: .3; } .fchip.dim { opacity: .22; }
+.fchip .frole { position: absolute; left: 0; top: -7px; transform: translateX(-50%); font: 600 9px var(--font-mono); text-transform: uppercase; letter-spacing: .03em; background: var(--rc); color: #fff; border-radius: 3px; padding: 0 4px; white-space: nowrap; pointer-events: none; }
+.fchip .fdead { position: absolute; left: 14px; top: 34px; font: 700 11px system-ui; background: var(--t-hunts); color: #fff; border-radius: 8px; padding: 0 5px; pointer-events: none; }
+.fchip.ghost .pic { outline: 3px solid var(--t-hunts); outline-offset: 2px; }
+.ftrail { pointer-events: none; } .ftrail path { fill: none; stroke: var(--accent); stroke-width: 3; stroke-dasharray: 2 7; stroke-linecap: round; opacity: .85; }
+.ftrail circle { fill: var(--accent); } .ftrail text { fill: var(--accent-ink); font: 700 11px system-ui; text-anchor: middle; }
+.tag.fch { font-weight: 700; }
+li.fdeadrow b { color: var(--t-hunts); }
+.rel.gmem li select.sel.sm { min-height: 24px; padding: 1px 4px; font-size: 11.5px; flex: none; }
 .fcard.sel { outline: 3px solid var(--ink); outline-offset: 3px; }
 .fcard.drop, .fcard.src { outline: 3px dashed var(--accent); outline-offset: 3px; }
 .fcard.grab, .fchip.grab { z-index: 30; opacity: .85; pointer-events: none; }
@@ -597,6 +611,7 @@ dl.facts dt { color: var(--ink3); font-size: 12px; } dl.facts dd { margin: 0; mi
         <button data-act="dupBoard">Duplicate this board</button>
         <button data-act="newFlow">New flow board</button>
         <button data-act="gameBoard">Board: in the game now</button>
+        <button data-act="planBoard">Board: the story plan</button>
         <button data-act="flowToggle" id="flowToggleBtn">Make it a flow board</button>
         <hr>
         <button data-act="delBoard" class="danger">Delete this board</button>
@@ -609,6 +624,7 @@ dl.facts dt { color: var(--ink3); font-size: 12px; } dl.facts dd { margin: 0; mi
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.6 2"><path d="M8 2.5c3.6 0 6 1.7 6 4s-2.4 4-6 4-6-1.7-6-4 2.4-4 6-4Z"/><path d="M5 10.2 4 14" stroke-dasharray="none"/></svg><span class="hide-phone">Lasso</span></button>
       <button class="btn" id="btnNote" title="Add a story-idea card (N)"><span class="hide-phone">+</span><span>Note</span></button>
       <div class="seg" id="flowSeg" hidden><button data-fdir="down">Down</button><button data-fdir="across">Across</button></div>
+      <button class="btn" id="btnFold" hidden>Fold all</button>
       <div class="seg" id="orgSeg"><button data-org="place">Places</button><button data-org="faction">Factions</button></div>
       <button class="btn" id="btnGweb" title="Only the places or factions, and the ties between them (W)">Group web</button>
       <button class="btn" id="btnGroupNode"><span class="hide-phone">+</span><span>Group</span></button>
@@ -775,6 +791,7 @@ const TYPE = Object.fromEntries(TYPES.map(t => [t.id, t]));
 /* a group node (Circus, DOOR, a faction): a unit tied to it is in that group; no tie needed between members */
 TYPE.member = { id: 'member', n: 'in', one: '{a} is in {b}', both: '{a} and {b} share a group', fx: null, dir: 'ab' };
 /* THE FLOW BOARDS (2026-11-28): one event, then the next */
+const FROLE = { enemy: ['Enemy', '#c6352b'], boss: ['Boss', '#84201c'], ally: ['Ally', '#24854f'], joins: ['Joins', '#3274c4'], dies: ['Dies', '#1b2320'], betrays: ['Betrays', '#7d4fc4'] };   // what a unit is in one event (on its member tie)
 TYPE.next = { id: 'next', n: 'then', one: '{a}, then {b}', both: '{a} and {b}, one after the other', fx: null, dir: 'ab' };
 const GCOL = ['#c6352b', '#d06a12', '#c79a12', '#46962f', '#0e9393', '#3274c4', '#7d4fc4', '#a02d63', '#2d8a5f', '#d4589a', '#8a5a2b', '#5b6670'];
 /* two kinds of group: a PLACE (where they are) and a FACTION (who they side with). The board is laid out by one kind at a time
@@ -858,20 +875,20 @@ function sanitizeBoard(b) {
         m.id = raceId(m.race, m.g); if (m.id !== String(n.id)) remap[String(n.id)] = m.id; if (o.nodes[m.id] && m.id !== String(n.id)) return;
       }
       else if (n.kind === 'cast') { m.cast = n.cast; m.id = 's:' + n.cast; if (m.id !== String(n.id)) remap[String(n.id)] = m.id; }
-      else { m.kind = 'custom'; m.name = String(n.name || n.race || 'Unnamed').slice(0, 60); m.sub = String(n.sub || '').slice(0, 60); m.faction = FNAME[n.faction] ? n.faction : ''; m.shape = /^(character|org|boss|place|group)$/.test(n.shape) ? n.shape : 'character'; if (m.shape === 'group') { m.col = clamp(Math.round(num(n.col, 0)), 0, GCOL.length - 1); m.gk = n.gk === 'faction' || n.gk === 'event' ? n.gk : 'place'; if (n.parent) m.parent = String(n.parent); if (/^#[0-9a-f]{6}$/i.test(n.hex || '')) m.hex = n.hex; if (n.src) m.src = String(n.src).slice(0, 80); } if (RACE[n.race] && n.kind !== 'race') m.race = n.race; }
+      else { m.kind = 'custom'; m.name = String(n.name || n.race || 'Unnamed').slice(0, 60); m.sub = String(n.sub || '').slice(0, 60); m.faction = FNAME[n.faction] ? n.faction : ''; m.shape = /^(character|org|boss|place|group)$/.test(n.shape) ? n.shape : 'character'; if (m.shape === 'group') { m.col = clamp(Math.round(num(n.col, 0)), 0, GCOL.length - 1); m.gk = n.gk === 'faction' || n.gk === 'event' ? n.gk : 'place'; if (n.parent) m.parent = String(n.parent); if (/^#[0-9a-f]{6}$/i.test(n.hex || '')) m.hex = n.hex; if (n.src) m.src = String(n.src).slice(0, 100); if (n.fold) m.fold = 1; if (n.side) m.side = 1; } if (RACE[n.race] && n.kind !== 'race') m.race = n.race; }
       if ((m.kind === 'race' || m.kind === 'cast') && n.nick && String(n.nick).trim()) m.nick = String(n.nick).trim().slice(0, 60);
     }
     o.nodes[m.id] = m;
   });
   Object.values(o.nodes).forEach(m => { if (m.parent) { m.parent = remap[m.parent] || m.parent; if (!o.nodes[m.parent] || m.parent === m.id) delete m.parent; } });
   o.org = b.org === 'faction' ? 'faction' : 'place';
-  if (b.flow) o.flow = 1; if (b.flowDir === 'across') o.flowDir = 'across';
+  if (b.flow) o.flow = 1; if (b.flowDir === 'across') o.flowDir = 'across'; if (b.plan) o.plan = num(b.plan, 0);
   if (Number.isFinite(+b.mapK) && +b.mapK > 0 && b.mapK !== null) o.mapK = +b.mapK; if (b.mapHide) o.mapHide = true; if (b.pfix) o.pfix = num(b.pfix, 0);
   if (b.lay && typeof b.lay === 'object') { o.lay = {}; ['place', 'faction'].forEach(k => { const L = b.lay[k]; if (!L || typeof L !== 'object') return; o.lay[k] = {}; Object.keys(L).forEach(id => { const q = L[id], nid = remap[id] || id; if (Array.isArray(q) && o.nodes[nid]) o.lay[k][nid] = [num(q[0], 0), num(q[1], 0)]; }); }); }
   Object.values(b.links || {}).forEach(l => {
     if (l && (remap[l.a] || remap[l.b])) l = Object.assign({}, l, { a: remap[l.a] || l.a, b: remap[l.b] || l.b });
     if (!l || !l.id || !o.nodes[l.a] || !o.nodes[l.b] || l.a === l.b || o.nodes[l.a].kind === 'note' || o.nodes[l.b].kind === 'note') return;
-    o.links[l.id] = { id: String(l.id), a: l.a, b: l.b, type: TYPE[l.type] ? l.type : 'other', dir: /^(ab|ba|both)$/.test(l.dir) ? l.dir : 'ab', label: String(l.label || '').slice(0, 300), s: clamp(Math.round(num(l.s, 2)), 1, 3), ...(l.secret ? { secret: true } : {}), ...(l.from ? { from: String(l.from).slice(0, 40) } : {}), ...(l.until ? { until: String(l.until).slice(0, 40) } : {}), ...(l.type === 'member' && Number.isFinite(+l.cx) && Number.isFinite(+l.cy) && l.cx !== null && l.cy !== null ? { cx: Math.round(+l.cx), cy: Math.round(+l.cy) } : {}) };
+    o.links[l.id] = { id: String(l.id), a: l.a, b: l.b, type: TYPE[l.type] ? l.type : 'other', dir: /^(ab|ba|both)$/.test(l.dir) ? l.dir : 'ab', label: String(l.label || '').slice(0, 300), s: clamp(Math.round(num(l.s, 2)), 1, 3), ...(l.secret ? { secret: true } : {}), ...(l.type === 'member' && FROLE[l.role] ? { role: l.role } : {}), ...(l.auto ? { auto: 1 } : {}), ...(l.type === 'next' && l.choice ? { choice: true, col: clamp(Math.round(num(l.col, 0)), 0, GCOL.length - 1) } : {}), ...(l.from ? { from: String(l.from).slice(0, 40) } : {}), ...(l.until ? { until: String(l.until).slice(0, 40) } : {}), ...(l.type === 'member' && Number.isFinite(+l.cx) && Number.isFinite(+l.cy) && l.cx !== null && l.cy !== null ? { cx: Math.round(+l.cx), cy: Math.round(+l.cy) } : {}) };
   });
   if (b.gweb && typeof b.gweb === 'object') { o.gweb = {}; ['place', 'faction'].forEach(k => { const L = b.gweb[k]; if (!L || typeof L !== 'object') return; o.gweb[k] = {}; Object.keys(L).forEach(id => { const q = L[id], nid = remap[id] || id; if (Array.isArray(q) && o.nodes[nid]) o.gweb[k][nid] = [num(q[0], 0), num(q[1], 0)]; }); }); }
   if (b.events && typeof b.events === 'object') { o.events = {}; Object.values(b.events).forEach(ev => { if (!ev || !ev.id) return; const id = String(ev.id).replace(/[^A-Za-z0-9_\-]/g, '_');
@@ -1220,7 +1237,7 @@ function drawEdges() {
       if (!mem) tags += '<div class="tag' + (gw ? ' gwt' : '') + (isSel ? ' sel' : '') + (dim ? ' dim' : '') + '" data-id="' + esc(l.id) + '" style="left:' + g.m.x.toFixed(1) + 'px;top:' + g.m.y.toFixed(1) + 'px;max-width:' + Math.round(g.tw) + 'px;--c:' + c + (editing === l.id ? ';visibility:hidden' : '') + '"><b>' + (l.secret ? 'secretly ' : '') + g.T.n + '</b>' + (l.label ? ' ' + esc(l.label) : '') + '</div>';
     });
   });
-  edgesEl.innerHTML = svg + '<path id="temp" d="" />'; tagsEl.innerHTML = tags; $('fedges').innerHTML = fsvg; $('ftags').innerHTML = ftag;   // a flow board's THEN lines sit over the boxes they run through
+  edgesEl.innerHTML = svg + '<path id="temp" d="" />'; tagsEl.innerHTML = tags; $('fedges').innerHTML = fsvg + (FLO ? flowTrail() : ''); $('ftags').innerHTML = ftag;   // a flow board's THEN lines sit over the boxes they run through
   if (editing && G[editing]) { const te = $('tagedit'); te.style.left = G[editing].m.x + 'px'; te.style.top = G[editing].m.y + 'px'; }
   positionPop();
 }
@@ -1236,6 +1253,7 @@ function renderOverlays() {
   $('btnGweb').classList.toggle('on', !!(VIEW && VIEW.kind === 'gweb')); stage.classList.toggle('gwebmode', !!(VIEW && VIEW.kind === 'gweb'));
   [...$('orgSeg').children].forEach(b => b.classList.toggle('on', b.dataset.org === orgK()));
   const fl = !!B.flow; ['orgSeg', 'btnGweb', 'btnMap', 'grpArrange'].forEach(k => { $(k).hidden = fl; }); $('flowSeg').hidden = !fl; [...$('flowSeg').children].forEach(b => b.classList.toggle('on', b.dataset.fdir === (B.flowDir === 'across' ? 'across' : 'down')));
+  $('btnFold').hidden = !fl; if (fl) $('btnFold').textContent = Object.values(B.nodes).some(n => isEv(n) && !n.fold && membersOf(n.id).length) ? 'Fold all' : 'Open all';
   $('flowToggleBtn').textContent = fl ? 'Make it a web board' : 'Make it a flow board'; stage.classList.toggle('flowmode', fl);
 }
 function renderLegend() {
@@ -1332,6 +1350,13 @@ function renderInspector() {
       '<label class="field"><span>Link a faction, place, unit or character</span><input class="inp" id="pickEv" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" placeholder="Type a name: Illuminati, Hell, Pope\u2026"></label>' + (evPicks(ev.id), '') + '<div class="pickl" role="listbox" hidden></div>' +
       '<div class="prow"><button class="btn sm" data-act="evEarlier"' + (i <= 0 ? ' disabled' : '') + '>\u2190 Earlier</button><button class="btn sm" data-act="evLater"' + (i >= L.length - 1 ? ' disabled' : '') + '>Later \u2192</button><button class="btn sm" data-act="evShow"' + (rf.length ? '' : ' disabled') + '>Show on the board</button></div>' +
       '<div class="prow"><button class="btn" data-act="evNew">+ Event after this</button><button class="btn danger" data-act="delSel">Delete this event</button></div>';
+  } else if (sel && sel.kind === 'link' && B.links[sel.id] && B.links[sel.id].type === 'next') {
+    const l = B.links[sel.id], at = actorTarget(l);
+    h += '<h2>' + esc(nm(at[0])) + ' \u2192 ' + esc(nm(at[1])) + '</h2>' +
+      '<label class="field"><span>Label</span><textarea class="inp" id="insLabel" maxlength="300">' + esc(l.label) + '</textarea></label>' +
+      '<label class="prow"><input type="checkbox" id="insChoice"' + (l.choice ? ' checked' : '') + '> <span>A choice</span></label>' +
+      (l.choice ? '<div class="gsw">' + GCOL.map((c, i) => '<button data-lcol="' + i + '"' + ((l.col || 0) === i ? ' class="on"' : '') + ' style="--gc:' + c + '" aria-label="Colour ' + (i + 1) + '"></button>').join('') + '</div>' : '') +
+      '<div class="prow"><button class="btn sm" data-act="swapLink">Swap ends</button><button class="btn danger" data-act="delSel">Delete</button></div>';
   } else if (sel && sel.kind === 'link' && B.links[sel.id]) {
     const l = B.links[sel.id];
     h += '<h2>' + sentence(l).replace(/<em>.*$/, '') + '</h2>' +
@@ -1358,10 +1383,10 @@ function renderInspector() {
     h += '<div><h4>Members (' + mem.length + ')</h4>' + (mem.length ? '<ul class="rel gmem">' + mem.map(l => '<li data-node="' + esc(l.a) + '"' + (l.secret ? ' class="sec"' : '') + '><span>' + esc(nm(l.a)) + '</span>' + (isEv(n) ? '' : '<button class="gsec' + (l.secret ? ' on' : '') + '" data-gsecret="' + esc(l.id) + '">secret</button>') + '<button class="x" data-unlink="' + esc(l.id) + '" aria-label="Take out of the group">×</button></li>').join('') + '</ul>' : '<p class="muted">None yet.</p>') + '</div>';
     h += '<label class="field"><span>Add a unit</span><input class="inp" id="pickUnit" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" placeholder="Type a name: Librarian, Pope\u2026"></label>' + (unitPicks(n.id), '') + '<div class="pickl" role="listbox" hidden></div>';
     if (isEv(n)) { const ord = Object.values(B.links).filter(l => l.type === 'next' && (l.a === n.id || l.b === n.id));
-      h += '<div><h4>Order</h4>' + (ord.length ? '<ul class="rel gmem">' + ord.map(l => { const at = actorTarget(l), o = at[0] === n.id ? at[1] : at[0]; return '<li data-node="' + esc(o) + '"><span>' + (at[0] === n.id ? 'Then ' : 'After ') + '<b>' + esc(nm(o)) + '</b></span><button class="x" data-unlink="' + esc(l.id) + '" aria-label="Remove">×</button></li>'; }).join('') + '</ul>' : '') + '<div class="prow"><button class="btn sm" data-act="fNext">+ Next</button><button class="btn sm" data-act="fInside">+ Inside</button></div></div>'; }
+      h += '<div><h4>Order</h4>' + (ord.length ? '<ul class="rel gmem">' + ord.map(l => { const at = actorTarget(l), o = at[0] === n.id ? at[1] : at[0]; return '<li data-node="' + esc(o) + '"><span>' + (at[0] === n.id ? 'Then ' : 'After ') + '<b>' + esc(nm(o)) + '</b></span><button class="x" data-unlink="' + esc(l.id) + '" aria-label="Remove">×</button></li>'; }).join('') + '</ul>' : '') + '<div class="prow"><button class="btn sm" data-act="fNext">+ Next</button><button class="btn sm" data-act="fInside">+ Inside</button><button class="btn sm" data-act="fFold">' + (n.fold ? 'Open' : 'Fold') + '</button>' + (/^plan:/.test(n.src || '') ? '<button class="btn sm" data-act="fPlan">Open in the planner</button>' : '') + '</div></div>'; }
     if (ties.filter(it => it.l.type !== 'next').length) h += '<div><h4>Ties</h4><ul class="rel">' + relList(ties.filter(it => it.l.type !== 'next')) + '</ul></div>';
     if (!isEv(n)) { const es = eventsOf(n.id); h += '<div><h4>Timeline' + (es.length ? ' (' + es.length + ')' : '') + '</h4>' + (es.length ? '<ul class="rel">' + es.map(ev => '<li data-ev="' + esc(ev.id) + '"><i style="--c:' + GCOL[ev.col || 0] + '"></i><span>' + (ev.when ? '<b>' + esc(ev.when) + '</b> ' : '') + esc(ev.title || 'Untitled') + '</span></li>').join('') + '</ul>' : '') + '<button class="btn sm" data-act="evNew">+ Event with ' + esc(isGrp(n) ? n.name : info(n).name) + '</button></div>'; }
-    h += '<label class="field"><h4 style="margin:0">Notes</h4><textarea class="inp" id="insNote">' + esc(n.note || '') + '</textarea></label>';
+    h += '<label class="field"><h4 style="margin:0">' + (isEv(n) ? 'Summary' : 'Notes') + '</h4><textarea class="inp" id="insNote">' + esc(n.note || '') + '</textarea></label>';
     h += '<div class="prow"><button class="btn danger" data-act="delSel">Take off the board</button></div>';
   } else if (sel && sel.kind === 'node' && B.nodes[sel.id]) {
     const n = B.nodes[sel.id], o = info(n), r = o.race, cst = o.cast, d = defence(B, n.id), name = esc(o.name);
@@ -1384,7 +1409,8 @@ function renderInspector() {
     } else {
       h += '<div class="two"><label class="field"><span>Name</span><input class="inp" id="cName" maxlength="60" value="' + esc(n.name) + '"></label><label class="field"><span>Role or title</span><input class="inp" id="cSub" maxlength="60" value="' + esc(n.sub || '') + '"></label><label class="field"><span>Kind</span><select class="sel" id="cShape">' + [['character', 'Character'], ['boss', 'Boss'], ['org', 'Organisation'], ['place', 'Place']].map(x => '<option value="' + x[0] + '"' + (n.shape === x[0] ? ' selected' : '') + '>' + x[1] + '</option>').join('') + '</select></label><label class="field"><span>Type</span><select class="sel" id="cFaction"><option value="">None</option>' + FACTIONS.map(f => '<option value="' + f[0] + '"' + (n.faction === f[0] ? ' selected' : '') + '>' + f[1] + '</option>').join('') + '</select></label></div><label class="field"><span>Portrait borrowed from</span><select class="sel" id="cRace"><option value="">Initials only</option>' + D.races.slice().sort((a, b) => a.n.localeCompare(b.n)).map(x => '<option value="' + esc(x.k) + '"' + (n.race === x.k ? ' selected' : '') + '>' + esc(x.n) + '</option>').join('') + '</select></label>';
     }
-    const gin = Object.values(B.links).filter(l => l.type === 'member' && l.a === n.id && isGrp(B.nodes[l.b])).map(l => B.nodes[l.b]);
+    if (flowOn() && FLW) { const st = flowStory(n.id); if (st.length) h += '<div><h4>In the story (' + st.length + ')</h4><ul class="rel gmem">' + st.map((o, i) => '<li data-node="' + esc(o.ev) + '"' + (o.dead ? ' class="fdeadrow"' : '') + '><span>' + (i + 1) + '. ' + esc(nm(o.ev)) + (o.dead ? ' <b>\u271d after dying</b>' : '') + '</span><select class="sel sm" data-frole="' + esc(o.l.id) + '" aria-label="Role"><option value="">\u2014</option>' + Object.entries(FROLE).map(([k, v]) => '<option value="' + k + '"' + (o.l.role === k ? ' selected' : '') + '>' + v[0] + '</option>').join('') + '</select></li>').join('') + '</ul></div>'; }
+    const gin = Object.values(B.links).filter(l => l.type === 'member' && l.a === n.id && isGrp(B.nodes[l.b]) && !(flowOn() && isEv(B.nodes[l.b]))).map(l => B.nodes[l.b]);
     const gsec = new Set(Object.values(B.links).filter(l => l.type === 'member' && l.a === n.id && l.secret).map(l => l.b));
     h += '<label class="field"><span>Add to a place or a faction</span><input class="inp" id="pickGrp" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" placeholder="Type a name: Hell, The Bowl, Illuminati\u2026"></label>' + (grpPicks(n.id), '') + '<div class="pickl" role="listbox" hidden></div>';
     if (gin.length) h += '<div><h4>Groups</h4><div class="prow">' + ['event', 'place', 'faction'].map(k => gin.filter(g => gkOf(g) === k).map(g => '<button class="gchip sm' + (k === 'faction' ? ' fac' : '') + (gsec.has(g.id) ? ' sec' : '') + '" data-node="' + esc(g.id) + '" style="--gc:' + gcol(g) + '">' + (gsec.has(g.id) ? '<i>secretly</i> ' : '') + esc(g.name) + '</button>').join('')).join('') + '</div></div>';
@@ -1524,7 +1550,7 @@ function stopEdit(save) {
 }
 $('tagInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); stopEdit(true); } else if (e.key === 'Escape') { e.preventDefault(); stopEdit(false); } e.stopPropagation(); });
 $('tagInput').addEventListener('blur', () => { stopEdit(true); });
-function switchBoard(id) { if (!S.boards[id]) return; stopEdit(true); S.active = id; B = S.boards[id]; sel = null; multi.clear(); pendingSrc = null; ensureView(); saveLocal(); renderAll(); }
+function switchBoard(id) { if (!S.boards[id]) return; stopEdit(true); S.active = id; B = S.boards[id]; if (id === PLAN_BOARD) planBoard(true); sel = null; multi.clear(); pendingSrc = null; ensureView(); saveLocal(); renderAll(); }
 function newBoard(name, from) {
   const id = uid('b'), src = from ? JSON.parse(JSON.stringify(from)) : { nodes: {}, links: {}, view: null };
   S.boards[id] = { id, name, t: Date.now(), nodes: src.nodes, links: src.links, view: src.view }; if (src.events) S.boards[id].events = src.events; if (src.gweb) S.boards[id].gweb = src.gweb; if (src.flow) S.boards[id].flow = 1; if (src.flowDir) S.boards[id].flowDir = src.flowDir; S.order.push(id); S.active = id; B = S.boards[id]; sel = null;
@@ -1977,6 +2003,7 @@ stage.addEventListener('pointerdown', e => {
   const copyEl = t.closest('.copy');
   if (copyEl && e.button === 0 && !linkMode) { closeMenus(); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { stage.setPointerCapture(e.pointerId); } catch (err) {} e.preventDefault(); const c = CP.find(q => q.l.id === copyEl.dataset.cid); if (!c) return; const p0 = toWorld(e.clientX, e.clientY); drag = { pid: e.pointerId, sx: e.clientX, sy: e.clientY, moved: false, kind: 'node', nid: c.u.id, px: p0.x, py: p0.y, grp: [], cps: [{ lid: c.l.id, x: c.x, y: c.y }], copy: true }; return; }
   const fcEl = flowOn() ? t.closest('.fchip') : null, feEl = flowOn() && !fcEl ? t.closest('.fcard') : null;
+  if (feEl && e.button === 0 && t.closest('[data-ffold]')) { const n = B.nodes[t.closest('[data-ffold]').dataset.ffold]; if (n) { if (n.fold) delete n.fold; else n.fold = 1; commit(); } e.preventDefault(); return; }
   if ((fcEl || feEl) && e.button === 0 && !ptrs.size) {
     closeMenus(); const ae0 = document.activeElement; if (ae0 && /INPUT|TEXTAREA|SELECT/.test(ae0.tagName)) ae0.blur();
     ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { stage.setPointerCapture(e.pointerId); } catch (err) {} e.preventDefault();
@@ -2096,7 +2123,9 @@ $('addShown').addEventListener('click', () => { addEntries(shown.slice()); });
 
 /* ───────── inspector + popover events ───────── */
 function panelClick(e) {
+  if (e.target.closest('select')) return;
   const b = e.target.closest('button, li'); if (!b) return;
+  if (b.dataset.lcol) { const l = sel && sel.kind === 'link' && B.links[sel.id]; if (l) { l.col = +b.dataset.lcol; l.choice = true; commit(); } return; }
   if (b.dataset.sheet) { sheetOpen(b.dataset.sheet); return; }
   if (e.target.closest('[data-gsecret]')) { const l = B.links[e.target.closest('[data-gsecret]').dataset.gsecret]; if (l) { if (l.secret) delete l.secret; else l.secret = true; } return commit(); }
   if (e.target.closest('[data-unlink]')) { delete B.links[e.target.closest('[data-unlink]').dataset.unlink]; return commit(); }
@@ -2128,9 +2157,11 @@ $('inspector').addEventListener('input', e => {
 $('inspector').addEventListener('change', e => {
   const t = e.target, n = sel && sel.kind === 'node' && B.nodes[sel.id];
   if (/^pick(Grp|Unit|Ev)$/.test(t.id)) return;
+  if (t.dataset.frole) { const l = B.links[t.dataset.frole]; if (l) { if (FROLE[t.value]) l.role = t.value; else delete l.role; commit(); } return; }
+  if (t.id === 'insChoice') { const l = sel && sel.kind === 'link' && B.links[sel.id]; if (l) { if (t.checked) { l.choice = true; if (l.col == null) l.col = 0; } else { delete l.choice; delete l.col; } commit(); } return; }
   if (/^ev(Title|When|Text)$/.test(t.id)) { const ev = sel && B.events && B.events[sel.id]; if (ev) { ev.title = ev.title.trim(); ev.when = ev.when.trim(); } commit({ light: true }); renderTimeline(); return; }
   if (t.id === 'insLabel' && sel && B.links[sel.id]) { B.links[sel.id].label = t.value.trim(); return commit({ light: true }); }
-  if (t.id === 'insNote') return commit({ light: true });
+  if (t.id === 'insNote') return flowOn() ? commit() : commit({ light: true });
   if (t.id === 'insSecret') return setLink({ secret: t.checked });
   if (t.id === 'tieFrom' || t.id === 'tieUntil') { const l = sel && sel.kind === 'link' && B.links[sel.id]; if (l) { const k = t.id === 'tieFrom' ? 'from' : 'until'; if (t.value) l[k] = t.value; else delete l[k]; commit(); } return; }
   if (t.id === 'evCh') { const ev = sel && sel.kind === 'event' && B.events && B.events[sel.id]; if (ev) { if (t.value) ev.ch = t.value; else delete ev.ch; commit({ light: true }); } return; }
@@ -2239,6 +2270,9 @@ function act(a) {
     case 'gameBoard': gameBoard(); break;
     case 'newFlow': newBoard('Flow ' + (S.order.length + 1), { nodes: {}, links: {}, view: null, flow: 1 }); act('renameBoard'); break;
     case 'flowToggle': flowToggle(); break;
+    case 'planBoard': planBoard(); break;
+    case 'fFold': { const n = sel && B.nodes[sel.id]; if (n) { if (n.fold) delete n.fold; else n.fold = 1; commit(); } break; }
+    case 'fPlan': { const q = sel && B.nodes[sel.id] && String(B.nodes[sel.id].src || '').split(':'); if (q && q[0] === 'plan') { kitGo(q[2] ? 'quest' : 'chapter', q[2] || q[1]); storyOpen(true); } break; }
     case 'fNext': if (sel && isEv(B.nodes[sel.id])) flowNew(sel.id, null); break;
     case 'fInside': if (sel && isEv(B.nodes[sel.id])) flowNew(null, sel.id); break;
     case 'renameBoard': modal('<h2>Name this board</h2><input class="inp" id="mName" maxlength="80" autofocus value="' + esc(B.name) + '"><div class="acts"><button class="btn" data-x="cancel">Cancel</button><button class="btn pri" data-x="ok">Save name</button></div>', d => { const ok = () => { const v = $('mName').value.trim(); if (v && v !== B.name) { B.name = v; delete B.sample; commit(); } closeModal(); }; d.addEventListener('click', e => { const x = e.target.dataset.x; if (x === 'ok') ok(); else if (x === 'cancel') closeModal(); }); $('mName').addEventListener('keydown', e => { if (e.key === 'Enter') ok(); }); $('mName').select(); }); break;
@@ -2757,7 +2791,7 @@ function storyRender() {
   if (ST.tab === 'map') { renderLeft(); renderTray(); renderRight(); requestAnimationFrame(storyDrawMap); }
   else if (ST.tab === 'beat') renderBeat(); else renderSpine();
 }
-function storyOpen(on) { ST.open = on; $('story').hidden = !on; $('app').hidden = on; S.ui.story = on; if (ST.tab) S.ui.storyTab = ST.tab; saveLocalSoon(); if (on) { plan(); storyRender(); } else renderAll(); }
+function storyOpen(on) { ST.open = on; $('story').hidden = !on; $('app').hidden = on; S.ui.story = on; if (ST.tab) S.ui.storyTab = ST.tab; saveLocalSoon(); if (on) { plan(); storyRender(); } else { if (B && B.id === PLAN_BOARD) planBoard(true); renderAll(); } }
 
 /* ── editing ── */
 function addChapter() { const P = plan(), c = { id: uid('ch'), name: '', col: P.chapters.length % CHCOL.length, band: '', step: 0, goal: '', zone: '', enemies: [], mech: [], boss: '', bossText: '', reward: '', lie: '', trust: '', notes: '', quests: [] }; P.chapters.push(c); ST.sel = { kind: 'chapter', id: c.id }; if (ST.tab !== 'map') ST.tab = 'map'; storySave(); }
@@ -4176,17 +4210,20 @@ function flowCalc() {
   function measure(id) {
     if (M[id]) return M[id]; const n = N[id], its = items[id] || [];
     M[id] = { w: FC.minW, h: FC.head + 40, P: [], U: [] };
+    if (n.fold) { const d = deep(id); return (M[id] = { w: Math.max(FC.minW, Math.min(420, Math.round(String(n.name).length * 9 + 60))), h: FC.head + 30, P: [], U: [], fold: d }); }
     const gl = its.filter(l => isGrp(N[l.a])), ul = its.filter(l => !isGrp(N[l.a])), ks = kids[id] || [], sub = ks.length ? setLayout(ks, 'down') : null;
     const cols = ul.length ? Math.max(Math.min(ul.length, Math.ceil(Math.sqrt(ul.length * 1.8))), Math.min(ul.length, Math.floor((sub ? sub.w : 0) / FC.cw))) : 0;
     const iw = Math.max(FC.minW - FC.pad * 2, Math.min(420, Math.round(String(n.name).length * 9 + 4)), sub ? sub.w : 0, cols * FC.cw), P = [], U = [];
-    let y = FC.head + (n.note && n.note.trim() ? FC.note : 0) + FC.pad, px = 0, py = 0;
+    const nt = (n.note || '').trim(), cpl = Math.max(20, Math.floor(iw / 5.9)), nl = nt ? Math.min(5, nt.split('\n').reduce((t, q) => t + Math.max(1, Math.ceil(q.length / cpl)), 0)) : 0;
+    let y = FC.head + (nl ? nl * 15 + 7 : 0) + FC.pad, px = 0, py = 0;
     gl.forEach(l => { const w = Math.min(pillW(N[l.a].name), iw); if (px && px + w > iw) { px = 0; py += FC.ph + FC.pg; } P.push({ l, x: FC.pad + px, y: y + py, w }); px += w + FC.pg; });
     if (gl.length) y += py + FC.ph + (ul.length ? 10 : 0);
     if (ul.length) { const ux = FC.pad + (iw - cols * FC.cw) / 2; ul.forEach((l, i) => U.push({ l, x: ux + (i % cols) * FC.cw + FC.cw / 2, y: y + Math.floor(i / cols) * FC.ch })); y += Math.ceil(ul.length / cols) * FC.ch; }
     let so = null; if (sub) { if (its.length) y += 14; so = { x: FC.pad + (iw - sub.w) / 2, y }; y += sub.h; }
     if (!its.length && !sub) y += 34;
-    return (M[id] = { w: iw + FC.pad * 2, h: y + FC.pad, P, U, sub, so });
+    return (M[id] = { w: iw + FC.pad * 2, h: y + FC.pad, P, U, sub, so, nl });
   }
+  function deep(id) { const u = new Set(), q = [id]; let e = -1; while (q.length) { const k = q.shift(); e++; (items[k] || []).forEach(l => { if (!isGrp(N[l.a])) u.add(l.a); }); (kids[k] || []).forEach(c => q.push(c)); } return { u: u.size, e }; }
   const top = evs.filter(e => !par[e.id]).map(e => e.id), T = setLayout(top, dirTop), R = {}, chips = [];
   function place(id, x, y, depth, anc) { const m = M[id], a2 = anc.concat(id); R[id] = { x, y, w: m.w, h: m.h, depth, anc };
     m.P.forEach(p => chips.push({ g: 1, l: p.l, id: p.l.a, ev: id, x: x + p.x, y: y + p.y, w: p.w, anc: a2 }));
@@ -4195,7 +4232,15 @@ function flowCalc() {
   Object.entries(T.pos).forEach(([k, q]) => place(k, q.x, q.y, 0, []));
   /* each box's centre goes back on its node: the order in a row follows it, and the rest of the board (fit, centre on, ties) reads it */
   Object.entries(R).forEach(([id, r]) => { N[id].x = Math.round(r.x + r.w / 2); N[id].y = Math.round(r.y + r.h / 2); });
-  FLW = { board: B.id, R, chips, inside, par, dirTop };
+  /* the story's order (a chapter, then what is in it, then the next) and what comes after what (through the THEN ties, a box counting for its boxes inside) */
+  const chain = id => { const o = [id]; let p = par[id]; while (p) { o.push(p); p = par[p]; } return o; }, adj = {}, rc = {}, order = [];
+  nx.forEach(l => { const at = actorTarget(l); (adj[at[0]] = adj[at[0]] || []).push(at[1]); });
+  const reach = a => { if (rc[a]) return rc[a]; const st = new Set(), q = [a]; while (q.length) (adj[q.shift()] || []).forEach(b => { if (!st.has(b)) { st.add(b); q.push(b); } }); return (rc[a] = st); };
+  const after = (a, b) => { const cb = chain(b); return chain(a).some(x => cb.some(y => x !== y && reach(x).has(y))); };
+  (function walk(ids, dir) { const S0 = new Set(ids), lay = {}; ids.forEach(id => { lay[id] = 0; });
+    for (let it = 0; it < ids.length; it++) { let ch = false; nx.forEach(l => { const at = actorTarget(l); if (S0.has(at[0]) && S0.has(at[1]) && lay[at[0]] + 1 > lay[at[1]] && lay[at[0]] + 1 < ids.length) { lay[at[1]] = lay[at[0]] + 1; ch = true; } }); if (!ch) break; }
+    ids.slice().sort((a, b) => lay[a] - lay[b] || (dir === 'across' ? N[a].y - N[b].y : N[a].x - N[b].x)).forEach(id => { order.push(id); walk(kids[id] || [], 'down'); }); })(top, dirTop);
+  FLW = { board: B.id, R, chips, inside, par, dirTop, items, kids, order, after, M };
   return FLW;
 }
 const flowDesc = id => Object.keys(FLW ? FLW.R : {}).filter(k => FLW.R[k].anc.includes(id));
@@ -4208,14 +4253,34 @@ function flowSpot() {
   return { x, y };
 }
 function flowRestack(ids) { if (!flowOn()) return; flowCalc(); ids = ids.filter(id => B.nodes[id] && !FLW.inside.has(id) && B.nodes[id].kind !== 'note'); ids.forEach(id => { B.nodes[id].x = 1e7; }); ids.forEach(id => { const p = flowSpot(); B.nodes[id].x = p.x; B.nodes[id].y = p.y; }); }
+/* FOLLOW A CHARACTER: the events a unit is in, in story order; `dead` = it is there after an event where it dies */
+function flowStory(uid0) {
+  if (!FLW) return []; const out = [], died = [];
+  FLW.order.forEach(ev => { const l = (FLW.items[ev] || []).find(q => q.a === uid0); if (l) { out.push({ ev, l }); if (l.role === 'dies') died.push(ev); } });
+  out.forEach(o => { o.dead = died.some(d => d !== o.ev && FLW.after(d, o.ev)); });
+  return out;
+}
 function flowHTML() {
   let h = ''; const sid = sel && sel.kind === 'node' ? sel.id : null, arrow = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h8M6.5 2.5 10 6l-3.500 3.500"/></svg>';
-  Object.entries(FLW.R).sort((a, b) => a[1].depth - b[1].depth).forEach(([id, r]) => { const n = B.nodes[id], nt = n.note && n.note.trim();
-    h += '<div class="fcard' + (sid === id ? ' sel' : '') + (pendingSrc === id ? ' src' : '') + (r.depth ? ' inner' : '') + '" data-fe="' + esc(id) + '" data-anc="' + esc(r.anc.join(' ')) + '" style="left:' + r.x + 'px;top:' + r.y + 'px;width:' + r.w + 'px;height:' + r.h + 'px;--gc:' + gcol(n) + '"><div class="fhead">' + esc(n.name) + '</div>' + (nt ? '<div class="fnote">' + esc(nt.split('\n')[0]) + '</div>' : '') + '<div class="handle">' + arrow + '</div></div>'; });
-  FLW.chips.forEach(c => { const n = B.nodes[c.id]; if (!n) return; const on = sid === c.id ? ' sel' : '', a = '" data-fn="' + esc(c.id) + '" data-fl="' + esc(c.l.id) + '" data-anc="' + esc(c.anc.join(' ')) + '" style="left:' + c.x + 'px;top:' + c.y + 'px;';
+  const fol = sid && B.nodes[sid] && !isGrp(B.nodes[sid]) && B.nodes[sid].kind !== 'note' ? flowStory(sid) : [], lit = fol.length ? new Set() : null, ghost = {};
+  fol.forEach(o => { let p = o.ev; while (p) { lit.add(p); p = FLW.par[p]; } });
+  FLW.chips.forEach(c => { if (!c.g && ghost[c.id] === undefined) { const st = flowStory(c.id); ghost[c.id] = st.some(o => o.dead) ? new Set(st.filter(o => o.dead).map(o => o.ev)) : null; } });
+  Object.entries(FLW.R).sort((a, b) => a[1].depth - b[1].depth).forEach(([id, r]) => { const n = B.nodes[id], m = FLW.M[id], nt = (n.note || '').trim(), can = (FLW.items[id] || []).length || (FLW.kids[id] || []).length;
+    h += '<div class="fcard' + (sid === id ? ' sel' : '') + (pendingSrc === id ? ' src' : '') + (r.depth ? ' inner' : '') + (n.side ? ' side' : '') + (lit && !lit.has(id) ? ' dim' : '') + '" data-fe="' + esc(id) + '" data-anc="' + esc(r.anc.join(' ')) + '" style="left:' + r.x + 'px;top:' + r.y + 'px;width:' + r.w + 'px;height:' + r.h + 'px;--gc:' + gcol(n) + '"><div class="fhead">' + (can ? '<button class="ffold" data-ffold="' + esc(id) + '" aria-label="' + (n.fold ? 'Open' : 'Fold') + '">' + (n.fold ? '\u25b8' : '\u25be') + '</button>' : '') + '<span>' + esc(n.name) + '</span>' + '</div>'
+      + (m.fold ? '<div class="fcount">' + [m.fold.e ? m.fold.e + (m.fold.e === 1 ? ' event' : ' events') : '', m.fold.u ? m.fold.u + (m.fold.u === 1 ? ' unit' : ' units') : ''].filter(Boolean).join(' · ') + '</div>' : nt && m.nl ? '<div class="fnote" style="-webkit-line-clamp:' + m.nl + ';max-height:' + (m.nl * 15 + 5) + 'px">' + esc(nt) + '</div>' : '') + '<div class="handle">' + arrow + '</div></div>'; });
+  FLW.chips.forEach(c => { const n = B.nodes[c.id]; if (!n) return; const on = (sid === c.id ? ' sel' : '') + (lit && sid !== c.id ? ' dim' : ''), a = '" data-fn="' + esc(c.id) + '" data-fl="' + esc(c.l.id) + '" data-anc="' + esc(c.anc.join(' ')) + '" style="left:' + c.x + 'px;top:' + c.y + 'px;';
     if (c.g) h += '<div class="fchip fpill' + (gkOf(n) === 'faction' ? ' fac' : '') + on + a + 'width:' + c.w + 'px;--gc:' + gcol(n) + '">' + esc(n.name) + '</div>';
-    else { const o = info(n); h += '<div class="fchip funit' + on + a + '">' + picHTML(o) + '<div class="nm">' + esc(o.name) + '</div></div>'; } });
+    else { const o = info(n), ro = FROLE[c.l.role], gh = ghost[c.id] && ghost[c.id].has(c.ev); h += '<div class="fchip funit' + on + (gh ? ' ghost' : '') + a + '"' + (gh ? ' title="Here after dying"' : '') + '>' + picHTML(o) + (ro ? '<span class="frole" style="--rc:' + ro[1] + '">' + ro[0] + '</span>' : '') + (gh ? '<span class="fdead">✝?</span>' : '') + '<div class="nm">' + esc(o.name) + '</div></div>'; } });
   return h;
+}
+/* the picked unit's way through the story: a numbered line from box to box */
+function flowTrail() {
+  const sid = sel && sel.kind === 'node' ? sel.id : null, n = sid && B.nodes[sid]; if (!n || isGrp(n) || n.kind === 'note') return '';
+  const pts = []; flowStory(sid).forEach(o => { const c = FLW.chips.find(q => q.id === sid && q.ev === o.ev); let p = null;
+    if (c) p = { x: c.x, y: c.y + 26 }; else { let e = o.ev; while (e && !FLW.R[e]) e = FLW.par[e]; if (e) { const r = FLW.R[e]; p = { x: r.x + r.w / 2, y: r.y + FC.head + 14 }; } }
+    if (p && !(pts.length && pts[pts.length - 1].x === p.x && pts[pts.length - 1].y === p.y)) pts.push(p); });
+  if (pts.length < 2) return '';
+  return '<g class="ftrail"><path d="M' + pts.map(p => p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join('L') + '"/>' + pts.map((p, i) => '<circle cx="' + (p.x + 22) + '" cy="' + (p.y - 22) + '" r="10"/><text x="' + (p.x + 22) + '" y="' + (p.y - 18) + '">' + (i + 1) + '</text>').join('') + '</g>';
 }
 /* a THEN tie: an elbow from the bottom of one box to the top of the next (across: side to side at the title) */
 function flowElbow(l, isSel) {
@@ -4230,9 +4295,9 @@ function flowElbow(l, isSel) {
     else { d = 'M' + x1 + ' ' + y1 + 'C' + x1 + ' ' + (y1 + 90) + ' ' + x2 + ' ' + (y2 - 90) + ' ' + x2 + ' ' + (y2 - al); m = { x: (x1 + x2) / 2, y: (y1 + y2) / 2 }; }
     hd = 'M' + x2 + ' ' + y2 + 'L' + (x2 - w) + ' ' + (y2 - al) + 'L' + (x2 + w) + ' ' + (y2 - al) + 'Z'; }
   G[l.id] = { m, tw: 200, path: d, sw: 2.4, heads: hd, T: TYPE.next };
-  const c = 'var(--t-next)';
-  return { svg: '<g class="edge fedge' + (isSel ? ' sel' : '') + '" data-id="' + esc(l.id) + '"><path class="hit" d="' + d + '"/>' + (isSel ? '<path class="halo" d="' + d + '" stroke-width="11"/>' : '') + '<path class="ln" d="' + d + '" stroke="' + c + '" stroke-width="2.4" stroke-linejoin="round"/><path class="ah" d="' + hd + '" fill="' + c + '"/></g>',
-    tag: l.label ? '<div class="tag' + (isSel ? ' sel' : '') + '" data-id="' + esc(l.id) + '" style="left:' + m.x.toFixed(1) + 'px;top:' + m.y.toFixed(1) + 'px;max-width:200px;--c:' + c + (editing === l.id ? ';visibility:hidden' : '') + '">' + esc(l.label) + '</div>' : '' };
+  const c = l.choice ? GCOL[l.col || 0] : 'var(--t-next)';
+  return { svg: '<g class="edge fedge' + (isSel ? ' sel' : '') + '" data-id="' + esc(l.id) + '"><path class="hit" d="' + d + '"/>' + (isSel ? '<path class="halo" d="' + d + '" stroke-width="11"/>' : '') + '<path class="ln" d="' + d + '" stroke="' + c + '" stroke-width="' + (l.choice ? 3 : 2.4) + '" stroke-linejoin="round"' + (l.choice ? ' stroke-dasharray="9 6"' : '') + '/><path class="ah" d="' + hd + '" fill="' + c + '"/></g>',
+    tag: l.label ? '<div class="tag' + (l.choice ? ' fch' : '') + (isSel ? ' sel' : '') + '" data-id="' + esc(l.id) + '" style="left:' + m.x.toFixed(1) + 'px;top:' + m.y.toFixed(1) + 'px;max-width:200px;--c:' + c + (editing === l.id ? ';visibility:hidden' : '') + '">' + esc(l.label) + '</div>' : '' };
 }
 function flowDropCard(id, dx, dy, p) {
   const ex = new Set([id].concat(flowDesc(id))), T = flowHit(p, ex), cur = FLW.par[id] || null, n = B.nodes[id];
@@ -4319,6 +4384,44 @@ $('gq').addEventListener('input', () => renderGList());
 $('glist').addEventListener('pointerdown', e => { const t = e.target.closest('[data-pg]'); if (!t || e.pointerType === 'touch' || e.button !== 0) return; rdrag = { gi: GI.get(t.dataset.pg), sx: e.clientX, sy: e.clientY, on: false }; });
 $('glist').addEventListener('click', e => { if (swallow) return; const t = e.target.closest('[data-pg]'), it = t && GI.get(t.dataset.pg); if (it) gpanelPut(it); });
 $('flowSeg').addEventListener('click', e => { const b = e.target.closest('[data-fdir]'); if (!b || !B.flow) return; if (b.dataset.fdir === 'across') B.flowDir = 'across'; else delete B.flowDir; commit(); fit(); });
+
+/* ───────── THE STORY PLAN AS A FLOW BOARD (2026-11-28, mondo's pick 1) ─────────
+   Boards > Board: the story plan makes (or brings up to date) board `story_flow` from the Story planner: a box a chapter, in it a box a
+   quest (side quests dashed) holding its cast and giver; the chapter's boss and enemies sit in the chapter's box with their role; who an
+   ending kills or brings in wears Dies / Joins. Chapters and main quests are chained in order. What the tool made carries `src: plan:…`
+   (boxes) and `auto` (ties): asked again, or opened after the plan changed, those follow the plan; what he added by hand stays. */
+const PLAN_BOARD = 'story_flow';
+function planBoard(quiet) {
+  const P = S.story; let b = S.boards[PLAN_BOARD];
+  if (quiet && (!b || !P || (b.plan || 0) >= (P.t || 0))) return;
+  if (!P || !P.chapters.length) return toast('No chapters in the Story planner yet');
+  if (!b) { b = S.boards[PLAN_BOARD] = { id: PLAN_BOARD, name: 'Story plan', t: 0, nodes: {}, links: {}, view: null, flow: 1, fresh: 1 }; if (!S.order.includes(PLAN_BOARD)) S.order.push(PLAN_BOARD); delete S.deleted[PLAN_BOARD]; cloud.dels.delete(PLAN_BOARD); cloud.idx = true; }
+  const N = b.nodes, L = b.links, wantN = new Set(), wantL = new Set(); let k = 0;
+  const box = (id, name, col, src, note, side) => { let n = N[id]; if (!n) n = N[id] = { id, kind: 'custom', name, sub: '', shape: 'group', col, gk: 'event', faction: '', x: k * 10, y: k * 10, note: '' }; k++;
+    n.name = String(name).slice(0, 60); n.shape = 'group'; n.gk = 'event'; n.src = src; if (note) n.note = note; if (side) n.side = 1; else delete n.side; wantN.add(id); return id; };
+  const unit = id => { const e = ENT[id]; if (!e) return null; if (!N[id]) N[id] = e.kind === 'cast' ? { id, kind: 'cast', cast: e.c.id, x: 0, y: 0, note: '' } : Object.assign({ id, kind: 'race', race: e.r.k, x: 0, y: 0, note: '' }, e.r.v.length > 1 ? { g: e.v.g } : {}); return id; };
+  const tie = (a, b2, type, role) => { if (!a || !b2 || a === b2) return; const have = Object.values(L).find(l => l.type === type && l.a === a && l.b === b2);
+    if (have) { if (have.auto) wantL.add(have.id); return; } const id = uid('l') + (k++); L[id] = { id, a, b: b2, type, dir: 'ab', label: '', s: type === 'next' ? 2 : 1, auto: 1 }; if (role) L[id].role = role; wantL.add(id); };
+  let prevC = null;
+  P.chapters.forEach((c, i) => {
+    const cid = box('pc_' + c.id, 'Ch ' + (i + 1) + (c.name ? ' · ' + c.name : ''), i % GCOL.length, 'plan:' + c.id, '', false);
+    if (prevC) tie(prevC, cid, 'next'); prevC = cid;
+    if (c.boss) tie(unit(c.boss), cid, 'member', 'boss'); (c.enemies || []).forEach(u => { if (u !== c.boss) tie(unit(u), cid, 'member', 'enemy'); });
+    let prevQ = null;
+    c.quests.forEach(q => { const qid = box('pq_' + q.id, q.name || 'Untitled quest', i % GCOL.length, 'plan:' + c.id + ':' + q.id, q.summary || '', q.kind === 'side');
+      tie(qid, cid, 'member'); if (q.kind !== 'side') { if (prevQ) tie(prevQ, qid, 'next'); prevQ = qid; }
+      const kills = new Set(), joins = new Set(), all = (st, f, u) => st.has(u) && (q.ends || []).every(e => (e[f] || []).includes(u));   // a role only when every ending agrees
+ (q.ends || []).forEach(e => { (e.kills || []).forEach(u => kills.add(u)); (e.joins || []).forEach(u => joins.add(u)); });
+      [...new Set([].concat(q.giver || [], q.cast || [], [...kills], [...joins]))].forEach(u => tie(unit(u), qid, 'member', all(kills, 'kills', u) ? 'dies' : all(joins, 'joins', u) ? 'joins' : '')); });
+  });
+  Object.values(N).forEach(n => { if (/^plan:/.test(n.src || '') && !wantN.has(n.id)) { delete N[n.id]; Object.values(L).forEach(l => { if (l.a === n.id || l.b === n.id) delete L[l.id]; }); } });
+  Object.values(L).forEach(l => { if (l.auto && !wantL.has(l.id)) delete L[l.id]; });
+  if (b.fresh) { delete b.fresh; P.chapters.forEach(c => { if (N['pc_' + c.id]) N['pc_' + c.id].fold = 1; }); }   // a new one starts with its chapters folded
+  b.flow = 1; b.plan = P.t || 1; b.t = Date.now(); cloud.dirty.add(PLAN_BOARD);
+  if (quiet) { saveLocal(); flushSoon(); return; }
+  S.active = PLAN_BOARD; B = b; sel = null; multi.clear(); VIEW = null; ensureView(); commit({ index: true }); fit();
+}
+$('btnFold').addEventListener('click', () => { const ev = Object.values(B.nodes).filter(isEv), open = ev.some(n => !n.fold && membersOf(n.id).length); if (flowOn()) flowCalc(); ev.forEach(n => { if (open && FLW && !FLW.par[n.id] && membersOf(n.id).length) n.fold = 1; else delete n.fold; }); commit(); fit(); });
 
 /* ───────── boot ───────── */
 S = loadLocal(); B = S.boards[S.active];

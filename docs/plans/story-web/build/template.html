@@ -564,8 +564,22 @@ dl.facts dt { color: var(--ink3); font-size: 12px; } dl.facts dd { margin: 0; mi
 #ghost .gpill { display: inline-block; box-shadow: 0 3px 10px rgba(0,0,0,.3); }
 .fcard { position: absolute; border-radius: 10px; border: 2px solid var(--gc); background: color-mix(in srgb, var(--gc) 8%, var(--card)); box-shadow: var(--shadow); cursor: grab; }
 .fcard.inner { box-shadow: 0 1px 4px rgba(0,0,0,.16); }
-.fcard .fhead { height: 32px; padding: 0 12px; display: flex; align-items: center; background: var(--gc); color: #fff; border-radius: 7px 7px 0 0; font: 700 14px system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.fcard .fnote { padding: 3px 12px 0; font-size: 11.5px; color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fcard .fhead { height: 32px; padding: 0 12px 0 6px; display: flex; align-items: center; gap: 6px; background: var(--gc); color: #fff; border-radius: 7px 7px 0 0; font: 700 14px system-ui, -apple-system, "Segoe UI", sans-serif; letter-spacing: .01em; }
+.fcard .fhead span { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fcard .ffold { flex: none; width: 22px; height: 22px; border: 0; border-radius: 5px; background: rgba(0,0,0,.18); color: #fff; font-size: 12px; line-height: 1; padding: 0; }
+.fcard .ffold:hover { background: rgba(0,0,0,.34); }
+.fcard .fnote { padding: 5px 12px 0; font-size: 11.5px; line-height: 15px; color: var(--ink2); display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; white-space: pre-line; overflow-wrap: anywhere; }
+.fcard .fcount { padding: 6px 12px 0; font: 11px var(--font-mono); color: var(--ink2); }
+.fcard.side { border-style: dashed; }
+.fcard.dim { opacity: .3; } .fchip.dim { opacity: .22; }
+.fchip .frole { position: absolute; left: 0; top: -7px; transform: translateX(-50%); font: 600 9px var(--font-mono); text-transform: uppercase; letter-spacing: .03em; background: var(--rc); color: #fff; border-radius: 3px; padding: 0 4px; white-space: nowrap; pointer-events: none; }
+.fchip .fdead { position: absolute; left: 14px; top: 34px; font: 700 11px system-ui; background: var(--t-hunts); color: #fff; border-radius: 8px; padding: 0 5px; pointer-events: none; }
+.fchip.ghost .pic { outline: 3px solid var(--t-hunts); outline-offset: 2px; }
+.ftrail { pointer-events: none; } .ftrail path { fill: none; stroke: var(--accent); stroke-width: 3; stroke-dasharray: 2 7; stroke-linecap: round; opacity: .85; }
+.ftrail circle { fill: var(--accent); } .ftrail text { fill: var(--accent-ink); font: 700 11px system-ui; text-anchor: middle; }
+.tag.fch { font-weight: 700; }
+li.fdeadrow b { color: var(--t-hunts); }
+.rel.gmem li select.sel.sm { min-height: 24px; padding: 1px 4px; font-size: 11.5px; flex: none; }
 .fcard.sel { outline: 3px solid var(--ink); outline-offset: 3px; }
 .fcard.drop, .fcard.src { outline: 3px dashed var(--accent); outline-offset: 3px; }
 .fcard.grab, .fchip.grab { z-index: 30; opacity: .85; pointer-events: none; }
@@ -597,6 +611,7 @@ dl.facts dt { color: var(--ink3); font-size: 12px; } dl.facts dd { margin: 0; mi
         <button data-act="dupBoard">Duplicate this board</button>
         <button data-act="newFlow">New flow board</button>
         <button data-act="gameBoard">Board: in the game now</button>
+        <button data-act="planBoard">Board: the story plan</button>
         <button data-act="flowToggle" id="flowToggleBtn">Make it a flow board</button>
         <hr>
         <button data-act="delBoard" class="danger">Delete this board</button>
@@ -609,6 +624,7 @@ dl.facts dt { color: var(--ink3); font-size: 12px; } dl.facts dd { margin: 0; mi
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2.6 2"><path d="M8 2.5c3.6 0 6 1.7 6 4s-2.4 4-6 4-6-1.7-6-4 2.4-4 6-4Z"/><path d="M5 10.2 4 14" stroke-dasharray="none"/></svg><span class="hide-phone">Lasso</span></button>
       <button class="btn" id="btnNote" title="Add a story-idea card (N)"><span class="hide-phone">+</span><span>Note</span></button>
       <div class="seg" id="flowSeg" hidden><button data-fdir="down">Down</button><button data-fdir="across">Across</button></div>
+      <button class="btn" id="btnFold" hidden>Fold all</button>
       <div class="seg" id="orgSeg"><button data-org="place">Places</button><button data-org="faction">Factions</button></div>
       <button class="btn" id="btnGweb" title="Only the places or factions, and the ties between them (W)">Group web</button>
       <button class="btn" id="btnGroupNode"><span class="hide-phone">+</span><span>Group</span></button>
