@@ -15464,7 +15464,7 @@ so its west door fits R6 only at wy -3 and its south door fits R9 only at wy -6.
   (`saturn`, in the middle of S's gate). After a change: `node docs/plans/world-zones/draw-space.js`, `node bake-space.js`, `node bake-dmt.js`.
 - **WHO**: bake-dmt.js `who(platform, dx, dz, race, face)` (checked: on the platform, off solid pieces, off the bridge mouths) + the same races in
   data.js `HQ_NPC_PLACES.site_prebuilt_cube_dmt`. The room says `crowdAll: true`: without it a room that is not on plots stands ONE of a race and
-  stops at the crowd cap (5 of 16 stood). THE DEMIURGE: N, before the altar, `boss: true, stay: true`, the Cosmic form.
+  stops at the crowd cap (5 of 16 stood). THE DEMIURGE: N, before the altar, `boss: true, stay: true`, the ARMOURED form since 11-28 (mondo: the Cube is "his home"; the Cosmic form is fought at Heaven's Gate on the break path).
 - **CHECKED (probe-fast)**: the door both ways (the inside to Saturn and back, `hq.interact()`); 17 bodies; a field fight on the Demiurge starts.
   **NOT**: the fight's camera and its arena on N; an online guest; the Mac's frame rate with 16 bodies.
 

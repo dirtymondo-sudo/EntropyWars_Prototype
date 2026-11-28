@@ -80081,7 +80081,7 @@ const DOOR_HQ = {
             props: [],
             agents: [],
             crowdAll: true,   // every placed resident stands, a race more than once too (three-renderer.js _hqCrowdLedger; the hotel floors' rule)
-            npcSpots: [{x:-8.75,z:5.25,y:7,face:200,race:'machine elves'},{x:8.75,z:5.25,y:7,face:160,race:'machine elves'},{x:1.75,z:-8.75,y:7,face:180,race:'orb of light'},{x:43.75,z:-5.25,y:10.5,face:270,race:'machine elves'},{x:47.25,z:5.25,y:10.5,face:250,race:'boltzmann brain'},{x:-47.25,z:1.75,y:3.5,face:90,race:'orb of light'},{x:-43.75,z:-1.75,y:3.5,face:100,race:'mantid'},{x:43.75,z:-43.75,y:12.25,face:200,race:'occulus'},{x:-50.75,z:-40.25,y:8.75,face:140,race:'occulus'},{x:-8.75,z:-36.75,y:14,face:170,race:'occulus'},{x:8.75,z:-36.75,y:14,face:190,race:'occulus'},{x:47.25,z:47.25,y:8.75,face:300,race:'shadow entity'},{x:40.25,z:50.75,y:8.75,face:270,race:'hollow'},{x:-50.75,z:43.75,y:5.25,face:60,race:'mantid'},{x:-40.25,z:50.75,y:5.25,face:30,race:'shadow entity'},{x:-1.75,z:-40.25,y:14,face:180,race:'demiurge',gender:'female',label:'THE DEMIURGE · BOSS',stay:true,boss:true}],
+            npcSpots: [{x:-8.75,z:5.25,y:7,face:200,race:'machine elves'},{x:8.75,z:5.25,y:7,face:160,race:'machine elves'},{x:1.75,z:-8.75,y:7,face:180,race:'orb of light'},{x:43.75,z:-5.25,y:10.5,face:270,race:'machine elves'},{x:47.25,z:5.25,y:10.5,face:250,race:'boltzmann brain'},{x:-47.25,z:1.75,y:3.5,face:90,race:'orb of light'},{x:-43.75,z:-1.75,y:3.5,face:100,race:'mantid'},{x:43.75,z:-43.75,y:12.25,face:200,race:'occulus'},{x:-50.75,z:-40.25,y:8.75,face:140,race:'occulus'},{x:-8.75,z:-36.75,y:14,face:170,race:'occulus'},{x:8.75,z:-36.75,y:14,face:190,race:'occulus'},{x:47.25,z:47.25,y:8.75,face:300,race:'shadow entity'},{x:40.25,z:50.75,y:8.75,face:270,race:'hollow'},{x:-50.75,z:43.75,y:5.25,face:60,race:'mantid'},{x:-40.25,z:50.75,y:5.25,face:30,race:'shadow entity'},{x:-1.75,z:-40.25,y:14,face:180,race:'demiurge',gender:'male',label:'THE DEMIURGE · BOSS',stay:true,boss:true}],
             onlineSpots: [],
             lines: [],
             spawn: {x:0,z:49,face:0},
@@ -105862,7 +105862,7 @@ const HQ_NPC_PLACES = {
     site_prebuilt_lookingglass_waiting: ['ghost m'],
     /* ── THE INSIDE OF THE BLACK CUBE (mondo 11-27: "occulus, floating brain, orb of light, machine elves ..., the hollow, the shadow entities, and the mantids";
        "the demiurge should be the boss of the dungeon"). The squares are bake-dmt.js's (its WHO LIVES HERE): change both together ── */
-    site_prebuilt_cube_dmt: ['occulus x4', 'boltzmann brain', 'orb of light x2', 'machine elves x3', 'hollow', 'shadow entity x2', 'mantid x2', 'demiurge f stay'],
+    site_prebuilt_cube_dmt: ['occulus x4', 'boltzmann brain', 'orb of light x2', 'machine elves x3', 'hollow', 'shadow entity x2', 'mantid x2', 'demiurge m stay'],
     /* ── OUTER SPACE (one room, four worlds: no route crosses from one world to the next) ── */
     site_prebuilt_moon_plots: ['astronaut @M:Lander >M,C', 'astronaut @M:Habitat stay', 'grey @F:Saucer >F,C x2', 'bligblog @F:Dig >F', 'reptilian @F:Bore >F', 'mantid @C:The Crater >C,F',
         'martian @Y:Face >Y,V x2', 'martian @V:The Canyon >V', 'astronaut @R:Rover Bay >R', 'grey @H >H', 'black goo @H >H', 'nordic m @G >G', 'nordic f @G >G', 'barbarella @G >G',
