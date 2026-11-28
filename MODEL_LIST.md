@@ -25,7 +25,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1380 |
+| Meshy AI | no | 1384 |
 | Meshy AI, reworked by Claude | no | 23 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 107 |
@@ -3569,6 +3569,22 @@ These rows draw mondo's car pack (GGBot low-poly cars, Assets/vehicles/, `_CAR_P
 | tarot | `Assets/fx/spell_props/Meshy_AI_tarot_card_realistic_0725071149_texture.glb` | Meshy AI | Meshy AI (mondo) |
 | tarot2 | `Assets/fx/spell_props/Meshy_AI_tarot_card_realistic_0725071340_texture.glb` | Meshy AI | Meshy AI (mondo) |
 | tarotDeck | `Assets/fx/spell_props/Meshy_AI_tarot_card_deck_real_0725070146_texture.glb` | Meshy AI | Meshy AI (mondo) |
+| tdBale (the trades) | `Assets/world/props/meshy/wishlist/hay_bale.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5; THE WISH LIST, mondo 2026-11-16; originals in project files meshy-wishlist/) |
+| tdBleach (the trades) | `Assets/fx/spell_props/trades/bleach_bottle.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE TRADES' spell props, spell polish thread 1, mondo's OK 2026-11-28): concept picture, then image to 3D (project files spell-polish/thread1/) |
+| tdBox (the trades) | `Assets/world/packs/pizzadoggy_psx_mega_pack/large_props/cardboard_box_2.glb` | Asset pack | PSX Mega Pack · Pizza Doggy · Pizza Doggy licence, NOT CC0 (no AI use of the assets, no redistributing them as standalone files) |
+| tdBucket (the trades) | `Assets/world/hq/models/Meshy_AI_a_yellow_mop_bucket_0903105455_texture.glb` | Meshy AI | Meshy AI (mondo) |
+| tdChest (the trades) | `Assets/world/props/meshy/tool_chest.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept -> image-to-3D) for the Disaster City interiors, Southside pass 2 (mondo 11-13 22:33: "make meshy versions of them"); claims list project files meshy/interior-claims.md |
+| tdClap (the trades) | `Assets/world/props/meshy/wishlist/clapperboard.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5; THE WISH LIST, mondo 2026-11-16; originals in project files meshy-wishlist/) |
+| tdContainer (the trades) | `Assets/world/packs/domi236_industrial/ind_container.glb` | Asset pack | PS1/PSX Industrial Pack #1 · domi236 (itch.io) · CC0 (each piece cut out in Blender by bake-pack-pieces.py ind_*; DOOR_HQ.catalogue ind_*, Disaster City) |
+| tdCorn (the trades) | `Assets/world/props/meshy/wishlist/corn_stalk.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5; THE WISH LIST, mondo 2026-11-16; originals in project files meshy-wishlist/) |
+| tdFork (the trades) | `Assets/world/props/meshy/wishlist/pitchfork.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5; THE WISH LIST, mondo 2026-11-16; originals in project files meshy-wishlist/) |
+| tdHorn (the trades) | `Assets/fx/spell_props/trades/air_horn.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE TRADES' spell props, spell polish thread 1, mondo's OK 2026-11-28): concept picture, then image to 3D (project files spell-polish/thread1/) |
+| tdOilCan (the trades) | `Assets/fx/spell_props/trades/oil_can.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE TRADES' spell props, spell polish thread 1, mondo's OK 2026-11-28): concept picture, then image to 3D (project files spell-polish/thread1/) |
+| tdRadio (the trades) | `Assets/world/props/meshy/field_radio.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept -> image-to-3d; Disaster City Civic interiors, mondo 2026-11-13 22:33; originals in project files disaster-city-civic/interiors2/meshy/) |
+| tdSemi (the trades) | `Assets/fx/spell_props/trades/semi_cab.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE TRADES' spell props, spell polish thread 1, mondo's OK 2026-11-28): concept picture, then image to 3D (project files spell-polish/thread1/) |
+| tdSign (the trades) | `Assets/world/hq/models/Meshy_AI_a_yellow_wet_floor_sign_0903105220_texture.glb` | Meshy AI | Meshy AI (mondo) |
+| tdStudioCam (the trades) | `Assets/world/props/meshy/studio_camera.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (Disaster City interiors, Hero Plaza second pass, mondo 2026-11-13: "make meshy versions of them"; claims in project files meshy/interior-claims.md) |
+| tdTire (the trades) | `Assets/world/props/meshy/tire_stack.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept -> image-to-3D) for the Disaster City interiors, Southside pass 2 (mondo 11-13 22:33: "make meshy versions of them"); claims list project files meshy/interior-claims.md |
 | teslaCoil | `Assets/world/props/meshy/Meshy_AI_tesla_coil_1027232038_texture.glb` | Meshy AI | Meshy AI (mondo) |
 | throwingKnife | `Assets/fx/spell_props/Meshy_AI_throwing_knife_1027232048_texture.glb` | Meshy AI | Meshy AI (mondo) |
 | tongs | `Assets/world/props/meshy/Meshy_AI_tongs_1027232138_texture.glb` | Meshy AI | Meshy AI (mondo) |
