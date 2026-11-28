@@ -23347,6 +23347,7 @@ const ThreeRenderer = (function () {
             A.add(src); B.add(srcB);
             B.rotation.y = Math.PI / 2;            // THE OPHAN rest: the second hoop side-on, crossing the first at a right angle
             E.scale.setScalar(1);   // the core eye is open at rest (the ophan's middle eyeball)
+            E.userData.eyePush = 0.13;   // _procRigEyeTrack sets the ball this far toward the viewer: the hoop edge-on through the middle never cuts it in half
             R.position.copy(c);
             R.add(A); R.add(B); R.add(E);
             par.add(R);
@@ -23612,6 +23613,7 @@ const ThreeRenderer = (function () {
         var gz = ud._occGaze ? Math.max(0, Math.min(1, ud._occGaze.scale.x)) : 0;
         if (gz > 0.001) { _procEyeV[0].normalize().lerp(_procEyeV[1], gz); if (_procEyeV[0].lengthSq() < 1e-8) _procEyeV[0].set(0, 0, 1); }
         ball.quaternion.setFromUnitVectors(_procEyeV[1], _procEyeV[0].normalize());
+        if (holder.userData && holder.userData.eyePush) ball.position.copy(_procEyeV[0]).multiplyScalar(holder.userData.eyePush);   // THE OPHAN: the eye sits out in front of the crossing
         /* THE LIVING EYE (the Occulus): the socket and its lids turn with the stare; the clip's look (ewOccLook: left, up, lids)
            turns the ball inside them and blinks */
         var sock = ud.eye.socket;
