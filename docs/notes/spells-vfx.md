@@ -5837,6 +5837,10 @@ The 22 spells of the Gladiator, Shogun, Centaur, Monk and Point Guard. Code: thr
   Beater: the shot drops clean through, the board's edge light strobes red), then lifts away.
 - PROOF: before / after strips + guest replays in project files `spell-polish/fighters/` (probe `playtest_fighters.js`: a paused page
   clock stepped 50 ms at a time, its own camera; `GUEST=1` replays only the relayed beats on a fresh board = what Player 2 sees).
+  WebGPU: the Playwright clock never presents a WebGPU frame (the screenshot times out), so `SLOW=0.1` drops it for the slowed
+  `performance.now` + frame hold (`EW_PROBE_HEADFUL=1 EW_PROBE_GL=webgpu QUERY='?ew_gpu=webgpu' SLOW=0.1 xvfb-run -a node playtest_fighters.js`);
+  marks are loose there (timers are not slowed). 11-28: Net Toss + Crowd Pleaser drew on WebGPU (bodies, clip, wreath, cog, sparks), 0 errors.
+  The probe re-confirms its map on a restart (a restart once dropped it onto a random map).
 ## THE SHOWBIZ AND VICE POLISH (2026-11-28, spell polish thread 3: Gambler, Hacker, Princess, Music Producer, 19 spells)
 mondo: "see which spells only use generic vfx+animations ... and bring them up to par with the rest of the spells with unique animations and
 fleshed out vfx", then "go for it ... dont make any code generated sounds". All 19 were "generic only" in the audit. No rule or number changed.
