@@ -117367,6 +117367,19 @@ const ThreeRenderer = (function () {
         var hMax = 0;
         slots.forEach(function (s) { var r = _cvResolveDef(s.race || 'door agent', s.gender || 'male', s.appearance); if (r && r.def) hMax = Math.max(hMax, (r.def.heightRatio || 1) * TR_HUMAN_M); });
         var spread = Math.max(1, hMax / 1.9);
+        /* THE TEAM'S FRAME (2026-11-28, mondo: "It should still zoom in if the units are smaller, i just dont want the room to change
+           sizes or the camera to zoom in and out constantly with the characters breaths or idles"): the camera's fit is worked out
+           ONCE here, when the team is set, from each member's height on file (heightRatio × 1.75 m, × TR_FIT_TOP for wings, halos
+           and poses) and its spot; nothing a member does afterwards (a breath, an idle, a pose, late gear) moves it. A smaller team
+           brings the camera closer, a bigger one sends it back, inside the room's one size. */
+        var fitH = 1.6, fitX = 0.8;
+        slots.forEach(function (s, i) {
+            var sp = spots[i]; if (!sp) return;
+            var r = _cvResolveDef(s.race || 'door agent', s.gender || 'male', s.appearance), h = Math.min(5, ((r && r.def && r.def.heightRatio) || 1) * TR_HUMAN_M);
+            fitH = Math.max(fitH, h * TR_FIT_TOP);
+            fitX = Math.max(fitX, Math.abs(sp[0] * spread) + h * TR_FIT_SIDE);
+        });
+        T.camFit = { h: Math.min(fitH, (T.ceilH || _trFixedH()) - 0.2), x: Math.min(fitX, TR_ROOM.w / 2 - 0.3) };
         slots.forEach(function (s, i) {
             var sp = spots[i]; if (!sp) return;
             var mem = _trAddMember(T, s, [sp[0] * spread, sp[1], sp[2]], tok);
@@ -117377,12 +117390,12 @@ const ThreeRenderer = (function () {
 
     /* the camera: level at chest height, pulled back until the tallest member fits the band between the page's title and
        its team bar (feet at 33 % of the height from the bottom, heads under 74 %) and every spot fits the width */
+    var TR_FIT_TOP = 1.3, TR_FIT_SIDE = 0.6;   // THE TEAM'S FRAME: a member's top / half width over its height on file (wings, halos, poses)
     function _trCameraTarget(T) {
         /* THE STILL ROOM (2026-11-28, mondo: "The camera keeps zooming in and out and the ceiling keeps raising and lowering with
-           the units idle animations"): the camera no longer reads the team. It frames the room's one ceiling height (the
-           tallest unit on the roster, poses included, under it) and the widest line-up, so it holds still on RANDOM, on a
-           team switch and through every idle. */
-        var R = TR_ROOM, hMax = Math.max(1.6, (T.ceilH || _trFixedH()) - (R.headroom || 0.6)), xMax = R.w / 2 - 0.3;   // THE WIDE ROOM: the whole floor between the side walls, whatever stands on it
+           the units idle animations"): the camera never reads what a member is doing, only the team's frame worked out once
+           when the team is set (THE TEAM'S FRAME, _trSetTeam), so it holds still through every breath, idle and pose. */
+        var R = TR_ROOM, F = T.camFit, hMax = F ? F.h : 1.6, xMax = F ? F.x : 0.8;   // THE TEAM'S FRAME: fixed per team in _trSetTeam
         var t = Math.tan((T.camera.fov * Math.PI / 180) / 2), tH = t * (T.camera.aspect || 1.6);
         var dist = Math.max((hMax * 1.06) / (0.82 * t), (xMax + 0.6) / Math.max(0.2, tH));
         dist = Math.min(18, Math.max(4, dist));   // THE WIDE ROOM: 18 m keeps the camera inside the room (front 16 m)
