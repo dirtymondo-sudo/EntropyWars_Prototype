@@ -84,7 +84,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     else if (act === 'nrSayCheese') { foeAt(0, cx + 2, cy); foeAt(1, cx + 1, cy - 2); foeAt(2, cx + 3, cy + 1); foes.slice(0, 3).forEach(f => { try { applyStatusPayload(f, { id: 'onCamera', duration: 2 }, '', pg); } catch (e) {} }); T = { tx: cx, ty: cy, mid: 1, self: true }; }
     else if (act === 'nrUnload') { foeAt(0, cx - 2, cy); T = { tx: cx, ty: cy, mid: -1, self: true }; }
     else if (act === 'nrBreakerBreaker') { put(pal, cx + 1, cy + 1); foeAt(0, cx + 4, cy); T = { tx: cx, ty: cy, mid: 0.5, self: true }; }
-    else if (act === 'nrJackknife') { foeAt(0, cx + 2, cy + 1); foeAt(1, cx + 3, cy - 1); T = { tx: cx + 4, ty: cy, mid: 2 }; }
+    else if (act === 'nrJackknife') { foeAt(0, cx + 2, cy + 1); foeAt(1, cx + 3, cy - 1); T = { tx: cx + 3, ty: cy, mid: 1.5 }; }
     else if (sp.kind === 'aoe') { foeAt(0, cx + 3, cy); foeAt(1, cx + 3, cy + 1); foeAt(2, cx + 2, cy - 1); T = { tx: cx + 3, ty: cy, mid: 1.5 }; }
     else if (sp.kind === 'line' || sp.kind === 'linePush') { foeAt(0, cx + 1, cy); foeAt(1, cx + 2, cy); T = { tx: cx + 1, ty: cy, mid: 1 }; }
     else { foeAt(0, cx + d, cy); T = { tx: cx + d, ty: cy, mid: d / 2 }; }
@@ -118,6 +118,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     let last = 0; for (const m of MARKS) { rows.push([act, m, await shot(act + '_' + m, (m - last) / SLOW)]); last = m; }
     await sleep(3500 / Math.max(SLOW, 0.25));
     console.log('LOG', act, JSON.stringify(await page.evaluate((n) => GAME.state.logEntries.slice(n).map(e => String(e.text || e.msg || e).replace(/<[^>]+>/g, '').slice(0, 110)), L0)).slice(0, 700));
+    try { console.log('DBG', JSON.stringify(await page.evaluate(() => window.__tdDbg && window.__tdDbg()))); } catch (e) {}
   }
   fs.writeFileSync(`${OUT}/${TAG}.json`, JSON.stringify(rows, null, 1));
   await browser.close();

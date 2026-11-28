@@ -440,6 +440,8 @@ for (const m of wpn.matchAll(/^\s+(\w+):\s*\{[^}]*?\b(file|url):\s*'([^']+)'/gm)
 const decor = block(R3, 'var _HQ_DECOR_GLB = {');
 for (const m of decor.matchAll(/(\w+):\s*'([^']+\.glb)'/g)) add('decor', m[1], CDN + 'Assets/decor/' + m[2]);
 for (const m of VFX.matchAll(/_WPN_MODELS\.(\w+) = \{ url: _DECOR_BASE \+ '([^']+)'/g)) add('spell', m[1], CDN + 'Assets/decor/' + m[2]);
+// THE TRADES (2026-11-28): the five trades' spell props, registered only when one of them is in the fight (_TD_PROPS)
+for (const m of block(VFX, 'var _TD_PROPS = {').matchAll(/(\w+):\s*'([^']+\.glb)'/g)) add('spell', m[1] + ' (the trades)', CDN + 'Assets/' + m[2]);
 // THE PROPS IN THE HAND + THE GEAR ON THE BODY (2026-11-03, PR #827): the Meshy pieces #47-72 on R2 Assets/props/
 const heldP = (VFX.match(/var P = \{([\s\S]*?)\};/) || [, ''])[1];
 for (const m of heldP.matchAll(/(\w+):\s*\['([^']+\.glb)'/g)) add('spell', m[1] + ' (held in the hand)', CDN + 'Assets/props/' + m[2]);

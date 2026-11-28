@@ -73732,6 +73732,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         tdFork: 'world/props/meshy/wishlist/pitchfork.glb', tdBale: 'world/props/meshy/wishlist/hay_bale.glb', tdCorn: 'world/props/meshy/wishlist/corn_stalk.glb',
         tdClap: 'world/props/meshy/wishlist/clapperboard.glb', tdStudioCam: 'world/props/meshy/studio_camera.glb'
     };
+    var _TD_GAIN = { tdSemi: 2.1, tdOilCan: 1.5, tdHorn: 1.35, tdTire: 1.6, tdRadio: 1.4 };   // Meshy bakes that come out dark: lifted (the stage's grade crushes them to black)
     var _TD_PACK = { tdContainer: 1, tdBox: 1 };   // pack files: their own flat materials, no matte bake
     var _TD_KIT = {
         mechanic: { props: ['wrench', 'tdTire', 'tdChest', 'tdOilCan'], spells: ['nrWrenchThrow', 'nrOilChange', 'nrLaborFee', 'nrPatchJob', 'nrJuryRig'] },
@@ -73765,6 +73766,12 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             for (var k in pm) { var L = pm[k]; if (Array.isArray(L)) for (i = 0; i < L.length; i++) if (L[i] && _TD_KIT[L[i].race]) _tdNeed(L[i].race); }
         } catch (e) {}
     }
+    /* THE BODY'S MEASURE: a room's square is 3.5 m and a body is half of it, so what is held, worn or thrown is sized by the body
+       (one unit = the unit's own height, ~1.7 m by the renderer's metre), never by the square */
+    function _tdBs(uid, x, y) {
+        var k = 0; try { var id = uid != null ? uid : _sigUnitIdAt(x, y); if (id != null && typeof ThreeRenderer !== 'undefined' && ThreeRenderer.unitPropMetre) k = ThreeRenderer.unitPropMetre(id) * 1.7; } catch (e) { k = 0; }
+        return k > 1 ? k : (_cfg().tileSize || 128) * 0.5;
+    }
     /* a clone `size` across its longest side (o.fit 'h': tall), centred (o.foot: standing on y 0), faded out; null while it streams */
     function _tdProp(key, size, o) {
         o = o || {};
@@ -73773,6 +73780,11 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var k = B.s;
         if (o.fit === 'h') { k = size / (e.size.y || 1); B.model.scale.setScalar(k); B.model.position.set(-e.center.x * k, -e.center.y * k, -e.center.z * k); }
         if (o.foot) B.model.position.y += e.size.y * k * 0.5;
+        /* its own paint, not the stage's light: off the unit's hand a lit Meshy bake stands near black in the effects' scene */
+        var mats = [];
+        B.model.traverse(function (n) { if (!n.isMesh) return; var src = [].concat(n.material)[0], m = _finBasic(src && src.map ? 0xf0f0f0 : (src && src.color ? src.color.getHex() : 0xffffff), { map: src && src.map, side: THREE.DoubleSide, opacity: 0 }); if (_TD_GAIN[key]) m.color.setRGB(_TD_GAIN[key], _TD_GAIN[key], _TD_GAIN[key]); n.material = m; mats.push(m); });
+        for (var i = 0; i < B.mats.length; i++) { try { B.mats[i].dispose(); } catch (x) {} }
+        B.mats = mats; B.fade = function (f) { for (var j = 0; j < mats.length; j++) mats[j].opacity = f; };
         B.w = e.size.x * k; B.h = e.size.y * k; B.d = e.size.z * k; B.fade(0);
         return B;
     }
@@ -73991,7 +74003,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     function _tdWrench(size) { var B = _tdProp('wrench', size); if (!B) return null; var H = new THREE.Group(); B.g.rotation.y = Math.PI / 2; H.add(B.g); B.fade(1); return { H: H, B: B }; }
     function _tdWrenchFly(p) {
         if (p.sx == null || p.tx == null || (!_pzSeen(p.sx, p.sy) && !_pzSeen(p.tx, p.ty))) return;
-        var ts0 = _cfg().tileSize || 128, hold = p.holdMs || 700, fly = Math.max(180, Math.min(300, hold - 80));
+        var ts0 = _tdBs(p.uid, p.sx, p.sy), hold = p.holdMs || 700, fly = Math.max(180, Math.min(300, hold - 80));
         _fxDelay(function () {
             if (_suppressed()) return;
             try { var hl = _heldLive[p.uid]; if (hl && hl.spellId === 'nrWrenchThrow') hl.hideAt = performance.now() - hl.t0; } catch (e) {}
@@ -74002,7 +74014,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     }
     _PZ_SIGS.nrWrenchThrow = function (p) {
         if (_tdGone(p)) return;
-        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, ln = _tdLine(F, p);
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = _tdBs(null, p.tx, p.ty), ln = _tdLine(F, p);
         var W = _tdWrench(ts * 0.5); if (W) { F.g.add(W.H); }
         var star = _pzSpr(C[0], ts * 0.9, F.g, _pzCameraFlashTex()); star.position.y = ts * 0.7;
         var nuts = _tdBits(F, 9, _tdNutTex(), [0xffffff, _TD.steel], { size: 0.11, r: 0.8, up: 0.9, y0: 0.7, spread: 50, ms: 800, fall: true });
@@ -74021,29 +74033,29 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     /* OIL CHANGE: the can tips over the ally and pours gold (the windup); the old black oil runs out at the feet, a clean sheen climbs */
     function _tdOilPour(p) {
         if (_tdGone(p)) return;
-        var F = _nrvFrame(p.tx, p.ty), ts = F.ts, hold = p.holdMs || 700, cd = _nbCamDir(F), total = hold + 700;
-        var piv = new THREE.Group(); piv.position.set(cd.z * ts * 0.34, ts * 1.42, -cd.x * ts * 0.34); piv.rotation.y = Math.atan2(cd.x, cd.z); F.g.add(piv);
-        var can = _tdProp('tdOilCan', ts * 0.46); if (can) piv.add(can.g);
+        var F = _nrvFrame(p.tx, p.ty), ts = _tdBs(null, p.tx, p.ty), hold = p.holdMs || 700, cd = _nbCamDir(F), total = hold + 700;
+        var piv = new THREE.Group(); piv.position.set(0, ts * 1.22, 0); piv.rotation.y = Math.atan2(cd.x, cd.z); F.g.add(piv);
+        var can = _tdProp('tdOilCan', ts * 0.32); if (can) { can.g.position.x = ts * 0.16; piv.add(can.g); }
         var stream = _tdCard(F.g, _tdStreamTex(), ts * 0.07, ts * 0.9, { color: _TD.oilGold }); stream.position.set(0, ts * 0.95, 0); stream.rotation.y = piv.rotation.y;
         var glint = _pzSpr(_TD.oilGold, ts * 0.3, F.g); glint.position.y = ts * 0.52;
         return _sigRunOwned(F.g, total, function (el) {
             var tip = _sigEaseOutCubic(_sigClamp01((el - 80) / 260)), pour = _pzEnv(el, 300, 420, hold + 200, hold + 420);
-            if (can) { can.fade(_pzEnv(el, 0, 120, total - 260, total)); piv.rotation.z = -1.25 * tip + 1.0 * _sigClamp01((el - hold - 260) / 300); }
+            if (can) { can.fade(_pzEnv(el, 0, 120, total - 260, total)); piv.rotation.z = 1.1 * tip - 0.9 * _sigClamp01((el - hold - 260) / 300); }
             stream.material.opacity = 0.9 * pour; stream.material.map.offset.y = el * 0.004; stream.material.map.wrapT = THREE.RepeatWrapping; stream.scale.y = ts * 0.9 * Math.max(0.05, _sigClamp01((el - 300) / 160));
-            stream.position.y = ts * 1.4 - stream.scale.y * 0.5;
+            stream.position.y = ts * 1.2 - stream.scale.y * 0.5;
             glint.material.opacity = 0.7 * pour * (0.6 + 0.4 * Math.sin(el * 0.03));
         });
     }
     _PZ_SIGS.nrOilChange = function (p) {
         if (_tdGone(p)) return;
-        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts;
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = _tdBs(null, p.tx, p.ty);
         var old = _tdFloor(F, _tdOilTex(), ts * 0.2, ts * 0.2);
         var sheen = []; for (var i = 0; i < 3; i++) { var r = _tdFloor(F, _tdRingTex(), ts * 0.8, ts * 0.8, { color: i === 1 ? C[0] : _TD.oilGold, add: true, order: 158 }); sheen.push(r); }
         var drops = _tdBits(F, 8, _sigGlowTex(), [_TD.oilGold, 0xfff0b8], { size: 0.07, r: 0.35, up: 0.9, y0: 0.2, spread: 260, ms: 700 });
         return _sigRunOwned(F.g, 1500, function (el) {
             var vis = _pzEnv(el, 0, 60, 1100, 1500);
             var grow = _sigEaseOutCubic(_sigClamp01(el / 320)), drain = _sigClamp01((el - 620) / 620);
-            old.scale.setScalar(ts * (0.2 + 0.95 * grow) * (1 - 0.85 * drain)); old.material.opacity = 0.95 * _pzEnv(el, 0, 80, 1050, 1300);
+            old.scale.setScalar(ts * (0.15 + 0.6 * grow) * (1 - 0.85 * drain)); old.material.opacity = 0.95 * _pzEnv(el, 0, 80, 1050, 1300);
             for (var j = 0; j < 3; j++) { var t = _sigClamp01((el - 120 - j * 170) / 620); sheen[j].position.y = ts * (0.08 + 1.05 * t); sheen[j].scale.setScalar(ts * (0.85 - 0.25 * t)); sheen[j].material.opacity = 0.75 * Math.sin(t * Math.PI); sheen[j].rotation.z = el * 0.002 * (j % 2 ? 1 : -1); }
             drops(el, vis);
         });
@@ -74051,7 +74063,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     /* LABOR FEE: the invoice comes up in front of them, stamped; their mana and a few bills go to his pocket */
     _PZ_SIGS.nrLaborFee = function (p) {
         if (_tdGone(p)) return;
-        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, ln = _tdLine(F, p), cd = _nbCamDir(F);
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = _tdBs(null, p.tx, p.ty), ln = _tdLine(F, p), cd = _nbCamDir(F);
         var bill = _pzSprN(0xffffff, ts * 0.5, _tdBillTex(), F.g); bill.position.set(cd.x * ts * 0.3 + cd.z * ts * 0.28, ts * 0.95, cd.z * ts * 0.3 - cd.x * ts * 0.28);
         var stamp = _pzSprN(0xffffff, ts * 0.3, _tdStampTex(), F.g); stamp.position.copy(bill.position); stamp.position.y -= ts * 0.06; stamp.renderOrder = 162;
         var flow = [];
@@ -74074,7 +74086,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     /* PATCH JOB: duct tape winds round the ally, his Parts are slapped on as plates, a rim in the side's colour */
     _PZ_SIGS.nrPatchJob = function (p) {
         if (_tdGone(p)) return;
-        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, ln = _tdLine(F, p), tapes = [], plates = [], i;
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = _tdBs(null, p.tx, p.ty), ln = _tdLine(F, p), tapes = [], plates = [], i;
         for (i = 0; i < 3; i++) {
             var tex = _tdTapeTex(); tex.wrapS = THREE.RepeatWrapping;
             var geo = new THREE.CylinderGeometry(ts * 0.27, ts * 0.27, ts * 0.085, 28, 1, true);
@@ -74104,7 +74116,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     /* JURY RIG: the scrap flies to the square (the windup); weld flashes and sparks as he bolts it together */
     function _tdScrapFly(p) {
         if (p.sx == null || p.tx == null || (!_pzSeen(p.sx, p.sy) && !_pzSeen(p.tx, p.ty))) return;
-        var ts0 = _cfg().tileSize || 128, hold = p.holdMs || 700;
+        var ts0 = _tdBs(p.uid, p.sx, p.sy), hold = p.holdMs || 700;
         ['tdTire', 'tdChest', 'wrench'].forEach(function (k, i) {
             var fly = 330 + i * 30;
             _fxDelay(function () {
@@ -74115,7 +74127,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     }
     _PZ_SIGS.nrJuryRig = function (p) {
         if (_tdGone(p)) return;
-        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, welds = [];
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = _tdBs(p.uid, p.sx, p.sy), welds = [];
         for (var i = 0; i < 4; i++) { var s = _pzSpr(i % 2 ? 0x9fdcff : 0xffffff, ts * 0.55, F.g, _pzCameraFlashTex()); s.position.set(rn(-0.3, 0.3) * ts, rn(0.2, 0.7) * ts, rn(-0.3, 0.3) * ts); welds.push({ s: s, d: 60 + i * 190, lit: false }); }
         var nuts = _tdBits(F, 7, _tdNutTex(), [0xffffff], { size: 0.1, r: 0.7, up: 0.8, y0: 0.4, spread: 500, ms: 700, fall: true });
         _capPuff(p.tx, p.ty, 'dust-puff', 8, { h: 0.05, r: 0.5, out: 70, vz0: 10, vz1: 40, tint: 0x9a8f80, s0: 14, s1: 26, ml0: 500, ml1: 800 });
@@ -74133,11 +74145,11 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     /* MOP SWING: a wet arc at shin height, the splash on the shins, suds, the puddle spreads where they stood */
     _PZ_SIGS.nrMopSwing = function (p) {
         if (_tdGone(p)) return;
-        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, ln = _tdLine(F, p);
-        var piv = new THREE.Group(); piv.position.set(ln.a.x, ts * 0.22, ln.a.z); F.g.add(piv);
-        var arc = _tdCard(piv, _tdSwooshTex(), ts * 1.5, ts * 0.75); arc.rotation.x = -Math.PI / 2; arc.position.set(0, 0, ts * 0.85);
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, bs = _tdBs(p.uid, p.sx, p.sy), ln = _tdLine(F, p);
+        var piv = new THREE.Group(); piv.position.set(ln.a.x, bs * 0.25, ln.a.z); F.g.add(piv);
+        var arc = _tdCard(piv, _tdSwooshTex(), ts * 1.0, ts * 0.5); arc.rotation.x = -Math.PI / 2; arc.position.set(0, 0, ts * 0.6);
         var puddle = _tdFloor(F, _tdWaterTex(), ts * 0.2, ts * 0.2);
-        var suds = _tdBits(F, 12, _tdBubbleTex(), [0xffffff], { size: 0.12, r: 0.6, up: 0.8, y0: 0.2, spread: 160, ms: 1000 });
+        var suds = _tdBits(F, 12, _tdBubbleTex(), [0xffffff], { size: 0.07, r: 0.45, up: 0.4, y0: 0.1, spread: 160, ms: 1000 });
         _capPuff(p.tx, p.ty, 'water-splash', 10, { h: 0.2, r: 0.3, out: 120, vz0: 60, vz1: 200, gravity: 480, tint: _TD.water, s0: 8, s1: 16, ml0: 320, ml1: 600 });
         _sigShockRing3D(p.tx, p.ty, { color: C[0], r0: ts * 0.15, r1: ts * 0.7, ms: 320, opacity: 0.5 });
         try { _sigShake('light'); } catch (e) {}
@@ -74151,7 +74163,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     /* BLEACH: the jug arcs over (the windup); it bursts white, the wash runs down the body, their buffs come off as colours that go pale */
     function _tdJugFly(p) {
         if (p.sx == null || p.tx == null || (!_pzSeen(p.sx, p.sy) && !_pzSeen(p.tx, p.ty))) return;
-        var ts0 = _cfg().tileSize || 128, hold = p.holdMs || 700, fly = Math.max(240, Math.min(460, hold - 80));
+        var ts0 = _tdBs(p.uid, p.sx, p.sy), hold = p.holdMs || 700, fly = Math.max(240, Math.min(460, hold - 80));
         _fxDelay(function () {
             if (_suppressed()) return; var B = _tdProp('tdBleach', ts0 * 0.42); if (!B) return; B.fade(1);
             _pzFly(p.sx, p.sy, p.tx, p.ty, B.g, { ms: fly, arc: 0.5, h0: ts0 * 0.9, h1: ts0 * 1.0, hideOnLand: true, face: false, spin: function (el, o) { o.rotation.z = -el * 0.014; },
@@ -74160,13 +74172,13 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     }
     _PZ_SIGS.nrBleach = function (p) {
         if (_tdGone(p)) return;
-        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, cols = [0xff5a5a, 0xffb03a, 0xffe83a, 0x5ae06a, 0x4aa8ff, 0xb46aff], motes = [], i;
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = _tdBs(null, p.tx, p.ty), cols = [0xff5a5a, 0xffb03a, 0xffe83a, 0x5ae06a, 0x4aa8ff, 0xb46aff], motes = [], i;
         var tex = _tdStreamTex(), wash = [];
         for (i = 0; i < 6; i++) { var a = i / 6 * 6.283, w = _tdCard(F.g, tex, ts * 0.2, ts * 1.0, { color: _TD.bleach }); w.position.set(Math.cos(a) * ts * 0.26, ts * 0.6, Math.sin(a) * ts * 0.26); w.rotation.y = -a + Math.PI / 2; wash.push(w); }
         for (i = 0; i < 10; i++) { var s = _pzSprN(cols[i % 6], ts * 0.13, _sigGlowTex(), F.g); motes.push({ s: s, a: rn(0, 6.28), r: rn(0.15, 0.4) * ts, d: 140 + i * 45, c: new THREE.Color(cols[i % 6]) }); }
         var splat = _tdFloor(F, _tdWaterTex(), ts * 0.3, ts * 0.3, { color: _TD.bleach });
         _capPuff(p.tx, p.ty, 'water-splash', 14, { h: 0.95, r: 0.25, out: 140, vz0: -40, vz1: 160, gravity: 520, tint: 0xffffff, s0: 9, s1: 18, ml0: 320, ml1: 620 });
-        _capPuff(p.tx, p.ty, 'poison-mist', 7, { h: 0.3, r: 0.4, out: 20, vz0: 30, vz1: 70, tint: _TD.chlor, s0: 22, s1: 40, ml0: 900, ml1: 1400, op: 0.5 });
+        _capPuff(p.tx, p.ty, 'poison-mist', 4, { h: 0.15, r: 0.25, out: 14, vz0: 20, vz1: 50, tint: _TD.chlor, s0: 10, s1: 18, ml0: 700, ml1: 1100, op: 0.4 });
         _sigShockRing3D(p.tx, p.ty, { color: C[0], r0: ts * 0.15, r1: ts * 0.75, ms: 340, opacity: 0.5 });
         var white = new THREE.Color(0xffffff);
         return _sigRunOwned(F.g, 1700, function (el) {
@@ -74179,9 +74191,9 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     function _tdTapeSquare(F, half, o) {
         var ts = F.ts, runs = [], tex = _tdHazardTex(); tex.wrapS = THREE.RepeatWrapping;
         for (var i = 0; i < 4; i++) {
-            var m = _tdCard(F.g, tex, half * 2, ts * 0.1); m.material.map = tex;
+            var m = _tdCard(F.g, tex, half * 2, ts * 0.05); m.material.map = tex;
             var along = i % 2 === 0, sgn = i < 2 ? 1 : -1;
-            m.position.set(along ? 0 : sgn * half, ts * (o && o.y != null ? o.y : 0.3), along ? sgn * half : 0); m.rotation.y = along ? 0 : Math.PI / 2; runs.push(m);
+            m.position.set(along ? 0 : sgn * half, ts * (o && o.y != null ? o.y : 0.14), along ? sgn * half : 0); m.rotation.y = along ? 0 : Math.PI / 2; runs.push(m);
         }
         return function (el, t0, t1) { for (var j = 0; j < 4; j++) { var k = _sigEaseOutCubic(_sigClamp01((el - t0 - j * 70) / 260)); runs[j].scale.x = Math.max(0.001, half * 2 * k); runs[j].material.opacity = el < t0 + j * 70 ? 0 : _pzEnv(el, t0, t0 + 60, t1 - 300, t1); } };
     }
@@ -74189,8 +74201,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     _PZ_SIGS.nrWetFloorSign = function (p) {
         if (_tdGone(p)) return;
         var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts;
-        var water = _tdFloor(F, _tdWaterTex(), ts * 0.4, ts * 0.4), tape = _tdTapeSquare(F, ts * 1.5, { y: 0.28 });
-        var suds = _tdBits(F, 10, _tdBubbleTex(), [0xffffff], { size: 0.1, r: 1.3, up: 0.5, y0: 0.08, spread: 500, ms: 900 });
+        var water = _tdFloor(F, _tdWaterTex(), ts * 0.4, ts * 0.4), tape = _tdTapeSquare(F, ts * 1.5, { y: 0.13 });
+        var suds = _tdBits(F, 10, _tdBubbleTex(), [0xffffff], { size: 0.07, r: 1.3, up: 0.3, y0: 0.08, spread: 500, ms: 900 });
         _capPuff(p.tx, p.ty, 'water-splash', 8, { h: 0.1, r: 0.5, out: 110, vz0: 40, vz1: 130, gravity: 420, tint: _TD.water, s0: 7, s1: 14, ml0: 300, ml1: 560 });
         _sigShockRing3D(p.tx, p.ty, { color: C[0], r0: ts * 0.2, r1: ts * 1.5, ms: 460, opacity: 0.45 });
         return _sigRunOwned(F.g, 2100, function (el) {
@@ -74201,20 +74213,20 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     /* MOP UP: the bucket beside him, a ring of suds runs out over the mess, bubbles rise, the grime goes into the bucket, glints */
     _PZ_SIGS.nrMopUp = function (p) {
         if (_tdGone(p)) return;
-        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, cr = _camRightBoardDir(), bx = cr.x * ts * 0.62, bz = cr.y * ts * 0.62, R = ts * 2.5;
-        var bucket = _tdStand(F, _tdProp('tdBucket', ts * 0.5, { fit: 'h', foot: true }), bx, bz, 0, 1900, 0.5);
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, bs = _tdBs(p.uid, p.sx, p.sy), cr = _camRightBoardDir(), bx = cr.x * bs * 0.7, bz = cr.y * bs * 0.7, R = ts * 2.5;
+        var bucket = _tdStand(F, _tdProp('tdBucket', bs * 0.42, { fit: 'h', foot: true }), bx, bz, 0, 1900, 0.5);
         var ring = _tdFloor(F, _tdFoamRingTex(), ts, ts, { order: 158 }), ring2 = _tdFloor(F, _tdFoamRingTex(), ts, ts, { order: 158 });
         var bub = [], grime = [], i;
-        for (i = 0; i < 18; i++) { var s = _pzSprN(0xffffff, ts * rn(0.1, 0.18), _tdBubbleTex(), F.g), a = rn(0, 6.28), r = Math.sqrt(Math.random()) * R; bub.push({ s: s, x: Math.cos(a) * r, z: Math.sin(a) * r, d: 150 + r / R * 520 + rn(0, 120), up: rn(0.5, 1.1) }); }
-        for (i = 0; i < 12; i++) { var q = _pzSprN(i % 2 ? 0x3a3024 : 0x55603a, ts * 0.14, _sigGlowTex(), F.g), a2 = rn(0, 6.28), r2 = rn(0.5, 1) * R; grime.push({ s: q, x: Math.cos(a2) * r2, z: Math.sin(a2) * r2, d: 420 + i * 45 }); }
-        var glints = []; for (i = 0; i < 6; i++) { var gs = _pzSpr(i % 2 ? C[0] : 0xffffff, ts * 0.42, F.g, _pzCameraFlashTex()), a3 = i / 6 * 6.283 + 0.4; gs.position.set(Math.cos(a3) * R * 0.62, ts * 0.12, Math.sin(a3) * R * 0.62); glints.push(gs); }
+        for (i = 0; i < 18; i++) { var s = _pzSprN(0xffffff, ts * rn(0.05, 0.1), _tdBubbleTex(), F.g), a = rn(0, 6.28), r = Math.sqrt(Math.random()) * R; bub.push({ s: s, x: Math.cos(a) * r, z: Math.sin(a) * r, d: 150 + r / R * 520 + rn(0, 120), up: rn(0.5, 1.1) }); }
+        for (i = 0; i < 12; i++) { var q = _pzSprN(i % 2 ? 0x3a3024 : 0x55603a, ts * 0.09, _sigGlowTex(), F.g), a2 = rn(0, 6.28), r2 = rn(0.5, 1) * R; grime.push({ s: q, x: Math.cos(a2) * r2, z: Math.sin(a2) * r2, d: 420 + i * 45 }); }
+        var glints = []; for (i = 0; i < 6; i++) { var gs = _pzSpr(i % 2 ? C[0] : 0xffffff, ts * 0.3, F.g, _pzCameraFlashTex()), a3 = i / 6 * 6.283 + 0.4; gs.position.set(Math.cos(a3) * R * 0.62, ts * 0.08, Math.sin(a3) * R * 0.62); glints.push(gs); }
         return _sigRunOwned(F.g, 2000, function (el) {
             bucket(el);
             var t = _sigClamp01(el / 650), t2 = _sigClamp01((el - 160) / 650);
             ring.scale.setScalar(Math.max(1, R * 2.1 * _sigEaseOutCubic(t))); ring.material.opacity = 0.9 * (1 - t * t); ring.rotation.z = el * 0.001;
             ring2.scale.setScalar(Math.max(1, R * 2.1 * _sigEaseOutCubic(t2))); ring2.material.opacity = el < 160 ? 0 : 0.7 * (1 - t2 * t2);
-            for (var j = 0; j < bub.length; j++) { var B = bub[j], k = _sigClamp01((el - B.d) / 900); B.s.position.set(B.x + Math.sin(el * 0.004 + j) * ts * 0.04, ts * (0.1 + B.up * k), B.z); B.s.material.opacity = el < B.d ? 0 : 0.95 * (k < 0.85 ? 1 : (1 - k) / 0.15); }
-            for (j = 0; j < grime.length; j++) { var G = grime[j], e = _sigClamp01((el - G.d) / 520), ee = e * e; G.s.position.set(G.x + (bx - G.x) * ee, ts * (0.12 + 0.55 * Math.sin(e * Math.PI)), G.z + (bz - G.z) * ee); G.s.material.opacity = el < G.d ? 0 : 0.85 * (1 - ee); }
+            for (var j = 0; j < bub.length; j++) { var B = bub[j], k = _sigClamp01((el - B.d) / 900); B.s.position.set(B.x + Math.sin(el * 0.004 + j) * ts * 0.04, ts * (0.05 + B.up * 0.5 * k), B.z); B.s.material.opacity = el < B.d ? 0 : 0.95 * (k < 0.85 ? 1 : (1 - k) / 0.15); }
+            for (j = 0; j < grime.length; j++) { var G = grime[j], e = _sigClamp01((el - G.d) / 520), ee = e * e; G.s.position.set(G.x + (bx - G.x) * ee, ts * (0.06 + 0.3 * Math.sin(e * Math.PI)), G.z + (bz - G.z) * ee); G.s.material.opacity = el < G.d ? 0 : 0.85 * (1 - ee); }
             for (j = 0; j < glints.length; j++) { var d0 = 900 + j * 90; glints[j].material.opacity = 0.9 * _pzEnv(el, d0, d0 + 60, d0 + 120, d0 + 380); glints[j].material.rotation = el * 0.002; }
         });
     };
@@ -74222,7 +74234,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
        a sign stands up on each corner, tape round the lot */
     function _tdBucketFly(p) {
         if (p.sx == null || p.tx == null || (!_pzSeen(p.sx, p.sy) && !_pzSeen(p.tx, p.ty))) return;
-        var ts0 = _cfg().tileSize || 128, hold = p.holdMs || 700, fly = Math.max(260, Math.min(520, hold - 80));
+        var ts0 = _tdBs(p.uid, p.sx, p.sy), hold = p.holdMs || 700, fly = Math.max(260, Math.min(520, hold - 80));
         _fxDelay(function () {
             if (_suppressed()) return; var B = _tdProp('tdBucket', ts0 * 0.55); if (!B) return; B.fade(1);
             _pzFly(p.sx, p.sy, p.tx, p.ty, B.g, { ms: fly, arc: 0.7, h0: ts0 * 0.9, h1: ts0 * 0.3, hideOnLand: true, face: false, spin: function (el, o) { o.rotation.x = el * 0.012; },
@@ -74231,12 +74243,12 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     }
     _PZ_SIGS.nrCleanupAisle4 = function (p) {
         if (_tdGone(p)) return;
-        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, i, signs = [];
-        var bucket = _tdProp('tdBucket', ts * 0.55); if (bucket) { bucket.g.position.set(0, ts * 0.24, 0); bucket.g.rotation.z = 1.45; F.g.add(bucket.g); }
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, bs = _tdBs(p.uid, p.sx, p.sy), i, signs = [];
+        var bucket = _tdProp('tdBucket', bs * 0.5); if (bucket) { bucket.g.position.set(0, bs * 0.2, 0); bucket.g.rotation.z = 1.45; F.g.add(bucket.g); }
         var water = _tdFloor(F, _tdWaterTex(), ts * 0.5, ts * 0.5), wave = _tdFloor(F, _tdFoamRingTex(), ts, ts, { order: 158 }), wave2 = _tdFloor(F, _tdFoamRingTex(), ts, ts, { order: 158, color: C[0] });
-        var tape = _tdTapeSquare(F, ts * 1.5, { y: 0.3 });
-        for (i = 0; i < 4; i++) signs.push(_tdStand(F, _tdProp('tdSign', ts * 0.6, { fit: 'h', foot: true }), (i % 2 ? 1 : -1) * ts * 1.5, (i < 2 ? 1 : -1) * ts * 1.5, 320 + i * 70, 2300, i * 1.57));
-        var suds = _tdBits(F, 22, _tdBubbleTex(), [0xffffff, 0xe4f4ff], { size: 0.16, r: 1.5, up: 1.3, y0: 0.15, spread: 380, ms: 1200 });
+        var tape = _tdTapeSquare(F, ts * 1.5, { y: 0.13 });
+        for (i = 0; i < 4; i++) signs.push(_tdStand(F, _tdProp('tdSign', bs * 0.42, { fit: 'h', foot: true }), (i % 2 ? 1 : -1) * ts * 1.5, (i < 2 ? 1 : -1) * ts * 1.5, 320 + i * 70, 2300, i * 1.57));
+        var suds = _tdBits(F, 22, _tdBubbleTex(), [0xffffff, 0xe4f4ff], { size: 0.09, r: 1.5, up: 0.6, y0: 0.08, spread: 380, ms: 1200 });
         for (i = 0; i < 9; i++) { var dx = i % 3 - 1, dy = ((i / 3) | 0) - 1; (function (dx, dy, d) { _fxDelay(function () { if (_suppressed() || !_pzSeen(p.tx + dx, p.ty + dy)) return; _capPuff(p.tx + dx, p.ty + dy, 'water-splash', 7, { h: 0.1, r: 0.3, out: 90, vz0: 120, vz1: 300, gravity: 620, tint: _TD.water, s0: 9, s1: 18, ml0: 380, ml1: 700 }); }, d); })(dx, dy, 60 + (Math.abs(dx) + Math.abs(dy)) * 110); }
         try { _sigShake('normal'); } catch (e) {}
         return _sigRunOwned(F.g, 2400, function (el) {
@@ -74258,7 +74270,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     /* AIR HORN: the chrome twin horn over his shoulder (the windup); the blast goes down the line as walls of sound, dust before it */
     function _tdHornUp(p) {
         if (p.sx == null || !_pzSeen(p.sx, p.sy)) return;
-        var F = _nrvFrame(p.sx, p.sy), ts = F.ts, hold = p.holdMs || 700, total = hold + 700;
+        var F = _nrvFrame(p.sx, p.sy), ts = _tdBs(p.uid, p.sx, p.sy), hold = p.holdMs || 700, total = hold + 700;
         var w = _worldPos(p.tx, p.ty), yaw = Math.atan2(w.x - F.wp.x, w.z - F.wp.z), cr = { x: Math.cos(yaw), z: -Math.sin(yaw) };
         var H = _tdProp('tdHorn', ts * 0.62); if (!H) return;
         var piv = new THREE.Group(); piv.position.set(cr.x * ts * 0.3, ts * 1.12, cr.z * ts * 0.3); piv.rotation.y = yaw + _TD_HORN_YAW; piv.add(H.g); F.g.add(piv);
@@ -74268,38 +74280,38 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             piv.scale.setScalar(_sigEaseOutBack(_sigClamp01(el / 220)) * k); piv.position.y = ts * (1.12 + 0.03 * blast * Math.sin(el * 0.13));
         });
     }
-    var _TD_HORN_YAW = Math.PI / 2, _TD_SEMI_YAW = -Math.PI / 2;   // the Meshy files' fronts, turned onto +Z (measured on the capture sheets)
+    var _TD_HORN_YAW = 0, _TD_SEMI_YAW = Math.PI / 2;   // the Meshy files' fronts, turned onto +Z (measured on the capture sheets)
     _PZ_SIGS.nrAirHorn = function (p) {
         if (p.sx == null || (!_pzSeen(p.sx, p.sy) && _tdGone(p))) return;
-        var C = _psSide(p), F = _nrvFrame(p.sx, p.sy), ts = F.ts, w = _worldPos(p.tx, p.ty), dx = w.x - F.wp.x, dz = w.z - F.wp.z, L = Math.max(1, Math.hypot(dx, dz)), ux = dx / L, uz = dz / L, yaw = Math.atan2(ux, uz), walls = [];
-        for (var i = 0; i < 6; i++) { var m = _tdCard(F.g, _tdArcTex(), ts * 0.5, ts, { color: i % 2 ? C[0] : _TD.horn, add: true }); m.rotation.y = yaw - Math.PI / 2; walls.push(m); }
+        var C = _psSide(p), F = _nrvFrame(p.sx, p.sy), ts = F.ts, bs = _tdBs(p.uid, p.sx, p.sy), w = _worldPos(p.tx, p.ty), dx = w.x - F.wp.x, dz = w.z - F.wp.z, L = Math.max(1, Math.hypot(dx, dz)), ux = dx / L, uz = dz / L, yaw = Math.atan2(ux, uz), walls = [];
+        for (var i = 0; i < 6; i++) { var m = _tdCard(F.g, _tdArcTex(), bs * 0.5, bs, { color: i % 2 ? C[0] : _TD.horn, add: true }); m.rotation.y = yaw - Math.PI / 2; walls.push(m); }
         var reach = ts * 3.4;
         for (i = 1; i <= 3; i++) (function (n) { _fxDelay(function () { var x = p.sx + Math.round(ux * n), y = p.sy + Math.round(uz * n); if (_suppressed() || !_pzSeen(x, y)) return; _capPuff(x, y, 'dust-puff', 5, { h: 0.08, r: 0.4, out: 60, vz0: 10, vz1: 50, tint: 0xcfc4b0, s0: 12, s1: 22, ml0: 400, ml1: 700 }); }, n * 90); })(i);
         try { _sigShake('light'); } catch (e) {}
         return _sigRunOwned(F.g, 1100, function (el) {
             for (var j = 0; j < walls.length; j++) {
                 var t = _sigClamp01((el - j * 75) / 520), d = ts * 0.5 + reach * t, s = 0.5 + 1.1 * t;
-                walls[j].position.set(ux * d, ts * 0.75, uz * d); walls[j].scale.set(ts * 0.5 * s, ts * 1.1 * s, 1); walls[j].material.opacity = el < j * 75 ? 0 : 0.85 * Math.sin(Math.min(1, t * 1.1) * Math.PI);
+                walls[j].position.set(ux * d, bs * 0.7, uz * d); walls[j].scale.set(bs * 0.55 * s, bs * 1.2 * s, 1); walls[j].material.opacity = el < j * 75 ? 0 : 0.85 * Math.sin(Math.min(1, t * 1.1) * Math.PI);
             }
         });
     };
     /* JACKKNIFE: the rig runs the line beside him, the trailer swings out across both sides of it, smoke and skid marks behind */
     function _tdJackknife(p) {
         if (p.sx == null || p.tx == null || (!_pzSeen(p.sx, p.sy) && !_pzSeen(p.tx, p.ty))) return;
-        var F = _nrvFrame(p.sx, p.sy), ts = F.ts, hold = Math.max(420, p.holdMs || 700), total = hold + 900;
+        var F = _nrvFrame(p.sx, p.sy), ts = F.ts, hold = Math.max(320, Math.min(460, p.holdMs || 400)), total = hold + 650;
         var w = _worldPos(p.tx, p.ty), dx = w.x - F.wp.x, dz = w.z - F.wp.z, L = Math.max(ts, Math.hypot(dx, dz)), ux = dx / L, uz = dz / L, yaw = Math.atan2(ux, uz);
         var rig = new THREE.Group(); rig.rotation.y = yaw; F.g.add(rig);
-        var cab = _tdProp('tdSemi', ts * 1.5, { foot: true }); if (cab) { cab.g.rotation.y = _TD_SEMI_YAW; rig.add(cab.g); }
-        var hitch = new THREE.Group(); hitch.position.z = -ts * 0.45; rig.add(hitch);
-        var box = _tdProp('tdContainer', ts * 2.3, { foot: true }); if (box) { box.g.position.set(0, ts * 0.16, -ts * 1.2); hitch.add(box.g); }
-        var skid = _tdFloor(F, _tdSkidTex(), ts * 0.7, 1, { order: 156 }); skid.rotation.z = -yaw;
+        var cab = _tdProp('tdSemi', ts * 0.95, { foot: true }); if (cab) { cab.g.rotation.y = _TD_SEMI_YAW; rig.add(cab.g); }
+        var hitch = new THREE.Group(); hitch.position.z = -ts * 0.3; rig.add(hitch);
+        var box = _tdProp('tdContainer', ts * 1.45, { foot: true }); if (box) { box.g.position.set(0, ts * 0.1, -ts * 0.78); hitch.add(box.g); }
+        var skid = _tdFloor(F, _tdSkidTex(), ts * 0.42, 1, { order: 156 }); skid.rotation.z = -yaw;
         var lastPuff = 0, shook = false;
         return _sigRunOwned(F.g, total, function (el) {
-            var t = _sigClamp01(el / hold), e = t * t * (3 - 2 * t), d = -ts * 1.6 + (L + ts * 1.2) * e, vis = _pzEnv(el, 0, 140, total - 320, total);
+            var t = _sigClamp01(el / hold), e = t * t * (3 - 2 * t), d = -ts * 1.2 + (L + ts * 1.0) * e, vis = _pzEnv(el, 0, 140, total - 320, total);
             rig.position.set(ux * d, 0, uz * d);
             var sw = _sigClamp01((el - hold * 0.45) / (hold * 0.5)); hitch.rotation.y = 1.25 * Math.sin(sw * Math.PI * 0.5) * (1 - 0.35 * _sigClamp01((el - hold) / 500));
             if (cab) cab.fade(vis); if (box) box.fade(vis);
-            var sl = Math.max(1, (d + ts * 1.6) * 0.9); skid.scale.set(ts * 0.7, sl, 1); skid.position.set(ux * (d - sl * 0.5 - ts * 0.3), ts * 0.035, uz * (d - sl * 0.5 - ts * 0.3)); skid.material.opacity = 0.7 * _pzEnv(el, hold * 0.3, hold * 0.6, total - 400, total);
+            var sl = Math.max(1, (d + ts * 1.2) * 0.9); skid.scale.set(ts * 0.42, sl, 1); skid.position.set(ux * (d - sl * 0.5 - ts * 0.3), ts * 0.035, uz * (d - sl * 0.5 - ts * 0.3)); skid.material.opacity = 0.7 * _pzEnv(el, hold * 0.3, hold * 0.6, total - 400, total);
             if (el - lastPuff > 70 && el < hold + 200 && _canSpawn()) { lastPuff = el; var sp = _worldToSpawn({ x: F.wp.x + ux * (d - ts * 1.2), y: F.wp.y + ts * 0.1, z: F.wp.z + uz * (d - ts * 1.2) }); _spawn({ x: sp.x, y: sp.y, z: sp.z, mode: 'billboard', sprite: 'smoke-soft', tint: 0xd8d4cc, ml: rn(500, 800), size0: 18, size1: 44, vz: rn(10, 40), drag: 1, opacity0: 0.55, opacity1: 0 }); }
             if (!shook && el >= hold) { shook = true; try { _sigShake('normal'); } catch (x) {} }
         });
@@ -74314,23 +74326,23 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     /* UNLOAD: the trailer backs up behind him (the windup), the door rolls up and the boxes come out onto their squares */
     function _tdUnload(p) {
         if (p.sx == null || !_pzSeen(p.sx, p.sy)) return;
-        var F = _nrvFrame(p.sx, p.sy), ts = F.ts, hold = Math.max(500, p.holdMs || 700), total = hold + 1100, f = _tdFacing(p);
+        var F = _nrvFrame(p.sx, p.sy), ts = F.ts, bs = _tdBs(p.uid, p.sx, p.sy), hold = Math.max(500, p.holdMs || 700), total = hold + 1100, f = _tdFacing(p);
         var sq = (p.tiles || []).filter(function (t) { return t && !(t.x === p.sx && t.y === p.sy); });
         var bx = -f.dx, by = -f.dy; if (sq.length) { bx = Math.sign(sq[0].x - p.sx); by = Math.sign(sq[0].y - p.sy); }
         var n = sq.length || 3, wB = _worldPos(p.sx + bx, p.sy + by), ux = wB.x - F.wp.x, uz = wB.z - F.wp.z, tl = Math.max(1, Math.hypot(ux, uz)); ux /= tl; uz /= tl;
-        var yaw = Math.atan2(-ux, -uz), rest = tl * (n + 0.62) + ts * 1.15;
+        var yaw = Math.atan2(-ux, -uz), rest = tl * (n + 0.55) + ts * 0.73;
         var rig = new THREE.Group(); rig.rotation.y = yaw; F.g.add(rig);
-        var box = _tdProp('tdContainer', ts * 2.3, { foot: true }); if (box) { box.g.position.y = ts * 0.16; rig.add(box.g); }
-        var door = _tdCard(rig, _tdDoorTex(), ts * 0.82, ts * 0.78); door.position.set(0, ts * 0.57, ts * 1.16);
+        var box = _tdProp('tdContainer', ts * 1.45, { foot: true }); if (box) { box.g.position.y = ts * 0.1; rig.add(box.g); }
+        var door = _tdCard(rig, _tdDoorTex(), ts * 0.52, ts * 0.49); door.position.set(0, ts * 0.36, ts * 0.735);
         var crates = [];
-        for (var i = 0; i < n; i++) { var c = _tdProp('tdBox', ts * 0.42); if (c) { F.g.add(c.g); crates.push({ B: c, at: tl * (i + 1), d: hold - 330 + (n - 1 - i) * 70, done: false, i: i }); } }
+        for (var i = 0; i < n; i++) { var c = _tdProp('tdBox', bs * 0.4); if (c) { F.g.add(c.g); crates.push({ B: c, at: tl * (i + 1), d: hold - 330 + (n - 1 - i) * 70, done: false, i: i }); } }
         return _sigRunOwned(F.g, total, function (el) {
             var back = _sigEaseOutCubic(_sigClamp01(el / (hold * 0.62))), dd = rest + ts * 2.6 * (1 - back) + ts * 3 * _sigClamp01((el - hold - 450) / 600), vis = _pzEnv(el, 0, 160, total - 300, total);
             rig.position.set(ux * dd, 0, uz * dd); if (box) box.fade(vis);
-            var up = _sigClamp01((el - hold * 0.62) / (hold * 0.22)); door.scale.y = Math.max(0.001, ts * 0.78 * (1 - up)); door.position.y = ts * (0.57 + 0.39 * up); door.material.opacity = vis * (up < 1 ? 1 : 0);
+            var up = _sigClamp01((el - hold * 0.62) / (hold * 0.22)); door.scale.y = Math.max(0.001, ts * 0.49 * (1 - up)); door.position.y = ts * (0.36 + 0.245 * up); door.material.opacity = vis * (up < 1 ? 1 : 0);
             for (var j = 0; j < crates.length; j++) {
-                var K = crates[j], t = _sigClamp01((el - K.d) / 300), from = rest - ts * 1.1, at = from + (K.at - from) * t;
-                K.B.g.position.set(ux * at, ts * (0.22 + 0.4 * (1 - t)) + Math.sin(t * Math.PI) * ts * 0.45, uz * at); K.B.g.rotation.set(t * 5 + j, t * 3, 0);
+                var K = crates[j], t = _sigClamp01((el - K.d) / 300), from = rest - ts * 0.7, at = from + (K.at - from) * t;
+                K.B.g.position.set(ux * at, bs * (0.2 + 0.5 * (1 - t)) + Math.sin(t * Math.PI) * bs * 0.5, uz * at); K.B.g.rotation.set(t * 5 + j, t * 3, 0);
                 K.B.fade(el < K.d ? 0 : (t < 1 ? 1 : 0));
                 if (!K.done && t >= 1) { K.done = true; var q = sq[K.i] || { x: p.sx + bx * (K.i + 1), y: p.sy + by * (K.i + 1) }; if (_pzSeen(q.x, q.y)) _capPuff(q.x, q.y, 'dust-puff', 6, { h: 0.05, r: 0.4, out: 70, vz0: 10, vz1: 40, tint: 0xc8b89a, s0: 12, s1: 24, ml0: 400, ml1: 700 }); }
             }
@@ -74340,7 +74352,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     /* BREAKER BREAKER: the CB set at his ear (the windup); the call goes out in dashed rings to 4, every ally in it gets the signal */
     function _tdRadioUp(p) {
         if (p.sx == null || !_pzSeen(p.sx, p.sy)) return;
-        var F = _nrvFrame(p.sx, p.sy), ts = F.ts, hold = p.holdMs || 700, total = hold + 1300, cr = _camRightBoardDir(), cd = _nbCamDir(F);
+        var F = _nrvFrame(p.sx, p.sy), ts = _tdBs(p.uid, p.sx, p.sy), hold = p.holdMs || 700, total = hold + 1300, cr = _camRightBoardDir(), cd = _nbCamDir(F);
         var R = _tdProp('tdRadio', ts * 0.42, { fit: 'h' }); if (!R) return;
         R.g.position.set(cr.x * ts * 0.45, ts * 1.2, cr.y * ts * 0.45); R.g.rotation.y = Math.atan2(cd.x, cd.z); F.g.add(R.g);
         var arcs = []; for (var i = 0; i < 3; i++) { var a = _pzSpr(_TD.cb, ts * 0.4, F.g, _tdArcTex()); a.position.set(cr.x * ts * 0.45, ts * 1.55, cr.y * ts * 0.45); a.material.rotation = Math.PI / 2; arcs.push(a); }
@@ -74351,18 +74363,18 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     }
     _PZ_SIGS.nrBreakerBreaker = function (p) {
         if (_tdGone(p)) return;
-        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, rings = [], pings = [], i, R = ts * 4.4;
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, bs = _tdBs(p.uid, p.sx, p.sy), rings = [], pings = [], i, R = ts * 4.4;
         for (i = 0; i < 3; i++) rings.push(_tdFloor(F, _tdRingTex(), ts, ts, { color: i === 1 ? C[0] : _TD.cb, add: true, order: 158 }));
         try {
             var me = _heldUnit(p.uid), us = (typeof state !== 'undefined' && state && state.units) || [];
             for (i = 0; i < us.length; i++) { var u = us[i]; if (!u || u.dead || !me || u.player !== me.player || Math.max(Math.abs(u.x - me.x), Math.abs(u.y - me.y)) > 4 || !_pzSeen(u.x, u.y)) continue;
-                var a = _lmxRel(F, u.x, u.y), s = _pzSpr(_TD.cb, ts * 0.5, F.g, _tdArcTex()); s.position.set(a.x, a.y + ts * 1.35, a.z); s.material.rotation = Math.PI / 2;
+                var a = _lmxRel(F, u.x, u.y), s = _pzSpr(_TD.cb, bs * 0.5, F.g, _tdArcTex()); s.position.set(a.x, a.y + bs * 1.3, a.z); s.material.rotation = Math.PI / 2;
                 var fl = _tdFloor(F, _tdRingTex(), ts * 0.9, ts * 0.9, { color: C[0], add: true, x: a.x, z: a.z, order: 158 }); fl.position.y += a.y;
                 pings.push({ s: s, f: fl, d: 200 + Math.hypot(a.x, a.z) / R * 520 }); }
         } catch (e) {}
         return _sigRunOwned(F.g, 1700, function (el) {
             for (var j = 0; j < 3; j++) { var t = _sigClamp01((el - j * 200) / 760); rings[j].scale.setScalar(Math.max(1, R * 2 * _sigEaseOutCubic(t))); rings[j].material.opacity = el < j * 200 ? 0 : 0.8 * (1 - t); rings[j].rotation.z = el * 0.0012 * (j % 2 ? 1 : -1); }
-            for (j = 0; j < pings.length; j++) { var P = pings[j], k = _sigClamp01((el - P.d) / 620); P.s.scale.setScalar(ts * (0.3 + 0.4 * k)); P.s.material.opacity = el < P.d ? 0 : 0.9 * Math.sin(k * Math.PI); P.f.scale.setScalar(ts * (0.5 + 0.6 * k)); P.f.material.opacity = el < P.d ? 0 : 0.8 * (1 - k); }
+            for (j = 0; j < pings.length; j++) { var P = pings[j], k = _sigClamp01((el - P.d) / 620); P.s.scale.setScalar(bs * (0.3 + 0.4 * k)); P.s.material.opacity = el < P.d ? 0 : 0.9 * Math.sin(k * Math.PI); P.f.scale.setScalar(ts * (0.5 + 0.6 * k)); P.f.material.opacity = el < P.d ? 0 : 0.8 * (1 - k); }
         });
     };
 
@@ -74370,14 +74382,14 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     /* PITCHFORK JAB: the fork drives down the two squares and comes back, blood off each one it went through */
     _PZ_SIGS.nrPitchforkJab = function (p) {
         if (p.sx == null || (!_pzSeen(p.sx, p.sy) && _tdGone(p))) return;
-        var C = _psSide(p), F = _nrvFrame(p.sx, p.sy), ts = F.ts, w = _worldPos(p.tx, p.ty), dx = w.x - F.wp.x, dz = w.z - F.wp.z, L = Math.max(1, Math.hypot(dx, dz)), ux = dx / L, uz = dz / L, yaw = Math.atan2(ux, uz);
-        var piv = new THREE.Group(); piv.rotation.y = yaw; piv.position.y = ts * 0.62; F.g.add(piv);
-        var fork = _tdProp('tdFork', ts * 1.7); if (fork) { fork.g.rotation.x = Math.PI / 2 * _TD_FORK_TIP; piv.add(fork.g); }
-        var streak = _tdCard(piv, _tdStreamTex(), ts * 0.34, ts * 2.2, { color: C[0], add: true }); streak.rotation.x = -Math.PI / 2; streak.position.set(0, 0, ts * 1.3);
+        var C = _psSide(p), F = _nrvFrame(p.sx, p.sy), ts = F.ts, bs = _tdBs(p.uid, p.sx, p.sy), w = _worldPos(p.tx, p.ty), dx = w.x - F.wp.x, dz = w.z - F.wp.z, L = Math.max(1, Math.hypot(dx, dz)), ux = dx / L, uz = dz / L, yaw = Math.atan2(ux, uz);
+        var piv = new THREE.Group(); piv.rotation.y = yaw; piv.position.y = bs * 0.62; F.g.add(piv);
+        var fork = _tdProp('tdFork', ts * 1.1); if (fork) { fork.g.rotation.x = Math.PI / 2 * _TD_FORK_TIP; piv.add(fork.g); }
+        var streak = _tdCard(piv, _tdStreamTex(), ts * 0.2, ts * 2.0, { color: C[0], add: true }); streak.rotation.x = -Math.PI / 2; streak.position.set(0, 0, ts * 1.2);
         var hit = false, tiles = (p.tiles && p.tiles.length) ? p.tiles : [{ x: p.tx, y: p.ty }];
         return _sigRunOwned(F.g, 900, function (el) {
             var out = el < 130 ? _sigEaseOutCubic(el / 130) : 1 - 0.75 * _sigClamp01((el - 300) / 320);
-            if (fork) { fork.g.position.z = ts * (-0.2 + 1.75 * out); fork.fade(_pzEnv(el, 0, 30, 560, 760)); }
+            if (fork) { fork.g.position.z = ts * (0.1 + 1.35 * out); fork.fade(_pzEnv(el, 0, 30, 560, 760)); }
             streak.material.opacity = 0.7 * _pzEnv(el, 20, 110, 170, 400);
             if (!hit && el >= 110) { hit = true; try { _sigShake('light'); } catch (e) {}
                 for (var i = 0; i < tiles.length; i++) { var t = tiles[i]; if (!t || (t.x === p.sx && t.y === p.sy) || !_pzSeen(t.x, t.y)) continue; _capPuff(t.x, t.y, 'blood-fleck', 8, { h: 0.6, r: 0.2, out: 110, vz0: 20, vz1: 150, gravity: 460, s0: 5, s1: 10, ml0: 320, ml1: 620 }); _capPuff(t.x, t.y, 'steel-spark', 4, { h: 0.6, r: 0.15, out: 90, vz0: 20, vz1: 110, gravity: 380, s0: 3, s1: 6, ml0: 220, ml1: 400 }); } }
@@ -74389,12 +74401,12 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         if (_tdGone(p)) return;
         var F = _nrvFrame(p.tx, p.ty), ts = F.ts, hold = Math.max(420, p.holdMs || 700), total = hold + 1500, a = (p.sx != null) ? _lmxRel(F, p.sx, p.sy) : { x: -ts * 2, y: 0, z: 0 }, seeds = [];
         var rows = _tdFloor(F, _tdFurrowTex(), ts * 3.05, ts * 3.05, { order: 156 }); rows.rotation.z = Math.atan2(a.x, a.z);
-        for (var i = 0; i < 16; i++) { var s = _pzSprN(0xffffff, ts * 0.1, _tdSeedTex(), F.g); seeds.push({ s: s, x: rn(-1.35, 1.35) * ts, z: rn(-1.35, 1.35) * ts, d: hold - 420 + rn(0, 140), h: rn(0.9, 1.5), r: rn(0, 6), puff: false }); }
+        for (var i = 0; i < 16; i++) { var s = _pzSprN(0xffffff, ts * 0.06, _tdSeedTex(), F.g); seeds.push({ s: s, x: rn(-1.35, 1.35) * ts, z: rn(-1.35, 1.35) * ts, d: hold - 420 + rn(0, 140), h: rn(0.9, 1.5), r: rn(0, 6), puff: false }); }
         return _sigRunOwned(F.g, total, function (el) {
             rows.material.opacity = 0.9 * _pzEnv(el, hold - 60, hold + 220, total - 500, total);
             for (var j = 0; j < seeds.length; j++) {
                 var S = seeds[j], t = _sigClamp01((el - S.d) / 380), b = t < 1 ? 0 : Math.abs(Math.sin((el - S.d - 380) * 0.012)) * Math.max(0, 1 - (el - S.d - 380) / 420) * 0.12;
-                S.s.position.set(a.x + (S.x - a.x) * t, ts * (0.9 * (1 - t) + 0.06 + b) + Math.sin(t * Math.PI) * ts * S.h, a.z + (S.z - a.z) * t); S.s.material.rotation = S.r + el * 0.01 * (t < 1 ? 1 : 0);
+                S.s.position.set(a.x + (S.x - a.x) * t, ts * (0.4 * (1 - t) + 0.03 + b * 0.5) + Math.sin(t * Math.PI) * ts * S.h * 0.6, a.z + (S.z - a.z) * t); S.s.material.rotation = S.r + el * 0.01 * (t < 1 ? 1 : 0);
                 S.s.material.opacity = el < S.d ? 0 : _pzEnv(el, S.d, S.d + 40, total - 500, total - 100);
             }
         });
@@ -74408,13 +74420,13 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     /* HAY BALE: the bale is heaved over (the windup); it lands in a burst of straw */
     function _tdBaleFly(p) {
         if (p.sx == null || p.tx == null || (!_pzSeen(p.sx, p.sy) && !_pzSeen(p.tx, p.ty))) return;
-        var ts0 = _cfg().tileSize || 128, hold = p.holdMs || 700, fly = Math.max(260, Math.min(480, hold - 80));
+        var ts0 = _tdBs(p.uid, p.sx, p.sy), hold = p.holdMs || 700, fly = Math.max(260, Math.min(480, hold - 80));
         _fxDelay(function () {
-            if (_suppressed()) return; var B = _tdProp('tdBale', ts0 * 0.62); if (!B) return; B.fade(1);
-            _pzFly(p.sx, p.sy, p.tx, p.ty, B.g, { ms: fly, arc: 0.6, h0: ts0 * 1.25, h1: ts0 * 0.2, hideOnLand: true, face: false, spin: function (el, o) { o.rotation.x = el * 0.01; } });
+            if (_suppressed()) return; var B = _tdProp('tdBale', ts0 * 0.6); if (!B) return; B.fade(1);
+            _pzFly(p.sx, p.sy, p.tx, p.ty, B.g, { ms: fly, arc: 0.6, h0: ts0 * 1.3, h1: ts0 * 0.2, hideOnLand: true, face: false, spin: function (el, o) { o.rotation.x = el * 0.01; } });
         }, Math.max(0, hold - fly - 20));
     }
-    function _tdStrawBurst(F, n, o) { return _tdBits(F, n, _tdStrawTex(), [0xffffff, 0xfff0b0], Object.assign({ size: 0.2, r: 0.9, up: 1.1, y0: 0.3, spread: 70, ms: 1000, fall: true }, o || {})); }
+    function _tdStrawBurst(F, n, o) { return _tdBits(F, n, _tdStrawTex(), [0xffffff, 0xfff0b0], Object.assign({ size: 0.12, r: 0.7, up: 0.6, y0: 0.15, spread: 70, ms: 1000, fall: true }, o || {})); }
     _PZ_SIGS.nrHayBale = function (p) {
         if (_tdGone(p)) return;
         var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, straw = _tdStrawBurst(F, 16);
@@ -74426,17 +74438,17 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     /* GET OFF MY LAND!: the shout goes down the line in barn red, a fork comes up out of the dirt under each square in turn */
     _PZ_SIGS.nrGetOffMyLand = function (p) {
         if (p.sx == null || (!_pzSeen(p.sx, p.sy) && _tdGone(p))) return;
-        var C = _psSide(p), F = _nrvFrame(p.sx, p.sy), ts = F.ts, w = _worldPos(p.tx, p.ty), dx = w.x - F.wp.x, dz = w.z - F.wp.z, L = Math.max(1, Math.hypot(dx, dz)), ux = dx / L, uz = dz / L, yaw = Math.atan2(ux, uz), walls = [], forks = [], i;
-        for (i = 0; i < 4; i++) { var m = _tdCard(F.g, _tdArcTex(), ts * 0.5, ts, { color: i % 2 ? C[0] : _TD.barn, add: true }); m.rotation.y = yaw - Math.PI / 2; walls.push(m); }
+        var C = _psSide(p), F = _nrvFrame(p.sx, p.sy), ts = F.ts, bs = _tdBs(p.uid, p.sx, p.sy), w = _worldPos(p.tx, p.ty), dx = w.x - F.wp.x, dz = w.z - F.wp.z, L = Math.max(1, Math.hypot(dx, dz)), ux = dx / L, uz = dz / L, yaw = Math.atan2(ux, uz), walls = [], forks = [], i;
+        for (i = 0; i < 4; i++) { var m = _tdCard(F.g, _tdArcTex(), bs * 0.5, bs, { color: i % 2 ? C[0] : _TD.barn, add: true }); m.rotation.y = yaw - Math.PI / 2; walls.push(m); }
         for (i = 1; i <= 3; i++) {
-            for (var s = -1; s <= 1; s += 2) { var B = _tdProp('tdFork', ts * 1.25); if (!B) continue; var g = new THREE.Group(); g.position.set(ux * L * i + uz * s * ts * 0.24, 0, uz * L * i - ux * s * ts * 0.24); g.rotation.y = yaw; g.rotation.x = 0.3; B.g.rotation.z = _TD_FORK_TIP > 0 ? 0 : Math.PI; g.add(B.g); F.g.add(g); forks.push({ B: B, d: 60 + i * 110, n: i, puff: false }); }
+            for (var s = -1; s <= 1; s += 2) { var B = _tdProp('tdFork', bs * 1.3); if (!B) continue; var g = new THREE.Group(); g.position.set(ux * L * i + uz * s * ts * 0.2, 0, uz * L * i - ux * s * ts * 0.2); g.rotation.y = yaw; g.rotation.x = 0.3; B.g.rotation.z = _TD_FORK_TIP > 0 ? 0 : Math.PI; g.add(B.g); F.g.add(g); forks.push({ B: B, d: 60 + i * 110, n: i, puff: false }); }
         }
         try { _sigShake('normal'); } catch (e) {}
         return _sigRunOwned(F.g, 1500, function (el) {
-            for (var j = 0; j < walls.length; j++) { var t = _sigClamp01((el - j * 80) / 520), d = ts * 0.5 + ts * 3.3 * t, sc = 0.5 + 1.0 * t; walls[j].position.set(ux * d, ts * 0.8, uz * d); walls[j].scale.set(ts * 0.5 * sc, ts * 1.1 * sc, 1); walls[j].material.opacity = el < j * 80 ? 0 : 0.8 * Math.sin(Math.min(1, t * 1.1) * Math.PI); }
+            for (var j = 0; j < walls.length; j++) { var t = _sigClamp01((el - j * 80) / 520), d = ts * 0.5 + ts * 3.3 * t, sc = 0.5 + 1.0 * t; walls[j].position.set(ux * d, bs * 0.8, uz * d); walls[j].scale.set(bs * 0.55 * sc, bs * 1.2 * sc, 1); walls[j].material.opacity = el < j * 80 ? 0 : 0.8 * Math.sin(Math.min(1, t * 1.1) * Math.PI); }
             for (j = 0; j < forks.length; j++) {
                 var K = forks[j], up = _sigEaseOutBack(_sigClamp01((el - K.d) / 170)), dn = _sigClamp01((el - 1000) / 380);
-                K.B.g.position.y = ts * (-0.75 + 1.15 * up - 1.2 * dn); K.B.fade(el < K.d ? 0 : 1 - dn);
+                K.B.g.position.y = bs * (-0.75 + 1.15 * up - 1.2 * dn); K.B.fade(el < K.d ? 0 : 1 - dn);
                 if (!K.puff && el >= K.d) { K.puff = true; if (j % 2 === 0) { var x = p.sx + Math.round(ux * K.n), y = p.sy + Math.round(uz * K.n); if (_pzSeen(x, y)) _capPuff(x, y, 'mud-chunk', 7, { h: 0.05, r: 0.3, out: 100, vz0: 80, vz1: 240, gravity: 560, s0: 6, s1: 12, ml0: 380, ml1: 700 }); } }
             }
         });
@@ -74466,8 +74478,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         plants.forEach(function (q, i) {
             _fxDelay(function () {
                 if (_suppressed() || !_pzSeen(q.x, q.y)) return;
-                var F = _nrvFrame(q.x, q.y), ts = F.ts, corn = _tdProp('tdCorn', ts * 1.1, { fit: 'h', foot: true }), piv = new THREE.Group(); F.g.add(piv); if (corn) piv.add(corn.g);
-                var cut = _tdCard(F.g, _tdSwooshTex(), ts * 1.3, ts * 0.6, { color: _TD.gold, add: true }); cut.rotation.x = -Math.PI / 2; cut.position.y = ts * 0.3;
+                var F = _nrvFrame(q.x, q.y), ts = F.ts, corn = _tdProp('tdCorn', ts * 0.6, { fit: 'h', foot: true }), piv = new THREE.Group(); F.g.add(piv); if (corn) piv.add(corn.g);
+                var cut = _tdCard(F.g, _tdSwooshTex(), ts * 0.9, ts * 0.42, { color: _TD.gold, add: true }); cut.rotation.x = -Math.PI / 2; cut.position.y = ts * 0.15;
                 var straw = _tdStrawBurst(F, 12, { y0: 0.35 }), gold = _tdBits(F, 8, _sigGlowTex(), [_TD.gold, C[0]], { size: 0.1, r: 1.0, up: 0.8, y0: 0.4, spread: 200, ms: 800 });
                 _sigShockRing3D(q.x, q.y, { color: C[0], r0: ts * 0.3, r1: ts * 1.5, ms: 460, opacity: 0.5 });
                 _sigRunOwned(F.g, 1400, function (el) {
@@ -74484,7 +74496,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     /* ZOOM IN: lens rings run from him to them and the viewfinder closes on the body, the iris stops down, the REC dot blinks */
     _PZ_SIGS.nrZoomIn = function (p) {
         if (_tdGone(p)) return;
-        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, ln = _tdLine(F, p), rings = [], i;
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = _tdBs(null, p.tx, p.ty), ln = _tdLine(F, p), rings = [], i;
         for (i = 0; i < 4; i++) { var r = _pzSpr(i % 2 ? C[0] : 0xffffff, ts, F.g, _tdRingTex()); rings.push(r); }
         var frame = _pzSprN(0xffffff, ts, _tdBracketTex(), F.g); frame.position.y = ts * 0.6; frame.renderOrder = 162;
         var iris = _pzSprN(0xffffff, ts, _tdIrisTex(), F.g); iris.position.y = ts * 0.6;
@@ -74501,8 +74513,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
        the focus line sweeps across: a model town */
     function _tdCamUp(p) {
         if (p.sx == null || !_pzSeen(p.sx, p.sy)) return;
-        var F = _nrvFrame(p.sx, p.sy), ts = F.ts, hold = p.holdMs || 700, total = hold + 900, w = _worldPos(p.tx, p.ty), yaw = Math.atan2(w.x - F.wp.x, w.z - F.wp.z);
-        var K = _tdProp('tdStudioCam', ts * 0.8, { fit: 'h', foot: true }); if (!K) return;
+        var F = _nrvFrame(p.sx, p.sy), ts = _tdBs(p.uid, p.sx, p.sy), hold = p.holdMs || 700, total = hold + 900, w = _worldPos(p.tx, p.ty), yaw = Math.atan2(w.x - F.wp.x, w.z - F.wp.z);
+        var K = _tdProp('tdStudioCam', ts * 0.95, { fit: 'h', foot: true }); if (!K) return;
         var g = new THREE.Group(); g.position.set(Math.cos(yaw) * ts * 0.6, 0, -Math.sin(yaw) * ts * 0.6); g.rotation.y = yaw + _TD_CAM_YAW; g.add(K.g); F.g.add(g);
         return _sigRunOwned(F.g, total, function (el) { K.fade(_pzEnv(el, 0, 160, total - 260, total)); g.scale.setScalar(_sigEaseOutBack(_sigClamp01(el / 240))); g.rotation.z = 0.22 * Math.sin(_sigClamp01((el - 200) / Math.max(200, hold - 200)) * Math.PI); });
     }
@@ -74526,7 +74538,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     /* PHOTOGRAPHIC EVIDENCE: three prints are slapped onto them one after another, the last circled in red; they flutter down */
     _PZ_SIGS.nrPhotographicEvidence = function (p) {
         if (_tdGone(p)) return;
-        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, cd = _nbCamDir(F), ph = [], i;
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = _tdBs(null, p.tx, p.ty), cd = _nbCamDir(F), ph = [], i;
         for (i = 0; i < 3; i++) {
             var s = _pzSprN(0xffffff, ts * 0.5, _tdPhotoTex(i === 2 ? 0 : 1), F.g), off = (i - 1) * 0.3;
             ph.push({ s: s, x: cd.x * ts * 0.3 + cd.z * ts * off, y: ts * (0.95 - i * 0.2 + (i === 1 ? 0.12 : 0)), z: cd.z * ts * 0.3 - cd.x * ts * off, d: i * 150, rot: (i - 1) * 0.28, hit: false });
@@ -74547,7 +74559,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     /* MONEY SHOT: the one frame: a six-point flare on the body, a gold print of it, bills and coins come down */
     _PZ_SIGS.nrMoneyShot = function (p) {
         if (_tdGone(p)) return;
-        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, cd = _nbCamDir(F), fall = [], i;
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = _tdBs(null, p.tx, p.ty), cd = _nbCamDir(F), fall = [], i;
         var flare = _pzSpr(0xfff4d0, ts * 2.6, F.g, _tdFlareTex()); flare.position.y = ts * 0.7;
         var print = _pzSprN(0xffffff, ts, _tdPhotoTex(2), F.g); print.position.set(cd.x * ts * 0.35, ts * 1.0, cd.z * ts * 0.35);
         var frame = _pzSprN(_TD.gold, ts, _tdBracketTex(), F.g); frame.position.y = ts * 0.65; frame.renderOrder = 162;
@@ -74578,7 +74590,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     }
     function _tdCheeseUp(p) {
         if (p.sx == null || !_pzSeen(p.sx, p.sy)) return;
-        var F = _nrvFrame(p.sx, p.sy), ts = F.ts, hold = p.holdMs || 700, total = hold + 500, cd = _nbCamDir(F), faces = p.faces || [], strips = [];
+        var F = _nrvFrame(p.sx, p.sy), ts = _tdBs(p.uid, p.sx, p.sy), hold = p.holdMs || 700, total = hold + 500, cd = _nbCamDir(F), faces = p.faces || [], strips = [];
         var K = _tdProp('tdClap', ts * 0.6, { fit: 'h' }), piv = new THREE.Group(); piv.position.set(0, ts * 1.7, 0); piv.rotation.y = Math.atan2(cd.x, cd.z); F.g.add(piv); if (K) piv.add(K.g);
         faces.forEach(function (q) {
             if (!_pzSeen(q.x, q.y)) return;
@@ -74599,7 +74611,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         faces.forEach(function (q, i) {
             _fxDelay(function () {
                 if (_suppressed() || !_pzSeen(q.x, q.y)) return;
-                var F = _nrvFrame(q.x, q.y), ts = F.ts, cd = _nbCamDir(F);
+                var F = _nrvFrame(q.x, q.y), ts = _tdBs(null, q.x, q.y), cd = _nbCamDir(F);
                 var flare = _pzSpr(0xffffff, ts * 2.2, F.g, _tdFlareTex()); flare.position.y = ts * 0.75;
                 var print = _pzSprN(0xffffff, ts, _tdPhotoTex(1), F.g); print.position.set(cd.x * ts * 0.3, ts * 1.1, cd.z * ts * 0.3);
                 var frame = _pzSprN(C[0], ts, _tdBracketTex(), F.g); frame.position.y = ts * 0.65;
@@ -74617,6 +74629,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     var _TD_ON_WINDUP = { nrWrenchThrow: _tdWrenchFly, nrOilChange: _tdOilPour, nrJuryRig: _tdScrapFly, nrBleach: _tdJugFly, nrCleanupAisle4: _tdBucketFly,
         nrAirHorn: _tdHornUp, nrJackknife: _tdJackknife, nrUnload: _tdUnload, nrBreakerBreaker: _tdRadioUp, nrSowField: _tdSow, nrHayBale: _tdBaleFly,
         nrHarvestMoon: _tdMoonRise, nrTiltShift: _tdCamUp, nrSayCheese: _tdCheeseUp };
+    try { window.__tdDbg = function () { var o = { ready: _TD_READY, have: {}, last: Object.keys(_TD_LAST) }; for (var k in _TD_PROPS) o.have[k] = !!(_wpnCache[k] && _wpnCache[k].root); o.have.wrench = !!(_wpnCache.wrench && _wpnCache.wrench.root); return o; }; } catch (e) {}
     function _tdStage(intent, spellId, p) {
         if (intent === 'windup') _tdScan();
         var race = (typeof spellId === 'string') ? _TD_SPELL_RACE[spellId] : null;

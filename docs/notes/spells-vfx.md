@@ -5793,3 +5793,28 @@ mondo: "also reference the meshy animation library we have downloaded, and what 
 - Nothing plays them yet: the spell polish threads pick them per spell with `animClip: { name, lib: 13, ts, trim, strikeAt }` (THE 1400 MS CAP applies).
 - RULINGS for every spell polish thread (mondo 11-28): no code-generated sounds; the seven 2D-only races (android, cyclops, demon prince, droid,
   chosen one, super sentai, watcher) are out of the job.
+
+## THE TRADES (2026-11-28, spell polish thread 1, "Polish the trades' spells")
+mondo 11-28: bring every spell that only had the generic element hit + stock cast up to par. This pass: the MECHANIC, JANITOR,
+TRUCKER, FARMER and CAMERAMAN, 24 spells, all "generic only" in the audit (project files `spell-polish/spell_audit.csv`).
+- THE BLOCK: three-vfx-effects.js "THE TRADES" (before THE ORIGAMI GIRL), prefix `_td`. One hook in fire() next to `_hmStage`:
+  `_tdStage(intent, spellId, params)` rides `windup` (the travel, timed by `holdMs` to land on the hit) and `burst` (the hit look,
+  `_PZ_SIGS[id]`, once per 300 ms). Both are relayed by online.js, so the guest sees them (RULE #2). The windup's params (uid, sx,
+  sy, holdMs, tiles, plants, On Camera faces) are kept in `_TD_LAST[id]` and merged into the burst. The plain element hit is
+  silenced (`SPELL_MAP[id]` -> `lmxQuiet_fx`). Kill switch `window.EW_NO_TRADES_VFX`. No sound cues (mondo 11-28).
+- THE PROPS load only when one of the five is in the fight: `_tdScan()` (from `_spellLibWarm` and any windup, at most every 4 s)
+  registers that race's `_TD_PROPS` rows in `_WPN_MODELS` and loads them. `_tdProp(key, size, {fit:'h', foot})` clones one on
+  UNLIT basic materials (its own bake, `_TD_GAIN` lifts the dark Meshy bakes): a lit clone in the effects scene drew near black.
+  Four new Meshy props for this pass (R2 `Assets/fx/spell_props/trades/{oil_can,bleach_bottle,semi_cab,air_horn}.glb`, sources
+  + concepts in project files `spell-polish/thread1/`); the rest are props already on R2 that no spell used (tire stack, tool
+  chest, mop bucket, wet floor sign, container, cardboard box, field radio, pitchfork, hay bale, corn, clapperboard, studio camera,
+  plus misc `bank_cash` and `moon`). The wrench rides in the hand on the windup (`_HELD_PROPS.nrWrenchThrow`).
+- SCALE: a square is 3.5 m, a body about half of it. `_tdBs(uid, x, y)` = the unit's height in world units (renderer's metre x
+  1.7): held, thrown and worn things are sized by it; floor work (puddles, tape, furrows) by the square.
+- CAST CLIPS: 16 rows got `animClip` (data.js comment `THE TRADES (11-28)`), e.g. Wrench Throw baseball_pitching, Mop Swing
+  Left_Slash, Mop Up Axe_Spin_Attack, Cleanup on Aisle 4 Jump_and_Slam_Back_Down, Pitchfork Jab Punch_Forward_with_Both_Fists,
+  Zoom In Lower_Weapon_Look_Raise, Photographic Evidence Mirror_Viewing; the seven that already had one kept it; Jackknife is a dash.
+- THE PROBE: `playtest_trades.js` (TAG, ACTS, MARKS, ZOOM, SLOW, GPU, FLAGS, TILT/YAW; four races a run, the party is 4); sheets
+  with project files `spell-polish/thread1/sheet.py`; before / after sheets in `spell-polish/thread1/{before,after}/`.
+- Open: the Meshy semi cab's front is guessed (`_TD_SEMI_YAW`), the horn's too (`_TD_HORN_YAW`); turn them if a capture shows
+  one driving backwards.
