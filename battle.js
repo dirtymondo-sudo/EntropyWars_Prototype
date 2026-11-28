@@ -15358,9 +15358,10 @@
             spell._dice = { a: dice[0], b: dice[1], sum, bust, boxcars, ride };
             spell._diceMult = mult;
             if (boxcars) spell.critChance = 1;
-            let coin = '';
+            let coin = '', coinSide = 0;
             if (spell.coinFlip) {
                 const heads = engineRng() < 0.5;
+                coinSide = heads ? 1 : 2;
                 coin = heads ? ' · 🪙 HEADS' : ' · 🪙 TAILS';
                 if (!heads) { spell._diceWhiff = true; spell.selfDamagePct = spell.coinFlip.tailsSelfPct || 0.1; }
             }
@@ -15368,6 +15369,8 @@
             addLog(`🎲 ${_ctName(unit)} rolls ${dice[0]} + ${dice[1]} = ${sum}${ride ? ' (let it ride: best two of three)' : ''}${word ? ' — ' + word : ''}${coin}.`);
             if (state.phase === 'battle' && !_skipVisuals()) {
                 showFloatingTextForUnit(unit, `🎲 ${dice[0]}+${dice[1]}${word ? ' ' + word : ''}${coin}`, boxcars ? 'crit' : (bust ? 'damage' : 'buff'), { durationMs: 1400, jitterY: -18 });
+                /* THE SHOWBIZ AND VICE POLISH: the dice and the coin on the board show THIS roll (look only; relayed to the guest) */
+                try { if (window.ThreeVFXEffects && window.ThreeVFXEffects.fireGeometry) window.ThreeVFXEffects.fireGeometry('svDice', unit.x, unit.y, 0, { a: dice[0], b: dice[1], coin: coinSide }); } catch (e) {}
             }
         }
         /* finishAction: the streak (7+ adds one, 2-4 busts it, High Roller spends it), the stillness, the ransom */
