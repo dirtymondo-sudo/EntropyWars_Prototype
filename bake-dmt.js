@@ -153,7 +153,7 @@ function obelisk(id, x, z, h, key) { const [mx, mz] = sqMid(x, z); solid(id, x, 
 const DOORS = [{ id: 'saturn', wall: 'free', x: 0, z: sx(16.4), y: base('S'), face: 0, leaf: 'leaf_frame_only', label: 'SATURN', sub: 'THE HEXAGON', action: { room: 'site_prebuilt_moon_plots', at: 'cube_dmt' } }];
 /* ── WHO LIVES HERE (mondo 11-27: "occulus, floating brain, orb of light, machine elves are already in the game, the hollow, the shadow entities, and the mantids";
    "the demiurge should be the boss of the dungeon"). One on a square's middle, by platform squares (dx, dz from its north-west corner). Nobody on S: the way in
-   stays clear. THE DEMIURGE stands alone before the altar of N, the highest platform and the farthest from the way in (its Cosmic form: the female side; my pick).
+   stays clear. THE DEMIURGE stands alone before the altar of N, the highest platform and the farthest from the way in (its ARMOURED form, the male side: mondo 11-28, the Cube is "his home"; the Cosmic form is fought at Heaven's Gate).
    data.js HQ_NPC_PLACES has the same races for this room: change both together. ── */
 const NPC = [];
 function who(id, dx, dz, race, face, o) { const p = P[id], x = p.x + dx, z = p.z + dz;
@@ -167,7 +167,7 @@ who('W', 3, 4, 'orb of light', 90); who('W', 4, 3, 'mantid', 100);
 who('NE', 2, 3, 'occulus', 200); who('NW', 1, 4, 'occulus', 140); who('N', 1, 6, 'occulus', 170); who('N', 6, 6, 'occulus', 190);
 who('SE', 3, 3, 'shadow entity', 300); who('SE', 1, 4, 'hollow', 270);
 who('SW', 1, 2, 'mantid', 60); who('SW', 4, 4, 'shadow entity', 30);
-who('N', 3, 5, 'demiurge', 180, { gender: 'female', label: 'THE DEMIURGE · BOSS', stay: true, boss: true });
+who('N', 3, 5, 'demiurge', 180, { gender: 'male', label: 'THE DEMIURGE · BOSS', stay: true, boss: true });
 
 /* ── THE CHECK: every platform reached from the spawn over joins; no solid on a bridge mouth ── */
 { const seen = new Set(['S']); let grew = true; while (grew) { grew = false; JOINS.forEach(([a, b]) => { if (seen.has(a) !== seen.has(b)) { seen.add(a); seen.add(b); grew = true; } }); }
