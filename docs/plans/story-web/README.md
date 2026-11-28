@@ -278,3 +278,25 @@ new fields), so it saves and syncs like the chapters.
   read it as a story editor), the spine answers, every chapter and quest in play order (gates and endings as sentences, the game
   scenes' spoken lines with his editor edits), the character sheets (empty ones left out), the secrets with their ladders, the facts,
   the lore, the timeline, the factions and ties on the open board, the unplaced pitches, the checks. app.js `readerExport`.
+
+## The flow boards + the panel tabs (2026-11-28)
+mondo: "a new board ... make ties for sequential order, like i am making groups and making them the things that happen in the story and
+putting the characters in the group, and i want it to look like the chain of command like a flow chart, and to be able to place down
+factions that i've already made on the main board ... make a tab to switch between units, places, and factions". app.js "THE FLOW BOARDS".
+- **A flow board** (`B.flow: 1`; Boards > New flow board, or Boards > Make it a flow board on any board, which turns its own place groups
+  (not the map's) into events; Make it a web board turns them back). Groups of the new kind **Event** (`gk: 'event'`) are drawn as boxes;
+  whatever is in an event (member ties: units, places, factions, and events, so a chapter holds its scenes) sits inside its box. Units are
+  portrait chips, places filled pills, factions outlined pills. A unit can sit in many boxes.
+- **THEN ties** (`type: 'next'`, event to event): drag a box's red handle onto another box (or Shift-drag). Boxes are laid out by them like
+  an org chart (`flowCalc`): longest chain = the row, a box's next ones under it on a shared elbow line; inside a box always downwards, the
+  top level Down or Across (toolbar, `B.flowDir`). Nothing is placed by hand: dropping a box beside its row-mates sets the order in the row;
+  dropping it on another box puts it inside that one; dropping it on empty board takes it out to the top. Each box's centre is written back
+  on its node (`x, y`).
+- Chips: drag one to another box to move it (Alt / Ctrl: copy), out onto the board to take it out. A unit tile or a place / faction pill
+  dragged from the side panel onto a box goes into it; clicked while a box is picked, it goes into that box. Things in no box stand in a
+  column left of the chart (`flowSpot`).
+- The event's panel: Kind (Event / Place / Faction), Members, **Order** (Then / After, + Next makes the next event, + Inside an event in it).
+  On a flow board the Places | Factions switch, Group web, Map and Arrange are hidden.
+- **The side panel tabs** (every board, `S.ui.rtab`): Units (the roster as before) | Places | Factions. Places and Factions list every place
+  / faction group made on any board (the main board's first, by name) and, for places, every zone and district of the game's map (sections
+  by the zone they sit in). Click or drag puts it on the board; the same name already on the board is reused (`ensureGroup`).

@@ -37,17 +37,19 @@ const TYPES = [
 const TYPE = Object.fromEntries(TYPES.map(t => [t.id, t]));
 /* a group node (Circus, DOOR, a faction): a unit tied to it is in that group; no tie needed between members */
 TYPE.member = { id: 'member', n: 'in', one: '{a} is in {b}', both: '{a} and {b} share a group', fx: null, dir: 'ab' };
+/* THE FLOW BOARDS (2026-11-28): one event, then the next */
+TYPE.next = { id: 'next', n: 'then', one: '{a}, then {b}', both: '{a} and {b}, one after the other', fx: null, dir: 'ab' };
 const GCOL = ['#c6352b', '#d06a12', '#c79a12', '#46962f', '#0e9393', '#3274c4', '#7d4fc4', '#a02d63', '#2d8a5f', '#d4589a', '#8a5a2b', '#5b6670'];
 /* two kinds of group: a PLACE (where they are) and a FACTION (who they side with). The board is laid out by one kind at a time
    (B.org); that kind gets the shaded areas and drags its members, the other shows as dots under each unit. Each kind keeps its
    own layout (B.lay), so switching back finds the arrangement as it was left. */
-const gkOf = n => n && n.gk === 'faction' ? 'faction' : 'place';
+const gkOf = n => n && (n.gk === 'faction' || n.gk === 'event') ? n.gk : 'place';
 const orgK = () => B.org === 'faction' ? 'faction' : 'place';
 const isOrgGrp = n => isGrp(n) && gkOf(n) === orgK();
 /* THE OTHER KIND IS NOT ON THE BOARD (2026-11-21, mondo: "whenever I switch to factions, it makes a huge long row at the top of all the
    places ... I have to scroll over all the way"): the groups of the kind the board is not organised by are not drawn, fitted or picked
    on the board (units still wear them as dots; their panels still reach them). Views place what they show themselves. */
-const offK = n => !VIEW && isGrp(n) && gkOf(n) !== orgK();
+const offK = n => !VIEW && !B.flow && isGrp(n) && gkOf(n) !== orgK();
 /* a unit's home group of one kind: the first of that kind it joined. Its shaded area holds only its home members; a member
    whose home is elsewhere keeps a dashed line to it instead, so areas never stretch over each other */
 function homeMap(kind) { const h = {}; Object.values(B.links).forEach(l => { if (l.type !== 'member' || l.secret || h[l.a]) return; const g = B.nodes[l.b]; if (isGrp(g) && gkOf(g) === kind && !isGrp(B.nodes[l.a])) h[l.a] = l.b; }); return h; }
@@ -119,13 +121,14 @@ function sanitizeBoard(b) {
         m.id = raceId(m.race, m.g); if (m.id !== String(n.id)) remap[String(n.id)] = m.id; if (o.nodes[m.id] && m.id !== String(n.id)) return;
       }
       else if (n.kind === 'cast') { m.cast = n.cast; m.id = 's:' + n.cast; if (m.id !== String(n.id)) remap[String(n.id)] = m.id; }
-      else { m.kind = 'custom'; m.name = String(n.name || n.race || 'Unnamed').slice(0, 60); m.sub = String(n.sub || '').slice(0, 60); m.faction = FNAME[n.faction] ? n.faction : ''; m.shape = /^(character|org|boss|place|group)$/.test(n.shape) ? n.shape : 'character'; if (m.shape === 'group') { m.col = clamp(Math.round(num(n.col, 0)), 0, GCOL.length - 1); m.gk = n.gk === 'faction' ? 'faction' : 'place'; if (n.parent) m.parent = String(n.parent); if (/^#[0-9a-f]{6}$/i.test(n.hex || '')) m.hex = n.hex; if (n.src) m.src = String(n.src).slice(0, 80); } if (RACE[n.race] && n.kind !== 'race') m.race = n.race; }
+      else { m.kind = 'custom'; m.name = String(n.name || n.race || 'Unnamed').slice(0, 60); m.sub = String(n.sub || '').slice(0, 60); m.faction = FNAME[n.faction] ? n.faction : ''; m.shape = /^(character|org|boss|place|group)$/.test(n.shape) ? n.shape : 'character'; if (m.shape === 'group') { m.col = clamp(Math.round(num(n.col, 0)), 0, GCOL.length - 1); m.gk = n.gk === 'faction' || n.gk === 'event' ? n.gk : 'place'; if (n.parent) m.parent = String(n.parent); if (/^#[0-9a-f]{6}$/i.test(n.hex || '')) m.hex = n.hex; if (n.src) m.src = String(n.src).slice(0, 80); } if (RACE[n.race] && n.kind !== 'race') m.race = n.race; }
       if ((m.kind === 'race' || m.kind === 'cast') && n.nick && String(n.nick).trim()) m.nick = String(n.nick).trim().slice(0, 60);
     }
     o.nodes[m.id] = m;
   });
   Object.values(o.nodes).forEach(m => { if (m.parent) { m.parent = remap[m.parent] || m.parent; if (!o.nodes[m.parent] || m.parent === m.id) delete m.parent; } });
   o.org = b.org === 'faction' ? 'faction' : 'place';
+  if (b.flow) o.flow = 1; if (b.flowDir === 'across') o.flowDir = 'across';
   if (Number.isFinite(+b.mapK) && +b.mapK > 0 && b.mapK !== null) o.mapK = +b.mapK; if (b.mapHide) o.mapHide = true; if (b.pfix) o.pfix = num(b.pfix, 0);
   if (b.lay && typeof b.lay === 'object') { o.lay = {}; ['place', 'faction'].forEach(k => { const L = b.lay[k]; if (!L || typeof L !== 'object') return; o.lay[k] = {}; Object.keys(L).forEach(id => { const q = L[id], nid = remap[id] || id; if (Array.isArray(q) && o.nodes[nid]) o.lay[k][nid] = [num(q[0], 0), num(q[1], 0)]; }); }); }
   Object.values(b.links || {}).forEach(l => {
@@ -382,8 +385,8 @@ function zoomAt(cx, cy, f) {
   v.x = px - (px - v.x) * (k / v.k); v.y = py - (py - v.y) * (k / v.k); v.k = k; applyView();
 }
 function bbox(ids) {
-  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  (ids || (VIEW ? Object.keys(VIEW.pos) : Object.keys(B.nodes))).forEach(id => { const n0 = B.nodes[id]; if (!n0 || offK(n0)) return; const n = vp(n0); if (n.kind === 'note') { x0 = Math.min(x0, n.x); y0 = Math.min(y0, n.y); x1 = Math.max(x1, n.x + 190); y1 = Math.max(y1, n.y + 130); } else { x0 = Math.min(x0, n.x - 60); y0 = Math.min(y0, n.y - 50); x1 = Math.max(x1, n.x + 60); y1 = Math.max(y1, n.y + 76); } });
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; const FLO = flowOn() && !ids && flowCalc();
+  (ids || (VIEW ? Object.keys(VIEW.pos) : Object.keys(B.nodes))).forEach(id => { const n0 = B.nodes[id]; if (!n0 || offK(n0)) return; if (FLO) { const r = FLW.R[id]; if (r) { x0 = Math.min(x0, r.x); y0 = Math.min(y0, r.y); x1 = Math.max(x1, r.x + r.w); y1 = Math.max(y1, r.y + r.h); return; } if (FLW.inside.has(id)) return; } const n = vp(n0); if (n.kind === 'note') { x0 = Math.min(x0, n.x); y0 = Math.min(y0, n.y); x1 = Math.max(x1, n.x + 190); y1 = Math.max(y1, n.y + 130); } else { x0 = Math.min(x0, n.x - 60); y0 = Math.min(y0, n.y - 50); x1 = Math.max(x1, n.x + 60); y1 = Math.max(y1, n.y + 76); } });
   return x0 === Infinity ? null : { x0, y0, x1, y1 };
 }
 function fit(silent) {
@@ -402,10 +405,11 @@ function renderNodes() {
   let h = '';
   if (VIEW && VIEW.kind === 'gweb') gwebCalc(VIEW);
   const gw = VIEW && VIEW.kind === 'gweb', fg = sel && sel.kind === 'node' && (isGrp(B.nodes[sel.id]) || (gw && VIEW.pos[sel.id])) ? sel.id : null, ev0 = sel && sel.kind === 'event' && B.events && B.events[sel.id];
-  const fm = ev0 ? evLight(ev0) : fg ? (gw ? gwebNear(fg) : new Set(membersOf(fg).concat(fg))) : null;
+  const FLO = flowOn(); if (FLO) flowCalc(); else FLW = null;
+  const fm = ev0 ? evLight(ev0) : fg && !FLO ? (gw ? gwebNear(fg) : new Set(membersOf(fg).concat(fg))) : null;
   const dots = {}; Object.values(B.links).forEach(l => { if (l.type !== 'member') return; const g = B.nodes[l.b]; if (isGrp(g) && (!isOrgGrp(g) || l.secret)) (dots[l.a] = dots[l.a] || []).push({ g, sec: !!l.secret }); });
   Object.values(B.nodes).forEach(n0 => {
-    if ((VIEW && !VIEW.pos[n0.id]) || offK(n0)) return;
+    if ((VIEW && !VIEW.pos[n0.id]) || offK(n0) || (FLO && FLW.inside.has(n0.id))) return;
     const n = VIEW ? Object.assign({}, n0, vp(n0)) : n0;
     const s = (sel && sel.kind !== 'link' && sel.id === n.id ? ' sel' : '') + (multi.has(n.id) ? ' lasso' : '') + (fm && n.kind !== 'note' && !fm.has(n.id) ? ' dim' : '');
     if (n.kind === 'note') { h += '<div class="note c-' + (n.color || 'y') + s + '" data-id="' + esc(n.id) + '" style="left:' + n.x + 'px;top:' + n.y + 'px"><div class="grip"><span>Idea</span><span>drag</span></div><textarea spellcheck="false" placeholder="Story idea, hook, open question…" aria-label="Story idea">' + esc(n.text) + '</textarea></div>'; return; }
@@ -415,13 +419,14 @@ function renderNodes() {
       '<div class="nm">' + esc(o.name) + (o.sub ? '<small>' + esc(o.sub) + '</small>' : '') + (dots[n.id] ? '<span class="gdots">' + dots[n.id].map(d => '<i' + (d.sec ? ' class="sec"' : '') + ' style="--gc:' + gcol(d.g) + '" title="' + (d.sec ? 'Secretly in ' : '') + esc(d.g.name) + '"></i>').join('') + '</span>' : '') + '</div>' +
       '<div class="handle" title="Drag to another unit to tie them together"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h8M6.5 2.5 10 6l-3.500 3.500"/></svg></div></div>';
   });
-  CP = VIEW ? [] : copyList();
+  CP = VIEW || FLO ? [] : copyList(); if (FLO) h = flowHTML() + h;
   if (VIEW && VIEW.labels) VIEW.labels.forEach(q => { h += '<div class="vlabel' + (q.fac ? ' fac' : '') + (q.none ? ' none' : '') + '" style="left:' + q.x + 'px;top:' + q.y + 'px;--gc:' + q.col + '">' + esc(q.t) + '</div>'; });
   CP.forEach(c => { const o = info(c.u), sl = (sel && sel.kind === 'node' && sel.id === c.u.id ? ' sel' : '') + (fm && !fm.has(c.u.id) ? ' dim' : '');
     h += '<div class="node copy' + sl + '" data-cid="' + esc(c.l.id) + '" style="left:' + c.x + 'px;top:' + c.y + 'px;--gc:' + gcol(c.g) + '">' + picHTML(o) + '<div class="nm">' + esc(o.name) + (o.sub ? '<small>' + esc(o.sub) + '</small>' : '') + '</div></div>'; });
   nodesEl.innerHTML = h; elById = new Map();
   nodesEl.querySelectorAll('[data-id]').forEach(el => { elById.set(el.dataset.id, el); });
   nodesEl.querySelectorAll('[data-cid]').forEach(el => { elById.set('cp:' + el.dataset.cid, el); });
+  nodesEl.querySelectorAll('[data-fe]').forEach(el => { elById.set(el.dataset.fe, el); });
   nodesEl.querySelectorAll('.note textarea').forEach(autosize);
 }
 function autosize(t) { t.style.height = 'auto'; t.style.height = Math.max(54, t.scrollHeight) + 'px'; }
@@ -448,18 +453,21 @@ function drawEdges() {
   const groups = {}; G = {};
   const gw = VIEW && VIEW.kind === 'gweb';
   Object.values(B.links).concat(gw ? VIEW.bundles : []).forEach(l => { const k = l.a < l.b ? l.a + '|' + l.b : l.b + '|' + l.a; (groups[k] = groups[k] || []).push(l); });
-  let svg = '', tags = '';
+  let svg = '', tags = '', fsvg = '', ftag = '';
   const focus = sel && sel.kind === 'node' ? sel.id : null, ev0 = sel && sel.kind === 'event' && B.events && B.events[sel.id], evS = ev0 ? evLight(ev0) : null;
   const HM = homeMap(orgK());
-  const CPS = VIEW ? [] : copyList(), own = g => [g].concat(membersOf(g.id).filter(id => HM[id] === g.id || (isGrp(B.nodes[id]) && !offK(B.nodes[id]))).map(id => B.nodes[id]).filter(Boolean), CPS.filter(c => c.g.id === g.id).map(c => ({ x: c.x, y: c.y })));
+  const FLO = flowOn() && FLW && FLW.board === B.id, CPS = VIEW || FLO ? [] : copyList(), own = g => [g].concat(membersOf(g.id).filter(id => HM[id] === g.id || (isGrp(B.nodes[id]) && !offK(B.nodes[id]))).map(id => B.nodes[id]).filter(Boolean), CPS.filter(c => c.g.id === g.id).map(c => ({ x: c.x, y: c.y })));
   const depth = g => { let d = 0, p = g; while ((p = parentOf(p)) && d < 20) d++; return d; };
   if (gw && !VIEW.fold) Object.keys(VIEW.pos).map(id => B.nodes[id]).filter(n => isGrp(n) && kidsOf(n.id).length).sort((a, b) => depth(a) - depth(b)).forEach(n => { const pts = [n].concat(descOf(n.id)).filter(g => VIEW.pos[g.id]).map(g => VIEW.pos[g.id]); if (pts.length < 2) return; const hp = hull(pts).map(q => q.x.toFixed(1) + ' ' + q.y.toFixed(1)); svg += '<path class="hull gw" d="M' + hp.join('L') + 'Z" fill="' + gcol(n) + '" stroke="' + gcol(n) + '"/>'; });
   else if (VIEW) (VIEW.hulls || []).forEach(q => { if (q.pts.length < 2) return; const hp = hull(q.pts).map(p => p.x.toFixed(1) + ' ' + p.y.toFixed(1)); svg += '<path class="hull' + (q.zone ? ' vz' : '') + '" d="M' + hp.join('L') + 'Z" fill="' + q.col + '" stroke="' + q.col + '"/>'; });
-  else Object.values(B.nodes).filter(isOrgGrp).sort((a, b) => depth(a) - depth(b)).forEach(n => { const pts = own(n).concat(...descOf(n.id).filter(isOrgGrp).map(own)); if (pts.length < 2) return; const hp = hull(pts).map(q => q.x.toFixed(1) + ' ' + q.y.toFixed(1)); svg += '<path class="hull" d="M' + hp.join('L') + 'Z" fill="' + gcol(n) + '" stroke="' + gcol(n) + '"/>'; });
+  else if (!FLO) Object.values(B.nodes).filter(isOrgGrp).sort((a, b) => depth(a) - depth(b)).forEach(n => { const pts = own(n).concat(...descOf(n.id).filter(isOrgGrp).map(own)); if (pts.length < 2) return; const hp = hull(pts).map(q => q.x.toFixed(1) + ' ' + q.y.toFixed(1)); svg += '<path class="hull" d="M' + hp.join('L') + 'Z" fill="' + gcol(n) + '" stroke="' + gcol(n) + '"/>'; });
   if (focus) CPS.filter(c => c.u.id === focus || c.g.id === focus).forEach(c => { const u = c.u; svg += '<path class="cpline" d="M' + u.x + ' ' + u.y + 'L' + c.x + ' ' + c.y + '" stroke="' + gcol(c.g) + '"/>'; });
   Object.values(groups).forEach(arr => {
     arr.sort((a, b) => a.id < b.id ? -1 : 1).forEach((l, i) => {
       const away = false;
+      if (FLO) { const ia = FLW.inside.has(l.a), ib = FLW.inside.has(l.b);
+        if (l.type === 'next') { if (isEv(B.nodes[l.a]) && isEv(B.nodes[l.b])) { const o = flowElbow(l, sel && sel.kind === 'link' && sel.id === l.id); if (o) { fsvg += o.svg; ftag += o.tag; } } return; }
+        if ((l.type === 'member' && (ia || ib)) || (ia && !isEv(B.nodes[l.a])) || (ib && !isEv(B.nodes[l.b]))) return; }
       if (VIEW && (!VIEW.pos[l.a] || !VIEW.pos[l.b] || (!l.bx && (VIEW.links === 'sel' ? focus !== l.a && focus !== l.b : !VIEW.links.has(l.id))))) return;
       if (l.type === 'member' && !VIEW && !away && focus !== l.a && focus !== l.b && !(sel && sel.kind === 'link' && sel.id === l.id)) return;
       if (offK(B.nodes[l.a]) || offK(B.nodes[l.b])) return;
@@ -475,7 +483,7 @@ function drawEdges() {
       if (!mem) tags += '<div class="tag' + (gw ? ' gwt' : '') + (isSel ? ' sel' : '') + (dim ? ' dim' : '') + '" data-id="' + esc(l.id) + '" style="left:' + g.m.x.toFixed(1) + 'px;top:' + g.m.y.toFixed(1) + 'px;max-width:' + Math.round(g.tw) + 'px;--c:' + c + (editing === l.id ? ';visibility:hidden' : '') + '"><b>' + (l.secret ? 'secretly ' : '') + g.T.n + '</b>' + (l.label ? ' ' + esc(l.label) : '') + '</div>';
     });
   });
-  edgesEl.innerHTML = svg + '<path id="temp" d="" />'; tagsEl.innerHTML = tags;
+  edgesEl.innerHTML = svg + '<path id="temp" d="" />'; tagsEl.innerHTML = tags; $('fedges').innerHTML = fsvg; $('ftags').innerHTML = ftag;   // a flow board's THEN lines sit over the boxes they run through
   if (editing && G[editing]) { const te = $('tagedit'); te.style.left = G[editing].m.x + 'px'; te.style.top = G[editing].m.y + 'px'; }
   positionPop();
 }
@@ -490,6 +498,8 @@ function renderOverlays() {
   $('btnGroup').classList.toggle('on', groupMode);
   $('btnGweb').classList.toggle('on', !!(VIEW && VIEW.kind === 'gweb')); stage.classList.toggle('gwebmode', !!(VIEW && VIEW.kind === 'gweb'));
   [...$('orgSeg').children].forEach(b => b.classList.toggle('on', b.dataset.org === orgK()));
+  const fl = !!B.flow; ['orgSeg', 'btnGweb', 'btnMap', 'grpArrange'].forEach(k => { $(k).hidden = fl; }); $('flowSeg').hidden = !fl; [...$('flowSeg').children].forEach(b => b.classList.toggle('on', b.dataset.fdir === (B.flowDir === 'across' ? 'across' : 'down')));
+  $('flowToggleBtn').textContent = fl ? 'Make it a web board' : 'Make it a flow board'; stage.classList.toggle('flowmode', fl);
 }
 function renderLegend() {
   const cnt = {}; Object.values(B.nodes).forEach(n => { if (n.kind !== 'note') (info(n).t.length ? info(n).t : ['none']).forEach(t => { cnt[t] = (cnt[t] || 0) + 1; }); });
@@ -534,6 +544,8 @@ function tileHTML(e, label) {
   return '<button class="tile' + (B.nodes[e.id] ? ' onb' : '') + (e.kind === 'cast' ? ' story' : '') + '" data-id="' + esc(e.id) + '" title="' + esc(e.n + (e.kind === 'cast' ? (e.c.title ? ' · ' + e.c.title : '') : (e.r.home ? ' · ' + e.r.home : ''))) + '">' + picHTML({ t: e.t, img: e.img, ip: e.ip, ini: initials(e.n) }) + '<span>' + esc(label || e.n) + '</span></button>';
 }
 function renderRoster() {
+  const rt = S.ui.rtab === 'places' || S.ui.rtab === 'factions' ? S.ui.rtab : 'units'; [...$('rtabs').children].forEach(b => b.classList.toggle('on', b.dataset.rt === rt));
+  $('upanel').hidden = rt !== 'units'; $('gpanel').hidden = rt === 'units'; if (rt !== 'units') { $('gq').placeholder = rt === 'places' ? 'Search places' : 'Search factions'; renderGList(); return; }
   const gs = rosterGroups(); shown = []; let h = '';
   gs.forEach((g, gi) => {
     const races = g.story ? g.list.length : new Set(g.list.map(e => e.r.k)).size;
@@ -561,7 +573,7 @@ function initWhere() {
 /* ───────── rendering: inspector ───────── */
 function relList(items, cls) { return items.map(it => '<li data-link="' + esc(it.l.id) + '"><i style="--c:' + (it.l.type === 'member' ? 'var(--ink3)' : 'var(--t-' + it.l.type + ')') + '"></i><span>' + sentence(it.l) + '</span></li>').join(''); }
 function whyLine(it, verb) { const T = TYPE[it.l.type]; return '<li data-link="' + esc(it.l.id) + '"><i style="--c:var(--t-' + it.l.type + ')"></i><span><b>' + esc(nm(it.id)) + '</b> ' + verb + ' <em>(' + (it.l.secret ? 'secretly ' : '') + T.n + ')' + (it.l.label ? ' because: ' + esc(it.l.label) : '. No reason written yet.') + '</em></span></li>'; }
-function typeChips(l) { const T2 = isGrp(B.nodes[l.a]) || isGrp(B.nodes[l.b]) ? [TYPE.member].concat(TYPES) : TYPES; return '<div class="tchips">' + T2.map(t => '<button class="tchip' + (l.type === t.id ? ' on' : '') + '" data-ltype="' + t.id + '" style="--c:' + (t.id === 'member' ? 'var(--ink3)' : 'var(--t-' + t.id + ')') + '" title="' + esc(t.one.replace('{a}', 'A').replace('{b}', 'B') + (t.fx ? '. In a fight: ' + FX_NOTE[t.fx] + '.' : '')) + '">' + t.n + '</button>').join('') + '</div>'; }
+function typeChips(l) { const T2 = (isEv(B.nodes[l.a]) && isEv(B.nodes[l.b]) ? [TYPE.next] : []).concat(isGrp(B.nodes[l.a]) || isGrp(B.nodes[l.b]) ? [TYPE.member].concat(TYPES) : TYPES); return '<div class="tchips">' + T2.map(t => '<button class="tchip' + (l.type === t.id ? ' on' : '') + '" data-ltype="' + t.id + '" style="--c:' + (t.id === 'member' ? 'var(--ink3)' : 'var(--t-' + t.id + ')') + '" title="' + esc(t.one.replace('{a}', 'A').replace('{b}', 'B') + (t.fx ? '. In a fight: ' + FX_NOTE[t.fx] + '.' : '')) + '">' + t.n + '</button>').join('') + '</div>'; }
 function dirSeg(l) { const a = esc(nm(l.a)), b = esc(nm(l.b)); return '<div class="seg" role="group" aria-label="Direction"><button class="' + (l.dir === 'ab' ? 'on' : '') + '" data-ldir="ab" title="' + a + ' to ' + b + '">&rarr;</button><button class="' + (l.dir === 'both' ? 'on' : '') + '" data-ldir="both" title="Both ways">&harr;</button><button class="' + (l.dir === 'ba' ? 'on' : '') + '" data-ldir="ba" title="' + b + ' to ' + a + '">&larr;</button></div>'; }
 function strengthSeg(l) { return '<div class="seg" role="group" aria-label="Strength">' + [[1, 'weak'], [2, 'firm'], [3, 'unbreakable']].map(s => '<button class="' + ((l.s || 2) === s[0] ? 'on' : '') + '" data-lstr="' + s[0] + '">' + s[1] + '</button>').join('') + '</div>'; }
 function renderInspector() {
@@ -592,7 +604,7 @@ function renderInspector() {
       '<div><h4>How strong</h4>' + strengthSeg(l) + '</div>' +
       '<label class="prow"><input type="checkbox" id="insSecret"' + (l.secret ? ' checked' : '') + '> <span>Secret: the others on the board do not know</span></label>' +
       (S.story && S.story.chapters.length ? '<div><h4>In the story</h4><div class="prow"><select class="sel" id="tieFrom" aria-label="From chapter"><option value="">from the start</option>' + S.story.chapters.map((c, i) => '<option value="' + esc(c.id) + '"' + (l.from === c.id ? ' selected' : '') + '>from Ch ' + (i + 1) + '</option>').join('') + '</select><select class="sel" id="tieUntil" aria-label="Until chapter"><option value="">to the end</option>' + S.story.chapters.map((c, i) => '<option value="' + esc(c.id) + '"' + (l.until === c.id ? ' selected' : '') + '>ends in Ch ' + (i + 1) + '</option>').join('') + '</select></div></div>' : '') +
-      (TYPE[l.type].fx ? '<p class="muted">In a fight: ' + FX_NOTE[TYPE[l.type].fx] + '.</p>' : '<p class="muted">This kind of tie has no effect on who joins a fight.</p>') +
+      (l.type === 'next' ? '' : TYPE[l.type].fx ? '<p class="muted">In a fight: ' + FX_NOTE[TYPE[l.type].fx] + '.</p>' : '<p class="muted">This kind of tie has no effect on who joins a fight.</p>') +
       '<div class="prow"><button class="btn danger" data-act="delSel">Delete this tie</button></div>';
   } else if (sel && sel.kind === 'node' && B.nodes[sel.id] && B.nodes[sel.id].kind === 'note') {
     const n = B.nodes[sel.id];
@@ -601,15 +613,17 @@ function renderInspector() {
     const n = B.nodes[sel.id], mem = Object.values(B.links).filter(l => l.type === 'member' && l.b === n.id), ties = defence(B, n.id).all.filter(it => it.l.type !== 'member');
     h += '<div class="idh"><div class="gchip' + (gkOf(n) === 'faction' ? ' fac' : '') + '" style="--gc:' + gcol(n) + '">' + esc(n.name) + '</div></div>';
     h += '<label class="field"><span>Name</span><input class="inp" id="cName" maxlength="40" value="' + esc(n.name) + '"></label>';
-    h += '<div><h4>Kind</h4><div class="seg">' + [['place', 'Place'], ['faction', 'Faction']].map(k => '<button data-gk="' + k[0] + '"' + (gkOf(n) === k[0] ? ' class="on"' : '') + '>' + k[1] + '</button>').join('') + '</div></div>';
+    h += '<div><h4>Kind</h4><div class="seg">' + (B.flow || isEv(n) ? [['event', 'Event'], ['place', 'Place'], ['faction', 'Faction']] : [['place', 'Place'], ['faction', 'Faction']]).map(k => '<button data-gk="' + k[0] + '"' + (gkOf(n) === k[0] ? ' class="on"' : '') + '>' + k[1] + '</button>').join('') + '</div></div>';
     h += '<div><h4>Colour</h4><div class="gsw">' + GCOL.map((c, i) => '<button data-gcol="' + i + '"' + (!n.hex && (n.col || 0) === i ? ' class="on"' : '') + ' style="--gc:' + c + '" aria-label="Colour ' + (i + 1) + '"></button>').join('') + '</div></div>';
-    { const bad = new Set([n.id].concat(descOf(n.id).map(k => k.id))), opts = Object.values(B.nodes).filter(g => isGrp(g) && gkOf(g) === gkOf(n) && !bad.has(g.id)).sort((a, b) => a.name.localeCompare(b.name)), par = parentOf(n), kids = kidsOf(n.id);
+    if (!isEv(n)) { const bad = new Set([n.id].concat(descOf(n.id).map(k => k.id))), opts = Object.values(B.nodes).filter(g => isGrp(g) && gkOf(g) === gkOf(n) && !bad.has(g.id)).sort((a, b) => a.name.localeCompare(b.name)), par = parentOf(n), kids = kidsOf(n.id);
       h += '<label class="field"><span>Inside</span><select class="sel" id="gParent"><option value="">Nowhere</option>' + opts.map(g => '<option value="' + esc(g.id) + '"' + (par && par.id === g.id ? ' selected' : '') + '>' + esc(g.name) + '</option>').join('') + '</select></label>';
       if (kids.length) h += '<div><h4>Inside it (' + kids.length + ')</h4><div class="prow">' + kids.sort((a, b) => a.name.localeCompare(b.name)).map(g => '<button class="gchip sm' + (gkOf(g) === 'faction' ? ' fac' : '') + '" data-node="' + esc(g.id) + '" style="--gc:' + gcol(g) + '">' + esc(g.name) + '</button>').join('') + '</div></div>'; }
-    h += '<div><h4>Members (' + mem.length + ')</h4>' + (mem.length ? '<ul class="rel gmem">' + mem.map(l => '<li data-node="' + esc(l.a) + '"' + (l.secret ? ' class="sec"' : '') + '><span>' + esc(nm(l.a)) + '</span><button class="gsec' + (l.secret ? ' on' : '') + '" data-gsecret="' + esc(l.id) + '">secret</button><button class="x" data-unlink="' + esc(l.id) + '" aria-label="Take out of the group">×</button></li>').join('') + '</ul>' : '<p class="muted">None yet.</p>') + '</div>';
+    h += '<div><h4>Members (' + mem.length + ')</h4>' + (mem.length ? '<ul class="rel gmem">' + mem.map(l => '<li data-node="' + esc(l.a) + '"' + (l.secret ? ' class="sec"' : '') + '><span>' + esc(nm(l.a)) + '</span>' + (isEv(n) ? '' : '<button class="gsec' + (l.secret ? ' on' : '') + '" data-gsecret="' + esc(l.id) + '">secret</button>') + '<button class="x" data-unlink="' + esc(l.id) + '" aria-label="Take out of the group">×</button></li>').join('') + '</ul>' : '<p class="muted">None yet.</p>') + '</div>';
     h += '<label class="field"><span>Add a unit</span><input class="inp" id="pickUnit" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" placeholder="Type a name: Librarian, Pope\u2026"></label>' + (unitPicks(n.id), '') + '<div class="pickl" role="listbox" hidden></div>';
-    if (ties.length) h += '<div><h4>Ties</h4><ul class="rel">' + relList(ties) + '</ul></div>';
-    { const es = eventsOf(n.id); h += '<div><h4>Timeline' + (es.length ? ' (' + es.length + ')' : '') + '</h4>' + (es.length ? '<ul class="rel">' + es.map(ev => '<li data-ev="' + esc(ev.id) + '"><i style="--c:' + GCOL[ev.col || 0] + '"></i><span>' + (ev.when ? '<b>' + esc(ev.when) + '</b> ' : '') + esc(ev.title || 'Untitled') + '</span></li>').join('') + '</ul>' : '') + '<button class="btn sm" data-act="evNew">+ Event with ' + esc(isGrp(n) ? n.name : info(n).name) + '</button></div>'; }
+    if (isEv(n)) { const ord = Object.values(B.links).filter(l => l.type === 'next' && (l.a === n.id || l.b === n.id));
+      h += '<div><h4>Order</h4>' + (ord.length ? '<ul class="rel gmem">' + ord.map(l => { const at = actorTarget(l), o = at[0] === n.id ? at[1] : at[0]; return '<li data-node="' + esc(o) + '"><span>' + (at[0] === n.id ? 'Then ' : 'After ') + '<b>' + esc(nm(o)) + '</b></span><button class="x" data-unlink="' + esc(l.id) + '" aria-label="Remove">×</button></li>'; }).join('') + '</ul>' : '') + '<div class="prow"><button class="btn sm" data-act="fNext">+ Next</button><button class="btn sm" data-act="fInside">+ Inside</button></div></div>'; }
+    if (ties.filter(it => it.l.type !== 'next').length) h += '<div><h4>Ties</h4><ul class="rel">' + relList(ties.filter(it => it.l.type !== 'next')) + '</ul></div>';
+    if (!isEv(n)) { const es = eventsOf(n.id); h += '<div><h4>Timeline' + (es.length ? ' (' + es.length + ')' : '') + '</h4>' + (es.length ? '<ul class="rel">' + es.map(ev => '<li data-ev="' + esc(ev.id) + '"><i style="--c:' + GCOL[ev.col || 0] + '"></i><span>' + (ev.when ? '<b>' + esc(ev.when) + '</b> ' : '') + esc(ev.title || 'Untitled') + '</span></li>').join('') + '</ul>' : '') + '<button class="btn sm" data-act="evNew">+ Event with ' + esc(isGrp(n) ? n.name : info(n).name) + '</button></div>'; }
     h += '<label class="field"><h4 style="margin:0">Notes</h4><textarea class="inp" id="insNote">' + esc(n.note || '') + '</textarea></label>';
     h += '<div class="prow"><button class="btn danger" data-act="delSel">Take off the board</button></div>';
   } else if (sel && sel.kind === 'node' && B.nodes[sel.id]) {
@@ -636,7 +650,7 @@ function renderInspector() {
     const gin = Object.values(B.links).filter(l => l.type === 'member' && l.a === n.id && isGrp(B.nodes[l.b])).map(l => B.nodes[l.b]);
     const gsec = new Set(Object.values(B.links).filter(l => l.type === 'member' && l.a === n.id && l.secret).map(l => l.b));
     h += '<label class="field"><span>Add to a place or a faction</span><input class="inp" id="pickGrp" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" placeholder="Type a name: Hell, The Bowl, Illuminati\u2026"></label>' + (grpPicks(n.id), '') + '<div class="pickl" role="listbox" hidden></div>';
-    if (gin.length) h += '<div><h4>Groups</h4><div class="prow">' + ['place', 'faction'].map(k => gin.filter(g => gkOf(g) === k).map(g => '<button class="gchip sm' + (k === 'faction' ? ' fac' : '') + (gsec.has(g.id) ? ' sec' : '') + '" data-node="' + esc(g.id) + '" style="--gc:' + gcol(g) + '">' + (gsec.has(g.id) ? '<i>secretly</i> ' : '') + esc(g.name) + '</button>').join('')).join('') + '</div></div>';
+    if (gin.length) h += '<div><h4>Groups</h4><div class="prow">' + ['event', 'place', 'faction'].map(k => gin.filter(g => gkOf(g) === k).map(g => '<button class="gchip sm' + (k === 'faction' ? ' fac' : '') + (gsec.has(g.id) ? ' sec' : '') + '" data-node="' + esc(g.id) + '" style="--gc:' + gcol(g) + '">' + (gsec.has(g.id) ? '<i>secretly</i> ' : '') + esc(g.name) + '</button>').join('')).join('') + '</div></div>';
     h += '<label class="field"><h4 style="margin:0">Wants, fears, motive</h4><textarea class="inp" id="insNote" placeholder="What does ' + name + ' want on this board?">' + esc(n.note || '') + '</textarea></label>';
     h += '<div><h4>Ties on this board</h4>' + (d.all.some(it => it.l.type !== 'member') ? '<ul class="rel">' + relList(d.all.filter(it => it.l.type !== 'member')) + '</ul>' : '<p class="muted">None yet. Drag from the red handle on ' + name + ' to another unit.</p>') + '</div>';
     h += '<div><h4>If ' + name + ' is attacked</h4>';
@@ -699,7 +713,8 @@ const takenList = () => Object.values(B.nodes).map(n => n.kind === 'note' ? { x:
 function addEntries(ids, at) {
   ids = ids.filter(id => ENT[id] && !B.nodes[id]); if (!ids.length) return 0;
   const c = at || viewCentre(), taken = takenList();
-  ids.forEach((id, i) => { const e = ENT[id], p = at && i === 0 ? { x: Math.round(at.x), y: Math.round(at.y) } : freeSpot(c, taken); taken.push(p);
+  if (flowOn()) flowCalc();
+  ids.forEach((id, i) => { const e = ENT[id], p = at && i === 0 ? { x: Math.round(at.x), y: Math.round(at.y) } : flowOn() ? flowSpot() : freeSpot(c, taken); taken.push(p);
     B.nodes[id] = e.kind === 'cast' ? { id, kind: 'cast', cast: e.c.id, x: p.x, y: p.y, note: '' } : Object.assign({ id, kind: 'race', race: e.r.k, x: p.x, y: p.y, note: '' }, e.r.v.length > 1 ? { g: e.v.g } : {}); });
   if (ids.length === 1) sel = { kind: 'node', id: ids[0] };
   commit();
@@ -739,11 +754,12 @@ function removeSel() {
   if (sel.kind === 'bundle') return;
   if (sel.kind === 'link') delete B.links[sel.id];
   else if (sel.kind === 'event') { if (B.events) delete B.events[sel.id]; }
-  else { delete B.nodes[sel.id]; Object.values(B.links).forEach(l => { if (l.a === sel.id || l.b === sel.id) delete B.links[l.id]; }); Object.values(B.events || {}).forEach(ev => { ev.refs = ev.refs.filter(r => r !== sel.id); }); }
+  else { const was = flowOn() && isEv(B.nodes[sel.id]) ? membersOf(sel.id) : []; delete B.nodes[sel.id]; Object.values(B.links).forEach(l => { if (l.a === sel.id || l.b === sel.id) delete B.links[l.id]; }); flowRestack(was.filter(id => !isEv(B.nodes[id]))); Object.values(B.events || {}).forEach(ev => { ev.refs = ev.refs.filter(r => r !== sel.id); }); }
   sel = null; stopEdit(false); commit();
 }
 function createLink(a, b) {
   if (a === b || !B.nodes[a] || !B.nodes[b]) return;
+  if (B.flow && isEv(B.nodes[a]) && isEv(B.nodes[b])) { if (!Object.values(B.links).some(l => l.type === 'next' && actorTarget(l)[0] === a && actorTarget(l)[1] === b)) { const id = uid('l'); B.links[id] = { id, a, b, type: 'next', dir: 'ab', label: '', s: 2 }; } sel = { kind: 'node', id: a }; pendingSrc = null; $('toast').hidden = true; commit(); return; }
   if (isGrp(B.nodes[a]) !== isGrp(B.nodes[b])) {
     if (isGrp(B.nodes[a]) && !isGrp(B.nodes[b])) { const x = a; a = b; b = x; }
     if (!Object.values(B.links).some(l => l.type === 'member' && l.a === a && l.b === b)) { const id = uid('l'); B.links[id] = { id, a, b, type: 'member', dir: 'ab', label: '', s: 1 }; }
@@ -774,7 +790,7 @@ $('tagInput').addEventListener('blur', () => { stopEdit(true); });
 function switchBoard(id) { if (!S.boards[id]) return; stopEdit(true); S.active = id; B = S.boards[id]; sel = null; multi.clear(); pendingSrc = null; ensureView(); saveLocal(); renderAll(); }
 function newBoard(name, from) {
   const id = uid('b'), src = from ? JSON.parse(JSON.stringify(from)) : { nodes: {}, links: {}, view: null };
-  S.boards[id] = { id, name, t: Date.now(), nodes: src.nodes, links: src.links, view: src.view }; if (src.events) S.boards[id].events = src.events; if (src.gweb) S.boards[id].gweb = src.gweb; S.order.push(id); S.active = id; B = S.boards[id]; sel = null;
+  S.boards[id] = { id, name, t: Date.now(), nodes: src.nodes, links: src.links, view: src.view }; if (src.events) S.boards[id].events = src.events; if (src.gweb) S.boards[id].gweb = src.gweb; if (src.flow) S.boards[id].flow = 1; if (src.flowDir) S.boards[id].flowDir = src.flowDir; S.order.push(id); S.active = id; B = S.boards[id]; sel = null;
   ensureView(); commit({ index: true });
 }
 /* THE "IN THE GAME NOW" BOARD (2026-11-18): where the game puts every unit today (build/spawns.js reads data.js). Made once as its own
@@ -1216,13 +1232,23 @@ const ptrs = new Map(); let drag = null, pinch = null, raf = 0;
 function groupOf(id) { const seen = new Set([id]), q = [id], adj = {}; Object.values(B.links).forEach(l => { if (l.type === 'member') return; (adj[l.a] = adj[l.a] || []).push(l.b); (adj[l.b] = adj[l.b] || []).push(l.a); }); while (q.length) (adj[q.shift()] || []).forEach(o => { if (!seen.has(o) && B.nodes[o]) { seen.add(o); q.push(o); } }); return [...seen]; }
 function inPoly(x, y, P) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i].y > y) !== (P[j].y > y) && x < (P[j].x - P[i].x) * (y - P[i].y) / (P[j].y - P[i].y) + P[i].x) c = !c; return c; }
 function setMulti(ids) { multi = new Set(ids.filter(id => B.nodes[id])); renderNodes(); }
-function nodeAt(p, not) { let best = null, bd = 46; Object.values(B.nodes).forEach(n0 => { if (n0.kind === 'note' || n0.id === not || (VIEW && !VIEW.pos[n0.id]) || offK(n0)) return; const n = Object.assign({}, n0, vp(n0)); const d = Math.hypot(n.x - p.x, n.y - p.y); if (d < bd) { bd = d; best = n.id; } }); return best; }
+function nodeAt(p, not) { if (flowOn() && FLW) { const ex = new Set([not].concat(isEv(B.nodes[not]) ? flowDesc(not) : [])), hit = flowHit(p, ex); if (hit) return hit; } let best = null, bd = 46; Object.values(B.nodes).forEach(n0 => { if (n0.kind === 'note' || n0.id === not || (VIEW && !VIEW.pos[n0.id]) || offK(n0) || (flowOn() && FLW && FLW.inside.has(n0.id))) return; const n = Object.assign({}, n0, vp(n0)); const d = Math.hypot(n.x - p.x, n.y - p.y); if (d < bd) { bd = d; best = n.id; } }); return best; }
 stage.addEventListener('pointerdown', e => {
   if (e.pointerType === 'mouse' && e.button > 1) return;
   const t = e.target;
   if (t.closest('.overlay') || t.closest('#tagedit')) return;
   const copyEl = t.closest('.copy');
   if (copyEl && e.button === 0 && !linkMode) { closeMenus(); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { stage.setPointerCapture(e.pointerId); } catch (err) {} e.preventDefault(); const c = CP.find(q => q.l.id === copyEl.dataset.cid); if (!c) return; const p0 = toWorld(e.clientX, e.clientY); drag = { pid: e.pointerId, sx: e.clientX, sy: e.clientY, moved: false, kind: 'node', nid: c.u.id, px: p0.x, py: p0.y, grp: [], cps: [{ lid: c.l.id, x: c.x, y: c.y }], copy: true }; return; }
+  const fcEl = flowOn() ? t.closest('.fchip') : null, feEl = flowOn() && !fcEl ? t.closest('.fcard') : null;
+  if ((fcEl || feEl) && e.button === 0 && !ptrs.size) {
+    closeMenus(); const ae0 = document.activeElement; if (ae0 && /INPUT|TEXTAREA|SELECT/.test(ae0.tagName)) ae0.blur();
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { stage.setPointerCapture(e.pointerId); } catch (err) {} e.preventDefault();
+    const p0 = toWorld(e.clientX, e.clientY), base = { pid: e.pointerId, sx: e.clientX, sy: e.clientY, moved: false, px: p0.x, py: p0.y }, onH = !!t.closest('.handle');
+    if (feEl && (linkMode || e.shiftKey || onH)) drag = Object.assign(base, { kind: 'link', from: feEl.dataset.fe, tap: linkMode && !onH });
+    else if (fcEl) drag = Object.assign(base, { kind: 'fchip', nid: fcEl.dataset.fn, lid: fcEl.dataset.fl, els: [fcEl] });
+    else { const id = feEl.dataset.fe; drag = Object.assign(base, { kind: 'fcard', nid: id, els: [...nodesEl.querySelectorAll('[data-fe="' + id + '"], [data-anc~="' + id + '"]')], ex: new Set([id].concat(flowDesc(id))) }); }
+    return;
+  }
   const nodeEl = t.closest('.node:not(.copy)'), noteEl = t.closest('.note'), tagEl = t.closest('.tag'), edgeEl = t.closest('.edge'), onHandle = !!t.closest('.handle');
   const nid = nodeEl ? nodeEl.dataset.id : noteEl ? noteEl.dataset.id : null, lid = tagEl ? tagEl.dataset.id : edgeEl ? edgeEl.getAttribute('data-id') : null;
   if (noteEl && t.tagName === 'TEXTAREA') { if (!sel || sel.id !== nid) { sel = { kind: 'node', id: nid }; noteEl.classList.add('sel'); drawEdges(); renderPanels(); } return; }
@@ -1242,7 +1268,7 @@ stage.addEventListener('pointerdown', e => {
   else if (e.button === 0 && (groupMode || e.altKey)) drag = Object.assign(base, { kind: 'lasso', pts: [p] });
   else drag = Object.assign(base, { kind: 'pan', vx: B.view.x, vy: B.view.y });
 });
-function clearTemp() { const t = $('temp'); if (t) t.setAttribute('d', ''); stage.classList.remove('linking', 'panning'); nodesEl.querySelectorAll('.node.drop, .node.grab').forEach(n => n.classList.remove('drop', 'grab')); }
+function clearTemp() { const t = $('temp'); if (t) t.setAttribute('d', ''); stage.classList.remove('linking', 'panning'); nodesEl.querySelectorAll('.node.drop, .node.grab, .fcard.drop').forEach(n => n.classList.remove('drop', 'grab')); }
 stage.addEventListener('pointermove', e => {
   const P = ptrs.get(e.pointerId); if (!P) return; P.x = e.clientX; P.y = e.clientY;
   if (pinch) { const a = [...ptrs.values()]; if (a.length < 2) return; const d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1, cx = (a[0].x + a[1].x) / 2, cy = (a[0].y + a[1].y) / 2; B.view.x += cx - pinch.cx; B.view.y += cy - pinch.cy; pinch.cx = cx; pinch.cy = cy; zoomAt(cx, cy, (pinch.k * d / pinch.d) / B.view.k); return; }
@@ -1252,6 +1278,10 @@ stage.addEventListener('pointermove', e => {
   const p = toWorld(e.clientX, e.clientY);
   if (drag.kind === 'pan' || drag.kind === 'edge') { B.view.x = drag.vx + dx; B.view.y = drag.vy + dy; applyView(); }
   else if (drag.kind === 'vnode') { if (!VIEW) return; drag.grp.forEach(g => { const q = VIEW.pos[g.id]; if (!q) return; q.x = Math.round(g.x + p.x - drag.px); q.y = Math.round(g.y + p.y - drag.py); if (VIEW.kind === 'gweb' && B.gweb && B.gweb[VIEW.gk]) B.gweb[VIEW.gk][g.id] = [q.x, q.y]; const el = elById.get(g.id); if (el) { el.style.left = q.x + 'px'; el.style.top = q.y + 'px'; } }); if (!raf) raf = requestAnimationFrame(() => { raf = 0; drawEdges(); }); }
+  else if (drag.kind === 'fcard' || drag.kind === 'fchip') {
+    const mx = p.x - drag.px, my = p.y - drag.py; drag.els.forEach(el => { el.style.transform = 'translate(' + mx + 'px,' + my + 'px)'; el.classList.add('grab'); });
+    const hit = flowHit(p, drag.ex); nodesEl.querySelectorAll('.fcard.drop').forEach(n => n.classList.remove('drop')); if (hit && elById.get(hit)) elById.get(hit).classList.add('drop');
+  }
   else if (drag.kind === 'node') {
     const mx = p.x - drag.px, my = p.y - drag.py;
     drag.grp.forEach(g => { const n = B.nodes[g.id]; if (!n) return; n.x = Math.round(g.x + mx); n.y = Math.round(g.y + my); const el = elById.get(n.id); if (el) { el.style.left = n.x + 'px'; el.style.top = n.y + 'px'; if (drag.grp.length > 1) el.classList.add('grab'); } });
@@ -1272,10 +1302,12 @@ function endPtr(e) {
   if (pinch) { if (ptrs.size < 2) pinch = null; drag = null; return; }
   if (!drag || drag.pid !== e.pointerId) return;
   const d = drag; drag = null; clearTemp();
-  if (e.type === 'pointercancel') { if (d.kind === 'node' && d.moved) commit(); return; }
+  if (e.type === 'pointercancel') { if (d.kind === 'node' && d.moved) commit(); if (d.kind === 'fcard' || d.kind === 'fchip') renderNodes(); return; }
   if (d.kind === 'lasso') { if (d.moved && d.pts.length > 2) { setMulti(Object.values(B.nodes).filter(n => !offK(n) && inPoly(n.x, n.y, d.pts)).map(n => n.id)); if (sel) select(null); } else if (multi.size) setMulti([]); return; }
   if (d.kind === 'vnode') { if (!d.moved) tapNode(d.nid); else if (VIEW && VIEW.kind === 'gweb') commit({ light: true }); }
-  else if (d.kind === 'node') { if (d.moved) { sel = { kind: 'node', id: d.nid }; commit(); } else tapNode(d.nid); }
+  else if (d.kind === 'fcard') { if (!d.moved) tapNode(d.nid); else { const p = toWorld(e.clientX, e.clientY); flowDropCard(d.nid, p.x - d.px, p.y - d.py, p); } }
+  else if (d.kind === 'fchip') { if (!d.moved) tapNode(d.nid); else flowDropChip(d, toWorld(e.clientX, e.clientY), e.altKey || e.ctrlKey || e.metaKey); }
+  else if (d.kind === 'node') { if (d.moved) { sel = { kind: 'node', id: d.nid }; if (flowOn() && d.grp.length === 1 && B.nodes[d.nid] && B.nodes[d.nid].kind !== 'note' && !isEv(B.nodes[d.nid])) { const T = flowHit(toWorld(e.clientX, e.clientY)); if (T) joinGroup(d.nid, T); } commit(); } else tapNode(d.nid); }
   else if (d.kind === 'link') {
     if (d.moved) { const hit = nodeAt(toWorld(e.clientX, e.clientY), d.from); if (hit) createLink(d.from, hit); }
     else if (d.tap) { if (pendingSrc && pendingSrc !== d.from) createLink(pendingSrc, d.from); else { pendingSrc = pendingSrc === d.from ? null : d.from; renderNodes(); if (pendingSrc) toast('Now tap the unit to tie ' + nm(d.from) + ' to'); } }
@@ -1298,19 +1330,24 @@ let rdrag = null, swallow = false;
 $('rlist').addEventListener('pointerdown', e => { const t = e.target.closest('.tile'); if (!t || e.pointerType === 'touch' || e.button !== 0) return; rdrag = { k: t.dataset.id, sx: e.clientX, sy: e.clientY, on: false }; });
 window.addEventListener('pointermove', e => {
   if (!rdrag) return; const g = $('ghost');
-  if (!rdrag.on) { if (Math.hypot(e.clientX - rdrag.sx, e.clientY - rdrag.sy) < 7) return; rdrag.on = true; const en = ENT[rdrag.k]; g.innerHTML = picHTML({ t: en.t, img: en.img, ip: en.ip, ini: initials(en.n) }); g.hidden = false; }
+  if (!rdrag.on) { if (Math.hypot(e.clientX - rdrag.sx, e.clientY - rdrag.sy) < 7) return; rdrag.on = true; if (rdrag.gi) g.innerHTML = '<span class="gpill' + (rdrag.gi.gk === 'faction' ? ' fac' : '') + '" style="--gc:' + (/^#[0-9a-f]{6}$/i.test(rdrag.gi.hex) ? rdrag.gi.hex : GCOL[rdrag.gi.col] || GCOL[0]) + '">' + esc(rdrag.gi.name) + '</span>'; else { const en = ENT[rdrag.k]; g.innerHTML = picHTML({ t: en.t, img: en.img, ip: en.ip, ini: initials(en.n) }); } g.hidden = false; }
+  if (flowOn()) { const r = stage.getBoundingClientRect(), hit = e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom ? flowHit(toWorld(e.clientX, e.clientY)) : null; nodesEl.querySelectorAll('.fcard.drop').forEach(n => { if (n.dataset.fe !== hit) n.classList.remove('drop'); }); if (hit && elById.get(hit)) elById.get(hit).classList.add('drop'); }
   g.style.left = e.clientX + 'px'; g.style.top = e.clientY + 'px';
 });
 window.addEventListener('pointerup', e => {
   if (!rdrag) return; const d = rdrag; rdrag = null; $('ghost').hidden = true; if (!d.on) return;
   swallow = true; setTimeout(() => { swallow = false; }, 0);
   const r = stage.getBoundingClientRect();
+  nodesEl.querySelectorAll('.fcard.drop').forEach(n => n.classList.remove('drop'));
+  if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom && d.gi) { gpanelPut(d.gi, toWorld(e.clientX, e.clientY)); return; }
+  if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom && flowOn()) { const at = toWorld(e.clientX, e.clientY), T = flowHit(at); if (T) { flowPut(d.k, T); return; } }
   if (e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom) { if (B.nodes[d.k]) { toast(ENT[d.k].n + ' is already on this board'); select({ kind: 'node', id: d.k }); } else addEntries([d.k], toWorld(e.clientX, e.clientY)); }
 });
 $('rlist').addEventListener('click', e => {
   if (swallow) return;
   const g = e.target.closest('[data-addgroup]'); if (g) { const grp = $('rlist')._groups[+g.dataset.addgroup]; if (!addEntries(grp.list.map(x => x.id))) toast('All of these are already on the board'); return; }
   const t = e.target.closest('.tile'); if (!t) return; const k = t.dataset.id;
+  if (flowOn() && sel && sel.kind === 'node' && isEv(B.nodes[sel.id])) { flowPut(k, sel.id); return; }
   if (B.nodes[k] && pathFrom && pathFrom !== k) tapNode(k); else if (B.nodes[k]) { select({ kind: 'node', id: k }); centreOn(k); } else addEntries([k]);
   if (window.matchMedia('(max-width: 860px)').matches && !e.shiftKey) toast(ENT[k].n + ' pinned');
 });
@@ -1463,6 +1500,10 @@ function act(a) {
     case 'newBoard': newBoard('Board ' + (S.order.length + 1)); act('renameBoard'); break;
     case 'dupBoard': newBoard(B.name + ' copy', B); break;
     case 'gameBoard': gameBoard(); break;
+    case 'newFlow': newBoard('Flow ' + (S.order.length + 1), { nodes: {}, links: {}, view: null, flow: 1 }); act('renameBoard'); break;
+    case 'flowToggle': flowToggle(); break;
+    case 'fNext': if (sel && isEv(B.nodes[sel.id])) flowNew(sel.id, null); break;
+    case 'fInside': if (sel && isEv(B.nodes[sel.id])) flowNew(null, sel.id); break;
     case 'renameBoard': modal('<h2>Name this board</h2><input class="inp" id="mName" maxlength="80" autofocus value="' + esc(B.name) + '"><div class="acts"><button class="btn" data-x="cancel">Cancel</button><button class="btn pri" data-x="ok">Save name</button></div>', d => { const ok = () => { const v = $('mName').value.trim(); if (v && v !== B.name) { B.name = v; delete B.sample; commit(); } closeModal(); }; d.addEventListener('click', e => { const x = e.target.dataset.x; if (x === 'ok') ok(); else if (x === 'cancel') closeModal(); }); $('mName').addEventListener('keydown', e => { if (e.key === 'Enter') ok(); }); $('mName').select(); }); break;
     case 'delBoard': { const n = Object.keys(B.nodes).length; modal('<h2>Delete “' + esc(B.name) + '”?</h2><p>' + (n ? 'Its ' + n + ' pinned items and ' + Object.keys(B.links).length + ' ties go with it. ' : '') + 'Undo brings it back until you close the page.</p><div class="acts"><button class="btn" data-x="cancel" autofocus>Keep it</button><button class="btn pri" data-x="ok">Delete board</button></div>', d => d.addEventListener('click', e => { const x = e.target.dataset.x; if (x === 'ok') { closeModal(); deleteBoard(B.id); } else if (x === 'cancel') closeModal(); })); break; }
     case 'arrGroups': sortGroups(); break;
@@ -1610,9 +1651,9 @@ function renderMapBg() {
   cv.style.width = W.w * k + 'px'; cv.style.height = W.h * k + 'px';
 }
 $('btnGroupNode').addEventListener('click', () => {
-  modal('<h2>Add a group</h2><label class="field"><span>Name</span><input class="inp" id="mName" maxlength="40" autofocus placeholder="The Circus"></label><div class="seg" id="mGk"><button data-gk="place"' + (orgK() === 'place' ? ' class="on"' : '') + '>Place</button><button data-gk="faction"' + (orgK() === 'faction' ? ' class="on"' : '') + '>Faction</button></div><div class="gsw" id="mCol">' + GCOL.map((c, i) => '<button data-col="' + i + '"' + (i ? '' : ' class="on"') + ' style="--gc:' + c + '" aria-label="Colour ' + (i + 1) + '"></button>').join('') + '</div><div class="acts"><button class="btn" data-x="cancel">Cancel</button><button class="btn pri" data-x="ok">Pin to board</button></div>', d => {
-    let col = Object.values(B.nodes).filter(isGrp).length % GCOL.length, gk = orgK(); [...$('mCol').children].forEach((c, i) => c.classList.toggle('on', i === col));
-    const ok = () => { const name = $('mName').value.trim(); if (!name) { $('mName').focus(); return; } const id = uid('c'), p = freeSpot(viewCentre(), takenList()); B.nodes[id] = { id, kind: 'custom', name, sub: '', shape: 'group', col, gk, faction: '', x: p.x, y: p.y, note: '' }; sel = { kind: 'node', id }; closeModal(); commit(); };
+  modal('<h2>Add a group</h2><label class="field"><span>Name</span><input class="inp" id="mName" maxlength="40" autofocus placeholder="The Circus"></label><div class="seg" id="mGk">' + (B.flow ? '<button data-gk="event" class="on">Event</button>' : '') + '<button data-gk="place"' + (!B.flow && orgK() === 'place' ? ' class="on"' : '') + '>Place</button><button data-gk="faction"' + (!B.flow && orgK() === 'faction' ? ' class="on"' : '') + '>Faction</button></div><div class="gsw" id="mCol">' + GCOL.map((c, i) => '<button data-col="' + i + '"' + (i ? '' : ' class="on"') + ' style="--gc:' + c + '" aria-label="Colour ' + (i + 1) + '"></button>').join('') + '</div><div class="acts"><button class="btn" data-x="cancel">Cancel</button><button class="btn pri" data-x="ok">Pin to board</button></div>', d => {
+    let col = Object.values(B.nodes).filter(isGrp).length % GCOL.length, gk = B.flow ? 'event' : orgK(); [...$('mCol').children].forEach((c, i) => c.classList.toggle('on', i === col));
+    const ok = () => { const name = $('mName').value.trim(); if (!name) { $('mName').focus(); return; } const id = uid('c'), p = freeSpot(viewCentre(), takenList()); B.nodes[id] = { id, kind: 'custom', name, sub: '', shape: 'group', col, gk, faction: '', x: B.flow && gk === 'event' ? 1e7 : p.x, y: B.flow && gk === 'event' ? 1e7 : p.y, note: '' }; if (B.flow && gk !== 'event') { flowCalc(); const q = flowSpot(); B.nodes[id].x = q.x; B.nodes[id].y = q.y; } sel = { kind: 'node', id }; closeModal(); commit(); };
     d.addEventListener('click', e => { const k = e.target.closest('[data-gk]'); if (k) { gk = k.dataset.gk; [...$('mGk').children].forEach(x => x.classList.toggle('on', x === k)); return; } const c = e.target.closest('[data-col]'); if (c) { col = +c.dataset.col; [...$('mCol').children].forEach((x, i) => x.classList.toggle('on', i === col)); return; } const x = e.target.dataset.x; if (x === 'ok') ok(); else if (x === 'cancel') closeModal(); }); d.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') ok(); });
   });
 });
@@ -3358,6 +3399,189 @@ function readerExportBox() {
 
 Object.assign(KIT_RENDER, { facts: renderFacts, checks: renderChecks, myst: renderMyst, world: renderWorld, flow: renderFlow, play: renderPlay, lore: renderLore, pitch: renderPitches });
 bindKit();
+
+/* ═════════ THE FLOW BOARDS (2026-11-28) ═════════
+   mondo: "a new board ... make ties for sequential order, like i am making groups and making them the things that happen in the story
+   and putting the characters in the group, and i want it to look like the chain of command like a flow chart, and to be able to place
+   down factions that i've already made on the main board ... make a tab to switch between units, places, and factions".
+   A board with `flow: 1` draws its EVENT groups (gk 'event') as boxes holding what is in them (units, places, factions as chips, and
+   events inside events as smaller boxes), laid out by the THEN ties (type 'next', event to event) like an org chart: a box's next ones
+   sit under it (or beside it at the top level, `flowDir: 'across'`), joined by elbow lines. Nothing is placed by hand: the order of
+   boxes in one row follows where they were dropped. Membership is the usual member tie (anything -> event). */
+const FC = { pad: 12, head: 34, note: 20, cw: 84, ch: 90, gx: 40, gy: 62, ph: 28, pg: 6, minW: 210 };
+const isEv = n => isGrp(n) && n.gk === 'event';
+const flowOn = () => !!(B && B.flow) && !VIEW;
+let FLW = null;
+const pillW = s => clamp(Math.round(String(s).length * 7.2 + 30), 64, 186);
+function flowCalc() {
+  const N = B.nodes, L = Object.values(B.links), par = {}, kids = {}, items = {}, inside = new Set();
+  L.forEach(l => { if (l.type !== 'member') return; const a = N[l.a], b = N[l.b]; if (!a || !isEv(b) || a.kind === 'note') return;
+    if (isEv(a)) { if (!par[l.a]) par[l.a] = l.b; } else { if (!(items[l.b] = items[l.b] || []).some(q => q.a === l.a)) items[l.b].push(l); inside.add(l.a); } });
+  Object.keys(par).forEach(id => { const seen = new Set([id]); let p = par[id]; while (p) { if (seen.has(p)) { delete par[id]; break; } seen.add(p); p = par[p]; } });
+  const evs = Object.values(N).filter(isEv); evs.forEach(e => { inside.add(e.id); const p = par[e.id]; if (p) (kids[p] = kids[p] || []).push(e.id); });
+  const nx = L.filter(l => l.type === 'next' && isEv(N[l.a]) && isEv(N[l.b])), M = {}, dirTop = B.flowDir === 'across' ? 'across' : 'down';
+  function setLayout(ids, dir) {
+    ids.forEach(measure);
+    const S0 = new Set(ids), pre = {}, lay = {}; ids.forEach(id => { pre[id] = []; lay[id] = 0; });
+    nx.forEach(l => { const at = actorTarget(l); if (S0.has(at[0]) && S0.has(at[1]) && at[0] !== at[1]) pre[at[1]].push(at[0]); });
+    for (let it = 0; it < ids.length; it++) { let ch = false; ids.forEach(id => pre[id].forEach(p => { if (lay[p] + 1 > lay[id] && lay[p] + 1 < ids.length) { lay[id] = lay[p] + 1; ch = true; } })); if (!ch) break; }
+    const hint = id => dir === 'across' ? N[id].y : N[id].x, rows = [], idx = {};
+    ids.forEach(id => { (rows[lay[id]] = rows[lay[id]] || []).push(id); });
+    const R = rows.filter(Boolean);
+    R.forEach(row => { const bary = id => { const q = pre[id].filter(p => idx[p] != null); return q.length ? q.reduce((t, p) => t + idx[p], 0) / q.length : 1e9; };
+      row.sort((a, b) => (bary(a) - bary(b)) || (hint(a) - hint(b)) || (a < b ? -1 : 1)); row.forEach((id, i) => { idx[id] = i; }); });
+    const pos = {}; let W = 0, H = 0;
+    if (dir === 'down') { const rw = R.map(r => r.reduce((t, id) => t + M[id].w, 0) + FC.gx * (r.length - 1)); W = Math.max(0, ...rw); let y = 0;
+      R.forEach((r, ri) => { let x = (W - rw[ri]) / 2, rh = 0; r.forEach(id => { pos[id] = { x, y }; x += M[id].w + FC.gx; rh = Math.max(rh, M[id].h); }); y += rh + FC.gy; }); H = Math.max(0, y - FC.gy); }
+    else { const gc = FC.gy * 1.3; let x = 0; R.forEach(r => { let y = 0, cw = 0; r.forEach(id => { pos[id] = { x, y }; y += M[id].h + FC.gx; cw = Math.max(cw, M[id].w); H = Math.max(H, y - FC.gx); }); x += cw + gc; }); W = Math.max(0, x - gc); }
+    return { pos, w: W, h: H };
+  }
+  function measure(id) {
+    if (M[id]) return M[id]; const n = N[id], its = items[id] || [];
+    M[id] = { w: FC.minW, h: FC.head + 40, P: [], U: [] };
+    const gl = its.filter(l => isGrp(N[l.a])), ul = its.filter(l => !isGrp(N[l.a])), ks = kids[id] || [], sub = ks.length ? setLayout(ks, 'down') : null;
+    const cols = ul.length ? Math.max(Math.min(ul.length, Math.ceil(Math.sqrt(ul.length * 1.8))), Math.min(ul.length, Math.floor((sub ? sub.w : 0) / FC.cw))) : 0;
+    const iw = Math.max(FC.minW - FC.pad * 2, Math.min(420, Math.round(String(n.name).length * 9 + 4)), sub ? sub.w : 0, cols * FC.cw), P = [], U = [];
+    let y = FC.head + (n.note && n.note.trim() ? FC.note : 0) + FC.pad, px = 0, py = 0;
+    gl.forEach(l => { const w = Math.min(pillW(N[l.a].name), iw); if (px && px + w > iw) { px = 0; py += FC.ph + FC.pg; } P.push({ l, x: FC.pad + px, y: y + py, w }); px += w + FC.pg; });
+    if (gl.length) y += py + FC.ph + (ul.length ? 10 : 0);
+    if (ul.length) { const ux = FC.pad + (iw - cols * FC.cw) / 2; ul.forEach((l, i) => U.push({ l, x: ux + (i % cols) * FC.cw + FC.cw / 2, y: y + Math.floor(i / cols) * FC.ch })); y += Math.ceil(ul.length / cols) * FC.ch; }
+    let so = null; if (sub) { if (its.length) y += 14; so = { x: FC.pad + (iw - sub.w) / 2, y }; y += sub.h; }
+    if (!its.length && !sub) y += 34;
+    return (M[id] = { w: iw + FC.pad * 2, h: y + FC.pad, P, U, sub, so });
+  }
+  const top = evs.filter(e => !par[e.id]).map(e => e.id), T = setLayout(top, dirTop), R = {}, chips = [];
+  function place(id, x, y, depth, anc) { const m = M[id], a2 = anc.concat(id); R[id] = { x, y, w: m.w, h: m.h, depth, anc };
+    m.P.forEach(p => chips.push({ g: 1, l: p.l, id: p.l.a, ev: id, x: x + p.x, y: y + p.y, w: p.w, anc: a2 }));
+    m.U.forEach(u => chips.push({ g: 0, l: u.l, id: u.l.a, ev: id, x: x + u.x, y: y + u.y, anc: a2 }));
+    if (m.sub) Object.entries(m.sub.pos).forEach(([k, q]) => place(k, x + m.so.x + q.x, y + m.so.y + q.y, depth + 1, a2)); }
+  Object.entries(T.pos).forEach(([k, q]) => place(k, q.x, q.y, 0, []));
+  /* each box's centre goes back on its node: the order in a row follows it, and the rest of the board (fit, centre on, ties) reads it */
+  Object.entries(R).forEach(([id, r]) => { N[id].x = Math.round(r.x + r.w / 2); N[id].y = Math.round(r.y + r.h / 2); });
+  FLW = { board: B.id, R, chips, inside, par, dirTop };
+  return FLW;
+}
+const flowDesc = id => Object.keys(FLW ? FLW.R : {}).filter(k => FLW.R[k].anc.includes(id));
+function flowHit(p, ex) { if (!FLW) return null; let best = null, bd = -1; Object.entries(FLW.R).forEach(([id, r]) => { if (ex && ex.has(id)) return; if (p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h && r.depth > bd) { bd = r.depth; best = id; } }); return best; }
+/* a spot for something on a flow board that is in no box: a column left of the chart */
+function flowSpot() {
+  const R = FLW ? Object.values(FLW.R) : [], x = (R.length ? Math.min(...R.map(r => r.x)) : 0) - 170;
+  const taken = Object.values(B.nodes).filter(n => n.kind !== 'note' && !(FLW && FLW.inside.has(n.id)));
+  let y = (R.length ? Math.min(...R.map(r => r.y)) : 0) + 40; while (taken.some(n => Math.abs(n.x - x) < 120 && Math.abs(n.y - y) < 110)) y += 120;
+  return { x, y };
+}
+function flowRestack(ids) { if (!flowOn()) return; flowCalc(); ids = ids.filter(id => B.nodes[id] && !FLW.inside.has(id) && B.nodes[id].kind !== 'note'); ids.forEach(id => { B.nodes[id].x = 1e7; }); ids.forEach(id => { const p = flowSpot(); B.nodes[id].x = p.x; B.nodes[id].y = p.y; }); }
+function flowHTML() {
+  let h = ''; const sid = sel && sel.kind === 'node' ? sel.id : null, arrow = '<svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 6h8M6.5 2.5 10 6l-3.500 3.500"/></svg>';
+  Object.entries(FLW.R).sort((a, b) => a[1].depth - b[1].depth).forEach(([id, r]) => { const n = B.nodes[id], nt = n.note && n.note.trim();
+    h += '<div class="fcard' + (sid === id ? ' sel' : '') + (pendingSrc === id ? ' src' : '') + (r.depth ? ' inner' : '') + '" data-fe="' + esc(id) + '" data-anc="' + esc(r.anc.join(' ')) + '" style="left:' + r.x + 'px;top:' + r.y + 'px;width:' + r.w + 'px;height:' + r.h + 'px;--gc:' + gcol(n) + '"><div class="fhead">' + esc(n.name) + '</div>' + (nt ? '<div class="fnote">' + esc(nt.split('\n')[0]) + '</div>' : '') + '<div class="handle">' + arrow + '</div></div>'; });
+  FLW.chips.forEach(c => { const n = B.nodes[c.id]; if (!n) return; const on = sid === c.id ? ' sel' : '', a = '" data-fn="' + esc(c.id) + '" data-fl="' + esc(c.l.id) + '" data-anc="' + esc(c.anc.join(' ')) + '" style="left:' + c.x + 'px;top:' + c.y + 'px;';
+    if (c.g) h += '<div class="fchip fpill' + (gkOf(n) === 'faction' ? ' fac' : '') + on + a + 'width:' + c.w + 'px;--gc:' + gcol(n) + '">' + esc(n.name) + '</div>';
+    else { const o = info(n); h += '<div class="fchip funit' + on + a + '">' + picHTML(o) + '<div class="nm">' + esc(o.name) + '</div></div>'; } });
+  return h;
+}
+/* a THEN tie: an elbow from the bottom of one box to the top of the next (across: side to side at the title) */
+function flowElbow(l, isSel) {
+  const at = actorTarget(l), A = FLW.R[at[0]], Q = FLW.R[at[1]]; if (!A || !Q) return null;
+  const across = FLW.dirTop === 'across' && !FLW.par[at[0]] && !FLW.par[at[1]], al = 11, w = al * .5; let d, hd, m;
+  if (across) { const x1 = A.x + A.w, y1 = A.y + FC.head / 2, x2 = Q.x, y2 = Q.y + FC.head / 2;
+    if (x2 > x1 + 20) { const xm = x1 + Math.min(FC.gy * .65, (x2 - x1) / 2); d = 'M' + x1 + ' ' + y1 + 'H' + xm + 'V' + y2 + 'H' + (x2 - al); m = { x: xm, y: (y1 + y2) / 2 }; }
+    else { d = 'M' + x1 + ' ' + y1 + 'C' + (x1 + 90) + ' ' + y1 + ' ' + (x2 - 90) + ' ' + y2 + ' ' + (x2 - al) + ' ' + y2; m = { x: (x1 + x2) / 2, y: (y1 + y2) / 2 }; }
+    hd = 'M' + x2 + ' ' + y2 + 'L' + (x2 - al) + ' ' + (y2 - w) + 'L' + (x2 - al) + ' ' + (y2 + w) + 'Z'; }
+  else { const x1 = A.x + A.w / 2, y1 = A.y + A.h, x2 = Q.x + Q.w / 2, y2 = Q.y;
+    if (y2 > y1 + 20) { const ym = y1 + Math.min(FC.gy / 2, (y2 - y1) / 2); d = 'M' + x1 + ' ' + y1 + 'V' + ym + 'H' + x2 + 'V' + (y2 - al); m = { x: (x1 + x2) / 2, y: ym }; }
+    else { d = 'M' + x1 + ' ' + y1 + 'C' + x1 + ' ' + (y1 + 90) + ' ' + x2 + ' ' + (y2 - 90) + ' ' + x2 + ' ' + (y2 - al); m = { x: (x1 + x2) / 2, y: (y1 + y2) / 2 }; }
+    hd = 'M' + x2 + ' ' + y2 + 'L' + (x2 - w) + ' ' + (y2 - al) + 'L' + (x2 + w) + ' ' + (y2 - al) + 'Z'; }
+  G[l.id] = { m, tw: 200, path: d, sw: 2.4, heads: hd, T: TYPE.next };
+  const c = 'var(--t-next)';
+  return { svg: '<g class="edge fedge' + (isSel ? ' sel' : '') + '" data-id="' + esc(l.id) + '"><path class="hit" d="' + d + '"/>' + (isSel ? '<path class="halo" d="' + d + '" stroke-width="11"/>' : '') + '<path class="ln" d="' + d + '" stroke="' + c + '" stroke-width="2.4" stroke-linejoin="round"/><path class="ah" d="' + hd + '" fill="' + c + '"/></g>',
+    tag: l.label ? '<div class="tag' + (isSel ? ' sel' : '') + '" data-id="' + esc(l.id) + '" style="left:' + m.x.toFixed(1) + 'px;top:' + m.y.toFixed(1) + 'px;max-width:200px;--c:' + c + (editing === l.id ? ';visibility:hidden' : '') + '">' + esc(l.label) + '</div>' : '' };
+}
+function flowDropCard(id, dx, dy, p) {
+  const ex = new Set([id].concat(flowDesc(id))), T = flowHit(p, ex), cur = FLW.par[id] || null, n = B.nodes[id];
+  if (T !== cur) { Object.values(B.links).forEach(l => { if (l.type === 'member' && l.a === id && isEv(B.nodes[l.b])) delete B.links[l.id]; }); if (T) joinGroup(id, T); }
+  n.x = Math.round(n.x + dx); n.y = Math.round(n.y + dy); sel = { kind: 'node', id }; commit();
+}
+function flowDropChip(d, p, copy) {
+  const l = B.links[d.lid]; if (!l) return renderNodes(); const T = flowHit(p);
+  if (T === l.b) return renderNodes();
+  if (T) { if (!copy) delete B.links[l.id]; joinGroup(d.nid, T); }
+  else { if (copy) return renderNodes(); delete B.links[l.id]; const n = B.nodes[d.nid]; if (!Object.values(B.links).some(q => q.type === 'member' && q.a === d.nid && isEv(B.nodes[q.b]))) { n.x = Math.round(p.x); n.y = Math.round(p.y); } }
+  sel = { kind: 'node', id: d.nid }; commit();
+}
+/* a roster unit on the board (made if it is not there yet) */
+function ensureEnt(id, at) {
+  if (B.nodes[id] || !ENT[id]) return B.nodes[id] ? id : null; const e = ENT[id], p = at || (flowOn() ? flowSpot() : freeSpot(viewCentre(), takenList()));
+  B.nodes[id] = e.kind === 'cast' ? { id, kind: 'cast', cast: e.c.id, x: Math.round(p.x), y: Math.round(p.y), note: '' } : Object.assign({ id, kind: 'race', race: e.r.k, x: Math.round(p.x), y: Math.round(p.y), note: '' }, e.r.v.length > 1 ? { g: e.v.g } : {});
+  return id;
+}
+function flowPut(id, T) { if (!id || !B.nodes[T]) return; const fresh0 = !B.nodes[id]; if (fresh0 && flowOn()) flowCalc(); id = ensureEnt(id) || id; if (!B.nodes[id]) return; joinGroup(id, T); commit(); toast(nm(id) + ' is in ' + B.nodes[T].name + ' now'); }
+function flowNew(after, inside) {
+  if (flowOn()) flowCalc(); const id = uid('c'), A = after && B.nodes[after], par = A && FLW ? FLW.par[after] : inside;
+  B.nodes[id] = { id, kind: 'custom', name: 'New event', sub: '', shape: 'group', col: A ? (A.col || 0) : inside && B.nodes[inside] ? ((B.nodes[inside].col || 0) + 1) % GCOL.length : Object.values(B.nodes).filter(isGrp).length % GCOL.length, gk: 'event', faction: '', x: A ? A.x + 1e4 : 1e7, y: A ? A.y + 1e4 : 1e7, note: '' };
+  if (par) joinGroup(id, par);
+  if (A) { const lid = uid('l'); B.links[lid] = { id: lid, a: after, b: id, type: 'next', dir: 'ab', label: '', s: 2 }; }
+  sel = { kind: 'node', id }; commit(); setTimeout(() => { const i = $('cName'); if (i) { i.focus(); i.select(); } }, 0);
+}
+function flowToggle() {
+  if (VIEW) closeView();
+  if (!B.flow) { B.flow = 1; Object.values(B.nodes).forEach(n => { if (isGrp(n) && gkOf(n) === 'place' && !n.src) n.gk = 'event'; }); flowRestack(Object.keys(B.nodes)); }
+  else { delete B.flow; delete B.flowDir; Object.values(B.nodes).forEach(n => { if (isEv(n)) n.gk = 'place'; }); }
+  sel = null; commit(); fit();
+}
+
+/* ───────── THE PANEL TABS: Units | Places | Factions (2026-11-28) ─────────
+   Places and Factions list every place / faction made on any board (the main board's first), places also every zone and district of
+   the game's map. Click: onto this board (into the picked box on a flow board); drag: onto the board or into a box. The same name on
+   this board is reused, so a faction is one faction everywhere. */
+const gkey = s => String(s || '').toLowerCase().replace(/^the\s+/, '').replace(/[^a-z0-9+]+/g, ' ').trim();
+let GI = new Map();
+function gpanelItems(kind) {
+  const out = new Map(), ord = S.order.filter(id => S.boards[id] && !S.boards[id].sample);
+  ord.sort((a, b) => (a === 'main' ? -1 : b === 'main' ? 1 : 0));
+  ord.forEach(bid => { const b = S.boards[bid]; Object.values(b.nodes).forEach(n => { if (!isGrp(n) || gkOf(n) !== kind) return; const k = gkey(n.name); if (!k || out.has(k)) return;
+    let top = n; const seen = new Set(); while (top.parent && b.nodes[top.parent] && !seen.has(top.id)) { seen.add(top.id); top = b.nodes[top.parent]; }
+    out.set(k, { k, name: n.name, col: n.col || 0, hex: n.hex || '', src: n.src || '', gk: kind, top: top === n ? '' : top.name }); }); });
+  if (kind === 'place') PL.zones.forEach(z => { const add = (name, src, top) => { const k = gkey(name); if (k && !out.has(k)) out.set(k, { k, name, col: 0, hex: z.c || '', src, gk: 'place', top }); };
+    add(z.n, placeSrc(z), ''); z.d.forEach(d => add(d.n, placeSrc(z, d.k), z.n)); });
+  return [...out.values()];
+}
+function renderGList() {
+  const kind = S.ui.rtab === 'factions' ? 'faction' : 'place', q = ($('gq').value || '').trim().toLowerCase(), all = gpanelItems(kind);
+  const onB = new Set(Object.values(B.nodes).filter(n => isGrp(n) && gkOf(n) === kind).map(n => gkey(n.name)));
+  const hit = all.filter(it => !q || q.split(/\s+/).every(w => (it.name + ' ' + it.top).toLowerCase().includes(w)));
+  GI = new Map(all.map(it => [it.k, it]));
+  const pale = c => { const v = parseInt(c.slice(1), 16); return ((v >> 16) * .299 + ((v >> 8) & 255) * .587 + (v & 255) * .114) > 165; };
+  const pill = it => { const c = /^#[0-9a-f]{6}$/i.test(it.hex) ? it.hex : GCOL[it.col] || GCOL[0]; return '<button class="gpill' + (kind === 'faction' ? ' fac' : pale(c) ? ' pale' : '') + (onB.has(it.k) ? ' onb' : '') + '" data-pg="' + esc(it.k) + '" style="--gc:' + c + '">' + esc(it.name) + '</button>'; };
+  let h = '';
+  if (kind === 'faction') h = '<div class="gpills">' + hit.slice().sort((a, b) => a.name.localeCompare(b.name)).map(pill).join('') + '</div>';
+  else { const tops = new Set(all.map(it => it.top).filter(Boolean)), sec = new Map(); hit.forEach(it => { const s = it.top || (tops.has(it.name) ? it.name : ''); if (!sec.has(s)) sec.set(s, []); sec.get(s).push(it); });
+    [...sec.keys()].sort((a, b) => (!a) - (!b) || a.localeCompare(b)).forEach(s => { const L = sec.get(s).sort((a, b) => (b.name === s) - (a.name === s) || a.name.localeCompare(b.name));
+      h += '<div class="ghead"><h3>' + esc(s || 'Other') + ' <span>' + L.length + '</span></h3></div><div class="gpills">' + L.map(pill).join('') + '</div>'; }); }
+  $('glist').innerHTML = hit.length ? h : '<p class="empty">Nothing matches.</p>';
+}
+function ensureGroup(it, at) {
+  const have = Object.values(B.nodes).find(n => isGrp(n) && gkOf(n) === it.gk && gkey(n.name) === it.k); if (have) return have.id;
+  if (flowOn() && !at) flowCalc();
+  const id = uid('c'), p = at || (flowOn() ? flowSpot() : freeSpot(viewCentre(), takenList()));
+  B.nodes[id] = { id, kind: 'custom', name: it.name, sub: '', shape: 'group', col: it.col || 0, gk: it.gk, faction: '', x: Math.round(p.x), y: Math.round(p.y), note: '' };
+  if (/^#[0-9a-f]{6}$/i.test(it.hex)) B.nodes[id].hex = it.hex; if (it.src) B.nodes[id].src = it.src;
+  return id;
+}
+function gpanelPut(it, at) {
+  const T = flowOn() ? (at ? flowHit(at) : sel && sel.kind === 'node' && isEv(B.nodes[sel.id]) ? sel.id : null) : null, had = Object.values(B.nodes).some(n => isGrp(n) && gkOf(n) === it.gk && gkey(n.name) === it.k);
+  const id = ensureGroup(it, T ? null : at);
+  if (T) { joinGroup(id, T); commit(); toast(B.nodes[id].name + ' is in ' + B.nodes[T].name + ' now'); return; }
+  if (!had) sel = { kind: 'node', id }; commit();
+  if (had) { select({ kind: 'node', id }); centreOn(id); }
+  if (!flowOn() && it.gk !== orgK()) toast(B.nodes[id].name + ': on the board under ' + (it.gk === 'faction' ? 'Factions' : 'Places'));
+}
+function setRtab(t) { S.ui.rtab = t === 'places' || t === 'factions' ? t : 'units'; saveLocalSoon(); renderRoster(); }
+$('rtabs').addEventListener('click', e => { const b = e.target.closest('[data-rt]'); if (b) setRtab(b.dataset.rt); });
+$('gq').addEventListener('input', () => renderGList());
+$('glist').addEventListener('pointerdown', e => { const t = e.target.closest('[data-pg]'); if (!t || e.pointerType === 'touch' || e.button !== 0) return; rdrag = { gi: GI.get(t.dataset.pg), sx: e.clientX, sy: e.clientY, on: false }; });
+$('glist').addEventListener('click', e => { if (swallow) return; const t = e.target.closest('[data-pg]'), it = t && GI.get(t.dataset.pg); if (it) gpanelPut(it); });
+$('flowSeg').addEventListener('click', e => { const b = e.target.closest('[data-fdir]'); if (!b || !B.flow) return; if (b.dataset.fdir === 'across') B.flowDir = 'across'; else delete B.flowDir; commit(); fit(); });
 
 /* ───────── boot ───────── */
 S = loadLocal(); B = S.boards[S.active];
