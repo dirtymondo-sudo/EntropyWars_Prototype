@@ -25,7 +25,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1387 |
+| Meshy AI | no | 1389 |
 | Meshy AI, reworked by Claude | no | 27 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 107 |
@@ -2849,6 +2849,24 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | woods_healflower | `Assets/world/props/meshy/ew_plant_healflower.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE GARDEN: the plants the seeds grow into + the apple of the apple tree; plant concepts approved by mondo 2026-11-12) |
 | woods_thornvine | `Assets/world/props/meshy/ew_plant_thornvine.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE GARDEN: the plants the seeds grow into + the apple of the apple tree; plant concepts approved by mondo 2026-11-12) |
 
+### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE WEAPONS IN THE HANDS, mondo 2026-11-22; originals in project files weapon-hands/) — Meshy AI (13)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| wp_basketball_hoop | `Assets/world/props/meshy/weapons/basketball_hoop.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE WEAPONS IN THE HANDS, mondo 2026-11-22; originals in project files weapon-hands/) |
+| wp_cutlass | `Assets/world/props/meshy/weapons/cutlass.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE WEAPONS IN THE HANDS, mondo 2026-11-22; originals in project files weapon-hands/) |
+| wp_deneuralizer | `Assets/world/props/meshy/weapons/deneuralizer.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE WEAPONS IN THE HANDS, mondo 2026-11-22; originals in project files weapon-hands/) |
+| wp_excalibur | `Assets/world/props/meshy/weapons/excalibur.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE WEAPONS IN THE HANDS, mondo 2026-11-22; originals in project files weapon-hands/) |
+| wp_gladiator_net | `Assets/world/props/meshy/weapons/gladiator_net.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE WEAPONS IN THE HANDS, mondo 2026-11-22; originals in project files weapon-hands/) |
+| wp_gladius | `Assets/world/props/meshy/weapons/gladius.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE WEAPONS IN THE HANDS, mondo 2026-11-22; originals in project files weapon-hands/) |
+| wp_harpoon_gun | `Assets/world/props/meshy/weapons/harpoon_gun.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE WEAPONS IN THE HANDS, mondo 2026-11-22; originals in project files weapon-hands/) |
+| wp_mala_string | `Assets/world/props/meshy/weapons/mala_string.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE WEAPONS IN THE HANDS, mondo 2026-11-22; originals in project files weapon-hands/) |
+| wp_pepper_spray | `Assets/world/props/meshy/weapons/pepper_spray.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE WEAPONS IN THE HANDS, mondo 2026-11-22; originals in project files weapon-hands/) |
+| wp_shuriken | `Assets/world/props/meshy/weapons/shuriken.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE WEAPONS IN THE HANDS, mondo 2026-11-22; originals in project files weapon-hands/) |
+| wp_sickle | `Assets/world/props/meshy/weapons/sickle.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE WEAPONS IN THE HANDS, mondo 2026-11-22; originals in project files weapon-hands/) |
+| wp_taser | `Assets/world/props/meshy/weapons/taser.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE WEAPONS IN THE HANDS, mondo 2026-11-22; originals in project files weapon-hands/) |
+| wp_war_fan | `Assets/world/props/meshy/weapons/war_fan.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE WEAPONS IN THE HANDS, mondo 2026-11-22; originals in project files weapon-hands/) |
+
 ### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE ALIEN SHIPS, one per alien race, mondo OK on every piece 2026-11-20; originals in project files alien-ships/) — Meshy AI (11)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -2864,22 +2882,6 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | ship_martian | `Assets/world/props/meshy/ships/ship_martian.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE ALIEN SHIPS, one per alien race, mondo OK on every piece 2026-11-20; originals in project files alien-ships/) |
 | ship_nordic | `Assets/world/props/meshy/ships/ship_nordic.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE ALIEN SHIPS, one per alien race, mondo OK on every piece 2026-11-20; originals in project files alien-ships/) |
 | ship_reptilian | `Assets/world/props/meshy/ships/ship_reptilian.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE ALIEN SHIPS, one per alien race, mondo OK on every piece 2026-11-20; originals in project files alien-ships/) |
-
-### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE WEAPONS IN THE HANDS, mondo 2026-11-22; originals in project files weapon-hands/) — Meshy AI (11)
-
-| catalogue key | file (R2 bucket path) | made by | source |
-| --- | --- | --- | --- |
-| wp_cutlass | `Assets/world/props/meshy/weapons/cutlass.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE WEAPONS IN THE HANDS, mondo 2026-11-22; originals in project files weapon-hands/) |
-| wp_deneuralizer | `Assets/world/props/meshy/weapons/deneuralizer.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE WEAPONS IN THE HANDS, mondo 2026-11-22; originals in project files weapon-hands/) |
-| wp_excalibur | `Assets/world/props/meshy/weapons/excalibur.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE WEAPONS IN THE HANDS, mondo 2026-11-22; originals in project files weapon-hands/) |
-| wp_gladiator_net | `Assets/world/props/meshy/weapons/gladiator_net.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE WEAPONS IN THE HANDS, mondo 2026-11-22; originals in project files weapon-hands/) |
-| wp_gladius | `Assets/world/props/meshy/weapons/gladius.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE WEAPONS IN THE HANDS, mondo 2026-11-22; originals in project files weapon-hands/) |
-| wp_harpoon_gun | `Assets/world/props/meshy/weapons/harpoon_gun.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE WEAPONS IN THE HANDS, mondo 2026-11-22; originals in project files weapon-hands/) |
-| wp_pepper_spray | `Assets/world/props/meshy/weapons/pepper_spray.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE WEAPONS IN THE HANDS, mondo 2026-11-22; originals in project files weapon-hands/) |
-| wp_shuriken | `Assets/world/props/meshy/weapons/shuriken.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE WEAPONS IN THE HANDS, mondo 2026-11-22; originals in project files weapon-hands/) |
-| wp_sickle | `Assets/world/props/meshy/weapons/sickle.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE WEAPONS IN THE HANDS, mondo 2026-11-22; originals in project files weapon-hands/) |
-| wp_taser | `Assets/world/props/meshy/weapons/taser.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE WEAPONS IN THE HANDS, mondo 2026-11-22; originals in project files weapon-hands/) |
-| wp_war_fan | `Assets/world/props/meshy/weapons/war_fan.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE WEAPONS IN THE HANDS, mondo 2026-11-22; originals in project files weapon-hands/) |
 
 ### Farm / zoo animals (mondo's upload) — Asset pack (author not recorded yet) (10)
 

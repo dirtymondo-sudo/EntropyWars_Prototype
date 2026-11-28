@@ -73706,6 +73706,919 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         if (intent === 'burst' && !_hmOff() && _PZ_SIGS[spellId] && _pzOnce('hm:' + spellId, 300)) { try { _PZ_SIGS[spellId](p); } catch (e) { console.warn('[VFX] harpy/moth hit failed', spellId, e); } }
     }
 
+    /* ════ ⚔ THE FIGHTERS' SPELL POLISH (2026-11-28, spell polish thread 2; mondo: "bring them up to par with the rest of the spells
+       with unique animations and fleshed out vfx ... dont make any code generated sounds"). The 22 spells of the Gladiator, the
+       Shogun, the Centaur, the Monk and the Point Guard: one look a spell, built from MODELS (the net, the shield, the gladius,
+       the laurel wreath, the war fan, the torii gate, the taiko drum, real arrows, the horses, the lotus, the stone Buddha, the
+       two new Meshy props: the mala bead string and the hoop with its backboard, the basketball) and DRAWN sheets (palm print,
+       horseshoe, clan crest, constellation...). No bare code shapes, no words on cards (the three Point Guard word cards and his
+       code-built hoop are replaced here), NO SOUND CUES. The travels ride fire()'s windup beat (timed by its holdMs) through
+       _BUG_ON_WINDUP, the hits ride its burst through _CHPG_ON_BURST: online.js relays both, so the guest sees the same (RULE #2).
+       Nothing is drawn on a tile the viewer cannot see (_pzSeen); a prop whose file still streams draws nothing (NO STAND-INS):
+       a race on the board streams its props first (_ftWarmBoard). The side reads on every floor ring (_psSide). The generic
+       element hit is quieted (lmxQuiet_fx). Kill switch window.EW_NO_FT_VFX. Notes: docs/notes/spells-vfx.md "THE FIGHTERS' SPELL POLISH". ════ */
+    var _FT = { bronze: 0xc8923c, gold: 0xffd66a, steel: 0xdfe6ee, blood: 0xa81020, sand: 0xd9c08a, rose: 0xd8234a, ink: 0x15110f, vermilion: 0xd4321c,
+        paper: 0xf3ead2, saffron: 0xf2a020, lotus: 0xff9ec8, jade: 0x8fe0b0, star: 0xcfe0ff, rock: 0x7a6a58, court: 0xe2561c, buzzer: 0xff2a1a, bead: 0x7a4a22 };
+    (function () {
+        var A = 'https://cdn.entropywars.net/Assets/', W = 'world/props/meshy/weapons/', K = 'world/props/meshy/katana/';
+        var P = { ftNet: [W + 'gladiator_net.glb', 'flat'], ftGladius: [W + 'gladius.glb', 'z'], ftFan: [W + 'war_fan.glb', 'y'], ftMala: [W + 'mala_string.glb', 'z'],
+            ftHoop: [W + 'basketball_hoop.glb', 'y'], ftTorii: [K + 'torii_gate.glb', 'y'], ftBuddha: [K + 'stone_buddha.glb', 'y'], ftTaiko: ['world/props/meshy/taiko_drum.glb', 'y'],
+            ftWreath: ['world/props/meshy/wishlist/laurel_wreath.glb', 'flat'], ftLotus: ['world/nature/flora/meshy/lotus.glb', 'y'], ftBall: ['characters/gear/held/basketball_v3.glb', 'y'] };
+        Object.keys(P).forEach(function (k) { if (!_WPN_MODELS[k]) _WPN_MODELS[k] = { url: A + P[k][0], axis: P[k][1], matte: true }; });
+    })();
+    var _FT_RACE_PROPS = { gladiator: ['ftNet', 'shield', 'ftGladius', 'ftWreath'], shogun: ['ftFan', 'ftTorii', 'ftTaiko', 'arrow'], centaur: ['arrow'],
+        monk: ['ftMala', 'ftLotus', 'ftBuddha'], 'point guard': ['ftHoop', 'ftBall'] };
+    /* a race on the board streams its spell props first (the match drip's queue), so its first cast has them */
+    function _ftWarmBoard() {
+        if (typeof state === 'undefined' || !state || !state.units) return;
+        var seen = {};
+        state.units.forEach(function (u) { if (u && _FT_RACE_PROPS[u.race] && !seen[u.race]) { seen[u.race] = 1; _FT_RACE_PROPS[u.race].forEach(function (k) { if (!_wpnCache[k]) _wpnDripQueue.unshift(k); }); } });
+    }
+    var _ftDrip0 = _wpnDrip;
+    _wpnDrip = function (ms, alive) { var n = _ftDrip0(ms, alive); try { _ftWarmBoard(); } catch (e) {} return n; };
+    /* dev (the probe): start every prop of the pass, true when all have landed */
+    if (typeof window !== 'undefined') window.EW_FT_WARM = function () { var ok = true; Object.keys(_FT_RACE_PROPS).forEach(function (r) { _FT_RACE_PROPS[r].forEach(function (k) { if (!_wpnReady(k)) ok = false; }); }); return ok; };
+
+    /* THE HIT IS THE BURST: a windup's holdMs is an estimate and the real hit may fire the burst early. A travel keeps a beat
+       ({ H }) under its caster's tile; the burst writes the true hit time into it, and the travel lands on H() from then on. */
+    var _ftBeats = {};
+    function _ftBeat(sx, sy, H) { var t0 = performance.now(), r = { hit: null, el: function () { return performance.now() - t0; }, H: function () { return r.hit != null ? Math.min(H, r.hit) : H; } }; _ftBeats[sx + ',' + sy] = r; return r; }
+    function _ftBeatHit(sx, sy) { var r = _ftBeats[sx + ',' + sy]; if (r && r.hit == null) r.hit = r.el(); }
+    function _ftOff() { return _catOff('spells') || (typeof window !== 'undefined' && !!window.EW_NO_FT_VFX); }
+    function _ftGone(x, y) { return x == null || !_pzSeen(x, y); }
+    /* a prop model in a frame (hidden until _ftVis shows it), or null while its file streams */
+    function _ftP(key, size, parent) {
+        if (!_wpnReady(key)) return null;
+        var B = _propClone(key, size, false); if (!B) return null;
+        B.g.visible = false; if (parent) parent.add(B.g); return B;
+    }
+    function _ftLit(B, k) { if (B) B.mats.forEach(function (m) { if (m.color) m.color.multiplyScalar(k); }); }   /* a dark bake lifted for the stage */
+    function _ftVis(B, f) { if (!B) return; B.g.visible = f > 0.02; if (B.g.visible) B.fade(Math.min(1, f)); }
+    function _ftArrow(len, parent, tint) {
+        if (!_wpnReady('arrow')) return null;
+        var inst = _wpnInstance('arrow', len, tint ? { tint: tint } : null); if (!inst) return null;
+        inst.group.traverse(function (n) { if (n.isMesh) [].concat(n.material).forEach(function (m) { if (m.color) m.color.multiplyScalar(2.2); }); });   /* the bake is near black on the stage */
+        var h = new THREE.Group(); h.add(inst.group); h.visible = false; if (parent) parent.add(h);
+        return { g: h, fade: function (f) { h.visible = f > 0.02; if (h.visible) inst.setFade(Math.min(1, f)); } };
+    }
+    /* the way from tile a to tile b on the floor (x, z a unit, L the length, yaw for a thing whose front is +Z); a cast on
+       its own tile looks at the lens */
+    function _ftDir(ax, ay, bx, by, F) {
+        var A = _worldPos(ax, ay), B = _worldPos(bx, by), dx = B.x - A.x, dz = B.z - A.z, L = Math.hypot(dx, dz);
+        if (L < 1) { var cd = F ? _nbCamDir(F) : { x: 0, z: 1 }; return { x: cd.x, z: cd.z, L: 0, yaw: Math.atan2(cd.x, cd.z), self: true }; }
+        return { x: dx / L, z: dz / L, L: L, yaw: Math.atan2(dx, dz) };
+    }
+    /* a bone of the caster in the frame's own coordinates (fb while the body has none) */
+    function _ftBone(uid, F, names, fb) {
+        var v = null;
+        try { if (uid != null && typeof ThreeRenderer !== 'undefined' && ThreeRenderer.unitBoneWorld) v = ThreeRenderer.unitBoneWorld(uid, names, true); } catch (e) { v = null; }
+        return v ? { x: v.x - F.wp.x, y: v.y - F.wp.y, z: v.z - F.wp.z } : fb;
+    }
+    /* a sheet lying on the floor (1 x 1: scale it) */
+    function _ftFlat(F, tex, col, y, add) {
+        var m = _pzMesh(new THREE.PlaneGeometry(1, 1), add ? _pzGlow(col, tex) : _pzSolid(col, tex, { side: THREE.DoubleSide, depthWrite: false }), F.g, 0, y, 0);
+        m.rotation.x = -Math.PI / 2; return m;
+    }
+    function _ftAim(m, d) { m.rotation.z = Math.atan2(-d.x, -d.z); }   /* the top of a floor sheet turned along d */
+    /* loose bits thrown out of a point of the frame: they fly, fall and fade. o: x y z · ang + fan (a cone on the floor) ·
+       speed · up · grav · size · aspect · ms · delay · spread · jit · flut -> tick(el) */
+    function _ftBits(F, n, tex, cols, o) {
+        o = o || {};
+        var ts = F.ts, bits = [];
+        for (var i = 0; i < n; i++) {
+            var s = _pzSprN(cols[i % cols.length], ts * 0.1, tex, F.g), L = ts * rn(0.65, 1.2) * (o.size || 0.1);
+            var an = o.ang != null ? o.ang + rn(-(o.fan || 0.5), o.fan || 0.5) : rn(0, 6.283), sp = rn(0.35, 1.25) * (o.speed != null ? o.speed : 1);
+            s.scale.set(L * (o.aspect || 1), L, 1); s.visible = false;
+            bits.push({ s: s, x: (o.x || 0) + rn(-1, 1) * (o.jit || 0) * ts, y: (o.y != null ? o.y : ts * 0.5) + rn(-1, 1) * (o.jitY || 0) * ts, z: (o.z || 0) + rn(-1, 1) * (o.jit || 0) * ts,
+                vx: Math.cos(an) * sp * ts, vz: Math.sin(an) * sp * ts, vy: rn(0.5, 1.6) * ts * (o.up != null ? o.up : 1), d: (o.delay || 0) + rn(0, o.spread != null ? o.spread : 100),
+                r: rn(-6, 6), r0: rn(0, 6.28), ph: rn(0, 6.28), life: (o.ms || 1100) * rn(0.75, 1.1) });
+        }
+        var g = (o.grav != null ? o.grav : 1.6) * ts, fl = (o.flut || 0) * ts;
+        return function (el) {
+            for (var j = 0; j < bits.length; j++) {
+                var B = bits[j], t = (el - B.d) / 1000; if (t < 0) continue;
+                var k = t * 1000 / B.life; if (k >= 1) { B.s.visible = false; continue; }
+                var dr = (1 - Math.exp(-2.2 * t)) / 2.2;
+                B.s.visible = true;
+                B.s.position.set(B.x + B.vx * dr + Math.sin(B.ph + t * 4.5) * fl, Math.max(ts * 0.02, B.y + B.vy * t - 0.5 * g * t * t), B.z + B.vz * dr + Math.cos(B.ph + t * 3.7) * fl);
+                B.s.material.rotation = B.r0 + B.r * t; B.s.material.opacity = (k > 0.7 ? (1 - k) / 0.3 : 1) * 0.95;
+            }
+        };
+    }
+    /* a ring of dust kicked off the floor round (x, z) of the frame */
+    function _ftDust(F, n, r, col, o) {
+        o = o || {};
+        var ts = F.ts;
+        for (var i = 0; i < n; i++) {
+            var a = i / n * 6.283 + rn(-0.2, 0.2), c = Math.cos(a), s = Math.sin(a), v = ts * (o.v != null ? o.v : 0.9);
+            _pzP(F, (o.x || 0) + c * r, ts * 0.06, (o.z || 0) + s * r, { sprite: 'dust-puff', tint: col, ml: rn(420, 700), size0: ts * rn(0.1, 0.16) * (o.size || 1), size1: ts * rn(0.3, 0.42) * (o.size || 1),
+                vx: c * v, vy: s * v, vz: rn(10, 40), drag: 2.4, opacity0: o.op != null ? o.op : 0.55 });
+        }
+    }
+    function _ftSparks(F, x, y, z, n, col, v) {
+        for (var i = 0; i < n; i++) { var a = rn(0, 6.283); _pzP(F, x, y, z, { sprite: 'spark', tint: col, ml: rn(180, 340), size0: F.ts * 0.07, size1: 1, vx: Math.cos(a) * rn(0.6, 1.4) * (v || F.ts * 1.6), vy: Math.sin(a) * rn(0.6, 1.4) * (v || F.ts * 1.6), vz: rn(40, 200), gravity: 420, drag: 1.6, opacity0: 1 }); }
+    }
+    function _ftFlash(F, x, y, z, col, size) { _pzP(F, x, y, z, { sprite: 'flash', tint: col, ml: 150, size0: size, size1: size * 0.3, opacity0: 0.95 }); }
+
+    /* ── the drawn sheets (white on clear: the material gives the colour) ── */
+    function _ftDotTex() { return _pzTex('ft-dot', 32, 32, function (g, w, h) { g.fillStyle = '#ffffff'; g.beginPath(); g.arc(w / 2, h / 2, 13, 0, 6.29); g.fill(); }); }
+    function _ftBeadTex() {
+        return _pzTex('ft-bead', 48, 48, function (g, w, h) {
+            var gr = g.createRadialGradient(w * 0.38, h * 0.34, 2, w / 2, h / 2, 22); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.45, '#c9c9c9'); gr.addColorStop(1, '#5a5a5a');
+            g.fillStyle = gr; g.beginPath(); g.arc(w / 2, h / 2, 21, 0, 6.29); g.fill();
+        });
+    }
+    function _ftRockTex() {
+        return _pzTex('ft-rock', 48, 48, function (g, w, h) {
+            g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(8, 20); g.lineTo(22, 5); g.lineTo(40, 12); g.lineTo(43, 32); g.lineTo(27, 44); g.lineTo(9, 37); g.closePath(); g.fill();
+            g.fillStyle = 'rgba(0,0,0,0.3)'; g.beginPath(); g.moveTo(22, 5); g.lineTo(27, 24); g.lineTo(43, 32); g.lineTo(27, 44); g.lineTo(27, 24); g.closePath(); g.fill();
+        });
+    }
+    function _ftPalmTex() {
+        return _pzTex('ft-palm', 160, 192, function (g, w, h) {
+            g.fillStyle = '#ffffff';
+            g.beginPath(); g.ellipse(w * 0.5, h * 0.68, w * 0.27, h * 0.24, 0, 0, 6.29); g.fill();
+            var f = [[0.27, 0.36, 0.062, 0.2, -0.14], [0.42, 0.27, 0.066, 0.25, -0.04], [0.58, 0.26, 0.066, 0.26, 0.04], [0.73, 0.33, 0.06, 0.21, 0.13]];
+            for (var i = 0; i < f.length; i++) { g.beginPath(); g.ellipse(w * f[i][0], h * f[i][1], w * f[i][2], h * f[i][3], f[i][4], 0, 6.29); g.fill(); }
+            g.beginPath(); g.ellipse(w * 0.16, h * 0.64, w * 0.065, h * 0.15, -0.75, 0, 6.29); g.fill();
+            g.globalCompositeOperation = 'destination-out'; g.strokeStyle = 'rgba(0,0,0,0.55)'; g.lineWidth = 3;
+            g.beginPath(); g.moveTo(w * 0.3, h * 0.6); g.quadraticCurveTo(w * 0.5, h * 0.7, w * 0.72, h * 0.58); g.stroke();
+            g.beginPath(); g.moveTo(w * 0.32, h * 0.72); g.quadraticCurveTo(w * 0.5, h * 0.8, w * 0.68, h * 0.7); g.stroke();
+        });
+    }
+    function _ftShoeTex() {
+        return _pzTex('ft-shoe', 128, 128, function (g, w, h) {
+            g.strokeStyle = '#ffffff'; g.lineWidth = 20; g.lineCap = 'round';
+            g.beginPath(); g.arc(w / 2, h * 0.46, 38, Math.PI * 0.85, Math.PI * 2.15); g.stroke();
+            g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000';
+            for (var i = 0; i < 6; i++) { var a = Math.PI * (0.95 + i * 0.22); g.beginPath(); g.arc(w / 2 + Math.cos(a) * 38, h * 0.46 + Math.sin(a) * 38, 3.4, 0, 6.29); g.fill(); }
+        });
+    }
+    /* a blade's streak: bright at the tip (the top), a long fading tail */
+    function _ftLanceTex() {
+        return _pzTex('ft-lance', 64, 256, function (g, w, h) {
+            var gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.25, 'rgba(255,255,255,0.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+            g.fillStyle = gr; g.beginPath(); g.moveTo(w / 2, 0); g.quadraticCurveTo(w * 0.92, h * 0.3, w * 0.62, h); g.lineTo(w * 0.38, h); g.quadraticCurveTo(w * 0.08, h * 0.3, w / 2, 0); g.fill();
+        });
+    }
+    /* a swung blade's arc: three quarters of a circle, thick and bright at the head, thinning to nothing */
+    function _ftSweepTex() {
+        return _pzTex('ft-sweep', 256, 256, function (g, w, h) {
+            for (var i = 0; i < 60; i++) {
+                var a0 = -i / 60 * Math.PI * 1.5, k = 1 - i / 60;
+                g.strokeStyle = 'rgba(255,255,255,' + (k * k).toFixed(3) + ')'; g.lineWidth = 4 + 22 * k;
+                g.beginPath(); g.arc(w / 2, h / 2, 100, a0 - 0.035, a0 + 0.035); g.stroke();
+            }
+        });
+    }
+    /* the war fan's wind: ribs fanning out of a point */
+    function _ftFanWindTex() {
+        return _pzTex('ft-fanwind', 256, 256, function (g, w, h) {
+            for (var i = 0; i < 9; i++) {
+                var a = -Math.PI / 2 + (i - 4) * 0.2, gr = g.createLinearGradient(w / 2, h, w / 2 + Math.cos(a) * 230, h + Math.sin(a) * 230);
+                gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.45, 'rgba(255,255,255,0.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+                g.strokeStyle = gr; g.lineWidth = i % 2 ? 5 : 9; g.lineCap = 'round';
+                g.beginPath(); g.moveTo(w / 2 + Math.cos(a) * 40, h + Math.sin(a) * 40); g.lineTo(w / 2 + Math.cos(a) * 230, h + Math.sin(a) * 230); g.stroke();
+            }
+        });
+    }
+    /* the clan crest: three commas chasing round a ring */
+    function _ftMonTex() {
+        return _pzTex('ft-mon', 256, 256, function (g, w, h) {
+            g.strokeStyle = '#ffffff'; g.lineWidth = 10; g.beginPath(); g.arc(w / 2, h / 2, 114, 0, 6.29); g.stroke();
+            g.lineWidth = 3; g.beginPath(); g.arc(w / 2, h / 2, 100, 0, 6.29); g.stroke();
+            g.fillStyle = '#ffffff';
+            for (var i = 0; i < 3; i++) {
+                var a = i * 2.0944;
+                g.save(); g.translate(w / 2, h / 2); g.rotate(a);
+                g.beginPath(); g.arc(0, -56, 26, 0, 6.29); g.fill();
+                g.beginPath(); g.moveTo(-26, -56); g.quadraticCurveTo(-40, 6, 30, 62); g.quadraticCurveTo(-4, 10, 14, -34); g.closePath(); g.fill();
+                g.restore();
+            }
+        });
+    }
+    function _ftStarTex() {
+        return _pzTex('ft-star', 256, 256, function (g, w, h) {
+            g.fillStyle = '#ffffff'; g.translate(w / 2, h / 2);
+            for (var i = 0; i < 8; i++) {
+                var L = i % 2 ? 78 : 124, a = i * Math.PI / 4;
+                g.beginPath(); g.moveTo(Math.cos(a) * L, Math.sin(a) * L); g.lineTo(Math.cos(a + 1.5708) * 11, Math.sin(a + 1.5708) * 11); g.lineTo(Math.cos(a - 1.5708) * 11, Math.sin(a - 1.5708) * 11); g.closePath(); g.fill();
+            }
+            var gr = g.createRadialGradient(0, 0, 2, 0, 0, 46); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+            g.fillStyle = gr; g.beginPath(); g.arc(0, 0, 46, 0, 6.29); g.fill();
+        });
+    }
+    /* the archer in the stars: a drawn bow, its string and the arrow on it, picked out in stars */
+    function _ftArcherTex() {
+        return _pzTex('ft-archer', 512, 384, function (g, w, h) {
+            var S = [[250, 44], [316, 92], [352, 168], [338, 250], [286, 318], [224, 344], [250, 44], [224, 344], [196, 196], [250, 44]];   /* the bow + the drawn string */
+            var A = [[196, 196], [300, 190], [404, 184], [470, 180]], B = [[130, 120], [96, 196], [150, 262], [196, 196], [130, 120], [70, 90]];   /* the arrow, the archer's arm and head */
+            function line(P) { g.beginPath(); for (var i = 0; i < P.length; i++) { if (i) g.lineTo(P[i][0], P[i][1]); else g.moveTo(P[i][0], P[i][1]); } g.stroke(); }
+            g.strokeStyle = 'rgba(255,255,255,0.45)'; g.lineWidth = 2.5; line(S); line(A); line(B);
+            function star(x, y, r) { var gr = g.createRadialGradient(x, y, 0, x, y, r * 2.6); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.3, 'rgba(255,255,255,0.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r * 2.6, 0, 6.29); g.fill(); }
+            [S, A, B].forEach(function (P) { for (var i = 0; i < P.length; i++) star(P[i][0], P[i][1], i % 2 ? 5 : 7.5); });
+            star(470, 180, 11);
+            for (var q = 0; q < 26; q++) star((q * 197) % w, (q * 113) % h, 1.6);
+        });
+    }
+    /* a wheel of petals inside two rings (the halo behind the Monk and the Buddha) */
+    function _ftMandalaTex() {
+        return _pzTex('ft-mandala', 256, 256, function (g, w, h) {
+            g.translate(w / 2, h / 2); g.strokeStyle = '#ffffff';
+            g.lineWidth = 5; g.beginPath(); g.arc(0, 0, 118, 0, 6.29); g.stroke();
+            g.lineWidth = 2.5; g.beginPath(); g.arc(0, 0, 104, 0, 6.29); g.stroke(); g.beginPath(); g.arc(0, 0, 46, 0, 6.29); g.stroke();
+            for (var i = 0; i < 16; i++) { g.save(); g.rotate(i * 0.3927); g.beginPath(); g.moveTo(0, -48); g.quadraticCurveTo(17, -76, 0, -102); g.quadraticCurveTo(-17, -76, 0, -48); g.stroke(); g.restore(); }
+            for (var j = 0; j < 8; j++) { g.save(); g.rotate(j * 0.7854 + 0.39); g.fillStyle = 'rgba(255,255,255,0.55)'; g.beginPath(); g.ellipse(0, -26, 7, 17, 0, 0, 6.29); g.fill(); g.restore(); }
+        });
+    }
+    /* a string of beads closed in a ring (the mala round the ankles) */
+    function _ftBeadRingTex() {
+        return _pzTex('ft-beadring', 256, 256, function (g, w, h) {
+            for (var i = 0; i < 26; i++) {
+                var a = i / 26 * 6.2832, x = w / 2 + Math.cos(a) * 108, y = h / 2 + Math.sin(a) * 108;
+                var gr = g.createRadialGradient(x - 3, y - 3, 1, x, y, 11); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.5, '#cfcfcf'); gr.addColorStop(1, '#6a6a6a');
+                g.fillStyle = gr; g.beginPath(); g.arc(x, y, 11, 0, 6.29); g.fill();
+            }
+        });
+    }
+    /* two rubber streaks a sneaker leaves on the boards */
+    function _ftSkidTex() {
+        return _pzTex('ft-skid', 128, 256, function (g, w, h) {
+            for (var s = 0; s < 2; s++) {
+                var gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.2, 'rgba(255,255,255,0.9)'); gr.addColorStop(0.8, 'rgba(255,255,255,0.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+                g.strokeStyle = gr; g.lineWidth = 15; g.lineCap = 'round';
+                g.beginPath(); g.moveTo(w * (0.3 + s * 0.4), 8); g.bezierCurveTo(w * (0.05 + s * 0.4), h * 0.35, w * (0.6 + s * 0.4), h * 0.6, w * (0.3 + s * 0.4), h - 8); g.stroke();
+            }
+            g.globalCompositeOperation = 'destination-out'; g.strokeStyle = 'rgba(0,0,0,0.5)'; g.lineWidth = 2;
+            for (var i = 0; i < 40; i++) { g.beginPath(); g.moveTo(0, i * 7); g.lineTo(w, i * 7 + 5); g.stroke(); }
+        });
+    }
+    /* the painted lines of a court: the circle and the lane under the rim */
+    function _ftCourtTex() {
+        return _pzTex('ft-court', 256, 256, function (g, w, h) {
+            g.strokeStyle = '#ffffff'; g.lineWidth = 8;
+            g.beginPath(); g.arc(w / 2, h / 2, 112, 0, 6.29); g.stroke();
+            g.lineWidth = 6; g.strokeRect(w / 2 - 44, h / 2 - 112, 88, 150);
+            g.beginPath(); g.arc(w / 2, h / 2 + 38, 44, 0, Math.PI); g.stroke();
+            g.setLineDash([12, 10]); g.beginPath(); g.arc(w / 2, h / 2 + 38, 44, Math.PI, 6.29); g.stroke();
+        });
+    }
+    /* the light round a backboard's edge */
+    function _ftBoardLightTex() {
+        return _pzTex('ft-boardlight', 256, 180, function (g, w, h) {
+            g.strokeStyle = '#ffffff'; g.lineWidth = 16; g.strokeRect(10, 10, w - 20, h - 20);
+            g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 34; g.strokeRect(10, 10, w - 20, h - 20);
+        });
+    }
+
+    /* ═══ ⚔ THE GLADIATOR ═══ */
+    /* NET TOSS, the throw (windup): the net leaves his hand, spins and opens on its way */
+    function _ftNetFly(sx, sy, p) {
+        if (_ftOff() || _ftGone(sx, sy) || p.tx == null) return;
+        var F = _nrvFrame(sx, sy), ts = F.ts, d = _ftDir(sx, sy, p.tx, p.ty, F), H0 = Math.max(300, p.holdMs || 700), t0 = H0 * 0.6, bt = _ftBeat(sx, sy, H0);
+        var net = _ftP('ftNet', ts * 0.6, F.g); if (!net) { _sigDisposeGroup(F.g); return; }
+        var h0 = _ftBone(p.uid, F, ['RightHand'], { x: 0, y: ts * 0.45, z: 0 });
+        return _sigRunOwned(F.g, H0 + 40, function (el) {
+            var H = bt.H();
+            if (el < t0 || el > H + 30) { _ftVis(net, 0); return; }
+            var e = _sigClamp01((el - t0) / Math.max(60, H - t0));
+            net.g.position.set(h0.x + (d.x * d.L - h0.x) * e, h0.y + (ts * 0.62 - h0.y) * e + Math.sin(e * Math.PI) * ts * 0.3, h0.z + (d.z * d.L - h0.z) * e);
+            net.g.rotation.y = el * 0.014; net.g.rotation.x = 0.7 * (1 - e); net.g.scale.setScalar(0.3 + 0.7 * _sigEaseOutCubic(e));
+            _ftVis(net, Math.min(1, (el - t0) / 70));
+        });
+    }
+    /* NET TOSS, the catch (burst): the net drops over the body and holds it, its lead weights thud round the feet */
+    _PZ_SIGS.ftNet = function (p) {
+        if (_ftGone(p.tx, p.ty)) return;
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts;
+        var net = _ftP('ftNet', ts * 0.85, F.g), ring = _ftFlat(F, _sigRingTex(), C[0], ts * 0.03, true);
+        var wts = _ftBits(F, 8, _ftBeadTex(), [0x8a8a90, 0x6a6a70], { y: ts * 0.5, speed: 0.55, up: 0.2, size: 0.05, ms: 520, spread: 40 });
+        _ftDust(F, 8, ts * 0.3, _FT.sand, { v: 0.5, size: 0.8 });
+        try { _sigShake('light'); } catch (e) {}
+        return _sigRunOwned(F.g, 1500, function (el) {
+            var drop = _sigEaseOutCubic(_sigClamp01(el / 240));
+            if (net) {
+                net.g.position.y = ts * (0.7 - 0.26 * drop); net.g.rotation.y = 0.5 + (1 - drop) * 1.4; net.g.rotation.x = 0.12 * Math.sin(el * 0.02) * Math.exp(-el / 300);
+                net.g.scale.set(1 - 0.22 * drop, 1, 1 - 0.22 * drop); _ftVis(net, _pzEnv(el, 0, 40, 1150, 1500));
+            }
+            var rs = ts * (0.6 + 0.7 * _sigClamp01(el / 320)); ring.scale.set(rs, rs, 1); ring.material.opacity = 0.7 * _pzEnv(el, 0, 40, 180, 520);
+            wts(el);
+        });
+    };
+    /* SWORD LUNGE (burst): the short sword driven two squares deep, a steel streak behind it, blood off each square */
+    _PZ_SIGS.ftLunge = function (p) {
+        if (p.sx == null || _ftGone(p.tx, p.ty)) return;
+        var C = _psSide(p), F = _nrvFrame(p.sx, p.sy), ts = F.ts, d = _ftDir(p.sx, p.sy, p.tx, p.ty, F);
+        var hold = new THREE.Group(); hold.rotation.y = d.yaw; hold.position.y = ts * 0.34; F.g.add(hold);   /* +Z = the lunge */
+        var blade = _ftP('ftGladius', ts * 0.9, hold); if (blade) { blade.g.rotation.y = Math.PI / 2; _ftLit(blade, 1.7); }   /* the file's tip is on -X */
+        var st = [], i;
+        for (i = 0; i < 2; i++) { var m = _pzMesh(new THREE.PlaneGeometry(ts * 0.16, ts * 2.1), _pzGlow(i ? C[0] : _FT.steel, _ftLanceTex()), hold, 0, 0, 0); m.rotation.x = Math.PI / 2; if (i) m.rotation.y = Math.PI / 2; st.push(m); }
+        var ang = Math.atan2(d.z, d.x);
+        var b1 = _ftBits(F, 9, _ftDotTex(), [_FT.blood, 0x7a0a16], { x: d.x * ts, z: d.z * ts, y: ts * 0.36, ang: ang, fan: 0.7, speed: 1.1, up: 0.5, size: 0.045, ms: 700, delay: 60 });
+        var b2 = _ftBits(F, 9, _ftDotTex(), [_FT.blood, 0x7a0a16], { x: d.x * ts * 2, z: d.z * ts * 2, y: ts * 0.36, ang: ang, fan: 0.7, speed: 1.3, up: 0.5, size: 0.045, ms: 700, delay: 110 });
+        _ftSparks(F, d.x * ts * 0.9, ts * 0.36, d.z * ts * 0.9, 8, _FT.steel);
+        _ftDust(F, 5, ts * 0.15, _FT.sand, { v: 0.4, size: 0.7 });
+        try { _sigShake('light'); } catch (e) {}
+        return _sigRunOwned(F.g, 1000, function (el) {
+            var k = _sigEaseOutCubic(_sigClamp01(el / 140));
+            if (blade) { blade.g.position.z = ts * (0.35 + 1.15 * k); _ftVis(blade, _pzEnv(el, 0, 30, 300, 560)); }
+            for (var j = 0; j < 2; j++) { st[j].position.z = ts * (2.5 * k - 1.15 + 0.35); st[j].scale.y = 0.35 + 0.65 * k; st[j].material.opacity = (j ? 0.4 : 0.6) * _pzEnv(el, 0, 40, 170, 460); }
+            b1(el); b2(el);
+        });
+    };
+    /* the shield on his left arm for a cast (windup): it rides the hand; `clang` = the sword beats on it twice before the hit */
+    function _ftArmShield(clang) {
+        return function (sx, sy, p) {
+            if (_ftOff() || _ftGone(sx, sy) || p.uid == null) return;
+            var F = _nrvFrame(sx, sy), ts = F.ts, H = Math.max(300, p.holdMs || 700);
+            var sh = _ftP('shield', ts * 0.3, F.g); if (!sh) { _sigDisposeGroup(F.g); return; }
+            _ftLit(sh, 1.6);
+            var beats = clang ? [H - 330, H - 60] : [], done = 0, total = H + (clang ? 700 : 160);
+            return _sigRunOwned(F.g, total, function (el) {
+                var h = _ftBone(p.uid, F, ['LeftHand', 'LeftForeArm'], null); if (!h) { _ftVis(sh, 0); return; }
+                var out = Math.hypot(h.x, h.z) || 1;
+                sh.g.position.set(h.x + h.x / out * ts * 0.03, h.y, h.z + h.z / out * ts * 0.03); sh.g.rotation.y = Math.atan2(h.x, h.z);
+                _ftVis(sh, _pzEnv(el, 0, 90, total - 160, total));
+                if (done < beats.length && el >= beats[done]) {
+                    done++;
+                    _ftFlash(F, h.x, h.y, h.z, _FT.gold, ts * 0.4); _ftSparks(F, h.x, h.y, h.z, 7, _FT.bronze, ts * 1.2);
+                    _sigShockRing3D(sx, sy, { color: _FT.bronze, r0: ts * 0.1, r1: ts * 0.7, ms: 260, height: ts * 0.3 });
+                }
+            });
+        };
+    }
+    /* SHIELD BASH (burst): the bronze boss in the face: the shield punches through the square, a dent of sparks */
+    _PZ_SIGS.ftBash = function (p) {
+        if (p.sx == null || _ftGone(p.tx, p.ty)) return;
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, d = _ftDir(p.sx, p.sy, p.tx, p.ty, F);
+        var sh = _ftP('shield', ts * 0.56, F.g); if (sh) { sh.g.rotation.y = d.yaw; _ftLit(sh, 1.6); }
+        var star = _pzSprN(_FT.gold, ts, _ftStarTex(), F.g); star.material.blending = THREE.AdditiveBlending; star.position.set(0, ts * 0.38, 0);
+        _ftSparks(F, 0, ts * 0.38, 0, 12, _FT.bronze); _ftDust(F, 6, ts * 0.2, _FT.sand, { v: 0.6 });
+        _sigShockRing3D(p.tx, p.ty, { color: C[0], r0: ts * 0.12, r1: ts * 0.85, ms: 320 });
+        try { _sigShake('normal'); } catch (e) {}
+        return _sigRunOwned(F.g, 800, function (el) {
+            var k = _sigEaseOutBack(_sigClamp01(el / 130)), off = ts * (-0.8 + 0.72 * k);
+            if (sh) { sh.g.position.set(d.x * off, ts * 0.36, d.z * off); sh.g.rotation.z = 0.25 * Math.sin(el * 0.05) * Math.exp(-el / 160); _ftVis(sh, _pzEnv(el, 0, 30, 380, 620)); }
+            var s = ts * (0.4 + 0.9 * _sigEaseOutCubic(_sigClamp01((el - 90) / 200))); star.scale.set(s, s, 1); star.material.rotation = 0.4; star.material.opacity = el < 90 ? 0 : 0.9 * _pzEnv(el, 90, 120, 200, 420);
+        });
+    };
+    /* COME AT ME (burst): the dare rolls out two squares and the floor points every enemy back at him */
+    _PZ_SIGS.ftDare = function (p) {
+        if (_ftGone(p.tx, p.ty)) return;
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, ch = [], i;
+        for (i = 0; i < 8; i++) { var m = _ftFlat(F, _pzChevronTex(), i % 2 ? _FT.bronze : C[0], ts * 0.04, true); m.scale.set(ts * 0.42, ts * 0.42, 1); ch.push(m); }
+        var sweep = _ftFlat(F, _sigRingTex(), C[0], ts * 0.035, true);
+        _ftDust(F, 10, ts * 0.25, _FT.sand, { v: 1.1 });
+        _sigShockRing3D(p.tx, p.ty, { color: _FT.bronze, r0: ts * 0.2, r1: ts * 2.5, ms: 520 });
+        return _sigRunOwned(F.g, 1500, function (el) {
+            var rs = ts * (0.6 + 4.6 * _sigEaseOutCubic(_sigClamp01(el / 520))); sweep.scale.set(rs, rs, 1); sweep.material.opacity = 0.6 * _pzEnv(el, 0, 40, 300, 620);
+            for (var j = 0; j < ch.length; j++) {
+                var a = j / ch.length * 6.2832, t = _sigClamp01((el - 240 - (j % 2) * 120) / 700), r = ts * (2.4 - 1.2 * t * t);
+                ch[j].position.set(Math.cos(a) * r, ts * 0.04, Math.sin(a) * r); _ftAim(ch[j], { x: -Math.cos(a), z: -Math.sin(a) });
+                ch[j].material.opacity = 0.85 * _pzEnv(el, 240, 340, 800, 1100);
+            }
+        });
+    };
+    /* CROWD PLEASER (burst): one full turn of the blade, the sand of the arena kicked up, and the crowd answers: roses rain
+       and a laurel wreath comes down on his head */
+    _PZ_SIGS.ftCrowd = function (p) {
+        if (_ftGone(p.tx, p.ty)) return;
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts;
+        var sw = [_ftFlat(F, _ftSweepTex(), _FT.steel, ts * 0.32, true), _ftFlat(F, _ftSweepTex(), C[0], ts * 0.26, true)];
+        var wr = _ftP('ftWreath', ts * 0.2, F.g);
+        var roses = _ftBits(F, 30, _pzPetalTexAc(), [_FT.rose, 0xb0102e, 0xff6a8a], { y: ts * 2.3, jit: 1.25, jitY: 0.4, speed: 0.12, up: -0.5, grav: 0.25, flut: 0.1, size: 0.11, ms: 1900, delay: 260, spread: 500 });
+        var grit = _ftBits(F, 16, _ftRockTex(), [_FT.sand, 0xb89a62], { y: ts * 0.08, speed: 1.5, up: 0.7, size: 0.04, ms: 600 });
+        _ftDust(F, 14, ts * 0.5, _FT.sand, { v: 1.3 });
+        _sigShockRing3D(p.tx, p.ty, { color: C[0], r0: ts * 0.3, r1: ts * 1.5, ms: 380 });
+        try { _sigShake('normal'); } catch (e) {}
+        var lit = false;
+        return _sigRunOwned(F.g, 2400, function (el) {
+            for (var j = 0; j < 2; j++) {
+                var t = _sigClamp01((el - j * 70) / 380), s = ts * (2.3 + 0.9 * t + j * 0.35); sw[j].scale.set(s, s, 1);
+                sw[j].rotation.z = -t * 6.6 - j * 0.5; sw[j].material.opacity = (j ? 0.55 : 0.9) * _pzEnv(el, j * 70, j * 70 + 40, j * 70 + 300, j * 70 + 520);
+            }
+            if (wr) {
+                var dp = _sigEaseOutBack(_sigClamp01((el - 500) / 520)); wr.g.position.y = ts * (2.2 - 1.56 * dp); wr.g.rotation.y = el * 0.006 * (1 - 0.8 * dp);
+                _ftVis(wr, _pzEnv(el, 500, 600, 2000, 2400));
+                if (!lit && el >= 1000) { lit = true; _ftFlash(F, 0, ts * 0.64, 0, _FT.gold, ts * 0.5); for (var q = 0; q < 8; q++) { var a = q / 8 * 6.283; _pzP(F, 0, ts * 0.64, 0, { sprite: 'sparkle', tint: _FT.gold, ml: 420, size0: ts * 0.08, size1: 1, vx: Math.cos(a) * ts * 0.9, vy: Math.sin(a) * ts * 0.9, vz: 30, drag: 2, opacity0: 1 }); } }
+            }
+            roses(el); grit(el);
+        });
+    };
+
+    /* ═══ 🎌 THE SHOGUN ═══ */
+    /* WAR FAN STRIKE (burst): the iron fan snaps open across the face, its ribs of wind carry on through */
+    _PZ_SIGS.ftFan = function (p) {
+        if (p.sx == null || _ftGone(p.tx, p.ty)) return;
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, d = _ftDir(p.sx, p.sy, p.tx, p.ty, F);
+        var hold = new THREE.Group(); hold.rotation.y = d.yaw; hold.position.set(-d.x * ts * 0.34, ts * 0.16, -d.z * ts * 0.34); F.g.add(hold);
+        var arm = new THREE.Group(); hold.add(arm);
+        var fan = _ftP('ftFan', ts * 0.72, arm); if (fan) { fan.g.position.y = ts * 0.26; _ftLit(fan, 1.9); }
+        var wind = _pzMesh(new THREE.PlaneGeometry(ts * 1.5, ts * 1.5), _pzGlow(0xffffff, _ftFanWindTex()), hold, 0, ts * 0.25, 0); wind.rotation.y = Math.PI / 2; wind.rotation.z = -Math.PI / 2;
+        var wind2 = _ftFlat(F, _ftFanWindTex(), C[0], ts * 0.04, true); _ftAim(wind2, d);
+        var bits = _ftBits(F, 8, _pzPetalTexAc(), [0xffffff, _FT.vermilion], { y: ts * 0.42, ang: Math.atan2(d.z, d.x), fan: 0.5, speed: 1.4, up: 0.3, grav: 0.5, flut: 0.05, size: 0.06, ms: 800 });
+        _ftSparks(F, 0, ts * 0.42, 0, 6, _FT.steel, ts * 1.1);
+        _sigShockRing3D(p.tx, p.ty, { color: C[0], r0: ts * 0.1, r1: ts * 0.7, ms: 300 });
+        try { _sigShake('light'); } catch (e) {}
+        return _sigRunOwned(F.g, 1000, function (el) {
+            var k = _sigEaseOutCubic(_sigClamp01(el / 170));
+            arm.rotation.z = 1.25 - 2.5 * k; if (fan) { var op = 0.45 + 0.55 * _sigClamp01(el / 90); fan.g.scale.set(op, 1, 1); _ftVis(fan, _pzEnv(el, 0, 30, 520, 760)); }
+            var t = _sigClamp01((el - 60) / 420); wind.position.z = ts * (0.1 + 1.0 * t); wind.material.opacity = el < 60 ? 0 : 0.7 * (1 - t);
+            var s2 = ts * (0.9 + 1.5 * t); wind2.scale.set(s2, s2, 1); wind2.position.set(d.x * ts * (0.3 + 0.7 * t), ts * 0.04, d.z * ts * (0.3 + 0.7 * t)); wind2.material.opacity = el < 60 ? 0 : 0.55 * (1 - t);
+            bits(el);
+        });
+    };
+    /* CLAN BANNER (burst): the pole is driven in: the crest burns on the floor under it, paper prayers fly */
+    _PZ_SIGS.ftBanner = function (p) {
+        if (_ftGone(p.tx, p.ty)) return;
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts;
+        var mon = _ftFlat(F, _ftMonTex(), C[0], ts * 0.035, true), ink = _ftFlat(F, _ftMonTex(), _FT.vermilion, ts * 0.03, false);
+        var crack = _ftFlat(F, _pzCrackTex('#1a1410'), 0xffffff, ts * 0.025, false);
+        var paper = _ftBits(F, 12, _chConfettiTex(), [_FT.paper, 0xffffff, _FT.vermilion], { y: ts * 0.1, speed: 0.7, up: 1.5, grav: 0.9, flut: 0.08, size: 0.09, aspect: 0.5, ms: 1400 });
+        _ftDust(F, 10, ts * 0.12, _FT.sand, { v: 0.9 });
+        _sigShockRing3D(p.tx, p.ty, { color: C[0], r0: ts * 0.1, r1: ts * 1.5, ms: 460 });
+        try { _sigShake('light'); } catch (e) {}
+        return _sigRunOwned(F.g, 1700, function (el) {
+            var s = ts * (0.5 + 0.75 * _sigEaseOutBack(_sigClamp01(el / 300)));
+            mon.scale.set(s, s, 1); mon.rotation.z = el * 0.0012; mon.material.opacity = 0.6 * _pzEnv(el, 0, 60, 700, 1300);
+            ink.scale.set(s, s, 1); ink.rotation.z = el * 0.0012; ink.material.opacity = 0.6 * _pzEnv(el, 100, 300, 1200, 1700);
+            crack.scale.set(ts * 1.1, ts * 1.1, 1); crack.material.opacity = 0.7 * _pzEnv(el, 0, 50, 1100, 1700);
+            paper(el);
+        });
+    };
+    /* ARROW RAIN, the volley (windup, over the 3x3): real arrows come down out of the sky, bite the floor and stand there quivering */
+    function _ftArrowRain(sx, sy, p) {
+        if (_ftOff() || p.tx == null || _ftGone(p.tx, p.ty)) return;
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts, d = _ftDir(sx, sy, p.tx, p.ty, F), H0 = Math.max(300, p.holdMs || 700), A = [], n = 18, bt = _ftBeat(sx, sy, H0);
+        var v = new THREE.Vector3(d.x * 0.42, -1, d.z * 0.42).normalize(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), v), L = ts * 0.5;
+        for (var i = 0; i < n; i++) {
+            var a = _ftArrow(L, F.g); if (!a) break;
+            a.g.quaternion.copy(q);
+            A.push({ a: a, x: (i < 9 ? (i % 3 - 1) : rn(-1.3, 1.3)) * ts * (i < 9 ? 0.9 : 1) + rn(-0.25, 0.25) * ts, z: (i < 9 ? (Math.floor(i / 3) - 1) : rn(-1.3, 1.3)) * ts * (i < 9 ? 0.9 : 1) + rn(-0.25, 0.25) * ts,
+                off: rn(-160, 170), hit: false, ph: rn(0, 6.28) });
+        }
+        if (!A.length) { _sigDisposeGroup(F.g); return; }
+        var fly = 250, total = H0 + 1500;
+        return _sigRunOwned(F.g, total, function (el) {
+            var H = bt.H(), end = H + 1450;
+            for (var j = 0; j < A.length; j++) {
+                var R = A[j]; if (!R.hit) R.at = Math.max(fly, H + R.off);
+                var t = (el - (R.at - fly)) / fly;
+                if (t < 0) { R.a.fade(0); continue; }
+                var k = Math.min(1, t), back = (1 - k) * ts * 4.2 + L * 0.3;
+                R.a.g.position.set(R.x - v.x * back, -v.y * back, R.z - v.z * back);
+                if (t >= 1) {
+                    if (!R.hit) { R.hit = true; _pzP(F, R.x, ts * 0.05, R.z, { sprite: 'dust-puff', tint: _FT.sand, ml: 380, size0: ts * 0.08, size1: ts * 0.24, vz: 30, opacity0: 0.5 }); }
+                    var w = (el - R.at) / 1000, wob = 0.12 * Math.sin(w * 42 + R.ph) * Math.exp(-w * 5);
+                    R.a.g.quaternion.copy(q); R.a.g.rotateX(wob);
+                }
+                R.a.fade(_pzEnv(el, R.at - fly, R.at - fly + 50, end - 420, end - 20));
+            }
+        });
+    }
+    /* ARROW RAIN, the hit (burst): the ground under the volley */
+    _PZ_SIGS.ftRain = function (p) {
+        if (_ftGone(p.tx, p.ty)) return;
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts;
+        var ring = _ftFlat(F, _sigRingTex(), C[0], ts * 0.03, true);
+        var chips = _ftBits(F, 14, _ftRockTex(), [_FT.sand, _FT.rock], { y: ts * 0.06, jit: 1.1, speed: 0.6, up: 0.9, size: 0.035, ms: 600, spread: 260 });
+        _ftDust(F, 10, ts * 1.0, _FT.sand, { v: 0.5 });
+        try { _sigShake('normal'); } catch (e) {}
+        return _sigRunOwned(F.g, 900, function (el) {
+            var s = ts * (1.2 + 2.2 * _sigEaseOutCubic(_sigClamp01(el / 360))); ring.scale.set(s, s, 1); ring.material.opacity = 0.65 * _pzEnv(el, 0, 40, 240, 620);
+            chips(el);
+        });
+    };
+    /* BUSHIDO EDICT (windup + burst): a torii gate comes down behind him and the war drum beside it speaks; on the word the
+       crest opens under him and rolls out to his whole line */
+    var _ftEdictLive = null;
+    function _ftEdictRise(sx, sy, p) {
+        if (_ftOff() || _ftGone(sx, sy)) return;
+        var F = _nrvFrame(sx, sy), ts = F.ts, H = Math.max(300, p.holdMs || 700), cd = _nbCamDir(F), bx = -cd.x, bz = -cd.z, yaw = Math.atan2(cd.x, cd.z);
+        var gate = _ftP('ftTorii', ts * 1.75, F.g), drum = _ftP('ftTaiko', ts * 0.42, F.g);
+        if (!gate && !drum) { _sigDisposeGroup(F.g); return; }
+        if (gate) { gate.g.rotation.y = yaw; }
+        if (drum) { drum.g.rotation.y = yaw + 1.2; }
+        var land = Math.min(H * 0.55, 420), thud = false, rec = { beat: -9999, t0: performance.now() }, total = H + 1700, rings = [];
+        for (var i = 0; i < 2; i++) { var r = _pzMesh(new THREE.TorusGeometry(ts * 0.16, ts * 0.007, 5, 28), _pzGlow(_FT.paper), F.g, 0, 0, 0); rings.push(r); }
+        _ftEdictLive = rec;
+        var gx = bx * ts * 1.05, gz = bz * ts * 1.05, dx = bx * ts * 0.55 - bz * ts * 0.85, dz = bz * ts * 0.55 + bx * ts * 0.85;
+        return _sigRunOwned(F.g, total, function (el) {
+            var k = _sigEaseOutCubic(_sigClamp01(el / land)), vis = _pzEnv(el, 0, 120, total - 380, total);
+            if (gate) { gate.g.position.set(gx, ts * 0.84 + ts * 3.2 * (1 - k), gz); _ftVis(gate, vis); }
+            if (drum) { var bt = (performance.now() - rec.t0) - rec.beat, th = (bt >= 0 && bt < 260) ? Math.sin(bt * 0.06) * Math.exp(-bt / 80) * 0.06 : 0; drum.g.position.set(dx, ts * 0.21 + ts * 3.2 * (1 - k), dz); drum.g.scale.setScalar(1 + th); _ftVis(drum, vis); }
+            if (!thud && el >= land) { thud = true; rec.beat = el; _ftDust(F, 8, ts * 0.5, _FT.sand, { x: gx, z: gz, v: 0.7 }); try { _sigShake('light'); } catch (e) {} }
+            for (var j = 0; j < rings.length; j++) {
+                var b = el - rec.beat - j * 110, t = _sigClamp01(b / 420);
+                rings[j].position.set(dx, ts * 0.3, dz); rings[j].rotation.y = yaw + 1.2 - Math.PI / 2; rings[j].scale.setScalar(1 + 1.6 * t);
+                rings[j].material.opacity = (b < 0 || !drum) ? 0 : 0.45 * (1 - t);
+            }
+        });
+    }
+    _PZ_SIGS.ftEdict = function (p) {
+        if (_ftGone(p.tx, p.ty)) return;
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts;
+        if (_ftEdictLive) _ftEdictLive.beat = performance.now() - _ftEdictLive.t0;   /* the drum's second word */
+        var mon = _ftFlat(F, _ftMonTex(), _FT.vermilion, ts * 0.03, false), glow = _ftFlat(F, _ftMonTex(), C[0], ts * 0.04, true), wave = _ftFlat(F, _sigRingTex(), C[0], ts * 0.035, true);
+        var ups = _ftBits(F, 18, _ftLanceTex(), [_FT.gold, _FT.vermilion, C[0]], { y: ts * 0.05, jit: 1.6, speed: 0.05, up: 1.3, grav: -0.2, size: 0.3, aspect: 0.16, ms: 900, spread: 500 });
+        _sigShockRing3D(p.tx, p.ty, { color: _FT.gold, r0: ts * 0.3, r1: ts * 1.5, ms: 420 });
+        try { _sigShake('normal'); } catch (e) {}
+        return _sigRunOwned(F.g, 1700, function (el) {
+            var s = ts * (0.5 + 0.95 * _sigEaseOutBack(_sigClamp01(el / 360)));
+            mon.scale.set(s, s, 1); glow.scale.set(s, s, 1); mon.rotation.z = glow.rotation.z = -el * 0.0015;
+            mon.material.opacity = 0.55 * _pzEnv(el, 0, 80, 1100, 1700); glow.material.opacity = 0.5 * _pzEnv(el, 0, 60, 300, 800);
+            var w = ts * (1 + 6.2 * _sigEaseOutCubic(_sigClamp01(el / 700))); wave.scale.set(w, w, 1); wave.material.opacity = 0.6 * _pzEnv(el, 0, 60, 420, 800);
+            ups(el);
+        });
+    };
+
+    /* ═══ 🐎 THE CENTAUR ═══ */
+    /* HOOF STOMP (burst): both front hooves come down: two shoe prints burnt into a cracked floor, stone thrown up */
+    _PZ_SIGS.ftStomp = function (p) {
+        if (_ftGone(p.tx, p.ty)) return;
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, cd = _nbCamDir(F), sx = -cd.z, sz = cd.x, sh = [], i;
+        var crack = _ftFlat(F, _pzCrackTex('#1c140c'), 0xffffff, ts * 0.025, false);
+        for (i = 0; i < 2; i++) {
+            var px = (i ? 1 : -1) * sx * ts * 0.2 + cd.x * ts * 0.28, pz = (i ? 1 : -1) * sz * ts * 0.2 + cd.z * ts * 0.28;
+            var hot = _ftFlat(F, _ftShoeTex(), _FT.gold, ts * 0.045, true), burnt = _ftFlat(F, _ftShoeTex(), 0x1a120a, ts * 0.04, false);
+            hot.position.set(px, ts * 0.045, pz); burnt.position.set(px, ts * 0.04, pz); hot.scale.set(ts * 0.34, ts * 0.34, 1); burnt.scale.set(ts * 0.34, ts * 0.34, 1); _ftAim(hot, cd); _ftAim(burnt, cd);
+            sh.push([hot, burnt]);
+        }
+        var rocks = _ftBits(F, 18, _ftRockTex(), [_FT.rock, 0x5a4c3e, _FT.sand], { y: ts * 0.06, jit: 0.3, speed: 1.3, up: 1.5, size: 0.075, ms: 900 });
+        _ftDust(F, 16, ts * 0.45, _FT.sand, { v: 1.5, size: 1.2 });
+        _sigShockRing3D(p.tx, p.ty, { color: C[0], r0: ts * 0.25, r1: ts * 1.5, ms: 400 });
+        _sigShockRing3D(p.tx, p.ty, { color: _FT.sand, r0: ts * 0.15, r1: ts * 1.1, ms: 300 });
+        try { _sigShake('normal'); } catch (e) {}
+        return _sigRunOwned(F.g, 1900, function (el) {
+            crack.scale.set(ts * 2.7, ts * 2.7, 1); crack.material.opacity = 0.75 * _pzEnv(el, 0, 60, 1300, 1900);
+            for (var j = 0; j < 2; j++) { sh[j][0].material.opacity = 0.95 * _pzEnv(el, 0, 30, 220, 700); sh[j][1].material.opacity = 0.8 * _pzEnv(el, 60, 300, 1400, 1900); }
+            rocks(el);
+        });
+    };
+    /* PARTHIAN SHOT (burst): the arrow stands in the body, humming; feathers, and the dust where the hooves pushed off */
+    _PZ_SIGS.ftParthian = function (p) {
+        if (p.sx == null || _ftGone(p.tx, p.ty)) return;
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, d = _ftDir(p.sx, p.sy, p.tx, p.ty, F);
+        var ar = _ftArrow(ts * 0.5, F.g), hold = new THREE.Group(); hold.rotation.y = d.yaw; hold.position.y = ts * 0.38; F.g.add(hold);
+        if (ar) { F.g.remove(ar.g); hold.add(ar.g); ar.g.position.z = -ts * 0.18; }
+        var streak = _pzMesh(new THREE.PlaneGeometry(ts * 0.16, ts * 2.2), _pzGlow(0xffffff, _ftLanceTex()), hold, 0, 0, -ts * 1.1); streak.rotation.x = Math.PI / 2;
+        var fe = _ftBits(F, 5, _pzFeatherTex(), [0xf2e6cc, 0xc89a5a], { y: ts * 0.4, speed: 0.4, up: 0.5, grav: 0.4, flut: 0.07, size: 0.14, aspect: 0.3, ms: 1100 });
+        _ftSparks(F, 0, ts * 0.38, 0, 5, 0xffffff, ts);
+        _sigShockRing3D(p.tx, p.ty, { color: C[0], r0: ts * 0.1, r1: ts * 0.6, ms: 280 });
+        if (_pzSeen(p.sx, p.sy)) { var Fc = _nrvFrame(p.sx, p.sy); _ftDust(Fc, 10, ts * 0.25, _FT.sand, { v: 1.0 }); _sigDisposeGroup(Fc.g); }
+        try { _sigShake('light'); } catch (e) {}
+        return _sigRunOwned(F.g, 1300, function (el) {
+            if (ar) { var w = el / 1000; ar.g.rotation.x = 0.1 * Math.sin(w * 46) * Math.exp(-w * 5); ar.fade(_pzEnv(el, 0, 20, 900, 1300)); }
+            streak.material.opacity = 0.8 * _pzEnv(el, 0, 20, 60, 300);
+            fe(el);
+        });
+    };
+    /* CALL OF THE HERD, the run (windup): wild horses come out of the dust behind it and thunder down the line of five */
+    function _ftHerd(sx, sy, p) {
+        if (_ftOff() || _ftGone(sx, sy) || p.tx == null) return;
+        var F = _nrvFrame(sx, sy), ts = F.ts, d = _ftDir(sx, sy, p.tx, p.ty, F), H = Math.max(300, p.holdMs || 700), bt = _ftBeat(sx, sy, H), hs = [], keys = ['horse_brown', 'horse', 'horse_black', 'horse_brown', 'horse_black'];
+        var lat = [0.3, -0.34, 0.02, -0.12, 0.38], sp = ts * 7.2 / 1000;
+        for (var i = 0; i < 5; i++) {
+            var an = _animal(keys[i], ts * rn(0.5, 0.6), { fit: 'height', clip: 'run', seed: i * 0.61 }) || (i ? null : _animal('horse', ts * 0.56, { fit: 'height', clip: 'run' }));
+            if (!an) continue;
+            an.group.rotation.y = d.yaw; an.group.visible = false; F.g.add(an.group);
+            hs.push({ g: an.group, lat: lat[i] * ts, i: i, t0: 0, on: false, off: false, last: 0 });
+        }
+        if (!hs.length) { _sigDisposeGroup(F.g); return; }
+        var from = -1.4 * ts, to = 6.3 * ts, total = H + 1500;
+        return _sigRunOwned(F.g, total, function (el) {
+            for (var j = 0; j < hs.length; j++) {
+                var R = hs[j]; if (!R.on) R.t0 = Math.max(0, bt.H() - (2.6 * ts / sp)) + R.i * 95;   /* the lead horse reaches the first foe on the hit */
+                var s = from + (el - R.t0) * sp;
+                if (el < R.t0 || s > to) { if (R.on && !R.off) { R.off = true; R.g.visible = false; _ftDust(F, 6, ts * 0.2, _FT.sand, { x: d.x * to - d.z * R.lat, z: d.z * to + d.x * R.lat, v: 0.6, size: 1.3 }); } continue; }
+                var x = d.x * s - d.z * R.lat, z = d.z * s + d.x * R.lat;
+                if (!R.on) { R.on = true; R.g.visible = true; _ftDust(F, 6, ts * 0.2, _FT.sand, { x: x, z: z, v: 0.6, size: 1.3 }); }
+                R.g.position.set(x, 0, z);
+                if (el - R.last > 70) { R.last = el; _pzP(F, x - d.x * ts * 0.3, ts * 0.05, z - d.z * ts * 0.3, { sprite: 'dust-puff', tint: _FT.sand, ml: rn(380, 560), size0: ts * 0.12, size1: ts * 0.36, vz: rn(10, 40), opacity0: 0.5 }); }
+            }
+        });
+    }
+    /* CALL OF THE HERD, the hit (burst): the line they ran, trampled */
+    _PZ_SIGS.ftHerdHit = function (p) {
+        if (p.sx == null || _ftGone(p.tx, p.ty)) return;
+        var C = _psSide(p), F = _nrvFrame(p.sx, p.sy), ts = F.ts, d = _ftDir(p.sx, p.sy, p.tx, p.ty, F), pr = [];
+        for (var i = 0; i < 12; i++) {
+            var m = _ftFlat(F, _ftShoeTex(), 0x1c140c, ts * 0.035, false), s = ts * (0.8 + i * 0.42), l = (i % 2 ? 1 : -1) * ts * rn(0.1, 0.36);
+            m.position.set(d.x * s - d.z * l, ts * 0.035, d.z * s + d.x * l); m.scale.set(ts * 0.22, ts * 0.22, 1); _ftAim(m, d); pr.push(m);
+        }
+        var lane = _ftFlat(F, _ftLanceTex(), C[0], ts * 0.03, true); lane.scale.set(ts * 0.95, ts * 5.2, 1); lane.position.set(d.x * ts * 3, ts * 0.03, d.z * ts * 3); _ftAim(lane, d);
+        var clods = _ftBits(F, 16, _ftRockTex(), [_FT.rock, 0x5a4c3e], { x: d.x * ts * 1.5, z: d.z * ts * 1.5, y: ts * 0.06, jit: 0.9, speed: 0.8, up: 1.1, size: 0.05, ms: 800, spread: 380 });
+        try { _sigShake('normal'); } catch (e) {}
+        return _sigRunOwned(F.g, 1800, function (el) {
+            for (var j = 0; j < pr.length; j++) pr[j].material.opacity = 0.75 * _pzEnv(el, j * 35, j * 35 + 60, 1200, 1800);
+            lane.material.opacity = 0.45 * _pzEnv(el, 0, 80, 300, 700);
+            clods(el);
+        });
+    };
+    /* SAGITTARIUS, the draw (windup, over the 3x3): the archer lights up in the sky and looses: one great arrow of starlight */
+    function _ftSagDraw(sx, sy, p) {
+        if (_ftOff() || p.tx == null || _ftGone(p.tx, p.ty)) return;
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts, d = _ftDir(sx, sy, p.tx, p.ty, F), H = Math.max(360, p.holdMs || 800), total = H + 900;
+        var sky = _pzSprN(_FT.star, ts, _ftArcherTex(), F.g); sky.material.blending = THREE.AdditiveBlending; sky.scale.set(ts * 3.6, ts * 2.7, 1);
+        var top = { x: -d.x * ts * 1.1, y: ts * 2.25, z: -d.z * ts * 1.1 }; sky.position.set(top.x, top.y, top.z);
+        var v = new THREE.Vector3(-top.x, -top.y, -top.z).normalize(), q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), v);
+        var hold = new THREE.Group(); hold.quaternion.copy(q); F.g.add(hold);
+        var ar = _ftArrow(ts * 1.5, hold, 0xbfd4ff);
+        var tail = [], i;
+        for (i = 0; i < 2; i++) { var m = _pzMesh(new THREE.PlaneGeometry(ts * 0.4, ts * 3.2), _pzGlow(i ? 0xffffff : _FT.star, _ftLanceTex()), hold, 0, 0, -ts * 1.3); m.rotation.x = Math.PI / 2; if (i) m.rotation.y = Math.PI / 2; tail.push(m); }
+        var fly = Math.min(300, H * 0.5), last = 0, D = Math.hypot(top.x, top.y, top.z);
+        return _sigRunOwned(F.g, total, function (el) {
+            sky.material.opacity = (0.8 + 0.2 * Math.sin(el * 0.02)) * _pzEnv(el, 0, Math.min(280, H * 0.4), H + 250, total);
+            var t = (el - (H - fly)) / fly, k = _sigClamp01(t), back = (1 - k) * D + ts * 0.45;
+            hold.position.set(-v.x * back, -v.y * back, -v.z * back);
+            var on = t >= 0 ? _pzEnv(el, H - fly, H - fly + 40, H + 420, H + 800) : 0;
+            if (ar) ar.fade(on);
+            for (var j = 0; j < 2; j++) tail[j].material.opacity = t < 0 ? 0 : 0.85 * _pzEnv(el, H - fly, H - fly + 40, H + 40, H + 320);
+            if (t >= 0 && t < 1 && el - last > 24) { last = el; _pzP(F, hold.position.x, hold.position.y, hold.position.z, { sprite: 'sparkle', tint: _FT.star, ml: 360, size0: ts * 0.08, size1: 1, vz: 20, opacity0: 0.9 }); }
+        });
+    }
+    /* SAGITTARIUS, the fall (burst): starlight breaks over the 3x3 */
+    _PZ_SIGS.ftSag = function (p) {
+        if (_ftGone(p.tx, p.ty)) return;
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts;
+        var star = _ftFlat(F, _ftStarTex(), _FT.star, ts * 0.05, true), ring = _ftFlat(F, _sigRingTex(), C[0], ts * 0.04, true);
+        var pil = _pzSprN(0xffffff, ts, _ftLanceTex(), F.g); pil.material.blending = THREE.AdditiveBlending; pil.position.set(0, ts * 1.5, 0);
+        var motes = _ftBits(F, 22, _ftStarTex(), [0xffffff, _FT.star, C[0]], { y: ts * 0.15, jit: 0.6, speed: 1.3, up: 1.0, grav: 0.5, size: 0.12, ms: 1000 });
+        _ftFlash(F, 0, ts * 0.3, 0, 0xffffff, ts * 1.4);
+        _sigShockRing3D(p.tx, p.ty, { color: _FT.star, r0: ts * 0.3, r1: ts * 1.5, ms: 380 });
+        try { _sigShake('normal'); } catch (e) {}
+        return _sigRunOwned(F.g, 1400, function (el) {
+            var s = ts * (0.8 + 3.0 * _sigEaseOutCubic(_sigClamp01(el / 320))); star.scale.set(s, s, 1); star.rotation.z = el * 0.0012; star.material.opacity = 0.9 * _pzEnv(el, 0, 40, 300, 900);
+            var r = ts * (1.0 + 2.4 * _sigEaseOutCubic(_sigClamp01(el / 420))); ring.scale.set(r, r, 1); ring.material.opacity = 0.7 * _pzEnv(el, 0, 40, 300, 700);
+            pil.scale.set(ts * 0.7 * (1 - 0.6 * _sigClamp01(el / 500)), ts * 3.2, 1); pil.material.opacity = 0.8 * _pzEnv(el, 0, 30, 120, 520);
+            motes(el);
+        });
+    };
+
+    /* ═══ 🧘 THE MONK ═══ */
+    function _ftPalmRings(F, d, n, col, r) {
+        var out = [];
+        for (var i = 0; i < n; i++) { var m = _pzMesh(new THREE.TorusGeometry(r, r * 0.07, 5, 30), _pzGlow(col), F.g, 0, F.ts * 0.38, 0); m.rotation.y = d.yaw; out.push(m); }
+        return function (el, t0, reach) {
+            for (var j = 0; j < out.length; j++) {
+                var t = _sigClamp01((el - t0 - j * 80) / 420), s = F.ts * (0.1 + reach * t);
+                out[j].position.set(d.x * s, F.ts * 0.38, d.z * s); out[j].scale.setScalar(0.5 + 1.4 * t); out[j].material.opacity = (el < t0 + j * 80) ? 0 : 0.75 * (1 - t);
+            }
+        };
+    }
+    /* OPEN PALM (burst): one hand, printed in the air on the chest; the push goes on through as rings of wind */
+    _PZ_SIGS.ftPalm = function (p) {
+        if (p.sx == null || _ftGone(p.tx, p.ty)) return;
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, d = _ftDir(p.sx, p.sy, p.tx, p.ty, F);
+        var palm = _pzSprN(_FT.saffron, ts, _ftPalmTex(), F.g), core = _pzSprN(0xffffff, ts, _ftPalmTex(), F.g); core.material.blending = THREE.AdditiveBlending;
+        var rings = _ftPalmRings(F, d, 3, 0xffffff, ts * 0.22);
+        var gust = _ftFlat(F, _ftFanWindTex(), C[0], ts * 0.04, true); _ftAim(gust, d);
+        _ftDust(F, 6, ts * 0.2, _FT.sand, { v: 0.7 });
+        _sigShockRing3D(p.tx, p.ty, { color: C[0], r0: ts * 0.1, r1: ts * 0.75, ms: 300 });
+        try { _sigShake('light'); } catch (e) {}
+        return _sigRunOwned(F.g, 1000, function (el) {
+            var k = _sigEaseOutBack(_sigClamp01(el / 150)), off = ts * (-0.5 + 0.55 * k), s = ts * (0.3 + 0.36 * k);
+            palm.position.set(d.x * off, ts * 0.4, d.z * off); core.position.copy(palm.position);
+            palm.scale.set(s * 0.83, s, 1); core.scale.set(s * 0.95, s * 1.14, 1);
+            palm.material.opacity = 0.95 * _pzEnv(el, 0, 30, 320, 620); core.material.opacity = 0.7 * _pzEnv(el, 0, 30, 120, 320);
+            rings(el, 110, 1.2);
+            var t = _sigClamp01((el - 100) / 420), g2 = ts * (0.8 + 1.2 * t); gust.scale.set(g2, g2, 1); gust.position.set(d.x * ts * 0.5 * t, ts * 0.04, d.z * ts * 0.5 * t); gust.material.opacity = el < 100 ? 0 : 0.5 * (1 - t);
+        });
+    };
+    /* MEDITATE (burst): a lotus opens under him, a wheel of light turns at his back, his breath goes out in slow rings */
+    _PZ_SIGS.ftMeditate = function (p) {
+        if (_ftGone(p.tx, p.ty)) return;
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, cd = _nbCamDir(F);
+        var lot = _ftP('ftLotus', ts * 0.95, F.g), e = _wpnCache.ftLotus;
+        var halo = _pzSprN(_FT.gold, ts, _ftMandalaTex(), F.g); halo.material.blending = THREE.AdditiveBlending; halo.position.set(-cd.x * ts * 0.2, ts * 0.5, -cd.z * ts * 0.2);
+        var br = [_ftFlat(F, _sigRingTex(), _FT.jade, ts * 0.035, true), _ftFlat(F, _sigRingTex(), C[0], ts * 0.03, true)];
+        var pet = _ftBits(F, 10, _pzPetalTexAc(), [_FT.lotus, 0xffffff], { y: ts * 0.1, jit: 0.3, speed: 0.25, up: 0.9, grav: 0.25, flut: 0.1, size: 0.08, ms: 1700, spread: 700 });
+        var last = 0;
+        return _sigRunOwned(F.g, 2100, function (el) {
+            if (lot) {
+                var k = _sigEaseOutBack(_sigClamp01(el / 480)), s0 = lot.s;
+                lot.g.scale.setScalar(Math.max(0.05, k)); lot.g.rotation.y = el * 0.0006;
+                lot.g.position.y = ts * 0.02 - (e && e.size ? e.size.y * 0.09 * s0 * k : 0);   /* the pads on the floor, the stem under it */
+                _ftVis(lot, _pzEnv(el, 0, 80, 1600, 2100));
+            }
+            var hs = ts * (0.3 + 0.32 * _sigEaseOutCubic(_sigClamp01(el / 500))); halo.scale.set(hs, hs, 1); halo.material.rotation = el * 0.0009; halo.material.opacity = 0.55 * _pzEnv(el, 60, 420, 1500, 2100);
+            for (var j = 0; j < 2; j++) { var t = ((el + j * 600) % 1200) / 1200, r = ts * (0.5 + 1.5 * t); br[j].scale.set(r, r, 1); br[j].material.opacity = 0.45 * (1 - t) * _pzEnv(el, 0, 200, 1500, 2000); }
+            if (el - last > 110 && el < 1600) { last = el; var a = rn(0, 6.28); _pzP(F, Math.cos(a) * ts * 0.3, ts * 0.1, Math.sin(a) * ts * 0.3, { sprite: 'sparkle', tint: _FT.jade, ml: 800, size0: ts * 0.06, size1: 1, vz: ts * 0.9, opacity0: 0.9 }); }
+            pet(el);
+        });
+    };
+    /* MALA SNAP (windup + burst): the string of prayer beads runs out of his hand like a whip, cracks three times on the body
+       and closes round its ankles */
+    var _ftMalaLive = null;
+    function _ftMalaOut(sx, sy, p) {
+        if (_ftOff() || _ftGone(sx, sy) || p.tx == null) return;
+        var F = _nrvFrame(sx, sy), ts = F.ts, d = _ftDir(sx, sy, p.tx, p.ty, F), H = Math.max(300, p.holdMs || 700);
+        if (d.self || !_wpnReady('ftMala')) { _sigDisposeGroup(F.g); return; }
+        var hold = new THREE.Group(); hold.rotation.y = Math.atan2(-d.z, d.x); F.g.add(hold);   /* +X = the way to the body (the file's tassel end) */
+        var seg = ts * 0.66, step = seg * 0.84, x0 = ts * 0.2, n = Math.max(1, Math.ceil((d.L - x0) / step)), S = [];
+        step = (d.L - x0) / n;
+        for (var i = 0; i < n; i++) { var B = _ftP('ftMala', seg, hold); if (B) S.push(B); }
+        var rec = { t0: performance.now(), kick: -9999 }, total = H + 1350, tOut = H * 0.45;
+        _ftMalaLive = rec;
+        return _sigRunOwned(F.g, total, function (el) {
+            var reach = _sigEaseOutCubic(_sigClamp01((el - tOut) / Math.max(80, H - tOut - 40))), kt = (performance.now() - rec.t0) - rec.kick;
+            var amp = ts * 0.1 * (1 - reach) + (kt >= 0 && kt < 400 ? ts * 0.11 * Math.exp(-kt / 110) : 0), vis = _pzEnv(el, tOut, tOut + 60, total - 300, total);
+            for (var j = 0; j < S.length; j++) {
+                var xm = x0 + (j + 0.5) * step, show = xm - step * 0.5 < reach * d.L;
+                var w = function (x) { return Math.sin(x / d.L * 7.5 - el * 0.03) * amp * Math.sin(Math.min(1, x / d.L) * Math.PI); };
+                var ya = w(xm - step * 0.5), yb = w(xm + step * 0.5);
+                S[j].g.position.set(xm, ts * 0.37 + (ya + yb) * 0.5, 0); S[j].g.rotation.z = Math.atan2(yb - ya, step); S[j].g.rotation.x = j * 0.9 + el * 0.004;
+                _ftVis(S[j], show ? vis : 0);
+            }
+        });
+    }
+    _PZ_SIGS.ftMala = function (p) {
+        if (_ftGone(p.tx, p.ty)) return;
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, rec = _ftMalaLive, hits = [0, 190, 380], done = 0;
+        var loop = _ftFlat(F, _ftBeadRingTex(), _FT.bead, ts * 0.05, false), glow = _ftFlat(F, _sigRingTex(), C[0], ts * 0.03, true);
+        var beads = [0, 1, 2].map(function (i) { return _ftBits(F, 5, _ftBeadTex(), [_FT.bead, 0x9a6a3a, _FT.saffron], { y: ts * 0.4, speed: 0.8, up: 0.9, size: 0.05, ms: 700, delay: hits[i], spread: 30 }); });
+        var cr = []; for (var i = 0; i < 3; i++) { var s = _pzSprN(i == 2 ? C[0] : _FT.saffron, ts, _ftStarTex(), F.g); s.material.blending = THREE.AdditiveBlending; s.position.set(rn(-0.12, 0.12) * ts, ts * (0.3 + i * 0.07), rn(-0.12, 0.12) * ts); cr.push(s); }
+        return _sigRunOwned(F.g, 1700, function (el) {
+            while (done < 3 && el >= hits[done]) { done++; if (rec) rec.kick = performance.now() - rec.t0; try { _sigShake('light'); } catch (e) {} }
+            for (var j = 0; j < 3; j++) {
+                var t = el - hits[j], sz = ts * (0.25 + 0.5 * _sigClamp01(t / 160)); cr[j].scale.set(sz, sz, 1); cr[j].material.rotation = j * 0.5; cr[j].material.opacity = t < 0 ? 0 : 0.95 * _pzEnv(t, 0, 20, 70, 230);
+                beads[j](el);
+            }
+            var k = _sigEaseOutCubic(_sigClamp01((el - 380) / 320)), r = ts * (1.25 - 0.62 * k);
+            loop.scale.set(r, r, 1); loop.rotation.z = el * 0.004 * (1 - k); loop.material.opacity = 0.95 * _pzEnv(el, 330, 460, 1300, 1700);
+            glow.scale.set(r * 1.1, r * 1.1, 1); glow.material.opacity = 0.6 * _pzEnv(el, 600, 700, 800, 1200);
+        });
+    };
+    /* NIRVANA PALM (windup + burst): the stone Buddha rises at his back, gold; on the strike its one great hand goes through
+       the body */
+    function _ftBuddhaRise(sx, sy, p) {
+        if (_ftOff() || _ftGone(sx, sy) || p.tx == null) return;
+        var F = _nrvFrame(sx, sy), ts = F.ts, d = _ftDir(sx, sy, p.tx, p.ty, F), H = Math.max(300, p.holdMs || 700), total = H + 1150;
+        var bu = _ftP('ftBuddha', ts * 1.3, F.g);
+        if (bu) { bu.g.rotation.y = d.yaw; bu.mats.forEach(function (m) { if (m.color) m.color.setRGB(1.5, 1.22, 0.62); }); }
+        var halo = _pzSprN(_FT.gold, ts, _ftMandalaTex(), F.g); halo.material.blending = THREE.AdditiveBlending;
+        var px = -d.x * ts * 0.62, pz = -d.z * ts * 0.62, up = Math.min(520, H * 0.5);
+        _ftDust(F, 8, ts * 0.3, _FT.sand, { x: px, z: pz, v: 0.5 });
+        return _sigRunOwned(F.g, total, function (el) {
+            var k = _sigEaseOutCubic(_sigClamp01(el / up)), vis = _pzEnv(el, 0, 160, total - 380, total);
+            if (bu) { bu.g.position.set(px, ts * (0.75 - 0.9 * (1 - k)), pz); _ftVis(bu, vis * 0.96); }
+            var hs = ts * (0.55 + 0.3 * k + 0.04 * Math.sin(el * 0.006)); halo.scale.set(hs, hs, 1); halo.position.set(px * 1.12, ts * (1.2 - 0.9 * (1 - k)), pz * 1.12); halo.material.rotation = el * 0.0008;
+            halo.material.opacity = 0.5 * vis;
+        });
+    }
+    _PZ_SIGS.ftNirvana = function (p) {
+        if (p.sx == null || _ftGone(p.tx, p.ty)) return;
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, d = _ftDir(p.sx, p.sy, p.tx, p.ty, F);
+        var palm = _pzSprN(_FT.gold, ts, _ftPalmTex(), F.g), core = _pzSprN(0xffffff, ts, _ftPalmTex(), F.g); core.material.blending = THREE.AdditiveBlending;
+        var rings = _ftPalmRings(F, d, 4, _FT.gold, ts * 0.4);
+        var star = _ftFlat(F, _ftMandalaTex(), _FT.gold, ts * 0.045, true), ring = _ftFlat(F, _sigRingTex(), C[0], ts * 0.035, true);
+        var pet = _ftBits(F, 22, _pzPetalTexAc(), [_FT.lotus, 0xffffff, _FT.gold], { y: ts * 0.4, speed: 1.2, up: 0.9, grav: 0.5, flut: 0.1, size: 0.09, ms: 1500 });
+        _ftFlash(F, 0, ts * 0.4, 0, _FT.gold, ts * 1.2);
+        _ftDust(F, 10, ts * 0.3, _FT.sand, { v: 1.2 });
+        _sigShockRing3D(p.tx, p.ty, { color: _FT.gold, r0: ts * 0.2, r1: ts * 1.4, ms: 420 });
+        try { _sigShake('normal'); } catch (e) {}
+        return _sigRunOwned(F.g, 1600, function (el) {
+            var k = _sigEaseOutCubic(_sigClamp01(el / 150)), off = ts * (-1.5 + 1.6 * k), s = ts * (0.9 + 0.5 * k);
+            palm.position.set(d.x * off, ts * 0.6, d.z * off); core.position.copy(palm.position);
+            palm.scale.set(s * 0.83, s, 1); core.scale.set(s * 0.92, s * 1.1, 1);
+            palm.material.opacity = 0.9 * _pzEnv(el, 0, 30, 380, 760); core.material.opacity = 0.8 * _pzEnv(el, 0, 30, 160, 420);
+            rings(el, 120, 2.0);
+            var ss = ts * (0.6 + 0.9 * _sigEaseOutBack(_sigClamp01(el / 340))); star.scale.set(ss, ss, 1); star.rotation.z = el * 0.001; star.material.opacity = 0.6 * _pzEnv(el, 100, 200, 800, 1500);
+            var r = ts * (0.8 + 1.8 * _sigEaseOutCubic(_sigClamp01(el / 420))); ring.scale.set(r, r, 1); ring.material.opacity = 0.65 * _pzEnv(el, 0, 40, 300, 700);
+            pet(el);
+        });
+    };
+
+    /* ═══ 🏀 THE POINT GUARD ═══ */
+    /* the Meshy hoop stood in a frame so its rim hangs over (x, z): its board on the far side from the lens. The file is 1.9
+       tall and centred: the rim's middle at (0, 0.555, 0.25), 0.13 across; the board 0.72 x 0.51 round (0, 0.685, 0.02).
+       -> { B, s, rim { x y z }, board (a mesh for the light), g (the group to move) } or null while the file streams */
+    function _ftHoop(F, x, z, lit) {
+        var ts = F.ts, cd = _nbCamDir(F), g = new THREE.Group(); g.rotation.y = Math.atan2(cd.x, cd.z); g.position.set(x, 0, z); F.g.add(g);
+        var B = _ftP('ftHoop', ts * 1.1, g); if (!B) { F.g.remove(g); return null; }
+        var s = B.s;
+        B.g.position.set(0, 0.95 * s, -0.25 * s);
+        var board = null;
+        if (lit != null) { board = _pzMesh(new THREE.PlaneGeometry(0.78 * s, 0.56 * s), _pzGlow(lit, _ftBoardLightTex()), g, 0, (0.95 + 0.685) * s, (-0.25 + 0.035) * s); }
+        return { B: B, s: s, g: g, board: board, rimY: (0.95 + 0.555) * s, rimR: 0.13 * s };
+    }
+    function _ftBallIn(F, size) { var b = _ftP('ftBall', size, F.g); return b; }
+    /* CHEST PASS (burst): the ball's smack on the chest, the paint of the court under it */
+    _PZ_SIGS.ftPass = function (p) {
+        if (_ftGone(p.tx, p.ty)) return;
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts;
+        var st = _pzSprN(_FT.court, ts, _ftStarTex(), F.g), wh = _pzSprN(0xffffff, ts, _ftStarTex(), F.g); wh.material.blending = THREE.AdditiveBlending;
+        st.position.set(0, ts * 0.4, 0); wh.position.set(0, ts * 0.4, 0);
+        var court = _ftFlat(F, _ftCourtTex(), C[0], ts * 0.035, true);
+        var sweat = _ftBits(F, 8, _ftDotTex(), [0xffffff, 0xcfe8ff], { y: ts * 0.48, speed: 0.9, up: 0.7, size: 0.03, ms: 520 });
+        try { _sigShake('light'); } catch (e) {}
+        return _sigRunOwned(F.g, 900, function (el) {
+            var s = ts * (0.25 + 0.5 * _sigEaseOutBack(_sigClamp01(el / 150))); st.scale.set(s, s, 1); wh.scale.set(s * 0.6, s * 0.6, 1); st.material.rotation = wh.material.rotation = 0.39;
+            st.material.opacity = 0.95 * _pzEnv(el, 0, 20, 160, 380); wh.material.opacity = 0.9 * _pzEnv(el, 0, 20, 80, 240);
+            var c = ts * (0.7 + 0.6 * _sigEaseOutCubic(_sigClamp01(el / 300))); court.scale.set(c, c, 1); court.material.opacity = 0.7 * _pzEnv(el, 0, 40, 400, 900);
+            sweat(el);
+        });
+    };
+    /* CROSSOVER (burst): the rubber he left on the boards, the smoke off his shoes, the court's paint flashing where he was */
+    _PZ_SIGS.ftCross = function (p) {
+        if (p.sx == null) return;
+        var fx = p.sx, fy = p.sy, same = (p.tx === p.sx && p.ty === p.sy);
+        if (_ftGone(p.tx, p.ty) && _ftGone(fx, fy)) return;
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, d = _ftDir(p.tx, p.ty, fx, fy, F), L = same ? 0 : d.L;
+        var skid = _ftFlat(F, _ftSkidTex(), 0x16120e, ts * 0.035, false); skid.scale.set(ts * 0.5, L + ts * 0.9, 1); skid.position.set(d.x * L * 0.5, ts * 0.035, d.z * L * 0.5); _ftAim(skid, d);
+        var court = _ftFlat(F, _ftCourtTex(), C[0], ts * 0.04, true);
+        var streak = _ftFlat(F, _ftLanceTex(), C[0], ts * 0.045, true); streak.scale.set(ts * 0.5, L + ts * 0.8, 1); streak.position.copy(skid.position); streak.position.y = ts * 0.045; _ftAim(streak, d);
+        _ftDust(F, 7, ts * 0.12, 0xdddddd, { v: 0.5, size: 0.7, op: 0.4 });
+        if (!same) _ftDust(F, 7, ts * 0.12, 0xdddddd, { x: d.x * L, z: d.z * L, v: 0.5, size: 0.7, op: 0.4 });
+        return _sigRunOwned(F.g, 1500, function (el) {
+            skid.material.opacity = 0.8 * _pzEnv(el, 0, 60, 900, 1500); streak.material.opacity = 0.7 * _pzEnv(el, 0, 30, 120, 380);
+            var c = ts * (0.6 + 0.8 * _sigEaseOutCubic(_sigClamp01(el / 320))); court.scale.set(c, c, 1); court.material.opacity = 0.7 * _pzEnv(el, 0, 40, 300, 800);
+        });
+    };
+    /* the hoop comes down, the ball goes through it (`from` = where the ball comes from, in the frame), then the hoop lifts away */
+    function _ftHoopPlay(p, o) {
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, cd = _nbCamDir(F);
+        var hp = _ftHoop(F, 0, 0, o.lit != null ? o.lit : null), ball = o.ball ? _ftBallIn(F, ts * 0.085) : null;
+        var court = _ftFlat(F, _ftCourtTex(), C[0], ts * 0.035, true);
+        var rimGlow = _pzMesh(new THREE.TorusGeometry(hp ? hp.rimR : ts * 0.08, ts * 0.012, 6, 28), _pzGlow(o.lit != null ? o.lit : C[0]), F.g, 0, hp ? hp.rimY : ts * 0.87, 0); rimGlow.rotation.x = Math.PI / 2;
+        var bits = o.bits ? o.bits(F, C) : null, hit = false, total = o.ms || 1900, land = 230, tb = o.ballAt != null ? o.ballAt : land, from = o.from || { x: -cd.x * ts * 0.2, y: ts * 2.0, z: -cd.z * ts * 0.2 };
+        return _sigRunOwned(F.g, total, function (el) {
+            var drop = _sigEaseOutCubic(_sigClamp01(el / land)), lift = _sigClamp01((el - (total - 520)) / 520), vis = _pzEnv(el, 0, 100, total - 420, total);
+            var sh = el > land && el < land + 700 ? Math.sin((el - land) * 0.05) * Math.exp(-(el - land) / 200) : 0;
+            if (hp) {
+                hp.g.position.y = ts * 3.6 * (1 - drop) + ts * 3.6 * lift * lift; hp.g.rotation.x = (o.shake || 0) * sh; _ftVis(hp.B, vis);
+                if (hp.board) hp.board.material.opacity = (o.strobe ? (0.55 + 0.45 * Math.sin(el * 0.045)) : 1) * 0.95 * _pzEnv(el, tb + 80, tb + 120, total - 600, total - 420);
+                rimGlow.position.y = hp.rimY + hp.g.position.y;
+            }
+            rimGlow.material.opacity = 0.9 * _pzEnv(el, tb + 60, tb + 100, tb + 260, tb + 620); rimGlow.scale.setScalar(1 + 0.5 * _sigClamp01((el - tb - 60) / 500));
+            if (ball && hp) {
+                var t = (el - tb + 150) / 150, t2 = (el - tb) / 170;
+                if (t < 0) _ftVis(ball, 0);
+                else if (t < 1) { ball.g.position.set(from.x * (1 - t), from.y + (hp.rimY - from.y) * t + Math.sin(t * Math.PI) * ts * 0.25, from.z * (1 - t)); _ftVis(ball, 1); }
+                else { ball.g.position.set(0, hp.rimY - (hp.rimY - ts * 0.5) * Math.min(1, t2), 0); _ftVis(ball, t2 < 1 ? 1 : 0); }
+                ball.g.rotation.x = el * 0.03;
+            }
+            if (!hit && el >= tb + (ball ? 170 : 0)) { hit = true; if (o.onHit) o.onHit(F, C); }
+            var c = ts * (0.8 + 0.7 * _sigEaseOutCubic(_sigClamp01((el - tb) / 320))); court.scale.set(c, c, 1); court.material.opacity = el < tb ? 0 : 0.75 * _pzEnv(el, tb, tb + 40, tb + 500, total - 300);
+            if (bits) bits(Math.max(0, el - tb - (ball ? 170 : 0)), el >= tb + (ball ? 170 : 0));
+        });
+    }
+    /* ALLEY-OOP (burst, on the ally): a hoop over its head, the lob drops through it into its hands, gold comes up off it */
+    _PZ_SIGS.ftOop = function (p) {
+        if (_ftGone(p.tx, p.ty)) return;
+        var d = p.sx != null ? _ftDir(p.tx, p.ty, p.sx, p.sy, null) : { x: 0, z: 1, L: 0 }, ts = _worldPos(p.tx, p.ty).ts;
+        return _ftHoopPlay(p, { ball: true, ms: 1900, ballAt: 420, from: { x: d.x * Math.min(d.L, ts * 1.2), y: ts * 1.5, z: d.z * Math.min(d.L, ts * 1.2) },
+            onHit: function (F, C) {
+                _sigShockRing3D(p.tx, p.ty, { color: C[0], r0: ts * 0.15, r1: ts * 0.95, ms: 380 });
+                for (var q = 0; q < 10; q++) { var a = q / 10 * 6.283; _pzP(F, Math.cos(a) * ts * 0.25, ts * 0.1, Math.sin(a) * ts * 0.25, { sprite: 'sparkle', tint: _FT.gold, ml: 700, size0: ts * 0.07, size1: 1, vz: ts * 1.1, opacity0: 1 }); }
+            } });
+    };
+    /* SLAM DUNK (burst): the hoop drops over the victim and he hangs on it: the rim rocks, the board flashes, the floor jumps */
+    _PZ_SIGS.ftSlam = function (p) {
+        if (_ftGone(p.tx, p.ty)) return;
+        var ts = _worldPos(p.tx, p.ty).ts;
+        return _ftHoopPlay(p, { lit: 0xffffff, shake: 0.09, ms: 2000,
+            bits: function (F, C) { var ch = _ftBits(F, 14, _ftRockTex(), [0xc9925a, 0xa87442, 0xffffff], { y: ts * 0.06, speed: 1.3, up: 1.2, size: 0.05, ms: 800 }); return function (el, on) { if (on) ch(el); }; },
+            onHit: function (F, C) {
+                _sigShockRing3D(p.tx, p.ty, { color: C[0], r0: ts * 0.15, r1: ts * 1.3, ms: 420 });
+                _sigShockRing3D(p.tx, p.ty, { color: 0xffffff, r0: ts * 0.1, r1: ts * 0.8, ms: 300 });
+                _ftDust(F, 12, ts * 0.3, 0xd8c8b0, { v: 1.2 }); _ftFlash(F, 0, ts * 0.87, 0, 0xffffff, ts * 0.9);
+                try { _sigShake('normal'); } catch (e) {}
+            } });
+    };
+    /* BUZZER BEATER (burst): the hoop stands over the target, the shot drops clean through the net and the board's light goes red */
+    _PZ_SIGS.ftBuzzer = function (p) {
+        if (_ftGone(p.tx, p.ty)) return;
+        var d = p.sx != null ? _ftDir(p.tx, p.ty, p.sx, p.sy, null) : { x: 0, z: 1, L: 0 }, ts = _worldPos(p.tx, p.ty).ts;
+        return _ftHoopPlay(p, { lit: _FT.buzzer, strobe: true, ball: true, shake: 0.03, ms: 2100, ballAt: 330, from: { x: d.x * ts * 0.9, y: ts * 2.3, z: d.z * ts * 0.9 },
+            onHit: function (F, C) {
+                _sigShockRing3D(p.tx, p.ty, { color: _FT.buzzer, r0: ts * 0.15, r1: ts * 1.2, ms: 360 });
+                _fxDelay(function () { if (!_suppressed()) _sigShockRing3D(p.tx, p.ty, { color: C[0], r0: ts * 0.15, r1: ts * 1.5, ms: 460 }); }, 180);
+                _ftFlash(F, 0, ts * 0.45, 0, _FT.buzzer, ts * 0.9);
+                try { _sigShake('normal'); } catch (e) {}
+            } });
+    };
+
+    /* ── the wiring: the travels on the windup, the hits on the burst, the generic element hit quieted ── */
+    var _FT_BURST = { nrNetToss: 'ftNet', nrSwordLunge: 'ftLunge', nrShieldBash: 'ftBash', nrComeAtMe: 'ftDare', nrCrowdPleaser: 'ftCrowd',
+        nrWarFan: 'ftFan', nrClanBanner: 'ftBanner', nrArrowRain: 'ftRain', nrBushidoEdict: 'ftEdict',
+        cenHoofStomp: 'ftStomp', cenParthianShot: 'ftParthian', cenWildHerd: 'ftHerdHit', cenSagittarius: 'ftSag',
+        nrOpenPalm: 'ftPalm', nrMeditate: 'ftMeditate', nrMalaSnap: 'ftMala', nrNirvanaPalm: 'ftNirvana',
+        pgChestPass: 'ftPass', pgCrossover: 'ftCross', pgAlleyOop: 'ftOop', pgSlamDunk: 'ftSlam', pgBuzzerBeater: 'ftBuzzer' };
+    var _FT_OLD_BURST = {};
+    Object.keys(_FT_BURST).forEach(function (id) {
+        var sig = _FT_BURST[id];
+        _FT_OLD_BURST[id] = _CHPG_ON_BURST[id] || null;
+        _CHPG_ON_BURST[id] = function (p) {
+            if (_ftOff()) { if (_FT_OLD_BURST[id]) return _FT_OLD_BURST[id](p); return; }
+            if (!_pzOnce('ft:' + id + '@' + p.sx + ',' + p.sy, 350)) return;
+            _ftBeatHit(p.sx, p.sy);
+            return _PZ_SIGS[sig](p);
+        };
+        if (!SPELL_MAP[id]) SPELL_MAP[id] = { impact: 'lmxQuiet_fx', aoe: 'lmxQuiet_fx', aura: 'lmxQuiet_fx' };
+    });
+    Object.assign(_BUG_ON_WINDUP, { nrNetToss: _ftNetFly, nrShieldBash: _ftArmShield(false), nrComeAtMe: _ftArmShield(true), nrArrowRain: _ftArrowRain, nrBushidoEdict: _ftEdictRise,
+        cenWildHerd: _ftHerd, cenSagittarius: _ftSagDraw, nrMalaSnap: _ftMalaOut, nrNirvanaPalm: _ftBuddhaRise });
     /* ════ 🔧🧹🚚🌾🎥 THE TRADES (2026-11-28, spell polish thread 1; mondo: "see which spells only use generic vfx+animations ... and
        bring them up to par with the rest of the spells with unique animations and fleshed out vfx"). The Mechanic, the Janitor,
        the Trucker, the Farmer and the Cameraman: 24 spells that wore the element's plain hit, each given a look of its own. Every

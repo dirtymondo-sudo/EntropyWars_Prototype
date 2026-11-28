@@ -5794,6 +5794,53 @@ mondo: "also reference the meshy animation library we have downloaded, and what 
 - RULINGS for every spell polish thread (mondo 11-28): no code-generated sounds; the seven 2D-only races (android, cyclops, demon prince, droid,
   chosen one, super sentai, watcher) are out of the job.
 
+## THE FIGHTERS' SPELL POLISH (2026-11-28, spell polish thread 2 "Polish the fighters' spells"; plan: Claude Doc "Spell Polish Audit and Plan")
+mondo: "bring them up to par with the rest of the spells with unique animations and fleshed out vfx ... dont make any code generated sounds".
+The 22 spells of the Gladiator, Shogun, Centaur, Monk and Point Guard. Code: three-vfx-effects.js block "⚔ THE FIGHTERS' SPELL POLISH"
+(just before THE ORIGAMI GIRL). Kill switch `window.EW_NO_FT_VFX` (the Point Guard's three old looks come back with it).
+- WIRING (no edit to fire()): the hits register in `_CHPG_ON_BURST[id]` (fire()'s burst), the travels in `_BUG_ON_WINDUP[id]` (its windup,
+  timed by holdMs). Both ride the relayed staging beats (online.js keeps tx ty sx sy uid holdMs), so the guest draws the same (RULE #2).
+  The plain element hit is quieted per spell (`lmxQuiet_fx`, only where SPELL_MAP had no row). No sound cue anywhere (mondo 11-28).
+- THE HIT IS THE BURST: holdMs is an estimate and the real hit can fire the burst early. A travel keeps a beat (`_ftBeat(sx, sy, H)`),
+  the burst writes the true time into it (`_ftBeatHit`), and the net, the arrows of Arrow Rain and the herd land on that, not on holdMs.
+- PROPS (models, matte bake, `_WPN_MODELS` keys `ft*`): the net, the shield (`shield`), gladius, laurel wreath, war fan, torii gate, taiko
+  drum, real `arrow`s, THE HORSES (`horse`, `horse_brown`, `horse_black`), lotus, stone Buddha (tinted gold), the basketball, and TWO NEW
+  MESHY PROPS: `wp_mala_string` (`Assets/world/props/meshy/weapons/mala_string.glb`, 1.9 m along X, tassel on +X; Mala Snap lays copies end
+  to end and waves them) and `wp_basketball_hoop` (`.../weapons/basketball_hoop.glb`, 1.9 high centred, the rim at (0, 0.555, 0.25) of the
+  file, 0.13 across; `_ftHoop` stands it with its board away from the lens). Both optimized (.opt.glb) and in ASSET_MANIFEST.json.
+  A race on the board streams its props first (`_FT_RACE_PROPS` -> the match drip); a prop still streaming draws nothing (NO STAND-INS).
+  Dark Meshy bakes are lifted for the stage (`_ftLit`, the arrow x2.2). Drawn sheets (canvas, white, the material colours them): palm
+  print, horseshoe, clan crest (three commas), fan wind, star, the archer in the stars, mandala, bead ring, sneaker skid, court lines,
+  backboard light. No words on any card: the old ALLEY-OOP / 0.0 / SLAM! cards and the code-built hoop are gone (THE CLEAN READ).
+- THE CASTS (data.js `animClip`, all lib 8 MAL5 unless said): Net Toss `baseball_pitching`, Sword Lunge `Counterstrike`, Shield Bash
+  `Left_Jab_from_Guard`, Crowd Pleaser `Axe_Spin_Attack`, War Fan `Left_Hook_from_Guard`, Clan Banner `Victory_Fist_Pump`, Arrow Rain
+  `Draw_and_Shoot_Left`, Bushido Edict `Shouting_Angrily`, Call of the Herd `Wave_One_Hand`, Sagittarius `Archery_Shot` (turn -75), Open
+  Palm `Punch_Pose` (lib 9), Mala Snap `Left_Slash`, Nirvana Palm `Punch_Forward_with_Both_Fists`. Kept: Come At Me, Meditate, the five
+  basketball clips, Hoof Stomp + Parthian Shot (the centaur's by-rule slam / bow, the horse rears or bucks under them). Picks were made
+  from stick-figure sheets of each clip's arm and foot timing (strikeAt = the arm's peak).
+- THE LOOKS, one line each: Net Toss = the net flies from his hand, spins open, drops over the body, lead weights scatter. Sword Lunge =
+  the gladius driven two squares, a thin steel streak, blood off both squares. Shield Bash = the shield on his left hand for the cast,
+  then punched through the square with a bronze star of sparks. Come At Me = the shield on his arm, the sword beats on it twice (flash +
+  sparks), the dare rolls out and chevrons on the floor point every enemy at him. Crowd Pleaser = two blade arcs round him, arena sand,
+  roses rain and a gold laurel wreath comes down on his head. War Fan = the iron fan snaps open across the face, its ribs of wind carry
+  on. Clan Banner = the crest burns into the floor under the planted pole, paper flies. Arrow Rain = 18 real arrows fall at a slant, bite
+  the floor and quiver. Bushido Edict = a torii gate drops in behind him, a taiko drum beside it beats on the cast and on the word, the
+  crest opens under him and rolls out to the line. Hoof Stomp = two burnt horseshoe prints in cracked floor, stone thrown up. Parthian
+  Shot = the arrow stands in the body humming, feathers, dust where the hooves pushed off. Call of the Herd = five real horses gallop out
+  of the dust down the line (the lead one reaches the first foe on the hit), shoe prints left behind. Sagittarius = the archer drawn in
+  stars over the 3x3 looses one great starlit arrow, starlight breaks on the floor. Open Palm = a saffron palm print on the chest, rings
+  of wind go through. Meditate = a lotus opens under him, a small wheel of light turns behind his head, breath rings, rising motes.
+  Mala Snap = the prayer beads run out of his hand like a whip, crack three times, close round the ankles. Nirvana Palm = the stone Buddha
+  rises gold behind him with a halo, a giant golden palm goes through the body, petals. Chest Pass = the smack on the chest + court lines.
+  Crossover = rubber skid marks between where he was and where he is. Alley-Oop / Slam Dunk / Buzzer Beater = the Meshy hoop drops in
+  over the target (Alley-Oop: the ball drops through the net to the ally; Slam Dunk: the rim rocks, the board flashes white; Buzzer
+  Beater: the shot drops clean through, the board's edge light strobes red), then lifts away.
+- PROOF: before / after strips + guest replays in project files `spell-polish/fighters/` (probe `playtest_fighters.js`: a paused page
+  clock stepped 50 ms at a time, its own camera; `GUEST=1` replays only the relayed beats on a fresh board = what Player 2 sees).
+  WebGPU: the Playwright clock never presents a WebGPU frame (the screenshot times out), so `SLOW=0.1` drops it for the slowed
+  `performance.now` + frame hold (`EW_PROBE_HEADFUL=1 EW_PROBE_GL=webgpu QUERY='?ew_gpu=webgpu' SLOW=0.1 xvfb-run -a node playtest_fighters.js`);
+  marks are loose there (timers are not slowed). 11-28: Net Toss + Crowd Pleaser drew on WebGPU (bodies, clip, wreath, cog, sparks), 0 errors.
+  The probe re-confirms its map on a restart (a restart once dropped it onto a random map).
 ## THE SHOWBIZ AND VICE POLISH (2026-11-28, spell polish thread 3: Gambler, Hacker, Princess, Music Producer, 19 spells)
 mondo: "see which spells only use generic vfx+animations ... and bring them up to par with the rest of the spells with unique animations and
 fleshed out vfx", then "go for it ... dont make any code generated sounds". All 19 were "generic only" in the audit. No rule or number changed.

@@ -11400,6 +11400,7 @@ const RACE_ABILITIES = {
            a round in which he walked, or was shoved off his square, clears them (battle.js THE STILLNESS, _nrRoundEnd).
            Meditate adds one at once; Nirvana Palm spends them all (+70 damage a stack). */
         { id: 'nrOpenPalm', name: 'Open Palm', tier: 1, families: ['zen'], cost: 25, apCost: 1, spellType: 'human',
+          animClip: { name: 'Punch_Pose', lib: 9, ts: 1.05, trim: [0.75, 2.2], strikeAt: 1.35 },   // THE FIGHTERS' SPELL POLISH (11-28): one straight arm
           element: 'wind', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 105, range: 1, pushDistance: 1,
           desc: 'One open hand to the chest. Deals WEAK physical damage to a Single Enemy beside him and shoves it 1 square back.' },
         { id: 'nrMeditate', name: 'Meditate', tier: 2, families: ['zen'], cost: 40, apCost: 1, cooldownRounds: 2, spellType: 'divine',
@@ -11408,10 +11409,12 @@ const RACE_ABILITIES = {
           selfStatusAfter: [{ id: 'levitating', duration: 1 }],
           desc: 'He sits and breathes. Gains 1 Stillness at once, restores 15% of his max HP, and Levitates over floor hazards for 1 round. Cooldown: 2 rounds.' },
         { id: 'nrMalaSnap', name: 'Mala Snap', tier: 3, families: ['zen'], cost: 60, apCost: 1, cooldownRounds: 2, spellType: 'human',
+          animClip: { name: 'Left_Slash', lib: 8, ts: 1.0, trim: [0.25, 1.6], strikeAt: 0.78 },   // THE FIGHTERS' SPELL POLISH (11-28): the whip hand
           type: 'damage', kind: 'multiHit', damageType: 'physical', hitDamages: [45, 45, 45], range: 3,
           statusEffects: [{ id: 'root', duration: 1 }],
           desc: 'The prayer beads snap out like a whip. Three WEAK physical hits on a Single Enemy within 3, and it is Rooted for 1 round. Cooldown: 2 rounds.' },
         { id: 'nrNirvanaPalm', name: 'Nirvana Palm', tier: 4, families: ['zen'], cost: 90, apCost: 1, cooldownRounds: 3, spellType: 'divine',
+          animClip: { name: 'Punch_Forward_with_Both_Fists', lib: 8, ts: 1.2, trim: [0.75, 2.3], strikeAt: 1.5 },   // THE FIGHTERS' SPELL POLISH (11-28): everything, in both hands
           type: 'damage', kind: 'damage', damageType: 'physical', dmg: 150, range: 1, stillnessSpend: 70,
           desc: 'Everything he did not do, in one palm. Deals HEAVY physical damage to a Single Enemy beside him, +70 for every Stillness he holds (up to +210), then the Stillness is spent. Cooldown: 3 rounds.' },
     ],
@@ -11420,16 +11423,20 @@ const RACE_ABILITIES = {
            (Chebyshev 1; 2 under Bushido Edict) or next to his Clan Banner stops there: getMoveTiles and findMovePath never walk on
            from such a square (battle.js THE ZONE OF CONTROL, _zocHolds). A unit that starts its walk inside the zone may leave. */
         { id: 'nrWarFan', name: 'War Fan Strike', tier: 1, families: ['shogunate'], cost: 25, apCost: 1, spellType: 'human',
+          animClip: { name: 'Left_Hook_from_Guard', lib: 8, ts: 0.8, strikeAt: 0.33 },   // THE FIGHTERS' SPELL POLISH (11-28): the fan hand hooked across the face
           element: 'wind', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 110, range: 1,
           statusEffects: [{ id: 'stagger', duration: 1 }],
           desc: 'The iron war fan snaps open across the face. Deals WEAK physical damage to a Single Enemy beside him and Staggers it for 1 round.' },
         { id: 'nrClanBanner', name: 'Clan Banner', tier: 2, families: ['shogunate'], cost: 45, apCost: 1, cooldownRounds: 2, spellType: 'human',
+          animClip: { name: 'Victory_Fist_Pump', lib: 8, ts: 1.0, strikeAt: 0.5 },   // THE FIGHTERS' SPELL POLISH (11-28): the fist driven down as the pole goes in
           type: 'utility', kind: 'deployTurret', range: 3, maxActivePerCaster: 1, banner: true, bannerRounds: 3, turretHpPct: 0.15, turretDmg: 0, turretRange: 1,
           desc: 'Plants the clan banner on an empty square within 3 for 3 rounds (HP: 15% of his; enemies can cut it down). Enemies that walk onto a square next to the banner stop there, like next to him. One at a time. Cooldown: 2 rounds.' },
         { id: 'nrArrowRain', name: 'Arrow Rain', tier: 3, families: ['shogunate'], cost: 70, apCost: 1, cooldownRounds: 2, spellType: 'human',
+          animClip: { name: 'Draw_and_Shoot_Left', lib: 8, ts: 1.3, trim: [1.5, 2.9], strikeAt: 2.35 },   // THE FIGHTERS' SPELL POLISH (11-28): the fan arm up, then chopped down: loose
           type: 'damage', kind: 'aoe', damageType: 'physical', dmg: 125, range: 5, aoeRadius: 1,
           desc: 'The fan comes down and his archers loose. Deals MEDIUM physical damage to All Enemies in a 3×3 within 5. Cooldown: 2 rounds.' },
         { id: 'nrBushidoEdict', name: 'Bushido Edict', tier: 4, families: ['shogunate'], cost: 85, apCost: 1, cooldownRounds: 4, spellType: 'human',
+          animClip: { name: 'Shouting_Angrily', lib: 8, ts: 1.0, trim: [2.3, 3.7], strikeAt: 2.85 },   // THE FIGHTERS' SPELL POLISH (11-28): the edict, shouted
           type: 'buff', kind: 'warCry', range: 0, aoeRadius: 3, auraRadius: 3, statStageBoost: { atk: 2 },
           selfStatusAfter: [{ id: 'edict', duration: 2 }],
           desc: 'The edict is read. Every ally within 3 (him too) gains +2 ATK stages, and for 2 rounds his Zone of Control reaches 2 squares round him. Cooldown: 4 rounds.' },
@@ -11622,9 +11629,11 @@ const RACE_ABILITIES = {
           element: 'wind', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 95, range: 5, cenHopBack: 2,
           desc: 'The shot over the shoulder while riding away. Deals WEAK physical damage to a Single Enemy within 5, then the Centaur springs up to 2 squares straight back, away from it (it stops at a wall, a drop or a unit). Cooldown: 2 rounds.' },
         { id: 'cenWildHerd', name: 'Call of the Herd', tier: 3, families: ['centaur'], cost: 75, apCost: 1, cooldownRounds: 3, spellType: 'anomaly',
+          animClip: { name: 'Wave_One_Hand', lib: 8, ts: 1.1, trim: [0.2, 1.7], strikeAt: 0.85 },   // THE FIGHTERS' SPELL POLISH (11-28): the arm thrown up to call them
           element: 'earth', type: 'damage', kind: 'linePush', damageType: 'physical', dmg: 100, range: 5, lineWidth: 1, pushDistance: 1,
           desc: 'A whistle, and a herd of wild horses thunders down the line. Deals MEDIUM physical damage to All Enemies in a line of 5 from the Centaur and knocks each of them back 1 square. Cooldown: 3 rounds.' },
         { id: 'cenSagittarius', name: 'Sagittarius', tier: 4, families: ['centaur'], cost: 95, apCost: 1, cooldownRounds: 4, spellType: 'anomaly',
+          animClip: { name: 'Archery_Shot', lib: 8, ts: 1.5, trim: [1.5, 3.6], strikeAt: 2.4, turn: -75 },   // THE FIGHTERS' SPELL POLISH (11-28): the long draw at the sky
           element: 'light', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 140, range: 7, aoeRadius: 1, ignoresLineOfSight: true,
           statusEffects: [{ id: 'blind', duration: 1 }],
           desc: 'The archer in the stars draws with it. A starlit arrow falls on a 3x3 up to 7 squares away, over any wall: HEAVY magic damage to All Enemies there, and they are Blinded for 1 round. Cooldown: 4 rounds.' },
@@ -12389,14 +12398,17 @@ const RACE_ABILITIES = {
            Come At Me): Favor 0-5 (`unit.favor`). +1 for every hit he lands on an enemy, +2 more for a knockout; each Favor = +4%
            on all his damage; a whole round with no hit of his loses 1. Crowd Pleaser spends it all. battle.js "THE COMING RACES". */
         { id: 'nrNetToss', name: 'Net Toss', tier: 1, families: ['gladiatorial'], cost: 25, apCost: 1, spellType: 'human',
+          animClip: { name: 'baseball_pitching', lib: 8, ts: 1.2, trim: [0.95, 2.6], strikeAt: 1.63 },   // THE FIGHTERS' SPELL POLISH (11-28): the overhand throw
           type: 'damage', kind: 'damage', damageType: 'physical', dmg: 80, range: 2,
           statusEffects: [{ id: 'root', duration: 1 }],
           desc: 'A weighted net, thrown low. Deals WEAK physical damage to a Single Enemy within 2 and Roots it for 1 round.' },
         { id: 'nrSwordLunge', name: 'Sword Lunge', tier: 2, families: ['gladiatorial'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'human',
+          animClip: { name: 'Counterstrike', lib: 8, ts: 1.0, trim: [1.85, 3.3], strikeAt: 2.5 },   // THE FIGHTERS' SPELL POLISH (11-28): the step-in thrust
           element: 'metal', type: 'damage', kind: 'line', damageType: 'physical', dmg: 120, range: 2, lineWidth: 1,
           statusEffects: [{ id: 'bleed', duration: 2 }],
           desc: 'All his weight behind the short sword. Deals MEDIUM physical damage to All Enemies in a 2-square line and makes them Bleed for 2 rounds. Cooldown: 2 rounds.' },
         { id: 'nrShieldBash', name: 'Shield Bash', tier: 2, families: ['gladiatorial'], cost: 45, apCost: 1, cooldownRounds: 2, spellType: 'human',
+          animClip: { name: 'Left_Jab_from_Guard', lib: 8, ts: 1.0, trim: [0, 1.4], strikeAt: 0.45 },   // THE FIGHTERS' SPELL POLISH (11-28): the shield arm punched out of the guard
           element: 'metal', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 100, range: 1, pushDistance: 1,
           statusEffects: [{ id: 'stagger', duration: 1 }],
           desc: 'The bronze boss of the shield, in the face. Deals MEDIUM physical damage to an adjacent enemy, pushes it 1 square and Staggers it for 1 round. Cooldown: 2 rounds.' },
@@ -12405,6 +12417,7 @@ const RACE_ABILITIES = {
           type: 'buff', kind: 'buff', range: 0, statStageBoost: { def: 2 }, comeAtMe: { radius: 2, rounds: 1 },
           desc: 'He bangs his sword on his shield. Every enemy within 2 is Provoked for 1 round, and he gains +2 DEF stages. Cooldown: 3 rounds.' },
         { id: 'nrCrowdPleaser', name: 'Crowd Pleaser', tier: 4, families: ['gladiatorial'], cost: 90, apCost: 1, cooldownRounds: 4, spellType: 'human',
+          animClip: { name: 'Axe_Spin_Attack', lib: 8, ts: 1.15, trim: [0.25, 1.9], strikeAt: 0.9 },   // THE FIGHTERS' SPELL POLISH (11-28): one full turn of the blade
           element: 'metal', type: 'damage', kind: 'aoe', damageType: 'physical', dmg: 150, range: 0, aoeRadius: 1, aoeOriginSelf: true, favorSpend: 50,
           desc: 'For the crowd. Deals HEAVY physical damage to every enemy next to him and spends all his Favor: +50 damage for each. Cooldown: 4 rounds.' },
     ],
@@ -97473,6 +97486,8 @@ const HQ_CATALOGUE_ALL = {
     wp_harpoon_gun: { file: 'world/props/meshy/weapons/harpoon_gun.glb', base: 'asset', span: 0.9, foot: 0, group: 'Meshy props · Weapons' },   // Deep Sea Diver
     wp_sickle: { file: 'world/props/meshy/weapons/sickle.glb', base: 'asset', h: 0.45, foot: 0, group: 'Meshy props · Weapons' },   // the Scarecrow's harvest hook
     wp_deneuralizer: { file: 'world/props/meshy/weapons/deneuralizer.glb', base: 'asset', span: 0.2, foot: 0, group: 'Meshy props · Weapons' },   // Men in Black
+    wp_mala_string: { file: 'world/props/meshy/weapons/mala_string.glb', base: 'asset', span: 1.9, foot: 0, group: 'Meshy props · Weapons' },   // the Monk's prayer beads laid out straight along X (a doubled loop, the guru bead + saffron tassel on +X); Mala Snap lays copies end to end (THE FIGHTERS' SPELL POLISH, 11-28)
+    wp_basketball_hoop: { file: 'world/props/meshy/weapons/basketball_hoop.glb', base: 'asset', h: 3.85, foot: 0.4, block: true, group: 'Meshy props · Weapons' },   // a street hoop on a pole, backboard and net, the rim on +Z (the Point Guard's Slam Dunk, Alley-Oop, Buzzer Beater; THE FIGHTERS' SPELL POLISH, 11-28)
     wp_gladius: { file: 'world/props/meshy/weapons/gladius.glb', base: 'asset', span: 0.7, foot: 0, group: 'Meshy props · Weapons' },   // the Gladiator's short sword
     wp_excalibur: { file: 'world/props/meshy/weapons/excalibur.glb', base: 'asset', span: 1.15, foot: 0, group: 'Meshy props · Weapons' },   // King Arthur's
     fl_lotus: { file: 'world/nature/flora/meshy/lotus.glb', base: 'asset', h: 0.5, foot: 0, group: 'Meshy flora · plants' },   // flower on two pads; Meshy gave it a stem under the pads: sink it ~0.2 m into the water; 0.69 x 0.50 x 0.47 m (w x h x d)
