@@ -57466,6 +57466,352 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         P.at(P.hitAt, function () { P.shake('heavy'); P.grade('#cbb0ff', 700); });
     };
 
+    /* ═══ 🪐 SATURN (2026-11-28, thread "Design the Saturn boss"; mondo: "a large black cube with saturn's rings and a few moon ... Custom
+       animations and spells and all that like the demiurge and janus"; the rings "more red/orange like a black hole accretion
+       disk"; his picture for "one spell or his finisher": the cube over the world, lightning crawling on it, a light at each
+       corner, beams coming down). FIRST PASS. Black stone, the violet of its edges, the white-hot to ember red of the disk.
+       The parts on his body move in three-renderer.js (SATURN: the plates, the bands, the moons); these are what leaves the body.
+       Six quick looks (_PZ_SIGS), two set pieces on the Demiurge's relayed beats (_DX_SPELLS: Total Eclipse, Rings of Saturn)
+       and his execution THE HARVEST (_sigTheHarvest3D). Kill-switch window.EW_NO_SATURN_VFX. Notes: champions-combat.md "SATURN". ═══ */
+    var _SAV = { hot: 0xfff0c0, gold: 0xffb040, orange: 0xff7a22, red: 0xe02a10, ember: 0x8a1606, violet: 0x8a5cff, vhot: 0xcbb8ff, black: 0x07060c, stone: 0x8d8d96, ice: 0xbfe6ff };
+    function _saOff() { return typeof window !== 'undefined' && !!window.EW_NO_SATURN_VFX; }
+    function _saH(uid, ts) { var h = _dxUnitH(uid, ts); return h > ts * 1.2 ? h : ts * 2.0; }
+    /* the disk seen flat: white-hot at the inner edge, orange, ember red at the rim, dark gaps between the bands, nothing in the middle */
+    function _saDiskTex() {
+        return _sigTex('sa-disk', 256, function (g, S) {
+            var c = S / 2, i; g.clearRect(0, 0, S, S);
+            for (i = 0; i < 46; i++) {
+                var t = i / 45, r = c * (0.5 + 0.49 * t), a = (i % 9 === 4 || i === 30 || i === 31) ? 0.12 : (0.55 + 0.4 * Math.abs(Math.sin(i * 1.7)));
+                var R = 255, G = Math.round(240 - 215 * Math.pow(t, 0.7)), B = Math.round(190 * Math.pow(1 - t, 3));
+                if (t > 0.7) { R = Math.round(255 - 150 * (t - 0.7) / 0.3); }
+                g.strokeStyle = 'rgba(' + R + ',' + G + ',' + B + ',' + a.toFixed(2) + ')'; g.lineWidth = c * 0.49 / 45 + 0.6;
+                g.beginPath(); g.arc(c, c, r, 0, Math.PI * 2); g.stroke();
+            }
+        });
+    }
+    /* a notice: a red double frame with lines of nothing in it (no letters: it never says a word) */
+    function _saStampTex() {
+        return _sigTex('sa-stamp', 128, function (g, S) {
+            g.clearRect(0, 0, S, S); g.strokeStyle = '#fff'; g.fillStyle = '#fff';
+            g.lineWidth = 7; g.strokeRect(8, 20, S - 16, S - 40); g.lineWidth = 2; g.strokeRect(17, 29, S - 34, S - 58);
+            for (var i = 0; i < 4; i++) g.fillRect(28, 42 + i * 13, (i === 3 ? 0.45 : 1) * (S - 56), 5);
+        });
+    }
+    /* a clock with no numbers: twelve marks on a ring */
+    function _saClockTex() {
+        return _sigTex('sa-clock', 256, function (g, S) {
+            var c = S / 2, i; g.clearRect(0, 0, S, S); g.strokeStyle = '#fff'; g.lineWidth = 5;
+            g.beginPath(); g.arc(c, c, c * 0.92, 0, Math.PI * 2); g.stroke(); g.lineWidth = 1.5; g.beginPath(); g.arc(c, c, c * 0.84, 0, Math.PI * 2); g.stroke();
+            for (i = 0; i < 12; i++) { var a = i * Math.PI / 6, r0 = c * (i % 3 ? 0.76 : 0.66); g.lineWidth = i % 3 ? 3 : 7; g.beginPath(); g.moveTo(c + Math.cos(a) * r0, c + Math.sin(a) * r0); g.lineTo(c + Math.cos(a) * c * 0.84, c + Math.sin(a) * c * 0.84); g.stroke(); }
+        });
+    }
+    /* the Cube as a stand-in (a set piece's own, or the stage with no unit): black, violet lines on its twelve edges. C.set(opacity) */
+    function _saCube(parent, size) {
+        var g = new THREE.Group(), bm = _pzSolid(_SAV.black, null, { depthWrite: true }), em = _pzGlow(_SAV.vhot), h = size / 2, ax, a, b;
+        var box = new THREE.Mesh(_dxBox(), bm); box.scale.setScalar(size); box.renderOrder = 157; g.add(box);
+        for (ax = 0; ax < 3; ax++) for (a = -1; a <= 1; a += 2) for (b = -1; b <= 1; b += 2) {
+            var p0 = [0, 0, 0], p1 = [0, 0, 0]; p0[ax] = -h; p1[ax] = h; p0[(ax + 1) % 3] = p1[(ax + 1) % 3] = a * h; p0[(ax + 2) % 3] = p1[(ax + 2) % 3] = b * h;
+            _dxBarSet(_dxBar(em, g), p0[0], p0[1], p0[2], p1[0], p1[1], p1[2], size * 0.022);
+        }
+        if (parent) parent.add(g);
+        return { g: g, set: function (op) { bm.opacity = Math.max(0, Math.min(1, op)); em.opacity = 0.9 * bm.opacity; } };
+    }
+    function _saSparks(F, n, x, y, z, col, v) {
+        for (var i = 0; i < n; i++) _pzP(F, x + rn(-0.1, 0.1) * F.ts, y + rn(-0.1, 0.1) * F.ts, z + rn(-0.1, 0.1) * F.ts, { sprite: i % 2 ? 'spark' : 'sparkle', tint: col, ml: rn(300, 620), size0: rn(4, 9), size1: 1, vx: rn(-v, v), vy: rn(-v, v), vz: rn(20, v), gravity: 240, drag: 0.92, opacity0: 1 });
+    }
+
+    /* ── FINAL NOTICE: the front plate has just stamped them (three-renderer.js saNotice); the notice is left on the floor under
+       them, red, and turns to ash ── */
+    EFFECTS['saNotice_impact'] = _pzDef('saNotice', {});
+    _PZ_SIGS.saNotice = function (p) {
+        var tx = p.tx, ty = p.ty; if (_saOff() || tx == null || !_pzSeen(tx, ty)) return;
+        var from = _pzFrom(tx, ty, p), F = _nrvFrame(tx, ty), ts = F.ts, ln = _nrvLine(F, from, tx, ty), hit = false;
+        var st = _dxFloor(F, _saStampTex(), ts * 1.5, _SAV.red, false, ts * 0.06); st.rotation.z = Math.atan2(ln.ux, ln.uz);
+        var gl = _dxFloor(F, _sigGlowTex(), ts * 2.2, _SAV.red, true, ts * 0.04);
+        var plate = _pzMesh(_dxBox(), _pzSolid(_SAV.black, null, { depthWrite: true }), F.g, 0, ts * 0.8, 0); plate.rotation.y = Math.atan2(ln.ux, ln.uz);
+        return _sigRunOwned(F.g, 1150, function (el) {
+            var k = _sigEaseInCubic(_sigClamp01(el / 110)), back = _sigClamp01((el - 150) / 200);
+            plate.scale.set(ts * 0.95, ts * 0.95, ts * 0.07); plate.position.set(ln.ux * ts * (1.5 - 1.2 * k + 1.4 * back), ts * 0.8, ln.uz * ts * (1.5 - 1.2 * k + 1.4 * back));
+            plate.material.opacity = _pzEnv(el, 0, 40, 200, 340);
+            var s = 1.9 - 0.9 * _sigEaseOutBack(_sigClamp01((el - 90) / 160)); st.scale.set(ts * 1.5 * s, ts * 1.5 * s, 1);
+            st.material.opacity = 0.95 * _pzEnv(el, 90, 150, 760, 1150); gl.material.opacity = 0.35 * _pzEnv(el, 90, 130, 300, 700);
+            if (el >= 110 && !hit) { hit = true; try { _sigShake('light'); } catch (e) {} _sigShockRing3D(tx, ty, { color: _SAV.red, r1: ts * 1.0, ms: 320, opacity: 0.6 }); _saSparks(F, 8, 0, ts * 0.7, 0, _SAV.gold, 150); }
+        });
+    };
+    SPELL_MAP['saNotice'] = { impact: 'saNotice_impact' };
+
+    /* ── MOONSHOT: the small moon leaves its track (three-renderer.js saShot hides the real one) and comes down on them ── */
+    EFFECTS['saMoonshot_bolt'] = _pzDef('saMoonshot', { pzOwn: true });
+    _PZ_SIGS.saMoonshot = function (p) {
+        var fx = p.fromX, fy = p.fromY, tx = p.toX, ty = p.toY; if (_saOff() || tx == null || fx == null) return;
+        var ms = p.flyMs > 0 ? p.flyMs : 380, ts = _worldPos(fx, fy).ts, tr = _brUnitAt(fx, fy, p.casterId), H = _saH(tr ? tr.id : null, ts);
+        var mg = new THREE.Group(), mm = _pzSolid(_SAV.stone, null, { depthWrite: true }), ball = new THREE.Mesh(_dxSph(), mm); ball.scale.setScalar(ts * 0.3); ball.renderOrder = 158; mg.add(ball); mm.opacity = 1;
+        var dk = _pzSolid(0x3c3c44, null, { depthWrite: true }); dk.opacity = 1; for (var i = 0; i < 5; i++) { var cr = new THREE.Mesh(_dxSph(), dk); cr.scale.setScalar(ts * rn(0.07, 0.13)); cr.position.set(rn(-1, 1), rn(-1, 1), rn(-1, 1)).normalize().multiplyScalar(ts * 0.24); cr.renderOrder = 158; mg.add(cr); }
+        var hl = _pzSpr(_SAV.orange, ts * 1.1, mg); hl.material.opacity = 0.4;
+        _pzFly(fx, fy, tx, ty, mg, { ms: ms, arc: 0.22, h0: H * 0.6, h1: ts * 0.5, hideOnLand: true, spin: function (el, o) { o.rotation.x = el * 0.02; o.rotation.z = el * 0.013; }, trail: { sprite: 'spark', tint: _SAV.orange, every: 18, size: 9 },
+            onLand: function () {
+                if (!_pzSeen(tx, ty)) return;
+                var F = _nrvFrame(tx, ty); try { _sigShake('normal'); } catch (e) {} _dxKick(8, 220);
+                _sigShockRing3D(tx, ty, { color: _SAV.stone, r1: ts * 1.3, ms: 400, opacity: 0.6 }); _sigShockRing3D(tx, ty, { color: _SAV.orange, r1: ts * 0.9, ms: 320, opacity: 0.5, height: ts * 0.5 });
+                for (var k = 0; k < 6; k++) _pzP(F, rn(-0.3, 0.3) * ts, ts * 0.1, rn(-0.3, 0.3) * ts, { sprite: 'frost-mist', tint: _SAV.stone, ml: rn(480, 760), size0: 18, size1: 46, opacity0: 0.5 });
+                _saSparks(F, 10, 0, ts * 0.4, 0, _SAV.stone, 190); _sigRunOwned(F.g, 60, function () {});
+            } });
+    };
+    SPELL_MAP['saMoonshot'] = { bolt: 'saMoonshot_bolt' };
+
+    /* ── RED TAPE: a band of the disk comes down round the 3x3, burning, and pulls tight; two more cross it ── */
+    EFFECTS['saRedTape_aoe'] = _pzDef('saRedTape', {});
+    _PZ_SIGS.saRedTape = function (p) {
+        var tx = p.cx != null ? p.cx : p.tx, ty = p.cy != null ? p.cy : p.ty; if (_saOff() || tx == null || !_pzSeen(tx, ty) || !_pzOnce('sa:tape', 500)) return;
+        var F = _nrvFrame(tx, ty), ts = F.ts, i, bands = [], hit = false;
+        for (i = 0; i < 3; i++) {
+            var sm = _pzSolid(i ? _SAV.red : _SAV.orange, null, { side: THREE.DoubleSide }), gm = _pzGlow(_SAV.orange, _tvBeamTex());
+            var b = new THREE.Mesh(_dxCyl(), sm), gl = new THREE.Mesh(_dxCyl(), gm); b.renderOrder = 158; gl.renderOrder = 156; F.g.add(b); F.g.add(gl);
+            bands.push({ b: b, gl: gl, sm: sm, gm: gm, at: i * 90, y: ts * (0.55 + i * 0.32), tilt: i === 0 ? 0 : (i === 1 ? 0.22 : -0.22) });
+        }
+        var fl = _dxFloor(F, _saDiskTex(), ts * 3.6, 0xffffff, true, ts * 0.05);
+        return _sigRunOwned(F.g, 1500, function (el) {
+            var out = 1 - _sigClamp01((el - 1100) / 400);
+            for (var k = 0; k < 3; k++) {
+                var B = bands[k], e = el - B.at, dn = _sigEaseOutCubic(_sigClamp01(e / 220)), tight = _sigEaseOutBack(_sigClamp01((e - 240) / 220));
+                var r = ts * _dxLerp(1.9, 0.62 + 0.1 * k, tight), y = B.y + ts * 2.6 * (1 - dn);
+                B.b.scale.set(r, ts * 0.11, r); B.b.position.y = y; B.b.rotation.set(B.tilt, e * 0.004 * (k % 2 ? -1 : 1), 0);
+                B.gl.scale.set(r * 1.04, ts * 0.4, r * 1.04); B.gl.position.y = y; B.gl.rotation.copy(B.b.rotation);
+                B.sm.opacity = e < 0 ? 0 : 0.95 * Math.min(1, e / 80) * out; B.gm.opacity = e < 0 ? 0 : 0.3 * out;
+            }
+            fl.rotation.z = el * 0.004; fl.material.opacity = 0.55 * _pzEnv(el, 0, 200, 900, 1400);
+            if (el >= 470 && !hit) { hit = true; try { _sigShake('normal'); } catch (e2) {} _dxKick(7, 200); _sigShockRing3D(tx, ty, { color: _SAV.red, r0: ts * 1.8, r1: ts * 0.5, ms: 320, opacity: 0.6 }); _saSparks(F, 12, 0, ts * 0.8, 0, _SAV.gold, 170); }
+        });
+    };
+    SPELL_MAP['saRedTape'] = { aoe: 'saRedTape_aoe' };
+
+    /* ── EVENT HORIZON: a small burning disk opens flat on the board, a black ball in its middle, and everything round it streams in ── */
+    function _saHorizonAt(tx, ty) {
+        if (!_pzSeen(tx, ty)) return;
+        var F = _nrvFrame(tx, ty), ts = F.ts, lastS = 0, hit = false;
+        var disk = _dxFloor(F, _saDiskTex(), ts * 3.4, 0xffffff, true, ts * 0.07), under = _dxFloor(F, _sigGlowTex(), ts * 3.0, 0x000000, false, ts * 0.05);
+        var hole = _pzMesh(_dxSph(), _pzSolid(_SAV.black, null, { depthWrite: true }), F.g, 0, ts * 0.45, 0), halo = _pzSpr(_SAV.orange, ts * 2.2, F.g); halo.position.y = ts * 0.45;
+        return _sigRunOwned(F.g, 1500, function (el) {
+            var op = _pzEnv(el, 0, 160, 950, 1500), grow = _sigEaseOutBack(_sigClamp01(el / 260)), shut = _sigClamp01((el - 1050) / 400);
+            disk.rotation.z = -el * 0.012; disk.scale.set(ts * 3.4 * grow * (1 - 0.6 * shut), ts * 3.4 * grow * (1 - 0.6 * shut), 1); disk.material.opacity = 0.95 * op;
+            under.material.opacity = 0.6 * op; hole.scale.setScalar(Math.max(0.001, ts * 0.42 * grow * (1 - shut))); hole.material.opacity = op > 0 ? 1 : 0;
+            halo.material.opacity = 0.4 * op * (0.8 + 0.2 * Math.sin(el * 0.03));
+            if (el < 1000 && el - lastS > 22) { lastS = el; var a = rn(0, 6.28), r = ts * rn(1.2, 2.0); _pzP(F, Math.cos(a) * r, ts * rn(0.05, 0.7), Math.sin(a) * r, { sprite: 'spark', tint: (el | 0) % 2 ? _SAV.orange : _SAV.hot, ml: rn(260, 420), size0: rn(5, 10), size1: 1, vx: -Math.cos(a) * r * 2.4 - Math.sin(a) * r * 1.2, vy: -Math.sin(a) * r * 2.4 + Math.cos(a) * r * 1.2, opacity0: 1 }); }
+            if (el >= 300 && !hit) { hit = true; try { _sigShake('normal'); } catch (e) {} _dxKick(8, 240); _sigShockRing3D(tx, ty, { color: _SAV.orange, r0: ts * 2.2, r1: ts * 0.3, ms: 420, opacity: 0.6 }); }
+        });
+    }
+    EFFECTS['saHorizon_aoe'] = _pzDef('saHorizon', {});
+    EFFECTS['saHorizon_impact'] = _pzDef('saHorizon', {});
+    _PZ_SIGS.saHorizon = function (p) {
+        var tx = p.cx != null ? p.cx : p.tx, ty = p.cy != null ? p.cy : p.ty; if (_saOff() || tx == null || !_pzOnce('sa:hz', 900)) return;
+        _saHorizonAt(tx, ty);
+    };
+    SPELL_MAP['saHorizon'] = { aoe: 'saHorizon_aoe', impact: 'saHorizon_impact' };
+
+    /* ── DEADLINE: a clock with no numbers lies under them; its one hand comes all the way round and stops, and the ring shuts ── */
+    EFFECTS['saDeadline_impact'] = _pzDef('saDeadline', {});
+    _PZ_SIGS.saDeadline = function (p) {
+        var tx = p.tx, ty = p.ty; if (_saOff() || tx == null || !_pzSeen(tx, ty)) return;
+        var F = _nrvFrame(tx, ty), ts = F.ts, hit = false, ticks = 0;
+        var face = _dxFloor(F, _saClockTex(), ts * 2.3, _SAV.red, false, ts * 0.06), gl = _dxFloor(F, _sigGlowTex(), ts * 2.8, _SAV.red, true, ts * 0.04);
+        var hm = _pzSolid(_SAV.hot, null, { side: THREE.DoubleSide }), hg = _pzGlow(_SAV.orange), hand = _dxBar(hm, F.g), handG = _dxBar(hg, F.g);
+        var colM = _pzGlow(_SAV.red, _tvBeamTex()), col = new THREE.Mesh(_dxCyl(), colM); col.renderOrder = 156; col.scale.set(ts * 0.55, ts * 2.4, ts * 0.55); col.position.y = ts * 1.2; F.g.add(col);
+        return _sigRunOwned(F.g, 1500, function (el) {
+            var op = _pzEnv(el, 0, 100, 1050, 1500), n = Math.min(12, Math.floor(el / 38)), a = n / 12 * Math.PI * 2, R = ts * 0.92;
+            _dxBarSet(hand, 0, ts * 0.09, 0, Math.sin(a) * R, ts * 0.09, -Math.cos(a) * R, ts * 0.06); _dxBarSet(handG, 0, ts * 0.09, 0, Math.sin(a) * R, ts * 0.09, -Math.cos(a) * R, ts * 0.18);
+            hm.opacity = op; hg.opacity = 0.35 * op; face.material.opacity = 0.95 * op; gl.material.opacity = 0.3 * op;
+            var s = 1 - 0.45 * _sigEaseInCubic(_sigClamp01((el - 470) / 140)) * (1 - _sigClamp01((el - 700) / 300)); face.scale.set(ts * 2.3 * s, ts * 2.3 * s, 1);
+            colM.opacity = 0.5 * _pzEnv(el, 460, 520, 640, 1000);
+            if (n > ticks && n < 12) { ticks = n; if (n % 3 === 0) { try { _sigShake('light'); } catch (e) {} } }
+            if (n >= 12 && !hit) { hit = true; try { _sigShake('hard'); } catch (e2) {} _dxKick(10, 240); _sigShockRing3D(tx, ty, { color: _SAV.red, r0: ts * 1.3, r1: ts * 0.3, ms: 300, opacity: 0.7 }); _sigShockRing3D(tx, ty, { color: _SAV.hot, r1: ts * 1.2, ms: 360, opacity: 0.5, height: ts * 0.8 }); _saSparks(F, 14, 0, ts * 0.8, 0, _SAV.hot, 180); }
+        });
+    };
+    SPELL_MAP['saDeadline'] = { impact: 'saDeadline_impact' };
+
+    /* ── BORROWED TIME: what they had left runs out of them in a stream of sand-bright motes, up and across into the open Cube ── */
+    EFFECTS['saBorrowed_impact'] = _pzDef('saBorrowed', {});
+    _PZ_SIGS.saBorrowed = function (p) {
+        var tx = p.tx, ty = p.ty; if (_saOff() || tx == null || !_pzSeen(tx, ty) || !_pzOnce('sa:borrow', 500)) return;
+        var from = _pzFrom(tx, ty, p), F = _nrvFrame(tx, ty), ts = F.ts, ln = _nrvLine(F, from, tx, ty), tr = _brUnitAt(from.x, from.y, p.casterId), H = _saH(tr ? tr.id : null, ts), lastS = 0;
+        var ex = ln.dx, ey = ln.dy + H * 0.6, ez = ln.dz;
+        var sm = _pzGlow(_SAV.gold, _tvBeamTex()), stream = _dxBar(sm, F.g); _dxBarSet(stream, 0, ts * 0.8, 0, ex, ey, ez, ts * 0.16);
+        var gl = _pzSpr(_SAV.orange, ts * 1.6, F.g); gl.position.y = ts * 0.8;
+        var ring = _dxFloor(F, _saClockTex(), ts * 1.8, _SAV.orange, false, ts * 0.06);
+        return _sigRunOwned(F.g, 1300, function (el) {
+            var op = _pzEnv(el, 0, 120, 800, 1300);
+            sm.opacity = 0.5 * op * (0.8 + 0.2 * Math.sin(el * 0.04)); gl.material.opacity = 0.45 * op; ring.material.opacity = 0.8 * op; ring.rotation.z = el * 0.006;   // the clock runs backwards
+            if (el < 900 && el - lastS > 20) { lastS = el; var d = Math.max(1, Math.hypot(ex, ey - ts * 0.8, ez)), sp = rn(1.6, 2.4);
+                _pzP(F, rn(-0.25, 0.25) * ts, ts * rn(0.3, 1.2), rn(-0.25, 0.25) * ts, { sprite: 'sparkle', tint: (el | 0) % 3 ? _SAV.gold : _SAV.hot, ml: rn(420, 560), size0: rn(5, 9), size1: 2, vx: ex * sp, vy: ez * sp, vz: (ey - ts * 0.8) * sp, opacity0: 1 }); }
+        });
+    };
+    SPELL_MAP['saBorrowed'] = { impact: 'saBorrowed_impact' };
+
+    /* ── TOTAL ECLIPSE (set piece): the day goes out (the sky's own eclipse), a black square stands in front of a burning ring
+       high over him and its shadow runs out across three squares; on the hit the ring flares and the shadow lands ── */
+    _DX_SPELLS.saEclipse = {
+        charge: function (L) {
+            if (_saOff() || !_pzSeen(L.sx, L.sy)) return;
+            var F = _nrvFrame(L.sx, L.sy), ts = F.ts, H = _saH(L.uid, ts), R = ts * 3.5, lastS = 0;
+            _dxSky(L, 'solarEclipse', 2600);
+            var shade = _dxFloor(F, _sigGlowTex(), R * 2.6, 0x000000, false, ts * 0.05), rim = _pzMesh(new THREE.RingGeometry(R * 0.97, R * 1.02, 72), _pzSolid(_SAV.red, null, { side: THREE.DoubleSide }), F.g, 0, ts * 0.07, 0); rim.rotation.x = -Math.PI / 2;
+            var sky = new THREE.Group(); sky.position.y = H + ts * 3.2; F.g.add(sky);
+            var corona = _pzSpr(_SAV.orange, ts * 7, sky), ringS = _pzSpr(0xffffff, ts * 5.2, sky, _saDiskTex()), sq = _pzSpr(0x000000, ts * 2.3, sky, null);
+            sq.material.blending = THREE.NormalBlending; sq.material.map = null; sq.material.color.set(0x020204); sq.material.needsUpdate = true; sq.renderOrder = 163;
+            var colM = _pzGlow(_SAV.ember, _tvBeamTex()), col = new THREE.Mesh(_dxCyl(), colM); col.renderOrder = 155; F.g.add(col);
+            _dxRun(F.g, L, 1900, function (el, he) {
+                var hold = Math.max(500, (L.hold || 1500)), up = _sigEaseOutCubic(_sigClamp01(el / Math.min(1100, hold * 0.8))), out = he < 0 ? 1 : 1 - _sigClamp01((he - 1200) / 700);
+                var fl = he < 0 ? 0 : _pzEnv(he, 0, 90, 260, 900);
+                shade.scale.set(R * 2.6 * up, R * 2.6 * up, 1); shade.material.opacity = 0.72 * up * out; rim.scale.setScalar(Math.max(0.01, up)); rim.material.opacity = 0.9 * up * out;
+                sky.position.y = H + ts * (1.2 + 2.0 * up);
+                corona.material.opacity = (0.25 * up + 0.6 * fl) * out; corona.scale.setScalar(ts * (6 + 3 * fl));
+                ringS.material.opacity = (0.85 * up) * out; ringS.material.rotation = el * 0.0012; ringS.scale.setScalar(ts * (4.6 + 0.8 * fl));
+                sq.material.opacity = Math.min(1, up * 1.3) * out; sq.material.rotation = Math.PI / 4 * up; sq.scale.setScalar(ts * 2.2);
+                col.scale.set(R * 0.98, H + ts * 3, R * 0.98); col.position.y = (H + ts * 3) / 2; colM.opacity = 0.22 * fl;
+                if (he < 0 && el - lastS > 50) { lastS = el; var a = rn(0, 6.28), r = R * rn(0.3, 1); _pzP(F, Math.cos(a) * r, ts * 0.1, Math.sin(a) * r, { sprite: 'sparkle', tint: _SAV.ember, ml: rn(600, 1000), size0: rn(4, 8), size1: 1, vz: rn(60, 160), opacity0: 0.8 }); }
+            });
+        },
+        hit: function (L) {
+            if (_saOff() || !_pzSeen(L.sx, L.sy)) return;
+            var ts = _worldPos(L.sx, L.sy).ts;
+            _sigShake('heavy'); _dxKick(18, 360); _sigScreenFlash('#ff7a22', 240, 0.2);
+            _sigShockRing3D(L.sx, L.sy, { color: _SAV.red, r0: ts * 0.5, r1: ts * 3.8, ms: 620 });
+            _sigShockRing3D(L.sx, L.sy, { color: _SAV.orange, r0: ts * 0.4, r1: ts * 2.6, ms: 500, height: ts * 1.2 });
+            (L.tiles || []).forEach(function (t, i) { if (!t || (t.x === L.sx && t.y === L.sy) || !_dxTaken(t.x, t.y) || !_pzSeen(t.x, t.y)) return; _fxDelay(function () { if (_suppressed()) return; var F = _nrvFrame(t.x, t.y); var s = _pzSpr(0x000000, ts * 1.6, F.g); s.material.blending = THREE.NormalBlending; s.position.y = ts * 0.9; _sigRunOwned(F.g, 700, function (el) { s.material.opacity = 0.85 * _pzEnv(el, 0, 80, 300, 700); s.scale.setScalar(ts * (1.0 + el / 700)); }); }, 120 + (i % 6) * 40); });
+        }
+    };
+
+    /* ── RINGS OF SATURN (set piece): the disk lies flat under him and spins up; on the hit band after band runs out across the
+       board, white-hot first and ember red last, and fire stands where they pass ── */
+    _DX_SPELLS.saRings = {
+        charge: function (L) {
+            if (_saOff() || !_pzSeen(L.sx, L.sy)) return;
+            var F = _nrvFrame(L.sx, L.sy), ts = F.ts, R = ts * 2.6, i, waves = [], lastS = 0;
+            var disk = _dxFloor(F, _saDiskTex(), ts * 3.2, 0xffffff, true, ts * 0.07), glow = _dxFloor(F, _sigGlowTex(), R * 2.4, _SAV.orange, true, ts * 0.04);
+            var COL = [_SAV.hot, _SAV.gold, _SAV.orange, _SAV.red];
+            for (i = 0; i < 4; i++) { var wm = _pzSolid(COL[i], null, { side: THREE.DoubleSide }), w = _pzMesh(new THREE.RingGeometry(0.9, 1, 64), wm, F.g, 0, ts * (0.1 + 0.02 * i), 0); w.rotation.x = -Math.PI / 2;
+                var gm = _pzGlow(COL[i], _tvBeamTex()), wall = new THREE.Mesh(_dxCyl(), gm); wall.renderOrder = 156; F.g.add(wall); waves.push({ w: w, wm: wm, wall: wall, gm: gm, at: i * 110 }); }
+            _dxRun(F.g, L, 1700, function (el, he) {
+                var hold = Math.max(500, (L.hold || 1300)), up = _sigEaseOutCubic(_sigClamp01(el / Math.min(900, hold * 0.8))), out = he < 0 ? 1 : 1 - _sigClamp01((he - 300) / 500);
+                disk.rotation.z = -el * el * 0.000012 - el * 0.004; disk.scale.set(ts * 3.2 * up * (1 + 0.04 * Math.sin(el * 0.02)), ts * 3.2 * up, 1); disk.material.opacity = 0.95 * up * out;
+                glow.material.opacity = (0.2 * up + (he < 0 ? 0 : 0.3 * _pzEnv(he, 0, 100, 400, 1100))) * (he < 0 ? 1 : 1 - _sigClamp01((he - 900) / 600));
+                for (var k = 0; k < 4; k++) {
+                    var W = waves[k], e = he < 0 ? -1 : he - W.at, t = e < 0 ? 0 : _sigEaseOutCubic(_sigClamp01(e / 520)), r = Math.max(0.01, _dxLerp(ts * 1.0, R * (1 + 0.06 * k), t));
+                    W.w.scale.set(r, r, 1); W.wm.opacity = e < 0 ? 0 : 0.95 * (1 - _sigClamp01((e - 380) / 420));
+                    W.wall.scale.set(r, ts * 0.5, r); W.wall.position.y = ts * 0.3; W.gm.opacity = e < 0 ? 0 : 0.4 * (1 - _sigClamp01((e - 300) / 400));
+                }
+                if (he < 0 && el - lastS > 40) { lastS = el; var a = rn(0, 6.28); _pzP(F, Math.cos(a) * ts * 1.5, ts * 0.1, Math.sin(a) * ts * 1.5, { sprite: 'spark', tint: _SAV.orange, ml: rn(300, 500), size0: rn(4, 8), size1: 1, vx: -Math.sin(a) * 300, vy: Math.cos(a) * 300, vz: rn(10, 60), opacity0: 0.9 }); }
+            });
+        },
+        hit: function (L) {
+            if (_saOff() || !_pzSeen(L.sx, L.sy)) return;
+            var ts = _worldPos(L.sx, L.sy).ts;
+            _sigShake('heavy'); _dxKick(16, 340); _sigScreenFlash('#ffb040', 200, 0.2);
+            _sigShockRing3D(L.sx, L.sy, { color: _SAV.orange, r0: ts * 0.6, r1: ts * 3.0, ms: 560 });
+            (L.tiles || []).forEach(function (t, i) { if (!t || (t.x === L.sx && t.y === L.sy) || !_pzSeen(t.x, t.y)) return; var d = Math.max(Math.abs(t.x - L.sx), Math.abs(t.y - L.sy));
+                _fxDelay(function () { if (_suppressed()) return; var F = _nrvFrame(t.x, t.y); for (var k = 0; k < 4; k++) _pzP(F, rn(-0.3, 0.3) * ts, ts * 0.1, rn(-0.3, 0.3) * ts, { sprite: 'spark', tint: k % 2 ? _SAV.orange : _SAV.red, ml: rn(400, 800), size0: rn(8, 14), size1: 2, vz: rn(80, 220), opacity0: 0.95 }); _sigRunOwned(F.g, 60, function () {}); }, 120 + d * 130); });
+        }
+    };
+
+    /* ═══ THE HARVEST, his execution (mondo's picture: the cube high over the world, lightning crawling on it, a light at each
+       corner, beams coming down). The whole of him leaves the board for the sky (the real body: ThreeRenderer.saLift) and the
+       day goes out (the sky's own eclipse). Lightning crawls over the Cube; six of its corners light, each its own colour, one
+       after another, and from each a beam comes down round the one soul, the sixth onto it; on the hit the soul goes up that
+       beam and the beams go out. Where the Cube is each frame = ThreeRenderer.saCubeAt (with no unit, the forge's stage, a
+       stand-in cube is drawn). o = { ms, riseAt, boltAt, beamAt, hitAt, casterId }. ═══ */
+    function _sigTheHarvest3D(cx, cy, tx, ty, o) {
+        o = o || {};
+        if (!_canSpawn()) return false;
+        var wpT = _worldPos(tx, ty), wpC = _worldPos(cx, cy), ts = wpT.ts;
+        var ms = o.ms > 0 ? o.ms : 7600, riseAt = o.riseAt != null ? o.riseAt : 200, boltAt = o.boltAt != null ? o.boltAt : riseAt + 1200, beamAt = o.beamAt != null ? o.beamAt : boltAt + 1000, hitAt = o.hitAt != null ? o.hitAt : beamAt + 2200;
+        var g = new THREE.Group(); g.position.set(wpT.x, wpT.y, wpT.z);
+        var F = { g: g, ts: ts, wp: wpT, c: tilePx(tx, ty), bz: tileZ(tx, ty) };
+        var cu = _finUnitAt(cx, cy), TR = (typeof ThreeRenderer !== 'undefined') ? ThreeRenderer : null, H = _saH(cu ? cu.id : null, ts), LIFT = ts * 2.2;
+        var dX = wpC.x - wpT.x, dY = wpC.y - wpT.y, dZ = wpC.z - wpT.z, real = !!(cu && cu.race === 'saturn' && TR && TR.saLift && TR.saCubeAt);
+        var upMs = Math.max(1500, hitAt + 1500 - riseAt);
+        _fxDelay(function () { if (_suppressed()) return; try { if (real) TR.saLift(cu.id, upMs, LIFT); } catch (e) {} try { if (TR && TR.spellSky) TR.spellSky('solarEclipse', upMs + 600, { night: true }); } catch (e2) {} }, riseAt);
+        var stand = real ? null : _saCube(g, ts * 1.1);
+        var floorT = _dxFloor(F, _saDiskTex(), ts * 3.0, 0xffffff, true, ts * 0.06), shade = _dxFloor(F, _sigGlowTex(), ts * 6, 0x000000, false, ts * 0.04);
+        var pack = new THREE.Group(); g.add(pack);
+        var body = _finDouble(tx, ty, ts, { hide: true, slot: ['hit', 'idle'] }); pack.add(body);
+        var HOT = new THREE.Color(_SAV.hot);
+        /* six corners (the four under it and the two top ones nearest the soul), their colours, where each beam lands */
+        var CORN = [[-1, -1, -1], [1, -1, -1], [1, -1, 1], [-1, -1, 1], [-1, 1, 1], [1, 1, 1]], BCOL = [0xfff2b0, 0xff9a3a, 0xff5a8a, 0x8fd8ff, 0xcbb8ff, 0xffffff], beams = [], i;
+        for (i = 0; i < 6; i++) {
+            var a = i / 5 * Math.PI * 2, last = i === 5, lx = last ? 0 : Math.cos(a) * ts * 0.85, lz = last ? 0 : Math.sin(a) * ts * 0.85;
+            var cm = _pzGlow(0xffffff), gm = _pzGlow(BCOL[i], _tvBeamTex());
+            beams.push({ core: _dxBar(cm, g), glow: _dxBar(gm, g), cm: cm, gm: gm, star: _pzSpr(BCOL[i], ts * 0.9, g), foot: _pzSpr(BCOL[i], ts * 1.2, g), lx: lx, lz: lz, at: beamAt + i * Math.min(300, (hitAt - beamAt) / 7), on: false, col: BCOL[i] });
+        }
+        /* the lightning: jagged lines over the faces, drawn again every few frames */
+        var NB = 7, SEG = 4, bolts = [], bm = _pzGlow(0xffffff), bg = _pzGlow(_SAV.vhot), lastB = -999;
+        for (i = 0; i < NB * SEG; i++) bolts.push({ a: _dxBar(bm, g), b: _dxBar(bg, g) });
+        var cubeGlow = _pzSpr(_SAV.violet, ts * 4, g);
+        var cc = { x: dX, y: dY + H * 0.6, z: dZ, half: ts * 0.5 }, hit = false, lastS = 0;
+        function _cubeNow(el) {
+            var c = null; try { if (real) c = TR.saCubeAt(cu.id); } catch (e) {}
+            if (c) { cc.x = c.x - wpT.x; cc.y = c.y - wpT.y; cc.z = c.z - wpT.z; cc.half = c.half; }
+            else { var k = _sigEaseOutCubic(_sigClamp01((el - riseAt) / 1400)) * (1 - _sigClamp01((el - hitAt - 600) / 900)); cc.x = dX; cc.y = dY + H * 0.6 + LIFT * k; cc.z = dZ; cc.half = ts * 0.55; }
+        }
+        function _onFace(h) {   // a point on the cube's skin
+            var ax = (Math.random() * 3) | 0, sg = Math.random() < 0.5 ? -1 : 1, v = [rn(-1, 1) * h, rn(-1, 1) * h, rn(-1, 1) * h]; v[ax] = sg * h * 1.02; return v;
+        }
+        return !!_sigRunOwned(g, ms, function (el) {
+            _fdTick(body, el); _cubeNow(el);
+            var he = el - hitAt, h = cc.half, gone = he < 0 ? 1 : 1 - _sigClamp01((he - 900) / 700);
+            if (stand) { stand.g.position.set(cc.x, cc.y, cc.z); stand.g.rotation.y = el * 0.0006; stand.set(_sigClamp01(el / 300) * (1 - _sigClamp01((el - ms + 500) / 500))); }
+            floorT.rotation.z = -el * 0.004; floorT.material.opacity = 0.8 * _sigClamp01((el - beamAt) / 400) * (he < 0 ? 1 : 1 - _sigClamp01(he / 500));
+            shade.material.opacity = 0.55 * _sigClamp01((el - riseAt) / 900) * gone;
+            /* lightning on the Cube from boltAt on, thicker as the beams come */
+            var stormK = _sigClamp01((el - boltAt) / 500) * gone, n = Math.round(NB * (0.45 + 0.55 * _sigClamp01((el - beamAt) / Math.max(1, hitAt - beamAt)))) ;
+            if (el - lastB > 70) {
+                lastB = el;
+                for (var b = 0; b < NB; b++) {
+                    var p0 = _onFace(h), vis = stormK > 0 && b < n && Math.random() < 0.8;
+                    for (var s = 0; s < SEG; s++) {
+                        var B = bolts[b * SEG + s], p1 = [p0[0] + rn(-0.7, 0.7) * h, p0[1] + rn(-0.7, 0.7) * h, p0[2] + rn(-0.7, 0.7) * h], mx = Math.max(Math.abs(p1[0]), Math.abs(p1[1]), Math.abs(p1[2])) || 1;
+                        p1[0] *= h * 1.02 / mx; p1[1] *= h * 1.02 / mx; p1[2] *= h * 1.02 / mx;
+                        B.a.visible = B.b.visible = vis;
+                        if (vis) { _dxBarSet(B.a, cc.x + p0[0], cc.y + p0[1], cc.z + p0[2], cc.x + p1[0], cc.y + p1[1], cc.z + p1[2], ts * 0.018); _dxBarSet(B.b, cc.x + p0[0], cc.y + p0[1], cc.z + p0[2], cc.x + p1[0], cc.y + p1[1], cc.z + p1[2], ts * 0.07); }
+                        p0 = p1;
+                    }
+                }
+            }
+            bm.opacity = 0.95 * stormK; bg.opacity = 0.45 * stormK * (0.7 + 0.3 * Math.sin(el * 0.09));
+            cubeGlow.position.set(cc.x, cc.y, cc.z); cubeGlow.material.opacity = (0.18 * stormK + (he >= 0 ? 0.5 * (1 - _sigClamp01(he / 400)) : 0)) * (0.85 + 0.15 * Math.sin(el * 0.05));
+            /* the corners light and the beams come down */
+            for (var k2 = 0; k2 < 6; k2++) {
+                var Bm = beams[k2], e = el - Bm.at, c3 = CORN[k2], kx = cc.x + c3[0] * h, ky = cc.y + c3[1] * h, kz = cc.z + c3[2] * h;
+                var dn = e < 0 ? 0 : _sigEaseInCubic(_sigClamp01(e / 180)), off = he < 0 ? 1 : 1 - _sigClamp01((he - 250 - k2 * 110) / 160);
+                var fx = _dxLerp(kx, Bm.lx, dn), fy = _dxLerp(ky, k2 === 5 ? ts * 0.7 : ts * 0.05, dn), fz = _dxLerp(kz, Bm.lz, dn), w = 1 + 0.25 * Math.sin(el * 0.06 + k2);
+                Bm.star.position.set(kx, ky, kz); Bm.star.material.opacity = e < -200 ? 0 : _sigClamp01((e + 200) / 200) * gone; Bm.star.scale.setScalar(ts * (0.7 + 0.5 * dn * off) * w);
+                Bm.core.visible = Bm.glow.visible = e >= 0 && off > 0.01;
+                if (Bm.core.visible) { _dxBarSet(Bm.core, kx, ky, kz, fx, fy, fz, ts * 0.03 * w); _dxBarSet(Bm.glow, kx, ky, kz, fx, fy, fz, ts * (k2 === 5 ? 0.42 : 0.24) * w); }
+                Bm.cm.opacity = 0.9 * off; Bm.gm.opacity = 0.42 * off;
+                Bm.foot.position.set(Bm.lx, ts * 0.15, Bm.lz); Bm.foot.material.opacity = 0.7 * dn * off; Bm.foot.scale.setScalar(ts * (0.9 + 0.4 * w));
+                if (dn >= 1 && !Bm.on) { Bm.on = true; _shake(k2 === 5 ? 'hard' : 'light'); _sigShockRing3D(tx, ty, { color: Bm.col, r0: ts * 0.2, r1: ts * (0.9 + k2 * 0.12), ms: 320, opacity: 0.55 }); _saSparks(F, 8, Bm.lx, ts * 0.2, Bm.lz, Bm.col, 150); }
+            }
+            /* the soul: held, lifted a little by each beam, then up the last one */
+            var held = _sigClamp01((el - beamAt) / Math.max(1, hitAt - beamAt)), upK = he < 0 ? 0 : _sigEaseInCubic(_sigClamp01(he / 620));
+            pack.position.set(cc.x * upK, ts * 0.5 * held * (1 - upK) + (cc.y - h) * upK + ts * 0.04 * Math.sin(el * 0.008) * held, cc.z * upK);
+            pack.scale.setScalar(_dxLerp(1, 0.08, upK)); pack.rotation.y = upK * 7; pack.rotation.x = -0.35 * held * (1 - upK);
+            _fdTint(body, HOT, Math.min(0.8, 0.5 * held + upK)); pack.visible = he < 620;
+            if (el > beamAt && he < 500 && el - lastS > 30 && _canSpawn()) { lastS = el; _pzP(F, rn(-0.35, 0.35) * ts, ts * rn(0.1, 1.2), rn(-0.35, 0.35) * ts, { sprite: 'sparkle', tint: (el | 0) % 2 ? _SAV.hot : _SAV.vhot, ml: rn(420, 700), size0: rn(4, 8), size1: 1, vz: rn(160, 420), opacity0: 0.95 }); }
+            if (he >= 0 && !hit) {
+                hit = true;
+                _shake('heavy'); _dxKick(22, 400); _sigScreenFlash('#fff0c0', 260, 0.26);
+                _sigShockRing3D(tx, ty, { color: _SAV.hot, r0: ts * 0.3, r1: ts * 3.4, ms: 640 });
+                _sigShockRing3D(tx, ty, { color: _SAV.violet, r0: ts * 0.3, r1: ts * 2.4, ms: 700, height: ts * 0.8 });
+                _dxCrater(tx, ty, 3.0, _SAV.orange, 2400);
+            }
+        });
+    }
+    /* THE HARVEST on the forge's stage */
+    _FIN_STAGE.theHarvest = function (P) {
+        P.circle(0xff6a2a, 0x8a4cff);
+        P.at(P.CHARGE - 1400, function () { var Hh = 1400 + P.STRIKE; _sigTheHarvest3D(P.cx, P.cy, P.tx, P.ty, { ms: P.STRIKE + 5200, riseAt: 100, boltAt: Math.round(Hh * 0.25), beamAt: Math.round(Hh * 0.5), hitAt: Hh }); });
+        P.at(P.hitAt, function () { P.shake('heavy'); P.grade('#fff0c0', 700); });
+    };
+
+
     /* ── THE NUTCRACKER ── */
     function _ncSplinters(F, n, z) {
         for (var i = 0; i < n; i++) {
@@ -82908,6 +83254,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         sigHeatDeath3D: _sigHeatDeath3D,
         sigUnmade3D: _sigUnmade3D,
         sigShownTheDoor3D: _sigShownTheDoor3D,   // 🚪 THE GOD OF DOORS: his execution
+        sigTheHarvest3D: _sigTheHarvest3D,   // 🪐 SATURN: his execution
         sigUpUpAndAway3D: _sigUpUpAndAway3D,
         sigAirSupport3D: _sigAirSupport3D,
         sigDecommissioned3D: _sigDecommissioned3D,

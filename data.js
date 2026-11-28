@@ -422,6 +422,7 @@ const FINISHERS = {
     'demiurge':       { id: 'fin_demiurge', name: 'Unmade', glyph: '⬛', type: 'divine', sig: 'unmade', built: true, tagline: 'BACK INTO THE CUBE', desc: 'He made it. He can take it back. The victim is folded up, corner by corner, and put away in the black cube.' },   // 2026-11-26 THE DEMIURGE (mondo: the creator of the black cube, two forms) (its own staging since 11-27: battle.js `unmade` + three-vfx-effects.js _sigUnmade3D; the name is a first pass)
     'monster truck':  { id: 'fin_monster_truck', name: 'Crushed', glyph: '🛻', type: 'tech', sig: 'hitAndRun', built: true, tagline: 'MONSTER JAM', desc: 'The hood opens like a mouth, the wheels catch, and the truck drives up and over. What is left fits in a glovebox.' },   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells") (borrows the Honda Civic's staging; the name is a first pass)
     'janus':          { id: 'fin_janus', name: 'Shown the Door', glyph: '🚪', type: 'divine', sig: 'shownTheDoor', built: true, tagline: 'AND STAY OUT', desc: 'The door in his chest opens for one guest. They go in, the leaves shut, the key turns twice, and one more small door joins the ring round his head.' },   // 2026-11-28 THE GOD OF DOORS (mondo: "a god of doors ... inspired by the god Janus"; his lore 11-28: the Janitor / Doorman IS Janus) (its own staging: battle.js `shownTheDoor` + three-vfx-effects.js _sigShownTheDoor3D; the name is a first pass)
+    'saturn':         { id: 'fin_saturn', name: 'The Harvest', glyph: '🪐', type: 'divine', sig: 'theHarvest', built: true, tagline: 'TIME IS UP', desc: 'The Cube leaves the board for the sky. Lightning crawls over it, its corners light one by one, and six beams come down on one soul and take it up.' },   // 2026-11-28 SATURN (mondo: "a large black cube with saturn's rings and a few moon, with one moon being janus") (mondo's picture: the cube over the world, beams down from its corners; its own staging: battle.js `theHarvest` + three-vfx-effects.js _sigTheHarvest3D; the name is a first pass)
     'snowman':        { id: 'fin_snowman', name: 'Snowed In', glyph: '⛄', type: 'anomaly', sig: 'flashFrozen', built: true, tagline: 'SCHOOL IS CANCELLED', lines: [['🧊 FLASH FROZEN', '⛄ SNOWED IN']], desc: 'The victim is packed in snow mid-scream, admired from three angles, and given a carrot.' },   // 2026-11-27 THE SNOWMAN (mondo: "a new character, Snowman ... unique animations for its spells") (borrows the Ice Queen's staging; the name is a first pass)
     'actor':          { id: 'fin_actor', name: 'That\'s a Wrap', glyph: '🎬', type: 'human', sig: 'farewellTour', built: true, tagline: 'AND... CUT', desc: 'The lights come up, the crew applauds, and the victim is written out of the script for good.' },   // 2026-11-27 THE ACTOR (borrows the farewellTour staging; the name is a first pass)
     'nutcracker':     { id: 'fin_nutcracker', name: 'Cracked', glyph: '🌰', type: 'anomaly', sig: 'joust', built: true, tagline: 'CRACK', desc: 'The lever goes down, the jaw comes up, and the shell gives. The Nutcracker salutes and marches off.' },   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells") (borrows the Knight\'s staging; the name is a first pass)
@@ -613,6 +614,7 @@ const RACE_ELEMENT_AFFINITY = {
     // ── polar ──
     'yeti':              { ice: 'resist', fire: 'weak' },
     'janus':             { psychic: 'resist', sonic: 'weak' },   // 2026-11-28 THE GOD OF DOORS (mondo: "a god of doors ... inspired by the god Janus"; his lore 11-28: the Janitor / Doorman IS Janus): he is the way through, so a mind trick is one more door; a first pass
+    'saturn':            { ice: 'resist', light: 'weak' },   // 2026-11-28 SATURN (mondo: "a large black cube with saturn's rings and a few moon, with one moon being janus"): cold and far from the sun; a first pass
     'snowman':           { ice: 'resist', fire: 'weak' },   // 2026-11-27 THE SNOWMAN (mondo: "a new character, Snowman ... unique animations for its spells"): snow
     'ice queen':         { ice: 'immune', fire: 'weak' },
     'santa clause':      { ice: 'resist' },
@@ -3207,6 +3209,10 @@ const RACE_PROFILES = {
         label: 'Janus',
         types: ['divine']
     },
+    'saturn': {   // 2026-11-28 SATURN (mondo: "a large black cube with saturn's rings and a few moon, with one moon being janus") — time and limitation as a god: a black cube, a burning disk, five moons
+        label: 'Saturn',
+        types: ['divine']
+    },
     'snowman': {   // 2026-11-27 THE SNOWMAN (mondo: "a new character, Snowman ... unique animations for its spells") — a living snowman in parts
         label: 'Snowman',
         types: ['anomaly']
@@ -4061,6 +4067,10 @@ const PASSIVE_DEFS = {
         id: 'jnTwoFaces', icon: '🚪', name: 'Two Faces',
         desc: 'Every spell belongs to one of his faces, and that face turns to the front when he casts it. The Open face: +1 Move. The Closed face: +1 DEF, +1 M.DEF. Open spells leave an enemy Ajar and Closed spells leave it Locked, for 2 rounds, one mark at a time. A spell of the other face hits a marked enemy 40% harder and spends the mark.',
     },
+    saMoons: {   // 2026-11-28 SATURN (mondo: "a large black cube with saturn's rings and a few moon, with one moon being janus"): battle.js SATURN (_saMoons, _saMoonMult; applyDamageToUnit); three-renderer.js SATURN shows them
+        id: 'saMoons', icon: '🪐', name: 'Five Moons',
+        desc: 'Five moons keep him. Every moon still in orbit takes 6% off the damage he takes (30% with all five). He loses one for each fifth of his HP that is gone, smallest first, and Janus goes last. A heal brings them back.',
+    },
     acInCharacter: {   // 2026-11-27 THE ACTOR: battle.js THE ACTOR (_acCastRow, _acAfterCast); STATUS_DEFS roleCarpet / roleRomance / roleAction
         id: 'acInCharacter', icon: '🎭', name: 'In Character',
         desc: 'Every spell is a role, and the costume goes on with it: Red Carpet (+1 M.DEF), Star-Crossed (+1 M.ATK) or Action Star (+1 ATK, +1 SPD). The costume and its edge stay on until another role\'s spell; an Audition spell takes it off. A spell from the role already worn hits and heals 25% harder.',
@@ -4169,6 +4179,7 @@ const RACE_PASSIVES = {
     'leprechaun':    ['lpPotOfGold'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
     'medic':         ['mdCriticalCare'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: the Doctor's and the Nurse's
     'janus':         ['jnTwoFaces'],   // 2026-11-28 THE GOD OF DOORS (mondo: "a god of doors ... inspired by the god Janus"; his lore 11-28: the Janitor / Doorman IS Janus)
+    'saturn':        ['saMoons'],   // 2026-11-28 SATURN (mondo: "a large black cube with saturn's rings and a few moon, with one moon being janus")
     'actor':         ['acInCharacter'],   // 2026-11-27 THE ACTOR
     'centaur':       ['cenHitAndRun'],   // 2026-11-24 THE CENTAUR
     'cheerleader':   ['chSpirit'],   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD
@@ -4257,7 +4268,7 @@ const RACE_MERGED = { 'nun': { race: 'priest', gender: 'female' } };
 /* 👁🌑 THE REALM WINDOW: races that SEE a Shadow Realm pair on their own turns (they cannot touch it). A projecting
    spirit both sees and touches (battle.js unitSeesRealm / unitCrossesRealm). */
 const REALM_SIGHT_RACES = ['ghost', 'shadow entity'];
-const AVAILABLE_RACES = ['pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'janus', 'actor', 'octopus girl'];
+const AVAILABLE_RACES = ['pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'janus', 'actor', 'octopus girl', 'saturn'];
 /* THE COMING RACES (2026-11-19, mondo: "wire them in the game at least in the relation web, give them sprite ai portraits ... my associate
    [does] their spell and combat plan on another account"): races whose model, sprite and name are in (sprites.js RACE_MODELS_3D,
    RACE_PROFILES) but whose kit is not. They are NOT playable: the Relationship Web lists them (docs/plans/story-web/build/fresh.js).
@@ -4477,6 +4488,7 @@ const RACE_CLASS = {
     'demiurge': 'bruiser',   // 2026-11-26 THE DEMIURGE (mondo: the creator of the black cube, two forms)
     'monster truck': 'tank',   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells")
     'janus': 'specialist',   // 2026-11-28 THE GOD OF DOORS (mondo: "a god of doors ... inspired by the god Janus"; his lore 11-28: the Janitor / Doorman IS Janus): two jobs, one a face
+    'saturn': 'caster',   // 2026-11-28 SATURN (mondo: "a large black cube with saturn's rings and a few moon, with one moon being janus"): it does not come to you
     'snowman': 'tank',   // 2026-11-27 THE SNOWMAN (mondo: "a new character, Snowman ... unique animations for its spells"): it holds a spot and the cold does the rest
     'octopus girl': 'specialist',   // 2026-11-28 THE OCTOPUS GIRL (mondo: "the octopus girl with her tentacles separately moving"): she reels them in and holds them
     'nutcracker': 'bruiser',   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells")
@@ -4574,6 +4586,7 @@ const RACE_TERRAIN_PREFERENCE = {
     'demiurge': 'wasteland',   // 2026-11-26 THE DEMIURGE (mondo: the creator of the black cube, two forms): the cosmic wraith's ground, a first pass
     'monster truck': 'wasteland',   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells"): the dirt track
     'janus': 'urban',   // 2026-11-28 THE GOD OF DOORS (mondo: "a god of doors ... inspired by the god Janus"; his lore 11-28: the Janitor / Doorman IS Janus): doors are where people are; a first pass
+    'saturn': 'wasteland',   // 2026-11-28 SATURN (mondo: "a large black cube with saturn's rings and a few moon, with one moon being janus"): the Demiurge's ground, a first pass
     'snowman': 'ice',   // 2026-11-27 THE SNOWMAN (mondo: "a new character, Snowman ... unique animations for its spells")
     'octopus girl': 'deep_water',   // 2026-11-28 THE OCTOPUS GIRL (mondo: "the octopus girl with her tentacles separately moving"): a sea creature (never drowns, like the Kraken)
     'nutcracker': 'urban',   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells")
@@ -5013,6 +5026,7 @@ const RACE_BASE_STATS = {
     'demiurge':           { hp: 1260, mp: 130, atk: 140, def: 125, mdef:  90, int:  70, vision: 3, crt: 16, spd: 100 },   // 2026-11-26 THE DEMIURGE (mondo: the creator of the black cube, two forms) — the ARMOURED form (physical), first pass on the bruiser median; the COSMIC form's row is RACE_GENDER_STATS below
     'monster truck':      { hp: 1340, mp: 110, atk: 140, def: 150, mdef:  65, int:  40, vision: 3, crt: 12, spd:  95 },   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells") — first pass on the tank median (the Trucker's row, heavier and slower)
     'janus':              { hp: 1180, mp: 230, atk: 112, def: 112, mdef: 112, int: 118, vision: 3, crt: 12, spd:  88 },   // 2026-11-28 THE GOD OF DOORS (mondo: "a god of doors ... inspired by the god Janus"; his lore 11-28: the Janitor / Doorman IS Janus) — first pass: an even all-rounder, the face that leads does the specialising
+    'saturn':             { hp: 1320, mp: 240, atk:  80, def: 118, mdef: 124, int: 150, vision: 4, crt: 10, spd:  78 },   // 2026-11-28 SATURN (mondo: "a large black cube with saturn's rings and a few moon, with one moon being janus") — first pass: a slow, thick caster; Five Moons is 30% of his armour at full HP and none at the end
     'snowman':            { hp: 1180, mp: 150, atk: 118, def: 128, mdef: 102, int:  92, vision: 3, crt: 10, spd:  72 },   // 2026-11-27 THE SNOWMAN (mondo: "a new character, Snowman ... unique animations for its spells") — first pass on the tank median (the Yeti's row, slower: it rolls on a ball)
     'octopus girl':       { hp:  960, mp: 200, atk: 118, def:  92, mdef: 112, int: 120, vision: 3, crt: 16, spd: 100 },   // 2026-11-28 THE OCTOPUS GIRL (mondo: "the octopus girl with her tentacles separately moving") — first pass on the specialist median: a grappler that casts
     'nutcracker':         { hp: 1120, mp: 130, atk: 138, def: 135, mdef:  80, int:  60, vision: 3, crt: 16, spd: 110 },   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells") — first pass on the bruiser median (hard wood)
@@ -5239,6 +5253,7 @@ const RACE_PHYSIQUE = {
     'demiurge':            { h: 2.60, w: 180 },   // 2026-11-26 THE DEMIURGE (mondo: the creator of the black cube, two forms)
     'monster truck':       { h: 2.40, w: 4200 },   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells"): a living truck on monster wheels
     'janus':               { h: 3.60, w: 900 },   // 2026-11-28 THE GOD OF DOORS (mondo: "a god of doors ... inspired by the god Janus"; his lore 11-28: the Janitor / Doorman IS Janus): marble, gold and two faces
+    'saturn':              { h: 3.40, w: 9000 },   // 2026-11-28 SATURN (mondo: "a large black cube with saturn's rings and a few moon, with one moon being janus"): a cube, a disk and five moons
     'snowman':             { h: 2.10, w: 380 },   // 2026-11-27 THE SNOWMAN (mondo: "a new character, Snowman ... unique animations for its spells"): three balls of packed snow and a top hat
     'octopus girl':        { h: 1.75, w: 68 },   // 2026-11-28 THE OCTOPUS GIRL (mondo: "the octopus girl with her tentacles separately moving")
     'nutcracker':          { h: 1.90, w: 60 },   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells"): a man-sized toy soldier, hat included
@@ -12371,6 +12386,52 @@ const RACE_ABILITIES = {
           element: 'metal', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 150, range: 0, aoeRadius: 3, aoeOriginSelf: true, animSlot: 'dgLockdown', animStrikeMs: 1400,
           statusEffects: [{ id: 'stun', duration: 1, ifTargetHas: 'ajar' }, { id: 'locked', duration: 2 }], bonusVsStatus: { status: 'ajar', mult: 1.4 },
           desc: 'Every door in the ring flies out and shuts at once. Deals HEAVY magic damage to All Enemies within 3 and leaves them Locked for 2 rounds. An Ajar one takes 40% more and is Stunned for 1 round. Cooldown: 4 rounds.' },
+    ],
+    'saturn': [
+        /* 🪐 SATURN (2026-11-28, thread "Design the Saturn boss"; mondo: "a large black cube with saturn's rings and a few moon, with one
+           moon being janus, made of two faces smushed back to back in a moon shape. Custom animations and spells and all that like the
+           demiurge and janus"; the rings "more red/orange like a black hole accretion disk"; "make sure janus is ... the biggest moon";
+           his picture for a spell or the finisher: the cube over the world, lightning on it, beams down from its corners). His lore
+           (11-28): Saturn IS time, physical limitation and harvest, not a jailer; the Black Cube is his machine, cold and bureaucratic;
+           it never speaks, fights like an office and goes after the turn clock. FIRST PASS: names and numbers are his to change.
+           THE RULE, FIVE MOONS (saMoons; battle.js SATURN): 6% less damage taken for every moon in orbit, one moon lost for every
+           fifth of his HP gone (counted from his HP, so nothing new is stored), Janus last. THE CLOCK: Final Notice, Event Horizon and
+           Total Eclipse Slow; Deadline Stuns what is Slowed. Every rung = one spell of the Cube (the office) and one of the sky (the
+           disk and the moons). Every spell moves his own parts (`animSlot` = his clips, three-renderer.js SATURN).
+           Notes: docs/notes/champions-combat.md "SATURN". */
+        /* THE CUBE */
+        { id: 'saNotice', name: 'Final Notice', tier: 1, families: ['limits'], cost: 25, apCost: 1, spellType: 'divine',
+          element: 'psychic', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 90, range: 4, animSlot: 'saNotice', animStrikeMs: 700,
+          statusEffects: [{ id: 'slow', duration: 1 }],
+          desc: 'One face of the Cube slides out and stamps them. Deals WEAK magic damage to a Single Enemy within 4 and Slows it for 1 round.' },
+        { id: 'saRedTape', name: 'Red Tape', tier: 2, families: ['limits'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'divine',
+          element: 'psychic', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 105, range: 4, aoeRadius: 1, animSlot: 'saTape', animStrikeMs: 780,
+          statusEffects: [{ id: 'root', duration: 1 }],
+          desc: 'A band leaves the disk, drops round them and pulls tight. Deals MEDIUM magic damage to All Enemies in a 3×3 within 4 and Roots them for 1 round. Cooldown: 2 rounds.' },
+        { id: 'saDeadline', name: 'Deadline', tier: 3, families: ['limits'], cost: 75, apCost: 1, cooldownRounds: 3, spellType: 'divine',
+          element: 'psychic', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 150, range: 5, animSlot: 'saDeadline', animStrikeMs: 900,
+          statusEffects: [{ id: 'stun', duration: 1, ifTargetHas: 'slow' }],
+          desc: 'A clock hand comes round to them and stops. Deals HEAVY magic damage to a Single Enemy within 5. A Slowed one is Stunned for 1 round. Cooldown: 3 rounds.' },
+        { id: 'saEclipse', stagePace: 1.8, name: 'Total Eclipse', tier: 4, families: ['limits'], cost: 100, apCost: 2, cooldownRounds: 4, spellType: 'divine',
+          vfxElement: 'shadow', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 150, range: 0, aoeRadius: 3, aoeOriginSelf: true, animSlot: 'saEclipse', animStrikeMs: 1500,
+          statusEffects: [{ id: 'blind', duration: 1 }, { id: 'slow', duration: 1 }],
+          desc: 'The Cube rises, opens, and stands in front of the sun. Deals HEAVY magic damage to All Enemies within 3, Blinds them and Slows them for 1 round. Cooldown: 4 rounds.' },
+        /* THE SKY */
+        { id: 'saMoonshot', name: 'Moonshot', tier: 1, families: ['limits'], cost: 25, apCost: 1, spellType: 'divine',
+          element: 'earth', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 95, range: 5, animSlot: 'saShot', animStrikeMs: 720,
+          statusEffects: [{ id: 'stagger', duration: 1 }],
+          desc: 'The smallest moon leaves its orbit. Deals WEAK physical damage to a Single Enemy within 5 and Staggers it for 1 round.' },
+        { id: 'saHorizon', name: 'Event Horizon', tier: 2, families: ['limits'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'divine',
+          vfxElement: 'shadow', type: 'damage', kind: 'aoePull', damageType: 'magic', dmg: 110, range: 4, aoeRadius: 1, pullToCenter: true, animSlot: 'saHorizon', animStrikeMs: 800,
+          statusEffects: [{ id: 'slow', duration: 1 }],
+          desc: 'A small burning disk opens on the board and everything near it falls in. Deals MEDIUM magic damage to All Enemies in a 3×3 within 4, drags them to its middle and Slows them for 1 round. Cooldown: 2 rounds.' },
+        { id: 'saBorrowed', name: 'Borrowed Time', tier: 3, families: ['limits'], cost: 75, apCost: 1, cooldownRounds: 2, spellType: 'divine',
+          vfxElement: 'shadow', type: 'damage', kind: 'lifeDrain', damageType: 'magic', dmg: 130, range: 4, drainPct: 0.5, animSlot: 'saBorrow', animStrikeMs: 850,
+          desc: 'It was only ever lent. Deals MEDIUM magic damage to a Single Enemy within 4 and heals him for half of it. Cooldown: 2 rounds.' },
+        { id: 'saRings', stagePace: 1.6, name: 'Rings of Saturn', tier: 4, families: ['limits'], cost: 100, apCost: 1, cooldownRounds: 3, spellType: 'divine',
+          element: 'fire', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 160, range: 0, aoeRadius: 2, aoeOriginSelf: true, animSlot: 'saRings', animStrikeMs: 1300,
+          statusEffects: [{ id: 'burn', duration: 2 }],
+          desc: 'The disk tips flat and runs out across the board, band after band. Deals HEAVY magic damage to All Enemies within 2 and Burns them for 2 rounds. Cooldown: 3 rounds.' },
     ],
     'snowman': [
         /* ⛄ THE SNOWMAN (2026-11-27, mondo: "a new character, Snowman, and make all the individual parts for it like the carrot and
@@ -23120,6 +23181,7 @@ const EW_RACE_BIOMES = {
     'leprechaun': ['forest'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC — the green, a first pass
     'medic': ['urban'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC — the hospital, a first pass
     'janus': ['urban', 'space'],   // 2026-11-28 THE GOD OF DOORS (mondo: "a god of doors ... inspired by the god Janus"; his lore 11-28: the Janitor / Doorman IS Janus) — Disaster City (the Doorman's post) and Saturn's skies; a first pass
+    'saturn': ['space', 'astral'],   // 2026-11-28 SATURN (mondo: "a large black cube with saturn's rings and a few moon, with one moon being janus") — his own skies; a first pass
     'actor': ['urban'],   // 2026-11-27 THE ACTOR — a first pass (the Hollywood Hills are Disaster City's)
     'centaur': ['ancient', 'forest'],   // 2026-11-24 THE CENTAUR — Mount Olympus and its woods (Claude's pick: mondo named no home)
     'cheerleader': ['urban'],   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD — Disaster City University (the DCU Aftershocks)
@@ -23841,6 +23903,7 @@ const RACE_TREE = {
     'demiurge':      [['dmSerpentStrike', 'dmVoidGaze'], ['dmCompassSweep', 'dmFractalBloom'], ['dmCornerstone', 'dmAsAbove'], ['dmGoldenSpiral', 'dmTesseract']],   // 2026-11-26 THE DEMIURGE (mondo: the creator of the black cube, two forms): every rung is one of each form (RACE_GENDER_SPELLS)
     'monster truck': ['mtChomp', 'mtRam', 'mtHydraulicSlam', 'mtBurnout'],   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells"): its own four
     'janus':         [['jnSkeletonKey', 'jnSlam'], ['jnRevolvingDoor', 'jnDeadbolt'], ['jnDoorToDoor', 'jnNoExit'], ['jnGrandOpening', 'jnLockdown']],   // 2026-11-28 THE GOD OF DOORS (mondo: "a god of doors ... inspired by the god Janus"; his lore 11-28: the Janitor / Doorman IS Janus): every rung is one spell of each face
+    'saturn':        [['saNotice', 'saMoonshot'], ['saRedTape', 'saHorizon'], ['saDeadline', 'saBorrowed'], ['saEclipse', 'saRings']],   // 2026-11-28 SATURN (mondo: "a large black cube with saturn's rings and a few moon, with one moon being janus"): every rung is one spell of the Cube and one of the sky
     'snowman':       ['snSnowball', 'snCarrotJab', 'snRollUp', 'snSnowDay'],   // 2026-11-27 THE SNOWMAN (mondo: "a new character, Snowman ... unique animations for its spells"): its own four
     'octopus girl':  ['ocHairLash', ['ocReelIn', 'ocSuckerPunch'], 'ocInkCloud', 'ocEmbrace'],   // 2026-11-28 THE OCTOPUS GIRL: the full kit (thread "Make Octopus Girl spells and VFX")
     'nutcracker':    ['ncClack', 'ncQuickMarch', 'ncCrackOpen', 'ncNutcrackerSuite'],   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells"): its own four
@@ -26353,6 +26416,16 @@ const SPELL_FAMILIES = {
         unique: 'janus',
         identity: { who: ['Janus', 'The Doorman', 'He Who Looks Both Ways'], adj: ['Two-Faced', 'Hinged', 'Double-Locked'], look: ['an archway for legs', 'a door in the chest with somewhere else behind it', 'two gold keys where arms would be'], vibe: ['sees you coming and going', 'was here before the building'] }
     },
+    limits: {   // 2026-11-28 SATURN (mondo: "a large black cube with saturn's rings and a few moon, with one moon being janus") — Saturn's own
+        id: 'limits',
+        name: 'Limits',
+        glyph: '🪐',
+        color: '#ff6a2a',
+        kind: 'signature',
+        desc: 'Time, weight and the edge of things. Nothing here is cruel. A notice is served, a deadline passes, a moon comes down, and what was lent is taken back.',
+        unique: 'saturn',
+        identity: { who: ['Saturn', 'The Black Cube', 'The Limit'], adj: ['Overdue', 'Ringed', 'Inevitable'], look: ['a black cube where a planet should be', 'a disk that burns', 'a moon with two faces'], vibe: ['has all the time there is', 'never says a word'] }
+    },
     snowman: {   // 2026-11-27 THE SNOWMAN (mondo: "a new character, Snowman ... unique animations for its spells") — the Snowman's own
         id: 'snowman',
         name: 'Snowman',
@@ -28741,6 +28814,7 @@ const RACE_FAMILIES = {
     'demiurge': ['demiurgy', 'cosmic', 'fractal', 'astral', 'ancientknowledge'],   // 2026-11-26 THE DEMIURGE (mondo: the creator of the black cube, two forms): mondo's themes (cosmic, spiritual, the architect, sacred geometry, fractal math)
     'monster truck': ['monstertruck', 'drivingskills', 'machinery', 'apexpredator', 'fire'],   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells"): a car, an engine, a mouth, the burnout
     'janus': ['thresholds', 'doors', 'astral', 'ancientknowledge'],   // 2026-11-28 THE GOD OF DOORS (mondo: "a god of doors ... inspired by the god Janus"; his lore 11-28: the Janitor / Doorman IS Janus): his own doors, the Door Gun's, the far side, the old gods
+    'saturn': ['limits', 'cosmic', 'astral', 'ancientknowledge'],   // 2026-11-28 SATURN (mondo: "a large black cube with saturn's rings and a few moon, with one moon being janus"): his own, the sky's, the far side, the old gods
     'snowman': ['snowman', 'winter', 'christmasspirit', 'northpole'],   // 2026-11-27 THE SNOWMAN (mondo: "a new character, Snowman ... unique animations for its spells"): snow, the season, the holiday
     'octopus girl': ['octopusgirl', 'tentacleappendages', 'water', 'deepsea'],   // 2026-11-28 THE OCTOPUS GIRL (mondo: "the octopus girl with her tentacles separately moving")
     'nutcracker': ['nutcracker', 'hauntedtoy', 'christmasspirit', 'militarysupport', 'swordsmanship'],   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells"): a toy come alive, the Christmas ballet, a soldier with a sabre
@@ -29418,6 +29492,7 @@ const CAMPAIGN_RACE_PRICES = {
   'demiurge': 900,   // 2026-11-26 THE DEMIURGE (mondo: the creator of the black cube, two forms)
   'monster truck': 500,   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells")
   'janus': 900,   // 2026-11-28 THE GOD OF DOORS (mondo: "a god of doors ... inspired by the god Janus"; his lore 11-28: the Janitor / Doorman IS Janus): the Demiurge's price, a first pass
+  'saturn': 900,   // 2026-11-28 SATURN (mondo: "a large black cube with saturn's rings and a few moon, with one moon being janus"): the Demiurge's price, a first pass
   'snowman': 400,   // 2026-11-27 THE SNOWMAN (mondo: "a new character, Snowman ... unique animations for its spells")
   'octopus girl': 400,   // 2026-11-28 THE OCTOPUS GIRL (mondo: "the octopus girl with her tentacles separately moving")
   'nutcracker': 400,   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells")

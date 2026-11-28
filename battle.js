@@ -14624,6 +14624,16 @@
             addLog(`🎭 ${_ctName(unit)} changes into ${_AC_ROLE_NAME[role] || role}.`, undefined, undefined, { actor: unit });
             if (typeof markDirty === 'function') markDirty('board');
         }
+        /* ═══ 🪐 SATURN (2026-11-28, mondo: "a large black cube with saturn's rings and a few moon, with one moon being janus"; data.js
+           RACE_ABILITIES 'saturn'). THE RULE, FIVE MOONS (data.js saMoons): he keeps one moon for every fifth of his HP he still has
+           (_saMoons: read from hp / maxHp, so nothing new is stored and the guest has it from the sync), and every moon in orbit
+           takes 6% off the damage he takes (applyDamageToUnit). three-renderer.js SATURN draws the same count: a lost moon falls out
+           of orbit, smallest first, Janus last. Notes: docs/notes/champions-combat.md "SATURN". */
+        function _saMoons(unit) {
+            if (!unit || unit.race !== 'saturn' || !(unit.maxHp > 0) || unit.dead) return 0;
+            return Math.max(0, Math.min(5, Math.ceil(5 * Math.max(0, unit.hp) / unit.maxHp)));
+        }
+        function _saMoonMult(target) { return 1 - 0.06 * _saMoons(target); }
         /* ═══ 🚪 THE GOD OF DOORS (2026-11-28, mondo: "a god of doors ... inspired by the god Janus"; data.js RACE_ABILITIES 'janus'). THE RULE,
            TWO FACES (data.js jnTwoFaces): a row's `jnFace` is the face that casts it. After a cast that went through, that face leads
            (_jnAfterCast: STATUS_DEFS faceOpen / faceClosed, one at a time; the heads turn by it in three-renderer.js). The marks Ajar and
@@ -26024,6 +26034,47 @@
                 },
                 resolve(c) {
                     c.at(actionMs(1900), () => c.insert('SHOWN THE DOOR.', 'stamp', actionMs(1000)));
+                }
+            },
+            /* ═════════ THE HARVEST (2026-11-28, mondo's picture: the cube high over the world, lightning crawling on it, lights at its
+               corners, beams coming down): Saturn's own execution ═════════
+               The whole of him leaves the board for the sky (the real body: ThreeRenderer.saLift) and the day goes out. Lightning
+               crawls over the Cube, its corners light one by one, each a colour, and a beam comes down from each onto the one
+               soul; the last beam takes it up (three-vfx-effects.js _sigTheHarvest3D). No insert cards on the way (mondo:
+               minimal text); the stamp at the end is the one every execution has. */
+            theHarvest: {
+                chargeMs: 2200, strikeMs: 4600, resolveMs: 3000,
+                castSpell: { type: 'damage', dmg: 1, name: 'The Harvest', kind: 'damage' },
+                siren(c) { c.snd('debuff'); c.dsnd('identSting'); c.grade('vignette', actionMs(900)); },
+                charge(c) {
+                    const V = c.VFX, u = c.unit;
+                    if (V.sigMagicCircle3D) V.sigMagicCircle3D(u.x, u.y, { radiusPx: c.ts * 1.1, growMs: 240, holdMs: c.CHARGE_MS, fadeMs: 400, spin: true, color: 0xff6a2a, color2: 0x8a4cff });
+                    c.snd('thunderRumble');
+                },
+                cam(c) {
+                    const u = c.unit, S = c.STRIKE_MS;
+                    if (typeof cineFaceCam === 'function') cineFaceCam(u, { dist: 4.2, tilt: 74, cut: true, duration: 400 }); else c.dive(u, 1.2, 300);   // the Cube, before it goes
+                    /* from the side and low: the Cube in the sky, the victim under it, the beams between */
+                    c.at(S - actionMs(3400), () => { if (!(typeof cineSideDolly === 'function' && cineSideDolly(u, c.target, { mode: 'hold', tilt: 84 })) && typeof cineFaceCam === 'function') cineFaceCam(c.target, { dist: 4.4, tilt: 84, cut: true, duration: 300 }); });
+                    c.at(S - actionMs(420), () => { c.slow(0.45, actionMs(520)); });
+                    c.at(S + actionMs(260), () => { c.slowClear(); });
+                    c.at(S + actionMs(2300), () => { if (typeof cineEndCapReverse === 'function') cineEndCapReverse(u, c.target, {}); });
+                    return true;
+                },
+                stage(c) {
+                    const V = c.VFX, u = c.unit, p = c.pos(c.target), S = c.STRIKE_MS;
+                    if (V.sigTheHarvest3D) V.sigTheHarvest3D(u.x, u.y, p.x, p.y, { ms: S + actionMs(3000), riseAt: Math.max(0, S - actionMs(4400)), boltAt: S - actionMs(3200), beamAt: S - actionMs(2200), hitAt: S, casterId: u.id });
+                    c.at(S - actionMs(4400), () => c.snd('thunderRumble'));
+                    c.at(S - actionMs(3200), () => { c.snd('empBurst'); c.dsnd('thunderRumble'); });
+                    for (let i = 0; i < 6; i++) c.at(S - actionMs(2200) + actionMs(300) * i, () => c.snd('freezeSolid'));   // a beam, six times
+                },
+                strike(c) {
+                    c.freeze(actionMs(150), { grade: 'desat' });
+                    c.kick(20, 320);
+                    c.snd('explosion'); c.dsnd('slam');
+                },
+                resolve(c) {
+                    c.at(actionMs(1900), () => c.insert('THE HARVEST.', 'stamp', actionMs(1000)));
                 }
             },
             upUpAndAway: {
@@ -45977,6 +46028,7 @@
             if (damage > 0 && state.phase === 'battle') { const _mpm = _mpDamageMult(sourceUnit_pre, target); if (_mpm !== 1) damage = Math.max(1, Math.round(damage * _mpm)); }   // 🎛 THE MUSIC PRODUCER: 90 BPM cover, 160 BPM exposure, the bass
             const _ratHadBleed = !!(sourceUnit_pre && sourceUnit_pre.race === 'rat' && unitHasStatus(target, 'bleed'));   // 👑 Gnaw's +1 on a target already Bleeding (read before this hit's own Bleed)
             if (damage > 0 && sourceUnit_pre && sourceUnit_pre.race === 'gladiator') damage = Math.max(1, Math.round(damage * _crFavorMult(sourceUnit_pre, target, opts)));   // 🛡 THE CROWD: +4% a Favor
+            if (damage > 0 && target && target.race === 'saturn' && !opts.exactDamage && state.phase === 'battle') damage = Math.max(1, Math.round(damage * _saMoonMult(target)));   // 🪐 SATURN, Five Moons: 6% off for every moon in orbit
             if (state.fogOfWar && !state.devAutoSim && sourceUnit_pre && sidesHostile(sourceUnit_pre.player, target.player)) {
                 const humanPlayer = getViewerPlayer();
                 if (humanPlayer && (target.player === humanPlayer || sourceUnit_pre.player === humanPlayer)) {

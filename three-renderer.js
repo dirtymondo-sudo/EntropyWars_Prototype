@@ -22297,6 +22297,275 @@ const ThreeRenderer = (function () {
         if (R.door6 && R.door0 && u && u._jnDoors > 0 && !dying) R.door6.scale.copy(R.door0.scale);   // 🚪 SHOWN THE DOOR: the door he won stays in the ring
         if (_jnPortalTex && now !== _jnSpinAt) { _jnPortalTex.rotation = (now / 1400) % (Math.PI * 2); _jnSpinAt = now; }
     }
+    /* 🪐 SATURN (2026-11-28, thread "Design the Saturn boss"; mondo: "a large black cube with saturn's rings and a few moon, with one moon
+       being janus, made of two faces smushed back to back in a moon shape. Custom animations and spells and all that like the
+       demiurge and janus"; the rings "more red/orange like a black hole accretion disk"; "janus ... the biggest moon"). ONE file
+       (Assets/characters/races/saturn/male/saturn.glb, put together by project files saturn-boss/tools/assemble.py). No bones:
+       every part is a node with its pivot where it turns. Metres, front +Z, its left = +X, the cube's centre 2.05 m up:
+       ewSaAll > ewSaCube (pivot = the cube's centre) > ewSaFacePX / NX (left, right) / PZ / NZ (top, bottom) / NY (FRONT) / PY
+       (back): six plates (_saFaces slides them out along their own way), ewSaEdges (the violet lines), ewSaCore (a small glowing
+       cube, seen when the faces part); ewSaTilt (the ring plane, tipped) > ewSaRings (the whole disk) > ewSaRing0..3 (the bands,
+       inner to outer; local Y = the disk's axis), and ewSaOrb<Titan Ice Crater Two Janus> (an orbit, pivot = the cube's centre) >
+       ewSaMoon<…> / ewSaJanus (a moon, pivot = its own centre; in the orbit's frame +Z is outward, +Y up) > ewSaJanusA / B (the
+       two faces; A slides on +X, B on -X).
+       A clip is keyframes on those nodes (_abClip). WHAT A CLIP DOES NOT OWN (_saTick, after the mixer, his rig only, no scene
+       walk): the moons going round (the outer four together a quarter turn apart, the small one alone on the gap, faster), the
+       moons' own spin, the disk's turn, the glow of the edges, the core and the disk, and FIVE MOONS: how many moons are left is
+       read from his HP (battle.js SATURN _saMoons: one for each fifth), a lost one falls out of orbit, a healed one comes back.
+       A clip steers the tick through the made-up node ewSaCtl: its p = [orbit, spin, power]: orbit / spin 0 … 1 hurry the moons /
+       the disk, power -1 … 1 = the glow (below 0 it goes dark: the death).
+       The spell rows name their clips with `animSlot` (saNotice, saShot, saTape, saHorizon, saDeadline, saBorrow, saEclipse,
+       saRings). ThreeRenderer.saPose(slot, dur, pose) adds or replaces one; ThreeRenderer.saLift(uid, ms, metres) raises the whole
+       of him into the sky and holds him there, blazing (his execution, THE HARVEST); ThreeRenderer.saCubeAt(uid) = where the cube is. */
+    var _SA_NODES = ['ewSaAll', 'ewSaCube', 'ewSaFacePX', 'ewSaFaceNX', 'ewSaFacePY', 'ewSaFaceNY', 'ewSaFacePZ', 'ewSaFaceNZ', 'ewSaEdges', 'ewSaCore', 'ewSaTilt',
+        'ewSaRing0', 'ewSaRing1', 'ewSaRing2', 'ewSaRing3', 'ewSaMoonTitan', 'ewSaMoonIce', 'ewSaMoonCrater', 'ewSaMoonTwo', 'ewSaJanus', 'ewSaJanusA', 'ewSaJanusB', 'ewSaCtl'];
+    var _SA_FACE = { PX: [1, 0, 0], NX: [-1, 0, 0], PY: [0, 0, -1], NY: [0, 0, 1], PZ: [0, 1, 0], NZ: [0, -1, 0] };   // each plate's way out, in the cube's frame
+    var _SA_MOONS = ['Crater', 'Ice', 'Two', 'Titan', 'Janus'];   // the order they are lost in: smallest first, Janus last
+    var _saS = _vrS, _saB = _vrBump, _saSin = _abSin;
+    /* the six plates: out = how far every plate stands off (m), o[face] = that plate's own extra */
+    function _saFaces(P, out, o) {
+        o = o || {};
+        for (var k in _SA_FACE) { var d = _SA_FACE[k], v = (out || 0) + (o[k] || 0); P['ewSaFace' + k] = { p: [d[0] * v, d[1] * v, d[2] * v] }; }
+        return P;
+    }
+    /* what always lives: the cube rides a slow swell, the ring plane rocks, Janus' two faces breathe apart and together */
+    function _saLive(P, u, o) {
+        o = o || {};
+        var a = o.amp == null ? 1 : o.amp;
+        if (!P.ewSaTilt) P.ewSaTilt = { rw: [0.03 * a * _saSin(u, 1), 0, 0.03 * a * _saSin(u, 1, 0.25)] };
+        if (!P.ewSaJanusA) { var j = 0.012 * (1 + _saSin(u, 2)) + (o.janus || 0); P.ewSaJanusA = { p: [j, 0, 0] }; P.ewSaJanusB = { p: [-j, 0, 0] }; }
+        if (!P.ewSaJanus) P.ewSaJanus = { p: [0, 0.05 * _saSin(u, 2, 0.3), 0], rw: [0, 0, 0.06 * _saSin(u, 1, 0.4)] };
+        if (!P.ewSaCtl) P.ewSaCtl = { p: [0, 0, 0] };
+        return P;
+    }
+    var _SA_POSES = {
+        /* idle (8 s): the cube hangs and turns a few degrees, the plates breathe a hair apart, the plane of the disk rocks */
+        idle: [8.0, function (u) {
+            var P = { ewSaCube: { p: [0, 0.07 * _saSin(u, 1), 0], rw: [0.02 * _saSin(u, 2, 0.1), 0.1 * _saSin(u, 1, 0.2), 0.02 * _saSin(u, 1, 0.6)] },
+                ewSaCore: { s: 1 + 0.2 * _saSin(u, 4) } };
+            _saFaces(P, 0.008 * (1 + _saSin(u, 2)));
+            return _saLive(P, u);
+        }],
+        /* the drift (1.6 s loop): the cube tips into the way it goes, the disk trails behind it and hurries */
+        walk: [1.6, function (u) {
+            var s = _saSin(u, 1);
+            var P = { ewSaCube: { p: [0, 0.05 * s, 0], rw: [0.2 + 0.03 * s, 0, 0.03 * _saSin(u, 1, 0.25)] },
+                ewSaTilt: { rw: [-0.16 + 0.04 * s, 0, 0.04 * _saSin(u, 1, 0.3)] }, ewSaCtl: { p: [0.35, 0.5, 0.15] } };
+            _saFaces(P, 0.01);
+            return _saLive(P, u);
+        }],
+        /* the stamp (basic attack, 1.0 s, lands at 0.48): the front plate draws in, punches out and comes home */
+        castMelee: [1.0, function (u) {
+            var back = _saB(u, 0.0, 0.28, 0.4), go = _saS(u, 0.38, 0.48) * (1 - _saS(u, 0.6, 0.9));
+            var P = { ewSaCube: { p: [0, 0.03 * back, -0.12 * back + 0.2 * go], rw: [-0.1 * back + 0.14 * go, 0, 0] }, ewSaCtl: { p: [0, 0.3 * go, 0.6 * go] } };
+            _saFaces(P, 0.01, { NY: -0.03 * back + 0.75 * go });
+            return _saLive(P, u);
+        }],
+        /* the cast (1.3 s, lets go at 0.55): he rises, every plate stands off the core, the disk and the moons hurry */
+        cast: [1.3, function (u) {
+            var up = _saS(u, 0.05, 0.4) * (1 - _saS(u, 0.62, 0.95)), snap = _saB(u, 0.5, 0.56, 0.75);
+            var P = { ewSaCube: { p: [0, 0.22 * up - 0.06 * snap, 0], rw: [0, 0.5 * up, 0] }, ewSaCore: { s: 1 + 1.2 * up }, ewSaCtl: { p: [0.6 * up, 0.8 * up, up] } };
+            _saFaces(P, 0.14 * up - 0.02 * snap);
+            return _saLive(P, u, { janus: 0.04 * up });
+        }],
+        /* the grant (support / heal, 1.3 s): the plates part and the core shows, quietly */
+        castSupport: [1.3, function (u) {
+            var a = _saS(u, 0.08, 0.42) * (1 - _saS(u, 0.68, 0.96));
+            var P = { ewSaCube: { p: [0, 0.1 * a, 0] }, ewSaCore: { s: 1 + 0.8 * a }, ewSaCtl: { p: [0.2 * a, 0.3 * a, 0.7 * a] } };
+            _saFaces(P, 0.1 * a);
+            return _saLive(P, u);
+        }],
+        /* hit (0.7 s): the cube is knocked back, every plate jumps off it and rattles home, the disk wobbles like a struck plate */
+        hit: [0.7, function (u) {
+            var e = _saB(u, 0.0, 0.14, 0.62), rat = _saB(u, 0.2, 0.4, 0.98) * _saSin(u, 6);
+            var P = { ewSaCube: { p: [0, 0.06 * e, -0.2 * e], rw: [-0.22 * e, 0.06 * rat, 0.05 * rat] },
+                ewSaTilt: { rw: [0.22 * rat, 0, 0.16 * e - 0.12 * rat] }, ewSaCtl: { p: [0.5 * e, 0, -0.5 * e] } };
+            _saFaces(P, 0.16 * e + 0.02 * Math.abs(rat));
+            for (var i = 0; i < 4; i++) P['ewSaRing' + i] = { rw: [0.07 * rat * (i % 2 ? 1 : -1), 0, 0.05 * e * (i - 1.5)] };
+            return _saLive(P, u, { janus: 0.06 * e });
+        }],
+        /* death (3.8 s, held): the light goes out of the edges, the bands of the disk tip off one by one and are gone, the moons
+           let go of him (Janus last, thrown clear and up), then the plates fall away from each other and the cube is six
+           slabs on the floor round a dead core */
+        death: [3.8, function (u) {
+            var dark = _saS(u, 0.02, 0.3), fall = _saS(u, 0.56, 0.82), fb = _saB(u, 0.82, 0.86, 0.92), jn = _saS(u, 0.34, 0.7);
+            var P = { ewSaCube: { p: [0, -0.25 * _saS(u, 0.3, 0.6), 0], rw: [0.1 * dark, 0.6 * dark, 0.06 * dark] },
+                ewSaCore: { s: Math.max(0.001, 1 - _saS(u, 0.5, 0.8)) }, ewSaEdges: { s: Math.max(0.001, 1 - _saS(u, 0.5, 0.62)) },
+                ewSaTilt: { rw: [0.25 * dark, 0, -0.18 * dark] }, ewSaCtl: { p: [0, -1, -dark] } };
+            for (var i = 0; i < 4; i++) {
+                var t = _saS(u, 0.1 + i * 0.07, 0.36 + i * 0.07), sd = i % 2 ? 1 : -1;
+                P['ewSaRing' + i] = { p: [0, -0.5 * t * t, 0], rw: [sd * 1.1 * t, 0, 0.7 * t * (i - 1.5)], s: Math.max(0.001, 1 - _saS(u, 0.26 + i * 0.07, 0.42 + i * 0.07)) };
+            }
+            ['Crater', 'Ice', 'Two', 'Titan'].forEach(function (n, k) {
+                var m = _saS(u, 0.12 + k * 0.06, 0.4 + k * 0.06);
+                P['ewSaMoon' + n] = { p: [0, 1.2 * m - 2.2 * m * m, 3.2 * m], s: Math.max(0.001, 1 - _saS(u, 0.3 + k * 0.06, 0.42 + k * 0.06)) };
+            });
+            P.ewSaJanus = { p: [0, 2.6 * jn, 2.4 * jn], rw: [0, 5 * jn, 0.4 * jn], s: Math.max(0.001, 1 - _saS(u, 0.62, 0.72)) };
+            P.ewSaJanusA = { p: [0.02, 0, 0] }; P.ewSaJanusB = { p: [-0.02, 0, 0] };
+            /* the plates: off the core, then down. The top one sits on the heap, the four sides fall outward flat, the bottom drops */
+            var out = 0.22 * _saS(u, 0.4, 0.56), drop = 1.12 * fall * fall - 0.04 * fb;
+            for (var k2 in _SA_FACE) {
+                var d = _SA_FACE[k2], side = d[1] === 0;
+                P['ewSaFace' + k2] = { p: [d[0] * (out + (side ? 0.75 * fall : 0)), d[1] * out - (side ? drop : (d[1] > 0 ? 1.85 * fall * fall - 0.04 * fb : 0.25 * fall)), d[2] * (out + (side ? 0.75 * fall : 0))],
+                    rw: side ? [d[2] * 1.57 * fall, 0, -d[0] * 1.57 * fall] : [0.12 * fall * d[1], 0.5 * fall, 0] };
+            }
+            return P;
+        }],
+        /* 📄 FINAL NOTICE (1.4 s, stamps at 0.5): the cube squares up, the front plate stands off, drives out a full length and is
+           back before the dust is */
+        saNotice: [1.4, function (u) {
+            var set = _saS(u, 0.02, 0.2) * (1 - _saS(u, 0.8, 0.98)), back = _saB(u, 0.2, 0.38, 0.45), go = _saS(u, 0.44, 0.5) * (1 - _saS(u, 0.56, 0.8)), jolt = _saB(u, 0.49, 0.52, 0.6);
+            var P = { ewSaCube: { p: [0, 0.08 * set, -0.1 * back + 0.14 * go], rw: [0.05 * jolt, 0, 0] }, ewSaCore: { s: 1 + go }, ewSaCtl: { p: [0, 0.4 * set, 0.9 * go + 0.2 * set] },
+                ewSaTilt: { rw: [0.06 * jolt, 0, 0] } };
+            _saFaces(P, 0.012, { NY: 0.1 * set - 0.08 * back + 1.25 * go });
+            return _saLive(P, u);
+        }],
+        /* 🌑 MOONSHOT (1.5 s, the moon leaves at 0.46): the moons hurry, the cube leans back and throws its weight forward, and the
+           smallest moon is gone from its track until it comes home (the effect carries it) */
+        saShot: [1.5, function (u) {
+            var wind = _saS(u, 0.02, 0.36) * (1 - _saS(u, 0.42, 0.48)), thr = _saB(u, 0.42, 0.5, 0.72), gone = _saS(u, 0.44, 0.48) * (1 - _saS(u, 0.84, 0.95));
+            var P = { ewSaCube: { p: [0, 0.06 * wind, -0.16 * wind + 0.2 * thr], rw: [-0.2 * wind + 0.26 * thr, 0, 0] }, ewSaCtl: { p: [wind, 0.3 * wind, 0.5 * thr] },
+                ewSaTilt: { rw: [-0.14 * wind + 0.2 * thr, 0, 0] }, ewSaMoonCrater: { p: [0, 0, -0.5 * wind], s: Math.max(0.001, 1 - gone) } };
+            _saFaces(P, 0.01 + 0.03 * thr);
+            return _saLive(P, u);
+        }],
+        /* 🎀 RED TAPE (1.6 s, the band drops at 0.49): the outer band lifts off the disk, tips up on edge, and is thrown; it comes
+           home out of nothing */
+        saTape: [1.6, function (u) {
+            var lift = _saS(u, 0.04, 0.34) * (1 - _saS(u, 0.44, 0.5)), gone = _saS(u, 0.45, 0.5) * (1 - _saS(u, 0.82, 0.96)), thr = _saB(u, 0.42, 0.5, 0.7);
+            var P = { ewSaCube: { p: [0, 0.05 * lift, 0.12 * thr], rw: [0.16 * thr, 0.3 * lift, 0] }, ewSaCtl: { p: [0, 0.6 * lift, 0.4 * lift + 0.4 * thr] },
+                ewSaRing2: { p: [0, 0.9 * lift, 0], rw: [0.9 * lift, 0, 0], s: Math.max(0.001, (1 - 0.35 * lift) * (1 - gone)) },
+                ewSaRing3: { p: [0, 0.9 * lift, 0], rw: [0.9 * lift, 0, 0], s: Math.max(0.001, (1 - 0.35 * lift) * (1 - gone)) } };
+            _saFaces(P, 0.01);
+            return _saLive(P, u);
+        }],
+        /* 🕳 EVENT HORIZON (1.6 s, it opens at 0.5): the disk draws in close to the cube and spins up hard, the cube sinks into it */
+        saHorizon: [1.6, function (u) {
+            var a = _saS(u, 0.04, 0.4) * (1 - _saS(u, 0.66, 0.96)), snap = _saB(u, 0.48, 0.52, 0.62);
+            var P = { ewSaCube: { p: [0, -0.14 * a, 0], rw: [0, 1.2 * a, 0] }, ewSaCore: { s: 1 + a }, ewSaCtl: { p: [0.8 * a, a, 0.8 * a + 0.2 * snap] },
+                ewSaTilt: { rw: [-0.2 * a, 0, 0] } };
+            for (var i = 0; i < 4; i++) P['ewSaRing' + i] = { s: 1 - (0.12 + 0.05 * i) * a + 0.1 * snap };
+            _saFaces(P, 0.02 + 0.05 * snap);
+            return _saLive(P, u);
+        }],
+        /* ⏰ DEADLINE (1.8 s, the hand stops at 0.5): the cube goes round like the hand of a clock, a quarter of a quarter at a
+           tick, four ticks, and stops dead; the thin outer band ticks with it */
+        saDeadline: [1.8, function (u) {
+            var step = 0, i, home = _saS(u, 0.7, 0.96), jolt = 0;
+            for (i = 0; i < 4; i++) { var t0 = 0.08 + i * 0.105; step += _saS(u, t0, t0 + 0.03); jolt += _saB(u, t0, t0 + 0.02, t0 + 0.07); }
+            var stop = _saB(u, 0.48, 0.52, 0.66), ang = step * Math.PI / 8 * (1 - home);
+            var P = { ewSaCube: { p: [0, 0.03 * jolt + 0.1 * stop, 0], rw: [0.03 * jolt, -ang, 0] }, ewSaCore: { s: 1 + stop }, ewSaCtl: { p: [0, 0, 0.25 * jolt + stop] },
+                ewSaRing3: { r: [0, -ang * 2, 0], s: 1 + 0.03 * jolt }, ewSaTilt: { rw: [0.04 * jolt, 0, 0] } };
+            _saFaces(P, 0.01 + 0.02 * jolt + 0.06 * stop);
+            return _saLive(P, u);
+        }],
+        /* ⏳ BORROWED TIME (1.7 s, it takes at 0.5): the plates open like a hand and the core swells with what comes in, then shut */
+        saBorrow: [1.7, function (u) {
+            var open = _saS(u, 0.06, 0.4) * (1 - _saS(u, 0.72, 0.9)), take = _saS(u, 0.46, 0.56) * (1 - _saS(u, 0.74, 0.95)), shut = _saB(u, 0.86, 0.9, 0.97);
+            var P = { ewSaCube: { p: [0, 0.14 * open, 0], rw: [0.08 * open, -0.4 * open, 0] }, ewSaCore: { s: 1 + 1.1 * open + 1.3 * take, r: [u * 9, u * 13, 0] },
+                ewSaCtl: { p: [0.2 * open, -0.3 * open, 0.5 * open + 0.5 * take] } };
+            _saFaces(P, 0.3 * open - 0.015 * shut, { NY: 0.12 * open });
+            return _saLive(P, u, { janus: 0.03 * open });
+        }],
+        /* 🌘 TOTAL ECLIPSE (2.8 s, the dark falls at 0.54): he rises, the disk swings up on edge behind him into a burning halo, the
+           plates open as wide as they go on the blazing core, and on the beat everything shuts at once */
+        saEclipse: [2.8, function (u) {
+            var up = _saS(u, 0.04, 0.4) * (1 - _saS(u, 0.78, 0.98)), open = _saS(u, 0.16, 0.46) * (1 - _saS(u, 0.52, 0.56)), shut = _saB(u, 0.53, 0.56, 0.66);
+            var halo = _saS(u, 0.08, 0.42) * (1 - _saS(u, 0.72, 0.96)), pw = _saS(u, 0.1, 0.5) * (1 - _saS(u, 0.74, 0.95));
+            var P = { ewSaAll: { p: [0, 0.75 * up, 0] }, ewSaCube: { p: [0, 0.04 * shut, 0], rw: [0, 0.785 * halo, 0] }, ewSaCore: { s: 1 + 2.2 * open, r: [u * 14, u * 20, 0] },
+                ewSaTilt: { rw: [-1.15 * halo, 0, -0.1 * halo] }, ewSaCtl: { p: [0.5 * pw, pw, pw] } };
+            for (var i = 0; i < 4; i++) P['ewSaRing' + i] = { s: 1 + 0.08 * i * halo + 0.06 * shut };
+            _saFaces(P, 0.4 * open - 0.02 * shut);
+            return _saLive(P, u, { janus: 0.05 * pw });
+        }],
+        /* 💫 RINGS OF SATURN (2.6 s, they run out at 0.5): the disk lies down flat and spins up, then band after band runs out across
+           the board and comes home (the effect draws them where they go) */
+        saRings: [2.6, function (u) {
+            var flat = _saS(u, 0.04, 0.32) * (1 - _saS(u, 0.82, 0.98)), pw = _saS(u, 0.1, 0.48) * (1 - _saS(u, 0.74, 0.95)), jolt = _saB(u, 0.49, 0.52, 0.62);
+            var P = { ewSaCube: { p: [0, 0.2 * flat + 0.06 * jolt, 0], rw: [0, 2.4 * _saS(u, 0.1, 0.8), 0] }, ewSaCore: { s: 1 + pw },
+                ewSaTilt: { rw: [-0.35 * flat, 0, -0.13 * flat], p: [0, -0.5 * flat, 0] }, ewSaCtl: { p: [0.6 * pw, pw, pw] } };
+            for (var i = 0; i < 4; i++) { var o = _saB(u, 0.48 + i * 0.03, 0.56 + i * 0.03, 0.8 + i * 0.03); P['ewSaRing' + i] = { s: 1 + (1.5 + 0.3 * i) * o }; }
+            _saFaces(P, 0.02 + 0.06 * jolt);
+            return _saLive(P, u);
+        }]
+    };
+    function _saBuild(root) {
+        var all = root.getObjectByName('ewSaAll'); if (!all || !root.getObjectByName('ewSaCube') || !root.getObjectByName('ewSaRings')) return null;
+        if (!root.getObjectByName('ewSaCtl')) { var ctl = new THREE.Object3D(); ctl.name = 'ewSaCtl'; all.add(ctl); }
+        ['ewSaRing0', 'ewSaRing1', 'ewSaRing2', 'ewSaRing3', 'ewSaEdges', 'ewSaCore'].forEach(function (n) { var o = root.getObjectByName(n); if (o && o.isMesh) { o.userData.ewNoOutline = true; o.castShadow = false; } });
+        var R = { n: {} };
+        _SA_NODES.forEach(function (n) { var o = root.getObjectByName(n); if (o) R.n[n] = { p: o.position.clone(), q: o.quaternion.clone(), s: o.scale.clone() }; });
+        var clips = {};
+        Object.keys(_SA_POSES).forEach(function (slot) { var p = _SA_POSES[slot]; clips[slot] = _abClip(slot, p[0], p[1], R); });
+        clips.run = clips.walk; clips.attack = clips.castMelee; clips.castMagic = clips.cast; clips.castAOE = clips.cast;
+        clips.castRanged = clips.saNotice; clips.castHeal = clips.castSupport; clips.castUltimate = clips.saEclipse;
+        return clips;
+    }
+    /* THE SKY ROUND HIM, after the mixer (the board's unit loop, only a `saturnCube` rig). No scene walk: his own parts, found once. */
+    var _saLifts = {};
+    var _saQ = new THREE.Quaternion(), _saAxY = new THREE.Vector3(0, 1, 0), _saV = new THREE.Vector3();
+    function _saLight(o, hex, map) {   // an unlit material of this unit's own for a glowing part
+        if (!o || !o.isMesh) return null;
+        var mt = new THREE.MeshBasicMaterial({ color: hex, map: map || null, toneMapped: false, fog: false, side: THREE.DoubleSide });
+        mt.userData.ewSaBase = new THREE.Color(hex); o.material = mt; return mt;
+    }
+    function _saTick(entry, uid, dt, now) {
+        var m = entry.model; if (!m) return;
+        var R = entry._ew_sa, i;
+        if (!R) {
+            R = entry._ew_sa = { all: m.getObjectByName('ewSaAll'), cube: m.getObjectByName('ewSaCube'), rings: m.getObjectByName('ewSaRings'), ctl: m.getObjectByName('ewSaCtl'),
+                orb: [], moon: [], live: [], th: 0, thC: 0, sp: 0, pw: 0, n: null };
+            if (!R.all || !R.rings || !R.ctl) { entry._ew_sa = { dead: true }; return; }
+            R.qR = R.rings.quaternion.clone();
+            for (i = 0; i < 5; i++) {
+                var nm = _SA_MOONS[i], ob = m.getObjectByName('ewSaOrb' + nm), mo = m.getObjectByName(nm === 'Janus' ? 'ewSaJanus' : 'ewSaMoon' + nm);
+                R.orb.push(ob ? { o: ob, q: ob.quaternion.clone() } : null); R.moon.push(mo || null); R.live.push(1);
+            }
+            /* his lights are their own (the unit pipeline's lit materials left the disk dark: 11-28 probe): the edge lines, the core and
+               the disk are drawn unlit, the disk from its own sheet (its alpha is the gaps between the bands) */
+            R.mE = _saLight(m.getObjectByName('ewSaEdges'), 0x8c61ff, null); R.mC = _saLight(m.getObjectByName('ewSaCore'), 0x9959ff, null);
+            var r0 = m.getObjectByName('ewSaRing0'), dm = r0 && r0.isMesh && r0.material ? (r0.material.map || r0.material.emissiveMap) : null;
+            R.mD = _saLight(r0, 0xffffff, dm);
+            if (R.mD) { R.mD.transparent = true; R.mD.depthWrite = false; }
+            for (i = 1; i < 4; i++) { var rb = m.getObjectByName('ewSaRing' + i); if (rb && rb.isMesh && R.mD) rb.material = R.mD; }
+        }
+        if (R.dead) return;
+        var d = Math.min(0.1, dt || 0.016), cp = R.ctl.position, u = _findUnit(uid), dying = _deathTweens.has(uid) || !!(u && (u.dead || u._dying));
+        /* THE HARVEST: the whole of him goes up and holds (ThreeRenderer.saLift) */
+        var lf = _saLifts[uid], lift = 0, lpw = 0;
+        if (lf) {
+            if (lf.t0 == null) lf.t0 = now;
+            var le = now - lf.t0;
+            if (le >= lf.ms) delete _saLifts[uid];
+            else { var lk = _vrS(le, 0, Math.min(1400, lf.ms * 0.3)) * (1 - _vrS(le, lf.ms - Math.min(900, lf.ms * 0.2), lf.ms)); lift = lf.h * lk; lpw = lk; }
+        }
+        if (lift) { m.updateWorldMatrix(true, false); m.getWorldScale(_saV); R.all.position.y += lift / Math.max(1e-4, _saV.y); }
+        /* the moons go round, the disk turns */
+        R.th += d * 0.24 * (1 + 6 * Math.max(0, cp.x) + 3 * lpw); R.thC += d * 0.7 * (1 + 6 * Math.max(0, cp.x) + 3 * lpw);
+        R.sp += d * 0.45 * (1 + 9 * Math.max(-1, cp.y) + 6 * lpw);
+        R.rings.quaternion.copy(R.qR).multiply(_saQ.setFromAxisAngle(_saAxY, R.sp));
+        /* FIVE MOONS: how many are left, from his HP (battle.js _saMoons is the rule; this is its picture) */
+        var want = 5;
+        if (u && u.maxHp > 0 && !dying) want = Math.max(0, Math.min(5, Math.ceil(5 * Math.max(0, u.hp) / u.maxHp)));
+        else if (dying && R.n != null) want = R.n;
+        R.n = want;
+        for (i = 0; i < 5; i++) {
+            var O = R.orb[i], M = R.moon[i]; if (!O || !M) continue;
+            O.o.quaternion.copy(O.q).multiply(_saQ.setFromAxisAngle(_saAxY, i === 0 ? R.thC : R.th));
+            var on = i >= 5 - want ? 1 : 0;
+            R.live[i] += (on - R.live[i]) * Math.min(1, d * (on ? 2.2 : 1.6));
+            var a = R.live[i];
+            if (a < 0.995) { var g = 1 - a; M.position.z += 3.4 * g; M.position.y += 0.9 * g - 2.6 * g * g; M.scale.multiplyScalar(Math.max(0.001, Math.min(1, a * 2.2))); }
+            if (i < 4) M.quaternion.multiply(_saQ.setFromAxisAngle(_saAxY, now / (2600 + i * 900)));
+        }
+        /* the glow: the edges and the core by `power`, the disk a little */
+        var pwT = Math.max(-1, Math.min(1, cp.z)) + lpw; if (dying) pwT = Math.min(pwT, -0.6);
+        R.pw += (pwT - R.pw) * Math.min(1, d * 8);
+        var fl = 1 + 0.12 * Math.sin(now / 210), kE = Math.max(0, 1 + 2.6 * R.pw) * fl, kD = Math.max(0, 1 + 0.9 * R.pw);
+        if (R.mE) R.mE.color.copy(R.mE.userData.ewSaBase).multiplyScalar(Math.min(2.2, 0.55 + 0.45 * kE));
+        if (R.mC) R.mC.color.copy(R.mC.userData.ewSaBase).multiplyScalar(Math.min(2.2, 0.55 + 0.45 * kE));
+        if (R.mD) R.mD.color.copy(R.mD.userData.ewSaBase).multiplyScalar(Math.min(1.8, kD * (1 + 0.05 * Math.sin(now / 330))));
+    }
     /* 🥜 THE NUTCRACKER'S JAW (same day): the Meshy rig plays the library like any unit; its jaw (a mesh skinned to the added bone
        ewJaw, project files character-concepts/jaw.py; rotation about its own x > 0 opens it) is set here after the clip, from
        the unit loop, only for a def with `jawBone`: it clacks through a cast or an attack, snaps on a hit, hangs open in death,
@@ -23015,7 +23284,9 @@ const ThreeRenderer = (function () {
         /* 🕷 THE VOIDWEAVER (above, _vwBuild): head-chest, abdomen, fangs, feelers and eight legs of three joints that reach for the floor */
         voidweaver: function (root) { return _vwBuild(root); },
         /* 🚪 THE GOD OF DOORS (above, _jnBuild): archway legs, the door body and its leaves, two key arms, two heads, the halo, the ring of tiny doors */
-        doorGod: function (root) { return _jnBuild(root); }
+        doorGod: function (root) { return _jnBuild(root); },
+        /* 🪐 SATURN (above, _saBuild): the cube's six plates, the disk's four bands, five moons */
+        saturnCube: function (root) { return _saBuild(root); }
     };
     _PROC_RIGS.unicornWings.deps = [UNI_WING_URL, UNI_HORN_URL];
     /* ♟ THE CHESS PIECE: one hinge, the same moves, for each of the six looks (sprites.js CHESS_PIECE_3D) */
@@ -25884,6 +26155,7 @@ const ThreeRenderer = (function () {
             if (entry._ew_oriRace !== false) _oriWatch(entry, uid);   // 🕊 THE ORIGAMI IN A FIGHT: a held shape met from the state alone
             if (entry.modelDef && entry.modelDef.procRig === 'deepFish') _dfGlowTick(entry, now);   // 🐟 THE DEEP SEA FISH: the lure jellyfish gives light
             if (entry.modelDef && entry.modelDef.procRig === 'doorGod') _jnTick(entry, uid, dt, now);   // 🚪 THE GOD OF DOORS: the face that leads (heads, leaves, portal)
+            if (entry.modelDef && entry.modelDef.procRig === 'saturnCube') _saTick(entry, uid, dt, now);   // 🪐 SATURN: the moons, the disk, the glow, Five Moons
             if (entry.modelDef && entry.modelDef.procRig === 'brainBody') _bbLidTick(entry);   // 🧠 THE FLOATING BRAIN: the lids draw over the ball
             if (entry.modelDef && entry.modelDef.jawBone) _jawTick(entry, uid, now);   // 🥜 THE NUTCRACKER'S JAW: clacks after the clip   // 🫀 THE ABOMINATION: the limbs it has, the cage away
             if (entry.modelDef && entry.modelDef.breakable) _bkTick(entry, uid, now);   // 🦴🪨 THE BREAKABLE BODIES: the pieces after the clip
@@ -117072,6 +117344,10 @@ const ThreeRenderer = (function () {
         dfPose: function (slot, dur, pose) { if (slot && typeof pose === 'function') _DF_POSES[slot] = [+dur || 1, pose]; return true; },
         dgGate: function (uid, closed, ms) { _jnHolds[uid] = { f: closed ? 1 : 0, ms: +ms || 1200, until: null }; return true; },   // 🚪 THE GOD OF DOORS: hold a face (0 = the Open one, the leaves wide; 1 = the Closed one, the leaves shut) for ms
         dgPose: function (slot, dur, pose) { if (slot && typeof pose === 'function') _JN_POSES[slot] = [+dur || 1, pose]; return true; },   // 🚪 THE GOD OF DOORS: a spell's own clip
+        saPose: function (slot, dur, pose) { if (slot && typeof pose === 'function') _SA_POSES[slot] = [+dur || 1, pose]; return true; },   // 🪐 SATURN: a spell's own clip
+        saLift: function (uid, ms, metres) { _saLifts[uid] = { ms: +ms || 3000, h: +metres || 0, t0: null }; return true; },   // 🪐 SATURN: the whole of him up into the sky and held there (THE HARVEST); metres = world units
+        saInfo: function (uid) { try { var e = _getUnitEntry(uid), out = []; e.model.traverse(function (o) { if (o.isMesh && /Ring0|Edges/.test(o.name)) { var m = o.material, v = new THREE.Vector3(), sc = new THREE.Vector3(); o.getWorldPosition(v); o.getWorldScale(sc); out.push([o.name, o.visible, m.type, m.transparent, m.opacity, m.alphaTest, !!m.map, !!m.emissiveMap, m.emissiveIntensity, m.side, m.depthWrite, o.renderOrder, o.frustumCulled, sc.x.toFixed(2), v.y.toFixed(1), o.parent.visible, o.layers.mask].join(',')); } }); return out.join(' | '); } catch (e2) { return 'err ' + e2.message; } },   // the probe's read of his glowing parts
+        saCubeAt: function (uid) { try { var e = _getUnitEntry(uid), c = e && e.model && e.model.getObjectByName('ewSaCube'); if (!c) return null; var v = new THREE.Vector3(); c.getWorldPosition(v); var sc = new THREE.Vector3(); c.getWorldScale(sc); return { x: v.x, y: v.y, z: v.z, half: 0.9 * sc.y }; } catch (e2) { return null; } },   // 🪐 SATURN: the cube's centre in the world and half its side
         vwPose: function (slot, dur, pose) { if (slot && typeof pose === 'function') _VW_POSES[slot] = [+dur || 1, pose]; return true; },   // 🕷 THE VOIDWEAVER: a spell's own clip
         /* 🥜 THE NUTCRACKER'S JAW: hold unit uid's jaw open (0 … 1) for ms, over whatever its clip does */
         /* 🕊 THE ORIGAMI IN A FIGHT: fold unit uid into a shape, its blow, the fortune's flap, Seven Folds on a victim (see the block) */
