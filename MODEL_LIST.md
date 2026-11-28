@@ -25,8 +25,8 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1374 |
-| Meshy AI, reworked by Claude | no | 22 |
+| Meshy AI | no | 1380 |
+| Meshy AI, reworked by Claude | no | 23 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 107 |
 | Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 14 |
@@ -338,6 +338,7 @@ Every race in the game. "creator look also baked" = a character-creator build of
 | MAL6_Sniper | `Assets/characters/animations/MAL6_Sniper.glb` | Meshy AI, reworked by Claude | Meshy's animation library (dances, gestures, cheers) pulled through the Meshy API on the male sniper's rig (2026-11-24, THE MESHY CASTS), packed by Claude (build-mal.py) |
 | MAL7_Sniper | `Assets/characters/animations/MAL7_Sniper.glb` | Meshy AI, reworked by Claude | Meshy's animation library (dances, gestures, cheers) pulled through the Meshy API on the male sniper's rig (2026-11-24, THE MESHY CASTS), packed by Claude (build-mal.py) |
 | MAL8_Sniper | `Assets/characters/animations/MAL8_Sniper.glb` | Meshy AI, reworked by Claude | Meshy's animation library (dances, gestures, cheers) pulled through the Meshy API on the male sniper's rig (2026-11-24, THE MESHY CASTS), packed by Claude (build-mal.py) |
+| MAL9_Sniper | `Assets/characters/animations/MAL9_Sniper.glb` | Meshy AI, reworked by Claude | Meshy's 20 animations exported from the male sniper, consolidated by Claude (build_mal2.js) |
 | MOC1_CMU | `Assets/characters/animations/MOC1_CMU.glb` | Motion capture (real actors), cut into loops by Claude | CMU Graphics Lab Motion Capture Database (mocap.cs.cmu.edu, BVH by B. Hahne), in-place loops by bake-mocap.py |
 | MOC2_100STYLE | `Assets/characters/animations/MOC2_100STYLE.glb` | Motion capture (real actors), cut into loops by Claude | The 100STYLE Dataset (Ian Mason, CC BY 4.0), converted by mocap-100style.py, in-place loops by bake-mocap.py |
 | UAL1_Standard | `Assets/characters/animations/UAL1_Standard.glb` | Asset pack | Universal Animation Library · Quaternius · CC0 |
@@ -3546,6 +3547,23 @@ These rows draw mondo's car pack (GGBot low-poly cars, Assets/vehicles/, `_CAR_P
 | sniper | `Assets/fx/spell_props/Meshy_AI_sniper_rifle_realist_0725070547_texture.glb` | Meshy AI | Meshy AI (mondo) |
 | spear | `Assets/fx/spell_props/spear/Spear.fbx` | Asset pack (author not recorded yet) | Spear (mondo's upload, FBX) |
 | staff (held in the hand) | `Assets/world/props/misc/wizard_staff.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concepts approved by mondo, 2026-11-03; held props + worn gear, PR #827) |
+| sv_amp (showbiz and vice spell prop) | `Assets/world/props/meshy/guitar_amp.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API for the Disaster City interiors, Entertainment district second pass (mondo 2026-11-13: "make a list of models needed/wanted but not in the bucket or game, and make meshy versions of them"; concepts project files dc-entertainment/pass2/) |
+| sv_cards (showbiz and vice spell prop) | `Assets/world/props/meshy/spells/ew_sp_cards.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d, textures 1024 px; THE SPELL POLISH, mondo 2026-11-28; originals in project files spell-polish/) |
+| sv_chips (showbiz and vice spell prop) | `Assets/world/props/meshy/spells/ew_sp_chips.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d, textures 1024 px; THE SPELL POLISH, mondo 2026-11-28; originals in project files spell-polish/) |
+| sv_die (showbiz and vice spell prop) | `Assets/world/props/meshy/spells/ew_sp_die.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d, textures 1024 px; THE SPELL POLISH, mondo 2026-11-28; originals in project files spell-polish/) |
+| sv_drums (showbiz and vice spell prop) | `Assets/world/props/meshy/drum_kit.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API for the Disaster City interiors, Entertainment district second pass (mondo 2026-11-13: "make a list of models needed/wanted but not in the bucket or game, and make meshy versions of them"; concepts project files dc-entertainment/pass2/) |
+| sv_floppy (showbiz and vice spell prop) | `Assets/world/packs/pizzadoggy_psx_mega_pack/items_and_weapons/floppy_disc_1.glb` | Asset pack | PSX Mega Pack · Pizza Doggy · Pizza Doggy licence, NOT CC0 (no AI use of the assets, no redistributing them as standalone files) |
+| sv_heart (showbiz and vice spell prop) | `Assets/world/props/internet_icons/icon_heart.glb` | Built by Claude in code (a bake tool writes the file) | THE INTERNET ICONS: a flat icon traced + extruded in code by Claude (cv2 + trimesh); icons from the SunGraphica Minimal Game Icons pack (envelope, speech bubble, folder, heart, like; credit SunGraphica) and Phosphor Icons (pointer, document, picture, bell; MIT) |
+| sv_mirrorball (showbiz and vice spell prop) | `Assets/world/props/meshy/mirror_ball.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API for the Disaster City interiors, Entertainment district second pass (mondo 2026-11-13: "make a list of models needed/wanted but not in the bucket or game, and make meshy versions of them"; concepts project files dc-entertainment/pass2/) |
+| sv_monitor (showbiz and vice spell prop) | `Assets/world/packs/pizzadoggy_psx_mega_pack/electronics_and_misc/pc_monitor_mp_1.glb` | Asset pack | PSX Mega Pack · Pizza Doggy · Pizza Doggy licence, NOT CC0 (no AI use of the assets, no redistributing them as standalone files) |
+| sv_pa (showbiz and vice spell prop) | `Assets/world/props/meshy/pa_speaker.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API for the Disaster City interiors, Entertainment district second pass (mondo 2026-11-13: "make a list of models needed/wanted but not in the bucket or game, and make meshy versions of them"; concepts project files dc-entertainment/pass2/) |
+| sv_padlock (showbiz and vice spell prop) | `Assets/world/packs/pizzadoggy_psx_mega_pack/small_props/padlock_1.glb` | Asset pack | PSX Mega Pack · Pizza Doggy · Pizza Doggy licence, NOT CC0 (no AI use of the assets, no redistributing them as standalone files) |
+| sv_piano (showbiz and vice spell prop) | `Assets/world/props/meshy_decor/piano.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concepts approved by mondo, 2026-11-03) |
+| sv_router (showbiz and vice spell prop) | `Assets/world/props/meshy/internet/wifi_router.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5; THE INTERNET MODELS, mondo 2026-11-18; originals in project files internet-models/) |
+| sv_tiara (showbiz and vice spell prop) | `Assets/world/props/meshy/spells/ew_sp_tiara.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d, textures 1024 px; THE SPELL POLISH, mondo 2026-11-28; originals in project files spell-polish/) |
+| sv_turntable (showbiz and vice spell prop) | `Assets/world/props/meshy/spells/ew_sp_turntable.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d, textures 1024 px; THE SPELL POLISH, mondo 2026-11-28; originals in project files spell-polish/) |
+| sv_wand (showbiz and vice spell prop) | `Assets/world/props/misc/magic_wand.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concepts approved by mondo, 2026-11-03; held props + worn gear, PR #827) |
+| sv_wheel (showbiz and vice spell prop) | `Assets/world/props/meshy/spells/ew_sp_wheel.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d, textures 1024 px; THE SPELL POLISH, mondo 2026-11-28; originals in project files spell-polish/) |
 | sword | `Assets/fx/spell_props/Meshy_AI_master_sword_0713025949_texture.glb` | Meshy AI | Meshy AI (mondo) |
 | syringe | `Assets/world/props/meshy/Meshy_AI_syringe_1027232304_texture.glb` | Meshy AI | Meshy AI (mondo) |
 | tarot | `Assets/fx/spell_props/Meshy_AI_tarot_card_realistic_0725071149_texture.glb` | Meshy AI | Meshy AI (mondo) |

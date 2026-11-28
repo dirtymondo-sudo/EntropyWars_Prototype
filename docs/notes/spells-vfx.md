@@ -5793,3 +5793,50 @@ mondo: "also reference the meshy animation library we have downloaded, and what 
 - Nothing plays them yet: the spell polish threads pick them per spell with `animClip: { name, lib: 13, ts, trim, strikeAt }` (THE 1400 MS CAP applies).
 - RULINGS for every spell polish thread (mondo 11-28): no code-generated sounds; the seven 2D-only races (android, cyclops, demon prince, droid,
   chosen one, super sentai, watcher) are out of the job.
+
+## THE SHOWBIZ AND VICE POLISH (2026-11-28, spell polish thread 3: Gambler, Hacker, Princess, Music Producer, 19 spells)
+mondo: "see which spells only use generic vfx+animations ... and bring them up to par with the rest of the spells with unique animations and
+fleshed out vfx", then "go for it ... dont make any code generated sounds". All 19 were "generic only" in the audit. No rule or number changed.
+- WHERE: three-vfx-effects.js block "THE SHOWBIZ AND VICE POLISH" (right after the Music Producer's first pass). Kill switch
+  `window.EW_NO_SHOWBIZ_VFX = true`. Out of the block: ONE look-only line in battle.js `_diceRollNow` (sends the roll), `animClip` on 13 data.js rows.
+- HOW A LOOK RIDES (use this for any spell, no edit to `fire()`): `_BUG_ON_WINDUP[spellId] = function (sx, sy, p)` draws the travel / the prop
+  on the cast's windup beat (`p.holdMs` = ms to the hit, `p.tx, p.ty`; skipped for a delayed row's mark), `_CHPG_ON_BURST[spellId] = function (p)`
+  draws the hit. Both ride `fire()`, which online.js relays, so the guest draws the same. The row's mapped intents go to a quiet def
+  (`SPELL_MAP[id] = { impact, aoe, aura: 'svQuiet_fx' }`, `pzOwn`): the stage burst is trimmed (`_vcOwn`) and the element default does not draw.
+  A DELAYED row stages no burst: its cast look is the geometry key `<id>:mark` (`_spell3DGeometry['mpBassDrop:mark']`), battle.js fires it.
+- THE PROPS: `_SV_FILES` -> `_WPN_MODELS.sv_*` (so the loading card warms them with every spell prop). `_svProp(key, size, { fit, foot, color })`
+  = an UNLIT clone in its own sheet (a lit Meshy bake reads near black under the battle grade; a basic material draws the same on WebGL and
+  WebGPU), every material its own so the cast fades it. Six NEW Meshy props (R2 `Assets/world/props/meshy/spells/ew_sp_*.glb`, 1024 px, 0.3-1.1 MB;
+  originals + concepts + the tools in project files `spell-polish/thread3/`): chips, cards (a fanned royal flush), die, wheel (spinning wheel),
+  tiara, turntable. 234 credits (9 a concept, 30 a model on `latest`). Already in the game and used by no spell before: wifi router, PSX padlock,
+  floppy disc, PC monitor, magic wand, internet heart icon, drum kit, guitar amp, PA speaker, mirror ball, piano, + the `ins_*` instruments.
+- THE DIE SHOWS THE ROLL: Meshy's die came with wrong faces (four fives, a nine). `_svDieGeom` keeps its rounded shape, cuts its triangles
+  by face normal into six groups with flat UVs, and `_svDieTex(n)` draws the pips; `_svDie(size, face)` rests with `face` up (`D.set(n)`).
+  battle.js sends `fireGeometry('svDice', x, y, 0, { a, b, coin })` (coin 1 heads, 2 tails; relayed) and the windup looks read it as the dice
+  leave the hand (`_svRoll`), so the board never disagrees with the log.
+- THE LOOKS. Gambler: Craps Shot = the two dice thrown on an arc, bounce and rest by the victim on a felt mat; Let It Ride = three chip stacks
+  rise, three dice turn over his palm and line up; Double or Nothing = a drawn gold coin flips high, heads lands on the victim with chips
+  flying, tails comes back on him with a red ring; High Roller = the card fan opens and is thrown, a chip stack slams every square of the 3x3,
+  cards flutter down. Hacker: Ping = router at his side, the floppy packet down the line with its bits behind, the echo ring comes back;
+  Doxx = a monitor with the victim's file, a scan line, a red map pin drops on it; DDoS = a ring of packets comes down at once, every square a
+  red grid, warning signs over the bodies, the router choking over the middle; Crypto Locker = the padlock drops and snaps, a cage of running
+  code, the key flies to the hacker. Princess: Wishing Star = wand up, a gold star falls on a tail of sparkles; True Love's Kiss = the kiss
+  floats to the ally, a heart swells and beats, hearts rise; Spindle Curse = the spinning wheel rises by the victim, its thread drawn to the
+  hand, a red prick, the moon and stars turn over the head; Happily Ever After = the tiara comes down on her in a gold shaft, the ring runs
+  three squares, a small crown for every friend inside, fireworks. Music Producer (the word cards of the first pass are gone; `_svDeck` = the
+  turntable in front of him): Lay It Down = the deck + the laid track's instrument (kit / piano / amp + guitar / violin; read off `unit._song`
+  as it changes, so the guest shows it after its snapshot); Beat Switch = a scratch, two PA speakers pump at the new tempo; Add Chord = the
+  piano + three notes stacked; Melody Style = violin / guitar / harp by the style; Slap Bass = the amp slams down, three low waves run the
+  floor to the victim; Drum Fill = the kit, four stick hits, a crash; Bass Drop = the mirror ball and climbing level bars on the cast, four PA
+  stacks, the ball and a pounding floor when it lands.
+- THE CASTS (all clips no row named before): Craps Shot `baseball_pitching` (8), Double or Nothing `Half_Squat_with_Thumb_Up` (9), Ping
+  `Texting_Walk` (10, pinXZ), Doxx `Phone_Conversation` (13), DDoS `Charged_Spell_Cast_1` (8), Crypto Locker `Neck_Slashing_Gesture` (8), Lay It
+  Down `Hip_Hop_Dance` (9), Beat Switch `Step_Hip_Hop_Dance` (10), Add Chord `Bass_Beats` (10), Melody Style `You_Groove` (10), Slap Bass
+  `FunnyDancing_03` (9), Drum Fill `Boxing_Warmup` (7), Bass Drop `Fast_Lightning` (10). Let It Ride, High Roller and the Princess' four keep
+  their 11-24 Meshy casts. Stick-figure sheets of any clip: `spell-polish/thread3/tools/sticks.js`.
+- No words on cards (THE CLEAN READ). No sound (mondo's ruling).
+
+**THE SPELL POLISH PROBE (11-28):** `MAP=prebuilt_training RACE=<race> GENDER=<g> ACTS=<spell ids> MARKS=150,500,900,1400 SLOW=0.2 FLAGS=NOCINE TAG=<tag> node playtest_spellpolish.js`
+casts each spell for real on a staged board and writes `shots/spellpolish/<TAG>_<spell>_<ms>.png` (marks = ms after the cast on the slowed
+clock) + a `FIRE` line listing every effect beat the cast fired. The Music Producer gets a full song (`PICK=<value>` = the picker's choice).
+`FX=burst:<id>,windup:<id>,geom:<key>` fires a beat alone. A sheet of a run: `python3 spell-polish/thread3/tools/sheet.py shots/spellpolish <tag> out.jpg`.
