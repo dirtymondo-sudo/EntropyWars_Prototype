@@ -69,7 +69,7 @@ const OUT = path.join(REPO, 'shots/menu'); fs.mkdirSync(OUT, { recursive: true }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   const exe = process.env.PW_CHROMIUM || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
-  const browser = await require('./probe-fast.js').launch(chromium, { headless: true, executablePath: fs.existsSync(exe) ? exe : undefined,
+  const browser = await require('./probe-fast.js').launch(chromium, { headless: !process.env.EW_PROBE_HEADFUL, executablePath: fs.existsSync(exe) ? exe : undefined,
     args: ['--use-gl=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist', '--no-sandbox', '--disable-dev-shm-usage', '--proxy-server=direct://', '--proxy-bypass-list=*', '--autoplay-policy=no-user-gesture-required'] });
   const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: 1600, height: 900 } });
   const cache = await installNodeFetchCache(context);
@@ -82,7 +82,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const SCALE = +(process.env.MENU_CINE_SCALE || 6);
   await page.addInitScript((sc) => { window.EW_DISABLE_DOOR_IDENT = true; window.EW_MENU_CINE_SCALE = sc; }, SCALE);
   if (process.env.EW_FLAGS) await page.addInitScript((fl) => { fl.split(',').forEach((k) => { if (k) window[k] = true; }); }, process.env.EW_FLAGS);   // kill switches for a before / after pair (EW_FLAGS=EW_NO_VISTAS)
-  await page.goto('http://localhost:3000/?menubiome=' + biome, { waitUntil: 'commit', timeout: 70000 });
+  await page.goto('http://localhost:3000/?menubiome=' + biome + (process.env.EW_MENU_GPU ? '&ew_gpu=' + process.env.EW_MENU_GPU : ''),   // EW_MENU_GPU=webgpu|webgl2|webgl (real WebGPU pictures: EW_PROBE_GL=webgpu EW_PROBE_HEADFUL=1 xvfb-run -a node playtest_menu.js …)
+    { waitUntil: 'commit', timeout: 70000 });
   { const t0 = Date.now(); let ok = false, last = null;
     while (Date.now() - t0 < 180000) {
       try { last = await page.evaluate(() => [document.readyState, !!window._gameReady, typeof window.enterGameFromTitle, typeof ThreeRenderer, !!(typeof ThreeRenderer !== 'undefined' && ThreeRenderer.menu)]); } catch (e) { last = ['nav']; }
@@ -99,11 +100,17 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     await sleep(1000);
   }
   await sleep(2500);
+  console.log('GPU', JSON.stringify(await page.evaluate(() => [window.EW_GPU_PICK, window.EW_GPU_MODE, window.EW_GPU_WHY, window.EW_GPU_ADAPTER, window.EW_BUILD && window.EW_BUILD.head])));
+  if (process.env.EW_MENU_EVAL) console.log('EVAL', JSON.stringify(await page.evaluate(fs.readFileSync(process.env.EW_MENU_EVAL, 'utf8'))));   // a file of page JS run before the pictures (live tuning)
   console.log('MENU', JSON.stringify(rec), 'after', ((Date.now() - t1) / 1000).toFixed(0), 's');
   const shots = [];
   async function shot(name) { const f = path.join(OUT, `${biome}${tag ? '_' + tag : ''}_${name}.png`); await page.screenshot({ path: f }); shots.push(f); }
   await shot('shut');
   if (process.env.EW_BURST) { for (let bi = 0; bi < +process.env.EW_BURST; bi++) { await sleep(180); await shot('burst' + bi); } }   // a run of stills of the idle menu: diff them to see a flicker
+  /* EW_MENU_VARIANTS=<file.js> (module.exports = [{ name, js }]): live tuning in ONE load: each row's js runs in the page, then a picture desert_<tag>_<name>.png;
+     a row's js may return a value (printed). EW_MENU_NO_BEAT=1 stops before the ENTER beat. */
+  if (process.env.EW_MENU_VARIANTS) { for (const v of require(path.resolve(process.env.EW_MENU_VARIANTS))) { let r = null; try { r = await page.evaluate(v.js); } catch (e) { r = 'ERR ' + String(e && e.message).slice(0, 300); } await sleep(v.settle || 1800); await shot(v.name); if (r !== undefined && r !== null) console.log('VARIANT', v.name, JSON.stringify(r)); } }
+  if (process.env.EW_MENU_NO_BEAT) { console.log('errors:', JSON.stringify(errs.slice(0, 8))); console.log('shots:', shots.join('\n')); await browser.close(); return; }
   await page.evaluate(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
   /* the beat's own clock: shoot at chosen seconds into the cinematic, logging the camera on the way */
   const beatAt = () => page.evaluate((sc) => { const M = ThreeRenderer.menu.dev.rec(); const c = M.camera.position; return { e: M.cine ? (performance.now() - M.cine.t0) / 1000 / sc : -1, cam: [+(c.x / M.U).toFixed(2), +(c.y / M.U).toFixed(2), +(c.z / M.U).toFixed(2)], open: +M.open.toFixed(2), st: ThreeRenderer.menu.state() }; }, SCALE);
