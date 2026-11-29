@@ -19196,8 +19196,17 @@
            the sword connects when the damage does and the gun goes off on
            the draw, not a wind-up later. 0 when unknown (sprite units, the
            Meshy fallback, 2D) — the clip then starts on the beat as before. */
+        /* 🔌 THE STRIKE FROM WHERE SHE HANGS (2026-11-29, the Interface; mondo: "swing the body and slap people with it ... way bigger
+           and wilder ... reach 2"): a race here does not leap to its victim. The strike leap still runs (its relay carries the
+           clip to the guest) with `stay`: no leap, the body stays on its square and the clip does the reaching; leadMs = when
+           the clip's blow lands. */
+        const BASIC_ATTACK_STAYS = { 'interface': { leadMs: 840 } };
         function _attackStrikeLeadMs(unit, tx, ty, kindOverride) {
             if (!_unitAttacksWithClip(unit) || !window.ThreeAnim || typeof ThreeAnim.attackStrikeMs !== 'function') return 0;
+            if (unit && BASIC_ATTACK_STAYS[unit.race] && !kindOverride) {   // the clip starts where the leap would have: its blow lands leadMs in
+                const _sd = Math.max(Math.abs(tx - unit.x), Math.abs(ty - unit.y));
+                return Math.max(0, actionMs(BASIC_ATTACK_STAYS[unit.race].leadMs) - actionMs(260 + 110 * Math.max(0, _sd - 1)));
+            }
             const ms = ThreeAnim.attackStrikeMs(unit, _attackAnimKindFor(unit, tx, ty, kindOverride));
             return ms > 0 ? ms : 0;
         }
@@ -19405,6 +19414,7 @@
             const dTiles = Math.max(Math.abs(tx - unit.x), Math.abs(ty - unit.y));
             const leapMs = opts.leapMs || (260 + 110 * Math.max(0, dTiles - 1));
             const lead = clip ? Math.max(0, opts.strikeLeadMs || 0) : 0;
+            if (clip && unit && BASIC_ATTACK_STAYS[unit.race]) { animateStrikeLeap(unit, tx, ty, { stay: true, clip: true, targetId: opts.targetId != null ? opts.targetId : null }); return leapMs; }   // 🔌 she strikes from where she hangs
             animateStrikeLeap(unit, tx, ty, {
                 leapMs, holdMs: clip ? Math.max(220, lead + 260) : 70, returnMs: clip ? 260 : 220,
                 stopShort: clip ? (dTiles <= 1 ? 0.45 : 0.9) : 0,
@@ -78820,6 +78830,9 @@
         }
 
         function animateStrikeLeap(unit, tx, ty, opts) {
+            /* 🔌 `stay` (BASIC_ATTACK_STAYS, the Interface): no leap at all, the body strikes from its own square; only the clip plays
+               (the flag rides the strike-leap relay, so the guest plays it too) */
+            if (opts && opts.stay) { if (unit && !unit.dead && !_skipVisuals()) triggerAttackAnim(unit, tx, ty); return; }
             // 2026-09-14: `clip: true` = the rigged attack clip swings when
             // the leap ARRIVES beside the victim (relayable as a flag — the
             // guest builds the same callback from it).

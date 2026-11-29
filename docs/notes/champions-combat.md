@@ -7355,3 +7355,12 @@ source: project files `unit-concepts-20261129-transhuman/`.
 - BODY SLAM (11-29, mondo: "for its basic attack can it just swing the body and slap people with it"): the basic attack is melee
   now (RACE_KITS range 1, was a wire lash at reach 3; sprites.js `basicAttackKind: 'melee'`). `_IF_POSES.castMelee`: the cube
   pulls back, then lunges and whips her forward like a flail, legs straight. The probe's `attack` act stands her one square off.
+- BODY SLAM, BIGGER (11-29, mondo: "way bigger and wilder ... the wires are long enough to make her reach 2 at least"): reach 2.
+  `castMelee` (1.35 s): the cube rises and pays the wires out (`up` -2.3 m), swings her out sideways (`sz`) and whirls her twice
+  round itself (`spin`, new on ewIfSwing: -4.5 PI, so she ends pointing straight ahead), then drops and lunges for the blow at
+  about 0.84 s. WHY THE FIRST SWING NEVER SHOWED: a non-shot basic attack is a strike LEAP, and on her rig the leap's 'jump'
+  state held the body in the walk pose and the clip never read. battle.js `BASIC_ATTACK_STAYS` (`interface: { leadMs: 840 }`):
+  `_meleeStrikeAnim` calls `animateStrikeLeap(..., { stay: true })`, which only starts the attack clip; `stay` rides the
+  strike-leap relay (online.js) so the guest plays it. `_attackStrikeLeadMs` gives the lead less the leap's time, so the damage
+  lands on the blow. Probe: act `swing` = the clip alone; `TRACE=3800 PIC=2300,2500,…` = pictures of a real attack with no hold
+  (`ThreeRenderer.ifClipOf` reads the clip). In the cloud the hit text can come a beat before the blow; not checked on his Mac.
