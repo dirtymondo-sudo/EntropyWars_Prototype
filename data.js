@@ -4316,7 +4316,7 @@ const RACE_KITS = {
     'cursed tv': { range: 2 },   // 2026-11-17 THE CURSED TV (mondo approved the kit): the basic attack is a jolt down the power cable, and the cable reaches
     'virus': { range: 2 },   // 2026-11-18 THE VIRUS (mondo approved the kit): the basic attack is a lash of code from its tendrils, and they reach
     'hollow': { range: 3 },   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name): the basic attack is a crystal sliver a finger flicks
-    'interface': { range: 3 },   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit): the basic attack is a loose wire that lashes out (Live Wire)
+    'interface': { range: 1 },   // 2026-11-29 THE INTERFACE: Body Slam, the cube swings her body like a flail into the next square (mondo 11-29: "swing the body and slap people with it"; was a wire lash, reach 3)
     'weatherman': { range: 2 },   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR: the umbrella jab reaches (his); the microphone's feedback whine (hers)
     'centaur': { range: 4 },   // 2026-11-24 THE CENTAUR: the bow
     'cheerleader': { range: 1 },   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD: the basic attack is a high kick

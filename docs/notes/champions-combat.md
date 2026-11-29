@@ -7352,3 +7352,6 @@ source: project files `unit-concepts-20261129-transhuman/`.
 - Finisher `fin_interface` "Upload Complete" borrows the `corruptedSave` staging; its own staging is not built.
 - Probe: `TAG=a SHOTS=2 ZOOM=2.4 FLAGS=__pgTilt=62,__pgDy=-0.6,__keep=1,__noCine=1 ACTS=ifPlug,ifPlug:ally,ifPlug:foe2,idle,ifSurge,ifBalance,ifUpload,hit,death node playtest_interface.js`
   (`__keep` keeps statuses between acts, `:ally` / `:foe2` aim Plug In at a second unit, `state` prints the wired units).
+- BODY SLAM (11-29, mondo: "for its basic attack can it just swing the body and slap people with it"): the basic attack is melee
+  now (RACE_KITS range 1, was a wire lash at reach 3; sprites.js `basicAttackKind: 'melee'`). `_IF_POSES.castMelee`: the cube
+  pulls back, then lunges and whips her forward like a flail, legs straight. The probe's `attack` act stands her one square off.
