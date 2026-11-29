@@ -100757,6 +100757,83 @@ function hqFluidGridDin(g, x, z) {
    (and to the face sharing its flat line), each tied set takes its mean, and the change is feathered over three samples into each
    face. Joined edges ((0,0)-(1,0)-(2,0), (1,0) over (1,1)) are the flat field's own and are left. A void sample (under the lip) is never
    tied. Runs once, at the room's compile. The faces' frames = three-renderer.js _EW_PL_FACES (keep the two the same). */
+/* THE PAINT OF A ROUND WORLD IS READ ON THE BALL (2026-11-29, mondo: "there is still a seam in the planet"). Two things drew straight
+   lines on a world, and both came from reading the painted sheets on the flat net:
+   (1) A sample ON a cut line of the net stands between two faces that are not neighbours on the ball. It was painted once, with the
+       first square of the face east or south of the line, and the face west or north of it wore that too: face (0,1)'s east edge wore
+       (1,1)'s first column, ground from another side of the world, and met its true neighbour in a different sheet. The draw blends
+       paint from sample to sample but never over a cut seam (its corners are copied apart: three-renderer.js _ewPlSplitSeams), so the
+       change stood as a hard straight line along the seam (the Moon: 76 of 576 seam squares, Mars 126, Saturn 190).
+   (2) The sheets are painted by plot and by district: two tones of dust met on dead straight lines 40 to 80 m long, at right angles.
+       From over the Moon they read as the seams of the map it is folded from, wherever they lay.
+   Now every sample of a net reads its sheet AS A POINT OF THE BALL: the point is moved a few metres over the ball by a slow noise that
+   lives on the ball itself (two waves, about 30 m and 11 m, up to 5 m; the same on both sides of every seam), and the sheet is read
+   where it lands, on whatever face that is. The patches keep their place and their size; their edges wander like the edge of a mare
+   and run on unbroken over the seams. A sample on a cut line is read once for each face it serves: `P` holds the east / south face's
+   answer (the face the draw gives that corner to), `paint.seam` (sample * 6 + face -> sheet) the other face's, which the draw puts on
+   that face's copy of the corner. Only between sheets of open ground (dust, sand, cloud, glass): a pad's plate, a road, a crystal rim
+   keep their lines. The faces' frames = three-renderer.js _EW_PL_FACES. Off: window.EW_NO_ROUND_PAINT_WARP. */
+function _hqTRoundPaintWarp(info, room) {
+    const RW = room && room.space && room.space.round, PT = info && info.paint;
+    if (!Array.isArray(RW) || !RW.length || !PT || !PT.P || (typeof window !== 'undefined' && window.EW_NO_ROUND_PAINT_WARP)) return 0;
+    const FA = [[[-1, 0, 0], [0, 0, 1], [0, -1, 0]], [[0, 0, 1], [1, 0, 0], [0, -1, 0]], [[1, 0, 0], [0, 0, -1], [0, -1, 0]],
+                [[0, 0, -1], [-1, 0, 0], [0, -1, 0]], [[0, -1, 0], [1, 0, 0], [0, 0, -1]], [[0, 1, 0], [1, 0, 0], [0, 0, 1]]];
+    const P = PT.P, P0 = P.slice(), nx = info.nx, nz = info.nz, res = info.res, gx0 = info.x0, gz0 = info.z0, seam = new Map();
+    const openRe = /^(moon|mars|desert|cloud|obsidian|ice|storm|dirt|sand|wasteland|rock|ash|snow)/i;
+    const openV = new Uint8Array(PT.pal.length + 1); for (let v = 0; v <= PT.pal.length; v++) openV[v] = openRe.test(String(v ? PT.pal[v - 1] : info.floor)) ? 1 : 0;
+    const hash = (i, j, k, s) => { let h = (Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(k, 1440662683) + Math.imul(s, 362437)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
+    const vn = (x, y, z, s) => { const i = Math.floor(x), j = Math.floor(y), k = Math.floor(z), fx = x - i, fy = y - j, fz = z - k, ux = fx * fx * (3 - 2 * fx), uy = fy * fy * (3 - 2 * fy), uz = fz * fz * (3 - 2 * fz);
+        const l = (a, b, t) => a + (b - a) * t;
+        return l(l(l(hash(i, j, k, s), hash(i + 1, j, k, s), ux), l(hash(i, j + 1, k, s), hash(i + 1, j + 1, k, s), ux), uy),
+                 l(l(hash(i, j, k + 1, s), hash(i + 1, j, k + 1, s), ux), l(hash(i, j + 1, k + 1, s), hash(i + 1, j + 1, k + 1, s), ux), uy), uz) - 0.5; };
+    let moved = 0;
+    RW.forEach((p, pi) => {
+        const L = p.L, R = p.R, n = Math.round(L / res); if (!(n > 4) || Math.abs(n * res - L) > 1e-6 || !(R > 0)) return;
+        const bi = Math.round((p.x0 - gx0) / res), bj = Math.round((p.z0 - gz0) / res);
+        if (Math.abs(bi * res + gx0 - p.x0) > 1e-6 || Math.abs(bj * res + gz0 - p.z0) > 1e-6 || bi < 0 || bj < 0 || bi + 3 * n >= nx || bj + 2 * n >= nz) return;   // (a net off the field's own samples: left as painted)
+        /* a face's own paint at one of its samples: an inner sample's (an edge sample was painted from the square past the line) */
+        const src = (k, li, lj) => { const c = k % 3, r = (k / 3) | 0; return P0[(bj + r * n + Math.max(1, Math.min(n - 1, lj))) * nx + bi + c * n + Math.max(1, Math.min(n - 1, li))]; };
+        /* near a change of sheet (four samples) or a face's edge: the only samples that can read another sheet */
+        const W3 = 3 * n + 1, H2 = 2 * n + 1, near = new Uint8Array(W3 * H2), tmp = new Uint8Array(W3 * H2), RAD = 6;
+        for (let j = 0; j < H2; j++) for (let i = 0; i < W3; i++) {
+            const v = P0[(bj + j) * nx + bi + i]; let e = (i % n) < RAD || (i % n) > n - RAD || (j % n) < RAD || (j % n) > n - RAD;
+            if (!e && i + 1 < W3 && P0[(bj + j) * nx + bi + i + 1] !== v) e = true;
+            if (!e && j + 1 < H2 && P0[(bj + j + 1) * nx + bi + i] !== v) e = true;
+            if (e) tmp[j * W3 + i] = 1;
+        }
+        for (let j = 0; j < H2; j++) for (let i = 0; i < W3; i++) { if (!tmp[j * W3 + i]) continue; for (let d = -RAD; d <= RAD; d++) { const q = i + d; if (q >= 0 && q < W3) near[j * W3 + q] |= 1; } }
+        for (let i = 0; i < W3; i++) for (let j = 0; j < H2; j++) { if (!(near[j * W3 + i] & 1)) continue; for (let d = -RAD; d <= RAD; d++) { const q = j + d; if (q >= 0 && q < H2) near[q * W3 + i] |= 2; } }
+        const read = (k, li, lj) => {
+            const v = src(k, li, lj); if (!openV[v]) return v;
+            const F = FA[k], ta = Math.tan((li / n * 2 - 1) * Math.PI / 4), tb = Math.tan((lj / n * 2 - 1) * Math.PI / 4);
+            let dx = F[0][0] + F[1][0] * ta + F[2][0] * tb, dy = F[0][1] + F[1][1] * ta + F[2][1] * tb, dz = F[0][2] + F[1][2] * ta + F[2][2] * tb; const dl = Math.hypot(dx, dy, dz);
+            dx *= R / dl; dy *= R / dl; dz *= R / dl;
+            const s0 = 17 + pi * 101;
+            const qx = dx + (vn(dx / 30, dy / 30, dz / 30, s0) * 2 + vn(dx / 11, dy / 11, dz / 11, s0 + 1)) * 7.0,
+                  qy = dy + (vn(dx / 30, dy / 30, dz / 30, s0 + 2) * 2 + vn(dx / 11, dy / 11, dz / 11, s0 + 3)) * 7.0,
+                  qz = dz + (vn(dx / 30, dy / 30, dz / 30, s0 + 4) * 2 + vn(dx / 11, dy / 11, dz / 11, s0 + 5)) * 7.0;
+            let best = -Infinity, k2 = 0; for (let f = 0; f < 6; f++) { const nn = FA[f][0], d = qx * nn[0] + qy * nn[1] + qz * nn[2]; if (d > best) { best = d; k2 = f; } }
+            const G = FA[k2], su = (qx * G[1][0] + qy * G[1][1] + qz * G[1][2]) / best, sv = (qx * G[2][0] + qy * G[2][1] + qz * G[2][2]) / best;
+            const w = src(k2, Math.round((Math.atan(su) * 4 / Math.PI + 1) / 2 * n), Math.round((Math.atan(sv) * 4 / Math.PI + 1) / 2 * n));
+            return openV[w] ? w : v;
+        };
+        const cut = (a, b) => !((a === 1 && (b === 0 || b === 2 || b === 4)) || (b === 1 && (a === 0 || a === 2 || a === 4)));
+        for (let j = 0; j < H2; j++) for (let i = 0; i < W3; i++) {
+            if (!near[j * W3 + i]) continue;
+            const node = (bj + j) * nx + bi + i, c1 = Math.min(2, Math.floor(i / n)), r1 = Math.min(1, Math.floor(j / n)), k1 = r1 * 3 + c1;   // the draw's own face for this corner
+            const v1 = read(k1, i - c1 * n, j - r1 * n); if (P[node] !== v1) { P[node] = v1; moved++; }
+            /* the other faces this sample serves, over a cut line */
+            const cs = (i % n === 0 && i > 0 && i < 3 * n) ? [c1, c1 - 1] : [c1], rs = (j % n === 0 && j > 0 && j < 2 * n) ? [r1, r1 - 1] : [r1];
+            if (cs.length + rs.length > 2) for (const c of cs) for (const r of rs) {
+                const k = r * 3 + c; if (k === k1) continue;
+                /* (a corner where a joined face and a cut one meet: each face still gets its own reading, the joined one's is the same point of the ball) */
+                const v = read(k, i - c * n, j - r * n); if (v !== v1 || cut(k, k1)) seam.set(node * 6 + k, v);
+            }
+        }
+    });
+    PT.seam = seam.size ? seam : null;
+    return moved;
+}
 function _hqTRoundStitch(info, room) {
     const RW = room && room.space && room.space.round; if (!RW || !RW.length || !info || !info.H) return 0;
     const FA = [[[-1, 0, 0], [0, 0, 1], [0, -1, 0]], [[0, 0, 1], [1, 0, 0], [0, -1, 0]], [[1, 0, 0], [0, 0, -1], [0, -1, 0]],
@@ -101173,6 +101250,7 @@ function hqTerrainCompile(room, roomId) {
         let any = 0;
         if (pd) for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const v = hqGridPaintAt(pd, x0 + i * res, z0 + j * res); if (v > 0 && v <= pal.length) { P[j * nx + i] = v; any++; } }
         info.paint = { pal, P, n: any };
+        try { _hqTRoundPaintWarp(info, room); } catch (e) { console.warn('[terrain] the round worlds\' paint lines', roomId, e); }
     }
     /* THE ISLAND's WAY OFF (Phase 7): an island part's open water at its box's edge runs on into its sea part — a body that falls
        in there swims away (the crossing), so those cells RETURN (the return guarantee cuts no rescue ramp up the Dutchman's hull) */
@@ -110237,6 +110315,71 @@ function hqFieldSquareFor(roomId) {
     }
     return (+room.fieldSquareM > 0 || best >= (FR.squareMinWalk | 0)) ? want : tile;
 }
+/* ══ THE PIECES OF A ROUND WORLD'S NET (2026-11-29) ══
+   A round world (room.space.round[i]: x0, z0 = the net's north-west corner, L = a face's side, metres) is six faces in three columns and
+   two rows: face k = row * 3 + col. On the ball the top row's three faces are joined left to right and (1,1) is joined under (1,0);
+   every other line between two faces of the net is a CUT SEAM (the ground across it is somewhere else on the ball; the walker is
+   carried over it, three-renderer.js _hqPlanetSeam). A PIECE is a rectangle of the net with no cut seam inside it: the top row, the
+   middle column, or one of the two lone faces (0,1) and (2,1). Anything that must lie on unbroken ground (a fight's board, a landing
+   party's way to you) stays on one piece.
+   hqRoundAt(roomId, x, z) -> { p, k, col, row } | null: the world and the face under a point (metres).
+   hqRoundPieces(p, k) -> [{ x0, z0, x1, z1 }] (metres): the pieces face k belongs to (two for the middle top face).
+   hqRoundSamePiece(roomId, ax, az, bx, bz) -> true when no cut seam lies between the two points (or neither is on a round world). */
+function hqRoundAt(roomId, x, z) {
+    const room = (DOOR_HQ.rooms || {})[roomId], L = room && room.space && room.space.round;
+    if (!Array.isArray(L)) return null;
+    for (const p of L) {
+        if (!(x >= p.x0 && x < p.x0 + 3 * p.L && z >= p.z0 && z < p.z0 + 2 * p.L)) continue;
+        const col = Math.max(0, Math.min(2, Math.floor((x - p.x0) / p.L))), row = Math.max(0, Math.min(1, Math.floor((z - p.z0) / p.L)));
+        return { p, k: row * 3 + col, col, row };
+    }
+    return null;
+}
+function hqRoundPieces(p, k) {
+    const top = { x0: p.x0, z0: p.z0, x1: p.x0 + 3 * p.L, z1: p.z0 + p.L }, mid = { x0: p.x0 + p.L, z0: p.z0, x1: p.x0 + 2 * p.L, z1: p.z0 + 2 * p.L };
+    if (k === 1) return [top, mid];
+    if (k === 0 || k === 2) return [top];
+    if (k === 4) return [mid];
+    const c = k % 3, r = (k / 3) | 0;
+    return [{ x0: p.x0 + c * p.L, z0: p.z0 + r * p.L, x1: p.x0 + (c + 1) * p.L, z1: p.z0 + (r + 1) * p.L }];
+}
+function hqRoundSamePiece(roomId, ax, az, bx, bz) {
+    const a = hqRoundAt(roomId, ax, az), b = hqRoundAt(roomId, bx, bz);
+    if (!a && !b) return true;
+    if (!a || !b || a.p !== b.p) return false;
+    return hqRoundPieces(a.p, a.k).some(q => bx >= q.x0 && bx < q.x1 && bz >= q.z0 && bz < q.z1);
+}
+/* the crop of a fight on a round world: { ax: { o, n }, az: { o, n } } in lattice squares, on the piece of the walker's own face that
+   moves the feet-centred crop least; null off a round world */
+function hqRoundPieceFor(roomId, walker, feet, Lt, MX) {
+    if (!walker || !Lt) return null;
+    const at = hqRoundAt(roomId, +walker.x, +walker.z); if (!at) return null;
+    const C = Lt.C;
+    let best = null;
+    for (const q of hqRoundPieces(at.p, at.k)) {
+        const lx0 = Math.max(0, Math.round((q.x0 - Lt.x0) / C)), lx1 = Math.min(Lt.w, Math.round((q.x1 - Lt.x0) / C));
+        const lz0 = Math.max(0, Math.round((q.z0 - Lt.z0) / C)), lz1 = Math.min(Lt.h, Math.round((q.z1 - Lt.z0) / C));
+        if (lx1 - lx0 < 1 || lz1 - lz0 < 1) continue;
+        /* the middle of the feet that stand on this piece (a body over a cut seam is somewhere else on the ball: it does not pull the board) */
+        let bx0 = Infinity, bx1 = -Infinity, bz0 = Infinity, bz1 = -Infinity;
+        (feet || []).forEach(f => {
+            if (!f || !isFinite(+f.x) || !isFinite(+f.z) || !(+f.x >= q.x0 && +f.x < q.x1 && +f.z >= q.z0 && +f.z < q.z1)) return;
+            const fx = (+f.x - Lt.x0) / C, fz = (+f.z - Lt.z0) / C;
+            bx0 = Math.min(bx0, fx); bx1 = Math.max(bx1, fx); bz0 = Math.min(bz0, fz); bz1 = Math.max(bz1, fz);
+        });
+        if (!isFinite(bx0)) continue;
+        const mx = (bx0 + bx1) / 2, mz = (bz0 + bz1) / 2;
+        const axis = (lo, hi, mid) => {
+            const len = hi - lo;
+            if (len <= MX) return { o: lo, n: len, d: 0 };
+            const want = Math.round(mid - MX / 2), o = Math.max(lo, Math.min(hi - MX, want));
+            return { o, n: MX, d: Math.abs(o - want) };
+        };
+        const ax = axis(lx0, lx1, mx), az = axis(lz0, lz1, mz), cost = ax.d + az.d;
+        if (!best || cost < best.cost) best = { ax: { o: ax.o, n: ax.n }, az: { o: az.o, n: az.n }, cost, piece: q };
+    }
+    return best;
+}
 function hqFieldFrame(roomId, feet) {
     const sq = hqFieldSquareFor(roomId);   // 2× EVERYWHERE: the lattice of the square this room fights on
     const Lt = hqFieldLattice(roomId, true, sq); if (!Lt || !Array.isArray(feet) || !feet.length || !feet[0]) return null;
@@ -110253,7 +110396,15 @@ function hqFieldFrame(roomId, feet) {
         }
         return { o: Math.max(0, Math.min(len - MX, Math.round(mid - MX / 2))), n: MX };
     };
-    const ax = axis(Lt.w, mx), az = axis(Lt.h, my);
+    let ax = axis(Lt.w, mx), az = axis(Lt.h, my);
+    /* THE FIGHT ON ONE PIECE OF A ROUND WORLD (2026-11-29, mondo: "the units popped in on the other side of the seam, while my lone unit
+       was on the other side ... the tile highlights would show up on the complete other side of the planet"): a round world lies in the
+       room as a flat net of six faces, and two faces side by side on the net are not always side by side on the ball (hqRoundPieces).
+       The crop was cut from the room's lattice round the feet whatever lay under it, so near a cut seam half the board was ground
+       from the far side of the world: units seated there, squares lit there. The crop now stays on one piece of the net where the flat
+       ground IS the ball's ground, the piece that moves it least. */
+    const piece = hqRoundPieceFor(roomId, feet[0], feet, Lt, MX);
+    if (piece) { ax = piece.ax; az = piece.az; }
     const R = hqFieldRaster(roomId, ax.o, az.o, ax.n, az.n, { feet: true, cell: sq }); if (!R) return null;
     const W = R.W, H = R.H;
     const cl = (v, n) => Math.max(0, Math.min(n - 1, v));
@@ -117909,7 +118060,7 @@ if (typeof window !== 'undefined') {
     window.CAPTURE_RULES = CAPTURE_RULES; window.captureDoorItemKeys = captureDoorItemKeys; window.captureDoorTier = captureDoorTier; window.captureSealSteps = captureSealSteps; window.captureSealFor = captureSealFor; window.captureDoorHits = captureDoorHits; window.captureXp = captureXp; window.itemStoryOnly = itemStoryOnly; window.hqCapturedRecord = hqCapturedRecord; window.hqUnitCaptured = hqUnitCaptured; window.hqCapturedMark = hqCapturedMark; window.hqCaptureOwned = hqCaptureOwned; window.hqCaptureEnlist = hqCaptureEnlist; window.hqBountyUnion = hqBountyUnion; window.hqCaptureBountyRecord = hqCaptureBountyRecord; window.hqCaptureBountyMark = hqCaptureBountyMark; window.hqCaptureBountySyncPay = hqCaptureBountySyncPay; window.hqCapturedUnlockUnion = hqCapturedUnlockUnion;   // THE ONE-WAY DOOR (CAPTURE_PLAN.md Phase 0)
     /* THE FIELD stage B — the rasteriser on the cave (Phase 9 Delivery 8, 2026-09-16) */
     window.HQ_FIELD_RULES = HQ_FIELD_RULES; window.hqFieldRimBox = hqFieldRimBox; window.hqEncounterRoomLabel = hqEncounterRoomLabel; window.hqFieldDump = hqFieldDump; window.hqFieldRoomOk = hqFieldRoomOk; window.hqFieldTerrainInfo = hqFieldTerrainInfo; window.hqFieldGridOffset = hqFieldGridOffset; window.hqFieldRasterTerrain = hqFieldRasterTerrain; window.hqFieldTerrainStep = hqFieldTerrainStep; window.hqFieldId = hqFieldId; window.hqFieldParse = hqFieldParse; window.hqFieldRaster = hqFieldRaster; window.hqFieldReach = hqFieldReach;
-    window.hqFieldWindow = hqFieldWindow; window.hqFieldFrame = hqFieldFrame; window.hqFieldBuild = hqFieldBuild; window.hqFieldFixedCells = hqFieldFixedCells; window.hqFieldFixedAt = hqFieldFixedAt; window.hqFieldLayout = hqFieldLayout; window.hqFieldRegister = hqFieldRegister;
+    window.hqFieldWindow = hqFieldWindow; window.hqFieldFrame = hqFieldFrame; window.hqRoundAt = hqRoundAt; window.hqRoundPieces = hqRoundPieces; window.hqRoundSamePiece = hqRoundSamePiece; window.hqFieldBuild = hqFieldBuild; window.hqFieldFixedCells = hqFieldFixedCells; window.hqFieldFixedAt = hqFieldFixedAt; window.hqFieldLayout = hqFieldLayout; window.hqFieldRegister = hqFieldRegister;
     window.hqFieldTierOf = hqFieldTierOf; window.hqFieldGroundOn = hqFieldGroundOn; window.hqFieldBedFor = hqFieldBedFor; window.hqFieldStrataOn = hqFieldStrataOn; window.hqFieldBoxInfo = hqFieldBoxInfo; window.hqFieldGallery = hqFieldGallery; window.hqFieldLattice = hqFieldLattice; window.hqFieldBoxStep = hqFieldBoxStep; window.hqFieldBoxTile = hqFieldBoxTile; window.hqFieldNearestWalk = hqFieldNearestWalk;
     /* SKATEBOARDING (HQ plan 9.8 stage 1, 2026-09-15) */
     window.HQ_SKATE_RULES = HQ_SKATE_RULES; window.HQ_LIGHT_RULES = HQ_LIGHT_RULES; window.HQ_POLISH_PREFS = HQ_POLISH_PREFS; window.hqPolishGet = hqPolishGet; window.hqPolishSet = hqPolishSet; window.hqPolishAll = hqPolishAll; window.hqPolishReset = hqPolishReset; window.hqPolishRow = hqPolishRow; window.HQ_ATMOS_SITES = HQ_ATMOS_SITES; window.HQ_DECAL_RULES = HQ_DECAL_RULES; window.HQ_SAFETY_SIGNS = HQ_SAFETY_SIGNS; window.hqRoomAtmos = hqRoomAtmos; window.hqRoomArrival = hqRoomArrival; window.HQ_KICKABLE = HQ_KICKABLE; window.hqPropKickable = hqPropKickable; window.hqRoomFogHalfAt = hqRoomFogHalfAt; window.hqSkateStatus = hqSkateStatus; window.hqSkateRecord = hqSkateRecord; window.hqSkateBank = hqSkateBank; window.hqSkateScore = hqSkateScore; window.hqSkateIssueFree = hqSkateIssueFree;

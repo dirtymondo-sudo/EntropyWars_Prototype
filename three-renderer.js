@@ -3146,7 +3146,7 @@ const ThreeRenderer = (function () {
                 '\tif ( ! useO && ( rx < - e || rx > 3.0 * L + e || rz < - e || rz > 2.0 * L + e ) ) return res;\n' +
                 '\tfloat fx = useO ? ox : rx, fz = useO ? oz : rz;\n' +
                 '\tfloat col = clamp( floor( fx / L ), 0.0, 2.0 ), row = clamp( floor( fz / L ), 0.0, 1.0 ), k = row * 3.0 + col;\n' +
-                '\tfloat a = clamp( ( rx - col * L ) / L * 2.0 - 1.0, -1.6, 1.6 ), b = clamp( ( rz - row * L ) / L * 2.0 - 1.0, -1.6, 1.6 );\n' +
+                '\tfloat a = clamp( ( ( rx - col * L ) / L * 2.0 - 1.0 ) * 1.0003, -1.6, 1.6 ), b = clamp( ( ( rz - row * L ) / L * 2.0 - 1.0 ) * 1.0003, -1.6, 1.6 );\n' +   /* (2026-11-29) NO HAIR OF SPACE ALONG A SEAM: a corner on a cut seam is copied for each face and nudged a hair into it (_ewPlSplitSeams), so two faces met with a gap a few millimetres wide: a dotted black line of space along the seam. A face now runs 0.03 % past its own edge, so the two lap by a hair instead (the same ground at the same height: nothing to see). */
                 '\tvec3 dir = normalize( ' + pick(0) + ' + ' + pick(1) + ' * tan( a * 0.78539816 ) + ' + pick(2) + ' * tan( b * 0.78539816 ) );\n' +
                 '\treturn c.xyz + dir * max( g.w + w.y, g.w * 0.3 );\n}\n' +
                 'vec3 ewPlBend( vec3 w, vec3 o ) {\n#ifdef EW_PL_NOBEND\n\treturn w;\n#endif\n\tif ( ewPlOn.x < 0.5 || ( ewPlS.w > 0.0 && distance( o, ewPlS.xyz ) < ewPlS.w ) ) return w;\n\tvec3 res = w;\n' +
@@ -101358,7 +101358,7 @@ const ThreeRenderer = (function () {
             var ct = glowTex(0.02, true);
             if (ct) [[0x23357a, 0.34, 0.0], [0x4a2a72, 0.3, 1.9], [0x1d4c5c, 0.26, 3.6], [0x2a2f78, 0.3, 5.0]].forEach(function (c4) {
                 var a = c4[2], d = new THREE.Vector3(Math.cos(a), 0, Math.sin(a)); d.addScaledVector(bandN, -d.dot(bandN)).normalize();
-                var cs = glow(ct, c4[0], 900 * c4[1] * 2.4, 0.2); cs.material.depthTest = false; cs.material.fog = false; cs.position.copy(d.multiplyScalar(D)); cs.renderOrder = -49; cs.scale.set(D * c4[1] * 2.4, D * c4[1] * 1.3, 1); ST.add(cs); });
+                var cs = glow(ct, c4[0], 900 * c4[1] * 2.4, 0.2); cs.material.depthTest = false; cs.material.fog = false; if (cs.material.color) cs.material.color.multiplyScalar(cs.material.opacity); cs.material.opacity = 1; cs.material.transparent = false;   /* (2026-11-29) THE SKY IS BEHIND THE GROUND: a see-through piece is drawn after the solid ones, and with no depth test these clouds were painted OVER the world you stand on (a pale band across the Moon in a fight). Not see-through = drawn first with the stars (renderOrder under 0), still added to what is behind. */ cs.position.copy(d.multiplyScalar(D)); cs.renderOrder = -49; cs.scale.set(D * c4[1] * 2.4, D * c4[1] * 1.3, 1); ST.add(cs); });
         })();
         /* THE ROCKS: one field between the inner worlds and Saturn (`sp.rocks`, or this default). Three shapes, their daylight baked like the
            balls' (so no rock is turned: its lit side faces the Sun), each a real ball for the hull (H._spaceRocks, _hqShipHullFree). */
@@ -101499,7 +101499,7 @@ const ThreeRenderer = (function () {
             for (var k = 0; k < 16; k++) {
                 var a = k / 16 * Math.PI * 2 + K.rnd() * 0.2, p = e1.clone().multiplyScalar(Math.cos(a)).addScaledVector(e2, Math.sin(a)).normalize(), t = new THREE.Vector3().crossVectors(bandN, p).normalize();
                 var nrm = p.clone().negate(), b = new THREE.Vector3().crossVectors(nrm, t);
-                var plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: mwT, color: COLS[k % COLS.length], transparent: true, opacity: 0.32 + K.rnd() * 0.22, depthTest: false, depthWrite: false, blending: ADD, side: THREE.DoubleSide, fog: false }));
+                var plane = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: mwT, color: COLS[k % COLS.length], transparent: false, opacity: 0.32 + K.rnd() * 0.22, depthTest: false, depthWrite: false, blending: ADD, side: THREE.DoubleSide, fog: false })); plane.material.color.multiplyScalar(plane.material.opacity); plane.material.opacity = 1;   // (2026-11-29: not see-through = drawn before the ground, THE SKY IS BEHIND THE GROUND)
                 plane.geometry._ew_wuvOwner = true; plane.matrixAutoUpdate = false;
                 var w = Dm * (0.62 + K.rnd() * 0.2), hgt = Dm * (0.13 + K.rnd() * 0.07), m4 = new THREE.Matrix4().makeBasis(t.multiplyScalar(w), b.multiplyScalar(hgt), nrm);
                 m4.setPosition(p.multiplyScalar(Dm)); plane.matrix.copy(m4); plane.frustumCulled = false; plane.renderOrder = -49; K.ST.add(plane);
@@ -101888,7 +101888,7 @@ const ThreeRenderer = (function () {
             for (var k = 0; k < n; k++) { var a = k / n * Math.PI * 2, x = x0 + Math.cos(a) * r, z = z0 + Math.sin(a) * r;
                 if (!_hqShipPadOk(best, x, z)) continue;
                 var gy = hqTerrainHeight(_hq.terrain, x, z), sp = [[5.5, 0], [-5.5, 0], [0, 6.5], [0, -6.5]];
-                for (var j = 0; j < sp.length; j++) if (_hqShipPadOk(best, x + sp[j][0], z + sp[j][1]) && Math.abs(hqTerrainHeight(_hq.terrain, x + sp[j][0], z + sp[j][1]) - gy) < 2.5) return { x: x, z: z, gy: gy }; } }
+                for (var j = 0; j < sp.length; j++) if (_ewPlSamePiece(best, x, z, x + sp[j][0], z + sp[j][1]) && _hqShipPadOk(best, x + sp[j][0], z + sp[j][1]) && Math.abs(hqTerrainHeight(_hq.terrain, x + sp[j][0], z + sp[j][1]) - gy) < 2.5) return { x: x, z: z, gy: gy }; } }
         return null;
     }
     /* THE TRACTOR BEAM: the ship is held a second, then dragged down onto the nearest world's ground under it */
@@ -101926,7 +101926,10 @@ const ThreeRenderer = (function () {
         /* its spot: 12 to 20 m from the walker, away from the ship */
         var ax = pl.x - B.pad.x, az = pl.z - B.pad.z, al = Math.hypot(ax, az) || 1, spot = null;
         var r0 = Math.max(13, lk.span * 0.7);
-        for (var r = r0; r <= r0 + 14 && !spot; r += 3.5) for (var k = 0; k < 9 && !spot; k++) { var a = Math.atan2(az / al, ax / al) + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.35, x = pl.x + Math.cos(a) * r, z = pl.z + Math.sin(a) * r; if (_hqShipPadOk(W, x, z)) spot = { x: x, z: z }; }
+        for (var r = r0; r <= r0 + 14 && !spot; r += 3.5) for (var k = 0; k < 9 && !spot; k++) { var a = Math.atan2(az / al, ax / al) + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * 0.35, x = pl.x + Math.cos(a) * r, z = pl.z + Math.sin(a) * r; if (_ewPlSamePiece(W, pl.x, pl.z, x, z) && _hqShipPadOk(W, x, z)) spot = { x: x, z: z }; }
+        /* (2026-11-29) THE CRAFT LANDS ON YOUR PIECE OF THE WORLD: a spot over a cut seam of the net is ground somewhere else on the ball (the
+           craft out of sight, its crew walking in from nowhere); when the ring finds none (the walker hard against a seam) it comes in closer */
+        if (!spot) for (var r2 = r0 - 3.5; r2 >= 5 && !spot; r2 -= 2) for (var k2 = 0; k2 < 16 && !spot; k2++) { var a2 = k2 / 16 * Math.PI * 2, x2 = pl.x + Math.cos(a2) * r2, z2 = pl.z + Math.sin(a2) * r2; if (_ewPlSamePiece(W, pl.x, pl.z, x2, z2) && _hqShipPadOk(W, x2, z2)) spot = { x: x2, z: z2 }; }
         if (!spot) spot = { x: pl.x + ax / al * 10, z: pl.z + az / al * 10 };
         var gy = hqTerrainHeight(ti, spot.x, spot.z);
         if (!lk.crewIsCraft) {   // the landed craft (drawn on the ball: it is a piece on the net, bent by its middle)
@@ -101938,6 +101941,7 @@ const ThreeRenderer = (function () {
         var n = Math.max(1, row.n || 2), stamp = Date.now() % 100000;
         for (var i = 0; i < n; i++) {
             var ca = Math.atan2(pl.z - spot.z, pl.x - spot.x) + (i - (n - 1) / 2) * 0.55, cr = lk.crewIsCraft ? 2 + i * 3 : lk.span * 0.32, cx = spot.x + Math.cos(ca) * cr, cz = spot.z + Math.sin(ca) * cr;
+            if (!_ewPlSamePiece(W, pl.x, pl.z, cx, cz)) { cx = spot.x + (pl.x - spot.x) * (0.25 + 0.12 * i); cz = spot.z + (pl.z - spot.z) * (0.25 + 0.12 * i); }   // (a crew member over a cut seam: on the line to you instead)
             var hasM = typeof getRace3DModel === 'function' && !!getRace3DModel(row.crew, 'male'), g = hasM ? 'male' : 'female';
             try { var ch = _hqSpawnCharacter({ id: 'hq-ufo-' + row.id + '-' + i + '-' + stamp, kind: 'npc', race: row.crew, gender: g, x: cx, z: cz, level: 0, face: (Math.atan2(pl.x - cx, pl.z - cz) * 180 / Math.PI), label: row.label || undefined });
                 if (ch) { ch.group = 'ufo-' + row.id + '-' + stamp; if (row.lvl) ch.lvl = row.lvl; u.crew.push(ch); } } catch (e) { console.warn('[HQ] a UFO crew member', e); }
@@ -102068,6 +102072,15 @@ const ThreeRenderer = (function () {
     }
     function _ewPlFaceAt(p, x, z) { var c = Math.max(0, Math.min(2, Math.floor((x - p.x0) / p.L))), r = Math.max(0, Math.min(1, Math.floor((z - p.z0) / p.L))); return r * 3 + c; }
     function _ewPlInRect(p, x, z) { return x >= p.x0 && x < p.x0 + 3 * p.L && z >= p.z0 && z < p.z0 + 2 * p.L; }
+    /* ONE PIECE OF THE NET (2026-11-29; data.js hqRoundPieces is the rule): two points of a world's net with no CUT seam between them, so the
+       flat ground from one to the other is the ball's own ground: the same face, the top row's three faces, or (1,0) over (1,1). Anything
+       put down beside the walker (a landed craft, its crew, the spot he steps off the ship on) stays on his piece; over a cut seam it
+       would stand somewhere else on the ball. */
+    function _ewPlSamePiece(p, ax, az, bx, bz) {
+        if (!p || !_ewPlInRect(p, ax, az) || !_ewPlInRect(p, bx, bz)) return false;
+        var ka = _ewPlFaceAt(p, ax, az), kb = _ewPlFaceAt(p, bx, bz);
+        return ka === kb || (ka < 3 && kb < 3) || (ka === 1 && kb === 4) || (ka === 4 && kb === 1);
+    }
     /* flat (x, y, z) on face k of planet p → the point on its ball (metres); a, b past ±1 run on over the edge */
     function _ewPlBendFace(p, k, x, y, z) {
         var F = _EW_PL_FACES[k], c = k % 3, r = (k / 3) | 0;
@@ -102126,7 +102139,7 @@ const ThreeRenderer = (function () {
             u.A.value.set(0, 0, 0, 0); u.P.value.set(0, 0, 0, 0); u.M0.value.set(1, 0, 0, 0); u.M1.value.set(0, 1, 0, 0); u.M2.value.set(0, 0, 1, 0);
         }
         /* the flat bounds of a bent piece say nothing about where it is drawn: nothing in the room is left out by the frustum */
-        if (L && H && H.scene && (!H._plCullT || performance.now() - H._plCullT > 500)) { H._plCullT = performance.now(); if (H.sky) { if (H.sky.dome) _ewPlKeepFlat(H.sky.dome); if (H.sky.group) _ewPlKeepFlat(H.sky.group); if (H.sky.landmarks) _ewPlKeepFlat(H.sky.landmarks); }   /* the sky dome (it follows the eye) and the sky's pieces made after its build (16 of 160 on 11-17) stay flat: bent and turned with the ball they drew giant dark panels on the WebGL2 path */ /* (2026-11-20, RULE #1e) only what joined the scene since the last pass is read (THE FRONT DESK); the whole room once, when the desk says so */ var plFn = function (o) { if (o.frustumCulled) o.frustumCulled = false; if (o.isMesh && !o._ewPlSeen) { o._ewPlSeen = true; try { _ewPlSplitSeams(o, L, U); } catch (e) { console.warn('[HQ] the round worlds: a seam split failed', e); } } }, plD = _ewDeskTake(H._plDesk || (H._plDesk = _ewDeskQueue())); if (plD.over) H.scene.traverse(plFn); else for (var plI = 0; plI < plD.list.length; plI++) { var plO = plD.list[plI]; if (plO && plO.traverse) plO.traverse(plFn); } }
+        if (L && H && H.scene && (!H._plCullT || performance.now() - H._plCullT > 500)) { H._plCullT = performance.now(); if (H.sky) { if (H.sky.dome) _ewPlKeepFlat(H.sky.dome); if (H.sky.group) _ewPlKeepFlat(H.sky.group); if (H.sky.landmarks) _ewPlKeepFlat(H.sky.landmarks); }   /* the sky dome (it follows the eye) and the sky's pieces made after its build (16 of 160 on 11-17) stay flat: bent and turned with the ball they drew giant dark panels on the WebGL2 path */ /* (2026-11-20, RULE #1e) only what joined the scene since the last pass is read (THE FRONT DESK); the whole room once, when the desk says so */ var plFn = function (o) { if (o.frustumCulled) o.frustumCulled = false; if (o.isMesh && !o._ewPlSeen) { o._ewPlSeen = true; try { _ewPlSplitSeams(o, L, U, H.terrain); } catch (e) { console.warn('[HQ] the round worlds: a seam split failed', e); } } }, plD = _ewDeskTake(H._plDesk || (H._plDesk = _ewDeskQueue())); if (plD.over) H.scene.traverse(plFn); else for (var plI = 0; plI < plD.list.length; plI++) { var plO = plD.list[plI]; if (plO && plO.traverse) plO.traverse(plFn); } }
     }
     /* a piece drawn as it stands whatever net it hangs over (the sky's bodies): its materials skip the bend (set before their first draw) */
     function _ewPlKeepFlat(obj) {
@@ -102141,7 +102154,24 @@ const ThreeRenderer = (function () {
         for (var i = 0; i < L.length; i++) { var p = L[i]; if (_ewPlInRect(p, x, z)) return i * 6 + _ewPlFaceAt(p, x, z); }
         return -1;
     }
-    function _ewPlSplitSeams(o, L, U) {
+    /* THE PAINT ON A CUT SEAM (2026-11-29; data.js _hqTRoundPaintWarp): a ground corner on a cut line is painted once for each face it
+       serves. The corner itself wears the east / south face's sheet (the field's own `P`); the copy made here for the other face takes
+       that face's (`paint.seam`: sample * 6 + face), so each face meets its true neighbour on the ball in the same sheet. */
+    function _ewPlSeamPaint(g, info, list, U) {
+        var PT = info && info.paint, SM = PT && PT.seam, A = g.attributes.aPaintA, B = g.attributes.aPaintB, C = g.attributes.aPaintC;
+        if (!SM || !A || !B || !C || !list.length) return;
+        var res = info.res, n = 0;
+        for (var r = 0; r < list.length; r++) {
+            var e = list[r], fi = (e[1] - info.x0) / res, fj = (e[2] - info.z0) / res, i = Math.round(fi), j = Math.round(fj);
+            if (Math.abs(fi - i) > 0.02 || Math.abs(fj - j) > 0.02 || i < 0 || j < 0 || i >= info.nx || j >= info.nz) continue;
+            var v = SM.get((j * info.nx + i) * 6 + e[3]); if (v === undefined) continue;
+            var q = e[0] * 3; A.array[q] = A.array[q + 1] = A.array[q + 2] = B.array[q] = B.array[q + 1] = B.array[q + 2] = C.array[q] = C.array[q + 1] = C.array[q + 2] = 0;
+            if (v > 0 && v <= 8) { var w = v - 1; (w < 3 ? A : w < 6 ? B : C).array[q + (w % 3)] = 1; }
+            n++;
+        }
+        if (n) { A.needsUpdate = true; B.needsUpdate = true; C.needsUpdate = true; }
+    }
+    function _ewPlSplitSeams(o, L, U, info) {
         var g = o.geometry, pos = g && g.attributes && g.attributes.position;
         if (!pos || o.isInstancedMesh || o.isBatchedMesh || o.isSkinnedMesh || g._ewPlSplit || g.morphAttributes && Object.keys(g.morphAttributes).length) return;
         o.updateWorldMatrix(true, false);
@@ -102151,7 +102181,7 @@ const ThreeRenderer = (function () {
         if (!hit) return;
         var M = o.matrixWorld, Mi = new THREE.Matrix4().copy(M).invert(), v = new THREE.Vector3(), n = pos.count, W = new Float32Array(n * 3), K = new Int32Array(n);
         for (var q = 0; q < n; q++) { v.fromBufferAttribute(pos, q).applyMatrix4(M); W[q * 3] = v.x / U; W[q * 3 + 1] = v.y / U; W[q * 3 + 2] = v.z / U; K[q] = _ewPlKey(L, W[q * 3], W[q * 3 + 2]); }
-        var idxA = g.index, tri = idxA ? idxA.count : n, add = [], made = {}, idx = idxA ? Array.prototype.slice.call(idxA.array) : null, moved = 0;
+        var idxA = g.index, tri = idxA ? idxA.count : n, add = [], made = {}, idx = idxA ? Array.prototype.slice.call(idxA.array) : null, moved = 0, seamP = [];   // seamP: [vertex, flat x, flat z, face] of every corner given to another face than its own
         var cornerAt = function (t, j) { return idx ? idx[t + j] : t + j; };
         for (var t = 0; t + 2 < tri; t += 3) {
             var a = cornerAt(t, 0), b = cornerAt(t, 1), c = cornerAt(t, 2);
@@ -102162,14 +102192,14 @@ const ThreeRenderer = (function () {
                 var nx = W[vi * 3] + (cx - W[vi * 3]) * 0.003, nz = W[vi * 3 + 2] + (cz - W[vi * 3 + 2]) * 0.003;
                 if (_ewPlKey(L, nx, nz) !== kc) continue;   // a triangle truly across a seam: left as it is
                 var ny = W[vi * 3 + 1] + (cy - W[vi * 3 + 1]) * 0.003;
-                if (!idx) { v.set(nx * U, ny * U, nz * U).applyMatrix4(Mi); pos.setXYZ(vi, v.x, v.y, v.z); moved++; continue; }
+                if (!idx) { seamP.push([vi, W[vi * 3], W[vi * 3 + 2], kc % 6]); v.set(nx * U, ny * U, nz * U).applyMatrix4(Mi); pos.setXYZ(vi, v.x, v.y, v.z); moved++; continue; }
                 var key = vi + ':' + kc, ni = made[key];
-                if (ni == null) { ni = made[key] = n + add.length; add.push([vi, nx, ny, nz]); }
+                if (ni == null) { ni = made[key] = n + add.length; add.push([vi, nx, ny, nz]); seamP.push([ni, W[vi * 3], W[vi * 3 + 2], kc % 6]); }
                 idx[t + j] = ni;
             }
         }
         g._ewPlSplit = true;
-        if (!idx) { if (moved) pos.needsUpdate = true; return; }
+        if (!idx) { if (moved) { pos.needsUpdate = true; _ewPlSeamPaint(g, info, seamP, U); } return; }
         if (!add.length) return;
         var total = n + add.length;
         Object.keys(g.attributes).forEach(function (name) {
@@ -102180,6 +102210,7 @@ const ThreeRenderer = (function () {
             var NA = new THREE.BufferAttribute(arr, sz, A.normalized); g.setAttribute(name, NA);
         });
         g.setIndex(total > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
+        _ewPlSeamPaint(g, info, seamP, U);
     }
     /* THE NODE SIDE: the bend as a node graph (four worlds at most), and the patch that draws every node material through it while a
        room with round worlds is drawn. The renderer's context node is swapped for that draw, so the bent programs are keyed apart
@@ -102194,7 +102225,7 @@ const ThreeRenderer = (function () {
             var inV = rx.greaterThan(e.negate()).and(rx.lessThan(L.mul(3).add(e))).and(rz.greaterThan(e.negate())).and(rz.lessThan(L.mul(2).add(e)));
             var inside = c.w.greaterThan(0.5).and(useO.or(inV)), fx = T.select(useO, ox, rx), fz = T.select(useO, oz, rz);
             var col = T.clamp(T.floor(fx.div(L)), 0, 2), row = T.clamp(T.floor(fz.div(L)), 0, 1), k = row.mul(3).add(col);
-            var a = T.clamp(rx.sub(col.mul(L)).div(L).mul(2).sub(1), -1.6, 1.6), b = T.clamp(rz.sub(row.mul(L)).div(L).mul(2).sub(1), -1.6, 1.6);
+            var a = T.clamp(rx.sub(col.mul(L)).div(L).mul(2).sub(1).mul(1.0003), -1.6, 1.6), b = T.clamp(rz.sub(row.mul(L)).div(L).mul(2).sub(1).mul(1.0003), -1.6, 1.6);   // (x 1.0003: NO HAIR OF SPACE ALONG A SEAM, see the classic twin ewPlOne)
             var dir = T.normalize(pick(0, k).add(pick(1, k).mul(T.tan(a.mul(PI4)))).add(pick(2, k).mul(T.tan(b.mul(PI4)))));
             res = T.select(inside, c.xyz.add(dir.mul(T.max(g.w.add(w.y), g.w.mul(0.3)))), res);
         }
@@ -102308,7 +102339,7 @@ const ThreeRenderer = (function () {
         var sp = R && R.room && R.room.space, L = (sp && sp.round && sp.round.length && R.T && !(typeof window !== 'undefined' && window.EW_NO_ROUND)) ? sp.round : null;
         var was = _ewPl.battleOn; _ewPl.battleOn = !!L;
         if (!L) { if (was || C.on.x) { C.on.x = 0; C.on.y = 0; if (u) u.F.value.set(0, 0, 0, 0); } if (was) _ewPlBattleSpaceOff(); _ewPl.bQ = null; return; }
-        _ewPlPickPatch();
+        _ewPlPickPatch(); _ewPlCullPatch();
         var T = R.T, ts = (typeof CONFIG !== 'undefined' && CONFIG.tileSize) || BASE_TILE, k = ts / T.C, fy = _hqBattleRoomFloorY(R, ts);
         var at = function (x, y, z) { return [(x - T.x0) * k, fy + y * k, (z - T.z0) * k]; };
         C.on.x = 1; C.on.y = 1; if (u) u.F.value.set(1, 0, 0, 0);
@@ -102368,6 +102399,35 @@ const ThreeRenderer = (function () {
             mx -= ex; my -= ey;
         }
         return best;
+    }
+    /* THE CULL ON A BALL (2026-11-29, mondo: "for one of my units they appeared alone but when i rotated the camera around them then the rest
+       of the units showed up"). The renderer leaves out what its camera cannot see, judged by each piece's FLAT place; in a fight on a
+       round world a piece is drawn where the bend puts it, up to tens of metres from there (the Moon's board is a quarter of the way
+       round it). The room's own pieces skip the test (_hqBuildRoomInBattle); the units, their plates, the lit squares and the effects did
+       not, so a body on screen was left out because its flat place was off screen, and came back when the camera turned. The test now
+       asks where the piece is DRAWN: its bounding ball, its middle sent through the bend, a third wider (a body's top runs out with the
+       ball's radius). Only while a fight on a round world is the scene being drawn; every other draw takes three's own test. */
+    function _ewPlCullPatch() {
+        if (_ewPl.cullPatched || typeof THREE === 'undefined' || !THREE.Frustum) return; _ewPl.cullPatched = true;
+        var FP = THREE.Frustum.prototype, io = FP.intersectsObject, is = FP.intersectsSprite, sph = new THREE.Sphere();
+        var on = function () { return _ewPl.battleOn && !_hq && (_ewPl.u ? _ewPl.live : true) && !window.EW_NO_PL_CULL; };
+        var test = function (fr) { var c = sph.center, b = _ewPlBendJS(c.x, c.y, c.z); if (b) c.set(b[0], b[1], b[2]); sph.radius = sph.radius * 1.3 + 1; return fr.intersectsSphere(sph); };
+        FP.intersectsObject = function (object) {
+            if (!on()) return io.apply(this, arguments);
+            var bs = object.boundingSphere;
+            if (bs === undefined) { var g = object.geometry; if (!g) return io.apply(this, arguments); if (g.boundingSphere === null) g.computeBoundingSphere(); bs = g.boundingSphere; }
+            else if (bs === null) { object.computeBoundingSphere(); bs = object.boundingSphere; }
+            if (!bs) return io.apply(this, arguments);
+            if (io.apply(this, arguments)) return true;   // (never hides what the flat test shows: a big piece whose middle is on a net but whose corners are not, the stars, is drawn as before)
+            sph.copy(bs).applyMatrix4(object.matrixWorld);
+            return test(this);
+        };
+        if (typeof is === 'function') FP.intersectsSprite = function (sprite) {
+            if (!on() || is.apply(this, arguments)) return is.apply(this, arguments);
+            var cx = (sprite.center ? sprite.center.x : 0.5) - 0.5, cy = (sprite.center ? sprite.center.y : 0.5) - 0.5;
+            sph.center.set(0, 0, 0); sph.radius = 0.7071067811865476 + Math.hypot(cx, cy); sph.applyMatrix4(sprite.matrixWorld);
+            return test(this);
+        };
     }
     function _ewPlPickPatch() {
         if (_ewPl.pickPatched || typeof ThreeCamera === 'undefined') return; _ewPl.pickPatched = true;

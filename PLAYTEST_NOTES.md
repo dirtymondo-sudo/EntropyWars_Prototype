@@ -10800,6 +10800,7 @@ WALK PROBES (2026-11-22, the otherworld gates): the software walker covers about
 `node playtest_handover.js site_ow_l8 --at=6,-25,0.2 --race=mothman` (12 s to round 1, back after 6.4 s). A room's draw and memory numbers: a view's
 `"eval"` printing `ThreeRenderer.hq.perf()` in playtest_city.js with `--loglen=1400` (calls, triangles, `mem.misc.mb` + `mem.rigs.mb`); frame rate under
 llvmpipe swings 2 to 18 a second in any room and says nothing.
+**THE PLANET FIGHT PROBE (2026-11-29):** `node playtest_planetfight.js site_prebuilt_moon_plots --at=750,147 --tgt=7,0 --race=grey` steps off the ship on a round world, strikes, pictures of the board (flags in its header; areas-complexes.md "A FIGHT STAYS ON ITS OWN SIDE OF THE SEAM").
 **THE HAND-OVER PROBE (2026-11-16):** `node playtest_handover.js [room] [--flags=EW_HQ_NO_PARK]` walks a room, strikes
 (`window._hqEncounterFire`), ends the fight (`u.hp = 0; checkWin()`), presses `#encReturnBtn` and comes back; pictures in
 `shots/fight/`, counts (merged meshes, squares, "BACK after N s") and the `[HQ] left / resumed` lines in the log. Use it for any
