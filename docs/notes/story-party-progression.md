@@ -956,6 +956,9 @@ Quest Cutscene Plan" (https://claude.ai/artifact/Dsf1QbZQmTCroHe7XZLvG8). Storyb
   officer's clip. Off switch: `window.EW_NO_INTRO = true` (harnesses that enter story fresh need it). My picks: daylight;
   a passenger-side travelling shot instead of the windscreen (Sedaniel's glass is solid). NOT BUILT: the elevator descent
   + the lift doors on the foyer (needs his OK on frames first).
+- **THE ROAD'S LINES (2026-11-29)**: mondo "The opening cut scene has no lines on the road". `intro_desert` `terrain.marks`: a white line down each
+  edge (x -8.15 / -3.85) and a dashed yellow middle line (x -6, 1.75 m dash every 3.5 m), the Desert highway's own paint (bake-desert.js YEL / WHITE,
+  14 cm). Data only; proof `/mnt/project-files/intro-road-lines/`.
 - **THE DROP-OFF, HIS NOTES (2026-11-13)**: "I am already standing by the door before sedaniel drops me off" = the walker's
   tick re-showed the body every frame; `_scenePlayerOut` is now read inside `_hqTickChars`, and `_introStart` hides the
   officer while it waits. "He is also too small" = a unit's battle size; `place` takes `scale` (Sedaniel 1.45 = 1.4 m tall,

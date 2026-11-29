@@ -41376,6 +41376,11 @@ const DOOR_HQ = {
                 features: [
                     { k: 'path', pts: [[-6, 148], [-6, -148]], w: 5 },   // the one road
                 ],
+                /* THE ROAD'S LINES (mondo 2026-11-29: "The opening cut scene has no lines on the road"): the Desert highway's own paint
+                   (bake-desert.js: its yellow and its white, 14 cm), a white line down each edge and a dashed yellow middle line, a dash
+                   a half square (the city's dash: three-renderer.js HQ_ROAD2) */
+                marks: [{ k: 'line', x0: -8.15, z0: 148, x1: -8.15, z1: -148, w: 0.14, color: 0xf0f0f0 }, { k: 'line', x0: -3.85, z0: 148, x1: -3.85, z1: -148, w: 0.14, color: 0xf0f0f0 }]
+                    .concat(Array.from({ length: 84 }, (_, i) => ({ k: 'line', x0: -6, z0: 146.125 - i * 3.5, x1: -6, z1: 144.375 - i * 3.5, w: 0.14, color: 0xe8b830 }))),
             },
             doors: [], counters: [], props: [], agents: [], lines: [],
             spawn: { x: -3.6, z: -41, face: 270 },
