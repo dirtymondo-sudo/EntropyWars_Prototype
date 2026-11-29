@@ -83,6 +83,14 @@ THE HEADLIGHTS, PASS 2 (same day, mondo: "one of the headlights is still a littl
 0.36 of it put the glows ~0.2 m outside the lamps; now 0.27 (lamps) / 0.29 (tail lights), measured by projecting each glow onto a
 straight-on view of the Sedan Bot. The halo sits at the lamp's own depth (it was 0.2 m ahead, which slid it past the car's corner in
 the angled menu view) and is smaller (0.9 m). The left lamp looks dimmer in a close view only because the menu's text scrim covers it.
+THE STEADY LAMP (same day, mondo: "the main light you added keeps moving/growing and shrinking ... take it out"): the door lamp's
+breathing (0.85-1.0 on a sine) is gone; it holds MENU_DOOR_LAMP and only rises with the door's open amount and the buzz flash.
+NO LIGHT BREATHES ON A TIMER, ANYWHERE (same day, mondo: "why would you make the light breath on a timer???? take that out
+everywhere"): every real light whose intensity rode a sine now holds its value: the menu door lamp, the menu Sedan's headlights + beam
+(the "alternator" flicker) and the menu's glow accents (fxPulse); three-renderer.js torch lights (the dungeon sconce pool + each
+torch), the aura light + its glow, the key pickup's hover light + halo; three-post.js ward lights (+ their glow), street lamp lights,
+lava lights, unit lights. Fades that END (a light easing in or out once) stay. Flame meshes still move; only their light is steady.
+Rule for new work: never drive a light's intensity (or its glow) from the clock.
 
 ## THE TERMINAL (the match-select screen is a console's CRT) — added 2026-09-08
 Match-select is DIEGETIC: match-select.js renders a full-frame CRT monitor
