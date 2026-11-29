@@ -102413,7 +102413,7 @@ const ThreeRenderer = (function () {
                 var lists = gs.map(function (g) { return g.children; }); lists.push(_cubeLooseKids(_cubeBoardGroups()));
                 var Y = new THREE.Vector3(0, 1, 0);
                 for (var li = 0; li < lists.length; li++) for (var i = 0; i < lists[li].length; i++) {
-                    var o = lists[li][i]; if (!o || o.isCSS2DObject || o._ew_bRoom || o._ew_plKeep) continue;
+                    var o = lists[li][i]; if (!o || o.isCSS2DObject || o._ew_plKeep || (o.type === 'Object3D' && !o.children.length)) continue;   // (a bare Object3D is a light's target)
                     var cx = Math.floor(o.position.x / ts), cy = Math.floor(o.position.z / ts), t = (cm.to[cy] && cm.to[cy][cx]) || null; if (!t) continue;
                     var fx = o.position.x / ts - cx - 0.5, fz = o.position.z / ts - cy - 0.5;
                     o.position.x = (t.x + 0.5 + t.m[0] * fx + t.m[1] * fz) * ts; o.position.z = (t.y + 0.5 + t.m[2] * fx + t.m[3] * fz) * ts;
@@ -102435,7 +102435,10 @@ const ThreeRenderer = (function () {
         if (m[0] === 1 && m[3] === 1 && !m[1] && !m[2]) return;
         var c = st.m; st.m = [m[0] * c[0] + m[1] * c[2], m[0] * c[1] + m[1] * c[3], m[2] * c[0] + m[3] * c[2], m[2] * c[1] + m[3] * c[3]];
         if (!scene) return;
-        var take = function (o) { if (o && o.isDirectionalLight && !o.castShadow) { if (!o._ewPlP0) { o._ewPlP0 = o.position.clone(); st.list.push(o); } o.position.set(st.m[0] * o._ewPlP0.x + st.m[1] * o._ewPlP0.z, o._ewPlP0.y, st.m[2] * o._ewPlP0.x + st.m[3] * o._ewPlP0.z); } };
+        /* a far light is a direction: its place less its target's. The direction turns; the target stays where it is */
+        var take = function (o) { if (o && o.isDirectionalLight && !o._ew_plKeep) { if (!o._ewPlP0) { o._ewPlP0 = o.position.clone(); st.list.push(o); }
+            var tx = o.target ? o.target.position.x : 0, tz = o.target ? o.target.position.z : 0, dx = o._ewPlP0.x - tx, dz = o._ewPlP0.z - tz;
+            o.position.set(tx + st.m[0] * dx + st.m[1] * dz, o._ewPlP0.y, tz + st.m[2] * dx + st.m[3] * dz); } };
         for (var i = 0; i < scene.children.length; i++) { var o = scene.children[i]; if (!o) continue; if (o.isLight) take(o); else if (o.isGroup && o.children.length <= 64) for (var j = 0; j < o.children.length; j++) take(o.children[j]); }
     }
     function _ewPlBattleSpaceOff() {

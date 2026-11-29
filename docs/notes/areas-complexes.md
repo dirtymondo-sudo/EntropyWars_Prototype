@@ -12913,8 +12913,18 @@ board is A FRAME OF THE BALL that is laid again round whoever acts: THE CUBE's o
   straight onto another (never the actor's own face) is cut at that fold, and a CPU fighter does not path arm to arm in one turn. A
   human's fighter is laid again the moment it stops on an arm. (2) The equal-angle map is not conformal: at a relay with a quarter
   turn the far ground sits a few pixels differently near a face's corner (the near ground and every unit do not move). (3) The
-  minimap shows the whole cross. (4) Mars / the Singularity (N 48: 144 x 192) and Saturn (N 96: 288 x 384) take the same code; see
-  the checked list for what was run.
+  minimap shows the whole cross. (4) A weather's announcement still pans the camera to where it formed, which can be the far side
+  of the world. (5) All four worlds stand in ONE room (`site_prebuilt_moon_plots`; the Mars / Saturn / Singularity room ids are
+  retired onto it): Mars and the Singularity are N 48 (144 x 192), Saturn N 96 (288 x 384). A relay on Mars took 13 - 68 ms in the
+  cloud; on Saturn it was not timed (about four times Mars's squares).
+- **Checked** (classic renderer, cloud; pictures `/mnt/project-files/planet-board/`): on the Moon one fight walked 360 degrees
+  (24 moves of 4 squares, faces 3 > 0 > 1 > 2 > 3, 31 relays), the Grey followed all the way and blows were traded at 0, 180 and
+  360 degrees, a Kinetic Hurl threw the player over a fold, the fight was won and the walker stood at the end square's room place
+  (x 691.3 z 145.3, as `hqFieldTransform.centre` said). Frame held on other faces with quarter and half turns
+  (`planetDevRelay` + `EW_PL_HOLD`): unit, ship and ground in the same place on screen. Mars (x 210 z -193) and Saturn
+  (x -756 z -189): the fight starts, move squares and walking work. A picture with no ground at all is the BLIND status (a
+  Blizzard's eye caught the unit: sight 1), not a fault. NOT run: the node renderer (WebGPU / TSL twin `_ewPlNodeBend`), an
+  online fight on a planet, a spell cast over a fold by hand (the rules are the flat ones, the adjacency was proven in Node).
 
 **THE PROBE:** `node playtest_planetfight.js site_prebuilt_moon_plots --at=750,147 --tgt=7,0 --race=grey --flags=EW_NO_UFO_HUNT`
 (header = the flags; `--gpu=webgl2` = the node renderer).
