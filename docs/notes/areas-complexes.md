@@ -12839,13 +12839,40 @@ the probe at the Moon, x 750 z 147: board x 710..794 over faces 3 | 4, the enemy
 - **The landed UFO** (`_hqSpaceUfoLand`, `_hqShipPadFind`): the landing spot, the crew and the ship's step-off spot are on the walker's
   own piece (`_ewPlSamePiece`), never over a cut seam.
 
+### THE FIGHT'S PATCH OF THE BALL (2026-11-29, later the same day)
+
+mondo, on "a board stops at a cut seam": "no, i need to be able to walk around the whole planet ... i am talking about the fights".
+So the board is no longer a piece of the flat net. It is its OWN patch of the ball, centred where the fight starts, laid on the ball by the
+same equal-angle rule a face of the net uses, about the patch's own middle. It runs over every seam; `hqRoundPieceFor` is off (kept for
+`window.EW_NO_ROUND_PATCH`, which brings the one-piece board back).
+- **The patch** (data.js `hqRoundPatch(roomId, cx, cz)` -> `{ x0, z0, L, R, n, e1, e2, cx, cz }`, plain numbers): the ball's up and the
+  board's +x / +z at the middle. `hqRoundPatchDir / ToRoom / FromRoom` go board frame <-> ball <-> the room's net. The middle is the
+  crop's middle (a lattice corner, so the board is found again from its id alone); `hqFieldFrame` steps the crop a square back when
+  that corner is not on the walker's own face (a corner on or just over a cut seam is the far side of the world).
+- **The rules side**: `hqFieldRasterTerrain` (an encounter's raster, `feet`) reads each square's lattice cell where the square lies ON
+  THE BALL (`cell.gx, gy` = the true room cell); the raster, the frame's board, `entry.field` and `hqEncounterField`'s board carry
+  `round`. `hqFieldTransform` (toTile / toRoom / cellOf / centre) goes through the ball, so seats, the end-of-fight places and the walker's
+  return land on the right side of the planet. The board keeps its flat frame (x0, z0, C): every rule plays on plain squares.
+- **The draw side** (three-renderer.js): the board's own things (units, squares, effects) are bent by the patch (`ewPlPatch` classic,
+  the `Q0..Q4` branch of `_ewPlNodeBend`, `_ewPlBendJS` for clicks / the cull / the anchor `_ewPlPatchAnchor`). The room's ground must
+  still be bent by its NET, and the two would overlap in the flat frame, so in a patch fight the room is hung `_ewPlRoomShift` = 6000 m
+  east (`_hqBattleRoomMatrix`) and the nets' rectangles are written with the same shift: nothing of the room lies in the board's flat
+  frame, both land on the same ball. `_roomGroundAt` reads the ground under a board point through the patch.
+- **Known:** the board is still the game's 24 x 24 at most: it reaches 12 squares every way from where the fight starts (on the Moon
+  that is a sixth of the world), with an edge there as on any board. A board with no edge at all needs every rule that measures in
+  squares (moves, ranges, sight, the AI) rewritten for a ball. Squares near a board's corner are squeezed on the ball (the same as a
+  face's corner). Lamps of the room stand 6000 m off in a patch fight (the sun and the sky light are not moved): a lamp-lit spot on a
+  world is darker in a fight. A room prop is drawn at its true place and blocks the square whose middle lies on it.
+- **Checked** (classic renderer): the Moon at x 750 z 147 and at the three-face corner x 753 z 108, Mars at x 290 z -105: move squares
+  run over the seam, clicks land on the square under the pointer (`plPick` against the drawn square, 5 of 5), a unit walked 4 squares
+  over the seam and stood on unbroken ground, a won fight put the walker back at the leader's square on the far face (x 682 z 32).
+
 **NOT PROVEN ON THE NODE RENDERER:** the pictures are the classic renderer's. With `?ew_gpu=webgl2` (the node renderer on the cloud's
 WebGL 2) a planet fight draws no ground and no units at all, on main before this change too (the walk is fine there, the bend and the
 seam paint were checked in it): the fight's scene holds the room's lights twice (59 against the classic's 22), the likely cause, not
 looked into. mondo's Mac (WebGPU) does draw the fight, so this is the cloud's backend or a real fault only that backend shows.
 
-**NOT DONE:** roaming NPCs are not carried over a cut seam (they turn at it as at a wall). A board can not span a cut seam; to let it,
-the board's squares would need the ball's own neighbour rule, not the lattice's (every rule that walks x+1 / z+1).
+**NOT DONE:** roaming NPCs are not carried over a cut seam (they turn at it as at a wall). (A board over a cut seam: done the same day, THE FIGHT'S PATCH OF THE BALL above.)
 
 **THE PROBE:** `node playtest_planetfight.js site_prebuilt_moon_plots --at=750,147 --tgt=7,0 --race=grey --flags=EW_NO_UFO_HUNT`
 (header = the flags; `--gpu=webgl2` = the node renderer).

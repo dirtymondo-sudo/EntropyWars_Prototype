@@ -107330,12 +107330,17 @@ function hqFieldTransform(board) {
     /* THE FIELD stage B: a window on a cave grid carries its own ORIGIN (`x0`, `z0` — the room-metre point of cell (0,0)'s NW corner); a site board is centred (x0 = z0 = −half) */
     const x0 = (bb.x0 != null && isFinite(+bb.x0)) ? +bb.x0 : -half, z0 = (bb.z0 != null && isFinite(+bb.z0)) ? +bb.z0 : -half;
     const clx = (v) => Math.max(0, Math.min(W - 1, v)), cly = (v) => Math.max(0, Math.min(H - 1, v));
+    /* THE FIGHT'S PATCH OF THE BALL: a board on a round world meets the room through the ball (a room point off the world, or on its far
+       side, falls back to the flat rule) */
+    const P = (bb.round && bb.round.n && bb.round.R > 0) ? bb.round : null;
+    const fromRoom = (x, z) => { const q = P ? hqRoundPatchFromRoom(P, +x, +z) : null; return q || { x: +x, z: +z }; };
+    const toRoomP = (x, z) => { if (!P) return { x, z }; const q = hqRoundPatchToRoom(P, x, z); return { x: q.x, z: q.z }; };
     const T = {
-        N, W, H, C, half, x0, z0,
-        toTile: (x, z) => ({ tx: (+x - x0) / C, tz: (+z - z0) / C }),
-        toRoom: (tx, tz) => ({ x: +tx * C + x0, z: +tz * C + z0 }),
-        cellOf: (p) => ({ x: clx(Math.floor((+p.x - x0) / C)), y: cly(Math.floor((+p.z - z0) / C)) }),
-        centre: (c) => ({ x: x0 + (+c.x + 0.5) * C, z: z0 + (+c.y + 0.5) * C }),
+        N, W, H, C, half, x0, z0, round: P,
+        toTile: (x, z) => { const q = fromRoom(x, z); return { tx: (q.x - x0) / C, tz: (q.z - z0) / C }; },
+        toRoom: (tx, tz) => toRoomP(+tx * C + x0, +tz * C + z0),
+        cellOf: (p) => { const q = fromRoom(p.x, p.z); return { x: clx(Math.floor((q.x - x0) / C)), y: cly(Math.floor((q.z - z0) / C)) }; },
+        centre: (c) => toRoomP(x0 + (+c.x + 0.5) * C, z0 + (+c.y + 0.5) * C),
         inside: (p) => { const t = T.toTile(p.x, p.z); return t.tx >= 0 && t.tz >= 0 && t.tx < W && t.tz < H; },
     };
     return T;
@@ -107356,6 +107361,7 @@ function hqEncounterField(ev) {
     if (!ev || typeof ev !== 'object') return null;
     const TR = hqFieldTransform(ev.board);
     const b = TR ? { N: TR.N, W: TR.W, H: TR.H, C: TR.C, half: TR.half, x0: TR.x0, z0: TR.z0 } : null;
+    if (b && TR.round) b.round = TR.round;   // THE FIGHT'S PATCH OF THE BALL rides on the board
     const num = (v, d) => (isFinite(+v) ? +v : d);
     const w = { x: num(ev.x, 0), z: num(ev.z, 0), y: num(ev.y, 0) };
     const T = ev.target || null;
@@ -109930,11 +109936,13 @@ function hqFieldRasterTerrain(ti, ox, oz, W, H, feet, solid) {
     const pitRoom = (DOOR_HQ.rooms || {})[ti.roomId], pits = (pitRoom && pitRoom.terrain && pitRoom.terrain.pits) || null;
     W = (W > 0) ? (W | 0) : S; H = (H > 0) ? (H | 0) : S;
     ox = ox | 0; oz = oz | 0;
+    const patch = feet ? hqRoundPatch(ti.roomId, ti.x0 + (ox + W / 2) * C, ti.z0 + (oz + H / 2) * C) : null;   // THE FIGHT'S PATCH OF THE BALL (an encounter's field on a round world)
     const cells = []; let ref = Infinity; const insTop = [];
     for (let y = 0; y < H; y++) {
         const row = [];
         for (let x = 0; x < W; x++) {
-            const gx = ox + x, gy = oz + y;
+            let gx = ox + x, gy = oz + y;
+            if (patch) { const rp = hqRoundPatchToRoom(patch, ti.x0 + (gx + 0.5) * C, ti.z0 + (gy + 0.5) * C); gx = Math.floor((rp.x - ti.x0) / C); gy = Math.floor((rp.z - ti.z0) / C); }   // THE FIGHT'S PATCH OF THE BALL: the square's ground is where it lies on the ball
             const src = (gx >= 0 && gy >= 0 && gx < ti.w && gy < ti.h) ? ti.cells[gy][gx] : null;
             const sol = (solidAt && src && src.in && !src.span) ? solidAt(src) : null;   // THE CUSTOM BATTLE MAPS: a wall / a tall piece in the square, or a low piece's top
             let cell;
@@ -109987,7 +109995,7 @@ function hqFieldRasterTerrain(ti, ox, oz, W, H, feet, solid) {
         else { try { c.rockTop = hqFieldRockTopOf(ti, c.src); } catch (err) { c.rockTop = null; } }
     }
     const walls = solid ? hqFieldSolidEdges(ti, cells, W, H) : null;
-    return { room: ti.roomId, ox, oz, S: Math.max(W, H), W, H, C, L: null, info: ti, terrain: true, open: ti.open, ref, cells, rockTile, x0: ti.x0 + ox * C, z0: ti.z0 + oz * C, floorKey: ti.floorKey, feet: !!feet, walls };
+    return { room: ti.roomId, ox, oz, S: Math.max(W, H), W, H, C, L: null, info: ti, terrain: true, open: ti.open, ref, cells, rockTile, x0: ti.x0 + ox * C, z0: ti.z0 + oz * C, floorKey: ti.floorKey, feet: !!feet, walls, round: patch };
 }
 /* ══ THE CUSTOM BATTLE MAPS — THE WALLS (2026-10-30, mondo: "my units are able to walk straight through the walls of a custom map i
    made. They are supposed to path around them/block line of sight") ══
@@ -110335,6 +110343,55 @@ function hqRoundAt(roomId, x, z) {
     }
     return null;
 }
+/* ══ THE FIGHT'S PATCH OF THE BALL (2026-11-29, mondo: "no, i need to be able to walk around the whole planet ... i am talking about the
+   fights") ══ A fight's board on a round world is no longer a piece of the flat net (which stops at every cut seam): it is its OWN patch of
+   the ball, centred where the fight starts, laid over the ball the way one face of the net is (the same equal-angle rule, about the
+   patch's own middle), so it runs over every seam. The board keeps its flat frame (x0, z0, C: the squares the engine plays on); what
+   changes is what a square IS: its ground is read at the point of the ball it lies on (hqFieldRasterTerrain), a room point finds its
+   square through the ball (hqFieldTransform), and the draw bends the board's own things by the patch (three-renderer.js _ewPlPatch*).
+   `P` = { x0, z0, L, R (the world's net and radius), n, e1, e2 (the ball's up and the board's +x / +z at the middle), cx, cz (the middle,
+   room metres) }: plain numbers, it rides on the board record. */
+const HQ_ROUND_FACES = [[[-1, 0, 0], [0, 0, 1], [0, -1, 0]], [[0, 0, 1], [1, 0, 0], [0, -1, 0]], [[1, 0, 0], [0, 0, -1], [0, -1, 0]],
+                        [[0, 0, -1], [-1, 0, 0], [0, -1, 0]], [[0, -1, 0], [1, 0, 0], [0, 0, -1]], [[0, 1, 0], [1, 0, 0], [0, 0, 1]]];
+/* a flat point of face k of a net -> its direction on the ball (a, b past the face's edge run on over it) */
+function hqRoundDirFace(p, k, x, z) {
+    const F = HQ_ROUND_FACES[k], c = k % 3, r = (k / 3) | 0;
+    const ta = Math.tan(((x - p.x0 - c * p.L) / p.L * 2 - 1) * Math.PI / 4), tb = Math.tan(((z - p.z0 - r * p.L) / p.L * 2 - 1) * Math.PI / 4);
+    const dx = F[0][0] + F[1][0] * ta + F[2][0] * tb, dy = F[0][1] + F[1][1] * ta + F[2][1] * tb, dz = F[0][2] + F[1][2] * ta + F[2][2] * tb, dl = Math.hypot(dx, dy, dz);
+    return [dx / dl, dy / dl, dz / dl];
+}
+function hqRoundFaceOf(p, x, z) { return Math.max(0, Math.min(1, Math.floor((z - p.z0) / p.L))) * 3 + Math.max(0, Math.min(2, Math.floor((x - p.x0) / p.L))); }
+/* a direction on the ball -> its flat place on the net { k, x, z } */
+function hqRoundFlatOf(p, d) {
+    let best = -Infinity, k = 0;
+    for (let i = 0; i < 6; i++) { const n = HQ_ROUND_FACES[i][0], q = d[0] * n[0] + d[1] * n[1] + d[2] * n[2]; if (q > best) { best = q; k = i; } }
+    const F = HQ_ROUND_FACES[k], su = (d[0] * F[1][0] + d[1] * F[1][1] + d[2] * F[1][2]) / best, sv = (d[0] * F[2][0] + d[1] * F[2][1] + d[2] * F[2][2]) / best;
+    return { k, x: p.x0 + (k % 3) * p.L + (Math.atan(su) * 4 / Math.PI + 1) / 2 * p.L, z: p.z0 + ((k / 3) | 0) * p.L + (Math.atan(sv) * 4 / Math.PI + 1) / 2 * p.L };
+}
+/* the patch whose middle is the room point (cx, cz); null off a round world */
+function hqRoundPatch(roomId, cx, cz) {
+    if (typeof window !== 'undefined' && window.EW_NO_ROUND_PATCH) return null;
+    const at = hqRoundAt(roomId, cx, cz); if (!at || !(at.p.R > 0)) return null;
+    const p = at.p, n = hqRoundDirFace(p, at.k, cx, cz), q = hqRoundDirFace(p, at.k, cx + 0.5, cz);
+    const dd = q[0] * n[0] + q[1] * n[1] + q[2] * n[2]; let e1 = [q[0] - n[0] * dd, q[1] - n[1] * dd, q[2] - n[2] * dd]; const l = Math.hypot(e1[0], e1[1], e1[2]) || 1; e1 = [e1[0] / l, e1[1] / l, e1[2] / l];
+    const e2 = [e1[1] * n[2] - e1[2] * n[1], e1[2] * n[0] - e1[0] * n[2], e1[0] * n[1] - e1[1] * n[0]];
+    return { x0: p.x0, z0: p.z0, L: p.L, R: p.R, n, e1, e2, cx, cz };
+}
+const HQ_ROUND_PATCH_MAX = 1.45;   // radians either way of the middle (the equal-angle rule runs out at a quarter turn)
+/* a point of the board's flat frame (room metres) -> its direction on the ball */
+function hqRoundPatchDir(P, x, z) {
+    const M = HQ_ROUND_PATCH_MAX, ta = Math.tan(Math.max(-M, Math.min(M, (x - P.cx) / P.R))), tb = Math.tan(Math.max(-M, Math.min(M, (z - P.cz) / P.R)));
+    const dx = P.n[0] + P.e1[0] * ta + P.e2[0] * tb, dy = P.n[1] + P.e1[1] * ta + P.e2[1] * tb, dz = P.n[2] + P.e1[2] * ta + P.e2[2] * tb, dl = Math.hypot(dx, dy, dz);
+    return [dx / dl, dy / dl, dz / dl];
+}
+/* the board's flat frame -> the room (the net's own flat place of that point of the ball) */
+function hqRoundPatchToRoom(P, x, z) { return hqRoundFlatOf(P, hqRoundPatchDir(P, x, z)); }
+/* the room -> the board's flat frame; null off this world's net or on the far side of the ball */
+function hqRoundPatchFromRoom(P, x, z) {
+    if (!(x >= P.x0 && x < P.x0 + 3 * P.L && z >= P.z0 && z < P.z0 + 2 * P.L)) return null;
+    const d = hqRoundDirFace(P, hqRoundFaceOf(P, x, z), x, z), dn = d[0] * P.n[0] + d[1] * P.n[1] + d[2] * P.n[2]; if (!(dn > 0.05)) return null;
+    return { x: P.cx + Math.atan((d[0] * P.e1[0] + d[1] * P.e1[1] + d[2] * P.e1[2]) / dn) * P.R, z: P.cz + Math.atan((d[0] * P.e2[0] + d[1] * P.e2[1] + d[2] * P.e2[2]) / dn) * P.R };
+}
 function hqRoundPieces(p, k) {
     const top = { x0: p.x0, z0: p.z0, x1: p.x0 + 3 * p.L, z1: p.z0 + p.L }, mid = { x0: p.x0 + p.L, z0: p.z0, x1: p.x0 + 2 * p.L, z1: p.z0 + 2 * p.L };
     if (k === 1) return [top, mid];
@@ -110402,18 +110459,35 @@ function hqFieldFrame(roomId, feet) {
        room as a flat net of six faces, and two faces side by side on the net are not always side by side on the ball (hqRoundPieces).
        The crop was cut from the room's lattice round the feet whatever lay under it, so near a cut seam half the board was ground
        from the far side of the world: units seated there, squares lit there. The crop now stays on one piece of the net where the flat
-       ground IS the ball's ground, the piece that moves it least. */
-    const piece = hqRoundPieceFor(roomId, feet[0], feet, Lt, MX);
-    if (piece) { ax = piece.ax; az = piece.az; }
+       ground IS the ball's ground, the piece that moves it least.
+       (2026-11-29, later the same day, mondo: "no, i need to be able to walk around the whole planet"): the crop is the feet-centred one
+       again and the board is THE FIGHT'S PATCH OF THE BALL (hqRoundPatch: the raster reads each square where it lies on the ball), so
+       it runs over every seam. hqRoundPieceFor is kept for `EW_NO_ROUND_PATCH`. */
+    if (typeof window !== 'undefined' && window.EW_NO_ROUND_PATCH) { const piece = hqRoundPieceFor(roomId, feet[0], feet, Lt, MX); if (piece) { ax = piece.ax; az = piece.az; } }
+    /* the patch's middle is the crop's middle (a lattice corner, so the board is found again from its id alone): it must lie on the
+       walker's OWN face (a corner on a cut seam, or just over one, is the far side of the world), so the crop steps a square back */
+    else {
+        const w0 = hqRoundAt(roomId, +feet[0].x, +feet[0].z);
+        if (w0) for (let tries = 0; tries < 2; tries++) {
+            const mxr = Lt.x0 + (ax.o + ax.n / 2) * C, mzr = Lt.z0 + (az.o + az.n / 2) * C, m0 = hqRoundAt(roomId, mxr, mzr);
+            if (m0 && m0.p === w0.p && m0.k === w0.k) break;
+            const fc = w0.p.x0 + w0.col * w0.p.L, fr = w0.p.z0 + w0.row * w0.p.L;
+            if (mxr >= fc + w0.p.L) ax = { o: ax.o - 1, n: ax.n }; else if (mxr < fc) ax = { o: ax.o + 1, n: ax.n };
+            if (mzr >= fr + w0.p.L) az = { o: az.o - 1, n: az.n }; else if (mzr < fr) az = { o: az.o + 1, n: az.n };
+        }
+    }
     const R = hqFieldRaster(roomId, ax.o, az.o, ax.n, az.n, { feet: true, cell: sq }); if (!R) return null;
     const W = R.W, H = R.H;
     const cl = (v, n) => Math.max(0, Math.min(n - 1, v));
-    const cellOf = (p) => ({ x: cl(Math.floor(p.x) - ax.o, W), y: cl(Math.floor(p.y) - az.o, H) });
+    const cellOf = (p) => {
+        const q = R.round ? hqRoundPatchFromRoom(R.round, Lt.x0 + p.x * C, Lt.z0 + p.y * C) : null;   // a body's square is where it stands on the ball
+        return q ? { x: cl(Math.floor((q.x - R.x0) / C), W), y: cl(Math.floor((q.z - R.z0) / C), H) } : { x: cl(Math.floor(p.x) - ax.o, W), y: cl(Math.floor(p.y) - az.o, H) };
+    };
     const cw = cellOf(pts[0]), ct = pts[1] ? cellOf(pts[1]) : cw;
     return {
         id: hqFieldId(roomId, ax.o, az.o), room: roomId, site: hqRoomSite(roomId), ox: ax.o, oz: az.o, W, H, kind: Lt.kind, frame: true,
         crop: Lt.w > MX || Lt.h > MX, lattice: { w: Lt.w, h: Lt.h },
-        board: Object.assign({ N: Math.max(W, H), W, H, C, x0: R.x0, z0: R.z0 }, Lt.kind === 'cave' ? { cave: true } : Lt.kind === 'terrain' ? { terrain: true } : { box: true }),
+        board: Object.assign({ N: Math.max(W, H), W, H, C, x0: R.x0, z0: R.z0 }, R.round ? { round: R.round } : null, Lt.kind === 'cave' ? { cave: true } : Lt.kind === 'terrain' ? { terrain: true } : { box: true }),
         cells: { walker: cw, target: ct, group: pts.slice(2).map(cellOf) },
         raster: R,
     };
@@ -110543,7 +110617,7 @@ function hqFieldBuild(roomId, ox, oz, opts) {
     if (R.cells.some(row => row.some(c => c.pit))) entry.pits = R.cells.map(row => row.map(c => c.pit ? '1' : '0').join('')).join('');   // 🌋 THE LAVA PITS (which cells stand at pit depth)
     entry.bed = M.strata.slice(); entry.underTop = M.underTop; entry.base = baseKey;
     entry.deltaDesc = HQ_FIELD_RULES.label + ' — ' + (room.label || roomId) + ' (' + R.ox + ',' + R.oz + ')';
-    entry.field = { id, room: roomId, site, ox: R.ox, oz: R.oz, S, W: RW, H: RH, C: R.C, x0: R.x0, z0: R.z0, rockTile: R.rockTile, box: !!R.box, cave: !!R.cave, terrain: !!R.terrain, open: !!R.open, ref: (R.ref != null) ? R.ref : 0,
+    entry.field = { id, room: roomId, site, ox: R.ox, oz: R.oz, S, W: RW, H: RH, C: R.C, x0: R.x0, z0: R.z0, round: R.round || null, rockTile: R.rockTile, box: !!R.box, cave: !!R.cave, terrain: !!R.terrain, open: !!R.open, ref: (R.ref != null) ? R.ref : 0,
                     feet: !!R.feet, caveGround: !!(R.cave && R.feet),   // THE FIELD IS THE ROOM: the cave stands on its own ground (three-renderer.js _fieldGround)
                     /* THE TRUE GROUND (2026-09-22): every IN cell's REAL top in room metres (the floor 0, a table's top, a tread, the slab) */
                     tops: R.cells.map(row => row.map(c => (c.in && !c.rock) ? Math.round(((+(c.deck ? c.deck.top : c.top)) || 0) * 1000) / 1000 : (R.terrain && c.hazard && c.sheet != null) ? Math.round(c.sheet * 1000) / 1000 : null)),
@@ -118060,7 +118134,7 @@ if (typeof window !== 'undefined') {
     window.CAPTURE_RULES = CAPTURE_RULES; window.captureDoorItemKeys = captureDoorItemKeys; window.captureDoorTier = captureDoorTier; window.captureSealSteps = captureSealSteps; window.captureSealFor = captureSealFor; window.captureDoorHits = captureDoorHits; window.captureXp = captureXp; window.itemStoryOnly = itemStoryOnly; window.hqCapturedRecord = hqCapturedRecord; window.hqUnitCaptured = hqUnitCaptured; window.hqCapturedMark = hqCapturedMark; window.hqCaptureOwned = hqCaptureOwned; window.hqCaptureEnlist = hqCaptureEnlist; window.hqBountyUnion = hqBountyUnion; window.hqCaptureBountyRecord = hqCaptureBountyRecord; window.hqCaptureBountyMark = hqCaptureBountyMark; window.hqCaptureBountySyncPay = hqCaptureBountySyncPay; window.hqCapturedUnlockUnion = hqCapturedUnlockUnion;   // THE ONE-WAY DOOR (CAPTURE_PLAN.md Phase 0)
     /* THE FIELD stage B — the rasteriser on the cave (Phase 9 Delivery 8, 2026-09-16) */
     window.HQ_FIELD_RULES = HQ_FIELD_RULES; window.hqFieldRimBox = hqFieldRimBox; window.hqEncounterRoomLabel = hqEncounterRoomLabel; window.hqFieldDump = hqFieldDump; window.hqFieldRoomOk = hqFieldRoomOk; window.hqFieldTerrainInfo = hqFieldTerrainInfo; window.hqFieldGridOffset = hqFieldGridOffset; window.hqFieldRasterTerrain = hqFieldRasterTerrain; window.hqFieldTerrainStep = hqFieldTerrainStep; window.hqFieldId = hqFieldId; window.hqFieldParse = hqFieldParse; window.hqFieldRaster = hqFieldRaster; window.hqFieldReach = hqFieldReach;
-    window.hqFieldWindow = hqFieldWindow; window.hqFieldFrame = hqFieldFrame; window.hqRoundAt = hqRoundAt; window.hqRoundPieces = hqRoundPieces; window.hqRoundSamePiece = hqRoundSamePiece; window.hqFieldBuild = hqFieldBuild; window.hqFieldFixedCells = hqFieldFixedCells; window.hqFieldFixedAt = hqFieldFixedAt; window.hqFieldLayout = hqFieldLayout; window.hqFieldRegister = hqFieldRegister;
+    window.hqFieldWindow = hqFieldWindow; window.hqFieldFrame = hqFieldFrame; window.hqRoundAt = hqRoundAt; window.hqRoundPatch = hqRoundPatch; window.hqRoundPatchDir = hqRoundPatchDir; window.hqRoundPatchToRoom = hqRoundPatchToRoom; window.hqRoundPatchFromRoom = hqRoundPatchFromRoom; window.hqRoundPieces = hqRoundPieces; window.hqRoundSamePiece = hqRoundSamePiece; window.hqFieldBuild = hqFieldBuild; window.hqFieldFixedCells = hqFieldFixedCells; window.hqFieldFixedAt = hqFieldFixedAt; window.hqFieldLayout = hqFieldLayout; window.hqFieldRegister = hqFieldRegister;
     window.hqFieldTierOf = hqFieldTierOf; window.hqFieldGroundOn = hqFieldGroundOn; window.hqFieldBedFor = hqFieldBedFor; window.hqFieldStrataOn = hqFieldStrataOn; window.hqFieldBoxInfo = hqFieldBoxInfo; window.hqFieldGallery = hqFieldGallery; window.hqFieldLattice = hqFieldLattice; window.hqFieldBoxStep = hqFieldBoxStep; window.hqFieldBoxTile = hqFieldBoxTile; window.hqFieldNearestWalk = hqFieldNearestWalk;
     /* SKATEBOARDING (HQ plan 9.8 stage 1, 2026-09-15) */
     window.HQ_SKATE_RULES = HQ_SKATE_RULES; window.HQ_LIGHT_RULES = HQ_LIGHT_RULES; window.HQ_POLISH_PREFS = HQ_POLISH_PREFS; window.hqPolishGet = hqPolishGet; window.hqPolishSet = hqPolishSet; window.hqPolishAll = hqPolishAll; window.hqPolishReset = hqPolishReset; window.hqPolishRow = hqPolishRow; window.HQ_ATMOS_SITES = HQ_ATMOS_SITES; window.HQ_DECAL_RULES = HQ_DECAL_RULES; window.HQ_SAFETY_SIGNS = HQ_SAFETY_SIGNS; window.hqRoomAtmos = hqRoomAtmos; window.hqRoomArrival = hqRoomArrival; window.HQ_KICKABLE = HQ_KICKABLE; window.hqPropKickable = hqPropKickable; window.hqRoomFogHalfAt = hqRoomFogHalfAt; window.hqSkateStatus = hqSkateStatus; window.hqSkateRecord = hqSkateRecord; window.hqSkateBank = hqSkateBank; window.hqSkateScore = hqSkateScore; window.hqSkateIssueFree = hqSkateIssueFree;
