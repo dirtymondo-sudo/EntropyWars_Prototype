@@ -395,6 +395,7 @@ const FINISHERS = {
     'cursed tv':      { id: 'fin_cursed_tv', name: 'Off the Air', glyph: '📺', type: 'anomaly', sig: 'corruptedSave', built: true, tagline: 'WE NOW RETURN YOU TO YOUR REGULARLY SCHEDULED PROGRAMMING', desc: 'The screen shrinks to a white line, then a dot, and the victim goes with it. The test card comes up and the anthem plays.' },   // 2026-11-17 THE CURSED TV (mondo approved the kit) (borrows the corruptedSave staging)
     'virus':          { id: 'fin_virus', name: 'Format C:', glyph: '🦠', type: 'anomaly', sig: 'corruptedSave', built: true, tagline: 'ALL DATA ON THIS DRIVE WILL BE LOST', desc: 'A progress bar opens over the victim and fills, file by file, and then there is nothing left to delete.' },   // 2026-11-18 THE VIRUS (mondo approved the kit) (borrows the corruptedSave staging)
     'hollow':         { id: 'fin_hollow', name: 'Lights Out', glyph: '🎭', type: 'anomaly', sig: 'devoured', built: true, tagline: 'SLEEP NOW', desc: 'A sleeping mask settles over the face, the eyes behind it close, and the maw takes what is left of the dream.' },   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) (borrows the devoured staging)
+    'interface':      { id: 'fin_interface', name: 'Upload Complete', glyph: '🔌', type: 'tech', sig: 'corruptedSave', built: true, tagline: 'UPLOAD COMPLETE', desc: 'The victim breaks into pixels that run up the wire into the cube. For a moment the cube wears their face. Then it smiles.' },   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) (borrows the corruptedSave staging)
     'weatherman':     { id: 'fin_weatherman', name: 'Severe Weather Alert', glyph: '🌪', type: 'human', sig: 'upUpAndAway', built: true, tagline: 'STAY INDOORS', desc: 'The alert tone sounds, a funnel cloud drops out of a green sky and takes the victim up, live on the six o\'clock news.' },   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR (borrows the upUpAndAway staging)
     'leprechaun':     { id: 'fin_leprechaun', name: 'End of the Rainbow', glyph: '🍀', type: 'anomaly', sig: 'hoard', built: true, tagline: 'FINDERS KEEPERS', desc: 'A rainbow comes down on the victim, the pot of gold at its end comes down after it, and the leprechaun counts the coins.' },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC (borrows the hoard staging; the name is a first pass)
     'medic':          { id: 'fin_medic', name: 'Flatline', glyph: '🩺', type: 'human', sig: 'theDose', built: true, tagline: 'TIME OF DEATH', desc: 'The monitor beeps slower and slower, the line goes flat, and the doctor checks the clock.' },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC (borrows theDose staging; the name is a first pass)
@@ -685,6 +686,7 @@ const RACE_ELEMENT_AFFINITY = {
     'cursed tv': { lightning: 'resist', water: 'weak' },   // 2026-11-17 THE CURSED TV (mondo approved the kit): it runs on the mains, and water in a set is the end of it
     'virus': { poison: 'resist', lightning: 'resist', water: 'weak' },   // 2026-11-18 THE VIRUS (mondo approved the kit): made of poison and current; water shorts it
     'hollow': { psychic: 'resist', light: 'weak' },   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name): a dream that moves you; light wakes it
+    'interface': { psychic: 'resist', water: 'weak' },   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit): nobody is home in the body; water in the cube is the end of it
     'weatherman': { wind: 'resist', lightning: 'weak' },   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR: dressed for the wind; a man with a metal umbrella in a thunderstorm
     'leprechaun': { nature: 'resist', metal: 'weak' },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: a fae of the green hills; cold iron is the bane of the fae
     'medic': { poison: 'resist' },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: every shot in the book, twice
@@ -3122,6 +3124,10 @@ const RACE_PROFILES = {
         label: 'The Hollow',
         types: ['anomaly', 'alien']
     },
+    'interface': {   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
+        label: 'The Interface',
+        types: ['human', 'tech']
+    },
     'streamer': {   // 2026-11-18 THE STREAMER + E-GIRL (mondo approved the kit): one race, the E-Girl is its female (like the Priest + the Nun)
         label: 'Streamer',
         labelMale: 'Streamer',
@@ -4281,7 +4287,7 @@ const RACE_MERGED = { 'nun': { race: 'priest', gender: 'female' } };
 /* 👁🌑 THE REALM WINDOW: races that SEE a Shadow Realm pair on their own turns (they cannot touch it). A projecting
    spirit both sees and touches (battle.js unitSeesRealm / unitCrossesRealm). */
 const REALM_SIGHT_RACES = ['ghost', 'shadow entity'];
-const AVAILABLE_RACES = ['cherub', 'seraph', 'pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'janus', 'actor', 'octopus girl', 'saturn'];
+const AVAILABLE_RACES = ['cherub', 'seraph', 'pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'janus', 'actor', 'octopus girl', 'saturn', 'interface'];
 /* THE COMING RACES (2026-11-19, mondo: "wire them in the game at least in the relation web, give them sprite ai portraits ... my associate
    [does] their spell and combat plan on another account"): races whose model, sprite and name are in (sprites.js RACE_MODELS_3D,
    RACE_PROFILES) but whose kit is not. They are NOT playable: the Relationship Web lists them (docs/plans/story-web/build/fresh.js).
@@ -4310,6 +4316,7 @@ const RACE_KITS = {
     'cursed tv': { range: 2 },   // 2026-11-17 THE CURSED TV (mondo approved the kit): the basic attack is a jolt down the power cable, and the cable reaches
     'virus': { range: 2 },   // 2026-11-18 THE VIRUS (mondo approved the kit): the basic attack is a lash of code from its tendrils, and they reach
     'hollow': { range: 3 },   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name): the basic attack is a crystal sliver a finger flicks
+    'interface': { range: 3 },   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit): the basic attack is a loose wire that lashes out (Live Wire)
     'weatherman': { range: 2 },   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR: the umbrella jab reaches (his); the microphone's feedback whine (hers)
     'centaur': { range: 4 },   // 2026-11-24 THE CENTAUR: the bow
     'cheerleader': { range: 1 },   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD: the basic attack is a high kick
@@ -4468,6 +4475,7 @@ const RACE_CLASS = {
     'cursed tv': 'caster',   // 2026-11-17 THE CURSED TV (mondo approved the kit)
     'virus': 'specialist',   // 2026-11-18 THE VIRUS (mondo approved the kit)
     'hollow': 'specialist',   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) (a controller)
+    'interface': 'caster',   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
     'weatherman': 'specialist',   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR: he moves the sky, she runs the show
     'leprechaun': 'specialist',   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: the gold, the luck, the rainbow
     'medic': 'healer',   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: the Doctor and the Nurse
@@ -4573,6 +4581,7 @@ const RACE_TERRAIN_PREFERENCE = {
     'cursed tv': 'wasteland',   // 2026-11-17 THE CURSED TV (mondo approved the kit)
     'virus': 'wasteland',   // 2026-11-18 THE VIRUS (mondo approved the kit)
     'hollow': 'tree',   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) (as the Dreameater)
+    'interface': 'urban',   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
     'weatherman': 'urban',   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR: Disaster City's news station
     'leprechaun': 'grass',   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: the green hills, a first pass
     'medic': 'urban',   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: the hospital, a first pass
@@ -5012,6 +5021,7 @@ const RACE_BASE_STATS = {
     'cursed tv':          { hp:  860, mp: 210, atk:  20, def:  85, mdef: 120, int: 156, vision: 4, crt: 15, spd: 140 },   // 2026-11-17 THE CURSED TV (mondo approved the kit) — frail and quick, a magic caster; LAB LOOP 11-22 PASS 4: HP 900→860, M.ATK 175→156 (55.4% over 240 games)
     'virus':              { hp:  930, mp: 220, atk:  40, def:  60, mdef: 160, int: 241, vision: 3, crt: 18, spd:  90 },   // 2026-11-18 THE VIRUS (mondo approved the kit) — first pass: a frail magic specialist; LAB LOOP 11-22 PASS 2: HP 780→860, M.ATK 180→212 (34.0% over 109 games); LAB LOOP 11-23 PASS 2: HP 860→930, M.ATK 212→241 (37.1% over 135 games)
     'hollow':             { hp:  880, mp: 230, atk:  40, def:  70, mdef: 150, int: 190, vision: 4, crt: 15, spd: 100 },   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) — first pass (the plan's numbers): a floating controller
+    'interface':          { hp:  860, mp: 240, atk:  30, def:  75, mdef: 150, int: 185, vision: 4, crt: 15, spd:  90 },   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) — first pass on the caster median: frail, slow, a floating controller
     'weatherman':         { hp:  930, mp: 230, atk:  70, def:  80, mdef: 125, int: 160, vision: 4, crt: 18, spd: 105 },   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR — first pass on the specialist median
     'leprechaun':         { hp:  900, mp: 210, atk:  82, def:  80, mdef: 120, int: 155, vision: 4, crt: 26, spd: 125 },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC — first pass on the specialist median: small, quick and lucky
     'medic':              { hp: 1050, mp: 220, atk:  80, def:  95, mdef: 125, int: 145, vision: 3, crt: 15, spd: 105 },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC — first pass on the support median (the Doctor and the Nurse share it)
@@ -5241,6 +5251,7 @@ const RACE_PHYSIQUE = {
     'cursed tv':           { h: 1.45, w: 40 },   // 2026-11-17 THE CURSED TV (mondo approved the kit): the set on its cart, antennae up
     'virus':               { h: 1.50, w: 30 },   // 2026-11-18 THE VIRUS (mondo approved the kit): the spiked ball hovering, tendrils down
     'hollow':              { h: 2.40, w: 60 },   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name): the maw ring hovering, the finger chandelier hanging under it
+    'interface':           { h: 4.50, w: 110 },   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit): her body hung on 1.4 m of wire under the server cube
     'weatherman':          { h: 1.80, w: 76 },   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR
     'leprechaun':          { h: 1.10, w: 34 },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
     'medic':               { h: 1.78, w: 72 },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
@@ -11588,6 +11599,33 @@ const RACE_ABILITIES = {
           ignoresLineOfSight: true, hitsStatusOnly: 'payload', animSlot: 'vrZeroDay',
           desc: 'The exploit nobody patched. Every enemy within 5 that carries a Payload takes MEDIUM magic damage, through cover, and its Payload goes off at once (70 more). Needs a Payload out. Cooldown: 3 rounds.' },
     ],
+    'interface': [
+        /* THE WIRES (2026-11-29, THE INTERFACE; mondo named her and OK'd the kit: "Yeo thats good, build it"): a girl asleep on her
+           wires under a server cube. She has 4 working wires. Plug In puts one in any unit but herself: an enemy is `plugged`
+           (Lagging: -1 SPD stage), an ally gets `uplink` (its spells cost 25% less MP); 3 rounds, unit._plugSrcId = her id. A wire
+           pops out when its unit is more than 6 squares from her (IF_WIRE_REACH), when she dies, or when a fifth plug takes the
+           oldest home. Power Surge shocks every Plugged enemy down its wire (`hitsStatusOnly`, through cover) and gives every
+           plugged ally MP (`surgeMp`); Load Balance sets her and every unit on her wires, both teams, to the network's average
+           HP % (`loadBalance`, nobody moves more than `cap` of max HP, it cannot kill); Upload hits one of HER Plugged enemies
+           (`plugTarget`) for +`uploadPer` a wire she has in another unit, rips that wire out, and on a kill gives her MP and
+           renews every wire. battle.js THE WIRES. The body is two Meshy files and wires made in code (three-renderer.js THE
+           INTERFACE). Notes: docs/notes/champions-combat.md "THE INTERFACE". */
+        { id: 'ifPlug', name: 'Plug In', tier: 1, families: ['interface'], cost: 20, apCost: 1, spellType: 'tech',
+          element: 'lightning', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 70, range: 5, procedure: true, anyTeam: true, noSelf: true, animSlot: 'ifPlug',
+          statusEffects: [{ id: 'plugged', duration: 3 }],
+          onAlly: { type: 'buff', kind: 'buff', statusEffects: [{ id: 'uplink', duration: 3 }] },
+          desc: 'A wire shoots out and bites. On an enemy within 5: WEAK lightning magic damage, and it is Plugged for 3 rounds (Lagging: 1 SPD stage slower). On an ally: Plugged In for 3 rounds (its spells cost 25% less MP). She has 4 wires: a fifth pulls the oldest home. A wire pops out past 6 squares.' },
+        { id: 'ifSurge', name: 'Power Surge', tier: 2, families: ['interface'], cost: 45, apCost: 1, cooldownRounds: 2, spellType: 'tech',
+          element: 'lightning', type: 'damage', kind: 'barrage', damageType: 'magic', dmg: 85, range: 0, aoeOriginSelf: true, aoeRadius: 7,
+          ignoresLineOfSight: true, hitsStatusOnly: 'plugged', surgeMp: 30, animSlot: 'ifSurge',
+          desc: 'The cube sends the current down every line at once. Each Plugged enemy takes WEAK lightning magic damage down its wire, through cover, and each ally on her wires gets 30 MP back. Needs a wire in an enemy. Cooldown: 2 rounds.' },
+        { id: 'ifBalance', name: 'Load Balance', tier: 3, families: ['interface'], cost: 70, apCost: 1, cooldownRounds: 3, spellType: 'tech',
+          type: 'heal', kind: 'selfHeal', range: 0, healAmt: 0, loadBalance: { cap: 0.25 }, needsWire: true, animSlot: 'ifBalance',
+          desc: 'One network, one load. She and every unit on her wires, on both teams, are set to the network\'s average health percentage. Nobody moves by more than 25% of their max HP, and it cannot kill. Needs a wire out. Cooldown: 3 rounds.' },
+        { id: 'ifUpload', name: 'Upload', tier: 4, families: ['interface'], cost: 90, apCost: 1, cooldownRounds: 4, spellType: 'tech',
+          type: 'damage', kind: 'damage', damageType: 'magic', dmg: 150, range: 7, ignoresLineOfSight: true, plugTarget: true, uploadPer: 30, uploadMp: 60, needsWire: 'enemy', animSlot: 'ifUpload',
+          desc: 'She pulls a mind up the wire. One of her Plugged enemies takes MEDIUM magic damage, +30 for every other wire she has out, through cover, and its wire rips out. If it dies she gets 60 MP back and every wire still out is renewed. Cooldown: 4 rounds.' },
+    ],
     'hollow': [
         /* THE MASKS (2026-11-23, THE HOLLOW, Horror B; mondo approved the plan 11-23 and named it): a floating controller. Lull
            leaves one of its four sleeping masks on an enemy (Masked, 3 rounds, at most 4 out); Puppet Strings and Wake reach every
@@ -16797,6 +16835,26 @@ const STATUS_DEFS = {
         colorText: 'carrying a payload — it spreads, then goes off',
         kind: 'debuff', category: 'status', stack: 'max',
         iconSrc: createStatusIconDataUri('🦠', '#10240f', '#d8ffd0', '#4ac04a')
+    },
+    /* 🔌 PLUGGED + PLUGGED IN (2026-11-29, THE INTERFACE): one of her 4 working wires is in this unit. An enemy is `plugged`
+       (Lagging: -1 SPD stage; Power Surge and Upload reach it through cover), an ally has `uplink` (its spells cost 25% less
+       MP). unit._plugSrcId = her id, unit._plugSeq = when it went in (battle.js THE WIRES; three-renderer.js draws the wire
+       from the same fields). Both sides see it. */
+    plugged: {
+        icon: '🔌', glyph: '🔌', short: 'PLG', label: 'Plugged',
+        colorText: 'on the Interface\'s wire: Lagging (-1 SPD), and her spells reach it',
+        kind: 'debuff', category: 'status', stack: 'max',
+        stageMod: { spd: -1 },
+        iconSrc: createStatusIconDataUri('🔌', '#06140a', '#d8ffe4', '#39ff6a'),
+        onRemove(unit) { if (!(unit.status && unit.status.uplink > 0)) { delete unit._plugSrcId; delete unit._plugSeq; } }
+    },
+    uplink: {
+        icon: '🔌', glyph: '🔌', short: 'UPL', label: 'Plugged In',
+        colorText: 'on the Interface\'s wire: spells cost 25% less MP',
+        kind: 'buff', category: 'buff', stack: 'max',
+        mpCostMult: 0.75,
+        iconSrc: createStatusIconDataUri('🔌', '#06140a', '#d8ffe4', '#66f0ff'),
+        onRemove(unit) { if (!(unit.status && unit.status.plugged > 0)) { delete unit._plugSrcId; delete unit._plugSeq; } }
     },
     /* 🎭 MASKED (2026-11-23, THE HOLLOW): one of the Hollow's sleeping masks floats over the face. It does nothing on its own:
        Puppet Strings and Wake reach a Masked enemy through cover and drag it in. unit._maskSrcId = the Hollow's id (battle.js
@@ -23285,6 +23343,7 @@ const EW_RACE_BIOMES = {
     'cursed tv': ['urban', 'gothic'],   // 2026-11-17 THE CURSED TV (mondo approved the kit) — Disaster City's pawn shops, the Haunted House's attic
     'virus': ['neon_city', 'astral'],   // 2026-11-18 THE VIRUS (mondo approved the kit) — The Internet's quarantine
     'hollow': ['astral'],   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) — The Astral Realm (its nightmares)
+    'interface': ['neon_city', 'clandestine'],   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) — no home given yet (asked mondo): The Internet and The D.U.M.B. look like her
     'weatherman': ['urban'],   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR — Disaster City (Hero Plaza's news office)
     'leprechaun': ['forest'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC — the green, a first pass
     'medic': ['urban'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC — the hospital, a first pass
@@ -23985,6 +24044,7 @@ const RACE_TREE = {
     'cursed tv':     ['nrStaticBurst', 'nrEmergencyBroadcast', 'nrFastForward', 'nrRewind'],   // 2026-11-17 THE CURSED TV (mondo approved the kit): its own four
     'virus':         ['nrWorm', 'nrSelfReplicate', 'nrRansomware', 'nrZeroDay'],   // 2026-11-18 THE VIRUS (mondo approved the kit): its own four
     'hollow':        ['hlLull', 'hlStrings', 'hlBloom', 'hlWake'],   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name): its own four
+    'interface':     ['ifPlug', 'ifSurge', 'ifBalance', 'ifUpload'],   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit): her own four
     'weatherman':    [['wnColdFront', 'wnTopStory'], ['wnSevereWeather', 'wnExclusive'], ['wnStormTracker', 'wnFakeNews'], ['wnStormOfCentury', 'wnPrimeTime']],   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR: every rung is one of each (RACE_GENDER_SPELLS): his weather, her show
     'leprechaun':    ['lpShillelagh', ['lpLuckyCoin', 'lpRainbowRoad'], 'lpFoolsGold', 'lpPotOfGold'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
     'medic':         [['mdReflexTest', 'mdSedative'], ['mdPrescription', 'mdBedsideManner'], ['mdDefibrillator', 'mdTriage'], ['mdMalpractice', 'mdCodeBlue']],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: every rung is one of each (RACE_GENDER_SPELLS): the Doctor's, the Nurse's
@@ -26317,6 +26377,16 @@ const SPELL_FAMILIES = {
         desc: 'Disaster City\'s evening news: the Weatherman calls, reads and moves the weather; the News Anchor runs the show, one segment after the next.',
         unique: 'weatherman',
         identity: { who: ['Weatherman', 'News Anchor', 'Storm Chaser'], adj: ['On Air', 'Live', 'Breaking'], look: ['a yellow storm-chaser raincoat', 'a red skirt suit', 'a black umbrella', 'a studio microphone'], vibe: ['calls the weather down', 'runs the next segment'] }
+    },
+    interface: {   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) — the Interface's own
+        id: 'interface',
+        name: 'The Interface',
+        glyph: '🔌',
+        color: '#39ff6a',
+        kind: 'signature',
+        desc: 'A girl asleep on her wires under a server cube: she plugs into friend and enemy alike, and everything she does runs down those wires.',
+        unique: 'interface',
+        identity: { who: ['Interface', 'Uplink', 'Node'], adj: ['Wired', 'Sleeping', 'Networked'], look: ['a girl hung on a hundred black wires', 'a server cube with a green pixel face', 'bandages and cable'], vibe: ['plugs into everyone', 'shares the load'] }
     },
     hollow: {   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) — the Hollow's own
         id: 'hollow',
@@ -28918,6 +28988,7 @@ const RACE_FAMILIES = {
     'cursed tv': ['cursedtv', 'haunted', 'lightning', 'glitch'],   // 2026-11-17 THE CURSED TV (mondo approved the kit)
     'virus': ['malware', 'computerhacking', 'glitch', 'internetaddiction'],   // 2026-11-18 THE VIRUS (mondo approved the kit)
     'hollow': ['hollow', 'nightmares', 'astral', 'fractal'],   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name)
+    'interface': ['interface', 'computerhacking', 'lightning', 'glitch'],   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
     'weatherman': ['newsroom', 'wind', 'lightning', 'stagepresence'],   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR
     'leprechaun': ['leprechaun', 'gambling', 'fae', 'trickery'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC (NEW_CHARACTERS.md: Leprechaun -> Gambling)
     'medic': ['medicine', 'healingmagic', 'chemistry', 'humangrit'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
@@ -29598,6 +29669,7 @@ const CAMPAIGN_RACE_PRICES = {
   'cursed tv': 450,   // 2026-11-17 THE CURSED TV (mondo approved the kit)
   'virus': 450,   // 2026-11-18 THE VIRUS (mondo approved the kit)
   'hollow': 500,   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name)
+  'interface': 500,   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
   'weatherman': 400,   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR
   'leprechaun': 400,   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
   'medic': 400,   // 2026-11-27 THE LEPRECHAUN + THE MEDIC

@@ -627,6 +627,7 @@ const RACE_SPRITE_GENDERS = {
   'cursed tv': 'male',   // 2026-11-17 THE CURSED TV (one set; the model def sits under male)
   'virus': 'male',   // 2026-11-18 THE VIRUS (one body; the model def sits under male)
   'hollow': 'male',   // 2026-11-23 THE HOLLOW (one body; the model def sits under male)
+  'interface': 'female',   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) (one body; the model def sits under female)
   'abomination': 'male',   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name) (one body; the model def sits under male)
   'streamer': 'both',   // 2026-11-18 THE STREAMER + E-GIRL (one race: the Streamer is the male, the E-Girl the female)
   'weatherman': 'both',   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR (one race: the Weatherman is the male, the News Anchor the female)
@@ -878,6 +879,7 @@ const _CHARACTER_SPRITES = {
   'cursed tv': `${_S}/Races/cursed_tv/male/cursed_tv_px.png`,   // 2026-11-17 THE CURSED TV — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
   'virus': `${_S}/Races/virus/male/virus_px.png`,   // 2026-11-18 THE VIRUS — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
   'hollow': `${_S}/Races/hollow/male/hollow_px.png`,   // 2026-11-23 THE HOLLOW — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
+  'interface': 'https://cdn.entropywars.net/Assets/characters/races/interface/female/interface_px.png',   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) — 128x128 pixel sprite
   'abomination': `${_S}/Races/abomination/male/abomination_px.png`,   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name) — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
   'seraphim': `${_S}/Races/seraphim/seraphim_px.png`,   // 2026-11-19 — the wheel within a wheel of eyes (Sprite AI restyle of its 3D design; the old winged pixel art seraphim.png stays on R2)
   'golem': `${_S}/Races/golem/golem_px.png`,   // 2026-11-19 — 128x128 pixel sprite (Sprite AI restyle of its stone 3D model's front render) (the red-armour golem.png stays on R2)
@@ -3320,6 +3322,13 @@ const RACE_MODELS_3D = {
      THE HOLLOW) turns the maw ring, orbits the four sleeping masks (one goes missing for each mask out on an enemy), coils the
      four limbs (three joints each) and sways the six bunches of the finger chandelier. Five Meshy parts put together in code
      (models-assets.md "THE HOLLOW"). Front +Z, metres, the body hovering 2.1 m up. */
+  /* 🔌 THE INTERFACE (2026-11-29, mondo named her + OK'd the kit; "individual parts and unique animations"): two Meshy files, her
+     rigged body and the server cube (the builder's dep). procRig 'interfaceBody' (three-renderer.js THE INTERFACE) hangs her under
+     the cube, makes every wire in code each frame, poses her bones and draws the cube's pixel face. About 4.5 m tall. */
+  'interface': {
+    female: { model: 'https://cdn.entropywars.net/Assets/characters/races/interface/female/interface_body.glb', clips: {}, procRig: 'interfaceBody', heightRatio: 2.36, yawOffset: 0, basicAttackKind: 'magic',
+      moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1 },
+  },
   'hollow': {
     male: { model: `${_S}/Races/hollow/male/hollow.glb`, clips: {}, procRig: 'hollowBody', heightRatio: 1.6, yawOffset: 0, basicAttackKind: 'magic',
       moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1 },
@@ -8127,6 +8136,7 @@ const RACE_SPRITES = {
   'cursed tv': `${_S}/Races/cursed_tv/male/cursed_tv_px.png`,   // 2026-11-17 THE CURSED TV — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
   'virus': `${_S}/Races/virus/male/virus_px.png`,   // 2026-11-18 THE VIRUS — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
   'hollow': `${_S}/Races/hollow/male/hollow_px.png`,   // 2026-11-23 THE HOLLOW — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
+  'interface': 'https://cdn.entropywars.net/Assets/characters/races/interface/female/interface_px.png',   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) — 128x128 pixel sprite
   'abomination': `${_S}/Races/abomination/male/abomination_px.png`,   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name) — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
   'seraphim': `${_S}/Races/seraphim/seraphim_px.png`,   // 2026-11-19 — the wheel within a wheel of eyes (Sprite AI restyle of its 3D design; the old winged pixel art seraphim.png stays on R2)
   'golem': `${_S}/Races/golem/golem_px.png`,   // 2026-11-19 — 128x128 pixel sprite (Sprite AI restyle of its stone 3D model's front render) (the red-armour golem.png stays on R2)

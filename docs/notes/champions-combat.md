@@ -7317,3 +7317,38 @@ FIX (11-28, mondo: "the seraph is facing sideways, and i dont see the middle eye
 - The Ophan's middle eye is OPEN at rest now (`_serClip` eye = 1 + 0.3 x the key's `eye`; the fall's keys shut it with -3.4).
 - The party builder stage tracks it (`v.procEye`, `_procRigEyeTrack(v.procEye, v.cam)` in `_cvFrame`); it showed its white back.
 - `ewSerEye.userData.eyePush` sets the ball out toward the viewer; a hoop exactly edge-on still crosses in front of it for a moment.
+
+## THE INTERFACE (2026-11-29, thread "transhumanist unit"; mondo named her and OK'd the kit: "Yeo thats good, build it")
+Race `interface` (female only), human + tech, a caster. A girl in torn bandages, asleep, hung on wires under a server cube with a
+green pixel face. The kit doc he approved: https://claude.ai/artifact/NZv5KPHBja5Bceud2isCLP. Concepts, models and the sprite's
+source: project files `unit-concepts-20261129-transhuman/`.
+- THE WIRES (battle.js "THE WIRES"): 4 working wires (`IF_WIRES_MAX`). Plug In (`ifPlug`, a `procedure` + `anyTeam` + `noSelf`
+  row) on an enemy = 70 lightning + status `plugged` (Lagging, `stageMod spd -1`); on an ally = status `uplink` (`mpCostMult
+  0.75`); 3 rounds. `unit._plugSrcId` = her id, `_plugSeq` = the order; one wire a unit. A fifth plug pulls the oldest home.
+  `_ifCheckWires` pops a wire past 6 squares (Manhattan, `IF_WIRE_REACH`) or when she is down: called after a walk, a shove, a
+  cast, in checkWin and at round's end; it reads the units only.
+- Power Surge (`ifSurge`): a `hitsStatusOnly: 'plugged'` barrage from her, through cover; `surgeMp: 30` to each ally on a wire
+  (`_ifAfterCast`). It needs a wire in an ENEMY (the barrage path refuses a cast with no victim).
+- Load Balance (`ifBalance`, kind `selfHeal` + `loadBalance: { cap }`): `_ifLoadBalance` sets her and every unit on her wires,
+  both teams, to the mean HP share; nobody moves more than 25 % of max HP; the loss is exact and stops at 1 HP.
+- Upload (`ifUpload`, `plugTarget`): one of HER Plugged enemies, 150 + `uploadPer` 30 a wire she has in another unit
+  (`_ifCastRow` in doSpell), through cover; the wire rips out; on a kill +60 MP and every wire still out is back to 3 rounds.
+- `spellBlockReason`: "No wire out" / "No wire in an enemy" (`needsWire`). ai.js: a fresh wire is worth 45, Load Balance is
+  scored by the HP it moves her way.
+- Two Interfaces on ONE team: Surge hits every Plugged enemy, whoever plugged it (not split by owner). Left as is.
+- NOT DECIDED (asked mondo, no answer yet): her home zone (EW_RACE_BIOMES has `neon_city`, `clandestine` as a stand-in), whether
+  enemies can cut a wire (they cannot), her height (about 4.6 m with the cube).
+- THE BODY (three-renderer.js "THE INTERFACE", procRig `interfaceBody`): two Meshy files, `interface_body.glb` (Meshy's own rig)
+  and `interface_cube.glb` (the builder's dep). The builder hangs the armature under the cube (ewIfSwing > ewIfLag > ewIfHang),
+  says its own fit box (`root._ew_fitBox`: the loader's measure caught the cube on some loads and not on others, twice the
+  size), and makes clips from `_IF_POSES` (idle, walk, castMelee, ifPlug, ifSurge, ifBalance, ifUpload, hit, death). Every wire
+  is made in code each frame in ONE mesh a unit (`_ifState` / `_ifStep`): wires held to her bones, loose ones, and the 4 working
+  wires that fly to the unit they are in (read from `_plugSrcId`, so the guest draws them off the snapshot). The cube's face is
+  a 32 x 24 canvas (`_ifFaceDraw`): calm, loading, surge, balance, progress, hurt, dizzy, frozen, no signal, dark; dots = free
+  wires. Board units step in the unit loop (`_ifUnitTick`; her root is found once, `_ifRootOf`, because `entry.model` is the
+  wrap); every other stage steps from the wire mesh's draw hook. The cast's clip starts the pulses, so no relay of its own.
+  Kill switches: `window.EW_NO_IF_WIRES`, `window.EW_NO_IF_VFX`.
+- VFX (three-vfx-effects.js "THE INTERFACE"): lines, rings and sparks on top of the wires; her green, side colours in the rings.
+- Finisher `fin_interface` "Upload Complete" borrows the `corruptedSave` staging; its own staging is not built.
+- Probe: `TAG=a SHOTS=2 ZOOM=2.4 FLAGS=__pgTilt=62,__pgDy=-0.6,__keep=1,__noCine=1 ACTS=ifPlug,ifPlug:ally,ifPlug:foe2,idle,ifSurge,ifBalance,ifUpload,hit,death node playtest_interface.js`
+  (`__keep` keeps statuses between acts, `:ally` / `:foe2` aim Plug In at a second unit, `state` prints the wired units).
