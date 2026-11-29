@@ -63159,7 +63159,8 @@
             const reserved = new Set();
             Object.values(SPAWNS).flat().forEach(pos => reserved.add(posKey(pos.x, pos.y)));
             initMap(groundBoard, reserved);
-            try { cubeStart(); } catch (e) { console.warn('[CUBE] start', e); state._cube = null; }   // THE CUBE: the cube's record (null on any other board)
+            try { cubeStart(); } catch (e) { console.warn('[CUBE] start', e); state._cube = null; }
+            try { planetStart(); } catch (e) { console.warn('[PLANET] start', e); state._planet = null; }   // THE WHOLE PLANET IS THE BOARD: the frame's record (null off a round world)   // THE CUBE: the cube's record (null on any other board)
 
             for (const u of state.units) {
                 if (u.dead) continue;
@@ -66321,7 +66322,7 @@
         }
         /* THE REMAP: one pass over `state` moving every square-keyed thing with its slot. cm.to[y][x] = { x, y, m } (data.js
            cubeCellMap; m turns a facing). Squares off the cube (the frame's blank corners) never move. */
-        const _CUBE_SKIP = { _cube: 1, logEntries: 1, _fullLogEntries: 1, logDialogue: 1, battleDialogueQueue: 1, partyMeta: 1, partyNames: 1, partyBuilds: 1, loadouts: 1, controllers: 1, autoPlayers: 1 };
+        const _CUBE_SKIP = { _cube: 1, _planet: 1, logEntries: 1, _fullLogEntries: 1, logDialogue: 1, battleDialogueQueue: 1, partyMeta: 1, partyNames: 1, partyBuilds: 1, loadouts: 1, controllers: 1, autoPlayers: 1 };
         const _CUBE_PAIRS = [['x', 'y'], ['tx', 'ty'], ['fromX', 'fromY'], ['toX', 'toY'], ['targetX', 'targetY'], ['startX', 'startY'], ['endX', 'endY'], ['originX', 'originY'],
                              ['_prevX', '_prevY'], ['prevX', 'prevY'], ['lastX', 'lastY'], ['homeX', 'homeY'], ['spawnX', 'spawnY'], ['cx', 'cy'], ['ax', 'ay'], ['bx', 'by']];
         function _cubeRemapState(cm) {
@@ -66412,6 +66413,145 @@
             try { addLog('🧊 THE CUBE TURNS: a slice goes round, and everyone on it with it.'); } catch (e) {}
             return true;
         }
+        /* ═══ THE WHOLE PLANET IS THE BOARD — the rules side (2026-11-29, mondo: "i want the fight to cover the entire planet with no
+           edges at all, thats how it was supposed to be in the first place") ═══════════════════════════════════════════════════════
+           data.js THE WHOLE PLANET IS THE BOARD has the geometry (hqRoundFrame); three-renderer.js THE FIGHT ON A BALL draws it. It is
+           THE CUBE's rule: the board is the FRAME, all six faces of the round world laid flat as a cross with the acting fighter's
+           face in the middle, and every rule of the game (moves, paths, ranges, shapes, lines, sight, pushes, liquids, summons,
+           previews, the CPU) runs on it as it is. THE RELAY (planetFocus): when the fighter up next stands on another face, or a
+           human's fighter has just walked onto one, the frame is laid again round THAT face: one remap of `state` (_cubeRemapState,
+           shared with the cube) + the field's own record (the true tops, the no-deform flags, the seats: _planetRemapField). On the
+           ball NOTHING moves: the picture is the same before and after (the camera's place and turn are carried too). So the middle
+           face's edge is never an edge: there is always more world past it, all the way round.
+           state._planet = { N, basis: { n, ex, ey }, ver } rides the sync; the field record's own basis follows it on every screen
+           (planetFieldApply, RULE #2: the guest mirrors the host's state and lays its field record to match). */
+        function planetOn() { return !!(state && state._planet && state._planet.N && typeof hqRoundFrame === 'function'); }
+        function _planetRec() {
+            const m = _encMatch || _encRoomLast, bd = m && m.field && m.field.board;
+            return (bd && bd.round && bd.round.frame) ? { m, bd, P: bd.round } : null;
+        }
+        function planetFrameNow() { return planetOn() ? hqRoundFrame(state._planet.N, state._planet.basis) : null; }
+        /* the net face (0..5) under a board square, -1 on a blank corner */
+        function planetFaceAt(x, y) { const f = planetFrameNow(); if (!f || !(x >= 0 && y >= 0 && x < f.W && y < f.H)) return -1; const s = f.at[(y | 0) * f.W + (x | 0)]; return s < 0 ? -1 : (s / (f.N * f.N)) | 0; }
+        function planetBlankAt(x, y) { return planetOn() && planetFaceAt(x, y) < 0; }
+        /* startMatch, after the board is laid: the planet's record (null on any other board) */
+        function planetStart() {
+            const r = _planetRec();
+            if (!r || typeof hqRoundFrame !== 'function' || !(r.P.N > 1)) { state._planet = null; return; }
+            state._planet = { N: r.P.N, basis: { n: r.P.n.slice(), ex: r.P.e1.slice(), ey: r.P.e2.slice() }, ver: 1 };
+            _planetSettleArm();
+        }
+        const _plSameV = (a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
+        const _plSameBasis = (a, b) => _plSameV(a.n, b.n) && _plSameV(a.ex, b.ex) && _plSameV(a.ey, b.ey);
+        /* a grid of the field's record (rows = arrays or strings, H x W) moved with its squares */
+        function _planetRemapGrid(g, cm) {
+            const W = cm.W, H = cm.H, to = cm.to;
+            if (!Array.isArray(g) || g.length !== H) return g;
+            const str = typeof g[0] === 'string';
+            for (let y = 0; y < H; y++) { const r = g[y]; if ((str ? typeof r !== 'string' : !Array.isArray(r)) || r.length !== W) return g; }
+            const out = g.map(r => str ? r.split('') : r.slice());
+            for (let y = 0; y < H; y++) { const row = g[y], tr = to[y]; for (let x = 0; x < W; x++) { const t = tr[x]; if (t) out[t.y][t.x] = row[x]; } }
+            return str ? out.map(r => r.join('')) : out;
+        }
+        /* THE FIELD'S RECORD FOLLOWS THE FRAME: every per-square sheet of the encounter's field (data.js hqFieldBuild: tops, lows,
+           sheets, seats, levels, cells, fixed, sky, rock tops), the entry's own grids, the raster's cells and both `round` records
+           (the board's and the entry's: the basis hqFieldTransform reads). Idempotent: it lays them from the basis they hold to the
+           one on `state`, so the host calls it in the relay and the guest when the synced record moved. */
+        function planetFieldApply() {
+            if (!planetOn()) return false;
+            const r = _planetRec(); if (!r) return false;
+            const C = state._planet, P = r.P, have = { n: P.n, ex: P.e1, ey: P.e2 };
+            if (_plSameBasis(have, C.basis)) return false;
+            const cm = hqRoundFrameMap(hqRoundFrame(C.N, have), hqRoundFrame(C.N, C.basis));
+            const fid = _encFieldId(r.m), e = (fid && typeof PREBUILT_MAPS !== 'undefined' && PREBUILT_MAPS) ? PREBUILT_MAPS[fid] : null;
+            const lay = (o, skip) => { if (!o) return; for (const k of Object.keys(o)) { if (skip && skip[k]) continue; const v = o[k]; if (Array.isArray(v) && v.length === cm.H) o[k] = _planetRemapGrid(v, cm); } };
+            if (e) { lay(e, { field: 1 }); lay(e.field, { dump: 1 }); }
+            const R = r.m.field.raster;
+            if (R && Array.isArray(R.cells)) { R.cells = _planetRemapGrid(R.cells, cm); for (let y = 0; y < cm.H; y++) { const row = R.cells[y]; for (let x = 0; x < cm.W; x++) { const c = row[x]; if (c) { c.x = x; c.y = y; } } } }
+            const sq = (c) => { if (!c || !Number.isInteger(c.x) || !Number.isInteger(c.y) || !cm.to[c.y] || !cm.to[c.y][c.x]) return; const t = cm.to[c.y][c.x]; c.x = t.x; c.y = t.y; };
+            const fc = r.m.field.cells; if (fc) { sq(fc.walker); sq(fc.target); (fc.group || []).forEach(sq); }
+            try { if (typeof SPAWNS !== 'undefined' && SPAWNS) for (const k of Object.keys(SPAWNS)) (SPAWNS[k] || []).forEach(sq); } catch (err) {}
+            const set = (Q) => { if (!Q || !Q.frame) return; Q.n = C.basis.n.slice(); Q.e1 = C.basis.ex.slice(); Q.e2 = C.basis.ey.slice(); };
+            set(P); if (R) set(R.round); if (e && e.field) set(e.field.round);
+            /* the picture and the camera go with it, here, so the guest's do too (the square under the gaze names the turn) */
+            let camM = null;
+            try { if (typeof camera !== 'undefined' && camera) { const qx = Math.floor(camera.x + 0.5), qy = Math.floor(camera.y + 0.5), qt = cm.to[qy] && cm.to[qy][qx]; if (qt) camM = qt.m; } } catch (err) {}
+            try { if (typeof ThreeRenderer !== 'undefined' && ThreeRenderer.planetRelaid) ThreeRenderer.planetRelaid(cm, camM); } catch (err) { console.warn('[HQ] PLANET the picture', err); }
+            _planetCarryCamera(cm, state.units && state.units.find(q => q.id === state._blitzActiveUnitId));
+            return cm;
+        }
+        /* the camera goes with its square (the frame moved under it: on the ball it must not move at all) */
+        function _planetCarryCamera(cm, unit) {
+            try {
+                if (typeof camera === 'undefined' || !camera) return;
+                const at = (x, y) => { const cx = Math.floor(x), cy = Math.floor(y), t = (cm.to[cy] && cm.to[cy][cx]) || null; if (!t) return null;
+                    const fx = x - cx - 0.5, fy = y - cy - 0.5; return { x: t.x + 0.5 + t.m[0] * fx + t.m[1] * fy, y: t.y + 0.5 + t.m[2] * fx + t.m[3] * fy, m: t.m }; };
+                /* camera.x / y are in squares with a square's middle on the whole number */
+                const c0 = at(camera.x + 0.5, camera.y + 0.5);
+                if (!c0) { if (unit) { camera.x = camera._smoothX = camera._tx = unit.x; camera.y = camera._smoothY = camera._ty = unit.y; } return; }
+                /* the lens looks along (-sin yaw, -cos yaw): turned by the square's own turn a, that is yaw - a */
+                const turn = -Math.atan2(c0.m[2], c0.m[0]) * 180 / Math.PI;
+                const o0x = Math.floor(camera.x + 0.5), o0y = Math.floor(camera.y + 0.5), t0 = (cm.to[o0y] && cm.to[o0y][o0x]) || null;
+                const pt = (kx, ky) => { const q = at(camera[kx] + 0.5, camera[ky] + 0.5); if (q) { camera[kx] = q.x - 0.5; camera[ky] = q.y - 0.5; } else { camera[kx] = c0.x - 0.5; camera[ky] = c0.y - 0.5; } };
+                pt('_smoothX', '_smoothY'); pt('_tx', '_ty'); pt('_fromX', '_fromY'); pt('x', 'y');
+                if (turn) {
+                    /* every yaw the same way, then all of them the same whole turns back toward 0 (a lap must not wind the yaw up) */
+                    const wrap = Math.round((camera.yaw + turn) / 360) * 360;
+                    for (const k of ['yaw', '_tyaw', '_fromYaw', '_smoothYaw', '_restYaw']) if (typeof camera[k] === 'number') camera[k] += turn - wrap;
+                }
+                try { if (t0 && typeof ThreeCamera !== 'undefined' && ThreeCamera.carryFrame) ThreeCamera.carryFrame(o0x, o0y, t0.x, t0.y, t0.m); } catch (e) {}
+                if (typeof camera._apply === 'function') camera._apply();
+            } catch (e) { console.warn('[HQ] PLANET the camera', e); }
+        }
+        function _planetRelay(bNew, unit) {
+            const C = state._planet, fOld = hqRoundFrame(C.N, C.basis), fNew = hqRoundFrame(C.N, bNew), cm = hqRoundFrameMap(fOld, fNew);
+            const oldBasis = C.basis;
+            const moved = _cubeRemapState(cm);
+            C.basis = { n: bNew.n.slice(), ex: bNew.ex.slice(), ey: bNew.ey.slice() }; C.ver = (C.ver || 0) + 1;
+            C.last = { ver: C.ver, from: oldBasis };
+            planetFieldApply();   // (the field's record, the picture, the camera)
+            try { if (typeof window.aiFrameRelaid === 'function') window.aiFrameRelaid(cm); } catch (e) {}   // what the CPU remembers in squares
+            state._terrainVersion = (state._terrainVersion || 0) + 1;
+            state._heightVersion = (state._heightVersion || 0) + 1;
+            state._voxelVersion = (state._voxelVersion || 0) + 1;
+            state._wallVersion = (state._wallVersion || 0) + 1;
+            window._ewHlCache = null;
+            try { if (window.RenderBus) window.RenderBus.emit('fog:dirty', {}); } catch (e) {}
+            try { markDirty('board', 'actions', 'hud'); } catch (e) {}
+            return moved;
+        }
+        /* THE RELAY: the frame round the face the fighter stands on. true = it was laid again */
+        function planetFocus(unit) {
+            if (!planetOn() || !unit || unit.dead) return false;
+            const k = planetFaceAt(unit.x, unit.y); if (k < 0) return false;
+            const m = HQ_ROUND_FACES[k][0], b = state._planet.basis;
+            if (_plSameV(m, b.n)) return false;
+            const t0 = performance.now();
+            _planetRelay(hqRoundBasisFor(b, m), unit);
+            if (window.EW_PL_LOG) console.log('[HQ] PLANET the frame laid round face ' + k + ' for ' + unit.id + ' in ' + (performance.now() - t0).toFixed(1) + ' ms');
+            return true;
+        }
+        /* THE NEXT FACE, MID-TURN: the moment a human's acting fighter stands still on another face the frame is laid round it, so
+           the squares past that face's far edge are there to walk on. Never for a CPU fighter between the steps of a plan made in
+           this frame's squares (it is laid round its face when its turn starts). The guest only lays its field record to the
+           synced basis. */
+        let _planetSettleTimer = null;
+        function _planetSettleArm() { if (!_planetSettleTimer) _planetSettleTimer = setInterval(() => { try { _planetSettleTick(); } catch (e) { console.warn('[PLANET] settle', e); } }, 150); }
+        function _planetSettleTick() {
+            if (!planetOn()) { if (!_planetRec() && _planetSettleTimer) { clearInterval(_planetSettleTimer); _planetSettleTimer = null; } return; }
+            if (_cubeIsGuest()) { if (planetFieldApply()) { try { markDirty('board', 'actions', 'hud'); renderIfDirty(); } catch (e) {} } return; }
+            if (state.phase !== 'battle' || state.winner) return;
+            if (state._walkAnimActive || state._actionExecuting || _roundAdvanceInProgress) return;
+            const u = state.units.find(q => q.id === state._blitzActiveUnitId);
+            if (!u || u.dead) return;
+            if (state.aiThinking || sideController(u.player) === CTRL.AI || state.autoPlayers?.[u.player]) return;
+            if (state.actionMode || state.pendingTarget) return;   // never under an aim the player is holding
+            if (window.EW_PL_HOLD) return;   // a probe holds the frame where planetDevRelay laid it
+            if (planetFocus(u)) { try { renderIfDirty(); } catch (e) {} }
+        }
+        /* a probe's hand on the relay: the frame laid round net face k (0..5) whoever stands where; the picture must not change */
+        window.planetDevRelay = function (k) { if (!planetOn() || !(k >= 0 && k < 6)) return false; const m = HQ_ROUND_FACES[k][0], b = state._planet.basis; if (_plSameV(m, b.n)) return false; _planetRelay(hqRoundBasisFor(b, m), null); try { renderIfDirty(); } catch (e) {} return true; };
+        window.planetOn = planetOn; window.planetFrameNow = planetFrameNow; window.planetFaceAt = planetFaceAt; window.planetBlankAt = planetBlankAt; window.planetFocus = planetFocus; window.planetFieldApply = planetFieldApply;
         /* ═══ TURN THE CUBE BY HAND (mondo 11-17: "i want the player and enemies to be able to turn rubick's cube themselves as
            part of their turn if they want; whatever tile they are on they can rotate it left or right or up or down") ═══
            The acting fighter turns the row or the column through its own square a quarter turn: LEFT / RIGHT turn the row
@@ -69129,7 +69269,8 @@
                 _releaseSkyThrowGrab();
                 state.activePlayer = nextUnit.player;
                 state._blitzActiveUnitId = nextUnit.id;
-                try { cubeFocus(nextUnit); } catch (e) { console.warn('[CUBE] relay', e); }   // THE CUBE: the frame round this fighter's face
+                try { cubeFocus(nextUnit); } catch (e) { console.warn('[CUBE] relay', e); }
+                try { planetFocus(nextUnit); } catch (e) { console.warn('[PLANET] relay', e); }   // THE WHOLE PLANET IS THE BOARD: the frame round this fighter's face   // THE CUBE: the frame round this fighter's face
                 _popeGlassEnds(nextUnit);   // ⛪ the Popemobile's glass comes down when his next turn starts
                 _bfVanishEnds(nextUnit);   // 🦋 Flash and Vanish lasts until her next turn starts
                 _dcDominion(nextUnit);   // 🐉 DOMINION: a turn that starts within 2 of a Draconian is Cowed
@@ -74171,6 +74312,7 @@
                     state._blitzActiveUnitId = unitId;
                     state.activePlayer = unit.player;
                     try { cubeFocus(unit); } catch (e) {}   // THE CUBE
+                    try { planetFocus(unit); } catch (e) {}   // THE WHOLE PLANET IS THE BOARD
 
                 } else {
 

@@ -110,14 +110,26 @@ const run = async () => {
   let t1 = Date.now();
   while (Date.now() - t1 < 240000) { const s2 = await stat(); if (s2 && s2.phase === 'battle') break; await sleep(1500); }
   lap('battle phase');
+  /* --cpuprofile: where the fight's time goes (self + inclusive time by function, over the wait and the readout below) */
+  let cdp = null; if (flag('cpuprofile', false)) { try { cdp = await context.newCDPSession(page); await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 2000 }); await cdp.send('Profiler.start'); } catch (e) { console.log('cpuprofile failed', e.message); cdp = null; } }
+  const profDump = async (tag) => { if (!cdp) return; try { const { profile } = await cdp.send('Profiler.stop'); const by = {}, kids = {}, self = {}; let tot = 0;
+      for (const n of profile.nodes) { kids[n.id] = n.children || []; self[n.id] = n.hitCount || 0; tot += n.hitCount || 0; by[n.id] = n; }
+      const inc = {}; const walk = (id) => { let t = self[id]; for (const c of kids[id]) t += walk(c); inc[id] = t; return t; }; walk(profile.nodes[0].id);
+      const name = (n) => (n.callFrame.functionName || '(anon)') + ' ' + path.basename(n.callFrame.url || '') + ':' + (n.callFrame.lineNumber + 1);
+      const aggS = {}, aggI = {}; for (const n of profile.nodes) { const k = name(n); aggS[k] = (aggS[k] || 0) + self[n.id]; }
+      const seenI = (id, stack) => { const k = name(by[id]); const fresh = !stack.has(k); if (fresh) { aggI[k] = (aggI[k] || 0) + inc[id]; stack.add(k); } for (const c of kids[id]) seenI(c, stack); if (fresh) stack.delete(k); }; seenI(profile.nodes[0].id, new Set());
+      const top = (o, n) => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => (v / tot * 100).toFixed(1) + '% ' + k);
+      console.log('PROFILE-' + tag + ' SELF\n  ' + top(aggS, 28).join('\n  ')); console.log('PROFILE-' + tag + ' INCLUSIVE\n  ' + top(aggI, 45).join('\n  '));
+      const rules = (o) => Object.fromEntries(Object.entries(o).filter(([k]) => /(battle|ai|map|state|hud|ui|data|online)\.js/.test(k))); console.log('PROFILE-' + tag + ' RULES SELF\n  ' + top(rules(aggS), 30).join('\n  ')); console.log('PROFILE-' + tag + ' RULES INCLUSIVE\n  ' + top(rules(aggI), 40).join('\n  '));
+      await cdp.send('Profiler.start'); } catch (e) { console.log('cpuprofile dump failed', e.message); } };
   await sleep(Number(flag('fight', 14000)));
   console.log('FOCUS', JSON.stringify(await ev(`(function(){ try { var u = GAME.state.units.filter(function (x) { return String(x.id).indexOf('1-') === 0; })[0]; _softResetCameraToUnit(u); return u.id + '@' + u.x + ',' + u.y; } catch (e) { return 'ERR ' + e.message; } })()`))); await sleep(Number(flag('focus', 5000)));
   console.log('FIGHT', JSON.stringify(await stat()));
   const readout = async (tag) => { if (process.env.EW_PROBE_EVAL) console.log('EVAL-' + tag, JSON.stringify(await ev(fs.readFileSync(process.env.EW_PROBE_EVAL, 'utf8')))); };
-  await readout('FIGHT'); await fast.settle(page, 0, 6); await shot('2_fight');
+  await readout('FIGHT'); await profDump('FIGHT'); await fast.settle(page, 0, 6); await shot('2_fight');
   /* steps: a JSON list of { name, eval, ms } run in the fight, a picture after each */
   const steps = JSON.parse(flag('steps', false) ? fs.readFileSync(String(flag('steps', '')), 'utf8') : '[]');   // --steps=<file.json>
-  for (const s of steps) { if (s.eval) console.log('STEP ' + s.name, JSON.stringify(await ev(s.eval))); await sleep(s.ms || 3000); await fast.settle(page, 0, 6); await readout(s.name); await shot('3_' + s.name); }
+  for (const s of steps) { if (s.eval) console.log('STEP ' + s.name, JSON.stringify(await ev(s.eval))); await sleep(s.ms || 3000); await fast.settle(page, 0, 6); await readout(s.name); if (s.profile) await profDump(s.name); await shot('3_' + s.name); }
   console.log('HQLOGS', JSON.stringify(logs.filter(l => !/surveyed/.test(l)).slice(-60)));
   console.log('ERRORS', JSON.stringify(errs.slice(0, 12)));
   await browser.close();
