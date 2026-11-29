@@ -3019,7 +3019,7 @@ const RACE_MODELS_3D = {
      four bands of the disk made in the script and textured by Meshy's retexture, four ball moons wearing surface maps painted on
      Meshy, and the Janus moon = ONE Meshy face model stood back to back with itself. Front +Z; the cube's centre 2.05 m up. */
   'saturn': {
-    male: { model: 'https://cdn.entropywars.net/Assets/characters/races/saturn/male/saturn.glb', clips: {}, procRig: 'saturnCube', heightRatio: 2.1, yawOffset: 0, basicAttackKind: 'magic',
+    male: { model: 'https://cdn.entropywars.net/Assets/characters/races/saturn/male/saturn.glb', clips: {}, procRig: 'saturnCube', heightRatio: 2.25, yawOffset: 0, basicAttackKind: 'magic',
       moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1 },
   },
   'snowman': {

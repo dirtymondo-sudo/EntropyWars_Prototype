@@ -7266,6 +7266,27 @@ mondo 11-28: "a large black cube with saturn's rings and a few moon, with one mo
 - **The probe**: `playtest_saturn.js` (the Janus probe's switches: `SPELLS=… TIMES=c1900,h250 TAG=a`, `IDLE=1`, `FX=1`, `PIECE=1` the set piece alone, `UNMADE=1` the real finisher, `EVAL=<js>`). Checked 11-28 on WebGL in the cloud at HEAD b452fce + this change: he stands and glows, all eight spells cast and land in a real VS CPU match, Rings of Saturn and Total Eclipse read, the real finisher runs to its banner with the beams on the victim.
 - **NOT done / not proven**: the cloud draws 1 to 2 frames a second, so the quick looks (the stamp, the thrown moon, the clock, the stream) were seen only as far stills and their timing against the hit is not judged; no WebGPU picture; in the finisher the Cube can leave the top of the frame (lift cut to 2.2 squares for that, not re-shot); no sound of his own; the AI plays him like any caster; no balance run; the story fight (moons as targets, the turn-clock attacks, the Janus moon thrown loose) is not built.
 
+### SATURN, THE LOOK PASS (2026-11-29, mondo: "his hourglass is way off into the distance, it needs to be closer in. The hourglass and the janus moon need to be clearly visible. ... the rings/acretion disks ... looks too fake ... make like actually glow or look like plasma")
+three-renderer.js only (+ sprites.js heightRatio 2.1 -> 2.25 so the cube keeps its size in the taller bounds). The GLB is unchanged.
+- **THE CLOSE SKY** (`_SA_NEAR`, `_saNear`, run in `_saBuild` on the cached root before the clips and the bounds read it): the hourglass
+  orbit is level, 1.62 m up, 1.9 m out (was tipped, 4.3 m out): it goes round the cube's crown, clear of the cube and the disk.
+  Janus rides a LEVEL orbit of its own (its orbit's rest turn = the disk's tilt undone, then its own yaw), 3.25 m out, 0.85 m up: it
+  never dips under the cube's foot or out of a stage's frame. Ice / Titan / Two closed up to 3.0 / 3.15 / 3.3. The death drop of
+  the glass falls the extra height.
+- **THE PLASMA DISK** (`_SA_DISK_VS/FS`, one ShaderMaterial a band, made per model in `_saState`): heat ramp white-hot inside to a dull
+  red rim, three noise layers sheared Kepler-wise (inner gas laps outer, `uTime` = flow), lanes, soft band edges, Doppler beaming
+  (the side turning to the camera brighter and whiter), the old Meshy band sheet read only as a density mask. Premultiplied blend
+  (One, OneMinusSrcAlpha): adds light, darkens a little behind. THE GLOW (`_SA_HALO_FS`): a card turned to the camera, pushed
+  0.75 m behind the cube, 6 m wide: an orange rim round the black cube's edges, a violet haze past it. NO TIMER LIGHT: the old
+  sine flicker on the edges/core/disk is gone; brightness follows only `uPow` (cast power, lift, death).
+- **EVERY STAGE** (party builder, creator, dock, team room, editor, the portrait studio): two 1 cm cards in the cube, armed on each
+  clone by `_cloneMorphGuard`: `ewSaDrive` (opaque, no colour, renderOrder -10000) ticks the sky in its onBeforeRender when no
+  board loop has this frame (orbits, sand, glow materials), `ewSaHalo` turns the glow card to whichever camera draws it. The board
+  still ticks from its unit loop (`_saTick` -> `_saStep`); the state lives on `ewSaAll._ewSa`.
+- WebGPU: TSL twins 'saturn disk' / 'saturn glow' in `_ewProgsInit` (the board probe on WebGPU dressed 4 + 1, no errors; the cloud
+  WebGPU picture is black, so the look itself was judged on WebGL).
+- Known: on the board the nameplate (at the bounds' top) can sit over the hourglass from the high camera.
+
 ## THE OPHAN, THE CHERUB + THE SERAPH (2026-11-28, mondo's divine creatures)
 mondo pasted a "biblically accurate angels" guide and asked for new divine creatures in moving parts. Concepts (two passes, 24 looks)
 in project files `divine-creatures/` (gen.py, sheet_all.jpg, sheet_v2.jpg, PARTS_PLAN.md). His picks: the Cherub Gatekeeper (pass 1),
