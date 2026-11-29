@@ -2263,3 +2263,69 @@ counting sort now take any corner / index count (were fixed at 7 / 15). Fewer, b
 `EW_GGRASS.flush()` + a Grass setting toggle (Low, then High after a tick) brings the old look back live. Proof: Redwood Trail
 (`site_ow_l3`) + Fairy Forest board, /mnt/project-files/grass-realistic-mockup-20261118/. Not seen: his Mac / real WebGPU, frame cost on a weak PC.
 
+
+## THE VISTAS — the far mountains, made the way a studio makes them (2026-11-29)
+mondo 11-29: "there need to be these mountains and hills in the distance and outside the boundary of the map ... Find a way to make mountains look
+good, im still not satisifed with the one overlooking disaster city. How do AAA games make mountains? Why dont ours look good and how can we make
+them look good? Blender? Meshy? geometry/code (looks bad most of the time)". His pictures: an Atacama road under a lone cone, a Patagonian road to
+the Fitz Roy massif, two roads through low dry hills.
+
+### The research (first, as he asks)
+- **The shape is never plain noise.** A terrain tool (World Machine, Gaea, Houdini) runs EROSION over a base shape: water flow carves gullies and
+  leaves ridges, fans and a drainage net. World Machine: "simulates water flow that carves gullies and erodes entire mountains"
+  (https://world-machine.com/features.php). Why noise alone reads fake: it has the right roughness but no connected drainage; the stream-power
+  erosion papers are the source (Cordonier et al. 2016, https://www.cs.purdue.edu/homes/bbenes/papers/Cordonier16CGF.pdf). Studios also start from
+  REAL elevation surveys: Ghost Recon Wildlands is Bolivia's terrain, re-sculpted (https://80.lv/articles/landscape-and-material-pipeline-of-ghost-recon-wildlands/).
+- **A far mountain is its own low-poly "vista mesh"**, not part of the playable terrain: exported from the terrain tool, thinned, with ONE baked
+  colour (and normal) sheet in place of the costly landscape material. A shipped example: 24 K polygons a piece
+  (https://forums.unrealengine.com/t/background-mountains/105435). The Disintegration vista artist: a library of mountain types from World Machine
+  + ZBrush; the tool renders an RGB mask (snow / trees / cliff rock) that drives the colour; the same mountain is scaled and re-skinned into
+  different peaks; "distant mountain peaks, a midground rolling terrain, and various terrains to blend the playspace with the skybox"
+  (https://80.lv/articles/working-on-game-vistas-for-disintegration-in-ue4/).
+- **The air sells the scale.** The layers fade one behind the other toward the sky's colour: Decima's height fog + precomputed scattering
+  (https://www.advances.realtimerendering.com/s2017/DecimaSiggraph2017.pdf); Firewatch's colour fog over layered flat ridges
+  (https://80.lv/articles/creating-the-world-of-firewatch).
+- **Why ours looked bad:** `_hqEdgeLandFn` (THE NATURAL EDGES) is height NOISE in code: lumps and loaves, no ridge line, no gully, no fan. Its far
+  rows stand 40-60 m apart, so a "table" came out a cone or a tent. One small rock sheet is repeated up the whole slope: no beds, no slope colour,
+  no painted shade; the snow is plain white. And the range is small and near (about 100 m tall, 150 m off): a wall, not a range.
+- **Which route:** code at runtime = what we had. Meshy = chunky rock props (a boulder, not a horizon). A bought pack = fine, if ever wanted: ask
+  for "vista / background mountains" made in Gaea or World Machine, arid, realistic, 5-25 K triangles and one 2-4 K baked colour (+ normal) sheet a
+  mountain, FBX or GLB (not an Unreal-only landscape). What was built: an OFFLINE BAKE from real elevation data, below.
+
+### What was built
+- **`bake-vistas.py`** (repo root; numpy, scipy, pillow, pyfqmr; no Blender): a piece = one row of its `KIT` (where on Earth, how big a cut, which
+  side faces the eye, which palette). It fetches open elevation tiles (Mapzen / AWS Terrain Tiles, SRTM, public domain), sinks the cut's edges to a
+  plain, and works out from the land itself where the water runs (D8 flow), how steep a spot is, how open it is to the sky, where the crests are.
+  The COLOUR SHEET is painted from those (rock on steep faces, pale grit in the washes, beds that follow the height, snow where it can lie, dark in
+  gullies); no sun is painted in. The MESH is a fine grid thinned by quadric error to the budget (ridges keep their points), its normals read from
+  the fine land. Every sheet is NEW (none of the game's is touched). `python3 -I bake-vistas.py <out> [--only k,k] [--sheet <dir>]`.
+- **THE KIT** (R2 `Assets/world/vistas/`, optimized copies in `Assets/opt/`): `cone` (Licancabur, the Atacama: his first picture), `range` (the
+  Panamint Range from Death Valley), `hills` (the Calico Mountains, the Mojave), `mesa` (Monument Valley), `massif` (Fitz Roy: his second
+  picture), `front` (the San Gabriels over Los Angeles: Disaster City's). 12-26 K triangles and one 2-4 K sheet each.
+- **three-renderer.js THE VISTAS**: `HQ_VISTA_KIT`, `_vistaPiece` (the cached model through `_miscModelInstance`, one Lambert a piece with a small
+  lift so a shadow side is dim, never black), `_vistaBuild`, `_hqBuildVistas` (called by `_hqBuildSky`, so the walk AND the menu get them). The
+  pieces hang on `H.sky.landmarks`: the fight's hand-over, the under-water hide and the room's disposal treat them like every far sight. They wear
+  THE ONE AIR like everything (no fog of their own), stand still (no tick, no scan) and push the far plane out (`H.sky.vistaFar`, `_hqFarTick`).
+- **A room's rows**: `{ k, side, out, at, w, rise, turn, y, sink }` (side + metres past the shell's line + metres along it) or `{ k, x, z, face, w }`.
+  A room's own `shell.sky.vista` wins, else data.js `HQ_VISTAS.rooms[<id>]`, else `HQ_VISTAS.hubs[<hub>]` (`hqRoomVistas`). One table, so a zone
+  tool's rebake never loses them.
+- **THE VISTAS READ THE MAP**: the word `'world'` among a room's rows = data.js `hqOwVistas(room)`: twelve bearings are walked over the world's own
+  plots from past the room's land (440 m) outward; the first badlands on a bearing set down tables or low hills, the first real range a long range
+  (the snow massif where peaks stand in it), open dry country a line of low hills on every other bearing. `HQ_VISTAS.peaks` = a peak that stands at
+  ONE world place and is seen at its true bearing by every room of its hub (the lone cone in the middle of the Great Desert, plot 7.5, 28.5).
+- **The made-up relief lies down** in a room that wears vistas (`_hqEdgeLandFn` `VTAB` / `VMT`): no made-up tables (the cones and tents round the
+  Desert) and the made-up range a third as high, foothills under the real one (the bare white-capped spike over Disaster City's north-west corner
+  was this). `edges.tables: true` keeps a room's old ones.
+- **WHERE**: hub `desert` = `['world']` (the Circus, Western Town, Area 51, Giza, the Desert's roads R9 / R11 / DH1-DH4); `intro_desert` (the
+  opening: the road runs to the massif, the setting sun stands in a gap between a table and the hills); the menu's desert (`_MENU_BIOMES.desert.vista`;
+  the sand now runs 2.1 km out under them); Disaster City (`front` behind the Hollywood Hills the width of the city + round its north-west corner).
+- **Sizes that read under this air** (Scene Fog on = 98 % fog at 300 m at eye level, thinning with the view ray's height, `EW_AIR.hazeH`): a piece
+  shows only where it stands over about 5 degrees. So a far range is drawn 950-1,500 m off and 2,000+ m wide (about 10 degrees tall), hills and
+  tables 500-800 m off (7-8 degrees), a hero peak 600 m off and 1,300 m wide (20 degrees). The fog's COLOUR is the game's (the player's fog colour
+  under the shipped settings, a dark green): the feet of the ranges melt into it.
+- **Try a layout live**: `ThreeRenderer.hq.dev.vista([rows])` sets them down afresh; `dev.vista()` lists what stands and whether each file landed.
+  Kill switch `EW_NO_VISTAS` (also brings the made-up tables back). `EW_FLAGS=EW_NO_VISTAS node playtest_menu.js desert before` = the menu without.
+- **NOT DONE**: the walkable Hollywood Hills themselves (district N's own ground under the sign) are still the district's hand-set heights; the
+  kit could give them real eroded heights (sample a survey into `N.js`), a job for the district's own thread. The other zones' hubs (Mountains,
+  Woods, Kingdom, the Ranch, the Beach) have no row in `HQ_VISTAS.hubs` yet: add `['world']` + a look. No normal maps (the light reads the mesh's
+  own normals). The Vatican's dome and the city's towers seen from the Desert (`hqOwLandmarks`) are still three.js shapes.
