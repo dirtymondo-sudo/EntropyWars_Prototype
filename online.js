@@ -2922,7 +2922,8 @@
                         arcScale: (_lo.arcScale != null) ? _lo.arcScale : null,
                         stopShort: _lo.stopShort || 0,
                         targetId: (_lo.targetId != null) ? _lo.targetId : null,
-                        clip: !!_lo.clip
+                        clip: !!_lo.clip,
+                        stay: !!_lo.stay   // 🔌 THE INTERFACE: no leap, the clip alone (battle.js BASIC_ATTACK_STAYS)
                     }
                 });
             }
@@ -6153,6 +6154,7 @@
                                     if (data.opts.stopShort > 0) _lopts.stopShort = data.opts.stopShort;
                                     if (data.opts.targetId != null) _lopts.targetId = data.opts.targetId;
                                     if (data.opts.clip) _lopts.clip = true;
+                                    if (data.opts.stay) _lopts.stay = true;
                                 }
                                 if (typeof window.animateStrikeLeap === 'function') {
                                     window.animateStrikeLeap(leapUnit, data.tx, data.ty, _lopts);
