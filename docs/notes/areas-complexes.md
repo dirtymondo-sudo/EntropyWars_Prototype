@@ -12803,6 +12803,53 @@ cross the seam". Then: "got pulled by a ufo and for the battle the map was still
   degrees); where a cliff crossed a seam on Mars (5 m) the mean leaves a short steep ramp; the shadows' fix was not compared side by side
   (the stitched heights removed the seam's line in the same run); the classic renderer was not run.
 
+## OUTER SPACE, A FIGHT STAYS ON ITS OWN SIDE OF THE SEAM (2026-11-29, owner)
+
+mondo 11-29: "when i am fighting on a planet, there is still a seam in the planet and for one of my units they appeared alone but when i
+rotated the camera around them then the rest of the units showed up, and like for my moves and the tile highlights they would show up on the
+complete other side of the planet ... the units popped in on the other side of the seam, while my lone unit was on the other side".
+
+**THE ROOT.** A planet is a flat net of six faces bent onto a ball in the draw only. Faces 0-1, 1-2 and 1-4 are joined on the ball; EVERY
+other line of the net is a CUT SEAM: the two squares beside it on the flat sheet are on different sides of the planet. `hqFieldFrame` cut a
+fight's board (up to 24 x 24 squares) from the flat lattice around the feet with no thought for those lines, so a fight started near one got
+a board whose other part was ground from the far side of the ball: units seated there, move squares and aim squares drawn there. Seen in
+the probe at the Moon, x 750 z 147: board x 710..794 over faces 3 | 4, the enemy's plate behind the planet.
+
+**THE FIXES.**
+- **The board is one piece of the ball** (data.js `hqRoundAt`, `hqRoundPieces`, `hqRoundSamePiece`, `hqRoundPieceFor`, used by
+  `hqFieldFrame`). The pieces of a net: the top row (faces 0 1 2), the middle column (1 4), face 3 alone, face 5 alone. The crop is the
+  feet-centred one moved the least that fits in one piece. So a board STOPS at a cut seam as it does at any board's edge (on the Moon,
+  L 84 m, a board on face 3 or 5 is that whole face). Every rule that reads the board (seats, moves, sight, spells, the AI, online: the
+  host cuts the frame) follows with no change.
+- **A thing is hidden by where it is DRAWN** (three-renderer.js `_ewPlCullPatch`): three.js drops an object whose flat place is off
+  screen, and units, plates, highlights and VFX in a fight on a ball are drawn somewhere else. While a planet fight is on, the frustum
+  test ALSO passes a thing whose sphere, sent through `_ewPlBendJS` (radius x 1.3 + 1), is on screen. It only ever ADDS (what the
+  flat test shows is still shown: with the bent test alone the stars and every big piece went black on the node renderer). Patched once
+  on `THREE.Frustum.prototype`, a no-op outside a planet fight; off: `window.EW_NO_PL_CULL`. No scan: it runs inside the renderer's own
+  per-object test.
+- **The line in the ground.** Three causes. (1) A sample on a cut line was painted from the square past it on the flat sheet = the far
+  side of the planet. `_hqTRoundPaintWarp` (data.js, run in `hqTerrainCompile` after the paint) reads each sample near a face edge or a
+  sheet change as a POINT OF THE BALL, pushed by 3D noise (waves 30 m and 11 m, up to ~10 m), and takes the sheet there, so a border between
+  two open grounds (mare / highland, dune / rock) wanders across a seam as it does anywhere. One sample on a cut line serves two faces:
+  the other face's reading is `info.paint.seam` (Map node*6+face -> sheet), which `_ewPlSplitSeams` / `_ewPlSeamPaint` write into that
+  face's own split corners. Off: `window.EW_NO_ROUND_PAINT_WARP`. (2) The 0.3 % nudge that splits seam corners left a hairline gap (black
+  dots): both bends (classic `ewPlOne`, TSL `_ewPlNodeBend`) now lap faces by 1.0003. (3) Heights: `_hqTRoundStitch` as before.
+- **The Milky Way over the ground**: its planes and the star clouds were `transparent: true, depthTest: false`, so they drew after the
+  ground and over it in a fight. Now opaque-pass, additive, drawn first with the stars.
+- **The landed UFO** (`_hqSpaceUfoLand`, `_hqShipPadFind`): the landing spot, the crew and the ship's step-off spot are on the walker's
+  own piece (`_ewPlSamePiece`), never over a cut seam.
+
+**NOT PROVEN ON THE NODE RENDERER:** the pictures are the classic renderer's. With `?ew_gpu=webgl2` (the node renderer on the cloud's
+WebGL 2) a planet fight draws no ground and no units at all, on main before this change too (the walk is fine there, the bend and the
+seam paint were checked in it): the fight's scene holds the room's lights twice (59 against the classic's 22), the likely cause, not
+looked into. mondo's Mac (WebGPU) does draw the fight, so this is the cloud's backend or a real fault only that backend shows.
+
+**NOT DONE:** roaming NPCs are not carried over a cut seam (they turn at it as at a wall). A board can not span a cut seam; to let it,
+the board's squares would need the ball's own neighbour rule, not the lattice's (every rule that walks x+1 / z+1).
+
+**THE PROBE:** `node playtest_planetfight.js site_prebuilt_moon_plots --at=750,147 --tgt=7,0 --race=grey --flags=EW_NO_UFO_HUNT`
+(header = the flags; `--gpu=webgl2` = the node renderer).
+
 ## ONE WORLD, THE NORTH ROUTES — R1 R2 R3 R4 R5 R12 built and stitched (2026-11-17, BUILD_PLAN phase 4 row 4.1; the owner's north routes thread)
 Six routes, 118 plots, SEVEN rooms, all baked by `bake-route.js` from `docs/areas/routes/<ID>.json` (+ a hook `.js` where named). Places are
 `ow-places.js` picks; every new place name is an idea of Claude's (the page's own words kept where it gave them).
