@@ -3326,7 +3326,7 @@ const RACE_MODELS_3D = {
      rigged body and the server cube (the builder's dep). procRig 'interfaceBody' (three-renderer.js THE INTERFACE) hangs her under
      the cube, makes every wire in code each frame, poses her bones and draws the cube's pixel face. About 4.5 m tall. */
   'interface': {
-    female: { model: 'https://cdn.entropywars.net/Assets/characters/races/interface/female/interface_body.glb', clips: {}, procRig: 'interfaceBody', heightRatio: 2.36, yawOffset: 0, basicAttackKind: 'magic',
+    female: { model: 'https://cdn.entropywars.net/Assets/characters/races/interface/female/interface_body.glb', clips: {}, procRig: 'interfaceBody', heightRatio: 2.36, yawOffset: 0, basicAttackKind: 'melee',
       moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1 },
   },
   'hollow': {

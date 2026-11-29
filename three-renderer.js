@@ -21670,10 +21670,13 @@ const ThreeRenderer = (function () {
             return { bob: 0.03 * _ifSin(u, 2), crx: 0.2, sx: -0.3 + 0.04 * _ifSin(u, 1), sz: 0.03 * _ifSin(u, 1, 0.25), tx: 0.12, lL: -0.25, lR: -0.15, hx: -0.1,
                      aL: 0.1, aR: 0.1 };
         }],
-        /* Live Wire (the basic attack, 1.0 s): the cube flicks at the target, her right wrist jerks up as the wire leaves */
-        castMelee: [1.0, function (u) {
-            var w = _mtBump(u, 0.15, 0.3, 0.7), fl = _mtBump(u, 0.3, 0.4, 0.75);
-            return { crx: -0.12 * w + 0.3 * fl, cz: 0.08 * fl, aR: 1.5 * w, eR: 0.7 * w, sx: 0.08 * fl, hx: 0.2 * w, bob: 0.02 * w };
+        /* Body Slam (the basic attack, 1.1 s; mondo 11-29: "can it just swing the body and slap people with it"): the cube pulls back and
+           she swings out behind it, then it lunges and whips her forward like a flail, legs out straight, into the square in front */
+        castMelee: [1.1, function (u) {
+            var back = _mtBump(u, 0.05, 0.26, 0.4), hit = _mtBump(u, 0.36, 0.48, 0.72), stiff = _mtS(u, 0.25, 0.4) * (1 - _mtS(u, 0.65, 0.85));
+            return { sx: -0.6 * back + 1.25 * hit, cz: -0.22 * back + 0.5 * hit, crx: -0.22 * back + 0.38 * hit, cy: 0.12 * back - 0.1 * hit, up: 0.05 * hit,
+                     tx: 0.25 * back - 0.35 * hit, kL: stiff, kR: stiff, lL: 0.35 * hit - 0.2 * back, lR: 0.15 * hit - 0.2 * back, aL: 0.9 * hit, aR: 0.9 * hit,
+                     hx: 0.3 * hit, arch: 0.3 * hit };
         }],
         /* Plug In (1.2 s): her head snaps up and her back arches for a beat as the cube nods the plug out */
         ifPlug: [1.2, function (u) {
