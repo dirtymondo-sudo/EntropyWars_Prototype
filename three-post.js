@@ -2399,10 +2399,10 @@ const ThreePost = (function () {
                 + 0.08 * Math.sin(now * 6.3 + i * 1.7)
                 + 0.05 * Math.sin(now * 13.1 + i * 3.2)
                 + 0.03 * Math.sin(now * 2.1 + i * 5.0);
-            entry.light.intensity = baseIntensity * flicker;
+            entry.light.intensity = baseIntensity;   // STEADY (mondo 11-29: no light breathes on a timer)
             entry.light.color.set(isNight ? WARD_LIGHT_COLOR_NIGHT : WARD_LIGHT_COLOR_DAY);
             if (entry.mesh) {
-                entry.mesh.material.opacity = baseGlowOpacity * flicker;
+                entry.mesh.material.opacity = baseGlowOpacity;
             }
         }
     }
@@ -2492,7 +2492,7 @@ const ThreePost = (function () {
                 + 0.06 * Math.sin(now * 5.7 + i * 1.9)
                 + 0.04 * Math.sin(now * 11.3 + i * 3.7)
                 + 0.02 * Math.sin(now * 1.9 + i * 4.4);
-            entry.light.intensity = baseIntensity * flicker;
+            entry.light.intensity = baseIntensity;   // STEADY (mondo 11-29: no light breathes on a timer)
             entry.light.color.set(isNight ? LAMP_LIGHT_COLOR_NIGHT : LAMP_LIGHT_COLOR_DAY);
         }
     }
@@ -2628,7 +2628,7 @@ const ThreePost = (function () {
             var flicker = 1.0
                 + 0.10 * Math.sin(now * 1.7 + i * 2.3)
                 + 0.05 * Math.sin(now * 4.1 + i * 1.1);
-            entry.light.intensity = baseIntensity * flicker;
+            entry.light.intensity = baseIntensity;   // STEADY (mondo 11-29: no light breathes on a timer)
             entry.light.color.set(isNight ? LAVA_LIGHT_COLOR_NIGHT : LAVA_LIGHT_COLOR);
         }
     }
@@ -2714,7 +2714,7 @@ const ThreePost = (function () {
                 entry.light.position.set(u.x * ts + ts / 2, _unitLightSurfaceFn(u) + UNIT_LIGHT_HEIGHT, u.y * ts + ts / 2);
             }
             var flicker = 1.0 + 0.06 * Math.sin(now * 3.5 + i * 2.1) + 0.03 * Math.sin(now * 7.8 + i * 4.3);
-            entry.light.intensity = baseIntensity * flicker;
+            entry.light.intensity = baseIntensity;   // STEADY (mondo 11-29: no light breathes on a timer)
         }
     }
 

@@ -10906,7 +10906,7 @@ const ThreeRenderer = (function () {
             var s = LP._ew_seed || fi * 7;
             var f = 1.0 + 0.10 * Math.sin(now * 6.3 + s * 1.7) + 0.06 * Math.sin(now * 13.1 + s * 3.2);
             /* dungeons are pitch black — the sconces carry the whole room */
-            LP.intensity = Math.max(TORCH_LIGHT_INT_NIGHT, baseInt) * 1.35 * f;
+            LP.intensity = Math.max(TORCH_LIGHT_INT_NIGHT, baseInt) * 1.35;   // STEADY (mondo 11-29: no light breathes on a timer; the flame still moves)
             LP.color.set(isNight ? TORCH_LIGHT_COLOR_NIGHT : TORCH_LIGHT_COLOR_DAY);
         }
     }
@@ -10948,7 +10948,7 @@ const ThreeRenderer = (function () {
         }
         if (e.mat) e.mat.opacity = Math.min(1, 0.82 * f + (isNight ? 0.12 : 0));
         if (e.light) {
-            e.light.intensity = (baseInt == null ? TORCH_LIGHT_INT_DAY : baseInt) * f;
+            e.light.intensity = (baseInt == null ? TORCH_LIGHT_INT_DAY : baseInt);   // STEADY (mondo 11-29)
             e.light.color.set(isNight ? TORCH_LIGHT_COLOR_NIGHT : TORCH_LIGHT_COLOR_DAY);
         }
         return f;
@@ -11442,7 +11442,7 @@ const ThreeRenderer = (function () {
             a.ring.rotation.z += dt * 0.9;
             var rs = 1 + 0.07 * Math.sin(t * 4.2 + a.seed);
             a.ring.scale.set(rs, rs, 1);
-            a.glow.material.opacity = 0.22 * ease * (0.85 + 0.15 * f);
+            a.glow.material.opacity = 0.22 * ease;   // STEADY (mondo 11-29)
             for (var si = 0; si < a.streaks.length; si++) {
                 var s = a.streaks[si];
                 var prog = (t * s._ew_spd + s._ew_ph) % 1;
@@ -11451,7 +11451,7 @@ const ThreeRenderer = (function () {
                 s.rotation.y = s._ew_ang + Math.PI / 2;
                 s.material.opacity = 0.5 * ease * Math.sin(Math.PI * prog);
             }
-            if (a.light) a.light.intensity = (a.kind === 'laststand' ? 1.0 : 0.8) * ease * f;
+            if (a.light) a.light.intensity = (a.kind === 'laststand' ? 1.0 : 0.8) * ease;   // STEADY (mondo 11-29)
 
             /* occasional SSJ2-style crackle around the shroud */
             if (window.ThreeLightning && a.fade > 0.6 && now >= a.nextSpark) {
@@ -37049,8 +37049,8 @@ const ThreeRenderer = (function () {
                 f.g.scale.setScalar(1);
                 f.g.position.y = topY + Math.sin(h * 0.004) * ts * 0.05;
                 f.holder.rotation.y = Math.PI * 3.2 + h * 0.0038;
-                f.light.intensity = 1.6 + Math.sin(h * 0.008) * 0.35;
-                f.halo.material.opacity = 0.5 + Math.sin(h * 0.008) * 0.08;
+                f.light.intensity = 1.6;   // STEADY (mondo 11-29: no light breathes on a timer)
+                f.halo.material.opacity = 0.5;
                 if (!f.real && t >= f.nextSpark) {           // slow sparkle drip while hovering
                     f.nextSpark = t + 240;
                     _keyFxSparkBurst(f.tx, f.ty, 2, f.g.position.y, false);
@@ -117079,8 +117079,10 @@ const ThreeRenderer = (function () {
             for (var lf = 0; lf < d.leafMats.length; lf++) d.leafMats[lf].opacity = (d.leafMats[lf]._ew_introOp != null ? d.leafMats[lf]._ew_introOp : 1) * (1 - Math.max(0, k - 0.35) / 0.65 * 0.85);
         }
         else if (mo.mode === 'spin' && mo.carrier) mo.carrier.rotation.y = k * Math.PI * 0.5;
-        var breathe = 0.85 + 0.15 * Math.sin(now * 0.004), fl = M.flash || 0;
-        if (M.doorLight) M.doorLight.intensity = (MENU_DOOR_LAMP + k * 1.0 + fl * 0.8) * breathe;
+        /* STEADY (2026-11-29, mondo: "the main light you added keeps moving/growing and shrinking ... take it out"): no breathing on a
+           timer; the lamp is MENU_DOOR_LAMP while shut, brighter by the open amount and the buzz flash only while the door opens */
+        var fl = M.flash || 0;
+        if (M.doorLight) M.doorLight.intensity = MENU_DOOR_LAMP + k * 1.0 + fl * 0.8;
     }
     function _menuState(M) { return M.swing ? (M.swing.to === 1 ? 'opening' : 'closing') : (M.target === 1 ? 'open' : 'closed'); }
     function _menuNotify(M) { if (M.onState) { try { M.onState(_menuState(M)); } catch (e) {} } }
@@ -117178,16 +117180,9 @@ const ThreeRenderer = (function () {
         _menuTickCamera(M, now);
         _menuTickDoor(M, now);
         if (M.sky) _hqTickSky(now, M);
-        for (var fp = 0; fp < M.fxPulse.length; fp++) {
-            var fx = M.fxPulse[fp];
-            fx.mat.opacity = Math.max(0, fx.baseOp + Math.sin(now * 0.001 * fx.spd + fx.phase) * fx.opAmp);
-        }
-        /* the headlights flicker like an old alternator */
-        if (M.lamps.length) {
-            var fl = 0.9 + 0.1 * Math.sin(now * 0.021) * Math.sin(now * 0.0073);
-            for (var l = 0; l < M.lamps.length; l++) { var lm = M.lamps[l]; lm.opacity = Math.max(0, (lm._ew_menuOp != null ? lm._ew_menuOp : (lm._ew_menuOp = lm.opacity)) * fl); }
-            if (M.beam) M.beam.intensity = 0.9 * fl;
-        }
+        /* the menu's glow accents hold still (mondo 11-29: nothing in the menu breathes on a timer) */
+        for (var fp = 0; fp < M.fxPulse.length; fp++) { var fx = M.fxPulse[fp]; if (fx.mat.opacity !== fx.baseOp) fx.mat.opacity = Math.max(0, fx.baseOp); }
+        /* the headlights burn steady (mondo 11-29: no light breathes on a timer; the old alternator flicker is gone) */
         var noPost = (typeof window !== 'undefined' && window.EW_MENU_NO_POST) || (_lens && !_lens.post);
         var mfh = _hqFogHold(M);   // THE ONE AIR: the menu wears the game's air (the Scene Fog toggle and the sliders reach it too)
         try {

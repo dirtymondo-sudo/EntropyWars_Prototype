@@ -175,3 +175,4 @@ then tough shit. The player experience should be the same"): no weak-PC cut may 
 - Never tell him to redeploy on Render: it deploys itself from main. If it sticks, the cause is a hung "Building" row in
   the Render dashboard, which only the dashboard owner can cancel.
 - The goal right now: a PvP-only demo, plus polish on the first quest (the "vertical slice") and its cutscenes.
+- NO LIGHT BREATHES ON A TIMER (11-29, mondo: "why would you make the light breath on a timer???? take that out everywhere"): never drive a light's intensity or its glow from the clock (no sine flicker, no pulse). A one-time fade in/out is fine. Notes: ui-menus-audio.md "NO LIGHT BREATHES ON A TIMER".
