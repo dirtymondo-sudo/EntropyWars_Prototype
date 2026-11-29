@@ -62915,6 +62915,61 @@ const DOOR_HQ = {
            with a ramp up either side), two GRIND LEDGES (0.45 m walls across the concourse), THE HALF PIPE across the west
            concourse (two quarter pipes facing), THE CLOCK TOWER (8.5 m — the hard tape's, the door gun's). THE FOOD COURT is
            up on the east bridge, THE ARCADE on the ground floor's west end. Nothing on a ramp, nothing in the air. */
+        /* LODGE-CHAMBER-BEGIN — THE CHAMBER UNDER THE LODGE (2026-11-29, mondo: "a room with a round table and in the middle of the table is big model
+           of earth, and on top of the globe there is a pyramid with an eye on it. The table has red office chairs, the floor and walls are dark ...
+           the stereotypical illuminati meeting room"; his pick: under the Lodge = the Members club, Disaster City, Financial). One closed box room,
+           7 x 7 squares. The way in is the vault door on the club's back wall (lodgeChamberInstall, below hotelInstall). The members seated are three
+           of his Relationship Web's Illuminati members. Notes: docs/notes/areas-complexes.md "THE CHAMBER UNDER THE LODGE". */
+        site_prebuilt_lodge_chamber: {
+            label: 'THE LODGE · THE CHAMBER',
+            sub: 'UNDER THE MEMBERS CLUB · BY INVITATION',
+            kind: 'box', site: 'prebuilt_downtown', part: 'lodge_chamber',
+            shell: { w: 24.5, d: 24.5, h: 7, wallH: 7, dadoH: 1.4, open: false,
+                     floor: 'urban:TileMarble1a', wall: 'damask', dado: 'wood', trim: 'gold', ceiling: 'wood', ceilTile: 3.5,
+                     floorColor: 0x3a3840, wallColor: 0x2c2228, dadoColor: 0x2a1c16, ceilColor: 0x181418,
+                     pipes: false, strips: false, lights: [{ x: -7, z: -7 }, { x: 7, z: -7 }, { x: -7, z: 7 }, { x: 7, z: 7 }],
+                     suns: [{ x: 0, y: 6.4, z: 0, color: 0xfff0d8, intensity: 1.5, dist: 16, decay: 2 }],
+                     mood: { light: 0xffd8a8, ambient: 0.3 },
+                     fog: { color: 0x0c0a0e, density: 0.012 },
+                     plate: { x: 0, z: -12.1, y: 5.2 },
+                     look: HQ_ROOM_LOOKS.greathall },
+            terrain: {
+                floor: 'urban:TileMarble1a', cliff: 'damask', path: 'urban:TileMarble1a', noise: { amp: 0 }, crag: false, levelM: 3.5, res: 0.5,
+                features: [
+                    {k:'arch',id:'chamber:table',x:0,z:0,rot:0,parts:[
+                        {s:'cyl',p:[0,0,0],r:1.5,h:0.08,key:'gold',gain:1.5,seg:32},
+                        {s:'cyl',p:[0,0.08,0],r:1.25,h:0.66,key:'marble',tint:0x3a3640,seg:32},
+                        {s:'cyl',p:[0,0.74,0],r:3.0,h:0.1,key:'urban:WoodGeneric1a',tint:0x3a2a24,seg:48,uv:1.75},
+                        {s:'cyl',p:[0,0.74,0],r:3.06,h:0.12,key:'gold',gain:1.5,ri:2.98,seg:48},
+                        {s:'cyl',p:[0,0.842,0],r:2.3,h:0.006,key:'gold',gain:1.5,ri:2.24,seg:48},
+                        {s:'cyl',p:[0,0.84,0],r:0.95,h:0.16,key:'gold',gain:1.5,ri:0.7,seg:32},
+                        {s:'cyl',p:[0,0.84,0],r:0.7,h:0.1,key:'marble',tint:0x3a3640,seg:32}]},
+                    {k:'arch',id:'chamber:floor',x:0,z:0,rot:0,parts:[
+                        {s:'cyl',p:[0,0,0],r:5.95,h:0.012,key:'gold',gain:1.5,ri:5.8,seg:64},
+                        {s:'box',p:[0,0,9.1],size:[2.6,0.014,6.2],key:'carpet',tint:0x8a1418}]},
+                    {k:'wall',x0:-2.1,z0:0,x1:2.1,z1:0,h:0.84,t:4.2,ghost:true,rail:false},
+                    {k:'wall',x0:-2.9,z0:0,x1:2.9,z1:0,h:0.84,t:1.8,ghost:true,rail:false},
+                    {k:'wall',x0:-0.9,z0:0,x1:0.9,z1:0,h:0.84,t:5.8,ghost:true,rail:false},
+                ],
+            },
+            doors: [
+                {id:'club',wall:'s',x:0,leaf:'leaf_vault',frame:{wall:'damask',wallColor:0x2c2228,dadoColor:0x2a1c16,trim:'gold'},label:'THE MEMBERS CLUB',sub:'THE VAULT DOOR · UP INTO THE CLUB',action:{room:'site_prebuilt_downtown_streets',at:'lodge_chamber'}},
+            ],
+            counters: [],
+            props: [
+                {key:'earth',x:0,z:0,y:1.0,h:2.5,noBlock:true}, {key:'eye_pyramid',x:0,z:0,y:3.44,h:1.5,noBlock:true},
+                {key:'teal_chair',x:0,z:3.85,face:0,tint:[3.4,0.18,0.18],label:'red chair'}, {key:'teal_chair',x:1.79,z:3.41,face:332,tint:[3.4,0.18,0.18],label:'red chair'}, {key:'teal_chair',x:3.17,z:2.19,face:305,tint:[3.4,0.18,0.18],label:'red chair'}, {key:'teal_chair',x:3.82,z:0.46,face:277,tint:[3.4,0.18,0.18],label:'red chair',noBlock:true}, {key:'teal_chair',x:3.6,z:-1.37,face:249,tint:[3.4,0.18,0.18],label:'red chair'}, {key:'teal_chair',x:2.55,z:-2.88,face:222,tint:[3.4,0.18,0.18],label:'red chair'}, {key:'teal_chair',x:0.92,z:-3.74,face:194,tint:[3.4,0.18,0.18],label:'red chair'}, {key:'teal_chair',x:-0.92,z:-3.74,face:166,tint:[3.4,0.18,0.18],label:'red chair',noBlock:true}, {key:'teal_chair',x:-2.55,z:-2.88,face:138,tint:[3.4,0.18,0.18],label:'red chair'}, {key:'teal_chair',x:-3.6,z:-1.37,face:111,tint:[3.4,0.18,0.18],label:'red chair'}, {key:'teal_chair',x:-3.82,z:0.46,face:83,tint:[3.4,0.18,0.18],label:'red chair',noBlock:true}, {key:'teal_chair',x:-3.17,z:2.19,face:55,tint:[3.4,0.18,0.18],label:'red chair'}, {key:'teal_chair',x:-1.79,z:3.41,face:28,tint:[3.4,0.18,0.18],label:'red chair'},
+                {key:'marble_bust',x:-11.4,z:-5.25,face:90}, {key:'marble_bust',x:-11.4,z:5.25,face:90}, {key:'marble_bust',x:11.4,z:-5.25,face:270}, {key:'marble_bust',x:11.4,z:5.25,face:270},
+                {key:'owl_statue',x:0,z:-10.6,face:0,h:3.4},
+            ],
+            agents: [],
+            npcSpots: [{x:3.82,z:0.46,face:277,race:'banker',pose:'hqSit'},{x:-0.92,z:-3.74,face:166,race:'politician',gender:'male',pose:'hqSit'},{x:-3.82,z:0.46,face:83,race:'tech ceo',pose:'hqSit'}],
+            noWalkers: true, crowdAll: true,   // nobody walks the chamber or comes in by the door; every one of its three seated members stands (sits)
+            onlineSpots: [],
+            lines: [],
+            spawn: { x: 0, z: 9.6, face: 180 },
+        },
+        /* LODGE-CHAMBER-END */
         /* HERO-TOWER-BEGIN — THE SUPERHERO TOWER, ITS FLOORS (2026-11-23): written by `node bake-hero-tower.js` (mondo's plan, picture 4). Never hand-edit between the markers; edit the tool and rerun. */
         site_prebuilt_hero_tower: {
             label: 'DISASTER CITY · THE SUPERHERO TOWER',
@@ -97535,6 +97590,7 @@ const HQ_CATALOGUE_ALL = {
     iv_stand: { file: 'world/props/meshy/iv_stand.glb', base: 'asset', h: 2.0, foot: 0, group: 'Meshy props · city interiors' },
     lab_glassware: { file: 'world/props/meshy/lab_glassware.glb', base: 'asset', span: 0.55, foot: 0, group: 'Meshy props · city interiors' },
     library_chandelier: { file: 'world/props/meshy/library_chandelier.glb', base: 'asset', h: 1.1, foot: 0, glow: { y: 0.35, size: 2.6, color: 0xffe0a8 }, group: 'Meshy props · city interiors' },
+    eye_pyramid: { file: 'world/props/meshy/eye_pyramid.glb', base: 'asset', h: 1.5, foot: 0, group: 'Meshy props · the Lodge' },   // THE CHAMBER UNDER THE LODGE (2026-11-29): a gold pyramid, an eye on each face; it stands over the globe on the round table
     library_ladder: { file: 'world/props/meshy/library_ladder.glb', base: 'asset', h: 3.0, foot: 0, group: 'Meshy props · city interiors' },
     meteorite_plinth: { file: 'world/props/meshy/meteorite_plinth.glb', base: 'asset', h: 1.2, foot: 0, group: 'Meshy props · city interiors' },
     microscope: { file: 'world/props/meshy/microscope.glb', base: 'asset', h: 0.45, foot: 0, group: 'Meshy props · city interiors' },
@@ -106140,6 +106196,7 @@ HQ_AREA_ENCOUNTERS.site_prebuilt_camelot_kingdom = { list: HQ_AREA_ENCOUNTERS.si
 const HQ_NPC_PLACES = {
     /* Disaster City: its people are the residents; of the room's placed spots only the board's races stay */
     site_prebuilt_downtown_streets: ['starfish', 'chef', 'hippie', 'pirate', 'deep sea diver', 'florida man', 'sharkman', 'kraken', 'jellyfish', 'siren'].map(r => r + ' keep'),   // ONE BEACH, ONE ROOM (2026-11-27): + the Harbour's eight (docs/disaster-city/harbour.js PEOPLE: the sea room's board rows, below, as they stood)
+    site_prebuilt_lodge_chamber: ['banker keep', 'politician keep', 'tech ceo keep'],   // THE CHAMBER UNDER THE LODGE (2026-11-29): three of the board's Illuminati members, seated at the table (the room's own spots); nobody else
     /* ── THE BAYSIDE MALL (mondo 11-20: "lets put the influencer, skater, e-girl, Florida man, janitor, cop, etc in the mall") ── */
     site_prebuilt_bayside_mall: ['influencer stay', 'influencer', 'skater m', 'skater f', 'streamer f stay', 'florida man', 'janitor stay', 'police officer stay',
         'popstar', 'bunny girl', 'clown m', 'chef stay', 'hacker', 'gangster', 'conspiracy theorist', 'streamer m'],
@@ -118168,6 +118225,23 @@ function hotelInstall() {
     return n > 0;
 }
 hotelInstall();
+/* LODGE-CHAMBER-DOOR-BEGIN — THE CHAMBER UNDER THE LODGE (2026-11-29): the way in. The vault door stands on the Members club's back wall, in the column of
+   its street door (the kit keeps that column a walkway), worked out from the club's own row at load like the Hotel's lift, so it follows the building
+   through a rebake of the city. */
+function lodgeChamberInstall() {
+    if (typeof DOOR_HQ === 'undefined' || !DOOR_HQ.rooms) return false;
+    const home = DOOR_HQ.rooms.site_prebuilt_downtown_streets, room = DOOR_HQ.rooms.site_prebuilt_lodge_chamber; if (!home || !room) return false;
+    if ((home.doors || []).some(d => d && d.id === 'lodge_chamber')) return true;
+    const row = ((home.terrain || {}).features || []).find(f => f && f.k === 'texbuilding' && f.id === 'dc:P08-01-B1'); if (!row) return false;
+    const r2 = v => Math.round(v * 100) / 100, q = (row.rot || 0) * Math.PI / 180, c = Math.cos(q), s = Math.sin(q);
+    const lx = (typeof row.doorLx === 'number') ? row.doorLx : 0, lz = -(row.d || 17.5) / 2 + 0.33;
+    const face = Math.round(((Math.atan2(-s, -c) * 180 / Math.PI) % 360 + 360) % 360);
+    (home.doors = home.doors || []).push({ id: 'lodge_chamber', wall: 'free', x: r2(row.x + lx * c - lz * s), z: r2(row.z + lx * s + lz * c), face, noEntrance: true, leaf: 'leaf_vault', frame: { wall: 'urban:WoodGeneric1a', wallColor: 0x9a7658, dadoColor: 0x6e4e38, trim: 'gold' },
+        label: 'THE LODGE', sub: 'THE VAULT DOOR · DOWN TO THE CHAMBER', action: { room: 'site_prebuilt_lodge_chamber', at: 'club' } });
+    return true;
+}
+lodgeChamberInstall();
+/* LODGE-CHAMBER-DOOR-END */
 if (typeof window !== 'undefined') {
     window.HOTEL_MD = HOTEL_MD; window.MD_BUILDINGS = MD_BUILDINGS; window.mdDef = mdDef; window.mdOfRoom = mdOfRoom; window.hotelMaze = hotelMaze; window.hotelFloorRoom = hotelFloorRoom; window.hotelBuild = hotelBuild; window.hotelNewRun = hotelNewRun;
     window.hotelIsFloor = hotelIsFloor; window.hotelBeforeGo = hotelBeforeGo; window.hotelRunState = hotelRunState; window.hotelLootTake = hotelLootTake; window.hotelRest = hotelRest;

@@ -15628,3 +15628,32 @@ as a test first so i can see and approve". **A TEST, NOTHING PICKED YET: the def
   **Still its own paint**: the road OUT of a room (`_hqBuildRoadOut`'s strip, the highway standard: double yellow, white dashed 7 m in 14, flat paint).
   Proof: project files `road-markings-test/final/`.
 - **THE PAINT BESIDE THE RECORDING (11-27, mondo on Firefox / WebGPU: "im in bayside and there's absolutely no road lines")**: on WebGPU the city's shell is a render bundle, and a see-through sheet lying on the ground inside that recording was not drawn at all (the new lines, and the old manholes and stains too); the classic renderer drew them, so every proof picture until then was a classic one. The road paint group and every see-through `mk` mesh of `_hqBuildRoadMarkings` now wear `_ew_bunOut` (drawn beside the recording, after it). RULE: a ground decal added to a bundled group gets `_ew_bunOut`, and a visual change is proved on WebGPU too: `EW_PROBE_HEADFUL=1 EW_PROBE_GL=webgpu xvfb-run -a node playtest_city.js … --gpu=webgpu` draws real pictures (headless is black). The highway deck's lines are the same meshes; why he saw those is not explained.
+
+## THE CHAMBER UNDER THE LODGE (2026-11-29, thread "Build the Illuminati meeting room")
+mondo 11-29: "a room with a round table and in the middle of the table is big model of earth, and on top of the globe there is a pyramid
+with an eye on it. The table has red office chairs, the floor and walls are dark ... the stereotypical illuminati meeting room". He picked
+the place on a card: under the Lodge = the Members club (Disaster City, Financial, `dc:P08-01-B1`). Why there: his Relationship Web's
+Illuminati members (Politician, Banker, Tech CEO, both Halfdemons, Reptilian, Professor M, Pope) already meet at the club (PLACES.md rows
+7-8), and DOOR HQ's own bay plate calls the Lodge "the 33rd degree; Skull & Bones is its basement".
+- **THE ROOM** `site_prebuilt_lodge_chamber` (data.js, between LODGE-CHAMBER-BEGIN / END, written by hand, no tool; site
+  `prebuilt_downtown`, part `lodge_chamber`): one closed box room, 7 x 7 squares (24.5 m), 7 m high. Floor `urban:TileMarble1a` under a dark
+  `floorColor` (NOT `marble`: that is a calm sheet, and a calm sheet ignores floorColor and floorTint, the floor came out white), walls
+  `damask` near black, gold trim. THE TABLE is an arch (`chamber:table`: a dark wood disc of 3 m radius on a marble drum, gold rim, ring and
+  collar) with three ghost walls under it as its blocker. On it the `earth` prop (2.5 m) and on the globe the new `eye_pyramid` (1.5 m).
+  Round it 13 chairs: `teal_chair` with `tint: [3.4, 0.18, 0.18]` (a row's tint is a gain per channel; no red chair model was made) and
+  `label: 'red chair'` (new: a seat's prompt reads the row's own `label`, three-renderer.js, else the key). A gold ring in the floor, a red
+  runner from the door, four `marble_bust`, the Grove's `owl_statue` at 3.4 m on the north wall.
+- **THE LIGHT**: `shell.lights` (four ceiling points) + one `shell.suns` point over the globe. Steady, nothing on a clock.
+- **THE PEOPLE**: three of the board's members seated (`pose: 'hqSit'` at the chair's own square: the body snaps to the seat within 0.8 m):
+  banker, politician (male), tech ceo. `noWalkers: true` + `crowdAll: true` together = nobody walks in AND all three show (noWalkers alone
+  sets the crowd cap to 0 and nobody is made; an `encounters` table with `walkers: [0, 0]` leaves a cap of one). `HQ_NPC_PLACES` row with
+  `keep` rows so the board's rule lets them stand and makes no extras (a `stay` row beside a posed spot makes a second body). The Reptilian
+  has no sit clip (he stood in the chair), so he is not seated. No lines were written for them.
+- **THE WAY IN**: data.js `lodgeChamberInstall()` (below `hotelInstall`) adds the city room's door `lodge_chamber` at load: a `leaf_vault`
+  on the club's back wall, in the column of its street door (the kit keeps that column a walkway), worked out from the club's own row, so
+  it follows the building through a city rebake. The chamber's door `club` (south wall) leads back.
+- **THE PYRAMID**: Meshy text-to-3D gave a block with two eyes and then a spire; the one that worked was a concept image (nano-banana-pro)
+  -> image-to-3D. R2 `Assets/world/props/meshy/eye_pyramid.glb` + its optimized copy (RULE #1f). Seen from a corner, two faces show an eye
+  each.
+- **NOT DONE**: no quest, tape or lines in the room; the other members (Halfdemons, Professor M, Pope, Reptilian) are not seated; the room
+  is not on the zone map.
