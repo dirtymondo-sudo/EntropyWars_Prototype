@@ -22581,7 +22581,7 @@ const ThreeRenderer = (function () {
             P.ewSaJanus = { p: [0, 2.6 * jn, 2.4 * jn], rw: [0, 5 * jn, 0.4 * jn], s: Math.max(0.001, 1 - _saS(u, 0.62, 0.72)) };
             P.ewSaJanusA = { p: [0.02, 0, 0] }; P.ewSaJanusB = { p: [-0.02, 0, 0] };
             var gf = _saS(u, 0.16, 0.5);   /* the hourglass stops, tips over and drops to the floor on its side */
-            P.ewSaGlass = { p: [0, -1.55 * gf * gf, 0], rw: [1.57 * _saS(u, 0.1, 0.42), 0, 0.3 * gf] };
+            P.ewSaGlass = { p: [0, -(1.55 + _SA_NEAR.glassUp) * gf * gf, 0], rw: [1.57 * _saS(u, 0.1, 0.42), 0, 0.3 * gf] };
             /* the plates: off the core, then down. The top one sits on the heap, the four sides fall outward flat, the bottom drops */
             var out = 0.22 * _saS(u, 0.4, 0.56), drop = 1.12 * fall * fall - 0.04 * fb;
             for (var k2 in _SA_FACE) {
@@ -22669,8 +22669,49 @@ const ThreeRenderer = (function () {
             return _saLive(P, u);
         }]
     };
+    /* 🔭 THE CLOSE SKY (2026-11-29, mondo: "his hourglass is way off into the distance, it needs to be closer in. The hourglass and
+       the janus moon need to be clearly visible"). The file put the hourglass 4.3 m out and Janus 3.3 m out in the disk's plane, so
+       the stage framed a cube with a moon cut off at its foot and the board drew the glass two squares away. Set once on the cached
+       root, before the clips read the rest pose and before the bounds are measured (so every stage frames the whole of him):
+       the hourglass rides a level orbit 1.9 m out, lifted clear over the cube's top and the disk (it goes round his crown);
+       Janus rides a LEVEL orbit of its own (its orbit is turned back out of the disk's tilt), 3.25 m out and 0.85 m over the cube's
+       centre: it never dips under the cube's foot or out of a stage's frame, and that high it clears the disk's rim all the way
+       round; the small moons close up behind it. */
+    var _SA_NEAR = { glassR: 1.9, glassUp: 1.62, glassK: 1.0, janus: [0, 0.85, 3.25], moons: { ewSaMoonIce: 3.0, ewSaMoonTitan: 3.15, ewSaMoonTwo: 3.3 } };
+    function _saNear(root) {
+        var og = root.getObjectByName('ewSaOrbGlass'), gl = root.getObjectByName('ewSaGlass'), jn = root.getObjectByName('ewSaJanus'), k;
+        if (og && gl) {
+            og.position.y += _SA_NEAR.glassUp;
+            og.quaternion.setFromEuler(new THREE.Euler(-0.05, 0.9, 0.03));   // nearly level: a tipped orbit this close would dip into the disk
+            gl.position.set(0, 0, _SA_NEAR.glassR); gl.scale.setScalar(_SA_NEAR.glassK);
+        }
+        if (jn) {
+            jn.position.fromArray(_SA_NEAR.janus);
+            var oj = jn.parent, tl = oj && oj.parent;
+            if (oj && tl && tl.name === 'ewSaTilt') {   // level: the orbit's own turn about the up, under the disk's tilt undone
+                var yaw = 2 * Math.atan2(oj.quaternion.y, oj.quaternion.w);
+                oj.quaternion.copy(tl.quaternion).invert().multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw));
+            }
+        }
+        for (k in _SA_NEAR.moons) { var mo = root.getObjectByName(k); if (mo) mo.position.set(0, 0, _SA_NEAR.moons[k]); }
+        /* the glow behind the cube (THE PLASMA DISK, below): a 1 cm card at the cube's centre (so it never widens the bounds), set
+           facing the camera, pushed behind the cube and blown up to 6 m on every draw by its own hook (_saHaloHook, armed on each
+           clone by _cloneMorphGuard); until a tick dresses it, it draws nothing */
+        var cube = root.getObjectByName('ewSaCube');
+        if (cube && !root.getObjectByName('ewSaHalo')) {
+            var h = new THREE.Mesh(new THREE.PlaneGeometry(0.01, 0.01), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }));
+            h.name = 'ewSaHalo'; h.frustumCulled = false; h.castShadow = false; h.receiveShadow = false; h.userData.ewNoOutline = true;
+            cube.add(h);
+            /* and the driver: a 1 cm card inside the cube that draws nothing (no colour, no depth), first of all opaque things, so its
+               hook can tick his sky on any stage BEFORE the moons, the glass and the disk are drawn (_saDriveHook) */
+            var dv = new THREE.Mesh(new THREE.PlaneGeometry(0.01, 0.01), new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false }));
+            dv.name = 'ewSaDrive'; dv.frustumCulled = false; dv.castShadow = false; dv.receiveShadow = false; dv.renderOrder = -10000; dv.userData.ewNoOutline = true;
+            cube.add(dv);
+        }
+    }
     function _saBuild(root) {
         var all = root.getObjectByName('ewSaAll'); if (!all || !root.getObjectByName('ewSaCube') || !root.getObjectByName('ewSaRings')) return null;
+        _saNear(root);
         if (!root.getObjectByName('ewSaCtl')) { var ctl = new THREE.Object3D(); ctl.name = 'ewSaCtl'; all.add(ctl); }
         ['ewSaRing0', 'ewSaRing1', 'ewSaRing2', 'ewSaRing3', 'ewSaEdges', 'ewSaCore'].forEach(function (n) { var o = root.getObjectByName(n); if (o && o.isMesh) { o.userData.ewNoOutline = true; o.castShadow = false; } });
         var R = { n: {} };
@@ -22746,32 +22787,151 @@ const ThreeRenderer = (function () {
         var mt = new THREE.MeshBasicMaterial({ color: hex, map: map || null, toneMapped: false, fog: false, side: THREE.DoubleSide });
         mt.userData.ewSaBase = new THREE.Color(hex); o.material = mt; return mt;
     }
+    /* 🔥 THE PLASMA DISK (2026-11-29, mondo: "not really satisfied with how the rings/acretion disks look, it looks too fake ... make
+       like actually glow or look like plasma"). The four bands were one flat painted sheet. Each band now draws a gas: the heat
+       runs white-hot at the inner edge through gold and orange to a dull red rim (_SA_DISK_FS), the gas is three layers of noise
+       sheared the way a real disk is (the inner gas laps the outer, Kepler: speed ~ r^-1.5) and combed into lanes, the side that
+       turns toward the camera burns brighter and whiter (Doppler beaming), the bands' edges are soft, and the old Meshy banding
+       sheet (`uMap`, read only) sets which lanes are dense. Its light is its own: premultiplied (the colour adds, a little of
+       what is behind darkens), no bloom anywhere. THE GLOW (_SA_HALO_FS): a card behind the black cube lights a rim of the disk's
+       fire round its edges and a violet haze past it. Neither breathes: the brightness moves only with his power (`uPow`, a cast,
+       the lift, the death); the gas itself flows (`uTime`). Both have TSL twins (_ewProgsInit, 'saturn disk' / 'saturn glow'). */
+    var _SA_DISK_VS = [
+        'varying vec3 vSaP;', 'varying vec2 vSaUv;', 'varying vec3 vSaW;', 'varying vec3 vSaT;',
+        'void main() {',
+        '  vSaP = position; vSaUv = uv;',
+        '  vec4 w = modelMatrix * vec4(position, 1.0); vSaW = w.xyz;',
+        '  vSaT = (modelMatrix * vec4(position.z, 0.0, -position.x, 0.0)).xyz;',
+        '  gl_Position = projectionMatrix * viewMatrix * w;',
+        '}'].join('\n');
+    var _SA_DISK_FS = [
+        'uniform float uTime; uniform float uPow; uniform float uR0; uniform float uR1; uniform float uIn; uniform float uOut; uniform sampler2D uMap;',
+        'varying vec3 vSaP; varying vec2 vSaUv; varying vec3 vSaW; varying vec3 vSaT;',
+        'float saH(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }',
+        'float saN(vec3 p) {',
+        '  vec3 i = floor(p); vec3 f = fract(p); f = f * f * (3.0 - 2.0 * f);',
+        '  return mix(mix(mix(saH(i), saH(i + vec3(1.0, 0.0, 0.0)), f.x), mix(saH(i + vec3(0.0, 1.0, 0.0)), saH(i + vec3(1.0, 1.0, 0.0)), f.x), f.y),',
+        '             mix(mix(saH(i + vec3(0.0, 0.0, 1.0)), saH(i + vec3(1.0, 0.0, 1.0)), f.x), mix(saH(i + vec3(0.0, 1.0, 1.0)), saH(i + vec3(1.0, 1.0, 1.0)), f.x), f.y), f.z);',
+        '}',
+        'void main() {',
+        '  float r = length(vSaP.xz); float rs = max(r, 0.01);',
+        '  float t = clamp((r - uR0) / (uR1 - uR0), 0.0, 1.0);',
+        '  float th = uTime * 0.55 * pow(uR0 / rs, 1.5);',
+        '  float c = cos(th); float s = sin(th);',
+        '  vec2 q = vec2(vSaP.x * c - vSaP.z * s, vSaP.x * s + vSaP.z * c) / rs;',
+        '  float n1 = saN(vec3(q * 3.2, r * 6.0));',
+        '  float n2 = saN(vec3(q * 9.0, r * 19.0 + 3.1));',
+        '  float n3 = saN(vec3(q * 15.0, r * 44.0 + 7.7));',
+        '  float n = n1 * 0.55 + n2 * 0.3 + n3 * 0.15;',
+        '  float lanes = 0.74 + 0.26 * sin(r * 52.0 + n1 * 5.0);',
+        '  vec3 tx = texture2D(uMap, vSaUv).rgb;',
+        '  float band = 0.5 + 0.7 * dot(tx, vec3(0.3, 0.55, 0.15));',
+        '  float w = min(0.07, (uOut - uIn) * 0.45);',
+        '  float edge = smoothstep(uIn, uIn + w, r) * (1.0 - smoothstep(uOut - w, uOut, r));',
+        '  float heat = clamp((1.1 - t) * (0.25 + 1.9 * n * n) * lanes * band, 0.0, 1.6);',
+        '  vec3 col = vec3(0.6, 0.05, 0.02) * smoothstep(0.0, 0.22, heat);',
+        '  col = mix(col, vec3(1.0, 0.33, 0.05), smoothstep(0.18, 0.55, heat));',
+        '  col = mix(col, vec3(1.0, 0.74, 0.32), smoothstep(0.5, 0.95, heat));',
+        '  col = mix(col, vec3(1.0, 0.96, 0.88), smoothstep(0.92, 1.35, heat));',
+        '  float dp = dot(normalize(vSaT), normalize(cameraPosition - vSaW));',
+        '  col *= 1.0 + 0.5 * dp; col.gb *= 1.0 + 0.22 * dp;',
+        '  float I = edge * (0.45 + 0.9 * clamp(heat, 0.0, 1.2)) * uPow;',
+        '  gl_FragColor = vec4(min(col * I, vec3(1.6)), clamp(I * 0.4, 0.0, 0.6));',
+        '}'].join('\n');
+    var _SA_HALO_VS = 'varying vec2 vSaUv;\nvoid main() { vSaUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
+    var _SA_HALO_FS = [
+        'uniform float uPow; varying vec2 vSaUv;',
+        'void main() {',
+        '  float d = length((vSaUv - 0.5) * 2.0);',
+        '  float e = (d - 0.44) * 9.0;',
+        '  float rim = exp(-e * e);',
+        '  float tail = exp(-max(d - 0.4, 0.0) * 9.0);',
+        '  vec3 col = vec3(1.0, 0.42, 0.08) * (rim * 0.42 + tail * 0.12) + vec3(0.45, 0.25, 1.0) * tail * 0.1;',
+        '  float I = uPow * (1.0 - smoothstep(0.8, 1.0, d));',
+        '  gl_FragColor = vec4(col * I, 0.0);',
+        '}'].join('\n');
+    function _saGlowMat(vs, fs, uniforms, name) {
+        var m = new THREE.ShaderMaterial({ uniforms: uniforms, vertexShader: vs, fragmentShader: fs, transparent: true, depthWrite: false, side: THREE.DoubleSide,
+            blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, fog: false, toneMapped: false });
+        m.name = name; return m;
+    }
+    /* a band's inner and outer radius, read once off its own geometry (194 points) */
+    function _saBandR(geo) {
+        if (geo.userData.ewSaR) return geo.userData.ewSaR;
+        var p = geo.attributes.position, lo = 1e9, hi = 0;
+        for (var i = 0; i < p.count; i++) { var r = Math.sqrt(p.getX(i) * p.getX(i) + p.getZ(i) * p.getZ(i)); if (r < lo) lo = r; if (r > hi) hi = r; }
+        return (geo.userData.ewSaR = [lo, hi]);
+    }
+    /* one model's sky, made once (the board's tick, or the glow card's hook on any other stage) and kept on its ewSaAll */
+    function _saState(m) {
+        var R = { all: m.getObjectByName('ewSaAll'), cube: m.getObjectByName('ewSaCube'), rings: m.getObjectByName('ewSaRings'), ctl: m.getObjectByName('ewSaCtl'),
+            orb: [], moon: [], live: [], th: 0, thC: 0, sp: 0, pw: 0, n: null, ft: Math.random() * 50, tReal: 0, hReal: 0, root: m }, i;
+        if (!R.all || !R.rings || !R.ctl) return { dead: true };
+        R.qR = R.rings.quaternion.clone();
+        for (i = 0; i < 5; i++) {
+            var nm = _SA_MOONS[i], ob = m.getObjectByName('ewSaOrb' + nm), mo = m.getObjectByName(nm === 'Janus' ? 'ewSaJanus' : 'ewSaMoon' + nm);
+            R.orb.push(ob ? { o: ob, q: ob.quaternion.clone() } : null); R.moon.push(mo || null); R.live.push(1);
+        }
+        /* his lights are their own (the unit pipeline's lit materials left the disk dark: 11-28 probe): the edge lines and the core
+           drawn unlit, the disk's bands and the glow card as THE PLASMA DISK */
+        R.mE = _saLight(m.getObjectByName('ewSaEdges'), 0x8c61ff, null); R.mC = _saLight(m.getObjectByName('ewSaCore'), 0x9959ff, null);
+        var r0 = m.getObjectByName('ewSaRing0'), dm = r0 && r0.isMesh && r0.material ? (r0.material.map || r0.material.emissiveMap || null) : null;
+        R.U = { uTime: { value: R.ft }, uPow: { value: 1 }, uR0: { value: 1.42 }, uR1: { value: 2.785 }, uMap: { value: dm } };
+        var bands = [];
+        for (i = 0; i < 4; i++) { var rb = m.getObjectByName('ewSaRing' + i); if (rb && rb.isMesh && rb.geometry && rb.geometry.attributes.position) bands.push([rb, _saBandR(rb.geometry)]); }
+        if (bands.length) { R.U.uR0.value = bands[0][1][0]; R.U.uR1.value = bands[bands.length - 1][1][1]; }
+        R.mD = bands.map(function (b) {
+            var mt = _saGlowMat(_SA_DISK_VS, _SA_DISK_FS, { uTime: R.U.uTime, uPow: R.U.uPow, uR0: R.U.uR0, uR1: R.U.uR1, uMap: R.U.uMap, uIn: { value: b[1][0] }, uOut: { value: b[1][1] } }, 'ewSaDisk');
+            b[0].material = mt; b[0].renderOrder = 2; return mt;
+        });
+        R.halo = m.getObjectByName('ewSaHalo');
+        if (R.halo) { R.halo.material = _saGlowMat(_SA_HALO_VS, _SA_HALO_FS, { uPow: R.U.uPow }, 'ewSaGlow'); R.halo.renderOrder = 1; }
+        var og = m.getObjectByName('ewSaOrbGlass'); R.gn = m.getObjectByName('ewSaGlass');
+        if (og && R.gn) { R.og = { o: og, q: og.quaternion.clone() }; R.G = _saGlassMake(R.gn); R.gt = Math.random() * 0.6; R.flip = null; R.thG = 0; }
+        R.all._ewSa = R;
+        return R;
+    }
+    /* the board's unit loop (a unit: its HP, its lift, its glass sends) */
     function _saTick(entry, uid, dt, now) {
         var m = entry.model; if (!m) return;
-        var R = entry._ew_sa, i;
-        if (!R) {
-            R = entry._ew_sa = { all: m.getObjectByName('ewSaAll'), cube: m.getObjectByName('ewSaCube'), rings: m.getObjectByName('ewSaRings'), ctl: m.getObjectByName('ewSaCtl'),
-                orb: [], moon: [], live: [], th: 0, thC: 0, sp: 0, pw: 0, n: null };
-            if (!R.all || !R.rings || !R.ctl) { entry._ew_sa = { dead: true }; return; }
-            R.qR = R.rings.quaternion.clone();
-            for (i = 0; i < 5; i++) {
-                var nm = _SA_MOONS[i], ob = m.getObjectByName('ewSaOrb' + nm), mo = m.getObjectByName(nm === 'Janus' ? 'ewSaJanus' : 'ewSaMoon' + nm);
-                R.orb.push(ob ? { o: ob, q: ob.quaternion.clone() } : null); R.moon.push(mo || null); R.live.push(1);
-            }
-            /* his lights are their own (the unit pipeline's lit materials left the disk dark: 11-28 probe): the edge lines, the core and
-               the disk are drawn unlit, the disk from its own sheet (its alpha is the gaps between the bands) */
-            R.mE = _saLight(m.getObjectByName('ewSaEdges'), 0x8c61ff, null); R.mC = _saLight(m.getObjectByName('ewSaCore'), 0x9959ff, null);
-            var r0 = m.getObjectByName('ewSaRing0'), dm = r0 && r0.isMesh && r0.material ? (r0.material.map || r0.material.emissiveMap) : null;
-            R.mD = _saLight(r0, 0xffffff, dm);
-            if (R.mD) { R.mD.transparent = true; R.mD.depthWrite = false; }
-            for (i = 1; i < 4; i++) { var rb = m.getObjectByName('ewSaRing' + i); if (rb && rb.isMesh && R.mD) rb.material = R.mD; }
-            var og = m.getObjectByName('ewSaOrbGlass'); R.gn = m.getObjectByName('ewSaGlass');
-            if (og && R.gn) { R.og = { o: og, q: og.quaternion.clone() }; R.G = _saGlassMake(R.gn); R.gt = Math.random() * 0.6; R.flip = null; R.thG = 0; }
-        }
+        var R = entry._ew_sa;
+        if (!R) { var all = m.getObjectByName('ewSaAll'); R = entry._ew_sa = (all && all._ewSa) || _saState(m); }
         if (R.dead) return;
-        var d = Math.min(0.1, dt || 0.016), cp = R.ctl.position, u = _findUnit(uid), dying = _deathTweens.has(uid) || !!(u && (u.dead || u._dying));
+        R.tReal = performance.now();
+        _saStep(R, uid, dt, now);
+    }
+    /* every other stage (the party builder, the creator, the dock, the team room, the editor): the glow card's own draw hook ticks
+       the sky when no board loop has this frame, and turns the card to whichever camera draws it, behind the cube */
+    var _saHv = new THREE.Vector3(), _saHc = new THREE.Vector3(), _saHs = new THREE.Vector3(), _saHq = new THREE.Quaternion(), _saHq2 = new THREE.Quaternion();
+    function _saDriveHook() {
+        var c = this.parent, all = c && c.parent;
+        if (!all) return;
+        var R = all._ewSa;
+        if (!R) { try { R = _saState(all.parent || all); } catch (e) { R = all._ewSa = { dead: true }; } }
+        if (R.dead) return;
+        var real = performance.now();
+        if (real - R.tReal < 80 || real - R.hReal < 4) return;   // the board's loop has him this frame, or this frame is done
+        var d = R.hReal ? Math.min(0.1, (real - R.hReal) / 1000) : 0.016;
+        R.hReal = real;
+        try { _saStep(R, null, d, real); all.updateMatrixWorld(true); } catch (e2) {}
+    }
+    function _saHaloHook(rr, scene, cam) {
+        var h = this, c = h.parent, all = c && c.parent;
+        if (!all || !cam || !cam.isCamera || !all._ewSa || all._ewSa.dead) return;
+        c.getWorldPosition(_saHc); cam.getWorldPosition(_saHv); c.getWorldScale(_saHs);
+        _saHv.subVectors(_saHc, _saHv).normalize();
+        _saHc.addScaledVector(_saHv, 0.75 * _saHs.y);
+        c.worldToLocal(_saHc); h.position.copy(_saHc);
+        c.getWorldQuaternion(_saHq); cam.getWorldQuaternion(_saHq2);
+        h.quaternion.copy(_saHq.invert()).multiply(_saHq2);
+        h.scale.setScalar(600);
+        h.updateMatrix(); h.matrixWorld.multiplyMatrices(c.matrixWorld, h.matrix);
+    }
+    function _saStep(R, uid, dt, now) {
+        var i, m = R.root;
+        var d = Math.min(0.1, dt || 0.016), cp = R.ctl.position, u = uid != null ? _findUnit(uid) : null, dying = uid != null && (_deathTweens.has(uid) || !!(u && (u.dead || u._dying)));
         /* THE HARVEST: the whole of him goes up and holds (ThreeRenderer.saLift) */
-        var lf = _saLifts[uid], lift = 0, lpw = 0;
+        var lf = uid != null ? _saLifts[uid] : null, lift = 0, lpw = 0;
         if (lf) {
             if (lf.t0 == null) lf.t0 = now;
             var le = now - lf.t0;
@@ -22803,7 +22963,7 @@ const ThreeRenderer = (function () {
             if (fm && G.glass.layers.mask !== fm.layers.mask) G.g.children.forEach(function (c) { c.layers.mask = fm.layers.mask; });   // the unit's own render layers, set after the model loads
             R.thG += d * 0.16 * (1 + 4 * Math.max(0, cp.x) + 2 * lpw);
             R.og.o.quaternion.copy(R.og.q).multiply(_saQ.setFromAxisAngle(_saAxY, -R.thG));
-            var gs = _saGlassSends[uid], gk = 0;
+            var gs = uid != null ? _saGlassSends[uid] : null, gk = 0;
             if (gs) {
                 if (gs.t0 == null) gs.t0 = now;
                 var ge = now - gs.t0;
@@ -22836,10 +22996,13 @@ const ThreeRenderer = (function () {
         /* the glow: the edges and the core by `power`, the disk a little */
         var pwT = Math.max(-1, Math.min(1, cp.z)) + lpw; if (dying) pwT = Math.min(pwT, -0.6);
         R.pw += (pwT - R.pw) * Math.min(1, d * 8);
-        var fl = 1 + 0.12 * Math.sin(now / 210), kE = Math.max(0, 1 + 2.6 * R.pw) * fl, kD = Math.max(0, 1 + 0.9 * R.pw);
+        /* steady (mondo 11-29: no light breathes on a timer): the glow follows only what he does (a cast, the lift, the death) */
+        var kE = Math.max(0, 1 + 2.6 * R.pw), kD = Math.max(0, 1 + 0.9 * R.pw);
         if (R.mE) R.mE.color.copy(R.mE.userData.ewSaBase).multiplyScalar(Math.min(2.2, 0.55 + 0.45 * kE));
         if (R.mC) R.mC.color.copy(R.mC.userData.ewSaBase).multiplyScalar(Math.min(2.2, 0.55 + 0.45 * kE));
-        if (R.mD) R.mD.color.copy(R.mD.userData.ewSaBase).multiplyScalar(Math.min(1.8, kD * (1 + 0.05 * Math.sin(now / 330))));
+        R.U.uPow.value = Math.min(1.8, kD);
+        /* the gas flows (inner laps outer, _SA_DISK_FS); faster as the disk hurries. The flow moves, the brightness does not */
+        R.ft = (R.ft + d * (1 + 1.6 * Math.max(0, cp.y) + 2 * lpw)) % 6000; R.U.uTime.value = R.ft;
     }
     /* 🥜 THE NUTCRACKER'S JAW (same day): the Meshy rig plays the library like any unit; its jaw (a mesh skinned to the added bone
        ewJaw, project files character-concepts/jaw.py; rotation about its own x > 0 opens it) is set here after the clip, from
@@ -25215,6 +25378,7 @@ const ThreeRenderer = (function () {
        has none gets the morph-list guard (a twin in the clone gets the full parent follow) */
     function _cloneMorphGuard(c) {
         if (c) c.traverse(function (n) {
+            if (n.isMesh && (n.name === 'ewSaHalo' || n.name === 'ewSaDrive')) { n.onBeforeRender = n.name === 'ewSaHalo' ? _saHaloHook : _saDriveHook; return; }   // 🔥 SATURN's glow card + its sky's driver (THE PLASMA DISK)
             if (!n.isSkinnedMesh || n.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender) return;
             n.onBeforeRender = (n.parent && n.parent.isMesh && n.parent.geometry === n.geometry) ? _twinFollowParent : _morphListGuard;
         });
@@ -57981,6 +58145,58 @@ const ThreeRenderer = (function () {
             s.fragmentNode = T.Fn(function () {
                 var pr = TM.mul(V4(T.positionWorld, 1)).toVar(), r = tP(pr.xy.div(pr.w));
                 return V4(T.mix(Dk, r.rgb, On), 1);
+            })();
+            return s;
+        });
+        /* 🔥 SATURN: THE PLASMA DISK + THE GLOW (_SA_DISK_FS / _SA_HALO_FS, line for line) */
+        var saHash = T.Fn(function (a) { var p = a.p !== undefined ? a.p : a[0]; return T.fract(T.sin(T.dot(p, V3(127.1, 311.7, 74.7))).mul(43758.5453)); })
+            .setLayout({ name: 'ewSaHash', type: 'float', inputs: [{ name: 'p', type: 'vec3' }] });
+        var saNoise = T.Fn(function (a) {
+            var p = a.p !== undefined ? a.p : a[0], i = T.floor(p).toVar(), f = T.fract(p).toVar(), w = f.mul(f).mul(F(3).sub(f.mul(2))).toVar();
+            var h = function (x, y, z) { return saHash(i.add(V3(x, y, z))); };
+            return T.mix(T.mix(T.mix(h(0, 0, 0), h(1, 0, 0), w.x), T.mix(h(0, 1, 0), h(1, 1, 0), w.x), w.y),
+                         T.mix(T.mix(h(0, 0, 1), h(1, 0, 1), w.x), T.mix(h(0, 1, 1), h(1, 1, 1), w.x), w.y), w.z);
+        }).setLayout({ name: 'ewSaNoise', type: 'float', inputs: [{ name: 'p', type: 'vec3' }] });
+        reg(_SA_DISK_FS, 'saturn disk', function (m) {
+            var u = m.uniforms, s = _ewProgMat(m);
+            var Tm = _ewPU(u.uTime, 'float'), Pw = _ewPU(u.uPow, 'float'), R0 = _ewPU(u.uR0, 'float'), R1 = _ewPU(u.uR1, 'float'),
+                In = _ewPU(u.uIn, 'float'), Ou = _ewPU(u.uOut, 'float'), Mp = _ewPT(u.uMap);
+            s.fragmentNode = T.Fn(function () {
+                var p = T.positionGeometry, r = T.length(V2(p.x, p.z)).toVar(), rs = T.max(r, 0.01).toVar();
+                var t = T.clamp(r.sub(R0).div(R1.sub(R0)), 0, 1);
+                var th = Tm.mul(0.55).mul(T.pow(R0.div(rs), 1.5)).toVar(), c = T.cos(th).toVar(), sn = T.sin(th).toVar();
+                var qx = p.x.mul(c).sub(p.z.mul(sn)).div(rs).toVar(), qz = p.x.mul(sn).add(p.z.mul(c)).div(rs).toVar();
+                var n1 = saNoise(V3(qx.mul(3.2), qz.mul(3.2), r.mul(6))).toVar();
+                var n2 = saNoise(V3(qx.mul(9), qz.mul(9), r.mul(19).add(3.1)));
+                var n3 = saNoise(V3(qx.mul(15), qz.mul(15), r.mul(44).add(7.7)));
+                var n = n1.mul(0.55).add(n2.mul(0.3)).add(n3.mul(0.15)).toVar();
+                var lanes = T.sin(r.mul(52).add(n1.mul(5))).mul(0.26).add(0.74);
+                var tx = Mp(T.uv()).rgb;
+                var band = T.dot(tx, V3(0.3, 0.55, 0.15)).mul(0.7).add(0.5);
+                var w = T.max(T.min(F(0.07), Ou.sub(In).mul(0.45)), 0.001).toVar();
+                var edge = ss(In, In.add(w), r).mul(one.sub(ss(Ou.sub(w), Ou, r))).toVar();
+                var heat = T.clamp(F(1.1).sub(t).mul(n.mul(n).mul(1.9).add(0.25)).mul(lanes).mul(band), 0, 1.6).toVar();
+                var col = V3(0.6, 0.05, 0.02).mul(ss(0, 0.22, heat)).toVar();
+                col.assign(T.mix(col, V3(1, 0.33, 0.05), ss(0.18, 0.55, heat)));
+                col.assign(T.mix(col, V3(1, 0.74, 0.32), ss(0.5, 0.95, heat)));
+                col.assign(T.mix(col, V3(1, 0.96, 0.88), ss(0.92, 1.35, heat)));
+                var tw = T.modelWorldMatrix.mul(V4(p.z, 0, p.x.negate(), 0)).xyz;
+                var dp = T.dot(T.normalize(tw), T.normalize(T.cameraPosition.sub(T.positionWorld))).toVar();
+                col.assign(col.mul(dp.mul(0.5).add(1)).mul(V3(1, dp.mul(0.22).add(1), dp.mul(0.22).add(1))));
+                var I = edge.mul(T.clamp(heat, 0, 1.2).mul(0.9).add(0.45)).mul(Pw).toVar();
+                return V4(T.min(col.mul(I), V3(1.6, 1.6, 1.6)), T.clamp(I.mul(0.4), 0, 0.6));
+            })();
+            return s;
+        });
+        reg(_SA_HALO_FS, 'saturn glow', function (m) {
+            var u = m.uniforms, s = _ewProgMat(m), Pw = _ewPU(u.uPow, 'float');
+            s.fragmentNode = T.Fn(function () {
+                var d = T.length(T.uv().sub(0.5).mul(2)).toVar();
+                var e = d.sub(0.44).mul(9).toVar();
+                var rim = T.exp(e.mul(e).negate()), tail = T.exp(T.max(d.sub(0.4), 0).mul(9).negate()).toVar();
+                var col = V3(1, 0.42, 0.08).mul(rim.mul(0.42).add(tail.mul(0.12))).add(V3(0.45, 0.25, 1).mul(tail).mul(0.1));
+                var I = Pw.mul(one.sub(ss(0.8, 1, d)));
+                return V4(col.mul(I), 0);
             })();
             return s;
         });
