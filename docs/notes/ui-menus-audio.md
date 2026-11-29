@@ -79,6 +79,10 @@ door is shut (was 0.16); the open doorway adds 1.0 + the buzz flash. (4) map.js 
 the walk. While the beat plays, `_hqWarmArrival({ diskOnly: true })` only fetches the saved room's files onto the disk store; the full
 warm (model parse, textures, the survey of every room) runs at the beat's end. Measured in the cloud browser: the main thread was blocked
 240-300 ms during the 2 s walk (hitches to 100 ms), now 0-19 ms. `playtest_menu.js` no longer needs React in node_modules.
+THE HEADLIGHTS, PASS 2 (same day, mondo: "one of the headlights is still a little off"): the car's width counts the wing mirrors, so
+0.36 of it put the glows ~0.2 m outside the lamps; now 0.27 (lamps) / 0.29 (tail lights), measured by projecting each glow onto a
+straight-on view of the Sedan Bot. The halo sits at the lamp's own depth (it was 0.2 m ahead, which slid it past the car's corner in
+the angled menu view) and is smaller (0.9 m). The left lamp looks dimmer in a close view only because the menu's text scrim covers it.
 
 ## THE TERMINAL (the match-select screen is a console's CRT) — added 2026-09-08
 Match-select is DIEGETIC: match-select.js renders a full-frame CRT monitor

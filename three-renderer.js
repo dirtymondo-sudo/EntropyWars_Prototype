@@ -116947,13 +116947,16 @@ const ThreeRenderer = (function () {
                 var len = Math.abs(nX) * exS + Math.abs(nZ) * ezS, wid = Math.abs(sX) * exS + Math.abs(sZ) * ezS;
                 var fwd = len / 2 - 0.03 * U, hy = 0.66 * U;
                 /* (no _hzPulse registrations: the menu loop flickers these itself) */
+                /* across the car (11-29, mondo: "one of the headlights is still a little off"): the width includes the wing mirrors,
+                   so the lamps sit at 0.27 of it (measured on the Sedan Bot: the glows land on the lamps), the tail lights at 0.29 */
+                var lx = wid * 0.27, tx = wid * 0.29;
                 [-1, 1].forEach(function (side) {
                     var lamp = _hzGlowSprite(0.55 * U, 0xfff2cc, 0.85, 0, 0);
-                    lamp.position.set(nX * fwd + sX * side * wid * 0.36, hy, nZ * fwd + sZ * side * wid * 0.36); grp.add(lamp); M.lamps.push(lamp.material);
-                    var halo = _hzGlowSprite(1.6 * U, 0xffe0a0, 0.28, 0, 0);
-                    halo.position.set(nX * (fwd + 0.08 * U) + sX * side * wid * 0.36, hy, nZ * (fwd + 0.08 * U) + sZ * side * wid * 0.36); grp.add(halo); M.lamps.push(halo.material);
+                    lamp.position.set(nX * (fwd) + sX * side * lx, hy, nZ * (fwd) + sZ * side * lx); grp.add(lamp); M.lamps.push(lamp.material);
+                    var halo = _hzGlowSprite(0.9 * U, 0xffe0a0, 0.3, 0, 0);
+                    halo.position.set(nX * (fwd) + sX * side * lx, hy, nZ * (fwd) + sZ * side * lx); grp.add(halo); M.lamps.push(halo.material);
                     var tail = _hzGlowSprite(0.3 * U, 0xff3030, 0.7, 0, 0);
-                    tail.position.set(-nX * fwd + sX * side * wid * 0.38, 0.72 * U, -nZ * fwd + sZ * side * wid * 0.38); grp.add(tail); M.lamps.push(tail.material);
+                    tail.position.set(-nX * fwd + sX * side * tx, 0.72 * U, -nZ * fwd + sZ * side * tx); grp.add(tail); M.lamps.push(tail.material);
                 });
                 var beam = new THREE.SpotLight(0xffe6b8, 0.9, 22 * U, 0.42, 0.6, 1.2);
                 beam.position.set(nX * fwd, hy, nZ * fwd);
