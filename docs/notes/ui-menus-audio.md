@@ -69,6 +69,17 @@ NO DAIS (2026-10-18, mondo): the round platform `_introBuildDoor` stood under ev
 intro) is removed; the frame and sill stand straight on the floor below (menu sand/ice, the apron, the room's ground;
 on a void board with no floor the door now hangs in the void like the far roster's lone doors).
 
+THE MENU LIGHT + THE HEADLIGHTS + THE SMOOTH WALK (2026-11-29, mondo on his Mac: "The main menu looks really dark ... the car
+headlights are not placed properly (they are off to the side), and there is the light by the door that only turns on after i press
+continue. Also the going into the door the fps kinda drops"): (1) `_MENU_BIOMES` hemi/sun raised (desert 0.42/0.5 -> 0.95/0.95,
+antarctica 0.42/0.3 -> 0.9/0.6, lighter hemisphere ground colours). (2) `_menuBuildSedan` places the lamps, halos, tail lights and the
+beam on the NOSE the def's `yawOffset` names (raw -X for the old Meshy export, raw +Z for the Sedan Bot car since 11-27); they were
+still placed for the old -X nose, so they stood off the new car's flank. (3) The door lamp burns at `MENU_DOOR_LAMP` (1.0) while the
+door is shut (was 0.16); the open doorway adds 1.0 + the buzz flash. (4) map.js `_goToPlayHub`: the arrival warm no longer runs under
+the walk. While the beat plays, `_hqWarmArrival({ diskOnly: true })` only fetches the saved room's files onto the disk store; the full
+warm (model parse, textures, the survey of every room) runs at the beat's end. Measured in the cloud browser: the main thread was blocked
+240-300 ms during the 2 s walk (hitches to 100 ms), now 0-19 ms. `playtest_menu.js` no longer needs React in node_modules.
+
 ## THE TERMINAL (the match-select screen is a console's CRT) — added 2026-09-08
 Match-select is DIEGETIC: match-select.js renders a full-frame CRT monitor
 (`.ms-crt` bezel → glass → screen, scanlines, the phosphor's warm black;

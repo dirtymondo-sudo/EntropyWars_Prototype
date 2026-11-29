@@ -136,13 +136,21 @@
 
         window._goToPlayHub = function(opts) {
             opts = opts || {};
-            try { if (typeof window._hqWarmArrival === 'function') window._hqWarmArrival(); } catch (e) {}
             /* THE DOOR BEAT (2026-09-09): Play walks through the menu's lone
                door — the cinematic plays first and the building opens as the
                camera reaches the open leaf. No scene / already open ⇒ nothing
-               plays and we go straight in. */
+               plays and we go straight in.
+               THE SMOOTH WALK (2026-11-29, mondo: "going into the door the fps kinda drops and it's laggy"): the arrival warm
+               used to start here, under the walk: every model of the saved room parsed + its textures decoded on the main
+               thread, and the survey of every room in the building queued, all while the camera pushed in. During the walk
+               the room's files are only FETCHED onto the disk store (network, no parse); the full warm runs when the walk
+               ends (the afterDoor call below), the moment the building opens. */
             if (!opts.afterDoor && typeof window._menuScenePlayBeat === 'function'
-                && window._menuScenePlayBeat(() => window._goToPlayHub({ afterDoor: true }))) return;
+                && window._menuScenePlayBeat(() => window._goToPlayHub({ afterDoor: true }))) {
+                try { if (typeof window._hqWarmArrival === 'function') window._hqWarmArrival({ diskOnly: true }); } catch (e) {}
+                return;
+            }
+            try { if (typeof window._hqWarmArrival === 'function') window._hqWarmArrival(); } catch (e) {}
             /* D.O.O.R. HQ (DOOR_HQ_BUILD_PLAN D5 / Phase 1.3): Play walks into
                the building. ?nohq, localStorage ew_hq='off' or the Settings
                toggle keep the classic Play hub; a failed 3D enter falls back
@@ -1871,10 +1879,12 @@
                     if (ThreeRenderer.hq.warmAvatar) ThreeRenderer.hq.warmAvatar(_hqAvatar(profile));
                 }
                 if (opts.avatarOnly) return true;
-                _hqWarmedArrival = true;
                 /* THE SAVE (2026-11-12): a story on file continues in its saved room — that is the room to warm */
                 let warmId = _hqArrivalRoom();
                 try { const sv = (_storyOnFile() && _hqResumeOn()) ? _hqSaveRead() : null; if (sv) warmId = sv.room; } catch (e) {}
+                /* THE SMOOTH WALK (2026-11-29): under the door walk, fetch only (no parse, no survey); the full warm follows */
+                if (opts.diskOnly) { if (ThreeRenderer.hq.warmRoom) ThreeRenderer.hq.warmRoom(warmId, { disk: true }); return true; }
+                _hqWarmedArrival = true;
                 if (ThreeRenderer.hq.warmRoom) ThreeRenderer.hq.warmRoom(warmId);
                 _hqSurveyWarmAround(warmId);
             } catch (e) { console.warn('[HQ] arrival warm failed', e); }
