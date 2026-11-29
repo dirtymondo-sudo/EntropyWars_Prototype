@@ -115340,7 +115340,7 @@ const ThreeRenderer = (function () {
            of its own (the rule stands: no room brings one): like "no mist here", it is what the place IS. Under the one air's clear-day
            haze (half gone at 420 m) a world 5 km off cannot be seen, and every ball within reach stood in a green murk. */
         var vac = !!(H.room && H.room.shell && H.room.shell.sky && H.room.shell.sky.vacuum);
-        var s = _ewAirHold(f, _hqUnits(), { wet: !!(f && H.seaFx && f === H.seaFx.wetFog), sun: CK && CK.sunCur, dusk: CK ? CK.duskCur : 0, keep: vac ? 0 : undefined });
+        var s = _ewAirHold(f, _hqUnits(), { wet: !!(f && H.seaFx && f === H.seaFx.wetFog), sun: CK && CK.sunCur, dusk: CK ? CK.duskCur : 0, keep: vac ? 0 : (H.airKeep != null ? H.airKeep : undefined) });   // (airKeep: THE MENU'S DUSK, the one place that looks out over two kilometres)
         if (bAmt > 0 && f) _bfogDome(bAmt, f.color);
         return s;
     }
@@ -116939,8 +116939,13 @@ const ThreeRenderer = (function () {
        back out. */
     var _MENU_BIOMES = {
         desert: {
-            mapId: 'prebuilt_giza', leaf: 'leaf_wooden', roster: 'pyramids', density: 0.55, night: 0.62,
-            floor: 'desert', floorColor: 0xd9bf8c, floorRepeat: 240,
+            mapId: 'prebuilt_giza', leaf: 'leaf_wooden', roster: 'pyramids', density: 0.55, night: 0.34,
+            floor: 'desert', floorColor: 0x988662, duneColor: 0x94825d, floorRepeat: 240,
+            /* THE MENU'S DUSK (2026-11-29, mondo: "the main menu screen is now too bright but the background and the sky is too dark"): the sand's own
+               colour is 30 % down (the lights stay, so the door, the car and the far ranges keep theirs), the door lamp's pool is smaller, the sky is an
+               early dusk (night 0.34 was 0.62, with the clock's dusk band from a low sun behind the camera) and the air is thinned to `air` of the
+               game's (the menu looks out over 2 km; at full strength the fog colour stood as a dark wall over the horizon and the ranges' feet) */
+            lamp: 0.75, air: 0.32, dusk: { amt: 1.0, sun: [0.7, 0.12, -0.4] },
             sky: { tint: 0xd9b46a, tintAmt: 0.35, stars: 0.5, nebula: 0.4, fog: { color: 0xd8b370, amount: 0.55, top: 0.05, band: 0.45 } },
             hemi: [0xe8c58a, 0x6a5440, 0.95], sun: [0xffb070, 0.95, [0.7, 0.2, -0.4]], fog: [0xc9a46a, 0.00030],
             camAt: [0, 1.5, 0], lookAt: [-1.0, 1.02, 9], doorAt: [-2.6, 8.0], doorYaw: 0.14,
@@ -116954,8 +116959,9 @@ const ThreeRenderer = (function () {
             ],
         },
         antarctica: {
-            mapId: 'prebuilt_antarctica', leaf: 'leaf_wooden', roster: 'islands', density: 0.5, night: 0.7,
-            floor: 'marble_light', floorColor: 0xc4d6e6, floorRepeat: 200,
+            mapId: 'prebuilt_antarctica', leaf: 'leaf_wooden', roster: 'islands', density: 0.5, night: 0.45,
+            floor: 'marble_light', floorColor: 0x8996a1, iceColor: 0x97a4ae, snowColor: 0xa9aeb3, floorRepeat: 200,
+            lamp: 0.75, air: 0.32, dusk: { amt: 0.6, sun: [0.5, 0.14, -0.6] },   // THE MENU'S DUSK on the ice: the same balance (the ice, the ridges and the drifts 30 % down; night was 0.7)
             sky: { tint: 0xdae8f2, tintAmt: 0.40, stars: 0.5, nebula: 0.9, fog: { color: 0xe6f0f8, amount: 0.7, top: 0.04, band: 0.5 } },
             hemi: [0xcfe0f4, 0x56647a, 0.9], sun: [0xbcd4f0, 0.6, [0.5, 0.3, -0.6]], fog: [0xb9cfe4, 0.00034],
             camAt: [0, 1.5, 0], lookAt: [-1.0, 1.02, 9], doorAt: [-2.6, 8.0], doorYaw: 0.14,
@@ -117005,6 +117011,8 @@ const ThreeRenderer = (function () {
             gate: _alGateOpen('menu'), revealed: false,
         };
         var sc = M.scene;
+        if (B.air != null) M.airKeep = B.air;   // the menu's share of the game's air (_hqFogHold)
+        if (B.dusk) M.clock = { sunCur: new THREE.Vector3(B.dusk.sun[0], B.dusk.sun[1], B.dusk.sun[2]).normalize(), moonCur: new THREE.Vector3(-0.5, 0.4, 0.56).normalize(), duskCur: B.dusk.amt };   // a still dusk: the sky's warm band and its low sun (_hqTickSky reads these; nothing moves)
         var env = _menuSkyEnv(B);
         var hz = _menuHorizonColor(env, B.night);
         /* THE ONE AIR: the far ground and the low sky are one haze now, so the haze is the sky's own (the biome's dust / ice
@@ -117036,7 +117044,7 @@ const ThreeRenderer = (function () {
         var rng = _mulberry32(biome === 'desert' ? 0xd00e : 0x905);
         if (B.dunes) {
             /* low dunes all round, none between the camera and the door */
-            var dm = _hqMat('desert', 6, 3, { color: 0xd4b985, shininess: 2 });
+            var dm = _hqMat('desert', 6, 3, { color: (B.duneColor != null) ? B.duneColor : 0xd4b985, shininess: 2 });
             var dg = new THREE.SphereGeometry(1, 22, 12);
             for (var i = 0; i < 16; i++) {
                 var ang = rng() * Math.PI * 2, rad = 15 + rng() * 60;
@@ -117050,8 +117058,8 @@ const ThreeRenderer = (function () {
         }
         if (B.ice) {
             /* pressure ridges + drifts, the igloo and the whalebones far off */
-            var im = _hqMat('ice_1', 3, 2, { color: 0xd8eaf8, shininess: 40, specular: 0x88aacc });
-            var sm = _hqMat('marble_light', 5, 3, { color: 0xf2f8ff, shininess: 12 });
+            var im = _hqMat('ice_1', 3, 2, { color: (B.iceColor != null) ? B.iceColor : 0xd8eaf8, shininess: 40, specular: 0x88aacc });
+            var sm = _hqMat('marble_light', 5, 3, { color: (B.snowColor != null) ? B.snowColor : 0xf2f8ff, shininess: 12 });
             var sg = new THREE.SphereGeometry(1, 20, 10);
             for (var r = 0; r < 12; r++) {
                 var ra = rng() * Math.PI * 2, rr = 14 + rng() * 55;
@@ -117193,7 +117201,7 @@ const ThreeRenderer = (function () {
         /* STEADY (2026-11-29, mondo: "the main light you added keeps moving/growing and shrinking ... take it out"): no breathing on a
            timer; the lamp is MENU_DOOR_LAMP while shut, brighter by the open amount and the buzz flash only while the door opens */
         var fl = M.flash || 0;
-        if (M.doorLight) M.doorLight.intensity = MENU_DOOR_LAMP + k * 1.0 + fl * 0.8;
+        if (M.doorLight) M.doorLight.intensity = ((M.cfg.lamp != null) ? M.cfg.lamp : MENU_DOOR_LAMP) + k * 1.0 + fl * 0.8;
     }
     function _menuState(M) { return M.swing ? (M.swing.to === 1 ? 'opening' : 'closing') : (M.target === 1 ? 'open' : 'closed'); }
     function _menuNotify(M) { if (M.onState) { try { M.onState(_menuState(M)); } catch (e) {} } }

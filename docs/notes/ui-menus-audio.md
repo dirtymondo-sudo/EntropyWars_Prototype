@@ -83,6 +83,21 @@ THE HEADLIGHTS, PASS 2 (same day, mondo: "one of the headlights is still a littl
 0.36 of it put the glows ~0.2 m outside the lamps; now 0.27 (lamps) / 0.29 (tail lights), measured by projecting each glow onto a
 straight-on view of the Sedan Bot. The halo sits at the lamp's own depth (it was 0.2 m ahead, which slid it past the car's corner in
 the angled menu view) and is smaller (0.9 m). The left lamp looks dimmer in a close view only because the menu's text scrim covers it.
+THE MENU'S DUSK (same day, mondo on his Mac: "The main menu screen is now too bright but the background and the sky is too dark"): measured in
+the cloud on both renderers (they agree here; his Mac draws brighter still). Three causes: (a) the post grade pushes the lit sand hot, and the
+door lamp's pool on it was the brightest thing in the frame; (b) the menu wears THE ONE AIR at full strength, so the fog colour (his Haunted
+Green with Map Looks off) stood as a dark wall over the horizon line and over the feet of the far ranges; (c) the sky was `night: 0.62` with
+no dusk. The fix, all in `_MENU_BIOMES` (three-renderer.js): the GROUND'S OWN COLOUR is 30 % down (`floorColor` / `duneColor` / `iceColor` /
+`snowColor`: a colour multiply, no sheet touched), NOT the lights, so the door, the car and THE VISTAS keep their light; `lamp: 0.75` (the
+door lamp shut; steady; `MENU_DOOR_LAMP` is the fallback); `air: 0.32` = the menu's share of the game's air (`M.airKeep`, read by
+`_hqFogHold` -> `_ewAirHold` `keep`: fog on, his colour, his sliders still reach it, only thinner because the menu looks out over 2 km);
+`night` 0.34 desert / 0.45 ice and `dusk: { amt, sun }` = a STILL clock record (`M.clock`: `sunCur`, `moonCur`, `duskCur`) so the dome draws
+its warm dusk band from a low sun behind the camera. Nothing moves or breathes. Sand luminance in the proof box 91 -> 66, lamp pool 163 -> 115,
+high sky 47 -> 55 (desert, cloud). If he still finds it bright on the Mac: lower the ground colours again first, then `lamp`; never the
+hemi/sun (the ranges go dark with them). Probe: `playtest_menu.js` took `EW_MENU_GPU=webgpu` (real WebGPU pictures: `EW_PROBE_GL=webgpu
+EW_PROBE_HEADFUL=1 xvfb-run -a node playtest_menu.js desert`, ~5 min, the models do not land in time but the light is true),
+`EW_MENU_VARIANTS=<file.js>` (rows `{ name, js, settle }` run in one load, a picture each: live tuning through `ThreeRenderer.menu.dev.rec()`)
+and `EW_MENU_NO_BEAT=1`. Pictures: `/mnt/project-files/menu-dusk-20261129/`.
 THE STEADY LAMP (same day, mondo: "the main light you added keeps moving/growing and shrinking ... take it out"): the door lamp's
 breathing (0.85-1.0 on a sine) is gone; it holds MENU_DOOR_LAMP and only rises with the door's open amount and the buzz flash.
 NO LIGHT BREATHES ON A TIMER, ANYWHERE (same day, mondo: "why would you make the light breath on a timer???? take that out
