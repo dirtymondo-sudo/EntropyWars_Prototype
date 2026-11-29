@@ -19,7 +19,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 
 | made by | human-made? | count |
 | --- | --- | --- |
-| Asset pack | yes | 1180 |
+| Asset pack | yes | 1184 |
 | Asset pack (author not recorded yet) | yes | 182 |
 | MakeHuman community asset | yes | 546 |
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
@@ -28,8 +28,8 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | Meshy AI | no | 1390 |
 | Meshy AI, reworked by Claude | no | 29 |
 | Claude in Blender | no | 105 |
-| Claude in code (three.js, no file) | no | 107 |
-| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 20 |
+| Claude in code (three.js, no file) | no | 109 |
+| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 21 |
 | Motion capture (real actors), cut into loops by Claude | yes (motion) | 2 |
 | **UNSORTED** (no SOURCES row yet) | ? | 5 |
 
@@ -3821,6 +3821,10 @@ These rows draw mondo's car pack (GGBot low-poly cars, Assets/vehicles/, `_CAR_P
 
 | tree key | file (R2 bucket path) | made by | source |
 | --- | --- | --- | --- |
+| autumn_amber | `Assets/world/nature/retrotreepack/GLB/tree_rt_4_full#f08a24!.glb` | Asset pack | Retro Tree Pack · Pizza Doggy · Pizza Doggy licence, NOT CC0 (no AI use of the assets, no redistributing them as standalone files) |
+| autumn_gold | `Assets/world/nature/retrotreepack/GLB/tree_rt_2_1_full#f2c230!.glb` | Asset pack | Retro Tree Pack · Pizza Doggy · Pizza Doggy licence, NOT CC0 (no AI use of the assets, no redistributing them as standalone files) |
+| autumn_gold_tall | `Assets/world/nature/retrotreepack/GLB/tree_rt_2_full#f0d040!.glb` | Asset pack | Retro Tree Pack · Pizza Doggy · Pizza Doggy licence, NOT CC0 (no AI use of the assets, no redistributing them as standalone files) |
+| autumn_red | `Assets/world/nature/retrotreepack/GLB/tree_rt_4_full#c8301c!.glb` | Asset pack | Retro Tree Pack · Pizza Doggy · Pizza Doggy licence, NOT CC0 (no AI use of the assets, no redistributing them as standalone files) |
 | cherry | `Assets/world/nature/retrotreepack/GLB/tree_rt_4_full#ff8fbe.glb` | Asset pack | Retro Tree Pack · Pizza Doggy · Pizza Doggy licence, NOT CC0 (no AI use of the assets, no redistributing them as standalone files) |
 | cherry_2 | `Assets/world/nature/retrotreepack/GLB/tree_rt_2_1_full#ffb7d5.glb` | Asset pack | Retro Tree Pack · Pizza Doggy · Pizza Doggy licence, NOT CC0 (no AI use of the assets, no redistributing them as standalone files) |
 | cherry_3 | `Assets/world/nature/retrotreepack/GLB/tree_rt_2_full#ff9cc6.glb` | Asset pack | Retro Tree Pack · Pizza Doggy · Pizza Doggy licence, NOT CC0 (no AI use of the assets, no redistributing them as standalone files) |
@@ -3963,6 +3967,7 @@ These rows draw mondo's car pack (GGBot low-poly cars, Assets/vehicles/, `_CAR_P
 | tree_9 | `Assets/world/nature/OBJ/Tree_5.obj` | Asset pack | LowPoly nature · Quaternius · CC0 |
 | tree_pine | `Assets/world/nature/retrotreepack/GLB/tree_rt_1_full.glb` | Built by Claude in code (a bake tool writes the file) | THE PAINTED TREES: trunk, boughs, leaf puffs and the leaf pictures built by bake-trees.py; only the bark picture is the Retro Tree Pack's (Pizza Doggy licence) |
 | tree_sapling | `Assets/world/nature/retrotreepack/GLB/small_tree_rt_1.glb` | Asset pack | Retro Tree Pack · Pizza Doggy · Pizza Doggy licence, NOT CC0 (no AI use of the assets, no redistributing them as standalone files) |
+| world_tree | `Assets/world/nature/flora/world_tree.glb` | Built by Claude in code (a bake tool writes the file) | THE WORLD TREE (2026-11-29): the giant white tree over the North Pole, trunk, boughs, leaf puffs and its pale leaf + bark pictures all built by `python3 bake-trees.py --world-tree`; no pack file in it |
 | xmas_pine | `Assets/world/packs/elbolilloduro_christmas/models/Christmas.dae#Tree_N` | Asset pack | Christmas pack · Elbolilloduro |
 | xmas_pine_2 | `Assets/world/packs/elbolilloduro_christmas/models/Christmas.dae#Tree_N_P` | Asset pack | Christmas pack · Elbolilloduro |
 | xmas_pine_3 | `Assets/world/packs/elbolilloduro_christmas/models/Christmas.dae#Tree_N_01` | Asset pack | Christmas pack · Elbolilloduro |
@@ -4017,12 +4022,12 @@ Found by scanning the scripts for literal model URLs that no table above lists (
 | Street Lamp | `Assets/world/props/meshy/streetlamp/Street Lamp.obj` | Asset pack (author not recorded yet) | Authored OBJ / GLB (mondo's upload, author not recorded) | three-renderer.js |
 | UFO_Low_Poly | `Assets/world/props/meshy/UFO_Low_Poly.fbx` | Asset pack | 3D Game Ready UFO Spaceship · FlexUnit · CC0 | sprites.js |
 
-## 8. Made in code — procedural stand-ins still in the catalogue (107)
+## 8. Made in code — procedural stand-ins still in the catalogue (109)
 
 Catalogue rows with a `proc` and no file: Claude drew them from three.js primitives. These are the props that still
 want a real model; §10 ranks which ones are worth one. (Pack-backed procs — bats, traps — and the car pack are not here.)
 
-`arc_wall`, `barber_mirror`, `bigtop`, `car_panel`, `cell_bars`, `chimney_smoke`, `clipboard`, `crib_mobile`, `crystal_cluster`, `curved_sofa`, `door_logo_wall`, `door_seal`, `door_stack`, `door_vine`, `door_xray`, `doormat`, `dream_screen`, `evac_button`, `ew_cube_piece`, `ew_rubiks_cube`, `false_window`, `festoon`, `find_pay`, `find_stash`, `fish_school`, `floating_orb`, `floor_panel`, `floor_stain`, `flue`, `form_sheet`, `garage_ramp`, `garbage_chute`, `garden_ring`, `glass_partition`, `goo_tendril`, `graffiti_wall`, `heal_machine`, `hearth_fire`, `hearth_fire_blue`, `hearth_fire_white`, `house_stairs`, `impossible_stair`, `incinerator_furnace`, `infinity_pool`, `keypad`, `lap_pool`, `lesson_plaque`, `lesson_sign`, `light_glow`, `light_shaft`, `lighthouse_tall`, `lost_shelf`, `med_cross`, `mobius_bar`, `monitor_stack`, `motto_plaque`, `now_serving`, `nurse_counter`, `office_glass`, `office_glass_door`, `parking_bay`, `penthouse_pool`, `planter`, `platform_edge`, `pod_bed`, `pod_window`, `pool_umbrella`, `porthole`, `price_tag`, `quarter_pipe`, `radiation_sign`, `riser_1`, `riser_2`, `riser_3`, `ritual_circle`, `room_wall`, `sale_banner`, `server_rack`, `serving_line`, `shaft_window`, `shag_rug`, `shop_counter`, `square_cubicle`, `stair_landing`, `stair_landing_sq`, `stair_step`, `stair_step_x`, `star_chart`, `star_dome`, `station_sign`, `station_text`, `store_door`, `street_drain`, `sun_viewport`, `temple_dome`, `thoughtform`, `tiki_torch`, `track_bed`, `tube_map`, `wall_padding`, `wall_plaques`, `warning_tape`, `works_flue`, `world_clocks`, `zone_banner`, `zone_flag`, `zone_flag_hall`
+`arc_wall`, `barber_mirror`, `bigtop`, `black_cube`, `car_panel`, `cell_bars`, `chimney_smoke`, `clipboard`, `crib_mobile`, `crystal_cluster`, `curved_sofa`, `door_logo_wall`, `door_seal`, `door_stack`, `door_vine`, `door_xray`, `doormat`, `dream_screen`, `evac_button`, `ew_cube_piece`, `ew_rubiks_cube`, `false_window`, `festoon`, `find_pay`, `find_stash`, `fish_school`, `floating_orb`, `floor_panel`, `floor_stain`, `flue`, `form_sheet`, `garage_ramp`, `garbage_chute`, `garden_ring`, `glass_partition`, `goo_tendril`, `graffiti_wall`, `heal_machine`, `hearth_fire`, `hearth_fire_blue`, `hearth_fire_white`, `house_stairs`, `impossible_stair`, `incinerator_furnace`, `infinity_pool`, `keypad`, `lap_pool`, `lesson_plaque`, `lesson_sign`, `light_glow`, `light_shaft`, `lighthouse_tall`, `lost_shelf`, `med_cross`, `mobius_bar`, `monitor_stack`, `motto_plaque`, `now_serving`, `nurse_counter`, `office_glass`, `office_glass_door`, `parking_bay`, `penthouse_pool`, `planter`, `platform_edge`, `pod_bed`, `pod_window`, `pool_umbrella`, `porthole`, `price_tag`, `quarter_pipe`, `radiation_sign`, `riser_1`, `riser_2`, `riser_3`, `ritual_circle`, `room_wall`, `sale_banner`, `saucer_lights`, `server_rack`, `serving_line`, `shaft_window`, `shag_rug`, `shop_counter`, `square_cubicle`, `stair_landing`, `stair_landing_sq`, `stair_step`, `stair_step_x`, `star_chart`, `star_dome`, `station_sign`, `station_text`, `store_door`, `street_drain`, `sun_viewport`, `temple_dome`, `thoughtform`, `tiki_torch`, `track_bed`, `tube_map`, `wall_padding`, `wall_plaques`, `warning_tape`, `works_flue`, `world_clocks`, `zone_banner`, `zone_flag`, `zone_flag_hall`
 
 **Procs that already wear a real model** (95: the builder hangs a model file over its own pieces, which only
 show if the file fails) — counted under that model's maker, not as code:

@@ -15657,3 +15657,24 @@ Illuminati members (Politician, Banker, Tech CEO, both Halfdemons, Reptilian, Pr
   each.
 - **NOT DONE**: no quest, tape or lines in the room; the other members (Halfdemons, Professor M, Pope, Reptilian) are not seated; the room
   is not on the zone map.
+
+## THE CUBE LANDSCAPES (2026-11-29, mondo's three screenshots)
+
+mondo 11-29: "implement these landscapes from these screenshots somewhere in the game ... they even have the cube floating in the air or in the background, so i want to bring these images to life inside the game, and as part of environmental storytelling ... so that when it comes time to make cutscenes, these locations are already in the game and ready". His pictures are kept in project files `cube-landscapes/ref/`. Three places, each a spot inside a room that already stood:
+
+| Picture | Where | Written by | The cutscene's view (room metres, face 0 = north) |
+|---|---|---|---|
+| 1 the snowy night town under an ice castle and one giant white tree, saucers in a cobalt sky | the North Pole village's north skyline (`site_prebuilt_northpole_plots`), past the room's line, seen from every lane | `docs/areas/mountains/districts/N.js` `picture()` (run by `bake-mountains.js`) | the village square, x 19, z -10, face 5, look a little up; at night (`hqClockSet(22)`) |
+| 2 a green valley between tan and grey crags, a peak, a huge black cube on its corner | the mountain trail `site_ow_l3` (THE TRAIL), its foothill plot, a ledge west of the path | `docs/areas/routes/L3.js` (`node bake-route.js L3`) | x -8.75, z -43.75, face 270, look a little up |
+| 3 an ivy ruin with great skulls in an autumn wood, a black cube over a lake | the Stone Path `site_ow_r12` between Came A Lot and Stonehenge, its west plots | `docs/areas/routes/R12.js` (`node bake-route.js R12`) | x 16, z 8, face 238 |
+
+What was added for them (all reusable):
+- `black_cube` (catalogue proc, three-renderer.js `_hqProcBuilders`): the canon black cube. Row options: `size` (edge, m), `tilt: 'corner'` (hangs on one corner), `spin` (degrees a second), `bob` (m), `halo` (0..1), `shade` (metres down to a soft black shadow on water or ground), `y`, `floor: false`. It keeps no list and scans nothing: one ticker a cube.
+- `saucer_lights` (proc): a turning ring of lights + a pulsing core, hung under a `saucer_big` (`r`, `n`).
+- `world_tree` (HQ_TREE_KINDS, `Assets/world/nature/flora/world_tree.glb`): the giant white tree, built in code by `python3 bake-trees.py --world-tree <out.glb>`; planted as a normal `tree` row with its own `h` (54 at the North Pole).
+- THE AUTUMN TREES: HQ_TREE_KINDS `autumn_red`, `autumn_amber`, `autumn_gold`, `autumn_gold_tall` = the painted oak / birches recoloured. A kind's colour ending in `!` (`rt:<file>#rrggbb!`) keeps the colour deep; without it the brightest third runs to white (the blossom rule).
+- THE BLOSSOM FIX: a recoloured tree (`cherry`, `maple`, the autumn kinds) now loads the file's own copy (`noOpt`), because the optimized copy's leaf sheet is compressed and its pixels cannot be read. Before this every recoloured tree drew plain green wherever an optimized copy was listed, Katana's cherry trees too.
+- THE VIEW CUTS: `terrain.edges.views: [{ side, at, w, fan }]` = a lane past a room's line where no tree of the land stands (it widens by `fan` metres a metre out). A route hook sets it with `exports.views`. Used for the ledge's view of the cube.
+- The North Pole's night sky is cobalt now (`bake-mountains.js`, the room's `sky` row).
+- The ruin: `arch` rows in `marble_light` tinted blue-grey, ivy = low `dome` parts in the hedge sheet, four `skull` props, ghost walls on whole squares; its doorway is a way through, not a door. The lake is a `pool`; the scarecrow that stood there moved 14 m south.
+Not done: no NPC, sign or name was added to any of the three; no vista row for the Stone Path (its far land is the map's own).

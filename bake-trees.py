@@ -245,6 +245,74 @@ def fir(W, L, H, R, rnd, floor_y, pine=False):
         b = a + j * 2.09; bough_sheet(L, V(0, H * 0.84, 0), unit(V(math.cos(b) * 0.35, 1, math.sin(b) * 0.35)), H * 0.16, H * 0.1, 0.0, 0, rnd, floor_y)
     return []
 
+# ---------------------------------------------------------------- THE WORLD TREE (2026-11-29)
+# mondo's North Pole picture: one enormous frost-white tree over the village, wider than it is tall, its trunk pale and green-lit.
+# Built like the oaks above (wood + puffs of painted sprays), nothing from a pack: the bark and the sprays are drawn here.
+#   python3 bake-trees.py --world-tree <out.glb> [--sheet]      -> world_tree.glb (unit height 10 m; the game stands it at its catalogue height)
+WT_TONES = [  # sunlit, mid, shade: (leaf, vein / edge light, under-leaf)
+    ((250, 252, 255, 255), (255, 232, 176, 255), (222, 236, 250, 255)),
+    ((214, 232, 250, 255), (240, 248, 255, 255), (176, 206, 240, 255)),
+    ((150, 188, 232, 255), (190, 220, 248, 255), (112, 150, 214, 255)),
+]
+def wt_paint(seed):
+    SS = 4; S = CELL * SS; im = Image.new('RGBA', (COLS * S, ROWS * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    for col in range(COLS):
+        for row in range(ROWS):
+            rnd = random.Random(seed * 100 + col); spray_leafy(d, col * S, row * S, S, WT_TONES[row], rnd, True)
+            for k in range(7 if row == 0 else 4):                       # the warm lights in the crown (the picture's gold flecks)
+                a = rnd.uniform(0, 6.28); r = S * 0.3 * math.sqrt(rnd.random()); x = col * S + S / 2 + r * math.cos(a); y = row * S + S / 2 + r * math.sin(a); q = S * 0.022
+                d.ellipse([x - q, y - q, x + q, y + q], fill=(255, 214, 132, 255) if k % 2 else (255, 238, 190, 255))
+    a = np.asarray(im).astype(np.float32); a = a.reshape(ROWS * CELL, SS, COLS * CELL, SS, 4)
+    al = a[..., 3].mean((1, 3)); w = a[..., 3:4] / 255.0; rgb = (a[..., :3] * w).sum((1, 3)) / np.maximum(w.sum((1, 3)), 1e-6)
+    cut = al > 96; mean = rgb[cut].mean(0) if cut.any() else np.zeros(3); rgb[~cut] = mean
+    return Image.fromarray(np.dstack([rgb, np.where(cut, 255, 0)]).astype(np.uint8), 'RGBA')
+
+def wt_bark(seed):
+    """pale frost bark, lit green-white from inside: long upright furrows, a few knots"""
+    rnd = random.Random(seed); S = 256; im = Image.new('RGB', (S, S), (176, 226, 214)); d = ImageDraw.Draw(im)
+    for k in range(90):
+        x = rnd.uniform(0, S); w = rnd.choice((1, 1, 2, 3)); c = rnd.choice(((120, 196, 190), (214, 246, 236), (96, 170, 176), (236, 252, 246), (150, 214, 200)))
+        y0 = rnd.uniform(-40, S); ln = rnd.uniform(40, 200); pts = [(x + math.sin((y0 + t) * 0.05 + k) * 3, y0 + t) for t in range(0, int(ln), 8)]
+        for dx in (-S, 0, S): d.line([(px + dx, py) for px, py in pts], fill=c, width=w); d.line([(px + dx, py - S) for px, py in pts], fill=c, width=w)
+    for k in range(6):
+        x, y, r = rnd.uniform(20, S - 20), rnd.uniform(20, S - 20), rnd.uniform(5, 10); d.ellipse([x - r, y - r * 1.5, x + r, y + r * 1.5], outline=(88, 160, 170), width=2)
+    return im
+
+def world_tree(W, L, H, R, rnd, floor_y):
+    r0 = H * 0.055; fork = H * 0.34
+    for k in range(7):                                                  # the roots: buttresses running out from the foot
+        a = k * 2 * math.pi / 7 + rnd.uniform(-0.2, 0.2); out = V(math.cos(a), 0, math.sin(a))
+        tube(W, [V(0, H * 0.10, 0) + out * r0 * 0.5, out * r0 * 1.9 + V(0, H * 0.03, 0), out * r0 * 3.4 + V(0, -H * 0.012, 0)], [r0 * 0.62, r0 * 0.42, r0 * 0.14], 5)
+    trunk = [V(0, -0.05, 0), V(H * 0.008, fork * 0.3, -H * 0.006), V(-H * 0.01, fork * 0.65, H * 0.008), V(0, fork, 0)]
+    tube(W, trunk, [r0 * 1.7, r0 * 1.08, r0 * 0.96, r0 * 1.02], 9)
+    base = trunk[-1]; crown_c = V(0, H * 0.6, 0); ends = []; nb = 9; a0 = rnd.uniform(0, 6.28)
+    def dome(rr):                                                       # the crown's upper skin at a reach rr (0..1): a wide flat dome
+        return H * (0.40 + 0.58 * math.sqrt(max(0.0, 1 - rr * rr * 0.92)))
+    for k in range(nb):                                                 # the great boughs, out and up to the dome's rim
+        a = a0 + k * 2 * math.pi / nb + rnd.uniform(-0.16, 0.16); rr = rnd.uniform(0.74, 0.92); end = V(math.cos(a) * R * rr, dome(rr) - H * 0.07, math.sin(a) * R * rr)
+        pts = limb(W, base - V(0, r0 * 0.5, 0), end, r0 * 0.5, r0 * 0.1, rnd, sides=6, sag=-0.07, segs=6, wob=0.035)
+        ends.append((end, R * rnd.uniform(0.17, 0.2)))
+        for j in (2, 3, 4, 5):                                          # the boughs off it, each to its own run of puffs
+            for sgn in (-1, 1):
+                b = a + sgn * rnd.uniform(0.5, 1.1); t = j / 6.0; rr2 = min(0.97, rr * t + rnd.uniform(0.16, 0.3)); tw = V(pts[j][0] + math.cos(b) * R * 0.24, 0, pts[j][2] + math.sin(b) * R * 0.24)
+                q = math.hypot(tw[0], tw[2]) / R; tw[1] = dome(min(0.99, q)) - H * rnd.uniform(0.03, 0.09)
+                tp = limb(W, pts[j], tw, r0 * 0.2, r0 * 0.05, rnd, sides=4, segs=3, wob=0.04); ends.append((tw, R * rnd.uniform(0.14, 0.18)))
+                ends.append((tp[2] + V(rnd.uniform(-1, 1) * R * 0.05, H * 0.03, rnd.uniform(-1, 1) * R * 0.05), R * rnd.uniform(0.11, 0.15)))
+    for k in range(7):                                                  # the leaders: the top of the dome
+        a = a0 + 0.7 + k * 0.9; rr = 0.12 + 0.07 * k; end = V(math.cos(a) * R * rr, dome(rr) - H * 0.05, math.sin(a) * R * rr)
+        limb(W, base, end, r0 * 0.4, r0 * 0.08, rnd, sides=5, segs=4, wob=0.03); ends.append((end, R * rnd.uniform(0.17, 0.21)))
+    for k in range(26):                                                 # the rim: a skirt of small puffs hanging at the dome's edge
+        a = k * 2 * math.pi / 26 + rnd.uniform(-0.1, 0.1); rr = rnd.uniform(0.9, 1.0); ends.append((V(math.cos(a) * R * rr, dome(rr) - H * rnd.uniform(0.06, 0.12), math.sin(a) * R * rr), R * rnd.uniform(0.1, 0.13)))
+    for c, r in ends: puff(L, c, r, rnd, 12 if r > R * 0.16 else 9, crown_c, floor_y, squash=0.7)
+    return ends
+
+def bake_world_tree(dst, sheet=None):
+    rnd = random.Random(2911); H, R = 10.0, 7.4; W, L = Mesh(), Mesh(); world_tree(W, L, H, R, rnd, H * 0.36)
+    im = wt_paint(29); buf = io.BytesIO(); im.save(buf, 'PNG', optimize=True); bk = io.BytesIO(); wt_bark(7).save(bk, 'PNG', optimize=True)
+    if sheet: im.save(os.path.join(sheet, 'world_tree_leaves.png'))
+    size = write_glb(dst, 'world_tree', W, L, ('ew_world_tree_bark', bk.getvalue()), buf.getvalue())
+    return H, len(W.i) // 3, len(L.i) // 3, L.lowest() / H, size
+
 # ---------------------------------------------------------------- the file
 def write_glb(path, name, W, L, bark, leaf_png):
     bin_ = bytearray(); views = []; acc = []
@@ -291,7 +359,11 @@ def bake(src, dst, name, o, sheet=None):
     return H, len(W.i) // 3, len(L.i) // 3, L.lowest() / H, size
 
 if __name__ == '__main__':
-    args = [a for a in sys.argv[1:] if not a.startswith('--')]; src, out = args[0], args[1]; os.makedirs(out, exist_ok=True)
+    args = [a for a in sys.argv[1:] if not a.startswith('--')]
+    if '--world-tree' in sys.argv:
+        H, tw, tl, low, size = bake_world_tree(args[0], os.path.dirname(args[0]) if '--sheet' in sys.argv else None)
+        print('world_tree   height %.2f  wood triangles %d  leaf triangles %d (both faces)  lowest leaf %.0f%% up  %d bytes' % (H, tw, tl, low * 100, size)); sys.exit(0)
+    src, out = args[0], args[1]; os.makedirs(out, exist_ok=True)
     for name, o in TREES.items():
         H, tw, tl, low, size = bake(os.path.join(src, name + '.glb'), os.path.join(out, name + '_full.glb'), name, o, out if '--sheet' in sys.argv else None)
         print('%-12s %-5s height %.2f  wood triangles %d  leaf triangles %d (both faces)  lowest leaf %.0f%% up  %d bytes' % (name, o['form'], H, tw, tl, low * 100, size))

@@ -17,7 +17,7 @@
   "hs": 0.25,
   "v": "2ead80b24e",
   "bytes": 1099,
-  "s": "1.7"
+  "s": "0.7"
  },
  "site_prebuilt_camelot_kingdom": {
   "id": "site_prebuilt_camelot_kingdom",
@@ -295,9 +295,9 @@
   "nz": 60,
   "h0": -0.44,
   "hs": 0.25,
-  "v": "6150464d64",
-  "bytes": 390,
-  "s": "0.2"
+  "v": "110f99c5c7",
+  "bytes": 410,
+  "s": "0.1"
  },
  "site_prebuilt_fairy_forest_ow_redwood": {
   "id": "site_prebuilt_fairy_forest_ow_redwood",
@@ -573,10 +573,10 @@
   "id": "site_ow_r12",
   "nx": 36,
   "nz": 36,
-  "h0": -0.44,
+  "h0": -0.74,
   "hs": 0.25,
-  "v": "baa0858d5d",
-  "bytes": 458,
+  "v": "6abc5cbbcf",
+  "bytes": 582,
   "s": "0.3"
  },
  "site_prebuilt_shasta_ow_olympus": {
