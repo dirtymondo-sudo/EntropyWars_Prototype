@@ -91339,6 +91339,21 @@ function hqOwVistas(roomId) {
             out.push({ k: snow ? 'massif' : 'range', x: Math.round(dx * (d + w * 0.25)), z: Math.round(dy * (d + w * 0.25)), face: Math.round(-i * 30 + 180 + (hash(seed + 7, i) - 0.5) * 24), w: Math.round(w) });
         }
     }
+    /* THE LOOK FOLLOWS THE ROOM'S OWN COUNTRY (2026-11-29, mondo: "put mountains wherever else they are needed"): red tables and bare tan hills belong to dry
+       country. A GREEN room (woods, meadow, farm, the coast) sees the brush-covered front range in their place, small as foothills and long as a range; a COLD room
+       (tundra, ice, the peaks) sees only the snow massif, one every other bearing. `HQ_VISTAS.looks[<hub>]` names a hub's look outright. */
+    const gk = hqOwGround(mx, my).kind, look = (HQ_VISTAS.looks && HQ_VISTAS.looks[R.hub]) || (/^(desert|dunes|scrub|bad|saltflat)$/.test(gk) ? 'dry' : /^(tundra|ice|peak|alpine|rock|snow)$/.test(gk) ? 'cold' : 'green');
+    if (look !== 'dry') {
+        const keep = [];
+        out.forEach(r => {
+            if (look === 'green') { if (r.k === 'mesa' || r.k === 'hills') { r.k = 'front'; r.w = Math.round(r.w * 1.5); r.rise = 1.3; } else if (r.k === 'range') r.k = 'front'; keep.push(r); return; }
+            const deg = Math.atan2(r.x, -r.z) * 180 / Math.PI;   // cold: every piece is the snow massif, never two within 50 degrees
+            if (keep.some(q => { const a = Math.abs(Math.atan2(q.x, -q.z) * 180 / Math.PI - deg); return Math.min(a, 360 - a) < 50; })) return;
+            if (r.k !== 'massif') { const t = Math.hypot(r.x, r.z) || 1, d = Math.max(t, 1000); r.x = Math.round(r.x / t * d); r.z = Math.round(r.z / t * d); r.k = 'massif'; r.w = Math.max(r.w, 1900); delete r.rise; }
+            keep.push(r);
+        });
+        out.length = 0; keep.forEach(r => out.push(r));
+    }
     (HQ_VISTAS.peaks || []).forEach(q => {   // the peaks that stand at one place in the world, at their true bearing (drawn past the room's own land, no nearer than 600 m)
         if (q.hub && q.hub !== R.hub) return;
         const px = (q.wx - mx) * P, pz = (q.wy - my) * P, t = Math.hypot(px, pz) || 1, d = Math.max(600, Math.min(1200, t)), w = Math.round(Math.max(650, Math.min(q.w, q.w * d / t)));
@@ -91351,8 +91366,11 @@ function hqOwVistas(roomId) {
    beside it is a piece set down by hand (three-renderer.js THE VISTAS has the row's words). Try a layout live: `ThreeRenderer.hq.dev.vista([...])`. */
 const HQ_VISTAS = {
     hubs: {
+        /* every other surface zone (mondo 11-29: "put mountains wherever else they are needed"): the ranges the map has on its horizon, in the room's own look */
+        mountains: ['world'], woods: ['world'], kingdom: ['world'], divine: ['world'], ranch: ['world'], ley: ['world'], beach: ['world'], antarctica: ['world'],
         desert: ['world'],   // the Circus, Western Town, Area 51, Giza and the Desert's roads: the badlands' hills and tables round the Great Desert, the North Range far behind
     },
+    looks: { desert: 'dry' },   // a hub whose every room wears one look whatever ground its middle stands on ('dry' | 'green' | 'cold'); else the room's own ground says
     /* a peak that stands at ONE place in the world: every room of its hub sees it at its true bearing (wx, wy = world plots; w = its width, metres) */
     peaks: [
         { k: 'cone', hub: 'desert', wx: 7.5, wy: 28.5, w: 1300, name: 'the lone cone in the middle of the Great Desert' },
