@@ -8361,7 +8361,8 @@ const ThreeRenderer = (function () {
                         }
                         if (glb && name.slice(0, 3) === 'rt:' && name.indexOf('#') > 0) {   // THE BLOSSOM TREES (2026-11-20, Katana Island; mondo: "use the trees we already have and make the leaves pink"): this kind's leaf colour, the bark untouched
                             var bloom = parseInt(name.split('#')[1], 16);
-                            if (isFinite(bloom)) root.traverse(function (n) { if (n.isMesh && n.material && !Array.isArray(n.material) && _foliageGlbLeaf(n.material)) { try { n.material = _hqBlossomMat(n.material, bloom); } catch (e) {} } });
+                            var deepLeaf = name.charAt(name.length - 1) === '!';   // THE AUTUMN TREES (2026-11-29): `#rrggbb!` = the colour kept deep, no run to white (a blossom whitens, an autumn leaf does not)
+                            if (isFinite(bloom)) root.traverse(function (n) { if (n.isMesh && n.material && !Array.isArray(n.material) && _foliageGlbLeaf(n.material)) { try { n.material = _hqBlossomMat(n.material, bloom, deepLeaf); } catch (e) {} } });
                         }
                         _normalizeFoliageModel(root);
                         entry.obj = root; entry.loading = false;
@@ -8374,7 +8375,7 @@ const ThreeRenderer = (function () {
                         entry.loading = false; entry.failed = true; _ewAssetFailed('foliage', reqUrl, false);
                         rec.settle(false);
                     },
-                    { rec: rec }
+                    (glb && name.slice(0, 3) === 'rt:' && name.indexOf('#') > 0) ? { rec: rec, noOpt: true } : { rec: rec }   /* a recoloured tree (cherry, maple, the autumn kinds) reads its leaf picture's pixels: the file's own copy, since the optimized copy's sheet is compressed and cannot be read (2026-11-29: every blossom tree drew green) */
                 );
             } catch (e) { entry.loading = false; entry.failed = true; rec.settle(false); }
         }
@@ -77894,9 +77895,9 @@ const ThreeRenderer = (function () {
        light and dark (the picture's shading and its cut-out stay), its hue becomes `color`, and its brightest third runs to near white, the way a
        blossom does. data.js HQ_TREE_KINDS `rt:<file>#rrggbb` (cherry, cherry_2, maple); one canvas a file and colour, made once when the file lands. */
     var _hqBlossomCache = {};
-    function _hqBlossomMat(mat, color) {
+    function _hqBlossomMat(mat, color, deep) {
         if (!mat || !mat.map || !mat.map.image || typeof document === 'undefined') return mat;
-        var key = mat.uuid + '|' + color, hit = _hqBlossomCache[key]; if (hit) return hit;
+        var key = mat.uuid + '|' + color + (deep ? '!' : ''), hit = _hqBlossomCache[key]; if (hit) return hit;
         var out = mat;
         try {
             var img = mat.map.image, w = Math.min(1024, img.width || 0), h = Math.min(1024, img.height || 0); if (!(w > 0 && h > 0)) return mat;
@@ -77907,7 +77908,7 @@ const ThreeRenderer = (function () {
             var span = Math.max(1, hi - lo);
             for (i = 0; i < d.length; i += 4) {
                 if (d[i + 3] < 8) continue;
-                var t = (0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2] - lo) / span, sh = 0.42 + 0.58 * Math.min(1, t / 0.66), wh = Math.max(0, (t - 0.66) / 0.34) * 0.7;   // dark leaves = the colour in shade; the brightest third runs to white
+                var t = (0.3 * d[i] + 0.59 * d[i + 1] + 0.11 * d[i + 2] - lo) / span, sh = 0.42 + 0.58 * Math.min(1, t / 0.66), wh = deep ? 0 : Math.max(0, (t - 0.66) / 0.34) * 0.7; if (deep) sh = 0.5 + 0.62 * t;   // dark leaves = the colour in shade; the brightest third runs to white
                 d[i] = Math.min(255, tr * sh + (255 - tr * sh) * wh); d[i + 1] = Math.min(255, tg * sh + (255 - tg * sh) * wh); d[i + 2] = Math.min(255, tb * sh + (255 - tb * sh) * wh);
             }
             cx.putImageData(id, 0, 0);
@@ -86248,6 +86249,7 @@ const ThreeRenderer = (function () {
                 var ds = room.doors || []; for (var dq = 0; dq < ds.length; dq++) { var dd = ds[dq]; if (dd && dd.wall === side && Math.abs(((side === 'n' || side === 's') ? x - (+dd.x || 0) : z - (+dd.z || 0))) < (+dd.w || 3.5) / 2 + 4.5) return true; }   // any way out on this side keeps its lane
                 return false;
             };
+            var viewCuts = Array.isArray(E.views) ? E.views : [];
             var roadLanes = [];   // every road out's lane past the line (its door's place, the way out, half its width + a tree's reach)
             (room.doors || []).forEach(function (d) { if (!d || d.way !== 'road' || !d.wall) return; try { var f = _hqBoxWall(room, d.wall, d); if (f) roadLanes.push({ x: f.wx, z: f.wz, dx: -f.nx, dz: -f.nz, hw: ((+d.w || 9) / 2) + 3.5 }); } catch (e) {} });
             var AUD = (typeof window !== 'undefined' && window.EW_HQ_DEBUG) ? (window._ewEdgeAud = {}) : null, audLast = null;
@@ -86262,6 +86264,7 @@ const ThreeRenderer = (function () {
                     if ((P.W.coast || 0) > 0.35 || (P.W.way || 0) > 0.35 || P.W.mountain > 0.5) bq.nat++; else if (wayGap(P.side, px, pz) || (ROADS.length && onEdgeRoad(px, pz))) bq.gap++; }
                 if (ROADS.length && onEdgeRoad(px, pz)) continue;   // THE ROAD RUNS ON: no tree on it
                 if (roadLanes.length && roadLanes.some(function (L) { var qx = px - L.x, qz = pz - L.z; return (qx * L.dx + qz * L.dz) > -2 && Math.abs(qx * L.dz - qz * L.dx) < L.hw; })) continue;   // THE ROAD RUNS ON (2026-11-22): no tree on a road out's asphalt
+                if (viewCuts.length && viewCuts.some(function (v) { return v.side === P.side && Math.abs(((v.side === 'n' || v.side === 's') ? px : pz) - (+v.at || 0)) < (+v.w || 14) / 2 + P.d * (v.fan != null ? +v.fan : 0.3); })) continue;   // THE VIEW CUTS (2026-11-29): `edges.views: [{ side, at, w, fan }]` = a lane past the line no tree of the land stands in (an overlook's view; it widens by `fan` m a metre out)
                 if (bq) audLast = { b: bq, p: planted };
                 var thin = E.deep ? (P.d < 44 ? 1 : 0.6) : P.d < 22 ? 1 : P.d < 40 ? 0.5 : 0.28; if (low) thin *= 0.6;   /* `edges.deep: true` (2026-11-20, The Woods): a room deep in a wood, the trees past its line stay thick to the end of the planting, so no flat land shows between the trunks */
                 var wf = P.W.forest + (P.W.wood || 0);   /* (A FOOTPATH KEEPS ITS WOOD: the forest THE WAY ON opened beside a trail) */
@@ -90570,6 +90573,36 @@ const ThreeRenderer = (function () {
                 for (var k = 0; k < puffs.length; k++) { var q = puffs[k]; q.userData.t += dt * 0.09; if (q.userData.t > 1) q.userData.t -= 1; var t = q.userData.t;
                     q.position.set((Math.sin(t * 5 + k + sd) * 0.3 + t * 1.2) * U, t * rise * U, Math.cos(t * 4 + k + sd) * 0.3 * U); q.scale.setScalar((3.2 + t * 8) * U); q.material.opacity = 0.9 * Math.min(1, t * 6) * (1 - t); }   // (the glow sheet falls off fast: what reads of a puff is about a third of its scale)
             });
+            return g;
+        },
+        /* THE BLACK CUBE IN THE SKY (2026-11-29, mondo's three pictures: "they even have the cube floating in the air or in the background ... bring these
+           images to life inside the game, and as part of environmental storytelling"): one of Saturn's cubes hanging over a landscape. No body on the walk
+           (stand the row at the height it hangs: `y` from the room's floor, `floor: false`). Row: `size` (its edge, metres; 12 when none), `tilt: 'corner'`
+           (it hangs on one corner, as over the mountain valley; none = flat, as over the lake), `spin` (degrees a second about the upright; 1.5 when
+           none, 0 = still), `bob` (metres it rises and falls; 0.6), `halo` (0..1: the pale light behind it; 0.35), `shade` (metres under its middle: a
+           soft dark patch lying there, its shadow on water or ground). It takes no fog: far off it stays a black shape against the haze. One ticker a cube. */
+        black_cube: function (U, p) {
+            var g = new THREE.Group(), sz = ((p && +p.size > 0) ? +p.size : 12) * U, sd = (_hqProcSeed++) % 23;
+            var tex = null; try { tex = _hzTex('obsidian') || null; } catch (e) {}
+            var mat = new THREE.MeshLambertMaterial({ map: tex, color: 0x24242a, fog: false });
+            var body = new THREE.Mesh(new THREE.BoxGeometry(sz, sz, sz), mat), turn = new THREE.Group();
+            if (p && p.tilt === 'corner') { body.rotation.x = Math.PI / 4; body.rotation.z = Math.atan(1 / Math.SQRT2); }   // the long diagonal stands upright
+            turn.add(body); g.add(turn);
+            var hl = (p && p.halo != null) ? +p.halo : 0.35;
+            if (hl > 0) { var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: _hzGlowTexture(), color: 0xcfe4ff, transparent: true, opacity: Math.min(1, hl), depthWrite: false, fog: false })); sp.scale.setScalar(sz * 3.4); sp.renderOrder = -1; g.add(sp); }
+            if (p && +p.shade > 0) { var sh = new THREE.Mesh(new THREE.PlaneGeometry(sz * 2.2, sz * 2.2), new THREE.MeshBasicMaterial({ map: _hzGlowTexture(), color: 0x000000, transparent: true, opacity: 0.62, depthWrite: false, fog: false })); sh.rotation.x = -Math.PI / 2; sh.position.y = -(+p.shade) * U; g.add(sh); }
+            var spin = (p && p.spin != null) ? +p.spin : 1.5, bob = ((p && p.bob != null) ? +p.bob : 0.6) * U;
+            if (_hq && (spin || bob)) _hq.tickers.push(function (dt, now) { turn.rotation.y += spin * Math.PI / 180 * dt; turn.position.y = Math.sin(now * 0.0004 + sd) * bob; });
+            return g;
+        },
+        /* THE SAUCER'S LIGHTS (2026-11-29, mondo's North Pole picture: the saucers over the town are rings of coloured lights): a ring of small lights that
+           turns slowly and a pale glow under its middle. No body: hang the row where a saucer prop hangs (`y`, `floor: false`). `r` = the ring's
+           radius, metres (6 when none), `n` = how many lights (12). They take no fog. One ticker a ring. */
+        saucer_lights: function (U, p) {
+            var g = new THREE.Group(), ring = new THREE.Group(), R = ((p && +p.r > 0) ? +p.r : 6) * U, n = (p && +p.n > 0) ? Math.min(24, Math.round(+p.n)) : 12, cols = [0x66fff0, 0xffc060, 0x8fb8ff], sd = (_hqProcSeed++) % 19, tex = _hzGlowTexture();
+            for (var i = 0; i < n; i++) { var a = i / n * Math.PI * 2, sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: cols[i % 3], transparent: true, opacity: 0.95, depthWrite: false, fog: false })); sp.position.set(Math.cos(a) * R, 0, Math.sin(a) * R); sp.scale.setScalar(R * 0.3); ring.add(sp); }
+            var core = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0x9ff4ff, transparent: true, opacity: 0.4, depthWrite: false, fog: false })); core.position.y = -R * 0.12; core.scale.setScalar(R * 1.7); g.add(core); g.add(ring);
+            if (_hq) _hq.tickers.push(function (dt, now) { ring.rotation.y += dt * 0.35; core.material.opacity = 0.34 + 0.12 * Math.sin(now * 0.0011 + sd); });
             return g;
         },
         /* the stake torch is the board's floor torch at the board's own size (THE SAME TORCH EVERYWHERE, 2026-09-15) */

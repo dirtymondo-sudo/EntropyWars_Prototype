@@ -348,4 +348,60 @@ exports.build = ctx => {
     { const q = S('P01-00', 7, 6); props.push({ key: 'xmas_star', x: mx(q[0]), z: mz(q[1]), y: r2(1.75 + 7.95), h: 1.0, floor: true }); }   // the star on the Pole
     /* (the Christmas file's `Snow.*` pieces are the snow sheets of its house's roof: on the ground they are flat tilted slabs, seen 11-16. Not placed, no row) */
   }
+  picture(ctx);
 };
+
+/* ══ THE PICTURE (2026-11-29, mondo: three screenshots, "the first one would be the north pole ... bring these images to life inside the game ... so that when it
+   comes time to make cutscenes, these locations are already in the game and ready"). His picture: a snowed-in town at night, an ice castle on a hill behind
+   it, ONE ENORMOUS WHITE TREE standing over the castle, slender beaded spires on the ridge to the left, flying saucers in a deep blue sky.
+   All of it stands PAST THE VILLAGE'S NORTH LINE (nothing is walked, nothing in the village moved): it is the village's skyline, seen from every lane and
+   best from the Snowline and the Sleigh Road looking north (the cutscene's view: stand at x 45, z 78, look north, a little up).
+     THE HILL       a snow dome 50 m north of the line, the castle's ground
+     THE CASTLE     pale ice-blue stone: a round curtain wall with eight towers, a keep with a great tower and four turrets, lit windows, a gate to the south
+     THE SPIRES     five thin beaded needles on the ridge west of the castle
+     THE WORLD TREE the tree kind `world_tree` (bake-trees.py --world-tree) behind the castle, its crown wider than the whole castle hill
+     THE SAUCERS    the game's own saucer (`saucer_big`) seven times, far and near, each with a slow ring of lights (`saucer_lights`)
+   A row here is drawn only (an `arch` look, a tree, props hung in the air): no walker reaches it. */
+function picture(ctx) {
+    const { sheet, ARCH, props, feat, r2 } = ctx;
+    const STONE = 'marble_light', WALL = 0xc4d8f6, PALE = 0xe2eeff, ROOF = 0x6f9be0, DEEP = 0x4f78c8, WARM = 0xffc070, SNOW = 0xf4f8ff;
+    const CX = 24, CZ = -134;                                                              // the castle's middle, room metres (the north line is z -84)
+    /* THE HILL */
+    { const a = sheet(); a.dome(0, 0, 0, 52, 14, 'ice', SNOW, { rz: 44, uv: 7 }); a.dome(-46, 0, 10, 30, 8, 'ice', SNOW, { rz: 24, uv: 7 }); a.dome(44, 0, 14, 26, 6, 'ice', SNOW, { rz: 22, uv: 7 });
+      ARCH.push({ k: 'arch', id: 'np:picture:hill', x: CX, z: CZ, rot: 0, y: -0.6, parts: a.P }); }
+    /* THE CASTLE */
+    { const a = sheet(), Y = 12.2;
+      a.cyl(0, Y - 3.4, 0, 25, 3.6, 'rocks_5', 0xb4c6e4, { seg: 28, uv: 3.5 });                                                    // the rock it stands on
+      a.cyl(0, Y, 0, 22, 7.5, STONE, WALL, { seg: 28, ri: 20.8, uv: 3.5, glow: 0.22 });                                             // the curtain wall
+      a.cyl(0, Y + 7.5, 0, 22.3, 0.9, STONE, PALE, { seg: 28, ri: 20.5, uv: 3.5, glow: 0.3 });                                      // its walk
+      a.cyl(0, Y, 0, 2.7, 12.5, STONE, PALE, { seg: 10, uv: 3.5, glow: 0.25, ring: { n: 8, r: 22, a0: 22.5 } });                    // eight wall towers
+      a.cyl(0, Y + 12.5, 0, 3.3, 6.5, 'ice', ROOF, { seg: 10, r2: 0, glow: 0.2, ring: { n: 8, r: 22, a0: 22.5 } });
+      a.box(0, Y + 6.2, 2.75, 0.7, 1.5, 0.12, STONE, WARM, { glow: 1.0, ring: { n: 8, r: 22, a0: 22.5 } });                          // a lit slit in each
+      a.box(0, Y, 20.5, 9, 11, 5, STONE, PALE, { uv: 3.5, glow: 0.25 }); a.roof('gable', 0, Y + 11, 20.5, 9.6, 4.5, 5.6, 'ice', ROOF, { glow: 0.2 });   // the gatehouse, south
+      a.box(0, Y, 23.05, 3.6, 5.2, 0.12, 'obsidian', 0x101826); a.box(0, Y + 7, 23.05, 1.2, 1.8, 0.12, STONE, WARM, { glow: 1.0 });
+      a.box(0, Y, -1, 15, 15, 13, STONE, WALL, { uv: 3.5, glow: 0.24 }); a.roof('hip', 0, Y + 15, -1, 16.4, 8, 14.4, 'ice', ROOF, { glow: 0.2 });       // the keep
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) { a.cyl(sx * 7.5, Y, -1 + sz * 6.5, 2.1, 24, STONE, PALE, { seg: 10, uv: 3.5, glow: 0.25 }); a.cyl(sx * 7.5, Y + 24, -1 + sz * 6.5, 2.7, 8, 'ice', DEEP, { seg: 10, r2: 0, glow: 0.2 }); }
+      a.cyl(3.5, Y, -4.5, 4.3, 33, STONE, PALE, { seg: 12, uv: 3.5, glow: 0.26 }); a.cyl(3.5, Y + 33, -4.5, 5.2, 1.2, STONE, PALE, { seg: 12, glow: 0.3 });   // the great tower
+      a.cyl(3.5, Y + 34.2, -4.5, 4.9, 13, 'ice', ROOF, { seg: 12, r2: 0, glow: 0.2 });
+      for (let i = 0; i < 4; i++) a.box(-5.25 + i * 3.5, Y + 4.5, 5.56, 1.1, 2.4, 0.12, STONE, WARM, { glow: 1.0 });                // the keep's windows, south
+      for (let i = 0; i < 4; i++) a.box(-5.25 + i * 3.5, Y + 9.6, 5.56, 1.1, 2.4, 0.12, STONE, WARM, { glow: 1.0 });
+      for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) a.box(sx * 7.56, Y + 7, -4.5 + i * 3.5, 0.12, 2.4, 1.1, STONE, WARM, { glow: 1.0 });
+      for (const h of [14, 20, 26]) a.box(3.5, Y + h, -0.14, 1.0, 2.0, 0.12, STONE, WARM, { glow: 1.0 });                            // the great tower's, one over another
+      a.box(-13, Y, 8, 7, 8, 9, STONE, WALL, { uv: 3.5, glow: 0.24 }); a.roof('gable', -13, Y + 8, 8, 7.8, 4, 9.8, 'ice', DEEP, { glow: 0.2 });         // a hall and a chapel in the ward
+      a.box(12.5, Y, 9, 6, 6.5, 11, STONE, WALL, { uv: 3.5, glow: 0.24 }); a.roof('gable', 12.5, Y + 6.5, 9, 6.8, 3.6, 11.8, 'ice', ROOF, { glow: 0.2 });
+      for (const z of [5, 8, 11]) { a.box(-9.44, Y + 3, z, 0.12, 2.0, 0.9, STONE, WARM, { glow: 1.0 }); a.box(9.44, Y + 2.6, z + 1, 0.12, 1.8, 0.9, STONE, WARM, { glow: 1.0 }); }
+      ARCH.push({ k: 'arch', id: 'np:picture:castle', x: CX, z: CZ, rot: 0, y: -0.6, parts: a.P }); }
+    /* THE SPIRES on the west ridge: thin needles, each with three beads and a point */
+    { const a = sheet();
+      [[-58, 6, 34], [-50, -2, 40], [-43, 8, 30], [-36, -6, 37], [-66, -4, 28]].forEach(([x, z, h], i) => {
+          a.cyl(x, 5, z, 1.5, 3, 'rocks_5', 0xb4c6e4, { seg: 8 }); a.cyl(x, 8, z, 0.85, h, STONE, PALE, { seg: 8, r2: 0.45, glow: 0.3 });
+          for (const t of [0.42, 0.62, 0.8]) a.cyl(x, 8 + h * t, z, 1.5 - t * 0.6, 0.9, STONE, i % 2 ? 0xa8c8ff : 0xbfe8e0, { seg: 8, glow: 0.55 });
+          a.cyl(x, 8 + h, z, 0.75, 5, 'ice', ROOF, { seg: 8, r2: 0, glow: 0.3 }); a.box(x, 8 + h * 0.3, z + 0.86, 0.5, 1.2, 0.1, STONE, WARM, { glow: 1.0 }); });
+      ARCH.push({ k: 'arch', id: 'np:picture:spires', x: CX, z: CZ, rot: 0, y: -0.6, parts: a.P }); }
+    /* THE WORLD TREE, behind the castle */
+    feat({ k: 'tree', x: CX + 12, z: CZ - 58, kind: 'world_tree', h: 54, r: 5 });
+    /* THE SAUCERS: [x, z, height, span], each with its ring of lights */
+    [[-70, -150, 74, 24], [-128, -96, 52, 26], [-20, -230, 96, 15], [-96, -210, 70, 12], [-150, -170, 60, 10], [96, -200, 88, 9], [118, -120, 66, 8]].forEach(([x, z, y, span], i) =>
+        { props.push({ key: 'saucer_big', x, z, y, span, face: (i * 67) % 360, floor: false, noBlock: true });
+          props.push({ key: 'saucer_lights', x, z, y: r2(y + span * 0.2), r: r2(span * 0.43), n: span > 14 ? 16 : 10, floor: false }); });
+}
