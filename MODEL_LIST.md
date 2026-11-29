@@ -25,7 +25,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1389 |
+| Meshy AI | no | 1390 |
 | Meshy AI, reworked by Claude | no | 27 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 107 |
@@ -3297,6 +3297,12 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | catalogue key | file (R2 bucket path) | made by | source |
 | --- | --- | --- | --- |
 | elephant | `Assets/world/animals/elephant/elephant-3d.fbx` | Asset pack (author not recorded yet) | Elephant (mondo's upload, FBX) |
+
+### Meshy AI, made by Claude through the Meshy API (concept image -> image-to-3D) for THE CHAMBER UNDER THE LODGE, the Illuminati meeting room (mondo 2026-11-29: "on top of the globe there is a pyramid with an eye on it") — Meshy AI (1)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| eye_pyramid | `Assets/world/props/meshy/eye_pyramid.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept image -> image-to-3D) for THE CHAMBER UNDER THE LODGE, the Illuminati meeting room (mondo 2026-11-29: "on top of the globe there is a pyramid with an eye on it") |
 
 ### Mine · Elbolilloduro · CC0 (piece cut out in Blender) — Asset pack (1)
 

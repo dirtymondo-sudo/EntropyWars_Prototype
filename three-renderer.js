@@ -105224,7 +105224,7 @@ const ThreeRenderer = (function () {
         if (cat.seat != null && (floorProp || raisedSeat)) {
             var sk = grp.scale.y || 1, szz = (cat.seatZ || 0) * (grp.scale.z || 1), syw = new THREE.Euler().setFromQuaternion(grp.quaternion, 'YXZ').y;   // (the heading off the whole turn: a prop turned with a flip read rotation.y backwards, the curved sofa's sitter faced its back)
             H.seats.push({ id: 'seat:' + H.seats.length, key: p.key, grp: grp, x: grp.position.x / U, z: grp.position.z / U, y: o.y + cat.seat * sk, floor: o.y, yaw: syw,
-                           sx: grp.position.x / U + Math.sin(syw) * szz, sz: grp.position.z / U + Math.cos(syw) * szz, lie: !!cat.lie, label: String(p.key).replace(/_/g, ' ').toUpperCase() });
+                           sx: grp.position.x / U + Math.sin(syw) * szz, sz: grp.position.z / U + Math.cos(syw) * szz, lie: !!cat.lie, label: String(p.label || p.key).replace(/_/g, ' ').toUpperCase() });   // (a row's own `label`: the Lodge chamber's red chairs are the teal chair's model, tinted)
         }
     }
     /* 5.1 THE SWAY: a hanging prop (catalogue `sway: { amp, period }`) hangs from a pivot at its top on a damped spring — the
