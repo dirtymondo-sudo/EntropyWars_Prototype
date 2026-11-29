@@ -196,6 +196,8 @@ Never deliver patches, diffs or loose files in place of the merged PR + upload (
 - `bake-map.js` (2026-11-16): THE MAP REMAKE: every plot-built room's ground -> `Assets/ui/map/<room>.png` (one pixel a square) + data.js HQ_ZONE_MAP (zone places, districts, the city's plots). Rerun for a room whose heights changed, then `--put` its picture. Notes: ui-menus-audio.md "THE MAP REMAKE".
 - `grow-room.js` (2026-10-28): `node grow-room.js <prebuilt_site | room id…> [--k 2] [--dry-run]` grows a room ×k in plan for
   the 3.5 m squares (props real size, kept with their walls/tables) and compares its lattice. Notes: maps-terrain-battle.md "2× EVERYWHERE".
+- `find-unoptimized.js` (2026-11-29): THE OPTIMIZE CHECK, lists every game-named GLB on R2 with no optimized copy; `--fix` makes, checks, uploads
+  and lists them (RULE #1f). Notes: models-assets.md "THE OPTIMIZE CHECK".
 - `optimize-assets.js` / `manifest-assets.js` (2026-09-27, OPEN_WORLD_PLAN Phase 9): `npm run optimize -- <dir>` writes
   `<name>.opt.glb` (meshopt + WebP, NO quantize: r128 reads it raw on the CPU) beside each GLB; `npm run manifest --
   <bucket mirror>` writes ASSET_MANIFEST.json ([bytes, sha] per bucket path). The game loads a listed `.opt.glb` in place
@@ -268,6 +270,13 @@ CDN cached the old file: bump the token again in a new PR.
   audio.js `_R2_BASE`, inline data.js/three-renderer.js URLs) are NOT `?v=`-tagged.
   Since 2026-09-27 a file changed in place reaches players once ASSET_MANIFEST.json
   lists its new sha (`npm run manifest`, then deploy); else rename it or tell the user.
+
+## RULE #1f — EVERY NEW MODEL GETS ITS OPTIMIZED COPY (mondo 11-29)
+mondo 11-29: "make sure any new unit models or props or meshy models for their spells get their optimized versions". A PR that
+uploads a GLB to R2 (unit, prop, spell prop, gear, pack piece) runs `node find-unoptimized.js --fix --keys <its bucket keys>` (or
+`--since <day>`) in the same PR: units/props → KTX2 + meshopt copy, creator files → the lossless repack, each checked against the
+original, uploaded to `Assets/opt/`, ASSET_MANIFEST.json rows added; commit ASSET_MANIFEST.json + OPTIMIZE_KEPT.json, bump the token.
+`node find-unoptimized.js` with no flag lists what is still missing (exit 1). Notes: models-assets.md "THE OPTIMIZE CHECK".
 
 ## RULE #1e — NO WHOLE-ROOM SCANS IN ANYTHING THAT REPEATS (mondo 11-18)
 mondo 11-18: "every single time ... this tiny little lamp is literally scanning for every object in the room every single frame ...
@@ -357,7 +366,8 @@ arm bind angles are standardized), and per-character clip flavor is one
    entry → shows in HUD panels/turn clock instead of the map sprite.
 4. Verify a GLB before wiring (rigged? boneless?): parse its JSON chunk with a
    node script (see PLAYTEST_NOTES.md "Rigged 3D unit models").
-5. Deliverable: commit sprites.js, merge, and write the sync zip (RULE #1).
+5. Its OPTIMIZED COPY (mondo 11-29): `node find-unoptimized.js --fix --keys <bucket key>` (RULE #1f).
+6. Deliverable: commit sprites.js, merge, and write the sync zip (RULE #1).
 Legacy path: per-character Meshy `..._Animation_<Name>_withSkin.glb` clips
 (must be exported FROM that character — direct cross-character playback warps
 the mesh) still wire via `_mk3d(folder, prefix, {slot: Clip})` and are the

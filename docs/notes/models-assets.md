@@ -1706,6 +1706,30 @@ mondo: "now how do we put these models both in the character creator and in the 
   between ANY two loads, original or not; the creator rebuilds hair in traverse order with its own renderOrder, so it does not care.
 - Next time: rerun the gap script (list the bucket, compare to manifest alt + `.opt.glb` siblings), then the same command on the new files.
 
+## THE OPTIMIZE CHECK (2026-11-29, mondo: "make sure any new unit models or props or meshy models for their spells get their optimized versions")
+- The gap on 11-29: 473 GLBs uploaded since THE LOSSLESS PASS (11-14) that a game script names (or whose name the game builds: the
+  `rf_*` foliage seasons, every creator file) had no optimized copy: every new unit (Bear, Rat/Rat King, Butterfly Girl, Plastic
+  Surgeon, Monarch, The Hollow, Centaur, Princess, Music Producer, Cheerleader, Point Guard, Weatherman/News Anchor, Sedan bot ...),
+  the trades spell props, held gear, the MAL6-9 animation libraries, the Meshy interior props, the foliage packs, 15 creator wear.
+- Made with the pipeline every pass used: units / props / spell props / gear → `optimize-assets.js --ktx2 --check --flat` (R3:
+  meshopt + KTX2, the original stays the fallback); creator files → `--lossless`. 298 copies (255 KTX2), units ~4.8 MB → ~1.8 MB;
+  175 kept (already meshopt + WebP in place, e.g. the Demiurge parts and the interior Meshy props, or under 5 % gain).
+  The retro foliage trees FAILED the KTX2 check (the round trip moved their leaf cards: the bounds changed), so they got the
+  lossless repack instead (the tool now does that by itself). Copies `Assets/opt/<sha8>_<name>.opt.glb`, ASSET_MANIFEST.json
+  files + alt rows. Textures compressed, never repainted.
+- Proof: original vs copy, three 0.186.1 (the game's) + KTX2Loader + meshopt: project files
+  `optimize-models/new_units_original_vs_optimized_20261129.jpg` (12 units + 2 spell props, no visible change).
+- The tool's first run (`--fix`, all dates) then swept the 383 older leftovers: 65 more copies (the Meshy sniper animation exports,
+  aztec / homosapien / politician, PSX Mega Pack + elbolilloduro + Meshy decor pieces the lossless pass had kept: JPEG sheets, so
+  only KTX2 shrinks them; 295 MB → 56 MB), the rest recorded in OPTIMIZE_KEPT.json. After it: 0 game-named GLBs without a copy.
+- **The rule for every new upload (CLAUDE.md RULE #1f):** `node find-unoptimized.js --fix --keys <bucket keys>` (or `--since <day>`)
+  in the same PR. `node find-unoptimized.js` alone lists what is missing (exit 1). It lists the bucket through the Cloudflare API,
+  compares with ASSET_MANIFEST.json (`alt`, `.opt.glb` siblings) and `OPTIMIZE_KEPT.json` (files the optimizer looked at and kept:
+  already compressed in place / under 5 % gain), downloads, optimizes, retries a failed KTX2 copy as lossless, `sync-zip.js --put`s
+  each copy, writes the manifest rows. Then commit both JSON files, bump the token, `sync-zip.js --upload`.
+- Not counted (on purpose): GLBs no game script names (old `_v1`/`_v2` versions, Meshy `_Running` exports a unit no longer uses,
+  the horror_a/b parts): `--all` lists them.
+
 ## THE MESHY DECOR (2026-11-03, mondo: "put the 71 new meshy models in the game")
 The 71 decor + spell-prop models Claude made on Meshy (concepts approved by mondo; IDs D02-D92 / S01-S04 in project files
 `meshy/decor/decor_prompts.json`, list MODEL_LIST_EXTRA.md §10A/§10B) are in. Files: R2 `Assets/decor/<name>.glb` (the
