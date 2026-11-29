@@ -116729,6 +116729,7 @@ const ThreeRenderer = (function () {
      *  ?menubiome= / localStorage ew_menu_biome = 'desert'|'antarctica'
      *  (else a coin toss per page load).
      * ══════════════════════════════════════════════════════════════════ */
+    var MENU_DOOR_LAMP = 1.0;  // the lamp by the door, shut (was 0.16: dark until the door opened)
     var _menu = null;          // the built scene record (kept across visits), or null
     var _menuLive = false;     // true while the loop renders into the page
     /* positions in METRES (1 m = DOOR_HQ.units world units): the camera
@@ -116747,7 +116748,7 @@ const ThreeRenderer = (function () {
             mapId: 'prebuilt_giza', leaf: 'leaf_wooden', roster: 'pyramids', density: 0.55, night: 0.62,
             floor: 'desert', floorColor: 0xd9bf8c, floorRepeat: 240,
             sky: { tint: 0xd9b46a, tintAmt: 0.35, stars: 0.5, nebula: 0.4, fog: { color: 0xd8b370, amount: 0.55, top: 0.05, band: 0.45 } },
-            hemi: [0xe8c58a, 0x4a3a2a, 0.42], sun: [0xffb070, 0.5, [0.7, 0.2, -0.4]], fog: [0xc9a46a, 0.00030],
+            hemi: [0xe8c58a, 0x6a5440, 0.95], sun: [0xffb070, 0.95, [0.7, 0.2, -0.4]], fog: [0xc9a46a, 0.00030],
             camAt: [0, 1.5, 0], lookAt: [-1.0, 1.02, 9], doorAt: [-2.6, 8.0], doorYaw: 0.14,
             sedanAt: [0.3, 18.0], sedanYaw: -2.80, cineDist: 6.4, cineSide: 0.9, cineLookOff: 0.75, dunes: true,
         },
@@ -116755,7 +116756,7 @@ const ThreeRenderer = (function () {
             mapId: 'prebuilt_antarctica', leaf: 'leaf_wooden', roster: 'islands', density: 0.5, night: 0.7,
             floor: 'marble_light', floorColor: 0xc4d6e6, floorRepeat: 200,
             sky: { tint: 0xdae8f2, tintAmt: 0.40, stars: 0.5, nebula: 0.9, fog: { color: 0xe6f0f8, amount: 0.7, top: 0.04, band: 0.5 } },
-            hemi: [0xcfe0f4, 0x3a4658, 0.42], sun: [0xbcd4f0, 0.3, [0.5, 0.3, -0.6]], fog: [0xb9cfe4, 0.00034],
+            hemi: [0xcfe0f4, 0x56647a, 0.9], sun: [0xbcd4f0, 0.6, [0.5, 0.3, -0.6]], fog: [0xb9cfe4, 0.00034],
             camAt: [0, 1.5, 0], lookAt: [-1.0, 1.02, 9], doorAt: [-2.6, 8.0], doorYaw: 0.14,
             sedanAt: [0.3, 18.0], sedanYaw: -2.80, cineDist: 6.6, cineSide: 0.9, cineLookOff: 0.75, ice: true, lightMul: 0.5,
         },
@@ -116816,7 +116817,9 @@ const ThreeRenderer = (function () {
         sc.add(new THREE.HemisphereLight(B.hemi[0], B.hemi[1], B.hemi[2]));
         var sun = new THREE.DirectionalLight(B.sun[0], B.sun[1]);
         sun.position.set(B.sun[2][0], B.sun[2][1], B.sun[2][2]).multiplyScalar(1000); sc.add(sun);
-        var dl = new THREE.PointLight(0xffe2b0, 0.16, 16 * U, 2);
+        /* THE DOOR LAMP ON FROM THE START (2026-11-29, mondo: "the light by the door only turns on after i press continue"):
+           it burns at MENU_DOOR_LAMP while the door is shut; the open doorway adds its glow on top (_menuApplyDoor) */
+        var dl = new THREE.PointLight(0xffe2b0, MENU_DOOR_LAMP, 16 * U, 2);
         dl.position.set(B.doorAt[0] * U, 1.2 * U, (B.doorAt[1] - 0.9) * U); sc.add(dl); M.doorLight = dl;
         /* camera */
         var w = host.clientWidth || 960, h = host.clientHeight || 540;
@@ -116934,22 +116937,27 @@ const ThreeRenderer = (function () {
             },
             onDone: function (grp, s, bb) {
                 grp.traverse(function (n) { if (n.isMesh) { n.castShadow = true; n.receiveShadow = true; } });
-                /* headlights: the nose is the raw model's -X end (yawOffset
-                   +π/2 swings it to +Z); the instance is centred on x */
-                var len = (bb.max.x - bb.min.x) * s, wid = (bb.max.z - bb.min.z) * s;
-                var nx = -len / 2 + 0.03 * U, hy = 0.66 * U;
+                /* headlights on the NOSE (2026-11-29, mondo: "the car headlights are not placed properly (they are off to the
+                   side)"): the raw model's nose is the end its yawOffset swings to +Z: raw -X for the old Meshy export (yawOffset
+                   +π/2), raw +Z for the Sedan Bot car (yawOffset 0, sprites.js 11-27). The glows were still placed for the old
+                   -X nose, so on the new car they stood off its flank. The instance is centred on x and z. */
+                var nX = -Math.sin(yawOff), nZ = Math.cos(yawOff);           // the nose direction in the raw frame
+                var sX = nZ, sZ = -nX;                                        // across the car
+                var exS = (bb.max.x - bb.min.x) * s, ezS = (bb.max.z - bb.min.z) * s;
+                var len = Math.abs(nX) * exS + Math.abs(nZ) * ezS, wid = Math.abs(sX) * exS + Math.abs(sZ) * ezS;
+                var fwd = len / 2 - 0.03 * U, hy = 0.66 * U;
                 /* (no _hzPulse registrations: the menu loop flickers these itself) */
                 [-1, 1].forEach(function (side) {
                     var lamp = _hzGlowSprite(0.55 * U, 0xfff2cc, 0.85, 0, 0);
-                    lamp.position.set(nx, hy, side * wid * 0.36); grp.add(lamp); M.lamps.push(lamp.material);
+                    lamp.position.set(nX * fwd + sX * side * wid * 0.36, hy, nZ * fwd + sZ * side * wid * 0.36); grp.add(lamp); M.lamps.push(lamp.material);
                     var halo = _hzGlowSprite(1.6 * U, 0xffe0a0, 0.28, 0, 0);
-                    halo.position.set(nx - 0.2 * U, hy, side * wid * 0.36); grp.add(halo); M.lamps.push(halo.material);
+                    halo.position.set(nX * (fwd + 0.08 * U) + sX * side * wid * 0.36, hy, nZ * (fwd + 0.08 * U) + sZ * side * wid * 0.36); grp.add(halo); M.lamps.push(halo.material);
                     var tail = _hzGlowSprite(0.3 * U, 0xff3030, 0.7, 0, 0);
-                    tail.position.set(len / 2 - 0.03 * U, 0.72 * U, side * wid * 0.38); grp.add(tail); M.lamps.push(tail.material);
+                    tail.position.set(-nX * fwd + sX * side * wid * 0.38, 0.72 * U, -nZ * fwd + sZ * side * wid * 0.38); grp.add(tail); M.lamps.push(tail.material);
                 });
                 var beam = new THREE.SpotLight(0xffe6b8, 0.9, 22 * U, 0.42, 0.6, 1.2);
-                beam.position.set(nx, hy, 0);
-                beam.target.position.set(nx - 12 * U, 0, 0);
+                beam.position.set(nX * fwd, hy, nZ * fwd);
+                beam.target.position.set(nX * (fwd + 12 * U), 0, nZ * (fwd + 12 * U));
                 grp.add(beam); grp.add(beam.target); M.beam = beam;
             }
         });
@@ -116976,7 +116984,7 @@ const ThreeRenderer = (function () {
         }
         else if (mo.mode === 'spin' && mo.carrier) mo.carrier.rotation.y = k * Math.PI * 0.5;
         var breathe = 0.85 + 0.15 * Math.sin(now * 0.004), fl = M.flash || 0;
-        if (M.doorLight) M.doorLight.intensity = 0.16 + (k * 1.5 + fl * 0.8) * breathe;
+        if (M.doorLight) M.doorLight.intensity = (MENU_DOOR_LAMP + k * 1.0 + fl * 0.8) * breathe;
     }
     function _menuState(M) { return M.swing ? (M.swing.to === 1 ? 'opening' : 'closing') : (M.target === 1 ? 'open' : 'closed'); }
     function _menuNotify(M) { if (M.onState) { try { M.onState(_menuState(M)); } catch (e) {} } }

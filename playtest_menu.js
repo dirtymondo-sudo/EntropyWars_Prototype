@@ -42,8 +42,8 @@ async function installNodeFetchCache(context) {
     const ct = CT[ext] || 'application/octet-stream';
     const serve = (file) => { local++; return route.fulfill({ status: 200, contentType: ct, body: fs.readFileSync(file) }); };
     if (u.host === 'cdn.entropywars.net' && fs.existsSync(path.join(REPO, base)) && /\.(js|css)$/.test(base)) return serve(path.join(REPO, base));
-    if (u.host === 'cdn.entropywars.net' && base === 'react.production.min.js') return serve(path.join(NM, 'react/umd/react.production.min.js'));
-    if (u.host === 'cdn.entropywars.net' && base === 'react-dom.production.min.js') return serve(path.join(NM, 'react-dom/umd/react-dom.production.min.js'));
+    if (u.host === 'cdn.entropywars.net' && base === 'react.production.min.js' && fs.existsSync(path.join(NM, 'react/umd/react.production.min.js'))) return serve(path.join(NM, 'react/umd/react.production.min.js'));
+    if (u.host === 'cdn.entropywars.net' && base === 'react-dom.production.min.js' && fs.existsSync(path.join(NM, 'react-dom/umd/react-dom.production.min.js'))) return serve(path.join(NM, 'react-dom/umd/react-dom.production.min.js'));
     if (u.host === 'cdnjs.cloudflare.com' && base === 'three.min.js') return serve(path.join(NM, 'three/build/three.min.js'));
     if (u.host === 'cdn.jsdelivr.net' && /^\/npm\/three@0\.128\.0\//.test(u.pathname)) { const f = path.join(NM, 'three', u.pathname.replace(/^\/npm\/three@0\.128\.0\//, '')); if (fs.existsSync(f)) return serve(f); }
     if (u.host === 'cdn.socket.io') { try { const r = await fetch('http://localhost:3000/socket.io/socket.io.js'); local++; return route.fulfill({ status: 200, contentType: 'application/javascript', body: Buffer.from(await r.arrayBuffer()) }); } catch (e) {} }
