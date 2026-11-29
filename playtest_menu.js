@@ -103,6 +103,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const shots = [];
   async function shot(name) { const f = path.join(OUT, `${biome}${tag ? '_' + tag : ''}_${name}.png`); await page.screenshot({ path: f }); shots.push(f); }
   await shot('shut');
+  if (process.env.EW_BURST) { for (let bi = 0; bi < +process.env.EW_BURST; bi++) { await sleep(180); await shot('burst' + bi); } }   // a run of stills of the idle menu: diff them to see a flicker
   await page.evaluate(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });
   /* the beat's own clock: shoot at chosen seconds into the cinematic, logging the camera on the way */
   const beatAt = () => page.evaluate((sc) => { const M = ThreeRenderer.menu.dev.rec(); const c = M.camera.position; return { e: M.cine ? (performance.now() - M.cine.t0) / 1000 / sc : -1, cam: [+(c.x / M.U).toFixed(2), +(c.y / M.U).toFixed(2), +(c.z / M.U).toFixed(2)], open: +M.open.toFixed(2), st: ThreeRenderer.menu.state() }; }, SCALE);

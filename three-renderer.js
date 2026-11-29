@@ -87342,7 +87342,7 @@ const ThreeRenderer = (function () {
             else if (r.side === 'w') { x = frame.x0 - out - dz / 2; z = at; rot = Math.PI / 2; }
             else { x = +r.x || 0; z = +r.z || 0; rot = (+r.face || 0) * Math.PI / 180; }
             var p = _vistaPiece(r.k, w * U, r.rise); if (!p) return;
-            p.position.set(x * U, ((+r.y || 0) - ((r.sink != null) ? +r.sink : w * 0.004) - ri * 1.5 - (+frame.deep || 0)) * U, z * U);   // (no two pieces' flat feet at one height: 1.5 m apart, they flickered against each other; `deep` = under a ground sheet that runs out beneath them)
+            p.position.set(x * U, ((+r.y || 0) - ((r.sink != null) ? +r.sink : w * 0.004) - ri * 6 - (+frame.deep || 0)) * U, z * U);   // (no two pieces' feet at one height: 6 m apart, more than the depth buffer's step at 2 km, they flickered against each other; `deep` = under a ground sheet that runs out beneath them)
             p.rotation.y = rot + (+r.turn || 0) * Math.PI / 180;
             G.add(p); far = Math.max(far, Math.hypot(x, z) + Math.max(w, dz) * 0.75);
         });
