@@ -3125,7 +3125,8 @@ const ThreeRenderer = (function () {
        through three's project_vertex / the sprite shader sends its world point through ewPlBend. The uniforms are plain shared objects
        (copied by reference into every material, like the height fog's); all zero = the identity, so a ShaderMaterial that never gets
        them draws exactly as before. The anchor's turn is written as M - I for the same reason. */
-    var _EW_PLU = { on: { x: 0, y: 0, z: 0, w: 0 }, S: { x: 0, y: 0, z: 0, w: 0 }, g: [], c: [], A: { x: 0, y: 0, z: 0, w: 0 }, P: { x: 0, y: 0, z: 0, w: 0 }, M: [{ x: 0, y: 0, z: 0, w: 0 }, { x: 0, y: 0, z: 0, w: 0 }, { x: 0, y: 0, z: 0, w: 0 }] };
+    var _EW_PLU = { on: { x: 0, y: 0, z: 0, w: 0 }, S: { x: 0, y: 0, z: 0, w: 0 }, g: [], c: [], A: { x: 0, y: 0, z: 0, w: 0 }, P: { x: 0, y: 0, z: 0, w: 0 }, M: [{ x: 0, y: 0, z: 0, w: 0 }, { x: 0, y: 0, z: 0, w: 0 }, { x: 0, y: 0, z: 0, w: 0 }], Q: [] };
+    for (var _plq5 = 0; _plq5 < 5; _plq5++) _EW_PLU.Q.push({ x: 0, y: 0, z: 0, w: 0 });   // THE FIGHT'S PATCH OF THE BALL (Q0 = middle x, z, 1 / radius, on; Q1 = up + half width; Q2 = +x + half depth; Q3 = +z; Q4 = the ball's middle + its radius term)
     for (var _plq = 0; _plq < 4; _plq++) { _EW_PLU.g.push({ x: 0, y: 0, z: 0, w: 0 }); _EW_PLU.c.push({ x: 0, y: 0, z: 0, w: 0 }); }
     (function _ewPlGlslPatch() {
         if (typeof THREE === 'undefined' || !THREE.ShaderChunk || !THREE.ShaderLib) return;
@@ -3137,6 +3138,7 @@ const ThreeRenderer = (function () {
             var pick = function (j) { var t = v3(F[5][j]); for (var q = 4; q >= 0; q--) t = '(k < ' + (q + 0.5).toFixed(1) + ' ? ' + v3(F[q][j]) + ' : ' + t + ')'; return t; };
             var U = 'uniform vec4 ewPlOn; uniform vec4 ewPlS; uniform vec4 ewPlA; uniform vec4 ewPlP; uniform vec4 ewPlM0; uniform vec4 ewPlM1; uniform vec4 ewPlM2;\n';
             for (var i = 0; i < 4; i++) U += 'uniform vec4 ewPlG' + i + '; uniform vec4 ewPlC' + i + ';\n';
+            U += 'uniform vec4 ewPlQ0; uniform vec4 ewPlQ1; uniform vec4 ewPlQ2; uniform vec4 ewPlQ3; uniform vec4 ewPlQ4;\n';
             /* the face: a small piece (every vertex within 0.15 L of its own middle, its middle on the net) is bent by its middle's face
                (run on past the edge), so a body or a prop on a seam is never torn; the rest (the ground, a long wall) by each vertex's own */
             var body = 'vec3 ewPlOne( vec3 w, vec3 o, vec4 g, vec4 c, vec3 res ) {\n' +
@@ -3149,8 +3151,16 @@ const ThreeRenderer = (function () {
                 '\tfloat a = clamp( ( ( rx - col * L ) / L * 2.0 - 1.0 ) * 1.0003, -1.6, 1.6 ), b = clamp( ( ( rz - row * L ) / L * 2.0 - 1.0 ) * 1.0003, -1.6, 1.6 );\n' +   /* (2026-11-29) NO HAIR OF SPACE ALONG A SEAM: a corner on a cut seam is copied for each face and nudged a hair into it (_ewPlSplitSeams), so two faces met with a gap a few millimetres wide: a dotted black line of space along the seam. A face now runs 0.03 % past its own edge, so the two lap by a hair instead (the same ground at the same height: nothing to see). */
                 '\tvec3 dir = normalize( ' + pick(0) + ' + ' + pick(1) + ' * tan( a * 0.78539816 ) + ' + pick(2) + ' * tan( b * 0.78539816 ) );\n' +
                 '\treturn c.xyz + dir * max( g.w + w.y, g.w * 0.3 );\n}\n' +
+                /* THE FIGHT'S PATCH OF THE BALL (2026-11-29): the board's own things (units, squares, effects: whatever stands in the board's flat
+                   frame) lie on the ball by the patch, the equal-angle rule about the board's middle; the room's ground stands aside in the
+                   flat frame (_ewPlRoomShift) and is bent by its net as ever, so both meet on the same ball */
+                'vec3 ewPlPatch( vec3 w, vec3 res ) {\n' +
+                '\tif ( ewPlQ0.w < 0.5 || abs( w.x - ewPlQ0.x ) > ewPlQ1.w || abs( w.z - ewPlQ0.y ) > ewPlQ2.w ) return res;\n' +
+                '\tfloat a = clamp( ( w.x - ewPlQ0.x ) * ewPlQ0.z, -1.45, 1.45 ), b = clamp( ( w.z - ewPlQ0.y ) * ewPlQ0.z, -1.45, 1.45 );\n' +
+                '\tvec3 dir = normalize( ewPlQ1.xyz + ewPlQ2.xyz * tan( a ) + ewPlQ3.xyz * tan( b ) );\n' +
+                '\treturn ewPlQ4.xyz + dir * max( ewPlQ4.w + w.y, ewPlQ4.w * 0.3 );\n}\n' +
                 'vec3 ewPlBend( vec3 w, vec3 o ) {\n#ifdef EW_PL_NOBEND\n\treturn w;\n#endif\n\tif ( ewPlOn.x < 0.5 || ( ewPlS.w > 0.0 && distance( o, ewPlS.xyz ) < ewPlS.w ) ) return w;\n\tvec3 res = w;\n' +
-                '\tres = ewPlOne( w, o, ewPlG0, ewPlC0, res ); res = ewPlOne( w, o, ewPlG1, ewPlC1, res ); res = ewPlOne( w, o, ewPlG2, ewPlC2, res ); res = ewPlOne( w, o, ewPlG3, ewPlC3, res );\n' +
+                '\tres = ewPlOne( w, o, ewPlG0, ewPlC0, res ); res = ewPlOne( w, o, ewPlG1, ewPlC1, res ); res = ewPlOne( w, o, ewPlG2, ewPlC2, res ); res = ewPlOne( w, o, ewPlG3, ewPlC3, res ); res = ewPlPatch( w, res );\n' +
                 '\tif ( ewPlOn.y > 0.5 && distance( res, w ) < 1e-4 ) return w;\n' +   /* THE FIGHT ON A BALL: only a net's ground and what stands on it turns; the battle's own sky stays */
                 '\tvec3 d = res - ewPlA.xyz;\n\treturn ewPlP.xyz + d + vec3( dot( ewPlM0.xyz, d ), dot( ewPlM1.xyz, d ), dot( ewPlM2.xyz, d ) );\n}\n';
             if (SC.common.indexOf('ewPlBend') < 0) SC.common = SC.common + '\n' + U + '#ifndef EW_PL_FRAG\n' + body + '#endif\n';
@@ -3167,7 +3177,8 @@ const ThreeRenderer = (function () {
             var spr = THREE.ShaderLib.sprite;
             if (spr && spr.vertexShader.indexOf('vec4 mvPosition = modelViewMatrix[ 3 ];') >= 0) spr.vertexShader = spr.vertexShader.replace('vec4 mvPosition = modelViewMatrix[ 3 ];', 'vec4 mvPosition = viewMatrix * vec4( ewPlBend( modelMatrix[ 3 ].xyz, modelMatrix[ 3 ].xyz ), 1.0 );');
             var put = function (u) { u.ewPlOn = { value: _EW_PLU.on }; u.ewPlS = { value: _EW_PLU.S }; u.ewPlA = { value: _EW_PLU.A }; u.ewPlP = { value: _EW_PLU.P }; u.ewPlM0 = { value: _EW_PLU.M[0] }; u.ewPlM1 = { value: _EW_PLU.M[1] }; u.ewPlM2 = { value: _EW_PLU.M[2] };
-                for (var j = 0; j < 4; j++) { u['ewPlG' + j] = { value: _EW_PLU.g[j] }; u['ewPlC' + j] = { value: _EW_PLU.c[j] }; } };
+                for (var j = 0; j < 4; j++) { u['ewPlG' + j] = { value: _EW_PLU.g[j] }; u['ewPlC' + j] = { value: _EW_PLU.c[j] }; }
+                for (var j5 = 0; j5 < 5; j5++) u['ewPlQ' + j5] = { value: _EW_PLU.Q[j5] }; };
             for (var k in THREE.ShaderLib) if (THREE.ShaderLib[k] && THREE.ShaderLib[k].uniforms) put(THREE.ShaderLib[k].uniforms);
             if (THREE.UniformsLib && THREE.UniformsLib.common) put(THREE.UniformsLib.common);
         } catch (e) { console.warn('[ThreeRenderer] the round worlds patch failed', e); }
@@ -102229,6 +102240,11 @@ const ThreeRenderer = (function () {
             var dir = T.normalize(pick(0, k).add(pick(1, k).mul(T.tan(a.mul(PI4)))).add(pick(2, k).mul(T.tan(b.mul(PI4)))));
             res = T.select(inside, c.xyz.add(dir.mul(T.max(g.w.add(w.y), g.w.mul(0.3)))), res);
         }
+        /* THE FIGHT'S PATCH OF THE BALL (the classic twin: ewPlPatch) */
+        var qa = T.clamp(w.x.sub(u.Q0.x).mul(u.Q0.z), -1.45, 1.45), qb = T.clamp(w.z.sub(u.Q0.y).mul(u.Q0.z), -1.45, 1.45);
+        var qIn = u.Q0.w.greaterThan(0.5).and(T.abs(w.x.sub(u.Q0.x)).lessThan(u.Q1.w)).and(T.abs(w.z.sub(u.Q0.y)).lessThan(u.Q2.w));
+        var qDir = T.normalize(u.Q1.xyz.add(u.Q2.xyz.mul(T.tan(qa))).add(u.Q3.xyz.mul(T.tan(qb))));
+        res = T.select(qIn, u.Q4.xyz.add(qDir.mul(T.max(u.Q4.w.add(w.y), u.Q4.w.mul(0.3)))), res);
         var d = res.sub(u.A.xyz), anch = u.P.xyz.add(T.vec3(u.M0.xyz.dot(d), u.M1.xyz.dot(d), u.M2.xyz.dot(d)));
         var keep = u.S.w.greaterThan(0).and(T.distance(o, u.S.xyz).lessThan(u.S.w)).or(u.F.x.greaterThan(0.5).and(T.distance(res, w).lessThan(0.0001)));   // the flown ship; in a fight, what is on no net
         return T.select(keep, w, anch);
@@ -102236,7 +102252,7 @@ const ThreeRenderer = (function () {
     function _ewPlNodeSetup(r, G) {
         var T = G && G.TSL; if (!T || _ewPl.u || !G.NodeMaterial) return;
         var V4 = function () { return T.uniform(new THREE.Vector4()).setGroup(T.renderGroup); };
-        _ewPl.u = { g: [V4(), V4(), V4(), V4()], c: [V4(), V4(), V4(), V4()], F: V4(), S: V4(), A: V4(), P: V4(), M0: V4(), M1: V4(), M2: V4() };
+        _ewPl.u = { g: [V4(), V4(), V4(), V4()], c: [V4(), V4(), V4(), V4()], F: V4(), S: V4(), A: V4(), P: V4(), M0: V4(), M1: V4(), M2: V4(), Q0: V4(), Q1: V4(), Q2: V4(), Q3: V4(), Q4: V4() };
         var NP = G.NodeMaterial.prototype, sv0 = NP.setupPositionView;
         NP.setupPositionView = function (builder) {
             if (!_ewPl.live || this._ew_noBend || (this.userData && this.userData.ewNoBend)) return sv0.call(this, builder);
@@ -102281,9 +102297,29 @@ const ThreeRenderer = (function () {
        kink, up to 48 degrees: eased over a quarter second, never a jump). The clicks (ThreeCamera.screenToTile / All / Unit) are aimed
        through the bend (_ewPlScreenFix: the flat point under the cursor, bent, put on the screen, the cursor nudged by the miss, again);
        the labels (CSS2D) read their place through the bend. Off: window.EW_NO_ROUND (the flat nets, as before). */
+    /* THE FIGHT'S PATCH OF THE BALL: a point of the board's flat frame (room metres, y over the ground) -> the ball (room metres), and the
+       anchor there (the twin of _ewPlAnchorAt) */
+    function _ewPlPatchPoint(PT, p, x, y, z) {
+        var ta = Math.tan(Math.max(-1.45, Math.min(1.45, (x - PT.cx) / PT.R))), tb = Math.tan(Math.max(-1.45, Math.min(1.45, (z - PT.cz) / PT.R)));
+        var dx = PT.n[0] + PT.e1[0] * ta + PT.e2[0] * tb, dy = PT.n[1] + PT.e1[1] * ta + PT.e2[1] * tb, dz = PT.n[2] + PT.e1[2] * ta + PT.e2[2] * tb, dl = Math.hypot(dx, dy, dz), rr = Math.max(p.R + y, p.R * 0.3);
+        return [p.c[0] + dx / dl * rr, p.c[1] + dy / dl * rr, p.c[2] + dz / dl * rr];
+    }
+    function _ewPlPatchAnchor(PT, p, x, z) {
+        var A = _ewPlPatchPoint(PT, p, x, 0, z), Ax = _ewPlPatchPoint(PT, p, x + 0.5, 0, z), Ay = _ewPlPatchPoint(PT, p, x, 0.5, z);
+        var ey = [Ay[0] - A[0], Ay[1] - A[1], Ay[2] - A[2]], l = Math.hypot(ey[0], ey[1], ey[2]); ey = [ey[0] / l, ey[1] / l, ey[2] / l];
+        var ex = [Ax[0] - A[0], Ax[1] - A[1], Ax[2] - A[2]], dd = ex[0] * ey[0] + ex[1] * ey[1] + ex[2] * ey[2];
+        ex = [ex[0] - ey[0] * dd, ex[1] - ey[1] * dd, ex[2] - ey[2] * dd]; l = Math.hypot(ex[0], ex[1], ex[2]); ex = [ex[0] / l, ex[1] / l, ex[2] / l];
+        var ez = [ex[1] * ey[2] - ex[2] * ey[1], ex[2] * ey[0] - ex[0] * ey[2], ex[0] * ey[1] - ex[1] * ey[0]];
+        return { A: A, P: [x, 0, z], M: [ex, ey, ez] };
+    }
     function _ewPlBendJS(x, y, z) {
-        var C = _EW_PLU, res = null;
-        for (var i = 0; i < 4; i++) {
+        var C = _EW_PLU, res = null, Q = C.Q;
+        if (Q[0].w > 0.5 && Math.abs(x - Q[0].x) <= Q[1].w && Math.abs(z - Q[0].y) <= Q[2].w) {   // THE FIGHT'S PATCH OF THE BALL (ewPlPatch)
+            var qa = Math.tan(Math.max(-1.45, Math.min(1.45, (x - Q[0].x) * Q[0].z))), qb = Math.tan(Math.max(-1.45, Math.min(1.45, (z - Q[0].y) * Q[0].z)));
+            var qx = Q[1].x + Q[2].x * qa + Q[3].x * qb, qy = Q[1].y + Q[2].y * qa + Q[3].y * qb, qz = Q[1].z + Q[2].z * qa + Q[3].z * qb, ql = Math.hypot(qx, qy, qz), qr = Math.max(Q[4].w + y, Q[4].w * 0.3);
+            res = [Q[4].x + qx / ql * qr, Q[4].y + qy / ql * qr, Q[4].z + qz / ql * qr];
+        }
+        for (var i = 0; i < 4 && !res; i++) {
             var g = C.g[i], c = C.c[i]; if (c.w < 0.5) continue;
             var L = g.z, rx = x - g.x, rz = z - g.y, e = L * 0.001; if (rx < -e || rx > 3 * L + e || rz < -e || rz > 2 * L + e) continue;
             var col = Math.max(0, Math.min(2, Math.floor(rx / L))), row = Math.max(0, Math.min(1, Math.floor(rz / L))), F = _EW_PL_FACES[row * 3 + col];
@@ -102338,14 +102374,23 @@ const ThreeRenderer = (function () {
         try { R = _hqBattleRoom(); } catch (e) { R = null; }
         var sp = R && R.room && R.room.space, L = (sp && sp.round && sp.round.length && R.T && !(typeof window !== 'undefined' && window.EW_NO_ROUND)) ? sp.round : null;
         var was = _ewPl.battleOn; _ewPl.battleOn = !!L;
-        if (!L) { if (was || C.on.x) { C.on.x = 0; C.on.y = 0; if (u) u.F.value.set(0, 0, 0, 0); } if (was) _ewPlBattleSpaceOff(); _ewPl.bQ = null; return; }
+        if (!L) { if (was || C.on.x) { C.on.x = 0; C.on.y = 0; C.Q[0].w = 0; if (u) { u.F.value.set(0, 0, 0, 0); u.Q0.value.w = 0; } } if (was) _ewPlBattleSpaceOff(); _ewPl.bQ = null; return; }
         _ewPlPickPatch(); _ewPlCullPatch();
         var T = R.T, ts = (typeof CONFIG !== 'undefined' && CONFIG.tileSize) || BASE_TILE, k = ts / T.C, fy = _hqBattleRoomFloorY(R, ts);
         var at = function (x, y, z) { return [(x - T.x0) * k, fy + y * k, (z - T.z0) * k]; };
         C.on.x = 1; C.on.y = 1; if (u) u.F.value.set(1, 0, 0, 0);
+        /* THE FIGHT'S PATCH OF THE BALL: the board's own bend, and the room standing aside (shM metres) */
+        var PT = T.round || null, shM = _ewPlRoomShift(R), pp = null;
+        if (PT) for (var pj = 0; pj < L.length; pj++) if (L[pj] && L[pj].x0 === PT.x0 && L[pj].z0 === PT.z0) pp = L[pj];
+        if (PT && pp && shM) {
+            var qc = at(pp.c[0], pp.c[1], pp.c[2]), Q = C.Q, mg = 8 * T.C;
+            sv(Q[0], (PT.cx - T.x0) * k, (PT.cz - T.z0) * k, 1 / (PT.R * k), 1); sv(Q[1], PT.n[0], PT.n[1], PT.n[2], (T.W * T.C / 2 + mg) * k); sv(Q[2], PT.e1[0], PT.e1[1], PT.e1[2], (T.H * T.C / 2 + mg) * k);
+            sv(Q[3], PT.e2[0], PT.e2[1], PT.e2[2], 0); sv(Q[4], qc[0], qc[1], qc[2], pp.R * k - fy);
+            if (u) for (var qi = 0; qi < 5; qi++) u['Q' + qi].value.set(Q[qi].x, Q[qi].y, Q[qi].z, Q[qi].w);
+        } else { PT = null; C.Q[0].w = 0; if (u) u.Q0.value.w = 0; }
         for (var i = 0; i < 4; i++) {
             var p = L[i];
-            if (p) { var cc = at(p.c[0], p.c[1], p.c[2]); sv(C.g[i], (p.x0 - T.x0) * k, (p.z0 - T.z0) * k, p.L * k, p.R * k - fy); sv(C.c[i], cc[0], cc[1], cc[2], 1);
+            if (p) { var cc = at(p.c[0], p.c[1], p.c[2]); sv(C.g[i], (p.x0 - T.x0 + shM) * k, (p.z0 - T.z0) * k, p.L * k, p.R * k - fy); sv(C.c[i], cc[0], cc[1], cc[2], 1);
                 if (u) { u.g[i].value.set(C.g[i].x, C.g[i].y, C.g[i].z, C.g[i].w); u.c[i].value.set(cc[0], cc[1], cc[2], 1); } }
             else { C.c[i].w = 0; if (u) u.c[i].value.w = 0; }
         }
@@ -102362,6 +102407,7 @@ const ThreeRenderer = (function () {
         for (var j = 0; j < L.length && !p0; j++) { var q = L[j]; if (_ewPlInRect(q, fx, fz)) p0 = q; }
         if (!p0) for (var j2 = 0; j2 < L.length && !p0; j2++) { var q2 = L[j2], m2 = q2.L * 0.3; if (fx > q2.x0 - m2 && fx < q2.x0 + 3 * q2.L + m2 && fz > q2.z0 - m2 && fz < q2.z0 + 2 * q2.L + m2) p0 = q2; }
         var an = p0 ? _ewPlAnchorAt(p0, _ewPlFaceAt(p0, fx, fz), fx, 0, fz) : null;
+        if (PT) an = _ewPlPatchAnchor(PT, pp, fx, fz);   // the board's own frame at the point the camera looks at
         var A = an ? at(an.A[0], an.A[1], an.A[2]) : [0, 0, 0], P = an ? at(fx, 0, fz) : [0, 0, 0], M = an ? an.M : [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
         /* the turn eases (a quarter second): a pan over a seam never swings the world in one frame */
         if (an) {
@@ -108334,6 +108380,7 @@ const ThreeRenderer = (function () {
         var G = _roomGround;
         if (!G || !G.group || G.group !== _facilityNearGroup || !G.group.parent) return -Infinity;
         var C = G.T.C, k = G.ts / C, x = wx / k + G.T.x0, z = wz / k + G.T.z0, h = null;
+        if (G.T.round && typeof hqRoundPatchToRoom === 'function') { var rq = hqRoundPatchToRoom(G.T.round, x, z); x = rq.x; z = rq.z; }   // THE FIGHT'S PATCH OF THE BALL: the ground under a board point is where it lies on the ball
         try {
             if (G.outer && (Math.abs(x) > G.outer.hx || Math.abs(z) > G.outer.hz)) h = G.outer.yAt(x, z);
             else if (G.info && typeof hqTerrainHeight === 'function') h = hqTerrainHeight(G.info, x, z);
@@ -108436,9 +108483,13 @@ const ThreeRenderer = (function () {
         }
         return out;
     }
+    /* THE FIGHT'S PATCH OF THE BALL: in a fight on a round world the room is hung this many metres EAST of where the board's flat frame
+       has it, so nothing of the room lies in the board's own flat frame: the bend then knows the board's things (bent by the patch) from
+       the room's (bent by the net, whose places are written with the same shift). Both land on the same ball. */
+    function _ewPlRoomShift(R) { return (R && R.T && R.T.round && !(typeof window !== 'undefined' && window.EW_NO_ROUND)) ? 6000 : 0; }
     function _hqBattleRoomMatrix(R, ts) {
         var U = _hqUnits(), C = R.T.C, s = (ts / C) / U;
-        return new THREE.Matrix4().compose(new THREE.Vector3(-R.T.x0 * ts / C, _hqBattleRoomFloorY(R, ts), -R.T.z0 * ts / C), new THREE.Quaternion(), new THREE.Vector3(s, s, s));
+        return new THREE.Matrix4().compose(new THREE.Vector3((_ewPlRoomShift(R) - R.T.x0) * ts / C, _hqBattleRoomFloorY(R, ts), -R.T.z0 * ts / C), new THREE.Quaternion(), new THREE.Vector3(s, s, s));
     }
     /* a COVER cell (the field's raster: '2'..'9' = an IN cell a level or more up — a table, a crate, the landing) at a room point */
     function _hqBattleRoomCoverAt(R, xm, zm) {
