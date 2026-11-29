@@ -506,6 +506,8 @@ const ccRoot = fs.readdirSync(path.join(ROOT, 'charactercreation')).filter(f => 
 const wearFiles = fs.readdirSync(path.join(ROOT, 'charactercreation/wear')).filter(f => /^ew[bf]_.*\.glb$/.test(f));
 // the Meshy creator pieces (PR #829): EW_MH_WEAR rows `ewm_*`, one GLB on R2 (not in the repo)
 for (const w of (SP.WEAR || []).filter(w => /^ewm_/.test(w[0]))) add('meshywear', w[0] + ' · ' + w[1] + ' (' + w[2] + ')', CDN + CC + '/wear/' + w[0] + '.glb');
+// THE VISTAS (2026-11-29): the far mountains outside a map (three-renderer.js HQ_VISTA_KIT, one baked GLB a key; bake-vistas.py)
+for (const m of ((R3.match(/var HQ_VISTA_KIT = \{([\s\S]*?)\n    \};/) || [, ''])[1]).matchAll(/^\s*(\w+):\s*\{/gm)) add('misc', 'vista_' + m[1] + ' (THE VISTAS, a far mountain)', CDN + 'Assets/world/vistas/vista_' + m[1] + '.glb');
 for (const f of mpfbFiles) add('creator', f.replace(/\.glb$/, ''), CDN + CC + '/mpfb/' + f);
 for (const f of ccRoot) add('creator', f.replace(/\.glb$/, ''), CDN + CC + '/' + f);
 for (const h of SP.HAIR || []) if (/^hair\d/.test(h.id)) add('creator', h.id + ' · ' + h.label, CDN + CC + '/hair/' + h.id + '.glb');
