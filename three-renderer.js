@@ -21555,6 +21555,442 @@ const ThreeRenderer = (function () {
         clips.attack = clips.castMelee;
         return clips;
     }
+    /* 🔌 THE INTERFACE (2026-11-29, thread "Design The Interface unit"; mondo: "a person hooked up to a super computer thing with wires
+       attached to their brain and their back ... individual parts and unique animations", "she should hang lower than that", "an
+       animated face with like pixel eyes and mouth that did different expressions"). Two Meshy files: the rigged body
+       (Assets/characters/races/interface/female/interface_body.glb, Meshy's own bones) and the server cube (interface_cube.glb, a
+       builder dep). _ifBuild hangs them: ewIfSwing (the pendulum's pivot, the cube's underside) > ewIfLag (the swing the tick
+       gives it) > ewIfHang (pivot = the top of her head) > the armature + her skin; ewIfCube > the cube's mesh + ewIfFace (the
+       screen's sheet); ewIfWires (ONE mesh for every wire, rebuilt each frame by _ifStep: about 12 thick holding wires and 60
+       thin ones from the cube's underside to her skull, neck, spine and wrists, 14 loose ends, and the 4 WORKING wires that reach
+       a Plugged unit across the board). A clip is keyframes on those nodes and on her bones (_abClip; a pose gives _ifPose's
+       few numbers). The face is a 32 x 24 canvas of its own for each unit (_ifFaceDraw). _ifStep runs from the unit loop on
+       the board and from the wire mesh's own draw hook on every other stage (the Saturn way). Display only: each screen
+       draws the wires from the synced `plugged` status (unit._plugSrcId). Kill switch window.EW_NO_IF_WIRES. */
+    var IF_CUBE_URL = 'https://cdn.entropywars.net/Assets/characters/races/interface/female/interface_cube.glb';
+    var _IF_BONES = ['Spine', 'Spine01', 'Spine02', 'neck', 'Head', 'LeftArm', 'LeftForeArm', 'LeftHand', 'RightArm', 'RightForeArm', 'RightHand',
+        'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'RightUpLeg', 'RightLeg', 'RightFoot'];
+    var _IF_GAP = 1.4, _IF_FEET = 0.32, _IF_SIDE = 0.95, _IF_SEG = 12, _IF_PLUGS = 4;
+    function _ifNoRay() {}
+    function _ifBuild(root, anims, deps) {
+        var B = {};
+        root.traverse(function (n) { if (n.isBone && !B[n.name]) B[n.name] = n; });
+        if (!B.Head || !B.head_end || !B.Hips || !B.LeftFoot || !B.RightFoot) return null;
+        root.updateMatrixWorld(true);
+        var inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+        var loc = function (n) { return n.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv); };
+        var top = loc(B.head_end), floor = Math.min(loc(B.LeftToeBase || B.LeftFoot).y, loc(B.RightToeBase || B.RightFoot).y), hips = loc(B.Hips);
+        var k = (top.y - floor) / 1.6;   // the file's units a metre
+        var dy = _IF_FEET * k - floor, headTop = top.y + dy + 0.06 * k, SIDE = _IF_SIDE * k, CB = headTop + _IF_GAP * k, CC = CB + SIDE / 2;
+        var G = function (name) { var g = new THREE.Group(); g.name = name; return g; };
+        var swing = G('ewIfSwing'); swing.position.set(0, CB, 0);
+        var lag = G('ewIfLag'); swing.add(lag);
+        var hang = G('ewIfHang'); hang.position.set(0, headTop - CB, 0); lag.add(hang);
+        root.children.slice().forEach(function (c) { root.remove(c); c.position.x -= hips.x; c.position.z -= hips.z; c.position.y += dy - headTop; hang.add(c); });
+        root.add(swing);
+        var cube = G('ewIfCube'); cube.position.set(0, CC, 0); root.add(cube);
+        var cm = null;
+        if (deps && deps[0]) { deps[0].updateMatrixWorld(true); deps[0].traverse(function (n) { if (!cm && n.isMesh) cm = n; }); }
+        if (cm) {
+            var g = cm.geometry.clone(); g.applyMatrix4(cm.matrixWorld); g.computeBoundingBox();
+            var c0 = g.boundingBox.getCenter(new THREE.Vector3()), sz = g.boundingBox.getSize(new THREE.Vector3());
+            g.translate(-c0.x, -c0.y, -c0.z);
+            var gs = SIDE / Math.max(sz.x, sz.y, sz.z); g.scale(gs, gs, gs);
+            g.rotateY(-Math.PI / 2);   // the file's screen looks down +X: turned to the front
+            g.computeBoundingBox(); g.computeBoundingSphere();
+            var mesh = new THREE.Mesh(g, Array.isArray(cm.material) ? cm.material[0] : cm.material); mesh.name = 'ewIfCubeMesh';
+            cube.add(mesh);
+        }
+        var fm = new THREE.MeshBasicMaterial({ color: 0x06140a, fog: false }); fm.toneMapped = false;
+        var face = new THREE.Mesh(new THREE.PlaneGeometry(SIDE * 0.8, SIDE * 0.8), fm);
+        face.name = 'ewIfFace'; face.position.set(0, 0, SIDE / 2 + 0.004 * k); face.userData.ewGear = true; face.raycast = _ifNoRay;
+        cube.add(face);
+        /* the wires' mesh: a stand-in triangle until a clone's first step gives it its own geometry */
+        var wg = new THREE.BufferGeometry();
+        wg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
+        wg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(9), 3));
+        var wm = new THREE.Mesh(wg, new THREE.MeshBasicMaterial({ vertexColors: true }));
+        wm.name = 'ewIfWires'; wm.frustumCulled = false; wm.userData.ewGear = true; wm.raycast = _ifNoRay; wm.castShadow = false;
+        root.add(wm);
+        root.userData.ewIf = { k: k, side: SIDE };
+        /* her fit box, said outright (the loader's measure caught the cube on some loads and not on others: twice the size) */
+        root._ew_fitBox = new THREE.Box3(new THREE.Vector3(-SIDE / 2, 0, -SIDE / 2), new THREE.Vector3(SIDE / 2, CC + SIDE / 2, SIDE / 2));
+        var R = { n: {}, k: k };
+        var add = function (n) { if (n) R.n[n.name] = { p: n.position.clone(), q: n.quaternion.clone(), s: n.scale.clone() }; };
+        [swing, hang, cube].forEach(add);
+        _IF_BONES.forEach(function (nm) { add(B[nm]); });
+        var clips = {};
+        Object.keys(_IF_POSES).forEach(function (slot) {
+            var p = _IF_POSES[slot];
+            clips[slot] = _abClip(slot, p[0], function (u) { return _ifPose(p[1](u) || {}, R); }, R);
+        });
+        clips.run = clips.walk;
+        clips.cast = clips.ifPlug; clips.castMagic = clips.ifPlug; clips.castRanged = clips.ifPlug; clips.castSupport = clips.ifBalance; clips.castHeal = clips.ifBalance;
+        clips.castAOE = clips.ifSurge; clips.castUltimate = clips.ifUpload; clips.attack = clips.castMelee;
+        _ifOn = true;
+        return clips;
+    }
+    /* a pose's numbers (all default 0) -> the nodes' turns. bob (m, the cube and her together), sx / sz (the pendulum: forward /
+       sideways), up (m, she is drawn up toward the cube; below 0 = let down), tx ty tz (her whole body about the top of her head),
+       cx cy cz + crx cry crz (the cube's own shift, m, and turn), hx (the head lifts: 1 = thrown right back) hy hz, arch (the back
+       arches), aL aR (an arm lifts: 0 = hanging limp, 1 = the a-pose, 2 = straight out), eL eR (an elbow bends), lL lR (a thigh
+       comes forward), kL kR (a knee straightens: 1 = straight) */
+    function _ifPose(a, R) {
+        var f = function (n) { return a[n] || 0; }, k = R.k, d = {};
+        d.ewIfSwing = { p: [0, f('bob') * k, 0], r: [f('sx'), 0, f('sz')] };
+        d.ewIfHang = { p: [0, f('up') * k, 0], r: [f('tx'), f('ty'), f('tz')] };
+        d.ewIfCube = { p: [f('cx') * k, (f('bob') + f('cy')) * k, f('cz') * k], r: [f('crx'), f('cry'), f('crz')] };
+        var ar = f('arch'), hx = f('hx');
+        d.Head = { r: [0.5 - hx * 0.95 - ar * 0.3, f('hy'), f('hz')] };
+        d.neck = { r: [0.22 - hx * 0.3 - ar * 0.25, 0, 0] };
+        d.Spine02 = { r: [-ar * 0.38, 0, 0] };
+        d.Spine01 = { r: [0.08 - ar * 0.3, 0, 0] };
+        d.LeftArm = { r: [0, 0, -0.62 + f('aL') * 0.62] };
+        d.RightArm = { r: [0, 0, 0.62 - f('aR') * 0.62] };
+        d.LeftForeArm = { r: [0.22 + f('eL'), 0, 0] };
+        d.RightForeArm = { r: [0.22 + f('eR'), 0, 0] };
+        d.LeftUpLeg = { r: [-0.2 - f('lL'), 0, 0] };
+        d.RightUpLeg = { r: [-0.42 - f('lR'), 0, 0] };
+        d.LeftLeg = { r: [0.75 * (1 - f('kL')), 0, 0] };
+        d.RightLeg = { r: [1.0 * (1 - f('kR')), 0, 0] };
+        d.LeftFoot = { r: [0.5, 0, 0] };
+        d.RightFoot = { r: [0.5, 0, 0] };
+        return d;
+    }
+    function _ifSin(u, hz, ph) { return Math.sin((u * hz + (ph || 0)) * Math.PI * 2); }
+    var _IF_POSES = {
+        /* idle (6 s loop): she hangs asleep, turning a little on her wires, a small twitch of one hand now and then */
+        idle: [6.0, function (u) {
+            var tw = _mtBump(u, 0.6, 0.63, 0.7);
+            return { bob: 0.035 * _ifSin(u, 2), sx: 0.03 * _ifSin(u, 1), sz: 0.022 * _ifSin(u, 1, 0.3), ty: 0.07 * _ifSin(u, 1, 0.1), hz: 0.05 * _ifSin(u, 1, 0.6),
+                     crz: 0.02 * _ifSin(u, 1, 0.2), cry: 0.05 * _ifSin(u, 1), eR: 0.35 * tw, aR: 0.12 * tw, lL: 0.03 * _ifSin(u, 2, 0.4) };
+        }],
+        /* the move (1.2 s loop): the cube leads, tilted into the way it goes; she trails behind it like a dragged puppet */
+        walk: [1.2, function (u) {
+            return { bob: 0.03 * _ifSin(u, 2), crx: 0.2, sx: -0.3 + 0.04 * _ifSin(u, 1), sz: 0.03 * _ifSin(u, 1, 0.25), tx: 0.12, lL: -0.25, lR: -0.15, hx: -0.1,
+                     aL: 0.1, aR: 0.1 };
+        }],
+        /* Live Wire (the basic attack, 1.0 s): the cube flicks at the target, her right wrist jerks up as the wire leaves */
+        castMelee: [1.0, function (u) {
+            var w = _mtBump(u, 0.15, 0.3, 0.7), fl = _mtBump(u, 0.3, 0.4, 0.75);
+            return { crx: -0.12 * w + 0.3 * fl, cz: 0.08 * fl, aR: 1.5 * w, eR: 0.7 * w, sx: 0.08 * fl, hx: 0.2 * w, bob: 0.02 * w };
+        }],
+        /* Plug In (1.2 s): her head snaps up and her back arches for a beat as the cube nods the plug out */
+        ifPlug: [1.2, function (u) {
+            var s = _mtBump(u, 0.12, 0.24, 0.85), nod = _mtBump(u, 0.3, 0.42, 0.8);
+            return { hx: 0.95 * s, arch: 0.7 * s, up: 0.08 * s, crx: -0.1 * _mtBump(u, 0, 0.25, 0.4) + 0.26 * nod, cz: 0.06 * nod, aL: 0.5 * s, aR: 0.5 * s,
+                     kL: 0.4 * s, kR: 0.5 * s, sx: 0.05 * nod };
+        }],
+        /* Power Surge (1.4 s): she goes rigid, arms out, and shudders as the cube sinks and shakes the current down every line */
+        ifSurge: [1.4, function (u) {
+            var on = _mtS(u, 0.1, 0.25) * (1 - _mtS(u, 0.8, 0.95)), j = _ifSin(u, 26) * on;
+            return { arch: 0.5 * on, hx: 0.55 * on, aL: 1.7 * on, aR: 1.7 * on, kL: 0.9 * on, kR: 0.9 * on, lR: -0.2 * on, tz: 0.035 * j, tx: 0.02 * _ifSin(u, 31) * on,
+                     cy: -0.16 * on, crz: 0.03 * j, cx: 0.012 * j, up: -0.05 * on };
+        }],
+        /* Load Balance (1.5 s): she is lifted level and held still, arms spread like scales; the cube rises and turns once */
+        ifBalance: [1.5, function (u) {
+            var on = _mtS(u, 0.08, 0.3) * (1 - _mtS(u, 0.82, 1.0));
+            return { aL: 2.0 * on, aR: 2.0 * on, hx: 0.55 * on, kL: 0.95 * on, kR: 0.95 * on, lR: -0.22 * on, lL: 0.0, up: 0.16 * on, cy: 0.2 * on,
+                     cry: _mtS(u, 0.1, 0.9) * Math.PI * 2, sz: 0.05 * _ifSin(u, 1) * on };
+        }],
+        /* Upload (1.6 s): the skull wires haul her up until she nearly touches the cube, then let her drop back and swing */
+        ifUpload: [1.6, function (u) {
+            var up = _mtS(u, 0.08, 0.38) * (1 - _mtS(u, 0.62, 0.74)), aft = u > 0.7 ? Math.exp(-(u - 0.7) * 9) * Math.sin((u - 0.7) * 30) : 0;
+            return { up: 1.0 * up + 0.1 * aft, arch: 0.85 * up, hx: 1.0 * up, aL: 0.25 * up, aR: 0.25 * up, kL: 0.3 * up, kR: 0.2 * up, crx: 0.38 * _mtS(u, 0.05, 0.3) * (1 - _mtS(u, 0.75, 1)),
+                     cy: -0.1 * up, sx: 0.16 * aft, tx: -0.15 * up };
+        }],
+        /* hit (0.6 s): one convulsion, and she swings from the blow */
+        hit: [0.6, function (u) {
+            var j = _mtBump(u, 0.0, 0.12, 0.6), sw = Math.exp(-u * 4) * Math.sin(u * 14);
+            return { arch: 0.6 * j, hx: 0.5 * j, aL: 0.8 * j, aR: 0.8 * j, eL: 0.5 * j, eR: 0.5 * j, sx: -0.22 * sw, sz: 0.08 * sw, cz: -0.06 * j, crx: -0.12 * j, kL: 0.3 * j };
+        }],
+        /* death (2.4 s): the wires let her go, she drops and lies still; then the cube comes down beside her (held) */
+        death: [2.4, function (u) {
+            var fall = _mtS(u, 0.18, 0.42), fl = fall * fall, cf = _mtS(u, 0.5, 0.72), cfl = cf * cf, bounce = _mtBump(u, 0.72, 0.8, 0.9) * 0.12;
+            return { up: -(_IF_FEET + 1.42) * fl, tx: -1.45 * _mtS(u, 0.22, 0.44), hx: 0.5 * fall, kL: 0.8 * fall, kR: 0.7 * fall, aL: 0.6 * fall, aR: 0.3 * fall,
+                     cy: -(_IF_FEET + 1.66 + _IF_GAP) * cfl + bounce, cx: 0.95 * cf, crz: -0.22 * cf, crx: 0.1 * cf, sz: 0.05 * _mtBump(u, 0, 0.1, 0.2) };
+        }]
+    };
+    /* ── the pixel face: 32 x 24 squares, green on black, drawn only when its picture changes ── */
+    var _IF_FONT = { N: '101111111101101', O: '111101101101111', S: '111100111001111', I: '111010010010111', G: '111100101101111', A: '111101111101101', L: '100100100100111' };
+    function _ifFaceDraw(F, expr, t, free) {
+        var fr = 0, look = null;
+        if (expr === 'calm') { var c = t % 5.2; fr = (c > 4.95) ? 1 : 0; var lk = Math.floor(t / 2.6) % 4; look = lk === 1 ? [-1, 0] : lk === 3 ? [1, 0] : [0, 0]; fr += (look[0] + 1) * 2; }
+        else if (expr === 'loading' || expr === 'progress' || expr === 'balance') fr = Math.floor(t * 12);
+        else if (expr === 'dizzy') fr = Math.floor(t * 6) % 4;
+        else if (expr === 'surge') fr = Math.floor(t * 10) % 2;
+        var key = expr + ':' + fr + ':' + free;
+        if (F.key === key) return;
+        F.key = key;
+        var x = F.x, G = '#39ff6a', D = '#0f5a26';
+        x.fillStyle = expr === 'dark' ? '#020403' : '#06140a'; x.fillRect(0, 0, 32, 24);
+        x.fillStyle = G;
+        var R = function (px, py, w, h) { x.fillRect(px, py, w, h); };
+        var eyes = function (dx, dy, h) { R(8 + dx, 7 + dy + (4 - h), 4, h); R(20 + dx, 7 + dy + (4 - h), 4, h); };
+        var txt = function (s, px, py) { for (var i = 0; i < s.length; i++) { var g = _IF_FONT[s[i]]; if (g) for (var j = 0; j < 15; j++) if (g[j] === '1') R(px + i * 4 + (j % 3), py + ((j / 3) | 0), 1, 1); } };
+        var smile = function (w) { var x0 = 16 - w; R(x0, 15, 1, 1); R(x0 + 1, 16, 1, 1); R(x0 + 2, 17, w * 2 - 4, 1); R(15 + w - 1, 16, 1, 1); R(15 + w, 15, 1, 1); };
+        if (expr === 'calm') { if (fr % 2) eyes(0, 0, 1); else eyes(look ? look[0] : 0, 0, 4); R(13, 16, 6, 1); }
+        else if (expr === 'happy' || expr === 'tick') {
+            R(8, 9, 1, 1); R(9, 8, 2, 1); R(11, 9, 1, 1); R(20, 9, 1, 1); R(21, 8, 2, 1); R(23, 9, 1, 1); smile(5);
+            if (expr === 'tick') { x.fillStyle = '#eafff0'; R(26, 4, 1, 1); R(27, 5, 1, 1); R(28, 4, 1, 1); R(29, 3, 1, 1); R(30, 2, 1, 1); x.fillStyle = G; }
+        } else if (expr === 'grin') { eyes(0, 0, 2); R(8, 7, 2, 1); R(22, 7, 2, 1); R(10, 15, 12, 3); x.fillStyle = '#06140a'; for (var gi = 0; gi < 5; gi++) R(12 + gi * 2, 15, 1, 3); R(10, 16, 12, 1); x.fillStyle = G; R(10, 16, 12, 1); x.fillStyle = '#06140a'; for (var gj = 0; gj < 5; gj++) R(12 + gj * 2, 16, 1, 1); x.fillStyle = G; }
+        else if (expr === 'angry') { eyes(0, 1, 3); R(7, 6, 2, 1); R(9, 7, 2, 1); R(11, 8, 2, 1); R(23, 6, 2, 1); R(21, 7, 2, 1); R(19, 8, 2, 1); R(12, 17, 8, 1); R(11, 18, 1, 1); R(20, 18, 1, 1); }
+        else if (expr === 'surge') {
+            var zz = function (px) { R(px + 2, 6, 2, 1); R(px + 1, 7, 2, 1); R(px, 8, 4, 1); R(px + 1, 9, 2, 1); R(px, 10, 2, 1); };
+            zz(8); zz(20); R(10, 15, 12, 1); R(10, 18, 12, 1); for (var si = 0; si < 6; si++) R(10 + si * 2 + (fr ? 1 : 0), 16, 1, 2);
+        } else if (expr === 'hurt') { var X = function (px) { R(px, 7, 1, 1); R(px + 3, 7, 1, 1); R(px + 1, 8, 2, 2); R(px, 10, 1, 1); R(px + 3, 10, 1, 1); }; X(8); X(20); R(12, 16, 2, 1); R(14, 17, 2, 1); R(16, 16, 2, 1); R(18, 17, 2, 1); }
+        else if (expr === 'dizzy') { var sp = [[0, 0], [3, 0], [3, 3], [0, 3]][fr]; R(8, 7, 4, 4); R(20, 7, 4, 4); x.fillStyle = '#06140a'; R(9, 8, 2, 2); R(21, 8, 2, 2); x.fillStyle = G; R(8 + sp[0], 7 + sp[1], 1, 1); x.fillStyle = '#06140a'; R(8 + sp[0], 7 + sp[1], 1, 1); R(20 + sp[0], 7 + sp[1], 1, 1); x.fillStyle = G; R(13, 16, 2, 1); R(15, 17, 2, 1); R(17, 16, 2, 1); }
+        else if (expr === 'frozen') { x.fillStyle = '#8fd8ff'; eyes(0, 0, 4); R(13, 16, 6, 1); for (var zi = 0; zi < 6; zi++) R((zi * 11) % 30, 2 + (zi * 7) % 19, 2, 1); x.fillStyle = G; }
+        else if (expr === 'loading' || expr === 'progress') {
+            var pct = expr === 'progress' ? Math.min(1, t / 0.9) : (fr % 12) / 11;
+            eyes(0, -1, 2); x.fillStyle = D; R(5, 15, 22, 4); x.fillStyle = G; R(5, 15, 22, 1); R(5, 18, 22, 1); R(5, 15, 1, 4); R(26, 15, 1, 4); R(6, 16, Math.round(20 * pct), 2);
+        } else if (expr === 'balance') {
+            var e = Math.min(1, t / 0.9), hA = Math.round(13 - 7 * e), hB = Math.round(3 + 3 * e);
+            x.fillStyle = D; R(7, 4, 6, 14); R(19, 4, 6, 14); x.fillStyle = G; R(7, 18 - hA, 6, hA); R(19, 18 - hB, 6, hB); R(4, 18, 24, 1);
+        } else if (expr === 'smile') { R(8, 8, 4, 3); R(20, 8, 4, 3); smile(7); R(10, 18, 12, 1); }
+        else if (expr === 'nosignal') { txt('NO', 12, 5); txt('SIGNAL', 4, 12); }
+        else if (expr === 'line') { x.fillStyle = '#eafff0'; R(4, 11, 24, 1); x.fillStyle = G; }
+        else if (expr === 'victim') { R(9, 5, 14, 2); R(8, 7, 16, 8); R(10, 15, 12, 3); x.fillStyle = '#06140a'; R(11, 9, 3, 3); R(18, 9, 3, 3); R(15, 13, 2, 1); for (var vi = 0; vi < 4; vi++) R(12 + vi * 2, 16, 1, 2); x.fillStyle = G; }
+        if (expr !== 'dark' && expr !== 'nosignal' && expr !== 'line' && free >= 0) { for (var di = 0; di < _IF_PLUGS; di++) { x.fillStyle = di < free ? G : D; R(11 + di * 3, 21, 2, 2); } }
+        F.tex.needsUpdate = true;
+    }
+    /* ── a clone's own state: the nodes, the wires' recipe, its geometry, its face ── */
+    var _ifOn = false, _ifInv = null, _ifV = null, _ifV2 = null, _ifQ = null;
+    function _ifRand(seed) { var s = seed >>> 0 || 1; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+    function _ifState(m) {
+        var ud = m.userData && m.userData.ewIf, wm = m.getObjectByName('ewIfWires'), cube = m.getObjectByName('ewIfCube');
+        if (!ud || !wm || !cube) return (m._ewIf = { dead: true });
+        if (!_ifInv) { _ifInv = new THREE.Matrix4(); _ifV = new THREE.Vector3(); _ifV2 = new THREE.Vector3(); _ifQ = new THREE.Quaternion(); }
+        var R = m._ewIf = { m: m, k: ud.k, side: ud.side, wm: wm, cube: cube, lag: m.getObjectByName('ewIfLag'), face: m.getObjectByName('ewIfFace'), B: {}, W: [],
+            lx: 0, lz: 0, vx: 0, vz: 0, px: null, pz: null, pvx: 0, pvz: 0, tReal: 0, hReal: 0, plugs: [], free: _IF_PLUGS, expr: 'calm', exprT0: 0, t0: performance.now(), let: 0, uid: null, tint: 0 };
+        m.traverse(function (n) { if (n.isBone && !R.B[n.name]) R.B[n.name] = n; });
+        var k = R.k, S = R.side, rnd = _ifRand(7919), i;
+        var sock = function (front) { return [(rnd() - 0.5) * S * 0.84, -S / 2, front ? S * (0.2 + rnd() * 0.22) : (rnd() - 0.5) * S * 0.84]; };
+        /* [bone, how many thick, how many thin, the scatter (m), behind her (m)] */
+        var AN = [['head_end', 3, 14, 0.07, 0.03], ['Head', 2, 10, 0.08, 0.09], ['neck', 1, 7, 0.045, 0.07], ['Spine02', 2, 10, 0.1, 0.11], ['Spine01', 1, 8, 0.1, 0.11], ['Spine', 1, 5, 0.09, 0.11],
+            ['LeftHand', 1, 3, 0.02, 0.0], ['RightHand', 1, 3, 0.02, 0.0]];
+        AN.forEach(function (A) {
+            if (!R.B[A[0]]) return;
+            for (i = 0; i < A[1] + A[2]; i++) {
+                var thick = i < A[1], spine = /Spine|neck/.test(A[0]), hand = /Hand/.test(A[0]), ang = rnd() * Math.PI * 2, out = 0.2 + rnd() * (thick ? 0.5 : 0.85);
+                R.W.push({ kind: 0, bone: R.B[A[0]], s: sock(false), off: [(rnd() - 0.5) * A[3] * 2 * k, (rnd() - 0.5) * A[3] * k, (-A[4] - rnd() * A[3] * 0.6) * k],
+                    r: (thick ? 0.011 + rnd() * 0.008 : 0.0035 + rnd() * 0.0045) * k,
+                    bx: (spine ? (rnd() - 0.5) * 1.3 : Math.cos(ang) * out) * k, bz: (spine || hand ? -(0.25 + rnd() * 0.7) : -Math.abs(Math.sin(ang)) * out - 0.08) * k,
+                    droop: (A[0] === 'head_end' ? -0.1 - rnd() * 0.2 : hand ? 0.1 + rnd() * 0.25 : 0.05 + rnd() * rnd() * 0.75) * k, d1: (0.25 + rnd() * 0.5) * k,
+                    lagK: 0.5 + rnd() * 0.9, rel: 0.12 + rnd() * 0.3, col: 0.035 + rnd() * 0.07 });
+            }
+        });
+        for (i = 0; i < 14; i++) R.W.push({ kind: 1, s: sock(false), r: (0.004 + rnd() * 0.007) * k, len: (0.7 + rnd() * 2.6) * k, bx: (rnd() - 0.5) * 0.5 * k, bz: -(0.1 + rnd() * 0.5) * k, lagK: 0.8 + rnd() * 1.2, col: 0.035 + rnd() * 0.07 });
+        for (i = 0; i < _IF_PLUGS; i++) R.W.push({ kind: 2, slot: i, s: [(i - 1.5) * S * 0.2, -S / 2, S * 0.36], r: 0.013 * k, len: (0.75 + 0.12 * (i % 2)) * k, bx: (i - 1.5) * 0.06 * k, bz: 0.12 * k, lagK: 1.4, col: 0.05 });
+        var nW = R.W.length, ring = _IF_SEG + 1, nv = nW * ring * 4;
+        var pos = new Float32Array(nv * 3), col = new Float32Array(nv * 3), idx = [];
+        R.W.forEach(function (w, wi) {
+            var base = wi * ring * 4;
+            for (var j = 0; j < ring; j++) for (var c = 0; c < 4; c++) {
+                var o = (base + j * 4 + c) * 3, sh = w.col * (c % 2 ? 0.55 : 1.15) * (w.kind === 2 && j >= ring - 2 ? 5 : 1);
+                col[o] = sh; col[o + 1] = sh; col[o + 2] = sh * 1.12;
+            }
+            for (var j2 = 0; j2 < _IF_SEG; j2++) for (var c2 = 0; c2 < 4; c2++) {
+                var a = base + j2 * 4 + c2, b = base + j2 * 4 + (c2 + 1) % 4, a2 = a + 4, b2 = b + 4;
+                idx.push(a, b, a2, b, b2, a2);
+            }
+        });
+        var geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+        geo.setIndex(idx);
+        geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 2 * k, 0), 60 * k);
+        wm.geometry = geo; R.pos = pos; R.geo = geo;
+        if (!wm.material._ewIfOwn) { wm.material = wm.material.clone(); wm.material._ewIfOwn = true; }
+        wm.material.side = THREE.DoubleSide;
+        /* the face: this unit's own sheet */
+        if (R.face) {
+            var c = document.createElement('canvas'); c.width = 32; c.height = 24;
+            var t = new THREE.CanvasTexture(c); t.minFilter = THREE.NearestFilter; t.magFilter = THREE.NearestFilter; t.generateMipmaps = false; _ewTexSetSRGB(t, true);
+            R.F = { c: c, x: c.getContext('2d'), tex: t, key: '' };
+            var fmat = new THREE.MeshBasicMaterial({ map: t, fog: false }); fmat.toneMapped = false; fmat._ewIfOwn = true;
+            R.face.material = fmat;
+            _ifFaceDraw(R.F, 'calm', 0, _IF_PLUGS);
+        }
+        /* the beads of light on the working wires (one each; a cast's burst borrows them) */
+        R.beads = [];
+        var bg = new THREE.SphereGeometry(0.045 * k, 8, 6);
+        for (i = 0; i < _IF_PLUGS; i++) {
+            var bm = new THREE.MeshBasicMaterial({ color: 0x66f0ff, fog: false }); bm.toneMapped = false;
+            var b = new THREE.Mesh(bg, bm); b.visible = false; b.userData.ewGear = true; b.raycast = _ifNoRay; b.frustumCulled = false; b.name = 'ewIfBead' + i;
+            m.add(b); R.beads.push(b);
+            R.plugs.push({ tid: null, reach: 0, end: new THREE.Vector3(), has: false, burst: 0, dir: 1 });
+        }
+        return R;
+    }
+    /* one frame of one Interface: the swing, every wire, the face. ctx (the board only): { targets: [unit id …], enemy, expr, dying } */
+    function _ifStep(R, dt, now, ctx) {
+        var m = R.m, k = R.k, d = Math.min(0.05, dt || 0.016), i, j, c;
+        /* the swing: she trails behind every move of the unit and swings on after it */
+        m.getWorldPosition(_ifV);
+        if (R.px == null) { R.px = _ifV.x; R.pz = _ifV.z; }
+        var wvx = (_ifV.x - R.px) / d, wvz = (_ifV.z - R.pz) / d; R.px = _ifV.x; R.pz = _ifV.z;
+        var ws = m.matrixWorld.elements, sc = Math.sqrt(ws[0] * ws[0] + ws[1] * ws[1] + ws[2] * ws[2]) || 1;
+        var ax = Math.max(-40, Math.min(40, (wvx - R.pvx) / d)), az = Math.max(-40, Math.min(40, (wvz - R.pvz) / d)); R.pvx = wvx; R.pvz = wvz;
+        /* into her own frame (the model's yaw) */
+        m.getWorldQuaternion(_ifQ); _ifV2.set(ax, 0, az).applyQuaternion(_ifQ.invert());
+        var L = 2.4 * sc * k || 1, w0 = 3.2, zeta = 0.22;
+        R.vx += (-w0 * w0 * R.lx - 2 * zeta * w0 * R.vx - _ifV2.x / L * 0.5) * d; R.lx += R.vx * d;
+        R.vz += (-w0 * w0 * R.lz - 2 * zeta * w0 * R.vz - _ifV2.z / L * 0.5) * d; R.lz += R.vz * d;
+        R.lx = Math.max(-0.6, Math.min(0.6, R.lx)); R.lz = Math.max(-0.6, Math.min(0.6, R.lz));
+        if (R.lag) R.lag.rotation.set(R.lz, 0, -R.lx);
+        if (window.EW_NO_IF_WIRES) { R.wm.visible = false; return; }
+        R.wm.visible = true;
+        m.updateMatrixWorld(true);
+        _ifInv.copy(m.matrixWorld).invert();
+        var cp = R.cube.position, cq = R.cube.quaternion, pos = R.pos, ring = _IF_SEG + 1;
+        var dying = !!(ctx && ctx.dying);
+        if (dying) R.let = Math.min(1, R.let + d / 0.9); else if (R.let > 0 && !(ctx && ctx.dead)) R.let = 0;
+        var floorY = 0.03 * k;
+        /* the working wires' ends */
+        var tg = (ctx && ctx.targets) || [];
+        for (i = 0; i < _IF_PLUGS; i++) {
+            var P = R.plugs[i], tid = tg[i] != null ? tg[i] : null;
+            if (tid !== P.tid) { if (tid != null) { P.tid = tid; P.has = true; } else P.has = false; }
+            P.reach = P.has ? Math.min(1, P.reach + d / 0.22) : Math.max(0, P.reach - d / 0.3);
+            if (!P.has && P.reach <= 0) P.tid = null;
+            if (P.tid != null) {
+                var te = _getUnitEntry(P.tid);
+                if (te && te.group) { te.group.getWorldPosition(_ifV); _ifV.y += (CONFIG.tileSize || BASE_TILE) * 0.42; _ifV.applyMatrix4(_ifInv); P.end.copy(_ifV); }
+                else if (P.has) P.reach = Math.max(0, P.reach - d / 0.15);
+            }
+        }
+        for (var wi = 0; wi < R.W.length; wi++) {
+            var w = R.W[wi], base = wi * ring * 4 * 3;
+            /* the socket in the model's frame */
+            _ifV.set(w.s[0], w.s[1], w.s[2]).applyQuaternion(cq);
+            var sx = cp.x + _ifV.x, sy = cp.y + _ifV.y, sz = cp.z + _ifV.z;
+            var ex, ey, ez, c1x, c1y, c1z, c2x, c2y, c2z, lgx = -R.lx * w.lagK * k * 1.6, lgz = -R.lz * w.lagK * k * 1.6;
+            if (w.kind === 0) {
+                w.bone.getWorldPosition(_ifV).applyMatrix4(_ifInv);
+                ex = _ifV.x + w.off[0]; ey = _ifV.y + w.off[1]; ez = _ifV.z + w.off[2];
+                c1x = sx + w.bx * 0.5 + lgx; c1y = sy - w.d1; c1z = sz + w.bz * 0.5 + lgz;
+                c2x = ex + w.bx + lgx; c2y = ey - w.droop; c2z = ez + w.bz + lgz;
+                var rel = dying ? _mtS(R.let, w.rel, w.rel + 0.35) : (R.let >= 1 ? 1 : 0);
+                if (rel > 0) {   // let go: the end falls to hang (or lie) under its socket
+                    var hx = sx + w.bx * 0.4, hy = Math.max(floorY, sy - (ey < sy ? (sy - ey) * 1.05 : 0.5 * k)), hz = sz + w.bz * 0.4;
+                    ex += (hx - ex) * rel; ey += (hy - ey) * rel; ez += (hz - ez) * rel; c2y += (ey - (c2y)) * rel * 0.6;
+                }
+            } else {
+                var len = w.len, Pg = w.kind === 2 ? R.plugs[w.slot] : null;
+                ex = sx + w.bx + lgx; ey = sy - len; ez = sz + w.bz + lgz;
+                c1x = sx; c1y = sy - len * 0.4; c1z = sz + (w.kind === 2 ? 0.1 * k : 0);
+                c2x = ex - lgx * 0.4; c2y = ey + len * 0.35; c2z = ez - lgz * 0.4;
+                if (Pg && Pg.reach > 0) {
+                    var e = Pg.reach * Pg.reach * (3 - 2 * Pg.reach), tx = Pg.end.x, ty = Pg.end.y, tz = Pg.end.z;
+                    var dist = Math.sqrt((tx - sx) * (tx - sx) + (tz - sz) * (tz - sz)), sag = Math.max(0.15, 1.5 - dist / (k * 9)) * k * (0.6 + 0.4 * e);
+                    ex += (tx - ex) * e; ey += (ty - ey) * e; ez += (tz - ez) * e;
+                    c1x = sx + (ex - sx) * 0.15; c1y = sy - (0.5 * k + sag * 0.5); c1z = sz + (ez - sz) * 0.15;
+                    c2x = sx + (ex - sx) * 0.7; c2y = Math.min(ey, sy) - sag; c2z = sz + (ez - sz) * 0.7;
+                    Pg.c = [sx, sy, sz, c1x, c1y, c1z, c2x, c2y, c2z, ex, ey, ez];
+                } else if (Pg) Pg.c = null;
+            }
+            var r = w.r, qx = 0, qy = 0, qz = 0, lx = sx, ly = sy, lz = sz;
+            for (j = 0; j < ring; j++) {
+                var t = j / _IF_SEG, it = 1 - t, b0 = it * it * it, b1 = 3 * it * it * t, b2 = 3 * it * t * t, b3 = t * t * t;
+                var x = b0 * sx + b1 * c1x + b2 * c2x + b3 * ex, y = b0 * sy + b1 * c1y + b2 * c2y + b3 * ey, z = b0 * sz + b1 * c1z + b2 * c2z + b3 * ez;
+                if (y < floorY) y = floorY;
+                /* the tube's cross: across the way it runs */
+                var dx = x - lx, dyy = y - ly, dz = z - lz;
+                if (j === 0) { dx = c1x - sx; dyy = c1y - sy; dz = c1z - sz; }
+                var hl = Math.sqrt(dx * dx + dz * dz), nx, nz;
+                if (hl > 1e-5 * k) { nx = -dz / hl; nz = dx / hl; } else { nx = 1; nz = 0; }
+                var tl = Math.sqrt(dx * dx + dyy * dyy + dz * dz) || 1;
+                /* the second axis = the run x the first */
+                var ux = (dyy * nz) / tl, uy = (dz * nx - dx * nz) / tl, uz = (-dyy * nx) / tl;
+                var rr = (w.kind === 2 && j >= ring - 2) ? r * 1.9 : r, o = base + j * 12;
+                pos[o] = x + nx * rr; pos[o + 1] = y; pos[o + 2] = z + nz * rr;
+                pos[o + 3] = x + ux * rr; pos[o + 4] = y + uy * rr; pos[o + 5] = z + uz * rr;
+                pos[o + 6] = x - nx * rr; pos[o + 7] = y; pos[o + 8] = z - nz * rr;
+                pos[o + 9] = x - ux * rr; pos[o + 10] = y - uy * rr; pos[o + 11] = z - uz * rr;
+                lx = x; ly = y; lz = z;
+            }
+        }
+        R.geo.attributes.position.needsUpdate = true;
+        /* the beads: one small light running down each plugged line (out from the cube; `dir` -1 = back to it) */
+        var own = !(ctx && ctx.enemy), tt = now / 1000;
+        for (i = 0; i < _IF_PLUGS; i++) {
+            var Pb = R.plugs[i], bd = R.beads[i];
+            if (!Pb.c || Pb.reach < 1) { bd.visible = false; continue; }
+            var burst = Pb.burst > now, sp = burst ? 2.6 : 0.55, u = (tt * sp + i * 0.27) % 1; if (Pb.dir < 0) u = 1 - u;
+            var iu = 1 - u, q0 = iu * iu * iu, q1 = 3 * iu * iu * u, q2 = 3 * iu * u * u, q3 = u * u * u, C = Pb.c;
+            bd.position.set(q0 * C[0] + q1 * C[3] + q2 * C[6] + q3 * C[9], q0 * C[1] + q1 * C[4] + q2 * C[7] + q3 * C[10], q0 * C[2] + q1 * C[5] + q2 * C[8] + q3 * C[11]);
+            bd.scale.setScalar(burst ? 2.1 : 1);
+            bd.material.color.setHex(own ? 0x66f0ff : 0xff8a5c);
+            bd.visible = true;
+        }
+        /* the face */
+        if (R.F) {
+            var ex2 = (ctx && ctx.expr) || 'calm';
+            if (R.over && now < R.over.until) ex2 = R.over.expr; else R.over = null;
+            if (ex2 !== R.expr) { R.expr = ex2; R.exprT0 = now; }
+            _ifFaceDraw(R.F, R.expr, (now - (R.expr === 'calm' ? R.t0 : R.exprT0)) / 1000, ctx ? ctx.free : _IF_PLUGS);
+        }
+    }
+    /* the board's unit loop: who is plugged into her, what her face says */
+    var _IF_EXPR = { ifPlug: 'loading', cast: 'loading', castMagic: 'loading', castRanged: 'loading', ifSurge: 'surge', castAOE: 'surge', ifBalance: 'balance', castSupport: 'balance', castHeal: 'balance',
+        ifUpload: 'progress', castUltimate: 'progress', castMelee: 'angry', attack: 'angry', hit: 'hurt', hitHeavy: 'hurt' };
+    /* her own root inside the unit's wrap (found once, on her own model) */
+    function _ifRootOf(entry) {
+        if (!entry || !entry.model) return null;
+        if (entry._ew_ifRoot && entry._ew_ifRoot.parent) return entry._ew_ifRoot;
+        var wm = entry.model.getObjectByName('ewIfWires');
+        return (entry._ew_ifRoot = wm ? wm.parent : null);
+    }
+    function _ifUnitTick(entry, uid, dt, now) {
+        var m = _ifRootOf(entry); if (!m) return;
+        var R = m._ewIf || _ifState(m);
+        if (R.dead) return;
+        R.tReal = performance.now(); R.uid = uid;
+        var u = _findUnit(uid), ctx = R.ctx || (R.ctx = { targets: [], enemy: false, expr: 'calm', dying: false, dead: false, free: _IF_PLUGS });
+        ctx.targets.length = 0;
+        if (u) {
+            var us = state.units || [], out = [];
+            for (var i = 0; i < us.length; i++) { var v = us[i]; if (v && !v.dead && v._plugSrcId === uid && v.status && (v.status.plugged > 0 || v.status.uplink > 0)) out.push(v); }
+            out.sort(function (a, b) { return (a._plugSeq || 0) - (b._plugSeq || 0); });
+            /* a unit keeps the wire it was given (no jumping from line to line when an older one comes home) */
+            for (var s = 0; s < _IF_PLUGS; s++) { var keep = R.plugs[s].has ? R.plugs[s].tid : null, kept = null; for (var o = 0; o < out.length; o++) if (out[o] && out[o].id === keep) { kept = keep; out[o] = null; } ctx.targets[s] = kept; }
+            for (var o2 = 0; o2 < out.length; o2++) if (out[o2]) { for (var s2 = 0; s2 < _IF_PLUGS; s2++) if (ctx.targets[s2] == null) { ctx.targets[s2] = out[o2].id; break; } }
+            var nOut = 0; for (var s3 = 0; s3 < _IF_PLUGS; s3++) if (ctx.targets[s3] != null) nOut++;
+            ctx.free = _IF_PLUGS - nOut;
+            ctx.dying = _deathTweens.has(uid) || !!u._dying; ctx.dead = !!u.dead;
+            var vs = (typeof state.viewerSeat === 'number') ? state.viewerSeat : ((typeof window !== 'undefined' && window.ONLINE && window.ONLINE.seat) || 1);
+            ctx.enemy = u.player !== vs;
+            var st = u.status || {}, slot = (entry._ew_oneShot && entry._ew_oneShot.name) || entry._ew_curAnim;
+            ctx.expr = (ctx.dead || ctx.dying) ? (R.let >= 1 || ctx.dead ? 'dark' : R.let > 0.55 ? 'line' : 'nosignal') : (st.frozen > 0) ? 'frozen' : (st.stun > 0 || st.stunned > 0 || st.sleep > 0) ? 'dizzy' : (_IF_EXPR[slot] || 'calm');
+            if (ctx.dead && !ctx.dying) R.let = 1;
+            /* the cast's clip starts the pulses down the working wires, so the guest's copy does it too (no relay of its own) */
+            if (slot !== R.lastSlot) { R.lastSlot = slot; var fk = slot === 'ifSurge' ? 'surge' : slot === 'ifBalance' ? 'balance' : slot === 'ifUpload' ? 'upload' : null; if (fk) _ifFx(uid, fk, 1300); }
+        }
+        _ifStep(R, dt, now, ctx);
+    }
+    /* every other stage (the party builder, the dock, the team room, the viewer): the wire mesh's own draw hook runs the step */
+    function _ifDriveHook() {
+        var m = this.parent;
+        if (!m || window.EW_NO_IF_WIRES) return;
+        var R = m._ewIf || _ifState(m);
+        if (R.dead) return;
+        var real = performance.now();
+        if (real - R.tReal < 80 || real - R.hReal < 4) return;
+        var d = R.hReal ? Math.min(0.1, (real - R.hReal) / 1000) : 0.016;
+        R.hReal = real;
+        try { _ifStep(R, d, real, null); } catch (e) { R.dead = true; }
+    }
+    /* a cast's moment on her wires and her face (three-vfx-effects.js THE INTERFACE; relayed with the cast like every spell VFX) */
+    function _ifFx(uid, kind, ms) {
+        var e = _getUnitEntry(uid), m = _ifRootOf(e), R = m && m._ewIf;
+        if (!R || R.dead) return false;
+        var now = performance.now(), i;
+        if (kind === 'surge' || kind === 'balance' || kind === 'upload') for (i = 0; i < _IF_PLUGS; i++) { R.plugs[i].burst = now + (ms || 900); R.plugs[i].dir = kind === 'upload' ? -1 : 1; }
+        else R.over = { expr: kind, until: now + (ms || 900) };
+        if (kind === 'upload') setTimeout(function () { for (var j = 0; j < _IF_PLUGS; j++) R.plugs[j].dir = 1; }, ms || 900);
+        return true;
+    }
     /* ⛄ THE SNOWMAN (2026-11-27, thread "Add a snowman character"; mondo: "a new character, Snowman, and make all the individual
        parts for it like the carrot and the stick arms and the 3 snow ball body parts ... unique animations for its spells"). ONE file
        (Assets/characters/races/snowman/male/snowman.glb, put together from five Meshy parts by project files snowman/tools/assemble.py;
@@ -23716,6 +24152,8 @@ const ThreeRenderer = (function () {
         brainBody: function (root) { return _bbBuild(root); },
         /* 🪼 THE JELLYFISH, A REAL ONE (above, _jfBuild): the bell's pulse and swim; the arms and tentacles ride THE SWAY */
         jellyBody: function (root) { return _jfBuild(root); },
+        /* 🔌 THE INTERFACE (above, _ifBuild): her body hung under the server cube, the wires made each frame, the pixel face */
+        interfaceBody: function (root, anims, deps) { return _ifBuild(root, anims, deps || []); },
         /* ⛄ THE SNOWMAN (above, _snBuild): three balls, two sticks, a carrot, coal, a hat and a scarf, each its own part */
         snowman: function (root) { return _snBuild(root); },
         /* 🐟 THE DEEP SEA FISH IN PIECES (above, _dfBuild): the jaw, the lure and its jellyfish, the fans, the eel tail */
@@ -23730,6 +24168,7 @@ const ThreeRenderer = (function () {
         seraphBody: function (root, anims, deps) { return _sfBuild(root, deps || []); }
     };
     _PROC_RIGS.seraphBody.deps = [SF_WING_URL, SF_TONGS_URL];
+    _PROC_RIGS.interfaceBody.deps = [IF_CUBE_URL];
     _PROC_RIGS.unicornWings.deps = [UNI_WING_URL, UNI_HORN_URL];
     /* ♟ THE CHESS PIECE: one hinge, the same moves, for each of the six looks (sprites.js CHESS_PIECE_3D) */
     ['Pawn', 'Knight', 'Bishop', 'Rook', 'Queen', 'King'].forEach(function (P) { _PROC_RIGS['chess' + P] = function (root) { return _chessUnitBuild(root); }; });
@@ -24188,7 +24627,7 @@ const ThreeRenderer = (function () {
                     _swayScan(root);   // THE SWAY: a baked cape / tail rides spring bones (userData.ewSway, copied by every clone)
                     e.root = root;
                     e.clips = gltf.animations || [];
-                    e.bbox = _skinnedBBox(root);
+                    e.bbox = root._ew_fitBox || _skinnedBBox(root);   // a builder may say its own box (THE INTERFACE)
                     e.loading = false; e.at = Date.now();
                     var cbs = e.cbs; e.cbs = [];
                     for (var i = 0; i < cbs.length; i++) { try { cbs[i](e); } catch (_ex) {} }
@@ -25378,7 +25817,8 @@ const ThreeRenderer = (function () {
        has none gets the morph-list guard (a twin in the clone gets the full parent follow) */
     function _cloneMorphGuard(c) {
         if (c) c.traverse(function (n) {
-            if (n.isMesh && (n.name === 'ewSaHalo' || n.name === 'ewSaDrive')) { n.onBeforeRender = n.name === 'ewSaHalo' ? _saHaloHook : _saDriveHook; return; }   // 🔥 SATURN's glow card + its sky's driver (THE PLASMA DISK)
+            if (n.isMesh && (n.name === 'ewSaHalo' || n.name === 'ewSaDrive')) { n.onBeforeRender = n.name === 'ewSaHalo' ? _saHaloHook : _saDriveHook; return; }
+            if (n.isMesh && n.name === 'ewIfWires') { n.onBeforeRender = _ifDriveHook; return; }   // 🔌 THE INTERFACE: her wires on every stage   // 🔥 SATURN's glow card + its sky's driver (THE PLASMA DISK)
             if (!n.isSkinnedMesh || n.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender) return;
             n.onBeforeRender = (n.parent && n.parent.isMesh && n.parent.geometry === n.geometry) ? _twinFollowParent : _morphListGuard;
         });
@@ -26598,6 +27038,7 @@ const ThreeRenderer = (function () {
             if (entry._ew_procEye) _procRigEyeTrack(entry._ew_procEye);
             if (_tvStatic) _tvStaticTick();   // 📺 THE CURSED TV: the shared snow moves (throttled, once a frame whoever asks)
             if (_vrCodeTex) _vrCodeTick();   // 🦠 THE VIRUS: the code runs down the tendrils
+            if (_ifOn && entry.modelDef && entry.modelDef.procRig === 'interfaceBody') _ifUnitTick(entry, uid, dt, now);   // 🔌 THE INTERFACE: the wires, the swing, the face
             if (_hlOn) _hlUnitTick(entry, uid, now);   // 🎭 THE HOLLOW: the masks at home, the mask a Masked unit wears
             if (entry.modelDef && entry.modelDef.procRig === 'abomination') _abLimbTick(entry, uid, dt);
             if (entry._ew_oriRace !== false) _oriWatch(entry, uid);   // 🕊 THE ORIGAMI IN A FIGHT: a held shape met from the state alone
@@ -118329,6 +118770,7 @@ const ThreeRenderer = (function () {
         /* 🛻 THE MONSTER TRUCK: a slot's motion for every truck built after this call (dur s, pose(u) -> { y rx rz hood spin lean });
            an existing slot is replaced. Models already built keep their clips. */
         mtPose: function (slot, dur, pose) { if (slot && typeof pose === 'function') _MT_POSES[slot] = [+dur || 1, pose]; return true; },
+        ifFx: function (uid, kind, ms) { try { return _ifFx(uid, kind, ms); } catch (e) { return false; } },   // 🔌 THE INTERFACE: a cast's moment on her wires / her face
         jfPose: function (slot, dur, pose) { if (slot && typeof pose === 'function') _JF_POSES[slot] = [+dur || 1, pose]; return true; },   // 🪼 THE JELLYFISH: a spell's own clip
         bbPose: function (slot, dur, pose) { if (slot && typeof pose === 'function') _BB_POSES[slot] = [+dur || 1, pose]; return true; },   // 🧠 THE FLOATING BRAIN: a spell's own clip
         /* ⛄ THE SNOWMAN: the same for its parts (pose(u) -> { <node>: { p, rw, r, s } }, three-renderer.js THE SNOWMAN) */

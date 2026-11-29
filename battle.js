@@ -5272,6 +5272,7 @@
             const via = opts.via || 'displaced';
             _gatorSurfaceCheck(unit);   // 🐊 a Submerged unit off the liquid comes up
             _bendsDisplaced(unit, via);   // 🫧 THE BENDS: a push, pull, fling or lunge costs HP by the square
+            _ifCheckWires();   // 🔌 THE WIRES: a wire pops out past 6 squares
             if (unit.dead || unit._dying) return 0;
             _serpentKeepUp(unit, via);   // 🐍 a serpent body left behind by a blink is laid fresh beside him
             const depth = _chainDepth;
@@ -11099,6 +11100,7 @@
             if (payload.id === 'hexed' && sourceUnit) target._hexCasterId = sourceUnit.id;
             if (payload.id === 'payload' && sourceUnit) target._payloadSrcId = sourceUnit.id;
             if (payload.id === 'masked' && sourceUnit) _hollowMaskOn(target, sourceUnit);   // 🎭 THE MASKS: whose mask, at most 4 out
+            if ((payload.id === 'plugged' || payload.id === 'uplink') && sourceUnit) _ifPlugOn(target, sourceUnit, payload.id);   // 🔌 THE WIRES: whose wire, at most 4 out
             if (payload.id === 'bends') { target._bendsAt = { x: target.x, y: target.y }; if (sourceUnit) target._bendsSrcId = sourceUnit.id; }   // 🫧 THE BENDS: counting starts here   // 🦠 THE PAYLOAD: the Virus is credited when it goes off
             // DOT appliers get credit for their ticks: poison/burn end-of-round
             // damage resolves source-less (STATUS_DEFS onRoundEnd), so the
@@ -15136,6 +15138,7 @@
         function _nrRoundEnd() {
             if (!Array.isArray(state.units)) return;
             _payloadSpread();   // 🦠 THE PAYLOAD (the Virus): every carrier copies it to the teammates next to it
+            _ifCheckWires();   // 🔌 THE WIRES
             _monStrayStacks();   // 🦋 THE MONARCH: a stack nobody holds comes off
             _bannerRoundEnd();   // 🏯 the Clan Banners that stood their rounds come down
             for (const u of state.units.slice()) {
@@ -15254,6 +15257,119 @@
                 byUnit: unit, label: `${spell.name}: `, perStepMs: 140, noBreach: true, stopBefore: { x: unit.x, y: unit.y } }) || {};
             const moved = r.moved | 0, blocked = moved < dist && (r.hitWall || (r.hitUnits && r.hitUnits.length)) ? 1 : 0;
             return { count: Math.min(n, moved + blocked), animMs: r.animMs || moved * 140 };
+        }
+        /* ═══ THE WIRES (2026-11-29, THE INTERFACE; mondo named her and OK'd the kit) ═══ Plug In puts one of her 4 working wires
+           (IF_WIRES_MAX) in any unit but herself: an enemy gets `plugged` (Lagging, -1 SPD stage), an ally `uplink` (spells cost
+           25% less MP), 3 rounds. unit._plugSrcId = her id (an id, RULE #2), unit._plugSeq = when it went in; a unit is on one
+           wire at a time. A fifth plug pulls the oldest home. A wire pops out when its unit is more than IF_WIRE_REACH squares
+           from her or she is down (_ifCheckWires: after every move, shove, cast, death and at round's end; it reads the units, a
+           dozen, never the room). Power Surge is a `hitsStatusOnly: 'plugged'` barrage (through cover) and gives each ally on a
+           wire `surgeMp`; Load Balance (`loadBalance`) sets her and every unit on her wires, both teams, to the network's mean
+           HP share, nobody moved by more than `cap` of max HP, never a kill; Upload (`plugTarget`: one of HER Plugged enemies)
+           hits for +`uploadPer` a wire she has in another unit (_ifCastRow), rips that wire out, and on a kill gives her
+           `uploadMp` and renews every wire still out. three-renderer.js THE INTERFACE draws each working wire to its unit from
+           the same plain fields, so the guest sees them off the snapshot. Notes: champions-combat.md "THE INTERFACE". */
+        const IF_WIRES_MAX = 4, IF_WIRE_REACH = 6, IF_WIRE_ROUNDS = 3;
+        function _ifIs(u) { return !!u && u.race === 'interface'; }
+        function _ifWired(u) { return !!u && !u.dead && !!u._plugSrcId && (unitHasStatus(u, 'plugged') || unitHasStatus(u, 'uplink')); }
+        function _ifWiresOf(src) { return src ? (state.units || []).filter(u => _ifWired(u) && u._plugSrcId === src.id) : []; }
+        function _ifUnplug(u) { if (!u) return; clearStatus(u, 'plugged'); clearStatus(u, 'uplink'); delete u._plugSrcId; delete u._plugSeq; }
+        function _ifFx(src, kind, ms) { try { if (src && state.phase === 'battle' && !_skipVisuals() && window.ThreeRenderer && ThreeRenderer.ifFx) ThreeRenderer.ifFx(src.id, kind, ms || 1200); } catch (e) {} }
+        function _ifPlugOn(target, src, id) {
+            if (!target || !src) return;
+            const other = id === 'plugged' ? 'uplink' : 'plugged';
+            if (unitHasStatus(target, other)) clearStatus(target, other);   // one wire a unit: the new one takes the old one's place
+            state._plugSeq = (state._plugSeq | 0) + 1;
+            target._plugSrcId = src.id; target._plugSeq = state._plugSeq;
+            const out = _ifWiresOf(src).filter(u => u !== target);
+            while (out.length >= IF_WIRES_MAX) {
+                out.sort((a, b) => (a._plugSeq | 0) - (b._plugSeq | 0));
+                const old = out.shift();
+                _ifUnplug(old);
+                addLog(`🔌 ${_ctName(src)} pulls a wire home from ${_ctName(old)}.`);
+            }
+        }
+        function _ifCheckWires() {
+            if (!Array.isArray(state.units) || state.phase !== 'battle') return;
+            for (const u of state.units) {
+                if (!u || !u._plugSrcId) continue;
+                if (u.dead || !(unitHasStatus(u, 'plugged') || unitHasStatus(u, 'uplink'))) { delete u._plugSrcId; delete u._plugSeq; continue; }
+                const src = state.units.find(x => x && x.id === u._plugSrcId);
+                const far = !!src && (Math.abs(src.x - u.x) + Math.abs(src.y - u.y)) > IF_WIRE_REACH;
+                if (src && !src.dead && !src._dying && !far) continue;
+                _ifUnplug(u);
+                if (far) {
+                    addLog(`🔌 The wire pops out of ${_ctName(u)}: more than ${IF_WIRE_REACH} squares from ${_ctName(src)}.`);
+                    if (!_skipVisuals()) showFloatingTextForUnit(u, '🔌 UNPLUGGED', 'debuff', { durationMs: 1000, jitterY: -30 });
+                }
+            }
+        }
+        window._ifCheckWires = _ifCheckWires; window._ifWiresOf = _ifWiresOf;
+        /* the cast's own copy (doSpell, where _psCastRow is): Upload's hit grows by the other wires she has out */
+        function _ifCastRow(unit, spell, x, y, z) {
+            if (!spell || !(spell.uploadPer > 0) || !unit) return spell;
+            let t = null;
+            try { t = (typeof resolveUnitInColumn === 'function') ? resolveUnitInColumn(unit, x, y, z, { side: 'any' }) : null; } catch (e) { t = null; }
+            if (!t) t = unitAt(x, y, z) || unitAt(x, y);
+            unit._ifUpTid = t ? t.id : null;
+            const others = _ifWiresOf(unit).filter(u => !t || u.id !== t.id).length;
+            if (!(others > 0)) return spell;
+            const s = Object.assign({}, spell); s.dmg = (spell.dmg || 0) + spell.uploadPer * others; return s;
+        }
+        function _ifLoadBalance(unit, spell) {
+            if (!unit || unit.dead) return;
+            const cap = (spell.loadBalance && spell.loadBalance.cap) || 0.25;
+            const net = [unit].concat(_ifWiresOf(unit)).filter(u => u && !u.dead && !u._dying && u.maxHp > 0);
+            const avg = net.reduce((a, u) => a + Math.max(0, u.hp) / u.maxHp, 0) / net.length;
+            const parts = [];
+            for (const u of net) {
+                const lim = Math.round(u.maxHp * cap);
+                let d = Math.round(avg * u.maxHp) - u.hp; d = Math.max(-lim, Math.min(lim, d));
+                if (d < 0) d = -Math.min(-d, Math.max(0, u.hp - 1));   // it cannot kill
+                if (!d) continue;
+                if (d > 0) { const got = applyHealingToUnit(u, d, unit, { preScaled: true }) | 0; if (got > 0) parts.push(`${_ctName(u)} +${got}`); }
+                else {
+                    const was = u.hp;
+                    applyDamageToUnit(u, -d, `⚖ ${spell.name}: `, { ignoreArmor: true, damageType: 'dot', consumeMarked: false, allowMarkBonus: false, noPress: true,
+                        preScaled: true, exactDamage: true, _chivalryRedirected: true, flashColor: 'lightning' });
+                    if (u.hp < 1 && !u.dead) u.hp = 1;
+                    if (was - u.hp > 0) parts.push(`${_ctName(u)} -${was - u.hp}`);
+                }
+            }
+            addLog(`⚖ ${_ctName(unit)} uses ${_ctSp(spell.name)}: the network settles at ${Math.round(avg * 100)}% (${parts.length ? parts.join(', ') : 'nobody moves'}).`);
+        }
+        function _ifAfterCast(unit, spell) {
+            if (_ifIs(unit) && spell && state.phase === 'battle') {
+                const id = spell._procedureOf || spell.id;
+                if (spell.surgeMp > 0 && !unit.dead) {
+                    const got = [];
+                    for (const a of _ifWiresOf(unit)) {
+                        if (!unitHasStatus(a, 'uplink') || !(a.maxMp > 0)) continue;
+                        const n = Math.min(spell.surgeMp, Math.max(0, a.maxMp - a.mp)); if (!(n > 0)) continue;
+                        a.mp += n; got.push(a);
+                        if (!_skipVisuals()) showFloatingTextForUnit(a, `+${n} MP`, 'mp', { durationMs: 1100, jitterY: -30 });
+                    }
+                    if (got.length) addLog(`🔌 ${spell.name}: ${got.map(_ctName).join(', ')} get${got.length === 1 ? 's' : ''} ${spell.surgeMp} MP down the wire.`);
+                }
+                if (spell.uploadPer > 0) {
+                    const t = unit._ifUpTid ? state.units.find(u => u && u.id === unit._ifUpTid) : null; unit._ifUpTid = null;
+                    if (t && (t.dead || t._dying)) {
+                        delete t._plugSrcId; delete t._plugSeq;
+                        if (!unit.dead) {
+                            const n = Math.min(spell.uploadMp || 0, Math.max(0, unit.maxMp - unit.mp)); unit.mp += n;
+                            const out = _ifWiresOf(unit);
+                            for (const w of out) for (const k of ['plugged', 'uplink']) if (w.status && w.status[k] > 0 && w.status[k] < IF_WIRE_ROUNDS) w.status[k] = IF_WIRE_ROUNDS;
+                            addLog(`🔌 ${_ctName(unit)} finishes the upload: +${n} MP${out.length ? ', every wire renewed' : ''}.`);
+                            if (!_skipVisuals() && n > 0) showFloatingTextForUnit(unit, `+${n} MP`, 'mp', { durationMs: 1100, jitterY: -30 });
+                        }
+                    } else if (t && _ifWired(t) && t._plugSrcId === unit.id) {
+                        _ifUnplug(t); addLog(`🔌 The wire rips out of ${_ctName(t)}.`);
+                    }
+                }
+                void id;
+                markDirty('hud');
+            }
+            _ifCheckWires();
         }
         /* 🦠 `hitsStatusOnly` (Zero Day): a barrage that only touches enemies carrying that status */
         function _barrageStatusOk(spell, e) {
@@ -51045,6 +51161,7 @@
             // shove (resolveTileArrival). A flyer that lands at the end of its
             // move takes it too; one still in the air only meets the gravity field.
             _bendsWalk(unit, _originX, _originY, opts.trail);   // 🫧 THE BENDS: every square of the walk costs HP
+            _ifCheckWires();   // 🔌 THE WIRES: a wire pops out past 6 squares
             resolveTileArrival(unit, { via: 'move' });
             _skaterBankMove(unit, _originX, _originY, x, y, dist, opts.trail);   // 🛹 a straight roll banks Momentum
             _mtBankRevs(unit, dist);   // 🛻 THE MONSTER TRUCK: every square driven banks a Rev
@@ -53312,6 +53429,10 @@
                 if (spell.tomb && unit._tombSpent) return 'The tomb is spent';   // ⚱ THE TOMB: once a match   // 📰 not today's headline
                 if (spell.hitsStatusOnly === 'payload' && !getHostileUnits(unit.player, unit).some(e => e && !e.dead && unitHasStatus(e, 'payload'))) return '🦠 No Payload out';
                 if (spell.hitsStatusOnly === 'masked' && !getHostileUnits(unit.player, unit).some(e => e && !e.dead && unitHasStatus(e, 'masked'))) return '🎭 No mask out';   // 🎭 THE HOLLOW
+                if (spell.hitsStatusOnly === 'plugged' || spell.needsWire) {   // 🔌 THE INTERFACE: her spells run down the wires
+                    const _iw = _ifWiresOf(unit);
+                    if (!(spell.needsWire === true ? _iw.length : _iw.some(e => unitHasStatus(e, 'plugged')))) return spell.needsWire === true ? '🔌 No wire out' : '🔌 No wire in an enemy';
+                }
                 if (spell.viewersMin > 0 && getViewers(unit) < spell.viewersMin) return '🎮 Need ' + spell.viewersMin + ' viewers';   // 🎮 THE VIEWERS
                 if (spell.limbsMin > 0 && getLimbs(unit) < spell.limbsMin) return '🫀 Need ' + spell.limbsMin + ' limbs';   // 🫀 THE ABOMINATION: Unfold
                 if (spell.rewindTape > 0 && !getHostileUnits(unit.player, unit).some(e => e && !e.dead && _tvTapeAmount(e, spell) > 0)) return '📼 Nothing on tape';   // 📺 Rewind: no enemy took a hit last round
@@ -53654,6 +53775,8 @@
             if ((spell.kind === 'pull' || spell.kind === 'swap') && spell.allyOnly && u.id === unit.id) return false;
             /* 💰 `noSelf` (THE BANKER PASS 2026-11-16: Line of Credit): the cast only takes another unit, never the caster */
             if (spell.noSelf && u.id === unit.id) return false;
+            /* 🔌 `plugTarget` (THE INTERFACE: Upload): only an enemy on one of the caster's own wires */
+            if (spell.plugTarget && !(u._plugSrcId === unit.id && unitHasStatus(u, 'plugged'))) return false;
             /* 🪆 `unwatched` (Look Behind You): only a unit that is not looking at the doll (_dollWatchedBy) */
             if (spell.unwatched && !u.dead && u.id !== unit.id && _dollWatchedBy(u, unit)) return false;
             /* 📺 `rewindTape` (Rewind): only a unit with something on last round's tape */
@@ -86983,6 +87106,7 @@
             if (spell && unit && unit.race === 'leprechaun') spell = _lepCastRow(unit, spell);
             /* 💉 THE PLASTIC SURGEON: a procedure becomes its ally or enemy cast (_psCastRow); his casts remember what finishAction needs */
             if (spell && spell.procedure) spell = _psCastRow(unit, spell, x, y, z);
+            if (spell && spell.uploadPer > 0) spell = _ifCastRow(unit, spell, x, y, z);   // 🔌 THE INTERFACE: Upload, +30 a wire out
             if (spell && spell.ogFortunes) spell = _ogCastRow(unit, spell);   // 🕊 THE ORIGAMI GIRL: Pick a Number rolls its flap (after the ally / enemy cast is picked)
             if (spell && spell.acRole && unit && unit.race === 'actor') spell = _acCastRow(unit, spell);   // 🎭 THE ACTOR: In Character (the costume already worn)
             if (spell && spell.bpPick && _mpIs(unit) && state._bpPick != null) unit._mpPickHeld = state._bpPick;   // 🎛 THE MUSIC PRODUCER: the picker's choice rides to finishAction
@@ -87779,6 +87903,7 @@
                 _acAfterCast(unit, spell);   // 🎭 THE ACTOR: the role's status goes on (In Character)
                 _jnAfterCast(unit, spell);   // 🚪 THE GOD OF DOORS: the face that cast it leads (Two Faces)
                 _wnAfterCast(unit, spell, x, y);   // ☂📺 THE WEATHERMAN + NEWS ANCHOR: The Forecast, the strike, Fake News, The Rundown
+                _ifAfterCast(unit, spell);   // 🔌 THE INTERFACE: Surge's MP, Upload's rip / refund; every wire's reach
                 _chpgAfterCast(unit, spell, x, y);   // 📣🏀 THE CHEERLEADER + THE POINT GUARD: the toss's landing, the chant, the ankles, the lob, Spirit
                 if (_mpIs(unit)) { _mpAfterCast(unit, spell, unit._mpPickHeld); unit._mpPickHeld = null; state._bpPick = null; }   // 🎛 THE MUSIC PRODUCER: the song
                 if (spell.kind !== 'dash' && Array.isArray(spell.selfStatusAfter) && spell.selfStatusAfter.length && !unit.dead && state.phase === 'battle') {
@@ -89380,7 +89505,7 @@
                 // click could still reach here and used to burn 55 MP on a nova
                 // that hit nothing.
                 if ((spell.hitsWetOnly || spell.hitsStatusOnly) && _barrageTargets(unit, spell).length === 0) {
-                    addLog(spell.hitsStatusOnly ? `${_ctSp(spell.name)}: no ${spell.hitsStatusOnly === 'masked' ? 'Masked enemy' : 'Payload carrier'} in range.` : `${_ctSp(spell.name)}: no enemies are standing in water.`, _clickSeat());
+                    addLog(spell.hitsStatusOnly ? `${_ctSp(spell.name)}: no ${spell.hitsStatusOnly === 'masked' ? 'Masked enemy' : spell.hitsStatusOnly === 'plugged' ? 'Plugged enemy' : 'Payload carrier'} in range.` : `${_ctSp(spell.name)}: no enemies are standing in water.`, _clickSeat());
                     playErrorSfx();
                     return 0;
                 }
@@ -90895,6 +91020,7 @@
                 const _shApplyAt = (_shCam && _shCam.mode === 'self') ? actionMs(680) : 0;
                 window.setTimeout(() => {
                     if (unit.dead) return;
+                    if (spell.loadBalance) { _ifLoadBalance(unit, spell); markDirty('hud'); renderIfDirty(); return; }   // 🔌 THE INTERFACE: Load Balance
                     // selfHealPct is already a percent of (scaled) max HP — opt it out
                     // of the level scale; the flat heal fallback still scales.
                     const _shGot = applyHealingToUnit(unit, healAmt, unit, _shPre ? { preScaled: true } : {});
@@ -94796,6 +94922,7 @@
         }
 
         function checkWin() {
+            _ifCheckWires();   // 🔌 THE WIRES: her wires come out when she goes down
             /* Mystery Dungeon owns its outcome: party wipe ends the run via
                _mdEndRun (never finalizeMatch), enemy wipe ends nothing, and
                reaching the stairs is handled on move completion. */

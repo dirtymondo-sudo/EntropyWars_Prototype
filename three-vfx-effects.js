@@ -48959,6 +48959,97 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         hlWake: _hlxWake3D, 'hlWake:drag': _hlxWakeDrag3D,
     });
 
+    /* ══ THE INTERFACE (2026-11-29; mondo named her and OK'd the kit + this plan) ══ A girl asleep on her wires under a server cube.
+       The wires themselves are the renderer's (three-renderer.js THE INTERFACE: the working wire flies to its unit, the beads run
+       down it, the cube's pixel face changes); these are the lights on top. The screen's green is her own colour, the side reads
+       in the rings and sparks (own cyan / enemy pink-orange, _hdSide).
+         PLUG IN: a green line from the cube to the body as the wire lands, a bite of sparks, a ring at the socket.
+         POWER SURGE (aura on her): three rings out to her reach, then a line and a burst on every unit on her wires.
+         LOAD BALANCE (aura on her): a level ring on her and on every unit on her wires, all at the same height.
+         UPLOAD: rings closing on the victim, a pale line up the wire to the cube, pixels rising off the body.
+       Kill switch: window.EW_NO_IF_VFX. Notes: docs/notes/champions-combat.md "THE INTERFACE". */
+    var _IFX_G = 0x39ff6a, _IFX_PALE = 0xd8ffe4;
+    function _ifxOff() { return _catOff('spells') || (typeof window !== 'undefined' && !!window.EW_NO_IF_VFX); }
+    function _ifxWired(cu) {
+        var out = [];
+        try { var us = (window.GAME && GAME.state && GAME.state.units) || []; for (var i = 0; i < us.length; i++) { var v = us[i]; if (cu && v && !v.dead && v._plugSrcId === cu.id && v.status && (v.status.plugged > 0 || v.status.uplink > 0) && !_afFogHides(v.x, v.y)) out.push(v); } } catch (e) {}
+        return out;
+    }
+    EFFECTS['ifPlug_impact'] = { layers: [
+        { sprite: 'flash', ml: 170, z: 50, size0: 10, size1: 46, tint: _IFX_PALE, opacity0: 0.7, delayMs: 300 },
+        { count: 12, sprite: 'spark', ml: [300, 560], offsetXY: 6, z: [40, 60], tint: _IFX_G, vxRange: 150, vyRange: 150, vzRange: [20, 110], gravity: 220, size0: [3, 5], size1: 1, opacity0: 0.95, delayMs: 300 },
+    ] };
+    function _ifxPlug3D(tx, ty, r, o) {
+        if (_ifxOff() || _afFogHides(tx, ty)) return;
+        o = o || {};
+        var F = _nrvFrame(tx, ty), ts = F.ts, from = _afCaster(tx, ty, o), cu = _fx5UnitAt(from.x, from.y), C = _hdSide(cu || { player: o.owner });
+        var h = _lgBodyH(_lgUidAt(tx, ty), ts) * 0.7;
+        var th = from.fogged ? null : _hdThread(F, from.x, from.y, h, _IFX_G, 700, ts * 0.03, 300);
+        if (th) _sigRunOwned(F.g, 720, function (el) { th.run(el); });
+        _fxDelay(function () { try { _sigShockRing3D(tx, ty, { r0: ts * 0.1, r1: ts * 0.4, ms: 420, color: C.a, height: h, torus: true, opacity: 0.5 }); } catch (e) {} }, 300);
+        _fxDelay(function () { try { _sigShockRing3D(tx, ty, { r0: ts * 0.2, r1: ts * 0.55, ms: 420, color: C.b, height: ts * 0.05 }); } catch (e) {} }, 330);
+    }
+    EFFECTS['ifSurge_aura'] = { layers: [
+        { sprite: 'flash', ml: 240, z: 150, size0: 18, size1: 90, tint: _IFX_PALE, opacity0: 0.5, delayMs: 250 },
+        { count: 16, sprite: 'spark', ml: [320, 620], offsetXY: 14, z: [120, 170], tint: _IFX_G, vxRange: 170, vyRange: 170, vzRange: [-120, 20], drag: 1.0, size0: [3, 6], size1: 1, opacity0: 0.95, delayMs: 260 },
+    ] };
+    EFFECTS['ifSurge_impact'] = { layers: [
+        { sprite: 'flash', ml: 180, z: 50, size0: 12, size1: 56, tint: _IFX_PALE, opacity0: 0.75 },
+        { count: 14, sprite: 'spark', ml: [300, 600], offsetXY: 8, z: [30, 70], tint: _IFX_G, vxRange: 170, vyRange: 170, vzRange: [30, 130], gravity: 240, size0: [3, 6], size1: 1, opacity0: 0.95 },
+    ] };
+    function _ifxNet3D(tx, ty, o, each) {
+        var cu = _fx5UnitAt(tx, ty), C = _hdSide(cu || { player: (o && o.owner) != null ? o.owner : _cbOwnerNear(tx, ty) });
+        _ifxWired(cu).forEach(function (v, i) { _fxDelay(function () { try { each(v, C, i); } catch (e) {} }, 380 + i * 90); });
+        return C;
+    }
+    function _ifxSurge3D(tx, ty, r, o) {
+        if (_ifxOff() || _afFogHides(tx, ty)) return null;
+        var ts = _worldPos(tx, ty).ts;
+        var C = _ifxNet3D(tx, ty, o, function (v, C2) {
+            var F = _nrvFrame(v.x, v.y), h = _lgBodyH(_lgUidAt(v.x, v.y), ts) * 0.7, th = _hdThread(F, tx, ty, h, _IFX_PALE, 420, ts * 0.045, 120);
+            _sigRunOwned(F.g, 440, function (el) { th.run(el); });
+            _sigShockRing3D(v.x, v.y, { r0: ts * 0.15, r1: ts * 0.6, ms: 400, color: C2.a, height: ts * 0.05 });
+        });
+        for (var i = 0; i < 3; i++) (function (j) {
+            _fxDelay(function () { try { _sigShockRing3D(tx, ty, { r0: ts * 0.3, r1: ts * ((r > 0 ? r : 6) + 0.5), ms: 650, color: j === 1 ? _IFX_G : (j ? C.b : C.a), height: ts * (0.05 + 0.06 * j), opacity: 0.28, torus: j > 0 }); } catch (e) {} }, 260 + j * 130);
+        })(i);
+        return true;
+    }
+    EFFECTS['ifBalance_aura'] = { layers: [
+        { sprite: 'flash', ml: 260, z: 150, size0: 14, size1: 70, tint: _IFX_G, opacity0: 0.4, delayMs: 300 },
+        { anchor: 'floor', mode: 'world', sprite: 'halo-ring', ml: 620, z: 3, tint: _IFX_G, size0: 20, size1: 70, opacity0: 0.35, delayMs: 300 },
+    ] };
+    function _ifxBalance3D(tx, ty, r, o) {
+        if (_ifxOff() || _afFogHides(tx, ty)) return null;
+        var ts = _worldPos(tx, ty).ts, lvl = ts * 0.32;
+        var ring = function (x, y, C) { _sigShockRing3D(x, y, { r0: ts * 0.55, r1: ts * 0.3, ms: 620, color: _IFX_G, height: lvl, torus: true, opacity: 0.55 }); _sigShockRing3D(x, y, { r0: ts * 0.2, r1: ts * 0.6, ms: 520, color: C.a, height: ts * 0.05 }); };
+        var C = _ifxNet3D(tx, ty, o, function (v, C2) { ring(v.x, v.y, C2); });
+        _fxDelay(function () { try { ring(tx, ty, C); } catch (e) {} }, 380);
+        return true;
+    }
+    EFFECTS['ifUpload_impact'] = { layers: [
+        { sprite: 'flash', ml: 220, z: 60, size0: 14, size1: 70, tint: _IFX_PALE, opacity0: 0.75, delayMs: 520 },
+        { count: 26, sprite: 'spark', ml: [700, 1100], offsetXY: 10, z: [10, 70], tint: _IFX_G, vxRange: 40, vyRange: 40, vzRange: [120, 260], drag: 0.4, size0: [3, 6], size1: 2, opacity0: 0.95, delayMs: 300 },
+    ] };
+    function _ifxUpload3D(tx, ty, r, o) {
+        if (_ifxOff() || _afFogHides(tx, ty)) return;
+        o = o || {};
+        var F = _nrvFrame(tx, ty), ts = F.ts, from = _afCaster(tx, ty, o), cu = _fx5UnitAt(from.x, from.y), C = _hdSide(cu || { player: o.owner });
+        var h = _lgBodyH(_lgUidAt(tx, ty), ts) * 0.7, ths = [];
+        if (!from.fogged) for (var i = 0; i < 2; i++) ths.push(_hdThread(F, from.x, from.y, h * (0.9 + 0.25 * i), i ? _IFX_G : _IFX_PALE, 1100, ts * (0.06 - 0.025 * i), 240));
+        if (ths.length) _sigRunOwned(F.g, 1120, function (el) { ths.forEach(function (t) { t.run(el); }); });
+        for (var j = 0; j < 3; j++) (function (k) {
+            _fxDelay(function () { try { _sigShockRing3D(tx, ty, { r0: ts * (0.95 - 0.1 * k), r1: ts * 0.15, ms: 420, color: k === 1 ? _IFX_G : (k ? C.b : C.a), height: h * (0.3 + 0.35 * k), torus: true, opacity: 0.5 }); } catch (e) {} }, 120 + k * 150);
+        })(j);
+    }
+    Object.assign(SPELL_MAP, {
+        ifPlug:    { impact: 'ifPlug_impact' },
+        ifSurge:   { aura: 'ifSurge_aura', impact: 'ifSurge_impact' },
+        ifBalance: { aura: 'ifBalance_aura' },
+        ifUpload:  { impact: 'ifUpload_impact' },
+    });
+    Object.assign(_spell3DGeometry, { ifPlug: _ifxPlug3D, ifSurge: _ifxSurge3D, ifBalance: _ifxBalance3D, ifUpload: _ifxUpload3D });
+
     /* ══ THE STREAMER + E-GIRL (2026-11-18, mondo approved the kit) ══ One race, live all day: every hit builds the chat (THE
        VIEWERS, battle.js), the spends cash it in. The race's own colour is stream purple; the side reads on the rings (THE RIOT
        PASS: own side cyan-blue, the other side pink-orange). The pop-ups stand BESIDE the body (_tvxPanel), never on the caster,

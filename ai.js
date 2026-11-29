@@ -4986,6 +4986,8 @@
             val += 40 + 35 * _pn;
         }
         if (sp && sp.hitsStatusOnly === 'payload' && tg.status && tg.status.payload > 0) val += Math.min(70, effHp(tg)) * landP;
+        /* 🔌 THE WIRES (2026-11-29, the Interface): a fresh wire in an enemy is the setup for Power Surge and Upload */
+        if (sp && Array.isArray(sp.statusEffects) && sp.statusEffects.some(e => e && e.id === 'plugged') && !(tg.status && tg.status.plugged > 0)) val += 45 * landP;
         /* 🎭 THE MASKS (2026-11-23, the Hollow): a fresh mask is worth a setup for Puppet Strings / Wake; the drag rows (Wake) are
            worth the squares each Masked enemy would be dragged (Chebyshev distance - 1, up to dragToCaster) at dragDmgPer each */
         if (sp && (sp.statusEffects || []).some(e => e && e.id === 'masked') && !(tg.status && tg.status.masked > 0)) val += 55;
@@ -6598,6 +6600,15 @@
             let s = 0;
             for (const a of inArea) s += healValue(g, unit, a, perTick * ticks, v) * 0.6;
             return s;
+        }
+        /* 🔌 THE INTERFACE: Load Balance is worth what it moves her way (HP her team gains + HP the enemy loses), never cast without a wire */
+        if (kind === 'selfHeal' && spell.loadBalance) {
+            const net = [unit].concat((g.state.units || []).filter(u => u && !u.dead && u._plugSrcId === unit.id && u.status && (u.status.plugged > 0 || u.status.uplink > 0)));
+            if (net.length < 2) return 0;
+            const cap = spell.loadBalance.cap || 0.25, avg = net.reduce((t, u) => t + Math.max(0, u.hp) / Math.max(1, u.maxHp), 0) / net.length;
+            let s = 0;
+            for (const u of net) { const d = Math.max(-cap, Math.min(cap, avg - u.hp / Math.max(1, u.maxHp))) * u.maxHp; s += (_sidesAllied(u.player, unit.player) ? d : -d); }
+            return s * 0.6;
         }
         if (kind === 'selfHeal') {
             const healAmt = spell.selfHealPct ? Math.floor(unit.maxHp * spell.selfHealPct)

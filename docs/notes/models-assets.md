@@ -2563,3 +2563,9 @@ Credits: concepts 3 pictures, two models, one rig.
   coming out no curvier, so the rigged model itself is reshaped in bind space (project files `octopus-girl/curvy.py <in> <out> 0.75
   0.16`: each breast grows 75 % about a point inside it, hips + thighs 16 % wider, the waist 5 % in; hair and arms untouched, the
   weights untouched, normals made again where it moved). `Meshy_AI_octopus_girl_v3_writhe.glb`.
+
+## THE INTERFACE'S FILES (2026-11-29)
+`Assets/characters/races/interface/female/`: `interface_body.glb` (Meshy image-to-3D + Meshy rig from the picked concept, her
+alone in the bandages), `interface_cube.glb` (Meshy, the server cube, screen on +X, turned in code), `interface_px.png` (128 px,
+Sprite AI restyle of the concept with the cube, background cut by a border flood over grey). Optimized copies made (RULE #1f).
+No bake step: the body, cube, wires and face are put together at load. Notes: champions-combat.md "THE INTERFACE".
