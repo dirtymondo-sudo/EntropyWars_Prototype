@@ -21637,7 +21637,7 @@ const ThreeRenderer = (function () {
        comes forward), kL kR (a knee straightens: 1 = straight) */
     function _ifPose(a, R) {
         var f = function (n) { return a[n] || 0; }, k = R.k, d = {};
-        d.ewIfSwing = { p: [0, f('bob') * k, 0], r: [f('sx'), 0, f('sz')] };
+        d.ewIfSwing = { p: [0, f('bob') * k, 0], r: [f('sx'), f('spin'), f('sz')] };   // spin: the swung-out body whirls round the cube (sz out, then spin)
         d.ewIfHang = { p: [0, f('up') * k, 0], r: [f('tx'), f('ty'), f('tz')] };
         d.ewIfCube = { p: [f('cx') * k, (f('bob') + f('cy')) * k, f('cz') * k], r: [f('crx'), f('cry'), f('crz')] };
         var ar = f('arch'), hx = f('hx');
@@ -21670,13 +21670,18 @@ const ThreeRenderer = (function () {
             return { bob: 0.03 * _ifSin(u, 2), crx: 0.2, sx: -0.3 + 0.04 * _ifSin(u, 1), sz: 0.03 * _ifSin(u, 1, 0.25), tx: 0.12, lL: -0.25, lR: -0.15, hx: -0.1,
                      aL: 0.1, aR: 0.1 };
         }],
-        /* Body Slam (the basic attack, 1.1 s; mondo 11-29: "can it just swing the body and slap people with it"): the cube pulls back and
-           she swings out behind it, then it lunges and whips her forward like a flail, legs out straight, into the square in front */
-        castMelee: [1.1, function (u) {
-            var back = _mtBump(u, 0.05, 0.26, 0.4), hit = _mtBump(u, 0.36, 0.48, 0.72), stiff = _mtS(u, 0.25, 0.4) * (1 - _mtS(u, 0.65, 0.85));
-            return { sx: -0.6 * back + 1.25 * hit, cz: -0.22 * back + 0.5 * hit, crx: -0.22 * back + 0.38 * hit, cy: 0.12 * back - 0.1 * hit, up: 0.05 * hit,
-                     tx: 0.25 * back - 0.35 * hit, kL: stiff, kR: stiff, lL: 0.35 * hit - 0.2 * back, lR: 0.15 * hit - 0.2 * back, aL: 0.9 * hit, aR: 0.9 * hit,
-                     hx: 0.3 * hit, arch: 0.3 * hit };
+        /* Body Slam (the basic attack, 1.35 s; mondo 11-29: "swing the body and slap people with it", then "way bigger and wilder ... the
+           wires are long enough to make her reach 2"): the cube rises and pays the wires out, whirls her round itself twice like a flail,
+           then drops and lunges and she comes round flat and stiff into the target two squares off; the wires reel her back in.
+           (sz swings her out sideways, spin turns that round the cube: at -PI/2 past whole turns she points straight ahead) */
+        castMelee: [1.35, function (u) {
+            var out = _mtS(u, 0.02, 0.2) * (1 - _mtS(u, 0.72, 0.95)), pay = _mtS(u, 0.05, 0.5) * (1 - _mtS(u, 0.74, 0.97));
+            var whirl = _mtS(u, 0.08, 0.6), slam = _mtBump(u, 0.52, 0.62, 0.8), rise = _mtBump(u, 0.02, 0.22, 0.58);
+            var stiff = _mtS(u, 0.06, 0.2) * (1 - _mtS(u, 0.74, 0.92)), wob = _ifSin(u, 9) * out * (1 - slam);
+            return { sz: 1.22 * out + 0.3 * slam, spin: -Math.PI * 4.5 * whirl, up: -2.3 * pay,
+                     cy: 0.45 * rise - 1.75 * slam, cz: 1.25 * slam, crx: 0.45 * slam - 0.15 * rise, cry: -1.2 * out * (1 - slam), crz: 0.12 * wob,
+                     tz: 0.18 * wob, kL: stiff, kR: stiff, lL: -0.15 * stiff, lR: -0.38 * stiff, aL: 1.6 * stiff, aR: 1.9 * stiff, eL: -0.15 * stiff, eR: -0.15 * stiff,
+                     hx: 0.75 * stiff, arch: 0.45 * stiff };
         }],
         /* Plug In (1.2 s): her head snaps up and her back arches for a beat as the cube nods the plug out */
         ifPlug: [1.2, function (u) {
@@ -118773,6 +118778,7 @@ const ThreeRenderer = (function () {
         /* 🛻 THE MONSTER TRUCK: a slot's motion for every truck built after this call (dur s, pose(u) -> { y rx rz hood spin lean });
            an existing slot is replaced. Models already built keep their clips. */
         mtPose: function (slot, dur, pose) { if (slot && typeof pose === 'function') _MT_POSES[slot] = [+dur || 1, pose]; return true; },
+        ifClipOf: function (uid) { var e = _getUnitEntry(uid), st = _strikeTweens.get(uid); return e ? [e._ew_curAnim, e._ew_oneShot ? e._ew_oneShot.name : null, st ? st._phase : null, e.actions ? Object.keys(e.actions).length : 0] : null; },   // the probe's read (playtest_interface.js TRACE)
         ifFx: function (uid, kind, ms) { try { return _ifFx(uid, kind, ms); } catch (e) { return false; } },   // 🔌 THE INTERFACE: a cast's moment on her wires / her face
         jfPose: function (slot, dur, pose) { if (slot && typeof pose === 'function') _JF_POSES[slot] = [+dur || 1, pose]; return true; },   // 🪼 THE JELLYFISH: a spell's own clip
         bbPose: function (slot, dur, pose) { if (slot && typeof pose === 'function') _BB_POSES[slot] = [+dur || 1, pose]; return true; },   // 🧠 THE FLOATING BRAIN: a spell's own clip

@@ -101,18 +101,21 @@ const READ = () => {
         if (act === 'hit') { foe.ap = 9; foe.hasAttacked = false; foe.x = pg.x + 1; foe.y = pg.y; ThreeRenderer.invalidateUnits(); st._blitzActiveUnitId = foe.id; st.currentPlayer = 2; st.actionMode = 'attack'; const f = GAME.doAttack || window.doAttack; return 'hit ' + (f ? f(foe, pg.x, pg.y, pg.z) : 'none'); }
         if (act === 'death') { foe.ap = 9; foe.hasAttacked = false; pg.hp = 1; foe.x = pg.x + 1; foe.y = pg.y; ThreeRenderer.invalidateUnits(); st._blitzActiveUnitId = foe.id; st.currentPlayer = 2; st.actionMode = 'attack'; const f = GAME.doAttack || window.doAttack; return 'death ' + (f ? f(foe, pg.x, pg.y, pg.z) : 'none'); }
         if (act === 'walk') { st.actionMode = 'move'; const f = GAME.doMove || window.doMove; return 'move ' + (f ? f(pg, pg.x + 2, pg.y, pg.z) : 'none'); }
-        if (act === 'attack') { pg.x = foe.x - 1; ThreeRenderer.invalidateUnits(); st.actionMode = 'attack'; const f = GAME.doAttack || window.doAttack; return 'attack ' + (f ? f(pg, foe.x, foe.y, foe.z) : 'none'); }
+        if (act === 'attack') { pg.x = foe.x - 2; ThreeRenderer.invalidateUnits(); st.actionMode = 'attack'; const f = GAME.doAttack || window.doAttack; return 'attack ' + (f ? f(pg, foe.x, foe.y, foe.z) : 'none'); }
         if (/:/.test(act)) { const who = act.split(':')[1], t = who === 'ally' ? st.units.find(u => u.player === 1 && u !== pg && u.y === window.__pgSpot.y + 2) : st.units.find(u => u.player === 2 && u !== foe && u.y === window.__pgSpot.y - 2); const sp0 = JSON.parse(JSON.stringify(SPELL_BY_ID[act.split(':')[0]])); pg.spells = [sp0]; pg._spellSlots = [sp0.id]; st.actionMode = 'spell'; st.selectedTool = sp0.name; return 'spell on ' + who + ' ' + (t && t.race) + ' ' + GAME.doSpell(pg, t.x, t.y, t.z); }
+        if (act === 'swing') { triggerAttackAnim(pg, foe.x, foe.y); return 'swing ' + JSON.stringify(ThreeRenderer.ifClipOf(pg.id)) + ' kind ' + (GAME.state._attackAnimKind && GAME.state._attackAnimKind[pg.id]); }   // the basic attack's clip alone, no delivery
         if (act === 'state') return JSON.stringify(st.units.filter(u => u._plugSrcId || u === pg).map(u => [u.race, u.player, u.hp + '/' + u.maxHp, u.mp, JSON.stringify(u.status), u._plugSeq]));
-        const sp = JSON.parse(JSON.stringify(SPELL_BY_ID[act])); pg.spells = [sp]; pg._spellSlots = [act]; st.actionMode = 'spell'; st.selectedTool = sp.name;
+        const sp = JSON.parse(JSON.stringify(SPELL_BY_ID[act === 'slam' ? 'ifPlug' : act])); if (act === 'slam') { sp.animSlot = 'castMelee'; }   // slam = the basic attack's clip seen as a cast (the holds line up with a cast) pg.spells = [sp]; pg._spellSlots = [sp.id]; st.actionMode = 'spell'; st.selectedTool = sp.name;
         const self = !(sp.range > 0); return 'spell ' + GAME.doSpell(pg, self ? pg.x + 2 : foe.x, self ? pg.y : foe.y, foe.z);
       } catch (e) { return 'threw ' + e.message; } }, act);
     console.log('ACT', act, r);
-    if (process.env.TRACE) {   // no pictures: the bell and the body sampled every 50 ms for TRACE ms
-      const tr = await page.evaluate((ms) => new Promise(res => { const P = window.__jfN, out = [], t0 = performance.now(); if (!P) return res([]);
-        const E = new THREE.Euler(); const iv = setInterval(() => { const t = performance.now() - t0; E.setFromQuaternion(P.body.quaternion, 'YXZ'); out.push([Math.round(t), +P.bell.scale.x.toFixed(2), +(E.x * 57.3).toFixed(0), +P.body.position.y.toFixed(2), +P.body.scale.x.toFixed(2), P.rim ? +P.rim.scale.x.toFixed(2) : 0]); if (t > ms) { clearInterval(iv); res(out); } }, 50); }), +process.env.TRACE);
-      const bw = tr.map(x => x[1]), nod = tr.map(x => x[2]), sc = tr.map(x => x[4]), rim = tr.map(x => x[5]);
-      console.log('TRACE', act, 'bellW', Math.min(...bw), Math.max(...bw), 'nod', Math.min(...nod), Math.max(...nod), 'scale', Math.min(...sc), Math.max(...sc), 'rim', Math.min(...rim), Math.max(...rim));
+    if (process.env.TRACE) {   // no pictures: her swing sampled every 50 ms for TRACE ms (PIC=ms,ms takes a picture at those times, no hold)
+      const pics = (process.env.PIC || '').split(',').filter(Boolean).map(Number); const t0 = Date.now();
+      const trP = page.evaluate((ms) => new Promise(res => { const R = (window.__ifN || [])[0], out = [], t0 = performance.now(); if (!R) return res([]);
+        const sw = R.getObjectByName('ewIfSwing'), hg = R.getObjectByName('ewIfHang'), cb = R.getObjectByName('ewIfCube'), E = new THREE.Euler();
+        const iv = setInterval(() => { const t = performance.now() - t0; E.setFromQuaternion(sw.quaternion, 'XYZ'); out.push([Math.round(t), +E.x.toFixed(2), +E.y.toFixed(2), +E.z.toFixed(2), +hg.position.y.toFixed(2), +cb.position.z.toFixed(2), (ThreeRenderer.ifClipOf(GAME.state.units.find(q => q.race === 'interface' && q.player === 1).id) || []).join('/')]); if (t > ms) { clearInterval(iv); res(out); } }, 50); }), +process.env.TRACE);
+      for (const pm of pics) { await sleep(Math.max(0, pm - (Date.now() - t0))); await page.screenshot({ path: `${OUT}/${TAG}_${act}_t${pm}.png` }); }
+      const tr = await trP; console.log('TRACE', act, JSON.stringify(tr.filter((x, i) => i % 2 === 0)));
       await sleep(2500); continue;
     }
     const marks = process.env.MARKS ? process.env.MARKS.split(',').map(Number) : (act === 'walk' ? [150, 300, 450, 600] : [350, 700, 1100, 1700]);
