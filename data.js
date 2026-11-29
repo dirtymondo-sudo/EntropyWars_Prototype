@@ -91300,6 +91300,83 @@ function hqOwLandmarks(roomId) {
     });
     return out;
 }
+/* THE VISTAS READ THE MAP (2026-11-29; three-renderer.js THE VISTAS): the far ranges a surface room sees, worked out from the world's own plots, so
+   the mountains on a room's horizon are the ones the map has there. From the room's middle twelve bearings are walked outward, from past the land the
+   room draws itself (`edges.reach`, 440 m) to 75 plots: the first badlands on a bearing set down low hills or a group of tables, the first real range
+   (rock, alpine, snow peaks) a long range, or the snow massif when peaks stand in it. A far place is drawn nearer than it is (the air has every range
+   past about 1.6 km) and its size falls with the true distance. Rows for `shell.sky.vista` ({ k, x, z, face, w }, metres from the room's middle). A
+   room asks for them with the word 'world' in its rows: `vista: ['world', { k: 'cone', … }]` (its own rows stand beside the map's). */
+function hqOwVistas(roomId) {
+    const R = hqOwRoom(roomId), W = (typeof HQ_ZONE_MAP !== 'undefined' && HQ_ZONE_MAP && HQ_ZONE_MAP.world) || null;
+    if (!R || !W || R.layer !== 'surface') return [];
+    const P = HQ_OW_PLOT_M, mx = R.wx + R.cols / 2, my = R.wy + R.rows / 2, half = Math.hypot(R.cols, R.rows) / 2, out = [];
+    const hash = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7 + 0.5) * 43758.5453; return v - Math.floor(v); };
+    const seed = (Math.round(mx * 2) * 131 + Math.round(my * 2)) | 0;
+    let lastM = -9;
+    for (let i = 0; i < 12; i++) {
+        const b = i * Math.PI / 6, dx = Math.sin(b), dy = -Math.cos(b);
+        let tB = 0, tM = 0, snow = false, runB = 0, runM = 0, dry = 0, n = 0;
+        for (let t = half + 440 / P; t <= 75; t += 0.5) {
+            const k = hqOwGround(mx + dx * t, my + dy * t).kind, bad = k === 'bad', mt = k === 'peak' || k === 'rock' || k === 'alpine';
+            runB = bad ? runB + 0.5 : 0; runM = mt ? runM + 0.5 : 0;
+            if (t < half + 440 / P + 14) { n++; if (k === 'desert' || k === 'dunes' || k === 'scrub' || k === 'saltflat' || bad) dry++; }
+            if (!tB && runB >= 1.5) tB = t - 1;
+            if (!tM && runM >= 2) tM = t - 1.5;
+            if (tM && t < tM + 8 && k === 'peak') snow = true;
+            if (tM && t > tM + 8) break;
+        }
+        if (tB && (!tM || tB < tM)) {   // the badlands: tables or low bare hills, the middle distance
+            const mesa = hash(seed, i) < 0.5, d = Math.max(470, Math.min(820, 380 + tB * P * 0.45)), w = d * (mesa ? 1.5 : 1.8) * (0.85 + 0.3 * hash(seed + 5, i));
+            out.push({ k: mesa ? 'mesa' : 'hills', x: Math.round(dx * (d + w * 0.3)), z: Math.round(dy * (d + w * 0.3)), face: Math.round(-i * 30 + 180 + (hash(seed + 9, i) - 0.5) * 70), w: Math.round(w), rise: mesa ? 2.0 : 1.7 });
+        }
+        else if (dry >= n * 0.8 && (i + (seed & 1)) % 2 === 0) {   // open dry country: a line of low bare hills on every other bearing (a desert is never flat to the sky)
+            const d = 520 + 220 * hash(seed + 13, i), w = d * (1.5 + 0.7 * hash(seed + 17, i));
+            out.push({ k: 'hills', x: Math.round(dx * (d + w * 0.25)), z: Math.round(dy * (d + w * 0.25)), face: Math.round(-i * 30 + 180 + (hash(seed + 19, i) - 0.5) * 120), w: Math.round(w), rise: +(1.3 + 0.7 * hash(seed + 23, i)).toFixed(2) });
+        }
+        if (tM && i - lastM >= 2) {   // a range: every other bearing at most (a piece is wider than its sector)
+            lastM = i;
+            const d = Math.max(950, Math.min(1500, 700 + tM * P * 0.3)), near = Math.max(0.7, Math.min(1, 40 / tM)), w = d * (snow ? 1.9 : 2.3) * near;
+            out.push({ k: snow ? 'massif' : 'range', x: Math.round(dx * (d + w * 0.25)), z: Math.round(dy * (d + w * 0.25)), face: Math.round(-i * 30 + 180 + (hash(seed + 7, i) - 0.5) * 24), w: Math.round(w) });
+        }
+    }
+    (HQ_VISTAS.peaks || []).forEach(q => {   // the peaks that stand at one place in the world, at their true bearing (drawn past the room's own land, no nearer than 600 m)
+        if (q.hub && q.hub !== R.hub) return;
+        const px = (q.wx - mx) * P, pz = (q.wy - my) * P, t = Math.hypot(px, pz) || 1, d = Math.max(600, Math.min(1200, t)), w = Math.round(Math.max(650, Math.min(q.w, q.w * d / t)));
+        out.push({ k: q.k, x: Math.round(px / t * (d + w * 0.3)), z: Math.round(pz / t * (d + w * 0.3)), face: Math.round(Math.atan2(-px, -pz) * 180 / Math.PI + 160), w: w });
+    });
+    return out;
+}
+/* WHICH ROOMS WEAR VISTAS (2026-11-29): one table, so a zone tool's rebake never loses them and a layout is tuned in one place. A room's own
+   `shell.sky.vista` wins; then its row here; then its hub's. The word 'world' = the ranges the map puts on its horizon (hqOwVistas above); a row
+   beside it is a piece set down by hand (three-renderer.js THE VISTAS has the row's words). Try a layout live: `ThreeRenderer.hq.dev.vista([...])`. */
+const HQ_VISTAS = {
+    hubs: {
+        desert: ['world'],   // the Circus, Western Town, Area 51, Giza and the Desert's roads: the badlands' hills and tables round the Great Desert, the North Range far behind
+    },
+    /* a peak that stands at ONE place in the world: every room of its hub sees it at its true bearing (wx, wy = world plots; w = its width, metres) */
+    peaks: [
+        { k: 'cone', hub: 'desert', wx: 7.5, wy: 28.5, w: 1300, name: 'the lone cone in the middle of the Great Desert' },
+    ],
+    rooms: {
+        /* DISASTER CITY: the front range stands behind the Hollywood Hills the whole width of the city (the San Gabriels behind Los Angeles), the map's own far ranges beside it */
+        site_prebuilt_downtown_streets: ['world', { k: 'front', side: 'n', out: 240, at: 0, w: 4200, y: 10 }, { k: 'front', side: 'w', out: 240, at: -420, w: 3000, turn: 180, y: 8 }],   // (and round the north-west corner, where the made-up peak stood)
+        /* THE ROAD (the opening): the road runs north at x -6 toward the snow massif; a range off to its left, the cone to the right, low hills on both sides and behind */
+        intro_desert: [
+            { k: 'massif', side: 'n', out: 950, at: 60, w: 2700 }, { k: 'range', side: 'n', out: 560, at: -1250, w: 2300, turn: 12 }, { k: 'hills', side: 'n', out: 420, at: 760, w: 1200, turn: -20 },
+            { k: 'cone', side: 'e', out: 480, at: -260, w: 1150, turn: 150 }, { k: 'hills', side: 'e', out: 330, at: 330, w: 950, turn: 70 },
+            { k: 'mesa', side: 'w', out: 340, at: -460, w: 900, rise: 2.0, turn: 30 }, { k: 'hills', side: 'w', out: 420, at: 620, w: 1100, turn: 200 },   // (the setting sun stands in the gap between the two)
+            { k: 'range', side: 's', out: 700, at: 100, w: 2400 },
+        ],
+    },
+};
+function hqRoomVistas(roomId, room) {
+    room = room || (typeof DOOR_HQ !== 'undefined' && DOOR_HQ.rooms && DOOR_HQ.rooms[roomId]) || null;
+    const own = room && room.shell && room.shell.sky && room.shell.sky.vista;
+    if (Array.isArray(own)) return own;
+    if (roomId && HQ_VISTAS.rooms[roomId]) return HQ_VISTAS.rooms[roomId];
+    const hub = room && room.world && room.world.layer === 'surface' && room.world.hub;
+    return (hub && HQ_VISTAS.hubs[hub]) || null;
+}
 const HQ_WORLD = {
     grounds: {
         under:   { label: 'UNDERGROUND', note: 'no sky: the underworld under the city, the cave under the woods, the D.U.M.B. under the desert' },
@@ -117876,7 +117953,7 @@ if (typeof window !== 'undefined') {
     window.hqRoomBase = hqRoomBase;
     window.hqRoomVariantIds = hqRoomVariantIds;
     window.hqVariantRoll = hqVariantRoll;
-    window.HQ_WORLD_CLOCK = HQ_WORLD_CLOCK; window.hqClockRead = hqClockRead; window.hqClockWrite = hqClockWrite; window.hqClockTotal = hqClockTotal; window.hqNpcWorldT = hqNpcWorldT; window.hqNpcWoundFor = hqNpcWoundFor; window.hqNpcWoundsAfter = hqNpcWoundsAfter; window.hqNpcRestHour = hqNpcRestHour; window.hqClockRate = hqClockRate; window.hqClockNorm = hqClockNorm; window.hqWorldSun = hqWorldSun; window.hqWorldDir = hqWorldDir; window.hqRoomClock = hqRoomClock; window.hqRoomLandmarks = hqRoomLandmarks;   // THE WORLD CLOCK (OPEN_WORLD_PLAN Phase 3)
+    window.HQ_WORLD_CLOCK = HQ_WORLD_CLOCK; window.hqClockRead = hqClockRead; window.hqClockWrite = hqClockWrite; window.hqClockTotal = hqClockTotal; window.hqNpcWorldT = hqNpcWorldT; window.hqNpcWoundFor = hqNpcWoundFor; window.hqNpcWoundsAfter = hqNpcWoundsAfter; window.hqNpcRestHour = hqNpcRestHour; window.hqClockRate = hqClockRate; window.hqClockNorm = hqClockNorm; window.hqWorldSun = hqWorldSun; window.hqWorldDir = hqWorldDir; window.hqRoomClock = hqRoomClock; window.hqRoomLandmarks = hqRoomLandmarks; window.hqOwVistas = hqOwVistas; window.hqRoomVistas = hqRoomVistas; window.HQ_VISTAS = HQ_VISTAS;   // THE WORLD CLOCK (OPEN_WORLD_PLAN Phase 3)
     window.hqApplyRoomVariant = hqApplyRoomVariant;
     window.hqRollRoomVariants = hqRollRoomVariants;
     window.hqVariantRollEach = hqVariantRollEach;

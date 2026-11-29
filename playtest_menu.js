@@ -81,6 +81,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   /* software GL renders ~1 fps: stretch the beat so its moments can be photographed (beat seconds below are unscaled) */
   const SCALE = +(process.env.MENU_CINE_SCALE || 6);
   await page.addInitScript((sc) => { window.EW_DISABLE_DOOR_IDENT = true; window.EW_MENU_CINE_SCALE = sc; }, SCALE);
+  if (process.env.EW_FLAGS) await page.addInitScript((fl) => { fl.split(',').forEach((k) => { if (k) window[k] = true; }); }, process.env.EW_FLAGS);   // kill switches for a before / after pair (EW_FLAGS=EW_NO_VISTAS)
   await page.goto('http://localhost:3000/?menubiome=' + biome, { waitUntil: 'commit', timeout: 70000 });
   { const t0 = Date.now(); let ok = false, last = null;
     while (Date.now() - t0 < 180000) {

@@ -85109,6 +85109,10 @@ const ThreeRenderer = (function () {
             if (E.level != null && isFinite(+E.level) && h > +E.level) h = +E.level;
             return h;
         };
+        /* THE VISTAS (2026-11-29): a room that wears real far ranges (`shell.sky.vista`) has no made-up tables and no made-up peaks on its land: the land's rows stand 40-60 m apart
+           out there, so a table came out a cone or a tent, each under one stretched sheet (mondo: "geometry/code (looks bad most of the time)"). Its badlands lie
+           down as open rolling sand and the tables of the kit stand on them. `edges.tables: true` keeps the old ones. */
+        var VTAB = 1, VMT = 1; try { var vr0 = (E.tables !== true) ? _hqVistaRows(room, null) : null; if (vr0 && vr0.length) { VTAB = 0; VMT = 0.32; } } catch (eVT) {}   // (and its made-up range lies down to foothills a third as high: the real range stands behind it; the bare spike with a white cap over Disaster City's north-west corner was this)
         var at = function (x, z, raw) {
             var cx = Math.max(R.x0, Math.min(R.x1, x)), cz = Math.max(R.z0, Math.min(R.z1, z));
             var ex = Math.abs(x - cx), ez = Math.abs(z - cz), d = Math.hypot(ex, ez), eH = groundAt(cx, cz);
@@ -85127,7 +85131,7 @@ const ThreeRenderer = (function () {
             if (W.mountain > 0) {
                 var rg = 1 - Math.abs(2 * _hqEdgeFbm(x / 190 + 3.1, z / 190 + 1.7) - 1), rg2 = 1 - Math.abs(2 * _hqEdgeFbm(x / 70 + 9, z / 70 + 4) - 1);
                 var dF = WANDER ? d * (0.5 + 1.0 * _hqEdgeFbm(x / 38 + 21.7, z / 38 + 2.3)) : d;   // the foot steps in and out along the side (was one wall, 14 m off, the whole way)
-                var yM = e2 + 30 * sm(dF / 14) + (45 + 175 * rg * rg * rg + 25 * rg2) * sm((d - 10) / 150) * (1 - 0.8 * sm((d - 330) / 420)) + lift;
+                var yM = e2 + 30 * VMT * sm(dF / 14) + (45 + 175 * rg * rg * rg + 25 * rg2) * VMT * sm((d - 10) / 150) * (1 - 0.8 * sm((d - 330) / 420)) + lift;   // (VMT: under real far ranges the made-up one lies down to foothills)
                 if (W.way > 0) yM = e2 + lift + (1 - W.way) * (yM - e2 - lift) + W.way * 1.4 * _hqEdgeFbm(x / 40 + 7.7, z / 40 + 3.1) * sm(d / 30);   // THE WAY ON: the pass floor
                 if (LAND && z < R.z0 && LAND.back !== 1) yM = e2 + lift + LAND.back * (yM - e2 - lift);
                 else if (!LAND && sd('n').back != null && (WANDER ? z < R.z0 + 45 : z < R.z0)) yM = e2 + lift + (WANDER ? 1 + (+sd('n').back - 1) * sm((R.z0 + 45 - z) / 90) : +sd('n').back) * (yM - e2 - lift);   // (eased in over 90 m across the north line: it was a step, a wall along the line west of the room)   // THE HOLLYWOOD HILLS ARE PART OF THE CITY (2026-11-16): a north side may say `back` by itself = how much of the made-up range stands past it (the city: 0.35, a low dry ridge behind the real Hills' crest)   // …and beside the real land's ends the old range is as low as behind it (no tall peak left standing over the bay)
@@ -85135,7 +85139,7 @@ const ThreeRenderer = (function () {
                     var lx = x - LAND.x0, inX = sm(Math.min(lx, LAND.w - lx) / 30 + 0.02), yL;
                     if (lx > -1 && lx < LAND.w + 1 && inX > 0) {
                         if (ez <= LAND.dep) { var hl = LAND.h(lx, LAND.dep - ez) + LAND.y, kl = sm(ez / 22); yL = (e2 + lift) * (1 - kl) + hl * kl; if (ez > 6) landK = LAND.k(lx, LAND.dep - ez); }
-                        else { var d2 = ez - LAND.dep; yL = LAND.h(lx, 0) + LAND.y + LAND.back * (30 * sm(d2 / 14) + (45 + 175 * rg * rg * rg + 25 * rg2) * sm((d2 - 10) / 150) * (1 - 0.8 * sm((d2 - 330) / 420))); }   // `back` = how much of the old range still stands behind the real land (the city: 0.35, a low dry ridge, so the Hills are the skyline)
+                        else { var d2 = ez - LAND.dep; yL = LAND.h(lx, 0) + LAND.y + LAND.back * VMT * (30 * sm(d2 / 14) + (45 + 175 * rg * rg * rg + 25 * rg2) * sm((d2 - 10) / 150) * (1 - 0.8 * sm((d2 - 330) / 420))); }   // `back` = how much of the old range still stands behind the real land (the city: 0.35, a low dry ridge, so the Hills are the skyline)
                         yM = yM * (1 - inX) + yL * inX; if (inX < 0.5) landK = null;
                     }
                 }
@@ -85146,7 +85150,7 @@ const ThreeRenderer = (function () {
             if (W.scrub > 0) { var ks = sm(d / 14), roll = 5.5 * _hqEdgeFbm(x / 48 + 2.2, z / 48 + 8.1) * sm(d / 40) + 20 * _hqEdgeFbm(x / 150 + 6.4, z / 150 + 1.9) * sm((d - 90) / 240);
                 y += W.scrub * ((e2 + lift) * (1 - ks) + (e2 * (1 - 0.85 * sm((d - 20) / 140)) + 0.5 + roll) * ks); }
             if (W.mesa > 0) { var km = sm(d / 10), bn = _hqEdgeSoft(x / 105 + 40.5, z / 105 + 17.2), tall = 34 + 46 * _hqEdgeNoise(x / 270 + 5.5, z / 270 + 9.5);
-                var back = sm((d - 140) / 70), table = sm((bn - HQ_EDGE_MESA_AT) / 0.035) * back, scree = sm((bn - HQ_EDGE_MESA_AT + 0.07) / 0.07) * back;
+                var back = sm((d - 140) / 70) * VTAB, table = sm((bn - HQ_EDGE_MESA_AT) / 0.035) * back, scree = sm((bn - HQ_EDGE_MESA_AT + 0.07) / 0.07) * back;   // (VTAB: a room with vistas has no made-up tables)
                 mesaT = Math.max(mesaT, W.mesa * table);
                 y += W.mesa * ((e2 + lift) * (1 - km) + (0.9 + 1.6 * _hqEdgeFbm(x / 60 + 3.3, z / 60 + 7.7) * sm(d / 60) + 8 * scree + tall * table) * km); }
             if (W.coast > 0) { var kc = sm((d - 1) / 9); y += W.coast * ((e2 - liftDn) * (1 - kc) + Math.min(e2, seaY - 2.6) * kc); }   // (no lift: a sea bed never rises past the field)
@@ -87290,6 +87294,80 @@ const ThreeRenderer = (function () {
             return g;
         },
     };
+    /* ═══ THE VISTAS (2026-11-29, mondo: "there need to be these mountains and hills in the distance and outside the boundary of the map ... How do AAA
+       games make mountains? Why dont ours look good?"): the far ranges past a room's land. A studio does not model a far mountain out of noise: its SHAPE
+       is eroded land (a terrain tool's erosion, or a survey of a real range), its COLOUR one sheet painted from the land itself (height, slope, where the
+       water runs), the piece a low-poly "vista mesh" set down in layers that the air fades one behind the other. Ours were height noise in code under
+       one small rock sheet repeated up the whole slope: lumps and loaves, no ridge, no gully, no fan. The kit below is six pieces cut from real ranges
+       (bake-vistas.py: open elevation data, 12-26 K triangles and one sheet each; Assets/world/vistas/). They are plain Lambert models under the scene's own
+       lights and THE ONE AIR (no fog of their own), they stand still (no tick, no scan), and they hang on the sky's landmark group, so the fight's
+       hand-over, the under-water hide and the room's disposal treat them like every far sight.
+       A room's rows: `shell.sky.vista: [{ k, side, out, at, w, rise, turn, y, sink }]`. k = the piece; side 'n' | 's' | 'e' | 'w' + `out` (metres past
+       the shell's line to the piece's FRONT) + `at` (metres along the side from the room's middle), or `x`, `z`, `face` (degrees) for a free one;
+       w = its width as drawn (metres: a 44 km range drawn 1,800 m wide stands 1 : 24, so set it far enough out to read as far); rise = its height
+       stretch (the kit's default 1.4-1.6: a real range is flatter than the eye remembers); y = its foot (metres over the room's level 0).
+       Kill switch `EW_NO_VISTAS`. Notes: docs/notes/maps-terrain-battle.md "THE VISTAS". ═══ */
+    var HQ_VISTA_BASE = 'https://cdn.entropywars.net/Assets/world/vistas/';
+    var HQ_VISTA_KIT = {   // w, d, h = the cut as baked (real metres); rise = the default height stretch
+        cone:   { file: 'vista_cone.glb',   w: 12000, d: 9000,  h: 1757, rise: 1.5 },   // the lone volcano over the plain (Licancabur, the Atacama)
+        range:  { file: 'vista_range.glb',  w: 44000, d: 17000, h: 2372, rise: 1.6 },   // a long dry range with fans at its foot (the Panamint Range)
+        hills:  { file: 'vista_hills.glb',  w: 15000, d: 7500,  h: 746,  rise: 1.6 },   // low bare hills, the middle distance (the Calico Mountains)
+        mesa:   { file: 'vista_mesa.glb',   w: 10000, d: 6500,  h: 449,  rise: 1.6 },   // tables and buttes (Monument Valley)
+        massif: { file: 'vista_massif.glb', w: 30000, d: 14000, h: 2307, rise: 1.4 },   // the jagged snow peaks behind everything (Fitz Roy)
+        front:  { file: 'vista_front.glb',  w: 40000, d: 15000, h: 2008, rise: 1.6 },   // the brush-covered front range over a city (the San Gabriels)
+    };
+    var HQ_VISTA_LIFT = 0x2e2e2e;   // how much of a piece's own colour shows with no light on it
+    var _vistaMats = {};
+    function _vistaMat(key, src) {   // one material a piece for the whole game (the sheet is the cached model's own)
+        var m = _vistaMats[key];
+        if (!m) { m = _vistaMats[key] = new THREE.MeshLambertMaterial({ map: (src && src.map) || null, emissive: HQ_VISTA_LIFT, emissiveMap: (src && src.map) || null, fog: true }); m._ew_vista = key; m.name = 'vista_' + key; }   // the lift = the sky's own light on a far slope: its shadow side is dim, never black
+        else if (!m.map && src && src.map) { m.map = m.emissiveMap = src.map; m.needsUpdate = true; }
+        return m;
+    }
+    function _vistaPiece(key, wU, rise) {
+        var K = HQ_VISTA_KIT[key]; if (!K) return null;
+        var g = _miscModelInstance(HQ_VISTA_BASE + K.file, true, wU, { fit: 'span', matPick: function (n, mm) { n.castShadow = false; n.receiveShadow = false; n._ew_pixelate = false; return _vistaMat(key, mm); } });
+        g.scale.y = (rise != null) ? rise : K.rise; g._ew_vista = key;
+        return g;
+    }
+    /* the rows as one group. frame = the line the sides are measured from, metres ({ x0, x1, z0, z1 }); U = scene units a metre */
+    function _vistaBuild(rows, frame, U) {
+        var G = new THREE.Group(), far = 0; G.name = 'hqVistas';
+        (rows || []).forEach(function (r) {
+            var K = r && HQ_VISTA_KIT[r.k]; if (!K) return;
+            var w = +r.w || 600, dz = w * K.d / K.w, out = +r.out || 0, at = +r.at || 0, x, z, rot;
+            if (r.side === 'n') { x = at; z = frame.z0 - out - dz / 2; rot = 0; }
+            else if (r.side === 's') { x = at; z = frame.z1 + out + dz / 2; rot = Math.PI; }
+            else if (r.side === 'e') { x = frame.x1 + out + dz / 2; z = at; rot = -Math.PI / 2; }
+            else if (r.side === 'w') { x = frame.x0 - out - dz / 2; z = at; rot = Math.PI / 2; }
+            else { x = +r.x || 0; z = +r.z || 0; rot = (+r.face || 0) * Math.PI / 180; }
+            var p = _vistaPiece(r.k, w * U, r.rise); if (!p) return;
+            p.position.set(x * U, ((+r.y || 0) - ((r.sink != null) ? +r.sink : w * 0.004)) * U, z * U);
+            p.rotation.y = rot + (+r.turn || 0) * Math.PI / 180;
+            G.add(p); far = Math.max(far, Math.hypot(x, z) + Math.max(w, dz) * 0.75);
+        });
+        G._ew_farM = far;
+        return G;
+    }
+    var _vistaRid = new WeakMap();   // a room's id by its record (looked up once)
+    /* a room's rows: its own sky's, else data.js HQ_VISTAS (hqRoomVistas: the room's row, then its hub's) */
+    function _hqVistaRows(room, rid) {
+        if (typeof window !== 'undefined' && window.EW_NO_VISTAS) return null;
+        var own = room && room.shell && room.shell.sky && room.shell.sky.vista; if (Array.isArray(own)) return own;
+        if (!rid && room) { if (!_vistaRid.has(room)) { var f = null; try { var RS = DOOR_HQ.rooms; for (var k in RS) if (RS[k] === room) { f = k; break; } } catch (e) {} _vistaRid.set(room, f); } rid = _vistaRid.get(room); }
+        try { return (typeof hqRoomVistas === 'function') ? hqRoomVistas(rid, room) : null; } catch (e2) { return null; }
+    }
+    function _hqBuildVistas(H, room, rows) {
+        if (typeof window !== 'undefined' && window.EW_NO_VISTAS) return;
+        var U = _hqUnits(), S = room.shell || {}, hw = (+S.w || 0) / 2, hd = (+S.d || 0) / 2;
+        var all = [];   // the word 'world' among the rows = the ranges the world map puts on this room's horizon (data.js hqOwVistas)
+        (rows || []).forEach(function (r) { if (r === 'world') { try { var rid = (H.opts && H.opts.room) || null; if (rid && typeof hqOwVistas === 'function') all = all.concat(hqOwVistas(rid)); } catch (e) {} } else if (r) all.push(r); });
+        var G = _vistaBuild(all, { x0: -hw, x1: hw, z0: -hd, z1: hd }, U);
+        if (!G.children.length) return;
+        if (!H.sky.landmarks) { var L = new THREE.Group(); L.name = 'hqLandmarks'; L.renderOrder = -41; H.scene.add(L); H.sky.landmarks = L; }
+        H.sky.landmarks.add(G);
+        H.sky.vistaFar = G._ew_farM * U;   // the far plane stands past the last range (_hqFarTick; the menu sets its own camera)
+    }
     function _hqBuildLandmarks(H, list, discR) {
         var U = _hqUnits(), group = new THREE.Group(); group.name = 'hqLandmarks'; group.renderOrder = -41;
         var seed = 0x3aa7; list.forEach(function (l) { seed = (seed * 31 + String(l.kind + l.deg).length) >>> 0; });
@@ -87337,7 +87415,7 @@ const ThreeRenderer = (function () {
        only ever grows within a visit, so the editor's own far (editor.js) is never cut back. */
     function _hqFarTick(H) {
         var cam = H && H.camera; if (!cam) return;
-        var base = Math.max(20000, (H.sky && H.sky.farBase) || 0, _hqRoomExtentM(H.room) * _hqUnits() * 2.2);
+        var base = Math.max(20000, (H.sky && H.sky.farBase) || 0, (H.sky && H.sky.vistaFar) || 0, _hqRoomExtentM(H.room) * _hqUnits() * 2.2);   // (THE VISTAS: past the last range)
         var need = base + cam.position.length();
         if (cam.far < need * 0.95) { cam.far = need * 1.1; cam.updateProjectionMatrix(); }
     }
@@ -87464,6 +87542,7 @@ const ThreeRenderer = (function () {
         if (rid && typeof hqRoomLandmarks === 'function') { try { lms = hqRoomLandmarks(rid); } catch (e) { lms = null; } }
         if (Array.isArray(lms) && lms.length) { try { _hqBuildLandmarks(H, lms, 6000); } catch (e) { console.warn('[HQ] landmarks failed', e); } }
         else if (Array.isArray(sky.landmarks) && sky.landmarks.length) { try { _hqBuildLandmarks(H, sky.landmarks, 6000); } catch (e) { console.warn('[HQ] landmarks failed', e); } }
+        var vrows = _hqVistaRows(room, H === _hq ? (H.opts && H.opts.room) : null); if (vrows && vrows.length) { try { _hqBuildVistas(H, room, vrows); } catch (e) { console.warn('[HQ] the vistas failed', e); } }   // THE VISTAS (2026-11-29): the far ranges past the room's land
         if (theme === 'trip') { try { _tripBuildSky(H, room, sky); } catch (e) { console.warn('[HQ] the trip sky failed', e); } return; }   // THE INSIDE OF THE CUBE (2026-11-27)
         if (theme === 'none') return;
         var roster = _hzThemeRoster(theme) || _hzCosmicRoster();
@@ -116532,6 +116611,10 @@ const ThreeRenderer = (function () {
             /* THE TRIP SHEETS: the live sheets, what one redraw of each costs (ms, the mean of n), a sheet's picture as a PNG data URL (the stills) */
             trip: function (n) { var o = {}; n = n || 10; for (var k in _tripLive) { var E = _tripLive[k], t0 = performance.now(); for (var i = 0; i < n; i++) E.row[0](E.g, E.n, t0 / 1000 + i * 0.1, E.row[2]); o[k] = +((performance.now() - t0) / n).toFixed(2); } return { on: _tripOn(), ms: o }; },
             tripStill: function (key, t) { var tx = _tripTex(key), E = _tripLive[key]; if (!tx || !E) return null; E.row[0](E.g, E.n, t || 7, E.row[2]); return E.g.canvas.toDataURL('image/png'); },
+            /* THE VISTAS: the live room's far ranges; `vista(rows)` sets them down afresh from rows (try a layout here before writing it in a room's sky) */
+            vista: function (rows) { var H = _hq; if (!H || !H.sky) return null; var L = H.sky.landmarks, old = L && L.getObjectByName('hqVistas');
+                if (rows) { if (old) { L.remove(old); } _hqBuildVistas(H, H.room, rows === 'world' ? ['world'] : rows); old = H.sky.landmarks && H.sky.landmarks.getObjectByName('hqVistas'); }
+                return old ? old.children.map(function (c) { return { k: c._ew_vista, x: +(c.position.x / _hqUnits()).toFixed(0), y: +(c.position.y / _hqUnits()).toFixed(1), z: +(c.position.z / _hqUnits()).toFixed(0), landed: c.children.length > 0 }; }) : []; },
             /* THE ONE AIR: the rules, and the frame's values as _hqFogHold would write them */
             air: function () { var H = _hq, h = H ? _hqFogHold(H) : null, f = H && H.scene ? H.scene.fog : null; var o = { rules: EW_AIR, on: _ewSceneFogOn(), shape: _ewFogShape(), fog: f ? { hex: f.color.getHexString(), perMetre: +(f.density * _hqUnits()).toFixed(5) } : null, mist: { z: _EW_HFOG.z, hM: +(1 / (_EW_HFOG.y * _hqUnits())).toFixed(2) }, sun: { x: +_EW_AIR.x.toFixed(2), z: +_EW_AIR.y.toFixed(2), warm: +_EW_AIR.z.toFixed(2) }, dome: (_envUni && _envUni.uAir) ? _envUni.uAir.value.toArray().map(function (v) { return +v.toFixed(3); }) : null, domeC: _envUni ? _envUni.uFogColor.value.toArray().map(function (v) { return +v.toFixed(2); }) : null, band: _envUni ? _envUni.uFogAmount.value : null }; _hqFogBack(h); return o; },
             /* the live scene graph (repo probes: playtest_maps.js PROBE) */
@@ -116751,6 +116834,13 @@ const ThreeRenderer = (function () {
             hemi: [0xe8c58a, 0x6a5440, 0.95], sun: [0xffb070, 0.95, [0.7, 0.2, -0.4]], fog: [0xc9a46a, 0.00030],
             camAt: [0, 1.5, 0], lookAt: [-1.0, 1.02, 9], doorAt: [-2.6, 8.0], doorYaw: 0.14,
             sedanAt: [0.3, 18.0], sedanYaw: -2.80, cineDist: 6.4, cineSide: 0.9, cineLookOff: 0.75, dunes: true,
+            /* THE VISTAS (2026-11-29): the camera looks down +z, so screen-right is -x. The snow massif stands far behind the door, the lone cone to its
+               right, a long range off to the left, low hills and tables in the middle distance and behind the camera (the ENTER shot turns round) */
+            vista: [
+                { k: 'massif', x: 260, z: 1750, face: 180, w: 2600 }, { k: 'cone', x: -620, z: 1050, face: 150, w: 1250 }, { k: 'range', x: 1500, z: 1250, face: 215, w: 2500 },
+                { k: 'hills', x: 430, z: 640, face: 200, w: 1000 }, { k: 'mesa', x: -1050, z: 300, face: 110, w: 950, rise: 2.0 }, { k: 'hills', x: -500, z: -700, face: 20, w: 1300 },
+                { k: 'range', x: 700, z: -1400, face: 340, w: 2400 },
+            ],
         },
         antarctica: {
             mapId: 'prebuilt_antarctica', leaf: 'leaf_wooden', roster: 'islands', density: 0.5, night: 0.7,
@@ -116828,8 +116918,9 @@ const ThreeRenderer = (function () {
         M.camera.lookAt(B.lookAt[0] * U, B.lookAt[1] * U, B.lookAt[2] * U);
         var pulse0 = _hzGlowPulse.length;
         /* the ground: the map's own terrain sheet, out to the fog */
-        var gm = _hqMat(B.floor, B.floorRepeat, B.floorRepeat, { color: B.floorColor, shininess: B.ice ? 30 : 3, specular: B.ice ? 0x6688aa : 0x111111 });
-        var ground = new THREE.Mesh(new THREE.PlaneGeometry(700 * U, 700 * U), gm);
+        var gSize = B.vista ? 4200 : 700, gRep = B.floorRepeat * gSize / 700;   // (THE VISTAS: the sand runs out under the far ranges, the same grain)
+        var gm = _hqMat(B.floor, gRep, gRep, { color: B.floorColor, shininess: B.ice ? 30 : 3, specular: B.ice ? 0x6688aa : 0x111111 });
+        var ground = new THREE.Mesh(new THREE.PlaneGeometry(gSize * U, gSize * U), gm);
         ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; sc.add(ground);
         var rng = _mulberry32(biome === 'desert' ? 0xd00e : 0x905);
         if (B.dunes) {
@@ -116873,8 +116964,10 @@ const ThreeRenderer = (function () {
         var skyEnv = {};
         for (var k in env) skyEnv[k] = env[k];
         skyEnv.scenery = B.roster; skyEnv.density = B.density; skyEnv.night = B.night; skyEnv.doors = false;
+        if (B.vista) skyEnv.vista = B.vista;   // THE VISTAS: the far ranges (the sky build sets them down)
         M.room = { shell: { open: true, sky: skyEnv }, site: 'menu_' + biome };
         try { _hqBuildSky(M.room, M); } catch (e) { console.error('[MENU] sky failed', e); }
+        if (M.sky && M.sky.vistaFar && M.camera.far < M.sky.vistaFar * 1.1) { M.camera.far = M.sky.vistaFar * 1.1; M.camera.updateProjectionMatrix(); }   // the far plane stands past the last range
         /* every glow accent raised in here breathes under the menu loop */
         _hzGlowPulse.splice(pulse0).forEach(function (p) { if (p && p.mat) M.fxPulse.push(p); });
         console.log('[MENU] scene built:', biome);

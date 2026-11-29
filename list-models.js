@@ -144,6 +144,7 @@ const SOURCES = [
     { re: /Assets\/world\/props\/meshy\/spells\//, how: 'MESHY', src: 'Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d, textures 1024 px; THE SPELL POLISH, mondo 2026-11-28; originals in project files spell-polish/)' },
     // THE INTERNET MODELS + ICONS (2026-11-18, the Internet zone's real models; data.js THE INTERNET MODELS / ICONS)
     { re: /Assets\/world\/props\/meshy\/internet\//, how: 'MESHY', src: 'Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5; THE INTERNET MODELS, mondo 2026-11-18; originals in project files internet-models/)' },
+    { re: /Assets\/world\/vistas\//, how: 'CODE_FILE', src: 'THE VISTAS (2026-11-29): the far mountains outside a map, built by bake-vistas.py from open elevation surveys (Mapzen / AWS Terrain Tiles, SRTM, public domain: Licancabur, the Panamint Range, the Calico Mountains, Monument Valley, Fitz Roy, the San Gabriels); mesh thinned in code, colour sheet painted in code from the land\'s own slope, water flow and height. No pack picture.' },
     { re: /Assets\/world\/props\/internet_icons\//, how: 'CODE_FILE', src: 'THE INTERNET ICONS: a flat icon traced + extruded in code by Claude (cv2 + trimesh); icons from the SunGraphica Minimal Game Icons pack (envelope, speech bubble, folder, heart, like; credit SunGraphica) and Phosphor Icons (pointer, document, picture, bell; MIT)' },
     // THE WISH LIST (2026-11-16, mondo: "make these models with meshy" on MODEL_WISHLIST.md, the district threads' NEEDS A MODEL lists; data.js HQ_CATALOGUE_WISHLIST)
     { re: /Assets\/world\/props\/meshy\/wishlist\//, how: 'MESHY', src: 'Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5; THE WISH LIST, mondo 2026-11-16; originals in project files meshy-wishlist/)' },
@@ -505,6 +506,8 @@ const ccRoot = fs.readdirSync(path.join(ROOT, 'charactercreation')).filter(f => 
 const wearFiles = fs.readdirSync(path.join(ROOT, 'charactercreation/wear')).filter(f => /^ew[bf]_.*\.glb$/.test(f));
 // the Meshy creator pieces (PR #829): EW_MH_WEAR rows `ewm_*`, one GLB on R2 (not in the repo)
 for (const w of (SP.WEAR || []).filter(w => /^ewm_/.test(w[0]))) add('meshywear', w[0] + ' · ' + w[1] + ' (' + w[2] + ')', CDN + CC + '/wear/' + w[0] + '.glb');
+// THE VISTAS (2026-11-29): the far mountains outside a map (three-renderer.js HQ_VISTA_KIT, one baked GLB a key; bake-vistas.py)
+for (const m of ((R3.match(/var HQ_VISTA_KIT = \{([\s\S]*?)\n    \};/) || [, ''])[1]).matchAll(/^\s*(\w+):\s*\{/gm)) add('misc', 'vista_' + m[1] + ' (THE VISTAS, a far mountain)', CDN + 'Assets/world/vistas/vista_' + m[1] + '.glb');
 for (const f of mpfbFiles) add('creator', f.replace(/\.glb$/, ''), CDN + CC + '/mpfb/' + f);
 for (const f of ccRoot) add('creator', f.replace(/\.glb$/, ''), CDN + CC + '/' + f);
 for (const h of SP.HAIR || []) if (/^hair\d/.test(h.id)) add('creator', h.id + ' · ' + h.label, CDN + CC + '/hair/' + h.id + '.glb');
