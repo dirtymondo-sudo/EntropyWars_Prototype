@@ -2325,7 +2325,10 @@ the Fitz Roy massif, two roads through low dry hills.
   under the shipped settings, a dark green): the feet of the ranges melt into it.
 - **Try a layout live**: `ThreeRenderer.hq.dev.vista([rows])` sets them down afresh; `dev.vista()` lists what stands and whether each file landed.
   Kill switch `EW_NO_VISTAS` (also brings the made-up tables back). `EW_FLAGS=EW_NO_VISTAS node playtest_menu.js desert before` = the menu without.
+- **EVERY OUTDOOR ZONE (11-29, mondo: "go ahead and put mountains wherever else they are needed")**: `HQ_VISTAS.hubs` has `['world']` for mountains, woods,
+  kingdom, divine, ranch, ley, beach and antarctica too. THE LOOK FOLLOWS THE ROOM'S OWN COUNTRY (`hqOwVistas`, by the ground under the room's middle;
+  `HQ_VISTAS.looks[<hub>]` names one outright): DRY = tables, bare hills, the long tan range; GREEN (woods, meadow, farm, coast) = the brush-covered `front`
+  range in their place; COLD (tundra, ice, peaks) = only the snow `massif`, never two within 50 degrees.
 - **NOT DONE**: the walkable Hollywood Hills themselves (district N's own ground under the sign) are still the district's hand-set heights; the
-  kit could give them real eroded heights (sample a survey into `N.js`), a job for the district's own thread. The other zones' hubs (Mountains,
-  Woods, Kingdom, the Ranch, the Beach) have no row in `HQ_VISTAS.hubs` yet: add `['world']` + a look. No normal maps (the light reads the mesh's
+  kit could give them real eroded heights (sample a survey into `N.js`), a job for the district's own thread. No normal maps (the light reads the mesh's
   own normals). The Vatican's dome and the city's towers seen from the Desert (`hqOwLandmarks`) are still three.js shapes.

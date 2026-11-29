@@ -87333,7 +87333,7 @@ const ThreeRenderer = (function () {
     /* the rows as one group. frame = the line the sides are measured from, metres ({ x0, x1, z0, z1 }); U = scene units a metre */
     function _vistaBuild(rows, frame, U) {
         var G = new THREE.Group(), far = 0; G.name = 'hqVistas';
-        (rows || []).forEach(function (r) {
+        (rows || []).forEach(function (r, ri) {
             var K = r && HQ_VISTA_KIT[r.k]; if (!K) return;
             var w = +r.w || 600, dz = w * K.d / K.w, out = +r.out || 0, at = +r.at || 0, x, z, rot;
             if (r.side === 'n') { x = at; z = frame.z0 - out - dz / 2; rot = 0; }
@@ -87342,7 +87342,7 @@ const ThreeRenderer = (function () {
             else if (r.side === 'w') { x = frame.x0 - out - dz / 2; z = at; rot = Math.PI / 2; }
             else { x = +r.x || 0; z = +r.z || 0; rot = (+r.face || 0) * Math.PI / 180; }
             var p = _vistaPiece(r.k, w * U, r.rise); if (!p) return;
-            p.position.set(x * U, ((+r.y || 0) - ((r.sink != null) ? +r.sink : w * 0.004)) * U, z * U);
+            p.position.set(x * U, ((+r.y || 0) - ((r.sink != null) ? +r.sink : w * 0.004) - ri * 1.5 - (+frame.deep || 0)) * U, z * U);   // (no two pieces' flat feet at one height: 1.5 m apart, they flickered against each other; `deep` = under a ground sheet that runs out beneath them)
             p.rotation.y = rot + (+r.turn || 0) * Math.PI / 180;
             G.add(p); far = Math.max(far, Math.hypot(x, z) + Math.max(w, dz) * 0.75);
         });
@@ -87362,7 +87362,7 @@ const ThreeRenderer = (function () {
         var U = _hqUnits(), S = room.shell || {}, hw = (+S.w || 0) / 2, hd = (+S.d || 0) / 2;
         var all = [];   // the word 'world' among the rows = the ranges the world map puts on this room's horizon (data.js hqOwVistas)
         (rows || []).forEach(function (r) { if (r === 'world') { try { var rid = (H.opts && H.opts.room) || null; if (rid && typeof hqOwVistas === 'function') all = all.concat(hqOwVistas(rid)); } catch (e) {} } else if (r) all.push(r); });
-        var G = _vistaBuild(all, { x0: -hw, x1: hw, z0: -hd, z1: hd }, U);
+        var G = _vistaBuild(all, { x0: -hw, x1: hw, z0: -hd, z1: hd, deep: (S.sky && S.sky.vistaDeep) || 0 }, U);
         if (!G.children.length) return;
         if (!H.sky.landmarks) { var L = new THREE.Group(); L.name = 'hqLandmarks'; L.renderOrder = -41; H.scene.add(L); H.sky.landmarks = L; }
         H.sky.landmarks.add(G);
@@ -116964,10 +116964,10 @@ const ThreeRenderer = (function () {
         var skyEnv = {};
         for (var k in env) skyEnv[k] = env[k];
         skyEnv.scenery = B.roster; skyEnv.density = B.density; skyEnv.night = B.night; skyEnv.doors = false;
-        if (B.vista) skyEnv.vista = B.vista;   // THE VISTAS: the far ranges (the sky build sets them down)
+        if (B.vista) { skyEnv.vista = B.vista; skyEnv.vistaDeep = 30; }   // (30 m under the menu's sand: at 2 km the depth buffer cannot tell a foot 5 m under the sand from the sand, and the ranges flickered; mondo 11-29)    // THE VISTAS: the far ranges (the sky build sets them down)
         M.room = { shell: { open: true, sky: skyEnv }, site: 'menu_' + biome };
         try { _hqBuildSky(M.room, M); } catch (e) { console.error('[MENU] sky failed', e); }
-        if (M.sky && M.sky.vistaFar && M.camera.far < M.sky.vistaFar * 1.1) { M.camera.far = M.sky.vistaFar * 1.1; M.camera.updateProjectionMatrix(); }   // the far plane stands past the last range
+        if (M.sky && M.sky.vistaFar && M.camera.far < M.sky.vistaFar * 1.1) { M.camera.far = M.sky.vistaFar * 1.1; M.camera.near = Math.max(M.camera.near, 0.3 * U); M.camera.updateProjectionMatrix(); }   // (and the near plane out to 30 cm: five times the depth steps for the far ranges; nothing in the menu comes that near the eye)   // the far plane stands past the last range
         /* every glow accent raised in here breathes under the menu loop */
         _hzGlowPulse.splice(pulse0).forEach(function (p) { if (p && p.mat) M.fxPulse.push(p); });
         console.log('[MENU] scene built:', biome);
