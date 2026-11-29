@@ -3442,6 +3442,26 @@
 
     // ── the public API (battle.js / ui.js: the Tactic picker and the unit card's "why") ──
     window.aiTacticFor = function (unit) { try { return _tacticOf(unit); } catch (e) { return null; } };
+    /* THE WHOLE PLANET IS THE BOARD (2026-11-29): the board's frame was laid round another face (battle.js _planetRelay). What the CPU
+       remembers in squares goes with its square: where an enemy was last seen, a Tactic's place. `cm.to[y][x]` = { x, y } | null. */
+    window.aiFrameRelaid = function (cm) {
+        try {
+            const mv = (o, kx, ky) => { if (!o || !Number.isInteger(o[kx]) || !Number.isInteger(o[ky])) return true; const t = cm.to[o[ky]] && cm.to[o[ky]][o[kx]]; if (!t) return false; o[kx] = t.x; o[ky] = t.y; return true; };
+            for (const p of [1, 2]) { const ls = _aiLastSeen[p]; if (ls) for (const [id, rec] of Array.from(ls.entries())) if (!mv(rec, 'x', 'y')) ls.delete(id); }
+            for (const j of _tacticJobs.values()) if (!mv(j, 'tx', 'ty')) { j.tx = null; j.ty = null; }
+        } catch (e) { console.warn('[HQ] PLANET the CPU\'s memory', e); }
+    };
+    /* the place a fighter with nobody in sight drifts to: the board's middle; on a planet (a board with no middle and no edge) the
+       nearest enemy, or it would walk round the world for ever */
+    function _aiDriftSquare(g, unit) {
+        const st = g.state;
+        if (st && st._planet && unit) {
+            let best = null, bd = Infinity;
+            for (const e of st.units || []) { if (!e || e.dead || e.player === unit.player || !Number.isInteger(e.x)) continue; const d = Math.abs(e.x - unit.x) + Math.abs(e.y - unit.y); if (d < bd) { bd = d; best = e; } }
+            if (best) return { x: best.x, y: best.y };
+        }
+        return { x: Math.floor(g.bw() / 2), y: Math.floor(g.bh() / 2) };
+    }
     window.aiTacticReason = function (unit) {
         try {
             const t = _tacticInfo(unit);
@@ -4264,7 +4284,7 @@
                     const recent = new Set(unit._aiRecentTiles || []);
                     const _obj = (vision.enemyTower && vision.enemyTower.hp > 0)
                         ? vision.enemyTower
-                        : { x: Math.floor(g.bw() / 2), y: Math.floor(g.bh() / 2) };
+                        : _aiDriftSquare(g, unit);
                     let pick = null, pickCost = Infinity;
                     for (const t of moveTiles) {
                         if (t.x === unit.x && t.y === unit.y && (t.z == null || t.z === unit.z)) continue;   // 2026-11-01: a "move" onto its own square spent the AP doing nothing
@@ -4283,7 +4303,7 @@
                     const recent = new Set(unit._aiRecentTiles || []);
                     const _obj = (vision.enemyTower && vision.enemyTower.hp > 0)
                         ? vision.enemyTower
-                        : { x: Math.floor(g.bw() / 2), y: Math.floor(g.bh() / 2) };
+                        : _aiDriftSquare(g, unit);
                     const here = Math.abs(unit.x - _obj.x) + Math.abs(unit.y - _obj.y);
                     let pick = null, pickCost = Infinity;
                     for (const t of jt) {
@@ -8526,7 +8546,7 @@
                 const huntScore = v.tactical.shouldEngage ? 120 : 60;
                 goals.push({ x: bestTarget.x, y: bestTarget.y, score: huntScore, reason: 'tdm_hunt' });
             } else {
-                goals.push({ x: Math.floor(g.bw() / 2), y: Math.floor(g.bh() / 2), score: 60, reason: 'tdm_advance' });
+                { const _ta = _aiDriftSquare(g, unit); goals.push({ x: _ta.x, y: _ta.y, score: 60, reason: 'tdm_advance' }); }
             }
         }
 
@@ -8536,8 +8556,7 @@
             if (exploreBonus > 0 && g.canUnitMove(unit)) {
                 const moveTiles = _aiMoveTiles(g, unit);
                 if (moveTiles.length > 0) {
-                    const cx = Math.floor(g.bw() / 2);
-                    const cy = Math.floor(g.bh() / 2);
+                    const _ec = _aiDriftSquare(g, unit), cx = _ec.x, cy = _ec.y;
                     let bestTile = null, bestVal = -Infinity;
                     for (const t of moveTiles) {
                         let val = 0;
@@ -8714,8 +8733,7 @@
         }
 
         if (ws.phase === 'even' && ws.roundUrgency === 0 && v.visibleEnemies.length === 0) {
-            const mapCenterX = Math.floor(g.bw() / 2);
-            const mapCenterY = Math.floor(g.bh() / 2);
+            const _mid = _aiDriftSquare(g, unit), mapCenterX = _mid.x, mapCenterY = _mid.y;
             const distToMid = Math.abs(unit.x - mapCenterX) + Math.abs(unit.y - mapCenterY);
             if (distToMid > 3) {
                 goals.push({ x: mapCenterX, y: mapCenterY, score: 70, reason: 'advance_to_mid' });
@@ -8785,11 +8803,7 @@
             if (best) goals.push({ x: best.x, y: best.y, score: Math.max(75, bestRaw) * wght(g, 'lastSeenHunt_v1', 1), reason: 'hunt_last_seen' });
         }
 
-        goals.push({
-            x: Math.floor(g.bw() / 2),
-            y: Math.floor(g.bh() / 2),
-            score: 30, reason: 'explore',
-        });
+        { const _ex = _aiDriftSquare(g, unit); goals.push({ x: _ex.x, y: _ex.y, score: 30, reason: 'explore' }); }
 
         // THE TACTICS (2026-10-23): the unit's Tactic adds its own goal. A FORCED Tactic (the player's pick)
         // damps the other goals while its own exists, so a Search unit doesn't wander off to siege.

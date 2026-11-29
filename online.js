@@ -7667,6 +7667,10 @@
 
                     if (st.autoPlayers) st.autoPlayers[2] = savedGuestAuto;
 
+                    /* THE WHOLE PLANET IS THE BOARD: the host laid the frame round another face; the guest's own field record,
+                       picture and camera follow in the same step (battle.js planetFieldApply, idempotent) */
+                    try { if (st._planet && typeof window.planetFieldApply === 'function') window.planetFieldApply(); } catch (e) {}
+
                     st._actionExecuting = false;
                     st._walkAnimActive = false;
 

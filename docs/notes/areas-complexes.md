@@ -12858,9 +12858,7 @@ same equal-angle rule a face of the net uses, about the patch's own middle. It r
   still be bent by its NET, and the two would overlap in the flat frame, so in a patch fight the room is hung `_ewPlRoomShift` = 6000 m
   east (`_hqBattleRoomMatrix`) and the nets' rectangles are written with the same shift: nothing of the room lies in the board's flat
   frame, both land on the same ball. `_roomGroundAt` reads the ground under a board point through the patch.
-- **Known:** the board is still the game's 24 x 24 at most: it reaches 12 squares every way from where the fight starts (on the Moon
-  that is a sixth of the world), with an edge there as on any board. A board with no edge at all needs every rule that measures in
-  squares (moves, ranges, sight, the AI) rewritten for a ball. Squares near a board's corner are squeezed on the ball (the same as a
+- **Known:** (the 24 x 24 edge is gone since THE WHOLE PLANET IS THE BOARD, below: the patch is now only the fallback.) Squares near a board's corner are squeezed on the ball (the same as a
   face's corner). Lamps of the room stand 6000 m off in a patch fight (the sun and the sky light are not moved): a lamp-lit spot on a
   world is darker in a fight. A room prop is drawn at its true place and blocks the square whose middle lies on it.
 - **Checked** (classic renderer): the Moon at x 750 z 147 and at the three-face corner x 753 z 108, Mars at x 290 z -105: move squares
@@ -12873,6 +12871,60 @@ seam paint were checked in it): the fight's scene holds the room's lights twice 
 looked into. mondo's Mac (WebGPU) does draw the fight, so this is the cloud's backend or a real fault only that backend shows.
 
 **NOT DONE:** roaming NPCs are not carried over a cut seam (they turn at it as at a wall). (A board over a cut seam: done the same day, THE FIGHT'S PATCH OF THE BALL above.)
+
+### THE WHOLE PLANET IS THE BOARD (2026-11-29, the third change of the day; mondo: "i want the fight to cover the entire planet with no edges at all, thats how it was supposed to be in the first place")
+
+A fight on a round world is no longer a 24 x 24 patch. THE BOARD IS THE WHOLE BALL: all six faces, every square of the room's net,
+nothing outside it, so there is no edge anywhere. `window.EW_NO_ROUND_FRAME` brings the patch back (and `EW_NO_ROUND_PATCH` the
+one-piece board).
+
+**The root design, and why.** The engine has no shared "how far / what is next to" layer: about 2,000 places in battle.js and ai.js
+do their own flat arithmetic on x and y (moves, ranges, lines, cones, blasts, knockback, sight, liquids, summons, the AI's maps).
+Rewriting them for a ball would touch every spell and could not be proven. So the rules still play on a plain flat board, and the
+board is A FRAME OF THE BALL that is laid again round whoever acts: THE CUBE's own rule (data.js THE CUBE, battle.js
+`_cubeRemapState`), with six big faces in place of 54 stickers.
+- **The frame** (data.js `hqRoundFrame(N, basis)`): the six faces laid flat as a cross, 3N wide and 4N deep (the Moon: 72 x 96).
+  The acting fighter's face is the middle; its four neighbours are the four arms, each joined along its true edge; the far face
+  hangs under the south arm; the four corners of the sheet are blank (rock, `cell.blank`, nothing stands or aims there). Every
+  frame square IS one lattice square of the room's net (`at[y * W + x]` = slot `k * N * N + j * N + i`), nothing is sampled.
+  `basis` = { n, ex, ey }: the ball's up at the middle face and the board's +x / +y there (whole numbers, 24 of them).
+- **The relay** (battle.js `planetFocus`, `_planetRelay`): at every activation (`_continueBlitzWithUnit_impl`, beside `cubeFocus`),
+  and for a human's fighter the moment it stands still on another face (`_planetSettleTick`, 150 ms, never under a held aim, never
+  for a CPU fighter mid-plan), the frame is laid round that fighter's face: `hqRoundFrameMap(old, new)` gives every square its new
+  square and quarter turn, `_cubeRemapState` moves ALL of `state` by it (units, facings, grids, keyed records), `planetFieldApply`
+  moves the encounter field's own sheets + seats + SPAWNS + both `round` records (idempotent, so the guest runs it from the synced
+  `state._planet` in online.js's state apply), `window.aiFrameRelaid` moves what the CPU remembers in squares (last-seen places, a
+  Tactic's place). `state._planet = { N, basis, ver }`; `ver` is in both fog cache keys (state.js).
+- **So every rule works across a face's edge with no change to it**: from the middle face, flat neighbours over all four edges are
+  the true neighbours on the ball (checked in Node: 41,472 square pairs, 0 wrong; every relay map is one to one). A move, a range,
+  a line, a blast, a push, a jump, a liquid, a summon, sight and the AI's path all run over the fold as over any square.
+- **The picture does not move at a relay.** The draw bends the frame with the same six-face rule (three-renderer.js: classic
+  `ewPlPatch` `Q3.w > 0`, TSL `_ewPlNodeBend`, JS `_ewPlBendJS`, `_ewPlPatchPoint` via `hqRoundFrameDir`). `planetRelaid(cm, camM)`
+  moves the board's loose pieces with their squares, rebuilds the bodies, turns the far lights by the frame's turn
+  (`_ewPlLightTurn`, put back when the fight ends); `_planetCarryCamera` moves the game camera's squares and yaw (the lens looks
+  along (-sin yaw, -cos yaw): a square turn `a` is yaw - a) and `ThreeCamera.carryFrame` moves the eased eye and gaze rigidly, so
+  nothing glides across the board. Probe: `planetDevRelay(k)` with `EW_PL_HOLD = 1` lays the frame round net face k and holds it.
+- **The CPU with nobody in sight** walked to "the board's middle" (`advance_to_mid`, `explore`): on a board with no middle that was
+  the next face south, for ever, round the world. On a planet it drifts to the nearest enemy (ai.js `_aiDriftSquare`); the
+  last-seen hunt still leads while a sighting is fresh. No weight changed.
+- **Cost** (CPU profile over six rounds on the Moon's 6,912 squares): rules code under 0.5 % of the time, a relay a few ms; nothing
+  runs per frame (the settle tick reads five flags). The cloud's slow first seconds of a fight are shader builds, as before.
+- **Known limits.** (1) Two ARMS meet on the ball across a blank corner of the sheet: a blast or a line that crosses from one arm
+  straight onto another (never the actor's own face) is cut at that fold, and a CPU fighter does not path arm to arm in one turn. A
+  human's fighter is laid again the moment it stops on an arm. (2) The equal-angle map is not conformal: at a relay with a quarter
+  turn the far ground sits a few pixels differently near a face's corner (the near ground and every unit do not move). (3) The
+  minimap shows the whole cross. (4) A weather's announcement still pans the camera to where it formed, which can be the far side
+  of the world. (5) All four worlds stand in ONE room (`site_prebuilt_moon_plots`; the Mars / Saturn / Singularity room ids are
+  retired onto it): Mars and the Singularity are N 48 (144 x 192), Saturn N 96 (288 x 384). A relay on Mars took 13 - 68 ms in the
+  cloud; on Saturn it was not timed (about four times Mars's squares).
+- **Checked** (classic renderer, cloud; pictures `/mnt/project-files/planet-board/`): on the Moon one fight walked 360 degrees
+  (24 moves of 4 squares, faces 3 > 0 > 1 > 2 > 3, 31 relays), the Grey followed all the way and blows were traded at 0, 180 and
+  360 degrees, a Kinetic Hurl threw the player over a fold, the fight was won and the walker stood at the end square's room place
+  (x 691.3 z 145.3, as `hqFieldTransform.centre` said). Frame held on other faces with quarter and half turns
+  (`planetDevRelay` + `EW_PL_HOLD`): unit, ship and ground in the same place on screen. Mars (x 210 z -193) and Saturn
+  (x -756 z -189): the fight starts, move squares and walking work. A picture with no ground at all is the BLIND status (a
+  Blizzard's eye caught the unit: sight 1), not a fault. NOT run: the node renderer (WebGPU / TSL twin `_ewPlNodeBend`), an
+  online fight on a planet, a spell cast over a fold by hand (the rules are the flat ones, the adjacency was proven in Node).
 
 **THE PROBE:** `node playtest_planetfight.js site_prebuilt_moon_plots --at=750,147 --tgt=7,0 --race=grey --flags=EW_NO_UFO_HUNT`
 (header = the flags; `--gpu=webgl2` = the node renderer).

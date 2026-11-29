@@ -2495,6 +2495,9 @@
                 sx = engineRandInt(size);
                 sy = engineRandInt(sizeH);
             }
+            /* THE WHOLE PLANET IS THE BOARD: the frame's four corners are no ground at all (battle.js planetBlankAt) */
+            const _plBlank = (typeof window !== 'undefined' && typeof window.planetBlankAt === 'function') ? window.planetBlankAt : null;
+            if (_plBlank) for (let i = 0; i < 16 && _plBlank(sx, sy); i++) { sx = engineRandInt(size); sy = engineRandInt(sizeH); }
 
             const tiles = [{
                 x: sx,
@@ -2518,6 +2521,7 @@
                 if (nx >= 0 && nx < size && ny >= 0 && ny < sizeH && !seen.has(posKey(nx, ny))) {
 
                     if (!ignoresTerrain && getTerrainAt(nx, ny) === 'mountain') continue;
+                    if (_plBlank && _plBlank(nx, ny)) continue;
                     tiles.push({
                         x: nx,
                         y: ny
@@ -5388,7 +5392,7 @@
             let key = player + '|' + (state.selectedUnitId || '') + '|' + (state.focusedUnitId || '') + '|' + (state.teamVision ? 'T' : 'F') + '|' + (state.squadLeaderMode ? 'SL' : '') + ((typeof VISION_RULES !== 'undefined' && VISION_RULES.enabled === false) ? '|LOS' : '')
                 + '|S' + (((typeof fogSoloUnit === 'function') && fogSoloUnit(player)) || {}).id   // Blind / Jammed acting: its own sight only
                 + '|R' + ((typeof realmViewKey === 'function' && realmViewKey()) || '')   // 🌑 a Shadow Realm turn is its own screen
-                + '|C' + ((state._cube && state._cube.ver) || '');   // THE CUBE: a relay / a turn moves every square
+                + '|C' + ((state._cube && state._cube.ver) || '') + '|P' + ((state._planet && state._planet.ver) || '');   // THE CUBE: a relay / a turn moves every square
             const alive = state.units;
             for (let i = 0; i < alive.length; i++) {
                 const u = alive[i];
@@ -5417,7 +5421,7 @@
             let key = player + '|' + (state.selectedUnitId || '') + '|' + (state.focusedUnitId || '') + '|' + (state.teamVision ? 'T' : 'F') + '|' + (state.squadLeaderMode ? 'SL' : '') + ((typeof VISION_RULES !== 'undefined' && VISION_RULES.enabled === false) ? '|LOS' : '')
                 + '|S' + (((typeof fogSoloUnit === 'function') && fogSoloUnit(player)) || {}).id   // Blind / Jammed acting: its own sight only
                 + '|R' + ((typeof realmViewKey === 'function' && realmViewKey()) || '')   // 🌑 a Shadow Realm turn is its own screen
-                + '|C' + ((state._cube && state._cube.ver) || '');   // THE CUBE: a relay / a turn moves every square
+                + '|C' + ((state._cube && state._cube.ver) || '') + '|P' + ((state._planet && state._planet.ver) || '');   // THE CUBE: a relay / a turn moves every square
             const alive = state.units;
             for (let i = 0; i < alive.length; i++) {
                 const u = alive[i];

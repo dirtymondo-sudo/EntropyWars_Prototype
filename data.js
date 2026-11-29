@@ -109573,7 +109573,7 @@ function hqFieldRaster(roomId, ox, oz, W, H, opts) {
     const Lt = hqFieldLattice(roomId, feet, opts && opts.cell); if (!Lt) return null;   // opts.cell: THE BIG SQUARES (a board's square in metres)
     const S = HQ_FIELD_RULES.size;
     W = (W > 0) ? (W | 0) : S; H = (H > 0) ? (H | 0) : S;
-    return Lt.kind === 'cave' ? hqFieldRasterCave(roomId, Lt.info, ox, oz, W, H, feet) : Lt.kind === 'terrain' ? hqFieldRasterTerrain(Lt.info, ox, oz, W, H, feet, !!(opts && opts.solid)) : hqFieldRasterBox(Lt.info, ox, oz, W, H);
+    return Lt.kind === 'cave' ? hqFieldRasterCave(roomId, Lt.info, ox, oz, W, H, feet) : Lt.kind === 'terrain' ? hqFieldRasterTerrain(Lt.info, ox, oz, W, H, feet, !!(opts && opts.solid), (opts && opts.basis) || null) : hqFieldRasterBox(Lt.info, ox, oz, W, H);
 }
 /* ══ THE SEAMLESS FIELD, delivery 2 — THE TERRAIN LATTICE (2026-09-22) ══
    hqFieldTerrainInfo(roomId) = every lattice cell of a terrain room judged ONCE (cached on the room against its compiled
@@ -109930,23 +109930,29 @@ function hqFieldSkyApply(R) {
 /* the window on the terrain lattice: OUT = rock in the cliff sheet (the room's edge, the plan's mass, a tree, a cliff the feet refuse),
    a HAZARD in its liquid, an IN cell at THE TIER of its top over the window's lowest IN top. `solid` = THE CUSTOM BATTLE MAPS' walls
    (hqFieldSolidCell / hqFieldSolidEdges): a square a wall stands in is OUT, a wall between two squares is an edge wall (R.walls) */
-function hqFieldRasterTerrain(ti, ox, oz, W, H, feet, solid) {
+function hqFieldRasterTerrain(ti, ox, oz, W, H, feet, solid, basis) {
     const S = HQ_FIELD_RULES.size, C = ti.C;
     const solidAt = solid ? hqFieldSolidCell(ti) : null;
     const pitRoom = (DOOR_HQ.rooms || {})[ti.roomId], pits = (pitRoom && pitRoom.terrain && pitRoom.terrain.pits) || null;
     W = (W > 0) ? (W | 0) : S; H = (H > 0) ? (H | 0) : S;
     ox = ox | 0; oz = oz | 0;
-    const patch = feet ? hqRoundPatch(ti.roomId, ti.x0 + (ox + W / 2) * C, ti.z0 + (oz + H / 2) * C) : null;   // THE FIGHT'S PATCH OF THE BALL (an encounter's field on a round world)
+    /* THE WHOLE PLANET IS THE BOARD: the crop is a round world's frame (hqFieldFrame laid it): every square is one square of the net,
+       read through the frame (`basis` = the frame laid round another face, battle.js planetFocus; none = the walker's own face) */
+    const pf = feet ? hqRoundFrameOf(ti.roomId, ti, ox, oz, W, H) : null;
+    const pfB = pf ? (basis || hqRoundBasis0(pf.k)) : null, pfF = pf ? hqRoundFrame(pf.N, pfB) : null, pfNN = pf ? pf.N * pf.N : 0;
+    const patch = pf ? { x0: pf.p.x0, z0: pf.p.z0, L: pf.p.L, R: pf.p.R, n: pfB.n.slice(), e1: pfB.ex.slice(), e2: pfB.ey.slice(), cx: ti.x0 + (ox + 1.5 * pf.N) * C, cz: ti.z0 + (oz + 1.5 * pf.N) * C, frame: true, N: pf.N }
+        : feet ? hqRoundPatch(ti.roomId, ti.x0 + (ox + W / 2) * C, ti.z0 + (oz + H / 2) * C) : null;   // THE FIGHT'S PATCH OF THE BALL (an encounter's field on a round world)
     const cells = []; let ref = Infinity; const insTop = [];
     for (let y = 0; y < H; y++) {
         const row = [];
         for (let x = 0; x < W; x++) {
             let gx = ox + x, gy = oz + y;
-            if (patch) { const rp = hqRoundPatchToRoom(patch, ti.x0 + (gx + 0.5) * C, ti.z0 + (gy + 0.5) * C); gx = Math.floor((rp.x - ti.x0) / C); gy = Math.floor((rp.z - ti.z0) / C); }   // THE FIGHT'S PATCH OF THE BALL: the square's ground is where it lies on the ball
+            if (pf) { const sl = pfF.at[y * W + x]; if (sl < 0) { gx = -1; gy = -1; } else { const fk = (sl / pfNN) | 0, fr = sl - fk * pfNN; gx = pf.gx0 + (fk % 3) * pf.N + (fr % pf.N); gy = pf.gz0 + ((fk / 3) | 0) * pf.N + ((fr / pf.N) | 0); } }
+            else if (patch) { const rp = hqRoundPatchToRoom(patch, ti.x0 + (gx + 0.5) * C, ti.z0 + (gy + 0.5) * C); gx = Math.floor((rp.x - ti.x0) / C); gy = Math.floor((rp.z - ti.z0) / C); }   // THE FIGHT'S PATCH OF THE BALL: the square's ground is where it lies on the ball
             const src = (gx >= 0 && gy >= 0 && gx < ti.w && gy < ti.h) ? ti.cells[gy][gx] : null;
             const sol = (solidAt && src && src.in && !src.span) ? solidAt(src) : null;   // THE CUSTOM BATTLE MAPS: a wall / a tall piece in the square, or a low piece's top
             let cell;
-            if (!src || (!src.in && !src.hazard) || (sol && sol.out)) cell = { x, y, gx, gy, in: false, rock: true, hazard: false, tile: null, key: ti.rockKey, fluid: null, under: null, src: src || null, seat: false, top: null, solidTop: (sol && sol.out && sol.top != null) ? sol.top : null };
+            if (!src || (!src.in && !src.hazard) || (sol && sol.out)) cell = { x, y, gx, gy, blank: !!(pf && gx < 0), in: false, rock: true, hazard: false, tile: null, key: ti.rockKey, fluid: null, under: null, src: src || null, seat: false, top: null, solidTop: (sol && sol.out && sol.top != null) ? sol.top : null };
             else if (src.hazard) cell = { x, y, gx, gy, in: false, rock: false, hazard: true, tile: null, key: src.key, fluid: src.fluid, under: null, src, seat: false, top: null, sheet: src.sheet };
             else { cell = { x, y, gx, gy, in: true, rock: false, hazard: false, tile: 0, key: src.key, fluid: src.fluid, under: null, src, seat: src.seat !== false, top: src.top, wall: !!src.wall, bridge: src.bridge | 0,
                             deck: src.deck ? { top: src.deck.top, layer: src.deck.layer, tile: 0, rails: src.deck.rails || '' } : null, span: !!src.span, rails: (src.span && src.rails) || '' };
@@ -110380,6 +110386,7 @@ function hqRoundPatch(roomId, cx, cz) {
 const HQ_ROUND_PATCH_MAX = 1.45;   // radians either way of the middle (the equal-angle rule runs out at a quarter turn)
 /* a point of the board's flat frame (room metres) -> its direction on the ball */
 function hqRoundPatchDir(P, x, z) {
+    if (P.frame) return hqRoundFrameDir(P, x, z);   // THE WHOLE PLANET IS THE BOARD
     const M = HQ_ROUND_PATCH_MAX, ta = Math.tan(Math.max(-M, Math.min(M, (x - P.cx) / P.R))), tb = Math.tan(Math.max(-M, Math.min(M, (z - P.cz) / P.R)));
     const dx = P.n[0] + P.e1[0] * ta + P.e2[0] * tb, dy = P.n[1] + P.e1[1] * ta + P.e2[1] * tb, dz = P.n[2] + P.e1[2] * ta + P.e2[2] * tb, dl = Math.hypot(dx, dy, dz);
     return [dx / dl, dy / dl, dz / dl];
@@ -110389,8 +110396,129 @@ function hqRoundPatchToRoom(P, x, z) { return hqRoundFlatOf(P, hqRoundPatchDir(P
 /* the room -> the board's flat frame; null off this world's net or on the far side of the ball */
 function hqRoundPatchFromRoom(P, x, z) {
     if (!(x >= P.x0 && x < P.x0 + 3 * P.L && z >= P.z0 && z < P.z0 + 2 * P.L)) return null;
+    if (P.frame) return hqRoundFrameOfDir(P, hqRoundDirFace(P, hqRoundFaceOf(P, x, z), x, z));   // THE WHOLE PLANET IS THE BOARD: every point of the ball has its one square
     const d = hqRoundDirFace(P, hqRoundFaceOf(P, x, z), x, z), dn = d[0] * P.n[0] + d[1] * P.n[1] + d[2] * P.n[2]; if (!(dn > 0.05)) return null;
     return { x: P.cx + Math.atan((d[0] * P.e1[0] + d[1] * P.e1[1] + d[2] * P.e1[2]) / dn) * P.R, z: P.cz + Math.atan((d[0] * P.e2[0] + d[1] * P.e2[1] + d[2] * P.e2[2]) / dn) * P.R };
+}
+/* ══ THE WHOLE PLANET IS THE BOARD (2026-11-29, mondo: "i want the fight to cover the entire planet with no edges at all, thats how it
+   was supposed to be in the first place") ══ The 24 x 24 patch still had an edge 12 squares out. A fight on a round world now plays on
+   THE PLANET'S FRAME: all six faces of the world's own net laid flat as a cross (3N x 4N squares, N = a face's side in squares): the
+   face of the fighter who acts in the middle, the four faces round it folded out, the far face under the south arm, the four corners
+   blank. It is THE CUBE's rule (data.js THE CUBE, mondo's design doc "Two Worlds, One Combat Grid": Map B was the Rubik's cube, Map A
+   this): the game never learns a new board. Every rule that counts squares (moves, paths, ranges, shapes, lines, sight, pushes, liquids,
+   summons, previews, the CPU) runs on the frame as it is, and across the middle face's four edges the frame's squares ARE the ball's
+   neighbours. When the fighter up next (or a human's fighter who has just walked) stands on another face the frame is laid again round
+   THAT face (battle.js planetFocus -> _cubeRemapState: every square-keyed thing on `state` moves with its square), so the edge of the
+   middle face is never an edge of the world: walk on and the next face becomes the middle. A frame square IS one square of the room's
+   net (same lattice, same ground, same props), so nothing is sampled or squeezed.
+   A BASIS = { n, ex, ey }: the ball direction of the middle face, and of the board's +x / +y on it (each one of the six axes).
+   hqRoundFrame(N, basis) -> { N, W, H, at: Int32Array(W * H) (the slot on a board square, -1 = blank), sx / sy: Int16Array(6 N N) (a
+   slot's board square), ft[k] = [tx, ty] (the ball directions a step of +x / +y takes on net face k) }. A SLOT = k * N * N + j * N + i:
+   square (i, j) of net face k (HQ_ROUND_FACES[k], the room's own net: face k = row * 3 + col).
+   The limit that is left: two ARMS of the frame meet on the ball along an edge where the frame has a blank corner, so something that
+   crosses THAT line (never one of the middle face's own edges) stops there until the frame is laid round one of the two faces.
+   Off: window.EW_NO_ROUND_FRAME (the 24 x 24 patch of the ball, as before). */
+const _hqRfV = { dot: (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], neg: (a) => [-a[0], -a[1], -a[2]], eq: (a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2] };
+function hqRoundFrameOn() { return !(typeof window !== 'undefined' && (window.EW_NO_ROUND_FRAME || window.EW_NO_ROUND_PATCH)); }
+function hqRoundBasis0(k) { const F = HQ_ROUND_FACES[k]; return { n: F[0].slice(), ex: F[1].slice(), ey: F[2].slice() }; }
+function hqRoundBasisKey(b) { return b.n.join(',') + '|' + b.ex.join(',') + '|' + b.ey.join(','); }
+/* the basis that puts the face whose normal is `m` in the middle, tumbling the frame a quarter (or a half) from `b` */
+function hqRoundBasisFor(b, m) {
+    const { n, ex, ey } = b, V = _hqRfV, ng = V.neg;
+    if (V.eq(m, n)) return b;
+    if (V.eq(m, ex)) return { n: ex, ex: ng(n), ey };
+    if (V.eq(m, ng(ex))) return { n: ng(ex), ex: n, ey };
+    if (V.eq(m, ey)) return { n: ey, ex, ey: ng(n) };
+    if (V.eq(m, ng(ey))) return { n: ng(ey), ex, ey: n };
+    return { n: ng(n), ex, ey: ng(ey) };
+}
+/* the ball directions a step of the board's +x / +y takes on the face whose normal is m */
+function hqRoundFrameTurn(b, m) {
+    const { n, ex, ey } = b, V = _hqRfV, ng = V.neg;
+    if (V.eq(m, n)) return [ex, ey];
+    if (V.eq(m, ex)) return [ng(n), ey];
+    if (V.eq(m, ng(ex))) return [n, ey];
+    if (V.eq(m, ey)) return [ex, ng(n)];
+    if (V.eq(m, ng(ey))) return [ex, n];
+    return [ex, ng(ey)];
+}
+const _hqRoundFrames = {};
+function hqRoundFrame(N, basis) {
+    const key = N + '|' + hqRoundBasisKey(basis); if (_hqRoundFrames[key]) return _hqRoundFrames[key];
+    const { n, ex, ey } = basis, V = _hqRfV, h = N / 2, W = 3 * N, H = 4 * N, NN = N * N;
+    const at = new Int32Array(W * H).fill(-1), sx = new Int16Array(6 * NN), sy = new Int16Array(6 * NN), ft = [];
+    for (let k = 0; k < 6; k++) {
+        const F = HQ_ROUND_FACES[k], m = F[0], fu = F[1], fv = F[2];
+        ft.push(hqRoundFrameTurn(basis, m));
+        const mode = V.eq(m, n) ? 0 : V.eq(m, ex) ? 1 : V.eq(m, V.neg(ex)) ? 2 : V.eq(m, ey) ? 3 : V.eq(m, V.neg(ey)) ? 4 : 5;
+        for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+            const a = i + 0.5 - h, c = j + 0.5 - h, r = [m[0] * h + fu[0] * a + fv[0] * c, m[1] * h + fu[1] * a + fv[1] * c, m[2] * h + fu[2] * a + fv[2] * c];
+            const u = Math.floor(V.dot(r, ex) + h), v = Math.floor(V.dot(r, ey) + h), d = Math.floor(h - V.dot(r, n));
+            let x, y;
+            if (mode === 0) { x = N + u; y = N + v; }
+            else if (mode === 1) { x = 2 * N + d; y = N + v; }
+            else if (mode === 2) { x = N - 1 - d; y = N + v; }
+            else if (mode === 3) { x = N + u; y = 2 * N + d; }
+            else if (mode === 4) { x = N + u; y = N - 1 - d; }
+            else { x = N + u; y = 3 * N + Math.floor(h - V.dot(r, ey)); }
+            const s = k * NN + j * N + i;
+            at[y * W + x] = s; sx[s] = x; sy[s] = y;
+        }
+    }
+    return (_hqRoundFrames[key] = { N, W, H, basis, key, at, sx, sy, ft });
+}
+/* old frame -> new frame, per board square: where it goes and how a facing turns with it (the shape battle.js _cubeRemapState reads:
+   { W, H, to[y][x] = { x, y, m: [a, b, c, d] } | null }; m takes an old (dx, dy) to the new one) */
+const _hqRoundFrameMaps = {};
+function hqRoundFrameMap(fOld, fNew) {
+    const key = fOld.key + '>' + fNew.key; if (_hqRoundFrameMaps[key]) return _hqRoundFrameMaps[key];
+    const N = fOld.N, W = fOld.W, H = fOld.H, NN = N * N, V = _hqRfV, to = [];
+    const ms = []; for (let k = 0; k < 6; k++) { const A = fOld.ft[k], B = fNew.ft[k]; ms.push([V.dot(A[0], B[0]), V.dot(A[1], B[0]), V.dot(A[0], B[1]), V.dot(A[1], B[1])]); }
+    for (let y = 0; y < H; y++) { const row = new Array(W).fill(null); for (let x = 0; x < W; x++) { const s = fOld.at[y * W + x]; if (s >= 0) row[x] = { x: fNew.sx[s], y: fNew.sy[s], m: ms[(s / NN) | 0] }; } to.push(row); }
+    const keys = Object.keys(_hqRoundFrameMaps); if (keys.length > Math.max(2, Math.min(12, Math.floor(160000 / (W * H))))) delete _hqRoundFrameMaps[keys[0]];   // (a big world's map is 100,000 squares: few are kept)
+    return (_hqRoundFrameMaps[key] = { W, H, to, turn: ms });
+}
+/* a point of the frame's flat sheet (room metres; P = the board's `round` record with frame: true) -> its direction on the ball.
+   The middle face is |u|, |v| <= 1 (half faces from the middle); an arm runs on from its fold; a point in a blank corner is read
+   on the nearer arm run on past its edge (nothing stands there: only the camera's anchor asks) */
+function hqRoundFrameDir(P, x, z) {
+    const h = P.L / 2, u = (x - P.cx) / h, v = (z - P.cz) / h, n = P.n, ex = P.e1, ey = P.e2, au = Math.abs(u), av = Math.abs(v);
+    let m, A, B, a, b, sa = 1, sb = 1;   // dir = m + sa * A * tan(a) + sb * B * tan(b)
+    if (v > 1 && (au <= 1 || v - 1 >= au - 1)) { if (v <= 3) { m = ey; A = ex; B = n; sb = -1; a = u; b = v - 2; } else { m = n; A = ex; B = ey; sb = -1; a = u; b = v - 4; m = [-n[0], -n[1], -n[2]]; } }
+    else if (v < -1 && (au <= 1 || -v - 1 >= au - 1)) { m = [-ey[0], -ey[1], -ey[2]]; A = ex; B = n; a = u; b = v + 2; }
+    else if (u > 1) { m = ex; A = n; sa = -1; B = ey; a = u - 2; b = v; }
+    else if (u < -1) { m = [-ex[0], -ex[1], -ex[2]]; A = n; B = ey; a = u + 2; b = v; }
+    else { m = n; A = ex; B = ey; a = u; b = v; }
+    const ta = sa * Math.tan(Math.max(-1.6, Math.min(1.6, a)) * Math.PI / 4), tb = sb * Math.tan(Math.max(-1.6, Math.min(1.6, b)) * Math.PI / 4);
+    const dx = m[0] + A[0] * ta + B[0] * tb, dy = m[1] + A[1] * ta + B[1] * tb, dz = m[2] + A[2] * ta + B[2] * tb, dl = Math.hypot(dx, dy, dz);
+    return [dx / dl, dy / dl, dz / dl];
+}
+/* a direction on the ball -> its one place on the frame's flat sheet (room metres) */
+function hqRoundFrameOfDir(P, d) {
+    const h = P.L / 2, V = _hqRfV, dn = V.dot(d, P.n), dx = V.dot(d, P.e1), dy = V.dot(d, P.e2), an = Math.abs(dn), ax = Math.abs(dx), ay = Math.abs(dy), q4 = 4 / Math.PI;
+    let u, v;
+    if (an >= ax && an >= ay) { if (dn > 0) { u = Math.atan(dx / dn) * q4; v = Math.atan(dy / dn) * q4; } else { u = Math.atan(dx / -dn) * q4; v = Math.atan(-dy / -dn) * q4 + 4; } }
+    else if (ax >= ay) { if (dx > 0) { u = Math.atan(-dn / dx) * q4 + 2; v = Math.atan(dy / dx) * q4; } else { u = Math.atan(dn / -dx) * q4 - 2; v = Math.atan(dy / -dx) * q4; } }
+    else { if (dy > 0) { u = Math.atan(dx / dy) * q4; v = Math.atan(-dn / dy) * q4 + 2; } else { u = Math.atan(dx / -dy) * q4; v = Math.atan(dn / -dy) * q4 - 2; } }
+    return { x: P.cx + u * h, z: P.cz + v * h };
+}
+/* the frame a fight at the room point (wx, wz) plays on: { p, k, N, ox, oz } in squares of the lattice Lt (the frame's north-west
+   corner, the walker's own face in the middle), or null (not on a round world, the frame switched off, a net off the lattice's lines) */
+function hqRoundFrameFor(roomId, wx, wz, Lt) {
+    if (!hqRoundFrameOn() || !Lt) return null;
+    const at = hqRoundAt(roomId, wx, wz); if (!at || !(at.p.R > 0)) return null;
+    const p = at.p, C = Lt.C, N = Math.round(p.L / C), gx = (p.x0 - Lt.x0) / C, gz = (p.z0 - Lt.z0) / C;
+    if (N < 2 || Math.abs(N * C - p.L) > 1e-6 || Math.abs(gx - Math.round(gx)) > 1e-6 || Math.abs(gz - Math.round(gz)) > 1e-6) return null;
+    return { p, k: at.k, N, ox: Math.round(gx) + at.col * N - N, oz: Math.round(gz) + at.row * N - N };
+}
+/* is the crop (ox, oz, W, H) of the lattice a planet's frame? -> { p, k, N, gx0, gz0 (the net's corner, lattice squares) } | null */
+function hqRoundFrameOf(roomId, ti, ox, oz, W, H) {
+    if (!hqRoundFrameOn() || !(W > 0) || W % 3 || H * 3 !== W * 4) return null;
+    const N = W / 3, C = ti.C, at = hqRoundAt(roomId, ti.x0 + (ox + 1.5 * N) * C, ti.z0 + (oz + 1.5 * N) * C); if (!at || !(at.p.R > 0)) return null;
+    const p = at.p, gx = (p.x0 - ti.x0) / C, gz = (p.z0 - ti.z0) / C;
+    if (Math.round(p.L / C) !== N || Math.abs(gx - Math.round(gx)) > 1e-6 || Math.abs(gz - Math.round(gz)) > 1e-6) return null;
+    if (Math.round(gx) + at.col * N - N !== ox || Math.round(gz) + at.row * N - N !== oz) return null;
+    return { p, k: at.k, N, gx0: Math.round(gx), gz0: Math.round(gz) };
 }
 function hqRoundPieces(p, k) {
     const top = { x0: p.x0, z0: p.z0, x1: p.x0 + 3 * p.L, z1: p.z0 + p.L }, mid = { x0: p.x0 + p.L, z0: p.z0, x1: p.x0 + 2 * p.L, z1: p.z0 + 2 * p.L };
@@ -110463,7 +110591,11 @@ function hqFieldFrame(roomId, feet) {
        (2026-11-29, later the same day, mondo: "no, i need to be able to walk around the whole planet"): the crop is the feet-centred one
        again and the board is THE FIGHT'S PATCH OF THE BALL (hqRoundPatch: the raster reads each square where it lies on the ball), so
        it runs over every seam. hqRoundPieceFor is kept for `EW_NO_ROUND_PATCH`. */
-    if (typeof window !== 'undefined' && window.EW_NO_ROUND_PATCH) { const piece = hqRoundPieceFor(roomId, feet[0], feet, Lt, MX); if (piece) { ax = piece.ax; az = piece.az; } }
+    /* (2026-11-29, mondo: "i want the fight to cover the entire planet with no edges at all"): THE WHOLE PLANET IS THE BOARD: the crop
+       is the world's frame, all six faces, the walker's own face in the middle (hqRoundFrameFor) */
+    const pfr = hqRoundFrameFor(roomId, +feet[0].x, +feet[0].z, Lt);
+    if (pfr) { ax = { o: pfr.ox, n: 3 * pfr.N }; az = { o: pfr.oz, n: 4 * pfr.N }; }
+    else if (typeof window !== 'undefined' && window.EW_NO_ROUND_PATCH) { const piece = hqRoundPieceFor(roomId, feet[0], feet, Lt, MX); if (piece) { ax = piece.ax; az = piece.az; } }
     /* the patch's middle is the crop's middle (a lattice corner, so the board is found again from its id alone): it must lie on the
        walker's OWN face (a corner on a cut seam, or just over one, is the far side of the world), so the crop steps a square back */
     else {
@@ -110515,8 +110647,12 @@ function hqFieldFixedCells(R) {
     const cellsUnder = (px, pz, hw, hd) => {
         const out = [];
         /* only the cells the footprint can reach (a whole-room field is up to 24 × 24) */
-        const gx0 = Math.max(0, Math.floor((px - hw - R.x0) / C) - 1), gx1 = Math.min(RW - 1, Math.floor((px + hw - R.x0) / C) + 1);
-        const gy0 = Math.max(0, Math.floor((pz - hd - R.z0) / C) - 1), gy1 = Math.min(RH - 1, Math.floor((pz + hd - R.z0) / C) + 1);
+        /* a board on a round world: the prop's own place on the board (the squares' middles below are room metres, as the prop is) */
+        let bx = px, bz = pz;
+        if (R.round) { const q = hqRoundPatchFromRoom(R.round, px, pz); if (!q) return out; bx = q.x; bz = q.z; }
+        const fr = R.round ? Math.max(hw, hd) : 0, fhw = R.round ? fr : hw, fhd = R.round ? fr : hd;   // (a face of the frame may lie turned a quarter)
+        const gx0 = Math.max(0, Math.floor((bx - fhw - R.x0) / C) - 1), gx1 = Math.min(RW - 1, Math.floor((bx + fhw - R.x0) / C) + 1);
+        const gy0 = Math.max(0, Math.floor((bz - fhd - R.z0) / C) - 1), gy1 = Math.min(RH - 1, Math.floor((bz + fhd - R.z0) / C) + 1);
         for (let y = gy0; y <= gy1; y++) for (let x = gx0; x <= gx1; x++) {
             const cc = centre(x, y); if (!cc) continue;
             const ox = Math.min(cc.x + C / 2, px + hw) - Math.max(cc.x - C / 2, px - hw), oz = Math.min(cc.z + C / 2, pz + hd) - Math.max(cc.z - C / 2, pz - hd);
@@ -110586,7 +110722,7 @@ function hqFieldBuild(roomId, ox, oz, opts) {
     /* THE HOTEL (2026-11-23, mondo: "The walls do not block movement or respect vision/line of sight in battle"): a room whose walls stand on
        the squares' lines (`fieldSolid`) reads them as the engine's edge walls, as the custom battle maps do */
     const solidRoom = !!((DOOR_HQ.rooms || {})[roomId] && DOOR_HQ.rooms[roomId].fieldSolid);
-    const R = hqFieldRaster(roomId, ox, oz, opts.W, opts.H, { feet: !!opts.feet, cell: opts.cell, solid: !!opts.solid || solidRoom }); if (!R) return null;
+    const R = hqFieldRaster(roomId, ox, oz, opts.W, opts.H, { feet: !!opts.feet, cell: opts.cell, solid: !!opts.solid || solidRoom, basis: opts.basis || null }); if (!R) return null;
     if (typeof _mfNew !== 'function') return null;
     hqFieldRoofsApply(R);   // THE ROOFS: a building's / a rock's top is a square (the existing Jump and Climb reach it)
     hqFieldSkyApply(R);     // THE OPEN SKY: an open room's rock square is as tall as what is drawn there
@@ -118134,7 +118270,7 @@ if (typeof window !== 'undefined') {
     window.CAPTURE_RULES = CAPTURE_RULES; window.captureDoorItemKeys = captureDoorItemKeys; window.captureDoorTier = captureDoorTier; window.captureSealSteps = captureSealSteps; window.captureSealFor = captureSealFor; window.captureDoorHits = captureDoorHits; window.captureXp = captureXp; window.itemStoryOnly = itemStoryOnly; window.hqCapturedRecord = hqCapturedRecord; window.hqUnitCaptured = hqUnitCaptured; window.hqCapturedMark = hqCapturedMark; window.hqCaptureOwned = hqCaptureOwned; window.hqCaptureEnlist = hqCaptureEnlist; window.hqBountyUnion = hqBountyUnion; window.hqCaptureBountyRecord = hqCaptureBountyRecord; window.hqCaptureBountyMark = hqCaptureBountyMark; window.hqCaptureBountySyncPay = hqCaptureBountySyncPay; window.hqCapturedUnlockUnion = hqCapturedUnlockUnion;   // THE ONE-WAY DOOR (CAPTURE_PLAN.md Phase 0)
     /* THE FIELD stage B — the rasteriser on the cave (Phase 9 Delivery 8, 2026-09-16) */
     window.HQ_FIELD_RULES = HQ_FIELD_RULES; window.hqFieldRimBox = hqFieldRimBox; window.hqEncounterRoomLabel = hqEncounterRoomLabel; window.hqFieldDump = hqFieldDump; window.hqFieldRoomOk = hqFieldRoomOk; window.hqFieldTerrainInfo = hqFieldTerrainInfo; window.hqFieldGridOffset = hqFieldGridOffset; window.hqFieldRasterTerrain = hqFieldRasterTerrain; window.hqFieldTerrainStep = hqFieldTerrainStep; window.hqFieldId = hqFieldId; window.hqFieldParse = hqFieldParse; window.hqFieldRaster = hqFieldRaster; window.hqFieldReach = hqFieldReach;
-    window.hqFieldWindow = hqFieldWindow; window.hqFieldFrame = hqFieldFrame; window.hqRoundAt = hqRoundAt; window.hqRoundPatch = hqRoundPatch; window.hqRoundPatchDir = hqRoundPatchDir; window.hqRoundPatchToRoom = hqRoundPatchToRoom; window.hqRoundPatchFromRoom = hqRoundPatchFromRoom; window.hqRoundPieces = hqRoundPieces; window.hqRoundSamePiece = hqRoundSamePiece; window.hqFieldBuild = hqFieldBuild; window.hqFieldFixedCells = hqFieldFixedCells; window.hqFieldFixedAt = hqFieldFixedAt; window.hqFieldLayout = hqFieldLayout; window.hqFieldRegister = hqFieldRegister;
+    window.hqFieldWindow = hqFieldWindow; window.hqFieldFrame = hqFieldFrame; window.hqRoundAt = hqRoundAt; window.hqRoundPatch = hqRoundPatch; window.hqRoundPatchDir = hqRoundPatchDir; Object.assign(window, { hqRoundFrameOn, hqRoundBasis0, hqRoundBasisKey, hqRoundBasisFor, hqRoundFrame, hqRoundFrameMap, hqRoundFrameDir, hqRoundFrameOfDir, hqRoundFrameFor, hqRoundFrameOf, HQ_ROUND_FACES }); window.hqRoundPatchToRoom = hqRoundPatchToRoom; window.hqRoundPatchFromRoom = hqRoundPatchFromRoom; window.hqRoundPieces = hqRoundPieces; window.hqRoundSamePiece = hqRoundSamePiece; window.hqFieldBuild = hqFieldBuild; window.hqFieldFixedCells = hqFieldFixedCells; window.hqFieldFixedAt = hqFieldFixedAt; window.hqFieldLayout = hqFieldLayout; window.hqFieldRegister = hqFieldRegister;
     window.hqFieldTierOf = hqFieldTierOf; window.hqFieldGroundOn = hqFieldGroundOn; window.hqFieldBedFor = hqFieldBedFor; window.hqFieldStrataOn = hqFieldStrataOn; window.hqFieldBoxInfo = hqFieldBoxInfo; window.hqFieldGallery = hqFieldGallery; window.hqFieldLattice = hqFieldLattice; window.hqFieldBoxStep = hqFieldBoxStep; window.hqFieldBoxTile = hqFieldBoxTile; window.hqFieldNearestWalk = hqFieldNearestWalk;
     /* SKATEBOARDING (HQ plan 9.8 stage 1, 2026-09-15) */
     window.HQ_SKATE_RULES = HQ_SKATE_RULES; window.HQ_LIGHT_RULES = HQ_LIGHT_RULES; window.HQ_POLISH_PREFS = HQ_POLISH_PREFS; window.hqPolishGet = hqPolishGet; window.hqPolishSet = hqPolishSet; window.hqPolishAll = hqPolishAll; window.hqPolishReset = hqPolishReset; window.hqPolishRow = hqPolishRow; window.HQ_ATMOS_SITES = HQ_ATMOS_SITES; window.HQ_DECAL_RULES = HQ_DECAL_RULES; window.HQ_SAFETY_SIGNS = HQ_SAFETY_SIGNS; window.hqRoomAtmos = hqRoomAtmos; window.hqRoomArrival = hqRoomArrival; window.HQ_KICKABLE = HQ_KICKABLE; window.hqPropKickable = hqPropKickable; window.hqRoomFogHalfAt = hqRoomFogHalfAt; window.hqSkateStatus = hqSkateStatus; window.hqSkateRecord = hqSkateRecord; window.hqSkateBank = hqSkateBank; window.hqSkateScore = hqSkateScore; window.hqSkateIssueFree = hqSkateIssueFree;

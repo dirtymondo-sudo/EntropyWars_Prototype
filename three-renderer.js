@@ -3154,13 +3154,27 @@ const ThreeRenderer = (function () {
                 /* THE FIGHT'S PATCH OF THE BALL (2026-11-29): the board's own things (units, squares, effects: whatever stands in the board's flat
                    frame) lie on the ball by the patch, the equal-angle rule about the board's middle; the room's ground stands aside in the
                    flat frame (_ewPlRoomShift) and is bent by its net as ever, so both meet on the same ball */
-                'vec3 ewPlPatch( vec3 w, vec3 res ) {\n' +
+                /* THE WHOLE PLANET IS THE BOARD (2026-11-29, later still): the board is the world's FRAME, six faces laid flat as a cross
+                   (data.js hqRoundFrame). ewPlQ3.w > 0 = half a face's side: the middle face is bent as the patch was, each arm by its own
+                   face (run on from its fold), the far face under the south arm. A small piece is bent by its own middle's face,
+                   run on past the fold, so a body on a fold is never torn (the same rule as a net's seam). */
+                'vec3 ewPlPatch( vec3 w, vec3 o, vec3 res ) {\n' +
                 '\tif ( ewPlQ0.w < 0.5 || abs( w.x - ewPlQ0.x ) > ewPlQ1.w || abs( w.z - ewPlQ0.y ) > ewPlQ2.w ) return res;\n' +
+                '\tif ( ewPlQ3.w > 0.0 ) {\n' +
+                '\t\tvec2 q = ( w.xz - ewPlQ0.xy ) / ewPlQ3.w, s = q;\n' +
+                '\t\tif ( length( w.xz - o.xz ) < 0.3 * ewPlQ3.w && abs( o.x - ewPlQ0.x ) <= ewPlQ1.w && abs( o.z - ewPlQ0.y ) <= ewPlQ2.w ) s = ( o.xz - ewPlQ0.xy ) / ewPlQ3.w;\n' +
+                '\t\tfloat au = abs( s.x ) - 1.0, fa = q.x, fb = q.y;\n\t\tvec3 fm = ewPlQ1.xyz, fA = ewPlQ2.xyz, fB = ewPlQ3.xyz;\n' +
+                '\t\tif ( s.y > 1.0 && ( au <= 0.0 || s.y - 1.0 >= au ) ) { if ( s.y <= 3.0 ) { fm = ewPlQ3.xyz; fB = - ewPlQ1.xyz; fb = q.y - 2.0; } else { fm = - ewPlQ1.xyz; fB = - ewPlQ3.xyz; fb = q.y - 4.0; } }\n' +
+                '\t\telse if ( s.y < - 1.0 && ( au <= 0.0 || - s.y - 1.0 >= au ) ) { fm = - ewPlQ3.xyz; fB = ewPlQ1.xyz; fb = q.y + 2.0; }\n' +
+                '\t\telse if ( s.x > 1.0 ) { fm = ewPlQ2.xyz; fA = - ewPlQ1.xyz; fa = q.x - 2.0; }\n' +
+                '\t\telse if ( s.x < - 1.0 ) { fm = - ewPlQ2.xyz; fA = ewPlQ1.xyz; fa = q.x + 2.0; }\n' +
+                '\t\tvec3 fd = normalize( fm + fA * tan( clamp( fa, -1.6, 1.6 ) * 0.78539816 ) + fB * tan( clamp( fb, -1.6, 1.6 ) * 0.78539816 ) );\n' +
+                '\t\treturn ewPlQ4.xyz + fd * max( ewPlQ4.w + w.y, ewPlQ4.w * 0.3 );\n\t}\n' +
                 '\tfloat a = clamp( ( w.x - ewPlQ0.x ) * ewPlQ0.z, -1.45, 1.45 ), b = clamp( ( w.z - ewPlQ0.y ) * ewPlQ0.z, -1.45, 1.45 );\n' +
                 '\tvec3 dir = normalize( ewPlQ1.xyz + ewPlQ2.xyz * tan( a ) + ewPlQ3.xyz * tan( b ) );\n' +
                 '\treturn ewPlQ4.xyz + dir * max( ewPlQ4.w + w.y, ewPlQ4.w * 0.3 );\n}\n' +
                 'vec3 ewPlBend( vec3 w, vec3 o ) {\n#ifdef EW_PL_NOBEND\n\treturn w;\n#endif\n\tif ( ewPlOn.x < 0.5 || ( ewPlS.w > 0.0 && distance( o, ewPlS.xyz ) < ewPlS.w ) ) return w;\n\tvec3 res = w;\n' +
-                '\tres = ewPlOne( w, o, ewPlG0, ewPlC0, res ); res = ewPlOne( w, o, ewPlG1, ewPlC1, res ); res = ewPlOne( w, o, ewPlG2, ewPlC2, res ); res = ewPlOne( w, o, ewPlG3, ewPlC3, res ); res = ewPlPatch( w, res );\n' +
+                '\tres = ewPlOne( w, o, ewPlG0, ewPlC0, res ); res = ewPlOne( w, o, ewPlG1, ewPlC1, res ); res = ewPlOne( w, o, ewPlG2, ewPlC2, res ); res = ewPlOne( w, o, ewPlG3, ewPlC3, res ); res = ewPlPatch( w, o, res );\n' +
                 '\tif ( ewPlOn.y > 0.5 && distance( res, w ) < 1e-4 ) return w;\n' +   /* THE FIGHT ON A BALL: only a net's ground and what stands on it turns; the battle's own sky stays */
                 '\tvec3 d = res - ewPlA.xyz;\n\treturn ewPlP.xyz + d + vec3( dot( ewPlM0.xyz, d ), dot( ewPlM1.xyz, d ), dot( ewPlM2.xyz, d ) );\n}\n';
             if (SC.common.indexOf('ewPlBend') < 0) SC.common = SC.common + '\n' + U + '#ifndef EW_PL_FRAG\n' + body + '#endif\n';
@@ -102244,6 +102258,18 @@ const ThreeRenderer = (function () {
         var qa = T.clamp(w.x.sub(u.Q0.x).mul(u.Q0.z), -1.45, 1.45), qb = T.clamp(w.z.sub(u.Q0.y).mul(u.Q0.z), -1.45, 1.45);
         var qIn = u.Q0.w.greaterThan(0.5).and(T.abs(w.x.sub(u.Q0.x)).lessThan(u.Q1.w)).and(T.abs(w.z.sub(u.Q0.y)).lessThan(u.Q2.w));
         var qDir = T.normalize(u.Q1.xyz.add(u.Q2.xyz.mul(T.tan(qa))).add(u.Q3.xyz.mul(T.tan(qb))));
+        /* THE WHOLE PLANET IS THE BOARD (the classic twin: the ewPlQ3.w branch of ewPlPatch): the frame's six faces */
+        var fh = T.max(u.Q3.w, 0.0001), fq = w.xz.sub(u.Q0.xy).div(fh), fo = o.xz.sub(u.Q0.xy).div(fh);
+        var fUse = T.length(w.xz.sub(o.xz)).lessThan(fh.mul(0.3)).and(T.abs(o.x.sub(u.Q0.x)).lessThanEqual(u.Q1.w)).and(T.abs(o.z.sub(u.Q0.y)).lessThanEqual(u.Q2.w));
+        var fsx = T.select(fUse, fo.x, fq.x), fsy = T.select(fUse, fo.y, fq.y), fau = T.abs(fsx).sub(1);
+        var rS = fsy.greaterThan(1).and(fau.lessThanEqual(0).or(fsy.sub(1).greaterThanEqual(fau))), rN = rS.not().and(fsy.lessThan(-1)).and(fau.lessThanEqual(0).or(fsy.negate().sub(1).greaterThanEqual(fau)));
+        var rV = rS.or(rN), rE = rV.not().and(fsx.greaterThan(1)), rW = rV.not().and(fsx.lessThan(-1)), rF = rS.and(fsy.greaterThan(3));
+        var n3 = u.Q1.xyz, x3 = u.Q2.xyz, y3 = u.Q3.xyz;
+        var fm = T.select(rF, n3.negate(), T.select(rS, y3, T.select(rN, y3.negate(), T.select(rE, x3, T.select(rW, x3.negate(), n3)))));
+        var fA = T.select(rE, n3.negate(), T.select(rW, n3, x3)), fB = T.select(rF, y3.negate(), T.select(rS, n3.negate(), T.select(rN, n3, y3)));
+        var fa = T.select(rE, fq.x.sub(2), T.select(rW, fq.x.add(2), fq.x)), fb = T.select(rF, fq.y.sub(4), T.select(rS, fq.y.sub(2), T.select(rN, fq.y.add(2), fq.y)));
+        var fDir = T.normalize(fm.add(fA.mul(T.tan(T.clamp(fa, -1.6, 1.6).mul(PI4)))).add(fB.mul(T.tan(T.clamp(fb, -1.6, 1.6).mul(PI4)))));
+        qDir = T.select(u.Q3.w.greaterThan(0), fDir, qDir);
         res = T.select(qIn, u.Q4.xyz.add(qDir.mul(T.max(u.Q4.w.add(w.y), u.Q4.w.mul(0.3)))), res);
         var d = res.sub(u.A.xyz), anch = u.P.xyz.add(T.vec3(u.M0.xyz.dot(d), u.M1.xyz.dot(d), u.M2.xyz.dot(d)));
         var keep = u.S.w.greaterThan(0).and(T.distance(o, u.S.xyz).lessThan(u.S.w)).or(u.F.x.greaterThan(0.5).and(T.distance(res, w).lessThan(0.0001)));   // the flown ship; in a fight, what is on no net
@@ -102300,6 +102326,7 @@ const ThreeRenderer = (function () {
     /* THE FIGHT'S PATCH OF THE BALL: a point of the board's flat frame (room metres, y over the ground) -> the ball (room metres), and the
        anchor there (the twin of _ewPlAnchorAt) */
     function _ewPlPatchPoint(PT, p, x, y, z) {
+        if (PT.frame && typeof hqRoundFrameDir === 'function') { var fd = hqRoundFrameDir(PT, x, z), fr = Math.max(p.R + y, p.R * 0.3); return [p.c[0] + fd[0] * fr, p.c[1] + fd[1] * fr, p.c[2] + fd[2] * fr]; }   // THE WHOLE PLANET IS THE BOARD
         var ta = Math.tan(Math.max(-1.45, Math.min(1.45, (x - PT.cx) / PT.R))), tb = Math.tan(Math.max(-1.45, Math.min(1.45, (z - PT.cz) / PT.R)));
         var dx = PT.n[0] + PT.e1[0] * ta + PT.e2[0] * tb, dy = PT.n[1] + PT.e1[1] * ta + PT.e2[1] * tb, dz = PT.n[2] + PT.e1[2] * ta + PT.e2[2] * tb, dl = Math.hypot(dx, dy, dz), rr = Math.max(p.R + y, p.R * 0.3);
         return [p.c[0] + dx / dl * rr, p.c[1] + dy / dl * rr, p.c[2] + dz / dl * rr];
@@ -102314,7 +102341,17 @@ const ThreeRenderer = (function () {
     }
     function _ewPlBendJS(x, y, z) {
         var C = _EW_PLU, res = null, Q = C.Q;
-        if (Q[0].w > 0.5 && Math.abs(x - Q[0].x) <= Q[1].w && Math.abs(z - Q[0].y) <= Q[2].w) {   // THE FIGHT'S PATCH OF THE BALL (ewPlPatch)
+        if (Q[0].w > 0.5 && Q[3].w > 0 && Math.abs(x - Q[0].x) <= Q[1].w && Math.abs(z - Q[0].y) <= Q[2].w) {   // THE WHOLE PLANET IS THE BOARD (the frame's branch of ewPlPatch)
+            var fu = (x - Q[0].x) / Q[3].w, fv = (z - Q[0].y) / Q[3].w, fau = Math.abs(fu) - 1, fm = Q[1], fA = Q[2], fB = Q[3], sm = 1, sA = 1, sB = 1, fa = fu, fb = fv;
+            if (fv > 1 && (fau <= 0 || fv - 1 >= fau)) { if (fv <= 3) { fm = Q[3]; fB = Q[1]; sB = -1; fb = fv - 2; } else { sm = -1; sB = -1; fb = fv - 4; } }
+            else if (fv < -1 && (fau <= 0 || -fv - 1 >= fau)) { fm = Q[3]; sm = -1; fB = Q[1]; fb = fv + 2; }
+            else if (fu > 1) { fm = Q[2]; fA = Q[1]; sA = -1; fa = fu - 2; }
+            else if (fu < -1) { fm = Q[2]; sm = -1; fA = Q[1]; fa = fu + 2; }
+            var fta = sA * Math.tan(Math.max(-1.6, Math.min(1.6, fa)) * Math.PI / 4), ftb = sB * Math.tan(Math.max(-1.6, Math.min(1.6, fb)) * Math.PI / 4);
+            var gx = sm * fm.x + fA.x * fta + fB.x * ftb, gy = sm * fm.y + fA.y * fta + fB.y * ftb, gz = sm * fm.z + fA.z * fta + fB.z * ftb, gl = Math.hypot(gx, gy, gz), gr = Math.max(Q[4].w + y, Q[4].w * 0.3);
+            res = [Q[4].x + gx / gl * gr, Q[4].y + gy / gl * gr, Q[4].z + gz / gl * gr];
+        }
+        else if (Q[0].w > 0.5 && Math.abs(x - Q[0].x) <= Q[1].w && Math.abs(z - Q[0].y) <= Q[2].w) {   // THE FIGHT'S PATCH OF THE BALL (ewPlPatch)
             var qa = Math.tan(Math.max(-1.45, Math.min(1.45, (x - Q[0].x) * Q[0].z))), qb = Math.tan(Math.max(-1.45, Math.min(1.45, (z - Q[0].y) * Q[0].z)));
             var qx = Q[1].x + Q[2].x * qa + Q[3].x * qb, qy = Q[1].y + Q[2].y * qa + Q[3].y * qb, qz = Q[1].z + Q[2].z * qa + Q[3].z * qb, ql = Math.hypot(qx, qy, qz), qr = Math.max(Q[4].w + y, Q[4].w * 0.3);
             res = [Q[4].x + qx / ql * qr, Q[4].y + qy / ql * qr, Q[4].z + qz / ql * qr];
@@ -102362,6 +102399,48 @@ const ThreeRenderer = (function () {
            edge-on, it drew a long straight line through the fight (seen 11-20). The constellations stay. */
         if (typeof _zwRimMat !== 'undefined' && _zwRimMat && _zwRimMat.visible) { _zwRimMat.visible = false; _ewPl.rimHid = true; }
     }
+    /* THE WHOLE PLANET IS THE BOARD: the frame was laid round another face (battle.js planetFocus / planetFieldApply). On the ball
+       nothing moved; on the board everything did, so the bodies stand where the remap put them (no walk across the frame), the
+       squares' sheets are read again and the anchor's turn starts at its new value (never eased from the old frame's). */
+    function planetRelaid(cm, camM) {
+        _objectsDirty = true; _ewPl.bQ = null; _ewPl.relaidAt = performance.now();
+        /* what a spell or a round left standing on the board (a fire, a mark, a ward, a summoned thing's own piece) goes with its
+           square, turned with it; the bodies and the lit squares are built again from `state` below / on the next draw. Once a relay,
+           over the board's own groups only (never the room: it is not on the board's sheet) */
+        try {
+            if (cm && cm.to) {
+                var ts = CONFIG.tileSize || BASE_TILE, gs = _cubeBoardGroups().filter(function (g) { return g && g !== unitGroup && g !== highlightGroup && g !== terrainGroup; });
+                var lists = gs.map(function (g) { return g.children; }); lists.push(_cubeLooseKids(_cubeBoardGroups()));
+                var Y = new THREE.Vector3(0, 1, 0);
+                for (var li = 0; li < lists.length; li++) for (var i = 0; i < lists[li].length; i++) {
+                    var o = lists[li][i]; if (!o || o.isCSS2DObject || o._ew_plKeep || (o.type === 'Object3D' && !o.children.length)) continue;   // (a bare Object3D is a light's target)
+                    var cx = Math.floor(o.position.x / ts), cy = Math.floor(o.position.z / ts), t = (cm.to[cy] && cm.to[cy][cx]) || null; if (!t) continue;
+                    var fx = o.position.x / ts - cx - 0.5, fz = o.position.z / ts - cy - 0.5;
+                    o.position.x = (t.x + 0.5 + t.m[0] * fx + t.m[1] * fz) * ts; o.position.z = (t.y + 0.5 + t.m[2] * fx + t.m[3] * fz) * ts;
+                    var ang = Math.atan2(t.m[1], t.m[0]); if (ang) o.rotateOnWorldAxis(Y, ang);
+                    o.updateMatrixWorld(true);
+                }
+            }
+        } catch (e) { console.warn('[HQ] the planet relay: the board\'s pieces', e); }
+        /* the sun goes round with the ground: a frame laid with a turn would else light the same hill from another side */
+        try { if (camM) _ewPlLightTurn(camM); } catch (e) {}
+        try { rebuildUnits(); } catch (e) {}
+        try { _ewPlBattleFrame(); } catch (e) {}
+    }
+    /* the fight's far lights (sun, fill: a direction, no place) turned by every turn the frame was laid with since the fight began.
+       `m` = [a, b, c, d] on (x, z), null = put them back. An event (a relay), over the scene's own children and their light groups. */
+    function _ewPlLightTurn(m) {
+        var st = _ewPl.lt || (_ewPl.lt = { m: [1, 0, 0, 1], list: [] });
+        if (!m) { for (var r = 0; r < st.list.length; r++) { var L0 = st.list[r]; if (L0 && L0._ewPlP0) { L0.position.copy(L0._ewPlP0); L0._ewPlP0 = null; } } st.m = [1, 0, 0, 1]; st.list = []; return; }
+        if (m[0] === 1 && m[3] === 1 && !m[1] && !m[2]) return;
+        var c = st.m; st.m = [m[0] * c[0] + m[1] * c[2], m[0] * c[1] + m[1] * c[3], m[2] * c[0] + m[3] * c[2], m[2] * c[1] + m[3] * c[3]];
+        if (!scene) return;
+        /* a far light is a direction: its place less its target's. The direction turns; the target stays where it is */
+        var take = function (o) { if (o && o.isDirectionalLight && !o._ew_plKeep) { if (!o._ewPlP0) { o._ewPlP0 = o.position.clone(); st.list.push(o); }
+            var tx = o.target ? o.target.position.x : 0, tz = o.target ? o.target.position.z : 0, dx = o._ewPlP0.x - tx, dz = o._ewPlP0.z - tz;
+            o.position.set(tx + st.m[0] * dx + st.m[1] * dz, o._ewPlP0.y, tz + st.m[2] * dx + st.m[3] * dz); } };
+        for (var i = 0; i < scene.children.length; i++) { var o = scene.children[i]; if (!o) continue; if (o.isLight) take(o); else if (o.isGroup && o.children.length <= 64) for (var j = 0; j < o.children.length; j++) take(o.children[j]); }
+    }
     function _ewPlBattleSpaceOff() {
         if (typeof scene === 'undefined' || !scene) return;
         if (scene.background && scene.background._ewSpace) { scene.background = _ewPl.bgWas || null; _ewPl.bgWas = null; }
@@ -102374,7 +102453,7 @@ const ThreeRenderer = (function () {
         try { R = _hqBattleRoom(); } catch (e) { R = null; }
         var sp = R && R.room && R.room.space, L = (sp && sp.round && sp.round.length && R.T && !(typeof window !== 'undefined' && window.EW_NO_ROUND)) ? sp.round : null;
         var was = _ewPl.battleOn; _ewPl.battleOn = !!L;
-        if (!L) { if (was || C.on.x) { C.on.x = 0; C.on.y = 0; C.Q[0].w = 0; if (u) { u.F.value.set(0, 0, 0, 0); u.Q0.value.w = 0; } } if (was) _ewPlBattleSpaceOff(); _ewPl.bQ = null; return; }
+        if (!L) { if (was || C.on.x) { C.on.x = 0; C.on.y = 0; C.Q[0].w = 0; if (u) { u.F.value.set(0, 0, 0, 0); u.Q0.value.w = 0; } } if (was) { _ewPlBattleSpaceOff(); try { _ewPlLightTurn(null); } catch (e) {} } _ewPl.bQ = null; return; }
         _ewPlPickPatch(); _ewPlCullPatch();
         var T = R.T, ts = (typeof CONFIG !== 'undefined' && CONFIG.tileSize) || BASE_TILE, k = ts / T.C, fy = _hqBattleRoomFloorY(R, ts);
         var at = function (x, y, z) { return [(x - T.x0) * k, fy + y * k, (z - T.z0) * k]; };
@@ -102384,8 +102463,8 @@ const ThreeRenderer = (function () {
         if (PT) for (var pj = 0; pj < L.length; pj++) if (L[pj] && L[pj].x0 === PT.x0 && L[pj].z0 === PT.z0) pp = L[pj];
         if (PT && pp && shM) {
             var qc = at(pp.c[0], pp.c[1], pp.c[2]), Q = C.Q, mg = 8 * T.C;
-            sv(Q[0], (PT.cx - T.x0) * k, (PT.cz - T.z0) * k, 1 / (PT.R * k), 1); sv(Q[1], PT.n[0], PT.n[1], PT.n[2], (T.W * T.C / 2 + mg) * k); sv(Q[2], PT.e1[0], PT.e1[1], PT.e1[2], (T.H * T.C / 2 + mg) * k);
-            sv(Q[3], PT.e2[0], PT.e2[1], PT.e2[2], 0); sv(Q[4], qc[0], qc[1], qc[2], pp.R * k - fy);
+            sv(Q[0], (PT.cx - T.x0) * k, (PT.cz - T.z0) * k, 1 / (PT.R * k), 1); sv(Q[1], PT.n[0], PT.n[1], PT.n[2], (T.W * T.C / 2 + mg) * k); sv(Q[2], PT.e1[0], PT.e1[1], PT.e1[2], ((PT.frame ? T.H * T.C - 1.5 * PT.L : T.H * T.C / 2) + mg) * k);
+            sv(Q[3], PT.e2[0], PT.e2[1], PT.e2[2], PT.frame ? PT.L / 2 * k : 0); sv(Q[4], qc[0], qc[1], qc[2], pp.R * k - fy);   // (Q3.w = half a face: THE WHOLE PLANET IS THE BOARD, the frame)
             if (u) for (var qi = 0; qi < 5; qi++) u['Q' + qi].value.set(Q[qi].x, Q[qi].y, Q[qi].z, Q[qi].w);
         } else { PT = null; C.Q[0].w = 0; if (u) u.Q0.value.w = 0; }
         for (var i = 0; i < 4; i++) {
@@ -118113,6 +118192,7 @@ const ThreeRenderer = (function () {
 
         showIntentBadges, clearIntentBadges, showPressMarks, clearPressMarks, dropPressMarksOn, worldToScreen, headRoomPx,
         cubeRelaid, cubeCellOf, cubeFoldPoint, cubeBusy, cubeTurnArrows, CUBE_TURN_COLORS,   // THE CUBE
+        planetRelaid: planetRelaid,   // THE WHOLE PLANET IS THE BOARD
 
         startWalkTween, startDisplaceTween, startJumpTween, startStrikeLeapTween, startClipTravelTween, castTravels, startThrowArcTween, startDeathTween,
         startCarryHoldTween, endCarryHold, hasCarryHold,

@@ -10801,6 +10801,13 @@ WALK PROBES (2026-11-22, the otherworld gates): the software walker covers about
 `"eval"` printing `ThreeRenderer.hq.perf()` in playtest_city.js with `--loglen=1400` (calls, triangles, `mem.misc.mb` + `mem.rigs.mb`); frame rate under
 llvmpipe swings 2 to 18 a second in any room and says nothing.
 **THE PLANET FIGHT PROBE (2026-11-29):** `node playtest_planetfight.js site_prebuilt_moon_plots --at=750,147 --tgt=7,0 --race=grey` steps off the ship on a round world, strikes, pictures of the board (flags in its header; areas-complexes.md "A FIGHT STAYS ON ITS OWN SIDE OF THE SEAM").
+THE WHOLE PLANET IS THE BOARD (same day): use `--tgt=-7,0` at x 750 (`7,0` seats the foe over a cut seam, 24 squares off). `--cpuprofile`
+prints PROFILE / RULES lists (RULES = battle, ai, map, state, hud, ui, data, online only; a step with `"profile": true` prints its own);
+`EW_PROBE_EVAL=playtest_planetfight_drive.js` plays Player 1 from a steps file (`__pl.go / hold / meet`, see its header);
+`window.planetDevRelay(k)` + `EW_PL_HOLD = 1` lay the frame round net face k and hold it (the picture must not change);
+`--flags=EW_PL_LOG` logs each relay with its ms. The probe's log keeps only lines with `[HQ]`, so a new log line starts `[HQ] `.
+The CPU's picks: `EW_AI_DEBUG` prints an object (a probe sees `JSHandle`): wrap console.log in the page (the driver does). Seen: a
+weather / sky event can fall in any round (Blizzard, Blood Moon on the Moon); a cloud round is about 23 s.
 **THE HAND-OVER PROBE (2026-11-16):** `node playtest_handover.js [room] [--flags=EW_HQ_NO_PARK]` walks a room, strikes
 (`window._hqEncounterFire`), ends the fight (`u.hp = 0; checkWin()`), presses `#encReturnBtn` and comes back; pictures in
 `shots/fight/`, counts (merged meshes, squares, "BACK after N s") and the `[HQ] left / resumed` lines in the log. Use it for any

@@ -148,6 +148,19 @@ const ThreeCamera = (function () {
         _smoothOverride = 10;
     }
 
+    /* THE WHOLE PLANET IS THE BOARD (2026-11-29): the board's frame was laid round another face, every square moved under the
+       lens. The eased eye and gaze go with the ground, rigidly (the square under the gaze: ox,oy -> nx,ny, turned by m), so
+       the picture does not change and nothing glides across the board. No cut, no new angle. Squares, a middle at +0.5. */
+    function carryFrame(ox, oy, nx, ny, m) {
+        if (!_initialized || !m) return;
+        const ts = tileSize, cx = (ox + 0.5) * ts, cz = (oy + 0.5) * ts, tx = (nx + 0.5) * ts, tz = (ny + 0.5) * ts;
+        const go = function (x, z) { const dx = x - cx, dz = z - cz; return [tx + m[0] * dx + m[1] * dz, tz + m[2] * dx + m[3] * dz]; };
+        let q = go(_smoothPosX, _smoothPosZ); _smoothPosX = q[0]; _smoothPosZ = q[1];
+        q = go(_smoothLookX, _smoothLookZ); _smoothLookX = q[0]; _smoothLookZ = q[1];
+        if (_seedFrom) { q = go(_seedFrom.px, _seedFrom.pz); _seedFrom.px = q[0]; _seedFrom.pz = q[1]; q = go(_seedFrom.lx, _seedFrom.lz); _seedFrom.lx = q[0]; _seedFrom.lz = q[1]; }
+        _fgCarry = null;
+    }
+
     function snapImmediate(o) {
         if (_seedUntil > performance.now() / 1000) return;   // the encounter's seed is easing — never cut it
         _initialized = false;
@@ -2431,6 +2444,7 @@ const ThreeCamera = (function () {
         getFocalWorld,
         markUserInput,
         snapImmediate,
+        carryFrame,
         clearAngleState,
         clearShotState,
         lensFloorHits: function () { return _lensFloorHits; },
