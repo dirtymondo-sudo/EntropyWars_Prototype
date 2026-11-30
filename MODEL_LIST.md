@@ -25,7 +25,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1413 |
+| Meshy AI | no | 1416 |
 | Meshy AI, reworked by Claude | no | 41 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 109 |
@@ -50,6 +50,7 @@ Every race in the game. "creator look also baked" = a character-creator build of
 | actor | `Assets/characters/races/actor/male/Meshy_AI_actor_audition_Running.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | actor (female) | `Assets/characters/races/actor/female/Meshy_AI_actress_audition_Running.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | ai (female) | `Assets/characters/races/ai/female/Meshy_AI_AI_girl_biped_Character_output.glb` | Meshy AI | Meshy AI rigged character (mondo) |
+| amazon (female) — creator look also baked | `Assets/characters/races/amazon/female/Meshy_AI_amazon_Running.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | angel | `Assets/characters/races/angel/male/Meshy_AI_angel_m_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API (THE NEW LOOKS, mondo 2026-11-18 concepts round; wings / halo / cape / trident apart: THE UNIT GEAR; project files unit-concepts-20261118/) |
 | angel (female) | `Assets/characters/races/angel/female/Meshy_AI_angel_f_v2_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API (THE NEW LOOKS, mondo 2026-11-18 concepts round; wings / halo / cape / trident apart: THE UNIT GEAR; project files unit-concepts-20261118/) |
 | annunaki | `Assets/characters/races/annunaki/male/Meshy_AI_annunaki_biped_Character_output.glb` | Meshy AI | Meshy AI rigged character (mondo) |
@@ -64,6 +65,8 @@ Every race in the game. "creator look also baked" = a character-creator build of
 | atlantean (female) | `Assets/characters/races/atlantean/female/Meshy_AI_atlantean_f_v2_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API (THE NEW LOOKS, mondo 2026-11-18 concepts round; wings / halo / cape / trident apart: THE UNIT GEAR; project files unit-concepts-20261118/) |
 | banker | `Assets/characters/races/banker/male/Meshy_AI_banker_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API (THE NEW RACES, mondo 2026-11-16 "make meshy models for the new races"; concepts in project files new-races/) |
 | barbarella (female) | `Assets/characters/races/barbarella/Meshy_AI_hot_space_agent_girl__biped_Character_output.glb` | Meshy AI | Meshy AI rigged character (mondo) |
+| barbarian — creator look also baked | `Assets/characters/races/barbarian/male/Meshy_AI_barbarian_m_Running.glb` | Meshy AI | Meshy AI rigged character (mondo) |
+| barbarian (female) — creator look also baked | `Assets/characters/races/barbarian/female/Meshy_AI_barbarian_f_Running.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | bear | `Assets/characters/races/bear/male/Meshy_AI_bear_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API from mondo's picked concepts (THE COMING RACES 2, 2026-11-23; the Bear's polar look + the Rat King are form looks; project files char-concepts-20261123/) |
 | bear (female) | `Assets/characters/races/bear/polar/Meshy_AI_bear_polar_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API from mondo's picked concepts (THE COMING RACES 2, 2026-11-23; the Bear's polar look + the Rat King are form looks; project files char-concepts-20261123/) |
 | beast tamer (female) | `Assets/characters/races/beasttamer/female/Meshy_AI_beast_tamer_Running.glb` | Meshy AI | Meshy AI image-to-3d + Meshy's own rig, made by Claude through the Meshy API from mondo's picks of the Hyperbolea beast concepts (2026-11-30: the riders on foot 1 + 3, the Beast Tamer 7), project files hyperbolea-beasts/ |

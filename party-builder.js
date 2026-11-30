@@ -5404,7 +5404,7 @@ function PartyBuilder(props) {
      Agent excepted); a race with a baked look (now a SAVED look) offers it as USE THE SAVED <RACE> LOOK; EXPORT RACE LOOK on any race. */
   const raceLookRace = !!(window.hasRaceCreatorLook && window.hasRaceCreatorLook(unitRace));
   const lookEditable = !!unitRace && (typeof window.ewCreatorLookRace === 'function' ? window.ewCreatorLookRace(unitRace) : unitRace === 'door agent');
-  const lookIsDefault = unitRace === 'door agent' || unitRace === 'homosapien' || (raceLookRace && !!(window.raceLooksAreDefault && window.raceLooksAreDefault()));
+  const lookIsDefault = unitRace === 'door agent' || unitRace === 'homosapien' || (raceLookRace && !!((window.raceLooksAreDefault && window.raceLooksAreDefault()) || (window.EW_CREATOR_LOOK_RACES || []).includes(unitRace)));   // 2026-11-30 THE BARBARIAN + THE AMAZON: a race whose creator look is its default offers USE ORIGINAL MODEL (its Meshy model) too
   const slotOwnLook = window.normalizeCharacterAppearance?.(meta.appearance) || null;
   const slotOriginal = !!(slotOwnLook && slotOwnLook.model === 'original');
   const raceSavedLook = raceLookRace ? (window.getRaceCreatorLook(unitRace, identity.gender || 'male') || null) : null;

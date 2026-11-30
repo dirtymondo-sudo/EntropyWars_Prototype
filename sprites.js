@@ -2951,6 +2951,32 @@ const RACE_MODELS_3D = {
      (gold.py). The farmer's pitchfork is made apart and held (THE UNIT GEAR). The Jellyfish UFO has no rig of its own: one body + 8
      tentacles, each a 6-bone chain, and a 2 s 'Sway' loop in the same file (jelly.py). Sources + scripts: project files
      gladiator-farmer-concepts/. */
+  /* the Barbarian + the Amazon's MESHY looks (2026-11-30, mondo: "give me the meshy looks as options too"): whole Meshy models made from
+     his picked concepts 10 / 12 / 14. Their creator looks stay the default (EW_CREATOR_LOOK_RACES); these are the slot's USE ORIGINAL MODEL.
+     Same weapons in the hands as the creator looks (RACE_CREATOR_LOOK_DEFS). */
+  'barbarian': {
+    male: _mkUAL('barbarian/male', 'barbarian_m', {
+      model: 'https://cdn.entropywars.net/Assets/characters/races/barbarian/male/Meshy_AI_barbarian_m_Running.glb',
+      heightRatio: 1.06, basicAttackKind: 'slash',
+      hold: { key: 'wp_greatsword', bone: 'RightHand', pos: [0, 0, 0], rot: [0, 0, 0], h: 1.45,
+        grip: { c: [0, 0.33, 0], down: [0, 1, 0], barrel: [1, 0, 0], cant: 35, depth: 0.25, back: 0.22 } },
+    }),
+    female: _mkUAL('barbarian/female', 'barbarian_f', {
+      model: 'https://cdn.entropywars.net/Assets/characters/races/barbarian/female/Meshy_AI_barbarian_f_Running.glb',
+      heightRatio: 0.97, basicAttackKind: 'slash',
+      hold: { key: 'wp_greatsword', bone: 'RightHand', pos: [0, 0, 0], rot: [0, 0, 0], h: 1.45,
+        grip: { c: [0, 0.33, 0], down: [0, 1, 0], barrel: [1, 0, 0], cant: 35, depth: 0.25, back: 0.22 } },
+    }),
+  },
+  'amazon': {
+    female: _mkUAL('amazon/female', 'amazon', {
+      model: 'https://cdn.entropywars.net/Assets/characters/races/amazon/female/Meshy_AI_amazon_Running.glb',
+      heightRatio: 0.99, basicAttackKind: 'melee',
+      hold: { key: 'wp_amazon_spear', bone: 'RightHand', pos: [0, 0, 0], rot: [0, 0, 0], h: 2.0,
+        grip: { c: [-0.08, 0, 0], down: [-0.94, 0, 0.34], barrel: [0, 1, 0], cant: -80, depth: 0.25, back: 0.22 } },
+      hold2: { key: 'wp_amazon_shield', bone: 'LeftForeArm', open: true, pos: [0.05, 0.12, 0], rot: [0, 0, 90], h: 0.7 },
+    }),
+  },
   'gladiator': {
     male: _mkUAL('gladiator/male', 'gladiator_m', {
       model: `${_S}/Races/gladiator/male/Meshy_AI_gladiator_m_Running.glb`,
