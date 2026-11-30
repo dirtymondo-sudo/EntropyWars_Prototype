@@ -233,12 +233,19 @@ B.market = (W, D, lx) => {
 };
 
 /* 10 · THE FLORIST: a round mint glasshouse on the street, a greenhouse shed behind, a lilac disc roof */
+/* (11-30, THE FLORIST'S DOOR: a walk-in. The rotunda is OPEN at its front, FLORIST_GAP degrees either side of the middle, between two mullions, under
+   the door frame; the glass goes on over the door's head. Its row is hollow with `bareIn` (the glass is the wall you see), the doorway in the
+   middle (`doorLx: 0`). Inside: a tiled floor, a counter in the shed, flower tubs round the glass.) */
+const FLORIST_GAP = 10.5, FLORIST_BACK = 23;   // (the round glass stops where it meets the shed behind it, 23 degrees past each side: rotunda and shed are ONE room inside)
+const FLORIST_ARCS = [{ arc: 90 - FLORIST_GAP + FLORIST_BACK, a0: 360 - FLORIST_BACK }, { arc: 90 - FLORIST_GAP + FLORIST_BACK, a0: 90 + FLORIST_GAP }];
+const florArc = mk => FLORIST_ARCS.map(mk);
 B.florist = (W, D) => {
     const p = [], r = W / 2 - 0.1, cz = D / 2 - r;
-    p.push(cyl(0, 0, cz, r, 0.7, A(wallM(T.CREAM), { seg: 24, cap: false })), cyl(0, 0.7, cz, r, 3.1, A(glass(T.MINT, K.gSq2, 0.45), { seg: 24, cap: false })));
+    p.push(...florArc(a => cyl(0, 0, cz, r, 0.7, A(wallM(T.CREAM), Object.assign({ seg: 12, cap: false }, a)))), ...florArc(a => cyl(0, 0.7, cz, r, 3.1, A(glass(T.MINT, K.gSq2, 0.45), Object.assign({ seg: 12, cap: false }, a)))),
+        cyl(0, 2.5, cz, r, 1.3, A(glass(T.MINT, K.gSq2, 0.45), { seg: 24, cap: false, arc: 2 * FLORIST_GAP, a0: 90 - FLORIST_GAP })));
     p.push(cyl(0, 3.8, cz, r + 0.9, 0.35, A(trim(T.LILAC), { seg: 24, ds: true })), dome(0, 4.15, cz, r * 0.55, 1.5, A(glass(T.MINT, K.gSq2, 0.45), { seg: 16 })), dome(0, 5.6, cz, 0.3, 0.4, trim(T.LILAC)));
     const bd = D - r - 0.6;
-    p.push(box(0, 0, -D / 2 + bd / 2, W - 1.0, 0.7, bd, A(wallM(T.CREAM), { top: false })), box(0, 0.7, -D / 2 + bd / 2, W - 1.0, 2.3, bd, A(glass(T.MINT, K.gFac, 0.4), { top: false })));
+    p.push(box(0, 0, -D / 2 + bd / 2, W - 1.0, 0.7, bd, A(wallM(T.CREAM), { top: false, faces: 'blr' })), box(0, 0.7, -D / 2 + bd / 2, W - 1.0, 2.3, bd, A(glass(T.MINT, K.gFac, 0.4), { top: false, faces: 'blr' })));   // (no front face: the shed opens into the rotunda)
     p.push(roof('gable', 0, 3.0, -D / 2 + bd / 2, bd, 1.6, W - 1.0, A(glass(T.MINT, K.gFac, 0.4), { ry: 90, over: 0.15, roof: true })));
     return p;
 };
@@ -642,8 +649,13 @@ POLISH.market = (p, W, D, lx) => {
 };
 POLISH.florist = (p, W, D, lx) => {
     const r = W / 2 - 0.1, cz = D / 2 - r, bd = D - r - 0.6, sz = -D / 2 + bd / 2;
-    p.push(cyl(0, 0, cz, r + 0.06, 0.7, A(mat(KP.tileC, T.LILAC, 1.9), { seg: 24, cap: false })), cyl(0, 0.7, cz, r + 0.12, 0.08, A(trim(), { seg: 24, ri: r - 0.05 })), cyl(0, 2.3, cz, r + 0.06, 0.08, A(trim(), { seg: 24, ri: r - 0.02 })));
-    p.push(box(0, 0.78, 0, 0.09, 3.0, 0.09, A(trim(), { p: [0, 0.78, cz], ring: { n: 12, r: r + 0.03, a0: 15 } })));                                               // the mullions
+    p.push(...florArc(a => cyl(0, 0, cz, r + 0.06, 0.7, A(mat(KP.tileC, T.LILAC, 1.9), Object.assign({ seg: 12, cap: false }, a)))), ...florArc(a => cyl(0, 0.7, cz, r + 0.12, 0.08, A(trim(), Object.assign({ seg: 12, ri: r - 0.05 }, a)))), ...florArc(a => cyl(0, 2.3, cz, r + 0.06, 0.08, A(trim(), Object.assign({ seg: 12, ri: r - 0.02 }, a)))));
+    /* the inside (11-30): the tiled floor, the counter in the shed, six tubs of flowers round the glass */
+    p.push(cyl(0, 0, cz, r - 0.04, 0.03, A(mat(KP.tileB, T.CREAM, 1.9), { seg: 24 })), box(0, 0, sz, W - 1.2, 0.03, bd - 0.2, mat(KP.tileB, T.CREAM, 1.9)));
+    p.push(box(0, 0, sz - 0.6, 3.2, 0.95, 0.7, wallM(T.CREAM)), box(0, 0.95, sz - 0.6, 3.4, 0.07, 0.9, trim(T.LILAC)));
+    [[T.PINK, 20], [T.LEMON, 55], [T.HOT, 125], [T.LILAC, 160], [T.PINK, -1], [T.LEMON, -2]].forEach(c => { const a = c[1] * Math.PI / 180, x = c[1] < 0 ? (c[1] === -1 ? 3.7 : -3.7) : Math.cos(a) * (r - 0.9), z = c[1] < 0 ? sz + 1.5 : cz + Math.sin(a) * (r - 0.9);
+        p.push(cyl(x, 0.03, z, 0.45, 0.5, A(mat(KP.tileB, T.TERRA, 1.8), { seg: 10 })), dome(x, 0.53, z, 0.5, 0.4, trim(T.LEAF)), dome(x + 0.15, 0.81, z, 0.2, 0.2, trim(c[0])), dome(x - 0.2, 0.77, z + 0.1, 0.17, 0.17, trim(c[0]))); });
+    [-15, 15, 45, 75, 105, 135, 165, 195].forEach(d => { const a = d * Math.PI / 180; p.push(box(Math.cos(a) * (r + 0.03), 0.78, cz + Math.sin(a) * (r + 0.03), 0.09, 3.0, 0.09, A(trim(), { ry: 90 - d }))); });                                               // the mullions
     p.push(...[-1, 1].map(s => box(lx + s * 1.0, 0, D / 2 + 0.06, 0.16, 2.4, 0.22, trim())), box(lx, 2.4, D / 2 + 0.06, 2.3, 0.16, 0.26, trim()));
     p.push(cyl(r * 0.78, 0, D / 2 + 0.5, 0.06, 3.0, A(trim(T.DARK), { seg: 6 })), box(r * 0.78 - 0.9, 2.9, D / 2 + 0.5, 1.9, 0.06, 0.06, trim(T.DARK)), box(r * 0.78 - 0.9, 2.1, D / 2 + 0.5, 1.9, 0.7, 0.06, trim(T.LILAC)),
         { s: 'quad', p: [r * 0.78 - 0.9, 2.16, D / 2 + 0.54], size: [1.75, 0.58], text: 'FLOWERS', ink: '#ffffff' }, { s: 'quad', p: [r * 0.78 - 0.9, 2.16, D / 2 + 0.46], ry: 180, size: [1.75, 0.58], text: 'FLOWERS', ink: '#ffffff' });
@@ -906,7 +918,7 @@ const DESIGN = {
     'P08-08-B1': { fn: 'hotel', storeys: 2, floorIn: 'urban:TileMarble1a' }, 'P08-08-B2': { fn: 'surf', storeys: 1, door: 5 },
     'P09-08-B2': { fn: 'icecream' }, 'P09-08-B3': { fn: 'boatshop', storeys: 1, door: 6, keyIn: 'urban:MetalCorrugatedPainted1a' },
     'P10-08-B1': { fn: 'cinema', storeys: 4 },
-    'P08-09-B1': { fn: 'market', storeys: 1 }, 'P08-09-B2': { fn: 'florist', storeys: 1, solid: true },
+    'P08-09-B1': { fn: 'market', storeys: 1 }, 'P08-09-B2': { fn: 'florist', storeys: 1, doorLx: 0, doorW: 1.5, bareIn: true },
     'P09-09-B1': { fn: 'foodhall' }, 'P10-09-B1': { fn: 'security' }, 'P10-09-B2': { fn: 'apartments', storeys: 3, door: 2 },
     'P11-09-B1': { fn: 'dock', storeys: 2, keyIn: 'urban:MetalCorrugatedPainted1a' }, 'P11-09-B2': { fn: 'booth' },
     'P10-10-B1': { fn: 'mall', storeys: 3 }, 'P11-10-B2': { fn: 'juice', storeys: 1, solid: true },
@@ -922,7 +934,7 @@ function apply(ctx) {
         if (row.k === 'plateau') { row.bld = Object.assign({}, row.bld, { skin: false }); rot = SIDE_ROT[info.side]; const ew = info.side === 'E' || info.side === 'W'; W = ew ? row.d : row.w; D = ew ? row.w : row.d;
             const p = ctx.plotOf[info.plot], b = p.buildings.find(q => q.id === id), dr = b.doors[0];
             const k = info.side === 'S' ? (dr.x - b.x) : info.side === 'N' ? (b.x + b.w - 1 - dr.x) : info.side === 'E' ? (b.y + b.h - 1 - dr.y) : (dr.y - b.y); lx = doorLx(W, Math.round(k * 3.5 / 1.75) + 1); }
-        else { row.skin = false; delete row.key; if (d.storeys) row.storeys = d.storeys; if (d.solid) { delete row.hollow; delete row.door; delete row.style; } if (d.door) { row.hollow = true; row.door = d.door; } if (d.keyIn) row.keyIn = d.keyIn; if (d.floorIn) row.floorIn = d.floorIn; W = row.w; D = row.d; rot = row.rot || 0; lx = doorLx(W, row.door); }
+        else { row.skin = false; delete row.key; if (d.storeys) row.storeys = d.storeys; if (d.solid) { delete row.hollow; delete row.door; delete row.style; } if (d.door) { row.hollow = true; row.door = d.door; } if (d.doorLx != null) { row.hollow = true; delete row.door; delete row.style; row.doorLx = d.doorLx; row.doorW = d.doorW || 1.5; if (d.bareIn) row.bareIn = true; } if (d.keyIn) row.keyIn = d.keyIn; if (d.floorIn) row.floorIn = d.floorIn; W = row.w; D = row.d; rot = row.rot || 0; lx = d.doorLx != null ? d.doorLx : doorLx(W, row.door); }
         push(id, row.x, row.z, rot, B[d.fn](W, D, lx));
     });
     skyline(ctx, byId, push);

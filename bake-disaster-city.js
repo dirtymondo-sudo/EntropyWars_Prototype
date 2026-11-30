@@ -1337,7 +1337,7 @@ const openDoors = stage => { const KITS = require(path.join(REPO, 'docs/interior
   const WINDOWS_AT = [[56.58, -252], [62.42, -252], [-40.42, -126], [-35.17, -126], [21, -7], [193.5, -217], [150.6, -175], [252, -140], [136.75, -126], [183.75, -84],
       [239.25, -126], [247.25, -126], [84, -54.89], [141.5, -42], [188, -52.5],
       /* 11-30, the doorway scan (a door's ground outside against its floor): back doors in the Hills' slope, one over a 1.75 m drop, the florist's under its terrace */
-      [230.75, -252], [50.75, -252], [-3.5, -126], [120.75, -42], [165, -252]];
+      [230.75, -252], [50.75, -252], [-3.5, -126], [120.75, -42]];
   const R = OPEN({ features, KITS, nameOf, skip, windowsAt: WINDOWS_AT });
   if (stage) { count.openDoorsLast = R.count; console.warn('[open doors, the last stage] ' + JSON.stringify(R.count)); if (process.env.DOORS_DUMP) R.say.forEach(l => console.log('DOORS ' + l)); return; }   // (the rows a district's `last` hook drew: its painted doors only)
   /* THE SHUT FRONTS: a textured building drawn with its own outside and no inside (its style paints a door on its front) opens on its front;
