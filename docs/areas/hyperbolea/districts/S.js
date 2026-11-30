@@ -39,10 +39,58 @@ module.exports = {
         /* ── THE PROVING RING: four totems, torches between them, the trophies of the last bout ── */
         [[14, 13], [21, 13], [14, 22], [21, 22]].forEach(([x, y], i) => P('carved_totem_pole', x, y, { face: i * 90 + 45 })); [[17, 13], [13, 17], [22, 18], [18, 22]].forEach(([x, y]) => P('tiki_torch', x, y));
         P('hb_trophy_rack', 16, 12, { face: 0 }); D('skull_pile', 19, 12);
+        /* ══ THE DRESSING PASS (the thread "Dress the steppe, the giant and the jungle", 2026-11-30): the packs (mh_ mel_ wdes_ cnd_) and the
+           drawn pieces below. A blocker goes only on a free square (`near` looks round the spot it was meant for); the fight grounds (the
+           Overlook's south edge, the Standing Stones' ring, the Old Battlefield, the Proving Ring's middle) get only things you walk over. ══ */
+        const g = (x, y) => ctx.h(x, y);
+        const near = (x, y, r) => { for (let d = 0; d <= (r || 2); d++) for (let j = -d; j <= d; j++) for (let i = -d; i <= d; i++) { if (Math.max(Math.abs(i), Math.abs(j)) !== d) continue; const X = x + i, Y = y + j; if (ctx.free(X, Y) && ctx.district(X, Y) === 'S') return [X, Y]; } return null; };
+        /* a skull on a pole, a strip of hide under it (thin: walked past, never round) */
+        const pole = (fx, fy, tall) => { const x = Math.floor(fx), y = Math.floor(fy); if (!ctx.open(x, y)) return; const T = tall || 2.6;
+            ctx.look('pole' + fx + '_' + fy, fx, fy, Math.round(fx * 97 + fy * 31) % 360, a => { a.cyl(0, 0, 0, 0.07, T, TX.wood, TIMBER, { seg: 6 }); a.box(0.12, T - 1.45, 0, 0.04, 1.1, 0.34, TX.thatch, HIDE2); a.box(0, T - 0.55, 0, 0.5, 0.06, 0.06, TX.bone, BONE); });
+            ctx.at('skull', fx, fy, { y: r2(g(x, y) + T - 0.02), face: Math.round(fx * 53) % 360, noBlock: true }); };
+        /* a drying rack: two posts, a pole across, two hides hung on it (one square, a blocker) */
+        const rack = (x, y, face) => { const q = near(x, y); if (!q) return; ctx.solid(q[0], q[1], q[0], q[1], 2.3);
+            ctx.look('rack' + q[0] + '_' + q[1], q[0] + 0.5, q[1] + 0.5, face || 0, a => { for (const s of [-1, 1]) a.box(s * 1.25, 0, 0, 0.14, 2.3, 0.14, TX.wood, TIMBER); a.box(0, 2.05, 0, 2.8, 0.1, 0.1, TX.wood, TIMBER);
+                a.box(-0.6, 0.7, 0, 0.95, 1.3, 0.05, TX.thatch, HIDE); a.box(0.55, 0.9, 0, 0.8, 1.1, 0.05, TX.thatch, 0xb0805a); a.box(0.55, 0.62, 0, 0.5, 0.3, 0.05, TX.thatch, 0xb0805a); }); };
+        const { r2 } = ctx;
+        /* ── THE BONE GATE: skulls on poles where the road comes through the rock, a cage hung on a bone frame at the Overlook's corner ── */
+        [[28.15, 3.2], [28.2, 3.85], [32.85, 3.2], [32.8, 3.85], [31.85, 4.2], [33.9, 4.15], [19.9, 7.2], [19.9, 9.2], [23.1, 8.2], [23.1, 10.2]].forEach(([fx, fy]) => pole(fx, fy));
+        { const q = near(34, 4, 1); if (q) { const G0 = g(q[0], q[1]); ctx.solid(q[0], q[1], q[0], q[1], 5);
+            ctx.look('gatecage', q[0] + 0.5, q[1] + 0.5, 90, a => { a.box(0, 0, 0, 0.3, 5.2, 0.3, TX.bone, BONE); a.box(0, 4.95, -1.2, 0.26, 0.26, 2.7, TX.bone, BONE); a.box(0, 4.3, -1.2, 0.04, 0.7, 0.04, TX.dark, 0x2a2420); a.box(0, 3.6, 0, 0.36, 0.36, 0.36, TX.thatch, HIDE2); });
+            ctx.at('hb_hanging_cage', q[0] + 0.5, q[1] + 0.5 - 1.2 / C, { y: r2(G0 + 1.9), noBlock: true }); D('skull_pile', q[0], q[1] + 1); } }
+        /* ── THE HERD PLAIN: a herders' rack and a salt stone by the water, brush and bones ── */
+        rack(8, 3, 20); P('wdes_canyon_rock', 9, 9, { face: 60, h: 2.6 }); D('wdes_bison_skull', 9, 10); D('mh_sack_laying', 7, 3);
+        /* ── THE STANDING STONES: offerings left at the ring's foot (the ring itself stays a fight's ground) ── */
+        D('mh_pottery', 17, 5); D('cnd_clump_4', 15, 4, { noLight: true }); D('cnd_candle_stub', 16, 6, { noLight: true });
+        /* ── THE OLD BATTLEFIELD: the host's weapons where they fell, two torn standards, and the necromancers' sigil (the dead here did not stay down) ── */
+        ctx.at('ritual_circle', 40.5, 5.5, { noBlock: true, face: 15 }); D('skull', 39, 5); D('skull', 40, 4);
+        [['mel_axe_bloody', 38, 3], ['mel_machete', 44, 4], ['mel_sledgehammer', 37, 7], ['mel_sickle_bloody', 42, 9], ['mel_axe', 45, 6], ['mel_machete_bloody', 39, 10], ['arrow', 38, 5], ['arrow', 43, 7], ['arrow', 46, 3],
+         ['arrow', 41, 10], ['sword', 44, 9], ['mel_sledgehammer_bloody', 46, 7], ['wdes_bison_skull', 37, 4]].forEach(([k, x, y]) => D(k, x, y));
+        for (const [fx, fy] of [[36.3, 2.3], [46.7, 10.6]]) { const x = Math.floor(fx), y = Math.floor(fy); if (!ctx.open(x, y)) continue;
+            ctx.look('standard' + x, fx, fy, x * 41 % 360, a => { a.cyl(0, 0, 0, 0.08, 4.2, TX.wood, TIMBER, { seg: 6 }); a.box(0, 3.95, 0, 1.3, 0.08, 0.08, TX.wood, TIMBER); a.box(0.15, 2.4, 0, 1.1, 1.55, 0.04, TX.thatch, 0x7a3a2a); a.box(-0.32, 2.05, 0, 0.36, 0.4, 0.04, TX.thatch, 0x7a3a2a); a.box(0, 4.15, 0, 0.3, 0.3, 0.3, TX.bone, BONE); }); }
+        /* ── THE HIDE CAMP: the camp's work (racks, the butcher's stump, the bone-smith, the war drums, the stores), round the fire's edge ── */
+        rack(3, 14, 90); rack(10, 14, 0); rack(1, 22, 90);
+        { const q = near(7, 16); if (q) { ctx.P('stump', q[0], q[1], { face: 30 }); ctx.at('mel_meat_cleaver', q[0] + 0.5, q[1] + 0.5, { y: r2(g(q[0], q[1]) + 1.0), face: 70, noBlock: true }); } }
+        { const q = near(6, 21); if (q) { ctx.P('anvil', q[0], q[1], { face: 90 }); ctx.at('mel_hammer', q[0] + 0.62, q[1] + 0.45, { y: r2(g(q[0], q[1]) + 1.0), face: 200, noBlock: true }); } }
+        { const q = near(7, 22); if (q) ctx.P('grindstone', q[0], q[1], { face: 0 }); }
+        { const q = near(10, 17); if (q) ctx.P('firewood_stack', q[0], q[1], { face: 0 }); }
+        { const q = near(1, 15); if (q) ctx.P('meat_hook', q[0], q[1], { face: 90 }); }
+        [[9, 21.1], [8.2, 21.15]].forEach(([fx, fy]) => { const x = Math.floor(fx), y = Math.floor(fy); if (ctx.free(x, y - 1)) { ctx.take(x, y - 1); ctx.at('instrument_drum', fx, fy - 1, { face: 270 }); } });
+        D('cauldron', 6, 18); D('woven_baskets', 3, 19); D('mh_pottery', 4, 19); D('mh_tub_water', 7, 19); D('mh_sack', 3, 17); D('mh_sack_laying', 8, 17);
+        [[3, 16], [3, 20], [8, 15], [7, 18]].forEach(([x, y]) => D('mh_carpet_2_fur', x, y, { face: 0 }));
+        D('mel_axe', 6, 17); D('spear', 4, 21); D('cattle_skull', 2, 13);
+        /* the Chief's Hall inside: his bed of furs, the long table with its bowls and a candle, an axe laid by */
+        ctx.put(hall, 'mh_bed', -4.2, -0.6, { face: 90 }); ctx.put(hall, 'mh_carpet_2_fur', -4.1, -0.6, { face: 90, noBlock: true });
+        ctx.put(hall, 'mh_table', 3.7, -0.4, { face: 90 }); ctx.put(hall, 'mh_stool', 2.85, -0.9); ctx.put(hall, 'mh_stool', 2.85, 0.2);
+        ctx.put(hall, 'mh_pottery', 3.6, -0.8, { y: 0.84, noBlock: true }); ctx.put(hall, 'mel_axe', 3.8, 0.1, { y: 0.84, face: 30, noBlock: true }); ctx.put(hall, 'woven_baskets', -4.4, 2.6);
+        /* ── THE PROVING RING: the war drums at its head, the last bout's weapons in the sand ── */
+        { const q = near(18, 12, 1); if (q) ctx.P('instrument_drum', q[0], q[1], { face: 180 }); }
+        D('mel_axe_bloody', 16, 16); D('mel_sledgehammer', 19, 19); D('fallen_log', 12, 17, { face: 90 }); D('fallen_log', 23, 17, { face: 90 });
         /* ── THE PLAIN: rocks, bones and dead trees, thin ── */
         for (let y = 1; y < 23; y++) for (let x = 1; x < 36; x++) { if (ctx.district(x, y) !== 'S' || ctx.tile(x, y) !== 't' || !ctx.free(x, y)) continue; const v = ctx.hash(x * 7 + 3, y * 11 + 5);
             if (x >= 13 && x <= 22 && y >= 13 && y <= 22) continue;                                         // the Proving Ring stays bare
-            if (v < 0.012) ctx.tree(v < 0.006 ? 'tree_5' : 'tree_6', x, y, 4.5 + v * 200); else if (v < 0.03) P(v < 0.02 ? 'wdes_rock_1_red' : 'wdes_rock_2_red', x, y, { face: Math.round(v * 9000) % 360, h: v < 0.02 ? 1.3 : 2.4 }); else if (v < 0.045) D(v < 0.037 ? 'cattle_skull' : 'wdes_bison_skull', x, y); }
+            if (v < 0.012) ctx.tree(v < 0.006 ? 'tree_5' : 'tree_6', x, y, 4.5 + v * 200); else if (v < 0.03) P(v < 0.02 ? 'wdes_rock_1_red' : 'wdes_rock_2_red', x, y, { face: Math.round(v * 9000) % 360, h: v < 0.02 ? 1.3 : 2.4 }); else if (v < 0.045) D(v < 0.037 ? 'cattle_skull' : 'wdes_bison_skull', x, y);
+            else if (v < 0.11 && !(x >= 11 && x <= 20 && y <= 9) && !(x >= 27 && y >= 8)) D('wdes_bush_' + (1 + Math.floor(v * 1000) % 4), x, y, { h: r2(0.6 + v * 4) }); }   // the steppe's brush (the dressing pass; not on the fight grounds)
         void mx;
     }
 };
