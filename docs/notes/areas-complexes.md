@@ -16016,6 +16016,32 @@ models-assets.md "THE PSX FLORIDA BEACHFRONT PACK" (15 `fl_*` props). What was d
   view's `y` is the walker's FEET (`"ground": true, "y": 0` for eye height on the ground). `ThreeRenderer.hq.dev.blockersNear(x, z, r)` in a
   drive's `sample` names what stops a walker.
 
+## INDUSTRIAL, THE CONSTRUCTION PACK PASS (2026-11-30, mondo's upload "PSX+Low-Poly+Storage+&+Construction+Pack.zip"; docs/disaster-city/districts/I.js)
+mondo: "Uploaded this construction pack to dress the industrial district with." The 198 `con_*` props (models-assets.md "THE PSX STORAGE &
+CONSTRUCTION PACK") are mixed into what the district already had; nothing of the earlier passes is taken out except three street lamps that stood
+inside a new piece and one of three crates a square in the `crates` kit (now one of the pack's). `node bake-disaster-city.js` after any change.
+- **THE YARDS** (the block "THE STORAGE & CONSTRUCTION PACK IN THE YARDS"; helpers `setP` = a solid piece on whole free yard squares, centred on them,
+  `onP` = more pieces on a set square, `litP` = clutter with no blocker). Only `.` yard squares nothing else took: never a walk or road square, never
+  the square in front of a door; a refused square is named in the tool's `industrial {… pack: …}` console line.
+  1. THE BOX DEPOT (P01-11 south-west): three 40 ft boxes north-south on 1 x 4 squares, one stacked two high, one broken; the lane between them, the
+     column that leads to the next building's door and the south row stay open; pallets, pipes, cones.
+  2. THE BUILDING SITE (P01-11 north-east, 5 x 5): the concrete water tower in the corner (2 x 2), the red skip of rubble, concrete pipe sections
+     stacked, bulk bags, a pallet of cement, barrows, shovel, pickaxe, metal sheets, road blocks and a striped barrier along the pavement's edge.
+  3. THE BIG TANK (P00-10 east, 5 x 5): the 16.6 m white oil tank, south of the Container court's two round tanks (the tank farm's third).
+  4. THE FUEL DEPOT (P00-10 south-west + the strip along its west wall): two lying fuel tanks, the tall yellow tank, drums, cans, gas bottles in rows,
+     two cages; the column in front of the building's door is open.
+  5. THE SKIP YARD (P02-11 south-west): 20 ft boxes on 1 x 2 squares (one stacked, the green one open), two skips, sheet metal, old pallets.
+  6. THE ROAD WORKS (the verges by the highway: P03-09 / P03-10 / P03-11): lines of concrete road blocks inside the yard's edge, bulk bags, pipes,
+     the water trough, cones, barriers.
+  7. Crates on pallets north of the Container court's office; sacks by the Freight yard's silo.
+- **THE INSIDES** (all 11 walk-ins through their kits, 7 rooms with their own clutter):
+  - kit `shelf`: every second run is the pack's steel shelving, stocked on its boards (paint, oil, fuel cans, small crates, a lantern, a hand lamp);
+  - kit `crates`: a pack crate with a smaller one on it + a pallet of cement and paper sacks beside the stack;
+  - kit `barrels`: two of the five drums are the pack's (a different pair a room), a fuel can and an oil can at their feet;
+  - kit `bench`: two of the pack's hand tools on every work table (`BENCH_TOOLS`);
+  - `PACK_IN[<building id>]`: the room's own loose things (pallets of sacks, ladders, gas bottles, paint, buckets, cones, tools on the floor) at
+    (column, row) like the kit list. **Every one wears `noBlock`**: no walk square is closed and no pocket is made behind anything (the soft-lock rule).
+- Solid pieces inside stand only in kit squares (already whole blocked squares). Outside, a solid piece is centred on whole squares (mondo's grid rule).
 ## THE WOODS, THE PACK PASS — the cabins and camps dressed with three packs (2026-11-30)
 mondo 11-30: "both the western thread and the medieval thread said they had some stuff that could be used in the woods cabins and other similar
 places, so go ahead and use those and these to dress the woods" (these = the PSX Melee pack, models-assets.md "THE PSX MELEE PACK"). Every piece is

@@ -877,11 +877,16 @@ function build(ctx) {
         counter(R, cx, cy, 13.6, 0.9, K.wood, 0x7c5838, 0x3c3c40); R.cyl(0.3, 1.0, cy - 0.3, 0.02, 1.5, null, 0x30343c, { n: 68, step: [0.2, 0, 0], seg: 5 }); R.box(cx, 2.5, cy - 0.3, 13.6, 0.06, 0.06, null, 0x30343c);
         R.block(0, 1, 4, 1, 13.8, 1.1, 2.6); R.put('cash_register', 6.0, cy + 0.05, 's', { y: 1.02 });
         R.cell('round_cabinet', 0, 0, 's');
-        [4.6, 6.6, 8.6, 10.6, 12.6].forEach((X, i) => R.put('psx_shelf_mp_' + [2, 3, 5, 6, 7][i], X, 0.3, 's'));           // the stock on the back wall
+        [4.6, 6.6, 8.6, 10.6, 12.6].forEach((X, i) => R.put(i === 2 ? 'west_dresser' : 'psx_shelf_mp_' + [2, 3, 5, 6, 7][i], X, i === 2 ? 0.6 : 0.3, 's'));           // the stock on the back wall
         R.put('psx_display_cabinet_mp_2', R.cx(0), R.cy(2) - 0.68, 'e'); R.put('psx_display_cabinet_mp_2', R.cx(0), R.cy(2) + 0.68, 'e'); R.block(0, 2, 1, 1, 1.0, 2.8, 2.2);   // THE SECOND PASS: side by side, glass to the shop floor (they stood one behind the other)
         [7.6, 8.4, 9.2].forEach(Y => R.put('instrument_guitar', 17.3, Y, 'w', { y: 1.2 }));
         R.put('meshy_tube_tv', 16.9, 0.5, 's'); R.put('tube_tv', 16.9, 0.5, 's', { y: 0.56 }); R.put('retro_radio', 16.2, 0.4, 's');
-        R.put('psx_armchair_1', 16.7, 9.8, 'w'); R.put('psx_painting_1', 2.6, 10.3, 'n', { y: 1.6 }); R.put('clock', 4.4, 10.3, 'n', { y: 1.8 });
+        R.put('psx_armchair_1', 16.7, 9.8, 'w'); R.put('west_painting_mesa', 2.6, 10.3, 'n', { y: 1.6 });
+        /* THE WESTERN PACK (2026-11-30, mondo: "Go ahead and add these to those other places you said"; data.js `west_*`): pawned furniture. The crockery dresser
+           stands in the stock behind the bars (above) and the mesa oil hangs for the PSX picture; two bookcases on the front wall right of the door,
+           a stag's head over them, two tonics on the counter. */
+        R.put('west_bookcase', 12.2, 9.95, 'n'); R.put('west_bookcase', 13.9, 9.95, 'n'); R.put('west_deer_head', 13.0, 10.3, 'n', { y: 2.45 });
+        R.put('west_tonic_purple', 9.2, cy + 0.1, 's', { y: 1.02 }); R.put('west_tonic_green', 9.5, cy - 0.05, 's', { y: 1.02 }); R.put('clock', 4.4, 10.3, 'n', { y: 1.8 });
         [[8.75, 1.75], [8.75, 8.75]].forEach(v => R.put('psx_ceiling_lamp_1_on', v[0], v[1], 's', { y: R.H - 0.2 }));
         /* THE SECOND PASS: bottle-green walls over a dark wood dado, a pressed-tin ceiling, a jewellery case on the shop floor, the trade's words in neon */
         R.liner({ key: K.plaster, tint: 0x46705a, gain: 1.25 }, { key: K.wood, tint: 0x5a3c28, gain: 1.3 }, { key: 'urban:TileGeneric3a', tint: 0xe0d0a8, gain: 1.3, glow: 0.35 }, { dadoH: 1.1, rail: 0xb08840 });

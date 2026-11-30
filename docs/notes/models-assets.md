@@ -2776,6 +2776,21 @@ list ... easy for future threads to use and there arent missing items ... see if
   them) · the Circus's wagons and the Wagon camps on the routes (stew pot, bowls, bottles) · `west_window_light` (light shafts) for a church or
   an attic · the two tonics as the look of a potion / tonic item.
 
+- **THE OTHER PLACES (2026-11-30, mondo: "Go ahead and add these to those other places you said, except the woods and haunted house, which i am working on
+  separately"). PLACED:** the Estate's Ranch farmhouse (`docs/areas/estate/districts/R.js`: the pack's table + four chairs, the crockery dresser and the bookcase stand in
+  for four PSX pieces; three small pictures, the lady over the bed, the stew pot, a tonic, a beer, a porch fern) · the Ski Lodge (`mountains/districts/K.js`:
+  the stag's head on the right wall, the oak picture, the stew pot by the fire, soup and plates, beer and tonics in the back bar, glasses on the bar) · Came A
+  Lot's Inn (`camelot/districts/T.js`: the crockery dresser on the left wall, the stew pot by the hearth, soup and plates on the long tables, glasses; no tins, no smokes) ·
+  Disaster City's Hotel lobby (`districts/F-atmos.js`: two oils, two ferns; it is a deco lobby, the rest of the pack does not suit it) and its Pawnshop
+  (`districts/R.js`: the crockery dresser in the stock behind the bars, two bookcases on the front wall, the stag's head, the mesa oil, tonics on the counter).
+  **TWO NEW INTERIOR KITS** in `docs/interiors/kits.js`: `antique` (antique / pawn / curio / thrift shop) and `bar` (bar / pub / saloon / tavern);
+  `kitFor(name)` picks them from a building's name, so any door a thread opens on such a building is furnished with the pack. Disaster City has no building
+  the kit pass names that way today (its only bar is the Casino's own); the kits are there for the next one, in any zone.
+  **NOT DONE, on his word:** the Woods and the Estate's Haunted House (his own threads). **Left as ideas:** the Circus wagons, the lit window for a church or
+  an attic, the tonics as an item's look.
+  `west_hutch` is an EMPTY wide shelf unit (seen in the probe): use it only where the thread fills its shelves (Nowhere's store does); the piece with crockery is `west_dresser`.
+  Face in each file is that file's own rule: the Estate's `put` turns it (a piece on the back wall wears 0), the Lodge's and the Inn's do not (back wall 180).
+
 ## THE MILITARY VEHICLES PACK (2026-11-30, bake-military-pack.py; mondo's upload for Area 51 + the General)
 mondo 11-30: "add these military vehicles to area 51 and anywhere else they might fit. Like if there's a helicopter pad or news station in
 disaster city, and also for the general's spell." Two zips in R2 `dirtymondo/inbox/` (the same pack as FBX and as one .blend), BitSoft
@@ -2797,7 +2812,51 @@ disaster city, and also for the general's spell." Two zips in R2 `dirtymondo/inb
 - **Where they stand:** Area 51 (areas-complexes.md "AREA 51, THE MILITARY VEHICLES"); the AH-64 on the Late Fees Tower's helipad in
   Disaster City (`districts/E.js`, at 13 m span so it stays on the 10.8 m pad). NOT placed: the cruiser (it wants open sea 180 m long off
   the Harbour or the port quay; the coast is held by the Beach threads today), the trees.
+- **THE WARSHIP ON THE HORIZON (11-30, mondo: "maybe it can just be a weenie off in the distance ... ominously in the background, and it might be
+  used for some cutscenes, but i dont want it to actually be explorable")**: the cruiser is FAR SCENERY, not a prop. It is a piece of THE VISTAS
+  (three-renderer.js `HQ_VISTA_KIT.cruiser`: `url` = the model, `own` = it keeps its own sheets, a row's `y` = its keel as typed) and Disaster City's
+  row in data.js `HQ_VISTAS.rooms` stands it at (800, 70), 270 m past the room's east line, keel at -11.5 (the sea is -1.45). Why not a prop: a
+  placed prop stops drawing at 260 m (`propFarM`), and anything inside the room's box can be swum or sailed to. HOW THE SEA ENDS: the water sheet is
+  drawn to the horizon, but the swimmer and every boat stop at the room's box (x 532 here), an unseen line, no wall drawn (`_hqSwimFree`). To move
+  it or try another place live: `ThreeRenderer.hq.dev.vista([...rows])`. For a cutscene in another room: the same row in that room's vista rows.
 - **The General's air strikes** fly the pack's jets (three-vfx-effects.js `_WPN_MODELS.milF15` / `milF22`, `_finJetMeshy(ts, color, key)`):
   Decapitation Strike = a pair of F-15s, Air Support (his finisher) = the F-15 that drops and the F-22 that comes down. While a pack jet
   streams, the old Meshy F-22 (`jet`) flies, as before. Other races' air strikes are unchanged. Notes: spells-vfx.md.
 
+
+## THE PSX STORAGE & CONSTRUCTION PACK (2026-11-30, bake-construction-pack.py; mondo's upload)
+mondo 11-30: "Uploaded this construction pack to dress the industrial district with. same instructions as the western town and camleot threads."
+- **The pack:** AQUICOR's "PSX Low-Poly Storage & Construction Pack" (CGTrader), 198 pieces, 140 pictures of 64 to 512 px. Two uploads in R2
+  `dirtymondo/inbox/`: the zip (blend, FBX, OBJ, GLB, textures, renders, README) and `cgtrader_optimized_…fbx`, the same FBX as the zip's with CGTrader's
+  wrapper. THE SOURCE USED IS THE ZIP'S GLB (pictures inside it, cut-outs marked, nothing to re-link). Filed at `/mnt/project-files/asset-packs/psx-storage-construction/`.
+- **Licence (the README):** personal and commercial use and changes allowed; no redistributing, reselling or repackaging the assets as-is. Some pictures
+  are derived from modified Freepik resources. Same footing as the other bought packs: in the game, never offered as files.
+- **The bake:** `python3 -I bake-construction-pack.py <pack>/GLB/psx-low-poly-storage-construction-pack.glb <out dir>` (plain Python + Pillow, no Blender).
+  One GLB a piece, `con_<the pack's name>.glb`, meshes, UVs and pictures untouched; the piece is only moved off the pack's show floor (centred, foot at y 0),
+  its material rows set to no metal / full roughness / NEAREST, Blender's default specular + ior rows dropped. The pack's own four cut-out materials stay
+  cut-outs (the wire shelf, the mesh cage, the slatted boxes); everything else is opaque as the pack has it. Two names are spelled right
+  (`heavy_rubber_bucket`, `garden_fork`). R2: `Assets/world/packs/aquicor_psx_storage_construction/` (9.8 MB in all), optimized copies in `Assets/opt/`
+  (190 KTX2 + meshopt, 8 kept as they were: RULE #1f).
+- **The catalogue:** 198 rows at the top of data.js `HQ_CATALOGUE_ALL`, editor group `PSX Storage & Construction pack`. Sizes are the pack's (1 unit = 1 m).
+  A row WITH `foot` stands in the way: drums, crates of 0.45 m and up, shelving, cages, tanks, containers, skips, road blocks, barriers, concrete pipes,
+  bulk bags, barrows, tall gas bottles. A row WITHOUT is clutter to walk through: hand tools, cans, buckets, cones, pallets, metal sheets, sacks, ladders,
+  beams, bars, pipes. A flat piece (under 0.25 m high) is fitted by `span` (its longest side), the rest by `h`.
+- **How the families stand (measured):**
+  - 40 ft containers (`con_metal_{red,white,yellow,blue}_large_closed_container`, + two `broken_…`): 3 x 3 x 12 m, long along z. **At `h: 3.5` one is
+    exactly 1 x 4 squares** (3.5 x 14 m); a second on top wears `y: 3.5`. The broken yellow one bulges to 3.8 m: `h: 3.0` and a free square beside it.
+  - 20 ft containers (`con_metal_blue_closed_container`, `con_metal_green_open_container` = hollow, one end open): 2.5 x 2.5 x 6 m; at `h: 2.92` 1 x 2 squares.
+  - `con_metal_white_large_round_fuel_tank`: 16.6 m across, 10 m high: a 5 x 5 yard. `con_metal_yellow_thin_round_fuel_tank` 2.8 m x 8 m on legs and
+    `con_concrete_round_water_tank` (a water tower, 3.8 m x 11.6 m): one square / 2 x 2. Lying fuel tanks 4.45 m: face 90 across two squares.
+  - Shelving `con_clean_metal_gray_shelving` / `con_rusty_metal_gray_shelving`: 2.13 w, 0.58 d, boards at **0.25 / 0.88 / 1.52 / 2.15 m**; the wire one
+    at 0.2 / 0.74 / 1.28 / 1.82; the rough one (2.94 w) at 0.29 / 1.1 / 1.95. A thing on a board wears `noSeat: true` (the table-top rule would lift it).
+  - Pallets: 0.17 to 0.24 high; a stack = `y` steps of the pallet's own height. A crate on a pallet wears `y: 0.24` (light pallet) / 0.17 (old, multi, coloured).
+  - Road blocks and barriers are long along x: face 90 runs them north-south. Tools, sheets and pallets lie flat as the pack has them; shovels, forks,
+    saws, ladders and bars STAND (they need a wall or a pile behind them).
+- **Where it stands now:** Disaster City's Industrial district, yards and insides: areas-complexes.md "INDUSTRIAL, THE CONSTRUCTION PACK PASS".
+- **Where else it fits (ideas, nothing built; mondo's word first):** the Harbour's quay and the Long Pier (containers, pallets, drums: the same ships
+  that feed Industrial); the Bayside port quay; the Sewers' pump rooms and maintenance bays (shelving, tools, buckets, gas bottles, cones); the D.U.M.B.'s
+  stores and motor pool and Area 51's hangars (drums, fuel tanks, cages, shelving); the Desert's Western Town works and the highway rest stops (road
+  blocks, cones, barriers: any road works); the Hills' building plots and any half-built house (bulk bags, barrows, cement, ladders, pipes); the Estate's
+  ranch barn and the Corn Fields' sheds (garden fork, hoe, sickle, barrows, water trough = `con_water_tank`); the Mountains' lodge workshop; Moon and Mars
+  bases (gas bottles, drums, cages); DOOR HQ's janitor closets and loading dock (the Doorman's kit: buckets, ladders, tools); plot dungeons' store rooms
+  (crates, shelving); and as PvP board cover (drums, crates, road blocks are all one-square solids).
