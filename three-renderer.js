@@ -13414,6 +13414,7 @@ const ThreeRenderer = (function () {
     _DEPLOY_3D_BUILDERS.nrUnload = function (x, y) { return _npDeployProp('https://cdn.entropywars.net/Assets/world/packs/pizzadoggy_psx_mega_pack/large_props/cardboard_box_2.glb', x, y, { w: 0.3 }); };
     _DEPLOY_3D_BUILDERS.nrJuryRig = function (x, y) { return _npDeployProp('https://cdn.entropywars.net/Assets/world/packs/elbolilloduro/ebd_housesonwater_generator.glb', x, y, { w: 0.4 }); };
     _DEPLOY_3D_BUILDERS.nrWetFloorSign = function (x, y) { return _npDeployProp('https://cdn.entropywars.net/Assets/world/hq/models/Meshy_AI_a_yellow_wet_floor_sign_0903105220_texture.glb', x, y, { h: 0.26 }); };
+    _DEPLOY_3D_BUILDERS.arSelfPortrait = function (x, y) { return _npDeployProp('https://cdn.entropywars.net/Assets/world/props/meshy/painting_portrait.glb', x, y, { h: 0.42 }); };   // 🎨 the Artist's Self-Portrait (the city's framed portrait prop, stood on the square)
     _DEPLOY_3D_BUILDERS.nrHayBale = function (x, y) { return _npDeployProp('https://cdn.entropywars.net/Assets/world/props/meshy/wishlist/hay_bale.glb', x, y, { w: 0.32 }); };   // 🌾 the Farmer's Hay Bale (THE COMING RACES 2026-11-19)
 
     /* Teleport gate pairs (Grave Passage / Tunnel Network) — until now
@@ -22440,6 +22441,290 @@ const ThreeRenderer = (function () {
         if (kind === 'upload') setTimeout(function () { for (var j = 0; j < _IF_PLUGS; j++) R.plugs[j].dir = 1; }, ms || 900);
         return true;
     }
+    /* 🃏 THE TAROTDACTYL (2026-11-30, thread "Build Artist and Tarotdactyl spells"; mondo picked the model 11-29, "individually animated
+       parts", the card fan taken off the body on purpose). ONE Meshy file (Assets/characters/races/tarotdactyl/male/tarotdactyl_wings.glb):
+       Meshy's man-shaped rig with the wings re-weighted to four new bones by bake-tarot.py (ewwing_L / ewwing_R at the shoulder,
+       ewwing_L1 / ewwing_R1 the fold). _tdBuild puts the body in ewTdBody (pivot = the hips, so it can lift and lean) and floats THE
+       CARD FAN at its chest: ewTdFan > ewTdCard0..3 > ewTdHold0..3 > the card's two faces (one picture sheet,
+       tarot_cards.png: Sun, Moon, Tower, Death, the back). A clip is keyframes on those nodes and bones (_abClip). Meshy's bones do
+       not sit square to the world, so a pose says each turn in the WORLD's frame at rest and _tdQ makes the joint's own turn of it.
+       A spell row's `animSlot` tdDeal0..3 deals ITS card: it lifts out of the fan and flies at the target (the big card at the
+       target is three-vfx-effects.js THE TAROTDACTYL). _tdTick (the board's unit loop) folds a card on cooldown out of the fan
+       (unit._spellCooldowns, synced: the guest's fan shows the same). Kill switch window.EW_NO_TD_FAN. */
+    var TD_CARDS_URL = 'https://cdn.entropywars.net/Assets/characters/races/tarotdactyl/male/tarot_cards.png';
+    var _TD_BONES = ['Hips', 'Spine02', 'Spine01', 'Spine', 'neck', 'Head', 'ewwing_L', 'ewwing_L1', 'ewwing_R', 'ewwing_R1',
+        'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'RightUpLeg', 'RightLeg', 'RightFoot'];
+    var _TD_SPELLS = ['tdSun', 'tdMoon', 'tdTower', 'tdDeath'];
+    var _TD_HIP = 0.91, _TD_FAN_Y = 0.80, _TD_FAN_Z = 0.52, _TD_CW = 0.21, _TD_CH = 0.42, _tdOn = false;
+    function _tdCardGeo(i, back) {
+        var g = new THREE.PlaneGeometry(_TD_CW, _TD_CH), uv = g.attributes.uv, k = back ? 4 : i, u0 = (k + 0.02) / 5, u1 = (k + 0.98) / 5;
+        for (var v = 0; v < uv.count; v++) uv.setX(v, uv.getX(v) < 0.5 ? u0 : u1);
+        if (back) g.rotateY(Math.PI);
+        return g;
+    }
+    function _tdBuild(root) {
+        var B = {};
+        root.traverse(function (n) { if (n.isBone && !B[n.name]) B[n.name] = n; });
+        if (!B.Hips || !B.ewwing_L || !B.ewwing_R || !B.ewwing_L1 || !B.ewwing_R1) return null;
+        root.updateMatrixWorld(true);
+        var G = function (name) { var g = new THREE.Group(); g.name = name; return g; };
+        var rq = root.getWorldQuaternion(new THREE.Quaternion()).invert();
+        var W = {};
+        _TD_BONES.forEach(function (nm) { if (B[nm]) W[nm] = B[nm].getWorldQuaternion(new THREE.Quaternion()).premultiply(rq); });
+        var body = G('ewTdBody'); body.position.set(0, _TD_HIP, 0);
+        root.children.slice().forEach(function (c) { root.remove(c); c.position.y -= _TD_HIP; body.add(c); });
+        root.add(body);
+        var fan = G('ewTdFan'); fan.position.set(0, _TD_FAN_Y, _TD_FAN_Z); root.add(fan);
+        var tex = _miscTex(TD_CARDS_URL);
+        var mat = new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5, fog: false }); mat.toneMapped = false;
+        for (var i = 0; i < 4; i++) {
+            var a = (i - 1.5) * 0.33, card = G('ewTdCard' + i), hold = G('ewTdHold' + i);
+            card.position.set(Math.sin(a) * 0.36, Math.cos(a) * 0.36 - 0.36 + 0.02 * Math.abs(i - 1.5), 0.012 * i);
+            card.rotation.set(0, 0, -a);
+            var f = new THREE.Mesh(_tdCardGeo(i, false), mat), bk = new THREE.Mesh(_tdCardGeo(i, true), mat);
+            f.name = 'ewTdFace' + i; bk.name = 'ewTdBack' + i;
+            [f, bk].forEach(function (m) { m.userData.ewGear = true; m.raycast = _ifNoRay; m.castShadow = false; hold.add(m); });
+            card.add(hold); fan.add(card);
+        }
+        root._ew_fitBox = new THREE.Box3(new THREE.Vector3(-0.82, 0, -0.5), new THREE.Vector3(0.82, 2.0, 0.6));
+        var R = { n: {}, w: W };
+        var add = function (n) { if (n) R.n[n.name] = { p: n.position.clone(), q: n.quaternion.clone(), s: n.scale.clone() }; };
+        add(body); add(fan);
+        for (var c = 0; c < 4; c++) add(fan.children[c]);
+        _TD_BONES.forEach(function (nm) { add(B[nm]); });
+        var clips = {};
+        Object.keys(_TD_POSES).forEach(function (slot) {
+            var p = _TD_POSES[slot];
+            clips[slot] = _abClip(slot, p[0], function (u) { return _tdPose(p[1](u) || {}, R); }, R);
+        });
+        for (var d = 0; d < 4; d++) (function (k) {
+            clips['tdDeal' + k] = _abClip('tdDeal' + k, k === 3 ? 1.4 : 1.25, function (u) { return _tdPose(_tdDeal(u, k), R); }, R);
+        })(d);
+        clips.run = clips.walk; clips.jump = clips.walk;
+        clips.cast = clips.castMagic = clips.castRanged = clips.castSupport = clips.castHeal = clips.castAOE = clips.tdDeal0;
+        clips.castUltimate = clips.tdDeal3; clips.attack = clips.castMelee;
+        _tdOn = true;
+        return clips;
+    }
+    /* a bone's own turn for a turn said in the world's frame at rest (x: nod forward, y: turn left, z: roll) */
+    var _tdE = null, _tdD = null, _tdT = null;
+    function _tdQ(R, name, x, y, z) {
+        var W = R.w[name], B = R.n[name];
+        if (!W || !B) return null;
+        if (!_tdE) { _tdE = new THREE.Euler(0, 0, 0, 'XYZ'); _tdD = new THREE.Quaternion(); _tdT = new THREE.Quaternion(); }
+        _tdE.set(x || 0, y || 0, z || 0); _tdD.setFromEuler(_tdE);
+        _tdT.copy(W).invert().multiply(_tdD).multiply(W);   // W^-1 D W
+        _tdT.premultiply(B.q);
+        return [_tdT.x, _tdT.y, _tdT.z, _tdT.w];
+    }
+    function _tdSin(u, hz, ph) { return Math.sin((u * hz + (ph || 0)) * Math.PI * 2); }
+    /* a pose's numbers (all default 0) -> the nodes' turns. lift (m off the floor) bob, lean (the body tips forward) yaw roll;
+       wL wR (a wing comes DOWN and out: 0 = at rest, held up; 1 = level), fL fR (the outer half folds further), sL sR (a wing sweeps
+       forward: 1 = wrapped round the front; below 0 = thrown back), nod turn (the head), tuck (the legs draw up),
+       fy fz (the fan's shift, m) fs (its spread: 1 = wide), c = [per card: { x y z (m), rx ry rz, s }] */
+    function _tdPose(a, R) {
+        var f = function (n) { return a[n] || 0; }, d = {};
+        d.ewTdBody = { p: [0, f('lift') + f('bob'), 0], r: [f('lean'), f('yaw'), f('roll')] };
+        var qa = function (nm, x, y, z) { var q = _tdQ(R, nm, x, y, z); if (q) d[nm] = { qa: q }; };
+        qa('ewwing_L', 0, -f('sL') * 1.25, -f('wL') * 0.95);
+        qa('ewwing_R', 0, f('sR') * 1.25, f('wR') * 0.95);
+        qa('ewwing_L1', 0, -f('sL') * 0.35, -(f('fL') * 0.7 + f('wL') * 0.12));
+        qa('ewwing_R1', 0, f('sR') * 0.35, f('fR') * 0.7 + f('wR') * 0.12);
+        qa('neck', f('nod') * 0.55, f('turn') * 0.6, 0);
+        qa('Head', f('nod') * 0.45, f('turn') * 0.4, f('tilt'));
+        qa('Spine', f('arch') * -0.25, 0, 0);
+        var t = f('tuck');
+        qa('LeftUpLeg', -0.75 * t, 0, 0); qa('RightUpLeg', -0.75 * t, 0, 0);
+        qa('LeftLeg', 0.9 * t, 0, 0); qa('RightLeg', 0.9 * t, 0, 0);
+        qa('LeftFoot', 0.5 * t, 0, 0); qa('RightFoot', 0.5 * t, 0, 0);
+        d.ewTdFan = { p: [0, f('lift') + f('bob') * 0.6 + f('fy'), f('fz')] };
+        var fs = f('fs'), cc = a.c || [];
+        for (var i = 0; i < 4; i++) {
+            var o = cc[i] || {}, sp = (i - 1.5) * fs;
+            d['ewTdCard' + i] = { p: [(o.x || 0) + sp * 0.07, o.y || 0, o.z || 0], r: [o.rx || 0, o.ry || 0, (o.rz || 0) - sp * 0.12], s: o.s == null ? 1 : o.s };
+        }
+        return d;
+    }
+    /* each card's own drift in the fan (phase by its place) */
+    function _tdDrift(u, hz, amp) {
+        var c = [];
+        for (var i = 0; i < 4; i++) c.push({ y: amp * _tdSin(u, hz, i * 0.23), ry: 0.22 * amp * 10 * _tdSin(u, hz, i * 0.31 + 0.1), rz: 0.04 * _tdSin(u, hz, i * 0.17 + 0.4), z: 0.01 * _tdSin(u, hz, i * 0.4) });
+        return c;
+    }
+    /* THE DEAL (1.25 s; the card leaves the wing at 0.42 = about 530 ms): the wings open and throw back, card k lifts out of the fan
+       and turns its face up, then the leading wing sweeps forward and the card flies at the target, growing; Death (k 3) is slower
+       and both wings close round the front like a cloak */
+    function _tdDeal(u, k) {
+        var open = _mtS(u, 0.0, 0.22) * (1 - _mtS(u, 0.34, 0.46)), thr = _mtS(u, 0.36, 0.5) * (1 - _mtS(u, 0.7, 0.98));
+        var up = _mtS(u, 0.04, 0.28), go = _mtS(u, 0.4, 0.62), gone = _mtS(u, 0.58, 0.66), back = _mtS(u, 0.86, 1.0);
+        var c = _tdDrift(u, 2, 0.012), left = k < 2, death = k === 3;
+        var o = c[k];
+        o.y += 0.42 * up * (1 - back); o.z += 0.1 * up * (1 - back) + 3.2 * go * (1 - back); o.x += -(k - 1.5) * 0.12 * up * (1 - back);
+        o.rz += (k - 1.5) * 0.33 * up * (1 - back);   // it stands up straight out of the fan's lean
+        o.ry += Math.PI * 2 * _mtS(u, 0.1, 0.4) + Math.PI * 4 * go;
+        o.s = (1 + 0.5 * up + 1.3 * go) * (1 - gone) * (1 - back) + back;
+        if (gone > 0.99 && back < 0.01) o.s = 0.0001;
+        var p = { lift: 0.18 * open + 0.1 * thr, lean: 0.08 * open * -1 + 0.22 * thr, wL: 0.75 * open + (left || death ? 0.35 : 0.55) * thr, wR: 0.75 * open + (!left || death ? 0.35 : 0.55) * thr,
+            sL: -0.35 * open + ((left || death) ? 0.85 * thr : -0.1 * thr), sR: -0.35 * open + ((!left || death) ? 0.85 * thr : -0.1 * thr),
+            fL: 0.3 * thr, fR: 0.3 * thr, nod: -0.25 * open + 0.4 * thr, turn: (left ? 0.2 : -0.2) * thr * (death ? 0 : 1), tuck: 0.3 * open,
+            fs: 0.5 * up * (1 - back), fy: 0.03 * _tdSin(u, 1), c: c };
+        if (death) { p.lift += 0.2 * open; p.nod = 0.5 * thr - 0.4 * open; }
+        return p;
+    }
+    var _TD_POSES = {
+        /* idle (4.8 s loop): it stands, wings half open and breathing, the head cocks like a bird, the cards drift each on its own */
+        idle: [4.8, function (u) {
+            var br = _tdSin(u, 1), look = _mtS(u, 0.18, 0.24) - _mtS(u, 0.5, 0.56) * 2 + _mtS(u, 0.82, 0.88);
+            return { bob: 0.012 * br, wL: 0.1 + 0.05 * br, wR: 0.1 + 0.05 * _tdSin(u, 1, 0.08), fL: 0.06 * _tdSin(u, 2, 0.2), fR: 0.06 * _tdSin(u, 2, 0.3),
+                turn: 0.45 * look, tilt: 0.12 * look, nod: 0.05 * _tdSin(u, 2), fy: 0.025 * _tdSin(u, 1, 0.3), fs: 0.12 * _tdSin(u, 1, 0.5), c: _tdDrift(u, 2, 0.014) };
+        }],
+        /* the move (0.8 s loop): off the ground, two full beats of the wings, legs drawn up, the fan streams with it */
+        walk: [0.8, function (u) {
+            var b = 0.5 + 0.5 * _tdSin(u, 1), lag = 0.5 + 0.5 * _tdSin(u, 1, -0.14);
+            return { lift: 0.55, bob: 0.1 * _tdSin(u, 1, 0.22), lean: 0.3, wL: 0.15 + 0.95 * b, wR: 0.15 + 0.95 * b, fL: -0.25 + 0.7 * lag, fR: -0.25 + 0.7 * lag,
+                tuck: 0.8, nod: -0.25, fy: -0.06 + 0.03 * _tdSin(u, 1, 0.4), fz: 0.1, fs: 0.2, c: _tdDrift(u, 2, 0.02) };
+        }],
+        /* Card Flick (the basic attack, 0.9 s, lands at 0.45): one wing snaps forward like a dealer's wrist */
+        castMelee: [0.9, function (u) {
+            var wind = _mtBump(u, 0.0, 0.25, 0.4), fl = _mtS(u, 0.32, 0.46) * (1 - _mtS(u, 0.6, 0.95));
+            return { wR: 0.4 * wind + 0.5 * fl, sR: -0.4 * wind + 0.9 * fl, fR: 0.4 * fl, wL: 0.25 * fl, lean: 0.12 * fl, yaw: 0.25 * wind - 0.3 * fl, nod: 0.2 * fl,
+                turn: -0.15 * fl, fy: 0.03 * fl, fs: 0.3 * fl, c: _tdDrift(u, 3, 0.012) };
+        }],
+        /* hit (0.6 s): knocked back, wings thrown wide, the fan jumps apart */
+        hit: [0.6, function (u) {
+            var k = _mtBump(u, 0.0, 0.14, 0.75), c = _tdDrift(u, 5, 0.03 * k + 0.004);
+            for (var i = 0; i < 4; i++) { c[i].x = (i - 1.5) * 0.09 * k; c[i].rz += (i - 1.5) * 0.3 * k; c[i].z += 0.08 * k; }
+            return { lean: -0.22 * k, lift: 0.06 * k, wL: 0.8 * k, wR: 0.8 * k, sL: -0.3 * k, sR: -0.3 * k, nod: -0.5 * k, arch: k, fy: 0.08 * k, c: c };
+        }],
+        /* death (2.2 s, held): one last beat, it folds and comes down on its chest, the cards drop one by one and lie where they fall */
+        death: [2.2, function (u) {
+            var beat = _mtBump(u, 0.0, 0.12, 0.3), fall = _mtS(u, 0.22, 0.55), fl = fall * fall, c = [];
+            for (var i = 0; i < 4; i++) {
+                var dr = _mtS(u, 0.3 + 0.09 * i, 0.62 + 0.09 * i), d2 = dr * dr;
+                c.push({ y: -(_TD_FAN_Y - 0.12 + 0.02 * i) * d2, x: (i - 1.5) * 0.22 * dr, z: 0.25 * dr + 0.1 * i * dr, rx: -(Math.PI / 2) * dr, rz: (i - 1.5) * 0.5 * dr + 0.6 * Math.sin(dr * 7 + i) * (1 - dr) });
+            }
+            return { lift: 0.25 * beat - 0.62 * fl, lean: 1.25 * fall, wL: 0.9 * beat + 0.95 * fall, wR: 0.9 * beat + 0.8 * fall, fL: 0.5 * fall, fR: 0.3 * fall,
+                sL: -0.2 * fall, sR: -0.15 * fall, nod: -0.5 * beat + 0.3 * fall, turn: 0.5 * fall, tuck: 0.5 * fall, c: c };
+        }]
+    };
+    function _tdTick(entry, uid) {
+        if (!entry || !entry.model || window.EW_NO_TD_FAN) return;
+        var H = entry._ew_tdHold;
+        if (!H) { H = entry._ew_tdHold = []; for (var i = 0; i < 4; i++) H.push(entry.model.getObjectByName('ewTdHold' + i)); }
+        if (!H[0]) return;
+        if (entry._ew_oneShot) return;   // a deal in flight keeps its card
+        var u = _findUnit(uid), cd = (u && u._spellCooldowns) || null, rnd = (state && state.round) || 0;
+        for (var k = 0; k < 4; k++) {
+            if (!H[k]) continue;
+            var out = !!(cd && cd[_TD_SPELLS[k]] != null && cd[_TD_SPELLS[k]] - rnd > 0), want = out ? 0.0001 : 1, s = H[k].scale.x;
+            if (Math.abs(s - want) > 0.001) { s += (want - s) * 0.18; if (Math.abs(s - want) < 0.01) s = want; H[k].scale.set(s, s, s); H[k].rotation.y = (1 - s) * Math.PI; }
+        }
+    }
+    /* 🎨 THE ARTIST (2026-11-30, same thread; mondo picked the painter 11-29, "palette and brushes float and paint"). Meshy's body and
+       rig (Assets/characters/races/artist/male/Meshy_AI_artist_Running.glb) on the shared library's clips; _arBuild only hangs THE
+       BRUSHES on it and returns no clips (so the library stays): ewArBrushes > ewArBrush0..2, three long brushes made in code (a
+       turned wood handle, a brass ferrule, a head of bristles loaded with red, blue, yellow), each floating on its own beside his
+       shoulders. They are moved by _arStep, from the brush head's own draw hook, so they float on every stage (board, party
+       builder, dock, team room). On the board the unit loop (_arTick) watches the clip he plays and gives the brushes their
+       part of the cast: `flick` (one brush whips forward), `draw` (two trace a frame in the air), `easel` (one dabs at the easel
+       beside him), `master` (all three paint big arcs). Kill switch window.EW_NO_AR_BRUSH. */
+    var _AR_COL = [0xd8342a, 0x2a62d8, 0xf2c21a], _arOn = false, _arTexs = null;
+    var _AR_HOME = [[0.42, 1.36, 0.10], [-0.44, 1.44, 0.04], [0.16, 1.80, -0.16]];
+    var _AR_CAST = [['Left_Slash', 'flick'], ['Checkout_Gesture', 'draw'], ['Formal_Bow', 'easel'], ['Magic_Genie', 'master']];
+    function _arTex(kind) {
+        if (!_arTexs) _arTexs = {};
+        if (_arTexs[kind]) return _arTexs[kind];
+        var cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
+        var x = cv.getContext('2d'), i, s = 11;
+        var rnd = function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+        if (kind === 'wood') { x.fillStyle = '#7a4a24'; x.fillRect(0, 0, 64, 64); for (i = 0; i < 40; i++) { x.fillStyle = rnd() < 0.5 ? 'rgba(40,20,8,0.35)' : 'rgba(190,130,70,0.3)'; x.fillRect(rnd() * 64, 0, 1 + rnd() * 2, 64); } x.fillStyle = 'rgba(20,10,4,0.5)'; x.fillRect(0, 0, 64, 5); }
+        else if (kind === 'brass') { var g = x.createLinearGradient(0, 0, 64, 0); g.addColorStop(0, '#6a5220'); g.addColorStop(0.35, '#f0d890'); g.addColorStop(0.6, '#b08a38'); g.addColorStop(1, '#5a4418'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); x.fillStyle = 'rgba(40,28,8,0.6)'; x.fillRect(0, 14, 64, 3); x.fillRect(0, 46, 64, 3); }
+        else { x.fillStyle = '#ffffff'; x.fillRect(0, 0, 64, 64); for (i = 0; i < 70; i++) { x.fillStyle = rnd() < 0.5 ? 'rgba(0,0,0,0.22)' : 'rgba(255,255,255,0.5)'; x.fillRect(rnd() * 64, 0, 1, 64); } var g2 = x.createLinearGradient(0, 0, 0, 64); g2.addColorStop(0, 'rgba(60,40,20,0.75)'); g2.addColorStop(0.45, 'rgba(60,40,20,0)'); x.fillStyle = g2; x.fillRect(0, 0, 64, 64); }
+        var t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (THREE.sRGBEncoding) t.encoding = THREE.sRGBEncoding;
+        return (_arTexs[kind] = t);
+    }
+    function _arBuild(root) {
+        if (typeof document === 'undefined') return null;
+        var B = {};
+        root.traverse(function (n) { if (n.isBone && !B[n.name]) B[n.name] = n; });
+        var all = new THREE.Group(); all.name = 'ewArBrushes';
+        var wood = new THREE.MeshStandardMaterial({ map: _arTex('wood'), roughness: 0.6, metalness: 0 });
+        var brass = new THREE.MeshStandardMaterial({ map: _arTex('brass'), roughness: 0.35, metalness: 0.6 });
+        /* a brush lies along its own +Y: the bristles' tip at the top */
+        var hPts = [[0.004, 0], [0.011, 0.01], [0.014, 0.12], [0.019, 0.3], [0.016, 0.44]], bPts = [[0.02, 0], [0.034, 0.05], [0.03, 0.11], [0.012, 0.17], [0.0, 0.2]];
+        var V2 = function (a) { return a.map(function (p) { return new THREE.Vector2(p[0], p[1]); }); };
+        var gH = new THREE.LatheGeometry(V2(hPts), 10), gF = new THREE.CylinderGeometry(0.02, 0.0165, 0.09, 10), gB = new THREE.LatheGeometry(V2(bPts), 10);
+        gF.translate(0, 0.485, 0); gB.translate(0, 0.53, 0);
+        [gH, gF, gB].forEach(function (g) { g.translate(0, -0.36, 0); });   // the pivot: a little above the middle, where a hand would hold it
+        for (var i = 0; i < 3; i++) {
+            var br = new THREE.Group(); br.name = 'ewArBrush' + i; br.position.set(_AR_HOME[i][0], _AR_HOME[i][1], _AR_HOME[i][2]); br.scale.setScalar(0.9);
+            var hair = new THREE.MeshStandardMaterial({ map: _arTex('hair'), color: _AR_COL[i], roughness: 0.5, metalness: 0, emissive: _AR_COL[i], emissiveIntensity: 0.25 });
+            var mh = new THREE.Mesh(gH, wood), mf = new THREE.Mesh(gF, brass), mb = new THREE.Mesh(gB, hair);
+            mb.name = i === 0 ? 'ewArDrive' : 'ewArHair' + i;
+            [mh, mf, mb].forEach(function (m) { m.userData.ewGear = true; m.raycast = _ifNoRay; m.frustumCulled = false; br.add(m); });
+            all.add(br);
+        }
+        root.add(all);
+        var top = 1.78;
+        try { root.updateMatrixWorld(true); if (B.head_end) { var inv = new THREE.Matrix4().copy(root.matrixWorld).invert(); top = B.head_end.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv).y + 0.06; } } catch (e) {}
+        root._ew_fitBox = new THREE.Box3(new THREE.Vector3(-0.4, 0, -0.25), new THREE.Vector3(0.4, top, 0.25));
+        _arOn = true;
+        return null;
+    }
+    /* the brushes' places for this moment. t = seconds; cast = { kind, t0, ms } or null */
+    function _arStep(all, real) {
+        var S = all._ewAr || (all._ewAr = { t0: real - Math.random() * 9000, cast: null, br: [all.getObjectByName('ewArBrush0'), all.getObjectByName('ewArBrush1'), all.getObjectByName('ewArBrush2')] });
+        if (!S.br[0]) return;
+        var t = (real - S.t0) / 1000, c = S.cast, u = -1, kind = null;
+        if (c) { u = (real - c.t0) / c.ms; if (u >= 1 || u < 0) { S.cast = null; u = -1; } else kind = c.kind; }
+        for (var i = 0; i < 3; i++) {
+            var b = S.br[i]; if (!b) continue;
+            var H = _AR_HOME[i], ph = i * 2.1;
+            /* at rest: it bobs, leans, and turns slowly on its own length, the bristles up */
+            var x = H[0] + 0.03 * Math.sin(t * 0.9 + ph), y = H[1] + 0.05 * Math.sin(t * 1.3 + ph * 1.7), z = H[2] + 0.03 * Math.cos(t * 0.7 + ph);
+            var rx = 0.25 + 0.12 * Math.sin(t * 1.1 + ph), rz = (i === 1 ? 0.35 : -0.35) + 0.1 * Math.sin(t * 0.8 + ph * 0.6), ry = t * 0.5 + ph;
+            if (kind) {
+                var e = _mtS(u, 0, 0.18) * (1 - _mtS(u, 0.8, 1)), k = 0, px = x, py = y, pz = z, qx = rx, qz = rz;
+                if (kind === 'flick' && i === 0) {
+                    var wind = _mtBump(u, 0.05, 0.3, 0.45), sn = _mtS(u, 0.4, 0.52) * (1 - _mtS(u, 0.7, 0.95));
+                    px = 0.3; py = 1.5 + 0.25 * wind; pz = 0.25 - 0.25 * wind + 0.75 * sn; qx = -1.3 * wind + 1.9 * sn; qz = -0.1; k = 1;
+                } else if (kind === 'draw' && i < 2) {
+                    /* the two trace the frame's two halves, one up each side, and meet at the top */
+                    var a = _mtS(u, 0.15, 0.75), sg = i ? -1 : 1, ang = -Math.PI / 2 + sg * a * Math.PI;
+                    px = 0.42 * Math.cos(ang); py = 1.25 + 0.55 * Math.sin(ang); pz = 0.7; qx = 1.35; qz = -sg * 0.3 + 0.25 * Math.sin(u * 40); k = 1;
+                } else if (kind === 'easel' && i === 2) {
+                    var dab = Math.abs(Math.sin(u * Math.PI * 5));
+                    px = 0.25 + 0.1 * Math.sin(u * 17); py = 1.25 + 0.2 * Math.cos(u * 11); pz = 0.55 + 0.12 * dab; qx = 1.3; qz = 0; k = 1;
+                } else if (kind === 'master') {
+                    var w = u * Math.PI * 2 * (2 + i * 0.5) + ph;
+                    px = 0.75 * Math.sin(w); py = 1.7 + 0.45 * Math.sin(w * 2 + i); pz = 0.75 + 0.2 * Math.cos(w); qx = 1.2 + 0.3 * Math.sin(w * 2); qz = -0.9 * Math.cos(w); k = 1;
+                }
+                if (k) { x += (px - x) * e; y += (py - y) * e; z += (pz - z) * e; rx += (qx - rx) * e; rz += (qz - rz) * e; ry *= (1 - e); }
+            }
+            b.position.set(x, y, z); b.rotation.set(rx, ry, rz, 'ZXY');
+        }
+    }
+    function _arDriveHook() {
+        var all = this.parent && this.parent.parent;
+        if (!all || window.EW_NO_AR_BRUSH) return;
+        var real = performance.now(), S = all._ewAr;
+        if (S && real - (S.last || 0) < 4) return;
+        try { _arStep(all, real); if (all._ewAr) all._ewAr.last = real; } catch (e) {}
+    }
+    function _arCast(all, kind, ms) { if (!all) return false; if (!all._ewAr) _arStep(all, performance.now()); if (all._ewAr) all._ewAr.cast = { kind: kind, t0: performance.now(), ms: ms || 1200 }; return true; }
+    /* the board's unit loop: the clip he plays says what the brushes do (the guest plays the same clip, so no relay of its own) */
+    function _arTick(entry, uid) {
+        if (!entry || !entry.model) return;
+        var all = entry._ew_arAll || (entry._ew_arAll = entry.model.getObjectByName('ewArBrushes'));
+        if (!all) return;
+        var os = entry._ew_oneShot, nm = os ? os.name : null;
+        if (nm === entry._ew_arLast) return;
+        entry._ew_arLast = nm;
+        if (!nm || nm.indexOf('hit') === 0 || nm.indexOf('death') === 0) return;
+        var kind = 'flick';
+        for (var i = 0; i < _AR_CAST.length; i++) if (nm.indexOf(_AR_CAST[i][0]) >= 0) kind = _AR_CAST[i][1];
+        _arCast(all, kind, Math.max(700, Math.min(1500, (os.until - _animNow()) || 1200)));
+    }
     /* ⛄ THE SNOWMAN (2026-11-27, thread "Add a snowman character"; mondo: "a new character, Snowman, and make all the individual
        parts for it like the carrot and the stick arms and the 3 snow ball body parts ... unique animations for its spells"). ONE file
        (Assets/characters/races/snowman/male/snowman.glb, put together from five Meshy parts by project files snowman/tools/assemble.py;
@@ -24777,6 +25062,10 @@ const ThreeRenderer = (function () {
         jellyBody: function (root) { return _jfBuild(root); },
         /* 🔌 THE INTERFACE (above, _ifBuild): her body hung under the server cube, the wires made each frame, the pixel face */
         interfaceBody: function (root, anims, deps) { return _ifBuild(root, anims, deps || []); },
+        /* 🃏 THE TAROTDACTYL (above, _tdBuild): the body's lift, the four wing bones, the card fan */
+        tarotBody: function (root) { return _tdBuild(root); },
+        /* 🎨 THE ARTIST (above, _arBuild): three floating brushes on the library's body (no clips of its own) */
+        artistBody: function (root) { return _arBuild(root); },
         /* ⛄ THE SNOWMAN (above, _snBuild): three balls, two sticks, a carrot, coal, a hat and a scarf, each its own part */
         snowman: function (root) { return _snBuild(root); },
         /* 🐟 THE DEEP SEA FISH IN PIECES (above, _dfBuild): the jaw, the lure and its jellyfish, the fans, the eel tail */
@@ -26444,7 +26733,8 @@ const ThreeRenderer = (function () {
     function _cloneMorphGuard(c) {
         if (c) c.traverse(function (n) {
             if (n.isMesh && (n.name === 'ewSaHalo' || n.name === 'ewSaDrive')) { n.onBeforeRender = n.name === 'ewSaHalo' ? _saHaloHook : _saDriveHook; return; }
-            if (n.isMesh && n.name === 'ewIfWires') { n.onBeforeRender = _ifDriveHook; return; }   // 🔌 THE INTERFACE: her wires on every stage   // 🔥 SATURN's glow card + its sky's driver (THE PLASMA DISK)
+            if (n.isMesh && n.name === 'ewIfWires') { n.onBeforeRender = _ifDriveHook; return; }
+            if (n.isMesh && n.name === 'ewArDrive') { n.onBeforeRender = _arDriveHook; return; }   // 🎨 THE ARTIST: his brushes float on every stage   // 🔌 THE INTERFACE: her wires on every stage   // 🔥 SATURN's glow card + its sky's driver (THE PLASMA DISK)
             if (!n.isSkinnedMesh || n.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender) return;
             n.onBeforeRender = (n.parent && n.parent.isMesh && n.parent.geometry === n.geometry) ? _twinFollowParent : _morphListGuard;
         });
@@ -27665,6 +27955,8 @@ const ThreeRenderer = (function () {
             if (_tvStatic) _tvStaticTick();   // 📺 THE CURSED TV: the shared snow moves (throttled, once a frame whoever asks)
             if (_vrCodeTex) _vrCodeTick();   // 🦠 THE VIRUS: the code runs down the tendrils
             if (_ifOn && entry.modelDef && entry.modelDef.procRig === 'interfaceBody') _ifUnitTick(entry, uid, dt, now);   // 🔌 THE INTERFACE: the wires, the swing, the face
+            if (_tdOn && entry.modelDef && entry.modelDef.procRig === 'tarotBody') _tdTick(entry, uid);   // 🃏 THE TAROTDACTYL: a card on cooldown is out of the fan
+            if (_arOn && entry.modelDef && entry.modelDef.procRig === 'artistBody') _arTick(entry, uid);   // 🎨 THE ARTIST: the brushes take their part of the cast
             if (_hlOn) _hlUnitTick(entry, uid, now);   // 🎭 THE HOLLOW: the masks at home, the mask a Masked unit wears
             if (entry.modelDef && entry.modelDef.procRig === 'abomination') _abLimbTick(entry, uid, dt);
             if (entry._ew_oriRace !== false) _oriWatch(entry, uid);   // 🕊 THE ORIGAMI IN A FIGHT: a held shape met from the state alone

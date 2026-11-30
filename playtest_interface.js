@@ -8,7 +8,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs'), path = require('path');
 const REPO = __dirname;
-const OUT = path.join(__dirname, 'shots', 'interface'); fs.mkdirSync(OUT, { recursive: true });
+const OUT = path.join(__dirname, 'shots', process.env.OUTDIR || 'interface'); fs.mkdirSync(OUT, { recursive: true });
 const TAG = process.env.TAG || 'run', MAP = process.env.MAP || '';
 const FLAGS = (process.env.FLAGS || '').split(',').filter(Boolean);
 const N = +(process.env.SHOTS || 8), GAP = +(process.env.GAP || 110), ZOOM = +(process.env.ZOOM || 6);
@@ -93,7 +93,8 @@ const READ = () => {
     console.log('SHOT', name, JSON.stringify(info)); return info;
   };
   const rows = [];
-  for (const act of ACTS) {
+  for (const act0 of ACTS) {
+    const one = act0.match(/~(\d+)$/), act = act0.replace(/~\d+$/, '');   // <act>~<ms> = ONE picture that long after it (a held picture stops the frame, not an effect's clock)
     if (act === 'idle') { for (let i = 0; i < N; i++) rows.push([act, i, await shot('idle_' + i, 400 + i * GAP)]); continue; }
     console.log(await page.evaluate(STAGE, ZOOM)); await sleep(2500);
     const r = await page.evaluate((act) => { const st = GAME.state, pg = st.units.find(u => u.player === 1 && u.race === (window.__pgRace || 'interface')), foe = st.units.find(u => u.player === 2 && u.x === window.__pgSpot.x);
@@ -103,7 +104,9 @@ const READ = () => {
         if (act === 'death') { foe.ap = 9; foe.hasAttacked = false; pg.hp = 1; foe.x = pg.x + 1; foe.y = pg.y; ThreeRenderer.invalidateUnits(); st._blitzActiveUnitId = foe.id; st.currentPlayer = 2; st.actionMode = 'attack'; const f = GAME.doAttack || window.doAttack; return 'death ' + (f ? f(foe, pg.x, pg.y, pg.z) : 'none'); }
         if (act === 'walk') { st.actionMode = 'move'; const f = GAME.doMove || window.doMove; return 'move ' + (f ? f(pg, pg.x + 2, pg.y, pg.z) : 'none'); }
         if (act === 'attack') { pg.x = foe.x - 2; ThreeRenderer.invalidateUnits(); st.actionMode = 'attack'; const f = GAME.doAttack || window.doAttack; return 'attack ' + (f ? f(pg, foe.x, foe.y, foe.z) : 'none'); }
+        if (/^geo:/.test(act)) { if (window.__slow && !window.__slowOn) { window.__slowOn = 1; const p0 = performance.now.bind(performance), t0 = p0(), k = +window.__slow; performance.now = () => t0 + (p0() - t0) * k; }   /* FLAGS=__slow=0.2: effects run in slow motion so a held picture lands on the moment */ const q = act.split(':'), al = st.units.find(u => u.player === 1 && u !== pg && u.y === window.__pgSpot.y + 2); if (q[2] === 'ally') { al.x = foe.x; al.y = foe.y; foe.x += 3; ThreeRenderer.invalidateUnits(); } const T = q[2] === 'ally' ? al : foe; return 'geo ' + ThreeVFXEffects.fireGeometry(q[1], T.x, T.y, +q[3] || undefined, { fromX: pg.x, fromY: pg.y, owner: pg.player }); }   // geo:<spell>:<foe|ally>[:radius] = the spell's 3D effect alone, the probe's camera held
         if (/:/.test(act)) { const who = act.split(':')[1], t = who === 'ally' ? st.units.find(u => u.player === 1 && u !== pg && u.y === window.__pgSpot.y + 2) : st.units.find(u => u.player === 2 && u !== foe && u.y === window.__pgSpot.y - 2); const sp0 = JSON.parse(JSON.stringify(SPELL_BY_ID[act.split(':')[0]])); pg.spells = [sp0]; pg._spellSlots = [sp0.id]; st.actionMode = 'spell'; st.selectedTool = sp0.name; return 'spell on ' + who + ' ' + (t && t.race) + ' ' + GAME.doSpell(pg, t.x, t.y, t.z); }
+        if (/@/.test(act)) { const d = act.split('@')[1].split('_').map(Number), spA = JSON.parse(JSON.stringify(SPELL_BY_ID[act.split('@')[0]])); pg.spells = [spA]; pg._spellSlots = [spA.id]; st.actionMode = 'spell'; st.selectedTool = spA.name; return 'spell at ' + d + ' ' + GAME.doSpell(pg, pg.x + d[0], pg.y + d[1], getHeightAt(pg.x + d[0], pg.y + d[1])); }   // <spell>@dx_dy = cast at a square beside the caster
         if (act === 'swing') { triggerAttackAnim(pg, foe.x, foe.y); return 'swing ' + JSON.stringify(ThreeRenderer.ifClipOf(pg.id)) + ' kind ' + (GAME.state._attackAnimKind && GAME.state._attackAnimKind[pg.id]); }   // the basic attack's clip alone, no delivery
         if (act === 'state') return JSON.stringify(st.units.filter(u => u._plugSrcId || u === pg).map(u => [u.race, u.player, u.hp + '/' + u.maxHp, u.mp, JSON.stringify(u.status), u._plugSeq]));
         const sp = JSON.parse(JSON.stringify(SPELL_BY_ID[act === 'slam' ? 'ifPlug' : act])); if (act === 'slam') { sp.animSlot = 'castMelee'; }   /* slam = the basic attack's clip seen as a cast (the holds line up with a cast) */ pg.spells = [sp]; pg._spellSlots = [sp.id]; st.actionMode = 'spell'; st.selectedTool = sp.name;
@@ -119,8 +122,8 @@ const READ = () => {
       const tr = await trP; console.log('TRACE', act, JSON.stringify(tr.filter((x, i) => i % 2 === 0)));
       await sleep(2500); continue;
     }
-    const marks = process.env.MARKS ? process.env.MARKS.split(',').map(Number) : (act === 'walk' ? [150, 300, 450, 600] : [350, 700, 1100, 1700]);
-    let last = 0; for (const m of marks) { rows.push([act, m, await shot(act + '_' + m, m - last)]); last = m; }
+    const marks = one ? [+one[1]] : process.env.MARKS ? process.env.MARKS.split(',').map(Number) : (act === 'walk' ? [150, 300, 450, 600] : [350, 700, 1100, 1700]);
+    let last = 0; for (const m of marks) { rows.push([act, m, await shot(act.replace(/:/g, '-') + '_' + m, m - last)]); last = m; }
     await sleep(3500);
   }
   fs.writeFileSync(`${OUT}/${TAG}.json`, JSON.stringify(rows, null, 1));
