@@ -47673,7 +47673,7 @@ const ThreeRenderer = (function () {
         firetruck:    { m: 9.0, yaw: Math.PI / 2, foot: 2.2, w: 2.5, h: 3.4, color: 0xc81e1e, lift: 0.16, beacon: true },
         schoolbus:    { m: 10.5, yaw: Math.PI / 2, foot: 2.5, w: 2.5, h: 3.0, color: 0xf2b820, lift: 0.14 },
         ambulance:    { m: 6.2, yaw: Math.PI / 2, foot: 1.5, w: 2.3, h: 2.6, color: 0xf4f4f0, lift: 0.16, beacon: true },
-        citybus:      { m: 11.2, yaw: Math.PI / 2, foot: 2.6, w: 2.6, h: 3.4, color: 0x1e50b4, lift: 0.14 },   // THE CITY TRAFFIC: measured in Blender, 11.21 m long, nose at -X, doors on its right
+        citybus:      { m: 11.2, yaw: Math.PI / 2, foot: 2.6, w: 2.6, h: 3.4, color: 0x1e50b4, lift: 0.14, glass: true },   // THE CITY TRAFFIC: measured in Blender, 11.21 m long, nose at -X, doors on its right
         /* THE SUBWAY AT ITS REAL SIZE (ZONES_PLAN Z2, 2026-09-30 — mondo: the cars were drawn under size): the two GLBs measured
            (their accessor bounds: front 1 × 0.376 × 0.295, cart 1 × 0.358 × 0.294, long along X) and stood at a subway car's
            real 3.7 m from rail to roof, so each is its own length at that height (front 9.84 m, cart 10.33 m) and 2.9–3.0 m wide */
@@ -47819,6 +47819,16 @@ const ThreeRenderer = (function () {
     // rotation.y is the usual way), lift, cast, low ('skip' = scenery),
     // foot override, metres override, beacon: false (no light — the site
     // room), fallback override.
+    /* THE BUS RIDE (2026-11-30, mondo: the city bus "has an actual interior ... i should be able to ride it"): a kit row with `glass: true`
+       keeps the file's see-through panes (every other vehicle's glass is painted solid by the lit pick: nobody is inside those). The rider
+       sees the city through the side windows, and is seen from the pavement. */
+    var _hzGlassPicks = {};
+    function _hzVehicleGlassPick(lift) {
+        var k = Math.round((lift || 0) * 100);
+        if (!_hzGlassPicks[k]) { var base = lift ? _hzPropLitLiftPick(lift) : _hzPropLitPick;
+            _hzGlassPicks[k] = function (node, srcMat) { var m = base(node, srcMat); if (srcMat && srcMat.transparent) { m.transparent = true; m.depthWrite = false; } return m; }; }
+        return _hzGlassPicks[k];
+    }
     function _hzVehicle(kind, o) {
         o = o || {};
         var V = _VEHICLE_KIT[kind]; if (!V) return new THREE.Group();
@@ -47836,6 +47846,7 @@ const ThreeRenderer = (function () {
             metres: (o.metres != null) ? o.metres : V.m, fit: 'span', yaw: (V.yaw || 0) + (o.yaw || 0),
             lift: (o.lift != null) ? o.lift : V.lift, cast: o.cast !== false, foot: (o.foot != null) ? o.foot : V.foot,
             rng: o.rng, low: o.low, repeat: o.repeat,
+            matPick: V.glass ? _hzVehicleGlassPick((o.lift != null) ? o.lift : V.lift) : undefined,   // THE BUS RIDE (2026-11-30): the city bus keeps its see-through panes
             fallback: o.fallback || null,   // NO STAND-INS (2026-10-05): no box-on-wheels — no file, no vehicle
             onDone: o.onDone
         });
@@ -88233,6 +88244,7 @@ const ThreeRenderer = (function () {
         V.on = false;
         H.cam.dist = H.cam.distSaved || 3.6;
         if (H.cam.pitchSaved != null) { H.cam.pitch = H.cam.pitchSaved; H.cam.pitchSaved = null; }
+        H.cam.yaw = Math.PI - Math.atan2(fx, fz); H.cam.init = false;   // the eye along the street, behind him (not inside the bus he just left)
         var ox = best.x - car.x, oz = best.z - car.z, oa = ox * fx + oz * fz;
         pl.x = best.x; pl.z = best.z; pl.y = best.y; pl.visY = pl.y; pl.air = false; pl.vy = 0; pl.velX = pl.velZ = pl.velY = 0;
         if (Math.hypot(ox - fx * oa, oz - fz * oa) > 0.2) pl.yaw = pl.targetYaw = Math.atan2(ox - fx * oa, oz - fz * oa);   // facing away from the bus
