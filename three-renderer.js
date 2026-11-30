@@ -23431,6 +23431,9 @@ const ThreeRenderer = (function () {
         for (i = 0; i < _HY_HEADS; i++) { for (j = 1; j < _HY_NB; j++) names.push('ewHyN' + i + '_' + j); names.push('ewHyN' + i + 'H'); }
         names.forEach(function (n) { var o = root.getObjectByName(n); if (o) R.n[n] = { p: o.position.clone(), q: o.quaternion.clone(), s: o.scale.clone() }; });
         root.traverse(function (m) { if (m.isSkinnedMesh) m.frustumCulled = false; });
+        /* the spare necks (3..6) start hidden on the cached root, so every view without _hyTick (party builder, creator, portraits)
+           shows the three heads it starts with, not seven stacked on three stumps (mondo 11-30: "he has 9 heads") */
+        for (i = 3; i < _HY_HEADS; i++) { var sp = root.getObjectByName('ewHyN' + i + '_0'); if (sp) sp.scale.setScalar(0.0001); }
         root._ew_fitBox = new THREE.Box3(new THREE.Vector3(-1.1, 0, -1.7), new THREE.Vector3(1.1, 3.3, 1.7));
         var clips = {};
         Object.keys(_HY_POSES).forEach(function (slot) { var p = _HY_POSES[slot]; clips[slot] = _abClip(slot, p[0], function (u) { return _hyPose(p[1](u, R) || {}, R); }, R); });
