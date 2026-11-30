@@ -6,6 +6,7 @@
    and its tints, shutters and flowers are picked by i, so the list's order is part of the look.
    MISSING / WAITING: mondo's OK ("yeah they are fine") covers the five looks; the insides are the pilot's first build, not yet seen by him.
    No upstairs in the two-storey kinds (no stair: the upper floor is drawn from outside only).
+   THE MEDIEVAL HUT PACK (2026-11-30, mondo's pack): the insides' table, stools, bed, chest, shelves, jugs, mats and lights are the pack's `mh_*` models (the drawn ones are out; the burgher keeps his four-poster). Notes: areas-complexes.md "CAME A LOT, THE MEDIEVAL HUT PACK".
    THE MODEL PASS (2026-11-16): every barrel, by a house's wall and inside, is the wish list's `wooden_barrel` (was a drawn cylinder). Notes: T.js's header.
    The Village pilot thread (2026-11-16) ran its passes here and freed the row. PASS 1, THE EXTERIORS, is in: gains, timber frames, fronts, door paths, back and
    side windows; seen on screen (notes: areas-complexes.md "CAMELOT, THE VILLAGE" + "CAMELOT, THE ZONE KIT").
@@ -162,6 +163,7 @@ return LIST;
      5 yard house  a workbench, barrels, straw (a workshop with a bed) ── */
 function insides(ctx, hall, list) {
     const DARK = 0x5a4230, LAMP = 0xffd890, FW = { gain: 1.4, glow: 0.12 }, FT = 0x8a6238;
+    const SHELF_L = 90, SHELF_R = 270, TTOP = 0.84, BED_FACE = 270, CHEST_FACE = 0, RUG_Y = 0.04;   // THE MEDIEVAL HUT PACK: the pack table's top; the pack bed's head to the back wall; the chest's latch to the room
     const HTINT = [0xe8dcc0, 0xd8c8a8, 0xf0e8d8, 0xc8b89c], BRICK = 0xb86a54, WALL = ctx.WALL;
     if (process.env.CAM_NO_HOUSE_INSIDES === '1') return;   // a probe's baseline: the houses' halls bare (to compare draw calls)
     /* ONE ROW FOR ALL 43 (measured in the probe: a row a house made 1,570 more geometries in the room, its count doubled; the frame follows
@@ -186,6 +188,8 @@ function insides(ctx, hall, list) {
         a.box(hx, 0.04, hz + 0.75, 1.9, 0.05, 0.7, WALL, STONE2); /* one hearth in three burns (the catalogue's flames and glow; the room's ten real lights are spent long before the houses), the others are banked: embers */
         if (i % 3 === 0) H.put('hearth_fire', hx, hz + 0.45, 180, { y: 0.05, noLight: true }); else { a.box(hx, 0.05, hz + 0.42, 0.9, 0.1, 0.4, null, 0xe04a10, { glow: 0.55 }); a.box(hx - 0.1, 0.05, hz + 0.5, 0.8, 0.16, 0.16, WOODD, 0x2a1c14); }
         H.block(hx - 1.05, hz + 0.4, hx + 1.05, hz + 0.4, 0.9, 1.5);
+        /* THE MEDIEVAL HUT PACK: a mat before the hearth (flat, walked over): woven straw in the townhouse and the shop, a pelt in the cottage, a hide in the yard house */
+        if (kind !== 4) { const RUG = kind === 3 ? 'mh_carpet_2_fur' : kind === 5 ? 'mh_carpet_1_leather' : 'mh_carpet_3_woven'; H.put(RUG, hx, hz + (RUG === 'mh_carpet_3_woven' ? 2.0 : 2.2), (i * 90) % 360, { y: RUG_Y }); }
         /* the lit windows seen from inside, where the look has them on the ground floor */
         const wx = Math.min(w / 2 - 1.0, dx + 2.5);
         if (kind === 1) { H.light('f', wx, 1.3, 1.0, 1.3, 0xf0d890, 0.9, WOODD, TIMBER); H.light('b', wx, 1.3, 1.0, 1.3, 0xc8d8f0, 0.7, WOODD, TIMBER); }
@@ -196,13 +200,18 @@ function insides(ctx, hall, list) {
         const free = []; for (let j = 0; j < nz; j++) for (let k = 0; k < nx; k++) if (k !== di) free.push([k, j]);
         free.sort((p, q) => (p[1] - q[1]) || (Math.abs(q[0] - di) - Math.abs(p[0] - di)));
         const next = () => free.length ? H.sq.apply(null, free.shift()) : null;
-        const table = q => { a.box(q[0], 0.7, q[1], 1.3, 0.07, 0.85, WOODK, FT, FW); for (const s of [-1, 1]) for (const t of [-1, 1]) a.box(q[0] + s * 0.55, 0, q[1] + t * 0.33, 0.09, 0.7, 0.09, WOODK, FT, FW);
-            for (const s of [-1, 1]) { a.cyl(q[0] + s * 0.25, 0, q[1] + (s > 0 ? 0.85 : -0.85), 0.2, 0.42, WOODK, FT, Object.assign({ seg: 8 }, FW)); }
-            a.cyl(q[0] + 0.3, 0.77, q[1], 0.05, 0.14, null, 0x9a9ca0, { seg: 8 }); a.box(q[0] - 0.25, 0.77, q[1] + 0.1, 0.05, 0.16, 0.05, null, 0xfff0c8, { glow: 1 }); H.block(q[0] - 0.65, q[1], q[0] + 0.65, q[1], 1.9, 0.75); };
+        /* THE MEDIEVAL HUT PACK (2026-11-30, mondo's pack for Came A Lot's insides): the table, its two stools, the jug and the light on it are the
+           pack's (were drawn planks, two drawn drums, a pewter cup and a glowing box). Every other house lights a lantern, the rest a candle. */
+        const table = q => { H.put('mh_table', q[0], q[1], (i % 2) * 90); H.put('mh_stool', q[0] + 0.25, q[1] + 0.95, 20); H.put('mh_stool', q[0] - 0.25, q[1] - 0.95, 200);
+            H.put('mh_pottery', q[0] + 0.26, q[1] - 0.12, (i * 70) % 360, { y: TTOP }); H.put(i % 2 ? 'mh_lantern_lit' : 'mh_candle_m', q[0] - 0.22, q[1] + 0.14, 0, { y: TTOP }); /* (`put` + `y`: a lift from the FLOOR; `on` under 1 m lifts from the table's ghost wall, twice the height) */ H.block(q[0] - 0.65, q[1], q[0] + 0.65, q[1], 1.9, 0.75); };
         let q;
-        /* the bed, in the back corner far from the door: a plank frame, a straw mattress, a blanket in the house's colour, a pillow (drawn: the pack's
-           beds are iron hospital frames). The burgher's has a headboard and posts. */
-        if ((q = next())) { const bz = Math.max(q[1], -D2 + 1.45), BL = [0x7a3a2a, 0x3a5a7a, 0x4a6a3a, 0x8a6a2a][i % 4];
+        /* the bed, in the back corner far from the door. THE MEDIEVAL HUT PACK (2026-11-30): the pack's plank bed with its woven blanket, and the
+           pack's chest at its foot (the townhouse keeps its sea chest on its own square). The burgher keeps the drawn four-poster with its
+           headboard and posts, his blanket in the house's colour: the richer bed of the five. */
+        if ((q = next()) && kind !== 4) { const bz = Math.max(q[1], -D2 + 1.45);
+            H.put('mh_bed', q[0], bz, BED_FACE); if (kind !== 1) H.put('mh_chest', q[0], bz + 1.37, CHEST_FACE);
+            H.block(q[0], bz - 1.05, q[0], bz + (kind !== 1 ? 1.6 : 1.05), 1.3, 0.6); }
+        else if (q) { const bz = Math.max(q[1], -D2 + 1.45), BL = [0x7a3a2a, 0x3a5a7a, 0x4a6a3a, 0x8a6a2a][i % 4];
             a.box(q[0], 0.18, bz, 1.25, 0.22, 2.1, WOODK, FT, FW); a.box(q[0], 0.4, bz, 1.15, 0.16, 2.0, STUCCO, 0xd8ccb0, { gain: 1.5, glow: 0.1 }); a.box(q[0], 0.56, bz + 0.3, 1.19, 0.06, 1.35, STUCCO, BL, { gain: 1.6, glow: 0.1 });
             a.box(q[0], 0.56, bz - 0.75, 0.8, 0.12, 0.4, STUCCO, 0xd8ccb0, { gain: 1.5, glow: 0.1 }); a.box(q[0], 0, bz - 1.02, 1.3, kind === 4 ? 1.5 : 0.85, 0.08, WOODK, FT, FW);
             for (const s of [-1, 1]) for (const t of [-1, 1]) a.box(q[0] + s * 0.6, 0, bz + t * 1.0, 0.1, kind === 4 ? 1.9 : 0.5, 0.1, WOODK, FT, FW);
@@ -210,22 +219,28 @@ function insides(ctx, hall, list) {
         if (kind === 2) {   // the shop: the counter along the front wall behind the shop front, the racks
             const cw2 = Math.max(1.6, Math.min(5.2, w / 2 - (dx + B.door.cw / 2 + 0.5) - 0.6)), cx = dx + B.door.cw / 2 + 0.5 + cw2 / 2, cz = D2 - 1.75;
             a.box(cx, 0, cz, cw2, 1.0, 0.7, WOODK, FT, FW); a.box(cx, 1.0, cz, cw2 + 0.15, 0.07, 0.85, WOODK, FT, FW); H.block(cx - cw2 / 2, cz, cx + cw2 / 2, cz, 0.8, 1.05);
-            for (let k = 0; k < 3; k++) a.box(cx - cw2 / 2 + (k + 0.5) * cw2 / 3, 1.07, cz, 0.5, 0.12, 0.3, null, [0xc89a58, 0xb83a34, 0x6a9a4a][(i + k) % 3]);
+            a.box(cx, 1.07, cz, 0.5, 0.12, 0.3, null, [0xc89a58, 0xb83a34, 0x6a9a4a][i % 3]);   // the goods on the counter: one loaf / cheese / cloth, and THE MEDIEVAL HUT PACK's jugs and a lit lantern (were two more coloured blocks)
+            H.on('mh_pottery', cx - cw2 / 3, cz - 0.1, 1.07, 40); H.on('mh_pottery', cx - cw2 / 3 + 0.36, cz + 0.12, 1.07, 200); H.on('mh_lantern_lit', cx + cw2 / 3, cz, 1.07, 0);
             for (let n = free.length - 1; n >= 0; n--) if (free[n][1] === nz - 1 && free[n][0] > di) free.splice(n, 1);
-            if ((q = next())) H.put('bread_rack', q[0], q[1], 180); if ((q = next())) { H.put('psx_wooden_crate_2', q[0] - 0.4, q[1], 0); H.put('psx_wooden_crate_1', q[0] + 0.7, q[1] + 0.3, 30); H.put('meshy_burlap_sack', q[0], q[1] + 1.0, 0); }
+            if ((q = next())) H.put('bread_rack', q[0], q[1], 180); if ((q = next())) { H.put('mh_crate', q[0] - 0.4, q[1], 10); H.put('psx_wooden_crate_1', q[0] + 0.7, q[1] + 0.3, 30); H.put('mh_sack', q[0], q[1] + 1.0, 0); H.put('mh_sack_laying', q[0] - 0.9, q[1] + 1.1, 250); }   // THE MEDIEVAL HUT PACK: the big crate and the sacks (mixed with the mega pack's small crate)
         } else {
             if ((q = next())) table(q);
             if (kind === 1) { if ((q = next())) H.put('sea_chest', q[0], q[1], 180); if ((q = next())) H.put('psx_shelf_mp_2', q[0], q[1], 180); }
-            if (kind === 3) { if ((q = next())) { H.put('hw_straw', q[0], q[1], 30); H.put('wooden_bucket', q[0] + 1.0, q[1] + 0.8, 0); } }
-            if (kind === 4) { if ((q = next())) H.put('library_shelf_full', q[0], q[1], 180); if ((q = next())) { H.put('psx_dinner_table_1', q[0], q[1], 0); H.put('psx_chair_mp_1', q[0] - 1.1, q[1] + 0.2, 90); H.put('psx_chair_mp_1', q[0] + 1.1, q[1] - 0.2, 270); }
+            if (kind === 3) { if ((q = next())) { H.put('hw_straw', q[0], q[1], 30); H.put('wooden_bucket', q[0] + 1.0, q[1] + 0.8, 0); H.put('mh_tub_water', q[0] - 0.95, q[1] - 0.7, 0); } }   // THE MEDIEVAL HUT PACK: the wash tub
+            if (kind === 4) { if ((q = next())) H.put('library_shelf_full', q[0], q[1], 180); if ((q = next())) { H.put('psx_dinner_table_1', q[0], q[1], 0); H.put('psx_chair_mp_1', q[0] - 1.1, q[1] + 0.2, 90); H.put('psx_chair_mp_1', q[0] + 1.1, q[1] - 0.2, 270); H.put('mh_carpet_3_woven', q[0], q[1], 0, { y: RUG_Y, span: 2.6 }); }
                 H.put('rug_round', H.sq(di, Math.min(nz - 1, 1))[0], H.sq(di, Math.min(nz - 1, 1))[1] + 0.3, 0);
                 H.put('candelabra', hx + 1.7, hz + 0.5, 0); H.put('painting_portrait', hx, hz + 0.72, 180, { y: 2.2 }); }   // THE MODEL LIST PASS: a candelabra by the hearth, a portrait over the mantel
             if (kind === 5) { if ((q = next())) { a.box(q[0], 0.85, q[1], 2.6, 0.1, 0.9, WOODK, FT, FW); for (const s of [-1, 1]) a.box(q[0] + s * 1.1, 0, q[1], 0.14, 0.85, 0.8, WOODK, FT, FW); a.box(q[0] + 0.5, 0.95, q[1], 0.5, 0.26, 0.36, WOODK, FT, FW); H.block(q[0] - 1.3, q[1], q[0] + 1.3, q[1], 1.0, 0.95); }
-                if ((q = next())) { H.put('wooden_barrel', q[0] - 0.5, q[1] - 0.3, 0); H.put('wooden_barrel', q[0] + 0.5, q[1] + 0.2, 50); H.put('hw_straw', q[0], q[1] + 1.1, 70); } }
+                if ((q = next())) { H.put('wooden_barrel', q[0] - 0.5, q[1] - 0.3, 0); H.put('mh_barrel', q[0] + 0.5, q[1] + 0.2, 50); H.put('mh_crate', q[0] - 0.75, q[1] - 1.15, 15); H.put('hw_straw', q[0], q[1] + 1.1, 70); } }   // THE MEDIEVAL HUT PACK: its barrel beside the oak one, a crate
         }
         /* by the walls, off the squares' middles: a barrel and a sack in the front corner far from the door, a shelf of pots, two candle sconces */
-        const cs = di >= nx / 2 ? -1 : 1; H.put('wooden_barrel', cs * (W2 - 0.85), D2 - 0.85, (i * 40) % 360, { h: 0.9 });   /* THE MODEL PASS: the wish list's oak barrel (was a drawn cylinder) */ H.put('meshy_burlap_sack', cs * (W2 - 1.7), D2 - 0.75, 20);
-        a.box(-cs * (W2 - 0.5), 1.5, 0, 0.3, 0.05, Math.min(2.4, d - 2), WOODK, FT, FW); a.cyl(-cs * (W2 - 0.5), 1.55, -0.6, 0.1, 0.2, null, 0xa8683a, { seg: 8, n: 3, step: [0, 0, 0.55] });
+        /* THE MEDIEVAL HUT PACK (2026-11-30): the corner's barrel and sack are the pack's in every other house (the wish list's oak barrel and the
+           Meshy sack in the rest), a sack lies beside them; the shelf of pots on the side wall is the pack's two plank shelves with its clay
+           jugs on them (was a drawn plank with three drawn cylinders). */
+        const cs = di >= nx / 2 ? -1 : 1; H.put(i % 2 ? 'mh_barrel' : 'wooden_barrel', cs * (W2 - 0.85), D2 - 0.85, (i * 40) % 360, { h: 0.9 }); H.put(i % 2 ? 'meshy_burlap_sack' : 'mh_sack', cs * (W2 - 1.7), D2 - 0.75, 20);
+        if (i % 3 !== 1) H.put('mh_sack_laying', cs * (W2 - 0.95), D2 - 1.85, 100 + i * 30);
+        { const sx = -cs * (W2 - 0.33 - 0.17), SF = cs > 0 ? SHELF_L : SHELF_R, zs = d >= 4.6 ? [-0.6, 0.6] : [0];
+            zs.forEach((z, k) => { H.put('mh_shelf', sx, z, SF, { span: 0.95, y: 1.5 }); H.put('mh_pottery', sx, z + (k ? 0.15 : -0.12), (i * 50 + k * 110) % 360, Object.assign({ y: 1.675 }, k ? { h: 0.26 } : {})); }); }   // (`put`: `floor: true` + `y`, like a wall torch; without `floor` a piece this near a wall stands on the wall's top, over the ceiling)
         for (const s of [-1, 1]) { a.box(s * (W2 - 0.42), 1.7, D2 - 1.2, 0.14, 0.05, 0.14, null, 0x2a2c30); a.box(s * (W2 - 0.42), 1.75, D2 - 1.2, 0.06, 0.16, 0.06, null, LAMP, { glow: 1 }); }
         toRoom(B, a.P);
     });
