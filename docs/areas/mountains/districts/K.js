@@ -244,7 +244,7 @@ exports.apply = ctx => {
     { const z = T.sq(0, 1)[1], x = -8.75, len = 10.1; counter(a, x, z, len, WD2, { rail: true }); T.solid(x - len / 2, z, x + len / 2, z, 1.0, 1.15);
       a.box(x, 0.16, zb + 0.3, 9.6, 0.95, 0.56, WD2, 0x6a4a34, GW); a.box(x, 1.11, zb + 0.3, 9.7, 0.06, 0.6, WD2, 0x3a2a20, GW); a.box(x, 1.17, zb + 0.07, 9.6, 2.1, 0.06, 'marble_light', 0xffc890, { glow: 0.9 });
       for (const y of [1.75, 2.35, 2.95]) a.box(x, y, zb + 0.2, 9.6, 0.05, 0.32, WD2, 0x3a2a20, GW); for (const s of [-1, 0, 1]) a.box(x + s * 4.8, 1.17, zb + 0.2, 0.1, 2.2, 0.36, WD2, 0x3a2a20, GW); a.box(x, 3.3, zb + 0.22, 9.9, 0.2, 0.44, WD2, 0x3a2a20, GW);
-      const BOT = ['psx_glass_bottle_1', 'psx_glass_bottle_2', 'xmas_champagne']; for (let i = 0; i < 14; i++) B.put(BOT[i % 3], r2(x - 4.3 + i * 0.66), zb + 0.22, { y: T.up([1.8, 2.4, 1.8, 3.0][i % 4]), face: (i * 67) % 360 });
+      const BOT = ['psx_glass_bottle_1', 'west_beer_bottle', 'psx_glass_bottle_2', 'west_tonic_green', 'xmas_champagne', 'west_tonic_purple']; for (let i = 0; i < 14; i++) B.put(BOT[i % 6], r2(x - 4.3 + i * 0.66), zb + 0.22, { y: T.up([1.8, 2.4, 1.8, 3.0][i % 4]), face: (i * 67) % 360 });
       for (const sx of [-12.4, -10.6, -8.8, -7.0, -5.2]) B.put('bar_stool', sx, z + 1.0, { face: 0 }); for (const sx of [-11.5, -8.0, -6.0]) B.put('xmas_cocoa', sx, z + 0.1, { y: T.up(1.19) }); B.put('xmas_punch', -10.0, z - 0.1, { y: T.up(1.19) }); B.put('cash_register', -4.5, z - 0.1, { y: T.up(1.19), face: 180 }); B.put('beer_taps', -9.4, z, { y: T.up(1.19), face: 180 });
       for (const sx of [-12, -8.75, -5.5]) pendant(a, sx, top, z, 1.5); B.put('stock_pots', -13.0, zb + 0.5, { y: T.up(1.18) }); }
     /* four tables, each on a square's middle, four chairs round it off the middles */
@@ -261,10 +261,16 @@ exports.apply = ctx => {
     for (const c of [[-3.5, 3.5], [5.25, 3.5], [8.75, -3.0]]) wheelLamp(a, c[0], top, c[1], 1.1);
     /* from the whole model list (the second read, 11-16): pictures, the bar's kit, hooks, a claw machine, chess on a table, a carpet up the door's aisle. LEFT OUT for their weight (a Meshy file of about 2 MB each, 100,000+ triangles: `coffee_mug`,
        `coffee_table`, `mini_fridge`, `hook_rail_long`, `potted_plant`): seven of them took the room from 1.3 to 2.1 million triangles */
-    T.hang('painting_landscape', w / 2 - 0.36, T.sq(7, 0)[1] + 0.6, 1.9, 270); T.hang('painting_seascape', -1.75, zb + 0.06, 1.9, 180); T.hang('painting_landscape', w / 2 - 0.36, T.sq(7, 3)[1] + 1.75, 1.9, 270);
+    T.hang('painting_landscape', w / 2 - 0.36, T.sq(7, 0)[1] + 0.6, 1.9, 270); T.hang('painting_seascape', -1.75, zb + 0.06, 1.9, 180); T.hang('west_painting_oak', w / 2 - 0.36, T.sq(7, 3)[1] + 1.75, 1.9, 270);
     B.put('espresso_machine', -7.2, zb + 0.3, { y: T.up(1.19), face: 180 }); B.put('coffee_maker', -9.6, zb + 0.3, { y: T.up(1.19), face: 180 });
     B.put('footlocker', -6.2, 8.9, { face: 0 }); T.on('ski_rack', 1, 4, { face: 90 }); for (const c of [[-10.3, 8.4], [-9.6, 8.7], [-7.7, 9.3]]) B.put('ski_boots', c[0], c[1], { face: 200 + c[0] * 30 }); T.hang('snowshoes', -w / 2 + 0.4, 6.1, 2.4, 90); B.put('claw_machine', 10.5, 9.3, { face: 0 }); B.put('chess_set_game', T.sq(4, 1)[0] + 0.1, T.sq(4, 1)[1] - 0.25, { y: T.up(0.88) });
-    B.put('psx_carpet_mp_1', T.sq(3, 3)[0], T.sq(3, 3)[1] + 1.0, { y: 0.17, face: 90 }); });   // (no lantern with a light of its own: two of them halved the probe's frame rate in this room)
+    B.put('psx_carpet_mp_1', T.sq(3, 3)[0], T.sq(3, 3)[1] + 1.0, { y: 0.17, face: 90 });
+    /* THE WESTERN PACK (2026-11-30, mondo: "Go ahead and add these to those other places you said"; data.js `west_*`, notes models-assets.md "THE PSX WESTERN
+       INTERIOR PACK"): the stag's head on the right wall between the pictures, the oak landscape for the second copy of one picture, the stew pot on the floor by
+       the fire, soup and plates on two tables, glasses on the bar (its beer and tonics stand in the back bar's rows above). All small or on a wall: no square taken. */
+    T.hang('west_deer_head', w / 2 - 0.36, T.sq(7, 1)[1] + 0.5, 2.5, 270); B.put('west_stew_pot', 11.9, zb + 0.75, { face: 200 });
+    { const c = T.sq(1, 3); B.put('west_soup_bowl', c[0] + 0.5, c[1] + 0.3, { y: T.up(0.88) }); B.put('west_soup_bowl', c[0] - 0.5, c[1] - 0.3, { y: T.up(0.88) }); const e = T.sq(2, 4); B.put('west_dish_beans', e[0] + 0.55, e[1], { y: T.up(0.88) }); B.put('west_dish', e[0] - 0.55, e[1] + 0.1, { y: T.up(0.88) }); }
+    { const z = T.sq(0, 1)[1]; for (const sx of [-12.6, -7.4, -5.6]) B.put('west_glass', sx, z + 0.15, { y: T.up(1.19) }); } });   // (no lantern with a light of its own: two of them halved the probe's frame rate in this room)
 
   /* THE RENTAL HUT, 4 x 3 squares, the door on square (1, 2). The counter stands on the middles of squares (1..3, 1): staff behind it, the boards on the
      back wall; the left column of squares is the way round to the bench and the lockers. */
