@@ -16237,7 +16237,7 @@ the picture mondo saw, PR #2818) square for square and then runs the five distri
 square's feet with the plan (0 off). It writes the room between `HYPERBOLEA-BEGIN / END` and its two link rows between
 `HYPERBOLEA-LINKS-BEGIN / END` in data.js. After a change: the bake, `node bake-map.js site_prebuilt_hollow_earth_ug_hyperbolea`,
 `--put` the map picture, `node find-softlocks.js` + `node find-doors.js` on the room.
-**The districts** (one file each, `docs/areas/hyperbolea/districts/<S G J C K>.js`, `build(ctx)` + a `reach` list the bake proves is
+**The districts** (one file each, `docs/areas/hyperbolea/districts/<S G J C R>.js`, `build(ctx)` + a `reach` list the bake proves is
 walked to from the Bone Gate; a `reach` square is kept clear of every prop):
 - S THE RED STEPPE: the Bone Gate (two arches of `hb_giant_rib` on the rocks over the Tribute Road), the Overlook, the Standing
   Stones, the Watering Hole, the Old Battlefield, the Hide Camp (`hb_hide_tent`, the Chief's Hall: walk-in), the Proving Ring.
@@ -16248,7 +16248,7 @@ walked to from the Bone Gate; a `reach` square is kept clear of every prop):
 - C THE WICKED CITY: mud houses with flat roofs behind one brick wall; the Caravanserai, the Counting House, the Tavern, the
   Fence's House, the Watch House, the Den, the Smoke House and the Beast Cages are all walked into (find-doors: 12 walk-ins,
   0 closed in the room); the Brass Gate is drawn between the wall's two towers; the Bazaar's middle and the Pit stay clear (fights).
-- K THE SKULL CRAG: the gibbet at the Crag's Foot, the Crag Stair, the skull in the crag (`hb_skull_cliff`, 15 m), the Black
+- R THE SKULL CRAG (letter R since 11-30; K is The Cavern's letter in the zone's map, and a zone's map has one name a letter): the gibbet at the Crag's Foot, the Crag Stair, the skull in the crag (`hb_skull_cliff`, 15 m), the Black
   Tower: a walk-in hall of black stone drawn 24.5 m tall. ONE FLOOR for now: upper floors are not built.
 This is BASE dressing. The dressing threads (S + G + J; C + K) and the residents / quest thread add to the district files.
 **The ways in.** `hollow_hyperbolea`: a trail, the cleft south of the Nesting Ground (Hollow Earth x 96.25, z 75.25) <-> the Bone
@@ -16285,6 +16285,4 @@ the Witch F's home = the Fairy Forest + Magic Rights, plan ties (Necromancer + H
 the Shaman allied with the Barbarian, Witch + Warlock owe demons: his own line). Agartha's note now says it is not Hyperbolea.
 **The quest:** Story planner, chapter 2 (The Missing Princess, whose route to Agartha passes Hollow Earth: a suggestion), side quest
 `q_hyperbolea` "The Land the Flood Missed", 11 steps from the plan, status draft; its notes list the five things it never explains.
-**Known:** the zone map's district letters collide: Hyperbolea's K (the Skull Crag) and the Cavern zone's K (The Cavern) share one key in
-HQ_ZONE_MAP's `cavern` districts table, so the map and the planner name the Crag "The Cavern". Inside the room `@K` rows work (they read the room's
-own plot names). Fix belongs to the room's row (bake-map.js).
+**Fixed 11-30:** the Skull Crag's letter is R (was K, The Cavern's letter in this zone's map: the map and the planner named the Crag "The Cavern"). Plan, room, `districts/R.js` and the `@R:` resident rows all say R.

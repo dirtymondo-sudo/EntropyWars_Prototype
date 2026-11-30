@@ -23,7 +23,7 @@
    - THE CITY WALL (`f`): the ground under it stays at the wall's foot; the wall is mud brick drawn in code with an unseen wall inside it.
    - THE WAYS IN: two rows of DOOR_HQ.links, written by this tool between HYPERBOLEA-LINKS-BEGIN / END: `hollow_hyperbolea` (Hollow Earth's
      Nesting Ground <-> the Bone Gate, a trail you walk) and `colosseum_pit` (a hidden draught: the Colosseum's beast cages <-> the Pit's cages).
-   A DISTRICT FILE (docs/areas/hyperbolea/districts/<S G J C K>.js, one thread a file) exports `build(ctx)`. Squares are the PLAN's (x east,
+   A DISTRICT FILE (docs/areas/hyperbolea/districts/<S G J C R>.js, one thread a file; R = the Skull Crag: K is The Cavern's letter in this zone's map) exports `build(ctx)`. Squares are the PLAN's (x east,
    y south). ctx: C, LV, r2, rnd, gx gz (a square's north-west corner, metres) mx mz (its middle), lv(x, y) h(x, y) tile(x, y) open(x, y)
    free(x, y) take(x, y) onWay(x, y) district(x, y); P(key, x, y, o) a blocker on a square's middle; dec(key, x, y, o) decor off the middle;
    at(key, fx, fy, o) decor at an exact point; tree(kind, x, y, h, o); feat(row); look(id, fx, fy, rot, fn, y) a drawn thing (fn gets the
@@ -253,7 +253,7 @@ const ctx = { C, LV, N, W, H, r2, rnd, hash, gx, gz, mx, mz, plan, B, TX, U, MUD
   void parts; }
 
 /* ── the districts ── */
-const DIST = {}; ['S', 'G', 'J', 'C', 'K'].forEach(d => { const f = path.join(REPO, 'docs/areas/hyperbolea/districts', d + '.js'); if (fs.existsSync(f)) DIST[d] = require(f); });
+const DIST = {}; ['S', 'G', 'J', 'C', 'R'].forEach(d => { const f = path.join(REPO, 'docs/areas/hyperbolea/districts', d + '.js'); if (fs.existsSync(f)) DIST[d] = require(f); });
 Object.keys(DIST).forEach(d => (DIST[d].reach || []).forEach(q => { taken.add(q[0] + ',' + q[1]); REACHSQ.add(q[0] + ',' + q[1]); }));   // a place the bake proves is reached stays clear of every district's props
 Object.keys(DIST).forEach(d => DIST[d].build(ctx));
 
