@@ -35,8 +35,20 @@
   "size": 19320,
   "why": "optimizer kept the original (under 5 % gain)"
  },
+ "Assets/characters/creator/wear/ewm_t2amazon_outfit.glb": {
+  "size": 543552,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
  "Assets/characters/creator/wear/ewm_t2angel_outfit.glb": {
   "size": 934868,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/characters/creator/wear/ewm_t2barbarian_outfit.glb": {
+  "size": 597324,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/characters/creator/wear/ewm_t2barbarianf_outfit.glb": {
+  "size": 578572,
   "why": "optimizer kept the original (under 5 % gain)"
  },
  "Assets/characters/creator/wear/ewm_t2bunnygirl_hat.glb": {

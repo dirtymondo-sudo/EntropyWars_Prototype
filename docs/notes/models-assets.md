@@ -2910,3 +2910,10 @@ mondo 11-30: "Uploaded this construction pack to dress the industrial district w
   ranch barn and the Corn Fields' sheds (garden fork, hoe, sickle, barrows, water trough = `con_water_tank`); the Mountains' lodge workshop; Moon and Mars
   bases (gas bottles, drums, cages); DOOR HQ's janitor closets and loading dock (the Doorman's kit: buckets, ladders, tools); plot dungeons' store rooms
   (crates, shelving); and as PvP board cover (drums, crates, road blocks are all one-square solids).
+
+## THE BARBARIAN + THE AMAZON'S PIECES (2026-11-30)
+Meshy T2 a-pose bodies -> `bake-outfit.py` -> `charactercreation/wear/ewm_t2barbarian_outfit.glb` (loincloth + boots), `ewm_t2barbarianf_outfit.glb`
+(fur boots + bracers), `ewm_t2amazon_outfit.glb` (bronze bracers). The bikini shells came fused with skin: dropped by hand with
+`DROP='x,y,z,r;...'` (points measured from the eyes; the exact lists are in project files `barbarian-amazon/`), the bikinis are pack pieces.
+Weapons: Meshy t2.5 at 2,500-3,000 tris, catalogue `wp_greatsword` (upright in its file: fit by `h`, not `span`), `wp_amazon_spear`, `wp_amazon_shield`;
+optimized copies made (find-unoptimized). Notes: champions-combat.md "THE BARBARIAN + THE AMAZON".

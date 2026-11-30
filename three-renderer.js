@@ -16720,7 +16720,7 @@ const ThreeRenderer = (function () {
             var refs = _plateRefs(po);
 
             var hpPct = Math.max(0, Math.round(100 * u.hp / (u.maxHp || 1)));
-            var mpPct = Math.max(0, Math.round(100 * u.mp / (u.maxMp || 1)));
+            var mpPct = (u.maxMp > 0) ? Math.max(0, Math.min(100, Math.round(100 * u.mp / u.maxMp))) : 0;
 
             // Update HP bar fill width (transition animates it)
             var hpFill = refs.hpFill;
@@ -29139,10 +29139,11 @@ const ThreeRenderer = (function () {
                         shieldHtml +
                         '<span class="tp-bar-num"><i class="tp-bar-lbl">HP</i>' + unit.hp + '/' + unit.maxHp + '</span>' +
                     '</div>' +
-                    '<div class="tp-bar tp-bar-mp">' +
-                        '<div class="tp-mp-fill" style="width:' + mpStartPct + '%"></div>' +
+                    /* 2026-11-30 THE BARBARIAN: a unit with no MP (maxMp 0) shows no MP bar at all */
+                    ((unit.maxMp > 0) ? ('<div class="tp-bar tp-bar-mp">' +
+                        '<div class="tp-mp-fill" style="width:' + Math.min(100, mpStartPct) + '%"></div>' +
                         '<span class="tp-bar-num"><i class="tp-bar-lbl">MP</i>' + unit.mp + '/' + unit.maxMp + '</span>' +
-                    '</div>' +
+                    '</div>') : '') +
                 '</div>' +
             '</div>' +
             statusHtml +
@@ -29158,7 +29159,7 @@ const ThreeRenderer = (function () {
 
     function _createPlate(unit) {
         var hpPct = Math.max(0, Math.round(100 * unit.hp / (unit.maxHp || 1)));
-        var mpPct = Math.max(0, Math.round(100 * unit.mp / (unit.maxMp || 1)));
+        var mpPct = (unit.maxMp > 0) ? Math.max(0, Math.min(100, Math.round(100 * unit.mp / unit.maxMp))) : 0;
         /* If this unit already had a plate (it's being rebuilt mid-combat), start the
            fill at the previously rendered width so the CSS width-transition can drain
            it down to the new value instead of snapping. */
@@ -29256,10 +29257,10 @@ const ThreeRenderer = (function () {
                         '<div class="tp-hp-fill" style="width:100%"></div>' +
                         '<span class="tp-bar-num"><i class="tp-bar-lbl">HP</i>' + maxHp + '/' + maxHp + '</span>' +
                     '</div>' +
-                    '<div class="tp-bar tp-bar-mp">' +
+                    ((maxMp > 0) ? ('<div class="tp-bar tp-bar-mp">' +
                         '<div class="tp-mp-fill" style="width:100%"></div>' +
                         '<span class="tp-bar-num"><i class="tp-bar-lbl">MP</i>' + maxMp + '/' + maxMp + '</span>' +
-                    '</div>' +
+                    '</div>') : '') +
                 '</div>' +
             '</div>' +
             '</div>';

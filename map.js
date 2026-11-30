@@ -20319,7 +20319,7 @@
                 // Route accessory max HP/MP into the persistent bonus pool so a
                 // later level-up (which recomputes HP/MP from base) keeps them.
                 if (_eqB.hp) { newUnit._bonusMaxHp = (newUnit._bonusMaxHp || 0) + _eqB.hp; newUnit.maxHp += _eqB.hp; newUnit.hp = newUnit.maxHp; }
-                if (_eqB.mp) { newUnit._bonusMaxMp = (newUnit._bonusMaxMp || 0) + _eqB.mp; newUnit.maxMp += _eqB.mp; newUnit.mp = newUnit.maxMp; }
+                if (_eqB.mp && newUnit.maxMp > 0) {   /* 2026-11-30 THE BARBARIAN: no MP race stays at 0 */ newUnit._bonusMaxMp = (newUnit._bonusMaxMp || 0) + _eqB.mp; newUnit.maxMp += _eqB.mp; newUnit.mp = newUnit.maxMp; }
                 newUnit.atk += _eqB.atk || 0;
                 newUnit.def += _eqB.def || 0;
                 newUnit.mdef = (newUnit.mdef || 0) + (_eqB.mdef || 0);

@@ -4726,8 +4726,8 @@ const RACE_TERRAIN_PREFERENCE = {
     'tarotdactyl': 'mountain',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass): the crags (Claude's pick)
     'venus': 'water',   // 2026-11-30 VENUS + THE EMPEROR: born of the sea
     'emperor': 'urban',   // 2026-11-30 VENUS + THE EMPEROR
-    'barbarian': 'plains',   // 2026-11-30 THE BARBARIAN + THE AMAZON: the Red Steppe
-    'amazon': 'plains',   // 2026-11-30 THE BARBARIAN + THE AMAZON: the Red Steppe
+    'barbarian': 'grass',   // 2026-11-30 THE BARBARIAN + THE AMAZON: the Red Steppe
+    'amazon': 'grass',   // 2026-11-30 THE BARBARIAN + THE AMAZON: the Red Steppe
     'witch': 'tree',   // 2026-11-30 THE WIZARD SPLIT: the Fairy Forest's
     'sophia': 'grass',   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): a stand-in, no home given yet (asked mondo)
     'archon': 'wasteland',   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): a stand-in, no home given yet (asked mondo)
@@ -5571,7 +5571,7 @@ function computeUnitStats(race, cls, zodiac, gender) {   // `gender` (2026-11-26
     return {
         // Base stats are FINAL — RACE_BASE_STATS already carries what the old primary job baked in.
         hp: base.hp,
-        mp: base.mp,
+        mp: (base0.mp === 0) ? 0 : base.mp,   // 2026-11-30 THE BARBARIAN: a race with no MP (base 0) gets none from its birth sign either
         atk: base.atk,
         def: base.def,
         mdef: base.mdef || 0,
@@ -99609,7 +99609,7 @@ const HQ_CATALOGUE_ALL = {
     wp_basketball_hoop: { file: 'world/props/meshy/weapons/basketball_hoop.glb', base: 'asset', h: 3.85, foot: 0.4, block: true, group: 'Meshy props · Weapons' },   // a street hoop on a pole, backboard and net, the rim on +Z (the Point Guard's Slam Dunk, Alley-Oop, Buzzer Beater; THE FIGHTERS' SPELL POLISH, 11-28)
     wp_gladius: { file: 'world/props/meshy/weapons/gladius.glb', base: 'asset', span: 0.7, foot: 0, group: 'Meshy props · Weapons' },   // the Gladiator's short sword
     wp_excalibur: { file: 'world/props/meshy/weapons/excalibur.glb', base: 'asset', span: 1.15, foot: 0, group: 'Meshy props · Weapons' },   // King Arthur's
-    wp_greatsword: { file: 'world/props/meshy/weapons/greatsword.glb', base: 'asset', span: 1.45, foot: 0, group: 'Meshy props · Weapons' },   // the Barbarian's bronze greatsword (2026-11-30 THE BARBARIAN + THE AMAZON)
+    wp_greatsword: { file: 'world/props/meshy/weapons/greatsword.glb', base: 'asset', h: 1.45, foot: 0, group: 'Meshy props · Weapons' },   // the Barbarian's bronze greatsword (2026-11-30 THE BARBARIAN + THE AMAZON)
     wp_amazon_spear: { file: 'world/props/meshy/weapons/amazon_spear.glb', base: 'asset', span: 2.0, foot: 0, group: 'Meshy props · Weapons' },   // the Amazon's spear (2026-11-30 THE BARBARIAN + THE AMAZON)
     wp_amazon_shield: { file: 'world/props/meshy/weapons/amazon_shield.glb', base: 'asset', span: 0.7, foot: 0, group: 'Meshy props · Weapons' },   // the Amazon's round bronze shield (2026-11-30 THE BARBARIAN + THE AMAZON)
     fl_lotus: { file: 'world/nature/flora/meshy/lotus.glb', base: 'asset', h: 0.5, foot: 0, group: 'Meshy flora · plants' },   // flower on two pads; Meshy gave it a stem under the pads: sink it ~0.2 m into the water; 0.69 x 0.50 x 0.47 m (w x h x d)
