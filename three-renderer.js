@@ -87448,7 +87448,12 @@ const ThreeRenderer = (function () {
                 ROADS.push({ side: side, at: at, w: w, len: 150, bands: [{ a: -w / 2, b: w / 2, key: key0, tint: (PS.floorColor != null) ? PS.floorColor : null }], key2: (!PS.floor && far && far !== key0) ? far : null, foot: true, lap: (under !== key0) ? 3.6 : 0, _auto: true });
             });
         } catch (eAR) { console.warn('[HQ] the paths past the line failed', eAR); }
-        var roadPt = function (q, dd, off) { var a = +q.at + off; return q.side === 'w' ? [R.x0 - dd, a] : q.side === 'e' ? [R.x1 + dd, a] : q.side === 'n' ? [a, R.z0 - dd] : [a, R.z1 + dd]; };
+        /* THE PATH BENDS AWAY (2026-11-30, mondo: "make the trail fade off or go around a bend or something, not straight up the mountain like that"):
+           a trail of THE PATH RUNS ON TOO whose land past the line climbs (or drops) bends aside toward the lower side (`_bendS` m, eased in from 10 m
+           out over 70 m) and narrows to nothing where it has climbed 3.5 m (`_cut`), so it fades off round the hill instead of a strip up the face */
+        var bendOf = function (q, dd) { if (!q._bendS) return 0; var tb = (dd - 10) / 70; tb = tb < 0 ? 0 : tb > 1 ? 1 : tb; return q._bendS * tb * tb * (3 - 2 * tb); };
+        var tapOf = function (q, dd) { if (!(q._cut > 0)) return 1; var tt = (q._cut - dd) / 22; return tt >= 1 ? 1 : tt <= 0 ? 0 : tt * tt * (3 - 2 * tt); };
+        var roadPt = function (q, dd, off) { if (q._auto && (q._bendS || q._cut)) off = off * tapOf(q, dd) + bendOf(q, dd); var a = +q.at + off; return q.side === 'w' ? [R.x0 - dd, a] : q.side === 'e' ? [R.x1 + dd, a] : q.side === 'n' ? [a, R.z0 - dd] : [a, R.z1 + dd]; };
         ROADS.forEach(function (q, qi) {
             try {
                 var w = +q.w || 7, len = Math.min(+q.len || F.reach, F.reach), stepR = 5, n = Math.max(2, Math.round(len / stepR)), hw = w / 2;
@@ -87460,7 +87465,15 @@ const ThreeRenderer = (function () {
                    strip with a row every 5 m lay under it until the second row, a gap of bare land between the gate and the path. `lap`: the room's own path
                    stops a square short of its line, the strip starts on the room's last square) */
                 if (q._auto) { DS = [-0.6, 0.6, 1.2, 2.5, 4, 6, 8.5, 11.5, 15]; if (q.lap > 0) DS.unshift(-q.lap, -q.lap / 2); while (DS[DS.length - 1] + stepR < len) DS.push(DS[DS.length - 1] + stepR); DS.push(len); n = DS.length - 1; }
+                if (q._auto) { try {   /* THE PATH BENDS AWAY: does the land ahead climb or drop? then bend to the lower side */
+                    q._bendS = 0; q._cut = 0; var mid0 = (A0 + B0) / 2, c00 = roadPt(q, 0, mid0), g00 = F.at(c00[0], c00[1]), h00 = (g00.eH || g00.y || 0), rise = 0;
+                    [30, 60, 90].forEach(function (dp) { var cp = roadPt(q, dp, mid0), gp = F.at(cp[0], cp[1]); rise = Math.max(rise, Math.abs(gp.y - h00)); });
+                    if (rise > 3) { var cl = roadPt(q, 45, mid0 - 24), cr = roadPt(q, 45, mid0 + 24), yl = F.at(cl[0], cl[1]).y, yr = F.at(cr[0], cr[1]).y;
+                        q._bendS = (Math.abs(yl - h00) <= Math.abs(yr - h00) ? -1 : 1) * 22; }
+                } catch (eB) { q._bendS = 0; } }
                 for (var k = 0; k <= n; k++) { var dd = dOf(k), yk = -1e9; for (var sI = 0; sI <= 4; sI++) { var c0 = roadPt(q, dd, A0 + (B0 - A0) * sI / 4), qc0 = F.at(c0[0], c0[1]); yk = Math.max(yk, (DS && dd <= 0) ? (qc0.eH || 0) : (fromR < 0 && dd < 0) ? Math.max(qc0.y, qc0.eH || 0) : qc0.y); }   /* (a row inside the room's line lies on the room's own ground) */ ys.push(yk); }
+                /* THE PATH BENDS AWAY: it fades off where it has climbed (or dropped) 3.5 m from the gate, at least 20 m out */
+                if (q._auto && q._bendS) { var hg = ys[0]; for (var kq = 1; kq <= n; kq++) { if (dOf(kq) > 20 && Math.abs(ys[kq] - hg) > 3.5) { if (kq < n) { n = kq; ys.length = n + 1; len = dOf(n); if (DS) DS.length = n + 1; } q._cut = len; break; } } if (!q._cut) q._cut = len; }
                 /* NO ROAD INTO THE SEA: a seam's road ends where the land past the line turns to coast (the rule: never water across a road) */
                 if (q.seam) { for (var kc2 = 1; kc2 <= n; kc2++) { var pc2 = roadPt(q, dOf(kc2), (A0 + B0) / 2), Pc2 = F.at(pc2[0], pc2[1]); if ((Pc2.W.coast || 0) > 0.35) { n = kc2 - 1; break; } } if (n < 2) return; len = len * n / (ys.length - 1); ys.length = n + 1; }
                 for (var sm2 = 0; sm2 < 3; sm2++) for (var k2 = 1; k2 < n; k2++) ys[k2] = Math.max(ys[k2], (ys[k2 - 1] + ys[k2 + 1]) / 2);   // no dip between two crests: the road bridges it on its bank

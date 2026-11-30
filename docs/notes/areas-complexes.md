@@ -16355,3 +16355,9 @@ the Shaman allied with the Barbarian, Witch + Warlock owe demons: his own line).
 **The quest:** Story planner, chapter 2 (The Missing Princess, whose route to Agartha passes Hollow Earth: a suggestion), side quest
 `q_hyperbolea` "The Land the Flood Missed", 11 steps from the plan, status draft; its notes list the five things it never explains.
 **Fixed 11-30:** the Skull Crag's letter is R (was K, The Cavern's letter in this zone's map: the map and the planner named the Crag "The Cavern"). Plan, room, `districts/R.js` and the `@R:` resident rows all say R.
+
+### THE PATH BENDS AWAY (2026-11-30, mondo: "make the trail fade off or go around a bend or something, not straight up the mountain like that")
+THE PATH RUNS ON TOO drew the Forest's trail toward Hyperbolea 150 m straight up the mountain past its south line, a strip that read as a pillar.
+three-renderer.js (the edge roads, `bendOf` / `tapOf` beside `roadPt`): a trail of THE PATH RUNS ON TOO (`_auto`) whose land 30-90 m out climbs or
+drops over 3 m bends aside toward the lower side (22 m, eased in from 10 m out over 70 m) and ends where it has climbed or dropped 3.5 m from
+the gate (at least 20 m out), narrowing to nothing over its last 22 m. Flat trails are untouched. Every room's trail into a hill gets it.
