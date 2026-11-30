@@ -15570,6 +15570,25 @@ overlooks; switchbacks with guard rails and retaining walls (the roads here go s
 gated houses, stilt boxes and Spanish villas along the canyon roads (there are six houses); a castle hotel; a canyon store; a quarry cave tunnel; a
 reservoir walk with the sign in the water; skinny palms, cypress and eucalyptus rows; hikers and riders (nobody lives here yet); a billboard or two.
 
+### THE SPREAD'S TRAFFIC LIGHTS (2026-11-30, thread "Add traffic lights at city intersections")
+mondo 11-30: "there need to be traffic lights placed appropriately at intersections now that we expanded the roads/highway". The spread had made
+sixteen junctions and carried over only the compact city's five signals. `docs/disaster-city/spread.js` section 10b writes the new ones (the prop is
+the city's own `street_signal`, nothing new):
+- THE RULE: lights where two through roads cross. NONE on the raised highway or its slip ramps, none where a two-lane scenic road (the Woodland
+  Parkway, Desert View Drive, the Hills' foot road) meets a street, none on a lane.
+- NORTH AVENUE (z -63): the West Avenue (x -203), the two frontage roads (-171.5, -108.5, one clock), Bluff Drive (80.5), the Entertainment avenue
+  (133), the Coast Road (259, a T). SOUTH AVENUE (z 147): the gym lane (-196), the frontage roads, Bluff Drive, the Coast Road (a T).
+  THE CROSS STREET (z 105): the two frontage roads (the South Avenue's clock, 42 m away) and Bluff Drive.
+  THE HIGHWAY'S TWO ENDS at grade: the south street (z 315, eight masts: highway, both frontage roads, the street) and Civic Street (z -189, a T, five).
+- 67 masts. Every pole stands 0.9 m in from the kerb on the corner to its driver's right, on pavement or verge (the tool warns otherwise); a spread
+  lamp on a pole's spot goes (13 did); a district lamp, prop or bus sign near one is a warning (none).
+- THE WIDE JUNCTION (three-renderer.js `_hqBuildSignals` / `_hqRouteMarks`): a signal row may carry `masts` [[dx, dz, arm]] (each pole's foot off the
+  junction's middle, on its own ground), `reach` [across x, across z] (an avenue's cars run 10.5 m off the junction's middle) and `back`
+  [north-south, east-west]. One pass of a route makes one stop line. A row without them is a 14 m junction as before.
+- Not done, on purpose: Desert View Drive and the parkway have no lights; the highway's cars turn round short of Civic Street, so its north masts
+  only hold Civic Street's and the frontage roads' cars. `playtest_city.js --onlyglb=<regex>` loads only the named models (the whole city with every
+  model runs the cloud browser out of memory): `--onlyglb='street_signal|lamp'` shows the masts.
+
 ### THE WORLD MAP ROUND THE BIGGER CITY (2026-11-27, after ONE BEACH, ONE ROOM)
 The city's room is 22 x 18 plots at world -1,-3 (the plan drew 12 x 12 at 0,0, the Hills over it, the Beach beside it). With the Harbour inside the city
 the Beach room's clash is gone; what is left is 8 plots: the Valley Road's last column (-1,4 and -1,5, under the Woodland Parkway) and the Badlands
