@@ -15765,6 +15765,47 @@ leading down to the metro if i cant actually physically walk down them in the ga
   door: the well is on the plot's squares 2..3, 2, mouth east, the `metro` door in the mouth, the rails on the well's lines.
 - Six stair heads: `metro` (Civic), `metro_hero`, `metro_hero_east`, `metro_bayside`, `metro_industrial`, `metro_sports`.
 
+## DISASTER CITY, THE CLEAR WALK (2026-11-30, thread "Fix cramped sidewalk props in the city")
+mondo, on the canal quay by the mall's Canal Doors: "This little walkway/sidewalk outside the mall is too thin to have a bench just randomly placed
+in the middle, this is the lazy and bad placement and layout we are trying to fix. Fix this and any other similar issues with the sidewalks."
+
+THE RULE (how a real street is laid out): a walk keeps a WALKING LINE clear, and street furniture stands in one of two bands:
+- the FRONTAGE band, against the wall / fence / hedge on the walk's inner side (a bench sits with its back on it, looking out);
+- the KERB band, along the road's edge (bins, hydrants, urns, racks; a bench there has its back to the traffic).
+A piece is wrong when it is MID (off both edges of a walk under 9 m wide) or a PINCH (the side people pass on is under 1.5 m). A walk too thin to
+keep 1.2 m beside a piece gets none. A plaza, a yard or a beach (9 m and more) is open ground: a thing may stand free there.
+
+WHAT IS BUILT
+- `docs/disaster-city/sidewalk-pass.js` = the measure and the mover. For every outdoor prop: rays ACROSS the walk over the ground the walker really
+  walks (data.js hqTerrainFeet; an edge = a wall, an arch part, a fence, a hedge, a mass, a bank up, a drop, water, a road, a standing prop; a tree,
+  a lamp and a pole are walked round and are no edge). The verdict is `judge`; `place` slides the piece along its walk (up to 10 m) to the nearest
+  band spot that passes the same verdict, on flat ground, clear of every doorway, tree, lamp and prop, OFF its battle square's middle (decor, mondo
+  11-13). A bench is turned to lie ALONG the walk, front to the open side. It moves rows, never drops one.
+- It moves only free-standing street furniture (`MOVES`: benches, bins, urns, racks, lobster traps, carts, barrels, crates, boxes, door pots,
+  hydrants). REPORTED, never moved: a thing that blocks a square (planter, dumpster: both are also a plot edge's barrier line), a wall thing, a car,
+  a landmark, the cordon (cones, barricades, sandbags), a set (a table with its chairs; the rubbish by a dumpster). A gap in a row of things
+  (prop | prop) is no walk.
+- The city bake runs it LAST OF ALL, on the finished room (after every district's `last` hook, the spread, the Hills pass and the harbour): the room
+  is compiled headless once more for it, which adds about two minutes to `node bake-disaster-city.js` (four in all). `DC_NO_WALK=1` = without it,
+  `DC_WALK_LOG=1` prints every move; the tally is `clearWalk` in the tool's last line, and a piece with no band spot in reach is printed
+  ("THE CLEAR WALK: ... left"). spread.js `apply` returns `write()` for this (the room's text, written again after the moves).
+- `node find-cramped.js` = THE WALKWAY CHECK: the same measure on the finished room, moving nothing (`--all` = the reported kinds too,
+  `--near x,z[,r]`). Run it after dressing a street, a quay or an alley.
+- FIRST RUN: 88 pieces moved (benches, door pots, barrels, crates, bins, carts, urns, racks), 10 left (a bench beside a stair or on a Hills ledge,
+  barrels in a yard nook: no band within 10 m).
+
+THE MALL'S CANAL QUAY (districts/B.js mallShell, THE CLEAR QUAY): the quay is ONE square wide (3.5 m). The mover of 11-20 stood everything the
+mall's box displaced on its middle line: three iron benches 1.5 m off the wall (one in front of the Canal Doors' glass), a vending machine, a
+palm, four cones on one spot, two cafe tables, and the INSIDES of the two office buildings the mall replaced (4 double desks with chairs and
+monitors, 3 filing cabinets, a water cooler, an office plant). Now: the insides of buildings that are gone go with them (23 rows; office
+furniture has no place on a street); everything else stands in the frontage band, back on the mall's wall, packed along it clear of the two
+glass hall ends; the quay's benches are at squares 1.5 / 10 / 18.5 (between the hall ends), 0.55 m off the wall, facing the canal; the palm got
+the sea front's planter. The walking line beside the water is 2.3 m and more.
+
+RULES FOR A DISTRICT FILE (so the pass has nothing to do): on a walk one square wide, a bench goes 0.5 m off the wall (its middle), never on the
+square's middle line and never in front of a door or a glass hall end; nothing that blocks goes on a one-square walk at all; a row along a kerb
+stands within 1 m of the road's edge.
+
 ## THE LONG LEGS — no post ends in the air (2026-11-30, mondo: "some pole floating in the air", the lantern lane by the Arcade, Entertainment)
 - CAUSE: an `arch` row stands at ONE height (its building's base, or the ground under its origin). The lantern lane was one row 30 m long at the height of its west end; the walk under it drops 1.75 m on the way to the Arcade's door, so every post past the drop ended 1.75 m up. The same class as THE GROUNDED FENCES and THE SLANTED MEDIANS: one long thing, one height.
 - THE LANE (`docs/disaster-city/districts/E.js`): now a row a bay of posts (`dc:E-lane-<w|e>-b<k>:arch`), a row a gate (`-g<i>`), a row a blade sign (`-s<i>`, its origin under its own post). Each stands on the ground under itself; the lanterns always did (a prop each).
