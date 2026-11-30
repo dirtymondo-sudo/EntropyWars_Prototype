@@ -9028,7 +9028,7 @@ const ThreeRenderer = (function () {
            sheet's own (screen) values — the game's materials read a sheet that way, so a tuft's vertex colour is given the same way
            and takes the same light as the ground beside it; lit = a trim on that. A tuft's foot is rootK of it, its belly the
            ground's own, its top coolK / warmK (the two tones the slow patches drift between) */
-        sheets: { calm_grass: [0.252, 0.313, 0.163], calm_rockygrass: [0.270, 0.315, 0.200], calm_purplegrass: [0.324, 0.195, 0.513], calm_darkgrass: [0.213, 0.240, 0.162],
+        sheets: { calm_grass: [0.252, 0.313, 0.163], calm_rockygrass: [0.270, 0.315, 0.200], calm_purplegrass: [0.324, 0.195, 0.513], calm_darkgrass: [0.213, 0.240, 0.162], calm_redgrass: [0.459, 0.231, 0.161],
                   grass: [0.302, 0.307, 0.197], grass_dark_fantasy: [0.302, 0.307, 0.197], grass_2: [0.261, 0.519, 0.163], grass_3: [0.352, 0.673, 0.061], grass_4: [0.303, 0.276, 0.163], grass_rocky: [0.434, 0.533, 0.234], purple_grass: [0.462, 0.286, 0.557] },
         lit: 1.0, rootK: 1.0 /* (11-27, mondo: "the bottom portion of the grass blades blend/tint towards the color of whatever ground it is on": the foot IS the sheet's colour now, 0.70 before) */, coolK: [1.08, 1.34, 1.28], warmK: [1.42, 1.44, 1.04],
         patchM: 1.8,        // patch size, squares
