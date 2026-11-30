@@ -1310,3 +1310,35 @@ Measured (cloud WebGPU on SwiftShader, same fight, the 20 s after the strike): l
 93 -> 0, groups resting 0. What is left is first-time only: the units' own looks, name plates, a few shadow looks of pieces first seen by the lamp.
 NOT seen on his Mac. Not touched: the lamp's shadow triangles (2.87M in his F3), a fight begun while the room is still streaming in.
 Drawing only, each viewer's own: nothing relayed (RULE #2).
+
+## THE FIGHT START, SECOND PASS: THE CUT WORN WHERE IT FALLS + THE STILL TORCH IN THE FIGHT + THE WIND AT THE LAMP + THE PASS KNOWN FROM THE FIRST FRAME + THE SECOND WARM (2026-11-30, same thread, "the freeze gone everywhere")
+All in three-renderer.js. Probe as above; `ThreeRenderer.hq.dev.cut()`, `.heroShadow()` (now names the `mover` that keeps the lamp drawing), `.ctxLog()`
+(the first 24 pass contexts three made: target / context id / call depth, when, who asked).
+- THE CUT IS WORN WHERE IT FALLS (`_cutProgOk`, `_cutProgIn`, `_cutProgWalk`): Disaster City does not wear the cut from its build (a discard in every
+  look of 40,000 pieces is a GPU cost nobody can measure off his Mac), so a fight under a deck went the old way: every look of the CITY given planes and
+  built again at the start and the end, and every recording made again each time the cut's height moved. Now only the pieces whose world box stands over
+  the board's box (and reaches 1 m over its floor) take the SHARED planes (`_EW_CUT_PL`), and keep them: at rest outside a fight, a second fight there
+  builds nothing, the height moves five shared numbers. A piece that lands over the board in the fight is dressed off THE FRONT DESK. Left: the FIRST
+  fight under a given deck still builds the looks over its board once. Old rule: `EW_CUT_NO_WEAR`.
+- THE STILL TORCH IN THE FIGHT (`_fwTorchHolds`, `_hqHeroGate(H, now, X)`): his F3 "lamp 6 side renders, 380 calls, 2.87M tris" a frame. THE STILL TORCH
+  held the hero lamp's six-sided map only in the walk; a fight let go and every shadow pulse redrew all six sides. In a walked-room fight the same check
+  runs in the fight's frame (after its matrix walks, the fight's camera, the fight's own pieces in the caster list): held when nothing in reach changed,
+  only the sides a unit moves in otherwise. A copied-room fight is as before. Old rule: `EW_FW_LAMP_PULSE`.
+- THE WIND AT THE LAMP (`_heroWindMat`, `_heroVertOut`, `HERO_WIND_MS` 100): in the Haunted House the hall candles NEVER held, walk or fight: the garden's
+  merged hedge batch (a wind look, a plot wide) has a box that touches the candles' reach, and any live look in reach meant "redraw every frame". A piece
+  the wind sways now counts only when one of its own vertices is within the reach (+ 0.5 m; read once a lamp place and piece), and then the map follows
+  it 10 times a second. Old rule: `EW_HERO_WIND_EVERY_FRAME`.
+- THE PASS IS KNOWN FROM THE FIRST FRAME OF THE PAGE (`_ewCtxHook`) + THE SECOND WARM (`_hqRewarmTick`): found with `ctxLog()`: the card's warm-up builds a
+  room's looks for the pass its frames draw in (the chain's scene pass, call depth 7 here), learned from a real frame through a note on three's context
+  table. The note was hung at the page's FIRST warm-up and no room frame is drawn under a load card, so the first room after every page load waited 4 s,
+  then compiled everything at call depth 0, a pass no frame draws in: nothing it built was used, and a fight seconds after a reload built every piece the
+  walk had not looked at (his case: new build, reload, straight into a fight). Waiting longer under the card does not help (tried: no frame comes). Now the
+  note is hung by the first frame the page draws (the menu's, same chain), and when a warm-up still did not know its pass (`W.sig` ends `/-`) the room is
+  warmed once more after the card, in the part warm-up's budget a frame. Off: `EW_NO_REWARM`. A probe that boots straight into a room has no menu frame:
+  it always takes the second warm (in the cloud at 1 FPS it needs about 50 s; give the fight `--sleep=70000`).
+- Cloud numbers cannot show the lamp's hold (at 1 FPS every body "moves" between two frames). NOT seen on his Mac. Drawing only: nothing relayed (RULE #2).
+- Measured (cloud WebGPU, the Haunted House, fight held back with `--merge=75000` until the second warm was done): the fight's 20 s build 23 looks and
+  10 pipelines (first pass alone, clean run: 138 / 25; before both: 228 / 115), every one a unit's, a name plate's or a fade's first time.
+- The deck cut worn where it falls was seen in the Haunted House with `--flags=EW_CUT_WEAR_ONLY_COVERED` (dev: an open house of floors takes the city's
+  path): 748 looks over the board dressed once, the picture the same as the worn cut's (/mnt/project-files/fight-freeze-20261130/pass2_*). The fully
+  loaded city crashes the cloud browser; a fight struck while the city still loads is a COPIED room and keeps the old cut (1,611 looks dressed).

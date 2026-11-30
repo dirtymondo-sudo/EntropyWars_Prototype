@@ -55967,13 +55967,27 @@ const ThreeRenderer = (function () {
        compared the warm's own string, which carries the context, with the rig's alone, never equal, and warmed the room 8 times) */
     function _hqWarmSig(H, ctxW) { if (ctxW === undefined) ctxW = _ewWarmCtx(H); return _ewRigSig() + '/' + (ctxW ? ctxW.context.id : '-'); }
     /* the walk's scene-pass draw as a real build of it was made (THE SHADER CACHE's note): its render context, for the warm-up */
+    /* THE PASS IS KNOWN FROM THE FIRST FRAME OF THE PAGE (2026-11-30). The warm-up builds a room's looks for the pass its frames draw
+       in (the chain's scene pass, several calls deep), which it learns from a real frame through this note on three's context table.
+       The note was first hung at the FIRST warm-up of the page, and no frame of a room is drawn under its load card: so the first
+       room after every page load never learned its pass, waited 4 s, and compiled the whole room for a pass no frame draws in.
+       Everything the walk had not looked at yet was then built at first sight, most of it when a fight's wide camera showed the room
+       (the fight seconds after a reload). The note is hung by the first frame the page draws (the menu's), which goes through the same
+       chain: the first room's warm-up knows its pass. */
+    function _ewCtxHook() {
+        var r = renderer, RC = r && r.isWebGPURenderer ? r._renderContexts : null;
+        if (!RC || RC._ew_by) return;
+            var g0 = RC.get; RC._ew_by = new Map();
+            RC._ew_seen = {}; RC._ew_log = [];
+            RC.get = function (rt, mrt, cd) { var c = g0.apply(this, arguments);
+                if (rt) { var sk = (rt.texture ? rt.texture.id : 0) + '/' + c.id + '/' + cd; if (!this._ew_seen[sk] && this._ew_log.length < 24) { this._ew_seen[sk] = 1; var stk = ''; try { stk = String(new Error().stack).split('\n').slice(2, 9).map(function (l) { return l.trim().replace(/^at /, '').split(' (')[0]; }).join(' < '); } catch (e) {} this._ew_log.push('rt' + sk + ' mrt ' + (mrt ? (mrt.id || 'y') : '-') + ' @' + Math.round(performance.now() / 100) / 10 + ' ' + stk); } }
+                if (cd != null && cd >= 0 && rt) this._ew_by.set(rt, c); return c; };
+    }
     function _ewWarmCtx(H) {
         if (typeof window !== 'undefined' && window.EW_WARM_OWN_CTX) return null;
         var r = renderer, RC = r && r.isWebGPURenderer ? r._renderContexts : null;
         if (!RC || !H || !H.scene || !H.camera || !r._renderLists) return null;
-        if (!RC._ew_by) {   // every context a real render asked for, by its target (a clear's, call depth -1, is not a draw's)
-            var g0 = RC.get; RC._ew_by = new Map();
-            RC.get = function (rt, mrt, cd) { var c = g0.apply(this, arguments); if (cd != null && cd >= 0 && rt) this._ew_by.set(rt, c); return c; };
+        if (!RC._ew_by) { _ewCtxHook();
             return null;   // known from the next real frame on
         }
         var wt = (ThreePost && ThreePost.warmTarget) ? ThreePost.warmTarget() : null;
@@ -56148,7 +56162,7 @@ const ThreeRenderer = (function () {
     function _ewWhyOf(ro) {
         var o = ro && ro.object, m = ro && ro.material; if (!o || !m) return '';
         var mk = 0, dk = 0; try { mk = ro.getMaterialCacheKey(); dk = ro.getDynamicCacheKey(); } catch (e) {}
-        var now = { mu: m.uuid, mt: m.type, mf: _ewWhyMat(m), mk: mk, dk: dk, li: _ewWhyLi(ro), sc: _ewWhyScene(ro), ctx: ro.context ? ro.context.id : -1, ln: ro.lightsNode ? ro.lightsNode.id : -1, sig: _ewRigSig(), rs: !!o.receiveShadow, geo: o.geometry ? o.geometry.id : -1 };
+        var now = { mu: m.uuid, mt: m.type, mf: _ewWhyMat(m), mk: mk, dk: dk, li: _ewWhyLi(ro), sc: _ewWhyScene(ro), ctx: ro.context ? ro.context.id : -1, ln: ro.lightsNode ? ro.lightsNode.id : -1, sig: _ewRigSig(), rs: !!o.receiveShadow, geo: o.geometry ? o.geometry.id : -1, cam: ro.camera ? ro.camera.id + '/L' + ro.camera.layers.mask + '/rt' + (ro.context && ro.context.renderTarget && ro.context.renderTarget.texture ? ro.context.renderTarget.texture.id : 's') : '' };
         var C = ro.context, cs = '';   // the piece in this KIND of pass (its target's formats, samples, faces): a pass whose target was made again is "pass"
         if (C) { var tx = C.textures || []; for (var ti = 0; ti < tx.length; ti++) cs += (tx[ti] && tx[ti].format) + '.'; cs += '/' + (C.sampleCount | 0) + (C.depth ? 'd' : '') + (C.stencil ? 's' : '') + (C.activeCubeFace | 0) + (ro.scene && ro.scene.overrideMaterial ? 'o' : ''); }
         var k = o.id + (m.isShadowPassMaterial ? 's' : '') + '|' + cs, was = _ewWhy.by.get(k), why;
@@ -56159,6 +56173,7 @@ const ThreeRenderer = (function () {
             else if (was.ln !== now.ln) w.push('light node');
             if (was.sc !== now.sc) w.push('scene: ' + _ewWhySceneDiff(was.sc, now.sc));
             if (was.ctx !== now.ctx) w.push('pass');
+            if (was.ctx !== now.ctx && typeof window !== 'undefined' && window.EW_BUILD_COUNT && window.EW_BUILD_COUNT !== true) { var pl = window.EW_WHY_PASS || (window.EW_WHY_PASS = []); if (pl.length < 40) pl.push(Math.round((performance.now() - was.at) / 100) / 10 + 's old, ctx ' + was.ctx + '>' + now.ctx + ', at ' + Math.round(performance.now() / 100) / 10 + ', ' + (o.name || o.type) + (function () { try { var c = ro.context, t = c && c.renderTarget, cam = ro.camera; return ' | rt ' + (t ? (t.name || '') + ' ' + t.width + 'x' + t.height + ' id' + (t.texture && t.texture.id) + ' n' + (t.textures ? t.textures.length : 1) : 'screen') + ' samples ' + (c && c.sampleCount) + ' cam ' + (cam ? (cam.name || cam.type) + ' L' + cam.layers.mask + ' id' + cam.id : '?') + ' scene ' + (ro.scene ? (ro.scene.name || ro.scene.id) : '?') + ' mat ' + (m.name || m.type) + ' oL' + o.layers.mask + ' wasCam ' + was.cam; } catch (e) { return ' ?'; } })()); }
             if (was.rs !== now.rs) w.push('receive shadow');
             if (was.geo !== now.geo) w.push('geometry');
             if (was.mu !== now.mu) w.push('material swapped' + (was.mt !== now.mt ? ' ' + was.mt.replace('Material', '') + '>' + now.mt.replace('Material', '') : ''));
@@ -64891,7 +64906,7 @@ const ThreeRenderer = (function () {
                dirties it (the shadow map is light-space). See the caveat notes
                in ROADMAP §4 — GLB idle anims, day/night easing, turret arms,
                flying bob, tower cubes and fog fades all count as motion. */
-            if (_hq && _hq.heroLit && _hq.heroLit._ew_gate) _hqHeroRelease(_hq.heroLit);   // THE STILL TORCH is the walk's: a fight in the room pulses the torch map as it always did
+            if (_hq && _hq.heroLit && _hq.heroLit._ew_gate && !_fwTorchHolds()) _hqHeroRelease(_hq.heroLit);   // THE STILL TORCH is the walk's: a fight in a COPIED room pulses the torch map as it always did
             if (renderer.shadowMap && renderer.shadowMap.enabled) {
                 /* THE STATIC SHADOW (SEAMLESS_FIELD_PLAN §8.3 step 6, 2026-09-22): under a true-ground field the depth pass
                    draws the whole handed-over room, so it refreshes on a LANDING / a piece change / a terrain edit
@@ -64938,6 +64953,8 @@ const ThreeRenderer = (function () {
                     if (_fw !== null) { try { _fwCull(cam); } catch (eFc) {} }   // THE FIGHT IN THE WALKED ROOM: the walk's chunks, culled by the fight's camera
                     if (mwB) { var _mwSp = _lensIn('matrix walk'); try { _hqStillSceneWalk(scene); } finally { _lensOut(_mwSp); } scene.matrixWorldAutoUpdate = false; }
                     if (_fw !== null && _fw.on) { try { _fwWalk(_fw, cam); } catch (eFa) {} }   // the walk's scene's own matrices (the room hangs in it)
+                    if (_fwTorchHolds()) { try { _hqHeroGate(_fw.H, _frameNow || performance.now(), _fwTorchX(scene, cam)); } catch (eTg) { _hqHeroRelease(_fw.H.heroLit); } }   // THE STILL TORCH IN THE FIGHT
+                    if (_ewGpu && renderer._renderContexts && !renderer._renderContexts._ew_by) { try { _ewCtxHook(); } catch (eCh) {} }   // THE PASS IS KNOWN FROM THE FIRST FRAME OF THE PAGE
                     if (ThreePost && ThreePost.isReady() && !(_lens && !_lens.post)) {   // THE PERF LENS: post off = the scene straight to the screen
                         ThreePost.render(cam);
                     } else {
@@ -108136,6 +108153,36 @@ const ThreeRenderer = (function () {
         return out;
     }
     function _ewRchLoose() { return typeof window !== 'undefined' && !!window.EW_SHADOW_REACH_LOOSE; }
+    /* THE WIND AT THE LAMP (2026-11-30, the Haunted House: the hall's candles redrew their six sides every frame, walk and fight, because
+       the garden's merged hedge batch, a plot wide, has a box that touches the candles' reach). A piece the WIND sways is no free mover:
+         - it counts only when one of its own vertices stands within the lamp's reach (+ the sway's pad); read once a lamp place and
+           piece (its vertices, in the world), kept until either changes;
+         - when it does stand in reach the map follows it HERO_WIND_MS apart (10 a second: a leaf's sway moves its shadow by less
+           than that shows), not every frame; a body that moves between two of those redraws only its own sides, as before.
+       Old rule: window.EW_HERO_WIND_EVERY_FRAME = true. */
+    var HERO_WIND_MS = 100;
+    function _heroWindOff() { return typeof window !== 'undefined' && !!window.EW_HERO_WIND_EVERY_FRAME; }
+    function _heroWindMat(m) {
+        if (Array.isArray(m)) { for (var i = 0; i < m.length; i++) if (_heroLiveMat(m[i]) && !_heroWindMat(m[i])) return false; return true; }
+        return !!m && !m.isShaderMaterial && !m.positionNode && (!!m._ew_wind || !!(m._ewNode && m._ewNode.k === 'wind')) && (!m._ewNode || m._ewNode.k === 'wind');
+    }
+    function _heroVertOut(o, x, y, z, far) {
+        var g = o.geometry, pa = g && g.attributes && g.attributes.position; if (!pa || !pa.array || pa.isInterleavedBufferAttribute) return false;
+        var k = _ewRchSum(o.matrixWorld.elements), C = o._ew_rchV, pv = pa.version | 0;
+        if (C && C.g === g && C.pv === pv && C.n === pa.count && C.k === k && C.x === x && C.y === y && C.z === z && C.far === far) return C.out;
+        if (C && C.stuck && C.g === g) return false;   // a lamp or a piece that keeps moving: never read vertex by vertex again (it counts as in reach)
+        var miss = (C && C.g === g) ? (C.miss | 0) + 1 : 0;
+        if (miss > 4) { o._ew_rchV = { g: g, stuck: true }; return false; }
+        var e = o.matrixWorld.elements, A = pa.array, n = pa.count, lim = far + _RCH_PAD_M * _hqUnits(), l2 = lim * lim, out = true;
+        if (pa.itemSize !== 3 || pa.normalized) return false;
+        for (var i = 0, j = 0; i < n; i++, j += 3) {
+            var px = A[j], py = A[j + 1], pz = A[j + 2];
+            var dx = e[0] * px + e[4] * py + e[8] * pz + e[12] - x, dy = e[1] * px + e[5] * py + e[9] * pz + e[13] - y, dz = e[2] * px + e[6] * py + e[10] * pz + e[14] - z;
+            if (dx * dx + dy * dy + dz * dz <= l2) { out = false; break; }
+        }
+        o._ew_rchV = { g: g, pv: pv, n: n, k: k, x: x, y: y, z: z, far: far, out: out, miss: miss };
+        return out;
+    }
     function _heroLiveMat(m) {
         if (Array.isArray(m)) { for (var i = 0; i < m.length; i++) if (_heroLiveMat(m[i])) return true; return false; }
         if (!m) return false;
@@ -108256,11 +108303,12 @@ const ThreeRenderer = (function () {
         if (L._ew_heroHold) L._ew_heroHold = false;
         if (L.shadow && L.shadow.autoUpdate === false && L._ew_heroAuto) { L.shadow.autoUpdate = true; L._ew_heroAuto = false; }
     }
-    function _hqHeroGate(H, now) {
+    function _hqHeroGate(H, now, X) {
         var L = H.heroLit, ST = _heroStat;
         if (!L || !L.isLight || !L.shadow) return;
         if (!L.castShadow || !L.visible || window.EW_HERO_SHADOW_EVERY_FRAME || !H.ready) { _hqHeroRelease(L); return; }
-        if (typeof _fieldGroundLive === 'function' && _fieldGroundLive()) { _hqHeroRelease(L); return; }   // a fight stands in the room: its own gate pulses
+        if (!X && typeof _fieldGroundLive === 'function' && _fieldGroundLive()) { _hqHeroRelease(L); return; }   // a fight stands in the room: its own gate pulses (X = THE STILL TORCH IN THE FIGHT)
+        var XS = X ? X.scene : null;
         for (var up = L; up && up !== H.scene; up = up.parent) {}
         if (!up) { _hqHeroRelease(L); return; }   // the light is not in the walk's scene this frame
         var G = L._ew_gate || (L._ew_gate = { list: null, listAt: -1e9, sig: 0, since: now, drawnAt: -1e9 });
@@ -108269,9 +108317,9 @@ const ThreeRenderer = (function () {
            shadow of it is on screen. Its map is held (never read: nothing it lights is drawn) and redrawn on the first
            frame the sphere is back in view. A lamp with no reach (distance 0) is never held this way.
            Off: window.EW_HERO_SHADOW_UNSEEN = true. */
-        if (L.isPointLight && L.distance > 0 && H.camera && !window.EW_HERO_SHADOW_UNSEEN) {
+        if (L.isPointLight && L.distance > 0 && (X ? X.cam : H.camera) && !window.EW_HERO_SHADOW_UNSEEN) {
             if (!_heroFr) { _heroFr = new THREE.Frustum(); _heroFrM = new THREE.Matrix4(); _heroFrS = new THREE.Sphere(); }
-            var hc = H.camera, le0 = L.matrixWorld.elements;
+            var hc = X ? X.cam : H.camera, le0 = L.matrixWorld.elements;
             _heroFrM.multiplyMatrices(hc.projectionMatrix, hc.matrixWorldInverse);
             _heroFr.setFromProjectionMatrix(_heroFrM, hc.coordinateSystem);
             _heroFrS.center.set(le0[12], le0[13], le0[14]); _heroFrS.radius = L.distance * 1.15;
@@ -108298,13 +108346,14 @@ const ThreeRenderer = (function () {
                 if (!g.boundingSphere) { try { g.computeBoundingSphere(); } catch (e) {} }
                 into.push(o);
             };
-            if (!G.list || hT.over || G.scn !== H.scene || now - G.listAt > HERO_LIST_FULL_MS) {
+            if (!G.list || hT.over || G.scn !== H.scene || G.xs !== XS || now - G.listAt > HERO_LIST_FULL_MS) {
                 var list = [];
                 H.scene.traverse(function (o) { hAdd(o, list); });
-                G.list = list; G.listAt = now; G.scn = H.scene; G.seen = new Set(list);
+                if (XS && XS.parent !== H.scene) XS.traverse(function (o) { hAdd(o, list); });   // the fight's own pieces (its units) cast into the lamp's map too
+                G.list = list; G.listAt = now; G.scn = H.scene; G.xs = XS; G.seen = new Set(list);
             } else if (hT.list.length) {
                 var grown = [], seenH = G.seen;
-                for (var hi = 0; hi < hT.list.length; hi++) { var hx = hT.list[hi]; if (_ewDeskUnder(hx, H.scene)) hx.traverse(function (o) { if (!seenH.has(o)) { seenH.add(o); hAdd(o, grown); } }); }
+                for (var hi = 0; hi < hT.list.length; hi++) { var hx = hT.list[hi]; if (_ewDeskUnder(hx, H.scene) || (XS && _ewDeskUnder(hx, XS))) hx.traverse(function (o) { if (!seenH.has(o)) { seenH.add(o); hAdd(o, grown); } }); }
                 if (grown.length) G.list = G.list.concat(grown);   // a new array: the near list below is read again
             }
         }
@@ -108330,7 +108379,8 @@ const ThreeRenderer = (function () {
             }
             G.near = nearL; G.nearOf = G.list; G.nearAt = now; G.nx = lx; G.ny = ly; G.nz = lz; G.nr = reach;
         }
-        var h = 2166136261 | 0, moving = false, drift = false, driftSk = false, n = 0, list2 = window.EW_HERO_NO_NEAR ? G.list : G.near, bodies = _heroBodies; bodies.length = 0;
+        G.mover = null;
+        var movW = false, h = 2166136261 | 0, moving = false, drift = false, driftSk = false, n = 0, list2 = window.EW_HERO_NO_NEAR ? G.list : G.near, bodies = _heroBodies; bodies.length = 0;
         var sidesOn = !!L.isPointLight && !_heroSidesOff(), sides = 0, sidesR = 0, moved = _heroMoved, movedR = _heroMovedR, sidePad = HERO_SIDE_PAD_M * U; moved.length = 0; movedR.length = 0;   // THE MOVING SIDES
         h = _heroMix(h, lx); h = _heroMix(h, ly); h = _heroMix(h, lz); h = _heroMix(h, reach); h = _heroMix(h, mapW);
         for (var i = 0; i < list2.length; i++) {
@@ -108345,7 +108395,7 @@ const ThreeRenderer = (function () {
             if (rad < 1e8 && dx * dx + dy * dy + dz * dz > lim * lim) continue;
             if (!o.isSkinnedMesh && !o.morphTargetInfluences && !_ewRchLoose() && (o.isInstancedMesh ? _ewRchInstOut(o, lx, ly, lz, reach) : (rad > reach * 0.25 && _ewRchBoxOut(o, lx, ly, lz, reach)))) continue;   // THE LAMP'S TIGHT REACH: its sphere touches, the piece does not
             var shown = true, q = o;
-            for (; q && q !== H.scene; q = q.parent) if (!q.visible) { shown = false; break; }
+            for (; q && q !== H.scene && q !== XS; q = q.parent) if (!q.visible) { shown = false; break; }
             if (!shown || !q) continue;
             if (o.isSkinnedMesh && o.skeleton && o.skeleton.bones && o.skeleton.bones.length) {
                 /* the body's nearest bone to the light: out of reach = not this map's; else its texel there is the measure */
@@ -108356,13 +108406,21 @@ const ThreeRenderer = (function () {
                 n++;
                 h = Math.imul(h ^ o.id, 16777619); h = Math.imul(h ^ g2.id, 16777619);
                 if (o.morphTargetInfluences) for (var mi = 0; mi < o.morphTargetInfluences.length; mi++) h = _heroMix(h, o.morphTargetInfluences[mi]);
-                if (_heroLiveMat(o.material)) { moving = true; continue; }
+                if (_heroLiveMat(o.material)) { moving = true; G.mover = o; continue; }
                 bodies.push(o);
                 if ((sidesOn || !driftSk) && _heroBodyMoved(o, HERO_TEXEL * texelPer * Math.max(nearD, nearW, 0.05 * U), fleshW)) { drift = true; driftSk = true; if (sidesOn) { sides |= _heroBodySides(o, lx, ly, lz, fleshW, sidePad); moved.push(o); } }
                 continue;
             }
+            if (rad < 1e8 && _heroLiveMat(o.material)) {
+                /* THE WIND AT THE LAMP: a piece the wind sways (not one a shader moves freely) */
+                var wOnly = _heroWindMat(o.material);
+                if (wOnly && !_heroWindOff() && _heroVertOut(o, lx, ly, lz, reach)) continue;   // its box touches the reach, none of its leaves do
+                n++; G.mover = o;
+                if (wOnly && !_heroWindOff()) movW = true; else moving = true;
+                continue;
+            }
             n++;
-            if (_heroLiveMat(o.material)) { moving = true; continue; }
+            if (_heroLiveMat(o.material)) { moving = true; G.mover = o; continue; }
             h = Math.imul(h ^ o.id, 16777619); h = Math.imul(h ^ g2.id, 16777619);
             if (o.morphTargetInfluences) for (var mj = 0; mj < o.morphTargetInfluences.length; mj++) h = _heroMix(h, o.morphTargetInfluences[mj]);
             if (rad < 1e8) {
@@ -108375,7 +108433,8 @@ const ThreeRenderer = (function () {
         }
         var changed = h !== G.sig;
         if (changed) { G.sig = h; G.since = now; }
-        var hold = !moving && !drift && !changed && (now - G.since) >= HERO_STILL_MS && (now - G.drawnAt) < HERO_REFRESH_MS;
+        var windDue = movW && (now - (G.windAt || -1e9)) >= HERO_WIND_MS;
+        var hold = !moving && !drift && !changed && !windDue && (now - G.since) >= HERO_STILL_MS && (now - G.drawnAt) < HERO_REFRESH_MS;
         /* THE SLOW PIECES (2026-11-15, Disaster City: a bedside lava lamp's wax blobs, the only movers in its reach, redrew its
            six sides every frame): when the only thing that moved is a rigid piece (no body on bones, no live material, no piece
            joined or left) the map redraws at most every HERO_RIGID_MS (10 a second). Off: window.EW_HERO_RIGID_EVERY_FRAME. */
@@ -108388,13 +108447,13 @@ const ThreeRenderer = (function () {
            beside a lava lamp the wax (inside the lamp: every side) redraws ten times a second, the breathing body's sides each frame */
         var rigidDue = sidesR !== 0 && ((now - (G.rigidAt || -1e9)) >= HERO_RIGID_MS || !!window.EW_HERO_RIGID_EVERY_FRAME);
         if (rigidDue) sides |= sidesR;
-        var part = sidesOn && !hold && drift && !moving && !changed && (now - G.since) >= HERO_STILL_MS && (now - (G.fullAt || -1e9)) < HERO_FULL_MS && sides !== 63 && sides !== 0;
+        var part = sidesOn && !hold && drift && !moving && !changed && (now - G.since) >= HERO_STILL_MS && (now - (G.fullAt || -1e9)) < HERO_FULL_MS && sides !== 63 && sides !== 0 && !windDue;
         if (!hold && pulse) {
             G.drawnAt = now;
             if (part) {   // the others' pictures are the ones the map still holds
                 for (var bm = 0; bm < moved.length; bm++) _heroBodyKeep(moved[bm]);
                 if (rigidDue) { G.rigidAt = now; for (var br = 0; br < movedR.length; br++) _heroBodyKeep(movedR[br]); }
-            } else { G.fullAt = now; G.rigidAt = now; for (var bi = 0; bi < bodies.length; bi++) _heroBodyKeep(bodies[bi]); }
+            } else { G.fullAt = now; G.rigidAt = now; G.windAt = now; for (var bi = 0; bi < bodies.length; bi++) _heroBodyKeep(bodies[bi]); }
         }
         L._ew_heroFaces = hold ? null : (part ? sides : 63);
         ST.sides = part ? sides : 63;
@@ -108407,8 +108466,18 @@ const ThreeRenderer = (function () {
         ST.frames++; if (hold) ST.held++; else ST.drawn++;
         if (moving) ST.moving++; if (changed) ST.changed++; if (drift) ST.drift++;
         ST.inReach = n; ST.casters = list2.length;
-        ST.why = slow ? 'held (slow pieces)' : hold ? 'held' : (moving ? 'a mover in reach' : (changed ? 'a piece changed' : (drift ? 'a body moved' : ((now - G.since) < HERO_STILL_MS ? 'settling' : 'refresh'))));
+        ST.why = slow ? 'held (slow pieces)' : hold ? 'held' : (moving ? 'a mover in reach' : (windDue ? 'the wind in reach' : (changed ? 'a piece changed' : (drift ? 'a body moved' : ((now - G.since) < HERO_STILL_MS ? 'settling' : 'refresh')))));
     }
+    /* THE STILL TORCH IN THE FIGHT (2026-11-30, mondo's F3 in a fight in the Haunted House: "lamp 6 side renders, 380 calls, 2.87M tris"
+       a frame, more than the whole picture): THE STILL TORCH held the lamp's six-sided map only in the walk; a fight let go of it and
+       every shadow pulse of the fight (a unit's idle breath is one) redrew all six sides of the room round the lamp. A fight in the
+       WALKED room draws the walk's own scene and the walk's own lamp, so the same check now runs in the fight's frame, after the
+       frame's matrix walks, with the fight's camera and the fight's own pieces (its units) in the caster list: nothing in the lamp's
+       reach changed = the map is held; a unit that moves in reach redraws only the sides it touches. A copied-room fight is as before.
+       Old rule: window.EW_FW_LAMP_PULSE = true. ThreeRenderer.hq.dev.heroShadow() = the counts. */
+    var _fwTorchXo = { scene: null, cam: null };
+    function _fwTorchHolds() { return _fw !== null && _fw.on && !!_fw.H && !!_fw.H.heroLit && !!_fw.H.heroLit.isLight && !(typeof window !== 'undefined' && window.EW_FW_LAMP_PULSE); }
+    function _fwTorchX(sc, cam) { _fwTorchXo.scene = sc; _fwTorchXo.cam = cam; return _fwTorchXo; }
     function _hqHeroAfterWalk() {
         var H = _hq; if (!H || !H.heroLit || !H.heroLit.isLight) return;
         /* a draw that carries no shadow pulse (a mirror's own render of the room) redraws no map: wait for the frame's own */
@@ -109260,6 +109329,7 @@ const ThreeRenderer = (function () {
         if (!_polishOff('wind', 'EW_HQ_NO_WIND')) _EW_WIND.value = now * 0.001 * (((_hqLightRules().wind || {}).speed) || 1);   // THE WIND (5.1): the foliage's shared clock (a frozen clock = still trees)
         _hqTickMotionBlur(H);   // THE THIRD PASS 6.4: the deck at speed, the long fall
         try { _cutWearTick(H); } catch (eCw) {}   // THE CUT IS WORN FROM THE DOOR: before the card's warm-up builds a look
+        try { _hqRewarmTick(H); } catch (eRw) { H.rewarmDone = true; }   // THE SECOND WARM
         if (!H.ready) _hqGateTick(H, now);
         _lt = _lensMark('tick: ripples + wind + gate', _lt);
         if (_hqPassOk(H)) { try { _hqPropChunkSweep(H, now); } catch (e) { if (!H._pcWarned) { H._pcWarned = true; console.warn('[HQ] the prop chunks failed — the props stay in one group', e); } try { _hqPropChunkHome(H); } catch (e2) {} } }   // THE PROP CHUNKS: before the instance pass reads where each copy stands
@@ -110665,6 +110735,25 @@ const ThreeRenderer = (function () {
         W.fake = _hqWarmFake(H, W);
         return W;
     }
+    /* THE SECOND WARM (2026-11-30, with THE PASS IS KNOWN FROM THE FIRST FRAME OF THE PAGE): when a room's warm-up under the card did not
+       know the pass its frames draw in (no frame of the chain had been drawn yet: a page that opens straight into a room), what it built
+       is never used. Once the room's first frames have drawn and the pass is known, the room is warmed ONCE more for it, in the walk,
+       inside the part warm-up's own budget a frame: the pieces the walk has not looked at are built over the next seconds, not all at
+       once when a fight's wide camera first shows them. A warm-up that knew its pass asks for nothing. Off: window.EW_NO_REWARM. */
+    function _hqRewarmTick(H) {
+        if (!_ewGpu || !H || !H.ready || H.rewarmDone || (typeof window !== 'undefined' && window.EW_NO_REWARM)) return;
+        if (!H.rewarm) {
+            var S = H.settle, w0 = S && S.warm;
+            if (!w0 || !w0.done) return;
+            if (w0.sig != null && !/\/-$/.test(String(w0.sig))) { H.rewarmDone = true; return; }   // it knew its pass
+            if (!_ewWarmCtx(H)) return;   // no frame of the room's pass drawn yet
+            H.rewarm = _hqWarmWholeNew(H); H.rewarmAt = performance.now();
+        }
+        if (_hqWarmRun(H, H.rewarm)) {
+            try { console.log('[HQ] the second warm: ' + (H.rewarm.real | 0) + ' pieces warmed for the frames\' own pass in ' + Math.round(performance.now() - H.rewarmAt) + ' ms (the card\'s warm-up did not know it)'); } catch (e) {}
+            H.rewarm = null; H.rewarmDone = true;
+        }
+    }
     function _hqSettled(H, now) {
         if (_hqSettleOff(H)) return true;
         var S = H.settle || (H.settle = { t0: now, warm: null, warms: 0, frames: 0, at: now, sig: '', why: '', mats: 0, texN: 0, steps: [], last: '', ticks: 0 });
@@ -111735,6 +111824,7 @@ const ThreeRenderer = (function () {
             var id = H.opts.room, room = (typeof DOOR_HQ !== 'undefined' && DOOR_HQ.rooms) ? DOOR_HQ.rooms[id] : null;
             if (!room) return false;
             if (_hqEnclosed(room)) return true;
+            if (typeof window !== 'undefined' && window.EW_CUT_WEAR_ONLY_COVERED) return false;   // (dev) a house of floors takes the deck's box cut, worn where it falls, as the city does
             if (!room.terrain || typeof hqTerrainInfo !== 'function' || typeof hqTerrainHeight !== 'function') return false;
             var info = hqTerrainInfo(id); if (!info || !info.bridges || !info.bridges.length) return false;
             if ((room.props ? room.props.length : 0) > CUT_WEAR_MAX_PROPS) return false;
@@ -111775,6 +111865,43 @@ const ThreeRenderer = (function () {
         }
         if (_cutWearN !== n0) H.cutWearN = (H.cutWearN | 0) + (_cutWearN - n0);
     }
+    /* THE CUT IS WORN WHERE IT FALLS (2026-11-30, Disaster City's fights under a deck). The city does not wear the cut from its build
+       (a look with a discard in it is a little dearer to draw, and the decks are a few squares of 144 plots), so a fight under a deck
+       went the old way: one read of the whole city, EVERY look of it given planes of its own and built again, at the start and at the
+       end, and every recording of the city made again each time the cut's height moved. Now such a fight dresses only the pieces that
+       stand over the board's box (their world box against the box, a piece that ends under the board's floor + 1 m is left), with the
+       SAME shared planes the wearing rooms use: those looks wear the cut from then on (at rest outside a fight, never taken off, so a
+       second fight there builds nothing), the height moves five shared numbers and no recording is made again. A piece that lands
+       over the board during the fight is dressed off THE FRONT DESK. Old rule: window.EW_CUT_NO_WEAR. */
+    function _cutProgOk(root, box) {
+        try { return !!(box && _fw && _fw.holder === root && _fw.H && _fw.H.cutWear !== true && !_cutOff() && !(typeof window !== 'undefined' && window.EW_CUT_NO_WEAR)); } catch (e) { return false; }
+    }
+    var _cutPB = null, _cutPS = null;
+    function _cutProgIn(C, o) {
+        var g = o.geometry; if (!g) return false;
+        var bs = (o.isInstancedMesh && o.boundingSphere) ? o.boundingSphere : g.boundingSphere;
+        if (!bs) { if (o.isInstancedMesh) return true; try { g.computeBoundingSphere(); } catch (e) { return true; } bs = g.boundingSphere; if (!bs) return true; }
+        if (o.isInstancedMesh && !o.boundingSphere) return true;   // the copies stand wherever their own matrices put them
+        if (!_cutPS) { _cutPS = new THREE.Sphere(); _cutPB = new THREE.Box3(); }
+        var S = _cutPS.copy(bs).applyMatrix4(o.matrixWorld), B = C.box, r = S.radius, c = S.center;
+        if (c.x + r < B[0] || c.x - r > B[1] || c.z + r < B[2] || c.z - r > B[3]) return false;
+        var floor = (_fw && _fw.jobBox) ? _fw.jobBox.y + 1 * C.s : -Infinity;
+        var bb = (o.isInstancedMesh && o.boundingBox) ? o.boundingBox : g.boundingBox;
+        if (bb && !bb.isEmpty()) {
+            var W = _cutPB.copy(bb).applyMatrix4(o.matrixWorld);
+            return !(W.max.x < B[0] || W.min.x > B[1] || W.max.z < B[2] || W.min.z > B[3] || W.max.y < floor);
+        }
+        return c.y + r >= floor;
+    }
+    function _cutProgWalk(C, o, skip) {
+        if (o === skip) return;
+        var m = o.material;
+        if (m && (o.isMesh || o.isInstancedMesh || o.isPoints || o.isLine) && _cutProgIn(C, o)) {
+            C.progSeen = (C.progSeen | 0) + 1;
+            if (Array.isArray(m)) { for (var i = 0; i < m.length; i++) _cutWearMat(m[i]); } else _cutWearMat(m);
+        }
+        var ch = o.children; for (var j = 0; j < ch.length; j++) _cutProgWalk(C, ch[j], skip);
+    }
     /* the fight's room is covered (no open sky): asked when the room is hung round the board */
     function _cutWanted(R) { try { return !!(R && R.room && _hqEnclosed(R.room)) && !_cutOff(); } catch (e) { return false; } }
     /* THE CUT UNDER A DECK (2026-11-27, Disaster City's highway bridges; mondo: "anything that is covering the action"): a room under open sky
@@ -111802,11 +111929,16 @@ const ThreeRenderer = (function () {
         if (!_cut) {
             /* THE CUT IS WORN FROM THE DOOR: the walked room's looks wear the shared planes already; the fight only sets them */
             var wear = !!(_fw && _fw.holder === root && _fw.H && _fw.H.cutWear === true && _EW_CUT_PL !== null);
-            if (wear) { _cutWearSet(box); _cut = { roots: [], mats: new Map(), plane: _EW_CUT_PL[0], y: null, want: null, at: 0, scanAt: 0, s: ts / R.T.C, box: box, planes: _EW_CUT_PL, wear: true, H: _fw.H }; }
+            if (!wear && _cutProgOk(root, box)) {   // THE CUT IS WORN WHERE IT FALLS (a deck's box cut in a room that does not wear, Disaster City)
+                _cutWearPlanes(); _cutWearSet(box);
+                _cut = { roots: [], mats: new Map(), plane: _EW_CUT_PL[0], y: null, want: null, at: 0, scanAt: 0, s: ts / R.T.C, box: box, planes: _EW_CUT_PL, wear: true, prog: true, H: _fw.H, q: _ewDeskQueue() };
+            }
+            else if (wear) { _cutWearSet(box); _cut = { roots: [], mats: new Map(), plane: _EW_CUT_PL[0], y: null, want: null, at: 0, scanAt: 0, s: ts / R.T.C, box: box, planes: _EW_CUT_PL, wear: true, H: _fw.H }; }
             else { _cut = { roots: [], mats: new Map(), plane: new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e9), y: null, want: null, at: 0, scanAt: 0, s: ts / R.T.C, box: box, planes: null };
             if (box) _cut.planes = [_cut.plane, new THREE.Plane(new THREE.Vector3(-1, 0, 0), box[0]), new THREE.Plane(new THREE.Vector3(1, 0, 0), -box[1]), new THREE.Plane(new THREE.Vector3(0, 0, -1), box[2]), new THREE.Plane(new THREE.Vector3(0, 0, 1), -box[3])]; }
         }
-        else if (!_cut.wear && _fw && _fw.holder === root && _fw.H && _fw.H.cutWear === true && _EW_CUT_PL !== null) {
+        else if (!_cut.wear && _fw && _fw.holder === root && _fw.H && ((_fw.H.cutWear === true && _EW_CUT_PL !== null) || _cutProgOk(root, _cut.box || box))) {
+            if (_fw.H.cutWear !== true) { _cutWearPlanes(); _cut.prog = true; _cut.q = _ewDeskQueue(); }
             /* the fight's own near group armed the cut a moment before the walked room came under its holder: the cut becomes the
                worn one (the few looks it had already dressed take the shared planes, so one rule cuts the whole picture) */
             var oc = _cut.plane ? _cut.plane.constant : 1e9;
@@ -111825,7 +111957,11 @@ const ThreeRenderer = (function () {
         var planes = C.planes || [C.plane], n = 0;
         if (C.wear) {   // THE CUT IS WORN FROM THE DOOR: only a look swapped in after its piece arrived is new here, and it wears from now on
             var w0 = _cutWearN;
-            for (var wi = 0; wi < C.roots.length; wi++) _cutWearWalk(C.roots[wi], C.H ? C.H.charGroup : null);
+            for (var wi = 0; wi < C.roots.length; wi++) {
+                if (C.prog && _fw && C.roots[wi] === _fw.holder) _cutProgWalk(C, C.roots[wi], C.H ? C.H.charGroup : null);
+                else _cutWearWalk(C.roots[wi], C.H ? C.H.charGroup : null);
+            }
+            if (C.prog) { try { console.log('[HQ→battle] the cut under a deck: ' + (_cutWearN - w0) + ' looks over the board wear it from now on (' + (C.progSeen | 0) + ' pieces over the board)'); } catch (e) {} return _cutWearN - w0; }
             if (_cutWearN !== w0) { try { console.log('[HQ→battle] the cut: ' + (_cutWearN - w0) + ' looks of the room were not wearing it yet (built again now, once)'); } catch (e) {} }
             return _cutWearN - w0;
         }
@@ -111867,7 +112003,14 @@ const ThreeRenderer = (function () {
         if (!active || _cutOff() || typeof state === 'undefined' || !state || state.phase !== 'battle') { if (C.y !== null) { C.y = null; C.plane.constant = 1e9; } return; }
         var now = performance.now();
         if (!C.scanAt || (!C.wear && now - C.scanAt > CUT_RESCAN_MS)) { C.scanAt = now; try { _cutScan(C); } catch (e) { console.warn('[HQ→battle] the cut could not read the room', e); } }
-        if (C.wear && C.H) { try { _cutWearTick(C.H); } catch (eW) {} }   // a model that lands in the fight wears it as it arrives (the desk: no rescans)
+        if (C.wear && C.H) { try { _cutWearTick(C.H); } catch (eW) {} }
+        if (C.prog && C.q && _fw && _fw.holder) {   // a piece that lands over the board in the fight wears it as it arrives
+            try {
+                var pq = _ewDeskTake(C.q), pSkip = C.H ? C.H.charGroup : null;
+                if (pq.over) _cutProgWalk(C, _fw.holder, pSkip);
+                else for (var pqi = 0; pqi < pq.list.length; pqi++) { var px = pq.list[pqi]; if (px && px.parent && _ewDeskUnder(px, _fw.holder) && !(pSkip && _ewDeskUnder(px, pSkip))) _cutProgWalk(C, px, pSkip); }
+            } catch (eP) {}
+        }   // a model that lands in the fight wears it as it arrives (the desk: no rescans)
         var vp = (typeof getViewerPlayer === 'function') ? getViewerPlayer() : (state.activePlayer || 1);
         var top = -Infinity, us = state.units || [], v = _cutV || (_cutV = new THREE.Vector3());
         for (var i = 0; i < us.length; i++) {
@@ -119396,11 +119539,13 @@ const ThreeRenderer = (function () {
             where: function () { try { return _ewWhereText(); } catch (e) { return 'ERR ' + e.message; } },   // THE WHERE LINE
             lands: function () { return { n: _asLand.n, ms: Math.round(_asLand.tot), worst: Math.round(_asLand.worst), spread: _asLand.held, waiting: _asLand.q.length }; },   // THE LANDINGS SPREAD
             fwHolder: function () { return _fw ? _fw.holder : null; },   // the walked room's holder while a fight draws it (a probe's way in)
-            cut: function () { var H = _hq || (_fw && _fw.H) || (_hqParked && _hqParked.H) || null; return { armed: !!_cut, wear: !!(_cut && _cut.wear), box: _cut ? _cut.box : null, y: _cut ? _cut.y : null, mats: _cut ? _cut.mats.size : 0, room: H ? H.cutWear : null, roomN: H ? (H.cutWearN | 0) : 0, worn: _cutWearN, planes: _EW_CUT_PL ? _EW_CUT_PL.map(function (p) { return p.constant; }) : null }; },   // THE CUT IS WORN FROM THE DOOR (dev)
+            cut: function () { var H = _hq || (_fw && _fw.H) || (_hqParked && _hqParked.H) || null; return { armed: !!_cut, wear: !!(_cut && _cut.wear), prog: !!(_cut && _cut.prog), seen: _cut ? (_cut.progSeen | 0) : 0, box: _cut ? _cut.box : null, y: _cut ? _cut.y : null, mats: _cut ? _cut.mats.size : 0, room: H ? H.cutWear : null, roomN: H ? (H.cutWearN | 0) : 0, worn: _cutWearN, planes: _EW_CUT_PL ? _EW_CUT_PL.map(function (p) { return p.constant; }) : null }; },   // THE CUT IS WORN FROM THE DOOR (dev)
             fw: function () { var F = _fw, K = { builds: _ewKeep.builds | 0, pipes: _ewKeep.pipes | 0, reused: _ewKeep.reused | 0, recs: (_ewBun && _ewBun.recs) | 0, kept: (_ewBun && _ewBun.fwKept) | 0, why: Object.assign({}, _ewBun.why), lampWhy: _ewBun.lampWhy || null, stale: _ewBun.staleLights | 0, frees: _ewBun.frees | 0, drawErr: _ewGpuInfo.drawErr || null,  spikes: (_ewBun.spikes || []).slice(-3), epoch: _ewBun.epoch, last: (_ewKeep.last || []).slice(-6), rig: _ewRigG ? { grows: _ewRigG.grows, n: _ewRigG.n, p: _ewRigG.k.p.length, d: _ewRigG.k.d.length, ds: _ewRigG.k.ds.length, srcP: _ewRigG.src.p.length } : null }; if (!F) return { on: false, parked: !!_hqParked, stats: _fieldRoomStats, keep: K }; var L = F.H.ckList || [], out = 0; for (var i = 0; i < L.length; i++) if (L[i]._ew_ckOut) out++; return { on: F.on, kids: F.HS.children.map(function (c) { return (c.name || c.type) + (c.visible ? '' : ' (off)') + (c.children.length ? ' [' + c.children.length + ']' : ''); }).slice(0, 40), camAs: !!F.camSave, seeded: F.seeded, sh: !!F.shSave, roots: F.roots.length, big: F.bigN | 0, floors: F.floors.length, props: F.props.length, cuts: F.cuts.length, cutN: F.cutN, hid: F.hid.length, ceil: F.ceil.length, walls: Object.keys(F.walls).join(''), job: F.job ? 'running' : ('done in ' + Math.round(F.jobMs || 0) + ' ms'), chunks: L.length, chunksOut: out, lights: F.lights ? F.lights.length : null, s: F.s, faded: _occFaded.size, keep: K }; },   // THE FIGHT IN THE WALKED ROOM
             freeze: function () { return _hqFreezeStats(); }, doors: function () { return _hq ? _hq.doors : null; }, cityDoors: function () { return _hq ? _hq.cityDoors : null; }, freezeRelease: function () { _hqFzRelease('asked'); },   // THE FREEZE
             still: function () { return _hqStillStats(); }, stillWalk: function (dtMs) { if (!_hq) return null; var t0 = performance.now(); _hqStillSceneWalk(_hq.scene); return { ms: +(performance.now() - t0).toFixed(2), last: _hqStLast }; }, stillWake: function (o) { _hqStillWake(o); },
-            heroShadow: function () { var L = _hq && _hq.heroLit; return Object.assign({ light: !!(L && L.isLight), hold: !!(L && L._ew_heroHold) }, _heroStat); },
+            ctxLog: function () { try { return renderer._renderContexts._ew_log || null; } catch (e) { return null; } },
+            heroShadow: function () { var HH = _hq || (_fw && _fw.H) || null, L = HH && HH.heroLit, mv = L && L._ew_gate && L._ew_gate.mover, mm = mv && (Array.isArray(mv.material) ? mv.material[0] : mv.material);
+                return Object.assign({ light: !!(L && L.isLight), hold: !!(L && L._ew_heroHold), mover: mv ? ((mv.name || mv.type) + ' < ' + ((mv.parent && mv.parent.name) || '') + ' < ' + ((mv.parent && mv.parent.parent && mv.parent.parent.name) || '') + ' · ' + (mm ? ((mm.name || mm.type) + (mm._ew_wind ? ' wind' : '') + (mm.isShaderMaterial ? ' shader' : '') + (mm.positionNode ? ' positionNode' : '') + (mm._ewNode ? ' node:' + mm._ewNode.k : '')) : '')) : null }, _heroStat); },
             /* the building's own scene (the walkthrough probes, 2026-09-11) */
             hqScene: function () { return _hq ? _hq.scene : null; },
             stack: function () { return { off: _hqStackOff(), arrays: _hqStk.arrays.map(function (t) { return t.name + (t._ew_dead ? ' (dead)' : ''); }), sheets: _hqStk.sheets, skipped: _hqStk.skipped, fills: _hqStk.fills }; },   // THE SHEET STACK
