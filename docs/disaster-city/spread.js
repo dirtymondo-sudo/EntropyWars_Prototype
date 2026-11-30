@@ -543,4 +543,16 @@ function apply(block, opt) {
     const text = out.join('\n');
     return { text, room, count, say, grid: { H, P, FL, KIND, TY, K, at, LAT, LK }, BRIDGES, SLIPS, streets, traffic, ctl };
 }
-module.exports = { apply, map, band, ser, parse, CUTX, CUTZ, DX, DZ, X0, Z0, NX, NZ, C };
+/* THE LONG LEGS: a POST of an `arch` row (a `cyl` of radius 0.6 or less, a `box` no wider than 1.2 m; 1 m or taller, its foot on the row's own ground, no
+   `hug` / `shear`) over ground 0.08..6 m lower than the row is grown DOWN to it; its top stays. `at(x, z)` = the ground. Returns how many it grew. */
+function longLegs(f, at) { if (!f || f.k !== 'arch' || !Array.isArray(f.parts) || typeof f.y !== 'number' || /(:in\b|-in$|:kit|:tower|^dc:hw:)/.test(f.id || '')) return 0;
+    const rc = Math.cos(-(f.rot || 0) * Math.PI / 180), rs = Math.sin(-(f.rot || 0) * Math.PI / 180); let n = 0;
+    f.parts.forEach(p => { if (!p || !Array.isArray(p.p) || p.hug || p.shear || p.n > 1 || p.ring || Math.abs(p.p[1]) > 0.05) return;
+        const cyl = p.s === 'cyl', box = p.s === 'box' && Array.isArray(p.size); if (!cyl && !box) return;
+        const h = cyl ? p.h : p.size[1], wide = cyl ? (p.r || 0) * 2 : Math.max(p.size[0], p.size[2]); if (!(h >= 1) || !(wide <= 1.2)) return;
+        const gap = f.y - at(f.x + p.p[0] * rc + p.p[2] * rs, f.z - p.p[0] * rs + p.p[2] * rc);
+        if (!(gap > 0.08) || gap > 6) return;
+        p.p = [p.p[0], r3(p.p[1] - gap), p.p[2]]; if (cyl) p.h = r3(h + gap); else p.size = [p.size[0], r3(h + gap), p.size[2]];
+        n++; });
+    return n; }
+module.exports = { longLegs, apply, map, band, ser, parse, CUTX, CUTZ, DX, DZ, X0, Z0, NX, NZ, C };

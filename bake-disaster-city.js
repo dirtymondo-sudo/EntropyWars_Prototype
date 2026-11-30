@@ -1175,13 +1175,25 @@ if (LV.mixed) console.warn('THE LEVELS: squares under two buildings of different
         for (let i = 0; i < NP; i++) { const t0 = i / NP, t1 = (i + 1) / NP, tm = (t0 + t1) / 2, h0 = hOf(t0), rise = r3(hOf(t1) - h0);
             (W.offs || [0]).forEach(o => P.push(Object.assign({ s: 'box', p: [r3(dx * tm - uz * o), r3(h0 - 0.025), r3(dz * tm + ux * o)], ry, size: [0.05, 0.05, r3(seg)], tint: W.tint != null ? W.tint : 0x16181c }, Math.abs(rise) > 0.001 ? { shear: [rise, r3(seg)] } : null))); }
         f.parts = P; delete f.wire; };
+    /* THE LONG LEGS (2026-11-30, mondo: "some pole floating in the air", the lantern lane by the Arcade): a row stands at ONE height (its building's base,
+       or the ground under its origin), so a post of it that stands further along a falling walk, or out on a pavement lower than its building, ended in
+       the air. A POST (a `cyl` of radius 0.6 or less, a `box` no wider than 1.2 m, 1 m or taller, its foot on the row's own ground, no `hug` / `shear`)
+       over ground 0.08..6 m lower than the row is grown DOWN to that ground: its top stays where it was, so what it carries still sits on it.
+       Never shortened (a post in higher ground just goes into it), never a row with a height of its own (an upper floor's furniture), never an inside.
+       Done LAST, at this file's foot, on the FINISHED room read by the game's own ground (data.js hqTerrainHeight: the spread, the harbour and the sunk
+       roads re-lay ground this pass does not know); here a row is only marked (`_legs`), or done at once when the city is built compact.
+       The work itself: docs/disaster-city/spread.js `longLegs`. */
+    let legCount = 0; const LEGS = require('./docs/disaster-city/spread.js').longLegs;
     /* the architecture rows: each on its building's base (a row with no building of the plan: the ground under its origin, a hair inside its plot) */
     features.forEach(f => {
         if (f.k !== 'arch') return;
         const m = /(P\d\d-\d\d-B\d+)/.exec(f.id || ''), g = (m && LV.baseOf[m[1]] != null) ? LV.baseOf[m[1]] : LV.at(f.x + 0.01, f.z + 0.01);
-        f.y = r3((typeof f.y === 'number' ? f.y : 0) + g);
+        const ownY = typeof f.y === 'number' ? f.y : 0;
+        f.y = r3(ownY + g);
         if (f.wire) stringWire(f);
+        else if (!ownY) { if (process.env.DC_COMPACT) legCount += LEGS(f, LV.at); else f._legs = 1; }
     });
+    lvCount.longLegs = legCount;
     /* a prop hung at a height (a stacked container): the height is from the room's floor (three-renderer.js THE TIER HEIGHT), so the ground under it is added */
     props.forEach(q => { if (typeof q.y === 'number' && (q.y >= 1 || q.y <= -0.5)) q.y = r3(q.y + LV.at(q.x, q.z)); });
 }
@@ -1557,4 +1569,25 @@ sub(/site_prebuilt_downtown_streets: \{ tape: \{ x: [-\d.]+, z: [-\d.]+ \} \}/, 
 src = src.replace(/prebuilt_downtown: \{ room: 'site_prebuilt_downtown_streets', x: -24\.5, z: -14, r: 2\.6 \}/, "prebuilt_downtown: { room: 'site_prebuilt_downtown_oldstreets', x: -24.5, z: -14, r: 2.6 }");
 src = src.replace(/prebuilt_downtown: \{"room":"site_prebuilt_downtown_streets"/g, 'prebuilt_downtown: {"room":"site_prebuilt_downtown_oldstreets"');
 fs.writeFileSync(file, src);
+/* THE LONG LEGS, the last step (see the levels pass): the rows marked `_legs` are read back from the written room, each post measured against the game's
+   own ground (the lowest of four points a hair apart: a post on the line between two squares takes the lower one), and a row with a grown post is
+   written again on its line. The mark is taken off every row. */
+if (SPREAD_ON) {
+    const sb = require(path.join(REPO, 'load-data.js')).loadGameData({ quiet: true });
+    const grown = JSON.parse(require('vm').runInContext(`(() => { const r3 = v => Math.round(v * 1000) / 1000; const longLegs = ${SPREAD.longLegs.toString()};
+        const id = 'site_prebuilt_downtown_streets', info = hqTerrainInfo(id), T = DOOR_HQ.rooms[id].terrain, seen = {}, out = {};
+        const at = (x, z) => Math.min(hqTerrainHeight(info, x - 0.02, z - 0.02), hqTerrainHeight(info, x + 0.02, z - 0.02), hqTerrainHeight(info, x - 0.02, z + 0.02), hqTerrainHeight(info, x + 0.02, z + 0.02));
+        T.features.forEach(f => { if (f && f.id) seen[f.id] = (seen[f.id] || 0) + 1; });
+        /* a row with no mark that stands on the ground all the same (a district's own late row with its height written by hand: Bayside's lifeguard towers, the skate park's sign) */
+        T.features.forEach(f => { if (!f || f.k !== 'arch' || seen[f.id] !== 1 || typeof f.y !== 'number') return; const own = !!f._legs; delete f._legs;
+            if (!own && Math.abs(f.y - hqTerrainHeight(info, f.x, f.z)) > 0.3) return; const n = longLegs(f, at); if (n) out[f.id] = { n, f }; });
+        return JSON.stringify(out); })()`, sb));
+    let posts = 0, rowsN = 0;
+    let inRoom = false;
+    src = src.split('\n').map(line => { if (/^\s*site_prebuilt_downtown_streets: \{\s*$/.test(line)) inRoom = true; else if (line.indexOf('/* DC144-END */') >= 0) inRoom = false;
+        const m = inRoom && /^\s*\{k:'arch',id:'([^']*)'/.exec(line), g = m && grown[m[1]];
+        if (!g) return line.indexOf(',_legs:1') < 0 ? line : line.replace(',_legs:1', ''); posts += g.n; rowsN++; return line.match(/^\s*/)[0] + SPREAD.ser(g.f) + ','; }).join('\n');
+    fs.writeFileSync(file, src);
+    console.log('THE LONG LEGS:', posts, 'posts of', rowsN, 'rows grown down to the ground:', Object.keys(grown).join(' '));
+}
 console.log('data.js written');
