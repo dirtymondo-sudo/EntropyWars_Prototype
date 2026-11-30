@@ -2641,6 +2641,18 @@ there, add to model and prop list, see where else these would be useful if at al
 - **THE PACK'S GRID IS 2 m, THE GAME'S IS 3.5 m.** The wall and floor pieces do not snap to squares: build a small free-standing thing from them
   (a cabana, a pool terrace, a screen wall), not a whole building, and close its top with a drawn roof (the sampler has no roof, door or ceiling
   piece; the full kit has).
+- **WHERE IT STANDS (11-30):** Disaster City's beach, laid by `docs/disaster-city/florida.js` (areas-complexes.md "THE BEACH, THE FLORIDA PACK"):
+  a beach club of nine umbrella sets, a pink cabana with a sun terrace, six palms, the Shore's and Bayside's sets, three hydrants on the coast road.
+- **THE FRONDS (three-renderer.js `_hqPropMatPick`):** a material named `Florida_…PalmFrond` gets its own picture as a glow (0.34), or the
+  fronds are black seen from under (a thin card lit from above only).
+- **THE FLAMINGO RING TAKES A BLOCKER** though its row says `foot: 0` (measured in the room: 0.6 m). On ground a walker crosses, give its prop
+  `noBlock: true`.
+- **WHERE ELSE IT FITS (ideas, nothing built; mondo's word first):** Katana Island's bay and East Shore and the Volcano Island's beach
+  (umbrellas, loungers, boards, balls); the Hills' Cove and the pools of its houses (pool loungers, pool deck slabs, flamingo rings afloat);
+  the Bayside Mall's and the Hotel's pool decks and any motel yard (pool deck + terrazzo slabs, pool loungers, the palm); the Estate's Lake shore
+  and the Harbour's quay (a few loungers, a ball); the pink wall pieces as a pool bar, a changing hut or a screen wall wherever a small Florida
+  building fits (never a whole building: the grid note above); the palm on any sand or soil in a warm zone. The loungers could take a `seat` /
+  lie-down later. THE FULL KIT (96 pieces: roofs, doors, more hotel walls, signs, cars) would let a whole motel be built from it.
 ## THE MEDIEVAL HUT PACK (2026-11-30, mondo's upload for Came A Lot's insides)
 mondo 11-30: "i have this medieval pack to dress the camelot interiors ... utilize this asset pack along with whats already there, add to model list,
 see where else these would be useful". The zip (`ps1-style-medieval-hut-interior-game-ready-assets-pack.zip`, 841 KB, sha256 894a7671) is ONE

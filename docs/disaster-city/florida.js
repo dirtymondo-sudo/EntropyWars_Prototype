@@ -44,8 +44,8 @@ const SHORE_SETS = [[327.25, -124.25], [341.25, -103.25], [316.75, -99.75]];
 /* ── 3. BAYSIDE: the sets that become the pack's (the umbrella's place in the room) ── */
 const BAY_SWAP = [[302.75, 47.25], [292.25, 54.25], [299.25, 82.25]];
 
-/* ── 4. THE FLORIDA HYDRANTS: on the boardwalk's landward edge (x, z) ── */
-const HYDRANTS = [];
+/* ── 4. THE FLORIDA HYDRANTS (x, z): the sea front's yellow hydrants; the city's own red ones stay where they are ── */
+const HYDRANTS = [[266.7, 19.25], [266.7, 43.75], [266.7, 82.25]];   // (Bayside: the coast road's east kerb, 0.7 m in on the boardwalk's planks)
 
 function lay(ctx) {
     const { room, T, count } = ctx, props = room.props, c = { props: 0, swapped: 0, removed: 0, rows: 0 };
@@ -62,16 +62,16 @@ function lay(ctx) {
     add('fl_beach_ball', 329.6, -122.3, 0); add('fl_beach_ball', 318.9, -101.6, 40); add('fl_beach_ball', 300.4, -230.3, 0);
     add('fl_surfboard_short', 343.4, -105.9, 110);
     add('fl_pool_float_flamingo', 366.4, -128.1, 250, { y: SEA_Y, hover: 0.5 });                                    // a flamingo ring adrift off the lifeguard's chair
-    add('fl_pool_float_flamingo', 331.2, -238.6, 200);                                                             // and one left on the sand by the north umbrella
+    add('fl_pool_float_flamingo', 331.2, -238.6, 200, { noBlock: true });                                                             // and one left on the sand by the north umbrella
 
     /* 2. THE SEA BREEZE SAND */
     CLUB.forEach((q, i) => set(q[0], q[1], q[2], q[2] === 'fl' ? [6, 0, -8, 4, -5, 9, -4, 7, 0][i] : 0));
     add('lifeguard_chair', 346.5, -64.75, 90);
-    add('beach_cooler', 339.3, -66.9, 20); add('beach_cooler', 328.9, -57.6, 300); add('beach_towel', 332.4, -78.2, 80); add('beach_towel', 332.8, -52.1, 100); add('beach_towel', 343.2, -73.6, 95);
+    add('beach_cooler', 339.3, -66.9, 20); add('beach_cooler', 328.9, -57.6, 300); add('beach_towel', 332.4, -78.2, 80, { y: 0.04 }); add('beach_towel', 332.8, -52.1, 100, { y: 0.04 }); add('beach_towel', 343.2, -73.6, 95, { y: 0.04 });
     add('fl_beach_ball', 331.9, -65.6, 0); add('fl_beach_ball', 342.6, -55.2, 30); add('fl_beach_ball', 320.3, -72.4, 60);
     add('fl_surfboard_short', 345.2, -80.1, 75); add('fl_surfboard_short', 346.1, -78.9, 98); add('fl_surfboard_short', 344.1, -48.9, 290);
     add('surfboard_long', 321.6, -79.9, 200); add('surfboard_fish', 322.5, -80.4, 160);                           // the game's own boards stood up in the sand beside the pack's lying ones
-    add('fl_pool_float_flamingo', 349.1, -58.4, 250); add('fl_pool_float_flamingo', 364.2, -70.3, 110, { y: SEA_Y, hover: 0.5 }); add('fl_pool_float_flamingo', 367.9, -55.8, 300, { y: SEA_Y, hover: 0.52 });
+    add('fl_pool_float_flamingo', 349.1, -58.4, 250, { noBlock: true }); add('fl_pool_float_flamingo', 364.2, -70.3, 110, { y: SEA_Y, hover: 0.5 }); add('fl_pool_float_flamingo', 367.9, -55.8, 300, { y: SEA_Y, hover: 0.52 });
     add('beach_swim_ring', 365.6, -62.1, 0, { y: SEA_Y, hover: 0.53 }); add('fl_beach_ball', 362.9, -76.4, 0, { y: SEA_Y, hover: 0.58 });
     PALMS.forEach(q => add('fl_palm_christmas', q[0], q[1], q[2]));
     /* THE CABANA */
@@ -83,15 +83,15 @@ function lay(ctx) {
       [5.1, 7.1].forEach(dx => [-D, 0, D].forEach(dz => add('fl_pool_deck_pink', X + dx, Z + dz, 0, { y: FLUSH })));                              // the sun terrace before it
       /* the flat roof and its two front posts (drawn: the sampler has no roof piece): the hotel's cream cornice colour on the painted sheet */
       T.features.push({ k: 'arch', id: 'dc:seabreeze-cabana:arch', x: r3(X + 2.1), z: Z, rot: 0, parts: [
-          { s: 'box', p: [0.08, 2.98, 0], size: [4.86, 0.22, 6.9], key: 'urban:MetalCorrugatedPainted1a', tint: 0xfff0d8, gain: 2.9 },
+          { s: 'box', p: [0.08, 2.98, 0], size: [4.86, 0.22, 6.9], key: 'urban:MetalCorrugatedPainted1a', tint: 0xfff0d8, gain: 2.9, under: true },   // (`under`: a box's underside is not drawn without it, and this one is the ceiling)
           { s: 'box', p: [1.9, 0, -3.1], size: [0.2, 2.98, 0.2], key: 'urban:MetalCorrugatedPainted1a', tint: 0xfff0d8, gain: 2.9 },
           { s: 'box', p: [1.9, 0, 3.1], size: [0.2, 2.98, 0.2], key: 'urban:MetalCorrugatedPainted1a', tint: 0xfff0d8, gain: 2.9 }] }); c.rows++;
       /* in the shade: the game's own cool box, chairs, towels and the radio; the pack's ball */
       add('beach_cooler', X + 0.9, Z - 2.2, 90); add('retro_radio', X + 0.9, Z - 2.2, 120, { y: 0.56 }); add('folding_chair', X + 1.7, Z - 1.0, 100); add('folding_chair', X + 1.5, Z + 1.3, 70);
-      add('fl_beach_ball', X + 1.0, Z + 2.3, 0); add('beach_towel', X + 2.9, Z + 0.2, 90, { y: 0.03 });
+      add('fl_beach_ball', X + 1.0, Z + 2.3, 0); add('beach_towel', X + 2.9, Z + 0.2, 90, { y: 0.05 });
       /* on the terrace: the pack's pool loungers, a flamingo ring, the pack's umbrella */
       add('fl_pool_lounger', X + 6.1, Z - 1.9, 90); add('fl_pool_lounger', X + 6.1, Z - 0.7, 90); add('fl_pool_lounger', X + 6.1, Z + 1.9, 90);
-      add('fl_beach_umbrella', X + 5.3, Z + 0.7, 0); add('fl_pool_float_flamingo', X + 7.3, Z + 0.4, 60, { y: 0.03 });
+      add('fl_beach_umbrella', X + 5.3, Z + 0.7, 0); add('fl_pool_float_flamingo', X + 7.6, Z + 2.5, 60, { y: 0.03, noBlock: true });   // off the way in (the ring took a blocker in the middle of the terrace: the walker stopped at it)
       add('beach_shower', X + 2.1, Z + 4.6, 0); }
 
     /* 3. BAYSIDE */
@@ -102,7 +102,7 @@ function lay(ctx) {
     /* a lounger never lies inside a lifeguard's chair (the south chair was moved onto one's square by a later pass) */
     { const chairs = props.filter(p => p.key === 'lifeguard_chair');
       for (let i = props.length - 1; i >= 0; i--) { const p = props[i]; if (/lounger$/.test(p.key) && chairs.some(q => near(q, p.x, p.z, 1.8))) { props.splice(i, 1); c.removed++; } } }
-    add('fl_beach_ball', 296.9, 36.4, 0); add('fl_beach_ball', 305.6, 70.2, 50); add('fl_surfboard_short', 308.4, 24.6, 80); add('beach_towel', 297.6, 66.3, 85); add('beach_towel', 304.4, 40.2, 100);
+    add('fl_beach_ball', 296.9, 36.4, 0); add('fl_beach_ball', 305.6, 70.2, 50); add('fl_surfboard_short', 308.4, 24.6, 80); add('beach_towel', 297.6, 66.3, 85, { y: 0.04 }); add('beach_towel', 304.4, 40.2, 100, { y: 0.04 });
     add('fl_pool_float_flamingo', 331.6, 30.4, 250, { y: SEA_Y, hover: 0.5 }); add('fl_pool_float_flamingo', 325.3, 79.2, 120, { y: SEA_Y, hover: 0.52 });
 
     /* 4. THE HYDRANTS */

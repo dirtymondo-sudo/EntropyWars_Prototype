@@ -15922,3 +15922,28 @@ catalogue rows `west_*`: models-assets.md "THE PSX WESTERN INTERIOR PACK". Seen 
 - **Nothing new blocks a door or a walk:** only the three stoves block, each on a square's middle; the hutch stands on the wall behind the
   counter's end with 2.7 m left of that square.
 
+
+
+## THE BEACH, THE FLORIDA PACK (2026-11-30, docs/disaster-city/florida.js)
+mondo 11-30: "i have this beach pack to dress the beach and shores ... utilize this asset pack along with whats already there". The pack =
+models-assets.md "THE PSX FLORIDA BEACHFRONT PACK" (15 `fl_*` props). What was dressed, all in Disaster City's room (the beach is the city's coast):
+- **THE TOOL:** `docs/disaster-city/florida.js` `lay({ room, T, count, say })`, run by `spread.js` right after `harbour.js`, so it works in
+  FINAL ROOM METRES (not a district file's home squares). `DC_NO_FLORIDA=1` skips it. After a change: `node bake-disaster-city.js`.
+- **THE BEACH CLUB** (new): the open sand the spread left between the Shore and Bayside (x 292..352, z -84..-44, level 0) was EMPTY. Now nine
+  sets (the pack's umbrella + two of its canvas loungers, the game's cool boxes, towels, balls), the pack's short boards lying by the surf hut,
+  flamingo rings in the shallows.
+- **THE SEABREEZE CABANA** (new, at x 300, z -64.75): the pack's pink wall pieces (window / plain / window at the back, a side wall each side,
+  the round corners), its terrazzo slabs inside, its pink pool deck as a sun terrace toward the sea, with pool loungers and an umbrella. The
+  sampler has no roof: the roof and two front posts are one arch row `dc:seabreeze-cabana:arch` (a box's underside is not drawn without
+  `under: true`: that one is the ceiling). Open to the sea, walk straight in. Inside: the game's own cool box, radio, folding chairs.
+- **THE SHORE + BAYSIDE:** three more sets on the Shore; three of Bayside's sets swapped to the pack's umbrella + loungers (`BAY_SWAP` finds the
+  game's `pool_umbrella` by place and throws if districts/B.js moved it); the lounger that lay inside the south lifeguard's chair is gone.
+- **PALMS + HYDRANTS:** six Christmas palms on the sand at the boardwalk's foot; three yellow hydrants on the coast road's east kerb (x 266.7,
+  `find-cramped.js --near` lists 0).
+- **THE MIX:** the game's own lifeguard chairs, surf hut, upright Meshy boards, showers, cool boxes, towels and buoys all stay; the pack adds
+  beside them. 112 props in all.
+- **PROBE TIPS:** the whole city crashes the cloud browser on load: `node playtest_city.js site_prebuilt_downtown_streets '<views>'
+  --wait=480000 --onlyglb='fl_|pool_|beach|surfboard|lifeguard|…' --flags=EW_HQ_NO_SURVEY,EW_HQ_NO_ENCOUNTER` loads only the named models. A
+  view's `y` is the walker's FEET (`"ground": true, "y": 0` for eye height on the ground). `ThreeRenderer.hq.dev.blockersNear(x, z, r)` in a
+  drive's `sample` names what stops a walker.
+
