@@ -33,6 +33,8 @@ const plot = {}; PLAN.plots.forEach(p => { p.x = +p.id.slice(1, 3); p.y = +p.id.
 const Pxy = (x, y) => plot['P0' + Math.max(0, Math.min(G - 1, x)) + '-0' + Math.max(0, Math.min(G - 1, y))];
 const distAt = (x, y) => Pxy(Math.floor(x / N), Math.floor(y / N)).d;
 const F = [], props = [], doors = [], npc = [], ARCH = [], flats = [], count = {}, taken = new Set();
+/* THE HOUSE AS ONE BUILDING (2026-11-30, docs/areas/estate/house.js): a district may level a PAD (and dig a cellar's PIT in it), stand counters and add lines */
+const PADS = [], COUNTERS = [], XLINES = [];
 const feat = o => { F.push(o); return o; };
 const setRect = (x0, y0, x1, y1, ch) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) cell[y][x] = ch; };
 const open = (x, y) => x >= 0 && y >= 0 && x < W && y < W && cell[y][x] !== 'c';
@@ -79,7 +81,7 @@ function building(id, q, h, o, parts) {
     feat(row); setRect(sx0, sy0, sx1, sy1, 'B'); flats.push([sx0, sy0, sx1, sy1]);
     for (let y = sy0; y < sy1; y++) for (let x = sx0; x < sx1; x++) taken.add(x + ':' + y);
     const a = sheet(), door = texbDoor(fw, row.door); parts(a, fw, fd, door);
-    ARCH.push({ k: 'arch', id: 'est:' + id + ':look', x: cx, z: cz, rot, parts: a.P });
+    ARCH.push(Object.assign({ k: 'arch', id: 'est:' + id + ':look', x: cx, z: cz, rot, parts: a.P }, typeof row.y === 'number' ? { y: row.y } : {}));   // (a row with its own foot: its look stands on the same foot)
     const t = rot * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
     count.buildings = (count.buildings || 0) + 1;
     return (BUILT[id] = { at: (lx, lz) => [r2(cx + lx * c - lz * s), r2(cz + lx * s + lz * c)], face: f => (f + rot) % 360, fw, fd, door, cx, cz, rot });
@@ -118,7 +120,7 @@ const DISTRICTS = (() => { const dir = path.join(REPO, 'docs/areas/estate/distri
 const CTX = {};
 Object.keys(DISTRICTS).forEach(k => { const rnd = mkRnd(SEEDS[k] != null ? SEEDS[k] : 7919 * k.charCodeAt(0));
     CTX[k] = { d: k, C, N, G, W, HALF, gx, gc, r2, PLAN, plot, cell, setRect, open, distAt, feat, props, npc, taken, building, put, look, sheet, windows, SOLID,
-        U, WD, WD2, SHG, FLR, GLS, COR, BRK, SHUT, P, dec: decWith(rnd), tree, native, rail, rnd, flat: (x0, y0, x1, y1) => { flats.push([x0, y0, x1, y1]); }, sayOf, O_FIELDS, O_GROUNDS, BUILT }; });
+        U, WD, WD2, SHG, FLR, GLS, COR, BRK, SHUT, P, dec: decWith(rnd), tree, native, rail, rnd, flat: (x0, y0, x1, y1) => { flats.push([x0, y0, x1, y1]); }, sayOf, O_FIELDS, O_GROUNDS, BUILT, PADS, COUNTERS, XLINES, arch: row => { ARCH.push(row); return row; } }; });
 const run = stage => { const first = STAGES.find(s => s[0] === stage)[1].split(''), order = first.concat(Object.keys(DISTRICTS).filter(k => first.indexOf(k) < 0));
     order.forEach(k => { const m = DISTRICTS[k]; if (m && typeof m[stage] === 'function') { curD = k; try { m[stage](CTX[k]); } finally { curD = null; } } }); };
 
@@ -134,9 +136,8 @@ const WOODS_X = spur('P01-00', 'n', 5);                    // the fence gate fro
 doors.push({ id: 'woods', wall: 'n', x: WOODS_X, way: 'trail', label: 'THE WOODS · THE CLEARING', sub: 'THE FENCE LINE · THE GATE', action: { room: 'site_prebuilt_fairy_forest_plots', at: 'estate' },
     desc: 'A fence, and a gate in it. The trees start on the other side.' });
 rail((WOODS_X + HALF) / C - 2.5, 2, (WOODS_X + HALF) / C - 0.5, 2); rail((WOODS_X + HALF) / C + 0.5, 2, (WOODS_X + HALF) / C + 2.5, 2);
-{ const o = O_GROUNDS.d.find(d => d.id === 'house') || {};   // the front door: the old Grounds' own door, on the tower's foot
-  doors.push({ id: 'house', wall: 'free', x: BUILT.house.cx, z: r2(gx(56) + 0.45), face: 180, leaf: o.leaf || 'leaf_wooden', label: o.label || 'THE HAUNTED HOUSE · THE HALL', sub: o.sub || 'THE FRONT DOOR · GO IN',
-      action: { room: 'site_prebuilt_haunted_hall', at: 'front' }, desc: o.desc || '' }); taken.add('17:56'); taken.add('18:56'); }
+/* (THE HOUSE AS ONE BUILDING, 2026-11-30: the front door is the house's own swinging door now, docs/areas/estate/house.js; the old `house` door
+   that loaded the Hall is gone with the five old rooms) */
 const BAY_X = spur('P04-05', 's', 5);                      // Room 512's stable door: the Yard's south wall (data.js siteRooms.entry.prebuilt_skinwalker)
 const BAY13 = { x: gc(17), z: gc(43), face: 0 };           // Room 13's door: on the Iron Gate's round (siteRooms.entry.prebuilt_haunted)
 const WELL = { x: gc(14), z: gc(29), face: 90 };           // the well down to the Cavern (link `well_skinwalker`)
@@ -507,11 +508,22 @@ STAND.forEach(S => {
       if (cold.length) throw new Error(S.id + ': plots not reached on foot: ' + cold.join(', ')); }
     /* the levels (the plots that did not move keep the home ground, buildings' flats and all), the open ground, the paint */
     const dz0 = S.home ? R.order[0].dz : 0, lv = R.levels(LEVEL), hAt = DES ? (sx, sy) => DES.CH[sy][sx] : S.home ? (sx, sy) => Hc[(sy - Math.round(dz0 / C)) * (W + 1) + sx] : (sx, sy) => lv(R.gx(sx), R.gz(sy));
+    /* THE PADS (2026-11-30, the Haunted House): a district's level pad stands with its plot (the home room's building flats do not reach a moved room),
+       eased back over `ease` squares; a PIT in it is squares with their own four corners (a cellar's floor: the sides are straight down), `cells` =
+       squares with four given corners (a stair cut into the pit), `paint` = their sheet */
+    const padSq = {}, padPaint = {}, pads = PADS.map(p => { const to = R.toRoom(gx(p.q[0]) + 0.01, gx(p.q[1]) + 0.01); if (!to) return null;
+        const ox = Math.round((to[0] - 0.01 + R.HX) / C) - p.q[0], oy = Math.round((to[1] - 0.01 + R.HZ) / C) - p.q[1];
+        (p.pits || []).forEach(t => { for (let y = t[1]; y < t[3]; y++) for (let x = t[0]; x < t[2]; x++) padSq[(x + ox) + ':' + (y + oy)] = [t[4], t[4], t[4], t[4]]; });
+        (p.cells || []).forEach(t => { padSq[(t.sq[0] + ox) + ':' + (t.sq[1] + oy)] = t.c; });
+        (p.paint || []).forEach(t => { for (let y = t[1]; y < t[3]; y++) for (let x = t[0]; x < t[2]; x++) padPaint[(x + ox) + ':' + (y + oy)] = t[4]; });
+        return { x0: p.q[0] + ox, y0: p.q[1] + oy, x1: p.q[2] + ox, y1: p.q[3] + oy, h: p.h, ease: p.ease || 4 }; }).filter(Boolean);
+    const hAt0 = hAt, hPad = pads.length ? (sx, sy) => { let h = hAt0(sx, sy); pads.forEach(p => { const d = Math.max(p.x0 - sx, sx - p.x1, p.y0 - sy, sy - p.y1, 0), w = Math.max(0, 1 - d / p.ease); h = h * (1 - w) + p.h * w; }); return h; } : hAt0;
     const slope2 = Buffer.alloc(Wn * Dn * 8);
-    for (let cy = 0; cy < Dn; cy++) for (let cx = 0; cx < Wn; cx++) { const o = (cy * Wn + cx) * 8; [[0, 0], [1, 0], [0, 1], [1, 1]].forEach((q, k) => slope2.writeInt16LE(Math.round((DES ? DES.corner(cx, cy, q[0], q[1]) : hAt(cx + q[0], cy + q[1])) * 100), o + k * 2)); }
+    for (let cy = 0; cy < Dn; cy++) for (let cx = 0; cx < Wn; cx++) { const o = (cy * Wn + cx) * 8, own = padSq[cx + ':' + cy]; [[0, 0], [1, 0], [0, 1], [1, 1]].forEach((q, k) => slope2.writeInt16LE(Math.round((own ? own[k] : DES ? DES.corner(cx, cy, q[0], q[1]) : hPad(cx + q[0], cy + q[1])) * 100), o + k * 2)); }
     const spaces2 = R.spaces(openR), paint2 = new Uint8Array(Wn * Dn);
     for (let y = 0; y < Dn; y++) for (let x = 0; x < Wn; x++) { const ch = c2[y][x], e = R.plotOfSq(x, y), d = e ? e.district : S.letters[0], hy = e && e.home ? y - e.row * N + e.home.y * N : -1;
-        paint2[y * Wn + x] = ch === 'p' ? 1 : ch === 'o' ? 2 : ch === 'j' ? ((d === 'R' && hy !== 56) ? 0 : 3) : ch === 'm' ? 4 : ch === 'D' ? (d === 'C' ? 5 : 6) : ch === 'r' ? 8 : ch === 's' ? 5 : (ch === 'B' && d === 'R') ? 1 : (d === 'H' && ch !== 'c') ? 7 : 0; }
+        paint2[y * Wn + x] = ch === 'p' ? 1 : ch === 'o' ? 2 : ch === 'j' ? ((d === 'R' && hy !== 56) ? 0 : 3) : ch === 'm' ? 4 : ch === 'D' ? (d === 'C' ? 5 : 6) : ch === 'r' ? 8 : ch === 's' ? 5 : (ch === 'B' && d === 'R') ? 1 : (d === 'H' && ch !== 'c') ? 7 : 0;
+        if (padPaint[x + ':' + y]) paint2[y * Wn + x] = padPaint[x + ':' + y]; }
     const share = S.list.length / 36;
     featsOut.push({ k: 'scatter', key: 'stump', n: Math.max(1, Math.round(8 * share)), seed: 6 }, { k: 'scatter', key: 'fallen_log', n: Math.max(1, Math.round(6 * share)), seed: 7, r0: 1.9 }, { k: 'scatter', key: 'dead_snag', n: Math.max(1, Math.round(5 * share)), seed: 8 });
     /* the air: a district's box moves with its plots when they all moved the same way, else it covers the whole new room */
@@ -519,8 +531,9 @@ STAND.forEach(S => {
         if (pts.every(e => !e)) return null; const e0 = pts.find(Boolean), same = pts.every(e => e && e.dx === e0.dx && e.dz === e0.dz), o = Object.assign({}, z);
         if (same) { o.x0 = r2(z.x0 + e0.dx); o.x1 = r2(z.x1 + e0.dx); o.z0 = r2(z.z0 + e0.dz); o.z1 = r2(z.z1 + e0.dz); } else { o.x0 = -R.HX; o.x1 = R.HX; o.z0 = -R.HZ; o.z1 = R.HZ; } return o; };
     const air = [].concat(...S.letters.map(k => AIR_HOME[k] || [])).map(boxOf).filter(Boolean);
-    const lines = (S.letters.indexOf('C') >= 0 ? O_FIELDS.l : []).concat(S.letters.indexOf('H') >= 0 ? O_GROUNDS.l : []);
-    ROOMS_OUT.push({ S, R, c2, hAt, des: !!DES, own: featsOut, feats: spaces2.concat(featsOut), props: propsOut, doors: doorsOut, ways, slope: slope2, paint: paint2, air, lines, sp: { x: R.gcx(spSq[0]), z: R.gcz(spSq[1]), face: spFace },
+    const lines = (S.letters.indexOf('C') >= 0 ? O_FIELDS.l : []).concat(S.letters.indexOf('H') >= 0 ? O_GROUNDS.l.concat(XLINES) : []);
+    const countersOut = COUNTERS.map(c => { const to = R.toRoom(c.x, c.z); return to ? Object.assign({}, c, { x: to[0], z: to[1] }) : null; }).filter(Boolean);
+    ROOMS_OUT.push({ S, R, c2, hAt: hPad, des: !!DES, own: featsOut, feats: spaces2.concat(featsOut), props: propsOut, doors: doorsOut, ways, slope: slope2, paint: paint2, air, lines, counters: countersOut, sp: { x: R.gcx(spSq[0]), z: R.gcz(spSq[1]), face: spFace },
         count: Object.assign({ plots: S.list.length, box: R.cols + 'x' + R.rows, spaces: spaces2.length, props: propsOut.length, features: featsOut.length, doors: doorsOut.length, natives: R.npc.length }, cnt) });
 });
 { const lost = [...DRESS.called].filter(t => !DRESS.placed.has(t)); if (lost.length) throw new Error('room.js: pieces on no laid district\'s square: ' + lost.join(' ')); }
@@ -571,7 +584,7 @@ ROOMS_OUT.forEach(o => { const { S, R } = o, w = 2 * R.HX, d = 2 * R.HZ; if (S.k
     L.push("            doors: [");
     o.doors.forEach(dr => L.push("                " + J(stripDoor(dr)) + ","));
     L.push("            ],");
-    L.push("            counters: [],");
+    L.push("            counters: " + J(o.counters || []) + ",");
     L.push("            props: [");
     for (let i = 0; i < o.props.length; i += 4) L.push("                " + o.props.slice(i, i + 4).map(J).join(", ") + ",");
     L.push("            ],");

@@ -68,64 +68,11 @@ module.exports = {
     houses(ctx) { const { building, feat, r2, SOLID, WD, WD2, SHG, FLR, GLS, BRK } = ctx;
         /* a ghost wall: the walker's block under a drawn piece (world metres) */
         const blk = (p, q, t, h) => feat({ k: 'wall', x0: r2(p[0]), z0: r2(p[1]), x1: r2(q[0]), z1: r2(q[1]), t: t || 0.3, h: h || 1.1, ghost: true, rail: false });
-        /* THE HAUNTED HOUSE (the district's landmark, on its rise): its five floors are the rooms that exist (the Hall, Upstairs, the Nursery, the Attic, the
-           Cellar), so out here it is a solid house and its front door leads into the Hall. Dark clapboard on a brick base, a hipped roof with two dormers and
-           an iron cresting, a tower over the door with a louvred top and a weathervane, two gabled bays, a railed porch across the front, brick chimneys.
-           THE EXTERIOR PASS (2026-11-16): every window has its sill, head, bars and shutters (some boarded up), corner boards, a belt course, a bracketed
-           cornice, the door's own vestibule (it covers the door row's plain surround), a back door on its stoop; three windows lit, the rest dark. */
-        const HOUSE = building('house', [14, 50, 22, 56, 'S'], 10.5, SOLID, (a, w, d) => {
-            const WALL = 0x8a8494, TRIM = 0x26222a, ROOF = 0x2c2830, LIT = 0xf0c868, DARK = 0x2a3040, SHUTC = 0x3a4440, BASE = 0x6a6068, PLANK = 0x6a5a48, f = d / 2, h2 = w / 2;
-            /* a window on a face ('f' front, 'b' back: u runs along x · 'l' / 'r' the sides: u runs along z), `out` = how far that face stands out of the main block */
-            const win = (face, u, y, o) => { o = o || {}; const lit = !!o.lit, hh = o.h || 1.7, ww = o.w || 1.3, fb = face === 'f' || face === 'b', sg = (face === 'f' || face === 'r') ? 1 : -1, base = (fb ? f : h2) + (o.out || 0);
-                const B = (du, y0, dn, su, sh, sn, key, tint, x) => fb ? a.box(u + du, y0, sg * (base + dn), su, sh, sn, key, tint, x) : a.box(sg * (base + dn), y0, u + du, sn, sh, su, key, tint, x);
-                B(0, y, 0.09, ww, hh, 0.08, GLS, lit ? LIT : DARK, { glow: lit ? 0.6 : 0.05 });
-                B(0, y - 0.12, 0.15, ww + 0.5, 0.12, 0.3, WD2, TRIM); B(0, y + hh, 0.13, ww + 0.4, 0.16, 0.24, WD2, TRIM);                    // the sill, the head
-                B(-ww / 2 - 0.06, y, 0.12, 0.12, hh, 0.1, WD2, TRIM); B(ww / 2 + 0.06, y, 0.12, 0.12, hh, 0.1, WD2, TRIM);                       // the jambs
-                B(0, y, 0.15, 0.06, hh, 0.04, WD2, TRIM); B(0, y + hh * 0.55, 0.15, ww, 0.06, 0.04, WD2, TRIM);                                // the glazing bars
-                if (o.shut !== false) { if (o.shut !== 'r') B(-ww / 2 - 0.42, y, 0.12, 0.5, hh, 0.07, WD, SHUTC); if (o.shut !== 'l') B(ww / 2 + 0.42, y, 0.12, 0.5, hh, 0.07, WD, SHUTC); }
-                if (o.boards) [0.22, 0.78, 1.3].forEach((q, i) => B(i === 1 ? 0.07 : -0.05, y + q, 0.2, ww + 0.5, 0.2, 0.05, WD, PLANK)); };   // boarded up
-            a.box(0, 0, 0, w + 0.1, 7, d + 0.1, WD, WALL, { top: false, uv: [3.5, 1.75] });
-            a.box(0, 0, 0, w + 0.5, 0.6, d + 0.5, BRK, BASE);                                                                                   // the brick base
-            for (const sx of [-1, 1]) for (const sz of [-1, 1]) a.box(sx * h2, 0.6, sz * f, 0.34, 6.2, 0.34, WD2, TRIM);                       // corner boards
-            a.box(0, 3.42, 0, w + 0.26, 0.2, d + 0.26, WD2, TRIM, { top: false });                                                              // the belt course between the storeys
-            a.box(0, 6.72, 0, w + 0.8, 0.28, d + 0.8, WD2, TRIM, { roof: true });                                                               // the cornice and its brackets
-            for (const sz of [-1, 1]) a.box(-h2 + 0.9, 6.32, sz * (f + 0.22), 0.16, 0.4, 0.36, WD2, TRIM, { n: 16, step: [(w - 1.8) / 15, 0, 0] });
-            a.roof('hip', 0, 7, 0, w + 1.4, 3.4, d + 1.4, SHG, ROOF);
-            a.box(-3.3, 10.38, 0, 0.06, 0.5, 0.06, null, IRON, { n: 12, step: [0.6, 0, 0], roof: true }); a.box(0, 10.78, 0, 6.9, 0.05, 0.05, null, IRON, { roof: true });   // the iron cresting on the ridge
-            for (const x of [-5.6, 5.6]) { a.box(x, 7, f - 3, 1.9, 1.9, 6, WD, WALL, { top: false, uv: [3.5, 1.75], roof: true }); a.roof('gable', x, 8.9, f - 3, 6.3, 1.0, 2.3, SHG, ROOF, { ry: 90, keyEnd: WD, tintEnd: WALL });   // the two dormers
-                a.box(x, 7.5, f + 0.04, 1.0, 1.15, 0.06, GLS, DARK, { glow: 0.05, roof: true }); a.box(x, 7.38, f + 0.08, 1.4, 0.12, 0.2, WD2, TRIM, { roof: true }); a.box(x, 8.65, f + 0.08, 1.4, 0.12, 0.2, WD2, TRIM, { roof: true }); }
-            /* the tower over the door (flush with the front: nothing drawn stands where you walk) */
-            a.box(0, 0, f - 2.7, 5.6, 12.6, 5.6, WD, WALL, { top: false, uv: [3.5, 1.75] }); a.roof('pyramid', 0, 12.6, f - 2.7, 6.6, 5.2, 6.6, SHG, ROOF);
-            a.box(0, 12.2, f - 2.7, 6.0, 0.3, 6.0, WD2, TRIM, { roof: true }); a.box(0, 7.3, f - 2.7, 5.9, 0.2, 5.9, WD2, TRIM, { top: false });
-            for (const sx of [-1, 1]) for (const sz of [-1, 1]) a.box(sx * 2.8, 7.5, f - 2.7 + sz * 2.8, 0.3, 4.7, 0.3, WD2, TRIM);
-            a.box(0, 10.5, f + 0.13, 1.7, 0.12, 0.08, WD2, TRIM, { n: 6, step: [0, 0.24, 0] }); a.box(0, 10.4, f + 0.11, 1.9, 1.5, 0.05, null, 0x121014);                           // the louvred top, front
-            for (const s of [-1, 1]) { a.box(s * 2.93, 10.5, f - 2.7, 0.08, 0.12, 1.7, WD2, TRIM, { n: 6, step: [0, 0.24, 0] }); a.box(s * 2.91, 10.4, f - 2.7, 0.05, 1.5, 1.9, null, 0x121014);
-                a.box(s * 2.88, 8.2, f - 2.7, 0.08, 1.6, 1.2, GLS, DARK, { glow: 0.05 }); }
-            a.cyl(0, 17.75, f - 2.7, 0.07, 1.7, null, IRON, { roof: true }); a.box(0, 19.0, f - 2.7, 1.0, 0.07, 0.05, null, IRON, { roof: true }); a.box(0.42, 18.9, f - 2.7, 0.2, 0.28, 0.05, null, IRON, { roof: true });   // the weathervane
-            win('f', 0, 8.3, { lit: true, h: 2.0, w: 1.4, out: 0.1, shut: false }); win('f', 0, 4.5, { out: 0.1, h: 1.6 });
-            /* the two gabled bays */
-            for (const s of [-1, 1]) { a.box(s * 9.6, 0, f - 0.85, 5.2, 8.4, 1.9, WD, WALL, { top: false, uv: [3.5, 1.75] }); a.roof('gable', s * 9.6, 8.4, f - 0.85, 5.8, 2.4, 2.4, SHG, ROOF, { keyEnd: WD, tintEnd: WALL });
-                a.box(s * 9.6, 0, f - 0.85, 5.5, 0.6, 2.2, BRK, BASE); a.box(s * 9.6, 8.15, f - 0.85, 5.6, 0.22, 2.3, WD2, TRIM, { roof: true });
-                for (const e of [-1, 1]) a.box(s * 9.6 + e * 2.6, 0.6, f + 0.1, 0.3, 7.6, 0.3, WD2, TRIM);
-                win('f', s * 9.6, 1.1, { out: 0.1, boards: s > 0 }); win('f', s * 9.6, 4.4, { out: 0.1, lit: s < 0 });
-                a.box(s * 10.6, 7, -4.2, 1.3, 5.6, 1.3, BRK, 0x7a5a50, { roof: true }); a.box(s * 10.6, 12.6, -4.2, 1.6, 0.3, 1.6, BRK, 0x5a4640, { roof: true }); a.box(s * 10.6, 12.9, -4.2, 0.6, 0.5, 0.6, BRK, 0x3a2e2a, { roof: true }); }
-            win('f', -5.6, 1.1, { boards: true }); win('f', 5.6, 1.1, { lit: true }); win('f', -5.6, 4.4); win('f', 5.6, 4.4, { shut: 'l' });
-            for (const sd of ['l', 'r']) [-7.9, -2.65, 2.6, 7.85].forEach((z, i) => { win(sd, z, 1.1, { boards: (sd === 'l' && i === 1) || (sd === 'r' && i === 2) }); win(sd, z, 4.4, { shut: (sd === 'r' && i === 0) ? 'r' : undefined }); });
-            for (let x = -10.5; x <= 10.5; x += 3.5) { if (Math.abs(x) > 0.1) win('b', x, 1.1, { boards: x === 7 }); win('b', x, 4.4); }
-            a.box(0, 0, -f - 0.95, 2.6, 0.6, 1.7, BRK, BASE); a.box(0, 0.6, -f - 0.1, 1.2, 2.2, 0.08, WD2, 0x3a2c24); a.box(0, 2.8, -f - 0.14, 1.7, 0.16, 0.2, WD2, TRIM);   // the back door on its stoop
-            for (const s of [-1, 1]) a.box(s * 0.7, 0.6, -f - 0.14, 0.14, 2.2, 0.16, WD2, TRIM);
-            /* the porch on the square row before the door: boards, posts, rails on the two side bays and the ends, a lean-to roof */
-            a.box(0, 0, f + 1.75, 13.6, 0.16, 3.4, FLR, 0x5a5048);
-            for (const x of [-6.6, -3.4, 3.4, 6.6]) { a.box(x, 0, f + 3.3, 0.22, 3.0, 0.22, WD2, TRIM); a.box(x, 2.55, f + 3.3, 0.7, 0.12, 0.12, WD2, TRIM); }
-            for (const s of [-1, 1]) { for (const y of [0.3, 0.95]) { a.box(s * 5.0, y, f + 3.3, 3.0, 0.08, 0.1, WD2, TRIM); a.box(s * 6.7, y, f + 1.75, 0.1, 0.08, 3.1, WD2, TRIM); }
-                a.box(s * 5.0 - 1.35, 0.3, f + 3.3, 0.06, 0.65, 0.06, WD2, TRIM, { n: 10, step: [0.3, 0, 0] }); a.box(s * 6.7, 0.3, f + 0.4, 0.06, 0.65, 0.06, WD2, TRIM, { n: 10, step: [0, 0, 0.3] }); }
-            a.roof('shed', 0, 3.0, f + 1.85, 14.2, 0.8, 3.8, SHG, ROOF); a.box(0, 2.82, f + 3.42, 13.9, 0.2, 0.1, WD2, TRIM);
-            /* the door's vestibule: panelled cheeks and a front with the doorway cut out, a hood over it, two oil lamps (the door itself is the tool's row) */
-            for (const s of [-1, 1]) { a.box(s * 1.85, 0, f + 0.52, 0.2, 3.0, 0.9, WD, 0x5e5866, { uv: [3.5, 1.75] }); a.box(s * 0.72, 0, f + 1.02, 0.2, 2.42, 0.12, WD2, TRIM);
-                a.box(s * 1.5, 1.75, f + 1.1, 0.2, 0.34, 0.2, null, AMBER, LAMP); a.box(s * 1.5, 2.09, f + 1.1, 0.28, 0.07, 0.28, null, IRON); a.box(s * 1.5, 1.68, f + 1.1, 0.28, 0.07, 0.28, null, IRON); }
-            a.P.push({ s: 'quad', p: [0, 0, r2(f + 0.97)], size: [3.9, 3.0], ry: 0, hole: [0, 1.24, 2.32], key: WD, tint: 0x5e5866, uv: [3.5, 1.75] });
-            a.box(0, 2.32, f + 1.02, 1.64, 0.18, 0.12, WD2, TRIM); a.box(0, 2.5, f + 1.25, 2.5, 0.5, 0.6, WD2, TRIM); a.box(0, 2.98, f + 0.52, 4.1, 0.1, 1.0, WD2, TRIM);   // the door's head and its hood
-        });
+        /* THE HAUNTED HOUSE, ONE BUILDING (2026-11-30, mondo: "completely redo the Haunted house from an architectural point of view, like the buildings in
+           disaster city"): a real walk-in house on its rise, no room behind its door. The cellar, the ground floor, the first floor and the attic are floors of
+           it, joined by stairs you walk; its outside, its inside and everything in it are docs/areas/estate/house.js. */
+        const HK = require('../house.js')(ctx), HOUSE = building('house', [14, 50, 22, 56, 'S'], 10.5, HK.row, HK.outside);
+        HK.inside();
         { const f = HOUSE.fd / 2;                                                                  // the porch rails block: the two side bays and the ends
           for (const s of [-1, 1]) { blk(HOUSE.at(s * 6.7, f + 3.3), HOUSE.at(s * 3.4, f + 3.3)); blk(HOUSE.at(s * 6.7, f + 0.2), HOUSE.at(s * 6.7, f + 3.3)); } }
     },
