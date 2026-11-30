@@ -77304,7 +77304,12 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         ve_laurel: 'world/props/meshy/wishlist/laurel_wreath.glb', ve_lyre: 'world/props/meshy/wishlist/lyre.glb', ve_column: 'world/props/meshy_decor/greek_column.glb' };
     Object.keys(_VE_FILES).forEach(function (k) { if (!_WPN_MODELS[k]) _WPN_MODELS[k] = { url: 'https://cdn.entropywars.net/Assets/' + _VE_FILES[k], axis: 'y' }; _WPN_TEX_CAP[k] = 1024; });
     function _veWarm(keys) { for (var i = 0; i < keys.length; i++) try { _wpnLoad(keys[i]); } catch (e) {} }
-    function _veSide(p) { var u = null; try { u = p.sx != null ? _fx5UnitAt(p.sx, p.sy) : null; } catch (e) {} return _hdSide(u || { player: p.owner }); }
+    function _veSide(p) {
+        var u = null;
+        try { if (p.uid != null && typeof GAME !== 'undefined' && GAME.state && GAME.state.units) { var us = GAME.state.units; for (var i = 0; i < us.length; i++) if (us[i].id === p.uid) { u = us[i]; break; } } } catch (e) {}
+        try { if (!u && p.sx != null) u = _fx5UnitAt(p.sx, p.sy); } catch (e) {}
+        return _hdSide(u || { player: p.owner });
+    }
     function _veBubbleTex() {
         return _pzTex('ve-bubble', 64, 64, function (g) { g.strokeStyle = '#ffffff'; g.lineWidth = 4; g.beginPath(); g.arc(32, 32, 26, 0, 6.29); g.stroke(); g.fillStyle = 'rgba(255,255,255,0.28)'; g.beginPath(); g.arc(32, 32, 26, 0, 6.29); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(22, 21, 7, 4, -0.7, 0, 6.29); g.fill(); });
     }
@@ -77397,7 +77402,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         if (_veOff() || !_pzSeen(sx, sy) || !_pzOnce('ve:foam@' + sx + ',' + sy, 900)) return;
         var hold = Math.max(520, p.holdMs || 900);
         try { var TR = (typeof ThreeRenderer !== 'undefined') ? ThreeRenderer : null; if (p.uid != null && TR && typeof TR.wingAct === 'function') TR.wingAct(p.uid, 'clap', hold + 700); } catch (e) {}
-        var F = _nrvFrame(sx, sy), ts = F.ts * _SV_U, C = _veSide({ sx: sx, sy: sy, owner: p.owner }), R = F.ts * 5.2, rings = [], i;
+        var F = _nrvFrame(sx, sy), ts = F.ts * _SV_U, C = _veSide({ sx: sx, sy: sy, owner: p.owner, uid: p.uid }), R = F.ts * 5.2, rings = [], i;
         for (i = 0; i < 3; i++) rings.push(_svFloor(F, _veFoamTex(), R, R, i === 1 ? C.a : _VE.foam, { y: 0.05 + 0.012 * i, rot: i * 0.9 }));
         var bub = _svSpray(F, _veBubbleTex(), 26, { cols: [_VE.foam, _VE.sea, 0xffffff], y: ts * 0.15, out: 1.9, up: 0.8, grav: -0.2, ms: 1500, size: 1.0, spread: 500, delay: Math.min(hold * 0.55, 800) });
         _fxDelay(function () { try { _capLight(sx, sy, 0xbff4ff, { i: 2.2, r: 5.0, ms: 520 }); } catch (e) {} }, Math.min(hold * 0.6, 850));
@@ -77480,7 +77485,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     _BUG_ON_WINDUP.emBread = function (sx, sy, p) {
         _veWarm(_VE_EM);
         if (_veOff() || !_pzSeen(sx, sy) || !_pzOnce('ve:bread@' + sx + ',' + sy, 900)) return;
-        var F = _nrvFrame(sx, sy), ts = F.ts * _SV_U, hold = Math.max(420, p.holdMs || 700), C = _veSide({ sx: sx, sy: sy, owner: p.owner }), Hc = _svTop(sx, sy, ts);
+        var F = _nrvFrame(sx, sy), ts = F.ts * _SV_U, hold = Math.max(420, p.holdMs || 700), C = _veSide({ sx: sx, sy: sy, owner: p.owner, uid: p.uid }), Hc = _svTop(sx, sy, ts);
         var loaves = _svSpray(F, _veBreadTex(), 16, { cols: [0xffffff], y: Hc * 0.8, out: 2.6, up: 1.5, grav: 2.6, ms: 1300, size: 3.6, spread: 260, delay: hold * 0.5 });
         var petals = _svSpray(F, _vePetalTex(), 30, { cols: [_VE.rose, _VE.gold, _VE.cream, _VE.purple], y: Hc * 1.1, out: 2.4, up: 1.6, grav: 0.9, ms: 1900, size: 1.7, spread: 500, delay: hold * 0.5 });
         var ring = _svFloor(F, _svRingTex(), F.ts * 7, F.ts * 7, _VE.gold, { add: 1 }), ring2 = _svFloor(F, _svRingTex(), F.ts * 7, F.ts * 7, C.a, { add: 1, y: 0.06 });
