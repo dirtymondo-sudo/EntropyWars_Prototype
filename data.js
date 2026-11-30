@@ -396,6 +396,8 @@ const FINISHERS = {
     'virus':          { id: 'fin_virus', name: 'Format C:', glyph: '🦠', type: 'anomaly', sig: 'corruptedSave', built: true, tagline: 'ALL DATA ON THIS DRIVE WILL BE LOST', desc: 'A progress bar opens over the victim and fills, file by file, and then there is nothing left to delete.' },   // 2026-11-18 THE VIRUS (mondo approved the kit) (borrows the corruptedSave staging)
     'hollow':         { id: 'fin_hollow', name: 'Lights Out', glyph: '🎭', type: 'anomaly', sig: 'devoured', built: true, tagline: 'SLEEP NOW', desc: 'A sleeping mask settles over the face, the eyes behind it close, and the maw takes what is left of the dream.' },   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) (borrows the devoured staging)
     'interface':      { id: 'fin_interface', name: 'Upload Complete', glyph: '🔌', type: 'tech', sig: 'corruptedSave', built: true, tagline: 'UPLOAD COMPLETE', desc: 'The victim breaks into pixels that run up the wire into the cube. For a moment the cube wears their face. Then it smiles.' },   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) (borrows the corruptedSave staging)
+    'venus':          { id: 'fin_venus', name: 'Fatal Attraction', glyph: '💋', type: 'divine', sig: 'kissOfDeath', built: true, tagline: 'LOVE HURTS', desc: 'She blows one last kiss. The victim walks into it smiling, and the foam closes over where they stood.' },   // 2026-11-30 VENUS + THE EMPEROR (borrows the kissOfDeath staging; the name is a first pass)
+    'emperor':        { id: 'fin_emperor', name: 'Damnatio Memoriae', glyph: '👎', type: 'human', sig: 'byOrderOf', built: true, tagline: 'STRIKE THE NAME FROM THE RECORD', desc: 'By decree the statues come down and the name is chiselled off every stone. The victim was never here.' },   // 2026-11-30 VENUS + THE EMPEROR (borrows the byOrderOf staging; the name is a first pass)
     'weatherman':     { id: 'fin_weatherman', name: 'Severe Weather Alert', glyph: '🌪', type: 'human', sig: 'upUpAndAway', built: true, tagline: 'STAY INDOORS', desc: 'The alert tone sounds, a funnel cloud drops out of a green sky and takes the victim up, live on the six o\'clock news.' },   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR (borrows the upUpAndAway staging)
     'leprechaun':     { id: 'fin_leprechaun', name: 'End of the Rainbow', glyph: '🍀', type: 'anomaly', sig: 'hoard', built: true, tagline: 'FINDERS KEEPERS', desc: 'A rainbow comes down on the victim, the pot of gold at its end comes down after it, and the leprechaun counts the coins.' },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC (borrows the hoard staging; the name is a first pass)
     'medic':          { id: 'fin_medic', name: 'Flatline', glyph: '🩺', type: 'human', sig: 'theDose', built: true, tagline: 'TIME OF DEATH', desc: 'The monitor beeps slower and slower, the line goes flat, and the doctor checks the clock.' },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC (borrows theDose staging; the name is a first pass)
@@ -687,6 +689,8 @@ const RACE_ELEMENT_AFFINITY = {
     'virus': { poison: 'resist', lightning: 'resist', water: 'weak' },   // 2026-11-18 THE VIRUS (mondo approved the kit): made of poison and current; water shorts it
     'hollow': { psychic: 'resist', light: 'weak' },   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name): a dream that moves you; light wakes it
     'interface': { psychic: 'resist', water: 'weak' },   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit): nobody is home in the body; water in the cube is the end of it
+    'venus': { water: 'resist', lightning: 'weak' },   // 2026-11-30 VENUS + THE EMPEROR: born of the sea foam; she stands in water
+    'emperor': { poison: 'resist', metal: 'weak' },   // 2026-11-30 VENUS + THE EMPEROR: every dish is tasted first; the knives on the Ides of March
     'weatherman': { wind: 'resist', lightning: 'weak' },   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR: dressed for the wind; a man with a metal umbrella in a thunderstorm
     'leprechaun': { nature: 'resist', metal: 'weak' },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: a fae of the green hills; cold iron is the bane of the fae
     'medic': { poison: 'resist' },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: every shot in the book, twice
@@ -3128,6 +3132,14 @@ const RACE_PROFILES = {
         label: 'The Interface',
         types: ['human', 'tech']
     },
+    'venus': {   // 2026-11-30 VENUS + THE EMPEROR (mondo's pick 21 of the 11-29 concepts: born from the sea on her shell)
+        label: 'Venus',
+        types: ['divine']
+    },
+    'emperor': {   // 2026-11-30 VENUS + THE EMPEROR (mondo's pick Emperor A of the 11-29 concepts: the decadent Caesar)
+        label: 'Emperor',
+        types: ['human']
+    },
     'streamer': {   // 2026-11-18 THE STREAMER + E-GIRL (mondo approved the kit): one race, the E-Girl is its female (like the Priest + the Nun)
         label: 'Streamer',
         labelMale: 'Streamer',
@@ -4036,6 +4048,14 @@ const PASSIVE_DEFS = {
         id: 'prDamsel', icon: '👑', name: 'Damsel in Distress',
         desc: 'The first time each round an enemy hits her, every ally within 3 rushes to her defence: +1 ATK stage.',
     },
+    vnAdored: {   // 2026-11-30 VENUS + THE EMPEROR: battle.js VENUS + THE EMPEROR (_veAdoredHit, from applyDamageToUnit)
+        id: 'vnAdored', icon: '💋', name: 'Adored',
+        desc: 'Nobody can bear to hurt her twice. The first time each round an enemy within 2 squares hits her, that enemy is Charmed for 1 round: it cannot move.',
+    },
+    emAve: {   // 2026-11-30 VENUS + THE EMPEROR: battle.js VENUS + THE EMPEROR (_veAveMult, from applyDamageToUnit)
+        id: 'emAve', icon: '🏛', name: 'Ave, Imperator',
+        desc: 'They fight harder where he can see them. Every other ally within 3 squares of him deals 10% more damage. Two Emperors do not add up.',
+    },
     lgRosettes: {   // 2026-11-27 THE NEW RACES 5: battle.js THE NEW RACES 5 (_lgRoundEnd, _lgAmbushCrit)
         id: 'lgRosettes', icon: '🐆', name: 'Rosettes',
         desc: 'A round in which she lands no hit, she fades into the grass at its end: Invisible. The first hit she lands from hiding is a sure critical hit.',
@@ -4201,6 +4221,8 @@ const RACE_PASSIVES = {
     'centaur':       ['cenHitAndRun'],   // 2026-11-24 THE CENTAUR
     'cheerleader':   ['chSpirit'],   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD
     'princess':      ['prDamsel'],   // 2026-11-24 THE PRINCESS
+    'venus':         ['vnAdored'],   // 2026-11-30 VENUS + THE EMPEROR
+    'emperor':       ['emAve'],   // 2026-11-30 VENUS + THE EMPEROR
     'leopard girl':  ['lgRosettes'],   // 2026-11-27 THE NEW RACES 5
     'draconian':     ['dcDominion'],   // 2026-11-27 THE NEW RACES 5
     'flower girl':   ['fgPollinate'],   // 2026-11-27 THE NEW RACES 5
@@ -4287,7 +4309,7 @@ const RACE_MERGED = { 'nun': { race: 'priest', gender: 'female' } };
 /* 👁🌑 THE REALM WINDOW: races that SEE a Shadow Realm pair on their own turns (they cannot touch it). A projecting
    spirit both sees and touches (battle.js unitSeesRealm / unitCrossesRealm). */
 const REALM_SIGHT_RACES = ['ghost', 'shadow entity'];
-const AVAILABLE_RACES = ['cherub', 'seraph', 'pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'janus', 'actor', 'octopus girl', 'saturn', 'interface'];
+const AVAILABLE_RACES = ['cherub', 'seraph', 'pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'janus', 'actor', 'octopus girl', 'saturn', 'interface', 'venus', 'emperor'];
 /* THE COMING RACES (2026-11-19, mondo: "wire them in the game at least in the relation web, give them sprite ai portraits ... my associate
    [does] their spell and combat plan on another account"): races whose model, sprite and name are in (sprites.js RACE_MODELS_3D,
    RACE_PROFILES) but whose kit is not. They are NOT playable: the Relationship Web lists them (docs/plans/story-web/build/fresh.js).
@@ -4317,6 +4339,8 @@ const RACE_KITS = {
     'virus': { range: 2 },   // 2026-11-18 THE VIRUS (mondo approved the kit): the basic attack is a lash of code from its tendrils, and they reach
     'hollow': { range: 3 },   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name): the basic attack is a crystal sliver a finger flicks
     'interface': { range: 2 },   // 2026-11-29 THE INTERFACE: Body Slam, the cube whirls her body round on her wires like a flail, reach 2 (mondo 11-29: "swing the body and slap people with it", then "way bigger and wilder ... reach 2 at least"; was a wire lash, reach 3)
+    'venus': { range: 3 },   // 2026-11-30 VENUS + THE EMPEROR: the basic attack is a blown kiss
+    'emperor': { range: 3 },   // 2026-11-30 VENUS + THE EMPEROR: the basic attack is a pointed finger (he never touches anyone)
     'weatherman': { range: 2 },   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR: the umbrella jab reaches (his); the microphone's feedback whine (hers)
     'centaur': { range: 4 },   // 2026-11-24 THE CENTAUR: the bow
     'cheerleader': { range: 1 },   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD: the basic attack is a high kick
@@ -4476,6 +4500,8 @@ const RACE_CLASS = {
     'virus': 'specialist',   // 2026-11-18 THE VIRUS (mondo approved the kit)
     'hollow': 'specialist',   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) (a controller)
     'interface': 'caster',   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
+    'venus': 'support',   // 2026-11-30 VENUS + THE EMPEROR: her kiss heals a friend and charms an enemy
+    'emperor': 'support',   // 2026-11-30 VENUS + THE EMPEROR: he gives the verdict; the others do the fighting
     'weatherman': 'specialist',   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR: he moves the sky, she runs the show
     'leprechaun': 'specialist',   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: the gold, the luck, the rainbow
     'medic': 'healer',   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: the Doctor and the Nurse
@@ -4582,6 +4608,8 @@ const RACE_TERRAIN_PREFERENCE = {
     'virus': 'wasteland',   // 2026-11-18 THE VIRUS (mondo approved the kit)
     'hollow': 'tree',   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) (as the Dreameater)
     'interface': 'urban',   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
+    'venus': 'water',   // 2026-11-30 VENUS + THE EMPEROR: born of the sea
+    'emperor': 'urban',   // 2026-11-30 VENUS + THE EMPEROR
     'weatherman': 'urban',   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR: Disaster City's news station
     'leprechaun': 'grass',   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: the green hills, a first pass
     'medic': 'urban',   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: the hospital, a first pass
@@ -5022,6 +5050,8 @@ const RACE_BASE_STATS = {
     'virus':              { hp:  930, mp: 220, atk:  40, def:  60, mdef: 160, int: 241, vision: 3, crt: 18, spd:  90 },   // 2026-11-18 THE VIRUS (mondo approved the kit) — first pass: a frail magic specialist; LAB LOOP 11-22 PASS 2: HP 780→860, M.ATK 180→212 (34.0% over 109 games); LAB LOOP 11-23 PASS 2: HP 860→930, M.ATK 212→241 (37.1% over 135 games)
     'hollow':             { hp:  880, mp: 230, atk:  40, def:  70, mdef: 150, int: 190, vision: 4, crt: 15, spd: 100 },   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) — first pass (the plan's numbers): a floating controller
     'interface':          { hp:  860, mp: 240, atk:  30, def:  75, mdef: 150, int: 185, vision: 4, crt: 15, spd:  90 },   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) — first pass on the caster median: frail, slow, a floating controller
+    'venus':              { hp:  940, mp: 240, atk:  40, def:  75, mdef: 150, int: 165, vision: 4, crt: 15, spd: 110 },   // 2026-11-30 VENUS + THE EMPEROR — first pass on the support median (the Princess's line): frail, quick, a magic support
+    'emperor':            { hp: 1250, mp: 210, atk:  45, def: 105, mdef: 125, int: 155, vision: 4, crt: 12, spd:  70 },   // 2026-11-30 VENUS + THE EMPEROR — first pass on the support median: a big slow body that never swings
     'weatherman':         { hp:  930, mp: 230, atk:  70, def:  80, mdef: 125, int: 160, vision: 4, crt: 18, spd: 105 },   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR — first pass on the specialist median
     'leprechaun':         { hp:  900, mp: 210, atk:  82, def:  80, mdef: 120, int: 155, vision: 4, crt: 26, spd: 125 },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC — first pass on the specialist median: small, quick and lucky
     'medic':              { hp: 1050, mp: 220, atk:  80, def:  95, mdef: 125, int: 145, vision: 3, crt: 15, spd: 105 },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC — first pass on the support median (the Doctor and the Nurse share it)
@@ -5252,6 +5282,8 @@ const RACE_PHYSIQUE = {
     'virus':               { h: 1.50, w: 30 },   // 2026-11-18 THE VIRUS (mondo approved the kit): the spiked ball hovering, tendrils down
     'hollow':              { h: 2.40, w: 60 },   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name): the maw ring hovering, the finger chandelier hanging under it
     'interface':           { h: 4.50, w: 110 },   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit): her body hung on 1.4 m of wire under the server cube
+    'venus':               { h: 1.74, w: 55 },   // 2026-11-30 VENUS + THE EMPEROR
+    'emperor':             { h: 1.72, w: 120 },   // 2026-11-30 VENUS + THE EMPEROR: the plump Caesar
     'weatherman':          { h: 1.80, w: 76 },   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR
     'leprechaun':          { h: 1.10, w: 34 },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
     'medic':               { h: 1.78, w: 72 },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
@@ -11625,6 +11657,64 @@ const RACE_ABILITIES = {
         { id: 'ifUpload', name: 'Upload', tier: 4, families: ['interface'], cost: 90, apCost: 1, cooldownRounds: 4, spellType: 'tech',
           type: 'damage', kind: 'damage', damageType: 'magic', dmg: 150, range: 7, ignoresLineOfSight: true, plugTarget: true, uploadPer: 30, uploadMp: 60, needsWire: 'enemy', animSlot: 'ifUpload',
           desc: 'She pulls a mind up the wire. One of her Plugged enemies takes MEDIUM magic damage, +30 for every other wire she has out, through cover, and its wire rips out. If it dies she gets 60 MP back and every wire still out is renewed. Cooldown: 4 rounds.' },
+    ],
+    'venus': [
+        /* VENUS (2026-11-30, thread "Build Venus and Emperor spells"; mondo's pick 21 of the 11-29 concepts, born from the sea on her
+           shell; the kit is Claude's first pass, waiting for his look). A support who never strikes: her kiss heals a friend and
+           Charms an enemy (`procedure` + `anyTeam` + `onAlly`, the Plastic Surgeon's way), the Golden Apple sets a group against
+           itself (Discord), Sea Foam washes out from the shell (a self-centred `aoe` with `pushDistance`; battle.js _veAfterCast
+           adds the heal + cleanse for her side), Heart's Desire takes an enemy's next turn (`possess`, two turns on a Charmed one).
+           ADORED (passive vnAdored): the first enemy within 2 that hits her each round is Charmed. No new status, no new rule
+           beyond that. Her shell is its own part (three-renderer.js THE UNIT GEAR `mount`). Notes: docs/notes/champions-combat.md
+           "VENUS + THE EMPEROR". */
+        { id: 'vnKiss', name: 'Blow a Kiss', tier: 1, families: ['venus'], cost: 25, apCost: 1, spellType: 'divine', vfxElement: 'light',
+          animClip: { name: 'Big_Heart_Gesture', lib: 9, ts: 1.5, trim: [0.5, 2.6], strikeAt: 1.4 },
+          element: 'psychic', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 70, range: 4, procedure: true, anyTeam: true, noSelf: true,
+          statusEffects: [{ id: 'charm', duration: 1 }],
+          onAlly: { type: 'heal', kind: 'heal', healAmt: 90, cleanse: 1 },
+          desc: 'A kiss off the palm. On an enemy within 4: WEAK magic damage, and it is Charmed for 1 round (it cannot move). On an ally within 4: heals a SMALL amount and removes 1 debuff.' },
+        { id: 'vnApple', name: 'Golden Apple', tier: 2, families: ['venus'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'divine', vfxElement: 'light',
+          animClip: { name: 'Female_Crouch_Pick_Throw_Forward', lib: 10, ts: 1.4, trim: [0.9, 2.8], strikeAt: 2.21 },
+          element: 'psychic', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 60, range: 4, aoeRadius: 1,
+          statusEffects: [{ id: 'discord', duration: 2 }], bonusVsStatus: { status: 'charm', mult: 1.5 },
+          desc: 'For the fairest. She rolls a golden apple into a 3x3 within 4 and everyone there fights over it: WEAK magic damage and Discord for 2 rounds (ATK and DEF lowered). Deals bonus damage to Charmed targets. Cooldown: 2 rounds.' },
+        { id: 'vnFoam', name: 'Sea Foam', tier: 3, families: ['venus'], cost: 75, apCost: 1, cooldownRounds: 3, spellType: 'divine',
+          animClip: { name: 'Kneel_on_One_Knee_and_Stand', lib: 10, ts: 1.4, trim: [0, 2.0], strikeAt: 1.38 },
+          element: 'water', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 80, range: 0, aoeRadius: 2, aoeOriginSelf: true, pushDistance: 1,
+          statusEffects: [{ id: 'wet', duration: 2 }], vnFoamHeal: 110, vnFoamCleanse: 1,
+          desc: 'The shell claps and the sea she was born from rolls out of it. Every enemy within 2 takes WEAK water magic damage, is Wet for 2 rounds and is washed 1 square back. She and every ally within 2 heal a MEDIUM amount and lose 1 debuff. Cooldown: 3 rounds.' },
+        { id: 'vnDesire', name: "Heart's Desire", tier: 4, families: ['venus'], cost: 100, apCost: 1, cooldownRounds: 4, spellType: 'divine',
+          animClip: { name: 'Call_Gesture', lib: 9, ts: 1.45, trim: [1.2, 3.2], strikeAt: 2.19 },
+          element: 'psychic', type: 'debuff', kind: 'possess', range: 4, activations: 1, bonusVsStatus: { status: 'charm', mult: 2 },
+          statusEffects: [{ id: 'possessed', duration: 2 }],
+          desc: "She crooks a finger and it would do anything for her. A Single Enemy within 4 is YOURS for its next activation: move it, attack with it, cast with it. Two activations if it is Charmed. Bosses cannot be taken. Cooldown: 4 rounds." },
+    ],
+    'emperor': [
+        /* THE EMPEROR (2026-11-30, the same thread; mondo's pick Emperor A of the 11-29 concepts, the decadent Caesar in the purple
+           toga; the kit is Claude's first pass, waiting for his look). He never touches anyone: he gives the verdict. Thumbs Down
+           Marks an enemy, Thumbs Up spares an ally (a heal + Indomitable; a Gladiator also gets `emFavor` Favor, battle.js
+           _veAfterCast), Bread and Circuses is a `warCry` (Regen for the allies in reach; the hook adds the heal and Slows the
+           enemies in reach), Rome Burns is a 5x5 of fire that hits a Marked body harder. AVE, IMPERATOR (passive emAve): every
+           other ally within 3 of him deals 10% more damage (battle.js _veAveMult). Notes: docs/notes/champions-combat.md
+           "VENUS + THE EMPEROR". */
+        { id: 'emThumbsDown', name: 'Thumbs Down', tier: 1, families: ['emperor'], cost: 25, apCost: 1, spellType: 'human',
+          animClip: { name: 'Neck_Slashing_Gesture', lib: 8, ts: 1.45, trim: [0.8, 2.9], strikeAt: 2.0 },
+          element: 'psychic', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 60, range: 5,
+          statusEffects: [{ id: 'marked', duration: 2, bonusDamage: 35 }],
+          desc: 'The verdict. A Single Enemy within 5 takes WEAK magic damage and is Marked for 2 rounds: every hit on it deals more.' },
+        { id: 'emThumbsUp', name: 'Thumbs Up', tier: 2, families: ['emperor'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'human', vfxElement: 'light',
+          animClip: { name: 'Half_Squat_with_Thumb_Up', lib: 9, ts: 1.4, trim: [0.5, 2.4], strikeAt: 0.99 },
+          type: 'heal', kind: 'heal', range: 5, healAmt: 100, statusEffects: [{ id: 'indomitable', duration: 1 }], emFavor: 2,
+          desc: 'Spared. A Single Ally within 5 heals a MEDIUM amount and is Indomitable for 1 round: the next killing blow leaves it on 1 HP. A Gladiator also gains 2 Favor. Cooldown: 2 rounds.' },
+        { id: 'emBread', name: 'Bread and Circuses', tier: 3, families: ['emperor'], cost: 75, apCost: 1, cooldownRounds: 3, spellType: 'human',
+          animClip: { name: 'Talk_with_Hands_Open', lib: 9, ts: 1.5, trim: [0, 2.2], strikeAt: 0.9 },
+          type: 'buff', kind: 'warCry', range: 0, auraRadius: 3, teamStatusEffects: [{ id: 'regen', duration: 2 }], emBreadHeal: 90, emBreadSlow: 2,
+          desc: 'Free bread, free games. He and every ally within 3 heal a SMALL amount and get Regen for 2 rounds. Every enemy within 3 stops to watch: Slowed for 2 rounds. Cooldown: 3 rounds.' },
+        { id: 'emRome', name: 'Rome Burns', tier: 4, families: ['emperor'], cost: 100, apCost: 1, cooldownRounds: 4, spellType: 'human',
+          animClip: { name: 'Stand_and_Drink', lib: 9, ts: 1.45, trim: [3.0, 5.0], strikeAt: 4.2 },
+          element: 'fire', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 140, range: 5, aoeRadius: 2, leaveTerrain: 'scorched',
+          statusEffects: [{ id: 'burn', duration: 2 }], bonusVsStatus: { status: 'marked', mult: 1.5 },
+          desc: 'He raises his cup and the city goes up. Deals MEDIUM fire magic damage to All Enemies in a 5x5 within 5, Burns them for 2 rounds and scorches the ground. Deals bonus damage to Marked targets. Cooldown: 4 rounds.' },
     ],
     'hollow': [
         /* THE MASKS (2026-11-23, THE HOLLOW, Horror B; mondo approved the plan 11-23 and named it): a floating controller. Lull
@@ -23344,6 +23434,8 @@ const EW_RACE_BIOMES = {
     'virus': ['neon_city', 'astral'],   // 2026-11-18 THE VIRUS (mondo approved the kit) — The Internet's quarantine
     'hollow': ['astral'],   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) — The Astral Realm (its nightmares)
     'interface': ['neon_city', 'clandestine'],   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) — no home given yet (asked mondo): The Internet and The D.U.M.B. look like her
+    'venus': ['tropical', 'divine'],   // 2026-11-30 VENUS + THE EMPEROR — no home given yet (the board: "Aphrodite or Venus may be added later"); the sea and the gods' places are a stand-in
+    'emperor': ['ancient', 'stadium'],   // 2026-11-30 VENUS + THE EMPEROR — no home given yet; the Gladiator's places are a stand-in
     'weatherman': ['urban'],   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR — Disaster City (Hero Plaza's news office)
     'leprechaun': ['forest'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC — the green, a first pass
     'medic': ['urban'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC — the hospital, a first pass
@@ -24045,6 +24137,8 @@ const RACE_TREE = {
     'virus':         ['nrWorm', 'nrSelfReplicate', 'nrRansomware', 'nrZeroDay'],   // 2026-11-18 THE VIRUS (mondo approved the kit): its own four
     'hollow':        ['hlLull', 'hlStrings', 'hlBloom', 'hlWake'],   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name): its own four
     'interface':     ['ifPlug', 'ifSurge', 'ifBalance', 'ifUpload'],   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit): her own four
+    'venus':         ['vnKiss', 'vnApple', 'vnFoam', 'vnDesire'],   // 2026-11-30 VENUS + THE EMPEROR: her own four
+    'emperor':       ['emThumbsDown', 'emThumbsUp', 'emBread', 'emRome'],   // 2026-11-30 VENUS + THE EMPEROR: his own four
     'weatherman':    [['wnColdFront', 'wnTopStory'], ['wnSevereWeather', 'wnExclusive'], ['wnStormTracker', 'wnFakeNews'], ['wnStormOfCentury', 'wnPrimeTime']],   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR: every rung is one of each (RACE_GENDER_SPELLS): his weather, her show
     'leprechaun':    ['lpShillelagh', ['lpLuckyCoin', 'lpRainbowRoad'], 'lpFoolsGold', 'lpPotOfGold'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
     'medic':         [['mdReflexTest', 'mdSedative'], ['mdPrescription', 'mdBedsideManner'], ['mdDefibrillator', 'mdTriage'], ['mdMalpractice', 'mdCodeBlue']],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: every rung is one of each (RACE_GENDER_SPELLS): the Doctor's, the Nurse's
@@ -26387,6 +26481,26 @@ const SPELL_FAMILIES = {
         desc: 'A girl asleep on her wires under a server cube: she plugs into friend and enemy alike, and everything she does runs down those wires.',
         unique: 'interface',
         identity: { who: ['Interface', 'Uplink', 'Node'], adj: ['Wired', 'Sleeping', 'Networked'], look: ['a girl hung on a hundred black wires', 'a server cube with a green pixel face', 'bandages and cable'], vibe: ['plugs into everyone', 'shares the load'] }
+    },
+    venus: {   // 2026-11-30 VENUS + THE EMPEROR — Venus's own
+        id: 'venus',
+        name: 'Venus',
+        glyph: '🐚',
+        color: '#ff8fb8',
+        kind: 'signature',
+        desc: 'The goddess born of the sea foam, standing on her shell: a kiss that heals a friend and stops an enemy where it stands, and nobody who can bear to hurt her.',
+        unique: 'venus',
+        identity: { who: ['Venus', 'Goddess', 'Beloved'], adj: ['Adored', 'Foam-born', 'Golden'], look: ['a scallop shell', 'red-gold hair to the knees', 'a sheer white veil', 'a golden apple'], vibe: ['blows a kiss', 'turns every head'] }
+    },
+    emperor: {   // 2026-11-30 VENUS + THE EMPEROR — the Emperor's own
+        id: 'emperor',
+        name: 'The Emperor',
+        glyph: '🏛',
+        color: '#b8405a',
+        kind: 'signature',
+        desc: 'A plump Caesar in the purple who never lifts a hand except to point: his thumb decides who is spared and who is finished, and everyone fights harder where he can see them.',
+        unique: 'emperor',
+        identity: { who: ['Emperor', 'Caesar', 'Imperator'], adj: ['Imperial', 'Decadent', 'Laurelled'], look: ['a purple toga', 'a gold laurel wreath', 'a raised thumb'], vibe: ['gives the verdict', 'feeds the crowd'] }
     },
     hollow: {   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) — the Hollow's own
         id: 'hollow',
@@ -28989,6 +29103,8 @@ const RACE_FAMILIES = {
     'virus': ['malware', 'computerhacking', 'glitch', 'internetaddiction'],   // 2026-11-18 THE VIRUS (mondo approved the kit)
     'hollow': ['hollow', 'nightmares', 'astral', 'fractal'],   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name)
     'interface': ['interface', 'computerhacking', 'lightning', 'glitch'],   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
+    'venus': ['venus', 'seduction', 'water', 'healingmagic'],   // 2026-11-30 VENUS + THE EMPEROR
+    'emperor': ['emperor', 'gladiatorial', 'royalty', 'fire'],   // 2026-11-30 VENUS + THE EMPEROR
     'weatherman': ['newsroom', 'wind', 'lightning', 'stagepresence'],   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR
     'leprechaun': ['leprechaun', 'gambling', 'fae', 'trickery'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC (NEW_CHARACTERS.md: Leprechaun -> Gambling)
     'medic': ['medicine', 'healingmagic', 'chemistry', 'humangrit'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
@@ -29670,6 +29786,8 @@ const CAMPAIGN_RACE_PRICES = {
   'virus': 450,   // 2026-11-18 THE VIRUS (mondo approved the kit)
   'hollow': 500,   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name)
   'interface': 500,   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
+  'venus': 500,   // 2026-11-30 VENUS + THE EMPEROR
+  'emperor': 450,   // 2026-11-30 VENUS + THE EMPEROR
   'weatherman': 400,   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR
   'leprechaun': 400,   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
   'medic': 400,   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
