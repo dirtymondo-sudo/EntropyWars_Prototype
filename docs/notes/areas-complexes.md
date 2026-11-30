@@ -16188,5 +16188,9 @@ dies and a current carries you back.
 - Viewer-local (exploration), nothing relayed. The warship off the beach (268 m out) stays out of reach: the hard stop is 135 m.
 - Probe: `ThreeRenderer.hq.dev.edge()` (row, metres past, storm level, grab clock), `dev.edge(x, z)`, `dev.edgeBoat(x, z)` (sets the
   boarded boat down). Pilot proof 11-30: swim and skiff both taken at 90 m and landed by the wreck; turning back clears the storm.
-- STILL TO DO (same thread): rows for Katana, the Volcano Island, Pirates' Cove, the Bermuda Triangle (to `link_bermuda_abyss`); pack ice
-  at the Frozen Sea + Antarctica; The Deep's two rooms' own edges.
+- THE ISLANDS (delivery 2, 11-30): rows for Katana, the Volcano Island, Pirates' Cove and the Bermuda Triangle, all four sides. The Triangle's
+  row has its own `to`: the Sea Floor at the Upwelling (`link_bermuda_abyss`). THE LAND PAST THE LINE IS A SHORE (`_hqEdgeDry`): where the
+  map draws land past the line (the Volcano Island north of Katana's box, Katana south of the Volcano's) the sea is not open, the body stops
+  at that shore as before and no buoy stands before it. OPEN QUESTION for mondo: swimming across that line into the neighbour island's room.
+  Proof: Katana south = storm at 73 m; Katana north = the shore holds; the Triangle's grab lands at the Upwelling.
+- STILL TO DO (same thread): pack ice at the Frozen Sea + Antarctica; The Deep's two rooms' own edges.
