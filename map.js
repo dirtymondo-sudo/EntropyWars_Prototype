@@ -6304,6 +6304,13 @@
                 case 'land': _hqToast('<b>LANDED</b><span>' + String(ev.label || '').replace(/[<>&]/g, '') + '</span>', 2600); break;   // THE SPACESHIP (2026-11-17)
                 case 'under': break;
                 case 'throttle': break;
+                /* THE KRAKEN WATER (2026-11-30, three-renderer.js): past the buoys the storm, then the Kraken. `bolt` = a lightning blink
+                   (the thunder), `grab` = the arms close, `take` = down to the Sea Floor (the room change, like any way) */
+                case 'kraken':
+                    if (ev.phase === 'bolt') { try { playSfx('thunderRumble'); } catch (e) {} }
+                    else if (ev.phase === 'grab') { _hqSkateSfx('wayWhirl', 0.9); }
+                    else if (ev.phase === 'take' && ev.room && _hqRoomExists(ev.room)) { if (h) { h.classList.remove('helm'); } _hqSkateSfx('seaDive', 0.6); window._hqGoRoom(ev.room, ev.at || null); }
+                    break;
             }
         }
         /* the pill's click = B */
