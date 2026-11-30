@@ -15874,6 +15874,38 @@ You dont get to the sewers by a random door in a random building."
   Garage with a test row (`--pre=DOOR_HQ.rooms.garage.doors.push({... way:'manhole' ...})`): `/mnt/project-files/sewer-manholes/`. Not seen
   in the city itself.
 
+## THE MEDIEVAL HUT PACK, THE OTHER PLACES — Nowhere, the Ranch, the Cellar, Katana Island, the Harbour, the Hold, the North Pole (2026-11-30)
+mondo 11-30, after Came A Lot: "Go ahead and add these to those other places you said, except the woods bc there is already a thread that just did
+them". Every row is ADDED after the place's own rows (no dice thrown, nothing that stood moves); the one swap is the Hold's cardboard cargo.
+- **NOWHERE** (`docs/areas/desert/districts/W.js`, then `node bake-desert.js`): the pack's frontier pieces beside the western pack. Inside, at the end
+  of furnish(): `mh_kerosene_lantern_lit` on the saloon's bar, the hotel desk, the store's, the assay's and the telegraph's counters and the smith's
+  bench; a barrel and a sack by the saloon's door-side barrel; a sack, a lying sack, a crate with a jug on it in the store; `mh_pottery` (a water
+  jug) in each of the sheriff's three cells; a coal sack and a water tub at the smith's; a water tub, a lying sack, a crate and an unlit lamp in
+  the livery. Outside, at the end of westPack(): crate, sack and barrel on the store's porch (never before its door, column 74), a tub in the
+  Corral, a lit lamp at the wagon camp and at the prospector's tent, an unlit one at the hideout, two ore sacks at the mine.
+- **THE ESTATE** (`docs/areas/estate/districts/R.js`, then `node bake-estate.js` AND `node bake-route.js R7`: the Ranch's rows are written into
+  the route kit's room `site_prebuilt_skinwalker_ow_lake`). THE BARN: sacks, a barrel and a crate in the feed store, a water tub before the horses,
+  a milking stool and a pail by the cows, an oil lamp by the anvil. THE FARMHOUSE: an oil lamp and a jug on the kitchen counter (`y: G1 + 1.01`), a
+  wash tub by the kitchen wall, a jug on the mantel (`G1 + 1.63`), a plank chest by the bed, a crate and a sack on the porch. THE HAUNTED HOUSE'S
+  CELLAR (the handmade room `site_prebuilt_haunted_cellar`, rows in data.js): three barrels in the south-east corner, two crates by the stairs' wall,
+  coal sacks on the west wall, a lit hand lantern by the cot, a jug under the racks, a tub under the drip.
+- **KATANA ISLAND** (`docs/areas/katana/insides.js`, the block before the function's end, then `node bake-katana.js`): by ROOM KIND, so every
+  building of a kind gets it. `store` / `brewery`: three sacks and a lying sack of rice, a sack by the door wall, five jugs on the shelf (boards at
+  0.69 / 1.24 / 1.79 m), and every second barrel of a store's back row is `mh_barrel`. `farm`: a sack, a lying sack, a jug by the hearth. `hut`:
+  a tub of water, a jug. `home` / `samurai`: three jugs on the shelf. `market`: two tubs of water (a fish in one), a crate, a sack. `inn`: two jugs on
+  the counter, a sack. `kitchen` / `shop`: jugs on shelf and counter. `bath`: a wash tub at each bench. `guard` / `armoury`: a jug, a sack.
+- **THE HARBOUR'S QUAY SHED** (`docs/areas/beach/districts/H.js`, then `node bake-beach.js` AND `node bake-disaster-city.js`, 4 minutes: the Harbour
+  stands in the city's room): a barrel and a crate (`noBlock`: the shed's rule is that a blocker stands on a square's middle and all nine are
+  taken), a lying sack, a tub of water, a stool at the net bench, a lit hand lantern on the harbour desk.
+- **THE FLYING DUTCHMAN'S HOLD** (the handmade room `site_prebuilt_revenge_hold`, rows in data.js): THE ONE SWAP. The cargo was two
+  `cardboard_boxes` and a `cardboard_box` (a 1717 ship); on their spots stand the pack's crates now (two stacks of three, one single), with five
+  barrels, three sacks, a plank chest beside the sea chest, a lit and an unlit hand lantern. Seen in the browser.
+- **THE NORTH POLE** (`docs/areas/mountains/districts/N.js`, then `node bake-mountains.js`). THE WORKSHOP: a stool at each of the six benches on its
+  wall side (the centre aisle stays clear), a hand lantern on two benches and a jug on a third, sacks and a crate down the east aisle, a barrel on
+  the west (`noBlock`), a pelt, a stool and a jug before the hearth. THE STABLE: a water tub, a sack. THE COAL STORE: a sack, a lying sack.
+- A handmade (box) room's prop with `foot` over 0 blocks as a small circle even without `block: true` (three-renderer.js, the blocker row): sacks,
+  stools and tubs there stand against the walls, off the ways.
+
 ## CAME A LOT, THE MEDIEVAL HUT PACK — the insides dressed with mondo's pack (2026-11-30)
 mondo 11-30: "i have this medieval pack to dress the camelot interiors ... utilize this asset pack along with whats already there". The pack, its
 bake, the 21 `mh_*` catalogue rows and HOW EACH PIECE STANDS (bed head, chest latch, the shelf on a wall, a jug on a table): models-assets.md
@@ -15898,6 +15930,43 @@ bake, the 21 `mh_*` catalogue rows and HOW EACH PIECE STANDS (bed head, chest la
 - **THE COUNT**: the kingdom's tool writes 2,281 props (was 1,749: +532, of 16 pack models of 3 to 100 KB, drawn by the instance pass: one draw a model a 64 m cell; the houses' drawn tables, beds and shelves are gone from the arch row); 0 unreached squares; the palace walked
   52 / 52 stops. Seen: four probe runs, 35 views, no page error (proof: project files `camelot-medieval-pack/`).
 - NOT DONE: no NPC was added or moved; no door changed. The kerosene lamps are in the catalogue but not in Came A Lot (not medieval).
+
+## NOWHERE, THE POLISH PASS — the canyon is a pass, the roads out lie on graded land, the desert pack (2026-11-30)
+mondo 11-30 (two free-fly screenshots): "there is this corner that has a bunch of weird raised terrain that makes no sense and the road sign to area 51
+is buried and clipping inside of it ... the transitions from the town to outside roads needs to be better ... there is that bump/ridge around the map
+that messes up the roadway, please fix all paths out of the town. Also got this desert pack with more cactus and rocks ... please use these too".
+- **THE CORNER = THE CANYON (P11-04).** The first build made it a box canyon (a rock wall across its south end, an outlaw's camp inside). One World
+  then stood the seam to DH2 (the road to Area 51) on that same slot: the road ran into 8.75 m of rock, the gate's sign stood inside the shelf
+  beside it, and the camp lay on the road. Now: the end wall is gone (W.js), the canyon road runs through to the line; the seam's sign stands at
+  the canyon's NORTH mouth on open sand (`signIn: 11, signSide: -1`); the camp is on the sand east of the north mouth (3 squares east, 9 north,
+  nothing dropped). `desc` of the seam says so.
+- **THE ROCK IS ONE MASS (bake-desert.js `rects()`).** The tool shared a block's rock out in rects with no overlap, so a stair in the plan (the
+  west mesa's rim, where the Ridge Trail runs) came out as one-square strips side by side: two slabs side by side leave a groove between them
+  and each strip's end stands as a knife of rock (the "weird raised terrain" at the canyon's mouth). A rect now grows over squares an earlier
+  rect took too (left, right, up, down): the same squares at the same heights, one mass. All four Desert rooms' rock is laid so. W.js adds one
+  slab (home squares 88-89 x 36-38) so the west wall's front is straight at the mouth; the skull pile that marked the mouth is a square north.
+- **THE RIDGE ACROSS A ROAD (three-renderer.js `_hqEdgeLandFn` LANES, `_hqBuildEdgeLand` ROADS).** The land past any room's line steps up 0.45 m in its
+  first 1.2 m, then (dry kinds) falls into a 1.1 m ditch, then stands 0.9 m up. A gate's lane was already graded (11-22), but a district road that
+  leaves the room where no gate stands (`edges.roads`: the town's west road and its south road) rode over that on a bank 0.2 to 0.7 m high with
+  brown sides: a ridge across the road, a stub of bank in the ditch, a causeway past it (his second screenshot). An `edges.roads` row may now say
+  **`level: true`**: its lane is graded like a gate's (the room's floor at the line, easing to the land), the strip lies 0.1 m on it and has no bank.
+  bake-desert.js writes it on every such row of the four Desert rooms (the circus lot's south road, Area 51's north road, Giza's oasis track too).
+  Other rooms' rows are unchanged (no flag). These two town roads still lead to no room (the walker stops at the line): what they should lead to is
+  mondo's to say.
+- **NO ROAD TO NOWHERE (same day, mondo: "if the roads dont lead to any zone then there shouldt even be a road out there ... use common sense").**
+  The town's south trail and its west branch are gone from the ranch gate (home row 35) on: sand, no `edges.roads` row, the crossroads signpost
+  dropped. RULE: a road reaches a room's line only where a gate stands. The tool keeps it (bake-desert.js, where `edges.roads` rows were
+  written): a district road that reaches the line where no gate stands is cut back three squares to sand and nothing is drawn past the line (the
+  circus lot's south road at both ends, Area 51's north road). No Desert room has an `edges.roads` row now; the engine's `level` flag stays for other rooms.
+- **THE HIGHWAY GATE'S MOUTH:** the town's two-square dirt road met three lanes of asphalt and two shoulders square on. The seam row has
+  `rects: [[31, 0, 34, 1]]`: the dirt flares to four squares on its last two rows; the sign stands a square further in (`signIn: 3`).
+- **THE DESERT PACK PASS (W.js `desertPack()`):** the pack's pieces (models-assets.md "THE PSX WESTERN DESERT PACK") in small groups on the district's
+  empty sand, by a rule (open sand, a square clear of roads and buildings, nothing of an earlier pass on it, off the gulch / hill / pens / gate roads):
+  outcrops, cactus stands, prickly pear patches, loose brush with a bison skull, boulders; the table rock once; boulders at the canyon's north
+  mouth, tufts along its walls. Its own dice: nothing earlier moves. The tool's saguaros are thrown after and stand clear, so some of them moved in
+  all four Desert rooms (expected, see THE DISTRICT FILES). `EW_WDES_MAP=1 node bake-desert.js --dry-run` prints the squares it counts as taken.
+  mondo's 11-15 "dont use the prickly pear cactus for now" was about the Meshy model; the pack's `opuntia` is used here on his 11-30 "use these too".
+- Checked in the browser before and after, every way out from above and from the ground: `/mnt/project-files/nowhere-polish/`. Soft-lock finder: 0 traps.
 
 ## NOWHERE, THE WESTERN PACK PASS (2026-11-30, mondo's upload "PSXWesternInteriorPack.zip"; docs/areas/desert/districts/W.js)
 mondo: "use it to dress Nowhere (desert town) and its building interiors. Not everything from this asset pack has to be used, and not
@@ -15949,3 +16018,33 @@ inside a new piece and one of three crates a square in the `crates` kit (now one
   - `PACK_IN[<building id>]`: the room's own loose things (pallets of sacks, ladders, gas bottles, paint, buckets, cones, tools on the floor) at
     (column, row) like the kit list. **Every one wears `noBlock`**: no walk square is closed and no pocket is made behind anything (the soft-lock rule).
 - Solid pieces inside stand only in kit squares (already whole blocked squares). Outside, a solid piece is centred on whole squares (mondo's grid rule).
+## THE WOODS, THE PACK PASS — the cabins and camps dressed with three packs (2026-11-30)
+mondo 11-30: "both the western thread and the medieval thread said they had some stuff that could be used in the woods cabins and other similar
+places, so go ahead and use those and these to dress the woods" (these = the PSX Melee pack, models-assets.md "THE PSX MELEE PACK"). Every piece is
+added to what stood; nothing was taken out. Written in the district files, `node bake-woods.js` rerun (only the three Woods rooms change).
+- **THE CABIN** (Dead Man's Cave, the Gully, `districts/M.js`): a hatchet against the back wall by the firewood, a pan and the western stew pot on the
+  hearth's mantel, the western stag's head over the firewood, a lit kerosene lamp and a claw hammer on the table, a stool pulled up to it, a sickle and
+  a clay jug on the top wall shelf, a sack and a crate in the front corners; on the porch a spade and a pitchfork against the front wall and a barrel.
+- **THE RANGER STATION** (the Clearing, `districts/C.js`): the station's fire axe beside the evidence board, a potted fern under the back window, a
+  hide under the desk chair, a monkey wrench on the counter, a kerosene lamp on the porch; the side yard: a chainsaw by the chopping block, a
+  sledgehammer and a spade against the end wall.
+  FIXED ON THE WAY: since plan 3 the station stands 5.4 m up, so the pieces on its back wall stood on the wall's TOP (the rifle rack, the shelf, the
+  cans, the clock, the radio at 9.3 m) and the counter's candles lay on the boards (a `y` of 1 m or more is a height from the ROOM's floor). The
+  station's `P` helper now writes every `y` as `liftY` (a lift over the terrain under the piece, three-renderer.js THE LIFTED FLOOR), so all of them
+  stand where they were drawn.
+- **THE TRAIL SHELTER** (the Crossroads, `C.js`): a pan on the bench, a fur pelt beside the sleeping bag, the hatchet against the east end's logs.
+- **THE CAMP HOUSE** (Bohemian Grove, `G.js`): the western stag on the east wall over the throne, a lit lamp, a ginger beer, a tonic and
+  a glass on the bar, a carving cleaver by the roast. FIXED ON THE WAY: the house lies across the Tents and the Stage, and since the One World move
+  (11-17) everything inside its east half (the throne, a trestle table, the bar's goods, the drum, a painting) stood with the Stage plot, 84 m away from
+  the house. `ow-move.js` now takes `with: '<feature id>'` on a prop (it moves with that building's plot, then the field is dropped); G.js' two `inP`
+  helpers set it.
+- **THE REDWOOD TRAIL** (`T.js`): the fisher's knife by the catch and a wash tub of water at the Creek's camp; a pan by the Meadow's fire, the hatchet at
+  the woodpile, a sack by the lean-to (placed after the other camp rows so the old dice stand).
+- Proof: project files `woods-pack-dressing/`.
+
+- **THE CLEAR-OUT (11-30, mondo asked "would you remove anything to make it better?", then "go ahead do all")**: the ranger station's steel
+  `map_table` became the western pack's plank `west_table` (its book, torch, flare gun and matches now at liftY 0.96 on the new top) and its
+  `radio_console` went (the desk has the field radio). The cabin lost its third bed (`psx_old_mattress_mp_1` by the door; the cot on the plank
+  frame stays), the second rug (`rug_round`; `psx_carpet_mp_1` stays), the big caged `psx_ceiling_lamp_1_on` and the `cauldron` by the hearth
+  (the mantel has the pan and the stew pot). The Grove camp house's red `item_drinking_cup`s are `west_glass` and the vase-sized `hw_candles`
+  on the feast table are pairs of `mh_candle_l` + `mh_candle_m`. Nothing else in the three rooms moved (row-by-row diff of the bake).
