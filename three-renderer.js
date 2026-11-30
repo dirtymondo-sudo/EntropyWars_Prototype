@@ -7275,6 +7275,7 @@ const ThreeRenderer = (function () {
         hawk:  { key: 'eagle', len: 0.7, fly: 0.85, alt: 'crow' },   // THE EAGLE (mondo: "Use eagle for the hawk"): beats its wings over its tile, strikes talons first
         elephant: { key: 'elephant', len: 1.35 },   // (2026-10-27) mondo's elephant: a head and a half longer than its tile, the big top's biggest act
         drone: { key: 'bumblebee', len: 0.8, fly: 0.6 },
+        crow: { key: 'crow', len: 0.45, fly: 0.7 },   // 📜 THE WIZARD SPLIT (2026-11-30): the Witch's Familiar, the crow animal file
         rat: { key: 'rat', len: 0.42 },   // 👑 THE RAT KING (2026-11-23): Mischief of Rats' sewer rats, a big city rat   // THE INSECTS (2026-10-27): the bee queen's Brood drone is mondo's bumblebee, a big one, buzzing over its tile
         creation: { cast: 'frankenstein' }   // FRANKENSTEIN (2026-10-28): a cast rig, not an animal file (_castCreatureBuild), its def's heightRatio tall
     };

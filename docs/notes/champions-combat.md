@@ -7511,3 +7511,40 @@ chasing its tail and its body made like an infinity pattern instead of a circle"
   Tail closes it, for the bite.
 - `showYaw` (sprites.js RACE_MODELS_3D, any race): an extra turn in the menu viewers only (party builder stage, dock, tiles);
   the Ouroboros has PI / 2 so its shape faces you. Battle is untouched.
+
+## THE WIZARD SPLIT (2026-11-30, thread "Split the Wizard into three"; mondo's Hyperbolea plan https://claude.ai/artifact/NTGDv3f8SQnu2qLTYnRvrU, "The magic split", approved 11-30)
+One race (`wizard`, the man labelled Wizard, the woman Witch, one kit) became three that play apart. No spell left the game:
+every one of the old seven sits on the race it suits. Kits and numbers are a FIRST PASS, his to change.
+
+| | Wizard (`wizard`) | Witch / Warlock (`witch`) | Sorcerer / Sorceress (`sorcerer`) |
+|---|---|---|---|
+| Magic | learned | bought from a demon (the board: "Witch makes pact with demons") | born in the blood |
+| Own rows | Counterspell, Magic Missile, Arcane Sigil, Spellsteal, NEW The Last Page | Polymorph, Hocus Pocus (moved, unchanged), NEW Familiar, NEW Cauldron; Hex of Agony borrowed | none: Absolute Zero (moved) + Ice Spear, Static Shock, Combust, Chain Lightning, Inferno borrowed |
+| Tree | Arcane Sigil · Spellsteal / Counterspell · Magic Missile · The Last Page | Familiar · Hex of Agony / Cauldron · Polymorph · Hocus Pocus | Ice Spear / Static Shock · Combust · Chain Lightning · Absolute Zero / Inferno |
+| Families | highwizardry, arcane, ancientknowledge | thepact (new, unique), witchcraft, blackmagic, poison, demonicabilities | lightning, fire, ice, blood |
+| Rule (passive) | THE SPELLBOOK `wzSpellbook` | THE DEBT `wtDebt` | THE BLOOD `scBlood` |
+| Home | Came A Lot, Stonehenge | Fairy Forest | Hyperbolea (Hollow Earth); villains |
+
+- THE SPELLBOOK: each different spell cast writes a page (`unit._wzBook`, ids, max 5); every page = 6% off all his MP costs
+  (getSpellMpCostFor `_wzCostMult`). The Last Page (`wzLastPage`, `wzPageMult` 0.15) = HEAVY single target +15% a page.
+- THE DEBT: the passive's `spellCostMult` 0.25 (the engine's own cost hook, as the Cyborg's Power Core); each cast adds a mark
+  (`unit._wtDebt`, max 5); at the round end (`_nrRoundEnd` -> `_wsRoundEnd`) she loses 5% max HP a mark, never the last 1 HP;
+  a kill clears it (`_wtDebtPaid` in applyDamageToUnit's kill block).
+- THE BLOOD: `unit._scBlood` +1 at every round end (max 5) unless Hexed; his spell hits (opts.spellId, not DoTs) x(1 + 0.08 a
+  point) in applyDamageToUnit (`_wsDmgMult`); at 5 it bursts: 90 magic on every unit beside him (both sides), back to 0.
+  Immune to Silence (immuneStatus).
+- The ring falls out of the rules: Counterspell Silences a Witch, a Hex stops the Blood, nothing of the Wizard's Silences a Sorcerer.
+- Familiar = `summonUnit` key `crow` (three-renderer.js `_SUMMON_ANIMALS.crow`, the crow animal file), pecks 35 + Hexed 2.
+  Cauldron = a poisoned 3x3 aoe (Miasma's `leaveTerrain`).
+- Moved with the Witch: her Meshy model + MPFB remade look, sprite sheets, portrait, staff hold, DOOR roster lines (`witch`),
+  residents (`witch f` in Came A Lot's Orchard, Stonehenge's Avenue, the Fairy Forest's Wishing Pool), and a `witch` row beside
+  every `wizard` row in Came A Lot's old encounter pools. Finishers: the typed defaults (no own row yet).
+- Online: the three counters are plain numbers/arrays on the unit (state sync); every text is showFloatingTextForUnit (relayed).
+- Concepts: /mnt/project-files/wizard-split/ (sheets 1-2, items.py, gen.py). mondo's picks 11-30: 2 (the horned Warlock of the
+  woods), 4 (the green-rune Sorcerer), 5 (the serpent-queen Sorceress), 7 (the blue-hat female Wizard). Models (models.py: Meshy
+  image-to-3d + Meshy's own rig; the Running GLB is the unit file, as Venus): R2 `Assets/characters/races/witch/male/Meshy_AI_warlock_Running.glb`,
+  `sorcerer/male/Meshy_AI_sorcerer_Running.glb`, `sorcerer/female/Meshy_AI_sorceress_Running.glb`, `wizard/female/Meshy_AI_wizardf_Running.glb`,
+  each with its `Assets/opt/` copy. sprites.js RACE_MODELS_3D 'witch'.male, 'sorcerer', 'wizard'.female. A Warlock resident stands
+  at the Fairy Forest's Fairy Ring by night; the Sorcerers' residents are Hyperbolea's (thread 9).
+- NOT DONE: own finishers (typed defaults), own cast clips, a HUD counter for the Debt / Blood / pages (floating texts only),
+  pixel sprites + portraits for the four new looks, AI rows untrained on the new kits.
