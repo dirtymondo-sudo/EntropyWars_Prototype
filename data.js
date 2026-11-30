@@ -396,6 +396,8 @@ const FINISHERS = {
     'virus':          { id: 'fin_virus', name: 'Format C:', glyph: '🦠', type: 'anomaly', sig: 'corruptedSave', built: true, tagline: 'ALL DATA ON THIS DRIVE WILL BE LOST', desc: 'A progress bar opens over the victim and fills, file by file, and then there is nothing left to delete.' },   // 2026-11-18 THE VIRUS (mondo approved the kit) (borrows the corruptedSave staging)
     'hollow':         { id: 'fin_hollow', name: 'Lights Out', glyph: '🎭', type: 'anomaly', sig: 'devoured', built: true, tagline: 'SLEEP NOW', desc: 'A sleeping mask settles over the face, the eyes behind it close, and the maw takes what is left of the dream.' },   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) (borrows the devoured staging)
     'interface':      { id: 'fin_interface', name: 'Upload Complete', glyph: '🔌', type: 'tech', sig: 'corruptedSave', built: true, tagline: 'UPLOAD COMPLETE', desc: 'The victim breaks into pixels that run up the wire into the cube. For a moment the cube wears their face. Then it smiles.' },   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) (borrows the corruptedSave staging)
+    'venus':          { id: 'fin_venus', name: 'Fatal Attraction', glyph: '💋', type: 'divine', sig: 'kissOfDeath', built: true, tagline: 'LOVE HURTS', desc: 'She blows one last kiss. The victim walks into it smiling, and the foam closes over where they stood.' },   // 2026-11-30 VENUS + THE EMPEROR (borrows the kissOfDeath staging; the name is a first pass)
+    'emperor':        { id: 'fin_emperor', name: 'Damnatio Memoriae', glyph: '👎', type: 'human', sig: 'byOrderOf', built: true, tagline: 'STRIKE THE NAME FROM THE RECORD', desc: 'By decree the statues come down and the name is chiselled off every stone. The victim was never here.' },   // 2026-11-30 VENUS + THE EMPEROR (borrows the byOrderOf staging; the name is a first pass)
     'sophia':         { id: 'fin_sophia', name: 'Return to the Pleroma', glyph: '✧', type: 'divine', sig: 'ascensionDay', built: true, tagline: 'THE SPARK GOES HOME', desc: 'The spark of light in the victim remembers where it came from. It rises out of the body and goes home to the Fullness, and the body is left with nobody in it.' },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change) (borrows the ascensionDay staging)
     'archon':         { id: 'fin_archon', name: 'The Seventh Gate', glyph: '🗝', type: 'divine', sig: 'ascensionDenied', built: true, tagline: 'NONE SHALL PASS', desc: 'The victim rises toward the light and comes to a gate. The Archon asks for the word. The victim does not know the word. The gate stays shut.' },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change) (borrows the ascensionDenied staging)
     'ouroboros':      { id: 'fin_ouroboros', name: 'Full Circle', glyph: '🐍', type: 'anomaly', sig: 'devoured', built: true, tagline: 'THE END IS THE BEGINNING', desc: 'The ring drops over the victim and turns. The jaws come round once, and what was inside the circle is part of it now.' },   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change) (borrows the devoured staging)
@@ -690,6 +692,8 @@ const RACE_ELEMENT_AFFINITY = {
     'virus': { poison: 'resist', lightning: 'resist', water: 'weak' },   // 2026-11-18 THE VIRUS (mondo approved the kit): made of poison and current; water shorts it
     'hollow': { psychic: 'resist', light: 'weak' },   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name): a dream that moves you; light wakes it
     'interface': { psychic: 'resist', water: 'weak' },   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit): nobody is home in the body; water in the cube is the end of it
+    'venus': { water: 'resist', lightning: 'weak' },   // 2026-11-30 VENUS + THE EMPEROR: born of the sea foam; she stands in water
+    'emperor': { poison: 'resist', metal: 'weak' },   // 2026-11-30 VENUS + THE EMPEROR: every dish is tasted first; the knives on the Ides of March
     'sophia': { psychic: 'resist', earth: 'weak' },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): she is Wisdom; matter is what she fell into
     'archon': { earth: 'resist', psychic: 'weak' },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): rulers of matter; knowledge is what gets past them
     'ouroboros': { poison: 'resist', ice: 'weak' },   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change): its own venom is nothing to it; the cold stops the wheel
@@ -3153,6 +3157,14 @@ const RACE_PROFILES = {
         label: 'The Interface',
         types: ['human', 'tech']
     },
+    'venus': {   // 2026-11-30 VENUS + THE EMPEROR (mondo's pick 21 of the 11-29 concepts: born from the sea on her shell)
+        label: 'Venus',
+        types: ['divine']
+    },
+    'emperor': {   // 2026-11-30 VENUS + THE EMPEROR (mondo's pick Emperor A of the 11-29 concepts: the decadent Caesar)
+        label: 'Emperor',
+        types: ['human']
+    },
     'ouroboros': {   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change)
         label: 'Ouroboros',
         types: ['anomaly']
@@ -4065,6 +4077,14 @@ const PASSIVE_DEFS = {
         id: 'prDamsel', icon: '👑', name: 'Damsel in Distress',
         desc: 'The first time each round an enemy hits her, every ally within 3 rushes to her defence: +1 ATK stage.',
     },
+    vnAdored: {   // 2026-11-30 VENUS + THE EMPEROR: battle.js VENUS + THE EMPEROR (_veAdoredHit, from applyDamageToUnit)
+        id: 'vnAdored', icon: '💋', name: 'Adored',
+        desc: 'Nobody can bear to hurt her twice. The first time each round an enemy within 2 squares hits her, that enemy is Charmed for 1 round: it cannot move.',
+    },
+    emAve: {   // 2026-11-30 VENUS + THE EMPEROR: battle.js VENUS + THE EMPEROR (_veAveMult, from applyDamageToUnit)
+        id: 'emAve', icon: '🏛', name: 'Ave, Imperator',
+        desc: 'They fight harder where he can see them. Every other ally within 3 squares of him deals 10% more damage. Two Emperors do not add up.',
+    },
     lgRosettes: {   // 2026-11-27 THE NEW RACES 5: battle.js THE NEW RACES 5 (_lgRoundEnd, _lgAmbushCrit)
         id: 'lgRosettes', icon: '🐆', name: 'Rosettes',
         desc: 'A round in which she lands no hit, she fades into the grass at its end: Invisible. The first hit she lands from hiding is a sure critical hit.',
@@ -4230,6 +4250,8 @@ const RACE_PASSIVES = {
     'centaur':       ['cenHitAndRun'],   // 2026-11-24 THE CENTAUR
     'cheerleader':   ['chSpirit'],   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD
     'princess':      ['prDamsel'],   // 2026-11-24 THE PRINCESS
+    'venus':         ['vnAdored'],   // 2026-11-30 VENUS + THE EMPEROR
+    'emperor':       ['emAve'],   // 2026-11-30 VENUS + THE EMPEROR
     'leopard girl':  ['lgRosettes'],   // 2026-11-27 THE NEW RACES 5
     'draconian':     ['dcDominion'],   // 2026-11-27 THE NEW RACES 5
     'flower girl':   ['fgPollinate'],   // 2026-11-27 THE NEW RACES 5
@@ -4316,7 +4338,7 @@ const RACE_MERGED = { 'nun': { race: 'priest', gender: 'female' } };
 /* 👁🌑 THE REALM WINDOW: races that SEE a Shadow Realm pair on their own turns (they cannot touch it). A projecting
    spirit both sees and touches (battle.js unitSeesRealm / unitCrossesRealm). */
 const REALM_SIGHT_RACES = ['ghost', 'shadow entity'];
-const AVAILABLE_RACES = ['cherub', 'seraph', 'pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'janus', 'actor', 'octopus girl', 'saturn', 'interface', 'sophia', 'archon', 'ouroboros'];
+const AVAILABLE_RACES = ['cherub', 'seraph', 'pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'janus', 'actor', 'octopus girl', 'saturn', 'interface', 'sophia', 'archon', 'ouroboros', 'venus', 'emperor'];
 /* THE COMING RACES (2026-11-19, mondo: "wire them in the game at least in the relation web, give them sprite ai portraits ... my associate
    [does] their spell and combat plan on another account"): races whose model, sprite and name are in (sprites.js RACE_MODELS_3D,
    RACE_PROFILES) but whose kit is not. They are NOT playable: the Relationship Web lists them (docs/plans/story-web/build/fresh.js).
@@ -4346,6 +4368,8 @@ const RACE_KITS = {
     'virus': { range: 2 },   // 2026-11-18 THE VIRUS (mondo approved the kit): the basic attack is a lash of code from its tendrils, and they reach
     'hollow': { range: 3 },   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name): the basic attack is a crystal sliver a finger flicks
     'interface': { range: 2 },   // 2026-11-29 THE INTERFACE: Body Slam, the cube whirls her body round on her wires like a flail, reach 2 (mondo 11-29: "swing the body and slap people with it", then "way bigger and wilder ... reach 2 at least"; was a wire lash, reach 3)
+    'venus': { range: 3 },   // 2026-11-30 VENUS + THE EMPEROR: the basic attack is a blown kiss
+    'emperor': { range: 3 },   // 2026-11-30 VENUS + THE EMPEROR: the basic attack is a pointed finger (he never touches anyone)
     'sophia': { range: 3 },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): the basic attack is a mote of light (Radiant) / a violet shard (Fallen)
     'archon': { range: 2 },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): the basic attack is a swing of the wrist chain (Warden) / one of the seven spheres (Jailer)
     'ouroboros': { range: 2 },   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change): the basic attack is the bite: it lets go of its tail and the neck strikes out
@@ -4508,6 +4532,8 @@ const RACE_CLASS = {
     'virus': 'specialist',   // 2026-11-18 THE VIRUS (mondo approved the kit)
     'hollow': 'specialist',   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) (a controller)
     'interface': 'caster',   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
+    'venus': 'support',   // 2026-11-30 VENUS + THE EMPEROR: her kiss heals a friend and charms an enemy
+    'emperor': 'support',   // 2026-11-30 VENUS + THE EMPEROR: he gives the verdict; the others do the fighting
     'sophia': 'caster',   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
     'archon': 'specialist',   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): a grappler and a jailer (controllers)
     'ouroboros': 'bruiser',   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change)
@@ -4617,6 +4643,8 @@ const RACE_TERRAIN_PREFERENCE = {
     'virus': 'wasteland',   // 2026-11-18 THE VIRUS (mondo approved the kit)
     'hollow': 'tree',   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) (as the Dreameater)
     'interface': 'urban',   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
+    'venus': 'water',   // 2026-11-30 VENUS + THE EMPEROR: born of the sea
+    'emperor': 'urban',   // 2026-11-30 VENUS + THE EMPEROR
     'sophia': 'grass',   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): a stand-in, no home given yet (asked mondo)
     'archon': 'wasteland',   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): a stand-in, no home given yet (asked mondo)
     'ouroboros': 'wasteland',   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change) (a stand-in: no home given)
@@ -5060,6 +5088,8 @@ const RACE_BASE_STATS = {
     'virus':              { hp:  930, mp: 220, atk:  40, def:  60, mdef: 160, int: 241, vision: 3, crt: 18, spd:  90 },   // 2026-11-18 THE VIRUS (mondo approved the kit) — first pass: a frail magic specialist; LAB LOOP 11-22 PASS 2: HP 780→860, M.ATK 180→212 (34.0% over 109 games); LAB LOOP 11-23 PASS 2: HP 860→930, M.ATK 212→241 (37.1% over 135 games)
     'hollow':             { hp:  880, mp: 230, atk:  40, def:  70, mdef: 150, int: 190, vision: 4, crt: 15, spd: 100 },   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) — first pass (the plan's numbers): a floating controller
     'interface':          { hp:  860, mp: 240, atk:  30, def:  75, mdef: 150, int: 185, vision: 4, crt: 15, spd:  90 },   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) — first pass on the caster median: frail, slow, a floating controller
+    'venus':              { hp:  940, mp: 240, atk:  40, def:  75, mdef: 150, int: 165, vision: 4, crt: 15, spd: 110 },   // 2026-11-30 VENUS + THE EMPEROR — first pass on the support median (the Princess's line): frail, quick, a magic support
+    'emperor':            { hp: 1250, mp: 210, atk:  45, def: 105, mdef: 125, int: 155, vision: 4, crt: 12, spd:  70 },   // 2026-11-30 VENUS + THE EMPEROR — first pass on the support median: a big slow body that never swings
     'sophia':             { hp:  980, mp: 240, atk:  40, def:  80, mdef: 140, int: 150, vision: 4, crt: 15, spd: 105 },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change) — SOPHIA RADIANT (the healer); the Fallen's row is RACE_GENDER_STATS
     'archon':             { hp: 1300, mp: 120, atk: 138, def: 130, mdef:  85, int:  60, vision: 3, crt: 15, spd:  90 },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change) — the WARDEN (physical grappler); the Jailer's row is RACE_GENDER_STATS
     'ouroboros':          { hp: 1250, mp: 150, atk: 135, def: 105, mdef:  95, int:  80, vision: 3, crt: 15, spd: 110 },   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change) — first pass on the bruiser median: it pays HP for its spells and gets it back (THE CYCLE)
@@ -5295,6 +5325,8 @@ const RACE_PHYSIQUE = {
     'virus':               { h: 1.50, w: 30 },   // 2026-11-18 THE VIRUS (mondo approved the kit): the spiked ball hovering, tendrils down
     'hollow':              { h: 2.40, w: 60 },   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name): the maw ring hovering, the finger chandelier hanging under it
     'interface':           { h: 4.50, w: 110 },   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit): her body hung on 1.4 m of wire under the server cube
+    'venus':               { h: 1.74, w: 55 },   // 2026-11-30 VENUS + THE EMPEROR
+    'emperor':             { h: 1.72, w: 120 },   // 2026-11-30 VENUS + THE EMPEROR: the plump Caesar
     'sophia':              { h: 1.75, w: 58 },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
     'archon':              { h: 2.40, w: 160 },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
     'ouroboros':           { h: 3.20, w: 400 },   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change): the ring stood on edge, about 2.6 m across, a little off the floor
@@ -11773,6 +11805,64 @@ const RACE_ABILITIES = {
         { id: 'ifUpload', name: 'Upload', tier: 4, families: ['interface'], cost: 90, apCost: 1, cooldownRounds: 4, spellType: 'tech',
           type: 'damage', kind: 'damage', damageType: 'magic', dmg: 150, range: 7, ignoresLineOfSight: true, plugTarget: true, uploadPer: 30, uploadMp: 60, needsWire: 'enemy', animSlot: 'ifUpload',
           desc: 'She pulls a mind up the wire. One of her Plugged enemies takes MEDIUM magic damage, +30 for every other wire she has out, through cover, and its wire rips out. If it dies she gets 60 MP back and every wire still out is renewed. Cooldown: 4 rounds.' },
+    ],
+    'venus': [
+        /* VENUS (2026-11-30, thread "Build Venus and Emperor spells"; mondo's pick 21 of the 11-29 concepts, born from the sea on her
+           shell; the kit is Claude's first pass, waiting for his look). A support who never strikes: her kiss heals a friend and
+           Charms an enemy (`procedure` + `anyTeam` + `onAlly`, the Plastic Surgeon's way), the Golden Apple sets a group against
+           itself (Discord), Sea Foam washes out from the shell (a self-centred `aoe` with `pushDistance`; battle.js _veAfterCast
+           adds the heal + cleanse for her side), Heart's Desire takes an enemy's next turn (`possess`, two turns on a Charmed one).
+           ADORED (passive vnAdored): the first enemy within 2 that hits her each round is Charmed. No new status, no new rule
+           beyond that. Her shell is its own part (three-renderer.js THE UNIT GEAR `mount`). Notes: docs/notes/champions-combat.md
+           "VENUS + THE EMPEROR". */
+        { id: 'vnKiss', name: 'Blow a Kiss', tier: 1, families: ['venus'], cost: 25, apCost: 1, spellType: 'divine', vfxElement: 'light',
+          animClip: { name: 'Big_Heart_Gesture', lib: 9, ts: 1.5, trim: [0.5, 2.6], strikeAt: 1.4 },
+          element: 'psychic', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 70, range: 4, procedure: true, anyTeam: true, noSelf: true,
+          statusEffects: [{ id: 'charm', duration: 1 }],
+          onAlly: { type: 'heal', kind: 'heal', healAmt: 90, cleanse: 1 },
+          desc: 'A kiss off the palm. On an enemy within 4: WEAK magic damage, and it is Charmed for 1 round (it cannot move). On an ally within 4: heals a SMALL amount and removes 1 debuff.' },
+        { id: 'vnApple', name: 'Golden Apple', tier: 2, families: ['venus'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'divine', vfxElement: 'light',
+          animClip: { name: 'Female_Crouch_Pick_Throw_Forward', lib: 10, ts: 1.4, trim: [0.9, 2.8], strikeAt: 2.21 },
+          element: 'psychic', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 60, range: 4, aoeRadius: 1,
+          statusEffects: [{ id: 'discord', duration: 2 }], bonusVsStatus: { status: 'charm', mult: 1.5 },
+          desc: 'For the fairest. She rolls a golden apple into a 3x3 within 4 and everyone there fights over it: WEAK magic damage and Discord for 2 rounds (ATK and DEF lowered). Deals bonus damage to Charmed targets. Cooldown: 2 rounds.' },
+        { id: 'vnFoam', name: 'Sea Foam', tier: 3, families: ['venus'], cost: 75, apCost: 1, cooldownRounds: 3, spellType: 'divine',
+          animClip: { name: 'Kneel_on_One_Knee_and_Stand', lib: 10, ts: 1.4, trim: [0, 2.0], strikeAt: 1.38 },
+          element: 'water', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 80, range: 0, aoeRadius: 2, aoeOriginSelf: true, pushDistance: 1,
+          statusEffects: [{ id: 'wet', duration: 2 }], vnFoamHeal: 110, vnFoamCleanse: 1,
+          desc: 'The shell claps and the sea she was born from rolls out of it. Every enemy within 2 takes WEAK water magic damage, is Wet for 2 rounds and is washed 1 square back. She and every ally within 2 heal a MEDIUM amount and lose 1 debuff. Cooldown: 3 rounds.' },
+        { id: 'vnDesire', name: "Heart's Desire", tier: 4, families: ['venus'], cost: 100, apCost: 1, cooldownRounds: 4, spellType: 'divine',
+          animClip: { name: 'Call_Gesture', lib: 9, ts: 1.45, trim: [1.2, 3.2], strikeAt: 2.19 },
+          element: 'psychic', type: 'debuff', kind: 'possess', range: 4, activations: 1, bonusVsStatus: { status: 'charm', mult: 2 },
+          statusEffects: [{ id: 'possessed', duration: 2 }],
+          desc: "She crooks a finger and it would do anything for her. A Single Enemy within 4 is YOURS for its next activation: move it, attack with it, cast with it. Two activations if it is Charmed. Bosses cannot be taken. Cooldown: 4 rounds." },
+    ],
+    'emperor': [
+        /* THE EMPEROR (2026-11-30, the same thread; mondo's pick Emperor A of the 11-29 concepts, the decadent Caesar in the purple
+           toga; the kit is Claude's first pass, waiting for his look). He never touches anyone: he gives the verdict. Thumbs Down
+           Marks an enemy, Thumbs Up spares an ally (a heal + Indomitable; a Gladiator also gets `emFavor` Favor, battle.js
+           _veAfterCast), Bread and Circuses is a `warCry` (Regen for the allies in reach; the hook adds the heal and Slows the
+           enemies in reach), Rome Burns is a 5x5 of fire that hits a Marked body harder. AVE, IMPERATOR (passive emAve): every
+           other ally within 3 of him deals 10% more damage (battle.js _veAveMult). Notes: docs/notes/champions-combat.md
+           "VENUS + THE EMPEROR". */
+        { id: 'emThumbsDown', name: 'Thumbs Down', tier: 1, families: ['emperor'], cost: 25, apCost: 1, spellType: 'human',
+          animClip: { name: 'Neck_Slashing_Gesture', lib: 8, ts: 1.45, trim: [0.8, 2.9], strikeAt: 2.0 },
+          element: 'psychic', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 60, range: 5,
+          statusEffects: [{ id: 'marked', duration: 2, bonusDamage: 35 }],
+          desc: 'The verdict. A Single Enemy within 5 takes WEAK magic damage and is Marked for 2 rounds: every hit on it deals more.' },
+        { id: 'emThumbsUp', name: 'Thumbs Up', tier: 2, families: ['emperor'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'human', vfxElement: 'light',
+          animClip: { name: 'Half_Squat_with_Thumb_Up', lib: 9, ts: 1.4, trim: [0.5, 2.4], strikeAt: 0.99 },
+          type: 'heal', kind: 'heal', range: 5, healAmt: 100, statusEffects: [{ id: 'indomitable', duration: 1 }], emFavor: 2,
+          desc: 'Spared. A Single Ally within 5 heals a MEDIUM amount and is Indomitable for 1 round: the next killing blow leaves it on 1 HP. A Gladiator also gains 2 Favor. Cooldown: 2 rounds.' },
+        { id: 'emBread', name: 'Bread and Circuses', tier: 3, families: ['emperor'], cost: 75, apCost: 1, cooldownRounds: 3, spellType: 'human',
+          animClip: { name: 'Talk_with_Hands_Open', lib: 9, ts: 1.5, trim: [0, 2.2], strikeAt: 0.9 },
+          type: 'buff', kind: 'warCry', range: 0, auraRadius: 3, teamStatusEffects: [{ id: 'regen', duration: 2 }], emBreadHeal: 90, emBreadSlow: 2,
+          desc: 'Free bread, free games. He and every ally within 3 heal a SMALL amount and get Regen for 2 rounds. Every enemy within 3 stops to watch: Slowed for 2 rounds. Cooldown: 3 rounds.' },
+        { id: 'emRome', name: 'Rome Burns', tier: 4, families: ['emperor'], cost: 100, apCost: 1, cooldownRounds: 4, spellType: 'human',
+          animClip: { name: 'Stand_and_Drink', lib: 9, ts: 1.45, trim: [3.0, 5.0], strikeAt: 4.2 },
+          element: 'fire', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 140, range: 5, aoeRadius: 2, leaveTerrain: 'scorched',
+          statusEffects: [{ id: 'burn', duration: 2 }], bonusVsStatus: { status: 'marked', mult: 1.5 },
+          desc: 'He raises his cup and the city goes up. Deals MEDIUM fire magic damage to All Enemies in a 5x5 within 5, Burns them for 2 rounds and scorches the ground. Deals bonus damage to Marked targets. Cooldown: 4 rounds.' },
     ],
     'hollow': [
         /* THE MASKS (2026-11-23, THE HOLLOW, Horror B; mondo approved the plan 11-23 and named it): a floating controller. Lull
@@ -23500,6 +23590,8 @@ const EW_RACE_BIOMES = {
     'virus': ['neon_city', 'astral'],   // 2026-11-18 THE VIRUS (mondo approved the kit) — The Internet's quarantine
     'hollow': ['astral'],   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) — The Astral Realm (its nightmares)
     'interface': ['neon_city', 'clandestine'],   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) — no home given yet (asked mondo): The Internet and The D.U.M.B. look like her
+    'venus': ['tropical', 'divine'],   // 2026-11-30 VENUS + THE EMPEROR — no home given yet (the board: "Aphrodite or Venus may be added later"); the sea and the gods' places are a stand-in
+    'emperor': ['ancient', 'stadium'],   // 2026-11-30 VENUS + THE EMPEROR — no home given yet; the Gladiator's places are a stand-in
     'sophia': ['divine', 'astral'],   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change) — a stand-in, no home given yet (asked mondo)
     'archon': ['astral', 'space'],   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change) — a stand-in, no home given yet (asked mondo)
     'ouroboros': ['ancient'],   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change) — no home given yet (asked mondo): a stand-in
@@ -24204,6 +24296,8 @@ const RACE_TREE = {
     'virus':         ['nrWorm', 'nrSelfReplicate', 'nrRansomware', 'nrZeroDay'],   // 2026-11-18 THE VIRUS (mondo approved the kit): its own four
     'hollow':        ['hlLull', 'hlStrings', 'hlBloom', 'hlWake'],   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name): its own four
     'interface':     ['ifPlug', 'ifSurge', 'ifBalance', 'ifUpload'],   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit): her own four
+    'venus':         ['vnKiss', 'vnApple', 'vnFoam', 'vnDesire'],   // 2026-11-30 VENUS + THE EMPEROR: her own four
+    'emperor':       ['emThumbsDown', 'emThumbsUp', 'emBread', 'emRome'],   // 2026-11-30 VENUS + THE EMPEROR: his own four
     'sophia':        [['soDivineSpark', 'soTears'], ['soGnosis', 'soGrief'], ['soWisdom', 'soKenoma'], ['soPleroma', 'soTheFall']],   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): every rung is one of each form (RACE_GENDER_SPELLS)
     'archon':        [['arShackle', 'arGateToll'], ['arChainHaul', 'arCupOfForgetting'], ['arLionsRoar', 'arPrisonOfFlesh'], ['arHeimarmene', 'arHebdomad']],   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): every rung is one of each form (RACE_GENDER_SPELLS)
     'ouroboros':     ['orWheel', 'orCoil', 'orDevour', 'orReturn'],   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change): its own four
@@ -26587,6 +26681,26 @@ const SPELL_FAMILIES = {
         desc: 'A girl asleep on her wires under a server cube: she plugs into friend and enemy alike, and everything she does runs down those wires.',
         unique: 'interface',
         identity: { who: ['Interface', 'Uplink', 'Node'], adj: ['Wired', 'Sleeping', 'Networked'], look: ['a girl hung on a hundred black wires', 'a server cube with a green pixel face', 'bandages and cable'], vibe: ['plugs into everyone', 'shares the load'] }
+    },
+    venus: {   // 2026-11-30 VENUS + THE EMPEROR — Venus's own
+        id: 'venus',
+        name: 'Venus',
+        glyph: '🐚',
+        color: '#ff8fb8',
+        kind: 'signature',
+        desc: 'The goddess born of the sea foam, standing on her shell: a kiss that heals a friend and stops an enemy where it stands, and nobody who can bear to hurt her.',
+        unique: 'venus',
+        identity: { who: ['Venus', 'Goddess', 'Beloved'], adj: ['Adored', 'Foam-born', 'Golden'], look: ['a scallop shell', 'red-gold hair to the knees', 'a sheer white veil', 'a golden apple'], vibe: ['blows a kiss', 'turns every head'] }
+    },
+    emperor: {   // 2026-11-30 VENUS + THE EMPEROR — the Emperor's own
+        id: 'emperor',
+        name: 'The Emperor',
+        glyph: '🏛',
+        color: '#b8405a',
+        kind: 'signature',
+        desc: 'A plump Caesar in the purple who never lifts a hand except to point: his thumb decides who is spared and who is finished, and everyone fights harder where he can see them.',
+        unique: 'emperor',
+        identity: { who: ['Emperor', 'Caesar', 'Imperator'], adj: ['Imperial', 'Decadent', 'Laurelled'], look: ['a purple toga', 'a gold laurel wreath', 'a raised thumb'], vibe: ['gives the verdict', 'feeds the crowd'] }
     },
     hollow: {   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) — the Hollow's own
         id: 'hollow',
@@ -29189,6 +29303,8 @@ const RACE_FAMILIES = {
     'virus': ['malware', 'computerhacking', 'glitch', 'internetaddiction'],   // 2026-11-18 THE VIRUS (mondo approved the kit)
     'hollow': ['hollow', 'nightmares', 'astral', 'fractal'],   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name)
     'interface': ['interface', 'computerhacking', 'lightning', 'glitch'],   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
+    'venus': ['venus', 'seduction', 'water', 'healingmagic'],   // 2026-11-30 VENUS + THE EMPEROR
+    'emperor': ['emperor', 'gladiatorial', 'royalty', 'fire'],   // 2026-11-30 VENUS + THE EMPEROR
     'sophia': ['sophia', 'healingmagic', 'angelic', 'astral'],   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
     'archon': ['archon', 'ropework', 'cosmic', 'astral'],   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
     'ouroboros': ['ouroboros', 'ancientknowledge', 'titan', 'blood'],   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change)
@@ -29873,6 +29989,8 @@ const CAMPAIGN_RACE_PRICES = {
   'virus': 450,   // 2026-11-18 THE VIRUS (mondo approved the kit)
   'hollow': 500,   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name)
   'interface': 500,   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
+  'venus': 500,   // 2026-11-30 VENUS + THE EMPEROR
+  'emperor': 450,   // 2026-11-30 VENUS + THE EMPEROR
   'sophia': 700,   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
   'archon': 600,   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
   'ouroboros': 500,   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change)

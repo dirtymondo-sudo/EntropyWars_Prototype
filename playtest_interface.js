@@ -29,7 +29,7 @@ const READ = () => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, ignoreHTTPSErrors: true });
   await ctx.addInitScript((flags) => { try { localStorage.setItem('ew_cinematicActionCam', flags.indexOf('__noCine=1') >= 0 ? '0' : '1'); } catch (e) {} for (const f of flags) { const [k, val] = f.split('='); window[k] = val === undefined ? true : (isNaN(+val) ? val : +val); } }, FLAGS);
   const page = await ctx.newPage();
-  page.on('console', m => { const t = m.text(); if (/animation library|PropertyBinding|unit gear|\[3D\]/.test(t) || (m.type() === 'error' && !/Raycaster/.test(t) && !/Failed to load resource|ERR_/.test(t))) console.log('CON', t.slice(0, 300)); });
+  page.on('console', m => { const t = m.text(); if (/animation library|PropertyBinding|unit gear|\[3D\]|\[VFX\]/.test(t) || (m.type() === 'error' && !/Raycaster/.test(t) && !/Failed to load resource|ERR_/.test(t))) console.log('CON', t.slice(0, 300)); });
   page.on('pageerror', e => console.log('PAGEERR', e.message.split('\n')[0].slice(0, 240)));
   await page.goto('http://localhost:3000/', { waitUntil: 'load', timeout: 120000 });
   for (let i = 0; i < 120; i++) { if (await page.evaluate(() => typeof window._goToVsCpu === 'function' && !!window.GAME).catch(() => false)) break; await sleep(1000); }
@@ -107,7 +107,7 @@ const READ = () => {
         if (act === 'swing') { triggerAttackAnim(pg, foe.x, foe.y); return 'swing ' + JSON.stringify(ThreeRenderer.ifClipOf(pg.id)) + ' kind ' + (GAME.state._attackAnimKind && GAME.state._attackAnimKind[pg.id]); }   // the basic attack's clip alone, no delivery
         if (act === 'state') return JSON.stringify(st.units.filter(u => u._plugSrcId || u === pg).map(u => [u.race, u.player, u.hp + '/' + u.maxHp, u.mp, JSON.stringify(u.status), u._plugSeq]));
         const sp = JSON.parse(JSON.stringify(SPELL_BY_ID[act === 'slam' ? 'ifPlug' : act])); if (act === 'slam') { sp.animSlot = 'castMelee'; }   /* slam = the basic attack's clip seen as a cast (the holds line up with a cast) */ pg.spells = [sp]; pg._spellSlots = [sp.id]; st.actionMode = 'spell'; st.selectedTool = sp.name;
-        const self = !(sp.range > 0); return 'spell ' + GAME.doSpell(pg, self ? pg.x + 2 : foe.x, self ? pg.y : foe.y, foe.z);
+        const self = !(sp.range > 0); return 'spell ' + GAME.doSpell(pg, self ? (window.__pgSelf ? pg.x : pg.x + 2) : foe.x, self ? pg.y : foe.y, self && window.__pgSelf ? pg.z : foe.z);
       } catch (e) { return 'threw ' + e.message; } }, act);
     console.log('ACT', act, r);
     if (process.env.TRACE) {   // no pictures: her swing sampled every 50 ms for TRACE ms (PIC=ms,ms takes a picture at those times, no hold)
