@@ -460,6 +460,7 @@ const RACE_PATH_RULES = {
   'cult leader': { folder: 'Homosapien', capGender: true },      // 2026-09-21 — borrows the harbinger sheet in 2D; his own GLB in 3D (Races/cultleader/)
   'popstar':    { folder: 'popstar',    capGender: false },       // 2026-09-22 — HER OWN sheet (Races/popstar/popstar_female.png, the VFX pass) + her own GLB in 3D (Races/popstar/)
   'wizard':     { folder: 'Homosapien', capGender: true },
+  'witch':      { folder: 'Homosapien', capGender: true },   // 2026-11-30 THE WIZARD SPLIT: the old wizard female's sheets
   'fortune teller': { folder: 'Homosapien', capGender: true },
   'demon':      { folder: 'Demon',      capGender: true },
   'demon prince':   { folder: 'demonprince',   capGender: false },
@@ -541,7 +542,9 @@ const RACE_SPRITE_GENDERS = {
   'unicorn': 'male',   // 2026-10-27 — one unicorn (one model, one roster tile)
   'bligblog': 'male',   // 2026-10-27
   'chess piece': 'male',   // 2026-10-29 — one set of pieces (one look per piece)
-  'wizard': 'both',
+  'wizard': 'both',   // 2026-11-30 THE WIZARD SPLIT: the man is the Wizard (a female Wizard waits mondo's pick); the 3D rule shows the genders with a model
+  'witch': 'both',   // 2026-11-30 THE WIZARD SPLIT: the Witch (the old wizard female) + the Warlock
+  'sorcerer': 'both',   // 2026-11-30 THE WIZARD SPLIT: the Sorcerer + the Sorceress
   'fortune teller': 'both',
   'nordic': 'both',
   'martian': 'both',
@@ -634,6 +637,7 @@ const RACE_SPRITE_GENDERS = {
   'emperor': 'male',   // 2026-11-30 VENUS + THE EMPEROR
   'sophia': 'both',   // 2026-11-30 SOPHIA + THE ARCHON: Sophia Radiant is the male side, Sophia Fallen the female side (data.js RACE_PROFILES coats)
   'archon': 'both',   // 2026-11-30 SOPHIA + THE ARCHON: the Warden is the male side, the Jailer the female side (data.js RACE_PROFILES coats)
+  'hydra': 'male',   // 2026-11-30 THE HYDRA (one body; the model def sits under male)
   'ouroboros': 'male',   // 2026-11-30 THE OUROBOROS (one body; the model def sits under male)
   'abomination': 'male',   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name) (one body; the model def sits under male)
   'streamer': 'both',   // 2026-11-18 THE STREAMER + E-GIRL (one race: the Streamer is the male, the E-Girl the female)
@@ -893,6 +897,7 @@ const _CHARACTER_SPRITES = {
   'emperor': 'https://cdn.entropywars.net/Assets/characters/races/emperor/male/emperor_px.png',   // 2026-11-30 VENUS + THE EMPEROR — 128x128 pixel sprite (Sprite AI restyle of his model's front render)
   'sophia': 'https://cdn.entropywars.net/Assets/characters/races/sophia/radiant/sophia_radiant_px.png',   // 2026-11-30 SOPHIA + THE ARCHON — 128x128 sprite (Sprite AI restyle of its 3D model's front render)
   'archon': 'https://cdn.entropywars.net/Assets/characters/races/archon/warden/archon_warden_px.png',   // 2026-11-30 SOPHIA + THE ARCHON — 128x128 sprite (Sprite AI restyle of its 3D model's front render)
+  'hydra': 'https://cdn.entropywars.net/Assets/characters/races/hydra/male/hydra_px.png',   // 2026-11-30 THE HYDRA — 128x128 pixel sprite (Sprite AI restyle of its model render)
   'ouroboros': 'https://cdn.entropywars.net/Assets/characters/races/ouroboros/male/ouroboros_px.png',   // 2026-11-30 THE OUROBOROS — 128x128 pixel sprite (Sprite AI restyle of its model render)
   'abomination': `${_S}/Races/abomination/male/abomination_px.png`,   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name) — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
   'seraphim': `${_S}/Races/seraphim/seraphim_px.png`,   // 2026-11-19 — the wheel within a wheel of eyes (Sprite AI restyle of its 3D design; the old winged pixel art seraphim.png stays on R2)
@@ -1102,6 +1107,7 @@ function getR2RaceSpriteUrl(race, gender, cls) {
     'time cop': 'gunslinger',         // 2026-10-24 — the 2D fallback only
     'cult leader': 'harbinger',       // 2026-09-21 — the 2D fallback only
     'wizard': 'blackmage',
+    'witch': 'blackmage',   // 2026-11-30 THE WIZARD SPLIT
     'fortune teller': 'harbinger',
   };
   const _subRaceJob = _HOMOSAPIEN_RACE_JOB_MAP[race];
@@ -1179,11 +1185,13 @@ const RACE_SPRITE_ANIMATIONS = {
     },
   },
   // Female Black Mage (Witch): 4×2 grid (8 cells). Male Wizard: 3×3 grid.
-  'wizard': {
+  'witch': {   // 2026-11-30 THE WIZARD SPLIT: the Witch is her own race
     female: {
       attack: `${_S}/Races/Homosapien/Female/blackmage/attack_animation_1.png`,
       cols: 4, rows: 2, frames: 8,
     },
+  },
+  'wizard': {
     male: {
       attack: `${_S}/Races/Homosapien/Male/blackmage/attack_animation_1.png`,
       cols: 3, rows: 3, frames: 8,
@@ -2193,13 +2201,36 @@ const RACE_MODELS_3D = {
       death: 'Dead', cast: 'Charged_Spell_Cast', castMagic: 'Charged_Spell_Cast',
     }, { heightRatio: 1.0, basicAttackKind: 'magic' }),   // adult human male, at the anchor height
   },
-  // Female Black Mage (Witch).
-  'wizard': {
+  // Female Black Mage (Witch): her own race since %s ('witch'; the Warlock joins her when his model lands).
+  'witch': {
     female: _mk3d('Homosapien/Female/blackmage', 'young_female_witch', {
       idle: 'Idle_9', walk: 'Running', jump: 'Regular_Jump', hit: 'Hit_Reaction_1',
       death: 'Dead', cast: 'Charged_Spell_Cast', castMagic: 'Charged_Spell_Cast',
       castSupport: 'mage_soell_cast',
     }, { heightRatio: 0.94, basicAttackKind: 'magic' }),
+    /* the Warlock (2026-11-30 THE WIZARD SPLIT, mondo's pick 2 of the concepts: the horned man of the woods; Meshy + Meshy's own rig) */
+    male: _mkUAL('witch/male', 'warlock', {
+      model: 'https://cdn.entropywars.net/Assets/characters/races/witch/male/Meshy_AI_warlock_Running.glb',
+      heightRatio: 1.04, basicAttackKind: 'magic',
+    }),
+  },
+  /* the Sorcerer + the Sorceress (2026-11-30 THE WIZARD SPLIT, mondo's picks 4 + 5: the green-rune man, the serpent queen). Empty hands, no staff. */
+  'sorcerer': {
+    male: _mkUAL('sorcerer/male', 'sorcerer', {
+      model: 'https://cdn.entropywars.net/Assets/characters/races/sorcerer/male/Meshy_AI_sorcerer_Running.glb',
+      heightRatio: 1.04, basicAttackKind: 'magic',
+    }),
+    female: _mkUAL('sorcerer/female', 'sorceress', {
+      model: 'https://cdn.entropywars.net/Assets/characters/races/sorcerer/female/Meshy_AI_sorceress_Running.glb',
+      heightRatio: 0.97, basicAttackKind: 'magic',
+    }),
+  },
+  'wizard': {
+    /* the female Wizard (2026-11-30 THE WIZARD SPLIT, mondo's pick 7: the blue-hat scholar) */
+    female: _mkUAL('wizard/female', 'wizardf', {
+      model: 'https://cdn.entropywars.net/Assets/characters/races/wizard/female/Meshy_AI_wizardf_Running.glb',
+      heightRatio: 0.95, basicAttackKind: 'magic',
+    }),
     // Male Black Mage (Wizard) — "wizard_realistic" (2026-07-19 batch),
     // library-animated. Arcane zaps, never sword swings.
     male: _mkUAL('Homosapien/Male/blackmage', 'wizard_realistic', {
@@ -3409,6 +3440,13 @@ const RACE_MODELS_3D = {
   },
   'tarotdactyl': {
     male: { model: 'https://cdn.entropywars.net/Assets/characters/races/tarotdactyl/male/tarotdactyl_wings.glb', clips: {}, procRig: 'tarotBody', heightRatio: 1.3, yawOffset: 0, basicAttackKind: 'magic',
+      moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1 },
+  },
+  /* 🐍 THE HYDRA (2026-11-30, thread "Build the Hydra boss"; mondo picked concept 3, the Pit Hydra): two Meshy pieces (the body with three
+     collared stumps, one neck with its head) hung on bones by the repo tool bake-hydra.py: the body on legs and a tail, SEVEN necks on the
+     stumps. procRig 'hydra' (three-renderer.js THE HYDRA) makes every clip and shows only the heads the unit has (battle.js THE HEADS). */
+  'hydra': {
+    male: { model: 'https://cdn.entropywars.net/Assets/characters/races/hydra/male/hydra.glb', clips: {}, procRig: 'hydra', heightRatio: 2.1, yawOffset: 0, basicAttackKind: 'claw',
       moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1 },
   },
   /* 🐍 THE OUROBOROS (2026-11-30; mondo picked the day and night dragon and asked for it straight, to bend): ONE Meshy dragon on a
@@ -7109,6 +7147,8 @@ const RACE_CREATOR_LOOK_DEFS = {
     grip: { c: [0, 0.015, 0.1], down: [0, 0, 1], barrel: [1, 0, 0], cant: 35, depth: 0.25, back: 0.22 } } },   // the nightstick, by its short end
   'wizard': { basicAttackKind: 'magic', hold: { key: 'item_wizard_staff', bone: 'RightHand', pos: [0, 0, 0], rot: [0, 0, 0], h: 1.7,   // mondo 11-22: "staff"; the raised-arm idle comes with the animations
     grip: { c: [0, -0.03, 0], down: [0, -0.94, 0.34], barrel: [1, 0, 0], cant: -80, depth: 0.25, back: 0.22 } } },
+  'witch': { basicAttackKind: 'magic', hold: { key: 'item_wizard_staff', bone: 'RightHand', pos: [0, 0, 0], rot: [0, 0, 0], h: 1.7,   // 2026-11-30 THE WIZARD SPLIT: the Witch keeps the staff she held as the wizard female; the raised-arm idle comes with the animations
+    grip: { c: [0, -0.03, 0], down: [0, -0.94, 0.34], barrel: [1, 0, 0], cant: -80, depth: 0.25, back: 0.22 } } },
   'time cop': { basicAttackKind: 'ranged', hold: { key: 'revolver', bone: 'RightHand', pos: [0, 0, 0], rot: [0, 0, 0], h: 0.21,   // mondo 11-22: his weapon switches with the spell (the spell threads); at rest, the revolver
     grip: { c: [0.657, -0.215, 0], down: [0.404, -0.915, 0], barrel: [-1, 0, 0], depth: 0.25, back: 0.22 } } },
   'popstar': { basicAttackKind: 'magic', hold: { key: 'meshy_microphone', bone: 'RightHand', pos: [0, 0, 0], rot: [0, 0, 0], h: 0.25,
@@ -7174,7 +7214,7 @@ const EW_SPELL_WEAPON = {
 const EW_WEAPON_STYLE = {
   'swordfighter': 'blade', 'shogun': 'blade', 'knight': 'blade', 'king arthur': 'blade', 'gladiator': 'blade', 'pirate': 'blade',
   'sheriff': 'gun', 'marksman': 'gun', 'gangster': 'gun', 'spy': 'gun', 'barbarella': 'gun', 'men in black': 'gun', 'time cop': 'gun',
-  'cowboy': 'gun', 'police officer': 'baton', 'ninja': 'star', 'robinhood': 'bow', 'wizard': 'staff', 'popstar': 'mic', 'scarecrow': 'sickle',
+  'cowboy': 'gun', 'police officer': 'baton', 'ninja': 'star', 'robinhood': 'bow', 'wizard': 'staff', 'witch': 'staff', 'popstar': 'mic', 'scarecrow': 'sickle',
 };
 const _ewDmgSpell = (sp) => !!(sp && (sp.type === 'damage' || sp.dmg || (Array.isArray(sp.hitDamages) && sp.hitDamages.length)));
 /* style -> { the bare-handed kind: the holder's kind (or a function of the spell) }, then `byId` for the spells the audit read one by one */
@@ -7307,7 +7347,7 @@ for (const [race, gender, look] of [
   ['time cop', 'male', {"outfit":"none","bottoms":"none","outer":"none","outer2":"none","outfit2":"none","bottoms2":"none","feet":"none","gloves":"none","belt":"none","neckwear":"none","glasses":"none","wings":"none","cape":"none","beard":"none","model":"creator","version":2,"body":"mpfb_male","height":1.02,"mhSkin":"ew_face_timecop","mhEyes":"brown","mhBrows":"eyebrow001","hair":"bald","hairColor":"#2a1d14","browColor":"#2a1d14","wear":["ewm_t2timecop_hat","ewm_t2timecop_outfit"],"timecopFace":1,"browTint":"pick","idle":"Idle_11"}],
   ['valkraye', 'female', {"outfit":"none","bottoms":"none","outer":"none","outer2":"none","outfit2":"none","bottoms2":"none","feet":"none","gloves":"none","belt":"none","neckwear":"none","glasses":"none","wings":"feathered","cape":"none","beard":"none","model":"creator","version":2,"body":"mpfb_female","height":0.98,"mhSkin":"ew_face_valkraye","mhEyes":"brown","mhBrows":"eyebrow010","mhLashes":"mindfront_eyelashes_04","hair":"mh_elvs_braid_bun","hairColor":"#1f1a18","browColor":"#1f1a18","wear":["ewm_t2valkraye_outfit"],"jaw":-0.4,"head":-0.2,"nose":-0.3,"noseWidth":-0.4,"eyeSize":0.15,"browRidge":-0.6,"mouthCorners":0.25,"valkrayeFace":1,"browTint":"pick","idle":"Idle_11"}],
   ['vampire', 'female', {"outfit":"none","bottoms":"none","outer":"none","outer2":"none","outfit2":"none","bottoms2":"none","feet":"none","gloves":"none","belt":"none","neckwear":"none","glasses":"none","wings":"none","cape":"none","beard":"none","model":"creator","version":2,"body":"mpfb_female","height":0.97,"mhSkin":"ew_face_vampire","mhEyes":"grey","mhBrows":"eyebrow010","mhLashes":"mindfront_eyelashes_04","hair":"mh_long01","hairColor":"#0e0c0e","browColor":"#0e0c0e","wear":["ewm_t2vampire_outfit"],"jaw":-0.4,"head":-0.2,"nose":-0.3,"noseWidth":-0.4,"eyeSize":0.15,"browRidge":-0.6,"mouthCorners":0.25,"vampireFace":1,"browTint":"pick","idle":"Idle_11"}],
-  ['wizard', 'female', {"outfit":"none","bottoms":"none","outer":"none","outer2":"none","outfit2":"none","bottoms2":"none","feet":"none","gloves":"none","belt":"none","neckwear":"none","glasses":"none","wings":"none","cape":"none","beard":"none","model":"creator","version":2,"body":"mpfb_female","height":0.94,"mhSkin":"ew_face_witch","mhEyes":"brown","mhBrows":"eyebrow010","mhLashes":"mindfront_eyelashes_04","hair":"mh_long01","hairColor":"#5a2a1c","browColor":"#4a2418","wear":["mhw_elvs_witchy_hallows_hat1","ewm_t2witch_outfit"],"jaw":-0.4,"head":-0.2,"nose":-0.3,"noseWidth":-0.4,"eyeSize":0.15,"browRidge":-0.6,"mouthCorners":0.25,"witchFace":1,"browTint":"pick","idle":"Idle_11"}],
+  ['witch', 'female', {"outfit":"none","bottoms":"none","outer":"none","outer2":"none","outfit2":"none","bottoms2":"none","feet":"none","gloves":"none","belt":"none","neckwear":"none","glasses":"none","wings":"none","cape":"none","beard":"none","model":"creator","version":2,"body":"mpfb_female","height":0.94,"mhSkin":"ew_face_witch","mhEyes":"brown","mhBrows":"eyebrow010","mhLashes":"mindfront_eyelashes_04","hair":"mh_long01","hairColor":"#5a2a1c","browColor":"#4a2418","wear":["mhw_elvs_witchy_hallows_hat1","ewm_t2witch_outfit"],"jaw":-0.4,"head":-0.2,"nose":-0.3,"noseWidth":-0.4,"eyeSize":0.15,"browRidge":-0.6,"mouthCorners":0.25,"witchFace":1,"browTint":"pick","idle":"Idle_11"}],
   ['sidekick', 'male', {"outfit":"none","bottoms":"none","outer":"none","outer2":"none","outfit2":"none","bottoms2":"none","feet":"none","gloves":"none","belt":"none","neckwear":"none","glasses":"none","wings":"none","cape":"none","beard":"none","model":"creator","version":2,"body":"mpfb_male","height":1,"mhSkin":"young_caucasian_male","mhEyes":"brown","mhBrows":"eyebrow001","hair":"mh_short02","hairColor":"#8a1a14","browColor":"#3a2a1c","wear":["ewm_t2sidekick_outfit","mhw_culturalibre_hero_mask_1"],"browTint":"pick","idle":"Idle_11"}],
 ]) (RACE_REMADE_LOOKS[race] = RACE_REMADE_LOOKS[race] || {})[gender] = look;
 /* THE WEAPONS IN THE HANDS (2026-11-22, mondo: MPFB versions for the units whose weapon is their identity): first pass, stock faces */
@@ -8044,7 +8084,7 @@ const RACE_PORTRAITS = {
   'telepath':       { female: _pf('psychic') },
   'marksman':       { male: _pm('sniper') },   // 2026-10-25 — the female sniper wears the zoomed-in face of her new sprite (hud.js EWFaces), mondo's call
   'priest':         { male: _pm('priest') },                // the Nun (his female, 2026-10-27) wears the face of her sprite
-  'wizard':         { female: _pf('witch') },               // no male wizard file yet
+  'witch':          { female: _pf('witch') },               // 2026-11-30 THE WIZARD SPLIT (was the wizard's female)
   'fortune teller': {
     // ⚠ character_portraits has no male fortuneteller yet — he keeps his
     // original harbinger-folder portrait until one is uploaded.
@@ -8232,6 +8272,7 @@ const RACE_SPRITES = {
   'emperor': 'https://cdn.entropywars.net/Assets/characters/races/emperor/male/emperor_px.png',   // 2026-11-30 VENUS + THE EMPEROR — 128x128 pixel sprite (Sprite AI restyle of his model's front render)
   'sophia': 'https://cdn.entropywars.net/Assets/characters/races/sophia/radiant/sophia_radiant_px.png',   // 2026-11-30 SOPHIA + THE ARCHON — 128x128 sprite (Sprite AI restyle of its 3D model's front render)
   'archon': 'https://cdn.entropywars.net/Assets/characters/races/archon/warden/archon_warden_px.png',   // 2026-11-30 SOPHIA + THE ARCHON — 128x128 sprite (Sprite AI restyle of its 3D model's front render)
+  'hydra': 'https://cdn.entropywars.net/Assets/characters/races/hydra/male/hydra_px.png',   // 2026-11-30 THE HYDRA — 128x128 pixel sprite (Sprite AI restyle of its model render)
   'ouroboros': 'https://cdn.entropywars.net/Assets/characters/races/ouroboros/male/ouroboros_px.png',   // 2026-11-30 THE OUROBOROS — 128x128 pixel sprite (Sprite AI restyle of its model render)
   'abomination': `${_S}/Races/abomination/male/abomination_px.png`,   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name) — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
   'seraphim': `${_S}/Races/seraphim/seraphim_px.png`,   // 2026-11-19 — the wheel within a wheel of eyes (Sprite AI restyle of its 3D design; the old winged pixel art seraphim.png stays on R2)
@@ -8248,6 +8289,7 @@ const RACE_SPRITES = {
   'unicorn': `${_S}/Races/unicorn/unicorn.png`,   // 2026-10-27 — his own sprite
   'chess piece': CHESS_PIECE_LOOKS.pawn,   // 2026-10-29 — the pawn's glyph (no 2D art of the set)
   'wizard': `${_S}/homosapien.png`,
+  'witch': `${_S}/homosapien.png`,   // 2026-11-30 THE WIZARD SPLIT
   'fortune teller': `${_S}/homosapien.png`,
   'martian': `${_S}/martian.png`,
   'mech': `${_S}/mech.png`,
