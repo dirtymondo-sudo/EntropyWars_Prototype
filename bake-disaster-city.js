@@ -1515,6 +1515,25 @@ if (DISTRICTS.some(m => typeof m.last === 'function')) { dcRun('last'); clearSta
 const SPREAD = require('./docs/disaster-city/spread.js'), SPREAD_ON = !process.env.DC_COMPACT, spreadAt = (x, z) => SPREAD_ON ? SPREAD.map(x, z) : [x, z];
 if (SPREAD_ON) { const i = block.indexOf('site_prebuilt_downtown_streets: {'), e = block.indexOf('        /* DC144-END */');
     const sp = SPREAD.apply(block.slice(i, e), { seamWalks, cells: Array.from({ length: 144 }, (_, cy) => Array.from({ length: 144 }, (_, cx) => cellAt(cx, cy)).join('')) }); block = block.slice(0, i) + sp.text + block.slice(e);
+    /* THE CLEAR WALK (docs/disaster-city/sidewalk-pass.js; mondo 11-30, by the mall's canal doors: "this little walkway/sidewalk outside the mall is too thin
+       to have a bench just randomly placed in the middle, this is the lazy and bad placement and layout we are trying to fix. Fix this and any other
+       similar issues with the sidewalks"): LAST OF ALL, on the finished room (every district's `last` hook, the spread's new ground, the Hills, the
+       harbour), compiled headless once more: every piece of street furniture that stands in a walk's walking line, or leaves under 1.5 m to pass, goes to
+       the frontage band (its back on the wall) or the kerb band. It moves rows, it never drops one. DC_NO_WALK=1 = the room without it (two minutes
+       faster); DC_WALK_LOG=1 prints every move. `node find-cramped.js` lists what is left. */
+    if (!process.env.DC_NO_WALK) { const cur = fs.readFileSync(path.join(REPO, 'data.js'), 'utf8'), e0 = cur.indexOf('        /* DC144-BEGIN'), e1 = cur.indexOf('        /* DC144-END */\n');
+        if (e0 < 0 || e1 < e0) console.warn('THE CLEAR WALK: no DC144 block in data.js yet, run the tool a second time');
+        else { const tmp = path.join(require('os').tmpdir(), 'dc-walk-' + process.pid + '.js'), RID = 'site_prebuilt_downtown_streets';
+            fs.writeFileSync(tmp, cur.slice(0, e0) + block + cur.slice(e1 + '        /* DC144-END */\n'.length));
+            let sb = null; try { sb = require(path.join(REPO, 'load-data.js')).loadGameData({ quiet: true, file: tmp }); } finally { try { fs.unlinkSync(tmp); } catch (e2) {} }
+            const info = sb.hqTerrainInfo(RID), T = sp.room.terrain, segs = [];
+            (T.gen.streets || []).forEach(st => { for (let k = 0; k + 1 < st.pts.length; k++) segs.push([st.pts[k], st.pts[k + 1], st.w / 2]); });
+            const W = require(path.join(REPO, 'docs/disaster-city/sidewalk-pass.js'))({ props: sp.room.props, features: T.features, lamps: T.gen.lamps, busStops: T.busStops, signals: T.signals, CAT: require('vm').runInContext('DOOR_HQ.catalogue', sb),
+                C, HALF: -SPREAD.X0, HALFZ: -SPREAD.Z0, REPO, fix: true, LOG: !!process.env.DC_WALK_LOG,
+                feet: (x, z) => { try { return sb.hqTerrainFeet(info, x, z, null); } catch (e2) { return null; } }, wet: (x, z) => { try { return !!sb.hqTerrainFluidAt(info, x, z); } catch (e2) { return false; } },
+                road: (x, z) => { for (const g of segs) { const a = g[0], b = g[1], dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz || 1; let t = ((x - a[0]) * dx + (z - a[1]) * dz) / l2; t = Math.max(0, Math.min(1, t)); if (Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t) <= g[2]) return true; } return false; } });
+            count.clearWalk = W.tally; W.report.filter(r => /^left/.test(r.act)).forEach(r => console.warn('THE CLEAR WALK: ' + r.why + ' ' + r.key + ' at ' + r.x + ', ' + r.z + ' ' + r.act));
+            const b0 = block.indexOf('site_prebuilt_downtown_streets: {'); block = block.slice(0, b0) + sp.write() + block.slice(block.indexOf('        /* DC144-END */')); } }
     console.log('THE SPREAD ' + JSON.stringify(sp.count)); sp.say.forEach(q => console.warn('THE SPREAD: ' + q));
     Object.values(JOIN).forEach(o => { if (o && typeof o.x === 'number' && typeof o.z === 'number') { const m = SPREAD.map(o.x, o.z); o.x = m[0]; o.z = m[1]; } }); }
 console.log(JSON.stringify(Object.assign({ features: features.length, props: props.length, streets: streets.length, bytes: block.length }, count)));

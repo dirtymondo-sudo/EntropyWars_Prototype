@@ -534,13 +534,15 @@ function apply(block, opt) {
     const HB = process.env.DC_NO_HARBOUR ? null : require('./harbour.js').lay({ room, T, H, FL, P, NX, NZ, X0, Z0, b64, count, say });
     /* the text: a key a line, a row a line in the long lists */
     const rows = (arr, ind) => '[\n' + arr.map(v => ind + ser(v)).join(',\n') + '\n' + ind.slice(4) + ']';
+    const write = () => {   // (a function: THE CLEAR WALK moves props on the finished room, then the tool writes the text again)
     const tl = []; Object.keys(T).forEach(k => { if (T[k] === undefined) return; tl.push('                ' + k + ': ' + (k === 'features' ? rows(T.features, '                    ') : ser(T[k])) + ','); });
     const out = ['site_prebuilt_downtown_streets: {'];
     Object.keys(room).forEach(k => { if (room[k] === undefined) return;
         if (k === 'terrain') out.push('            terrain: {\n' + tl.join('\n') + '\n            },');
         else out.push('            ' + k + ': ' + (k === 'props' ? rows(room.props, '                ') : ser(room[k])) + ','); });
     out.push('        },\n');
-    const text = out.join('\n');
-    return { text, room, count, say, grid: { H, P, FL, KIND, TY, K, at, LAT, LK }, BRIDGES, SLIPS, streets, traffic, ctl };
+    return out.join('\n'); };
+    const text = write();
+    return { text, write, room, count, say, grid: { H, P, FL, KIND, TY, K, at, LAT, LK }, BRIDGES, SLIPS, streets, traffic, ctl };
 }
 module.exports = { apply, map, band, ser, parse, CUTX, CUTZ, DX, DZ, X0, Z0, NX, NZ, C };
