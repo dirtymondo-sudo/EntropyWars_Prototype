@@ -25,7 +25,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1392 |
+| Meshy AI | no | 1400 |
 | Meshy AI, reworked by Claude | no | 37 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 109 |
@@ -3416,6 +3416,19 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | studio_camera | `Assets/world/props/meshy/studio_camera.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (Disaster City interiors, Hero Plaza second pass, mondo 2026-11-13: "make meshy versions of them"; claims in project files meshy/interior-claims.md) |
 | treadmill | `Assets/world/props/meshy/treadmill.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (Disaster City interiors, Hero Plaza second pass, mondo 2026-11-13: "make meshy versions of them"; claims in project files meshy/interior-claims.md) |
 | welding_cart | `Assets/world/props/meshy/welding_cart.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (Disaster City interiors, Hero Plaza second pass, mondo 2026-11-13: "make meshy versions of them"; claims in project files meshy/interior-claims.md) |
+
+### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; HYPERBOLEA'S SET PIECES, the sword-and-sorcery district, mondo 2026-11-30; originals in project files hyperbolea-set-pieces/) — Meshy AI (8)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| hb_bronze_hand | `Assets/world/props/meshy/hyperbolea/bronze_hand.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; HYPERBOLEA'S SET PIECES, the sword-and-sorcery district, mondo 2026-11-30; originals in project files hyperbolea-set-pieces/) |
+| hb_giant_rib | `Assets/world/props/meshy/hyperbolea/giant_rib.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; HYPERBOLEA'S SET PIECES, the sword-and-sorcery district, mondo 2026-11-30; originals in project files hyperbolea-set-pieces/) |
+| hb_giant_skull | `Assets/world/props/meshy/hyperbolea/giant_skull.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; HYPERBOLEA'S SET PIECES, the sword-and-sorcery district, mondo 2026-11-30; originals in project files hyperbolea-set-pieces/) |
+| hb_hanging_cage | `Assets/world/props/meshy/hyperbolea/hanging_cage.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; HYPERBOLEA'S SET PIECES, the sword-and-sorcery district, mondo 2026-11-30; originals in project files hyperbolea-set-pieces/) |
+| hb_hide_tent | `Assets/world/props/meshy/hyperbolea/hide_tent.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; HYPERBOLEA'S SET PIECES, the sword-and-sorcery district, mondo 2026-11-30; originals in project files hyperbolea-set-pieces/) |
+| hb_serpent_arch | `Assets/world/props/meshy/hyperbolea/serpent_arch.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; HYPERBOLEA'S SET PIECES, the sword-and-sorcery district, mondo 2026-11-30; originals in project files hyperbolea-set-pieces/) |
+| hb_skull_cliff | `Assets/world/props/meshy/hyperbolea/skull_cliff.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; HYPERBOLEA'S SET PIECES, the sword-and-sorcery district, mondo 2026-11-30; originals in project files hyperbolea-set-pieces/) |
+| hb_trophy_rack | `Assets/world/props/meshy/hyperbolea/trophy_rack.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; HYPERBOLEA'S SET PIECES, the sword-and-sorcery district, mondo 2026-11-30; originals in project files hyperbolea-set-pieces/) |
 
 ### Handpainted flower assets (mondo's 2026-11-20 upload: one .blend + one sheet; no author or licence file in the zip), turned to GLB by bake-foliage.py — Asset pack (author not recorded yet) (8)
 

@@ -2296,6 +2296,26 @@ patches on its sides; Meshy gave the lotus a stem under its pads (sink it into t
 Meshy: 1002 credits before, 447 after (image 9, model 15). Concepts, renders, batch1.json (with the 4 added rows), scripts and Meshy
 task ids: project files `meshy-flora-katana-b1/` (owner account only).
 
+## HYPERBOLEA'S SET PIECES (2026-11-30, MADE + IN THE CATALOGUE)
+mondo 11-30 approved the sword-and-sorcery district Hyperbolea (plan doc https://claude.ai/artifact/NTGDv3f8SQnu2qLTYnRvrU, "The
+thread split" row 2) and its eight Meshy set pieces; his OK on the concept sheet (11-30, "Model all eight"). Genre only: no
+copied looks (the skull cliff is eroded rock, not a built stone skull; no jawbridge). Made: concepts nano-banana-pro (skull cliff,
+serpent arch and hide tent redone before he saw them: built-from-blocks cliff, two loose snakes with no arch, a painted tipi ->
+a fur hut on mammoth tusks; the tipi `hb_hide_tent_1.png` is kept), models image-to-3d meshy-t2.5 smart-topology at the row's
+triangles. Prep (`hyperbolea-set-pieces/prep.js`, gltf-transform): real height, base y 0, centred, metallic 0, nothing repainted.
+THE SKULL'S MAW: the four middle upper teeth cut out (`--cut`, triangles whose centre is in a box) so the mouth + nose hollow is
+a doorway from the ground, and the shell made TWO-SIDED IN THE MESH (`--twosided`: every triangle again on its own vertices,
+wound the other way, normal turned in). The game draws catalogue Meshy props FrontSide whatever the GLB's doubleSided says: the
+first upload showed the light through the eyes and the maw. LESSON for any walk-in Meshy shell: double the triangles in the file.
+A cut leaves unused vertices: compact the primitive (gltf-transform `compactPrimitive`) or the optimizer's KTX2 check fails.
+Wired: GLBs + KTX2 `.opt.glb` (Assets/opt/) on R2 `Assets/world/props/meshy/hyperbolea/<name>.glb`, ASSET_MANIFEST rows, data.js
+HQ_CATALOGUE_ALL rows `hb_*` (group 'Meshy props · Hyperbolea'; each row's comment gives the facing, size and where to block),
+list-models.js SOURCES row, MODEL_LIST.md. Proof: placed for a probe in Hollow Earth's Inner Sun plot (removed again). NOT placed
+anywhere: Hyperbolea's room + dressing threads place them. Known: the skull's underside is open at floor height under the cheek
+arches (wall it in code if the inside should close); the bronze hand reads green (patina) more than bronze; the serpent arch's
+opening is narrow in the file (row h 12 makes it 3.3 m). Concepts, renders, scripts (gen.py, models.py, prep.js, render.js),
+Meshy task ids: project files `hyperbolea-set-pieces/` (owner account only). Meshy ~5,108 -> ~4,600 (others spent in parallel).
+
 ## THE ALIEN SHIPS (2026-11-20, MADE + IN THE CATALOGUE)
 mondo 11-20 (thread "Make unique spaceships for alien races"): "annunaki, mantid, cosmic wraith, grey, nordic, reptilian, martian,
 astronaut (shuttle), bligblog, and barbarella all need their own unique spaceship ... We already have a saucer and a triangle, but i
