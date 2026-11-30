@@ -7549,6 +7549,27 @@ every one of the old seven sits on the race it suits. Kits and numbers are a FIR
 - NOT DONE: own finishers (typed defaults), own cast clips, a HUD counter for the Debt / Blood / pages (floating texts only),
   pixel sprites + portraits for the four new looks, AI rows untrained on the new kits.
 
+## THE BARBARIAN + THE AMAZON (2026-11-30, thread "Build the Barbarian and the Amazon"; Hyperbolea thread 4)
+mondo approved the Hyperbolea plan (https://claude.ai/artifact/NTGDv3f8SQnu2qLTYnRvrU) and picked the looks from concept sheet 3
+(project files `barbarian-amazon/sheet_3_round2.jpg`: 10 him, 12 her, 14 the Amazon, 16 the greatsword; spear 8 + shield 9 from sheet 2).
+His look rules (11-30): fewer accessories, the women brunette, "basically a bikini", no capes or flowing parts. Genre only: no Conan / He-Man names or looks.
+- THE BARBARIAN (`barbarian`, male + female, bruiser, range 1). The plan's line: "No magic at all. No MP bar and cannot be Silenced. Hits
+  harder the lower his HP falls, and a kill gives the action back."
+  - MP 0: every spell `cost: 0, manaCostOverride: 0` and waits on a cooldown. A no-MP race (base mp 0) gets no MP from a birth sign
+    or gear either (data.js computeUnitStats, map.js the gear bonus), and a unit with maxMp 0 draws NO MP bar (three-renderer.js plates,
+    hud.js panels; was a full blue bar).
+  - Untamed (`bbUntamed`): `immuneStatus: ['silence']`.
+  - Fury (`bbFury`): battle.js `_bbFuryMult` from applyDamageToUnit: x(1 + 0.5 x the share of his HP that is gone), against enemies; not DoTs, not echoes.
+  - Spells: Cleave (aoe 1, bleed, a kill refunds the AP: `onKillRefundAp`), Skull Splitter (leap 3, push 1, stagger), Blood Up (ATK +2, SPD +1,
+    taunt radius 2), Red Whirlwind (self aoe 165, bleed). Finisher `fin_barbarian` "Head Taken".
+- THE AMAZON (`amazon`, female, tank, range 2). "Spear and round shield ... Holds ground. Enemies who step out of the squares beside her take a free hit."
+  - Hold the Ground (`amHoldGround`): `oppAttackChance: 1.0, oppAttackMult: 1.5` (the Gangster's Shank engine).
+  - Spells: Spear Thrust (line 2, bleed), Shield Wall (DEF +2, MDEF +1), Javelin (range 5, root), Charge of the Steppe (tackle 4, push 2). Finisher `fin_amazon` "Run Through".
+- LOOKS: MPFB creator looks (sprites.js RACE_CREATOR_LOOKS, `EW_CREATOR_LOOK_RACES`); weapons held by RACE_CREATOR_LOOK_DEFS `hold` / `hold2`
+  (the Amazon's shield on the left forearm, `open: true`). Meshy T2 outfits baked with bake-outfit.py; Meshy fused skin into the bikini shells,
+  so those shells are dropped (`DROP=`) and the bikinis are the pack's `mhw_punkduck_bikini02_*` tinted fur / bronze. Weapons = Meshy
+  `world/props/meshy/weapons/greatsword.glb`, `amazon_spear.glb`, `amazon_shield.glb` (the PSX Melee pack has only modern tools).
+- Both are first passes: numbers, names and looks are mondo's to change.
 ## THE HYDRA (2026-11-30, the Pit Hydra boss; Hyperbolea plan)
 mondo picked concept 3 of four (the Pit Hydra: rust-red, iron collars, broken chains). The kit is a FIRST PASS, his to change.
 - Race `hydra` (male only, sprite `hydra_px.png`), 1500 HP, bruiser, fire weak / poison resist, range 2 basic bite. Spells: Bite

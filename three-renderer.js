@@ -16720,7 +16720,7 @@ const ThreeRenderer = (function () {
             var refs = _plateRefs(po);
 
             var hpPct = Math.max(0, Math.round(100 * u.hp / (u.maxHp || 1)));
-            var mpPct = Math.max(0, Math.round(100 * u.mp / (u.maxMp || 1)));
+            var mpPct = (u.maxMp > 0) ? Math.max(0, Math.min(100, Math.round(100 * u.mp / u.maxMp))) : 0;
 
             // Update HP bar fill width (transition animates it)
             var hpFill = refs.hpFill;
@@ -23415,6 +23415,9 @@ const ThreeRenderer = (function () {
         for (i = 0; i < _HY_HEADS; i++) { for (j = 1; j < _HY_NB; j++) names.push('ewHyN' + i + '_' + j); names.push('ewHyN' + i + 'H'); }
         names.forEach(function (n) { var o = root.getObjectByName(n); if (o) R.n[n] = { p: o.position.clone(), q: o.quaternion.clone(), s: o.scale.clone() }; });
         root.traverse(function (m) { if (m.isSkinnedMesh) m.frustumCulled = false; });
+        /* the spare necks (3..6) start hidden on the cached root, so every view without _hyTick (party builder, creator, portraits)
+           shows the three heads it starts with, not seven stacked on three stumps (mondo 11-30: "he has 9 heads") */
+        for (i = 3; i < _HY_HEADS; i++) { var sp = root.getObjectByName('ewHyN' + i + '_0'); if (sp) sp.scale.setScalar(0.0001); }
         root._ew_fitBox = new THREE.Box3(new THREE.Vector3(-1.1, 0, -1.7), new THREE.Vector3(1.1, 3.3, 1.7));
         var clips = {};
         Object.keys(_HY_POSES).forEach(function (slot) { var p = _HY_POSES[slot]; clips[slot] = _abClip(slot, p[0], function (u) { return _hyPose(p[1](u, R) || {}, R); }, R); });
@@ -29307,10 +29310,11 @@ const ThreeRenderer = (function () {
                         shieldHtml +
                         '<span class="tp-bar-num"><i class="tp-bar-lbl">HP</i>' + unit.hp + '/' + unit.maxHp + '</span>' +
                     '</div>' +
-                    '<div class="tp-bar tp-bar-mp">' +
-                        '<div class="tp-mp-fill" style="width:' + mpStartPct + '%"></div>' +
+                    /* 2026-11-30 THE BARBARIAN: a unit with no MP (maxMp 0) shows no MP bar at all */
+                    ((unit.maxMp > 0) ? ('<div class="tp-bar tp-bar-mp">' +
+                        '<div class="tp-mp-fill" style="width:' + Math.min(100, mpStartPct) + '%"></div>' +
                         '<span class="tp-bar-num"><i class="tp-bar-lbl">MP</i>' + unit.mp + '/' + unit.maxMp + '</span>' +
-                    '</div>' +
+                    '</div>') : '') +
                 '</div>' +
             '</div>' +
             statusHtml +
@@ -29326,7 +29330,7 @@ const ThreeRenderer = (function () {
 
     function _createPlate(unit) {
         var hpPct = Math.max(0, Math.round(100 * unit.hp / (unit.maxHp || 1)));
-        var mpPct = Math.max(0, Math.round(100 * unit.mp / (unit.maxMp || 1)));
+        var mpPct = (unit.maxMp > 0) ? Math.max(0, Math.min(100, Math.round(100 * unit.mp / unit.maxMp))) : 0;
         /* If this unit already had a plate (it's being rebuilt mid-combat), start the
            fill at the previously rendered width so the CSS width-transition can drain
            it down to the new value instead of snapping. */
@@ -29424,10 +29428,10 @@ const ThreeRenderer = (function () {
                         '<div class="tp-hp-fill" style="width:100%"></div>' +
                         '<span class="tp-bar-num"><i class="tp-bar-lbl">HP</i>' + maxHp + '/' + maxHp + '</span>' +
                     '</div>' +
-                    '<div class="tp-bar tp-bar-mp">' +
+                    ((maxMp > 0) ? ('<div class="tp-bar tp-bar-mp">' +
                         '<div class="tp-mp-fill" style="width:100%"></div>' +
                         '<span class="tp-bar-num"><i class="tp-bar-lbl">MP</i>' + maxMp + '/' + maxMp + '</span>' +
-                    '</div>' +
+                    '</div>') : '') +
                 '</div>' +
             '</div>' +
             '</div>';

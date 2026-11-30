@@ -16660,6 +16660,22 @@
             return 1;
         }
         window._veAfterCast = _veAfterCast; window._veAdoredHit = _veAdoredHit; window._veAveMult = _veAveMult;
+        /* ═══ THE BARBARIAN + THE AMAZON (2026-11-30, thread "Build the Barbarian and the Amazon"; Hyperbolea; the kits are Claude's
+           first pass, waiting for mondo's look). Their spells are plain rows (data.js RACE_ABILITIES 'barbarian', 'amazon'); the
+           Barbarian's no-MP rows, Untamed (Silence bounces: `immuneStatus`), the kill's AP (`onKillRefundAp`) and the Amazon's Hold the
+           Ground (`oppAttackChance` / `oppAttackMult`) are the engine's own. What the rows cannot say is here:
+           - FURY (passive bbFury): every blow of a living Barbarian deals up to +50% more, by how much of his HP is gone
+             (x(1 + 0.5 x missing)); not DoTs, not echoes. Host-side; HP rides the state sync.
+           Notes: docs/notes/champions-combat.md "THE BARBARIAN + THE AMAZON". */
+        const BB_FURY_MAX = 0.5;
+        function _bbFuryMult(src, target, opts) {
+            if (!src || src.race !== 'barbarian' || !target || !sidesHostile(src.player, target.player) || (opts && (opts._linkEcho || opts.damageType === 'dot'))) return 1;
+            if (typeof unitHasPassive === 'function' && !unitHasPassive(src, 'bbFury')) return 1;
+            const mx = src.maxHp || 0; if (mx <= 0) return 1;
+            const gone = Math.max(0, Math.min(1, 1 - (src.hp || 0) / mx));
+            return 1 + BB_FURY_MAX * gone;
+        }
+        window._bbFuryMult = _bbFuryMult;
         /* ═══ THE WIZARD SPLIT (2026-11-30, thread "Split the Wizard into three"; mondo's Hyperbolea plan, "The magic split") ═══
            One race became three that play apart; their rules are their passives (data.js PASSIVE_DEFS wzSpellbook / wtDebt / scBlood).
            - THE SPELLBOOK (the Wizard, learned): every DIFFERENT spell he casts writes a page, `unit._wzBook` = the ids (at most
@@ -46448,6 +46464,7 @@
             const _ratHadBleed = !!(sourceUnit_pre && sourceUnit_pre.race === 'rat' && unitHasStatus(target, 'bleed'));   // 👑 Gnaw's +1 on a target already Bleeding (read before this hit's own Bleed)
             if (damage > 0 && sourceUnit_pre && sourceUnit_pre.race === 'gladiator') damage = Math.max(1, Math.round(damage * _crFavorMult(sourceUnit_pre, target, opts)));   // 🛡 THE CROWD: +4% a Favor
             if (damage > 0 && sourceUnit_pre) { const _avm = _veAveMult(sourceUnit_pre, target, opts); if (_avm !== 1) damage = Math.max(1, Math.round(damage * _avm)); }   // 🏛 AVE, IMPERATOR: +10% in the Emperor's sight
+            if (damage > 0 && sourceUnit_pre) { const _bfm = _bbFuryMult(sourceUnit_pre, target, opts); if (_bfm !== 1) damage = Math.max(1, Math.round(damage * _bfm)); }   // 🩸 FURY: the Barbarian hits harder the more he bleeds
             if (damage > 0 && sourceUnit_pre && (sourceUnit_pre._scBlood || opts.spellId === 'wzLastPage')) { const _wsm = _wsDmgMult(sourceUnit_pre, target, opts); if (_wsm !== 1) damage = Math.max(1, Math.round(damage * _wsm)); }   // 🩸📖 THE WIZARD SPLIT: the Blood, The Last Page
             if (damage > 0 && target && target.race === 'saturn' && !opts.exactDamage && state.phase === 'battle') damage = Math.max(1, Math.round(damage * _saMoonMult(target)));   // 🪐 SATURN, Five Moons: 6% off for every moon in orbit
             if (state.fogOfWar && !state.devAutoSim && sourceUnit_pre && sidesHostile(sourceUnit_pre.player, target.player)) {
