@@ -115119,7 +115119,14 @@ const HQ_SEA_EDGES = {
         site_prebuilt_bermuda_ow_cove:    { n: true, s: true, e: true, w: true },
         /* the Triangle: the Kraken takes you down the Maelstrom's way; you come to on the Sea Floor at the Upwelling */
         site_prebuilt_bermuda_ow_triangle: { n: true, s: true, e: true, w: true, to: { room: 'site_prebuilt_atlantis_ow_floor', at: 'link_bermuda_abyss' } },
+        /* THE ICE SEAS (delivery 3, mondo's pick 4): no Kraken; `ice` = the sides closed by pack ice and bergs you can see (the line stops you as it always did) */
+        site_prebuilt_bermuda_ow_frozen: { ice: { n: true, w: true, e: true } },   // (south is the North Pole's shore)
+        site_prebuilt_antarctica_plots:  { ice: { s: true } },
     },
+    ice: { band: 46, step: 6.5, berg: 26 },   // the floes' band past the line, their spacing, a berg every so many metres
+    /* THE DEEP'S OWN EDGES (mondo's pick 5): past a drowned room's line the light dies over `dark` m and a current carries you back
+       (`free` m of slack, then `pull` m/s for every metre further out); `reach` is the hard stop nobody gets to */
+    deep: { rooms: ['site_prebuilt_atlantis_deep', 'site_prebuilt_atlantis_ow_floor'], dark: 10, free: 3, pull: 0.55, reach: 40 },
 };
 if (typeof window !== 'undefined') window.HQ_SEA_EDGES = HQ_SEA_EDGES;
 /* THE LIGHT RULES (2026-09-20) — the user: "you are just using the night mood too much, it is really aggressive; I have to

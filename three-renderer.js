@@ -104675,12 +104675,14 @@ const ThreeRenderer = (function () {
     var HQ_SEA_EDGE_DEFAULT = { swell: 40, grab: 90, reach: 135, slow: 0.5, buoyGap: 28, krakenScale: 5, to: null, rooms: {} };
     function _hqEdgeRules() { var R = (typeof HQ_SEA_EDGES !== 'undefined') ? HQ_SEA_EDGES : ((typeof window !== 'undefined' && window.HQ_SEA_EDGES) || null); if (!R) return HQ_SEA_EDGE_DEFAULT; if (R._m) return R._m; var o = Object.assign({}, HQ_SEA_EDGE_DEFAULT, R); try { Object.defineProperty(R, '_m', { value: o, enumerable: false }); } catch (e) {} return o; }
     /* this room's row (null = its sea ends at the box, as before): only a sea you swim ON, never a drowned room */
+    var HQ_EDGE_DEEP_ROW = { n: true, s: true, e: true, w: true, deep: true };
     function _hqEdgeRow(H) {
         H = H || _hq; if (!H || !H.room) return null;
         var c = H._edgeRow; if (c && c.room === H.room) return c.row;
         var id = H.opts && H.opts.room, R = _hqEdgeRules(), row = (id && R.rooms && R.rooms[id]) || null;
         var sea = H.terrain && H.terrain.sea;
-        if (!sea || sea.under || (typeof window !== 'undefined' && window.EW_HQ_NO_SEA_EDGE)) row = null;
+        if (!sea || (typeof window !== 'undefined' && window.EW_HQ_NO_SEA_EDGE)) row = null;
+        else if (sea.under) row = (id && R.deep && R.deep.rooms && R.deep.rooms.indexOf(id) >= 0) ? HQ_EDGE_DEEP_ROW : null;   // THE DEEP'S OWN EDGES: every side, the dark and the current, no Kraken
         H._edgeRow = { room: H.room, row: row };
         return row;
     }
@@ -104702,7 +104704,33 @@ const ThreeRenderer = (function () {
         var H = _hq, F = H && H.edgeLand && H.edgeLand.fn; if (!F) return false;
         try { var a = F.at(x, z), sea = _hqSea(); return !!(a && sea && isFinite(a.y) && a.y > sea.y - 0.9); } catch (e) { return false; }
     }
-    function _hqEdgeOpenAt(x, z, pad) { var ep = _hqEdgePast(x, z, pad); return ep > 0 && ep < _hqEdgeRules().reach && !_hqEdgeDry(x, z); }
+    function _hqEdgeOpenAt(x, z, pad) {
+        var ep = _hqEdgePast(x, z, pad); if (!(ep > 0)) return false;
+        var R = _hqEdgeRules(), row = _hqEdgeRow(_hq);
+        if (row && row.deep) return ep < ((R.deep && R.deep.reach) || 40);
+        return ep < R.reach && !_hqEdgeDry(x, z);
+    }
+    /* THE DEEP'S OWN EDGES (2026-11-30, mondo's pick 5: "the light dies and a current carries you back"): past a drowned room's line the water
+       goes black over ten metres and a current runs back toward the room, stronger the further out; it outruns the swimmer before nine metres.
+       No wall, no Kraken (you are already down there). The sub is carried the same way. */
+    function _hqTickEdgeDeep(H, dt) {
+        var pl = H.player; if (!pl) return;
+        var R = _hqEdgeRules(), D = R.deep || {}, S = H.room.shell, hw = S.w / 2, hd = S.d / 2;
+        var V = (H.vehicle && H.vehicle.on) ? H.vehicle : null, px = V ? V.x : pl.x, pz = V ? V.z : pl.z;
+        var d = Math.max(0, _hqEdgePast(px, pz, 0));
+        var st = H.edgeDeep || (H.edgeDeep = { k: 0, d: 0 }); st.d = d;
+        var want = Math.min(1, d / (D.dark || 10));
+        st.k += (want - st.k) * Math.min(1, dt * 2.2);
+        var veil = (st.k > 0.003 || want > 0) ? _hqEdgeVeilEl(H) : _hqEdgeVeil;
+        if (veil) { if (st.k > 0.003) { if (veil.style.transition) veil.style.transition = ''; veil.style.background = '#01040a'; veil.style.opacity = String(Math.min(0.96, st.k * 0.96)); } else if (st.on) veil.style.opacity = '0'; }
+        st.on = st.k > 0.003;
+        if (d > (D.free || 3) && !H.paused) {
+            var cx = Math.max(-hw, Math.min(hw, px)), cz = Math.max(-hd, Math.min(hd, pz)), L = Math.hypot(cx - px, cz - pz) || 1;
+            var v = (d - (D.free || 3)) * (D.pull || 0.55) * dt, nx = px + (cx - px) / L * v, nz = pz + (cz - pz) / L * v;
+            if (V) { V.x = nx; V.z = nz; } else { pl.x = nx; pl.z = nz; }
+            H.dirty = true;
+        }
+    }
     var _hqEdgeVeil = null;
     function _hqEdgeVeilEl(H) {
         if (_hqEdgeVeil && _hqEdgeVeil.parentNode) return _hqEdgeVeil;
@@ -104711,6 +104739,66 @@ const ThreeRenderer = (function () {
         var el = document.createElement('div'); el.className = 'hq-edge-veil';
         el.style.cssText = 'position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;background:#0a1220;opacity:0;z-index:37;';
         host.appendChild(el); _hqEdgeVeil = el; return el;
+    }
+    /* THE PACK ICE (2026-11-30, mondo's pick 4: at the Frozen Sea and Antarctica's shelf the sea's end is ice you can see, not the Kraken): a row's
+       `ice: { side: true | [[from, to], …] }` closes that water with floes packed from the line outward and bergs behind them. The line stops
+       the swimmer and the hull as it always did; now there is ice there. Two meshes for a whole room (floes, bergs), the game's own ice sheet. */
+    function _hqEdgeIce(H, E, row, grp) {
+        var U = _hqUnits(), sea = H.terrain.sea, S = H.room.shell, hw = S.w / 2, hd = S.d / 2, R = _hqEdgeRules(), I = R.ice || {};
+        var rng = _mulberry32(0x1ce5ea ^ Math.round(hw * 7 + hd * 13)), band = I.band || 46, step = I.step || 6.5, bergsEvery = I.berg || 26;
+        var P = [], UV = [], C = [], BP = [], BUV = [], BC = [];
+        var tri = function (a, b, c, ua, ub, uc, ca, cb, cc) { P.push(a[0], a[1], a[2], b[0], b[1], b[2], c[0], c[1], c[2]); UV.push(ua[0], ua[1], ub[0], ub[1], uc[0], uc[1]); C.push(ca[0], ca[1], ca[2], cb[0], cb[1], cb[2], cc[0], cc[1], cc[2]); };
+        var floe = function (x, z, r) {
+            var n = 6 + Math.floor(rng() * 3), a0 = rng() * 6.28, top = sea.y + 0.18 + rng() * 0.3, bot = sea.y - 0.7, pts = [], i;
+            for (i = 0; i < n; i++) { var an = a0 + i / n * 6.283, rr = r * (0.72 + rng() * 0.4); pts.push([x + Math.cos(an) * rr, z + Math.sin(an) * rr]); }
+            var w = 0.95 + rng() * 0.05, cT = [w, w, 1], cS = [0.66, 0.84, 0.98], cB = [0.4, 0.62, 0.82], ctr = [x * U, top * U, z * U];
+            for (i = 0; i < n; i++) { var p = pts[i], q = pts[(i + 1) % n];
+                var pt = [p[0] * U, top * U, p[1] * U], qt = [q[0] * U, top * U, q[1] * U], pb = [p[0] * U, bot * U, p[1] * U], qb = [q[0] * U, bot * U, q[1] * U];
+                tri(ctr, qt, pt, [x / 6, z / 6], [q[0] / 6, q[1] / 6], [p[0] / 6, p[1] / 6], cT, cT, cT);
+                tri(pt, qt, qb, [0, 1], [1, 1], [1, 0], cS, cS, cB); tri(pt, qb, pb, [0, 1], [1, 0], [0, 0], cS, cB, cB); }
+        };
+        var ico = new THREE.IcosahedronGeometry(1, 1); if (ico.index) ico = ico.toNonIndexed();
+        var ip = ico.attributes.position.array, iu = ico.attributes.uv ? ico.attributes.uv.array : null;
+        var berg = function (x, z, sx, sy, sz) {
+            var sd = rng() * 100, yw = rng() * 6.28, cy = Math.cos(yw), sn = Math.sin(yw);
+            for (var i = 0; i < ip.length; i += 3) {
+                var vx = ip[i], vy = ip[i + 1], vz = ip[i + 2];
+                var j = 0.72 + 0.5 * Math.abs(Math.sin(vx * 12.9898 + vy * 78.233 + vz * 37.719 + sd) * 43758.5453 % 1);   // the same push for a corner every face shares: no cracks
+                vx *= j * sx; vz *= j * sz; vy = (vy < -0.25 ? -0.25 : vy * j) * sy;
+                BP.push((x + vx * cy - vz * sn) * U, (sea.y - 0.2 + vy + 0.25 * sy) * U, (z + vx * sn + vz * cy) * U);
+                var t = Math.max(0, Math.min(1, vy / sy * 0.6 + 0.45)); BC.push(0.7 + 0.3 * t, 0.86 + 0.14 * t, 1);
+                if (iu) BUV.push(iu[i / 3 * 2] * 3, iu[i / 3 * 2 + 1] * 2); else BUV.push(vx, vy);
+            }
+        };
+        ['n', 's', 'e', 'w'].forEach(function (side) {
+            var s = row.ice[side]; if (!s) return; var ns = side === 'n' || side === 's', half = ns ? hw : hd, far = ns ? hd : hw, sg = (side === 'n' || side === 'w') ? -1 : 1;
+            var spans = (s === true) ? [[-half - band, half + band]] : s;
+            spans.forEach(function (sp) {
+                for (var t = sp[0]; t <= sp[1]; t += step) {
+                    for (var o = 2.5; o < band; o += step) {
+                        var keep = 1 - Math.max(0, o - band * 0.45) / (band * 0.75); if (rng() > keep) continue;   // packed tight at the line, loose water further out
+                        var a = t + (rng() - 0.5) * step * 0.7, b = sg * (far + o + (rng() - 0.5) * step * 0.6), x = ns ? a : b, z = ns ? b : a;
+                        if (_hqEdgeDry(x, z)) continue;
+                        floe(x, z, step * (0.52 + rng() * 0.22));
+                    }
+                }
+                for (var tb = sp[0] + bergsEvery * 0.5; tb <= sp[1]; tb += bergsEvery * (0.7 + rng() * 0.6)) {
+                    var ob = band * 0.55 + rng() * band * 1.5, xb = ns ? tb : sg * (far + ob), zb = ns ? sg * (far + ob) : tb;
+                    if (_hqEdgeDry(xb, zb)) continue;
+                    var big = 5 + rng() * 9; berg(xb, zb, big * (0.8 + rng() * 0.5), big * (0.7 + rng() * 0.9), big * (0.8 + rng() * 0.5));
+                }
+            });
+        });
+        var mk = function (pos, uv, col, shin, emis) {
+            if (!pos.length) return null;
+            var g = new THREE.BufferGeometry();
+            g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+            g.computeVertexNormals();
+            var m = _hqMat('ice_1', 1, 1, { color: 0xffffff, shininess: shin, specular: 0x88aacc }); m.vertexColors = true; m.flatShading = true; m.emissive = new THREE.Color(emis); m.needsUpdate = true;   /* ice is never grey in its own shade: the shadow side stays blue-white */
+            var me = new THREE.Mesh(g, m); me.frustumCulled = false; me.name = 'hq_edge_ice'; grp.add(me); return me;
+        };
+        E.ice = [mk(P, UV, C, 12, 0x566b7e), mk(BP, BUV, BC, 40, 0x5d7c96)];
+        E.iceN = [P.length / 9, BP.length / 9];
     }
     function _hqEdgeArm(H) {
         var U = _hqUnits(), sc = H.scene, sea = H.terrain.sea, row = _hqEdgeRow(H), R = _hqEdgeRules(), S = H.room.shell;
@@ -104726,6 +104814,7 @@ const ThreeRenderer = (function () {
                     for (var i = 0; i <= n; i++) { var t = a + (b - a) * i / n, sg = (side === 'n' || side === 'w') ? -1 : 1; if (ns ? _hqEdgeDry(t, sg * (hd + 10)) : _hqEdgeDry(sg * (hw + 10), t)) continue;   /* no buoy before a shore */ if (ns) put(t, side === 'n' ? -hd + 1 : hd - 1); else put(side === 'w' ? -hw + 1 : hw - 1, t); } });
             });
         } catch (e) { console.warn('[HQ edge] the buoys', e); }
+        try { if (row.ice) _hqEdgeIce(H, E, row, grp); } catch (e) { console.warn('[HQ edge] the pack ice', e); }
         /* the storm's sky: a dark ball round the camera, over the sky dome and the far horizon, under everything near */
         var shr = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12), new THREE.MeshBasicMaterial({ color: 0x1d242d, side: THREE.BackSide, transparent: true, opacity: 0, depthWrite: false, fog: false }));
         shr.renderOrder = -990; shr.frustumCulled = false; shr.visible = false; shr.scale.setScalar(420 * U); sc.add(shr); E.shroud = shr;
@@ -104806,6 +104895,7 @@ const ThreeRenderer = (function () {
     function _hqEdgeLeave() { if (_hqEdgeVeil) { _hqEdgeVeil.style.transition = 'opacity 1.4s'; _hqEdgeVeil.style.opacity = '0'; } }
     function _hqTickEdge(dt, now) {
         var H = _hq, row = _hqEdgeRow(H); if (!row) return;
+        if (row.deep) { _hqTickEdgeDeep(H, dt); return; }
         var pl = H.player; if (!pl || !H.terrain || !H.terrain.sea) return;
         var E = H.edge || _hqEdgeArm(H), R = _hqEdgeRules(), U = _hqUnits(), sea = H.terrain.sea;
         var V = (H.vehicle && H.vehicle.on) ? H.vehicle : null, afloat = !!pl.swim || (V && (V.kind === 'boat' || V.kind === 'sub'));
@@ -119026,7 +119116,7 @@ const ThreeRenderer = (function () {
                 return { dbg: dbg, anim: pe && pe._ew_curAnim, vis: pe && pe.group && pe.group.visible, seatOff: pe && pe.model && pe.model._ew_seatOff, py: pe && pe.group && +(pe.group.position.y / _hqUnits()).toFixed(2), t: +B.t.toFixed(3), dir: B.dir, v: +B.v.toFixed(2), parts: B.parts.length, clips: Object.keys(B.acts), lib: Object.keys(B.lib), air: B.air, cur: B.cur }; },
             board: function (id) { return _hqBoard(id); },
             /* THE KRAKEN WATER, for a probe: edge() = the storm's state; edge(x, z) = how far that point lies past the box (-1 = a closed side) */
-            edge: function (x, z) { if (!_hq) return null; if (x != null) return _hqEdgePast(+x, +z, 0); var E = _hq.edge; return { row: _hqEdgeRow(_hq), d: E ? +E.d.toFixed(1) : 0, k: E ? +E.k.toFixed(3) : 0, slow: E ? E.slowK : 1, grab: E && E.grab ? +E.grab.t.toFixed(2) : null, kraken: !!(E && E.kraken), krakenUp: !!(E && E.kraken && E.kraken.entry && E.kraken.entry._ew_modelAttached), buoys: E && E.group ? E.group.children.length - E.arms.length : 0 }; },
+            edge: function (x, z) { if (!_hq) return null; if (x != null) return _hqEdgePast(+x, +z, 0); var E = _hq.edge; return { row: _hqEdgeRow(_hq), d: E ? +E.d.toFixed(1) : 0, k: E ? +E.k.toFixed(3) : 0, slow: E ? E.slowK : 1, grab: E && E.grab ? +E.grab.t.toFixed(2) : null, kraken: !!(E && E.kraken), krakenUp: !!(E && E.kraken && E.kraken.entry && E.kraken.entry._ew_modelAttached), buoys: E && E.group ? E.group.children.length - E.arms.length : 0, ice: E && E.iceN || null, deep: _hq.edgeDeep ? +(_hq.edgeDeep.d || 0).toFixed(1) : null }; },
             edgeBoat: function (x, z, yaw) { var V = _hq && _hq.vehicle; if (!V || !V.on) return false; V.x = +x; V.z = +z; V.yaw = yaw != null ? +yaw : Math.PI / 2; V.v = 0; return true; },   /* THE KRAKEN WATER, for a probe: the boarded boat set down at a place, nose east */
             origami: function (shape, t, o) { return _oriDev(shape, t, o); },   /* THE ORIGAMI, for a probe: a sheet beside the officer; (shape, tau) holds it, (shape, 'go') folds it, (false) takes it away */
             spawnChar: function (spec) {   // a probe stands a body in the room: { id, race, gender, x, z, face }; form: 'robot' = the sedan's robot form

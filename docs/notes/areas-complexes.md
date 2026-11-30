@@ -16193,4 +16193,10 @@ dies and a current carries you back.
   map draws land past the line (the Volcano Island north of Katana's box, Katana south of the Volcano's) the sea is not open, the body stops
   at that shore as before and no buoy stands before it. OPEN QUESTION for mondo: swimming across that line into the neighbour island's room.
   Proof: Katana south = storm at 73 m; Katana north = the shore holds; the Triangle's grab lands at the Upwelling.
-- STILL TO DO (same thread): pack ice at the Frozen Sea + Antarctica; The Deep's two rooms' own edges.
+- THE PACK ICE (delivery 3, 11-30, his pick 4): a row's `ice: { side: true | [[from, to], …] }` (the Frozen Sea n / w / e, Antarctica s) builds
+  floes packed from the line outward (`HQ_SEA_EDGES.ice`: `band` 46 m, `step`, a berg every `berg` m) and bergs behind them
+  (`_hqEdgeIce`: two meshes a room, the `ice_1` sheet, made in code). No Kraken there: the line stops you as it always did, and now it is ice.
+- THE DEEP'S OWN EDGES (delivery 3, his pick 5): `HQ_SEA_EDGES.deep` (`rooms`: The Deep + the Sea Floor; `dark` 10 m, `free` 3 m, `pull`,
+  `reach` 40). Past a drowned room's line the water goes black and a current runs back toward the room (`_hqTickEdgeDeep`); it outruns a
+  sprinting swimmer near 9 m. No Kraken. Probe: `dev.edge().deep` = metres past, `.ice` = triangle counts.
+- NOT DONE: Babel's canal end and the River Road's water (the plan's optional gate / weir); swimming across the Katana / Volcano line.
