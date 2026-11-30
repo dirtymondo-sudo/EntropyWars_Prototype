@@ -12,7 +12,7 @@ module.exports = {
         const P = (k, x, y, o) => ctx.free(x, y) ? (ctx.P(k, x, y, o), true) : false, D = (k, x, y, o) => { if (ctx.open(x, y)) ctx.dec(k, x, y, o); };
         /* ── THE SKULL TEMPLE: the skull is 17.2 m long; its teeth stand on the line between rows 5 and 6 ── */
         ctx.piece('giant_skull', 54.5, 6 - 8.6 / C, { face: 180, noBlock: true });
-        ctx.solid(52, 2, 53, 5, 12); ctx.solid(55, 2, 56, 5, 12);   // (square 54, 2 is the hall's back since the dressing pass: the SEALED DOOR stands on its north edge, rock behind)
+        ctx.solid(52, 2, 53, 5, 12); ctx.solid(55, 2, 56, 5, 12); ctx.solid(54, 2, 54, 2, 2.2);   // (square 54, 2: the SEALED DOOR on its north edge, the offerings and two braziers before it, an unseen wall round them)
         ctx.take(54, 3); ctx.take(54, 4); ctx.take(54, 5); ctx.take(54, 6);
         ctx.at('stone_altar', 54.5, 3.35, { face: 0 }); ctx.at('golden_idol', 54.5, 3.35, { y: 0.95, face: 0, noBlock: true }); ctx.at('skull', 54.15, 3.4, { y: 0.95, noBlock: true }); ctx.at('skull', 54.85, 3.4, { y: 0.95, noBlock: true });
         P('brazier', 51, 4); P('brazier', 57, 4); P('brazier', 53, 7); P('brazier', 56, 7); D('skull_pile', 51, 3); D('skull_pile', 58, 5);
@@ -44,17 +44,19 @@ module.exports = {
             for (let i = 0; i < 7; i++) a.box(-1.5 + i * 0.5, 5.25, 0.44, 0.16, 0.34, 0.08, TX.bone, 0xf0e8d0);                  // a row of carved teeth under the lintel
             for (const [xx, yy, hh] of [[-0.9, 0.3, 1.2], [-0.75, 0.45, 0.9], [0.95, 0.2, 1.4], [0.8, 0.5, 0.7]]) a.box(xx, yy, 0.22, 0.04, hh, 0.02, null, 0x221c18);   // scratches low on the slab
         });
-        { const G2 = g(54, 2); ctx.at('skull', 54.05, 2.12, { y: r2(G2 + 5.42), face: 180, noBlock: true }); ctx.at('skull', 54.95, 2.12, { y: r2(G2 + 5.42), face: 180, noBlock: true }); ctx.at('skull', 54.5, 2.1, { y: r2(G2 + 5.42), face: 180, noBlock: true });
-          ctx.at('cnd_clump_4', 54.2, 2.42, { noLight: true, noBlock: true }); ctx.at('cnd_clump_5', 54.82, 2.38, { noBlock: true }); ctx.at('mh_pottery', 54.5, 2.35, { noBlock: true, face: 0 });
-          ctx.at('skull_pile', 54.1, 2.75, { noBlock: true, face: 200 }); ctx.at('cattle_skull', 54.9, 2.75, { noBlock: true, face: 160 }); }
+        { const G2 = g(54, 2); for (const fx of [54.05, 54.5, 54.95]) ctx.at('skull', fx, 2.12, { y: r2(G2 + 5.42), face: 180, noBlock: true });
+          ctx.at('brazier', 54.13, 2.7, { noBlock: true }); ctx.at('brazier', 54.87, 2.7, { noBlock: true });                                 // the only light in the skull
+          ctx.at('cnd_clump_4', 54.32, 2.36, { noLight: true, noBlock: true }); ctx.at('cnd_clump_5', 54.7, 2.34, { noLight: true, noBlock: true }); ctx.at('mh_pottery', 54.5, 2.42, { noBlock: true, face: 0 });
+          ctx.at('skull_pile', 54.5, 2.85, { noBlock: true, face: 200 }); ctx.at('cattle_skull', 54.3, 2.95, { noBlock: true, face: 160 }); }
         /* ── the Skull Temple's yard: skulls on poles either side of the maw, dead trees in its corners ── */
         [[52.6, 6.3], [52.6, 7.6], [56.4, 6.3], [56.4, 7.6], [50.2, 4.2], [58.8, 4.2]].forEach(([fx, fy]) => pole(fx, fy, 3.0));
         { let q = near(49, 3, 1); if (q) ctx.P('burnt_tree', q[0], q[1], { h: 6.5, face: 30 }); q = near(58, 9, 1); if (q) ctx.P('burnt_tree', q[0], q[1], { h: 5.5, face: 200 }); }
         /* ── THE GIANT'S SPINE: vertebrae as big as huts, half sunk in the ash at the foot of the battlefield's cliff ── */
         [[39, 12, 0], [41, 12, 14], [44, 12, -10], [46, 13, 20]].forEach(([x, y, tw], i) => { if (!ctx.free(x, y)) return; ctx.solid(x, y, x, y, 2.4);
             ctx.look('vert' + i, x + 0.5, y + 0.5, 90 + tw, a => { const k = 1 - i * 0.06;
-                a.cyl(0, -0.4, 0, 1.25 * k, 1.5 * k, TX.bone, BONE, { seg: 10 }); a.box(0, 0.6 * k, -0.35, 0.5 * k, 1.9 * k, 0.9 * k, TX.bone, 0xdcd4bc);
-                a.box(0, 0.35 * k, 0.2, 3.3 * k, 0.42 * k, 0.6 * k, TX.bone, 0xd8d0b8); a.cyl(0, 1.0 * k, 0.15, 0.55 * k, 0.3, TX.bone, 0xc8c0a8, { seg: 8, ri: 0.32 * k }); }); });
+                a.dome(0, -0.2, 0, 1.35 * k, 1.0 * k, TX.bone, BONE); a.cyl(0, 0, 0, 0.62 * k, 1.05 * k, TX.bone, 0xc8c0a8, { seg: 10, ri: 0.4 * k, cap: false });     // the body, sunk in the ash; the hole the cord ran through
+                a.cyl(0, 0.5 * k, -0.55, 0.42 * k, 2.3 * k, TX.bone, 0xdcd4bc, { seg: 7, r2: 0.1 });                                                 // the spine on its back
+                for (const s of [-1, 1]) a.cyl(s * 1.35 * k, 0.15, 0.1, 0.3 * k, 1.2 * k, TX.bone, 0xd8d0b8, { seg: 6, r2: 0.08 }); }); });
         /* ── THE RIB CAGE: the necromancers' second sigil under the ribs, the dead's weapons ── */
         ctx.at('ritual_circle', 45.5, 14.5, { noBlock: true, face: 40 }); D('skull', 45, 15); D('mel_bonesaw', 39, 15); D('sword', 40, 19); D('arrow', 43, 19); D('mel_axe', 46, 20);
         /* ── THE BRONZE HAND: what pilgrims leave at its wrist ── */
