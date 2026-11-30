@@ -16227,7 +16227,7 @@ not as big as disaster city and the beach so it should be fine". His 11-17 rule 
 - Proof 11-30: from Katana's north water the real Volcano Island stands across the strait; both islands' ground, buildings and props where they were.
 
 
-## HYPERBOLEA, THE ROOM — the sword-and-sorcery land under Hollow Earth (2026-11-30, mondo's OK on the plan doc "Sword and sorcery area plan")
+## HYPERBOLEA, THE ROOM — the sword-and-sorcery land (under Hollow Earth until the move to the surface the same day, see "HYPERBOLEA MOVES TO THE SURFACE") (2026-11-30, mondo's OK on the plan doc "Sword and sorcery area plan")
 **What it is.** `site_prebuilt_hollow_earth_ug_hyperbolea`: 5 x 4 plots (60 x 48 squares, 210 x 168 m), an under-layer room of the
 Hollow Earth zone at world plots -5..-1 x 14..17, south of the Nesting Ground. LORE (mondo 11-30): the land the Flood never
 reached, no advanced civilization, "just lawlessness and monsters and heroes and sorcerers". Agartha stays separate (the
@@ -16266,6 +16266,29 @@ protractor, like `vatican_hell`): the Colosseum's plaza by the east beast wagon 
   the ground beside it, so the land is seen from the Overlook; only the outer three squares climb to the cavern wall.
 - `playtest_city.js` views: `"ground": true` stands the camera on the terrain (`y` alone is from room level 0: under the ground here).
 **The red steppe.** `calm_redgrass` (CALM_TERRAIN sheet `calm_redgrass_1.png`, `bake-calm-terrain.py` `bake_redgrass`), the
+
+## HYPERBOLEA MOVES TO THE SURFACE (2026-11-30, thread "Move Hyperbolea to the surface"; mondo: "i'm not really feeling the big walls as the boundary of the room, perhaps we can move hyperbolea to the surface so that it has an actual sky and sun? Mountains and rocks or skulls and bones or trees or whatever for natural boundaries. I think it could work to the south of the camelot kingdom forest. Also i dont like how the dumb is connected to to it, the dumb should be connected to the caverns not hollow earth")
+**Where.** The same room (`site_prebuilt_hollow_earth_ug_hyperbolea`: the id keeps its old name, nothing else does) stands on the SURFACE at world plots
+-27..-23 x 8..11, straight under Came A Lot's Forest (-27..-23 x 3..7). `world: { hub: 'kingdom', layer: 'surface' }`; DOOR_HQ.hubs.kingdom claims it by
+id (`rooms`), hubs.cavern no longer lists it. Agartha stays in Hollow Earth, never linked. Picture: `/mnt/project-files/hyperbolea-surface/world_spot.png`.
+**The sky.** An open shell (`open: true, edge: 'open'`) with a `sky`: it rides the world clock (out of HQ_WORLD_CLOCK.still; a warm dusty `dayLook`), the
+map's far sights, the hub's vistas. The Inner Sun is gone from `suns`; the jungle's green and the tower's violet glows stay for dusk and night.
+**THE NATURAL EDGE (the walls are gone).** bake-hyperbolea.js `ridgeLv`: the rock within three squares of the line is a ridge 4 to 9 levels over the ground
+it backs (two slow waves along the line: peaks and saddles), 3 to 5 on the north, where the Forest's trees come over it. Dressed by the bake's "THE NATURAL
+EDGE, DRESSED" block: forest trees on the north; red boulders (`wdes_rock_*_red`), skull piles, cattle and bison skulls and lone trees on the steppe and
+the giant's ground; `wdes_canyon_rock` and boulders on the crag; boulders and scrub trees past the city. `terrain.edges.world`: the land past the line is
+the map's; after-v13.js row 12 makes Hyperbolea's plots and the free plots round its west, south and east BARE ROCK (`R`, edge kind mountain), so a range
+stands behind the ridge, and from the Forest the land south is mountains with the pass in them.
+**The way in.** THE OLD OAK'S TRAIL: a walked seam `ow_h_m25_8` (both ways) from the Forest's Old Oak plot (-25,7) south side to the Bone Gate (north wall,
+x 1.75). The Forest's end = bake-camelot.js OUT row (rerun bake-camelot.js after a change); Hyperbolea's end = the room's own `doors` row (bake-hyperbolea.js
+DOORS). The Hollow Earth cleft (`hollow_hyperbolea`) is gone. The hidden way `colosseum_pit` stays (route `seams`, a tunnel now, not a shaft). Heights do
+not match across the seam (the gate is on level 12, 21 m; the Forest's floor about 0): on purpose, the Forest sees a mountain face, Hyperbolea a pass.
+**The D.U.M.B.** Its only way to the underground was already `cave_dumb` into THE CAVERN (Level -6, the blast door; Hollow Earth is past the Cavern). What
+read as a join to Hollow Earth was Hyperbolea's old under-map place, which touched the D.U.M.B.'s west side (plots -5..-1 x 14..17 against 0..6 x 11..17);
+it is gone with the move.
+**Text.** The board's Hyperbolea place is its own top place (was under Hollow Earth), its districts' map refs `map:kingdom:<S G J C R>`; the planner's
+q_hyperbolea summary + hook reworded (backups D1 `backup/20261130T2010Z/*`). Race biomes lost `inner_earth`; the Rider's "hollow world" lines say Hyperbolea;
+the Sorcerer's dossier home is Hyperbolea. "The land the Flood never reached" is KEPT (the ring of mountains held the water out): mondo's call.
 
 ## HYPERBOLEA, THE DRESSING OF S, G, J — the Red Steppe, the Fallen Giant, the Mushroom Jungle (2026-11-30, the thread "Dress the steppe, the giant and the jungle")
 Each district file has a `THE DRESSING PASS` block after its base dressing. Packs: `mh_*` (camp stores, the Chief's bed and table), `mel_*`

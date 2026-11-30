@@ -75,6 +75,16 @@ const dL = grow('leyY', LEY_NEW); LEY_NEW.forEach(([, x, y]) => set(x, y, 's'));
        were open woodland and grassland, and the plots under the city's west line farmland: from the road the city stood in a lawn. All forest now: the
        road's four last columns (bake-route.js dresses them; docs/areas/routes/R6.js plants the wood) and the land past its east line. */
 for (let x = -4; x <= 1; x++) for (let y = 3; y <= 6; y++) set(x, y, 'f');
+/* 12. HYPERBOLEA ON THE SURFACE (2026-11-30, mondo: "perhaps we can move hyperbolea to the surface so that it has an actual sky and sun? Mountains and rocks
+       or skulls and bones or trees or whatever for natural boundaries. I think it could work to the south of the camelot kingdom forest"): the room
+       (site_prebuilt_hollow_earth_ug_hyperbolea, 5 x 4, bake-hyperbolea.js) stands at -27..-23 x 8..11, under the Forest's south row. Its plots and the free
+       plots round its west, south and east sides are BARE ROCK on the map (edge kind 'mountain'): from the Forest the land south is a range with the pass in
+       it, and from Hyperbolea's ridge the mountains go on past the line. The sea, a district, a route or a link keeps its letter; the Forest's own south
+       row keeps its forest. */
+for (let y = 8; y <= 11; y++) for (let x = -27; x <= -23; x++) set(x, y, 'R');
+for (let y = 7; y <= 12; y++) if (!own[key(-28, y)]) set(-28, y, 'R');
+for (let x = -27; x <= -22; x++) if (!own[key(x, 12)]) set(x, 12, 'R');
+for (let y = 9; y <= 10; y++) if (!own[key(-22, y)]) set(-22, y, 'R');
 /* written the way gen.js writes it: one line a district / a ground row */
 let t = fs.readFileSync(FILE, 'utf8');
 [d, dW, dF, dC, dE, dR, dL].concat(MTN).forEach(d => { const i = t.indexOf('    {"id":"' + d.id + '"'), j = t.indexOf('\n      ]}', i); if (i < 0 || j < 0) throw new Error('no block of ' + d.id);

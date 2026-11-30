@@ -471,7 +471,10 @@ const OUT = {
                { plot: 'P02-01', side: 'N', k: [5, 6], id: 'ow_h_m28_m3', way: 'trail', room: 'site_ow_r12', ifRoom: 1, label: 'THE STONE PATH', sub: 'THE NORTH ROW · UP TO THE STONES', desc: 'A path goes north into the woods, and up out of them onto a bare plain.' } ],
     [R_PINES]: [ { plot: 'P07-00', side: 'N', k: [5, 6], id: 'ow_h_m25_m10', way: 'trail', room: R_L6, label: 'THE TRAIL · THE MOUNTAINS', sub: 'THE PASS · UP TO THE SKI LODGE', desc: 'The trail goes on north through the Pass, up out of the pines towards the mountains.' } ],   /* (2026-11-17, One World phase 5) the link `northpole_camelot` (the sleigh road, a jump from this plot's east side to the North Pole 30 plots away) is gone: the road north is the trail L6 up to the Ski Lodge, then the Polar Trail (R5) */
     [R_FAIRY]: [ { plot: 'P07-05', side: 'E', link: 'woods_camelot', end: 'b' } ],
-    [R_FOREST]: [ { plot: 'L7', side: 'E', id: 'ow_v_m22_6', way: 'trail', room: R_RITUAL, label: 'THE WOODS · BOHEMIAN GROVE', sub: 'THE TRAIL EAST · THE MOUND', desc: 'A trail east through the trees, worn by feet going one way.' } ],
+    [R_FOREST]: [ { plot: 'L7', side: 'E', id: 'ow_v_m22_6', way: 'trail', room: R_RITUAL, label: 'THE WOODS · BOHEMIAN GROVE', sub: 'THE TRAIL EAST · THE MOUND', desc: 'A trail east through the trees, worn by feet going one way.'  },
+                  /* HYPERBOLEA (2026-11-30, mondo: "move hyperbolea to the surface ... to the south of the camelot kingdom forest"): the trail south from the Old Oak's
+                     knoll over the pass to the Bone Gate (bake-hyperbolea.js writes the room's own end, the same id) */
+                  { plot: 'NEW-25_7', side: 'S', k: [5, 6, 7], id: 'ow_h_m25_8', way: 'trail', room: 'site_prebuilt_hollow_earth_ug_hyperbolea', ifRoom: 1, label: 'HYPERBOLEA', sub: 'THE OLD OAK · SOUTH OVER THE PASS', desc: 'Past the oak the trees thin, the ground turns red, and the trail climbs into a pass between two great curved bones.' } ],
 };
 const GROUND_OF = {}; DISTRICTS.forEach(m => { if (m.ground) GROUND_OF[m._cmFile] = PAL.indexOf(m.ground) + 1; });   // a district's own ground sheet (its file's `ground`), as a paint value
 const ROOMS_OUT = [], STRAYS = SPLIT.map(s => 'a drawn row over several plots, turned: ' + s), LINKS_OUT = {}, CNT = {};
