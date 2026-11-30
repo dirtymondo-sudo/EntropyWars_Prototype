@@ -18531,6 +18531,7 @@ const ThreeRenderer = (function () {
         if (g.held && g.held.url) { at.held = deps.length; deps.push(g.held.url); }
         if (g.held2 && g.held2.url) { at.held2 = deps.length; deps.push(g.held2.url); }   // a second piece in the other hand (the Hacker's mouse)
         if (g.helmet && g.helmet.url) { at.helmet = deps.length; deps.push(g.helmet.url); }   // THE BUBBLE HELMET
+        if (g.mount && g.mount.url) { at.mount = deps.length; deps.push(g.mount.url); }   // THE MOUNT (Venus's shell)
         if (g.demi) _DM_PARTS.forEach(function (k) { if (g.demi[k]) { at['dm_' + k] = deps.length; deps.push(g.demi[k]); } });   // THE DEMIURGE's own parts
         try { var pm = def && def.weaponProj && _PROJ_MODELS[def.weaponProj]; if (pm && pm.url) _loadMiscModel(pm.url, true, function () {}); } catch (_pe) {}   // THE BALL IS OUT: the thrown ball's file is in before the first throw (an unloaded one flew as nothing)
         var fn = function (root, anims, got) { try { _gearBuild(root, g, wf, at, got || [], wf2); } catch (e) { console.warn('[3D] unit gear failed', e); } return null; };
@@ -18646,6 +18647,30 @@ const ThreeRenderer = (function () {
         _heldOne(g.held || {}, at.held, 'RightHand', 'ewGearHeld');
         if (g.held2) _heldOne(g.held2, at.held2, 'LeftHand', 'ewGearHeld2');
         if (g.demi && _demiBuild(root, g, at, got, { bone: bone, chest: chest, head: head, H: H, box: box, cp: cp, hp: hp })) made = true;   // THE DEMIURGE
+        /* THE MOUNT (2026-11-30, Venus's shell; mondo: "individually animated parts"): a piece the unit STANDS in, hung on the
+           root under the feet, not on a bone, so the body's clips do not move it. `mount: { url, width, dish, lid }`: the file
+           holds two nodes, the dish (its floor's middle on the origin) and the lid, whose own origin is the hinge (the hinge's
+           line is X; turning +X shuts it). `width` = the dish's width, a part of the body's height. The lid is `ewGearShellLid`:
+           _gearTick turns it by what she does (_wingSlot's record: the root is flagged ewWings so the board feeds it). */
+        var msrc = at.mount != null && got[at.mount];
+        if (msrc && g.mount) {
+            var dN = msrc.getObjectByName(g.mount.dish || 'shellDish'), lN = msrc.getObjectByName(g.mount.lid || 'shellLid');
+            var dM = dN && _gearMesh(dN), lM = lN && _gearMesh(lN);
+            if (dM && lM) {
+                var part = function (mesh) {
+                    var geo = mesh.geometry.clone(); geo.computeBoundingBox(); geo.computeBoundingSphere();
+                    var mm = new THREE.Mesh(geo, Array.isArray(mesh.material) ? mesh.material[0] : mesh.material); mm.userData.ewGear = true; mm.frustumCulled = false; return mm;
+                };
+                var dish = part(dM), lid = part(lM), db = dish.geometry.boundingBox;
+                var msc = (g.mount.width || 0.9) * H / Math.max(1e-6, db.max.x - db.min.x);
+                var hinge = new THREE.Group(); hinge.name = 'ewGearShellLid'; hinge.position.copy(lN.position); hinge.add(lid);
+                var MG = new THREE.Group(); MG.name = 'ewGearShell'; MG.scale.setScalar(msc); MG.add(dish); MG.add(hinge);
+                var hips = bone('Hips'), fp = hips ? hips.getWorldPosition(new THREE.Vector3()) : box.getCenter(new THREE.Vector3());
+                _gearHang(root, new THREE.Vector3(fp.x, box.min.y + (g.mount.lift || 0) * H, fp.z), MG, 'ewGearShellMount');
+                root.userData.ewWings = true;   // (the board feeds the lid its moments: _wingSlot)
+                made = true;
+            }
+        }
         if (g.gn && _gnBuild(root, g, { bone: bone, chest: chest, head: head, H: H, box: box, cp: cp, hp: hp })) made = true;   // THE GNOSTICS (Sophia, the Archon): parts made in code
         if (made) root.userData.ewGear = true;
     }
@@ -18851,6 +18876,8 @@ const ThreeRenderer = (function () {
         wrap:    function (u, m) { var b = _occS(u, 0.05, 0.4) * (1 - _occS(u, 0.82, 1)); m.fwd = 1.0 * b; m.lift = 0.3 * b; },
         /* 🌙 Porch Light: opened slowly as wide and high as they go, and held, glowing */
         beacon:  function (u, m) { var b = _occS(u, 0.04, 0.34) * (1 - _occS(u, 0.88, 1)); m.spread = 1.35 * b; m.lift = 1.1 * b; m.shiver = 0.3 * b * (0.5 + 0.5 * Math.sin(u * 40)); },
+        /* 🐚 Sea Foam (Venus): her shell's lid claps (_gearTick reads the act itself); a wing would cup forward once */
+        clap:    function (u, m) { m.fwd = 0.6 * _occBump(u, 0.22, 0.34, 0.5); },
         /* 🌙 Total Eclipse: wide open, then the two moons clap shut in front of her and stay shut */
         eclipse: function (u, m) { var open = _occS(u, 0, 0.26) * (1 - _occS(u, 0.4, 0.52)), shut = _occS(u, 0.4, 0.52) * (1 - _occS(u, 0.88, 1)); m.spread = 1.3 * open; m.lift = 1.1 * open + 0.45 * shut; m.fwd = 1.25 * shut; m.shiver = 0.5 * _occBump(u, 0.5, 0.56, 0.75); }
     };
@@ -19026,6 +19053,26 @@ const ThreeRenderer = (function () {
                 n.rotation.z = 0.025 * Math.sin(t * 1.1);
             } else if (nm === 'ewDribble') {
                 _dribbleTick(S, model, n, dt);
+            } else if (nm === 'ewGearShellLid') {
+                /* THE MOUNT's lid (Venus's shell): it breathes at rest, leans shut a little as she glides, throws wide on a
+                   cast, flinches half shut on a hit, CLAPS on Sea Foam (the spell's own act, _wingAct 'clap') and shuts over
+                   her when she falls. 0 = as modelled (open), about 1.08 rad = shut. Eased, so a change of slot never snaps. */
+                var ls = _wbState ? _wbState.get(model) : null, la = 0.03 * Math.sin(t * 1.3), ln = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+                if (ls) {
+                    if (ls.dead) la = 1.08 * _occS((ln - ls.t0) / 1100, 0.25, 1);
+                    else {
+                        if (ls.walk) la += 0.14;
+                        var lu = ls.act ? (ln - ls.t0) / (ls.ms || 1000) : 2;
+                        if (lu >= 0 && lu < 1) {
+                            if (ls.act === 'flare' || ls.act === 'strike') la += -0.2 * _occBump(lu, 0.05, 0.3, 0.9);
+                            else if (ls.act === 'flinch') la += 0.42 * _occBump(lu, 0, 0.14, 0.7);
+                            else if (ls.act === 'tuck') la += 0.3 * _occBump(lu, 0, 0.2, 1);
+                        }
+                        var lsu = ls.sAct === 'clap' ? (ln - ls.sT0) / (ls.sMs || 1300) : 2;
+                        if (lsu >= 0 && lsu < 1) la = -0.22 * _occBump(lsu, 0, 0.1, 0.24) + 0.62 * _occBump(lsu, 0.22, 0.34, 0.5) - 0.3 * _occBump(lsu, 0.42, 0.56, 1);
+                    }
+                }
+                n.rotation.x += (la - n.rotation.x) * Math.min(1, (dt > 0 ? dt : 0.016) * 14);
             }
         }
         if (S.dm) _demiTick(S, model, dt, t);   // THE DEMIURGE: his parts, after the gear's own beat
@@ -24869,7 +24916,7 @@ const ThreeRenderer = (function () {
     function _swayInit(model, opts) {
         var o = {}, k; for (k in _SW_DEF) o[k] = _SW_DEF[k]; if (opts) for (k in opts) o[k] = opts[k];
         var cols = {}, byName = {}, gear = [];
-        model.traverse(function (n) { if (/^(ewGear(WingL|WingR|Halo|Cape)|ewDribble)$/.test(n.name || '')) gear.push(n); });   // THE UNIT GEAR (+ THE DRIBBLE's marker)
+        model.traverse(function (n) { if (/^(ewGear(WingL|WingR|Halo|Cape|ShellLid)|ewDribble)$/.test(n.name || '')) gear.push(n); });   // THE UNIT GEAR (+ THE DRIBBLE's marker)
         model.traverse(function (n) {   // THE WING BONES (2026-11-23, bake-wings.py: the Butterfly Girl): their baked turn kept to beat from
             if (!n.isBone || !/^ewwing_[LR]$/.test(n.name || '')) return;
             if (!n.userData.ewq0) n.userData.ewq0 = [n.quaternion.x, n.quaternion.y, n.quaternion.z, n.quaternion.w];

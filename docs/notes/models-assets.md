@@ -2570,6 +2570,12 @@ alone in the bandages), `interface_cube.glb` (Meshy, the server cube, screen on 
 Sprite AI restyle of the concept with the cube, background cut by a border flood over grey). Optimized copies made (RULE #1f).
 No bake step: the body, cube, wires and face are put together at load. Notes: champions-combat.md "THE INTERFACE".
 
+## THE MOUNT (2026-11-30, Venus's shell; THE UNIT GEAR)
+A race's `gear.mount: { url, width, lid, dish }` (sprites.js) hangs a model UNDER a unit's feet (three-renderer.js `_gearBuild`
+THE MOUNT): scaled to `width` x the unit's height, set at the hips' x / z on the root, so it does not ride the walk cycle. A node
+named by `lid` becomes the hinged `ewGearShellLid`, driven in `_gearTick` by the same moments as the wings (cast, hit, glide, death;
+the spell act `clap`). The shell file `Assets/characters/gear/mount/venus_shell.glb` was cut from Meshy's one-piece prop into
+`shellDish` + `shellLid` (the lid's origin is the hinge, +X closes, about 62 degrees = shut).
 ## SOPHIA + THE ARCHON'S FILES (2026-11-30)
 `Assets/characters/races/sophia/{radiant,fallen}/Meshy_AI_sophia_<form>_Running.glb`, `Assets/characters/races/archon/{warden,jailer}/Meshy_AI_archon_<form>_Running.glb`:
 Meshy image-to-3D + Meshy's own rig (24 bones) from the "body" concepts (halo, chains, keys taken off by image edit). Sprites

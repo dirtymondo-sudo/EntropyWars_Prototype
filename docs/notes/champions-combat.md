@@ -7365,6 +7365,41 @@ source: project files `unit-concepts-20261129-transhuman/`.
   lands on the blow. Probe: act `swing` = the clip alone; `TRACE=3800 PIC=2300,2500,…` = pictures of a real attack with no hold
   (`ThreeRenderer.ifClipOf` reads the clip). In the cloud the hit text can come a beat before the blow; not checked on his Mac.
 
+## VENUS + THE EMPEROR (2026-11-30, thread "Build Venus and Emperor spells"; mondo: "start some fable threads to make their spells and animations and vfx")
+FIRST PASS, kit = the thread's design, waiting for mondo's look. Lore checked on the live board: only "Aphrodite or Venus may be
+added later"; nothing on an Emperor. No story, home or faction invented (biomes are stand-ins: `EW_RACE_BIOMES`).
+- **Races** `venus` (female, concept 21, on her shell) and `emperor` (male, concept 9, the plump Caesar). Both support casters,
+  basic attack = a magic gesture at range 3, no weapons. Models: Meshy rigs on the shared animation libraries (sprites.js
+  `RACE_MODELS_3D`); sprites `venus_px.png` / `emperor_px.png` (Sprite AI restyle of a front render of the model).
+- **VENUS** (HP 940, MP 240, INT 165, MDEF 150, SPD 110; water resist, lightning weak). She never walks: her idle clip is also her
+  walk and run, so she GLIDES on the shell. Passive `vnAdored` Adored: the first enemy within 2 squares that hits her each round is
+  Charmed 1 round (battle.js `_veAdoredHit`, the round kept in `_vnAdoredRound`).
+  `vnKiss` Blow a Kiss (25 MP, reach 4, any unit but herself: enemy 70 magic + Charm 1; ally heal 90 + cleanse 1).
+  `vnApple` Golden Apple (50 MP, CD 2, 3x3 within 4: 60 magic, Discord 2, x1.5 on a Charmed unit).
+  `vnFoam` Sea Foam (75 MP, CD 3, round her, radius 2: 80 water, push 1, Wet 2; her own side in it heals 110 + cleanse 1, `_veAfterCast`).
+  `vnDesire` Heart's Desire (100 MP, CD 4, reach 4: Possessed, 1 activation, x2 chance on a Charmed unit).
+  Finisher `fin_venus` Fatal Attraction.
+- **THE EMPEROR** (HP 1250, MP 210, INT 155, DEF 105, SPD 70; poison resist, metal weak). Passive `emAve` Ave, Imperator: every
+  other ally within 3 squares deals 10 % more damage (`_veAveMult`, in applyDamageToUnit beside the Gladiator's Favor).
+  `emThumbsDown` (25 MP, reach 5: 60 psychic, Marked 2). `emThumbsUp` (50 MP, CD 2, reach 5: heal 100, Indomitable 1; a Gladiator
+  it lands on gains 2 Favor). `emBread` Bread and Circuses (75 MP, CD 3, round him, radius 3: allies heal 90 + Regen 2, enemies
+  Slow 2). `emRome` Rome Burns (100 MP, CD 4, radius 2 within 5: 140 fire, Burn 2, scorched ground, x1.5 on a Marked unit).
+  Finisher `fin_emperor` Damnatio Memoriae.
+- **Only new rules**: the two passives and the three after-cast riders (`_veAfterCast`: Sea Foam's heal, Thumbs Up's Favor, Bread's
+  heal + Slow). Everything else is an existing kind / status. Row fields: `vnFoamHeal`, `vnFoamCleanse`, `emFavor`, `emBreadHeal`, `emBreadSlow`.
+- **THE SHELL** is a separate part: THE MOUNT in THE UNIT GEAR (models-assets.md "THE MOUNT"). Its lid is on a hinge and moves by
+  itself: breathes, opens on a cast, flinches on a hit, claps on Sea Foam (`ThreeRenderer.wingAct(uid, 'clap')`), shuts on her death.
+- **Her veil**: Meshy painted the sheer veil as a solid surface with almost no legs under it, so it cannot be made see-through
+  without a new model; it reads as a white sheer skirt. Left as is; a regenerate is mondo's call.
+- **VFX** three-vfx-effects.js "VENUS + THE EMPEROR" (`_BUG_ON_WINDUP` travel + `_CHPG_ON_BURST` hit; side colour on the rings by
+  `_hdSide`; kill switch `window.EW_NO_VE_VFX`). Props reused from the model list: the garden apple (gilded), `icon_like` (the thumb),
+  `icon_heart`, the laurel wreath, the lyre, the Greek column. The windup's `holdMs` is longer than the real hit in the cloud, so
+  the travel looks run on a part of it.
+- **Probe**: `playtest_interface.js` with `FLAGS=__pgRace=venus,__pgGender=female,__pgSelf=1` (or `emperor` / `male`); for spell
+  looks use `TRACE=3200 PIC=500,900,…` (real-time pictures): the held `MARKS` pictures stop the frame but not the clock, so a 1 s
+  effect falls between them.
+- **Not done / open**: no unique finisher staging (the rows borrow existing signatures); the AI plays the rows by their kinds, not
+  trained on them; guest view untested; names, numbers, homes and passives wait for mondo.
 ## SOPHIA + THE ARCHON (2026-11-30, thread "Build Sophia and Archon spells"; mondo: "start some fable threads to make their spells and animations and vfx")
 Two races from the 11-29 ten-unit concepts, each ONE race with TWO forms on the gender slot (the Demiurge / Bear pattern:
 `labelMale` / `labelFemale` / `coats`, `RACE_GENDER_SPELLS`, `RACE_GENDER_STATS`, both labels start with the race's word so the

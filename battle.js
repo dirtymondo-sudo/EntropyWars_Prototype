@@ -16475,6 +16475,77 @@
             for (const a of knights) applyStatStageBoost(a, { atk: 1 }, 'Damsel in Distress: ', target);
         }
         window._prDamselHit = _prDamselHit;
+        /* ═══ VENUS + THE EMPEROR (2026-11-30, thread "Build Venus and Emperor spells"; mondo's picks of the 11-29 concepts; the
+           kits are Claude's first pass, waiting for his look). Their spells are plain rows (data.js RACE_ABILITIES 'venus',
+           'emperor'); what the rows cannot say is here.
+           - SEA FOAM (`vnFoamHeal`): the row is a self-centred aoe (the enemies' hit, Wet and the 1-square wash are the engine's);
+             after it lands she and every ally within its radius heal and lose `vnFoamCleanse` debuffs.
+           - ADORED (passive vnAdored): the first time each round an enemy within 2 hits her and she lives, it is Charmed for 1
+             round. `unit._vnAdoredRound` = the round it last fired (a plain number: rides the state sync).
+           - THUMBS UP (`emFavor`): a Gladiator he spares also gains Favor (THE COMING RACES' own counter, capped as theirs).
+           - BREAD AND CIRCUSES (`emBreadHeal`, `emBreadSlow`): the row is a warCry (its Regen is the engine's); the hook heals
+             him and every ally within its radius and Slows every enemy within it.
+           - AVE, IMPERATOR (passive emAve): every OTHER ally within 3 of a living Emperor of its side deals 10% more damage
+             (applyDamageToUnit scales the blow before the defences, beside the Gladiator's Favor). Not DoTs, not echoes.
+           Host-side; HP and statuses ride the state sync, the texts go through showFloatingTextForUnit (relayed: RULE #2).
+           Notes: docs/notes/champions-combat.md "VENUS + THE EMPEROR". */
+        const EM_AVE_REACH = 3, EM_AVE_MULT = 1.10, VN_ADORED_REACH = 2;
+        function _veAfterCast(unit, spell, x, y) {
+            if (!unit || !spell || state.phase !== 'battle') return;
+            const id = spell._procedureOf || spell.id;
+            if (spell.vnFoamHeal > 0 && _nrAlive(unit)) {
+                const R = spell.aoeRadius || 2;
+                const crew = (state.units || []).filter(a => _nrAlive(a) && (a.id === unit.id || isAllyUnit(a, unit)) && _chNear(a, unit, R));
+                for (const a of crew) {
+                    applyHealingToUnit(a, spell.vnFoamHeal, unit);
+                    const gone = getActiveStatusKeys(a).filter(k => STATUS_DEFS[k] && STATUS_DEFS[k].kind === 'debuff' && k !== 'captured').slice(0, spell.vnFoamCleanse | 0);
+                    for (const k of gone) clearStatus(a, k);
+                    if (gone.length) _logCleansed(spell.name, a, gone);
+                }
+                addLog(`🐚 The foam rolls out of ${_ctName(unit)}'s shell: ${crew.length === 1 ? 'she is' : crew.length + ' of her side are'} washed clean.`);
+            }
+            if (id === 'emThumbsUp' && spell.emFavor > 0) {
+                let t = null;
+                try { t = (typeof resolveUnitInColumn === 'function') ? resolveUnitInColumn(unit, x, y, undefined, { side: 'any' }) : null; } catch (e) { t = null; }
+                if (!t) t = unitAt(x, y);
+                if (t && _nrAlive(t) && t.race === 'gladiator' && isAllyUnit(t, unit)) {
+                    const before = t.favor | 0;
+                    t.favor = Math.min(FAVOR_MAX, before + (spell.emFavor | 0));
+                    t._favorRound = state.round || 0;
+                    if (t.favor !== before) { addLog(`👍 ${_ctName(unit)} spares ${_ctName(t)}: Favor ${t.favor} of ${FAVOR_MAX}.`); _crFloat(t, `👍 FAVOR ${t.favor}`, 'buff'); }
+                }
+            }
+            if (spell.emBreadHeal > 0 && _nrAlive(unit)) {
+                const R = spell.auraRadius || 3;
+                for (const a of (state.units || []).filter(a => _nrAlive(a) && (a.id === unit.id || isAllyUnit(a, unit)) && _chNear(a, unit, R))) applyHealingToUnit(a, spell.emBreadHeal, unit);
+                const crowd = (state.units || []).filter(e => _nrAlive(e) && isEnemyUnit(unit, e) && _chNear(e, unit, R) && !e._isCube && !e._summonStatic);
+                for (const e of crowd) applyStatusPayload(e, { id: 'slow', duration: spell.emBreadSlow || 2 }, `${spell.name}: `, unit);
+                addLog(`🍞 ${_ctName(unit)}: bread and circuses${crowd.length ? `; ${crowd.length === 1 ? _ctName(crowd[0]) + ' stops' : crowd.length + ' enemies stop'} to watch` : ''}.`);
+            }
+        }
+        function _veAdoredHit(target, src) {
+            if (!target || target.race !== 'venus' || target.dead || target.hp <= 0 || !src || src.dead || !isEnemyUnit(src, target)) return;
+            if (state.phase !== 'battle' || !_chNear(src, target, VN_ADORED_REACH)) return;
+            if (typeof unitHasPassive === 'function' && !unitHasPassive(target, 'vnAdored')) return;
+            const rnd = state.round | 0;
+            if (target._vnAdoredRound === rnd) return;
+            target._vnAdoredRound = rnd;
+            addLog(`💋 ${_ctName(src)} cannot bear to hurt ${_ctName(target)} twice.`);
+            _chFloat(src, '💋 ADORED', 'debuff');
+            applyStatusPayload(src, { id: 'charm', duration: 1 }, 'Adored: ', target);
+        }
+        function _veAveMult(src, target, opts) {
+            if (!src || !target || !sidesHostile(src.player, target.player) || (opts && (opts._linkEcho || opts.damageType === 'dot'))) return 1;
+            const us = state.units || [];
+            for (let i = 0; i < us.length; i++) {
+                const e = us[i];
+                if (!e || e.race !== 'emperor' || e.id === src.id || !_nrAlive(e) || !isAllyUnit(e, src) || !_chNear(e, src, EM_AVE_REACH)) continue;
+                if (typeof unitHasPassive === 'function' && !unitHasPassive(e, 'emAve')) continue;
+                return EM_AVE_MULT;
+            }
+            return 1;
+        }
+        window._veAfterCast = _veAfterCast; window._veAdoredHit = _veAdoredHit; window._veAveMult = _veAveMult;
         /* ═══ THE MUSIC PRODUCER (2026-11-24, thread "Add the Music Producer unit"; mondo's plan: "I want him to build a beat
            progressively. He could add a beat, chords, bass, and melody ... just the notes in C major"; the sounds approved in the Beat
            Lab, project files music-producer/) ═══ THE SONG lives on him as plain values (unit._song, it rides the state sync):
@@ -46177,6 +46248,7 @@
             if (damage > 0 && state.phase === 'battle') { const _mpm = _mpDamageMult(sourceUnit_pre, target); if (_mpm !== 1) damage = Math.max(1, Math.round(damage * _mpm)); }   // 🎛 THE MUSIC PRODUCER: 90 BPM cover, 160 BPM exposure, the bass
             const _ratHadBleed = !!(sourceUnit_pre && sourceUnit_pre.race === 'rat' && unitHasStatus(target, 'bleed'));   // 👑 Gnaw's +1 on a target already Bleeding (read before this hit's own Bleed)
             if (damage > 0 && sourceUnit_pre && sourceUnit_pre.race === 'gladiator') damage = Math.max(1, Math.round(damage * _crFavorMult(sourceUnit_pre, target, opts)));   // 🛡 THE CROWD: +4% a Favor
+            if (damage > 0 && sourceUnit_pre) { const _avm = _veAveMult(sourceUnit_pre, target, opts); if (_avm !== 1) damage = Math.max(1, Math.round(damage * _avm)); }   // 🏛 AVE, IMPERATOR: +10% in the Emperor's sight
             if (damage > 0 && target && target.race === 'saturn' && !opts.exactDamage && state.phase === 'battle') damage = Math.max(1, Math.round(damage * _saMoonMult(target)));   // 🪐 SATURN, Five Moons: 6% off for every moon in orbit
             if (state.fogOfWar && !state.devAutoSim && sourceUnit_pre && sidesHostile(sourceUnit_pre.player, target.player)) {
                 const humanPlayer = getViewerPlayer();
@@ -46567,6 +46639,7 @@
                        the buff names. */
                     if (damageType !== 'dot' && target.hp > 0 && sourceUnit.race === 'point guard') _pgAssistHit(sourceUnit, target);   // 🏀 ASSIST: his hit leaves it Marked
                     if (damageType !== 'dot' && target.hp > 0 && target.race === 'princess') _prDamselHit(target, sourceUnit);   // 👑 DAMSEL IN DISTRESS: her allies rush to her
+                    if (damageType !== 'dot' && target.hp > 0 && target.race === 'venus') _veAdoredHit(target, sourceUnit);   // 💋 ADORED: the first to hit her each round is Charmed
                     if (damageType === 'physical' && !opts.spellType && target.hp > 0 && isEnemyUnit(sourceUnit, target)) {
                         for (const _bk of getActiveStatusKeys(sourceUnit)) {
                             const _bas = STATUS_DEFS[_bk]?.basicAttackStatus;
@@ -87939,6 +88012,7 @@
                 _wnAfterCast(unit, spell, x, y);   // ☂📺 THE WEATHERMAN + NEWS ANCHOR: The Forecast, the strike, Fake News, The Rundown
                 _ifAfterCast(unit, spell);   // 🔌 THE INTERFACE: Surge's MP, Upload's rip / refund; every wire's reach
                 _chpgAfterCast(unit, spell, x, y);   // 📣🏀 THE CHEERLEADER + THE POINT GUARD: the toss's landing, the chant, the ankles, the lob, Spirit
+                _veAfterCast(unit, spell, x, y);   // 🐚🏛 VENUS + THE EMPEROR: Sea Foam's heal, the spared Gladiator's Favor, the bread and the circus
                 if (_mpIs(unit)) { _mpAfterCast(unit, spell, unit._mpPickHeld); unit._mpPickHeld = null; state._bpPick = null; }   // 🎛 THE MUSIC PRODUCER: the song
                 if (spell.kind !== 'dash' && Array.isArray(spell.selfStatusAfter) && spell.selfStatusAfter.length && !unit.dead && state.phase === 'battle') {
                     applyStatusEffects(unit, spell.selfStatusAfter, `${spell.name}: `, unit);
