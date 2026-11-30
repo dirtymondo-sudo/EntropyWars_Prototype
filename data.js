@@ -400,6 +400,9 @@ const FINISHERS = {
     'tarotdactyl':    { id: 'fin_tarotdactyl', name: 'The Last Card', glyph: '🃏', type: 'anomaly', sig: 'theTower', built: true, tagline: 'XIII', desc: 'One card is left in the fan. It turns over slowly, as tall as a house, and it is Death. The reading is over.' },   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) (borrows the Fortune Teller's card staging)
     'venus':          { id: 'fin_venus', name: 'Fatal Attraction', glyph: '💋', type: 'divine', sig: 'kissOfDeath', built: true, tagline: 'LOVE HURTS', desc: 'She blows one last kiss. The victim walks into it smiling, and the foam closes over where they stood.' },   // 2026-11-30 VENUS + THE EMPEROR (borrows the kissOfDeath staging; the name is a first pass)
     'emperor':        { id: 'fin_emperor', name: 'Damnatio Memoriae', glyph: '👎', type: 'human', sig: 'byOrderOf', built: true, tagline: 'STRIKE THE NAME FROM THE RECORD', desc: 'By decree the statues come down and the name is chiselled off every stone. The victim was never here.' },   // 2026-11-30 VENUS + THE EMPEROR (borrows the byOrderOf staging; the name is a first pass)
+    'rider':          { id: 'fin_rider', name: 'Run Down', glyph: '🦖', type: 'human', sig: 'hitAndRun', built: true, tagline: 'THE PACK EATS FIRST', desc: 'A whoop, a run-up, and the raptor goes straight over the top of them. It comes back for the leftovers.' },   // 2026-11-30 HYPERBOLEA'S BEASTS (borrows the hitAndRun staging; the name is a first pass)
+    'mammoth':        { id: 'fin_mammoth', name: 'Ice Age', glyph: '🦣', type: 'anomaly', sig: 'hitAndRun', built: true, tagline: 'EXTINCTION EVENT', desc: 'The ground shakes, the tusks come down, and something the size of a house walks on. The victim is now a fossil.' },   // 2026-11-30 HYPERBOLEA'S BEASTS (borrows the hitAndRun staging)
+    'beast tamer':    { id: 'fin_beast_tamer', name: 'Feeding Time', glyph: '🦁', type: 'human', sig: 'blurryFootage', built: true, tagline: 'SHE BLOWS THE HORN', desc: 'One long note on the horn. Everything in the jungle that is hungry hears it, and comes.' },   // 2026-11-30 HYPERBOLEA'S BEASTS (borrows the blurryFootage staging)
     'barbarian':      { id: 'fin_barbarian', name: 'Head Taken', glyph: '🪓', type: 'human', sig: 'noMercy', built: true, tagline: 'THE TRIBE WILL SING OF IT', desc: 'One overhead swing of the bronze greatsword, and the barbarian holds his trophy up for the steppe to see.' },   // 2026-11-30 THE BARBARIAN + THE AMAZON (borrows the noMercy staging; the name is a first pass)
     'amazon':         { id: 'fin_amazon', name: 'Run Through', glyph: '🔱', type: 'human', sig: 'joust', built: true, tagline: 'THE STEPPE DOES NOT FORGIVE', desc: 'She comes in at a dead run behind her shield and the spear goes through and out the other side.' },   // 2026-11-30 THE BARBARIAN + THE AMAZON (borrows the joust staging; the name is a first pass)
     'sophia':         { id: 'fin_sophia', name: 'Return to the Pleroma', glyph: '✧', type: 'divine', sig: 'ascensionDay', built: true, tagline: 'THE SPARK GOES HOME', desc: 'The spark of light in the victim remembers where it came from. It rises out of the body and goes home to the Fullness, and the body is left with nobody in it.' },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change) (borrows the ascensionDay staging)
@@ -697,6 +700,9 @@ const RACE_ELEMENT_AFFINITY = {
     'virus': { poison: 'resist', lightning: 'resist', water: 'weak' },   // 2026-11-18 THE VIRUS (mondo approved the kit): made of poison and current; water shorts it
     'hollow': { psychic: 'resist', light: 'weak' },   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name): a dream that moves you; light wakes it
     'interface': { psychic: 'resist', water: 'weak' },   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit): nobody is home in the body; water in the cube is the end of it
+    'rider': { nature: 'resist', ice: 'weak' },   // 2026-11-30 HYPERBOLEA'S BEASTS: a jungle rider; the raptor is cold-blooded
+    'mammoth': { ice: 'resist', fire: 'weak' },   // 2026-11-30 HYPERBOLEA'S BEASTS: the wool; wool burns
+    'beast tamer': { nature: 'resist', psychic: 'weak' },   // 2026-11-30 HYPERBOLEA'S BEASTS: raised by the jungle; the beasts follow her mind
     'venus': { water: 'resist', lightning: 'weak' },   // 2026-11-30 VENUS + THE EMPEROR: born of the sea foam; she stands in water
     'emperor': { poison: 'resist', metal: 'weak' },   // 2026-11-30 VENUS + THE EMPEROR: every dish is tasted first; the knives on the Ides of March
     'barbarian': { ice: 'resist', psychic: 'weak' },   // 2026-11-30 THE BARBARIAN + THE AMAZON: born in the cold of the steppe; a simple mind is an open door
@@ -3189,6 +3195,18 @@ const RACE_PROFILES = {
         label: 'Amazon',
         types: ['human']
     },
+    'rider': {   // 2026-11-30 HYPERBOLEA'S BEASTS (mondo's picks 1 + 3: the tribe's man and woman on the feathered raptor)
+        label: 'Rider',
+        types: ['human', 'anomaly']
+    },
+    'mammoth': {   // 2026-11-30 HYPERBOLEA'S BEASTS (mondo's pick 5: the red woolly mammoth with the tribe's saddle)
+        label: 'Mammoth',
+        types: ['anomaly']
+    },
+    'beast tamer': {   // 2026-11-30 HYPERBOLEA'S BEASTS (mondo's pick 7: the leopard-fur jungle girl with the calling horn)
+        label: 'Beast Tamer',
+        types: ['human']
+    },
     'hydra': {   // 2026-11-30 THE HYDRA (mondo picked the Pit Hydra; the kit is a first pass, his to change)
         label: 'Hydra',
         types: ['anomaly']
@@ -4139,6 +4157,18 @@ const PASSIVE_DEFS = {
         oppAttackChance: 1.0, oppAttackMult: 1.5,
         desc: 'Nobody walks away from her: an enemy that steps out of the squares beside her always takes a spear thrust in the back, at x1.5 damage.',
     },
+    rdMount: {   // 2026-11-30 HYPERBOLEA'S BEASTS: battle.js HYPERBOLEA'S BEASTS (_rdMountTake, _rdDismount)
+        id: 'rdMount', icon: '🦖', name: 'A Mount You Can Lose',
+        desc: 'Rides a raptor with its own HP (55% of the Rider\'s). While mounted every blow lands on the raptor, never the Rider. When the raptor falls, the Rider stands up on foot with a new kit, 2 squares slower, and whoever killed the raptor is Marked for 3 rounds.',
+    },
+    mmThickWool: {   // 2026-11-30 HYPERBOLEA'S BEASTS: battle.js HYPERBOLEA'S BEASTS (_mmWoolMult)
+        id: 'mmThickWool', icon: '🦣', name: 'Thick Wool',
+        desc: 'A coat built for the Ice Age. Takes 20% less physical damage, and cannot be knocked back.',
+    },
+    btBeasts: {   // 2026-11-30 HYPERBOLEA'S BEASTS: battle.js HYPERBOLEA'S BEASTS (the summon's bite + toughness, summonUnit)
+        id: 'btBeasts', icon: '🦁', name: 'Raised by Beasts',
+        desc: 'Her animals answer the horn and nobody else. Her beasts bite 20% harder and take one more hit to put down.',
+    },
     /* 2026-11-30 THE WIZARD SPLIT (battle.js THE WIZARD SPLIT): the three rules that make the three mages play apart. Plain numbers on the unit
        (_wzBook, _wtDebt, _scBlood) ride the state sync. */
     wzSpellbook: {
@@ -4322,6 +4352,9 @@ const RACE_PASSIVES = {
     'princess':      ['prDamsel'],   // 2026-11-24 THE PRINCESS
     'venus':         ['vnAdored'],   // 2026-11-30 VENUS + THE EMPEROR
     'emperor':       ['emAve'],   // 2026-11-30 VENUS + THE EMPEROR
+    'rider':         ['rdMount'],   // 2026-11-30 HYPERBOLEA'S BEASTS
+    'mammoth':       ['mmThickWool'],   // 2026-11-30 HYPERBOLEA'S BEASTS
+    'beast tamer':   ['btBeasts'],   // 2026-11-30 HYPERBOLEA'S BEASTS
     'barbarian':     ['bbUntamed', 'bbFury'],   // 2026-11-30 THE BARBARIAN + THE AMAZON
     'amazon':        ['amHoldGround'],   // 2026-11-30 THE BARBARIAN + THE AMAZON
     'wizard':        ['wzSpellbook'],   // 2026-11-30 THE WIZARD SPLIT
@@ -4413,7 +4446,7 @@ const RACE_MERGED = { 'nun': { race: 'priest', gender: 'female' } };
 /* 👁🌑 THE REALM WINDOW: races that SEE a Shadow Realm pair on their own turns (they cannot touch it). A projecting
    spirit both sees and touches (battle.js unitSeesRealm / unitCrossesRealm). */
 const REALM_SIGHT_RACES = ['ghost', 'shadow entity'];
-const AVAILABLE_RACES = ['cherub', 'seraph', 'pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'janus', 'actor', 'octopus girl', 'saturn', 'interface', 'artist', 'tarotdactyl', 'sophia', 'archon', 'ouroboros', 'venus', 'emperor', 'witch', 'sorcerer', 'hydra', 'barbarian', 'amazon'];
+const AVAILABLE_RACES = ['cherub', 'seraph', 'pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'janus', 'actor', 'octopus girl', 'saturn', 'interface', 'artist', 'tarotdactyl', 'sophia', 'archon', 'ouroboros', 'venus', 'emperor', 'witch', 'sorcerer', 'hydra', 'barbarian', 'amazon', 'rider', 'mammoth', 'beast tamer'];
 /* THE COMING RACES (2026-11-19, mondo: "wire them in the game at least in the relation web, give them sprite ai portraits ... my associate
    [does] their spell and combat plan on another account"): races whose model, sprite and name are in (sprites.js RACE_MODELS_3D,
    RACE_PROFILES) but whose kit is not. They are NOT playable: the Relationship Web lists them (docs/plans/story-web/build/fresh.js).
@@ -4445,6 +4478,7 @@ const RACE_KITS = {
     'interface': { range: 2 },   // 2026-11-29 THE INTERFACE: Body Slam, the cube whirls her body round on her wires like a flail, reach 2 (mondo 11-29: "swing the body and slap people with it", then "way bigger and wilder ... reach 2 at least"; was a wire lash, reach 3)
     'artist': { range: 3 },   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass): Brush Flick, a flicked gob of paint
     'tarotdactyl': { range: 3 },   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass): Card Flick, a thrown card
+    'beast tamer': { range: 2 },   // 2026-11-30 HYPERBOLEA'S BEASTS: the basic attack is a crack of the whip
     'venus': { range: 3 },   // 2026-11-30 VENUS + THE EMPEROR: the basic attack is a blown kiss
     'emperor': { range: 3 },   // 2026-11-30 VENUS + THE EMPEROR: the basic attack is a pointed finger (he never touches anyone)
     'barbarian': { range: 1 },   // 2026-11-30 THE BARBARIAN + THE AMAZON: the greatsword
@@ -4612,6 +4646,9 @@ const RACE_CLASS = {
     'virus': 'specialist',   // 2026-11-18 THE VIRUS (mondo approved the kit)
     'hollow': 'specialist',   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) (a controller)
     'interface': 'caster',   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
+    'rider': 'bruiser',   // 2026-11-30 HYPERBOLEA'S BEASTS: a fast mounted fighter
+    'mammoth': 'tank',   // 2026-11-30 HYPERBOLEA'S BEASTS
+    'beast tamer': 'specialist',   // 2026-11-30 HYPERBOLEA'S BEASTS: she fights through her animals
     'artist': 'caster',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass): a controller, he sets the scene and then finishes it
     'tarotdactyl': 'support',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass): every card reads two ways
     'venus': 'support',   // 2026-11-30 VENUS + THE EMPEROR: her kiss heals a friend and charms an enemy
@@ -4728,6 +4765,9 @@ const RACE_TERRAIN_PREFERENCE = {
     'haunted doll': 'tree',   // 2026-11-17 THE HAUNTED DOLL (mondo approved the kit)
     'cursed tv': 'wasteland',   // 2026-11-17 THE CURSED TV (mondo approved the kit)
     'virus': 'wasteland',   // 2026-11-18 THE VIRUS (mondo approved the kit)
+    'rider': 'grass',   // 2026-11-30 HYPERBOLEA'S BEASTS: the Red Steppe
+    'mammoth': 'grass',   // 2026-11-30 HYPERBOLEA'S BEASTS
+    'beast tamer': 'forest',   // 2026-11-30 HYPERBOLEA'S BEASTS: the Mushroom Jungle
     'hollow': 'tree',   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) (as the Dreameater)
     'interface': 'urban',   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
     'artist': 'urban',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass)
@@ -5177,6 +5217,9 @@ const RACE_BASE_STATS = {
     'pope':               { hp: 1190, mp: 210, atk:  45, def: 100, mdef: 150, int: 175, vision: 3, crt: 12, spd: 80 },   // 2026-11-17 THE POPE — first pass on the support median (slow on foot: the Popemobile is his legs); LAB LOOP 11-22 PASS 2: HP 1150→1190, ATK 40→45, M.ATK 160→175 (41.5% over 113 games)
     'ninja':              { hp:  940, mp: 140, atk: 150, def:  86, mdef:  90, int:  80, vision: 3, crt: 26, spd: 165 },   // 2026-11-17 THE NINJA — first pass on the assassin median (a little faster, a little lighter)
     'haunted doll':       { hp:  880, mp: 180, atk:  70, def:  80, mdef: 110, int: 150, vision: 4, crt: 22, spd: 160 },   // 2026-11-17 THE HAUNTED DOLL (mondo approved the kit) — fragile and quick, a magic assassin
+    'rider':              { hp: 1000, mp: 120, atk: 125, def:  90, mdef:  70, int:  40, vision: 4, crt: 15, spd: 140 },   // 2026-11-30 HYPERBOLEA'S BEASTS — first pass: a fast bruiser while mounted (the raptor's HP is on top: passive rdMount)
+    'mammoth':            { hp: 1550, mp:  80, atk: 130, def: 165, mdef:  90, int:  20, vision: 4, crt:  8, spd:  60 },   // 2026-11-30 HYPERBOLEA'S BEASTS — first pass on the tank line: huge and slow
+    'beast tamer':        { hp:  900, mp: 220, atk:  70, def:  80, mdef: 110, int: 140, vision: 5, crt: 12, spd: 100 },   // 2026-11-30 HYPERBOLEA'S BEASTS — first pass: a summoner, frail herself
     'cursed tv':          { hp:  860, mp: 210, atk:  20, def:  85, mdef: 120, int: 156, vision: 4, crt: 15, spd: 140 },   // 2026-11-17 THE CURSED TV (mondo approved the kit) — frail and quick, a magic caster; LAB LOOP 11-22 PASS 4: HP 900→860, M.ATK 175→156 (55.4% over 240 games)
     'virus':              { hp:  930, mp: 220, atk:  40, def:  60, mdef: 160, int: 241, vision: 3, crt: 18, spd:  90 },   // 2026-11-18 THE VIRUS (mondo approved the kit) — first pass: a frail magic specialist; LAB LOOP 11-22 PASS 2: HP 780→860, M.ATK 180→212 (34.0% over 109 games); LAB LOOP 11-23 PASS 2: HP 860→930, M.ATK 212→241 (37.1% over 135 games)
     'hollow':             { hp:  880, mp: 230, atk:  40, def:  70, mdef: 150, int: 190, vision: 4, crt: 15, spd: 100 },   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) — first pass (the plan's numbers): a floating controller
@@ -5419,6 +5462,9 @@ const RACE_PHYSIQUE = {
     'samurai slug':        { h: 1.70, w: 140 },   // 2026-11-17 THE NEW RACES 2
     'cicada brood':        { h: 1.90, w: 80 },   // 2026-11-17 THE NEW RACES 2
     'pope':                { h: 1.80, w: 85 },   // 2026-11-17 THE POPE
+    'rider':               { h: 2.20, w: 420 },   // 2026-11-30 HYPERBOLEA'S BEASTS: the raptor with the rider on it
+    'mammoth':             { h: 3.40, w: 6000 },   // 2026-11-30 HYPERBOLEA'S BEASTS
+    'beast tamer':         { h: 1.70, w: 56 },   // 2026-11-30 HYPERBOLEA'S BEASTS
     'ninja':               { h: 1.72, w: 62 },   // 2026-11-17 THE NINJA
     'haunted doll':        { h: 1.10, w: 18 },   // 2026-11-17 THE HAUNTED DOLL (mondo approved the kit)
     'cursed tv':           { h: 1.45, w: 40 },   // 2026-11-17 THE CURSED TV (mondo approved the kit): the set on its cart, antennae up
@@ -12120,6 +12166,62 @@ const RACE_ABILITIES = {
           statusEffects: [{ id: 'stagger', duration: 1 }],
           desc: 'Behind the shield at a dead run. Charges a Single Enemy up to 4 squares away and drives it up to 2 squares along the line: HEAVY physical damage, 40 more if it is crushed into a wall or a body, and Staggers it. Cooldown: 4 rounds.' },
     ],
+    'rider': [
+        /* THE RIDER (2026-11-30 HYPERBOLEA'S BEASTS, thread "Build Hyperbolea's beast units"; mondo's picks 1 + 3, the tribe's man and woman on a
+           feathered raptor; the kit is Claude's first pass, waiting for his look). A MOUNT YOU CAN LOSE (passive rdMount): the raptor has
+           its own HP (55% of the rider's) and takes every blow while it stands. When it falls the rider lands on foot (his own model,
+           2 squares slower), whoever killed it is Marked for 3 rounds, and these four turn into his on-foot four in the same slots
+           (RIDER_FOOT_SPELLS below; battle.js THE RIDER, the Rat King's swap). Notes: docs/notes/champions-combat.md "THE RIDER". */
+        { id: 'rdPounce', name: 'Pounce', tier: 1, families: ['rider'], cost: 25, apCost: 1, spellType: 'anomaly',
+          element: 'nature', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 95, range: 3, chargeToTarget: true,
+          statusEffects: [{ id: 'bleed', duration: 2 }],
+          desc: 'The raptor leaps on a Single Enemy within 3 and rakes it with the big toe claw: WEAK physical damage and Bleed for 2 rounds.' },
+        { id: 'rdTailSweep', name: 'Tail Sweep', tier: 2, families: ['rider'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'anomaly',
+          element: 'nature', type: 'damage', kind: 'aoe', damageType: 'physical', dmg: 85, range: 0, aoeRadius: 1, aoeOriginSelf: true, pushDistance: 1,
+          desc: 'The raptor spins and the long tail clears a circle. Every enemy beside it takes WEAK physical damage and is knocked 1 square back. Cooldown: 2 rounds.' },
+        _mkCharge({ id: 'rdRunDown', name: 'Run Them Down', tier: 3, families: ['rider'], cost: 75, apCost: 1, cooldownRounds: 3, spellType: 'anomaly', element: 'nature',
+          kind: 'dash', range: 4, dmg: 125, dashDamage: 60, statusEffects: [{ id: 'stagger', duration: 1 }],
+          desc: 'Full gallop in a line: MEDIUM physical damage to the enemy at the end of the run and it is Staggered; every enemy run over takes WEAK physical damage. Cooldown: 3 rounds.' }),
+        { id: 'rdPackRoar', name: 'Pack Roar', tier: 4, families: ['rider'], cost: 100, apCost: 1, cooldownRounds: 4, spellType: 'anomaly',
+          element: 'sonic', type: 'damage', kind: 'aoe', damageType: 'physical', dmg: 120, range: 0, aoeRadius: 2, aoeOriginSelf: true,
+          statusEffects: [{ id: 'feared', duration: 1 }],
+          desc: 'The raptor throws its head back and screams for the pack. Every enemy within 2 takes MEDIUM physical damage and is Feared for 1 round. Cooldown: 4 rounds.' },
+    ],
+    'mammoth': [
+        /* THE MAMMOTH (2026-11-30 HYPERBOLEA'S BEASTS; mondo's pick 5, the red-coated tribe's war mammoth; the kit is Claude's first pass). A wall
+           of wool that nothing pushes (6,000 kg: colossal, battle.js getUnitPushDistance). THICK WOOL (passive mmThickWool): 20% less
+           physical damage (battle.js _mmWoolMult). One square for now; the four-square body is its own engine job. Notes:
+           docs/notes/champions-combat.md "THE MAMMOTH". */
+        { id: 'mmTuskToss', name: 'Tusk Toss', tier: 1, families: ['mammoth'], cost: 25, apCost: 1, spellType: 'anomaly',
+          element: 'physical', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 100, range: 1, pushDistance: 2,
+          desc: 'Head down, tusks under, and up. An adjacent enemy takes WEAK physical damage and is thrown 2 squares back.' },
+        _mkCharge({ id: 'mmStampede', name: 'Stampede', tier: 2, families: ['mammoth'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'anomaly', element: 'physical',
+          kind: 'dash', range: 4, dmg: 110, dashDamage: 70,
+          desc: 'Six tonnes in a straight line. Charges up to 4 squares: MEDIUM physical damage to the enemy at the end, WEAK physical damage to every enemy in the way. Cooldown: 2 rounds.' }),
+        { id: 'mmTrumpet', name: 'Trumpet', tier: 3, families: ['mammoth'], cost: 75, apCost: 1, cooldownRounds: 3, spellType: 'anomaly',
+          element: 'sonic', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 80, range: 0, aoeRadius: 2, aoeOriginSelf: true, pushDistance: 1,
+          statusEffects: [{ id: 'feared', duration: 1 }],
+          desc: 'The trunk goes up and the whole valley hears it. Every enemy within 2 takes WEAK magic damage, is pushed 1 square back and is Feared for 1 round. Cooldown: 3 rounds.' },
+        { id: 'mmQuake', name: 'Ice Age Stomp', tier: 4, families: ['mammoth'], cost: 100, apCost: 1, cooldownRounds: 4, spellType: 'anomaly',
+          element: 'ice', type: 'damage', kind: 'aoe', damageType: 'physical', dmg: 150, range: 2, aoeRadius: 1,
+          statusEffects: [{ id: 'slow', duration: 2 }],
+          desc: 'Both front feet come down at once and the ground cracks white. HEAVY physical damage to All Enemies in a 3x3 within 2, and they are Slowed for 2 rounds. Cooldown: 4 rounds.' },
+    ],
+    'beast tamer': [
+        /* THE BEAST TAMER (2026-11-30 HYPERBOLEA'S BEASTS; mondo's pick 7, the jungle woman with the leopard; the kit is Claude's first pass). She
+           calls the animals the game already has (the lion, the wolves, the elephant; own summons are immune to her own spells) and
+           sets them on one target. RAISED BY BEASTS (passive btBeasts): her beasts bite 20% harder and take one more hit to put
+           down (battle.js summonUnit). Sic 'Em: every beast of hers within 6 of the target bites it at once (battle.js
+           _btSicEm). Notes: docs/notes/champions-combat.md "THE BEAST TAMER". */
+        { id: 'btCallLion', name: 'Call the Lion', tier: 1, families: ['beasttamer'], cost: 30, apCost: 1, spellType: 'human',
+          element: 'nature', type: 'utility', kind: 'summonUnit', range: 1, maxActivePerCaster: 1,
+          summonDef: { key: 'lion', name: 'Lion', move: 4, dmg: 70, hits: 3, hitStatus: { id: 'bleed', duration: 1 } },
+          desc: 'Two fingers in the mouth and the lion comes out of the grass to an adjacent square. At the end of every round it runs 4 squares at the nearest enemy and mauls it (Bleed for 1 round). Three hits to put it down. One at a time.' },
+        { id: 'btSicEm', name: "Sic 'Em", tier: 3, families: ['beasttamer'], cost: 75, apCost: 1, cooldownRounds: 2, spellType: 'human',
+          element: 'nature', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 80, range: 4, btSicEm: 6,
+          statusEffects: [{ id: 'marked', duration: 1, bonusDamage: 25 }],
+          desc: "She points. A Single Enemy within 4 takes WEAK physical damage and is Marked for 1 round, and every beast of hers within 6 of it bites it at once. Cooldown: 2 rounds." },
+    ],
     'hollow': [
         /* THE MASKS (2026-11-23, THE HOLLOW, Horror B; mondo approved the plan 11-23 and named it): a floating controller. Lull
            leaves one of its four sleeping masks on an enemy (Masked, 3 rounds, at most 4 out); Puppet Strings and Wake reach every
@@ -14512,6 +14614,26 @@ const RAT_KING_SPELLS = [
 ];
 for (const sp of RAT_KING_SPELLS) { sp._race = 'rat'; sp._isRaceAbility = true; sp._ratKingRow = true; SPELL_BY_ID[sp.id] = sp; }
 
+/* ══ THE RIDER ON FOOT (2026-11-30 HYPERBOLEA'S BEASTS) ══ The Rider's four once his raptor is dead. Outside RACE_ABILITIES on purpose (the Rat King's
+   pattern): no pool, no kit, no borrow offers them. battle.js _rdDismount puts each into the slot of its mounted row (Pounce → Bolas,
+   Tail Sweep → Quick Step, Run Them Down → Avenge, Pack Roar → Last Stand). Family `rider`. */
+const RIDER_FOOT_SPELLS = [
+    { id: 'rdBolas', name: 'Bolas', tier: 1, families: ['rider'], cost: 25, apCost: 1, spellType: 'human',
+      element: 'physical', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 70, range: 4,
+      statusEffects: [{ id: 'root', duration: 2 }],
+      desc: 'Three stones on a cord, spun and let go. A Single Enemy within 4 takes WEAK physical damage and is Rooted for 2 rounds.' },
+    { id: 'rdQuickStep', name: 'Quick Step', tier: 2, families: ['rider'], cost: 40, apCost: 1, cooldownRounds: 2, spellType: 'human',
+      type: 'utility', kind: 'escape', range: 0, teleportDistance: 3,
+      desc: 'A rider knows how to fall and get up running. Lands up to 3 squares away. Cooldown: 2 rounds.' },
+    { id: 'rdAvenge', name: 'Avenge', tier: 3, families: ['rider'], cost: 60, apCost: 1, spellType: 'human',
+      element: 'physical', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 130, range: 1, bonusVsStatus: { status: 'marked', mult: 1.5 },
+      desc: 'For the raptor. MEDIUM physical damage to an adjacent enemy; the one who killed his mount (Marked) takes half again as much.' },
+    { id: 'rdLastStand', name: 'Last Stand', tier: 4, families: ['rider'], cost: 80, apCost: 1, cooldownRounds: 4, spellType: 'human',
+      type: 'buff', kind: 'buff', range: 0, statusEffects: [{ id: 'overclock', duration: 2 }, { id: 'indomitable', duration: 1 }],
+      desc: 'Nothing left to lose. Overclocked for 2 rounds (+1 ATK stage, +1 MOV) and Indomitable for 1 round: the next killing blow leaves him on 1 HP. Cooldown: 4 rounds.' },
+];
+for (const sp of RIDER_FOOT_SPELLS) { sp._race = 'rider'; sp._isRaceAbility = true; sp._riderFootRow = true; SPELL_BY_ID[sp.id] = sp; }
+
 /* ══ THE TARGETING RIDERS' example rows (SPELL_LIBRARY_PLAN.md §9 Phase 3, 2026-09-26; the splash one, Impact Round, was
    deleted by the 2026-09-30 spell audit: it IS the shipped Blast upgrade) ═════════════════════
    One row per rider, so the library, the rack's badges, the AI and a live cast each have a shipped row to show.
@@ -16369,6 +16491,21 @@ const STATUS_DEFS = {
         stack: 'replace',
         form: 'car',
         iconSrc: createStatusIconDataUri('🚗', '#1a2a3a', '#d0e8ff', '#5090d0')
+    },
+    /* THE RIDER ON FOOT (2026-11-30 HYPERBOLEA'S BEASTS): his raptor is dead (battle.js _rdDismount); for the rest of the fight he
+       walks, 2 squares slower. Never dispelled, never stolen. */
+    rdOnFoot: {
+        icon: '🦶',
+        glyph: '🦶',
+        short: 'FOT',
+        label: 'On Foot',
+        colorText: 'on foot',
+        kind: 'state',   // neither a buff nor a debuff: no cleanse, steal or dispel touches it
+        category: 'status',
+        stack: 'replace',
+        dispelProof: true,
+        moveDelta: -2,
+        iconSrc: createStatusIconDataUri('🦶', '#2a1a10', '#ffe0c0', '#c8642a')
     },
     mechaForm: {
         icon: '🤖',
@@ -23859,6 +23996,9 @@ const EW_RACE_BIOMES = {
     'tarotdactyl': ['inner_earth', 'ancient'],   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — no home given (asked mondo): the Dinosaur's lands as a stand-in
     'venus': ['tropical', 'divine'],   // 2026-11-30 VENUS + THE EMPEROR — no home given yet (the board: "Aphrodite or Venus may be added later"); the sea and the gods' places are a stand-in
     'emperor': ['ancient', 'stadium'],   // 2026-11-30 VENUS + THE EMPEROR — no home given yet; the Gladiator's places are a stand-in
+    'rider': ['inner_earth', 'forest'],   // 2026-11-30 HYPERBOLEA'S BEASTS: Hyperbolea (the Hollow Earth's sword-and-sorcery land); a stand-in until the district stands
+    'mammoth': ['inner_earth', 'polar'],   // 2026-11-30 HYPERBOLEA'S BEASTS
+    'beast tamer': ['inner_earth', 'tropical'],   // 2026-11-30 HYPERBOLEA'S BEASTS
     'barbarian': ['inner_earth', 'ancient'],   // 2026-11-30 THE BARBARIAN + THE AMAZON — Hyperbolea (Hollow Earth, the land the Flood never reached)
     'amazon': ['inner_earth', 'ancient'],   // 2026-11-30 THE BARBARIAN + THE AMAZON — Hyperbolea
     'witch': ['forest', 'gothic'],   // 2026-11-30 THE WIZARD SPLIT: the Fairy Forest (mondo 11-30)
@@ -24572,6 +24712,9 @@ const RACE_TREE = {
     'interface':     ['ifPlug', 'ifSurge', 'ifBalance', 'ifUpload'],   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit): her own four
     'artist':        ['arSplatter', 'arStillLife', 'arSelfPortrait', 'arMasterpiece'],   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass): his own four
     'tarotdactyl':   ['tdSun', 'tdMoon', 'tdTower', 'tdDeath'],   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass): its own four cards
+    'rider':         ['rdPounce', 'rdTailSweep', 'rdRunDown', 'rdPackRoar'],   // 2026-11-30 HYPERBOLEA'S BEASTS: mounted; on foot the same slots hold RIDER_FOOT_SPELLS
+    'mammoth':       ['mmTuskToss', 'mmStampede', 'mmTrumpet', 'mmQuake'],   // 2026-11-30 HYPERBOLEA'S BEASTS
+    'beast tamer':   ['btCallLion', 'raceWolfPack', 'btSicEm', 'raceElephant'],   // 2026-11-30 HYPERBOLEA'S BEASTS: her lion and Sic 'Em + the handler's wolves and elephant
     'venus':         ['vnKiss', 'vnApple', 'vnFoam', 'vnDesire'],   // 2026-11-30 VENUS + THE EMPEROR: her own four
     'emperor':       ['emThumbsDown', 'emThumbsUp', 'emBread', 'emRome'],   // 2026-11-30 VENUS + THE EMPEROR: his own four
     'barbarian':     ['bbCleave', 'bbLeap', 'bbBloodUp', 'bbWhirlwind'],   // 2026-11-30 THE BARBARIAN + THE AMAZON: his own four
@@ -27030,6 +27173,36 @@ const SPELL_FAMILIES = {
         desc: 'A spear that reaches two squares, a round bronze shield, and ground nobody leaves without paying for it.',
         unique: 'amazon',
         identity: { who: ['Amazon', 'Spear Maiden', 'Daughter of the Steppe'], adj: ['Unbroken', 'Bronze', 'Proud'], look: ['a long bronze spear', 'a round shield', 'a bronze bikini'], vibe: ['holds the line', 'never gives ground'] }
+    },
+    rider: {   // 2026-11-30 HYPERBOLEA'S BEASTS — the Rider's own
+        id: 'rider',
+        name: 'The Rider',
+        glyph: '🦖',
+        color: '#c8642a',
+        kind: 'signature',
+        desc: 'A tribesman of the hollow world on a feathered raptor: the beast leaps, sweeps and screams, and when it falls its rider gets up on foot with a cord of stones and a grudge.',
+        unique: 'rider',
+        identity: { who: ['Rider', 'Raptor Rider', 'Outrider'], adj: ['Feathered', 'Savage', 'Galloping'], look: ['a feathered raptor', 'war paint', 'a bone necklace'], vibe: ['rides it down', 'avenges the mount'] }
+    },
+    mammoth: {   // 2026-11-30 HYPERBOLEA'S BEASTS — the Mammoth's own
+        id: 'mammoth',
+        name: 'The Mammoth',
+        glyph: '🦣',
+        color: '#8a5a3a',
+        kind: 'signature',
+        desc: 'Six tonnes of red wool under a tribe saddle: it tosses with the tusks, tramples in a line and trumpets the field clear, and nothing on the board can push it.',
+        unique: 'mammoth',
+        identity: { who: ['Mammoth', 'War Mammoth', 'Old Tusk'], adj: ['Woolly', 'Thundering', 'Ice-age'], look: ['curved tusks', 'a red woollen coat', 'a tribe saddle'], vibe: ['trumpets', 'tramples'] }
+    },
+    beasttamer: {   // 2026-11-30 HYPERBOLEA'S BEASTS — the Beast Tamer's own
+        id: 'beasttamer',
+        name: 'Beast Tamer',
+        glyph: '🦁',
+        color: '#d8a030',
+        kind: 'signature',
+        desc: 'Raised by the jungle: she whistles up a lion, wolves and an elephant, and when she points at someone every one of them bites at once.',
+        unique: 'beast tamer',
+        identity: { who: ['Beast Tamer', 'Beastmistress', 'Jungle Queen'], adj: ['Wild', 'Leopard-clad', 'Untamed'], look: ['a leopard-skin wrap', 'a bone horn', 'a lion at her side'], vibe: ['sics them', 'whistles them in'] }
     },
     thepact: {   // 2026-11-30 THE WIZARD SPLIT — the Witch's + the Warlock's own
         id: 'thepact',
@@ -29646,6 +29819,9 @@ const RACE_FAMILIES = {
     'tarotdactyl': ['tarotdactyl', 'fortunetelling', 'astral', 'wind'],   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass)
     'venus': ['venus', 'seduction', 'water', 'healingmagic'],   // 2026-11-30 VENUS + THE EMPEROR
     'emperor': ['emperor', 'gladiatorial', 'royalty', 'fire'],   // 2026-11-30 VENUS + THE EMPEROR
+    'rider': ['rider', 'apexpredator', 'horsebackriding', 'huntingskills'],   // 2026-11-30 HYPERBOLEA'S BEASTS
+    'mammoth': ['mammoth', 'titan', 'ice', 'beastabilities'],   // 2026-11-30 HYPERBOLEA'S BEASTS
+    'beast tamer': ['beasttamer', 'animalhandling', 'huntingskills', 'beastabilities'],   // 2026-11-30 HYPERBOLEA'S BEASTS
     'barbarian': ['barbarian', 'weaponstraining', 'humangrit', 'swordsmanship'],   // 2026-11-30 THE BARBARIAN + THE AMAZON
     'amazon': ['amazon', 'weaponstraining', 'humangrit', 'gladiatorial'],   // 2026-11-30 THE BARBARIAN + THE AMAZON
     'sophia': ['sophia', 'healingmagic', 'angelic', 'astral'],   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
@@ -30337,6 +30513,9 @@ const CAMPAIGN_RACE_PRICES = {
   'interface': 500,   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
   'artist': 400,   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass)
   'tarotdactyl': 400,   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass)
+  'rider': 450,   // 2026-11-30 HYPERBOLEA'S BEASTS
+  'mammoth': 500,   // 2026-11-30 HYPERBOLEA'S BEASTS
+  'beast tamer': 450,   // 2026-11-30 HYPERBOLEA'S BEASTS
   'venus': 500,   // 2026-11-30 VENUS + THE EMPEROR
   'emperor': 450,   // 2026-11-30 VENUS + THE EMPEROR
   'barbarian': 400,   // 2026-11-30 THE BARBARIAN + THE AMAZON

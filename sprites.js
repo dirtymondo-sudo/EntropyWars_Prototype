@@ -645,6 +645,9 @@ const RACE_SPRITE_GENDERS = {
   'streamer': 'both',   // 2026-11-18 THE STREAMER + E-GIRL (one race: the Streamer is the male, the E-Girl the female)
   'weatherman': 'both',   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR (one race: the Weatherman is the male, the News Anchor the female)
   'centaur': 'both',   // 2026-11-24 THE CENTAUR: a male (chestnut) and a female (dapple grey), one race
+  'rider': 'both',   // 2026-11-30 HYPERBOLEA'S BEASTS: the tribe's man and woman on their raptors
+  'mammoth': 'male',   // 2026-11-30 HYPERBOLEA'S BEASTS (one body; the model def sits under male)
+  'beast tamer': 'female',   // 2026-11-30 HYPERBOLEA'S BEASTS
   'cheerleader': 'female',   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD
   'monster truck': 'male',   // 2026-11-27 THE NEW CHARACTERS (one truck; the model def sits under male)
   'janus': 'male',   // 2026-11-28 THE GOD OF DOORS (one god; the model def sits under male)
@@ -850,6 +853,9 @@ const _CHARACTER_SPRITES = {
   'butterfly girl': `${_S}/Races/butterfly_girl/female/butterfly_girl_px.png`,   // 2026-11-23 THE COMING RACES 2 — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept)
   'weatherman': `${_S}/Races/weatherman/male/weatherman_px.png`,   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR — 128x128 pixel sprite (Sprite AI restyle of his Meshy concept)
   'centaur': `${_S}/Races/centaur/male/centaur_m_px.png`,   // 2026-11-24 THE CENTAUR — 128x128 pixel sprite (Sprite AI restyle of his built model)
+  'rider': 'https://cdn.entropywars.net/Assets/characters/races/rider/male/rider_m_px.png',   // 2026-11-30 HYPERBOLEA'S BEASTS — 128x128 pixel sprite (Sprite AI restyle of his mounted model's render)
+  'mammoth': 'https://cdn.entropywars.net/Assets/characters/races/mammoth/male/mammoth_px.png',   // 2026-11-30 HYPERBOLEA'S BEASTS
+  'beast tamer': 'https://cdn.entropywars.net/Assets/characters/races/beasttamer/female/beast_tamer_px.png',   // 2026-11-30 HYPERBOLEA'S BEASTS
   'cheerleader': `${_S}/Races/cheerleader/female/cheerleader_px.png`,   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD — 128x128 pixel sprite (Sprite AI restyle of her Meshy concept)
   'monster truck': `${_S}/Races/monster_truck/male/monster_truck_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)
   'janus': `${_S}/Races/janus/male/janus_px.png`,   // 2026-11-28 THE GOD OF DOORS — 128x128 sprite (a render of his model)
@@ -1015,6 +1021,8 @@ const _NEW_FEMALE_SPRITES = {
   'streamer': `${_S}/Races/streamer/female/egirl_f_px.png`,   // 2026-11-19 — 128x128 pixel sprite (Sprite AI restyle of the E-Girl's 3D model's front render)
   'weatherman': `${_S}/Races/weatherman/female/news_anchor_px.png`,   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR — the News Anchor (Sprite AI restyle of her Meshy concept)
   'centaur': `${_S}/Races/centaur/female/centaur_f_px.png`,   // 2026-11-24 THE CENTAUR — the female (Sprite AI restyle of her built model)
+  'rider': 'https://cdn.entropywars.net/Assets/characters/races/rider/female/rider_f_px.png',   // 2026-11-30 HYPERBOLEA'S BEASTS — the woman on her raptor
+  'beast tamer': 'https://cdn.entropywars.net/Assets/characters/races/beasttamer/female/beast_tamer_px.png',   // 2026-11-30 HYPERBOLEA'S BEASTS
   'cheerleader': `${_S}/Races/cheerleader/female/cheerleader_px.png`,   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD
   'princess': `${_S}/Races/princess/female/princess_px.png`,   // 2026-11-24 THE PRINCESS
   'vtuber': `${_S}/Races/vtuber/female/vtuber_f_px.png`,   // 2026-11-19 — 128x128 pixel sprite (Sprite AI restyle of her full Meshy 3D model's front render)
@@ -1028,6 +1036,8 @@ const _NEW_MALE_SPRITES = {
   'skinwalker': 'https://cdn.entropywars.net/Assets/characters/races/skinwalker/male/skinwalker_px.png',   // 2026-11-24 its new model, not a werewolf
   'weatherman': `${_S}/Races/weatherman/male/weatherman_px.png`,   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR
   'centaur': `${_S}/Races/centaur/male/centaur_m_px.png`,   // 2026-11-24 THE CENTAUR
+  'rider': 'https://cdn.entropywars.net/Assets/characters/races/rider/male/rider_m_px.png',   // 2026-11-30 HYPERBOLEA'S BEASTS
+  'mammoth': 'https://cdn.entropywars.net/Assets/characters/races/mammoth/male/mammoth_px.png',   // 2026-11-30 HYPERBOLEA'S BEASTS
   'point guard': `${_S}/Races/point_guard/male/point_guard_px.png`,   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD
   'music producer': `${_S}/Races/music_producer/male/music_producer_px.png`,   // 2026-11-24 THE MUSIC PRODUCER
   'streamer': `${_S}/Races/streamer/male/streamer_m_px.png`,   // 2026-11-19 — 128x128 pixel sprite (Sprite AI restyle of his 3D model's front render)
@@ -3224,6 +3234,29 @@ const RACE_MODELS_3D = {
       model: 'https://cdn.entropywars.net/Assets/characters/races/centaur/female/centaur_f_v3.glb',
       procRig: 'centaur', heightRatio: 1.5, yawOffset: 0, basicAttackKind: 'arrow',
     }),
+  },
+  /* 🦖🦣🦁 HYPERBOLEA'S BEASTS (2026-11-30 HYPERBOLEA'S BEASTS, thread "Build Hyperbolea's beast units"; mondo's picks 1, 3, 5, 7 of the concepts). Meshy
+     image-to-3d (+ Meshy's rig for the people). THE RIDER: a Meshy rigged rider seated on the Meshy raptor in ONE skeleton (the
+     rider's Hips under the raptor's back bone), bones and clips (Idle, Trot, Gallop, Bite, Roar, Hit, Death) made by bake-rider.py;
+     procRig 'riderMount' plays the file's own clips. When the raptor falls (battle.js _rdDismount: appearance.form 'foot') he wears
+     RIDER_FOOT_3D below, the Meshy rigged rider alone on the shared library. THE MAMMOTH: the Meshy mammoth weighted onto the
+     elephant's bones with its own Idle / Walk / Run / Toss / Trumpet / Hit / Death (bake-mammoth.py); procRig 'mammothBody'. THE
+     BEAST TAMER: a Meshy rigged woman on the shared library; her beasts are the animals the game already has. Sources: project
+     files hyperbolea-beasts/models. */
+  'rider': {
+    male: { model: 'https://cdn.entropywars.net/Assets/characters/races/rider/male/rider_m_mounted.glb', clips: {}, procRig: 'riderMount', heightRatio: 1.3, yawOffset: 0, basicAttackKind: 'claw',
+      moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1 },
+    female: { model: 'https://cdn.entropywars.net/Assets/characters/races/rider/female/rider_f_mounted.glb', clips: {}, procRig: 'riderMount', heightRatio: 1.25, yawOffset: 0, basicAttackKind: 'claw',
+      moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1 },
+  },
+  'mammoth': {
+    male: { model: 'https://cdn.entropywars.net/Assets/characters/races/mammoth/male/mammoth.glb', clips: {}, procRig: 'mammothBody', heightRatio: 1.9, yawOffset: 0, basicAttackKind: 'claw',
+      moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1 },
+  },
+  'beast tamer': {
+    female: _mkUAL('beasttamer/female', 'beast_tamer', {
+      model: 'https://cdn.entropywars.net/Assets/characters/races/beasttamer/female/Meshy_AI_beast_tamer_Running.glb',
+      heightRatio: 0.96, basicAttackKind: 'punch' }),
   },
   'cheerleader': {   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD: Meshy image-to-3d + rigging from mondo's pick (Cheerleader A with the DCU letters); sources: project files
                      // unit-concepts-20261124b/models/cheerleader_f*. Nothing held: her basic attack is a high kick.
@@ -7631,6 +7664,13 @@ const RAT_KING_3D = _mkUAL('rat/king', 'rat_king', {
   heightRatio: 0.9, basicAttackKind: 'claw', transformFx: true,
 });
 if (typeof window !== 'undefined') { window.BEAR_POLAR_3D = BEAR_POLAR_3D; window.RAT_KING_3D = RAT_KING_3D; }
+/* 🦖 THE RIDER ON FOOT (2026-11-30 HYPERBOLEA'S BEASTS): his raptor is dead (battle.js _rdDismount sets appearance.form 'foot'); the Meshy rigged rider
+   alone, on the shared library. three-renderer.js _computeUnitStructuralSerial hashes the form, so the swap lands at once. */
+const RIDER_FOOT_3D = {
+  male: _mkUAL('rider/male', 'rider_m', { model: 'https://cdn.entropywars.net/Assets/characters/races/rider/male/Meshy_AI_rider_m_Running.glb', heightRatio: 1.0, basicAttackKind: 'punch', transformFx: true }),
+  female: _mkUAL('rider/female', 'rider_f', { model: 'https://cdn.entropywars.net/Assets/characters/races/rider/female/Meshy_AI_rider_f_Running.glb', heightRatio: 0.95, basicAttackKind: 'punch', transformFx: true }),
+};
+if (typeof window !== 'undefined') window.RIDER_FOOT_3D = RIDER_FOOT_3D;
 const _castUnitDefs = {};
 function getRace3DModel(race, gender, appearance) {
   if (typeof window !== 'undefined' && window.EW_DISABLE_3D_UNITS) return null;
@@ -7654,6 +7694,7 @@ function getRace3DModel(race, gender, appearance) {
   if (race === 'ice queen' && ewSuperOnBoard()) return ICE_QUEEN_SUPER_3D;
   if (appearance && appearance.form === 'polar' && race === 'bear') return BEAR_POLAR_3D;   // THE BEAR'S POLAR LOOK (2026-11-23)
   if (appearance && appearance.form === 'king' && race === 'rat') return RAT_KING_3D;   // THE RAT KING (2026-11-23)
+  if (appearance && appearance.form === 'foot' && race === 'rider') return RIDER_FOOT_3D[gender === 'female' ? 'female' : 'male'];   // 🦖 THE RIDER ON FOOT (2026-11-30)
   const custom = getCharacterAppearanceModel(race, gender, appearance);
   if (custom) return custom;
   // Werewolf transformation: a human (Homosapien Freelancer male) by day,
@@ -8264,6 +8305,9 @@ const RACE_SPRITES = {
   'butterfly girl': `${_S}/Races/butterfly_girl/female/butterfly_girl_px.png`,   // 2026-11-23 THE COMING RACES 2 — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept)
   'weatherman': `${_S}/Races/weatherman/male/weatherman_px.png`,   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR — 128x128 pixel sprite (Sprite AI restyle of his Meshy concept)
   'centaur': `${_S}/Races/centaur/male/centaur_m_px.png`,   // 2026-11-24 THE CENTAUR
+  'rider': 'https://cdn.entropywars.net/Assets/characters/races/rider/male/rider_m_px.png',   // 2026-11-30 HYPERBOLEA'S BEASTS
+  'mammoth': 'https://cdn.entropywars.net/Assets/characters/races/mammoth/male/mammoth_px.png',   // 2026-11-30 HYPERBOLEA'S BEASTS
+  'beast tamer': 'https://cdn.entropywars.net/Assets/characters/races/beasttamer/female/beast_tamer_px.png',   // 2026-11-30 HYPERBOLEA'S BEASTS
   'cheerleader': `${_S}/Races/cheerleader/female/cheerleader_px.png`,   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD — 128x128 pixel sprite (Sprite AI restyle of her Meshy concept)
   'monster truck': `${_S}/Races/monster_truck/male/monster_truck_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)
   'janus': `${_S}/Races/janus/male/janus_px.png`,   // 2026-11-28 THE GOD OF DOORS — 128x128 sprite (a render of his model)

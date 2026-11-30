@@ -7277,6 +7277,7 @@ const ThreeRenderer = (function () {
         drone: { key: 'bumblebee', len: 0.8, fly: 0.6 },
         crow: { key: 'crow', len: 0.45, fly: 0.7 },   // 📜 THE WIZARD SPLIT (2026-11-30): the Witch's Familiar, the crow animal file
         rat: { key: 'rat', len: 0.42 },   // 👑 THE RAT KING (2026-11-23): Mischief of Rats' sewer rats, a big city rat   // THE INSECTS (2026-10-27): the bee queen's Brood drone is mondo's bumblebee, a big one, buzzing over its tile
+        lion: { key: 'lion', len: 1.0 },   // 🦁 HYPERBOLEA'S BEASTS (2026-11-30): the Beast Tamer's Call the Lion, the animals' lion file
         creation: { cast: 'frankenstein' }   // FRANKENSTEIN (2026-10-28): a cast rig, not an animal file (_castCreatureBuild), its def's heightRatio tall
     };
     var _summonSeen = {};   // turret id → { x, z, fa, hp } as last built: a moved summon runs the gap, a hurt one flinches
@@ -16399,6 +16400,7 @@ const ThreeRenderer = (function () {
             if (u.race === 'werewolf') h = _hashStr(h, (typeof getCurrentCyclePhase === 'function') ? getCurrentCyclePhase() : 'night');
             if (u.race === 'ice queen' && typeof ewSuperOnBoard === 'function' && ewSuperOnBoard()) h = _hashInt(h, 37);   // THE ICE QUEEN'S SUPER FORM
             if (u.race === 'rat' && u.appearance && u.appearance.form === 'king') h = _hashInt(h, 43);   // 👑 THE RAT KING: the crowning swaps the body at once
+            if (u.race === 'rider' && u.appearance && u.appearance.form === 'foot') h = _hashInt(h, 47);   // 🦖 THE RIDER ON FOOT: the raptor falls, the body swaps at once
             if (u.status && u.status.submerged > 0) h = _hashInt(h, 31);   // 🐊 going under / surfacing re-seats the body (_submergedSink)
         }
         h = _hashVal(h, state.selectedUnitId || '');
@@ -18374,6 +18376,20 @@ const ThreeRenderer = (function () {
        with the coal at their tip. The clips (_sfClip) move each pair on its own: the flight pair beats, the face pair opens
        only on its big casts (be not afraid), the tongs thrust on a cast. Units: the core's file (1.9 tall, centred). Display
        only, decided per screen from the synced state, so the online guest plays the same motion. */
+    /* 🦖🦣 HYPERBOLEA'S BEASTS (2026-11-30, thread "Build Hyperbolea's beast units"): the Rider on his raptor and the Mammoth are
+       skinned files with their own clips (repo tools bake-rider.py / bake-mammoth.py), not library bodies: THE PROCEDURAL RIGS' slot
+       wiring plays them straight from the file. A slot with no clip of its own borrows the nearest one (a cast = the roar / the
+       trumpet, a melee = the bite / the toss). Display only. */
+    var HB_RIDER_SLOTS = { idle: 'Idle', walk: 'Trot', run: 'Gallop', runCharge: 'Gallop', attack: 'Bite', castMelee: 'Bite', cast: 'Roar', castMagic: 'Roar',
+        castRanged: 'Roar', castSupport: 'Roar', castUltimate: 'Roar', hit: 'Hit', death: 'Death' };
+    var HB_MAMMOTH_SLOTS = { idle: 'Idle', walk: 'Walk', run: 'Run', runCharge: 'Run', attack: 'Toss', castMelee: 'Toss', cast: 'Trumpet', castMagic: 'Trumpet',
+        castRanged: 'Trumpet', castSupport: 'Trumpet', castUltimate: 'Trumpet', hit: 'Hit', death: 'Death' };
+    function _hbFileClips(anims, slots) {
+        var by = {}, out = {}, n = 0;
+        (anims || []).forEach(function (c) { if (c && c.name) by[c.name] = c; });
+        Object.keys(slots).forEach(function (k) { var c = by[slots[k]]; if (c) { out[k] = c; n++; } });
+        return (n && out.idle) ? out : null;
+    }
     var SF_WING_URL = 'https://cdn.entropywars.net/Assets/characters/races/seraph/male/seraph_wing.glb';
     var SF_TONGS_URL = 'https://cdn.entropywars.net/Assets/characters/races/seraph/male/seraph_tongs.glb';
     var SF_HOVER = 0.35;
@@ -25312,7 +25328,11 @@ const ThreeRenderer = (function () {
         /* 🪐 SATURN (above, _saBuild): the cube's six plates, the disk's four bands, five moons */
         saturnCube: function (root) { return _saBuild(root); },
         /* 🔥 THE SERAPH (below, _sfBuild): the space-age core, six wings (face, flight, feet), the tongs and the coal */
-        seraphBody: function (root, anims, deps) { return _sfBuild(root, deps || []); }
+        seraphBody: function (root, anims, deps) { return _sfBuild(root, deps || []); },
+        /* 🦖🦣 HYPERBOLEA'S BEASTS (2026-11-30): skinned files that carry their OWN clips (bake-rider.py, bake-mammoth.py); the
+           builder only names which clip plays in which slot (_hbFileClips) */
+        riderMount: function (root, anims) { return _hbFileClips(anims, HB_RIDER_SLOTS); },
+        mammothBody: function (root, anims) { return _hbFileClips(anims, HB_MAMMOTH_SLOTS); }
     };
     _PROC_RIGS.seraphBody.deps = [SF_WING_URL, SF_TONGS_URL];
     _PROC_RIGS.interfaceBody.deps = [IF_CUBE_URL];
