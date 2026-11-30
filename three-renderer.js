@@ -87406,6 +87406,10 @@ const ThreeRenderer = (function () {
        = every face blinks red (the police hold the junction). A row's `back` = metres from its middle to the stop line (none = `stopBack`; 2026-11-22, a ramp's foot on a narrow cross road). Cars read `sig.state.ns / .ew` ('g' 'y' 'r' 'f') at their stop lines
        (_hqRouteMarks, _hqTickTraffic). THE BUS STOPS (info.busStops, rows { x, z, name, end, signs: [{ x, z, ns }] }): a bus on a `bus`
        route waits `busWait` s where its route passes a stop; each stop's sign poles are the Bus stop pack's `bus_stop_sign`.
+       THE WIDE JUNCTIONS (2026-11-30, the spread's avenues and the highway's ends): a junction that is not 14 m by 14 m names its poles, `masts`
+       [[dx, dz, arm]] = each pole's foot in metres off the junction's middle and the arm its driver comes in on (each stands on its own ground);
+       `reach` [across x, across z] = how far off the middle a north-south / an east-west route may run and still be this junction's (an avenue's
+       two carriageways); `back` may be [north-south, east-west]. One pass of a route makes one stop line (the first it meets).
        Every junction and stop is one group in the plot chunks' list (not drawn past `farM` or off camera). Off: window.EW_HQ_NO_SIGNALS. */
     var _HQ_SIGNAL = { green: 14, yellow: 3, allRed: 1.5, stopBack: 11.5, footOut: 7.9, farM: 230, carFarM: 210, busWait: 8, jamS: 5,
         foot: [-2.585, 2.065], lensY: [5.71, 5.34, 4.97], lensR: 0.14,
@@ -87429,15 +87433,18 @@ const ThreeRenderer = (function () {
         if (!rows.length || H.signals || (typeof window !== 'undefined' && window.EW_HQ_NO_SIGNALS)) return;
         var U = _hqUnits(), K = _HQ_SIGNAL, disc = new THREE.CircleGeometry(K.lensR * U, 10), sigs = [];
         rows.forEach(function (row, ri) {
-            var gy = hqTerrainHeight(info, row.x, row.z), g = _hqSignalChunk(H, G, row.x, gy, row.z, 13, K.farM);
-            var sig = { x: row.x, z: row.z, back: (row.back != null) ? +row.back : null, flash: !!row.flash, off: (row.off != null) ? +row.off : ri * 9, state: { ns: 'r', ew: 'r' }, mats: { ns: [], ew: [] }, glows: [], last: '' };
+            var own = (Array.isArray(row.masts) && row.masts.length) ? row.masts : null, span = 13;
+            if (own) own.forEach(function (m) { span = Math.max(span, Math.hypot(+m[0], +m[1]) + 6); });
+            var gy = hqTerrainHeight(info, row.x, row.z), g = _hqSignalChunk(H, G, row.x, gy, row.z, span, K.farM);
+            var sig = { x: row.x, z: row.z, back: Array.isArray(row.back) ? [+row.back[0], +row.back[1]] : (row.back != null) ? +row.back : null, reach: Array.isArray(row.reach) ? [+row.reach[0], +row.reach[1]] : null, flash: !!row.flash, off: (row.off != null) ? +row.off : ri * 9, state: { ns: 'r', ew: 'r' }, mats: { ns: [], ew: [] }, glows: [], last: '' };
             ['ns', 'ew'].forEach(function (ax) { for (var c = 0; c < 3; c++) sig.mats[ax].push(_hqSignalMat(K.dark[c])); });
-            String(row.arms || '').split('').forEach(function (a) {
-                var A = K.arm[a]; if (!A) return;
+            (own || String(row.arms || '').split('')).forEach(function (m) {
+                var a = own ? m[2] : m, A = K.arm[a]; if (!A) return;
                 var mast = new THREE.Group(), cs = Math.cos(A.ry), sn = Math.sin(A.ry);
                 /* the pole's foot on the kerb corner: the group's middle = that corner less the turned foot offset */
                 var fx = K.foot[0] * cs + K.foot[1] * sn, fz = -K.foot[0] * sn + K.foot[1] * cs;
-                mast.position.set((A.cx * K.footOut - fx) * U, 0, (A.cz * K.footOut - fz) * U); mast.rotation.y = A.ry;
+                var px = own ? +m[0] : A.cx * K.footOut, pz = own ? +m[1] : A.cz * K.footOut, py = own ? (hqTerrainHeight(info, row.x + px, row.z + pz) - gy) : 0;
+                mast.position.set((px - fx) * U, (isFinite(py) ? py : 0) * U, (pz - fz) * U); mast.rotation.y = A.ry;
                 var inst = (typeof _hqCatGlb === 'function') ? _hqCatGlb('street_signal', U, {}) : null; if (inst) mast.add(inst);
                 var cross = (A.axis === 'ns') ? 'ew' : 'ns';
                 K.faces.forEach(function (f) {
@@ -87514,7 +87521,25 @@ const ThreeRenderer = (function () {
         var axisAt = function (s) { var i = 0; while (i + 2 < cum.length && cum[i + 1] <= s) i++; return Math.abs(pts[i + 1][0] - pts[i][0]) > Math.abs(pts[i + 1][1] - pts[i][1]) ? 'ew' : 'ns'; };
         if (sigs && sigs.length) {
             var st = [];
-            sigs.forEach(function (sg) { hits(sg.x, sg.z, 2).forEach(function (sc) { var s = sc - (sg.back != null ? sg.back : K.stopBack); if (s < 0) { if (!loop) return; s += L; } st.push({ s: s, sig: sg, axis: axisAt(s) }); }); });
+            sigs.forEach(function (sg) {
+                if (!sg.reach) { hits(sg.x, sg.z, 2).forEach(function (sc) { var s = sc - (sg.back != null ? (Array.isArray(sg.back) ? sg.back[0] : sg.back) : K.stopBack); if (s < 0) { if (!loop) return; s += L; } st.push({ s: s, sig: sg, axis: axisAt(s) }); }); return; }
+                /* a wide junction: a leg is its own when it runs past the middle within `reach` (north-south legs across x, east-west legs across z) */
+                var mine = [];
+                for (var i = 0; i + 1 < pts.length; i++) {
+                    var ax = pts[i][0], az = pts[i][1], bx = pts[i + 1][0], bz = pts[i + 1][1], sl = cum[i + 1] - cum[i]; if (sl < 1e-6) continue;
+                    var t = ((sg.x - ax) * (bx - ax) + (sg.z - az) * (bz - az)) / (sl * sl); if (t < -1e-4 || t > 1 + 1e-4) continue;
+                    t = Math.max(0, Math.min(1, t));
+                    var ns = Math.abs(bz - az) >= Math.abs(bx - ax);
+                    if (Math.hypot(ax + (bx - ax) * t - sg.x, az + (bz - az) * t - sg.z) > sg.reach[ns ? 0 : 1]) continue;
+                    var bk = Array.isArray(sg.back) ? sg.back[ns ? 0 : 1] : (sg.back != null ? sg.back : K.stopBack), s = cum[i] + t * sl - bk;
+                    if (s < 0) { if (!loop) continue; s += L; }
+                    mine.push(s);
+                }
+                mine.sort(function (a, b) { return a - b; });
+                var keep = []; mine.forEach(function (s) { if (!keep.length || s - keep[keep.length - 1] > 30) keep.push(s); });
+                if (loop && keep.length > 1 && (keep[0] + L - keep[keep.length - 1]) <= 30) keep.shift();   // (round the loop's joint: the later one is the first met)
+                keep.forEach(function (s) { st.push({ s: s, sig: sg, axis: axisAt(s) }); });
+            });
             if (st.length) out.stops = st;
         }
         if (busStops && busStops.length) {
