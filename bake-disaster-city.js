@@ -776,7 +776,12 @@ BUS_LINE.forEach(id => {
 });
 { const ex = r3(-HALF + (BUS_END.x + 0.5) * PL - BUS_END.back), ez = r3(-HALF + (BUS_END.y + 0.5) * PL), cx = cellOf(ex), cy = cellOf(ez) - 3, signs = [];
   if (isKerb(cx, cy, [0, 1])) signs.push({ x: r3(gc(cx)), z: r3(gc(cy) + 0.36 * C), ns: false }); else console.warn('no kerb for the end stop sign');
-  busStops.push({ x: ex, z: ez, name: 'BAYSIDE GATE', end: true, signs }); }
+  /* THE BUS LINES (2026-11-30, mondo: "make an actual bus route that the busses take"): the gate is no longer line 2's end (the line runs on
+     up the Entertainment avenue). Its one sign stands on the north kerb, so it is the WESTBOUND stop only (`way` = the heading it serves;
+     Hero Plaza, 48 m west, serves both ways). */
+  busStops.push({ x: ex, z: ez, name: 'BAYSIDE GATE', way: [-1, 0], signs }); }
+/* a line's last stop is called at once a lap (`end`: the bus turns round just past it and would stand at it twice within a minute) */
+['CIVIC CENTER', 'SPORTS + CULTURE', 'ENTERTAINMENT'].forEach(n => { const b = busStops.find(q => q.name === n); if (b) b.end = true; else console.warn('no bus stop named', n); });
 count.busStops = busStops.length;
 for (let cy = 0; cy < 144; cy++) for (let cx = 0; cx < 144; cx++) {
     if (cellAt(cx, cy) !== 'P') continue;
@@ -886,9 +891,17 @@ const TRAFFIC = [
        Canyon Road, row -24 = its top; districts/N.js `streets`), and back down to the highway's gate. Three cars now, one a taxi. */
     { pts: back([L(90, -24), L(90, -3), L(102, -3), L(102, 90), L(42, 90)].concat(GYM, [L(42, 138)])), loop: true, n: 3, speed: 4.0, lane: 3.5, kinds: ['cadillac', 'suv', 'taxi'] },   // the letters' slope to the highway's gate
     { pts: back([L(138, 133), L(138, 90), L(6, 90)]), loop: true, n: 2, speed: 3.4, lane: 3.5, kinds: ['truck', 'truck'] },   // the port's trucks, out along the cross street
-    { pts: back(WEST.slice().reverse()), loop: true, n: 1, speed: 3.8, lane: 3.5, kinds: ['citybus'], bus: true },
-    { pts: back([L(6, 90), L(102, 90), L(102, 42), L(138, 42)]), loop: true, n: 1, speed: 3.8, lane: 3.5, kinds: ['citybus'], bus: true },
-    { pts: back([L(138, 42), L(102, 42), L(102, 90), L(6, 90)]), loop: true, n: 1, speed: 3.8, lane: 3.5, kinds: ['citybus'], bus: true },
+    /* THE BUS LINES (2026-11-30, mondo: "the bus ... i should be able to ride it. If there are bus stops in the city then make an actual bus route
+       that the busses take"): two lines, two buses each, one starting from either end (so a stop sees a bus about every two minutes), every
+       one of the eight stops on a line. `line` = the number the bus wears in its prompt and its stop calls (three-renderer.js THE BUS RIDE).
+         LINE 1, the west side: Sports + Culture, Southside, University, Financial, Civic Center (the south street, the west avenue, the
+                 Permit lane, the Financial avenue, the Civic street; it crosses line 2 at the avenue's lights).
+         LINE 2, across town: the campus gate, Hero Plaza, Bayside Gate (westbound), then north up the Entertainment avenue to the
+                 Entertainment stop (was: east along the strip, which has no stop, and the Entertainment stop had no bus). */
+    { pts: back(WEST.slice().reverse()), loop: true, n: 1, speed: 4.6, lane: 3.5, kinds: ['citybus'], bus: true, line: 1 },
+    { pts: back(WEST), loop: true, n: 1, speed: 4.6, lane: 3.5, kinds: ['citybus'], bus: true, line: 1 },
+    { pts: back([L(6, 90), L(102, 90), L(102, 10)]), loop: true, n: 1, speed: 4.6, lane: 3.5, kinds: ['citybus'], bus: true, line: 2 },
+    { pts: back([L(102, 10), L(102, 90), L(6, 90)]), loop: true, n: 1, speed: 4.6, lane: 3.5, kinds: ['citybus'], bus: true, line: 2 },
 ];
 /* THE NARROW LANES (THE ROAD AUDIT, mondo 11-15): the Permit lane and the gym lane are TWO squares wide (7 m), the avenues four. A car keeps
    `lane` (3.5 m) off its route's line, so on those two lanes it drove with its middle on the kerb line, half in the Boxing gym's wall and the

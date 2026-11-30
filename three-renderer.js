@@ -87495,10 +87495,10 @@ const ThreeRenderer = (function () {
         H.busStops = rows;
     }
     /* a route's marks: `stops` = where its line crosses a signal's stop line ({ s, sig, axis }), `halts` = where it passes a bus stop
-       ({ s, name }; an `end` stop only the first time round, after the turn-round). `s` = metres along the route. */
+       ({ s, name }; an `end` stop only the first time round, after the turn-round; a stop with `way: [dx, dz]` only on a leg heading that way). `s` = metres along the route. */
     function _hqRouteMarks(pts, cum, L, loop, sigs, busStops) {
         var out = { stops: null, halts: null }, K = _HQ_SIGNAL;
-        var hits = function (px, pz, reach) {
+        var hits = function (px, pz, reach, way) {
             var r = [];
             for (var i = 0; i + 1 < pts.length; i++) {
                 var ax = pts[i][0], az = pts[i][1], bx = pts[i + 1][0], bz = pts[i + 1][1], sl = cum[i + 1] - cum[i]; if (sl < 1e-6) continue;
@@ -87507,6 +87507,7 @@ const ThreeRenderer = (function () {
                 if (Math.hypot(ax + (bx - ax) * t - px, az + (bz - az) * t - pz) > reach) continue;
                 var s = cum[i] + t * sl;
                 if (r.some(function (e) { var d = Math.abs(e - s); return d < 1 || (loop && Math.abs(d - L) < 1); })) continue;
+                if (way && ((bx - ax) * way[0] + (bz - az) * way[1]) / sl < 0.5) continue;   // THE BUS LINES (2026-11-30): a stop that serves one heading only
                 r.push(s);
             }
             return r;
@@ -87519,7 +87520,7 @@ const ThreeRenderer = (function () {
         }
         if (busStops && busStops.length) {
             var hl = [];
-            busStops.forEach(function (bs) { var hs = hits(bs.x, bs.z, 3).sort(function (a, b) { return a - b; }); if (bs.end) hs = hs.slice(0, 1); hs.forEach(function (s) { hl.push({ s: s, name: bs.name }); }); });
+            busStops.forEach(function (bs) { var hs = hits(bs.x, bs.z, 3, (bs.way && bs.way.length === 2) ? bs.way : null).sort(function (a, b) { return a - b; }); if (bs.end) hs = hs.slice(0, 1); hs.forEach(function (s) { hl.push({ s: s, name: bs.name }); }); });
             if (hl.length) out.halts = hl;
         }
         return out;
@@ -87547,6 +87548,8 @@ const ThreeRenderer = (function () {
                     if (kind === 'citybus') { try { _hqCityBusMarks(g, U); } catch (e) {} }   // THE CITY MARKS: Bus Line 1 wears the city's shield
                     g._ew_hqCar = kind; g._ew_bunOut = true; G.add(g);   // THE MOVERS OUT: a car drives; the shell's recording stays still
                     cars.push({ g: g, route: ri, pts: pts, cum: cum, L: L, loop: !!rt.loop, s: ((c + rng() * 0.6) / n) * L, v: (rt.speed || 7) * (0.9 + rng() * 0.2), v0: (rt.speed || 7), lane: rt.lane || 0, narrow: rt.narrow || null, deck: !!rt.deck, len: len, hitT: 0, stops: marks.stops, halts: marks.halts, lastHalt: -1, dwell: 0 });
+                    /* THE BUS RIDE (2026-11-30): a bus that has stops is boarded at them (H.buses: a list kept here, read by the prompt) */
+                    if (kind === 'citybus' && marks.halts) { var cb = cars[cars.length - 1]; cb.bus = true; cb.id = 'bus:' + ri + ':' + c; cb.line = rt.line | 0; cb.label = rt.line ? 'BUS LINE ' + (rt.line | 0) : 'THE CITY BUS'; cb.held = 0; (H.buses = H.buses || []).push(cb); }
                 }
             });
         } finally { _hzKitTs = prevTs; }
@@ -87634,6 +87637,9 @@ const ThreeRenderer = (function () {
     function _hqTickTraffic(dt) {
         var H = _hq, cars = H && H.traffic; if (!cars || !cars.length || H.paused) return;
         var U = _hqUnits(), info = H.terrain, pl = H.player, R = H.ride;
+        /* THE BUS RIDE: a rider aboard a bus is no walker in the road (no bus waits for him, no car throws him); on foot beside a bus at its stop he holds it */
+        var busV = (H.vehicle && H.vehicle.on && H.vehicle.kind === 'bus') ? H.vehicle : null, walker = busV ? null : pl;
+        if (busV) pl = null;
         if (dt > 0.1) dt = 0.1;
         H.trafficTime = (H.trafficTime || 0) + dt;
         for (var i = 0; i < cars.length; i++) {
@@ -87671,14 +87677,16 @@ const ThreeRenderer = (function () {
             }
             /* THE BUS LINE: a bus pulls up at each of its stops and waits there */
             if (car.halts) {
-                if (car.dwell > 0) { car.dwell -= dt; adv = 0; car.vNow = 0; hold = 0; }
+                if (car.dwell > 0) { car.dwell -= dt; adv = 0; car.vNow = 0; hold = 0;
+                    /* THE BUS RIDE: the doors stay open for somebody walking up (at most `holdS` s over the wait) */
+                    if (car.bus && walker && car.dwell < 1.5 && car.held < _HQ_BUS.holdS && !(H.vehicle && H.vehicle.on) && Math.abs((car.y || 0) - walker.y) < 1.8 && Math.hypot(walker.x - car.x, walker.z - car.z) < _HQ_BUS.holdNear) { car.held += 1.5 - car.dwell; car.dwell = 1.5; } }
                 else for (var hq = 0; hq < car.halts.length; hq++) {
                     if (hq === car.lastHalt) continue;
                     var dH = car.halts[hq].s - car.s; if (car.loop) { if (dH < -car.L / 2) dH += car.L; else if (dH > car.L / 2) dH -= car.L; }
                     if (dH < -0.5 || dH > 16) continue;
                     var roomH = Math.max(0, dH); if (car.vNow > roomH * 1.4 + 0.3) car.vNow = roomH * 1.4 + 0.3;
                     adv = Math.min(adv, car.vNow * dt, roomH);
-                    if (dH - adv < 0.3) { car.dwell = _HQ_SIGNAL.busWait; car.lastHalt = hq; }
+                    if (dH - adv < 0.3) { car.dwell = _HQ_SIGNAL.busWait; car.lastHalt = hq; car.held = 0; if (busV && busV.car === car) _hqSeaEmit({ kind: 'busstop', name: car.halts[hq].name, line: car.line }); }
                     break;
                 }
             }
@@ -87719,6 +87727,101 @@ const ThreeRenderer = (function () {
                 _hqRideEmit({ kind: 'carhit', kindOf: car.g._ew_hqCar, v: car.v });
             }
         }
+        if (busV) _hqBusSeat(busV);   // THE BUS RIDE: the rider moves with his bus in the frame it moves
+    }
+    /* ── THE BUS RIDE (2026-11-30, mondo: "the bus in disaster city has an actual interior, so it's door should be able to hop on and i
+       should be able to ride it. If there are bus stops in the city then make an actual bus route that the busses take") ──
+       A `citybus` on a `bus` route (H.buses, kept by _hqBuildTraffic) is BOARDED where it stands still: at one of its stops (it waits
+       `busWait` s, and up to `holdS` s more for somebody within `holdNear` m walking up) or at a red light. The prompt is the helm's own
+       (`kind: 'vehicle'`, verb BOARD) and shows on the bus's DOOR side (its right, the kerb's), sub line = the stop it stands at or the
+       next one. Aboard, the rider is `H.vehicle` of kind 'bus' (so every rule that asks "aboard?" already holds: no walk, no board, no
+       door gun, no climb): he STANDS inside, by the front door (`spot` = metres ahead of the bus's middle, to its right, over the road:
+       MEASURED off the file, floor 0.71 m up, the aisle z -0.87..0.22, doors on -Z at x -3.78 and +2.21, nose at -X), drawn (the bus has
+       an inside), carried by `_hqBusSeat` in the frame the bus moves; the eye sits `camDist` m behind him INSIDE the bus and turns with
+       it. The bus drives its line as ever (lights, queues, every stop); each stop's name is called (onSea `busstop`). E gets off at any
+       time: onto the pavement by the front door, else the road by a door, else the other side (the first spot that is ground at the
+       bus's level and clear of every blocker). Viewer-local like every vehicle: nothing on `state`, nothing relayed (RULE #2). No
+       whole-room read anywhere (RULE #1e): the prompt loops H.buses (3 or 4 rows). */
+    var _HQ_BUS = { slow: 0.6, reach: 2.4, hw: 1.3, holdS: 16, holdNear: 10, spot: [2.9, 0.3, 0.71], camDist: 2.6, camPitch: -0.1, doors: [3.78, -2.21], out: [3.0, 1.15] };
+    function _hqBusFind(id) { var B = (_hq && _hq.buses) || []; for (var i = 0; i < B.length; i++) if (B[i].id === id) return B[i]; return null; }
+    /* the stop a bus stands at (waiting there), else the next one on its line */
+    function _hqBusStopOf(car) {
+        if (!car || !car.halts || !car.halts.length) return { name: '', at: false };
+        if (car.dwell > 0 && car.lastHalt >= 0 && car.halts[car.lastHalt]) return { name: car.halts[car.lastHalt].name, at: true };
+        var best = null, bd = Infinity;
+        for (var i = 0; i < car.halts.length; i++) { var d = car.halts[i].s - car.s; if (car.loop) d = ((d % car.L) + car.L) % car.L; else if (d < 0) continue; if (i === car.lastHalt && d < 2) continue; if (d < bd) { bd = d; best = car.halts[i]; } }
+        return { name: best ? best.name : '', at: false };
+    }
+    /* the prompt's bus: the nearest one standing still whose door side the walker is at */
+    function _hqBusTarget(pl) {
+        var B = _hq.buses, K = _HQ_BUS, best = null, bd = 1e9; if (!B || !B.length) return null;
+        for (var i = 0; i < B.length; i++) {
+            var c = B[i]; if (c.x == null || (c.vNow || 0) > K.slow || Math.abs((c.y || 0) - pl.y) > 1.6) continue;
+            var rx = pl.x - c.x, rz = pl.z - c.z, al = rx * c.dx + rz * c.dz, ac = -rx * c.dz + rz * c.dx;   // ahead of its middle, to its right
+            if (Math.abs(al) > c.len / 2 + 0.6 || ac < K.hw - 0.5 || ac > K.hw + K.reach) continue;
+            if (ac < bd) { bd = ac; best = c; }
+        }
+        if (!best) return null;
+        var st = _hqBusStopOf(best);
+        return { d: Math.max(0, bd - K.hw), t: { kind: 'vehicle', id: best.id, label: best.label, sub: st.name ? (st.at ? st.name : 'NEXT STOP · ' + st.name) : '', verb: 'BOARD', vehicle: 'bus' } };
+    }
+    function _hqBusSeat(V) {
+        var H = _hq, pl = H && H.player, car = V && V.car, K = _HQ_BUS; if (!pl || !car || car.x == null) return;
+        var U = _hqUnits(), yaw = Math.atan2(car.dx, car.dz), dl = yaw - V.yaw;
+        while (dl > Math.PI) dl -= 2 * Math.PI; while (dl < -Math.PI) dl += 2 * Math.PI;
+        if (dl) { V.yaw = yaw; if (H.cam) H.cam.yaw -= dl; }
+        var slope = (car.g && car.g.rotation.x) ? -Math.tan(car.g.rotation.x) : 0, lift = ((typeof _VEHICLE_KIT !== 'undefined' && _VEHICLE_KIT.citybus) ? _VEHICLE_KIT.citybus.lift : 0) || 0;
+        V.x = car.x; V.z = car.z; V.y = car.y || 0; V.v = car.vNow || 0;
+        pl.x = car.x + car.dx * K.spot[0] - car.dz * K.spot[1]; pl.z = car.z + car.dz * K.spot[0] + car.dx * K.spot[1];
+        pl.y = V.y + K.spot[2] + lift + slope * K.spot[0];
+        pl.visY = pl.y; pl.yaw = pl.targetYaw = yaw; pl.moving = false; pl.running = false; pl.air = false; pl.vy = 0; pl.jumpT = -1; pl.mvx = 0; pl.mvz = 0;
+        pl.velX = car.dx * V.v; pl.velZ = car.dz * V.v; pl.velY = 0;
+        if (pl.entry && pl.entry.group) pl.entry.group.position.set(pl.x * U, pl.visY * U, pl.z * U);
+        H.dirty = true;
+    }
+    function _hqBusBoard(id) {
+        var H = _hq, pl = H && H.player, car = _hqBusFind(id), K = _HQ_BUS; if (!pl || !car || car.x == null) return false;
+        if (H.ride && H.ride.on) _hqRideToggle(false, true);
+        if (H.portal && H.portal.drawn) { try { _hqPortalDraw(false); } catch (e) {} }
+        pl.swim = false; pl.dive = false; pl.air = false; pl.vy = 0; pl.jumpT = -1; pl.mvx = 0; pl.mvz = 0; pl.svx = pl.svy = pl.svz = 0;
+        var yaw = Math.atan2(car.dx, car.dz);
+        H.vehicle = { on: true, kind: 'bus', rec: { id: car.id, kind: 'bus', label: car.label, x: car.x, z: car.z, y: car.y || 0, yaw: yaw }, car: car, x: car.x, z: car.z, y: car.y || 0, yaw: yaw, v: 0, vy: 0, pitch: 0, roll: 0, t: 0, latch: null, thr: 0 };
+        H.cam.distSaved = H.cam.dist; H.cam.dist = K.camDist; H.cam.yaw = Math.PI - yaw;
+        if (H.cam.pitch != null) { H.cam.pitchSaved = H.cam.pitch; H.cam.pitch = K.camPitch; }
+        H.cam.init = false;
+        _hqBusSeat(H.vehicle);
+        var st = _hqBusStopOf(car);
+        _hqSeaEmit({ kind: 'board', vehicle: 'bus', label: car.label, line: car.line, stop: st.at ? st.name : '', next: st.at ? '' : st.name });
+        H.dirty = true;
+        return true;
+    }
+    function _hqBusOff() {
+        var H = _hq, V = H && H.vehicle; if (!V || !V.on || V.kind !== 'bus') return false;
+        var pl = H.player, car = V.car, K = _HQ_BUS, best = null, sea = _hqSea(), RS = _hqSeaRules();
+        var fx = car.dx, fz = car.dz, rx = -car.dz, rz = car.dx, by = V.y;
+        var al = [K.doors[0], K.doors[1], 0.8, K.doors[0] - 1.6, -4.4], spots = [];
+        K.out.forEach(function (o) { al.forEach(function (a) { spots.push([a, K.hw + o]); }); });           // the door side: the pavement, then the road by the doors
+        al.forEach(function (a) { spots.push([a, -(K.hw + K.out[1])]); });                                  // the other side
+        spots.push([car.len / 2 + 1.2, 0], [-(car.len / 2 + 1.2), 0]);                                      // ahead of the nose, behind the tail
+        for (var i = 0; i < spots.length && !best; i++) {
+            var px = car.x + fx * spots[i][0] + rx * spots[i][1], pz = car.z + fz * spots[i][0] + rz * spots[i][1];
+            var fy = _hqSurface(px, pz, by, true); if (fy === null || !isFinite(fy) || Math.abs(fy - by) > 1.0) continue;
+            if (!_hqAirClearOfBlockers(px, pz, fy) || (sea && _hqSeaDepthAt(px, pz) > RS.exitDepth)) continue;
+            best = { x: px, z: pz, y: fy };
+        }
+        if (!best) { var qx = car.x + fx * K.doors[0] + rx * (K.hw + K.out[1]), qz = car.z + fz * K.doors[0] + rz * (K.hw + K.out[1]), qy = _hqSurface(qx, qz, by, true); best = { x: qx, z: qz, y: (qy === null || !isFinite(qy)) ? by : qy }; }
+        V.on = false;
+        H.cam.dist = H.cam.distSaved || 3.6;
+        if (H.cam.pitchSaved != null) { H.cam.pitch = H.cam.pitchSaved; H.cam.pitchSaved = null; }
+        var ox = best.x - car.x, oz = best.z - car.z, oa = ox * fx + oz * fz;
+        pl.x = best.x; pl.z = best.z; pl.y = best.y; pl.visY = pl.y; pl.air = false; pl.vy = 0; pl.velX = pl.velZ = pl.velY = 0;
+        if (Math.hypot(ox - fx * oa, oz - fz * oa) > 0.2) pl.yaw = pl.targetYaw = Math.atan2(ox - fx * oa, oz - fz * oa);   // facing away from the bus
+        if (pl.entry && pl.entry.group) { var U = _hqUnits(); pl.entry.group.visible = true; pl.entry.group.position.set(pl.x * U, pl.y * U, pl.z * U); }
+        H.vehicle = null;
+        H.trafficHitUntil = (H.trafficTime || 0) + 2;   // (stepping down beside it: the bus pulling out does not throw him)
+        _hqSeaEmit({ kind: 'disembark', vehicle: 'bus' });
+        H.dirty = true;
+        return true;
     }
     /* ── THE CIRCUIT ── */
     function _hqBuildRace(room, info, G, TM) {
@@ -97316,6 +97419,7 @@ const ThreeRenderer = (function () {
         var best = null, bestD = 1e9;
         /* THE DEEP (2026-09-18): aboard a vehicle the target IS the vehicle (E disembarks); ashore, a moored one within its boardReach */
         if (_hq.vehicle && _hq.vehicle.on) { var Vr = _hq.vehicle.rec; return (_hq.vehicle.kind === 'car') ? { kind: 'vehicle', id: Vr.id + ':in', label: Vr.label, sub: '', verb: 'GET OUT', aboard: true, vehicle: 'car' }   /* (its own id: the prompt redraws when you get in) */ : { kind: 'vehicle', id: Vr.id + ':in', label: Vr.label, sub: '', verb: 'DISEMBARK', aboard: true, vehicle: _hq.vehicle.kind }; }   /* (':in': the box redraws on boarding, so it hides) */
+        if (_hq.buses) { var bt = _hqBusTarget(pl); if (bt && bt.d < bestD) { bestD = bt.d; best = bt.t; } }   // THE BUS RIDE (2026-11-30): a city bus standing still, from its door side
         (_hq.boats || []).forEach(function (b) {
             var Rb = (_hqSeaRules()[b.kind] || {}), distV = Math.hypot(b.x - pl.x, b.z - pl.z);
             if (b.kind === 'car') {   // THE CAR: how near its SIDE you stand (a bus is 11 m long), not its middle
@@ -101327,6 +101431,8 @@ const ThreeRenderer = (function () {
     /* E on a moored vehicle: aboard. E aboard: off. */
     function _hqBoard(id) {
         var H = _hq; if (!H || !H.player) return false;
+        if (H.vehicle && H.vehicle.on && H.vehicle.kind === 'bus') return _hqBusOff();   // THE BUS RIDE (2026-11-30)
+        if (!(H.vehicle && H.vehicle.on) && id && String(id).indexOf('bus:') === 0) return _hqBusBoard(id);
         if (H.vehicle && H.vehicle.on) { if (H.vehicle.launch || H.vehicle.beam) return false; return (H.vehicle.kind === 'ship' && typeof _ewPlRound === 'function' && _ewPlRound()) ? _hqShipSetDown() : _hqDisembark(); }   // (the flown ship among round worlds sets down on the ball under it, or stays aboard)
         var b = id ? _hqVehicleFind(id) : null; if (!b) return false;
         var pl = H.player;
@@ -101355,6 +101461,7 @@ const ThreeRenderer = (function () {
     }
     function _hqDisembark() {
         var H = _hq, V = H && H.vehicle; if (!V || !V.on) return false;
+        if (V.kind === 'bus') return _hqBusOff();   // THE BUS RIDE (2026-11-30)
         var pl = H.player, sea = _hqSea(), R = _hqSeaRules();
         V.on = false; V.launch = null; V.rec.x = V.x; V.rec.z = V.z; V.rec.y = V.y; V.rec.yaw = V.yaw;
         H.cam.dist = H.cam.distSaved || 3.6;
@@ -101424,6 +101531,7 @@ const ThreeRenderer = (function () {
     function _hqTickVehicle(dt) {
         var H = _hq, V = H.vehicle, pl = H.player, k = H.keys, sea = _hqSea();
         if (!V || !V.on) return;
+        if (V.kind === 'bus') { V.t += dt; if (!H.traffic || !V.car || !V.car.g || !V.car.g.parent) { _hqBusOff(); return; } _hqBusSeat(V); return; }   // THE BUS RIDE (2026-11-30): the bus drives itself; the rider stands in it
         var RS = _hqSeaRules(), R = RS[V.kind] || RS.boat, U = _hqUnits();
         V.t += dt;
         var thr = 0, turn = 0, vert = 0;
@@ -105366,6 +105474,7 @@ const ThreeRenderer = (function () {
                 want = (ch.jumpT >= 0) ? 'jump' : (ch.moving ? (ch.running ? 'run' : 'walk') : 'idle');
                 if (ch.sit) want = (ch.sit.lie && e.actions && e.actions.hqSleep) ? 'hqSleep' : (e.actions && e.actions.hqSit) ? 'hqSit' : 'idle';   // THE PROP PASS 5.2: seated (the library's Sitting_Idle, the skiff's clip)
                 if (H.ride && H.ride.on) { var bph = _hqRideBailPhase(H.ride); want = bph ? (bph === 'fall' ? 'hqFall' : 'hqGetup') : (ch.jumpT >= 0) ? 'jump' : ((e.actions && e.actions.hqRide) ? 'hqRide' : 'idle'); }   // SKATEBOARDING (9.8): the air is the jump clip, everything else on the deck is THE RIDE stance (rev 2: Idle_10, sideways on the deck; rev 7: no push / kick clip at all — the user); a bail = the fall clip then the get-up (rev 3)
+                else if (H.vehicle && H.vehicle.on && H.vehicle.kind === 'bus') want = 'idle';   // THE BUS RIDE (2026-11-30): standing in the bus
                 else if (H.vehicle && H.vehicle.on) want = (H.vehicle.kind === 'sub' || (H.vehicle.kind === 'car' && e.actions && e.actions.hqDrive)) ? 'hqDrive' : 'hqSit';   // THE DEEP (2026-09-18): at the helm — the library's driving loop in the bathyscaphe, the sitting idle in the skiff
                 else if (ch.swim) want = ch.moving ? 'hqSwim' : 'hqSwimIdle';   // THE DEEP: the swimmer — Swim_Fwd_Loop / Swim_Idle_Loop (sprites.js HQ_SWIM_CLIPS)
                 else if (ch.climb) {
@@ -114842,7 +114951,7 @@ const ThreeRenderer = (function () {
            rays, the snow and the bubbles of the part you leave taken down (the new part's sea arms them again below) */
         try { _hqSeaDisarm(H); } catch (e) { console.warn('[HQ stage] the sea look', e); }
         /* the vehicle you steer crosses WITH you: its record leaves the old part's moorings for the new part's */
-        var Vx = (H.vehicle && H.vehicle.on) ? H.vehicle : null;
+        var Vx = (H.vehicle && H.vehicle.on && H.vehicle.kind !== 'bus') ? H.vehicle : null;   // (a bus drives its own line: it is no mooring)
         if (Vx && Q.P.boats) Q.P.boats = Q.P.boats.filter(function (b) { return b !== Vx.rec; });
         /* the new current part: its keys onto the visit's record */
         for (var k2 in Q.P) delete H[k2];
@@ -117558,6 +117667,9 @@ const ThreeRenderer = (function () {
             hqDoors: function () { if (!_hq) return null; var out = _hq.doors.slice(), st = _hq.stage; if (st && st.parts) for (var id in st.parts) { var P = st.parts[id].P; if (P && P.doors) out = out.concat(P.doors); } return out; },   // the door records of the room stood in + the rooms beside it (probes)
             hqInst: function () { return _hqInstStats(_hq); },
             /* THE CITY TRAFFIC (2026-11-13): the lights' colours and every vehicle (a probe reads them: which stand at a red, which bus waits) */
+            /* THE BUS RIDE (2026-11-30): every boardable bus (its line, place, speed, wait, the stop it stands at or its next one); `bus(i, 'board')` puts the walker aboard bus i, `bus(i, 'off')` off, `bus(i, 'stop')` stands it still where it is for 20 s (a probe's picture), `bus(i, 'go')` ends its wait */
+            bus: function (i, act) { var H = _hq; if (!H) return null; var B = H.buses || []; if (i == null) return B.map(function (c) { var st = _hqBusStopOf(c); return { id: c.id, line: c.line, x: Math.round(c.x * 10) / 10, y: Math.round((c.y || 0) * 10) / 10, z: Math.round(c.z * 10) / 10, dx: c.dx, dz: c.dz, v: Math.round((c.vNow || 0) * 10) / 10, dwell: Math.round((c.dwell || 0) * 10) / 10, stop: st.name, at: st.at, stops: (c.halts || []).map(function (h) { return h.name; }) }; });
+                var c = B[i]; if (!c) return null; if (act === 'board') return _hqBusBoard(c.id); if (act === 'off') return _hqBusOff(); if (act === 'stop') { c.dwell = 20; c.vNow = 0; return true; } if (act === 'go') { c.dwell = 0; return true; } return null; },
             traffic: function () { var H = _hq; if (!H) return null; return { signals: (H.signals || []).map(function (g) { return { x: g.x, z: g.z, ns: g.state.ns, ew: g.state.ew }; }), cars: (H.traffic || []).map(function (c) { return { kind: c.g._ew_hqCar, route: c.route, s: Math.round(c.s * 10) / 10, x: Math.round(c.x * 10) / 10, z: Math.round(c.z * 10) / 10, v: Math.round((c.vNow || 0) * 10) / 10, dwell: Math.round((c.dwell || 0) * 10) / 10, drawn: c.g.visible }; }) }; },
             hqText: function () { return _hqTextStats(); },   // R6: the HQ plates on the GPU vs CSS2D
             reflectors: function () { return (_hq && _hq.reflectors || []).map(function (r) { return { kind: r.kind, drawn: r.drawn, gain: r.mats[0] ? r.mats[0].uniforms.uGain.value : null }; }); },   // W4: the mirrored draws
