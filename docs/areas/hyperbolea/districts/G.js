@@ -45,9 +45,9 @@ module.exports = {
             for (const [xx, yy, hh] of [[-0.9, 0.3, 1.2], [-0.75, 0.45, 0.9], [0.95, 0.2, 1.4], [0.8, 0.5, 0.7]]) a.box(xx, yy, 0.22, 0.04, hh, 0.02, null, 0x221c18);   // scratches low on the slab
         });
         { const G2 = g(54, 2); for (const fx of [54.05, 54.5, 54.95]) ctx.at('skull', fx, 2.12, { y: r2(G2 + 5.42), face: 180, noBlock: true });
-          ctx.at('brazier', 54.13, 2.7, { noBlock: true }); ctx.at('brazier', 54.87, 2.7, { noBlock: true });                                 // the only light in the skull
-          ctx.at('cnd_clump_4', 54.32, 2.36, { noLight: true, noBlock: true }); ctx.at('cnd_clump_5', 54.7, 2.34, { noLight: true, noBlock: true }); ctx.at('mh_pottery', 54.5, 2.42, { noBlock: true, face: 0 });
-          ctx.at('skull_pile', 54.5, 2.85, { noBlock: true, face: 200 }); ctx.at('cattle_skull', 54.3, 2.95, { noBlock: true, face: 160 }); }
+          ctx.at('brazier', 54.13, 2.7, { noBlock: true, floor: true }); ctx.at('brazier', 54.87, 2.7, { noBlock: true, floor: true });                                 // the only light in the skull (`floor`: on the ground, not on the unseen wall's top)
+          ctx.at('cnd_clump_4', 54.32, 2.36, { noLight: true, noBlock: true, floor: true }); ctx.at('cnd_clump_5', 54.7, 2.34, { noLight: true, noBlock: true, floor: true }); ctx.at('mh_pottery', 54.5, 2.42, { noBlock: true, floor: true, face: 0 });
+          ctx.at('skull_pile', 54.5, 2.85, { noBlock: true, floor: true, face: 200 }); ctx.at('cattle_skull', 54.3, 2.95, { noBlock: true, floor: true, face: 160 }); }
         /* ── the Skull Temple's yard: skulls on poles either side of the maw, dead trees in its corners ── */
         [[52.6, 6.3], [52.6, 7.6], [56.4, 6.3], [56.4, 7.6], [50.2, 4.2], [58.8, 4.2]].forEach(([fx, fy]) => pole(fx, fy, 3.0));
         { let q = near(49, 3, 1); if (q) ctx.P('burnt_tree', q[0], q[1], { h: 6.5, face: 30 }); q = near(58, 9, 1); if (q) ctx.P('burnt_tree', q[0], q[1], { h: 5.5, face: 200 }); }
