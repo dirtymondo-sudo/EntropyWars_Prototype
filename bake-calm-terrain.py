@@ -1421,6 +1421,21 @@ def bake_spring(seed=641):
         rgb = lerp(rgb, hexc(0xc8a44a), np.clip((2.2 - dd) / 1.0, 0, 1) * 0.8)
     return settle(_blur(rgb, 0.6), 0.85, 0.95)
 
+# ── THE RED STEPPE GRASS (calm_redgrass, 2026-11-30, Hyperbolea's Red Steppe): the calm grass turned rust red under the Inner Sun, dry ochre
+#    tufts through it (the land the Flood never reached; the plan doc mondo OK'd 11-30 names it the one new sheet) ─────────────────────────
+def bake_redgrass(seed=613):
+    base = bake_grass(seed)
+    blades = lum(base); blades = blades / (blades.mean() + 1e-9)
+    drift = np.clip(0.5 + fft_noise(N, 1, 5, seed + 3, 0.7) * 0.9, 0, 1)      # slow patches: wine red to rust
+    rgb = lerp(hexc(0x6e2f2a), hexc(0x7c4428), drift) * blades[..., None]
+    tn = fft_noise(N, 7, 16, seed + 1, 0.4)
+    q0, q1 = np.quantile(tn, [0.82, 0.95]); tuft = np.clip((tn - q0) / (q1 - q0), 0, 1)   # the dry ochre tufts: about 1 in 6, soft
+    tuft *= np.clip(fft_noise(N, 1, 4, seed + 2, 0.6) * 1.5 + 0.7, 0, 1)
+    blades = lum(base); blades = blades / (blades.mean() + 1e-9)
+    rgb = lerp(rgb, hexc(0x8a6a34) * blades[..., None], tuft * 0.3)
+    return np.clip(rgb, 0, 1)
+
+
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else '.'
     only = sys.argv[2].split(',') if len(sys.argv) > 2 else None
@@ -1446,7 +1461,9 @@ def main():
               ('calm_obsidian_2', bake_obsidian_veins), ('calm_patchwork_retro_1', bake_patchwork_retro),
               # THE ROLLOUT batch 4 (2026-11-11): the old voxel boards' last pixel sheets
               ('calm_rubble_1', bake_rubble), ('calm_iceblocks_1', bake_iceblocks), ('calm_copper_1', bake_copper), ('calm_rubber_1', bake_rubber),
-              ('calm_spring_1', bake_spring)]
+              ('calm_spring_1', bake_spring),
+              # HYPERBOLEA (2026-11-30): the Red Steppe's grass
+              ('calm_redgrass_1', bake_redgrass)]
     os.makedirs(out, exist_ok=True)
     sheets = []
     for name, fn in makers:
