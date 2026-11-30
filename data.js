@@ -396,6 +396,8 @@ const FINISHERS = {
     'virus':          { id: 'fin_virus', name: 'Format C:', glyph: '🦠', type: 'anomaly', sig: 'corruptedSave', built: true, tagline: 'ALL DATA ON THIS DRIVE WILL BE LOST', desc: 'A progress bar opens over the victim and fills, file by file, and then there is nothing left to delete.' },   // 2026-11-18 THE VIRUS (mondo approved the kit) (borrows the corruptedSave staging)
     'hollow':         { id: 'fin_hollow', name: 'Lights Out', glyph: '🎭', type: 'anomaly', sig: 'devoured', built: true, tagline: 'SLEEP NOW', desc: 'A sleeping mask settles over the face, the eyes behind it close, and the maw takes what is left of the dream.' },   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) (borrows the devoured staging)
     'interface':      { id: 'fin_interface', name: 'Upload Complete', glyph: '🔌', type: 'tech', sig: 'corruptedSave', built: true, tagline: 'UPLOAD COMPLETE', desc: 'The victim breaks into pixels that run up the wire into the cube. For a moment the cube wears their face. Then it smiles.' },   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) (borrows the corruptedSave staging)
+    'sophia':         { id: 'fin_sophia', name: 'Return to the Pleroma', glyph: '✧', type: 'divine', sig: 'ascensionDay', built: true, tagline: 'THE SPARK GOES HOME', desc: 'The spark of light in the victim remembers where it came from. It rises out of the body and goes home to the Fullness, and the body is left with nobody in it.' },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change) (borrows the ascensionDay staging)
+    'archon':         { id: 'fin_archon', name: 'The Seventh Gate', glyph: '🗝', type: 'divine', sig: 'ascensionDenied', built: true, tagline: 'NONE SHALL PASS', desc: 'The victim rises toward the light and comes to a gate. The Archon asks for the word. The victim does not know the word. The gate stays shut.' },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change) (borrows the ascensionDenied staging)
     'weatherman':     { id: 'fin_weatherman', name: 'Severe Weather Alert', glyph: '🌪', type: 'human', sig: 'upUpAndAway', built: true, tagline: 'STAY INDOORS', desc: 'The alert tone sounds, a funnel cloud drops out of a green sky and takes the victim up, live on the six o\'clock news.' },   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR (borrows the upUpAndAway staging)
     'leprechaun':     { id: 'fin_leprechaun', name: 'End of the Rainbow', glyph: '🍀', type: 'anomaly', sig: 'hoard', built: true, tagline: 'FINDERS KEEPERS', desc: 'A rainbow comes down on the victim, the pot of gold at its end comes down after it, and the leprechaun counts the coins.' },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC (borrows the hoard staging; the name is a first pass)
     'medic':          { id: 'fin_medic', name: 'Flatline', glyph: '🩺', type: 'human', sig: 'theDose', built: true, tagline: 'TIME OF DEATH', desc: 'The monitor beeps slower and slower, the line goes flat, and the doctor checks the clock.' },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC (borrows theDose staging; the name is a first pass)
@@ -687,6 +689,8 @@ const RACE_ELEMENT_AFFINITY = {
     'virus': { poison: 'resist', lightning: 'resist', water: 'weak' },   // 2026-11-18 THE VIRUS (mondo approved the kit): made of poison and current; water shorts it
     'hollow': { psychic: 'resist', light: 'weak' },   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name): a dream that moves you; light wakes it
     'interface': { psychic: 'resist', water: 'weak' },   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit): nobody is home in the body; water in the cube is the end of it
+    'sophia': { psychic: 'resist', earth: 'weak' },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): she is Wisdom; matter is what she fell into
+    'archon': { earth: 'resist', psychic: 'weak' },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): rulers of matter; knowledge is what gets past them
     'weatherman': { wind: 'resist', lightning: 'weak' },   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR: dressed for the wind; a man with a metal umbrella in a thunderstorm
     'leprechaun': { nature: 'resist', metal: 'weak' },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: a fae of the green hills; cold iron is the bane of the fae
     'medic': { poison: 'resist' },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: every shot in the book, twice
@@ -3124,6 +3128,25 @@ const RACE_PROFILES = {
         label: 'The Hollow',
         types: ['anomaly', 'alien']
     },
+    'sophia': {   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
+        label: 'Sophia',
+        /* THE TWO FORMS (the Demiurge's pattern, `coats`): Sophia of the light is the race's male side, the fallen Sophia its female
+           side, so each form keeps its own spells (RACE_GENDER_SPELLS), its own stats (RACE_GENDER_STATS) and its own model, and
+           a team may bring one of each. Both names start with "Sophia" so the party builder shows ONE panel. */
+        labelMale: 'Sophia Radiant',
+        labelFemale: 'Sophia Fallen',
+        coats: { male: '✧', female: '☾' },
+        types: ['divine']
+    },
+    'archon': {   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
+        label: 'Archon',
+        /* THE TWO FORMS (the Demiurge's pattern, `coats`): the lion-headed Warden is the race's male side, the masked Jailer its
+           female side: own spells, own stats, own model each. */
+        labelMale: 'Archon Warden',
+        labelFemale: 'Archon Jailer',
+        coats: { male: '⛓', female: '🗝' },
+        types: ['divine', 'anomaly']
+    },
     'interface': {   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
         label: 'The Interface',
         types: ['human', 'tech']
@@ -4287,7 +4310,7 @@ const RACE_MERGED = { 'nun': { race: 'priest', gender: 'female' } };
 /* 👁🌑 THE REALM WINDOW: races that SEE a Shadow Realm pair on their own turns (they cannot touch it). A projecting
    spirit both sees and touches (battle.js unitSeesRealm / unitCrossesRealm). */
 const REALM_SIGHT_RACES = ['ghost', 'shadow entity'];
-const AVAILABLE_RACES = ['cherub', 'seraph', 'pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'janus', 'actor', 'octopus girl', 'saturn', 'interface'];
+const AVAILABLE_RACES = ['cherub', 'seraph', 'pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'janus', 'actor', 'octopus girl', 'saturn', 'interface', 'sophia', 'archon'];
 /* THE COMING RACES (2026-11-19, mondo: "wire them in the game at least in the relation web, give them sprite ai portraits ... my associate
    [does] their spell and combat plan on another account"): races whose model, sprite and name are in (sprites.js RACE_MODELS_3D,
    RACE_PROFILES) but whose kit is not. They are NOT playable: the Relationship Web lists them (docs/plans/story-web/build/fresh.js).
@@ -4317,6 +4340,8 @@ const RACE_KITS = {
     'virus': { range: 2 },   // 2026-11-18 THE VIRUS (mondo approved the kit): the basic attack is a lash of code from its tendrils, and they reach
     'hollow': { range: 3 },   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name): the basic attack is a crystal sliver a finger flicks
     'interface': { range: 2 },   // 2026-11-29 THE INTERFACE: Body Slam, the cube whirls her body round on her wires like a flail, reach 2 (mondo 11-29: "swing the body and slap people with it", then "way bigger and wilder ... reach 2 at least"; was a wire lash, reach 3)
+    'sophia': { range: 3 },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): the basic attack is a mote of light (Radiant) / a violet shard (Fallen)
+    'archon': { range: 2 },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): the basic attack is a swing of the wrist chain (Warden) / one of the seven spheres (Jailer)
     'weatherman': { range: 2 },   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR: the umbrella jab reaches (his); the microphone's feedback whine (hers)
     'centaur': { range: 4 },   // 2026-11-24 THE CENTAUR: the bow
     'cheerleader': { range: 1 },   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD: the basic attack is a high kick
@@ -4476,6 +4501,8 @@ const RACE_CLASS = {
     'virus': 'specialist',   // 2026-11-18 THE VIRUS (mondo approved the kit)
     'hollow': 'specialist',   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) (a controller)
     'interface': 'caster',   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
+    'sophia': 'caster',   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
+    'archon': 'specialist',   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): a grappler and a jailer (controllers)
     'weatherman': 'specialist',   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR: he moves the sky, she runs the show
     'leprechaun': 'specialist',   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: the gold, the luck, the rainbow
     'medic': 'healer',   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: the Doctor and the Nurse
@@ -4582,6 +4609,8 @@ const RACE_TERRAIN_PREFERENCE = {
     'virus': 'wasteland',   // 2026-11-18 THE VIRUS (mondo approved the kit)
     'hollow': 'tree',   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) (as the Dreameater)
     'interface': 'urban',   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
+    'sophia': 'grass',   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): a stand-in, no home given yet (asked mondo)
+    'archon': 'wasteland',   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): a stand-in, no home given yet (asked mondo)
     'weatherman': 'urban',   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR: Disaster City's news station
     'leprechaun': 'grass',   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: the green hills, a first pass
     'medic': 'urban',   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: the hospital, a first pass
@@ -5022,6 +5051,8 @@ const RACE_BASE_STATS = {
     'virus':              { hp:  930, mp: 220, atk:  40, def:  60, mdef: 160, int: 241, vision: 3, crt: 18, spd:  90 },   // 2026-11-18 THE VIRUS (mondo approved the kit) — first pass: a frail magic specialist; LAB LOOP 11-22 PASS 2: HP 780→860, M.ATK 180→212 (34.0% over 109 games); LAB LOOP 11-23 PASS 2: HP 860→930, M.ATK 212→241 (37.1% over 135 games)
     'hollow':             { hp:  880, mp: 230, atk:  40, def:  70, mdef: 150, int: 190, vision: 4, crt: 15, spd: 100 },   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) — first pass (the plan's numbers): a floating controller
     'interface':          { hp:  860, mp: 240, atk:  30, def:  75, mdef: 150, int: 185, vision: 4, crt: 15, spd:  90 },   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) — first pass on the caster median: frail, slow, a floating controller
+    'sophia':             { hp:  980, mp: 240, atk:  40, def:  80, mdef: 140, int: 150, vision: 4, crt: 15, spd: 105 },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change) — SOPHIA RADIANT (the healer); the Fallen's row is RACE_GENDER_STATS
+    'archon':             { hp: 1300, mp: 120, atk: 138, def: 130, mdef:  85, int:  60, vision: 3, crt: 15, spd:  90 },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change) — the WARDEN (physical grappler); the Jailer's row is RACE_GENDER_STATS
     'weatherman':         { hp:  930, mp: 230, atk:  70, def:  80, mdef: 125, int: 160, vision: 4, crt: 18, spd: 105 },   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR — first pass on the specialist median
     'leprechaun':         { hp:  900, mp: 210, atk:  82, def:  80, mdef: 120, int: 155, vision: 4, crt: 26, spd: 125 },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC — first pass on the specialist median: small, quick and lucky
     'medic':              { hp: 1050, mp: 220, atk:  80, def:  95, mdef: 125, int: 145, vision: 3, crt: 15, spd: 105 },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC — first pass on the support median (the Doctor and the Nurse share it)
@@ -5110,6 +5141,8 @@ const RACE_BASE_STATS = {
    Lab and the race editor still read and write the RACE_BASE_STATS row (the first side). */
 const RACE_GENDER_STATS = {
     'demiurge': { female: { hp: 1040, mp: 220, atk:  60, def:  85, mdef: 135, int: 172, vision: 4, crt: 18, spd:  95 } },   // the COSMIC form (magic), first pass on the caster median
+    'sophia': { female: { hp:  900, mp: 230, atk:  40, def:  75, mdef: 145, int: 180, vision: 4, crt: 18, spd: 100 } },   // SOPHIA FALLEN (the caster), first pass on the caster median
+    'archon': { female: { hp:  960, mp: 220, atk:  50, def:  90, mdef: 140, int: 170, vision: 4, crt: 15, spd:  95 } },   // the JAILER (magic controller), first pass on the caster median
 };
 function raceBaseStats(race, gender) {
     const g = RACE_GENDER_STATS[race];
@@ -5252,6 +5285,8 @@ const RACE_PHYSIQUE = {
     'virus':               { h: 1.50, w: 30 },   // 2026-11-18 THE VIRUS (mondo approved the kit): the spiked ball hovering, tendrils down
     'hollow':              { h: 2.40, w: 60 },   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name): the maw ring hovering, the finger chandelier hanging under it
     'interface':           { h: 4.50, w: 110 },   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit): her body hung on 1.4 m of wire under the server cube
+    'sophia':              { h: 1.75, w: 58 },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
+    'archon':              { h: 2.40, w: 160 },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
     'weatherman':          { h: 1.80, w: 76 },   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR
     'leprechaun':          { h: 1.10, w: 34 },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
     'medic':               { h: 1.78, w: 72 },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
@@ -11598,6 +11633,85 @@ const RACE_ABILITIES = {
           type: 'damage', kind: 'barrage', damageType: 'magic', dmg: 110, range: 0, aoeOriginSelf: true, aoeRadius: 5,
           ignoresLineOfSight: true, hitsStatusOnly: 'payload', animSlot: 'vrZeroDay',
           desc: 'The exploit nobody patched. Every enemy within 5 that carries a Payload takes MEDIUM magic damage, through cover, and its Payload goes off at once (70 more). Needs a Payload out. Cooldown: 3 rounds.' },
+    ],
+    'sophia': [
+        /* ✧ SOPHIA (2026-11-30, mondo's concepts round of 11-29: "Sofia ... mega fanservice", both takes made). ONE race, TWO forms
+           (RACE_PROFILES coats): SOPHIA RADIANT (the male side: a healer who also burns) and SOPHIA FALLEN (the female side: a caster
+           who drags things down). Gnostic basics only: Sophia is Wisdom, an aeon of the Pleroma (the Fullness) who fell out of it.
+           FIRST PASS: plain rows on rules the game already has; the names and numbers are his to change, a rule of her own waits
+           for his plan. Each rung is one of each form (RACE_GENDER_SPELLS). Her loose parts move with the casts (three-renderer.js
+           THE GNOSTICS, three-vfx-effects.js _GN_SPELL_ACTS). Notes: docs/notes/champions-combat.md "SOPHIA + THE ARCHON". */
+        /* SOPHIA RADIANT */
+        { id: 'soDivineSpark', name: 'Divine Spark', tier: 1, families: ['sophia'], cost: 25, apCost: 1, spellType: 'divine', vfxElement: 'light',
+          type: 'heal', kind: 'heal', range: 4, healAmt: 110, animSlot: 'castHeal',
+          desc: 'She finds the spark of light in an ally and breathes on it. Restores a MEDIUM amount of HP to a Single Ally within 4.' },
+        { id: 'soGnosis', name: 'Gnosis', tier: 2, families: ['sophia'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'divine', vfxElement: 'light',
+          type: 'damage', kind: 'damage', damageType: 'magic', dmg: 115, range: 5, animSlot: 'castMagic',
+          statusEffects: [{ id: 'blind', duration: 1 }],
+          desc: 'To know all at once. The halo rings line up into one lens and the light goes through it. Deals MEDIUM magic damage to a Single Enemy within 5 and Blinds it for 1 round. Cooldown: 2 rounds.' },
+        { id: 'soWisdom', name: 'Wisdom', tier: 3, families: ['sophia'], cost: 75, apCost: 1, cooldownRounds: 3, spellType: 'divine', vfxElement: 'light',
+          type: 'buff', kind: 'warCry', range: 0, auraRadius: 2, animSlot: 'castSupport',
+          teamStatusEffects: [{ id: 'blessed', duration: 2 }], cleanse: 1,
+          desc: 'Her name, given away. Every ally within 2 tiles is Blessed for 2 rounds and cleansed of 1 debuff. Cooldown: 3 rounds.' },
+        { id: 'soPleroma', name: 'Pleroma', tier: 4, families: ['sophia'], cost: 100, apCost: 1, cooldownRounds: 3, spellType: 'divine', vfxElement: 'light',
+          type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 130, range: 0, aoeRadius: 2, aoeOriginSelf: true, aoeAllyHeal: 110, animSlot: 'castUltimate',
+          desc: 'The Fullness pours out of her. Deals MEDIUM magic damage to All Enemies within 2 tiles, and every ally within 2 tiles (Sophia too) heals a MEDIUM amount of HP. Cooldown: 3 rounds.' },
+        /* SOPHIA FALLEN */
+        { id: 'soTears', name: 'Tears of Sophia', tier: 1, families: ['sophia'], cost: 25, apCost: 1, spellType: 'divine',
+          element: 'water', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 85, range: 5, animSlot: 'castMagic',
+          statusEffects: [{ id: 'slow', duration: 1 }],
+          desc: 'She wept, and the weeping became the waters. Deals WEAK water magic damage to a Single Enemy within 5 and Slows it for 1 round.' },
+        { id: 'soGrief', name: 'Grief', tier: 2, families: ['sophia'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'divine',
+          element: 'psychic', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 105, range: 4, aoeRadius: 1, statStageBoost: { mdef: -1 }, animSlot: 'castAOE',
+          desc: 'Hers, shared. Deals MEDIUM psychic magic damage to All Enemies in a 3×3 within 4 and lowers their M.DEF by 1 stage. Cooldown: 2 rounds.' },
+        { id: 'soKenoma', name: 'Kenoma', tier: 3, families: ['sophia'], cost: 75, apCost: 1, cooldownRounds: 2, spellType: 'divine', vfxElement: 'shadow',
+          type: 'damage', kind: 'lifeDrain', damageType: 'magic', dmg: 130, range: 4, drainPct: 0.5, animSlot: 'castChannel',
+          desc: 'The Emptiness outside the Fullness, held open in one hand. Deals MEDIUM magic damage to a Single Enemy within 4 and heals her for half of it. Cooldown: 2 rounds.' },
+        { id: 'soTheFall', name: 'The Fall', tier: 4, families: ['sophia'], cost: 100, apCost: 1, cooldownRounds: 3, spellType: 'divine', vfxElement: 'shadow',
+          type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 170, range: 5, aoeRadius: 1, groundsFlyers: true, animSlot: 'castSlam',
+          statusEffects: [{ id: 'root', duration: 1 }],
+          desc: 'She shows them how far down it goes. Deals HEAVY magic damage to All Enemies in a 3×3 within 5, Roots them for 1 round and knocks flying targets out of the sky. Cooldown: 3 rounds.' },
+    ],
+    'archon': [
+        /* ⛓ THE ARCHON (2026-11-30, mondo's concepts round of 11-29: "an Archon (demiurge's servants)", both takes made). ONE race,
+           TWO forms (RACE_PROFILES coats): the lion-headed WARDEN (the male side: a physical grappler, his chains) and the masked
+           JAILER (the female side: a magic controller, the seven spheres). Gnostic basics only: the Archons are the seven rulers
+           who keep the gates of the seven heavens; Heimarmene is their chain of Fate, the Hebdomad is the Seven. FIRST PASS: plain
+           rows on rules the game already has; the names and numbers are his to change. Each rung is one of each form
+           (RACE_GENDER_SPELLS). The loose parts move with the casts (three-renderer.js THE GNOSTICS). Notes: champions-combat.md
+           "SOPHIA + THE ARCHON". */
+        /* the WARDEN */
+        { id: 'arShackle', name: 'Shackle', tier: 1, families: ['archon'], cost: 25, apCost: 1, spellType: 'divine',
+          element: 'metal', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 85, range: 2, animSlot: 'castThrow',
+          statusEffects: [{ id: 'root', duration: 1 }],
+          desc: 'The loose end of a wrist chain finds an ankle. Deals WEAK physical damage to a Single Enemy within 2 and Roots it for 1 round.' },
+        { id: 'arChainHaul', name: 'Chain Haul', tier: 2, families: ['archon'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'divine',
+          element: 'metal', type: 'damage', kind: 'pull', damageType: 'physical', dmg: 100, range: 4, pullDistance: 3, groundsFlyers: true, animSlot: 'castThrow',
+          desc: 'Nobody leaves. The chain goes out, bites, and he hauls it in hand over hand. Deals MEDIUM physical damage to a Single Enemy within 4 and pulls it up to 3 tiles toward him. Flyers come down first. Cooldown: 2 rounds.' },
+        { id: 'arLionsRoar', name: 'Lion\'s Roar', tier: 3, families: ['archon'], cost: 75, apCost: 1, cooldownRounds: 2, spellType: 'divine',
+          element: 'sonic', type: 'damage', kind: 'barrage', damageType: 'physical', dmg: 105, range: 0, aoeRadius: 1, aoeOriginSelf: true, statStageBoost: { atk: -1 }, animSlot: 'castSlam',
+          statusEffects: [{ id: 'stagger', duration: 1 }],
+          desc: 'The lion\'s head opens. Deals MEDIUM physical damage to All Enemies in the 3×3 around him, Staggers each of them for 1 round and lowers their ATK by 1 stage. Cooldown: 2 rounds.' },
+        { id: 'arHeimarmene', name: 'Heimarmene', tier: 4, families: ['archon'], cost: 100, apCost: 1, cooldownRounds: 3, spellType: 'divine',
+          element: 'metal', type: 'damage', kind: 'aoePull', damageType: 'physical', dmg: 125, range: 0, aoeOriginSelf: true, aoeRadius: 2, pullToCenter: true, pullDistance: 2, animSlot: 'castUltimate',
+          statusEffects: [{ id: 'root', duration: 1 }],
+          desc: 'The chain of Fate: everybody is already on it. Every enemy within 2 tiles is hauled up to 2 tiles toward him, takes MEDIUM physical damage and is Rooted for 1 round. Cooldown: 3 rounds.' },
+        /* the JAILER */
+        { id: 'arGateToll', name: 'Gate Toll', tier: 1, families: ['archon'], cost: 25, apCost: 1, spellType: 'divine',
+          element: 'metal', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 85, range: 4, animSlot: 'castMagic',
+          statusEffects: [{ id: 'stagger', duration: 1 }],
+          desc: 'Every gate has its price. One of the seven spheres leaves the halo and collects. Deals WEAK magic damage to a Single Enemy within 4 and Staggers it for 1 round.' },
+        { id: 'arCupOfForgetting', name: 'Cup of Forgetting', tier: 2, families: ['archon'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'divine',
+          element: 'psychic', type: 'debuff', kind: 'debuff', range: 4, animSlot: 'castTouch',
+          statusEffects: [{ id: 'silence', duration: 2 }],
+          desc: 'Drink, and forget the words. A Single Enemy within 4 is Silenced for 2 rounds. No damage. Cooldown: 2 rounds.' },
+        { id: 'arPrisonOfFlesh', name: 'Prison of Flesh', tier: 3, families: ['archon'], cost: 75, apCost: 1, cooldownRounds: 2, spellType: 'divine',
+          element: 'earth', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 120, range: 4, animSlot: 'castChannel',
+          statusEffects: [{ id: 'root', duration: 2 }],
+          desc: 'The body is the cell; he only shuts the door. Deals MEDIUM magic damage to a Single Enemy within 4 and Roots it for 2 rounds. Cooldown: 2 rounds.' },
+        { id: 'arHebdomad', name: 'Hebdomad', tier: 4, families: ['archon'], cost: 100, apCost: 1, cooldownRounds: 3, spellType: 'divine', vfxElement: 'arcane',
+          type: 'damage', kind: 'multiHit', damageType: 'magic', range: 5, hitDamages: [26, 26, 26, 26, 26, 26, 26], animSlot: 'castUltimate',
+          desc: 'The Seven. All seven spheres leave the halo and go through one enemy within 5, one after another: HEAVY magic damage across 7 hits. Cooldown: 3 rounds.' },
     ],
     'interface': [
         /* THE WIRES (2026-11-29, THE INTERFACE; mondo named her and OK'd the kit: "Yeo thats good, build it"): a girl asleep on her
@@ -23344,6 +23458,8 @@ const EW_RACE_BIOMES = {
     'virus': ['neon_city', 'astral'],   // 2026-11-18 THE VIRUS (mondo approved the kit) — The Internet's quarantine
     'hollow': ['astral'],   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) — The Astral Realm (its nightmares)
     'interface': ['neon_city', 'clandestine'],   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) — no home given yet (asked mondo): The Internet and The D.U.M.B. look like her
+    'sophia': ['divine', 'astral'],   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change) — a stand-in, no home given yet (asked mondo)
+    'archon': ['astral', 'space'],   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change) — a stand-in, no home given yet (asked mondo)
     'weatherman': ['urban'],   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR — Disaster City (Hero Plaza's news office)
     'leprechaun': ['forest'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC — the green, a first pass
     'medic': ['urban'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC — the hospital, a first pass
@@ -24045,6 +24161,8 @@ const RACE_TREE = {
     'virus':         ['nrWorm', 'nrSelfReplicate', 'nrRansomware', 'nrZeroDay'],   // 2026-11-18 THE VIRUS (mondo approved the kit): its own four
     'hollow':        ['hlLull', 'hlStrings', 'hlBloom', 'hlWake'],   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name): its own four
     'interface':     ['ifPlug', 'ifSurge', 'ifBalance', 'ifUpload'],   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit): her own four
+    'sophia':        [['soDivineSpark', 'soTears'], ['soGnosis', 'soGrief'], ['soWisdom', 'soKenoma'], ['soPleroma', 'soTheFall']],   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): every rung is one of each form (RACE_GENDER_SPELLS)
+    'archon':        [['arShackle', 'arGateToll'], ['arChainHaul', 'arCupOfForgetting'], ['arLionsRoar', 'arPrisonOfFlesh'], ['arHeimarmene', 'arHebdomad']],   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): every rung is one of each form (RACE_GENDER_SPELLS)
     'weatherman':    [['wnColdFront', 'wnTopStory'], ['wnSevereWeather', 'wnExclusive'], ['wnStormTracker', 'wnFakeNews'], ['wnStormOfCentury', 'wnPrimeTime']],   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR: every rung is one of each (RACE_GENDER_SPELLS): his weather, her show
     'leprechaun':    ['lpShillelagh', ['lpLuckyCoin', 'lpRainbowRoad'], 'lpFoolsGold', 'lpPotOfGold'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
     'medic':         [['mdReflexTest', 'mdSedative'], ['mdPrescription', 'mdBedsideManner'], ['mdDefibrillator', 'mdTriage'], ['mdMalpractice', 'mdCodeBlue']],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: every rung is one of each (RACE_GENDER_SPELLS): the Doctor's, the Nurse's
@@ -24746,6 +24864,14 @@ const RACE_GENDER_SPELLS = {
     'weatherman': {   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR: no spell is shared
         male:   ['wnColdFront', 'wnSevereWeather', 'wnStormTracker', 'wnStormOfCentury'],   // the Weatherman: the sky
         female: ['wnTopStory', 'wnExclusive', 'wnFakeNews', 'wnPrimeTime'],                  // the News Anchor: the show
+    },
+    'sophia': {   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): no spell is shared
+        male:   ['soDivineSpark', 'soGnosis', 'soWisdom', 'soPleroma'],   // Sophia Radiant: the spark, the lens, the blessing, the Fullness
+        female: ['soTears', 'soGrief', 'soKenoma', 'soTheFall'],           // Sophia Fallen: the tears, the grief, the Emptiness, the Fall
+    },
+    'archon': {   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): no spell is shared
+        male:   ['arShackle', 'arChainHaul', 'arLionsRoar', 'arHeimarmene'],                // the Warden: his chains, physical
+        female: ['arGateToll', 'arCupOfForgetting', 'arPrisonOfFlesh', 'arHebdomad'],       // the Jailer: the seven spheres, magic
     },
     'demiurge': {   // 2026-11-26 THE DEMIURGE (mondo: the creator of the black cube, two forms): no spell is shared
         male:   ['dmSerpentStrike', 'dmCompassSweep', 'dmCornerstone', 'dmGoldenSpiral'],   // the Armoured form: the Architect's tools, physical
@@ -26377,6 +26503,26 @@ const SPELL_FAMILIES = {
         desc: 'Disaster City\'s evening news: the Weatherman calls, reads and moves the weather; the News Anchor runs the show, one segment after the next.',
         unique: 'weatherman',
         identity: { who: ['Weatherman', 'News Anchor', 'Storm Chaser'], adj: ['On Air', 'Live', 'Breaking'], look: ['a yellow storm-chaser raincoat', 'a red skirt suit', 'a black umbrella', 'a studio microphone'], vibe: ['calls the weather down', 'runs the next segment'] }
+    },
+    sophia: {   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change) — both forms' own
+        id: 'sophia',
+        name: 'Sophia',
+        glyph: '✧',
+        color: '#ffe9a8',
+        kind: 'signature',
+        desc: 'Wisdom, in the light and out of it: the spark, the lens and the Fullness in white and gold; the tears, the Emptiness and the Fall in black and violet.',
+        unique: 'sophia',
+        identity: { who: ['Sophia', 'Aeon', 'Wisdom'], adj: ['Radiant', 'Fallen', 'Weeping'], look: ['three gold halo rings turning behind her head', 'a broken halo and wings of light', 'a sheer gown and bare feet'], vibe: ['knows what you are made of', 'fell a long way and remembers all of it'] }
+    },
+    archon: {   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change) — both forms' own
+        id: 'archon',
+        name: 'Archon',
+        glyph: '⛓',
+        color: '#c9a24a',
+        kind: 'signature',
+        desc: 'The rulers who keep the gates: the lion-headed Warden with his chains and his keys, the masked Jailer with the seven spheres.',
+        unique: 'archon',
+        identity: { who: ['Archon', 'Warden', 'Jailer'], adj: ['Lion-Headed', 'Masked', 'Patient'], look: ['a halo of seven dark spheres', 'broken chains on both wrists', 'a ring of keys', 'a faceless gold mask'], vibe: ['asks for the password', 'has never opened a gate'] }
     },
     interface: {   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) — the Interface's own
         id: 'interface',
@@ -28989,6 +29135,8 @@ const RACE_FAMILIES = {
     'virus': ['malware', 'computerhacking', 'glitch', 'internetaddiction'],   // 2026-11-18 THE VIRUS (mondo approved the kit)
     'hollow': ['hollow', 'nightmares', 'astral', 'fractal'],   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name)
     'interface': ['interface', 'computerhacking', 'lightning', 'glitch'],   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
+    'sophia': ['sophia', 'healingmagic', 'angelic', 'astral'],   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
+    'archon': ['archon', 'ropework', 'cosmic', 'astral'],   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
     'weatherman': ['newsroom', 'wind', 'lightning', 'stagepresence'],   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR
     'leprechaun': ['leprechaun', 'gambling', 'fae', 'trickery'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC (NEW_CHARACTERS.md: Leprechaun -> Gambling)
     'medic': ['medicine', 'healingmagic', 'chemistry', 'humangrit'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
@@ -29670,6 +29818,8 @@ const CAMPAIGN_RACE_PRICES = {
   'virus': 450,   // 2026-11-18 THE VIRUS (mondo approved the kit)
   'hollow': 500,   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name)
   'interface': 500,   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
+  'sophia': 700,   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
+  'archon': 600,   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
   'weatherman': 400,   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR
   'leprechaun': 400,   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
   'medic': 400,   // 2026-11-27 THE LEPRECHAUN + THE MEDIC

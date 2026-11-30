@@ -78,6 +78,7 @@ const READ = () => {
     try { ThreeRenderer.invalidateUnits(); GAME.markDirty(); GAME.renderIfDirty && GAME.renderIfDirty(); } catch (e) {}
     /* the battle camera frames the board by itself: the probe holds its own close view (CAM=0 leaves the game's) */
     clearInterval(window.__pgCam);
+    if (zoom > 0 && window.__pgLock && !camera.__pgLocked) { camera.__pgLocked = 1; const T = window.__pgTilt || 40; for (const [k, v] of [['zoom', zoom], ['_tz', zoom], ['tilt', T], ['_tt', T]]) { try { Object.defineProperty(camera, k, { get: () => v, set() {}, configurable: true }); } catch (e) {} } }   // __pgLock=1: a cast's own camera cannot pull out (parts + VFX seen close)
     if (zoom > 0) window.__pgCam = setInterval(() => { try { const u = GAME.state.units.find(q => q.id === pg.id), c = camera; c.x = c._tx = u.x + (window.__pgDx || 0); c.y = c._ty = u.y + (window.__pgDy || 0); c.zoom = c._tz = zoom; c.tilt = c._tt = window.__pgTilt || 40; } catch (e) {} }, 30);
     return 'staged ' + pg.id + ' at ' + pg.x + ',' + pg.y; };
   console.log(await page.evaluate(STAGE, ZOOM));
@@ -105,7 +106,7 @@ const READ = () => {
         if (/:/.test(act)) { const who = act.split(':')[1], t = who === 'ally' ? st.units.find(u => u.player === 1 && u !== pg && u.y === window.__pgSpot.y + 2) : st.units.find(u => u.player === 2 && u !== foe && u.y === window.__pgSpot.y - 2); const sp0 = JSON.parse(JSON.stringify(SPELL_BY_ID[act.split(':')[0]])); pg.spells = [sp0]; pg._spellSlots = [sp0.id]; st.actionMode = 'spell'; st.selectedTool = sp0.name; return 'spell on ' + who + ' ' + (t && t.race) + ' ' + GAME.doSpell(pg, t.x, t.y, t.z); }
         if (act === 'swing') { triggerAttackAnim(pg, foe.x, foe.y); return 'swing ' + JSON.stringify(ThreeRenderer.ifClipOf(pg.id)) + ' kind ' + (GAME.state._attackAnimKind && GAME.state._attackAnimKind[pg.id]); }   // the basic attack's clip alone, no delivery
         if (act === 'state') return JSON.stringify(st.units.filter(u => u._plugSrcId || u === pg).map(u => [u.race, u.player, u.hp + '/' + u.maxHp, u.mp, JSON.stringify(u.status), u._plugSeq]));
-        const sp = JSON.parse(JSON.stringify(SPELL_BY_ID[act === 'slam' ? 'ifPlug' : act])); if (act === 'slam') { sp.animSlot = 'castMelee'; }   // slam = the basic attack's clip seen as a cast (the holds line up with a cast) pg.spells = [sp]; pg._spellSlots = [sp.id]; st.actionMode = 'spell'; st.selectedTool = sp.name;
+        const sp = JSON.parse(JSON.stringify(SPELL_BY_ID[act === 'slam' ? 'ifPlug' : act])); if (act === 'slam') { sp.animSlot = 'castMelee'; }   /* slam = the basic attack's clip seen as a cast (the holds line up with a cast) */ pg.spells = [sp]; pg._spellSlots = [sp.id]; st.actionMode = 'spell'; st.selectedTool = sp.name;
         const self = !(sp.range > 0); return 'spell ' + GAME.doSpell(pg, self ? pg.x + 2 : foe.x, self ? pg.y : foe.y, foe.z);
       } catch (e) { return 'threw ' + e.message; } }, act);
     console.log('ACT', act, r);

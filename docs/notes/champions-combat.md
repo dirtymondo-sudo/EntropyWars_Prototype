@@ -7364,3 +7364,39 @@ source: project files `unit-concepts-20261129-transhuman/`.
   strike-leap relay (online.js) so the guest plays it. `_attackStrikeLeadMs` gives the lead less the leap's time, so the damage
   lands on the blow. Probe: act `swing` = the clip alone; `TRACE=3800 PIC=2300,2500,…` = pictures of a real attack with no hold
   (`ThreeRenderer.ifClipOf` reads the clip). In the cloud the hit text can come a beat before the blow; not checked on his Mac.
+
+## SOPHIA + THE ARCHON (2026-11-30, thread "Build Sophia and Archon spells"; mondo: "start some fable threads to make their spells and animations and vfx")
+Two races from the 11-29 ten-unit concepts, each ONE race with TWO forms on the gender slot (the Demiurge / Bear pattern:
+`labelMale` / `labelFemale` / `coats`, `RACE_GENDER_SPELLS`, `RACE_GENDER_STATS`, both labels start with the race's word so the
+party builder shows one double-wide panel). The gender slot has no rule on it, so both Sophias being women costs nothing.
+The kit doc posted to mondo (names, kits, three questions): https://claude.ai/artifact/VfqjfoQWivJqV7rFEDet7G. The names and
+kits are THE THREAD'S DESIGN and wait for his look. No lore written: neither is on the Relationship Web (the board only says the
+Demiurge's maker is "a fallen angel or Sophia. Unknown for now"); bios say Gnostic basics only. Every row uses rule fields that
+already exist: no new combat rule, no battle.js change, so online needs no new relay (stock casts; the parts play off the cast's
+windup beat, which the guest gets with every cast).
+- `sophia` (divine, a caster, reach 3). SOPHIA RADIANT (male slot; healer): `soDivineSpark` heal 110, `soGnosis` 115 + Blinded,
+  `soWisdom` warCry r2 Blessed 2 + cleanse 1, `soPleroma` self burst r2 130 + 110 to allies. SOPHIA FALLEN (female slot; drain +
+  control): `soTears` water 85 + Slowed, `soGrief` psychic burst + mdef -1, `soKenoma` lifeDrain 130 at 50 %, `soTheFall` 170
+  burst + Rooted, grounds flyers.
+- `archon` (divine + anomaly, a specialist, reach 2). ARCHON WARDEN (male slot; a chain bruiser): `arShackle` 85 + Rooted,
+  `arChainHaul` pull 3 + 100, grounds flyers, `arLionsRoar` barrage r1 105 + Staggered + atk -1, `arHeimarmene` aoePull r2 125 +
+  Rooted. ARCHON JAILER (female slot; a lockdown caster): `arGateToll` 85 + Staggered, `arCupOfForgetting` Silenced 2,
+  `arPrisonOfFlesh` 120 + Rooted 2, `arHebdomad` seven hits of 26.
+- Finishers `fin_sophia` "Return to the Pleroma" (borrows `ascensionDay`), `fin_archon` "The Seventh Gate" (borrows
+  `ascensionDenied`); their own stagings are not built.
+- STAND-INS, asked mondo: home zones (`EW_RACE_BIOMES` divine + astral / astral + space), terrain preference, prices (700 / 600),
+  element sides, whether Sophia flies (she walks).
+- THE PARTS (three-renderer.js "THE GNOSTICS", `procRig: 'unitGear'` + `gear: { gn: { form } }`): the Meshy bodies were generated
+  bare, so every halo, sphere, wing, chain and key is made in code once on the cached root (`_gnBuild`, in `_gearBuild`) and
+  moved in `_swayTick` (`_gnTick`). Radiant = three gold rings turning on three axes behind the head; Fallen = one cracked halo
+  that hangs tilted and wobbles like a coin + two wings of light that only open on a cast; Warden = a dark disc with the seven
+  spheres going round + a broken chain on each wrist (a verlet pendulum in world space, so it swings on a walk and whips on a
+  cast); Jailer = the pale disc + a ring of seven keys at the hip that jangles. Body clips are the shared library
+  (`animSlot` rows); a cast calls `_gnWindup` (three-vfx-effects.js `_GN_SPELL_ACTS`) -> `ThreeRenderer.gnAct(uid, act, ms)`.
+  Nothing scans: the parts are found once in `_gnInit`. Kill switches `window.EW_NO_GN_PARTS`, `window.EW_NO_GN_VFX`.
+- VFX (three-vfx-effects.js "THE GNOSTICS", 16 `_gnx…3D`): gold / white for Radiant, violet / black for Fallen, iron + ember
+  for the Warden, pale gold for the Jailer; the rings and threads wear the side colours (`_hdSide`).
+- NOT DONE: the Jailer's four wings are fused to her robe (they do not move); own finisher stagings; ai.js has no row for them
+  (stock scoring).
+- Probe: `TAG=sr SHOTS=2 ZOOM=15 FLAGS=__pgRace=sophia,__pgGender=male,__pgTilt=28,__noCine=1 ACTS=idle,soGnosis,soPleroma,soDivineSpark:ally,soWisdom node playtest_interface.js`
+  (the probe is the Interface's; `__pgRace` / `__pgGender` pick the unit).
