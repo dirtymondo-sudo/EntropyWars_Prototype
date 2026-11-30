@@ -628,8 +628,11 @@ const RACE_SPRITE_GENDERS = {
   'virus': 'male',   // 2026-11-18 THE VIRUS (one body; the model def sits under male)
   'hollow': 'male',   // 2026-11-23 THE HOLLOW (one body; the model def sits under male)
   'interface': 'female',   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) (one body; the model def sits under female)
+  'venus': 'female',   // 2026-11-30 VENUS + THE EMPEROR
+  'emperor': 'male',   // 2026-11-30 VENUS + THE EMPEROR
   'sophia': 'both',   // 2026-11-30 SOPHIA + THE ARCHON: Sophia Radiant is the male side, Sophia Fallen the female side (data.js RACE_PROFILES coats)
   'archon': 'both',   // 2026-11-30 SOPHIA + THE ARCHON: the Warden is the male side, the Jailer the female side (data.js RACE_PROFILES coats)
+  'ouroboros': 'male',   // 2026-11-30 THE OUROBOROS (one body; the model def sits under male)
   'abomination': 'male',   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name) (one body; the model def sits under male)
   'streamer': 'both',   // 2026-11-18 THE STREAMER + E-GIRL (one race: the Streamer is the male, the E-Girl the female)
   'weatherman': 'both',   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR (one race: the Weatherman is the male, the News Anchor the female)
@@ -882,8 +885,11 @@ const _CHARACTER_SPRITES = {
   'virus': `${_S}/Races/virus/male/virus_px.png`,   // 2026-11-18 THE VIRUS — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
   'hollow': `${_S}/Races/hollow/male/hollow_px.png`,   // 2026-11-23 THE HOLLOW — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
   'interface': 'https://cdn.entropywars.net/Assets/characters/races/interface/female/interface_px.png',   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) — 128x128 pixel sprite
+  'venus': 'https://cdn.entropywars.net/Assets/characters/races/venus/female/venus_px.png',   // 2026-11-30 VENUS + THE EMPEROR — 128x128 pixel sprite (Sprite AI restyle of her model's front render)
+  'emperor': 'https://cdn.entropywars.net/Assets/characters/races/emperor/male/emperor_px.png',   // 2026-11-30 VENUS + THE EMPEROR — 128x128 pixel sprite (Sprite AI restyle of his model's front render)
   'sophia': 'https://cdn.entropywars.net/Assets/characters/races/sophia/radiant/sophia_radiant_px.png',   // 2026-11-30 SOPHIA + THE ARCHON — 128x128 sprite (Sprite AI restyle of its 3D model's front render)
   'archon': 'https://cdn.entropywars.net/Assets/characters/races/archon/warden/archon_warden_px.png',   // 2026-11-30 SOPHIA + THE ARCHON — 128x128 sprite (Sprite AI restyle of its 3D model's front render)
+  'ouroboros': 'https://cdn.entropywars.net/Assets/characters/races/ouroboros/male/ouroboros_px.png',   // 2026-11-30 THE OUROBOROS — 128x128 pixel sprite (Sprite AI restyle of its model render)
   'abomination': `${_S}/Races/abomination/male/abomination_px.png`,   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name) — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
   'seraphim': `${_S}/Races/seraphim/seraphim_px.png`,   // 2026-11-19 — the wheel within a wheel of eyes (Sprite AI restyle of its 3D design; the old winged pixel art seraphim.png stays on R2)
   'golem': `${_S}/Races/golem/golem_px.png`,   // 2026-11-19 — 128x128 pixel sprite (Sprite AI restyle of its stone 3D model's front render) (the red-armour golem.png stays on R2)
@@ -3360,8 +3366,37 @@ const RACE_MODELS_3D = {
   /* 🔌 THE INTERFACE (2026-11-29, mondo named her + OK'd the kit; "individual parts and unique animations"): two Meshy files, her
      rigged body and the server cube (the builder's dep). procRig 'interfaceBody' (three-renderer.js THE INTERFACE) hangs her under
      the cube, makes every wire in code each frame, poses her bones and draws the cube's pixel face. About 4.5 m tall. */
+  /* 🐚🏛 VENUS + THE EMPEROR (2026-11-30, thread "Build Venus and Emperor spells"; mondo's picks of the 11-29 concepts: Venus 21, born
+     from the sea on her shell, and Emperor A, the decadent Caesar). Meshy image-to-3d + Meshy's own rig, the shared library's clips.
+     VENUS rides her SHELL: THE UNIT GEAR's `mount` (three-renderer.js) stands the shell under her feet in two pieces, the dish and
+     the lid on its hinge, and the lid answers what she does (it fans on a cast, flinches on a hit, shuts when she falls). She does
+     not walk: the shell glides, so her walk and run are her idle (`glide`). Sources: project files unit-concepts-20261129-ten/models. */
+  'venus': {
+    female: _mkUAL('venus/female', 'venus', {
+      model: 'https://cdn.entropywars.net/Assets/characters/races/venus/female/Meshy_AI_venus_Running.glb',
+      heightRatio: 0.97, basicAttackKind: 'magic',
+      procRig: 'unitGear', gear: { mount: { url: 'https://cdn.entropywars.net/Assets/characters/gear/mount/venus_shell.glb', width: 0.9, lid: 'shellLid', dish: 'shellDish' } },
+      lib: { idle: { clip: 'Hand_on_Hip_Gesture', lib: 7 },
+             walk: { clip: 'Hand_on_Hip_Gesture', lib: 7 },
+             run: { clip: 'Hand_on_Hip_Gesture', lib: 7 },
+             runCharge: { clip: 'Hand_on_Hip_Gesture', lib: 7 },
+             castMagic: { clip: 'Wave_One_Hand', lib: 8, ts: 1.1, trim: [0.2, 1.7], strikeAt: 0.85 } } }),
+  },
+  'emperor': {
+    male: _mkUAL('emperor/male', 'emperor', {
+      model: 'https://cdn.entropywars.net/Assets/characters/races/emperor/male/Meshy_AI_emperor_Running.glb',
+      heightRatio: 1.0, basicAttackKind: 'magic',
+      lib: { castMagic: { clip: 'Finger_Wag_No', lib: 8, ts: 2.5 } } }),
+  },
   'interface': {
     female: { model: 'https://cdn.entropywars.net/Assets/characters/races/interface/female/interface_body.glb', clips: {}, procRig: 'interfaceBody', heightRatio: 2.36, yawOffset: 0, basicAttackKind: 'melee',
+      moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1 },
+  },
+  /* 🐍 THE OUROBOROS (2026-11-30; mondo picked the day and night dragon and asked for it straight, to bend): ONE Meshy dragon on a
+     chain of bones (repo tool bake-ouroboros.py). procRig 'ouroboros' (three-renderer.js THE OUROBOROS) makes every clip from the
+     snake's shape: the ring that turns, the roll, the bite, the four spells. The ring is about 2.6 m across. */
+  'ouroboros': {
+    male: { model: 'https://cdn.entropywars.net/Assets/characters/races/ouroboros/male/ouroboros.glb', clips: {}, procRig: 'ouroboros', heightRatio: 1.95, yawOffset: 0, basicAttackKind: 'claw',
       moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1 },
   },
   'hollow': {
@@ -8172,8 +8207,11 @@ const RACE_SPRITES = {
   'virus': `${_S}/Races/virus/male/virus_px.png`,   // 2026-11-18 THE VIRUS — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
   'hollow': `${_S}/Races/hollow/male/hollow_px.png`,   // 2026-11-23 THE HOLLOW — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
   'interface': 'https://cdn.entropywars.net/Assets/characters/races/interface/female/interface_px.png',   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) — 128x128 pixel sprite
+  'venus': 'https://cdn.entropywars.net/Assets/characters/races/venus/female/venus_px.png',   // 2026-11-30 VENUS + THE EMPEROR — 128x128 pixel sprite (Sprite AI restyle of her model's front render)
+  'emperor': 'https://cdn.entropywars.net/Assets/characters/races/emperor/male/emperor_px.png',   // 2026-11-30 VENUS + THE EMPEROR — 128x128 pixel sprite (Sprite AI restyle of his model's front render)
   'sophia': 'https://cdn.entropywars.net/Assets/characters/races/sophia/radiant/sophia_radiant_px.png',   // 2026-11-30 SOPHIA + THE ARCHON — 128x128 sprite (Sprite AI restyle of its 3D model's front render)
   'archon': 'https://cdn.entropywars.net/Assets/characters/races/archon/warden/archon_warden_px.png',   // 2026-11-30 SOPHIA + THE ARCHON — 128x128 sprite (Sprite AI restyle of its 3D model's front render)
+  'ouroboros': 'https://cdn.entropywars.net/Assets/characters/races/ouroboros/male/ouroboros_px.png',   // 2026-11-30 THE OUROBOROS — 128x128 pixel sprite (Sprite AI restyle of its model render)
   'abomination': `${_S}/Races/abomination/male/abomination_px.png`,   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name) — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
   'seraphim': `${_S}/Races/seraphim/seraphim_px.png`,   // 2026-11-19 — the wheel within a wheel of eyes (Sprite AI restyle of its 3D design; the old winged pixel art seraphim.png stays on R2)
   'golem': `${_S}/Races/golem/golem_px.png`,   // 2026-11-19 — 128x128 pixel sprite (Sprite AI restyle of its stone 3D model's front render) (the red-armour golem.png stays on R2)

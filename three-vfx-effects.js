@@ -3909,7 +3909,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             if (intent === 'burst' && _GEOM_ON_BURST[spellId] && params && params.tx != null) try { var gb = _geom3D(spellId); if (gb) gb(params.tx, params.ty, undefined, params); } catch (e) {}
             /* THE INSECTS (2026-10-27): mondo's insects on the cast's hit (relayed: the guest sees them too) */
             if (intent === 'burst' && _BUG_ON_BURST[spellId] && params && params.tx != null && !_catOff('spells')) try { _BUG_ON_BURST[spellId](params.tx, params.ty, params); } catch (e) {}
-            if (intent === 'windup' && _BUG_ON_WINDUP[spellId] && params && params.sx != null && !_catOff('spells') && !params.mark) try { _BUG_ON_WINDUP[spellId](params.sx, params.sy, params); } catch (e) {}
+            if (intent === 'windup' && _BUG_ON_WINDUP[spellId] && params && params.sx != null && !_catOff('spells') && !params.mark) try { _BUG_ON_WINDUP[spellId](params.sx, params.sy, params); } catch (e) { console.warn('[VFX] windup look failed', spellId, e); }
             /* THE SEVERED PARTS (2026-10-29): the Halloween pack's body parts in the dead races' gory spells, on the hit (relayed) */
             if (intent === 'burst' && _BP_ON_BURST[spellId] && params && params.tx != null && !_catOff('spells')) try { _BP_ON_BURST[spellId](params.tx, params.ty, params); } catch (e) {}
             if (intent === 'burst' && _CHPG_ON_BURST[spellId] && params && params.tx != null && !_catOff('spells')) try { _CHPG_ON_BURST[spellId](params); } catch (e) { console.warn('[VFX] cheer/guard failed', spellId, e); }   // 📣🏀 THE CHEERLEADER + THE POINT GUARD
@@ -49331,6 +49331,84 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     });
     Object.assign(_spell3DGeometry, { ifPlug: _ifxPlug3D, ifSurge: _ifxSurge3D, ifBalance: _ifxBalance3D, ifUpload: _ifxUpload3D });
 
+    /* ══ THE OUROBOROS (2026-11-30; the kit is a first pass, mondo's to change) ══ The snake that eats its own tail. The body does
+       the move (three-renderer.js THE OUROBOROS: the roll, the thrown hoop, the gulp, the saw); these are the lights on top, all
+       rings, because it is one. Its own colour is old gold; the side reads in the rings (own cyan / enemy pink-orange, _hdSide).
+         TURN OF THE WHEEL: a ring left on every square of the path, dust and sparks at the end.
+         CONSTRICT: three rings closing on the victim at three heights, one after the other.
+         EAT THE TAIL (aura on it): a ring drawing in to nothing at its middle, red and gold flecks pulled in.
+         ETERNAL RETURN (aura on it): three rings out to its reach as the saw bursts open.
+       Kill switch: window.EW_NO_OR_VFX. Notes: docs/notes/champions-combat.md "THE OUROBOROS". */
+    var _ORX_G = 0xd8b34a, _ORX_PALE = 0xf3ead2, _ORX_RED = 0xb3202c;
+    function _orxOff() { return _catOff('spells') || (typeof window !== 'undefined' && !!window.EW_NO_OR_VFX); }
+    EFFECTS['orWheel_impact'] = { layers: [
+        { count: 14, sprite: 'spark', ml: [300, 600], offsetXY: 10, z: [4, 30], tint: _ORX_G, vxRange: 170, vyRange: 170, vzRange: [20, 120], gravity: 260, size0: [3, 6], size1: 1, opacity0: 0.95 },
+        { anchor: 'floor', mode: 'world', sprite: 'halo-ring', ml: 520, z: 3, tint: _ORX_PALE, size0: 16, size1: 60, opacity0: 0.35 },
+    ] };
+    function _orxWheel3D(tx, ty, r, o) {
+        if (_orxOff()) return;
+        o = o || {};
+        var from = _afCaster(tx, ty, o), cu = _fx5UnitAt(tx, ty) || _fx5UnitAt(from.x, from.y), C = _hdSide(cu || { player: o.owner });
+        var ts = _worldPos(tx, ty).ts, n = Math.max(Math.abs(tx - from.x), Math.abs(ty - from.y));
+        if (from.fogged || !(n > 0) || n > 8) n = 0;
+        for (var i = 0; i <= n; i++) (function (k) {
+            var x = n ? Math.round(from.x + (tx - from.x) * k / n) : tx, y = n ? Math.round(from.y + (ty - from.y) * k / n) : ty;
+            if (_afFogHides(x, y)) return;
+            _fxDelay(function () { try { _sigShockRing3D(x, y, { r0: ts * 0.12, r1: ts * 0.5, ms: 460, color: k % 2 ? C.b : C.a, height: ts * 0.04, opacity: 0.5 }); _sigShockRing3D(x, y, { r0: ts * 0.3, r1: ts * 0.42, ms: 380, color: _ORX_G, height: ts * 0.3, torus: true, opacity: 0.4 }); } catch (e) {} }, 60 + k * 110);
+        })(i);
+    }
+    EFFECTS['orCoil_impact'] = { layers: [
+        { sprite: 'flash', ml: 180, z: 50, size0: 12, size1: 52, tint: _ORX_PALE, opacity0: 0.6, delayMs: 760 },
+        { count: 14, sprite: 'spark', ml: [300, 620], offsetXY: 8, z: [20, 70], tint: _ORX_G, vxRange: 150, vyRange: 150, vzRange: [30, 130], gravity: 240, size0: [3, 6], size1: 1, opacity0: 0.95, delayMs: 760 },
+    ] };
+    function _orxCoil3D(tx, ty, r, o) {
+        if (_orxOff() || _afFogHides(tx, ty)) return;
+        o = o || {};
+        var from = _afCaster(tx, ty, o), cu = _fx5UnitAt(from.x, from.y), C = _hdSide(cu || { player: o.owner });
+        var ts = _worldPos(tx, ty).ts, h = _lgBodyH(_lgUidAt(tx, ty), ts);
+        for (var j = 0; j < 3; j++) (function (k) {
+            _fxDelay(function () { try { _sigShockRing3D(tx, ty, { r0: ts * (0.95 - 0.12 * k), r1: ts * 0.16, ms: 440, color: k === 1 ? _ORX_G : (k ? C.b : C.a), height: h * (0.2 + 0.3 * k), torus: true, opacity: 0.55 }); } catch (e) {} }, 420 + k * 140);
+        })(j);
+    }
+    EFFECTS['orDevour_aura'] = { layers: [
+        { count: 18, sprite: 'spark', ml: [500, 800], offsetXY: 60, z: [40, 150], tint: _ORX_RED, vxRange: 30, vyRange: 30, vzRange: [-20, 20], drag: 0.6, size0: [3, 6], size1: 1, opacity0: 0.9, delayMs: 250 },
+        { count: 10, sprite: 'spark', ml: [500, 800], offsetXY: 50, z: [40, 150], tint: _ORX_G, vxRange: 30, vyRange: 30, vzRange: [-20, 20], drag: 0.6, size0: [2, 5], size1: 1, opacity0: 0.9, delayMs: 330 },
+        { sprite: 'flash', ml: 220, z: 100, size0: 40, size1: 8, tint: _ORX_PALE, opacity0: 0.45, delayMs: 700 },
+    ] };
+    function _orxDevour3D(tx, ty, r, o) {
+        if (_orxOff() || _afFogHides(tx, ty)) return null;
+        var cu = _fx5UnitAt(tx, ty), C = _hdSide(cu || { player: (o && o.owner) != null ? o.owner : _cbOwnerNear(tx, ty) });
+        var ts = _worldPos(tx, ty).ts;
+        for (var j = 0; j < 3; j++) (function (k) {
+            _fxDelay(function () { try { _sigShockRing3D(tx, ty, { r0: ts * (0.9 - 0.15 * k), r1: ts * 0.1, ms: 520, color: k === 1 ? _ORX_G : (k ? C.b : C.a), height: ts * (0.12 + 0.2 * k), torus: k > 0, opacity: 0.5 }); } catch (e) {} }, 240 + k * 170);
+        })(j);
+        return true;
+    }
+    EFFECTS['orReturn_aura'] = { layers: [
+        { sprite: 'flash', ml: 240, z: 110, size0: 18, size1: 100, tint: _ORX_PALE, opacity0: 0.55, delayMs: 760 },
+        { count: 22, sprite: 'spark', ml: [350, 700], offsetXY: 16, z: [60, 130], tint: _ORX_G, vxRange: 260, vyRange: 260, vzRange: [-20, 60], drag: 0.8, size0: [3, 7], size1: 1, opacity0: 0.95, delayMs: 780 },
+    ] };
+    EFFECTS['orReturn_impact'] = { layers: [
+        { sprite: 'flash', ml: 170, z: 50, size0: 10, size1: 50, tint: _ORX_PALE, opacity0: 0.7 },
+        { count: 10, sprite: 'spark', ml: [280, 560], offsetXY: 8, z: [30, 70], tint: _ORX_G, vxRange: 160, vyRange: 160, vzRange: [30, 130], gravity: 240, size0: [3, 6], size1: 1, opacity0: 0.95 },
+    ] };
+    function _orxReturn3D(tx, ty, r, o) {
+        if (_orxOff() || _afFogHides(tx, ty)) return null;
+        var cu = _fx5UnitAt(tx, ty), C = _hdSide(cu || { player: (o && o.owner) != null ? o.owner : _cbOwnerNear(tx, ty) });
+        var ts = _worldPos(tx, ty).ts, R = (r > 0 ? r : 2) + 0.5;
+        for (var i = 0; i < 3; i++) (function (j) {
+            _fxDelay(function () { try { _sigShockRing3D(tx, ty, { r0: ts * 0.4, r1: ts * R, ms: 620, color: j === 1 ? _ORX_G : (j ? C.b : C.a), height: ts * (0.3 + 0.1 * j), opacity: 0.4, torus: j > 0 }); } catch (e) {} }, 700 + j * 120);
+        })(i);
+        return true;
+    }
+    Object.assign(SPELL_MAP, {
+        orWheel:  { impact: 'orWheel_impact' },
+        orCoil:   { impact: 'orCoil_impact' },
+        orDevour: { aura: 'orDevour_aura' },
+        orReturn: { aura: 'orReturn_aura', impact: 'orReturn_impact' },
+    });
+    Object.assign(_spell3DGeometry, { orWheel: _orxWheel3D, orCoil: _orxCoil3D, orDevour: _orxDevour3D, orReturn: _orxReturn3D });
+
     /* ══ THE STREAMER + E-GIRL (2026-11-18, mondo approved the kit) ══ One race, live all day: every hit builds the chat (THE
        VIEWERS, battle.js), the spends cash it in. The race's own colour is stream purple; the side reads on the rings (THE RIOT
        PASS: own side cyan-blue, the other side pink-orange). The pop-ups stand BESIDE the body (_tvxPanel), never on the caster,
@@ -77204,6 +77282,251 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             up(el); ring.material.opacity = 0.85 * _pzEnv(el, 0, 80, 800, 1400); ring.scale.setScalar(0.5 + 0.5 * _sigEaseOutCubic(_sigClamp01(el / 500)));
         });
     };
+
+    /* ════ VENUS + THE EMPEROR (2026-11-30, thread "Build Venus and Emperor spells"; mondo: "make their spells and animations and
+       vfx"). FIRST PASS, waiting for his look. Real surfaces from the model list (the garden's apple gilded, the laurel wreath, the
+       lyre, the Greek column, the heart and thumb icons) and drawn sheets (lips, hearts, stars, foam, bread). The race's own colour
+       is rose and gold for her, purple and gold for him; the SIDE reads on the rings (own cyan / enemy pink-orange, _hdSide).
+       Nothing is drawn on the caster's body, the victim's body or the damage number: props stand over the head or beside it.
+         BLOW A KISS: the kiss flies from her hand; hearts and a side ring where it lands (a heart swells over a friend).
+         GOLDEN APPLE: the apple arcs in, lands and spins on the floor; a gold ring and a quarrel of sparks over the 3x3.
+         SEA FOAM: her shell's lid claps (ThreeRenderer.wingAct 'clap'); three foam rings roll out to 2 squares, bubbles rise.
+         HEART'S DESIRE: a line of hearts from the victim to her, a heart beating over its head, rings closing in.
+         THUMBS DOWN: a great gold thumb over the victim turns over and drops. THUMBS UP: it rises, and a laurel settles.
+         BREAD AND CIRCUSES: loaves and petals thrown out to his reach, a gold ring on the floor.
+         ROME BURNS: a lyre plays at his side; columns stand in the fire and fall (the fire itself is the row's own burst).
+       HOW IT RIDES: the travel on the cast's WINDUP beat (_BUG_ON_WINDUP), the hit on its BURST beat (_CHPG_ON_BURST); both ride
+       fire(), which online.js relays, so the guest draws the same (RULE #2). Every group is run by _sigRunOwned, which removes and
+       disposes it at its end. Kill switch window.EW_NO_VE_VFX. Notes: docs/notes/champions-combat.md "VENUS + THE EMPEROR". ════ */
+    var _VE = { rose: 0xff8fb8, deep: 0xe0457a, gold: 0xffcf4a, cream: 0xfff3d6, foam: 0xeafcff, sea: 0x8fe3f0, purple: 0x8a2f6a, ember: 0xff7a2a };
+    function _veOff() { return _svOff() || (typeof window !== 'undefined' && !!window.EW_NO_VE_VFX); }
+    var _VE_FILES = { ve_apple: 'world/props/meshy/ew_plant_apple.glb', ve_thumb: 'world/props/internet_icons/icon_like.glb',
+        ve_laurel: 'world/props/meshy/wishlist/laurel_wreath.glb', ve_lyre: 'world/props/meshy/wishlist/lyre.glb', ve_column: 'world/props/meshy_decor/greek_column.glb' };
+    Object.keys(_VE_FILES).forEach(function (k) { if (!_WPN_MODELS[k]) _WPN_MODELS[k] = { url: 'https://cdn.entropywars.net/Assets/' + _VE_FILES[k], axis: 'y' }; _WPN_TEX_CAP[k] = 1024; });
+    function _veWarm(keys) { for (var i = 0; i < keys.length; i++) try { _wpnLoad(keys[i]); } catch (e) {} }
+    function _veSide(p) {
+        var u = null;
+        try { if (p.uid != null && typeof GAME !== 'undefined' && GAME.state && GAME.state.units) { var us = GAME.state.units; for (var i = 0; i < us.length; i++) if (us[i].id === p.uid) { u = us[i]; break; } } } catch (e) {}
+        try { if (!u && p.sx != null) u = _fx5UnitAt(p.sx, p.sy); } catch (e) {}
+        return _hdSide(u || { player: p.owner });
+    }
+    function _veBubbleTex() {
+        return _pzTex('ve-bubble', 64, 64, function (g) { g.strokeStyle = '#ffffff'; g.lineWidth = 4; g.beginPath(); g.arc(32, 32, 26, 0, 6.29); g.stroke(); g.fillStyle = 'rgba(255,255,255,0.28)'; g.beginPath(); g.arc(32, 32, 26, 0, 6.29); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(22, 21, 7, 4, -0.7, 0, 6.29); g.fill(); });
+    }
+    function _veFoamTex() {
+        return _pzTex('ve-foam2', 256, 256, function (g) {
+            var i, a, r;
+            g.fillStyle = '#ffffff';
+            /* a scalloped band of foam: lobes on the outer edge, a soft wash behind them */
+            g.globalAlpha = 0.28; g.beginPath(); g.arc(128, 128, 104, 0, 6.29); g.arc(128, 128, 62, 0, 6.29, true); g.fill();
+            g.globalAlpha = 0.92; for (i = 0; i < 40; i++) { a = i / 40 * 6.2832; r = 106 + 5 * Math.sin(i * 2.7); g.beginPath(); g.arc(128 + Math.cos(a) * r, 128 + Math.sin(a) * r, 10 + 3 * Math.sin(i * 1.9), 0, 6.29); g.fill(); }
+            g.globalAlpha = 0.6; for (i = 0; i < 30; i++) { a = i / 30 * 6.2832 + 0.1; r = 90 + 4 * Math.sin(i * 3.3); g.beginPath(); g.arc(128 + Math.cos(a) * r, 128 + Math.sin(a) * r, 6 + 2 * Math.sin(i * 2.3), 0, 6.29); g.fill(); }
+            g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 1; g.beginPath(); g.arc(128, 128, 60, 0, 6.29); g.fill();
+        });
+    }
+    function _veBreadTex() {
+        return _pzTex('ve-bread', 96, 64, function (g) {
+            var gr = g.createLinearGradient(0, 8, 0, 60); gr.addColorStop(0, '#f0b860'); gr.addColorStop(0.6, '#c9822e'); gr.addColorStop(1, '#8a5218');
+            g.fillStyle = gr; g.beginPath(); g.ellipse(48, 34, 42, 24, 0, 0, 6.29); g.fill(); g.strokeStyle = '#5e360c'; g.lineWidth = 3; g.stroke();
+            g.strokeStyle = '#ffe2a6'; g.lineWidth = 4; g.lineCap = 'round'; for (var i = 0; i < 3; i++) { g.beginPath(); g.moveTo(26 + i * 18, 22); g.lineTo(34 + i * 18, 40); g.stroke(); }
+        });
+    }
+    function _vePetalTex() { return _pzTex('ve-petal', 48, 48, function (g) { g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(24, 4); g.bezierCurveTo(44, 14, 40, 40, 24, 44); g.bezierCurveTo(8, 40, 4, 14, 24, 4); g.fill(); }); }
+    function _veNoteTex() { return _pzTex('ve-note', 48, 64, function (g) { g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(16, 50, 12, 9, -0.4, 0, 6.29); g.fill(); g.fillRect(25, 8, 5, 44); g.beginPath(); g.moveTo(25, 8); g.quadraticCurveTo(46, 12, 44, 30); g.quadraticCurveTo(40, 20, 30, 20); g.fill(); }); }
+    /* a prop that flies caster -> target on an arc through the windup; -> the prop (or null while its file streams) */
+    function _veLob(F, key, size, A, h0, h1, t0, fly, total, opt, onTick) {
+        var P = _svProp(key, size, opt || {}); if (!P) return null;
+        F.g.add(P.g);
+        return function (el) {
+            var t = _sigClamp01((el - t0) / fly), e = t * t * (3 - 2 * t);
+            P.g.position.set(A.x * (1 - e), (A.y + h0) * (1 - e) + h1 * e + Math.sin(e * Math.PI) * size * 2.2, A.z * (1 - e));
+            P.g.rotation.x = el * 0.011; P.g.rotation.z = el * 0.007;
+            P.fade(_pzEnv(el, t0 - 160, t0, total - 60, total + 120));
+            if (onTick) onTick(el, P, e);
+        };
+    }
+    /* ──────── 🐚 VENUS ──────── */
+    _BUG_ON_WINDUP.vnKiss = function (sx, sy, p) {
+        _veWarm(['ve_apple', 'sv_heart']);
+        if (_veOff() || !_svSeenAny(p) || !_svOnce('vnKiss', p, 600)) return;
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts * _SV_U, A = _lmxRel(F, sx, sy), hold = Math.max(520, (p.holdMs || 900) * 0.72);
+        var lips = _pzSprN(0xffffff, ts * 0.5, _svLipsTex(), F.g), tr = [], i, t0 = hold * 0.4, fly = hold - t0;
+        for (i = 0; i < 8; i++) tr.push({ s: _pzSprN(i % 2 ? _VE.rose : _VE.gold, ts * rn(0.13, 0.2), _svHeartTex(), F.g), f: (i + 1) / 9, j: rn(-0.12, 0.12) * ts });
+        var Hc = _svTop(sx, sy, ts) * 0.84, Ht = _svTop(p.tx, p.ty, ts) * 0.8;
+        var at = function (t, o) { o.set(A.x * (1 - t), (A.y + Hc) * (1 - t) + Ht * t + Math.sin(t * Math.PI) * ts * 0.6, A.z * (1 - t)); };
+        _sigRunOwned(F.g, hold + 200, function (el) {
+            var t = _sigClamp01((el - t0) / fly), e = t * t * (3 - 2 * t);
+            at(e, lips.position); lips.scale.set(ts * (0.42 + 0.16 * Math.sin(el * 0.02)), ts * (0.27 + 0.1 * Math.sin(el * 0.02)), 1);
+            lips.material.opacity = _pzEnv(el, t0 - 200, t0 - 40, hold - 30, hold + 80);
+            for (var k = 0; k < tr.length; k++) { var T = tr[k], age = (e - T.f) * fly; at(T.f, T.s.position); T.s.position.y += T.j + Math.max(0, age) * 0.0003 * ts; T.s.material.opacity = age < 0 ? 0 : Math.max(0, 1 - age / 480); }
+        });
+    };
+    _CHPG_ON_BURST.vnKiss = function (p) {
+        if (_veOff() || !_pzSeen(p.tx, p.ty) || !_pzOnce('ve:kissHit@' + p.tx + ',' + p.ty, 600)) return;
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts * _SV_U, Ht = _svTop(p.tx, p.ty, ts), C = _veSide(p), tu = _fx5UnitAt(p.tx, p.ty), cu = p.sx != null ? _fx5UnitAt(p.sx, p.sy) : null;
+        var friend = !!(tu && cu && tu.player === cu.player);
+        var H = friend ? _svProp('sv_heart', ts * 0.55, { color: 0xff6f9f }) : null;
+        if (H) { H.g.position.set(0, Ht + ts * 0.42, 0); H.g.rotation.y = _svYaw(F); F.g.add(H.g); }
+        var up = _svSpray(F, _svHeartTex(), friend ? 14 : 10, { cols: [_VE.rose, _VE.deep, 0xffffff], y: ts * 0.6, out: friend ? 0.5 : 0.9, up: 0.9, grav: friend ? -0.25 : 1.2, ms: 1300, size: 1.15, spread: 320 });
+        var ring = _svFloor(F, _svRingTex(), ts * 1.6, ts * 1.6, C.a, { add: 1 });
+        _capLight(p.tx, p.ty, 0xff8fb8, { i: 2.0, r: 3.0, ms: 460 });
+        _sigRunOwned(F.g, 1700, function (el) {
+            var pop = _sigEaseOutBack(_sigClamp01(el / 300)), beat = 1 + 0.16 * Math.max(0, Math.sin(el * 0.0125)) * (el < 1000 ? 1 : 0);
+            if (H) { H.g.scale.setScalar(Math.max(0.05, pop) * beat); H.fade(_pzEnv(el, 0, 80, 1100, 1500)); }
+            up(el); ring.material.opacity = 0.85 * _pzEnv(el, 0, 80, 700, 1300); ring.scale.setScalar(0.5 + 0.5 * _sigEaseOutCubic(_sigClamp01(el / 500)));
+        });
+    };
+    _BUG_ON_WINDUP.vnApple = function (sx, sy, p) {
+        _veWarm(['ve_apple']);
+        if (_veOff() || !_svSeenAny(p) || !_svOnce('vnApple', p, 600)) return;
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts * _SV_U, A = _lmxRel(F, sx, sy), hold = Math.max(520, p.holdMs || 900), t0 = hold * 0.45;
+        var lob = _veLob(F, 've_apple', ts * 0.34, A, _svTop(sx, sy, ts) * 0.7, ts * 0.2, t0, hold - t0, hold, { plain: 1, color: _VE.gold });
+        var tw = _svSpray(F, _svStarTex(), 6, { cols: [_VE.gold, _VE.cream], x: A.x, y: A.y + ts * 0.9, z: A.z, out: 0.3, up: 0.5, ms: 600, delay: t0 - 120 });
+        _sigRunOwned(F.g, hold + 140, function (el) { if (lob) lob(el); tw(el); });
+    };
+    _CHPG_ON_BURST.vnApple = function (p) {
+        if (_veOff() || !_pzSeen(p.tx, p.ty) || !_pzOnce('ve:appleHit@' + p.tx + ',' + p.ty, 600)) return;
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts * _SV_U, C = _veSide(p), Ap = _svProp('ve_apple', ts * 0.4, { plain: 1, color: _VE.gold });
+        if (Ap) { Ap.g.position.set(0, ts * 0.24, 0); F.g.add(Ap.g); }
+        var ring = _svFloor(F, _svRingTex(), F.ts * 3, F.ts * 3, _VE.gold, { add: 1 }), ring2 = _svFloor(F, _svRingTex(), F.ts * 3, F.ts * 3, C.a, { add: 1, y: 0.06 });
+        var sp = _svSpray(F, _svStarTex(), 22, { cols: [_VE.gold, _VE.cream, C.b], y: ts * 0.3, out: 2.2, up: 0.9, ms: 900, size: 1.1 });
+        _capLight(p.tx, p.ty, 0xffd870, { i: 2.4, r: 4.2, ms: 480 });
+        _sigRunOwned(F.g, 1500, function (el) {
+            var k = _sigEaseOutCubic(_sigClamp01(el / 420));
+            if (Ap) { Ap.g.rotation.y = el * 0.012; Ap.g.position.y = ts * (0.24 + 0.3 * Math.abs(Math.sin(el * 0.008)) * Math.max(0, 1 - el / 900)); Ap.fade(_pzEnv(el, 0, 60, 1100, 1450)); }
+            sp(el); ring.material.opacity = 0.9 * _pzEnv(el, 0, 60, 600, 1200); ring.scale.setScalar(0.2 + 0.8 * k);
+            ring2.material.opacity = 0.7 * _pzEnv(el, 120, 200, 700, 1300); ring2.scale.setScalar(0.1 + 0.75 * _sigEaseOutCubic(_sigClamp01((el - 120) / 480)));
+        });
+    };
+    _BUG_ON_WINDUP.vnFoam = function (sx, sy, p) {
+        if (_veOff() || !_pzSeen(sx, sy) || !_pzOnce('ve:foam@' + sx + ',' + sy, 900)) return;
+        var hold = Math.max(520, p.holdMs || 900);
+        try { var TR = (typeof ThreeRenderer !== 'undefined') ? ThreeRenderer : null; if (p.uid != null && TR && typeof TR.wingAct === 'function') TR.wingAct(p.uid, 'clap', hold + 700); } catch (e) {}
+        var F = _nrvFrame(sx, sy), ts = F.ts * _SV_U, C = _veSide({ sx: sx, sy: sy, owner: p.owner, uid: p.uid }), R = F.ts * 5.2, rings = [], i;
+        for (i = 0; i < 3; i++) rings.push(_svFloor(F, _veFoamTex(), R, R, i === 1 ? C.a : _VE.foam, { y: 0.05 + 0.012 * i, rot: i * 0.9 }));
+        var bub = _svSpray(F, _veBubbleTex(), 26, { cols: [_VE.foam, _VE.sea, 0xffffff], y: ts * 0.15, out: 1.9, up: 0.8, grav: -0.2, ms: 1500, size: 1.0, spread: 500, delay: Math.min(hold * 0.55, 800) });
+        _fxDelay(function () { try { _capLight(sx, sy, 0xbff4ff, { i: 2.2, r: 5.0, ms: 520 }); } catch (e) {} }, Math.min(hold * 0.6, 850));
+        _sigRunOwned(F.g, hold + 1500, function (el) {
+            for (var j = 0; j < rings.length; j++) {
+                var e0 = Math.min(hold * 0.55, 800) + j * 170, k = _sigEaseOutCubic(_sigClamp01((el - e0) / 760));
+                rings[j].scale.setScalar(0.12 + 0.88 * k); rings[j].rotation.z += 0.004 * (j % 2 ? -1 : 1);
+                rings[j].material.opacity = (j === 1 ? 0.6 : 0.9) * _pzEnv(el, e0, e0 + 90, e0 + 520, e0 + 1050);
+            }
+            bub(el);
+        });
+    };
+    _BUG_ON_WINDUP.vnDesire = function (sx, sy, p) {
+        if (_veOff() || !_svSeenAny(p) || !_svOnce('vnDesire', p, 700)) return;
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts * _SV_U, A = _lmxRel(F, sx, sy), hold = Math.max(520, p.holdMs || 900), n = 10, hs = [], i;
+        var Hc = _svTop(sx, sy, ts) * 0.8, Ht = _svTop(p.tx, p.ty, ts) * 0.75;
+        for (i = 0; i < n; i++) hs.push(_pzSprN(i % 2 ? _VE.rose : _VE.deep, ts * (0.16 + 0.05 * (i % 3)), _svHeartTex(), F.g));
+        _sigRunOwned(F.g, hold + 500, function (el) {
+            /* the hearts go from the victim to her, one after another: it is drawn TO her */
+            for (var k = 0; k < n; k++) {
+                var t = _sigClamp01((el - k * 55) / Math.max(300, hold - 120)), e = t * t * (3 - 2 * t), w = Math.sin(e * Math.PI);
+                hs[k].position.set(A.x * e + Math.cos(el * 0.006 + k) * ts * 0.12 * w, Ht * (1 - e) + (A.y + Hc) * e + w * ts * 0.35, A.z * e + Math.sin(el * 0.006 + k) * ts * 0.12 * w);
+                hs[k].material.opacity = _pzEnv(el, k * 55, k * 55 + 100, hold + 100, hold + 450) * (0.55 + 0.45 * w);
+            }
+        });
+    };
+    _CHPG_ON_BURST.vnDesire = function (p) {
+        if (_veOff() || !_pzSeen(p.tx, p.ty) || !_pzOnce('ve:desireHit@' + p.tx + ',' + p.ty, 700)) return;
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts * _SV_U, Ht = _svTop(p.tx, p.ty, ts), C = _veSide(p), H = _svProp('sv_heart', ts * 0.7, { color: 0xff4f8a });
+        if (H) { H.g.position.set(0, Ht + ts * 0.5, 0); H.g.rotation.y = _svYaw(F); F.g.add(H.g); }
+        for (var i = 0; i < 3; i++) (function (j) { _fxDelay(function () { try { _sigShockRing3D(p.tx, p.ty, { r0: F.ts * (0.9 - 0.1 * j), r1: F.ts * 0.14, ms: 420, color: j === 1 ? _VE.rose : (j ? C.b : C.a), height: Ht * (0.25 + 0.3 * j), torus: true, opacity: 0.5 }); } catch (e) {} }, j * 140); })(i);
+        var up = _svSpray(F, _svHeartTex(), 12, { cols: [_VE.rose, _VE.deep, C.a], y: Ht * 0.7, out: 0.45, up: 0.7, grav: -0.3, ms: 1500, size: 1.1, spread: 500 });
+        _capLight(p.tx, p.ty, 0xff6f9f, { i: 2.4, r: 3.2, ms: 520 });
+        _sigRunOwned(F.g, 2000, function (el) {
+            var pop = _sigEaseOutBack(_sigClamp01(el / 320)), beat = 1 + 0.22 * Math.max(0, Math.sin(el * 0.013)) * (el < 1400 ? 1 : 0);
+            if (H) { H.g.scale.setScalar(Math.max(0.05, pop) * beat); H.fade(_pzEnv(el, 0, 80, 1450, 1900)); }
+            up(el);
+        });
+    };
+    /* ──────── 🏛 THE EMPEROR ──────── */
+    /* the great thumb over a square: rises upright (up) or turns over and drops (down) */
+    function _veThumb(p, down) {
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts * _SV_U, Ht = _svTop(p.tx, p.ty, ts), C = _veSide(p), T = _svProp('ve_thumb', ts * 0.62, { lift: 1.25 });
+        var top = Ht + ts * 0.7;
+        if (T) { T.g.position.set(0, top, 0); T.g.rotation.y = _svYaw(F); F.g.add(T.g); }
+        var ring = _svFloor(F, _svRingTex(), ts * 1.9, ts * 1.9, C.a, { add: 1 });
+        var sp = _svSpray(F, _svStarTex(), down ? 10 : 16, { cols: down ? [C.b, _VE.gold] : [_VE.gold, _VE.cream], y: down ? ts * 0.25 : Ht, out: down ? 1.3 : 0.7, up: down ? 0.6 : 1.1, ms: 900, delay: down ? 520 : 200 });
+        if (down) _fxDelay(function () { try { _sigShockRing3D(p.tx, p.ty, { r0: F.ts * 0.15, r1: F.ts * 0.7, ms: 380, color: C.b, height: ts * 0.06 }); } catch (e) {} }, 520);
+        _capLight(p.tx, p.ty, 0xffd870, { i: 2.0, r: 3.0, ms: 460 });
+        _sigRunOwned(F.g, 1600, function (el) {
+            var pop = _sigEaseOutBack(_sigClamp01(el / 260));
+            if (T) {
+                T.g.scale.setScalar(Math.max(0.05, pop));
+                if (down) { var tu = _sigEaseOutCubic(_sigClamp01((el - 180) / 300)), dr = _sigClamp01((el - 430) / 120); T.g.rotation.z = Math.PI * tu; T.g.position.y = top - dr * dr * (top - Ht - ts * 0.3); }
+                else T.g.position.y = top + ts * 0.3 * _sigEaseOutCubic(_sigClamp01((el - 150) / 500));
+                T.fade(_pzEnv(el, 0, 70, 1150, 1550));
+            }
+            sp(el); ring.material.opacity = 0.85 * _pzEnv(el, down ? 500 : 80, down ? 560 : 160, 1000, 1500); ring.scale.setScalar(0.5 + 0.5 * _sigEaseOutCubic(_sigClamp01((el - (down ? 500 : 80)) / 420)));
+        });
+        return F;
+    }
+    var _VE_EM = ['ve_thumb', 've_laurel', 've_lyre', 've_column'];
+    _BUG_ON_WINDUP.emThumbsDown = function () { _veWarm(_VE_EM); };
+    _CHPG_ON_BURST.emThumbsDown = function (p) {
+        if (_veOff() || !_pzSeen(p.tx, p.ty) || !_pzOnce('ve:down@' + p.tx + ',' + p.ty, 600)) return;
+        _veThumb(p, true);
+    };
+    _BUG_ON_WINDUP.emThumbsUp = function () { _veWarm(_VE_EM); };
+    _CHPG_ON_BURST.emThumbsUp = function (p) {
+        if (_veOff() || !_pzSeen(p.tx, p.ty) || !_pzOnce('ve:up@' + p.tx + ',' + p.ty, 600)) return;
+        _veThumb(p, false);
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts * _SV_U, Ht = _svTop(p.tx, p.ty, ts), L = _svProp('ve_laurel', ts * 0.5, { fit: 'w', lift: 1.5 });
+        if (L) { F.g.add(L.g); }
+        _sigRunOwned(F.g, 1700, function (el) {
+            if (!L) return;
+            var k = _sigEaseOutCubic(_sigClamp01((el - 250) / 600));
+            L.g.position.set(0, Ht + ts * (0.75 - 0.68 * k), 0); L.g.rotation.y = el * 0.004; L.fade(_pzEnv(el, 250, 400, 1300, 1650));
+        });
+    };
+    _BUG_ON_WINDUP.emBread = function (sx, sy, p) {
+        _veWarm(_VE_EM);
+        if (_veOff() || !_pzSeen(sx, sy) || !_pzOnce('ve:bread@' + sx + ',' + sy, 900)) return;
+        var F = _nrvFrame(sx, sy), ts = F.ts * _SV_U, hold = Math.max(420, p.holdMs || 700), C = _veSide({ sx: sx, sy: sy, owner: p.owner, uid: p.uid }), Hc = _svTop(sx, sy, ts);
+        var loaves = _svSpray(F, _veBreadTex(), 16, { cols: [0xffffff], y: Hc * 0.8, out: 2.6, up: 1.5, grav: 2.6, ms: 1300, size: 3.6, spread: 260, delay: hold * 0.5 });
+        var petals = _svSpray(F, _vePetalTex(), 30, { cols: [_VE.rose, _VE.gold, _VE.cream, _VE.purple], y: Hc * 1.1, out: 2.4, up: 1.6, grav: 0.9, ms: 1900, size: 1.7, spread: 500, delay: hold * 0.5 });
+        var ring = _svFloor(F, _svRingTex(), F.ts * 7, F.ts * 7, _VE.gold, { add: 1 }), ring2 = _svFloor(F, _svRingTex(), F.ts * 7, F.ts * 7, C.a, { add: 1, y: 0.06 });
+        _sigRunOwned(F.g, hold + 2100, function (el) {
+            var e0 = hold * 0.5, k = _sigEaseOutCubic(_sigClamp01((el - e0) / 700));
+            loaves(el); petals(el);
+            ring.scale.setScalar(0.1 + 0.9 * k); ring.material.opacity = 0.8 * _pzEnv(el, e0, e0 + 80, e0 + 500, e0 + 1100);
+            ring2.scale.setScalar(0.05 + 0.85 * k); ring2.material.opacity = 0.6 * _pzEnv(el, e0 + 100, e0 + 200, e0 + 600, e0 + 1200);
+        });
+    };
+    _BUG_ON_WINDUP.emRome = function (sx, sy, p) {
+        _veWarm(_VE_EM);
+        if (_veOff() || !_pzSeen(sx, sy) || !_pzOnce('ve:lyre@' + sx + ',' + sy, 900)) return;
+        var F = _nrvFrame(sx, sy), ts = F.ts * _SV_U, hold = Math.max(520, p.holdMs || 900), A = _lmxRel(F, p.tx, p.ty), S = _svSide(F, { x: A.x, y: 0, z: A.z });
+        var L = _svProp('ve_lyre', ts * 0.6, { fit: 'h', lift: 1.5 }), Hc = _svTop(sx, sy, ts);
+        if (L) { L.g.position.set(S.x * ts * 0.8, Hc * 0.62, S.z * ts * 0.8); L.g.rotation.y = _svYaw(F); F.g.add(L.g); }
+        var notes = _svSpray(F, _veNoteTex(), 9, { cols: [_VE.gold, _VE.cream, _VE.ember], x: S.x * ts * 0.8, y: Hc * 0.8, z: S.z * ts * 0.8, out: 0.5, up: 0.8, grav: -0.3, ms: 1300, size: 1.2, spread: Math.max(300, hold) });
+        _sigRunOwned(F.g, hold + 1300, function (el) {
+            if (L) { L.g.position.y = Hc * 0.62 + ts * 0.05 * Math.sin(el * 0.006); L.g.rotation.z = 0.12 * Math.sin(el * 0.02); L.fade(_pzEnv(el, 0, 140, hold + 700, hold + 1200)); }
+            notes(el);
+        });
+    };
+    _CHPG_ON_BURST.emRome = function (p) {
+        if (_veOff() || !_pzSeen(p.tx, p.ty) || !_pzOnce('ve:rome@' + p.tx + ',' + p.ty, 900)) return;
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts * _SV_U, cols = [], spots = [[-1.4, -0.9, 1], [1.2, 1.1, -1], [0.3, -1.6, 1]], i;
+        for (i = 0; i < spots.length; i++) {
+            var Cn = _svProp('ve_column', ts * 1.5, { fit: 'h', foot: 1, lift: 1.3 }); if (!Cn) continue;
+            var piv = new THREE.Group(); piv.position.set(spots[i][0] * F.ts, 0, spots[i][1] * F.ts); piv.rotation.y = rn(0, 6.28); piv.add(Cn.g); F.g.add(piv);
+            cols.push({ P: Cn, piv: piv, dir: spots[i][2], d: 120 + i * 160 });
+        }
+        var em = _svSpray(F, _svStarTex(), 34, { cols: [_VE.ember, _VE.gold, 0xff3b1a], y: ts * 0.2, out: 3.4, up: 1.6, grav: 0.5, ms: 1700, size: 0.8, spread: 700 });
+        _sigRunOwned(F.g, 2100, function (el) {
+            for (var j = 0; j < cols.length; j++) {
+                var c = cols[j], t = _sigClamp01((el - c.d - 500) / 620);
+                c.piv.rotation.z = c.dir * 1.5 * t * t; c.P.g.scale.setScalar(Math.max(0.05, _sigEaseOutBack(_sigClamp01((el - c.d) / 300))));
+                c.P.fade(_pzEnv(el, c.d, c.d + 120, 1500, 2000));
+            }
+            em(el);
+        });
+    };
+    ['vnKiss', 'vnApple', 'vnFoam', 'vnDesire', 'emThumbsDown', 'emThumbsUp', 'emBread'].forEach(function (id) { SPELL_MAP[id] = { impact: 'svQuiet_fx', aoe: 'svQuiet_fx', aura: 'svQuiet_fx' }; });
 
     /* SPINDLE CURSE: the spinning wheel comes up out of the floor beside the victim, its thread drawn out to the hand; on the hit the
        finger is pricked (one red spark) and the moon and its stars start to turn over the head */

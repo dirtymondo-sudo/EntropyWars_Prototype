@@ -15550,6 +15550,24 @@ found by tools (not by eye), and where each is fixed:
   (headful, `--gpu=webgpu`); the pass changes ground heights and rows only, nothing a renderer draws its own way.
 - **NOT DONE / SEEN**: the low walk between Valley Road's bank and South Avenue rises 2 m in its last square (rows 142-144); five straddlers stand on
   ground a level off their floor (in67, in93, inM0, inM1, inM10: as in the compact city); every bake prints `THE SPREAD: straddler ...` for them.
+  (FIXED 11-30: see THE PUSHED BUILDINGS STAND ON THEIR GROUND below.)
+
+### THE SPREAD, THE PUSHED BUILDINGS STAND ON THEIR GROUND (2026-11-30, thread "Fix buried building and sidewalk dip")
+mondo 11-30, from The Highway [5,13], square -50,55: "a building kinda buried underground and the sidewalk dipping down weird".
+**Cause.** THE STRADDLERS (the polish pass above). The compact city cut such a back-lot building's floor into the HIGHER of its two plots, its front
+on the lower one. spread.js pushes it wholly onto one side but carried its floor's height with it: `dc:inM10` stood in a 7 x 7 m pit 3.5 m under the
+pavement on every side, and the Highway's new frontage ground (one relaxed lattice hung between the edges round it) hung down to the pit's rim, which
+was the dipping sidewalk. The same in `dc:in93` (3.5 m, its door at the foot of a bank) and `dc:inM0` / `dc:inM1` (1.75 m). These were the pass's
+"NOT DONE: five straddlers a level off their floor".
+**Fix (spread.js section 0, THE FLOOR GOES TO THE GROUND IT NOW STANDS ON).** After the push the building's squares take the ground before its DOOR;
+when the door looks onto the new road, the ground on its other three sides. A building with one of those sides already at its floor is LEFT (`dc:in67`:
+set into a terrace, front and south at grade). Every row carrying its id with a `y` of its own goes up with it (in93's shell arch). The bake prints
+`its floor moved N m` or `left: a side of it stands at its floor` for each.
+**Checked.** find-softlocks traps 0, crevices 0, no new slot by the four; find-bumps the same 2 groups; find-doors 339 walk-ins, 1 drawn closed (as
+before); bake-mall / bake-hero-tower / bake-map rerun (the city's map picture re-put). Pictures: project files `buried-building/`.
+**A scan worth keeping** (not a tool yet): for every `texbuilding`, its footprint's height against the squares round it in `slope.cells`. What it
+still lists, all OLDER than the spread and inside districts (plots a level apart, a building's front on the step): P09-04-B2, P09-06-B2/B3,
+P09-07-B2, P10-07-B2 (Entertainment, front 1.75 m off), P08-09-B2 (north 3.5 m up), P03-05-B1-u2. Not looked at in the game yet.
 
 ### THE HILLS REJOINED (2026-11-28, thread "Rework the Hills with a scenic sign view")
 mondo 11-28: "you didnt catch or fix how disaster city in the hills is split apart now? I think that whole area needs a pass, ideally the disaster city
@@ -15725,3 +15743,12 @@ Not done: no NPC, sign or name was added to any of the three; no vista row for t
 - New catalogue rows for more pieces of the castle file: `castle_wall_2`, `castle_wall_ruined`, `castle_wall_2_ruined`, `castle_tower_ruined`, `castle_tower_door`, `castle_gate_open` (the wall rows block by their own rectangle). The file has more still: walkway walls, a corner, building blocks and their roofs, scaffolds, a gate door, window bars.
 - LEARNED: a prop row set on top of a ghost `wall` row stands on the wall's TOP, `floor: false` or not. Block a pack wall by its catalogue row's `rect`, never by an unseen wall under it. And look in the pack file itself before drawing a building in code: the model list named only five of the castle file's 26 pieces.
 
+
+## THE LONG LEGS — no post ends in the air (2026-11-30, mondo: "some pole floating in the air", the lantern lane by the Arcade, Entertainment)
+- CAUSE: an `arch` row stands at ONE height (its building's base, or the ground under its origin). The lantern lane was one row 30 m long at the height of its west end; the walk under it drops 1.75 m on the way to the Arcade's door, so every post past the drop ended 1.75 m up. The same class as THE GROUNDED FENCES and THE SLANTED MEDIANS: one long thing, one height.
+- THE LANE (`docs/disaster-city/districts/E.js`): now a row a bay of posts (`dc:E-lane-<w|e>-b<k>:arch`), a row a gate (`-g<i>`), a row a blade sign (`-s<i>`, its origin under its own post). Each stands on the ground under itself; the lanterns always did (a prop each).
+- THE RULE FOR THE WHOLE CITY (`bake-disaster-city.js` THE LONG LEGS, the work in `docs/disaster-city/spread.js` `longLegs`): the tool's LAST step reads the written room back and measures every POST of every ground-standing `arch` row (a `cyl` of radius 0.6 or less, a `box` no wider than 1.2 m; 1 m or taller; its foot on the row's ground; no `hug` / `shear`) against the game's own ground (`hqTerrainHeight`). Ground 0.08..6 m lower: the post is grown DOWN to it, its top stays. Never shortened, never an inside (`:in`, `:kit`, `:tower`), never the highway's own rows, never a row raised over the ground (an upper floor). The log line `THE LONG LEGS: N posts of M rows` names the rows. First run: 39 posts of 28 rows (awning and canopy posts out on a lower pavement, Bayside's lifeguard tower, the skate park's sign, three letters of the hill sign, two Hills sheds).
+- SO: a new long run of posts in a district file is best written a row a bay (it then follows the ground, wires and all); a post that still ends over lower ground is caught by the tool. A WIDE piece (a wall, a slab) is not grown: use `hug` / `shear`, or split it.
+- NOT TOUCHED: `hills:quarrycut` (wide rock boxes over a cut), posts that stand IN higher ground (they just go into it).
+- The bake from main moved one `city_bench` (x -68.25 z -210.735, Financial) that some PR set by hand in data.js: kept as on main.
+- Proof `/mnt/project-files/floating-pole/lantern_lane_after.png`.
