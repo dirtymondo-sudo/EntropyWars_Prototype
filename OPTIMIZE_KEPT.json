@@ -475,6 +475,38 @@
   "size": 343484,
   "why": "optimizer kept the original (already compressed in place, or under 5 % gain)"
  },
+ "Assets/world/packs/bitsoft_military_vehicles/mil_ah64.glb": {
+  "size": 499300,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/bitsoft_military_vehicles/mil_cg47.glb": {
+  "size": 1864312,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/bitsoft_military_vehicles/mil_ch53.glb": {
+  "size": 938572,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/bitsoft_military_vehicles/mil_f15.glb": {
+  "size": 527348,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/bitsoft_military_vehicles/mil_f22.glb": {
+  "size": 450792,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/bitsoft_military_vehicles/mil_m3.glb": {
+  "size": 472864,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/bitsoft_military_vehicles/mil_tree1.glb": {
+  "size": 196344,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/bitsoft_military_vehicles/mil_tree2.glb": {
+  "size": 184016,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
  "Assets/world/packs/blendervoyage_graveyard/psxg_jack_o_lantern_1.glb": {
   "size": 49144,
   "why": "optimizer kept the original (already compressed in place, or under 5 % gain)"

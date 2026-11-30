@@ -395,6 +395,25 @@ exports.ground = ctx => { bind(ctx);
       line(hx - 1.2, hz - 1.7, hx - 1.2, hz + 1.7, 0.4, 0xf0f0f0); line(hx + 1.2, hz - 1.7, hx + 1.2, hz + 1.7, 0.4, 0xf0f0f0); line(hx - 1.2, hz, hx + 1.2, hz, 0.4, 0xf0f0f0);
       Pm('helicopter', hx, hz, { face: 0 }); }
     P('military_jeep', 26, 65, { face: 90 }); P('military_jeep', 40, 94, { face: 0 });                                      // by the pad; on the range
+    /* ── THE MILITARY VEHICLES PACK (11-30, mondo: "add these military vehicles to area 51"; BitSoft's pack, data.js `mil_*`, bake-military-pack.py).
+       A `mil_*` model's nose is its own +z: `face` is the compass way the nose looks (0 north, 90 east). Nothing on the base road, the runway or
+       the yellow taxi line. Seen on screen. ── */
+    /* THE HANGAR'S APRON: the F-15 and the F-22 nose out, one each side of the yellow taxi line (a 5.6 m lane stays open down the line to the door) */
+    Pm('mil_f15', gx(15.3), gx(83.1), { face: 0 }); Pm('mil_f22', gx(20.8), gx(83.1), { face: 0 });
+    line(gx(13.4), gx(80.3), gx(13.4), gx(85.8), 0.2, 0xe8c020); line(gx(17.2), gx(80.3), gx(17.2), gx(85.8), 0.2, 0xe8c020); line(gx(18.8), gx(80.3), gx(18.8), gx(85.8), 0.2, 0xe8c020); line(gx(22.8), gx(80.3), gx(22.8), gx(85.8), 0.2, 0xe8c020);
+    /* THE HEAVY LIFT STAND: a concrete hardstand east of the tower, south of the Pens, for the CH-53 (34 m of it; its rotor turns over the stand) */
+    for (let y = 68; y < 75; y++) for (let x = 34; x < 45; x++) setPaint(x, y, SLAB);
+    setPaint(35, 75, SLAB);
+    { const x0 = gx(34) + 0.3, x1 = gx(45) - 0.3, z0 = gx(68) + 0.3, z1 = gx(75) - 0.3; line(x0, z0, x1, z0, 0.25, 0xe8c020); line(x1, z0, x1, z1, 0.25, 0xe8c020); line(x1, z1, x0, z1, 0.25, 0xe8c020); line(x0, z1, x0, z0, 0.25, 0xe8c020);
+      const hx = gx(40.2), hz = gx(71.5); for (let i = 0; i < 24; i++) { const a0 = i / 24 * Math.PI * 2, a1 = (i + 1) / 24 * Math.PI * 2; line(hx + Math.cos(a0) * 7.5, hz + Math.sin(a0) * 7.5, hx + Math.cos(a1) * 7.5, hz + Math.sin(a1) * 7.5, 0.35, 0xf0f0f0); }
+      Pm('mil_ch53', gx(38.8), hz, { face: 90 }); }
+    /* THE GUNSHIP PAD: the AH-64 on a concrete pad of its own where the base road meets the lake bed, west of the radome (nose west) */
+    for (let y = 70; y < 74; y++) for (let x = 2; x < 7; x++) setPaint(x, y, SLAB);
+    { const hx = gx(4.2), hz = gx(71.6); for (let i = 0; i < 20; i++) { const a0 = i / 20 * Math.PI * 2, a1 = (i + 1) / 20 * Math.PI * 2; line(hx + Math.cos(a0) * 5, hz + Math.sin(a0) * 5, hx + Math.cos(a1) * 5, hz + Math.sin(a1) * 5, 0.3, 0xe8c020); }
+      line(hx - 1.2, hz - 1.7, hx - 1.2, hz + 1.7, 0.4, 0xf0f0f0); line(hx + 1.2, hz - 1.7, hx + 1.2, hz + 1.7, 0.4, 0xf0f0f0); line(hx - 1.2, hz, hx + 1.2, hz, 0.4, 0xf0f0f0);
+      Pm('mil_ah64', hx, hz, { face: 270 }); }
+    /* THE BRADLEYS: one covering the gate from inside the wire, one in the cantonment's car park, one on the range */
+    Pm('mil_m3', gc(5), gx(57), { face: 0 }); Pm('mil_m3', gc(35), gx(60.3), { face: 0 }); Pm('mil_m3', gc(35), gx(90.5), { face: 180 });
     /* THE DISH: the search radar on two squares by two, the radio mast in its chain-link square, two small dishes; the weather mast and the windsocks by Runway 33 */
     Pm('radar_antenna', gx(5), gx(60), { face: 0 }); P('lattice_pylon', 10, 59, {});
     Pm('chain_fence', gc(10), gx(59), {}); Pm('chain_fence', gc(10), gx(60), {}); Pm('chain_fence', gx(10), gc(59), { face: 90 }); Pm('chain_fence', gx(11), gc(59), { face: 90 });
