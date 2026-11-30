@@ -16199,4 +16199,9 @@ dies and a current carries you back.
 - THE DEEP'S OWN EDGES (delivery 3, his pick 5): `HQ_SEA_EDGES.deep` (`rooms`: The Deep + the Sea Floor; `dark` 10 m, `free` 3 m, `pull`,
   `reach` 40). Past a drowned room's line the water goes black and a current runs back toward the room (`_hqTickEdgeDeep`); it outruns a
   sprinting swimmer near 9 m. No Kraken. Probe: `dev.edge().deep` = metres past, `.ice` = triangle counts.
-- NOT DONE: Babel's canal end and the River Road's water (the plan's optional gate / weir); swimming across the Katana / Volcano line.
+- THE CROSSING (11-30, mondo: "yes, connect them"): Katana's north line and the Volcano Island's south line are one line of the world map. A row's
+  `cross: { side: { span, room, dx, dz } }` makes that stretch a way through (`_hqEdgeCrossAt`, the tick emits `kraken` / `cross`, map.js changes
+  room and calls `ThreeRenderer.hq.edgeArrive(x, z, yaw)`): you arrive in the other room's water at the same place of the world, five metres
+  inside, looking the way you swam. A boat goes home and you arrive swimming. Proof: Volcano (30, 125) -> Katana (9, -184); Katana north -> Volcano.
+  It is a room change with the load card, not a seamless walk; the drawn land past Katana's north line is still the map's generic shore.
+- NOT DONE: Babel's canal end and the River Road's water (the plan's optional gate / weir).
