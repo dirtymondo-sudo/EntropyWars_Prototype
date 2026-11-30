@@ -39,6 +39,11 @@ const READ = () => {
     return 'none';
   }, MAP));
   await sleep(2500);
+  if (process.env.BUILDER) {   // BUILDER=1: the party builder with the Ouroboros in slot 1, photographed, then on to the fight
+    console.log('builder', await page.evaluate(() => { try { const st = GAME.state; st.partyMeta[1] = st.partyMeta[1] || []; st.partyMeta[1][0] = Object.assign({}, st.partyMeta[1][0], { race: 'ouroboros', gender: 'male' }); delete st.partyMeta[1][0].customSpells; delete st.partyMeta[1][0].appearance; st.builderSelectedPlayer = 1; st.builderSelectedSlot = 0; renderBuilder(); return 'phase ' + st.phase; } catch (e) { return 'err ' + e.message; } }));
+    for (let i = 0; i < 4; i++) { await sleep(i ? 2200 : 25000); await page.screenshot({ path: `${OUT}/${TAG}_builder_${i}.png` }); }
+    if (process.env.BUILDER === 'only') { await browser.close(); return; }
+  }
   const START = () => { const st = GAME.state; try { window.applyPartyBuild(false); } catch (e) {}
     st.partyMeta[1] = st.partyMeta[1] || [];
     st.partyMeta[1][0] = Object.assign({}, st.partyMeta[1][0], { race: (window.__pgRace || 'ouroboros'), gender: window.__pgGender || 'male' }); delete st.partyMeta[1][0].customSpells; delete st.partyMeta[1][0].appearance;

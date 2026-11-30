@@ -3396,7 +3396,7 @@ const RACE_MODELS_3D = {
      chain of bones (repo tool bake-ouroboros.py). procRig 'ouroboros' (three-renderer.js THE OUROBOROS) makes every clip from the
      snake's shape: the ring that turns, the roll, the bite, the four spells. The ring is about 2.6 m across. */
   'ouroboros': {
-    male: { model: 'https://cdn.entropywars.net/Assets/characters/races/ouroboros/male/ouroboros.glb', clips: {}, procRig: 'ouroboros', heightRatio: 1.95, yawOffset: 0, basicAttackKind: 'claw',
+    male: { model: 'https://cdn.entropywars.net/Assets/characters/races/ouroboros/male/ouroboros.glb', clips: {}, procRig: 'ouroboros', heightRatio: 1.95, yawOffset: 0, showYaw: Math.PI / 2, basicAttackKind: 'claw',
       moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1 },
   },
   'hollow': {
