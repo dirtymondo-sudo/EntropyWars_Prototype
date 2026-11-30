@@ -49652,6 +49652,77 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     });
     Object.assign(_spell3DGeometry, { orWheel: _orxWheel3D, orCoil: _orxCoil3D, orDevour: _orxDevour3D, orReturn: _orxReturn3D });
 
+    /* ══ THE HYDRA (2026-11-30, thread "Build the Hydra boss"; the kit is a first pass, mondo's to change) ══ The heads do the move
+       (three-renderer.js THE HYDRA: the striking head rears and lunges, Thrash whips every neck and the tail); these are the lights
+       on top. Its own colour is rust red; the side reads on the rings (own cyan / enemy pink-orange, _hdSide), never over the
+       body or the number.
+         BITE: a snap of sparks and a small ring on the victim.   VENOM SPIT: a green splash and a ring of the side's colour.
+         COIL LASH: two rings closing on the victim.               THRASH (aura on it): two rings out over its reach, dust.
+         THE HEADS (battle.js _hyFx, relayed): CUT, a spray of blood; GROW, a wet ring; SEAR, embers and a hot ring.
+       Kill switch: window.EW_NO_HY_VFX. Notes: docs/notes/champions-combat.md "THE HYDRA". */
+    var _HYX_R = 0xb5482c, _HYX_PALE = 0xf3d6c8, _HYX_VEN = 0x7ee04a, _HYX_FIRE = 0xff8a3a;
+    function _hyxOff() { return _catOff('spells') || (typeof window !== 'undefined' && !!window.EW_NO_HY_VFX); }
+    function _hyxRing(tx, ty, o, delay, rings) {
+        if (_hyxOff() || _afFogHides(tx, ty)) return null;
+        o = o || {};
+        var from = _afCaster(tx, ty, o), cu = _fx5UnitAt(from.x, from.y) || _fx5UnitAt(tx, ty), C = _hdSide(cu || { player: o.owner != null ? o.owner : _cbOwnerNear(tx, ty) });
+        var ts = _worldPos(tx, ty).ts;
+        rings.forEach(function (R, k) {
+            _fxDelay(function () { try { _sigShockRing3D(tx, ty, { r0: ts * R[0], r1: ts * R[1], ms: R[2] || 420, color: R[3] === 'own' ? _HYX_R : (k % 2 ? C.b : C.a), height: ts * (R[4] || 0.06), torus: !!R[5], opacity: 0.5 }); } catch (e) {} }, delay + k * 120);
+        });
+        return true;
+    }
+    EFFECTS['hyBite_impact'] = { layers: [
+        { count: 12, sprite: 'spark', ml: [260, 520], offsetXY: 8, z: [30, 70], tint: _HYX_PALE, vxRange: 160, vyRange: 160, vzRange: [20, 120], gravity: 260, size0: [3, 6], size1: 1, opacity0: 0.95 },
+        { count: 5, sprite: 'blood-mist', ml: [300, 500], offsetXY: 8, z: [40, 70], tint: 0x7a1010, vxRange: 40, vyRange: 40, vzRange: [10, 40], size0: [5, 8], size1: [10, 14], opacity0: 0.4 },
+    ] };
+    function _hyxBite3D(tx, ty, r, o) { return _hyxRing(tx, ty, o, 0, [[0.1, 0.45, 300]]); }
+    EFFECTS['hyVenom_impact'] = { layers: [
+        { count: 16, sprite: 'spark', ml: [320, 640], offsetXY: 10, z: [20, 70], tint: _HYX_VEN, vxRange: 140, vyRange: 140, vzRange: [30, 120], gravity: 300, size0: [3, 7], size1: 1, opacity0: 0.9 },
+        { count: 6, sprite: 'blood-mist', ml: [500, 800], offsetXY: 12, z: [20, 60], tint: 0x3f8a1e, vxRange: 30, vyRange: 30, vzRange: [5, 30], size0: [6, 9], size1: [14, 18], opacity0: 0.4 },
+    ] };
+    function _hyxVenom3D(tx, ty, r, o) { return _hyxRing(tx, ty, o, 0, [[0.12, 0.55, 420]]); }
+    EFFECTS['hyCoil_impact'] = { layers: [
+        { count: 10, sprite: 'spark', ml: [280, 560], offsetXY: 8, z: [20, 60], tint: _HYX_R, vxRange: 140, vyRange: 140, vzRange: [20, 110], gravity: 240, size0: [3, 6], size1: 1, opacity0: 0.95 },
+    ] };
+    function _hyxCoil3D(tx, ty, r, o) { return _hyxRing(tx, ty, o, 200, [[0.9, 0.18, 420, null, 0.3, true], [0.8, 0.16, 420, null, 0.6, true]]); }
+    EFFECTS['hyThrash_aura'] = { layers: [
+        { count: 20, sprite: 'spark', ml: [350, 700], offsetXY: 18, z: [10, 40], tint: 0xc9a77a, vxRange: 240, vyRange: 240, vzRange: [10, 80], gravity: 200, size0: [3, 7], size1: 1, opacity0: 0.8, delayMs: 650 },
+    ] };
+    EFFECTS['hyThrash_impact'] = { layers: [
+        { sprite: 'flash', ml: 170, z: 50, size0: 10, size1: 46, tint: _HYX_PALE, opacity0: 0.6 },
+        { count: 10, sprite: 'spark', ml: [280, 560], offsetXY: 8, z: [30, 70], tint: _HYX_R, vxRange: 160, vyRange: 160, vzRange: [30, 130], gravity: 240, size0: [3, 6], size1: 1, opacity0: 0.95 },
+    ] };
+    function _hyxThrash3D(tx, ty, r, o) { return _hyxRing(tx, ty, o, 650, [[0.4, (r > 0 ? r : 1) + 0.6, 560], [0.4, (r > 0 ? r : 1) + 0.4, 520, 'own', 0.2, true]]); }
+    EFFECTS['hyCut_impact'] = { layers: [
+        { count: 14, sprite: 'blood-mist', ml: [400, 800], offsetXY: 14, z: [120, 200], tint: 0x8a1010, vxRange: 80, vyRange: 80, vzRange: [-40, 60], gravity: 160, size0: [5, 9], size1: [12, 18], opacity0: 0.55 },
+        { count: 10, sprite: 'spark', ml: [300, 600], offsetXY: 10, z: [130, 200], tint: 0xc02020, vxRange: 160, vyRange: 160, vzRange: [0, 120], gravity: 320, size0: [3, 6], size1: 1, opacity0: 0.9 },
+    ] };
+    EFFECTS['hyGrow_impact'] = { layers: [
+        { count: 8, sprite: 'blood-mist', ml: [400, 700], offsetXY: 10, z: [120, 180], tint: 0x9a4a3a, vxRange: 30, vyRange: 30, vzRange: [10, 50], size0: [6, 9], size1: [12, 16], opacity0: 0.45 },
+    ] };
+    EFFECTS['hySear_impact'] = { layers: [
+        { count: 18, sprite: 'spark', ml: [400, 900], offsetXY: 14, z: [110, 190], tint: _HYX_FIRE, vxRange: 60, vyRange: 60, vzRange: [40, 140], gravity: -40, size0: [3, 6], size1: 1, opacity0: 0.95 },
+        { sprite: 'flash', ml: 220, z: 150, size0: 14, size1: 50, tint: _HYX_FIRE, opacity0: 0.5 },
+    ] };
+    function _hyxHeadRing(tx, ty, r, o, col) {
+        if (_hyxOff() || _afFogHides(tx, ty)) return null;
+        var ts = _worldPos(tx, ty).ts;
+        try { _sigShockRing3D(tx, ty, { r0: ts * 0.15, r1: ts * 0.7, ms: 420, color: col, height: ts * 0.9, torus: true, opacity: 0.45 }); } catch (e) {}
+        return true;
+    }
+    Object.assign(SPELL_MAP, {
+        hyBite:   { impact: 'hyBite_impact' },
+        hyVenom:  { impact: 'hyVenom_impact' },
+        hyCoil:   { impact: 'hyCoil_impact' },
+        hyThrash: { aura: 'hyThrash_aura', impact: 'hyThrash_impact' },
+        hyCut:    { impact: 'hyCut_impact' },
+        hyGrow:   { impact: 'hyGrow_impact' },
+        hySear:   { impact: 'hySear_impact' },
+    });
+    Object.assign(_spell3DGeometry, { hyBite: _hyxBite3D, hyVenom: _hyxVenom3D, hyCoil: _hyxCoil3D, hyThrash: _hyxThrash3D,
+        hyGrow: function (tx, ty, r, o) { return _hyxHeadRing(tx, ty, r, o, _HYX_R); }, hySear: function (tx, ty, r, o) { return _hyxHeadRing(tx, ty, r, o, _HYX_FIRE); } });
+
     /* ══ THE STREAMER + E-GIRL (2026-11-18, mondo approved the kit) ══ One race, live all day: every hit builds the chat (THE
        VIEWERS, battle.js), the spends cash it in. The race's own colour is stream purple; the side reads on the rings (THE RIOT
        PASS: own side cyan-blue, the other side pink-orange). The pop-ups stand BESIDE the body (_tvxPanel), never on the caster,

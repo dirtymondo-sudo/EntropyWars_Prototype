@@ -16225,3 +16225,45 @@ not as big as disaster city and the beach so it should be fine". His 11-17 rule 
 - LEARNT: a grid's first row in the joined room is (its own z0 + its shift - the room's z0) / 3.5, not the shift / 3.5 (the first bake stood
   Katana 36 rows north, on top of the strait).
 - Proof 11-30: from Katana's north water the real Volcano Island stands across the strait; both islands' ground, buildings and props where they were.
+
+
+## HYPERBOLEA, THE ROOM — the sword-and-sorcery land under Hollow Earth (2026-11-30, mondo's OK on the plan doc "Sword and sorcery area plan")
+**What it is.** `site_prebuilt_hollow_earth_ug_hyperbolea`: 5 x 4 plots (60 x 48 squares, 210 x 168 m), an under-layer room of the
+Hollow Earth zone at world plots -5..-1 x 14..17, south of the Nesting Ground. LORE (mondo 11-30): the land the Flood never
+reached, no advanced civilization, "just lawlessness and monsters and heroes and sorcerers". Agartha stays separate (the
+Nordics' advanced city): never link the two. Genre only: no name or look from an existing sword-and-sorcery work.
+**The tool.** `node bake-hyperbolea.js [--dry-run | --check]` lays THE HEIGHT PLAN (`docs/plans/world-polish/plans/hyperbolea.js`,
+the picture mondo saw, PR #2818) square for square and then runs the five district files. `--check` compares every open
+square's feet with the plan (0 off). It writes the room between `HYPERBOLEA-BEGIN / END` and its two link rows between
+`HYPERBOLEA-LINKS-BEGIN / END` in data.js. After a change: the bake, `node bake-map.js site_prebuilt_hollow_earth_ug_hyperbolea`,
+`--put` the map picture, `node find-softlocks.js` + `node find-doors.js` on the room.
+**The districts** (one file each, `docs/areas/hyperbolea/districts/<S G J C K>.js`, `build(ctx)` + a `reach` list the bake proves is
+walked to from the Bone Gate; a `reach` square is kept clear of every prop):
+- S THE RED STEPPE: the Bone Gate (two arches of `hb_giant_rib` on the rocks over the Tribute Road), the Overlook, the Standing
+  Stones, the Watering Hole, the Old Battlefield, the Hide Camp (`hb_hide_tent`, the Chief's Hall: walk-in), the Proving Ring.
+- G THE FALLEN GIANT: the Skull Temple = `hb_giant_skull`, walked into through its teeth to an altar (squares 54, 3..5; the rest
+  of its squares carry an unseen wall), the Rib Cage over the Giant's Road, the Bronze Hand (`hb_bronze_hand`), the bone pit.
+- J THE MUSHROOM JUNGLE: the jungle itself is the bake's (trees on every bank of district J); the file adds the Hunters' Glade,
+  the Falls at the river's head, the Ruin (walk-in), the idol shelf, the Serpent Arch (`hb_serpent_arch`) and the Serpent Temple (walk-in).
+- C THE WICKED CITY: mud houses with flat roofs behind one brick wall; the Caravanserai, the Counting House, the Tavern, the
+  Fence's House, the Watch House, the Den, the Smoke House and the Beast Cages are all walked into (find-doors: 12 walk-ins,
+  0 closed in the room); the Brass Gate is drawn between the wall's two towers; the Bazaar's middle and the Pit stay clear (fights).
+- K THE SKULL CRAG: the gibbet at the Crag's Foot, the Crag Stair, the skull in the crag (`hb_skull_cliff`, 15 m), the Black
+  Tower: a walk-in hall of black stone drawn 24.5 m tall. ONE FLOOR for now: upper floors are not built.
+This is BASE dressing. The dressing threads (S + G + J; C + K) and the residents / quest thread add to the district files.
+**The ways in.** `hollow_hyperbolea`: a trail, the cleft south of the Nesting Ground (Hollow Earth x 96.25, z 75.25) <-> the Bone
+Gate (north wall); walked both ways in the probe. `colosseum_pit`: a hidden way (a `secret` link: a draught found with the
+protractor, like `vatican_hell`): the Colosseum's plaza by the east beast wagon <-> the back wall of the Pit's Beast Cages.
+**What the build taught (engine facts, true for any plan-laid room on slope cells):**
+- A feature row with absolute heights needs `absY: true` (`ramp`, `bridge`, `stream`, `deck`): without it `_hqTSlopeFeatures`
+  adds the ground under it (the water stood at twice its height).
+- A `stream` takes every square its centre line touches, ends included: pull each end 0.2 m in. Its sheet is drawn 0.5 m under `y`.
+- A ghost `wall`'s box runs t / 2 past each end: `ctx.solid` shortens the run so the box ends on the squares' edge.
+- A prop's `face` is a compass heading (0 = its +Z looks north, 90 east). `hb_giant_rib` stands on its foot at its origin and
+  leans 10 m to its head: face 0 leans east, 90 south, 180 west, 270 north (an arch = two ribs a full width apart, turned to each other).
+- A prop whose middle is past the room's edge is cut by the cavern wall (the skull cliff showed only its jaw): keep set pieces inside.
+- THE LOW LIPS: the rock along a lookout's edge is 0.45 of a level high (bake `LIPS`), and inland rock is capped 2.5 levels over
+  the ground beside it, so the land is seen from the Overlook; only the outer three squares climb to the cavern wall.
+- `playtest_city.js` views: `"ground": true` stands the camera on the terrain (`y` alone is from room level 0: under the ground here).
+**The red steppe.** `calm_redgrass` (CALM_TERRAIN sheet `calm_redgrass_1.png`, `bake-calm-terrain.py` `bake_redgrass`), the
+climate `steppe` in ZONE_FLORA, the tuft colour in three-renderer.js. The room's look is its own (amber, in the room row).

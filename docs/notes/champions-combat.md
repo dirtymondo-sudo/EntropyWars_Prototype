@@ -7511,3 +7511,96 @@ chasing its tail and its body made like an infinity pattern instead of a circle"
   Tail closes it, for the bite.
 - `showYaw` (sprites.js RACE_MODELS_3D, any race): an extra turn in the menu viewers only (party builder stage, dock, tiles);
   the Ouroboros has PI / 2 so its shape faces you. Battle is untouched.
+
+## THE WIZARD SPLIT (2026-11-30, thread "Split the Wizard into three"; mondo's Hyperbolea plan https://claude.ai/artifact/NTGDv3f8SQnu2qLTYnRvrU, "The magic split", approved 11-30)
+One race (`wizard`, the man labelled Wizard, the woman Witch, one kit) became three that play apart. No spell left the game:
+every one of the old seven sits on the race it suits. Kits and numbers are a FIRST PASS, his to change.
+
+| | Wizard (`wizard`) | Witch / Warlock (`witch`) | Sorcerer / Sorceress (`sorcerer`) |
+|---|---|---|---|
+| Magic | learned | bought from a demon (the board: "Witch makes pact with demons") | born in the blood |
+| Own rows | Counterspell, Magic Missile, Arcane Sigil, Spellsteal, NEW The Last Page | Polymorph, Hocus Pocus (moved, unchanged), NEW Familiar, NEW Cauldron; Hex of Agony borrowed | none: Absolute Zero (moved) + Ice Spear, Static Shock, Combust, Chain Lightning, Inferno borrowed |
+| Tree | Arcane Sigil · Spellsteal / Counterspell · Magic Missile · The Last Page | Familiar · Hex of Agony / Cauldron · Polymorph · Hocus Pocus | Ice Spear / Static Shock · Combust · Chain Lightning · Absolute Zero / Inferno |
+| Families | highwizardry, arcane, ancientknowledge | thepact (new, unique), witchcraft, blackmagic, poison, demonicabilities | lightning, fire, ice, blood |
+| Rule (passive) | THE SPELLBOOK `wzSpellbook` | THE DEBT `wtDebt` | THE BLOOD `scBlood` |
+| Home | Came A Lot, Stonehenge | Fairy Forest | Hyperbolea (Hollow Earth); villains |
+
+- THE SPELLBOOK: each different spell cast writes a page (`unit._wzBook`, ids, max 5); every page = 6% off all his MP costs
+  (getSpellMpCostFor `_wzCostMult`). The Last Page (`wzLastPage`, `wzPageMult` 0.15) = HEAVY single target +15% a page.
+- THE DEBT: the passive's `spellCostMult` 0.25 (the engine's own cost hook, as the Cyborg's Power Core); each cast adds a mark
+  (`unit._wtDebt`, max 5); at the round end (`_nrRoundEnd` -> `_wsRoundEnd`) she loses 5% max HP a mark, never the last 1 HP;
+  a kill clears it (`_wtDebtPaid` in applyDamageToUnit's kill block).
+- THE BLOOD: `unit._scBlood` +1 at every round end (max 5) unless Hexed; his spell hits (opts.spellId, not DoTs) x(1 + 0.08 a
+  point) in applyDamageToUnit (`_wsDmgMult`); at 5 it bursts: 90 magic on every unit beside him (both sides), back to 0.
+  Immune to Silence (immuneStatus).
+- The ring falls out of the rules: Counterspell Silences a Witch, a Hex stops the Blood, nothing of the Wizard's Silences a Sorcerer.
+- Familiar = `summonUnit` key `crow` (three-renderer.js `_SUMMON_ANIMALS.crow`, the crow animal file), pecks 35 + Hexed 2.
+  Cauldron = a poisoned 3x3 aoe (Miasma's `leaveTerrain`).
+- Moved with the Witch: her Meshy model + MPFB remade look, sprite sheets, portrait, staff hold, DOOR roster lines (`witch`),
+  residents (`witch f` in Came A Lot's Orchard, Stonehenge's Avenue, the Fairy Forest's Wishing Pool), and a `witch` row beside
+  every `wizard` row in Came A Lot's old encounter pools. Finishers: the typed defaults (no own row yet).
+- Online: the three counters are plain numbers/arrays on the unit (state sync); every text is showFloatingTextForUnit (relayed).
+- Concepts: /mnt/project-files/wizard-split/ (sheets 1-2, items.py, gen.py). mondo's picks 11-30: 2 (the horned Warlock of the
+  woods), 4 (the green-rune Sorcerer), 5 (the serpent-queen Sorceress), 7 (the blue-hat female Wizard). Models (models.py: Meshy
+  image-to-3d + Meshy's own rig; the Running GLB is the unit file, as Venus): R2 `Assets/characters/races/witch/male/Meshy_AI_warlock_Running.glb`,
+  `sorcerer/male/Meshy_AI_sorcerer_Running.glb`, `sorcerer/female/Meshy_AI_sorceress_Running.glb`, `wizard/female/Meshy_AI_wizardf_Running.glb`,
+  each with its `Assets/opt/` copy. sprites.js RACE_MODELS_3D 'witch'.male, 'sorcerer', 'wizard'.female. A Warlock resident stands
+  at the Fairy Forest's Fairy Ring by night; the Sorcerers' residents are Hyperbolea's (thread 9).
+- NOT DONE: own finishers (typed defaults), own cast clips, a HUD counter for the Debt / Blood / pages (floating texts only),
+  pixel sprites + portraits for the four new looks, AI rows untrained on the new kits.
+
+## THE BARBARIAN + THE AMAZON (2026-11-30, thread "Build the Barbarian and the Amazon"; Hyperbolea thread 4)
+mondo approved the Hyperbolea plan (https://claude.ai/artifact/NTGDv3f8SQnu2qLTYnRvrU) and picked the looks from concept sheet 3
+(project files `barbarian-amazon/sheet_3_round2.jpg`: 10 him, 12 her, 14 the Amazon, 16 the greatsword; spear 8 + shield 9 from sheet 2).
+His look rules (11-30): fewer accessories, the women brunette, "basically a bikini", no capes or flowing parts. Genre only: no Conan / He-Man names or looks.
+- THE BARBARIAN (`barbarian`, male + female, bruiser, range 1). The plan's line: "No magic at all. No MP bar and cannot be Silenced. Hits
+  harder the lower his HP falls, and a kill gives the action back."
+  - MP 0: every spell `cost: 0, manaCostOverride: 0` and waits on a cooldown. A no-MP race (base mp 0) gets no MP from a birth sign
+    or gear either (data.js computeUnitStats, map.js the gear bonus), and a unit with maxMp 0 draws NO MP bar (three-renderer.js plates,
+    hud.js panels; was a full blue bar).
+  - Untamed (`bbUntamed`): `immuneStatus: ['silence']`.
+  - Fury (`bbFury`): battle.js `_bbFuryMult` from applyDamageToUnit: x(1 + 0.5 x the share of his HP that is gone), against enemies; not DoTs, not echoes.
+  - Spells: Cleave (aoe 1, bleed, a kill refunds the AP: `onKillRefundAp`), Skull Splitter (leap 3, push 1, stagger), Blood Up (ATK +2, SPD +1,
+    taunt radius 2), Red Whirlwind (self aoe 165, bleed). Finisher `fin_barbarian` "Head Taken".
+- THE AMAZON (`amazon`, female, tank, range 2). "Spear and round shield ... Holds ground. Enemies who step out of the squares beside her take a free hit."
+  - Hold the Ground (`amHoldGround`): `oppAttackChance: 1.0, oppAttackMult: 1.5` (the Gangster's Shank engine).
+  - Spells: Spear Thrust (line 2, bleed), Shield Wall (DEF +2, MDEF +1), Javelin (range 5, root), Charge of the Steppe (tackle 4, push 2). Finisher `fin_amazon` "Run Through".
+- LOOKS: MPFB creator looks (sprites.js RACE_CREATOR_LOOKS, `EW_CREATOR_LOOK_RACES`); weapons held by RACE_CREATOR_LOOK_DEFS `hold` / `hold2`
+  (the Amazon's shield on the left forearm, `open: true`). Meshy T2 outfits baked with bake-outfit.py; Meshy fused skin into the bikini shells,
+  so those shells are dropped (`DROP=`) and the bikinis are the pack's `mhw_punkduck_bikini02_*` tinted fur / bronze. Weapons = Meshy
+  `world/props/meshy/weapons/greatsword.glb`, `amazon_spear.glb`, `amazon_shield.glb` (the PSX Melee pack has only modern tools).
+- Both are first passes: numbers, names and looks are mondo's to change.
+## THE HYDRA (2026-11-30, the Pit Hydra boss; Hyperbolea plan)
+mondo picked concept 3 of four (the Pit Hydra: rust-red, iron collars, broken chains). The kit is a FIRST PASS, his to change.
+- Race `hydra` (male only, sprite `hydra_px.png`), 1500 HP, bruiser, fire weak / poison resist, range 2 basic bite. Spells: Bite
+  (hyBite), Venom Spit (hyVenom, poison 3), Coil Lash (hyCoil, pull 2), Thrash (hyThrash, all enemies within 1).
+- THE HEADS (battle.js): starts with 3 heads (each 15 % of max HP), up to 7. The body's own turn is the first activation of the
+  round (2 AP as usual). After it, every other living head takes its OWN turn: 1 AP, no walking (`headturn` greys MOVE), its id moved
+  in `state._blitzTurnOrderIds` after the next unfinished unit, so heads interleave with the other side. State lives on the unit
+  (`_hyHeads` [{hp,max,s}], `_hyStumps` [{s,seared}], `_hyActs`, `_hyActive`, `_hyHeadTurn`) and rides the normal state sync.
+- A PHYSICAL hit cuts into the most-hurt head; past its HP the head falls and leaves an open stump. At the body's next turn start
+  every open stump grows TWO heads (cap 7) unless the Hydra is Burning, which sears it. A FIRE hit sears every open stump at once.
+  Water's douse takes the Burn off, so the stumps grow again. Magic that is not fire hurts the body but cuts no head.
+- No heads and no open stumps left: the hit kills it. VFX `hyCut` / `hyGrow` / `hySear` go through V.fire('impact') (relayed).
+- Probe: `playtest_hydra.js` (acts `cut`, `grow`, `sear`, `heads:N`, `strike:N`); `window._hyDebug` = init / turnStart / nextHead / hit.
+
+## HYPERBOLEA'S BEASTS: THE RIDER, THE MAMMOTH, THE BEAST TAMER (2026-11-30, thread "Build Hyperbolea's beast units"; Hyperbolea plan thread 6; mondo picked concepts 1, 3, 5, 7; the KITS are Claude's first pass, waiting for his look)
+Three new races in AVAILABLE_RACES (data.js + server.js), each with stats, class, affinity, profile, terrain, biome (`inner_earth`), family,
+finisher (borrowed stagings), price, a passive and four tree rows. battle.js block "HYPERBOLEA'S BEASTS" (after VENUS + THE EMPEROR).
+- THE RIDER ('both': the tribe's man and woman on a feathered raptor). Passive `rdMount` A MOUNT YOU CAN LOSE: the raptor's own HP is
+  `unit.rdMount / rdMountMax` (55% of max HP, set at the first hit; the HUD chip RAPTOR n/m, hud.js). While it stands EVERY blow lands on it
+  (`_rdMountTake`, applyDamageToUnit after the Abomination's line; the killing blow's overflow is lost, never the rider's). At 0,
+  `_rdDismount`: `appearance.form = 'foot'` (sprites.js getRace3DModel → RIDER_FOOT_3D, the Meshy rigged rider on the shared library;
+  three-renderer.js hashes the form into the structural serial so the body swaps at once), status `rdOnFoot` (kind 'state': no cleanse,
+  steal or dispel; MOV -2, for the fight), the killer Marked 3 rounds, and the four rows swap slot for slot like THE RAT KING
+  (`RIDER_FOOT_SWAP` through `_ratSwapKit`): Pounce → Bolas, Tail Sweep → Quick Step, Run Them Down → Avenge, Pack Roar → Last Stand.
+  The on-foot rows are data.js `RIDER_FOOT_SPELLS`, outside RACE_ABILITIES (no pool, no borrow). All plain values: rides the state sync.
+- THE MAMMOTH (one body, under male). Passive `mmThickWool`: 20% less physical damage (`_mmWoolMult`). 6,000 kg = colossal: no push
+  moves it (getUnitPushDistance). ONE SQUARE for now; the four-square body (walks through small units, carries an ally) is its own engine
+  job (no unit in the engine has more than one square). Rows: Tusk Toss (push 2), Stampede (dash 4), Trumpet (self 5x5, push 1, Feared),
+  Ice Age Stomp (3x3, Slow).
+- THE BEAST TAMER (female). Rows: Call the Lion (new summonDef key `lion`: three-renderer.js `_SUMMON_ANIMALS.lion` draws the animals'
+  PSX lion, SUMMON_LOOK 🦁 mauls), the handler's Wolf Pack and Elephant (shared rows), Sic 'Em (`btSicEm: 6`: after the hit every summon
+  of hers within 6 of the target leaps to a free square beside it and bites, `_btSicEm` from the after-cast hooks). Passive `btBeasts`:
+  her summons bite 20% harder and take one more hit (`_btBeastJoin` in the summonUnit block).
+Models: models-assets.md "HYPERBOLEA'S BEASTS' BONES".

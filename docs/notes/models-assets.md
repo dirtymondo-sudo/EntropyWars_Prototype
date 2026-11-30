@@ -2296,6 +2296,26 @@ patches on its sides; Meshy gave the lotus a stem under its pads (sink it into t
 Meshy: 1002 credits before, 447 after (image 9, model 15). Concepts, renders, batch1.json (with the 4 added rows), scripts and Meshy
 task ids: project files `meshy-flora-katana-b1/` (owner account only).
 
+## HYPERBOLEA'S SET PIECES (2026-11-30, MADE + IN THE CATALOGUE)
+mondo 11-30 approved the sword-and-sorcery district Hyperbolea (plan doc https://claude.ai/artifact/NTGDv3f8SQnu2qLTYnRvrU, "The
+thread split" row 2) and its eight Meshy set pieces; his OK on the concept sheet (11-30, "Model all eight"). Genre only: no
+copied looks (the skull cliff is eroded rock, not a built stone skull; no jawbridge). Made: concepts nano-banana-pro (skull cliff,
+serpent arch and hide tent redone before he saw them: built-from-blocks cliff, two loose snakes with no arch, a painted tipi ->
+a fur hut on mammoth tusks; the tipi `hb_hide_tent_1.png` is kept), models image-to-3d meshy-t2.5 smart-topology at the row's
+triangles. Prep (`hyperbolea-set-pieces/prep.js`, gltf-transform): real height, base y 0, centred, metallic 0, nothing repainted.
+THE SKULL'S MAW: the four middle upper teeth cut out (`--cut`, triangles whose centre is in a box) so the mouth + nose hollow is
+a doorway from the ground, and the shell made TWO-SIDED IN THE MESH (`--twosided`: every triangle again on its own vertices,
+wound the other way, normal turned in). The game draws catalogue Meshy props FrontSide whatever the GLB's doubleSided says: the
+first upload showed the light through the eyes and the maw. LESSON for any walk-in Meshy shell: double the triangles in the file.
+A cut leaves unused vertices: compact the primitive (gltf-transform `compactPrimitive`) or the optimizer's KTX2 check fails.
+Wired: GLBs + KTX2 `.opt.glb` (Assets/opt/) on R2 `Assets/world/props/meshy/hyperbolea/<name>.glb`, ASSET_MANIFEST rows, data.js
+HQ_CATALOGUE_ALL rows `hb_*` (group 'Meshy props · Hyperbolea'; each row's comment gives the facing, size and where to block),
+list-models.js SOURCES row, MODEL_LIST.md. Proof: placed for a probe in Hollow Earth's Inner Sun plot (removed again). NOT placed
+anywhere: Hyperbolea's room + dressing threads place them. Known: the skull's underside is open at floor height under the cheek
+arches (wall it in code if the inside should close); the bronze hand reads green (patina) more than bronze; the serpent arch's
+opening is narrow in the file (row h 12 makes it 3.3 m). Concepts, renders, scripts (gen.py, models.py, prep.js, render.js),
+Meshy task ids: project files `hyperbolea-set-pieces/` (owner account only). Meshy ~5,108 -> ~4,600 (others spent in parallel).
+
 ## THE ALIEN SHIPS (2026-11-20, MADE + IN THE CATALOGUE)
 mondo 11-20 (thread "Make unique spaceships for alien races"): "annunaki, mantid, cosmic wraith, grey, nordic, reptilian, martian,
 astronaut (shuttle), bligblog, and barbarella all need their own unique spaceship ... We already have a saucer and a triangle, but i
@@ -2890,3 +2910,34 @@ mondo 11-30: "Uploaded this construction pack to dress the industrial district w
   ranch barn and the Corn Fields' sheds (garden fork, hoe, sickle, barrows, water trough = `con_water_tank`); the Mountains' lodge workshop; Moon and Mars
   bases (gas bottles, drums, cages); DOOR HQ's janitor closets and loading dock (the Doorman's kit: buckets, ladders, tools); plot dungeons' store rooms
   (crates, shelving); and as PvP board cover (drums, crates, road blocks are all one-square solids).
+
+## THE BARBARIAN + THE AMAZON'S PIECES (2026-11-30)
+Meshy T2 a-pose bodies -> `bake-outfit.py` -> `charactercreation/wear/ewm_t2barbarian_outfit.glb` (loincloth + boots), `ewm_t2barbarianf_outfit.glb`
+(fur boots + bracers), `ewm_t2amazon_outfit.glb` (bronze bracers). The bikini shells came fused with skin: dropped by hand with
+`DROP='x,y,z,r;...'` (points measured from the eyes; the exact lists are in project files `barbarian-amazon/`), the bikinis are pack pieces.
+Weapons: Meshy t2.5 at 2,500-3,000 tris, catalogue `wp_greatsword` (upright in its file: fit by `h`, not `span`), `wp_amazon_spear`, `wp_amazon_shield`;
+optimized copies made (find-unoptimized). Notes: champions-combat.md "THE BARBARIAN + THE AMAZON".
+## THE HYDRA'S BONES (2026-11-30, `bake-hydra.py`)
+Meshy refuses to rig a four-legged body ("must be humanoid"), so the Hydra is rigged in code (numpy, no Blender, texture untouched).
+Meshy made TWO models from mondo's pick (project files `hydra-boss/models/`): a headless body with three pink stumps, and one neck + head.
+`python3 -I bake-hydra.py <hydra_body.glb> <hydra_neck.glb> <out.glb> [--heads 7] [--size 3.2] [--stretch 1.4] [--neck 0.5] [--sink 0.2]`:
+body bones ewHyRoot > ewHyHips > ewHyChest, tail ewHyTail0..6, legs ewHyLeg{BL,BR,FL,FR}0..2; the stumps found by the pink texture.
+The neck's straight half is stretched, then ONE neck mesh is shared by 7 nodes, each on its own chain ewHyN<i>_0..5 > ewHyN<i>H,
+rooted on stump i % 3. Root extras carry {stumps, neckLen, heads, size}. three-renderer.js THE HYDRA (procRig `hydra`) poses it and
+`_hyTick` lays the live heads on their stumps, fans heads sharing one, hides the rest (scale 0.0001). Live at
+`Assets/characters/races/hydra/male/hydra.glb` (+ its KTX2 optimized copy).
+
+## HYPERBOLEA'S BEASTS' BONES (2026-11-30, `bake-rider.py`, `bake-mammoth.py`)
+Meshy image-to-3d from mondo's picks (project files `hyperbolea-beasts/`: concepts, `models/`, `sprites/`); the people rigged by Meshy.
+- `python3 -I bake-mammoth.py <elephant-3d.fbx> <mammoth.glb> <out.glb>` (bpy): the mammoth scaled feet-to-feet onto the game's elephant
+  (`Assets/world/animals/elephant/elephant-3d.fbx`) and its weights copied over (nearest), each leg's weights kept to its own side,
+  everything in front of the front hooves on the head (tusks + trunk ride the head: the elephant's longer trunk chain tore them), a
+  Laplacian smooth; the elephant's IDLE/WALK/RUN with the trunk curves dropped, plus Toss, Trumpet, Hit, Death made in code. Front +Z.
+  → `Assets/characters/races/mammoth/male/mammoth.glb`; procRig `mammothBody` (three-renderer.js `_hbFileClips`) plays the file's clips.
+- `python3 -I bake-rider.py ...` (bpy): the raptor gets hand-placed bones (`rp*`: hips, spine, chest, neck, head, four tail, arms, legs)
+  and nearest-bone weights; the Meshy rider's legs are posed seated and applied, the rider's armature joined into the raptor's (Hips
+  under `rpSpine`); clips Idle, Trot, Gallop, Bite, Roar, Hit, Death. → `Assets/characters/races/rider/<g>/rider_<m|f>_mounted.glb`,
+  procRig `riderMount`. On foot: `Meshy_AI_rider_<m|f>_Running.glb` beside it (the shared library).
+- The Beast Tamer: `Assets/characters/races/beasttamer/female/Meshy_AI_beast_tamer_Running.glb` on the shared library.
+- Pixel sprites (models-assets.md "THE PIXEL SPRITES FROM SPRITE AI"): front renders cut, `sprite_restyle` at 128, `<race>_px.png`.
+All six GLBs have their optimized copies (RULE #1f).

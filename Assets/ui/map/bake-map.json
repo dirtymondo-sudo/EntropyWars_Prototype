@@ -698,5 +698,15 @@
   "v": "bb7561c35b",
   "bytes": 606,
   "s": "2.8"
+ },
+ "site_prebuilt_hollow_earth_ug_hyperbolea": {
+  "id": "site_prebuilt_hollow_earth_ug_hyperbolea",
+  "nx": 60,
+  "nz": 48,
+  "h0": 1.75,
+  "hs": 0.25,
+  "v": "4fb5be8321",
+  "bytes": 1894,
+  "s": "2.6"
  }
 }
