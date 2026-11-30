@@ -25,7 +25,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1400 |
+| Meshy AI | no | 1404 |
 | Meshy AI, reworked by Claude | no | 37 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 109 |
@@ -273,6 +273,8 @@ Every race in the game. "creator look also baked" = a character-creator build of
 | snowman | `Assets/characters/races/snowman/male/snowman.glb` | Meshy AI, reworked by Claude | Meshy AI parts made from Claude's snowman concepts 2026-11-27 on mondo's order (ONE snowball, the carrot, ONE stick arm, the top hat, the scarf; project files snowman/models) put together by Claude in Blender (project files snowman/tools/assemble.py): the snowball used three times + once small in the twig hand, the stick twice, the scarf cut into its ring and two tails, coal lumps and twig brows made in the script, every part its own node, for the Snowman race's moving-parts rig (three-renderer.js THE SNOWMAN) |
 | sophia | `Assets/characters/races/sophia/radiant/Meshy_AI_sophia_radiant_Running.glb` | Meshy AI, reworked by Claude | Meshy AI from mondo's picks of the 11-29 ten-unit concepts (Sophia of the light + Sophia fallen, the lion-headed Archon warden + the masked Archon jailer), Meshy's own rig, bodies generated bare; every halo, sphere, light wing, chain and key ring is made in code (three-renderer.js THE GNOSTICS) |
 | sophia (female) | `Assets/characters/races/sophia/fallen/Meshy_AI_sophia_fallen_Running.glb` | Meshy AI, reworked by Claude | Meshy AI from mondo's picks of the 11-29 ten-unit concepts (Sophia of the light + Sophia fallen, the lion-headed Archon warden + the masked Archon jailer), Meshy's own rig, bodies generated bare; every halo, sphere, light wing, chain and key ring is made in code (three-renderer.js THE GNOSTICS) |
+| sorcerer | `Assets/characters/races/sorcerer/male/Meshy_AI_sorcerer_Running.glb` | Meshy AI | Meshy AI image-to-3d + Meshy's own rig, made by Claude through the Meshy API from mondo's picks of the 11-30 wizard split concepts (Warlock 2, Sorcerer 4, Sorceress 5, female Wizard 7); project files wizard-split/ |
+| sorcerer (female) | `Assets/characters/races/sorcerer/female/Meshy_AI_sorceress_Running.glb` | Meshy AI | Meshy AI image-to-3d + Meshy's own rig, made by Claude through the Meshy API from mondo's picks of the 11-30 wizard split concepts (Warlock 2, Sorcerer 4, Sorceress 5, female Wizard 7); project files wizard-split/ |
 | spy (female) | `Assets/characters/races/spy/Meshy_AI_spy_female_Running.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | starfish | `Assets/characters/races/starfish/Meshy_AI_sentient_starfish_Running.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | streamer — creator look also baked | `Assets/characters/races/streamer/male/Meshy_AI_streamer_m_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API from the approved concepts (the Streamer + the E-Girl, mondo 2026-11-18: the Meshy look is the default, the MPFB look stays pickable) |
@@ -306,8 +308,10 @@ Every race in the game. "creator look also baked" = a character-creator build of
 | weatherman (female) | `Assets/characters/races/weatherman/female/Meshy_AI_news_anchor_f_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API from mondo's picked concepts (THE WEATHERMAN + NEWS ANCHOR, 2026-11-24: Weatherman B with the hair strand fixed, News Anchor 3b; project files unit-concepts-20261124/ + weather-news/) |
 | wendigo | `Assets/characters/races/wendigo/male/Meshy_AI_wendigo_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API (THE NEW RACES 2, mondo 2026-11-17 picks from the zone characters; concepts + models in project files new-races-2/; the Boltzmann Brain is unrigged) |
 | werewolf — creator look also baked | `Assets/characters/races/werewolf/male/Meshy_AI_werewolf_m_v2_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API from mondo's picked concepts (THE COMING RACES 2, 2026-11-23; the Bear's polar look + the Rat King are form looks; project files char-concepts-20261123/) |
+| witch | `Assets/characters/races/witch/male/Meshy_AI_warlock_Running.glb` | Meshy AI | Meshy AI image-to-3d + Meshy's own rig, made by Claude through the Meshy API from mondo's picks of the 11-30 wizard split concepts (Warlock 2, Sorcerer 4, Sorceress 5, female Wizard 7); project files wizard-split/ |
+| witch (female) | `Assets/characters/races/homosapien/female/blackmage/Meshy_AI_young_female_witch_biped_Character_output.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | wizard | `Assets/characters/races/homosapien/male/blackmage/Meshy_AI_wizard_realistic_biped_Character_output.glb` | Meshy AI | Meshy AI rigged character (mondo) |
-| wizard (female) | `Assets/characters/races/homosapien/female/blackmage/Meshy_AI_young_female_witch_biped_Character_output.glb` | Meshy AI | Meshy AI rigged character (mondo) |
+| wizard (female) | `Assets/characters/races/wizard/female/Meshy_AI_wizardf_Running.glb` | Meshy AI | Meshy AI image-to-3d + Meshy's own rig, made by Claude through the Meshy API from mondo's picks of the 11-30 wizard split concepts (Warlock 2, Sorcerer 4, Sorceress 5, female Wizard 7); project files wizard-split/ |
 | yeti | `Assets/characters/races/yeti/male/Meshy_AI_yeti_biped_Character_output.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | zombie | `Assets/characters/races/zombie/male/Meshy_AI_zombie_m_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API (THE NEW RACES, the men; mondo 2026-11-16) |
 | zombie (female) | `Assets/characters/races/zombie/female/Meshy_AI_female_zombie_pretty_biped_Character_output.glb` | Meshy AI | Meshy AI rigged character (mondo) |
@@ -385,7 +389,7 @@ shared library fails, except where a rig keeps its own clip on purpose. Folder =
 | shaman (female) | idle, walk, hit, death, cast, castMagic | `Assets/characters/races/homosapien/female/harvester/` |
 | telepath (female) | idle, walk, hit, cast, death | `Assets/characters/races/homosapien/female/psychic/` |
 | telepath | idle, walk, jump, death, cast, castMagic | `Assets/characters/races/homosapien/male/psychic/` |
-| wizard (female) | idle, walk, jump, hit, death, cast, castMagic, castSupport | `Assets/characters/races/homosapien/female/blackmage/` |
+| witch (female) | idle, walk, jump, hit, death, cast, castMagic, castSupport | `Assets/characters/races/homosapien/female/blackmage/` |
 
 ## 5. The character creator
 
