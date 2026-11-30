@@ -2602,3 +2602,38 @@ parts (wings, jaw) are cut by position and get their own bone. Notes: champions-
   three-renderer.js `_tdQ` turns a world-frame turn into the bone's own frame.
 - The pixel sprites: the Sprite AI recipe above (import the cut concept at 128, `sprite_restyle` normal, `palette_extras: 4`,
   `size: 128`, every colour named), 2 tokens each.
+
+## THE PSX WESTERN INTERIOR PACK (2026-11-30, bake-western-pack.py; mondo's upload)
+mondo 11-30: "uploaded this zip to the inbox, use it to dress Nowhere (desert town) and its building interiors ... add the models to the asset
+list ... easy for future threads to use and there arent missing items ... see if any of these props would be good to use elsewhere".
+- **The pack:** NiKo Gillsky's PSX Western Interior Pack (itch.io, a paid pack mondo bought; NO licence file in the zip: the pack page's terms
+  apply, credit him). The zip + the unzipped pack: project files `asset-packs/psx-western-interior/`; a contents list in
+  `asset-packs/contents-lists/nikogillsky_psx-western-interior_CONTENTS.txt`. It is `.blend` + `.fbx` + loose PNGs, no GLB.
+- **In the game (35 models, ALL of the pack, none left out):** `python3 -I bake-western-pack.py <pack dir> <out>` writes one GLB a piece
+  (base at y 0, centred, the front at +Z, the pack's pictures untouched, nearest filter; alpha mode per picture: OPAQUE, MASK where the
+  picture has holes, BLEND only for the glass and the window's light shafts). R2 `Assets/world/packs/nikogillsky_psx_western_interior/west_<name>.glb`
+  (+ optimized copies in `Assets/opt/`, RULE #1f). The catalogue rows are the block at the TOP of data.js `HQ_CATALOGUE_ALL` (group
+  "PSX Western Interior pack", so the editor's MODELS tab shows them together): furniture `west_table`, `west_chair`, `west_stool`, `west_stove`,
+  `west_hutch` (an open 3 x 3 display cabinet: shelf tops at 0.33 / 0.77 / 1.24 / 1.67 m, columns at -0.72 / 0 / 0.72), `west_bookcase`,
+  `west_dresser`; wall pieces `west_deer_head`, `west_painting_lady` / `_mesa` / `_oak` / `_trio`, `west_window` / `_night` / `_light`,
+  `west_door_decor` (flat and SHUT: never where a door could open); table things `west_beer_bottle`, `west_tonic_purple`, `west_tonic_green`,
+  `west_cigarettes`, `west_cigarettes_open`, `west_meat_can`, `west_strawberry_can`, `west_glass`, `west_dish`, `west_dish_beans`,
+  `west_dish_zucchini`, `west_soup_bowl`, `west_stew_pot`; plants `west_potted_sapling`, `west_potted_fern`; the modules `west_floor_panel`,
+  `west_wall_panel`, `west_wall_panel_paper`, `west_wall_panel_brick`.
+- **The pack's sizes are not metres** (a chair is 2.25 units, a can 0.75): the row's `h` / `span` IS the size. A wall piece is centred in its own
+  depth: stand it half its depth off the wall (deer head 0.23, a window 0.2, a painting 0.06).
+- **Its four sheets are texture keys too** (sprites.js `URBAN_TEXTURES`, family WesternPSX, R2 `.../Textures/`): `urban:WestWallPaper` (red damask
+  over a panelled wainscot, a WHOLE wall bay in one picture: lay it `uv: [3.5, <wall height>]`), `urban:WestWallPlanks`, `urban:WestWallBrick`,
+  `urban:WestFloor`. The saloon and the hotel in Nowhere wear the paper.
+- **The stove** (1.9 m with its pipe): its top plate is 0.63 m up (a kettle or `west_stew_pot` stands there), the pipe 0.15 m behind its middle;
+  W.js `flue()` draws the pipe on up to the ceiling.
+- **Placed first** in the Desert's Western Town (docs/areas/desert/districts/W.js THE WESTERN PACK PASS: areas-complexes.md "NOWHERE, THE WESTERN
+  PACK PASS").
+- **GOOD USES ELSEWHERE (not placed; for the zone's own thread):** The Estate's Haunted House and Ranch (the paper, `west_window_night`,
+  the paintings, the stag, the stove, table and chairs) · The Woods' camp house and cabins + the Mountains' Ski Lodge (stag, stove, stew pot,
+  bowls, stools) · Came A Lot's village taverns and inns (table, stools, dresser, stew, dishes; the cigarettes and tins do not belong there) ·
+  Disaster City's Hotel floors, bars, antique and pawn shops (the paper, paintings, bookcase, hutch) and a `saloon` / `cabin` kit in
+  docs/interiors/kits.js · every general store, gas station and pantry shelf (tins, tonics, smokes are small shelf fillers; `west_hutch` holds
+  them) · the Circus's wagons and the Wagon camps on the routes (stew pot, bowls, bottles) · `west_window_light` (light shafts) for a church or
+  an attic · the two tonics as the look of a potion / tonic item.
+

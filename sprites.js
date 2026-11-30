@@ -9125,6 +9125,18 @@ Object.assign(URBAN_TEXTURES, {
     MetroRails: `${_TMETRO}/road_rails.jpg`,        // ballast, sleepers and rails (the track bed)
     MetroMetal: `${_TMETRO}/metal.jpg`,
 });
+/* THE WESTERN PACK'S SHEETS (2026-11-30, mondo's upload, NiKo Gillsky's PSX Western Interior Pack): its three wall modules and its floor on R2
+   Assets/world/packs/nikogillsky_psx_western_interior/Textures/, worn as `urban:West<Name>` like any urban sheet (their own family, WesternPSX, which
+   no random city pick names). WestWallPaper is a WHOLE WALL in one picture (red damask over a panelled wainscot, a pilaster each side): lay it
+   one picture to 3.5 m across and one to the wall's height (uv [3.5, <height>]). */
+const _TWEST = 'https://cdn.entropywars.net/Assets/world/packs/nikogillsky_psx_western_interior/Textures';
+Object.assign(URBAN_TEXTURES, {
+    WestWallPaper: `${_TWEST}/WallPaper.png`,     // red damask wallpaper over a dark panelled wainscot, a pilaster at each edge (a whole wall bay)
+    WestWallPlanks: `${_TWEST}/WallPlanks.png`,   // dark horizontal planks
+    WestWallBrick: `${_TWEST}/WallBrick.png`,     // dark red-black brick inside a timber frame (a whole wall bay)
+    WestFloor: `${_TWEST}/Floor.png`,             // warm brown floor boards
+});
+URBAN_TEX_FAMILIES.WesternPSX = Object.keys(URBAN_TEXTURES).filter(n => /^West/.test(n));
 URBAN_TEX_FAMILIES.MetroPSX = Object.keys(URBAN_TEXTURES).filter(n => /^Metro/.test(n));   // the editor's texture list shows them as one family
 /* THE LIQUIDS (2026-10-26, mondo's upload): all 48 sheets on R2 Assets/world/terrain/liquids/ (Blue / Brown / Green / Purple /
    Red _01-_08, Yellow _1-_8 with no zero pad), worn as `urban:Liquid_<Colour>_<NN>` by a room's floor / pool / shell like any
