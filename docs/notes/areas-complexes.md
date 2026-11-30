@@ -15955,7 +15955,9 @@ that messes up the roadway, please fix all paths out of the town. Also got this 
   mondo's to say.
 - **NO ROAD TO NOWHERE (same day, mondo: "if the roads dont lead to any zone then there shouldt even be a road out there ... use common sense").**
   The town's south trail and its west branch are gone from the ranch gate (home row 35) on: sand, no `edges.roads` row, the crossroads signpost
-  dropped. RULE: a road reaches a room's line only where a gate stands. Still to do by the same rule: the circus lot's west and east roads, Area 51's north road.
+  dropped. RULE: a road reaches a room's line only where a gate stands. The tool keeps it (bake-desert.js, where `edges.roads` rows were
+  written): a district road that reaches the line where no gate stands is cut back three squares to sand and nothing is drawn past the line (the
+  circus lot's south road at both ends, Area 51's north road). No Desert room has an `edges.roads` row now; the engine's `level` flag stays for other rooms.
 - **THE HIGHWAY GATE'S MOUTH:** the town's two-square dirt road met three lanes of asphalt and two shoulders square on. The seam row has
   `rects: [[31, 0, 34, 1]]`: the dirt flares to four squares on its last two rows; the sign stands a square further in (`signIn: 3`).
 - **THE DESERT PACK PASS (W.js `desertPack()`):** the pack's pieces (models-assets.md "THE PSX WESTERN DESERT PACK") in small groups on the district's
@@ -15989,6 +15991,31 @@ catalogue rows `west_*`: models-assets.md "THE PSX WESTERN INTERIOR PACK". Seen 
 - **Nothing new blocks a door or a walk:** only the three stoves block, each on a square's middle; the hutch stands on the wall behind the
   counter's end with 2.7 m left of that square.
 
+
+
+## THE BEACH, THE FLORIDA PACK (2026-11-30, docs/disaster-city/florida.js)
+mondo 11-30: "i have this beach pack to dress the beach and shores ... utilize this asset pack along with whats already there". The pack =
+models-assets.md "THE PSX FLORIDA BEACHFRONT PACK" (15 `fl_*` props). What was dressed, all in Disaster City's room (the beach is the city's coast):
+- **THE TOOL:** `docs/disaster-city/florida.js` `lay({ room, T, count, say })`, run by `spread.js` right after `harbour.js`, so it works in
+  FINAL ROOM METRES (not a district file's home squares). `DC_NO_FLORIDA=1` skips it. After a change: `node bake-disaster-city.js`.
+- **THE BEACH CLUB** (new): the open sand the spread left between the Shore and Bayside (x 292..352, z -84..-44, level 0) was EMPTY. Now nine
+  sets (the pack's umbrella + two of its canvas loungers, the game's cool boxes, towels, balls), the pack's short boards lying by the surf hut,
+  flamingo rings in the shallows.
+- **THE SEABREEZE CABANA** (new, at x 300, z -64.75): the pack's pink wall pieces (window / plain / window at the back, a side wall each side,
+  the round corners), its terrazzo slabs inside, its pink pool deck as a sun terrace toward the sea, with pool loungers and an umbrella. The
+  sampler has no roof: the roof and two front posts are one arch row `dc:seabreeze-cabana:arch` (a box's underside is not drawn without
+  `under: true`: that one is the ceiling). Open to the sea, walk straight in. Inside: the game's own cool box, radio, folding chairs.
+- **THE SHORE + BAYSIDE:** three more sets on the Shore; three of Bayside's sets swapped to the pack's umbrella + loungers (`BAY_SWAP` finds the
+  game's `pool_umbrella` by place and throws if districts/B.js moved it); the lounger that lay inside the south lifeguard's chair is gone.
+- **PALMS + HYDRANTS:** six Christmas palms on the sand at the boardwalk's foot; three yellow hydrants on the coast road's east kerb (x 266.7,
+  `find-cramped.js --near` lists 0).
+- **THE MIX:** the game's own lifeguard chairs, surf hut, upright Meshy boards, showers, cool boxes, towels and buoys all stay; the pack adds
+  beside them. 112 props in all.
+- **PROBE TIPS:** the whole city crashes the cloud browser on load: `node playtest_city.js site_prebuilt_downtown_streets '<views>'
+  --wait=480000 --onlyglb='fl_|pool_|beach|surfboard|lifeguard|…' --flags=EW_HQ_NO_SURVEY,EW_HQ_NO_ENCOUNTER` loads only the named models. A
+  view's `y` is the walker's FEET (`"ground": true, "y": 0` for eye height on the ground). `ThreeRenderer.hq.dev.blockersNear(x, z, r)` in a
+  drive's `sample` names what stops a walker.
+
 ## THE WOODS, THE PACK PASS — the cabins and camps dressed with three packs (2026-11-30)
 mondo 11-30: "both the western thread and the medieval thread said they had some stuff that could be used in the woods cabins and other similar
 places, so go ahead and use those and these to dress the woods" (these = the PSX Melee pack, models-assets.md "THE PSX MELEE PACK"). Every piece is
@@ -16012,6 +16039,21 @@ added to what stood; nothing was taken out. Written in the district files, `node
 - **THE REDWOOD TRAIL** (`T.js`): the fisher's knife by the catch and a wash tub of water at the Creek's camp; a pan by the Meadow's fire, the hatchet at
   the woodpile, a sack by the lean-to (placed after the other camp rows so the old dice stand).
 - Proof: project files `woods-pack-dressing/`.
+
+## AREA 51, THE MILITARY VEHICLES — mondo's pack on the base (2026-11-30; docs/areas/desert/districts/A.js)
+mondo 11-30: "add these military vehicles to area 51 and anywhere else they might fit". The pack: models-assets.md "THE MILITARY VEHICLES
+PACK" (`mil_*`, the nose at +Z, `face` = the way the nose looks). All in A.js `ground()`, the block THE MILITARY VEHICLES PACK; nothing that
+stood there was taken out (the Meshy F-22 on the runway, the black helicopter on its pad, the four tanks in the Pens all stay).
+- **THE HANGAR'S APRON** (squares x 13..23 · y 80..86): `mil_f15` west and `mil_f22` east of the yellow taxi line, noses north (out), four
+  yellow stand lines; a 5.6 m lane stays open down the taxi line to Hangar 18's door.
+- **THE HEAVY LIFT STAND** (x 34..45 · y 68..75, new concrete east of the tower and south of the Pens, a yellow border, a white ring under
+  the hub): `mil_ch53`, nose east. Its rotor disc (32.5 m) turns over the stand, the Pens' blast walls and the east wire.
+- **THE GUNSHIP PAD** (x 2..8 · y 70..74, new concrete where the base road meets the lake bed, west of the radome; yellow ring, white H):
+  `mil_ah64`, nose west. The `weather_mast` moved three squares west (1, 74) to stand clear of the rotor.
+- **THE BRADLEYS** (`mil_m3` x 3): inside the gate (5, 57), in the cantonment's car park (35, 60), on the range (35, 90).
+- Blockers; none on the base road, the runway or the taxi line. After an edit: `node bake-desert.js`.
+- **Disaster City:** the AH-64 on the Late Fees Tower's rooftop helipad (districts/E.js, the tower's own block; `node bake-disaster-city.js`).
+- Proof: `/mnt/project-files/military-vehicles/`.
 
 - **THE CLEAR-OUT (11-30, mondo asked "would you remove anything to make it better?", then "go ahead do all")**: the ranger station's steel
   `map_table` became the western pack's plank `west_table` (its book, torch, flare gun and matches now at liftY 0.96 on the new top) and its
