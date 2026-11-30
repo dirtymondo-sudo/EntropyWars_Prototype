@@ -366,22 +366,7 @@ function picture(ctx) {
     const { sheet, ARCH, props, feat, r2 } = ctx;
     const STONE = 'marble_light', WALL = 0xc4d8f6, PALE = 0xe2eeff, ROOF = 0x6f9be0, DEEP = 0x4f78c8, WARM = 0xffc070, SNOW = 0xf4f8ff;
     const CX = 24, CZ = -134;                                                              // the picture's middle, room metres (the north line is z -84)
-    const HX = -42, HZ = -132;                                                             // THE CASTLE'S HILL: west of the tree's line from the village, so the tree stands clear of it (mondo 11-29: "it covers up the tree")
-    /* THE HILL */
-    { const a = sheet(); a.dome(0, 0, 0, 58, 14, 'ice', SNOW, { rz: 50, uv: 7 }); a.dome(-46, 0, 10, 30, 8, 'ice', SNOW, { rz: 24, uv: 7 }); a.dome(48, 0, 14, 26, 6, 'ice', SNOW, { rz: 22, uv: 7 });
-      a.cyl(0, 8.8, 0, 36, 3.6, 'rocks_5', 0xb4c6e4, { seg: 28, uv: 3.5 });                                                         // the rock the castle stands on
-      ARCH.push({ k: 'arch', id: 'np:picture:hill', x: HX, z: HZ, rot: 0, y: -0.6, parts: a.P }); }
-    /* THE CASTLE (rebuilt 11-29 on mondo's word: "surely we have some modular castle wall pieces"): the Castle and Fort pack's own pieces, one by one,
-       the way the Came A Lot landmark is laid (three-renderer.js _hqLandmarkBuilders.castle). A piece is `k` times its file's size; a wall stands long
-       along z, turned a quarter for the north and south sides. */
-    { const Y = 11.8, put = (key, k, x, z, up, face) => props.push({ key, x: r2(HX + x), z: r2(HZ + z), y: r2(Y + (up || 0)), h: r2(({ castle_tower_top: 2.16, castle_cone: 2.23, castle_gate: 2.05 }[key] || 2) * k), face: face || 0, floor: false, noBlock: true });
-      const tower = (k, x, z, storeys) => { let up = 0; for (let i = 0; i < storeys; i++) { put('castle_tower', k, x, z, up); up += 2 * k; } put('castle_tower_top', k, x, z, up); put('castle_cone', k, x, z, up + 2 * k); };
-      const k = 5, hw = 20;
-      for (const sd of [-1, 1]) { put('castle_wall', k, sd * hw, -10, 0, 0); put('castle_wall', k, sd * hw, 10, 0, 0); put('castle_wall', k, sd * 10, -hw, 0, 90); put('castle_wall_2', k, sd * 15, hw, 0, 90); }
-      put('castle_gate', k, 0, hw, 0, 90);                                                                                           // the gate, south, toward the village
-      [[-hw, -hw], [hw, -hw], [-hw, hw], [hw, hw]].forEach(q => tower(k, q[0], q[1], 1));
-      tower(6, 0, -3, 2); tower(4, -9, 4, 2); tower(4, 9, 4, 1);                                                                     // the great tower and the two beside it
-    }
+    /* THE CASTLE AND ITS HILL ARE GONE (mondo 11-29: "can we just take the castle out?? If there is nothing in there and no way to walk in it then i dont want it. We already have camelot castle"). Never stand a building here that cannot be walked into. */
     /* THE SPIRES on the east ridge: thin needles, each with three beads and a point */
     { const a = sheet();
       [[62, 6, 34], [70, -2, 40], [77, 8, 30], [84, -6, 37], [92, -4, 28]].forEach(([x, z, h], i) => {
@@ -391,8 +376,5 @@ function picture(ctx) {
       ARCH.push({ k: 'arch', id: 'np:picture:spires', x: CX, z: CZ, rot: 0, y: -0.6, parts: a.P }); }
     /* THE WORLD TREE, behind the castle */
     feat({ k: 'tree', x: CX + 12, z: CZ - 58, kind: 'world_tree', h: 54, r: 5 });
-    /* THE SAUCERS: [x, z, height, span], each with its ring of lights */
-    [[-70, -150, 74, 24], [-128, -96, 52, 26], [-20, -230, 96, 15], [-96, -210, 70, 12], [-150, -170, 60, 10], [96, -200, 88, 9], [118, -120, 66, 8]].forEach(([x, z, y, span], i) =>
-        { props.push({ key: 'saucer_big', x, z, y, span, face: (i * 67) % 360, floor: false, noBlock: true });
-          props.push({ key: 'saucer_lights', x, z, y: r2(y + span * 0.2), r: r2(span * 0.43), n: span > 14 ? 16 : 10, floor: false }); });
+    /* NO SAUCERS HERE (mondo 11-29: "dont put the UFOs there, that would be for a cutscene, not just a static part of the environment"). A cutscene hangs its own: catalogue `saucer_big` + `saucer_lights`. */
 }

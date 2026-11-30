@@ -628,6 +628,8 @@ const RACE_SPRITE_GENDERS = {
   'virus': 'male',   // 2026-11-18 THE VIRUS (one body; the model def sits under male)
   'hollow': 'male',   // 2026-11-23 THE HOLLOW (one body; the model def sits under male)
   'interface': 'female',   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) (one body; the model def sits under female)
+  'sophia': 'both',   // 2026-11-30 SOPHIA + THE ARCHON: Sophia Radiant is the male side, Sophia Fallen the female side (data.js RACE_PROFILES coats)
+  'archon': 'both',   // 2026-11-30 SOPHIA + THE ARCHON: the Warden is the male side, the Jailer the female side (data.js RACE_PROFILES coats)
   'abomination': 'male',   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name) (one body; the model def sits under male)
   'streamer': 'both',   // 2026-11-18 THE STREAMER + E-GIRL (one race: the Streamer is the male, the E-Girl the female)
   'weatherman': 'both',   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR (one race: the Weatherman is the male, the News Anchor the female)
@@ -880,6 +882,8 @@ const _CHARACTER_SPRITES = {
   'virus': `${_S}/Races/virus/male/virus_px.png`,   // 2026-11-18 THE VIRUS — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
   'hollow': `${_S}/Races/hollow/male/hollow_px.png`,   // 2026-11-23 THE HOLLOW — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
   'interface': 'https://cdn.entropywars.net/Assets/characters/races/interface/female/interface_px.png',   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) — 128x128 pixel sprite
+  'sophia': 'https://cdn.entropywars.net/Assets/characters/races/sophia/radiant/sophia_radiant_px.png',   // 2026-11-30 SOPHIA + THE ARCHON — 128x128 sprite (Sprite AI restyle of its 3D model's front render)
+  'archon': 'https://cdn.entropywars.net/Assets/characters/races/archon/warden/archon_warden_px.png',   // 2026-11-30 SOPHIA + THE ARCHON — 128x128 sprite (Sprite AI restyle of its 3D model's front render)
   'abomination': `${_S}/Races/abomination/male/abomination_px.png`,   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name) — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
   'seraphim': `${_S}/Races/seraphim/seraphim_px.png`,   // 2026-11-19 — the wheel within a wheel of eyes (Sprite AI restyle of its 3D design; the old winged pixel art seraphim.png stays on R2)
   'golem': `${_S}/Races/golem/golem_px.png`,   // 2026-11-19 — 128x128 pixel sprite (Sprite AI restyle of its stone 3D model's front render) (the red-armour golem.png stays on R2)
@@ -986,6 +990,8 @@ const _NEW_FEMALE_SPRITES = {
   'mech': `${_S}/Races/mech/female/mech_f2_px2.png`,   // straight-on: Sprite AI restyle of her model's front render (the concept was turned)
   'bear': `${_S}/Races/bear/polar/bear_polar_px.png`,   // 2026-11-23 THE BEAR'S COATS — the polar bear (the race's female side)
   'demiurge': 'https://cdn.entropywars.net/Assets/characters/races/demiurge/cosmic/demiurge_cosmic_px.png',   // 2026-11-26 THE DEMIURGE — the cosmic form (the race's female side)
+  'sophia': 'https://cdn.entropywars.net/Assets/characters/races/sophia/fallen/sophia_fallen_px.png',   // 2026-11-30 SOPHIA + THE ARCHON — Sophia Fallen (the race's female side)
+  'archon': 'https://cdn.entropywars.net/Assets/characters/races/archon/jailer/archon_jailer_px.png',   // 2026-11-30 SOPHIA + THE ARCHON — the Jailer (the race's female side)
   'streamer': `${_S}/Races/streamer/female/egirl_f_px.png`,   // 2026-11-19 — 128x128 pixel sprite (Sprite AI restyle of the E-Girl's 3D model's front render)
   'weatherman': `${_S}/Races/weatherman/female/news_anchor_px.png`,   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR — the News Anchor (Sprite AI restyle of her Meshy concept)
   'centaur': `${_S}/Races/centaur/female/centaur_f_px.png`,   // 2026-11-24 THE CENTAUR — the female (Sprite AI restyle of her built model)
@@ -3322,6 +3328,35 @@ const RACE_MODELS_3D = {
      THE HOLLOW) turns the maw ring, orbits the four sleeping masks (one goes missing for each mask out on an enemy), coils the
      four limbs (three joints each) and sways the six bunches of the finger chandelier. Five Meshy parts put together in code
      (models-assets.md "THE HOLLOW"). Front +Z, metres, the body hovering 2.1 m up. */
+  /* ✧⛓ SOPHIA + THE ARCHON (2026-11-30, mondo's concepts round of 11-29; Meshy bodies made + rigged by the concepts thread, halos,
+     chains and keys left off the bodies on purpose). Each is ONE race, TWO forms picked like a gender (the Demiurge's pattern):
+     library-animated Meshy bodies wearing THE UNIT GEAR + their own loose parts, `gear.gn` (three-renderer.js THE GNOSTICS), every
+     part made in code: Sophia Radiant's three halo rings and brow star; Sophia Fallen's broken halo and wings of light; the
+     Warden's halo of seven spheres, wrist chains and key ring; the Jailer's two sphere rings and cuff chains. */
+  'sophia': {
+    male: _mkUAL('sophia/radiant', 'sophia_radiant', {
+      model: 'https://cdn.entropywars.net/Assets/characters/races/sophia/radiant/Meshy_AI_sophia_radiant_Running.glb',
+      procRig: 'unitGear', gear: { gn: { form: 'radiant' } },
+      heightRatio: 0.98, basicAttackKind: 'magic',
+    }),
+    female: _mkUAL('sophia/fallen', 'sophia_fallen', {
+      model: 'https://cdn.entropywars.net/Assets/characters/races/sophia/fallen/Meshy_AI_sophia_fallen_Running.glb',
+      procRig: 'unitGear', gear: { gn: { form: 'fallen' } },
+      heightRatio: 0.98, basicAttackKind: 'magic',
+    }),
+  },
+  'archon': {
+    male: _mkUAL('archon/warden', 'archon_warden', {
+      model: 'https://cdn.entropywars.net/Assets/characters/races/archon/warden/Meshy_AI_archon_warden_Running.glb',
+      procRig: 'unitGear', gear: { gn: { form: 'warden' } },
+      heightRatio: 1.35, basicAttackKind: 'slash',
+    }),
+    female: _mkUAL('archon/jailer', 'archon_jailer', {
+      model: 'https://cdn.entropywars.net/Assets/characters/races/archon/jailer/Meshy_AI_archon_jailer_Running.glb',
+      procRig: 'unitGear', gear: { gn: { form: 'jailer' } },
+      heightRatio: 1.35, basicAttackKind: 'magic',
+    }),
+  },
   /* 🔌 THE INTERFACE (2026-11-29, mondo named her + OK'd the kit; "individual parts and unique animations"): two Meshy files, her
      rigged body and the server cube (the builder's dep). procRig 'interfaceBody' (three-renderer.js THE INTERFACE) hangs her under
      the cube, makes every wire in code each frame, poses her bones and draws the cube's pixel face. About 4.5 m tall. */
@@ -8137,6 +8172,8 @@ const RACE_SPRITES = {
   'virus': `${_S}/Races/virus/male/virus_px.png`,   // 2026-11-18 THE VIRUS — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
   'hollow': `${_S}/Races/hollow/male/hollow_px.png`,   // 2026-11-23 THE HOLLOW — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
   'interface': 'https://cdn.entropywars.net/Assets/characters/races/interface/female/interface_px.png',   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) — 128x128 pixel sprite
+  'sophia': 'https://cdn.entropywars.net/Assets/characters/races/sophia/radiant/sophia_radiant_px.png',   // 2026-11-30 SOPHIA + THE ARCHON — 128x128 sprite (Sprite AI restyle of its 3D model's front render)
+  'archon': 'https://cdn.entropywars.net/Assets/characters/races/archon/warden/archon_warden_px.png',   // 2026-11-30 SOPHIA + THE ARCHON — 128x128 sprite (Sprite AI restyle of its 3D model's front render)
   'abomination': `${_S}/Races/abomination/male/abomination_px.png`,   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name) — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
   'seraphim': `${_S}/Races/seraphim/seraphim_px.png`,   // 2026-11-19 — the wheel within a wheel of eyes (Sprite AI restyle of its 3D design; the old winged pixel art seraphim.png stays on R2)
   'golem': `${_S}/Races/golem/golem_px.png`,   // 2026-11-19 — 128x128 pixel sprite (Sprite AI restyle of its stone 3D model's front render) (the red-armour golem.png stays on R2)
