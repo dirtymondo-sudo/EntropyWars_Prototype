@@ -2569,3 +2569,16 @@ Credits: concepts 3 pictures, two models, one rig.
 alone in the bandages), `interface_cube.glb` (Meshy, the server cube, screen on +X, turned in code), `interface_px.png` (128 px,
 Sprite AI restyle of the concept with the cube, background cut by a border flood over grey). Optimized copies made (RULE #1f).
 No bake step: the body, cube, wires and face are put together at load. Notes: champions-combat.md "THE INTERFACE".
+
+## SOPHIA + THE ARCHON'S FILES (2026-11-30)
+`Assets/characters/races/sophia/{radiant,fallen}/Meshy_AI_sophia_<form>_Running.glb`, `Assets/characters/races/archon/{warden,jailer}/Meshy_AI_archon_<form>_Running.glb`:
+Meshy image-to-3D + Meshy's own rig (24 bones) from the "body" concepts (halo, chains, keys taken off by image edit). Sprites
+`<race>_<form>_px.png` in the same folders (128 px, Sprite AI restyle of the full concept; scripts in project files
+`unit-concepts-20261129-ten/gnostics/sprites/`). Optimized copies made (RULE #1f). No bake step: the loose parts are made in code
+at load. Notes: champions-combat.md "SOPHIA + THE ARCHON".
+## THE OUROBOROS' BONES (2026-11-30)
+`python3 -I bake-ouroboros.py <straight Meshy ouroboros.glb> <out.glb> [--kz 0.75] [--dia 2.0] [--hover 0.35]`: a straight Meshy
+snake / dragon -> one skinned mesh on a tail-to-head bone chain whose REST pose is the ring (bind pose straight). numpy only.
+Out: `Assets/characters/races/ouroboros/male/ouroboros.glb` (+ its optimized copy, RULE #1f). The pattern for any long body
+modelled straight (a snake, a tentacle, a chain): weights = a smooth blend between the two nearest joints along the body; side
+parts (wings, jaw) are cut by position and get their own bone. Notes: champions-combat.md "THE OUROBOROS".

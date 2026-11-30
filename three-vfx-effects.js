@@ -170,6 +170,22 @@ const ThreeVFXEffects = (function () {
         var TR = (typeof ThreeRenderer !== 'undefined') ? ThreeRenderer : null;
         if (TR && typeof TR.demiAct === 'function') TR.demiAct(p.uid, A[0], A[1]);
     }
+    /* ✧⛓ THE GNOSTICS (2026-11-30, Sophia + the Archon): their own spells pose their loose parts (three-renderer.js THE GNOSTICS,
+       _GN_ACTS): the halo rings close into a lens or lie flat and open, the broken halo drops, the wings of light fold and flare, the
+       seven spheres spin up, a wrist chain is thrown. Looks only. Rides the windup beat (the caster's `uid`), which online.js relays,
+       so the guest sees the same. A cast of any other spell gets the plain act of its animation slot (_gnSlot). */
+    var _GN_SPELL_ACTS = {
+        soDivineSpark: ['spark', 1500], soGnosis: ['lens', 1700], soWisdom: ['wisdom', 1900], soPleroma: ['pleroma', 2300],
+        soTears: ['tears', 1500], soGrief: ['grief', 1800], soKenoma: ['kenoma', 1900], soTheFall: ['fall', 2200],
+        arShackle: ['shackle', 1300], arChainHaul: ['haul', 1900], arLionsRoar: ['roar', 1700], arHeimarmene: ['fate', 2300],
+        arGateToll: ['toll', 1500], arCupOfForgetting: ['cup', 1700], arPrisonOfFlesh: ['prison', 1800], arHebdomad: ['seven', 2400]
+    };
+    function _gnWindup(spellId, p) {
+        var A = _GN_SPELL_ACTS[spellId];
+        if (!A || !p || p.uid == null) return;
+        var TR = (typeof ThreeRenderer !== 'undefined') ? ThreeRenderer : null;
+        if (TR && typeof TR.gnAct === 'function') TR.gnAct(p.uid, A[0], A[1]);
+    }
     /* 🌰 THE NUTCRACKER (2026-11-27): its spells work the jaw (three-renderer.js THE JAW'S SPELL PATTERNS) on the windup beat (the
        caster's `uid`), which online.js relays, so the guest sees the same. The truck's parts move in its own clips (animSlot). */
     var _NC_SPELL_ACTS = { ncClack: ['clack', 1000], ncQuickMarch: ['march', 1600], ncCrackOpen: ['crack', 1200], ncNutcrackerSuite: ['suite', 2000] };
@@ -3881,6 +3897,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             _fireStage(intent, spellId, params || {});
             if (intent === 'windup') try { _rideWindup(spellId, params); } catch (e) {}   // THE HORSES
             if (intent === 'windup') try { _demiWindup(spellId, params); } catch (e) {}   // THE DEMIURGE
+            if (intent === 'windup') try { _gnWindup(spellId, params); } catch (e) {}   // THE GNOSTICS (Sophia, the Archon)
             if (intent === 'windup') try { _ncWindup(spellId, params); } catch (e) {}   // THE NUTCRACKER's jaw
             if (intent === 'windup') try { _ocWindup(spellId, params); } catch (e) {}   // 🐙 THE OCTOPUS GIRL's hair
             if (intent === 'windup') try { _bkWindup(spellId, params); } catch (e) {}   // THE BREAKABLE BODIES (skeleton, stone golem)
@@ -48959,6 +48976,270 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         hlWake: _hlxWake3D, 'hlWake:drag': _hlxWakeDrag3D,
     });
 
+    /* ══ THE GNOSTICS: SOPHIA + THE ARCHON (2026-11-30, first pass; the kits are plain rows, data.js) ══ The loose parts are the
+       renderer's (three-renderer.js THE GNOSTICS: the halo rings, the broken halo, the wings of light, the seven spheres, the
+       chains); these are the lights on top. Each form keeps its own colour in the core (Radiant gold, Fallen violet, the Warden
+       steel, the Jailer brass) and the SIDE reads in the rings and sparks (own cyan / enemy pink-orange, _hdSide). Nothing is
+       drawn over a body: lines stop at the body, rings open round it, pillars are thin. Every piece runs in _sigRunOwned (freed
+       when it ends); fog: nothing on a tile the viewer cannot see, no line from a caster in the fog.
+         SOPHIA RADIANT  Divine Spark   a mote comes down a thin pillar of light into the ally, a ring opens at the heart
+                         Gnosis         one straight ray from her halo to the enemy, a flash, two rings
+                         Wisdom         three gold rings rise round her at three heights, one wide side ring on the floor
+                         Pleroma        a pillar of light on her, three waves out to the edge of the area
+         SOPHIA FALLEN   Tears          five tears fall on the enemy one after another, a ring on the floor
+                         Grief          a violet ring closes on the middle of the area, tears across it
+                         Kenoma         a small dark star at the enemy's heart, two violet lines back to her
+                         The Fall       one streak straight down out of the sky, then the ring out and feathers of light
+         THE WARDEN      Shackle        a steel line low along the ground, a ring that SHUTS round the ankles
+                         Chain Haul     a thick steel line held taut to the enemy while it is hauled, rings where it bit
+                         Lion's Roar    three quick rings out of his mouth's height
+                         Heimarmene     a line to every enemy in reach, rings closing in on him
+         THE JAILER      Gate Toll      one sphere flies from the halo and comes back
+                         Cup of Forgetting  rings sink over the head, pale motes drift up and away
+                         Prison of Flesh    six bars stand up round the body, a ring shuts at the feet
+                         Hebdomad       the seven spheres go through the enemy one after another, each in its own metal
+       Off: window.EW_NO_GN_VFX = true. Notes: docs/notes/champions-combat.md "SOPHIA + THE ARCHON". */
+    var _GNX = { gold: 0xffd879, pale: 0xfff0c4, violet: 0x9a5cff, lilac: 0xd0b4ff, tear: 0x8fb4ff, steel: 0xc8d2e0, brass: 0xd9a84a, dark: 0x120a1c };
+    var _GNX_METALS = [0x6a7088, 0xa8b4c4, 0xc8603c, 0xffc850, 0xe08a50, 0xc0d4e0, 0xf0f4ff];
+    var _gnxLast = {};
+    function _gnxOff() { return _catOff('spells') || (typeof window !== 'undefined' && !!window.EW_NO_GN_VFX); }
+    function _gnxOnce(key, ms) { var n = performance.now(); if (_gnxLast[key] && n - _gnxLast[key] < ms) return false; _gnxLast[key] = n; return true; }
+    function _gnxAim(tx, ty, o) {
+        o = o || {};
+        var F = _nrvFrame(tx, ty), from = _afCaster(tx, ty, o), cu = _fx5UnitAt(from.x, from.y);
+        return { F: F, ts: F.ts, from: from, cu: cu, C: _hdSide(cu || { player: o.owner }), h: _lgBodyH(_lgUidAt(tx, ty), F.ts), ch: _lgBodyH(_lgUidAt(from.x, from.y), F.ts) };
+    }
+    function _gnxSelf(tx, ty, o) {
+        var cu = _fx5UnitAt(tx, ty), F = _nrvFrame(tx, ty);
+        return { F: F, ts: F.ts, cu: cu, C: _hdSide(cu || { player: (o && o.owner) != null ? o.owner : _cbOwnerNear(tx, ty) }), h: _lgBodyH(_lgUidAt(tx, ty), F.ts) };
+    }
+    function _gnxRing(tx, ty, d, opt) { _fxDelay(function () { try { _sigShockRing3D(tx, ty, opt); } catch (e) {} }, d); }
+    function _gnxYaw() {
+        try { var cam = (!_VS.on && typeof ThreeCamera !== 'undefined' && ThreeCamera.getCamera) ? ThreeCamera.getCamera() : null; if (cam) { var e = cam.matrixWorld.elements; return Math.atan2(e[8], e[10]); } } catch (e2) {}
+        return 0;
+    }
+    /* an upright strip of light at (x, z) of the frame, from y0 to y1, turned to the lens about the up axis only */
+    function _gnxPillar(F, x, z, y0, y1, w, color) {
+        var m = new THREE.Mesh(new THREE.PlaneGeometry(w, Math.max(0.01, y1 - y0)), _sigMat(color, { map: _sigGlowTex() }));
+        m.renderOrder = 166; m.position.set(x, (y0 + y1) / 2, z); m.rotation.y = _gnxYaw(); F.g.add(m);
+        return m;
+    }
+    function _gnxFoes(cu, tx, ty, reach) {
+        var out = [];
+        try {
+            var us = (window.GAME && GAME.state && GAME.state.units) || [];
+            for (var i = 0; i < us.length; i++) { var v = us[i]; if (!cu || !v || v.dead || v.player === cu.player) continue; if (typeof _sidesAllied === 'function' && _sidesAllied(v.player, cu.player)) continue; if (Math.max(Math.abs(v.x - tx), Math.abs(v.y - ty)) <= reach && !_afFogHides(v.x, v.y)) out.push(v); }
+        } catch (e) {}
+        return out;
+    }
+    function _gnxSparks(tint, n, up, delay) {
+        return { count: n, sprite: 'spark', ml: [360, 760], offsetXY: 9, z: [20, 70], tint: tint, vxRange: up ? 40 : 150, vyRange: up ? 40 : 150, vzRange: up ? [90, 220] : [20, 120], gravity: up ? 0 : 220, drag: up ? 0.5 : 0, size0: [3, 6], size1: 1, opacity0: 0.95, delayMs: delay || 0 };
+    }
+    EFFECTS['soDivineSpark_impact'] = { layers: [{ sprite: 'flash', ml: 220, z: 55, size0: 10, size1: 50, tint: _GNX.pale, opacity0: 0.6, delayMs: 420 }, _gnxSparks(_GNX.gold, 14, true, 420)] };
+    EFFECTS['soGnosis_impact'] = { layers: [{ sprite: 'flash', ml: 180, z: 60, size0: 12, size1: 60, tint: _GNX.pale, opacity0: 0.75, delayMs: 160 }, _gnxSparks(_GNX.gold, 14, false, 170)] };
+    EFFECTS['soWisdom_aura'] = { layers: [{ sprite: 'flash', ml: 260, z: 150, size0: 14, size1: 70, tint: _GNX.pale, opacity0: 0.4, delayMs: 300 }, _gnxSparks(_GNX.gold, 12, true, 320)] };
+    EFFECTS['soPleroma_aura'] = { layers: [{ sprite: 'flash', ml: 300, z: 160, size0: 20, size1: 110, tint: _GNX.pale, opacity0: 0.55, delayMs: 380 }, _gnxSparks(_GNX.gold, 26, true, 400)] };
+    EFFECTS['soPleroma_impact'] = { layers: [{ sprite: 'flash', ml: 180, z: 50, size0: 10, size1: 48, tint: _GNX.pale, opacity0: 0.6 }, _gnxSparks(_GNX.gold, 8, false, 0)] };
+    EFFECTS['soTears_impact'] = { layers: [_gnxSparks(_GNX.tear, 10, false, 320)] };
+    EFFECTS['soGrief_impact'] = { layers: [{ sprite: 'flash', ml: 200, z: 50, size0: 10, size1: 50, tint: _GNX.lilac, opacity0: 0.5 }, _gnxSparks(_GNX.violet, 8, false, 0)] };
+    EFFECTS['soKenoma_impact'] = { layers: [_gnxSparks(_GNX.violet, 16, true, 260)] };
+    EFFECTS['soTheFall_impact'] = { layers: [{ sprite: 'flash', ml: 220, z: 50, size0: 14, size1: 70, tint: _GNX.lilac, opacity0: 0.7 }, _gnxSparks(_GNX.violet, 12, false, 0)] };
+    EFFECTS['arShackle_impact'] = { layers: [_gnxSparks(_GNX.steel, 10, false, 240)] };
+    EFFECTS['arChainHaul_impact'] = { layers: [{ sprite: 'flash', ml: 160, z: 55, size0: 10, size1: 46, tint: _GNX.steel, opacity0: 0.6, delayMs: 220 }, _gnxSparks(_GNX.steel, 14, false, 230)] };
+    EFFECTS['arLionsRoar_impact'] = { layers: [{ sprite: 'flash', ml: 170, z: 55, size0: 12, size1: 52, tint: _GNX.brass, opacity0: 0.55 }, _gnxSparks(_GNX.brass, 8, false, 0)] };
+    EFFECTS['arHeimarmene_impact'] = { layers: [_gnxSparks(_GNX.steel, 10, false, 0)] };
+    EFFECTS['arGateToll_impact'] = { layers: [{ sprite: 'flash', ml: 160, z: 55, size0: 10, size1: 44, tint: _GNX.brass, opacity0: 0.65, delayMs: 300 }, _gnxSparks(_GNX.brass, 10, false, 300)] };
+    EFFECTS['arCupOfForgetting_impact'] = { layers: [_gnxSparks(0xdcd4ee, 18, true, 300)] };
+    EFFECTS['arPrisonOfFlesh_impact'] = { layers: [{ sprite: 'flash', ml: 180, z: 40, size0: 10, size1: 46, tint: _GNX.brass, opacity0: 0.5, delayMs: 380 }, _gnxSparks(_GNX.brass, 10, false, 380)] };
+    EFFECTS['arHebdomad_impact'] = { layers: [{ sprite: 'flash', ml: 120, z: 55, size0: 8, size1: 36, tint: 0xfff0d0, opacity0: 0.55 }, _gnxSparks(_GNX.brass, 5, false, 0)] };
+    function _gnxSpark3D(tx, ty, r, o) {
+        if (_gnxOff() || _afFogHides(tx, ty)) return;
+        var A = _gnxAim(tx, ty, o), ts = A.ts, top = A.h + ts * 2.2;
+        var pil = _gnxPillar(A.F, 0, 0, A.h * 0.55, top, ts * 0.1, _GNX.pale);
+        var mote = new THREE.Mesh(new THREE.PlaneGeometry(ts * 0.3, ts * 0.3), _sigMat(_GNX.gold, { map: _sigGlowTex() })); mote.renderOrder = 167; A.F.g.add(mote);
+        _sigRunOwned(A.F.g, 900, function (el) {
+            var k = _sigClamp01(el / 420); k = k * k;
+            mote.position.set(0, top + (A.h * 0.55 - top) * k, ts * 0.04); _hdFaceCam(mote);
+            mote.material.opacity = 0.95 * _afEnv(el, 0, 60, 420, 620);
+            pil.material.opacity = 0.5 * _afEnv(el, 0, 120, 380, 800);
+        });
+        _gnxRing(tx, ty, 420, { r0: ts * 0.12, r1: ts * 0.5, ms: 460, color: _GNX.gold, height: A.h * 0.55, torus: true, opacity: 0.55 });
+        _gnxRing(tx, ty, 460, { r0: ts * 0.2, r1: ts * 0.6, ms: 460, color: A.C.a, height: ts * 0.05 });
+    }
+    function _gnxGnosis3D(tx, ty, r, o) {
+        if (_gnxOff() || _afFogHides(tx, ty)) return;
+        var A = _gnxAim(tx, ty, o), ts = A.ts, h = A.h * 0.7, ths = [];
+        if (!A.from.fogged) { ths.push(_hdThread(A.F, A.from.x, A.from.y, h, _GNX.pale, 620, ts * 0.11, 110)); ths.push(_hdThread(A.F, A.from.x, A.from.y, h, _GNX.gold, 760, ts * 0.22, 140)); }
+        if (ths.length) _sigRunOwned(A.F.g, 780, function (el) { ths.forEach(function (t, i) { t.run(el); if (i) t.strip.material.opacity *= 0.45; }); });
+        _gnxRing(tx, ty, 150, { r0: ts * 0.1, r1: ts * 0.45, ms: 420, color: A.C.a, height: h, torus: true, opacity: 0.55 });
+        _gnxRing(tx, ty, 190, { r0: ts * 0.2, r1: ts * 0.65, ms: 460, color: A.C.b, height: ts * 0.05 });
+    }
+    function _gnxWisdom3D(tx, ty, r, o) {
+        if (_gnxOff() || _afFogHides(tx, ty)) return null;
+        var A = _gnxSelf(tx, ty, o), ts = A.ts, R = (r > 0 ? r : 2) + 0.5;
+        for (var i = 0; i < 3; i++) _gnxRing(tx, ty, 300 + i * 140, { r0: ts * 0.25, r1: ts * (0.75 + 0.2 * i), ms: 700, color: _GNX.gold, height: A.h * (0.3 + 0.35 * i), torus: true, opacity: 0.4 });
+        _gnxRing(tx, ty, 420, { r0: ts * 0.3, r1: ts * R, ms: 760, color: A.C.a, height: ts * 0.05, opacity: 0.4 });
+        return true;
+    }
+    function _gnxPleroma3D(tx, ty, r, o) {
+        if (_gnxOff() || _afFogHides(tx, ty)) return null;
+        var A = _gnxSelf(tx, ty, o), ts = A.ts, R = (r > 0 ? r : 2) + 0.5;
+        var pil = _gnxPillar(A.F, 0, -ts * 0.12, A.h * 1.15, A.h + ts * 5, ts * 0.5, _GNX.pale), core = _gnxPillar(A.F, 0, -ts * 0.12, A.h * 1.15, A.h + ts * 5, ts * 0.16, _GNX.gold);
+        _sigRunOwned(A.F.g, 1500, function (el) { var e = _afEnv(el, 200, 480, 950, 1450); pil.material.opacity = 0.42 * e; core.material.opacity = 0.8 * e; pil.scale.x = 0.6 + 0.4 * e; });
+        for (var i = 0; i < 3; i++) _gnxRing(tx, ty, 420 + i * 170, { r0: ts * 0.3, r1: ts * R, ms: 760, color: i === 1 ? _GNX.gold : (i ? A.C.b : A.C.a), height: ts * (0.05 + 0.07 * i), opacity: 0.36, torus: i > 0 });
+        return true;
+    }
+    function _gnxTearsAt(F, ts, n, spread, h, t0, ms) {
+        var drops = [];
+        for (var i = 0; i < n; i++) {
+            var a = i * 2.4, rr = spread * (0.25 + 0.75 * ((i * 37) % 10) / 10);
+            var d = _gnxPillar(F, Math.cos(a) * rr, Math.sin(a) * rr, 0, ts * 0.34, ts * 0.07, i % 2 ? _GNX.tear : _GNX.lilac); d.userData.d = t0 + i * (ms / n); drops.push(d);
+        }
+        return function (el) {
+            for (var j = 0; j < drops.length; j++) { var q = drops[j], k = _sigClamp01((el - q.userData.d) / 260); q.position.y = h + ts * 1.5 * (1 - k * k) + ts * 0.17; q.material.opacity = (k > 0 && k < 1) ? 0.85 : 0; }
+        };
+    }
+    function _gnxTears3D(tx, ty, r, o) {
+        if (_gnxOff() || _afFogHides(tx, ty)) return;
+        var A = _gnxAim(tx, ty, o), ts = A.ts, run = _gnxTearsAt(A.F, ts, 5, ts * 0.22, A.h * 0.75, 60, 420);
+        _sigRunOwned(A.F.g, 820, run);
+        _gnxRing(tx, ty, 330, { r0: ts * 0.15, r1: ts * 0.6, ms: 460, color: A.C.a, height: ts * 0.05 });
+        _gnxRing(tx, ty, 420, { r0: ts * 0.1, r1: ts * 0.4, ms: 420, color: _GNX.tear, height: ts * 0.07, torus: true, opacity: 0.5 });
+    }
+    function _gnxGrief3D(tx, ty, r, o) {
+        if (_gnxOff() || _afFogHides(tx, ty)) return null;
+        var A = _gnxAim(tx, ty, o), ts = A.ts, R = (r > 0 ? r : 1) + 0.5, run = _gnxTearsAt(A.F, ts, 9, ts * R * 0.8, ts * 0.5, 80, 600);
+        _sigRunOwned(A.F.g, 1000, run);
+        _gnxRing(tx, ty, 60, { r0: ts * R, r1: ts * 0.25, ms: 520, color: _GNX.violet, height: ts * 0.3, torus: true, opacity: 0.5 });
+        _gnxRing(tx, ty, 420, { r0: ts * 0.3, r1: ts * R, ms: 520, color: A.C.a, height: ts * 0.05, opacity: 0.4 });
+        return true;
+    }
+    function _gnxKenoma3D(tx, ty, r, o) {
+        if (_gnxOff() || _afFogHides(tx, ty)) return;
+        var A = _gnxAim(tx, ty, o), ts = A.ts, h = A.h * 0.6, ths = [];
+        var star = new THREE.Mesh(new THREE.OctahedronGeometry(ts * 0.11, 0), new THREE.MeshBasicMaterial({ color: _GNX.dark, transparent: true, opacity: 0, depthWrite: false })); star.renderOrder = 168; star.position.set(0, h, ts * 0.22); A.F.g.add(star);
+        var rim = new THREE.Mesh(new THREE.PlaneGeometry(ts * 0.5, ts * 0.5), _sigMat(_GNX.violet, { map: _sigGlowTex() })); rim.renderOrder = 167; rim.position.copy(star.position); A.F.g.add(rim);
+        if (!A.from.fogged) for (var i = 0; i < 2; i++) ths.push(_hdThread(A.F, A.from.x, A.from.y, h * (0.9 + 0.3 * i), i ? _GNX.lilac : _GNX.violet, 1000, ts * (0.07 - 0.03 * i), 0));
+        _sigRunOwned(A.F.g, 1150, function (el) {
+            var e = _afEnv(el, 0, 220, 760, 1100);
+            star.rotation.set(el * 0.004, el * 0.006, 0); star.scale.setScalar(0.4 + 0.6 * e); star.material.opacity = 0.9 * e;
+            _hdFaceCam(rim); rim.material.opacity = 0.55 * e;
+            /* the lines run from the enemy back to her: the far end leads */
+            ths.forEach(function (t) { t.run(el); var k = _sigClamp01((el - 180) / 420); t.strip.scale.set(1, Math.max(0.02, k), 1); t.strip.position.y = 0; t.strip.position.z = -t.L * (1 - k) / 2; });
+        });
+        _gnxRing(tx, ty, 200, { r0: ts * 0.6, r1: ts * 0.15, ms: 460, color: A.C.a, height: h, torus: true, opacity: 0.5 });
+        if (!A.from.fogged) _gnxRing(A.from.x, A.from.y, 700, { r0: ts * 0.15, r1: ts * 0.5, ms: 460, color: _GNX.violet, height: A.ch * 0.6, torus: true, opacity: 0.5 });
+    }
+    function _gnxFall3D(tx, ty, r, o) {
+        if (_gnxOff() || _afFogHides(tx, ty)) return null;
+        var A = _gnxAim(tx, ty, o), ts = A.ts, R = (r > 0 ? r : 1) + 0.5, top = ts * 9;
+        var st = _gnxPillar(A.F, 0, 0, 0, ts * 2.4, ts * 0.34, _GNX.violet), core = _gnxPillar(A.F, 0, 0, 0, ts * 2.4, ts * 0.1, _GNX.lilac);
+        var trail = _gnxPillar(A.F, 0, 0, ts * 1.2, top, ts * 0.12, _GNX.violet);
+        _sigRunOwned(A.F.g, 1100, function (el) {
+            var k = _sigClamp01(el / 300); k = k * k;
+            var y = top * (1 - k) + ts * 1.2;
+            st.position.y = y; core.position.y = y;
+            st.material.opacity = el < 300 ? 0.75 : 0; core.material.opacity = el < 300 ? 0.95 : 0;
+            trail.material.opacity = 0.5 * _afEnv(el, 120, 300, 420, 1000);
+        });
+        for (var i = 0; i < 3; i++) _gnxRing(tx, ty, 300 + i * 110, { r0: ts * 0.3, r1: ts * R, ms: 620, color: i === 1 ? _GNX.violet : (i ? A.C.b : A.C.a), height: ts * (0.05 + 0.05 * i), opacity: 0.4, torus: i > 0 });
+        return true;
+    }
+    function _gnxShackle3D(tx, ty, r, o) {
+        if (_gnxOff() || _afFogHides(tx, ty)) return;
+        var A = _gnxAim(tx, ty, o), ts = A.ts, th = A.from.fogged ? null : _hdThread(A.F, A.from.x, A.from.y, ts * 0.12, _GNX.steel, 700, ts * 0.05, 220);
+        if (th) _sigRunOwned(A.F.g, 720, function (el) { th.run(el); });
+        _gnxRing(tx, ty, 230, { r0: ts * 0.6, r1: ts * 0.2, ms: 320, color: _GNX.steel, height: ts * 0.12, torus: true, opacity: 0.7 });
+        _gnxRing(tx, ty, 300, { r0: ts * 0.2, r1: ts * 0.55, ms: 420, color: A.C.a, height: ts * 0.05 });
+    }
+    function _gnxHaul3D(tx, ty, r, o) {
+        if (_gnxOff() || _afFogHides(tx, ty)) return;
+        var A = _gnxAim(tx, ty, o), ts = A.ts, h = A.h * 0.55, ths = [];
+        if (!A.from.fogged) { ths.push(_hdThread(A.F, A.from.x, A.from.y, h, _GNX.steel, 1200, ts * 0.075, 200)); ths.push(_hdThread(A.F, A.from.x, A.from.y, h, 0xffffff, 1200, ts * 0.025, 200)); }
+        if (ths.length) _sigRunOwned(A.F.g, 1220, function (el) { ths.forEach(function (t) { t.run(el); }); });
+        _gnxRing(tx, ty, 210, { r0: ts * 0.1, r1: ts * 0.45, ms: 400, color: A.C.a, height: h, torus: true, opacity: 0.55 });
+        _gnxRing(tx, ty, 260, { r0: ts * 0.2, r1: ts * 0.6, ms: 440, color: A.C.b, height: ts * 0.05 });
+    }
+    function _gnxRoar3D(tx, ty, r, o) {
+        if (_gnxOff() || _afFogHides(tx, ty)) return null;
+        var A = _gnxSelf(tx, ty, o), ts = A.ts, R = (r > 0 ? r : 1) + 0.5;
+        for (var i = 0; i < 3; i++) _gnxRing(tx, ty, 260 + i * 110, { r0: ts * 0.2, r1: ts * R, ms: 420, color: i === 1 ? _GNX.brass : (i ? A.C.b : A.C.a), height: i ? A.h * 0.85 : ts * 0.05, opacity: 0.45, torus: i > 0 });
+        return true;
+    }
+    function _gnxFate3D(tx, ty, r, o) {
+        if (_gnxOff() || _afFogHides(tx, ty)) return null;
+        var A = _gnxSelf(tx, ty, o), ts = A.ts, R = (r > 0 ? r : 2) + 0.5;
+        _gnxFoes(A.cu, tx, ty, r > 0 ? r : 2).forEach(function (v, i) {
+            var F = _nrvFrame(v.x, v.y), h = _lgBodyH(_lgUidAt(v.x, v.y), ts) * 0.5, th = _hdThread(F, tx, ty, h, _GNX.steel, 1000, ts * 0.06, 220);
+            _sigRunOwned(F.g, 1020, function (el) { th.run(el); });
+            _gnxRing(v.x, v.y, 240 + i * 60, { r0: ts * 0.5, r1: ts * 0.18, ms: 320, color: _GNX.steel, height: h, torus: true, opacity: 0.6 });
+        });
+        for (var i = 0; i < 3; i++) _gnxRing(tx, ty, 320 + i * 150, { r0: ts * R, r1: ts * 0.35, ms: 560, color: i === 1 ? _GNX.brass : (i ? A.C.b : A.C.a), height: ts * (0.05 + 0.06 * i), opacity: 0.4, torus: i > 0 });
+        return true;
+    }
+    /* a sphere of the halo flies from the caster's head to the body (and, `back`, home again) */
+    function _gnxSphere(A, col, t0, ms, back, onHit) {
+        var a = _afTo(A.F, A.from.x, A.from.y), ts = A.ts, y0 = A.ch * 1.05, y1 = A.h * 0.62;
+        var ball = new THREE.Mesh(_dxSph(), new THREE.MeshBasicMaterial({ color: 0x17141c, transparent: true, opacity: 0, depthWrite: false })); ball.renderOrder = 168; ball.scale.setScalar(ts * 0.07);
+        var glint = new THREE.Mesh(new THREE.PlaneGeometry(ts * 0.3, ts * 0.3), _sigMat(col, { map: _sigGlowTex() })); glint.renderOrder = 167;
+        A.F.g.add(ball); A.F.g.add(glint);
+        var hit = false;
+        return function (el) {
+            var e = el - t0, tot = back ? ms * 2 : ms + 80;
+            if (e < 0 || e > tot) { ball.material.opacity = 0; glint.material.opacity = 0; return; }
+            var k = e <= ms ? 1 - e / ms : (back ? (e - ms) / ms : 0);   // 1 = at the caster, 0 = at the body
+            ball.position.set(a.x * k, y1 + (y0 + a.y - y1) * k + ts * 0.25 * Math.sin(Math.PI * k), a.z * k); glint.position.copy(ball.position); _hdFaceCam(glint);
+            ball.material.opacity = 0.95; glint.material.opacity = 0.7;
+            if (!hit && e >= ms) { hit = true; if (onHit) try { onHit(); } catch (x) {} }
+        };
+    }
+    function _gnxToll3D(tx, ty, r, o) {
+        if (_gnxOff() || _afFogHides(tx, ty)) return;
+        var A = _gnxAim(tx, ty, o), ts = A.ts;
+        if (!A.from.fogged) { var run = _gnxSphere(A, _GNX.brass, 0, 300, true); _sigRunOwned(A.F.g, 640, run); }
+        _gnxRing(tx, ty, 300, { r0: ts * 0.1, r1: ts * 0.45, ms: 400, color: A.C.a, height: A.h * 0.62, torus: true, opacity: 0.55 });
+        _gnxRing(tx, ty, 340, { r0: ts * 0.2, r1: ts * 0.6, ms: 440, color: A.C.b, height: ts * 0.05 });
+    }
+    function _gnxCup3D(tx, ty, r, o) {
+        if (_gnxOff() || _afFogHides(tx, ty)) return;
+        var A = _gnxAim(tx, ty, o), ts = A.ts;
+        for (var i = 0; i < 3; i++) _gnxRing(tx, ty, 120 + i * 170, { r0: ts * 0.42, r1: ts * 0.3, ms: 520, color: i === 1 ? 0xb8a8d8 : (i ? A.C.b : A.C.a), height: A.h * (1.12 - 0.2 * i), torus: true, opacity: 0.5 });
+    }
+    function _gnxPrison3D(tx, ty, r, o) {
+        if (_gnxOff() || _afFogHides(tx, ty)) return;
+        var A = _gnxAim(tx, ty, o), ts = A.ts, bars = [], top = A.h * 1.12;
+        for (var i = 0; i < 6; i++) { var a = i / 6 * Math.PI * 2 + 0.52; bars.push(_gnxPillar(A.F, Math.cos(a) * ts * 0.36, Math.sin(a) * ts * 0.36, 0, top, ts * 0.045, i % 2 ? _GNX.brass : 0xfff0d0)); }
+        _sigRunOwned(A.F.g, 1300, function (el) {
+            for (var j = 0; j < bars.length; j++) { var k = _sigClamp01((el - 120 - j * 40) / 260); bars[j].scale.y = Math.max(0.02, k); bars[j].position.y = top * k / 2; bars[j].material.opacity = 0.7 * _afEnv(el, 120 + j * 40, 300 + j * 40, 950, 1280); }
+        });
+        _gnxRing(tx, ty, 380, { r0: ts * 0.65, r1: ts * 0.36, ms: 340, color: A.C.a, height: ts * 0.05, torus: true, opacity: 0.6 });
+        _gnxRing(tx, ty, 420, { r0: ts * 0.65, r1: ts * 0.36, ms: 340, color: _GNX.brass, height: top, torus: true, opacity: 0.5 });
+    }
+    function _gnxSeven3D(tx, ty, r, o) {
+        if (_gnxOff() || _afFogHides(tx, ty)) return;
+        if (!_gnxOnce('seven:' + tx + ',' + ty, 1500)) return;   // a multi-hit row calls once a hit: the seven fly once
+        var A = _gnxAim(tx, ty, o), ts = A.ts, runs = [];
+        if (!A.from.fogged) for (var i = 0; i < 7; i++) (function (j) {
+            runs.push(_gnxSphere(A, _GNX_METALS[j], j * 110, 240, false, function () { _sigShockRing3D(tx, ty, { r0: ts * 0.1, r1: ts * (0.3 + 0.03 * j), ms: 300, color: _GNX_METALS[j], height: A.h * (0.3 + 0.08 * j), torus: true, opacity: 0.5 }); }));
+        })(i);
+        if (runs.length) _sigRunOwned(A.F.g, 7 * 110 + 420, function (el) { for (var q = 0; q < runs.length; q++) runs[q](el); });
+        _gnxRing(tx, ty, 240, { r0: ts * 0.2, r1: ts * 0.6, ms: 460, color: A.C.a, height: ts * 0.05 });
+        _gnxRing(tx, ty, 7 * 110 + 200, { r0: ts * 0.2, r1: ts * 0.75, ms: 520, color: A.C.b, height: ts * 0.05 });
+    }
+    Object.assign(SPELL_MAP, {
+        soDivineSpark: { impact: 'soDivineSpark_impact' }, soGnosis: { impact: 'soGnosis_impact' }, soWisdom: { aura: 'soWisdom_aura' },
+        soPleroma: { aura: 'soPleroma_aura', impact: 'soPleroma_impact' },
+        soTears: { impact: 'soTears_impact' }, soGrief: { impact: 'soGrief_impact' }, soKenoma: { impact: 'soKenoma_impact' }, soTheFall: { impact: 'soTheFall_impact' },
+        arShackle: { impact: 'arShackle_impact' }, arChainHaul: { impact: 'arChainHaul_impact' }, arLionsRoar: { impact: 'arLionsRoar_impact' }, arHeimarmene: { impact: 'arHeimarmene_impact' },
+        arGateToll: { impact: 'arGateToll_impact' }, arCupOfForgetting: { impact: 'arCupOfForgetting_impact' }, arPrisonOfFlesh: { impact: 'arPrisonOfFlesh_impact' }, arHebdomad: { impact: 'arHebdomad_impact' },
+    });
+    Object.assign(_spell3DGeometry, {
+        soDivineSpark: _gnxSpark3D, soGnosis: _gnxGnosis3D, soWisdom: _gnxWisdom3D, soPleroma: _gnxPleroma3D,
+        soTears: _gnxTears3D, soGrief: _gnxGrief3D, soKenoma: _gnxKenoma3D, soTheFall: _gnxFall3D,
+        arShackle: _gnxShackle3D, arChainHaul: _gnxHaul3D, arLionsRoar: _gnxRoar3D, arHeimarmene: _gnxFate3D,
+        arGateToll: _gnxToll3D, arCupOfForgetting: _gnxCup3D, arPrisonOfFlesh: _gnxPrison3D, arHebdomad: _gnxSeven3D,
+    });
+
     /* ══ THE INTERFACE (2026-11-29; mondo named her and OK'd the kit + this plan) ══ A girl asleep on her wires under a server cube.
        The wires themselves are the renderer's (three-renderer.js THE INTERFACE: the working wire flies to its unit, the beads run
        down it, the cube's pixel face changes); these are the lights on top. The screen's green is her own colour, the side reads
@@ -49049,6 +49330,84 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         ifUpload:  { impact: 'ifUpload_impact' },
     });
     Object.assign(_spell3DGeometry, { ifPlug: _ifxPlug3D, ifSurge: _ifxSurge3D, ifBalance: _ifxBalance3D, ifUpload: _ifxUpload3D });
+
+    /* ══ THE OUROBOROS (2026-11-30; the kit is a first pass, mondo's to change) ══ The snake that eats its own tail. The body does
+       the move (three-renderer.js THE OUROBOROS: the roll, the thrown hoop, the gulp, the saw); these are the lights on top, all
+       rings, because it is one. Its own colour is old gold; the side reads in the rings (own cyan / enemy pink-orange, _hdSide).
+         TURN OF THE WHEEL: a ring left on every square of the path, dust and sparks at the end.
+         CONSTRICT: three rings closing on the victim at three heights, one after the other.
+         EAT THE TAIL (aura on it): a ring drawing in to nothing at its middle, red and gold flecks pulled in.
+         ETERNAL RETURN (aura on it): three rings out to its reach as the saw bursts open.
+       Kill switch: window.EW_NO_OR_VFX. Notes: docs/notes/champions-combat.md "THE OUROBOROS". */
+    var _ORX_G = 0xd8b34a, _ORX_PALE = 0xf3ead2, _ORX_RED = 0xb3202c;
+    function _orxOff() { return _catOff('spells') || (typeof window !== 'undefined' && !!window.EW_NO_OR_VFX); }
+    EFFECTS['orWheel_impact'] = { layers: [
+        { count: 14, sprite: 'spark', ml: [300, 600], offsetXY: 10, z: [4, 30], tint: _ORX_G, vxRange: 170, vyRange: 170, vzRange: [20, 120], gravity: 260, size0: [3, 6], size1: 1, opacity0: 0.95 },
+        { anchor: 'floor', mode: 'world', sprite: 'halo-ring', ml: 520, z: 3, tint: _ORX_PALE, size0: 16, size1: 60, opacity0: 0.35 },
+    ] };
+    function _orxWheel3D(tx, ty, r, o) {
+        if (_orxOff()) return;
+        o = o || {};
+        var from = _afCaster(tx, ty, o), cu = _fx5UnitAt(tx, ty) || _fx5UnitAt(from.x, from.y), C = _hdSide(cu || { player: o.owner });
+        var ts = _worldPos(tx, ty).ts, n = Math.max(Math.abs(tx - from.x), Math.abs(ty - from.y));
+        if (from.fogged || !(n > 0) || n > 8) n = 0;
+        for (var i = 0; i <= n; i++) (function (k) {
+            var x = n ? Math.round(from.x + (tx - from.x) * k / n) : tx, y = n ? Math.round(from.y + (ty - from.y) * k / n) : ty;
+            if (_afFogHides(x, y)) return;
+            _fxDelay(function () { try { _sigShockRing3D(x, y, { r0: ts * 0.12, r1: ts * 0.5, ms: 460, color: k % 2 ? C.b : C.a, height: ts * 0.04, opacity: 0.5 }); _sigShockRing3D(x, y, { r0: ts * 0.3, r1: ts * 0.42, ms: 380, color: _ORX_G, height: ts * 0.3, torus: true, opacity: 0.4 }); } catch (e) {} }, 60 + k * 110);
+        })(i);
+    }
+    EFFECTS['orCoil_impact'] = { layers: [
+        { sprite: 'flash', ml: 180, z: 50, size0: 12, size1: 52, tint: _ORX_PALE, opacity0: 0.6, delayMs: 760 },
+        { count: 14, sprite: 'spark', ml: [300, 620], offsetXY: 8, z: [20, 70], tint: _ORX_G, vxRange: 150, vyRange: 150, vzRange: [30, 130], gravity: 240, size0: [3, 6], size1: 1, opacity0: 0.95, delayMs: 760 },
+    ] };
+    function _orxCoil3D(tx, ty, r, o) {
+        if (_orxOff() || _afFogHides(tx, ty)) return;
+        o = o || {};
+        var from = _afCaster(tx, ty, o), cu = _fx5UnitAt(from.x, from.y), C = _hdSide(cu || { player: o.owner });
+        var ts = _worldPos(tx, ty).ts, h = _lgBodyH(_lgUidAt(tx, ty), ts);
+        for (var j = 0; j < 3; j++) (function (k) {
+            _fxDelay(function () { try { _sigShockRing3D(tx, ty, { r0: ts * (0.95 - 0.12 * k), r1: ts * 0.16, ms: 440, color: k === 1 ? _ORX_G : (k ? C.b : C.a), height: h * (0.2 + 0.3 * k), torus: true, opacity: 0.55 }); } catch (e) {} }, 420 + k * 140);
+        })(j);
+    }
+    EFFECTS['orDevour_aura'] = { layers: [
+        { count: 18, sprite: 'spark', ml: [500, 800], offsetXY: 60, z: [40, 150], tint: _ORX_RED, vxRange: 30, vyRange: 30, vzRange: [-20, 20], drag: 0.6, size0: [3, 6], size1: 1, opacity0: 0.9, delayMs: 250 },
+        { count: 10, sprite: 'spark', ml: [500, 800], offsetXY: 50, z: [40, 150], tint: _ORX_G, vxRange: 30, vyRange: 30, vzRange: [-20, 20], drag: 0.6, size0: [2, 5], size1: 1, opacity0: 0.9, delayMs: 330 },
+        { sprite: 'flash', ml: 220, z: 100, size0: 40, size1: 8, tint: _ORX_PALE, opacity0: 0.45, delayMs: 700 },
+    ] };
+    function _orxDevour3D(tx, ty, r, o) {
+        if (_orxOff() || _afFogHides(tx, ty)) return null;
+        var cu = _fx5UnitAt(tx, ty), C = _hdSide(cu || { player: (o && o.owner) != null ? o.owner : _cbOwnerNear(tx, ty) });
+        var ts = _worldPos(tx, ty).ts;
+        for (var j = 0; j < 3; j++) (function (k) {
+            _fxDelay(function () { try { _sigShockRing3D(tx, ty, { r0: ts * (0.9 - 0.15 * k), r1: ts * 0.1, ms: 520, color: k === 1 ? _ORX_G : (k ? C.b : C.a), height: ts * (0.12 + 0.2 * k), torus: k > 0, opacity: 0.5 }); } catch (e) {} }, 240 + k * 170);
+        })(j);
+        return true;
+    }
+    EFFECTS['orReturn_aura'] = { layers: [
+        { sprite: 'flash', ml: 240, z: 110, size0: 18, size1: 100, tint: _ORX_PALE, opacity0: 0.55, delayMs: 760 },
+        { count: 22, sprite: 'spark', ml: [350, 700], offsetXY: 16, z: [60, 130], tint: _ORX_G, vxRange: 260, vyRange: 260, vzRange: [-20, 60], drag: 0.8, size0: [3, 7], size1: 1, opacity0: 0.95, delayMs: 780 },
+    ] };
+    EFFECTS['orReturn_impact'] = { layers: [
+        { sprite: 'flash', ml: 170, z: 50, size0: 10, size1: 50, tint: _ORX_PALE, opacity0: 0.7 },
+        { count: 10, sprite: 'spark', ml: [280, 560], offsetXY: 8, z: [30, 70], tint: _ORX_G, vxRange: 160, vyRange: 160, vzRange: [30, 130], gravity: 240, size0: [3, 6], size1: 1, opacity0: 0.95 },
+    ] };
+    function _orxReturn3D(tx, ty, r, o) {
+        if (_orxOff() || _afFogHides(tx, ty)) return null;
+        var cu = _fx5UnitAt(tx, ty), C = _hdSide(cu || { player: (o && o.owner) != null ? o.owner : _cbOwnerNear(tx, ty) });
+        var ts = _worldPos(tx, ty).ts, R = (r > 0 ? r : 2) + 0.5;
+        for (var i = 0; i < 3; i++) (function (j) {
+            _fxDelay(function () { try { _sigShockRing3D(tx, ty, { r0: ts * 0.4, r1: ts * R, ms: 620, color: j === 1 ? _ORX_G : (j ? C.b : C.a), height: ts * (0.3 + 0.1 * j), opacity: 0.4, torus: j > 0 }); } catch (e) {} }, 700 + j * 120);
+        })(i);
+        return true;
+    }
+    Object.assign(SPELL_MAP, {
+        orWheel:  { impact: 'orWheel_impact' },
+        orCoil:   { impact: 'orCoil_impact' },
+        orDevour: { aura: 'orDevour_aura' },
+        orReturn: { aura: 'orReturn_aura', impact: 'orReturn_impact' },
+    });
+    Object.assign(_spell3DGeometry, { orWheel: _orxWheel3D, orCoil: _orxCoil3D, orDevour: _orxDevour3D, orReturn: _orxReturn3D });
 
     /* ══ THE STREAMER + E-GIRL (2026-11-18, mondo approved the kit) ══ One race, live all day: every hit builds the chat (THE
        VIEWERS, battle.js), the spends cash it in. The race's own colour is stream purple; the side reads on the rings (THE RIOT
