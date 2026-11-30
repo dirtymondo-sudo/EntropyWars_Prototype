@@ -16237,7 +16237,7 @@ the picture mondo saw, PR #2818) square for square and then runs the five distri
 square's feet with the plan (0 off). It writes the room between `HYPERBOLEA-BEGIN / END` and its two link rows between
 `HYPERBOLEA-LINKS-BEGIN / END` in data.js. After a change: the bake, `node bake-map.js site_prebuilt_hollow_earth_ug_hyperbolea`,
 `--put` the map picture, `node find-softlocks.js` + `node find-doors.js` on the room.
-**The districts** (one file each, `docs/areas/hyperbolea/districts/<S G J C K>.js`, `build(ctx)` + a `reach` list the bake proves is
+**The districts** (one file each, `docs/areas/hyperbolea/districts/<S G J C R>.js`, `build(ctx)` + a `reach` list the bake proves is
 walked to from the Bone Gate; a `reach` square is kept clear of every prop):
 - S THE RED STEPPE: the Bone Gate (two arches of `hb_giant_rib` on the rocks over the Tribute Road), the Overlook, the Standing
   Stones, the Watering Hole, the Old Battlefield, the Hide Camp (`hb_hide_tent`, the Chief's Hall: walk-in), the Proving Ring.
@@ -16248,7 +16248,7 @@ walked to from the Bone Gate; a `reach` square is kept clear of every prop):
 - C THE WICKED CITY: mud houses with flat roofs behind one brick wall; the Caravanserai, the Counting House, the Tavern, the
   Fence's House, the Watch House, the Den, the Smoke House and the Beast Cages are all walked into (find-doors: 12 walk-ins,
   0 closed in the room); the Brass Gate is drawn between the wall's two towers; the Bazaar's middle and the Pit stay clear (fights).
-- K THE SKULL CRAG: the gibbet at the Crag's Foot, the Crag Stair, the skull in the crag (`hb_skull_cliff`, 15 m), the Black
+- R THE SKULL CRAG (letter R since 11-30; K is The Cavern's letter in the zone's map, and a zone's map has one name a letter): the gibbet at the Crag's Foot, the Crag Stair, the skull in the crag (`hb_skull_cliff`, 15 m), the Black
   Tower: a walk-in hall of black stone drawn 24.5 m tall. ONE FLOOR for now: upper floors are not built.
 This is BASE dressing. The dressing threads (S + G + J; C + K) and the residents / quest thread add to the district files.
 **The ways in.** `hollow_hyperbolea`: a trail, the cleft south of the Nesting Ground (Hollow Earth x 96.25, z 75.25) <-> the Bone
@@ -16295,3 +16295,22 @@ Files: `docs/areas/hyperbolea/districts/C.js` + `K.js` only (then `node bake-hyp
   arms in the Beast Cages (the shaft's corner kept clear); THE THIEVES' GUILD HOUSE, a new walk-in (x 22..23, y 37..39, door south on
   Thieves' Row: ledger, coin, a weapon rack); a gambling table, a well, a washing line, crows on the parapets, a ladder to a roof.
 - find-doors: 13 walk-ins, 0 closed. find-softlocks: 0 traps, 0 crevices (the four SLOTs it lists were there before this pass).
+
+## HYPERBOLEA, THE RESIDENTS + THE QUEST (2026-11-30, thread "Populate Hyperbolea and write its quest"; the plan doc's "Who lives there" table, approved)
+**Who stands where** = data.js `HQ_NPC_PLACES.site_prebuilt_hollow_earth_ug_hyperbolea` (47 people; `hqPlacesExpand.report` 0 misses). By district:
+S the Red Steppe: Barbarian M+F, Shaman F (`stay`, the one the Harpies carry off) + M at the Hide Camp, Amazon at the Proving Ring, Rider M+F,
+Mammoth, two Dinosaurs on the Herd Plain, Giant (walks S + G), Centaur M+F at the Standing Stones, two Skeletons on the Old Battlefield, Valkraye.
+G the Fallen Giant: Tarotdactyl in the Skull Temple + Golem at the Giant's Hand (both `stay`), Necromancer F, a Skeleton. The Nephilim are NOT placed
+(behind the sealed door: on the board as a SECRET member only). J the Mushroom Jungle: two Leopard Girls, Beast Tamer, Ouroboros (`stay`, Serpent
+Temple), Dinosaur, King Kong, Bear, Mushroom Girl, Mole Man. C the Wicked City: two Reptilians in the Bazaar, two Draconians (`stay`) at the Brass
+Gate, Gladiator M+F, the Minotaur and the Hydra (`stay`) in the Pit, Swordfighter M+F. K the Skull Crag: three Harpies + the Dragon at the Harpy
+Nests, the Sorcerer (`stay`) + Sorceress + Warlock (`witch m`) in the Black Tower, a Necromancer on the Crag Stair.
+**The board (live Relationship Web, written through D1 with a guarded json_patch, `t` set; backups `backup/20261130T1840Z/*` in `story_web_docs`):**
+place Hyperbolea inside Hollow Earth (its note = mondo's lore: the land the Flood never reached; NOT Agartha), five district places inside it
+(`chyb_steppe|giant|jungle|city|crag`), 13 new unit cards (Barbarian M/F, Amazon, Rider M/F, Mammoth, Beast Tamer, Hydra, Ouroboros, Sorcerer M/F,
+Witch M = the Warlock, Witch F), member ties matching the rows above (Harpy + Leopard Girl keep Olympus / the Circus as home: a second place),
+the Witch F's home = the Fairy Forest + Magic Rights, plan ties (Necromancer + Harpy serve the Sorcerer, Centaur raiders rival the Barbarian,
+the Shaman allied with the Barbarian, Witch + Warlock owe demons: his own line). Agartha's note now says it is not Hyperbolea.
+**The quest:** Story planner, chapter 2 (The Missing Princess, whose route to Agartha passes Hollow Earth: a suggestion), side quest
+`q_hyperbolea` "The Land the Flood Missed", 11 steps from the plan, status draft; its notes list the five things it never explains.
+**Fixed 11-30:** the Skull Crag's letter is R (was K, The Cavern's letter in this zone's map: the map and the planner named the Crag "The Cavern"). Plan, room, `districts/R.js` and the `@R:` resident rows all say R.
