@@ -1,4 +1,4 @@
-/* HYPERBOLEA, district K: THE SKULL CRAG (the room thread, 2026-11-30). bake-hyperbolea.js runs build(ctx). BASE DRESSING: the dressing
+/* HYPERBOLEA, district R: THE SKULL CRAG (was K until 11-30: K is The Cavern's letter in the zone's map, and the map named the Crag "The Cavern") (the room thread, 2026-11-30). bake-hyperbolea.js runs build(ctx). BASE DRESSING: the dressing
    thread adds to this file. The Crag's Foot (x 43..46, y 26..31): the gibbet and its cage · the Crag Stair up the ledges (x 37..47,
    y 36..45), THE SKULL (hb_skull_cliff, 15 m): the crag's face over the stair's first landing (x 43..47, y 36..38); it
    stands in the rock south of the landing (x 43..47, y 39..41) by its own height (`y`), its crown through the top terrace · the Sorcerer's Shelf (x 48..58, y 36..46) and THE BLACK TOWER (x 56..58, y 37..39, door south): a
