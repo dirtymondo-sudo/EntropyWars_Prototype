@@ -7470,3 +7470,34 @@ notes had nothing on an Ouroboros (checked 11-29 and 11-30), so no home, faction
 - NOT DECIDED (asked mondo): the kit itself; its home zone (EW_RACE_BIOMES has `ancient` as a stand-in, terrain `wasteland`);
   whether it should count as a flyer (it does not: it rolls).
 - Probe: `TAG=b SHOTS=2 GAP=2200 ZOOM=2.4 FLAGS=__pgTilt=62,__pgDy=-0.6,__noCine=1 ACTS=idle,walk,attack,orWheel,orCoil,orDevour,orReturn,hit,death node playtest_ouroboros.js`.
+## THE ARTIST + THE TAROTDACTYL (2026-11-30, thread "Build Artist and Tarotdactyl spells"; mondo: "start some fable threads to make their spells and animations and vfx")
+First pass, built on the kit plan posted to him (https://claude.ai/artifact/EAJFXKJ8HGPFztDLivfZxf); he had NOT yet answered it
+when this merged, so the kits, the names, the home zones and any tie to the Fortune Teller are his to change. The live
+Relationship Web has no row for either (searched: tarot, artist, paint, pterod), so no lore was written.
+- THE ARTIST (`artist`, male, types human, class caster, range 3; family `artist`): he paints the fight.
+  SPLATTER (T1, 80 magic, range 4, Blind 1) · STILL LIFE (T2, Root 2, range 4, CD 2) · SELF-PORTRAIT (T3, CD 3: a painting
+  on a square next to him, 100 HP, blocks the square, draws melee and ranged attacks, taunts within 2 for 2 rounds, one at a
+  time; the object is the city's `painting_portrait.glb`, `_DEPLOY_3D_BUILDERS.arSelfPortrait`) · MASTERPIECE (T4, CD 4,
+  130 magic on a 3x3 at range 5, x1.5 on a Blinded or Rooted body). All of it is existing spell fields: no new rule.
+  Body: Meshy model on the shared animation library (procRig `artistBody` returns null = the centaur way) + THREE BRUSHES
+  made in code that float by his shoulders (`ewArBrushes`; `_arTick` reads the one-shot clip's name and they flick / draw /
+  stand as an easel / sweep, table `_AR_CAST`). Kill switch `EW_NO_AR_BRUSH`.
+- THE TAROTDACTYL (`tarotdactyl`, male, types anomaly, class support, range 3, a sky race; family `tarotdactyl`): a deck of
+  four cards, each a `procedure` row (the Plastic Surgeon's rule: `anyTeam` + `onAlly`, `noSelf`): UPRIGHT on a foe, REVERSED
+  on an ally. THE SUN (T1: 80 fire + Burn 2 / heal 90 + cleanse 1) · THE MOON (T2, CD 2: Sleep 1 / Invisible 2) ·
+  THE TOWER (T3, CD 3: 130 lightning + Stagger 1 / Protect 2) · DEATH (T4, CD 4: 165, executes under 20 % after the hit /
+  cleanse all + Regen 3).
+  Body: Meshy rigged it as a man, so `bake-tarot.py` re-weights the wings to `ewwing_L/L1/R/R1` (models-assets.md "THE
+  TAROTDACTYL'S WINGS"); procRig `tarotBody` builds every clip in code (`_TD_POSES`: idle, walk, castMelee, hit, death; one
+  deal clip a card `tdDeal0..3`, each row's `animSlot`) and THE CARD FAN (`ewTdFan`, four cards cut from one sheet
+  `tarot_cards.png`): a card on cooldown is missing from the fan (`_tdTick`). Kill switch `EW_NO_TD_FAN`.
+- VFX (three-vfx-effects.js "THE ARTIST + THE TAROTDACTYL"): paint strokes in the caster's side colours (`_axStroke`), a
+  grey pencil frame (Still Life), a gold frame on the 3x3 (Masterpiece, an `aoe` def with `geom3D`); the dealt card flies,
+  stands over the head, turns over (upside down on an ally) and reads (`_tdxRead`). Kill switches `EW_NO_AR_VFX`, `EW_NO_TD_VFX`.
+- THE PROBE: `playtest_interface.js` with `FLAGS=__pgRace=artist|tarotdactyl,__pgGender=male` and `OUTDIR=<shots folder>`.
+  New act forms: `<spell>:foe|ally` (a real cast), `<spell>@dx_dy` (cast at a square beside the caster), `geo:<spell>:foe|ally[:radius]`
+  (the 3D effect alone, the probe's camera held), `<act>~<ms>` (ONE picture that long after). A held picture stops the frame
+  but NOT an effect's clock, so only the first picture after an act is true: use `~ms` once an act, and `FLAGS=__slow=0.2`
+  (effects in slow motion) to land on a moment.
+- UNSEEN / OWED: the Self-Portrait's painting on its square was not caught in a picture; no finisher scene beyond the data
+  row; the AI has no special scoring for either kit; portraits are the 128 px pixel sprites only (no HUD `RACE_PORTRAITS`).

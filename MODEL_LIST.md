@@ -26,7 +26,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
 | Meshy AI | no | 1392 |
-| Meshy AI, reworked by Claude | no | 35 |
+| Meshy AI, reworked by Claude | no | 37 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 109 |
 | Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 21 |
@@ -58,6 +58,7 @@ Every race in the game. "creator look also baked" = a character-creator build of
 | anubis | `Assets/characters/races/anubis/male/Meshy_AI_Anubis_Egyptian_dog__biped_Character_output.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | archon | `Assets/characters/races/archon/warden/Meshy_AI_archon_warden_Running.glb` | Meshy AI, reworked by Claude | Meshy AI from mondo's picks of the 11-29 ten-unit concepts (Sophia of the light + Sophia fallen, the lion-headed Archon warden + the masked Archon jailer), Meshy's own rig, bodies generated bare; every halo, sphere, light wing, chain and key ring is made in code (three-renderer.js THE GNOSTICS) |
 | archon (female) | `Assets/characters/races/archon/jailer/Meshy_AI_archon_jailer_Running.glb` | Meshy AI, reworked by Claude | Meshy AI from mondo's picks of the 11-29 ten-unit concepts (Sophia of the light + Sophia fallen, the lion-headed Archon warden + the masked Archon jailer), Meshy's own rig, bodies generated bare; every halo, sphere, light wing, chain and key ring is made in code (three-renderer.js THE GNOSTICS) |
+| artist | `Assets/characters/races/artist/male/Meshy_AI_artist_Running.glb` | Meshy AI, reworked by Claude | Meshy AI from mondo's pick of the 11-29 ten-unit concepts (artist A, the painter), Meshy's own rig; his three floating brushes are made in code (three-renderer.js THE ARTIST) |
 | astronaut | `Assets/characters/races/astronaut/Meshy_AI_astronaut_Running.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | atlantean | `Assets/characters/races/atlantean/male/Meshy_AI_atlantean_m_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API (THE NEW RACES, the men; mondo 2026-11-16) |
 | atlantean (female) | `Assets/characters/races/atlantean/female/Meshy_AI_atlantean_f_v2_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API (THE NEW LOOKS, mondo 2026-11-18 concepts round; wings / halo / cape / trident apart: THE UNIT GEAR; project files unit-concepts-20261118/) |
@@ -284,6 +285,7 @@ Every race in the game. "creator look also baked" = a character-creator build of
 | swordfighter | `Assets/characters/races/swordfighter/male/Meshy_AI_swordfighter_m_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API (THE NEW RACES, the men; mondo 2026-11-16) |
 | swordfighter (female) | `Assets/characters/races/swordfighter/female/Meshy_AI_hot_girl_pop_idol_s_biped_Character_output.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | symbiote (female) | `Assets/characters/races/symbiote/Meshy_AI_a_female_symbiote_Running.glb` | Meshy AI | Meshy AI rigged character (mondo) |
+| tarotdactyl | `Assets/characters/races/tarotdactyl/male/tarotdactyl_wings.glb` | Meshy AI, reworked by Claude | Meshy AI from mondo's pick of the 11-29 ten-unit concepts (tarotdactyl B, sun and moon wings); Meshy's man-rig kept, its wings re-weighted to four new wing bones by bake-tarot.py (tarotdactyl_wings; tarotdactyl_body = the first upload, not loaded); the four-card fan is made in code from tarot_cards.png, one Meshy image cut into five cards (three-renderer.js THE TAROTDACTYL) |
 | tech ceo | `Assets/characters/races/tech_ceo/male/Meshy_AI_tech_ceo_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API (THE NEW RACES, mondo 2026-11-16 "make meshy models for the new races"; concepts in project files new-races/) |
 | telepath — creator look also baked | `Assets/characters/races/homosapien/male/psychic/Meshy_AI_male_psychic_trench__biped_Character_output.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | telepath (female) — creator look also baked | `Assets/characters/races/homosapien/female/psychic/Meshy_AI_psychic_female_with_d_biped_Character_output.glb` | Meshy AI | Meshy AI rigged character (mondo) |
