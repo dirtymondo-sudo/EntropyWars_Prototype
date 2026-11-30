@@ -11,16 +11,16 @@ module.exports = {
         const { C } = ctx;
         const P = (k, x, y, o) => ctx.free(x, y) ? (ctx.P(k, x, y, o), true) : false, D = (k, x, y, o) => { if (ctx.open(x, y)) ctx.dec(k, x, y, o); };
         /* ── THE SKULL TEMPLE: the skull is 17.2 m long; its teeth stand on the line between rows 5 and 6 ── */
-        ctx.piece('giant_skull', 54.5, 6 - 8.6 / C, { face: 0, noBlock: true });
+        ctx.piece('giant_skull', 54.5, 6 - 8.6 / C, { face: 180, noBlock: true });
         ctx.solid(52, 2, 53, 5, 12); ctx.solid(55, 2, 56, 5, 12); ctx.solid(54, 2, 54, 2, 12);
         ctx.take(54, 3); ctx.take(54, 4); ctx.take(54, 5); ctx.take(54, 6);
         ctx.at('stone_altar', 54.5, 3.35, { face: 0 }); ctx.at('golden_idol', 54.5, 3.35, { y: 0.95, face: 0, noBlock: true }); ctx.at('skull', 54.15, 3.4, { y: 0.95, noBlock: true }); ctx.at('skull', 54.85, 3.4, { y: 0.95, noBlock: true });
         P('brazier', 51, 4); P('brazier', 57, 4); P('brazier', 53, 7); P('brazier', 56, 7); D('skull_pile', 51, 3); D('skull_pile', 58, 5);
-        /* ── THE RIB CAGE over the Giant's Road: three pairs (face 90: a rib's foot to the south; 270: to the north) ── */
-        { const RH = 12, RW = 10.05; for (const fx of [41.5, 44.3]) { ctx.piece('giant_rib', fx, 17.5 + RW / 2 / C, { h: RH, face: 90, noBlock: true }); ctx.piece('giant_rib', fx, 17.5 - RW / 2 / C, { h: RH, face: 270, noBlock: true }); }
-          for (const fx of [38.6, 47.2]) ctx.piece('giant_rib', fx, 17.5 - RW / 2 / C, { h: RH, face: 270, noBlock: true }); }   // the cage's two ends: one rib each, its mate fallen (the roads south of the Giant's Road stay clear of a foot)
+        /* ── THE RIB CAGE over the Giant's Road: a rib stands on its foot and leans 10 m to its head (face 90 leans it south, 270 north) ── */
+        { const RH = 12, RW = 10.05; for (const fx of [41.5, 44.3]) { ctx.piece('giant_rib', fx, 17.5 - RW / C, { h: RH, face: 90, noBlock: true }); ctx.piece('giant_rib', fx, 17.5 + RW / C, { h: RH, face: 270, noBlock: true }); }
+          for (const fx of [38.6, 47.2]) ctx.piece('giant_rib', fx, 17.5 - RW / C, { h: RH, face: 90, noBlock: true }); }   // the cage's two ends: one rib each, its mate fallen (the roads south of the Giant's Road stay clear of a foot)
         /* ── THE BRONZE HAND at the road's east end, braziers at its wrist ── */
-        if (ctx.free(57, 17)) { ctx.take(57, 17); ctx.piece('bronze_hand', 57.5, 17.5, { h: 10, face: 90 }); }
+        if (ctx.free(57, 17)) { ctx.take(57, 17); ctx.piece('bronze_hand', 57.5, 17.5, { h: 10, face: 270 }); }
         P('brazier', 58, 16); P('brazier', 58, 18);
         /* ── the bone pit by the thin trail, the giant's shoulder (x 51..56, y 12..14) ── */
         D('skull_pile', 41, 20); D('skull_pile', 43, 21); D('skull', 43, 20); D('cattle_skull', 41, 22); P('mh_chest', 44, 22, { face: 180 }); D('skull_pile', 55, 20); D('fallen_column', 57, 21, { face: 20 });

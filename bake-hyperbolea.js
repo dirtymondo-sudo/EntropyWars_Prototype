@@ -86,8 +86,8 @@ for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const o = y * W + x;
 /* the rock and the mass: one whole level over everything walked beside it, an `r` square never under its plan level, rising away from the ways */
 const HI = 16, RIM_TOP = 26;
 /* THE LOW LIPS: the rock along a lookout's edge is a kerb 0.45 of a level high (over a step, under the eye), so the land is SEEN from it.
-   THE SKULL'S SEAT: the rim behind the Crag Stair stays one level over the stair's terraces: the Skull Crag's face (hb_skull_cliff) stands in it */
-const LIPS = [[24, 11, 35, 11], [48, 36, 52, 36], [55, 36, 58, 36]], SEAT = [[36, 46, 47, 47]], inRects = (R, x, y) => R.some(q => x >= q[0] && x <= q[2] && y >= q[1] && y <= q[3]);
+   THE SKULL'S SEAT: the rock between the Crag Stair's first landing and its top terrace stays one level over the ground beside it: the Skull Crag's face (hb_skull_cliff) stands in it (a thing past the room's edge is cut by the cavern's wall: the skull stands inside) */
+const LIPS = [[24, 11, 35, 11], [48, 36, 52, 36], [55, 36, 58, 36]], SEAT = [[43, 39, 47, 41]], inRects = (R, x, y) => R.some(q => x >= q[0] && x <= q[2] && y >= q[1] && y <= q[3]);
 const edgeDist = (x, y) => Math.min(x, y, W - 1 - x, H - 1 - y);
 { const ring = [];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const o = y * W + x; if (!isNaN(hgt[o])) continue; let need = -Infinity;
@@ -201,7 +201,7 @@ let CAT = {}, RACES = [], D = null;
 D = require('./load-data.js').loadGameData(); CAT = vm.runInContext('DOOR_HQ.catalogue', D); RACES = vm.runInContext('AVAILABLE_RACES', D);
 const need = key => { if (!CAT[key]) throw new Error('not in the catalogue: ' + key); return key; };
 
-const REACHSQ = new Set();
+const REACHSQ = new Set(), SOLIDSQ = new Set();
 const ctx = { C, LV, N, W, H, r2, rnd, hash, gx, gz, mx, mz, plan, B, TX, U, MUD, MUD2, BRONZE, BONE, BLACK, TIMBER, sheet, errs, props, F, npcs: npc, CAT, count,
     lv: (x, y) => L[y][x], h: hOf, tile: (x, y) => T[y][x], open, district: distOf, onWay: (x, y) => WAYSQ.has(x + ',' + y),
     free: (x, y) => open(x, y) && !rampOf(x, y) && !taken.has(x + ',' + y) && !WAYSQ.has(x + ',' + y), take: (x, y) => taken.add(x + ',' + y), isTaken: (x, y) => taken.has(x + ',' + y),
@@ -217,7 +217,7 @@ const ctx = { C, LV, N, W, H, r2, rnd, hash, gx, gz, mx, mz, plan, B, TX, U, MUD
         /* (a wall's box runs t / 2 past each end, data.js hqWallPieces: the run is drawn that much shorter, so the box ends on the squares' edge) */
         const e = Math.max(0.01, Math.abs(w - d) / 2);
         F.push(w >= d ? { k: 'wall', x0: r2(cx - e), z0: cz, x1: r2(cx + e), z1: cz, h: r2(h), t: r2(d), ghost: true, rail: false } : { k: 'wall', x0: cx, z0: r2(cz - e), x1: cx, z1: r2(cz + e), h: r2(h), t: r2(w), ghost: true, rail: false });
-        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) taken.add(x + ',' + y); },
+        for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { taken.add(x + ',' + y); SOLIDSQ.add(x + ',' + y); BLK.add(x + ',' + y); } },
     building(id, q, h, o, parts) { const [sx0, sy0, sx1, sy1, side] = q, ew = side === 'E' || side === 'W', fw = (ew ? sy1 - sy0 : sx1 - sx0) * C, fd = (ew ? sx1 - sx0 : sy1 - sy0) * C, cx = gx((sx0 + sx1) / 2), cz = gz((sy0 + sy1) / 2), rot = ROT[side];
         const g = hgt[sy0 * W + sx0];
         for (let y = sy0; y < sy1; y++) for (let x = sx0; x < sx1; x++) { if (!open(x, y) || rampOf(x, y)) errs.push(id + ': not on level open ground at ' + x + ',' + y); else if (Math.abs(hgt[y * W + x] - g) > 0.01) errs.push(id + ': its squares are not one level at ' + x + ',' + y); if (WAYSQ.has(x + ',' + y)) errs.push(id + ': stands on a way at ' + x + ',' + y); if (taken.has(x + ',' + y) && !(plan.doors || []).some(q => q[0] === x && q[1] === y) && !REACHSQ.has(x + ',' + y)) errs.push(id + ': square taken ' + x + ',' + y); taken.add(x + ',' + y); }   /* (a way in may stand inside a building: the Pit's Beast Cages hold the hidden way) */
@@ -228,7 +228,7 @@ const ctx = { C, LV, N, W, H, r2, rnd, hash, gx, gz, mx, mz, plan, B, TX, U, MUD
         { const fx = side === 'E' ? sx1 : side === 'W' ? sx0 - 1 : null, fy = side === 'S' ? sy1 : side === 'N' ? sy0 - 1 : null; const t = rot * Math.PI / 180, wx = cx + door.lx * Math.cos(t) - (fd / 2 + 1.75) * Math.sin(t), wz = cz + door.lx * Math.sin(t) + (fd / 2 + 1.75) * Math.cos(t);
           const dxq = Math.floor((wx + HX) / C), dyq = Math.floor((wz + HZ) / C); if (!open(dxq, dyq)) errs.push(id + ': its door opens on closed ground at ' + dxq + ',' + dyq); else if (Math.abs(hgt[dyq * W + dxq] - g) > 0.3) errs.push(id + ': a step at its door (' + dxq + ',' + dyq + ')'); taken.add(dxq + ',' + dyq); void fx; void fy; }
         const t = rot * Math.PI / 180, c = Math.cos(t), s = Math.sin(t); count.buildings = (count.buildings || 0) + 1;
-        return { at: (lx, lz) => [r2(cx + lx * c - lz * s), r2(cz + lx * s + lz * c)], face: f => (f + rot) % 360, fw, fd, door, cx, cz, rot, g: r2(g), row }; },
+        return { at: (lx, lz) => [r2(cx + lx * c - lz * s), r2(cz + lx * s + lz * c)], face: f => (180 + rot + f) % 360   /* a prop's `face` is a compass heading (0 north); 0 here = it looks at the door */, fw, fd, door, cx, cz, rot, g: r2(g), row }; },
     put(Bd, key, lx, lz, o) { need(key); const p = Bd.at(lx, lz), r = Object.assign({ key, x: p[0], z: p[1] }, o || {}); if (r.face != null) r.face = Bd.face(r.face); props.push(r); },
     /* squares kept clear for a later thread (a set piece not made yet, a quest's spot) */
     hold(name, x0, y0, x1, y1) { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) taken.add(x + ',' + y); HELD.push({ name, x0, y0, x1, y1 }); },
@@ -290,7 +290,7 @@ const LINKS = [
     "          why: 'south of the nests the jungle closes over a cleft in the rock; the dinosaurs will not go down it, and the land at its foot was never under the Flood', note: 'on foot' },",
     "        { id: 'colosseum_pit', route: 'hollow', leaf: 'leaf_cell', secret: true,   // HYPERBOLEA (2026-11-30, mondo's yes on the plan doc): the hidden way, a DRAUGHT at both ends",
     "          a: { site: 'prebuilt_vatican', part: 'plots', wall: 'free', x: " + CAGES.x + ", z: " + CAGES.z + ", face: 0, sub: 'THE BEAST SHAFT · DOWN' },",
-    "          b: { site: '" + SITE + "', part: '" + PART + "', wall: 'free', x: " + mx(DS[0]) + ", z: " + mz(DS[1]) + ", face: 180, sub: 'THE BEAST SHAFT · UP TO THE COLOSSEUM' },",
+    "          b: { site: '" + SITE + "', part: '" + PART + "', wall: 'free', x: " + mx(DS[0]) + ", z: " + r2(gz(DS[1] + 1) - 0.6) + ", face: 0, sub: 'THE BEAST SHAFT · UP TO THE COLOSSEUM' },",
     "          why: 'the Colosseum\\'s beasts were never shipped in; the cages by the Gate of Death stand over a shaft, and what comes up it was caught in a land the empire does not put on maps', note: 'it smells of animals', draft: true },",
 ];
 
@@ -356,7 +356,7 @@ if (HELD.length) console.log('HELD FOR LATER: ' + HELD.map(h => h.name + ' [' + 
 if (CHECK) {
     const info = vm.runInContext('hqTerrainInfo', D)(ROOM); let bad = 0, n = 0; if (!info) throw new Error('the room is not in data.js yet: bake it first');
     const feet = vm.runInContext('hqTerrainFeet', D);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!open(x, y) || rampOf(x, y) || STAIRSQ.has(x + ',' + y)) continue; n++; const f = feet(info, mx(x), mz(y), null); if (Math.abs(f - hOf(x, y)) > 0.05) { if (bad < 20) console.log('  off: ' + x + ',' + y + ' ' + T[y][x] + ' plan ' + hOf(x, y) + ' m, baked ' + r2(f) + ' m'); bad++; } }
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!open(x, y) || rampOf(x, y) || STAIRSQ.has(x + ',' + y) || SOLIDSQ.has(x + ',' + y)) continue; n++; const f = feet(info, mx(x), mz(y), null); if (Math.abs(f - hOf(x, y)) > 0.05) { if (bad < 20) console.log('  off: ' + x + ',' + y + ' ' + T[y][x] + ' plan ' + hOf(x, y) + ' m, baked ' + r2(f) + ' m'); bad++; } }
     console.log('THE HEIGHTS: ' + n + ' open squares, ' + bad + ' off the plan'); process.exit(bad ? 1 : 0);
 }
 if (DRY) process.exit(0);

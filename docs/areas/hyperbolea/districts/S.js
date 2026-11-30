@@ -11,8 +11,8 @@ module.exports = {
     build(ctx) {
         const { C, mx, TX, BONE, TIMBER } = ctx;
         const P = (k, x, y, o) => ctx.free(x, y) ? (ctx.P(k, x, y, o), true) : false, D = (k, x, y, o) => { if (ctx.open(x, y)) ctx.dec(k, x, y, o); };
-        /* ── THE BONE GATE: two arches of a giant's ribs over the Tribute Road (a rib's foot stands at +x: the east rib as made, the west one turned round) ── */
-        { const RH = 10, RW = 10.05 * RH / 12; for (const fy of [1.4, 3.1]) { ctx.piece('giant_rib', 30.5 + RW / 2 / C, fy, { h: RH, face: 0, noBlock: true }); ctx.piece('giant_rib', 30.5 - RW / 2 / C, fy, { h: RH, face: 180, noBlock: true }); } }
+        /* ── THE BONE GATE: two arches of a giant's ribs over the Tribute Road (a rib stands on its foot at its own middle and leans 10 m to its head: `face` 0 leans it east, 180 west) ── */
+        { const RH = 10, RW = 10.05 * RH / 12; for (const fy of [1.4, 3.1]) { ctx.piece('giant_rib', 30.5 - RW / C, fy, { h: RH, face: 0, noBlock: true }); ctx.piece('giant_rib', 30.5 + RW / C, fy, { h: RH, face: 180, noBlock: true }); } }
         P('tiki_torch', 28, 3); P('tiki_torch', 32, 3); D('skull_pile', 32, 4); D('skull_pile', 28, 7);
         /* ── THE OVERLOOK: two totems at its back, skulls on spears; nothing along its south edge ── */
         P('carved_totem_pole', 29, 7, { face: 0 }); P('carved_totem_pole', 35, 7, { face: 0 }); D('spear', 28, 8); D('skull', 28, 8); D('spear', 35, 8); D('skull', 35, 8);
@@ -32,8 +32,8 @@ module.exports = {
             a.shell(w, 3.2, d, TX.wood, TIMBER, door, [1.75, 1.75], 1.5); a.frame(door, d, TX.bone, BONE);
             a.roof('gable', 0, 3.2, 0, w + 1.8, 2.6, d + 1.8, TX.thatch, HIDE, { gain: 1.5, uv: [1.4, 1.4] }); a.box(0, 3.05, 0, w + 1.9, 0.16, d + 1.9, TX.thatch, HIDE2, { top: false, roof: true });
             /* two tusks crossed over the door, a skull between them; a hide stretched each side */
-            for (const s of [-1, 1]) { for (let i = 0; i < 5; i++) a.box(door.lx + s * (1.5 - i * 0.3), 2.4 + i * 0.5, d / 2 + 0.35, 0.22, 0.6, 0.22, TX.bone, BONE); a.quad(s * (w / 2 - 2.0), 0.7, d / 2 + 0.08, 1.9, 1.8, TX.thatch, HIDE2); }
-            a.box(door.lx, 2.45, d / 2 + 0.3, 0.5, 0.45, 0.4, TX.bone, BONE); });
+            for (const s of [-1, 1]) { a.cyl(door.lx + s * 1.5, 0, d / 2 + 0.4, 0.13, 3.6, TX.bone, BONE, { seg: 6 }); a.quad(s * (w / 2 - 2.0), 0.7, d / 2 + 0.08, 1.9, 1.8, TX.thatch, HIDE2); }
+            a.box(door.lx, 3.3, d / 2 + 0.4, 3.6, 0.2, 0.2, TX.bone, BONE); });                                            // two bone posts and a lintel before the door, a hide stretched each side
         ctx.put(hall, 'royal_throne', 0, -hall.fd / 2 + 1.1, { face: 0 }); ctx.put(hall, 'fur_rug', 0, 0.4, { face: 0 }); ctx.put(hall, 'brazier', -3.4, -1.6); ctx.put(hall, 'brazier', 3.4, -1.6);
         ctx.put(hall, 'antler_trophy', -3.8, 1.8); ctx.put(hall, 'mh_chest', 3.9, 2.0, { face: 270 });
         /* ── THE PROVING RING: four totems, torches between them, the trophies of the last bout ── */

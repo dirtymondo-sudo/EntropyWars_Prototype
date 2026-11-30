@@ -1,7 +1,7 @@
 /* HYPERBOLEA, district K: THE SKULL CRAG (the room thread, 2026-11-30). bake-hyperbolea.js runs build(ctx). BASE DRESSING: the dressing
    thread adds to this file. The Crag's Foot (x 43..46, y 26..31): the gibbet and its cage · the Crag Stair up the ledges (x 37..47,
-   y 36..45), THE SKULL (hb_skull_cliff) carved in the cliff behind it: it stands in the rock south of row 45, its middle past the room's
-   edge, by its own height (`y`) · the Sorcerer's Shelf (x 48..58, y 36..46) and THE BLACK TOWER (x 56..58, y 37..39, door south): a
+   y 36..45), THE SKULL (hb_skull_cliff, 15 m): the crag's face over the stair's first landing (x 43..47, y 36..38); it
+   stands in the rock south of the landing (x 43..47, y 39..41) by its own height (`y`), its crown through the top terrace · the Sorcerer's Shelf (x 48..58, y 36..46) and THE BLACK TOWER (x 56..58, y 37..39, door south): a
    walk-in hall of black stone, drawn 24.5 m tall (the plan's 14 levels) with a crown of spikes and a violet light in its slits. */
 'use strict';
 const VIOLET = 0xb070ff, NIGHT = 0x2a2630, NIGHT2 = 0x1c1a22;
@@ -11,7 +11,7 @@ module.exports = {
         const { C, LV, r2, TX, BONE, TIMBER } = ctx;
         const P = (k, x, y, o) => ctx.free(x, y) ? (ctx.P(k, x, y, o), true) : false, D = (k, x, y, o) => { if (ctx.open(x, y)) ctx.dec(k, x, y, o); };
         /* ── THE SKULL in the cliff ── */
-        ctx.piece('skull_cliff', 42, 46 + 16.5 / C, { face: 180, y: r2(10 * LV), noBlock: true });
+        { const SH = 15, SD = 35.3 * SH / 30; ctx.piece('skull_cliff', 45.5, 39 + SD / 2 / C, { h: SH, face: 0, y: r2(8 * LV), noBlock: true }); ctx.solid(44, 42, 47, 43, 5); }   // its crown comes up through the top terrace's north half: rock there
         /* ── THE CRAG'S FOOT: a gibbet, a cage hung from its arm, bones under it ── */
         if (ctx.free(46, 30)) { const g = ctx.h(46, 30); ctx.solid(46, 30, 46, 30, 5.5);
             ctx.look('gibbet', 46.5, 30.5, 0, a => { a.box(0, 0, 0, 0.35, 5.6, 0.35, TX.wood, TIMBER); a.box(0, 5.25, -1.75, 0.3, 0.3, 4.2, TX.wood, TIMBER); a.box(0, 3.9, -0.9, 0.2, 0.2, 2.1, TX.wood, TIMBER, { rx: 45 }); a.box(0, 4.6, -3.5, 0.06, 0.7, 0.06, TX.dark, 0x2a2420); });

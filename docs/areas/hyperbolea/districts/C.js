@@ -16,12 +16,12 @@ module.exports = {
         const P = (k, x, y, o) => ctx.free(x, y) ? (ctx.P(k, x, y, o), true) : false, D = (k, x, y, o) => { if (ctx.open(x, y)) ctx.dec(k, x, y, o); };
         /* a mud-brick house: plain walls, a flat roof behind a parapet, beam ends under it, a bronze-bound door frame, a cloth awning on two posts */
         const mud = (a, w, h, d, door, o) => { o = o || {}; const tint = o.tint != null ? o.tint : MUD, t2 = o.tint2 != null ? o.tint2 : MUD2;
-            a.shell(w, h, d, TX.brick, tint, door, [1.75, 1.75], 1.3); a.frame(door, d, TX.bronze, BRONZE);
+            a.shell(w, h, d, TX.plaster, tint, door, [1.75, 1.75], 1.5); a.frame(door, d, TX.bronze, BRONZE);
             a.box(0, h, 0, w + 0.3, 0.3, d + 0.3, TX.brick, t2, { roof: true, uv: [1.75, 1.75] });
             for (const s of [-1, 1]) { a.box(0, h + 0.3, s * (d / 2), w + 0.3, 0.6, 0.3, TX.brick, t2, { roof: true, uv: [1.75, 1.75] }); a.box(s * (w / 2), h + 0.3, 0, 0.3, 0.6, d + 0.3, TX.brick, t2, { roof: true, uv: [1.75, 1.75] }); }
             const n = Math.max(2, Math.round(w / 1.75)); for (let i = 0; i < n; i++) a.box(-w / 2 + (i + 0.5) * (w / n), h - 0.6, d / 2 + 0.18, 0.22, 0.22, 0.4, TX.wood, TIMBER);
             if (o.awning) { a.roof('shed', door.lx, 2.55, d / 2 + 0.85, 3.2, 0.45, 1.7, TX.thatch, o.awning, { ry: 180, gain: 1.5 }); for (const s of [-1, 1]) a.cyl(door.lx + s * 1.45, 0, d / 2 + 1.55, 0.08, 2.6, TX.wood, TIMBER, { seg: 6 }); }
-            if (o.upper) { a.box(0, h + 0.3, -d * 0.18, w * 0.6, o.upper, d * 0.5, TX.brick, tint, { roof: true, uv: [1.75, 1.75] }); a.box(0, h + 0.3 + o.upper, -d * 0.18, w * 0.6 + 0.3, 0.25, d * 0.5 + 0.3, TX.brick, t2, { roof: true }); }
+            if (o.upper) { a.box(0, h + 0.3, -d * 0.18, w * 0.6, o.upper, d * 0.5, TX.plaster, tint, { roof: true, uv: [1.75, 1.75] }); a.box(0, h + 0.3 + o.upper, -d * 0.18, w * 0.6 + 0.3, 0.25, d * 0.5 + 0.3, TX.brick, t2, { roof: true }); }
             if (o.dome) a.dome(0, h + 0.3, 0, Math.min(w, d) * 0.3, Math.min(w, d) * 0.26, TX.bronze, BRONZE, { roof: true }); };
         const IN = { keyIn: TX.plaster, floorIn: TX.boards };
         /* ── THE CARAVAN YARD ── */
