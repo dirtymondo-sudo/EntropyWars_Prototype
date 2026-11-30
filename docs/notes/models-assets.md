@@ -2674,3 +2674,40 @@ list ... easy for future threads to use and there arent missing items ... see if
   them) · the Circus's wagons and the Wagon camps on the routes (stew pot, bowls, bottles) · `west_window_light` (light shafts) for a church or
   an attic · the two tonics as the look of a potion / tonic item.
 
+
+## THE PSX STORAGE & CONSTRUCTION PACK (2026-11-30, bake-construction-pack.py; mondo's upload)
+mondo 11-30: "Uploaded this construction pack to dress the industrial district with. same instructions as the western town and camleot threads."
+- **The pack:** AQUICOR's "PSX Low-Poly Storage & Construction Pack" (CGTrader), 198 pieces, 140 pictures of 64 to 512 px. Two uploads in R2
+  `dirtymondo/inbox/`: the zip (blend, FBX, OBJ, GLB, textures, renders, README) and `cgtrader_optimized_…fbx`, the same FBX as the zip's with CGTrader's
+  wrapper. THE SOURCE USED IS THE ZIP'S GLB (pictures inside it, cut-outs marked, nothing to re-link). Filed at `/mnt/project-files/asset-packs/psx-storage-construction/`.
+- **Licence (the README):** personal and commercial use and changes allowed; no redistributing, reselling or repackaging the assets as-is. Some pictures
+  are derived from modified Freepik resources. Same footing as the other bought packs: in the game, never offered as files.
+- **The bake:** `python3 -I bake-construction-pack.py <pack>/GLB/psx-low-poly-storage-construction-pack.glb <out dir>` (plain Python + Pillow, no Blender).
+  One GLB a piece, `con_<the pack's name>.glb`, meshes, UVs and pictures untouched; the piece is only moved off the pack's show floor (centred, foot at y 0),
+  its material rows set to no metal / full roughness / NEAREST, Blender's default specular + ior rows dropped. The pack's own four cut-out materials stay
+  cut-outs (the wire shelf, the mesh cage, the slatted boxes); everything else is opaque as the pack has it. Two names are spelled right
+  (`heavy_rubber_bucket`, `garden_fork`). R2: `Assets/world/packs/aquicor_psx_storage_construction/` (9.8 MB in all), optimized copies in `Assets/opt/`
+  (190 KTX2 + meshopt, 8 kept as they were: RULE #1f).
+- **The catalogue:** 198 rows at the top of data.js `HQ_CATALOGUE_ALL`, editor group `PSX Storage & Construction pack`. Sizes are the pack's (1 unit = 1 m).
+  A row WITH `foot` stands in the way: drums, crates of 0.45 m and up, shelving, cages, tanks, containers, skips, road blocks, barriers, concrete pipes,
+  bulk bags, barrows, tall gas bottles. A row WITHOUT is clutter to walk through: hand tools, cans, buckets, cones, pallets, metal sheets, sacks, ladders,
+  beams, bars, pipes. A flat piece (under 0.25 m high) is fitted by `span` (its longest side), the rest by `h`.
+- **How the families stand (measured):**
+  - 40 ft containers (`con_metal_{red,white,yellow,blue}_large_closed_container`, + two `broken_…`): 3 x 3 x 12 m, long along z. **At `h: 3.5` one is
+    exactly 1 x 4 squares** (3.5 x 14 m); a second on top wears `y: 3.5`. The broken yellow one bulges to 3.8 m: `h: 3.0` and a free square beside it.
+  - 20 ft containers (`con_metal_blue_closed_container`, `con_metal_green_open_container` = hollow, one end open): 2.5 x 2.5 x 6 m; at `h: 2.92` 1 x 2 squares.
+  - `con_metal_white_large_round_fuel_tank`: 16.6 m across, 10 m high: a 5 x 5 yard. `con_metal_yellow_thin_round_fuel_tank` 2.8 m x 8 m on legs and
+    `con_concrete_round_water_tank` (a water tower, 3.8 m x 11.6 m): one square / 2 x 2. Lying fuel tanks 4.45 m: face 90 across two squares.
+  - Shelving `con_clean_metal_gray_shelving` / `con_rusty_metal_gray_shelving`: 2.13 w, 0.58 d, boards at **0.25 / 0.88 / 1.52 / 2.15 m**; the wire one
+    at 0.2 / 0.74 / 1.28 / 1.82; the rough one (2.94 w) at 0.29 / 1.1 / 1.95. A thing on a board wears `noSeat: true` (the table-top rule would lift it).
+  - Pallets: 0.17 to 0.24 high; a stack = `y` steps of the pallet's own height. A crate on a pallet wears `y: 0.24` (light pallet) / 0.17 (old, multi, coloured).
+  - Road blocks and barriers are long along x: face 90 runs them north-south. Tools, sheets and pallets lie flat as the pack has them; shovels, forks,
+    saws, ladders and bars STAND (they need a wall or a pile behind them).
+- **Where it stands now:** Disaster City's Industrial district, yards and insides: areas-complexes.md "INDUSTRIAL, THE CONSTRUCTION PACK PASS".
+- **Where else it fits (ideas, nothing built; mondo's word first):** the Harbour's quay and the Long Pier (containers, pallets, drums: the same ships
+  that feed Industrial); the Bayside port quay; the Sewers' pump rooms and maintenance bays (shelving, tools, buckets, gas bottles, cones); the D.U.M.B.'s
+  stores and motor pool and Area 51's hangars (drums, fuel tanks, cages, shelving); the Desert's Western Town works and the highway rest stops (road
+  blocks, cones, barriers: any road works); the Hills' building plots and any half-built house (bulk bags, barrows, cement, ladders, pipes); the Estate's
+  ranch barn and the Corn Fields' sheds (garden fork, hoe, sickle, barrows, water trough = `con_water_tank`); the Mountains' lodge workshop; Moon and Mars
+  bases (gas bottles, drums, cages); DOOR HQ's janitor closets and loading dock (the Doorman's kit: buckets, ladders, tools); plot dungeons' store rooms
+  (crates, shelving); and as PvP board cover (drums, crates, road blocks are all one-square solids).

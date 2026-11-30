@@ -475,6 +475,38 @@
   "size": 343484,
   "why": "optimizer kept the original (already compressed in place, or under 5 % gain)"
  },
+ "Assets/world/packs/aquicor_psx_storage_construction/con_bent_metal_pipe.glb": {
+  "size": 12892,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_storage_construction/con_bolt_cutters.glb": {
+  "size": 23292,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_storage_construction/con_cement_sack.glb": {
+  "size": 11172,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_storage_construction/con_dark_wooden_pallet_01.glb": {
+  "size": 28940,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_storage_construction/con_metal_pipe.glb": {
+  "size": 9388,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_storage_construction/con_metal_plank_08.glb": {
+  "size": 9404,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_storage_construction/con_wooden_dark_large_box.glb": {
+  "size": 15324,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_storage_construction/con_wooden_small_square_barrier.glb": {
+  "size": 28372,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
  "Assets/world/packs/blendervoyage_graveyard/psxg_jack_o_lantern_1.glb": {
   "size": 49144,
   "why": "optimizer kept the original (already compressed in place, or under 5 % gain)"

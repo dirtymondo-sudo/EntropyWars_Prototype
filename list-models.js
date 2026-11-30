@@ -127,6 +127,8 @@ const SOURCES = [
     // 2026-11-08 (mondo bought it with the creator's coupon): the whole pack, one folder per pack category, not wired yet (MODEL_LIST §12b)
     { re: /Assets\/world\/packs\/pizzadoggy_psx_mega_pack\//, how: 'PACK', src: 'PSX Mega Pack · Pizza Doggy · Pizza Doggy licence, NOT CC0 (no AI use of the assets, no redistributing them as standalone files)' },
     { re: /Assets\/Metro_PSX\//, how: 'PACK', src: 'Metro PSX · Elbolilloduro · CC0' },
+    // THE PSX STORAGE & CONSTRUCTION PACK (2026-11-30, mondo's upload for Disaster City's Industrial district): every piece its own GLB (bake-construction-pack.py; data.js HQ_CATALOGUE_ALL `con_*`)
+    { re: /Assets\/world\/packs\/aquicor_psx_storage_construction\//, how: 'PACK', src: 'PSX Low-Poly Storage & Construction Pack · AQUICOR (CGTrader) · bought by mondo, the pack README\'s licence: personal + commercial use and changes allowed, no redistributing or repackaging the assets as-is (some pictures derived from modified Freepik resources) · each of the 198 pieces cut out of the pack\'s one GLB by bake-construction-pack.py, meshes and pictures unchanged' },
     // THE PSX WESTERN INTERIOR PACK (2026-11-30, mondo's upload): every piece its own GLB (data.js HQ_CATALOGUE_ALL west_*; first placed in the Desert's Western Town)
     { re: /Assets\/world\/packs\/nikogillsky_psx_western_interior\//, how: 'PACK', src: 'PSX Western Interior Pack · NiKo Gillsky (itch.io) · bought by mondo, the pack page\'s licence (no licence file in the zip; each piece exported to its own GLB in Blender, pictures unchanged; DOOR_HQ.catalogue west_*)' },
     { re: /Assets\/halloween\//, how: 'PACK', src: 'Halloween pack · Elbolilloduro · CC0' },

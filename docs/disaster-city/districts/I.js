@@ -434,23 +434,41 @@ exports.build = function (ctx) {
                 box(X + 7, 0.02, 0, 12, 0.04, 0.3, null, T.yellow, { sides: false, kind: 'over' }));
         }
     };
+    const BENCH_TOOLS = ['con_hammer_01', 'con_wrench_03', 'con_plastic_blue_drill', 'con_handsaw', 'con_pliers_01', 'con_tape_measure_01', 'con_screwdriver_02', 'con_spirit_level', 'con_wrench_01', 'con_drill_set', 'con_hammer_02', 'con_crowbar'];
     const KIT = {
         truck(K, x, z, gw, gd) { K.part(box(x, 0, z, gw - 0.3, 0.1, gd - 0.5, U('MetalCorrugatedPainted1c'), 0xaab0b6), box(x, 0.1, z, gw - 0.1, 0.02, gd - 0.3, null, T.yellow, { sides: false, kind: 'over' })); K.P('car_truck', x, z, gw > gd ? 90 : 0); },
         veh(K, x, z, gw, gd, o) { K.part(box(x, 0, z, 2.9, 0.08, gd - 0.6, U('MetalCorrugatedPainted1c'), 0x9aa0a6)); K.P(o, x, z, 0); },
         desk(K, x, z, gw, gd, o, hd) { const n = Math.max(1, Math.round(gw / C)); for (let k = 0; k < n; k++) { const dx = x - gw / 2 + (k + 0.5) * gw / n, s = hd === 180 ? 1 : -1;
             K.P('tanker_desk', dx, z, hd); K.P('crt_terminal', dx - 0.35, z, hd, 0.78); K.P('office_chair', dx, z - s * 0.95, hd); if (k % 2) K.P('rotary_phone', dx + 0.45, z, hd, 0.78); else K.P('desk_lamp', dx + 0.5, z, hd, 0.78); } },
         files(K, x, z, gw, gd, o, hd) { const long = gd > gw, n = Math.round((long ? gd : gw) / 0.8) - 1; for (let k = 0; k < n; k++) { const t = (k - (n - 1) / 2) * 0.8; K.P('filing_cabinet', long ? x : x + t, long ? z + t : z, long ? (o === 'r' ? 270 : 90) : hd); } },
-        shelf(K, x, z, gw, gd, o, hd) { const long = gd > gw, n = Math.max(1, Math.round((long ? gd : gw) / 1.7)); for (let k = 0; k < n; k++) { const t = (k - (n - 1) / 2) * 1.7; K.P('metal_shelving', long ? x : x + t, long ? z + t : z, long ? (o === 'r' ? 270 : 90) : hd); } },
+        /* (THE CONSTRUCTION PACK 2026-11-30: every second shelf run is the pack's open steel shelving, 2.13 m a unit, stocked on its boards
+           (0.25 / 0.88 / 1.52 m): paint, oil, fuel cans, small crates, a lantern, a hand lamp. `noSeat`: a board is not a table top) */
+        shelf(K, x, z, gw, gd, o, hd) { const long = gd > gw, n = Math.max(1, Math.round((long ? gd : gw) / 1.7));
+            if (Math.round(Math.abs(x) + Math.abs(z)) % 2 === 0) { const L = long ? gd : gw, m = Math.max(1, Math.floor(L / 2.2)), fc = long ? (o === 'r' ? 270 : 90) : hd, at = (u, v) => long ? [x + v, z + u] : [x + u, z + v];
+                for (let k = 0; k < m; k++) { const t = (k - (m - 1) / 2) * (L / m), c0 = at(t, 0); K.P(k % 2 ? 'con_rusty_metal_gray_shelving' : 'con_clean_metal_gray_shelving', c0[0], c0[1], long ? 90 : 0);
+                    (k % 2 ? [[-0.75, 0.25, 'con_fuel_can_01'], [-0.2, 0.25, 'con_heavy_rubber_bucket'], [0.6, 0.25, 'con_oil_can_02'], [-0.55, 0.88, 'con_paint_bucket_08'], [0.05, 0.88, 'con_paint_bucket_03'], [0.65, 0.88, 'con_wooden_dark_box_03'], [-0.4, 1.52, 'con_wooden_dark_box_02'], [0.5, 1.52, 'con_flashlight_02']]
+                        : [[-0.7, 0.25, 'con_paint_bucket_02'], [-0.2, 0.25, 'con_paint_bucket_06'], [0.5, 0.25, 'con_fuel_can_02'], [-0.6, 0.88, 'con_wooden_dark_box_04'], [0.1, 0.88, 'con_oil_can_01'], [0.6, 0.88, 'con_everoil_can'], [-0.5, 1.52, 'con_wooden_dark_box_05'], [0.35, 1.52, 'con_farol_01'], [0.75, 1.52, 'con_flashlight_01']])
+                        .forEach((q, i) => { const c1 = at(t + q[0], 0); K.P(q[2], c1[0], c1[1], (fc + 20 + i * 47) % 360, q[1], { noSeat: true, noBlock: true }); }); }
+                if (m * 2.2 < L - 0.9) { const e = at(-L / 2 + 0.4, 0), e2 = at(L / 2 - 0.4, 0); K.P('con_gas_cylinder_01', e[0], e[1], 0); K.P('con_rusty_gas_cylinder_02', e2[0], e2[1], 40); }
+                return; }
+            for (let k = 0; k < n; k++) { const t = (k - (n - 1) / 2) * 1.7; K.P('metal_shelving', long ? x : x + t, long ? z + t : z, long ? (o === 'r' ? 270 : 90) : hd); } },
         racks(K, x, z, gw, gd, o, hd) { const long = gd > gw, n = Math.max(1, Math.round((long ? gd : gw) / 1.1)); for (let k = 0; k < n; k++) { const t = (k - (n - 1) / 2) * 1.1; K.P('server_rack', long ? x : x + t, long ? z + t : z, long ? (o === 'r' ? 270 : 90) : hd); } },
         lockers(K, x, z, gw, gd, o, hd) { const s = hd === 180 ? 1 : -1; for (let k = 0; k < 4; k++) K.P('locker', x - 1.05 + k * 0.7, z - s * 0.7, hd); K.P('locker_bench', x, z + s * 0.6, hd); },
         cont(K, x, z, gw, gd) { [-1.4, 1.4].forEach((dz, k) => { K.P('ind_container', x, z + dz, 90); K.P('ind_container', x, z + dz, 90, 2.15); if (k) K.P('ind_container', x, z + dz, 90, 4.3); }); },
         crates(K, x, z, gw, gd) { const n = Math.max(1, Math.round(gw / C)) * Math.max(1, Math.round(gd / C)), long = gd > gw; for (let k = 0; k < n; k++) { const t = (k - (n - 1) / 2) * C, cx = long ? x : x + t, cz = long ? z + t : z;
-            K.P('psx_wooden_crate_3', cx - 0.7, cz - 0.6, 0); K.P('psx_wooden_crate_3', cx + 0.55, cz - 0.5, 90); K.P('psx_wooden_crate_3', cx - 0.1, cz + 0.65, 0); K.P('psx_wooden_crate_1', cx - 0.7, cz - 0.6, 30, 1.08); K.P('psx_wooden_crate_3', cx + 0.5, cz - 0.5, 0, 1.08); } },
-        barrels(K, x, z) { [[-0.6, -0.5, 0], [0.5, -0.6, 2], [0, 0.5, 1], [-0.75, 0.6, 3], [0.8, 0.45, 0]].forEach(q => K.P('psx_metal_barrel_mp_' + q[2], x + q[0], z + q[1], 0)); },
+            K.P('psx_wooden_crate_3', cx - 0.7, cz - 0.6, 0); K.P('psx_wooden_crate_3', cx + 0.55, cz - 0.5, 90); K.P('psx_wooden_crate_1', cx - 0.7, cz - 0.6, 30, 1.08); K.P('psx_wooden_crate_3', cx + 0.5, cz - 0.5, 0, 1.08);
+            /* (THE CONSTRUCTION PACK 2026-11-30: the third crate of a square is one of the pack's, a smaller one on it, and a pallet of sacks beside the stack) */
+            if (k % 2) { K.P('con_wooden_light_box_01', cx - 0.45, cz + 0.7, 10); K.P('con_wooden_dark_box_03', cx - 0.4, cz + 0.7, 35, 1.0, { noSeat: true }); } else { K.P('con_wooden_dark_box', cx - 0.5, cz + 0.75, 80); K.P('con_wooden_box_03', cx - 0.5, cz + 0.75, 65, 0.81, { noSeat: true }); }
+            K.P(k % 2 ? 'con_small_light_wooden_pallet_01' : 'con_small_dark_wooden_pallet_01', cx + 0.85, cz + 0.85, 0); K.P('con_cement_sack', cx + 0.85, cz + 0.8, 5, 0.2, { noSeat: true }); K.P(k % 2 ? 'con_blue_paper_sack' : 'con_red_paper_sack', cx + 0.88, cz + 0.9, 95, 0.4, { noSeat: true }); } },
+        /* (THE CONSTRUCTION PACK 2026-11-30: two of the five drums are the pack's, a different pair a room, with a fuel can and an oil can at their feet) */
+        barrels(K, x, z) { const v = Math.round(Math.abs(x) + Math.abs(z)) % 3; [[-0.6, -0.5, 0], [0.5, -0.6, ['con_blue_barrel', 'con_fuel_barrel_05', 'con_yellow_barrel'][v]], [0, 0.5, 1], [-0.75, 0.6, ['con_fuel_barrel_02', 'con_explosive_barrel', 'con_blue_tank_01'][v]], [0.8, 0.45, 0]]
+            .forEach((q, i) => K.P(typeof q[2] === 'string' ? q[2] : 'psx_metal_barrel_mp_' + q[2], x + q[0], z + q[1], i * 70)); K.P('con_fuel_can_0' + (v + 1), x + 1.25, z - 1.2, 30 + v * 50); K.P('con_oil_can_0' + (v % 2 + 1), x - 0.1, z + 1.35, 200); },
         boiler(K, x, z, gw, gd, o, hd) { const n = Math.max(1, Math.round(gw / C)); for (let k = 0; k < n; k++) K.P('boiler', x - gw / 2 + (k + 0.5) * C, z, hd); K.part(box(x, 2.5, z, gw - 0.6, 0.5, 0.5, PLAIN, T.steel), cyl(x - gw / 2 + 0.8, 2.3, z, 0.25, K.H - 2.3, PLAIN, T.steel, { seg: 8 })); },
         panel(K, x, z, gw, gd, o, hd) { const n = Math.max(1, Math.round(gw / 1.75)); for (let k = 0; k < n; k++) K.P('retro_control_panel', x - gw / 2 + (k + 0.5) * gw / n, z, hd); },
         tesla(K, x, z) { K.P('meshy_tesla_coil', x, z, 0); K.part(box(x, 0, z, 2.6, 0.2, 2.6, CONC, 0x8d8d8d), truss(x, 0.2, z + 1.3, 2.6, 2.6, 0.05, T.yellow), truss(x, 0.2, z - 1.3, 2.6, 2.6, 0.05, T.yellow), truss(x + 1.3, 0.2, z, 0.05, 2.6, 2.6, T.yellow), truss(x - 1.3, 0.2, z, 0.05, 2.6, 2.6, T.yellow), haz(x, 1, z + 1.34)); },
-        bench(K, x, z, gw, gd, o, hd) { const n = Math.max(1, Math.round(gw / 1.75)); for (let k = 0; k < n; k++) { const dx = x - gw / 2 + (k + 0.5) * gw / n; K.P('steel_table', dx, z, hd); if (k % 3 === 0) K.P('desk_lamp', dx, z, hd, 0.78); if (k % 3 === 1) K.P('clipboard_flat', dx, z, hd, 0.78); } K.part(box(x, 1.5, z + (hd === 180 ? -1 : 1) * 1.33, gw - 0.6, 0.9, 0.08, GRILL, 0xffffff));   /* (the tool board: 1.33, was 1.55 = behind the room's wall and its lining, never seen. THE INTERIOR POLISH 2026-11-15) */ },
+        bench(K, x, z, gw, gd, o, hd) { const n = Math.max(1, Math.round(gw / 1.75)); for (let k = 0; k < n; k++) { const dx = x - gw / 2 + (k + 0.5) * gw / n; K.P('steel_table', dx, z, hd); if (k % 3 === 0) K.P('desk_lamp', dx, z, hd, 0.78); if (k % 3 === 1) K.P('clipboard_flat', dx, z, hd, 0.78);
+            /* (THE CONSTRUCTION PACK 2026-11-30: the pack's hand tools lie on the work tables, a different pair a table) */
+            K.P(BENCH_TOOLS[(k * 2 + Math.round(Math.abs(x))) % BENCH_TOOLS.length], dx - 0.45, z + 0.08, (hd + 25 + k * 40) % 360, 0.78); K.P(BENCH_TOOLS[(k * 2 + 1 + Math.round(Math.abs(z))) % BENCH_TOOLS.length], dx + (k % 3 === 2 ? 0.1 : 0.42), z - 0.12, (hd + 300 + k * 55) % 360, 0.78); } K.part(box(x, 1.5, z + (hd === 180 ? -1 : 1) * 1.33, gw - 0.6, 0.9, 0.08, GRILL, 0xffffff));   /* (the tool board: 1.33, was 1.55 = behind the room's wall and its lining, never seen. THE INTERIOR POLISH 2026-11-15) */ },
         conv(K, x, z, gw, gd) { K.P('conveyor', x, z, 0); K.P('psx_wooden_crate_1', x - 1.5, z, 0, 0.9); K.P('psx_wooden_crate_1', x + 0.8, z, 20, 0.9); },
         counter(K, x, z, gw, gd, o) { K.part(box(x, 0, z, gw - 0.2, 1.05, 0.9, U('TileGeneric2a'), 0xd8d2c4), box(x, 1.05, z, gw, 0.08, 1.1, PLAIN, T.dark)); K.P('crt_terminal', x - gw / 4, z, 0, 1.13); K.P('clipboard_flat', x + gw / 4, z, 0, 1.13); },
         bigdesk(K, x, z, gw, gd, o, hd) { const s = hd === 180 ? 1 : -1; K.P('exec_desk', x, z, hd); K.P('exec_chair', x, z - s * 1.05, hd); K.P('desk_lamp', x + 0.8, z, hd, 0.78); K.P('rotary_phone', x - 0.7, z, hd, 0.78); },
@@ -801,6 +819,24 @@ exports.build = function (ctx) {
             Q.P('office_plant', Q.cx(4) - 1.2, Q.cz(3) - 1.2, 0); Q.P('potted_plant', Q.cx(7) + 1.2, Q.cz(0) + 1.2, 0); Q.P('psx_shelf_mp_5', Q.cx(4) + 1.1, Q.cz(0) + 1.25, 0);
         },
     };
+    /* THE CONSTRUCTION PACK INSIDE (2026-11-30): a room's own loose things from the pack, on its walk squares and along its walls, at (column, row) in
+       squares like the room's kit list. Every one is clutter: `noBlock`, so no walk square is closed and no pocket is made behind anything. */
+    const PACK_IN = {
+        'P00-08-B1': P => { P('con_light_wooden_pallet_01', 0.6, 1.5, 90); P('con_cement_sack', 0.5, 1.35, 0, 0.24); P('con_cement_sack', 0.55, 1.75, 10, 0.24); P('con_cement_sack', 0.52, 1.55, 95, 0.44);
+            P('con_old_wooden_pallet_02', 0.6, 2.6, 0); P('con_red_paper_sack', 0.5, 2.5, 20, 0.17); P('con_blue_paper_sack', 0.7, 2.75, 100, 0.17); P('con_wrap_sack', 0.55, 2.6, 60, 0.38);
+            P('con_wheelbarrow_01', 7.45, 4.5, 200); P('con_multi_pallet_01', 7.45, 5.5, 0); P('con_multi_pallet_02', 7.45, 5.5, 8, 0.17); P('con_multi_pallet_03', 7.43, 5.52, 355, 0.34);
+            P('con_traffic_cone_01', 1.8, 3.1, 0); P('con_traffic_cone_03', 5.2, 4.1, 40); P('con_metal_gray_ladder', 2.5, 7.6, 0); P('con_rusty_metal_gray_cage', 3.6, 7.55, 0); P('con_rusty_metal_gray_cage', 4.75, 7.55, 0); P('con_wooden_dark_box_01', 4.75, 7.55, 30, 0.63); },
+        'P02-08-B1': P => { P('con_metal_gray_ladder', 3.45, 7.5, 90); P('con_heavy_rubber_bucket', 3.3, 6.75, 0); P('con_oil_can_01', 3.35, 3.1, 60); P('con_oil_can_02', 4.6, 4.3, 250); P('con_wrench_03', 3.5, 4.0, 30); P('con_farol_02', 4.5, 2.2, 0);
+            P('con_gas_cylinder_02', 0.3, 6.6, 0); P('con_gas_cylinder_01', 0.3, 6.25, 0); P('con_traffic_cone_02', 6.6, 1.2, 0); },
+        'P03-08-B1': P => { P('con_gas_cylinder_01', 6.25, 0.3, 0); P('con_gas_cylinder_02', 6.55, 0.28, 50); P('con_rusty_gas_cylinder_02', 6.85, 0.32, 120); P('con_metal_gray_ladder', 5.5, 0.45, 180); P('con_paint_bucket_02', 4.35, 0.35, 0); P('con_paint_bucket_05', 4.75, 0.3, 80);
+            P('con_paint_bucket_07', 4.5, 0.7, 200); P('con_paint_roller_01', 4.95, 0.7, 30); P('con_paintbrush_02', 4.2, 0.75, 140); P('con_heavy_rubber_bucket', 0.4, 1.5, 0); P('con_small_rubber_bucket', 8.6, 1.6, 0); },
+        'P02-10-B1': P => { P('con_oil_can_01', 1.45, 2.2, 0); P('con_fuel_can_03', 1.6, 2.7, 70); P('con_heavy_rubber_bucket', 3.6, 2.8, 0); P('con_fuel_can_01', 4.4, 1.4, 200); P('con_wrench_01', 4.3, 2.3, 30); P('con_crowbar', 6.4, 2.4, 110); P('con_oil_can_02', 6.5, 1.5, 300);
+            P('con_rusty_metal_gray_ladder', 6.35, 3.6, 270); P('con_small_dark_wooden_pallet_02', 3.5, 5.4, 0); P('con_everoil_can', 3.4, 5.35, 0, 0.25); P('con_fuel_can_02', 3.65, 5.5, 60, 0.25); P('con_traffic_cone_01', 1.5, 4.6, 0); P('con_flashlight_01', 5.5, 3.3, 45); },
+        'P03-10-B1': P => { P('con_metal_gray_ladder', 1.55, 1.6, 90); P('con_gas_cylinder_01', 1.3, 3.7, 0); P('con_gas_cylinder_02', 1.65, 3.72, 80); P('con_fuel_can_02', 7.4, 1.25, 0); P('con_wrench_03', 2.3, 0.6, 20); P('con_flashlight_02', 2.9, 0.5, 130); P('con_traffic_cone_02', 7.5, 3.5, 0);
+            P('con_plastic_orange_megaphone', 1.4, 0.45, 300); P('con_heavy_rubber_bucket', 6.8, 0.5, 0); },
+        'P01-11-B1': P => { P('con_small_rubber_bucket', 2.45, 2.0, 0); P('con_wrench_01', 2.3, 3.0, 70); P('con_oil_can_01', 2.25, 1.25, 0); P('con_silver_small_tank_01', 3.7, 2.5, 0); P('con_silver_small_tank_02', 3.7, 2.95, 0); P('con_farol_01', 3.65, 1.4, 0); },
+        'P02-11-B1': P => { P('con_heavy_rubber_bucket', 1.35, 3.6, 0); P('con_wrench_03', 1.6, 2.6, 110); P('con_red_tank', 2.72, 3.7, 0); P('con_dirty_red_tank', 2.72, 4.2, 0); P('con_farol_02', 1.25, 4.65, 0); P('con_oil_can_02', 1.3, 1.3, 0); },
+    };
     const inside = (b, c, world, rot, row) => {
         const S = IN[b.id]; if (!S) return; const fw = c.fw, fd = c.fd, H = S.H || (row.storeys || 2) * 3.5 - 0.32, parts = [], W2 = (lx, lz) => world(c.ox + lx, c.oz + lz);
         const dc = Math.floor((c.door.lx + fw / 2) / C);
@@ -823,6 +859,7 @@ exports.build = function (ctx) {
         if (!S.home) for (let i = 0; i < S.W; i++) for (let j = 0; j < S.D; j++) if ((i + j) % 2 === 0 && !S.g.some(q => i >= q[1] && i < q[1] + q[3] && j >= q[2] && j < q[2] + q[4]))
             parts.push(box(K.lx(i + 0.5), H - 0.1, K.lz(j + 0.5), 1.4, 0.08, 0.5, null, 0xfff4d6, { glow: 1 }));
         if (S.decor) S.decor(K);
+        if (PACK_IN[b.id]) PACK_IN[b.id]((key, i, j, hd, y) => K.P(key, K.lx(i), K.lz(j), hd || 0, y || 0, y ? { noSeat: true, noBlock: true } : { noBlock: true }));
         if (SECOND[b.id]) SECOND[b.id](kit2(K, S, dc, c, (i, j, h) => { const p = W2(K.lx(i + 0.5), K.lz(j + 0.5)); features.push({ k: 'wall', x0: p[0], z0: p[1], x1: p[0], z1: p[1], h: h || 1.2, t: C, key: CONC, ghost: true, rail: false }); count2.inBlocks2 = (count2.inBlocks2 || 0) + 1; }, W2, rot));
         const wp = W2(0, 0); out.push({ k: 'arch', id: 'ind:' + b.id + ':in', x: wp[0], y: 0, z: wp[1], rot, parts }); count2.inRooms = (count2.inRooms || 0) + 1; count2.inParts = (count2.inParts || 0) + parts.length;
     };
@@ -1007,6 +1044,90 @@ exports.build = function (ctx) {
     [['P01-10', 1, 7, 'tire_stack', 0, 0.9, -0.8], ['P01-10', 1, 7, 'tire_stack', 30, 0.2, 0.9], ['P02-10', 11, 10, 'tire_stack', 0, -0.8, 0.6], ['P00-11', 4, 6, 'tire_stack', 0, 1, -0.8],
      ['P02-09', 5, 0, 'psx_metal_barrel_mp_1', 0, 1.2, -1], ['P02-09', 0, 5, 'psx_metal_barrel_mp_2', 0, -1.1, 1.05], ['P00-09', 9, 11, 'psx_metal_barrel_mp_0', 0, 1, 1], ['P00-09', 9, 11, 'psx_metal_barrel_mp_3', 0, 0.2, 1.15],
      ['P00-11', 4, 5, 'gas_cylinder_rack', 90, -1.2, 0.9], ['P01-08', 9, 1, 'city_bin', 0, 1.1, 1.1]].forEach(q => { st.deco += deco(...q); });
+    /* THE STORAGE & CONSTRUCTION PACK IN THE YARDS (2026-11-30, mondo: "uploaded this construction pack to dress the industrial district with"; AQUICOR's
+       pack, catalogue `con_*`). Only yard squares nothing else took, never a walk or a road square, never the square in front of a door. `set` = a solid
+       piece on whole squares, centred on them (a 40 ft container at h 3.5 is exactly 1 x 4 squares, a 20 ft at h 2.92 is 1 x 2); `on` = more pieces
+       on a set square; `lit` = clutter with no blocker, off centre on a free square. A refused square is counted and named in the console line. */
+    const CP = { set: 0, lit: 0, out: [] }, n0 = props.length;
+    const cFree = (cx, cy) => cellAt(cx, cy) === '.' && ctx.free(cx, cy, '.') && plotOf[pid(Math.floor(cx / N), Math.floor(cy / N))].d === 'I' && !props.slice(0, n0).some(q => Math.abs(q.x - gc(cx)) < C / 2 && Math.abs(q.z - gc(cy)) < C / 2 && !DECOR.has(q.key));
+    const setP = (plot, lx, ly, w, d, key, face, more) => { const p = plotOf[plot], cx0 = p.x * N + lx, cy0 = p.y * N + ly, cells = [];
+        for (let a = 0; a < w; a++) for (let e = 0; e < d; e++) cells.push([cx0 + a, cy0 + e]);
+        if (!cells.every(q => cFree(q[0], q[1]))) { CP.out.push(key.slice(4) + '@' + plot + ':' + lx + ',' + ly); return null; }
+        cells.forEach(q => { drop(q[0], q[1]); take(q[0], q[1]); });
+        const at = [r3((gc(cx0) + gc(cx0 + w - 1)) / 2), r3((gc(cy0) + gc(cy0 + d - 1)) / 2)];
+        /* a street lamp that stands inside the piece goes, like the one the deeper hangar took (a round piece: only inside its circle) */
+        if (ctx.lamps && key && (w > 1 || d > 1)) { const R = (more || {}).lampR, hw = w * C / 2, hd = d * C / 2; for (let i = ctx.lamps.length - 1; i >= 0; i--) { const l = ctx.lamps[i];
+            if (R ? Math.hypot(l.x - at[0], l.z - at[1]) < R : (Math.abs(l.x - at[0]) < hw + 0.4 && Math.abs(l.z - at[1]) < hd + 0.4)) { ctx.lamps.splice(i, 1); CP.lampOut = (CP.lampOut || 0) + 1; } } if (R) { more = Object.assign({}, more); delete more.lampR; } }
+        if (key) { props.push(Object.assign({ key, x: at[0], z: at[1], face: face || 0 }, more || {})); CP.set++; } return at; };
+    const onP = (at, key, ox, oz, face, more) => { if (!at) return; props.push(Object.assign({ key, x: r3(at[0] + (ox || 0)), z: r3(at[1] + (oz || 0)), face: face || 0 }, more || {})); CP.set++; };
+    const litP = (plot, lx, ly, key, face, ox, oz, more) => { const p = plotOf[plot], cx = p.x * N + lx, cy = p.y * N + ly; if (cellAt(cx, cy) !== '.' || !ctx.free(cx, cy, '.')) { CP.out.push(key.slice(4) + '@' + plot + ':' + lx + ',' + ly); return; }
+        props.push(Object.assign({ key, x: r3(gc(cx) + (ox || 0)), z: r3(gc(cy) + (oz || 0)), face: face || 0 }, more || {})); CP.lit++; };
+    const B40 = { h: 3.5 }, B20 = { h: 2.92 };
+    /* 1 · THE BOX DEPOT (P01-11, the south-west yard): the pack's 40 ft boxes stood north-south on 1 x 4 squares, one stacked, a broken one; the lane
+       between them, the east column (the walk to the next building's door) and the south row stay open */
+    (() => { const Y = 'P01-11';
+        const a = setP(Y, 0, 7, 1, 4, 'con_metal_red_large_closed_container', 0, B40); onP(a, 'con_metal_white_large_closed_container', 0, 0, 180, { h: 3.5, y: 3.5 });
+        setP(Y, 1, 7, 1, 4, 'con_metal_blue_large_closed_container', 180, B40);
+        setP(Y, 3, 7, 1, 4, 'con_broken_metal_yellow_large_closed_container', 0, { h: 3.0 });
+        litP(Y, 2, 11, 'con_wooden_orange_pallet_01', 10, -0.6, 0.3); litP(Y, 2, 11, 'con_wooden_blue_pallet_01', 80, -0.5, 0.35, { y: 0.17 }); litP(Y, 2, 11, 'con_traffic_cone_01', 0, 0.9, -0.9);
+        litP(Y, 0, 11, 'con_dark_wooden_pallet_01', 0, 0.2, 0.4); litP(Y, 0, 11, 'con_dark_wooden_pallet_02', 12, 0.25, 0.4, { y: 0.22 }); litP(Y, 0, 11, 'con_dark_wooden_pallet_03', 350, 0.2, 0.45, { y: 0.44 });
+        litP(Y, 1, 11, 'con_traffic_cone_03', 0, 0.2, -1.1); litP(Y, 3, 11, 'con_metal_pipe', 80, 0.1, 0.2); litP(Y, 3, 11, 'con_bent_metal_pipe', 95, 0.5, 0.3); })();
+    /* 2 · THE BUILDING SITE (P01-11, the north-east yard, 5 x 5): the concrete water tower in its corner, a skip of rubble, pipe sections, bulk bags, a
+       pallet of cement, barrows and tools, striped barriers and road blocks along the pavement with the way in left open */
+    (() => { const Y = 'P01-11';
+        setP(Y, 10, 0, 2, 2, 'con_concrete_round_water_tank', 0);
+        setP(Y, 9, 3, 2, 1, 'con_metal_red_dumpster', 90);
+        const p1 = setP(Y, 7, 0, 1, 1, 'con_concrete_large_cylindrical_pipe', 90, null); onP(p1, 'con_concrete_large_cylindrical_pipe', 0, 1.05, 90); onP(p1, 'con_concrete_large_cylindrical_pipe', 0.1, 0.52, 90, { y: 0.9 });
+        const p2 = setP(Y, 8, 0, 1, 1, 'con_concrete_short_cylindrical_pipe', 90, null); onP(p2, 'con_broken_concrete_short_cylindrical_pipe', -0.1, 1.1, 60); onP(p2, 'con_concrete_short_cylindrical_pipe_head', 1.0, -0.8, 0);
+        const b1 = setP(Y, 11, 4, 1, 1, 'con_rubble_sack_01', 0, null); onP(b1, 'con_rubble_sack_02', -1.15, 0.1, 95); onP(b1, 'con_rubble_sack_01', -0.5, -1.1, 180);
+        const c1 = setP(Y, 7, 4, 1, 1, 'con_concrete_yellow_roadblock', 90, null); void c1; setP(Y, 7, 3, 1, 1, 'con_broken_concrete_yellow_roadblock', 90);
+        setP(Y, 7, 1, 1, 1, 'con_wooden_wide_barrier', 90);
+        litP(Y, 9, 1, 'con_light_wooden_pallet_01', 0, -0.3, 0.2); [[-0.55, 0.05, 0, 0.24], [-0.05, 0.1, 5, 0.24], [-0.3, 0.45, 90, 0.24], [-0.4, 0.1, 10, 0.44], [0, 0.3, 95, 0.44]].forEach(q => litP(Y, 9, 1, 'con_cement_sack', q[2], q[0], q[1], { y: q[3] }));
+        litP(Y, 8, 2, 'con_wheelbarrow_01', 40, 0.4, 0.2, { noBlock: true }); litP(Y, 10, 2, 'con_wheelbarrow_02', 250, -0.2, 0.6, { noBlock: true }); litP(Y, 8, 2, 'con_shovel_01', 0, -0.6, -0.5); litP(Y, 9, 2, 'con_pickaxe', 30, 0.9, 0.5);
+        litP(Y, 8, 3, 'con_metal_plank_01', 0, 0, 0.3); litP(Y, 8, 3, 'con_metal_plank_04', 15, 0.1, 0.35, { y: 0.06 }); litP(Y, 8, 3, 'con_metal_plank_05', 350, -0.1, 0.25, { y: 0.12 }); litP(Y, 8, 4, 'con_heavy_rubber_bucket', 0, 0.5, 0.4); litP(Y, 8, 4, 'con_paint_bucket_07', 0, -0.2, 0.9);
+        litP(Y, 7, 2, 'con_traffic_cone_01', 0, -0.9, -0.6); litP(Y, 7, 2, 'con_traffic_cone_02', 0, -0.9, 0.9); litP(Y, 9, 4, 'con_traffic_cone_03', 0, -0.9, 1.1); litP(Y, 10, 4, 'con_steel_bar_pack', 0, 0.3, 1.3); litP(Y, 9, 0, 'con_wooden_light_ladder', 180, 0.6, -1.5); })();
+    /* 3 · THE BIG TANK (P00-10, the east yard, 5 x 5): the pack's white oil storage tank, 16.6 m across and 10 m high, fills the yard south of the
+       Container court's two round tanks: the tank farm's third and biggest */
+    setP('P00-10', 7, 0, 5, 5, 'con_metal_white_large_round_fuel_tank', 0, { lampR: 8.8 });
+    /* 4 · THE FUEL DEPOT (P00-10, the south-west yard): two lying fuel tanks on their saddles, the tall yellow tank on legs, drums on pallets; the
+       column in front of the building's door is left open */
+    (() => { const Y = 'P00-10';
+        setP(Y, 0, 9, 2, 1, 'con_metal_horizontal_fuel_tank', 90); setP(Y, 0, 10, 2, 1, 'con_rusty_metal_horizontal_fuel_tank', 90);
+        setP(Y, 0, 11, 1, 1, 'con_metal_yellow_thin_round_fuel_tank', 0);
+        const d1 = setP(Y, 1, 11, 1, 1, 'con_fuel_barrel_01', 0, null); onP(d1, 'con_fuel_barrel_03', 0.75, 0.1, 40); onP(d1, 'con_explosive_barrel', 0.35, 0.75, 120); onP(d1, 'con_fuel_barrel_04', -0.45, 0.7, 200); onP(d1, 'con_yellow_barrel', -0.8, -0.2, 300);
+        const d2 = setP(Y, 2, 11, 1, 1, 'con_blue_tank_01', 0, null); onP(d2, 'con_blue_tank_02', 0.7, 0.2, 60); onP(d2, 'con_blue_tank_dirty_01', 0.3, 0.85, 160); onP(d2, 'con_blue_barrel', -0.6, 0.6, 250);
+        litP(Y, 2, 10, 'con_fuel_can_01', 20, -0.9, 0.9); litP(Y, 2, 10, 'con_fuel_can_02', 100, -0.5, 1.1); litP(Y, 2, 10, 'con_fuel_can_04', 200, -1.1, 0.5); litP(Y, 2, 9, 'con_everoil_can', 0, -1.2, 0.2); litP(Y, 2, 9, 'con_oil_can_02', 60, -1.2, -0.4);
+        litP(Y, 0, 8, 'con_metal_yellow_barrier', 0, 0, 1.2, { noBlock: true }); litP(Y, 1, 8, 'con_metal_yellow_barrier', 0, 0, 1.2, { noBlock: true });
+        /* the strip along the west wall: gas bottles in a row, pallets, a cage of bottles */
+        [2, 3, 4].forEach((ly, k) => { const g = setP(Y, 0, ly, 1, 1, ['con_gas_cylinder_01', 'con_rusty_gas_cylinder_02', 'con_gas_cylinder_02'][k], 0, null);
+            [[0.4, 0.1, 'con_gas_cylinder_02'], [-0.4, 0.05, 'con_gas_cylinder_01'], [0.8, 0.15, 'con_rusty_gas_cylinder_02'], [-0.8, 0.1, 'con_gas_cylinder_03'], [0.2, 0.6, 'con_gas_cylinder_05'], [-0.3, 0.65, 'con_rusty_gas_cylinder_05'], [0.7, 0.7, 'con_gas_cylinder_04']].slice(0, 4 + k).forEach(q => onP(g, q[2], q[0], q[1], (k * 50 + q[0] * 90) % 360)); });
+        const cg = setP(Y, 0, 6, 1, 1, 'con_rusty_metal_gray_rough_cage', 0, null); onP(cg, 'con_broken_metal_red_cage', 0, -1.15, 0); onP(cg, 'con_red_tank', -0.3, 0.05, 0, { noBlock: true }); onP(cg, 'con_dirty_red_tank', 0.3, 0, 90, { noBlock: true }); })();
+    /* 5 · THE SKIP YARD (P02-11, the south-west yard): 20 ft boxes on 1 x 2 squares (one stacked, the green one open at its end), skips, sheet metal */
+    (() => { const Y = 'P02-11';
+        const a = setP(Y, 0, 9, 2, 1, 'con_metal_blue_closed_container', 90, B20); onP(a, 'con_metal_blue_closed_container', 0, 0, 270, { h: 2.92, y: 2.92 });
+        setP(Y, 0, 10, 2, 1, 'con_metal_green_open_container', 270, B20);
+        setP(Y, 0, 11, 1, 1, 'con_metal_blue_small_empty_dumpster', 90); setP(Y, 2, 11, 1, 1, 'con_metal_darkblue_small_dumpster_wheels', 90);
+        litP(Y, 1, 11, 'con_metal_plank_02', 0, 0.2, 0.3); litP(Y, 1, 11, 'con_metal_plank_03', 20, 0.3, 0.2, { y: 0.04 }); litP(Y, 1, 11, 'con_metal_plank_06', 340, 0.1, 0.35, { y: 0.08 }); litP(Y, 1, 11, 'con_metal_plank_08', 95, 0.25, 0.3, { y: 0.12 });
+        litP(Y, 2, 9, 'con_old_wooden_pallet_01', 5, 0.4, 0.2); litP(Y, 2, 9, 'con_old_wooden_pallet_03', 350, 0.45, 0.2, { y: 0.17 }); litP(Y, 2, 10, 'con_small_dirty_pallet_01', 30, 0.5, 0.3); litP(Y, 2, 10, 'con_traffic_cone_02', 0, -0.2, -0.9);
+        litP(Y, 3, 11, 'con_heavy_rubber_bucket', 0, -0.6, 0.9); litP(Y, 3, 11, 'con_garden_hoe', 100, 0.3, 1.2); })();
+    /* 6 · THE ROAD WORKS (the verges by the highway, P03-10 + P03-11 + P03-09): a line of concrete road blocks inside the yard's edge, never on the
+       pavement; barriers, cones, bulk bags and pipe sections behind them */
+    (() => {
+        [7, 8, 9, 10, 11].forEach((ly, k) => setP('P03-10', 2, ly, 1, 1, ['con_concrete_yellow_roadblock', 'con_concrete_yellow_roadblock', 'con_broken_concrete_yellow_roadblock', 'con_concrete_small_roadblock', 'con_concrete_yellow_roadblock'][k], 90));
+        const r1 = setP('P03-10', 0, 8, 1, 1, 'con_rubble_sack_02', 0, null); onP(r1, 'con_rubble_sack_01', 1.15, 0.2, 80);
+        litP('P03-10', 1, 7, 'con_wooden_small_square_barrier', 20, 0, 0, { noBlock: true }); litP('P03-10', 1, 9, 'con_traffic_cone_01', 0, 0.8, 0); litP('P03-10', 1, 10, 'con_traffic_cone_02', 0, 0.8, 0.5); litP('P03-10', 0, 10, 'con_shovel_02', 0, 0.3, 0.2); litP('P03-10', 0, 10, 'con_wheelbarrow_02', 130, -0.5, -0.4, { noBlock: true });
+        [0, 1, 2, 3, 4].forEach((ly, k) => setP('P03-11', 2, ly, 1, 1, ['con_concrete_yellow_roadblock', 'con_concrete_small_roadblock', 'con_concrete_yellow_roadblock', 'con_concrete_yellow_roadblock', 'con_broken_concrete_yellow_roadblock'][k], 90));
+        const q1 = setP('P03-11', 0, 1, 1, 1, 'con_concrete_large_cylindrical_pipe', 0, null); onP(q1, 'con_broken_concrete_large_cylindrical_pipe', 1.2, 0.2, 10); setP('P03-11', 0, 3, 1, 1, 'con_water_tank', 0);
+        litP('P03-11', 1, 0, 'con_traffic_cone_03', 0, 0.9, 0.3); litP('P03-11', 1, 4, 'con_traffic_cone_01', 0, 0.9, 0);
+        [7, 8, 9].forEach((ly, k) => setP('P03-09', 9, ly, 1, 1, ['con_concrete_small_roadblock', 'con_concrete_yellow_roadblock', 'con_concrete_yellow_roadblock'][k], 90));
+        litP('P03-09', 10, 8, 'con_wooden_wide_barrier', 100, 0.3, 0, { noBlock: true }); litP('P03-09', 10, 9, 'con_traffic_cone_02', 0, 0, 0.8); })();
+    /* 7 · here and there: crates on pallets north of the Container court's office, pallets and sacks by the Freight yard's silo */
+    (() => {
+        [8, 9, 10].forEach((lx, k) => { const a = setP('P00-09', lx, 0, 1, 1, ['con_wooden_light_box_01', 'con_wooden_dark_large_box', 'con_wooden_light_box_02'][k], k * 35, { y: 0.24 }); onP(a, 'con_light_wooden_pallet_0' + (k % 2 + 1), 0, 0, k * 35 + 90);
+            if (k !== 1) onP(a, k ? 'con_wooden_dark_box_01' : 'con_wooden_light_small_box', 0.05, 0, 20, { y: k ? 1.04 : 1.24, noSeat: true }); });
+        litP('P00-09', 7, 0, 'con_multi_pallet_01', 0, 0.2, 0.3); litP('P00-09', 7, 0, 'con_multi_pallet_02', 10, 0.25, 0.3, { y: 0.17 }); litP('P00-09', 11, 0, 'con_wooden_dark_box_02', 40, -0.5, 0.2); litP('P00-09', 11, 0, 'con_wooden_box_01', 100, 0.3, 0.6);
+        litP('P01-08', 10, 3, 'con_small_light_wooden_pallet_01', 0, 0, 0.5); litP('P01-08', 10, 3, 'con_red_paper_sack', 20, 0, 0.45, { y: 0.22 }); litP('P01-08', 10, 3, 'con_blue_paper_sack', 110, 0.05, 0.55, { y: 0.42 }); litP('P01-08', 9, 0, 'con_traffic_cone_01', 0, -0.8, 0.9); litP('P01-08', 7, 3, 'con_wooden_box_02', 30, 0.4, -0.3); })();
+    count2.pack = { set: CP.set, lit: CP.lit, lampOut: CP.lampOut || 0, out: CP.out.join(' ') || 'none' };
     count2.houston = Object.assign({ rows: hou.rows, blocks: hou.blocks, out: hou.out.join(',') || 'none' }, st);
     lateRows.push(...out);
     /* THE WAY OUT BETWEEN THE TANKS (2026-11-22, the soft-lock hunt; mondo: "no ... huge drops where there is no room to get out"): the Container court's
