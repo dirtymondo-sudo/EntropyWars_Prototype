@@ -69,13 +69,13 @@ const RIM = new Map(), POOLS = [];
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!isW(x, y) || RIM.has(x + ',' + y)) continue; const comp = [[x, y]], seen = new Set([x + ',' + y]); let lo = Infinity;
     for (let i = 0; i < comp.length; i++) { const [a, b] = comp[i]; for (const [dx, dy] of D4) { const X = a + dx, Y = b + dy; if (open(X, Y)) lo = Math.min(lo, L[Y][X]); else if (isW(X, Y) && L[Y][X] === L[b][a] && !seen.has(X + ',' + Y)) { seen.add(X + ',' + Y); comp.push([X, Y]); } } }
     const rim = isFinite(lo) ? Math.min(lo, L[y][x]) : L[y][x]; comp.forEach(([a, b]) => RIM.set(a + ',' + b, rim)); POOLS.push({ rim, sq: comp }); }
-const SUMP_BED = 1.2, SUMP_TOP = 0.3;
+const SUMP_TOP = 0.3, SUMP_DEPTH = 0.8, INSET = 0.5;   // the water is DRAWN 0.3 m under its rim (the engine sinks a sheet INSET under its row's y), 0.8 m deep; the squares stay at the rim and the row carves its own eased basin (data.js THE SHALLOW RIM), so the shore is a slope, never a step
 
 /* ── THE GROUND: one height a square (metres), hard = flat with a straight face where it meets another height ── */
 const hgt = new Float32Array(W * H).fill(NaN), hard = new Uint8Array(W * H), FOOT = new Float32Array(W * H).fill(NaN);   // FOOT: the level a closed square's neighbours must clear
 for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const o = y * W + x;
     if (open(x, y)) { hgt[o] = L[y][x] * LV; hard[o] = 1; FOOT[o] = L[y][x] + (rampOf(x, y) ? 0.25 : 0); }
-    else if (isW(x, y)) { const rim = RIM.get(x + ',' + y); hgt[o] = rim * LV - SUMP_BED; hard[o] = 1; FOOT[o] = rim; } }
+    else if (isW(x, y)) { const rim = RIM.get(x + ',' + y); hgt[o] = rim * LV; hard[o] = 1; FOOT[o] = rim; } }
 /* the city wall's foot: the lowest open ground beside it (the city's side); a wall square with none takes its neighbour wall's */
 { let todo = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (isF(x, y)) todo.push([x, y]);
   for (let pass = 0; pass < 8 && todo.length; pass++) { const next = [], got = [];
@@ -85,20 +85,29 @@ for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const o = y * W + x;
   todo.forEach(([x, y]) => { const o = y * W + x; hgt[o] = L[y][x] * LV; hard[o] = 1; FOOT[o] = L[y][x]; }); }
 /* the rock and the mass: one whole level over everything walked beside it, an `r` square never under its plan level, rising away from the ways */
 const HI = 16, RIM_TOP = 26;
+/* THE LOW LIPS: the rock along a lookout's edge is a kerb 0.45 of a level high (over a step, under the eye), so the land is SEEN from it.
+   THE SKULL'S SEAT: the rim behind the Crag Stair stays one level over the stair's terraces: the Skull Crag's face (hb_skull_cliff) stands in it */
+const LIPS = [[24, 11, 35, 11], [48, 36, 52, 36], [55, 36, 58, 36]], SEAT = [[36, 46, 47, 47]], inRects = (R, x, y) => R.some(q => x >= q[0] && x <= q[2] && y >= q[1] && y <= q[3]);
+const edgeDist = (x, y) => Math.min(x, y, W - 1 - x, H - 1 - y);
 { const ring = [];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const o = y * W + x; if (!isNaN(hgt[o])) continue; let need = -Infinity;
       for (const [dx, dy] of D8) { const X = x + dx, Y = y + dy; if (inG(X, Y) && !isNaN(FOOT[Y * W + X])) need = Math.max(need, FOOT[Y * W + X] + 1); }
       if (need === -Infinity) continue; const jungle = distOf(x, y) === 'J' && T[y][x] !== 'r', edge = x === 0 || y === 0 || x === W - 1 || y === H - 1;
       let lv = Math.max(need, T[y][x] === 'r' ? L[y][x] : -Infinity); if (!jungle) lv += hash(x, y) * 0.5 + (edge ? 3 + hash(y, x) * 2 : 0);
+      if (inRects(LIPS, x, y)) { lv = need - 1 + 0.45; hard[o] = 1; } else if (inRects(SEAT, x, y)) lv = need;
       ring.push([x, y, lv]); }
+  const BASE = new Float32Array(W * H).fill(NaN); ring.forEach(([x, y, lv]) => { BASE[y * W + x] = lv; });
   ring.forEach(([x, y, lv]) => { hgt[y * W + x] = lv * LV; });
   let q = ring.map(r => [r[0], r[1]]);
   while (q.length) { const next = [];
       q.forEach(([x, y]) => { for (const [dx, dy] of D4) { const X = x + dx, Y = y + dy; if (!inG(X, Y) || !isNaN(hgt[Y * W + X]) || next.some(n => n[0] === X && n[1] === Y)) continue; next.push([X, Y]); } });
       const vals = next.map(([x, y]) => { let s = 0, n = 0, m = -Infinity; for (const [dx, dy] of D8) { const X = x + dx, Y = y + dy; if (inG(X, Y) && !isNaN(hgt[Y * W + X]) && !open(X, Y) && !isW(X, Y) && !isF(X, Y)) { s += hgt[Y * W + X]; n++; m = Math.max(m, hgt[Y * W + X]); } }
           const jungle = distOf(x, y) === 'J', edge = x === 0 || y === 0 || x === W - 1 || y === H - 1;
-          return Math.min(RIM_TOP * LV, (n ? (s / n + m) / 2 : HI * LV) + (jungle ? 0.2 + hash(x, y) * 0.5 : (0.7 + hash(x, y) * 1.3) * LV) + (edge && !jungle ? 2 * LV : 0)); });
-      next.forEach(([x, y], i) => { hgt[y * W + x] = vals[i]; }); q = next; } }
+          let base = -Infinity; for (const [dx, dy] of D8) { const X = x + dx, Y = y + dy; if (inG(X, Y) && !isNaN(BASE[Y * W + X])) base = Math.max(base, BASE[Y * W + X]); }
+          /* inland the rock stays low (2.5 levels over the ground it stands by: the land is seen across it); within three squares of the room's edge it climbs to the cavern's wall */
+          const cap = inRects(SEAT, x, y) ? base * LV : edgeDist(x, y) <= 3 ? RIM_TOP * LV : (base + 2.5) * LV;
+          return [Math.min(cap, (n ? (s / n + m) / 2 : HI * LV) + (jungle ? 0.2 + hash(x, y) * 0.5 : (0.7 + hash(x, y) * 1.3) * LV) + (edge && !jungle ? 2 * LV : 0)), base]; });
+      next.forEach(([x, y], i) => { hgt[y * W + x] = vals[i][0]; BASE[y * W + x] = vals[i][1]; }); q = next; } }
 const hOf = (x, y) => r2(hgt[y * W + x]);                 // a square's ground, metres (a ramp square: its middle)
 /* a square's four corners: an open square is level (a ramp square tilts); the rock is soft: a corner is the mean of the rock squares round it */
 const soft = (x, y) => inG(x, y) && !hard[y * W + x];
@@ -146,24 +155,24 @@ count.climbs = CLIMBS.length;
 
 /* THE BRIDGES: a plank deck from one square over to another (the rope bridge over the river) */
 (plan.bridges || []).forEach(([a, b], i) => { const ew = a[1] === b[1], y = r2(L[a[1]][a[0]] * LV), x0 = Math.min(a[0], b[0]), x1 = Math.max(a[0], b[0]), y0 = Math.min(a[1], b[1]), y1 = Math.max(a[1], b[1]);
-    feat(ew ? { k: 'bridge', id: 'hyp:bridge' + i, x0: r2(gx(x0 + 1) - 0.6), z0: mz(a[1]), x1: r2(gx(x1) + 0.6), z1: mz(a[1]), w: 2.4, y, key: 'wood_planks', rails: true }
-            : { k: 'bridge', id: 'hyp:bridge' + i, x0: mx(a[0]), z0: r2(gz(y0 + 1) - 0.6), x1: mx(a[0]), z1: r2(gz(y1) + 0.6), w: 2.4, y, key: 'wood_planks', rails: true });
+    feat(ew ? { k: 'bridge', absY: true, id: 'hyp:bridge' + i, x0: r2(gx(x0 + 1) - 0.6), z0: mz(a[1]), x1: r2(gx(x1) + 0.6), z1: mz(a[1]), w: 2.4, y, key: 'wood_planks', rails: true }
+            : { k: 'bridge', absY: true, id: 'hyp:bridge' + i, x0: mx(a[0]), z0: r2(gz(y0 + 1) - 0.6), x1: mx(a[0]), z1: r2(gz(y1) + 0.6), w: 2.4, y, key: 'wood_planks', rails: true });
     taken.add(a[0] + ',' + a[1]); taken.add(b[0] + ',' + b[1]); });
 
 /* THE WATER'S SHEETS: one `stream` a rectangle of a pool, laid along the axis whose ends are rock; a `fall` where one water drops to another */
-POOLS.forEach((p, pi) => { const set = new Set(p.sq.map(q => q[0] + ',' + q[1])), used = new Set(), top = r2(p.rim * LV - SUMP_TOP);
+POOLS.forEach((p, pi) => { const set = new Set(p.sq.map(q => q[0] + ',' + q[1])), used = new Set(), top = r2(p.rim * LV - SUMP_TOP + INSET);
     p.sq.slice().sort((a, b) => a[1] - b[1] || a[0] - b[0]).forEach(([x, y]) => { if (used.has(x + ',' + y)) return; let w = 1; while (set.has((x + w) + ',' + y) && !used.has((x + w) + ',' + y)) w++;
         let h = 1; rows: for (;;) { for (let i = 0; i < w; i++) if (!set.has((x + i) + ',' + (y + h)) || used.has((x + i) + ',' + (y + h))) break rows; h++; }
         for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) used.add((x + i) + ',' + (y + j));
         let endsX = 0, endsY = 0; for (let j = 0; j < h; j++) { if (open(x - 1, y + j)) endsX++; if (open(x + w, y + j)) endsX++; } for (let i = 0; i < w; i++) { if (open(x + i, y - 1)) endsY++; if (open(x + i, y + h)) endsY++; }
         const horiz = endsX === endsY ? w >= h : endsX < endsY;
-        feat({ k: 'stream', key: 'water', pts: horiz ? [[r2(gx(x) + 0.2), r2(gz(y) + h * C / 2)], [r2(gx(x + w) - 0.2), r2(gz(y) + h * C / 2)]] : [[r2(gx(x) + w * C / 2), r2(gz(y) + 0.2)], [r2(gx(x) + w * C / 2), r2(gz(y + h) - 0.2)]]   /* (0.2 m in from each end: the water's squares are the ones its line walks, data.js hqFluidGrid) */, w: (horiz ? h : w) * C, y: top, depth: r2(SUMP_BED - SUMP_TOP), bank: 0 }); });
+        feat({ k: 'stream', absY: true, key: 'water', pts: horiz ? [[r2(gx(x) + 0.2), r2(gz(y) + h * C / 2)], [r2(gx(x + w) - 0.2), r2(gz(y) + h * C / 2)]] : [[r2(gx(x) + w * C / 2), r2(gz(y) + 0.2)], [r2(gx(x) + w * C / 2), r2(gz(y + h) - 0.2)]]   /* (0.2 m in from each end: the water's squares are the ones its line walks, data.js hqFluidGrid) */, w: (horiz ? h : w) * C, y: top, depth: SUMP_DEPTH }); });
     /* where this water touches a lower water: the fall */
     const seenF = new Set(); p.sq.forEach(([x, y]) => { for (const [dx, dy] of D4) { const X = x + dx, Y = y + dy; if (!isW(X, Y) || set.has(X + ',' + Y)) continue; const rim2 = RIM.get(X + ',' + Y); if (rim2 >= p.rim) continue;
         const k = dx ? ('x' + Math.max(x, X)) : ('y' + Math.max(y, Y)); if (seenF.has(k)) continue; seenF.add(k);
         const run = p.sq.filter(q => (dx ? q[0] === x : q[1] === y) && isW(q[0] + dx, q[1] + dy) && !set.has((q[0] + dx) + ',' + (q[1] + dy)));
         const lo = Math.min(...run.map(q => dx ? q[1] : q[0])), hiq = Math.max(...run.map(q => dx ? q[1] : q[0]));
-        feat({ k: 'fall', key: 'water', x: dx ? gx(Math.max(x, X)) : r2((gx(lo) + gx(hiq + 1)) / 2), z: dy ? gz(Math.max(y, Y)) : r2((gz(lo) + gz(hiq + 1)) / 2), face: dy > 0 ? 180 : dy < 0 ? 0 : dx > 0 ? 90 : 270, w: (hiq - lo + 1) * C, y0: r2(top - 0.05), y1: r2(rim2 * LV - SUMP_TOP - 0.1) }); } }); });
+        feat({ k: 'fall', key: 'water', x: dx ? gx(Math.max(x, X)) : r2((gx(lo) + gx(hiq + 1)) / 2), z: dy ? gz(Math.max(y, Y)) : r2((gz(lo) + gz(hiq + 1)) / 2), face: dy > 0 ? 180 : dy < 0 ? 0 : dx > 0 ? 90 : 270, w: (hiq - lo + 1) * C, y0: r2(top - INSET - 0.05), y1: r2(rim2 * LV - SUMP_TOP - 0.1) }); } }); });
 count.water = POOLS.length;
 
 /* ── the drawn sheet (bake-katana.js's, the same part rows): box cyl roof quad + a building's shell and door frame ── */
@@ -192,6 +201,7 @@ let CAT = {}, RACES = [], D = null;
 D = require('./load-data.js').loadGameData(); CAT = vm.runInContext('DOOR_HQ.catalogue', D); RACES = vm.runInContext('AVAILABLE_RACES', D);
 const need = key => { if (!CAT[key]) throw new Error('not in the catalogue: ' + key); return key; };
 
+const REACHSQ = new Set();
 const ctx = { C, LV, N, W, H, r2, rnd, hash, gx, gz, mx, mz, plan, B, TX, U, MUD, MUD2, BRONZE, BONE, BLACK, TIMBER, sheet, errs, props, F, npcs: npc, CAT, count,
     lv: (x, y) => L[y][x], h: hOf, tile: (x, y) => T[y][x], open, district: distOf, onWay: (x, y) => WAYSQ.has(x + ',' + y),
     free: (x, y) => open(x, y) && !rampOf(x, y) && !taken.has(x + ',' + y) && !WAYSQ.has(x + ',' + y), take: (x, y) => taken.add(x + ',' + y), isTaken: (x, y) => taken.has(x + ',' + y),
@@ -210,7 +220,7 @@ const ctx = { C, LV, N, W, H, r2, rnd, hash, gx, gz, mx, mz, plan, B, TX, U, MUD
         for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) taken.add(x + ',' + y); },
     building(id, q, h, o, parts) { const [sx0, sy0, sx1, sy1, side] = q, ew = side === 'E' || side === 'W', fw = (ew ? sy1 - sy0 : sx1 - sx0) * C, fd = (ew ? sx1 - sx0 : sy1 - sy0) * C, cx = gx((sx0 + sx1) / 2), cz = gz((sy0 + sy1) / 2), rot = ROT[side];
         const g = hgt[sy0 * W + sx0];
-        for (let y = sy0; y < sy1; y++) for (let x = sx0; x < sx1; x++) { if (!open(x, y) || rampOf(x, y)) errs.push(id + ': not on level open ground at ' + x + ',' + y); else if (Math.abs(hgt[y * W + x] - g) > 0.01) errs.push(id + ': its squares are not one level at ' + x + ',' + y); if (WAYSQ.has(x + ',' + y)) errs.push(id + ': stands on a way at ' + x + ',' + y); if (taken.has(x + ',' + y)) errs.push(id + ': square taken ' + x + ',' + y); taken.add(x + ',' + y); }
+        for (let y = sy0; y < sy1; y++) for (let x = sx0; x < sx1; x++) { if (!open(x, y) || rampOf(x, y)) errs.push(id + ': not on level open ground at ' + x + ',' + y); else if (Math.abs(hgt[y * W + x] - g) > 0.01) errs.push(id + ': its squares are not one level at ' + x + ',' + y); if (WAYSQ.has(x + ',' + y)) errs.push(id + ': stands on a way at ' + x + ',' + y); if (taken.has(x + ',' + y) && !(plan.doors || []).some(q => q[0] === x && q[1] === y) && !REACHSQ.has(x + ',' + y)) errs.push(id + ': square taken ' + x + ',' + y); taken.add(x + ',' + y); }   /* (a way in may stand inside a building: the Pit's Beast Cages hold the hidden way) */
         const row = Object.assign({ k: 'texbuilding', id: 'hyp:' + id, seed: 1, x: cx, z: cz, w: fw, d: fd, rot, storeys: 1, h, skin: false, hollow: true, leaf: 'leaf_shabby_wood', leafDouble: false, keyIn: TX.plaster, floorIn: TX.boards }, o || {});
         F.push(row); const a = sheet(), door = texbDoor(fw, row.door); parts(a, fw, fd, door);
         ARCH.push({ k: 'arch', id: 'hyp:' + id + ':look', x: cx, z: cz, rot, parts: a.P });
@@ -244,6 +254,7 @@ const ctx = { C, LV, N, W, H, r2, rnd, hash, gx, gz, mx, mz, plan, B, TX, U, MUD
 
 /* ── the districts ── */
 const DIST = {}; ['S', 'G', 'J', 'C', 'K'].forEach(d => { const f = path.join(REPO, 'docs/areas/hyperbolea/districts', d + '.js'); if (fs.existsSync(f)) DIST[d] = require(f); });
+Object.keys(DIST).forEach(d => (DIST[d].reach || []).forEach(q => { taken.add(q[0] + ',' + q[1]); REACHSQ.add(q[0] + ',' + q[1]); }));   // a place the bake proves is reached stays clear of every district's props
 Object.keys(DIST).forEach(d => DIST[d].build(ctx));
 
 /* ── THE JUNGLE IS THE WALL (district J's mass): jungle trees, palms and giant caps on the banks between its glades ── */
@@ -284,13 +295,13 @@ const LINKS = [
 ];
 
 /* ── the room ── */
-const sp = plan.start, SH = r2((RIM_TOP + 8) * LV);
+const sp = plan.start, SH = 112;   // the cavern's roof far overhead, in the haze
 const names = B.PLOTS.map(p => ['P' + String(p.bx).padStart(2, '0') + '-' + String(p.by).padStart(2, '0'), p.name, p.d, p.level]);
 const districts = {}; Object.keys(plan.districts).forEach(k => { districts[k] = plan.districts[k].name; });
 const SUNS = [
-    { x: 0, y: r2(SH - 4), z: 0, color: 0xffdcae, intensity: 2.5, dist: 320, decay: 1 },                       // the Inner Sun's light through the crust: warm, over the whole land
-    { x: mx(8), y: r2(10 * LV + 26), z: mz(12), color: 0xffc890, intensity: 0.9, dist: 150, decay: 1.2 },       // the Red Steppe
-    { x: mx(10), y: r2(6 * LV + 16), z: mz(32), color: 0x9affc8, intensity: 0.8, dist: 90, decay: 1.3 },        // the Mushroom Jungle's green glow
+    { x: 0, y: 84, z: 0, color: 0xffd2a0, intensity: 1.5, dist: 330, decay: 1 },                       // the Inner Sun's light through the crust: warm, over the whole land
+    { x: mx(8), y: r2(10 * LV + 26), z: mz(12), color: 0xffb880, intensity: 0.6, dist: 150, decay: 1.2 },       // the Red Steppe
+    { x: mx(10), y: r2(6 * LV + 16), z: mz(32), color: 0x9affc8, intensity: 0.7, dist: 90, decay: 1.3 },        // the Mushroom Jungle's green glow
     { x: mx(54), y: r2(16 * LV + 18), z: mz(40), color: 0xb89aff, intensity: 0.9, dist: 90, decay: 1.3 },       // the Black Tower's violet
 ];
 const Lr = [];
@@ -303,8 +314,8 @@ Lr.push("            /* THE ONE WORLD: under layer, 5 x 4 plots straight south o
 Lr.push("            world: { hub: 'cavern', layer: 'under', wx: -5, wy: 14 },");
 Lr.push('            shell: { w: ' + r2(2 * HX) + ', d: ' + r2(2 * HZ) + ', h: ' + SH + ', wallH: ' + SH + ', dadoH: 1.1, open: false,');
 Lr.push('                     floor: ' + J(TX.steppe) + ', wall: ' + J(TX.rock) + ', dado: ' + J(TX.rock) + ', trim: ' + J(TX.rock) + ', ceiling: ' + J(TX.crag) + ', floorColor: 0x8a8278, wallColor: 0x5e5850, dadoColor: 0x4a443e, ceilColor: 0x1e1b18,');
-Lr.push('                     pipes: false, strips: false, lights: [], mood: { light: 0xffe2b8, ambient: 0.5, hero: false }, plate: { x: ' + mx(sp[0]) + ', z: ' + mz(sp[1]) + ', y: ' + r2(hOf(sp[0], sp[1]) + 4.2) + ' },');
-Lr.push('                     fog: { color: 0xc8a890, density: 0.007 }, look: HQ_ROOM_LOOKS.mountain,');
+Lr.push('                     pipes: false, strips: false, lights: [], mood: { light: 0xffd8b0, ambient: 0.4, hero: false }, plate: { x: ' + mx(sp[0]) + ', z: ' + mz(sp[1]) + ', y: ' + r2(hOf(sp[0], sp[1]) + 4.2) + ' },');
+Lr.push("                     fog: { color: 0x94664a, density: 0.007 }, look: { name: 'HYPERBOLEA', retro: { enabled: true, preset: 'amber', pixelSize: 1, ditherStrength: 0.36, grain: 0.024, tintAmount: 0.24, levels: 26 }, cin: { vignette: true, vigAmount: 0.36, vigSize: 0.54 }, nightMood: 0.2, bloom: 0.3 },");
 Lr.push('                     suns: ' + J(SUNS) + ' },');
 Lr.push("            parti: 'The land the Flood never reached, under the Inner Sun: from the Bone Gate the red steppe falls away to a walled city of mud brick and bronze round its fighting pit, a dead giant lies along the east, a jungle of giant mushrooms fills the west, and over all of it the Black Tower stands on the Skull Crag.',");
 Lr.push("            typology: 'grid',");
