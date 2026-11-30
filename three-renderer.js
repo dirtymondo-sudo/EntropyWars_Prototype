@@ -85254,7 +85254,21 @@ const ThreeRenderer = (function () {
             var hx0 = la, hx1 = ra, hh = Math.min(h, head);
             if (P.hole) {
                 var e0 = P.hole[0] - P.hole[1] / 2, e1 = P.hole[0] + P.hole[1] / 2, eh = Math.min(h, +P.hole[2] || 0);
-                if (e1 < hx0 - 0.01 || e0 > hx1 + 0.01) return null;   // a hole somewhere else on the panel: one hole a panel
+                if (e1 < hx0 - 0.01 || e0 > hx1 + 0.01) {
+                    /* THE SECOND DOORWAY (2026-11-30): a hole somewhere else on the panel. One hole a panel, so the panel is cut in two between
+                       the doorways and each half carries its own (before: the second doorway stayed a blind wall with its leaf hidden behind it) */
+                    var left = e1 < hx0, m = left ? (e1 + hx0) / 2 : (e0 + hx1) / 2;
+                    if (m - a0b < 0.2 || a1b - m < 0.2) return null;
+                    var qa = (+P.ry || 0) * D2R, qc = Math.cos(qa), qs = Math.sin(qa), r3 = function (v) { return Math.round(v * 1000) / 1000; };
+                    var half = function (u0, u1, hole) {
+                        var c = (u0 + u1) / 2, H = Object.assign({}, P, { p: [pp[0] + c * qc, pp[1], pp[2] + c * qs], size: [r3(u1 - u0), h], hole: [r3(hole[0] - c), r3(hole[1]), r3(hole[2])] });
+                        return H;
+                    };
+                    var oldH = [P.hole[0], P.hole[1], eh], newH = [(hx0 + hx1) / 2, hx1 - hx0, hh];
+                    var H1 = half(a0b, m, left ? oldH : newH), H2 = half(m, a1b, left ? newH : oldH);
+                    if (fit) (left ? H2 : H1).holeFit = true;
+                    return [H1, H2];
+                }
                 if (e0 <= hx0 + 0.03 && e1 >= hx1 - 0.03 && eh >= hh - 0.01) return null;   // already open
                 hx0 = Math.min(hx0, e0); hx1 = Math.max(hx1, e1); hh = Math.max(hh, eh);
             }

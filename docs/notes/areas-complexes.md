@@ -15602,6 +15602,10 @@ Run it after a change to a district's doors or levels.
 **Checked.** find-doors 334 walk-ins (was 339: the five windows), 1 drawn closed as before; find-softlocks traps 0, crevices 0; find-bumps the same 2.
 Pictures: project files `buried-building/doors_*.jpg` (the last change, P09-04-B1's second door to a window, was not pictured again).
 
+### THE FLORIST'S DOOR + THE SECOND DOORWAY (11-30)
+- Petal Pushers (`dc:P08-09-B2`, `districts/B.js` `B.florist` + `POLISH.florist`) is a walk-in again: a doorway on its SOUTH street side (design row `doorLx: 0, doorW: 1.5, bareIn: true`; a design row with `doorLx` is laid hollow with that doorway). The round glass leaves a 21 degree gap at the door (`FLORIST_GAP`) and stops where it meets the shed behind (`FLORIST_ARCS`); the shed has no front face, so rotunda + shed are one room (tiled floor, a counter, six tubs). Its back service door stays a window (WINDOWS_AT `[120.75, -42]`). Known: the walker's room is the row's rectangle, a little wider than the round glass at the two front corners.
+- THE SECOND DOORWAY (three-renderer.js `_hqArchDoorCut`): a wall panel takes ONE hole, so a second doorway on the same panel (a `gaps` row with `side: 'f'` beside the main door) stayed a blind wall with its leaf hidden 0.18 m behind it. Now the panel is cut in two between the doorways and each half carries its own hole. `dc:P09-04-B1` has both service doors on its west wall again (E.js), the WINDOWS_AT row `[165, -252]` is gone.
+
 ### THE HILLS REJOINED (2026-11-28, thread "Rework the Hills with a scenic sign view")
 mondo 11-28: "you didnt catch or fix how disaster city in the hills is split apart now? I think that whole area needs a pass, ideally the disaster city
 letters can be placed in a way where there's at least one area where you can see the whole sign for a scenic view. So maybe the hills need to climb higher
