@@ -191,6 +191,14 @@ module.exports = {
         inb(FARM, 'psx_bed_1', 8.4, 5.6, { face: 270 }); inb(FARM, 'psx_bedside_table_1', 9.8, 3.0); inb(FARM, 'psx_lamp_1_on', 9.8, 3.0, { y: 0.62, noLight: true }); inb(FARM, 'psx_wardrobe_mp_1', 4.6, 2.5, { face: 0 }); inb(FARM, 'psx_carpet_mp_1', 6.6, 5.9, { y: 0.17 }); inb(FARM, 'footlocker', 6.4, 8.0);
         put(FARM, 'psx_ceiling_lamp_1_on', 0, 0, { y: G1 + 2.9 }); put(FARM, 'bare_bulb', 0.6, 0.4, { y: G1 + 2.85 }); put(FARM, 'psx_ceiling_lamp_1_on', -7, -5.2, { y: G1 + 2.9, noLight: true });
         put(FARM, 'rocking_chair', -7.6, 10.4, { face: 180 }); put(FARM, 'dog', 5.2, 10.6, { face: 200 }); put(FARM, 'railway_lantern', 9.4, 10.2);
+        /* THE MEDIEVAL HUT PACK (2026-11-30, mondo: "Go ahead and add these to those other places you said"; data.js HQ_CATALOGUE_ALL `mh_*`, notes models-assets.md
+           "THE MEDIEVAL HUT PACK"). Rows ADDED among the Ranch's own, nothing above moved. THE BARN: more sacks, a barrel and a crate in the feed store, a water tub
+           before the horses' stalls, a milking stool and a pail by the cows, an oil lamp by the anvil. THE FARMHOUSE: an oil lamp and a jug on the kitchen counter,
+           a wash tub by the kitchen wall, a jug on the mantel, a plank chest by the bed, freight on the porch. */
+        inb(BARN, 'mh_sack', 9.6, 1.9, { face: 30 }); inb(BARN, 'mh_sack_laying', 9.4, 3.0, { face: 80 }); inb(BARN, 'mh_barrel', 11.5, 7.0); inb(BARN, 'mh_crate', 9.5, 7.3, { face: 15 });
+        inb(BARN, 'mh_tub_water', -8.1, -3.5); inb(BARN, 'mh_stool', 8.2, -4.4, { face: 20 }); inb(BARN, 'mh_tub', 8.3, -5.4); inb(BARN, 'mh_kerosene_lantern_lit', -4.8, 9.7);
+        put(FARM, 'mh_kerosene_lantern_lit', -4.3, -1.75, { y: G1 + 1.01 }); put(FARM, 'mh_pottery', -6.25, -1.7, { y: G1 + 1.01 }); inb(FARM, 'mh_tub_water', -8.9, -2.6);
+        put(FARM, 'mh_pottery', 6.6, -7.45, { y: G1 + 1.63 }); inb(FARM, 'mh_chest', 8.4, 8.05, { face: 180 }); put(FARM, 'mh_crate', 8.3, 9.7, { face: 10 }); put(FARM, 'mh_sack', 7.5, 9.6, { face: 50 });
         put(FARM, 'chimney_smoke', 6.6, -9.25, { y: 1.75 + 7.7 });
     },
     sheds(ctx) { const { building, SOLID, WD, WD2, COR, SHUT, GLS } = ctx;

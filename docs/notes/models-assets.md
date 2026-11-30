@@ -2639,6 +2639,14 @@ contact sheets).
   (barrels, crates, the chest); the North Pole's workshop and the Ski Lodge's store room; Leylines' Babel houses and Stonehenge's camp (jugs, the
   hide, the pelt); the Sewers' and the plot dungeons' store rooms (crates, barrels, lanterns); the interior kits (`docs/interiors/kits.js`) could
   take an old-world `back` room from these.
+- **THE OTHER PLACES (11-30, mondo: "Go ahead and add these to those other places you said, except the woods bc there is already a thread that just
+  did them")**: built the same day, rows ADDED among each place's own. Nowhere (`docs/areas/desert/districts/W.js`, the end of furnish() + westPack():
+  the oil lamp `mh_kerosene_lantern_lit` on the saloon's bar and five counters, a jug in every cell, sacks / crate / barrel / tub in the store, the
+  smith's, the livery, on the store's porch, at the Corral, the camp and the mine); the Estate's Barn + Farmhouse (`estate/districts/R.js`) and the
+  Haunted House's Cellar (data.js room rows); Katana Island's insides (`docs/areas/katana/insides.js`, by room kind: stores, farm houses, huts,
+  homes, market, inn, kitchen, shop, baths, guard rooms); the Harbour's Quay Shed (`beach/districts/H.js`) and the Flying Dutchman's Hold (data.js
+  room rows: its three cardboard boxes are the pack's crates now); the North Pole's Workshop, Stable and Coal store (`mountains/districts/N.js`).
+  Notes: areas-complexes.md "THE MEDIEVAL HUT PACK, THE OTHER PLACES". Still only ideas: the Ski Lodge's store room, Leylines, the Sewers, the kits.
 
 ## THE PSX MELEE PACK (2026-11-30, bake-melee-pack.py; mondo's upload for the Woods)
 mondo 11-30: "this one is kinda just some random tools and weapons, but both the western thread and the medieval thread said they had some stuff that

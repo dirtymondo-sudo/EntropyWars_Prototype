@@ -464,6 +464,17 @@ exports.furnish = ctx => { bind(ctx);
     inn(STABLES, 'west_stool', -6.5, 6.5, { face: 15 }); top(STABLES, 'west_meat_can', -6.55, 6.45, 0.56); top(STABLES, 'west_beer_bottle', -6.35, 6.6, 0.56);
     /* THE CHURCH: a plant either side of the cross */
     inn(CHURCH, 'west_potted_fern', -1.7, -CHURCH.fd / 2 + 0.95, { y: 0.3 }); inn(CHURCH, 'west_potted_fern', 1.7, -CHURCH.fd / 2 + 0.95, { y: 0.3 });
+
+    /* ════ THE MEDIEVAL HUT PACK, inside (2026-11-30, mondo: "Go ahead and add these to those other places you said"; the pack is Came A Lot's, data.js
+       HQ_CATALOGUE_ALL `mh_*`, notes models-assets.md "THE MEDIEVAL HUT PACK"). Its frontier pieces only: the glass-chimney oil lamp on a bar, a counter and
+       a desk, its sacks, crate, barrel and wash tub among the town's own. Rows are ADDED (nothing above moves); none stands on a door square or a way. ════ */
+    top(SALOON, 'mh_kerosene_lantern_lit', sx(SALOON, 0) + 0.02, -2.05, 1.1); inn(SALOON, 'mh_barrel', -5.0, 7.75, {}); inn(SALOON, 'mh_sack', -5.9, 6.75, { face: 30 });
+    top(HOTEL, 'mh_kerosene_lantern_lit', sx(HOTEL, 0) + 0.2, sz(HOTEL, 4) + 0.05, 1.1);
+    top(STORE, 'mh_kerosene_lantern_lit', -1.7, sz(STORE, 1) + 0.05, 1.1); inn(STORE, 'mh_sack', 5.05, sz(STORE, 3) + 0.15, { face: 200 }); inn(STORE, 'mh_sack_laying', 3.9, 6.15, { face: 70 }); inn(STORE, 'mh_crate', 0.0, 6.05, { face: 10 }); inn(STORE, 'mh_pottery', 0.0, 6.05, { y: 0.65 });
+    for (let i = 0; i < 3; i++) inn(JAIL, 'mh_pottery', sx(JAIL, i) - 1.2, sz(JAIL, 0) - 1.2, {});                                   // a water jug in every cell
+    top(SMITH, 'mh_kerosene_lantern_lit', sx(SMITH, 2) + 0.05, -1.2, 1.1); inn(SMITH, 'mh_sack', -4.4, -2.2, { face: 60 }); inn(SMITH, 'mh_tub_water', -2.2, sz(SMITH, 1) + 1.1, {});
+    inn(STABLES, 'mh_tub_water', -7.4, sz(STABLES, 3) + 0.9, {}); inn(STABLES, 'mh_sack_laying', 6.6, sz(STABLES, 2) - 0.15, { face: 100 }); inn(STABLES, 'mh_crate', 6.45, 7.55, { face: 15 }); inn(STABLES, 'mh_kerosene_lantern', -6.0, 7.2, {});
+    top(ASSAY, 'mh_kerosene_lantern_lit', 0.3, sz(ASSAY, 1) + 0.05, 1.1); top(WIRE, 'mh_kerosene_lantern_lit', -0.6, sz(WIRE, 1) + 0.05, 1.1);
 };
 
 exports.ground = ctx => { bind(ctx);
@@ -640,6 +651,10 @@ function westPack() {
     /* THE MINE: the prospector's dinner at his tent, THE OUTLOOK's last bottle */
     Pm('west_stool', gc(93) - 1.1, gc(11) + 1.6, {}); Pm('west_dish_beans', gc(93) - 1.1, gc(11) + 1.6, { y: 0.56 }); Pm('west_meat_can', gc(93) - 0.5, gc(11) + 1.9, {}); Pm('west_beer_bottle', gc(92) + 0.4, gc(11) + 1.3, {});
     Pm('west_beer_bottle', gx(86.2), gx(39.3), {}); Pm('west_cigarettes', gx(85.9), gx(39.0), { face: 70 });
+    /* THE MEDIEVAL HUT PACK, outside (2026-11-30, mondo's word): freight on the store's porch, a trough in the Corral, an oil lamp at each camp, ore sacks at the mine */
+    Pm('mh_crate', gc(76) + 1.0, S, { face: 12 }); Pm('mh_sack', gc(73) - 0.2, S + 0.05, { face: 40 }); Pm('mh_barrel', gc(77) + 0.6, S + 0.05, {});
+    Pm('mh_tub_water', gc(87) + 0.9, gc(33) + 0.6, {}); Pm('mh_kerosene_lantern_lit', gc(65) - 0.4, gc(45) + 0.9, {}); Pm('mh_kerosene_lantern_lit', gc(93) + 0.6, gc(11) + 0.9, {}); Pm('mh_kerosene_lantern', gc(89) + 0.2, gc(43) - 0.6, {});
+    Pm('mh_sack', gc(92) - 0.7, gc(6) + 1.2, { face: 20 }); Pm('mh_sack_laying', gc(92) + 0.2, gc(6) + 1.5, { face: 110 });
 }
 
 /* THE DESERT PACK PASS (2026-11-30, mondo's upload "psx-style-western-desert-pack.zip": "more cactus and rocks and stuff just for variation, please

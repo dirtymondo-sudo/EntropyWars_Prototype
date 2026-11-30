@@ -15874,6 +15874,38 @@ You dont get to the sewers by a random door in a random building."
   Garage with a test row (`--pre=DOOR_HQ.rooms.garage.doors.push({... way:'manhole' ...})`): `/mnt/project-files/sewer-manholes/`. Not seen
   in the city itself.
 
+## THE MEDIEVAL HUT PACK, THE OTHER PLACES — Nowhere, the Ranch, the Cellar, Katana Island, the Harbour, the Hold, the North Pole (2026-11-30)
+mondo 11-30, after Came A Lot: "Go ahead and add these to those other places you said, except the woods bc there is already a thread that just did
+them". Every row is ADDED after the place's own rows (no dice thrown, nothing that stood moves); the one swap is the Hold's cardboard cargo.
+- **NOWHERE** (`docs/areas/desert/districts/W.js`, then `node bake-desert.js`): the pack's frontier pieces beside the western pack. Inside, at the end
+  of furnish(): `mh_kerosene_lantern_lit` on the saloon's bar, the hotel desk, the store's, the assay's and the telegraph's counters and the smith's
+  bench; a barrel and a sack by the saloon's door-side barrel; a sack, a lying sack, a crate with a jug on it in the store; `mh_pottery` (a water
+  jug) in each of the sheriff's three cells; a coal sack and a water tub at the smith's; a water tub, a lying sack, a crate and an unlit lamp in
+  the livery. Outside, at the end of westPack(): crate, sack and barrel on the store's porch (never before its door, column 74), a tub in the
+  Corral, a lit lamp at the wagon camp and at the prospector's tent, an unlit one at the hideout, two ore sacks at the mine.
+- **THE ESTATE** (`docs/areas/estate/districts/R.js`, then `node bake-estate.js` AND `node bake-route.js R7`: the Ranch's rows are written into
+  the route kit's room `site_prebuilt_skinwalker_ow_lake`). THE BARN: sacks, a barrel and a crate in the feed store, a water tub before the horses,
+  a milking stool and a pail by the cows, an oil lamp by the anvil. THE FARMHOUSE: an oil lamp and a jug on the kitchen counter (`y: G1 + 1.01`), a
+  wash tub by the kitchen wall, a jug on the mantel (`G1 + 1.63`), a plank chest by the bed, a crate and a sack on the porch. THE HAUNTED HOUSE'S
+  CELLAR (the handmade room `site_prebuilt_haunted_cellar`, rows in data.js): three barrels in the south-east corner, two crates by the stairs' wall,
+  coal sacks on the west wall, a lit hand lantern by the cot, a jug under the racks, a tub under the drip.
+- **KATANA ISLAND** (`docs/areas/katana/insides.js`, the block before the function's end, then `node bake-katana.js`): by ROOM KIND, so every
+  building of a kind gets it. `store` / `brewery`: three sacks and a lying sack of rice, a sack by the door wall, five jugs on the shelf (boards at
+  0.69 / 1.24 / 1.79 m), and every second barrel of a store's back row is `mh_barrel`. `farm`: a sack, a lying sack, a jug by the hearth. `hut`:
+  a tub of water, a jug. `home` / `samurai`: three jugs on the shelf. `market`: two tubs of water (a fish in one), a crate, a sack. `inn`: two jugs on
+  the counter, a sack. `kitchen` / `shop`: jugs on shelf and counter. `bath`: a wash tub at each bench. `guard` / `armoury`: a jug, a sack.
+- **THE HARBOUR'S QUAY SHED** (`docs/areas/beach/districts/H.js`, then `node bake-beach.js` AND `node bake-disaster-city.js`, 4 minutes: the Harbour
+  stands in the city's room): a barrel and a crate (`noBlock`: the shed's rule is that a blocker stands on a square's middle and all nine are
+  taken), a lying sack, a tub of water, a stool at the net bench, a lit hand lantern on the harbour desk.
+- **THE FLYING DUTCHMAN'S HOLD** (the handmade room `site_prebuilt_revenge_hold`, rows in data.js): THE ONE SWAP. The cargo was two
+  `cardboard_boxes` and a `cardboard_box` (a 1717 ship); on their spots stand the pack's crates now (two stacks of three, one single), with five
+  barrels, three sacks, a plank chest beside the sea chest, a lit and an unlit hand lantern. Seen in the browser.
+- **THE NORTH POLE** (`docs/areas/mountains/districts/N.js`, then `node bake-mountains.js`). THE WORKSHOP: a stool at each of the six benches on its
+  wall side (the centre aisle stays clear), a hand lantern on two benches and a jug on a third, sacks and a crate down the east aisle, a barrel on
+  the west (`noBlock`), a pelt, a stool and a jug before the hearth. THE STABLE: a water tub, a sack. THE COAL STORE: a sack, a lying sack.
+- A handmade (box) room's prop with `foot` over 0 blocks as a small circle even without `block: true` (three-renderer.js, the blocker row): sacks,
+  stools and tubs there stand against the walls, off the ways.
+
 ## CAME A LOT, THE MEDIEVAL HUT PACK — the insides dressed with mondo's pack (2026-11-30)
 mondo 11-30: "i have this medieval pack to dress the camelot interiors ... utilize this asset pack along with whats already there". The pack, its
 bake, the 21 `mh_*` catalogue rows and HOW EACH PIECE STANDS (bed head, chest latch, the shelf on a wall, a jug on a table): models-assets.md
