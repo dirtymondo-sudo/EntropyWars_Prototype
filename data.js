@@ -92746,7 +92746,10 @@ const HQ_VISTAS = {
     ],
     rooms: {
         /* DISASTER CITY: the front range stands behind the Hollywood Hills the whole width of the city (the San Gabriels behind Los Angeles), the map's own far ranges beside it */
-        site_prebuilt_downtown_streets: ['world', { k: 'front', side: 'n', out: 240, at: 0, w: 4200, y: 10 }, { k: 'front', side: 'w', out: 240, at: -420, w: 3000, turn: 180, y: 8 }],   // (and round the north-west corner, where the made-up peak stood)
+        site_prebuilt_downtown_streets: ['world', { k: 'front', side: 'n', out: 240, at: 0, w: 4200, y: 10 }, { k: 'front', side: 'w', out: 240, at: -420, w: 3000, turn: 180, y: 8 },   // (and round the north-west corner, where the made-up peak stood)
+            /* THE WARSHIP ON THE HORIZON (2026-11-30, mondo: "ominously in the background ... i dont want it to actually be explorable"): the pack's 173 m cruiser lies
+               broadside off the beach, 270 m past the room's east line (the room's box stops every swimmer and boat at x 532). Scenery: no blocker, no inside. */
+            { k: 'cruiser', x: 800, z: 70, face: 8, w: 173, y: -11.5 }],
         /* THE CUBE OVER THE VALLEY (2026-11-29, mondo's second picture; docs/areas/routes/L3.js): the trail's ledge looks west at one great peak behind the cube */
         site_ow_l3: ['world', { k: 'massif', side: 'w', out: 620, at: -70, w: 1700 }],
         /* THE ROAD (the opening): the road runs north at x -6 toward the snow massif; a range off to its left, the cone to the right, low hills on both sides and behind */

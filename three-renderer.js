@@ -89143,6 +89143,11 @@ const ThreeRenderer = (function () {
         mesa:   { file: 'vista_mesa.glb',   w: 10000, d: 6500,  h: 449,  rise: 1.6 },   // tables and buttes (Monument Valley)
         massif: { file: 'vista_massif.glb', w: 30000, d: 14000, h: 2307, rise: 1.4 },   // the jagged snow peaks behind everything (Fitz Roy)
         front:  { file: 'vista_front.glb',  w: 40000, d: 15000, h: 2008, rise: 1.6 },   // the brush-covered front range over a city (the San Gabriels)
+        /* THE WARSHIP ON THE HORIZON (2026-11-30, mondo on the pack's 173 m cruiser: "maybe it can just be a weenie off in the distance ... ominously in the
+           background ... i dont want it to actually be explorable"): a piece that is a MODEL, not land (`url` = its file, `own` = it keeps its own sheets, one
+           Lambert a sheet; rise 1). It stands past the room's line, where no walker, swimmer or boat goes (the room's box stops them), so it has no blocker
+           and no inside. A row's `y` is its keel, as typed (no sink, no row step). Nose at the model's +z: `face` 0 = nose south. */
+        cruiser: { url: 'https://cdn.entropywars.net/Assets/world/packs/bitsoft_military_vehicles/mil_cg47.glb', w: 173, d: 173, h: 51.3, rise: 1, own: true },
     };
     var HQ_VISTA_LIFT = 0x2e2e2e;   // how much of a piece's own colour shows with no light on it
     var _vistaMats = {};
@@ -89154,7 +89159,9 @@ const ThreeRenderer = (function () {
     }
     function _vistaPiece(key, wU, rise) {
         var K = HQ_VISTA_KIT[key]; if (!K) return null;
-        var g = _miscModelInstance(HQ_VISTA_BASE + K.file, true, wU, { fit: 'span', matPick: function (n, mm) { n.castShadow = false; n.receiveShadow = false; n._ew_pixelate = false; return _vistaMat(key, mm); } });
+        var g = _miscModelInstance(K.url || (HQ_VISTA_BASE + K.file), true, wU, { fit: 'span', matPick: function (n, mm) { n.castShadow = false; n.receiveShadow = false; n._ew_pixelate = false;
+            if (K.own) { var m2 = _vistaMat(key + ':' + ((mm && (mm.name || (mm.map && mm.map.uuid))) || ''), mm); if (mm && (mm.alphaTest || mm.transparent) && !m2.alphaTest) { m2.alphaTest = 0.5; m2.side = THREE.DoubleSide; m2.needsUpdate = true; } return m2; }
+            return _vistaMat(key, mm); } });
         g.scale.y = (rise != null) ? rise : K.rise; g._ew_vista = key;
         return g;
     }
@@ -89170,6 +89177,7 @@ const ThreeRenderer = (function () {
             else if (r.side === 'w') { x = frame.x0 - out - dz / 2; z = at; rot = Math.PI / 2; }
             else { x = +r.x || 0; z = +r.z || 0; rot = (+r.face || 0) * Math.PI / 180; }
             var p = _vistaPiece(r.k, w * U, r.rise); if (!p) return;
+            if (K.own) p.position.set(x * U, (+r.y || 0) * U, z * U); else
             p.position.set(x * U, ((+r.y || 0) - ((r.sink != null) ? +r.sink : w * 0.004) - ri * 6 - (+frame.deep || 0)) * U, z * U);   // (no two pieces' feet at one height: 6 m apart, more than the depth buffer's step at 2 km, they flickered against each other; `deep` = under a ground sheet that runs out beneath them)
             p.rotation.y = rot + (+r.turn || 0) * Math.PI / 180;
             G.add(p); far = Math.max(far, Math.hypot(x, z) + Math.max(w, dz) * 0.75);
