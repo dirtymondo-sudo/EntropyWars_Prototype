@@ -43,7 +43,7 @@ module.exports = {
             for (const yy of [0.9, 2.3, 3.7]) for (const xx of [-1.1, -0.4, 0.4, 1.1]) a.box(xx, yy + 0.06, 0.27, 0.08, 0.08, 0.04, TX.bronze, 0xe0a858);
             for (let i = 0; i < 7; i++) a.box(-1.5 + i * 0.5, 5.25, 0.44, 0.16, 0.34, 0.08, TX.bone, 0xf0e8d0);                  // a row of carved teeth under the lintel
             for (const [xx, yy, hh] of [[-0.9, 0.3, 1.2], [-0.75, 0.45, 0.9], [0.95, 0.2, 1.4], [0.8, 0.5, 0.7]]) a.box(xx, yy, 0.22, 0.04, hh, 0.02, null, 0x221c18);   // scratches low on the slab
-        });
+        }, g(54, 2));   // (its foot named: at the square's edge the ground under it would be read off the rock behind)
         { const G2 = g(54, 2); for (const fx of [54.05, 54.5, 54.95]) ctx.at('skull', fx, 2.12, { y: r2(G2 + 5.42), face: 180, noBlock: true });
           ctx.at('brazier', 54.13, 2.7, { noBlock: true, floor: true }); ctx.at('brazier', 54.87, 2.7, { noBlock: true, floor: true });                                 // the only light in the skull (`floor`: on the ground, not on the unseen wall's top)
           ctx.at('cnd_clump_4', 54.32, 2.36, { noLight: true, noBlock: true, floor: true }); ctx.at('cnd_clump_5', 54.7, 2.34, { noLight: true, noBlock: true, floor: true }); ctx.at('mh_pottery', 54.5, 2.42, { noBlock: true, floor: true, face: 0 });
