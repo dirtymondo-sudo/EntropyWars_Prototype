@@ -7570,3 +7570,16 @@ His look rules (11-30): fewer accessories, the women brunette, "basically a biki
   so those shells are dropped (`DROP=`) and the bikinis are the pack's `mhw_punkduck_bikini02_*` tinted fur / bronze. Weapons = Meshy
   `world/props/meshy/weapons/greatsword.glb`, `amazon_spear.glb`, `amazon_shield.glb` (the PSX Melee pack has only modern tools).
 - Both are first passes: numbers, names and looks are mondo's to change.
+## THE HYDRA (2026-11-30, the Pit Hydra boss; Hyperbolea plan)
+mondo picked concept 3 of four (the Pit Hydra: rust-red, iron collars, broken chains). The kit is a FIRST PASS, his to change.
+- Race `hydra` (male only, sprite `hydra_px.png`), 1500 HP, bruiser, fire weak / poison resist, range 2 basic bite. Spells: Bite
+  (hyBite), Venom Spit (hyVenom, poison 3), Coil Lash (hyCoil, pull 2), Thrash (hyThrash, all enemies within 1).
+- THE HEADS (battle.js): starts with 3 heads (each 15 % of max HP), up to 7. The body's own turn is the first activation of the
+  round (2 AP as usual). After it, every other living head takes its OWN turn: 1 AP, no walking (`headturn` greys MOVE), its id moved
+  in `state._blitzTurnOrderIds` after the next unfinished unit, so heads interleave with the other side. State lives on the unit
+  (`_hyHeads` [{hp,max,s}], `_hyStumps` [{s,seared}], `_hyActs`, `_hyActive`, `_hyHeadTurn`) and rides the normal state sync.
+- A PHYSICAL hit cuts into the most-hurt head; past its HP the head falls and leaves an open stump. At the body's next turn start
+  every open stump grows TWO heads (cap 7) unless the Hydra is Burning, which sears it. A FIRE hit sears every open stump at once.
+  Water's douse takes the Burn off, so the stumps grow again. Magic that is not fire hurts the body but cuts no head.
+- No heads and no open stumps left: the hit kills it. VFX `hyCut` / `hyGrow` / `hySear` go through V.fire('impact') (relayed).
+- Probe: `playtest_hydra.js` (acts `cut`, `grow`, `sear`, `heads:N`, `strike:N`); `window._hyDebug` = init / turnStart / nextHead / hit.

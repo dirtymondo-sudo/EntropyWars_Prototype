@@ -405,6 +405,7 @@ const FINISHERS = {
     'sophia':         { id: 'fin_sophia', name: 'Return to the Pleroma', glyph: '✧', type: 'divine', sig: 'ascensionDay', built: true, tagline: 'THE SPARK GOES HOME', desc: 'The spark of light in the victim remembers where it came from. It rises out of the body and goes home to the Fullness, and the body is left with nobody in it.' },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change) (borrows the ascensionDay staging)
     'archon':         { id: 'fin_archon', name: 'The Seventh Gate', glyph: '🗝', type: 'divine', sig: 'ascensionDenied', built: true, tagline: 'NONE SHALL PASS', desc: 'The victim rises toward the light and comes to a gate. The Archon asks for the word. The victim does not know the word. The gate stays shut.' },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change) (borrows the ascensionDenied staging)
     'ouroboros':      { id: 'fin_ouroboros', name: 'Full Circle', glyph: '🐍', type: 'anomaly', sig: 'devoured', built: true, tagline: 'THE END IS THE BEGINNING', desc: 'The ring drops over the victim and turns. The jaws come round once, and what was inside the circle is part of it now.' },   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change) (borrows the devoured staging)
+    'hydra':          { id: 'fin_hydra', name: 'Every Head', glyph: '🐍', type: 'anomaly', sig: 'devoured', built: true, tagline: 'ONE BITE EACH', desc: 'Every head it has comes down on the victim at once, and none of them comes up empty.' },   // 2026-11-30 THE HYDRA (mondo picked the Pit Hydra; the kit is a first pass, his to change) (borrows the devoured staging)
     'weatherman':     { id: 'fin_weatherman', name: 'Severe Weather Alert', glyph: '🌪', type: 'human', sig: 'upUpAndAway', built: true, tagline: 'STAY INDOORS', desc: 'The alert tone sounds, a funnel cloud drops out of a green sky and takes the victim up, live on the six o\'clock news.' },   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR (borrows the upUpAndAway staging)
     'leprechaun':     { id: 'fin_leprechaun', name: 'End of the Rainbow', glyph: '🍀', type: 'anomaly', sig: 'hoard', built: true, tagline: 'FINDERS KEEPERS', desc: 'A rainbow comes down on the victim, the pot of gold at its end comes down after it, and the leprechaun counts the coins.' },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC (borrows the hoard staging; the name is a first pass)
     'medic':          { id: 'fin_medic', name: 'Flatline', glyph: '🩺', type: 'human', sig: 'theDose', built: true, tagline: 'TIME OF DEATH', desc: 'The monitor beeps slower and slower, the line goes flat, and the doctor checks the clock.' },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC (borrows theDose staging; the name is a first pass)
@@ -703,6 +704,7 @@ const RACE_ELEMENT_AFFINITY = {
     'sophia': { psychic: 'resist', earth: 'weak' },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): she is Wisdom; matter is what she fell into
     'archon': { earth: 'resist', psychic: 'weak' },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): rulers of matter; knowledge is what gets past them
     'ouroboros': { poison: 'resist', ice: 'weak' },   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change): its own venom is nothing to it; the cold stops the wheel
+    'hydra': { poison: 'resist', fire: 'weak' },   // 2026-11-30 THE HYDRA (mondo picked the Pit Hydra; the kit is a first pass, his to change): its own venom is nothing to it; fire is what closes its stumps
     'weatherman': { wind: 'resist', lightning: 'weak' },   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR: dressed for the wind; a man with a metal umbrella in a thunderstorm
     'leprechaun': { nature: 'resist', metal: 'weak' },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: a fae of the green hills; cold iron is the bane of the fae
     'medic': { poison: 'resist' },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: every shot in the book, twice
@@ -3187,6 +3189,10 @@ const RACE_PROFILES = {
         label: 'Amazon',
         types: ['human']
     },
+    'hydra': {   // 2026-11-30 THE HYDRA (mondo picked the Pit Hydra; the kit is a first pass, his to change)
+        label: 'Hydra',
+        types: ['anomaly']
+    },
     'ouroboros': {   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change)
         label: 'Ouroboros',
         types: ['anomaly']
@@ -4407,7 +4413,7 @@ const RACE_MERGED = { 'nun': { race: 'priest', gender: 'female' } };
 /* 👁🌑 THE REALM WINDOW: races that SEE a Shadow Realm pair on their own turns (they cannot touch it). A projecting
    spirit both sees and touches (battle.js unitSeesRealm / unitCrossesRealm). */
 const REALM_SIGHT_RACES = ['ghost', 'shadow entity'];
-const AVAILABLE_RACES = ['cherub', 'seraph', 'pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'janus', 'actor', 'octopus girl', 'saturn', 'interface', 'artist', 'tarotdactyl', 'sophia', 'archon', 'ouroboros', 'venus', 'emperor', 'witch', 'sorcerer', 'barbarian', 'amazon'];
+const AVAILABLE_RACES = ['cherub', 'seraph', 'pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'janus', 'actor', 'octopus girl', 'saturn', 'interface', 'artist', 'tarotdactyl', 'sophia', 'archon', 'ouroboros', 'venus', 'emperor', 'witch', 'sorcerer', 'hydra', 'barbarian', 'amazon'];
 /* THE COMING RACES (2026-11-19, mondo: "wire them in the game at least in the relation web, give them sprite ai portraits ... my associate
    [does] their spell and combat plan on another account"): races whose model, sprite and name are in (sprites.js RACE_MODELS_3D,
    RACE_PROFILES) but whose kit is not. They are NOT playable: the Relationship Web lists them (docs/plans/story-web/build/fresh.js).
@@ -4446,6 +4452,7 @@ const RACE_KITS = {
     'sophia': { range: 3 },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): the basic attack is a mote of light (Radiant) / a violet shard (Fallen)
     'archon': { range: 2 },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): the basic attack is a swing of the wrist chain (Warden) / one of the seven spheres (Jailer)
     'ouroboros': { range: 2 },   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change): the basic attack is the bite: it lets go of its tail and the neck strikes out
+    'hydra': { range: 2 },   // 2026-11-30 THE HYDRA (mondo picked the Pit Hydra; the kit is a first pass, his to change): the basic attack is a bite, the long necks reach 2
     'weatherman': { range: 2 },   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR: the umbrella jab reaches (his); the microphone's feedback whine (hers)
     'centaur': { range: 4 },   // 2026-11-24 THE CENTAUR: the bow
     'cheerleader': { range: 1 },   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD: the basic attack is a high kick
@@ -4616,6 +4623,7 @@ const RACE_CLASS = {
     'sophia': 'caster',   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
     'archon': 'specialist',   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): a grappler and a jailer (controllers)
     'ouroboros': 'bruiser',   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change)
+    'hydra': 'bruiser',   // 2026-11-30 THE HYDRA (mondo picked the Pit Hydra; the kit is a first pass, his to change)
     'weatherman': 'specialist',   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR: he moves the sky, she runs the show
     'leprechaun': 'specialist',   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: the gold, the luck, the rainbow
     'medic': 'healer',   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: the Doctor and the Nurse
@@ -4732,6 +4740,7 @@ const RACE_TERRAIN_PREFERENCE = {
     'sophia': 'grass',   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): a stand-in, no home given yet (asked mondo)
     'archon': 'wasteland',   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): a stand-in, no home given yet (asked mondo)
     'ouroboros': 'wasteland',   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change) (a stand-in: no home given)
+    'hydra': 'water',   // 2026-11-30 THE HYDRA (mondo picked the Pit Hydra; the kit is a first pass, his to change): the swamp it was born in (Hyperbolea's Pit holds it now)
     'weatherman': 'urban',   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR: Disaster City's news station
     'leprechaun': 'grass',   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: the green hills, a first pass
     'medic': 'urban',   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: the hospital, a first pass
@@ -5183,6 +5192,7 @@ const RACE_BASE_STATS = {
     'sophia':             { hp:  980, mp: 240, atk:  40, def:  80, mdef: 140, int: 150, vision: 4, crt: 15, spd: 105 },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change) — SOPHIA RADIANT (the healer); the Fallen's row is RACE_GENDER_STATS
     'archon':             { hp: 1300, mp: 120, atk: 138, def: 130, mdef:  85, int:  60, vision: 3, crt: 15, spd:  90 },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change) — the WARDEN (physical grappler); the Jailer's row is RACE_GENDER_STATS
     'ouroboros':          { hp: 1250, mp: 150, atk: 135, def: 105, mdef:  95, int:  80, vision: 3, crt: 15, spd: 110 },   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change) — first pass on the bruiser median: it pays HP for its spells and gets it back (THE CYCLE)
+    'hydra':              { hp: 1500, mp: 140, atk: 125, def: 110, mdef:  80, int:  70, vision: 4, crt: 12, spd:  80 },   // 2026-11-30 THE HYDRA (mondo picked the Pit Hydra; the kit is a first pass, his to change) — first pass: a slow boss body; each head is 15% of its HP and takes its own turn (battle.js THE HEADS)
     'weatherman':         { hp:  930, mp: 230, atk:  70, def:  80, mdef: 125, int: 160, vision: 4, crt: 18, spd: 105 },   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR — first pass on the specialist median
     'leprechaun':         { hp:  900, mp: 210, atk:  82, def:  80, mdef: 120, int: 155, vision: 4, crt: 26, spd: 125 },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC — first pass on the specialist median: small, quick and lucky
     'medic':              { hp: 1050, mp: 220, atk:  80, def:  95, mdef: 125, int: 145, vision: 3, crt: 15, spd: 105 },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC — first pass on the support median (the Doctor and the Nurse share it)
@@ -5426,6 +5436,7 @@ const RACE_PHYSIQUE = {
     'sophia':              { h: 1.75, w: 58 },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
     'archon':              { h: 2.40, w: 160 },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
     'ouroboros':           { h: 3.20, w: 400 },   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change): the ring stood on edge, about 2.6 m across, a little off the floor
+    'hydra':               { h: 3.40, w: 2600 },   // 2026-11-30 THE HYDRA (mondo picked the Pit Hydra; the kit is a first pass, his to change): 3.2 m nose to tail, the heads up to about 3.4 m
     'weatherman':          { h: 1.80, w: 76 },   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR
     'leprechaun':          { h: 1.10, w: 34 },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
     'medic':               { h: 1.78, w: 72 },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
@@ -11876,6 +11887,25 @@ const RACE_ABILITIES = {
           type: 'damage', kind: 'multiHit', damageType: 'magic', range: 5, hitDamages: [26, 26, 26, 26, 26, 26, 26], animSlot: 'castUltimate',
           desc: 'The Seven. All seven spheres leave the halo and go through one enemy within 5, one after another: HEAVY magic damage across 7 hits. Cooldown: 3 rounds.' },
     ],
+    'hydra': [
+        /* THE HEADS (2026-11-30 THE HYDRA (mondo picked the Pit Hydra; the kit is a first pass, his to change)): a many-headed boss. One turn a round for every head it has; the first is the body's (it walks),
+           every next one is a head's (1 AP, no walking). A blade cuts its heads; a cut head's stump grows two back when the body's
+           turn starts unless it is Burning; a fire hit sears every open stump; water puts the fire out. All in battle.js THE HEADS.
+           Bite is the plain blow, Venom Spit a poison at range, Coil Lash drags a unit in, Thrash is the body's. */
+        { id: 'hyBite', name: 'Bite', tier: 1, families: ['hydra'], cost: 20, apCost: 1, spellType: 'anomaly',
+          type: 'damage', kind: 'damage', damageType: 'physical', dmg: 95, range: 2, animSlot: 'hyBite',
+          desc: 'One head strikes a Single Enemy within 2. Deals MEDIUM physical damage.' },
+        { id: 'hyVenom', name: 'Venom Spit', tier: 2, families: ['hydra'], cost: 35, apCost: 1, cooldownRounds: 2, spellType: 'anomaly',
+          element: 'poison', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 70, range: 4, animSlot: 'hyVenom',
+          statusEffects: [{ id: 'poison', duration: 3 }],
+          desc: 'One head spits venom at a Single Enemy within 4. Deals WEAK magic damage and Poisons it for 3 rounds. Cooldown: 2 rounds.' },
+        { id: 'hyCoil', name: 'Coil Lash', tier: 3, families: ['hydra'], cost: 40, apCost: 1, cooldownRounds: 2, spellType: 'anomaly',
+          type: 'damage', kind: 'pull', damageType: 'physical', dmg: 70, range: 3, pullDistance: 2, animSlot: 'hyCoil',
+          desc: 'A neck lashes round a Single Enemy within 3 and drags it 2 tiles toward the Hydra. Deals WEAK physical damage. Cooldown: 2 rounds.' },
+        { id: 'hyThrash', name: 'Thrash', tier: 4, families: ['hydra'], cost: 70, apCost: 1, cooldownRounds: 3, spellType: 'anomaly',
+          type: 'damage', kind: 'aoe', damageType: 'physical', dmg: 130, range: 0, aoeOriginSelf: true, aoeRadius: 1, animSlot: 'hyThrash',
+          desc: 'Every head and the tail lash out at once. Deals HEAVY physical damage to All Enemies within 1. Cooldown: 3 rounds.' },
+    ],
     'ouroboros': [
         /* THE CYCLE (2026-11-30, THE OUROBOROS; mondo picked the look 11-29, the kit is a first pass for him to change): the snake
            that eats its own tail, a wheel that rolls. A bruiser whose spells cost its own HP: Eat the Tail and Eternal Return
@@ -17398,6 +17428,13 @@ const STATUS_DEFS = {
         kind: 'buff', category: 'buff', stack: 'max',
         iconSrc: createStatusIconDataUri('👁', '#18142a', '#e8e0ff', '#8a7aff')
     },
+    /* 🐍 headturn: never applied; the word a greyed MOVE shows on a Hydra head's turn (battle.js unitMoveBlockKey, THE HEADS) */
+    headturn: {
+        icon: '🐍', glyph: '🐍', short: 'HED', label: 'Head Turn',
+        colorText: 'striking',
+        kind: 'buff', category: 'status', stack: 'max',
+        iconSrc: createStatusIconDataUri('🐍', '#2a1410', '#f3d6c8', '#b5482c')
+    },
     bodiless: {
         icon: '🧠', glyph: '🧠', short: 'BOD', label: 'Bodiless',
         colorText: 'bodiless',
@@ -17707,6 +17744,7 @@ const STATUS_LIBRARY_DESCS = {
     filtered:   'Filtered: to the other side it looks like, and is named as, the ally it traded faces with.',
     yellowCard: 'Booked: a second card on this unit is a RED CARD. It is sent off until its next turn starts: it cannot move, act or be targeted.',
     dormant:    'Dug in: cannot move. Every round end under the ground adds a Brood stack (up to 3) that Chorus spends.',
+    headturn:   'A Hydra head\'s turn: one head strikes (1 AP); the body does not walk until its own turn next round.',
     bodiless:   'A mind with no body: it never walks. At every round end it is somewhere else, on a random free square within 4.',
     celibate:   'Celibate: it cannot summon (pets, the dead, turrets) while this lasts.',
     contract:  'Bound by an infernal contract: 40% of any damage this unit deals is siphoned to the contract-holder as healing.',
@@ -23828,6 +23866,7 @@ const EW_RACE_BIOMES = {
     'sophia': ['divine', 'astral'],   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change) — a stand-in, no home given yet (asked mondo)
     'archon': ['astral', 'space'],   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change) — a stand-in, no home given yet (asked mondo)
     'ouroboros': ['ancient'],   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change) — no home given yet (asked mondo): a stand-in
+    'hydra': ['inner_earth', 'ancient'],   // 2026-11-30 THE HYDRA (mondo picked the Pit Hydra; the kit is a first pass, his to change) — Hyperbolea (Hollow Earth's land the Flood never reached): the Pit's beast cages
     'weatherman': ['urban'],   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR — Disaster City (Hero Plaza's news office)
     'leprechaun': ['forest'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC — the green, a first pass
     'medic': ['urban'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC — the hospital, a first pass
@@ -24540,6 +24579,7 @@ const RACE_TREE = {
     'sophia':        [['soDivineSpark', 'soTears'], ['soGnosis', 'soGrief'], ['soWisdom', 'soKenoma'], ['soPleroma', 'soTheFall']],   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): every rung is one of each form (RACE_GENDER_SPELLS)
     'archon':        [['arShackle', 'arGateToll'], ['arChainHaul', 'arCupOfForgetting'], ['arLionsRoar', 'arPrisonOfFlesh'], ['arHeimarmene', 'arHebdomad']],   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): every rung is one of each form (RACE_GENDER_SPELLS)
     'ouroboros':     ['orWheel', 'orCoil', 'orDevour', 'orReturn'],   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change): its own four
+    'hydra':         ['hyBite', 'hyVenom', 'hyCoil', 'hyThrash'],   // 2026-11-30 THE HYDRA (mondo picked the Pit Hydra; the kit is a first pass, his to change): its own four
     'weatherman':    [['wnColdFront', 'wnTopStory'], ['wnSevereWeather', 'wnExclusive'], ['wnStormTracker', 'wnFakeNews'], ['wnStormOfCentury', 'wnPrimeTime']],   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR: every rung is one of each (RACE_GENDER_SPELLS): his weather, her show
     'leprechaun':    ['lpShillelagh', ['lpLuckyCoin', 'lpRainbowRoad'], 'lpFoolsGold', 'lpPotOfGold'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
     'medic':         [['mdReflexTest', 'mdSedative'], ['mdPrescription', 'mdBedsideManner'], ['mdDefibrillator', 'mdTriage'], ['mdMalpractice', 'mdCodeBlue']],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: every rung is one of each (RACE_GENDER_SPELLS): the Doctor's, the Nurse's
@@ -26900,6 +26940,16 @@ const SPELL_FAMILIES = {
         desc: 'The rulers who keep the gates: the lion-headed Warden with his chains and his keys, the masked Jailer with the seven spheres.',
         unique: 'archon',
         identity: { who: ['Archon', 'Warden', 'Jailer'], adj: ['Lion-Headed', 'Masked', 'Patient'], look: ['a halo of seven dark spheres', 'broken chains on both wrists', 'a ring of keys', 'a faceless gold mask'], vibe: ['asks for the password', 'has never opened a gate'] }
+    },
+    hydra: {   // 2026-11-30 THE HYDRA (mondo picked the Pit Hydra; the kit is a first pass, his to change) — the Hydra's own
+        id: 'hydra',
+        name: 'The Hydra',
+        glyph: '🐍',
+        color: '#b5482c',
+        kind: 'signature',
+        desc: 'The many-headed beast of the Pit: every head takes its own turn, and a cut head grows back two unless the stump burns.',
+        unique: 'hydra',
+        identity: { who: ['Hydra', 'Pit Beast', 'Serpent'], adj: ['Many-Headed', 'Chained', 'Regrowing'], look: ['three serpent heads on one body', 'iron collars and broken chains', 'rust-red scarred scales'], vibe: ['strikes with every head', 'grows back what you cut'] }
     },
     ouroboros: {   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change) — the Ouroboros' own
         id: 'ouroboros',
@@ -29601,6 +29651,7 @@ const RACE_FAMILIES = {
     'sophia': ['sophia', 'healingmagic', 'angelic', 'astral'],   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
     'archon': ['archon', 'ropework', 'cosmic', 'astral'],   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
     'ouroboros': ['ouroboros', 'ancientknowledge', 'titan', 'blood'],   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change)
+    'hydra': ['hydra', 'beastabilities', 'apexpredator', 'titan'],   // 2026-11-30 THE HYDRA (mondo picked the Pit Hydra; the kit is a first pass, his to change)
     'weatherman': ['newsroom', 'wind', 'lightning', 'stagepresence'],   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR
     'leprechaun': ['leprechaun', 'gambling', 'fae', 'trickery'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC (NEW_CHARACTERS.md: Leprechaun -> Gambling)
     'medic': ['medicine', 'healingmagic', 'chemistry', 'humangrit'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
@@ -30293,6 +30344,7 @@ const CAMPAIGN_RACE_PRICES = {
   'sophia': 700,   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
   'archon': 600,   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
   'ouroboros': 500,   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change)
+  'hydra': 600,   // 2026-11-30 THE HYDRA (mondo picked the Pit Hydra; the kit is a first pass, his to change)
   'weatherman': 400,   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR
   'leprechaun': 400,   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
   'medic': 400,   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
