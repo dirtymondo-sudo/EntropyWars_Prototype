@@ -104730,9 +104730,33 @@ const ThreeRenderer = (function () {
         var H = _hq, F = H && H.edgeLand && H.edgeLand.fn; if (!F) return false;
         try { var a = F.at(x, z), sea = _hqSea(); return !!(a && sea && isFinite(a.y) && a.y > sea.y - 0.9); } catch (e) { return false; }
     }
+    /* THE CROSSING (2026-11-30, mondo: "yes, connect them"): where two sea rooms touch on the map (Katana's north side, the Volcano Island's
+       south), a row's `cross: { side: { span: [from, to], room, dx, dz } }` makes that stretch of the line a way through: swim (or sail) over
+       it and you are in the other room's water at the same place of the world (its x = yours + dx, z + dz). A boat goes home to its mooring. */
+    function _hqEdgeCrossAt(row, x, z) {
+        var C = row && row.cross; if (!C) return null;
+        var S = _hq.room.shell, hw = S.w / 2, hd = S.d / 2, c;
+        if ((c = C.n) && z < -hd + 0.3 && x >= c.span[0] && x <= c.span[1]) return c;
+        if ((c = C.s) && z > hd - 0.3 && x >= c.span[0] && x <= c.span[1]) return c;
+        if ((c = C.w) && x < -hw + 0.3 && z >= c.span[0] && z <= c.span[1]) return c;
+        if ((c = C.e) && x > hw - 0.3 && z >= c.span[0] && z <= c.span[1]) return c;
+        return null;
+    }
+    /* the far end of a crossing: the swimmer set down in this room's water at (x, z), five metres inside the line, looking on the way they swam */
+    function _hqEdgeArrive(x, z, yaw) {
+        var H = _hq, pl = H && H.player, sea = H && H.terrain && H.terrain.sea; if (!pl || !sea) return false;
+        var S = H.room.shell, hw = S.w / 2 - 5, hd = S.d / 2 - 5;
+        pl.x = Math.max(-hw, Math.min(hw, +x || 0)); pl.z = Math.max(-hd, Math.min(hd, +z || 0));
+        pl.mvx = pl.mvz = 0; pl.svx = pl.svy = pl.svz = 0; pl.vy = 0; pl.air = false;
+        if (!pl.swim) _hqSwimStart(pl, 'cross');
+        pl.dive = false; pl.y = _hqWaterYAt(pl.x, pl.z) - _hqSeaRules().surfaceDraft; pl.visY = pl.y;
+        if (H.cam && yaw != null) { H.cam.yaw = +yaw; H.cam.init = false; }
+        H.dirty = true; return true;
+    }
     function _hqEdgeOpenAt(x, z, pad) {
         var ep = _hqEdgePast(x, z, pad); if (!(ep > 0)) return false;
         var R = _hqEdgeRules(), row = _hqEdgeRow(_hq);
+        if (row && row.cross && ep < 5 && _hqEdgeCrossAt(row, x, z)) return true;   // THE CROSSING: the line between two islands' rooms is swum over
         if (row && row.deep) return ep < ((R.deep && R.deep.reach) || 40);
         return ep < R.reach && !_hqEdgeDry(x, z);
     }
@@ -104927,6 +104951,11 @@ const ThreeRenderer = (function () {
         var V = (H.vehicle && H.vehicle.on) ? H.vehicle : null, afloat = !!pl.swim || (V && (V.kind === 'boat' || V.kind === 'sub'));
         var px = V ? V.x : pl.x, pz = V ? V.z : pl.z;
         var d = afloat ? Math.max(0, _hqEdgePast(px, pz, 0)) : 0;
+        var cr = (afloat && d > 0 && !E.grab) ? _hqEdgeCrossAt(row, px, pz) : null;
+        if (cr) { if (d > 0.6 && !E.crossing && !H.paused) { E.crossing = true;
+                if (V) { var bR = V.rec; bR.x = bR.x0; bR.z = bR.z0; bR.grp.position.set(bR.x0 * U, bR.y * U, bR.z0 * U); bR.grp.rotation.set(0, bR.yaw, 0); H.vehicle = null; _hqSeaEmit({ kind: 'disembark', vehicle: V.kind }); pl.swim = true; }
+                _hqSeaEmit({ kind: 'kraken', phase: 'cross', room: cr.room, x: px + (cr.dx || 0), z: pz + (cr.dz || 0), yaw: H.cam ? H.cam.yaw : null }); }
+            d = 0; }
         if (E.grab) d = R.grab;
         E.d = d;
         var want = Math.min(1, d / R.grab);
@@ -118822,6 +118851,7 @@ const ThreeRenderer = (function () {
         snapping: function () { return !!(_hq && _hq.snap); },
         /* SKATEBOARDING (HQ plan 9.8, 2026-09-15): B in code — on / off / toggle, the state, THE PARK RULE's registers */
         /* THE DEEP (2026-09-18): the swimmer and the helm */
+        edgeArrive: function (x, z, yaw) { return _hqEdgeArrive(x, z, yaw); },   // THE KRAKEN WATER, the crossing's far end (map.js)
         board: function (id) { return _hqBoard(id); },
         disembark: function () { var Vd = _hq && _hq.vehicle; return (Vd && Vd.on && Vd.kind === 'ship' && _ewPlRound()) ? _hqShipSetDown() : _hqDisembark(); },   // (2026-11-20: the flown ship among round worlds sets down or stays aboard, as E does)
         vehicle: function () { var V = _hq && _hq.vehicle; if (!V || !V.on) return null; return { kind: V.kind, id: V.rec.id, x: V.x, y: V.y, z: V.z, yaw: V.yaw, v: V.v, vy: V.vy, bumpWhy: V.bumpWhy }; },
