@@ -1283,3 +1283,30 @@ clipping planes of its own is left alone. `_cutTop()` answers Infinity for a box
 open room. Units on the deck: the cut follows the highest feet, so the deck stays. Same switches: `EW_NO_CUT`, `EW_CUT_M`. Drawn from the room and the
 camera on both sides: nothing relayed (RULE #2).
 
+
+## THE FIGHT START BUILDS NOTHING: THE CUT IS WORN FROM THE DOOR + THE FADE IS NO NEW RECORDING + THE LIGHTS KEEP THEIR ORDER (2026-11-30, mondo's two F3s in the Haunted House, Firefox M1 WebGPU: "Game freezes going from exploration to battle still")
+His readouts: fight start 1-5 FPS for 13 s (511 shader builds, 3,522 re-records, 251 new pipelines), then 10 s at 1 FPS in the fight ("replay: a group,
+all of it", "shell (2097 pieces) is drawn piece by piece ... its list of pieces changed 5 times in 2 s"). Three root causes, all in three-renderer.js,
+found with `playtest_handover.js site_prebuilt_skinwalker_ow_house --gpu --post --fight=20000 --at=1.75,22.75,7 --race=ghoul` under `EW_PROBE_GL=webgpu`
+and a build tally (`window.EW_BUILD_COUNT = {}` before the fight; the names end in the reason, `[first]`, `[lights]`, `[material key]`).
+1. THE CUT REBUILT THE ROOM. `_cutArm` / `_cutScan` gave every material of the room clipping planes + `needsUpdate` at fight start (one 13K-object
+   read), and took them off at the end: clipping is part of a look's key, so every look was built twice a fight. THE CUT IS WORN FROM THE DOOR: a room
+   that can be cut (`_cutWearRoom`: enclosed, or an open room with 3+ drawn decks 2 m over the ground and at most `CUT_WEAR_MAX_PROPS` 2,000 prop rows)
+   wears five SHARED planes (`_EW_CUT_PL`, `_cutWearPlanes`) from its build: `_cutWearTick` dresses each arrival off THE FRONT DESK (no whole read), the
+   shader recipe carries the wear (`R.cw`), a clone keeps the shared array (Material.copy patch). In the walk the planes stand at 1e9 (nothing cut). The
+   fight only moves five numbers (`_cutWearSet`, one shared uniform group `_ewNodeU.cutP`): no look changes, no bundle goes dirty. `_cutArm` also turns
+   a cut the fight's own near group armed first into the worn one. Disaster City (over the prop cap) keeps the old path. Old rule: `EW_CUT_NO_WEAR`.
+   `ThreeRenderer.hq.dev.cut()` = armed / wear / worn count / the five numbers.
+2. A FADING WALL RE-RECORDED THE SHELL. `_fwCut` pulls a piece out of its merged square to fade, which changed the group's piece list: twice a fade the
+   whole group was recorded again, and after 5 changes in 2 s it "rested" (drawn piece by piece, his 1 FPS). THE FADE IS NO NEW RECORDING: a piece with
+   `_ew_fwCutE` hashes as held and is drawn outside the recording (`_ewBunWalkTop` / `_ewBunWalk`; old rule `EW_BUN_CUT_HASH`). THE FADER STAYS OUT:
+   a loose piece that fades once stays out of the recording for the fight (`_fwFadeOut`, `F.outs`, back in `_fwLeave`; old rule `EW_FW_FADE_IN_REC`).
+   In a walked-room fight a group needs 24 list changes in 2 s before it rests.
+3. THE LIGHTS CHANGED PLACES. three keys every lit look by the frame's lights in the order it meets them. `_fwEnter` pushed the holder to the END of
+   the walk's scene, so the room's real lights (the shadow lamp, spots: they are not on THE ONE RIG) moved behind the scene's other lights: same
+   lights, another order, a new key, every lit look built again with new pipelines. THE LIGHTS KEEP THEIR ORDER: the holder stands where `partRoot`
+   stood. Old rule: `EW_FW_HOLDER_LAST`.
+Measured (cloud WebGPU on SwiftShader, same fight, the 20 s after the strike): looks built 228 -> 32, new pipelines 115 -> 13, "light lists differed"
+93 -> 0, groups resting 0. What is left is first-time only: the units' own looks, name plates, a few shadow looks of pieces first seen by the lamp.
+NOT seen on his Mac. Not touched: the lamp's shadow triangles (2.87M in his F3), a fight begun while the room is still streaming in.
+Drawing only, each viewer's own: nothing relayed (RULE #2).
