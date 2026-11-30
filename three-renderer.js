@@ -111824,6 +111824,7 @@ const ThreeRenderer = (function () {
             var id = H.opts.room, room = (typeof DOOR_HQ !== 'undefined' && DOOR_HQ.rooms) ? DOOR_HQ.rooms[id] : null;
             if (!room) return false;
             if (_hqEnclosed(room)) return true;
+            if (typeof window !== 'undefined' && window.EW_CUT_WEAR_ONLY_COVERED) return false;   // (dev) a house of floors takes the deck's box cut, worn where it falls, as the city does
             if (!room.terrain || typeof hqTerrainInfo !== 'function' || typeof hqTerrainHeight !== 'function') return false;
             var info = hqTerrainInfo(id); if (!info || !info.bridges || !info.bridges.length) return false;
             if ((room.props ? room.props.length : 0) > CUT_WEAR_MAX_PROPS) return false;

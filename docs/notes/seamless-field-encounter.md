@@ -1337,3 +1337,8 @@ All in three-renderer.js. Probe as above; `ThreeRenderer.hq.dev.cut()`, `.heroSh
   warmed once more after the card, in the part warm-up's budget a frame. Off: `EW_NO_REWARM`. A probe that boots straight into a room has no menu frame:
   it always takes the second warm (in the cloud at 1 FPS it needs about 50 s; give the fight `--sleep=70000`).
 - Cloud numbers cannot show the lamp's hold (at 1 FPS every body "moves" between two frames). NOT seen on his Mac. Drawing only: nothing relayed (RULE #2).
+- Measured (cloud WebGPU, the Haunted House, fight held back with `--merge=75000` until the second warm was done): the fight's 20 s build 23 looks and
+  10 pipelines (first pass alone, clean run: 138 / 25; before both: 228 / 115), every one a unit's, a name plate's or a fade's first time.
+- The deck cut worn where it falls was seen in the Haunted House with `--flags=EW_CUT_WEAR_ONLY_COVERED` (dev: an open house of floors takes the city's
+  path): 748 looks over the board dressed once, the picture the same as the worn cut's (/mnt/project-files/fight-freeze-20261130/pass2_*). The fully
+  loaded city crashes the cloud browser; a fight struck while the city still loads is a COPIED room and keeps the old cut (1,611 looks dressed).
