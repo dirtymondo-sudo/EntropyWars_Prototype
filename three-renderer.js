@@ -18380,8 +18380,6 @@ const ThreeRenderer = (function () {
        skinned files with their own clips (repo tools bake-rider.py / bake-mammoth.py), not library bodies: THE PROCEDURAL RIGS' slot
        wiring plays them straight from the file. A slot with no clip of its own borrows the nearest one (a cast = the roar / the
        trumpet, a melee = the bite / the toss). Display only. */
-    var HB_RIDER_SLOTS = { idle: 'Idle', walk: 'Trot', run: 'Gallop', runCharge: 'Gallop', attack: 'Bite', castMelee: 'Bite', cast: 'Roar', castMagic: 'Roar',
-        castRanged: 'Roar', castSupport: 'Roar', castUltimate: 'Roar', hit: 'Hit', death: 'Death' };
     var HB_MAMMOTH_SLOTS = { idle: 'Idle', walk: 'Walk', run: 'Run', runCharge: 'Run', attack: 'Toss', castMelee: 'Toss', cast: 'Trumpet', castMagic: 'Trumpet',
         castRanged: 'Trumpet', castSupport: 'Trumpet', castUltimate: 'Trumpet', hit: 'Hit', death: 'Death' };
     function _hbFileClips(anims, slots) {
@@ -20574,6 +20572,52 @@ const ThreeRenderer = (function () {
         _cenByRoot.set(root, { R: R, horse: horse, hipsT: hips.position.toArray(), hipsQ: hips.quaternion.toArray() });
         return null;   // the library animates the rider (no clips of its own)
     }
+    /* 🦖 THE RIDER'S ARMS (2026-11-30, mondo: "only use the top half to animate their arms so they dont look stiff"): the rider's
+       file (bake-rider.py) is one skeleton, the raptor's bones + the seated rider. procRig 'riderMount' records it here the
+       Centaur's way: the shared library animates the rider's spine, arms and head like any Meshy unit, while his Hips and both
+       legs are held at the file's seat (the library's walking legs would kick through the raptor) and the raptor's own clips
+       (Idle, Trot, Gallop, Bite, Roar, Hit, Death) go under each baked clip (_cenMerge). Display only: the guest bakes the same. */
+    var RD_LEGS = ['LeftUpLeg', 'LeftLeg', 'LeftFoot', 'LeftToeBase', 'LeftToe_End', 'RightUpLeg', 'RightLeg', 'RightFoot', 'RightToeBase', 'RightToe_End'];
+    function _rdBuild(root, anims) {
+        if (!_cenByRoot) return null;
+        var hips = root.getObjectByName('Hips');
+        if (!hips) return null;
+        var human = {};
+        hips.traverse(function (n) { human[n.name] = 1; });
+        var raptor = {};
+        (anims || []).forEach(function (c) {
+            if (!c || !/^(Idle|Trot|Gallop|Bite|Roar|Hit|Death)$/.test(c.name)) return;
+            var tr = c.tracks.filter(function (t) { return !human[t.name.split('.')[0]]; });
+            raptor[c.name] = { dur: c.duration, tracks: tr };
+        });
+        if (!raptor.Idle) return null;
+        var legs = [];
+        RD_LEGS.forEach(function (n) { var b = root.getObjectByName(n); if (b) legs.push({ name: n, q: b.quaternion.toArray() }); });
+        _cenByRoot.set(root, { rider: true, horse: raptor, legs: legs, hipsT: hips.position.toArray(), hipsQ: hips.quaternion.toArray() });
+        return null;   // the library animates the rider's top half (no clips of its own)
+    }
+    /* which raptor clip goes under a slot; a loop is fitted in whole cycles, a one-shot plays once */
+    function _rdGroup(slot) {
+        if (/^walk|^hq(Swim|Climb)$/.test(slot)) return 'Trot';
+        if (/^run|^hq(Push|SkatePush)$/.test(slot)) return 'Gallop';
+        if (/^death/.test(slot)) return 'Death';
+        if (/^hit|^fall|^hqFall|^block/.test(slot)) return 'Hit';
+        if (/^attack|^cast(Melee|Punch|Claw|Jab|Chop|Dash|Tackle|Stab|Slash|Kick|Sweep|Roundhouse)/.test(slot)) return 'Bite';
+        if (/^cast(AOE|Slam|Smash|Leap|Ultimate|Skyward|Roar|Rise|Rally|Call)/.test(slot)) return 'Roar';
+        return 'Idle';
+    }
+    function _cenGroupOf(cen, slot) { return cen && cen.rider ? _rdGroup(slot) : _cenGroup(slot); }
+    /* a one-shot raptor clip under a rider's clip: at its own pace and held on its last key (squeezed only when longer) */
+    function _rdOnceTracks(h, dur) {
+        var sc = h.dur > dur ? dur / h.dur : 1;
+        return h.tracks.map(function (t) {
+            var T = t.times, V = t.values, sz = t.getValueSize(), nt = [], nv = [];
+            for (var i = 0; i < T.length; i++) { nt.push(T[i] * sc); for (var j = 0; j < sz; j++) nv.push(V[i * sz + j]); }
+            if (nt.length && nt[nt.length - 1] < dur - 1e-4) { nt.push(dur); for (var k = 0; k < sz; k++) nv.push(V[(T.length - 1) * sz + k]); }
+            var Ctor = t.constructor;
+            return new Ctor(t.name, nt, nv);
+        });
+    }
     /* which part of the horse goes under a slot */
     function _cenGroup(slot) {
         if (/^idle|^hq(Ride|Sit|Drive|Aim|Getup|SwimIdle|ClimbIdle)$/.test(slot)) return 'Idle';
@@ -20679,9 +20723,16 @@ const ThreeRenderer = (function () {
     }
     /* _libBakeClips: the rider's baked tracks + the horse under them */
     function _cenMerge(cen, slot, tracks, dur) {
-        var out = tracks.filter(function (t) { return t.name !== 'Hips.position' && t.name !== 'Hips.quaternion'; });
+        var legs = {};
+        if (cen.rider) cen.legs.forEach(function (L) { legs[L.name + '.quaternion'] = 1; legs[L.name + '.position'] = 1; });
+        var out = tracks.filter(function (t) { return t.name !== 'Hips.position' && t.name !== 'Hips.quaternion' && !legs[t.name]; });
         out.push(new THREE.VectorKeyframeTrack('Hips.position', [0, dur], cen.hipsT.concat(cen.hipsT)));
         out.push(new THREE.QuaternionKeyframeTrack('Hips.quaternion', [0, dur], cen.hipsQ.concat(cen.hipsQ)));
+        if (cen.rider) {   // 🦖 THE RIDER'S ARMS: the legs held at the seat, the raptor's clip under the top half
+            cen.legs.forEach(function (L) { out.push(new THREE.QuaternionKeyframeTrack(L.name + '.quaternion', [0, dur], L.q.concat(L.q))); });
+            var rg = _rdGroup(slot), rh = cen.horse[rg] || cen.horse.Idle;
+            return out.concat(/^(Idle|Trot|Gallop)$/.test(rg) && cen.horse[rg] ? _cenLoopTracks(rh, dur) : _rdOnceTracks(rh, dur));
+        }
         var g = _cenGroup(slot), h = cen.horse[g];
         if (g === 'Idle' && slot !== 'idle' && /^idle/.test(slot) && cen.horse.Idle_2) h = cen.horse.Idle_2;   // the second idle: the horse's own second one
         if (h) return out.concat(_cenLoopTracks(h, dur));
@@ -25331,7 +25382,7 @@ const ThreeRenderer = (function () {
         seraphBody: function (root, anims, deps) { return _sfBuild(root, deps || []); },
         /* 🦖🦣 HYPERBOLEA'S BEASTS (2026-11-30): skinned files that carry their OWN clips (bake-rider.py, bake-mammoth.py); the
            builder only names which clip plays in which slot (_hbFileClips) */
-        riderMount: function (root, anims) { return _hbFileClips(anims, HB_RIDER_SLOTS); },
+        riderMount: function (root, anims) { return _rdBuild(root, anims); },   // 🦖 THE RIDER'S ARMS: the library on the top half, the raptor's clips under it
         mammothBody: function (root, anims) { return _hbFileClips(anims, HB_MAMMOTH_SLOTS); }
     };
     _PROC_RIGS.seraphBody.deps = [SF_WING_URL, SF_TONGS_URL];
@@ -26459,7 +26510,7 @@ const ThreeRenderer = (function () {
                 + (turnDeg ? ':y' + turnDeg : '') + thenList.map(function (tn) { return '+' + (tn.lib == null ? libIdx : tn.lib) + ':' + tn.clip + (tn.trim ? ':t' + tn.trim[0] + '-' + tn.trim[1] : ''); }).join('');
             var ballRef = (ref && typeof ref === 'object' && ref.ball) || null;   // THE DRIBBLE
             if (ballRef) key += ':ball' + (ballRef.hold || '') + (ballRef.beats || 1) + '@' + (ballRef.top || 0);
-            if (cen) key += '|cen:' + _cenGroup(slot) + (/^idle./.test(slot) ? '2' : '');   // 🐎 the horse's part is the slot's
+            if (cen) key += '|cen:' + _cenGroupOf(cen, slot) + (/^idle./.test(slot) ? '2' : '');   // 🐎 the horse's part is the slot's
             var supSide = _LIB_SUPPORT_HAND[clipName] || null;   // THE SUPPORT HAND (a two-handed clip's off hand re-reaches the gun hand)
             if (bakedByClip[key]) { out[slot] = bakedByClip[key]; return; }
             var ctx = libCtx(libIdx);
