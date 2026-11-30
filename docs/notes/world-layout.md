@@ -564,6 +564,8 @@ own late-game door, not a stop).
   `ctx.stationKiosk` hands it to the tool) on two yard squares, its mouth to the north or the south only, with a `stairway` door in its mouth
   (`metro_hero`, `metro_bayside`, `metro_industrial`, `metro_sports`). Hero Plaza's is its own west kiosk, opened (its east one stays shut). To add
   a station: a row in `STATIONS` + a row in `DOOR_HQ.subway.stations`; `STATIONS_DUMP=1 node bake-disaster-city.js --dry-run` prints a plot's squares.
+- **THE STAIRS ARE REAL (11-30):** every stair head stands over a well cut in the ground with a flight in it; you walk down the steps and the
+  platform comes in near the foot. Hero Plaza's east kiosk is open too (`metro_hero_east`). Notes: areas-complexes.md "THE SUBWAY STAIRS ARE REAL".
 - DOOR HQ's platform (THE SUBWAY) wears two fixed boards (`station_text`).
 - Seen on screen: the four new kiosks (Hero Plaza, Bayside, Industrial, Sports + Culture), THE LINE at both platforms, the name board reading HERO
   PLAZA after the station was filed on a card (and the stair then set to `metro_hero`), DOOR HQ's boards. An arrival stands 0.9 m out of the

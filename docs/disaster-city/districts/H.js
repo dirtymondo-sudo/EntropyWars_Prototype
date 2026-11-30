@@ -1022,9 +1022,17 @@ function star(a, y, R, h, key, tint) { const r = R * 0.42, P = (ang, d) => [Math
     a.P.push({ s: 'poly', p: [0, y, 0], pts: [0, 1, 2, 3, 4].map(k => P(-54 + 72 * k, r)), h, key, tint });
     for (let k = 0; k < 5; k++) { const t = -90 + 72 * k; a.P.push({ s: 'poly', p: [0, y, 0], pts: [P(t, R), P(t + 36, r), P(t - 36, r)], h, key, tint }); } }
 /* THE STREET STAIR's KIOSK (11-16; a function since 2026-11-18): `open` = a working station's (no gate, the board reads SUBWAY) */
-const KIOSK = open => { const a = sheet(), GG = 0x2f6a4a, GD = 0x1f4a34, ST = 0xcfc8b8, GLB = 0x16a052, GLS = 0x9ab8a8;
-        a.box(0, 0, 0, 3.0, 0.05, 6.6, null, 0x0a0a0c);
-        [0xb4ae9e, 0x8f8a7c, 0x6a665c, 0x48453f, 0x2a2826, 0x171615].forEach((t, k) => a.box(0, 0.05, 3.1 - k * 0.34, 2.9, 0.02, 0.32, TILE, t));   // the first steps, darker as they go down
+/* THE STAIR IS REAL (2026-11-30, mondo: "all the stairs that lead down to the subway, i cant actuall walk down them ... There should not be stairs
+   leading down to the metro if i cant actually physically walk down them"): an OPEN kiosk stands over a WELL the tool cuts in the ground under it
+   (bake-disaster-city.js STATIONS, stationWell: a real flight `well` m down, walked), so it lays no black slab and no painted steps: it lines the
+   well's three walls in cream tile under a green band, and hangs a dark doorway on the end wall where the well is deep enough for one. */
+const KIOSK = (open, well) => { const a = sheet(), GG = 0x2f6a4a, GD = 0x1f4a34, ST = 0xcfc8b8, GLB = 0x16a052, GLS = 0x9ab8a8, WD = open ? (well || 3.5) : 0;
+        if (!open) { a.box(0, 0, 0, 3.0, 0.05, 6.6, null, 0x0a0a0c);
+            [0xb4ae9e, 0x8f8a7c, 0x6a665c, 0x48453f, 0x2a2826, 0x171615].forEach((t, k) => a.box(0, 0.05, 3.1 - k * 0.34, 2.9, 0.02, 0.32, TILE, t)); }   // (a shut kiosk: the first steps painted, darker as they go down)
+        else { for (const e of [-1, 1]) { a.box(e * 1.565, -WD - 0.3, 0, 0.37, WD + 0.27, 6.96, TILE, 0xf2ecdc, { glow: 0.22, uv: 1.75 }); a.box(e * 1.37, -0.42, 0, 0.03, 0.3, 6.96, METAL, GG, { glow: 0.12 });   /* (0.37 m thick: the ground's own side leans in a little near the foot) */ }   // the well's side walls: cream tile, a green band under the kerb
+            /* the well's END is a block 0.9 m thick: the ground's own face there leans in over one lattice step (0.875 m), so the tiled end wall stands in front of it */
+            a.box(0, -WD - 0.3, -3.05, 3.4, WD + 0.27, 0.9, TILE, 0xf2ecdc, { glow: 0.22, uv: 1.75 }); a.box(0, -0.03, -3.05, 3.4, 0.05, 0.9, MARBLE, ST); a.box(0, -0.42, -2.585, 3.4, 0.3, 0.03, METAL, GG, { glow: 0.12 });
+            if (WD >= 2.6) { a.box(0, -WD, -2.58, 2.3, 2.3, 0.04, null, 0x06070a); a.box(0, -WD + 2.3, -2.57, 2.6, 0.16, 0.06, METAL, GD); for (const e of [-1, 1]) a.box(e * 1.23, -WD, -2.57, 0.16, 2.3, 0.06, METAL, GD); } }   // the way on under the street: a dark doorway in an iron frame
         for (const e of [-1, 1]) a.box(e * 1.6, 0, 0, 0.3, 0.3, 6.9, MARBLE, ST); a.box(0, 0, -3.3, 3.5, 0.3, 0.3, MARBLE, ST);                      // a stone kerb round three sides
         for (const e of [-1, 1]) { for (const z of [-3.3, -1.2, 0.9]) a.box(e * 1.6, 0.3, z, 0.14, 2.4, 0.14, METAL, GG);                              // the kiosk: posts, an iron dado, glass
             a.box(e * 1.6, 0.3, -1.2, 0.06, 0.9, 4.2, METAL, GD); a.box(e * 1.6, 1.2, -1.2, 0.05, 1.5, 4.2, G_SQ, GLS);
@@ -1052,7 +1060,9 @@ const NYC_OPEN = [
     /* THE SUBWAY (2026-11-18, the door audit): the WEST kiosk is a real station now (HERO PLAZA: data.js DOOR_HQ.subway). It is built OPEN (no gate, no
        CLOSED card, its board reads SUBWAY), it blocks nothing, and the tool stands the stair's door in its mouth (bake-disaster-city.js STATIONS).
        The east one stays shut. `KIOSK(open)` is the one kiosk; the tool builds the same open kiosk at the other stations (ctx.stationKiosk). */
-    ...[[1.75, 14, 0, 0, 0], [40.25, 28, 180, 0, 7]].map((q, i) => ({ id: 'subway' + i, x: q[0], z: q[1], rot: q[2], wallStoreys: 1, walls: i === 0 ? [] : [[0, 0, 3.5, 7]], clear: [1.75, 3.5, q[3], q[4]], parts() { return KIOSK(i === 0); } })),
+    /* BOTH ARE STATIONS (2026-11-30): the east kiosk was a shut gate over painted steps, a stair to nowhere. It is Hero Plaza's second way down now
+       (bake-disaster-city.js STATIONS `hero_east`): open, no block, the same well under it. */
+    ...[[1.75, 14, 0, 0, 0], [40.25, 28, 180, 0, 7]].map((q, i) => ({ id: 'subway' + i, x: q[0], z: q[1], rot: q[2], wallStoreys: 1, walls: [], clear: [1.75, 3.5, q[3], q[4]], parts() { return KIOSK(true, 3.5); } })),
     /* (the green sidewalk shed over the north pavement is OUT, 11-16: it stood alone in front of an open lot and a stair, against no building) */
 ];
 OPEN.push(...NYC_OPEN);
@@ -1178,7 +1188,7 @@ function build(ctx) {
            rows, its urban sheets) go from two or three storeys to five to seven, so the side streets get walls. Every other building here is a
            named one with its own roof. */
         for (const [id, st] of [['dc:in66', 5], ['dc:in79', 7], ['dc:in80', 6]]) { const r = features.find(f => f.id === id); if (r && r.k === 'texbuilding') r.storeys = st; else console.warn('H: no infill row', id); }
-        ctx.stationKiosk = () => LIFT(R3(dress(KIOSK(true), DET_OPEN.subway, null)));   // THE SUBWAY (2026-11-18): the open kiosk, for the tool's other stations
+        ctx.stationKiosk = well => LIFT(R3(dress(KIOSK(true, well), DET_OPEN.subway, null)));   // THE SUBWAY (2026-11-18): the open kiosk, for the tool's other stations
         (M.OPEN || []).forEach(o => {
             features.push({ k: 'arch', id: 'arch:' + M.district + ':' + o.id, x: o.x, z: o.z, rot: o.rot || 0, parts: LIFT(R3(dress(o.parts(), DET_OPEN[o.id.replace(/\d+$/, '')], null))) }); nArch++;
             (o.walls || []).forEach((q, n) => features.push({ k: 'texbuilding', id: 'dc:' + M.district + ':' + o.id + '-w' + n, x: r3(o.x + q[0]), z: r3(o.z + q[1]), w: q[2], d: q[3], rot: 0, storeys: o.wallStoreys || 3, seed: 1, skin: false }));
