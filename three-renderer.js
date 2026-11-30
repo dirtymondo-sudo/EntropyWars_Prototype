@@ -18646,6 +18646,7 @@ const ThreeRenderer = (function () {
         _heldOne(g.held || {}, at.held, 'RightHand', 'ewGearHeld');
         if (g.held2) _heldOne(g.held2, at.held2, 'LeftHand', 'ewGearHeld2');
         if (g.demi && _demiBuild(root, g, at, got, { bone: bone, chest: chest, head: head, H: H, box: box, cp: cp, hp: hp })) made = true;   // THE DEMIURGE
+        if (g.gn && _gnBuild(root, g, { bone: bone, chest: chest, head: head, H: H, box: box, cp: cp, hp: hp })) made = true;   // THE GNOSTICS (Sophia, the Archon): parts made in code
         if (made) root.userData.ewGear = true;
     }
     /* THE DRIBBLE: the ball goes where the marker says (its keys ride the dribble clips, _libBallTrack). Worked in the body's own
@@ -19248,6 +19249,398 @@ const ThreeRenderer = (function () {
         var ue = _getUnitEntry(uid), r = ue && ue._ew_sway;
         if (!_dmState || !r || !r.userData || !r.userData.ewDemi || !_DM_ACTS[name]) return false;
         var st = _dmState.get(r); if (!st) { st = {}; _dmState.set(r, st); }
+        st.act = name; st.t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); st.ms = ms > 0 ? ms : 1500;
+        return true;
+    }
+    /* ══ THE GNOSTICS: SOPHIA + THE ARCHON (2026-11-30, mondo's concepts round of 11-29: "individually animated parts"; the halos,
+       chains and keys were left off the Meshy bodies on purpose). Two races, two forms each (the Demiurge's pattern): library-animated
+       Meshy bodies wearing THE UNIT GEAR with parts of their own, `gear.gn: { form }`, every part MADE IN CODE here (no file):
+         · SOPHIA RADIANT ('radiant'): three gold halo rings behind the head, each its own node (they turn and tip on their own,
+           beads and a brow star on them), and a soft disc of light behind them;
+         · SOPHIA FALLEN ('fallen'): the broken halo (a gapped ring tipped over her head that wobbles like a spun coin, its lost
+           piece drifting beside the gap) and two wings of light (three fans of feather blades a side, on hinges);
+         · THE WARDEN ('warden'): the halo of seven spheres turning behind the lion's head (the seven metals), a broken chain on
+           each wrist (three jointed runs of links that HANG: a small pendulum each frame, so they swing off the arms' own moves)
+           and the ring of keys on his belt;
+         · THE JAILER ('jailer'): two thin rings of spheres (3 + 4) turning against each other behind the hood, a short chain on
+           each cuff.
+       A cast poses the parts through an ACT (_GN_ACTS: channels eased over the act's length). The board gives every cast the plain
+       act of its slot (_gnSlot); their own spells name theirs on the windup beat (three-vfx-effects.js _GN_SPELL_ACTS ->
+       ThreeRenderer.gnAct), which online.js relays like every fire(), so the guest sees the same. Looks only; nothing is state.
+       The parts hang on the cached root once (every clone copies them, sharing geometry + material: made once, never per unit);
+       a clone's nodes are found once (_gnInit, in THE SWAY's state) and only turned / moved / scaled after that. Their meshes
+       carry userData.ewGear (the fit box measures the body alone). Off: window.EW_NO_GN_PARTS = true (before the model loads). */
+    var _gnShared = {};
+    function _gnOnce(k, make) { var v = _gnShared[k]; if (!v) { v = _gnShared[k] = make(); v._ew_shared = true; } return v; }
+    function _gnTex(k, w, h, draw) {
+        return _gnOnce('t:' + k, function () {
+            var c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+            var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping;
+            try { _ewTexSetSRGB(t, true); } catch (e) {}
+            return t;
+        });
+    }
+    function _gnRnd(seed) { var s = seed >>> 0; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+    function _gnMetalTex(k, base, hi, lo, seed) {
+        /* a worked metal strip: a bright ridge down the middle of the tube, engraved ticks along it, pits and wear */
+        return _gnTex(k, 64, 32, function (g, w, h) {
+            var gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, lo); gr.addColorStop(0.42, base); gr.addColorStop(0.55, hi); gr.addColorStop(0.7, base); gr.addColorStop(1, lo);
+            g.fillStyle = gr; g.fillRect(0, 0, w, h);
+            var R = _gnRnd(seed);
+            for (var i = 0; i < 90; i++) { g.fillStyle = R() < 0.5 ? 'rgba(0,0,0,0.16)' : 'rgba(255,255,255,0.12)'; g.fillRect(R() * w, R() * h, 1 + R() * 5, 1); }
+            g.fillStyle = 'rgba(0,0,0,0.38)'; for (var x = 0; x < w; x += 16) { g.fillRect(x, h * 0.3, 1, h * 0.4); g.fillRect(x + 8, h * 0.42, 1, h * 0.16); }
+        });
+    }
+    function _gnMat(k) {
+        return _gnOnce('m:' + k, function () {
+            var m;
+            if (k === 'gold') m = new THREE.MeshStandardMaterial({ map: _gnMetalTex('gold', '#e2b04a', '#fff0b8', '#8a5a18', 11), color: 0xffffff, metalness: 0.35, roughness: 0.42, emissive: 0x6a4a12 });
+            else if (k === 'paleGold') m = new THREE.MeshStandardMaterial({ map: _gnMetalTex('gold', '#e2b04a', '#fff0b8', '#8a5a18', 11), color: 0xfff2d0, metalness: 0.3, roughness: 0.35, emissive: 0xa88638 });
+            else if (k === 'tarnish') m = new THREE.MeshStandardMaterial({ map: _gnMetalTex('tarnish', '#b08a3a', '#e8cf86', '#4a3414', 23), color: 0xffffff, metalness: 0.35, roughness: 0.55, emissive: 0x2e2008 });
+            else if (k === 'iron') m = new THREE.MeshStandardMaterial({ map: _gnMetalTex('iron', '#5a5a60', '#a8a8b0', '#232327', 37), color: 0xffffff, metalness: 0.4, roughness: 0.6, emissive: 0x101012 });
+            else if (k === 'sphere') m = new THREE.MeshStandardMaterial({ map: _gnTex('sphere', 64, 32, function (g, w, h) {
+                    g.fillStyle = '#8c8c92'; g.fillRect(0, 0, w, h);
+                    var R = _gnRnd(51);
+                    for (var i = 0; i < 26; i++) { g.fillStyle = 'rgba(' + (R() < 0.5 ? '255,255,255' : '0,0,0') + ',' + (0.08 + R() * 0.14).toFixed(2) + ')'; g.fillRect(0, R() * h, w, 1 + R() * 3); }
+                    g.fillStyle = 'rgba(255,255,255,0.5)'; g.fillRect(0, h * 0.47, w, 2);
+                    for (var j = 0; j < 30; j++) { g.fillStyle = 'rgba(0,0,0,0.3)'; g.beginPath(); g.arc(R() * w, R() * h, 0.6 + R() * 1.6, 0, 6.3); g.fill(); }
+                }), vertexColors: true, metalness: 0.4, roughness: 0.38, emissive: 0x0a0a0e });
+            else if (k === 'feather') m = new THREE.MeshBasicMaterial({ map: _gnTex('feather', 32, 128, function (g, w, h) {
+                    var im = g.createImageData(w, h), d = im.data, R = _gnRnd(77);
+                    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+                        var v = 1 - y / (h - 1), u = (x + 0.5) / w - 0.5, a = Math.exp(-Math.pow(u / 0.26, 2)) * Math.pow(1 - v, 0.55) * (0.55 + 0.45 * Math.min(1, v * 8));
+                        var rib = 0.75 + 0.25 * Math.sin((v * 46 + Math.abs(u) * 30)), core = Math.exp(-Math.pow(u / 0.05, 2));
+                        var sp = R() < 0.012 ? 1 : 0, i = (y * w + x) * 4;
+                        d[i] = 205 + 50 * core; d[i + 1] = 180 + 75 * core; d[i + 2] = 255; d[i + 3] = Math.min(255, 255 * (a * rib * 0.82 + core * 0.5 * (1 - v) + sp * 0.5 * a));
+                    }
+                    g.putImageData(im, 0, 0);
+                }), color: 0xffffff, transparent: true, opacity: 0.86, depthWrite: false, side: THREE.DoubleSide });
+            else m = new THREE.MeshBasicMaterial({ map: _gnTex('glow', 64, 64, function (g, w, h) {
+                    var gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(255,246,214,0.9)'); gr.addColorStop(0.35, 'rgba(255,226,150,0.42)'); gr.addColorStop(1, 'rgba(255,210,120,0)');
+                    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+                }), color: 0xffffff, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+            return m;
+        });
+    }
+    /* [geometry, Matrix4 | null, [r, g, b] | null] rows -> ONE plain geometry (position, normal, uv, colour); the rows' own are freed */
+    function _gnMerge(rows) {
+        var P = [], N = [], U = [], C = [];
+        rows.forEach(function (r) {
+            var g = r[0].index ? r[0].toNonIndexed() : r[0].clone(); if (g !== r[0]) r[0].dispose();
+            if (r[1]) g.applyMatrix4(r[1]);
+            var p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv, col = r[2] || [1, 1, 1];
+            for (var i = 0; i < p.count; i++) {
+                P.push(p.getX(i), p.getY(i), p.getZ(i)); N.push(n ? n.getX(i) : 0, n ? n.getY(i) : 0, n ? n.getZ(i) : 1);
+                U.push(u ? u.getX(i) : 0, u ? u.getY(i) : 0); C.push(col[0], col[1], col[2]);
+            }
+            g.dispose();
+        });
+        var out = new THREE.BufferGeometry();
+        out.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+        out.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); out.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+        out.computeBoundingBox(); out.computeBoundingSphere();
+        return out;
+    }
+    function _gnM4(px, py, pz, rx, ry, rz, sx, sy, sz) {
+        var m = new THREE.Matrix4();
+        m.compose(new THREE.Vector3(px || 0, py || 0, pz || 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx || 0, ry || 0, rz || 0)), new THREE.Vector3(sx == null ? 1 : sx, sy == null ? (sx == null ? 1 : sx) : sy, sz == null ? (sx == null ? 1 : sx) : sz));
+        return m;
+    }
+    function _gnRepeatU(geo, n) { var u = geo.attributes.uv; for (var i = 0; i < u.count; i++) u.setX(i, u.getX(i) * n); return geo; }
+    function _gnMesh(geo, mat, name) {
+        var m = new THREE.Mesh(geo, mat); m.name = name || ''; m.userData.ewGear = true; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false;
+        return m;
+    }
+    /* all sizes below are parts of the body's height (the holders are scaled by H) */
+    function _gnRingGeo(key, r, tube, beads, arc) {
+        return _gnOnce('g:' + key, function () {
+            var rows = [[_gnRepeatU(new THREE.TorusGeometry(r, tube, 6, 44, arc || Math.PI * 2), Math.max(4, Math.round(r * 110))), null, null]];
+            (beads || []).forEach(function (b) {   // [angle, size, star?]
+                var a = b[0], s = b[1];
+                rows.push([new THREE.OctahedronGeometry(1, 0), _gnM4(Math.cos(a) * r, Math.sin(a) * r, 0, 0, 0, a - Math.PI / 2, b[2] ? s * 0.55 : s, b[2] ? s * 2.3 : s, b[2] ? s * 0.4 : s), null]);
+                if (b[2]) rows.push([new THREE.OctahedronGeometry(1, 0), _gnM4(Math.cos(a) * r, Math.sin(a) * r, 0, 0, 0, a, s * 0.5, s * 1.5, s * 0.36), null]);
+            });
+            return _gnMerge(rows);
+        });
+    }
+    var _GN_METALS = [[0.34, 0.36, 0.44], [0.62, 0.66, 0.72], [0.62, 0.3, 0.22], [0.9, 0.72, 0.3], [0.78, 0.46, 0.28], [0.74, 0.8, 0.84], [0.92, 0.93, 0.96]];   // lead, tin, iron, gold, copper, quicksilver, silver: the seven
+    function _gnOrbGeo(key, r, n, sr, m0, dark) {
+        /* a thin ring with n spheres riding it, each in one of the seven metals (m0 = the first one's index) */
+        return _gnOnce('g:' + key, function () {
+            var rows = [[new THREE.TorusGeometry(r, 0.0022, 5, 48), null, [0.2, 0.19, 0.2]]];
+            for (var i = 0; i < n; i++) {
+                var a = Math.PI / 2 + i / n * Math.PI * 2, mc = _GN_METALS[(m0 + i) % 7], k = dark || 0.5;
+                rows.push([new THREE.SphereGeometry(sr, 12, 9), _gnM4(Math.cos(a) * r, Math.sin(a) * r, 0, 0.4, i * 1.3, 0), [mc[0] * k, mc[1] * k, mc[2] * k]]);
+            }
+            return _gnMerge(rows);
+        });
+    }
+    function _gnLinksGeo(key, n, pitch, lr, lt, hook) {
+        /* a run of n oval links down -Y from the origin, every other one turned a quarter; `hook` ends it in a broken, open link */
+        return _gnOnce('g:' + key, function () {
+            var rows = [];
+            for (var i = 0; i < n; i++) {
+                var last = hook && i === n - 1;
+                rows.push([_gnRepeatU(new THREE.TorusGeometry(lr, lt, 5, 12, last ? Math.PI * 1.45 : Math.PI * 2), 3), _gnM4(0, -(i + 0.5) * pitch, 0, 0, (i % 2) * Math.PI / 2, last ? -0.6 : 0, 1, 1.45, 1), null]);
+            }
+            return _gnMerge(rows);
+        });
+    }
+    function _gnKeysGeo() {
+        return _gnOnce('g:keys', function () {
+            var rows = [[_gnRepeatU(new THREE.TorusGeometry(0.02, 0.0028, 5, 18), 6), _gnM4(0, -0.02, 0, 0, Math.PI / 2, 0), null]];
+            [[-0.5, 0.062, 0.012], [0.05, 0.075, -0.004], [0.55, 0.055, 0.01], [0.22, 0.048, -0.014]].forEach(function (k, i) {
+                var a = k[0], L = k[1], z = k[2], c = Math.cos(a), s = Math.sin(a), ox = s * 0.006, oy = -0.04;
+                var at = function (d, sx, sy, sz, off) { return _gnM4(ox + s * d + (off || 0) * c, oy - c * d + (off || 0) * s, z, 0, 0, a, sx, sy, sz); };
+                rows.push([_gnRepeatU(new THREE.TorusGeometry(0.0085, 0.0024, 5, 10), 2), at(0.008, 1, 1, 1), null]);           // the bow
+                rows.push([new THREE.CylinderGeometry(0.0022, 0.0022, L, 5), at(0.016 + L / 2, 1, 1, 1), null]);                  // the shaft
+                rows.push([new THREE.BoxGeometry(0.01, 0.007, 0.0022), at(0.016 + L - 0.006, 1, 1, 1, 0.006), null]);              // the bit
+                if (i % 2 === 0) rows.push([new THREE.BoxGeometry(0.007, 0.005, 0.0022), at(0.016 + L - 0.017, 1, 1, 1, 0.0045), null]);
+            });
+            return _gnMerge(rows);
+        });
+    }
+    function _gnFanGeo(key, blades) {
+        /* feather blades of light fanned in the XY plane from the origin: [angle from +X, length, width] each */
+        return _gnOnce('g:' + key, function () {
+            var rows = [];
+            blades.forEach(function (b, bi) {
+                var g = new THREE.PlaneGeometry(b[2], b[1], 1, 5); g.translate(0, b[1] / 2, 0);
+                var p = g.attributes.position;
+                for (var i = 0; i < p.count; i++) { var v = p.getY(i) / b[1]; p.setX(i, p.getX(i) * (1 - 0.7 * v * v)); p.setZ(i, -0.05 * b[1] * v * v + bi * 0.002); }
+                g.computeVertexNormals();
+                rows.push([g, _gnM4(Math.cos(b[0]) * 0.015, Math.sin(b[0]) * 0.015, 0, 0, 0, b[0] - Math.PI / 2), null]);
+            });
+            return _gnMerge(rows);
+        });
+    }
+    function _gnChain(name, segs, key, n, pitch, lr, lt, mat) {
+        /* the chain's root (turned to hang each frame) > its jointed runs, each `n` links long; the last ends in the broken link */
+        var root = new THREE.Group(); root.name = name; root.userData.ewLen = segs * n * pitch;
+        var par = root;
+        for (var i = 0; i < segs; i++) {
+            var sg = new THREE.Group(); sg.name = 'gnSeg' + i; sg.position.y = i ? -n * pitch : 0;
+            sg.add(_gnMesh(_gnLinksGeo(key + (i === segs - 1 ? 'h' : ''), n, pitch, lr, lt, i === segs - 1), mat, ''));
+            par.add(sg); par = sg;
+        }
+        return root;
+    }
+    function _gnBuild(root, g, C) {
+        if (typeof window !== 'undefined' && window.EW_NO_GN_PARTS) return false;
+        var f = g.gn && g.gn.form, H = C.H, bone = C.bone, made = false;
+        if (!f) return false;
+        var he = bone('head_end'), hc = C.hp.clone(); if (he) hc.lerp(he.getWorldPosition(new THREE.Vector3()), 0.5);
+        var holder = function (name) { var G = new THREE.Group(); G.name = name; G.scale.setScalar(H); return G; };
+        var wristChains = function (segs, n, mat) {
+            [['L', 'LeftHand', 'LeftForeArm'], ['R', 'RightHand', 'RightForeArm']].forEach(function (sd) {
+                var hand = bone(sd[1]), fore = bone(sd[2]); if (!hand) return;
+                var wp = hand.getWorldPosition(new THREE.Vector3());
+                if (fore) wp.lerp(fore.getWorldPosition(new THREE.Vector3()), 0.12);   // the shackle sits a little up the wrist
+                var hd = holder('gnChainHold' + sd[0]);
+                hd.add(_gnChain('gnChain' + sd[0], segs, 'links' + n, n, 0.0185, 0.0085, 0.0026, mat));
+                _gearHang(fore || hand, new THREE.Vector3(wp.x, wp.y - 0.012 * H, wp.z), hd, 'gnChainMount' + sd[0]);
+                made = true;
+            });
+        };
+        if (f === 'radiant') {
+            var halo = holder('gnHalo');
+            [[0.098, 0.0030, [[0.6, 0.0052], [2.2, 0.0052], [3.75, 0.0052], [5.3, 0.0052]]],
+             [0.126, 0.0034, [[1.05, 0.0062], [4.2, 0.0062]]],
+             [0.156, 0.0038, [[Math.PI / 2, 0.011, 1]]]].forEach(function (rd, i) {
+                var ring = new THREE.Group(); ring.name = 'gnRing' + i;
+                ring.add(_gnMesh(_gnRingGeo('rad' + i, rd[0], rd[1], rd[2]), _gnMat(i === 2 ? 'paleGold' : 'gold'), ''));
+                halo.add(ring);
+            });
+            var glow = _gnMesh(_gnOnce('g:disc', function () { return new THREE.PlaneGeometry(1, 1); }), _gnMat('glow'), 'gnGlow');
+            glow.position.z = -0.012; glow.scale.setScalar(0.3); glow.renderOrder = 2; halo.add(glow);
+            _gearHang(C.head, new THREE.Vector3(hc.x, hc.y + 0.03 * H, hc.z - 0.07 * H), halo, 'gnHaloMount'); made = true;
+        } else if (f === 'fallen') {
+            var bh = holder('gnHalo');
+            var tip = new THREE.Group(); tip.name = 'gnTip';   // the ring lies flat in here (its axis up), the tip turns round
+            var r0 = new THREE.Group(); r0.name = 'gnRing0'; r0.rotation.x = -Math.PI / 2;
+            r0.add(_gnMesh(_gnRingGeo('brk', 0.105, 0.0042, [[0.0, 0.006], [5.25, 0.006]], 5.25), _gnMat('tarnish'), ''));
+            var r1 = new THREE.Group(); r1.name = 'gnRing1'; r1.rotation.x = -Math.PI / 2;
+            var frag = _gnMesh(_gnRingGeo('brkf', 0.105, 0.0042, [[0.0, 0.005], [0.62, 0.005]], 0.62), _gnMat('tarnish'), '');
+            frag.rotation.z = 5.45; r1.add(frag);
+            tip.add(r0); tip.add(r1); bh.add(tip);
+            _gearHang(C.head, new THREE.Vector3(hc.x, C.box.max.y + 0.012 * H, hc.z - 0.005 * H), bh, 'gnHaloMount');
+            var fans = [[[1.08, 0.62, 0.06], [0.84, 0.66, 0.062], [0.62, 0.6, 0.06]],
+                        [[0.38, 0.54, 0.058], [0.14, 0.48, 0.056], [-0.1, 0.43, 0.054]],
+                        [[-0.38, 0.4, 0.052], [-0.66, 0.34, 0.05], [-0.94, 0.28, 0.046]]];
+            [['L', 1], ['R', -1]].forEach(function (sd) {
+                var hd = holder('gnWingHold' + sd[0]);
+                var hinge = new THREE.Group(); hinge.name = 'gnWing' + sd[0];
+                var inner = new THREE.Group(); inner.name = 'gnWingIn'; inner.scale.x = sd[1];
+                fans.forEach(function (bl, fi) { var fg = new THREE.Group(); fg.name = 'gnFan' + fi; var fm = _gnMesh(_gnFanGeo('fan' + fi, bl), _gnMat('feather'), ''); fm.renderOrder = 3; fg.add(fm); inner.add(fg); });
+                hinge.add(inner); hd.add(hinge);
+                _gearHang(C.chest, new THREE.Vector3(C.cp.x + sd[1] * 0.028 * H, C.cp.y + 0.05 * H, C.cp.z - 0.075 * H), hd, 'gnWingMount' + sd[0]);
+            });
+            made = true;
+        } else if (f === 'warden' || f === 'jailer') {
+            var orb = holder('gnOrbit');
+            if (f === 'warden') {
+                var oa = new THREE.Group(); oa.name = 'gnOrbA'; oa.add(_gnMesh(_gnOrbGeo('orb7', 0.172, 7, 0.0165, 0, 0.42), _gnMat('sphere'), '')); orb.add(oa);
+                _gearHang(C.head, new THREE.Vector3(hc.x, hc.y + 0.012 * H, hc.z - 0.1 * H), orb, 'gnOrbitMount');
+                wristChains(3, 4, _gnMat('iron'));
+                var hips = bone('Hips');
+                if (hips) {
+                    var hp3 = hips.getWorldPosition(new THREE.Vector3()), kh = holder('gnKeysHold');
+                    var keys = new THREE.Group(); keys.name = 'gnKeys'; keys.add(_gnMesh(_gnKeysGeo(), _gnMat('tarnish'), '')); kh.add(keys);
+                    _gearHang(hips, new THREE.Vector3(hp3.x + 0.085 * H, hp3.y + 0.012 * H, hp3.z + 0.062 * H), kh, 'gnKeysMount');
+                }
+            } else {
+                var ja = new THREE.Group(); ja.name = 'gnOrbA'; ja.add(_gnMesh(_gnOrbGeo('orb3', 0.118, 3, 0.0125, 0, 0.5), _gnMat('sphere'), '')); orb.add(ja);
+                var jb = new THREE.Group(); jb.name = 'gnOrbB'; jb.add(_gnMesh(_gnOrbGeo('orb4', 0.158, 4, 0.0125, 3, 0.5), _gnMat('sphere'), '')); orb.add(jb);
+                _gearHang(C.head, new THREE.Vector3(hc.x, hc.y + 0.02 * H, hc.z - 0.085 * H), orb, 'gnOrbitMount');
+                wristChains(2, 3, _gnMat('tarnish'));
+            }
+            made = true;
+        }
+        if (made) root.userData.ewGn = f;
+        return made;
+    }
+    var _gnState = (typeof WeakMap === 'function') ? new WeakMap() : null;   // clone root -> { act, t0, ms, walk, slot }
+    function _gnInit(model) {
+        var D = { form: model.userData.ewGn, n: {}, fans: { L: [], R: [] }, ch: [], spin: 0, spin2: 0, ph: Math.random() * 6 };
+        model.traverse(function (o) {
+            var nm = o.name || '';
+            if (/^gn(Halo|Tip|Ring\d|Glow|WingL|WingR|Orbit|OrbA|OrbB|Keys)$/.test(nm)) D.n[nm] = o;
+            else if (/^gnChain[LR]$/.test(nm)) {
+                var segs = []; o.traverse(function (q) { var m = /^gnSeg(\d)$/.exec(q.name || ''); if (m) segs[+m[1]] = q; });
+                D.ch.push({ root: o, side: nm.charAt(7), segs: segs, len: o.userData.ewLen || 0.2, tip: null, prev: null, dir: null, lx: 0, lz: 0 });
+            }
+        });
+        ['L', 'R'].forEach(function (sd) { var w = D.n['gnWing' + sd]; if (w) w.traverse(function (q) { var m = /^gnFan(\d)$/.exec(q.name || ''); if (m) D.fans[sd][+m[1]] = q; }); });
+        return D;
+    }
+    /* an act fills the channels for u = 0 … 1 (all default 0):
+       spin (x the rest speed, the halo / the spheres) · wide (the halo or the orbit swells) · tilt (it tips forward, radians) ·
+       glow (the disc of light) · spread (the three rings tip apart into an armillary) · lens (they close to one ring and come
+       forward) · crown (they lie flat, rise and open wide) · wing (the wings of light open) · fold (they wrap forward) ·
+       beat · drop (the broken halo sinks and tips) · whipL / whipR (a wrist chain is thrown forward: 1 = straight out) · jangle */
+    var _GN_ACTS = {
+        cast:    function (u, c) { var b = _occBump(u, 0, 0.35, 1); c.spin = 5 * b; c.wide = 0.12 * b; c.glow = 0.8 * b; c.spread = 0.5 * b; c.wing = 0.5 * b; c.whipR = 0.2 * b; c.jangle = 0.5 * b; },
+        strike:  function (u, c) { c.whipR = _occBump(u, 0.12, 0.34, 0.8); c.whipL = 0.25 * _occBump(u, 0.2, 0.4, 0.9); c.spin = 2 * _occBump(u, 0, 0.3, 1); c.wing = 0.3 * _occBump(u, 0.1, 0.35, 1); c.jangle = _occBump(u, 0.1, 0.3, 1); },
+        spark:   function (u, c) { var b = _occBump(u, 0, 0.45, 1); c.glow = 1.3 * b; c.spread = 0.35 * b; c.spin = 3 * b; c.wide = 0.08 * b; },
+        lens:    function (u, c) { var b = _occS(u, 0, 0.3) * (1 - _occS(u, 0.72, 1)); c.lens = b; c.glow = 1.6 * _occBump(u, 0.25, 0.42, 0.85); c.spin = 9 * b; },
+        wisdom:  function (u, c) { var b = _occS(u, 0, 0.3) * (1 - _occS(u, 0.75, 1)); c.spread = 1.0 * b; c.spin = 7 * b; c.wide = 0.25 * b; c.glow = b; },
+        pleroma: function (u, c) { var b = _occS(u, 0, 0.32) * (1 - _occS(u, 0.78, 1)); c.crown = b; c.spin = 10 * b; c.glow = 2.2 * _occBump(u, 0.3, 0.55, 0.95); },
+        tears:   function (u, c) { var b = _occBump(u, 0, 0.4, 1); c.tilt = 0.5 * b; c.fold = 0.35 * b; c.drop = 0.15 * b; },
+        grief:   function (u, c) { var b = _occS(u, 0, 0.3) * (1 - _occS(u, 0.75, 1)); c.wing = 1.0 * b; c.beat = b; c.spin = 6 * b; c.tilt = -0.25 * b; },
+        kenoma:  function (u, c) { var b = _occS(u, 0, 0.3) * (1 - _occS(u, 0.8, 1)); c.fold = 0.95 * b; c.spin = -3 * b; c.tilt = 0.35 * b; },
+        fall:    function (u, c) { c.drop = _occS(u, 0.05, 0.45) * (1 - _occS(u, 0.8, 1)); c.fold = _occBump(u, 0, 0.3, 0.55); c.wing = 1.2 * _occBump(u, 0.45, 0.6, 1); c.spin = 4 * _occBump(u, 0.4, 0.6, 1); },
+        shackle: function (u, c) { c.whipR = _occBump(u, 0.15, 0.36, 0.75); c.spin = 2 * _occBump(u, 0, 0.3, 1); c.jangle = _occBump(u, 0.1, 0.3, 1); },
+        haul:    function (u, c) { c.whipR = _occS(u, 0.1, 0.3) * (1 - _occS(u, 0.72, 0.95)); c.whipL = 0.35 * _occBump(u, 0.45, 0.7, 1); c.spin = 4 * _occBump(u, 0, 0.4, 1); c.jangle = _occBump(u, 0.5, 0.75, 1); },
+        roar:    function (u, c) { var b = _occS(u, 0, 0.25) * (1 - _occS(u, 0.7, 1)); c.wide = 0.5 * b; c.spin = 11 * b; c.whipL = -0.5 * b; c.whipR = -0.5 * b; c.jangle = b; },
+        fate:    function (u, c) { var b = _occS(u, 0, 0.3) * (1 - _occS(u, 0.8, 1)); c.whipL = b; c.whipR = b; c.crown = b; c.spin = 9 * b; c.jangle = b; },
+        toll:    function (u, c) { var b = _occBump(u, 0, 0.35, 1); c.spin = 7 * b; c.wide = 0.18 * b; c.whipR = 0.15 * b; },
+        cup:     function (u, c) { var b = _occS(u, 0, 0.3) * (1 - _occS(u, 0.75, 1)); c.spin = -1.9 * b; c.tilt = 0.55 * b; c.wide = -0.12 * b; },
+        prison:  function (u, c) { var b = _occS(u, 0, 0.3) * (1 - _occS(u, 0.75, 1)); c.wide = -0.3 * b; c.spin = 5 * b; c.whipL = 0.3 * b; c.whipR = 0.3 * b; },
+        seven:   function (u, c) { var b = _occS(u, 0, 0.25) * (1 - _occS(u, 0.85, 1)); c.spin = 16 * b; c.wide = 0.7 * b; c.tilt = 0.2 * b; }
+    };
+    var _gnC = { spin: 0, wide: 0, tilt: 0, glow: 0, spread: 0, lens: 0, crown: 0, wing: 0, fold: 0, beat: 0, drop: 0, whipL: 0, whipR: 0, jangle: 0 };
+    var _gnV = null, _gnV2 = null, _gnV3 = null, _gnQ = null, _gnQ2 = null, _gnDown = null;
+    function _gnTick(S, model, dt) {
+        var D = S.gn, N = D.n, c = _gnC, k;
+        for (k in c) c[k] = 0;
+        var now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(), t = now / 1000 + D.ph;
+        var st = _gnState ? _gnState.get(model) : null, walk = !!(st && st.walk);
+        if (st && st.act) {
+            var u = (now - st.t0) / (st.ms || 1400);
+            if (u >= 1 || u < 0) st.act = null; else (_GN_ACTS[st.act] || _GN_ACTS.cast)(u, c);
+        }
+        dt = dt > 0 ? Math.min(dt, 0.05) : 0;
+        D.spin += dt * (1 + c.spin); D.spin2 += dt * (1 + Math.abs(c.spin));
+        var i, f = D.form;
+        if (f === 'radiant') {
+            var hl = N.gnHalo;
+            if (hl) {
+                /* crown: the rings lie flat over the head and open; lens: they come forward as one */
+                hl.rotation.x = -Math.PI / 2 * c.crown - c.tilt;
+                hl.position.set(0, 0.012 * Math.sin(t * 1.6) + 0.11 * c.crown, 0.06 * c.crown + 0.02 * c.lens);
+                var hs = (hl.userData.ewS || (hl.userData.ewS = hl.scale.x)); hl.scale.setScalar(hs * (1 + c.wide + 0.9 * c.crown));
+            }
+            var RR = [0.098, 0.126, 0.156], SP = [0.55, -0.4, 0.26];
+            for (i = 0; i < 3; i++) {
+                var rg = N['gnRing' + i]; if (!rg) continue;
+                var away = 1 - c.lens - c.crown * 0.7; if (away < 0) away = 0;
+                rg.rotation.set((0.1 * Math.sin(t * 0.7 + i * 2.1) + c.spread * (i - 1) * 0.95) * away, (0.13 * Math.sin(t * 0.52 + i * 1.3) + c.spread * (1.1 - i * 0.75) + (i === 1 ? c.spread * Math.sin(D.spin2 * 0.9) * 0.6 : 0)) * away, D.spin * SP[i], 'YXZ');
+                rg.scale.setScalar(1 + c.lens * (0.126 / RR[i] - 1));
+            }
+            if (N.gnGlow) N.gnGlow.scale.setScalar(0.3 + 0.03 * Math.sin(t * 2.1) + 0.22 * c.glow);
+        } else if (f === 'fallen') {
+            var bh = N.gnHalo, tp = N.gnTip;
+            if (bh) bh.position.set(0, 0.008 * Math.sin(t * 1.3) - 0.2 * c.drop, 0.03 * c.drop);
+            if (tp) tp.rotation.set(0.36 + 0.07 * Math.sin(t * 0.9) + 0.55 * c.drop + c.tilt, D.spin * 0.55, 0, 'YXZ');   // tipped, the tip going round: a spun coin
+            if (N.gnRing1) { N.gnRing1.position.set(0.012 * Math.sin(t * 1.1), 0.012 + 0.009 * Math.sin(t * 1.7 + 1), 0.01 * Math.cos(t * 0.8)); N.gnRing1.rotation.z = 0.12 * Math.sin(t * 0.6); }
+            for (i = 0; i < 2; i++) {
+                var sd = i ? 'R' : 'L', sg = i ? -1 : 1, wg = N['gnWing' + sd]; if (!wg) continue;
+                var br = Math.sin(t * 1.15 + i * 0.4), flap = c.beat * Math.sin(D.spin2 * 2.6);
+                /* swept back at rest; `fold` wraps them forward round her, `wing` opens them flat and lifts */
+                wg.rotation.set(0, sg * (0.5 - 0.42 * c.wing - 1.5 * c.fold + 0.07 * br + 0.3 * flap + (walk ? 0.12 : 0)), sg * (0.1 * c.wing + 0.04 * br + 0.16 * flap), 'YZX');
+                var fa = D.fans[sd];
+                for (var fi = 0; fi < fa.length; fi++) if (fa[fi]) fa[fi].rotation.z = (1 - fi) * (0.16 * c.wing - 0.22 * c.fold + 0.035 * Math.sin(t * 1.4 + fi * 1.7 + i)) + 0.05 * flap * (2 - fi);
+            }
+        } else {
+            var ob = N.gnOrbit;
+            if (ob) {
+                var os = (ob.userData.ewS || (ob.userData.ewS = ob.scale.x));
+                ob.scale.setScalar(os * (1 + c.wide + 0.55 * c.crown));
+                ob.rotation.x = -Math.PI / 2 * c.crown - c.tilt;
+                ob.position.set(0, 0.008 * Math.sin(t * 1.2) + 0.13 * c.crown, 0.1 * c.crown);
+            }
+            if (N.gnOrbA) N.gnOrbA.rotation.z = D.spin * (f === 'warden' ? 0.32 : 0.5);
+            if (N.gnOrbB) N.gnOrbB.rotation.z = -D.spin * 0.36;
+            if (N.gnKeys) { var kj = (walk ? 0.32 : 0.05) + 0.4 * c.jangle; N.gnKeys.rotation.set(kj * Math.sin(t * (walk ? 9 : 2.2)), 0, 0.6 * kj * Math.sin(t * (walk ? 7.3 : 1.7) + 1)); }
+        }
+        /* the chains hang: one pendulum each, in the world, so the arms' own moves swing them; a whip throws one forward */
+        if (D.ch.length) {
+            if (!_gnV) { _gnV = new THREE.Vector3(); _gnV2 = new THREE.Vector3(); _gnV3 = new THREE.Vector3(); _gnQ = new THREE.Quaternion(); _gnQ2 = new THREE.Quaternion(); _gnDown = new THREE.Vector3(0, -1, 0); }
+            for (i = 0; i < D.ch.length; i++) {
+                var ch = D.ch[i], par = ch.root.parent; if (!par) continue;
+                par.getWorldQuaternion(_gnQ);
+                var root = _gnV.setFromMatrixPosition(par.matrixWorld), L = ch.len * _gnV3.setFromMatrixScale(par.matrixWorld).y;
+                if (!(L > 0)) continue;
+                if (!ch.tip) { ch.tip = new THREE.Vector3(); ch.prev = new THREE.Vector3(); ch.dir = new THREE.Vector3(0, -1, 0); ch.tip.copy(root).y -= L; ch.prev.copy(ch.tip); }
+                if (ch.tip.distanceToSquared(root) > 16 * L * L) { ch.tip.copy(root).y -= L; ch.prev.copy(ch.tip); }   // it was moved in one go: no swing out of that
+                if (dt > 0) {
+                    _gnV2.subVectors(ch.tip, ch.prev).multiplyScalar(0.93);
+                    ch.prev.copy(ch.tip);
+                    ch.tip.add(_gnV2); ch.tip.y -= 26 * L * dt * dt;
+                }
+                _gnV2.subVectors(ch.tip, root); if (_gnV2.lengthSq() < 1e-10) _gnV2.set(0, -1, 0); _gnV2.normalize();
+                var w = ch.side === 'L' ? c.whipL : c.whipR;
+                if (w !== 0) {   // forward of the body (a negative whip: back and out)
+                    model.getWorldQuaternion(_gnQ2);
+                    _gnV3.set(ch.side === 'L' ? 0.25 : -0.25, 0.12, w > 0 ? 1 : -0.8).applyQuaternion(_gnQ2).normalize();
+                    _gnV2.lerp(_gnV3, Math.min(1, Math.abs(w))).normalize();
+                }
+                ch.tip.copy(root).addScaledVector(_gnV2, L);
+                /* the runs lag the root a little: what the direction did since last frame, in the chain's own frame */
+                _gnQ2.setFromUnitVectors(_gnDown, _gnV2);
+                _gnV3.subVectors(ch.dir, _gnV2).applyQuaternion(_gnQ.copy(_gnQ2).invert()); ch.dir.copy(_gnV2);
+                ch.lx += (Math.max(-0.5, Math.min(0.5, _gnV3.x * 9)) - ch.lx) * 0.25; ch.lz += (Math.max(-0.5, Math.min(0.5, _gnV3.z * 9)) - ch.lz) * 0.25;
+                par.getWorldQuaternion(_gnQ);
+                ch.root.quaternion.copy(_gnQ.invert()).multiply(_gnQ2);
+                for (var si = 1; si < ch.segs.length; si++) if (ch.segs[si]) ch.segs[si].rotation.set(-ch.lz * si * 0.9 + 0.03 * Math.sin(t * 2 + si + i), 0, ch.lx * si * 0.9);
+            }
+        }
+    }
+    /* the board's part of it: the plain act of the cast's slot, unless a spell's own act is already running */
+    function _gnSlot(entry) {
+        var r = entry._ew_sway; if (!_gnState || !r) return;
+        var cur = entry._ew_curAnim || '', st = _gnState.get(r);
+        if (!st) { st = {}; _gnState.set(r, st); }
+        st.walk = cur === 'walk' || cur === 'run' || cur === 'runCharge';
+        if (cur === st.slot) return;
+        st.slot = cur;
+        var now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+        if (/^cast/i.test(cur) && !(st.act && now < st.t0 + st.ms)) { st.act = /melee|throw|punch|claw/i.test(cur) ? 'strike' : 'cast'; st.t0 = now; st.ms = 1300; }
+    }
+    function _gnAct(uid, name, ms) {
+        var ue = _getUnitEntry(uid), r = ue && ue._ew_sway;
+        if (!_gnState || !r || !r.userData || !r.userData.ewGn || !_GN_ACTS[name]) return false;
+        var st = _gnState.get(r); if (!st) { st = {}; _gnState.set(r, st); }
         st.act = name; st.t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); st.ms = ms > 0 ? ms : 1500;
         return true;
     }
@@ -24335,7 +24728,7 @@ const ThreeRenderer = (function () {
             for (var ti = 0; byName['ewtail_' + ti]; ti++) { tail.bones.push(byName['ewtail_' + ti]); tail.q0.push(byName['ewtail_' + ti].quaternion.clone()); }
             if (!tail.bones.length) tail = null;
         }
-        return { chains: chains, caps: caps, o: o, fresh: true, gear: gear, gearPhase: S0.gearPhase, lw: lw, tail: tail, dm: (model.userData && model.userData.ewDemi) ? _demiInit(model) : null };
+        return { chains: chains, caps: caps, o: o, fresh: true, gear: gear, gearPhase: S0.gearPhase, lw: lw, tail: tail, dm: (model.userData && model.userData.ewDemi) ? _demiInit(model) : null, gn: (model.userData && model.userData.ewGn) ? _gnInit(model) : null };
     }
     function _swayCapPush(p, a, b, r) {
         _swF.subVectors(b, a); var L2 = _swF.lengthSq();
@@ -24355,6 +24748,7 @@ const ThreeRenderer = (function () {
         var S = _swStates.get(sKey);
         if (!S) { S = _swayInit(model, opts); _swStates.set(sKey, S); }
         if (S.gear && S.gear.length) _gearTick(S, model, dt);   // THE UNIT GEAR (before the world matrices: they carry the parts' new turn)
+        if (S.gn) _gnTick(S, model, dt);   // THE GNOSTICS: Sophia's halo + wings of light, the Archon's spheres, chains and keys
         if (S.lw) _wfTick(S, dt);   // THE LOOSE WINGS EVERYWHERE: the outer bones follow the hinge late
         if (!(dt > 0)) return;
         dt = Math.min(dt, 1 / 30);
@@ -27060,6 +27454,7 @@ const ThreeRenderer = (function () {
             if (entry.appearanceRig) { entry.model.updateMatrixWorld(true); entry.appearanceRig.tick(); }   // rev 9: the skirt against the legs
             var _hsR = _unitModelRigs.get(uid); if (_hsR && _hsR.hairSweep) _hsR.hairSweep();   // THE HAIR EVERYWHERE: the late hair
             if (entry._ew_sway && entry._ew_sway.userData.ewDemi) _demiSlot(entry);   // THE DEMIURGE: the cast's slot poses his parts
+            if (entry._ew_sway && entry._ew_sway.userData.ewGn) _gnSlot(entry);   // THE GNOSTICS: the cast's slot poses their parts
             if (entry._ew_sway && (entry._ew_sway.userData.ewWings || entry._ew_sway.userData.ewTail)) _wingSlot(entry);   // THE LOOSE WINGS EVERYWHERE: the wings answer the slot (🧜 and the mermaid's tail)
             if (entry._ew_sway && entry.modelDef && entry.modelDef.sway && entry.modelDef.sway.hair) _hairSlot(entry);   // 🐙 THE LIVING HAIR: the hair answers the slot
             if (entry._ew_sway) _swayTick(entry._ew_sway, dt, entry.modelDef && entry.modelDef.sway);   // THE SWAY: the cape swings after the clip
@@ -87406,6 +87801,10 @@ const ThreeRenderer = (function () {
        = every face blinks red (the police hold the junction). A row's `back` = metres from its middle to the stop line (none = `stopBack`; 2026-11-22, a ramp's foot on a narrow cross road). Cars read `sig.state.ns / .ew` ('g' 'y' 'r' 'f') at their stop lines
        (_hqRouteMarks, _hqTickTraffic). THE BUS STOPS (info.busStops, rows { x, z, name, end, signs: [{ x, z, ns }] }): a bus on a `bus`
        route waits `busWait` s where its route passes a stop; each stop's sign poles are the Bus stop pack's `bus_stop_sign`.
+       THE WIDE JUNCTIONS (2026-11-30, the spread's avenues and the highway's ends): a junction that is not 14 m by 14 m names its poles, `masts`
+       [[dx, dz, arm]] = each pole's foot in metres off the junction's middle and the arm its driver comes in on (each stands on its own ground);
+       `reach` [across x, across z] = how far off the middle a north-south / an east-west route may run and still be this junction's (an avenue's
+       two carriageways); `back` may be [north-south, east-west]. One pass of a route makes one stop line (the first it meets).
        Every junction and stop is one group in the plot chunks' list (not drawn past `farM` or off camera). Off: window.EW_HQ_NO_SIGNALS. */
     var _HQ_SIGNAL = { green: 14, yellow: 3, allRed: 1.5, stopBack: 11.5, footOut: 7.9, farM: 230, carFarM: 210, busWait: 8, jamS: 5,
         foot: [-2.585, 2.065], lensY: [5.71, 5.34, 4.97], lensR: 0.14,
@@ -87429,15 +87828,18 @@ const ThreeRenderer = (function () {
         if (!rows.length || H.signals || (typeof window !== 'undefined' && window.EW_HQ_NO_SIGNALS)) return;
         var U = _hqUnits(), K = _HQ_SIGNAL, disc = new THREE.CircleGeometry(K.lensR * U, 10), sigs = [];
         rows.forEach(function (row, ri) {
-            var gy = hqTerrainHeight(info, row.x, row.z), g = _hqSignalChunk(H, G, row.x, gy, row.z, 13, K.farM);
-            var sig = { x: row.x, z: row.z, back: (row.back != null) ? +row.back : null, flash: !!row.flash, off: (row.off != null) ? +row.off : ri * 9, state: { ns: 'r', ew: 'r' }, mats: { ns: [], ew: [] }, glows: [], last: '' };
+            var own = (Array.isArray(row.masts) && row.masts.length) ? row.masts : null, span = 13;
+            if (own) own.forEach(function (m) { span = Math.max(span, Math.hypot(+m[0], +m[1]) + 6); });
+            var gy = hqTerrainHeight(info, row.x, row.z), g = _hqSignalChunk(H, G, row.x, gy, row.z, span, K.farM);
+            var sig = { x: row.x, z: row.z, back: Array.isArray(row.back) ? [+row.back[0], +row.back[1]] : (row.back != null) ? +row.back : null, reach: Array.isArray(row.reach) ? [+row.reach[0], +row.reach[1]] : null, flash: !!row.flash, off: (row.off != null) ? +row.off : ri * 9, state: { ns: 'r', ew: 'r' }, mats: { ns: [], ew: [] }, glows: [], last: '' };
             ['ns', 'ew'].forEach(function (ax) { for (var c = 0; c < 3; c++) sig.mats[ax].push(_hqSignalMat(K.dark[c])); });
-            String(row.arms || '').split('').forEach(function (a) {
-                var A = K.arm[a]; if (!A) return;
+            (own || String(row.arms || '').split('')).forEach(function (m) {
+                var a = own ? m[2] : m, A = K.arm[a]; if (!A) return;
                 var mast = new THREE.Group(), cs = Math.cos(A.ry), sn = Math.sin(A.ry);
                 /* the pole's foot on the kerb corner: the group's middle = that corner less the turned foot offset */
                 var fx = K.foot[0] * cs + K.foot[1] * sn, fz = -K.foot[0] * sn + K.foot[1] * cs;
-                mast.position.set((A.cx * K.footOut - fx) * U, 0, (A.cz * K.footOut - fz) * U); mast.rotation.y = A.ry;
+                var px = own ? +m[0] : A.cx * K.footOut, pz = own ? +m[1] : A.cz * K.footOut, py = own ? (hqTerrainHeight(info, row.x + px, row.z + pz) - gy) : 0;
+                mast.position.set((px - fx) * U, (isFinite(py) ? py : 0) * U, (pz - fz) * U); mast.rotation.y = A.ry;
                 var inst = (typeof _hqCatGlb === 'function') ? _hqCatGlb('street_signal', U, {}) : null; if (inst) mast.add(inst);
                 var cross = (A.axis === 'ns') ? 'ew' : 'ns';
                 K.faces.forEach(function (f) {
@@ -87515,7 +87917,25 @@ const ThreeRenderer = (function () {
         var axisAt = function (s) { var i = 0; while (i + 2 < cum.length && cum[i + 1] <= s) i++; return Math.abs(pts[i + 1][0] - pts[i][0]) > Math.abs(pts[i + 1][1] - pts[i][1]) ? 'ew' : 'ns'; };
         if (sigs && sigs.length) {
             var st = [];
-            sigs.forEach(function (sg) { hits(sg.x, sg.z, 2).forEach(function (sc) { var s = sc - (sg.back != null ? sg.back : K.stopBack); if (s < 0) { if (!loop) return; s += L; } st.push({ s: s, sig: sg, axis: axisAt(s) }); }); });
+            sigs.forEach(function (sg) {
+                if (!sg.reach) { hits(sg.x, sg.z, 2).forEach(function (sc) { var s = sc - (sg.back != null ? (Array.isArray(sg.back) ? sg.back[0] : sg.back) : K.stopBack); if (s < 0) { if (!loop) return; s += L; } st.push({ s: s, sig: sg, axis: axisAt(s) }); }); return; }
+                /* a wide junction: a leg is its own when it runs past the middle within `reach` (north-south legs across x, east-west legs across z) */
+                var mine = [];
+                for (var i = 0; i + 1 < pts.length; i++) {
+                    var ax = pts[i][0], az = pts[i][1], bx = pts[i + 1][0], bz = pts[i + 1][1], sl = cum[i + 1] - cum[i]; if (sl < 1e-6) continue;
+                    var t = ((sg.x - ax) * (bx - ax) + (sg.z - az) * (bz - az)) / (sl * sl); if (t < -1e-4 || t > 1 + 1e-4) continue;
+                    t = Math.max(0, Math.min(1, t));
+                    var ns = Math.abs(bz - az) >= Math.abs(bx - ax);
+                    if (Math.hypot(ax + (bx - ax) * t - sg.x, az + (bz - az) * t - sg.z) > sg.reach[ns ? 0 : 1]) continue;
+                    var bk = Array.isArray(sg.back) ? sg.back[ns ? 0 : 1] : (sg.back != null ? sg.back : K.stopBack), s = cum[i] + t * sl - bk;
+                    if (s < 0) { if (!loop) continue; s += L; }
+                    mine.push(s);
+                }
+                mine.sort(function (a, b) { return a - b; });
+                var keep = []; mine.forEach(function (s) { if (!keep.length || s - keep[keep.length - 1] > 30) keep.push(s); });
+                if (loop && keep.length > 1 && (keep[0] + L - keep[keep.length - 1]) <= 30) keep.shift();   // (round the loop's joint: the later one is the first met)
+                keep.forEach(function (s) { st.push({ s: s, sig: sg, axis: axisAt(s) }); });
+            });
             if (st.length) out.stops = st;
         }
         if (busStops && busStops.length) {
@@ -118936,6 +119356,7 @@ const ThreeRenderer = (function () {
            ('horse' | 'horse_brown' | 'horse_black', else the race's / the id's); mountKeyFor(unit) = that coat */
         mountUnit: function (uid, o) { try { return _mountUnit(uid, o); } catch (e) { return false; } },
         demiAct: function (uid, name, ms) { try { return _demiAct(uid, name, ms); } catch (e) { return false; } },
+        gnAct: function (uid, name, ms) { try { return _gnAct(uid, name, ms); } catch (e) { return false; } },   // ✧⛓ THE GNOSTICS (Sophia, the Archon): a spell's own act for the loose parts
         wingAct: function (uid, name, ms) { try { return _wingAct(uid, name, ms); } catch (e) { return false; } },   // 🪶🌙 THE WING MOVES OF A SPELL
 
         bkInfo: function (uid) { var e = _getUnitEntry(uid), B = e && e._ew_bk; var sp = 0, far = null; if (B && e.group) { var gp = new THREE.Vector3(), v = new THREE.Vector3(); var rb = B.bones.filter(function (b) { return !(b.parent && b.parent.isBone); })[0]; if (rb) rb.getWorldPosition(gp); else e.group.getWorldPosition(gp); B.pieces.forEach(function (i) { v.copy(B.lc[i]).applyMatrix4(B.bones[i].matrixWorld); var dd = Math.hypot(v.x - gp.x, v.z - gp.z); if (dd > sp) { sp = dd; far = B.bones[i].name; } }); } return B ? { spread: +sp.toFixed(1), far: far, pieces: B.pieces.length, act: B.act ? B.act.name : null, pile: !!B.pile, jaw: !!B.jaw, jawAmt: +B.jawAmt.toFixed(2), stiff: !!(B.mesh.geometry.userData.ewBkRigid) } : (e ? { none: true, def: !!(e.modelDef && e.modelDef.breakable) } : null); },   // the probe's read
