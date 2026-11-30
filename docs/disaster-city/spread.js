@@ -502,7 +502,7 @@ function apply(block, opt) {
     /* ══ 10. THE CARS ══ */
     const traffic = (T.traffic || []).map(t => { const o = Object.assign({}, t, { pts: mapLine(t.pts).pts }); if (Array.isArray(t.narrow)) o.narrow = t.narrow.map(n => { const a = map(n[0], n[1]), b = map(n[2], n[3]); return [a[0], a[1], b[0], b[1]]; }); return o; });
     const route = (pts, o) => traffic.push(Object.assign({ pts: pts.map(p => [r3(p[0]), r3(p[1])]), loop: true, n: 2, speed: 4.2, lane: 3.5, kinds: ['suv', 'taxi', 'cadillac'] }, o));
-    for (const a of [NA, SA]) route([[lx(AV_W + 2), lz(a + 9)], [lx(AV_E - 1), lz(a + 9)], [lx(AV_E - 1), lz(a + 3)], [lx(AV_W + 2), lz(a + 3)], [lx(AV_W + 2), lz(a + 9)]], { n: 4, lane: 0.01, kinds: a === NA ? ['suv', 'taxi', 'cadillac', 'citybus'] : ['taxi', 'suv', 'truck', 'cadillac'] });
+    for (const a of [NA, SA]) route([[lx(AV_W + 2), lz(a + 9)], [lx(AV_E - 1), lz(a + 9)], [lx(AV_E - 1), lz(a + 3)], [lx(AV_W + 2), lz(a + 3)], [lx(AV_W + 2), lz(a + 9)]], { n: 4, lane: 0.01, kinds: a === NA ? ['suv', 'taxi', 'cadillac', 'suv'] : ['taxi', 'suv', 'truck', 'cadillac'] });   // (2026-11-30: the north avenue's fourth car was a city bus with no stop on its way; the buses drive the two bus lines now)
     route([[lx(BL + 3), lz(38)], [lx(BL + 3), lz(206)]], { n: 3, speed: 3.8 });
     /* the highway: down the west half, round at the south end, back up the east half */
     route([[HC - 8.75, lz(57)], [HC - 8.75, lz(213)], [HC + 8.75, lz(213)], [HC + 8.75, lz(57)], [HC - 8.75, lz(57)]], { n: 6, speed: 8, lane: 0.01, deck: true, kinds: ['suv', 'cadillac', 'truck', 'taxi', 'suv', 'copcar'] });
@@ -600,14 +600,16 @@ function apply(block, opt) {
     const HB = process.env.DC_NO_HARBOUR ? null : require('./harbour.js').lay({ room, T, H, FL, P, NX, NZ, X0, Z0, b64, count, say });
     /* the text: a key a line, a row a line in the long lists */
     const rows = (arr, ind) => '[\n' + arr.map(v => ind + ser(v)).join(',\n') + '\n' + ind.slice(4) + ']';
+    const write = () => {   // (a function: THE CLEAR WALK moves props on the finished room, then the tool writes the text again)
     const tl = []; Object.keys(T).forEach(k => { if (T[k] === undefined) return; tl.push('                ' + k + ': ' + (k === 'features' ? rows(T.features, '                    ') : ser(T[k])) + ','); });
     const out = ['site_prebuilt_downtown_streets: {'];
     Object.keys(room).forEach(k => { if (room[k] === undefined) return;
         if (k === 'terrain') out.push('            terrain: {\n' + tl.join('\n') + '\n            },');
         else out.push('            ' + k + ': ' + (k === 'props' ? rows(room.props, '                ') : ser(room[k])) + ','); });
     out.push('        },\n');
-    const text = out.join('\n');
-    return { text, room, count, say, grid: { H, P, FL, KIND, TY, K, at, LAT, LK }, BRIDGES, SLIPS, streets, traffic, ctl };
+    return out.join('\n'); };
+    const text = write();
+    return { text, write, room, count, say, grid: { H, P, FL, KIND, TY, K, at, LAT, LK }, BRIDGES, SLIPS, streets, traffic, ctl };
 }
 /* THE LONG LEGS: a POST of an `arch` row (a `cyl` of radius 0.6 or less, a `box` no wider than 1.2 m; 1 m or taller, its foot on the row's own ground, no
    `hug` / `shear`) over ground 0.08..6 m lower than the row is grown DOWN to it; its top stays. `at(x, z)` = the ground. Returns how many it grew. */

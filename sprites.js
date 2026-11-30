@@ -628,6 +628,8 @@ const RACE_SPRITE_GENDERS = {
   'virus': 'male',   // 2026-11-18 THE VIRUS (one body; the model def sits under male)
   'hollow': 'male',   // 2026-11-23 THE HOLLOW (one body; the model def sits under male)
   'interface': 'female',   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) (one body; the model def sits under female)
+  'artist': 'male',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass)
+  'tarotdactyl': 'male',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) (one body; the model def sits under male)
   'venus': 'female',   // 2026-11-30 VENUS + THE EMPEROR
   'emperor': 'male',   // 2026-11-30 VENUS + THE EMPEROR
   'sophia': 'both',   // 2026-11-30 SOPHIA + THE ARCHON: Sophia Radiant is the male side, Sophia Fallen the female side (data.js RACE_PROFILES coats)
@@ -885,6 +887,8 @@ const _CHARACTER_SPRITES = {
   'virus': `${_S}/Races/virus/male/virus_px.png`,   // 2026-11-18 THE VIRUS — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
   'hollow': `${_S}/Races/hollow/male/hollow_px.png`,   // 2026-11-23 THE HOLLOW — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
   'interface': 'https://cdn.entropywars.net/Assets/characters/races/interface/female/interface_px.png',   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) — 128x128 pixel sprite
+  'artist': 'https://cdn.entropywars.net/Assets/characters/races/artist/male/artist_px.png',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — 128x128 pixel sprite
+  'tarotdactyl': 'https://cdn.entropywars.net/Assets/characters/races/tarotdactyl/male/tarotdactyl_px.png',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — 128x128 pixel sprite
   'venus': 'https://cdn.entropywars.net/Assets/characters/races/venus/female/venus_px.png',   // 2026-11-30 VENUS + THE EMPEROR — 128x128 pixel sprite (Sprite AI restyle of her model's front render)
   'emperor': 'https://cdn.entropywars.net/Assets/characters/races/emperor/male/emperor_px.png',   // 2026-11-30 VENUS + THE EMPEROR — 128x128 pixel sprite (Sprite AI restyle of his model's front render)
   'sophia': 'https://cdn.entropywars.net/Assets/characters/races/sophia/radiant/sophia_radiant_px.png',   // 2026-11-30 SOPHIA + THE ARCHON — 128x128 sprite (Sprite AI restyle of its 3D model's front render)
@@ -3392,11 +3396,26 @@ const RACE_MODELS_3D = {
     female: { model: 'https://cdn.entropywars.net/Assets/characters/races/interface/female/interface_body.glb', clips: {}, procRig: 'interfaceBody', heightRatio: 2.36, yawOffset: 0, basicAttackKind: 'melee',
       moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1 },
   },
+  /* 🎨 THE ARTIST + 🃏 THE TAROTDACTYL (2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass); Meshy models from mondo's picks of the 11-29 concepts, "individually animated parts").
+     The Artist: Meshy's rig, the shared library's clips, and procRig 'artistBody' hangs three floating brushes on him (made in
+     code, three-renderer.js THE ARTIST; it returns no clips, so the library stays). The Tarotdactyl: Meshy's humanoid rig on a
+     pterosaur (the arms ARE the wings), so procRig 'tarotBody' makes its own clips (hover flap, deal, hit, fall) and floats the
+     four-card fan at its chest (three-renderer.js THE TAROTDACTYL). */
+  'artist': {
+    male: _mkUAL('artist', 'artist', {
+      model: 'https://cdn.entropywars.net/Assets/characters/races/artist/male/Meshy_AI_artist_Running.glb',
+      procRig: 'artistBody', heightRatio: 1.0, basicAttackKind: 'magic',
+    }),
+  },
+  'tarotdactyl': {
+    male: { model: 'https://cdn.entropywars.net/Assets/characters/races/tarotdactyl/male/tarotdactyl_wings.glb', clips: {}, procRig: 'tarotBody', heightRatio: 1.3, yawOffset: 0, basicAttackKind: 'magic',
+      moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1 },
+  },
   /* 🐍 THE OUROBOROS (2026-11-30; mondo picked the day and night dragon and asked for it straight, to bend): ONE Meshy dragon on a
      chain of bones (repo tool bake-ouroboros.py). procRig 'ouroboros' (three-renderer.js THE OUROBOROS) makes every clip from the
      snake's shape: the ring that turns, the roll, the bite, the four spells. The ring is about 2.6 m across. */
   'ouroboros': {
-    male: { model: 'https://cdn.entropywars.net/Assets/characters/races/ouroboros/male/ouroboros.glb', clips: {}, procRig: 'ouroboros', heightRatio: 1.95, yawOffset: 0, basicAttackKind: 'claw',
+    male: { model: 'https://cdn.entropywars.net/Assets/characters/races/ouroboros/male/ouroboros.glb', clips: {}, procRig: 'ouroboros', heightRatio: 1.95, yawOffset: 0, showYaw: Math.PI / 2, basicAttackKind: 'claw',
       moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1 },
   },
   'hollow': {
@@ -8207,6 +8226,8 @@ const RACE_SPRITES = {
   'virus': `${_S}/Races/virus/male/virus_px.png`,   // 2026-11-18 THE VIRUS — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
   'hollow': `${_S}/Races/hollow/male/hollow_px.png`,   // 2026-11-23 THE HOLLOW — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
   'interface': 'https://cdn.entropywars.net/Assets/characters/races/interface/female/interface_px.png',   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) — 128x128 pixel sprite
+  'artist': 'https://cdn.entropywars.net/Assets/characters/races/artist/male/artist_px.png',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — 128x128 pixel sprite
+  'tarotdactyl': 'https://cdn.entropywars.net/Assets/characters/races/tarotdactyl/male/tarotdactyl_px.png',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — 128x128 pixel sprite
   'venus': 'https://cdn.entropywars.net/Assets/characters/races/venus/female/venus_px.png',   // 2026-11-30 VENUS + THE EMPEROR — 128x128 pixel sprite (Sprite AI restyle of her model's front render)
   'emperor': 'https://cdn.entropywars.net/Assets/characters/races/emperor/male/emperor_px.png',   // 2026-11-30 VENUS + THE EMPEROR — 128x128 pixel sprite (Sprite AI restyle of his model's front render)
   'sophia': 'https://cdn.entropywars.net/Assets/characters/races/sophia/radiant/sophia_radiant_px.png',   // 2026-11-30 SOPHIA + THE ARCHON — 128x128 sprite (Sprite AI restyle of its 3D model's front render)

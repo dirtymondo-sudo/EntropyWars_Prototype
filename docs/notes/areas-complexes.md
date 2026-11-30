@@ -2377,6 +2377,25 @@ rerun `node bake-disaster-city.js` after any edit.
   black in the headless browser. The city_pizzeria prop's entrance faces the plaza with `face: 180` on the N side (proven on screen).
 - Probe recipe that worked: scratch copy of playtest_city.js, routed responses one at a time, 320x200 while loading, then 1280x800;
   first-person views with `ThreeRenderer.hq.dev.lookAt(x, z, pitch)` in the view's `eval`, overviews with `y: 55`.
+## DISASTER CITY, THE BUS LINES — two lines, four buses, every stop served, ridden (2026-11-30)
+mondo: "If there are bus stops in the city then make an actual bus route that the busses take". What stood before (after the district
+move and the spread): eight named stops, three buses; the ENTERTAINMENT stop (133, -176.75) was on no bus's way (line 2 turned east along
+the strip, which has no stop), BAYSIDE GATE was line 2's `end` (only one direction called), a fourth city bus drove the north avenue's
+loop with no stop on it, and the two ends of line 1 were called at twice within 100 m of driving.
+NOW (bake-disaster-city.js TRAFFIC + the stops' flags; rerun the tool, the room's `traffic` + `busStops` rows change, nothing else):
+- LINE 1, the west side: SPORTS + CULTURE, SOUTHSIDE, UNIVERSITY, FINANCIAL, CIVIC CENTER (south street, west avenue, Permit lane,
+  Financial avenue, Civic street), there and back, two buses, one starting from either end.
+- LINE 2, across town: the campus gate, HERO PLAZA, BAYSIDE GATE (westbound only), north up the Entertainment avenue to ENTERTAINMENT,
+  turning round at z -217, there and back, two buses. The lines cross at the west avenue's lights (University is the nearest stop).
+- A route row's `line: n` = the number the bus wears in its prompt and stop calls. Bus speed 3.8 -> 4.6 m/s.
+- STOP FLAGS: `end: true` = called at once a lap (a line's last stop: CIVIC CENTER, SPORTS + CULTURE, ENTERTAINMENT); `way: [dx, dz]` = the
+  stop serves buses heading that way only (BAYSIDE GATE has one sign, on the north kerb: `[-1, 0]`; three-renderer.js `_hqRouteMarks`).
+- The north avenue's loop: its `citybus` is an `suv` now (spread.js). Vehicle count unchanged.
+- Riding: door-gun-skate-vehicles.md "THE BUS RIDE". Industrial and Bayside's inside have no stop (no shelter stop was ever named there):
+  a third line needs new stops first.
+- THE REBAKE NOTE: an unchanged `node bake-disaster-city.js` on main moves ONE row (`city_bench` at -68.25, -210.735: a hand edit in
+  data.js that is in no source file). Put that row back after a bake until its source is found.
+
 ## DISASTER CITY, THE TRAFFIC — traffic lights, car routes, Bus Line 1 (2026-11-13, mondo's OK on the plan 17:33)
 mondo 11-13 17:20: "get some traffic lights and intersections planned out for actual traffic and car routes. Bus sections placed in each
 district with a bus route". Plan + mock-up: `/mnt/project-files/city-traffic-plan/` (traffic_plan_map.jpg, traffic_models_found.jpg).
@@ -3397,6 +3416,19 @@ One pass over every walk-in (99 hollow texbuildings) of `site_prebuilt_downtown_
   plinth under their lantern (ghost blockers keep the old sizes); Three Little Worlds' machines are stone (`bricks_3`).
 - THE WORKS LOOK (Traveling Door, Two to Open): the stained drywall is gone, the walls are `urban:MetalCorrugatedPainted3a`.
 - Still stand-in: the fights, the Procession's guardian, no drawn water in Missing Channel, Three Little Worlds is flat.
+## DISASTER CITY, THE CAR PARK — the parking deck is gone (2026-11-30, mondo: "cars hanging off the edge of the building and only one bridge that is wide enough for one car ... completely redone ... or just completely removed ... no parking spots where there is no way to physically park there or have a flow of traffic")
+- `docs/disaster-city/districts/L.js` part 2. The 21 x 7 m deck (a plateau, one 3.5 m ramp) on the Medical staging plot's south band is removed. In its place, on the
+  ground: a car park of 8 x 3 squares (`LOT`, cx 123-130, cy 141-143). IN across the pavement at the west end (off the south road's eastbound lanes), one lane one way
+  east on row 141, six bays at 45 degrees on rows 142-143 (`bay(k)`, a car's heading `BAY_FACE` 135), OUT across the pavement at the east end. Paint = one drawn
+  `k: 'arch'` row `dc:carpark:paint` (bay lines, a hatched corner, IN / OUT lettering). A guard rail behind the bays, the parking sign at the way in, one flood mast.
+- The cars: the ambulance in bay 0, the SUV 1, bay 2 free, the yard's two cars 3 and 5, the Cadillac 4. All on the ground (no `y`).
+- THE OVERPASS stays on square column 131: a south landing (one square, 3.5 m) at the car park's east end, its stair down the same column to the plot's south
+  edge (the foot opens on South Avenue's pavement); a Bayside building and the subway entrance stand east of it, so the stair cannot run east like the north one.
+- `paintCell(cx, cy, 'asphalt')` (bake-disaster-city.js) = the room's own road sheet on a square (a car park, a drive across a pavement); call it in a file's `apply`.
+- LEARNED: the spread drops any fence / rail within 0.9 m of a district line (spread.js `along`): the deck's south rail never reached the game, which is one reason
+  its cars hung over the edge. Keep a rail 1 m inside the line. The east side of column 131 (cx 132-135, cy 141-142) holds a B.js building's inside: never `moveOut` there.
+- Seen in the cloud browser (no GLB models there: the ambulance, the rail and the sign's post were not drawn). Soft-lock finder: traps 0, crevices 0.
+
 ## DISASTER CITY, THE LANDMARKS — the old Downtown's pieces in the 144 plots (2026-11-15, mondo's OK 08:15 "Build it as drawn")
 mondo 11-15: "add a canal, like a little mini venice or san antonoio board walk, leading out to the ocean" · "add a parking deck and overpass" ·
 the Collapse "still fits among the other plots" · "Add whatever makes sense in a plot or district". The Grand Prix (the old ring road's lap
@@ -15745,6 +15777,68 @@ Not done: no NPC, sign or name was added to any of the three; no vista row for t
 - LEARNED: a prop row set on top of a ghost `wall` row stands on the wall's TOP, `floor: false` or not. Block a pack wall by its catalogue row's `rect`, never by an unseen wall under it. And look in the pack file itself before drawing a building in code: the model list named only five of the castle file's 26 pieces.
 
 
+## DISASTER CITY, THE SUBWAY STAIRS ARE REAL (2026-11-30)
+mondo 11-30: "all the stairs that lead down to the subway, i cant actuall walk down them and go the subeway??? ... There should not be stairs
+leading down to the metro if i cant actually physically walk down them in the game."
+- WHAT WAS WRONG: every stair head was a kiosk over a black slab with six painted steps. The walker stood on flat ground over them, and the
+  stair door's crossing (three-renderer.js `_hqTickPassages`) asks for feet within 2.5 m of the passage's floor: with `rise -0.55` the floor was
+  2.75 m under the walker at `deep`, so the crossing NEVER fired. Six stairs, no way down (the 11-18 pass saw arrivals and train rides, not a walk down).
+- NOW: each stair head stands over a WELL (bake-disaster-city.js `stationWell`): its two squares are cut into the ground through `lvCut` (the
+  slope cells' own corners, like a door stoop), a pack flight in it (`dc:stair:station:<id>`, a `ramp` row with `stairs`), three thin ghost walls
+  (`dc:station:<id>:w0..2`) a hand outside its closed sides. 3.5 m down over 7 m (the city's stair pitch). The stair door stands 5 cm outside the
+  mouth; its `passage` is `{ len 7, deep 5.2, rise -well/7 }` with no model: the flight in the ground IS the passage, the view dims on the way down.
+- THE SEA: the game reads ground under the sea's sheet (-1.45 less 5 cm) as sea, everywhere in the room, and one sheet is drawn across the whole
+  room. So a well stops at -1.4 (`SEA_FLOOR`): Bayside and Industrial (ground 0) get a short flight, 1.4 m. A deeper well there needs a dry hole
+  in the sea (the sheet, `hqTerrainFluidAt`, the swim rules, about 20 reads of `sea.y`): not built.
+- THE KIOSK (H.js `KIOSK(open, well)`; `ctx.stationKiosk(well)`): no slab, no painted steps; cream tile down the well's sides, a tiled END BLOCK
+  0.9 m thick (the ground's own end face leans in over one lattice step, 0.875 m, so the wall stands in front of it), a dark doorway on it when
+  the well is 2.6 m or deeper. The kiosk's row is pinned to the ground round the well (`archGround`), not the flight under its middle.
+- HERO PLAZA's EAST KIOSK was a shut gate over painted steps: it is the station's second way down (`metro_hero_east`, `station: 'hero'`;
+  arrivals still come up the west one). CIVIC CENTER's stair (C.js, under the glass vault on the Transit square) was a black slab 5 m from its
+  door: the well is on the plot's squares 2..3, 2, mouth east, the `metro` door in the mouth, the rails on the well's lines.
+- Six stair heads: `metro` (Civic), `metro_hero`, `metro_hero_east`, `metro_bayside`, `metro_industrial`, `metro_sports`.
+
+## DISASTER CITY, THE CLEAR WALK (2026-11-30, thread "Fix cramped sidewalk props in the city")
+mondo, on the canal quay by the mall's Canal Doors: "This little walkway/sidewalk outside the mall is too thin to have a bench just randomly placed
+in the middle, this is the lazy and bad placement and layout we are trying to fix. Fix this and any other similar issues with the sidewalks."
+
+THE RULE (how a real street is laid out): a walk keeps a WALKING LINE clear, and street furniture stands in one of two bands:
+- the FRONTAGE band, against the wall / fence / hedge on the walk's inner side (a bench sits with its back on it, looking out);
+- the KERB band, along the road's edge (bins, hydrants, urns, racks; a bench there has its back to the traffic).
+A piece is wrong when it is MID (off both edges of a walk under 9 m wide) or a PINCH (the side people pass on is under 1.5 m). A walk too thin to
+keep 1.2 m beside a piece gets none. A plaza, a yard or a beach (9 m and more) is open ground: a thing may stand free there.
+
+WHAT IS BUILT
+- `docs/disaster-city/sidewalk-pass.js` = the measure and the mover. For every outdoor prop: rays ACROSS the walk over the ground the walker really
+  walks (data.js hqTerrainFeet; an edge = a wall, an arch part, a fence, a hedge, a mass, a bank up, a drop, water, a road, a standing prop; a tree,
+  a lamp and a pole are walked round and are no edge). The verdict is `judge`; `place` slides the piece along its walk (up to 10 m) to the nearest
+  band spot that passes the same verdict, on flat ground, clear of every doorway, tree, lamp and prop, OFF its battle square's middle (decor, mondo
+  11-13). A bench is turned to lie ALONG the walk, front to the open side. It moves rows, never drops one.
+- It moves only free-standing street furniture (`MOVES`: benches, bins, urns, racks, lobster traps, carts, barrels, crates, boxes, door pots,
+  hydrants). REPORTED, never moved: a thing that blocks a square (planter, dumpster: both are also a plot edge's barrier line), a wall thing, a car,
+  a landmark, the cordon (cones, barricades, sandbags), a set (a table with its chairs; the rubbish by a dumpster). A gap in a row of things
+  (prop | prop) is no walk.
+- The city bake runs it LAST OF ALL, on the finished room (after every district's `last` hook, the spread, the Hills pass and the harbour): the room
+  is compiled headless once more for it, which adds about two minutes to `node bake-disaster-city.js` (four in all). `DC_NO_WALK=1` = without it,
+  `DC_WALK_LOG=1` prints every move; the tally is `clearWalk` in the tool's last line, and a piece with no band spot in reach is printed
+  ("THE CLEAR WALK: ... left"). spread.js `apply` returns `write()` for this (the room's text, written again after the moves).
+- `node find-cramped.js` = THE WALKWAY CHECK: the same measure on the finished room, moving nothing (`--all` = the reported kinds too,
+  `--near x,z[,r]`). Run it after dressing a street, a quay or an alley.
+- FIRST RUN: 88 pieces moved (benches, door pots, barrels, crates, bins, carts, urns, racks), 10 left (a bench beside a stair or on a Hills ledge,
+  barrels in a yard nook: no band within 10 m).
+
+THE MALL'S CANAL QUAY (districts/B.js mallShell, THE CLEAR QUAY): the quay is ONE square wide (3.5 m). The mover of 11-20 stood everything the
+mall's box displaced on its middle line: three iron benches 1.5 m off the wall (one in front of the Canal Doors' glass), a vending machine, a
+palm, four cones on one spot, two cafe tables, and the INSIDES of the two office buildings the mall replaced (4 double desks with chairs and
+monitors, 3 filing cabinets, a water cooler, an office plant). Now: the insides of buildings that are gone go with them (23 rows; office
+furniture has no place on a street); everything else stands in the frontage band, back on the mall's wall, packed along it clear of the two
+glass hall ends; the quay's benches are at squares 1.5 / 10 / 18.5 (between the hall ends), 0.55 m off the wall, facing the canal; the palm got
+the sea front's planter. The walking line beside the water is 2.3 m and more.
+
+RULES FOR A DISTRICT FILE (so the pass has nothing to do): on a walk one square wide, a bench goes 0.5 m off the wall (its middle), never on the
+square's middle line and never in front of a door or a glass hall end; nothing that blocks goes on a one-square walk at all; a row along a kerb
+stands within 1 m of the road's edge.
+
 ## THE LONG LEGS — no post ends in the air (2026-11-30, mondo: "some pole floating in the air", the lantern lane by the Arcade, Entertainment)
 - CAUSE: an `arch` row stands at ONE height (its building's base, or the ground under its origin). The lantern lane was one row 30 m long at the height of its west end; the walk under it drops 1.75 m on the way to the Arcade's door, so every post past the drop ended 1.75 m up. The same class as THE GROUNDED FENCES and THE SLANTED MEDIANS: one long thing, one height.
 - THE LANE (`docs/disaster-city/districts/E.js`): now a row a bay of posts (`dc:E-lane-<w|e>-b<k>:arch`), a row a gate (`-g<i>`), a row a blade sign (`-s<i>`, its origin under its own post). Each stands on the ground under itself; the lanterns always did (a prop each).
@@ -15753,3 +15847,25 @@ Not done: no NPC, sign or name was added to any of the three; no vista row for t
 - NOT TOUCHED: `hills:quarrycut` (wide rock boxes over a cut), posts that stand IN higher ground (they just go into it).
 - The bake from main moved one `city_bench` (x -68.25 z -210.735, Financial) that some PR set by hand in data.js: kept as on main.
 - Proof `/mnt/project-files/floating-pole/lantern_lane_after.png`.
+
+## THE MANHOLES — every way from the city's streets into the Sewers is an open manhole (2026-11-30)
+mondo 11-30 (Bayside, Medical staging): "There is this building with a door that says it leads to the sewers. Dont we already have manholes
+and stuff? Why would a building lead to the sewers? Get rid of this. The entrance to the sewers needs to be a man hole or something ...
+You dont get to the sewers by a random door in a random building."
+- WHAT THE BUILDING WAS: link `sewers_power`'s city end, a `leaf_bulkhead` door at a place written by hand on 11-16 (x 203.3, z 113.75, the
+  Power station's east wall THEN). THE SPREAD moved the district; the row was not in the bake's JOIN list, so the door stayed, stranded in
+  Bayside. A free LEAF door in a city room gets a sprite building, an awning and a name sign behind it (three-renderer.js
+  `_hqBuildCityEntrances`): that was the "building". A `way` gets none.
+- THE RULE NOW: a way from Disaster City's streets down into the Sewers is `way: 'manhole'` (data.js `DOOR_HQ.ways.manhole`, three-renderer.js
+  `_hqWayBuilders.manhole`: the dark mouth in an iron collar, the ladder's rails standing out of it, the city's own cover dragged half off,
+  sliding clear as you come up; flat, no blocker, CLIMB DOWN). Never a leaf door on a building. The four: `sewer` (the pavement before the
+  Pump court; was a bulkhead on the valve house's back wall, `Q.join('sewer')` in districts/I.js, gone; the valve house stays a walk-in),
+  `sewers_power` (the Power station's yard, south of its east door), `stadium_sewers`, `docks_sewer` (both were the kerb inlet `gutter`).
+  `streets_drain` stays a `gutter`: it goes to the Woods' storm drain, not the Sewers.
+- THE BAKE: `JOIN.sewer` + `JOIN.sewers_power` = `spot(plot, lx, ly, face, 'P', true)`; the new last argument keeps only the manhole's own
+  square clear (the 3 x 3 of a door's spot pushed an `ind_panel` and two barrels off the Pump court). `sewers_power` is in the list of link
+  rows the tool re-writes, so the spread carries it. A free end's `face` = the side the walker lands on: keep it off a wall.
+- The Sewers' ends are unchanged (the `pump` bulkhead at the shaft's foot, the cell grates): underground you climb up a ladder to them.
+- PROOF: the cloud browser ran out of memory in the city room three times (and in the old streets), so the manhole was photographed in the
+  Garage with a test row (`--pre=DOOR_HQ.rooms.garage.doors.push({... way:'manhole' ...})`): `/mnt/project-files/sewer-manholes/`. Not seen
+  in the city itself.

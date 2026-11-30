@@ -13414,6 +13414,7 @@ const ThreeRenderer = (function () {
     _DEPLOY_3D_BUILDERS.nrUnload = function (x, y) { return _npDeployProp('https://cdn.entropywars.net/Assets/world/packs/pizzadoggy_psx_mega_pack/large_props/cardboard_box_2.glb', x, y, { w: 0.3 }); };
     _DEPLOY_3D_BUILDERS.nrJuryRig = function (x, y) { return _npDeployProp('https://cdn.entropywars.net/Assets/world/packs/elbolilloduro/ebd_housesonwater_generator.glb', x, y, { w: 0.4 }); };
     _DEPLOY_3D_BUILDERS.nrWetFloorSign = function (x, y) { return _npDeployProp('https://cdn.entropywars.net/Assets/world/hq/models/Meshy_AI_a_yellow_wet_floor_sign_0903105220_texture.glb', x, y, { h: 0.26 }); };
+    _DEPLOY_3D_BUILDERS.arSelfPortrait = function (x, y) { return _npDeployProp('https://cdn.entropywars.net/Assets/world/props/meshy/painting_portrait.glb', x, y, { h: 0.42 }); };   // 🎨 the Artist's Self-Portrait (the city's framed portrait prop, stood on the square)
     _DEPLOY_3D_BUILDERS.nrHayBale = function (x, y) { return _npDeployProp('https://cdn.entropywars.net/Assets/world/props/meshy/wishlist/hay_bale.glb', x, y, { w: 0.32 }); };   // 🌾 the Farmer's Hay Bale (THE COMING RACES 2026-11-19)
 
     /* Teleport gate pairs (Grave Passage / Tunnel Network) — until now
@@ -22440,6 +22441,290 @@ const ThreeRenderer = (function () {
         if (kind === 'upload') setTimeout(function () { for (var j = 0; j < _IF_PLUGS; j++) R.plugs[j].dir = 1; }, ms || 900);
         return true;
     }
+    /* 🃏 THE TAROTDACTYL (2026-11-30, thread "Build Artist and Tarotdactyl spells"; mondo picked the model 11-29, "individually animated
+       parts", the card fan taken off the body on purpose). ONE Meshy file (Assets/characters/races/tarotdactyl/male/tarotdactyl_wings.glb):
+       Meshy's man-shaped rig with the wings re-weighted to four new bones by bake-tarot.py (ewwing_L / ewwing_R at the shoulder,
+       ewwing_L1 / ewwing_R1 the fold). _tdBuild puts the body in ewTdBody (pivot = the hips, so it can lift and lean) and floats THE
+       CARD FAN at its chest: ewTdFan > ewTdCard0..3 > ewTdHold0..3 > the card's two faces (one picture sheet,
+       tarot_cards.png: Sun, Moon, Tower, Death, the back). A clip is keyframes on those nodes and bones (_abClip). Meshy's bones do
+       not sit square to the world, so a pose says each turn in the WORLD's frame at rest and _tdQ makes the joint's own turn of it.
+       A spell row's `animSlot` tdDeal0..3 deals ITS card: it lifts out of the fan and flies at the target (the big card at the
+       target is three-vfx-effects.js THE TAROTDACTYL). _tdTick (the board's unit loop) folds a card on cooldown out of the fan
+       (unit._spellCooldowns, synced: the guest's fan shows the same). Kill switch window.EW_NO_TD_FAN. */
+    var TD_CARDS_URL = 'https://cdn.entropywars.net/Assets/characters/races/tarotdactyl/male/tarot_cards.png';
+    var _TD_BONES = ['Hips', 'Spine02', 'Spine01', 'Spine', 'neck', 'Head', 'ewwing_L', 'ewwing_L1', 'ewwing_R', 'ewwing_R1',
+        'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'RightUpLeg', 'RightLeg', 'RightFoot'];
+    var _TD_SPELLS = ['tdSun', 'tdMoon', 'tdTower', 'tdDeath'];
+    var _TD_HIP = 0.91, _TD_FAN_Y = 0.80, _TD_FAN_Z = 0.52, _TD_CW = 0.21, _TD_CH = 0.42, _tdOn = false;
+    function _tdCardGeo(i, back) {
+        var g = new THREE.PlaneGeometry(_TD_CW, _TD_CH), uv = g.attributes.uv, k = back ? 4 : i, u0 = (k + 0.02) / 5, u1 = (k + 0.98) / 5;
+        for (var v = 0; v < uv.count; v++) uv.setX(v, uv.getX(v) < 0.5 ? u0 : u1);
+        if (back) g.rotateY(Math.PI);
+        return g;
+    }
+    function _tdBuild(root) {
+        var B = {};
+        root.traverse(function (n) { if (n.isBone && !B[n.name]) B[n.name] = n; });
+        if (!B.Hips || !B.ewwing_L || !B.ewwing_R || !B.ewwing_L1 || !B.ewwing_R1) return null;
+        root.updateMatrixWorld(true);
+        var G = function (name) { var g = new THREE.Group(); g.name = name; return g; };
+        var rq = root.getWorldQuaternion(new THREE.Quaternion()).invert();
+        var W = {};
+        _TD_BONES.forEach(function (nm) { if (B[nm]) W[nm] = B[nm].getWorldQuaternion(new THREE.Quaternion()).premultiply(rq); });
+        var body = G('ewTdBody'); body.position.set(0, _TD_HIP, 0);
+        root.children.slice().forEach(function (c) { root.remove(c); c.position.y -= _TD_HIP; body.add(c); });
+        root.add(body);
+        var fan = G('ewTdFan'); fan.position.set(0, _TD_FAN_Y, _TD_FAN_Z); root.add(fan);
+        var tex = _miscTex(TD_CARDS_URL);
+        var mat = new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5, fog: false }); mat.toneMapped = false;
+        for (var i = 0; i < 4; i++) {
+            var a = (i - 1.5) * 0.33, card = G('ewTdCard' + i), hold = G('ewTdHold' + i);
+            card.position.set(Math.sin(a) * 0.36, Math.cos(a) * 0.36 - 0.36 + 0.02 * Math.abs(i - 1.5), 0.012 * i);
+            card.rotation.set(0, 0, -a);
+            var f = new THREE.Mesh(_tdCardGeo(i, false), mat), bk = new THREE.Mesh(_tdCardGeo(i, true), mat);
+            f.name = 'ewTdFace' + i; bk.name = 'ewTdBack' + i;
+            [f, bk].forEach(function (m) { m.userData.ewGear = true; m.raycast = _ifNoRay; m.castShadow = false; hold.add(m); });
+            card.add(hold); fan.add(card);
+        }
+        root._ew_fitBox = new THREE.Box3(new THREE.Vector3(-0.82, 0, -0.5), new THREE.Vector3(0.82, 2.0, 0.6));
+        var R = { n: {}, w: W };
+        var add = function (n) { if (n) R.n[n.name] = { p: n.position.clone(), q: n.quaternion.clone(), s: n.scale.clone() }; };
+        add(body); add(fan);
+        for (var c = 0; c < 4; c++) add(fan.children[c]);
+        _TD_BONES.forEach(function (nm) { add(B[nm]); });
+        var clips = {};
+        Object.keys(_TD_POSES).forEach(function (slot) {
+            var p = _TD_POSES[slot];
+            clips[slot] = _abClip(slot, p[0], function (u) { return _tdPose(p[1](u) || {}, R); }, R);
+        });
+        for (var d = 0; d < 4; d++) (function (k) {
+            clips['tdDeal' + k] = _abClip('tdDeal' + k, k === 3 ? 1.4 : 1.25, function (u) { return _tdPose(_tdDeal(u, k), R); }, R);
+        })(d);
+        clips.run = clips.walk; clips.jump = clips.walk;
+        clips.cast = clips.castMagic = clips.castRanged = clips.castSupport = clips.castHeal = clips.castAOE = clips.tdDeal0;
+        clips.castUltimate = clips.tdDeal3; clips.attack = clips.castMelee;
+        _tdOn = true;
+        return clips;
+    }
+    /* a bone's own turn for a turn said in the world's frame at rest (x: nod forward, y: turn left, z: roll) */
+    var _tdE = null, _tdD = null, _tdT = null;
+    function _tdQ(R, name, x, y, z) {
+        var W = R.w[name], B = R.n[name];
+        if (!W || !B) return null;
+        if (!_tdE) { _tdE = new THREE.Euler(0, 0, 0, 'XYZ'); _tdD = new THREE.Quaternion(); _tdT = new THREE.Quaternion(); }
+        _tdE.set(x || 0, y || 0, z || 0); _tdD.setFromEuler(_tdE);
+        _tdT.copy(W).invert().multiply(_tdD).multiply(W);   // W^-1 D W
+        _tdT.premultiply(B.q);
+        return [_tdT.x, _tdT.y, _tdT.z, _tdT.w];
+    }
+    function _tdSin(u, hz, ph) { return Math.sin((u * hz + (ph || 0)) * Math.PI * 2); }
+    /* a pose's numbers (all default 0) -> the nodes' turns. lift (m off the floor) bob, lean (the body tips forward) yaw roll;
+       wL wR (a wing comes DOWN and out: 0 = at rest, held up; 1 = level), fL fR (the outer half folds further), sL sR (a wing sweeps
+       forward: 1 = wrapped round the front; below 0 = thrown back), nod turn (the head), tuck (the legs draw up),
+       fy fz (the fan's shift, m) fs (its spread: 1 = wide), c = [per card: { x y z (m), rx ry rz, s }] */
+    function _tdPose(a, R) {
+        var f = function (n) { return a[n] || 0; }, d = {};
+        d.ewTdBody = { p: [0, f('lift') + f('bob'), 0], r: [f('lean'), f('yaw'), f('roll')] };
+        var qa = function (nm, x, y, z) { var q = _tdQ(R, nm, x, y, z); if (q) d[nm] = { qa: q }; };
+        qa('ewwing_L', 0, -f('sL') * 1.25, -f('wL') * 0.95);
+        qa('ewwing_R', 0, f('sR') * 1.25, f('wR') * 0.95);
+        qa('ewwing_L1', 0, -f('sL') * 0.35, -(f('fL') * 0.7 + f('wL') * 0.12));
+        qa('ewwing_R1', 0, f('sR') * 0.35, f('fR') * 0.7 + f('wR') * 0.12);
+        qa('neck', f('nod') * 0.55, f('turn') * 0.6, 0);
+        qa('Head', f('nod') * 0.45, f('turn') * 0.4, f('tilt'));
+        qa('Spine', f('arch') * -0.25, 0, 0);
+        var t = f('tuck');
+        qa('LeftUpLeg', -0.75 * t, 0, 0); qa('RightUpLeg', -0.75 * t, 0, 0);
+        qa('LeftLeg', 0.9 * t, 0, 0); qa('RightLeg', 0.9 * t, 0, 0);
+        qa('LeftFoot', 0.5 * t, 0, 0); qa('RightFoot', 0.5 * t, 0, 0);
+        d.ewTdFan = { p: [0, f('lift') + f('bob') * 0.6 + f('fy'), f('fz')] };
+        var fs = f('fs'), cc = a.c || [];
+        for (var i = 0; i < 4; i++) {
+            var o = cc[i] || {}, sp = (i - 1.5) * fs;
+            d['ewTdCard' + i] = { p: [(o.x || 0) + sp * 0.07, o.y || 0, o.z || 0], r: [o.rx || 0, o.ry || 0, (o.rz || 0) - sp * 0.12], s: o.s == null ? 1 : o.s };
+        }
+        return d;
+    }
+    /* each card's own drift in the fan (phase by its place) */
+    function _tdDrift(u, hz, amp) {
+        var c = [];
+        for (var i = 0; i < 4; i++) c.push({ y: amp * _tdSin(u, hz, i * 0.23), ry: 0.22 * amp * 10 * _tdSin(u, hz, i * 0.31 + 0.1), rz: 0.04 * _tdSin(u, hz, i * 0.17 + 0.4), z: 0.01 * _tdSin(u, hz, i * 0.4) });
+        return c;
+    }
+    /* THE DEAL (1.25 s; the card leaves the wing at 0.42 = about 530 ms): the wings open and throw back, card k lifts out of the fan
+       and turns its face up, then the leading wing sweeps forward and the card flies at the target, growing; Death (k 3) is slower
+       and both wings close round the front like a cloak */
+    function _tdDeal(u, k) {
+        var open = _mtS(u, 0.0, 0.22) * (1 - _mtS(u, 0.34, 0.46)), thr = _mtS(u, 0.36, 0.5) * (1 - _mtS(u, 0.7, 0.98));
+        var up = _mtS(u, 0.04, 0.28), go = _mtS(u, 0.4, 0.62), gone = _mtS(u, 0.58, 0.66), back = _mtS(u, 0.86, 1.0);
+        var c = _tdDrift(u, 2, 0.012), left = k < 2, death = k === 3;
+        var o = c[k];
+        o.y += 0.42 * up * (1 - back); o.z += 0.1 * up * (1 - back) + 3.2 * go * (1 - back); o.x += -(k - 1.5) * 0.12 * up * (1 - back);
+        o.rz += (k - 1.5) * 0.33 * up * (1 - back);   // it stands up straight out of the fan's lean
+        o.ry += Math.PI * 2 * _mtS(u, 0.1, 0.4) + Math.PI * 4 * go;
+        o.s = (1 + 0.5 * up + 1.3 * go) * (1 - gone) * (1 - back) + back;
+        if (gone > 0.99 && back < 0.01) o.s = 0.0001;
+        var p = { lift: 0.18 * open + 0.1 * thr, lean: 0.08 * open * -1 + 0.22 * thr, wL: 0.75 * open + (left || death ? 0.35 : 0.55) * thr, wR: 0.75 * open + (!left || death ? 0.35 : 0.55) * thr,
+            sL: -0.35 * open + ((left || death) ? 0.85 * thr : -0.1 * thr), sR: -0.35 * open + ((!left || death) ? 0.85 * thr : -0.1 * thr),
+            fL: 0.3 * thr, fR: 0.3 * thr, nod: -0.25 * open + 0.4 * thr, turn: (left ? 0.2 : -0.2) * thr * (death ? 0 : 1), tuck: 0.3 * open,
+            fs: 0.5 * up * (1 - back), fy: 0.03 * _tdSin(u, 1), c: c };
+        if (death) { p.lift += 0.2 * open; p.nod = 0.5 * thr - 0.4 * open; }
+        return p;
+    }
+    var _TD_POSES = {
+        /* idle (4.8 s loop): it stands, wings half open and breathing, the head cocks like a bird, the cards drift each on its own */
+        idle: [4.8, function (u) {
+            var br = _tdSin(u, 1), look = _mtS(u, 0.18, 0.24) - _mtS(u, 0.5, 0.56) * 2 + _mtS(u, 0.82, 0.88);
+            return { bob: 0.012 * br, wL: 0.1 + 0.05 * br, wR: 0.1 + 0.05 * _tdSin(u, 1, 0.08), fL: 0.06 * _tdSin(u, 2, 0.2), fR: 0.06 * _tdSin(u, 2, 0.3),
+                turn: 0.45 * look, tilt: 0.12 * look, nod: 0.05 * _tdSin(u, 2), fy: 0.025 * _tdSin(u, 1, 0.3), fs: 0.12 * _tdSin(u, 1, 0.5), c: _tdDrift(u, 2, 0.014) };
+        }],
+        /* the move (0.8 s loop): off the ground, two full beats of the wings, legs drawn up, the fan streams with it */
+        walk: [0.8, function (u) {
+            var b = 0.5 + 0.5 * _tdSin(u, 1), lag = 0.5 + 0.5 * _tdSin(u, 1, -0.14);
+            return { lift: 0.55, bob: 0.1 * _tdSin(u, 1, 0.22), lean: 0.3, wL: 0.15 + 0.95 * b, wR: 0.15 + 0.95 * b, fL: -0.25 + 0.7 * lag, fR: -0.25 + 0.7 * lag,
+                tuck: 0.8, nod: -0.25, fy: -0.06 + 0.03 * _tdSin(u, 1, 0.4), fz: 0.1, fs: 0.2, c: _tdDrift(u, 2, 0.02) };
+        }],
+        /* Card Flick (the basic attack, 0.9 s, lands at 0.45): one wing snaps forward like a dealer's wrist */
+        castMelee: [0.9, function (u) {
+            var wind = _mtBump(u, 0.0, 0.25, 0.4), fl = _mtS(u, 0.32, 0.46) * (1 - _mtS(u, 0.6, 0.95));
+            return { wR: 0.4 * wind + 0.5 * fl, sR: -0.4 * wind + 0.9 * fl, fR: 0.4 * fl, wL: 0.25 * fl, lean: 0.12 * fl, yaw: 0.25 * wind - 0.3 * fl, nod: 0.2 * fl,
+                turn: -0.15 * fl, fy: 0.03 * fl, fs: 0.3 * fl, c: _tdDrift(u, 3, 0.012) };
+        }],
+        /* hit (0.6 s): knocked back, wings thrown wide, the fan jumps apart */
+        hit: [0.6, function (u) {
+            var k = _mtBump(u, 0.0, 0.14, 0.75), c = _tdDrift(u, 5, 0.03 * k + 0.004);
+            for (var i = 0; i < 4; i++) { c[i].x = (i - 1.5) * 0.09 * k; c[i].rz += (i - 1.5) * 0.3 * k; c[i].z += 0.08 * k; }
+            return { lean: -0.22 * k, lift: 0.06 * k, wL: 0.8 * k, wR: 0.8 * k, sL: -0.3 * k, sR: -0.3 * k, nod: -0.5 * k, arch: k, fy: 0.08 * k, c: c };
+        }],
+        /* death (2.2 s, held): one last beat, it folds and comes down on its chest, the cards drop one by one and lie where they fall */
+        death: [2.2, function (u) {
+            var beat = _mtBump(u, 0.0, 0.12, 0.3), fall = _mtS(u, 0.22, 0.55), fl = fall * fall, c = [];
+            for (var i = 0; i < 4; i++) {
+                var dr = _mtS(u, 0.3 + 0.09 * i, 0.62 + 0.09 * i), d2 = dr * dr;
+                c.push({ y: -(_TD_FAN_Y - 0.12 + 0.02 * i) * d2, x: (i - 1.5) * 0.22 * dr, z: 0.25 * dr + 0.1 * i * dr, rx: -(Math.PI / 2) * dr, rz: (i - 1.5) * 0.5 * dr + 0.6 * Math.sin(dr * 7 + i) * (1 - dr) });
+            }
+            return { lift: 0.25 * beat - 0.62 * fl, lean: 1.25 * fall, wL: 0.9 * beat + 0.95 * fall, wR: 0.9 * beat + 0.8 * fall, fL: 0.5 * fall, fR: 0.3 * fall,
+                sL: -0.2 * fall, sR: -0.15 * fall, nod: -0.5 * beat + 0.3 * fall, turn: 0.5 * fall, tuck: 0.5 * fall, c: c };
+        }]
+    };
+    function _tdTick(entry, uid) {
+        if (!entry || !entry.model || window.EW_NO_TD_FAN) return;
+        var H = entry._ew_tdHold;
+        if (!H) { H = entry._ew_tdHold = []; for (var i = 0; i < 4; i++) H.push(entry.model.getObjectByName('ewTdHold' + i)); }
+        if (!H[0]) return;
+        if (entry._ew_oneShot) return;   // a deal in flight keeps its card
+        var u = _findUnit(uid), cd = (u && u._spellCooldowns) || null, rnd = (state && state.round) || 0;
+        for (var k = 0; k < 4; k++) {
+            if (!H[k]) continue;
+            var out = !!(cd && cd[_TD_SPELLS[k]] != null && cd[_TD_SPELLS[k]] - rnd > 0), want = out ? 0.0001 : 1, s = H[k].scale.x;
+            if (Math.abs(s - want) > 0.001) { s += (want - s) * 0.18; if (Math.abs(s - want) < 0.01) s = want; H[k].scale.set(s, s, s); H[k].rotation.y = (1 - s) * Math.PI; }
+        }
+    }
+    /* 🎨 THE ARTIST (2026-11-30, same thread; mondo picked the painter 11-29, "palette and brushes float and paint"). Meshy's body and
+       rig (Assets/characters/races/artist/male/Meshy_AI_artist_Running.glb) on the shared library's clips; _arBuild only hangs THE
+       BRUSHES on it and returns no clips (so the library stays): ewArBrushes > ewArBrush0..2, three long brushes made in code (a
+       turned wood handle, a brass ferrule, a head of bristles loaded with red, blue, yellow), each floating on its own beside his
+       shoulders. They are moved by _arStep, from the brush head's own draw hook, so they float on every stage (board, party
+       builder, dock, team room). On the board the unit loop (_arTick) watches the clip he plays and gives the brushes their
+       part of the cast: `flick` (one brush whips forward), `draw` (two trace a frame in the air), `easel` (one dabs at the easel
+       beside him), `master` (all three paint big arcs). Kill switch window.EW_NO_AR_BRUSH. */
+    var _AR_COL = [0xd8342a, 0x2a62d8, 0xf2c21a], _arOn = false, _arTexs = null;
+    var _AR_HOME = [[0.42, 1.36, 0.10], [-0.44, 1.44, 0.04], [0.16, 1.80, -0.16]];
+    var _AR_CAST = [['Left_Slash', 'flick'], ['Checkout_Gesture', 'draw'], ['Formal_Bow', 'easel'], ['Magic_Genie', 'master']];
+    function _arTex(kind) {
+        if (!_arTexs) _arTexs = {};
+        if (_arTexs[kind]) return _arTexs[kind];
+        var cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
+        var x = cv.getContext('2d'), i, s = 11;
+        var rnd = function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+        if (kind === 'wood') { x.fillStyle = '#7a4a24'; x.fillRect(0, 0, 64, 64); for (i = 0; i < 40; i++) { x.fillStyle = rnd() < 0.5 ? 'rgba(40,20,8,0.35)' : 'rgba(190,130,70,0.3)'; x.fillRect(rnd() * 64, 0, 1 + rnd() * 2, 64); } x.fillStyle = 'rgba(20,10,4,0.5)'; x.fillRect(0, 0, 64, 5); }
+        else if (kind === 'brass') { var g = x.createLinearGradient(0, 0, 64, 0); g.addColorStop(0, '#6a5220'); g.addColorStop(0.35, '#f0d890'); g.addColorStop(0.6, '#b08a38'); g.addColorStop(1, '#5a4418'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); x.fillStyle = 'rgba(40,28,8,0.6)'; x.fillRect(0, 14, 64, 3); x.fillRect(0, 46, 64, 3); }
+        else { x.fillStyle = '#ffffff'; x.fillRect(0, 0, 64, 64); for (i = 0; i < 70; i++) { x.fillStyle = rnd() < 0.5 ? 'rgba(0,0,0,0.22)' : 'rgba(255,255,255,0.5)'; x.fillRect(rnd() * 64, 0, 1, 64); } var g2 = x.createLinearGradient(0, 0, 0, 64); g2.addColorStop(0, 'rgba(60,40,20,0.75)'); g2.addColorStop(0.45, 'rgba(60,40,20,0)'); x.fillStyle = g2; x.fillRect(0, 0, 64, 64); }
+        var t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (THREE.sRGBEncoding) t.encoding = THREE.sRGBEncoding;
+        return (_arTexs[kind] = t);
+    }
+    function _arBuild(root) {
+        if (typeof document === 'undefined') return null;
+        var B = {};
+        root.traverse(function (n) { if (n.isBone && !B[n.name]) B[n.name] = n; });
+        var all = new THREE.Group(); all.name = 'ewArBrushes';
+        var wood = new THREE.MeshStandardMaterial({ map: _arTex('wood'), roughness: 0.6, metalness: 0 });
+        var brass = new THREE.MeshStandardMaterial({ map: _arTex('brass'), roughness: 0.35, metalness: 0.6 });
+        /* a brush lies along its own +Y: the bristles' tip at the top */
+        var hPts = [[0.004, 0], [0.011, 0.01], [0.014, 0.12], [0.019, 0.3], [0.016, 0.44]], bPts = [[0.02, 0], [0.034, 0.05], [0.03, 0.11], [0.012, 0.17], [0.0, 0.2]];
+        var V2 = function (a) { return a.map(function (p) { return new THREE.Vector2(p[0], p[1]); }); };
+        var gH = new THREE.LatheGeometry(V2(hPts), 10), gF = new THREE.CylinderGeometry(0.02, 0.0165, 0.09, 10), gB = new THREE.LatheGeometry(V2(bPts), 10);
+        gF.translate(0, 0.485, 0); gB.translate(0, 0.53, 0);
+        [gH, gF, gB].forEach(function (g) { g.translate(0, -0.36, 0); });   // the pivot: a little above the middle, where a hand would hold it
+        for (var i = 0; i < 3; i++) {
+            var br = new THREE.Group(); br.name = 'ewArBrush' + i; br.position.set(_AR_HOME[i][0], _AR_HOME[i][1], _AR_HOME[i][2]); br.scale.setScalar(0.9);
+            var hair = new THREE.MeshStandardMaterial({ map: _arTex('hair'), color: _AR_COL[i], roughness: 0.5, metalness: 0, emissive: _AR_COL[i], emissiveIntensity: 0.25 });
+            var mh = new THREE.Mesh(gH, wood), mf = new THREE.Mesh(gF, brass), mb = new THREE.Mesh(gB, hair);
+            mb.name = i === 0 ? 'ewArDrive' : 'ewArHair' + i;
+            [mh, mf, mb].forEach(function (m) { m.userData.ewGear = true; m.raycast = _ifNoRay; m.frustumCulled = false; br.add(m); });
+            all.add(br);
+        }
+        root.add(all);
+        var top = 1.78;
+        try { root.updateMatrixWorld(true); if (B.head_end) { var inv = new THREE.Matrix4().copy(root.matrixWorld).invert(); top = B.head_end.getWorldPosition(new THREE.Vector3()).applyMatrix4(inv).y + 0.06; } } catch (e) {}
+        root._ew_fitBox = new THREE.Box3(new THREE.Vector3(-0.4, 0, -0.25), new THREE.Vector3(0.4, top, 0.25));
+        _arOn = true;
+        return null;
+    }
+    /* the brushes' places for this moment. t = seconds; cast = { kind, t0, ms } or null */
+    function _arStep(all, real) {
+        var S = all._ewAr || (all._ewAr = { t0: real - Math.random() * 9000, cast: null, br: [all.getObjectByName('ewArBrush0'), all.getObjectByName('ewArBrush1'), all.getObjectByName('ewArBrush2')] });
+        if (!S.br[0]) return;
+        var t = (real - S.t0) / 1000, c = S.cast, u = -1, kind = null;
+        if (c) { u = (real - c.t0) / c.ms; if (u >= 1 || u < 0) { S.cast = null; u = -1; } else kind = c.kind; }
+        for (var i = 0; i < 3; i++) {
+            var b = S.br[i]; if (!b) continue;
+            var H = _AR_HOME[i], ph = i * 2.1;
+            /* at rest: it bobs, leans, and turns slowly on its own length, the bristles up */
+            var x = H[0] + 0.03 * Math.sin(t * 0.9 + ph), y = H[1] + 0.05 * Math.sin(t * 1.3 + ph * 1.7), z = H[2] + 0.03 * Math.cos(t * 0.7 + ph);
+            var rx = 0.25 + 0.12 * Math.sin(t * 1.1 + ph), rz = (i === 1 ? 0.35 : -0.35) + 0.1 * Math.sin(t * 0.8 + ph * 0.6), ry = t * 0.5 + ph;
+            if (kind) {
+                var e = _mtS(u, 0, 0.18) * (1 - _mtS(u, 0.8, 1)), k = 0, px = x, py = y, pz = z, qx = rx, qz = rz;
+                if (kind === 'flick' && i === 0) {
+                    var wind = _mtBump(u, 0.05, 0.3, 0.45), sn = _mtS(u, 0.4, 0.52) * (1 - _mtS(u, 0.7, 0.95));
+                    px = 0.3; py = 1.5 + 0.25 * wind; pz = 0.25 - 0.25 * wind + 0.75 * sn; qx = -1.3 * wind + 1.9 * sn; qz = -0.1; k = 1;
+                } else if (kind === 'draw' && i < 2) {
+                    /* the two trace the frame's two halves, one up each side, and meet at the top */
+                    var a = _mtS(u, 0.15, 0.75), sg = i ? -1 : 1, ang = -Math.PI / 2 + sg * a * Math.PI;
+                    px = 0.42 * Math.cos(ang); py = 1.25 + 0.55 * Math.sin(ang); pz = 0.7; qx = 1.35; qz = -sg * 0.3 + 0.25 * Math.sin(u * 40); k = 1;
+                } else if (kind === 'easel' && i === 2) {
+                    var dab = Math.abs(Math.sin(u * Math.PI * 5));
+                    px = 0.25 + 0.1 * Math.sin(u * 17); py = 1.25 + 0.2 * Math.cos(u * 11); pz = 0.55 + 0.12 * dab; qx = 1.3; qz = 0; k = 1;
+                } else if (kind === 'master') {
+                    var w = u * Math.PI * 2 * (2 + i * 0.5) + ph;
+                    px = 0.75 * Math.sin(w); py = 1.7 + 0.45 * Math.sin(w * 2 + i); pz = 0.75 + 0.2 * Math.cos(w); qx = 1.2 + 0.3 * Math.sin(w * 2); qz = -0.9 * Math.cos(w); k = 1;
+                }
+                if (k) { x += (px - x) * e; y += (py - y) * e; z += (pz - z) * e; rx += (qx - rx) * e; rz += (qz - rz) * e; ry *= (1 - e); }
+            }
+            b.position.set(x, y, z); b.rotation.set(rx, ry, rz, 'ZXY');
+        }
+    }
+    function _arDriveHook() {
+        var all = this.parent && this.parent.parent;
+        if (!all || window.EW_NO_AR_BRUSH) return;
+        var real = performance.now(), S = all._ewAr;
+        if (S && real - (S.last || 0) < 4) return;
+        try { _arStep(all, real); if (all._ewAr) all._ewAr.last = real; } catch (e) {}
+    }
+    function _arCast(all, kind, ms) { if (!all) return false; if (!all._ewAr) _arStep(all, performance.now()); if (all._ewAr) all._ewAr.cast = { kind: kind, t0: performance.now(), ms: ms || 1200 }; return true; }
+    /* the board's unit loop: the clip he plays says what the brushes do (the guest plays the same clip, so no relay of its own) */
+    function _arTick(entry, uid) {
+        if (!entry || !entry.model) return;
+        var all = entry._ew_arAll || (entry._ew_arAll = entry.model.getObjectByName('ewArBrushes'));
+        if (!all) return;
+        var os = entry._ew_oneShot, nm = os ? os.name : null;
+        if (nm === entry._ew_arLast) return;
+        entry._ew_arLast = nm;
+        if (!nm || nm.indexOf('hit') === 0 || nm.indexOf('death') === 0) return;
+        var kind = 'flick';
+        for (var i = 0; i < _AR_CAST.length; i++) if (nm.indexOf(_AR_CAST[i][0]) >= 0) kind = _AR_CAST[i][1];
+        _arCast(all, kind, Math.max(700, Math.min(1500, (os.until - _animNow()) || 1200)));
+    }
     /* ⛄ THE SNOWMAN (2026-11-27, thread "Add a snowman character"; mondo: "a new character, Snowman, and make all the individual
        parts for it like the carrot and the stick arms and the 3 snow ball body parts ... unique animations for its spells"). ONE file
        (Assets/characters/races/snowman/male/snowman.glb, put together from five Meshy parts by project files snowman/tools/assemble.py;
@@ -22819,7 +23104,7 @@ const ThreeRenderer = (function () {
         var coil = o.coil == null ? 1 : o.coil;
         T.q.set(0, 0, 0, 1); T.p.set(0, 0, 0); T.c.set(0, 0, 0);
         for (k = 0; k <= N; k++) {
-            var bend = (k === 0 ? 0 : (typeof coil === 'function' ? coil(k) : coil) * R.ring[k]) + (o.bx ? o.bx(k) || 0 : 0) + (k === N ? (o.hb || 0) : 0);
+            var bend = (k === 0 ? 0 : (typeof coil === 'function' ? coil(k) : coil) * (o.shut ? 1 : R.gap) * R.ring[k]) + (o.bx ? o.bx(k) || 0 : 0) + (k === N ? (o.hb || 0) : 0);
             bsum += bend;
             T.a.setFromAxisAngle(T.X, bend);
             var wy = o.wy ? o.wy(k) || 0 : 0;
@@ -22836,6 +23121,7 @@ const ThreeRenderer = (function () {
         T.e.set(spin, o.turn || 0, o.tilt || 0);   // 'YZX': the spin first, then the lean, then the turn
         T.g.setFromEuler(T.e);
         var c = o.c || [0, R.cy, 0];
+        if (!o.shut) c = [c[0], c[1] + R.lift * Math.cos(o.tilt || 0), c[2]];   // THE GAP: the open ring is a little wider, so its middle stands a little higher
         T.v.copy(piv).multiplyScalar(-1).applyQuaternion(T.g);
         T.g.multiply(q0);
         P.ewOrS0 = { p: [c[0] + T.v.x - R.n.ewOrS0.p.x, c[1] + T.v.y - R.n.ewOrS0.p.y, c[2] + T.v.z - R.n.ewOrS0.p.z], qa: [T.g.x, T.g.y, T.g.z, T.g.w] };
@@ -22844,14 +23130,74 @@ const ThreeRenderer = (function () {
         P.ewOrWingR = { r: [0, -(o.wf || 0), -(o.wr == null ? (o.wl || 0) : o.wr)] };
         return P;
     }
+    /* THE TAIL CHASE (2026-11-30, mondo: "make it look less like it's autofellating itself ... maybe if it was chasing its tail
+       and its body made like an infinity pattern instead of a circle"). Two changes. THE GAP: in every ring pose the mouth is
+       OFF the tail (R.gap: the ring is 0.9 shut, the head runs a length behind the tail's tip); only a pose that says
+       `shut: true` closes it (Eat the Tail, the one moment it bites). THE EIGHT: the idle is no ring at all: the body lies along
+       a figure eight laid nearly flat (an infinity sign) and runs round it, head after tail, never catching it.
+       _orTrack = the eight as a table of points by length (z = a cos t, y = b sin 2t, x = h sin t: the two passes of the
+       crossing go over and under each other); _orEight(o, R) puts every joint ON it, `ph` (0 … 1) of a lap along, and turns each bone
+       down the line to the next joint. The eight lies nearly flat, leaning R.lean toward the viewer, its long way = the
+       unit's front-to-back, and the snake's back is up all the way round (a dragon flying a circuit, never upside down). */
+    function _orTrack(R) {
+        if (R.track) return R.track;
+        var n = 360, i, pts = [], len = [0], body = 0, k;
+        for (k = 0; k <= _OR_NT; k++) body += R.seg[k];
+        var f = function (t, a) { return [0.2 * Math.sin(t), 0.5 * a * Math.sin(2 * t), a * Math.cos(t)]; };
+        for (i = 0; i <= n; i++) { pts[i] = f(i / n * Math.PI * 2, 1); if (i) len[i] = len[i - 1] + Math.hypot(0, pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]); }
+        var a = body / 0.84 / len[n];   // the body is 0.84 of a lap: the head never reaches the tail
+        len = [0];
+        for (i = 0; i <= n; i++) { pts[i] = f(i / n * Math.PI * 2, a); if (i) len[i] = len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]); }
+        return (R.track = { pts: pts, len: len, total: len[n], n: n, a: a, b: 0.5 * a, body: body });
+    }
+    function _orTrackAt(K, s, out) {
+        s = ((s % K.total) + K.total) % K.total;
+        var lo = 0, hi = K.n;
+        while (hi - lo > 1) { var m = (lo + hi) >> 1; if (K.len[m] <= s) lo = m; else hi = m; }
+        var t = (s - K.len[lo]) / ((K.len[hi] - K.len[lo]) || 1), A = K.pts[lo], B = K.pts[hi];
+        return out.set(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t);
+    }
+    var _orE = null;
+    function _orEight(o, R) {
+        if (!_orE) _orE = { a: new THREE.Vector3(), b: new THREE.Vector3(), x: new THREE.Vector3(), y: new THREE.Vector3(), z: new THREE.Vector3(), m: new THREE.Matrix4(),
+            g: new THREE.Quaternion(), gp: new THREE.Quaternion(), l: new THREE.Quaternion(), h: new THREE.Quaternion(), X: new THREE.Vector3(1, 0, 0) };
+        var E = _orE, K = _orTrack(R), P = {}, N = _OR_NT, k, s = (o.ph || 0) * K.total, lean = o.lean == null ? R.lean : o.lean, sn = Math.sin(lean), cs = Math.cos(lean);
+        var c = o.c || [0, R.hover + K.b * sn + 0.45, 0];
+        for (k = 0; k <= N; k++) {
+            _orTrackAt(K, s, E.a); _orTrackAt(K, s + R.seg[k], E.b);
+            if (o.sw) { E.a.y += o.sw(k) || 0; E.b.y += o.sw(k + 1) || 0; }   // a side wave down the body (in the eight's plane)
+            /* the table is (off the plane, across, along): the plane leans `lean` from level about the long axis, and the
+               snake's back (bone +Y) is the plane's top all the way round: it never flies upside down */
+            var x0 = E.a.x, y0 = E.a.y, x1 = E.b.x, y1 = E.b.y;
+            E.a.set(-x0 * sn + y0 * cs, x0 * cs + y0 * sn, E.a.z); E.b.set(-x1 * sn + y1 * cs, x1 * cs + y1 * sn, E.b.z);
+            E.z.subVectors(E.b, E.a).normalize();
+            E.y.set(-sn, cs, 0).addScaledVector(E.z, -(E.z.x * -sn + E.z.y * cs)).normalize();
+            E.x.crossVectors(E.y, E.z);
+            E.g.setFromRotationMatrix(E.m.makeBasis(E.x, E.y, E.z));
+            if (k === 0) P.ewOrS0 = { p: [c[0] + E.a.x - R.n.ewOrS0.p.x, c[1] + E.a.y - R.n.ewOrS0.p.y, c[2] + E.a.z - R.n.ewOrS0.p.z], qa: [E.g.x, E.g.y, E.g.z, E.g.w] };
+            else {
+                E.l.copy(E.gp).invert().multiply(E.g);
+                if (k === N && o.hb) E.l.multiply(E.h.setFromAxisAngle(E.X, o.hb));
+                P[k === N ? 'ewOrHead' : 'ewOrS' + k] = { qa: [E.l.x, E.l.y, E.l.z, E.l.w] };
+            }
+            E.gp.copy(E.g);
+            s += R.seg[k];
+        }
+        P.ewOrJaw = { r: [o.jaw == null ? -0.1 : o.jaw, 0, 0] };
+        P.ewOrWingL = { r: [0, o.wf || 0, o.wl || 0] };
+        P.ewOrWingR = { r: [0, -(o.wf || 0), -(o.wr == null ? (o.wl || 0) : o.wr)] };
+        return P;
+    }
     /* the ripple that runs round the body: `n` whole waves round the ring, so the bends add up to nothing and the tail stays in the mouth */
     function _orWave(u, amp, n, hz, ph) { return function (k) { return k < 2 || k >= _OR_NT ? 0 : amp * Math.sin((u * hz + (ph || 0) - k * n / _OR_NT) * Math.PI * 2); }; }
     var _OR_POSES = {
-        /* idle (9 s): the wheel turns once on the spot, head after tail. It bobs, a ripple runs down the body, the jaw works on
-           the tail, the wings beat slowly */
+        /* idle (9 s, THE TAIL CHASE): one lap of the figure eight, head after tail. The tail's tip flicks just out of reach, the
+           head snaps at it twice a lap and misses, the wings beat slowly, the whole thing bobs */
         idle: [9.0, function (u, R) {
-            return { spin: R.spin0 + u * Math.PI * 2, c: [0, R.cy + 0.07 * _orSin(u, 3), 0], tilt: 0.05 * _orSin(u, 1), turn: 0.06 * _orSin(u, 1, 0.25),
-                bx: _orWave(u, 0.035, 3, 4), wy: _orWave(u, 0.02, 2, 3), jaw: -0.12 + 0.09 * _orSin(u, 9), wl: 0.1 + 0.22 * _orSin(u, 6), wf: 0.05 };
+            var snap = _orB((u * 2) % 1, 0.62, 0.7, 0.8);
+            return { eight: 1, ph: u, c: [0, R.hover + _orTrack(R).b * Math.sin(R.lean) + 0.45 + 0.06 * _orSin(u, 3), 0],
+                sw: function (k) { return k < 5 ? 0.05 * (5 - k) / 5 * _orSin(u, 6, k * 0.12) : 0; },
+                jaw: -0.05 + 0.5 * snap, hb: -0.1 * snap, wl: 0.15 + 0.25 * _orSin(u, 6), wf: 0.05 };
         }],
         /* the roll (1.5 s a turn): it drops to the floor and rolls like a wheel, wings laid back, a little bounce */
         walk: [1.5, function (u, R) {
@@ -22918,7 +23264,7 @@ const ThreeRenderer = (function () {
         orDevour: [1.4, function (u, R) {
             var g = _orS(u, 0.1, 0.52) * (1 - _orS(u, 0.74, 0.97)), ch = _orS(u, 0.06, 0.12) * (1 - _orS(u, 0.56, 0.62));
             var bite = 0.5 + 0.5 * Math.sin(u * Math.PI * 2 * 5.5 - 1.2);
-            return { coil: 1 + 0.42 * g, spin: R.spin0 + 0.9 * g, c: [0, R.cy - 0.2 * g, 0], wy: function (k) { return 0.035 * g; },
+            return { coil: (1 + 0.42 * g) * (R.gap + (1 - R.gap) * _orS(u, 0.04, 0.14) * (1 - _orS(u, 0.86, 0.98))) / R.gap, spin: R.spin0 + 0.9 * g, c: [0, R.cy - 0.2 * g, 0], wy: function (k) { return 0.035 * g; },
                 bx: function (k) { return k > 18 && k < _OR_NT ? 0.03 * ch * bite : 0; },
                 jaw: -0.1 + 0.42 * ch * bite - 0.15 * g * (1 - ch), hb: 0.1 * ch * bite, wl: 0.5 * g + 0.2 * ch * bite, wf: 0.1 };
         }],
@@ -22957,10 +23303,11 @@ const ThreeRenderer = (function () {
           R.cy = s0.position.y + (ay * Math.cos(R.spin0) - az * Math.sin(R.spin0)); }
         /* the loader's measure is the ring at rest plus the hover under it (the wings do not count: they made it wider than tall) */
         var rad = ex.radius || 1.2;
+        R.lean = 0.5; R.gap = 0.9; R.lift = rad * (1 / R.gap - 1);   // THE GAP: the mouth is off the tail in every ring pose
         root._ew_fitBox = new THREE.Box3(new THREE.Vector3(-0.6, 0, -rad - 0.2), new THREE.Vector3(0.6, R.cy + rad + 0.2, rad + 0.2));
         root.traverse(function (m) { if (m.isSkinnedMesh) m.frustumCulled = false; });   // the bones carry it far outside the straight bind box
         var clips = {};
-        Object.keys(_OR_POSES).forEach(function (slot) { var p = _OR_POSES[slot]; clips[slot] = _abClip(slot, p[0], function (u) { return _orPose(p[1](u, R) || {}, R); }, R); });
+        Object.keys(_OR_POSES).forEach(function (slot) { var p = _OR_POSES[slot]; clips[slot] = _abClip(slot, p[0], function (u) { var o = p[1](u, R) || {}; return o.eight ? _orEight(o, R) : _orPose(o, R); }, R); });
         clips.run = clips.walk; clips.attack = clips.castMelee;
         clips.castMagic = clips.cast; clips.castRanged = clips.cast; clips.castHeal = clips.castSupport;
         clips.castAOE = clips.orReturn; clips.castUltimate = clips.orReturn;
@@ -24777,6 +25124,10 @@ const ThreeRenderer = (function () {
         jellyBody: function (root) { return _jfBuild(root); },
         /* 🔌 THE INTERFACE (above, _ifBuild): her body hung under the server cube, the wires made each frame, the pixel face */
         interfaceBody: function (root, anims, deps) { return _ifBuild(root, anims, deps || []); },
+        /* 🃏 THE TAROTDACTYL (above, _tdBuild): the body's lift, the four wing bones, the card fan */
+        tarotBody: function (root) { return _tdBuild(root); },
+        /* 🎨 THE ARTIST (above, _arBuild): three floating brushes on the library's body (no clips of its own) */
+        artistBody: function (root) { return _arBuild(root); },
         /* ⛄ THE SNOWMAN (above, _snBuild): three balls, two sticks, a carrot, coal, a hat and a scarf, each its own part */
         snowman: function (root) { return _snBuild(root); },
         /* 🐟 THE DEEP SEA FISH IN PIECES (above, _dfBuild): the jaw, the lure and its jellyfish, the fans, the eel tail */
@@ -26444,7 +26795,8 @@ const ThreeRenderer = (function () {
     function _cloneMorphGuard(c) {
         if (c) c.traverse(function (n) {
             if (n.isMesh && (n.name === 'ewSaHalo' || n.name === 'ewSaDrive')) { n.onBeforeRender = n.name === 'ewSaHalo' ? _saHaloHook : _saDriveHook; return; }
-            if (n.isMesh && n.name === 'ewIfWires') { n.onBeforeRender = _ifDriveHook; return; }   // 🔌 THE INTERFACE: her wires on every stage   // 🔥 SATURN's glow card + its sky's driver (THE PLASMA DISK)
+            if (n.isMesh && n.name === 'ewIfWires') { n.onBeforeRender = _ifDriveHook; return; }
+            if (n.isMesh && n.name === 'ewArDrive') { n.onBeforeRender = _arDriveHook; return; }   // 🎨 THE ARTIST: his brushes float on every stage   // 🔌 THE INTERFACE: her wires on every stage   // 🔥 SATURN's glow card + its sky's driver (THE PLASMA DISK)
             if (!n.isSkinnedMesh || n.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender) return;
             n.onBeforeRender = (n.parent && n.parent.isMesh && n.parent.geometry === n.geometry) ? _twinFollowParent : _morphListGuard;
         });
@@ -27665,6 +28017,8 @@ const ThreeRenderer = (function () {
             if (_tvStatic) _tvStaticTick();   // 📺 THE CURSED TV: the shared snow moves (throttled, once a frame whoever asks)
             if (_vrCodeTex) _vrCodeTick();   // 🦠 THE VIRUS: the code runs down the tendrils
             if (_ifOn && entry.modelDef && entry.modelDef.procRig === 'interfaceBody') _ifUnitTick(entry, uid, dt, now);   // 🔌 THE INTERFACE: the wires, the swing, the face
+            if (_tdOn && entry.modelDef && entry.modelDef.procRig === 'tarotBody') _tdTick(entry, uid);   // 🃏 THE TAROTDACTYL: a card on cooldown is out of the fan
+            if (_arOn && entry.modelDef && entry.modelDef.procRig === 'artistBody') _arTick(entry, uid);   // 🎨 THE ARTIST: the brushes take their part of the cast
             if (_hlOn) _hlUnitTick(entry, uid, now);   // 🎭 THE HOLLOW: the masks at home, the mask a Masked unit wears
             if (entry.modelDef && entry.modelDef.procRig === 'abomination') _abLimbTick(entry, uid, dt);
             if (entry._ew_oriRace !== false) _oriWatch(entry, uid);   // 🕊 THE ORIGAMI IN A FIGHT: a held shape met from the state alone
@@ -32795,7 +33149,7 @@ const ThreeRenderer = (function () {
                 }
                 m.visible = dkDress && dkAnim;
                 var inner = new THREE.Group();
-                inner.rotation.y = def.yawOffset || 0;
+                inner.rotation.y = (def.yawOffset || 0) + (def.showYaw || 0);   // showYaw: a unit shown side-on in the menus (the Ouroboros: its circle faces you)
                 inner.add(m);
                 body.add(inner);
                 if (entry.procClips) _procRigAttachEye(m, 'dock');
@@ -47896,7 +48250,7 @@ const ThreeRenderer = (function () {
         firetruck:    { m: 9.0, yaw: Math.PI / 2, foot: 2.2, w: 2.5, h: 3.4, color: 0xc81e1e, lift: 0.16, beacon: true },
         schoolbus:    { m: 10.5, yaw: Math.PI / 2, foot: 2.5, w: 2.5, h: 3.0, color: 0xf2b820, lift: 0.14 },
         ambulance:    { m: 6.2, yaw: Math.PI / 2, foot: 1.5, w: 2.3, h: 2.6, color: 0xf4f4f0, lift: 0.16, beacon: true },
-        citybus:      { m: 11.2, yaw: Math.PI / 2, foot: 2.6, w: 2.6, h: 3.4, color: 0x1e50b4, lift: 0.14 },   // THE CITY TRAFFIC: measured in Blender, 11.21 m long, nose at -X, doors on its right
+        citybus:      { m: 11.2, yaw: Math.PI / 2, foot: 2.6, w: 2.6, h: 3.4, color: 0x1e50b4, lift: 0.14, glass: true },   // THE CITY TRAFFIC: measured in Blender, 11.21 m long, nose at -X, doors on its right
         /* THE SUBWAY AT ITS REAL SIZE (ZONES_PLAN Z2, 2026-09-30 — mondo: the cars were drawn under size): the two GLBs measured
            (their accessor bounds: front 1 × 0.376 × 0.295, cart 1 × 0.358 × 0.294, long along X) and stood at a subway car's
            real 3.7 m from rail to roof, so each is its own length at that height (front 9.84 m, cart 10.33 m) and 2.9–3.0 m wide */
@@ -48042,6 +48396,16 @@ const ThreeRenderer = (function () {
     // rotation.y is the usual way), lift, cast, low ('skip' = scenery),
     // foot override, metres override, beacon: false (no light — the site
     // room), fallback override.
+    /* THE BUS RIDE (2026-11-30, mondo: the city bus "has an actual interior ... i should be able to ride it"): a kit row with `glass: true`
+       keeps the file's see-through panes (every other vehicle's glass is painted solid by the lit pick: nobody is inside those). The rider
+       sees the city through the side windows, and is seen from the pavement. */
+    var _hzGlassPicks = {};
+    function _hzVehicleGlassPick(lift) {
+        var k = Math.round((lift || 0) * 100);
+        if (!_hzGlassPicks[k]) { var base = lift ? _hzPropLitLiftPick(lift) : _hzPropLitPick;
+            _hzGlassPicks[k] = function (node, srcMat) { var m = base(node, srcMat); if (srcMat && srcMat.transparent) { m.transparent = true; m.depthWrite = false; } return m; }; }
+        return _hzGlassPicks[k];
+    }
     function _hzVehicle(kind, o) {
         o = o || {};
         var V = _VEHICLE_KIT[kind]; if (!V) return new THREE.Group();
@@ -48059,6 +48423,7 @@ const ThreeRenderer = (function () {
             metres: (o.metres != null) ? o.metres : V.m, fit: 'span', yaw: (V.yaw || 0) + (o.yaw || 0),
             lift: (o.lift != null) ? o.lift : V.lift, cast: o.cast !== false, foot: (o.foot != null) ? o.foot : V.foot,
             rng: o.rng, low: o.low, repeat: o.repeat,
+            matPick: V.glass ? _hzVehicleGlassPick((o.lift != null) ? o.lift : V.lift) : undefined,   // THE BUS RIDE (2026-11-30): the city bus keeps its see-through panes
             fallback: o.fallback || null,   // NO STAND-INS (2026-10-05): no box-on-wheels — no file, no vehicle
             onDone: o.onDone
         });
@@ -76267,7 +76632,7 @@ const ThreeRenderer = (function () {
             // same nesting as the board, so the turntable never clobbers a
             // model's authored facing correction.
             var inner = new THREE.Group();
-            inner.rotation.y = def.yawOffset || 0;
+            inner.rotation.y = (def.yawOffset || 0) + (def.showYaw || 0);   // showYaw: a unit shown side-on in the menus (the Ouroboros: its circle faces you)
             inner.add(m);
             var wrap = new THREE.Group();
             wrap.add(inner);
@@ -77778,7 +78143,7 @@ const ThreeRenderer = (function () {
                 if (def.creatorBase) S.rig = _createAppearanceRig(m, def.raceLook || S.look);
                 S.bake = !S.rig && !entry.procClips;
                 var inner = new THREE.Group();
-                inner.rotation.y = def.yawOffset || 0;
+                inner.rotation.y = (def.yawOffset || 0) + (def.showYaw || 0);   // showYaw: a unit shown side-on in the menus (the Ouroboros: its circle faces you)
                 inner.add(m);
                 var wrap = new THREE.Group();
                 wrap.add(inner);
@@ -88120,10 +88485,10 @@ const ThreeRenderer = (function () {
         H.busStops = rows;
     }
     /* a route's marks: `stops` = where its line crosses a signal's stop line ({ s, sig, axis }), `halts` = where it passes a bus stop
-       ({ s, name }; an `end` stop only the first time round, after the turn-round). `s` = metres along the route. */
+       ({ s, name }; an `end` stop only the first time round, after the turn-round; a stop with `way: [dx, dz]` only on a leg heading that way). `s` = metres along the route. */
     function _hqRouteMarks(pts, cum, L, loop, sigs, busStops) {
         var out = { stops: null, halts: null }, K = _HQ_SIGNAL;
-        var hits = function (px, pz, reach) {
+        var hits = function (px, pz, reach, way) {
             var r = [];
             for (var i = 0; i + 1 < pts.length; i++) {
                 var ax = pts[i][0], az = pts[i][1], bx = pts[i + 1][0], bz = pts[i + 1][1], sl = cum[i + 1] - cum[i]; if (sl < 1e-6) continue;
@@ -88132,6 +88497,7 @@ const ThreeRenderer = (function () {
                 if (Math.hypot(ax + (bx - ax) * t - px, az + (bz - az) * t - pz) > reach) continue;
                 var s = cum[i] + t * sl;
                 if (r.some(function (e) { var d = Math.abs(e - s); return d < 1 || (loop && Math.abs(d - L) < 1); })) continue;
+                if (way && ((bx - ax) * way[0] + (bz - az) * way[1]) / sl < 0.5) continue;   // THE BUS LINES (2026-11-30): a stop that serves one heading only
                 r.push(s);
             }
             return r;
@@ -88162,7 +88528,7 @@ const ThreeRenderer = (function () {
         }
         if (busStops && busStops.length) {
             var hl = [];
-            busStops.forEach(function (bs) { var hs = hits(bs.x, bs.z, 3).sort(function (a, b) { return a - b; }); if (bs.end) hs = hs.slice(0, 1); hs.forEach(function (s) { hl.push({ s: s, name: bs.name }); }); });
+            busStops.forEach(function (bs) { var hs = hits(bs.x, bs.z, 3, (bs.way && bs.way.length === 2) ? bs.way : null).sort(function (a, b) { return a - b; }); if (bs.end) hs = hs.slice(0, 1); hs.forEach(function (s) { hl.push({ s: s, name: bs.name }); }); });
             if (hl.length) out.halts = hl;
         }
         return out;
@@ -88190,6 +88556,8 @@ const ThreeRenderer = (function () {
                     if (kind === 'citybus') { try { _hqCityBusMarks(g, U); } catch (e) {} }   // THE CITY MARKS: Bus Line 1 wears the city's shield
                     g._ew_hqCar = kind; g._ew_bunOut = true; G.add(g);   // THE MOVERS OUT: a car drives; the shell's recording stays still
                     cars.push({ g: g, route: ri, pts: pts, cum: cum, L: L, loop: !!rt.loop, s: ((c + rng() * 0.6) / n) * L, v: (rt.speed || 7) * (0.9 + rng() * 0.2), v0: (rt.speed || 7), lane: rt.lane || 0, narrow: rt.narrow || null, deck: !!rt.deck, len: len, hitT: 0, stops: marks.stops, halts: marks.halts, lastHalt: -1, dwell: 0 });
+                    /* THE BUS RIDE (2026-11-30): a bus that has stops is boarded at them (H.buses: a list kept here, read by the prompt) */
+                    if (kind === 'citybus' && marks.halts) { var cb = cars[cars.length - 1]; cb.bus = true; cb.id = 'bus:' + ri + ':' + c; cb.line = rt.line | 0; cb.label = rt.line ? 'BUS LINE ' + (rt.line | 0) : 'THE CITY BUS'; cb.held = 0; (H.buses = H.buses || []).push(cb); }
                 }
             });
         } finally { _hzKitTs = prevTs; }
@@ -88277,6 +88645,9 @@ const ThreeRenderer = (function () {
     function _hqTickTraffic(dt) {
         var H = _hq, cars = H && H.traffic; if (!cars || !cars.length || H.paused) return;
         var U = _hqUnits(), info = H.terrain, pl = H.player, R = H.ride;
+        /* THE BUS RIDE: a rider aboard a bus is no walker in the road (no bus waits for him, no car throws him); on foot beside a bus at its stop he holds it */
+        var busV = (H.vehicle && H.vehicle.on && H.vehicle.kind === 'bus') ? H.vehicle : null, walker = busV ? null : pl;
+        if (busV) pl = null;
         if (dt > 0.1) dt = 0.1;
         H.trafficTime = (H.trafficTime || 0) + dt;
         for (var i = 0; i < cars.length; i++) {
@@ -88314,14 +88685,16 @@ const ThreeRenderer = (function () {
             }
             /* THE BUS LINE: a bus pulls up at each of its stops and waits there */
             if (car.halts) {
-                if (car.dwell > 0) { car.dwell -= dt; adv = 0; car.vNow = 0; hold = 0; }
+                if (car.dwell > 0) { car.dwell -= dt; adv = 0; car.vNow = 0; hold = 0;
+                    /* THE BUS RIDE: the doors stay open for somebody walking up (at most `holdS` s over the wait) */
+                    if (car.bus && walker && car.dwell < 1.5 && car.held < _HQ_BUS.holdS && !(H.vehicle && H.vehicle.on) && Math.abs((car.y || 0) - walker.y) < 1.8 && Math.hypot(walker.x - car.x, walker.z - car.z) < _HQ_BUS.holdNear) { car.held += 1.5 - car.dwell; car.dwell = 1.5; } }
                 else for (var hq = 0; hq < car.halts.length; hq++) {
                     if (hq === car.lastHalt) continue;
                     var dH = car.halts[hq].s - car.s; if (car.loop) { if (dH < -car.L / 2) dH += car.L; else if (dH > car.L / 2) dH -= car.L; }
                     if (dH < -0.5 || dH > 16) continue;
                     var roomH = Math.max(0, dH); if (car.vNow > roomH * 1.4 + 0.3) car.vNow = roomH * 1.4 + 0.3;
                     adv = Math.min(adv, car.vNow * dt, roomH);
-                    if (dH - adv < 0.3) { car.dwell = _HQ_SIGNAL.busWait; car.lastHalt = hq; }
+                    if (dH - adv < 0.3) { car.dwell = _HQ_SIGNAL.busWait; car.lastHalt = hq; car.held = 0; if (busV && busV.car === car) _hqSeaEmit({ kind: 'busstop', name: car.halts[hq].name, line: car.line }); }
                     break;
                 }
             }
@@ -88362,6 +88735,102 @@ const ThreeRenderer = (function () {
                 _hqRideEmit({ kind: 'carhit', kindOf: car.g._ew_hqCar, v: car.v });
             }
         }
+        if (busV) _hqBusSeat(busV);   // THE BUS RIDE: the rider moves with his bus in the frame it moves
+    }
+    /* ── THE BUS RIDE (2026-11-30, mondo: "the bus in disaster city has an actual interior, so it's door should be able to hop on and i
+       should be able to ride it. If there are bus stops in the city then make an actual bus route that the busses take") ──
+       A `citybus` on a `bus` route (H.buses, kept by _hqBuildTraffic) is BOARDED where it stands still: at one of its stops (it waits
+       `busWait` s, and up to `holdS` s more for somebody within `holdNear` m walking up) or at a red light. The prompt is the helm's own
+       (`kind: 'vehicle'`, verb BOARD) and shows on the bus's DOOR side (its right, the kerb's), sub line = the stop it stands at or the
+       next one. Aboard, the rider is `H.vehicle` of kind 'bus' (so every rule that asks "aboard?" already holds: no walk, no board, no
+       door gun, no climb): he STANDS inside, by the front door (`spot` = metres ahead of the bus's middle, to its right, over the road:
+       MEASURED off the file, floor 0.71 m up, the aisle z -0.87..0.22, doors on -Z at x -3.78 and +2.21, nose at -X), drawn (the bus has
+       an inside), carried by `_hqBusSeat` in the frame the bus moves; the eye sits `camDist` m behind him INSIDE the bus and turns with
+       it. The bus drives its line as ever (lights, queues, every stop); each stop's name is called (onSea `busstop`). E gets off at any
+       time: onto the pavement by the front door, else the road by a door, else the other side (the first spot that is ground at the
+       bus's level and clear of every blocker). Viewer-local like every vehicle: nothing on `state`, nothing relayed (RULE #2). No
+       whole-room read anywhere (RULE #1e): the prompt loops H.buses (3 or 4 rows). */
+    var _HQ_BUS = { slow: 0.6, reach: 2.4, hw: 1.3, holdS: 16, holdNear: 10, spot: [2.9, 0.3, 0.71], camDist: 2.6, camPitch: -0.1, doors: [3.78, -2.21], out: [3.0, 1.15] };
+    function _hqBusFind(id) { var B = (_hq && _hq.buses) || []; for (var i = 0; i < B.length; i++) if (B[i].id === id) return B[i]; return null; }
+    /* the stop a bus stands at (waiting there), else the next one on its line */
+    function _hqBusStopOf(car) {
+        if (!car || !car.halts || !car.halts.length) return { name: '', at: false };
+        if (car.dwell > 0 && car.lastHalt >= 0 && car.halts[car.lastHalt]) return { name: car.halts[car.lastHalt].name, at: true };
+        var best = null, bd = Infinity;
+        for (var i = 0; i < car.halts.length; i++) { var d = car.halts[i].s - car.s; if (car.loop) d = ((d % car.L) + car.L) % car.L; else if (d < 0) continue; if (i === car.lastHalt && d < 2) continue; if (d < bd) { bd = d; best = car.halts[i]; } }
+        return { name: best ? best.name : '', at: false };
+    }
+    /* the prompt's bus: the nearest one standing still whose door side the walker is at */
+    function _hqBusTarget(pl) {
+        var B = _hq.buses, K = _HQ_BUS, best = null, bd = 1e9; if (!B || !B.length) return null;
+        for (var i = 0; i < B.length; i++) {
+            var c = B[i]; if (c.x == null || (c.vNow || 0) > K.slow || Math.abs((c.y || 0) - pl.y) > 1.6) continue;
+            var rx = pl.x - c.x, rz = pl.z - c.z, al = rx * c.dx + rz * c.dz, ac = -rx * c.dz + rz * c.dx;   // ahead of its middle, to its right
+            if (Math.abs(al) > c.len / 2 + 0.6 || ac < K.hw - 0.5 || ac > K.hw + K.reach) continue;
+            if (ac < bd) { bd = ac; best = c; }
+        }
+        if (!best) return null;
+        var st = _hqBusStopOf(best);
+        return { d: Math.max(0, bd - K.hw), t: { kind: 'vehicle', id: best.id, label: best.label, sub: st.name ? (st.at ? st.name : 'NEXT STOP · ' + st.name) : '', verb: 'BOARD', vehicle: 'bus' } };
+    }
+    function _hqBusSeat(V) {
+        var H = _hq, pl = H && H.player, car = V && V.car, K = _HQ_BUS; if (!pl || !car || car.x == null) return;
+        var U = _hqUnits(), yaw = Math.atan2(car.dx, car.dz), dl = yaw - V.yaw;
+        while (dl > Math.PI) dl -= 2 * Math.PI; while (dl < -Math.PI) dl += 2 * Math.PI;
+        if (dl) { V.yaw = yaw; if (H.cam) H.cam.yaw -= dl; }
+        var slope = (car.g && car.g.rotation.x) ? -Math.tan(car.g.rotation.x) : 0, lift = ((typeof _VEHICLE_KIT !== 'undefined' && _VEHICLE_KIT.citybus) ? _VEHICLE_KIT.citybus.lift : 0) || 0;
+        V.x = car.x; V.z = car.z; V.y = car.y || 0; V.v = car.vNow || 0;
+        pl.x = car.x + car.dx * K.spot[0] - car.dz * K.spot[1]; pl.z = car.z + car.dz * K.spot[0] + car.dx * K.spot[1];
+        pl.y = V.y + K.spot[2] + lift + slope * K.spot[0];
+        pl.visY = pl.y; pl.yaw = pl.targetYaw = yaw; pl.moving = false; pl.running = false; pl.air = false; pl.vy = 0; pl.jumpT = -1; pl.mvx = 0; pl.mvz = 0;
+        pl.velX = car.dx * V.v; pl.velZ = car.dz * V.v; pl.velY = 0;
+        if (pl.entry && pl.entry.group) pl.entry.group.position.set(pl.x * U, pl.visY * U, pl.z * U);
+        H.dirty = true;
+    }
+    function _hqBusBoard(id) {
+        var H = _hq, pl = H && H.player, car = _hqBusFind(id), K = _HQ_BUS; if (!pl || !car || car.x == null) return false;
+        if (H.ride && H.ride.on) _hqRideToggle(false, true);
+        if (H.portal && H.portal.drawn) { try { _hqPortalDraw(false); } catch (e) {} }
+        pl.swim = false; pl.dive = false; pl.air = false; pl.vy = 0; pl.jumpT = -1; pl.mvx = 0; pl.mvz = 0; pl.svx = pl.svy = pl.svz = 0;
+        var yaw = Math.atan2(car.dx, car.dz);
+        H.vehicle = { on: true, kind: 'bus', rec: { id: car.id, kind: 'bus', label: car.label, x: car.x, z: car.z, y: car.y || 0, yaw: yaw }, car: car, x: car.x, z: car.z, y: car.y || 0, yaw: yaw, v: 0, vy: 0, pitch: 0, roll: 0, t: 0, latch: null, thr: 0 };
+        H.cam.distSaved = H.cam.dist; H.cam.dist = K.camDist; H.cam.yaw = Math.PI - yaw;
+        if (H.cam.pitch != null) { H.cam.pitchSaved = H.cam.pitch; H.cam.pitch = K.camPitch; }
+        H.cam.init = false;
+        _hqBusSeat(H.vehicle);
+        var st = _hqBusStopOf(car);
+        _hqSeaEmit({ kind: 'board', vehicle: 'bus', label: car.label, line: car.line, stop: st.at ? st.name : '', next: st.at ? '' : st.name });
+        H.dirty = true;
+        return true;
+    }
+    function _hqBusOff() {
+        var H = _hq, V = H && H.vehicle; if (!V || !V.on || V.kind !== 'bus') return false;
+        var pl = H.player, car = V.car, K = _HQ_BUS, best = null, sea = _hqSea(), RS = _hqSeaRules();
+        var fx = car.dx, fz = car.dz, rx = -car.dz, rz = car.dx, by = V.y;
+        var al = [K.doors[0], K.doors[1], 0.8, K.doors[0] - 1.6, -4.4], spots = [];
+        K.out.forEach(function (o) { al.forEach(function (a) { spots.push([a, K.hw + o]); }); });           // the door side: the pavement, then the road by the doors
+        al.forEach(function (a) { spots.push([a, -(K.hw + K.out[1])]); });                                  // the other side
+        spots.push([car.len / 2 + 1.2, 0], [-(car.len / 2 + 1.2), 0]);                                      // ahead of the nose, behind the tail
+        for (var i = 0; i < spots.length && !best; i++) {
+            var px = car.x + fx * spots[i][0] + rx * spots[i][1], pz = car.z + fz * spots[i][0] + rz * spots[i][1];
+            var fy = _hqSurface(px, pz, by, true); if (fy === null || !isFinite(fy) || Math.abs(fy - by) > 1.0) continue;
+            if (!_hqAirClearOfBlockers(px, pz, fy) || (sea && _hqSeaDepthAt(px, pz) > RS.exitDepth)) continue;
+            best = { x: px, z: pz, y: fy };
+        }
+        if (!best) { var qx = car.x + fx * K.doors[0] + rx * (K.hw + K.out[1]), qz = car.z + fz * K.doors[0] + rz * (K.hw + K.out[1]), qy = _hqSurface(qx, qz, by, true); best = { x: qx, z: qz, y: (qy === null || !isFinite(qy)) ? by : qy }; }
+        V.on = false;
+        H.cam.dist = H.cam.distSaved || 3.6;
+        if (H.cam.pitchSaved != null) { H.cam.pitch = H.cam.pitchSaved; H.cam.pitchSaved = null; }
+        H.cam.yaw = Math.PI - Math.atan2(fx, fz); H.cam.init = false;   // the eye along the street, behind him (not inside the bus he just left)
+        var ox = best.x - car.x, oz = best.z - car.z, oa = ox * fx + oz * fz;
+        pl.x = best.x; pl.z = best.z; pl.y = best.y; pl.visY = pl.y; pl.air = false; pl.vy = 0; pl.velX = pl.velZ = pl.velY = 0;
+        if (Math.hypot(ox - fx * oa, oz - fz * oa) > 0.2) pl.yaw = pl.targetYaw = Math.atan2(ox - fx * oa, oz - fz * oa);   // facing away from the bus
+        if (pl.entry && pl.entry.group) { var U = _hqUnits(); pl.entry.group.visible = true; pl.entry.group.position.set(pl.x * U, pl.y * U, pl.z * U); }
+        H.vehicle = null;
+        H.trafficHitUntil = (H.trafficTime || 0) + 2;   // (stepping down beside it: the bus pulling out does not throw him)
+        _hqSeaEmit({ kind: 'disembark', vehicle: 'bus' });
+        H.dirty = true;
+        return true;
     }
     /* ── THE CIRCUIT ── */
     function _hqBuildRace(room, info, G, TM) {
@@ -93290,6 +93759,33 @@ const ThreeRenderer = (function () {
             if (_hq) _hq.tickers.push(function (dt, now) { glow.scale.setScalar((0.9 + 0.06 * Math.sin(now * 0.0031)) * U); });
             return { g: g, motion: motion, ow: W, oh: H, plateY: 1.7, blockers: [{ x: 0, z: -0.36, r: 0.5 }] };
         },
+        /* THE MANHOLE (2026-11-30, mondo: "The entrance to the sewers needs to be a man hole ... You dont get to the sewers by a random door in a
+           random building"): an OPEN manhole in the ground, the way down into the Sewers from a street. The dark shaft's mouth in its iron
+           ring, the hand rails of the ladder standing out of it, the city's own cover (the pack's DecalManholeCover / the city casting, the
+           same picture as every cover in the road) dragged half off: it slides clear as the walker comes up. Flat: nothing to walk into. */
+        manhole: function (U, ctx) {
+            var g = new THREE.Group(), R = 0.52;
+            var iron = _hqMat(null, 1, 1, { color: 0x2c2e32, shininess: 40 }), rust = _hqMat(null, 1, 1, { color: 0x4a3a30, shininess: 12 });
+            var darkM = _hqBasic(0x030405); darkM.polygonOffset = true; darkM.polygonOffsetFactor = -3; darkM.polygonOffsetUnits = -3;
+            var hole = new THREE.Mesh(new THREE.CircleGeometry(R * U, 28), darkM); hole.rotation.x = -Math.PI / 2; hole.position.y = 0.016 * U; hole.renderOrder = 2; g.add(hole);
+            /* the frame: a low iron collar round the mouth, a worn concrete apron under it */
+            var apronM = _hqBasic(0x30363a, { transparent: true, opacity: 0.4, depthWrite: false }); apronM.polygonOffset = true; apronM.polygonOffsetFactor = -1; apronM.polygonOffsetUnits = -1;
+            var apron = new THREE.Mesh(new THREE.CircleGeometry(1.15 * U, 24), apronM); apron.rotation.x = -Math.PI / 2; apron.position.y = 0.008 * U; apron.renderOrder = 1; g.add(apron);
+            var collar = new THREE.Mesh(new THREE.TorusGeometry((R + 0.05) * U, 0.05 * U, 6, 28), iron); collar.rotation.x = -Math.PI / 2; collar.position.y = 0.02 * U; g.add(collar);
+            /* the ladder's top: two rails out of the shaft's far side, bent over to the ground, the rungs between them */
+            [-0.2, 0.2].forEach(function (x) {
+                var up = _hqBox(0.045, 0.95, 0.045, rust); up.position.set(x * U, 0.475 * U, -(R - 0.1) * U); g.add(up);
+                var over = _hqBox(0.045, 0.045, 0.34, rust); over.position.set(x * U, 0.93 * U, -(R + 0.05) * U); g.add(over);
+                var down = _hqBox(0.045, 0.95, 0.045, rust); down.position.set(x * U, 0.475 * U, -(R + 0.2) * U); g.add(down);
+            });
+            [0.14, 0.44, 0.74].forEach(function (y) { var rung = _hqBox(0.4, 0.035, 0.035, rust); rung.position.set(0, y * U, -(R - 0.1) * U); g.add(rung); });
+            /* the cover, dragged off to the side (it slides clear on the press-in) */
+            var lid = new THREE.Group(), slab = new THREE.Mesh(new THREE.CylinderGeometry((R + 0.04) * U, (R + 0.04) * U, 0.05 * U, 24), iron); slab.position.y = 0.045 * U; lid.add(slab);
+            var face = (typeof _hqManholeDisc === 'function') ? _hqManholeDisc(U, R + 0.04) : null; if (face) { face.position.y = 0.072 * U; lid.add(face); }
+            lid.position.set(0.62 * U, 0, 0.3 * U); lid.rotation.y = 0.5; g.add(lid);
+            var motion = { mode: 'way', ow: 1.2, tick: function (k) { lid.position.set((0.62 + 0.55 * k) * U, 0, (0.3 + 0.12 * k) * U); } };
+            return { g: g, motion: motion, ow: 1.2, oh: 0.9, plateY: 1.7, blockers: [] };
+        },
         /* THE DEEP (2026-09-18): THE WHIRLPOOL — a turning funnel cut into the sea's surface (stacked open rings
            narrowing down 6 m into the dark, the spiral texture spinning), spray on the rim, a light at the bottom;
            the funnel is LIFTED to the surface whatever the pad's height (the pad is the sea floor's) — mouthY is
@@ -97959,6 +98455,7 @@ const ThreeRenderer = (function () {
         var best = null, bestD = 1e9;
         /* THE DEEP (2026-09-18): aboard a vehicle the target IS the vehicle (E disembarks); ashore, a moored one within its boardReach */
         if (_hq.vehicle && _hq.vehicle.on) { var Vr = _hq.vehicle.rec; return (_hq.vehicle.kind === 'car') ? { kind: 'vehicle', id: Vr.id + ':in', label: Vr.label, sub: '', verb: 'GET OUT', aboard: true, vehicle: 'car' }   /* (its own id: the prompt redraws when you get in) */ : { kind: 'vehicle', id: Vr.id + ':in', label: Vr.label, sub: '', verb: 'DISEMBARK', aboard: true, vehicle: _hq.vehicle.kind }; }   /* (':in': the box redraws on boarding, so it hides) */
+        if (_hq.buses) { var bt = _hqBusTarget(pl); if (bt && bt.d < bestD) { bestD = bt.d; best = bt.t; } }   // THE BUS RIDE (2026-11-30): a city bus standing still, from its door side
         (_hq.boats || []).forEach(function (b) {
             var Rb = (_hqSeaRules()[b.kind] || {}), distV = Math.hypot(b.x - pl.x, b.z - pl.z);
             if (b.kind === 'car') {   // THE CAR: how near its SIDE you stand (a bus is 11 m long), not its middle
@@ -101970,6 +102467,8 @@ const ThreeRenderer = (function () {
     /* E on a moored vehicle: aboard. E aboard: off. */
     function _hqBoard(id) {
         var H = _hq; if (!H || !H.player) return false;
+        if (H.vehicle && H.vehicle.on && H.vehicle.kind === 'bus') return _hqBusOff();   // THE BUS RIDE (2026-11-30)
+        if (!(H.vehicle && H.vehicle.on) && id && String(id).indexOf('bus:') === 0) return _hqBusBoard(id);
         if (H.vehicle && H.vehicle.on) { if (H.vehicle.launch || H.vehicle.beam) return false; return (H.vehicle.kind === 'ship' && typeof _ewPlRound === 'function' && _ewPlRound()) ? _hqShipSetDown() : _hqDisembark(); }   // (the flown ship among round worlds sets down on the ball under it, or stays aboard)
         var b = id ? _hqVehicleFind(id) : null; if (!b) return false;
         var pl = H.player;
@@ -101998,6 +102497,7 @@ const ThreeRenderer = (function () {
     }
     function _hqDisembark() {
         var H = _hq, V = H && H.vehicle; if (!V || !V.on) return false;
+        if (V.kind === 'bus') return _hqBusOff();   // THE BUS RIDE (2026-11-30)
         var pl = H.player, sea = _hqSea(), R = _hqSeaRules();
         V.on = false; V.launch = null; V.rec.x = V.x; V.rec.z = V.z; V.rec.y = V.y; V.rec.yaw = V.yaw;
         H.cam.dist = H.cam.distSaved || 3.6;
@@ -102067,6 +102567,7 @@ const ThreeRenderer = (function () {
     function _hqTickVehicle(dt) {
         var H = _hq, V = H.vehicle, pl = H.player, k = H.keys, sea = _hqSea();
         if (!V || !V.on) return;
+        if (V.kind === 'bus') { V.t += dt; if (!H.traffic || !V.car || !V.car.g || !V.car.g.parent) { _hqBusOff(); return; } _hqBusSeat(V); return; }   // THE BUS RIDE (2026-11-30): the bus drives itself; the rider stands in it
         var RS = _hqSeaRules(), R = RS[V.kind] || RS.boat, U = _hqUnits();
         V.t += dt;
         var thr = 0, turn = 0, vert = 0;
@@ -106009,6 +106510,7 @@ const ThreeRenderer = (function () {
                 want = (ch.jumpT >= 0) ? 'jump' : (ch.moving ? (ch.running ? 'run' : 'walk') : 'idle');
                 if (ch.sit) want = (ch.sit.lie && e.actions && e.actions.hqSleep) ? 'hqSleep' : (e.actions && e.actions.hqSit) ? 'hqSit' : 'idle';   // THE PROP PASS 5.2: seated (the library's Sitting_Idle, the skiff's clip)
                 if (H.ride && H.ride.on) { var bph = _hqRideBailPhase(H.ride); want = bph ? (bph === 'fall' ? 'hqFall' : 'hqGetup') : (ch.jumpT >= 0) ? 'jump' : ((e.actions && e.actions.hqRide) ? 'hqRide' : 'idle'); }   // SKATEBOARDING (9.8): the air is the jump clip, everything else on the deck is THE RIDE stance (rev 2: Idle_10, sideways on the deck; rev 7: no push / kick clip at all — the user); a bail = the fall clip then the get-up (rev 3)
+                else if (H.vehicle && H.vehicle.on && H.vehicle.kind === 'bus') want = 'idle';   // THE BUS RIDE (2026-11-30): standing in the bus
                 else if (H.vehicle && H.vehicle.on) want = (H.vehicle.kind === 'sub' || (H.vehicle.kind === 'car' && e.actions && e.actions.hqDrive)) ? 'hqDrive' : 'hqSit';   // THE DEEP (2026-09-18): at the helm — the library's driving loop in the bathyscaphe, the sitting idle in the skiff
                 else if (ch.swim) want = ch.moving ? 'hqSwim' : 'hqSwimIdle';   // THE DEEP: the swimmer — Swim_Fwd_Loop / Swim_Idle_Loop (sprites.js HQ_SWIM_CLIPS)
                 else if (ch.climb) {
@@ -115485,7 +115987,7 @@ const ThreeRenderer = (function () {
            rays, the snow and the bubbles of the part you leave taken down (the new part's sea arms them again below) */
         try { _hqSeaDisarm(H); } catch (e) { console.warn('[HQ stage] the sea look', e); }
         /* the vehicle you steer crosses WITH you: its record leaves the old part's moorings for the new part's */
-        var Vx = (H.vehicle && H.vehicle.on) ? H.vehicle : null;
+        var Vx = (H.vehicle && H.vehicle.on && H.vehicle.kind !== 'bus') ? H.vehicle : null;   // (a bus drives its own line: it is no mooring)
         if (Vx && Q.P.boats) Q.P.boats = Q.P.boats.filter(function (b) { return b !== Vx.rec; });
         /* the new current part: its keys onto the visit's record */
         for (var k2 in Q.P) delete H[k2];
@@ -118201,6 +118703,9 @@ const ThreeRenderer = (function () {
             hqDoors: function () { if (!_hq) return null; var out = _hq.doors.slice(), st = _hq.stage; if (st && st.parts) for (var id in st.parts) { var P = st.parts[id].P; if (P && P.doors) out = out.concat(P.doors); } return out; },   // the door records of the room stood in + the rooms beside it (probes)
             hqInst: function () { return _hqInstStats(_hq); },
             /* THE CITY TRAFFIC (2026-11-13): the lights' colours and every vehicle (a probe reads them: which stand at a red, which bus waits) */
+            /* THE BUS RIDE (2026-11-30): every boardable bus (its line, place, speed, wait, the stop it stands at or its next one); `bus(i, 'board')` puts the walker aboard bus i, `bus(i, 'off')` off, `bus(i, 'stop')` stands it still where it is for 20 s (a probe's picture), `bus(i, 'go')` ends its wait */
+            bus: function (i, act) { var H = _hq; if (!H) return null; var B = H.buses || []; if (i == null) return B.map(function (c) { var st = _hqBusStopOf(c); return { id: c.id, line: c.line, x: Math.round(c.x * 10) / 10, y: Math.round((c.y || 0) * 10) / 10, z: Math.round(c.z * 10) / 10, dx: c.dx, dz: c.dz, v: Math.round((c.vNow || 0) * 10) / 10, dwell: Math.round((c.dwell || 0) * 10) / 10, stop: st.name, at: st.at, stops: (c.halts || []).map(function (h) { return h.name; }) }; });
+                var c = B[i]; if (!c) return null; if (act === 'board') return _hqBusBoard(c.id); if (act === 'off') return _hqBusOff(); if (act === 'stop') { c.dwell = 20; c.vNow = 0; return true; } if (act === 'go') { c.dwell = 0; return true; } return null; },
             traffic: function () { var H = _hq; if (!H) return null; return { signals: (H.signals || []).map(function (g) { return { x: g.x, z: g.z, ns: g.state.ns, ew: g.state.ew }; }), cars: (H.traffic || []).map(function (c) { return { kind: c.g._ew_hqCar, route: c.route, s: Math.round(c.s * 10) / 10, x: Math.round(c.x * 10) / 10, z: Math.round(c.z * 10) / 10, v: Math.round((c.vNow || 0) * 10) / 10, dwell: Math.round((c.dwell || 0) * 10) / 10, drawn: c.g.visible }; }) }; },
             hqText: function () { return _hqTextStats(); },   // R6: the HQ plates on the GPU vs CSS2D
             reflectors: function () { return (_hq && _hq.reflectors || []).map(function (r) { return { kind: r.kind, drawn: r.drawn, gain: r.mats[0] ? r.mats[0].uniforms.uGain.value : null }; }); },   // W4: the mirrored draws
