@@ -396,6 +396,7 @@ const FINISHERS = {
     'virus':          { id: 'fin_virus', name: 'Format C:', glyph: '🦠', type: 'anomaly', sig: 'corruptedSave', built: true, tagline: 'ALL DATA ON THIS DRIVE WILL BE LOST', desc: 'A progress bar opens over the victim and fills, file by file, and then there is nothing left to delete.' },   // 2026-11-18 THE VIRUS (mondo approved the kit) (borrows the corruptedSave staging)
     'hollow':         { id: 'fin_hollow', name: 'Lights Out', glyph: '🎭', type: 'anomaly', sig: 'devoured', built: true, tagline: 'SLEEP NOW', desc: 'A sleeping mask settles over the face, the eyes behind it close, and the maw takes what is left of the dream.' },   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) (borrows the devoured staging)
     'interface':      { id: 'fin_interface', name: 'Upload Complete', glyph: '🔌', type: 'tech', sig: 'corruptedSave', built: true, tagline: 'UPLOAD COMPLETE', desc: 'The victim breaks into pixels that run up the wire into the cube. For a moment the cube wears their face. Then it smiles.' },   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) (borrows the corruptedSave staging)
+    'ouroboros':      { id: 'fin_ouroboros', name: 'Full Circle', glyph: '🐍', type: 'anomaly', sig: 'devoured', built: true, tagline: 'THE END IS THE BEGINNING', desc: 'The ring drops over the victim and turns. The jaws come round once, and what was inside the circle is part of it now.' },   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change) (borrows the devoured staging)
     'weatherman':     { id: 'fin_weatherman', name: 'Severe Weather Alert', glyph: '🌪', type: 'human', sig: 'upUpAndAway', built: true, tagline: 'STAY INDOORS', desc: 'The alert tone sounds, a funnel cloud drops out of a green sky and takes the victim up, live on the six o\'clock news.' },   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR (borrows the upUpAndAway staging)
     'leprechaun':     { id: 'fin_leprechaun', name: 'End of the Rainbow', glyph: '🍀', type: 'anomaly', sig: 'hoard', built: true, tagline: 'FINDERS KEEPERS', desc: 'A rainbow comes down on the victim, the pot of gold at its end comes down after it, and the leprechaun counts the coins.' },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC (borrows the hoard staging; the name is a first pass)
     'medic':          { id: 'fin_medic', name: 'Flatline', glyph: '🩺', type: 'human', sig: 'theDose', built: true, tagline: 'TIME OF DEATH', desc: 'The monitor beeps slower and slower, the line goes flat, and the doctor checks the clock.' },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC (borrows theDose staging; the name is a first pass)
@@ -687,6 +688,7 @@ const RACE_ELEMENT_AFFINITY = {
     'virus': { poison: 'resist', lightning: 'resist', water: 'weak' },   // 2026-11-18 THE VIRUS (mondo approved the kit): made of poison and current; water shorts it
     'hollow': { psychic: 'resist', light: 'weak' },   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name): a dream that moves you; light wakes it
     'interface': { psychic: 'resist', water: 'weak' },   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit): nobody is home in the body; water in the cube is the end of it
+    'ouroboros': { poison: 'resist', ice: 'weak' },   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change): its own venom is nothing to it; the cold stops the wheel
     'weatherman': { wind: 'resist', lightning: 'weak' },   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR: dressed for the wind; a man with a metal umbrella in a thunderstorm
     'leprechaun': { nature: 'resist', metal: 'weak' },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: a fae of the green hills; cold iron is the bane of the fae
     'medic': { poison: 'resist' },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: every shot in the book, twice
@@ -3128,6 +3130,10 @@ const RACE_PROFILES = {
         label: 'The Interface',
         types: ['human', 'tech']
     },
+    'ouroboros': {   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change)
+        label: 'Ouroboros',
+        types: ['anomaly']
+    },
     'streamer': {   // 2026-11-18 THE STREAMER + E-GIRL (mondo approved the kit): one race, the E-Girl is its female (like the Priest + the Nun)
         label: 'Streamer',
         labelMale: 'Streamer',
@@ -4287,7 +4293,7 @@ const RACE_MERGED = { 'nun': { race: 'priest', gender: 'female' } };
 /* 👁🌑 THE REALM WINDOW: races that SEE a Shadow Realm pair on their own turns (they cannot touch it). A projecting
    spirit both sees and touches (battle.js unitSeesRealm / unitCrossesRealm). */
 const REALM_SIGHT_RACES = ['ghost', 'shadow entity'];
-const AVAILABLE_RACES = ['cherub', 'seraph', 'pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'janus', 'actor', 'octopus girl', 'saturn', 'interface'];
+const AVAILABLE_RACES = ['cherub', 'seraph', 'pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'janus', 'actor', 'octopus girl', 'saturn', 'interface', 'ouroboros'];
 /* THE COMING RACES (2026-11-19, mondo: "wire them in the game at least in the relation web, give them sprite ai portraits ... my associate
    [does] their spell and combat plan on another account"): races whose model, sprite and name are in (sprites.js RACE_MODELS_3D,
    RACE_PROFILES) but whose kit is not. They are NOT playable: the Relationship Web lists them (docs/plans/story-web/build/fresh.js).
@@ -4317,6 +4323,7 @@ const RACE_KITS = {
     'virus': { range: 2 },   // 2026-11-18 THE VIRUS (mondo approved the kit): the basic attack is a lash of code from its tendrils, and they reach
     'hollow': { range: 3 },   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name): the basic attack is a crystal sliver a finger flicks
     'interface': { range: 2 },   // 2026-11-29 THE INTERFACE: Body Slam, the cube whirls her body round on her wires like a flail, reach 2 (mondo 11-29: "swing the body and slap people with it", then "way bigger and wilder ... reach 2 at least"; was a wire lash, reach 3)
+    'ouroboros': { range: 2 },   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change): the basic attack is the bite: it lets go of its tail and the neck strikes out
     'weatherman': { range: 2 },   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR: the umbrella jab reaches (his); the microphone's feedback whine (hers)
     'centaur': { range: 4 },   // 2026-11-24 THE CENTAUR: the bow
     'cheerleader': { range: 1 },   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD: the basic attack is a high kick
@@ -4476,6 +4483,7 @@ const RACE_CLASS = {
     'virus': 'specialist',   // 2026-11-18 THE VIRUS (mondo approved the kit)
     'hollow': 'specialist',   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) (a controller)
     'interface': 'caster',   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
+    'ouroboros': 'bruiser',   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change)
     'weatherman': 'specialist',   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR: he moves the sky, she runs the show
     'leprechaun': 'specialist',   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: the gold, the luck, the rainbow
     'medic': 'healer',   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: the Doctor and the Nurse
@@ -4582,6 +4590,7 @@ const RACE_TERRAIN_PREFERENCE = {
     'virus': 'wasteland',   // 2026-11-18 THE VIRUS (mondo approved the kit)
     'hollow': 'tree',   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) (as the Dreameater)
     'interface': 'urban',   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
+    'ouroboros': 'wasteland',   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change) (a stand-in: no home given)
     'weatherman': 'urban',   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR: Disaster City's news station
     'leprechaun': 'grass',   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: the green hills, a first pass
     'medic': 'urban',   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: the hospital, a first pass
@@ -5022,6 +5031,7 @@ const RACE_BASE_STATS = {
     'virus':              { hp:  930, mp: 220, atk:  40, def:  60, mdef: 160, int: 241, vision: 3, crt: 18, spd:  90 },   // 2026-11-18 THE VIRUS (mondo approved the kit) — first pass: a frail magic specialist; LAB LOOP 11-22 PASS 2: HP 780→860, M.ATK 180→212 (34.0% over 109 games); LAB LOOP 11-23 PASS 2: HP 860→930, M.ATK 212→241 (37.1% over 135 games)
     'hollow':             { hp:  880, mp: 230, atk:  40, def:  70, mdef: 150, int: 190, vision: 4, crt: 15, spd: 100 },   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) — first pass (the plan's numbers): a floating controller
     'interface':          { hp:  860, mp: 240, atk:  30, def:  75, mdef: 150, int: 185, vision: 4, crt: 15, spd:  90 },   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) — first pass on the caster median: frail, slow, a floating controller
+    'ouroboros':          { hp: 1250, mp: 150, atk: 135, def: 105, mdef:  95, int:  80, vision: 3, crt: 15, spd: 110 },   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change) — first pass on the bruiser median: it pays HP for its spells and gets it back (THE CYCLE)
     'weatherman':         { hp:  930, mp: 230, atk:  70, def:  80, mdef: 125, int: 160, vision: 4, crt: 18, spd: 105 },   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR — first pass on the specialist median
     'leprechaun':         { hp:  900, mp: 210, atk:  82, def:  80, mdef: 120, int: 155, vision: 4, crt: 26, spd: 125 },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC — first pass on the specialist median: small, quick and lucky
     'medic':              { hp: 1050, mp: 220, atk:  80, def:  95, mdef: 125, int: 145, vision: 3, crt: 15, spd: 105 },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC — first pass on the support median (the Doctor and the Nurse share it)
@@ -5252,6 +5262,7 @@ const RACE_PHYSIQUE = {
     'virus':               { h: 1.50, w: 30 },   // 2026-11-18 THE VIRUS (mondo approved the kit): the spiked ball hovering, tendrils down
     'hollow':              { h: 2.40, w: 60 },   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name): the maw ring hovering, the finger chandelier hanging under it
     'interface':           { h: 4.50, w: 110 },   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit): her body hung on 1.4 m of wire under the server cube
+    'ouroboros':           { h: 3.20, w: 400 },   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change): the ring stood on edge, about 2.6 m across, a little off the floor
     'weatherman':          { h: 1.80, w: 76 },   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR
     'leprechaun':          { h: 1.10, w: 34 },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
     'medic':               { h: 1.78, w: 72 },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
@@ -11599,6 +11610,29 @@ const RACE_ABILITIES = {
           ignoresLineOfSight: true, hitsStatusOnly: 'payload', animSlot: 'vrZeroDay',
           desc: 'The exploit nobody patched. Every enemy within 5 that carries a Payload takes MEDIUM magic damage, through cover, and its Payload goes off at once (70 more). Needs a Payload out. Cooldown: 3 rounds.' },
     ],
+    'ouroboros': [
+        /* THE CYCLE (2026-11-30, THE OUROBOROS; mondo picked the look 11-29, the kit is a first pass for him to change): the snake
+           that eats its own tail, a wheel that rolls. A bruiser whose spells cost its own HP: Eat the Tail and Eternal Return
+           take a share of its max HP (`selfDamagePct`, the game's own recoil rule), and THE CYCLE gives every point of it back
+           at the start of its next turn (battle.js THE CYCLE: unit._orEaten, a plain number; the status `cycle` shows it is
+           owed). So it is at its weakest right after its biggest moves. Turn of the Wheel is a plain `dash`, Constrict a hit
+           with the game's own Root. The body is ONE Meshy dragon modelled straight and bent into the ring on a chain of bones
+           (bake-ouroboros.py, three-renderer.js THE OUROBOROS). Notes: docs/notes/champions-combat.md "THE OUROBOROS". */
+        { id: 'orWheel', name: 'Turn of the Wheel', tier: 1, families: ['ouroboros'], cost: 25, apCost: 1, spellType: 'anomaly',
+          type: 'damage', kind: 'dash', damageType: 'physical', dmg: 0, range: 4, dashDamage: 70, animSlot: 'orWheel',
+          desc: 'It rolls. Up to 4 tiles in a line; every enemy on the path takes WEAK physical damage.' },
+        { id: 'orCoil', name: 'Constrict', tier: 2, families: ['ouroboros'], cost: 45, apCost: 1, cooldownRounds: 2, spellType: 'anomaly',
+          type: 'damage', kind: 'damage', damageType: 'physical', dmg: 100, range: 2, animSlot: 'orCoil',
+          statusEffects: [{ id: 'root', duration: 2 }],
+          desc: 'The ring drops over a Single Enemy within 2 and draws tight. Deals MEDIUM physical damage and Roots it for 2 rounds. Cooldown: 2 rounds.' },
+        { id: 'orDevour', name: 'Eat the Tail', tier: 3, families: ['ouroboros'], cost: 30, apCost: 1, cooldownRounds: 3, spellType: 'anomaly',
+          element: 'blood', type: 'buff', kind: 'buff', range: 0, selfDamagePct: 0.20, cleanse: 2, animSlot: 'orDevour',
+          statStageBoost: { atk: 1, spd: 1 },
+          desc: 'It swallows a length of itself. Costs 20% of max HP (The Cycle gives it back next turn). +1 ATK stage, +1 SPD stage, and up to 2 debuffs are cleansed. Cooldown: 3 rounds.' },
+        { id: 'orReturn', name: 'Eternal Return', tier: 4, families: ['ouroboros'], cost: 90, apCost: 1, cooldownRounds: 4, spellType: 'anomaly',
+          type: 'damage', kind: 'aoe', damageType: 'physical', dmg: 160, range: 0, aoeOriginSelf: true, aoeRadius: 2, selfDamagePct: 0.15, animSlot: 'orReturn',
+          desc: 'It lays over flat and spins like a saw. Deals HEAVY physical damage to All Enemies within 2. Costs 15% of max HP (The Cycle gives it back next turn). Cooldown: 4 rounds.' },
+    ],
     'interface': [
         /* THE WIRES (2026-11-29, THE INTERFACE; mondo named her and OK'd the kit: "Yeo thats good, build it"): a girl asleep on her
            wires under a server cube. She has 4 working wires. Plug In puts one in any unit but herself: an enemy is `plugged`
@@ -16835,6 +16869,14 @@ const STATUS_DEFS = {
         colorText: 'carrying a payload — it spreads, then goes off',
         kind: 'debuff', category: 'status', stack: 'max',
         iconSrc: createStatusIconDataUri('🦠', '#10240f', '#d8ffd0', '#4ac04a')
+    },
+    /* 🐍 THE CYCLE (2026-11-30, THE OUROBOROS): it ate some of itself this turn. Every point of HP its own spells cost it comes
+       back at the start of its next turn (unit._orEaten, battle.js THE CYCLE, which also takes the status off). Both sides see it. */
+    cycle: {
+        icon: '🐍', glyph: '🐍', short: 'CYC', label: 'The Cycle',
+        colorText: 'in the Cycle: the HP it ate comes back when its next turn starts',
+        kind: 'buff', category: 'buff', stack: 'max',
+        iconSrc: createStatusIconDataUri('🐍', '#14110a', '#f3ead2', '#d8b34a')
     },
     /* 🔌 PLUGGED + PLUGGED IN (2026-11-29, THE INTERFACE): one of her 4 working wires is in this unit. An enemy is `plugged`
        (Lagging: -1 SPD stage; Power Surge and Upload reach it through cover), an ally has `uplink` (its spells cost 25% less
@@ -23344,6 +23386,7 @@ const EW_RACE_BIOMES = {
     'virus': ['neon_city', 'astral'],   // 2026-11-18 THE VIRUS (mondo approved the kit) — The Internet's quarantine
     'hollow': ['astral'],   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) — The Astral Realm (its nightmares)
     'interface': ['neon_city', 'clandestine'],   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) — no home given yet (asked mondo): The Internet and The D.U.M.B. look like her
+    'ouroboros': ['ancient'],   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change) — no home given yet (asked mondo): a stand-in
     'weatherman': ['urban'],   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR — Disaster City (Hero Plaza's news office)
     'leprechaun': ['forest'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC — the green, a first pass
     'medic': ['urban'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC — the hospital, a first pass
@@ -24045,6 +24088,7 @@ const RACE_TREE = {
     'virus':         ['nrWorm', 'nrSelfReplicate', 'nrRansomware', 'nrZeroDay'],   // 2026-11-18 THE VIRUS (mondo approved the kit): its own four
     'hollow':        ['hlLull', 'hlStrings', 'hlBloom', 'hlWake'],   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name): its own four
     'interface':     ['ifPlug', 'ifSurge', 'ifBalance', 'ifUpload'],   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit): her own four
+    'ouroboros':     ['orWheel', 'orCoil', 'orDevour', 'orReturn'],   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change): its own four
     'weatherman':    [['wnColdFront', 'wnTopStory'], ['wnSevereWeather', 'wnExclusive'], ['wnStormTracker', 'wnFakeNews'], ['wnStormOfCentury', 'wnPrimeTime']],   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR: every rung is one of each (RACE_GENDER_SPELLS): his weather, her show
     'leprechaun':    ['lpShillelagh', ['lpLuckyCoin', 'lpRainbowRoad'], 'lpFoolsGold', 'lpPotOfGold'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
     'medic':         [['mdReflexTest', 'mdSedative'], ['mdPrescription', 'mdBedsideManner'], ['mdDefibrillator', 'mdTriage'], ['mdMalpractice', 'mdCodeBlue']],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: every rung is one of each (RACE_GENDER_SPELLS): the Doctor's, the Nurse's
@@ -26377,6 +26421,16 @@ const SPELL_FAMILIES = {
         desc: 'Disaster City\'s evening news: the Weatherman calls, reads and moves the weather; the News Anchor runs the show, one segment after the next.',
         unique: 'weatherman',
         identity: { who: ['Weatherman', 'News Anchor', 'Storm Chaser'], adj: ['On Air', 'Live', 'Breaking'], look: ['a yellow storm-chaser raincoat', 'a red skirt suit', 'a black umbrella', 'a studio microphone'], vibe: ['calls the weather down', 'runs the next segment'] }
+    },
+    ouroboros: {   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change) — the Ouroboros' own
+        id: 'ouroboros',
+        name: 'The Ouroboros',
+        glyph: '🐍',
+        color: '#d8b34a',
+        kind: 'signature',
+        desc: 'The snake that eats its own tail: a wheel that rolls over the enemy, pays for its power with its own body and gets every bite back.',
+        unique: 'ouroboros',
+        identity: { who: ['Ouroboros', 'Wheel', 'Serpent'], adj: ['Endless', 'Turning', 'Devouring'], look: ['a black dragon with its white tail in its jaws', 'a ring of scales stood on edge', 'small black wings on a wheel'], vibe: ['eats itself and comes back', 'rolls over what is in the way'] }
     },
     interface: {   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) — the Interface's own
         id: 'interface',
@@ -28989,6 +29043,7 @@ const RACE_FAMILIES = {
     'virus': ['malware', 'computerhacking', 'glitch', 'internetaddiction'],   // 2026-11-18 THE VIRUS (mondo approved the kit)
     'hollow': ['hollow', 'nightmares', 'astral', 'fractal'],   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name)
     'interface': ['interface', 'computerhacking', 'lightning', 'glitch'],   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
+    'ouroboros': ['ouroboros', 'ancientknowledge', 'titan', 'blood'],   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change)
     'weatherman': ['newsroom', 'wind', 'lightning', 'stagepresence'],   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR
     'leprechaun': ['leprechaun', 'gambling', 'fae', 'trickery'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC (NEW_CHARACTERS.md: Leprechaun -> Gambling)
     'medic': ['medicine', 'healingmagic', 'chemistry', 'humangrit'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
@@ -29670,6 +29725,7 @@ const CAMPAIGN_RACE_PRICES = {
   'virus': 450,   // 2026-11-18 THE VIRUS (mondo approved the kit)
   'hollow': 500,   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name)
   'interface': 500,   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
+  'ouroboros': 500,   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change)
   'weatherman': 400,   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR
   'leprechaun': 400,   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
   'medic': 400,   // 2026-11-27 THE LEPRECHAUN + THE MEDIC

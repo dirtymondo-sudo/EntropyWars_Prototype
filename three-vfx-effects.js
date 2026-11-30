@@ -49050,6 +49050,84 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     });
     Object.assign(_spell3DGeometry, { ifPlug: _ifxPlug3D, ifSurge: _ifxSurge3D, ifBalance: _ifxBalance3D, ifUpload: _ifxUpload3D });
 
+    /* ══ THE OUROBOROS (2026-11-30; the kit is a first pass, mondo's to change) ══ The snake that eats its own tail. The body does
+       the move (three-renderer.js THE OUROBOROS: the roll, the thrown hoop, the gulp, the saw); these are the lights on top, all
+       rings, because it is one. Its own colour is old gold; the side reads in the rings (own cyan / enemy pink-orange, _hdSide).
+         TURN OF THE WHEEL: a ring left on every square of the path, dust and sparks at the end.
+         CONSTRICT: three rings closing on the victim at three heights, one after the other.
+         EAT THE TAIL (aura on it): a ring drawing in to nothing at its middle, red and gold flecks pulled in.
+         ETERNAL RETURN (aura on it): three rings out to its reach as the saw bursts open.
+       Kill switch: window.EW_NO_OR_VFX. Notes: docs/notes/champions-combat.md "THE OUROBOROS". */
+    var _ORX_G = 0xd8b34a, _ORX_PALE = 0xf3ead2, _ORX_RED = 0xb3202c;
+    function _orxOff() { return _catOff('spells') || (typeof window !== 'undefined' && !!window.EW_NO_OR_VFX); }
+    EFFECTS['orWheel_impact'] = { layers: [
+        { count: 14, sprite: 'spark', ml: [300, 600], offsetXY: 10, z: [4, 30], tint: _ORX_G, vxRange: 170, vyRange: 170, vzRange: [20, 120], gravity: 260, size0: [3, 6], size1: 1, opacity0: 0.95 },
+        { anchor: 'floor', mode: 'world', sprite: 'halo-ring', ml: 520, z: 3, tint: _ORX_PALE, size0: 16, size1: 60, opacity0: 0.35 },
+    ] };
+    function _orxWheel3D(tx, ty, r, o) {
+        if (_orxOff()) return;
+        o = o || {};
+        var from = _afCaster(tx, ty, o), cu = _fx5UnitAt(tx, ty) || _fx5UnitAt(from.x, from.y), C = _hdSide(cu || { player: o.owner });
+        var ts = _worldPos(tx, ty).ts, n = Math.max(Math.abs(tx - from.x), Math.abs(ty - from.y));
+        if (from.fogged || !(n > 0) || n > 8) n = 0;
+        for (var i = 0; i <= n; i++) (function (k) {
+            var x = n ? Math.round(from.x + (tx - from.x) * k / n) : tx, y = n ? Math.round(from.y + (ty - from.y) * k / n) : ty;
+            if (_afFogHides(x, y)) return;
+            _fxDelay(function () { try { _sigShockRing3D(x, y, { r0: ts * 0.12, r1: ts * 0.5, ms: 460, color: k % 2 ? C.b : C.a, height: ts * 0.04, opacity: 0.5 }); _sigShockRing3D(x, y, { r0: ts * 0.3, r1: ts * 0.42, ms: 380, color: _ORX_G, height: ts * 0.3, torus: true, opacity: 0.4 }); } catch (e) {} }, 60 + k * 110);
+        })(i);
+    }
+    EFFECTS['orCoil_impact'] = { layers: [
+        { sprite: 'flash', ml: 180, z: 50, size0: 12, size1: 52, tint: _ORX_PALE, opacity0: 0.6, delayMs: 760 },
+        { count: 14, sprite: 'spark', ml: [300, 620], offsetXY: 8, z: [20, 70], tint: _ORX_G, vxRange: 150, vyRange: 150, vzRange: [30, 130], gravity: 240, size0: [3, 6], size1: 1, opacity0: 0.95, delayMs: 760 },
+    ] };
+    function _orxCoil3D(tx, ty, r, o) {
+        if (_orxOff() || _afFogHides(tx, ty)) return;
+        o = o || {};
+        var from = _afCaster(tx, ty, o), cu = _fx5UnitAt(from.x, from.y), C = _hdSide(cu || { player: o.owner });
+        var ts = _worldPos(tx, ty).ts, h = _lgBodyH(_lgUidAt(tx, ty), ts);
+        for (var j = 0; j < 3; j++) (function (k) {
+            _fxDelay(function () { try { _sigShockRing3D(tx, ty, { r0: ts * (0.95 - 0.12 * k), r1: ts * 0.16, ms: 440, color: k === 1 ? _ORX_G : (k ? C.b : C.a), height: h * (0.2 + 0.3 * k), torus: true, opacity: 0.55 }); } catch (e) {} }, 420 + k * 140);
+        })(j);
+    }
+    EFFECTS['orDevour_aura'] = { layers: [
+        { count: 18, sprite: 'spark', ml: [500, 800], offsetXY: 60, z: [40, 150], tint: _ORX_RED, vxRange: 30, vyRange: 30, vzRange: [-20, 20], drag: 0.6, size0: [3, 6], size1: 1, opacity0: 0.9, delayMs: 250 },
+        { count: 10, sprite: 'spark', ml: [500, 800], offsetXY: 50, z: [40, 150], tint: _ORX_G, vxRange: 30, vyRange: 30, vzRange: [-20, 20], drag: 0.6, size0: [2, 5], size1: 1, opacity0: 0.9, delayMs: 330 },
+        { sprite: 'flash', ml: 220, z: 100, size0: 40, size1: 8, tint: _ORX_PALE, opacity0: 0.45, delayMs: 700 },
+    ] };
+    function _orxDevour3D(tx, ty, r, o) {
+        if (_orxOff() || _afFogHides(tx, ty)) return null;
+        var cu = _fx5UnitAt(tx, ty), C = _hdSide(cu || { player: (o && o.owner) != null ? o.owner : _cbOwnerNear(tx, ty) });
+        var ts = _worldPos(tx, ty).ts;
+        for (var j = 0; j < 3; j++) (function (k) {
+            _fxDelay(function () { try { _sigShockRing3D(tx, ty, { r0: ts * (0.9 - 0.15 * k), r1: ts * 0.1, ms: 520, color: k === 1 ? _ORX_G : (k ? C.b : C.a), height: ts * (0.12 + 0.2 * k), torus: k > 0, opacity: 0.5 }); } catch (e) {} }, 240 + k * 170);
+        })(j);
+        return true;
+    }
+    EFFECTS['orReturn_aura'] = { layers: [
+        { sprite: 'flash', ml: 240, z: 110, size0: 18, size1: 100, tint: _ORX_PALE, opacity0: 0.55, delayMs: 760 },
+        { count: 22, sprite: 'spark', ml: [350, 700], offsetXY: 16, z: [60, 130], tint: _ORX_G, vxRange: 260, vyRange: 260, vzRange: [-20, 60], drag: 0.8, size0: [3, 7], size1: 1, opacity0: 0.95, delayMs: 780 },
+    ] };
+    EFFECTS['orReturn_impact'] = { layers: [
+        { sprite: 'flash', ml: 170, z: 50, size0: 10, size1: 50, tint: _ORX_PALE, opacity0: 0.7 },
+        { count: 10, sprite: 'spark', ml: [280, 560], offsetXY: 8, z: [30, 70], tint: _ORX_G, vxRange: 160, vyRange: 160, vzRange: [30, 130], gravity: 240, size0: [3, 6], size1: 1, opacity0: 0.95 },
+    ] };
+    function _orxReturn3D(tx, ty, r, o) {
+        if (_orxOff() || _afFogHides(tx, ty)) return null;
+        var cu = _fx5UnitAt(tx, ty), C = _hdSide(cu || { player: (o && o.owner) != null ? o.owner : _cbOwnerNear(tx, ty) });
+        var ts = _worldPos(tx, ty).ts, R = (r > 0 ? r : 2) + 0.5;
+        for (var i = 0; i < 3; i++) (function (j) {
+            _fxDelay(function () { try { _sigShockRing3D(tx, ty, { r0: ts * 0.4, r1: ts * R, ms: 620, color: j === 1 ? _ORX_G : (j ? C.b : C.a), height: ts * (0.3 + 0.1 * j), opacity: 0.4, torus: j > 0 }); } catch (e) {} }, 700 + j * 120);
+        })(i);
+        return true;
+    }
+    Object.assign(SPELL_MAP, {
+        orWheel:  { impact: 'orWheel_impact' },
+        orCoil:   { impact: 'orCoil_impact' },
+        orDevour: { aura: 'orDevour_aura' },
+        orReturn: { aura: 'orReturn_aura', impact: 'orReturn_impact' },
+    });
+    Object.assign(_spell3DGeometry, { orWheel: _orxWheel3D, orCoil: _orxCoil3D, orDevour: _orxDevour3D, orReturn: _orxReturn3D });
+
     /* ══ THE STREAMER + E-GIRL (2026-11-18, mondo approved the kit) ══ One race, live all day: every hit builds the chat (THE
        VIEWERS, battle.js), the spends cash it in. The race's own colour is stream purple; the side reads on the rings (THE RIOT
        PASS: own side cyan-blue, the other side pink-orange). The pop-ups stand BESIDE the body (_tvxPanel), never on the caster,
