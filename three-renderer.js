@@ -93405,6 +93405,33 @@ const ThreeRenderer = (function () {
             if (_hq) _hq.tickers.push(function (dt, now) { glow.scale.setScalar((0.9 + 0.06 * Math.sin(now * 0.0031)) * U); });
             return { g: g, motion: motion, ow: W, oh: H, plateY: 1.7, blockers: [{ x: 0, z: -0.36, r: 0.5 }] };
         },
+        /* THE MANHOLE (2026-11-30, mondo: "The entrance to the sewers needs to be a man hole ... You dont get to the sewers by a random door in a
+           random building"): an OPEN manhole in the ground, the way down into the Sewers from a street. The dark shaft's mouth in its iron
+           ring, the hand rails of the ladder standing out of it, the city's own cover (the pack's DecalManholeCover / the city casting, the
+           same picture as every cover in the road) dragged half off: it slides clear as the walker comes up. Flat: nothing to walk into. */
+        manhole: function (U, ctx) {
+            var g = new THREE.Group(), R = 0.52;
+            var iron = _hqMat(null, 1, 1, { color: 0x2c2e32, shininess: 40 }), rust = _hqMat(null, 1, 1, { color: 0x4a3a30, shininess: 12 });
+            var darkM = _hqBasic(0x030405); darkM.polygonOffset = true; darkM.polygonOffsetFactor = -3; darkM.polygonOffsetUnits = -3;
+            var hole = new THREE.Mesh(new THREE.CircleGeometry(R * U, 28), darkM); hole.rotation.x = -Math.PI / 2; hole.position.y = 0.016 * U; hole.renderOrder = 2; g.add(hole);
+            /* the frame: a low iron collar round the mouth, a worn concrete apron under it */
+            var apronM = _hqBasic(0x30363a, { transparent: true, opacity: 0.4, depthWrite: false }); apronM.polygonOffset = true; apronM.polygonOffsetFactor = -1; apronM.polygonOffsetUnits = -1;
+            var apron = new THREE.Mesh(new THREE.CircleGeometry(1.15 * U, 24), apronM); apron.rotation.x = -Math.PI / 2; apron.position.y = 0.008 * U; apron.renderOrder = 1; g.add(apron);
+            var collar = new THREE.Mesh(new THREE.TorusGeometry((R + 0.05) * U, 0.05 * U, 6, 28), iron); collar.rotation.x = -Math.PI / 2; collar.position.y = 0.02 * U; g.add(collar);
+            /* the ladder's top: two rails out of the shaft's far side, bent over to the ground, the rungs between them */
+            [-0.2, 0.2].forEach(function (x) {
+                var up = _hqBox(0.045, 0.95, 0.045, rust); up.position.set(x * U, 0.475 * U, -(R - 0.1) * U); g.add(up);
+                var over = _hqBox(0.045, 0.045, 0.34, rust); over.position.set(x * U, 0.93 * U, -(R + 0.05) * U); g.add(over);
+                var down = _hqBox(0.045, 0.95, 0.045, rust); down.position.set(x * U, 0.475 * U, -(R + 0.2) * U); g.add(down);
+            });
+            [0.14, 0.44, 0.74].forEach(function (y) { var rung = _hqBox(0.4, 0.035, 0.035, rust); rung.position.set(0, y * U, -(R - 0.1) * U); g.add(rung); });
+            /* the cover, dragged off to the side (it slides clear on the press-in) */
+            var lid = new THREE.Group(), slab = new THREE.Mesh(new THREE.CylinderGeometry((R + 0.04) * U, (R + 0.04) * U, 0.05 * U, 24), iron); slab.position.y = 0.045 * U; lid.add(slab);
+            var face = (typeof _hqManholeDisc === 'function') ? _hqManholeDisc(U, R + 0.04) : null; if (face) { face.position.y = 0.072 * U; lid.add(face); }
+            lid.position.set(0.62 * U, 0, 0.3 * U); lid.rotation.y = 0.5; g.add(lid);
+            var motion = { mode: 'way', ow: 1.2, tick: function (k) { lid.position.set((0.62 + 0.55 * k) * U, 0, (0.3 + 0.12 * k) * U); } };
+            return { g: g, motion: motion, ow: 1.2, oh: 0.9, plateY: 1.7, blockers: [] };
+        },
         /* THE DEEP (2026-09-18): THE WHIRLPOOL — a turning funnel cut into the sea's surface (stacked open rings
            narrowing down 6 m into the dark, the spiral texture spinning), spray on the rim, a light at the bottom;
            the funnel is LIFTED to the surface whatever the pad's height (the pad is the sea floor's) — mouthY is
