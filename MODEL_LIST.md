@@ -26,12 +26,12 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
 | Meshy AI | no | 1416 |
-| Meshy AI, reworked by Claude | no | 41 |
+| Meshy AI, reworked by Claude | no | 39 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 109 |
 | Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 22 |
 | Motion capture (real actors), cut into loops by Claude | yes (motion) | 2 |
-| **UNSORTED** (no SOURCES row yet) | ? | 5 |
+| **UNSORTED** (no SOURCES row yet) | ? | 7 |
 
 Counts are distinct files (a pack kit cut into pieces counts each piece used; the MakeHuman count is the creator's
 picks, each a GLB per body; the code count is procedural catalogue rows).
@@ -251,8 +251,6 @@ Every race in the game. "creator look also baked" = a character-creator build of
 | rat | `Assets/characters/races/rat/male/Meshy_AI_rat_tail_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API from mondo's picked concepts (THE COMING RACES 2, 2026-11-23; the Bear's polar look + the Rat King are form looks; project files char-concepts-20261123/) |
 | referee | `Assets/characters/races/referee/male/Meshy_AI_referee_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API (THE NEW RACES 2, mondo 2026-11-17 picks from the zone characters; concepts + models in project files new-races-2/; the Boltzmann Brain is unrigged) |
 | reptilian | `Assets/characters/races/reptilian/male/Meshy_AI_reptilian_in_a_busine_biped_Character_output.glb` | Meshy AI | Meshy AI rigged character (mondo) |
-| rider | `Assets/characters/races/rider/male/rider_m_mounted.glb` | Meshy AI, reworked by Claude | Meshy AI raptor + Meshy AI rider (made + rigged by Claude through the Meshy API from mondo's picks 1 + 3 of the Hyperbolea beast concepts, 2026-11-30, project files hyperbolea-beasts/); the repo tool bake-rider.py seats the rider on the raptor in one skeleton, gives the raptor its bones and makes its clips (Idle, Trot, Gallop, Bite, Roar, Hit, Death) |
-| rider (female) | `Assets/characters/races/rider/female/rider_f_mounted.glb` | Meshy AI, reworked by Claude | Meshy AI raptor + Meshy AI rider (made + rigged by Claude through the Meshy API from mondo's picks 1 + 3 of the Hyperbolea beast concepts, 2026-11-30, project files hyperbolea-beasts/); the repo tool bake-rider.py seats the rider on the raptor in one skeleton, gives the raptor its bones and makes its clips (Idle, Trot, Gallop, Bite, Roar, Hit, Death) |
 | ringmaster — creator look also baked | `Assets/characters/races/ringleader/Meshy_AI_circus_ringmaster_Running.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | robinhood | `Assets/characters/races/robinhood/Meshy_AI_archer_robin_hood_r_biped_Character_output.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | robot | `Assets/characters/races/robot/male/Meshy_AI_robot_m2_Running.glb` | Meshy AI | Meshy AI rigged character (mondo) |
@@ -5336,6 +5334,8 @@ before asking for a new one (THE PACK-FIRST RULE).
 | name | file (R2 bucket path) | made by | source |
 | --- | --- | --- | --- |
 | BKB1_Blaze | `Assets/characters/animations/BKB1_Blaze.glb` | **UNSORTED** | add a SOURCES row in list-models.js |
+| rider (female) | `Assets/characters/races/rider/female/rider_f_mounted_v2.glb` | **UNSORTED** | add a SOURCES row in list-models.js |
+| rider | `Assets/characters/races/rider/male/rider_m_mounted_v2.glb` | **UNSORTED** | add a SOURCES row in list-models.js |
 | skinwalker_face_a | `Assets/characters/races/skinwalker/male/faces/face_a.glb` | **UNSORTED** | add a SOURCES row in list-models.js |
 | skinwalker_face_b | `Assets/characters/races/skinwalker/male/faces/face_b.glb` | **UNSORTED** | add a SOURCES row in list-models.js |
 | skinwalker_face_c | `Assets/characters/races/skinwalker/male/faces/face_c.glb` | **UNSORTED** | add a SOURCES row in list-models.js |
