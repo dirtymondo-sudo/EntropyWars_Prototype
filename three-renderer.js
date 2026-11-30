@@ -83370,7 +83370,9 @@ const ThreeRenderer = (function () {
         var keyMats = {};
         info.bridges.forEach(function (b) {
             if (b.hide) return;   // THE REAL COLLISION (2026-10-06): a texbuilding's roof slab — walked, the building draws its own roof
-            var keyMat = b.key ? (keyMats[b.key] || (keyMats[b.key] = new THREE.MeshPhongMaterial({ map: _hzTex(b.key) || null, color: 0xffffff, shininess: 8 }))) : topMat;
+            /* a `tint` on a keyed slab colours its sheet (2026-11-30: a house's upper floors in its ground floor's stain) */
+            var kk = b.key ? b.key + (b.tint != null ? '|' + b.tint : '') : '';
+            var keyMat = b.key ? (keyMats[kk] || (keyMats[kk] = new THREE.MeshPhongMaterial({ map: _hzTex(b.key) || null, color: b.tint != null ? b.tint : 0xffffff, shininess: 8 }))) : topMat;
             /* THE ROUND PIECES (2026-09-26): an ARC bridge is one ring-sector slab (the garage's deck) — _hqBuildArcBridge */
             if (b.arc) { try { _hqBuildArcBridge(b, G, TM, U, keyMat, sideMat, steel); } catch (e) { console.warn('[HQ] an arc bridge failed', b.id, e); } return; }
             var L = b.len, yaw = Math.atan2(b.x1 - b.x0, b.z1 - b.z0), cx = (b.x0 + b.x1) / 2, cz = (b.z0 + b.z1) / 2;
@@ -83388,7 +83390,7 @@ const ThreeRenderer = (function () {
                     if (onGround) return; var px = cx + q[0] * hw * uz2 + q[1] * L / 2 * ux2, pz = cz - q[0] * hw * ux2 + q[1] * L / 2 * uz2;
                     var gy = hqTerrainHeight(info, px, pz); if (isFinite(gy) && Math.abs(b.y - gy) < 0.1) onGround = true;
                 });
-                if (onGround) { var ok2 = (b.key || '#side') + '|ground'; pMat = keyMats[ok2] || (keyMats[ok2] = pMat.clone()); pMat.polygonOffset = true; pMat.polygonOffsetFactor = -2; pMat.polygonOffsetUnits = -2; }
+                if (onGround) { var ok2 = (kk || '#side') + '|ground'; pMat = keyMats[ok2] || (keyMats[ok2] = pMat.clone()); pMat.polygonOffset = true; pMat.polygonOffsetFactor = -2; pMat.polygonOffsetUnits = -2; }
                 var pm = new THREE.Mesh(pg, pMat); pm.position.set(cx * U, (b.y - b.thick / 2) * U + 0.3, cz * U); pm.rotation.y = yaw;
                 pm.castShadow = true; pm.receiveShadow = true; pm.renderOrder = 1; G.add(pm);
                 /* THE PRESS BOX: a `glaze` block wears a lit window band down both long sides */
@@ -85344,7 +85346,7 @@ const ThreeRenderer = (function () {
        vision for the building ... use more complex geometry for some buildings, domes, roof tops, modern architecture, curves"): an
        `arch` row = one building's LOOK as a list of parts, drawn only (the walker reads the texbuilding / wall / plateau rows beside
        it; a texbuilding with `skin: false` keeps its walls, roof slab, doorway and inside and draws no outside).
-       ROW   { k: 'arch', id, x, z, rot (degrees clockwise, as a texbuilding: the front is the row's +z), y (the foot; none = the ground), parts: [...] }
+       ROW   { k: 'arch', id, x, z, rot (degrees clockwise, as a texbuilding: the front is the row's +z), y (the foot; none = the ground), cast (true = it throws the sun's shadow), parts: [...] }
        PART  { s, p: [x, y, z] (the part's foot centre in the row's frame, metres), ry (degrees), key (a sheet: 'urban:<Name>', a terrain key,
                'hq:<name>'; none = a plain colour), tint (0xRRGGBB over the sheet), glow (0..1: the sheet lit, a sign / a lit window), kind
                ('wall' | 'glass' | 'over' = a cut-out decal), tintTop / tintEnd (the tint of keyTop / keyEnd: none = untinted), ds (two-sided), roof (true = hidden with HIDE ROOFS, as a building's roof),
@@ -86207,7 +86209,10 @@ const ThreeRenderer = (function () {
                     for (var i = 0; i < b.pos.length; i += 3) { pos[i] = b.pos[i] * U; pos[i + 1] = b.pos[i + 1] * U + 0.3; pos[i + 2] = b.pos[i + 2] * U; }
                     var g = new THREE.BufferGeometry();
                     g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2)); g.setIndex(b.idx); g.computeVertexNormals();
-                    var m = new THREE.Mesh(g, matOf(b)); m.renderOrder = b.kind === 'clear' ? 3 : b.kind === 'over' ? 2 : 1; m.castShadow = false; m._ew_hqTexBuilding = true; m._ew_hqArch = row.id || true; m.name = 'hq_arch';
+                    var m = new THREE.Mesh(g, matOf(b)); m.renderOrder = b.kind === 'clear' ? 3 : b.kind === 'over' ? 2 : 1;
+                    /* THE HOUSE'S OWN SHADE (2026-11-30, the Haunted House): a row with `cast: true` throws the sun's shadow (a walk-in house drawn only by its row: with no shadow
+                       of its own the trees' shadows lay on its floors, through the roof and the walls). Its glass, its decals and its clear panes never do. */
+                    m.castShadow = !!(row.cast && b.kind !== 'clear' && b.kind !== 'over' && b.kind !== 'glass'); m._ew_hqTexBuilding = true; m._ew_hqArch = row.id || true; m.name = 'hq_arch';
                     if (b.roof) { m._ew_hqPart = 'ceil'; m._ew_hqRoof = true; }
                     G.add(m); made++;
                 });

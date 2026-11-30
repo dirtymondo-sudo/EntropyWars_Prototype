@@ -247,11 +247,11 @@ module.exports = {
           lampPost(10, 63, 'N'); lampPost(22, 63, 'N'); lampPost(26, 63, 'N'); lampPost(34, 63, 'N'); lampPost(9, 53, 'N'); lampPost(31, 58, 'E'); lampPost(30, 60, 'W');   // the cross path, the gazebo's path, the Lawn's walk
           /* the house's grounds: the porch's chair and crate, the back yard, bats round the tower, crows on the ridge */
           P('rocking_chair', 16, 56, { face: 170, y: 0.16 }); P('psx_wooden_crate_4', 19, 56, { y: 0.16, face: 20 }); dec('broom', 19, 56, { y: 0.16 });
-          P('cauldron', 16, 48); dec('broom', 16, 48); P('psx_wooden_crate_4', 20, 49, { face: 15 }); dec('psx_wooden_crate_6', 20, 49); P('hw_tree_5', 18, 48, { face: 80 });
+          P('cauldron', 16, 48); dec('broom', 16, 48); P('psx_wooden_crate_4', 20, 49, { face: 15 }); dec('psx_wooden_crate_6', 20, 49); P('hw_tree_5', 14, 48, { face: 80 });   // (clear of the back door, 11-30)
           P('wooden_cross', 22, 48, { h: 1.3, face: 180 }); props.push({ key: 'psxg_dirt_grave', x: gc(22), z: r2(gc(48) + 1.4), y: 0.02, face: 0 }); dec('hw_pumpkin_4', 21, 48);
           P('psxg_dead_tree_2', 23, 52, { face: 150 }); dec('psxg_dead_bush_1', 12, 52); dec('psxg_dead_bush_2', 22, 54); dec('psxg_rock_2', 12, 55); dec('psxg_dead_bush_2', 13, 50);
-          [[-4.2, 8.5, 14.5, 30], [3.9, 9.6, 16.2, 200], [1.2, 12.5, 18.4, 110], [-6.5, 4.0, 12.2, 300], [7.4, 6.2, 13.1, 250], [-1.8, 13.4, 11.4, 70]].forEach((q, i) => air(['bat_black', 'bat_grey', 'bat_brown'][i % 3], HX + q[0], HZ + q[1], G4 + q[2], q[3]));
-          air('crow', HX - 2.4, HZ, G4 + 10.42, 200); air('crow', HX + 1.1, HZ, G4 + 10.42, 160); air('crow', HX + 3.0, HZ, G4 + 10.42, 185); air('crow', HX - 9.6, HZ + 9.65, G4 + 10.82, 180);
+          [[-4.2, 12.5, 16.5, 30], [3.9, 12.6, 19.2, 200], [1.2, 13.5, 21.4, 110], [-6.5, 12.0, 14.2, 300], [7.4, 12.2, 15.1, 250], [-1.8, 13.4, 12.4, 70]].forEach((q, i) => air(['bat_black', 'bat_grey', 'bat_brown'][i % 3], HX + q[0], HZ + q[1], G4 + q[2], q[3]));
+          air('crow', HX - 7.4, HZ + 9.25, G4 + 11.07, 200); air('crow', HX + 6.1, HZ + 9.25, G4 + 11.07, 160); air('crow', HX + 8.0, HZ + 9.25, G4 + 11.07, 185); air('crow', HX - 10.5, HZ + 9.6, G4 + 10.22, 180);   // on the roof's iron cresting and a dormer's ridge (the house is one building now, 11-30)
           /* THE LAWN: the swing, urns, stepping stones from the walk to the fountain, dead bushes */
           P('play_swing', 33, 53, { face: 90 }); P('stone_urn', 32, 50); P('stone_urn', 27, 53); dec('psxg_stepping_stone_1', 29, 54); dec('psxg_stepping_stone_2', 29, 53); dec('psxg_stepping_stone_1', 30, 53);
           dec('psxg_dead_bush_1', 31, 53); dec('psxg_dead_bush_2', 27, 51); dec('psxg_dead_bush_1', 33, 50); dec('crow', 31, 51); dec('hw_pumpkin_3', 28, 51); P('psxg_dead_tree_1', 35, 52, { face: 220 });

@@ -81,7 +81,7 @@ function building(id, q, h, o, parts) {
     feat(row); setRect(sx0, sy0, sx1, sy1, 'B'); flats.push([sx0, sy0, sx1, sy1]);
     for (let y = sy0; y < sy1; y++) for (let x = sx0; x < sx1; x++) taken.add(x + ':' + y);
     const a = sheet(), door = texbDoor(fw, row.door); parts(a, fw, fd, door);
-    ARCH.push(Object.assign({ k: 'arch', id: 'est:' + id + ':look', x: cx, z: cz, rot, parts: a.P }, typeof row.y === 'number' ? { y: row.y } : {}));   // (a row with its own foot: its look stands on the same foot)
+    ARCH.push(Object.assign({ k: 'arch', id: 'est:' + id + ':look', x: cx, z: cz, rot, parts: a.P }, typeof row.y === 'number' ? { y: row.y } : {}, row.cast ? { cast: true } : {})); delete row.cast;   // (a row with its own foot: its look stands on the same foot)
     const t = rot * Math.PI / 180, c = Math.cos(t), s = Math.sin(t);
     count.buildings = (count.buildings || 0) + 1;
     return (BUILT[id] = { at: (lx, lz) => [r2(cx + lx * c - lz * s), r2(cz + lx * s + lz * c)], face: f => (f + rot) % 360, fw, fd, door, cx, cz, rot });

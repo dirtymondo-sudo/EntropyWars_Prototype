@@ -75,7 +75,7 @@ module.exports = function (ctx) {
     /* a deck: the squares u0..u1 x v0..v1 at y. `g` = how far it runs past each side [w, n, e, s] in metres (decks lap each other and solid ground by 0.5 m; never through an outer wall) */
     const deck = (ua, va, ub, vb, y, g, key) => { g = g || [0, 0, 0, 0]; const x0 = X(ua) - g[0], z0 = Z(va) - g[1], x1 = X(ub) + g[2], z1 = Z(vb) + g[3], ew = (x1 - x0) >= (z1 - z0);
         feat(Object.assign({ k: 'bridge', absY: true }, ew ? { x0: r2(x0), z0: r2((z0 + z1) / 2), x1: r2(x1), z1: r2((z0 + z1) / 2), w: r2(z1 - z0) } : { x0: r2((x0 + x1) / 2), z0: r2(z0), x1: r2((x0 + x1) / 2), z1: r2(z1), w: r2(x1 - x0) },
-            { y, thick: 0.22, key: key || FLR, rails: false, plain: true, mouths: false })); };
+            { y, thick: 0.22, key: key || FLR, tint: key ? T_ATTIC : T_FLOOR, rails: false, plain: true, mouths: false })); };
     const guard = (axis, at, a, b, y) => { const m = (a + b) / 2, L = (b - a) * C, n = Math.max(2, Math.round(L / 0.35));
         if (axis === 'u') { box(m, at, y + 1.0, L, 0.09, 0.14, WD2, TRIM); box(m, at, y, L, 0.1, 0.12, WD2, TRIM); box(a + 0.05 / C, at, y + 0.1, 0.07, 0.9, 0.07, WD2, 0x3a2c24, { n, step: [r2((L - 0.1) / (n - 1)), 0, 0] }); ghost(X(a) + 0.1, Z(at), X(b) - 0.1, Z(at), y, y + 1.1); }
         else { box(at, m, y + 1.0, 0.14, 0.09, L, WD2, TRIM); box(at, m, y, 0.12, 0.1, L, WD2, TRIM); box(at, a + 0.05 / C, y + 0.1, 0.07, 0.9, 0.07, WD2, 0x3a2c24, { n, step: [0, 0, r2((L - 0.1) / (n - 1))] }); ghost(X(at), Z(a) + 0.1, X(at), Z(b) - 0.1, y, y + 1.1); } };
@@ -340,6 +340,6 @@ module.exports = function (ctx) {
         ctx.arch({ k: 'arch', id: 'est:house:in', x: cx, z: cz, rot: 0, y: 0, parts: PARTS });
     };
 
-    return { row: { y: G0, storeys: 3, h: TOP - G0, hollow: true, skin: false, bareIn: true, doorLx: 0, doorW: 2.0, doorH: 2.4, leaf: 'leaf_wooden', leafDouble: true, keyIn: undefined, floorIn: undefined,
+    return { row: { y: G0, cast: true, storeys: 3, h: TOP - G0, hollow: true, skin: false, bareIn: true, doorLx: 0, doorW: 2.0, doorH: 2.4, leaf: 'leaf_wooden', leafDouble: true, keyIn: undefined, floorIn: undefined,
         gaps: [{ side: 'b', u: 1.75, w: 1.5, h: 2.4 }], inner: INNER.concat([{ x: 1.75, z: r2(-NV * C / 2 + 0.14), rot: 0, w: 1.45, h: 2.4, leaf: 'leaf_shabby_wood', y: 0 }]) }, outside, inside, X, Z, G0, F1, AT, CEL };
 };
