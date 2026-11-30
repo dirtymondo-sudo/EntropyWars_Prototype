@@ -16267,3 +16267,24 @@ protractor, like `vatican_hell`): the Colosseum's plaza by the east beast wagon 
 - `playtest_city.js` views: `"ground": true` stands the camera on the terrain (`y` alone is from room level 0: under the ground here).
 **The red steppe.** `calm_redgrass` (CALM_TERRAIN sheet `calm_redgrass_1.png`, `bake-calm-terrain.py` `bake_redgrass`), the
 climate `steppe` in ZONE_FLORA, the tuft colour in three-renderer.js. The room's look is its own (amber, in the room row).
+
+## HYPERBOLEA, THE RESIDENTS + THE QUEST (2026-11-30, thread "Populate Hyperbolea and write its quest"; the plan doc's "Who lives there" table, approved)
+**Who stands where** = data.js `HQ_NPC_PLACES.site_prebuilt_hollow_earth_ug_hyperbolea` (47 people; `hqPlacesExpand.report` 0 misses). By district:
+S the Red Steppe: Barbarian M+F, Shaman F (`stay`, the one the Harpies carry off) + M at the Hide Camp, Amazon at the Proving Ring, Rider M+F,
+Mammoth, two Dinosaurs on the Herd Plain, Giant (walks S + G), Centaur M+F at the Standing Stones, two Skeletons on the Old Battlefield, Valkraye.
+G the Fallen Giant: Tarotdactyl in the Skull Temple + Golem at the Giant's Hand (both `stay`), Necromancer F, a Skeleton. The Nephilim are NOT placed
+(behind the sealed door: on the board as a SECRET member only). J the Mushroom Jungle: two Leopard Girls, Beast Tamer, Ouroboros (`stay`, Serpent
+Temple), Dinosaur, King Kong, Bear, Mushroom Girl, Mole Man. C the Wicked City: two Reptilians in the Bazaar, two Draconians (`stay`) at the Brass
+Gate, Gladiator M+F, the Minotaur and the Hydra (`stay`) in the Pit, Swordfighter M+F. K the Skull Crag: three Harpies + the Dragon at the Harpy
+Nests, the Sorcerer (`stay`) + Sorceress + Warlock (`witch m`) in the Black Tower, a Necromancer on the Crag Stair.
+**The board (live Relationship Web, written through D1 with a guarded json_patch, `t` set; backups `backup/20261130T1840Z/*` in `story_web_docs`):**
+place Hyperbolea inside Hollow Earth (its note = mondo's lore: the land the Flood never reached; NOT Agartha), five district places inside it
+(`chyb_steppe|giant|jungle|city|crag`), 13 new unit cards (Barbarian M/F, Amazon, Rider M/F, Mammoth, Beast Tamer, Hydra, Ouroboros, Sorcerer M/F,
+Witch M = the Warlock, Witch F), member ties matching the rows above (Harpy + Leopard Girl keep Olympus / the Circus as home: a second place),
+the Witch F's home = the Fairy Forest + Magic Rights, plan ties (Necromancer + Harpy serve the Sorcerer, Centaur raiders rival the Barbarian,
+the Shaman allied with the Barbarian, Witch + Warlock owe demons: his own line). Agartha's note now says it is not Hyperbolea.
+**The quest:** Story planner, chapter 2 (The Missing Princess, whose route to Agartha passes Hollow Earth: a suggestion), side quest
+`q_hyperbolea` "The Land the Flood Missed", 11 steps from the plan, status draft; its notes list the five things it never explains.
+**Known:** the zone map's district letters collide: Hyperbolea's K (the Skull Crag) and the Cavern zone's K (The Cavern) share one key in
+HQ_ZONE_MAP's `cavern` districts table, so the map and the planner name the Crag "The Cavern". Inside the room `@K` rows work (they read the room's
+own plot names). Fix belongs to the room's row (bake-map.js).
