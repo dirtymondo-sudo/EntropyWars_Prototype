@@ -502,7 +502,7 @@ function apply(block, opt) {
     /* ══ 10. THE CARS ══ */
     const traffic = (T.traffic || []).map(t => { const o = Object.assign({}, t, { pts: mapLine(t.pts).pts }); if (Array.isArray(t.narrow)) o.narrow = t.narrow.map(n => { const a = map(n[0], n[1]), b = map(n[2], n[3]); return [a[0], a[1], b[0], b[1]]; }); return o; });
     const route = (pts, o) => traffic.push(Object.assign({ pts: pts.map(p => [r3(p[0]), r3(p[1])]), loop: true, n: 2, speed: 4.2, lane: 3.5, kinds: ['suv', 'taxi', 'cadillac'] }, o));
-    for (const a of [NA, SA]) route([[lx(AV_W + 2), lz(a + 9)], [lx(AV_E - 1), lz(a + 9)], [lx(AV_E - 1), lz(a + 3)], [lx(AV_W + 2), lz(a + 3)], [lx(AV_W + 2), lz(a + 9)]], { n: 4, lane: 0.01, kinds: a === NA ? ['suv', 'taxi', 'cadillac', 'citybus'] : ['taxi', 'suv', 'truck', 'cadillac'] });
+    for (const a of [NA, SA]) route([[lx(AV_W + 2), lz(a + 9)], [lx(AV_E - 1), lz(a + 9)], [lx(AV_E - 1), lz(a + 3)], [lx(AV_W + 2), lz(a + 3)], [lx(AV_W + 2), lz(a + 9)]], { n: 4, lane: 0.01, kinds: a === NA ? ['suv', 'taxi', 'cadillac', 'suv'] : ['taxi', 'suv', 'truck', 'cadillac'] });   // (2026-11-30: the north avenue's fourth car was a city bus with no stop on its way; the buses drive the two bus lines now)
     route([[lx(BL + 3), lz(38)], [lx(BL + 3), lz(206)]], { n: 3, speed: 3.8 });
     /* the highway: down the west half, round at the south end, back up the east half */
     route([[HC - 8.75, lz(57)], [HC - 8.75, lz(213)], [HC + 8.75, lz(213)], [HC + 8.75, lz(57)], [HC - 8.75, lz(57)]], { n: 6, speed: 8, lane: 0.01, deck: true, kinds: ['suv', 'cadillac', 'truck', 'taxi', 'suv', 'copcar'] });
