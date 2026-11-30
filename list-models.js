@@ -127,6 +127,8 @@ const SOURCES = [
     // 2026-11-08 (mondo bought it with the creator's coupon): the whole pack, one folder per pack category, not wired yet (MODEL_LIST §12b)
     { re: /Assets\/world\/packs\/pizzadoggy_psx_mega_pack\//, how: 'PACK', src: 'PSX Mega Pack · Pizza Doggy · Pizza Doggy licence, NOT CC0 (no AI use of the assets, no redistributing them as standalone files)' },
     { re: /Assets\/Metro_PSX\//, how: 'PACK', src: 'Metro PSX · Elbolilloduro · CC0' },
+    // THE PSX WESTERN INTERIOR PACK (2026-11-30, mondo's upload): every piece its own GLB (data.js HQ_CATALOGUE_ALL west_*; first placed in the Desert's Western Town)
+    { re: /Assets\/world\/packs\/nikogillsky_psx_western_interior\//, how: 'PACK', src: 'PSX Western Interior Pack · NiKo Gillsky (itch.io) · bought by mondo, the pack page\'s licence (no licence file in the zip; each piece exported to its own GLB in Blender, pictures unchanged; DOOR_HQ.catalogue west_*)' },
     { re: /Assets\/halloween\//, how: 'PACK', src: 'Halloween pack · Elbolilloduro · CC0' },
     // THE PSX GRAVEYARD PACK (2026-11-15): BlenderVoyage's pack (mondo's upload), each piece cut into its own GLB (data.js HQ_CATALOGUE_GRAVEYARD)
     { re: /Assets\/world\/packs\/blendervoyage_graveyard\//, how: 'PACK', src: 'PSX Halloween Graveyard (free version) · BlenderVoyage · the pack page\'s licence (each piece cut out of the pack\'s one GLB, unchanged)' },

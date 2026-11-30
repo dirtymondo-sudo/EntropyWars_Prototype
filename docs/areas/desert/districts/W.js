@@ -86,6 +86,11 @@
    the card tables, a confessional and stained glass in the church. The list and the leads not yet followed (the MINE pack's own file):
    areas-complexes.md "THE DESERT, THE ZONE KIT".
 
+   THE WESTERN PACK PASS (2026-11-30, mondo's upload of NiKo Gillsky's PSX Western Interior Pack; seen in the browser): the catalogue's `west_*`
+   rows (data.js HQ_CATALOGUE_ALL) placed at the end of furnish() and in westPack(). The saloon and the hotel are papered (`urban:WestWallPaper`),
+   the saloon's tables and chairs are the pack's, drink, food and smokes stand on every counter, curtained windows hang over the lit panes, three
+   trades have a stove. Notes: areas-complexes.md "NOWHERE, THE WESTERN PACK PASS"; the pack: models-assets.md "THE PSX WESTERN INTERIOR PACK".
+
    KNOWN MISSING OR WRONG:
    - WALKED (11-16, after THE SQUARES, a flood on the walker's own rule from Main Street): every building's floor, the four hotel rooms,
      the stalls, the stage, the chancel, Boot Hill, the mine mouth, the camp, the canyon's end are reached; the three cells, the bank's
@@ -115,7 +120,9 @@
 let C, gx, gc, r2, feat, props, doors, npc, count, line, setRect, pen, building, sheet, put, SOLID, P, Pm, dec, native, rnd, setPaint, sayOf, O_GIZA, O_GATE, O_LINE, O_CARN, U, WD, WD2, SHG, FLR, GLS, RIB, COR, CONC, PLAS;
 const bind = ctx => ({ C, gx, gc, r2, feat, props, doors, npc, count, line, setRect, pen, building, sheet, put, SOLID, P, Pm, dec, native, rnd, setPaint, sayOf, O_GIZA, O_GATE, O_LINE, O_CARN, U, WD, WD2, SHG, FLR, GLS, RIB, COR, CONC, PLAS } = ctx);
 let STABLES, SMITH, SALOON, BARBER, BANK, ASSAY, WIRE, HOTEL, JAIL, COFFINS, STORE, CHURCH;
-const PLANKS = 'urban:WoodFlooring1a';
+const PLANKS = 'urban:WoodFlooring1a', PAPER = 'urban:WestWallPaper';   // (PAPER: the western pack's whole-wall sheet, red damask over a wainscot; one picture to 3.5 m and to the wall's height)
+/* a stove's pipe carried on up to the ceiling (the pack's `west_stove` is 1.9 m with its pipe; the pipe stands 0.15 m behind its middle) */
+const flue = (a, I, x, z) => a.cyl(x, 1.86, z, 0.1, I.top - 1.86, RIB, 0x2e2e32, { seg: 8, glow: I.g });
 exports.dice = 3308375642;
 /* THE AIR (the atmosphere pass, 2026-11-16): dust blowing down Main Street, thinner dust over the camp and the range. Home squares. */
 exports.airZones = () => [{ sx0: 48, sy0: 19, sx1: 96, sy1: 29, kind: 'dust', color: 0xe8c890, n: 260, speed: 0.9, wind: 1.6 }, { sx0: 48, sy0: 36, sx1: 84, sy1: 48, kind: 'dust', color: 0xe0c898, n: 110, wind: 1.2 }];
@@ -254,7 +261,7 @@ exports.buildings = ctx => { bind(ctx);
         I.counter(I.X(2), I.LZ(1), 6.4, true, 0x6a5038); });
     /* SALOON, 4 x 5: the bar down the west column (rows 1..3), the stage on the back row's two east squares, the gallery drawn over the back row */
     SALOON = building('saloon', [61, 16, 65, 21, 'S'], 7, { leaf: 'leaf_saloon', leafDouble: true }, (a, w, d, door) => { western(a, w, d, door, { h: 7, tint: 0xd8785a, trim: 0x5a3424, roofTint: RF, front: 2.4, step: 0.9, porch: 'balcony', lit: 0.85, name: 'THE THIRSTY VULTURE', font: 'sancreek', ink: '#f0d890', board: '#3a1c14', chimney: -1, hang: 'BEER', side: 'ROTGUT RESERVE', shutter: 0x3a2a22 });
-        const I = inside(a, 'saloon', w, d, 7, door, { key: PLAS, tint: 0xa84a40, dado: 0x5a3626, ceilTint: 0x6a4a36, glow: 0.36, lamps: false });
+        const I = inside(a, 'saloon', w, d, 7, door, { key: PAPER, tint: 0xffffff, uv: [3.5, 3.32], dadoH: 0, dado: 0x5a3626, ceilTint: 0x6a4a36, glow: 0.36, lamps: false });   // (THE WESTERN PACK PASS: the pack's papered wall, two storeys of it; it was red plaster)
         I.counter(I.X(0), I.Z(2), 10.3, true, 0x7a4a30); a.box(I.X(0) + 0.5, 0.18, I.Z(2), 0.06, 0.06, 10.1, RIB, 0xd8b060, { glow: 0.5 });
         I.shelves(-I.iw + 0.05, I.Z(2), 9.6, true, 2.9, BOTTLES); a.box(-I.iw + 0.1, 1.7, I.Z(2), 0.03, 1.1, 3.4, GLS, 0xd8e8f0, { glow: 0.6, uv: 'fit' });
         I.solid(I.LX(3), I.Z(0), 6.9, 3.3, 0.5, WD, 0x8a5a3a); a.box(I.LX(3), 0.5, -I.il + 0.08, 6.9, 3.0, 0.06, PLAS, 0x7a2a28, { glow: I.g });
@@ -265,7 +272,7 @@ exports.buildings = ctx => { bind(ctx);
     /* BARBER, 3 x 3: the long shelf under the mirrors on the back row's two west squares, a chair on each square before it */
     BARBER = building('barber', [66, 18, 69, 21, 'S'], 4.6, {}, (a, w, d, door) => { western(a, w, d, door, { h: 4.6, tint: 0xe8e0d0, trim: 0x8a3a30, roofTint: RF, front: 1.5, name: 'CLOSE SHAVE', ink: '#8a2a22', board: '#f0e8d8', hang: 'TEETH PULLED', pipe: 0.3 });
         const I = inside(a, 'barber', w, d, 4.6, door, { key: PLAS, tint: 0xe8e4d8, dado: 0x8a3a30, ceilTint: 0xb8a890, glow: 0.4 });
-        I.counter(I.LX(1), -I.il + 0.45, 6.6, false, 0x8a5a40); I.shelves(I.iw - 0.05, I.Z(0), 3.0, true, 2.2, BOTTLES, -1); });
+        I.counter(I.LX(1), -I.il + 0.45, 6.6, false, 0x8a5a40); I.shelves(I.iw - 0.05, I.Z(0), 3.0, true, 2.2, BOTTLES, -1); flue(a, I, I.X(2) + 0.15, I.Z(1)); });
     /* BANK, 3 x 4: the tellers' counter on row 1's two west squares under a brass cage, the gate on its east square; the vault on the back row */
     BANK = building('bank', [73, 17, 76, 21, 'S'], 5.25, { leafDouble: true, keyIn: PLAS }, (a, w, d, door) => { western(a, w, d, door, { h: 5.25, tint: 0xf0e8d4, trim: 0x6a6458, roofTint: 0x70707a, front: 1.8, name: 'FIRST BANK OF NOWHERE', font: 'ewert', ink: '#e8c860', board: '#2a3a30', chimney: 1, pipe: false });
         for (const s of [-1, 1]) a.box(door.lx + s * 1.6, 0, d / 2 + 0.3, 0.5, 4.6, 0.5, PLAS, 0xe8e0cc);
@@ -283,15 +290,15 @@ exports.buildings = ctx => { bind(ctx);
         /* (the pole outside is the `telegraph_pole` model now, the first of the line that leaves town south: dress()) */
         const I = inside(a, 'telegraph', w, d, 4.9, door, { key: PLAS, tint: 0xb8c4cc, dado: 0x3a4450, glow: 0.38 });
         I.counter(0, I.Z(1), 2 * I.iw, false, 0x5a4a3e); a.cyl(-1.2, 1.09, I.Z(1), 0.022, 1.0, RIB, 0xd8b060, { seg: 6, glow: 0.5, n: 13, step: [0.2, 0, 0] }); a.box(0, 2.09, I.Z(1), 2.7, 0.08, 0.1, RIB, 0xd8b060, { glow: 0.5 });
-        I.shelves(0, -I.il + 0.05, 2 * I.iw - 0.4, false, 2.7, [0xf0e8d0, 0xe0d0a8, 0xf0e8d0, 0xd8c8a0]); });
+        I.shelves(0, -I.il + 0.05, 2 * I.iw - 0.4, false, 2.7, [0xf0e8d0, 0xe0d0a8, 0xf0e8d0, 0xd8c8a0]); flue(a, I, I.X(0), I.Z(0) - 0.15); });
     /* HOTEL, 4 x 6: the lobby is the front two rows. Behind it the corridor is square column 2, whole and clear; two rooms of 2 x 2 squares
        west of it, two of 1 x 2 east of it; every wall on a square line, every doorway half a square wide on a square's edge */
     HOTEL = building('hotel', [85, 15, 89, 21, 'S'], 8.75, { leafDouble: true }, (a, w, d, door) => { western(a, w, d, door, { h: 8.75, tint: 0xe0c090, trim: 0x6a4630, roofTint: 0xa86a58, front: 1.4, porch: 'balcony', lit: 0.7, name: 'THE GRAND MIRAGE HOTEL', font: 'sancreek', board: '#f0e8d0', chimney: 1, hang: 'ROOMS', side: 'ROOMS', pipe: false });
-        const I = inside(a, 'hotel', w, d, 8.75, door, { key: PLAS, tint: 0xd8c8a0, dado: 0x6a4630, ceil: 3.4, ceilTint: 0xb89a78, glow: 0.4 });
-        const T = 0.14, H = 3.4, K = 0xd8c8a0, wallX = (x0, x1, z) => I.solid((x0 + x1) / 2, z, x1 - x0, T, H, PLAS, K), wallZ = (x, z0, z1) => I.solid(x, (z0 + z1) / 2, T, z1 - z0, H, PLAS, K);
+        const I = inside(a, 'hotel', w, d, 8.75, door, { key: PAPER, tint: 0xffffff, uv: [3.5, 3.4], dadoH: 0, dado: 0x5a3626, ceil: 3.4, ceilTint: 0xb89a78, glow: 0.4 });   // (THE WESTERN PACK PASS: papered walls, the partitions too)
+        const T = 0.14, H = 3.4, K = 0xffffff, PU = { o: { uv: [3.5, 3.4] } }, wallX = (x0, x1, z) => I.solid((x0 + x1) / 2, z, x1 - x0, T, H, PAPER, K, PU), wallZ = (x, z0, z1) => I.solid(x, (z0 + z1) / 2, T, z1 - z0, H, PAPER, K, PU);
         wallX(-I.iw, I.LX(2), I.LZ(4)); wallX(I.LX(3), I.iw, I.LZ(4));                                                         // the lobby's back wall: the corridor's mouth is square column 2
         for (const x of [I.LX(2), I.LX(3)]) for (const j of [1, 3]) { const zc = I.Z(j);                                          // a doorway on rows 1 and 3, 1.75 m, in each corridor wall
-            wallZ(x, I.LZ(j - 1) + (j === 1 ? 0.34 : 0), zc - 0.875); wallZ(x, zc + 0.875, I.LZ(j + 1)); a.box(x, 2.2, zc, T, H - 2.2, 1.75, PLAS, K, { glow: I.g }); }
+            wallZ(x, I.LZ(j - 1) + (j === 1 ? 0.34 : 0), zc - 0.875); wallZ(x, zc + 0.875, I.LZ(j + 1)); a.box(x, 2.2, zc, T + 0.04, H - 2.2, 1.75, WD2, 0x5a3626, { glow: I.g }); }
         wallX(-I.iw, I.LX(2), I.LZ(2)); wallX(I.LX(3), I.iw, I.LZ(2));                                                         // between the rooms
         I.counter(I.X(0), I.Z(4), 3.3, false, 0x7a4a30); a.box(I.X(0), 1.5, I.LZ(4) + 0.12, 2.6, 1.3, 0.05, WD2, 0x5a3626, { glow: I.g }); });
     /* SHERIFF, 3 x 3: three cells on the back row, one square each: bars on the line before them, barred walls between them */
@@ -303,7 +310,7 @@ exports.buildings = ctx => { bind(ctx);
         a.box(0, 0, zB, 2 * I.iw, 0.12, 0.1, RIB, IR, { glow: 0.2 }); a.cyl(-I.iw + 0.1, 0.12, zB, 0.028, 2.5, RIB, IR, Object.assign({ n: 60, step: [(2 * I.iw - 0.2) / 59, 0, 0] }, bar));
         for (const i of [1, 2]) { a.box(I.LX(i), 0, I.Z(0), 0.1, 0.12, 3.3, RIB, IR, { glow: 0.2 }); a.cyl(I.LX(i), 0.12, zB - 0.15, 0.028, 2.5, RIB, IR, Object.assign({ n: 20, step: [0, 0, -3.0 / 19] }, bar)); }
         for (const y of [1.3, 2.6]) { a.box(0, y, zB, 2 * I.iw, 0.08, 0.1, RIB, IR, { glow: 0.2 }); for (const i of [1, 2]) a.box(I.LX(i), y, I.Z(0), 0.1, 0.08, 3.3, RIB, IR, { glow: 0.2 }); }
-        for (let i = 0; i < 3; i++) { for (const s of [-1, 1]) a.box(I.X(i) + s * 0.5, 0.12, zB + 0.04, 0.08, 2.1, 0.12, RIB, 0x5a5a62, { glow: 0.2 }); a.box(I.X(i), 2.14, zB + 0.04, 1.08, 0.08, 0.12, RIB, 0x5a5a62, { glow: 0.2 }); } });
+        for (let i = 0; i < 3; i++) { for (const s of [-1, 1]) a.box(I.X(i) + s * 0.5, 0.12, zB + 0.04, 0.08, 2.1, 0.12, RIB, 0x5a5a62, { glow: 0.2 }); a.box(I.X(i), 2.14, zB + 0.04, 1.08, 0.08, 0.12, RIB, 0x5a5a62, { glow: 0.2 }); } flue(a, I, I.X(0) - 0.15, I.Z(2)); });
     /* UNDERTAKER, 3 x 3: a trestle on each of the back row's two west squares, the counter on the middle row's east square */
     COFFINS = building('undertaker', [55, 27, 58, 30, 'N'], 5, {}, (a, w, d, door) => { western(a, w, d, door, { h: 5, tint: 0x9a968e, trim: 0x2a2826, roofTint: 0x6a665e, front: 1.7, name: 'DIGBY & SONS UNDERTAKERS', ink: '#e8e4d8', board: '#1e1c1a', hang: 'COFFINS', pipe: -0.25 });
         const I = inside(a, 'undertaker', w, d, 5, door, { key: PLAS, tint: 0x9a86a0, dado: 0x4a4040, ceilTint: 0x6a6060, glow: 0.36, lampOdd: true });
@@ -332,7 +339,7 @@ exports.furnish = ctx => { bind(ctx);
     const H = { stables: STABLES, smith: SMITH, saloon: SALOON, barber: BARBER, bank: BANK, assay: ASSAY, telegraph: WIRE, hotel: HOTEL, jail: JAIL, undertaker: COFFINS, store: STORE, church: CHURCH };
     Object.keys(INS).forEach(id => INS[id].forEach(g => { const B = H[id], along = g[2] >= g[3], p = along ? B.at(g[0] - g[2] / 2, g[1]) : B.at(g[0], g[1] - g[3] / 2), q = along ? B.at(g[0] + g[2] / 2, g[1]) : B.at(g[0], g[1] + g[3] / 2);
         feat({ k: 'wall', x0: p[0], z0: p[1], x1: q[0], z1: q[1], h: r2(g[4]), t: r2(along ? g[3] : g[2]), key: WD2, ghost: true, rail: false }); }));
-    const set = (B, i, j, n) => { const x = sx(B, i), z = sz(B, j); inn(B, 'psx_dinner_table_1', x, z, {}); for (let k = 0; k < n; k++) { const t = k * Math.PI * 2 / n + 0.4; inn(B, 'psx_chair_mp_3', x + Math.cos(t) * 1.15, z + Math.sin(t) * 1.15, { face: Math.round(270 - t * 180 / Math.PI + 360) % 360 }); } };
+    const set = (B, i, j, n) => { const x = sx(B, i), z = sz(B, j); inn(B, 'west_table', x, z, { h: 0.86 }); for (let k = 0; k < n; k++) { const t = k * Math.PI * 2 / n + 0.4; inn(B, 'west_chair', x + Math.cos(t) * 1.2, z + Math.sin(t) * 1.2, { face: Math.round(t * 180 / Math.PI + 270) % 360 }); } };
     /* THE SALOON (4 x 5): stools along the bar's east edge, the piano on the stage, tables and the two gaming tables on square middles; the door square (1, 4) stays clear */
     for (const z of [-5.4, -3.6, -1.8, 0, 1.8]) inn(SALOON, 'bar_stool', sx(SALOON, 0) + 1.25, z, {});
     for (const z of [-4, -1.5, 1]) inn(SALOON, 'psx_glass_bottle_' + (z < -2 ? 1 : 2), sx(SALOON, 0), z, { y: 1.1 }); inn(SALOON, 'cash_register', sx(SALOON, 0), 2.6, { y: 1.1, face: 90 });
@@ -342,7 +349,7 @@ exports.furnish = ctx => { bind(ctx);
     /* THE BANK (3 x 4): the vault on the back row's middle square, the manager's desk on its west square */
     at(BANK, 'vault', 1, 0, { face: 180, h: 4.4 }); at(BANK, 'exec_desk', 0, 0, { face: 90 }); inn(BANK, 'psx_chair_mp_3', sx(BANK, 0) - 1.0, sz(BANK, 0), { face: 90 }); inn(BANK, 'floor_safe', 4.2, sz(BANK, 0) - 0.9, { face: 270 }); inn(BANK, 'money_sacks', 4.0, sz(BANK, 0) + 0.8, {});
     inn(BANK, 'money_counter', -3.0, sz(BANK, 1), { y: 1.1 }); inn(BANK, 'psx_gold_bar_pcs_1', -1.0, sz(BANK, 1), { y: 1.1 }); inn(BANK, 'psx_cash_1', 0.6, sz(BANK, 1), { y: 1.1 });
-    inn(BANK, 'iron_garden_bench', -4.3, sz(BANK, 2) + 0.9, { face: 90 }); inn(BANK, 'potted_plant', 4.3, 6.0, {}); inn(BANK, 'wall_clock', 3.2, 6.58, { y: 3.2, face: 0 }); inn(BANK, 'painting_landscape', 4.83, sz(BANK, 2) + 0.8, { y: 2.0, face: 270 });
+    inn(BANK, 'iron_garden_bench', -4.3, sz(BANK, 2) + 0.9, { face: 90 }); inn(BANK, 'west_potted_fern', 4.3, 6.0, {}); inn(BANK, 'wall_clock', 3.2, 6.58, { y: 3.2, face: 0 }); inn(BANK, 'painting_landscape', 4.83, sz(BANK, 2) + 0.8, { y: 2.0, face: 270 });
     /* THE SHERIFF'S (3 x 3): a cot and a bucket in each cell (the cot on the cell's middle), the desk on the middle row's east square */
     for (let i = 0; i < 3; i++) { at(JAIL, 'cot', i, 0, { face: 90 }); inn(JAIL, 'wooden_bucket', sx(JAIL, i) + 1.1, sz(JAIL, 0) - 1.1, {}); }
     at(JAIL, 'exec_desk', 2, 1, { face: 270 }); inn(JAIL, 'psx_chair_mp_3', sx(JAIL, 2) + 1.0, sz(JAIL, 1), { face: 270 }); inn(JAIL, 'rifle_rack', 4.83, sz(JAIL, 2) + 0.6, { face: 270 }); inn(JAIL, 'mugshot_wall', -4.83, sz(JAIL, 1) + 0.8, { face: 90 });
@@ -400,8 +407,63 @@ exports.furnish = ctx => { bind(ctx);
     inn(STABLES, 'saddle', -7.5, sz(STABLES, 2) - 0.9, { face: 90 }); inn(STABLES, 'saddle', -7.5, sz(STABLES, 2) + 0.6, { face: 90 }); inn(STABLES, 'pitchfork', 7.9, sz(STABLES, 1) + 1.1, {});
     inn(WIRE, 'telegraph_key', sx(WIRE, 1) + 0.5, sz(WIRE, 0) + 0.1, { y: 0.8, face: 180 }); inn(WIRE, 'telegraph_key', 0.7, sz(WIRE, 1), { y: 1.1, face: 0 });
     inn(JAIL, 'wanted_poster', -4.86, sz(JAIL, 2) + 0.35, { y: 1.7, face: 90 }); inn(JAIL, 'wanted_poster', -4.86, sz(JAIL, 2) + 0.95, { y: 1.55, face: 90 }); inn(JAIL, 'handcuffs', sx(JAIL, 2) + 0.35, sz(JAIL, 1) - 0.1, { y: 0.8 });
-    at(STORE, 'wood_stove', 2, 2, {}); inn(STORE, 'woven_baskets', -3.6, 6.0, {}); inn(SALOON, 'antler_trophy', 6.4, sz(SALOON, 2) + 0.2, { y: 2.9, face: 270 }); inn(HOTEL, 'antler_trophy', -6.4, sz(HOTEL, 5) - 0.4, { y: 2.2, face: 90 });
+    at(STORE, 'wood_stove', 2, 2, {}); inn(STORE, 'woven_baskets', -3.6, 6.0, {}); inn(SALOON, 'antler_trophy', 6.4, sz(SALOON, 2) + 0.2, { y: 2.9, face: 270 }); inn(HOTEL, 'west_deer_head', -6.42, sz(HOTEL, 4) + 0.4, { y: 2.3, face: 90 });   // (the pack's stag over the desk; the antlers that hung across the window are out)
     inn(SMITH, 'psx_hand_saw_1', sx(SMITH, 2), sz(SMITH, 0), { y: 1.1 }); inn(SMITH, 'tool_chest', 4.1, 4.1, { face: 270 }); inn(SMITH, 'ladder_wall_rack', -4.83, sz(SMITH, 1), { y: 2.0, face: 90 });
+
+    /* ════ THE WESTERN PACK PASS, inside (2026-11-30, mondo's upload "PSXWesternInteriorPack.zip": "use it to dress Nowhere and its building interiors ... a mix
+       of both ... whatever looks and feels the best"). NiKo Gillsky's PSX Western Interior Pack, data.js HQ_CATALOGUE_ALL `west_*`. What it changed above:
+       the saloon's and the hotel's walls wear the pack's papered wall, the saloon's tables, chairs and bar stools are the pack's, the hotel's antlers are
+       its stag, the bank's plant is its fern. What it adds here: drink and food on every bar, counter, desk and table, curtained windows over the lit
+       panes, a stove in three trades (its pipe carried to the ceiling in buildings()), a display cabinet of tinned goods in the store, paintings, plants.
+       Nothing here blocks a door square or a walkway: only the three stoves block, each on a square's middle. ════ */
+    /* FACE (seen in the browser 11-30): a piece's front (+Z) looks at compass `face` in the building's frame, 0 = at the back wall, 180 = out of the door,
+       90 = at the east (right) wall, 270 = at the west. So a piece ON the back wall wears 180, on the front wall 0, on the west wall 90, on the east 270. */
+    const top = (B, key, x, z, y, o) => inn(B, key, x, z, Object.assign({ y }, o || {}));
+    /* a curtained window over a side wall's lit pane (the pane's middle is 1.7 m up): s = -1 the west wall, 1 the east */
+    const win = (B, s, z, key) => inn(B, key || 'west_window', s * (B.fw / 2 - 0.34 - 0.2), z, { y: 0.84, face: s < 0 ? 90 : 270 });
+    /* THE SALOON: the bar is set, every table has its bottle and glasses, a dresser of crockery under the gallery, a lady over the tables */
+    { const bx = sx(SALOON, 0);
+        [[-4.7, 'west_beer_bottle'], [-3.1, 'west_glass'], [-2.6, 'west_beer_bottle'], [-0.7, 'west_glass'], [-0.35, 'west_glass'], [0.45, 'west_tonic_green'], [1.75, 'west_dish_beans'], [3.4, 'west_glass'], [3.8, 'west_tonic_purple'], [4.5, 'west_cigarettes']].forEach((q, i) => top(SALOON, q[1], bx + (i % 2 ? 0.14 : -0.1), q[0], 1.1, { face: i * 50 }));
+        [[2, 2, 'west_beer_bottle', 'west_cigarettes_open'], [2, 4, 'west_tonic_green', 'west_dish_zucchini'], [3, 4, 'west_beer_bottle', 'west_soup_bowl'], [1, 3, 'west_beer_bottle', 'west_dish_beans']].forEach((q, i) => { const x = sx(SALOON, q[0]), z = sz(SALOON, q[1]);
+            top(SALOON, q[2], x + 0.36, z + 0.3, 0.87); top(SALOON, q[3], x - 0.3, z + 0.42, 0.87, { face: i * 80 }); top(SALOON, 'west_glass', x - 0.42, z - 0.36, 0.87); top(SALOON, 'west_glass', x + 0.34, z - 0.42, 0.87); });
+        inn(SALOON, 'west_dresser', sx(SALOON, 1), -SALOON.fd / 2 + 0.72, { face: 180 }); win(SALOON, 1, -0.9); top(SALOON, 'west_painting_lady', 6.58, 2.05, 1.75, { face: 270 });
+        top(SALOON, 'west_deer_head', 3.5, SALOON.fd / 2 - 0.59, 2.9, { face: 0 }); inn(SALOON, 'west_potted_fern', 6.0, 7.7, {}); }
+    /* THE HOTEL: curtains in the lobby and in every room, a drink by every bed, the desk's glass and smokes, an oak at the corridor's end */
+    win(HOTEL, -1, 7.85); win(HOTEL, -1, -7.9); win(HOTEL, -1, -2.65); win(HOTEL, 1, -7.9); win(HOTEL, 1, -2.65);
+    top(HOTEL, 'west_glass', sx(HOTEL, 0) - 1.0, sz(HOTEL, 4) + 0.05, 1.1); top(HOTEL, 'west_cigarettes', sx(HOTEL, 0) - 0.4, sz(HOTEL, 4) - 0.1, 1.1, { face: 30 });
+    for (const j of [0, 2]) { top(HOTEL, j ? 'west_tonic_purple' : 'west_tonic_green', -6.15, sz(HOTEL, j) + 1.05, 0.64); top(HOTEL, 'west_glass', -5.85, sz(HOTEL, j) + 1.0, 0.64);
+        top(HOTEL, 'west_beer_bottle', 6.1, sz(HOTEL, j) + 1.2, 0.64); top(HOTEL, j ? 'west_cigarettes' : 'west_cigarettes_open', 5.85, sz(HOTEL, j) + 1.4, 0.64, { face: 200 }); }
+    top(HOTEL, 'west_painting_oak', sx(HOTEL, 2), -HOTEL.fd / 2 + 0.4, 1.7, { face: 180 }); inn(HOTEL, 'west_potted_sapling', sx(HOTEL, 2) - 1.3, -HOTEL.fd / 2 + 0.8, {}); inn(HOTEL, 'west_potted_fern', sx(HOTEL, 2) + 1.2, sz(HOTEL, 5) + 1.2, {});
+    /* THE BANK: curtains, a lady on the west wall */
+    win(BANK, -1, 0.85); win(BANK, 1, 0.85); top(BANK, 'west_painting_lady', -4.83, sz(BANK, 2) + 1.3, 1.9, { face: 90 });
+    /* THE SHERIFF'S: a stove with the prisoners' stew on it, a plate in every cell, the desk's smokes and bottle, a stag over the desk */
+    at(JAIL, 'west_stove', 0, 2, { face: 90 }); top(JAIL, 'west_stew_pot', sx(JAIL, 0) + 0.05, sz(JAIL, 2), 0.63, { h: 0.3 });
+    for (let i = 0; i < 3; i++) top(JAIL, i === 1 ? 'west_soup_bowl' : 'west_dish_beans', sx(JAIL, i) - 1.0, sz(JAIL, 0) + 1.15, 0.06, { face: i * 70 });
+    top(JAIL, 'west_cigarettes_open', sx(JAIL, 2) - 0.35, sz(JAIL, 1) - 0.75, 0.8, { face: 100 }); top(JAIL, 'west_beer_bottle', sx(JAIL, 2) + 0.35, sz(JAIL, 1) + 0.15, 0.8); top(JAIL, 'west_glass', sx(JAIL, 2) + 0.1, sz(JAIL, 1) + 0.3, 0.8);
+    top(JAIL, 'west_deer_head', 4.34, sz(JAIL, 1) + 1.75, 2.6, { face: 270 });
+    /* THE GENERAL STORE: a display cabinet of tinned goods, tonics and smokes on the east wall behind the counter's end; more of each on the counter */
+    { const hx = 6.4, hz = sz(STORE, 1), G = ['west_meat_can', 'west_strawberry_can', 'west_tonic_purple', 'west_cigarettes', 'west_strawberry_can', 'west_tonic_green', 'west_beer_bottle', 'west_meat_can', 'west_cigarettes_open', 'west_tonic_green', 'west_meat_can', 'west_strawberry_can'];
+        inn(STORE, 'west_hutch', hx, hz, { face: 270 });
+        [0.33, 0.77, 1.24, 1.67].forEach((y, r) => [-0.72, 0, 0.72].forEach((c, k) => { const key = G[r * 3 + k], n = /can/.test(key) ? 3 : 2;
+            for (let m = 0; m < n; m++) top(STORE, key, hx - 0.03 + (m % 2) * 0.05, hz + c + (m - (n - 1) / 2) * 0.19, y + 0.01, { face: 270 + (m * 37 + k * 20) % 60 - 30 }); })); }
+    [[-5.6, 'west_cigarettes'], [-4.0, 'west_tonic_purple'], [-3.75, 'west_tonic_green'], [0.75, 'west_strawberry_can'], [0.92, 'west_strawberry_can'], [2.5, 'west_beer_bottle'], [2.7, 'west_beer_bottle'], [2.95, 'west_beer_bottle']].forEach((q, i) => top(STORE, q[1], q[0], sz(STORE, 1) + (i % 2 ? 0.12 : -0.1), 1.1, { face: i * 40 }));
+    top(STORE, 'west_strawberry_can', 0.84, sz(STORE, 1) + 0.02, 1.24); top(STORE, 'west_painting_mesa', 3.5, STORE.fd / 2 - 0.4, 2.3, { face: 0 });
+    /* THE BARBER: tonics for every ailment under the mirrors, a stove for the hot water, curtains, a plant */
+    [[-4.3, 'west_glass'], [-3.7, 'west_tonic_purple'], [-3.45, 'west_tonic_green'], [-1.6, 'west_tonic_green'], [-0.5, 'west_tonic_purple'], [-0.25, 'west_glass'], [1.15, 'west_tonic_purple']].forEach((q, i) => top(BARBER, q[1], q[0], -4.42 + (i % 2) * 0.1, 1.1, { face: i * 60 }));
+    at(BARBER, 'west_stove', 2, 1, { face: 270 }); top(BARBER, 'kettle', sx(BARBER, 2) - 0.05, sz(BARBER, 1), 0.63, { h: 0.26 }); win(BARBER, -1, 2.6); win(BARBER, -1, -2.65); inn(BARBER, 'west_potted_sapling', 4.3, 4.35, {});
+    /* THE ASSAY OFFICE: three small landscapes, a stool and a glass for whoever waits on his numbers */
+    top(ASSAY, 'west_painting_trio', 4.85, 0.3, 1.75, { face: 270 }); win(ASSAY, -1, 2.6); inn(ASSAY, 'west_stool', -3.4, 1.5, {}); top(ASSAY, 'west_glass', 1.0, sz(ASSAY, 1) + 0.1, 1.1); top(ASSAY, 'west_tonic_green', 1.3, sz(ASSAY, 1) - 0.1, 1.1);
+    /* THE TELEGRAPH: the operator's stove and kettle, a mesa on the wall, a plant by the bench */
+    at(WIRE, 'west_stove', 0, 0, { face: 180 }); top(WIRE, 'kettle', sx(WIRE, 0), sz(WIRE, 0) + 0.05, 0.63, { h: 0.26 }); top(WIRE, 'west_painting_mesa', 3.08, 1.0, 1.8, { face: 270 }); inn(WIRE, 'west_potted_sapling', -2.6, 4.4, {});
+    top(WIRE, 'west_glass', -1.6, sz(WIRE, 1) + 0.1, 1.1); top(WIRE, 'west_cigarettes', sx(WIRE, 1) - 0.6, sz(WIRE, 0) - 0.2, 0.8, { face: 150 });
+    /* THE UNDERTAKER: two chairs for the bereaved under a curtained window, the little landscapes, the fluid on the counter */
+    inn(COFFINS, 'west_chair', -4.3, 2.1, { face: 90 }); inn(COFFINS, 'west_chair', -4.3, 3.2, { face: 90 }); win(COFFINS, -1, 2.6); top(COFFINS, 'west_painting_trio', 4.85, sz(COFFINS, 1) + 0.2, 1.9, { face: 270 });
+    top(COFFINS, 'west_tonic_purple', sx(COFFINS, 2) + 0.9, sz(COFFINS, 1) + 0.1, 1.1); top(COFFINS, 'west_glass', sx(COFFINS, 2) + 1.15, sz(COFFINS, 1) - 0.1, 1.1); inn(COFFINS, 'west_potted_sapling', 4.35, 4.35, {});
+    /* THE SMITH + THE LIVERY: a man's dinner on the bench, a stool by the barrel */
+    top(SMITH, 'west_dish_beans', sx(SMITH, 2) + 0.05, 0.25, 1.1); top(SMITH, 'west_beer_bottle', sx(SMITH, 2) - 0.1, 0.75, 1.1); top(SMITH, 'west_meat_can', sx(SMITH, 2) + 0.15, 1.0, 1.1); inn(SMITH, 'west_stool', 1.9, 0.6, { face: 20 });
+    inn(STABLES, 'west_stool', -6.5, 6.5, { face: 15 }); top(STABLES, 'west_meat_can', -6.55, 6.45, 0.56); top(STABLES, 'west_beer_bottle', -6.35, 6.6, 0.56);
+    /* THE CHURCH: a plant either side of the cross */
+    inn(CHURCH, 'west_potted_fern', -1.7, -CHURCH.fd / 2 + 0.95, { y: 0.3 }); inn(CHURCH, 'west_potted_fern', 1.7, -CHURCH.fd / 2 + 0.95, { y: 0.3 });
 };
 
 exports.ground = ctx => { bind(ctx);
@@ -465,6 +527,7 @@ exports.ground = ctx => { bind(ctx);
     for (let i = 76; i < 80; i++) { setPaint(i, 44, 'dirt_2'); setPaint(i, 45, 'dirt_2'); }
     Pm('money_sacks', gx(86.5), gx(38.6), {}); Pm('psx_wooden_crate_2', gx(85.4), gx(38.4), { face: 20 }); Pm('saddle', gx(85.5), gx(39.6), { face: 110 }); Pm('wanted_poster', gx(86.3), gx(38.25), { face: 200 });
     Pm('cattle_skull', gx(82.5), gx(41.5), { face: 40 }); Pm('hawk', gx(80.5), gx(42.4), { face: 300 }); Pm('firewood_stack', gx(85.6), gx(40.5), {});
+    westPack();
     native('sheriff', 52, 25, 0); native('cowboy', 64, 22, 180, sayOf(O_LINE, 'cowboy')); native('cowboy', 60, 24, 90); native('skeleton', 54, 2, 180);
 };
 
@@ -549,6 +612,27 @@ function dress() {
     P('yucca', 58, 38, {}); P('agave', 50, 43, {}); P('yucca', 61, 35, {}); P('agave', 69, 37, {}); P('agave', 78, 47, {}); P('yucca', 72, 38, {});
     /* the lanterns' flames: one drawn row of lit cores (a glow costs none of the room's ten lamps) */
     feat({ k: 'arch', id: 'des:w:lamps', x: OX, z: OZ, rot: 0, parts: LIT.P });
+}
+
+/* THE WESTERN PACK PASS, outside (2026-11-30, mondo's upload; the same pack as furnish()'s pass). Somebody eats, drinks and smokes here: a chair, a
+   stool and a bottle on the porches (against the wall and beside the doors, never before one: the boardwalk stays clear), supper round the wagon camp's fire, the outlaw's tins and tonic in
+   the canyon, the prospector's at the mine. Pm only: no dice thrown, so nothing the earlier passes placed moves. */
+function westPack() {
+    const N = gc(21) - 0.95, S = gc(26) + 0.95;                                    // the wall side of the north / south boardwalk
+    const side = (x, z, a, b) => { Pm('west_stool', x, z, { face: 10 }); Pm(a, x - 0.08, z + 0.05, { y: 0.56 }); if (b) Pm(b, x + 0.12, z - 0.08, { y: 0.56 }); };
+    Pm('west_chair', gc(63) - 0.1, N, { face: 180 }); side(gc(63) + 0.75, N, 'west_beer_bottle', 'west_glass');                       // the saloon's porch
+    Pm('west_potted_fern', gc(85) + 1.9, N - 0.2, {}); Pm('west_chair', gc(87) + 0.3, N, { face: 180 }); side(gc(87) - 0.5, N, 'west_tonic_green', 'west_glass');   // the hotel's
+    side(gc(66) + 1.35, N, 'west_tonic_purple', 'west_cigarettes');                                                                     // the barber's bench
+    Pm('west_chair', gc(75) + 1.4, S, { face: 0 }); side(gc(75) + 2.2, S, 'west_cigarettes_open', 'west_beer_bottle');                 // the store's porch
+    Pm('west_chair', gc(51) + 1.3, S, { face: 0 });                                                                                    // the sheriff's
+    /* THE WAGON CAMP: the stew off the fire, a bowl by each log, bottles and tins */
+    Pm('west_stew_pot', gc(66) - 1.0, gc(44) - 0.7, { face: 30 }); Pm('west_soup_bowl', gc(66) + 0.4, gc(42) + 0.95, { face: 40 }); Pm('west_soup_bowl', gc(68) - 1.0, gc(44) - 0.4, { face: 200 }); Pm('west_dish_beans', gc(65) + 0.5, gc(43) + 1.0, {});
+    Pm('west_beer_bottle', gc(66) + 0.9, gc(42) + 0.9, {}); Pm('west_beer_bottle', gc(68) - 0.95, gc(44) + 0.6, {}); Pm('west_meat_can', gc(70) - 0.9, gc(46) - 0.5, {}); Pm('west_meat_can', gc(70) - 1.1, gc(46) - 0.3, {}); Pm('west_strawberry_can', gc(65) - 0.6, gc(44) + 0.9, {});
+    /* THE CANYON'S HIDEOUT: a stool for a table, the outlaw's tonic and smokes, empty tins by the fire */
+    side(gc(89) + 0.9, gc(43) + 0.4, 'west_tonic_green', 'west_cigarettes_open'); Pm('west_meat_can', gc(90) + 0.9, gc(43) - 0.8, {}); Pm('west_meat_can', gc(90) + 1.15, gc(43) - 0.6, {}); Pm('west_dish_beans', gc(90) - 0.2, gc(43) + 1.0, {}); Pm('west_beer_bottle', gc(91) - 0.2, gc(44) - 0.4, {});
+    /* THE MINE: the prospector's dinner at his tent, THE OUTLOOK's last bottle */
+    Pm('west_stool', gc(93) - 1.1, gc(11) + 1.6, {}); Pm('west_dish_beans', gc(93) - 1.1, gc(11) + 1.6, { y: 0.56 }); Pm('west_meat_can', gc(93) - 0.5, gc(11) + 1.9, {}); Pm('west_beer_bottle', gc(92) + 0.4, gc(11) + 1.3, {});
+    Pm('west_beer_bottle', gx(86.2), gx(39.3), {}); Pm('west_cigarettes', gx(85.9), gx(39.0), { face: 70 });
 }
 
 /* THE MESHY PIECES (mondo 11-15 19:01 "okay go ahead": the packs have no cactus, covered wagon, water tower or hitching rail) */
