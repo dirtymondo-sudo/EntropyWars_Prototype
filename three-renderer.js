@@ -18531,6 +18531,7 @@ const ThreeRenderer = (function () {
         if (g.held && g.held.url) { at.held = deps.length; deps.push(g.held.url); }
         if (g.held2 && g.held2.url) { at.held2 = deps.length; deps.push(g.held2.url); }   // a second piece in the other hand (the Hacker's mouse)
         if (g.helmet && g.helmet.url) { at.helmet = deps.length; deps.push(g.helmet.url); }   // THE BUBBLE HELMET
+        if (g.mount && g.mount.url) { at.mount = deps.length; deps.push(g.mount.url); }   // THE MOUNT (Venus's shell)
         if (g.demi) _DM_PARTS.forEach(function (k) { if (g.demi[k]) { at['dm_' + k] = deps.length; deps.push(g.demi[k]); } });   // THE DEMIURGE's own parts
         try { var pm = def && def.weaponProj && _PROJ_MODELS[def.weaponProj]; if (pm && pm.url) _loadMiscModel(pm.url, true, function () {}); } catch (_pe) {}   // THE BALL IS OUT: the thrown ball's file is in before the first throw (an unloaded one flew as nothing)
         var fn = function (root, anims, got) { try { _gearBuild(root, g, wf, at, got || [], wf2); } catch (e) { console.warn('[3D] unit gear failed', e); } return null; };
@@ -18646,6 +18647,31 @@ const ThreeRenderer = (function () {
         _heldOne(g.held || {}, at.held, 'RightHand', 'ewGearHeld');
         if (g.held2) _heldOne(g.held2, at.held2, 'LeftHand', 'ewGearHeld2');
         if (g.demi && _demiBuild(root, g, at, got, { bone: bone, chest: chest, head: head, H: H, box: box, cp: cp, hp: hp })) made = true;   // THE DEMIURGE
+        /* THE MOUNT (2026-11-30, Venus's shell; mondo: "individually animated parts"): a piece the unit STANDS in, hung on the
+           root under the feet, not on a bone, so the body's clips do not move it. `mount: { url, width, dish, lid }`: the file
+           holds two nodes, the dish (its floor's middle on the origin) and the lid, whose own origin is the hinge (the hinge's
+           line is X; turning +X shuts it). `width` = the dish's width, a part of the body's height. The lid is `ewGearShellLid`:
+           _gearTick turns it by what she does (_wingSlot's record: the root is flagged ewWings so the board feeds it). */
+        var msrc = at.mount != null && got[at.mount];
+        if (msrc && g.mount) {
+            var dN = msrc.getObjectByName(g.mount.dish || 'shellDish'), lN = msrc.getObjectByName(g.mount.lid || 'shellLid');
+            var dM = dN && _gearMesh(dN), lM = lN && _gearMesh(lN);
+            if (dM && lM) {
+                var part = function (mesh) {
+                    var geo = mesh.geometry.clone(); geo.computeBoundingBox(); geo.computeBoundingSphere();
+                    var mm = new THREE.Mesh(geo, Array.isArray(mesh.material) ? mesh.material[0] : mesh.material); mm.userData.ewGear = true; mm.frustumCulled = false; return mm;
+                };
+                var dish = part(dM), lid = part(lM), db = dish.geometry.boundingBox;
+                var msc = (g.mount.width || 0.9) * H / Math.max(1e-6, db.max.x - db.min.x);
+                var hinge = new THREE.Group(); hinge.name = 'ewGearShellLid'; hinge.position.copy(lN.position); hinge.add(lid);
+                var MG = new THREE.Group(); MG.name = 'ewGearShell'; MG.scale.setScalar(msc); MG.add(dish); MG.add(hinge);
+                var hips = bone('Hips'), fp = hips ? hips.getWorldPosition(new THREE.Vector3()) : box.getCenter(new THREE.Vector3());
+                _gearHang(root, new THREE.Vector3(fp.x, box.min.y + (g.mount.lift || 0) * H, fp.z), MG, 'ewGearShellMount');
+                root.userData.ewWings = true;   // (the board feeds the lid its moments: _wingSlot)
+                made = true;
+            }
+        }
+        if (g.gn && _gnBuild(root, g, { bone: bone, chest: chest, head: head, H: H, box: box, cp: cp, hp: hp })) made = true;   // THE GNOSTICS (Sophia, the Archon): parts made in code
         if (made) root.userData.ewGear = true;
     }
     /* THE DRIBBLE: the ball goes where the marker says (its keys ride the dribble clips, _libBallTrack). Worked in the body's own
@@ -18850,6 +18876,8 @@ const ThreeRenderer = (function () {
         wrap:    function (u, m) { var b = _occS(u, 0.05, 0.4) * (1 - _occS(u, 0.82, 1)); m.fwd = 1.0 * b; m.lift = 0.3 * b; },
         /* 🌙 Porch Light: opened slowly as wide and high as they go, and held, glowing */
         beacon:  function (u, m) { var b = _occS(u, 0.04, 0.34) * (1 - _occS(u, 0.88, 1)); m.spread = 1.35 * b; m.lift = 1.1 * b; m.shiver = 0.3 * b * (0.5 + 0.5 * Math.sin(u * 40)); },
+        /* 🐚 Sea Foam (Venus): her shell's lid claps (_gearTick reads the act itself); a wing would cup forward once */
+        clap:    function (u, m) { m.fwd = 0.6 * _occBump(u, 0.22, 0.34, 0.5); },
         /* 🌙 Total Eclipse: wide open, then the two moons clap shut in front of her and stay shut */
         eclipse: function (u, m) { var open = _occS(u, 0, 0.26) * (1 - _occS(u, 0.4, 0.52)), shut = _occS(u, 0.4, 0.52) * (1 - _occS(u, 0.88, 1)); m.spread = 1.3 * open; m.lift = 1.1 * open + 0.45 * shut; m.fwd = 1.25 * shut; m.shiver = 0.5 * _occBump(u, 0.5, 0.56, 0.75); }
     };
@@ -19025,6 +19053,26 @@ const ThreeRenderer = (function () {
                 n.rotation.z = 0.025 * Math.sin(t * 1.1);
             } else if (nm === 'ewDribble') {
                 _dribbleTick(S, model, n, dt);
+            } else if (nm === 'ewGearShellLid') {
+                /* THE MOUNT's lid (Venus's shell): it breathes at rest, leans shut a little as she glides, throws wide on a
+                   cast, flinches half shut on a hit, CLAPS on Sea Foam (the spell's own act, _wingAct 'clap') and shuts over
+                   her when she falls. 0 = as modelled (open), about 1.08 rad = shut. Eased, so a change of slot never snaps. */
+                var ls = _wbState ? _wbState.get(model) : null, la = 0.03 * Math.sin(t * 1.3), ln = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+                if (ls) {
+                    if (ls.dead) la = 1.08 * _occS((ln - ls.t0) / 1100, 0.25, 1);
+                    else {
+                        if (ls.walk) la += 0.14;
+                        var lu = ls.act ? (ln - ls.t0) / (ls.ms || 1000) : 2;
+                        if (lu >= 0 && lu < 1) {
+                            if (ls.act === 'flare' || ls.act === 'strike') la += -0.2 * _occBump(lu, 0.05, 0.3, 0.9);
+                            else if (ls.act === 'flinch') la += 0.42 * _occBump(lu, 0, 0.14, 0.7);
+                            else if (ls.act === 'tuck') la += 0.3 * _occBump(lu, 0, 0.2, 1);
+                        }
+                        var lsu = ls.sAct === 'clap' ? (ln - ls.sT0) / (ls.sMs || 1300) : 2;
+                        if (lsu >= 0 && lsu < 1) la = -0.22 * _occBump(lsu, 0, 0.1, 0.24) + 0.62 * _occBump(lsu, 0.22, 0.34, 0.5) - 0.3 * _occBump(lsu, 0.42, 0.56, 1);
+                    }
+                }
+                n.rotation.x += (la - n.rotation.x) * Math.min(1, (dt > 0 ? dt : 0.016) * 14);
             }
         }
         if (S.dm) _demiTick(S, model, dt, t);   // THE DEMIURGE: his parts, after the gear's own beat
@@ -19248,6 +19296,398 @@ const ThreeRenderer = (function () {
         var ue = _getUnitEntry(uid), r = ue && ue._ew_sway;
         if (!_dmState || !r || !r.userData || !r.userData.ewDemi || !_DM_ACTS[name]) return false;
         var st = _dmState.get(r); if (!st) { st = {}; _dmState.set(r, st); }
+        st.act = name; st.t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); st.ms = ms > 0 ? ms : 1500;
+        return true;
+    }
+    /* ══ THE GNOSTICS: SOPHIA + THE ARCHON (2026-11-30, mondo's concepts round of 11-29: "individually animated parts"; the halos,
+       chains and keys were left off the Meshy bodies on purpose). Two races, two forms each (the Demiurge's pattern): library-animated
+       Meshy bodies wearing THE UNIT GEAR with parts of their own, `gear.gn: { form }`, every part MADE IN CODE here (no file):
+         · SOPHIA RADIANT ('radiant'): three gold halo rings behind the head, each its own node (they turn and tip on their own,
+           beads and a brow star on them), and a soft disc of light behind them;
+         · SOPHIA FALLEN ('fallen'): the broken halo (a gapped ring tipped over her head that wobbles like a spun coin, its lost
+           piece drifting beside the gap) and two wings of light (three fans of feather blades a side, on hinges);
+         · THE WARDEN ('warden'): the halo of seven spheres turning behind the lion's head (the seven metals), a broken chain on
+           each wrist (three jointed runs of links that HANG: a small pendulum each frame, so they swing off the arms' own moves)
+           and the ring of keys on his belt;
+         · THE JAILER ('jailer'): two thin rings of spheres (3 + 4) turning against each other behind the hood, a short chain on
+           each cuff.
+       A cast poses the parts through an ACT (_GN_ACTS: channels eased over the act's length). The board gives every cast the plain
+       act of its slot (_gnSlot); their own spells name theirs on the windup beat (three-vfx-effects.js _GN_SPELL_ACTS ->
+       ThreeRenderer.gnAct), which online.js relays like every fire(), so the guest sees the same. Looks only; nothing is state.
+       The parts hang on the cached root once (every clone copies them, sharing geometry + material: made once, never per unit);
+       a clone's nodes are found once (_gnInit, in THE SWAY's state) and only turned / moved / scaled after that. Their meshes
+       carry userData.ewGear (the fit box measures the body alone). Off: window.EW_NO_GN_PARTS = true (before the model loads). */
+    var _gnShared = {};
+    function _gnOnce(k, make) { var v = _gnShared[k]; if (!v) { v = _gnShared[k] = make(); v._ew_shared = true; } return v; }
+    function _gnTex(k, w, h, draw) {
+        return _gnOnce('t:' + k, function () {
+            var c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h);
+            var t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping;
+            try { _ewTexSetSRGB(t, true); } catch (e) {}
+            return t;
+        });
+    }
+    function _gnRnd(seed) { var s = seed >>> 0; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+    function _gnMetalTex(k, base, hi, lo, seed) {
+        /* a worked metal strip: a bright ridge down the middle of the tube, engraved ticks along it, pits and wear */
+        return _gnTex(k, 64, 32, function (g, w, h) {
+            var gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, lo); gr.addColorStop(0.42, base); gr.addColorStop(0.55, hi); gr.addColorStop(0.7, base); gr.addColorStop(1, lo);
+            g.fillStyle = gr; g.fillRect(0, 0, w, h);
+            var R = _gnRnd(seed);
+            for (var i = 0; i < 90; i++) { g.fillStyle = R() < 0.5 ? 'rgba(0,0,0,0.16)' : 'rgba(255,255,255,0.12)'; g.fillRect(R() * w, R() * h, 1 + R() * 5, 1); }
+            g.fillStyle = 'rgba(0,0,0,0.38)'; for (var x = 0; x < w; x += 16) { g.fillRect(x, h * 0.3, 1, h * 0.4); g.fillRect(x + 8, h * 0.42, 1, h * 0.16); }
+        });
+    }
+    function _gnMat(k) {
+        return _gnOnce('m:' + k, function () {
+            var m;
+            if (k === 'gold') m = new THREE.MeshStandardMaterial({ map: _gnMetalTex('gold', '#e2b04a', '#fff0b8', '#8a5a18', 11), color: 0xffffff, metalness: 0.35, roughness: 0.42, emissive: 0x6a4a12 });
+            else if (k === 'paleGold') m = new THREE.MeshStandardMaterial({ map: _gnMetalTex('gold', '#e2b04a', '#fff0b8', '#8a5a18', 11), color: 0xfff2d0, metalness: 0.3, roughness: 0.35, emissive: 0xa88638 });
+            else if (k === 'tarnish') m = new THREE.MeshStandardMaterial({ map: _gnMetalTex('tarnish', '#b08a3a', '#e8cf86', '#4a3414', 23), color: 0xffffff, metalness: 0.35, roughness: 0.55, emissive: 0x2e2008 });
+            else if (k === 'iron') m = new THREE.MeshStandardMaterial({ map: _gnMetalTex('iron', '#5a5a60', '#a8a8b0', '#232327', 37), color: 0xffffff, metalness: 0.4, roughness: 0.6, emissive: 0x101012 });
+            else if (k === 'sphere') m = new THREE.MeshStandardMaterial({ map: _gnTex('sphere', 64, 32, function (g, w, h) {
+                    g.fillStyle = '#8c8c92'; g.fillRect(0, 0, w, h);
+                    var R = _gnRnd(51);
+                    for (var i = 0; i < 26; i++) { g.fillStyle = 'rgba(' + (R() < 0.5 ? '255,255,255' : '0,0,0') + ',' + (0.08 + R() * 0.14).toFixed(2) + ')'; g.fillRect(0, R() * h, w, 1 + R() * 3); }
+                    g.fillStyle = 'rgba(255,255,255,0.5)'; g.fillRect(0, h * 0.47, w, 2);
+                    for (var j = 0; j < 30; j++) { g.fillStyle = 'rgba(0,0,0,0.3)'; g.beginPath(); g.arc(R() * w, R() * h, 0.6 + R() * 1.6, 0, 6.3); g.fill(); }
+                }), vertexColors: true, metalness: 0.4, roughness: 0.38, emissive: 0x0a0a0e });
+            else if (k === 'feather') m = new THREE.MeshBasicMaterial({ map: _gnTex('feather', 32, 128, function (g, w, h) {
+                    var im = g.createImageData(w, h), d = im.data, R = _gnRnd(77);
+                    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+                        var v = 1 - y / (h - 1), u = (x + 0.5) / w - 0.5, a = Math.exp(-Math.pow(u / 0.26, 2)) * Math.pow(1 - v, 0.55) * (0.55 + 0.45 * Math.min(1, v * 8));
+                        var rib = 0.75 + 0.25 * Math.sin((v * 46 + Math.abs(u) * 30)), core = Math.exp(-Math.pow(u / 0.05, 2));
+                        var sp = R() < 0.012 ? 1 : 0, i = (y * w + x) * 4;
+                        d[i] = 205 + 50 * core; d[i + 1] = 180 + 75 * core; d[i + 2] = 255; d[i + 3] = Math.min(255, 255 * (a * rib * 0.82 + core * 0.5 * (1 - v) + sp * 0.5 * a));
+                    }
+                    g.putImageData(im, 0, 0);
+                }), color: 0xffffff, transparent: true, opacity: 0.86, depthWrite: false, side: THREE.DoubleSide });
+            else m = new THREE.MeshBasicMaterial({ map: _gnTex('glow', 64, 64, function (g, w, h) {
+                    var gr = g.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, 'rgba(255,246,214,0.9)'); gr.addColorStop(0.35, 'rgba(255,226,150,0.42)'); gr.addColorStop(1, 'rgba(255,210,120,0)');
+                    g.fillStyle = gr; g.fillRect(0, 0, w, h);
+                }), color: 0xffffff, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide });
+            return m;
+        });
+    }
+    /* [geometry, Matrix4 | null, [r, g, b] | null] rows -> ONE plain geometry (position, normal, uv, colour); the rows' own are freed */
+    function _gnMerge(rows) {
+        var P = [], N = [], U = [], C = [];
+        rows.forEach(function (r) {
+            var g = r[0].index ? r[0].toNonIndexed() : r[0].clone(); if (g !== r[0]) r[0].dispose();
+            if (r[1]) g.applyMatrix4(r[1]);
+            var p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv, col = r[2] || [1, 1, 1];
+            for (var i = 0; i < p.count; i++) {
+                P.push(p.getX(i), p.getY(i), p.getZ(i)); N.push(n ? n.getX(i) : 0, n ? n.getY(i) : 0, n ? n.getZ(i) : 1);
+                U.push(u ? u.getX(i) : 0, u ? u.getY(i) : 0); C.push(col[0], col[1], col[2]);
+            }
+            g.dispose();
+        });
+        var out = new THREE.BufferGeometry();
+        out.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); out.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
+        out.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); out.setAttribute('color', new THREE.Float32BufferAttribute(C, 3));
+        out.computeBoundingBox(); out.computeBoundingSphere();
+        return out;
+    }
+    function _gnM4(px, py, pz, rx, ry, rz, sx, sy, sz) {
+        var m = new THREE.Matrix4();
+        m.compose(new THREE.Vector3(px || 0, py || 0, pz || 0), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx || 0, ry || 0, rz || 0)), new THREE.Vector3(sx == null ? 1 : sx, sy == null ? (sx == null ? 1 : sx) : sy, sz == null ? (sx == null ? 1 : sx) : sz));
+        return m;
+    }
+    function _gnRepeatU(geo, n) { var u = geo.attributes.uv; for (var i = 0; i < u.count; i++) u.setX(i, u.getX(i) * n); return geo; }
+    function _gnMesh(geo, mat, name) {
+        var m = new THREE.Mesh(geo, mat); m.name = name || ''; m.userData.ewGear = true; m.frustumCulled = false; m.castShadow = false; m.receiveShadow = false;
+        return m;
+    }
+    /* all sizes below are parts of the body's height (the holders are scaled by H) */
+    function _gnRingGeo(key, r, tube, beads, arc) {
+        return _gnOnce('g:' + key, function () {
+            var rows = [[_gnRepeatU(new THREE.TorusGeometry(r, tube, 6, 44, arc || Math.PI * 2), Math.max(4, Math.round(r * 110))), null, null]];
+            (beads || []).forEach(function (b) {   // [angle, size, star?]
+                var a = b[0], s = b[1];
+                rows.push([new THREE.OctahedronGeometry(1, 0), _gnM4(Math.cos(a) * r, Math.sin(a) * r, 0, 0, 0, a - Math.PI / 2, b[2] ? s * 0.55 : s, b[2] ? s * 2.3 : s, b[2] ? s * 0.4 : s), null]);
+                if (b[2]) rows.push([new THREE.OctahedronGeometry(1, 0), _gnM4(Math.cos(a) * r, Math.sin(a) * r, 0, 0, 0, a, s * 0.5, s * 1.5, s * 0.36), null]);
+            });
+            return _gnMerge(rows);
+        });
+    }
+    var _GN_METALS = [[0.34, 0.36, 0.44], [0.62, 0.66, 0.72], [0.62, 0.3, 0.22], [0.9, 0.72, 0.3], [0.78, 0.46, 0.28], [0.74, 0.8, 0.84], [0.92, 0.93, 0.96]];   // lead, tin, iron, gold, copper, quicksilver, silver: the seven
+    function _gnOrbGeo(key, r, n, sr, m0, dark) {
+        /* a thin ring with n spheres riding it, each in one of the seven metals (m0 = the first one's index) */
+        return _gnOnce('g:' + key, function () {
+            var rows = [[new THREE.TorusGeometry(r, 0.0022, 5, 48), null, [0.2, 0.19, 0.2]]];
+            for (var i = 0; i < n; i++) {
+                var a = Math.PI / 2 + i / n * Math.PI * 2, mc = _GN_METALS[(m0 + i) % 7], k = dark || 0.5;
+                rows.push([new THREE.SphereGeometry(sr, 12, 9), _gnM4(Math.cos(a) * r, Math.sin(a) * r, 0, 0.4, i * 1.3, 0), [mc[0] * k, mc[1] * k, mc[2] * k]]);
+            }
+            return _gnMerge(rows);
+        });
+    }
+    function _gnLinksGeo(key, n, pitch, lr, lt, hook) {
+        /* a run of n oval links down -Y from the origin, every other one turned a quarter; `hook` ends it in a broken, open link */
+        return _gnOnce('g:' + key, function () {
+            var rows = [];
+            for (var i = 0; i < n; i++) {
+                var last = hook && i === n - 1;
+                rows.push([_gnRepeatU(new THREE.TorusGeometry(lr, lt, 5, 12, last ? Math.PI * 1.45 : Math.PI * 2), 3), _gnM4(0, -(i + 0.5) * pitch, 0, 0, (i % 2) * Math.PI / 2, last ? -0.6 : 0, 1, 1.45, 1), null]);
+            }
+            return _gnMerge(rows);
+        });
+    }
+    function _gnKeysGeo() {
+        return _gnOnce('g:keys', function () {
+            var rows = [[_gnRepeatU(new THREE.TorusGeometry(0.02, 0.0028, 5, 18), 6), _gnM4(0, -0.02, 0, 0, Math.PI / 2, 0), null]];
+            [[-0.5, 0.062, 0.012], [0.05, 0.075, -0.004], [0.55, 0.055, 0.01], [0.22, 0.048, -0.014]].forEach(function (k, i) {
+                var a = k[0], L = k[1], z = k[2], c = Math.cos(a), s = Math.sin(a), ox = s * 0.006, oy = -0.04;
+                var at = function (d, sx, sy, sz, off) { return _gnM4(ox + s * d + (off || 0) * c, oy - c * d + (off || 0) * s, z, 0, 0, a, sx, sy, sz); };
+                rows.push([_gnRepeatU(new THREE.TorusGeometry(0.0085, 0.0024, 5, 10), 2), at(0.008, 1, 1, 1), null]);           // the bow
+                rows.push([new THREE.CylinderGeometry(0.0022, 0.0022, L, 5), at(0.016 + L / 2, 1, 1, 1), null]);                  // the shaft
+                rows.push([new THREE.BoxGeometry(0.01, 0.007, 0.0022), at(0.016 + L - 0.006, 1, 1, 1, 0.006), null]);              // the bit
+                if (i % 2 === 0) rows.push([new THREE.BoxGeometry(0.007, 0.005, 0.0022), at(0.016 + L - 0.017, 1, 1, 1, 0.0045), null]);
+            });
+            return _gnMerge(rows);
+        });
+    }
+    function _gnFanGeo(key, blades) {
+        /* feather blades of light fanned in the XY plane from the origin: [angle from +X, length, width] each */
+        return _gnOnce('g:' + key, function () {
+            var rows = [];
+            blades.forEach(function (b, bi) {
+                var g = new THREE.PlaneGeometry(b[2], b[1], 1, 5); g.translate(0, b[1] / 2, 0);
+                var p = g.attributes.position;
+                for (var i = 0; i < p.count; i++) { var v = p.getY(i) / b[1]; p.setX(i, p.getX(i) * (1 - 0.7 * v * v)); p.setZ(i, -0.05 * b[1] * v * v + bi * 0.002); }
+                g.computeVertexNormals();
+                rows.push([g, _gnM4(Math.cos(b[0]) * 0.015, Math.sin(b[0]) * 0.015, 0, 0, 0, b[0] - Math.PI / 2), null]);
+            });
+            return _gnMerge(rows);
+        });
+    }
+    function _gnChain(name, segs, key, n, pitch, lr, lt, mat) {
+        /* the chain's root (turned to hang each frame) > its jointed runs, each `n` links long; the last ends in the broken link */
+        var root = new THREE.Group(); root.name = name; root.userData.ewLen = segs * n * pitch;
+        var par = root;
+        for (var i = 0; i < segs; i++) {
+            var sg = new THREE.Group(); sg.name = 'gnSeg' + i; sg.position.y = i ? -n * pitch : 0;
+            sg.add(_gnMesh(_gnLinksGeo(key + (i === segs - 1 ? 'h' : ''), n, pitch, lr, lt, i === segs - 1), mat, ''));
+            par.add(sg); par = sg;
+        }
+        return root;
+    }
+    function _gnBuild(root, g, C) {
+        if (typeof window !== 'undefined' && window.EW_NO_GN_PARTS) return false;
+        var f = g.gn && g.gn.form, H = C.H, bone = C.bone, made = false;
+        if (!f) return false;
+        var he = bone('head_end'), hc = C.hp.clone(); if (he) hc.lerp(he.getWorldPosition(new THREE.Vector3()), 0.5);
+        var holder = function (name) { var G = new THREE.Group(); G.name = name; G.scale.setScalar(H); return G; };
+        var wristChains = function (segs, n, mat) {
+            [['L', 'LeftHand', 'LeftForeArm'], ['R', 'RightHand', 'RightForeArm']].forEach(function (sd) {
+                var hand = bone(sd[1]), fore = bone(sd[2]); if (!hand) return;
+                var wp = hand.getWorldPosition(new THREE.Vector3());
+                if (fore) wp.lerp(fore.getWorldPosition(new THREE.Vector3()), 0.12);   // the shackle sits a little up the wrist
+                var hd = holder('gnChainHold' + sd[0]);
+                hd.add(_gnChain('gnChain' + sd[0], segs, 'links' + n, n, 0.0185, 0.0085, 0.0026, mat));
+                _gearHang(fore || hand, new THREE.Vector3(wp.x, wp.y - 0.012 * H, wp.z), hd, 'gnChainMount' + sd[0]);
+                made = true;
+            });
+        };
+        if (f === 'radiant') {
+            var halo = holder('gnHalo');
+            [[0.098, 0.0030, [[0.6, 0.0052], [2.2, 0.0052], [3.75, 0.0052], [5.3, 0.0052]]],
+             [0.126, 0.0034, [[1.05, 0.0062], [4.2, 0.0062]]],
+             [0.156, 0.0038, [[Math.PI / 2, 0.011, 1]]]].forEach(function (rd, i) {
+                var ring = new THREE.Group(); ring.name = 'gnRing' + i;
+                ring.add(_gnMesh(_gnRingGeo('rad' + i, rd[0], rd[1], rd[2]), _gnMat(i === 2 ? 'paleGold' : 'gold'), ''));
+                halo.add(ring);
+            });
+            var glow = _gnMesh(_gnOnce('g:disc', function () { return new THREE.PlaneGeometry(1, 1); }), _gnMat('glow'), 'gnGlow');
+            glow.position.z = -0.012; glow.scale.setScalar(0.3); glow.renderOrder = 2; halo.add(glow);
+            _gearHang(C.head, new THREE.Vector3(hc.x, hc.y + 0.03 * H, hc.z - 0.07 * H), halo, 'gnHaloMount'); made = true;
+        } else if (f === 'fallen') {
+            var bh = holder('gnHalo');
+            var tip = new THREE.Group(); tip.name = 'gnTip';   // the ring lies flat in here (its axis up), the tip turns round
+            var r0 = new THREE.Group(); r0.name = 'gnRing0'; r0.rotation.x = -Math.PI / 2;
+            r0.add(_gnMesh(_gnRingGeo('brk', 0.105, 0.0042, [[0.0, 0.006], [5.25, 0.006]], 5.25), _gnMat('tarnish'), ''));
+            var r1 = new THREE.Group(); r1.name = 'gnRing1'; r1.rotation.x = -Math.PI / 2;
+            var frag = _gnMesh(_gnRingGeo('brkf', 0.105, 0.0042, [[0.0, 0.005], [0.62, 0.005]], 0.62), _gnMat('tarnish'), '');
+            frag.rotation.z = 5.45; r1.add(frag);
+            tip.add(r0); tip.add(r1); bh.add(tip);
+            _gearHang(C.head, new THREE.Vector3(hc.x, C.box.max.y + 0.012 * H, hc.z - 0.005 * H), bh, 'gnHaloMount');
+            var fans = [[[1.08, 0.62, 0.06], [0.84, 0.66, 0.062], [0.62, 0.6, 0.06]],
+                        [[0.38, 0.54, 0.058], [0.14, 0.48, 0.056], [-0.1, 0.43, 0.054]],
+                        [[-0.38, 0.4, 0.052], [-0.66, 0.34, 0.05], [-0.94, 0.28, 0.046]]];
+            [['L', 1], ['R', -1]].forEach(function (sd) {
+                var hd = holder('gnWingHold' + sd[0]);
+                var hinge = new THREE.Group(); hinge.name = 'gnWing' + sd[0];
+                var inner = new THREE.Group(); inner.name = 'gnWingIn'; inner.scale.x = sd[1];
+                fans.forEach(function (bl, fi) { var fg = new THREE.Group(); fg.name = 'gnFan' + fi; var fm = _gnMesh(_gnFanGeo('fan' + fi, bl), _gnMat('feather'), ''); fm.renderOrder = 3; fg.add(fm); inner.add(fg); });
+                hinge.add(inner); hd.add(hinge);
+                _gearHang(C.chest, new THREE.Vector3(C.cp.x + sd[1] * 0.028 * H, C.cp.y + 0.05 * H, C.cp.z - 0.075 * H), hd, 'gnWingMount' + sd[0]);
+            });
+            made = true;
+        } else if (f === 'warden' || f === 'jailer') {
+            var orb = holder('gnOrbit');
+            if (f === 'warden') {
+                var oa = new THREE.Group(); oa.name = 'gnOrbA'; oa.add(_gnMesh(_gnOrbGeo('orb7', 0.172, 7, 0.0165, 0, 0.42), _gnMat('sphere'), '')); orb.add(oa);
+                _gearHang(C.head, new THREE.Vector3(hc.x, hc.y + 0.012 * H, hc.z - 0.1 * H), orb, 'gnOrbitMount');
+                wristChains(3, 4, _gnMat('iron'));
+                var hips = bone('Hips');
+                if (hips) {
+                    var hp3 = hips.getWorldPosition(new THREE.Vector3()), kh = holder('gnKeysHold');
+                    var keys = new THREE.Group(); keys.name = 'gnKeys'; keys.add(_gnMesh(_gnKeysGeo(), _gnMat('tarnish'), '')); kh.add(keys);
+                    _gearHang(hips, new THREE.Vector3(hp3.x + 0.085 * H, hp3.y + 0.012 * H, hp3.z + 0.062 * H), kh, 'gnKeysMount');
+                }
+            } else {
+                var ja = new THREE.Group(); ja.name = 'gnOrbA'; ja.add(_gnMesh(_gnOrbGeo('orb3', 0.118, 3, 0.0125, 0, 0.5), _gnMat('sphere'), '')); orb.add(ja);
+                var jb = new THREE.Group(); jb.name = 'gnOrbB'; jb.add(_gnMesh(_gnOrbGeo('orb4', 0.158, 4, 0.0125, 3, 0.5), _gnMat('sphere'), '')); orb.add(jb);
+                _gearHang(C.head, new THREE.Vector3(hc.x, hc.y + 0.02 * H, hc.z - 0.085 * H), orb, 'gnOrbitMount');
+                wristChains(2, 3, _gnMat('tarnish'));
+            }
+            made = true;
+        }
+        if (made) root.userData.ewGn = f;
+        return made;
+    }
+    var _gnState = (typeof WeakMap === 'function') ? new WeakMap() : null;   // clone root -> { act, t0, ms, walk, slot }
+    function _gnInit(model) {
+        var D = { form: model.userData.ewGn, n: {}, fans: { L: [], R: [] }, ch: [], spin: 0, spin2: 0, ph: Math.random() * 6 };
+        model.traverse(function (o) {
+            var nm = o.name || '';
+            if (/^gn(Halo|Tip|Ring\d|Glow|WingL|WingR|Orbit|OrbA|OrbB|Keys)$/.test(nm)) D.n[nm] = o;
+            else if (/^gnChain[LR]$/.test(nm)) {
+                var segs = []; o.traverse(function (q) { var m = /^gnSeg(\d)$/.exec(q.name || ''); if (m) segs[+m[1]] = q; });
+                D.ch.push({ root: o, side: nm.charAt(7), segs: segs, len: o.userData.ewLen || 0.2, tip: null, prev: null, dir: null, lx: 0, lz: 0 });
+            }
+        });
+        ['L', 'R'].forEach(function (sd) { var w = D.n['gnWing' + sd]; if (w) w.traverse(function (q) { var m = /^gnFan(\d)$/.exec(q.name || ''); if (m) D.fans[sd][+m[1]] = q; }); });
+        return D;
+    }
+    /* an act fills the channels for u = 0 … 1 (all default 0):
+       spin (x the rest speed, the halo / the spheres) · wide (the halo or the orbit swells) · tilt (it tips forward, radians) ·
+       glow (the disc of light) · spread (the three rings tip apart into an armillary) · lens (they close to one ring and come
+       forward) · crown (they lie flat, rise and open wide) · wing (the wings of light open) · fold (they wrap forward) ·
+       beat · drop (the broken halo sinks and tips) · whipL / whipR (a wrist chain is thrown forward: 1 = straight out) · jangle */
+    var _GN_ACTS = {
+        cast:    function (u, c) { var b = _occBump(u, 0, 0.35, 1); c.spin = 5 * b; c.wide = 0.12 * b; c.glow = 0.8 * b; c.spread = 0.5 * b; c.wing = 0.5 * b; c.whipR = 0.2 * b; c.jangle = 0.5 * b; },
+        strike:  function (u, c) { c.whipR = _occBump(u, 0.12, 0.34, 0.8); c.whipL = 0.25 * _occBump(u, 0.2, 0.4, 0.9); c.spin = 2 * _occBump(u, 0, 0.3, 1); c.wing = 0.3 * _occBump(u, 0.1, 0.35, 1); c.jangle = _occBump(u, 0.1, 0.3, 1); },
+        spark:   function (u, c) { var b = _occBump(u, 0, 0.45, 1); c.glow = 1.3 * b; c.spread = 0.35 * b; c.spin = 3 * b; c.wide = 0.08 * b; },
+        lens:    function (u, c) { var b = _occS(u, 0, 0.3) * (1 - _occS(u, 0.72, 1)); c.lens = b; c.glow = 1.6 * _occBump(u, 0.25, 0.42, 0.85); c.spin = 9 * b; },
+        wisdom:  function (u, c) { var b = _occS(u, 0, 0.3) * (1 - _occS(u, 0.75, 1)); c.spread = 1.0 * b; c.spin = 7 * b; c.wide = 0.25 * b; c.glow = b; },
+        pleroma: function (u, c) { var b = _occS(u, 0, 0.32) * (1 - _occS(u, 0.78, 1)); c.crown = b; c.spin = 10 * b; c.glow = 2.2 * _occBump(u, 0.3, 0.55, 0.95); },
+        tears:   function (u, c) { var b = _occBump(u, 0, 0.4, 1); c.tilt = 0.5 * b; c.fold = 0.35 * b; c.drop = 0.15 * b; },
+        grief:   function (u, c) { var b = _occS(u, 0, 0.3) * (1 - _occS(u, 0.75, 1)); c.wing = 1.0 * b; c.beat = b; c.spin = 6 * b; c.tilt = -0.25 * b; },
+        kenoma:  function (u, c) { var b = _occS(u, 0, 0.3) * (1 - _occS(u, 0.8, 1)); c.fold = 0.95 * b; c.spin = -3 * b; c.tilt = 0.35 * b; },
+        fall:    function (u, c) { c.drop = _occS(u, 0.05, 0.45) * (1 - _occS(u, 0.8, 1)); c.fold = _occBump(u, 0, 0.3, 0.55); c.wing = 1.2 * _occBump(u, 0.45, 0.6, 1); c.spin = 4 * _occBump(u, 0.4, 0.6, 1); },
+        shackle: function (u, c) { c.whipR = _occBump(u, 0.15, 0.36, 0.75); c.spin = 2 * _occBump(u, 0, 0.3, 1); c.jangle = _occBump(u, 0.1, 0.3, 1); },
+        haul:    function (u, c) { c.whipR = _occS(u, 0.1, 0.3) * (1 - _occS(u, 0.72, 0.95)); c.whipL = 0.35 * _occBump(u, 0.45, 0.7, 1); c.spin = 4 * _occBump(u, 0, 0.4, 1); c.jangle = _occBump(u, 0.5, 0.75, 1); },
+        roar:    function (u, c) { var b = _occS(u, 0, 0.25) * (1 - _occS(u, 0.7, 1)); c.wide = 0.5 * b; c.spin = 11 * b; c.whipL = -0.5 * b; c.whipR = -0.5 * b; c.jangle = b; },
+        fate:    function (u, c) { var b = _occS(u, 0, 0.3) * (1 - _occS(u, 0.8, 1)); c.whipL = b; c.whipR = b; c.crown = b; c.spin = 9 * b; c.jangle = b; },
+        toll:    function (u, c) { var b = _occBump(u, 0, 0.35, 1); c.spin = 7 * b; c.wide = 0.18 * b; c.whipR = 0.15 * b; },
+        cup:     function (u, c) { var b = _occS(u, 0, 0.3) * (1 - _occS(u, 0.75, 1)); c.spin = -1.9 * b; c.tilt = 0.55 * b; c.wide = -0.12 * b; },
+        prison:  function (u, c) { var b = _occS(u, 0, 0.3) * (1 - _occS(u, 0.75, 1)); c.wide = -0.3 * b; c.spin = 5 * b; c.whipL = 0.3 * b; c.whipR = 0.3 * b; },
+        seven:   function (u, c) { var b = _occS(u, 0, 0.25) * (1 - _occS(u, 0.85, 1)); c.spin = 16 * b; c.wide = 0.7 * b; c.tilt = 0.2 * b; }
+    };
+    var _gnC = { spin: 0, wide: 0, tilt: 0, glow: 0, spread: 0, lens: 0, crown: 0, wing: 0, fold: 0, beat: 0, drop: 0, whipL: 0, whipR: 0, jangle: 0 };
+    var _gnV = null, _gnV2 = null, _gnV3 = null, _gnQ = null, _gnQ2 = null, _gnDown = null;
+    function _gnTick(S, model, dt) {
+        var D = S.gn, N = D.n, c = _gnC, k;
+        for (k in c) c[k] = 0;
+        var now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(), t = now / 1000 + D.ph;
+        var st = _gnState ? _gnState.get(model) : null, walk = !!(st && st.walk);
+        if (st && st.act) {
+            var u = (now - st.t0) / (st.ms || 1400);
+            if (u >= 1 || u < 0) st.act = null; else (_GN_ACTS[st.act] || _GN_ACTS.cast)(u, c);
+        }
+        dt = dt > 0 ? Math.min(dt, 0.05) : 0;
+        D.spin += dt * (1 + c.spin); D.spin2 += dt * (1 + Math.abs(c.spin));
+        var i, f = D.form;
+        if (f === 'radiant') {
+            var hl = N.gnHalo;
+            if (hl) {
+                /* crown: the rings lie flat over the head and open; lens: they come forward as one */
+                hl.rotation.x = -Math.PI / 2 * c.crown - c.tilt;
+                hl.position.set(0, 0.012 * Math.sin(t * 1.6) + 0.11 * c.crown, 0.06 * c.crown + 0.02 * c.lens);
+                var hs = (hl.userData.ewS || (hl.userData.ewS = hl.scale.x)); hl.scale.setScalar(hs * (1 + c.wide + 0.9 * c.crown));
+            }
+            var RR = [0.098, 0.126, 0.156], SP = [0.55, -0.4, 0.26];
+            for (i = 0; i < 3; i++) {
+                var rg = N['gnRing' + i]; if (!rg) continue;
+                var away = 1 - c.lens - c.crown * 0.7; if (away < 0) away = 0;
+                rg.rotation.set((0.1 * Math.sin(t * 0.7 + i * 2.1) + c.spread * (i - 1) * 0.95) * away, (0.13 * Math.sin(t * 0.52 + i * 1.3) + c.spread * (1.1 - i * 0.75) + (i === 1 ? c.spread * Math.sin(D.spin2 * 0.9) * 0.6 : 0)) * away, D.spin * SP[i], 'YXZ');
+                rg.scale.setScalar(1 + c.lens * (0.126 / RR[i] - 1));
+            }
+            if (N.gnGlow) N.gnGlow.scale.setScalar(0.3 + 0.03 * Math.sin(t * 2.1) + 0.22 * c.glow);
+        } else if (f === 'fallen') {
+            var bh = N.gnHalo, tp = N.gnTip;
+            if (bh) bh.position.set(0, 0.008 * Math.sin(t * 1.3) - 0.2 * c.drop, 0.03 * c.drop);
+            if (tp) tp.rotation.set(0.36 + 0.07 * Math.sin(t * 0.9) + 0.55 * c.drop + c.tilt, D.spin * 0.55, 0, 'YXZ');   // tipped, the tip going round: a spun coin
+            if (N.gnRing1) { N.gnRing1.position.set(0.012 * Math.sin(t * 1.1), 0.012 + 0.009 * Math.sin(t * 1.7 + 1), 0.01 * Math.cos(t * 0.8)); N.gnRing1.rotation.z = 0.12 * Math.sin(t * 0.6); }
+            for (i = 0; i < 2; i++) {
+                var sd = i ? 'R' : 'L', sg = i ? -1 : 1, wg = N['gnWing' + sd]; if (!wg) continue;
+                var br = Math.sin(t * 1.15 + i * 0.4), flap = c.beat * Math.sin(D.spin2 * 2.6);
+                /* swept back at rest; `fold` wraps them forward round her, `wing` opens them flat and lifts */
+                wg.rotation.set(0, sg * (0.5 - 0.42 * c.wing - 1.5 * c.fold + 0.07 * br + 0.3 * flap + (walk ? 0.12 : 0)), sg * (0.1 * c.wing + 0.04 * br + 0.16 * flap), 'YZX');
+                var fa = D.fans[sd];
+                for (var fi = 0; fi < fa.length; fi++) if (fa[fi]) fa[fi].rotation.z = (1 - fi) * (0.16 * c.wing - 0.22 * c.fold + 0.035 * Math.sin(t * 1.4 + fi * 1.7 + i)) + 0.05 * flap * (2 - fi);
+            }
+        } else {
+            var ob = N.gnOrbit;
+            if (ob) {
+                var os = (ob.userData.ewS || (ob.userData.ewS = ob.scale.x));
+                ob.scale.setScalar(os * (1 + c.wide + 0.55 * c.crown));
+                ob.rotation.x = -Math.PI / 2 * c.crown - c.tilt;
+                ob.position.set(0, 0.008 * Math.sin(t * 1.2) + 0.13 * c.crown, 0.1 * c.crown);
+            }
+            if (N.gnOrbA) N.gnOrbA.rotation.z = D.spin * (f === 'warden' ? 0.32 : 0.5);
+            if (N.gnOrbB) N.gnOrbB.rotation.z = -D.spin * 0.36;
+            if (N.gnKeys) { var kj = (walk ? 0.32 : 0.05) + 0.4 * c.jangle; N.gnKeys.rotation.set(kj * Math.sin(t * (walk ? 9 : 2.2)), 0, 0.6 * kj * Math.sin(t * (walk ? 7.3 : 1.7) + 1)); }
+        }
+        /* the chains hang: one pendulum each, in the world, so the arms' own moves swing them; a whip throws one forward */
+        if (D.ch.length) {
+            if (!_gnV) { _gnV = new THREE.Vector3(); _gnV2 = new THREE.Vector3(); _gnV3 = new THREE.Vector3(); _gnQ = new THREE.Quaternion(); _gnQ2 = new THREE.Quaternion(); _gnDown = new THREE.Vector3(0, -1, 0); }
+            for (i = 0; i < D.ch.length; i++) {
+                var ch = D.ch[i], par = ch.root.parent; if (!par) continue;
+                par.getWorldQuaternion(_gnQ);
+                var root = _gnV.setFromMatrixPosition(par.matrixWorld), L = ch.len * _gnV3.setFromMatrixScale(par.matrixWorld).y;
+                if (!(L > 0)) continue;
+                if (!ch.tip) { ch.tip = new THREE.Vector3(); ch.prev = new THREE.Vector3(); ch.dir = new THREE.Vector3(0, -1, 0); ch.tip.copy(root).y -= L; ch.prev.copy(ch.tip); }
+                if (ch.tip.distanceToSquared(root) > 16 * L * L) { ch.tip.copy(root).y -= L; ch.prev.copy(ch.tip); }   // it was moved in one go: no swing out of that
+                if (dt > 0) {
+                    _gnV2.subVectors(ch.tip, ch.prev).multiplyScalar(0.93);
+                    ch.prev.copy(ch.tip);
+                    ch.tip.add(_gnV2); ch.tip.y -= 26 * L * dt * dt;
+                }
+                _gnV2.subVectors(ch.tip, root); if (_gnV2.lengthSq() < 1e-10) _gnV2.set(0, -1, 0); _gnV2.normalize();
+                var w = ch.side === 'L' ? c.whipL : c.whipR;
+                if (w !== 0) {   // forward of the body (a negative whip: back and out)
+                    model.getWorldQuaternion(_gnQ2);
+                    _gnV3.set(ch.side === 'L' ? 0.25 : -0.25, 0.12, w > 0 ? 1 : -0.8).applyQuaternion(_gnQ2).normalize();
+                    _gnV2.lerp(_gnV3, Math.min(1, Math.abs(w))).normalize();
+                }
+                ch.tip.copy(root).addScaledVector(_gnV2, L);
+                /* the runs lag the root a little: what the direction did since last frame, in the chain's own frame */
+                _gnQ2.setFromUnitVectors(_gnDown, _gnV2);
+                _gnV3.subVectors(ch.dir, _gnV2).applyQuaternion(_gnQ.copy(_gnQ2).invert()); ch.dir.copy(_gnV2);
+                ch.lx += (Math.max(-0.5, Math.min(0.5, _gnV3.x * 9)) - ch.lx) * 0.25; ch.lz += (Math.max(-0.5, Math.min(0.5, _gnV3.z * 9)) - ch.lz) * 0.25;
+                par.getWorldQuaternion(_gnQ);
+                ch.root.quaternion.copy(_gnQ.invert()).multiply(_gnQ2);
+                for (var si = 1; si < ch.segs.length; si++) if (ch.segs[si]) ch.segs[si].rotation.set(-ch.lz * si * 0.9 + 0.03 * Math.sin(t * 2 + si + i), 0, ch.lx * si * 0.9);
+            }
+        }
+    }
+    /* the board's part of it: the plain act of the cast's slot, unless a spell's own act is already running */
+    function _gnSlot(entry) {
+        var r = entry._ew_sway; if (!_gnState || !r) return;
+        var cur = entry._ew_curAnim || '', st = _gnState.get(r);
+        if (!st) { st = {}; _gnState.set(r, st); }
+        st.walk = cur === 'walk' || cur === 'run' || cur === 'runCharge';
+        if (cur === st.slot) return;
+        st.slot = cur;
+        var now = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+        if (/^cast/i.test(cur) && !(st.act && now < st.t0 + st.ms)) { st.act = /melee|throw|punch|claw/i.test(cur) ? 'strike' : 'cast'; st.t0 = now; st.ms = 1300; }
+    }
+    function _gnAct(uid, name, ms) {
+        var ue = _getUnitEntry(uid), r = ue && ue._ew_sway;
+        if (!_gnState || !r || !r.userData || !r.userData.ewGn || !_GN_ACTS[name]) return false;
+        var st = _gnState.get(r); if (!st) { st = {}; _gnState.set(r, st); }
         st.act = name; st.t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); st.ms = ms > 0 ? ms : 1500;
         return true;
     }
@@ -22352,6 +22792,180 @@ const ThreeRenderer = (function () {
         clips.castMagic = clips.cast; clips.castRanged = clips.cast; clips.castHeal = clips.castSupport;
         return clips;
     }
+    /* 🐍 THE OUROBOROS (2026-11-30, thread "Build Ouroboros spells and ring rig"; mondo 11-29 picked the day and night dragon and
+       asked for it "straight so you can bend it and animate it and curve it later"). ONE file
+       (Assets/characters/races/ouroboros/male/ouroboros.glb, made from the straight Meshy dragon by the repo tool
+       bake-ouroboros.py): one skinned mesh on ONE chain of bones, tail to head: ewOrS0 (the tail's tip) … ewOrS23 > ewOrHead (the
+       skull) > ewOrJaw (r x > 0 opens), and ewOrWingL / ewOrWingR on the shoulders (hinges along the body: > 0 lifts). The bind
+       pose is straight; the REST pose is the ring, tail in mouth (each bone's userData.bend = its turn about X in the ring).
+       Metres, front +Z, floor y 0, the ring stands in the Y-Z plane like a wheel that rolls forward.
+       A clip is keyframes on those bones (_abClip). A pose is a function of u (0 … 1) that returns the snake's SHAPE (_orPose):
+         coil   1 = the ring (default), 0 = straight, > 1 = it swallows more tail (the ring shrinks); a number or fn(k)
+         bx(k)  an extra turn about X at joint k (in the ring's plane), wy(k) a turn about Y (out of the plane: the side wave)
+         spin   the whole body's turn about X round its middle (+ rolls forward; 0 = the tail's tip on top, the head behind it)
+         tilt   it leans over sideways (about Z; PI/2 lays the ring flat), turn = about Y
+         c      where its middle is ([x, y, z], default the rest's), piv = which point is the middle ('c' the joints' centre,
+                or a joint's number: that joint is put at c and the body turns round it)
+         hs     the spin, said by the head's heading: the head holds still while the coil lets out behind it
+         jaw    the jaw (0 = as modelled, open; < 0 shuts on the tail, > 0 gapes), wl / wr the wings, hb the head's own nod */
+    var _OR_NT = 24;
+    var _orS = _vrS, _orB = _vrBump;
+    function _orSin(u, hz, ph) { return Math.sin((u * hz + (ph || 0)) * Math.PI * 2); }
+    var _orQ = null;
+    function _orPose(o, R) {
+        if (!_orQ) _orQ = { q: new THREE.Quaternion(), a: new THREE.Quaternion(), b: new THREE.Quaternion(), g: new THREE.Quaternion(), e: new THREE.Euler(0, 0, 0, 'YZX'),
+            v: new THREE.Vector3(), p: new THREE.Vector3(), c: new THREE.Vector3(), X: new THREE.Vector3(1, 0, 0), Y: new THREE.Vector3(0, 1, 0) };
+        var T = _orQ, P = {}, k, N = _OR_NT, pts = [], q0 = null, bsum = 0;
+        var coil = o.coil == null ? 1 : o.coil;
+        T.q.set(0, 0, 0, 1); T.p.set(0, 0, 0); T.c.set(0, 0, 0);
+        for (k = 0; k <= N; k++) {
+            var bend = (k === 0 ? 0 : (typeof coil === 'function' ? coil(k) : coil) * R.ring[k]) + (o.bx ? o.bx(k) || 0 : 0) + (k === N ? (o.hb || 0) : 0);
+            bsum += bend;
+            T.a.setFromAxisAngle(T.X, bend);
+            var wy = o.wy ? o.wy(k) || 0 : 0;
+            if (wy) { T.b.setFromAxisAngle(T.Y, wy); T.a.multiply(T.b); }
+            if (k === 0) q0 = T.a.clone(); else P[k === N ? 'ewOrHead' : 'ewOrS' + k] = { qa: [T.a.x, T.a.y, T.a.z, T.a.w] };
+            T.q.multiply(T.a);
+            pts.push(T.p.clone()); T.c.add(T.p);
+            T.v.set(0, 0, R.seg[k]).applyQuaternion(T.q); T.p.add(T.v);
+        }
+        T.c.multiplyScalar(1 / (N + 1));
+        var piv = (o.piv == null || o.piv === 'c') ? T.c : (o.piv === 'h' ? T.p : pts[Math.max(0, Math.min(N, o.piv))]);
+        var spin = o.spin == null ? R.spin0 : o.spin;
+        if (o.hs != null) spin = o.hs - (bsum - R.cum[N]);   // `hs`: the spin said by the HEAD's heading (it stays put while the coil lets out)
+        T.e.set(spin, o.turn || 0, o.tilt || 0);   // 'YZX': the spin first, then the lean, then the turn
+        T.g.setFromEuler(T.e);
+        var c = o.c || [0, R.cy, 0];
+        T.v.copy(piv).multiplyScalar(-1).applyQuaternion(T.g);
+        T.g.multiply(q0);
+        P.ewOrS0 = { p: [c[0] + T.v.x - R.n.ewOrS0.p.x, c[1] + T.v.y - R.n.ewOrS0.p.y, c[2] + T.v.z - R.n.ewOrS0.p.z], qa: [T.g.x, T.g.y, T.g.z, T.g.w] };
+        P.ewOrJaw = { r: [o.jaw == null ? -0.1 : o.jaw, 0, 0] };
+        P.ewOrWingL = { r: [0, o.wf || 0, o.wl || 0] };
+        P.ewOrWingR = { r: [0, -(o.wf || 0), -(o.wr == null ? (o.wl || 0) : o.wr)] };
+        return P;
+    }
+    /* the ripple that runs round the body: `n` whole waves round the ring, so the bends add up to nothing and the tail stays in the mouth */
+    function _orWave(u, amp, n, hz, ph) { return function (k) { return k < 2 || k >= _OR_NT ? 0 : amp * Math.sin((u * hz + (ph || 0) - k * n / _OR_NT) * Math.PI * 2); }; }
+    var _OR_POSES = {
+        /* idle (9 s): the wheel turns once on the spot, head after tail. It bobs, a ripple runs down the body, the jaw works on
+           the tail, the wings beat slowly */
+        idle: [9.0, function (u, R) {
+            return { spin: R.spin0 + u * Math.PI * 2, c: [0, R.cy + 0.07 * _orSin(u, 3), 0], tilt: 0.05 * _orSin(u, 1), turn: 0.06 * _orSin(u, 1, 0.25),
+                bx: _orWave(u, 0.035, 3, 4), wy: _orWave(u, 0.02, 2, 3), jaw: -0.12 + 0.09 * _orSin(u, 9), wl: 0.1 + 0.22 * _orSin(u, 6), wf: 0.05 };
+        }],
+        /* the roll (1.5 s a turn): it drops to the floor and rolls like a wheel, wings laid back, a little bounce */
+        walk: [1.5, function (u, R) {
+            return { spin: R.spin0 + u * Math.PI * 2, c: [0, R.cy - R.hover + 0.05 * Math.abs(_orSin(u, 1.5)), 0], tilt: 0.04 * _orSin(u, 1),
+                bx: _orWave(u, 0.02, 2, 2), jaw: -0.2, wl: -0.25 + 0.06 * _orSin(u, 4), wf: -0.35 };
+        }],
+        /* the bite (1.25 s, the basic attack + any melee cast; the blow at 0.55): it winds back, then rolls forward onto the
+           floor, lets go of its tail, and the neck and head come off the top of the wheel and strike out ahead, jaws wide;
+           they shut on the blow; it rolls back and takes the tail again */
+        castMelee: [1.25, function (u, R) {
+            var wind = _orB(u, 0.0, 0.2, 0.36), out = _orS(u, 0.3, 0.5) * (1 - _orS(u, 0.68, 0.95)), snap = _orS(u, 0.52, 0.56);
+            var sTop = Math.PI * 2 - R.cum[14];   // the spin that puts joint 14 on top, heading forward
+            return { coil: function (k) { return 1 - out * _orS(k, 13, 17) * (0.86 - 0.3 * snap); },
+                spin: R.spin0 - 0.45 * wind + (sTop - R.spin0) * out,
+                c: [0, R.cy + 0.12 * wind - R.hover * out, -0.45 * wind + 1.9 * out],
+                bx: function (k) { return k > 16 ? out * (1 - snap) * 0.05 * Math.sin(k * 0.9 + u * 40) : 0; },
+                jaw: -0.1 + 0.8 * _orS(u, 0.2, 0.44) * (1 - snap) - 0.1 * snap * out, hb: -0.3 * out * (1 - snap) + 0.12 * snap * out,
+                wl: 0.55 * wind - 0.45 * out, wf: -0.45 * out };
+        }],
+        /* a plain cast (1.3 s, the beat at 0.5): the wheel stops with the head on top, it spits the tail, rears and roars, wings up */
+        cast: [1.3, function (u, R) {
+            var a = _orS(u, 0.05, 0.32) * (1 - _orS(u, 0.74, 0.97)), roar = _orB(u, 0.36, 0.48, 0.72);
+            return { coil: 1 - 0.1 * a, hs: R.spin0 - 0.4 * a, c: [0, R.cy + 0.18 * a, -0.1 * a],
+                bx: function (k) { return k > 19 ? -0.09 * a - 0.03 * roar * Math.sin(u * 90) : 0; }, hb: -0.3 * a,
+                jaw: -0.1 + 0.55 * a + 0.3 * roar, wl: 0.75 * a + 0.12 * roar * Math.sin(u * 60), wf: 0.2 * a };
+        }],
+        /* a kind cast (1.4 s): it lays over flat like a halo and turns once, slowly, wings wide */
+        castSupport: [1.4, function (u, R) {
+            var a = _orS(u, 0.06, 0.34) * (1 - _orS(u, 0.72, 0.97));
+            return { spin: R.spin0, tilt: 1.35 * a, turn: _orS(u, 0.1, 0.9) * Math.PI * 2, c: [0, R.cy + 0.55 * a, 0],
+                bx: _orWave(u, 0.03, 3, 3), jaw: -0.15, wl: 0.6 * a, wf: 0.1 };
+        }],
+        /* hit (0.6 s): the ring is knocked back and out of round, the tail slips in the teeth */
+        hit: [0.6, function (u, R) {
+            var a = _orB(u, 0.0, 0.14, 1.0), w = Math.sin(u * 22) * (1 - u);
+            return { spin: R.spin0 - 0.25 * a, c: [0.05 * w, R.cy + 0.05 * a, -0.35 * a], tilt: 0.16 * w,
+                bx: function (k) { return k < 2 || k >= _OR_NT ? 0 : 0.11 * a * Math.cos(k / _OR_NT * Math.PI * 4 + 1); },
+                coil: 1 - 0.04 * a, jaw: -0.1 + 0.5 * a, wl: 0.7 * a, hb: -0.15 * a };
+        }],
+        /* death (2.6 s, held): the wheel stops, tips over like a dropped hoop and rings down flat on the floor; the jaws let go
+           and the circle goes slack */
+        death: [2.6, function (u, R) {
+            var tip = _orS(u, 0.04, 0.42), wob = _orB(u, 0.3, 0.46, 0.8), un = _orS(u, 0.5, 1.0), open = _orS(u, 0.42, 0.62);
+            var tl = 1.5708 * tip - 0.16 * wob * Math.abs(Math.sin(u * 34));
+            return { coil: 1 - 0.55 * un, spin: R.spin0 - 0.3 * tip, tilt: tl, turn: 1.1 * _orS(u, 0.1, 0.8),
+                c: [0.5 * tip, 0.2 + (R.cy - 0.2) * Math.cos(tl) * (1 - 0.0 * tip) * (1 - _orS(u, 0.04, 0.42) * 0.0) * (tl < 1.5708 ? 1 : 0) + 0.0, 0],
+                wy: function (k) { return un * 0.012 * Math.sin(k * 0.8); },
+                jaw: -0.1 + 0.55 * open, hb: -0.12 * un, wl: 0.4 * _orB(u, 0.0, 0.2, 0.5) - 0.5 * un, wr: 0.4 * _orB(u, 0.0, 0.2, 0.5) + 0.9 * tip, wf: -0.3 * un };
+        }],
+        /* Wheel of Ages (0.9 s, the dash): flat out. Three turns as it goes, low on the floor, wings pinned back */
+        orWheel: [0.9, function (u, R) {
+            var a = _orS(u, 0.0, 0.15) * (1 - _orS(u, 0.85, 1.0)), s = _orS(u, 0.04, 0.96);
+            return { spin: R.spin0 + s * Math.PI * 6, c: [0, R.cy - R.hover * a + 0.04 * Math.abs(_orSin(u, 3)), 0], coil: 1 + 0.03 * a,
+                jaw: -0.22, wl: -0.4 * a, wf: -0.6 * a };
+        }],
+        /* Constrict (1.4 s, the squeeze at 0.6): it lays flat, whirls overhead like a thrown hoop, drops out ahead and draws tight */
+        orCoil: [1.4, function (u, R) {
+            var up = _orS(u, 0.0, 0.22) * (1 - _orS(u, 0.8, 0.98)), thr = _orS(u, 0.3, 0.46) * (1 - _orS(u, 0.74, 0.94)), sq = _orB(u, 0.44, 0.6, 0.78);
+            return { tilt: 1.5 * up, turn: _orS(u, 0.04, 0.5) * Math.PI * 4 + _orS(u, 0.5, 0.96) * Math.PI * 2, spin: R.spin0,
+                c: [0, R.cy + 0.9 * up * (1 - thr) - 0.5 * thr, 2.4 * thr], coil: 1 + 0.38 * sq, wy: function (k) { return 0.03 * sq; },
+                jaw: -0.2, wl: 0.3 * up, wf: -0.2 };
+        }],
+        /* Eat the Tail (1.4 s, the gulp at 0.5): three bites and it swallows a length of itself: the ring pulls in tight, then lets out */
+        orDevour: [1.4, function (u, R) {
+            var g = _orS(u, 0.1, 0.52) * (1 - _orS(u, 0.74, 0.97)), ch = _orS(u, 0.06, 0.12) * (1 - _orS(u, 0.56, 0.62));
+            var bite = 0.5 + 0.5 * Math.sin(u * Math.PI * 2 * 5.5 - 1.2);
+            return { coil: 1 + 0.42 * g, spin: R.spin0 + 0.9 * g, c: [0, R.cy - 0.2 * g, 0], wy: function (k) { return 0.035 * g; },
+                bx: function (k) { return k > 18 && k < _OR_NT ? 0.03 * ch * bite : 0; },
+                jaw: -0.1 + 0.42 * ch * bite - 0.15 * g * (1 - ch), hb: 0.1 * ch * bite, wl: 0.5 * g + 0.2 * ch * bite, wf: 0.1 };
+        }],
+        /* Eternal Return (1.45 s, the wave at 0.55): it lays flat, rises and spins like a saw; the circle bursts open wide, then shuts */
+        orReturn: [1.45, function (u, R) {
+            var up = _orS(u, 0.0, 0.2) * (1 - _orS(u, 0.82, 0.99)), burst = _orB(u, 0.42, 0.55, 0.8);
+            return { tilt: 1.5708 * up, turn: _orS(u, 0.02, 0.98) * Math.PI * 8, spin: R.spin0, c: [0, R.cy + 0.5 * up, 0],
+                coil: 1 - 0.3 * burst, jaw: -0.1 + 0.7 * burst, wl: 0.4 * up + 0.5 * burst, wf: 0.1,
+                bx: _orWave(u, 0.03 * up, 3, 6) };
+        }]
+    };
+    function _orBuild(root) {
+        var top = root.getObjectByName('ewOrRoot') || root, s0 = root.getObjectByName('ewOrS0');
+        if (!s0 || !root.getObjectByName('ewOrHead')) return null;
+        var ex = top.userData || {}, R = { n: {}, ring: [], seg: (ex.seg || []).slice(), spin0: 0, cy: 1.6, hover: 0.33 }, k;
+        var names = ['ewOrHead', 'ewOrJaw', 'ewOrWingL', 'ewOrWingR'];
+        for (k = _OR_NT - 1; k >= 0; k--) names.unshift('ewOrS' + k);
+        names.forEach(function (n) {
+            var o = root.getObjectByName(n); if (!o) return;
+            R.n[n] = { p: o.position.clone(), q: o.quaternion.clone(), s: o.scale.clone() };
+        });
+        /* the ring is read off the rest pose itself (an optimized copy may drop the tool's extras): a bone's turn about X, the
+           next bone's offset = its length, the middle = the joints' centre */
+        R.cum = [];
+        var bones = [];
+        for (k = 0; k <= _OR_NT; k++) bones[k] = root.getObjectByName(k === _OR_NT ? 'ewOrHead' : 'ewOrS' + k);
+        for (k = 0; k <= _OR_NT; k++) {
+            var b = bones[k], ang = b ? 2 * Math.atan2(b.quaternion.x, b.quaternion.w) : 0;
+            R.ring[k] = k ? ang : 0; if (!k) R.spin0 = ang;
+            R.seg[k] = k < _OR_NT ? (bones[k + 1] ? bones[k + 1].position.z : 0.27) : (R.seg[k] || 0.95);
+            R.cum[k] = (k ? R.cum[k - 1] : 0) + R.ring[k];
+        }
+        { var az = 0, ay = 0, pz = 0, py = 0, a = 0;
+          for (k = 0; k <= _OR_NT; k++) { a += R.ring[k]; az += pz; ay += py; pz += Math.cos(a) * R.seg[k]; py -= Math.sin(a) * R.seg[k]; }
+          az /= _OR_NT + 1; ay /= _OR_NT + 1;
+          R.cy = s0.position.y + (ay * Math.cos(R.spin0) - az * Math.sin(R.spin0)); }
+        /* the loader's measure is the ring at rest plus the hover under it (the wings do not count: they made it wider than tall) */
+        var rad = ex.radius || 1.2;
+        root._ew_fitBox = new THREE.Box3(new THREE.Vector3(-0.6, 0, -rad - 0.2), new THREE.Vector3(0.6, R.cy + rad + 0.2, rad + 0.2));
+        root.traverse(function (m) { if (m.isSkinnedMesh) m.frustumCulled = false; });   // the bones carry it far outside the straight bind box
+        var clips = {};
+        Object.keys(_OR_POSES).forEach(function (slot) { var p = _OR_POSES[slot]; clips[slot] = _abClip(slot, p[0], function (u) { return _orPose(p[1](u, R) || {}, R); }, R); });
+        clips.run = clips.walk; clips.attack = clips.castMelee;
+        clips.castMagic = clips.cast; clips.castRanged = clips.cast; clips.castHeal = clips.castSupport;
+        clips.castAOE = clips.orReturn; clips.castUltimate = clips.orReturn;
+        return clips;
+    }
     /* 🕷 THE VOIDWEAVER (2026-11-28, thread "Remake the voidweaver with moving parts"; mondo: "the deep sea fish and voidweaver would
        benefit from individually animated parts too ... new meshy models and pieces for them and custom animations for their
        spells/abilities"). ONE file (Assets/characters/races/voidweaver/male/voidweaver_v2.glb, put together from five Meshy parts
@@ -24167,6 +24781,8 @@ const ThreeRenderer = (function () {
         snowman: function (root) { return _snBuild(root); },
         /* 🐟 THE DEEP SEA FISH IN PIECES (above, _dfBuild): the jaw, the lure and its jellyfish, the fans, the eel tail */
         deepFish: function (root) { return _dfBuild(root); },
+        /* 🐍 THE OUROBOROS (above, _orBuild): one chain of bones tail to head, the ring, the jaw, the wings */
+        ouroboros: function (root) { return _orBuild(root); },
         /* 🕷 THE VOIDWEAVER (above, _vwBuild): head-chest, abdomen, fangs, feelers and eight legs of three joints that reach for the floor */
         voidweaver: function (root) { return _vwBuild(root); },
         /* 🚪 THE GOD OF DOORS (above, _jnBuild): archway legs, the door body and its leaves, two key arms, two heads, the halo, the ring of tiny doors */
@@ -24300,7 +24916,7 @@ const ThreeRenderer = (function () {
     function _swayInit(model, opts) {
         var o = {}, k; for (k in _SW_DEF) o[k] = _SW_DEF[k]; if (opts) for (k in opts) o[k] = opts[k];
         var cols = {}, byName = {}, gear = [];
-        model.traverse(function (n) { if (/^(ewGear(WingL|WingR|Halo|Cape)|ewDribble)$/.test(n.name || '')) gear.push(n); });   // THE UNIT GEAR (+ THE DRIBBLE's marker)
+        model.traverse(function (n) { if (/^(ewGear(WingL|WingR|Halo|Cape|ShellLid)|ewDribble)$/.test(n.name || '')) gear.push(n); });   // THE UNIT GEAR (+ THE DRIBBLE's marker)
         model.traverse(function (n) {   // THE WING BONES (2026-11-23, bake-wings.py: the Butterfly Girl): their baked turn kept to beat from
             if (!n.isBone || !/^ewwing_[LR]$/.test(n.name || '')) return;
             if (!n.userData.ewq0) n.userData.ewq0 = [n.quaternion.x, n.quaternion.y, n.quaternion.z, n.quaternion.w];
@@ -24335,7 +24951,7 @@ const ThreeRenderer = (function () {
             for (var ti = 0; byName['ewtail_' + ti]; ti++) { tail.bones.push(byName['ewtail_' + ti]); tail.q0.push(byName['ewtail_' + ti].quaternion.clone()); }
             if (!tail.bones.length) tail = null;
         }
-        return { chains: chains, caps: caps, o: o, fresh: true, gear: gear, gearPhase: S0.gearPhase, lw: lw, tail: tail, dm: (model.userData && model.userData.ewDemi) ? _demiInit(model) : null };
+        return { chains: chains, caps: caps, o: o, fresh: true, gear: gear, gearPhase: S0.gearPhase, lw: lw, tail: tail, dm: (model.userData && model.userData.ewDemi) ? _demiInit(model) : null, gn: (model.userData && model.userData.ewGn) ? _gnInit(model) : null };
     }
     function _swayCapPush(p, a, b, r) {
         _swF.subVectors(b, a); var L2 = _swF.lengthSq();
@@ -24355,6 +24971,7 @@ const ThreeRenderer = (function () {
         var S = _swStates.get(sKey);
         if (!S) { S = _swayInit(model, opts); _swStates.set(sKey, S); }
         if (S.gear && S.gear.length) _gearTick(S, model, dt);   // THE UNIT GEAR (before the world matrices: they carry the parts' new turn)
+        if (S.gn) _gnTick(S, model, dt);   // THE GNOSTICS: Sophia's halo + wings of light, the Archon's spheres, chains and keys
         if (S.lw) _wfTick(S, dt);   // THE LOOSE WINGS EVERYWHERE: the outer bones follow the hinge late
         if (!(dt > 0)) return;
         dt = Math.min(dt, 1 / 30);
@@ -27060,6 +27677,7 @@ const ThreeRenderer = (function () {
             if (entry.appearanceRig) { entry.model.updateMatrixWorld(true); entry.appearanceRig.tick(); }   // rev 9: the skirt against the legs
             var _hsR = _unitModelRigs.get(uid); if (_hsR && _hsR.hairSweep) _hsR.hairSweep();   // THE HAIR EVERYWHERE: the late hair
             if (entry._ew_sway && entry._ew_sway.userData.ewDemi) _demiSlot(entry);   // THE DEMIURGE: the cast's slot poses his parts
+            if (entry._ew_sway && entry._ew_sway.userData.ewGn) _gnSlot(entry);   // THE GNOSTICS: the cast's slot poses their parts
             if (entry._ew_sway && (entry._ew_sway.userData.ewWings || entry._ew_sway.userData.ewTail)) _wingSlot(entry);   // THE LOOSE WINGS EVERYWHERE: the wings answer the slot (🧜 and the mermaid's tail)
             if (entry._ew_sway && entry.modelDef && entry.modelDef.sway && entry.modelDef.sway.hair) _hairSlot(entry);   // 🐙 THE LIVING HAIR: the hair answers the slot
             if (entry._ew_sway) _swayTick(entry._ew_sway, dt, entry.modelDef && entry.modelDef.sway);   // THE SWAY: the cape swings after the clip
@@ -47278,7 +47896,7 @@ const ThreeRenderer = (function () {
         firetruck:    { m: 9.0, yaw: Math.PI / 2, foot: 2.2, w: 2.5, h: 3.4, color: 0xc81e1e, lift: 0.16, beacon: true },
         schoolbus:    { m: 10.5, yaw: Math.PI / 2, foot: 2.5, w: 2.5, h: 3.0, color: 0xf2b820, lift: 0.14 },
         ambulance:    { m: 6.2, yaw: Math.PI / 2, foot: 1.5, w: 2.3, h: 2.6, color: 0xf4f4f0, lift: 0.16, beacon: true },
-        citybus:      { m: 11.2, yaw: Math.PI / 2, foot: 2.6, w: 2.6, h: 3.4, color: 0x1e50b4, lift: 0.14 },   // THE CITY TRAFFIC: measured in Blender, 11.21 m long, nose at -X, doors on its right
+        citybus:      { m: 11.2, yaw: Math.PI / 2, foot: 2.6, w: 2.6, h: 3.4, color: 0x1e50b4, lift: 0.14, glass: true },   // THE CITY TRAFFIC: measured in Blender, 11.21 m long, nose at -X, doors on its right
         /* THE SUBWAY AT ITS REAL SIZE (ZONES_PLAN Z2, 2026-09-30 — mondo: the cars were drawn under size): the two GLBs measured
            (their accessor bounds: front 1 × 0.376 × 0.295, cart 1 × 0.358 × 0.294, long along X) and stood at a subway car's
            real 3.7 m from rail to roof, so each is its own length at that height (front 9.84 m, cart 10.33 m) and 2.9–3.0 m wide */
@@ -47424,6 +48042,16 @@ const ThreeRenderer = (function () {
     // rotation.y is the usual way), lift, cast, low ('skip' = scenery),
     // foot override, metres override, beacon: false (no light — the site
     // room), fallback override.
+    /* THE BUS RIDE (2026-11-30, mondo: the city bus "has an actual interior ... i should be able to ride it"): a kit row with `glass: true`
+       keeps the file's see-through panes (every other vehicle's glass is painted solid by the lit pick: nobody is inside those). The rider
+       sees the city through the side windows, and is seen from the pavement. */
+    var _hzGlassPicks = {};
+    function _hzVehicleGlassPick(lift) {
+        var k = Math.round((lift || 0) * 100);
+        if (!_hzGlassPicks[k]) { var base = lift ? _hzPropLitLiftPick(lift) : _hzPropLitPick;
+            _hzGlassPicks[k] = function (node, srcMat) { var m = base(node, srcMat); if (srcMat && srcMat.transparent) { m.transparent = true; m.depthWrite = false; } return m; }; }
+        return _hzGlassPicks[k];
+    }
     function _hzVehicle(kind, o) {
         o = o || {};
         var V = _VEHICLE_KIT[kind]; if (!V) return new THREE.Group();
@@ -47441,6 +48069,7 @@ const ThreeRenderer = (function () {
             metres: (o.metres != null) ? o.metres : V.m, fit: 'span', yaw: (V.yaw || 0) + (o.yaw || 0),
             lift: (o.lift != null) ? o.lift : V.lift, cast: o.cast !== false, foot: (o.foot != null) ? o.foot : V.foot,
             rng: o.rng, low: o.low, repeat: o.repeat,
+            matPick: V.glass ? _hzVehicleGlassPick((o.lift != null) ? o.lift : V.lift) : undefined,   // THE BUS RIDE (2026-11-30): the city bus keeps its see-through panes
             fallback: o.fallback || null,   // NO STAND-INS (2026-10-05): no box-on-wheels — no file, no vehicle
             onDone: o.onDone
         });
@@ -87406,6 +88035,10 @@ const ThreeRenderer = (function () {
        = every face blinks red (the police hold the junction). A row's `back` = metres from its middle to the stop line (none = `stopBack`; 2026-11-22, a ramp's foot on a narrow cross road). Cars read `sig.state.ns / .ew` ('g' 'y' 'r' 'f') at their stop lines
        (_hqRouteMarks, _hqTickTraffic). THE BUS STOPS (info.busStops, rows { x, z, name, end, signs: [{ x, z, ns }] }): a bus on a `bus`
        route waits `busWait` s where its route passes a stop; each stop's sign poles are the Bus stop pack's `bus_stop_sign`.
+       THE WIDE JUNCTIONS (2026-11-30, the spread's avenues and the highway's ends): a junction that is not 14 m by 14 m names its poles, `masts`
+       [[dx, dz, arm]] = each pole's foot in metres off the junction's middle and the arm its driver comes in on (each stands on its own ground);
+       `reach` [across x, across z] = how far off the middle a north-south / an east-west route may run and still be this junction's (an avenue's
+       two carriageways); `back` may be [north-south, east-west]. One pass of a route makes one stop line (the first it meets).
        Every junction and stop is one group in the plot chunks' list (not drawn past `farM` or off camera). Off: window.EW_HQ_NO_SIGNALS. */
     var _HQ_SIGNAL = { green: 14, yellow: 3, allRed: 1.5, stopBack: 11.5, footOut: 7.9, farM: 230, carFarM: 210, busWait: 8, jamS: 5,
         foot: [-2.585, 2.065], lensY: [5.71, 5.34, 4.97], lensR: 0.14,
@@ -87429,15 +88062,18 @@ const ThreeRenderer = (function () {
         if (!rows.length || H.signals || (typeof window !== 'undefined' && window.EW_HQ_NO_SIGNALS)) return;
         var U = _hqUnits(), K = _HQ_SIGNAL, disc = new THREE.CircleGeometry(K.lensR * U, 10), sigs = [];
         rows.forEach(function (row, ri) {
-            var gy = hqTerrainHeight(info, row.x, row.z), g = _hqSignalChunk(H, G, row.x, gy, row.z, 13, K.farM);
-            var sig = { x: row.x, z: row.z, back: (row.back != null) ? +row.back : null, flash: !!row.flash, off: (row.off != null) ? +row.off : ri * 9, state: { ns: 'r', ew: 'r' }, mats: { ns: [], ew: [] }, glows: [], last: '' };
+            var own = (Array.isArray(row.masts) && row.masts.length) ? row.masts : null, span = 13;
+            if (own) own.forEach(function (m) { span = Math.max(span, Math.hypot(+m[0], +m[1]) + 6); });
+            var gy = hqTerrainHeight(info, row.x, row.z), g = _hqSignalChunk(H, G, row.x, gy, row.z, span, K.farM);
+            var sig = { x: row.x, z: row.z, back: Array.isArray(row.back) ? [+row.back[0], +row.back[1]] : (row.back != null) ? +row.back : null, reach: Array.isArray(row.reach) ? [+row.reach[0], +row.reach[1]] : null, flash: !!row.flash, off: (row.off != null) ? +row.off : ri * 9, state: { ns: 'r', ew: 'r' }, mats: { ns: [], ew: [] }, glows: [], last: '' };
             ['ns', 'ew'].forEach(function (ax) { for (var c = 0; c < 3; c++) sig.mats[ax].push(_hqSignalMat(K.dark[c])); });
-            String(row.arms || '').split('').forEach(function (a) {
-                var A = K.arm[a]; if (!A) return;
+            (own || String(row.arms || '').split('')).forEach(function (m) {
+                var a = own ? m[2] : m, A = K.arm[a]; if (!A) return;
                 var mast = new THREE.Group(), cs = Math.cos(A.ry), sn = Math.sin(A.ry);
                 /* the pole's foot on the kerb corner: the group's middle = that corner less the turned foot offset */
                 var fx = K.foot[0] * cs + K.foot[1] * sn, fz = -K.foot[0] * sn + K.foot[1] * cs;
-                mast.position.set((A.cx * K.footOut - fx) * U, 0, (A.cz * K.footOut - fz) * U); mast.rotation.y = A.ry;
+                var px = own ? +m[0] : A.cx * K.footOut, pz = own ? +m[1] : A.cz * K.footOut, py = own ? (hqTerrainHeight(info, row.x + px, row.z + pz) - gy) : 0;
+                mast.position.set((px - fx) * U, (isFinite(py) ? py : 0) * U, (pz - fz) * U); mast.rotation.y = A.ry;
                 var inst = (typeof _hqCatGlb === 'function') ? _hqCatGlb('street_signal', U, {}) : null; if (inst) mast.add(inst);
                 var cross = (A.axis === 'ns') ? 'ew' : 'ns';
                 K.faces.forEach(function (f) {
@@ -87495,10 +88131,10 @@ const ThreeRenderer = (function () {
         H.busStops = rows;
     }
     /* a route's marks: `stops` = where its line crosses a signal's stop line ({ s, sig, axis }), `halts` = where it passes a bus stop
-       ({ s, name }; an `end` stop only the first time round, after the turn-round). `s` = metres along the route. */
+       ({ s, name }; an `end` stop only the first time round, after the turn-round; a stop with `way: [dx, dz]` only on a leg heading that way). `s` = metres along the route. */
     function _hqRouteMarks(pts, cum, L, loop, sigs, busStops) {
         var out = { stops: null, halts: null }, K = _HQ_SIGNAL;
-        var hits = function (px, pz, reach) {
+        var hits = function (px, pz, reach, way) {
             var r = [];
             for (var i = 0; i + 1 < pts.length; i++) {
                 var ax = pts[i][0], az = pts[i][1], bx = pts[i + 1][0], bz = pts[i + 1][1], sl = cum[i + 1] - cum[i]; if (sl < 1e-6) continue;
@@ -87507,6 +88143,7 @@ const ThreeRenderer = (function () {
                 if (Math.hypot(ax + (bx - ax) * t - px, az + (bz - az) * t - pz) > reach) continue;
                 var s = cum[i] + t * sl;
                 if (r.some(function (e) { var d = Math.abs(e - s); return d < 1 || (loop && Math.abs(d - L) < 1); })) continue;
+                if (way && ((bx - ax) * way[0] + (bz - az) * way[1]) / sl < 0.5) continue;   // THE BUS LINES (2026-11-30): a stop that serves one heading only
                 r.push(s);
             }
             return r;
@@ -87514,12 +88151,30 @@ const ThreeRenderer = (function () {
         var axisAt = function (s) { var i = 0; while (i + 2 < cum.length && cum[i + 1] <= s) i++; return Math.abs(pts[i + 1][0] - pts[i][0]) > Math.abs(pts[i + 1][1] - pts[i][1]) ? 'ew' : 'ns'; };
         if (sigs && sigs.length) {
             var st = [];
-            sigs.forEach(function (sg) { hits(sg.x, sg.z, 2).forEach(function (sc) { var s = sc - (sg.back != null ? sg.back : K.stopBack); if (s < 0) { if (!loop) return; s += L; } st.push({ s: s, sig: sg, axis: axisAt(s) }); }); });
+            sigs.forEach(function (sg) {
+                if (!sg.reach) { hits(sg.x, sg.z, 2).forEach(function (sc) { var s = sc - (sg.back != null ? (Array.isArray(sg.back) ? sg.back[0] : sg.back) : K.stopBack); if (s < 0) { if (!loop) return; s += L; } st.push({ s: s, sig: sg, axis: axisAt(s) }); }); return; }
+                /* a wide junction: a leg is its own when it runs past the middle within `reach` (north-south legs across x, east-west legs across z) */
+                var mine = [];
+                for (var i = 0; i + 1 < pts.length; i++) {
+                    var ax = pts[i][0], az = pts[i][1], bx = pts[i + 1][0], bz = pts[i + 1][1], sl = cum[i + 1] - cum[i]; if (sl < 1e-6) continue;
+                    var t = ((sg.x - ax) * (bx - ax) + (sg.z - az) * (bz - az)) / (sl * sl); if (t < -1e-4 || t > 1 + 1e-4) continue;
+                    t = Math.max(0, Math.min(1, t));
+                    var ns = Math.abs(bz - az) >= Math.abs(bx - ax);
+                    if (Math.hypot(ax + (bx - ax) * t - sg.x, az + (bz - az) * t - sg.z) > sg.reach[ns ? 0 : 1]) continue;
+                    var bk = Array.isArray(sg.back) ? sg.back[ns ? 0 : 1] : (sg.back != null ? sg.back : K.stopBack), s = cum[i] + t * sl - bk;
+                    if (s < 0) { if (!loop) continue; s += L; }
+                    mine.push(s);
+                }
+                mine.sort(function (a, b) { return a - b; });
+                var keep = []; mine.forEach(function (s) { if (!keep.length || s - keep[keep.length - 1] > 30) keep.push(s); });
+                if (loop && keep.length > 1 && (keep[0] + L - keep[keep.length - 1]) <= 30) keep.shift();   // (round the loop's joint: the later one is the first met)
+                keep.forEach(function (s) { st.push({ s: s, sig: sg, axis: axisAt(s) }); });
+            });
             if (st.length) out.stops = st;
         }
         if (busStops && busStops.length) {
             var hl = [];
-            busStops.forEach(function (bs) { var hs = hits(bs.x, bs.z, 3).sort(function (a, b) { return a - b; }); if (bs.end) hs = hs.slice(0, 1); hs.forEach(function (s) { hl.push({ s: s, name: bs.name }); }); });
+            busStops.forEach(function (bs) { var hs = hits(bs.x, bs.z, 3, (bs.way && bs.way.length === 2) ? bs.way : null).sort(function (a, b) { return a - b; }); if (bs.end) hs = hs.slice(0, 1); hs.forEach(function (s) { hl.push({ s: s, name: bs.name }); }); });
             if (hl.length) out.halts = hl;
         }
         return out;
@@ -87547,6 +88202,8 @@ const ThreeRenderer = (function () {
                     if (kind === 'citybus') { try { _hqCityBusMarks(g, U); } catch (e) {} }   // THE CITY MARKS: Bus Line 1 wears the city's shield
                     g._ew_hqCar = kind; g._ew_bunOut = true; G.add(g);   // THE MOVERS OUT: a car drives; the shell's recording stays still
                     cars.push({ g: g, route: ri, pts: pts, cum: cum, L: L, loop: !!rt.loop, s: ((c + rng() * 0.6) / n) * L, v: (rt.speed || 7) * (0.9 + rng() * 0.2), v0: (rt.speed || 7), lane: rt.lane || 0, narrow: rt.narrow || null, deck: !!rt.deck, len: len, hitT: 0, stops: marks.stops, halts: marks.halts, lastHalt: -1, dwell: 0 });
+                    /* THE BUS RIDE (2026-11-30): a bus that has stops is boarded at them (H.buses: a list kept here, read by the prompt) */
+                    if (kind === 'citybus' && marks.halts) { var cb = cars[cars.length - 1]; cb.bus = true; cb.id = 'bus:' + ri + ':' + c; cb.line = rt.line | 0; cb.label = rt.line ? 'BUS LINE ' + (rt.line | 0) : 'THE CITY BUS'; cb.held = 0; (H.buses = H.buses || []).push(cb); }
                 }
             });
         } finally { _hzKitTs = prevTs; }
@@ -87634,6 +88291,9 @@ const ThreeRenderer = (function () {
     function _hqTickTraffic(dt) {
         var H = _hq, cars = H && H.traffic; if (!cars || !cars.length || H.paused) return;
         var U = _hqUnits(), info = H.terrain, pl = H.player, R = H.ride;
+        /* THE BUS RIDE: a rider aboard a bus is no walker in the road (no bus waits for him, no car throws him); on foot beside a bus at its stop he holds it */
+        var busV = (H.vehicle && H.vehicle.on && H.vehicle.kind === 'bus') ? H.vehicle : null, walker = busV ? null : pl;
+        if (busV) pl = null;
         if (dt > 0.1) dt = 0.1;
         H.trafficTime = (H.trafficTime || 0) + dt;
         for (var i = 0; i < cars.length; i++) {
@@ -87671,14 +88331,16 @@ const ThreeRenderer = (function () {
             }
             /* THE BUS LINE: a bus pulls up at each of its stops and waits there */
             if (car.halts) {
-                if (car.dwell > 0) { car.dwell -= dt; adv = 0; car.vNow = 0; hold = 0; }
+                if (car.dwell > 0) { car.dwell -= dt; adv = 0; car.vNow = 0; hold = 0;
+                    /* THE BUS RIDE: the doors stay open for somebody walking up (at most `holdS` s over the wait) */
+                    if (car.bus && walker && car.dwell < 1.5 && car.held < _HQ_BUS.holdS && !(H.vehicle && H.vehicle.on) && Math.abs((car.y || 0) - walker.y) < 1.8 && Math.hypot(walker.x - car.x, walker.z - car.z) < _HQ_BUS.holdNear) { car.held += 1.5 - car.dwell; car.dwell = 1.5; } }
                 else for (var hq = 0; hq < car.halts.length; hq++) {
                     if (hq === car.lastHalt) continue;
                     var dH = car.halts[hq].s - car.s; if (car.loop) { if (dH < -car.L / 2) dH += car.L; else if (dH > car.L / 2) dH -= car.L; }
                     if (dH < -0.5 || dH > 16) continue;
                     var roomH = Math.max(0, dH); if (car.vNow > roomH * 1.4 + 0.3) car.vNow = roomH * 1.4 + 0.3;
                     adv = Math.min(adv, car.vNow * dt, roomH);
-                    if (dH - adv < 0.3) { car.dwell = _HQ_SIGNAL.busWait; car.lastHalt = hq; }
+                    if (dH - adv < 0.3) { car.dwell = _HQ_SIGNAL.busWait; car.lastHalt = hq; car.held = 0; if (busV && busV.car === car) _hqSeaEmit({ kind: 'busstop', name: car.halts[hq].name, line: car.line }); }
                     break;
                 }
             }
@@ -87719,6 +88381,102 @@ const ThreeRenderer = (function () {
                 _hqRideEmit({ kind: 'carhit', kindOf: car.g._ew_hqCar, v: car.v });
             }
         }
+        if (busV) _hqBusSeat(busV);   // THE BUS RIDE: the rider moves with his bus in the frame it moves
+    }
+    /* ── THE BUS RIDE (2026-11-30, mondo: "the bus in disaster city has an actual interior, so it's door should be able to hop on and i
+       should be able to ride it. If there are bus stops in the city then make an actual bus route that the busses take") ──
+       A `citybus` on a `bus` route (H.buses, kept by _hqBuildTraffic) is BOARDED where it stands still: at one of its stops (it waits
+       `busWait` s, and up to `holdS` s more for somebody within `holdNear` m walking up) or at a red light. The prompt is the helm's own
+       (`kind: 'vehicle'`, verb BOARD) and shows on the bus's DOOR side (its right, the kerb's), sub line = the stop it stands at or the
+       next one. Aboard, the rider is `H.vehicle` of kind 'bus' (so every rule that asks "aboard?" already holds: no walk, no board, no
+       door gun, no climb): he STANDS inside, by the front door (`spot` = metres ahead of the bus's middle, to its right, over the road:
+       MEASURED off the file, floor 0.71 m up, the aisle z -0.87..0.22, doors on -Z at x -3.78 and +2.21, nose at -X), drawn (the bus has
+       an inside), carried by `_hqBusSeat` in the frame the bus moves; the eye sits `camDist` m behind him INSIDE the bus and turns with
+       it. The bus drives its line as ever (lights, queues, every stop); each stop's name is called (onSea `busstop`). E gets off at any
+       time: onto the pavement by the front door, else the road by a door, else the other side (the first spot that is ground at the
+       bus's level and clear of every blocker). Viewer-local like every vehicle: nothing on `state`, nothing relayed (RULE #2). No
+       whole-room read anywhere (RULE #1e): the prompt loops H.buses (3 or 4 rows). */
+    var _HQ_BUS = { slow: 0.6, reach: 2.4, hw: 1.3, holdS: 16, holdNear: 10, spot: [2.9, 0.3, 0.71], camDist: 2.6, camPitch: -0.1, doors: [3.78, -2.21], out: [3.0, 1.15] };
+    function _hqBusFind(id) { var B = (_hq && _hq.buses) || []; for (var i = 0; i < B.length; i++) if (B[i].id === id) return B[i]; return null; }
+    /* the stop a bus stands at (waiting there), else the next one on its line */
+    function _hqBusStopOf(car) {
+        if (!car || !car.halts || !car.halts.length) return { name: '', at: false };
+        if (car.dwell > 0 && car.lastHalt >= 0 && car.halts[car.lastHalt]) return { name: car.halts[car.lastHalt].name, at: true };
+        var best = null, bd = Infinity;
+        for (var i = 0; i < car.halts.length; i++) { var d = car.halts[i].s - car.s; if (car.loop) d = ((d % car.L) + car.L) % car.L; else if (d < 0) continue; if (i === car.lastHalt && d < 2) continue; if (d < bd) { bd = d; best = car.halts[i]; } }
+        return { name: best ? best.name : '', at: false };
+    }
+    /* the prompt's bus: the nearest one standing still whose door side the walker is at */
+    function _hqBusTarget(pl) {
+        var B = _hq.buses, K = _HQ_BUS, best = null, bd = 1e9; if (!B || !B.length) return null;
+        for (var i = 0; i < B.length; i++) {
+            var c = B[i]; if (c.x == null || (c.vNow || 0) > K.slow || Math.abs((c.y || 0) - pl.y) > 1.6) continue;
+            var rx = pl.x - c.x, rz = pl.z - c.z, al = rx * c.dx + rz * c.dz, ac = -rx * c.dz + rz * c.dx;   // ahead of its middle, to its right
+            if (Math.abs(al) > c.len / 2 + 0.6 || ac < K.hw - 0.5 || ac > K.hw + K.reach) continue;
+            if (ac < bd) { bd = ac; best = c; }
+        }
+        if (!best) return null;
+        var st = _hqBusStopOf(best);
+        return { d: Math.max(0, bd - K.hw), t: { kind: 'vehicle', id: best.id, label: best.label, sub: st.name ? (st.at ? st.name : 'NEXT STOP · ' + st.name) : '', verb: 'BOARD', vehicle: 'bus' } };
+    }
+    function _hqBusSeat(V) {
+        var H = _hq, pl = H && H.player, car = V && V.car, K = _HQ_BUS; if (!pl || !car || car.x == null) return;
+        var U = _hqUnits(), yaw = Math.atan2(car.dx, car.dz), dl = yaw - V.yaw;
+        while (dl > Math.PI) dl -= 2 * Math.PI; while (dl < -Math.PI) dl += 2 * Math.PI;
+        if (dl) { V.yaw = yaw; if (H.cam) H.cam.yaw -= dl; }
+        var slope = (car.g && car.g.rotation.x) ? -Math.tan(car.g.rotation.x) : 0, lift = ((typeof _VEHICLE_KIT !== 'undefined' && _VEHICLE_KIT.citybus) ? _VEHICLE_KIT.citybus.lift : 0) || 0;
+        V.x = car.x; V.z = car.z; V.y = car.y || 0; V.v = car.vNow || 0;
+        pl.x = car.x + car.dx * K.spot[0] - car.dz * K.spot[1]; pl.z = car.z + car.dz * K.spot[0] + car.dx * K.spot[1];
+        pl.y = V.y + K.spot[2] + lift + slope * K.spot[0];
+        pl.visY = pl.y; pl.yaw = pl.targetYaw = yaw; pl.moving = false; pl.running = false; pl.air = false; pl.vy = 0; pl.jumpT = -1; pl.mvx = 0; pl.mvz = 0;
+        pl.velX = car.dx * V.v; pl.velZ = car.dz * V.v; pl.velY = 0;
+        if (pl.entry && pl.entry.group) pl.entry.group.position.set(pl.x * U, pl.visY * U, pl.z * U);
+        H.dirty = true;
+    }
+    function _hqBusBoard(id) {
+        var H = _hq, pl = H && H.player, car = _hqBusFind(id), K = _HQ_BUS; if (!pl || !car || car.x == null) return false;
+        if (H.ride && H.ride.on) _hqRideToggle(false, true);
+        if (H.portal && H.portal.drawn) { try { _hqPortalDraw(false); } catch (e) {} }
+        pl.swim = false; pl.dive = false; pl.air = false; pl.vy = 0; pl.jumpT = -1; pl.mvx = 0; pl.mvz = 0; pl.svx = pl.svy = pl.svz = 0;
+        var yaw = Math.atan2(car.dx, car.dz);
+        H.vehicle = { on: true, kind: 'bus', rec: { id: car.id, kind: 'bus', label: car.label, x: car.x, z: car.z, y: car.y || 0, yaw: yaw }, car: car, x: car.x, z: car.z, y: car.y || 0, yaw: yaw, v: 0, vy: 0, pitch: 0, roll: 0, t: 0, latch: null, thr: 0 };
+        H.cam.distSaved = H.cam.dist; H.cam.dist = K.camDist; H.cam.yaw = Math.PI - yaw;
+        if (H.cam.pitch != null) { H.cam.pitchSaved = H.cam.pitch; H.cam.pitch = K.camPitch; }
+        H.cam.init = false;
+        _hqBusSeat(H.vehicle);
+        var st = _hqBusStopOf(car);
+        _hqSeaEmit({ kind: 'board', vehicle: 'bus', label: car.label, line: car.line, stop: st.at ? st.name : '', next: st.at ? '' : st.name });
+        H.dirty = true;
+        return true;
+    }
+    function _hqBusOff() {
+        var H = _hq, V = H && H.vehicle; if (!V || !V.on || V.kind !== 'bus') return false;
+        var pl = H.player, car = V.car, K = _HQ_BUS, best = null, sea = _hqSea(), RS = _hqSeaRules();
+        var fx = car.dx, fz = car.dz, rx = -car.dz, rz = car.dx, by = V.y;
+        var al = [K.doors[0], K.doors[1], 0.8, K.doors[0] - 1.6, -4.4], spots = [];
+        K.out.forEach(function (o) { al.forEach(function (a) { spots.push([a, K.hw + o]); }); });           // the door side: the pavement, then the road by the doors
+        al.forEach(function (a) { spots.push([a, -(K.hw + K.out[1])]); });                                  // the other side
+        spots.push([car.len / 2 + 1.2, 0], [-(car.len / 2 + 1.2), 0]);                                      // ahead of the nose, behind the tail
+        for (var i = 0; i < spots.length && !best; i++) {
+            var px = car.x + fx * spots[i][0] + rx * spots[i][1], pz = car.z + fz * spots[i][0] + rz * spots[i][1];
+            var fy = _hqSurface(px, pz, by, true); if (fy === null || !isFinite(fy) || Math.abs(fy - by) > 1.0) continue;
+            if (!_hqAirClearOfBlockers(px, pz, fy) || (sea && _hqSeaDepthAt(px, pz) > RS.exitDepth)) continue;
+            best = { x: px, z: pz, y: fy };
+        }
+        if (!best) { var qx = car.x + fx * K.doors[0] + rx * (K.hw + K.out[1]), qz = car.z + fz * K.doors[0] + rz * (K.hw + K.out[1]), qy = _hqSurface(qx, qz, by, true); best = { x: qx, z: qz, y: (qy === null || !isFinite(qy)) ? by : qy }; }
+        V.on = false;
+        H.cam.dist = H.cam.distSaved || 3.6;
+        if (H.cam.pitchSaved != null) { H.cam.pitch = H.cam.pitchSaved; H.cam.pitchSaved = null; }
+        H.cam.yaw = Math.PI - Math.atan2(fx, fz); H.cam.init = false;   // the eye along the street, behind him (not inside the bus he just left)
+        var ox = best.x - car.x, oz = best.z - car.z, oa = ox * fx + oz * fz;
+        pl.x = best.x; pl.z = best.z; pl.y = best.y; pl.visY = pl.y; pl.air = false; pl.vy = 0; pl.velX = pl.velZ = pl.velY = 0;
+        if (Math.hypot(ox - fx * oa, oz - fz * oa) > 0.2) pl.yaw = pl.targetYaw = Math.atan2(ox - fx * oa, oz - fz * oa);   // facing away from the bus
+        if (pl.entry && pl.entry.group) { var U = _hqUnits(); pl.entry.group.visible = true; pl.entry.group.position.set(pl.x * U, pl.y * U, pl.z * U); }
+        H.vehicle = null;
+        H.trafficHitUntil = (H.trafficTime || 0) + 2;   // (stepping down beside it: the bus pulling out does not throw him)
+        _hqSeaEmit({ kind: 'disembark', vehicle: 'bus' });
+        H.dirty = true;
+        return true;
     }
     /* ── THE CIRCUIT ── */
     function _hqBuildRace(room, info, G, TM) {
@@ -92647,6 +93405,33 @@ const ThreeRenderer = (function () {
             if (_hq) _hq.tickers.push(function (dt, now) { glow.scale.setScalar((0.9 + 0.06 * Math.sin(now * 0.0031)) * U); });
             return { g: g, motion: motion, ow: W, oh: H, plateY: 1.7, blockers: [{ x: 0, z: -0.36, r: 0.5 }] };
         },
+        /* THE MANHOLE (2026-11-30, mondo: "The entrance to the sewers needs to be a man hole ... You dont get to the sewers by a random door in a
+           random building"): an OPEN manhole in the ground, the way down into the Sewers from a street. The dark shaft's mouth in its iron
+           ring, the hand rails of the ladder standing out of it, the city's own cover (the pack's DecalManholeCover / the city casting, the
+           same picture as every cover in the road) dragged half off: it slides clear as the walker comes up. Flat: nothing to walk into. */
+        manhole: function (U, ctx) {
+            var g = new THREE.Group(), R = 0.52;
+            var iron = _hqMat(null, 1, 1, { color: 0x2c2e32, shininess: 40 }), rust = _hqMat(null, 1, 1, { color: 0x4a3a30, shininess: 12 });
+            var darkM = _hqBasic(0x030405); darkM.polygonOffset = true; darkM.polygonOffsetFactor = -3; darkM.polygonOffsetUnits = -3;
+            var hole = new THREE.Mesh(new THREE.CircleGeometry(R * U, 28), darkM); hole.rotation.x = -Math.PI / 2; hole.position.y = 0.016 * U; hole.renderOrder = 2; g.add(hole);
+            /* the frame: a low iron collar round the mouth, a worn concrete apron under it */
+            var apronM = _hqBasic(0x30363a, { transparent: true, opacity: 0.4, depthWrite: false }); apronM.polygonOffset = true; apronM.polygonOffsetFactor = -1; apronM.polygonOffsetUnits = -1;
+            var apron = new THREE.Mesh(new THREE.CircleGeometry(1.15 * U, 24), apronM); apron.rotation.x = -Math.PI / 2; apron.position.y = 0.008 * U; apron.renderOrder = 1; g.add(apron);
+            var collar = new THREE.Mesh(new THREE.TorusGeometry((R + 0.05) * U, 0.05 * U, 6, 28), iron); collar.rotation.x = -Math.PI / 2; collar.position.y = 0.02 * U; g.add(collar);
+            /* the ladder's top: two rails out of the shaft's far side, bent over to the ground, the rungs between them */
+            [-0.2, 0.2].forEach(function (x) {
+                var up = _hqBox(0.045, 0.95, 0.045, rust); up.position.set(x * U, 0.475 * U, -(R - 0.1) * U); g.add(up);
+                var over = _hqBox(0.045, 0.045, 0.34, rust); over.position.set(x * U, 0.93 * U, -(R + 0.05) * U); g.add(over);
+                var down = _hqBox(0.045, 0.95, 0.045, rust); down.position.set(x * U, 0.475 * U, -(R + 0.2) * U); g.add(down);
+            });
+            [0.14, 0.44, 0.74].forEach(function (y) { var rung = _hqBox(0.4, 0.035, 0.035, rust); rung.position.set(0, y * U, -(R - 0.1) * U); g.add(rung); });
+            /* the cover, dragged off to the side (it slides clear on the press-in) */
+            var lid = new THREE.Group(), slab = new THREE.Mesh(new THREE.CylinderGeometry((R + 0.04) * U, (R + 0.04) * U, 0.05 * U, 24), iron); slab.position.y = 0.045 * U; lid.add(slab);
+            var face = (typeof _hqManholeDisc === 'function') ? _hqManholeDisc(U, R + 0.04) : null; if (face) { face.position.y = 0.072 * U; lid.add(face); }
+            lid.position.set(0.62 * U, 0, 0.3 * U); lid.rotation.y = 0.5; g.add(lid);
+            var motion = { mode: 'way', ow: 1.2, tick: function (k) { lid.position.set((0.62 + 0.55 * k) * U, 0, (0.3 + 0.12 * k) * U); } };
+            return { g: g, motion: motion, ow: 1.2, oh: 0.9, plateY: 1.7, blockers: [] };
+        },
         /* THE DEEP (2026-09-18): THE WHIRLPOOL — a turning funnel cut into the sea's surface (stacked open rings
            narrowing down 6 m into the dark, the spiral texture spinning), spray on the rim, a light at the bottom;
            the funnel is LIFTED to the surface whatever the pad's height (the pad is the sea floor's) — mouthY is
@@ -97316,6 +98101,7 @@ const ThreeRenderer = (function () {
         var best = null, bestD = 1e9;
         /* THE DEEP (2026-09-18): aboard a vehicle the target IS the vehicle (E disembarks); ashore, a moored one within its boardReach */
         if (_hq.vehicle && _hq.vehicle.on) { var Vr = _hq.vehicle.rec; return (_hq.vehicle.kind === 'car') ? { kind: 'vehicle', id: Vr.id + ':in', label: Vr.label, sub: '', verb: 'GET OUT', aboard: true, vehicle: 'car' }   /* (its own id: the prompt redraws when you get in) */ : { kind: 'vehicle', id: Vr.id + ':in', label: Vr.label, sub: '', verb: 'DISEMBARK', aboard: true, vehicle: _hq.vehicle.kind }; }   /* (':in': the box redraws on boarding, so it hides) */
+        if (_hq.buses) { var bt = _hqBusTarget(pl); if (bt && bt.d < bestD) { bestD = bt.d; best = bt.t; } }   // THE BUS RIDE (2026-11-30): a city bus standing still, from its door side
         (_hq.boats || []).forEach(function (b) {
             var Rb = (_hqSeaRules()[b.kind] || {}), distV = Math.hypot(b.x - pl.x, b.z - pl.z);
             if (b.kind === 'car') {   // THE CAR: how near its SIDE you stand (a bus is 11 m long), not its middle
@@ -97544,6 +98330,12 @@ const ThreeRenderer = (function () {
         if (k === 'escape' || k === 'esc') return 'esc';
         return null;
     }
+    /* THE PARTY CYCLE: no swap at a wheel, on a board, on a ladder, in a seat or in the water (the body under you is the ride's), and one swap per 250 ms */
+    function _hqCycleBusy(H) {
+        if ((H.vehicle && H.vehicle.on) || (H.ride && H.ride.on) || (H.player && (H.player.climb || H.player.sit || H.player.swim))) return true;
+        var now = performance.now(); if (H._cycleAt && now - H._cycleAt < 250) return true;
+        H._cycleAt = now; return false;
+    }
     function _hqBindInput() {
         var H = _hq;
         H.onKeyDown = function (e) {
@@ -97574,18 +98366,33 @@ const ThreeRenderer = (function () {
                 var nowL = performance.now();
                 if (!H._lockTryAt || nowL - H._lockTryAt > 1500) { H._lockTryAt = nowL; _hqTryLock(); }
             }
-            if (k === 'e') { e.preventDefault(); if (e.repeat || performance.now() < _hqInteractHoldUntil) return; _hqInteract(); return; }   // a held E (or the E that just closed a dialogue box, map.js) never talks again
+            /* THE PARTY CYCLE (mondo 11-30: "I want q and e to cycle between party members"): E with something to use in front of
+               you (a person, a door, a seat, a car, the wheel you sit at) still uses it, so every [E] prompt stays true and E still
+               leaves what E opened; E with NOTHING in front of you = the next party member takes the lead. ENTER only ever uses. */
+            if (k === 'e') {
+                e.preventDefault(); if (e.repeat || performance.now() < _hqInteractHoldUntil) return;   // a held E (or the E that just closed a dialogue box, map.js) never talks again
+                if ((e.key || '').toLowerCase() === 'enter') { _hqInteract(); return; }
+                var eT = null; try { eT = _hqFindTarget(); } catch (err) { eT = null; }
+                if (eT) { if (H.opts.onInteract) H.opts.onInteract(eT); return; }
+                if (!_hqCycleBusy(H) && H.opts.onHotkey) H.opts.onHotkey('next');
+                return;
+            }
             if (k === 'v') { e.preventDefault(); _hqToggleView(); return; }
             /* SKATEBOARDING (HQ plan 9.8): B drops the deck / picks it up */
             if (k === 'b') { e.preventDefault(); _hqRideToggle(); return; }
             /* THE DOOR GUN (HQ plan 9.5): F draws / holsters — on the RELEASE of a tap (rev 3: a HOLD of
-               recallMs pulls both doors home instead, `_hqPortalTickHold`); Q holsters a drawn one (else the bell) */
+               recallMs pulls both doors home instead, `_hqPortalTickHold`); Q holsters a drawn one too (then cycles the party, below) */
             if (k === 'f' && H.vehicle && H.vehicle.on && _sbotOf(H.vehicle.rec)) { e.preventDefault(); if (!e.repeat) _sbotToggle(H.vehicle); return; }   // THE SEDAN BOT: F at its wheel = car <-> robot
             if (k === 'f') { e.preventDefault(); if (!e.repeat && H.portal && !H.portal.fAt) { H.portal.fAt = performance.now(); H.portal.fFired = false; } return; }
-            if (k === 'q' && H.portal && H.portal.drawn) { e.preventDefault(); _hqPortalDraw(false); return; }
-            /* THE SELECTOR (rev 4): R flips A ⇄ B, 1 / 2 pick — drawn only (holstered, the keys are nobody's) */
-            /* Q = answer a BELL call from anywhere in the building (HQ plan D2) */
-            if (k === 'q') { e.preventDefault(); if (H.opts.onHotkey) H.opts.onHotkey('q'); return; }
+            /* THE PARTY CYCLE (mondo 11-30, "in story mode q open up a dispatch menu, get rid of that completely"): Q = the PREVIOUS
+               party member takes the lead (E = the next, above). The DISPATCH overlay is no longer on a key; a drawn door gun is
+               holstered first (F also holsters it). */
+            if (k === 'q') {
+                e.preventDefault(); if (e.repeat) return;
+                if (H.portal && H.portal.drawn) _hqPortalDraw(false);
+                if (!_hqCycleBusy(H) && H.opts.onHotkey) H.opts.onHotkey('prev');
+                return;
+            }
             /* DOOR DASH (DOOR_GUN_PLAN §5.1): C on foot, or the forward key tapped twice inside dash.tapMs (C still dives
                in the water and descends at the helm — _hqDashCan refuses there, so the key falls through to them) */
             if (!e.repeat && (k === 'c' || k === 'w' || k === 'up')) {
@@ -101306,6 +102113,8 @@ const ThreeRenderer = (function () {
     /* E on a moored vehicle: aboard. E aboard: off. */
     function _hqBoard(id) {
         var H = _hq; if (!H || !H.player) return false;
+        if (H.vehicle && H.vehicle.on && H.vehicle.kind === 'bus') return _hqBusOff();   // THE BUS RIDE (2026-11-30)
+        if (!(H.vehicle && H.vehicle.on) && id && String(id).indexOf('bus:') === 0) return _hqBusBoard(id);
         if (H.vehicle && H.vehicle.on) { if (H.vehicle.launch || H.vehicle.beam) return false; return (H.vehicle.kind === 'ship' && typeof _ewPlRound === 'function' && _ewPlRound()) ? _hqShipSetDown() : _hqDisembark(); }   // (the flown ship among round worlds sets down on the ball under it, or stays aboard)
         var b = id ? _hqVehicleFind(id) : null; if (!b) return false;
         var pl = H.player;
@@ -101334,6 +102143,7 @@ const ThreeRenderer = (function () {
     }
     function _hqDisembark() {
         var H = _hq, V = H && H.vehicle; if (!V || !V.on) return false;
+        if (V.kind === 'bus') return _hqBusOff();   // THE BUS RIDE (2026-11-30)
         var pl = H.player, sea = _hqSea(), R = _hqSeaRules();
         V.on = false; V.launch = null; V.rec.x = V.x; V.rec.z = V.z; V.rec.y = V.y; V.rec.yaw = V.yaw;
         H.cam.dist = H.cam.distSaved || 3.6;
@@ -101403,6 +102213,7 @@ const ThreeRenderer = (function () {
     function _hqTickVehicle(dt) {
         var H = _hq, V = H.vehicle, pl = H.player, k = H.keys, sea = _hqSea();
         if (!V || !V.on) return;
+        if (V.kind === 'bus') { V.t += dt; if (!H.traffic || !V.car || !V.car.g || !V.car.g.parent) { _hqBusOff(); return; } _hqBusSeat(V); return; }   // THE BUS RIDE (2026-11-30): the bus drives itself; the rider stands in it
         var RS = _hqSeaRules(), R = RS[V.kind] || RS.boat, U = _hqUnits();
         V.t += dt;
         var thr = 0, turn = 0, vert = 0;
@@ -105345,6 +106156,7 @@ const ThreeRenderer = (function () {
                 want = (ch.jumpT >= 0) ? 'jump' : (ch.moving ? (ch.running ? 'run' : 'walk') : 'idle');
                 if (ch.sit) want = (ch.sit.lie && e.actions && e.actions.hqSleep) ? 'hqSleep' : (e.actions && e.actions.hqSit) ? 'hqSit' : 'idle';   // THE PROP PASS 5.2: seated (the library's Sitting_Idle, the skiff's clip)
                 if (H.ride && H.ride.on) { var bph = _hqRideBailPhase(H.ride); want = bph ? (bph === 'fall' ? 'hqFall' : 'hqGetup') : (ch.jumpT >= 0) ? 'jump' : ((e.actions && e.actions.hqRide) ? 'hqRide' : 'idle'); }   // SKATEBOARDING (9.8): the air is the jump clip, everything else on the deck is THE RIDE stance (rev 2: Idle_10, sideways on the deck; rev 7: no push / kick clip at all — the user); a bail = the fall clip then the get-up (rev 3)
+                else if (H.vehicle && H.vehicle.on && H.vehicle.kind === 'bus') want = 'idle';   // THE BUS RIDE (2026-11-30): standing in the bus
                 else if (H.vehicle && H.vehicle.on) want = (H.vehicle.kind === 'sub' || (H.vehicle.kind === 'car' && e.actions && e.actions.hqDrive)) ? 'hqDrive' : 'hqSit';   // THE DEEP (2026-09-18): at the helm — the library's driving loop in the bathyscaphe, the sitting idle in the skiff
                 else if (ch.swim) want = ch.moving ? 'hqSwim' : 'hqSwimIdle';   // THE DEEP: the swimmer — Swim_Fwd_Loop / Swim_Idle_Loop (sprites.js HQ_SWIM_CLIPS)
                 else if (ch.climb) {
@@ -114821,7 +115633,7 @@ const ThreeRenderer = (function () {
            rays, the snow and the bubbles of the part you leave taken down (the new part's sea arms them again below) */
         try { _hqSeaDisarm(H); } catch (e) { console.warn('[HQ stage] the sea look', e); }
         /* the vehicle you steer crosses WITH you: its record leaves the old part's moorings for the new part's */
-        var Vx = (H.vehicle && H.vehicle.on) ? H.vehicle : null;
+        var Vx = (H.vehicle && H.vehicle.on && H.vehicle.kind !== 'bus') ? H.vehicle : null;   // (a bus drives its own line: it is no mooring)
         if (Vx && Q.P.boats) Q.P.boats = Q.P.boats.filter(function (b) { return b !== Vx.rec; });
         /* the new current part: its keys onto the visit's record */
         for (var k2 in Q.P) delete H[k2];
@@ -117537,6 +118349,9 @@ const ThreeRenderer = (function () {
             hqDoors: function () { if (!_hq) return null; var out = _hq.doors.slice(), st = _hq.stage; if (st && st.parts) for (var id in st.parts) { var P = st.parts[id].P; if (P && P.doors) out = out.concat(P.doors); } return out; },   // the door records of the room stood in + the rooms beside it (probes)
             hqInst: function () { return _hqInstStats(_hq); },
             /* THE CITY TRAFFIC (2026-11-13): the lights' colours and every vehicle (a probe reads them: which stand at a red, which bus waits) */
+            /* THE BUS RIDE (2026-11-30): every boardable bus (its line, place, speed, wait, the stop it stands at or its next one); `bus(i, 'board')` puts the walker aboard bus i, `bus(i, 'off')` off, `bus(i, 'stop')` stands it still where it is for 20 s (a probe's picture), `bus(i, 'go')` ends its wait */
+            bus: function (i, act) { var H = _hq; if (!H) return null; var B = H.buses || []; if (i == null) return B.map(function (c) { var st = _hqBusStopOf(c); return { id: c.id, line: c.line, x: Math.round(c.x * 10) / 10, y: Math.round((c.y || 0) * 10) / 10, z: Math.round(c.z * 10) / 10, dx: c.dx, dz: c.dz, v: Math.round((c.vNow || 0) * 10) / 10, dwell: Math.round((c.dwell || 0) * 10) / 10, stop: st.name, at: st.at, stops: (c.halts || []).map(function (h) { return h.name; }) }; });
+                var c = B[i]; if (!c) return null; if (act === 'board') return _hqBusBoard(c.id); if (act === 'off') return _hqBusOff(); if (act === 'stop') { c.dwell = 20; c.vNow = 0; return true; } if (act === 'go') { c.dwell = 0; return true; } return null; },
             traffic: function () { var H = _hq; if (!H) return null; return { signals: (H.signals || []).map(function (g) { return { x: g.x, z: g.z, ns: g.state.ns, ew: g.state.ew }; }), cars: (H.traffic || []).map(function (c) { return { kind: c.g._ew_hqCar, route: c.route, s: Math.round(c.s * 10) / 10, x: Math.round(c.x * 10) / 10, z: Math.round(c.z * 10) / 10, v: Math.round((c.vNow || 0) * 10) / 10, dwell: Math.round((c.dwell || 0) * 10) / 10, drawn: c.g.visible }; }) }; },
             hqText: function () { return _hqTextStats(); },   // R6: the HQ plates on the GPU vs CSS2D
             reflectors: function () { return (_hq && _hq.reflectors || []).map(function (r) { return { kind: r.kind, drawn: r.drawn, gain: r.mats[0] ? r.mats[0].uniforms.uGain.value : null }; }); },   // W4: the mirrored draws
@@ -118803,6 +119618,7 @@ const ThreeRenderer = (function () {
            ('horse' | 'horse_brown' | 'horse_black', else the race's / the id's); mountKeyFor(unit) = that coat */
         mountUnit: function (uid, o) { try { return _mountUnit(uid, o); } catch (e) { return false; } },
         demiAct: function (uid, name, ms) { try { return _demiAct(uid, name, ms); } catch (e) { return false; } },
+        gnAct: function (uid, name, ms) { try { return _gnAct(uid, name, ms); } catch (e) { return false; } },   // ✧⛓ THE GNOSTICS (Sophia, the Archon): a spell's own act for the loose parts
         wingAct: function (uid, name, ms) { try { return _wingAct(uid, name, ms); } catch (e) { return false; } },   // 🪶🌙 THE WING MOVES OF A SPELL
 
         bkInfo: function (uid) { var e = _getUnitEntry(uid), B = e && e._ew_bk; var sp = 0, far = null; if (B && e.group) { var gp = new THREE.Vector3(), v = new THREE.Vector3(); var rb = B.bones.filter(function (b) { return !(b.parent && b.parent.isBone); })[0]; if (rb) rb.getWorldPosition(gp); else e.group.getWorldPosition(gp); B.pieces.forEach(function (i) { v.copy(B.lc[i]).applyMatrix4(B.bones[i].matrixWorld); var dd = Math.hypot(v.x - gp.x, v.z - gp.z); if (dd > sp) { sp = dd; far = B.bones[i].name; } }); } return B ? { spread: +sp.toFixed(1), far: far, pieces: B.pieces.length, act: B.act ? B.act.name : null, pile: !!B.pile, jaw: !!B.jaw, jawAmt: +B.jawAmt.toFixed(2), stiff: !!(B.mesh.geometry.userData.ewBkRigid) } : (e ? { none: true, def: !!(e.modelDef && e.modelDef.breakable) } : null); },   // the probe's read
