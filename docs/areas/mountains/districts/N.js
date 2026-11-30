@@ -376,8 +376,5 @@ function picture(ctx) {
       ARCH.push({ k: 'arch', id: 'np:picture:spires', x: CX, z: CZ, rot: 0, y: -0.6, parts: a.P }); }
     /* THE WORLD TREE, behind the castle */
     feat({ k: 'tree', x: CX + 12, z: CZ - 58, kind: 'world_tree', h: 54, r: 5 });
-    /* THE SAUCERS: [x, z, height, span], each with its ring of lights */
-    [[-70, -150, 74, 24], [-128, -96, 52, 26], [-20, -230, 96, 15], [-96, -210, 70, 12], [-150, -170, 60, 10], [96, -200, 88, 9], [118, -120, 66, 8]].forEach(([x, z, y, span], i) =>
-        { props.push({ key: 'saucer_big', x, z, y, span, face: (i * 67) % 360, floor: false, noBlock: true });
-          props.push({ key: 'saucer_lights', x, z, y: r2(y + span * 0.2), r: r2(span * 0.43), n: span > 14 ? 16 : 10, floor: false }); });
+    /* NO SAUCERS HERE (mondo 11-29: "dont put the UFOs there, that would be for a cutscene, not just a static part of the environment"). A cutscene hangs its own: catalogue `saucer_big` + `saucer_lights`. */
 }
