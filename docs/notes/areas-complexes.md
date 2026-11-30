@@ -16205,3 +16205,23 @@ dies and a current carries you back.
   inside, looking the way you swam. A boat goes home and you arrive swimming. Proof: Volcano (30, 125) -> Katana (9, -184); Katana north -> Volcano.
   It is a room change with the load card, not a seamless walk; the drawn land past Katana's north line is still the map's generic shore.
 - NOT DONE: Babel's canal end and the River Road's water (the plan's optional gate / weir).
+
+## THE EMPIRE'S ISLANDS, ONE ROOM — Katana Island + the Volcano Island (2026-11-30)
+mondo 11-30, on the swim between the two islands (first built as a room change, THE KRAKEN WATER's crossing): "Can we make it a seamless swim? It's
+not as big as disaster city and the beach so it should be fine". His 11-17 rule too: smaller than Disaster City = one room.
+- ONE ROOM `site_prebuilt_bermuda_katana`, 9 x 15 plots (378 x 630 m) at 21,-19 on the world: the Volcano Island is rows 0..5 (columns 1..6),
+  Katana rows 6..14. About 80 m of open water lies between them; no line, no load. `site_prebuilt_bermuda_ow_volcano` is RETIRED
+  (DOOR_HQ.retired -> Katana); its block stays in data.js as THE SOURCE, as the Harbour's does.
+- THE TOOL: `docs/areas/katana/join-volcano.js`, the last step of `node bake-katana.js`. bake-katana.js still designs Katana in its own 9 x 9
+  frame and bake-beach.js still writes the Volcano Island's 6 x 6 block; the join sets both down where they stand on the world:
+  Katana (x, z + 126), the Volcano Island (x - 21, z - 189). One grid of 108 x 180 squares; the Volcano Island's painted sheets are a ground
+  zone (the two islands paint 9 sheets between them). After an edit of either island: its own bake, then `node bake-katana.js`, then
+  `node bake-map.js site_prebuilt_bermuda_katana` and `--put` the picture.
+- WRITTEN IN THE ROOM'S METRES (shift them by hand if a place moves): the boat doors `beach_volcano` (b) and `volcano_frozen` (a, now part
+  `katana`), the island's flags (HQ_ZONE_FLAGS rows), the residents (HQ_NPC_PLACES: the Volcano Island's four place rows joined Katana's;
+  its random list did not).
+- THE BOAT DOOR `katana_volcano` IS GONE (both its ends would stand in one room): a `skiff` is moored at each of its old ends, sailed by hand.
+- THE KRAKEN WATER: one row, all four sides; the `cross` rows are gone (the engine's crossing code stays for two rooms that touch elsewhere).
+- LEARNT: a grid's first row in the joined room is (its own z0 + its shift - the room's z0) / 3.5, not the shift / 3.5 (the first bake stood
+  Katana 36 rows north, on top of the strait).
+- Proof 11-30: from Katana's north water the real Volcano Island stands across the strait; both islands' ground, buildings and props where they were.
