@@ -2,8 +2,7 @@
 # bake-military-pack.py — THE MILITARY VEHICLES PACK (2026-11-30, mondo's upload "Military+Vehicles+-+Blender.zip" / "- FBX.zip", BitSoft).
 # Repo-only dev tooling, never uploaded. Writes each vehicle of the pack's one .blend as one GLB the way the game wants a prop: wheels (or
 # keel) at y 0, centred in plan, THE NOSE AT +Z (glTF), real size in metres as the pack made them, the pack's own pictures untouched,
-# nearest filter, each material's alpha mode set from what its picture really holds. The rotors and the Bradley's turret stay nodes of
-# their own (`rotor_main`, `rotor_tail`, `turret`), each with its pivot on its own axle, so the game can turn them.
+# nearest filter, each material's alpha mode set from what its picture really holds. One mesh a vehicle (rotors and turret joined in).
 #   pip install bpy pillow numpy
 #   python3 -I bake-military-pack.py "<unzipped pack>/Military Vehicles.blend" <out dir> [key,key…] [--noprev]
 #   -> <out>/mil_<name>.glb (+ <out>/prev/<name>.png, <out>/info.json)
@@ -14,7 +13,7 @@ import bpy, sys, os, math, json, struct, io, glob
 from mathutils import Vector, Matrix
 src, out = sys.argv[1], sys.argv[2]
 os.makedirs(out, exist_ok=True); os.makedirs(out + '/prev', exist_ok=True)
-# key, body object, {node name: object} (parts kept as nodes of their own)
+# key, body object, {part: object} (the parts are joined into the body)
 J = [
  ('ah64',  'AH-64', {'rotor_main': 'AH-64 main rotor', 'rotor_tail': 'AH-64 rear rotor'}),
  ('ch53',  'CH-53', {'rotor_main': 'CH-53 main rotor', 'rotor_tail': 'CH-53 rear rotor'}),
@@ -58,20 +57,14 @@ for key, body, parts in J:
     c = Vector(((mn.x + mx.x) / 2, (mn.y + mx.y) / 2, amn.z))
     T = Matrix.Translation(-c)
     for ob in keep: ob.data.transform(T); ob.data.update()
-    # the parts: pivot on their own middle (the axle), children of the body
-    for ob in keep:
-        ob.name = want[ob.name] if ob is not B else 'mil_' + key; ob.data.name = ob.name
-    B.name = 'mil_' + key
-    for ob in keep:
-        if ob is B: continue
-        a, b = bounds([ob]); p = (a + b) / 2
-        if ob.name == 'turret_missiles': continue
-        ob.data.transform(Matrix.Translation(-p)); ob.location = p
-        ob.parent = B
-    tm = bpy.data.objects.get('turret_missiles'); tu = bpy.data.objects.get('turret')
-    if tm and tu:                                                   # the missile box rides the turret
-        tm.data.transform(Matrix.Translation(-tu.location)); bpy.ops.object.select_all(action='DESELECT'); tm.select_set(True); tu.select_set(True)
-        bpy.context.view_layer.objects.active = tu; bpy.ops.object.join(); keep = [o for o in sc.objects]
+    # ONE MESH A VEHICLE: the rotors and the turret are joined into the hull (kept as child nodes they came out of the game's prop
+    # batcher off their axles and the fit measured the scattered pieces: a helicopter half its size, its rotor standing in the next pen)
+    B.name = 'mil_' + key; B.data.name = B.name
+    if len(keep) > 1:
+        bpy.ops.object.select_all(action='DESELECT')
+        for ob in keep: ob.select_set(True)
+        bpy.context.view_layer.objects.active = B; bpy.ops.object.join()
+    keep = [B]
     for ob in keep:
         for s in ob.material_slots:
             m = s.material
@@ -83,7 +76,7 @@ for key, body, parts in J:
     full = Vector((max(v.x for v in allv) - min(v.x for v in allv), max(v.y for v in allv) - min(v.y for v in allv), max(v.z for v in allv)))
     info[key] = {'hull': [round(size.x, 2), round(size.y, 2)], 'x': round(full.x, 2), 'y': round(full.z, 2), 'z': round(full.y, 2),
                  'tris': sum(len(pp.vertices) - 2 for ob in keep for pp in ob.data.polygons), 'mats': sorted({s.material.name for ob in keep for s in ob.material_slots if s.material}),
-                 'nodes': {ob.name: [round(ob.location.x, 3), round(ob.location.z, 3), round(-ob.location.y, 3)] for ob in keep if ob is not B}}
+                 }
     bpy.ops.object.select_all(action='DESELECT')
     for ob in keep: ob.select_set(True)
     bpy.context.view_layer.objects.active = B

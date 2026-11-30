@@ -982,6 +982,9 @@ module.exports = { build: function (api) {
               P('cyl', 0, 99.6, 0, null, DARK, { r: 5.4, h: 0.2, seg: 24 });                                     // the helipad
               P('box', -1.0, 99.8, 0, CS, STN, { size: [0.45, 0.03, 3.4] }); P('box', 1.0, 99.8, 0, CS, STN, { size: [0.45, 0.03, 3.4] }); P('box', 0, 99.8, 0, CS, STN, { size: [2.0, 0.03, 0.45] });
               P('cyl', 0, 99.8, 0, CS, STN, { r: 4.6, ri: 4.25, h: 0.03, seg: 28 });
+              /* THE MILITARY VEHICLES PACK (11-30, mondo: "like if there's a helicopter pad ... in disaster city"): the AH-64 on the pad (data.js `mil_ah64`,
+                 its nose south-east over the Strip). At 13 m of its 18.6 so the hull and the rotor stay over the roof (the pad is 10.8 m across). */
+              props.push({ key: 'mil_ah64', x: r3(gx(info.cx0) + hw), z: r3(gx(info.cy0) + hd), y: 99.83, face: 135, span: 13, noBlock: true, floor: false, tower: 'latefees' });
               P('box', 0, 95.0, 0, null, DARK, { size: [1.5, 3.0, 0.06], ring: { n: 4, r: 6.2, a0: 195, arc: 55 } });   // the scorch: the crown burnt black on its north-west…
               P('box', 0, 82.0, 0, null, DARK, { size: [0.9, 9.6, 0.05], ring: { n: 3, r: 7.08, a0: 200, arc: 40 } });  // …and the soot run down the glass under it
           });

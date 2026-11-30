@@ -2700,3 +2700,28 @@ list ... easy for future threads to use and there arent missing items ... see if
   them) · the Circus's wagons and the Wagon camps on the routes (stew pot, bowls, bottles) · `west_window_light` (light shafts) for a church or
   an attic · the two tonics as the look of a potion / tonic item.
 
+## THE MILITARY VEHICLES PACK (2026-11-30, bake-military-pack.py; mondo's upload for Area 51 + the General)
+mondo 11-30: "add these military vehicles to area 51 and anywhere else they might fit. Like if there's a helicopter pad or news station in
+disaster city, and also for the general's spell." Two zips in R2 `dirtymondo/inbox/` (the same pack as FBX and as one .blend), BitSoft
+(fab.com / itch.io / cgtrader). Licence (readme): personal and commercial use, no resale as an asset, no AI training. Filed at
+`/mnt/project-files/asset-packs/bitsoft-military-vehicles/`.
+- **The tool:** `python3 -I bake-military-pack.py "<pack>/Military Vehicles.blend" <out dir>` (needs `pip install bpy pillow numpy`). The
+  .blend holds every object hidden: the tool unhides, bakes each object's world matrix into its mesh, centres the hull in plan, wheels (keel)
+  at y 0, THE NOSE AT +Z, nearest filter, alpha mode per picture (glass BLEND, the cruiser's masts MASK). Pictures untouched.
+- **ONE MESH A VEHICLE.** The first cut kept the rotors and the Bradley's turret as child nodes (to turn them later): the game's prop
+  build drew them off their axles and measured the scattered pieces (a helicopter at half size, its rotor standing in the next pen). They are
+  joined into the hull. A rotor that turns needs engine work first (a prop's child nodes are not kept in place).
+- **The eight keys** (data.js HQ_CATALOGUE_ALL top, group `Military Vehicles pack`, R2 `Assets/world/packs/bitsoft_military_vehicles/`):
+  `mil_ah64` (AH-64, 18.56 m with the rotor, hull 17.66), `mil_ch53` (CH-53, 38.6 m with the rotor, rotor disc 32.5 m), `mil_f15` (19.52 x
+  12.96), `mil_f22` (18.71 x 13.41), `mil_m3` (Bradley, 6.82 x 3.57), `mil_cg47` (the cruiser, 173 x 16.8 x 51 m, keel at y 0: sink it about
+  10 m in a sea), `mil_tree1` / `mil_tree2` (the pack's two firs, 25 m; catalogue only). The pack's terrain and water slabs are its
+  diorama's ground: not in the game.
+- **FACE:** the nose looks `face` (0 north, 90 east), like every prop whose front is +Z.
+- **Optimized copies:** `node find-unoptimized.js --fix` kept all eight as they are (already small: 0.2 to 1.9 MB); OPTIMIZE_KEPT.json rows.
+- **Where they stand:** Area 51 (areas-complexes.md "AREA 51, THE MILITARY VEHICLES"); the AH-64 on the Late Fees Tower's helipad in
+  Disaster City (`districts/E.js`, at 13 m span so it stays on the 10.8 m pad). NOT placed: the cruiser (it wants open sea 180 m long off
+  the Harbour or the port quay; the coast is held by the Beach threads today), the trees.
+- **The General's air strikes** fly the pack's jets (three-vfx-effects.js `_WPN_MODELS.milF15` / `milF22`, `_finJetMeshy(ts, color, key)`):
+  Decapitation Strike = a pair of F-15s, Air Support (his finisher) = the F-15 that drops and the F-22 that comes down. While a pack jet
+  streams, the old Meshy F-22 (`jet`) flies, as before. Other races' air strikes are unchanged. Notes: spells-vfx.md.
+
