@@ -356,7 +356,9 @@ if (HELD.length) console.log('HELD FOR LATER: ' + HELD.map(h => h.name + ' [' + 
 if (CHECK) {
     const info = vm.runInContext('hqTerrainInfo', D)(ROOM); let bad = 0, n = 0; if (!info) throw new Error('the room is not in data.js yet: bake it first');
     const feet = vm.runInContext('hqTerrainFeet', D);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!open(x, y) || rampOf(x, y) || STAIRSQ.has(x + ',' + y) || SOLIDSQ.has(x + ',' + y)) continue; n++; const f = feet(info, mx(x), mz(y), null); if (Math.abs(f - hOf(x, y)) > 0.05) { if (bad < 20) console.log('  off: ' + x + ',' + y + ' ' + T[y][x] + ' plan ' + hOf(x, y) + ' m, baked ' + r2(f) + ' m'); bad++; } }
+    /* a district's own flight (a field ramp, e.g. the Black Tower's stairs) stands its square off the plan on purpose: skip it like the plan's stairs */
+    const FLIGHTSQ = new Set(); F.forEach(r => { if (r.k !== 'ramp' || /^hyp:stair\d/.test(r.id || '')) return; for (let t = 0; t <= 1.0001; t += 0.05) { const px = r.x0 + (r.x1 - r.x0) * t, pz = r.z0 + (r.z1 - r.z0) * t; FLIGHTSQ.add(Math.floor((px + HX) / C) + ',' + Math.floor((pz + HZ) / C)); } });
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!open(x, y) || rampOf(x, y) || STAIRSQ.has(x + ',' + y) || FLIGHTSQ.has(x + ',' + y) || SOLIDSQ.has(x + ',' + y)) continue; n++; const f = feet(info, mx(x), mz(y), null); if (Math.abs(f - hOf(x, y)) > 0.05) { if (bad < 20) console.log('  off: ' + x + ',' + y + ' ' + T[y][x] + ' plan ' + hOf(x, y) + ' m, baked ' + r2(f) + ' m'); bad++; } }
     console.log('THE HEIGHTS: ' + n + ' open squares, ' + bad + ' off the plan'); process.exit(bad ? 1 : 0);
 }
 if (DRY) process.exit(0);

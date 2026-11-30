@@ -16266,7 +16266,53 @@ protractor, like `vatican_hell`): the Colosseum's plaza by the east beast wagon 
   the ground beside it, so the land is seen from the Overlook; only the outer three squares climb to the cavern wall.
 - `playtest_city.js` views: `"ground": true` stands the camera on the terrain (`y` alone is from room level 0: under the ground here).
 **The red steppe.** `calm_redgrass` (CALM_TERRAIN sheet `calm_redgrass_1.png`, `bake-calm-terrain.py` `bake_redgrass`), the
+
+## HYPERBOLEA, THE DRESSING OF S, G, J — the Red Steppe, the Fallen Giant, the Mushroom Jungle (2026-11-30, the thread "Dress the steppe, the giant and the jungle")
+Each district file has a `THE DRESSING PASS` block after its base dressing. Packs: `mh_*` (camp stores, the Chief's bed and table), `mel_*`
+(the dead's weapons on the Old Battlefield and under the ribs, the camp's cleaver, hammer, axe; the hunters' machete), `wdes_*` (the steppe's
+brush in the plain's scatter, bison skulls, a salt rock), `cnd_*` (offerings, and THE CANDLE PASS run once from J.js over S, G and J with
+only the altar + sigil rules). Drawn pieces (`ctx.look`): skulls on poles with a hide strip (thin, walked past), drying racks (one square,
+an unseen wall), torn standards on the battlefield, the bone frame at the Overlook's corner with a hanging cage, the giant's vertebrae
+(dome + ring + spike, one square each, at the foot of the battlefield's cliff), the Ouroboros ring let into the Serpent Temple's floor.
+- THE SEALED DOOR (the plan: the Nephilim hint, NEVER EXPLAINED): cut into the cavern rock at the back of the Skull Temple's yard, square
+  49, 2 (left of the skull), facing south: a dark stone slab in a bone-white frame, three riveted bronze bands, scratches low on it, no
+  handle, ring, leaf or walker frame (so it is not a door the door rule asks to open), skulls on the lintel, two braziers, candles and
+  bowls at its foot on an unseen 2.2 m wall. NOT inside the skull: past the altar the skull mesh's palate comes down to ~2 m and a door
+  there is never seen (probed 11-30). No sign, no line, nobody explains it.
+- The Old Battlefield + the Rib Cage carry a `ritual_circle` each (the necromancers who raised the dead, plan quest step "Under the
+  Fallen Giant"), seven candles on each by the candle pass. The fight grounds get only things you walk over.
+- Engine facts learned: a prop on a square with an unseen `solid` wall stands ON the wall's top unless `floor: true`; an arch `look`
+  whose point is on a square's edge reads its foot off the rock behind (name the foot: `look(..., y)`); `t_pillar` works as a temple's
+  column. find-softlocks: slots 4 (the base's), find-doors: 12 walk-ins, 0 closed, `--check` 0 off.
 climate `steppe` in ZONE_FLORA, the tuft colour in three-renderer.js. The room's look is its own (amber, in the room row).
+
+## HYPERBOLEA, THE WICKED CITY + THE SKULL CRAG DRESSED (2026-11-30, the thread "Dress the Wicked City and the Skull Crag", plan thread split)
+Files: `docs/areas/hyperbolea/districts/C.js` + `R.js` (was K.js) only (then `node bake-hyperbolea.js`, `bake-map.js` for the room). The tool and the plan untouched.
+- **THE BLACK TOWER HAS THREE FLOORS.** The building is one row deeper (x 56..58, y 37..40, door south onto (57, 41)); the texbuilding row
+  is `storeys: 7, h: 24.5`, so its unseen walls and its lining stand the whole height. FLOOR 0 (+0) THE SERVANTS' HALL (a table with the
+  stew pot, a bed, the stove, the stores) · FLOOR 1 (+7) THE PACT-BOUND (a ritual circle in candles, the lectern facing it, the cauldron
+  and a brazier) · FLOOR 2 (+14, 10.5 m to the ceiling) THE SORCERER (his throne on the north wall, the floating orb over a ritual circle,
+  two bookcases, the crystal ball on a table, candelabras, a lectern, a bird cage). How it stands (Camelot Castle's rules, read
+  "CAMELOT CASTLE, ONE STACKED BUILDING"): each upper floor is `bridge` slabs (`absY`, `plain`, cobblestone tinted dark, overlapping 0.5 m);
+  each flight is a field `ramp` (`absY`, `stairs`, 45 degrees, two squares): flight 1 up x 58 rows 39..38 (floor 0 -> 1, arriving 0.4 m
+  into row 37), flight 2 down x 56 rows 38..39 (floor 1 -> 2, leaving 0.5 m under floor 1's slab, arriving 0.4 m into (56, 40)). Under
+  flight 2 the field is solid stone (the stair's core) on floor 0. Each hole has an iron rail drawn in the tower's look and an unseen
+  `wall` row with `absY`, `y0` = that floor (it hangs: the floor below walks under it). Checked: the walker's rule from the court reaches
+  every square of all three floors; `bake-hyperbolea.js --check` reads only the four flight squares off the plan (they are the flights).
+  Outside: corner buttresses, bone spikes on the floor bands, violet slits for both upper floors, two violet banners down the front.
+- **THE SKULL CRAG:** two more gibbets either side of the cages' path (a cage hangs over the path from each; a vulture, crows), a bone
+  trader's hide tent, trophy rack and fire ring at the Crag's Foot, skulls on spears and four violet banners up the Crag Stair (on the
+  ledges' edges, never a landing's way), five HARPY NESTS on the ledges (sticks and a fur lining drawn in code, eggs, skulls round them).
+  The court: the hooded pair flank the door, braziers, the demon pair moved to the court's north edge; THE COURT'S BOARD (x 48..55,
+  y 38..45) holds no blocker now.
+- **THE WICKED CITY:** banners on the Brass Gate's towers; a farrier (forge, anvil), a hay cart, baskets and rope in the caravan yard;
+  three PENNANT LINES 6.3 m over the Bazaar (its middle x 25..32, y 24..31 holds nothing); THE TAVERN'S BAR (western pack: the hutch of
+  bottles, two tables as the counter, bottles, bowls, chairs, a stove); scales and coins in the Counting House; THE MASTER'S BOX on the
+  Pit's north stands (a chair under a red canopy) beside a soothsayer's tent; a gong at the Pit's edge, blood on the sand, and the Pit's two
+  torches moved off the sand to the stands' ends (THE PIT'S BOARD x 26..33, y 36..43 holds no blocker); weapon racks, an iron maiden and
+  arms in the Beast Cages (the shaft's corner kept clear); THE THIEVES' GUILD HOUSE, a new walk-in (x 22..23, y 37..39, door south on
+  Thieves' Row: ledger, coin, a weapon rack); a gambling table, a well, a washing line, crows on the parapets, a ladder to a roof.
+- find-doors: 13 walk-ins, 0 closed. find-softlocks: 0 traps, 0 crevices (the four SLOTs it lists were there before this pass).
 
 ## HYPERBOLEA, THE RESIDENTS + THE QUEST (2026-11-30, thread "Populate Hyperbolea and write its quest"; the plan doc's "Who lives there" table, approved)
 **Who stands where** = data.js `HQ_NPC_PLACES.site_prebuilt_hollow_earth_ug_hyperbolea` (47 people; `hqPlacesExpand.report` 0 misses). By district:
