@@ -16266,6 +16266,24 @@ protractor, like `vatican_hell`): the Colosseum's plaza by the east beast wagon 
   the ground beside it, so the land is seen from the Overlook; only the outer three squares climb to the cavern wall.
 - `playtest_city.js` views: `"ground": true` stands the camera on the terrain (`y` alone is from room level 0: under the ground here).
 **The red steppe.** `calm_redgrass` (CALM_TERRAIN sheet `calm_redgrass_1.png`, `bake-calm-terrain.py` `bake_redgrass`), the
+
+## HYPERBOLEA, THE DRESSING OF S, G, J — the Red Steppe, the Fallen Giant, the Mushroom Jungle (2026-11-30, the thread "Dress the steppe, the giant and the jungle")
+Each district file has a `THE DRESSING PASS` block after its base dressing. Packs: `mh_*` (camp stores, the Chief's bed and table), `mel_*`
+(the dead's weapons on the Old Battlefield and under the ribs, the camp's cleaver, hammer, axe; the hunters' machete), `wdes_*` (the steppe's
+brush in the plain's scatter, bison skulls, a salt rock), `cnd_*` (offerings, and THE CANDLE PASS run once from J.js over S, G and J with
+only the altar + sigil rules). Drawn pieces (`ctx.look`): skulls on poles with a hide strip (thin, walked past), drying racks (one square,
+an unseen wall), torn standards on the battlefield, the bone frame at the Overlook's corner with a hanging cage, the giant's vertebrae
+(dome + ring + spike, one square each, at the foot of the battlefield's cliff), the Ouroboros ring let into the Serpent Temple's floor.
+- THE SEALED DOOR (the plan: the Nephilim hint, NEVER EXPLAINED): cut into the cavern rock at the back of the Skull Temple's yard, square
+  49, 2 (left of the skull), facing south: a dark stone slab in a bone-white frame, three riveted bronze bands, scratches low on it, no
+  handle, ring, leaf or walker frame (so it is not a door the door rule asks to open), skulls on the lintel, two braziers, candles and
+  bowls at its foot on an unseen 2.2 m wall. NOT inside the skull: past the altar the skull mesh's palate comes down to ~2 m and a door
+  there is never seen (probed 11-30). No sign, no line, nobody explains it.
+- The Old Battlefield + the Rib Cage carry a `ritual_circle` each (the necromancers who raised the dead, plan quest step "Under the
+  Fallen Giant"), seven candles on each by the candle pass. The fight grounds get only things you walk over.
+- Engine facts learned: a prop on a square with an unseen `solid` wall stands ON the wall's top unless `floor: true`; an arch `look`
+  whose point is on a square's edge reads its foot off the rock behind (name the foot: `look(..., y)`); `t_pillar` works as a temple's
+  column. find-softlocks: slots 4 (the base's), find-doors: 12 walk-ins, 0 closed, `--check` 0 off.
 climate `steppe` in ZONE_FLORA, the tuft colour in three-renderer.js. The room's look is its own (amber, in the room row).
 
 ## HYPERBOLEA, THE WICKED CITY + THE SKULL CRAG DRESSED (2026-11-30, the thread "Dress the Wicked City and the Skull Crag", plan thread split)
