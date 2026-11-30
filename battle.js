@@ -15994,6 +15994,117 @@
             if (!unit || unit.race !== 'abomination') return;
             if (unit._abMouths) delete unit._abMouths;
         }
+        /* ═══ THE HEADS (2026-11-30, THE HYDRA; mondo picked the Pit Hydra, the kit is a first pass, his to change) ═══ A many-headed
+           boss. Host-side; every number is a plain field on the unit the guest has from the state sync (RULE #2):
+             unit._hyHeads  = [{ hp, max, s }]  the heads it has (s = the stump 0..2 it grows from), up to HY_HEADS_MAX
+             unit._hyStumps = [{ s, seared }]  the stumps of cut heads: an open one grows two heads, a seared one never does
+             unit._hyActs   = the head turns it has had this round, unit._hyActive = the head acting now (an index in _hyHeads)
+           THE TURNS: one activation a round for every head it has (at least one). The first is the body's own (it walks); every
+           next one is a HEAD TURN, 1 AP and no walking (unitMoveBlockKey 'headturn'), and it goes after the next unit still to act
+           (maybeAdvanceTurn, _hyNextHead), so the heads take turns between the other side's units.
+           THE CUT: a PHYSICAL blow on it also cuts into its most hurt head (applyDamageToUnit, _hyOnHit; the body takes the blow as
+           usual). A head at 0 is cut off and leaves a stump. Magic hits the body and cuts nothing.
+           THE FIRE: a fire hit (any kind, a burn's own tick too) sears every open stump; a head cut while it is Burning leaves a
+           seared stump. When the body's turn starts (_hyTurnStart) every open stump grows TWO heads, unless it is Burning then,
+           which sears them. Water puts the Burn out (the game's own rule), so water on it saves the stumps.
+           THE DEATH: its HP at 0 as any unit, or no head left and every stump seared.
+           The renderer reads the same fields (three-renderer.js THE HYDRA). Notes: docs/notes/champions-combat.md "THE HYDRA". */
+        const HY_HEADS_START = 3, HY_HEADS_MAX = 7, HY_HEAD_HP = 0.15;
+        function _hyInit(u) {
+            if (!u || u.race !== 'hydra') return null;
+            if (!Array.isArray(u._hyHeads)) {
+                const m = Math.max(1, Math.round((u.maxHp || 1000) * HY_HEAD_HP));
+                u._hyHeads = []; for (let i = 0; i < HY_HEADS_START; i++) u._hyHeads.push({ hp: m, max: m, s: i });
+                u._hyStumps = []; u._hyActs = 0; u._hyActive = 0;
+            }
+            return u._hyHeads;
+        }
+        function _hyHeadCount(u) { const h = _hyInit(u); return h ? h.length : 0; }
+        function _hyFx(kind, u) {
+            try {
+                if (!u || state.phase !== 'battle' || _skipVisuals()) return;
+                const V = window.ThreeVFXEffects, id = { cut: 'hyCut', grow: 'hyGrow', sear: 'hySear' }[kind];
+                if (V && V.hasMapping && V.hasMapping(id, 'impact')) V.fire('impact', id, { tx: u.x, ty: u.y, casterId: u.id });
+            } catch (e) {}
+        }
+        function _hySear(u, why) {
+            const open = (u._hyStumps || []).filter(s => !s.seared);
+            if (!open.length) return 0;
+            open.forEach(s => { s.seared = true; });
+            addLog(`🔥 ${_ctName(u)}: ${open.length === 1 ? 'the stump is' : open.length + ' stumps are'} seared shut${why ? ' ' + why : ''}. ${open.length === 1 ? 'It' : 'They'} will not grow back.`);
+            _crFloat(u, `🔥 SEARED ×${open.length}`, 'debuff'); _hyFx('sear', u);
+            return open.length;
+        }
+        /* applyDamageToUnit, before the HP comes off: the cut and the fire (returns the damage that lands) */
+        function _hyOnHit(target, dmg, src, damageType, el, opts) {
+            const H = _hyInit(target);
+            if (!H || !(dmg > 0) || (opts && opts._linkEcho)) return dmg;
+            if (el === 'fire') _hySear(target, 'by the fire');
+            if (damageType === 'physical' && H.length && !(src && src.id === target.id)) {
+                let k = 0; for (let i = 1; i < H.length; i++) if (H[i].hp < H[k].hp) k = i;
+                const h = H[k]; h.hp -= dmg;
+                if (h.hp <= 0) {
+                    H.splice(k, 1);
+                    const burning = unitHasStatus(target, 'burn');
+                    target._hyStumps = target._hyStumps || []; target._hyStumps.push({ s: h.s, seared: burning });
+                    if (target._hyActive >= H.length) target._hyActive = 0;
+                    addLog(`🗡 ${src ? _ctName(src) + ' cuts' : 'A blow cuts'} off one of ${_ctName(target)}'s heads! ${H.length} left.${burning ? ' The stump burns shut.' : ' The stump bleeds and twitches: burn it, or two grow back.'}`);
+                    _crFloat(target, `🗡 HEAD CUT (${H.length})`, 'debuff'); _hyFx('cut', target);
+                }
+            }
+            if (!H.length && !(target._hyStumps || []).some(s => !s.seared) && target.hp > 0) {
+                addLog(`🐍 ${_ctName(target)} has no heads left and every stump is seared. It falls.`);
+                return Math.max(dmg, target.hp);
+            }
+            if (typeof markDirty === 'function') markDirty('hud', 'selectedUnit');
+            return dmg;
+        }
+        /* the blitz loop, a turn that starts: the body's turn (its first this round) grows the stumps back, or sears them */
+        function _hyTurnStart(u) {
+            if (!_nrAlive(u) || !_hyInit(u)) return;
+            if ((u._hyActs | 0) > 0) return;
+            u._hyHeadTurn = false; u._hyActive = 0;
+            const open = (u._hyStumps || []).filter(s => !s.seared);
+            if (!open.length) return;
+            if (unitHasStatus(u, 'burn')) { _hySear(u, 'in its own flames'); return; }
+            const H = u._hyHeads, m = Math.max(1, Math.round((u.maxHp || 1000) * HY_HEAD_HP));
+            let grew = 0;
+            for (const s of open) {
+                for (let j = 0; j < 2 && H.length < HY_HEADS_MAX; j++) { H.push({ hp: m, max: m, s: s.s }); grew++; }
+                u._hyStumps.splice(u._hyStumps.indexOf(s), 1);
+            }
+            if (grew) {
+                addLog(`🐍 ${_ctName(u)}: ${grew} head${grew === 1 ? '' : 's'} grow${grew === 1 ? 's' : ''} out of the stump${open.length === 1 ? '' : 's'}! ${H.length} heads.`);
+                _crFloat(u, `🐍 +${grew} HEAD${grew === 1 ? '' : 'S'} (${H.length})`, 'buff'); _hyFx('grow', u);
+            }
+            if (typeof markDirty === 'function') markDirty('hud', 'selectedUnit');
+        }
+        /* maybeAdvanceTurn, the moment a turn is over: the next head takes a turn after the next unit still to act */
+        function _hyNextHead(u) {
+            if (!_nrAlive(u) || !_hyInit(u)) return;
+            if (typeof _isSimulMode === 'function' && _isSimulMode()) return;
+            u._hyActs = (u._hyActs | 0) + 1;
+            const n = Math.max(1, u._hyHeads.length);
+            if (u._hyActs >= n) { u._hyHeadTurn = false; return; }
+            u._hyActive = u._hyActs % n; u._hyHeadTurn = true;
+            u.ap = 1; u.moved = false; u.acted = false; u.movesThisTurn = 0; u._spellsUsedThisTurn = null;
+            u._aiFailedSpells = null; u._aiFailedCombos = null; u._aiSkipAttack = false; u._aiLoopCount = 0;
+            delete u._turnRound;
+            const ids = Array.isArray(state._blitzTurnOrderIds) ? state._blitzTurnOrderIds.slice() : null;
+            if (ids) {
+                const i = ids.indexOf(u.id); if (i >= 0) ids.splice(i, 1);
+                let at = ids.length;
+                for (let j = 0; j < ids.length; j++) {
+                    const o = state.units.find(x => x.id === ids[j]);
+                    if (o && !o.dead && !o._dying && !unitFinished(o) && !o._skippedTurn) { at = j + 1; break; }
+                }
+                ids.splice(at, 0, u.id);
+                state._blitzTurnOrderIds = ids;
+                if (typeof window._rebuildBlitzTurnOrderFromIds === 'function') window._rebuildBlitzTurnOrderFromIds();
+            }
+            addLog(`🐍 ${_ctName(u)}: head ${u._hyActs + 1} of ${n} will strike.`);
+        }
+        window._hyDebug = { init: _hyInit, turnStart: _hyTurnStart, nextHead: _hyNextHead, hit: (u, d, opts) => applyDamageToUnit(u, d, 'probe', opts || {}) };   // 🐍 the probe's handles (playtest_hydra.js)
         /* Unfold's hits: `hits` long, round robin over the victims (each once before any twice) */
         function _abUnfoldList(enemies, hits) {
             const out = [], list = (enemies || []).filter(Boolean);
@@ -46569,6 +46680,7 @@
             }
 
             if (target.race === 'abomination' && finalDamage > 0) finalDamage = _abShed(target, finalDamage, sourceUnit, damageType, opts);   // 🫀 THE ABOMINATION: a big hit takes a limb instead
+            if (target.race === 'hydra' && finalDamage > 0) finalDamage = _hyOnHit(target, finalDamage, sourceUnit, damageType, _affEl, opts);   // 🐍 THE HYDRA: a blade cuts a head, fire sears the stumps
             /* Indomitable Will (homosapien capstone): the first blow that
                would kill leaves the unit at 1 HP and consumes the status.
                HP + statuses ride state-sync, so guests see the survival. */
@@ -53357,6 +53469,7 @@
            a one-word colorText ('rooted', 'charmed', 'stunned'), else the label ('Frozen', 'Stoneform'). */
         function unitMoveBlockKey(unit) {
             if (_unitIsBodiless(unit)) return 'bodiless';
+            if (unit && unit._hyHeadTurn && unit.race === 'hydra') return 'headturn';   // 🐍 THE HYDRA: a head's turn strikes, the body stays put
             if (!unit || !unit.status) return null;
             return getActiveStatusKeys(unit).find(k => STATUS_DEFS[k]?.blockMove) || null;
         }
@@ -54537,6 +54650,7 @@
             u._aiSkipAttack = false;
             u._aiLoopCount = 0;
             u._encoreThisRound = false;
+            u._hyActs = 0; u._hyHeadTurn = false;   // 🐍 THE HYDRA
             u._skippedTurn = false;
         }
 
@@ -68832,6 +68946,7 @@
                     if (_ctlUnit && !_ctlUnit.dead) _staggerSpendActivation(_ctlUnit);
                     if (_ctlUnit) _ctlUnit._turnRound = state.round;   // ONE ROUND = ONE TURN: its turn this round is spent (END TURN can leave AP)
                     if (_ctlUnit && _ctlUnit.race === 'abomination') _abRegrow(_ctlUnit);   // 🫀 THE ABOMINATION: a limb grows back when its turn is over
+                    if (_ctlUnit && _ctlUnit.race === 'hydra') _hyNextHead(_ctlUnit);   // 🐍 THE HYDRA: the next head takes a turn
                     if (_ctlUnit) astralSpendActivation(_ctlUnit);   // 👁 a projection lasts until the caster's next turn ends
                 }
                 clearSpellPick();
@@ -69030,6 +69145,7 @@
                             u._aiSkipAttack = false;
                             u._aiLoopCount = 0;
                             u._encoreThisRound = false;
+                            u._hyActs = 0; u._hyHeadTurn = false;   // 🐍 THE HYDRA: a new round, every head again
 
                             /* THE GUARD LASTS AS LONG AS ITS BADGE (timing playtest 11-07 E1): a Guard taken late in a round kept its
                                GRD badge and +DEF through the next round while this reset took its overwatch and +15% counter at the
@@ -69592,6 +69708,7 @@
                 _bfVanishEnds(nextUnit);   // 🦋 Flash and Vanish lasts until her next turn starts
                 _dcDominion(nextUnit);   // 🐉 DOMINION: a turn that starts within 2 of a Draconian is Cowed
                 _orCycleReturns(nextUnit);   // 🐍 THE CYCLE: the Ouroboros grows back what it ate
+                if (nextUnit.race === 'hydra') _hyTurnStart(nextUnit);   // 🐍 THE HYDRA: the body's turn grows the stumps back (or sears them)
                 if (nextUnit._moonSrcId) { try { _mqDrawn(nextUnit); } catch (e) { console.warn('[MOTH QUEEN] drawn', e); } }   // 🌙 DRAWN TO THE LIGHT: a Moonstruck unit steps toward her
                 if (_balanceSimMode) _balTurnStart(nextUnit);   // Balance Lab: turns + dry turns per race
                 _eorPhaseLabelHide();   // a unit is up: the end of round is over, its phase chip goes

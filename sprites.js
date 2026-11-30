@@ -637,6 +637,7 @@ const RACE_SPRITE_GENDERS = {
   'emperor': 'male',   // 2026-11-30 VENUS + THE EMPEROR
   'sophia': 'both',   // 2026-11-30 SOPHIA + THE ARCHON: Sophia Radiant is the male side, Sophia Fallen the female side (data.js RACE_PROFILES coats)
   'archon': 'both',   // 2026-11-30 SOPHIA + THE ARCHON: the Warden is the male side, the Jailer the female side (data.js RACE_PROFILES coats)
+  'hydra': 'male',   // 2026-11-30 THE HYDRA (one body; the model def sits under male)
   'ouroboros': 'male',   // 2026-11-30 THE OUROBOROS (one body; the model def sits under male)
   'abomination': 'male',   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name) (one body; the model def sits under male)
   'streamer': 'both',   // 2026-11-18 THE STREAMER + E-GIRL (one race: the Streamer is the male, the E-Girl the female)
@@ -896,6 +897,7 @@ const _CHARACTER_SPRITES = {
   'emperor': 'https://cdn.entropywars.net/Assets/characters/races/emperor/male/emperor_px.png',   // 2026-11-30 VENUS + THE EMPEROR — 128x128 pixel sprite (Sprite AI restyle of his model's front render)
   'sophia': 'https://cdn.entropywars.net/Assets/characters/races/sophia/radiant/sophia_radiant_px.png',   // 2026-11-30 SOPHIA + THE ARCHON — 128x128 sprite (Sprite AI restyle of its 3D model's front render)
   'archon': 'https://cdn.entropywars.net/Assets/characters/races/archon/warden/archon_warden_px.png',   // 2026-11-30 SOPHIA + THE ARCHON — 128x128 sprite (Sprite AI restyle of its 3D model's front render)
+  'hydra': 'https://cdn.entropywars.net/Assets/characters/races/hydra/male/hydra_px.png',   // 2026-11-30 THE HYDRA — 128x128 pixel sprite (Sprite AI restyle of its model render)
   'ouroboros': 'https://cdn.entropywars.net/Assets/characters/races/ouroboros/male/ouroboros_px.png',   // 2026-11-30 THE OUROBOROS — 128x128 pixel sprite (Sprite AI restyle of its model render)
   'abomination': `${_S}/Races/abomination/male/abomination_px.png`,   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name) — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
   'seraphim': `${_S}/Races/seraphim/seraphim_px.png`,   // 2026-11-19 — the wheel within a wheel of eyes (Sprite AI restyle of its 3D design; the old winged pixel art seraphim.png stays on R2)
@@ -3438,6 +3440,13 @@ const RACE_MODELS_3D = {
   },
   'tarotdactyl': {
     male: { model: 'https://cdn.entropywars.net/Assets/characters/races/tarotdactyl/male/tarotdactyl_wings.glb', clips: {}, procRig: 'tarotBody', heightRatio: 1.3, yawOffset: 0, basicAttackKind: 'magic',
+      moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1 },
+  },
+  /* 🐍 THE HYDRA (2026-11-30, thread "Build the Hydra boss"; mondo picked concept 3, the Pit Hydra): two Meshy pieces (the body with three
+     collared stumps, one neck with its head) hung on bones by the repo tool bake-hydra.py: the body on legs and a tail, SEVEN necks on the
+     stumps. procRig 'hydra' (three-renderer.js THE HYDRA) makes every clip and shows only the heads the unit has (battle.js THE HEADS). */
+  'hydra': {
+    male: { model: 'https://cdn.entropywars.net/Assets/characters/races/hydra/male/hydra.glb', clips: {}, procRig: 'hydra', heightRatio: 2.1, yawOffset: 0, basicAttackKind: 'claw',
       moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1 },
   },
   /* 🐍 THE OUROBOROS (2026-11-30; mondo picked the day and night dragon and asked for it straight, to bend): ONE Meshy dragon on a
@@ -8263,6 +8272,7 @@ const RACE_SPRITES = {
   'emperor': 'https://cdn.entropywars.net/Assets/characters/races/emperor/male/emperor_px.png',   // 2026-11-30 VENUS + THE EMPEROR — 128x128 pixel sprite (Sprite AI restyle of his model's front render)
   'sophia': 'https://cdn.entropywars.net/Assets/characters/races/sophia/radiant/sophia_radiant_px.png',   // 2026-11-30 SOPHIA + THE ARCHON — 128x128 sprite (Sprite AI restyle of its 3D model's front render)
   'archon': 'https://cdn.entropywars.net/Assets/characters/races/archon/warden/archon_warden_px.png',   // 2026-11-30 SOPHIA + THE ARCHON — 128x128 sprite (Sprite AI restyle of its 3D model's front render)
+  'hydra': 'https://cdn.entropywars.net/Assets/characters/races/hydra/male/hydra_px.png',   // 2026-11-30 THE HYDRA — 128x128 pixel sprite (Sprite AI restyle of its model render)
   'ouroboros': 'https://cdn.entropywars.net/Assets/characters/races/ouroboros/male/ouroboros_px.png',   // 2026-11-30 THE OUROBOROS — 128x128 pixel sprite (Sprite AI restyle of its model render)
   'abomination': `${_S}/Races/abomination/male/abomination_px.png`,   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name) — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
   'seraphim': `${_S}/Races/seraphim/seraphim_px.png`,   // 2026-11-19 — the wheel within a wheel of eyes (Sprite AI restyle of its 3D design; the old winged pixel art seraphim.png stays on R2)
