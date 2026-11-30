@@ -2674,6 +2674,24 @@ No maker or licence file in it. Home: project files `asset-packs/psx-melee/` (th
   (pitchfork, sickle, spade), the Haunted House and Dead Man's Cave (the `_bloody` looks), Disaster City's hardware and pawn shops, the Sewers'
   camps (rusty pipe, crowbar), the diner kitchens (pan, cleaver, knives), the Ski Lodge's store room (ice pick, shovel).
 
+## THE PSX WESTERN DESERT PACK (2026-11-30, bake-desert-pack.py; mondo's upload)
+mondo 11-30: "got this desert pack with more cactus and rocks and stuff just for variation, please use these too". NiKo Gillsky's PSX Western
+Desert Pack (itch.io, $2.99; the sister of the interior pack below; no licence file in the zip). The zip, unzipped, the GLBs and a contact sheet
+are in `/mnt/project-files/asset-packs/psx-western-desert/`.
+- **15 props `wdes_*`** on R2 `Assets/world/packs/nikogillsky_psx_western_desert/`, catalogue group `PSX Western Desert pack` (rows above the
+  Elbolilloduro packs in data.js HQ_CATALOGUE_ALL): `cactus_1` (tall saguaro with one arm), `cactus_2` (organ pipe clump), `opuntia` (prickly pear,
+  thin as a card from the side), `bush_1` (dry brown shrub), `bush_2` / `bush_3` / `bush_4` (yucca tuft, tan tussock, olive tuft; all four are
+  crossed cut-out cards, walk-through), `rock_1` / `rock_2` / `rock_3` (boulder, big layered outcrop, small leaning rock) each also `_red` (the
+  pack's second rock picture), `canyon_rock` (the HUGE flat-topped table, 20 x 19 m at h 5), `bison_skull`.
+- **The tool:** `python3 -I bake-desert-pack.py <unzipped pack> <out dir>` (bpy). Base at y 0, centred, pictures untouched, nearest filter; a
+  picture that is mostly holes is written MASK (cut-out, cutoff 0.4, two-sided): the bushes. The pack's sizes are NOT metres (the big stone is 12 m
+  in the file, the organ pipe cactus 0.7): the catalogue's `h` is the size, and a row's own `h` scales a piece (stones look right from 0.6 to 8 m).
+- **Not brought over:** the pack's three ground pictures (Sand, Sand2, Rock): the game's own ground sheets stay (his rule: never repaint).
+- **The canyon rock's top** has two dark faces in a Cycles look (the pack's own picture there); from the ground it is never seen.
+- **Good uses elsewhere (not built):** the Desert's other districts (the tool's room-wide saguaros and grey `cave_stone` scatter could mix these
+  in: bake-desert.js THE CACTI / scatter rows), the Desert Highway legs and the Badlands (route kit dry ground), Giza's sand, Leylines.
+- First placed: Western Town (W.js `desertPack()`), areas-complexes.md "NOWHERE, THE POLISH PASS".
+
 ## THE PSX WESTERN INTERIOR PACK (2026-11-30, bake-western-pack.py; mondo's upload)
 mondo 11-30: "uploaded this zip to the inbox, use it to dress Nowhere (desert town) and its building interiors ... add the models to the asset
 list ... easy for future threads to use and there arent missing items ... see if any of these props would be good to use elsewhere".

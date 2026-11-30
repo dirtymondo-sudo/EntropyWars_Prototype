@@ -15931,6 +15931,38 @@ bake, the 21 `mh_*` catalogue rows and HOW EACH PIECE STANDS (bed head, chest la
   52 / 52 stops. Seen: four probe runs, 35 views, no page error (proof: project files `camelot-medieval-pack/`).
 - NOT DONE: no NPC was added or moved; no door changed. The kerosene lamps are in the catalogue but not in Came A Lot (not medieval).
 
+## NOWHERE, THE POLISH PASS — the canyon is a pass, the roads out lie on graded land, the desert pack (2026-11-30)
+mondo 11-30 (two free-fly screenshots): "there is this corner that has a bunch of weird raised terrain that makes no sense and the road sign to area 51
+is buried and clipping inside of it ... the transitions from the town to outside roads needs to be better ... there is that bump/ridge around the map
+that messes up the roadway, please fix all paths out of the town. Also got this desert pack with more cactus and rocks ... please use these too".
+- **THE CORNER = THE CANYON (P11-04).** The first build made it a box canyon (a rock wall across its south end, an outlaw's camp inside). One World
+  then stood the seam to DH2 (the road to Area 51) on that same slot: the road ran into 8.75 m of rock, the gate's sign stood inside the shelf
+  beside it, and the camp lay on the road. Now: the end wall is gone (W.js), the canyon road runs through to the line; the seam's sign stands at
+  the canyon's NORTH mouth on open sand (`signIn: 11, signSide: -1`); the camp is on the sand east of the north mouth (3 squares east, 9 north,
+  nothing dropped). `desc` of the seam says so.
+- **THE ROCK IS ONE MASS (bake-desert.js `rects()`).** The tool shared a block's rock out in rects with no overlap, so a stair in the plan (the
+  west mesa's rim, where the Ridge Trail runs) came out as one-square strips side by side: two slabs side by side leave a groove between them
+  and each strip's end stands as a knife of rock (the "weird raised terrain" at the canyon's mouth). A rect now grows over squares an earlier
+  rect took too (left, right, up, down): the same squares at the same heights, one mass. All four Desert rooms' rock is laid so. W.js adds one
+  slab (home squares 88-89 x 36-38) so the west wall's front is straight at the mouth; the skull pile that marked the mouth is a square north.
+- **THE RIDGE ACROSS A ROAD (three-renderer.js `_hqEdgeLandFn` LANES, `_hqBuildEdgeLand` ROADS).** The land past any room's line steps up 0.45 m in its
+  first 1.2 m, then (dry kinds) falls into a 1.1 m ditch, then stands 0.9 m up. A gate's lane was already graded (11-22), but a district road that
+  leaves the room where no gate stands (`edges.roads`: the town's west road and its south road) rode over that on a bank 0.2 to 0.7 m high with
+  brown sides: a ridge across the road, a stub of bank in the ditch, a causeway past it (his second screenshot). An `edges.roads` row may now say
+  **`level: true`**: its lane is graded like a gate's (the room's floor at the line, easing to the land), the strip lies 0.1 m on it and has no bank.
+  bake-desert.js writes it on every such row of the four Desert rooms (the circus lot's south road, Area 51's north road, Giza's oasis track too).
+  Other rooms' rows are unchanged (no flag). These two town roads still lead to no room (the walker stops at the line): what they should lead to is
+  mondo's to say.
+- **THE HIGHWAY GATE'S MOUTH:** the town's two-square dirt road met three lanes of asphalt and two shoulders square on. The seam row has
+  `rects: [[31, 0, 34, 1]]`: the dirt flares to four squares on its last two rows; the sign stands a square further in (`signIn: 3`).
+- **THE DESERT PACK PASS (W.js `desertPack()`):** the pack's pieces (models-assets.md "THE PSX WESTERN DESERT PACK") in small groups on the district's
+  empty sand, by a rule (open sand, a square clear of roads and buildings, nothing of an earlier pass on it, off the gulch / hill / pens / gate roads):
+  outcrops, cactus stands, prickly pear patches, loose brush with a bison skull, boulders; the table rock once; boulders at the canyon's north
+  mouth, tufts along its walls. Its own dice: nothing earlier moves. The tool's saguaros are thrown after and stand clear, so some of them moved in
+  all four Desert rooms (expected, see THE DISTRICT FILES). `EW_WDES_MAP=1 node bake-desert.js --dry-run` prints the squares it counts as taken.
+  mondo's 11-15 "dont use the prickly pear cactus for now" was about the Meshy model; the pack's `opuntia` is used here on his 11-30 "use these too".
+- Checked in the browser before and after, every way out from above and from the ground: `/mnt/project-files/nowhere-polish/`. Soft-lock finder: 0 traps.
+
 ## NOWHERE, THE WESTERN PACK PASS (2026-11-30, mondo's upload "PSXWesternInteriorPack.zip"; docs/areas/desert/districts/W.js)
 mondo: "use it to dress Nowhere (desert town) and its building interiors. Not everything from this asset pack has to be used, and not
 everything in the current interiors has to be replaced, it can be a mix of both ... whatever looks and feels the best." The pack and its 35
@@ -15978,3 +16010,9 @@ added to what stood; nothing was taken out. Written in the district files, `node
   the woodpile, a sack by the lean-to (placed after the other camp rows so the old dice stand).
 - Proof: project files `woods-pack-dressing/`.
 
+- **THE CLEAR-OUT (11-30, mondo asked "would you remove anything to make it better?", then "go ahead do all")**: the ranger station's steel
+  `map_table` became the western pack's plank `west_table` (its book, torch, flare gun and matches now at liftY 0.96 on the new top) and its
+  `radio_console` went (the desk has the field radio). The cabin lost its third bed (`psx_old_mattress_mp_1` by the door; the cot on the plank
+  frame stays), the second rug (`rug_round`; `psx_carpet_mp_1` stays), the big caged `psx_ceiling_lamp_1_on` and the `cauldron` by the hearth
+  (the mantel has the pan and the stew pot). The Grove camp house's red `item_drinking_cup`s are `west_glass` and the vase-sized `hw_candles`
+  on the feast table are pairs of `mh_candle_l` + `mh_candle_m`. Nothing else in the three rooms moved (row-by-row diff of the bake).
