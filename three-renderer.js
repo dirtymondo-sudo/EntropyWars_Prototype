@@ -36537,7 +36537,7 @@ const ThreeRenderer = (function () {
                    batch first so the per-tile fade below is actually visible. */
                 if (root._ew_mergedHidden && root._ew_mergeSlices) _mergedCarveTile(root);
                 var meshes = _occCollect(root);
-                if (_fw !== null && (root._ew_fwTop || root._ew_fwList)) meshes = meshes.filter(function (mm) { return !mm._ew_bRec || _fwCut(mm); });   // THE FIGHT IN THE WALKED ROOM: a merged piece leaves its square to fade
+                if (_fw !== null && (root._ew_fwTop || root._ew_fwList)) { meshes = meshes.filter(function (mm) { return !mm._ew_bRec || _fwCut(mm); }); try { _fwFadeOut(meshes); } catch (eFo) {} }   // THE FIGHT IN THE WALKED ROOM: a merged piece leaves its square to fade
                 for (var i = 0; i < meshes.length; i++) _occApplyFade(meshes[i]);
                 _occFaded.set(root, { meshes: meshes, op: 1.0 });
             });
@@ -56214,7 +56214,8 @@ const ThreeRenderer = (function () {
     function _ewScRecipe(ro, tag) {
         var o = ro.object, m = ro.material, g = o && o.geometry;
         if (!o || !m || !g || !_EW_SC_TYPES[m.type] || m.isNodeMaterial || m.isShaderMaterial || typeof THREE[m.type] !== 'function' || m.constructor !== THREE[m.type]) return _ewScNo('material');
-        if (m._ewNode || (m.clippingPlanes && m.clippingPlanes.length)) return _ewScNo('dressed');
+        var cutW = _EW_CUT_PL !== null && m.clippingPlanes === _EW_CUT_PL;   // THE CUT IS WORN FROM THE DOOR: a wearing look is a recipe like any other
+        if (m._ewNode || (!cutW && m.clippingPlanes && m.clippingPlanes.length)) return _ewScNo('dressed');
         var kind = null;
         for (var kk in _EW_SC_KINDS) if (o.constructor === THREE[_EW_SC_KINDS[kk]]) { kind = kk; break; }
         if (!kind) return _ewScNo('object');
@@ -56224,6 +56225,7 @@ const ThreeRenderer = (function () {
         for (var i = 0; i < keys.length; i++) {
             var k = keys[i];
             if (_EW_SC_SKIP.test(k)) continue;
+            if (cutW && k === 'clippingPlanes') continue;
             var v = m[k], d = D[k], ty = typeof v;
             if (ty === 'function') {
                 if (v === d) continue;
@@ -56259,6 +56261,7 @@ const ThreeRenderer = (function () {
                   b: o.isSkinnedMesh && o.skeleton ? o.skeleton.bones.length : 0,
                   im: o.isInstancedMesh ? [o.instanceMatrix.usage, o.instanceColor ? o.instanceColor.itemSize : 0] : 0,
                   rs: o.receiveShadow ? 1 : 0, cs: o.castShadow ? 1 : 0, ng: (o.isMesh && o.matrixWorld.determinant() < 0) ? 1 : 0 };
+        if (cutW) R.cw = 1;
         var s = JSON.stringify(R), h = 5381;
         for (var c = 0; c < s.length; c++) h = ((h * 33) ^ s.charCodeAt(c)) | 0;
         R.id = (h >>> 0).toString(36) + s.length.toString(36);
@@ -56287,6 +56290,7 @@ const ThreeRenderer = (function () {
             var t = _ewScSheet(ts); if (!t) return null; m[tk] = t; texs.push(t);
         }
         if (R.h === 'ao') m.onBeforeCompile = _hqAoHook; else if (R.h === 'vc') m.onBeforeCompile = _ewVColorEmissiveHook;
+        if (R.cw) m.clippingPlanes = _cutWearPlanes();
         var o;
         if (R.k === 'S') o = new THREE.Sprite(m);
         else {
@@ -57651,7 +57655,18 @@ const ThreeRenderer = (function () {
        through a ClippingGroup instead: _hqTickReflectors. */
     function _ewNodeClip(nm, m) {
         var T = _ewNodeU.T, n = m.clippingPlanes.length, P = [];
-        for (var i = 0; i < n; i++) (function (i) {
+        /* THE CUT IS WORN FROM THE DOOR (2026-11-30, see _cutWearTick): a look that wears the room's cut reads the five shared planes
+           from ONE set of uniforms the whole render shares (written once a render, as the unit pop's): the same shader text for
+           every wearing look, nothing per object, and a recorded group follows a moved cut with no new recording. */
+        if (_EW_CUT_PL !== null && m.clippingPlanes === _EW_CUT_PL) {
+            var UC = _ewNodeU;
+            if (!UC.cutP) { UC.cutP = []; for (var ci = 0; ci < 5; ci++) (function (ci) {
+                var cv = new THREE.Vector4(0, 0, 0, 1);
+                UC.cutP.push(T.uniform(cv).setGroup(T.renderGroup).onRenderUpdate(function () { var p = _EW_CUT_PL[ci]; return cv.set(p.normal.x, p.normal.y, p.normal.z, p.constant); }));
+            })(ci); }
+            P = UC.cutP;
+        }
+        else for (var i = 0; i < n; i++) (function (i) {
             var v = new THREE.Vector4(0, 0, 0, 1);
             P.push(T.uniform(v).onObjectUpdate(function () {
                 var p = m.clippingPlanes && m.clippingPlanes[i];
@@ -58459,20 +58474,28 @@ const ThreeRenderer = (function () {
             F = g._ew_bunF || (g._ew_bunF = { n: -1, hold: -1, k: 0, hh: 17, hc: 0, live: [] });
             if (F.n !== ch.length || F.hold !== _hqBatchHoldN || g._ew_bunDirty || ++F.k >= 3600) {   // (11-20: was 240; his F3 "Bundle spikes: 12-17 ms check, slowest shell 8-13 ms" every ~15 s with 0 re-recorded = this just-in-case re-lay of 10,000 pieces; every real change already asks for one)
                 F.n = ch.length; F.hold = _hqBatchHoldN; F.k = 0; F.hh = 17; F.hc = 0; F.live.length = 0;
-                for (var fi = 0; fi < ch.length; fi++) { var fc = ch[fi]; if (fc._ew_bRec && fc._ew_bunOut !== true) { F.hh = _ewBunMix(F.hh, fc.id ^ 0x2b1d); F.hc++; } else F.live.push(fc); }
+                for (var fi = 0; fi < ch.length; fi++) { var fc = ch[fi], fHeld = !!(fc._ew_bRec && fc._ew_bunOut !== true); if (fHeld || fc._ew_fwCutE) { F.hh = _ewBunMix(F.hh, fc.id ^ 0x2b1d); F.hc++; } if (!fHeld) F.live.push(fc); }   // (a piece the fight cut out of its merged square is hashed as held: THE FADE IS NO NEW RECORDING)
             }
             S.hs = _ewBunMix(S.hs, F.hh); S.cB = (S.cB | 0) + F.hc; iter = F.live;
         }
         for (var i = 0; i < iter.length; i++) {
             var c = iter[i];
+            /* THE FADE IS NO NEW RECORDING (2026-11-30, mondo's F3 in a fight in the Haunted House: "shell (2097 pieces) is drawn piece by
+               piece ... its list of pieces changed 5 times in 2 s", 10 s at 1 FPS, "replay: a group, all of it 1670 ms"). A wall
+               piece that fades in a walked-room fight is CUT out of its merged square (_fwCut) and draws itself beside the
+               recording; when the fade ends it goes back (_fwUncut). Held or cut, the piece is not in the group's recording (its
+               merged square is another group's), yet the two states hashed differently, so every fade re-recorded the whole
+               shell twice, and a camera move past a few walls made the group "churn" and rest. A cut piece hashes as the
+               held piece it was: the recording stays, the piece is listed out. Old rule: window.EW_BUN_CUT_HASH. */
+            if (c._ew_fwCutE && !_ewBunNoOut() && !(typeof window !== 'undefined' && window.EW_BUN_CUT_HASH)) { if (F === null) S.hs = _ewBunMix(S.hs, c.id ^ 0x2b1d); S.cB = (S.cB | 0) + (F === null ? 1 : 0); (S.outs || (S.outs = [])).push(c); continue; }
             /* THE OUTS SHOWN OR HIDDEN (2026-11-18, mondo's F3 after THE MOVERS STAY OUT: the shell still re-recorded 140 times, "movers 97,
                other 27", worst frame 66 ms): a car is hidden past `carFarM` and shown again inside it, and a hidden out piece used to
                leave the out list (and mix -id into the tree's hash): every car crossing its draw distance re-recorded the whole shell.
                An out piece is never in the recording, shown or hidden, so it is listed out either way and only that it is out is
                hashed; three's projection skips it while it is hidden. Off: window.EW_BUN_OUT_HIDE_HASH. */
             if (c._ew_bunOut === true && !_ewBunNoOut() && (c.visible !== false || !_ewBunOutHideHash())) { S.hs = _ewBunMix(S.hs, c.id ^ 0x6f2a); (S.outs || (S.outs = [])).push(c); continue; }
-            if (c.visible === false) { S.hs = _ewBunMix(S.hs, -c.id); if (c._ew_bRec) S.cB = (S.cB | 0) + 1; else S.cH = (S.cH | 0) + 1; continue; }   // (a piece the merge holds reads hidden while a frame draws)
-            if (c._ew_bRec) { S.hs = _ewBunMix(S.hs, c.id ^ 0x2b1d); S.cB = (S.cB | 0) + 1; continue; }
+            if (c._ew_bRec) { S.hs = _ewBunMix(S.hs, c.id ^ 0x2b1d); S.cB = (S.cB | 0) + 1; continue; }   // (before the hidden test since 11-30: a held piece reads hidden only while a frame draws, and is one token either way)
+            if (c.visible === false) { S.hs = _ewBunMix(S.hs, -c.id); S.cH = (S.cH | 0) + 1; continue; }
             /* THE TREE'S OTHER, NAMED (2026-11-22, mondo's 18:10 F3: "rooms b|dc:P02-08-B1 (tree 73 [... other 71], rests 15, classic now)"):
                each top piece's own tree hash is kept, and the last piece whose hash moved is named in the lens line "Re-recorded most" */
             var v0 = S.hv; S.hv = 0; var h0 = S.hs; S.hs = 17;
@@ -58511,9 +58534,10 @@ const ThreeRenderer = (function () {
         var ch = o.children;
         for (var i = 0; i < ch.length; i++) {
             var c = ch[i];
+            if (c._ew_fwCutE && !_ewBunNoOut() && !(typeof window !== 'undefined' && window.EW_BUN_CUT_HASH)) { S.hs = _ewBunMix(S.hs, c.id ^ 0x2b1d); (S.outs || (S.outs = [])).push(c); continue; }   // THE FADE IS NO NEW RECORDING: cut out of its merged square, hashed as held
             if (c._ew_bunOut === true && !_ewBunNoOut() && (c.visible !== false || !_ewBunOutHideHash())) { S.hs = _ewBunMix(S.hs, c.id ^ 0x6f2a); (S.outs || (S.outs = [])).push(c); continue; }   // THE MOVERS OUT: drawn outside the recording, only that it is out (shown or hidden: THE OUTS SHOWN OR HIDDEN)
-            if (c.visible === false) { S.hs = _ewBunMix(S.hs, -c.id); continue; }
-            if (c._ew_bRec) { S.hs = _ewBunMix(S.hs, c.id ^ 0x2b1d); continue; }   // THE CHUNKS: a piece THE STATIC BATCH holds is not drawn (its merged mesh is hashed): only that it is held
+            if (c._ew_bRec) { S.hs = _ewBunMix(S.hs, c.id ^ 0x2b1d); continue; }
+            if (c.visible === false) { S.hs = _ewBunMix(S.hs, -c.id); continue; }   // THE CHUNKS: a piece THE STATIC BATCH holds is not drawn (its merged mesh is hashed): only that it is held
             if (c.isMesh || c.isLine || c.isPoints || c.isSprite) _ewBunObj(c, S);
             else if (c.isLight) { S.hs = _ewBunMix(S.hs, c.id); S.lit = true; }
             if (c.children.length) _ewBunWalk(c, S);
@@ -58673,7 +58697,9 @@ const ThreeRenderer = (function () {
                        short burst (a room coming into range, its pieces settling). The first rest is now 0.7 s; a group that
                        needs another within 20 s rests twice as long each time, up to the old 5 s (a piece that never stops
                        changing ends there). The big shell keeps 5 s. Old rule: window.EW_BUN_REST_5S */
-                    else if (st.times.length >= ((walk && g._ew_fz && g.children.length > 1000 && !(typeof window !== 'undefined' && window.EW_BUN_REST_AT_5)) ? 24 : 5)) {
+                    /* (2026-11-30) IN A FIGHT IN THE WALKED ROOM every group takes the 24: a rest draws the group piece by piece every frame
+                       (the Haunted House's shell: 2,097 pieces, 1 FPS for seconds on mondo's Mac), a new recording costs that once. */
+                    else if (st.times.length >= ((walk && !(typeof window !== 'undefined' && window.EW_BUN_REST_AT_5) && ((g._ew_fz && g.children.length > 1000) || (_fw !== null && _fw.on))) ? 24 : 5)) {
                         var rsN = (now - (st.restAt || 0) < 20000) ? (st.restN | 0) + 1 : 1; st.restN = rsN; st.restAt = now;
                         var rsMs = (g.children.length > 1000 || (typeof window !== 'undefined' && window.EW_BUN_REST_5S)) ? 5000 : Math.min(5000, 700 * Math.pow(2, rsN - 1));
                         st.until = now + rsMs; st.times = []; st.why.rests++; W.rests++; _ewBunRelease(g); continue;   // the tree itself churns: classic for a while
@@ -109040,6 +109066,7 @@ const ThreeRenderer = (function () {
         _hqTickRipples(dt);   // THE RIPPLES (5.3): the wader's / the swimmer's / the skiff's rings
         if (!_polishOff('wind', 'EW_HQ_NO_WIND')) _EW_WIND.value = now * 0.001 * (((_hqLightRules().wind || {}).speed) || 1);   // THE WIND (5.1): the foliage's shared clock (a frozen clock = still trees)
         _hqTickMotionBlur(H);   // THE THIRD PASS 6.4: the deck at speed, the long fall
+        try { _cutWearTick(H); } catch (eCw) {}   // THE CUT IS WORN FROM THE DOOR: before the card's warm-up builds a look
         if (!H.ready) _hqGateTick(H, now);
         _lt = _lensMark('tick: ripples + wind + gate', _lt);
         if (_hqPassOk(H)) { try { _hqPropChunkSweep(H, now); } catch (e) { if (!H._pcWarned) { H._pcWarned = true; console.warn('[HQ] the prop chunks failed — the props stay in one group', e); } try { _hqPropChunkHome(H); } catch (e2) {} } }   // THE PROP CHUNKS: before the instance pass reads where each copy stands
@@ -109068,6 +109095,7 @@ const ThreeRenderer = (function () {
         /* THE ONE MATRIX WALK (2026-11-13, the 144-plot city: 20,700 objects): every render of the frame (the mirrors, the model
            mask's two, the shadow map, the picture) walked the whole scene's matrices again though nothing moves between them.
            The walk runs once here; the frame's renders skip theirs. Off: window.EW_HQ_MW_EVERY_RENDER. */
+        try { _cutWearTick(H); } catch (eCw2) {}   // (what the frame's own passes made: a merged square, an instanced batch)
         var mwScene = H.scene, mwHold = mwScene.matrixWorldAutoUpdate === true && !(typeof window !== 'undefined' && window.EW_HQ_MW_EVERY_RENDER);
         try {
             if (mwHold) { _hqStillSceneWalk(mwScene); mwScene.matrixWorldAutoUpdate = false; }
@@ -111468,6 +111496,92 @@ const ThreeRenderer = (function () {
     var CUT_M = 3.5, CUT_RESCAN_MS = 20000;
     var _cut = null;   // { roots: [Object3D], mats: Map(material → its own planes), plane, y, want, at, scanAt, s }
     function _cutOff() { return typeof window !== 'undefined' && !!window.EW_NO_CUT; }
+    /* ══ THE CUT IS WORN FROM THE DOOR (2026-11-30, mondo's F3 at a fight's start in the Haunted House, Firefox / Mac / WebGPU: 12.8 s at
+       1-5 FPS, "3522 re-recorded, 511 shader builds, 251 new pipelines", "_cutScan < _cutTick 13K"; "Game freezes going from
+       exploration to battle still") ══
+       THE CUT armed at the fight's first frame: it read the whole room (13,000 objects) and gave EVERY look of the room its
+       planes with `needsUpdate`. A look with planes is another shader, so every look of the room was built again, and its
+       pipeline made again, in the fight's first seconds (and once more when the fight ended and the planes came off): the
+       freeze, in every room that cuts (183 rooms with no open sky, and a house of floors over floors under the sky).
+       Now a room that can cut WEARS the cut from the moment it is built: each piece that joins the room (THE FRONT DESK, the
+       arrivals only, never a read of the room in play) gets the SAME five planes, shared by every wearing look in the game
+       ([top, x0, x1, z0, z1], `clipIntersection`: cut only where all five cut). On the walk they rest (the top plane far over
+       the world: nothing is cut) and the room's looks are built once, under its load card, with the cut in them. A fight
+       moves the five numbers, nothing else: no look changes at its start or at its end. A covered room sets the four side
+       planes to "everywhere"; a deck's box cut sets them to the board. A copy of a wearing look (a fade's ghost, a merged
+       square's own look) wears the same planes (three's Material.copy would hand it five frozen copies).
+       Which rooms: no open sky (`_hqEnclosed`), or an open room with CUT_WEAR_MIN_DECKS (3) or more drawn decks 2 m or more
+       over their own ground (data.js hqTerrainInfo `bridges`: a building of floors over floors, the Haunted House, the Mall,
+       Camelot's castle, the Hero Tower, the Vatican) and no more than CUT_WEAR_MAX_PROPS prop rows. A room with one road
+       bridge and Disaster City keep the old way (a look with a discard in it is a little dearer to draw; the city's bridges
+       are a few squares of 144 plots). A wearing look is never one of a room's people (their looks are the units').
+       A piece whose look was swapped after it arrived is found by the one read at the arm, as before, and wears from then on.
+       Off: window.EW_CUT_NO_WEAR (the planes at the fight's start, as before). */
+    var _EW_CUT_PL = null, CUT_WEAR_MIN_DECKS = 3, CUT_WEAR_MAX_PROPS = 2000, _cutWearN = 0;
+    function _cutWearPlanes() {
+        if (_EW_CUT_PL !== null) return _EW_CUT_PL;
+        _EW_CUT_PL = [new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e9), new THREE.Plane(new THREE.Vector3(-1, 0, 0), -1e9), new THREE.Plane(new THREE.Vector3(1, 0, 0), -1e9),
+                      new THREE.Plane(new THREE.Vector3(0, 0, -1), -1e9), new THREE.Plane(new THREE.Vector3(0, 0, 1), -1e9)];
+        var MP = THREE.Material.prototype;
+        if (!MP._ew_cutCopy) {
+            var cp = MP.copy;
+            MP.copy = function (src) { var r = cp.apply(this, arguments); if (src && src.clippingPlanes === _EW_CUT_PL) this.clippingPlanes = _EW_CUT_PL; return r; };
+            MP._ew_cutCopy = true;
+        }
+        return _EW_CUT_PL;
+    }
+    /* the planes at rest (nothing cut), or set for a fight: box = [x0, x1, z0, z1] in battle px, null = everywhere */
+    function _cutWearSet(box) {
+        var P = _EW_CUT_PL; if (P === null) return;
+        P[0].constant = 1e9;
+        P[1].constant = box ? box[0] : -1e9; P[2].constant = box ? -box[1] : -1e9; P[3].constant = box ? box[2] : -1e9; P[4].constant = box ? -box[3] : -1e9;
+    }
+    function _cutWearRoom(H) {
+        try {
+            if (_cutOff() || (typeof window !== 'undefined' && window.EW_CUT_NO_WEAR) || !H || !H.opts || H.opts.edit) return false;
+            var id = H.opts.room, room = (typeof DOOR_HQ !== 'undefined' && DOOR_HQ.rooms) ? DOOR_HQ.rooms[id] : null;
+            if (!room) return false;
+            if (_hqEnclosed(room)) return true;
+            if (!room.terrain || typeof hqTerrainInfo !== 'function' || typeof hqTerrainHeight !== 'function') return false;
+            var info = hqTerrainInfo(id); if (!info || !info.bridges || !info.bridges.length) return false;
+            if ((room.props ? room.props.length : 0) > CUT_WEAR_MAX_PROPS) return false;
+            for (var b = 0, decks = 0; b < info.bridges.length; b++) {
+                var B = info.bridges[b]; if (!B || B.hide) continue;
+                var bx = (B.x != null) ? B.x : (B.x0 + B.x1) / 2, bz = (B.z != null) ? B.z : (B.z0 + B.z1) / 2;
+                if (!isFinite(bx) || !isFinite(bz) || !isFinite(B.y)) continue;
+                if (B.y > hqTerrainHeight(info, bx, bz) + 2 && ++decks >= CUT_WEAR_MIN_DECKS) return true;
+            }
+        } catch (e) {}
+        return false;
+    }
+    function _cutWearMat(m) {
+        if (!m || m.clippingPlanes === _EW_CUT_PL || (m.clippingPlanes && m.clippingPlanes.length)) return;   // (a look with planes of its own keeps them: two rules cannot share one list)
+        m.clippingPlanes = _EW_CUT_PL; m.clipIntersection = true; m.needsUpdate = true; _cutWearN++;
+    }
+    /* a subtree's looks wear the cut; `skip` (the room's people) is not entered */
+    function _cutWearWalk(o, skip) {
+        if (o === skip) return;
+        var m = o.material;
+        if (m && (o.isMesh || o.isInstancedMesh || o.isPoints || o.isLine)) { if (Array.isArray(m)) { for (var i = 0; i < m.length; i++) _cutWearMat(m[i]); } else _cutWearMat(m); }
+        var ch = o.children; for (var j = 0; j < ch.length; j++) _cutWearWalk(ch[j], skip);
+    }
+    /* each frame of the walk (and of a fight in the walked room): what joined the room since wears the cut */
+    function _cutWearTick(H) {
+        if (!H || H.cutWear === false || !H.partRoot) return;
+        if (H.cutWear === undefined) {
+            H.cutWear = _cutWearRoom(H); if (!H.cutWear) return;
+            _cutWearPlanes(); H.cutWearQ = _ewDeskQueue();
+            try { if (renderer && !renderer.isWebGPURenderer) renderer.localClippingEnabled = true; } catch (e) {}
+        }
+        var D = _ewDeskTake(H.cutWearQ), ig = (H.inst && H.inst.group) || null, n0 = _cutWearN;
+        if (D.over) { _cutWearWalk(H.partRoot, H.charGroup); if (ig) _cutWearWalk(ig, null); }
+        else for (var i = 0; i < D.list.length; i++) {
+            var x = D.list[i]; if (!x || !x.parent) continue;
+            if (H.charGroup && _ewDeskUnder(x, H.charGroup)) continue;
+            if (_ewDeskUnder(x, H.partRoot) || (ig && _ewDeskUnder(x, ig))) _cutWearWalk(x, H.charGroup);
+        }
+        if (_cutWearN !== n0) H.cutWearN = (H.cutWearN | 0) + (_cutWearN - n0);
+    }
     /* the fight's room is covered (no open sky): asked when the room is hung round the board */
     function _cutWanted(R) { try { return !!(R && R.room && _hqEnclosed(R.room)) && !_cutOff(); } catch (e) { return false; } }
     /* THE CUT UNDER A DECK (2026-11-27, Disaster City's highway bridges; mondo: "anything that is covering the action"): a room under open sky
@@ -111492,8 +111606,23 @@ const ThreeRenderer = (function () {
     function _cutArm(root, R, ts) {
         if (!root || _cutOff() || typeof THREE === 'undefined') return;
         var box = null; if (!_cutWanted(R)) { box = (_cut && _cut.box) || _cutDeckOver(R, ts); if (!box) return; }
-        if (!_cut) { _cut = { roots: [], mats: new Map(), plane: new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e9), y: null, want: null, at: 0, scanAt: 0, s: ts / R.T.C, box: box, planes: null };
+        if (!_cut) {
+            /* THE CUT IS WORN FROM THE DOOR: the walked room's looks wear the shared planes already; the fight only sets them */
+            var wear = !!(_fw && _fw.holder === root && _fw.H && _fw.H.cutWear === true && _EW_CUT_PL !== null);
+            if (wear) { _cutWearSet(box); _cut = { roots: [], mats: new Map(), plane: _EW_CUT_PL[0], y: null, want: null, at: 0, scanAt: 0, s: ts / R.T.C, box: box, planes: _EW_CUT_PL, wear: true, H: _fw.H }; }
+            else { _cut = { roots: [], mats: new Map(), plane: new THREE.Plane(new THREE.Vector3(0, -1, 0), 1e9), y: null, want: null, at: 0, scanAt: 0, s: ts / R.T.C, box: box, planes: null };
             if (box) _cut.planes = [_cut.plane, new THREE.Plane(new THREE.Vector3(-1, 0, 0), box[0]), new THREE.Plane(new THREE.Vector3(1, 0, 0), -box[1]), new THREE.Plane(new THREE.Vector3(0, 0, -1), box[2]), new THREE.Plane(new THREE.Vector3(0, 0, 1), -box[3])]; }
+        }
+        else if (!_cut.wear && _fw && _fw.holder === root && _fw.H && _fw.H.cutWear === true && _EW_CUT_PL !== null) {
+            /* the fight's own near group armed the cut a moment before the walked room came under its holder: the cut becomes the
+               worn one (the few looks it had already dressed take the shared planes, so one rule cuts the whole picture) */
+            var oc = _cut.plane ? _cut.plane.constant : 1e9;
+            _cutWearSet(_cut.box || box); _EW_CUT_PL[0].constant = oc;
+            _cut.mats.forEach(function (v, m) { try { m.clippingPlanes = _EW_CUT_PL; m.clipIntersection = true; m.needsUpdate = true; } catch (e) {} });
+            _cut.mats.clear();
+            if (!_cut.box) _cut.box = box;
+            _cut.plane = _EW_CUT_PL[0]; _cut.planes = _EW_CUT_PL; _cut.wear = true; _cut.H = _fw.H;
+        }
         if (_cut.roots.indexOf(root) < 0) _cut.roots.push(root);
         _cut.scanAt = 0;   // read the room's looks on the next frame (the walked room's ceiling clones are made on its first draw)
         try { if (renderer && !renderer.isWebGPURenderer) renderer.localClippingEnabled = true; } catch (e) {}
@@ -111501,6 +111630,12 @@ const ThreeRenderer = (function () {
     /* one read of the room's looks (at the arm, again every CUT_RESCAN_MS for a model that landed late): each gets the cut's plane */
     function _cutScan(C) {
         var planes = C.planes || [C.plane], n = 0;
+        if (C.wear) {   // THE CUT IS WORN FROM THE DOOR: only a look swapped in after its piece arrived is new here, and it wears from now on
+            var w0 = _cutWearN;
+            for (var wi = 0; wi < C.roots.length; wi++) _cutWearWalk(C.roots[wi], C.H ? C.H.charGroup : null);
+            if (_cutWearN !== w0) { try { console.log('[HQ→battle] the cut: ' + (_cutWearN - w0) + ' looks of the room were not wearing it yet (built again now, once)'); } catch (e) {} }
+            return _cutWearN - w0;
+        }
         var put = function (m) {
             if (!m || C.mats.has(m)) return;
             if (C.box) {   // the box cut: a look with planes of its own is left as it is (two rules cannot share one list)
@@ -111519,6 +111654,7 @@ const ThreeRenderer = (function () {
     }
     function _cutDrop() {
         var C = _cut; _cut = null; if (!C) return;
+        if (C.wear) _cutWearSet(null);   // the shared planes rest; no look changes
         C.mats.forEach(function (prev, m) { try { if (C.box) { m.clippingPlanes = prev.p; m.clipIntersection = prev.ci; } else m.clippingPlanes = prev; m.needsUpdate = true; } catch (e) {} });
         C.mats.clear(); C.roots.length = 0;
     }
@@ -111537,7 +111673,8 @@ const ThreeRenderer = (function () {
         var C = _cut; if (!C) return;
         if (!active || _cutOff() || typeof state === 'undefined' || !state || state.phase !== 'battle') { if (C.y !== null) { C.y = null; C.plane.constant = 1e9; } return; }
         var now = performance.now();
-        if (!C.scanAt || now - C.scanAt > CUT_RESCAN_MS) { C.scanAt = now; try { _cutScan(C); } catch (e) { console.warn('[HQ→battle] the cut could not read the room', e); } }
+        if (!C.scanAt || (!C.wear && now - C.scanAt > CUT_RESCAN_MS)) { C.scanAt = now; try { _cutScan(C); } catch (e) { console.warn('[HQ→battle] the cut could not read the room', e); } }
+        if (C.wear && C.H) { try { _cutWearTick(C.H); } catch (eW) {} }   // a model that lands in the fight wears it as it arrives (the desk: no rescans)
         var vp = (typeof getViewerPlayer === 'function') ? getViewerPlayer() : (state.activePlayer || 1);
         var top = -Infinity, us = state.units || [], v = _cutV || (_cutV = new THREE.Vector3());
         for (var i = 0; i < us.length; i++) {
@@ -111554,7 +111691,7 @@ const ThreeRenderer = (function () {
         if (Math.abs(C.y - want) < 0.5) C.y = want;
         C.plane.constant = C.y;
         /* WebGPU: a static render bundle replays its draws without asking the plane again; a moved cut records them anew */
-        if (renderer && renderer.isWebGPURenderer && _fw && _fw.H && (C.bunY == null || Math.abs(C.y - C.bunY) > 0.5) && now - (C.bunAt || 0) > 250) {
+        if (!C.wear && renderer && renderer.isWebGPURenderer && _fw && _fw.H && (C.bunY == null || Math.abs(C.y - C.bunY) > 0.5) && now - (C.bunAt || 0) > 250) {
             C.bunY = C.y; C.bunAt = now;
             try { var bT = _ewBunTargets(_fw.H); for (var bi = 0; bi < bT.length; bi++) bT[bi]._ew_bunDirty = true; } catch (eB) {}
         }
@@ -113269,7 +113406,14 @@ const ThreeRenderer = (function () {
     function _fwEnter(P, R, M, ts, HR) {
         var H = P.H, U = _hqUnits(), C = R.T.C, s = (ts / C) / U, now = performance.now();
         var holder = new THREE.Group(); holder.name = 'hq_walked'; holder._ew_fwRoot = true; holder._ew_hzNearRoot = true; holder.applyMatrix4(M); holder.updateMatrix();
-        var HS = H.scene; holder.parent = HS; HS.children.push(holder);   // in the walk's own scene (no add: nothing 'arrived')
+        /* THE LIGHTS KEEP THEIR ORDER (2026-11-30): three keys every lit look by the frame's lights IN THE ORDER it meets them. The
+           holder used to go to the END of the walk's scene, so the room's real lights (a shadow lamp, a spot) moved behind every
+           other light of the scene the moment the fight began: the same lights in another order = a new key = every lit look of
+           the room built again with new pipelines, at fight start and again on the way back. The holder now stands exactly where
+           the room's parts stood. Old rule: window.EW_FW_HOLDER_LAST. */
+        var HS = H.scene; holder.parent = HS;
+        var hAt = (typeof window !== 'undefined' && window.EW_FW_HOLDER_LAST) ? -1 : HS.children.indexOf(H.partRoot);
+        if (hAt >= 0) HS.children.splice(hAt, 0, holder); else HS.children.push(holder);   // in the walk's own scene (no add: nothing 'arrived')
         var F = _fw = { on: true, H: H, P: P, R: R, HS: HS, off: [], lit: [], seeded: false, inDraw: false, walked: false, camSave: null, shSave: null, holder: holder, sky: null, M: M.clone(), inv: M.clone().invert(), s: s, ts: ts, moved: [], hid: [], cuts: [], ceil: [], geos: [], lights: null,
                         roots: [], floors: [], props: [], walls: {}, box: new THREE.Box3(), job: null, at: now, cutN: 0, rootN: 0, cam: null, frM: new THREE.Matrix4(), fr: new THREE.Frustum(), sph: new THREE.Sphere(), W: new THREE.Matrix4() };
         try { _fwEp++; var bT = _ewBunTargets(H); for (var bi = 0; bi < bT.length; bi++) bT[bi]._ew_bunDirty = true; } catch (eB) {}
@@ -113412,6 +113556,21 @@ const ThreeRenderer = (function () {
         if (rec.host) rec.host._ew_bunDirty = true;
         F.cuts.push(E); F.cutN++;
         return true;
+    }
+    /* THE FADER STAYS OUT (2026-11-30, with THE FADE IS NO NEW RECORDING): a piece that is NOT in a merged square draws from its group's
+       recording, and a fade swaps its look for a see-through copy and back: two new recordings of its whole group per fade, on
+       every camera move past it. The first time such a piece fades in a fight it leaves the recording (`_ew_bunOut`: one new
+       recording) and stays out until the fight ends: its later fades change nothing the recording holds. Old rule:
+       window.EW_FW_FADE_IN_REC. */
+    function _fwFadeOut(meshes) {
+        var F = _fw; if (!F || !F.on || (typeof window !== 'undefined' && window.EW_FW_FADE_IN_REC)) return;
+        for (var i = 0; i < meshes.length; i++) {
+            var mm = meshes[i]; if (!mm || mm._ew_fwCutE) continue;
+            var q = mm, d = 0; while (q.parent && !q.parent._ew_fwCont && d++ < 32) q = q.parent;
+            if (!q.parent || !q.parent._ew_fwCont || q._ew_bunOut === true || q._ew_hqBatch || q._ew_hqInst) continue;
+            (F.outs || (F.outs = [])).push({ o: q, out: q._ew_bunOut, v: q._ew_bunOutV }); q._ew_bunOut = true;
+            for (var a = q.parent; a; a = a.parent) { if (a._ew_bun || a._ew_fz) a._ew_bunDirty = true; if (a._ew_fwRoot) break; }
+        }
     }
     /* the piece back in its merged mesh (its batch still stands and it wears its own look again) */
     function _fwUncut(o) {
@@ -113652,6 +113811,7 @@ const ThreeRenderer = (function () {
         try { _fieldDeformRestore(); } catch (e) {}
         for (i = 0; i < F.geos.length; i++) { var ge = F.geos[i]; try { var cg = ge.o.geometry; if (cg !== ge.g) { ge.o.geometry = ge.g; if (cg && cg.dispose) cg.dispose(); } ge.o._ew_fwGeo = null; } catch (e) {} }
         /* the cuts */
+        if (F.outs) { for (i = 0; i < F.outs.length; i++) { var fo = F.outs[i]; try { fo.o._ew_bunOut = fo.out; fo.o._ew_bunOutV = fo.v; for (var fa = fo.o.parent; fa; fa = fa.parent) { if (fa._ew_bun || fa._ew_fz) fa._ew_bunDirty = true; if (fa._ew_fwRoot) break; } } catch (eOut) {} } F.outs = null; }   // THE FADER STAYS OUT: back in its recording
         var cuts = F.cuts.slice(); for (i = 0; i < cuts.length; i++) { try { _fwUncut(cuts[i].o); } catch (e) { console.warn('[HQ] a cut piece could not go back into its merged square', e); } }
         /* what was hidden */
         for (i = 0; i < F.hid.length; i++) { try { F.hid[i].visible = true; } catch (e) {} }
@@ -119043,6 +119203,7 @@ const ThreeRenderer = (function () {
             where: function () { try { return _ewWhereText(); } catch (e) { return 'ERR ' + e.message; } },   // THE WHERE LINE
             lands: function () { return { n: _asLand.n, ms: Math.round(_asLand.tot), worst: Math.round(_asLand.worst), spread: _asLand.held, waiting: _asLand.q.length }; },   // THE LANDINGS SPREAD
             fwHolder: function () { return _fw ? _fw.holder : null; },   // the walked room's holder while a fight draws it (a probe's way in)
+            cut: function () { var H = _hq || (_fw && _fw.H) || (_hqParked && _hqParked.H) || null; return { armed: !!_cut, wear: !!(_cut && _cut.wear), box: _cut ? _cut.box : null, y: _cut ? _cut.y : null, mats: _cut ? _cut.mats.size : 0, room: H ? H.cutWear : null, roomN: H ? (H.cutWearN | 0) : 0, worn: _cutWearN, planes: _EW_CUT_PL ? _EW_CUT_PL.map(function (p) { return p.constant; }) : null }; },   // THE CUT IS WORN FROM THE DOOR (dev)
             fw: function () { var F = _fw, K = { builds: _ewKeep.builds | 0, pipes: _ewKeep.pipes | 0, reused: _ewKeep.reused | 0, recs: (_ewBun && _ewBun.recs) | 0, kept: (_ewBun && _ewBun.fwKept) | 0, why: Object.assign({}, _ewBun.why), lampWhy: _ewBun.lampWhy || null, stale: _ewBun.staleLights | 0, frees: _ewBun.frees | 0, drawErr: _ewGpuInfo.drawErr || null,  spikes: (_ewBun.spikes || []).slice(-3), epoch: _ewBun.epoch, last: (_ewKeep.last || []).slice(-6), rig: _ewRigG ? { grows: _ewRigG.grows, n: _ewRigG.n, p: _ewRigG.k.p.length, d: _ewRigG.k.d.length, ds: _ewRigG.k.ds.length, srcP: _ewRigG.src.p.length } : null }; if (!F) return { on: false, parked: !!_hqParked, stats: _fieldRoomStats, keep: K }; var L = F.H.ckList || [], out = 0; for (var i = 0; i < L.length; i++) if (L[i]._ew_ckOut) out++; return { on: F.on, kids: F.HS.children.map(function (c) { return (c.name || c.type) + (c.visible ? '' : ' (off)') + (c.children.length ? ' [' + c.children.length + ']' : ''); }).slice(0, 40), camAs: !!F.camSave, seeded: F.seeded, sh: !!F.shSave, roots: F.roots.length, big: F.bigN | 0, floors: F.floors.length, props: F.props.length, cuts: F.cuts.length, cutN: F.cutN, hid: F.hid.length, ceil: F.ceil.length, walls: Object.keys(F.walls).join(''), job: F.job ? 'running' : ('done in ' + Math.round(F.jobMs || 0) + ' ms'), chunks: L.length, chunksOut: out, lights: F.lights ? F.lights.length : null, s: F.s, faded: _occFaded.size, keep: K }; },   // THE FIGHT IN THE WALKED ROOM
             freeze: function () { return _hqFreezeStats(); }, doors: function () { return _hq ? _hq.doors : null; }, cityDoors: function () { return _hq ? _hq.cityDoors : null; }, freezeRelease: function () { _hqFzRelease('asked'); },   // THE FREEZE
             still: function () { return _hqStillStats(); }, stillWalk: function (dtMs) { if (!_hq) return null; var t0 = performance.now(); _hqStillSceneWalk(_hq.scene); return { ms: +(performance.now() - t0).toFixed(2), last: _hqStLast }; }, stillWake: function (o) { _hqStillWake(o); },
