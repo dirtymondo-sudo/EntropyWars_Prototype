@@ -33,21 +33,21 @@ module.exports = {
         /* ── THE SEALED DOOR at the back of the Skull Temple, behind the altar. Nobody says what it is or what is behind it (the plan: never explained).
            A slab of dark stone in a frame of bone-white stone, three bronze bands across it, no ring, no handle, no keyhole: it does not open and is
            not drawn as a door that could (no leaf, no frame a walker reads). The tribe's offerings at its foot, as if to keep it shut. ── */
-        ctx.look('sealed', 54.5, 2.05, 0, a => {
-            a.box(0, 0, -0.4, 7.4, 7.5, 0.8, TX.dark, 0x4c443e, { uv: [1.75, 1.75] });                                     // the wall the skull's back was walled up with
-            for (const s of [-1, 1]) a.box(s * 1.62, 0, 0.12, 0.5, 4.9, 0.5, TX.bone, BONE, { uv: [1.2, 1.2] });             // the jambs
-            a.box(0, 4.9, 0.12, 4.0, 0.7, 0.62, TX.bone, BONE, { uv: [1.2, 1.2] }); a.box(0, 5.6, 0.05, 3.2, 0.35, 0.45, TX.bone, 0xd0c8b0);   // the lintel
-            a.box(0, 0, 0.06, 2.74, 4.9, 0.3, TX.crag, 0x5e564c, { uv: [1.4, 1.4] });                                         // the slab
-            a.box(0, 0.05, 0.22, 0.05, 4.8, 0.03, null, 0x141010);                                                             // its seam down the middle
-            for (const yy of [0.9, 2.3, 3.7]) a.box(0, yy, 0.23, 2.76, 0.2, 0.06, TX.bronze, BRONZE);                           // three bronze bands across, riveted
-            for (const yy of [0.9, 2.3, 3.7]) for (const xx of [-1.1, -0.4, 0.4, 1.1]) a.box(xx, yy + 0.06, 0.27, 0.08, 0.08, 0.04, TX.bronze, 0xe0a858);
-            for (let i = 0; i < 7; i++) a.box(-1.5 + i * 0.5, 5.25, 0.44, 0.16, 0.34, 0.08, TX.bone, 0xf0e8d0);                  // a row of carved teeth under the lintel
-            for (const [xx, yy, hh] of [[-0.9, 0.3, 1.2], [-0.75, 0.45, 0.9], [0.95, 0.2, 1.4], [0.8, 0.5, 0.7]]) a.box(xx, yy, 0.22, 0.04, hh, 0.02, null, 0x221c18);   // scratches low on the slab
+        ctx.look('sealed', 54.5, 2.35, 0, a => {   // (low and squat: past the altar the skull's palate comes down to 3.5 m)
+            a.box(0, 0, -0.4, 7.4, 3.7, 0.8, TX.dark, 0x4c443e, { uv: [1.75, 1.75] });                                     // the wall the back of the mouth was walled up with
+            for (const s of [-1, 1]) a.box(s * 1.42, 0, 0.12, 0.46, 2.7, 0.5, TX.bone, BONE, { uv: [1.2, 1.2] });             // the jambs
+            a.box(0, 2.7, 0.12, 3.5, 0.5, 0.62, TX.bone, BONE, { uv: [1.2, 1.2] });                                           // the lintel
+            a.box(0, 0, 0.06, 2.4, 2.7, 0.3, TX.crag, 0x5e564c, { uv: [1.4, 1.4] });                                          // the slab
+            a.box(0, 0.05, 0.22, 0.05, 2.6, 0.03, null, 0x141010);                                                             // its seam down the middle
+            for (const yy of [0.5, 1.25, 2.0]) a.box(0, yy, 0.23, 2.42, 0.18, 0.06, TX.bronze, BRONZE);                         // three bronze bands across, riveted
+            for (const yy of [0.5, 1.25, 2.0]) for (const xx of [-0.95, -0.35, 0.35, 0.95]) a.box(xx, yy + 0.05, 0.27, 0.08, 0.08, 0.04, TX.bronze, 0xe0a858);
+            for (let i = 0; i < 6; i++) a.box(-1.25 + i * 0.5, 2.78, 0.44, 0.16, 0.3, 0.08, TX.bone, 0xf0e8d0);                 // a row of carved teeth on the lintel
+            for (const [xx, yy, hh] of [[-0.8, 0.2, 0.9], [-0.66, 0.32, 0.7], [0.85, 0.15, 1.0], [0.7, 0.4, 0.55]]) a.box(xx, yy, 0.22, 0.04, hh, 0.02, null, 0x221c18);   // scratches low on the slab
         }, g(54, 2));   // (its foot named: at the square's edge the ground under it would be read off the rock behind)
-        { const G2 = g(54, 2); for (const fx of [54.05, 54.5, 54.95]) ctx.at('skull', fx, 2.12, { y: r2(G2 + 5.42), face: 180, noBlock: true });
-          ctx.at('brazier', 54.13, 2.7, { noBlock: true, floor: true }); ctx.at('brazier', 54.87, 2.7, { noBlock: true, floor: true });                                 // the only light in the skull (`floor`: on the ground, not on the unseen wall's top)
-          ctx.at('cnd_clump_4', 54.32, 2.36, { noLight: true, noBlock: true, floor: true }); ctx.at('cnd_clump_5', 54.7, 2.34, { noLight: true, noBlock: true, floor: true }); ctx.at('mh_pottery', 54.5, 2.42, { noBlock: true, floor: true, face: 0 });
-          ctx.at('skull_pile', 54.5, 2.85, { noBlock: true, floor: true, face: 200 }); ctx.at('cattle_skull', 54.3, 2.95, { noBlock: true, floor: true, face: 160 }); }
+        { const G2 = g(54, 2); for (const fx of [54.1, 54.5, 54.9]) ctx.at('skull', fx, 2.42, { y: r2(G2 + 3.22), face: 180, noBlock: true });
+          ctx.at('brazier', 54.06, 2.85, { noBlock: true, floor: true }); ctx.at('brazier', 54.94, 2.85, { noBlock: true, floor: true });   // the only light in the skull (`floor`: on the ground, not on the unseen wall's top)
+          ctx.at('cnd_clump_4', 54.33, 2.62, { noLight: true, noBlock: true, floor: true }); ctx.at('cnd_clump_5', 54.69, 2.6, { noLight: true, noBlock: true, floor: true }); ctx.at('mh_pottery', 54.5, 2.66, { noBlock: true, face: 0, floor: true });
+          ctx.at('skull_pile', 54.5, 2.92, { noBlock: true, face: 200, floor: true }); }
         /* ── the Skull Temple's yard: skulls on poles either side of the maw, dead trees in its corners ── */
         [[52.6, 6.3], [52.6, 7.6], [56.4, 6.3], [56.4, 7.6], [50.2, 4.2], [58.8, 4.2]].forEach(([fx, fy]) => pole(fx, fy, 3.0));
         { let q = near(49, 3, 1); if (q) ctx.P('burnt_tree', q[0], q[1], { h: 6.5, face: 30 }); q = near(58, 9, 1); if (q) ctx.P('burnt_tree', q[0], q[1], { h: 5.5, face: 200 }); }
