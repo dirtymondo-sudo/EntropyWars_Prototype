@@ -225,9 +225,9 @@
   "nz": 60,
   "h0": -2.85,
   "hs": 0.25,
-  "v": "da8d92430e",
-  "bytes": 863,
-  "s": "0.5"
+  "v": "45ad3dd59f",
+  "bytes": 875,
+  "s": "0.6"
  },
  "site_prebuilt_skinwalker_ow_house": {
   "id": "site_prebuilt_skinwalker_ow_house",
@@ -705,8 +705,8 @@
   "nz": 48,
   "h0": 1.75,
   "hs": 0.25,
-  "v": "9707d9f130",
-  "bytes": 1918,
-  "s": "2.7"
+  "v": "11f6d0d33e",
+  "bytes": 2032,
+  "s": "2.3"
  }
 }

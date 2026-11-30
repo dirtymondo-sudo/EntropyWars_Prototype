@@ -47,6 +47,7 @@ const J = v => JSON.stringify(v).replace(/"([a-zA-Z_][a-zA-Z0-9_]*)":/g, '$1:').
 const B = DP.build(plan); DP.check(B, { noRoom: true });
 if (B.FAIL.length) throw new Error('the plan fails draw-plan.js:\n  ' + B.FAIL.join('\n  '));
 const W = B.W, H = B.H, N = B.N, T = B.T, L = B.L, RAMP = B.RAMP;
+const DN0 = plan.doors[0][0];   // the Bone Gate's column (the trail north)
 const HX = W * C / 2, HZ = H * C / 2;
 const gx = c => r2(-HX + c * C), gz = c => r2(-HZ + c * C), mx = c => r2(-HX + (c + 0.5) * C), mz = c => r2(-HZ + (c + 0.5) * C);
 const inG = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
@@ -84,7 +85,14 @@ for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const o = y * W + x;
       got.forEach(([x, y, lo]) => { const o = y * W + x; hgt[o] = lo * LV; hard[o] = 1; FOOT[o] = lo; }); todo = next; }
   todo.forEach(([x, y]) => { const o = y * W + x; hgt[o] = L[y][x] * LV; hard[o] = 1; FOOT[o] = L[y][x]; }); }
 /* the rock and the mass: one whole level over everything walked beside it, an `r` square never under its plan level, rising away from the ways */
-const HI = 16, RIM_TOP = 26;
+const HI = 16;
+/* THE NATURAL EDGE (2026-11-30, mondo: "i'm not really feeling the big walls as the boundary of the room ... Mountains and rocks or skulls and
+   bones or trees or whatever for natural boundaries"): the room is on the SURFACE now (south of Came A Lot's Forest, under a real sky), and the
+   rock within three squares of its line is no cavern wall but a RIDGE: 4 to 9 levels over the ground it backs, rising and falling along the line
+   (two slow waves, so it reads as peaks and saddles), lower on the north where it is the forest's wooded rise (3 to 5). Past the line the world
+   map's own land carries on (`terrain.edges.world`): the ring of plots round the room is bare rock on the map, so mountains stand behind it. */
+const ridgeLv = (x, y) => { const w = 0.5 + 0.25 * Math.sin(x * 0.37 + y * 0.29) + 0.25 * Math.sin(x * 0.11 - y * 0.17 + 1.3), north = y <= 3 && x > 3 && x < W - 4;
+    return north ? 3 + 2 * w : 4 + 5 * w; };
 /* THE LOW LIPS: the rock along a lookout's edge is a kerb 0.45 of a level high (over a step, under the eye), so the land is SEEN from it.
    THE SKULL'S SEAT: the rock between the Crag Stair's first landing and its top terrace stays one level over the ground beside it: the Skull Crag's face (hb_skull_cliff) stands in it (a thing past the room's edge is cut by the cavern's wall: the skull stands inside) */
 const LIPS = [[24, 11, 35, 11], [48, 36, 52, 36], [55, 36, 58, 36]], SEAT = [[43, 39, 47, 41]], inRects = (R, x, y) => R.some(q => x >= q[0] && x <= q[2] && y >= q[1] && y <= q[3]);
@@ -104,8 +112,8 @@ const edgeDist = (x, y) => Math.min(x, y, W - 1 - x, H - 1 - y);
       const vals = next.map(([x, y]) => { let s = 0, n = 0, m = -Infinity; for (const [dx, dy] of D8) { const X = x + dx, Y = y + dy; if (inG(X, Y) && !isNaN(hgt[Y * W + X]) && !open(X, Y) && !isW(X, Y) && !isF(X, Y)) { s += hgt[Y * W + X]; n++; m = Math.max(m, hgt[Y * W + X]); } }
           const jungle = distOf(x, y) === 'J', edge = x === 0 || y === 0 || x === W - 1 || y === H - 1;
           let base = -Infinity; for (const [dx, dy] of D8) { const X = x + dx, Y = y + dy; if (inG(X, Y) && !isNaN(BASE[Y * W + X])) base = Math.max(base, BASE[Y * W + X]); }
-          /* inland the rock stays low (2.5 levels over the ground it stands by: the land is seen across it); within three squares of the room's edge it climbs to the cavern's wall */
-          const cap = inRects(SEAT, x, y) ? base * LV : edgeDist(x, y) <= 3 ? RIM_TOP * LV : (base + 2.5) * LV;
+          /* inland the rock stays low (2.5 levels over the ground it stands by: the land is seen across it); within three squares of the room's edge it is THE NATURAL EDGE's ridge */
+          const cap = inRects(SEAT, x, y) ? base * LV : edgeDist(x, y) <= 3 ? (base + ridgeLv(x, y)) * LV : (base + 2.5) * LV;
           return [Math.min(cap, (n ? (s / n + m) / 2 : HI * LV) + (jungle ? 0.2 + hash(x, y) * 0.5 : (0.7 + hash(x, y) * 1.3) * LV) + (edge && !jungle ? 2 * LV : 0)), base]; });
       next.forEach(([x, y], i) => { hgt[y * W + x] = vals[i][0]; BASE[y * W + x] = vals[i][1]; }); q = next; } }
 const hOf = (x, y) => r2(hgt[y * W + x]);                 // a square's ground, metres (a ramp square: its middle)
@@ -263,6 +271,28 @@ Object.keys(DIST).forEach(d => DIST[d].build(ctx));
       F.push({ k: 'tree', x: r2(mx(x) + (hash(x, y * 7) - 0.5) * 1.6), z: r2(mz(y) + (hash(x * 7, y) - 0.5) * 1.6), kind, h: r2(kind === 'fae_cap' ? 4 + hash(x + 9, y) * 5 : 6 + hash(x + 5, y + 3) * 5), r: 0.8 }); trees++; }
   count.jungleTrees = trees; }
 
+/* ── THE NATURAL EDGE, DRESSED (2026-11-30, the move to the surface; mondo: "Mountains and rocks or skulls and bones or trees or whatever"): the ridge
+   round the land (THE NATURAL EDGE above) carries what the land beside it would grow or leave: on the north, the forest's own trees come over the rise
+   from Came A Lot; on the steppe and the giant's ground, red boulders, bleached skulls and bone heaps, a lone tree; on the crag, boulders and the
+   great canyon rocks; past the city wall, boulders and scrub trees. The jungle's ridge is its own trees (above). Never on a way, a ramp or the pass. ── */
+{ const n = { trees: 0, rocks: 0, bones: 0, crags: 0 }, ROCKS = ['wdes_rock_1_red', 'wdes_rock_2_red', 'wdes_rock_3_red'], BONES = ['skull_pile', 'cattle_skull', 'wdes_bison_skull'], FOREST_T = ['tree', 'tree_2', 'tree_3', 'tree_5'];
+  const pass = (x, y) => y <= 5 && Math.abs(x - DN0) <= 4;
+  const put = (key, x, y, o) => { props.push(Object.assign({ key, x: r2(mx(x) + (hash(x * 13, y) - 0.5) * 1.4), z: r2(mz(y) + (hash(x, y * 13) - 0.5) * 1.4), face: Math.round(hash(x + 31, y + 7) * 360), noBlock: true }, o || {})); };
+  let lastCrag = -99;
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const ed = edgeDist(x, y); if (ed > 3 || open(x, y) || isW(x, y) || isF(x, y) || taken.has(x + ',' + y) || WAYSQ.has(x + ',' + y) || rampOf(x, y) || pass(x, y)) continue;
+      const d = distOf(x, y); if (d === 'J' && T[y][x] !== 'r') continue;   // the jungle's bank: its own trees
+      const v = hash(x * 5 + 3, y * 3 + 11), north = y <= 3 && x > 3 && x < W - 4;
+      if (north) { if (v < 0.55) { F.push({ k: 'tree', x: r2(mx(x) + (hash(x, y * 7) - 0.5) * 1.6), z: r2(mz(y) + (hash(x * 7, y) - 0.5) * 1.6), kind: FOREST_T[Math.floor(hash(x + 2, y + 9) * 4)], h: r2(7 + hash(x + 5, y + 3) * 5), r: 0.8 }); n.trees++; }
+          else if (v < 0.66) { put(ROCKS[Math.floor(hash(x, y + 5) * 3)], x, y); n.rocks++; } continue; }
+      /* the great canyon rocks: one about every eleven squares along the outer two rows of the crag and the giant's ground */
+      if ((d === 'R' || d === 'G') && ed >= 1 && ed <= 2 && (x + y) - lastCrag >= 11 && v < 0.5) { put('wdes_canyon_rock', x, y, { face: Math.round(hash(x, y) * 4) * 90 }); lastCrag = x + y; n.crags++; continue; }
+      if (d === 'S' || d === 'G') { if (v < 0.2) { put(BONES[Math.floor(hash(x + 3, y) * 3)], x, y); n.bones++; } else if (v < 0.38) { put(ROCKS[Math.floor(hash(x, y + 5) * 3)], x, y); n.rocks++; }
+          else if (v < 0.45) { F.push({ k: 'tree', x: mx(x), z: mz(y), kind: 'tree_3', h: r2(6 + hash(x, y) * 3), r: 0.7 }); n.trees++; } continue; }
+      if (d === 'R') { if (v < 0.08) { put('skull_pile', x, y); n.bones++; } else if (v < 0.42) { put(ROCKS[Math.floor(hash(x, y + 5) * 3)], x, y); n.rocks++; } continue; }
+      /* the city's side (south of the Thieves' Quarter and the Pit): boulders and scrub trees */
+      if (v < 0.28) { put(ROCKS[Math.floor(hash(x, y + 5) * 3)], x, y); n.rocks++; } else if (v < 0.5) { F.push({ k: 'tree', x: mx(x), z: mz(y), kind: FOREST_T[Math.floor(hash(x + 2, y + 9) * 4)], h: r2(6 + hash(x + 5, y + 3) * 4), r: 0.7 }); n.trees++; } }
+  count.edge = n; }
+
 /* ── THE WALK CHECK: from the Bone Gate, every open square the plan reaches on foot is reached with the blockers in (a step up over a ledge is
    refused, a drop is walked, a stair, a climb and the bridge are both ways); every `reach` square a district names is walked to ── */
 { const blk = BLK;
@@ -280,29 +310,27 @@ props.forEach(p => { if (!CAT[p.key]) errs.push('not in the catalogue: ' + p.key
 if (errs.length) { console.log(errs.join('\n')); if (!DRY) throw new Error(errs.length + ' problems'); }
 
 /* ── THE WAYS IN: the two link rows (DOOR_HQ.links), written between their own markers ── */
-const NEST = { x: 96.25, z: 75.25 };            // Hollow Earth's Nesting Ground, its south edge (square 63,45 of ug-hollow-earth.js), clear of the hot spring
+/* (2026-11-30, mondo: "move hyperbolea to the surface ... south of the camelot kingdom forest"): the cleft from Hollow Earth's Nesting Ground is gone; the
+   way in is THE OLD OAK'S TRAIL, a walked seam from Came A Lot's Forest (the Old Oak's plot, world -25,7) south through the pass to the Bone Gate: a
+   door row of this room (`doors` below) and its twin in the Forest (bake-camelot.js OUT, `ow_h_m25_8`). The hidden way stays: both ends are on the surface now. */
 const CAGES = { x: 8.75, z: -36.75 };           // the Colosseum's plaza, beside the east beast wagon at the Gate of Death (docs/areas/afterlife/districts/O.js)
 const DN = plan.doors[0], DS = plan.doors[1];
+const FOREST = 'site_prebuilt_camelot_ow_forest', SEAM = 'ow_h_m25_8';   // the seam's id: the Old Oak's plot (-25, 7), its south side (ow-move.js seamId)
+const DOORS = [{ id: SEAM, wall: 'n', x: mx(DN[0]), way: 'trail', label: 'CAME A LOT · THE FOREST', sub: 'THE BONE GATE · NORTH OVER THE PASS TO THE OLD OAK', action: { room: FOREST, at: SEAM }, desc: 'The trail climbs out of the pass between the ribs and goes down north into the trees.' }];
 const LINKS = [
-    "        { id: 'hollow_hyperbolea', route: 'hollow', way: 'trail',   // HYPERBOLEA (2026-11-30): the cleft south of the Nesting Ground comes out under the Bone Gate",
-    "          a: { site: 'prebuilt_hollow_earth', part: 'ug_hollow', wall: 'free', x: " + NEST.x + ", z: " + NEST.z + ", face: 0, passage: { len: 3, deep: 1.2 }, way: 'trail', sub: 'THE CLEFT · SOUTH TO HYPERBOLEA' },",
-    "          b: { site: '" + SITE + "', part: '" + PART + "', wall: 'n', x: " + mx(DN[0]) + ", way: 'trail', sub: 'THE BONE GATE · NORTH TO THE NESTING GROUND' },",
-    "          why: 'south of the nests the jungle closes over a cleft in the rock; the dinosaurs will not go down it, and the land at its foot was never under the Flood', note: 'on foot' },",
-    "        { id: 'colosseum_pit', route: 'hollow', leaf: 'leaf_cell', secret: true,   // HYPERBOLEA (2026-11-30, mondo's yes on the plan doc): the hidden way, a DRAUGHT at both ends",
-    "          a: { site: 'prebuilt_vatican', part: 'plots', wall: 'free', x: " + CAGES.x + ", z: " + CAGES.z + ", face: 0, sub: 'THE BEAST SHAFT · DOWN' },",
-    "          b: { site: '" + SITE + "', part: '" + PART + "', wall: 'free', x: " + mx(DS[0]) + ", z: " + r2(gz(DS[1] + 1) - 0.6) + ", face: 0, sub: 'THE BEAST SHAFT · UP TO THE COLOSSEUM' },",
-    "          why: 'the Colosseum\\'s beasts were never shipped in; the cages by the Gate of Death stand over a shaft, and what comes up it was caught in a land the empire does not put on maps', note: 'it smells of animals', draft: true },",
+    "        { id: 'colosseum_pit', route: 'seams', leaf: 'leaf_cell', secret: true,   // HYPERBOLEA (2026-11-30, mondo's yes on the plan doc): the hidden way, a DRAUGHT at both ends (on the surface since 11-30: a tunnel, not a shaft)",
+    "          a: { site: 'prebuilt_vatican', part: 'plots', wall: 'free', x: " + CAGES.x + ", z: " + CAGES.z + ", face: 0, sub: 'THE BEAST TUNNEL · UNDER THE GATE OF DEATH' },",
+    "          b: { site: '" + SITE + "', part: '" + PART + "', wall: 'free', x: " + mx(DS[0]) + ", z: " + r2(gz(DS[1] + 1) - 0.6) + ", face: 0, sub: 'THE BEAST TUNNEL · TO THE COLOSSEUM' },",
+    "          why: 'the Colosseum\\'s beasts were never shipped in; the cages by the Gate of Death stand over a tunnel, and what comes along it was caught in a land the empire does not put on maps', note: 'it smells of animals', draft: true },",
 ];
 
 /* ── the room ── */
-const sp = plan.start, SH = 112;   // the cavern's roof far overhead, in the haze
+const sp = plan.start, SH = 30;   // an open room: no roof (the shell's height is only its box)
 const names = B.PLOTS.map(p => ['P' + String(p.bx).padStart(2, '0') + '-' + String(p.by).padStart(2, '0'), p.name, p.d, p.level]);
 const districts = {}; Object.keys(plan.districts).forEach(k => { districts[k] = plan.districts[k].name; });
-const SUNS = [
-    { x: 0, y: 84, z: 0, color: 0xffd2a0, intensity: 1.5, dist: 330, decay: 1 },                       // the Inner Sun's light through the crust: warm, over the whole land
-    { x: mx(8), y: r2(10 * LV + 26), z: mz(12), color: 0xffb880, intensity: 0.6, dist: 150, decay: 1.2 },       // the Red Steppe
-    { x: mx(10), y: r2(6 * LV + 16), z: mz(32), color: 0x9affc8, intensity: 0.7, dist: 90, decay: 1.3 },        // the Mushroom Jungle's green glow
-    { x: mx(54), y: r2(16 * LV + 18), z: mz(40), color: 0xb89aff, intensity: 0.9, dist: 90, decay: 1.3 },       // the Black Tower's violet
+const SUNS = [   /* under the real sky since 11-30: the clock's sun lights the land; these two are the places' own glows (seen at dusk and night) */
+    { x: mx(10), y: r2(6 * LV + 16), z: mz(32), color: 0x9affc8, intensity: 0.5, dist: 90, decay: 1.3 },        // the Mushroom Jungle's green glow
+    { x: mx(54), y: r2(16 * LV + 18), z: mz(40), color: 0xb89aff, intensity: 0.7, dist: 90, decay: 1.3 },       // the Black Tower's violet
 ];
 const Lr = [];
 Lr.push("        /* HYPERBOLEA-BEGIN — HYPERBOLEA, THE ROOM (2026-11-30, mondo's yes on the plan doc \"Sword and sorcery area plan\"): written by `node bake-hyperbolea.js` from docs/plans/world-polish/plans/hyperbolea.js + docs/areas/hyperbolea/districts/. Never hand-edit between the markers. */");
@@ -310,19 +338,23 @@ Lr.push('        ' + ROOM + ': {');
 Lr.push("            label: 'HYPERBOLEA',");
 Lr.push("            sub: 'THE RED STEPPE · THE FALLEN GIANT · THE MUSHROOM JUNGLE · THE WICKED CITY · THE SKULL CRAG',");
 Lr.push("            kind: 'box', site: '" + SITE + "', part: '" + PART + "',");
-Lr.push("            /* THE ONE WORLD: under layer, 5 x 4 plots straight south of Hollow Earth (-8..-3 x 10..13): the Bone Gate's plot lies under the Nesting Ground's */");
-Lr.push("            world: { hub: 'cavern', layer: 'under', wx: -5, wy: 14 },");
-Lr.push('            shell: { w: ' + r2(2 * HX) + ', d: ' + r2(2 * HZ) + ', h: ' + SH + ', wallH: ' + SH + ', dadoH: 1.1, open: false,');
-Lr.push('                     floor: ' + J(TX.steppe) + ', wall: ' + J(TX.rock) + ', dado: ' + J(TX.rock) + ', trim: ' + J(TX.rock) + ', ceiling: ' + J(TX.crag) + ', floorColor: 0x8a8278, wallColor: 0x5e5850, dadoColor: 0x4a443e, ceilColor: 0x1e1b18,');
-Lr.push('                     pipes: false, strips: false, lights: [], mood: { light: 0xffd8b0, ambient: 0.4, hero: false }, plate: { x: ' + mx(sp[0]) + ', z: ' + mz(sp[1]) + ', y: ' + r2(hOf(sp[0], sp[1]) + 4.2) + ' },');
-Lr.push("                     fog: { color: 0x94664a, density: 0.007 }, look: { name: 'HYPERBOLEA', retro: { enabled: true, preset: 'amber', pixelSize: 1, ditherStrength: 0.36, grain: 0.024, tintAmount: 0.24, levels: 26 }, cin: { vignette: true, vigAmount: 0.36, vigSize: 0.54 }, nightMood: 0.2, bloom: 0.3 },");
+Lr.push("            /* THE ONE WORLD (moved 2026-11-30, mondo): on the SURFACE, 5 x 4 plots straight south of Came A Lot's Forest (-27..-23 x 3..7); the Bone Gate's plot is south of the Old Oak's */");
+Lr.push("            world: { hub: 'kingdom', layer: 'surface', wx: -27, wy: 8 },");
+Lr.push('            shell: { w: ' + r2(2 * HX) + ', d: ' + r2(2 * HZ) + ', h: ' + SH + ', wallH: ' + SH + ', dadoH: 1, open: true, edge: \'open\',');
+Lr.push('                     floor: ' + J(TX.steppe) + ', wall: ' + J(TX.rock) + ', dado: ' + J(TX.rock) + ', trim: ' + J(TX.rock) + ', ceiling: ' + J(TX.rock) + ', apron: ' + J(TX.steppe) + ', skirt: ' + J(TX.rock) + ', apronColor: 0xffffff, floorColor: 0x8a8278, wallColor: 0x5e5850, dadoColor: 0x4a443e,');
+Lr.push('                     pipes: false, strips: false, lights: [], mood: { lamp: 0xffb070, glow: 0xff9a50, strip: 0xffd0a0, light: 0xfff0d8, ambient: 0.56 }, plate: { x: ' + mx(sp[0]) + ', z: ' + mz(sp[1]) + ', y: ' + r2(hOf(sp[0], sp[1]) + 4.2) + ' },');
+/* THE SKY (2026-11-30): a hot dusty day over the land on the clock (HQ_WORLD_CLOCK.dayLook has its warm haze), the far sights of the map, a range of its own south */
+Lr.push("                     sky: { night: 0, tint: 0xb8a890, tintAmt: 0.3, stars: 0.5, nebula: 0.3, day: 1, clouds: 0.25, fog: { color: 0xd2b08a, amount: 0.5, top: 0.06, band: 0.5, density: 0.006 }, scenery: 'none', landmarks: 'world' },");
+Lr.push("                     look: { name: 'HYPERBOLEA', retro: { enabled: true, preset: 'amber', pixelSize: 1, ditherStrength: 0.36, grain: 0.024, tintAmount: 0.22, levels: 26 }, cin: { vignette: true, vigAmount: 0.32, vigSize: 0.56 }, nightMood: 0.15, bloom: 0.26 },");
 Lr.push('                     suns: ' + J(SUNS) + ' },');
-Lr.push("            parti: 'The land the Flood never reached, under the Inner Sun: from the Bone Gate the red steppe falls away to a walled city of mud brick and bronze round its fighting pit, a dead giant lies along the east, a jungle of giant mushrooms fills the west, and over all of it the Black Tower stands on the Skull Crag.',");
+Lr.push("            parti: 'The land the Flood never reached, behind the mountains south of Came A Lot: from the Bone Gate the red steppe falls away to a walled city of mud brick and bronze round its fighting pit, a dead giant lies along the east, a jungle of giant mushrooms fills the west, and over all of it the Black Tower stands on the Skull Crag.',");
 Lr.push("            typology: 'grid',");
 Lr.push('            plots: { cell: ' + C + ', plot: ' + (N * C) + ', nx: ' + (W / N) + ', nz: ' + (H / N) + ', districts: ' + J(districts) + ', names: ' + J(names) + ' },');
 Lr.push('            terrain: {');
 Lr.push('                res: 0.875, floor: ' + J(TX.steppe) + ', cliff: ' + J(TX.rock) + ', path: ' + J(TX.road) + ", stairs: 'stone',");
 Lr.push('                noise: { amp: 0, scale: 5 }, crag: false, stalactites: false,');
+Lr.push("                /* THE HORIZON READS THE MAP: the land past every line is the world's own ground (bare rock round the room: mountains), the trail north opens the pass */");
+Lr.push('                backdrop: false, edges: { world: true, reach: 440, ways: [{ side: \'n\', at: ' + mx(DN[0]) + ' }] },');
 Lr.push('                /* THE HEIGHTS ARE THE PLAN: every open square flat at its level (four corners a square, cm; a ramp square tilts); a ledge is a real drop; the rock stands a level over everything walked */');
 Lr.push('                slope: { cells: { res: ' + C + ', x0: ' + gx(0) + ', z0: ' + gz(0) + ', nx: ' + W + ', nz: ' + H + ", d: '" + slope.toString('base64') + "' } },");
 Lr.push('                paint: { pal: ' + J(PAL) + ", t: 'u8', res: " + C + ', x0: ' + mx(0) + ', z0: ' + mz(0) + ', nx: ' + W + ', nz: ' + H + ", d: '" + Buffer.from(paint).toString('base64') + "' },");
@@ -330,7 +362,9 @@ Lr.push('                features: [');
 F.concat(ARCH).forEach(f => Lr.push('                    ' + J(f) + ','));
 Lr.push('                ],');
 Lr.push('            },');
-Lr.push('            doors: [],');
+Lr.push('            doors: [');
+DOORS.forEach(d => Lr.push('                ' + J(d) + ','));
+Lr.push('            ],');
 Lr.push('            counters: [],');
 Lr.push('            props: [');
 for (let i = 0; i < props.length; i += 4) Lr.push('                ' + props.slice(i, i + 4).map(J).join(', ') + ',');
@@ -366,8 +400,8 @@ const file = path.join(REPO, 'data.js'); let src = fs.readFileSync(file, 'utf8')
 { const BEGIN = '        /* HYPERBOLEA-BEGIN', END = '        /* HYPERBOLEA-END */\n', b0 = src.indexOf(BEGIN), b1 = src.indexOf(END);
   if (b0 >= 0 && b1 > b0) src = src.slice(0, b0) + BLOCK + src.slice(b1 + END.length);
   else { const anchor = '        /* UG:hollow-END */\n', a = src.indexOf(anchor); if (a < 0) throw new Error('no UG:hollow-END marker to write after'); src = src.slice(0, a + anchor.length) + BLOCK + src.slice(a + anchor.length); } }
-{ const BEGIN = '        /* HYPERBOLEA-LINKS-BEGIN (bake-hyperbolea.js writes these two rows) */\n', END = '        /* HYPERBOLEA-LINKS-END */\n', blk = BEGIN + LINKS.join('\n') + '\n' + END, b0 = src.indexOf(BEGIN), b1 = src.indexOf(END);
+{ const BEGIN = '        /* HYPERBOLEA-LINKS-BEGIN (bake-hyperbolea.js writes these rows) */\n', END = '        /* HYPERBOLEA-LINKS-END */\n', blk = BEGIN + LINKS.join('\n') + '\n' + END, b0 = src.indexOf(BEGIN), b1 = src.indexOf(END);
   if (b0 >= 0 && b1 > b0) src = src.slice(0, b0) + blk + src.slice(b1 + END.length);
   else { const anchor = "        { id: 'hollow_byrd', route: 'hollow'", a = src.indexOf(anchor); if (a < 0) throw new Error('no hollow_byrd link row to write before'); src = src.slice(0, a) + blk + src.slice(a); } }
 fs.writeFileSync(file, src);
-console.log('written: data.js ' + ROOM + ' + its two links');
+console.log('written: data.js ' + ROOM + ' + its link');
