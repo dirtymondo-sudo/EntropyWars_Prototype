@@ -3264,16 +3264,14 @@ const RACE_MODELS_3D = {
   /* 🦖🦣🦁 HYPERBOLEA'S BEASTS (2026-11-30 HYPERBOLEA'S BEASTS, thread "Build Hyperbolea's beast units"; mondo's picks 1, 3, 5, 7 of the concepts). Meshy
      image-to-3d (+ Meshy's rig for the people). THE RIDER: a Meshy rigged rider seated on the Meshy raptor in ONE skeleton (the
      rider's Hips under the raptor's back bone), bones and clips (Idle, Trot, Gallop, Bite, Roar, Hit, Death) made by bake-rider.py;
-     procRig 'riderMount' plays the file's own clips. When the raptor falls (battle.js _rdDismount: appearance.form 'foot') he wears
+     procRig 'riderMount': the shared library moves his top half, the raptor's own clips go under it (three-renderer.js THE RIDER'S ARMS). When the raptor falls (battle.js _rdDismount: appearance.form 'foot') he wears
      RIDER_FOOT_3D below, the Meshy rigged rider alone on the shared library. THE MAMMOTH: the Meshy mammoth weighted onto the
      elephant's bones with its own Idle / Walk / Run / Toss / Trumpet / Hit / Death (bake-mammoth.py); procRig 'mammothBody'. THE
      BEAST TAMER: a Meshy rigged woman on the shared library; her beasts are the animals the game already has. Sources: project
      files hyperbolea-beasts/models. */
   'rider': {
-    male: { model: 'https://cdn.entropywars.net/Assets/characters/races/rider/male/rider_m_mounted_v2.glb', clips: {}, procRig: 'riderMount', heightRatio: 1.3, yawOffset: 0, basicAttackKind: 'claw',
-      moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1 },
-    female: { model: 'https://cdn.entropywars.net/Assets/characters/races/rider/female/rider_f_mounted_v2.glb', clips: {}, procRig: 'riderMount', heightRatio: 1.25, yawOffset: 0, basicAttackKind: 'claw',
-      moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1 },
+    male: _mkUAL('rider/male', 'rider_m', { model: 'https://cdn.entropywars.net/Assets/characters/races/rider/male/rider_m_mounted_v2.glb', procRig: 'riderMount', heightRatio: 1.3, yawOffset: 0, basicAttackKind: 'claw' }),
+    female: _mkUAL('rider/female', 'rider_f', { model: 'https://cdn.entropywars.net/Assets/characters/races/rider/female/rider_f_mounted_v2.glb', procRig: 'riderMount', heightRatio: 1.25, yawOffset: 0, basicAttackKind: 'claw' }),
   },
   'mammoth': {
     male: { model: 'https://cdn.entropywars.net/Assets/characters/races/mammoth/male/mammoth.glb', clips: {}, procRig: 'mammothBody', heightRatio: 1.9, yawOffset: 0, basicAttackKind: 'claw',

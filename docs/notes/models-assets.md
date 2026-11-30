@@ -2943,6 +2943,11 @@ Meshy image-to-3d from mondo's picks (project files `hyperbolea-beasts/`: concep
   turn: now UpLeg -62°, Leg +88°, Foot -16°. The game draws the file's leg pose untouched (checked live: the leg bones' turns in the
   battle equal the file's rest), so the file is the only place to fix it. Re-baked as `rider_<m|f>_mounted_v2.glb` (new names, so no
   cached copy); the first files stay on R2 unused. Check a seat with the bones' world places: the knee's z must be ahead of the hip's.
+- THE RIDER'S ARMS (11-30, mondo: "only use the top half to animate their arms so they dont look stiff"): the riders are now
+  `_mkUAL` units; procRig `riderMount` (three-renderer.js `_rdBuild`) works the Centaur's way. The shared library bakes the rider's
+  clips, `_cenMerge` drops the Hips and leg tracks (holds them at the file's seat, `RD_LEGS`) and lays the raptor's own clip under
+  each one (`_rdGroup`: Idle / Trot / Gallop looped, Bite / Roar / Hit / Death once and held). So the spine, arms and head move with
+  every library idle, attack, cast and flinch while the legs stay astride.
 - The Beast Tamer: `Assets/characters/races/beasttamer/female/Meshy_AI_beast_tamer_Running.glb` on the shared library.
 - Pixel sprites (models-assets.md "THE PIXEL SPRITES FROM SPRITE AI"): front renders cut, `sprite_restyle` at 128, `<race>_px.png`.
 All six GLBs have their optimized copies (RULE #1f).
