@@ -2926,3 +2926,18 @@ The neck's straight half is stretched, then ONE neck mesh is shared by 7 nodes, 
 rooted on stump i % 3. Root extras carry {stumps, neckLen, heads, size}. three-renderer.js THE HYDRA (procRig `hydra`) poses it and
 `_hyTick` lays the live heads on their stumps, fans heads sharing one, hides the rest (scale 0.0001). Live at
 `Assets/characters/races/hydra/male/hydra.glb` (+ its KTX2 optimized copy).
+
+## HYPERBOLEA'S BEASTS' BONES (2026-11-30, `bake-rider.py`, `bake-mammoth.py`)
+Meshy image-to-3d from mondo's picks (project files `hyperbolea-beasts/`: concepts, `models/`, `sprites/`); the people rigged by Meshy.
+- `python3 -I bake-mammoth.py <elephant-3d.fbx> <mammoth.glb> <out.glb>` (bpy): the mammoth scaled feet-to-feet onto the game's elephant
+  (`Assets/world/animals/elephant/elephant-3d.fbx`) and its weights copied over (nearest), each leg's weights kept to its own side,
+  everything in front of the front hooves on the head (tusks + trunk ride the head: the elephant's longer trunk chain tore them), a
+  Laplacian smooth; the elephant's IDLE/WALK/RUN with the trunk curves dropped, plus Toss, Trumpet, Hit, Death made in code. Front +Z.
+  → `Assets/characters/races/mammoth/male/mammoth.glb`; procRig `mammothBody` (three-renderer.js `_hbFileClips`) plays the file's clips.
+- `python3 -I bake-rider.py ...` (bpy): the raptor gets hand-placed bones (`rp*`: hips, spine, chest, neck, head, four tail, arms, legs)
+  and nearest-bone weights; the Meshy rider's legs are posed seated and applied, the rider's armature joined into the raptor's (Hips
+  under `rpSpine`); clips Idle, Trot, Gallop, Bite, Roar, Hit, Death. → `Assets/characters/races/rider/<g>/rider_<m|f>_mounted.glb`,
+  procRig `riderMount`. On foot: `Meshy_AI_rider_<m|f>_Running.glb` beside it (the shared library).
+- The Beast Tamer: `Assets/characters/races/beasttamer/female/Meshy_AI_beast_tamer_Running.glb` on the shared library.
+- Pixel sprites (models-assets.md "THE PIXEL SPRITES FROM SPRITE AI"): front renders cut, `sprite_restyle` at 128, `<race>_px.png`.
+All six GLBs have their optimized copies (RULE #1f).

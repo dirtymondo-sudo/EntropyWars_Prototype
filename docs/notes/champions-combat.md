@@ -7583,3 +7583,24 @@ mondo picked concept 3 of four (the Pit Hydra: rust-red, iron collars, broken ch
   Water's douse takes the Burn off, so the stumps grow again. Magic that is not fire hurts the body but cuts no head.
 - No heads and no open stumps left: the hit kills it. VFX `hyCut` / `hyGrow` / `hySear` go through V.fire('impact') (relayed).
 - Probe: `playtest_hydra.js` (acts `cut`, `grow`, `sear`, `heads:N`, `strike:N`); `window._hyDebug` = init / turnStart / nextHead / hit.
+
+## HYPERBOLEA'S BEASTS: THE RIDER, THE MAMMOTH, THE BEAST TAMER (2026-11-30, thread "Build Hyperbolea's beast units"; Hyperbolea plan thread 6; mondo picked concepts 1, 3, 5, 7; the KITS are Claude's first pass, waiting for his look)
+Three new races in AVAILABLE_RACES (data.js + server.js), each with stats, class, affinity, profile, terrain, biome (`inner_earth`), family,
+finisher (borrowed stagings), price, a passive and four tree rows. battle.js block "HYPERBOLEA'S BEASTS" (after VENUS + THE EMPEROR).
+- THE RIDER ('both': the tribe's man and woman on a feathered raptor). Passive `rdMount` A MOUNT YOU CAN LOSE: the raptor's own HP is
+  `unit.rdMount / rdMountMax` (55% of max HP, set at the first hit; the HUD chip RAPTOR n/m, hud.js). While it stands EVERY blow lands on it
+  (`_rdMountTake`, applyDamageToUnit after the Abomination's line; the killing blow's overflow is lost, never the rider's). At 0,
+  `_rdDismount`: `appearance.form = 'foot'` (sprites.js getRace3DModel → RIDER_FOOT_3D, the Meshy rigged rider on the shared library;
+  three-renderer.js hashes the form into the structural serial so the body swaps at once), status `rdOnFoot` (kind 'state': no cleanse,
+  steal or dispel; MOV -2, for the fight), the killer Marked 3 rounds, and the four rows swap slot for slot like THE RAT KING
+  (`RIDER_FOOT_SWAP` through `_ratSwapKit`): Pounce → Bolas, Tail Sweep → Quick Step, Run Them Down → Avenge, Pack Roar → Last Stand.
+  The on-foot rows are data.js `RIDER_FOOT_SPELLS`, outside RACE_ABILITIES (no pool, no borrow). All plain values: rides the state sync.
+- THE MAMMOTH (one body, under male). Passive `mmThickWool`: 20% less physical damage (`_mmWoolMult`). 6,000 kg = colossal: no push
+  moves it (getUnitPushDistance). ONE SQUARE for now; the four-square body (walks through small units, carries an ally) is its own engine
+  job (no unit in the engine has more than one square). Rows: Tusk Toss (push 2), Stampede (dash 4), Trumpet (self 5x5, push 1, Feared),
+  Ice Age Stomp (3x3, Slow).
+- THE BEAST TAMER (female). Rows: Call the Lion (new summonDef key `lion`: three-renderer.js `_SUMMON_ANIMALS.lion` draws the animals'
+  PSX lion, SUMMON_LOOK 🦁 mauls), the handler's Wolf Pack and Elephant (shared rows), Sic 'Em (`btSicEm: 6`: after the hit every summon
+  of hers within 6 of the target leaps to a free square beside it and bites, `_btSicEm` from the after-cast hooks). Passive `btBeasts`:
+  her summons bite 20% harder and take one more hit (`_btBeastJoin` in the summonUnit block).
+Models: models-assets.md "HYPERBOLEA'S BEASTS' BONES".

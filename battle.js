@@ -16660,6 +16660,97 @@
             return 1;
         }
         window._veAfterCast = _veAfterCast; window._veAdoredHit = _veAdoredHit; window._veAveMult = _veAveMult;
+        /* ═══ HYPERBOLEA'S BEASTS (2026-11-30, thread "Build Hyperbolea's beast units"; mondo's picks: the Rider on his raptor, the
+           Mammoth, the Beast Tamer; the kits are Claude's first pass, waiting for his look) ═══ Host-side like THE RAT KING: plain numbers,
+           statuses and the unit's own appearance / spell rows, all riding the state sync, so the guest's model, menu and chips follow by
+           themselves; the texts go through showFloatingTextForUnit (relayed).
+             · THE RIDER (passive rdMount): the raptor has its own HP (unit.rdMount / rdMountMax, 55% of max HP, set at the first hit).
+               While it stands, every blow (any kind) lands on it and the Rider takes nothing (_rdMountTake, in applyDamageToUnit). When it
+               falls (_rdDismount): appearance.form = 'foot' (sprites.js getRace3DModel → RIDER_FOOT_3D), rdOnFoot for the rest of the
+               fight (2 squares slower), the killer Marked for 3 rounds, and his four rows turn into the on-foot four in the same slots
+               (RIDER_FOOT_SWAP, data.js RIDER_FOOT_SPELLS; _ratSwapKit).
+             · THE MAMMOTH (passive mmThickWool): 20% less physical damage (_mmWoolMult). 6,000 kg: colossal, nothing pushes it.
+             · THE BEAST TAMER (passive btBeasts): her summons bite 20% harder and take one more hit (summonUnit). Sic 'Em (`btSicEm`):
+               every beast of hers within 6 of the target leaps beside it and bites at once (_btSicEm, from the after-cast hooks).
+           Notes: docs/notes/champions-combat.md "HYPERBOLEA'S BEASTS". */
+        const RIDER_MOUNT_PCT = 0.55, RIDER_MARK_ROUNDS = 3, MM_WOOL_MULT = 0.8, BT_BITE_MULT = 1.2;
+        const RIDER_FOOT_SWAP = { rdPounce: 'rdBolas', rdTailSweep: 'rdQuickStep', rdRunDown: 'rdAvenge', rdPackRoar: 'rdLastStand' };
+        function _rdMounted(u) { return !!(u && u.race === 'rider' && !(u.appearance && u.appearance.form === 'foot')); }
+        function _rdMountMaxOf(u) { return Math.max(1, Math.round((u.maxHp || 0) * RIDER_MOUNT_PCT)); }
+        function _rdMountTake(target, dmg, src, opts) {
+            if (!_rdMounted(target) || !(dmg > 0) || target.dead || (opts && opts._linkEcho)) return dmg;
+            if (typeof unitHasPassive === 'function' && !unitHasPassive(target, 'rdMount')) return dmg;
+            if (target.rdMountMax == null) { target.rdMountMax = _rdMountMaxOf(target); target.rdMount = target.rdMountMax; }
+            const hp = Math.max(0, target.rdMount | 0);
+            if (hp <= 0) return dmg;
+            const take = Math.min(hp, Math.round(dmg));
+            target.rdMount = hp - take;
+            _crFloat(target, `🦖 −${take}`, 'damage');
+            if (typeof markDirty === 'function') markDirty('hud', 'selectedUnit');
+            if (target.rdMount <= 0) _rdDismount(target, src);
+            return 0;   // the raptor takes the whole blow, the last one too
+        }
+        function _rdDismount(u, src) {
+            if (!u || u.race !== 'rider' || !_rdMounted(u)) return;
+            u.rdMount = 0;
+            u.appearance = Object.assign({}, u.appearance || {}, { form: 'foot' });   // a new object: never the roster's own look
+            _ratSwapKit(u, RIDER_FOOT_SWAP);
+            applyStatusPayload(u, { id: 'rdOnFoot', duration: 99 }, '', u);
+            addLog(`🦖 ${_ctName(u)}'s raptor goes down! He is on foot.`);
+            _crFloat(u, '🦖 RAPTOR DOWN', 'debuff');
+            if (src && src.id !== u.id && _nrAlive(src) && isEnemyUnit(u, src)) {
+                applyStatusPayload(src, { id: 'marked', duration: RIDER_MARK_ROUNDS, bonusDamage: 30 }, 'A Mount You Can Lose: ', u);
+                addLog(`🎯 ${_ctName(u)} will not forget it: ${_ctName(src)} is Marked for ${RIDER_MARK_ROUNDS} rounds.`);
+            }
+            if (typeof scheduleBoardRender === 'function') scheduleBoardRender();
+        }
+        function _mmWoolMult(target, damageType, opts) {
+            if (!target || target.race !== 'mammoth' || damageType !== 'physical' || (opts && opts._linkEcho)) return 1;
+            return (typeof unitHasPassive !== 'function' || unitHasPassive(target, 'mmThickWool')) ? MM_WOOL_MULT : 1;
+        }
+        /* summonUnit, the moment a beast of hers joins: harder bite, one more hit */
+        function _btBeastJoin(unit, t) {
+            if (!unit || !t || unit.race !== 'beast tamer') return;
+            if (typeof unitHasPassive === 'function' && !unitHasPassive(unit, 'btBeasts')) return;
+            t.dmg = Math.round((t.dmg || 0) * BT_BITE_MULT);
+            t.hp = (t.hp || 0) + 1; t.maxHp = (t.maxHp || 0) + 1;
+        }
+        function _btSicEm(unit, spell, x, y) {
+            if (!unit || !spell || !(spell.btSicEm > 0) || state.phase !== 'battle') return;
+            const tgt = unitAt(x, y);
+            if (!_nrAlive(tgt) || !isEnemyUnit(unit, tgt)) return;
+            const pack = (state.turrets || []).filter(t => t.summon && t.hp > 0 && t.casterUnitId === unit.id && _chNear(t, tgt, spell.btSicEm));
+            let n = 0;
+            for (const t of pack) {
+                if (!_nrAlive(tgt)) break;
+                if (!_chNear(t, tgt, 1)) {   // it leaps to a free square beside the target first
+                    let best = null, bd = 1e9;
+                    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+                        if (!dx && !dy) continue;
+                        const nx = tgt.x + dx, ny = tgt.y + dy;
+                        if (!summonTileFree(nx, ny)) continue;
+                        const d = Math.abs(nx - t.x) + Math.abs(ny - t.y);
+                        if (d < bd) { bd = d; best = { x: nx, y: ny }; }
+                    }
+                    if (!best) continue;
+                    t.x = best.x; t.y = best.y;
+                }
+                t.facingAngle = Math.atan2(tgt.y - t.y, tgt.x - t.x);
+                t._bites = (t._bites || 0) + 1;
+                addLog(`${_summonLook(t.summon).icon} ${_ctSp(t.spellName)} ${_summonLook(t.summon).verb} ${_ctName(tgt)}!`);
+                applyDamageToUnit(tgt, t.dmg, `${t.spellName}: `, {
+                    damageType: 'physical', sourceUnit: unit, spellType: t.spellType || null, noRangeMult: true, scaleByTargetLevel: true,
+                    flashColor: 'hit', statusEffects: Array.isArray(t.hitStatus) ? t.hitStatus : undefined
+                });
+                n++;
+            }
+            if (n) { addLog(`🦁 ${_ctName(unit)} points, and ${n === 1 ? 'her beast goes' : n + ' beasts go'} in.`); if (typeof scheduleBoardRender === 'function') scheduleBoardRender(); }
+        }
+        function _hbAfterCast(unit, spell, x, y) {
+            if (!unit || !spell) return;
+            if (unit.race === 'beast tamer') _btSicEm(unit, spell, x, y);
+        }
+        window._rdMounted = _rdMounted; window._rdMountMaxOf = _rdMountMaxOf; window._hbAfterCast = _hbAfterCast;
         /* ═══ THE BARBARIAN + THE AMAZON (2026-11-30, thread "Build the Barbarian and the Amazon"; Hyperbolea; the kits are Claude's
            first pass, waiting for mondo's look). Their spells are plain rows (data.js RACE_ABILITIES 'barbarian', 'amazon'); the
            Barbarian's no-MP rows, Untamed (Silence bounces: `immuneStatus`), the kill's AP (`onKillRefundAp`) and the Amazon's Hold the
@@ -46697,6 +46788,8 @@
             }
 
             if (target.race === 'abomination' && finalDamage > 0) finalDamage = _abShed(target, finalDamage, sourceUnit, damageType, opts);   // 🫀 THE ABOMINATION: a big hit takes a limb instead
+            if (target.race === 'mammoth' && finalDamage > 0) finalDamage = Math.max(1, Math.round(finalDamage * _mmWoolMult(target, damageType, opts)));   // 🦣 HYPERBOLEA'S BEASTS: Thick Wool
+            if (target.race === 'rider' && finalDamage > 0) finalDamage = _rdMountTake(target, finalDamage, sourceUnit, opts);   // 🦖 HYPERBOLEA'S BEASTS: the raptor takes the blow
             if (target.race === 'hydra' && finalDamage > 0) finalDamage = _hyOnHit(target, finalDamage, sourceUnit, damageType, _affEl, opts);   // 🐍 THE HYDRA: a blade cuts a head, fire sears the stumps
             /* Indomitable Will (homosapien capstone): the first blow that
                would kill leaves the unit at 1 HP and consumes the status.
@@ -49668,6 +49761,7 @@
             creation: { icon: '🧟', verb: 'clubs' }, hound: { icon: '🐕', verb: 'bites' }, cultist: { icon: '🕯️', verb: 'strikes' },
             drone: { icon: '🐝', verb: 'stings' }, blob: { icon: '🟢', verb: 'strikes' }, replica: { icon: '🦠', verb: 'lashes' },   // 🦠 the Virus's Replica (2026-11-18)
             rat: { icon: '🐀', verb: 'bites' },   // 👑 the Rat's Mischief of Rats (2026-11-23)
+            lion: { icon: '🦁', verb: 'mauls' },   // 🦁 the Beast Tamer's Call the Lion (2026-11-30)
             crow: { icon: '🐦‍⬛', verb: 'pecks' },   // 📜 the Witch's Familiar (2026-11-30)
         };
         function _summonLook(key) { return SUMMON_LOOK[key] || { icon: '🧟', verb: 'strikes' }; }
@@ -88238,6 +88332,7 @@
                 _ifAfterCast(unit, spell);   // 🔌 THE INTERFACE: Surge's MP, Upload's rip / refund; every wire's reach
                 _chpgAfterCast(unit, spell, x, y);   // 📣🏀 THE CHEERLEADER + THE POINT GUARD: the toss's landing, the chant, the ankles, the lob, Spirit
                 _veAfterCast(unit, spell, x, y);   // 🐚🏛 VENUS + THE EMPEROR: Sea Foam's heal, the spared Gladiator's Favor, the bread and the circus
+                _hbAfterCast(unit, spell, x, y);   // 🦁 HYPERBOLEA'S BEASTS: Sic 'Em
                 if (unit.race === 'wizard' || unit.race === 'witch') _wsAfterCast(unit, spell);   // 📖📜 THE WIZARD SPLIT: a page, a mark
                 if (_mpIs(unit)) { _mpAfterCast(unit, spell, unit._mpPickHeld); unit._mpPickHeld = null; state._bpPick = null; }   // 🎛 THE MUSIC PRODUCER: the song
                 if (spell.kind !== 'dash' && Array.isArray(spell.selfStatusAfter) && spell.selfStatusAfter.length && !unit.dead && state.phase === 'battle') {
@@ -89037,6 +89132,7 @@
                     hitStatus: _sd.hitStatus ? [].concat(_sd.hitStatus) : null,
                     burstStatus: _sd.burstStatus ? [].concat(_sd.burstStatus) : null,   // 🦠 the Replica bursts as it goes down (_summonBurst)
                 });
+                _btBeastJoin(unit, state.turrets[state.turrets.length - 1]);   // 🦁 HYPERBOLEA'S BEASTS: Raised by Beasts
                 if (typeof window !== 'undefined' && window.ThreeVFXEffects
                     && window.ThreeVFXEffects.hasMapping(spell.id, 'aura')) {
                     if (state.phase === 'battle' && !_skipVisuals()) {
@@ -89065,7 +89161,7 @@
                         _sMore--;
                     }
                 }
-                showFloatingTextAtTile(x, y, `${_sd.key === 'hound' ? '🐕' : _sd.key === 'replica' ? '🦠' : _sd.key === 'rat' ? '🐀' : _sd.key === 'crow' ? '🐦‍⬛' : '🧟'} ${_sName.toUpperCase()}`, 'damage', { durationMs: 1200 });
+                showFloatingTextAtTile(x, y, `${_sd.key === 'hound' ? '🐕' : _sd.key === 'replica' ? '🦠' : _sd.key === 'rat' ? '🐀' : _sd.key === 'crow' ? '🐦‍⬛' : _sd.key === 'lion' ? '🦁' : _sd.key === 'wolf' ? '🐺' : _sd.key === 'elephant' ? '🐘' : '🧟'} ${_sName.toUpperCase()}`, 'damage', { durationMs: 1200 });
                 addLog(`${_ctName(unit)} calls ${_sName} to ${coordLabel(x, y)}! It hunts the nearest enemy at the end of every round — ${_sd.move || 3} tiles a round, ${_sHits} hits to destroy${_sd.armored ? ', physical blows count half' : ''}${_sd.reveals ? `, sniffs out invisible enemies within ${_sd.reveals}` : ''}.`, unit.player);
                 scheduleBoardRender();
                 completionDelay = actionMs(900);
