@@ -47,9 +47,15 @@ const line = (x0, z0, x1, z1, w, color) => marks.push({ k: 'line', x0: r2(x0), z
 /* ── THE ROCK: every run of the plan's `m` is a 5.25 m shelf; its inner squares stand 8.75 m (a mesa's cap). Nothing climbs it. ── */
 function rects(test, cb) { const used = new Uint8Array(W * W);
     for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { if (!test(x, y) || used[y * W + x]) continue;
-        let w = 1; while (x + w < W && !used[y * W + x + w] && test(x + w, y)) w++;
-        let h = 1; rows: while (y + h < W) { for (let i = 0; i < w; i++) if (used[(y + h) * W + x + i] || !test(x + i, y + h)) break rows; h++; }
-        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) used[(y + j) * W + x + i] = 1; cb(x, y, w, h); } }
+        /* (2026-11-30: a rect grows over squares an earlier rect took too, left, right, up and down. The rects used to share the rock out with no
+           overlap, so a stair in the plan came out as one-square strips side by side, and two slabs side by side leave a groove between them and a
+           knife of rock at each strip's end (mondo, the canyon by the town: "weird raised terrain that makes no sense"). Overlapped, the rock is one mass.) */
+        let x0 = x; while (x0 > 0 && test(x0 - 1, y)) x0--;
+        let w = x - x0 + 1; while (x0 + w < W && test(x0 + w, y)) w++;
+        const rowOk = yy => { for (let i = 0; i < w; i++) if (!test(x0 + i, yy)) return false; return true; };
+        let y0 = y; while (y0 > 0 && rowOk(y0 - 1)) y0--;
+        let h = y - y0 + 1; while (y0 + h < W && rowOk(y0 + h)) h++;
+        for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) used[(y0 + j) * W + x0 + i] = 1; cb(x0, y0, w, h); } }
 const isM = (x, y) => x < 0 || y < 0 || x >= W || y >= W || cell[y][x] === 'm';
 const deepM = (x, y) => cell[y][x] === 'm' && isM(x - 1, y) && isM(x + 1, y) && isM(x, y - 1) && isM(x, y + 1);
 const slab = (x, y, w, h, hh, edge) => feat({ k: 'plateau', x: r2(gx(x) + w * C / 2), z: r2(gx(y) + h * C / 2), w: w * C, d: h * C, h: hh, edge });
@@ -329,9 +335,9 @@ const STAND = [
     { id: R_TOWN, part: 'ow_town', letter: 'W', label: 'WESTERN TOWN', sub: 'THE DESERT · MAIN STREET · 16 PLOTS', lines: [],
       parti: 'A western town of sixteen plots: Main Street, the saloon, the bank, the jail, the church on its rise, Boot Hill, the mine in the rock, the corral and the wagon camp.',
       seams: [
-        { side: 'N', at: [-1.25, 26], room: 'site_ow_dh1', open: 16, label: 'THE DESERT HIGHWAY · NORTH', sub: 'EXIT 3 · EAST TO THE CIRCUS', sign: 'THE CIRCUS', road: { sheet: 2, lanes: [32, 33], move: [['cow', 33.25, -71.75, 36.75, -71.75]] }, desc: 'Main Street turns to asphalt at the town line: the highway north, then east to the circus.' },
+        { side: 'N', at: [-1.25, 26], room: 'site_ow_dh1', open: 16, label: 'THE DESERT HIGHWAY · NORTH', sub: 'EXIT 3 · EAST TO THE CIRCUS', sign: 'THE CIRCUS', signIn: 3, road: { sheet: 2, lanes: [32, 33], rects: [[31, 0, 34, 1]], move: [['cow', 33.25, -71.75, 36.75, -71.75]] }, desc: 'Main Street turns to asphalt at the town line: the highway north, then east to the circus.' },
         { side: 'N', at: [-3.1, 26], room: 'site_ow_r8', open: 11, label: 'THE RANCH ROAD', sub: 'NORTH TO THE RANCH', post: true, road: { sheet: 2, lanes: [10, 11], move: [['vulture', -47.25, -71.75, -40.25, -71.75]] }, desc: 'A dirt road north out of town, past a crop circle and the cattle, to the ranch.' },
-        { side: 'S', at: [-0.4167, 30], room: 'site_ow_dh2', open: 16, label: 'THE DESERT HIGHWAY · SOUTH', sub: 'EXIT 3 · SOUTH TO AREA 51', sign: 'AREA 51', road: { sheet: 2, lanes: [42, 43] }, desc: 'The canyon road meets the highway: south past the trailers to the base.' } ] },
+        { side: 'S', at: [-0.4167, 30], room: 'site_ow_dh2', open: 16, label: 'THE DESERT HIGHWAY · SOUTH', sub: 'EXIT 3 · SOUTH TO AREA 51', sign: 'AREA 51', signIn: 11, signSide: -1, road: { sheet: 2, lanes: [42, 43] }, desc: 'The canyon road runs through the rock to the highway: south past the trailers to the base.' } ] },
     { id: R_A51, part: 'desert', letter: 'A', label: 'AREA 51', sub: 'THE DESERT · THE BASE · 16 PLOTS', lines: O_GATE.l.concat(O_LINE.l),
       parti: 'A fenced base of sixteen plots on the open sand: the gate, the apron, the tower, Runway 33, the crater, Hangar 18 and the yard of the White Rooms.',
       seams: [
@@ -438,7 +444,7 @@ STAND.forEach(S => {
         for (let c = 0; c < n; c++) { const x0 = v(c, 0); if (!isRoad(x0)) continue; let e = c; while (e + 1 < n && v(e + 1, 0) === x0) e++;
             const wide = e - c + 1, deepOk = [1, 2, 3].every(k => { for (let i = c; i <= e; i++) if (v(i, k) !== x0) return false; return true; }), sideOk = [1, 2, 3].every(k => (c === 0 || v(c - 1, k) !== x0) && (e === n - 1 || v(e + 1, k) !== x0));
             const at = r2(((ns ? R.gcx(c) : R.gcz(c)) + (ns ? R.gcx(e) : R.gcz(e))) / 2), onSeam = seamDoors.some(d => d.wall === side && Math.abs((ns ? d.x : d.z) - at) < d.passage.w / 2 + wide * C / 2 + 4);
-            if (wide <= 3 && deepOk && sideOk && !onSeam) roadsOut.push({ side, at, w: wide * C, key: PAL[x0 - 1] });
+            if (wide <= 3 && deepOk && sideOk && !onSeam) roadsOut.push({ side, at, w: wide * C, key: PAL[x0 - 1], level: true });   // `level` (2026-11-30): the land in the road's lane is graded as a gate's is, the road lies on it (no ridge across it, no bank)
             c = e; } });
     /* the spawn: two squares in from the first seam */
     const s0 = S.seams[0], sd = s0.side, ns = sd === 'N' || sd === 'S', qx = Math.min(R.W - 1, Math.floor((s0.at[0] - R.wx) * N)), qy = Math.min(R.D - 1, Math.floor((s0.at[1] - R.wy) * N));
