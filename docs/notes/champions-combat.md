@@ -7604,3 +7604,7 @@ finisher (borrowed stagings), price, a passive and four tree rows. battle.js blo
   of hers within 6 of the target leaps to a free square beside it and bites, `_btSicEm` from the after-cast hooks). Passive `btBeasts`:
   her summons bite 20% harder and take one more hit (`_btBeastJoin` in the summonUnit block).
 Models: models-assets.md "HYPERBOLEA'S BEASTS' BONES".
+- THE MESHY LOOKS (11-30, mondo: "give me the meshy looks as options too"): whole Meshy models (t2.5, a-pose, rigged by Meshy) from the same
+  picked concepts, `Assets/characters/races/barbarian/{male,female}/Meshy_AI_barbarian_{m,f}_Running.glb`, `amazon/female/Meshy_AI_amazon_Running.glb`
+  (+ KTX2 copies), in sprites.js RACE_MODELS_3D with the same held weapons. The creator look stays the default; the party builder's
+  USE ORIGINAL MODEL now works for a race in EW_CREATOR_LOOK_RACES (it was a no-op there) and puts the Meshy model on that slot.
