@@ -6310,6 +6310,7 @@
                     if (ev.phase === 'bolt') { try { playSfx('thunderRumble'); } catch (e) {} }
                     else if (ev.phase === 'grab') { _hqSkateSfx('wayWhirl', 0.9); }
                     else if (ev.phase === 'take' && ev.room && _hqRoomExists(ev.room)) { if (h) { h.classList.remove('helm'); } _hqSkateSfx('seaDive', 0.6); window._hqGoRoom(ev.room, ev.at || null); }
+                    else if (ev.phase === 'cross' && ev.room && _hqRoomExists(ev.room)) { if (h) { h.classList.remove('helm'); } const cx = ev.x, cz = ev.z, cyw = ev.yaw; window._hqGoRoom(ev.room, null, () => { try { ThreeRenderer.hq.edgeArrive(cx, cz, cyw); } catch (e) { console.warn('[HQ] the crossing', e); } }); }   // THE CROSSING: two islands' rooms touch, the swimmer goes over the line
                     break;
             }
         }

@@ -115114,8 +115114,10 @@ const HQ_SEA_EDGES = {
         site_prebuilt_downtown_streets: { e: true, n: [[300, 540]], s: [[120, 540]] },
         /* THE ISLANDS (delivery 2): every side is sea; where the map draws land past the line (the Volcano Island north of Katana's box) the
            shore stops you, not the Kraken (three-renderer.js `_hqEdgeDry`) */
-        site_prebuilt_bermuda_katana:     { n: true, s: true, e: true, w: true },
-        site_prebuilt_bermuda_ow_volcano: { n: true, s: true, e: true, w: true },
+        /* THE CROSSING (mondo 11-30: "yes, connect them"): Katana's north line and the Volcano Island's south line are the same line of the world
+           (plots 22..27 east); swim over it and you are in the other island's water at the same place (x + dx, z + dz) */
+        site_prebuilt_bermuda_katana:     { n: true, s: true, e: true, w: true, cross: { n: { span: [-147, 105], room: 'site_prebuilt_bermuda_ow_volcano', dx: 21, dz: 315 } } },
+        site_prebuilt_bermuda_ow_volcano: { n: true, s: true, e: true, w: true, cross: { s: { span: [-126, 126], room: 'site_prebuilt_bermuda_katana', dx: -21, dz: -315 } } },
         site_prebuilt_bermuda_ow_cove:    { n: true, s: true, e: true, w: true },
         /* the Triangle: the Kraken takes you down the Maelstrom's way; you come to on the Sea Floor at the Upwelling */
         site_prebuilt_bermuda_ow_triangle: { n: true, s: true, e: true, w: true, to: { room: 'site_prebuilt_atlantis_ow_floor', at: 'link_bermuda_abyss' } },
