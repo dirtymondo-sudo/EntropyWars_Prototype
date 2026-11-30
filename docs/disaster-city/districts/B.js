@@ -1674,8 +1674,38 @@ function mallShell(ctx) {
         const loose = inBox(q, 0.3) && (f.k === 'tree' || f.k === 'rail' || (f.k === 'wall' && !/^dc:(canal|bay-)/.test(id)) || (f.k === 'arch' && !/^dc:(bay-|P11|canal)/.test(id)));
         if (mine || loose) { features.splice(i, 1); out.gone++; } }
     /* what stood loose on the new ground: the plaza's things go to the forecourt (the same rows, squeezed west of the main doors), the rest to the nearest walk */
-    props.forEach(q => { if (/^roads_/.test(q.key)) return; const at = [q.x, q.z];
-        if (inBox(at, 1.2)) { if (q.x < 168) q.x = r3m(127 + (q.x - X0) * 8 / 31.5); else { const dn = q.z - Z0, ds = Z1 - q.z, de = X1 - q.x; if (de <= dn && de <= ds) q.x = r3m(X1 + 1.9); else if (dn <= ds) q.z = r3m(Z0 - 1.6); else q.z = r3m(Z1 + 1.6); } delete q.floor; if (q.y) delete q.y; out.moved++; } });
+    /* THE CLEAR QUAY (2026-11-30, mondo, on the canal quay by the Canal Doors: "this little walkway/sidewalk outside the mall is too thin to have a bench
+       just randomly placed in the middle, this is the lazy and bad placement"). The quay is ONE square wide (3.5 m, the mall's wall to the canal's lip),
+       and this mover stood everything the mall's box displaced on its middle line, 1.6 m out: benches, a vending machine, a palm, cones, and the desks,
+       chairs, monitors and cabinets of the two office buildings the mall replaced. Now:
+         - the INSIDES of the buildings that are gone go with them (office furniture has no place on a street);
+         - what is left stands in the FRONTAGE BAND, its back on the mall's wall, its front to the canal, packed along the wall clear of the two glass
+           hall ends (the Canal Doors) and of the quay's benches, so the walking line (2.3 m and more) is one clear strip beside the water. */
+    const INSIDES = /tanker_desk|office_chair|computer_chair|pc_monitor|filing_cabinet|water_cooler|office_plant|desk_lamp|exec_|crt_terminal/;
+    const QUAY = [], lxw = u => r3m(MALL.CX + MALL.lx(u));
+    out.cleared = 0;
+    for (let i = props.length - 1; i >= 0; i--) { const q = props[i]; if (/^roads_/.test(q.key)) continue; const at = [q.x, q.z];
+        const onQuay = q.x > X0 + 0.5 && q.x < X1 + 0.5 && q.z >= Z1 - 0.3 && q.z < Z1 + 2.6 && !(q.x < 168 && inBox(at, 1.2));   // (the quay strip: a wall thing whose own wall the mall took stands here too)
+        if (!inBox(at, 1.2) && !onQuay) continue;
+        if (q.x >= 168 && INSIDES.test(q.key)) { props.splice(i, 1); out.cleared++; continue; }
+        if (q.x < 168 && !onQuay) q.x = r3m(127 + (q.x - X0) * 8 / 31.5);
+        else { const dn = q.z - Z0, ds = Z1 - q.z, de = X1 - q.x;
+            if (!onQuay && de <= dn && de <= ds) q.x = r3m(X1 + 1.9); else if (!onQuay && dn <= ds) q.z = r3m(Z0 - 0.55); else QUAY.push(q); }
+        delete q.floor; if (q.y) delete q.y; out.moved++; }
+    /* the quay's own benches: one on each stretch of wall between the glass hall ends (squares 3..7 and 13..17), never in front of a door */
+    const BENCH_U = [1.5, 10, 18.5], busy = [[lxw(3) - 0.3, lxw(7) + 0.3], [lxw(13) - 0.3, lxw(17) + 0.3]].concat(BENCH_U.map(u => [lxw(u) - 1.3, lxw(u) + 1.3]));
+    /* [half width along the wall, its middle's distance from the wall, face] : a +z front looks at the canal with face 180 (the fan unit's front is its +x) */
+    const band = q => /vending/.test(q.key) ? [0.55, 0.45, 180] : /public_phone/.test(q.key) ? [0.35, 0.34, 180] : /utility_box/.test(q.key) ? [0.4, 0.42, 180] : /ind_vent|ind_panel/.test(q.key) ? [0.42, 0.38, 270]
+        : /bench/.test(q.key) ? [0.9, 0.5, 180] : /tulip_table|round_table/.test(q.key) ? [0.6, 0.6, q.face || 0] : /palm_tree/.test(q.key) ? [1.1, 0.64, q.face || 0] : /urn|planter_pot|cactus|_bin$/.test(q.key) ? [0.4, 0.5, q.face || 0] : /traffic_cone/.test(q.key) ? [0.3, 0.4, q.face || 0] : [0.55, 0.6, q.face || 0];
+    const seatOf = t => QUAY.find(c => /chair/.test(c.key) && Math.abs(c.x - t.x) < 0.3 && Math.abs(c.z - t.z) < 0.9);
+    const chairs = new Map(); QUAY.forEach(t => { if (/tulip_table|round_table/.test(t.key)) { const c = seatOf(t); if (c) chairs.set(c, t); } });
+    QUAY.filter(q => !chairs.has(q)).sort((a, b) => a.x - b.x).forEach(q => { const b = band(q), hw = b[0] + 0.3; let hit = null;
+        for (let d = 0; d <= 40 && hit == null; d += 0.25) for (const sg of d ? [1, -1] : [1]) { const x = q.x + d * sg;
+            if (x - hw < X0 + 0.4 || x + hw > X1 - 0.4 || busy.some(r => x + hw > r[0] && x - hw < r[1])) continue; hit = x; break; }
+        if (hit == null) return;                                                         // (no room on the wall: it stays where the mover of old put it; none today)
+        busy.push([hit - hw, hit + hw]); q.x = r3m(hit); q.z = r3m(Z1 + b[1]); q.face = b[2];
+        if (/palm_tree/.test(q.key)) props.push({ key: 'planter', x: q.x, z: q.z });     // (a palm stands in soil: the sea front's planter)
+        chairs.forEach((t, c) => { if (t === q) { c.x = q.x; c.z = r3m(q.z + 0.5); } }); });
     /* THE OUTSIDE: one drawn row */
     const rows = [{ k: 'arch', id: 'dc:P10-10-B1:arch', x: MALL.CX, z: CZ, rot: 0, y: 0, parts: lettered(mallParts()) }];
     /* THE CLEAR SEA FRONT (2026-11-22, mondo, looking at the mall from the boardwalk: "what are these 2 buildings right in front of the mall that are blocking
@@ -1683,9 +1713,9 @@ function mallShell(ctx) {
        TERRACE (a deck at the upper floor's height against the food court's glass, an outside stair on its sea side): it is not built any more, and its two
        doors are out of box.js, so the food court's glass is a whole wall on both sides. The ground it stood on is the plan's own, level. The other one,
        the Juice Bar, is moved north of the mall at the file's very end (`juiceMove`). */
-    /* the sea front and the quay: short palms in planters either side of the sea doors, benches on the quay, the directory by the main doors */
+    /* the sea front and the quay: short palms in planters either side of the sea doors, benches on the quay (against the wall), the directory by the main doors */
     [[X1 + 4.4, 17.2 + DZ], [X1 + 4.4, 24.8 + DZ]].forEach(q => props.push({ key: 'planter', x: q[0], z: q[1] }, { key: 'palm_tree', x: q[0], z: q[1], face: 40 }));
-    [150.5, 164.5, 178.5].forEach(x => props.push({ key: 'iron_garden_bench', x, z: r3m(Z1 + 1.5), face: 180 }));
+    BENCH_U.forEach(u => props.push({ key: 'iron_garden_bench', x: lxw(u), z: r3m(Z1 + 0.55), face: 180 }));   // THE CLEAR QUAY: backs on the wall, between the hall ends (were 1.5 m out, mid-quay, one in front of the Canal Doors' glass)
     /* THE SERVICE YARD (pass 4): behind the staff door and the loading bay, round the corner from the view (the north face) */
     [['dumpster', 196.6, -1.2, 0], ['dumpster', 194.3, -1.2, 0], ['ind_skip_full', 190.5, -3.5, 90], ['wrapped_pallet', 203.0, -1.6, 0], ['wrapped_pallet', 204.6, -1.6, 15],
      ['pallet_jack', 202.2, 0.6, 200], ['forklift', 199.0, -5.4, 300], ['garbage_bags', 192.6, 1.6, 0], ['hand_cart', 205.4, 1.4, 270]]
