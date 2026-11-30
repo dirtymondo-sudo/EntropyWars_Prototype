@@ -86,6 +86,7 @@ module.exports = function (ctx) {
     const P = (key, u, v, lvl, face, o) => { o = Object.assign({}, o || {}); const r = { key, x: X(u), z: Z(v) }; if (face != null) r.face = face;
         if (o.m != null) { r.mount = o.m; delete o.m; r.y = lvl; }   // (the cellar's too: a wall piece with no y hangs over the floor ABOVE it) else if (o.ceil) { r.ceil = true; r.y = r2(lvl); delete o.ceil; }
         else { const up = o.up || 0; delete o.up; r.y = r2(lvl + up); }
+        if (lvl === CEL && !r.ceil) r.floor = true;   // the cellar's pieces stand on the pit's own ground (a rack at the wall's foot stood on the wall's top: the kitchen)
         if (!o.light) r.noLight = true; delete o.light; props.push(Object.assign(r, o)); return r; };
     const who = (race, u, v, lvl, face, o) => { const n = Object.assign({ x: X(u), z: Z(v), face: face || 0, race }, o || {}); n.y = lvl; npc.push(n); return n; };
     const sign = (words, u, v, y, w, h, ry, fg, bg, font) => part({ s: 'quad', p: [LX(u), y, LZ(v)], size: [w, h], ry: ry || 0, key: 'txt:' + words + '|' + (fg || '#e8dcc0') + '|' + (bg || '') + '|' + r2(w / h) + '||' + (font || 'fell'), uv: 'fit', kind: bg ? 'wall' : 'over' });
