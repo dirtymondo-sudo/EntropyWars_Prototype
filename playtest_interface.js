@@ -29,7 +29,7 @@ const READ = () => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, ignoreHTTPSErrors: true });
   await ctx.addInitScript((flags) => { try { localStorage.setItem('ew_cinematicActionCam', flags.indexOf('__noCine=1') >= 0 ? '0' : '1'); } catch (e) {} for (const f of flags) { const [k, val] = f.split('='); window[k] = val === undefined ? true : (isNaN(+val) ? val : +val); } }, FLAGS);
   const page = await ctx.newPage();
-  page.on('console', m => { const t = m.text(); if (/animation library|PropertyBinding|unit gear|\[3D\]/.test(t) || (m.type() === 'error' && !/Raycaster/.test(t) && !/Failed to load resource|ERR_/.test(t))) console.log('CON', t.slice(0, 300)); });
+  page.on('console', m => { const t = m.text(); if (/animation library|PropertyBinding|unit gear|\[3D\]|\[VFX\]/.test(t) || (m.type() === 'error' && !/Raycaster/.test(t) && !/Failed to load resource|ERR_/.test(t))) console.log('CON', t.slice(0, 300)); });
   page.on('pageerror', e => console.log('PAGEERR', e.message.split('\n')[0].slice(0, 240)));
   await page.goto('http://localhost:3000/', { waitUntil: 'load', timeout: 120000 });
   for (let i = 0; i < 120; i++) { if (await page.evaluate(() => typeof window._goToVsCpu === 'function' && !!window.GAME).catch(() => false)) break; await sleep(1000); }
@@ -78,6 +78,7 @@ const READ = () => {
     try { ThreeRenderer.invalidateUnits(); GAME.markDirty(); GAME.renderIfDirty && GAME.renderIfDirty(); } catch (e) {}
     /* the battle camera frames the board by itself: the probe holds its own close view (CAM=0 leaves the game's) */
     clearInterval(window.__pgCam);
+    if (zoom > 0 && window.__pgLock && !camera.__pgLocked) { camera.__pgLocked = 1; const T = window.__pgTilt || 40; for (const [k, v] of [['zoom', zoom], ['_tz', zoom], ['tilt', T], ['_tt', T]]) { try { Object.defineProperty(camera, k, { get: () => v, set() {}, configurable: true }); } catch (e) {} } }   // __pgLock=1: a cast's own camera cannot pull out (parts + VFX seen close)
     if (zoom > 0) window.__pgCam = setInterval(() => { try { const u = GAME.state.units.find(q => q.id === pg.id), c = camera; c.x = c._tx = u.x + (window.__pgDx || 0); c.y = c._ty = u.y + (window.__pgDy || 0); c.zoom = c._tz = zoom; c.tilt = c._tt = window.__pgTilt || 40; } catch (e) {} }, 30);
     return 'staged ' + pg.id + ' at ' + pg.x + ',' + pg.y; };
   console.log(await page.evaluate(STAGE, ZOOM));
@@ -108,9 +109,8 @@ const READ = () => {
         if (/@/.test(act)) { const d = act.split('@')[1].split('_').map(Number), spA = JSON.parse(JSON.stringify(SPELL_BY_ID[act.split('@')[0]])); pg.spells = [spA]; pg._spellSlots = [spA.id]; st.actionMode = 'spell'; st.selectedTool = spA.name; return 'spell at ' + d + ' ' + GAME.doSpell(pg, pg.x + d[0], pg.y + d[1], getHeightAt(pg.x + d[0], pg.y + d[1])); }   // <spell>@dx_dy = cast at a square beside the caster
         if (act === 'swing') { triggerAttackAnim(pg, foe.x, foe.y); return 'swing ' + JSON.stringify(ThreeRenderer.ifClipOf(pg.id)) + ' kind ' + (GAME.state._attackAnimKind && GAME.state._attackAnimKind[pg.id]); }   // the basic attack's clip alone, no delivery
         if (act === 'state') return JSON.stringify(st.units.filter(u => u._plugSrcId || u === pg).map(u => [u.race, u.player, u.hp + '/' + u.maxHp, u.mp, JSON.stringify(u.status), u._plugSeq]));
-        const sp = JSON.parse(JSON.stringify(SPELL_BY_ID[act === 'slam' ? 'ifPlug' : act])); if (act === 'slam') { sp.animSlot = 'castMelee'; }   // slam = the basic attack's clip seen as a cast (the holds line up with a cast)
-        pg.spells = [sp]; pg._spellSlots = [sp.id]; st.actionMode = 'spell'; st.selectedTool = sp.name;
-        const self = !(sp.range > 0); return 'spell ' + GAME.doSpell(pg, self ? pg.x + 2 : foe.x, self ? pg.y : foe.y, foe.z);
+        const sp = JSON.parse(JSON.stringify(SPELL_BY_ID[act === 'slam' ? 'ifPlug' : act])); if (act === 'slam') { sp.animSlot = 'castMelee'; }   /* slam = the basic attack's clip seen as a cast (the holds line up with a cast) */ pg.spells = [sp]; pg._spellSlots = [sp.id]; st.actionMode = 'spell'; st.selectedTool = sp.name;
+        const self = !(sp.range > 0); return 'spell ' + GAME.doSpell(pg, self ? (window.__pgSelf ? pg.x : pg.x + 2) : foe.x, self ? pg.y : foe.y, self && window.__pgSelf ? pg.z : foe.z);
       } catch (e) { return 'threw ' + e.message; } }, act);
     console.log('ACT', act, r);
     if (process.env.TRACE) {   // no pictures: her swing sampled every 50 ms for TRACE ms (PIC=ms,ms takes a picture at those times, no hold)

@@ -7365,6 +7365,111 @@ source: project files `unit-concepts-20261129-transhuman/`.
   lands on the blow. Probe: act `swing` = the clip alone; `TRACE=3800 PIC=2300,2500,…` = pictures of a real attack with no hold
   (`ThreeRenderer.ifClipOf` reads the clip). In the cloud the hit text can come a beat before the blow; not checked on his Mac.
 
+## VENUS + THE EMPEROR (2026-11-30, thread "Build Venus and Emperor spells"; mondo: "start some fable threads to make their spells and animations and vfx")
+FIRST PASS, kit = the thread's design, waiting for mondo's look. Lore checked on the live board: only "Aphrodite or Venus may be
+added later"; nothing on an Emperor. No story, home or faction invented (biomes are stand-ins: `EW_RACE_BIOMES`).
+- **Races** `venus` (female, concept 21, on her shell) and `emperor` (male, concept 9, the plump Caesar). Both support casters,
+  basic attack = a magic gesture at range 3, no weapons. Models: Meshy rigs on the shared animation libraries (sprites.js
+  `RACE_MODELS_3D`); sprites `venus_px.png` / `emperor_px.png` (Sprite AI restyle of a front render of the model).
+- **VENUS** (HP 940, MP 240, INT 165, MDEF 150, SPD 110; water resist, lightning weak). She never walks: her idle clip is also her
+  walk and run, so she GLIDES on the shell. Passive `vnAdored` Adored: the first enemy within 2 squares that hits her each round is
+  Charmed 1 round (battle.js `_veAdoredHit`, the round kept in `_vnAdoredRound`).
+  `vnKiss` Blow a Kiss (25 MP, reach 4, any unit but herself: enemy 70 magic + Charm 1; ally heal 90 + cleanse 1).
+  `vnApple` Golden Apple (50 MP, CD 2, 3x3 within 4: 60 magic, Discord 2, x1.5 on a Charmed unit).
+  `vnFoam` Sea Foam (75 MP, CD 3, round her, radius 2: 80 water, push 1, Wet 2; her own side in it heals 110 + cleanse 1, `_veAfterCast`).
+  `vnDesire` Heart's Desire (100 MP, CD 4, reach 4: Possessed, 1 activation, x2 chance on a Charmed unit).
+  Finisher `fin_venus` Fatal Attraction.
+- **THE EMPEROR** (HP 1250, MP 210, INT 155, DEF 105, SPD 70; poison resist, metal weak). Passive `emAve` Ave, Imperator: every
+  other ally within 3 squares deals 10 % more damage (`_veAveMult`, in applyDamageToUnit beside the Gladiator's Favor).
+  `emThumbsDown` (25 MP, reach 5: 60 psychic, Marked 2). `emThumbsUp` (50 MP, CD 2, reach 5: heal 100, Indomitable 1; a Gladiator
+  it lands on gains 2 Favor). `emBread` Bread and Circuses (75 MP, CD 3, round him, radius 3: allies heal 90 + Regen 2, enemies
+  Slow 2). `emRome` Rome Burns (100 MP, CD 4, radius 2 within 5: 140 fire, Burn 2, scorched ground, x1.5 on a Marked unit).
+  Finisher `fin_emperor` Damnatio Memoriae.
+- **Only new rules**: the two passives and the three after-cast riders (`_veAfterCast`: Sea Foam's heal, Thumbs Up's Favor, Bread's
+  heal + Slow). Everything else is an existing kind / status. Row fields: `vnFoamHeal`, `vnFoamCleanse`, `emFavor`, `emBreadHeal`, `emBreadSlow`.
+- **THE SHELL** is a separate part: THE MOUNT in THE UNIT GEAR (models-assets.md "THE MOUNT"). Its lid is on a hinge and moves by
+  itself: breathes, opens on a cast, flinches on a hit, claps on Sea Foam (`ThreeRenderer.wingAct(uid, 'clap')`), shuts on her death.
+- **Her veil**: Meshy painted the sheer veil as a solid surface with almost no legs under it, so it cannot be made see-through
+  without a new model; it reads as a white sheer skirt. Left as is; a regenerate is mondo's call.
+- **VFX** three-vfx-effects.js "VENUS + THE EMPEROR" (`_BUG_ON_WINDUP` travel + `_CHPG_ON_BURST` hit; side colour on the rings by
+  `_hdSide`; kill switch `window.EW_NO_VE_VFX`). Props reused from the model list: the garden apple (gilded), `icon_like` (the thumb),
+  `icon_heart`, the laurel wreath, the lyre, the Greek column. The windup's `holdMs` is longer than the real hit in the cloud, so
+  the travel looks run on a part of it.
+- **Probe**: `playtest_interface.js` with `FLAGS=__pgRace=venus,__pgGender=female,__pgSelf=1` (or `emperor` / `male`); for spell
+  looks use `TRACE=3200 PIC=500,900,…` (real-time pictures): the held `MARKS` pictures stop the frame but not the clock, so a 1 s
+  effect falls between them.
+- **Not done / open**: no unique finisher staging (the rows borrow existing signatures); the AI plays the rows by their kinds, not
+  trained on them; guest view untested; names, numbers, homes and passives wait for mondo.
+## SOPHIA + THE ARCHON (2026-11-30, thread "Build Sophia and Archon spells"; mondo: "start some fable threads to make their spells and animations and vfx")
+Two races from the 11-29 ten-unit concepts, each ONE race with TWO forms on the gender slot (the Demiurge / Bear pattern:
+`labelMale` / `labelFemale` / `coats`, `RACE_GENDER_SPELLS`, `RACE_GENDER_STATS`, both labels start with the race's word so the
+party builder shows one double-wide panel). The gender slot has no rule on it, so both Sophias being women costs nothing.
+The kit doc posted to mondo (names, kits, three questions): https://claude.ai/artifact/VfqjfoQWivJqV7rFEDet7G. The names and
+kits are THE THREAD'S DESIGN and wait for his look. No lore written: neither is on the Relationship Web (the board only says the
+Demiurge's maker is "a fallen angel or Sophia. Unknown for now"); bios say Gnostic basics only. Every row uses rule fields that
+already exist: no new combat rule, no battle.js change, so online needs no new relay (stock casts; the parts play off the cast's
+windup beat, which the guest gets with every cast).
+- `sophia` (divine, a caster, reach 3). SOPHIA RADIANT (male slot; healer): `soDivineSpark` heal 110, `soGnosis` 115 + Blinded,
+  `soWisdom` warCry r2 Blessed 2 + cleanse 1, `soPleroma` self burst r2 130 + 110 to allies. SOPHIA FALLEN (female slot; drain +
+  control): `soTears` water 85 + Slowed, `soGrief` psychic burst + mdef -1, `soKenoma` lifeDrain 130 at 50 %, `soTheFall` 170
+  burst + Rooted, grounds flyers.
+- `archon` (divine + anomaly, a specialist, reach 2). ARCHON WARDEN (male slot; a chain bruiser): `arShackle` 85 + Rooted,
+  `arChainHaul` pull 3 + 100, grounds flyers, `arLionsRoar` barrage r1 105 + Staggered + atk -1, `arHeimarmene` aoePull r2 125 +
+  Rooted. ARCHON JAILER (female slot; a lockdown caster): `arGateToll` 85 + Staggered, `arCupOfForgetting` Silenced 2,
+  `arPrisonOfFlesh` 120 + Rooted 2, `arHebdomad` seven hits of 26.
+- Finishers `fin_sophia` "Return to the Pleroma" (borrows `ascensionDay`), `fin_archon` "The Seventh Gate" (borrows
+  `ascensionDenied`); their own stagings are not built.
+- STAND-INS, asked mondo: home zones (`EW_RACE_BIOMES` divine + astral / astral + space), terrain preference, prices (700 / 600),
+  element sides, whether Sophia flies (she walks).
+- THE PARTS (three-renderer.js "THE GNOSTICS", `procRig: 'unitGear'` + `gear: { gn: { form } }`): the Meshy bodies were generated
+  bare, so every halo, sphere, wing, chain and key is made in code once on the cached root (`_gnBuild`, in `_gearBuild`) and
+  moved in `_swayTick` (`_gnTick`). Radiant = three gold rings turning on three axes behind the head; Fallen = one cracked halo
+  that hangs tilted and wobbles like a coin + two wings of light that only open on a cast; Warden = a dark disc with the seven
+  spheres going round + a broken chain on each wrist (a verlet pendulum in world space, so it swings on a walk and whips on a
+  cast); Jailer = the pale disc + a ring of seven keys at the hip that jangles. Body clips are the shared library
+  (`animSlot` rows); a cast calls `_gnWindup` (three-vfx-effects.js `_GN_SPELL_ACTS`) -> `ThreeRenderer.gnAct(uid, act, ms)`.
+  Nothing scans: the parts are found once in `_gnInit`. Kill switches `window.EW_NO_GN_PARTS`, `window.EW_NO_GN_VFX`.
+- VFX (three-vfx-effects.js "THE GNOSTICS", 16 `_gnx…3D`): gold / white for Radiant, violet / black for Fallen, iron + ember
+  for the Warden, pale gold for the Jailer; the rings and threads wear the side colours (`_hdSide`).
+- NOT DONE: the Jailer's four wings are fused to her robe (they do not move); own finisher stagings; ai.js has no row for them
+  (stock scoring).
+- Probe: `TAG=sr SHOTS=2 ZOOM=15 FLAGS=__pgRace=sophia,__pgGender=male,__pgTilt=28,__noCine=1 ACTS=idle,soGnosis,soPleroma,soDivineSpark:ally,soWisdom node playtest_interface.js`
+  (the probe is the Interface's; `__pgRace` / `__pgGender` pick the unit).
+## THE OUROBOROS (2026-11-30, thread "Build Ouroboros spells and ring rig"; mondo 11-29 picked the day and night dragon and asked for it straight, "so you can bend it and animate it and curve it later"; the KIT is a first pass he has not OK'd)
+Race `ouroboros` (one body, under male), anomaly, a bruiser. The snake that eats its own tail: a black dragon with its white tail
+in its jaws, stood on edge like a wheel, about 2.6 m across, always turning. Concepts + the straight Meshy model: project files
+`unit-concepts-20261129-ten/`; the baked files, the sprite and the proof pictures: `ouroboros-unit/`. No lore: the board and the
+notes had nothing on an Ouroboros (checked 11-29 and 11-30), so no home, faction or story was written.
+- THE BONES (repo tool `bake-ouroboros.py`, numpy, no Blender): the trunk behind the shoulders is shortened to 0.75 (so the ring
+  is as thick as his concept), scaled to metres, and the one mesh hung on ONE chain tail to head: `ewOrS0` (the tail's tip) …
+  `ewOrS23` > `ewOrHead` (the skull, stiff) > `ewOrJaw`; `ewOrWingL / R` on `ewOrS20`. Bind pose straight, REST pose the ring
+  (the tool walks the curve until the tail's tip sits in the mouth). Meshy's texture is kept byte for byte. The mesh has a few
+  small holes from Meshy (left as they are).
+- THE MOVES (three-renderer.js "THE OUROBOROS", procRig `ouroboros`, `_orBuild`): a clip is keyframes on the bones (`_abClip`);
+  a pose returns the snake's SHAPE and `_orPose` turns it into bone turns: `coil` (1 = ring, 0 = straight, > 1 = it swallows
+  more tail and the ring shrinks; a number or fn(joint)), `bx` / `wy` (extra bend in / out of the ring's plane per joint), `spin`
+  (the wheel's turn; `hs` = the same said by the HEAD's heading, so the head holds still while the coil lets out), `tilt` (PI/2
+  lays it flat), `turn`, `c` (its middle), `piv`, `jaw`, `wl / wr / wf` (wings), `hb` (head nod). `_orWave` = a ripple of whole
+  waves round the ring, so the tail stays in the mouth. The ring's numbers are read off the rest pose, so the optimized copy
+  works without the tool's extras. The loader's fit box is said by the builder (`root._ew_fitBox`: the wings made it wider than
+  tall). Clips: idle (one slow turn, 9 s), walk (it drops to the floor and rolls), castMelee (the neck comes off the top of the
+  wheel and strikes), cast, castSupport, hit, death (it tips over like a dropped hoop and goes slack), orWheel, orCoil,
+  orDevour, orReturn.
+- THE KIT (data.js RACE_ABILITIES `ouroboros`, a first pass): basic attack = the bite, reach 2. Turn of the Wheel (`orWheel`,
+  a plain `dash` 4, 70 to everything on the path), Constrict (`orCoil`, 100 + the game's Root 2 rounds, reach 2, CD 2), Eat the
+  Tail (`orDevour`, pays 20 % max HP: +1 ATK, +1 SPD stage, cleanse 2, CD 3), Eternal Return (`orReturn`, pays 15 % max HP: 160
+  to every enemy within 2, CD 4). HP 1250 MP 150 ATK 135 DEF 105 MDEF 95 SPD 110; poison resist, ice weak; price 500.
+- THE CYCLE (battle.js "THE CYCLE"): the one new rule. Every point of HP one of its own spells costs it (the game's
+  `selfDamagePct` price, paid after the cast) goes in `unit._orEaten` (a number) and the status `cycle` goes on; when its next
+  turn starts (`_orCycleReturns`, beside Dominion in the turn-start rules) it heals that much (`applyHealingToUnit`, so Gooed and
+  Drought cut it) and the status comes off. Dead = nothing back. The guest has it all off the snapshot; the heal's text and
+  light ride the game's own relays.
+- VFX (three-vfx-effects.js "THE OUROBOROS"): all rings. Its own colour is old gold, the side reads in the rings (own cyan /
+  enemy pink-orange, `_hdSide`). Kill switch `window.EW_NO_OR_VFX`.
+- Finisher `fin_ouroboros` "Full Circle" borrows the `devoured` staging; its own staging is not built.
+- NOT DECIDED (asked mondo): the kit itself; its home zone (EW_RACE_BIOMES has `ancient` as a stand-in, terrain `wasteland`);
+  whether it should count as a flyer (it does not: it rolls).
+- Probe: `TAG=b SHOTS=2 GAP=2200 ZOOM=2.4 FLAGS=__pgTilt=62,__pgDy=-0.6,__noCine=1 ACTS=idle,walk,attack,orWheel,orCoil,orDevour,orReturn,hit,death node playtest_ouroboros.js`.
 ## THE ARTIST + THE TAROTDACTYL (2026-11-30, thread "Build Artist and Tarotdactyl spells"; mondo: "start some fable threads to make their spells and animations and vfx")
 First pass, built on the kit plan posted to him (https://claude.ai/artifact/EAJFXKJ8HGPFztDLivfZxf); he had NOT yet answered it
 when this merged, so the kits, the names, the home zones and any tie to the Fortune Teller are his to change. The live

@@ -219,11 +219,16 @@ plot(7, 2, () => { const BZ = 0xf0c890;
 
 /* ───────── row 3 ───────── */
 plot(4, 3, () => {
-    B(null, { ghost: [[7, 6.5, 14, 6.5, 1.1], [7, 11, 14, 11, 1.1], [7, 6.5, 7, 11, 1.1], [18.6, 8.65, 19.3, 8.65, 3], [28.7, 6, 34.3, 6, 3.6], [28.7, 11.5, 34.3, 11.5, 3.6], [28.7, 6, 28.7, 11.5, 3.6], [34.3, 6, 34.3, 11.5, 3.6]],
+    /* THE STAIR IS REAL (2026-11-30, mondo: no stair down to the metro that cannot be walked): the black slab under the vault is a WELL now, cut by the
+       tool on the plot's squares 2..3, 2 (bake-disaster-city.js stationWell `civic`: a real flight 3.5 m down, its mouth to the east; its ghost walls are
+       the tool's). The rails stand on the well's own lines (z 7 and 10.5, x 7), its walls are lined in cream tile, a dark doorway at its foot. */
+    B(null, { ghost: [[18.6, 8.65, 19.3, 8.65, 3], [28.7, 6, 34.3, 6, 3.6], [28.7, 11.5, 34.3, 11.5, 3.6], [28.7, 6, 28.7, 11.5, 3.6], [34.3, 6, 34.3, 11.5, 3.6]],
         cells: [[1, 1], [2, 1], [3, 1], [4, 1], [1, 2], [2, 2], [3, 2], [4, 2], [1, 3], [2, 3], [3, 3], [4, 3], [8, 1], [9, 1], [8, 2], [9, 2], [8, 3], [9, 3], [1, 7], [10, 7], [1, 10], [10, 10]] }, () => {   // TRANSIT SQUARE: the metro entrance, the ticket rotunda, the bus terminal's roof
         [4.5, 10.5, 16.5].forEach(x => [4.5, 13].forEach(z => cyl(x, z, 0.16, 0, 3.2, ALU, 0x3f8f62, { seg: 8 })));
         box(4, 4.3, 17, 4.7, 3.1, 3.3, ALU, 0x3f8f62); box(4, 12.8, 17, 13.2, 3.1, 3.3, ALU, 0x3f8f62); vault(4, 4, 17, 13.5, 3.3, 2.9, 'u_GlassWindowSquare1b', 0xd8f0ff, { axis: 'x' });
-        box(7, 6.5, 14, 11, 0, 0.06, null, 0x15171a); box(7, 6.4, 14, 6.5, 0, 1.1, ALU, 0x3f8f62); box(7, 11, 14, 11.1, 0, 1.1, ALU, 0x3f8f62); box(6.9, 6.4, 7, 11.1, 0, 1.1, ALU, 0x3f8f62);
+        box(7, 6.9, 14, 7, 0, 1.1, ALU, 0x3f8f62); box(7, 10.5, 14, 10.6, 0, 1.1, ALU, 0x3f8f62); box(6.9, 6.9, 7, 10.6, 0, 1.1, ALU, 0x3f8f62);
+        box(7, 7, 14, 7.37, -3.8, -0.03, 'u_TileSubway1a', 0xf2ecdc, { glow: 0.22 }); box(7, 10.13, 14, 10.5, -3.8, -0.03, 'u_TileSubway1a', 0xf2ecdc, { glow: 0.22 }); box(7, 7, 14, 7.37, -0.03, 0.02, STONE); box(7, 10.13, 14, 10.5, -0.03, 0.02, STONE); box(7, 7, 7.9, 10.5, -3.8, -0.03, 'u_TileSubway1a', 0xf2ecdc, { glow: 0.22 }); box(7, 7, 7.9, 10.5, -0.03, 0.02, STONE);   // (the end: a block 0.9 m thick, in front of the ground's own leaning face)
+        box(7.9, 7.6, 7.94, 9.9, -3.5, -1.2, null, 0x06070a); box(7.9, 7.44, 7.96, 7.6, -3.5, -1.2, ALU, 0x1f4a34); box(7.9, 9.9, 7.96, 10.06, -3.5, -1.2, ALU, 0x1f4a34); box(7.9, 7.44, 7.96, 10.06, -1.2, -1.04, ALU, 0x1f4a34);
         box(18.6, 8.3, 19.3, 9, 0, 7, null, 0x2a2d33); box(17.75, 8.2, 20.15, 9.1, 7, 9.4, null, 0xd9382e, { glow: 0.6 });
         cyl(31.5, 8.75, 4, 0, 3.6, 'u_GlassWindowSquare1a', 0xe0f2ff, { seg: 20 }); cyl(31.5, 8.75, 5.2, 3.6, 3.95, STONE, null, { seg: 20 }); dome(31.5, 8.75, 2.4, 3.95, 1.0, ALU, VERD);
         box(4, 25.5, 38, 38, 4.7, 5.05, STONE, null, { under: 1 }); [[5.25, 26.25], [36.75, 26.25], [5.25, 36.75], [36.75, 36.75]].forEach(c => { cyl(c[0], c[1], 0.35, 0, 3.7, 'u_ConcreteStriped1a', 0xffffff, { seg: 10 }); cone(c[0], c[1], 2.3, 3.7, 1.0, 'u_ConcreteStriped1a', 0xffffff, { inv: true, seg: 16 }); }); }); });

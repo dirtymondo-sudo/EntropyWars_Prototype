@@ -887,6 +887,35 @@ NOT SEEN (the cloud browser crashed on three runs): the school bus, the fire tru
 `turn: 90`: if one drives tail first, give its catalogue row the other turn). NOT BUILT: engine sound, turning wheel models (the pack's
 wheels are painted on the body), traffic cars cannot be taken, no damage, cars do not stay moved after leaving the room.
 
+## THE BUS RIDE — a city bus is boarded at its door and ridden (2026-11-30)
+mondo: "the bus in disaster city has an actual interior, so it's door should be able to hop on and i should be able to ride it. If there
+are bus stops in the city then make an actual bus route that the busses take".
+WHAT WAS THERE: the traffic's `citybus` already drove bus routes and waited 8 s at the stops (areas-complexes.md "THE TRAFFIC"), but it was
+scenery: no prompt, and it threw a walker who touched it. The file (`ebd_busstop_transit_bus.glb`, one mesh) has a real inside: floor
+0.71 m up, an aisle (z -0.87..0.22), seats, poles, two doors on its right (-Z) at x -3.78 and +2.21, nose at -X. The door leaves are part
+of the one mesh (they cannot swing).
+THE BUILD (three-renderer.js "THE BUS RIDE", after `_hqTickTraffic`; numbers `_HQ_BUS`):
+- A `citybus` on a `bus` route is kept in `H.buses` when the traffic is built (4 rows; the prompt reads that list, never the room).
+- THE PROMPT: on foot at the bus's DOOR side (its right), within 2.4 m of its side, while it stands still (at a stop, or at a red light):
+  `▸ BUS LINE 2 · <the stop it is at | NEXT STOP · name> [E] BOARD` (the helm's own `kind: 'vehicle'` target, so map.js needed no new
+  branch). A bus at a stop waits up to 16 s longer for a walker within 10 m.
+- ABOARD = `H.vehicle` of kind `'bus'` (so every "aboard?" rule holds: no walk, no board, no door gun, no climb). The rider STANDS inside
+  by the front door (`spot`), drawn (idle clip), carried by `_hqBusSeat` in the frame the bus moves; the eye sits 2.6 m behind him INSIDE
+  the bus and turns with it (the mouse still looks round). The bus drives its line as ever: lights, queues, every stop.
+- No box while aboard (mondo's rule for every vehicle). A toast names the line + next stop on boarding and each stop the bus pulls up at
+  (map.js `_hqSeaEvent` `board` / `busstop`). E GETS OFF AT ANY TIME: the pavement by the front door, else by the rear door, else the road,
+  else the other side (first spot that is ground at the bus's level and clear of blockers); the eye is set along the street.
+- The traffic never waits for, or throws, a rider (`busV` in `_hqTickTraffic`); for 2 s after stepping off no car throws him.
+- THE GLASS: `_VEHICLE_KIT.citybus.glass` + `_hzVehicleGlassPick`: the bus keeps its file's see-through panes (the lit pick paints every
+  other vehicle's glass solid), so the city is seen from inside and the rider from the pavement.
+- Viewer-local like every vehicle: nothing on `state`, nothing relayed (RULE #2). Probe: `hq.dev.bus()` = every boardable bus;
+  `hq.dev.bus(i, 'stop' | 'go' | 'board' | 'off')`.
+SEEN in the cloud browser (HEAD 5044d87 + this change, Disaster City): the prompt at a Line 2 bus's door, a real E in, the view from inside
+(aisle, poles, seats, the street through the windscreen), the rider carried as the bus pulled away, E out onto the pavement by the rear
+door (the front door's spot was taken by a lamp post). NOT SEEN: a whole ride between two stops (the cloud browser draws the city at well
+under a frame a second), the stop call toast, a turn, a hill. NOT BUILT: sitting down, walking about inside, opening door leaves (one
+mesh), fares, other passengers drawn inside, the parked `transit_bus` prop (it is still driven by hand like every parked car).
+
 ## THE SEDAN BOT — a Meshy sedan that is driven with the driver seen, and turns into a robot (2026-11-27)
 mondo: "a more realistic meshy sedan model with separate moving parts so it can actually transform ... i want it to be a sedan and
 ideally the interior actually be able to be used to let the character sit inside and drive the car". His guide was a toy's folding

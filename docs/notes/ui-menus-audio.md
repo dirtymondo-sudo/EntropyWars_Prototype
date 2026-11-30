@@ -3299,3 +3299,10 @@ mockups): https://claude.ai/artifact/W8ab29S2ew5w6rg5vkZSCS.
 - 11-28 mondo: "opening the character creator should still be the same full screen menu it was before". ✎ LOOK now opens the
   creator in GEAR's old layout (body `data-tab="gear"`: the creator column left, the stage, the stats right); `loMode` is off
   while it is open; its ◂ ABILITIES button goes back.
+
+## THE PARTY CYCLE: Q AND E (2026-11-30, mondo: "in story mode q open up a dispatch menu, get rid of that completely. I want q and e to cycle between party members instead")
+- Walking in story mode, **Q = the previous party member takes the lead, E = the next** (the lead is the walker, slot 1; the body swaps in place, a short "NAME · LEADS THE PARTY" toast).
+- Only the FIRST SHIFT (the 4 who fight) rotates, as a circle (data.js `hqPartyCycle`); DOWN members are skipped while anyone is fit; the second shift never rotates in.
+- **E still uses what is in front of you** (person, door, seat, car, getting out of a car): three-renderer.js asks `_hqFindTarget` first, so every `[E]` prompt stays true and E still closes what E opened. E with nothing in front = next member. **ENTER only ever uses.**
+- No cycling at a wheel, on the board, on a ladder, seated or swimming; one swap per 250 ms. Q holsters a drawn door gun first (F also holsters; the hints now say F).
+- Q no longer opens DISPATCH. The DISPATCH desk in the building (its counter) is untouched.

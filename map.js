@@ -2078,7 +2078,7 @@
                             pp.innerHTML = `${gdef.icon || '🚪'} ${String(gdef.name || gd).toUpperCase()} <b>${nStand}/${((window.HQ_GUN_RULES || {}).cap) || 2}</b>${drawn ? ' · L = STAND IT · R = TURN' : ''}`;
                         } else
                         pp.innerHTML = `⌂ THRESHOLD <b>${ps.a ? 'A' : '·'}${ps.b ? 'B' : '·'}</b>${drawn ? ' · DRAWN · L = A ● · R = B ■' : ''}`;   // rev 5: the two buttons on the pill while drawn (no selector)
-                        pp.title = 'THE PORTABLE THRESHOLD — F draws it, LEFT CLICK shoots THRESHOLD A, RIGHT CLICK shoots THRESHOLD B, Q holsters. Walk into one, step out of the other. ' + (ps.a ? 'A in ' + ((DOOR_HQ.rooms[ps.a.room] || {}).label || ps.a.room) + '. ' : '') + (ps.b ? 'B in ' + ((DOOR_HQ.rooms[ps.b.room] || {}).label || ps.b.room) + '. ' : '') + 'Cleared on the next arrival from Play.';
+                        pp.title = 'THE PORTABLE THRESHOLD — F draws it, LEFT CLICK shoots THRESHOLD A, RIGHT CLICK shoots THRESHOLD B, F holsters. Walk into one, step out of the other. ' + (ps.a ? 'A in ' + ((DOOR_HQ.rooms[ps.a.room] || {}).label || ps.a.room) + '. ' : '') + (ps.b ? 'B in ' + ((DOOR_HQ.rooms[ps.b.room] || {}).label || ps.b.room) + '. ' : '') + 'Cleared on the next arrival from Play.';
                     } else { pp.style.display = 'none'; pp.innerHTML = ''; }
                 }
                 /* SKATEBOARDING (plan 9.8): the board on the strip — the issue and the best line; click = B */
@@ -2321,9 +2321,9 @@
                     /* ESC: close the panel, else Settings (plan D6 — an overlay,
                        not a place); EXIT on the strip is how you leave */
                     onEscape: () => window._hqBack(),   /* THE BACK (below _hqClosePanel): the newest thing open closes; the pause menu opens only when nothing is */
-                    /* Q: answer a BELL call from anywhere in the building (plan D2) */
+                    /* Q / E = THE PARTY CYCLE (mondo 11-30): the previous / next party member takes the lead (Q no longer opens DISPATCH) */
                     onHotkey: (k) => {
-                        if (k === 'q') _hqOpenCounter('dispatch');
+                        if (k === 'prev' || k === 'next') _hqPartyCycle(k === 'prev' ? -1 : 1);
                         /* M = THE MAP (THE HQ HUD PASS): open the directory; M again closes it. A pause
                            menu / terminal / another panel keeps the key (ESC is theirs). */
                         else if (k === 'm') {
@@ -4126,7 +4126,7 @@
             if (k) html += row('KEYS', `${k.pickups | 0} RECOVERED${k.issued ? ' + ' + k.issued + ' ISSUED' : ''}`, `${k.keys | 0}`);
             if (mc) html += row('STABILIZED', 'THRESHOLDS WON BY EVERY WIN CONDITION', `${mc.mastered} / ${mc.total}`, mc.mastered === mc.total ? 'stabilized' : 'open');
             { const el = (typeof window.hqEncounterLog === 'function') ? window.hqEncounterLog(profile) : null; if (el && el.count) html += row('ENCOUNTERS', `${el.wins} HELD · ${el.losses} EXITED${el.last ? ' · LAST ' + _hqEsc(String(el.last.race || '').toUpperCase()) + (el.last.room && typeof window.hqEncounterRoomLabel === 'function' && window.hqEncounterRoomLabel(el.last.room) ? ' IN ' + _hqEsc(window.hqEncounterRoomLabel(el.last.room)) : '') + (el.last.won ? ' (HELD)' : ' (EXITED)') : ''}`, String(el.count), el.last && el.last.won ? 'stabilized' : 'open'); }
-            { const ps = _hqPortalStatus(profile); if (ps && ps.issued) html += row('THE THRESHOLD', 'PORTABLE · DOOR ISSUE · F DRAWS · LEFT CLICK = A ● · RIGHT CLICK = B ■ · Q HOLSTERS · HOLD F RECALLS · C OR W TWICE = DOOR DASH', `${ps.a ? 'A' : '·'} ${ps.b ? 'B' : '·'}`, ps.paired ? 'stabilized' : 'open'); }
+            { const ps = _hqPortalStatus(profile); if (ps && ps.issued) html += row('THE THRESHOLD', 'PORTABLE · DOOR ISSUE · F DRAWS · LEFT CLICK = A ● · RIGHT CLICK = B ■ · F HOLSTERS · HOLD F RECALLS · C OR W TWICE = DOOR DASH', `${ps.a ? 'A' : '·'} ${ps.b ? 'B' : '·'}`, ps.paired ? 'stabilized' : 'open'); }
             { const st = _hqSkateStatus(profile); if (st && st.issued) html += row('THE BOARD', st.best ? `BEST LINE · ${_hqEsc(st.best.text)} · ${st.lines | 0} LANDED · ${st.bails | 0} BAILS` : `B DROPS IT · NOTHING LANDED YET · ${_hqEsc(st.label)}`, st.best ? (st.best.score | 0).toLocaleString() : '—', st.best ? 'stabilized' : 'open');
               /* DISASTER CITY (2026-09-17): the best lap per circuit (hqSkateBank laps — local) */
               if (st && st.issued && st.laps) Object.keys(st.laps).forEach(rid => { const L = st.laps[rid], r = (typeof DOOR_HQ !== 'undefined' && DOOR_HQ.rooms[rid]) || null; if (L && L.ms) html += row('THE CIRCUIT', `${_hqEsc((r && r.label) || rid)} · BEST LAP · ${L.date || ''}`, _hqLapFmt(L.ms), 'stabilized'); }); }   // SKATEBOARDING (9.8)
@@ -4288,13 +4288,12 @@
             if (fn) { _hqPauseFn(fn.getAttribute('data-pause-fn')); return; }
             if (e.target.classList.contains('hq-pause-scrim')) window._hqClosePause();
         });
-        /* open a counter's panel without walking to it (Q hotkey, the strip's DIRECTORY button) */
+        /* open a counter's panel without walking to it (the M key / the strip's DIRECTORY button; Q no longer opens DISPATCH, mondo 11-30) */
         function _hqOpenCounter(id) {
             const room = _hqRoom();
             if (!room || _hqSuspended) return;
             /* the overlays (dispatch, directory) work from any room — a bay
-               has no kiosk, so borrow the egress definition (plan D2: Q
-               answers a BELL call from anywhere in the building) */
+               has no kiosk, so borrow the egress definition */
             let c = (room.counters || []).find(x => x.id === id);
             if (!c && DOOR_HQ.rooms.central_egress) c = (DOOR_HQ.rooms.central_egress.counters || []).find(x => x.id === id && x.action && x.action.overlay);
             if (!c) return;
@@ -4969,6 +4968,20 @@
             return html;
         }
         /* rev 8: the mirror (party-builder.js _mountReactCreator) filed a new look — the walker wears it at once */
+        /* THE PARTY CYCLE (mondo 11-30: "I want q and e to cycle between party members"): Q = previous, E = next (E with nothing in
+           front of you; three-renderer.js decides). The first shift rotates (data.js hqPartyCycle), the walker's body swaps in place. */
+        function _hqPartyCycle(dir) {
+            if (_hqSuspended || state.gameState !== GS.HQ || _hqTerm || _hqPause || _hqPanelTarget || window._ewSceneEdPlay) return false;
+            if (typeof window.hqPartyCycle !== 'function') return false;
+            const r = _hqPartyTx(p => window.hqPartyCycle(p, dir));
+            if (!r || !r.ok) { if (r && (r.reason === 'alone' || r.reason === 'down')) { try { playSfx('uiError'); } catch (e) {} } return false; }
+            if (!r.leadChanged) return false;
+            try { playSfx('uiCursorMove'); } catch (e) {}
+            window._hqRefreshAvatar();
+            _hqFillStrip(_hqProfile());
+            try { _hqToast(`<b>${_hqEsc(_hqMemberName(r.member))}</b><span>LEADS THE PARTY</span>`, 1400); } catch (e) {}
+            return true;
+        }
         window._hqRefreshAvatar = function () {
             try { if (state.gameState === GS.HQ && typeof ThreeRenderer !== 'undefined' && ThreeRenderer.hq && ThreeRenderer.hq.setAvatar) ThreeRenderer.hq.setAvatar(_hqAvatar(_hqProfile())); } catch (e) { console.warn('[HQ] avatar refresh failed', e); }
             if (_hqPanelTarget) { try { _hqOpenPanel(_hqPanelTarget); } catch (e) {} }
@@ -5989,7 +6002,7 @@
                 const h = _hqEl('hqHints'); if (h) h.classList.toggle('portal', !!ev.on);
                 try { playSfx(ev.on ? 'uiButtonConfirm' : 'uiCursorMove'); } catch (e) {}
                 /* rev 5 (2026-09-18, Portal's buttons): LEFT CLICK = A (cyan ●), RIGHT CLICK = B (amber ■) — no selector, no sights */
-                if (ev.on) _hqToast('<b>THE PORTABLE THRESHOLD</b><span>ANY SURFACE — FLOOR · WALL · CEILING · LEFT CLICK = A ● · RIGHT CLICK = B ■ · Q HOLSTERS · HOLD F = RECALL BOTH</span>', 2800);
+                if (ev.on) _hqToast('<b>THE PORTABLE THRESHOLD</b><span>ANY SURFACE — FLOOR · WALL · CEILING · LEFT CLICK = A ● · RIGHT CLICK = B ■ · F HOLSTERS · HOLD F = RECALL BOTH</span>', 2800);
             }
             else if (ev.kind === 'refused') _hqPortalRefused(ev.reason);
             else if (ev.kind === 'unissued') _hqPortalRefused('unissued');
@@ -6279,11 +6292,14 @@
                     if (h) h.classList.add('helm');
                     _hqSkateSfx('seaBoard', 0.5);
                     const k = ev.vehicle === 'sub' ? 'sub' : ev.vehicle === 'ship' ? 'ship' : ev.vehicle === 'car' ? 'car' : 'boat';
-                    if (k === 'car') { /* THE CAR (2026-11-22): no controls toast (mondo: "same controls every racing game ever, get rid of them") */ }
+                    /* THE BUS RIDE (2026-11-30): boarding a city bus names its line and the stop it goes to next (no keys: E gets off, as everywhere) */
+                    if (ev.vehicle === 'bus') { const nx = ev.next ? 'NEXT STOP · ' + ev.next : (ev.stop || ''); _hqToast('<b>' + _hqEsc(ev.label || 'THE CITY BUS') + '</b>' + (nx ? '<span>' + _hqEsc(nx) + '</span>' : ''), 2600); }
+                    else if (k === 'car') { /* THE CAR (2026-11-22): no controls toast (mondo: "same controls every racing game ever, get rid of them") */ }
                     else if (!_hqSeaToasted[k] && k !== 'ship') { _hqSeaToasted[k] = true; if (k === 'sub') _hqToast('<b>THE BATHYSCAPHE</b><span>SPACE UP · C DOWN</span>', 3000); }   // (mondo 11-22: only the keys no other game has; the skiff says nothing)
                     _hqFillStrip(_hqProfile());
                     break;
                 }
+                case 'busstop': _hqToast('<b>' + _hqEsc(ev.name || '') + '</b><span>' + (ev.line ? 'BUS LINE ' + (ev.line | 0) : 'BUS STOP') + '</span>', 2600); break;   // THE BUS RIDE (2026-11-30): the stop the bus you ride pulls up at
                 case 'disembark': if (h) h.classList.remove('helm'); _hqSkateSfx('seaBoard', 0.35); _hqFillStrip(_hqProfile()); break;
                 case 'land': _hqToast('<b>LANDED</b><span>' + String(ev.label || '').replace(/[<>&]/g, '') + '</span>', 2600); break;   // THE SPACESHIP (2026-11-17)
                 case 'under': break;
@@ -7331,7 +7347,7 @@
                             + (ps.issued ? '<i class="hq-lamp-chip st-stabilized">ON YOUR MANIFEST</i>' : `<i class="hq-lamp-chip st-${ps.canIssue ? 'open' : 'clearance'}">${ps.canIssue ? 'AVAILABLE' : (ps.reason === 'rank' ? 'KEYHOLDER ONLY' : 'KEYS SHORT')}</i>`)
                             + (ps.issued ? '' : `<div class="hq-row-btns"><button class="hq-btn hq-btn-sm hq-btn-primary" ${ps.canIssue ? '' : 'disabled'} data-portal-issue="1">SIGN FOR IT ▸ −${ps.cost} KEYS</button></div>`)
                             + '</div></div>';
-                        html += `<p class="hq-panel-note">${ps.issued ? 'F draws it. Aim at a floor you can see; click places a door, the second click its twin, the third moves the first. Walk into one, step out of the other. Q holsters. The pair is cleared on your next arrival from Play.' : 'Two freestanding thresholds on a strap. Reach a ledge you can see but not climb; or leave one by the front door and go looking for trouble.'}</p>`;
+                        html += `<p class="hq-panel-note">${ps.issued ? 'F draws it. Aim at a floor you can see; click places a door, the second click its twin, the third moves the first. Walk into one, step out of the other. F holsters. The pair is cleared on your next arrival from Play.' : 'Two freestanding thresholds on a strap. Reach a ledge you can see but not climb; or leave one by the front door and go looking for trouble.'}</p>`;
                     }
                 }
                 if (d.rankDoor) html += '<p class="hq-panel-note">Your office door is your rank. A promotion replaces it (DOORMAT → DOORSTOP → KNOCKER → KEYHOLDER → GATEKEEPER → THE DOORMAN).</p>';
