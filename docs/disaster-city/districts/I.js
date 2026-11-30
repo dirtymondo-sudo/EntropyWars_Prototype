@@ -755,8 +755,8 @@ exports.build = function (ctx) {
             Q.pipe('l', 3.6, T.teal, -Q.fd / 2 + 1, Q.fd / 2 - 1); Q.sign('b', Q.cx(1.5), 3.0, 2.8, 0.45, 'HIGH LIFT PUMPS', '#f4f1ea', '#2f5f4a');
             Q.K.wallProp('fire_extinguisher', 'f', 1.6); Q.lines();
         },
-        /* PUMP COURT: the valve house over the culverts: wet concrete, a red emergency light, the gauge board, the valves on the main, a manhole, the
-           bulkhead down to the sewers on the back wall */
+        /* PUMP COURT: the valve house over the culverts: wet concrete, a red emergency light, the gauge board, the valves on the main, a manhole (the way down
+           into the sewers is the open manhole in the pavement outside) */
         'P02-11-B1': Q => {
             Q.paint(U('ConcreteStriped1a'), 0x5d6670, 1.2, T.yellow, 1.0); Q.ceil(PLAIN, 0x44484e, 0.04);
             [1.5, 3.5].forEach(j => Q.strip(Q.cx(1.4), Q.K.lz(j), 2.2, true, 0xdff4ff)); Q.beacon(Q.fw / 2 - 0.4, 2.4, Q.cz(4), 0xff2a1a);
@@ -764,7 +764,8 @@ exports.build = function (ctx) {
             /* THE SEWERS DOOR (bake-disaster-city.js JOIN.sewer, "on the Pump court's doorway") stood FREE 0.25 m outside this front wall, its 3.3 m
                panel over most of this room's own doorway: the room could not be walked into. It hangs on the back wall now, at the end of the walk
                (square 1, 4): in through the valve house, down through the bulkhead. */
-            Q.join('sewer', Q.cx(1), -Q.fd / 2 + 0.36);
+            /* THE MANHOLES (2026-11-30, mondo: "You dont get to the sewers by a random door in a random building"): the bulkhead is gone from this back
+               wall; the way down is the open manhole in the pavement outside (bake-disaster-city.js JOIN.sewer). The valve house stays a walk-in. */
             Q.P('wet_floor_sign', Q.cx(1) + 1.1, Q.cz(1) - 0.9, 200); Q.lines();
         },
         /* RAIL SERVICE: the signal box: brick, a warm bulb, the lever frame on its own square, the hand lamps by the door and on the desk */

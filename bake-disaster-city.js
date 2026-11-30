@@ -385,11 +385,12 @@ const plotNamed = n => plotOf[n] || PLAN.plots.find(p => p.name === n);
 const bldDoor = (plotName, bName) => { const p = plotNamed(plotName), b = p.buildings.find(q => q.name === bName) || p.buildings[0], dr = b.doors[0], v = SIDE[dr.side];
     const cx = p.x * N + dr.ox, cy = p.y * N + dr.oy; take(cx, cy); take(cx + v[0], cy + v[1]);
     return { x: r3(gc(cx) - v[0] * (C / 2 - 0.25)), z: r3(gc(cy) - v[1] * (C / 2 - 0.25)), face: FACE[dr.side] }; };
-const spot = (plotName, lx, ly, face, ok) => { const p = plotNamed(plotName); let best = null;
+const spot = (plotName, lx, ly, face, ok, one) => {   /* `one`: only the spot's own square is kept clear (a flat manhole: what stands beside it stays) */ const p = plotNamed(plotName); let best = null;
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { if (!free(p.x * N + x, p.y * N + y, ok || '.P')) continue; const d = Math.hypot(x - lx, y - ly); if (!best || d < best[0]) best = [d, x, y]; }
-    const cx = p.x * N + best[1], cy = p.y * N + best[2]; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) take(cx + dx, cy + dy);
+    const cx = p.x * N + best[1], cy = p.y * N + best[2]; if (one) take(cx, cy); else for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) take(cx + dx, cy + dy);
     return { x: gc(cx), z: gc(cy), face }; };
-JOIN.tower = bldDoor('Superhero Tower', 'Superhero Tower'); JOIN.mall = bldDoor('Mall concourse', 'Mall concourse'); JOIN.sewer = bldDoor('Pump court', 'Pump court');
+JOIN.tower = bldDoor('Superhero Tower', 'Superhero Tower'); JOIN.mall = bldDoor('Mall concourse', 'Mall concourse'); JOIN.sewer = spot('Pump court', 7, 6, 0, 'P', true);   /* THE MANHOLES (2026-11-30, mondo: "You dont get to the sewers by a random door in a random building ... The entrance to the sewers needs to be a man hole"): an open manhole in the pavement before the Pump court (was a bulkhead door on the valve house's back wall) */
+JOIN.sewers_power = spot('Power station', 10, 7, 180, 'P', true);   // the Power station's manhole, in its yard south of the east door (was a bulkhead door at a place hand-written before THE SPREAD: it stood stranded in Bayside's Medical staging)
 JOIN.metro = spot('Transit square', 5, 2, 180); JOIN.harbour = spot('Boardwalk exit', 9, 9, 180); JOIN.bay = spot('Arrival court', 9, 6, 270);
 /* THE OLD SITES RETIRED (2026-11-16, mondo: "can we remove all of the old sites from the game, if we already rebuilt them with plots"): the stadium, the Strip and the
    Lodge are this room's own buildings now (the stadium in Sports + Culture, the casino + wedding chapel in Entertainment, the Members club in Financial), so their
@@ -776,7 +777,12 @@ BUS_LINE.forEach(id => {
 });
 { const ex = r3(-HALF + (BUS_END.x + 0.5) * PL - BUS_END.back), ez = r3(-HALF + (BUS_END.y + 0.5) * PL), cx = cellOf(ex), cy = cellOf(ez) - 3, signs = [];
   if (isKerb(cx, cy, [0, 1])) signs.push({ x: r3(gc(cx)), z: r3(gc(cy) + 0.36 * C), ns: false }); else console.warn('no kerb for the end stop sign');
-  busStops.push({ x: ex, z: ez, name: 'BAYSIDE GATE', end: true, signs }); }
+  /* THE BUS LINES (2026-11-30, mondo: "make an actual bus route that the busses take"): the gate is no longer line 2's end (the line runs on
+     up the Entertainment avenue). Its one sign stands on the north kerb, so it is the WESTBOUND stop only (`way` = the heading it serves;
+     Hero Plaza, 48 m west, serves both ways). */
+  busStops.push({ x: ex, z: ez, name: 'BAYSIDE GATE', way: [-1, 0], signs }); }
+/* a line's last stop is called at once a lap (`end`: the bus turns round just past it and would stand at it twice within a minute) */
+['CIVIC CENTER', 'SPORTS + CULTURE', 'ENTERTAINMENT'].forEach(n => { const b = busStops.find(q => q.name === n); if (b) b.end = true; else console.warn('no bus stop named', n); });
 count.busStops = busStops.length;
 for (let cy = 0; cy < 144; cy++) for (let cx = 0; cx < 144; cx++) {
     if (cellAt(cx, cy) !== 'P') continue;
@@ -886,9 +892,17 @@ const TRAFFIC = [
        Canyon Road, row -24 = its top; districts/N.js `streets`), and back down to the highway's gate. Three cars now, one a taxi. */
     { pts: back([L(90, -24), L(90, -3), L(102, -3), L(102, 90), L(42, 90)].concat(GYM, [L(42, 138)])), loop: true, n: 3, speed: 4.0, lane: 3.5, kinds: ['cadillac', 'suv', 'taxi'] },   // the letters' slope to the highway's gate
     { pts: back([L(138, 133), L(138, 90), L(6, 90)]), loop: true, n: 2, speed: 3.4, lane: 3.5, kinds: ['truck', 'truck'] },   // the port's trucks, out along the cross street
-    { pts: back(WEST.slice().reverse()), loop: true, n: 1, speed: 3.8, lane: 3.5, kinds: ['citybus'], bus: true },
-    { pts: back([L(6, 90), L(102, 90), L(102, 42), L(138, 42)]), loop: true, n: 1, speed: 3.8, lane: 3.5, kinds: ['citybus'], bus: true },
-    { pts: back([L(138, 42), L(102, 42), L(102, 90), L(6, 90)]), loop: true, n: 1, speed: 3.8, lane: 3.5, kinds: ['citybus'], bus: true },
+    /* THE BUS LINES (2026-11-30, mondo: "the bus ... i should be able to ride it. If there are bus stops in the city then make an actual bus route
+       that the busses take"): two lines, two buses each, one starting from either end (so a stop sees a bus about every two minutes), every
+       one of the eight stops on a line. `line` = the number the bus wears in its prompt and its stop calls (three-renderer.js THE BUS RIDE).
+         LINE 1, the west side: Sports + Culture, Southside, University, Financial, Civic Center (the south street, the west avenue, the
+                 Permit lane, the Financial avenue, the Civic street; it crosses line 2 at the avenue's lights).
+         LINE 2, across town: the campus gate, Hero Plaza, Bayside Gate (westbound), then north up the Entertainment avenue to the
+                 Entertainment stop (was: east along the strip, which has no stop, and the Entertainment stop had no bus). */
+    { pts: back(WEST.slice().reverse()), loop: true, n: 1, speed: 4.6, lane: 3.5, kinds: ['citybus'], bus: true, line: 1 },
+    { pts: back(WEST), loop: true, n: 1, speed: 4.6, lane: 3.5, kinds: ['citybus'], bus: true, line: 1 },
+    { pts: back([L(6, 90), L(102, 90), L(102, 10)]), loop: true, n: 1, speed: 4.6, lane: 3.5, kinds: ['citybus'], bus: true, line: 2 },
+    { pts: back([L(102, 10), L(102, 90), L(6, 90)]), loop: true, n: 1, speed: 4.6, lane: 3.5, kinds: ['citybus'], bus: true, line: 2 },
 ];
 /* THE NARROW LANES (THE ROAD AUDIT, mondo 11-15): the Permit lane and the gym lane are TWO squares wide (7 m), the avenues four. A car keeps
    `lane` (3.5 m) off its route's line, so on those two lanes it drove with its middle on the kerb line, half in the Boxing gym's wall and the
@@ -1215,13 +1229,25 @@ if (LV.mixed) console.warn('THE LEVELS: squares under two buildings of different
         for (let i = 0; i < NP; i++) { const t0 = i / NP, t1 = (i + 1) / NP, tm = (t0 + t1) / 2, h0 = hOf(t0), rise = r3(hOf(t1) - h0);
             (W.offs || [0]).forEach(o => P.push(Object.assign({ s: 'box', p: [r3(dx * tm - uz * o), r3(h0 - 0.025), r3(dz * tm + ux * o)], ry, size: [0.05, 0.05, r3(seg)], tint: W.tint != null ? W.tint : 0x16181c }, Math.abs(rise) > 0.001 ? { shear: [rise, r3(seg)] } : null))); }
         f.parts = P; delete f.wire; };
+    /* THE LONG LEGS (2026-11-30, mondo: "some pole floating in the air", the lantern lane by the Arcade): a row stands at ONE height (its building's base,
+       or the ground under its origin), so a post of it that stands further along a falling walk, or out on a pavement lower than its building, ended in
+       the air. A POST (a `cyl` of radius 0.6 or less, a `box` no wider than 1.2 m, 1 m or taller, its foot on the row's own ground, no `hug` / `shear`)
+       over ground 0.08..6 m lower than the row is grown DOWN to that ground: its top stays where it was, so what it carries still sits on it.
+       Never shortened (a post in higher ground just goes into it), never a row with a height of its own (an upper floor's furniture), never an inside.
+       Done LAST, at this file's foot, on the FINISHED room read by the game's own ground (data.js hqTerrainHeight: the spread, the harbour and the sunk
+       roads re-lay ground this pass does not know); here a row is only marked (`_legs`), or done at once when the city is built compact.
+       The work itself: docs/disaster-city/spread.js `longLegs`. */
+    let legCount = 0; const LEGS = require('./docs/disaster-city/spread.js').longLegs;
     /* the architecture rows: each on its building's base (a row with no building of the plan: the ground under its origin, a hair inside its plot) */
     features.forEach(f => {
         if (f.k !== 'arch') return;
         const m = /(P\d\d-\d\d-B\d+)/.exec(f.id || ''), g = (archGround[f.id] != null) ? archGround[f.id] : (m && LV.baseOf[m[1]] != null) ? LV.baseOf[m[1]] : LV.at(f.x + 0.01, f.z + 0.01);   // (a subway kiosk: the ground round its well, THE STAIR IS REAL)
-        f.y = r3((typeof f.y === 'number' ? f.y : 0) + g);
+        const ownY = typeof f.y === 'number' ? f.y : 0;
+        f.y = r3(ownY + g);
         if (f.wire) stringWire(f);
+        else if (!ownY && archGround[f.id] == null) { if (process.env.DC_COMPACT) legCount += LEGS(f, LV.at); else f._legs = 1; }
     });
+    lvCount.longLegs = legCount;
     /* a prop hung at a height (a stacked container): the height is from the room's floor (three-renderer.js THE TIER HEIGHT), so the ground under it is added */
     props.forEach(q => { if (typeof q.y === 'number' && (q.y >= 1 || q.y <= -0.5)) q.y = r3(q.y + LV.at(q.x, q.z)); });
 }
@@ -1490,8 +1516,8 @@ lines.push("                  desc: 'A stair down under a sign for every line. T
 STATIONS.forEach(S => { lines.push("                { id: '" + S.door + "', " + dj(S.at) + ", way: 'stairway', station: '" + S.id + "', passage: { w: 2.9, h: 2.6, len: 7, deep: 5.2, rise: " + r3(-S.well / 7) + ", land: 3.2 },");
     lines.push("                  label: 'THE SUBWAY', sub: 'THE STAIR DOWN · " + S.name + " STATION', action: { room: 'site_prebuilt_downtown_subway', at: 'street' },");
     lines.push("                  desc: 'A stair down under a green kiosk. One platform, one train: it runs the loop under the city and back to the building.' },"); });
-lines.push("                { id: 'sewer', " + dj(JOIN.sewer) + ", leaf: 'leaf_bulkhead', wide: true, label: 'THE SEWERS', sub: 'THE PUMPING STATION · DOWN INTO THE CULVERTS', action: { room: 'site_prebuilt_downtown_underworld', at: 'pump' },");   // the Sewers' one room (2026-11-16; was the retired downtown_sewers)
-lines.push("                  desc: 'A pumping station at the end of an alley, its bulkhead door open and its pumps running for a city that stopped paying them. The ladder inside goes down further than the tower ever went up.' },");
+lines.push("                { id: 'sewer', " + dj(JOIN.sewer) + ", leaf: null, way: 'manhole', label: 'THE SEWERS', sub: 'THE PUMP COURT MANHOLE · DOWN INTO THE CULVERTS', action: { room: 'site_prebuilt_downtown_underworld', at: 'pump' },");   // the Sewers' one room (2026-11-16; was the retired downtown_sewers) · THE MANHOLES (2026-11-30): a manhole in the pavement, no door in a building
+lines.push("                  desc: 'A manhole in the pavement before the pumping station, its cover dragged off and never put back. The ladder goes down further than the tower ever went up.' },");
 lines.push("            ],");
 lines.push("            counters: [],");
 lines.push("            props: [");
@@ -1575,7 +1601,7 @@ const blockEnd = src.indexOf('        /* DC144-END */');
 { const i = src.indexOf("        site_prebuilt_downtown_streets: {\n            label: 'DISASTER CITY · DOWNTOWN',", blockEnd);
   if (i > 0) { src = src.slice(0, i) + "        site_prebuilt_downtown_oldstreets: {   // THE OLD STREETS (2026-11-13): replaced by the 144 plots above (mondo's decision); kept, unlinked, as the room the site's fight board is cut from\n            label: 'DISASTER CITY · DOWNTOWN'," + src.slice(i + "        site_prebuilt_downtown_streets: {\n            label: 'DISASTER CITY · DOWNTOWN',".length);
       const j = src.indexOf("kind: 'box', site: 'prebuilt_downtown', part: 'streets',", i); src = src.slice(0, j) + "kind: 'box', site: 'prebuilt_downtown', part: 'oldstreets'," + src.slice(j + "kind: 'box', site: 'prebuilt_downtown', part: 'streets',".length); } }
-['stadium_sewers', 'garage_taxi', 'streets_drain', 'docks_sewer', 'ranch_lodge', 'lodge_olympus', 'grove_lodge'].forEach(id => {
+['stadium_sewers', 'garage_taxi', 'streets_drain', 'docks_sewer', 'sewers_power', 'ranch_lodge', 'lodge_olympus', 'grove_lodge'].forEach(id => {
     const i = src.indexOf("{ id: '" + id + "',"); if (i < 0) { console.warn('JOIN link not found:', id); return; }
     const seg = src.slice(i, i + 900), o = JOIN[id];
     const out = seg.replace(/(\{ site: 'prebuilt_downtown', part: 'streets', )[^\n]*?(sub: )/, "$1wall: 'free', x: " + o.x + ", z: " + o.z + ", face: " + o.face + ", $2");
@@ -1597,4 +1623,25 @@ sub(/site_prebuilt_downtown_streets: \{ tape: \{ x: [-\d.]+, z: [-\d.]+ \} \}/, 
 src = src.replace(/prebuilt_downtown: \{ room: 'site_prebuilt_downtown_streets', x: -24\.5, z: -14, r: 2\.6 \}/, "prebuilt_downtown: { room: 'site_prebuilt_downtown_oldstreets', x: -24.5, z: -14, r: 2.6 }");
 src = src.replace(/prebuilt_downtown: \{"room":"site_prebuilt_downtown_streets"/g, 'prebuilt_downtown: {"room":"site_prebuilt_downtown_oldstreets"');
 fs.writeFileSync(file, src);
+/* THE LONG LEGS, the last step (see the levels pass): the rows marked `_legs` are read back from the written room, each post measured against the game's
+   own ground (the lowest of four points a hair apart: a post on the line between two squares takes the lower one), and a row with a grown post is
+   written again on its line. The mark is taken off every row. */
+if (SPREAD_ON) {
+    const sb = require(path.join(REPO, 'load-data.js')).loadGameData({ quiet: true });
+    const grown = JSON.parse(require('vm').runInContext(`(() => { const r3 = v => Math.round(v * 1000) / 1000; const longLegs = ${SPREAD.longLegs.toString()};
+        const id = 'site_prebuilt_downtown_streets', info = hqTerrainInfo(id), T = DOOR_HQ.rooms[id].terrain, seen = {}, out = {};
+        const at = (x, z) => Math.min(hqTerrainHeight(info, x - 0.02, z - 0.02), hqTerrainHeight(info, x + 0.02, z - 0.02), hqTerrainHeight(info, x - 0.02, z + 0.02), hqTerrainHeight(info, x + 0.02, z + 0.02));
+        T.features.forEach(f => { if (f && f.id) seen[f.id] = (seen[f.id] || 0) + 1; });
+        /* a row with no mark that stands on the ground all the same (a district's own late row with its height written by hand: Bayside's lifeguard towers, the skate park's sign) */
+        T.features.forEach(f => { if (!f || f.k !== 'arch' || seen[f.id] !== 1 || typeof f.y !== 'number') return; const own = !!f._legs; delete f._legs;
+            if (!own && Math.abs(f.y - hqTerrainHeight(info, f.x, f.z)) > 0.3) return; const n = longLegs(f, at); if (n) out[f.id] = { n, f }; });
+        return JSON.stringify(out); })()`, sb));
+    let posts = 0, rowsN = 0;
+    let inRoom = false;
+    src = src.split('\n').map(line => { if (/^\s*site_prebuilt_downtown_streets: \{\s*$/.test(line)) inRoom = true; else if (line.indexOf('/* DC144-END */') >= 0) inRoom = false;
+        const m = inRoom && /^\s*\{k:'arch',id:'([^']*)'/.exec(line), g = m && grown[m[1]];
+        if (!g) return line.indexOf(',_legs:1') < 0 ? line : line.replace(',_legs:1', ''); posts += g.n; rowsN++; return line.match(/^\s*/)[0] + SPREAD.ser(g.f) + ','; }).join('\n');
+    fs.writeFileSync(file, src);
+    console.log('THE LONG LEGS:', posts, 'posts of', rowsN, 'rows grown down to the ground:', Object.keys(grown).join(' '));
+}
 console.log('data.js written');

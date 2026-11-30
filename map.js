@@ -6292,11 +6292,14 @@
                     if (h) h.classList.add('helm');
                     _hqSkateSfx('seaBoard', 0.5);
                     const k = ev.vehicle === 'sub' ? 'sub' : ev.vehicle === 'ship' ? 'ship' : ev.vehicle === 'car' ? 'car' : 'boat';
-                    if (k === 'car') { /* THE CAR (2026-11-22): no controls toast (mondo: "same controls every racing game ever, get rid of them") */ }
+                    /* THE BUS RIDE (2026-11-30): boarding a city bus names its line and the stop it goes to next (no keys: E gets off, as everywhere) */
+                    if (ev.vehicle === 'bus') { const nx = ev.next ? 'NEXT STOP · ' + ev.next : (ev.stop || ''); _hqToast('<b>' + _hqEsc(ev.label || 'THE CITY BUS') + '</b>' + (nx ? '<span>' + _hqEsc(nx) + '</span>' : ''), 2600); }
+                    else if (k === 'car') { /* THE CAR (2026-11-22): no controls toast (mondo: "same controls every racing game ever, get rid of them") */ }
                     else if (!_hqSeaToasted[k] && k !== 'ship') { _hqSeaToasted[k] = true; if (k === 'sub') _hqToast('<b>THE BATHYSCAPHE</b><span>SPACE UP · C DOWN</span>', 3000); }   // (mondo 11-22: only the keys no other game has; the skiff says nothing)
                     _hqFillStrip(_hqProfile());
                     break;
                 }
+                case 'busstop': _hqToast('<b>' + _hqEsc(ev.name || '') + '</b><span>' + (ev.line ? 'BUS LINE ' + (ev.line | 0) : 'BUS STOP') + '</span>', 2600); break;   // THE BUS RIDE (2026-11-30): the stop the bus you ride pulls up at
                 case 'disembark': if (h) h.classList.remove('helm'); _hqSkateSfx('seaBoard', 0.35); _hqFillStrip(_hqProfile()); break;
                 case 'land': _hqToast('<b>LANDED</b><span>' + String(ev.label || '').replace(/[<>&]/g, '') + '</span>', 2600); break;   // THE SPACESHIP (2026-11-17)
                 case 'under': break;
