@@ -10,9 +10,11 @@
       squares), on under the boardwalk and through the sand to the bay. A plank walk on the north bank (cy 132), the south road's kerb walk
       the south bank (cy 135). Four footbridges, the boardwalk's bridge, a water stair at the west end. Nothing of Bayside's is removed: the
       staging's props that stood in the yard move to the banks, the plot fences that crossed the yard end at the walk.
-   2. THE PARKING DECK + THE OVERPASS (the Medical staging plot's south band, cx 126-131 · cy 141-142): a 3.5 m concrete deck, a car ramp
-      up its north side from the west, rails round the roof, cars parked on it; a footbridge from the roof over the south road AND the
-      canal to a landing on the north walk, a stair down to the walk (the way to the mall). The ambulance and the tent stand west of the ramp.
+   2. THE CAR PARK + THE OVERPASS (the Medical staging plot's south band, cx 123-130 · cy 141-143). 11-30: THE DECK IS GONE (mondo: cars
+      hanging off its edge, one ramp one car wide). A car park on the ground: a drive in across the pavement at its west end, one lane one
+      way east, six bays at 45 degrees, a drive out at the east end. The footbridge (square column 131) runs from a landing at the car
+      park's east end over the south road AND the canal to a landing on the north walk; a stair east along the walk at the north end, a stair up from the car park's back at the south end. The ambulance stands in
+      the first bay, the tent on the yard west of the car park.
    3. THE COLLAPSE (Hero Plaza, Memorial walk P05-06, the open west half; the memorial stays as Hero Plaza built it): the rubble mound,
       the fallen pillars, the wrecks, the barrel fires in the north-west quarter; THE TERRACE (3.5 m, a stair up its north side) in the
       south-west quarter.
@@ -23,14 +25,18 @@
 const N = 12;
 const CAN = { x0: 105, x1: 135, y0: 133, y1: 135, bed: -2.6, mouth0: 141, mouth1: 154 };   // squares; the culvert is cx 135..140
 const FOOT = [[108.5, 3.5], [114, 7], [121.5, 3.5], [130.5, 3.5]];                        // a footbridge: its middle (square lines), its width (m)
-const DECK = { x0: 126, x1: 132, y0: 141, y1: 143, h: 3.5, ramp0: 123 };                  // the deck's squares; the car ramp starts at cx 123
-const OVER = { cx: 131 };                                                                   // the overpass's square column
+const LOT = { x0: 123, x1: 131, y0: 141, y1: 144 };                                        // the car park's squares: the lane on row y0, the bays on the two rows behind it
+const BAY_FACE = 135, LINE_RY = -45;                                                        // a parked car's heading (nose in, south-east), a bay line's turn
+const OVER = { cx: 131, h: 3.5 };                                                           // the overpass's square column, its height
 const COL = { plot: 'P05-06' };
 
 /* before the street furniture: the ground sheets (the bake reads the paint before `build`), the infill shop on the canal's mouth */
 function apply(ctx) {
     const { features, gx, paintCell, cellAt } = ctx;
     for (let cx = CAN.x0; cx < 144; cx++) if ('.#'.indexOf(cellAt(cx, 132)) >= 0) paintCell(cx, 132, 'wood_planks');   // the north walk: planks
+    /* the car park: the road's own sheet on its squares and on the two drives across the pavement */
+    for (let cy = LOT.y0; cy < LOT.y1; cy++) for (let cx = LOT.x0; cx < LOT.x1; cx++) paintCell(cx, cy, 'asphalt');
+    paintCell(LOT.x0, LOT.y0 - 1, 'asphalt'); paintCell(LOT.x1 - 1, LOT.y0 - 1, 'asphalt');
     /* the back-lot shop that closed the yard's east end (an infill of the tool's, 10.5 m along the plot line): one square now, north of the water */
     const X = gx(143) + 1.75;
     features.forEach(f => { if (f.k === 'texbuilding' && /^dc:in\d+$/.test(f.id || '') && Math.abs(f.x - X) < 0.1 && Math.abs(f.z - (gx(132) + 5.25)) < 0.1) { f.w = 3.5; f.z = ctx.r3(gx(132) + 1.75); } });
@@ -88,32 +94,44 @@ function build(ctx) {
     [[122.5, 132.28], [123.75, 132.28]].forEach(t => { prop('tulip_table', gx(t[0]), gx(t[1]), 0); prop('cafeteria_chair', gx(t[0]), gx(t[1]) + 1.05, 0); });
     prop('flood_mast', gx(106) - 0.6, gx(132) + 1.2, 0); prop('flood_mast', gx(143) - 0.5, gx(135) + 0.6, 0);
 
-    /* ═══ 2 · THE PARKING DECK + THE OVERPASS ═══ */
-    const DX0 = gx(DECK.x0), DX1 = gx(DECK.x1), DZ0 = gx(DECK.y0), DZ1 = gx(DECK.y1), H = DECK.h, RZ = gc(DECK.y0);
-    /* the staging's pieces on the deck's squares and the ramp's: the ambulance and the tent stand west of the ramp, the rest in front */
-    moveOut(DECK.ramp0, DECK.y0, DECK.x1, DECK.y1, (q, cx, cy) => q.key === 'car_ambulance' ? [gx(124.2), gx(142.65), 90] : q.key === 'carnival_tent' ? [gx(121.6), gx(142.4)] : q.key === 'palm_tree' ? [gx(132) + 1.2, gc(142)] : [q.x, gx(141) - 0.55]);
-    props.forEach(q => { if (/^car_/.test(q.key) && !mine.has(q) && cellOf(q.x) >= CAN.x0 && cellOf(q.x) < CAN.x1 && cellOf(q.z) >= CAN.y0 && cellOf(q.z) < CAN.y1) { const c = car++; q.x = gx(c === 0 ? 127 : 129.6); q.z = gc(142) + 0.3; q.face = c === 0 ? 0 : 180; q.y = H; } });   // the yard's two parked cars: up on the deck
-    lateRows.push({ k: 'plateau', id: 'dc:deck', x: r3((DX0 + DX1) / 2), z: r3((DZ0 + DZ1) / 2), w: r3(DX1 - DX0), d: r3(DZ1 - DZ0), h: H, edge: 0.05, absY: true });
-    lateRows.push({ k: 'ramp', id: 'dc:deck:ramp', absY: true, x0: gx(DECK.ramp0), z0: RZ, x1: r3(DX0 + 0.7), z1: RZ, w: 3.5, h0: 0, h1: H, edge: 0.2 });
-    takeRect(120, DECK.y0, DECK.x1, DECK.y1 + 1);
-    /* the roof's rails (open where the ramp arrives and where the overpass leaves), the ramp's own on its road side */
-    const rail = (x0, z0, x1, z1) => lateRows.push({ k: 'rail', x0: r3(x0), z0: r3(z0), x1: r3(x1), z1: r3(z1), model: 'guard' });
-    rail(DX0 + 0.3, DZ0 + 0.3, gx(OVER.cx), DZ0 + 0.3); rail(DX1 - 0.3, DZ0 + 0.3, DX1 - 0.3, DZ1 - 0.3); rail(DX0 + 0.3, DZ1 - 0.3, DX1 - 0.3, DZ1 - 0.3); rail(DX0 + 0.3, DZ0 + 3.5, DX0 + 0.3, DZ1 - 0.3);
-    rail(gx(DECK.ramp0) + 0.4, DZ0 + 0.25, DX0, DZ0 + 0.25);
-    /* its look: dark bays between concrete piers along the road face, a white band, PARKING over the ramp */
-    { const W = DX1 - DX0, parts = [];
-      for (let i = 0; i < DECK.x1 - DECK.x0; i++) parts.push({ s: 'box', p: [-W / 2 + (i + 0.5) * 3.5, 0.5, 0.02], size: [2.7, 2.2, 0.1], tint: 0x14171b });
-      parts.push({ s: 'box', p: [0, 2.9, 0.03], size: [W, 0.5, 0.12], tint: 0xf2f0e8 }, { s: 'box', p: [0, 0, 0.03], size: [W, 0.45, 0.12], tint: 0xe0b020 });
-      parts.push({ s: 'quad', p: [-W / 2 + 5.25, 2.93, 0.12], ry: 0, size: [4.4, 0.44], key: 'txt:PARKING|#20242a||10', uv: 'fit', kind: 'over' });
-      lateRows.push({ k: 'arch', id: 'dc:deck:arch', x: r3((DX0 + DX1) / 2), z: r3(DZ0 - 0.02), rot: 180, parts }); }
-    prop('car_suv', gx(130.9), gc(142) + 0.3, 0, { y: H }); prop('car_cadillac', gx(128.3), gc(142) + 0.3, 180, { y: H });
-    /* the overpass: the roof → over the south road and the canal → the landing on the north walk, its stair east along the walk */
+    /* ═══ 2 · THE CAR PARK + THE OVERPASS (2026-11-30: the deck is gone. mondo: "cars hanging off the edge of the building and only one bridge
+       that is wide enough for one car as the only way to get up there ... no parking spots where there is no way to physically park there or
+       have a flow of traffic". A car park ON THE GROUND: in off the road's eastbound lanes at its west end, one lane one way east, six bays
+       at 45 degrees on its right, out at the east end. The footbridge keeps its line and gets its own stair at the south end.) ═══ */
+    const rail2 = (x0, z0, x1, z1) => lateRows.push({ k: 'rail', x0: r3(x0), z0: r3(z0), x1: r3(x1), z1: r3(z1), model: 'guard' });
+    const H = OVER.h, LX0 = gx(LOT.x0), LX1 = gx(LOT.x1), LZ = gx(LOT.y0 + 1), S45 = Math.SQRT1_2;
+    const bay = (k, deep) => [LX0 + 0.4 + 3.5 * k + 1.75 + (deep || 1.95), LZ + 0.45 + (deep || 1.95)];   // a bay's middle (`deep`: how far down the bay)
+    const driveX = cx => cx === LOT.x0 || cx === LOT.x1 - 1;
+    /* the staging's pieces on the car park's squares: the ambulance into the first bay, the tent on the yard west of it, a palm to the yard
+       east of the footbridge, the rest to the pavement's inner edge (never on a drive) */
+    moveOut(LOT.x0, LOT.y0 - 1, LOT.x1 + 1, LOT.y1, (q, cx, cy) => { if (cy < LOT.y0 && !driveX(cx)) return null;
+        if (q.key === 'car_ambulance') { const c = bay(0, 2.6); return [c[0], c[1], BAY_FACE]; } if (q.key === 'carnival_tent') return [gx(121.6), gx(142.4)];
+        if (q.key === 'palm_tree') return [gc(132), gc(143)];
+        return [driveX(cx) ? gx(cx === LOT.x0 ? cx : cx + 1) + (cx === LOT.x0 ? -0.6 : 0.6) : q.x, gx(LOT.y0) - 0.55]; });
+    props.forEach(q => { if (/^car_/.test(q.key) && !mine.has(q) && cellOf(q.x) >= CAN.x0 && cellOf(q.x) < CAN.x1 && cellOf(q.z) >= CAN.y0 && cellOf(q.z) < CAN.y1) { const c = bay(car++ === 0 ? 3 : 5); q.x = r3(c[0]); q.z = r3(c[1]); q.face = BAY_FACE; delete q.y; } });   // the yard's two parked cars: into bays
+    { const c = bay(1); prop('car_suv', c[0], c[1], BAY_FACE); } { const c = bay(4); prop('car_cadillac', c[0], c[1], BAY_FACE); }
+    takeRect(120, LOT.y0, LOT.x1 + 1, LOT.y1); take(LOT.x0, LOT.y0 - 1); take(LOT.x1 - 1, LOT.y0 - 1);
+    /* its paint: seven bay lines, the lane's edge line, a hatched end, IN and OUT on the drives */
+    { const W = LX1 - LX0, D = gx(LOT.y1) - gx(LOT.y0), parts = [], WHITE = 0xe8e6dc, X = x => x - (LX0 + LX1) / 2, Z = z => z - (gx(LOT.y0) + gx(LOT.y1)) / 2;
+      for (let k = 0; k <= 6; k++) parts.push({ s: 'box', p: [r3(X(LX0 + 0.4 + 3.5 * k + 1.95)), 0.015, r3(Z(LZ + 0.45 + 1.95))], ry: LINE_RY, size: [0.14, 0.02, 5.5], tint: WHITE });
+      for (let k = 0; k < 3; k++) parts.push({ s: 'box', p: [r3(X(LX1 - 2.3 + k * 0.75)), 0.015, r3(Z(LZ + 1.6 + k * 0.75))], ry: -LINE_RY, size: [0.14, 0.02, 2.2 - k * 0.5], tint: WHITE });   // the dead corner past the last bay: hatched
+      parts.push({ s: 'quad', flat: true, p: [r3(X(LX0 + 1.75)), 0.02, r3(Z(gx(LOT.y0) - 1.75))], ry: 180, size: [1.9, 1.0], key: 'txt:IN|#e8e6dc||2', uv: 'fit', kind: 'over' });
+      parts.push({ s: 'quad', flat: true, p: [r3(X(LX1 - 1.75)), 0.02, r3(Z(gx(LOT.y0) - 1.75))], size: [2.6, 1.0], key: 'txt:OUT|#e8e6dc||2.6', uv: 'fit', kind: 'over' });
+      lateRows.push({ k: 'arch', id: 'dc:carpark:paint', x: r3((LX0 + LX1) / 2), z: r3((gx(LOT.y0) + gx(LOT.y1)) / 2), rot: 0, parts }); void W; void D; }
+    rail2(LX0 + 0.3, gx(LOT.y1) - 1, gx(OVER.cx) - 0.3, gx(LOT.y1) - 1);   // the back of the bays: a rail between the cars and the avenue's pavement (1 m in: the spread drops a fence within 0.9 m of a district line)
+    prop('roads_g_sign_006', LX0 - 0.45, gx(LOT.y0) - 0.5, 0); prop('flood_mast', LX1 - 0.5, gx(LOT.y1) - 0.6, 0);
+    /* the overpass: a stair up from the car park's back (north, on the footbridge's own column: a Bayside building stands east of it) → the
+       south landing → over the south road and the canal → the landing on the north walk, its stair east along the walk */
     const OX = gc(OVER.cx);
+    const rail = (x0, z0, x1, z1) => lateRows.push({ k: 'rail', x0: r3(x0), z0: r3(z0), x1: r3(x1), z1: r3(z1), model: 'guard' });
     lateRows.push({ k: 'plateau', id: 'dc:overpass:landing', x: OX, z: gc(132), w: 3.5, d: 3.5, h: H, edge: 0.05, absY: true });
-    lateRows.push({ k: 'bridge', id: 'dc:overpass', x0: OX, z0: r3(DZ0 + 0.7), x1: OX, z1: gc(132), w: 3.2, y: H, absY: true });   // (to the landing's MIDDLE: a one-square tier's rim reads low on the 0.875 m field)
+    lateRows.push({ k: 'plateau', id: 'dc:overpass:south', x: OX, z: gc(LOT.y0), w: 3.5, d: 3.5, h: H, edge: 0.05, absY: true });
+    lateRows.push({ k: 'bridge', id: 'dc:overpass', x0: OX, z0: gc(LOT.y0), x1: OX, z1: gc(132), w: 3.2, y: H, absY: true });   // (landing middle to landing middle: a one-square tier's rim reads low on the 0.875 m field)
     lateRows.push({ k: 'ramp', id: 'dc:overpass:stair', absY: true, x0: r3(gx(134) + 0.35), z0: gc(132), x1: r3(gx(132) + 0.1), z1: gc(132), w: 3.2, h0: 0, h1: H, stairs: true, model: 'concrete', edge: 0.01 });
+    lateRows.push({ k: 'ramp', id: 'dc:overpass:stair:south', absY: true, x0: OX, z0: r3(gx(LOT.y1) - 0.35), x1: OX, z1: r3(gx(LOT.y0 + 1) + 0.1), w: 3.2, h0: 0, h1: H, stairs: true, model: 'concrete', edge: 0.01 });
+    rail(gx(OVER.cx) + 0.3, gx(LOT.y0) + 0.3, gx(OVER.cx) + 0.3, gx(LOT.y0 + 1) - 0.3); rail(gx(OVER.cx + 1) - 0.3, gx(LOT.y0) + 0.3, gx(OVER.cx + 1) - 0.3, gx(LOT.y0 + 1) - 0.3);   // the south landing: railed on its two sides
     moveOut(OVER.cx, 132, 134, 133, q => [q.x, gx(132) - 0.6]);
-    takeRect(OVER.cx, 132, 134, 133);
+    takeRect(OVER.cx, 132, 134, 133); 
 
     /* ═══ 3 · THE COLLAPSE (Memorial walk's west half) ═══ */
     { const p = plotOf[COL.plot], PX = gx(p.x * N), PZ = gx(p.y * N), L = (lx, ly) => [r3(PX + lx * 3.5), r3(PZ + ly * 3.5)];
