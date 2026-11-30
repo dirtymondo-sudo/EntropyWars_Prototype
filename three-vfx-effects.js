@@ -3892,7 +3892,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             if (intent === 'burst' && _GEOM_ON_BURST[spellId] && params && params.tx != null) try { var gb = _geom3D(spellId); if (gb) gb(params.tx, params.ty, undefined, params); } catch (e) {}
             /* THE INSECTS (2026-10-27): mondo's insects on the cast's hit (relayed: the guest sees them too) */
             if (intent === 'burst' && _BUG_ON_BURST[spellId] && params && params.tx != null && !_catOff('spells')) try { _BUG_ON_BURST[spellId](params.tx, params.ty, params); } catch (e) {}
-            if (intent === 'windup' && _BUG_ON_WINDUP[spellId] && params && params.sx != null && !_catOff('spells') && !params.mark) try { _BUG_ON_WINDUP[spellId](params.sx, params.sy, params); } catch (e) {}
+            if (intent === 'windup' && _BUG_ON_WINDUP[spellId] && params && params.sx != null && !_catOff('spells') && !params.mark) try { _BUG_ON_WINDUP[spellId](params.sx, params.sy, params); } catch (e) { console.warn('[VFX] windup look failed', spellId, e); }
             /* THE SEVERED PARTS (2026-10-29): the Halloween pack's body parts in the dead races' gory spells, on the hit (relayed) */
             if (intent === 'burst' && _BP_ON_BURST[spellId] && params && params.tx != null && !_catOff('spells')) try { _BP_ON_BURST[spellId](params.tx, params.ty, params); } catch (e) {}
             if (intent === 'burst' && _CHPG_ON_BURST[spellId] && params && params.tx != null && !_catOff('spells')) try { _CHPG_ON_BURST[spellId](params); } catch (e) { console.warn('[VFX] cheer/guard failed', spellId, e); }   // 📣🏀 THE CHEERLEADER + THE POINT GUARD
@@ -76950,10 +76950,14 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         return _pzTex('ve-bubble', 64, 64, function (g) { g.strokeStyle = '#ffffff'; g.lineWidth = 4; g.beginPath(); g.arc(32, 32, 26, 0, 6.29); g.stroke(); g.fillStyle = 'rgba(255,255,255,0.28)'; g.beginPath(); g.arc(32, 32, 26, 0, 6.29); g.fill(); g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(22, 21, 7, 4, -0.7, 0, 6.29); g.fill(); });
     }
     function _veFoamTex() {
-        return _pzTex('ve-foam', 256, 256, function (g) {
-            g.strokeStyle = '#ffffff'; g.lineCap = 'round';
-            for (var i = 0; i < 44; i++) { var a = i / 44 * 6.2832, r = 104 + 10 * Math.sin(i * 2.7); g.lineWidth = 9 + 5 * Math.sin(i * 1.9); g.globalAlpha = 0.75; g.beginPath(); g.arc(128 + Math.cos(a) * r, 128 + Math.sin(a) * r, 9 + 4 * Math.sin(i * 3.1), 0, 6.29); g.stroke(); }
-            g.globalAlpha = 0.5; g.lineWidth = 5; g.beginPath(); g.arc(128, 128, 88, 0, 6.29); g.stroke(); g.globalAlpha = 0.3; g.lineWidth = 3; g.beginPath(); g.arc(128, 128, 70, 0, 6.29); g.stroke();
+        return _pzTex('ve-foam2', 256, 256, function (g) {
+            var i, a, r;
+            g.fillStyle = '#ffffff';
+            /* a scalloped band of foam: lobes on the outer edge, a soft wash behind them */
+            g.globalAlpha = 0.28; g.beginPath(); g.arc(128, 128, 104, 0, 6.29); g.arc(128, 128, 62, 0, 6.29, true); g.fill();
+            g.globalAlpha = 0.92; for (i = 0; i < 40; i++) { a = i / 40 * 6.2832; r = 106 + 5 * Math.sin(i * 2.7); g.beginPath(); g.arc(128 + Math.cos(a) * r, 128 + Math.sin(a) * r, 10 + 3 * Math.sin(i * 1.9), 0, 6.29); g.fill(); }
+            g.globalAlpha = 0.6; for (i = 0; i < 30; i++) { a = i / 30 * 6.2832 + 0.1; r = 90 + 4 * Math.sin(i * 3.3); g.beginPath(); g.arc(128 + Math.cos(a) * r, 128 + Math.sin(a) * r, 6 + 2 * Math.sin(i * 2.3), 0, 6.29); g.fill(); }
+            g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 1; g.beginPath(); g.arc(128, 128, 60, 0, 6.29); g.fill();
         });
     }
     function _veBreadTex() {
@@ -76979,8 +76983,9 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     }
     /* ──────── 🐚 VENUS ──────── */
     _BUG_ON_WINDUP.vnKiss = function (sx, sy, p) {
+        _veWarm(['ve_apple', 'sv_heart']);
         if (_veOff() || !_svSeenAny(p) || !_svOnce('vnKiss', p, 600)) return;
-        var F = _nrvFrame(p.tx, p.ty), ts = F.ts * _SV_U, A = _lmxRel(F, sx, sy), hold = Math.max(520, p.holdMs || 900);
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts * _SV_U, A = _lmxRel(F, sx, sy), hold = Math.max(520, (p.holdMs || 900) * 0.72);
         var lips = _pzSprN(0xffffff, ts * 0.5, _svLipsTex(), F.g), tr = [], i, t0 = hold * 0.4, fly = hold - t0;
         for (i = 0; i < 8; i++) tr.push({ s: _pzSprN(i % 2 ? _VE.rose : _VE.gold, ts * rn(0.13, 0.2), _svHeartTex(), F.g), f: (i + 1) / 9, j: rn(-0.12, 0.12) * ts });
         var Hc = _svTop(sx, sy, ts) * 0.84, Ht = _svTop(p.tx, p.ty, ts) * 0.8;
@@ -77011,13 +77016,13 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         _veWarm(['ve_apple']);
         if (_veOff() || !_svSeenAny(p) || !_svOnce('vnApple', p, 600)) return;
         var F = _nrvFrame(p.tx, p.ty), ts = F.ts * _SV_U, A = _lmxRel(F, sx, sy), hold = Math.max(520, p.holdMs || 900), t0 = hold * 0.45;
-        var lob = _veLob(F, 've_apple', ts * 0.34, A, _svTop(sx, sy, ts) * 0.7, ts * 0.2, t0, hold - t0, hold, { color: _VE.gold, lift: 1.5 });
+        var lob = _veLob(F, 've_apple', ts * 0.34, A, _svTop(sx, sy, ts) * 0.7, ts * 0.2, t0, hold - t0, hold, { plain: 1, color: _VE.gold });
         var tw = _svSpray(F, _svStarTex(), 6, { cols: [_VE.gold, _VE.cream], x: A.x, y: A.y + ts * 0.9, z: A.z, out: 0.3, up: 0.5, ms: 600, delay: t0 - 120 });
         _sigRunOwned(F.g, hold + 140, function (el) { if (lob) lob(el); tw(el); });
     };
     _CHPG_ON_BURST.vnApple = function (p) {
         if (_veOff() || !_pzSeen(p.tx, p.ty) || !_pzOnce('ve:appleHit@' + p.tx + ',' + p.ty, 600)) return;
-        var F = _nrvFrame(p.tx, p.ty), ts = F.ts * _SV_U, C = _veSide(p), Ap = _svProp('ve_apple', ts * 0.4, { color: _VE.gold, lift: 1.5 });
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts * _SV_U, C = _veSide(p), Ap = _svProp('ve_apple', ts * 0.4, { plain: 1, color: _VE.gold });
         if (Ap) { Ap.g.position.set(0, ts * 0.24, 0); F.g.add(Ap.g); }
         var ring = _svFloor(F, _svRingTex(), F.ts * 3, F.ts * 3, _VE.gold, { add: 1 }), ring2 = _svFloor(F, _svRingTex(), F.ts * 3, F.ts * 3, C.a, { add: 1, y: 0.06 });
         var sp = _svSpray(F, _svStarTex(), 22, { cols: [_VE.gold, _VE.cream, C.b], y: ts * 0.3, out: 2.2, up: 0.9, ms: 900, size: 1.1 });
@@ -77035,11 +77040,11 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         try { var TR = (typeof ThreeRenderer !== 'undefined') ? ThreeRenderer : null; if (p.uid != null && TR && typeof TR.wingAct === 'function') TR.wingAct(p.uid, 'clap', hold + 700); } catch (e) {}
         var F = _nrvFrame(sx, sy), ts = F.ts * _SV_U, C = _veSide({ sx: sx, sy: sy, owner: p.owner }), R = F.ts * 5.2, rings = [], i;
         for (i = 0; i < 3; i++) rings.push(_svFloor(F, _veFoamTex(), R, R, i === 1 ? C.a : _VE.foam, { y: 0.05 + 0.012 * i, rot: i * 0.9 }));
-        var bub = _svSpray(F, _veBubbleTex(), 26, { cols: [_VE.foam, _VE.sea, 0xffffff], y: ts * 0.15, out: 1.9, up: 0.8, grav: -0.2, ms: 1500, size: 1.0, spread: 500, delay: hold * 0.55 });
-        _fxDelay(function () { try { _capLight(sx, sy, 0xbff4ff, { i: 2.2, r: 5.0, ms: 520 }); } catch (e) {} }, hold * 0.6);
+        var bub = _svSpray(F, _veBubbleTex(), 26, { cols: [_VE.foam, _VE.sea, 0xffffff], y: ts * 0.15, out: 1.9, up: 0.8, grav: -0.2, ms: 1500, size: 1.0, spread: 500, delay: Math.min(hold * 0.55, 800) });
+        _fxDelay(function () { try { _capLight(sx, sy, 0xbff4ff, { i: 2.2, r: 5.0, ms: 520 }); } catch (e) {} }, Math.min(hold * 0.6, 850));
         _sigRunOwned(F.g, hold + 1500, function (el) {
             for (var j = 0; j < rings.length; j++) {
-                var e0 = hold * 0.55 + j * 170, k = _sigEaseOutCubic(_sigClamp01((el - e0) / 760));
+                var e0 = Math.min(hold * 0.55, 800) + j * 170, k = _sigEaseOutCubic(_sigClamp01((el - e0) / 760));
                 rings[j].scale.setScalar(0.12 + 0.88 * k); rings[j].rotation.z += 0.004 * (j % 2 ? -1 : 1);
                 rings[j].material.opacity = (j === 1 ? 0.6 : 0.9) * _pzEnv(el, e0, e0 + 90, e0 + 520, e0 + 1050);
             }
@@ -77076,8 +77081,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     /* ──────── 🏛 THE EMPEROR ──────── */
     /* the great thumb over a square: rises upright (up) or turns over and drops (down) */
     function _veThumb(p, down) {
-        var F = _nrvFrame(p.tx, p.ty), ts = F.ts * _SV_U, Ht = _svTop(p.tx, p.ty, ts), C = _veSide(p), T = _svProp('ve_thumb', ts * 0.95, { plain: 1, color: _VE.gold });
-        var top = Ht + ts * 0.85;
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts * _SV_U, Ht = _svTop(p.tx, p.ty, ts), C = _veSide(p), T = _svProp('ve_thumb', ts * 0.62, { lift: 1.25 });
+        var top = Ht + ts * 0.7;
         if (T) { T.g.position.set(0, top, 0); T.g.rotation.y = _svYaw(F); F.g.add(T.g); }
         var ring = _svFloor(F, _svRingTex(), ts * 1.9, ts * 1.9, C.a, { add: 1 });
         var sp = _svSpray(F, _svStarTex(), down ? 10 : 16, { cols: down ? [C.b, _VE.gold] : [_VE.gold, _VE.cream], y: down ? ts * 0.25 : Ht, out: down ? 1.3 : 0.7, up: down ? 0.6 : 1.1, ms: 900, delay: down ? 520 : 200 });
@@ -77095,12 +77100,13 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         });
         return F;
     }
-    _BUG_ON_WINDUP.emThumbsDown = function () { _veWarm(['ve_thumb']); };
+    var _VE_EM = ['ve_thumb', 've_laurel', 've_lyre', 've_column'];
+    _BUG_ON_WINDUP.emThumbsDown = function () { _veWarm(_VE_EM); };
     _CHPG_ON_BURST.emThumbsDown = function (p) {
         if (_veOff() || !_pzSeen(p.tx, p.ty) || !_pzOnce('ve:down@' + p.tx + ',' + p.ty, 600)) return;
         _veThumb(p, true);
     };
-    _BUG_ON_WINDUP.emThumbsUp = function () { _veWarm(['ve_thumb', 've_laurel']); };
+    _BUG_ON_WINDUP.emThumbsUp = function () { _veWarm(_VE_EM); };
     _CHPG_ON_BURST.emThumbsUp = function (p) {
         if (_veOff() || !_pzSeen(p.tx, p.ty) || !_pzOnce('ve:up@' + p.tx + ',' + p.ty, 600)) return;
         _veThumb(p, false);
@@ -77113,20 +77119,21 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         });
     };
     _BUG_ON_WINDUP.emBread = function (sx, sy, p) {
+        _veWarm(_VE_EM);
         if (_veOff() || !_pzSeen(sx, sy) || !_pzOnce('ve:bread@' + sx + ',' + sy, 900)) return;
         var F = _nrvFrame(sx, sy), ts = F.ts * _SV_U, hold = Math.max(420, p.holdMs || 700), C = _veSide({ sx: sx, sy: sy, owner: p.owner }), Hc = _svTop(sx, sy, ts);
-        var loaves = _svSpray(F, _veBreadTex(), 14, { cols: [0xffffff], y: Hc * 0.8, out: 2.6, up: 1.5, grav: 2.6, ms: 1200, size: 2.0, spread: 260, delay: hold * 0.7 });
-        var petals = _svSpray(F, _vePetalTex(), 30, { cols: [_VE.rose, _VE.gold, _VE.cream, _VE.purple], y: Hc * 1.1, out: 2.4, up: 1.6, grav: 0.9, ms: 1900, size: 0.9, spread: 500, delay: hold * 0.7 });
+        var loaves = _svSpray(F, _veBreadTex(), 16, { cols: [0xffffff], y: Hc * 0.8, out: 2.6, up: 1.5, grav: 2.6, ms: 1300, size: 3.6, spread: 260, delay: hold * 0.5 });
+        var petals = _svSpray(F, _vePetalTex(), 30, { cols: [_VE.rose, _VE.gold, _VE.cream, _VE.purple], y: Hc * 1.1, out: 2.4, up: 1.6, grav: 0.9, ms: 1900, size: 1.7, spread: 500, delay: hold * 0.5 });
         var ring = _svFloor(F, _svRingTex(), F.ts * 7, F.ts * 7, _VE.gold, { add: 1 }), ring2 = _svFloor(F, _svRingTex(), F.ts * 7, F.ts * 7, C.a, { add: 1, y: 0.06 });
         _sigRunOwned(F.g, hold + 2100, function (el) {
-            var e0 = hold * 0.7, k = _sigEaseOutCubic(_sigClamp01((el - e0) / 700));
+            var e0 = hold * 0.5, k = _sigEaseOutCubic(_sigClamp01((el - e0) / 700));
             loaves(el); petals(el);
             ring.scale.setScalar(0.1 + 0.9 * k); ring.material.opacity = 0.8 * _pzEnv(el, e0, e0 + 80, e0 + 500, e0 + 1100);
             ring2.scale.setScalar(0.05 + 0.85 * k); ring2.material.opacity = 0.6 * _pzEnv(el, e0 + 100, e0 + 200, e0 + 600, e0 + 1200);
         });
     };
     _BUG_ON_WINDUP.emRome = function (sx, sy, p) {
-        _veWarm(['ve_lyre', 've_column']);
+        _veWarm(_VE_EM);
         if (_veOff() || !_pzSeen(sx, sy) || !_pzOnce('ve:lyre@' + sx + ',' + sy, 900)) return;
         var F = _nrvFrame(sx, sy), ts = F.ts * _SV_U, hold = Math.max(520, p.holdMs || 900), A = _lmxRel(F, p.tx, p.ty), S = _svSide(F, { x: A.x, y: 0, z: A.z });
         var L = _svProp('ve_lyre', ts * 0.6, { fit: 'h', lift: 1.5 }), Hc = _svTop(sx, sy, ts);
