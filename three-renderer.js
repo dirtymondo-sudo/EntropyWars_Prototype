@@ -101452,7 +101452,7 @@ const ThreeRenderer = (function () {
            joined span opens it (the island's four sides open onto the harbour; the harbour's open sea ends at its box) */
         var o = _hqStageOwner(x, z);
         if (o) { var ok = false; _hqStageAsk(H, o.E, function () { ok = _hqSwimFreeAt(o.q.x, o.q.z, y - o.ry); }); return ok; }
-        if ((Math.abs(x) > S.w / 2 - HQ_BODY_R - 0.08 || Math.abs(z) > S.d / 2 - HQ_BODY_R - 0.08) && !_hqStageEdgeOpen(x, z, HQ_BODY_R + 0.1)) return false;
+        if ((Math.abs(x) > S.w / 2 - HQ_BODY_R - 0.08 || Math.abs(z) > S.d / 2 - HQ_BODY_R - 0.08) && !_hqStageEdgeOpen(x, z, HQ_BODY_R + 0.1) && !_hqEdgeOpenAt(x, z, HQ_BODY_R + 0.08)) return false;   // THE KRAKEN WATER (2026-11-30): an open-sea side lets the body on
         return _hqSwimFreeAt(x, z, y);
     }
     function _hqSwimFreeAt(x, z, y) {
@@ -101500,6 +101500,7 @@ const ThreeRenderer = (function () {
     function _hqTickSwim(dt) {
         var H = _hq, pl = H.player, k = H.keys, R = _hqSeaRules(), sea = _hqSea();
         if (!sea) { _hqSwimStop(pl, null); return; }
+        if (H.edge && H.edge.grab) { _hqEdgeHold(dt); return; }   // THE KRAKEN WATER: held
         var sx0 = pl.x, sz0 = pl.z, sy0 = pl.y;
         var moving = false;
         if (!H.paused) {
@@ -101513,7 +101514,7 @@ const ThreeRenderer = (function () {
             var dx = fx * (-iy) + rx * ix, dy = fy * (-iy) + (pl.dive ? (up - down) : 0), dz = fz * (-iy) + rz * ix;
             var L = Math.hypot(dx, dy, dz);
             moving = L > 0.001;
-            var speed = k.shift ? R.swimRunV : R.swimV;
+            var speed = (k.shift ? R.swimRunV : R.swimV) * ((H.edge && H.edge.on) ? H.edge.slowK : 1);   // THE KRAKEN WATER: the storm slows the swimmer
             var tx = moving ? dx / L * speed : 0, ty = moving ? dy / L * speed : 0, tz = moving ? dz / L * speed : 0;
             var a = 1 - Math.exp(-dt * R.drag * (moving || up || down ? 1 : 2.3));   // water stops an idle body fast
             pl.svx += (tx - pl.svx) * a; pl.svy += (ty - pl.svy) * a; pl.svz += (tz - pl.svz) * a;
@@ -102566,7 +102567,7 @@ const ThreeRenderer = (function () {
             /* THE COAST (Phase 7): a probe over an island drawn in this sea (or past the edge, over the part it sails into) reads
                THAT part's floor, walls and blockers — the skiff sails from the harbour to the cay and alongside the Dutchman */
             var o = _hqStageOwner(px, pz), ry = o ? o.ry : 0;
-            if (!o && (Math.abs(px) > S.w / 2 - 0.6 || Math.abs(pz) > S.d / 2 - 0.6) && !_hqStageEdgeOpen(px, pz, 0.6)) return false;
+            if (!o && (Math.abs(px) > S.w / 2 - 0.6 || Math.abs(pz) > S.d / 2 - 0.6) && !_hqStageEdgeOpen(px, pz, 0.6) && !_hqEdgeOpenAt(px, pz, 0.6)) return false;   // THE KRAKEN WATER: and the hull
             var ok = true;
             var probe = function (qx, qz, T) {
                 var tq = T.terrain; if (!tq) { ok = false; return; }
@@ -102589,6 +102590,7 @@ const ThreeRenderer = (function () {
         var H = _hq, V = H.vehicle, pl = H.player, k = H.keys, sea = _hqSea();
         if (!V || !V.on) return;
         if (V.kind === 'bus') { V.t += dt; if (!H.traffic || !V.car || !V.car.g || !V.car.g.parent) { _hqBusOff(); return; } _hqBusSeat(V); return; }   // THE BUS RIDE (2026-11-30): the bus drives itself; the rider stands in it
+        if (H.edge && H.edge.grab) { _hqEdgeHold(dt); return; }   // THE KRAKEN WATER: the boat is held too
         var RS = _hqSeaRules(), R = RS[V.kind] || RS.boat, U = _hqUnits();
         V.t += dt;
         var thr = 0, turn = 0, vert = 0;
@@ -104657,6 +104659,207 @@ const ThreeRenderer = (function () {
             bb.sp.material.opacity = Math.min(0.55, bb.life * 0.6);
             if (bb.life <= 0 || bb.sp.position.y / U > _hqWaterYAt(bb.sp.position.x / U, bb.sp.position.z / U) - 0.1) { bb.life = 0; bb.sp.visible = false; }
         }
+    }
+    /* ══ THE KRAKEN WATER (2026-11-30, mondo: "What if instead of an invisible boundary, let the player swim past the edge a little bit and
+       make the weather get bad and if they keep going they get attacked by a kraken, which sends them to the deep. That way there is no
+       invisible wall") ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+       A sea room's box used to stop the swimmer and every boat dead, with nothing drawn there. A room with a row in data.js HQ_SEA_EDGES
+       has OPEN SEA on the sides the row names (`e: true` = the whole side, `n: [[x0, x1]]` = those stretches of it): the body and the hull
+       go on past the old line (_hqSwimFree / _hqHullFree ask _hqEdgePast). Past it, by distance: THE SWELL (0 .. `swell` m: the sky greys
+       over), THE STORM (.. `grab` m: dark, rain, lightning, the swimmer slowed, black arms breaking the surface), then THE KRAKEN rises
+       under the body, drags it (and its boat) under, and the room changes to `to` (the Sea Floor; map.js _hqSeaEvent 'kraken'). Turning
+       back clears the weather. A line of the game's own buoys (`sea_buoy`) floats along each open side: a sign, not a wall.
+       Built to draw on BOTH renderers: plain materials only (a dark sky ball round the camera, line rain, a DOM veil for the dark and the
+       lightning). The arms are the symbiote's black tendrils (`goo_tendril`, owner-rules: never the Meshy arm props); the body is the
+       playable Kraken's own model. RULE #1e: one distance sum a frame on the player; nothing reads the room. Viewer-local (RULE #2). */
+    var HQ_SEA_EDGE_DEFAULT = { swell: 40, grab: 90, reach: 135, slow: 0.5, buoyGap: 28, krakenScale: 5, to: null, rooms: {} };
+    function _hqEdgeRules() { var R = (typeof HQ_SEA_EDGES !== 'undefined') ? HQ_SEA_EDGES : ((typeof window !== 'undefined' && window.HQ_SEA_EDGES) || null); if (!R) return HQ_SEA_EDGE_DEFAULT; if (R._m) return R._m; var o = Object.assign({}, HQ_SEA_EDGE_DEFAULT, R); try { Object.defineProperty(R, '_m', { value: o, enumerable: false }); } catch (e) {} return o; }
+    /* this room's row (null = its sea ends at the box, as before): only a sea you swim ON, never a drowned room */
+    function _hqEdgeRow(H) {
+        H = H || _hq; if (!H || !H.room) return null;
+        var c = H._edgeRow; if (c && c.room === H.room) return c.row;
+        var id = H.opts && H.opts.room, R = _hqEdgeRules(), row = (id && R.rooms && R.rooms[id]) || null;
+        var sea = H.terrain && H.terrain.sea;
+        if (!sea || sea.under || (typeof window !== 'undefined' && window.EW_HQ_NO_SEA_EDGE)) row = null;
+        H._edgeRow = { room: H.room, row: row };
+        return row;
+    }
+    function _hqEdgeSideOpen(row, side, at) { var s = row[side]; if (!s) return false; if (s === true) return true; for (var i = 0; i < s.length; i++) if (at >= s[i][0] && at <= s[i][1]) return true; return false; }
+    /* how far (x, z) lies past the room's box: 0 = inside it, > 0 = that many metres out in OPEN SEA, -1 = past a side that is not open sea */
+    function _hqEdgePast(x, z, pad) {
+        var H = _hq, S = H.room.shell, hw = S.w / 2 - (pad || 0), hd = S.d / 2 - (pad || 0);
+        var dx = Math.abs(x) - hw, dz = Math.abs(z) - hd;
+        if (dx <= 0 && dz <= 0) return 0;
+        var row = _hqEdgeRow(H); if (!row) return -1;
+        if (dx > 0 && !_hqEdgeSideOpen(row, x > 0 ? 'e' : 'w', Math.max(-hd, Math.min(hd, z)))) return -1;
+        if (dz > 0 && !_hqEdgeSideOpen(row, z > 0 ? 's' : 'n', Math.max(-hw, Math.min(hw, x)))) return -1;
+        return Math.max(dx, dz);
+    }
+    /* may a body / a hull point stand past the box here? (open sea, and not further out than the Kraken lets anything get) */
+    function _hqEdgeOpenAt(x, z, pad) { var ep = _hqEdgePast(x, z, pad); return ep > 0 && ep < _hqEdgeRules().reach; }
+    var _hqEdgeVeil = null;
+    function _hqEdgeVeilEl(H) {
+        if (_hqEdgeVeil && _hqEdgeVeil.parentNode) return _hqEdgeVeil;
+        var host = (H.opts && H.opts.host) || (H.renderer && H.renderer.domElement && H.renderer.domElement.parentNode) || null;
+        if (!host || typeof document === 'undefined') return null;
+        var el = document.createElement('div'); el.className = 'hq-edge-veil';
+        el.style.cssText = 'position:absolute;left:0;top:0;right:0;bottom:0;pointer-events:none;background:#0a1220;opacity:0;z-index:37;';
+        host.appendChild(el); _hqEdgeVeil = el; return el;
+    }
+    function _hqEdgeArm(H) {
+        var U = _hqUnits(), sc = H.scene, sea = H.terrain.sea, row = _hqEdgeRow(H), R = _hqEdgeRules(), S = H.room.shell;
+        var E = H.edge = { k: 0, d: 0, slowK: 1, on: false, grab: null, kraken: null, krakenAsked: false, arms: [], bolt: 0, nextBolt: 0, t: 0 };
+        var grp = new THREE.Group(); grp.name = 'hq_edge'; sc.add(grp); E.group = grp;
+        /* the buoy line: one every `buoyGap` m along each open stretch, where the edge is water */
+        try {
+            var hw = S.w / 2, hd = S.d / 2, gap = R.buoyGap || 28, mk = _hqProcBuilders.sea_buoy;
+            var put = function (x, z) { if (!mk || _hqSeaDepthAt(x, z) < 1.2) return; var b = mk(U); b.position.set(x * U, sea.y * U, z * U); grp.add(b); };
+            ['n', 's', 'e', 'w'].forEach(function (side) {
+                var s = row[side]; if (!s) return; var ns = side === 'n' || side === 's', half = ns ? hw : hd, spans = (s === true) ? [[-half, half]] : s;
+                spans.forEach(function (sp) { var a = Math.max(-half + 6, sp[0]), b = Math.min(half - 6, sp[1]), n = Math.max(1, Math.round((b - a) / gap));
+                    for (var i = 0; i <= n; i++) { var t = a + (b - a) * i / n; if (ns) put(t, side === 'n' ? -hd + 1 : hd - 1); else put(side === 'w' ? -hw + 1 : hw - 1, t); } });
+            });
+        } catch (e) { console.warn('[HQ edge] the buoys', e); }
+        /* the storm's sky: a dark ball round the camera, over the sky dome and the far horizon, under everything near */
+        var shr = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 12), new THREE.MeshBasicMaterial({ color: 0x1d242d, side: THREE.BackSide, transparent: true, opacity: 0, depthWrite: false, fog: false }));
+        shr.renderOrder = -990; shr.frustumCulled = false; shr.visible = false; shr.scale.setScalar(420 * U); sc.add(shr); E.shroud = shr;
+        /* the storm's sea: a dark sheet a hand over the surface, round the camera (the sea's own sheet stays as bright as noon) */
+        var plate = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.MeshBasicMaterial({ color: 0x0b1722, transparent: true, opacity: 0, depthWrite: false, fog: false }));
+        plate.rotation.x = -Math.PI / 2; plate.renderOrder = 3; plate.frustumCulled = false; plate.visible = false; plate.scale.setScalar(1400 * U); sc.add(plate); E.plate = plate;
+        /* the rain: line streaks in a box round the camera */
+        var N = 1800, pos = new Float32Array(N * 6), rng = _mulberry32(0x7a1b), drops = new Float32Array(N * 3);
+        for (var i = 0; i < N; i++) { drops[i * 3] = (rng() - 0.5) * 30; drops[i * 3 + 1] = rng() * 20 - 5; drops[i * 3 + 2] = (rng() - 0.5) * 30; }
+        var rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(pos, 3)); rg.setDrawRange(0, 0);
+        var rain = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: 0xb4c4d4, transparent: true, opacity: 0.55, depthWrite: false, fog: false }));
+        rain.frustumCulled = false; rain.visible = false; rain.renderOrder = 30; sc.add(rain); E.rain = rain; E.drops = drops; E.rainN = N;
+        /* the arms: five of the black tendrils, under the surface until the storm */
+        try {
+            var mt = _hqProcBuilders.goo_tendril;
+            for (var a = 0; a < 5 && mt; a++) { var hgt = 4.2 + a * 0.5, g = mt(U, { h: hgt }); g.visible = false; grp.add(g); E.arms.push({ g: g, h: hgt, t: -1 - a * 1.7, x: 0, z: 0, life: 4.2 }); }
+        } catch (e) { console.warn('[HQ edge] the arms', e); }
+        return E;
+    }
+    /* the Kraken's body, asked for once the storm is on (its files land while the swimmer is still in the rain) */
+    function _hqEdgeKraken(H, E, x, z) {
+        if (E.krakenAsked) return; E.krakenAsked = true;
+        try {
+            var sea = H.terrain.sea, R = _hqEdgeRules();
+            var ch = _hqSpawnCharacter({ id: 'hq-edge-kraken', kind: 'npc', race: 'kraken', gender: 'male', x: x, z: z, y: sea.y - 40, spot: { scale: R.krakenScale || 5 }, label: 'Kraken' });
+            if (!ch) return;
+            ch.reach = 0; ch.line = null; ch._edge = true;
+            for (var i = H.blockers.length - 1; i >= 0; i--) if (H.blockers[i].obj === ch.entry.group) H.blockers.splice(i, 1);
+            ch.entry.group.visible = false; E.kraken = ch;
+        } catch (e) { console.warn('[HQ edge] the Kraken', e); }
+    }
+    function _hqEdgeKrakenAt(E, x, y, z, yaw) { var ch = E.kraken; if (!ch) return; var U = _hqUnits(); ch.x = x; ch.z = z; ch.y = ch.visY = y; if (yaw != null) ch.yaw = ch.targetYaw = yaw; ch.entry.group.position.set(x * U, y * U, z * U); ch.entry.group.visible = true; }
+    /* THE GRAB: the body (or its boat) is held; the arms close; down it goes; the room changes */
+    function _hqEdgeGrabStart(H, E, x, z) {
+        var V = (H.vehicle && H.vehicle.on) ? H.vehicle : null, pl = H.player;
+        var cyw = H.cam.yaw, kfx = Math.sin(cyw), kfz = -Math.cos(cyw);   // the body rises AHEAD of the eye, facing it
+        E.grab = { t: 0, x: x, z: z, y0: V ? V.y : pl.y, sent: false, boat: V, kx: x + kfx * 10, kz: z + kfz * 10, kyaw: Math.atan2(-kfx, -kfz) };
+        for (var i = 0; i < E.arms.length; i++) { var A = E.arms[i], an = i / E.arms.length * Math.PI * 2 + 0.4; A.x = x + Math.sin(an) * (V ? 3.4 : 2.3); A.z = z + Math.cos(an) * (V ? 3.4 : 2.3); A.t = 0; A.life = 99; A.g.rotation.y = an + Math.PI; }
+        _hqEdgeKraken(H, E, x, z);
+        _hqSeaEmit({ kind: 'kraken', phase: 'grab' });
+    }
+    function _hqEdgeHold(dt) {
+        var H = _hq, E = H.edge, G = E.grab, pl = H.player, U = _hqUnits(), sea = H.terrain.sea;
+        G.t += dt;
+        var sink = G.t < 1.1 ? 0 : (G.t - 1.1) * 2.6;   // the arms close first, then the pull
+        var V = G.boat;
+        if (V && H.vehicle === V) {
+            V.v = 0; V.y = G.y0 - sink; V.roll = 0.35 * Math.min(1, G.t / 1.1) + 0.1 * Math.sin(G.t * 9); V.pitch = -0.25 * Math.min(1, sink / 3);
+            var grp = V.rec.grp; grp.position.set(V.x * U, V.y * U, V.z * U); grp.rotation.set(V.pitch, V.yaw, V.roll);
+            var RS = _hqSeaRules(), st = (RS[V.kind] || RS.boat).seat || { x: 0, y: 0.5, z: 0 }, cY = Math.cos(V.yaw), sY = Math.sin(V.yaw);
+            pl.x = V.x + st.x * cY + st.z * sY; pl.z = V.z - st.x * sY + st.z * cY; pl.y = pl.visY = V.y + st.y;
+        } else { pl.svx = pl.svy = pl.svz = 0; pl.x = G.x + 0.12 * Math.sin(G.t * 11); pl.z = G.z + 0.12 * Math.cos(G.t * 9); pl.y = pl.visY = G.y0 - sink; pl.moving = true; pl.dive = sink > 0.6 || pl.dive; }
+        pl.velX = pl.velZ = 0; pl.velY = 0;
+        pl.entry.group.position.set(pl.x * U, pl.visY * U, pl.z * U);
+        /* the body rises under it, then goes down with it */
+        var ky = sea.y - 13 + Math.min(1, G.t / 1.3) * 7.5 - sink * 0.8;
+        _hqEdgeKrakenAt(E, G.kx, ky, G.kz, G.kyaw);
+        if (G.t > 3.3 && !G.sent) {
+            G.sent = true;
+            /* the boat goes home (a parked room keeps its boats where they were left) */
+            if (V && H.vehicle === V) { var b = V.rec; b.x = b.x0; b.z = b.z0; b.grp.position.set(b.x0 * U, b.y * U, b.z0 * U); b.grp.rotation.set(0, b.yaw, 0); H.vehicle = null; _hqSeaEmit({ kind: 'disembark', vehicle: V.kind }); pl.swim = true; pl.dive = true; }
+            var R = _hqEdgeRules(), row = _hqEdgeRow(H), to = (row && row.to) || R.to;
+            _hqSeaEmit({ kind: 'kraken', phase: 'take', room: to && to.room, at: to && to.at });
+        }
+        /* nobody took the room change (no shell round the walk): back inside the buoys, the storm over */
+        if (G.t > 6.5) { var S = H.room.shell; pl.x = Math.max(-S.w / 2 + 12, Math.min(S.w / 2 - 12, G.x)); pl.z = Math.max(-S.d / 2 + 12, Math.min(S.d / 2 - 12, G.z)); pl.y = pl.visY = sea.y - _hqSeaRules().surfaceDraft; pl.dive = false; E.grab = null; E.k = 0; _hqEdgeOff(E); }
+    }
+    function _hqEdgeOff(E) {
+        E.on = false; E.slowK = 1;
+        if (E.shroud) { E.shroud.visible = false; E.shroud.material.opacity = 0; }
+        if (E.rain) E.rain.visible = false;
+        if (E.plate) { E.plate.visible = false; E.plate.material.opacity = 0; }
+        for (var i = 0; i < E.arms.length; i++) { E.arms[i].g.visible = false; E.arms[i].t = -1 - i * 1.7; E.arms[i].life = 4.2; }
+        if (E.kraken && E.kraken.entry && E.kraken.entry.group) E.kraken.entry.group.visible = false;
+        if (_hqEdgeVeil) _hqEdgeVeil.style.opacity = '0';
+    }
+    /* a room is left (or parked): the veil clears with it */
+    function _hqEdgeLeave() { if (_hqEdgeVeil) { _hqEdgeVeil.style.transition = 'opacity 1.4s'; _hqEdgeVeil.style.opacity = '0'; } }
+    function _hqTickEdge(dt, now) {
+        var H = _hq, row = _hqEdgeRow(H); if (!row) return;
+        var pl = H.player; if (!pl || !H.terrain || !H.terrain.sea) return;
+        var E = H.edge || _hqEdgeArm(H), R = _hqEdgeRules(), U = _hqUnits(), sea = H.terrain.sea;
+        var V = (H.vehicle && H.vehicle.on) ? H.vehicle : null, afloat = !!pl.swim || (V && (V.kind === 'boat' || V.kind === 'sub'));
+        var px = V ? V.x : pl.x, pz = V ? V.z : pl.z;
+        var d = afloat ? Math.max(0, _hqEdgePast(px, pz, 0)) : 0;
+        if (E.grab) d = R.grab;
+        E.d = d;
+        var want = Math.min(1, d / R.grab);
+        E.k += (want - E.k) * Math.min(1, dt * (want > E.k ? 1.6 : 0.9));
+        if (want === 0 && E.k < 0.004) { if (E.on) { E.k = 0; _hqEdgeOff(E); } return; }
+        E.on = true; E.t += dt;
+        var k0 = R.swell / R.grab, sk = Math.max(0, Math.min(1, (E.k - k0) / (1 - k0)));   // 0 in the swell, 0..1 through the storm
+        E.slowK = 1 - (1 - (R.slow || 0.5)) * sk;
+        var cam = H.camera, under = !!(H.seaFx && H.seaFx.under);
+        /* the sky ball + the veil */
+        var G = E.grab, black = G ? Math.max(0, Math.min(1, (G.t - 1.6) / 1.4)) : 0;
+        E.shroud.visible = !under; E.shroud.position.copy(cam.position); E.shroud.material.opacity = Math.min(0.94, E.k * 1.15);
+        E.plate.visible = !under && sk > 0.01; E.plate.position.set(cam.position.x, (sea.y + 0.04) * U, cam.position.z); E.plate.material.opacity = 0.62 * sk;
+        var veil = _hqEdgeVeilEl(H);
+        if (veil) {
+            if (veil.style.transition) veil.style.transition = '';
+            var flash = E.bolt > 0;
+            veil.style.background = flash ? '#dfe8f4' : '#0a1220';
+            veil.style.opacity = String(flash ? 0.34 : Math.max(black, 0.1 * E.k + 0.34 * sk));
+        }
+        /* the lightning: a white blink (twice), the thunder after it */
+        if (E.bolt > 0) E.bolt -= dt;
+        if (sk > 0.3 && !under) { E.nextBolt -= dt; if (E.nextBolt <= 0) { E.nextBolt = 2.5 + Math.random() * 5 * (1.3 - sk); E.bolt = 0.09; _hqSeaEmit({ kind: 'kraken', phase: 'bolt' }); } }
+        /* the rain */
+        var n = under ? 0 : Math.floor(E.rainN * Math.max(0, Math.min(1, (E.k - k0 * 0.6) / (1 - k0 * 0.6))));
+        E.rain.visible = n > 0;
+        if (n > 0) {
+            var P = E.rain.geometry.attributes.position.array, D = E.drops, cx = cam.position.x / U, cy = cam.position.y / U, cz = cam.position.z / U, fall = 26 * dt, wx = 7 * dt, len = 1.5;
+            for (var i = 0; i < n; i++) {
+                var o = i * 3; D[o + 1] -= fall; D[o] -= wx;
+                if (D[o + 1] < -5) { D[o + 1] += 20; D[o] = (Math.random() - 0.5) * 30; D[o + 2] = (Math.random() - 0.5) * 30; }
+                var x = (cx + D[o]) * U, y = (cy + D[o + 1]) * U, z = (cz + D[o + 2]) * U, q = i * 6;
+                P[q] = x; P[q + 1] = y; P[q + 2] = z; P[q + 3] = x + 0.24 * len * U; P[q + 4] = y + len * U; P[q + 5] = z;
+            }
+            E.rain.geometry.attributes.position.needsUpdate = true; E.rain.geometry.setDrawRange(0, n * 2);
+        }
+        /* the arms: up out of the water near the body, a hold, down again (all five round it at the grab) */
+        for (var a = 0; a < E.arms.length; a++) {
+            var A = E.arms[a];
+            if (!G) {
+                if (sk < 0.2) { A.g.visible = false; if (A.t > 0) A.t = -1 - a; continue; }
+                A.t += dt;
+                if (A.t >= A.life) { A.t = -(0.6 + Math.random() * 2.2); }
+                if (A.t < 0) { A.g.visible = false; A._set = false; continue; }
+                if (!A._set) { A._set = true; var an = Math.PI - H.cam.yaw + (Math.random() - 0.5) * 2.4, rr = 7 + Math.random() * 9;   /* ahead of the eye, where they are seen */ A.x = px + Math.sin(an) * rr; A.z = pz + Math.cos(an) * rr; A.g.rotation.y = Math.random() * 6.28; }
+            } else A.t += dt;
+            var up = G ? Math.min(1, A.t / 0.9) : Math.min(1, A.t / 1.1, (A.life - A.t) / 1.1);
+            up = up * up * (3 - 2 * up);
+            var sinkA = G ? Math.max(0, (G.t - 1.1) * 2.6) : 0;
+            A.g.visible = true; A.g.position.set(A.x * U, (sea.y - (1 - up) * (A.h + 0.6) - 0.5 - sinkA) * U, A.z * U);
+            if (G) { var lean = Math.min(1, G.t / 1.1) * 0.5; A.g.rotation.x = lean * Math.cos(A.g.rotation.y); A.g.rotation.z = -lean * Math.sin(A.g.rotation.y); }
+        }
+        if (sk > 0.45 && !E.krakenAsked) _hqEdgeKraken(H, E, px, pz);
+        if (!G && d >= R.grab && !H.paused) _hqEdgeGrabStart(H, E, px, pz);
+        H.dirty = true;
     }
     /* ── THE PROCS: the sea's kit (metres × U, front +Z, origin on the floor) ── */
     Object.assign(_hqProcBuilders, {
@@ -106777,6 +106980,7 @@ const ThreeRenderer = (function () {
         if (H.falls) _hqFallsTick(dt);   // THE WATERFALLS
         /* THE DEEP (2026-09-18): the look under the surface, the rays, the snow, the bubbles */
         if (H.seaFx) { try { _hqTickSea(dt, now); } catch (e) {} }
+        if (H.terrain && H.terrain.sea) { try { _hqTickEdge(dt, now); } catch (e) { if (!H._edgeWarned) { H._edgeWarned = true; console.warn('[HQ edge]', e); } } }   // THE KRAKEN WATER (2026-11-30)
         /* a setting's trees land as their OBJs arrive (HQ plan 7.2 stage 5) —
            and the site board's own trees (2026-09-14), setting or not */
         _nrPollPending();
@@ -117165,6 +117369,7 @@ const ThreeRenderer = (function () {
         try { _hqPlaceFinds(room); } catch (e) { console.error('[HQ] finds failed', e); }
         /* THE DEEP (2026-09-18): a room with a sea — the underwater look's pieces, the first frame's state */
         try { _hqSeaArm(room); } catch (e) { console.error('[HQ] sea failed', e); }
+        try { _hqEdgeLeave(); } catch (e) {}   // THE KRAKEN WATER: a new room clears the storm's veil (the dark fades up on the Sea Floor)
         /* THE DOOR GUN (HQ plan 9.5): the pair's doors standing in this room, from the profile record */
         try { _hqBuildPortals(room, opts); } catch (e) { console.error('[HQ] portals failed', e); }
         try { _hqBuildGunDoors(room, opts); } catch (e) { console.error('[HQ] gun doors failed', e); }   // THE DOOR WHEEL IN THE ROOM (Phase 3)
@@ -118814,6 +119019,9 @@ const ThreeRenderer = (function () {
             bot: function (t) { var V = _hq && _hq.vehicle, B = V && _sbotOf(V.rec); if (!B) return null; if (t === 'go') _sbotToggle(V); else if (t != null) { B.t = Math.max(0, Math.min(1, +t)); B.dir = 0; B.dirty = true; } var pe = _hq.player && _hq.player.entry; var dbg = null; try { var wp = function (o) { var e = o.matrixWorld.elements; return [Math.round(e[12]), Math.round(e[13]), Math.round(e[14])]; }, gq = V.rec.grp; dbg = { yaw: +V.yaw.toFixed(2), camF: +(Math.PI - _hq.cam.yaw).toFixed(2), x: +V.x.toFixed(1), z: +V.z.toFixed(1), root: wp(B.root), grp: wp(gq), out: gq._ew_bunOut, par: gq.parent && (gq.parent.name || gq.parent.type), parBun: !!(gq.parent && gq.parent.isBundleGroup), fz: !!(gq.parent && gq.parent._ew_fz), bun: (function (st) { return st ? { dyn: !!st.dyn, quiet: st.quiet, why: st.why } : null; })(gq.parent && gq.parent._ew_bun), parts: B.parts.filter(function (P) { return /chest|roof|doorFL|legL/.test(P.n); }).map(function (P) { return [P.n, wp(P.node), P.r ? wp(P.r) : null, P.node.matrixAutoUpdate, P.node.visible]; }) }; } catch (eD) { dbg = String(eD); }
                 return { dbg: dbg, anim: pe && pe._ew_curAnim, vis: pe && pe.group && pe.group.visible, seatOff: pe && pe.model && pe.model._ew_seatOff, py: pe && pe.group && +(pe.group.position.y / _hqUnits()).toFixed(2), t: +B.t.toFixed(3), dir: B.dir, v: +B.v.toFixed(2), parts: B.parts.length, clips: Object.keys(B.acts), lib: Object.keys(B.lib), air: B.air, cur: B.cur }; },
             board: function (id) { return _hqBoard(id); },
+            /* THE KRAKEN WATER, for a probe: edge() = the storm's state; edge(x, z) = how far that point lies past the box (-1 = a closed side) */
+            edge: function (x, z) { if (!_hq) return null; if (x != null) return _hqEdgePast(+x, +z, 0); var E = _hq.edge; return { row: _hqEdgeRow(_hq), d: E ? +E.d.toFixed(1) : 0, k: E ? +E.k.toFixed(3) : 0, slow: E ? E.slowK : 1, grab: E && E.grab ? +E.grab.t.toFixed(2) : null, kraken: !!(E && E.kraken), krakenUp: !!(E && E.kraken && E.kraken.entry && E.kraken.entry._ew_modelAttached), buoys: E && E.group ? E.group.children.length - E.arms.length : 0 }; },
+            edgeBoat: function (x, z, yaw) { var V = _hq && _hq.vehicle; if (!V || !V.on) return false; V.x = +x; V.z = +z; V.yaw = yaw != null ? +yaw : Math.PI / 2; V.v = 0; return true; },   /* THE KRAKEN WATER, for a probe: the boarded boat set down at a place, nose east */
             origami: function (shape, t, o) { return _oriDev(shape, t, o); },   /* THE ORIGAMI, for a probe: a sheet beside the officer; (shape, tau) holds it, (shape, 'go') folds it, (false) takes it away */
             spawnChar: function (spec) {   // a probe stands a body in the room: { id, race, gender, x, z, face }; form: 'robot' = the sedan's robot form
                 if (!_hq || !spec) return false;

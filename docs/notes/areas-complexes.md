@@ -16167,3 +16167,26 @@ models-assets.md "THE PSX CANDLES" (`cnd_*`: four loose candles, two clumps, fou
 - **WHAT A ROW NEEDS**: a `cnd_stick_*` on a table = the table top's `y` (and `floor: true` where that zone's table rows carry it); a
   `cnd_floor_*` and a clump stand on the ground as they are. A room has ten real lights: add `noLight: true` to a clump or a standing candlestick
   beyond the first few.
+
+## THE KRAKEN WATER — no unseen wall in the sea (2026-11-30, pilot: Disaster City)
+mondo 11-30: "instead of an invisible boundary, let the player swim past the edge a little bit and make the weather get bad and if they keep
+going they get attacked by a kraken, which sends them to the deep ... Everything either needs to be a natural barrier like some mountains or
+the ice wall or a line of buoys or something, or do this thing". Plan doc (approved, "okay that all sounds good, proceed"):
+https://claude.ai/artifact/Q92TCGdCbSMQeG6VWodhdC. His five picks: the Kraken is the playable Kraken's 11-28 model at boss size; always sink
+to the Sea Floor; a four-second grab, no fight; pack ice + bergs at the Frozen Sea and Antarctica's shelf; The Deep's own edges = the light
+dies and a current carries you back.
+- THE RULE is data.js `HQ_SEA_EDGES`: `swell` 40 m (the sea darkens, a buoy line marks the room's line), `grab` 90 m (the storm is full, the
+  Kraken takes you), `reach` 135 m (the hard stop behind it; nobody gets there), `slow` (the swimmer's speed in the storm), `buoyGap`,
+  `krakenScale`, `to` (where a grab lands: the Sea Floor `site_prebuilt_atlantis_ow_floor` by the wreck hatch `link_revenge_atlantis`),
+  and `rooms`: one row a sea room, a side = `true` (the whole side) or `[[from, to], …]` in metres along it (n / s rows run on x, e / w on z).
+  A row may carry its own `to`. A room with no row keeps its line as before.
+- THE ENGINE is three-renderer.js "THE KRAKEN WATER" (`_hqEdgePast`, `_hqEdgeOpenAt`, `_hqEdgeArm`, `_hqTickEdge`, `_hqEdgeGrabStart`,
+  `_hqEdgeHold`): `_hqSwimFree` and `_hqHullFree` let a swimmer / a boat past an open side; the storm is plain materials only (a dark
+  shroud, a dark plate over the sea, line rain, a DOM veil, `goo_tendril` arms: both renderers), no whole-room scan, nothing built until
+  the room has a row. The Kraken is `_hqSpawnCharacter` race `kraken`, risen 10 m ahead of the eye. A grabbed boat goes home to its mooring.
+- map.js `_hqSeaEvent` `kraken`: `bolt` = thunder, `grab` = the whirl, `take` = the room change (`_hqGoRoom`).
+- Viewer-local (exploration), nothing relayed. The warship off the beach (268 m out) stays out of reach: the hard stop is 135 m.
+- Probe: `ThreeRenderer.hq.dev.edge()` (row, metres past, storm level, grab clock), `dev.edge(x, z)`, `dev.edgeBoat(x, z)` (sets the
+  boarded boat down). Pilot proof 11-30: swim and skiff both taken at 90 m and landed by the wreck; turning back clears the storm.
+- STILL TO DO (same thread): rows for Katana, the Volcano Island, Pirates' Cove, the Bermuda Triangle (to `link_bermuda_abyss`); pack ice
+  at the Frozen Sea + Antarctica; The Deep's two rooms' own edges.

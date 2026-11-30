@@ -115098,6 +115098,23 @@ const HQ_SEA_RULES = {
     labels: { boat: 'THE SKIFF', sub: 'THE BATHYSCAPHE', car: 'THE CAR' },
 };
 if (typeof window !== 'undefined') window.HQ_SEA_RULES = HQ_SEA_RULES;
+/* ══ THE KRAKEN WATER (2026-11-30, mondo: "What if instead of an invisible boundary, let the player swim past the edge a little bit and make the
+   weather get bad and if they keep going they get attacked by a kraken, which sends them to the deep. That way there is no invisible wall") ══
+   Which rooms' seas are OPEN past the box, and on which sides (three-renderer.js THE KRAKEN WATER reads this; one table, so a zone tool's rebake
+   never loses it). A side: `true` = the whole side, or [[from, to], ...] = those stretches along it (x for n / s, z for e / w; room metres).
+   `swell` = metres past the old line where the sky greys over; `grab` = where the storm ends and the Kraken takes the body and its boat;
+   `reach` = nothing gets further out than this; `slow` = the swimmer's speed at the storm's worst; `buoyGap` = a buoy every so many metres along
+   an open side. `to` = where the Kraken puts you (a room + the door to come to at); a room's row may carry its own `to`.
+   A sea room with no row ends at its box as before. Plan + pictures: /mnt/project-files/ocean-edges/, notes areas-complexes.md "THE KRAKEN WATER". */
+const HQ_SEA_EDGES = {
+    swell: 40, grab: 90, reach: 135, slow: 0.5, buoyGap: 28, krakenScale: 5,
+    to: { room: 'site_prebuilt_atlantis_ow_floor', at: 'link_revenge_atlantis' },   // the Sea Floor, beside the Wreck (its hatch goes up into the Dutchman at the Long Pier)
+    rooms: {
+        /* DISASTER CITY: the ocean off the beach and the harbour (the whole east side), the water off the Hills' point (north) and off the port (south) */
+        site_prebuilt_downtown_streets: { e: true, n: [[300, 540]], s: [[120, 540]] },
+    },
+};
+if (typeof window !== 'undefined') window.HQ_SEA_EDGES = HQ_SEA_EDGES;
 /* THE LIGHT RULES (2026-09-20) — the user: "you are just using the night mood too much, it is really aggressive; I have to
    turn the brightness all the way up in some places that are dark; more torches and other light sources, or maybe a key
    light; then in a battle in that area I have to turn the brightness down again". ONE table, read by three-renderer.js
