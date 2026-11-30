@@ -7400,3 +7400,73 @@ added later"; nothing on an Emperor. No story, home or faction invented (biomes 
   effect falls between them.
 - **Not done / open**: no unique finisher staging (the rows borrow existing signatures); the AI plays the rows by their kinds, not
   trained on them; guest view untested; names, numbers, homes and passives wait for mondo.
+## SOPHIA + THE ARCHON (2026-11-30, thread "Build Sophia and Archon spells"; mondo: "start some fable threads to make their spells and animations and vfx")
+Two races from the 11-29 ten-unit concepts, each ONE race with TWO forms on the gender slot (the Demiurge / Bear pattern:
+`labelMale` / `labelFemale` / `coats`, `RACE_GENDER_SPELLS`, `RACE_GENDER_STATS`, both labels start with the race's word so the
+party builder shows one double-wide panel). The gender slot has no rule on it, so both Sophias being women costs nothing.
+The kit doc posted to mondo (names, kits, three questions): https://claude.ai/artifact/VfqjfoQWivJqV7rFEDet7G. The names and
+kits are THE THREAD'S DESIGN and wait for his look. No lore written: neither is on the Relationship Web (the board only says the
+Demiurge's maker is "a fallen angel or Sophia. Unknown for now"); bios say Gnostic basics only. Every row uses rule fields that
+already exist: no new combat rule, no battle.js change, so online needs no new relay (stock casts; the parts play off the cast's
+windup beat, which the guest gets with every cast).
+- `sophia` (divine, a caster, reach 3). SOPHIA RADIANT (male slot; healer): `soDivineSpark` heal 110, `soGnosis` 115 + Blinded,
+  `soWisdom` warCry r2 Blessed 2 + cleanse 1, `soPleroma` self burst r2 130 + 110 to allies. SOPHIA FALLEN (female slot; drain +
+  control): `soTears` water 85 + Slowed, `soGrief` psychic burst + mdef -1, `soKenoma` lifeDrain 130 at 50 %, `soTheFall` 170
+  burst + Rooted, grounds flyers.
+- `archon` (divine + anomaly, a specialist, reach 2). ARCHON WARDEN (male slot; a chain bruiser): `arShackle` 85 + Rooted,
+  `arChainHaul` pull 3 + 100, grounds flyers, `arLionsRoar` barrage r1 105 + Staggered + atk -1, `arHeimarmene` aoePull r2 125 +
+  Rooted. ARCHON JAILER (female slot; a lockdown caster): `arGateToll` 85 + Staggered, `arCupOfForgetting` Silenced 2,
+  `arPrisonOfFlesh` 120 + Rooted 2, `arHebdomad` seven hits of 26.
+- Finishers `fin_sophia` "Return to the Pleroma" (borrows `ascensionDay`), `fin_archon` "The Seventh Gate" (borrows
+  `ascensionDenied`); their own stagings are not built.
+- STAND-INS, asked mondo: home zones (`EW_RACE_BIOMES` divine + astral / astral + space), terrain preference, prices (700 / 600),
+  element sides, whether Sophia flies (she walks).
+- THE PARTS (three-renderer.js "THE GNOSTICS", `procRig: 'unitGear'` + `gear: { gn: { form } }`): the Meshy bodies were generated
+  bare, so every halo, sphere, wing, chain and key is made in code once on the cached root (`_gnBuild`, in `_gearBuild`) and
+  moved in `_swayTick` (`_gnTick`). Radiant = three gold rings turning on three axes behind the head; Fallen = one cracked halo
+  that hangs tilted and wobbles like a coin + two wings of light that only open on a cast; Warden = a dark disc with the seven
+  spheres going round + a broken chain on each wrist (a verlet pendulum in world space, so it swings on a walk and whips on a
+  cast); Jailer = the pale disc + a ring of seven keys at the hip that jangles. Body clips are the shared library
+  (`animSlot` rows); a cast calls `_gnWindup` (three-vfx-effects.js `_GN_SPELL_ACTS`) -> `ThreeRenderer.gnAct(uid, act, ms)`.
+  Nothing scans: the parts are found once in `_gnInit`. Kill switches `window.EW_NO_GN_PARTS`, `window.EW_NO_GN_VFX`.
+- VFX (three-vfx-effects.js "THE GNOSTICS", 16 `_gnx…3D`): gold / white for Radiant, violet / black for Fallen, iron + ember
+  for the Warden, pale gold for the Jailer; the rings and threads wear the side colours (`_hdSide`).
+- NOT DONE: the Jailer's four wings are fused to her robe (they do not move); own finisher stagings; ai.js has no row for them
+  (stock scoring).
+- Probe: `TAG=sr SHOTS=2 ZOOM=15 FLAGS=__pgRace=sophia,__pgGender=male,__pgTilt=28,__noCine=1 ACTS=idle,soGnosis,soPleroma,soDivineSpark:ally,soWisdom node playtest_interface.js`
+  (the probe is the Interface's; `__pgRace` / `__pgGender` pick the unit).
+## THE OUROBOROS (2026-11-30, thread "Build Ouroboros spells and ring rig"; mondo 11-29 picked the day and night dragon and asked for it straight, "so you can bend it and animate it and curve it later"; the KIT is a first pass he has not OK'd)
+Race `ouroboros` (one body, under male), anomaly, a bruiser. The snake that eats its own tail: a black dragon with its white tail
+in its jaws, stood on edge like a wheel, about 2.6 m across, always turning. Concepts + the straight Meshy model: project files
+`unit-concepts-20261129-ten/`; the baked files, the sprite and the proof pictures: `ouroboros-unit/`. No lore: the board and the
+notes had nothing on an Ouroboros (checked 11-29 and 11-30), so no home, faction or story was written.
+- THE BONES (repo tool `bake-ouroboros.py`, numpy, no Blender): the trunk behind the shoulders is shortened to 0.75 (so the ring
+  is as thick as his concept), scaled to metres, and the one mesh hung on ONE chain tail to head: `ewOrS0` (the tail's tip) …
+  `ewOrS23` > `ewOrHead` (the skull, stiff) > `ewOrJaw`; `ewOrWingL / R` on `ewOrS20`. Bind pose straight, REST pose the ring
+  (the tool walks the curve until the tail's tip sits in the mouth). Meshy's texture is kept byte for byte. The mesh has a few
+  small holes from Meshy (left as they are).
+- THE MOVES (three-renderer.js "THE OUROBOROS", procRig `ouroboros`, `_orBuild`): a clip is keyframes on the bones (`_abClip`);
+  a pose returns the snake's SHAPE and `_orPose` turns it into bone turns: `coil` (1 = ring, 0 = straight, > 1 = it swallows
+  more tail and the ring shrinks; a number or fn(joint)), `bx` / `wy` (extra bend in / out of the ring's plane per joint), `spin`
+  (the wheel's turn; `hs` = the same said by the HEAD's heading, so the head holds still while the coil lets out), `tilt` (PI/2
+  lays it flat), `turn`, `c` (its middle), `piv`, `jaw`, `wl / wr / wf` (wings), `hb` (head nod). `_orWave` = a ripple of whole
+  waves round the ring, so the tail stays in the mouth. The ring's numbers are read off the rest pose, so the optimized copy
+  works without the tool's extras. The loader's fit box is said by the builder (`root._ew_fitBox`: the wings made it wider than
+  tall). Clips: idle (one slow turn, 9 s), walk (it drops to the floor and rolls), castMelee (the neck comes off the top of the
+  wheel and strikes), cast, castSupport, hit, death (it tips over like a dropped hoop and goes slack), orWheel, orCoil,
+  orDevour, orReturn.
+- THE KIT (data.js RACE_ABILITIES `ouroboros`, a first pass): basic attack = the bite, reach 2. Turn of the Wheel (`orWheel`,
+  a plain `dash` 4, 70 to everything on the path), Constrict (`orCoil`, 100 + the game's Root 2 rounds, reach 2, CD 2), Eat the
+  Tail (`orDevour`, pays 20 % max HP: +1 ATK, +1 SPD stage, cleanse 2, CD 3), Eternal Return (`orReturn`, pays 15 % max HP: 160
+  to every enemy within 2, CD 4). HP 1250 MP 150 ATK 135 DEF 105 MDEF 95 SPD 110; poison resist, ice weak; price 500.
+- THE CYCLE (battle.js "THE CYCLE"): the one new rule. Every point of HP one of its own spells costs it (the game's
+  `selfDamagePct` price, paid after the cast) goes in `unit._orEaten` (a number) and the status `cycle` goes on; when its next
+  turn starts (`_orCycleReturns`, beside Dominion in the turn-start rules) it heals that much (`applyHealingToUnit`, so Gooed and
+  Drought cut it) and the status comes off. Dead = nothing back. The guest has it all off the snapshot; the heal's text and
+  light ride the game's own relays.
+- VFX (three-vfx-effects.js "THE OUROBOROS"): all rings. Its own colour is old gold, the side reads in the rings (own cyan /
+  enemy pink-orange, `_hdSide`). Kill switch `window.EW_NO_OR_VFX`.
+- Finisher `fin_ouroboros` "Full Circle" borrows the `devoured` staging; its own staging is not built.
+- NOT DECIDED (asked mondo): the kit itself; its home zone (EW_RACE_BIOMES has `ancient` as a stand-in, terrain `wasteland`);
+  whether it should count as a flyer (it does not: it rolls).
+- Probe: `TAG=b SHOTS=2 GAP=2200 ZOOM=2.4 FLAGS=__pgTilt=62,__pgDy=-0.6,__noCine=1 ACTS=idle,walk,attack,orWheel,orCoil,orDevour,orReturn,hit,death node playtest_ouroboros.js`.

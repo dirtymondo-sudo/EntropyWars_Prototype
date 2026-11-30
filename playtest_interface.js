@@ -78,6 +78,7 @@ const READ = () => {
     try { ThreeRenderer.invalidateUnits(); GAME.markDirty(); GAME.renderIfDirty && GAME.renderIfDirty(); } catch (e) {}
     /* the battle camera frames the board by itself: the probe holds its own close view (CAM=0 leaves the game's) */
     clearInterval(window.__pgCam);
+    if (zoom > 0 && window.__pgLock && !camera.__pgLocked) { camera.__pgLocked = 1; const T = window.__pgTilt || 40; for (const [k, v] of [['zoom', zoom], ['_tz', zoom], ['tilt', T], ['_tt', T]]) { try { Object.defineProperty(camera, k, { get: () => v, set() {}, configurable: true }); } catch (e) {} } }   // __pgLock=1: a cast's own camera cannot pull out (parts + VFX seen close)
     if (zoom > 0) window.__pgCam = setInterval(() => { try { const u = GAME.state.units.find(q => q.id === pg.id), c = camera; c.x = c._tx = u.x + (window.__pgDx || 0); c.y = c._ty = u.y + (window.__pgDy || 0); c.zoom = c._tz = zoom; c.tilt = c._tt = window.__pgTilt || 40; } catch (e) {} }, 30);
     return 'staged ' + pg.id + ' at ' + pg.x + ',' + pg.y; };
   console.log(await page.evaluate(STAGE, ZOOM));

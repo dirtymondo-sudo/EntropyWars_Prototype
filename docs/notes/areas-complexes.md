@@ -15570,6 +15570,25 @@ overlooks; switchbacks with guard rails and retaining walls (the roads here go s
 gated houses, stilt boxes and Spanish villas along the canyon roads (there are six houses); a castle hotel; a canyon store; a quarry cave tunnel; a
 reservoir walk with the sign in the water; skinny palms, cypress and eucalyptus rows; hikers and riders (nobody lives here yet); a billboard or two.
 
+### THE SPREAD'S TRAFFIC LIGHTS (2026-11-30, thread "Add traffic lights at city intersections")
+mondo 11-30: "there need to be traffic lights placed appropriately at intersections now that we expanded the roads/highway". The spread had made
+sixteen junctions and carried over only the compact city's five signals. `docs/disaster-city/spread.js` section 10b writes the new ones (the prop is
+the city's own `street_signal`, nothing new):
+- THE RULE: lights where two through roads cross. NONE on the raised highway or its slip ramps, none where a two-lane scenic road (the Woodland
+  Parkway, Desert View Drive, the Hills' foot road) meets a street, none on a lane.
+- NORTH AVENUE (z -63): the West Avenue (x -203), the two frontage roads (-171.5, -108.5, one clock), Bluff Drive (80.5), the Entertainment avenue
+  (133), the Coast Road (259, a T). SOUTH AVENUE (z 147): the gym lane (-196), the frontage roads, Bluff Drive, the Coast Road (a T).
+  THE CROSS STREET (z 105): the two frontage roads (the South Avenue's clock, 42 m away) and Bluff Drive.
+  THE HIGHWAY'S TWO ENDS at grade: the south street (z 315, eight masts: highway, both frontage roads, the street) and Civic Street (z -189, a T, five).
+- 67 masts. Every pole stands 0.9 m in from the kerb on the corner to its driver's right, on pavement or verge (the tool warns otherwise); a spread
+  lamp on a pole's spot goes (13 did); a district lamp, prop or bus sign near one is a warning (none).
+- THE WIDE JUNCTION (three-renderer.js `_hqBuildSignals` / `_hqRouteMarks`): a signal row may carry `masts` [[dx, dz, arm]] (each pole's foot off the
+  junction's middle, on its own ground), `reach` [across x, across z] (an avenue's cars run 10.5 m off the junction's middle) and `back`
+  [north-south, east-west]. One pass of a route makes one stop line. A row without them is a 14 m junction as before.
+- Not done, on purpose: Desert View Drive and the parkway have no lights; the highway's cars turn round short of Civic Street, so its north masts
+  only hold Civic Street's and the frontage roads' cars. `playtest_city.js --onlyglb=<regex>` loads only the named models (the whole city with every
+  model runs the cloud browser out of memory): `--onlyglb='street_signal|lamp'` shows the masts.
+
 ### THE WORLD MAP ROUND THE BIGGER CITY (2026-11-27, after ONE BEACH, ONE ROOM)
 The city's room is 22 x 18 plots at world -1,-3 (the plan drew 12 x 12 at 0,0, the Hills over it, the Beach beside it). With the Harbour inside the city
 the Beach room's clash is gone; what is left is 8 plots: the Valley Road's last column (-1,4 and -1,5, under the Woodland Parkway) and the Badlands
@@ -15681,7 +15700,18 @@ Not done: no NPC, sign or name was added to any of the three; no vista row for t
 
 **REBUILT FROM THE PACKS (2026-11-29, the same evening; mondo: "the castle in the north pole and the ruins in the third picture look bad and not textured ... surely we have some greek columns for the ruins, and surely we have some modular castle wall pieces ... it covers up the tree").** Both were code shapes in a flat sheet; both are pack models now, and the lines above about `arch` rows for the castle and the ruin no longer hold.
 - THE NORTH POLE'S CASTLE: the Castle and Fort pack's pieces laid one by one (N.js `picture()`, the same plan as the Came A Lot landmark `_hqLandmarkBuilders.castle`): curtain wall, gate south, four corner towers, a great tower and two beside it. It stands on its own snow hill WEST of the tree's line (`HX -42, HZ -132`), so from the village the World Tree stands clear at the right and the castle at the left; the spires moved to the east ridge.
+- **THE NORTH POLE'S CASTLE WAS TAKEN OUT (mondo, later the same night: "can we just take the castle out?? If there is nothing in there and no way to walk in it then i dont want it. We already have camelot castle").** The castle and its hill are gone; the World Tree, the spires and the saucers stay. The rule he gave: no building that cannot be walked into.
+- **THE SAUCERS WERE TAKEN OUT TOO (mondo: "dont put the UFOs there, that would be for a cutscene, not just a static part of the environment").** `saucer_big` + `saucer_lights` stay in the catalogue for a cutscene to place. The rule: things that are an EVENT (ships in the sky) belong to the cutscene, never to the standing room.
 - THE RUIN: `castle_tower_door` + `castle_tower` + `castle_tower_ruined` (the broken tower), `castle_gate_open` (the way through), `castle_wall_2_ruined` + `castle_wall_ruined`, three `greek_column` and a `fallen_column`, `decor_stone_arch`, `moss_clump` on the tops and at the foot.
 - New catalogue rows for more pieces of the castle file: `castle_wall_2`, `castle_wall_ruined`, `castle_wall_2_ruined`, `castle_tower_ruined`, `castle_tower_door`, `castle_gate_open` (the wall rows block by their own rectangle). The file has more still: walkway walls, a corner, building blocks and their roofs, scaffolds, a gate door, window bars.
 - LEARNED: a prop row set on top of a ghost `wall` row stands on the wall's TOP, `floor: false` or not. Block a pack wall by its catalogue row's `rect`, never by an unseen wall under it. And look in the pack file itself before drawing a building in code: the model list named only five of the castle file's 26 pieces.
 
+
+## THE LONG LEGS — no post ends in the air (2026-11-30, mondo: "some pole floating in the air", the lantern lane by the Arcade, Entertainment)
+- CAUSE: an `arch` row stands at ONE height (its building's base, or the ground under its origin). The lantern lane was one row 30 m long at the height of its west end; the walk under it drops 1.75 m on the way to the Arcade's door, so every post past the drop ended 1.75 m up. The same class as THE GROUNDED FENCES and THE SLANTED MEDIANS: one long thing, one height.
+- THE LANE (`docs/disaster-city/districts/E.js`): now a row a bay of posts (`dc:E-lane-<w|e>-b<k>:arch`), a row a gate (`-g<i>`), a row a blade sign (`-s<i>`, its origin under its own post). Each stands on the ground under itself; the lanterns always did (a prop each).
+- THE RULE FOR THE WHOLE CITY (`bake-disaster-city.js` THE LONG LEGS, the work in `docs/disaster-city/spread.js` `longLegs`): the tool's LAST step reads the written room back and measures every POST of every ground-standing `arch` row (a `cyl` of radius 0.6 or less, a `box` no wider than 1.2 m; 1 m or taller; its foot on the row's ground; no `hug` / `shear`) against the game's own ground (`hqTerrainHeight`). Ground 0.08..6 m lower: the post is grown DOWN to it, its top stays. Never shortened, never an inside (`:in`, `:kit`, `:tower`), never the highway's own rows, never a row raised over the ground (an upper floor). The log line `THE LONG LEGS: N posts of M rows` names the rows. First run: 39 posts of 28 rows (awning and canopy posts out on a lower pavement, Bayside's lifeguard tower, the skate park's sign, three letters of the hill sign, two Hills sheds).
+- SO: a new long run of posts in a district file is best written a row a bay (it then follows the ground, wires and all); a post that still ends over lower ground is caught by the tool. A WIDE piece (a wall, a slab) is not grown: use `hug` / `shear`, or split it.
+- NOT TOUCHED: `hills:quarrycut` (wide rock boxes over a cut), posts that stand IN higher ground (they just go into it).
+- The bake from main moved one `city_bench` (x -68.25 z -210.735, Financial) that some PR set by hand in data.js: kept as on main.
+- Proof `/mnt/project-files/floating-pole/lantern_lane_after.png`.

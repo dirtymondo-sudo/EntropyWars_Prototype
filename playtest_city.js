@@ -3,7 +3,7 @@
 // (stand-in textures) — every R2 texture / GLB / OBJ loads for real; the urban pack (Assets/world/terrain/urban/) is
 // served from the repo's textures/ folder (+ the root) so an unuploaded sheet still shows. Repo scripts from disk, the
 // JS libraries from node_modules when present. Needs the server (npm start) and playwright + three@0.128.0 (npm i --no-save).
-//   node playtest_city.js <room> '[{"name":"v","x":0,"z":0,"face":0,"pitch":-0.2,"fp":true,"dist":4}]' [--wait=<longest wait, ms>] [--sleep=<extra ms>] [--nogltf]
+//   node playtest_city.js <room> '[{"name":"v","x":0,"z":0,"face":0,"pitch":-0.2,"fp":true,"dist":4}]' [--wait=<longest wait, ms>] [--sleep=<extra ms>] [--nogltf] [--onlyglb=<regex of the GLB file names that may load>]
 //   → shots/city/<room>_<name>.png ; prints [HQ] logs + page errors. See PLAYTEST_NOTES "THE CITY PROBE".
 const fs = require('fs'), path = require('path');
 const REPO = __dirname;
@@ -22,6 +22,7 @@ const args = process.argv.slice(2).filter(a => !a.startsWith('--')), flags = pro
 const flag = (k, d) => { const f = flags.find(x => x === '--' + k || x.startsWith('--' + k + '=')); if (!f) return d; const i = f.indexOf('='); return i < 0 ? true : f.slice(i + 1); };   // (2026-11-17: the value keeps its own '=' signs: a --pre script has them)
 const room = args[0] || 'site_prebuilt_downtown_streets'; const views = JSON.parse(args[1] || '[]'); const noGltf = !!flag('nogltf', false); const WAIT = Number(flag('wait', 22000));
 const EXE = fast.EXE;
+const ONLY_GLB = flag('onlyglb', '') ? new RegExp(String(flag('onlyglb', '')), 'i') : null;
 const run = async () => {
   const proxy = process.env.HTTPS_PROXY || process.env.https_proxy || null;
   const browser = await fast.launch(chromium, { headless: !process.env.EW_PROBE_HEADFUL, executablePath: EXE, proxy: proxy ? { server: proxy, bypass: 'localhost,127.0.0.1' } : undefined, args: ['--no-sandbox', '--disable-dev-shm-usage', '--ignore-certificate-errors'] });   // probe-fast.js: llvmpipe when it is there, the held screenshot
@@ -33,6 +34,7 @@ const run = async () => {
     if (u.hostname === 'localhost' || u.hostname === '127.0.0.1') return route.continue();
     const base = path.basename(u.pathname), ext = path.extname(base).toLowerCase();
     if (process.env.EW_ROUTE_LOG && new RegExp(process.env.EW_ROUTE_LOG).test(url)) console.log('ROUTE', Date.now() % 10000000, url.slice(0, 200));
+    if (ONLY_GLB && ext === '.glb' && !ONLY_GLB.test(base)) return route.fulfill({ status: 404, body: '' });   // --onlyglb=<regex> (2026-11-30): only these models load (the whole city with every model runs the cloud browser out of memory)
     for (const [re, target] of NPM_MIRROR) { const m = re.exec(u.pathname); if (m) { const abs = path.join(REPO, 'node_modules', target.replace(/\$(\d)/g, (_, i) => m[Number(i)])); if (fs.existsSync(abs)) { cnt.mirror++; return route.fulfill({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(abs) }); } } }
     if ((ext === '.js' || ext === '.css') && fs.existsSync(path.join(REPO, base))) { cnt.local++; return route.fulfill({ status: 200, contentType: CT[ext], body: fs.readFileSync(path.join(REPO, base)) }); }
     if (/\/terrain\/urban\//.test(u.pathname) && ext === '.png') { const b2 = decodeURIComponent(base); for (const c of [path.join(REPO, 'textures', b2), path.join(REPO, b2)]) if (fs.existsSync(c)) { cnt.urban++; return route.fulfill({ status: 200, contentType: 'image/png', body: fs.readFileSync(c) }); } }

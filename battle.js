@@ -15258,6 +15258,26 @@
             const moved = r.moved | 0, blocked = moved < dist && (r.hitWall || (r.hitUnits && r.hitUnits.length)) ? 1 : 0;
             return { count: Math.min(n, moved + blocked), animMs: r.animMs || moved * 140 };
         }
+        /* ═══ THE CYCLE (2026-11-30, THE OUROBOROS; the kit is a first pass, mondo's to change) ═══ The snake eats its own tail and
+           the tail grows back. Every point of HP one of its OWN spells costs it (doSpell's selfDamagePct / recoilPct price) is
+           kept in unit._orEaten (a plain number, RULE #2) and the status `cycle` goes on so both sides see it is owed. When its
+           next turn starts (_orCycleReturns, beside the other turn-start rules) it heals that much and the status comes off.
+           A dead Ouroboros gets nothing back. Host-side; the guest has the HP, the status and the number off the snapshot. */
+        function _orCycleEat(unit, price) {
+            if (!unit || unit.race !== 'ouroboros' || !(price > 0) || unit.dead || unit._dying) return;
+            unit._orEaten = (unit._orEaten | 0) + Math.round(price);
+            try { applyStatusPayload(unit, { id: 'cycle', duration: 2 }, '🐍 ', unit); } catch (e) { console.warn('[OUROBOROS] cycle', e); }
+        }
+        function _orCycleReturns(unit) {
+            if (!unit || !(unit._orEaten > 0)) return;
+            const n = unit._orEaten | 0; delete unit._orEaten;
+            if (unitHasStatus(unit, 'cycle')) clearStatus(unit, 'cycle');
+            if (unit.dead || unit._dying || unit.race !== 'ouroboros') return;
+            const got = applyHealingToUnit(unit, n, unit, { preScaled: true }) | 0;
+            addLog(`🐍 The Cycle: ${_ctName(unit)} grows back what it ate${got > 0 ? ` (+${got} HP)` : ''}.`);
+            if (got > 0) _vfxHeal(unit.x, unit.y);
+            markDirty('hud');
+        }
         /* ═══ THE WIRES (2026-11-29, THE INTERFACE; mondo named her and OK'd the kit) ═══ Plug In puts one of her 4 working wires
            (IF_WIRES_MAX) in any unit but herself: an enemy gets `plugged` (Lagging, -1 SPD stage), an ally `uplink` (spells cost
            25% less MP), 3 rounds. unit._plugSrcId = her id (an id, RULE #2), unit._plugSeq = when it went in; a unit is on one
@@ -69480,6 +69500,7 @@
                 _popeGlassEnds(nextUnit);   // ⛪ the Popemobile's glass comes down when his next turn starts
                 _bfVanishEnds(nextUnit);   // 🦋 Flash and Vanish lasts until her next turn starts
                 _dcDominion(nextUnit);   // 🐉 DOMINION: a turn that starts within 2 of a Draconian is Cowed
+                _orCycleReturns(nextUnit);   // 🐍 THE CYCLE: the Ouroboros grows back what it ate
                 if (nextUnit._moonSrcId) { try { _mqDrawn(nextUnit); } catch (e) { console.warn('[MOTH QUEEN] drawn', e); } }   // 🌙 DRAWN TO THE LIGHT: a Moonstruck unit steps toward her
                 if (_balanceSimMode) _balTurnStart(nextUnit);   // Balance Lab: turns + dry turns per race
                 _eorPhaseLabelHide();   // a unit is up: the end of round is over, its phase chip goes
@@ -88072,6 +88093,7 @@
                         showFloatingTextForUnit(unit, `-${_price}`, 'damage');
                         addLog(_dmgLogLine(`${spell.name} recoil: `, unit, '', _price, null), 0, [Math.max(0, Math.round(unit.hp)), Math.round(unit.maxHp || 0)]);
                         if (window.RenderBus) window.RenderBus.emit('unit:damaged', { unit, damage: _price });
+                        _orCycleEat(unit, _price);   // 🐍 THE CYCLE: what the Ouroboros eats of itself comes back next turn
                     }
                 }
                 state._actionExecuting = false;
