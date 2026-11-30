@@ -385,11 +385,12 @@ const plotNamed = n => plotOf[n] || PLAN.plots.find(p => p.name === n);
 const bldDoor = (plotName, bName) => { const p = plotNamed(plotName), b = p.buildings.find(q => q.name === bName) || p.buildings[0], dr = b.doors[0], v = SIDE[dr.side];
     const cx = p.x * N + dr.ox, cy = p.y * N + dr.oy; take(cx, cy); take(cx + v[0], cy + v[1]);
     return { x: r3(gc(cx) - v[0] * (C / 2 - 0.25)), z: r3(gc(cy) - v[1] * (C / 2 - 0.25)), face: FACE[dr.side] }; };
-const spot = (plotName, lx, ly, face, ok) => { const p = plotNamed(plotName); let best = null;
+const spot = (plotName, lx, ly, face, ok, one) => {   /* `one`: only the spot's own square is kept clear (a flat manhole: what stands beside it stays) */ const p = plotNamed(plotName); let best = null;
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { if (!free(p.x * N + x, p.y * N + y, ok || '.P')) continue; const d = Math.hypot(x - lx, y - ly); if (!best || d < best[0]) best = [d, x, y]; }
-    const cx = p.x * N + best[1], cy = p.y * N + best[2]; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) take(cx + dx, cy + dy);
+    const cx = p.x * N + best[1], cy = p.y * N + best[2]; if (one) take(cx, cy); else for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) take(cx + dx, cy + dy);
     return { x: gc(cx), z: gc(cy), face }; };
-JOIN.tower = bldDoor('Superhero Tower', 'Superhero Tower'); JOIN.mall = bldDoor('Mall concourse', 'Mall concourse'); JOIN.sewer = bldDoor('Pump court', 'Pump court');
+JOIN.tower = bldDoor('Superhero Tower', 'Superhero Tower'); JOIN.mall = bldDoor('Mall concourse', 'Mall concourse'); JOIN.sewer = spot('Pump court', 7, 6, 0, 'P', true);   /* THE MANHOLES (2026-11-30, mondo: "You dont get to the sewers by a random door in a random building ... The entrance to the sewers needs to be a man hole"): an open manhole in the pavement before the Pump court (was a bulkhead door on the valve house's back wall) */
+JOIN.sewers_power = spot('Power station', 10, 7, 180, 'P', true);   // the Power station's manhole, in its yard south of the east door (was a bulkhead door at a place hand-written before THE SPREAD: it stood stranded in Bayside's Medical staging)
 JOIN.metro = spot('Transit square', 5, 2, 180); JOIN.harbour = spot('Boardwalk exit', 9, 9, 180); JOIN.bay = spot('Arrival court', 9, 6, 270);
 /* THE OLD SITES RETIRED (2026-11-16, mondo: "can we remove all of the old sites from the game, if we already rebuilt them with plots"): the stadium, the Strip and the
    Lodge are this room's own buildings now (the stadium in Sports + Culture, the casino + wedding chapel in Entertainment, the Members club in Financial), so their
@@ -1462,8 +1463,8 @@ lines.push("                  desc: 'A stair down under a sign for every line. T
 STATIONS.forEach(S => { lines.push("                { id: '" + S.door + "', " + dj(S.at) + ", way: 'stairway', station: '" + S.id + "', passage: { model: 'metro_stairs', w: 2.9, h: 2.6, len: 7, deep: 5, rise: -0.55, land: 3.2, wall: 'urban:MetroWallTile', wallColor: 0xf0eee8, trim: 'urban:MetroConcrete', lift: 0.3 },");
     lines.push("                  label: 'THE SUBWAY', sub: 'THE STAIR DOWN · " + S.name + " STATION', action: { room: 'site_prebuilt_downtown_subway', at: 'street' },");
     lines.push("                  desc: 'A stair down under a green kiosk. One platform, one train: it runs the loop under the city and back to the building.' },"); });
-lines.push("                { id: 'sewer', " + dj(JOIN.sewer) + ", leaf: 'leaf_bulkhead', wide: true, label: 'THE SEWERS', sub: 'THE PUMPING STATION · DOWN INTO THE CULVERTS', action: { room: 'site_prebuilt_downtown_underworld', at: 'pump' },");   // the Sewers' one room (2026-11-16; was the retired downtown_sewers)
-lines.push("                  desc: 'A pumping station at the end of an alley, its bulkhead door open and its pumps running for a city that stopped paying them. The ladder inside goes down further than the tower ever went up.' },");
+lines.push("                { id: 'sewer', " + dj(JOIN.sewer) + ", leaf: null, way: 'manhole', label: 'THE SEWERS', sub: 'THE PUMP COURT MANHOLE · DOWN INTO THE CULVERTS', action: { room: 'site_prebuilt_downtown_underworld', at: 'pump' },");   // the Sewers' one room (2026-11-16; was the retired downtown_sewers) · THE MANHOLES (2026-11-30): a manhole in the pavement, no door in a building
+lines.push("                  desc: 'A manhole in the pavement before the pumping station, its cover dragged off and never put back. The ladder goes down further than the tower ever went up.' },");
 lines.push("            ],");
 lines.push("            counters: [],");
 lines.push("            props: [");
@@ -1547,7 +1548,7 @@ const blockEnd = src.indexOf('        /* DC144-END */');
 { const i = src.indexOf("        site_prebuilt_downtown_streets: {\n            label: 'DISASTER CITY · DOWNTOWN',", blockEnd);
   if (i > 0) { src = src.slice(0, i) + "        site_prebuilt_downtown_oldstreets: {   // THE OLD STREETS (2026-11-13): replaced by the 144 plots above (mondo's decision); kept, unlinked, as the room the site's fight board is cut from\n            label: 'DISASTER CITY · DOWNTOWN'," + src.slice(i + "        site_prebuilt_downtown_streets: {\n            label: 'DISASTER CITY · DOWNTOWN',".length);
       const j = src.indexOf("kind: 'box', site: 'prebuilt_downtown', part: 'streets',", i); src = src.slice(0, j) + "kind: 'box', site: 'prebuilt_downtown', part: 'oldstreets'," + src.slice(j + "kind: 'box', site: 'prebuilt_downtown', part: 'streets',".length); } }
-['stadium_sewers', 'garage_taxi', 'streets_drain', 'docks_sewer', 'ranch_lodge', 'lodge_olympus', 'grove_lodge'].forEach(id => {
+['stadium_sewers', 'garage_taxi', 'streets_drain', 'docks_sewer', 'sewers_power', 'ranch_lodge', 'lodge_olympus', 'grove_lodge'].forEach(id => {
     const i = src.indexOf("{ id: '" + id + "',"); if (i < 0) { console.warn('JOIN link not found:', id); return; }
     const seg = src.slice(i, i + 900), o = JOIN[id];
     const out = seg.replace(/(\{ site: 'prebuilt_downtown', part: 'streets', )[^\n]*?(sub: )/, "$1wall: 'free', x: " + o.x + ", z: " + o.z + ", face: " + o.face + ", $2");

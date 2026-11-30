@@ -15715,3 +15715,25 @@ Not done: no NPC, sign or name was added to any of the three; no vista row for t
 - NOT TOUCHED: `hills:quarrycut` (wide rock boxes over a cut), posts that stand IN higher ground (they just go into it).
 - The bake from main moved one `city_bench` (x -68.25 z -210.735, Financial) that some PR set by hand in data.js: kept as on main.
 - Proof `/mnt/project-files/floating-pole/lantern_lane_after.png`.
+
+## THE MANHOLES — every way from the city's streets into the Sewers is an open manhole (2026-11-30)
+mondo 11-30 (Bayside, Medical staging): "There is this building with a door that says it leads to the sewers. Dont we already have manholes
+and stuff? Why would a building lead to the sewers? Get rid of this. The entrance to the sewers needs to be a man hole or something ...
+You dont get to the sewers by a random door in a random building."
+- WHAT THE BUILDING WAS: link `sewers_power`'s city end, a `leaf_bulkhead` door at a place written by hand on 11-16 (x 203.3, z 113.75, the
+  Power station's east wall THEN). THE SPREAD moved the district; the row was not in the bake's JOIN list, so the door stayed, stranded in
+  Bayside. A free LEAF door in a city room gets a sprite building, an awning and a name sign behind it (three-renderer.js
+  `_hqBuildCityEntrances`): that was the "building". A `way` gets none.
+- THE RULE NOW: a way from Disaster City's streets down into the Sewers is `way: 'manhole'` (data.js `DOOR_HQ.ways.manhole`, three-renderer.js
+  `_hqWayBuilders.manhole`: the dark mouth in an iron collar, the ladder's rails standing out of it, the city's own cover dragged half off,
+  sliding clear as you come up; flat, no blocker, CLIMB DOWN). Never a leaf door on a building. The four: `sewer` (the pavement before the
+  Pump court; was a bulkhead on the valve house's back wall, `Q.join('sewer')` in districts/I.js, gone; the valve house stays a walk-in),
+  `sewers_power` (the Power station's yard, south of its east door), `stadium_sewers`, `docks_sewer` (both were the kerb inlet `gutter`).
+  `streets_drain` stays a `gutter`: it goes to the Woods' storm drain, not the Sewers.
+- THE BAKE: `JOIN.sewer` + `JOIN.sewers_power` = `spot(plot, lx, ly, face, 'P', true)`; the new last argument keeps only the manhole's own
+  square clear (the 3 x 3 of a door's spot pushed an `ind_panel` and two barrels off the Pump court). `sewers_power` is in the list of link
+  rows the tool re-writes, so the spread carries it. A free end's `face` = the side the walker lands on: keep it off a wall.
+- The Sewers' ends are unchanged (the `pump` bulkhead at the shaft's foot, the cell grates): underground you climb up a ladder to them.
+- PROOF: the cloud browser ran out of memory in the city room three times (and in the old streets), so the manhole was photographed in the
+  Garage with a test row (`--pre=DOOR_HQ.rooms.garage.doors.push({... way:'manhole' ...})`): `/mnt/project-files/sewer-manholes/`. Not seen
+  in the city itself.
