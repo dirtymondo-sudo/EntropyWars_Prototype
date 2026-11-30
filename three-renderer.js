@@ -23313,6 +23313,171 @@ const ThreeRenderer = (function () {
         clips.castAOE = clips.orReturn; clips.castUltimate = clips.orReturn;
         return clips;
     }
+    /* 🐍 THE HYDRA (2026-11-30, thread "Build the Hydra boss"; mondo picked concept 3, the Pit Hydra). ONE file
+       (Assets/characters/races/hydra/male/hydra.glb, two Meshy pieces hung on bones by the repo tool bake-hydra.py): the body on
+       ewHyRoot > ewHyHips > ewHyChest, a 7-bone tail ewHyTail0..6 and four legs ewHyLeg{FL,FR,BL,BR}0..2 (hip, knee, ankle), and
+       SEVEN necks, each its own skin on the one neck mesh: ewHyN<i>_0 (the root, on its stump) > _1 … _5 > ewHyN<i>H (the head).
+       Metres, front +Z, floor y 0. Every bone's rest turn is none but the neck roots' (the stump's axis).
+       The clips (_abClip, _HY_POSES) move the body, legs, tail and every neck's sway; the neck ROOTS are never keyed: after the
+       mixer, _hyTick lays out the heads the unit HAS (battle.js THE HEADS, unit._hyHeads: head i = neck i, grown from stump s;
+       two or three on one stump fan out), hides the rest (they shrink into the stump when cut, grow out of it when they come
+       back), and plays the strike of the head whose turn it is (unit._hyActive) on top of the clip. Both sides read the same
+       fields off the state sync (RULE #2). Notes: docs/notes/champions-combat.md "THE HYDRA". */
+    var _HY_NB = 6, _HY_HEADS = 7, _HY_LEGS = ['FL', 'FR', 'BL', 'BR'];
+    var _hyS = _vrS, _hyB = _vrBump;
+    function _hySin(u, hz, ph) { return Math.sin((u * hz + (ph || 0)) * Math.PI * 2); }
+    /* o: body {p, r}, legs(k, j) -> [rx, ry, rz] (k = 'FL' …, j 0..2), tail(k) -> [rx, ry] (k 0..6), neck(i, j) -> [rx, rz] (j 1..5,
+       6 = the head), all small turns in the bone's own frame */
+    function _hyPose(o, R) {
+        var P = {}, k, j, i;
+        P.ewHyHips = { p: o.p || [0, 0, 0], r: o.r || [0, 0, 0] };
+        if (o.chest) P.ewHyChest = { r: o.chest };
+        for (k = 0; k < 4; k++) for (j = 0; j < 3; j++) { var L = o.legs ? o.legs(_HY_LEGS[k], j) : null; if (L) P['ewHyLeg' + _HY_LEGS[k] + j] = { r: L }; }
+        for (k = 0; k < 7; k++) { var T = o.tail ? o.tail(k) : null; if (T) P['ewHyTail' + k] = { r: [T[0] || 0, T[1] || 0, 0] }; }
+        for (i = 0; i < _HY_HEADS; i++) for (j = 1; j <= _HY_NB; j++) {
+            var N = o.neck ? o.neck(i, j) : null; if (!N) continue;
+            P[j === _HY_NB ? 'ewHyN' + i + 'H' : 'ewHyN' + i + '_' + j] = { r: [N[0] || 0, N[2] || 0, N[1] || 0] };
+        }
+        return P;
+    }
+    /* the walk's legs: diagonal pairs (FL + BR, FR + BL), the hip swings, the knee folds on the lift, the ankle stays level */
+    function _hyGait(u, amp, lift) {
+        return function (leg, j) {
+            var ph = (leg === 'FL' || leg === 'BR') ? 0 : 0.5, s = _hySin(u, 1, ph), up = Math.max(0, _hySin(u, 1, ph + 0.25));
+            var fr = leg[0] === 'F' ? 1 : -1;
+            if (j === 0) return [amp * s, 0, 0];
+            if (j === 1) return [fr * -lift * up, 0, 0];
+            return [-amp * s * 0.5 + fr * lift * up * 0.5, 0, 0];
+        };
+    }
+    function _hySway(u, amp, hz) { return function (i, j) { return [amp * _hySin(u, hz, i * 0.37 + j * 0.07), amp * 0.9 * _hySin(u, hz * 0.5, i * 0.21 + 0.25 + j * 0.05), 0]; }; }
+    function _hyTail(u, amp, hz, lift) { return function (k) { return [(lift || 0) * (k + 1) / 7, amp * (0.4 + k * 0.12) * _hySin(u, hz, -k * 0.11)]; }; }
+    var _HY_POSES = {
+        /* idle (4 s): it breathes, the heads weave on their necks each to its own beat, the tail sweeps */
+        idle: [4.0, function (u, R) {
+            var br = _hySin(u, 1);
+            return { p: [0, 0.03 * br, 0], r: [0.015 * br, 0, 0], chest: [-0.02 * br, 0, 0],
+                neck: _hySway(u, 0.05, 1), tail: _hyTail(u, 0.09, 1) };
+        }],
+        /* the prowl (1.1 s): a heavy diagonal walk, the body rolls, the necks bob with the steps, the tail swings */
+        walk: [1.1, function (u, R) {
+            var b = Math.abs(_hySin(u, 1)), w = _hySin(u, 1);
+            return { p: [0.03 * w, 0.05 * b - 0.02, 0], r: [0, 0.05 * w, 0.03 * w], legs: _hyGait(u, 0.38, 0.55),
+                neck: function (i, j) { return [0.04 * _hySin(u, 2, i * 0.3 + j * 0.06), 0.03 * _hySin(u, 1, i * 0.2), 0]; }, tail: _hyTail(u, 0.16, 1) };
+        }],
+        /* a head's strike (1.1 s, the blow at 0.5): the body braces and leans in, the striking head itself is _hyTick's */
+        hyBite: [1.1, function (u, R) {
+            var a = _hyB(u, 0.05, 0.45, 0.95);
+            return { p: [0, -0.06 * a, 0.12 * a], r: [0.06 * a, 0, 0], legs: function (leg, j) { return j === 0 ? [(leg[0] === 'F' ? -0.12 : 0.1) * a, 0, 0] : null; },
+                neck: _hySway(u, 0.04, 2), tail: _hyTail(u, 0.2 * a + 0.06, 1.5, 0.05 * a) };
+        }],
+        /* Venom Spit (1.2 s, the spit at 0.55): it rears up on the back legs a little */
+        hyVenom: [1.2, function (u, R) {
+            var a = _hyB(u, 0.05, 0.4, 0.95);
+            return { p: [0, 0.1 * a, -0.05 * a], r: [-0.1 * a, 0, 0], legs: function (leg, j) { return leg[0] === 'F' && j === 0 ? [-0.2 * a, 0, 0] : null; },
+                neck: _hySway(u, 0.04, 2), tail: _hyTail(u, 0.1, 1, -0.06 * a) };
+        }],
+        /* Coil Lash (1.3 s, the drag at 0.6): the body pulls back as the neck hauls */
+        hyCoil: [1.3, function (u, R) {
+            var a = _hyS(u, 0.4, 0.6) * (1 - _hyS(u, 0.8, 1.0));
+            return { p: [0, -0.03 * a, -0.2 * a], r: [-0.05 * a, 0, 0], legs: function (leg, j) { return j === 0 ? [0.18 * a, 0, 0] : null; },
+                neck: _hySway(u, 0.04, 2), tail: _hyTail(u, 0.14, 1.5) };
+        }],
+        /* Thrash (1.5 s, the wave at 0.55): every head and the tail whip round at once, the body spins a little and stamps */
+        hyThrash: [1.5, function (u, R) {
+            var a = _hyB(u, 0.1, 0.5, 0.95), sp = _hyS(u, 0.3, 0.7);
+            return { p: [0, 0.12 * _hyB(u, 0.2, 0.4, 0.55) - 0.06 * _hyB(u, 0.5, 0.56, 0.7), 0], r: [0, 0.6 * Math.sin(sp * Math.PI) * a, 0],
+                legs: function (leg, j) { return j === 0 ? [0.25 * _hyB(u, 0.25, 0.4, 0.55) * (leg[0] === 'F' ? -1 : 1), 0, 0] : null; },
+                neck: function (i, j) { var d = i % 2 ? 1 : -1; return [-0.25 * a + 0.35 * _hyB(u, 0.42, 0.55, 0.75), d * 0.3 * a * Math.sin((u * 3 + i * 0.2) * Math.PI * 2), 0]; },
+                tail: _hyTail(u, 0.6 * a + 0.05, 2) };
+        }],
+        /* hit (0.6 s): it rocks back, the necks recoil and shake */
+        hit: [0.6, function (u, R) {
+            var a = _hyB(u, 0.0, 0.15, 1.0), w = Math.sin(u * 24) * (1 - u);
+            return { p: [0.03 * w, 0, -0.12 * a], r: [-0.06 * a, 0, 0.04 * w], neck: function (i, j) { return [-0.12 * a, 0.05 * w, 0]; }, tail: _hyTail(u, 0.1, 2) };
+        }],
+        /* death (2.6 s, held): the legs give, the body drops on its side, every neck sags to the floor one after another */
+        death: [2.6, function (u, R) {
+            var d = _hyS(u, 0.1, 0.5), roll = _hyS(u, 0.3, 0.7);
+            return { p: [0.25 * roll, -0.45 * d, 0], r: [0, 0, 1.0 * roll],
+                legs: function (leg, j) { return j === 1 ? [(leg[0] === 'F' ? -0.9 : 0.9) * d, 0, 0] : (j === 0 ? [0.2 * d, 0, 0] : null); },
+                neck: function (i, j) { var s = _hyS(u, 0.25 + i * 0.06, 0.6 + i * 0.06); return [0.32 * s, 0.1 * s * (i % 2 ? 1 : -1), 0]; },
+                tail: function (k) { return [0, 0.05 * (1 - d)]; } };
+        }]
+    };
+    function _hyBuild(root) {
+        if (!root.getObjectByName('ewHyHips') || !root.getObjectByName('ewHyN0_0')) return null;
+        var R = { n: {} }, i, j, k;
+        var names = ['ewHyHips', 'ewHyChest'];
+        for (k = 0; k < 7; k++) names.push('ewHyTail' + k);
+        _HY_LEGS.forEach(function (L) { for (j = 0; j < 3; j++) names.push('ewHyLeg' + L + j); });
+        for (i = 0; i < _HY_HEADS; i++) { for (j = 1; j < _HY_NB; j++) names.push('ewHyN' + i + '_' + j); names.push('ewHyN' + i + 'H'); }
+        names.forEach(function (n) { var o = root.getObjectByName(n); if (o) R.n[n] = { p: o.position.clone(), q: o.quaternion.clone(), s: o.scale.clone() }; });
+        root.traverse(function (m) { if (m.isSkinnedMesh) m.frustumCulled = false; });
+        root._ew_fitBox = new THREE.Box3(new THREE.Vector3(-1.1, 0, -1.7), new THREE.Vector3(1.1, 3.3, 1.7));
+        var clips = {};
+        Object.keys(_HY_POSES).forEach(function (slot) { var p = _HY_POSES[slot]; clips[slot] = _abClip(slot, p[0], function (u) { return _hyPose(p[1](u, R) || {}, R); }, R); });
+        clips.run = clips.walk; clips.attack = clips.hyBite; clips.castMelee = clips.hyBite;
+        clips.cast = clips.hyVenom; clips.castMagic = clips.hyVenom; clips.castRanged = clips.hyVenom;
+        clips.castSupport = clips.hyVenom; clips.castHeal = clips.hyVenom;
+        clips.castAOE = clips.hyThrash; clips.castUltimate = clips.hyThrash;
+        return clips;
+    }
+    /* the head's own strike, on top of the clip: rear back, lunge, come home (u 0 … 1) */
+    var _HY_STRIKE = { hyBite: 1.1, attack: 1.1, castMelee: 1.1, hyVenom: 1.2, cast: 1.2, castMagic: 1.2, castRanged: 1.2, hyCoil: 1.3 };
+    var _hyTq = null;
+    function _hyTick(entry, uid, dt, now) {
+        var m = entry.model; if (!m) return;
+        if (!_hyTq) _hyTq = { q: new THREE.Quaternion(), e: new THREE.Euler(), v: new THREE.Vector3(), up: new THREE.Vector3(0, 1, 0), z: new THREE.Vector3(0, 0, 1), d: new THREE.Vector3() };
+        var T = _hyTq, R = entry._ew_hy, i, j;
+        if (!R) {
+            R = entry._ew_hy = { N: [], vis: [], sock: [], q: [], p: [], t0: 0, anim: null };
+            for (i = 0; i < _HY_HEADS; i++) {
+                var nr = m.getObjectByName('ewHyN' + i + '_0'); R.N.push(nr); R.vis.push(i < 3 ? 1 : 0);
+                var ch = []; for (j = 1; j < _HY_NB; j++) ch.push(m.getObjectByName('ewHyN' + i + '_' + j)); ch.push(m.getObjectByName('ewHyN' + i + 'H'));
+                R.N[i] && (R.N[i].userData.ewHyChain = ch);
+                if (nr) { R.q.push(nr.quaternion.clone()); R.p.push(nr.position.clone()); } else { R.q.push(null); R.p.push(null); }
+            }
+            for (var s = 0; s < 3; s++) { var r0 = R.N[s]; R.sock.push(r0 ? { p: r0.position.clone(), a: T.up.clone().applyQuaternion(r0.quaternion).clone() } : null); }
+        }
+        var u = _findUnit(uid), H = (u && u.race === 'hydra' && Array.isArray(u._hyHeads)) ? u._hyHeads : null;
+        var n = H ? H.length : 3, act = u && u._hyActive != null ? u._hyActive | 0 : 0, dying = _deathTweens.has(uid);
+        /* the layout: how many heads each stump carries, and which of them each head is */
+        var on = [0, 0, 0], idx = [], k;
+        for (i = 0; i < n; i++) { var st = H ? (H[i].s | 0) % 3 : i % 3; idx.push([st, on[st]]); on[st]++; }
+        var kk = Math.min(1, (dt || 0.016) * 6);
+        var anim = entry._ew_curAnim; if (anim !== R.anim) { R.anim = anim; R.t0 = now || performance.now(); }
+        var sd = _HY_STRIKE[anim], su = sd ? Math.min(1, ((now || performance.now()) - R.t0) / 1000 / sd) : 1;
+        for (i = 0; i < _HY_HEADS; i++) {
+            var N = R.N[i]; if (!N) continue;
+            var want = i < n ? 1 : 0;
+            if (!dying) R.vis[i] += (want - R.vis[i]) * Math.min(1, (dt || 0.016) * 4);
+            var vv = Math.max(0.0001, R.vis[i]);
+            N.scale.setScalar(vv);
+            if (i >= n) continue;
+            var sk = R.sock[idx[i][0]]; if (!sk) continue;
+            var c = on[idx[i][0]], off = (idx[i][1] - (c - 1) / 2) * 0.55;
+            /* the neck stands out of its stump, leaning up; heads that share a stump fan out sideways and a little forward */
+            T.d.copy(sk.a).multiplyScalar(0.8).add(T.v.set(0, 0.55, 0)).normalize();
+            T.e.set(Math.abs(off) * 0.2, 0, -off, 'XYZ'); T.q.setFromEuler(T.e); T.d.applyQuaternion(T.q).normalize();
+            T.q.setFromUnitVectors(T.up, T.d);
+            N.quaternion.slerp(T.q, kk);
+            var striking = i === act % Math.max(1, n) && sd && su < 1;
+            var out = striking ? _hyS(su, 0.38, 0.52) * (1 - _hyS(su, 0.72, 1.0)) : 0;
+            T.v.copy(sk.p); T.v.z += 0.25 * out;
+            N.position.lerp(T.v, striking ? 1 : kk);
+            /* the strike: the head whose turn it is rears back and lunges */
+            if (striking) {
+                var back = _hyB(su, 0.0, 0.3, 0.5);
+                var ch2 = N.userData.ewHyChain || [];
+                for (j = 0; j < ch2.length; j++) {
+                    var b = ch2[j]; if (!b) continue;
+                    var w = j === ch2.length - 1 ? 1.2 : 1;
+                    T.e.set((-0.22 * back + 0.3 * out) * w, 0, 0, 'XYZ'); T.q.setFromEuler(T.e); b.quaternion.multiply(T.q);
+                }
+            }
+        }
+    }
     /* 🕷 THE VOIDWEAVER (2026-11-28, thread "Remake the voidweaver with moving parts"; mondo: "the deep sea fish and voidweaver would
        benefit from individually animated parts too ... new meshy models and pieces for them and custom animations for their
        spells/abilities"). ONE file (Assets/characters/races/voidweaver/male/voidweaver_v2.glb, put together from five Meshy parts
@@ -25134,6 +25299,8 @@ const ThreeRenderer = (function () {
         deepFish: function (root) { return _dfBuild(root); },
         /* 🐍 THE OUROBOROS (above, _orBuild): one chain of bones tail to head, the ring, the jaw, the wings */
         ouroboros: function (root) { return _orBuild(root); },
+        /* 🐍 THE HYDRA (above, _hyBuild): the body, the tail, the legs, seven necks; _hyTick shows the heads it has */
+        hydra: function (root) { return _hyBuild(root); },
         /* 🕷 THE VOIDWEAVER (above, _vwBuild): head-chest, abdomen, fangs, feelers and eight legs of three joints that reach for the floor */
         voidweaver: function (root) { return _vwBuild(root); },
         /* 🚪 THE GOD OF DOORS (above, _jnBuild): archway legs, the door body and its leaves, two key arms, two heads, the halo, the ring of tiny doors */
@@ -28021,6 +28188,7 @@ const ThreeRenderer = (function () {
             if (_arOn && entry.modelDef && entry.modelDef.procRig === 'artistBody') _arTick(entry, uid);   // 🎨 THE ARTIST: the brushes take their part of the cast
             if (_hlOn) _hlUnitTick(entry, uid, now);   // 🎭 THE HOLLOW: the masks at home, the mask a Masked unit wears
             if (entry.modelDef && entry.modelDef.procRig === 'abomination') _abLimbTick(entry, uid, dt);
+            if (entry.modelDef && entry.modelDef.procRig === 'hydra') _hyTick(entry, uid, dt, now);   // 🐍 THE HYDRA: the heads it has, the head that strikes
             if (entry._ew_oriRace !== false) _oriWatch(entry, uid);   // 🕊 THE ORIGAMI IN A FIGHT: a held shape met from the state alone
             if (entry.modelDef && entry.modelDef.procRig === 'deepFish') _dfGlowTick(entry, now);   // 🐟 THE DEEP SEA FISH: the lure jellyfish gives light
             if (entry.modelDef && entry.modelDef.procRig === 'doorGod') _jnTick(entry, uid, dt, now);   // 🚪 THE GOD OF DOORS: the face that leads (heads, leaves, portal)
