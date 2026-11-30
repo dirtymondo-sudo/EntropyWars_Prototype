@@ -185,6 +185,12 @@ const hall = (B, id, o) => {
     H.torch('l', -3.5, 2.2); H.torch('r', 3.5, 2.2); H.torch('f', 5.25 + 1.75, 2.9); H.put('wooden_barrel', -9.6, 7.9, 0); H.put('wooden_barrel', -8.7, 8.1, 40); H.put('meshy_burlap_sack', 9.3, 7.8, 40);
     /* THE MODEL PASS: antlers on the chimney breast, a bear skin before the fire */
     H.on('antler_trophy', W2 - 1.32, -3.5, 2.75, 270); H.put('fur_rug', 7.4, -3.4, 90, { y: 0.04 });
+    /* THE WESTERN PACK (2026-11-30, mondo: "Go ahead and add these to those other places you said"; data.js `west_*`; only the pieces that belong in a
+       village inn, no tins and no smokes): the crockery dresser on the left wall by the bar's end, the stew pot by the hearth, soup and plates of food on the
+       long tables, two glasses on the bar. */
+    H.put('west_dresser', -W2 + 0.75, 0.4, 90); H.put('west_stew_pot', W2 - 2.0, -1.55, 40, { noBlock: true });
+    for (const s of [-1, 1]) { H.on('west_soup_bowl', s * 7 - 0.7, 3.72, TT, 0); H.on('west_soup_bowl', s * 7 + 2.1, 3.3, TT, 0); H.on(s < 0 ? 'west_dish_beans' : 'west_dish_zucchini', s * 7 - 2.3, 3.7, TT, 0); H.on('west_dish', s * 7 + 0.3, 3.2, TT, 0); }
+    H.put('west_glass', -4.1, -3.6, 0, { y: 1.13 }); H.put('west_glass', 1.9, -3.4, 0, { y: 1.13 });
 }
 /* THE CHAPEL: the nave (twelve pews either side of the aisle), the chancel on a marble step (the altar, the gilt cross, the east window, two
    angels), the pulpit, the lancets seen from inside. Five squares by six; the aisle is the door's column (i = 2). */

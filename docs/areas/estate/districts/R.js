@@ -183,10 +183,10 @@ module.exports = {
            cabinet, the radio; LIVING (by the hearth): the fire, a sofa, two armchairs, a low table, the TV, shelves; BEDROOM (east front): bed, wardrobe, carpet */
         inb(FARM, 'kitchen_range', -9.6, -8.0, { face: 0 }); inb(FARM, 'sink', -7.8, -8.15, { face: 0 }); inb(FARM, 'psx_shelf_mp_2', -5.4, -8.2, { face: 0 }); inb(FARM, 'bread_rack', -9.9, -4.2, { face: 90 }); inb(FARM, 'psx_table_large_2', -6.6, -5.0);
         put(FARM, 'stock_pots', -5.25, -1.75, { y: G1 + 1.01 }); put(FARM, 'pot_rack', -7.6, -6.2, { y: G1 + 2.4 }); inb(FARM, 'psx_plate_mp_1', -6.9, -5.1, { y: 0.8 }); inb(FARM, 'broom', -10.1, -2.4);
-        inb(FARM, 'psx_dinner_table_1', -7.0, 3.5); inb(FARM, 'psx_chair_mp_1', -7.0, 1.9, { face: 0 }); inb(FARM, 'psx_chair_mp_1', -7.0, 5.1, { face: 180 }); inb(FARM, 'psx_chair_mp_1', -8.8, 3.5, { face: 90 }); inb(FARM, 'psx_chair_mp_1', -5.2, 3.5, { face: 270 });
-        inb(FARM, 'psx_display_cabinet_mp_1', -9.9, 0.4, { face: 90 }); inb(FARM, 'retro_radio', -9.8, 7.6); inb(FARM, 'psx_plate_mp_1', -7.4, 3.3, { y: 0.8 }); inb(FARM, 'psx_plate_mp_1', -6.6, 3.8, { y: 0.8 });
+        inb(FARM, 'west_table', -7.0, 3.5, { h: 0.86 }); inb(FARM, 'west_chair', -7.0, 2.4, { face: 180 }); inb(FARM, 'west_chair', -7.0, 4.6, { face: 0 }); inb(FARM, 'west_chair', -8.1, 3.5, { face: 90 }); inb(FARM, 'west_chair', -5.9, 3.5, { face: 270 });   // THE WESTERN PACK (11-30): the pack's plank table and chairs for the PSX set
+        inb(FARM, 'west_dresser', -9.85, 0.4, { face: 90 }); inb(FARM, 'retro_radio', -9.8, 7.6); inb(FARM, 'west_dish_beans', -7.3, 3.3, { y: 0.87 }); inb(FARM, 'west_soup_bowl', -6.7, 3.75, { y: 0.87 });   // THE WESTERN PACK: the crockery dresser for the glass cabinet, supper on the table
         inb(FARM, 'hearth_fire', 6.6, -7.75, { noLight: true });   // noLight: the room's FIRST lit torch / hearth / campfire row casts the cube shadow (six more passes of everything); a walk-in's rows come first inb(FARM, 'psx_sofa_1', 6.6, -3.2, { face: 180 }); inb(FARM, 'psx_armchair_1', 3.2, -5.6, { face: 90 }); inb(FARM, 'psx_armchair_2', 9.7, -5.6, { face: 270 }); inb(FARM, 'psx_coffee_table_1', 6.6, -5.3); inb(FARM, 'rug_round', 6.6, -5.2, { y: 0.17 });
-        inb(FARM, 'psx_tv_table_1', 0.2, -8.1, { face: 0 }); inb(FARM, 'psx_tv_mp_1', 0.2, -8.1, { y: 0.62, face: 0 }); inb(FARM, 'psx_shelf_mp_3', -2.4, -8.2, { face: 0 }); inb(FARM, 'cat', 4.6, -6.6, { face: 140 }); inb(FARM, 'footlocker', 9.8, -1.0, { face: 90 });
+        inb(FARM, 'psx_tv_table_1', 0.2, -8.1, { face: 0 }); inb(FARM, 'psx_tv_mp_1', 0.2, -8.1, { y: 0.62, face: 0 }); inb(FARM, 'west_bookcase', -2.4, -8.1, { face: 180 }); inb(FARM, 'cat', 4.6, -6.6, { face: 140 }); inb(FARM, 'footlocker', 9.8, -1.0, { face: 90 });
         put(FARM, 'hw_candle_2', 5.9, -7.45, { y: G1 + 1.63 }); put(FARM, 'psx_clock_1', 7.3, -7.45, { y: G1 + 1.63 }); inb(FARM, 'doormat', -0.87, 7.9); inb(FARM, 'umbrella_stand', 0.9, 8.2); inb(FARM, 'rifle_rack', 2.9, -1.2, { face: 90 });
         inb(FARM, 'psx_bed_1', 8.4, 5.6, { face: 270 }); inb(FARM, 'psx_bedside_table_1', 9.8, 3.0); inb(FARM, 'psx_lamp_1_on', 9.8, 3.0, { y: 0.62, noLight: true }); inb(FARM, 'psx_wardrobe_mp_1', 4.6, 2.5, { face: 0 }); inb(FARM, 'psx_carpet_mp_1', 6.6, 5.9, { y: 0.17 }); inb(FARM, 'footlocker', 6.4, 8.0);
         put(FARM, 'psx_ceiling_lamp_1_on', 0, 0, { y: G1 + 2.9 }); put(FARM, 'bare_bulb', 0.6, 0.4, { y: G1 + 2.85 }); put(FARM, 'psx_ceiling_lamp_1_on', -7, -5.2, { y: G1 + 2.9, noLight: true });
@@ -199,6 +199,13 @@ module.exports = {
         inb(BARN, 'mh_tub_water', -8.1, -3.5); inb(BARN, 'mh_stool', 8.2, -4.4, { face: 20 }); inb(BARN, 'mh_tub', 8.3, -5.4); inb(BARN, 'mh_kerosene_lantern_lit', -4.8, 9.7);
         put(FARM, 'mh_kerosene_lantern_lit', -4.3, -1.75, { y: G1 + 1.01 }); put(FARM, 'mh_pottery', -6.25, -1.7, { y: G1 + 1.01 }); inb(FARM, 'mh_tub_water', -8.9, -2.6);
         put(FARM, 'mh_pottery', 6.6, -7.45, { y: G1 + 1.63 }); inb(FARM, 'mh_chest', 8.4, 8.05, { face: 180 }); put(FARM, 'mh_crate', 8.3, 9.7, { face: 10 }); put(FARM, 'mh_sack', 7.5, 9.6, { face: 50 });
+        /* THE WESTERN PACK (2026-11-30, mondo: "Go ahead and add these to those other places you said, except the woods and haunted house"; data.js `west_*`, notes
+           models-assets.md "THE PSX WESTERN INTERIOR PACK"): above, the pack's table, chairs, crockery dresser and bookcase stand in for four PSX pieces. Here: three small
+           pictures on the living room's right wall, the lady over the bed, the stew pot beside the kitchen stove, a tonic and a beer on the kitchen counter, a fern on the porch. */
+        put(FARM, 'west_painting_trio', 10.0, -4.4, { y: 3.5 + 1.8, face: 270, floor: true, noBlock: true }); put(FARM, 'west_painting_lady', 10.0, 5.6, { y: 3.5 + 1.95, face: 270, floor: true, noBlock: true });   // `floor`: beside a wall a row without it stands on the wall's top; a `floor` row's y from 1 m is the world's height, and the house's floor is 3.5 up (seen in the probe)
+        /* THE FACE of a `west_*` piece here is the world's (its front looks: 180 south to the door, 0 north, 90 east, 270 west); the PSX pieces beside them were set by eye. */
+        inb(FARM, 'west_stew_pot', -8.8, -6.4, { face: 30, noBlock: true }); put(FARM, 'west_tonic_green', -4.8, -1.8, { y: G1 + 1.01 }); put(FARM, 'west_beer_bottle', -5.7, -1.65, { y: G1 + 1.01 });
+        put(FARM, 'west_potted_fern', -4.4, 9.5, { y: 0.16 });
         put(FARM, 'chimney_smoke', 6.6, -9.25, { y: 1.75 + 7.7 });
     },
     sheds(ctx) { const { building, SOLID, WD, WD2, COR, SHUT, GLS } = ctx;
@@ -326,7 +333,7 @@ module.exports = {
           P('antenna_dish', 44, 60, { face: 200 }); P('picnic_table', 45, 64); P('bbq_grill', 46, 60); P('hay_rack', 65, 65); P('hay_rack', 40, 52, { face: 90 });
           put(BARN, 'cattle_skull', BARN.door.lx, BARN.fd / 2 + 0.2, { y: 1.75 + 3.6 }); put(BARN, 'saddle', -7.9, -6.0, { floor: true, face: 90 }); put(BARN, 'saddle', -7.9, -2.4, { floor: true, face: 90 }); put(BARN, 'pitchfork', -9.3, -9.0, { floor: true });
           put(BARN, 'wheelbarrow', -5.6, -8.6, { floor: true, face: 40 }); put(BARN, 'owl_perched', -11.4, -4.4, { y: 1.75 + 3.06, noBlock: true });
-          put(FARM, 'wood_stove', -10.0, -6.2, { floor: true, face: 90 }); put(FARM, 'oil_lamp', -7.0, 3.5, { floor: true, y: 0.8 }); put(FARM, 'antler_trophy', 6.6, -7.45, { y: 1.75 + 1.63, noBlock: true }); put(FARM, 'firewood_stack', 9.1, -7.9, { floor: true }); }
+          put(FARM, 'wood_stove', -10.0, -6.2, { floor: true, face: 90 }); put(FARM, 'oil_lamp', -7.0, 3.5, { floor: true, y: 0.87 }); put(FARM, 'antler_trophy', 6.6, -7.45, { y: 1.75 + 1.63, noBlock: true }); put(FARM, 'firewood_stack', 9.1, -7.9, { floor: true }); }
         native('cowboy', 40, 64, 340); native('goatman', 44, 42, 200); native('cowboy', 47, 57, 250); native('conspiracy theorist', 46, 61, 200); native('grey', 67, 64, 300);
         native('farmer', 42, 64, 320); native('farmer', 45, 44, 200);   // 2026-11-19 THE COMING RACES: the farmers work the Ranch
         flat(53, 40, 55, 42);   // the ground levelled under the windmill

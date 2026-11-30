@@ -76,7 +76,8 @@ module.exports = function (K, A) {
             for (const z of [-7, 0, 7]) A.window_('r', z, 3.9, 2.0, 2.3); A.window_('l', -7, 3.9, 2.0, 2.3);
             for (const z of [-12.2, -8.8, 0.6]) A.sconce('l', z, 2.4); for (const z of [-12.2, -8.8, 5.2, 8.8, 12.2]) A.sconce('r', z, 2.6); for (const x of [-5.3, 5.3]) A.sconce('b', x, 2.4); for (const x of [3.0, 5.2, 8.8, 12.2]) A.sconce('f', x, 2.4);
             onWall('key_rack', 'b', 0, 2.95, 0.12); onWall('psx_painting_1', 'b', -3.1, 3.0, 0.05, { h: 1.0 }); onWall('psx_painting_1', 'b', 3.1, 3.0, 0.05, { h: 1.0 });
-            onWall('psx_painting_1', 'l', -5.25, 1.9, 0.05, { h: 0.9 }); onWall('psx_painting_1', 'l', -1.75, 1.9, 0.05, { h: 0.9 });
+            onWall('west_painting_lady', 'l', -5.25, 2.0, 0.05, { span: 1.5 }); onWall('west_painting_oak', 'l', -1.75, 2.0, 0.05, { span: 1.6 });   // THE WESTERN PACK (11-30, mondo's word): two of the pack's oils for the second pair of one picture
+            P('west_potted_fern', -7.9, -6.6, 0); P('west_potted_fern', -7.9, -0.4, 0);                                               // ferns beside the wingbacks
             P('concierge_podium', -2.4, 8.3, 180); P('luggage_cart', 5.4, -9.4, 270); P('stone_urn', -6.3, -12.9, 180); P('stone_urn', 6.3, -12.9, 180);
             P('marble_bust', -2.6, D2 - 0.6, 0); P('marble_bust', 4.4, D2 - 0.6, 0);
             for (const z of [-6.2, -4.4, -2.6, -0.8, 1.0, 2.8]) P('bar_stool', 11.15, z, 90);

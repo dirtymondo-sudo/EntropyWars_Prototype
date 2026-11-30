@@ -2726,3 +2726,18 @@ list ... easy for future threads to use and there arent missing items ... see if
   them) · the Circus's wagons and the Wagon camps on the routes (stew pot, bowls, bottles) · `west_window_light` (light shafts) for a church or
   an attic · the two tonics as the look of a potion / tonic item.
 
+- **THE OTHER PLACES (2026-11-30, mondo: "Go ahead and add these to those other places you said, except the woods and haunted house, which i am working on
+  separately"). PLACED:** the Estate's Ranch farmhouse (`docs/areas/estate/districts/R.js`: the pack's table + four chairs, the crockery dresser and the bookcase stand in
+  for four PSX pieces; three small pictures, the lady over the bed, the stew pot, a tonic, a beer, a porch fern) · the Ski Lodge (`mountains/districts/K.js`:
+  the stag's head on the right wall, the oak picture, the stew pot by the fire, soup and plates, beer and tonics in the back bar, glasses on the bar) · Came A
+  Lot's Inn (`camelot/districts/T.js`: the crockery dresser on the left wall, the stew pot by the hearth, soup and plates on the long tables, glasses; no tins, no smokes) ·
+  Disaster City's Hotel lobby (`districts/F-atmos.js`: two oils, two ferns; it is a deco lobby, the rest of the pack does not suit it) and its Pawnshop
+  (`districts/R.js`: the crockery dresser in the stock behind the bars, two bookcases on the front wall, the stag's head, the mesa oil, tonics on the counter).
+  **TWO NEW INTERIOR KITS** in `docs/interiors/kits.js`: `antique` (antique / pawn / curio / thrift shop) and `bar` (bar / pub / saloon / tavern);
+  `kitFor(name)` picks them from a building's name, so any door a thread opens on such a building is furnished with the pack. Disaster City has no building
+  the kit pass names that way today (its only bar is the Casino's own); the kits are there for the next one, in any zone.
+  **NOT DONE, on his word:** the Woods and the Estate's Haunted House (his own threads). **Left as ideas:** the Circus wagons, the lit window for a church or
+  an attic, the tonics as an item's look.
+  `west_hutch` is an EMPTY wide shelf unit (seen in the probe): use it only where the thread fills its shelves (Nowhere's store does); the piece with crockery is `west_dresser`.
+  Face in each file is that file's own rule: the Estate's `put` turns it (a piece on the back wall wears 0), the Lodge's and the Inn's do not (back wall 180).
+

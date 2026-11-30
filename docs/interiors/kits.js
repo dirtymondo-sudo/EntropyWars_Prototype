@@ -7,7 +7,7 @@
        features.push(out.arch, ...out.ghosts); props.push(...out.props);
 
    or, in Disaster City, a row that carries `kit: '<kind>'` (and optionally `kitSeed`, `kitTint`) is furnished by bake-disaster-city.js THE KITS
-   after the district files, so a district thread only writes the word. Kinds: shop, flat, office, workshop, kiosk, clinic, back (back of house:
+   after the district files, so a district thread only writes the word. Kinds: shop, flat, office, workshop, kiosk, clinic, antique, bar (the western pack's, 11-30), back (back of house:
    a store room, a stock room, a plant room). KITS.kitFor(name) guesses one from a building's name ("Laundromat" → shop, "Apartments" → flat).
 
    THE RULES the kits keep (mondo's, docs/notes/owner-rules.md): the room is squares of 3.5 m; the DOOR'S COLUMN, front to back, and the FRONT
@@ -155,6 +155,36 @@ const KITS = {
                 else { K.prop('hospital_bed', p[0], p[1], s[2]); K.prop('iv_stand', p[0] + (s[2] === 0 ? 1.2 : 0.9), p[1] + (s[2] === 0 ? 0.6 : 1.2), s[2], { noBlock: true }); } }); k++; }
         const [fx, fz] = K.at(K.di, K.nz - 1); for (const u of [-1, 1]) K.prop(K.pick(['molded_chair', 'cafeteria_chair']), fx + u * 1.3, fz - 1.3, 0, { noBlock: true });
         K.floor(U('TileSubway1a'), 0xf4f6f8); K.lamps(0xf4fbff); },
+    /* THE WESTERN PACK KITS (2026-11-30, mondo: "Go ahead and add these to those other places you said"; data.js `west_*`, notes models-assets.md "THE PSX
+       WESTERN INTERIOR PACK"). AN ANTIQUE / PAWN SHOP: a till counter, then old furniture down the walls (the crockery dresser, the bookcase, a glass
+       case), a table and two chairs for sale on the floor with a tonic and a plate on it, oil paintings and a stag's head over the walkway, a fern by the door. */
+    antique(K, o) { let c = null; if (K.nx >= 3) for (const i0 of [K.R() < 0.5 ? 0 : K.nx - 1, 0, K.nx - 1]) { if (i0 === K.di) continue; c = K.counter(i0, 1, o.tint || 0x5a3c28); if (c) break; }
+        if (c) { K.prop('cash_register', c[0], c[1] + 0.55, 0, { y: 1.13, noBlock: true }); K.prop(K.pick(['west_tonic_purple', 'west_tonic_green']), c[0] + 0.6, c[1] + 0.5, 40, { y: 1.13, noBlock: true }); }
+        const A = ['west_dresser', 'west_bookcase', K.pick(['psx_display_cabinet_mp_2', 'jewelry_case']), 'west_dresser', 'west_bookcase', 'psx_shelf_mp_2'], back = { west_bookcase: 1.05, west_dresser: 1.05 };   // (`west_hutch` is an EMPTY shelf unit: only where a thread fills it)
+        let s, k = 0; const budget = Math.max(1, Math.round(K.nx * K.nz * 0.4));
+        while (k < Math.min(budget, A.length) && (s = K.nextWall())) { const key = A[k]; K.on(s[0], s[1], s[2], () => { const p = K.wallPos(s, back[key] || 0.9); K.prop(key, p[0], p[1], s[2]); }); k++; }
+        if ((s = K.nextMid())) K.on(s[0], s[1], 0, (x, z) => { K.prop('west_table', x, z, 0, { h: 0.86 }); K.prop('west_chair', x, z - 0.95, 0, { noBlock: true }); K.prop('west_chair', x + 0.95, z, 270, { noBlock: true });
+            K.prop(K.pick(['west_tonic_green', 'west_tonic_purple', 'west_beer_bottle']), x + 0.15, z + 0.1, 70, { y: 0.87, noBlock: true }); K.prop('west_dish', x - 0.25, z - 0.15, 0, { y: 0.87, noBlock: true }); });
+        const [dx, dz] = K.at(K.di, K.nz - 1); K.prop(K.pick(['west_painting_mesa', 'west_painting_oak', 'west_painting_lady']), K.at(0, K.nz - 1)[0] - K.sx / 2 + 0.12, dz - 0.2, 270, { y: 1.75, mount: 0, noBlock: true });
+        if (K.nx > 1) K.prop('west_deer_head', K.at(K.nx - 1, K.nz - 1)[0] + K.sx / 2 - 0.12, dz - 0.2, 90, { y: 2.2, mount: 0, noBlock: true });
+        K.decor(K.pick(['west_potted_fern', 'west_potted_sapling']), [K.di, K.nz - 1, 270]); void dx;
+        K.floor(WOOD, 0x8a6a4a); K.lamps(0xffe0b0); },
+    /* A BAR: the bar across the back wall (the kit's counter: bar, back unit, staff between) with bottles on the back unit, glasses on the bar and stools before
+       it; the pack's tables with three chairs each on the floor; a jukebox on a wall, a stag's head and a picture over the walkway. */
+    bar(K, o) { const n = Math.min(3, Math.max(1, K.nx - 1)); let c = null, cn = n;
+        for (const m of [n, n - 1, 1]) { if (m < 1 || c) continue; for (const i0 of [0, K.nx - m]) { if (i0 <= K.di && K.di < i0 + m) continue; c = K.counter(i0, m, o.tint || 0x4a2c1c, 0x3a2a20); if (c) { cn = m; break; } } }
+        if (c) { const L = cn * K.sx - 0.9, BOT = ['west_beer_bottle', 'psx_glass_bottle_1', 'west_tonic_green', 'psx_glass_bottle_2', 'west_tonic_purple'];
+            for (let i = 0, m = Math.max(3, Math.round(L / 0.55)); i < m; i++) K.prop(BOT[i % 5], c[0] - L / 2 + (i + 0.5) * L / m, c[1] - 1.25, (i * 67) % 360, { y: 0.95, noBlock: true });
+            for (let i = 0; i < cn; i++) { const x = c[0] - (cn - 1) * K.sx / 2 + i * K.sx; K.prop('bar_stool', x - 0.7, c[1] + 1.4, 180, { noBlock: true }); K.prop('bar_stool', x + 0.7, c[1] + 1.4, 180, { noBlock: true }); K.prop('west_glass', x + 0.3, c[1] + 0.5, 0, { y: 1.13, noBlock: true }); }
+            K.prop('beer_taps', c[0], c[1] + 0.55, 0, { y: 1.13, noBlock: true }); }
+        let s, k = 0; const budget = Math.max(1, Math.round(K.nx * K.nz * 0.3));
+        while (k < budget && (s = K.nextMid() || K.nextWall(t => t[1] === 0))) { const kk = k, mid = s[2] === 0 && s[1] > 0 && s[0] > 0 && s[0] < K.nx - 1;
+            K.on(s[0], s[1], s[2], (x, z) => { if (!mid && kk === 0) { const p = K.wallPos(s, 1.0); K.prop('jukebox', p[0], p[1], s[2]); return; }
+                K.prop('west_table', x, z, 0, { h: 0.86 }); for (const t of [30, 150, 270]) { const q = t * Math.PI / 180; K.prop('west_chair', x + Math.sin(q) * 0.95, z + Math.cos(q) * 0.95, (t + 180) % 360, { noBlock: true }); }
+                K.prop(kk % 2 ? 'west_beer_bottle' : 'west_glass', x + 0.2, z - 0.1, 0, { y: 0.87, noBlock: true }); }); k++; }
+        const dz = K.at(K.di, K.nz - 1)[1]; K.prop('west_deer_head', K.at(0, 0)[0] - K.sx / 2 + 0.12, dz - 0.2, 270, { y: 2.2, mount: 0, noBlock: true });
+        if (K.nx > 1) K.prop(K.pick(['west_painting_lady', 'west_painting_trio']), K.at(K.nx - 1, 0)[0] + K.sx / 2 - 0.12, dz - 0.2, 90, { y: 1.8, mount: 0, noBlock: true });
+        K.floor(WOOD, 0x6a4a34); K.lamps(0xffc890); },
     /* back of house: shelving, crates, barrels, a pallet jack: the store room behind a shop, the plant room in a tower */
     back(K, o) { let s, k = 0; const budget = Math.max(1, Math.round(K.nx * K.nz * 0.45));
         while (k < budget && (s = K.nextWall())) { const kk = k; K.on(s[0], s[1], s[2], () => { const p = K.wallPos(s, 0.9);
@@ -166,6 +196,8 @@ const KITS = {
 /* a building's name → a kit (the plan's names: "Laundromat", "Apartments", "Police station" ...) */
 function kitFor(name) { const s = String(name || '').toLowerCase();
     if (/clinic|hospital|doctor|dent|vet|pharm|medic|surgery/.test(s)) return 'clinic';
+    if (/antique|pawn|curio|thrift|second.?hand|junk shop|bric/.test(s)) return 'antique';   // THE WESTERN PACK KITS (11-30)
+    if (/\bbar\b|\bpub\b|saloon|tavern|cantina|speakeasy|brewery|taproom|roadhouse/.test(s)) return 'bar';
     if (/kiosk|booth|ticket|stand|hut|news ?stand|guard/.test(s)) return 'kiosk';
     if (/garage|workshop|repair|mechanic|auto|factory|plant|works|depot|forge|smith|warehouse|mill/.test(s)) return /warehouse|depot|storage/.test(s) ? 'back' : 'workshop';
     if (/office|bank|insurance|agency|studio|records|bureau|hall|station|mutual|tower|firm|lab/.test(s)) return 'office';
