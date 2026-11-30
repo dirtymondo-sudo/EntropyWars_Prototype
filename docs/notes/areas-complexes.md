@@ -16267,3 +16267,31 @@ protractor, like `vatican_hell`): the Colosseum's plaza by the east beast wagon 
 - `playtest_city.js` views: `"ground": true` stands the camera on the terrain (`y` alone is from room level 0: under the ground here).
 **The red steppe.** `calm_redgrass` (CALM_TERRAIN sheet `calm_redgrass_1.png`, `bake-calm-terrain.py` `bake_redgrass`), the
 climate `steppe` in ZONE_FLORA, the tuft colour in three-renderer.js. The room's look is its own (amber, in the room row).
+
+## HYPERBOLEA, THE WICKED CITY + THE SKULL CRAG DRESSED (2026-11-30, the thread "Dress the Wicked City and the Skull Crag", plan thread split)
+Files: `docs/areas/hyperbolea/districts/C.js` + `K.js` only (then `node bake-hyperbolea.js`, `bake-map.js` for the room). The tool and the plan untouched.
+- **THE BLACK TOWER HAS THREE FLOORS.** The building is one row deeper (x 56..58, y 37..40, door south onto (57, 41)); the texbuilding row
+  is `storeys: 7, h: 24.5`, so its unseen walls and its lining stand the whole height. FLOOR 0 (+0) THE SERVANTS' HALL (a table with the
+  stew pot, a bed, the stove, the stores) · FLOOR 1 (+7) THE PACT-BOUND (a ritual circle in candles, the lectern facing it, the cauldron
+  and a brazier) · FLOOR 2 (+14, 10.5 m to the ceiling) THE SORCERER (his throne on the north wall, the floating orb over a ritual circle,
+  two bookcases, the crystal ball on a table, candelabras, a lectern, a bird cage). How it stands (Camelot Castle's rules, read
+  "CAMELOT CASTLE, ONE STACKED BUILDING"): each upper floor is `bridge` slabs (`absY`, `plain`, cobblestone tinted dark, overlapping 0.5 m);
+  each flight is a field `ramp` (`absY`, `stairs`, 45 degrees, two squares): flight 1 up x 58 rows 39..38 (floor 0 -> 1, arriving 0.4 m
+  into row 37), flight 2 down x 56 rows 38..39 (floor 1 -> 2, leaving 0.5 m under floor 1's slab, arriving 0.4 m into (56, 40)). Under
+  flight 2 the field is solid stone (the stair's core) on floor 0. Each hole has an iron rail drawn in the tower's look and an unseen
+  `wall` row with `absY`, `y0` = that floor (it hangs: the floor below walks under it). Checked: the walker's rule from the court reaches
+  every square of all three floors; `bake-hyperbolea.js --check` reads only the four flight squares off the plan (they are the flights).
+  Outside: corner buttresses, bone spikes on the floor bands, violet slits for both upper floors, two violet banners down the front.
+- **THE SKULL CRAG:** two more gibbets either side of the cages' path (a cage hangs over the path from each; a vulture, crows), a bone
+  trader's hide tent, trophy rack and fire ring at the Crag's Foot, skulls on spears and four violet banners up the Crag Stair (on the
+  ledges' edges, never a landing's way), five HARPY NESTS on the ledges (sticks and a fur lining drawn in code, eggs, skulls round them).
+  The court: the hooded pair flank the door, braziers, the demon pair moved to the court's north edge; THE COURT'S BOARD (x 48..55,
+  y 38..45) holds no blocker now.
+- **THE WICKED CITY:** banners on the Brass Gate's towers; a farrier (forge, anvil), a hay cart, baskets and rope in the caravan yard;
+  three PENNANT LINES 6.3 m over the Bazaar (its middle x 25..32, y 24..31 holds nothing); THE TAVERN'S BAR (western pack: the hutch of
+  bottles, two tables as the counter, bottles, bowls, chairs, a stove); scales and coins in the Counting House; THE MASTER'S BOX on the
+  Pit's north stands (a chair under a red canopy) beside a soothsayer's tent; a gong at the Pit's edge, blood on the sand, and the Pit's two
+  torches moved off the sand to the stands' ends (THE PIT'S BOARD x 26..33, y 36..43 holds no blocker); weapon racks, an iron maiden and
+  arms in the Beast Cages (the shaft's corner kept clear); THE THIEVES' GUILD HOUSE, a new walk-in (x 22..23, y 37..39, door south on
+  Thieves' Row: ledger, coin, a weapon rack); a gambling table, a well, a washing line, crows on the parapets, a ladder to a roof.
+- find-doors: 13 walk-ins, 0 closed. find-softlocks: 0 traps, 0 crevices (the four SLOTs it lists were there before this pass).
