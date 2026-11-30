@@ -108827,6 +108827,23 @@ function hqPartySwap(profile, a, b) {
     const leadAfter = r.members[0] ? r.members[0].id : null;
     return { ok: true, leadChanged: leadBefore !== leadAfter, lead: leadAfter };
 }
+/* THE CYCLE (mondo 11-30: "I want q and e to cycle between party members"): E = the next member of the FIRST SHIFT takes the lead,
+   Q = the previous one. The shift ROTATES (its order stays a circle, so pressing E through it comes back round); a DOWN member is
+   skipped while anyone is fit. The second shift is the bench and never rotates in. Returns { ok, leadChanged, lead } like hqPartySwap. */
+function hqPartyCycle(profile, dir) {
+    const r = hqPartyRecord(profile); if (!r || !r.members.length) return { ok: false, reason: 'noparty' };
+    if (!HQ_PARTY_RULES.leadWalks) return { ok: false, reason: 'you' };
+    const n = Math.min(HQ_PARTY_RULES.shift, r.members.length);
+    if (n < 2) return { ok: false, reason: 'alone' };
+    const shift = r.members.slice(0, n), back = r.members.slice(n), leadBefore = shift[0].id;
+    const step = dir < 0 ? -1 : 1, anyFit = shift.some(m => !hqPartyDown(m));
+    let k = 0;
+    for (let i = 1; i < n; i++) { const j = ((step * i) % n + n) % n; if (!anyFit || !hqPartyDown(shift[j])) { k = j; break; } }
+    if (!k) return { ok: false, reason: 'down' };
+    r.members = shift.slice(k).concat(shift.slice(0, k), back);
+    r.at = Date.now();
+    return { ok: true, leadChanged: r.members[0].id !== leadBefore, lead: r.members[0].id, member: r.members[0] };
+}
 /* THE LEAD: the member in slot 1 — the one the player walks the building as (null = no party) */
 function hqPartyLead(profile) { const r = hqPartyRecord(profile); return (r && r.members.length) ? r.members[0] : null; }
 /* THE LEAD'S AVATAR: what map.js _hqAvatar spawns — { race, gender, appearance?, name, you, id }; the officer's own row says
@@ -118496,7 +118513,7 @@ if (typeof window !== 'undefined') {
     /* THE PARTY (2026-09-19): two shifts, the health that carries, field medicine */
     window.HQ_OFFICER_RULES = HQ_OFFICER_RULES; window.hqOfficerRecord = hqOfficerRecord; window.hqOfficerOnFile = hqOfficerOnFile; window.hqOfficerEnlist = hqOfficerEnlist;   // THE INTAKE (2026-09-21)
     window.HQ_PARTY_RULES = HQ_PARTY_RULES; window.hqPartyRecord = hqPartyRecord; window.hqPartyEnsure = hqPartyEnsure; window.hqPartyPrune = hqPartyPrune; window.hqPartyOfficer = hqPartyOfficer; window.hqPartyLead = hqPartyLead; window.hqPartyLeadAvatar = hqPartyLeadAvatar; window.hqPartyGauge = hqPartyGauge; window.hqPartyUnlocked = hqPartyUnlocked; window.hqPartyMember = hqPartyMember; window.hqPartyShifts = hqPartyShifts;
-    window.hqPartyVitals = hqPartyVitals; window.hqPartyFit = hqPartyFit; window.hqPartyEnlist = hqPartyEnlist; window.hqPartyRename = hqPartyRename; window.hqPartyRelieve = hqPartyRelieve; window.hqPartySwap = hqPartySwap; window.hqPartyOnCall = hqPartyOnCall; window.hqPartyRestore = hqPartyRestore;
+    window.hqPartyVitals = hqPartyVitals; window.hqPartyFit = hqPartyFit; window.hqPartyEnlist = hqPartyEnlist; window.hqPartyRename = hqPartyRename; window.hqPartyRelieve = hqPartyRelieve; window.hqPartySwap = hqPartySwap; window.hqPartyCycle = hqPartyCycle; window.hqPartyOnCall = hqPartyOnCall; window.hqPartyRestore = hqPartyRestore;
     window.hqEncounterEndSpot = hqEncounterEndSpot; window.hqEncounterEndRows = hqEncounterEndRows; window.HQ_ESCAPE_RULES = HQ_ESCAPE_RULES; window.hqEscapeRules = hqEscapeRules; window.hqEscapeTeamNeed = hqEscapeTeamNeed; window.hqPartyEscapedFront = hqPartyEscapedFront; window.hqPartyForLaunch = hqPartyForLaunch; window.hqPartyAfterMatch = hqPartyAfterMatch; window.hqPartyResync = hqPartyResync; window.hqPartyScaledVitals = hqPartyScaledVitals; window.hqPartySpellIds = hqPartySpellIds; window.hqPartySpellTree = hqPartySpellTree; window.hqPartySpellState = hqPartySpellState; window.hqPartyTreeCircuit = hqPartyTreeCircuit; window.hqPartySetSpells = hqPartySetSpells; window.hqPartyTreeClick = hqPartyTreeClick; window.hqPartySocketPool = hqPartySocketPool; window.hqPartySocketEquip = hqPartySocketEquip; window.hqPartySpellsDefault = hqPartySpellsDefault; window.hqPartySpellsRandom = hqPartySpellsRandom; window.hqPartySpellsClear = hqPartySpellsClear; window.hqPartyUpgradeClick = hqPartyUpgradeClick;
     /* THE LEVELS (2026-09-21) */
     window.HQ_LEVEL_RULES = HQ_LEVEL_RULES; window.HQ_AREA_LEVELS = HQ_AREA_LEVELS; window.XP_CURVE = XP_CURVE; window.KILL_XP = KILL_XP; window.killXpFor = killXpFor; window.xpThreshold = xpThreshold; window.xpLevelFor = xpLevelFor; window.xpToNext = xpToNext;

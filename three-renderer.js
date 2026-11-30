@@ -97544,6 +97544,12 @@ const ThreeRenderer = (function () {
         if (k === 'escape' || k === 'esc') return 'esc';
         return null;
     }
+    /* THE PARTY CYCLE: no swap at a wheel, on a board, on a ladder, in a seat or in the water (the body under you is the ride's), and one swap per 250 ms */
+    function _hqCycleBusy(H) {
+        if ((H.vehicle && H.vehicle.on) || (H.ride && H.ride.on) || (H.player && (H.player.climb || H.player.sit || H.player.swim))) return true;
+        var now = performance.now(); if (H._cycleAt && now - H._cycleAt < 250) return true;
+        H._cycleAt = now; return false;
+    }
     function _hqBindInput() {
         var H = _hq;
         H.onKeyDown = function (e) {
@@ -97574,18 +97580,33 @@ const ThreeRenderer = (function () {
                 var nowL = performance.now();
                 if (!H._lockTryAt || nowL - H._lockTryAt > 1500) { H._lockTryAt = nowL; _hqTryLock(); }
             }
-            if (k === 'e') { e.preventDefault(); if (e.repeat || performance.now() < _hqInteractHoldUntil) return; _hqInteract(); return; }   // a held E (or the E that just closed a dialogue box, map.js) never talks again
+            /* THE PARTY CYCLE (mondo 11-30: "I want q and e to cycle between party members"): E with something to use in front of
+               you (a person, a door, a seat, a car, the wheel you sit at) still uses it, so every [E] prompt stays true and E still
+               leaves what E opened; E with NOTHING in front of you = the next party member takes the lead. ENTER only ever uses. */
+            if (k === 'e') {
+                e.preventDefault(); if (e.repeat || performance.now() < _hqInteractHoldUntil) return;   // a held E (or the E that just closed a dialogue box, map.js) never talks again
+                if ((e.key || '').toLowerCase() === 'enter') { _hqInteract(); return; }
+                var eT = null; try { eT = _hqFindTarget(); } catch (err) { eT = null; }
+                if (eT) { if (H.opts.onInteract) H.opts.onInteract(eT); return; }
+                if (!_hqCycleBusy(H) && H.opts.onHotkey) H.opts.onHotkey('next');
+                return;
+            }
             if (k === 'v') { e.preventDefault(); _hqToggleView(); return; }
             /* SKATEBOARDING (HQ plan 9.8): B drops the deck / picks it up */
             if (k === 'b') { e.preventDefault(); _hqRideToggle(); return; }
             /* THE DOOR GUN (HQ plan 9.5): F draws / holsters — on the RELEASE of a tap (rev 3: a HOLD of
-               recallMs pulls both doors home instead, `_hqPortalTickHold`); Q holsters a drawn one (else the bell) */
+               recallMs pulls both doors home instead, `_hqPortalTickHold`); Q holsters a drawn one too (then cycles the party, below) */
             if (k === 'f' && H.vehicle && H.vehicle.on && _sbotOf(H.vehicle.rec)) { e.preventDefault(); if (!e.repeat) _sbotToggle(H.vehicle); return; }   // THE SEDAN BOT: F at its wheel = car <-> robot
             if (k === 'f') { e.preventDefault(); if (!e.repeat && H.portal && !H.portal.fAt) { H.portal.fAt = performance.now(); H.portal.fFired = false; } return; }
-            if (k === 'q' && H.portal && H.portal.drawn) { e.preventDefault(); _hqPortalDraw(false); return; }
-            /* THE SELECTOR (rev 4): R flips A ⇄ B, 1 / 2 pick — drawn only (holstered, the keys are nobody's) */
-            /* Q = answer a BELL call from anywhere in the building (HQ plan D2) */
-            if (k === 'q') { e.preventDefault(); if (H.opts.onHotkey) H.opts.onHotkey('q'); return; }
+            /* THE PARTY CYCLE (mondo 11-30, "in story mode q open up a dispatch menu, get rid of that completely"): Q = the PREVIOUS
+               party member takes the lead (E = the next, above). The DISPATCH overlay is no longer on a key; a drawn door gun is
+               holstered first (F also holsters it). */
+            if (k === 'q') {
+                e.preventDefault(); if (e.repeat) return;
+                if (H.portal && H.portal.drawn) _hqPortalDraw(false);
+                if (!_hqCycleBusy(H) && H.opts.onHotkey) H.opts.onHotkey('prev');
+                return;
+            }
             /* DOOR DASH (DOOR_GUN_PLAN §5.1): C on foot, or the forward key tapped twice inside dash.tapMs (C still dives
                in the water and descends at the helm — _hqDashCan refuses there, so the key falls through to them) */
             if (!e.repeat && (k === 'c' || k === 'w' || k === 'up')) {
