@@ -15873,3 +15873,27 @@ You dont get to the sewers by a random door in a random building."
 - PROOF: the cloud browser ran out of memory in the city room three times (and in the old streets), so the manhole was photographed in the
   Garage with a test row (`--pre=DOOR_HQ.rooms.garage.doors.push({... way:'manhole' ...})`): `/mnt/project-files/sewer-manholes/`. Not seen
   in the city itself.
+
+## NOWHERE, THE WESTERN PACK PASS (2026-11-30, mondo's upload "PSXWesternInteriorPack.zip"; docs/areas/desert/districts/W.js)
+mondo: "use it to dress Nowhere (desert town) and its building interiors. Not everything from this asset pack has to be used, and not
+everything in the current interiors has to be replaced, it can be a mix of both ... whatever looks and feels the best." The pack and its 35
+catalogue rows `west_*`: models-assets.md "THE PSX WESTERN INTERIOR PACK". Seen in the browser (20 views, every building), 11-30.
+- **Swapped for the pack's:** the saloon's and the hotel's walls (red plaster / cream plaster -> `urban:WestWallPaper`, the hotel's partitions
+  too), the saloon's tables and chairs (`psx_dinner_table_1` / `psx_chair_mp_3` -> `west_table` / `west_chair`), the hotel lobby's antlers
+  (-> `west_deer_head`; they hung across a window), the bank's plant (-> `west_potted_fern`). Tried and put back: the pack's stool at the bar
+  (it reads as a small table at stool height; the bar keeps `bar_stool`, the pack's stool is a porch / side table).
+- **Added:** drink, food and smokes on every bar, counter, desk and bedside (ginger beer, the two tonics, glasses, plates of beans, bowls of
+  stew, tins); curtained `west_window`s over the lit side panes (hotel lobby and all four rooms, bank, barber, saloon, assay, undertaker); a
+  `west_stove` in the sheriff's (the prisoners' stew on it), the barber's and the telegraph's (kettles), each with its pipe drawn on to the
+  ceiling (`flue()`); a `west_hutch` of tinned goods on the store's east wall (30 small pieces on its shelves); a dresser in the saloon;
+  paintings in seven buildings; plants; a plate in every cell. Outside (`westPack()`, Pm only so no dice move): a chair, a stool and a bottle on
+  five porches (beside the doors, on the wall side), supper at the Wagon Camp, the outlaw's and the prospector's tins.
+- **Kept on purpose:** the PSX Mega Pack beds, wardrobes and armchairs in the hotel, the Meshy bar stools, piano, gaming tables, vault, the
+  pot-belly stove in the store, the antlers in the saloon. Not placed: `west_door_decor` (it cannot open), the floor / wall modules (the sheets
+  do that job), `west_window_night`, `west_window_light`, `west_bookcase`, `west_dish`.
+- **FACE, measured:** a prop's front (+Z) looks at compass `face` in the building's frame: 0 = at the back wall, 180 = out of the door. A piece ON
+  the back wall wears 180, on the front wall 0, on the west (left) wall 90, on the east 270. The older `set()` chair formula (270 - t) mirrored
+  the chairs' facing north to south; the pack's chairs use t + 270 and face their table.
+- **Nothing new blocks a door or a walk:** only the three stoves block, each on a square's middle; the hutch stands on the wall behind the
+  counter's end with 2.7 m left of that square.
+
