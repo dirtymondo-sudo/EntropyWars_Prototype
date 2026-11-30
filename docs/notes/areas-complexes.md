@@ -15946,3 +15946,9 @@ added to what stood; nothing was taken out. Written in the district files, `node
   the woodpile, a sack by the lean-to (placed after the other camp rows so the old dice stand).
 - Proof: project files `woods-pack-dressing/`.
 
+- **THE CLEAR-OUT (11-30, mondo asked "would you remove anything to make it better?", then "go ahead do all")**: the ranger station's steel
+  `map_table` became the western pack's plank `west_table` (its book, torch, flare gun and matches now at liftY 0.96 on the new top) and its
+  `radio_console` went (the desk has the field radio). The cabin lost its third bed (`psx_old_mattress_mp_1` by the door; the cot on the plank
+  frame stays), the second rug (`rug_round`; `psx_carpet_mp_1` stays), the big caged `psx_ceiling_lamp_1_on` and the `cauldron` by the hearth
+  (the mantel has the pan and the stew pot). The Grove camp house's red `item_drinking_cup`s are `west_glass` and the vase-sized `hw_candles`
+  on the feast table are pairs of `mh_candle_l` + `mh_candle_m`. Nothing else in the three rooms moved (row-by-row diff of the bake).
