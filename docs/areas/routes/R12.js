@@ -28,43 +28,28 @@ module.exports = {
         [[2, 17], [9, 17.6], [10.6, 21], [10.7, 29], [8.5, 31.6], [2.2, 31.5], [5, 17.3], [10.9, 25]].forEach(([x, y], i) => ctx.props.push({ key: i % 3 === 2 ? 'lake_rock' : 'reeds', x: r2(X(x)), z: r2(Z(y)), face: (i * 71) % 360 }));
         /* THE CUBE over the water */
         ctx.props.push({ key: 'black_cube', x: LX, z: LZ, y: r2(Math.max(1, g0) + 13), size: 8, halo: 0.5, shade: 13.1, spin: 1.2, bob: 0.4, floor: false });
-        /* THE RUIN: the row's front (+z) faces east; its own x runs north. A point of its frame (lx, lz) stands at room (CX + lz, CZ - lx) */
-        const CX = X(14.5), CZ = Z(27), ST = 'marble_light', S1 = 0x8aa4ea, S2 = 0x7088cc, S3 = 0xa8c0ff, IVY = 'calm_hedge', P = [];
-        const box = (x, y, z, w, h, d, key, tint, q) => P.push(Object.assign({ s: 'box', p: [r2(x), r2(y), r2(z)], size: [r2(w), r2(h), r2(d)], key, tint, uv: 2.2 }, q || {}));
-        const ivy = (x, y, z, w, h, d) => P.push({ s: 'dome', p: [r2(x), r2(y), r2(z)], r: r2(Math.max(0.3, w * 0.62)), h: r2(h), rz: r2(Math.max(0.3, d * 0.62)), seg: 7, rings: 3, key: IVY, tint: [0x9be860, 0x7fd24a, 0xb4f070][Math.floor(rnd() * 3)], uv: 1.6 });   // a leaf clump: a low round mound against the stone
-        /* ivy down a face that looks out along +z at `zf`: a ragged fall of leaf patches from `top`, between x0 and x1 */
-        const fall = (x0, x1, top, low, zf, n) => { for (let i = 0; i < n; i++) { const w = 1.0 + rnd() * 2.0, h = 0.5 + rnd() * 0.9, x = x0 + rnd() * (x1 - x0), t = rnd(), y = top - (top - low) * t * t - h; ivy(x, Math.max(0, y), zf, w, h, 0.7 + rnd() * 0.5); } };
-        const fallX = (z0, z1, top, low, xf, n, sgn) => { for (let i = 0; i < n; i++) { const w = 1.0 + rnd() * 2.0, h = 0.5 + rnd() * 0.9, z = z0 + rnd() * (z1 - z0), t = rnd(), y = top - (top - low) * t * t - h; ivy(xf, Math.max(0, y), z, 0.7 + rnd() * 0.5, h, w); } };
-        box(0, 0, -4.2, 21, 0.14, 10.5, 'cobblestone', 0x8a98a8, { uv: 3.5, sides: false });                                   // the court's flagstones, behind the wall
-        box(0, 0, 2.6, 6, 0.3, 2.4, ST, S3); box(0, 0.3, 2.0, 4.6, 0.3, 1.4, ST, S3);                                             // two steps up to the doorway
-        /* the tower: 7 x 7 m, 14 m, its top broken */
-        box(-10.5, 0, -1.75, 7, 14, 7, ST, S1); box(-10.5, 5.6, -1.75, 7.4, 0.5, 7.4, ST, S3); box(-10.5, 0, -1.75, 7.5, 0.9, 7.5, ST, S2);
-        box(-12.2, 14, -1.75, 3.6, 2.2, 7, ST, S1); box(-9.4, 14, -3.4, 2.2, 1.1, 3.7, ST, S2); box(-12.9, 16.2, -3.0, 2.2, 0.9, 3.4, ST, S2);
-        box(-10.5, 8.2, 1.78, 1.0, 2.4, 0.1, 'obsidian', 0x10141e); box(-10.5, 2.0, 1.78, 0.8, 1.6, 0.1, 'obsidian', 0x10141e);   // its two slits
-        /* the wall: a doorway in its middle square, a dark way through; carved panels beside it */
-        P.push({ s: 'archw', p: [0, 0, 0.7], size: [17.5, 5.6, 1.4], hole: [3.0, 2.7, 0], key: ST, tint: S1, uv: 2.2, keyIn: ST, tintIn: 0x39445e, rim: [0.5, 0.14], keyRim: ST, tintRim: S3, faces: 'fb', top: true, ends: true });
-        box(0, 5.6, 0, 17.9, 0.45, 1.8, ST, S3);
-        for (const x of [-3.1, 3.1]) { box(x, 0.9, 0.72, 1.2, 1.9, 0.1, ST, S2); box(x, 1.3, 0.76, 0.7, 1.1, 0.08, ST, 0x55648a); }
-        /* the gallery over it: two whole arches and the stub of a third */
-        P.push({ s: 'archw', p: [-4.4, 6.05, 0.5], size: [5.6, 5.0, 1.0], hole: [2.8, 2.0, 0], key: ST, tint: S1, uv: 2.2, rim: [0.35, 0.1], keyRim: ST, tintRim: S3, faces: 'fb', top: true, ends: true });
-        P.push({ s: 'archw', p: [1.2, 6.05, 0.5], size: [5.6, 4.4, 1.0], hole: [2.8, 2.0, 0], key: ST, tint: S1, uv: 2.2, rim: [0.35, 0.1], keyRim: ST, tintRim: S3, faces: 'fb', top: true, ends: true });
-        box(5.0, 6.05, 0, 1.6, 3.4, 1.0, ST, S2); box(5.7, 6.05, 0, 1.0, 1.6, 1.0, ST, S1); box(7.6, 6.05, 0, 1.6, 0.9, 1.0, ST, S2);
-        /* the broken wall at the north end, and the pier in front */
-        box(12.25, 0, -3.5, 1.2, 2.6, 10.5, ST, S1); box(12.25, 2.6, -5.6, 1.2, 1.3, 4.2, ST, S2); box(12.25, 2.6, -0.4, 1.2, 0.6, 2.0, ST, S2);
-        box(-5.25, 0, 7, 1.7, 2.4, 1.7, ST, S1); box(-5.25, 2.4, 7, 2.0, 0.3, 2.0, ST, S3);
-        /* THE IVY: down the tower's east and north faces, over the wall's top, on the pier */
-        fall(-13.8, -7.2, 16, 1.5, 1.75, 34); fallX(-5.0, 1.5, 15, 3, -7.0, 22, 1); fall(-8.6, 8.6, 11.2, 3.2, 1.4, 30); fall(-8.6, 8.6, 6.1, 0.4, 1.4, 16);
-        fall(-6.1, -4.4, 2.9, 0.2, 7.85, 5); fallX(-5.0, 1.0, 3.9, 0.2, 12.85, 7, 1);
-        for (let i = 0; i < 9; i++) ivy(-8 + rnd() * 16, 0, 1.6 + rnd() * 2.2, 0.9 + rnd() * 1.2, 0.3, 0.9 + rnd());                  // and creeping over the ground at its foot
-        ctx.feat({ k: 'arch', id: 'ow:r12:ruin', x: CX, z: CZ, rot: 270, parts: P });
-        const R = (lx, lz) => [r2(CX + lz), r2(CZ - lx)], gy = ctx.hAt(14.5, 27);
+        /* THE RUIN (rebuilt 11-29 on mondo's word: "surely we have some greek columns for the ruins, and ... some modular castle wall pieces"): every piece is a
+           model the game had. The Castle and Fort pack's tower, gate and RUINED walls (a piece is `k` times its file's size, long along z), the Greek column
+           standing in a broken colonnade with one fallen, a stone arch, moss on the tops. Its front faces east; its own x runs north: a point (lx, lz) of its
+           frame stands at room (CX + lz, CZ - lx). */
+        const CX = X(14.5), CZ = Z(27), gy = ctx.hAt(14.5, 27), k = 3.5;
+        const R = (lx, lz) => [r2(CX + lz), r2(CZ - lx)];
+        const put = (key, lx, lz, o) => { const q = R(lx, lz); o = o || {}; const up = o.up || 0; delete o.up; ctx.props.push(Object.assign({ key, x: q[0], z: q[1] }, up > 0.5 ? { y: r2(Math.max(1, gy + up)), floor: false, noBlock: true } : {}, /gate|moss|arch/.test(key) ? { noBlock: true } : {}, o)); };   // a ground piece blocks by its own footprint (its catalogue row); no unseen wall under a piece, or the piece stands on top of it
+        put('castle_tower_door', -10.5, -1.75, { h: 2 * k, face: 90 }); put('castle_tower', -10.5, -1.75, { h: 2 * k, up: 7 }); put('castle_tower_ruined', -10.5, -1.75, { h: 2 * k, up: 14, face: 90 });   // the tower: 7 x 7 m, three storeys, its top broken
+        put('castle_gate_open', 0, 0.7, { h: 2.05 * k });                                                                              // the wall with its arched way through, 14 m
+        put('castle_wall_2_ruined', 10.5, 0.7, { h: 2 * k });                                                                          // the broken wall north of it
+        put('castle_wall_ruined', 14, -6.3, { h: 2 * k, face: 90 });                                                                   // and its return, toward the lake
+        [17.5, 21, 28].forEach((lx, i) => put('greek_column', lx, 0.7, { h: 6.5, face: i * 40 }));                                    // the colonnade going on north: three stand,
+        put('fallen_column', 24.5, 3.2, { span: 6.5, face: 20 });                                                                      // one lies where it fell
+        put('greek_column', -5.25, 7, { h: 3.2 }); put('decor_stone_arch', 7, 9.5, { h: 4.6, face: 90 });                             // a stump before the wall, a free arch on the court
+        [[-10.5, -1.75, 21, 2.6], [-3, 0.7, 7.1, 2.2], [3.5, 0.7, 7.1, 1.8], [10.5, 0.7, 5, 1.6], [14, -6.3, 5, 1.8]].forEach(([lx, lz, up, span]) => put('moss_clump', lx, lz, { span, up }));   // moss on the tops
+        [[-6.5, 2.2], [6.2, 2.0], [-13.5, 2.4], [12, 2.6], [19, 2], [-2.6, -1.6]].forEach(([lx, lz], i) => put('moss_clump', lx, lz, { span: 1.8 + (i % 3) * 0.5, face: i * 70 }));   // moss at its foot
         const wall = (a, b, t, h) => ctx.feat({ k: 'wall', x0: a[0], z0: a[1], x1: b[0], z1: b[1], t, h, ghost: true, rail: false });
-        wall(R(-8.75, 0.7), R(-1.75, 0.7), 1.4, 5.6); wall(R(1.75, 0.7), R(8.75, 0.7), 1.4, 5.6);                                     // the wall, either side of the doorway
-        wall(R(-14, -1.75), R(-7, -1.75), 7, 14); wall(R(12.25, -8.75), R(12.25, 1.75), 1.2, 2.6); wall(R(-6.1, 7), R(-4.4, 7), 1.7, 2.4);
-        for (let y = 23; y <= 30; y++) for (let x = 11; x <= 16; x++) ctx.taken.add(x + ':' + y);
-        /* THE SKULLS (the game's skull, four times its size): on the gallery's ledge, on the pier, two on the ground by the steps */
+        wall(R(-7, 0.7), R(-2.6, 0.7), 1.9, 7); wall(R(2.6, 0.7), R(7, 0.7), 1.9, 7);                                                // the gate's two sides (its own middle is the way through)
+        for (let y = 19; y <= 30; y++) for (let x = 11; x <= 17; x++) ctx.taken.add(x + ':' + y);
+        /* THE SKULLS (the game's skull, four times its size): on the gate's top, on the stump, two on the ground by the way through */
         const skull = (lx, lz, up, face, h) => { const q = R(lx, lz); ctx.props.push(Object.assign({ key: 'skull', x: q[0], z: q[1], h: h || 0.95, face }, up > 0.9 ? { y: r2(gy + up), floor: false } : { y: r2(up) })); };
-        skull(-7.4, 1.0, 6.08, 100, 1.0); skull(-5.25, 7, 2.72, 70, 1.05); skull(2.6, 3.6, 0.02, 60, 0.9); skull(-2.9, 4.4, 0.02, 120, 0.85);
+        skull(-4.4, 1.0, 7.2, 100, 1.0); skull(-5.25, 7, 3.2, 70, 1.05); skull(2.6, 3.6, 0.02, 60, 0.9); skull(-2.9, 4.4, 0.02, 120, 0.85);
         /* THE WOOD: autumn round the water. [square x, square y] rows; a tall one now and then, a spruce among them */
         const AUT = ['autumn_red', 'autumn_amber', 'autumn_gold', 'autumn_amber', 'maple', 'autumn_gold_tall', 'autumn_red', 'autumn_gold', 'autumn_amber', 'rf_fir_2'];
         let n = 0;
