@@ -22745,6 +22745,180 @@ const ThreeRenderer = (function () {
         clips.castMagic = clips.cast; clips.castRanged = clips.cast; clips.castHeal = clips.castSupport;
         return clips;
     }
+    /* 🐍 THE OUROBOROS (2026-11-30, thread "Build Ouroboros spells and ring rig"; mondo 11-29 picked the day and night dragon and
+       asked for it "straight so you can bend it and animate it and curve it later"). ONE file
+       (Assets/characters/races/ouroboros/male/ouroboros.glb, made from the straight Meshy dragon by the repo tool
+       bake-ouroboros.py): one skinned mesh on ONE chain of bones, tail to head: ewOrS0 (the tail's tip) … ewOrS23 > ewOrHead (the
+       skull) > ewOrJaw (r x > 0 opens), and ewOrWingL / ewOrWingR on the shoulders (hinges along the body: > 0 lifts). The bind
+       pose is straight; the REST pose is the ring, tail in mouth (each bone's userData.bend = its turn about X in the ring).
+       Metres, front +Z, floor y 0, the ring stands in the Y-Z plane like a wheel that rolls forward.
+       A clip is keyframes on those bones (_abClip). A pose is a function of u (0 … 1) that returns the snake's SHAPE (_orPose):
+         coil   1 = the ring (default), 0 = straight, > 1 = it swallows more tail (the ring shrinks); a number or fn(k)
+         bx(k)  an extra turn about X at joint k (in the ring's plane), wy(k) a turn about Y (out of the plane: the side wave)
+         spin   the whole body's turn about X round its middle (+ rolls forward; 0 = the tail's tip on top, the head behind it)
+         tilt   it leans over sideways (about Z; PI/2 lays the ring flat), turn = about Y
+         c      where its middle is ([x, y, z], default the rest's), piv = which point is the middle ('c' the joints' centre,
+                or a joint's number: that joint is put at c and the body turns round it)
+         hs     the spin, said by the head's heading: the head holds still while the coil lets out behind it
+         jaw    the jaw (0 = as modelled, open; < 0 shuts on the tail, > 0 gapes), wl / wr the wings, hb the head's own nod */
+    var _OR_NT = 24;
+    var _orS = _vrS, _orB = _vrBump;
+    function _orSin(u, hz, ph) { return Math.sin((u * hz + (ph || 0)) * Math.PI * 2); }
+    var _orQ = null;
+    function _orPose(o, R) {
+        if (!_orQ) _orQ = { q: new THREE.Quaternion(), a: new THREE.Quaternion(), b: new THREE.Quaternion(), g: new THREE.Quaternion(), e: new THREE.Euler(0, 0, 0, 'YZX'),
+            v: new THREE.Vector3(), p: new THREE.Vector3(), c: new THREE.Vector3(), X: new THREE.Vector3(1, 0, 0), Y: new THREE.Vector3(0, 1, 0) };
+        var T = _orQ, P = {}, k, N = _OR_NT, pts = [], q0 = null, bsum = 0;
+        var coil = o.coil == null ? 1 : o.coil;
+        T.q.set(0, 0, 0, 1); T.p.set(0, 0, 0); T.c.set(0, 0, 0);
+        for (k = 0; k <= N; k++) {
+            var bend = (k === 0 ? 0 : (typeof coil === 'function' ? coil(k) : coil) * R.ring[k]) + (o.bx ? o.bx(k) || 0 : 0) + (k === N ? (o.hb || 0) : 0);
+            bsum += bend;
+            T.a.setFromAxisAngle(T.X, bend);
+            var wy = o.wy ? o.wy(k) || 0 : 0;
+            if (wy) { T.b.setFromAxisAngle(T.Y, wy); T.a.multiply(T.b); }
+            if (k === 0) q0 = T.a.clone(); else P[k === N ? 'ewOrHead' : 'ewOrS' + k] = { qa: [T.a.x, T.a.y, T.a.z, T.a.w] };
+            T.q.multiply(T.a);
+            pts.push(T.p.clone()); T.c.add(T.p);
+            T.v.set(0, 0, R.seg[k]).applyQuaternion(T.q); T.p.add(T.v);
+        }
+        T.c.multiplyScalar(1 / (N + 1));
+        var piv = (o.piv == null || o.piv === 'c') ? T.c : (o.piv === 'h' ? T.p : pts[Math.max(0, Math.min(N, o.piv))]);
+        var spin = o.spin == null ? R.spin0 : o.spin;
+        if (o.hs != null) spin = o.hs - (bsum - R.cum[N]);   // `hs`: the spin said by the HEAD's heading (it stays put while the coil lets out)
+        T.e.set(spin, o.turn || 0, o.tilt || 0);   // 'YZX': the spin first, then the lean, then the turn
+        T.g.setFromEuler(T.e);
+        var c = o.c || [0, R.cy, 0];
+        T.v.copy(piv).multiplyScalar(-1).applyQuaternion(T.g);
+        T.g.multiply(q0);
+        P.ewOrS0 = { p: [c[0] + T.v.x - R.n.ewOrS0.p.x, c[1] + T.v.y - R.n.ewOrS0.p.y, c[2] + T.v.z - R.n.ewOrS0.p.z], qa: [T.g.x, T.g.y, T.g.z, T.g.w] };
+        P.ewOrJaw = { r: [o.jaw == null ? -0.1 : o.jaw, 0, 0] };
+        P.ewOrWingL = { r: [0, o.wf || 0, o.wl || 0] };
+        P.ewOrWingR = { r: [0, -(o.wf || 0), -(o.wr == null ? (o.wl || 0) : o.wr)] };
+        return P;
+    }
+    /* the ripple that runs round the body: `n` whole waves round the ring, so the bends add up to nothing and the tail stays in the mouth */
+    function _orWave(u, amp, n, hz, ph) { return function (k) { return k < 2 || k >= _OR_NT ? 0 : amp * Math.sin((u * hz + (ph || 0) - k * n / _OR_NT) * Math.PI * 2); }; }
+    var _OR_POSES = {
+        /* idle (9 s): the wheel turns once on the spot, head after tail. It bobs, a ripple runs down the body, the jaw works on
+           the tail, the wings beat slowly */
+        idle: [9.0, function (u, R) {
+            return { spin: R.spin0 + u * Math.PI * 2, c: [0, R.cy + 0.07 * _orSin(u, 3), 0], tilt: 0.05 * _orSin(u, 1), turn: 0.06 * _orSin(u, 1, 0.25),
+                bx: _orWave(u, 0.035, 3, 4), wy: _orWave(u, 0.02, 2, 3), jaw: -0.12 + 0.09 * _orSin(u, 9), wl: 0.1 + 0.22 * _orSin(u, 6), wf: 0.05 };
+        }],
+        /* the roll (1.5 s a turn): it drops to the floor and rolls like a wheel, wings laid back, a little bounce */
+        walk: [1.5, function (u, R) {
+            return { spin: R.spin0 + u * Math.PI * 2, c: [0, R.cy - R.hover + 0.05 * Math.abs(_orSin(u, 1.5)), 0], tilt: 0.04 * _orSin(u, 1),
+                bx: _orWave(u, 0.02, 2, 2), jaw: -0.2, wl: -0.25 + 0.06 * _orSin(u, 4), wf: -0.35 };
+        }],
+        /* the bite (1.25 s, the basic attack + any melee cast; the blow at 0.55): it winds back, then rolls forward onto the
+           floor, lets go of its tail, and the neck and head come off the top of the wheel and strike out ahead, jaws wide;
+           they shut on the blow; it rolls back and takes the tail again */
+        castMelee: [1.25, function (u, R) {
+            var wind = _orB(u, 0.0, 0.2, 0.36), out = _orS(u, 0.3, 0.5) * (1 - _orS(u, 0.68, 0.95)), snap = _orS(u, 0.52, 0.56);
+            var sTop = Math.PI * 2 - R.cum[14];   // the spin that puts joint 14 on top, heading forward
+            return { coil: function (k) { return 1 - out * _orS(k, 13, 17) * (0.86 - 0.3 * snap); },
+                spin: R.spin0 - 0.45 * wind + (sTop - R.spin0) * out,
+                c: [0, R.cy + 0.12 * wind - R.hover * out, -0.45 * wind + 1.9 * out],
+                bx: function (k) { return k > 16 ? out * (1 - snap) * 0.05 * Math.sin(k * 0.9 + u * 40) : 0; },
+                jaw: -0.1 + 0.8 * _orS(u, 0.2, 0.44) * (1 - snap) - 0.1 * snap * out, hb: -0.3 * out * (1 - snap) + 0.12 * snap * out,
+                wl: 0.55 * wind - 0.45 * out, wf: -0.45 * out };
+        }],
+        /* a plain cast (1.3 s, the beat at 0.5): the wheel stops with the head on top, it spits the tail, rears and roars, wings up */
+        cast: [1.3, function (u, R) {
+            var a = _orS(u, 0.05, 0.32) * (1 - _orS(u, 0.74, 0.97)), roar = _orB(u, 0.36, 0.48, 0.72);
+            return { coil: 1 - 0.1 * a, hs: R.spin0 - 0.4 * a, c: [0, R.cy + 0.18 * a, -0.1 * a],
+                bx: function (k) { return k > 19 ? -0.09 * a - 0.03 * roar * Math.sin(u * 90) : 0; }, hb: -0.3 * a,
+                jaw: -0.1 + 0.55 * a + 0.3 * roar, wl: 0.75 * a + 0.12 * roar * Math.sin(u * 60), wf: 0.2 * a };
+        }],
+        /* a kind cast (1.4 s): it lays over flat like a halo and turns once, slowly, wings wide */
+        castSupport: [1.4, function (u, R) {
+            var a = _orS(u, 0.06, 0.34) * (1 - _orS(u, 0.72, 0.97));
+            return { spin: R.spin0, tilt: 1.35 * a, turn: _orS(u, 0.1, 0.9) * Math.PI * 2, c: [0, R.cy + 0.55 * a, 0],
+                bx: _orWave(u, 0.03, 3, 3), jaw: -0.15, wl: 0.6 * a, wf: 0.1 };
+        }],
+        /* hit (0.6 s): the ring is knocked back and out of round, the tail slips in the teeth */
+        hit: [0.6, function (u, R) {
+            var a = _orB(u, 0.0, 0.14, 1.0), w = Math.sin(u * 22) * (1 - u);
+            return { spin: R.spin0 - 0.25 * a, c: [0.05 * w, R.cy + 0.05 * a, -0.35 * a], tilt: 0.16 * w,
+                bx: function (k) { return k < 2 || k >= _OR_NT ? 0 : 0.11 * a * Math.cos(k / _OR_NT * Math.PI * 4 + 1); },
+                coil: 1 - 0.04 * a, jaw: -0.1 + 0.5 * a, wl: 0.7 * a, hb: -0.15 * a };
+        }],
+        /* death (2.6 s, held): the wheel stops, tips over like a dropped hoop and rings down flat on the floor; the jaws let go
+           and the circle goes slack */
+        death: [2.6, function (u, R) {
+            var tip = _orS(u, 0.04, 0.42), wob = _orB(u, 0.3, 0.46, 0.8), un = _orS(u, 0.5, 1.0), open = _orS(u, 0.42, 0.62);
+            var tl = 1.5708 * tip - 0.16 * wob * Math.abs(Math.sin(u * 34));
+            return { coil: 1 - 0.55 * un, spin: R.spin0 - 0.3 * tip, tilt: tl, turn: 1.1 * _orS(u, 0.1, 0.8),
+                c: [0.5 * tip, 0.2 + (R.cy - 0.2) * Math.cos(tl) * (1 - 0.0 * tip) * (1 - _orS(u, 0.04, 0.42) * 0.0) * (tl < 1.5708 ? 1 : 0) + 0.0, 0],
+                wy: function (k) { return un * 0.012 * Math.sin(k * 0.8); },
+                jaw: -0.1 + 0.55 * open, hb: -0.12 * un, wl: 0.4 * _orB(u, 0.0, 0.2, 0.5) - 0.5 * un, wr: 0.4 * _orB(u, 0.0, 0.2, 0.5) + 0.9 * tip, wf: -0.3 * un };
+        }],
+        /* Wheel of Ages (0.9 s, the dash): flat out. Three turns as it goes, low on the floor, wings pinned back */
+        orWheel: [0.9, function (u, R) {
+            var a = _orS(u, 0.0, 0.15) * (1 - _orS(u, 0.85, 1.0)), s = _orS(u, 0.04, 0.96);
+            return { spin: R.spin0 + s * Math.PI * 6, c: [0, R.cy - R.hover * a + 0.04 * Math.abs(_orSin(u, 3)), 0], coil: 1 + 0.03 * a,
+                jaw: -0.22, wl: -0.4 * a, wf: -0.6 * a };
+        }],
+        /* Constrict (1.4 s, the squeeze at 0.6): it lays flat, whirls overhead like a thrown hoop, drops out ahead and draws tight */
+        orCoil: [1.4, function (u, R) {
+            var up = _orS(u, 0.0, 0.22) * (1 - _orS(u, 0.8, 0.98)), thr = _orS(u, 0.3, 0.46) * (1 - _orS(u, 0.74, 0.94)), sq = _orB(u, 0.44, 0.6, 0.78);
+            return { tilt: 1.5 * up, turn: _orS(u, 0.04, 0.5) * Math.PI * 4 + _orS(u, 0.5, 0.96) * Math.PI * 2, spin: R.spin0,
+                c: [0, R.cy + 0.9 * up * (1 - thr) - 0.5 * thr, 2.4 * thr], coil: 1 + 0.38 * sq, wy: function (k) { return 0.03 * sq; },
+                jaw: -0.2, wl: 0.3 * up, wf: -0.2 };
+        }],
+        /* Eat the Tail (1.4 s, the gulp at 0.5): three bites and it swallows a length of itself: the ring pulls in tight, then lets out */
+        orDevour: [1.4, function (u, R) {
+            var g = _orS(u, 0.1, 0.52) * (1 - _orS(u, 0.74, 0.97)), ch = _orS(u, 0.06, 0.12) * (1 - _orS(u, 0.56, 0.62));
+            var bite = 0.5 + 0.5 * Math.sin(u * Math.PI * 2 * 5.5 - 1.2);
+            return { coil: 1 + 0.42 * g, spin: R.spin0 + 0.9 * g, c: [0, R.cy - 0.2 * g, 0], wy: function (k) { return 0.035 * g; },
+                bx: function (k) { return k > 18 && k < _OR_NT ? 0.03 * ch * bite : 0; },
+                jaw: -0.1 + 0.42 * ch * bite - 0.15 * g * (1 - ch), hb: 0.1 * ch * bite, wl: 0.5 * g + 0.2 * ch * bite, wf: 0.1 };
+        }],
+        /* Eternal Return (1.45 s, the wave at 0.55): it lays flat, rises and spins like a saw; the circle bursts open wide, then shuts */
+        orReturn: [1.45, function (u, R) {
+            var up = _orS(u, 0.0, 0.2) * (1 - _orS(u, 0.82, 0.99)), burst = _orB(u, 0.42, 0.55, 0.8);
+            return { tilt: 1.5708 * up, turn: _orS(u, 0.02, 0.98) * Math.PI * 8, spin: R.spin0, c: [0, R.cy + 0.5 * up, 0],
+                coil: 1 - 0.3 * burst, jaw: -0.1 + 0.7 * burst, wl: 0.4 * up + 0.5 * burst, wf: 0.1,
+                bx: _orWave(u, 0.03 * up, 3, 6) };
+        }]
+    };
+    function _orBuild(root) {
+        var top = root.getObjectByName('ewOrRoot') || root, s0 = root.getObjectByName('ewOrS0');
+        if (!s0 || !root.getObjectByName('ewOrHead')) return null;
+        var ex = top.userData || {}, R = { n: {}, ring: [], seg: (ex.seg || []).slice(), spin0: 0, cy: 1.6, hover: 0.33 }, k;
+        var names = ['ewOrHead', 'ewOrJaw', 'ewOrWingL', 'ewOrWingR'];
+        for (k = _OR_NT - 1; k >= 0; k--) names.unshift('ewOrS' + k);
+        names.forEach(function (n) {
+            var o = root.getObjectByName(n); if (!o) return;
+            R.n[n] = { p: o.position.clone(), q: o.quaternion.clone(), s: o.scale.clone() };
+        });
+        /* the ring is read off the rest pose itself (an optimized copy may drop the tool's extras): a bone's turn about X, the
+           next bone's offset = its length, the middle = the joints' centre */
+        R.cum = [];
+        var bones = [];
+        for (k = 0; k <= _OR_NT; k++) bones[k] = root.getObjectByName(k === _OR_NT ? 'ewOrHead' : 'ewOrS' + k);
+        for (k = 0; k <= _OR_NT; k++) {
+            var b = bones[k], ang = b ? 2 * Math.atan2(b.quaternion.x, b.quaternion.w) : 0;
+            R.ring[k] = k ? ang : 0; if (!k) R.spin0 = ang;
+            R.seg[k] = k < _OR_NT ? (bones[k + 1] ? bones[k + 1].position.z : 0.27) : (R.seg[k] || 0.95);
+            R.cum[k] = (k ? R.cum[k - 1] : 0) + R.ring[k];
+        }
+        { var az = 0, ay = 0, pz = 0, py = 0, a = 0;
+          for (k = 0; k <= _OR_NT; k++) { a += R.ring[k]; az += pz; ay += py; pz += Math.cos(a) * R.seg[k]; py -= Math.sin(a) * R.seg[k]; }
+          az /= _OR_NT + 1; ay /= _OR_NT + 1;
+          R.cy = s0.position.y + (ay * Math.cos(R.spin0) - az * Math.sin(R.spin0)); }
+        /* the loader's measure is the ring at rest plus the hover under it (the wings do not count: they made it wider than tall) */
+        var rad = ex.radius || 1.2;
+        root._ew_fitBox = new THREE.Box3(new THREE.Vector3(-0.6, 0, -rad - 0.2), new THREE.Vector3(0.6, R.cy + rad + 0.2, rad + 0.2));
+        root.traverse(function (m) { if (m.isSkinnedMesh) m.frustumCulled = false; });   // the bones carry it far outside the straight bind box
+        var clips = {};
+        Object.keys(_OR_POSES).forEach(function (slot) { var p = _OR_POSES[slot]; clips[slot] = _abClip(slot, p[0], function (u) { return _orPose(p[1](u, R) || {}, R); }, R); });
+        clips.run = clips.walk; clips.attack = clips.castMelee;
+        clips.castMagic = clips.cast; clips.castRanged = clips.cast; clips.castHeal = clips.castSupport;
+        clips.castAOE = clips.orReturn; clips.castUltimate = clips.orReturn;
+        return clips;
+    }
     /* 🕷 THE VOIDWEAVER (2026-11-28, thread "Remake the voidweaver with moving parts"; mondo: "the deep sea fish and voidweaver would
        benefit from individually animated parts too ... new meshy models and pieces for them and custom animations for their
        spells/abilities"). ONE file (Assets/characters/races/voidweaver/male/voidweaver_v2.glb, put together from five Meshy parts
@@ -24560,6 +24734,8 @@ const ThreeRenderer = (function () {
         snowman: function (root) { return _snBuild(root); },
         /* 🐟 THE DEEP SEA FISH IN PIECES (above, _dfBuild): the jaw, the lure and its jellyfish, the fans, the eel tail */
         deepFish: function (root) { return _dfBuild(root); },
+        /* 🐍 THE OUROBOROS (above, _orBuild): one chain of bones tail to head, the ring, the jaw, the wings */
+        ouroboros: function (root) { return _orBuild(root); },
         /* 🕷 THE VOIDWEAVER (above, _vwBuild): head-chest, abdomen, fangs, feelers and eight legs of three joints that reach for the floor */
         voidweaver: function (root) { return _vwBuild(root); },
         /* 🚪 THE GOD OF DOORS (above, _jnBuild): archway legs, the door body and its leaves, two key arms, two heads, the halo, the ring of tiny doors */

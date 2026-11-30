@@ -26,7 +26,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
 | Meshy AI | no | 1390 |
-| Meshy AI, reworked by Claude | no | 33 |
+| Meshy AI, reworked by Claude | no | 34 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 109 |
 | Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 21 |
@@ -216,6 +216,7 @@ Every race in the game. "creator look also baked" = a character-creator build of
 | octopus girl (female) | `Assets/characters/races/octopus_girl/female/Meshy_AI_octopus_girl_v3_writhe.glb` | Meshy AI | Meshy AI (mondo) |
 | orb of light (female) | `Assets/characters/races/orboflight/female/Meshy_AI_hot_girl_sentient_li_biped_Character_output.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | origami girl (female) | `Assets/characters/races/origami_girl/female/Meshy_AI_origami_girl_Running.glb` | Meshy AI | Meshy AI rigged character (mondo) |
+| ouroboros | `Assets/characters/races/ouroboros/male/ouroboros.glb` | Meshy AI, reworked by Claude | Meshy AI from mondo's pick of the 11-29 concepts (the day and night dragon, modelled STRAIGHT at his ask); the repo tool bake-ouroboros.py shortens the trunk, hangs it on one chain of 25 bones tail to head plus a jaw and two wing bones, and writes the rest pose as the ring. No Blender, the texture untouched (three-renderer.js THE OUROBOROS) |
 | overlord | `Assets/characters/races/overlord/Meshy_AI_underworld_overlord__biped_Character_output.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | pharaoh | `Assets/characters/races/pharaoh/male/Meshy_AI_pharaoh_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API from the approved 11-19 concepts (the Pharaoh M + Cleopatra F v3, the Deep Sea Diver F; concepts + models in project files new-char-concepts-20261119/) |
 | pharaoh (female) | `Assets/characters/races/pharaoh/female/Meshy_AI_pharaoh_f_v3_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API from the approved 11-19 concepts (the Pharaoh M + Cleopatra F v3, the Deep Sea Diver F; concepts + models in project files new-char-concepts-20261119/) |
