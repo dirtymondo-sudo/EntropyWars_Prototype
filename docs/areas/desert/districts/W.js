@@ -464,6 +464,17 @@ exports.furnish = ctx => { bind(ctx);
     inn(STABLES, 'west_stool', -6.5, 6.5, { face: 15 }); top(STABLES, 'west_meat_can', -6.55, 6.45, 0.56); top(STABLES, 'west_beer_bottle', -6.35, 6.6, 0.56);
     /* THE CHURCH: a plant either side of the cross */
     inn(CHURCH, 'west_potted_fern', -1.7, -CHURCH.fd / 2 + 0.95, { y: 0.3 }); inn(CHURCH, 'west_potted_fern', 1.7, -CHURCH.fd / 2 + 0.95, { y: 0.3 });
+
+    /* ════ THE MEDIEVAL HUT PACK, inside (2026-11-30, mondo: "Go ahead and add these to those other places you said"; the pack is Came A Lot's, data.js
+       HQ_CATALOGUE_ALL `mh_*`, notes models-assets.md "THE MEDIEVAL HUT PACK"). Its frontier pieces only: the glass-chimney oil lamp on a bar, a counter and
+       a desk, its sacks, crate, barrel and wash tub among the town's own. Rows are ADDED (nothing above moves); none stands on a door square or a way. ════ */
+    top(SALOON, 'mh_kerosene_lantern_lit', sx(SALOON, 0) + 0.02, -2.05, 1.1); inn(SALOON, 'mh_barrel', -5.0, 7.75, {}); inn(SALOON, 'mh_sack', -5.9, 6.75, { face: 30 });
+    top(HOTEL, 'mh_kerosene_lantern_lit', sx(HOTEL, 0) + 0.2, sz(HOTEL, 4) + 0.05, 1.1);
+    top(STORE, 'mh_kerosene_lantern_lit', -1.7, sz(STORE, 1) + 0.05, 1.1); inn(STORE, 'mh_sack', 5.05, sz(STORE, 3) + 0.15, { face: 200 }); inn(STORE, 'mh_sack_laying', 3.9, 6.15, { face: 70 }); inn(STORE, 'mh_crate', 0.0, 6.05, { face: 10 }); inn(STORE, 'mh_pottery', 0.0, 6.05, { y: 0.65 });
+    for (let i = 0; i < 3; i++) inn(JAIL, 'mh_pottery', sx(JAIL, i) - 1.2, sz(JAIL, 0) - 1.2, {});                                   // a water jug in every cell
+    top(SMITH, 'mh_kerosene_lantern_lit', sx(SMITH, 2) + 0.05, -1.2, 1.1); inn(SMITH, 'mh_sack', -4.4, -2.2, { face: 60 }); inn(SMITH, 'mh_tub_water', -2.2, sz(SMITH, 1) + 1.1, {});
+    inn(STABLES, 'mh_tub_water', -7.4, sz(STABLES, 3) + 0.9, {}); inn(STABLES, 'mh_sack_laying', 6.6, sz(STABLES, 2) - 0.15, { face: 100 }); inn(STABLES, 'mh_crate', 6.45, 7.55, { face: 15 }); inn(STABLES, 'mh_kerosene_lantern', -6.0, 7.2, {});
+    top(ASSAY, 'mh_kerosene_lantern_lit', 0.3, sz(ASSAY, 1) + 0.05, 1.1); top(WIRE, 'mh_kerosene_lantern_lit', -0.6, sz(WIRE, 1) + 0.05, 1.1);
 };
 
 exports.ground = ctx => { bind(ctx);
@@ -492,8 +503,12 @@ exports.ground = ctx => { bind(ctx);
         for (const s of [-1, 1]) a.box(s * 0.45, 0.06, 7.2, 0.08, 0.1, 15.6, RIB, 0x4a4440); a.box(0, 0, -0.4, 1.5, 0.07, 0.2, WD2, 0x4a3626, { n: 24, step: [0, 0, 0.66] });
         feat({ k: 'arch', id: 'des:w:mine', x: gx(90), z: gx(5), rot: 0, parts: a.P }); }
     P('wooden_barrel', 92, 6, {}); P('psx_wooden_crate_2', 93, 6, {}); dec('railway_lantern', 88, 6); dec('psx_wooden_crate_3', 91, 9); dec('hw_shovel', 88, 8);
-    /* THE CANYON (P11-04): its other end is Giza's now, a long way off, so this end is a box canyon: the slot stops at a rock wall */
-    feat({ k: 'plateau', x: gx(91), z: gx(46.5), w: 4 * C, d: 3 * C, h: 8.75, edge: 0.5 });
+    /* THE CANYON (P11-04) IS A PASS (2026-11-30, mondo: "this corner that has a bunch of weird raised terrain that makes no sense and the road sign to
+       area 51 is buried and clipping inside of it"): since One World the road south to Area 51 leaves the room through this slot, and the first
+       build's rock wall across its south end (a box canyon, from when its far end was Giza's) still stood ON that road, 8.75 m of rock with the
+       gate's sign sunk in the shelf beside it. The wall is gone: the canyon road runs through the rock to the room's line and on (bake-desert.js:
+       the seam's sign stands at the canyon's north mouth). The outlaw's camp that lay on the road is beside the north mouth (below). */
+    feat({ k: 'plateau', x: gx(89), z: gx(37.5), w: 2 * C, d: 3 * C, h: 5.25, edge: 0.5 });   // (the west wall's front is one straight face at the mouth: the plan's stair there read as a loose fin of rock beside the road)
     /* MAIN STREET: the well where the showdown happens, the horse pond on the open lot south of it */
     P('ancient_well', 66, 24, {}); dec('wooden_bucket', 67, 24); P('signpost', 59, 22, { face: 90 });
     feat({ k: 'pool', x: gx(65), z: gx(30), r: 3.2, rz: 3.2, y: -0.2, depth: 0.8, key: 'water', bank: 0.8 });
@@ -528,6 +543,7 @@ exports.ground = ctx => { bind(ctx);
     Pm('money_sacks', gx(86.5), gx(38.6), {}); Pm('psx_wooden_crate_2', gx(85.4), gx(38.4), { face: 20 }); Pm('saddle', gx(85.5), gx(39.6), { face: 110 }); Pm('wanted_poster', gx(86.3), gx(38.25), { face: 200 });
     Pm('cattle_skull', gx(82.5), gx(41.5), { face: 40 }); Pm('hawk', gx(80.5), gx(42.4), { face: 300 }); Pm('firewood_stack', gx(85.6), gx(40.5), {});
     westPack();
+    desertPack(ctx);
     native('sheriff', 52, 25, 0); native('cowboy', 64, 22, 180, sayOf(O_LINE, 'cowboy')); native('cowboy', 60, 24, 90); native('skeleton', 54, 2, 180);
 };
 
@@ -564,7 +580,11 @@ function dress() {
     { const a = sheet(), T = 0x7a5a40; for (const s of [-1, 1]) { a.box(s * 4.0, 0, 0, 0.36, 5.2, 0.36, WD2, T); a.box(s * 3.3, 4.2, 0, 1.4, 0.2, 0.2, WD2, T); } a.box(0, 4.8, 0, 9.2, 0.34, 0.34, WD2, T);
         feat({ k: 'arch', id: 'des:w:gate', x: gx(54), z: gc(35), rot: 0, parts: a.P }); Pm('cattle_skull', gx(54), gc(35) + 0.2, { y: 4.3, face: 180, span: 1.1 });
         feat({ k: 'rail', x0: gc(49), z0: gc(35), x1: gx(54) - 4.0, z1: gc(35), model: 'ranch' }); feat({ k: 'rail', x0: gx(54) + 4.0, z0: gc(35), x1: gc(59), z1: gc(35), model: 'ranch' }); }
-    P('signpost', 51, 40, { face: 90 }); dec('psxg_rock_1', 50, 38); dec('psxg_dead_bush_1', 57, 39); dec('cattle_skull', 56, 43); dec('psxg_rock_3', 49, 44); P('dead_snag', 58, 45, {}); dec('psxg_dead_bush_2', 51, 46); dec(crate, 55, 37);
+    /* NO ROAD TO NOWHERE (2026-11-30, mondo: "if the roads dont lead to any zone then there shouldt even be a road out there"): the trail came in
+       from the old Highway to the south, and a branch ran to the west line. Since One World no room stands past either line, so the trail ends at
+       this gate (the range beyond it is open sand) and the branch and its crossroads signpost are gone. */
+    for (let j = 37; j <= 47; j++) { setPaint(53, j, 'sand'); setPaint(54, j, 'sand'); } for (let i = 48; i <= 52; i++) { setPaint(i, 41, 'sand'); setPaint(i, 42, 'sand'); }
+    dec('psxg_rock_1', 50, 38); dec('psxg_dead_bush_1', 57, 39); dec('cattle_skull', 56, 43); dec('psxg_rock_3', 49, 44); P('dead_snag', 58, 45, {}); dec('psxg_dead_bush_2', 51, 46); dec(crate, 55, 37);
     /* THE WAGON CAMP (P09-04): logs to sit on round the fire, the pot, the horse line */
     P('fallen_log', 66, 42, { face: 0 }); P('fallen_log', 68, 44, { face: 90 }); dec(keg, 63, 42); dec(crate, 70, 46); dec(sack, 62, 44); dec('wooden_bucket', 65, 46); lamp(gc(64), gc(43), 0.02);
     P('hitching_rail', 62, 46, { face: 0 }); Pm('horse', gc(62), gc(46) + 1.7, { face: 0 }); Pm('horse_brown', gc(62) + 1.5, gc(46) - 1.7, { face: 180 }); dec('psxg_dead_bush_1', 61, 38); dec('psxg_rock_2', 70, 40);
@@ -573,8 +593,10 @@ function dress() {
     feat({ k: 'rail', x0: gc(73), z0: gc(36), x1: gc(77), z1: gc(36), model: 'ranch' }); feat({ k: 'rail', x0: gc(79), z0: gc(36), x1: gc(82), z1: gc(36), model: 'ranch' });
     [[73, 39], [77, 43], [78, 46], [83, 39], [74, 46], [79, 37]].forEach((q, i) => dec(i % 2 ? 'psxg_dead_bush_1' : 'psxg_dead_bush_2', q[0], q[1])); dec('psxg_rock_1', 76, 40); dec('psxg_rock_4', 79, 42); dec('psxg_rock_2', 74, 43);
     /* THE CANYON (P11-04): the box canyon is somebody's hideout */
-    P('skull_pile', 89, 36, {}); P('campfire', 90, 43, { noLight: true }); Pm('cot', gc(91) + 0.5, gc(44) + 0.6, { face: 90 }); Pm('money_sacks', gc(91) + 0.6, gc(42), {}); Pm(crate, gc(90) - 0.6, gc(44) + 1.0, { face: 15 }); Pm('spell_dynamite', gc(90) - 0.6, gc(44) + 1.0, { y: 1.08, h: 0.5 });
-    Pm(keg, gc(91) + 0.8, gc(40), {}); Pm('shotgun', gc(91) + 0.9, gc(43), { y: 0.5 }); Pm('horse_black', gc(91) + 0.3, gc(39), { face: 0 }); lamp(gc(90) - 1.2, gc(42), 0.02); dec('psx_glass_bottle_1', 90, 44); dec('skull', 90, 39);
+    /* (2026-11-30: the camp stood ON the canyon road, which is the road to Area 51 now; it is on the sand east of the canyon's north mouth, three
+       squares east and nine north of where it was, nothing dropped) */
+    P('skull_pile', 89, 35, {}); P('campfire', 93, 34, { noLight: true }); Pm('cot', gc(94) + 0.5, gc(35) + 0.6, { face: 90 }); Pm('money_sacks', gc(94) + 0.6, gc(33), {}); Pm(crate, gc(93) - 0.6, gc(35) + 1.0, { face: 15 }); Pm('spell_dynamite', gc(93) - 0.6, gc(35) + 1.0, { y: 1.08, h: 0.5 });
+    Pm(keg, gc(94) + 0.8, gc(31), {}); Pm('shotgun', gc(94) + 0.9, gc(34), { y: 0.5 }); Pm('horse_black', gc(94) + 0.3, gc(30), { face: 0 }); lamp(gc(93) - 1.2, gc(33), 0.02); dec('psx_glass_bottle_1', 93, 35); dec('skull', 93, 30);
     /* THE MODEL LIST PASS (2026-11-16, mondo: "look at the model list right now to see what else they could add"): pieces MODEL_LIST.md has
        that the first passes missed. Halloween pack: coffins, lids, a body, headstones, a hand out of a grave. Animals: dog, cat, wolf
        (the range's coyotes), eagle, rabbit, sheep, bats at the mine. Bones (femur, ulna), cobwebs, a cauldron on the camp's fire. */
@@ -629,10 +651,57 @@ function westPack() {
     Pm('west_stew_pot', gc(66) - 1.0, gc(44) - 0.7, { face: 30 }); Pm('west_soup_bowl', gc(66) + 0.4, gc(42) + 0.95, { face: 40 }); Pm('west_soup_bowl', gc(68) - 1.0, gc(44) - 0.4, { face: 200 }); Pm('west_dish_beans', gc(65) + 0.5, gc(43) + 1.0, {});
     Pm('west_beer_bottle', gc(66) + 0.9, gc(42) + 0.9, {}); Pm('west_beer_bottle', gc(68) - 0.95, gc(44) + 0.6, {}); Pm('west_meat_can', gc(70) - 0.9, gc(46) - 0.5, {}); Pm('west_meat_can', gc(70) - 1.1, gc(46) - 0.3, {}); Pm('west_strawberry_can', gc(65) - 0.6, gc(44) + 0.9, {});
     /* THE CANYON'S HIDEOUT: a stool for a table, the outlaw's tonic and smokes, empty tins by the fire */
-    side(gc(89) + 0.9, gc(43) + 0.4, 'west_tonic_green', 'west_cigarettes_open'); Pm('west_meat_can', gc(90) + 0.9, gc(43) - 0.8, {}); Pm('west_meat_can', gc(90) + 1.15, gc(43) - 0.6, {}); Pm('west_dish_beans', gc(90) - 0.2, gc(43) + 1.0, {}); Pm('west_beer_bottle', gc(91) - 0.2, gc(44) - 0.4, {});
+    side(gc(92) + 0.9, gc(34) + 0.4, 'west_tonic_green', 'west_cigarettes_open'); Pm('west_meat_can', gc(93) + 0.9, gc(34) - 0.8, {}); Pm('west_meat_can', gc(93) + 1.15, gc(34) - 0.6, {}); Pm('west_dish_beans', gc(93) - 0.2, gc(34) + 1.0, {}); Pm('west_beer_bottle', gc(94) - 0.2, gc(35) - 0.4, {});   // (moved with the camp, 11-30)
     /* THE MINE: the prospector's dinner at his tent, THE OUTLOOK's last bottle */
     Pm('west_stool', gc(93) - 1.1, gc(11) + 1.6, {}); Pm('west_dish_beans', gc(93) - 1.1, gc(11) + 1.6, { y: 0.56 }); Pm('west_meat_can', gc(93) - 0.5, gc(11) + 1.9, {}); Pm('west_beer_bottle', gc(92) + 0.4, gc(11) + 1.3, {});
     Pm('west_beer_bottle', gx(86.2), gx(39.3), {}); Pm('west_cigarettes', gx(85.9), gx(39.0), { face: 70 });
+    /* THE MEDIEVAL HUT PACK, outside (2026-11-30, mondo's word): freight on the store's porch, a trough in the Corral, an oil lamp at each camp, ore sacks at the mine */
+    Pm('mh_crate', gc(76) + 1.0, S, { face: 12 }); Pm('mh_sack', gc(73) - 0.2, S + 0.05, { face: 40 }); Pm('mh_barrel', gc(77) + 0.6, S + 0.05, {});
+    Pm('mh_tub_water', gc(87) + 0.9, gc(33) + 0.6, {}); Pm('mh_kerosene_lantern_lit', gc(65) - 0.4, gc(45) + 0.9, {}); Pm('mh_kerosene_lantern_lit', gc(93) + 0.6, gc(11) + 0.9, {}); Pm('mh_kerosene_lantern', gc(89) + 0.2, gc(43) - 0.6, {});
+    Pm('mh_sack', gc(92) - 0.7, gc(6) + 1.2, { face: 20 }); Pm('mh_sack_laying', gc(92) + 0.2, gc(6) + 1.5, { face: 110 });
+}
+
+/* THE DESERT PACK PASS (2026-11-30, mondo's upload "psx-style-western-desert-pack.zip": "more cactus and rocks and stuff just for variation, please
+   use these too"; data.js wdes_*, bake-desert-pack.py). The open sand round the town had one kind of cactus (the room's saguaros) and the grey
+   standing stones of the room-wide scatter. This pass stands the pack's pieces on the district's EMPTY sand in small groups, as they grow: an
+   outcrop (a big layered stone, a boulder and a small rock against it, a tuft at its foot), a cactus stand (a tall saguaro, an organ pipe
+   clump, dry brush), a prickly pear patch, loose tufts, a bison skull in the brush; the pack's huge table rock once, as a low mesa on the widest
+   empty ground; boulders at the canyon's north mouth and tufts along its walls. Where: a square counts as empty when the plan has open sand on
+   it, no road or building within a square, nothing of the earlier passes on it, and it is
+   off the gulch, the hill and the roads to the gates. A blocker stands on a square's middle, brush lies free. Its own dice (nothing an earlier
+   pass placed moves; the tool's saguaros, thrown after the districts, stand clear of these). */
+function desertPack(ctx) {
+    let s = 20261130; const rn = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }, pick = a => a[Math.floor(rn() * a.length)];
+    const HALF = 168, sq = v => Math.floor((v + HALF) / C + 1e-6), X0 = 48, X1 = 96, Y0 = 0, Y1 = 48, K = (x, y) => x + ',' + y, taken = new Set();
+    const mark = (x, y, r) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) taken.add(K(x + i, y + j)); };
+    props.forEach(p => { if (sq(p.x) >= X0 - 1) mark(sq(p.x), sq(p.z), 0); }); npc.forEach(n => mark(sq(n.x), sq(n.z), 1));
+    for (let y = Y0; y < Y1; y++) for (let x = X0; x < X1; x++) if (ctx.cell[y][x] !== '.') mark(x, y, /[dpB]/.test(ctx.cell[y][x]) ? 1 : 0);   // (a road and a building keep a square clear round them)
+    /* the rows of this file that are not in the plan's letters: the hill, the gulch and its ramps, the ridge trail, the pens, the lone rock, the pond, the corral's inside, the camp by the canyon */
+    [[49, 0, 57, 7], [56, 37, 80, 42], [75, 43, 85, 47], [83, 37, 87, 41], [63, 28, 67, 32], [48, 34, 60, 36], [72, 35, 83, 37], [84, 28, 88, 34], [92, 29, 95, 37]].forEach(q => { for (let y = q[1]; y <= q[3]; y++) for (let x = q[0]; x <= q[2]; x++) taken.add(K(x, y)); });
+    /* the roads to the gates (room lanes 32-33, 10-11, 42-43 = home x 80-81, 58-59, 90-91) and their flares: nothing within a square of them */
+    for (let y = Y0; y < Y1; y++) for (const x of [57, 58, 59, 60, 78, 79, 80, 81, 82, 83, 89, 90, 91, 92]) if (y < 8 || x >= 89) taken.add(K(x, y));
+    const free = (x, y, r) => { for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) { const a = x + i, b = y + j; if (a < X0 + 1 || a >= X1 - 1 || b < Y0 + 1 || b >= Y1 - 1 || taken.has(K(a, b))) return false; } return true; };
+    const B = (key, x, y, h, o) => { if (taken.has(K(x, y)) || x <= X0 || x >= X1 - 1 || y <= Y0 || y >= Y1 - 1) return; P('wdes_' + key, x, y, Object.assign({ face: Math.round(rn() * 360), h: r2(h) }, o || {})); mark(x, y, 0); count.wdes = (count.wdes || 0) + 1; };                       // a blocker, on its square
+    const L = (key, x, y, h, o) => { Pm('wdes_' + key, gc(x) + (rn() - 0.5) * 2.4, gc(y) + (rn() - 0.5) * 2.4, Object.assign({ face: Math.round(rn() * 360), h: r2(h) }, o || {})); count.wdes = (count.wdes || 0) + 1; };   // brush, free
+    const tuft = () => pick(['bush_2', 'bush_3', 'bush_4', 'bush_3', 'bush_1']), RED = () => rn() < 0.4 ? '_red' : '';
+    const find = r => { for (let t = 0; t < 4000; t++) { const x = X0 + 1 + Math.floor(rn() * (X1 - X0 - 2)), y = Y0 + 1 + Math.floor(rn() * (Y1 - Y0 - 2)); if (free(x, y, r)) return [x, y]; } return null; };
+    if (process.env.EW_WDES_MAP) { for (let y = Y0; y < Y1; y++) { let r = ''; for (let x = X0; x < X1; x++) r += taken.has(K(x, y)) ? '#' : free(x, y, 2) ? 'O' : '.'; console.log('WDES ' + String(y).padStart(2) + ' ' + r); } }
+    /* THE TABLE ROCK: the first wide empty ground (5 x 5 squares) south of the Ranch Road's gate, once, 3.2 m high (13 x 12.3 m) */
+    { let best = null; for (let y = Y0 + 9; y < Y1 - 4 && !best; y++) for (let x = X0 + 3; x < X1 - 4; x++) if (free(x, y, 2)) { best = [x, y]; break; }
+      if (best) { Pm('wdes_canyon_rock', gc(best[0]), gc(best[1]), { face: 90, h: 3.2 }); mark(best[0], best[1], 3); count.wdes = (count.wdes || 0) + 1;
+          L(tuft(), best[0] - 2, best[1] + 2, 0.9); L('bush_1', best[0] + 2, best[1] + 2, 0.7); L('bush_3', best[0] + 2, best[1] - 2, 0.8); } }
+    const groups = { outcrop(x, y) { const r = RED(); B('rock_2' + r, x, y, 2.6 + rn() * 1.8); B('rock_1' + r, x + pick([-1, 1]), y, 1.1 + rn() * 0.7); B('rock_3' + r, x, y + pick([-1, 1]), 0.7 + rn() * 0.6); L(tuft(), x + 1, y + 1, 0.8 + rn() * 0.3); L(tuft(), x - 1, y - 1, 0.7 + rn() * 0.3); },
+        stand(x, y) { B('cactus_1', x, y, 3.6 + rn() * 2.2); B('cactus_2', x + pick([-1, 1]), y + pick([-1, 1]), 1.6 + rn() * 0.9); if (rn() < 0.5) B('cactus_1', x, y + pick([-1, 1]), 2.6 + rn() * 1.4); L('bush_1', x + 1, y, 0.7); L(tuft(), x - 1, y, 0.85); },
+        pears(x, y) { B('opuntia', x, y, 1.1 + rn() * 0.5); B('opuntia', x + pick([-1, 1]), y, 0.9 + rn() * 0.5); B('rock_3' + RED(), x, y + pick([-1, 1]), 0.6 + rn() * 0.4); L(tuft(), x + 1, y + 1, 0.8); },
+        brush(x, y) { for (let i = 0; i < 4; i++) L(tuft(), x + Math.round((rn() - 0.5) * 2), y + Math.round((rn() - 0.5) * 2), 0.65 + rn() * 0.45); if (rn() < 0.6) L('bison_skull', x, y, 0.5); },
+        boulders(x, y) { const r = RED(); B('rock_1' + r, x, y, 1.4 + rn() * 1.2); B('rock_3' + r, x + pick([-1, 1]), y + pick([-1, 1]), 0.7 + rn() * 0.5); B('cactus_2', x + pick([-1, 1]), y, 1.5 + rn() * 0.7, {}); L('bush_1', x, y + 1, 0.7); } };
+    for (const g of ['outcrop', 'stand', 'pears', 'brush', 'boulders', 'outcrop', 'stand', 'brush', 'pears', 'stand', 'boulders', 'outcrop', 'brush', 'stand', 'pears', 'boulders', 'brush', 'outcrop', 'stand', 'brush']) {
+        const q = find(1); if (!q) break; groups[g](q[0], q[1]); mark(q[0], q[1], 2); }
+    /* THE CANYON'S NORTH MOUTH: fallen boulders at the foot of the rock either side of the road (never on it), tufts along the walls inside */
+    Pm('wdes_rock_2', gc(87), gc(36) + 0.6, { face: 40, h: 3.4 }); Pm('wdes_rock_1', gc(86) - 0.8, gc(37), { face: 200, h: 1.6 }); Pm('wdes_rock_2_red', gc(95) - 0.4, gc(37) - 0.3, { face: 130, h: 3.0 }); Pm('wdes_rock_3', gc(94) - 0.6, gc(36) + 0.9, { face: 70, h: 1.0 });
+    Pm('wdes_cactus_2', gc(88), gc(35) - 0.4, { face: 20, h: 1.9 }); Pm('wdes_bush_3', gc(89) + 0.9, gc(37) + 1.2, { face: 10, h: 0.8 }); Pm('wdes_bison_skull', gc(92) + 1.2, gc(36) - 0.2, { face: 210, h: 0.5 });
+    for (const q of [[90, 39, -1], [91, 41, 1], [90, 43, -1], [91, 45, 1], [90, 46, -1]]) Pm('wdes_' + (q[1] % 2 ? 'bush_3' : 'bush_1'), gc(q[0]) + q[2] * 1.45, gc(q[1]) + q[2] * 0.6, { face: q[1] * 37 % 360, h: 0.6 });
+    count.wdes = (count.wdes || 0) + 12;
 }
 
 /* THE MESHY PIECES (mondo 11-15 19:01 "okay go ahead": the packs have no cactus, covered wagon, water tower or hitching rail) */

@@ -280,7 +280,11 @@ module.exports = {
               box(0.6, 1.9, -d / 2 + 0.34, 1.3, 0.05, 0.3, WD2, DARK), box(4.6, 1.9, -d / 2 + 0.34, 0.6, 0.05, 0.3, WD2, DARK),                                   // two wall shelves on the back wall
           ];
           features.push({ k: 'arch', id: 'woods:ranger:arch', x: cx, z: cz, rot: 180, parts });
-          const P = (key, rx, rz, o) => props.push(Object.assign({ key }, at(rx, rz), o || {}));
+          /* THE LIFT (2026-11-30, the pack pass, seen in the probe): since plan 3 the station stands 5.4 m up, so a `y` of 1 m or more read as a height from the
+             ROOM's floor (three-renderer.js THE TIER HEIGHT) and fell to the boards (the counter's candles), and the back wall's pieces stood on the wall's top
+             (the rifle rack, the shelf, the cans, the clock at 9.3 m). A piece's `y` here is its lift over the ground under the station: `liftY`, which stands on
+             the terrain there whatever the walls do. */
+          const P = (key, rx, rz, o) => { const q = Object.assign({ key }, at(rx, rz), o || {}); if (typeof q.y === 'number') { q.liftY = q.y; delete q.y; } props.push(q); };
           P('rocking_chair', 3.9, d / 2 + 1.5, { face: 160, y: 0.16 }); P('railway_lantern', 1.6, d / 2 + 2.9, { y: 0.16 }); P('psx_wooden_crate_2', -1.9, d / 2 + 0.7, { y: 0.16 });
           P('metal_trash_can', -6.4, d / 2 + 2.4); P('axe_chopping_block', -7.2, 0.3, { face: 40 }); P('wooden_bucket', -6.3, -0.6);
           P('firewood_stack', -4.2, d / 2 + 0.5, { y: 0.16 }); P('firewood_stack', -4.62, 0.9, { y: 0.16, face: 90 }); P('wood_stove', -3.6, -1.3, { y: 0.22, face: 270 }); P('backpack', -2.6, d / 2 + 2.6, { y: 0.16, face: 150 });
@@ -289,14 +293,23 @@ module.exports = {
           const F = 0.16, T = 1.13;   // the floor boards; the desk's top
           P('psx_table_large_2', 3.0, 2.55, { y: F }); P('psx_chair_mp_1', 3.0, 1.7, { y: F, face: 180 }); P('field_radio', 3.55, 2.75, { y: T }); P('psx_lamp_1_on', 2.35, 2.8, { y: T, noLight: true });
           P('item_walkie_talkie', 3.15, 2.4, { y: T, face: 40 }); P('coffee_mug', 2.6, 2.35, { y: T }); P('psx_book_mp_1', 2.75, 2.7, { y: T, face: 20 }); P('item_binoculars', 3.65, 2.35, { y: T, face: 300 });
-          P('radio_console', 4.5, 2.6, { y: F }); P('psx_shelf_mp_5', 4.72, -2.2, { y: F, face: 90 }); P('psx_bedside_table_1', 4.6, 0.4, { y: F, face: 90 }); P('coffee_maker', 4.6, 0.25, { y: 0.8 }); P('coffee_mug', 4.55, 0.65, { y: 0.8 });
-          P('map_table', 1.7, -0.5, { y: F }); P('psx_book_mp_2', 1.3, -0.4, { y: 0.94, face: 15 }); P('psx_flashlight_1', 2.3, -0.7, { y: 0.94, face: 70 }); P('item_flare_gun', 1.9, -0.2, { y: 0.94, face: 200 }); P('psx_matchbox_1', 1.1, -0.8, { y: 0.94 });
+          P('psx_shelf_mp_5', 4.72, -2.2, { y: F, face: 90 }); P('psx_bedside_table_1', 4.6, 0.4, { y: F, face: 90 }); P('coffee_maker', 4.6, 0.25, { y: 0.8 }); P('coffee_mug', 4.55, 0.65, { y: 0.8 });
+          P('west_table', 1.7, -0.5, { y: F, face: 90 }); P('psx_book_mp_2', 1.3, -0.4, { y: 0.96, face: 15 }); P('psx_flashlight_1', 2.3, -0.7, { y: 0.96, face: 70 }); P('item_flare_gun', 1.9, -0.2, { y: 0.96, face: 200 }); P('psx_matchbox_1', 1.1, -0.8, { y: 0.96 });   // (11-30, mondo "do all": the steel map table -> the western plank table; the radio console dropped, the desk has its field radio)
           P('evidence_board', 0.75, -2.85, { y: F, face: 180 }); P('rifle_rack', -1.0, -2.9, { y: F, face: 180 }); P('psx_wardrobe_mp_1', -4.3, -2.85, { y: F, face: 180 });
           P('psx_bed_1', -3.45, 2.45, { y: F }); P('psx_pillow_mp_1', -4.4, 2.45, { y: 0.75 }); P('footlocker', -1.75, 2.5, { y: F, face: 90 }); P('psx_armchair_1', -1.9, -0.9, { y: F, face: 90 });
           P('psx_carpet_mp_1', -0.3, 0.2, { y: 0.17 }); P('brochure_rack', 1.0, 3.12, { y: 1.1 }); P('psx_clock_1', 2.75, -3.17, { y: 2.45, face: 180 }); P('psx_painting_1', -w / 2 + 0.36, -2.4, { y: 1.9, face: 270 });
           /* (the model pass: the two ceiling lamps are out: they drew above the roof, not under the ceiling; the lit plank ceiling lights the room) */
           P('psx_canned_food_mp_1', 0.3, -3.15, { y: 1.96 }); P('psx_canned_food_mp_2', 0.6, -3.15, { y: 1.96 }); P('retro_radio', 0.95, -3.15, { y: 1.96, face: 180 }); P('psx_glass_bottle_1', 4.6, -3.15, { y: 1.96 });
-          P('psx_supply_crate_1', -0.4, -2.95, { y: F }); P('psx_jerrycan_1', 4.3, -3.0, { y: F }); P('hw_candles', 0.6, 2.9, { y: 1.09 }); }
+          P('psx_supply_crate_1', -0.4, -2.95, { y: F }); P('psx_jerrycan_1', 4.3, -3.0, { y: F }); P('hw_candles', 0.6, 2.9, { y: 1.09 });
+          /* THE PACK PASS (2026-11-30, mondo: "use those and these to dress the woods"): the melee pack's tools (`mel_*`, decor), the western pack's fern, the
+             medieval hut pack's hide. Rot 180: the back wall (row -z) is the room's +z, so a `_lean` tool against it wears face 0; the west end's outside
+             (row +x) is the room's -x: face 90. */
+          P('mel_fire_axe_lean', 2.05, -2.98, { face: 0, y: F });                                                             // the station's fire axe, beside the evidence board
+          P('west_potted_fern', -2.65, -2.9, { y: F });                                                                       // under the back window
+          P('mh_carpet_1_leather', 3.0, 1.0, { y: F + 0.02, span: 1.6, face: 20 });                                           // a hide under the desk chair
+          P('mel_monkey_wrench', 1.35, 2.85, { y: 1.09, face: 80 });                                                          // on the counter by the door
+          P('mel_chainsaw', -6.5, 1.35, { face: 215 }); P('mel_sledgehammer_lean', -5.62, -1.2, { face: 90 }); P('mel_spade_lean', -5.62, -2.0, { face: 95 });   // the side yard: the saw by the block, tools against the end wall
+          P('mh_kerosene_lantern', -3.2, d / 2 + 0.55, { y: 0.16 }); }
         /* ── THE TRAIL SHELTER (P02-03 The Crossroads): a three-sided log lean-to in a pocket of the trees on the trail's south side, open to the trail. Its back and
            its two ends stand on the pocket's own forest edges, so the walls you see are the walls you meet. ── */
         { const cx = gx(26), cz = gc(42), at = frame(cx, cz, 0);
@@ -309,7 +322,9 @@ module.exports = {
               box(0, 0.14, 1.0, 6.4, 0.34, 0.5, WD2, DARK), box(0, 0.48, 1.0, 6.4, 0.06, 0.6, WD2, 0xa89478),                                                        // the bench along the back wall
           ] });
           const P = (key, rx, rz, o) => props.push(Object.assign({ key }, at(rx, rz), o || {}));
-          P('sleeping_bag', -1.6, -0.2, { y: 0.14 }); P('backpack', -2.9, 0.9, { y: 0.14, face: 200 }); P('kettle', 1.5, 0.95, { y: 0.54 }); P('meshy_burlap_sack', 2.3, 0.8, { y: 0.54 }); P('railway_lantern', 0.4, 0.95, { y: 0.54 }); P('psx_canned_food_mp_1', 0.9, 1.0, { y: 0.54 }); }
+          P('sleeping_bag', -1.6, -0.2, { y: 0.14 }); P('backpack', -2.9, 0.9, { y: 0.14, face: 200 }); P('kettle', 1.5, 0.95, { y: 0.54 }); P('meshy_burlap_sack', 2.3, 0.8, { y: 0.54 }); P('railway_lantern', 0.4, 0.95, { y: 0.54 }); P('psx_canned_food_mp_1', 0.9, 1.0, { y: 0.54 });
+          /* THE PACK PASS (2026-11-30): a pan on the bench, a pelt beside the bag, the hatchet against the east end's logs (a `_lean` tool to +x wears face 270) */
+          P('mel_frying_pan', -0.5, 1.0, { y: 0.54, face: 160 }); P('mh_carpet_2_fur', 1.4, -0.3, { y: 0.15, span: 1.5, face: 80 }); P('mel_axe_lean', 3.0, -0.4, { face: 270, y: 0.14 }); }
         /* ── THE HUNTER'S STAND (P00-04 Deep woods, west): a box blind on four legs at the glade's east edge, a ladder up its west side. Dressing, not a climb. ── */
         { const cx = gc(8), cz = gc(53), F = 3.0;
           features.push({ k: 'arch', id: 'woods:stand', x: cx, z: cz, rot: 0, parts: [

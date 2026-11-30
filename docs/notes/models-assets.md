@@ -2689,6 +2689,58 @@ contact sheets).
   (barrels, crates, the chest); the North Pole's workshop and the Ski Lodge's store room; Leylines' Babel houses and Stonehenge's camp (jugs, the
   hide, the pelt); the Sewers' and the plot dungeons' store rooms (crates, barrels, lanterns); the interior kits (`docs/interiors/kits.js`) could
   take an old-world `back` room from these.
+- **THE OTHER PLACES (11-30, mondo: "Go ahead and add these to those other places you said, except the woods bc there is already a thread that just
+  did them")**: built the same day, rows ADDED among each place's own. Nowhere (`docs/areas/desert/districts/W.js`, the end of furnish() + westPack():
+  the oil lamp `mh_kerosene_lantern_lit` on the saloon's bar and five counters, a jug in every cell, sacks / crate / barrel / tub in the store, the
+  smith's, the livery, on the store's porch, at the Corral, the camp and the mine); the Estate's Barn + Farmhouse (`estate/districts/R.js`) and the
+  Haunted House's Cellar (data.js room rows); Katana Island's insides (`docs/areas/katana/insides.js`, by room kind: stores, farm houses, huts,
+  homes, market, inn, kitchen, shop, baths, guard rooms); the Harbour's Quay Shed (`beach/districts/H.js`) and the Flying Dutchman's Hold (data.js
+  room rows: its three cardboard boxes are the pack's crates now); the North Pole's Workshop, Stable and Coal store (`mountains/districts/N.js`).
+  Notes: areas-complexes.md "THE MEDIEVAL HUT PACK, THE OTHER PLACES". Still only ideas: the Ski Lodge's store room, Leylines, the Sewers, the kits.
+
+## THE PSX MELEE PACK (2026-11-30, bake-melee-pack.py; mondo's upload for the Woods)
+mondo 11-30: "this one is kinda just some random tools and weapons, but both the western thread and the medieval thread said they had some stuff that
+could be used in the woods cabins and other similar places, so go ahead and use those and these to dress the woods". The archive (`PSX-Melee-Pack.rar`,
+R2 `dirtymondo/inbox/`, 1.7 MB, sha256 2001bc85; RAR 5: `unar` fails on one file, `bsdtar -xf` reads it whole) is 24 folders, each one `.obj` + `.fbx`
+and its pictures: a clean one, a `_bloody` one, and a second colour for three (crowbar red / blue, broken bottle brown / green, bat plain / BARBED).
+No maker or licence file in it. Home: project files `asset-packs/psx-melee/` (the rar, unpacked, the GLBs, a contact sheet).
+- **THE BAKE** `python3 -I bake-melee-pack.py <unpacked dir> <out dir>` (plain Python, no Blender): reads each `.obj`, writes one GLB a look with the
+  pack's mesh, UVs and PNG bytes UNCHANGED; only a turn, a move and one even scale to REAL METRES (the pack's units are not metres: a hammer was 1.6
+  long; the table of lengths is the tool's TOOLS list), NEAREST filter, no metal, rough 1, opaque (no picture has see-through pixels).
+- **THE LOOKS** (64 GLBs, R2 `Assets/world/packs/psx_melee/`): `mel_<name>` LIES on its side (long side along X, flattest side down, middle on the
+  origin; the chainsaw stands on its foot, the frying pan on its bottom); `mel_<name>_bloody` = the pack's bloody picture (horror spots only, none
+  placed yet); `mel_<name>_lean` (axe, baseball bat (+ barbed), crowbar (+ blue), fire axe, pitchfork, rusty pipe, sledgehammer, spade) STANDS on its
+  heavy end (head / blade / hook down) with the top leaning 14 degrees to its -Z, the row's x, z = the foot. Names: axe (a hatchet), baseball_bat,
+  baseball_bat_barbed, bonesaw, broken_bottle, broken_bottle_green, chainsaw, chair_leg, combat_knife, crowbar, crowbar_blue, fire_axe, fork,
+  frying_pan, glass_shard, hammer, ice_pick (a climbing ice axe), kitchen_knife, machete, meat_cleaver, metal_wrench, monkey_wrench, pitchfork,
+  rusty_pipe, sickle, sledgehammer, spade. 2 to 55 KB each; `find-unoptimized.js --fix` KEPT all 64 (OPTIMIZE_KEPT.json).
+- **THE CATALOGUE** data.js `HQ_CATALOGUE_ALL`, the block at the top, group `PSX Melee pack` (the editor's MODELS tab): `h` is the baked height, so
+  a row stands at its real size; no blockers.
+- **HOW THEY STAND** (the face rule, worked out from `mh_bed` and `west_deer_head` and seen in the probe): a prop's model turns by (180 - face) degrees
+  about Y, so a `_lean` tool tips toward (-sin face, cos face) in the room's x, z: a wall at the room's +x = face 270, -x = 90, +z = 0, -z = 180;
+  a wall piece's nose (+Z) points to (sin face, -cos face). In a district file's turned row frame, work out the wall's ROOM side first.
+- **THE RULE:** decor only. mondo: no weapons in unit outfits; these lie on tables, benches and floors and lean on walls.
+- **WHERE THEY ARE USED** (11-30): the Woods (areas-complexes.md "THE WOODS, THE PACK PASS"). Ideas, not built: the Ranch and the Estate's barn
+  (pitchfork, sickle, spade), the Haunted House and Dead Man's Cave (the `_bloody` looks), Disaster City's hardware and pawn shops, the Sewers'
+  camps (rusty pipe, crowbar), the diner kitchens (pan, cleaver, knives), the Ski Lodge's store room (ice pick, shovel).
+
+## THE PSX WESTERN DESERT PACK (2026-11-30, bake-desert-pack.py; mondo's upload)
+mondo 11-30: "got this desert pack with more cactus and rocks and stuff just for variation, please use these too". NiKo Gillsky's PSX Western
+Desert Pack (itch.io, $2.99; the sister of the interior pack below; no licence file in the zip). The zip, unzipped, the GLBs and a contact sheet
+are in `/mnt/project-files/asset-packs/psx-western-desert/`.
+- **15 props `wdes_*`** on R2 `Assets/world/packs/nikogillsky_psx_western_desert/`, catalogue group `PSX Western Desert pack` (rows above the
+  Elbolilloduro packs in data.js HQ_CATALOGUE_ALL): `cactus_1` (tall saguaro with one arm), `cactus_2` (organ pipe clump), `opuntia` (prickly pear,
+  thin as a card from the side), `bush_1` (dry brown shrub), `bush_2` / `bush_3` / `bush_4` (yucca tuft, tan tussock, olive tuft; all four are
+  crossed cut-out cards, walk-through), `rock_1` / `rock_2` / `rock_3` (boulder, big layered outcrop, small leaning rock) each also `_red` (the
+  pack's second rock picture), `canyon_rock` (the HUGE flat-topped table, 20 x 19 m at h 5), `bison_skull`.
+- **The tool:** `python3 -I bake-desert-pack.py <unzipped pack> <out dir>` (bpy). Base at y 0, centred, pictures untouched, nearest filter; a
+  picture that is mostly holes is written MASK (cut-out, cutoff 0.4, two-sided): the bushes. The pack's sizes are NOT metres (the big stone is 12 m
+  in the file, the organ pipe cactus 0.7): the catalogue's `h` is the size, and a row's own `h` scales a piece (stones look right from 0.6 to 8 m).
+- **Not brought over:** the pack's three ground pictures (Sand, Sand2, Rock): the game's own ground sheets stay (his rule: never repaint).
+- **The canyon rock's top** has two dark faces in a Cycles look (the pack's own picture there); from the ground it is never seen.
+- **Good uses elsewhere (not built):** the Desert's other districts (the tool's room-wide saguaros and grey `cave_stone` scatter could mix these
+  in: bake-desert.js THE CACTI / scatter rows), the Desert Highway legs and the Badlands (route kit dry ground), Giza's sand, Leylines.
+- First placed: Western Town (W.js `desertPack()`), areas-complexes.md "NOWHERE, THE POLISH PASS".
 
 ## THE PSX WESTERN INTERIOR PACK (2026-11-30, bake-western-pack.py; mondo's upload)
 mondo 11-30: "uploaded this zip to the inbox, use it to dress Nowhere (desert town) and its building interiors ... add the models to the asset
