@@ -139,9 +139,9 @@ const hall = (B, id, o) => {
                 for (const t of [-1, 1]) a.box(x + t * (len / 2 - 0.5), 0, z + s * 0.9, 0.1, 0.42, 0.3, WOODD, 0x5a4230); }
             a.box(x, 0.28, z, len - 1.2, 0.08, 0.1, WOODD, 0x5a4230); H.block(x - len / 2, z, x + len / 2, z, 2.2, 0.8); },
         barrel: (x, z, rr, hh) => { rr = rr || 0.4; hh = hh || 1.0; a.cyl(x, 0, z, rr, hh, WOODK, 0x8a5a34, { seg: 10 }); for (const y of [0.18, hh - 0.24]) a.cyl(x, y, z, rr + 0.02, 0.06, null, 0x3a3230, { seg: 10 }); a.cyl(x, hh, z, rr - 0.04, 0.02, WOODK, 0x6a4628, { seg: 10 }); },
-        /* a wagon-wheel light hung on a chain: the wheel is drawn, the candles are the catalogue's ring (its light is real) */
+        /* a wagon-wheel light hung on a chain: the wheel is drawn, six fat candles stand on its rim (mondo's PSX candles; the first carries the wheel's real light) */
         wheel: (x, z, y) => { a.cyl(x, y, z, 1.0, 0.08, WOODD, 0x7a5a3c, { seg: 14, glow: 0.3, gain: 1.4 }); a.box(x, y + 0.08, z, 0.05, o.top - y - 0.08, 0.05, null, 0x2a2c30);
-            inside(B, 'candle_ring', r3(x), r3(z), { face: 0, y: r3(y + 0.1) }); },
+            for (let i = 0; i < 6; i++) { const an = i * Math.PI / 3 + 0.3; inside(B, 'cnd_candle_fat', r3(x + Math.cos(an) * 0.86), r3(z + Math.sin(an) * 0.86), Object.assign({ face: i * 60, y: r3(y + 0.08) }, i ? { noLight: true } : { light: { color: 0xffb060, intensity: 0.7, dist: 6, y: 0.2 } })); } },
         tankards: (x, z, n, step, y) => a.cyl(x, y || 0.81, z, 0.05, 0.14, null, PEWTER, { seg: 8, n, step: [step, 0, 0] }),
     };
     return H;

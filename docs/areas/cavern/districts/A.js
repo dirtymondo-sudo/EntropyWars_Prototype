@@ -33,7 +33,7 @@ module.exports = {
         put('fountain', 'P04-04', 8, 4); put('iron_garden_bench', 'P04-04', 9, 8); put('iron_garden_bench', 'P04-04', 2, 3); put('garden_ring', 'P04-04', 3, 5); put('garden_ring', 'P05-05', 4, 4);
         put('brass_telescope', 'P04-02', 9, 3); put('lectern', 'P04-02', 8, 4); put('brass_orrery', 'P04-02', 10, 5);
         put('brazier', 'P04-05', 4, 8); put('brazier', 'P04-05', 9, 8); put('brazier', 'P05-02', 4, 3); put('brazier', 'P03-02', 4, 4);
-        put('pearly_gate', 'P04-05', 6, 8, { face: 0 }); put('skiff', 'P03-05', 2, 6); put('sea_chest', 'P03-05', 8, 7); put('stone_altar', 'P05-03', 4, 7); put('candleRing', 'P05-03', 5, 8);
+        put('pearly_gate', 'P04-05', 6, 8, { face: 0 }); put('skiff', 'P03-05', 2, 6); put('sea_chest', 'P03-05', 8, 7); put('stone_altar', 'P05-03', 4, 7); put('cnd_clump_5', 'P05-03', 5, 8);
     },
     people(ctx) {
         const O = ctx.O.agartha, at = (race, id, lx, ly, face, say) => { if (ctx.free(id, lx, ly)) ctx.native(race, id, lx, ly, face, say); };

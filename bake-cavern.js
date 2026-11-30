@@ -223,6 +223,7 @@ const SP = sqr('P02-01', 5, 4);
   Object.keys(WAY).concat(doors.map(d => d.id)).forEach(k => { /* every way out stands on walked ground: its spur's first square was walked */ });
   Object.assign(count, { openSquares: op, unreachedSquares: un }); }
 const features = spaces.concat(LVL, WATER, GO, F, ROOF);
+require('./docs/interiors/candles.js').dress(props, CAT, {});   // THE CANDLE PASS (11-30): mondo's PSX candles on the altars, set tables, coffins and sigils
 Object.assign(count, { plots: PLAN.plots.length, spaces: spaces.length, falls: GO.filter(g => g.k === 'fall').length, stairs: GO.filter(g => g.k === 'ramp').length,
     features: features.length, props: props.length, doors: doors.length, natives: npc.length });
 
@@ -461,7 +462,7 @@ ROOMS.forEach(R => {
             tProps.push({ key: ROCKS[Math.floor(grnd() * ROCKS.length)], x: r2(M.gcx(sx0 + q[0]) + (grnd() - 0.5) * 1.2), z: r2(M.gcz(sy0 + q[1]) + (grnd() - 0.5) * 1.2), face: Math.round(grnd() * 360), h: r2(0.8 + grnd() * 0.9), noBlock: true, _sq: q, _e: e }); }
         /* THE BONE PASSAGE (phase 4.4): the catacombs' own bones stacked along its walls, a candle left burning here and there */
         if (e.name === T_NAME.bone) for (let k = 0; k < 3 && wallSq.length > 3; k++) { const q = wallSq[Math.floor(grnd() * wallSq.length)]; if (tProps.some(p => p._e === e && p._sq === q)) continue;
-            const key = k === 2 ? (i % 2 ? 'candle_ring' : 'skull') : (k ? 'skull' : 'skull_pile');
+            const key = k === 2 ? (i % 2 ? 'cnd_clump_4' : 'skull') : (k ? 'skull' : 'skull_pile');
             tProps.push({ key, x: r2(M.gcx(sx0 + q[0]) + (grnd() - 0.5) * 1.2), z: r2(M.gcz(sy0 + q[1]) + (grnd() - 0.5) * 1.2), face: Math.round(grnd() * 360), noBlock: true, _sq: q, _e: e }); } });
     tProps.forEach(p => { delete p._sq; delete p._e; if (!p.y) delete p.y; });
     const spaces = M.spaces(open), feats = spaces.concat(feats0, TUNF);

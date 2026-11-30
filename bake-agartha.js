@@ -237,6 +237,7 @@ PAINT.forEach((key0, i) => { const key = PAINT_OF[key0] || key0, v = PAL.indexOf
 /* ── checks: every prop key and unit exists; nothing stands in the rock; every open square of the plan is walked from the spawn with the
    ladders, the ropes and the drops (the plan tool's own walk, here on the baked floor) ── */
 const CAT = vm.runInContext('DOOR_HQ.catalogue', D), RACES = vm.runInContext('AVAILABLE_RACES', D);
+require('./docs/interiors/candles.js').dress(props, CAT, {});   // THE CANDLE PASS (11-30)
 props.forEach(p => { if (!CAT[p.key]) throw new Error('not in the catalogue: ' + p.key); });
 npc.forEach(n => { if (RACES.indexOf(n.race) < 0) throw new Error('not a unit: ' + n.race); });
 props.forEach(p => { const sx = Math.floor((p.x + HX) / C), sy = Math.floor((p.z + HZ) / C); if (!open(sx, sy)) throw new Error(p.key + ' stands in the rock at ' + sx + ',' + sy); });

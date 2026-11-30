@@ -41,7 +41,7 @@ exports.dress = ctx => {
     Pm('brazier', gx(80) + 0.5, cz(50)); Pm('brazier', gx(82) - 0.5, cz(50)); Pm('brazier', gx(80) + 0.5, cz(82)); Pm('brazier', gx(82) - 0.5, cz(82));
     /* THE PLAZA */
     P('obelisk', 81, 62, { h: 8 }); P('demon_statue', 78, 64, { face: 90 }); P('demon_statue', 78, 69, { face: 90 }); P('demon_statue', 84, 64, { face: 270 }); P('demon_statue', 84, 69, { face: 270 });
-    P('stone_altar', 82, 72, { face: 0 }); dec('candle_ring', 82, 73); dec('ritual_circle', 81, 71, { y: 0.02 }); P('skull_pile', 78, 73); P('skull_pile', 79, 73); P('skull_pile', 80, 73); P('skull_pile', 85, 61); P('skull_pile', 77, 61);
+    P('stone_altar', 82, 72, { face: 0 }); dec('cnd_clump_5', 82, 73); dec('ritual_circle', 81, 71, { y: 0.02 }); P('skull_pile', 78, 73); P('skull_pile', 79, 73); P('skull_pile', 80, 73); P('skull_pile', 85, 61); P('skull_pile', 77, 61);
     P('sarcophagus', 84, 73, { face: 90 }); P('signpost', 79, 55, { face: 0 }); P('signpost', 63, 65, { face: 90 }); P('lion_statue', 85, 65, { face: 270 }); P('lion_statue', 85, 68, { face: 270 });
     Pm('stone_altar', X + 1.75, Z, { y: 4 * S, face: 90 }); Pm('brazier', X - 5, Z - 5, { y: 4 * S }); Pm('brazier', X - 5, Z + 5, { y: 4 * S });
     /* the Round Tower's telescope */

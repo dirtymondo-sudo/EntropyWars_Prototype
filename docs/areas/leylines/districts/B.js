@@ -147,7 +147,7 @@ exports.insides = ctx => {
       { const p = at(MX - 7, MY - 4); looks.push({ id: 'hive:pollen', x: p[0], z: p[1], parts: [[-3, -2, 2.2], [2.5, 1, 1.8], [-1, 3, 1.5], [3, -3, 1.4]].map(q => ({ s: 'dome', p: [q[0], 0, q[1]], r: q[2], h: q[2] * 0.7, seg: 12, key: 'desert', tint: 0xf0b820, gain: 1.6 })) }); }
       const PM = (key, sx, sy, o) => { const p = at(sx, sy); props.push(Object.assign({ key, x: r2(p[0] + ((o && o.dx) || 0)), z: r2(p[1] + ((o && o.dz) || 0)) }, o || {})); delete props[props.length - 1].dx; delete props[props.length - 1].dz; };
       /* THE WAX: candles (wax is wax) */
-      PM('candleRing', MX + 7, MY - 4); PM('lit_candle', MX + 5, MY - 5); PM('lit_candle', MX + 9, MY - 3); PM('candleLine', MX + 7, MY - 6);
+      PM('cnd_clump_5', MX + 7, MY - 4); PM('lit_candle', MX + 5, MY - 5); PM('lit_candle', MX + 9, MY - 3); PM('candleLine', MX + 7, MY - 6);
       /* the bees: everywhere, at every height */
       for (let i = 0; i < 40; i++) { const c = CH[i % 7]; PM(i % 6 === 5 ? 'bumblebee' : 'bee', MX + c[1] + ((i * 3) % 5) - 2, MY + c[2] + ((i * 7) % 3) - 1, { h: 0.7, y: 1.2 + (i % 6) * 1.1, face: (i * 47) % 360 }); }
       npc.push({ sq: [MX, MY - 1], face: 180, race: 'bee queen' }); npc.push({ sq: [MX - 7, MY + 5], face: 40, race: 'bee queen' });

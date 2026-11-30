@@ -332,6 +332,7 @@ check(props, npc);
   const cold = PLAN.plots.filter(p => { for (let ly = 0; ly < N; ly++) for (let lx = 0; lx < N; lx++) if (seen[(p.y * N + ly) * W + p.x * N + lx]) return false; return true; }).map(p => p.id);
   if (cold.length) throw new Error('plots not reached: ' + cold.join(' '));
   let op = 0, un = 0; for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) if (open(x, y) && !wet(x, y)) { op++; if (!seen[y * W + x]) un++; } count.openSquares = op; count.unreachedSquares = un; }
+require('./docs/interiors/candles.js').dress(props, CAT, { every: 2 });   // THE CANDLE PASS (11-30): mondo's PSX candles on the altars, set tables, coffins and sigils
 Object.assign(count, { features: F.length, props: props.length, doors: doors.length, natives: npc.length });
 
 /* ── the room ── */

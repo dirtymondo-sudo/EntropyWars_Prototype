@@ -2698,6 +2698,36 @@ contact sheets).
   room rows: its three cardboard boxes are the pack's crates now); the North Pole's Workshop, Stable and Coal store (`mountains/districts/N.js`).
   Notes: areas-complexes.md "THE MEDIEVAL HUT PACK, THE OTHER PLACES". Still only ideas: the Ski Lodge's store room, Leylines, the Sewers, the kits.
 
+## THE PSX CANDLES (2026-11-30, bake-candles.py; mondo's upload to the R2 inbox `dirtymondo/inbox/candles/`)
+mondo 11-30: "added these candles ... place them elsewhere in the game wherever they belong; hell, church, vatican, cabins, villages, buildings,
+dungeons, rituals, etc, literally anywhere that could use candles". Four files: `CandlesBLEND.rar` (418560e7), `CandlesFBX.rar` (f935726a),
+`CandlesOBJ.rar` (9d1e0ba4), `cgtrader_optimized_Candles.fbx` (71fdaf08): ONE .blend of ten pieces on one 450 px colour sheet (`Candles.png`), a
+CGTrader download; no maker's name and no licence in the archives. Home: project files `asset-packs/psx-candles/` (the archives, the unpacked
+.blend, the baked GLBs, a contact sheet). The cloud has no `unrar`: `npm i node-unrar-js` reads RAR 5.
+- **THE BAKE** `python3 -I bake-candles.py <Candles.blend> <Textures/Candles.png> <out dir>` (needs `pip install bpy`): each piece its own
+  `cnd_<name>.glb`, mesh, UVs and colour sheet UNCHANGED, standing at the origin, at a QUARTER of the pack's size (the pack's unit is not a metre:
+  its candlestick is 2.4 units; at a quarter it is a 0.6 m altar candlestick and the loose candles are 12 to 25 cm). NEAREST sampling, no metal.
+- **THE FLAME**: the pack's candles are not lit (no flame anywhere in it). The tool adds one to every wick: two crossed cards on a SECOND material
+  with its own 16 x 32 px picture drawn in the tool (the pack's sheet is not touched), cut out (MASK) and self-lit (emissive = the same picture).
+  It finds the wicks itself: each loose part of a mesh is one candle, the flame stands on its top face. `--unlit` writes the pieces without it.
+  The flame is still (no ticker a candle: a room can hold hundreds); the catalogue's `glow` disc over it breathes like every other flame's.
+- **R2** `Assets/world/packs/cgtrader_psx_candles/cnd_*.glb`, 10 files, 10 to 17 KB each. `find-unoptimized.js --fix` KEPT all ten originals
+  (nothing to gain at that size: OPTIMIZE_KEPT.json).
+- **THE CATALOGUE** data.js `HQ_CATALOGUE_ALL`, under the Medieval Hut rows, editor group `PSX Candles pack`, 14 rows:
+  - loose candles: `cnd_candle_a` (0.215 m), `cnd_candle_tall` (0.3), `cnd_candle_stub` (0.19, reddish), `cnd_candle_fat` (0.27);
+  - clumps: `cnd_clump_5` (five together, 0.21 m wide), `cnd_clump_4` (four). NOT rings. Each carries a small real light (the old ring's own:
+    0xffb060, 0.7, 6 m) so a room the ring lit is still lit; `noLight: true` on a row drops it;
+  - candlesticks for a table or an altar, one candle each, about 0.65 m: `cnd_stick_iron` (dark, a drip pan), `cnd_stick_slim` (pewter),
+    `cnd_stick_copper`, `cnd_stick_brass`;
+  - the SAME four files at standing size (a church's floor candlestick, 1.35 to 1.45 m), each with the small real light: `cnd_floor_iron`,
+    `cnd_floor_slim`, `cnd_floor_copper`, `cnd_floor_brass`.
+  None blocks (`foot` only). Heights include the flame.
+- **GONE with this pass** (mondo: "this one candle model ... like a circle of candles, i want that one removed from the game because it looks
+  improperly placed most of the time like its not supposed to be a circle"): the catalogue rows `candle_ring` (the proc ring, 13 candles on a 3.4 m
+  circle) and `candleRing` (the Meshy ritual circle as a prop), three-renderer.js's `candle_ring` builder and its `_HQ_ONE_MODEL` row. The ritual
+  SPELLS keep their own ring (three-vfx-effects.js: a spell's circle is drawn where the spell says). Never bring either back as a prop.
+- **WHERE THEY STAND**: areas-complexes.md "THE CANDLE PASS".
+
 ## THE PSX MELEE PACK (2026-11-30, bake-melee-pack.py; mondo's upload for the Woods)
 mondo 11-30: "this one is kinda just some random tools and weapons, but both the western thread and the medieval thread said they had some stuff that
 could be used in the woods cabins and other similar places, so go ahead and use those and these to dress the woods". The archive (`PSX-Melee-Pack.rar`,

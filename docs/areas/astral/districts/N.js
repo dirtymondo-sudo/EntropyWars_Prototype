@@ -25,22 +25,22 @@ exports.dress = function (c) {
     /* The Back of the Closet */
     c.put('costume_rack', 'P04-01', 3, 2, { face: 0 }); c.put('costume_rack', 'P04-01', 8, 2, { face: 0 }); c.put('psx_wardrobe_mp_1', 'P04-01', 3, 4, { face: 90 }); c.put('door_stack', 'P04-01', 8, 8, { face: 60 }); c.put('dream_eye', 'P04-01', 3, 8); c.put('dream_eye', 'P04-01', 8, 4);
     /* The Bad Nights */
-    c.put('nightmare_bloom', 'P05-01', 3, 4); c.put('nightmare_bloom', 'P05-01', 8, 8); c.put('skull_pile', 'P05-01', 3, 8); c.put('candle_ring', 'P05-01', 8, 4); c.put('dream_eye', 'P05-01', 4, 9); c.put('rocking_chair', 'P05-01', 8, 3, { face: 200 }); c.put('psx_bed_1', 'P05-01', 2, 7, { face: 90 });
+    c.put('nightmare_bloom', 'P05-01', 3, 4); c.put('nightmare_bloom', 'P05-01', 8, 8); c.put('skull_pile', 'P05-01', 3, 8); c.put('cnd_floor_iron', 'P05-01', 8, 4); c.put('dream_eye', 'P05-01', 4, 9); c.put('rocking_chair', 'P05-01', 8, 3, { face: 200 }); c.put('psx_bed_1', 'P05-01', 2, 7, { face: 90 });
     /* The Stage: the sarcophagus on it (the old room's), the seats watching, the light on you */
     c.at('sarcophagus', 'P04-02', 3, 2.2, { y: c.base('P04-02') + 0.5, face: 90 }); c.put('followspot', 'P04-02', 8, 3, { face: 250 }); c.put('cinema_seat_row', 'P04-02', 3, 8, { face: 0 }); c.put('cinema_seat_row', 'P04-02', 4, 9, { face: 0 }); c.put('music_stand', 'P04-02', 4, 4.4); c.put('dream_eye', 'P04-02', 8, 8);
     /* The Tanks */
     c.put('iso_tank', 'P05-02', 3, 3, { face: 90 }); c.put('iso_tank', 'P05-02', 3, 8, { face: 90 }); c.put('iso_tank', 'P05-02', 8, 8, { face: 270 }); c.put('eeg_rack', 'P05-02', 8, 3); c.put('iv_stand', 'P05-02', 4, 4);
     /* The Stairs Down */
-    c.put('skull_pile', 'P04-03', 3, 3); c.put('nightmare_bloom', 'P04-03', 8, 3); c.put('door_stack', 'P04-03', 3, 8, { face: 300 }); c.put('candle_ring', 'P04-03', 8, 8); c.put('hw_tree_3', 'P04-03', 9, 9);
+    c.put('skull_pile', 'P04-03', 3, 3); c.put('nightmare_bloom', 'P04-03', 8, 3); c.put('door_stack', 'P04-03', 3, 8, { face: 300 }); c.put('cnd_floor_iron', 'P04-03', 8, 8); c.put('hw_tree_3', 'P04-03', 9, 9);
     /* The Bed (the landmark): the bed in the south-east of the island, the rug, the rings of candles, the eyes that follow */
-    c.put('royal_bed', 'P05-03', 8, 8, { face: 0 }); c.dec('rug_round', 'P05-03', 8, 9, { y: 0.02 }); c.dec('paper_sheet', 'P05-03', 9, 8, { y: 0.02 }); c.put('candle_ring', 'P05-03', 7, 9.4); c.put('candle_ring', 'P05-03', 9.4, 7);
+    c.put('royal_bed', 'P05-03', 8, 8, { face: 0 }); c.dec('rug_round', 'P05-03', 8, 9, { y: 0.02 }); c.dec('paper_sheet', 'P05-03', 9, 8, { y: 0.02 }); c.put('cnd_floor_iron', 'P05-03', 7, 9.4); c.put('cnd_floor_iron', 'P05-03', 9.4, 7);
     c.put('dream_eye', 'P05-03', 3, 3); c.put('dream_eye', 'P05-03', 9, 3); c.put('dream_eye', 'P05-03', 3, 9); c.put('psx_bedside_table_1', 'P05-03', 9, 9); c.put('nightmare_bloom', 'P05-03', 3, 4.4);
     /* The Thing Under It: it stood up (the symbiote's black tendrils, never the kraken arms) */
     [[3, 3], [4, 4], [3, 4.6], [8, 3], [8, 8], [4, 8]].forEach(q => c.put('goo_tendril', 'P04-04', q[0], q[1])); c.put('demon_statue', 'P04-04', 3.4, 3.4, { face: 135 }); c.put('skull_pile', 'P04-04', 8, 4); c.put('psx_bed_1_frame', 'P04-04', 8, 9, { face: 30 });
     /* The Attic Screen: the home movies */
     c.put('film_projector', 'P05-04', 4, 4, { face: 90 }); c.put('cinema_seat_row', 'P05-04', 3, 8, { face: 90 }); c.put('rocking_chair', 'P05-04', 4, 3, { face: 100 }); c.put('nightmare_bloom', 'P05-04', 8, 9);
     /* The Blood */
-    c.put('skull_pile', 'P04-05', 8, 3); c.put('nightmare_bloom', 'P04-05', 8, 8); c.put('hw_tree_2', 'P04-05', 3, 3); c.put('candle_ring', 'P04-05', 9, 4.4);
+    c.put('skull_pile', 'P04-05', 8, 3); c.put('nightmare_bloom', 'P04-05', 8, 8); c.put('hw_tree_2', 'P04-05', 3, 3); c.put('cnd_floor_iron', 'P04-05', 9, 4.4);
     /* The Maw: the teeth (standing stones round the throat), the bones */
     for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2 + 0.3; c.put('menhir', 'P05-05', 8.3 + Math.cos(a) * 2.6, 8.3 + Math.sin(a) * 2.6, { face: Math.round(a * 57.3) }); }
     c.put('skull_pile', 'P05-05', 3, 3); c.put('skull_pile', 'P05-05', 4, 8); c.put('demon_statue', 'P05-05', 3, 4.4, { face: 120 }); c.put('nightmare_bloom', 'P05-05', 8, 3);

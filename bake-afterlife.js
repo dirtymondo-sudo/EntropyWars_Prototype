@@ -418,6 +418,7 @@ const OW_HEAVEN = { cols: 7, rows: 8, at: { Y: [3, 0], F: [2, 1], A: [0, 2], T: 
 const file = path.join(REPO, 'data.js'); let src = fs.readFileSync(file, 'utf8');
 const LINES = { vatican: OLD.vatican_basilica.l.concat(OLD.vatican_library.l, OLD.vatican_courtyard.l, OLD.vatican_observatory.l), catacombs: OLD.vatican_catacombs.l, hell: OLD.hell_pit.l.concat(OLD.hell_walkways.l), heaven: OLD.heaven_stair.l.concat(OLD.heaven_gate.l) };
 LAYOUT.rooms.forEach(P0 => { const R = ROOMS[P0.key], PLAN = R.PLAN, S = R.S, fin = finish(R), Ln = [];   // (R.PLAN: Heaven's is the moved plan)
+    require('./docs/interiors/candles.js').dress(R.props, CAT, {});   // THE CANDLE PASS (11-30): mondo's PSX candles on the altars, set tables, coffins and sigils
     R.props.forEach(p => { if (!CAT[p.key]) R._.errs.push('not in the catalogue: ' + p.key); });
     R.npc.forEach(n => { if (RACES.indexOf(n.race) < 0) R._.errs.push('not a unit: ' + n.race); });
     if (R._.strays.length) console.log(PLAN.key + ': pieces a district stood on another district\'s squares:\n  ' + R._.strays.join('\n  '));

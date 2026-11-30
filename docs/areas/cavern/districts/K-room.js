@@ -135,7 +135,7 @@ module.exports = {
               { s: 'dome', p: [0, 0, 0], r: 2.4, h: 0.8, seg: 10, rings: 3, key: 'hz_stone_07', tint: 0x9e9888, uv: 3 }, { s: 'cyl', p: [1.5, 0, 0.9], r: 0.5, r2: 0.04, h: 2.6, seg: 6, key: 'hz_stone_07', tint: 0xb0aa9c }, { s: 'cyl', p: [-1.2, 0, -1.4], r: 0.4, r2: 0.04, h: 1.9, seg: 6, key: 'hz_stone_07', tint: 0xbcb6a8 } ] });
           ctx.feat({ k: 'wall', x0: r2(ctx.gcx(x) - 1), z0: ctx.gcz(y), x1: r2(ctx.gcx(x) + 1), z1: ctx.gcz(y), h: 3, t: 2, ghost: true }); }
         PUT('signpost', 4, 15, { face: 135 }); PUT('brazier', 3, 20); PUT('brazier', 9, 15);
-        DEC('candleRing', 7, 20); DEC('candleRing', 4, 17); DEC('skull', 7, 20); DEC('cave_stone', 8, 21); DEC('cave_stone', 2, 14);
+        DEC('cnd_clump_5', 7, 20); DEC('cnd_clump_4', 4, 17); DEC('skull', 7, 20); DEC('cave_stone', 8, 21); DEC('cave_stone', 2, 14);
         PUT('menhir', 2, 21, { face: 30 }); PUT('ocean_rock_5', 9, 21, { face: 120 }); PUT('cave_stone', 2, 14, { face: 300 }); PUT('cave_stone', 9, 17, { face: 10 });
         PUT('cave_stone', 9, 9, { face: 30 }); PUT('ocean_rock_5', 2, 33, { face: 80 }); PUT('ore_heap', 45, 27, { face: 0 }); PUT('cave_stone', 57, 33, { face: 250 });
         /* ── THE LAST CAMP: the explorers' camp at the top, by the rope up; nobody in it ── */
@@ -157,7 +157,7 @@ module.exports = {
         /* ── THE OUBLIETTE: the cells at the bottom of everything ── */
         PUT('stocks', 52, 27, { face: 180 }); PUT('chain_bunk', 56, 27, { face: 90 }); PUT('chain_bunk', 56, 31, { face: 90 }); PUT('hw_body_rising', 53, 32, { face: 200 }); DEC('floor_stain', 52, 29); DEC('floor_stain', 55, 30); DEC('femur', 51, 31); DEC('lit_candle', 57, 32); DEC('psx_old_mattress_mp_1', 50, 32);
         PUT('trap_iron_maiden', 50, 26, { face: 135 }); DEC('trap_chain_draped', 54, 26); DEC('wall_chains', 57, 29); DEC('wall_chains', 50, 29);
-        DEC('hw_body', 55, 32); DEC('skull_pile', 51, 30); DEC('skull', 54, 29); DEC('hw_part_3', 52, 33); DEC('candleRing', 53, 31); DEC('hw_candles', 57, 33);
+        DEC('hw_body', 55, 32); DEC('skull_pile', 51, 30); DEC('skull', 54, 29); DEC('hw_part_3', 52, 33); DEC('cnd_clump_5', 53, 31); DEC('hw_candles', 57, 33);
         DEC('rat', 51, 28); DEC('rat', 56, 29); DEC('psx_cobweb_1', 57, 26); DEC('psx_cobweb_2', 50, 33);
         /* ── THE FISSURE: the hot rock; braziers someone keeps lit, and the crack to Hell ── */
         PUT('brazier', 67, 19); PUT('brazier', 64, 19); DEC('skull', 66, 18); DEC('hw_stone_2', 67, 16); PUT('stone_altar', 66, 17, { face: 0 });

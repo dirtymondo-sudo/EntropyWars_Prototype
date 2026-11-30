@@ -60,7 +60,7 @@ module.exports = {
         const { plot, cell, N, C, W, PL, HALF, gx, gc, r2, rnd, features, props, doors, taken, count, h0, centre, put, dec, tree, native, hput, hdec, life, fly, sow, softAt, DIST } = ctx;
         for (let y = 16; y <= 17; y++) for (let x = 45; x <= 48; x++) taken.add(x + ':' + y); for (let y = 23; y <= 24; y++) for (let x = 65; x <= 68; x++) taken.add(x + ':' + y);   // the Camp House's eight squares (build, pass 2): no old piece lands in it
         { const q = centre('P04-02'), R = 2; put('P04-02', 'ritual_circle', 0, 0, { y: 0.01 });   // THE STONES: six round the circle
-          [[-R, -1], [-R, 1], [R, -1], [R, 1], [0, -R], [0, R]].forEach(d => put('P04-02', 'menhir', d[0], d[1])); dec('P04-02', 'candle_ring', 1, 0); put('P04-02', 'cave_torch', -3, 3); }
+          [[-R, -1], [-R, 1], [R, -1], [R, 1], [0, -R], [0, R]].forEach(d => put('P04-02', 'menhir', d[0], d[1])); dec('P04-02', 'cnd_clump_5', 1, 0); put('P04-02', 'cave_torch', -3, 3); }
         put('P03-02', 'campfire', 0, 0); dec('P03-02', 'folding_chair', 1, 1); dec('P03-02', 'folding_chair', -1, 1); put('P03-02', 'cave_torch', 2, -2);
         put('P05-02', 'dead_snag', 0, 0, { h: 12 });   /* pass 3: the plot's landmark stands 12 m (at the catalogue's 4.6 m it was lost among the spruce: seen) */ dec('P05-02', 'floor_stain', 1, 0);                                                                               // THE DEAD TREE
         put('P03-01', 'canvas_tent', 0, 0, { face: 180 }); put('P03-01', 'canvas_tent', 2, 1, { face: 200 }); put('P03-01', 'canvas_tent', -2, 1, { face: 160 });   /* THE MODEL PASS: canvas wall tents (the blue dome tents were modern tents in an old camp) */ dec('P03-01', 'sea_chest', 0, 2); dec('P03-01', 'retro_radio', 1, 2);
@@ -81,7 +81,7 @@ module.exports = {
     horror(ctx) {
         const { plot, cell, N, C, W, PL, HALF, gx, gc, r2, rnd, features, props, doors, taken, count, h0, centre, put, dec, tree, native, hput, hdec, life, fly, sow, softAt, DIST } = ctx;
         hdec('P03-02', 'psx_meat_1', 1, -1, { y: 0.02 }); hdec('P03-02', 'psx_meat_1', -2, 0, { y: 0.02 }); hdec('P03-02', 'psx_hand_saw_1', 2, 1, { y: 0.02 }); hput('P03-02', 'cauldron', -1, 2);
-        hdec('P04-02', 'candleRing', -1, 0); hdec('P04-02', 'candleRing', 0, 1); hput('P04-02', 'cauldron', 0, -1); hdec('P04-02', 'skull', 1, 1); hdec('P04-02', 'skull', -1, -1);
+        hdec('P04-02', 'cnd_clump_4', -1, 0); hdec('P04-02', 'cnd_clump_5', 0, 1); hput('P04-02', 'cauldron', 0, -1); hdec('P04-02', 'skull', 1, 1); hdec('P04-02', 'skull', -1, -1);
         hdec('P05-02', 'psx_cobweb_2', 1, -1, { y: 1.2 }); hdec('P05-02', 'meshy_voodoo_doll', -1, 0); hdec('P05-02', 'meshy_voodoo_doll', 0, 1);
         hdec('P03-01', 'psx_incognito_mask_mp_1', 1, 1, { y: 0.02 }); hdec('P03-01', 'psx_incognito_mask_mp_1', -1, 2, { y: 0.02 }); hdec('P03-01', 'psx_incognito_mask_mp_1', 3, 2, { y: 0.02 });
         { const pl = plot['P04-01'], x0 = gx(pl.x * N), z0 = gx(pl.y * N);   // a mask on every seat facing the stage
@@ -271,7 +271,7 @@ module.exports = {
             props.push({ key: 'psx_open_book_mp_1', x: ox, z: az, y: 0.97, face: 180 }, { key: 'hw_candles', x: r2(ox - 0.75), z: az, y: 0.97, noLight: true }, { key: 'hw_candles_2', x: r2(ox + 0.75), z: az, y: 0.97, noLight: true },
                 { key: 'skull', x: r2(ox + 0.35), z: r2(az + 0.25), y: 0.97, face: 200 }, { key: 'item_censer', x: r2(ox - 0.4), z: r2(az + 0.25), y: 0.97 });
             sq('taiko_drum', 65, 18); sq('taiko_drum', 68, 18); sm('stone_urn', ox - 3.1, oz + 10.9); sm('stone_urn', ox + 3.1, oz + 10.9); sm('votive_stand', ox - 3.3, oz + 7.3, { noLight: true }); sm('votive_stand', ox + 3.3, oz + 7.3, { noLight: true });
-            sm('candleRing', ox, oz + 12.2, { noLight: true });
+            sm('cnd_clump_5', ox, oz + 12.2, { noLight: true });
             [[66, 16], [67, 16], [65, 17], [68, 17], [64, 19], [69, 19]].forEach((c, k) => sm(k % 2 ? 'hw_candles' : 'hw_candles_2', gc(c[0]) + (k % 2 ? 0.7 : -0.7), gc(c[1]) + 0.75, { noLight: true })); }
           /* THE FIRE: log seats round the fire, the big tent on four squares, a drum, a cooler, cups, bottles, pots, crates, straw */
           { sq('fallen_log', 40, 27, { face: 0 }); sq('fallen_log', 39, 28, { face: 90 }); sq('fallen_log', 41, 28, { face: 90 });

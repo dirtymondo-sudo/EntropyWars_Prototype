@@ -304,6 +304,7 @@ npc.forEach(n => { if (RACES.indexOf(n.race) < 0) throw new Error('not a unit: '
   if (cold.length) throw new Error('plots not reached: ' + cold.join(' '));
   let op = 0, un = 0; for (let cy = 0; cy < W; cy++) for (let cx = 0; cx < W; cx++) if (open(cx, cy)) { op++; if (!seen[cy * W + cx]) un++; } count.openSquares = op; count.unreachedSquares = un; 
   if (process.env.WOODS_DUMP) console.log(cell.map((r, cy) => r.map((ch, cx) => open(cx, cy) && !seen[cy * W + cx] ? '!' : ch === 't' ? ' ' : ch).join('')).join('\n')); }
+require('./docs/interiors/candles.js').dress(props, CAT, { every: 2 });   // THE CANDLE PASS (11-30): mondo's PSX candles on the altars, set tables, coffins and sigils
 count.props = props.length; count.features = features.length; count.doors = doors.length; count.natives = npc.length;
 
 

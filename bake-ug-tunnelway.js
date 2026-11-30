@@ -174,6 +174,7 @@ const A = { C, N, W, H, LEVEL, r2, gx, gz, gcx, gcz, mkRnd, PLAN, B, PL, plotRec
         const n = { x: gcx(sx), z: gcz(sy), face: face || 0, race }; if (say) n.say = say; npc.push(n); },
     blockers: () => taken };
 ROOMDES.dress(A);
+require('./docs/interiors/candles.js').dress(props, CAT, {});   // THE CANDLE PASS (11-30)
 count.props = props.length; count.designRows = feats.length;
 
 /* ── THE WALK CHECK: every floor square is reached from the spawn, and the spawn from every floor square (every climb two-way, a ledge down only) ── */

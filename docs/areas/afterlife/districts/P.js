@@ -23,7 +23,7 @@ exports.dress = ctx => { const { P, put, BUILT, cell, W, H } = ctx;
     [[14, 3], [19, 3], [14, 6], [19, 6]].forEach(q => P('greek_column', q[0], q[1], { h: 5 })); P('brazier', 15, 5); P('brazier', 19, 5); P('lectern', 18, 4, { face: 270 }); P('angel_statue', 16, 3, { face: 180 });
     const B = BUILT.archive;   // the hall: 38.5 m wide (x), 28 m deep (z, the door at +z)
     for (let r = 0; r < 4; r++) for (let c = 0; c < 8; c++) { if (c === 3 || c === 4) continue; put(B, r % 2 ? 'library_shelf' : 'library_shelf_full', -15.75 + c * 4.5, -11 + r * 5.25, { face: 0 }); }
-    put(B, 'conference_table', 0, 2, { face: 0 }); put(B, 'lectern', 0, 8, { face: 0 }); put(B, 'candle_ring', -3, 9); put(B, 'candle_ring', 3, 9); put(B, 'library_chandelier', 0, 0, { y: 7.2 });
+    put(B, 'conference_table', 0, 2, { face: 0 }); put(B, 'lectern', 0, 8, { face: 0 }); put(B, 'cnd_floor_brass', -3, 9); put(B, 'cnd_floor_brass', 3, 9); put(B, 'library_chandelier', 0, 0, { y: 7.2 });
     const k = (x, y) => x >= 36 && x < 48 && y >= 4 && y < 12 && cell[y][x] === 'k';
     const cols = []; for (let y = 5; y < 11; y++) for (let x = 37; x < 47; x++) if (k(x, y) && (x + y) % 2 === 1 && !(x >= 41 && x <= 42)) cols.push([x, y]);
     ctx.columns('arcade', cols, 5.4);

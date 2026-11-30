@@ -79095,7 +79095,6 @@ const ThreeRenderer = (function () {
         sword_stone:  { len: 1.35, tipY: 0.72, x: -0.1, lean: 0.05 },   // the master sword's whole length; where its TIP sits (inside the anvil / stone); its x; its lean (rad)
         saucer_rig:   { span: 6.0, y: 0, keepRig: false },             // saucer_lg across; its gear's feet off the floor; keepRig = leave the tripod + cradle + tarp standing round it
         find_deck:    { span: 0.8, lean: 1.2 },                        // the deck's length; its lean back on its tail (rad, the proc's own)
-        candle_ring:  { k: 1.0 },                                      // × each proc candle's height (wax + flame); EW_PERF_LOW keeps the wax sticks (13 clones a ring)
         crystal_ball: { h: 0.36, y: 0.8, z: 0.2 },                     // the fortune teller's ball (with its stand) — its height, its foot's y, its z
         lone_gun:     { span: 0.22, yaw: 0.3 },                        // Room II's pistol on the table — its length, its turn (rad)
         saucer_far:   { k: 1.0, lift: 0.22 }                           // _hzSaucer (the rosters, the `saucer` monument): × the procedural hull's span; the self-lit lift
@@ -91202,25 +91201,6 @@ const ThreeRenderer = (function () {
             g.add(parts.model);
             var entry = { root: g, flame: parts.flame, mat: parts.flameMat, light: null, seed: ((_hqProcSeed++) * 23) % 100 };
             if (_hq) _hq.tickers.push(function (dt, now) { _torchFlicker(entry, now * 0.001, false); });
-            return g;
-        },
-        candle_ring: function (U) {
-            var g = new THREE.Group();
-            var wax = _hqMat(null, 1, 1, { color: 0xf0e8d0, shininess: 20 });
-            var n = 13, R = 1.7, flames = [];
-            /* THE ONE MODEL (2026-09-24, SPELL_DIRECTOR_PLAN §12): every candle IS the spells' lit candle (_WPN_MODELS.candle — the
-               ritual spells' file), one clone per stick at the stick's own height (flame included); the wax stick + its cone flame
-               are its stand-in until it lands. EW_PERF_LOW keeps the sticks (13 clones a ring). The glow + the room light stay. */
-            var CR = _HQ_ONE_MODEL.candle_ring, candleUrl = _hqSpellUrl('candle');
-            for (var i = 0; i < n; i++) {
-                var a = (i / n) * Math.PI * 2, h = 0.12 + ((i * 7) % 5) * 0.03;
-                var c = new THREE.Mesh(new THREE.CylinderGeometry(0.03 * U, 0.03 * U, h * U, 8), wax); c.position.set(Math.cos(a) * R * U, (h / 2) * U, Math.sin(a) * R * U); g.add(c);
-                var f = new THREE.Mesh(new THREE.ConeGeometry(0.018 * U, 0.06 * U, 6), _hqBasic(0xffc060)); f.position.set(c.position.x, (h + 0.03) * U, c.position.z); g.add(f); flames.push(f);
-                var cg = _hqOneModel(candleUrl, U, { size: (h + 0.06) * CR.k, low: 'skip', hide: [c, f] });
-                if (cg) { cg.position.set(c.position.x, 0, c.position.z); cg.rotation.y = -a; g.add(cg); }
-            }
-            var glow = _hzGlowSprite(3.4 * U, 0xffb060, 0.22, 0.05, 0.02, 0.8); glow.position.y = 0.3 * U; g.add(glow);
-            if (_hq) _hq.tickers.push(function (dt, now) { for (var k = 0; k < flames.length; k++) { var s = 0.8 + 0.25 * Math.sin(now * 0.011 + k * 1.7); flames[k].scale.set(s, 0.9 + 0.3 * Math.sin(now * 0.017 + k), s); } });
             return g;
         },
         /* the sigil on the floor: a canvas decal, faintly lit */

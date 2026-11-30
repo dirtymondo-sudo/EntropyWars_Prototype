@@ -233,7 +233,7 @@ module.exports = {
             a.box(door.lx, 0, fd / 2 + 0.55, 5.2, 0.18, 1.1, MARBLE, STONE);
             a.sign('THE TEMPLE', door.lx, 3.35, fd / 2 + 0.52, 3.6, 0.7, '#e8fbff', '#22323c', 'cinzel');
         });
-        put(temple, 'god_statue', 0, -temple.fd / 2 + 1.4, { face: 180, h: 4.2 }); put(temple, 'stone_altar', 0, -1.0, { face: 180 }); put(temple, 'candleRing', 0, 1.2, {});
+        put(temple, 'god_statue', 0, -temple.fd / 2 + 1.4, { face: 180, h: 4.2 }); put(temple, 'stone_altar', 0, -1.0, { face: 180 }); put(temple, 'cnd_floor_brass', 0, 1.2, {});
         put(temple, 'brazier', -temple.fw / 2 + 1.4, -1.5, {}); put(temple, 'brazier', temple.fw / 2 - 1.4, -1.5, {});
         put(temple, 'crystal_cluster', -temple.fw / 2 + 1.3, -temple.fd / 2 + 1.2, { h: 1.8 }); put(temple, 'crystal_cluster', temple.fw / 2 - 1.3, -temple.fd / 2 + 1.2, { h: 1.6, noLight: true });
         put(temple, 'tripod_bowl', -2.6, 1.6, {}); put(temple, 'tripod_bowl', 2.6, 1.6, {}); put(temple, 'crystal_chandelier', 0, 0, { ceil: true, y: r2(FTm + 6.6) });
@@ -295,7 +295,7 @@ module.exports = {
         dec('hw_body', 42, 26, { face: 30 }); dec('rat', 41, 26, {}); dec('rat', 42, 27, {});
         /* THE KEPT ROOM (the dead end at 52..53 x 40..41): bars across it, chains, what is left of what was kept */
         dec('cell_bars', 52, 41, { face: 90 }); dec('wall_chains', 52, 40, { face: 90 }); dec('skull', 52, 40, {}); dec('hw_part_3', 53, 40, {}); dec('psx_old_mattress_mp_1', 53, 41, {});
-        dec('candle_ring', 53, 40, {});
+        dec('cnd_clump_5', 53, 40, {});
     },
 
     people(ctx) {

@@ -155,7 +155,7 @@ exports.build = ctx => {
   dec('P13-02', 'ocean_rock_6', 5, 6); dec('P13-02', 'ocean_rock_7', 4, 7); put('P14-02', 'signpost', 5, 4, { face: 0 }); dec('P15-02', 'cave_stone', 3, 5); dec('P15-02', 'ocean_rock_8', 4, 6);
   put('P13-03', 'campfire', 4, 6); put('P13-03', 'camping_tent', 2, 5, { face: 120 }); put('P13-03', 'camping_tent', 6, 7, { face: 240 }); put('P13-03', 'park_bench', 4, 8, { face: 0 }); put('P13-03', 'signpost', 6, 4, { face: 180 });
   native('P13-03', 'bigfoot', 2, 7, 60, say('shasta', 'bigfoot')); dec('P13-03', 'fallen_log', 5, 9);
-  dec('P14-03', 'candle_ring', 5, 6); dec('P14-03', 'instrument_drum', 6, 6); dec('P14-03', 'instrument_tambourine', 4, 7); dec('P14-03', 'instrument_guitar_lying', 6, 8); native('P14-03', 'shaman', 5, 5, 180); native('P14-03', 'ki fighter', 8, 7, 270);
+  dec('P14-03', 'cnd_clump_5', 5, 6); dec('P14-03', 'instrument_drum', 6, 6); dec('P14-03', 'instrument_tambourine', 4, 7); dec('P14-03', 'instrument_guitar_lying', 6, 8); native('P14-03', 'shaman', 5, 5, 180); native('P14-03', 'ki fighter', 8, 7, 270);
   dec('P15-03', 'cave_stone', 4, 6); dec('P15-03', 'dead_snag', 5, 7);
   { const q = S('P13-03', 8, 6); R.anchor('bayShasta', { x: mx(q[0]), z: mz(q[1]), face: 270 }); R.taken.add(q[0] + ':' + q[1]); }   // Room 14179's cabin door stands on Bunny Flat
   /* the trail down to the Woods */
@@ -211,11 +211,11 @@ exports.build = ctx => {
     { const h = B.dojo; h.put('psx_carpet_mp_1', 0, 0.2, { y: 0.02, face: 0 }); h.put('wing_chun_dummy', -3.5, -1.75, { face: 150 }); h.put('punching_bag', 3.5, -1.75); h.put('dojo_weapon_rack', 0, -2.85, { face: 180 });
       h.put('taiko_drum', 3.5, 1.75, { face: 250 }); h.put('psx_coffee_table_1', -3.5, 1.75, { face: 90 }); h.put('xmas_cocoa', -3.3, 1.6, { y: 0.66 }); h.put('xmas_cocoa', -3.8, 1.95, { y: 0.66 }); h.put('psx_pillow_mp_1', -2.5, 1.2); h.put('psx_pillow_mp_1', -2.6, 2.4, { face: 40 });
       h.put('candelabra', -4.6, -0.2); h.put('candelabra', 4.6, -0.2); h.put('privacy_screen', -4.3, 3.0, { face: 20 }); h.put('paper_lantern', -1.75, 0, { y: UP(h, 2.3), mount: 0 }); h.put('paper_lantern', 1.75, 0, { y: UP(h, 2.3), mount: 0 });
-      h.put('spear', 4.9, 1.0, WALL(h, 1.4, 270)); h.put('candle_ring', 0, 0.3, { y: 0.03 }); }
+      h.put('spear', 4.9, 1.0, WALL(h, 1.4, 270)); h.put('cnd_clump_5', 0, 0.3, { y: 0.03 }); }
     /* THE SPRING SHRINE (2 x 2 squares, middles +-1.75): the altar, the votive stand, the water jars */
     { const h = B.shrine; h.put('stone_altar', 1.75, -1.75, { face: 180 }); h.put('item_censer', 1.4, -1.75, { y: 0.96 }); h.put('meshy_crystal_shard', 2.2, -1.8, { y: 0.96 }); h.put('hw_candles', 1.8, -2.0, { y: 0.96 });
       h.put('votive_stand', -1.9, -2.5, { face: 180 }); h.put('candelabra', 0.2, -2.8); h.put('candelabra', 3.0, -0.4); h.put('greek_amphora', -2.8, 0.2); h.put('greek_amphora', -2.7, -0.8, { face: 60 }); h.put('wooden_bucket', -2.0, 0.6);
-      h.put('rug_round', 1.2, 0.8, { y: 0.02 }); h.put('ships_bell', 2.9, 2.9, { y: UP(h, 1.9), mount: 0, face: 0 }); h.put('candle_ring', 1.2, 0.8, { y: 0.03, noLight: true }); }
+      h.put('rug_round', 1.2, 0.8, { y: 0.02 }); h.put('ships_bell', 2.9, 2.9, { y: UP(h, 1.9), mount: 0, face: 0 }); h.put('cnd_clump_4', 1.2, 0.8, { y: 0.03, noLight: true }); }
     /* THE FIRE LOOKOUT: the map table under the windows, the telescope, the radio, a cot */
     { const h = B.lookout; h.put('map_table', 0, -1.75, { face: 180 }); h.put('item_binoculars', -0.5, -1.7, { y: 0.8 }); h.put('brass_telescope', 3.5, -1.75, { face: 20 }); h.put('radio_console', -3.5, -1.75, { face: 180 });
       h.put('cot', -3.5, 1.75, { face: 0 }); h.put('psx_pillow_mp_1', -3.5, 1.1, { y: 0.45 }); h.put('psx_bedside_table_1', -4.5, 0.2, { face: 90 }); h.put('field_radio', -4.5, 0.2, { y: 0.64, face: 90 }); h.put('psx_chair_mp_1', 1.0, -0.6, { face: 330 });

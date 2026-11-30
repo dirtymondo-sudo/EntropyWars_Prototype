@@ -147,7 +147,7 @@ exports.dress = ctx => { const { P, at, gx, gz, mx, mz } = ctx;
 
     [[16, 16], [23, 16], [16, 31], [23, 31]].forEach((q, i) => P('confessional_booth', q[0], q[1], { face: i % 2 ? 270 : 90 }));
     P('angel_statue', 43, 16, { face: 270 }); P('angel_statue', 43, 31, { face: 270 });
-    [[24, 18], [24, 29], [41, 18], [41, 29]].forEach(q => P('candle_ring', q[0], q[1]));
+    [[24, 18], [24, 29], [41, 18], [41, 29]].forEach(q => P('cnd_floor_brass', q[0], q[1]));
     [[19, 13.2, 180], [20, 34.8, 0]].forEach(q => at('holy_tapestry', mx(q[0]), gz(q[1]), { y: 5, face: q[2] }));
     exports.dress3(ctx);
     /* PASS 1, the figures: thirteen on the attic (the catalogue's robed `hooded_statue`, the tall `god_statue` in the middle), two on the steps' pedestals */

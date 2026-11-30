@@ -206,6 +206,7 @@ if (errs.length) throw new Error('misplaced:\n  ' + errs.join('\n  '));
   const all = reach(false), withB = reach(true), lost = [...all].filter(k => !withB.has(k) && !blk.has(k));
   if (lost.length) throw new Error('the dressing cuts the walk: ' + lost.length + ' square(s) no longer reached, e.g. ' + lost.slice(0, 8).join(' '));
   console.log('THE WALK CHECK: ' + all.size + ' squares reached, ' + blk.size + ' blocker squares, nothing cut off'); }
+require('./docs/interiors/candles.js').dress(props, CAT, {});   // THE CANDLE PASS (11-30)
 props.forEach(p => { if (!CAT[p.key]) throw new Error('not in the catalogue: ' + p.key); });
 
 /* ── THE DOORS ── */
