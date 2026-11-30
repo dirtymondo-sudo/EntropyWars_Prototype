@@ -213,13 +213,13 @@ module.exports = {
           inP('trestle_table', 1.4, -0.5, { y: F, face: 0, span: 2.3 }); inP('trestle_table', 3.8, -0.5, { y: F, face: 0, span: 2.3 });                                                                              // THE MODEL PASS: the `trestle_table` with its two benches (was three pack tables and eight stools); two at span 2.3: at its listed 3.5 m the model's top stands 1.22 m up (seen)
           inP('royal_throne', 6.0, -0.5, { y: F, face: 270 });
           const TT = F + 0.8;   // the trestle's top inP('xmas_turkey', 2.6, -0.5, { y: TT }); inP('xmas_roast', 1.2, -0.45, { y: TT }); inP('xmas_punch', 3.9, -0.55, { y: TT }); inP('xmas_champagne', 1.0, -0.7, { y: TT }); inP('xmas_champagne', 4.2, -0.3, { y: TT });
-          [[0.9, -0.85], [1.9, -0.15], [3.2, -0.85], [4.3, -0.15]].forEach(q => inP('psx_plate_mp_1', q[0], q[1], { y: TT })); [[1.6, -0.8], [3.5, -0.2], [2.2, -0.2]].forEach(q => inP('item_drinking_cup', q[0], q[1], { y: TT }));
-          inP('hw_candles', 2.0, -0.5, { y: TT, noLight: true }); inP('hw_candles_2', 3.4, -0.5, { y: TT, noLight: true });
+          [[0.9, -0.85], [1.9, -0.15], [3.2, -0.85], [4.3, -0.15]].forEach(q => inP('psx_plate_mp_1', q[0], q[1], { y: TT })); [[1.6, -0.8], [3.5, -0.2], [2.2, -0.2]].forEach(q => inP('west_glass', q[0], q[1], { y: TT }));
+          inP('mh_candle_l', 2.0, -0.5, { y: TT, noLight: true }); inP('mh_candle_m', 2.15, -0.35, { y: TT, noLight: true }); inP('mh_candle_l', 3.4, -0.5, { y: TT, noLight: true }); inP('mh_candle_m', 3.25, -0.65, { y: TT, noLight: true });   // (11-30: the vase-sized candles -> the medieval pack's)
           inP('candelabra', -0.4, -0.5, { y: F, noLight: true }); inP('candelabra', 6.3, 1.0, { y: F, noLight: true });
           inP('costume_rack', -2.2, -2.85, { y: F, face: 0 }); inP('psx_display_cabinet_mp_1', 0.4, -3.0, { y: F, face: 0 }); inP('psx_shelf_mp_3', 2.6, -3.05, { y: F, face: 0 }); inP('taiko_drum', 5.6, -2.6, { y: F });
           [-3.9, -3.4, -2.9].forEach(x => inP('psx_incognito_mask_mp_1', x + 6.4, -3.1, { y: 2.2, face: 0 }));                              // masks hung on the back wall over the cabinet
           inP('psx_painting_1', -3.6, -3.1, { y: 1.9, face: 0 }); inP('psx_painting_1', 6.6, -1.9, { y: 1.9, face: 270 });
-          inP('psx_glass_bottle_1', 3.2, 2.5, { y: F + 1.09 }); inP('psx_glass_bottle_2', 3.6, 2.6, { y: F + 1.09 }); inP('crystalBall', 5.4, 2.5, { y: F + 1.09 }); inP('tarotDeck', 5.0, 2.45, { y: F + 1.09 }); inP('item_drinking_cup', 4.3, 2.4, { y: F + 1.09 });
+          inP('psx_glass_bottle_1', 3.2, 2.5, { y: F + 1.09 }); inP('psx_glass_bottle_2', 3.6, 2.6, { y: F + 1.09 }); inP('crystalBall', 5.4, 2.5, { y: F + 1.09 }); inP('tarotDeck', 5.0, 2.45, { y: F + 1.09 }); inP('west_glass', 4.3, 2.4, { y: F + 1.09 });
           [3.2, 3.7, 4.4, 5.6].forEach((x, i) => inP(i % 2 ? 'psx_glass_bottle_2' : 'psx_glass_bottle_1', x, d / 2 - 0.52, { y: 1.56 })); [3.5, 4.9, 5.9].forEach(x => inP('xmas_champagne', x, d / 2 - 0.52, { y: 2.06 }));
           inP('psx_wooden_crate_2', 6.3, 2.2, { y: F }); inP('wooden_barrel', -2.6, 2.8, { y: F }); inP('wooden_barrel', -3.5, 2.75, { y: F });
           inP('psx_ceiling_lamp_1_on', -3.5, 0, { y: 2.42, noLight: true }); inP('psx_ceiling_lamp_1_on', 2.6, -0.5, { y: 2.42, noLight: true });

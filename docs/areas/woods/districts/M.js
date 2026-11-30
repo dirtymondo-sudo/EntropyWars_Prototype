@@ -196,8 +196,8 @@ module.exports = {
             /* the inside (a row-frame spot to the room: rot 90 puts +x of the row on the room's +z, +z of the row on its -x) */
             const at = (rx, rz) => ({ x: r2(cx - rz), z: r2(cz + rx) });
             const inP = (key, rx, rz, o) => props.push(Object.assign({ key }, at(rx, rz), o || {}));
-            inP('cot', -3.5, -1.75, { face: 0, y: 0.46 }); inP('sea_chest', -2.1, -1.75, { face: 90 }); inP('rocking_chair', 0.4, -2.1, { face: 20 }); inP('retro_radio', -4.6, -0.6, { y: 0.8 }); inP('rug_round', -0.9, 0.2, { y: 0.01 });
-            inP('cauldron', 3.4, -1.5); inP('skull', 3.2, 1.75, { y: 0.83, face: 250 }); inP('candle', 3.9, 1.6, { y: 0.83 }); inP('psx_vhs_tape_1', 3.5, 2.0, { y: 0.83 }); inP('psx_hand_saw_1', 1.9, -2.9, { y: 0.02 });
+            inP('cot', -3.5, -1.75, { face: 0, y: 0.46 }); inP('sea_chest', -2.1, -1.75, { face: 90 }); inP('rocking_chair', 0.4, -2.1, { face: 20 }); inP('retro_radio', -4.6, -0.6, { y: 0.8 });
+            inP('skull', 3.2, 1.75, { y: 0.83, face: 250 }); inP('candle', 3.9, 1.6, { y: 0.83 }); inP('psx_vhs_tape_1', 3.5, 2.0, { y: 0.83 }); inP('psx_hand_saw_1', 1.9, -2.9, { y: 0.02 });
             inP('psx_cobweb_1', -4.9, -3.1, { y: 2.3 }); inP('psx_cobweb_2', 4.9, 3.1, { y: 2.3 }); inP('trap_bear_shut', 1.6, 2.6); inP('meshy_burlap_sack', -1.8, -2.8); inP('wooden_bucket', 1.2, -2.9);
             inP('railway_lantern', lx + 1.6, d / 2 + 2.4);   // on the porch boards
             /* THE INTERIOR PASS: lived in, then left. Blockers on the squares' middles (the cot, the table), the rest against the walls or off the middles;
@@ -206,8 +206,8 @@ module.exports = {
             inP('psx_armchair_1', 1.5, -1.3, { face: 60 }); inP('psx_carpet_mp_1', 1.9, -0.9, { y: 0.17, face: 90 }); inP('psx_shelf_mp_3', 4.75, -0.6, { face: 270 });
             inP('psx_canned_food_mp_1', -1.9, -3.08, { y: 1.72 }); inP('psx_canned_food_mp_1', -1.6, -3.08, { y: 1.72 }); inP('psx_tin_can_mp_1_rusty', -0.7, -3.08, { y: 1.72 }); inP('psx_book_mp_1', -1.0, -3.08, { y: 2.27 }); inP('psx_clock_1', -1.9, -3.08, { y: 2.27 });
             inP('psx_painting_1', -w / 2 + 0.36, -1.9, { y: 1.9, face: 90 }); inP('wall_chains', 4.9, 2.4, { face: 270 }); inP('psx_butcher_knife_mp_1', 3.1, 2.05, { y: 0.83, face: 40 }); inP('psx_plate_mp_1', 3.8, 1.9, { y: 0.83 });
-            inP('psx_wooden_crate_2', -1.6, 2.75); inP('psx_jerrycan_1', -0.9, 2.95); inP('psx_glass_bottle_1', 3.4, -2.75, { y: 1.86 }); inP('hw_candles', 4.0, -2.75, { y: 1.86 }); inP('psx_ceiling_lamp_1_on', 0, 0, { y: 2.42, noLight: true });
-            inP('psx_old_mattress_mp_1', -3.5, 2.5, { face: 90, y: 0.17 }); inP('psx_pillow_mp_1', -4.3, -1.75, { y: 0.78 });
+            inP('psx_wooden_crate_2', -1.6, 2.75); inP('psx_jerrycan_1', -0.9, 2.95); inP('psx_glass_bottle_1', 3.4, -2.75, { y: 1.86 }); inP('hw_candles', 4.0, -2.75, { y: 1.86 });
+            inP('psx_pillow_mp_1', -4.3, -1.75, { y: 0.78 });
             /* THE PACK PASS (2026-11-30, mondo: "use those and these to dress the woods"): the medieval hut pack (`mh_*`), the western pack (`west_*`) and the
                melee pack (`mel_*`, tools as decor). Row frame here: the back wall (row -z) is the room's +x, so a `_lean` tool or a wall piece facing the room
                wears face 270. Every piece against a wall or on a top, the door's square and the way to the hearth clear. */

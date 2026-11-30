@@ -304,6 +304,10 @@ build(ctx) {
     In('meshy_rope', -1.6, -3.9, 0); In('outboard_motor', 1.5, -4.2, 0); In('wooden_bucket', -1.4, -2.6, 0); In('psx_metal_barrel_mp_1', -4.2, -1.7, 0); In('tire_stack', 4.2, -1.9, 0); In('psx_supply_crate_1', 2.2, -3.9, 15); In('hand_truck', 2.2, 0.9, 250);
     In('ship_wheel', 4.78, 0, 270, 1.7); In('beach_life_ring', 4.78, -2.6 + 1.2, 270, 1.6); In('ships_bell', -4.78, -1.3, 90, 1.9); In('star_chart', -4.78, 3.9, 90, 1.45);
     In('ship_model', -3.6, 3.2, 90, 0.76); In('brass_telescope', -2.7, 4.3, 200); In('folding_chair', -2.2, 3.0, 270); In('sea_chest', -4.1, 1.7, 90); In('railway_lantern', 1.5, 4.3, 0); In('meshy_burlap_sack', 4.1, 2.0, 40); In('meshy_burlap_sack', 3.3, 1.7, 160); In('doormat', SHED.door.lx, 4.4, 0, 0.01);
+    /* THE MEDIEVAL HUT PACK (2026-11-30, mondo: "Go ahead and add these to those other places you said"; data.js HQ_CATALOGUE_ALL `mh_*`): rows ADDED, the shed's own all
+       kept. An oak barrel and a crate with the freight (`noBlock`: they stand off the squares' middles), a sack on its side, a tub of water for the catch, a stool at the
+       net bench, a hand lantern on the harbour desk. */
+    In('mh_barrel', -4.25, -0.75, 0, 0, { noBlock: true }); In('mh_crate', 2.6, -0.55, 30, 0, { noBlock: true }); In('mh_sack_laying', 2.6, 2.3, 60); In('mh_tub_water', -1.9, -1.85, 0); In('mh_stool', -0.6, -2.5, 20); In('mh_lantern_lit', -3.6, 4.15, 0, 0.76);
 },
 
 place(ctx) {
