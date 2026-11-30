@@ -108846,6 +108846,27 @@ const HQ_NPC_PLACES = {
     site_prebuilt_hollow_earth_ug_west: ['antperson @W:Well Bottom >W', 'antperson @W:Low Gallery >W'],   // THE WEST TUNNEL's labyrinth room (2026-11-20): the nest by the well, the den
     site_prebuilt_hollow_earth_ug_long: ['antperson @L:Nest >L', 'antperson @L:Last Chamber >L'],   // THE LONG TUNNEL is a labyrinth room (2026-11-20, bake-underground.js): its crawlers keep to the nest and the deep end
     site_prebuilt_hollow_earth_ow_tunnelway: ['antperson @T >T'],
+    /* ── HYPERBOLEA (2026-11-30, the thread "Populate Hyperbolea and write its quest"; mondo's OK on the plan doc "Sword and sorcery area plan", the "Who lives
+       there" table, and the board's five district places under Hyperbolea): the land the Flood never reached. Big outdoor land, so a full crowd outside; the
+       walk-in rooms get nobody of their own. Bosses and one-of-a-kind keep to their place (`stay`): the Hydra + the Minotaur in the Pit, the Ouroboros at the
+       Serpent Temple, the Sorcerer in the Black Tower. The Nephilim are NOT placed (behind the sealed door in the Skull Temple: a hint only). Agartha's
+       Nordics never come here. */
+    site_prebuilt_hollow_earth_ug_hyperbolea: [
+        /* S THE RED STEPPE: the tribe at the Hide Camp, its raiders, its herds, the dead on the Old Battlefield */
+        'barbarian m @S:Hide Camp >S', 'barbarian f @S:Hide Camp >S', 'shaman f @S:Hide Camp stay', 'shaman m @S:Hide Camp >S', 'amazon @S:Proving Ring >S',
+        'rider m @S:Herd Plain >S', 'rider f @S:Standing Stones >S', 'mammoth @S:Herd Plain >S', 'dinosaur @S:Herd Plain >S x2', 'giant @S:Old Battlefield >S,G',
+        'centaur m @S:Standing Stones >S', 'centaur f @S:Standing Stones >S', 'skeleton @S:Old Battlefield >S x2', 'valkraye @S:Bone Gate >S',
+        /* G THE FALLEN GIANT: the bone-reader in the Skull Temple, the bronze hand's guard, the raisers of the dead */
+        'tarotdactyl @G:Skull Temple stay', 'golem @G:Giant\'s Hand stay', 'necromancer f @G:Fallen Giant >G,S', 'skeleton @G:Fallen Giant >G',
+        /* J THE MUSHROOM JUNGLE: the hunters, the beasts, Hollow Earth's own folk; the Ouroboros keeps to its temple */
+        'leopard girl @J:Mushroom Jungle >J x2', 'beast tamer @J:Falls >J', 'ouroboros @J:Serpent Temple stay', 'dinosaur @J:Mushroom Jungle >J', 'king kong @J:Falls >J',
+        'bear m @J:Mushroom Jungle >J', 'mushroom girl @J:Mushroom Jungle >J', 'mole man @J:Falls >J',
+        /* C THE WICKED CITY: the Reptilian rulers, the Draconian guard at the Brass Gate, the Pit's fighters and beasts, sell-swords in the Bazaar */
+        'reptilian @C:Bazaar >C x2', 'draconian @C:Brass Gate stay x2', 'gladiator m @C:Pit >C', 'gladiator f @C:Pit >C', 'minotaur @C:Pit stay', 'hydra @C:Pit stay',
+        'swordfighter m @C:Bazaar >C', 'swordfighter f @C:Thieves >C',
+        /* K THE SKULL CRAG: the Harpies on their ledges, the dragon over the crag, the tower's Sorcerers, Warlock and Necromancer */
+        'harpy @K:Harpy Nests >K x3', 'dragon @K:Harpy Nests >K', 'sorcerer m @K:Black Tower stay', 'sorcerer f @K:Black Tower >K', 'witch m @K:Black Tower >K',
+        'necromancer m @K:Crag Stair >K'],
     /* ── THE D.U.M.B. ── */
     site_prebuilt_dumb_base: ['general @C:Big Board >C,R', 'politician m @C:Round Table stay', 'marksman m @C:Vault Gantry >C,P', 'marksman f @C:Comms >C,P', 'janitor @C:Great Room >C,P,R,S,K',
         'mad scientist m @R:Labs >R,S,K', 'grey @R:White Rooms >R,S x2', 'symbiote @R:Vat Hall >R,S', 'telepath m @S:Chambers 01 stay', 'telepath f @S:Chambers 02 stay', 'juggernaut @S:Hub stay', 'shadow entity @S:Level >S,K',
