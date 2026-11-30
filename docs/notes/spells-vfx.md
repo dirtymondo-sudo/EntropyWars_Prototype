@@ -5911,3 +5911,12 @@ TRUCKER, FARMER and CAMERAMAN, 24 spells, all "generic only" in the audit (proje
   with project files `spell-polish/thread1/sheet.py`; before / after sheets in `spell-polish/thread1/{before,after}/`.
 - Open: the Meshy semi cab's front is guessed (`_TD_SEMI_YAW`), the horn's too (`_TD_HORN_YAW`); turn them if a capture shows
   one driving backwards.
+
+## THE GENERAL'S JETS — the military pack's F-15 and F-22 in his air strikes (2026-11-30)
+mondo 11-30: "add these military vehicles ... and also for the general's spell". three-vfx-effects.js `_WPN_MODELS.milF15` / `milF22` =
+BitSoft's jets (the files on Area 51's hangar apron, nose on +Z, no tweak). `_finJetMeshy(ts, color, key)`: a strike that names a key flies
+that jet once it has streamed, the Meshy F-22 (`jet`) until then. Decapitation Strike (`_goDecapitation3D`) = a pair of F-15s; Air Support
+(`_sigAirSupport3D`, his finisher) = the lead F-15 drops, the wingman F-22 comes down. Nothing else changed: the same paths, heights,
+bombs, burners, timings and relays (the host already relays both); every other race's flyover keeps the Meshy F-22. A General on the board
+moves the two files to the front of the match's drip warm. Not seen in a browser cast (the change is which model the same holder wears);
+the two files are seen on screen in Area 51.

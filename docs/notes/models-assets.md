@@ -2603,6 +2603,56 @@ parts (wings, jaw) are cut by position and get their own bone. Notes: champions-
 - The pixel sprites: the Sprite AI recipe above (import the cut concept at 128, `sprite_restyle` normal, `palette_extras: 4`,
   `size: 128`, every colour named), 2 tokens each.
 
+## THE PSX FLORIDA BEACHFRONT PACK (2026-11-30, bake-florida-pack.js; mondo's upload for the Beach and the shores)
+mondo 11-30: "i have this beach pack to dress the beach and shores, same instructions as above, utilize this asset pack along with whats already
+there, add to model and prop list, see where else these would be useful if at all".
+- **The pack:** AssetsFactory's "PSX 80s Florida Beachfront 3D Kit", THE FREE SAMPLER: 15 of the full kit's 96 pieces (the zip
+  `free-psx-80s-florida-beachfront-sampler-free-sample.zip`, 11.9 MB, sha256 88ac879e). `LICENSE.txt` IS in the zip ("AssetsFactory Asset License
+  v1.0": use in games, commercial or not; never resell or hand on the files themselves; credit appreciated, not required; "no AI was used").
+  Home: project files `asset-packs/psx-florida-beachfront/` (zip, unzipped, the baked GLBs, a contact sheet); contents list in
+  `asset-packs/contents-lists/`. Each piece ships as FBX + GLB in two looks, `detailed/` and `ps1/`; THE GAME WEARS THE PS1 LOOK (128 px/m, 16
+  colours, nearest filter).
+- **THE BAKE** `node bake-florida-pack.js <pack>/ps1/glb <out dir>` (plain Node, no Blender): each `SM_Florida_<Name>.glb` -> `fl_<name>.glb`. Two
+  edits, neither to the art: the pack's collision shells (nodes named `…-colonly`, a Godot convention: three.js draws them as grey boxes) are taken
+  out with their bytes, and the piece is set with its foot on the origin (the pack hangs a wall or a slab from its corner). Meshes, UVs, materials
+  and pictures are the pack's own.
+- **R2** `Assets/world/packs/assetsfactory_psx_florida_beachfront/fl_*.glb`, 15 files, 13 to 116 KB (+ `find-unoptimized.js --fix`, RULE #1f).
+- **THE CATALOGUE** data.js `HQ_CATALOGUE_ALL`, the top block, group `PSX Florida Beachfront pack` (so the editor's MODELS tab shows them
+  together). Sizes are the pack's own metres. A piece's front is +z.
+
+  | Key | What | Size (w x h x d, m) | How it stands |
+  |---|---|---|---|
+  | `fl_beach_umbrella` | a coral + white striped umbrella, a scalloped valance | 1.85 x 2.43 x 1.85 | a blocker (the pole); the last 0.25 m of the pole is its spike |
+  | `fl_beach_lounger` | a folding lounger, a striped canvas sling on steel | 1.7 x 0.94 x 0.58 | long along x, the raised head at -x: `face: 180` = the feet to the east |
+  | `fl_pool_lounger` | a pool lounger, white vinyl straps on aluminium | 0.63 x 0.83 x 1.75 | long along z, the head at -z: `face: 90` = the feet to the east |
+  | `fl_beach_ball` | red, white and teal panels | 0.4 | afloat: `y: -1.95, hover: 0.58` in the city's sea |
+  | `fl_surfboard_short` | a white shortboard, pink and yellow nose, coral fin | 1.93 x 0.17 x 0.5 | LYING FLAT (the Meshy `surfboard_*` stand upright: use both) |
+  | `fl_pool_float_flamingo` | an inflatable pink flamingo ring | 1.12 x 1.0 x 1.2 | on sand as it is; afloat `y: -1.95, hover: 0.5` |
+  | `fl_palm_christmas` | a short Christmas palm, a grey ringed trunk, eight fronds | 3.1 x 4.35 x 3.6 | a prop, not a `tree` row (no sway, no flora rule): on sand or soil only |
+  | `fl_fire_hydrant` | a yellow hydrant with green caps | 0.4 x 0.75 x 0.34 | the game's own red `fire_hydrant` stays the city's; this is the sea front's |
+  | `fl_hotel_wall_pink` | the pink hotel wall, one storey, a cream cornice | 2 x 3 x 0.24 | the pink outside is +z, the inside (teal dado, beige) -z |
+  | `fl_hotel_wall_window` | the same wall with a sash window under a cream eyebrow | 2 x 3 x 0.72 | its box holds the eyebrow: set it 0.24 m OUT from a plain wall's line |
+  | `fl_hotel_corner_round` | the wall's rounded outside corner | 0.24 x 3 x 0.24 | its round sides are +z and -x: `face: 270` = a north-west corner, `180` = a south-west one |
+  | `fl_hotel_floor_terrazzo` | a terrazzo floor slab | 2 x 0.2 x 2 | `y: -0.18` lays it flush in level ground |
+  | `fl_pool_deck_pink` | a pool deck slab, pink and sand checker pavers | 2 x 0.2 x 2 | the same |
+  | `fl_sidewalk` | a concrete sidewalk slab scored in four | 2 x 0.2 x 2 | the same |
+  | `fl_road_centerline` | an asphalt road slab, a yellow centre line | 2 x 0.2 x 2 | the same (the game's roads are the field's own sheets: a car park, a drive, a set piece) |
+
+- **THE PACK'S GRID IS 2 m, THE GAME'S IS 3.5 m.** The wall and floor pieces do not snap to squares: build a small free-standing thing from them
+  (a cabana, a pool terrace, a screen wall), not a whole building, and close its top with a drawn roof (the sampler has no roof, door or ceiling
+  piece; the full kit has).
+- **WHERE IT STANDS (11-30):** Disaster City's beach, laid by `docs/disaster-city/florida.js` (areas-complexes.md "THE BEACH, THE FLORIDA PACK"):
+  a beach club of nine umbrella sets, a pink cabana with a sun terrace, six palms, the Shore's and Bayside's sets, three hydrants on the coast road.
+- **THE FRONDS (three-renderer.js `_hqPropMatPick`):** a material named `Florida_…PalmFrond` gets its own picture as a glow (0.34), or the
+  fronds are black seen from under (a thin card lit from above only).
+- **THE FLAMINGO RING TAKES A BLOCKER** though its row says `foot: 0` (measured in the room: 0.6 m). On ground a walker crosses, give its prop
+  `noBlock: true`.
+- **WHERE ELSE IT FITS (ideas, nothing built; mondo's word first):** Katana Island's bay and East Shore and the Volcano Island's beach
+  (umbrellas, loungers, boards, balls); the Hills' Cove and the pools of its houses (pool loungers, pool deck slabs, flamingo rings afloat);
+  the Bayside Mall's and the Hotel's pool decks and any motel yard (pool deck + terrazzo slabs, pool loungers, the palm); the Estate's Lake shore
+  and the Harbour's quay (a few loungers, a ball); the pink wall pieces as a pool bar, a changing hut or a screen wall wherever a small Florida
+  building fits (never a whole building: the grid note above); the palm on any sand or soil in a warm zone. The loungers could take a `seat` /
+  lie-down later. THE FULL KIT (96 pieces: roofs, doors, more hotel walls, signs, cars) would let a whole motel be built from it.
 ## THE MEDIEVAL HUT PACK (2026-11-30, mondo's upload for Came A Lot's insides)
 mondo 11-30: "i have this medieval pack to dress the camelot interiors ... utilize this asset pack along with whats already there, add to model list,
 see where else these would be useful". The zip (`ps1-style-medieval-hut-interior-game-ready-assets-pack.zip`, 841 KB, sha256 894a7671) is ONE
@@ -2741,3 +2791,65 @@ list ... easy for future threads to use and there arent missing items ... see if
   `west_hutch` is an EMPTY wide shelf unit (seen in the probe): use it only where the thread fills its shelves (Nowhere's store does); the piece with crockery is `west_dresser`.
   Face in each file is that file's own rule: the Estate's `put` turns it (a piece on the back wall wears 0), the Lodge's and the Inn's do not (back wall 180).
 
+## THE MILITARY VEHICLES PACK (2026-11-30, bake-military-pack.py; mondo's upload for Area 51 + the General)
+mondo 11-30: "add these military vehicles to area 51 and anywhere else they might fit. Like if there's a helicopter pad or news station in
+disaster city, and also for the general's spell." Two zips in R2 `dirtymondo/inbox/` (the same pack as FBX and as one .blend), BitSoft
+(fab.com / itch.io / cgtrader). Licence (readme): personal and commercial use, no resale as an asset, no AI training. Filed at
+`/mnt/project-files/asset-packs/bitsoft-military-vehicles/`.
+- **The tool:** `python3 -I bake-military-pack.py "<pack>/Military Vehicles.blend" <out dir>` (needs `pip install bpy pillow numpy`). The
+  .blend holds every object hidden: the tool unhides, bakes each object's world matrix into its mesh, centres the hull in plan, wheels (keel)
+  at y 0, THE NOSE AT +Z, nearest filter, alpha mode per picture (glass BLEND, the cruiser's masts MASK). Pictures untouched.
+- **ONE MESH A VEHICLE.** The first cut kept the rotors and the Bradley's turret as child nodes (to turn them later): the game's prop
+  build drew them off their axles and measured the scattered pieces (a helicopter at half size, its rotor standing in the next pen). They are
+  joined into the hull. A rotor that turns needs engine work first (a prop's child nodes are not kept in place).
+- **The eight keys** (data.js HQ_CATALOGUE_ALL top, group `Military Vehicles pack`, R2 `Assets/world/packs/bitsoft_military_vehicles/`):
+  `mil_ah64` (AH-64, 18.56 m with the rotor, hull 17.66), `mil_ch53` (CH-53, 38.6 m with the rotor, rotor disc 32.5 m), `mil_f15` (19.52 x
+  12.96), `mil_f22` (18.71 x 13.41), `mil_m3` (Bradley, 6.82 x 3.57), `mil_cg47` (the cruiser, 173 x 16.8 x 51 m, keel at y 0: sink it about
+  10 m in a sea), `mil_tree1` / `mil_tree2` (the pack's two firs, 25 m; catalogue only). The pack's terrain and water slabs are its
+  diorama's ground: not in the game.
+- **FACE:** the nose looks `face` (0 north, 90 east), like every prop whose front is +Z.
+- **Optimized copies:** `node find-unoptimized.js --fix` kept all eight as they are (already small: 0.2 to 1.9 MB); OPTIMIZE_KEPT.json rows.
+- **Where they stand:** Area 51 (areas-complexes.md "AREA 51, THE MILITARY VEHICLES"); the AH-64 on the Late Fees Tower's helipad in
+  Disaster City (`districts/E.js`, at 13 m span so it stays on the 10.8 m pad). NOT placed: the cruiser (it wants open sea 180 m long off
+  the Harbour or the port quay; the coast is held by the Beach threads today), the trees.
+- **The General's air strikes** fly the pack's jets (three-vfx-effects.js `_WPN_MODELS.milF15` / `milF22`, `_finJetMeshy(ts, color, key)`):
+  Decapitation Strike = a pair of F-15s, Air Support (his finisher) = the F-15 that drops and the F-22 that comes down. While a pack jet
+  streams, the old Meshy F-22 (`jet`) flies, as before. Other races' air strikes are unchanged. Notes: spells-vfx.md.
+
+
+## THE PSX STORAGE & CONSTRUCTION PACK (2026-11-30, bake-construction-pack.py; mondo's upload)
+mondo 11-30: "Uploaded this construction pack to dress the industrial district with. same instructions as the western town and camleot threads."
+- **The pack:** AQUICOR's "PSX Low-Poly Storage & Construction Pack" (CGTrader), 198 pieces, 140 pictures of 64 to 512 px. Two uploads in R2
+  `dirtymondo/inbox/`: the zip (blend, FBX, OBJ, GLB, textures, renders, README) and `cgtrader_optimized_…fbx`, the same FBX as the zip's with CGTrader's
+  wrapper. THE SOURCE USED IS THE ZIP'S GLB (pictures inside it, cut-outs marked, nothing to re-link). Filed at `/mnt/project-files/asset-packs/psx-storage-construction/`.
+- **Licence (the README):** personal and commercial use and changes allowed; no redistributing, reselling or repackaging the assets as-is. Some pictures
+  are derived from modified Freepik resources. Same footing as the other bought packs: in the game, never offered as files.
+- **The bake:** `python3 -I bake-construction-pack.py <pack>/GLB/psx-low-poly-storage-construction-pack.glb <out dir>` (plain Python + Pillow, no Blender).
+  One GLB a piece, `con_<the pack's name>.glb`, meshes, UVs and pictures untouched; the piece is only moved off the pack's show floor (centred, foot at y 0),
+  its material rows set to no metal / full roughness / NEAREST, Blender's default specular + ior rows dropped. The pack's own four cut-out materials stay
+  cut-outs (the wire shelf, the mesh cage, the slatted boxes); everything else is opaque as the pack has it. Two names are spelled right
+  (`heavy_rubber_bucket`, `garden_fork`). R2: `Assets/world/packs/aquicor_psx_storage_construction/` (9.8 MB in all), optimized copies in `Assets/opt/`
+  (190 KTX2 + meshopt, 8 kept as they were: RULE #1f).
+- **The catalogue:** 198 rows at the top of data.js `HQ_CATALOGUE_ALL`, editor group `PSX Storage & Construction pack`. Sizes are the pack's (1 unit = 1 m).
+  A row WITH `foot` stands in the way: drums, crates of 0.45 m and up, shelving, cages, tanks, containers, skips, road blocks, barriers, concrete pipes,
+  bulk bags, barrows, tall gas bottles. A row WITHOUT is clutter to walk through: hand tools, cans, buckets, cones, pallets, metal sheets, sacks, ladders,
+  beams, bars, pipes. A flat piece (under 0.25 m high) is fitted by `span` (its longest side), the rest by `h`.
+- **How the families stand (measured):**
+  - 40 ft containers (`con_metal_{red,white,yellow,blue}_large_closed_container`, + two `broken_…`): 3 x 3 x 12 m, long along z. **At `h: 3.5` one is
+    exactly 1 x 4 squares** (3.5 x 14 m); a second on top wears `y: 3.5`. The broken yellow one bulges to 3.8 m: `h: 3.0` and a free square beside it.
+  - 20 ft containers (`con_metal_blue_closed_container`, `con_metal_green_open_container` = hollow, one end open): 2.5 x 2.5 x 6 m; at `h: 2.92` 1 x 2 squares.
+  - `con_metal_white_large_round_fuel_tank`: 16.6 m across, 10 m high: a 5 x 5 yard. `con_metal_yellow_thin_round_fuel_tank` 2.8 m x 8 m on legs and
+    `con_concrete_round_water_tank` (a water tower, 3.8 m x 11.6 m): one square / 2 x 2. Lying fuel tanks 4.45 m: face 90 across two squares.
+  - Shelving `con_clean_metal_gray_shelving` / `con_rusty_metal_gray_shelving`: 2.13 w, 0.58 d, boards at **0.25 / 0.88 / 1.52 / 2.15 m**; the wire one
+    at 0.2 / 0.74 / 1.28 / 1.82; the rough one (2.94 w) at 0.29 / 1.1 / 1.95. A thing on a board wears `noSeat: true` (the table-top rule would lift it).
+  - Pallets: 0.17 to 0.24 high; a stack = `y` steps of the pallet's own height. A crate on a pallet wears `y: 0.24` (light pallet) / 0.17 (old, multi, coloured).
+  - Road blocks and barriers are long along x: face 90 runs them north-south. Tools, sheets and pallets lie flat as the pack has them; shovels, forks,
+    saws, ladders and bars STAND (they need a wall or a pile behind them).
+- **Where it stands now:** Disaster City's Industrial district, yards and insides: areas-complexes.md "INDUSTRIAL, THE CONSTRUCTION PACK PASS".
+- **Where else it fits (ideas, nothing built; mondo's word first):** the Harbour's quay and the Long Pier (containers, pallets, drums: the same ships
+  that feed Industrial); the Bayside port quay; the Sewers' pump rooms and maintenance bays (shelving, tools, buckets, gas bottles, cones); the D.U.M.B.'s
+  stores and motor pool and Area 51's hangars (drums, fuel tanks, cages, shelving); the Desert's Western Town works and the highway rest stops (road
+  blocks, cones, barriers: any road works); the Hills' building plots and any half-built house (bulk bags, barrows, cement, ladders, pipes); the Estate's
+  ranch barn and the Corn Fields' sheds (garden fork, hoe, sickle, barrows, water trough = `con_water_tank`); the Mountains' lodge workshop; Moon and Mars
+  bases (gas bottles, drums, cages); DOOR HQ's janitor closets and loading dock (the Doorman's kit: buckets, ladders, tools); plot dungeons' store rooms
+  (crates, shelving); and as PvP board cover (drums, crates, road blocks are all one-square solids).

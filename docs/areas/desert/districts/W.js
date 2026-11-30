@@ -580,7 +580,11 @@ function dress() {
     { const a = sheet(), T = 0x7a5a40; for (const s of [-1, 1]) { a.box(s * 4.0, 0, 0, 0.36, 5.2, 0.36, WD2, T); a.box(s * 3.3, 4.2, 0, 1.4, 0.2, 0.2, WD2, T); } a.box(0, 4.8, 0, 9.2, 0.34, 0.34, WD2, T);
         feat({ k: 'arch', id: 'des:w:gate', x: gx(54), z: gc(35), rot: 0, parts: a.P }); Pm('cattle_skull', gx(54), gc(35) + 0.2, { y: 4.3, face: 180, span: 1.1 });
         feat({ k: 'rail', x0: gc(49), z0: gc(35), x1: gx(54) - 4.0, z1: gc(35), model: 'ranch' }); feat({ k: 'rail', x0: gx(54) + 4.0, z0: gc(35), x1: gc(59), z1: gc(35), model: 'ranch' }); }
-    P('signpost', 51, 40, { face: 90 }); dec('psxg_rock_1', 50, 38); dec('psxg_dead_bush_1', 57, 39); dec('cattle_skull', 56, 43); dec('psxg_rock_3', 49, 44); P('dead_snag', 58, 45, {}); dec('psxg_dead_bush_2', 51, 46); dec(crate, 55, 37);
+    /* NO ROAD TO NOWHERE (2026-11-30, mondo: "if the roads dont lead to any zone then there shouldt even be a road out there"): the trail came in
+       from the old Highway to the south, and a branch ran to the west line. Since One World no room stands past either line, so the trail ends at
+       this gate (the range beyond it is open sand) and the branch and its crossroads signpost are gone. */
+    for (let j = 37; j <= 47; j++) { setPaint(53, j, 'sand'); setPaint(54, j, 'sand'); } for (let i = 48; i <= 52; i++) { setPaint(i, 41, 'sand'); setPaint(i, 42, 'sand'); }
+    dec('psxg_rock_1', 50, 38); dec('psxg_dead_bush_1', 57, 39); dec('cattle_skull', 56, 43); dec('psxg_rock_3', 49, 44); P('dead_snag', 58, 45, {}); dec('psxg_dead_bush_2', 51, 46); dec(crate, 55, 37);
     /* THE WAGON CAMP (P09-04): logs to sit on round the fire, the pot, the horse line */
     P('fallen_log', 66, 42, { face: 0 }); P('fallen_log', 68, 44, { face: 90 }); dec(keg, 63, 42); dec(crate, 70, 46); dec(sack, 62, 44); dec('wooden_bucket', 65, 46); lamp(gc(64), gc(43), 0.02);
     P('hitching_rail', 62, 46, { face: 0 }); Pm('horse', gc(62), gc(46) + 1.7, { face: 0 }); Pm('horse_brown', gc(62) + 1.5, gc(46) - 1.7, { face: 180 }); dec('psxg_dead_bush_1', 61, 38); dec('psxg_rock_2', 70, 40);

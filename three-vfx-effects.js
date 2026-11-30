@@ -11769,6 +11769,12 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
            first across the strike box) — bake the same ry flip */
         jet:         { file: 'Meshy_AI_f22_fighter_jett_0713025555_texture.glb',  axis: 'z',
                        tweak: { ry: Math.PI } },
+        /* THE MILITARY VEHICLES PACK (2026-11-30, mondo: "add these military vehicles ... and also for the general's spell"):
+           BitSoft's F-15 and F-22, the same files that stand on Area 51's hangar apron (data.js `mil_f15` / `mil_f22`, nose
+           already on +Z). The General's own air strikes fly them: Decapitation Strike a pair of F-15s, Air Support the F-15
+           that drops and the F-22 that comes down (_finJetMeshy's third argument). */
+        milF15:      { url: 'https://cdn.entropywars.net/Assets/world/packs/bitsoft_military_vehicles/mil_f15.glb', axis: 'z', matte: true },   /* (the pack's materials are metallic 1: black on the stage without the matte bake) */
+        milF22:      { url: 'https://cdn.entropywars.net/Assets/world/packs/bitsoft_military_vehicles/mil_f22.glb', axis: 'z', matte: true },
         /* the Meshy export is authored tip-DOWN — the baked rx flip makes
            the normalized instance tip-UP, which is what every sword effect
            assumes (Excalibur/iai flip/lay it themselves from there) */
@@ -12373,6 +12379,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         for (var mk = 0; mk < _WPN_DRIP_MISC.length; mk++) _wpnDripQueue.push('misc:' + _WPN_DRIP_MISC[mk]);
         /* THE CASTER'S OWN BLADE (2026-11-27): a Shogun or a Samurai Slug on the board streams the katana first */
         try { if (typeof state !== 'undefined' && state && state.units && state.units.some(function (u) { return u && (u.race === 'shogun' || u.race === 'samurai slug'); }) && _wpnDripQueue.indexOf('katana') > 0) { _wpnDripQueue.splice(_wpnDripQueue.indexOf('katana'), 1); _wpnDripQueue.unshift('katana'); } } catch (e) {}
+        /* THE MILITARY VEHICLES PACK (2026-11-30): a General on the board streams the two jets his air strikes fly first */
+        try { if (typeof state !== 'undefined' && state && state.units && state.units.some(function (u) { return u && u.race === 'general'; })) ['milF22', 'milF15'].forEach(function (k) { var i = _wpnDripQueue.indexOf(k); if (i > 0) { _wpnDripQueue.splice(i, 1); _wpnDripQueue.unshift(k); } }); } catch (e) {}
         /* THE DRAGON WING (2026-10-27): a dragon on the board warms the wing its finisher (Hoard) wears */
         try { if (typeof state !== 'undefined' && state && state.units && state.units.some(function (u) { return u && u.race === 'dragon'; })) _wpnDripQueue.push('wing:dragon'); } catch (e) {}
         /* THE REAL BODIES (2026-10-28): the props of the executions whose executioners are on the board stream first */
@@ -38726,8 +38734,10 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
        the F-22 — the SAME Meshy jet the flyover and Area 51 use
        (_WPN_MODELS.jet, nose on +Z), with the two afterburner glows hung
        at its tail. No procedural jet (the loading screen loads 'jet'). */
-    function _finJetMeshy(ts, color) {
-        var inst = _wpnReady('jet') ? _wpnInstance('jet', ts * 2.0) : null;
+    function _finJetMeshy(ts, color, key) {
+        /* `key` (2026-11-30): the General's strikes name a pack jet ('milF15' / 'milF22'); while it streams, the F-22 every other strike flies */
+        var inst = (key && _wpnReady(key)) ? _wpnInstance(key, ts * 2.0) : null;
+        if (!inst) inst = _wpnReady('jet') ? _wpnInstance('jet', ts * 2.0) : null;
         if (!inst) return _finJet(ts, color);
         inst.setFade(1);
         var g = inst.group, burners = [];
@@ -38953,7 +38963,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var g = new THREE.Group(); g.position.set(wpT.x, wpT.y, wpT.z);
         var body = _finBodyMesh(ts); g.add(body);
         var FAR = ts * 14, ALT = ts * 2.6, yaw = Math.atan2(ux, uz);
-        var lead = _finJetMeshy(ts, 0x4a5560), wing = _finJetMeshy(ts, 0x56606a);
+        var lead = _finJetMeshy(ts, 0x4a5560, 'milF15'), wing = _finJetMeshy(ts, 0x56606a, 'milF22');   /* THE MILITARY VEHICLES PACK (2026-11-30): the F-15 drops, the F-22 is the one that comes down */
         var jets = [lead, wing];
         for (var j = 0; j < 2; j++) { jets[j].group.rotation.y = yaw; jets[j].group.visible = false; g.add(jets[j].group); }
         var sideX = -uz, sideZ = ux;   /* the wingman flies off the lead's right */
@@ -60939,7 +60949,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
            until it loads) and the stick of bombs is the Meshy missile, nose down (nothing until it loads). The jets
            come in lower (2.6 tiles, not 4.2) so the hold camera on the target has them in frame. */
         for (var j = 0; j < 2; j++) {
-            var jm = _finJetMeshy(ts * 0.8), jet = jm.group;
+            var jm = _finJetMeshy(ts * 0.8, null, 'milF15'), jet = jm.group;   /* THE MILITARY VEHICLES PACK (2026-11-30): the pair is the pack's F-15 */
             jet.userData.burners = jm.burners;
             jet.rotation.y = hdg; jet.userData.off = (j ? 1 : -1) * ts * 0.6; jet.visible = false; F.g.add(jet); jets.push(jet);
         }
