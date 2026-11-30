@@ -365,35 +365,26 @@ exports.build = ctx => {
 function picture(ctx) {
     const { sheet, ARCH, props, feat, r2 } = ctx;
     const STONE = 'marble_light', WALL = 0xc4d8f6, PALE = 0xe2eeff, ROOF = 0x6f9be0, DEEP = 0x4f78c8, WARM = 0xffc070, SNOW = 0xf4f8ff;
-    const CX = 24, CZ = -134;                                                              // the castle's middle, room metres (the north line is z -84)
+    const CX = 24, CZ = -134;                                                              // the picture's middle, room metres (the north line is z -84)
+    const HX = -42, HZ = -132;                                                             // THE CASTLE'S HILL: west of the tree's line from the village, so the tree stands clear of it (mondo 11-29: "it covers up the tree")
     /* THE HILL */
-    { const a = sheet(); a.dome(0, 0, 0, 52, 14, 'ice', SNOW, { rz: 44, uv: 7 }); a.dome(-46, 0, 10, 30, 8, 'ice', SNOW, { rz: 24, uv: 7 }); a.dome(44, 0, 14, 26, 6, 'ice', SNOW, { rz: 22, uv: 7 });
-      ARCH.push({ k: 'arch', id: 'np:picture:hill', x: CX, z: CZ, rot: 0, y: -0.6, parts: a.P }); }
-    /* THE CASTLE */
-    { const a = sheet(), Y = 12.2;
-      a.cyl(0, Y - 3.4, 0, 25, 3.6, 'rocks_5', 0xb4c6e4, { seg: 28, uv: 3.5 });                                                    // the rock it stands on
-      a.cyl(0, Y, 0, 22, 7.5, STONE, WALL, { seg: 28, ri: 20.8, uv: 3.5, glow: 0.22 });                                             // the curtain wall
-      a.cyl(0, Y + 7.5, 0, 22.3, 0.9, STONE, PALE, { seg: 28, ri: 20.5, uv: 3.5, glow: 0.3 });                                      // its walk
-      a.cyl(0, Y, 0, 2.7, 12.5, STONE, PALE, { seg: 10, uv: 3.5, glow: 0.25, ring: { n: 8, r: 22, a0: 22.5 } });                    // eight wall towers
-      a.cyl(0, Y + 12.5, 0, 3.3, 6.5, 'ice', ROOF, { seg: 10, r2: 0, glow: 0.2, ring: { n: 8, r: 22, a0: 22.5 } });
-      a.box(0, Y + 6.2, 2.75, 0.7, 1.5, 0.12, STONE, WARM, { glow: 1.0, ring: { n: 8, r: 22, a0: 22.5 } });                          // a lit slit in each
-      a.box(0, Y, 20.5, 9, 11, 5, STONE, PALE, { uv: 3.5, glow: 0.25 }); a.roof('gable', 0, Y + 11, 20.5, 9.6, 4.5, 5.6, 'ice', ROOF, { glow: 0.2 });   // the gatehouse, south
-      a.box(0, Y, 23.05, 3.6, 5.2, 0.12, 'obsidian', 0x101826); a.box(0, Y + 7, 23.05, 1.2, 1.8, 0.12, STONE, WARM, { glow: 1.0 });
-      a.box(0, Y, -1, 15, 15, 13, STONE, WALL, { uv: 3.5, glow: 0.24 }); a.roof('hip', 0, Y + 15, -1, 16.4, 8, 14.4, 'ice', ROOF, { glow: 0.2 });       // the keep
-      for (const sx of [-1, 1]) for (const sz of [-1, 1]) { a.cyl(sx * 7.5, Y, -1 + sz * 6.5, 2.1, 24, STONE, PALE, { seg: 10, uv: 3.5, glow: 0.25 }); a.cyl(sx * 7.5, Y + 24, -1 + sz * 6.5, 2.7, 8, 'ice', DEEP, { seg: 10, r2: 0, glow: 0.2 }); }
-      a.cyl(3.5, Y, -4.5, 4.3, 33, STONE, PALE, { seg: 12, uv: 3.5, glow: 0.26 }); a.cyl(3.5, Y + 33, -4.5, 5.2, 1.2, STONE, PALE, { seg: 12, glow: 0.3 });   // the great tower
-      a.cyl(3.5, Y + 34.2, -4.5, 4.9, 13, 'ice', ROOF, { seg: 12, r2: 0, glow: 0.2 });
-      for (let i = 0; i < 4; i++) a.box(-5.25 + i * 3.5, Y + 4.5, 5.56, 1.1, 2.4, 0.12, STONE, WARM, { glow: 1.0 });                // the keep's windows, south
-      for (let i = 0; i < 4; i++) a.box(-5.25 + i * 3.5, Y + 9.6, 5.56, 1.1, 2.4, 0.12, STONE, WARM, { glow: 1.0 });
-      for (const sx of [-1, 1]) for (let i = 0; i < 3; i++) a.box(sx * 7.56, Y + 7, -4.5 + i * 3.5, 0.12, 2.4, 1.1, STONE, WARM, { glow: 1.0 });
-      for (const h of [14, 20, 26]) a.box(3.5, Y + h, -0.14, 1.0, 2.0, 0.12, STONE, WARM, { glow: 1.0 });                            // the great tower's, one over another
-      a.box(-13, Y, 8, 7, 8, 9, STONE, WALL, { uv: 3.5, glow: 0.24 }); a.roof('gable', -13, Y + 8, 8, 7.8, 4, 9.8, 'ice', DEEP, { glow: 0.2 });         // a hall and a chapel in the ward
-      a.box(12.5, Y, 9, 6, 6.5, 11, STONE, WALL, { uv: 3.5, glow: 0.24 }); a.roof('gable', 12.5, Y + 6.5, 9, 6.8, 3.6, 11.8, 'ice', ROOF, { glow: 0.2 });
-      for (const z of [5, 8, 11]) { a.box(-9.44, Y + 3, z, 0.12, 2.0, 0.9, STONE, WARM, { glow: 1.0 }); a.box(9.44, Y + 2.6, z + 1, 0.12, 1.8, 0.9, STONE, WARM, { glow: 1.0 }); }
-      ARCH.push({ k: 'arch', id: 'np:picture:castle', x: CX, z: CZ, rot: 0, y: -0.6, parts: a.P }); }
-    /* THE SPIRES on the west ridge: thin needles, each with three beads and a point */
+    { const a = sheet(); a.dome(0, 0, 0, 58, 14, 'ice', SNOW, { rz: 50, uv: 7 }); a.dome(-46, 0, 10, 30, 8, 'ice', SNOW, { rz: 24, uv: 7 }); a.dome(48, 0, 14, 26, 6, 'ice', SNOW, { rz: 22, uv: 7 });
+      a.cyl(0, 8.8, 0, 36, 3.6, 'rocks_5', 0xb4c6e4, { seg: 28, uv: 3.5 });                                                         // the rock the castle stands on
+      ARCH.push({ k: 'arch', id: 'np:picture:hill', x: HX, z: HZ, rot: 0, y: -0.6, parts: a.P }); }
+    /* THE CASTLE (rebuilt 11-29 on mondo's word: "surely we have some modular castle wall pieces"): the Castle and Fort pack's own pieces, one by one,
+       the way the Came A Lot landmark is laid (three-renderer.js _hqLandmarkBuilders.castle). A piece is `k` times its file's size; a wall stands long
+       along z, turned a quarter for the north and south sides. */
+    { const Y = 11.8, put = (key, k, x, z, up, face) => props.push({ key, x: r2(HX + x), z: r2(HZ + z), y: r2(Y + (up || 0)), h: r2(({ castle_tower_top: 2.16, castle_cone: 2.23, castle_gate: 2.05 }[key] || 2) * k), face: face || 0, floor: false, noBlock: true });
+      const tower = (k, x, z, storeys) => { let up = 0; for (let i = 0; i < storeys; i++) { put('castle_tower', k, x, z, up); up += 2 * k; } put('castle_tower_top', k, x, z, up); put('castle_cone', k, x, z, up + 2 * k); };
+      const k = 5, hw = 20;
+      for (const sd of [-1, 1]) { put('castle_wall', k, sd * hw, -10, 0, 0); put('castle_wall', k, sd * hw, 10, 0, 0); put('castle_wall', k, sd * 10, -hw, 0, 90); put('castle_wall_2', k, sd * 15, hw, 0, 90); }
+      put('castle_gate', k, 0, hw, 0, 90);                                                                                           // the gate, south, toward the village
+      [[-hw, -hw], [hw, -hw], [-hw, hw], [hw, hw]].forEach(q => tower(k, q[0], q[1], 1));
+      tower(6, 0, -3, 2); tower(4, -9, 4, 2); tower(4, 9, 4, 1);                                                                     // the great tower and the two beside it
+    }
+    /* THE SPIRES on the east ridge: thin needles, each with three beads and a point */
     { const a = sheet();
-      [[-58, 6, 34], [-50, -2, 40], [-43, 8, 30], [-36, -6, 37], [-66, -4, 28]].forEach(([x, z, h], i) => {
+      [[62, 6, 34], [70, -2, 40], [77, 8, 30], [84, -6, 37], [92, -4, 28]].forEach(([x, z, h], i) => {
           a.cyl(x, 5, z, 1.5, 3, 'rocks_5', 0xb4c6e4, { seg: 8 }); a.cyl(x, 8, z, 0.85, h, STONE, PALE, { seg: 8, r2: 0.45, glow: 0.3 });
           for (const t of [0.42, 0.62, 0.8]) a.cyl(x, 8 + h * t, z, 1.5 - t * 0.6, 0.9, STONE, i % 2 ? 0xa8c8ff : 0xbfe8e0, { seg: 8, glow: 0.55 });
           a.cyl(x, 8 + h, z, 0.75, 5, 'ice', ROOF, { seg: 8, r2: 0, glow: 0.3 }); a.box(x, 8 + h * 0.3, z + 0.86, 0.5, 1.2, 0.1, STONE, WARM, { glow: 1.0 }); });
