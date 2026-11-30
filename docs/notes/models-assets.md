@@ -2603,6 +2603,56 @@ parts (wings, jaw) are cut by position and get their own bone. Notes: champions-
 - The pixel sprites: the Sprite AI recipe above (import the cut concept at 128, `sprite_restyle` normal, `palette_extras: 4`,
   `size: 128`, every colour named), 2 tokens each.
 
+## THE PSX FLORIDA BEACHFRONT PACK (2026-11-30, bake-florida-pack.js; mondo's upload for the Beach and the shores)
+mondo 11-30: "i have this beach pack to dress the beach and shores, same instructions as above, utilize this asset pack along with whats already
+there, add to model and prop list, see where else these would be useful if at all".
+- **The pack:** AssetsFactory's "PSX 80s Florida Beachfront 3D Kit", THE FREE SAMPLER: 15 of the full kit's 96 pieces (the zip
+  `free-psx-80s-florida-beachfront-sampler-free-sample.zip`, 11.9 MB, sha256 88ac879e). `LICENSE.txt` IS in the zip ("AssetsFactory Asset License
+  v1.0": use in games, commercial or not; never resell or hand on the files themselves; credit appreciated, not required; "no AI was used").
+  Home: project files `asset-packs/psx-florida-beachfront/` (zip, unzipped, the baked GLBs, a contact sheet); contents list in
+  `asset-packs/contents-lists/`. Each piece ships as FBX + GLB in two looks, `detailed/` and `ps1/`; THE GAME WEARS THE PS1 LOOK (128 px/m, 16
+  colours, nearest filter).
+- **THE BAKE** `node bake-florida-pack.js <pack>/ps1/glb <out dir>` (plain Node, no Blender): each `SM_Florida_<Name>.glb` -> `fl_<name>.glb`. Two
+  edits, neither to the art: the pack's collision shells (nodes named `…-colonly`, a Godot convention: three.js draws them as grey boxes) are taken
+  out with their bytes, and the piece is set with its foot on the origin (the pack hangs a wall or a slab from its corner). Meshes, UVs, materials
+  and pictures are the pack's own.
+- **R2** `Assets/world/packs/assetsfactory_psx_florida_beachfront/fl_*.glb`, 15 files, 13 to 116 KB (+ `find-unoptimized.js --fix`, RULE #1f).
+- **THE CATALOGUE** data.js `HQ_CATALOGUE_ALL`, the top block, group `PSX Florida Beachfront pack` (so the editor's MODELS tab shows them
+  together). Sizes are the pack's own metres. A piece's front is +z.
+
+  | Key | What | Size (w x h x d, m) | How it stands |
+  |---|---|---|---|
+  | `fl_beach_umbrella` | a coral + white striped umbrella, a scalloped valance | 1.85 x 2.43 x 1.85 | a blocker (the pole); the last 0.25 m of the pole is its spike |
+  | `fl_beach_lounger` | a folding lounger, a striped canvas sling on steel | 1.7 x 0.94 x 0.58 | long along x, the raised head at -x: `face: 180` = the feet to the east |
+  | `fl_pool_lounger` | a pool lounger, white vinyl straps on aluminium | 0.63 x 0.83 x 1.75 | long along z, the head at -z: `face: 90` = the feet to the east |
+  | `fl_beach_ball` | red, white and teal panels | 0.4 | afloat: `y: -1.95, hover: 0.58` in the city's sea |
+  | `fl_surfboard_short` | a white shortboard, pink and yellow nose, coral fin | 1.93 x 0.17 x 0.5 | LYING FLAT (the Meshy `surfboard_*` stand upright: use both) |
+  | `fl_pool_float_flamingo` | an inflatable pink flamingo ring | 1.12 x 1.0 x 1.2 | on sand as it is; afloat `y: -1.95, hover: 0.5` |
+  | `fl_palm_christmas` | a short Christmas palm, a grey ringed trunk, eight fronds | 3.1 x 4.35 x 3.6 | a prop, not a `tree` row (no sway, no flora rule): on sand or soil only |
+  | `fl_fire_hydrant` | a yellow hydrant with green caps | 0.4 x 0.75 x 0.34 | the game's own red `fire_hydrant` stays the city's; this is the sea front's |
+  | `fl_hotel_wall_pink` | the pink hotel wall, one storey, a cream cornice | 2 x 3 x 0.24 | the pink outside is +z, the inside (teal dado, beige) -z |
+  | `fl_hotel_wall_window` | the same wall with a sash window under a cream eyebrow | 2 x 3 x 0.72 | its box holds the eyebrow: set it 0.24 m OUT from a plain wall's line |
+  | `fl_hotel_corner_round` | the wall's rounded outside corner | 0.24 x 3 x 0.24 | its round sides are +z and -x: `face: 270` = a north-west corner, `180` = a south-west one |
+  | `fl_hotel_floor_terrazzo` | a terrazzo floor slab | 2 x 0.2 x 2 | `y: -0.18` lays it flush in level ground |
+  | `fl_pool_deck_pink` | a pool deck slab, pink and sand checker pavers | 2 x 0.2 x 2 | the same |
+  | `fl_sidewalk` | a concrete sidewalk slab scored in four | 2 x 0.2 x 2 | the same |
+  | `fl_road_centerline` | an asphalt road slab, a yellow centre line | 2 x 0.2 x 2 | the same (the game's roads are the field's own sheets: a car park, a drive, a set piece) |
+
+- **THE PACK'S GRID IS 2 m, THE GAME'S IS 3.5 m.** The wall and floor pieces do not snap to squares: build a small free-standing thing from them
+  (a cabana, a pool terrace, a screen wall), not a whole building, and close its top with a drawn roof (the sampler has no roof, door or ceiling
+  piece; the full kit has).
+- **WHERE IT STANDS (11-30):** Disaster City's beach, laid by `docs/disaster-city/florida.js` (areas-complexes.md "THE BEACH, THE FLORIDA PACK"):
+  a beach club of nine umbrella sets, a pink cabana with a sun terrace, six palms, the Shore's and Bayside's sets, three hydrants on the coast road.
+- **THE FRONDS (three-renderer.js `_hqPropMatPick`):** a material named `Florida_…PalmFrond` gets its own picture as a glow (0.34), or the
+  fronds are black seen from under (a thin card lit from above only).
+- **THE FLAMINGO RING TAKES A BLOCKER** though its row says `foot: 0` (measured in the room: 0.6 m). On ground a walker crosses, give its prop
+  `noBlock: true`.
+- **WHERE ELSE IT FITS (ideas, nothing built; mondo's word first):** Katana Island's bay and East Shore and the Volcano Island's beach
+  (umbrellas, loungers, boards, balls); the Hills' Cove and the pools of its houses (pool loungers, pool deck slabs, flamingo rings afloat);
+  the Bayside Mall's and the Hotel's pool decks and any motel yard (pool deck + terrazzo slabs, pool loungers, the palm); the Estate's Lake shore
+  and the Harbour's quay (a few loungers, a ball); the pink wall pieces as a pool bar, a changing hut or a screen wall wherever a small Florida
+  building fits (never a whole building: the grid note above); the palm on any sand or soil in a warm zone. The loungers could take a `seat` /
+  lie-down later. THE FULL KIT (96 pieces: roofs, doors, more hotel walls, signs, cars) would let a whole motel be built from it.
 ## THE MEDIEVAL HUT PACK (2026-11-30, mondo's upload for Came A Lot's insides)
 mondo 11-30: "i have this medieval pack to dress the camelot interiors ... utilize this asset pack along with whats already there, add to model list,
 see where else these would be useful". The zip (`ps1-style-medieval-hut-interior-game-ready-assets-pack.zip`, 841 KB, sha256 894a7671) is ONE
