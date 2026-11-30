@@ -16040,6 +16040,21 @@ added to what stood; nothing was taken out. Written in the district files, `node
   the woodpile, a sack by the lean-to (placed after the other camp rows so the old dice stand).
 - Proof: project files `woods-pack-dressing/`.
 
+## AREA 51, THE MILITARY VEHICLES — mondo's pack on the base (2026-11-30; docs/areas/desert/districts/A.js)
+mondo 11-30: "add these military vehicles to area 51 and anywhere else they might fit". The pack: models-assets.md "THE MILITARY VEHICLES
+PACK" (`mil_*`, the nose at +Z, `face` = the way the nose looks). All in A.js `ground()`, the block THE MILITARY VEHICLES PACK; nothing that
+stood there was taken out (the Meshy F-22 on the runway, the black helicopter on its pad, the four tanks in the Pens all stay).
+- **THE HANGAR'S APRON** (squares x 13..23 · y 80..86): `mil_f15` west and `mil_f22` east of the yellow taxi line, noses north (out), four
+  yellow stand lines; a 5.6 m lane stays open down the taxi line to Hangar 18's door.
+- **THE HEAVY LIFT STAND** (x 34..45 · y 68..75, new concrete east of the tower and south of the Pens, a yellow border, a white ring under
+  the hub): `mil_ch53`, nose east. Its rotor disc (32.5 m) turns over the stand, the Pens' blast walls and the east wire.
+- **THE GUNSHIP PAD** (x 2..8 · y 70..74, new concrete where the base road meets the lake bed, west of the radome; yellow ring, white H):
+  `mil_ah64`, nose west. The `weather_mast` moved three squares west (1, 74) to stand clear of the rotor.
+- **THE BRADLEYS** (`mil_m3` x 3): inside the gate (5, 57), in the cantonment's car park (35, 60), on the range (35, 90).
+- Blockers; none on the base road, the runway or the taxi line. After an edit: `node bake-desert.js`.
+- **Disaster City:** the AH-64 on the Late Fees Tower's rooftop helipad (districts/E.js, the tower's own block; `node bake-disaster-city.js`).
+- Proof: `/mnt/project-files/military-vehicles/`.
+
 - **THE CLEAR-OUT (11-30, mondo asked "would you remove anything to make it better?", then "go ahead do all")**: the ranger station's steel
   `map_table` became the western pack's plank `west_table` (its book, torch, flare gun and matches now at liftY 0.96 on the new top) and its
   `radio_console` went (the desk has the field radio). The cabin lost its third bed (`psx_old_mattress_mp_1` by the door; the cot on the plank

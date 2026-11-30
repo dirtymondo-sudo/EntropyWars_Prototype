@@ -19,7 +19,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 
 | made by | human-made? | count |
 | --- | --- | --- |
-| Asset pack | yes | 1340 |
+| Asset pack | yes | 1348 |
 | Asset pack (author not recorded yet) | yes | 182 |
 | MakeHuman community asset | yes | 546 |
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
@@ -3209,6 +3209,19 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | hp_sunflower | `Assets/world/packs/handpainted_flowers/hp_sunflower.glb` | Asset pack (author not recorded yet) | Handpainted flower assets (mondo's 2026-11-20 upload: one .blend + one sheet; no author or licence file in the zip), turned to GLB by bake-foliage.py |
 | hp_violet | `Assets/world/packs/handpainted_flowers/hp_violet.glb` | Asset pack (author not recorded yet) | Handpainted flower assets (mondo's 2026-11-20 upload: one .blend + one sheet; no author or licence file in the zip), turned to GLB by bake-foliage.py |
 
+### Military Vehicles · BitSoft (fab.com / itch.io / cgtrader) · bought by mondo; the readme's licence: personal and commercial use, no resale as an asset · each vehicle written out of the pack's one .blend as its own GLB by bake-military-pack.py (nose to +Z, wheels at y 0; meshes and pictures unchanged; rotors and the turret kept as their own nodes) — Asset pack (8)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| mil_ah64 | `Assets/world/packs/bitsoft_military_vehicles/mil_ah64.glb` | Asset pack | Military Vehicles · BitSoft (fab.com / itch.io / cgtrader) · bought by mondo; the readme's licence: personal and commercial use, no resale as an asset · each vehicle written out of the pack's one .blend as its own GLB by bake-military-pack.py (nose to +Z, wheels at y 0; meshes and pictures unchanged; rotors and the turret kept as their own nodes) |
+| mil_cg47 | `Assets/world/packs/bitsoft_military_vehicles/mil_cg47.glb` | Asset pack | Military Vehicles · BitSoft (fab.com / itch.io / cgtrader) · bought by mondo; the readme's licence: personal and commercial use, no resale as an asset · each vehicle written out of the pack's one .blend as its own GLB by bake-military-pack.py (nose to +Z, wheels at y 0; meshes and pictures unchanged; rotors and the turret kept as their own nodes) |
+| mil_ch53 | `Assets/world/packs/bitsoft_military_vehicles/mil_ch53.glb` | Asset pack | Military Vehicles · BitSoft (fab.com / itch.io / cgtrader) · bought by mondo; the readme's licence: personal and commercial use, no resale as an asset · each vehicle written out of the pack's one .blend as its own GLB by bake-military-pack.py (nose to +Z, wheels at y 0; meshes and pictures unchanged; rotors and the turret kept as their own nodes) |
+| mil_f15 | `Assets/world/packs/bitsoft_military_vehicles/mil_f15.glb` | Asset pack | Military Vehicles · BitSoft (fab.com / itch.io / cgtrader) · bought by mondo; the readme's licence: personal and commercial use, no resale as an asset · each vehicle written out of the pack's one .blend as its own GLB by bake-military-pack.py (nose to +Z, wheels at y 0; meshes and pictures unchanged; rotors and the turret kept as their own nodes) |
+| mil_f22 | `Assets/world/packs/bitsoft_military_vehicles/mil_f22.glb` | Asset pack | Military Vehicles · BitSoft (fab.com / itch.io / cgtrader) · bought by mondo; the readme's licence: personal and commercial use, no resale as an asset · each vehicle written out of the pack's one .blend as its own GLB by bake-military-pack.py (nose to +Z, wheels at y 0; meshes and pictures unchanged; rotors and the turret kept as their own nodes) |
+| mil_m3 | `Assets/world/packs/bitsoft_military_vehicles/mil_m3.glb` | Asset pack | Military Vehicles · BitSoft (fab.com / itch.io / cgtrader) · bought by mondo; the readme's licence: personal and commercial use, no resale as an asset · each vehicle written out of the pack's one .blend as its own GLB by bake-military-pack.py (nose to +Z, wheels at y 0; meshes and pictures unchanged; rotors and the turret kept as their own nodes) |
+| mil_tree1 | `Assets/world/packs/bitsoft_military_vehicles/mil_tree1.glb` | Asset pack | Military Vehicles · BitSoft (fab.com / itch.io / cgtrader) · bought by mondo; the readme's licence: personal and commercial use, no resale as an asset · each vehicle written out of the pack's one .blend as its own GLB by bake-military-pack.py (nose to +Z, wheels at y 0; meshes and pictures unchanged; rotors and the turret kept as their own nodes) |
+| mil_tree2 | `Assets/world/packs/bitsoft_military_vehicles/mil_tree2.glb` | Asset pack | Military Vehicles · BitSoft (fab.com / itch.io / cgtrader) · bought by mondo; the readme's licence: personal and commercial use, no resale as an asset · each vehicle written out of the pack's one .blend as its own GLB by bake-military-pack.py (nose to +Z, wheels at y 0; meshes and pictures unchanged; rotors and the turret kept as their own nodes) |
+
 ### House · Elbolilloduro · CC0 (piece cut out in Blender) — Asset pack (7)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -3726,6 +3739,8 @@ These rows draw mondo's car pack (GGBot low-poly cars, Assets/vehicles/, `_CAR_P
 | landmine | `Assets/fx/spell_props/Meshy_AI_landmine_1027232145_texture.glb` | Meshy AI | Meshy AI (mondo) |
 | maatFeather (Weigh the Heart ultimate prop) | `Assets/world/props/misc/maat_feather.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (ultimate spell props, concepts picked by mondo 2026-11-03: barricade U01a, flat earth U03b, scales U04a, feather U06a) |
 | mic | `Assets/world/props/meshy/Meshy_AI_microphone_1027232053_texture.glb` | Meshy AI | Meshy AI (mondo) |
+| milF15 | `Assets/world/packs/bitsoft_military_vehicles/mil_f15.glb` | Asset pack | Military Vehicles · BitSoft (fab.com / itch.io / cgtrader) · bought by mondo; the readme's licence: personal and commercial use, no resale as an asset · each vehicle written out of the pack's one .blend as its own GLB by bake-military-pack.py (nose to +Z, wheels at y 0; meshes and pictures unchanged; rotors and the turret kept as their own nodes) |
+| milF22 | `Assets/world/packs/bitsoft_military_vehicles/mil_f22.glb` | Asset pack | Military Vehicles · BitSoft (fab.com / itch.io / cgtrader) · bought by mondo; the readme's licence: personal and commercial use, no resale as an asset · each vehicle written out of the pack's one .blend as its own GLB by bake-military-pack.py (nose to +Z, wheels at y 0; meshes and pictures unchanged; rotors and the turret kept as their own nodes) |
 | milkCookies (held in the hand) | `Assets/world/props/misc/milk_and_cookies.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concepts approved by mondo, 2026-11-03; held props + worn gear, PR #827) |
 | missile | `Assets/fx/spell_props/Meshy_AI_missle_0725070818_texture.glb` | Meshy AI | Meshy AI (mondo) |
 | organPipe | `Assets/world/props/meshy_decor/organ_pipe_white.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concepts approved by mondo, 2026-11-03) |
