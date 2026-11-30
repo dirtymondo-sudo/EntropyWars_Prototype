@@ -3317,6 +3317,8 @@
             if (unit && typeof getActiveStatusKeys === 'function') for (const k of getActiveStatusKeys(unit)) { const m = STATUS_DEFS[k]?.mpCostMult; if (m > 0) _scm *= m; }
             /* 🔒 THE RANSOM (the Hacker, 2026-11-19): an Encrypted unit's two priciest spells cost double */
             if (typeof _ransomed === 'function' && _ransomed(unit, spell)) _scm *= 2;
+            /* 📖 THE SPELLBOOK (the Wizard, 2026-11-30): 6% off a page */
+            if (unit && unit._wzBook && typeof _wzCostMult === 'function') _scm *= _wzCostMult(unit);
             if (_scm !== 1 && base + delta > 0) return Math.max(1, Math.round((base + delta) * _scm));
             return Math.max(0, base + delta);
         }
@@ -15152,6 +15154,7 @@
                 else if (u.race === 'rat') _ratRoundEnd(u);   // 👑 THE RAT KING: a king pays his court
                 else if (u.race === 'music producer') _mpRoundEnd(u);   // 🎛 THE MUSIC PRODUCER: the song plays in his earshot
                 else if (u.race === 'leopard girl') _lgRoundEnd(u);
+                else if (u.race === 'witch' || u.race === 'sorcerer') _wsRoundEnd(u);   // 📜🩸 THE WIZARD SPLIT: the Debt is collected, the Blood rises
                 else if (u.race === 'snowman') _snRoundEnd(u);   // ⛄ COLD SPOT: the ones next to it Slow, then Freeze   // 🐆 ROSETTES: a round with no hit, she fades
                 if ((u.workDone | 0) > 0) _psRoundEnd(u);   // 💉 THE PLASTIC SURGEON: Work Done fades
                 if (u.status && u.status.dormant > 0) _cicadaBrood(u);
@@ -15991,6 +15994,117 @@
             if (!unit || unit.race !== 'abomination') return;
             if (unit._abMouths) delete unit._abMouths;
         }
+        /* ═══ THE HEADS (2026-11-30, THE HYDRA; mondo picked the Pit Hydra, the kit is a first pass, his to change) ═══ A many-headed
+           boss. Host-side; every number is a plain field on the unit the guest has from the state sync (RULE #2):
+             unit._hyHeads  = [{ hp, max, s }]  the heads it has (s = the stump 0..2 it grows from), up to HY_HEADS_MAX
+             unit._hyStumps = [{ s, seared }]  the stumps of cut heads: an open one grows two heads, a seared one never does
+             unit._hyActs   = the head turns it has had this round, unit._hyActive = the head acting now (an index in _hyHeads)
+           THE TURNS: one activation a round for every head it has (at least one). The first is the body's own (it walks); every
+           next one is a HEAD TURN, 1 AP and no walking (unitMoveBlockKey 'headturn'), and it goes after the next unit still to act
+           (maybeAdvanceTurn, _hyNextHead), so the heads take turns between the other side's units.
+           THE CUT: a PHYSICAL blow on it also cuts into its most hurt head (applyDamageToUnit, _hyOnHit; the body takes the blow as
+           usual). A head at 0 is cut off and leaves a stump. Magic hits the body and cuts nothing.
+           THE FIRE: a fire hit (any kind, a burn's own tick too) sears every open stump; a head cut while it is Burning leaves a
+           seared stump. When the body's turn starts (_hyTurnStart) every open stump grows TWO heads, unless it is Burning then,
+           which sears them. Water puts the Burn out (the game's own rule), so water on it saves the stumps.
+           THE DEATH: its HP at 0 as any unit, or no head left and every stump seared.
+           The renderer reads the same fields (three-renderer.js THE HYDRA). Notes: docs/notes/champions-combat.md "THE HYDRA". */
+        const HY_HEADS_START = 3, HY_HEADS_MAX = 7, HY_HEAD_HP = 0.15;
+        function _hyInit(u) {
+            if (!u || u.race !== 'hydra') return null;
+            if (!Array.isArray(u._hyHeads)) {
+                const m = Math.max(1, Math.round((u.maxHp || 1000) * HY_HEAD_HP));
+                u._hyHeads = []; for (let i = 0; i < HY_HEADS_START; i++) u._hyHeads.push({ hp: m, max: m, s: i });
+                u._hyStumps = []; u._hyActs = 0; u._hyActive = 0;
+            }
+            return u._hyHeads;
+        }
+        function _hyHeadCount(u) { const h = _hyInit(u); return h ? h.length : 0; }
+        function _hyFx(kind, u) {
+            try {
+                if (!u || state.phase !== 'battle' || _skipVisuals()) return;
+                const V = window.ThreeVFXEffects, id = { cut: 'hyCut', grow: 'hyGrow', sear: 'hySear' }[kind];
+                if (V && V.hasMapping && V.hasMapping(id, 'impact')) V.fire('impact', id, { tx: u.x, ty: u.y, casterId: u.id });
+            } catch (e) {}
+        }
+        function _hySear(u, why) {
+            const open = (u._hyStumps || []).filter(s => !s.seared);
+            if (!open.length) return 0;
+            open.forEach(s => { s.seared = true; });
+            addLog(`🔥 ${_ctName(u)}: ${open.length === 1 ? 'the stump is' : open.length + ' stumps are'} seared shut${why ? ' ' + why : ''}. ${open.length === 1 ? 'It' : 'They'} will not grow back.`);
+            _crFloat(u, `🔥 SEARED ×${open.length}`, 'debuff'); _hyFx('sear', u);
+            return open.length;
+        }
+        /* applyDamageToUnit, before the HP comes off: the cut and the fire (returns the damage that lands) */
+        function _hyOnHit(target, dmg, src, damageType, el, opts) {
+            const H = _hyInit(target);
+            if (!H || !(dmg > 0) || (opts && opts._linkEcho)) return dmg;
+            if (el === 'fire') _hySear(target, 'by the fire');
+            if (damageType === 'physical' && H.length && !(src && src.id === target.id)) {
+                let k = 0; for (let i = 1; i < H.length; i++) if (H[i].hp < H[k].hp) k = i;
+                const h = H[k]; h.hp -= dmg;
+                if (h.hp <= 0) {
+                    H.splice(k, 1);
+                    const burning = unitHasStatus(target, 'burn');
+                    target._hyStumps = target._hyStumps || []; target._hyStumps.push({ s: h.s, seared: burning });
+                    if (target._hyActive >= H.length) target._hyActive = 0;
+                    addLog(`🗡 ${src ? _ctName(src) + ' cuts' : 'A blow cuts'} off one of ${_ctName(target)}'s heads! ${H.length} left.${burning ? ' The stump burns shut.' : ' The stump bleeds and twitches: burn it, or two grow back.'}`);
+                    _crFloat(target, `🗡 HEAD CUT (${H.length})`, 'debuff'); _hyFx('cut', target);
+                }
+            }
+            if (!H.length && !(target._hyStumps || []).some(s => !s.seared) && target.hp > 0) {
+                addLog(`🐍 ${_ctName(target)} has no heads left and every stump is seared. It falls.`);
+                return Math.max(dmg, target.hp);
+            }
+            if (typeof markDirty === 'function') markDirty('hud', 'selectedUnit');
+            return dmg;
+        }
+        /* the blitz loop, a turn that starts: the body's turn (its first this round) grows the stumps back, or sears them */
+        function _hyTurnStart(u) {
+            if (!_nrAlive(u) || !_hyInit(u)) return;
+            if ((u._hyActs | 0) > 0) return;
+            u._hyHeadTurn = false; u._hyActive = 0;
+            const open = (u._hyStumps || []).filter(s => !s.seared);
+            if (!open.length) return;
+            if (unitHasStatus(u, 'burn')) { _hySear(u, 'in its own flames'); return; }
+            const H = u._hyHeads, m = Math.max(1, Math.round((u.maxHp || 1000) * HY_HEAD_HP));
+            let grew = 0;
+            for (const s of open) {
+                for (let j = 0; j < 2 && H.length < HY_HEADS_MAX; j++) { H.push({ hp: m, max: m, s: s.s }); grew++; }
+                u._hyStumps.splice(u._hyStumps.indexOf(s), 1);
+            }
+            if (grew) {
+                addLog(`🐍 ${_ctName(u)}: ${grew} head${grew === 1 ? '' : 's'} grow${grew === 1 ? 's' : ''} out of the stump${open.length === 1 ? '' : 's'}! ${H.length} heads.`);
+                _crFloat(u, `🐍 +${grew} HEAD${grew === 1 ? '' : 'S'} (${H.length})`, 'buff'); _hyFx('grow', u);
+            }
+            if (typeof markDirty === 'function') markDirty('hud', 'selectedUnit');
+        }
+        /* maybeAdvanceTurn, the moment a turn is over: the next head takes a turn after the next unit still to act */
+        function _hyNextHead(u) {
+            if (!_nrAlive(u) || !_hyInit(u)) return;
+            if (typeof _isSimulMode === 'function' && _isSimulMode()) return;
+            u._hyActs = (u._hyActs | 0) + 1;
+            const n = Math.max(1, u._hyHeads.length);
+            if (u._hyActs >= n) { u._hyHeadTurn = false; return; }
+            u._hyActive = u._hyActs % n; u._hyHeadTurn = true;
+            u.ap = 1; u.moved = false; u.acted = false; u.movesThisTurn = 0; u._spellsUsedThisTurn = null;
+            u._aiFailedSpells = null; u._aiFailedCombos = null; u._aiSkipAttack = false; u._aiLoopCount = 0;
+            delete u._turnRound;
+            const ids = Array.isArray(state._blitzTurnOrderIds) ? state._blitzTurnOrderIds.slice() : null;
+            if (ids) {
+                const i = ids.indexOf(u.id); if (i >= 0) ids.splice(i, 1);
+                let at = ids.length;
+                for (let j = 0; j < ids.length; j++) {
+                    const o = state.units.find(x => x.id === ids[j]);
+                    if (o && !o.dead && !o._dying && !unitFinished(o) && !o._skippedTurn) { at = j + 1; break; }
+                }
+                ids.splice(at, 0, u.id);
+                state._blitzTurnOrderIds = ids;
+                if (typeof window._rebuildBlitzTurnOrderFromIds === 'function') window._rebuildBlitzTurnOrderFromIds();
+            }
+            addLog(`🐍 ${_ctName(u)}: head ${u._hyActs + 1} of ${n} will strike.`);
+        }
+        window._hyDebug = { init: _hyInit, turnStart: _hyTurnStart, nextHead: _hyNextHead, hit: (u, d, opts) => applyDamageToUnit(u, d, 'probe', opts || {}) };   // 🐍 the probe's handles (playtest_hydra.js)
         /* Unfold's hits: `hits` long, round robin over the victims (each once before any twice) */
         function _abUnfoldList(enemies, hits) {
             const out = [], list = (enemies || []).filter(Boolean);
@@ -16637,6 +16751,91 @@
             if (unit.race === 'beast tamer') _btSicEm(unit, spell, x, y);
         }
         window._rdMounted = _rdMounted; window._rdMountMaxOf = _rdMountMaxOf; window._hbAfterCast = _hbAfterCast;
+        /* ═══ THE WIZARD SPLIT (2026-11-30, thread "Split the Wizard into three"; mondo's Hyperbolea plan, "The magic split") ═══
+           One race became three that play apart; their rules are their passives (data.js PASSIVE_DEFS wzSpellbook / wtDebt / scBlood).
+           - THE SPELLBOOK (the Wizard, learned): every DIFFERENT spell he casts writes a page, `unit._wzBook` = the ids (at most
+             WZ_PAGES_MAX). getSpellMpCostFor takes WZ_PAGE_DISCOUNT off per page; The Last Page (`wzPageMult`) adds that much a page.
+           - THE DEBT (the Witch + the Warlock, bought): her spells cost a quarter (the passive's spellCostMult, the engine's own hook);
+             each cast adds a mark, `unit._wtDebt` (at most WT_DEBT_MAX). At the round end the patron takes WT_DEBT_PCT of max HP a
+             mark, never the last 1 HP. A kill pays it off.
+           - THE BLOOD (the Sorcerer + the Sorceress, born): `unit._scBlood` rises 1 every round end (at most SC_BLOOD_MAX) unless he
+             is Hexed; his spell hits deal SC_BLOOD_PER more a point; full, it bursts on every unit beside him (SC_BURST_DMG magic)
+             and starts again. Silence immunity is the passive's immuneStatus.
+           The ring the plan asked for falls out of the rules: Counterspell Silences the Witch (a pact is spoken), Hex stops the
+           Blood, and nothing of the Wizard's can Silence a Sorcerer. Plain numbers on the unit ride the state sync; the texts go
+           through showFloatingTextForUnit (relayed: RULE #2). Host-side only. Notes: docs/notes/champions-combat.md "THE WIZARD SPLIT". */
+        const WZ_PAGES_MAX = 5, WZ_PAGE_DISCOUNT = 0.06, WT_DEBT_MAX = 5, WT_DEBT_PCT = 0.05, SC_BLOOD_MAX = 5, SC_BLOOD_PER = 0.08, SC_BURST_DMG = 90;
+        const _wsHas = (u, id) => !!u && typeof unitHasPassive === 'function' && unitHasPassive(u, id);
+        function _wsAfterCast(unit, spell) {
+            if (!unit || !spell || unit.dead || state.phase !== 'battle') return;
+            if (spell.passive || spell.kind === 'passive') return;
+            if (_wsHas(unit, 'wzSpellbook')) {
+                const id = spell._procedureOf || spell.id;
+                const book = Array.isArray(unit._wzBook) ? unit._wzBook : (unit._wzBook = []);
+                if (id && book.length < WZ_PAGES_MAX && book.indexOf(id) === -1) {
+                    book.push(id);
+                    addLog(`📖 ${_ctName(unit)} writes ${spell.name || id} into the Spellbook: page ${book.length} of ${WZ_PAGES_MAX}.`);
+                    showFloatingTextForUnit(unit, `📖 PAGE ${book.length}`, 'buff', { durationMs: 1100 });
+                }
+            }
+            if (_wsHas(unit, 'wtDebt')) {
+                const d = Math.min(WT_DEBT_MAX, (unit._wtDebt | 0) + 1);
+                if (d !== (unit._wtDebt | 0)) {
+                    unit._wtDebt = d;
+                    showFloatingTextForUnit(unit, `📜 DEBT ${d}`, 'debuff', { durationMs: 1100 });
+                }
+            }
+        }
+        /* the Spellbook's discount on the MP bill (getSpellMpCostFor) */
+        function _wzCostMult(unit) {
+            if (!unit || !Array.isArray(unit._wzBook) || !unit._wzBook.length || !_wsHas(unit, 'wzSpellbook')) return 1;
+            return 1 - WZ_PAGE_DISCOUNT * Math.min(WZ_PAGES_MAX, unit._wzBook.length);
+        }
+        /* applyDamageToUnit: The Last Page reads the book; the Blood on every spell hit of the sorcerer's (not DoTs) */
+        function _wsDmgMult(src, target, opts) {
+            if (!src || !opts || !opts.spellId || opts.damageType === 'dot' || opts._linkEcho) return 1;
+            let m = 1;
+            if (opts.spellId === 'wzLastPage' && Array.isArray(src._wzBook)) {
+                const row = (typeof SPELL_BY_ID !== 'undefined' && SPELL_BY_ID.wzLastPage) || null;
+                m *= 1 + ((row && row.wzPageMult) || 0.15) * Math.min(WZ_PAGES_MAX, src._wzBook.length);
+            }
+            if ((src._scBlood | 0) > 0 && _wsHas(src, 'scBlood')) m *= 1 + SC_BLOOD_PER * Math.min(SC_BLOOD_MAX, src._scBlood | 0);
+            return m;
+        }
+        /* the round end (_nrRoundEnd) */
+        function _wsRoundEnd(u) {
+            if (!u || u.dead || u._dying || !(u.hp > 0)) return;
+            if ((u._wtDebt | 0) > 0 && _wsHas(u, 'wtDebt')) {
+                const want = Math.round((u.maxHp || 0) * WT_DEBT_PCT * (u._wtDebt | 0));
+                const take = Math.max(0, Math.min(want, (u.hp | 0) - 1));
+                if (take > 0) {
+                    u.hp = Math.max(1, u.hp - take);
+                    addLog(`📜 The patron collects from ${_ctName(u)}: ${take} HP for ${u._wtDebt} mark${u._wtDebt === 1 ? '' : 's'} of Debt.`);
+                    showFloatingTextForUnit(u, `📜 −${take}`, 'damage', { durationMs: 1200 });
+                }
+            }
+            if (_wsHas(u, 'scBlood')) {
+                if (unitHasStatus(u, 'hexed')) { showFloatingTextForUnit(u, '🩸 HEXED: NO RISE', 'debuff', { durationMs: 1100 }); return; }
+                u._scBlood = Math.min(SC_BLOOD_MAX, (u._scBlood | 0) + 1);
+                if (u._scBlood < SC_BLOOD_MAX) { showFloatingTextForUnit(u, `🩸 BLOOD ${u._scBlood}`, 'buff', { durationMs: 1000 }); return; }
+                u._scBlood = 0;
+                const near = (state.units || []).filter(e => e && e.id !== u.id && !e.dead && !e._dying && e.hp > 0 && !e._isCube && !e._summonStatic
+                    && Math.max(Math.abs(e.x - u.x), Math.abs(e.y - u.y)) <= 1);
+                addLog(`🩸 ${_ctName(u)}'s blood boils over${near.length ? `: ${near.length === 1 ? _ctName(near[0]) + ' is' : near.length + ' units beside him are'} caught in it` : ''}.`);
+                showFloatingTextForUnit(u, '🩸 THE BLOOD BURSTS', 'damage', { durationMs: 1300 });
+                for (const e of near) applyDamageToUnit(e, SC_BURST_DMG, `🩸 ${_ctName(u)}'s blood bursts on ${unitDisplayName(e)}: `, {
+                    damageType: 'magic', sourceUnit: u, flashColor: 'blood', consumeMarked: false });
+                if (near.length && typeof checkWin === 'function') checkWin();
+            }
+        }
+        /* a kill pays the Witch's debt off (the kill block in applyDamageToUnit) */
+        function _wtDebtPaid(killer) {
+            if (!killer || !((killer._wtDebt | 0) > 0) || !_wsHas(killer, 'wtDebt')) return;
+            killer._wtDebt = 0;
+            addLog(`📜 ${_ctName(killer)} pays the patron with a life: the Debt is cleared.`);
+            showFloatingTextForUnit(killer, '📜 DEBT PAID', 'buff', { durationMs: 1200 });
+        }
+        window._wsAfterCast = _wsAfterCast; window._wzCostMult = _wzCostMult; window._wsDmgMult = _wsDmgMult; window._wsRoundEnd = _wsRoundEnd; window._wtDebtPaid = _wtDebtPaid;
         /* ═══ THE MUSIC PRODUCER (2026-11-24, thread "Add the Music Producer unit"; mondo's plan: "I want him to build a beat
            progressively. He could add a beat, chords, bass, and melody ... just the notes in C major"; the sounds approved in the Beat
            Lab, project files music-producer/) ═══ THE SONG lives on him as plain values (unit._song, it rides the state sync):
@@ -19475,7 +19674,7 @@
         };
         const BASIC_ATTACK_RACE_CASTERS = {
             'angel': 'magic', 'fairy': 'magic', 'seraphim': 'magic', 'djinn': 'magic', 'demon': 'magic', 'anubis': 'magic',
-            'priest': 'magic', 'jellyfish': 'magic', 'wizard': 'magic', 'demon prince': 'magic',
+            'priest': 'magic', 'jellyfish': 'magic', 'wizard': 'magic', 'witch': 'magic', 'sorcerer': 'magic', 'demon prince': 'magic',
             'mermaid': 'magic', 'voidweaver': 'magic', 'atlantean': 'magic', 'dragon': 'magic', 'ice queen': 'magic',
             'necromancer': 'magic', 'santa clause': 'magic'
         };
@@ -46340,6 +46539,7 @@
             const _ratHadBleed = !!(sourceUnit_pre && sourceUnit_pre.race === 'rat' && unitHasStatus(target, 'bleed'));   // 👑 Gnaw's +1 on a target already Bleeding (read before this hit's own Bleed)
             if (damage > 0 && sourceUnit_pre && sourceUnit_pre.race === 'gladiator') damage = Math.max(1, Math.round(damage * _crFavorMult(sourceUnit_pre, target, opts)));   // 🛡 THE CROWD: +4% a Favor
             if (damage > 0 && sourceUnit_pre) { const _avm = _veAveMult(sourceUnit_pre, target, opts); if (_avm !== 1) damage = Math.max(1, Math.round(damage * _avm)); }   // 🏛 AVE, IMPERATOR: +10% in the Emperor's sight
+            if (damage > 0 && sourceUnit_pre && (sourceUnit_pre._scBlood || opts.spellId === 'wzLastPage')) { const _wsm = _wsDmgMult(sourceUnit_pre, target, opts); if (_wsm !== 1) damage = Math.max(1, Math.round(damage * _wsm)); }   // 🩸📖 THE WIZARD SPLIT: the Blood, The Last Page
             if (damage > 0 && target && target.race === 'saturn' && !opts.exactDamage && state.phase === 'battle') damage = Math.max(1, Math.round(damage * _saMoonMult(target)));   // 🪐 SATURN, Five Moons: 6% off for every moon in orbit
             if (state.fogOfWar && !state.devAutoSim && sourceUnit_pre && sidesHostile(sourceUnit_pre.player, target.player)) {
                 const humanPlayer = getViewerPlayer();
@@ -46573,6 +46773,7 @@
             if (target.race === 'abomination' && finalDamage > 0) finalDamage = _abShed(target, finalDamage, sourceUnit, damageType, opts);   // 🫀 THE ABOMINATION: a big hit takes a limb instead
             if (target.race === 'mammoth' && finalDamage > 0) finalDamage = Math.max(1, Math.round(finalDamage * _mmWoolMult(target, damageType, opts)));   // 🦣 HYPERBOLEA'S BEASTS: Thick Wool
             if (target.race === 'rider' && finalDamage > 0) finalDamage = _rdMountTake(target, finalDamage, sourceUnit, opts);   // 🦖 HYPERBOLEA'S BEASTS: the raptor takes the blow
+            if (target.race === 'hydra' && finalDamage > 0) finalDamage = _hyOnHit(target, finalDamage, sourceUnit, damageType, _affEl, opts);   // 🐍 THE HYDRA: a blade cuts a head, fire sears the stumps
             /* Indomitable Will (homosapien capstone): the first blow that
                would kill leaves the unit at 1 HP and consumes the status.
                HP + statuses ride state-sync, so guests see the survival. */
@@ -47199,6 +47400,7 @@
                 if (killer && killer === sourceUnit && _balHitRec) _balRecordHitKill(_balHitRec);
                 if (killer) {
                     killer._trackKills = (killer._trackKills || 0) + 1;
+                    if (killer.race === 'witch') _wtDebtPaid(killer);   // 📜 THE WIZARD SPLIT: a kill pays the Debt off
 
                     grantXP(killer, computeKillXP(killer, target), 'kill');
 
@@ -49543,6 +49745,7 @@
             drone: { icon: '🐝', verb: 'stings' }, blob: { icon: '🟢', verb: 'strikes' }, replica: { icon: '🦠', verb: 'lashes' },   // 🦠 the Virus's Replica (2026-11-18)
             rat: { icon: '🐀', verb: 'bites' },   // 👑 the Rat's Mischief of Rats (2026-11-23)
             lion: { icon: '🦁', verb: 'mauls' },   // 🦁 the Beast Tamer's Call the Lion (2026-11-30)
+            crow: { icon: '🐦‍⬛', verb: 'pecks' },   // 📜 the Witch's Familiar (2026-11-30)
         };
         function _summonLook(key) { return SUMMON_LOOK[key] || { icon: '🧟', verb: 'strikes' }; }
         function _turretLogName(turret) {
@@ -53360,6 +53563,7 @@
            a one-word colorText ('rooted', 'charmed', 'stunned'), else the label ('Frozen', 'Stoneform'). */
         function unitMoveBlockKey(unit) {
             if (_unitIsBodiless(unit)) return 'bodiless';
+            if (unit && unit._hyHeadTurn && unit.race === 'hydra') return 'headturn';   // 🐍 THE HYDRA: a head's turn strikes, the body stays put
             if (!unit || !unit.status) return null;
             return getActiveStatusKeys(unit).find(k => STATUS_DEFS[k]?.blockMove) || null;
         }
@@ -54540,6 +54744,7 @@
             u._aiSkipAttack = false;
             u._aiLoopCount = 0;
             u._encoreThisRound = false;
+            u._hyActs = 0; u._hyHeadTurn = false;   // 🐍 THE HYDRA
             u._skippedTurn = false;
         }
 
@@ -68835,6 +69040,7 @@
                     if (_ctlUnit && !_ctlUnit.dead) _staggerSpendActivation(_ctlUnit);
                     if (_ctlUnit) _ctlUnit._turnRound = state.round;   // ONE ROUND = ONE TURN: its turn this round is spent (END TURN can leave AP)
                     if (_ctlUnit && _ctlUnit.race === 'abomination') _abRegrow(_ctlUnit);   // 🫀 THE ABOMINATION: a limb grows back when its turn is over
+                    if (_ctlUnit && _ctlUnit.race === 'hydra') _hyNextHead(_ctlUnit);   // 🐍 THE HYDRA: the next head takes a turn
                     if (_ctlUnit) astralSpendActivation(_ctlUnit);   // 👁 a projection lasts until the caster's next turn ends
                 }
                 clearSpellPick();
@@ -69033,6 +69239,7 @@
                             u._aiSkipAttack = false;
                             u._aiLoopCount = 0;
                             u._encoreThisRound = false;
+                            u._hyActs = 0; u._hyHeadTurn = false;   // 🐍 THE HYDRA: a new round, every head again
 
                             /* THE GUARD LASTS AS LONG AS ITS BADGE (timing playtest 11-07 E1): a Guard taken late in a round kept its
                                GRD badge and +DEF through the next round while this reset took its overwatch and +15% counter at the
@@ -69595,6 +69802,7 @@
                 _bfVanishEnds(nextUnit);   // 🦋 Flash and Vanish lasts until her next turn starts
                 _dcDominion(nextUnit);   // 🐉 DOMINION: a turn that starts within 2 of a Draconian is Cowed
                 _orCycleReturns(nextUnit);   // 🐍 THE CYCLE: the Ouroboros grows back what it ate
+                if (nextUnit.race === 'hydra') _hyTurnStart(nextUnit);   // 🐍 THE HYDRA: the body's turn grows the stumps back (or sears them)
                 if (nextUnit._moonSrcId) { try { _mqDrawn(nextUnit); } catch (e) { console.warn('[MOTH QUEEN] drawn', e); } }   // 🌙 DRAWN TO THE LIGHT: a Moonstruck unit steps toward her
                 if (_balanceSimMode) _balTurnStart(nextUnit);   // Balance Lab: turns + dry turns per race
                 _eorPhaseLabelHide();   // a unit is up: the end of round is over, its phase chip goes
@@ -88108,6 +88316,7 @@
                 _chpgAfterCast(unit, spell, x, y);   // 📣🏀 THE CHEERLEADER + THE POINT GUARD: the toss's landing, the chant, the ankles, the lob, Spirit
                 _veAfterCast(unit, spell, x, y);   // 🐚🏛 VENUS + THE EMPEROR: Sea Foam's heal, the spared Gladiator's Favor, the bread and the circus
                 _hbAfterCast(unit, spell, x, y);   // 🦁 HYPERBOLEA'S BEASTS: Sic 'Em
+                if (unit.race === 'wizard' || unit.race === 'witch') _wsAfterCast(unit, spell);   // 📖📜 THE WIZARD SPLIT: a page, a mark
                 if (_mpIs(unit)) { _mpAfterCast(unit, spell, unit._mpPickHeld); unit._mpPickHeld = null; state._bpPick = null; }   // 🎛 THE MUSIC PRODUCER: the song
                 if (spell.kind !== 'dash' && Array.isArray(spell.selfStatusAfter) && spell.selfStatusAfter.length && !unit.dead && state.phase === 'battle') {
                     applyStatusEffects(unit, spell.selfStatusAfter, `${spell.name}: `, unit);
@@ -88935,7 +89144,7 @@
                         _sMore--;
                     }
                 }
-                showFloatingTextAtTile(x, y, `${_sd.key === 'hound' ? '🐕' : _sd.key === 'replica' ? '🦠' : _sd.key === 'rat' ? '🐀' : _sd.key === 'lion' ? '🦁' : _sd.key === 'wolf' ? '🐺' : _sd.key === 'elephant' ? '🐘' : '🧟'} ${_sName.toUpperCase()}`, 'damage', { durationMs: 1200 });
+                showFloatingTextAtTile(x, y, `${_sd.key === 'hound' ? '🐕' : _sd.key === 'replica' ? '🦠' : _sd.key === 'rat' ? '🐀' : _sd.key === 'crow' ? '🐦‍⬛' : _sd.key === 'lion' ? '🦁' : _sd.key === 'wolf' ? '🐺' : _sd.key === 'elephant' ? '🐘' : '🧟'} ${_sName.toUpperCase()}`, 'damage', { durationMs: 1200 });
                 addLog(`${_ctName(unit)} calls ${_sName} to ${coordLabel(x, y)}! It hunts the nearest enemy at the end of every round — ${_sd.move || 3} tiles a round, ${_sHits} hits to destroy${_sd.armored ? ', physical blows count half' : ''}${_sd.reveals ? `, sniffs out invisible enemies within ${_sd.reveals}` : ''}.`, unit.player);
                 scheduleBoardRender();
                 completionDelay = actionMs(900);
