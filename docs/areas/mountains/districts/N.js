@@ -273,7 +273,7 @@ exports.build = ctx => {
       for (const z of [-1.75, 1.75, 5.25]) { h.put('mh_stool', -4.65, z + 0.2, { face: 10 }); h.put('mh_stool', 4.65, z - 0.2, { face: 190 }); }
       h.put('mh_lantern_lit', -3.3, -2.55, { y: 0.91 }); h.put('mh_lantern_lit', 3.6, 2.45, { y: 0.91 }); h.put('mh_pottery', 3.75, 4.5, { y: 0.91 });
       h.put('mh_sack', 7.7, 3.4, { face: 30 }); h.put('mh_sack', 7.95, 6.7, { face: 300 }); h.put('mh_sack_laying', 7.0, 6.95, { face: 70 }); h.put('mh_crate', 7.9, -1.3, { face: 12, noBlock: true }); h.put('mh_barrel', -7.9, -2.6, { noBlock: true });
-      h.put('mh_carpet_2_fur', 6.3, -7.3, { y: 0.04, face: 20 }); h.put('mh_stool', 5.0, -7.9, { face: 40 }); h.put('mh_pottery', 7.9, -7.5, {}); }
+      h.put('mh_carpet_2_fur', 6.3, -7.3, { y: 0.18, face: 20 })   /* (over the floor's 0.16 m boards) */; h.put('mh_stool', 5.0, -7.9, { face: 40 }); h.put('mh_pottery', 7.9, -7.5, {}); }
   }
 
   /* THE POLE (the landmark): a striped pole on a cairn */

@@ -109,8 +109,8 @@ function furnish(K) {
        Rows ADDED after every room's own, so nothing above moved. None blocks (sacks, jugs and tubs are walked past). A shelf's boards are 0.69 / 1.24 / 1.79 m up. */
     if (type === 'store' || type === 'brewery') { put('mh_sack', -1.0, 0.9, { face: 30 }); put('mh_sack', -1.55, 1.3, { face: 300 }); put('mh_sack_laying', -0.3, 1.45, { face: 70 }); put('mh_sack', xr - 0.2, zf - 0.9, { face: 200 });
         [[-0.3, 0.69], [0.5, 1.24], [1.3, 0.69], [1.5, 1.79], [0.0, 1.79]].forEach(q => put('mh_pottery', xl - 0.15, q[0], { y: q[1] })); if (type === 'brewery') put('mh_pottery', -farX * 1.8 + 0.7, zf - 1.6, { y: 1.16 }); }
-    else if (type === 'farm') { put('mh_sack', farX * (W2 - 0.55), 0.95, { face: 40 }); put('mh_pottery', 0.95, 0.45, {}); put('mh_sack_laying', -farX * (W2 - 0.7), 0.5, { face: 90 }); }
-    else if (type === 'hut') { put('mh_tub_water', farX * (W2 - 0.7), 0.95, {}); put('mh_pottery', 0.95, 0.45, {}); }
+    else if (type === 'farm') { put('mh_sack', farX * (W2 - 0.55), 1.75, { face: 40 }); put('mh_pottery', 0.95, 0.45, {}); put('mh_sack_laying', -farX * (W2 - 0.7), 0.5, { face: 90 }); }
+    else if (type === 'hut') { put('mh_tub_water', farX * (W2 - 0.7), 1.75, {}); put('mh_pottery', 0.95, 0.45, {}); }
     else if (type === 'home' || type === 'samurai') { put('mh_pottery', -farX * (W2 - 0.25), 0.0, { y: 0.69 }); put('mh_pottery', -farX * (W2 - 0.25), 0.85, { y: 1.24 }); put('mh_pottery', -farX * (W2 - 0.25), 0.3, { y: 1.79 }); }
     else if (type === 'market') { put('mh_tub_water', -1.0, zb + 2.3, {}); put('mh_tub_water', 2.2, zb + 2.35, {}); put('river_fish', -1.0, zb + 2.3, { y: 0.2 }); put('mh_crate', xr - 0.3, zf - 1.5, { face: 15 }); put('mh_sack', xl + 0.4, zf - 1.5, { face: 60 }); }
     else if (type === 'inn') { put('mh_pottery', -0.6, zb + 0.9, { y: 1.16 }); put('mh_pottery', -0.95, zb + 1.0, { y: 1.16 }); put('mh_sack', xl + 0.9, zb + 0.5, { face: 20 }); }

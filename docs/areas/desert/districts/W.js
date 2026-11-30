@@ -470,7 +470,7 @@ exports.furnish = ctx => { bind(ctx);
        a desk, its sacks, crate, barrel and wash tub among the town's own. Rows are ADDED (nothing above moves); none stands on a door square or a way. ════ */
     top(SALOON, 'mh_kerosene_lantern_lit', sx(SALOON, 0) + 0.02, -2.05, 1.1); inn(SALOON, 'mh_barrel', -5.0, 7.75, {}); inn(SALOON, 'mh_sack', -5.9, 6.75, { face: 30 });
     top(HOTEL, 'mh_kerosene_lantern_lit', sx(HOTEL, 0) + 0.2, sz(HOTEL, 4) + 0.05, 1.1);
-    top(STORE, 'mh_kerosene_lantern_lit', -1.7, sz(STORE, 1) + 0.05, 1.1); inn(STORE, 'mh_sack', 5.05, sz(STORE, 3) + 0.15, { face: 200 }); inn(STORE, 'mh_sack_laying', 3.9, 6.15, { face: 70 }); inn(STORE, 'mh_crate', 0.0, 6.05, { face: 10 }); inn(STORE, 'mh_pottery', 2.3, 6.0, { y: 0.36 });
+    top(STORE, 'mh_kerosene_lantern_lit', -1.7, sz(STORE, 1) + 0.05, 1.1); inn(STORE, 'mh_sack', 5.05, sz(STORE, 3) + 0.15, { face: 200 }); inn(STORE, 'mh_sack_laying', 3.9, 6.15, { face: 70 }); inn(STORE, 'mh_crate', 0.0, 6.05, { face: 10 }); inn(STORE, 'mh_pottery', 0.0, 6.05, { y: 0.65 });
     for (let i = 0; i < 3; i++) inn(JAIL, 'mh_pottery', sx(JAIL, i) - 1.2, sz(JAIL, 0) - 1.2, {});                                   // a water jug in every cell
     top(SMITH, 'mh_kerosene_lantern_lit', sx(SMITH, 2) + 0.05, -1.2, 1.1); inn(SMITH, 'mh_sack', -4.4, -2.2, { face: 60 }); inn(SMITH, 'mh_tub_water', -2.2, sz(SMITH, 1) + 1.1, {});
     inn(STABLES, 'mh_tub_water', -7.4, sz(STABLES, 3) + 0.9, {}); inn(STABLES, 'mh_sack_laying', 6.6, sz(STABLES, 2) - 0.15, { face: 100 }); inn(STABLES, 'mh_crate', 6.45, 7.55, { face: 15 }); inn(STABLES, 'mh_kerosene_lantern', -6.0, 7.2, {});
