@@ -632,12 +632,12 @@
  "site_prebuilt_bermuda_katana": {
   "id": "site_prebuilt_bermuda_katana",
   "nx": 108,
-  "nz": 108,
-  "h0": -0.04,
+  "nz": 180,
+  "h0": -0.05,
   "hs": 0.25,
-  "v": "20ef1696de",
-  "bytes": 2957,
-  "s": "8.5"
+  "v": "6713f5e509",
+  "bytes": 4203,
+  "s": "16.0"
  },
  "site_prebuilt_skinwalker_ow_trail": {
   "id": "site_prebuilt_skinwalker_ow_trail",

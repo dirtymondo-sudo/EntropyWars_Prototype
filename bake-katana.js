@@ -236,19 +236,26 @@ if (PAL.length > 8) throw new Error('more than 8 paint sheets: ' + PAL.join(' ')
 if (errs.length) { console.log(errs.join('\n')); if (!DRY) throw new Error(errs.length + ' problems'); }
 
 /* ── the room ── */
-const SP = { x: mx(DIST.B.from[0]), z: mz(DIST.B.from[1]) }, names = I.PLOTS.map(p => ['P' + String(p[0] + 1).padStart(2, '0') + '-' + String(p[1] + 1).padStart(2, '0'), p[4], p[2], p[3]]);
+const SP0 = { x: mx(DIST.B.from[0]), z: mz(DIST.B.from[1]) }, names0 = I.PLOTS.map(p => ['P' + String(p[0] + 1).padStart(2, '0') + '-' + String(p[1] + 1).padStart(2, '0'), p[4], p[2], p[3]]);
+/* ── ONE ROOM WITH THE VOLCANO ISLAND (2026-11-30, mondo: "Can we make it a seamless swim?"): everything above is Katana in its own 9 x 9 frame;
+   docs/areas/katana/join-volcano.js sets it and the Volcano Island's room down in one room of 9 x 15 plots, each where it stands on the world ── */
+const JN = require('./docs/areas/katana/join-volcano.js').join({ W, H, slope, paint, PAL, feats: F.concat(ARCH), props, npc, SP: SP0, names: names0,
+    districts: Object.keys(I.DIST).reduce((o, k) => { o[k] = I.DIST[k][0].replace(/\b([A-Z])([A-Z]+)/g, (m, x, y) => x + y.toLowerCase()); return o; }, {}) });
+const SP = JN.SP, names = JN.names;
+Object.assign(count, { joined: JN.count });
 const L = [];
 L.push("        /* KATANA-BEGIN — KATANA ISLAND ON PLOTS (2026-11-20, world polish thread 21): written by `node bake-katana.js` from docs/areas/katana/. Never hand-edit between the markers; edit the tool, the layout or a district file and rerun. All six districts stand (pass 1); the boat from the Harbour lands at the bay's pier. */");
 L.push("        " + ROOM + ": {");
 L.push("            label: 'KATANA ISLAND',");
-L.push("            sub: 'KATANA BAY · THE CITY · THE VILLAGE · THE WOODS · THE JUNGLE · THE VOLCANO',");
+L.push("            sub: 'KATANA BAY · THE CITY · THE VILLAGE · THE WOODS · THE JUNGLE · THE VOLCANO · THE VOLCANO ISLAND',");
 L.push("            kind: 'box', site: 'prebuilt_bermuda', part: 'katana',");
 L.push("            /* THE ONE WORLD: Katana Island stands just south of the Volcano Island (9 x 9 at 21,-13). mondo 11-20: \"let's keep volcano island as a part of the empire, like how Japan is made up of multiple islands\" */");
-L.push("            world: { hub: 'beach', layer: 'surface', wx: 21, wy: -13 },");
-L.push("            shell: hqSeaShell({ w: " + (2 * HW) + ", d: " + (2 * HD) + ", plate: { x: " + SP.x + ", z: " + SP.z + ", y: 4.4 }, sky: Object.assign({}, hqSeaShell().sky, { scenery: 'none', landmarks: [] }) }),");
+L.push("            /* ONE ROOM WITH THE VOLCANO ISLAND (2026-11-30, mondo: seamless swim): 9 x 15 at 21,-19; Katana is rows 6..14, the Volcano Island rows 0..5 (docs/areas/katana/join-volcano.js) */");
+L.push("            world: { hub: 'beach', layer: 'surface', wx: 21, wy: -19 },");
+L.push("            shell: hqSeaShell({ w: " + (2 * JN.HW) + ", d: " + (2 * JN.HD) + ", plate: { x: " + SP.x + ", z: " + SP.z + ", y: 4.4 }, sky: Object.assign({}, hqSeaShell().sky, { scenery: 'none', landmarks: [] }) }),");
 L.push("            parti: 'An island of old Japan far out at sea: a harbour town round a bay, a castle city on the slope, a village in its paddies, cherry and bamboo woods, a jungle with dinosaurs, and the volcano over all of it.',");
 L.push("            typology: 'grid',");
-L.push("            plots: { cell: " + C + ", plot: " + (N * C) + ", n: " + COLS + ", nz: " + ROWS + ", districts: " + J(Object.keys(I.DIST).reduce((o, k) => { o[k] = I.DIST[k][0].replace(/\b([A-Z])([A-Z]+)/g, (m, x, y) => x + y.toLowerCase()); return o; }, {})) + ", names: " + J(names) + " },");
+L.push("            plots: { cell: " + C + ", plot: " + (N * C) + ", n: " + JN.COLS + ", nz: " + JN.ROWS + ", districts: " + J(JN.districts) + ", names: " + J(names) + " },");
 L.push("            terrain: {");
 L.push("                res: 1.75, floor: 'desert', cliff: 'rocks_5', path: 'wood_planks',");
 L.push("                base: 0, noise: { amp: 0.06, scale: 9 }, crag: false,");
@@ -256,19 +263,20 @@ L.push("                sea: { y: 0, key: 'water' },");
 L.push("                outer: { m: 60 },");
 L.push("                backdrop: false, edges: { world: true, reach: 440 },");
 L.push("                /* THE HEIGHTS ARE THE MAP: one level = 1.75 m; the bay's quays and piers, the plots' levels and the volcano are all this grid */");
-L.push("                slope: { cells: { res: " + C + ", x0: " + r2(-HW) + ", z0: " + r2(-HD) + ", nx: " + W + ", nz: " + H + ", d: '" + slope.toString('base64') + "' } },");
-L.push("                paint: { pal: " + J(PAL) + ", t: 'u8', res: " + C + ", x0: " + r2(-HW + C / 2) + ", z0: " + r2(-HD + C / 2) + ", nx: " + W + ", nz: " + H + ", d: '" + Buffer.from(paint).toString('base64') + "' },");
+L.push("                slope: { cells: { res: " + C + ", x0: " + r2(-JN.HW) + ", z0: " + r2(-JN.HD) + ", nx: " + JN.W + ", nz: " + JN.H + ", d: '" + JN.slope.toString('base64') + "' } },");
+L.push("                paint: { pal: " + J(JN.pal) + ", t: 'u8', res: " + C + ", x0: " + r2(-JN.HW + C / 2) + ", z0: " + r2(-JN.HD + C / 2) + ", nx: " + JN.W + ", nz: " + JN.H + ", d: '" + Buffer.from(JN.paint).toString('base64') + "' },");
+L.push("                zones: " + J(JN.zones) + ",   // the Volcano Island's own painted sheets (three-renderer.js THE GROUND ZONES)");
 L.push("                features: [");
-F.concat(ARCH).forEach(f => L.push("                    " + J(f) + ","));
+JN.feats.forEach(f => L.push("                    " + J(f) + ","));
 L.push("                ],");
 L.push("            },");
 L.push("            doors: [],");
 L.push("            counters: [],");
 L.push("            props: [");
-for (let i = 0; i < props.length; i += 4) L.push("                " + props.slice(i, i + 4).map(J).join(", ") + ",");
+for (let i = 0; i < JN.props.length; i += 4) L.push("                " + JN.props.slice(i, i + 4).map(J).join(", ") + ",");
 L.push("            ],");
 L.push("            agents: [],");
-L.push("            npcSpots: " + J(npc) + ",");
+L.push("            npcSpots: " + J(JN.npc) + ",");
 L.push("            onlineSpots: [],");
 L.push("            lines: [],");
 L.push("            spawn: { x: " + SP.x + ", z: " + SP.z + ", face: 0 },");
