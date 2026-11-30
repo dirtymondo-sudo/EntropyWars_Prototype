@@ -16097,7 +16097,7 @@ the wall ... and its raining inside for some reason." The five old rooms (`site_
   free entry takes `entry.y`; a room row's `counters` are written by bake-estate.js (`ctx.COUNTERS`), and a line list by `ctx.XLINES`.
 - **What moved, nothing dropped:** the six tapes (`HQ_TAPE_SHEET` + `findSpots` pins `tape … tape6`), THE TAG on the fifth cot, the nurse and
   her lines, the haunted doll, the ghosts, the ghoul, the vampires, the Door Gun lesson `ledge` (hall), the ways to the Attic Nightmare (attic),
-  Came A Lot (bedroom 2), the well's cellar, the North Pole hearth (hall, east wall), the mystery dungeon's entry (cellar). The rain is off
+  Came A Lot (bedroom 2), the well's cellar, the North Pole hearth (the parlour, the chimney's south face), the mystery dungeon's entry (cellar). The rain is off
   (`HQ_ATMOS_SITES.prebuilt_haunted`). The old `_MF_AREA_DELTA_BUILDERS.site_prebuilt_haunted_*` rows are left (no room reads them).
 - **Checked:** the walker reaches every floor from the room's spawn (headless reach), `find-softlocks.js` 0 / 0 / 0 / 0.
 - Proof: `/mnt/project-files/haunted-house-rebuild/`.

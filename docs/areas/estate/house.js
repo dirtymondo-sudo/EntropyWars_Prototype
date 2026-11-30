@@ -75,17 +75,19 @@ module.exports = function (ctx) {
     /* a deck: the squares u0..u1 x v0..v1 at y. `g` = how far it runs past each side [w, n, e, s] in metres (decks lap each other and solid ground by 0.5 m; never through an outer wall) */
     const deck = (ua, va, ub, vb, y, g, key) => { g = g || [0, 0, 0, 0]; const x0 = X(ua) - g[0], z0 = Z(va) - g[1], x1 = X(ub) + g[2], z1 = Z(vb) + g[3], ew = (x1 - x0) >= (z1 - z0);
         feat(Object.assign({ k: 'bridge', absY: true }, ew ? { x0: r2(x0), z0: r2((z0 + z1) / 2), x1: r2(x1), z1: r2((z0 + z1) / 2), w: r2(z1 - z0) } : { x0: r2((x0 + x1) / 2), z0: r2(z0), x1: r2((x0 + x1) / 2), z1: r2(z1), w: r2(x1 - x0) },
-            { y, thick: 0.22, key: key || FLR, tint: key ? T_ATTIC : T_FLOOR, rails: false, plain: true, mouths: false })); };
+            { y, thick: 0.22, key: key || FLR, tint: key ? T_ATTIC : T_FLOOR, rails: false, plain: true, mouths: false }));
+        /* the boards you see: the same thin stained slab as the hall's floor, laid on the deck (one floor colour through the house) */
+        box(((x0 + x1) / 2 - X(0)) / C, ((z0 + z1) / 2 - Z(0)) / C, y, r2(x1 - x0), 0.04, r2(z1 - z0), key || FLR, key ? T_ATTIC : T_FLOOR, { sides: false, uv: 3.5 }); };
     const guard = (axis, at, a, b, y) => { const m = (a + b) / 2, L = (b - a) * C, n = Math.max(2, Math.round(L / 0.35));
         if (axis === 'u') { box(m, at, y + 1.0, L, 0.09, 0.14, WD2, TRIM); box(m, at, y, L, 0.1, 0.12, WD2, TRIM); box(a + 0.05 / C, at, y + 0.1, 0.07, 0.9, 0.07, WD2, 0x3a2c24, { n, step: [r2((L - 0.1) / (n - 1)), 0, 0] }); ghost(X(a) + 0.1, Z(at), X(b) - 0.1, Z(at), y, y + 1.1); }
         else { box(at, m, y + 1.0, 0.14, 0.09, L, WD2, TRIM); box(at, m, y, 0.12, 0.1, L, WD2, TRIM); box(at, a + 0.05 / C, y + 0.1, 0.07, 0.9, 0.07, WD2, 0x3a2c24, { n, step: [0, 0, r2((L - 0.1) / (n - 1))] }); ghost(X(at), Z(a) + 0.1, X(at), Z(b) - 0.1, y, y + 1.1); } };
     const stair = (ua, va, ub, vb, w, h0, h1) => feat({ k: 'ramp', absY: true, x0: X(ua), z0: Z(va), x1: X(ub), z1: Z(vb), w, h0, h1, stairs: true, model: 'wood', edge: 0.15 });
     /* a thing on a floor: `lvl` = the floor it stands on (absolute); a wall piece gives `m` (its mount height on the wall); `up` = on a table (metres over the floor) */
     const P = (key, u, v, lvl, face, o) => { o = Object.assign({}, o || {}); const r = { key, x: X(u), z: Z(v) }; if (face != null) r.face = face;
-        if (o.m != null) { r.mount = o.m; delete o.m; if (lvl > CEL) r.y = lvl; } else if (o.ceil) { r.ceil = true; r.y = r2(lvl); delete o.ceil; }
-        else { const up = o.up || 0; delete o.up; if (lvl > CEL || up >= 0.5) r.y = r2(lvl + up); else if (up) r.y = up; }
+        if (o.m != null) { r.mount = o.m; delete o.m; r.y = lvl; }   // (the cellar's too: a wall piece with no y hangs over the floor ABOVE it) else if (o.ceil) { r.ceil = true; r.y = r2(lvl); delete o.ceil; }
+        else { const up = o.up || 0; delete o.up; r.y = r2(lvl + up); }
         if (!o.light) r.noLight = true; delete o.light; props.push(Object.assign(r, o)); return r; };
-    const who = (race, u, v, lvl, face, o) => { const n = Object.assign({ x: X(u), z: Z(v), face: face || 0, race }, o || {}); if (lvl > CEL) n.y = lvl; npc.push(n); return n; };
+    const who = (race, u, v, lvl, face, o) => { const n = Object.assign({ x: X(u), z: Z(v), face: face || 0, race }, o || {}); n.y = lvl; npc.push(n); return n; };
     const sign = (words, u, v, y, w, h, ry, fg, bg, font) => part({ s: 'quad', p: [LX(u), y, LZ(v)], size: [w, h], ry: ry || 0, key: 'txt:' + words + '|' + (fg || '#e8dcc0') + '|' + (bg || '') + '|' + r2(w / h) + '||' + (font || 'fell'), uv: 'fit', kind: bg ? 'wall' : 'over' });
 
     /* ── THE WINDOWS: one list for the outside and the inside. [face, the square's middle along it, the floor (0 ground, 1 first), o] ── */
@@ -195,6 +197,8 @@ module.exports = function (ctx) {
 
         /* ════ THE CELLAR (3.5): brick, cobbles, the furnace lit ════ */
         { const ST = 'bricks_2', H = 3.5;
+          /* the cobbles you see: one drawn slab over the pit's ground (the ground under it wears dark ragged patches at the banks) */
+          box(1, 3, CEL, 7.0, 0.05, 21.0, 'cobblestone', 0xb0a8a0, { sides: false, uv: 3.5 }); box(2.5, 0.5, CEL, 3.5, 0.05, 3.5, 'cobblestone', 0xb0a8a0, { sides: false, uv: 3.5 });
           thick('v', 0, 0, 6, CEL, H, 1, ST, T_CEL); thick('u', 0, 0, 3, CEL, H, 1, ST, T_CEL); thick('u', 6, 0, 2, CEL, H, -1, ST, T_CEL);       // west, north, south
           thick('v', 2, 3, 6, CEL, H, -1, ST, T_CEL); thick('v', 3, 0, 1, CEL, H, -1, ST, T_CEL);                                                     // east (under the hall), the stair foot's east
           thick('v', 2, 1, 3, CEL, H, -1, ST, T_CEL);                                                                                               // between the cellar and its stair
@@ -274,9 +278,8 @@ module.exports = function (ctx) {
         /* the parlour: THE HEARTH in the chimney's south face (the way to the North Pole: data.js link `northpole_haunted`) */
         lin('e', 3.27, 6, G0, 3.5, PLS, T_PARL, null); lin('s', 6, 8, G0, 3.5, PLS, T_PARL, null); dado('e', 3.27, 6, G0); dado('s', 6, 8, G0);
         thick('u', 3, 7, 8, G0, 3.5, 1, BRK, 0x6a4a44);
-        box(7.5, 3.3, G0 + 1.55, 3.0, 0.14, 0.4, WD2, TRIM);                                                                                       // the mantel
         P('chesterfield_sofa', 7, 5.3, G0, 180, { up: 0.04 }); P('curved_couch', 6.5, 4.4, G0, 100, { up: 0.04 }); P('coffee_table', 7.05, 4.6, G0, 0, { up: 0.04 }); P('table_lamp', 7.05, 4.6, G0, 0, { up: 0.5 });
-        P('decor_piano', 7.55, 5.65, G0, 200, { up: 0.04 }); P('rug_round', 7.05, 4.6, G0, 0, { up: 0.05, h: 0.03 }); P('painting_portrait', 7.5, 3.32, G0, 0, { m: 2.2 }); P('wall_torch', 6.1, 5.4, G0, 90, { m: 2.0 }); P('wall_shelf', 6.9, 5.9, G0, 180, { m: 1.7 });
+        P('decor_piano', 7.55, 5.65, G0, 200, { up: 0.04 }); P('rug_round', 7.05, 4.6, G0, 0, { up: 0.05, h: 0.03 }); P('painting_portrait', 7.88, 4.6, G0, 270, { m: 1.9 }); P('wall_torch', 6.1, 5.4, G0, 90, { m: 2.0 }); P('wall_shelf', 6.9, 5.9, G0, 180, { m: 1.7 });
         who('cursed tv', 6.4, 5.6, G0, 45, { stay: true });
 
         /* ════ THE FIRST FLOOR (10.5) ════ */
