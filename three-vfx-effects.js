@@ -49049,6 +49049,239 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         ifUpload:  { impact: 'ifUpload_impact' },
     });
     Object.assign(_spell3DGeometry, { ifPlug: _ifxPlug3D, ifSurge: _ifxSurge3D, ifBalance: _ifxBalance3D, ifUpload: _ifxUpload3D });
+    /* ══ THE ARTIST + THE TAROTDACTYL (2026-11-30, thread "Build Artist and Tarotdactyl spells"; the kit + VFX plan posted to mondo:
+       https://claude.ai/artifact/EAJFXKJ8HGPFztDLivfZxf) ══
+       THE ARTIST: paint is the effect. Thick strokes (one brush-streak sheet, _axStrokeTex) that hang in the air, in the caster's
+       side colours (own cyan / enemy pink-orange, _hdSide), so the body, the target and the number stay clear of white flashes.
+         SPLATTER: a gob flies from his brush, three strokes cross the target's face, a blot under it.
+         STILL LIFE: a grey pencil frame is drawn round the target, bottom first, and two faint hatch lines hold it.
+         SELF-PORTRAIT: gold dust and a ring where the easel stands.
+         MASTERPIECE: a gold frame drops flat round the 3x3, seven strokes fill it one after another, then it lifts off.
+       THE TAROTDACTYL: the card it dealt (its picture off the fan's own sheet) flies from it, stands over the target back first,
+       turns over (UPRIGHT on an enemy, turned upside down = REVERSED on an ally) with a border of side-colour light, and reads:
+         THE SUN rays · THE MOON a falling crescent and stars · THE TOWER a bolt from above (an ally: a wall of light) · DEATH a
+         scythe's sweep (an ally: light rising).
+       Kill switches: window.EW_NO_AR_VFX, window.EW_NO_TD_VFX. Notes: docs/notes/champions-combat.md "THE ARTIST + THE TAROTDACTYL". */
+    var _AX_GOLD = 0xe8c060, _AX_PENCIL = 0x9a9a9a;
+    function _axOff() { return _catOff('spells') || (typeof window !== 'undefined' && !!window.EW_NO_AR_VFX); }
+    function _axStrokeTex() {
+        return _sigTex('ar-stroke', 128, function (ctx, S) {
+            var rnd = _sigRand(7);
+            ctx.clearRect(0, 0, S, S); ctx.lineCap = 'round';
+            for (var i = 0; i < 90; i++) {
+                var y = S * (0.16 + rnd() * 0.68), x0 = rnd() * S * 0.14, x1 = S - rnd() * rnd() * S * 0.45;
+                ctx.strokeStyle = 'rgba(255,255,255,' + (0.35 + rnd() * 0.6).toFixed(2) + ')'; ctx.lineWidth = 1 + rnd() * 4;
+                ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y + (rnd() - 0.5) * 3); ctx.stroke();
+            }
+        });
+    }
+    function _axGoldTex() {
+        return _sigTex('ar-gold', 64, function (ctx, S) {
+            var g = ctx.createLinearGradient(0, 0, 0, S);
+            g.addColorStop(0, '#5a4012'); g.addColorStop(0.25, '#e8c868'); g.addColorStop(0.5, '#a07a28'); g.addColorStop(0.75, '#f4e09a'); g.addColorStop(1, '#4a340e');
+            ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+            ctx.fillStyle = 'rgba(60,40,10,0.5)'; for (var i = 0; i < 8; i++) ctx.fillRect(i * 8 + 3, 0, 1, S);
+        });
+    }
+    /* one stroke: a sheet that grows from its start end. Returns run(el). (len along its own +X) */
+    function _axStroke(parent, o) {
+        var g = new THREE.PlaneGeometry(o.len, o.wid); g.translate(o.len / 2, 0, 0);
+        var m = new THREE.Mesh(g, _sigMat(o.color, { map: _axStrokeTex(), normal: true }));
+        m.renderOrder = o.flat ? 4 : 165; m.position.set(o.x || 0, o.y || 0, o.z || 0);   // paint on the ground draws under the bodies
+        if (o.flat) { m.rotation.order = 'YXZ'; m.rotation.set(-Math.PI / 2, o.turn || 0, 0); } else m.rotation.z = o.turn || 0;
+        parent.add(m);
+        var t0 = o.t0 || 0, grow = o.grow || 140, end = o.end || 1200, fade = o.fade || 260, op = o.opacity == null ? 0.95 : o.opacity;
+        return function (el) {
+            var k = _sigClamp01((el - t0) / grow);
+            m.visible = el >= t0; m.scale.set(Math.max(0.001, k * (2 - k)), 1, 1);
+            m.material.opacity = op * (el < end - fade ? 1 : _sigClamp01((end - el) / fade));
+        };
+    }
+    EFFECTS['arSplatter_impact'] = { layers: [
+        { count: 9, sprite: 'blood-drop', ml: [380, 640], offsetXY: 8, z: [40, 70], tint: 0xf4f0e6, vxRange: 90, vyRange: 90, vzRange: [10, 90], gravity: 420, size0: [4, 7], size1: 3, opacity0: 0.9, delayMs: 270 },
+    ] };
+    function _axSplatter3D(tx, ty, r, o) {
+        if (_axOff() || _afFogHides(tx, ty)) return;
+        o = o || {};
+        var F = _nrvFrame(tx, ty), ts = F.ts, from = _afCaster(tx, ty, o), cu = _fx5UnitAt(from.x, from.y), C = _hdSide(cu || { player: o.owner });
+        var h = _lgBodyH(_lgUidAt(tx, ty), ts), a = _afTo(F, from.x, from.y), runs = [];
+        var gob = new THREE.Mesh(new THREE.SphereGeometry(ts * 0.06, 8, 6), _sigMat(C.a, { normal: true })); gob.renderOrder = 166; F.g.add(gob);
+        var face = new THREE.Group(); face.position.set(0, h * 0.82, 0); F.g.add(face);
+        var cols = [C.a, C.b, 0xf4f0e6];
+        for (var i = 0; i < 3; i++) runs.push(_axStroke(face, { len: ts * 0.34, wid: ts * 0.075, x: -ts * 0.17, y: (i - 1) * ts * 0.05, opacity: 0.85, turn: (i - 1) * 0.55 + 0.1, color: cols[i], t0: 270 + i * 60, grow: 110, end: 1250 }));
+        runs.push(_axStroke(F.g, { len: ts * 0.7, wid: ts * 0.3, x: -ts * 0.35, y: ts * 0.02, flat: true, turn: 0.4, color: C.a, t0: 300, grow: 160, end: 1250, opacity: 0.7 }));
+        _sigRunOwned(F.g, 1260, function (el) {
+            var k = _sigClamp01(el / 270);
+            gob.visible = !from.fogged && el < 280;
+            gob.position.set(a.x * (1 - k), (a.y + h * 0.8) * (1 - k) + h * 0.82 * k + Math.sin(k * Math.PI) * ts * 0.25, a.z * (1 - k));
+            gob.material.opacity = 1;
+            _hdFaceCam(face);
+            for (var j = 0; j < runs.length; j++) runs[j](el);
+        });
+    }
+    function _axStill3D(tx, ty, r, o) {
+        if (_axOff() || _afFogHides(tx, ty)) return;
+        o = o || {};
+        var F = _nrvFrame(tx, ty), ts = F.ts, from = _afCaster(tx, ty, o), cu = _fx5UnitAt(from.x, from.y), C = _hdSide(cu || { player: o.owner });
+        var h = _lgBodyH(_lgUidAt(tx, ty), ts) * 1.18, w = ts * 0.78, t = ts * 0.035, runs = [];
+        var fr = new THREE.Group(); fr.position.set(0, ts * 0.02, 0); F.g.add(fr);
+        var seg = function (x, y, len, turn, t0) { runs.push(_axStroke(fr, { len: len, wid: t * 1.6, x: x, y: y, turn: turn, color: _AX_PENCIL, t0: t0, grow: 170, end: 1500, opacity: 0.95 })); };
+        seg(-w / 2, 0, w, 0, 80);                       // the bottom, left to right
+        seg(w / 2, 0, h, Math.PI / 2, 230);             // the right side, up
+        seg(-w / 2, 0, h, Math.PI / 2, 230);            // the left side, up
+        seg(-w / 2, h, w, 0, 400);                      // the top
+        runs.push(_axStroke(fr, { len: Math.hypot(w, h) * 0.9, wid: t, x: -w * 0.45, y: h * 0.05, turn: Math.atan2(h, w), color: _AX_PENCIL, t0: 560, grow: 200, end: 1500, opacity: 0.35 }));
+        runs.push(_axStroke(fr, { len: Math.hypot(w, h) * 0.9, wid: t, x: -w * 0.45, y: h * 0.95, turn: -Math.atan2(h, w), color: _AX_PENCIL, t0: 640, grow: 200, end: 1500, opacity: 0.35 }));
+        _fxDelay(function () { try { _sigShockRing3D(tx, ty, { r0: ts * 0.6, r1: ts * 0.35, ms: 520, color: C.a, height: ts * 0.05 }); } catch (e) {} }, 560);
+        _sigRunOwned(F.g, 1510, function (el) { _hdFaceCam(fr); for (var j = 0; j < runs.length; j++) runs[j](el); });
+    }
+    EFFECTS['arSelfPortrait_impact'] = { layers: [
+        { count: 14, sprite: 'spark', ml: [420, 760], offsetXY: 12, z: [10, 90], tint: _AX_GOLD, vxRange: 60, vyRange: 60, vzRange: [40, 150], gravity: 120, size0: [3, 5], size1: 1, opacity0: 0.9 },
+        { anchor: 'floor', mode: 'world', sprite: 'halo-ring', ml: 560, z: 3, tint: _AX_GOLD, size0: 20, size1: 80, opacity0: 0.45 },
+    ] };
+    EFFECTS['arStillLife_impact'] = { layers: [
+        { count: 6, sprite: 'spark', ml: [300, 520], offsetXY: 10, z: [20, 90], tint: _AX_PENCIL, vxRange: 40, vyRange: 40, vzRange: [10, 60], gravity: 60, size0: [2, 4], size1: 1, opacity0: 0.7, delayMs: 400 },
+    ] };
+    EFFECTS['arMasterpiece_aoe'] = { geom3D: true, aoeRadius: 1, layers: [] };
+    function _axMaster3D(tx, ty, r, o) {
+        if (_axOff() || _afFogHides(tx, ty)) return null;
+        o = o || {};
+        var F = _nrvFrame(tx, ty), ts = F.ts, from = _afCaster(tx, ty, o), cu = _fx5UnitAt(from.x, from.y), C = _hdSide(cu || { player: o.owner });
+        var side = ts * ((r > 0 ? r : 1) * 2 + 1), bw = ts * 0.14, runs = [];
+        var frame = new THREE.Group(); F.g.add(frame);
+        for (var i = 0; i < 4; i++) {
+            var beam = new THREE.Mesh(new THREE.BoxGeometry(side + bw, bw, bw), new THREE.MeshBasicMaterial({ map: _axGoldTex(), transparent: true, opacity: 1, depthWrite: false }));
+            beam.renderOrder = 164;
+            if (i < 2) beam.position.set(0, 0, (i ? 1 : -1) * side / 2); else { beam.rotation.y = Math.PI / 2; beam.position.set((i === 2 ? 1 : -1) * side / 2, 0, 0); }
+            frame.add(beam);
+        }
+        var cols = [C.a, C.b, 0xf4f0e6, C.a, C.b, C.a, 0xf4f0e6];
+        for (var s = 0; s < 7; s++) {
+            var ang = (s % 2 ? 0.5 : -0.35) + (s - 3) * 0.12, len = side * (0.78 + 0.03 * (s % 3)), row = (s - 3) / 3;
+            runs.push(_axStroke(F.g, { len: len, wid: side * 0.2, flat: true, turn: ang, x: -Math.cos(ang) * len / 2 + (s % 2 ? 0.04 : -0.04) * side, z: Math.sin(ang) * len / 2 + row * side * 0.3, y: ts * (0.05 + 0.006 * s),
+                color: cols[s], t0: 360 + s * 85, grow: 150, end: 1650, opacity: 0.5 }));
+        }
+        _fxDelay(function () { try { _sigShockRing3D(tx, ty, { r0: side * 0.2, r1: side * 0.75, ms: 480, color: C.a, height: ts * 0.06 }); } catch (e) {} }, 900);
+        _sigRunOwned(F.g, 1660, function (el) {
+            var d = _sigClamp01(el / 300), dd = d * d, bounce = el > 300 && el < 520 ? Math.sin((el - 300) / 220 * Math.PI) * ts * 0.12 : 0, up = _sigClamp01((el - 1350) / 300);
+            frame.position.y = ts * 2.6 * (1 - dd) + bounce + ts * 0.1 + ts * 0.8 * up * up;
+            for (var k = 0; k < 4; k++) frame.children[k].material.opacity = 1 - up;
+            for (var j = 0; j < runs.length; j++) runs[j](el);
+        });
+        return true;
+    }
+    Object.assign(SPELL_MAP, {
+        arSplatter:     { impact: 'arSplatter_impact' },
+        arSelfPortrait: { impact: 'arSelfPortrait_impact' },
+        arStillLife:    { impact: 'arStillLife_impact' },
+        arMasterpiece:  { aoe: 'arMasterpiece_aoe' },
+    });
+    Object.assign(_spell3DGeometry, { arSplatter: _axSplatter3D, arStillLife: _axStill3D, arMasterpiece: _axMaster3D });
+
+    var _TDX_URL = 'https://cdn.entropywars.net/Assets/characters/races/tarotdactyl/male/tarot_cards.png', _tdxSheet = null;
+    var _TDX_COL = [0xffd060, 0xcfd8ff, 0xffe9a0, 0xd8c8ff];
+    function _tdxOff() { return _catOff('spells') || (typeof window !== 'undefined' && !!window.EW_NO_TD_VFX); }
+    function _tdxTex() {
+        if (_tdxSheet) return _tdxSheet;
+        try { var TRl = (typeof ThreeRenderer !== 'undefined') ? ThreeRenderer : null; _tdxSheet = (TRl && TRl.assetTexture) ? TRl.assetTexture(_TDX_URL, null, null) : new THREE.TextureLoader().load(_TDX_URL); } catch (e) { _tdxSheet = null; }
+        return _tdxSheet;
+    }
+    function _tdxCardGeo(W, H, k) {
+        var g = new THREE.PlaneGeometry(W, H), uv = g.attributes.uv, u0 = (k + 0.02) / 5, u1 = (k + 0.98) / 5;
+        for (var v = 0; v < uv.count; v++) uv.setX(v, uv.getX(v) < 0.5 ? u0 : u1);
+        return g;
+    }
+    function _tdxMoonTex() {
+        return _sigTex('td-moon', 128, function (ctx, S) {
+            ctx.clearRect(0, 0, S, S); ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(S * 0.5, S * 0.5, S * 0.42, 0, Math.PI * 2); ctx.fill();
+            ctx.globalCompositeOperation = 'destination-out'; ctx.beginPath(); ctx.arc(S * 0.66, S * 0.42, S * 0.36, 0, Math.PI * 2); ctx.fill();
+            ctx.globalCompositeOperation = 'source-over';
+        });
+    }
+    function _tdxArcTex() {
+        return _sigTex('td-arc', 128, function (ctx, S) {
+            ctx.clearRect(0, 0, S, S);
+            for (var i = 0; i < 10; i++) { ctx.strokeStyle = 'rgba(255,255,255,' + (0.1 + i * 0.09).toFixed(2) + ')'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(S / 2, S / 2, S * (0.3 + i * 0.016), -0.2 - i * 0.14, Math.PI * 0.9); ctx.stroke(); }
+        });
+    }
+    /* what each card reads at the target (el = ms since the card turned over). Returns a tick or null */
+    function _tdxRead(k, F, tx, ty, ts, h, C, rev) {
+        var g = F.g, col = _TDX_COL[k], runs = [], i;
+        if (k === 0) {            // THE SUN: rays out of a disc at the chest
+            var hub = new THREE.Group(); hub.position.set(0, h * 0.6, 0); g.add(hub);
+            for (i = 0; i < 12; i++) { var ray = new THREE.Mesh(new THREE.PlaneGeometry(ts * 0.05, ts * (i % 2 ? 0.55 : 0.8)), _sigMat(i % 3 === 0 ? C.a : col, { map: _sigGlowTex() })); ray.geometry.translate(0, ts * 0.42, 0); ray.rotation.z = i / 12 * Math.PI * 2; ray.renderOrder = 166; hub.add(ray); }
+            return function (el) { _hdFaceCam(hub); hub.rotateZ(el * 0.0012 * (rev ? -1 : 1)); var e = _afEnv(el, 0, 140, 420, 720), s = 0.3 + 0.9 * _sigClamp01(el / 300); for (var j = 0; j < 12; j++) { hub.children[j].material.opacity = (rev ? 0.5 : 0.8) * e; hub.children[j].scale.set(1, s, 1); } };
+        }
+        if (k === 1) {            // THE MOON: a crescent comes down through it, stars fall round it
+            var moon = new THREE.Mesh(new THREE.PlaneGeometry(ts * 0.5, ts * 0.5), _sigMat(col, { map: _tdxMoonTex() })); moon.renderOrder = 166; g.add(moon);
+            var stars = [];
+            for (i = 0; i < 9; i++) { var st = new THREE.Mesh(new THREE.PlaneGeometry(ts * 0.07, ts * 0.07), _sigMat(i % 3 ? col : C.a, { map: _sigGlowTex() })); st.renderOrder = 166; st.userData.a = i * 0.7; st.userData.r = ts * (0.25 + 0.05 * (i % 4)); g.add(st); stars.push(st); }
+            return function (el) {
+                var k2 = _sigClamp01(el / 520), e = _afEnv(el, 0, 120, 520, 760);
+                moon.position.set(0, h * (1.5 - 0.85 * k2), 0); _hdFaceCam(moon); moon.material.opacity = 0.85 * e;
+                for (var j = 0; j < stars.length; j++) { var s2 = stars[j], kk = _sigClamp01((el - j * 40) / 560); s2.position.set(Math.cos(s2.userData.a) * s2.userData.r, h * (1.5 - 1.4 * kk), Math.sin(s2.userData.a) * s2.userData.r); _hdFaceCam(s2); s2.material.opacity = (0.5 + 0.5 * Math.sin(el * 0.03 + j)) * _afEnv(el - j * 40, 0, 80, 460, 600); }
+            };
+        }
+        if (k === 2) {
+            if (rev) {            // THE TOWER, reversed: a round wall of light stands up round the ally
+                var wall = new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.42, ts * 0.46, h * 1.25, 14, 1, true), _sigMat(C.a, { map: _lgStripeTexSafe() })); wall.renderOrder = 165; wall.geometry.translate(0, h * 0.625, 0); g.add(wall);
+                return function (el) { var up = _sigClamp01(el / 260); wall.scale.set(1, Math.max(0.01, up), 1); wall.rotation.y = el * 0.0015; wall.material.opacity = 0.62 * _afEnv(el, 0, 100, 480, 760); };
+            }
+            var top = ts * 4.2, pts = [[0, top]], zz = _sigRand(31 + tx * 7 + ty);   // a bolt from above in six broken pieces
+            for (i = 1; i < 6; i++) pts.push([(zz() - 0.5) * ts * 0.5, top - (top - h * 0.6) * i / 6]);
+            pts.push([0, h * 0.6]);
+            var bolt = new THREE.Group(); g.add(bolt);
+            for (i = 0; i < 6; i++) { var dx = pts[i + 1][0] - pts[i][0], dy = pts[i + 1][1] - pts[i][1], L = Math.hypot(dx, dy), sgm = new THREE.Mesh(new THREE.PlaneGeometry(ts * 0.09, L), _sigMat(i % 2 ? col : 0xffffff, { map: _sigGlowTex() })); sgm.position.set((pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2, 0); sgm.rotation.z = Math.atan2(-dx, dy) + Math.PI; sgm.renderOrder = 167; bolt.add(sgm); }
+            _fxDelay(function () { try { _sigShockRing3D(tx, ty, { r0: ts * 0.15, r1: ts * 0.7, ms: 420, color: C.a, height: ts * 0.05 }); } catch (e) {} }, 60);
+            return function (el) { try { var cam = ThreeCamera.getCamera(); bolt.rotation.y = Math.atan2(cam.position.x - (F.wp.x), cam.position.z - (F.wp.z)); } catch (e) {} var fl = (el < 90 || (el > 150 && el < 240) || (el > 300 && el < 360)) ? 1 : 0.4; for (var j = 0; j < 6; j++) bolt.children[j].material.opacity = fl * (el < 460 ? 0.95 : 0); };
+        }
+        if (rev) {                // DEATH, reversed: light rises off the ally
+            var ms = [];
+            for (i = 0; i < 10; i++) { var pt = new THREE.Mesh(new THREE.PlaneGeometry(ts * 0.06, ts * 0.16), _sigMat(i % 2 ? 0xffffff : C.a, { map: _sigGlowTex() })); pt.renderOrder = 166; pt.userData.a = i * 0.63; g.add(pt); ms.push(pt); }
+            return function (el) { for (var j = 0; j < ms.length; j++) { var kk = _sigClamp01((el - j * 35) / 620), m2 = ms[j]; m2.position.set(Math.cos(m2.userData.a + kk * 2) * ts * 0.3, h * 1.3 * kk, Math.sin(m2.userData.a + kk * 2) * ts * 0.3); _hdFaceCam(m2); m2.material.opacity = 0.85 * _afEnv(el - j * 35, 0, 90, 480, 640); } };
+        }
+        var sw = new THREE.Group(); sw.position.set(0, h * 0.6, 0); g.add(sw);            // DEATH: the scythe's sweep across the body
+        var arc = new THREE.Mesh(new THREE.PlaneGeometry(ts * 1.15, ts * 1.15), _sigMat(col, { map: _tdxArcTex() })); arc.renderOrder = 167; sw.add(arc);
+        _fxDelay(function () { try { _sigShockRing3D(tx, ty, { r0: ts * 0.6, r1: ts * 0.2, ms: 420, color: C.b, height: ts * 0.05 }); } catch (e) {} }, 120);
+        return function (el) { _hdFaceCam(sw); var kk = _sigClamp01(el / 300); arc.rotation.z = 1.9 - 3.6 * kk * kk * (3 - 2 * kk); arc.material.opacity = 0.9 * _afEnv(el, 0, 60, 300, 520); };
+    }
+    function _lgStripeTexSafe() { return _sigTex('td-wall', 64, function (ctx, S) { ctx.clearRect(0, 0, S, S); for (var i = 0; i < 8; i++) { ctx.fillStyle = 'rgba(255,255,255,' + (i % 2 ? 0.9 : 0.25) + ')'; ctx.fillRect(i * S / 8, 0, S / 8 - 1, S); } var g = ctx.createLinearGradient(0, 0, 0, S); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(0.5, 'rgba(0,0,0,0)'); ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = g; ctx.fillRect(0, 0, S, S); ctx.globalCompositeOperation = 'source-over'; }); }
+    function _tdxDeal3D(k) {
+        return function (tx, ty, r, o) {
+            if (_tdxOff() || _afFogHides(tx, ty)) return;
+            o = o || {};
+            var F = _nrvFrame(tx, ty), ts = F.ts, from = _afCaster(tx, ty, o), cu = _fx5UnitAt(from.x, from.y), tu = _fx5UnitAt(tx, ty), C = _hdSide(cu || { player: o.owner });
+            var rev = !!(cu && tu && cu.id !== tu.id && cu.player === tu.player);
+            var h = _lgBodyH(_lgUidAt(tx, ty), ts), a = _afTo(F, from.x, from.y), W = ts * 0.38, H = ts * 0.76, tex = _tdxTex();
+            var hold = new THREE.Group(), card = new THREE.Group(); hold.add(card); F.g.add(hold);
+            var mk = function (kk, back) { var m = new THREE.Mesh(_tdxCardGeo(W, H, kk), new THREE.MeshBasicMaterial({ map: tex, transparent: true, alphaTest: 0.4, opacity: 1, depthWrite: false, fog: false })); m.material.toneMapped = false; if (back) m.rotation.y = Math.PI; m.renderOrder = 168; card.add(m); return m; };
+            var face = mk(k, false), bk = mk(4, true);
+            var glow = new THREE.Mesh(new THREE.PlaneGeometry(W * 1.9, H * 1.5), _sigMat(C.a, { map: _sigGlowTex() })); glow.renderOrder = 163; glow.position.z = -ts * 0.01; hold.add(glow);
+            var T_FLY = 330, T_FLIP = 640, T_END = 1560, read = null, over = h + ts * 0.7;   // well over the head: the body and its number stay clear
+            _sigRunOwned(F.g, T_END, function (el) {
+                var kf = _sigClamp01(el / T_FLY), e = kf * kf * (3 - 2 * kf);
+                var sx = from.fogged ? 0 : a.x, sz = from.fogged ? 0 : a.z, sy = from.fogged ? over : a.y + h * 0.7;
+                hold.position.set(sx * (1 - e), sy * (1 - e) + over * e + Math.sin(e * Math.PI) * ts * 0.3 + (el > T_FLY ? Math.sin((el - T_FLY) * 0.006) * ts * 0.025 : 0), sz * (1 - e));
+                _hdFaceCam(hold);
+                var fl = _sigClamp01((el - T_FLY) / (T_FLIP - T_FLY)), fe = fl * fl * (3 - 2 * fl);
+                card.rotation.y = Math.PI * (1 - fe) + (1 - e) * Math.PI * 4;
+                card.rotation.z = rev ? Math.PI * fe : 0;
+                var out = _sigClamp01((el - (T_END - 260)) / 260), sc = (0.3 + 0.7 * e) * (1 + 0.12 * out);
+                hold.scale.set(sc, sc, sc);
+                face.material.opacity = bk.material.opacity = 1 - out;
+                face.visible = Math.cos(card.rotation.y) > 0; bk.visible = !face.visible;
+                glow.material.opacity = 0.5 * fe * (1 - out) + 0.15 * e * (1 - fe);
+                if (!read && el >= T_FLIP) { try { read = _tdxRead(k, F, tx, ty, ts, h, C, rev) || function () {}; } catch (e2) { read = function () {}; } }
+                if (read) read(el - T_FLIP);
+            });
+        };
+    }
+    EFFECTS['tdCard_impact'] = { layers: [
+        { count: 10, sprite: 'spark', ml: [320, 600], offsetXY: 8, z: [40, 80], tint: 0xe8d8ff, vxRange: 120, vyRange: 120, vzRange: [20, 120], gravity: 200, size0: [3, 5], size1: 1, opacity0: 0.9, delayMs: 650 },
+    ] };
+    Object.assign(SPELL_MAP, { tdSun: { impact: 'tdCard_impact' }, tdMoon: { impact: 'tdCard_impact' }, tdTower: { impact: 'tdCard_impact' }, tdDeath: { impact: 'tdCard_impact' } });
+    Object.assign(_spell3DGeometry, { tdSun: _tdxDeal3D(0), tdMoon: _tdxDeal3D(1), tdTower: _tdxDeal3D(2), tdDeath: _tdxDeal3D(3) });
 
     /* ══ THE STREAMER + E-GIRL (2026-11-18, mondo approved the kit) ══ One race, live all day: every hit builds the chat (THE
        VIEWERS, battle.js), the spends cash it in. The race's own colour is stream purple; the side reads on the rings (THE RIOT

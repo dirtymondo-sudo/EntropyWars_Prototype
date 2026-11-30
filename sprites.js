@@ -628,6 +628,8 @@ const RACE_SPRITE_GENDERS = {
   'virus': 'male',   // 2026-11-18 THE VIRUS (one body; the model def sits under male)
   'hollow': 'male',   // 2026-11-23 THE HOLLOW (one body; the model def sits under male)
   'interface': 'female',   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) (one body; the model def sits under female)
+  'artist': 'male',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass)
+  'tarotdactyl': 'male',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) (one body; the model def sits under male)
   'abomination': 'male',   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name) (one body; the model def sits under male)
   'streamer': 'both',   // 2026-11-18 THE STREAMER + E-GIRL (one race: the Streamer is the male, the E-Girl the female)
   'weatherman': 'both',   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR (one race: the Weatherman is the male, the News Anchor the female)
@@ -880,6 +882,8 @@ const _CHARACTER_SPRITES = {
   'virus': `${_S}/Races/virus/male/virus_px.png`,   // 2026-11-18 THE VIRUS — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
   'hollow': `${_S}/Races/hollow/male/hollow_px.png`,   // 2026-11-23 THE HOLLOW — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
   'interface': 'https://cdn.entropywars.net/Assets/characters/races/interface/female/interface_px.png',   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) — 128x128 pixel sprite
+  'artist': 'https://cdn.entropywars.net/Assets/characters/races/artist/male/artist_px.png',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — 128x128 pixel sprite
+  'tarotdactyl': 'https://cdn.entropywars.net/Assets/characters/races/tarotdactyl/male/tarotdactyl_px.png',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — 128x128 pixel sprite
   'abomination': `${_S}/Races/abomination/male/abomination_px.png`,   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name) — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
   'seraphim': `${_S}/Races/seraphim/seraphim_px.png`,   // 2026-11-19 — the wheel within a wheel of eyes (Sprite AI restyle of its 3D design; the old winged pixel art seraphim.png stays on R2)
   'golem': `${_S}/Races/golem/golem_px.png`,   // 2026-11-19 — 128x128 pixel sprite (Sprite AI restyle of its stone 3D model's front render) (the red-armour golem.png stays on R2)
@@ -3327,6 +3331,21 @@ const RACE_MODELS_3D = {
      the cube, makes every wire in code each frame, poses her bones and draws the cube's pixel face. About 4.5 m tall. */
   'interface': {
     female: { model: 'https://cdn.entropywars.net/Assets/characters/races/interface/female/interface_body.glb', clips: {}, procRig: 'interfaceBody', heightRatio: 2.36, yawOffset: 0, basicAttackKind: 'melee',
+      moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1 },
+  },
+  /* 🎨 THE ARTIST + 🃏 THE TAROTDACTYL (2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass); Meshy models from mondo's picks of the 11-29 concepts, "individually animated parts").
+     The Artist: Meshy's rig, the shared library's clips, and procRig 'artistBody' hangs three floating brushes on him (made in
+     code, three-renderer.js THE ARTIST; it returns no clips, so the library stays). The Tarotdactyl: Meshy's humanoid rig on a
+     pterosaur (the arms ARE the wings), so procRig 'tarotBody' makes its own clips (hover flap, deal, hit, fall) and floats the
+     four-card fan at its chest (three-renderer.js THE TAROTDACTYL). */
+  'artist': {
+    male: _mkUAL('artist', 'artist', {
+      model: 'https://cdn.entropywars.net/Assets/characters/races/artist/male/Meshy_AI_artist_Running.glb',
+      procRig: 'artistBody', heightRatio: 1.0, basicAttackKind: 'magic',
+    }),
+  },
+  'tarotdactyl': {
+    male: { model: 'https://cdn.entropywars.net/Assets/characters/races/tarotdactyl/male/tarotdactyl_wings.glb', clips: {}, procRig: 'tarotBody', heightRatio: 1.3, yawOffset: 0, basicAttackKind: 'magic',
       moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1 },
   },
   'hollow': {
@@ -8137,6 +8156,8 @@ const RACE_SPRITES = {
   'virus': `${_S}/Races/virus/male/virus_px.png`,   // 2026-11-18 THE VIRUS — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
   'hollow': `${_S}/Races/hollow/male/hollow_px.png`,   // 2026-11-23 THE HOLLOW — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
   'interface': 'https://cdn.entropywars.net/Assets/characters/races/interface/female/interface_px.png',   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) — 128x128 pixel sprite
+  'artist': 'https://cdn.entropywars.net/Assets/characters/races/artist/male/artist_px.png',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — 128x128 pixel sprite
+  'tarotdactyl': 'https://cdn.entropywars.net/Assets/characters/races/tarotdactyl/male/tarotdactyl_px.png',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — 128x128 pixel sprite
   'abomination': `${_S}/Races/abomination/male/abomination_px.png`,   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name) — 128x128 pixel sprite (Sprite AI restyle of its model render, straight on)
   'seraphim': `${_S}/Races/seraphim/seraphim_px.png`,   // 2026-11-19 — the wheel within a wheel of eyes (Sprite AI restyle of its 3D design; the old winged pixel art seraphim.png stays on R2)
   'golem': `${_S}/Races/golem/golem_px.png`,   // 2026-11-19 — 128x128 pixel sprite (Sprite AI restyle of its stone 3D model's front render) (the red-armour golem.png stays on R2)

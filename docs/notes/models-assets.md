@@ -2569,3 +2569,18 @@ Credits: concepts 3 pictures, two models, one rig.
 alone in the bandages), `interface_cube.glb` (Meshy, the server cube, screen on +X, turned in code), `interface_px.png` (128 px,
 Sprite AI restyle of the concept with the cube, background cut by a border flood over grey). Optimized copies made (RULE #1f).
 No bake step: the body, cube, wires and face are put together at load. Notes: champions-combat.md "THE INTERFACE".
+
+## THE TAROTDACTYL'S WINGS + THE ARTIST'S FILES (2026-11-30)
+- Sources: project files `unit-concepts-20261129-ten/models/` (`artist_running.glb`, `tarotdactyl_rigged.glb`). On R2:
+  `Assets/characters/races/artist/male/Meshy_AI_artist_Running.glb` + `artist_px.png`;
+  `Assets/characters/races/tarotdactyl/male/tarotdactyl_wings.glb` (the one loaded), `tarotdactyl_body.glb` (first upload,
+  not loaded), `tarot_cards.png` (1280x512, five 256x512 cards: Sun, Moon, Tower, Death, the back; ONE 9-credit Meshy image
+  cut up, raw sheet in project files `artist-tarotdactyl/`), `tarotdactyl_px.png`. Optimized copies made (RULE #1f).
+- `bake-tarot.py <tarotdactyl_rigged.glb> <out.glb> [--parent Spine] [--in 0.2] [--out 0.34] [--debug <dir>]`: Meshy's
+  auto-rig reads a pterosaur as a man (the wing sheets shared out between arm and LEG bones, differently each side). The tool
+  keeps Meshy's bones and adds `ewwing_L`, `ewwing_L1` (the fold), `ewwing_R`, `ewwing_R1` on the chest bone, world-aligned
+  at rest; a wing vertex = out to a side, above the feet, not head, not near a leg bone, blended from its old weights; what
+  is left on an arm bone goes to the chest. `--debug` writes three weight pictures. Meshy's bones are NOT world-aligned:
+  three-renderer.js `_tdQ` turns a world-frame turn into the bone's own frame.
+- The pixel sprites: the Sprite AI recipe above (import the cut concept at 128, `sprite_restyle` normal, `palette_extras: 4`,
+  `size: 128`, every colour named), 2 tokens each.

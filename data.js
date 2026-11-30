@@ -396,6 +396,8 @@ const FINISHERS = {
     'virus':          { id: 'fin_virus', name: 'Format C:', glyph: '🦠', type: 'anomaly', sig: 'corruptedSave', built: true, tagline: 'ALL DATA ON THIS DRIVE WILL BE LOST', desc: 'A progress bar opens over the victim and fills, file by file, and then there is nothing left to delete.' },   // 2026-11-18 THE VIRUS (mondo approved the kit) (borrows the corruptedSave staging)
     'hollow':         { id: 'fin_hollow', name: 'Lights Out', glyph: '🎭', type: 'anomaly', sig: 'devoured', built: true, tagline: 'SLEEP NOW', desc: 'A sleeping mask settles over the face, the eyes behind it close, and the maw takes what is left of the dream.' },   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) (borrows the devoured staging)
     'interface':      { id: 'fin_interface', name: 'Upload Complete', glyph: '🔌', type: 'tech', sig: 'corruptedSave', built: true, tagline: 'UPLOAD COMPLETE', desc: 'The victim breaks into pixels that run up the wire into the cube. For a moment the cube wears their face. Then it smiles.' },   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) (borrows the corruptedSave staging)
+    'artist':         { id: 'fin_artist', name: 'Hung in the Gallery', glyph: '🎨', type: 'human', sig: 'blurryFootage', built: true, tagline: 'OIL ON CANVAS', desc: 'The brushes paint the victim flat, stroke by stroke, into a gilt frame. A small brass plate goes under it. He signs the corner.' },   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) (borrows the blurryFootage staging)
+    'tarotdactyl':    { id: 'fin_tarotdactyl', name: 'The Last Card', glyph: '🃏', type: 'anomaly', sig: 'theTower', built: true, tagline: 'XIII', desc: 'One card is left in the fan. It turns over slowly, as tall as a house, and it is Death. The reading is over.' },   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) (borrows the Fortune Teller's card staging)
     'weatherman':     { id: 'fin_weatherman', name: 'Severe Weather Alert', glyph: '🌪', type: 'human', sig: 'upUpAndAway', built: true, tagline: 'STAY INDOORS', desc: 'The alert tone sounds, a funnel cloud drops out of a green sky and takes the victim up, live on the six o\'clock news.' },   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR (borrows the upUpAndAway staging)
     'leprechaun':     { id: 'fin_leprechaun', name: 'End of the Rainbow', glyph: '🍀', type: 'anomaly', sig: 'hoard', built: true, tagline: 'FINDERS KEEPERS', desc: 'A rainbow comes down on the victim, the pot of gold at its end comes down after it, and the leprechaun counts the coins.' },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC (borrows the hoard staging; the name is a first pass)
     'medic':          { id: 'fin_medic', name: 'Flatline', glyph: '🩺', type: 'human', sig: 'theDose', built: true, tagline: 'TIME OF DEATH', desc: 'The monitor beeps slower and slower, the line goes flat, and the doctor checks the clock.' },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC (borrows theDose staging; the name is a first pass)
@@ -3128,6 +3130,14 @@ const RACE_PROFILES = {
         label: 'The Interface',
         types: ['human', 'tech']
     },
+    'artist': {   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass)
+        label: 'The Artist',
+        types: ['human']
+    },
+    'tarotdactyl': {   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass)
+        label: 'Tarotdactyl',
+        types: ['anomaly']
+    },
     'streamer': {   // 2026-11-18 THE STREAMER + E-GIRL (mondo approved the kit): one race, the E-Girl is its female (like the Priest + the Nun)
         label: 'Streamer',
         labelMale: 'Streamer',
@@ -4287,7 +4297,7 @@ const RACE_MERGED = { 'nun': { race: 'priest', gender: 'female' } };
 /* 👁🌑 THE REALM WINDOW: races that SEE a Shadow Realm pair on their own turns (they cannot touch it). A projecting
    spirit both sees and touches (battle.js unitSeesRealm / unitCrossesRealm). */
 const REALM_SIGHT_RACES = ['ghost', 'shadow entity'];
-const AVAILABLE_RACES = ['cherub', 'seraph', 'pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'janus', 'actor', 'octopus girl', 'saturn', 'interface'];
+const AVAILABLE_RACES = ['cherub', 'seraph', 'pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'janus', 'actor', 'octopus girl', 'saturn', 'interface', 'artist', 'tarotdactyl'];
 /* THE COMING RACES (2026-11-19, mondo: "wire them in the game at least in the relation web, give them sprite ai portraits ... my associate
    [does] their spell and combat plan on another account"): races whose model, sprite and name are in (sprites.js RACE_MODELS_3D,
    RACE_PROFILES) but whose kit is not. They are NOT playable: the Relationship Web lists them (docs/plans/story-web/build/fresh.js).
@@ -4317,6 +4327,8 @@ const RACE_KITS = {
     'virus': { range: 2 },   // 2026-11-18 THE VIRUS (mondo approved the kit): the basic attack is a lash of code from its tendrils, and they reach
     'hollow': { range: 3 },   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name): the basic attack is a crystal sliver a finger flicks
     'interface': { range: 2 },   // 2026-11-29 THE INTERFACE: Body Slam, the cube whirls her body round on her wires like a flail, reach 2 (mondo 11-29: "swing the body and slap people with it", then "way bigger and wilder ... reach 2 at least"; was a wire lash, reach 3)
+    'artist': { range: 3 },   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass): Brush Flick, a flicked gob of paint
+    'tarotdactyl': { range: 3 },   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass): Card Flick, a thrown card
     'weatherman': { range: 2 },   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR: the umbrella jab reaches (his); the microphone's feedback whine (hers)
     'centaur': { range: 4 },   // 2026-11-24 THE CENTAUR: the bow
     'cheerleader': { range: 1 },   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD: the basic attack is a high kick
@@ -4476,6 +4488,8 @@ const RACE_CLASS = {
     'virus': 'specialist',   // 2026-11-18 THE VIRUS (mondo approved the kit)
     'hollow': 'specialist',   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) (a controller)
     'interface': 'caster',   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
+    'artist': 'caster',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass): a controller, he sets the scene and then finishes it
+    'tarotdactyl': 'support',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass): every card reads two ways
     'weatherman': 'specialist',   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR: he moves the sky, she runs the show
     'leprechaun': 'specialist',   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: the gold, the luck, the rainbow
     'medic': 'healer',   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: the Doctor and the Nurse
@@ -4582,6 +4596,8 @@ const RACE_TERRAIN_PREFERENCE = {
     'virus': 'wasteland',   // 2026-11-18 THE VIRUS (mondo approved the kit)
     'hollow': 'tree',   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) (as the Dreameater)
     'interface': 'urban',   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
+    'artist': 'urban',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass)
+    'tarotdactyl': 'mountain',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass): the crags (Claude's pick)
     'weatherman': 'urban',   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR: Disaster City's news station
     'leprechaun': 'grass',   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: the green hills, a first pass
     'medic': 'urban',   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: the hospital, a first pass
@@ -5022,6 +5038,8 @@ const RACE_BASE_STATS = {
     'virus':              { hp:  930, mp: 220, atk:  40, def:  60, mdef: 160, int: 241, vision: 3, crt: 18, spd:  90 },   // 2026-11-18 THE VIRUS (mondo approved the kit) — first pass: a frail magic specialist; LAB LOOP 11-22 PASS 2: HP 780→860, M.ATK 180→212 (34.0% over 109 games); LAB LOOP 11-23 PASS 2: HP 860→930, M.ATK 212→241 (37.1% over 135 games)
     'hollow':             { hp:  880, mp: 230, atk:  40, def:  70, mdef: 150, int: 190, vision: 4, crt: 15, spd: 100 },   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) — first pass (the plan's numbers): a floating controller
     'interface':          { hp:  860, mp: 240, atk:  30, def:  75, mdef: 150, int: 185, vision: 4, crt: 15, spd:  90 },   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) — first pass on the caster median: frail, slow, a floating controller
+    'artist':             { hp:  900, mp: 220, atk:  35, def:  80, mdef: 125, int: 170, vision: 4, crt: 15, spd: 105 },   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — first pass on the caster median
+    'tarotdactyl':        { hp:  980, mp: 200, atk:  60, def:  70, mdef: 130, int: 165, vision: 6, crt: 20, spd: 135 },   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — first pass: a flying support, sees far
     'weatherman':         { hp:  930, mp: 230, atk:  70, def:  80, mdef: 125, int: 160, vision: 4, crt: 18, spd: 105 },   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR — first pass on the specialist median
     'leprechaun':         { hp:  900, mp: 210, atk:  82, def:  80, mdef: 120, int: 155, vision: 4, crt: 26, spd: 125 },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC — first pass on the specialist median: small, quick and lucky
     'medic':              { hp: 1050, mp: 220, atk:  80, def:  95, mdef: 125, int: 145, vision: 3, crt: 15, spd: 105 },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC — first pass on the support median (the Doctor and the Nurse share it)
@@ -5252,6 +5270,8 @@ const RACE_PHYSIQUE = {
     'virus':               { h: 1.50, w: 30 },   // 2026-11-18 THE VIRUS (mondo approved the kit): the spiked ball hovering, tendrils down
     'hollow':              { h: 2.40, w: 60 },   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name): the maw ring hovering, the finger chandelier hanging under it
     'interface':           { h: 4.50, w: 110 },   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit): her body hung on 1.4 m of wire under the server cube
+    'artist':              { h: 1.78, w: 64 },   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass)
+    'tarotdactyl':         { h: 2.40, w: 35 },   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass): hollow bones, crest and all
     'weatherman':          { h: 1.80, w: 76 },   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR
     'leprechaun':          { h: 1.10, w: 34 },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
     'medic':               { h: 1.78, w: 72 },   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
@@ -11625,6 +11645,61 @@ const RACE_ABILITIES = {
         { id: 'ifUpload', name: 'Upload', tier: 4, families: ['interface'], cost: 90, apCost: 1, cooldownRounds: 4, spellType: 'tech',
           type: 'damage', kind: 'damage', damageType: 'magic', dmg: 150, range: 7, ignoresLineOfSight: true, plugTarget: true, uploadPer: 30, uploadMp: 60, needsWire: 'enemy', animSlot: 'ifUpload',
           desc: 'She pulls a mind up the wire. One of her Plugged enemies takes MEDIUM magic damage, +30 for every other wire she has out, through cover, and its wire rips out. If it dies she gets 60 MP back and every wire still out is renewed. Cooldown: 4 rounds.' },
+    ],
+    'artist': [
+        /* 🎨 THE ARTIST (2026-11-30, thread "Build Artist and Tarotdactyl spells"; the kit plan posted to mondo:
+           https://claude.ai/artifact/EAJFXKJ8HGPFztDLivfZxf). FIRST PASS: every name and number is his to change. A painter who
+           never touches anyone: three brushes float beside him and do the work (three-renderer.js THE ARTIST). He sets a scene
+           and then finishes it: Splatter blinds, Still Life roots, Self-Portrait is a decoy easel that provokes, and Masterpiece
+           frames a 3x3 and hits a Blind or Rooted enemy 1.5 times as hard. NO NEW RULE: every row is an existing kind with
+           existing statuses. Notes: docs/notes/champions-combat.md "THE ARTIST + THE TAROTDACTYL". */
+        { id: 'arSplatter', name: 'Splatter', tier: 1, families: ['artist'], cost: 25, apCost: 1, spellType: 'human',
+          type: 'damage', kind: 'damage', damageType: 'magic', dmg: 80, range: 4,
+          animClip: { name: 'Left_Slash', lib: 8, ts: 1.3, trim: [0.3, 2.0], strikeAt: 1.0 },   // a stroke across; the brush whips with it
+          statusEffects: [{ id: 'blind', duration: 1 }],
+          desc: 'A brush whips a gob of paint into its eyes. Deals WEAK magic damage to a Single Enemy within 4 and leaves it Blind for 1 round.' },
+        { id: 'arStillLife', name: 'Still Life', tier: 2, families: ['artist'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'human',
+          type: 'debuff', kind: 'debuff', range: 4,
+          animClip: { name: 'Checkout_Gesture', lib: 9, ts: 1.45, trim: [1.8, 3.8], strikeAt: 2.94 },   // he sizes the subject up; two brushes draw the frame
+          statusEffects: [{ id: 'root', duration: 2 }],
+          desc: 'Hold that pose. Two brushes draw a Single Enemy within 4 where it stands: Rooted for 2 rounds. Cooldown: 2 rounds.' },
+        { id: 'arSelfPortrait', name: 'Self-Portrait', tier: 3, families: ['artist'], cost: 75, apCost: 1, cooldownRounds: 3, spellType: 'human',
+          animClip: { name: 'Formal_Bow', lib: 8, ts: 1.4, trim: [1.4, 3.4], strikeAt: 2.6 },   // a bow beside his own portrait
+          type: 'utility', kind: 'deployObject', range: 1, objectHp: 100, blocksMovement: true, drawsRangedAttack: true, drawsMeleeAttack: true,
+          maxActivePerCaster: 1, decoyTaunt: { radius: 2, duration: 2 },
+          desc: 'His best side. Stands a framed portrait of himself on a square beside him: it blocks the way, takes 100 damage to break, and every enemy within 2 of it is Provoked toward it for 2 rounds. One at a time. Cooldown: 3 rounds.' },
+        { id: 'arMasterpiece', name: 'Masterpiece', tier: 4, families: ['artist'], cost: 100, apCost: 1, cooldownRounds: 4, spellType: 'human',
+          animClip: { name: 'Magic_Genie', lib: 9, ts: 1.3, trim: [3.2, 5.0], strikeAt: 4.4 },   // arms wide, all three brushes paint
+          type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 130, range: 5, aoeRadius: 1,
+          bonusVsStatus: { status: ['blind', 'root'], mult: 1.5 },
+          desc: 'A gold frame drops out of the air round a 3×3 within 5 and all three brushes fill it in. Deals MEDIUM magic damage to All Enemies inside; a Blind or Rooted one takes it worse. Cooldown: 4 rounds.' },
+    ],
+    'tarotdactyl': [
+        /* 🃏 THE TAROTDACTYL (2026-11-30, same thread and plan). FIRST PASS: every name and number is his to change. A pterosaur
+           that reads the cards. EVERY CARD READS TWO WAYS: a `procedure` + `anyTeam` row (the Plastic Surgeon's way, battle.js
+           _psRowFor): the base row is the card UPRIGHT on an enemy, `onAlly` is the card REVERSED on an ally. NO NEW RULE. The
+           four cards float in a fan at its chest, one a spell; a card on cooldown is out of the fan (three-renderer.js THE
+           TAROTDACTYL reads the unit's cooldowns). Notes: docs/notes/champions-combat.md "THE ARTIST + THE TAROTDACTYL". */
+        { id: 'tdSun', name: 'The Sun', tier: 1, families: ['tarotdactyl'], cost: 25, apCost: 1, spellType: 'anomaly', vfxElement: 'arcane',
+          element: 'fire', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 80, range: 5, procedure: true, anyTeam: true, noSelf: true, animSlot: 'tdDeal0',
+          statusEffects: [{ id: 'burn', duration: 2 }],
+          onAlly: { type: 'heal', kind: 'heal', healAmt: 90, cleanse: 1 },
+          desc: 'XIX. Upright, on an enemy within 5: WEAK fire magic damage and Burn for 2 rounds. Reversed, on an ally: restores 90 HP and cleanses 1 debuff.' },
+        { id: 'tdMoon', name: 'The Moon', tier: 2, families: ['tarotdactyl'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'anomaly', vfxElement: 'arcane',
+          type: 'debuff', kind: 'debuff', range: 5, procedure: true, anyTeam: true, noSelf: true, animSlot: 'tdDeal1',
+          statusEffects: [{ id: 'sleep', duration: 1 }],
+          onAlly: { type: 'buff', kind: 'buff', statusEffects: [{ id: 'invisible', duration: 2 }] },
+          desc: 'XVIII. Upright, on an enemy within 5: Sleeping for 1 round. Reversed, on an ally: Invisible for 2 rounds. Cooldown: 2 rounds.' },
+        { id: 'tdTower', name: 'The Tower', tier: 3, families: ['tarotdactyl'], cost: 75, apCost: 1, cooldownRounds: 3, spellType: 'anomaly', vfxElement: 'arcane',
+          element: 'lightning', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 130, range: 5, procedure: true, anyTeam: true, noSelf: true, animSlot: 'tdDeal2',
+          statusEffects: [{ id: 'stagger', duration: 1 }],
+          onAlly: { type: 'buff', kind: 'buff', statusEffects: [{ id: 'protect', duration: 2 }] },
+          desc: 'XVI. Upright, on an enemy within 5: MEDIUM lightning magic damage and Stagger for 1 round. Reversed, on an ally: Protect for 2 rounds. Cooldown: 3 rounds.' },
+        { id: 'tdDeath', name: 'Death', tier: 4, families: ['tarotdactyl'], cost: 100, apCost: 1, cooldownRounds: 4, spellType: 'anomaly', vfxElement: 'shadow',
+          type: 'damage', kind: 'damage', damageType: 'magic', dmg: 165, range: 4, procedure: true, anyTeam: true, noSelf: true, animSlot: 'tdDeal3',
+          executeBelowPct: 0.2, executeAfterHit: true,
+          onAlly: { type: 'buff', kind: 'buff', cleanse: 9, statusEffects: [{ id: 'regen', duration: 3 }] },
+          desc: 'XIII. Upright, on an enemy within 4: HEAVY magic damage, and if that leaves it under 20% HP it is finished. Reversed, on an ally: a new beginning, every debuff is cleansed and it gets Regen for 3 rounds. Cooldown: 4 rounds.' },
     ],
     'hollow': [
         /* THE MASKS (2026-11-23, THE HOLLOW, Horror B; mondo approved the plan 11-23 and named it): a floating controller. Lull
@@ -23344,6 +23419,8 @@ const EW_RACE_BIOMES = {
     'virus': ['neon_city', 'astral'],   // 2026-11-18 THE VIRUS (mondo approved the kit) — The Internet's quarantine
     'hollow': ['astral'],   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) — The Astral Realm (its nightmares)
     'interface': ['neon_city', 'clandestine'],   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) — no home given yet (asked mondo): The Internet and The D.U.M.B. look like her
+    'artist': ['urban'],   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — no home given (asked mondo): a stand-in
+    'tarotdactyl': ['inner_earth', 'ancient'],   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — no home given (asked mondo): the Dinosaur's lands as a stand-in
     'weatherman': ['urban'],   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR — Disaster City (Hero Plaza's news office)
     'leprechaun': ['forest'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC — the green, a first pass
     'medic': ['urban'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC — the hospital, a first pass
@@ -24045,6 +24122,8 @@ const RACE_TREE = {
     'virus':         ['nrWorm', 'nrSelfReplicate', 'nrRansomware', 'nrZeroDay'],   // 2026-11-18 THE VIRUS (mondo approved the kit): its own four
     'hollow':        ['hlLull', 'hlStrings', 'hlBloom', 'hlWake'],   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name): its own four
     'interface':     ['ifPlug', 'ifSurge', 'ifBalance', 'ifUpload'],   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit): her own four
+    'artist':        ['arSplatter', 'arStillLife', 'arSelfPortrait', 'arMasterpiece'],   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass): his own four
+    'tarotdactyl':   ['tdSun', 'tdMoon', 'tdTower', 'tdDeath'],   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass): its own four cards
     'weatherman':    [['wnColdFront', 'wnTopStory'], ['wnSevereWeather', 'wnExclusive'], ['wnStormTracker', 'wnFakeNews'], ['wnStormOfCentury', 'wnPrimeTime']],   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR: every rung is one of each (RACE_GENDER_SPELLS): his weather, her show
     'leprechaun':    ['lpShillelagh', ['lpLuckyCoin', 'lpRainbowRoad'], 'lpFoolsGold', 'lpPotOfGold'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
     'medic':         [['mdReflexTest', 'mdSedative'], ['mdPrescription', 'mdBedsideManner'], ['mdDefibrillator', 'mdTriage'], ['mdMalpractice', 'mdCodeBlue']],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC: every rung is one of each (RACE_GENDER_SPELLS): the Doctor's, the Nurse's
@@ -26387,6 +26466,26 @@ const SPELL_FAMILIES = {
         desc: 'A girl asleep on her wires under a server cube: she plugs into friend and enemy alike, and everything she does runs down those wires.',
         unique: 'interface',
         identity: { who: ['Interface', 'Uplink', 'Node'], adj: ['Wired', 'Sleeping', 'Networked'], look: ['a girl hung on a hundred black wires', 'a server cube with a green pixel face', 'bandages and cable'], vibe: ['plugs into everyone', 'shares the load'] }
+    },
+    artist: {   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — the Artist's own
+        id: 'artist',
+        name: 'The Artist',
+        glyph: '🎨',
+        color: '#e8483a',
+        kind: 'signature',
+        desc: 'A painter who never touches anyone: his brushes float beside him and paint the fight into a picture, then he frames it.',
+        unique: 'artist',
+        identity: { who: ['Artist', 'Painter', 'Maestro'], adj: ['Splattered', 'Framed', 'Unfinished'], look: ['a paint-splattered smock and a beret', 'three brushes floating at his shoulder', 'a gold frame dropping out of the air'], vibe: ['sets the scene, then finishes it', 'paint in your eyes'] }
+    },
+    tarotdactyl: {   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — the Tarotdactyl's own
+        id: 'tarotdactyl',
+        name: 'Tarotdactyl',
+        glyph: '🃏',
+        color: '#b48cff',
+        kind: 'signature',
+        desc: 'A pterosaur that reads the cards: each one it deals is read upright on an enemy and reversed on an ally.',
+        unique: 'tarotdactyl',
+        identity: { who: ['Tarotdactyl', 'Reader', 'Dealer'], adj: ['Upright', 'Reversed', 'Fated'], look: ['a sun on one wing and a moon on the other', 'four cards floating in a fan', 'a painted eye on its crest'], vibe: ['every card reads two ways', 'deals from the air'] }
     },
     hollow: {   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) — the Hollow's own
         id: 'hollow',
@@ -28989,6 +29088,8 @@ const RACE_FAMILIES = {
     'virus': ['malware', 'computerhacking', 'glitch', 'internetaddiction'],   // 2026-11-18 THE VIRUS (mondo approved the kit)
     'hollow': ['hollow', 'nightmares', 'astral', 'fractal'],   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name)
     'interface': ['interface', 'computerhacking', 'lightning', 'glitch'],   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
+    'artist': ['artist', 'trickery', 'stagepresence', 'psychadelic'],   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass)
+    'tarotdactyl': ['tarotdactyl', 'fortunetelling', 'astral', 'wind'],   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass)
     'weatherman': ['newsroom', 'wind', 'lightning', 'stagepresence'],   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR
     'leprechaun': ['leprechaun', 'gambling', 'fae', 'trickery'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC (NEW_CHARACTERS.md: Leprechaun -> Gambling)
     'medic': ['medicine', 'healingmagic', 'chemistry', 'humangrit'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
@@ -29670,6 +29771,8 @@ const CAMPAIGN_RACE_PRICES = {
   'virus': 450,   // 2026-11-18 THE VIRUS (mondo approved the kit)
   'hollow': 500,   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name)
   'interface': 500,   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
+  'artist': 400,   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass)
+  'tarotdactyl': 400,   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass)
   'weatherman': 400,   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR
   'leprechaun': 400,   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
   'medic': 400,   // 2026-11-27 THE LEPRECHAUN + THE MEDIC
