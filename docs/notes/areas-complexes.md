@@ -2377,6 +2377,25 @@ rerun `node bake-disaster-city.js` after any edit.
   black in the headless browser. The city_pizzeria prop's entrance faces the plaza with `face: 180` on the N side (proven on screen).
 - Probe recipe that worked: scratch copy of playtest_city.js, routed responses one at a time, 320x200 while loading, then 1280x800;
   first-person views with `ThreeRenderer.hq.dev.lookAt(x, z, pitch)` in the view's `eval`, overviews with `y: 55`.
+## DISASTER CITY, THE BUS LINES — two lines, four buses, every stop served, ridden (2026-11-30)
+mondo: "If there are bus stops in the city then make an actual bus route that the busses take". What stood before (after the district
+move and the spread): eight named stops, three buses; the ENTERTAINMENT stop (133, -176.75) was on no bus's way (line 2 turned east along
+the strip, which has no stop), BAYSIDE GATE was line 2's `end` (only one direction called), a fourth city bus drove the north avenue's
+loop with no stop on it, and the two ends of line 1 were called at twice within 100 m of driving.
+NOW (bake-disaster-city.js TRAFFIC + the stops' flags; rerun the tool, the room's `traffic` + `busStops` rows change, nothing else):
+- LINE 1, the west side: SPORTS + CULTURE, SOUTHSIDE, UNIVERSITY, FINANCIAL, CIVIC CENTER (south street, west avenue, Permit lane,
+  Financial avenue, Civic street), there and back, two buses, one starting from either end.
+- LINE 2, across town: the campus gate, HERO PLAZA, BAYSIDE GATE (westbound only), north up the Entertainment avenue to ENTERTAINMENT,
+  turning round at z -217, there and back, two buses. The lines cross at the west avenue's lights (University is the nearest stop).
+- A route row's `line: n` = the number the bus wears in its prompt and stop calls. Bus speed 3.8 -> 4.6 m/s.
+- STOP FLAGS: `end: true` = called at once a lap (a line's last stop: CIVIC CENTER, SPORTS + CULTURE, ENTERTAINMENT); `way: [dx, dz]` = the
+  stop serves buses heading that way only (BAYSIDE GATE has one sign, on the north kerb: `[-1, 0]`; three-renderer.js `_hqRouteMarks`).
+- The north avenue's loop: its `citybus` is an `suv` now (spread.js). Vehicle count unchanged.
+- Riding: door-gun-skate-vehicles.md "THE BUS RIDE". Industrial and Bayside's inside have no stop (no shelter stop was ever named there):
+  a third line needs new stops first.
+- THE REBAKE NOTE: an unchanged `node bake-disaster-city.js` on main moves ONE row (`city_bench` at -68.25, -210.735: a hand edit in
+  data.js that is in no source file). Put that row back after a bake until its source is found.
+
 ## DISASTER CITY, THE TRAFFIC — traffic lights, car routes, Bus Line 1 (2026-11-13, mondo's OK on the plan 17:33)
 mondo 11-13 17:20: "get some traffic lights and intersections planned out for actual traffic and car routes. Bus sections placed in each
 district with a bus route". Plan + mock-up: `/mnt/project-files/city-traffic-plan/` (traffic_plan_map.jpg, traffic_models_found.jpg).
