@@ -26,7 +26,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
 | Meshy AI | no | 1390 |
-| Meshy AI, reworked by Claude | no | 30 |
+| Meshy AI, reworked by Claude | no | 34 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 109 |
 | Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 21 |
@@ -56,6 +56,8 @@ Every race in the game. "creator look also baked" = a character-creator build of
 | antihero | `Assets/characters/races/antihero/Meshy_AI_supervillain_Running.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | antperson | `Assets/characters/races/antperson/male/Meshy_AI_giant_ant_realistic_biped_Character_output.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | anubis | `Assets/characters/races/anubis/male/Meshy_AI_Anubis_Egyptian_dog__biped_Character_output.glb` | Meshy AI | Meshy AI rigged character (mondo) |
+| archon | `Assets/characters/races/archon/warden/Meshy_AI_archon_warden_Running.glb` | Meshy AI, reworked by Claude | Meshy AI from mondo's picks of the 11-29 ten-unit concepts (Sophia of the light + Sophia fallen, the lion-headed Archon warden + the masked Archon jailer), Meshy's own rig, bodies generated bare; every halo, sphere, light wing, chain and key ring is made in code (three-renderer.js THE GNOSTICS) |
+| archon (female) | `Assets/characters/races/archon/jailer/Meshy_AI_archon_jailer_Running.glb` | Meshy AI, reworked by Claude | Meshy AI from mondo's picks of the 11-29 ten-unit concepts (Sophia of the light + Sophia fallen, the lion-headed Archon warden + the masked Archon jailer), Meshy's own rig, bodies generated bare; every halo, sphere, light wing, chain and key ring is made in code (three-renderer.js THE GNOSTICS) |
 | astronaut | `Assets/characters/races/astronaut/Meshy_AI_astronaut_Running.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | atlantean | `Assets/characters/races/atlantean/male/Meshy_AI_atlantean_m_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API (THE NEW RACES, the men; mondo 2026-11-16) |
 | atlantean (female) | `Assets/characters/races/atlantean/female/Meshy_AI_atlantean_f_v2_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API (THE NEW LOOKS, mondo 2026-11-18 concepts round; wings / halo / cape / trident apart: THE UNIT GEAR; project files unit-concepts-20261118/) |
@@ -267,6 +269,8 @@ Every race in the game. "creator look also baked" = a character-creator build of
 | skeleton | `Assets/characters/races/skeleton/male/Meshy_AI_skeleton_bones_Running.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | skinwalker | `Assets/characters/races/skinwalker/male/Meshy_AI_skinwalker_Running.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | snowman | `Assets/characters/races/snowman/male/snowman.glb` | Meshy AI, reworked by Claude | Meshy AI parts made from Claude's snowman concepts 2026-11-27 on mondo's order (ONE snowball, the carrot, ONE stick arm, the top hat, the scarf; project files snowman/models) put together by Claude in Blender (project files snowman/tools/assemble.py): the snowball used three times + once small in the twig hand, the stick twice, the scarf cut into its ring and two tails, coal lumps and twig brows made in the script, every part its own node, for the Snowman race's moving-parts rig (three-renderer.js THE SNOWMAN) |
+| sophia | `Assets/characters/races/sophia/radiant/Meshy_AI_sophia_radiant_Running.glb` | Meshy AI, reworked by Claude | Meshy AI from mondo's picks of the 11-29 ten-unit concepts (Sophia of the light + Sophia fallen, the lion-headed Archon warden + the masked Archon jailer), Meshy's own rig, bodies generated bare; every halo, sphere, light wing, chain and key ring is made in code (three-renderer.js THE GNOSTICS) |
+| sophia (female) | `Assets/characters/races/sophia/fallen/Meshy_AI_sophia_fallen_Running.glb` | Meshy AI, reworked by Claude | Meshy AI from mondo's picks of the 11-29 ten-unit concepts (Sophia of the light + Sophia fallen, the lion-headed Archon warden + the masked Archon jailer), Meshy's own rig, bodies generated bare; every halo, sphere, light wing, chain and key ring is made in code (three-renderer.js THE GNOSTICS) |
 | spy (female) | `Assets/characters/races/spy/Meshy_AI_spy_female_Running.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | starfish | `Assets/characters/races/starfish/Meshy_AI_sentient_starfish_Running.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | streamer — creator look also baked | `Assets/characters/races/streamer/male/Meshy_AI_streamer_m_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API from the approved concepts (the Streamer + the E-Girl, mondo 2026-11-18: the Meshy look is the default, the MPFB look stays pickable) |
