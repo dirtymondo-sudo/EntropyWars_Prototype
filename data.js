@@ -400,6 +400,8 @@ const FINISHERS = {
     'tarotdactyl':    { id: 'fin_tarotdactyl', name: 'The Last Card', glyph: '🃏', type: 'anomaly', sig: 'theTower', built: true, tagline: 'XIII', desc: 'One card is left in the fan. It turns over slowly, as tall as a house, and it is Death. The reading is over.' },   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) (borrows the Fortune Teller's card staging)
     'venus':          { id: 'fin_venus', name: 'Fatal Attraction', glyph: '💋', type: 'divine', sig: 'kissOfDeath', built: true, tagline: 'LOVE HURTS', desc: 'She blows one last kiss. The victim walks into it smiling, and the foam closes over where they stood.' },   // 2026-11-30 VENUS + THE EMPEROR (borrows the kissOfDeath staging; the name is a first pass)
     'emperor':        { id: 'fin_emperor', name: 'Damnatio Memoriae', glyph: '👎', type: 'human', sig: 'byOrderOf', built: true, tagline: 'STRIKE THE NAME FROM THE RECORD', desc: 'By decree the statues come down and the name is chiselled off every stone. The victim was never here.' },   // 2026-11-30 VENUS + THE EMPEROR (borrows the byOrderOf staging; the name is a first pass)
+    'barbarian':      { id: 'fin_barbarian', name: 'Head Taken', glyph: '🪓', type: 'human', sig: 'noMercy', built: true, tagline: 'THE TRIBE WILL SING OF IT', desc: 'One overhead swing of the bronze greatsword, and the barbarian holds his trophy up for the steppe to see.' },   // 2026-11-30 THE BARBARIAN + THE AMAZON (borrows the noMercy staging; the name is a first pass)
+    'amazon':         { id: 'fin_amazon', name: 'Run Through', glyph: '🔱', type: 'human', sig: 'joust', built: true, tagline: 'THE STEPPE DOES NOT FORGIVE', desc: 'She comes in at a dead run behind her shield and the spear goes through and out the other side.' },   // 2026-11-30 THE BARBARIAN + THE AMAZON (borrows the joust staging; the name is a first pass)
     'sophia':         { id: 'fin_sophia', name: 'Return to the Pleroma', glyph: '✧', type: 'divine', sig: 'ascensionDay', built: true, tagline: 'THE SPARK GOES HOME', desc: 'The spark of light in the victim remembers where it came from. It rises out of the body and goes home to the Fullness, and the body is left with nobody in it.' },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change) (borrows the ascensionDay staging)
     'archon':         { id: 'fin_archon', name: 'The Seventh Gate', glyph: '🗝', type: 'divine', sig: 'ascensionDenied', built: true, tagline: 'NONE SHALL PASS', desc: 'The victim rises toward the light and comes to a gate. The Archon asks for the word. The victim does not know the word. The gate stays shut.' },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change) (borrows the ascensionDenied staging)
     'ouroboros':      { id: 'fin_ouroboros', name: 'Full Circle', glyph: '🐍', type: 'anomaly', sig: 'devoured', built: true, tagline: 'THE END IS THE BEGINNING', desc: 'The ring drops over the victim and turns. The jaws come round once, and what was inside the circle is part of it now.' },   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change) (borrows the devoured staging)
@@ -697,6 +699,8 @@ const RACE_ELEMENT_AFFINITY = {
     'interface': { psychic: 'resist', water: 'weak' },   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit): nobody is home in the body; water in the cube is the end of it
     'venus': { water: 'resist', lightning: 'weak' },   // 2026-11-30 VENUS + THE EMPEROR: born of the sea foam; she stands in water
     'emperor': { poison: 'resist', metal: 'weak' },   // 2026-11-30 VENUS + THE EMPEROR: every dish is tasted first; the knives on the Ides of March
+    'barbarian': { ice: 'resist', psychic: 'weak' },   // 2026-11-30 THE BARBARIAN + THE AMAZON: born in the cold of the steppe; a simple mind is an open door
+    'amazon': { earth: 'resist', lightning: 'weak' },   // 2026-11-30 THE BARBARIAN + THE AMAZON: the ground she holds; the bronze draws the lightning
     'sophia': { psychic: 'resist', earth: 'weak' },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): she is Wisdom; matter is what she fell into
     'archon': { earth: 'resist', psychic: 'weak' },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): rulers of matter; knowledge is what gets past them
     'ouroboros': { poison: 'resist', ice: 'weak' },   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change): its own venom is nothing to it; the cold stops the wheel
@@ -3177,6 +3181,14 @@ const RACE_PROFILES = {
         label: 'Emperor',
         types: ['human']
     },
+    'barbarian': {   // 2026-11-30 THE BARBARIAN + THE AMAZON (mondo's picks 10 + 12 of the Hyperbolea concepts)
+        label: 'Barbarian',
+        types: ['human']
+    },
+    'amazon': {   // 2026-11-30 THE BARBARIAN + THE AMAZON (mondo's pick 14 of the Hyperbolea concepts)
+        label: 'Amazon',
+        types: ['human']
+    },
     'hydra': {   // 2026-11-30 THE HYDRA (mondo picked the Pit Hydra; the kit is a first pass, his to change)
         label: 'Hydra',
         types: ['anomaly']
@@ -4113,6 +4125,20 @@ const PASSIVE_DEFS = {
         id: 'emAve', icon: '🏛', name: 'Ave, Imperator',
         desc: 'They fight harder where he can see them. Every other ally within 3 squares of him deals 10% more damage. Two Emperors do not add up.',
     },
+    bbUntamed: {   // 2026-11-30 THE BARBARIAN + THE AMAZON: no magic at all (THE FURY: his spells cost no MP, they wait on cooldowns)
+        id: 'bbUntamed', icon: '🪓', name: 'Untamed',
+        immuneStatus: ['silence'],
+        desc: 'No magic at all, so nothing to take away: his blows cost no MP, they only wait on cooldowns, and he cannot be Silenced.',
+    },
+    bbFury: {   // 2026-11-30 THE BARBARIAN + THE AMAZON: battle.js THE BARBARIAN + THE AMAZON (_bbFuryMult, from applyDamageToUnit)
+        id: 'bbFury', icon: '🩸', name: 'Fury',
+        desc: 'The more he bleeds, the harder he hits: up to 50% more damage as his HP runs out (+1% for every 2% of his HP that is gone). A kill with Cleave, Skull Splitter or Red Whirlwind gives him 1 AP back.',
+    },
+    amHoldGround: {   // 2026-11-30 THE BARBARIAN + THE AMAZON: the plan's "holds ground" (the opportunity attack, as the Gangster's Shank)
+        id: 'amHoldGround', icon: '🛡', name: 'Hold the Ground',
+        oppAttackChance: 1.0, oppAttackMult: 1.5,
+        desc: 'Nobody walks away from her: an enemy that steps out of the squares beside her always takes a spear thrust in the back, at x1.5 damage.',
+    },
     /* 2026-11-30 THE WIZARD SPLIT (battle.js THE WIZARD SPLIT): the three rules that make the three mages play apart. Plain numbers on the unit
        (_wzBook, _wtDebt, _scBlood) ride the state sync. */
     wzSpellbook: {
@@ -4296,6 +4322,8 @@ const RACE_PASSIVES = {
     'princess':      ['prDamsel'],   // 2026-11-24 THE PRINCESS
     'venus':         ['vnAdored'],   // 2026-11-30 VENUS + THE EMPEROR
     'emperor':       ['emAve'],   // 2026-11-30 VENUS + THE EMPEROR
+    'barbarian':     ['bbUntamed', 'bbFury'],   // 2026-11-30 THE BARBARIAN + THE AMAZON
+    'amazon':        ['amHoldGround'],   // 2026-11-30 THE BARBARIAN + THE AMAZON
     'wizard':        ['wzSpellbook'],   // 2026-11-30 THE WIZARD SPLIT
     'witch':         ['wtDebt'],   // 2026-11-30 THE WIZARD SPLIT
     'sorcerer':      ['scBlood'],   // 2026-11-30 THE WIZARD SPLIT
@@ -4385,7 +4413,7 @@ const RACE_MERGED = { 'nun': { race: 'priest', gender: 'female' } };
 /* 👁🌑 THE REALM WINDOW: races that SEE a Shadow Realm pair on their own turns (they cannot touch it). A projecting
    spirit both sees and touches (battle.js unitSeesRealm / unitCrossesRealm). */
 const REALM_SIGHT_RACES = ['ghost', 'shadow entity'];
-const AVAILABLE_RACES = ['cherub', 'seraph', 'pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'janus', 'actor', 'octopus girl', 'saturn', 'interface', 'artist', 'tarotdactyl', 'sophia', 'archon', 'ouroboros', 'venus', 'emperor', 'witch', 'sorcerer', 'hydra'];
+const AVAILABLE_RACES = ['cherub', 'seraph', 'pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'janus', 'actor', 'octopus girl', 'saturn', 'interface', 'artist', 'tarotdactyl', 'sophia', 'archon', 'ouroboros', 'venus', 'emperor', 'witch', 'sorcerer', 'hydra', 'barbarian', 'amazon'];
 /* THE COMING RACES (2026-11-19, mondo: "wire them in the game at least in the relation web, give them sprite ai portraits ... my associate
    [does] their spell and combat plan on another account"): races whose model, sprite and name are in (sprites.js RACE_MODELS_3D,
    RACE_PROFILES) but whose kit is not. They are NOT playable: the Relationship Web lists them (docs/plans/story-web/build/fresh.js).
@@ -4419,6 +4447,8 @@ const RACE_KITS = {
     'tarotdactyl': { range: 3 },   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass): Card Flick, a thrown card
     'venus': { range: 3 },   // 2026-11-30 VENUS + THE EMPEROR: the basic attack is a blown kiss
     'emperor': { range: 3 },   // 2026-11-30 VENUS + THE EMPEROR: the basic attack is a pointed finger (he never touches anyone)
+    'barbarian': { range: 1 },   // 2026-11-30 THE BARBARIAN + THE AMAZON: the greatsword
+    'amazon': { range: 2 },   // 2026-11-30 THE BARBARIAN + THE AMAZON: the spear reaches two squares
     'sophia': { range: 3 },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): the basic attack is a mote of light (Radiant) / a violet shard (Fallen)
     'archon': { range: 2 },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): the basic attack is a swing of the wrist chain (Warden) / one of the seven spheres (Jailer)
     'ouroboros': { range: 2 },   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change): the basic attack is the bite: it lets go of its tail and the neck strikes out
@@ -4586,6 +4616,8 @@ const RACE_CLASS = {
     'tarotdactyl': 'support',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass): every card reads two ways
     'venus': 'support',   // 2026-11-30 VENUS + THE EMPEROR: her kiss heals a friend and charms an enemy
     'emperor': 'support',   // 2026-11-30 VENUS + THE EMPEROR: he gives the verdict; the others do the fighting
+    'barbarian': 'bruiser',   // 2026-11-30 THE BARBARIAN + THE AMAZON
+    'amazon': 'tank',   // 2026-11-30 THE BARBARIAN + THE AMAZON: the shield and the held ground
     'witch': 'caster',   // 2026-11-30 THE WIZARD SPLIT
     'sorcerer': 'caster',   // 2026-11-30 THE WIZARD SPLIT
     'sophia': 'caster',   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
@@ -4702,6 +4734,8 @@ const RACE_TERRAIN_PREFERENCE = {
     'tarotdactyl': 'mountain',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass): the crags (Claude's pick)
     'venus': 'water',   // 2026-11-30 VENUS + THE EMPEROR: born of the sea
     'emperor': 'urban',   // 2026-11-30 VENUS + THE EMPEROR
+    'barbarian': 'grass',   // 2026-11-30 THE BARBARIAN + THE AMAZON: the Red Steppe
+    'amazon': 'grass',   // 2026-11-30 THE BARBARIAN + THE AMAZON: the Red Steppe
     'witch': 'tree',   // 2026-11-30 THE WIZARD SPLIT: the Fairy Forest's
     'sophia': 'grass',   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): a stand-in, no home given yet (asked mondo)
     'archon': 'wasteland',   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): a stand-in, no home given yet (asked mondo)
@@ -5151,6 +5185,8 @@ const RACE_BASE_STATS = {
     'tarotdactyl':        { hp:  980, mp: 200, atk:  60, def:  70, mdef: 130, int: 165, vision: 6, crt: 20, spd: 135 },   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — first pass: a flying support, sees far
     'venus':              { hp:  940, mp: 240, atk:  40, def:  75, mdef: 150, int: 165, vision: 4, crt: 15, spd: 110 },   // 2026-11-30 VENUS + THE EMPEROR — first pass on the support median (the Princess's line): frail, quick, a magic support
     'emperor':            { hp: 1250, mp: 210, atk:  45, def: 105, mdef: 125, int: 155, vision: 4, crt: 12, spd:  70 },   // 2026-11-30 VENUS + THE EMPEROR — first pass on the support median: a big slow body that never swings
+    'barbarian':          { hp: 1260, mp:   0, atk: 120, def:  95, mdef:  70, int:  20, vision: 3, crt: 22, spd: 110 },   // 2026-11-30 THE BARBARIAN + THE AMAZON — first pass on the Gladiator's line: more HP and ATK, less DEF, NO MP (his blows wait on cooldowns)
+    'amazon':             { hp: 1080, mp: 120, atk:  98, def: 135, mdef:  95, int:  50, vision: 4, crt: 15, spd: 120 },   // 2026-11-30 THE BARBARIAN + THE AMAZON — first pass: a shield wall that hits back
     'witch':              { hp: 560, mp: 200, atk:   5, def:  45, mdef: 185, int: 180, vision: 4, crt: 16, spd: 92 },   // 2026-11-30 THE WIZARD SPLIT, first pass: the old wizard's line; cheap spells (the Debt), a touch more HP to pay it with
     'sorcerer':           { hp: 620, mp: 230, atk:  10, def:  55, mdef: 170, int: 195, vision: 4, crt: 14, spd: 80 },   // 2026-11-30 THE WIZARD SPLIT, first pass: the old wizard's line; harder hitting, slower, sturdier (the Blood builds while he stands)
     'sophia':             { hp:  980, mp: 240, atk:  40, def:  80, mdef: 140, int: 150, vision: 4, crt: 15, spd: 105 },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change) — SOPHIA RADIANT (the healer); the Fallen's row is RACE_GENDER_STATS
@@ -5393,6 +5429,8 @@ const RACE_PHYSIQUE = {
     'tarotdactyl':         { h: 2.40, w: 35 },   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass): hollow bones, crest and all
     'venus':               { h: 1.74, w: 55 },   // 2026-11-30 VENUS + THE EMPEROR
     'emperor':             { h: 1.72, w: 120 },   // 2026-11-30 VENUS + THE EMPEROR: the plump Caesar
+    'barbarian':           { h: 1.90, w: 110 },   // 2026-11-30 THE BARBARIAN + THE AMAZON
+    'amazon':              { h: 1.78, w: 64 },   // 2026-11-30 THE BARBARIAN + THE AMAZON
     'witch':               { h: 1.68, w: 58 },   // 2026-11-30 THE WIZARD SPLIT
     'sorcerer':            { h: 1.82, w: 78 },   // 2026-11-30 THE WIZARD SPLIT
     'sophia':              { h: 1.75, w: 58 },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
@@ -5544,7 +5582,7 @@ function computeUnitStats(race, cls, zodiac, gender) {   // `gender` (2026-11-26
     return {
         // Base stats are FINAL — RACE_BASE_STATS already carries what the old primary job baked in.
         hp: base.hp,
-        mp: base.mp,
+        mp: (base0.mp === 0) ? 0 : base.mp,   // 2026-11-30 THE BARBARIAN: a race with no MP (base 0) gets none from its birth sign either
         atk: base.atk,
         def: base.def,
         mdef: base.mdef || 0,
@@ -12030,6 +12068,57 @@ const RACE_ABILITIES = {
           element: 'fire', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 140, range: 5, aoeRadius: 2, leaveTerrain: 'scorched',
           statusEffects: [{ id: 'burn', duration: 2 }], bonusVsStatus: { status: 'marked', mult: 1.5 },
           desc: 'He raises his cup and the city goes up. Deals MEDIUM fire magic damage to All Enemies in a 5x5 within 5, Burns them for 2 rounds and scorches the ground. Deals bonus damage to Marked targets. Cooldown: 4 rounds.' },
+    ],
+    'barbarian': [
+        /* ⚔️ THE BARBARIAN (2026-11-30 THE BARBARIAN + THE AMAZON, thread "Build the Barbarian and the Amazon"; Hyperbolea plan, mondo approved 11-30: "No magic at
+           all. No MP bar and cannot be Silenced. Hits harder the lower his HP falls, and a kill gives the action back"). The kit is
+           Claude's first pass, waiting for his look. THE FURY: every row costs NO MP (`manaCostOverride: 0`, his MP is 0) and waits on
+           a cooldown instead; Untamed (bbUntamed) = Silence bounces; Fury (bbFury, battle.js _bbFuryMult) = up to +50% damage as his
+           HP runs out; every damaging row gives 1 AP back on a kill (`onKillRefundAp`). The bronze greatsword is in his fist (sprites.js
+           RACE_CREATOR_LOOK_DEFS). Notes: docs/notes/champions-combat.md "THE BARBARIAN + THE AMAZON". */
+        { id: 'bbCleave', name: 'Cleave', tier: 1, families: ['barbarian'], cost: 0, manaCostOverride: 0, apCost: 1, cooldownRounds: 1, spellType: 'human',
+          animClip: { name: 'Axe_Spin_Attack', lib: 8, ts: 1.3, trim: [0.25, 1.4], strikeAt: 0.75 },
+          element: 'metal', type: 'damage', kind: 'aoe', damageType: 'physical', dmg: 110, range: 1, aoeRadius: 1, onKillRefundAp: 1,
+          statusEffects: [{ id: 'bleed', duration: 2 }],
+          desc: 'One wide swing of the greatsword. Deals MEDIUM physical damage to All Enemies in a 3x3 next to him and makes them Bleed for 2 rounds. A kill gives 1 AP back. No MP. Cooldown: 1 round.' },
+        { id: 'bbLeap', name: 'Skull Splitter', tier: 2, families: ['barbarian'], cost: 0, manaCostOverride: 0, apCost: 1, cooldownRounds: 2, spellType: 'human',
+          animClip: { name: 'Jump_and_Slam_Back_Down', lib: 8, ts: 1.45, trim: [0.1, 2.1], strikeAt: 1.2 },
+          element: 'earth', type: 'damage', kind: 'tackle', damageType: 'physical', dmg: 135, range: 3, chargeToTarget: true, pushDistance: 1, onKillRefundAp: 1,
+          statusEffects: [{ id: 'stagger', duration: 1 }],
+          desc: 'He crosses the gap in one bound and brings the blade down. Charges a Single Enemy up to 3 squares away: MEDIUM physical damage, pushes it 1 square and Staggers it. A kill gives 1 AP back. No MP. Cooldown: 2 rounds.' },
+        { id: 'bbBloodUp', name: 'Blood Up', tier: 3, families: ['barbarian'], cost: 0, manaCostOverride: 0, apCost: 1, cooldownRounds: 3, spellType: 'human',
+          animClip: { name: 'Shouting_Angrily', lib: 8, ts: 1.45, trim: [0.3, 2.3], strikeAt: 1.15 },
+          type: 'buff', kind: 'buff', range: 0, statStageBoost: { atk: 2, spd: 1 }, comeAtMe: { radius: 2, rounds: 1 },
+          desc: 'He roars at them to come and die. +2 ATK and +1 SPD stages, and every enemy within 2 is Provoked for 1 round. No MP. Cooldown: 3 rounds.' },
+        { id: 'bbWhirlwind', name: 'Red Whirlwind', tier: 4, families: ['barbarian'], cost: 0, manaCostOverride: 0, apCost: 1, cooldownRounds: 4, spellType: 'human',
+          animClip: { name: 'Axe_Spin_Attack', lib: 8, ts: 1.15, trim: [0.25, 1.9], strikeAt: 0.9 },
+          element: 'metal', type: 'damage', kind: 'aoe', damageType: 'physical', dmg: 165, range: 0, aoeRadius: 1, aoeOriginSelf: true, onKillRefundAp: 1,
+          statusEffects: [{ id: 'bleed', duration: 2 }],
+          desc: 'The greatsword goes all the way round, twice. Deals HEAVY physical damage to every enemy next to him and makes them Bleed for 2 rounds. A kill gives 1 AP back. No MP. Cooldown: 4 rounds.' },
+    ],
+    'amazon': [
+        /* 🔱 THE AMAZON (2026-11-30 THE BARBARIAN + THE AMAZON; Hyperbolea plan: "Spear and round shield. A tribe of the steppe. Holds ground."). The kit is Claude's
+           first pass, waiting for his look. Her spear reaches 2 (RACE_KITS range 2); Hold the Ground (amHoldGround) = every enemy that
+           steps out of the squares beside her takes a sure opportunity attack at x1.5 (the engine's own, as the Gangster's Shank).
+           Spear in the right fist, shield on the left forearm (sprites.js RACE_CREATOR_LOOK_DEFS amazon hold + hold2). */
+        { id: 'amThrust', name: 'Spear Thrust', tier: 1, families: ['amazon'], cost: 25, apCost: 1, spellType: 'human',
+          animClip: { name: 'Counterstrike', lib: 8, ts: 1.0, trim: [1.85, 3.3], strikeAt: 2.5 },
+          element: 'metal', type: 'damage', kind: 'line', damageType: 'physical', dmg: 105, range: 2, lineWidth: 1,
+          statusEffects: [{ id: 'bleed', duration: 2 }],
+          desc: 'The full reach of the spear. Deals MEDIUM physical damage to All Enemies in a 2-square line and makes them Bleed for 2 rounds.' },
+        { id: 'amShieldWall', name: 'Shield Wall', tier: 2, families: ['amazon'], cost: 50, apCost: 1, cooldownRounds: 3, spellType: 'human',
+          animClip: { name: 'Relax_arms_then_strike_battle_pose', lib: 9, ts: 1.45, trim: [0.2, 2.2], strikeAt: 1.82 },
+          type: 'buff', kind: 'buff', range: 0, statStageBoost: { def: 2, mdef: 1 },
+          desc: 'Shield up, feet set. +2 DEF and +1 M.DEF stages. Cooldown: 3 rounds.' },
+        { id: 'amJavelin', name: 'Javelin', tier: 3, families: ['amazon'], cost: 60, apCost: 1, cooldownRounds: 2, spellType: 'human',
+          animClip: { name: 'baseball_pitching', lib: 8, ts: 1.2, trim: [0.95, 2.6], strikeAt: 1.63 },
+          element: 'metal', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 125, range: 5,
+          statusEffects: [{ id: 'root', duration: 1 }],
+          desc: 'A throwing spear from her back, hard and flat. Deals MEDIUM physical damage to a Single Enemy within 5 and pins it: Rooted for 1 round. Cooldown: 2 rounds.' },
+        { id: 'amCharge', name: 'Charge of the Steppe', tier: 4, families: ['amazon'], cost: 90, apCost: 1, cooldownRounds: 4, spellType: 'human',
+          type: 'damage', kind: 'tackle', damageType: 'physical', dmg: 150, range: 4, chargeToTarget: true, pushDistance: 2, collisionBonus: 40,
+          statusEffects: [{ id: 'stagger', duration: 1 }],
+          desc: 'Behind the shield at a dead run. Charges a Single Enemy up to 4 squares away and drives it up to 2 squares along the line: HEAVY physical damage, 40 more if it is crushed into a wall or a body, and Staggers it. Cooldown: 4 rounds.' },
     ],
     'hollow': [
         /* THE MASKS (2026-11-23, THE HOLLOW, Horror B; mondo approved the plan 11-23 and named it): a floating controller. Lull
@@ -23770,6 +23859,8 @@ const EW_RACE_BIOMES = {
     'tarotdactyl': ['inner_earth', 'ancient'],   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — no home given (asked mondo): the Dinosaur's lands as a stand-in
     'venus': ['tropical', 'divine'],   // 2026-11-30 VENUS + THE EMPEROR — no home given yet (the board: "Aphrodite or Venus may be added later"); the sea and the gods' places are a stand-in
     'emperor': ['ancient', 'stadium'],   // 2026-11-30 VENUS + THE EMPEROR — no home given yet; the Gladiator's places are a stand-in
+    'barbarian': ['inner_earth', 'ancient'],   // 2026-11-30 THE BARBARIAN + THE AMAZON — Hyperbolea (Hollow Earth, the land the Flood never reached)
+    'amazon': ['inner_earth', 'ancient'],   // 2026-11-30 THE BARBARIAN + THE AMAZON — Hyperbolea
     'witch': ['forest', 'gothic'],   // 2026-11-30 THE WIZARD SPLIT: the Fairy Forest (mondo 11-30)
     'sorcerer': ['inner_earth', 'ancient'],   // 2026-11-30 THE WIZARD SPLIT: Hyperbolea, inside Hollow Earth (mondo 11-30)
     'sophia': ['divine', 'astral'],   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change) — a stand-in, no home given yet (asked mondo)
@@ -24483,6 +24574,8 @@ const RACE_TREE = {
     'tarotdactyl':   ['tdSun', 'tdMoon', 'tdTower', 'tdDeath'],   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass): its own four cards
     'venus':         ['vnKiss', 'vnApple', 'vnFoam', 'vnDesire'],   // 2026-11-30 VENUS + THE EMPEROR: her own four
     'emperor':       ['emThumbsDown', 'emThumbsUp', 'emBread', 'emRome'],   // 2026-11-30 VENUS + THE EMPEROR: his own four
+    'barbarian':     ['bbCleave', 'bbLeap', 'bbBloodUp', 'bbWhirlwind'],   // 2026-11-30 THE BARBARIAN + THE AMAZON: his own four
+    'amazon':        ['amThrust', 'amShieldWall', 'amJavelin', 'amCharge'],   // 2026-11-30 THE BARBARIAN + THE AMAZON: her own four
     'sophia':        [['soDivineSpark', 'soTears'], ['soGnosis', 'soGrief'], ['soWisdom', 'soKenoma'], ['soPleroma', 'soTheFall']],   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): every rung is one of each form (RACE_GENDER_SPELLS)
     'archon':        [['arShackle', 'arGateToll'], ['arChainHaul', 'arCupOfForgetting'], ['arLionsRoar', 'arPrisonOfFlesh'], ['arHeimarmene', 'arHebdomad']],   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): every rung is one of each form (RACE_GENDER_SPELLS)
     'ouroboros':     ['orWheel', 'orCoil', 'orDevour', 'orReturn'],   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change): its own four
@@ -26917,6 +27010,26 @@ const SPELL_FAMILIES = {
         desc: 'A plump Caesar in the purple who never lifts a hand except to point: his thumb decides who is spared and who is finished, and everyone fights harder where he can see them.',
         unique: 'emperor',
         identity: { who: ['Emperor', 'Caesar', 'Imperator'], adj: ['Imperial', 'Decadent', 'Laurelled'], look: ['a purple toga', 'a gold laurel wreath', 'a raised thumb'], vibe: ['gives the verdict', 'feeds the crowd'] }
+    },
+    barbarian: {   // 2026-11-30 THE BARBARIAN + THE AMAZON — the Barbarian's own
+        id: 'barbarian',
+        name: 'Barbarian',
+        glyph: '🪓',
+        color: '#a8542e',
+        kind: 'signature',
+        desc: 'No magic, no mercy: a bronze greatsword, a body that hits harder the more it bleeds, and a kill that hands the turn back.',
+        unique: 'barbarian',
+        identity: { who: ['Barbarian', 'Reaver', 'Son of the Steppe'], adj: ['Untamed', 'Bloodied', 'Savage'], look: ['a bronze greatsword', 'a leather loincloth', 'fur-topped boots'], vibe: ['hits harder the more he bleeds', 'answers to no spell'] }
+    },
+    amazon: {   // 2026-11-30 THE BARBARIAN + THE AMAZON — the Amazon's own
+        id: 'amazon',
+        name: 'Amazon',
+        glyph: '🔱',
+        color: '#c8963a',
+        kind: 'signature',
+        desc: 'A spear that reaches two squares, a round bronze shield, and ground nobody leaves without paying for it.',
+        unique: 'amazon',
+        identity: { who: ['Amazon', 'Spear Maiden', 'Daughter of the Steppe'], adj: ['Unbroken', 'Bronze', 'Proud'], look: ['a long bronze spear', 'a round shield', 'a bronze bikini'], vibe: ['holds the line', 'never gives ground'] }
     },
     thepact: {   // 2026-11-30 THE WIZARD SPLIT — the Witch's + the Warlock's own
         id: 'thepact',
@@ -29533,6 +29646,8 @@ const RACE_FAMILIES = {
     'tarotdactyl': ['tarotdactyl', 'fortunetelling', 'astral', 'wind'],   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass)
     'venus': ['venus', 'seduction', 'water', 'healingmagic'],   // 2026-11-30 VENUS + THE EMPEROR
     'emperor': ['emperor', 'gladiatorial', 'royalty', 'fire'],   // 2026-11-30 VENUS + THE EMPEROR
+    'barbarian': ['barbarian', 'weaponstraining', 'humangrit', 'swordsmanship'],   // 2026-11-30 THE BARBARIAN + THE AMAZON
+    'amazon': ['amazon', 'weaponstraining', 'humangrit', 'gladiatorial'],   // 2026-11-30 THE BARBARIAN + THE AMAZON
     'sophia': ['sophia', 'healingmagic', 'angelic', 'astral'],   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
     'archon': ['archon', 'ropework', 'cosmic', 'astral'],   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
     'ouroboros': ['ouroboros', 'ancientknowledge', 'titan', 'blood'],   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change)
@@ -30224,6 +30339,8 @@ const CAMPAIGN_RACE_PRICES = {
   'tarotdactyl': 400,   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass)
   'venus': 500,   // 2026-11-30 VENUS + THE EMPEROR
   'emperor': 450,   // 2026-11-30 VENUS + THE EMPEROR
+  'barbarian': 400,   // 2026-11-30 THE BARBARIAN + THE AMAZON
+  'amazon': 400,   // 2026-11-30 THE BARBARIAN + THE AMAZON
   'sophia': 700,   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
   'archon': 600,   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
   'ouroboros': 500,   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change)
@@ -99544,6 +99661,9 @@ const HQ_CATALOGUE_ALL = {
     wp_basketball_hoop: { file: 'world/props/meshy/weapons/basketball_hoop.glb', base: 'asset', h: 3.85, foot: 0.4, block: true, group: 'Meshy props · Weapons' },   // a street hoop on a pole, backboard and net, the rim on +Z (the Point Guard's Slam Dunk, Alley-Oop, Buzzer Beater; THE FIGHTERS' SPELL POLISH, 11-28)
     wp_gladius: { file: 'world/props/meshy/weapons/gladius.glb', base: 'asset', span: 0.7, foot: 0, group: 'Meshy props · Weapons' },   // the Gladiator's short sword
     wp_excalibur: { file: 'world/props/meshy/weapons/excalibur.glb', base: 'asset', span: 1.15, foot: 0, group: 'Meshy props · Weapons' },   // King Arthur's
+    wp_greatsword: { file: 'world/props/meshy/weapons/greatsword.glb', base: 'asset', h: 1.45, foot: 0, group: 'Meshy props · Weapons' },   // the Barbarian's bronze greatsword (2026-11-30 THE BARBARIAN + THE AMAZON)
+    wp_amazon_spear: { file: 'world/props/meshy/weapons/amazon_spear.glb', base: 'asset', span: 2.0, foot: 0, group: 'Meshy props · Weapons' },   // the Amazon's spear (2026-11-30 THE BARBARIAN + THE AMAZON)
+    wp_amazon_shield: { file: 'world/props/meshy/weapons/amazon_shield.glb', base: 'asset', span: 0.7, foot: 0, group: 'Meshy props · Weapons' },   // the Amazon's round bronze shield (2026-11-30 THE BARBARIAN + THE AMAZON)
     fl_lotus: { file: 'world/nature/flora/meshy/lotus.glb', base: 'asset', h: 0.5, foot: 0, group: 'Meshy flora · plants' },   // flower on two pads; Meshy gave it a stem under the pads: sink it ~0.2 m into the water; 0.69 x 0.50 x 0.47 m (w x h x d)
     fl_barrel_cactus: { file: 'world/nature/flora/meshy/barrel_cactus.glb', base: 'asset', h: 0.6, foot: 0.28, block: true, group: 'Meshy flora · plants' },   // on its own sand mound; 0.70 x 0.60 x 0.73 m (w x h x d)
     fl_rice_clump: { file: 'world/nature/flora/meshy/rice_clump.glb', base: 'asset', h: 1.0, foot: 0, group: 'Meshy flora · plants' },   // one clump, roots showing: plant in rows in paddy water; 0.63 x 1.00 x 0.67 m (w x h x d)

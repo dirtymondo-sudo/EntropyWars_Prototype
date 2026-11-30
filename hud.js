@@ -3806,7 +3806,7 @@ function HorologeBlade({ b, idx, sel, active, muted, fireId, onFire, onHover, co
       port.showMp && port.maxMp > 0 && h('span', { className: 'hrlg-trow mp' },
         h('span', { className: 'hrlg-thp mp' },
           h('span', { className: 'hrlg-thp-fill', style: {
-            width: Math.max(0, Math.min(100, (port.mp / port.maxMp) * 100)) + '%',
+            width: Math.max(0, Math.min(100, (port.maxMp > 0 ? (port.mp / port.maxMp) * 100 : 0))) + '%',
             background: MP_FILL, boxShadow: MP_GLOW,
           }}),
           /* the row's own mana forecast (a Mana Potion's restore, Memory Leak's leak), else the live one */
@@ -4129,7 +4129,7 @@ function _hrlgStatusChips(unit) {
 function _hrlgMpPreviewSlices(u, own) {
   const fc = own || ((u && typeof window._ewManaPreviewFor === 'function') ? window._ewManaPreviewFor(u.id) : null);
   if (!fc || !(u.maxMp > 0)) return null;
-  const mpPct = Math.max(0, Math.min(100, ((u.mp || 0) / u.maxMp) * 100));
+  const mpPct = (u.maxMp > 0) ? Math.max(0, Math.min(100, ((u.mp || 0) / u.maxMp) * 100)) : 0;
   const lossPct = fc.loss > 0 ? Math.max(0, Math.min(mpPct, (fc.loss / u.maxMp) * 100)) : 0;
   const gainPct = fc.gain > 0 ? Math.max(0, Math.min(100 - mpPct, (fc.gain / u.maxMp) * 100)) : 0;
   return [
@@ -4226,7 +4226,7 @@ function _hrlgQuickVitals(panelKey) {
       h('span', { className: 'hrlg-qv-lbl mp' }, 'MP'),
       h('span', { className: 'hrlg-thp mp' },
         h('span', { className: 'hrlg-thp-fill', style: {
-          width: Math.max(0, Math.min(100, (u.mp / u.maxMp) * 100)) + '%',
+          width: (u.maxMp > 0 ? Math.max(0, Math.min(100, (u.mp / u.maxMp) * 100)) : 0) + '%',
           background: MP_FILL, boxShadow: MP_GLOW,
         }}),
         _hrlgMpPreviewSlices(u),
@@ -5305,7 +5305,7 @@ function HorologeMenu({ view, panels, fc, roman, unitName, subLine, unitTypes, p
       );
     })(),
     maxMp > 0 && (() => {
-      const mpPct = Math.max(0, Math.min(100, (mp / maxMp) * 100));
+      const mpPct = (maxMp > 0) ? Math.max(0, Math.min(100, (mp / maxMp) * 100)) : 0;
       // Projected MP spend: while the cursor sits on a castable ability
       // row (hover IS selection) — or while a spell is armed and aiming —
       // the cost blinks as a bright slice off the fill's leading edge,
