@@ -81815,7 +81815,7 @@ const ThreeRenderer = (function () {
             geo.setAttribute('uv', new THREE.Float32BufferAttribute(bk.UV, 2));
             geo.computeBoundingSphere(); geo.computeBoundingBox();
             var mat = mats(rk), m = new THREE.Mesh(geo, mat);
-            m.castShadow = !mat.transparent; m.receiveShadow = true; m.renderOrder = mat.transparent ? 3 : 1; m._ew_pixelate = true; m[tag] = true;
+            m.castShadow = !mat.transparent; m.receiveShadow = rk.indexOf('|ns') < 0; m.renderOrder = mat.transparent ? 3 : 1; m._ew_pixelate = true; m[tag] = true;
             ((grpOf && grpOf(rk)) || G).add(m);
         });
     }
@@ -81851,7 +81851,8 @@ const ThreeRenderer = (function () {
                     var tread = f.key || kd.tread || info.path, sdl = _hqSideLook(f, kd.side, info), side = sdl.key, tint = (S.floorColor != null && !f.key) ? S.floorColor : null;
                     var pathT = (!f.key && !kd.tread) ? _hqSheetLook(info).path : null;   // THE SHEET LOOKS: a tread in the room's path sheet wears its tint
                     var sTint = (S.floorColor != null && !(f.side || kd.side)) ? S.floorColor : null;   // THE GROUND TINT (2026-11-03): the flanks in the room's cliff sheet wear its floorColor, like the field's own cliffs
-                    var tk = 'tread|' + tread + '|' + tint + '|' + (pathT ? pathT.getHexString() : ''), sk = 'side|' + side + '|' + sdl.zoom + '|' + (sdl.tint ? sdl.tint.getHexString() : '') + '|' + sTint;
+                    var ns = f.noShade ? '|ns' : '';   // THE STAIR INDOORS (2026-11-30, the Haunted House): a flight with `noShade: true` never takes the sun's shadow map (a house's upper floors are not in the map from below: the trees' shadows lay on its treads)
+                    var tk = 'tread|' + tread + '|' + tint + '|' + (pathT ? pathT.getHexString() : '') + ns, sk = 'side|' + side + '|' + sdl.zoom + '|' + (sdl.tint ? sdl.tint.getHexString() : '') + '|' + sTint + ns;
                     if (!mats[tk]) { mats[tk] = _spSheet(tread, spec.look, tint); if (pathT) mats[tk].color.multiply(pathT); }
                     if (!mats[sk]) { mats[sk] = _spSheet(side, spec.look, sTint); if (sdl.tint) mats[sk].color.multiply(sdl.tint); kOf[sk] = texK / sdl.zoom; }
                     _spEmit(fit.A, fr.P, fr.N, function (A, t) {
@@ -94668,6 +94669,9 @@ const ThreeRenderer = (function () {
                 grp.position.set((c.x || 0) * U, y0 * U, (c.z || 0) * U);
                 grp.rotation.y = _hqHeadingYaw(c.face || 0);
                 var ccy = _hqCaveTop(c.x || 0, c.z || 0); if (ccy != null) grp.position.y += ccy * U;   // a cave counter stands on its cell (rev 11)
+                /* THE COUNTER ON A FLOOR (2026-11-30, the Haunted House): `atY` = the height of the floor it is on, from the room's floor (a deck over a
+                   room, a cellar under one). Its plate hangs there and it is found only by a walker on that floor (below). */
+                if (typeof c.atY === 'number') grp.position.y = (y0 + c.atY) * U;
                 plateY = (c.plateY != null) ? c.plateY : 1.55;
                 /* THE BATTLE MARKER (2026-09-12): a site's beacon — on a cave
                    grid it stands on its cell's own top */
@@ -98535,6 +98539,7 @@ const ThreeRenderer = (function () {
             if (c.pdOff) return;
             if (c.counter && c.counter.proc === 'pd_act') { if (Math.abs((c.counter.pdY || 0) - pl.y) > 2.6) return; }   // THE PLOT DUNGEONS: a lever on a deck is found by HEIGHT (a plot has no floors)
             else if (c.level !== lvl) return;
+            if (c.counter && typeof c.counter.atY === 'number' && Math.abs(c.counter.atY - pl.y) > 1.7) return;   // THE COUNTER ON A FLOOR: never from the floor under it or over it
             var cx = c.group.position.x / U, cz = c.group.position.z / U;
             var dist = Math.hypot(cx - pl.x, cz - pl.z);
             if (dist > (c.counter.radius || 2)) return;
