@@ -716,3 +716,8 @@ reference, model.py = image-to-3D (+ Meshy rig for her), krig.py = the kraken's 
   branch the watershed keeps (its suckers and curls made 63 false tips); the spine bones are never freed (the mantle had gone with the
   arms). 10 chains of 6 joints.
 Credits: concepts 3 pictures, two models, one rig.
+
+## THE BARBARIAN + THE AMAZON (2026-11-30)
+Barbarian (him, her) + Amazon (her) are MPFB creator looks with Meshy T2 outfit pieces and pack bikinis; weapons held by `hold` / `hold2`.
+Status: built, playable, waits mondo's look (open: his skin tone, the spear's angle). Owner thread "Build the Barbarian and the Amazon".
+Notes: models-assets.md "THE BARBARIAN + THE AMAZON'S PIECES", champions-combat.md "THE BARBARIAN + THE AMAZON".
