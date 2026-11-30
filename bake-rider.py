@@ -121,9 +121,11 @@ def turn(bn, axis, ang):
 
 for side, sg in (('Left', 1), ('Right', -1)):
     turn(side + 'UpLeg', (0, 1, 0), -sg * math.radians(32))     # out to the side, over the raptor's flanks
-    turn(side + 'UpLeg', (1, 0, 0), math.radians(62))           # forward
-    turn(side + 'Leg', (1, 0, 0), -math.radians(88))            # the knee bent, the shin down the flank
-    turn(side + 'Foot', (1, 0, 0), math.radians(20))
+    # the rider faces -Y: a turn about +X swings a hanging limb toward +Y (the tail), so FORWARD is a NEGATIVE turn (11-30: the first
+    # bake had these signs the other way round, the thighs went back and the knees bent backwards; mondo saw it)
+    turn(side + 'UpLeg', (1, 0, 0), -math.radians(62))          # forward
+    turn(side + 'Leg', (1, 0, 0), math.radians(88))             # the knee bent, the shin back down the flank
+    turn(side + 'Foot', (1, 0, 0), -math.radians(16))           # the sole near level, the toes a little down
 bpy.ops.object.mode_set(mode='OBJECT')
 # the pose becomes the rest: bake the skin in that pose, then the bones' rest
 bpy.context.view_layer.objects.active = hum

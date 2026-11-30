@@ -23,7 +23,7 @@
    - THE CITY WALL (`f`): the ground under it stays at the wall's foot; the wall is mud brick drawn in code with an unseen wall inside it.
    - THE WAYS IN: two rows of DOOR_HQ.links, written by this tool between HYPERBOLEA-LINKS-BEGIN / END: `hollow_hyperbolea` (Hollow Earth's
      Nesting Ground <-> the Bone Gate, a trail you walk) and `colosseum_pit` (a hidden draught: the Colosseum's beast cages <-> the Pit's cages).
-   A DISTRICT FILE (docs/areas/hyperbolea/districts/<S G J C K>.js, one thread a file) exports `build(ctx)`. Squares are the PLAN's (x east,
+   A DISTRICT FILE (docs/areas/hyperbolea/districts/<S G J C R>.js, one thread a file; R = the Skull Crag: K is The Cavern's letter in this zone's map) exports `build(ctx)`. Squares are the PLAN's (x east,
    y south). ctx: C, LV, r2, rnd, gx gz (a square's north-west corner, metres) mx mz (its middle), lv(x, y) h(x, y) tile(x, y) open(x, y)
    free(x, y) take(x, y) onWay(x, y) district(x, y); P(key, x, y, o) a blocker on a square's middle; dec(key, x, y, o) decor off the middle;
    at(key, fx, fy, o) decor at an exact point; tree(kind, x, y, h, o); feat(row); look(id, fx, fy, rot, fn, y) a drawn thing (fn gets the
@@ -253,7 +253,7 @@ const ctx = { C, LV, N, W, H, r2, rnd, hash, gx, gz, mx, mz, plan, B, TX, U, MUD
   void parts; }
 
 /* ── the districts ── */
-const DIST = {}; ['S', 'G', 'J', 'C', 'K'].forEach(d => { const f = path.join(REPO, 'docs/areas/hyperbolea/districts', d + '.js'); if (fs.existsSync(f)) DIST[d] = require(f); });
+const DIST = {}; ['S', 'G', 'J', 'C', 'R'].forEach(d => { const f = path.join(REPO, 'docs/areas/hyperbolea/districts', d + '.js'); if (fs.existsSync(f)) DIST[d] = require(f); });
 Object.keys(DIST).forEach(d => (DIST[d].reach || []).forEach(q => { taken.add(q[0] + ',' + q[1]); REACHSQ.add(q[0] + ',' + q[1]); }));   // a place the bake proves is reached stays clear of every district's props
 Object.keys(DIST).forEach(d => DIST[d].build(ctx));
 
@@ -356,7 +356,9 @@ if (HELD.length) console.log('HELD FOR LATER: ' + HELD.map(h => h.name + ' [' + 
 if (CHECK) {
     const info = vm.runInContext('hqTerrainInfo', D)(ROOM); let bad = 0, n = 0; if (!info) throw new Error('the room is not in data.js yet: bake it first');
     const feet = vm.runInContext('hqTerrainFeet', D);
-    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!open(x, y) || rampOf(x, y) || STAIRSQ.has(x + ',' + y) || SOLIDSQ.has(x + ',' + y)) continue; n++; const f = feet(info, mx(x), mz(y), null); if (Math.abs(f - hOf(x, y)) > 0.05) { if (bad < 20) console.log('  off: ' + x + ',' + y + ' ' + T[y][x] + ' plan ' + hOf(x, y) + ' m, baked ' + r2(f) + ' m'); bad++; } }
+    /* a district's own flight (a field ramp, e.g. the Black Tower's stairs) stands its square off the plan on purpose: skip it like the plan's stairs */
+    const FLIGHTSQ = new Set(); F.forEach(r => { if (r.k !== 'ramp' || /^hyp:stair\d/.test(r.id || '')) return; for (let t = 0; t <= 1.0001; t += 0.05) { const px = r.x0 + (r.x1 - r.x0) * t, pz = r.z0 + (r.z1 - r.z0) * t; FLIGHTSQ.add(Math.floor((px + HX) / C) + ',' + Math.floor((pz + HZ) / C)); } });
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { if (!open(x, y) || rampOf(x, y) || STAIRSQ.has(x + ',' + y) || FLIGHTSQ.has(x + ',' + y) || SOLIDSQ.has(x + ',' + y)) continue; n++; const f = feet(info, mx(x), mz(y), null); if (Math.abs(f - hOf(x, y)) > 0.05) { if (bad < 20) console.log('  off: ' + x + ',' + y + ' ' + T[y][x] + ' plan ' + hOf(x, y) + ' m, baked ' + r2(f) + ' m'); bad++; } }
     console.log('THE HEIGHTS: ' + n + ' open squares, ' + bad + ' off the plan'); process.exit(bad ? 1 : 0);
 }
 if (DRY) process.exit(0);

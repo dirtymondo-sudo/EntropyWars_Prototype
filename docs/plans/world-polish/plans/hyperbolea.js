@@ -21,7 +21,7 @@ module.exports = {
     numbers: { leg: 8, why: 'section A as it stands' },
     districts: {
         S: { name: 'The Red Steppe', color: '#e8b04a' }, G: { name: 'The Fallen Giant', color: '#e9e2c8' }, J: { name: 'The Mushroom Jungle', color: '#7fd8a0' },
-        C: { name: 'The Wicked City', color: '#ff9a5a' }, K: { name: 'The Skull Crag', color: '#b48cff' } },
+        C: { name: 'The Wicked City', color: '#ff9a5a' }, R: { name: 'The Skull Crag', color: '#b48cff' } },
     tiles: {
         t: ['red steppe grass', true, [110, 52, 34], [226, 150, 96]], j: ['jungle floor', true, [38, 92, 60], [130, 214, 150]],
         b: ['bone dust and ash (the giant\'s ground)', true, [104, 98, 84], [226, 220, 196]], h: ['the crag\'s rock shelf', true, [70, 62, 92], [176, 162, 214]],
@@ -31,8 +31,8 @@ module.exports = {
     plots: [
         [0, 0, 'The Herd Plain', 'S', null, 8], [1, 0, 'The Standing Stones', 'S', null, 10], [2, 0, 'The Bone Gate', 'S', null, 12], [3, 0, 'The Old Battlefield', 'S', null, 10, { flat: 'a battlefield: level, a board fits' }], [4, 0, 'The Skull Temple', 'G', null, 9],
         [0, 1, 'The Hide Camp', 'S', null, 7], [1, 1, 'The Proving Ring', 'S', null, 8, { flat: 'the tribe\'s ring: level on purpose' }], [2, 1, 'The Brass Gate', 'C', null, 4], [3, 1, 'The Fallen Giant', 'G', null, 5], [4, 1, 'The Giant\'s Hand', 'G', null, 7],
-        [0, 2, 'The Mushroom Jungle', 'J', null, 6], [1, 2, 'The Falls', 'J', null, 5], [2, 2, 'The Bazaar', 'C', null, 3, { flat: 'the market square' }], [3, 2, 'The Crag\'s Foot', 'K', null, 6], [4, 2, 'The Harpy Nests', 'K', null, 13],
-        [0, 3, 'The Serpent Temple', 'J', null, 3], [1, 3, 'The Thieves\' Quarter', 'C', null, 3], [2, 3, 'The Pit', 'C', null, 1], [3, 3, 'The Crag Stair', 'K', null, 10], [4, 3, 'The Black Tower', 'K', null, 16]],
+        [0, 2, 'The Mushroom Jungle', 'J', null, 6], [1, 2, 'The Falls', 'J', null, 5], [2, 2, 'The Bazaar', 'C', null, 3, { flat: 'the market square' }], [3, 2, 'The Crag\'s Foot', 'R', null, 6], [4, 2, 'The Harpy Nests', 'R', null, 13],
+        [0, 3, 'The Serpent Temple', 'J', null, 3], [1, 3, 'The Thieves\' Quarter', 'C', null, 3], [2, 3, 'The Pit', 'C', null, 1], [3, 3, 'The Crag Stair', 'R', null, 10], [4, 3, 'The Black Tower', 'R', null, 16]],
     steps: [
         ['doors'],
         /* ══ THE RED STEPPE (S) ══ THE HERD PLAIN (8): open grass, a watering hole, an outcrop */
