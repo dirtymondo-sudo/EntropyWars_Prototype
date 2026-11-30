@@ -108,7 +108,32 @@ function apply(block, opt) {
                          : (S > 0 ? [oh[s * 4 + 2], oh[s * 4 + 3], oh[s * 4 + 2], oh[s * 4 + 3]] : [oh[s * 4], oh[s * 4 + 1], oh[s * 4], oh[s * 4 + 1]]);
             for (let c = 0; c < 4; c++) oh[k * 4 + c] = e[c]; of[k] = 0; if (k < op.length) op[k] = op[s] || 1; });
         tmp.forEach(([a, b, h, fl, pa]) => { const k = sk(a, b); for (let c = 0; c < 4; c++) oh[k * 4 + c] = h[c]; of[k] = fl; if (k < op.length) op[k] = pa; });
-        count.straddlers++; say.push('straddler ' + f.id + ' -> the ' + (ax ? (S > 0 ? 'east' : 'west') : (S > 0 ? 'south' : 'north')) + ' side' + (pk.off >= 0.5 ? ' (floor ' + floor + ', ground off by ' + r3(pk.off) + ')' : '') + (Object.keys(gone).length ? ', cleared ' + JSON.stringify(gone) : ''));
+        /* THE FLOOR GOES TO THE GROUND IT NOW STANDS ON (11-30, mondo: "a building kinda buried underground and the sidewalk dipping down weird").
+           The compact city cut such a building's floor into the higher of its two plots, its front on the lower one. Pushed wholly onto the higher
+           side it kept that floor: a pit 3.5 m under the ground on every side (inM10), or its door at the foot of a bank (in93, inM0, inM1), and
+           the new road's ground hung down to it. Its floor now takes the ground before its DOOR; when the door looks onto the new road, the ground
+           on its other three sides, unless one of those already stands at its floor (a building set into a terrace, in67: left). Every row that
+           carries its id and a height of its own goes up with it. */
+        let lifted = 0;
+        { const A0 = a0 + S * n, A1 = a1 + S * n, cs = S > 0 ? -1 : 1;           // cs: the side (along a) that looks onto the cut
+          const edge = (a, b, c0, c1) => { if (a < 0 || b < 0 || (ax ? a : b) >= ONX || (ax ? b : a) >= ONZ) return null; const k = sk(a, b) * 4; return (oh[k + c0] + oh[k + c1]) / 200; };
+          /* the corners of a neighbour square that touch the building: [low a, high a, low b, high b] sides */
+          const CO = ax ? { la: [1, 3], ha: [0, 2], lb: [2, 3], hb: [0, 1] } : { la: [2, 3], ha: [0, 1], lb: [1, 3], hb: [0, 2] };
+          const ring = { la: [], ha: [], lb: [], hb: [] };
+          for (let b = b0; b <= b1; b++) { ring.la.push(edge(A0 - 1, b, CO.la[0], CO.la[1])); ring.ha.push(edge(A1 + 1, b, CO.ha[0], CO.ha[1])); }
+          for (let a = A0; a <= A1; a++) { ring.lb.push(edge(a, b0 - 1, CO.lb[0], CO.lb[1])); ring.hb.push(edge(a, b1 + 1, CO.hb[0], CO.hb[1])); }
+          const fa = ax ? -Math.round(Math.sin(q)) : Math.round(Math.cos(q)), fb = ax ? Math.round(Math.cos(q)) : -Math.round(Math.sin(q));
+          const front = fa < 0 ? 'la' : fa > 0 ? 'ha' : fb < 0 ? 'lb' : 'hb', cutSide = cs < 0 ? 'la' : 'ha';
+          const med = l => { const v = l.filter(y => y != null).sort((u, w2) => u - w2); return v.length ? v[v.length >> 1] : null; };
+          const atFloor = k => { const v = ring[k].filter(y => y != null); return v.length > 0 && v.every(y => Math.abs(y - floor) < 0.4); };
+          let to = null;
+          if (front !== cutSide) { if (!atFloor(front)) to = med(ring[front]); }
+          else { const others = ['la', 'ha', 'lb', 'hb'].filter(k => k !== cutSide); if (!others.some(atFloor)) to = med([].concat(...others.map(k => ring[k]))); }
+          if (to != null && Math.abs(to - floor) >= 0.4) { lifted = r3(to - floor);
+              for (let a = A0; a <= A1; a++) for (let b = b0; b <= b1; b++) { const k = sk(a, b) * 4; for (let c = 0; c < 4; c++) oh[k + c] = Math.round(to * 100); }
+              T.features.forEach(g => { if (g && g !== f && g.id && re.test(g.id) && typeof g.y === 'number') g.y = r3(g.y + lifted); });
+              if (typeof f.y === 'number') f.y = r3(f.y + lifted); } }
+        count.straddlers++; say.push('straddler ' + f.id + ' -> the ' + (ax ? (S > 0 ? 'east' : 'west') : (S > 0 ? 'south' : 'north')) + ' side' + (pk.off >= 0.5 ? ' (floor ' + floor + ', ground off by ' + r3(pk.off) + (lifted ? ', its floor moved ' + lifted + ' m to the ground it stands on' : ', left: a side of it stands at its floor') + ')' : '') + (Object.keys(gone).length ? ', cleared ' + JSON.stringify(gone) : ''));
       }); }
     const H = new Float32Array(NX * NZ * 4), FL = new Uint8Array(NX * NZ), P = new Uint8Array(NX * NZ), KIND = new Uint8Array(NX * NZ);   // KIND: 1 copied, 2 stretched nature, 3 new city ground, 4 the bay
     const K = (i, j) => j * NX + i;
@@ -477,7 +502,7 @@ function apply(block, opt) {
     /* ══ 10. THE CARS ══ */
     const traffic = (T.traffic || []).map(t => { const o = Object.assign({}, t, { pts: mapLine(t.pts).pts }); if (Array.isArray(t.narrow)) o.narrow = t.narrow.map(n => { const a = map(n[0], n[1]), b = map(n[2], n[3]); return [a[0], a[1], b[0], b[1]]; }); return o; });
     const route = (pts, o) => traffic.push(Object.assign({ pts: pts.map(p => [r3(p[0]), r3(p[1])]), loop: true, n: 2, speed: 4.2, lane: 3.5, kinds: ['suv', 'taxi', 'cadillac'] }, o));
-    for (const a of [NA, SA]) route([[lx(AV_W + 2), lz(a + 9)], [lx(AV_E - 1), lz(a + 9)], [lx(AV_E - 1), lz(a + 3)], [lx(AV_W + 2), lz(a + 3)], [lx(AV_W + 2), lz(a + 9)]], { n: 4, lane: 0.01, kinds: a === NA ? ['suv', 'taxi', 'cadillac', 'citybus'] : ['taxi', 'suv', 'truck', 'cadillac'] });
+    for (const a of [NA, SA]) route([[lx(AV_W + 2), lz(a + 9)], [lx(AV_E - 1), lz(a + 9)], [lx(AV_E - 1), lz(a + 3)], [lx(AV_W + 2), lz(a + 3)], [lx(AV_W + 2), lz(a + 9)]], { n: 4, lane: 0.01, kinds: a === NA ? ['suv', 'taxi', 'cadillac', 'suv'] : ['taxi', 'suv', 'truck', 'cadillac'] });   // (2026-11-30: the north avenue's fourth car was a city bus with no stop on its way; the buses drive the two bus lines now)
     route([[lx(BL + 3), lz(38)], [lx(BL + 3), lz(206)]], { n: 3, speed: 3.8 });
     /* the highway: down the west half, round at the south end, back up the east half */
     route([[HC - 8.75, lz(57)], [HC - 8.75, lz(213)], [HC + 8.75, lz(213)], [HC + 8.75, lz(57)], [HC - 8.75, lz(57)]], { n: 6, speed: 8, lane: 0.01, deck: true, kinds: ['suv', 'cadillac', 'truck', 'taxi', 'suv', 'copcar'] });
@@ -485,10 +510,51 @@ function apply(block, opt) {
     { const xw = lx(HW + 3), xe = lx(HW + 21), zn = lz(NA - 1), zs = lz(SA + 13);
       route([[xw, zn], [xw, zs], [xe, zs], [xe, zn], [xw, zn]], { n: 4, kinds: ['taxi', 'suv', 'cadillac', 'copcar'], narrow: [[xw, zs, xe, zs], [xe, zn, xw, zn]] }); }
     /* the parkway and Desert View Drive, there and back */
-    route(PK.map(p => [lx(p[0]), lz(p[1])]), { n: 3, speed: 3.6, lane: 1.75, kinds: ['suv', 'cadillac', 'suv'] });
+    /* (THERE AND BACK, 11-30: a `loop` route's last point joins its first in one straight line. This one was written one way, so its cars drove from
+       Bluff Drive's foot back to the Hills straight across the city, through every building on the line) */
+    { const pk = PK.map(p => [lx(p[0]), lz(p[1])]); route(pk.concat(pk.slice(1, -1).reverse()), { n: 3, speed: 3.6, lane: 1.75, kinds: ['suv', 'cadillac', 'suv'] }); }
+
+    const mp = o => { const m = map(o.x, o.z); return Object.assign({}, o, { x: m[0], z: m[1] }); };
+    /* ══ 10b. THE TRAFFIC LIGHTS OF THE NEW ROADS (2026-11-30, mondo: "there need to be traffic lights placed appropriately at intersections now that we
+       expanded the roads/highway"). The compact city's five junctions come through `mp` below; these are the junctions the spread MADE. The planner's rule:
+       lights where two through roads cross (an avenue and a street, the frontage roads at the avenues and the cross street, the highway's two ends where it
+       comes down into a city street); NONE on the raised highway or its slip ramps, none where the two-lane scenic roads (the parkway, Desert View Drive,
+       the Hills' foot road) meet a street, none on a lane. The mast is the city's own (`street_signal`, three-renderer.js _hqBuildSignals): its pole stands
+       0.9 m in from the kerb on the corner to the driver's right, on pavement or verge, never on a carriageway. A junction that is not 14 m by 14 m names
+       its poles (`masts` [dx, dz, arm], metres off its middle), how far off its middle a car's line may run (`reach` [across x, across z]) and its stop
+       lines (`back` [north-south, east-west]). Junctions close together share `off` (one clock). A spread lamp or bench on a pole's spot goes. ══ */
+    { const KC = { S: [1, 1], W: [-1, 1], N: [-1, -1], E: [1, -1] }, FO = 0.9, feet = [];
+      const row = (name, x, z, off, o) => { const g = Object.assign({ x: r3(x), z: r3(z), arms: '', off }, o); g.arms = g.masts ? g.masts.map(m => m[2]).join('') : g.arms;
+          (g.masts || g.arms.split('').map(a => [KC[a][0] * 7.9, KC[a][1] * 7.9, a])).forEach(m => feet.push({ x: r3(g.x + m[0]), z: r3(g.z + m[1]), name, arm: m[2] }));
+          signals.push(g); };
+      /* a street (half width `hx`) across an avenue, or the other way about: the poles on the four outer corners of the whole crossing */
+      const box = (name, x, z, hx, hz, arms, off) => row(name, x, z, off, { masts: arms.split('').map(a => [r3(KC[a][0] * (hx + FO)), r3(KC[a][1] * (hz + FO)), a]),
+          reach: [hx > 7.01 ? r3(hx - 5) : 2, hz > 7.01 ? r3(hz - 5) : 2], back: [r3(hz + 4.5), r3(hx + 4.5)] });
+      const zN = lz(NA + 6), zS = lz(SA + 6), xW = lx(HW + 3), xE = lx(HW + 21), xB = lx(BL + 3), AVH = 17.5, zX = map(0, 63)[1], zC = map(0, -189)[1], zSS = map(0, 231)[1];
+      const xWA = map(-105, 0)[0], xEA = map(105, 0)[0], xCR = map(231, 0)[0], xGY = map(-98, 0)[0];
+      /* NORTH AVENUE, west to east: the West Avenue, the two frontage roads (one clock), Bluff Drive, the Entertainment avenue, the Coast Road (a T) */
+      box('North Avenue x West Avenue', xWA, zN, 7, AVH, 'NESW', 3); box('North Avenue x frontage W', xW, zN, 7, AVH, 'NESW', 9); box('North Avenue x frontage E', xE, zN, 7, AVH, 'NESW', 9);
+      box('North Avenue x Bluff Drive', xB, zN, 7, AVH, 'NESW', 16); box('North Avenue x Entertainment avenue', xEA, zN, 7, AVH, 'NESW', 22); box('North Avenue x Coast Road', xCR, zN, 7, AVH, 'NSW', 28);
+      /* SOUTH AVENUE: the gym lane (the West Avenue's own, 7 m), the frontage roads, Bluff Drive, the Coast Road */
+      box('South Avenue x gym lane', xGY, zS, 3.5, AVH, 'NESW', 5); box('South Avenue x frontage W', xW, zS, 7, AVH, 'NESW', 12); box('South Avenue x frontage E', xE, zS, 7, AVH, 'NESW', 12);
+      box('South Avenue x Bluff Drive', xB, zS, 7, AVH, 'NESW', 19); box('South Avenue x Coast Road', xCR, zS, 7, AVH, 'NSW', 30);
+      /* THE CROSS STREET: the frontage roads beside the bridge (the South Avenue's clock, 42 m away), Bluff Drive */
+      row('cross street x frontage W', xW, zX, 12, { arms: 'NESW' }); row('cross street x frontage E', xE, zX, 12, { arms: 'NESW' }); row('cross street x Bluff Drive', xB, zX, 19, { arms: 'NESW' });
+      /* THE HIGHWAY'S TWO ENDS, at grade: one junction 77 m wide (frontage road, highway, frontage road), a mast for every road that comes in.
+         South: the south street. North: Civic Street, a T (the highway and the frontage roads end on it; the park is north of it). */
+      const HWM = { hwN: [-18.4, -7.9, 'N'], hwS: [18.4, 7.9, 'S'], fwN: [-39.4, -7.9, 'N'], fwS: [-23.6, 7.9, 'S'], feN: [23.6, -7.9, 'N'], feS: [39.4, 7.9, 'S'], W: [-39.4, 7.9, 'W'], E: [39.4, -7.9, 'E'] };
+      row('the highway x the south street', HC, zSS, 6, { masts: [HWM.hwN, HWM.hwS, HWM.fwN, HWM.fwS, HWM.feN, HWM.feS, HWM.W, HWM.E], reach: [33, 2], back: [11.5, 43] });
+      row('the highway x Civic Street', HC, zC, 14, { masts: [HWM.hwS, HWM.fwS, HWM.feS, HWM.W, HWM.E], reach: [33, 2], back: [11.5, 43] });
+      /* every pole on pavement or verge; what the spread itself stood on a pole's spot goes; anything else near one is said */
+      const near = (o, d) => feet.find(f => Math.hypot(o.x - f.x, o.z - f.z) < d);
+      feet.forEach(f => { const c = at(cellOfX(f.x), cellOfZ(f.z)); if ('PG'.indexOf(c) < 0 || !c) warn('traffic light pole not on pavement or verge (' + (c || 'old ground') + '): ' + f.name + ' ' + f.arm + ' at ' + f.x + ', ' + f.z); });
+      for (const [arr, d] of [[lamps, 2.6], [props, 1.6], [trees, 2.2]]) for (let q = arr.length - 1; q >= 0; q--) if (near(arr[q], d)) { arr.splice(q, 1); count.signalCleared = (count.signalCleared || 0) + 1; }
+      (T.gen.lamps || []).map(mp).forEach(l => { const f = near(l, 2); if (f) warn('a district lamp ' + r3(Math.hypot(l.x - f.x, l.z - f.z)) + ' m from a traffic light pole: ' + f.name + ' ' + f.arm); });
+      PR.forEach(p => { const f = near(p, 1.2); if (f) warn('a district prop (' + p.key + ') on a traffic light pole: ' + f.name + ' ' + f.arm + ' at ' + f.x + ', ' + f.z); });
+      (T.busStops || []).forEach(b => (b.signs || []).map(mp).forEach(sn => { const f = near(sn, 1.5); if (f) warn('a bus stop sign on a traffic light pole: ' + f.name + ' ' + f.arm); }));
+      count.newSignals = signals.length; count.newMasts = feet.length; }
 
     /* ══ 11. the room written again ══ */
-    const mp = o => { const m = map(o.x, o.z); return Object.assign({}, o, { x: m[0], z: m[1] }); };
     const rectMap = q => { const a = map(q[0], q[1], 1, 1), b = map(q[2], q[3], -1, -1); return [a[0], a[1], b[0], b[1]].concat(q.slice(4)); };
     room.shell = { __shell: Object.assign({}, room.shell.__shell, { w: NX * C, d: NZ * C, plate: room.shell.__shell.plate ? mp(room.shell.__shell.plate) : undefined }) };
     room.dc144 = Object.assign({}, room.dc144, { spread: { x0: X0, z0: Z0, cutX: CUTX, cutZ: CUTZ, dx: DX, dz: DZ } });
@@ -545,4 +611,16 @@ function apply(block, opt) {
     const text = write();
     return { text, write, room, count, say, grid: { H, P, FL, KIND, TY, K, at, LAT, LK }, BRIDGES, SLIPS, streets, traffic, ctl };
 }
-module.exports = { apply, map, band, ser, parse, CUTX, CUTZ, DX, DZ, X0, Z0, NX, NZ, C };
+/* THE LONG LEGS: a POST of an `arch` row (a `cyl` of radius 0.6 or less, a `box` no wider than 1.2 m; 1 m or taller, its foot on the row's own ground, no
+   `hug` / `shear`) over ground 0.08..6 m lower than the row is grown DOWN to it; its top stays. `at(x, z)` = the ground. Returns how many it grew. */
+function longLegs(f, at) { if (!f || f.k !== 'arch' || !Array.isArray(f.parts) || typeof f.y !== 'number' || /(:in\b|-in$|:kit|:tower|^dc:hw:)/.test(f.id || '')) return 0;
+    const rc = Math.cos(-(f.rot || 0) * Math.PI / 180), rs = Math.sin(-(f.rot || 0) * Math.PI / 180); let n = 0;
+    f.parts.forEach(p => { if (!p || !Array.isArray(p.p) || p.hug || p.shear || p.n > 1 || p.ring || Math.abs(p.p[1]) > 0.05) return;
+        const cyl = p.s === 'cyl', box = p.s === 'box' && Array.isArray(p.size); if (!cyl && !box) return;
+        const h = cyl ? p.h : p.size[1], wide = cyl ? (p.r || 0) * 2 : Math.max(p.size[0], p.size[2]); if (!(h >= 1) || !(wide <= 1.2)) return;
+        const gap = f.y - at(f.x + p.p[0] * rc + p.p[2] * rs, f.z - p.p[0] * rs + p.p[2] * rc);
+        if (!(gap > 0.08) || gap > 6) return;
+        p.p = [p.p[0], r3(p.p[1] - gap), p.p[2]]; if (cyl) p.h = r3(h + gap); else p.size = [p.size[0], r3(h + gap), p.size[2]];
+        n++; });
+    return n; }
+module.exports = { longLegs, apply, map, band, ser, parse, CUTX, CUTZ, DX, DZ, X0, Z0, NX, NZ, C };

@@ -904,15 +904,16 @@ module.exports = { build: function (api) {
       /* ── THE LANTERN LANE (the Tokyo corner): the walk of rows 29..30, the west stretch past the noodle bar to the Night market's road, the
          east stretch to the Arcade's door (the Stage workshop stands between the two). Strings of paper lanterns across it, a red gate at each
          end, blade signs, noodle stalls on the yard squares beside it. ── */
+      /* (2026-11-30, mondo: "some pole floating in the air": the walk under the lane drops 1.75 m on the way to the Arcade's door, and the lane was ONE row
+         at the height of its west end. Now a row a bay of posts, a row a gate, a row a blade sign: each stands on the ground under itself.) */
       { const zl = Z(30), lane = (id, c0, c1, words, gates) => { const x0 = X(c0), L = (c1 - c0) * C;
-          free('lane-' + id, x0, zl, P => {
-            for (let x = 2.6; x < L - 1; x += 5.25) { for (const s of [-1, 1]) P('cyl', x, 0, s * 3.38, TR, '#3a2a22', { r: 0.07, h: 4.4, seg: 6 }); P('box', x, 4.3, 0, null, '#2a2220', { size: [0.04, 0.04, 6.8] }); }
-            for (const gxl of gates) { for (const s of [-1, 1]) { P('cyl', gxl, 0, s * 3.3, PL, '#c02820', { r: 0.26, h: 5.6, seg: 10 }); P('cyl', gxl, 0, s * 3.3, null, '#1a1614', { r: 0.34, h: 0.5, seg: 10 }); }
-              P('box', gxl, 4.6, 0, PL, '#c02820', { size: [0.4, 0.4, 7.4], under: true }); P('box', gxl, 5.5, 0, PL, '#c02820', { size: [0.5, 0.45, 8.6], under: true }); P('box', gxl, 5.95, 0, null, '#1a1614', { size: [0.8, 0.18, 9.2], under: true }); }
-            words.forEach((w, i) => { const x = 4.2 + i * ((L - 8) / Math.max(1, words.length - 1)), s = i % 2 ? 1 : -1, col = ['#ff4060', '#30e0ff', '#ffb020', '#ff60c0'][i % 4];
-              P('box', x, 2.5, s * 3.3, null, '#141018', { size: [0.16, 0.7 * w.length + 0.3, 0.9] }); P('cyl', x, 0, s * 3.3, TR, '#2a2a2a', { r: 0.06, h: 2.5, seg: 6 });
-              [...w].forEach((ch, j) => { for (const d of [1, -1]) { const q = parts_txt(P, x + d * 0.09, 2.5 + 0.7 * (w.length - 1 - j) + 0.2, s * 3.3, d > 0 ? 90 : 270, 0.62, 0.62, ch, col); q.glow = 1; } }); });
-          });
+          for (let x = 2.6, k = 0; x < L - 1; x += 5.25, k++) free('lane-' + id + '-b' + k, x0 + x, zl, P => { for (const s of [-1, 1]) P('cyl', 0, 0, s * 3.38, TR, '#3a2a22', { r: 0.07, h: 4.4, seg: 6 }); P('box', 0, 4.3, 0, null, '#2a2220', { size: [0.04, 0.04, 6.8] }); });
+          gates.forEach((gxl, gi) => free('lane-' + id + '-g' + gi, x0 + gxl, zl, P => { for (const s of [-1, 1]) { P('cyl', 0, 0, s * 3.3, PL, '#c02820', { r: 0.26, h: 5.6, seg: 10 }); P('cyl', 0, 0, s * 3.3, null, '#1a1614', { r: 0.34, h: 0.5, seg: 10 }); }
+              P('box', 0, 4.6, 0, PL, '#c02820', { size: [0.4, 0.4, 7.4], under: true }); P('box', 0, 5.5, 0, PL, '#c02820', { size: [0.5, 0.45, 8.6], under: true }); P('box', 0, 5.95, 0, null, '#1a1614', { size: [0.8, 0.18, 9.2], under: true }); }));
+          words.forEach((w, i) => { const x = 4.2 + i * ((L - 8) / Math.max(1, words.length - 1)), s = i % 2 ? 1 : -1, col = ['#ff4060', '#30e0ff', '#ffb020', '#ff60c0'][i % 4];
+            free('lane-' + id + '-s' + i, x0 + x, zl + s * 3.3, P => {
+              P('box', 0, 2.5, 0, null, '#141018', { size: [0.16, 0.7 * w.length + 0.3, 0.9] }); P('cyl', 0, 0, 0, TR, '#2a2a2a', { r: 0.06, h: 2.5, seg: 6 });
+              [...w].forEach((ch, j) => { for (const d of [1, -1]) { const q = parts_txt(P, d * 0.09, 2.5 + 0.7 * (w.length - 1 - j) + 0.2, 0, d > 0 ? 90 : 270, 0.62, 0.62, ch, col); q.glow = 1; } }); }); });
           for (let x = 2.6, k = 0; x < L - 1; x += 5.25, k++) for (const dz of (k % 2 ? [-1.75, 1.75] : [-2.4, 0, 2.4])) props.push({ key: 'paper_lantern', x: r3(x0 + x), z: r3(zl + dz), y: 3.45 }); };
         lane('w', 8, 19, ['NOODLES', 'RAMEN', 'SUSHI', 'TEA'], [0.6]); lane('e', 34, 43, ['ARCADE', 'GAMES', 'NOODLES'], [0.6]);
         /* the noodle stalls: a counter, a red cloth roof, a lit sign; a yard square each (they block) */
