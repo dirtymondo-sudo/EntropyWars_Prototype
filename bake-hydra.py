@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # bake-hydra.py — THE HYDRA'S BONES (2026-11-30, thread "Build the Hydra boss"; mondo picked concept 3, the Pit Hydra). Repo-only.
-#   python3 -I bake-hydra.py <hydra_body.glb> <hydra_neck.glb> <out.glb> [--heads 7] [--size 3.2] [--stretch 1.8] [--neck 0.55]
+#   python3 -I bake-hydra.py <hydra_body.glb> <hydra_neck.glb> <out.glb> [--heads 7] [--size 3.2] [--stretch 1.4] [--neck 0.5] [--sink 0.2]
 # Meshy made the Hydra in TWO pieces from his pick (project files hydra-boss/): the BODY (four legs, a tail, three short neck stumps in
 # iron collars, the cut ends raw) and ONE NECK with its head (stood straight up, an iron collar at the foot, head facing +Z). This
 # tool, numpy only, no Blender:
@@ -23,7 +23,7 @@ def opt(name, d):
         if a == '--' + name: return float(sys.argv[i + 1])
     return d
 BODY, NECK, OUT = args[0], args[1], args[2]
-HEADS, SIZE, STRETCH, NSC = int(opt('heads', 7)), opt('size', 3.2), opt('stretch', 1.8), opt('neck', 0.55)
+HEADS, SIZE, STRETCH, NSC = int(opt('heads', 7)), opt('size', 3.2), opt('stretch', 1.4), opt('neck', 0.5)
 
 def load(f):
     b = open(f, 'rb').read(); jl = struct.unpack('<I', b[12:16])[0]; J = json.loads(b[20:20 + jl]); BIN = b[20 + jl + 8:]

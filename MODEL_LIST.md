@@ -26,7 +26,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
 | Meshy AI | no | 1404 |
-| Meshy AI, reworked by Claude | no | 37 |
+| Meshy AI, reworked by Claude | no | 38 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 109 |
 | Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 22 |
@@ -147,6 +147,7 @@ Every race in the game. "creator look also baked" = a character-creator build of
 | hollow | `Assets/characters/races/hollow/male/hollow.glb` | Meshy AI, reworked by Claude | Meshy AI parts made from mondo's horror concept (the maw ring, ONE sleeping mask made as a whole head with its back half cut off in code, ONE limb, the finger chandelier, ONE crystal; project files char-concepts-20261123/models) put together by Claude in code (project files horror-hollow/assemble.mjs): the mask used four times, the limb cut into three jointed segments and used four times, the fingers split into six bunches, each its own node, for the Hollow race's moving-parts rig (three-renderer.js THE HOLLOW) |
 | homosapien | `Assets/characters/races/homosapien/male/freelancer/Meshy_AI_normal_man_biped_Character_output.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | honda civic | `Assets/characters/races/hondacivic/ew_sedan_unit_c_car.glb` | Meshy AI | Meshy image-to-3D sedan + rigged core, the unit forms cut by bake-sedan-bot.py --unit |
+| hydra | `Assets/characters/races/hydra/male/hydra.glb` | Meshy AI, reworked by Claude | Meshy AI from mondo's pick of the 11-30 concepts (concept 3, the Pit Hydra: rust-red, iron collars, broken chains): a headless body with three stumps and one neck + head, modelled apart; the repo tool bake-hydra.py rigs the body (hips, chest, four legs, tail) and hangs seven copies of the neck on the stumps on bone chains, no Blender, the texture untouched (three-renderer.js THE HYDRA) |
 | ice queen (female) | `Assets/characters/races/icequeen/Meshy_AI_an_ice_queen_Running.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | influencer (female) | `Assets/characters/races/influencer/female/Meshy_AI_influencer_f_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API (THE NEW RACES 2, mondo 2026-11-17 picks from the zone characters; concepts + models in project files new-races-2/; the Boltzmann Brain is unrigged) |
 | interface (female) | `Assets/characters/races/interface/female/interface_body.glb` | Meshy AI, reworked by Claude | Meshy AI from mondo's picks of the 11-29 transhumanist concepts (the marionette in bandages = interface_body, Meshy's own rig; the black server cube = interface_cube); hung together in code, every wire and the cube's pixel face made in code (three-renderer.js THE INTERFACE) |

@@ -2910,3 +2910,13 @@ mondo 11-30: "Uploaded this construction pack to dress the industrial district w
   ranch barn and the Corn Fields' sheds (garden fork, hoe, sickle, barrows, water trough = `con_water_tank`); the Mountains' lodge workshop; Moon and Mars
   bases (gas bottles, drums, cages); DOOR HQ's janitor closets and loading dock (the Doorman's kit: buckets, ladders, tools); plot dungeons' store rooms
   (crates, shelving); and as PvP board cover (drums, crates, road blocks are all one-square solids).
+
+## THE HYDRA'S BONES (2026-11-30, `bake-hydra.py`)
+Meshy refuses to rig a four-legged body ("must be humanoid"), so the Hydra is rigged in code (numpy, no Blender, texture untouched).
+Meshy made TWO models from mondo's pick (project files `hydra-boss/models/`): a headless body with three pink stumps, and one neck + head.
+`python3 -I bake-hydra.py <hydra_body.glb> <hydra_neck.glb> <out.glb> [--heads 7] [--size 3.2] [--stretch 1.4] [--neck 0.5] [--sink 0.2]`:
+body bones ewHyRoot > ewHyHips > ewHyChest, tail ewHyTail0..6, legs ewHyLeg{BL,BR,FL,FR}0..2; the stumps found by the pink texture.
+The neck's straight half is stretched, then ONE neck mesh is shared by 7 nodes, each on its own chain ewHyN<i>_0..5 > ewHyN<i>H,
+rooted on stump i % 3. Root extras carry {stumps, neckLen, heads, size}. three-renderer.js THE HYDRA (procRig `hydra`) poses it and
+`_hyTick` lays the live heads on their stumps, fans heads sharing one, hides the rest (scale 0.0001). Live at
+`Assets/characters/races/hydra/male/hydra.glb` (+ its KTX2 optimized copy).
