@@ -104696,7 +104696,13 @@ const ThreeRenderer = (function () {
         return Math.max(dx, dz);
     }
     /* may a body / a hull point stand past the box here? (open sea, and not further out than the Kraken lets anything get) */
-    function _hqEdgeOpenAt(x, z, pad) { var ep = _hqEdgePast(x, z, pad); return ep > 0 && ep < _hqEdgeRules().reach; }
+    /* THE LAND PAST THE LINE IS A SHORE (2026-11-30): where the map draws land past the line (the Volcano Island north of Katana's box), the sea
+       is not open there: the swimmer and the hull stop at that shore as before, and the Kraken water is only where the map is sea. */
+    function _hqEdgeDry(x, z) {
+        var H = _hq, F = H && H.edgeLand && H.edgeLand.fn; if (!F) return false;
+        try { var a = F.at(x, z), sea = _hqSea(); return !!(a && sea && isFinite(a.y) && a.y > sea.y - 0.9); } catch (e) { return false; }
+    }
+    function _hqEdgeOpenAt(x, z, pad) { var ep = _hqEdgePast(x, z, pad); return ep > 0 && ep < _hqEdgeRules().reach && !_hqEdgeDry(x, z); }
     var _hqEdgeVeil = null;
     function _hqEdgeVeilEl(H) {
         if (_hqEdgeVeil && _hqEdgeVeil.parentNode) return _hqEdgeVeil;
@@ -104717,7 +104723,7 @@ const ThreeRenderer = (function () {
             ['n', 's', 'e', 'w'].forEach(function (side) {
                 var s = row[side]; if (!s) return; var ns = side === 'n' || side === 's', half = ns ? hw : hd, spans = (s === true) ? [[-half, half]] : s;
                 spans.forEach(function (sp) { var a = Math.max(-half + 6, sp[0]), b = Math.min(half - 6, sp[1]), n = Math.max(1, Math.round((b - a) / gap));
-                    for (var i = 0; i <= n; i++) { var t = a + (b - a) * i / n; if (ns) put(t, side === 'n' ? -hd + 1 : hd - 1); else put(side === 'w' ? -hw + 1 : hw - 1, t); } });
+                    for (var i = 0; i <= n; i++) { var t = a + (b - a) * i / n, sg = (side === 'n' || side === 'w') ? -1 : 1; if (ns ? _hqEdgeDry(t, sg * (hd + 10)) : _hqEdgeDry(sg * (hw + 10), t)) continue;   /* no buoy before a shore */ if (ns) put(t, side === 'n' ? -hd + 1 : hd - 1); else put(side === 'w' ? -hw + 1 : hw - 1, t); } });
             });
         } catch (e) { console.warn('[HQ edge] the buoys', e); }
         /* the storm's sky: a dark ball round the camera, over the sky dome and the far horizon, under everything near */
