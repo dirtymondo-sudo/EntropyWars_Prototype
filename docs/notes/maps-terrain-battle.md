@@ -2309,6 +2309,8 @@ the Fitz Roy massif, two roads through low dry hills.
 - **A room's rows**: `{ k, side, out, at, w, rise, turn, y, sink }` (side + metres past the shell's line + metres along it) or `{ k, x, z, face, w }`.
   A room's own `shell.sky.vista` wins, else data.js `HQ_VISTAS.rooms[<id>]`, else `HQ_VISTAS.hubs[<hub>]` (`hqRoomVistas`). One table, so a zone
   tool's rebake never loses them.
+- **A MODEL AS A VISTA PIECE (11-30, the warship off Disaster City's beach)**: a kit row with `url` + `own: true` is any model set down as far scenery
+  with its own sheets (one Lambert a sheet, alpha cut kept); its row's `y` is taken as typed. Notes: models-assets.md "THE WARSHIP ON THE HORIZON".
 - **THE VISTAS READ THE MAP**: the word `'world'` among a room's rows = data.js `hqOwVistas(room)`: twelve bearings are walked over the world's own
   plots from past the room's land (440 m) outward; the first badlands on a bearing set down tables or low hills, the first real range a long range
   (the snow massif where peaks stand in it), open dry country a line of low hills on every other bearing. `HQ_VISTAS.peaks` = a peak that stands at
