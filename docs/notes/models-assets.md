@@ -2938,6 +2938,11 @@ Meshy image-to-3d from mondo's picks (project files `hyperbolea-beasts/`: concep
   and nearest-bone weights; the Meshy rider's legs are posed seated and applied, the rider's armature joined into the raptor's (Hips
   under `rpSpine`); clips Idle, Trot, Gallop, Bite, Roar, Hit, Death. → `Assets/characters/races/rider/<g>/rider_<m|f>_mounted.glb`,
   procRig `riderMount`. On foot: `Meshy_AI_rider_<m|f>_Running.glb` beside it (the shared library).
+- THE LEGS FIX (11-30, mondo: "their legs bend the wrong way" on the raptor): the first bake turned the thighs about +X by +62°,
+  which on a rider facing -Y swings them BACK (the knee behind the hip, the shin forward: a backwards knee). Forward is a negative
+  turn: now UpLeg -62°, Leg +88°, Foot -16°. The game draws the file's leg pose untouched (checked live: the leg bones' turns in the
+  battle equal the file's rest), so the file is the only place to fix it. Re-baked as `rider_<m|f>_mounted_v2.glb` (new names, so no
+  cached copy); the first files stay on R2 unused. Check a seat with the bones' world places: the knee's z must be ahead of the hip's.
 - The Beast Tamer: `Assets/characters/races/beasttamer/female/Meshy_AI_beast_tamer_Running.glb` on the shared library.
 - Pixel sprites (models-assets.md "THE PIXEL SPRITES FROM SPRITE AI"): front renders cut, `sprite_restyle` at 128, `<race>_px.png`.
 All six GLBs have their optimized copies (RULE #1f).

@@ -3270,9 +3270,9 @@ const RACE_MODELS_3D = {
      BEAST TAMER: a Meshy rigged woman on the shared library; her beasts are the animals the game already has. Sources: project
      files hyperbolea-beasts/models. */
   'rider': {
-    male: { model: 'https://cdn.entropywars.net/Assets/characters/races/rider/male/rider_m_mounted.glb', clips: {}, procRig: 'riderMount', heightRatio: 1.3, yawOffset: 0, basicAttackKind: 'claw',
+    male: { model: 'https://cdn.entropywars.net/Assets/characters/races/rider/male/rider_m_mounted_v2.glb', clips: {}, procRig: 'riderMount', heightRatio: 1.3, yawOffset: 0, basicAttackKind: 'claw',
       moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1 },
-    female: { model: 'https://cdn.entropywars.net/Assets/characters/races/rider/female/rider_f_mounted.glb', clips: {}, procRig: 'riderMount', heightRatio: 1.25, yawOffset: 0, basicAttackKind: 'claw',
+    female: { model: 'https://cdn.entropywars.net/Assets/characters/races/rider/female/rider_f_mounted_v2.glb', clips: {}, procRig: 'riderMount', heightRatio: 1.25, yawOffset: 0, basicAttackKind: 'claw',
       moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1 },
   },
   'mammoth': {
