@@ -653,6 +653,7 @@ anything is claimed. The candidates are in DOOR_HQ_BUILD_PLAN.md §9
 and append to it when the user names another.
 
 ## DISASTER CITY, THE SECOND PASS + CYBERPUNK CITY (STREET LEVEL, the road tiles, the city batch, the closet) — 2026-09-17, local delivery
+- **THE CANDLES (11-30, mondo: his PSX candle pack; the candle circle is out of the game).** The house's four `candle_ring` rows and the crypt's `candleRing` are his `cnd_*` candles now: a clump and a brass stick on the hall table between two iron floor sticks at the stair's foot, two brass sticks on the dining table, copper floor sticks at the parlour hearth's corners, a clump on the gallery table, loose candles on the nursery floor, round the cellar coffin and by the attic trunk; the crypt has a clump, two loose candles and two iron floor sticks. Lights: only the hall table's clump and the crypt's clump are real lights (`light: true` in house.js `P`; H.js `LIT` strips the yard's others), every other candle is glow only. Never bring the ring back.
 **STREET LEVEL** (the user: "the buildings should be street level, not on raised
 plateaus"): the `city` plan's rise is INSIDE the buildings now — data.js
 `HQ_TERRAIN_GEN.city` `riseIn` (the rise begins 0.1 m inside the mask line) +
