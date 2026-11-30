@@ -15955,7 +15955,9 @@ that messes up the roadway, please fix all paths out of the town. Also got this 
   mondo's to say.
 - **NO ROAD TO NOWHERE (same day, mondo: "if the roads dont lead to any zone then there shouldt even be a road out there ... use common sense").**
   The town's south trail and its west branch are gone from the ranch gate (home row 35) on: sand, no `edges.roads` row, the crossroads signpost
-  dropped. RULE: a road reaches a room's line only where a gate stands. Still to do by the same rule: the circus lot's west and east roads, Area 51's north road.
+  dropped. RULE: a road reaches a room's line only where a gate stands. The tool keeps it (bake-desert.js, where `edges.roads` rows were
+  written): a district road that reaches the line where no gate stands is cut back three squares to sand and nothing is drawn past the line (the
+  circus lot's south road at both ends, Area 51's north road). No Desert room has an `edges.roads` row now; the engine's `level` flag stays for other rooms.
 - **THE HIGHWAY GATE'S MOUTH:** the town's two-square dirt road met three lanes of asphalt and two shoulders square on. The seam row has
   `rects: [[31, 0, 34, 1]]`: the dirt flares to four squares on its last two rows; the sign stands a square further in (`signIn: 3`).
 - **THE DESERT PACK PASS (W.js `desertPack()`):** the pack's pieces (models-assets.md "THE PSX WESTERN DESERT PACK") in small groups on the district's

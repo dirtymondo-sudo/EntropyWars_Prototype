@@ -360,7 +360,7 @@ const deltaAt = (R, x, z) => { const q = R.toRoom(x, z); return q ? [q[0] - x, q
 const shiftLine = (o, d) => Object.assign({}, o, { x0: r2(o.x0 + d[0]), z0: r2(o.z0 + d[1]), x1: r2(o.x1 + d[0]), z1: r2(o.z1 + d[1]) });
 const SCATTER = F.filter(f => f.k === 'scatter' && f.x == null);   // the room-wide rows (the stones, skulls, snags; `off` = Area 51's paved ground): a share a room
 const ROOMS_OUT = [], STRAYS = [];
-let HWY = null, CUT_EXTRA = 0, GATE_P = 0;
+let HWY = null, CUT_EXTRA = 0, GATE_P = 0; const CUT_ROADS = [];
 STAND.forEach(S => {
     const R = MOVER.room(v13(S.letter)); R.strays.forEach(t => STRAYS.push(S.label + ': ' + t));
     const fences = F.filter(FENCE).map(f => { const a = MOVER.anchor(f), d = deltaAt(R, a[0], a[1]); return d ? MOVER.shifted(f, d[0], d[1]) : null; }).filter(Boolean);
@@ -444,7 +444,11 @@ STAND.forEach(S => {
         for (let c = 0; c < n; c++) { const x0 = v(c, 0); if (!isRoad(x0)) continue; let e = c; while (e + 1 < n && v(e + 1, 0) === x0) e++;
             const wide = e - c + 1, deepOk = [1, 2, 3].every(k => { for (let i = c; i <= e; i++) if (v(i, k) !== x0) return false; return true; }), sideOk = [1, 2, 3].every(k => (c === 0 || v(c - 1, k) !== x0) && (e === n - 1 || v(e + 1, k) !== x0));
             const at = r2(((ns ? R.gcx(c) : R.gcz(c)) + (ns ? R.gcx(e) : R.gcz(e))) / 2), onSeam = seamDoors.some(d => d.wall === side && Math.abs((ns ? d.x : d.z) - at) < d.passage.w / 2 + wide * C / 2 + 4);
-            if (wide <= 3 && deepOk && sideOk && !onSeam) roadsOut.push({ side, at, w: wide * C, key: PAL[x0 - 1], level: true });   // `level` (2026-11-30): the land in the road's lane is graded as a gate's is, the road lies on it (no ridge across it, no bank)
+            /* NO ROAD TO NOWHERE (2026-11-30, mondo: "if the roads dont lead to any zone then there shouldt even be a road out there, wtf. use common
+               sense"): such a road no longer runs on past the line (the 11-22 `edges.roads` row, `level` since this morning). It ENDS in the room: its
+               last three squares are the room's sand, nothing is drawn past the line. A road reaches a room's line only where a gate stands. */
+            if (wide <= 3 && deepOk && sideOk && !onSeam) { const set0 = (i, k) => { const dp = (side === 'n' || side === 'w') ? k : deepN - 1 - k; if (ns) pt[dp * R.W + i] = 0; else pt[i * R.W + dp] = 0; };
+                for (let i = c; i <= e; i++) for (let k = 0; k < 3; k++) set0(i, k); CUT_ROADS.push(S.label + ' ' + side + ' at ' + at); }
             c = e; } });
     /* the spawn: two squares in from the first seam */
     const s0 = S.seams[0], sd = s0.side, ns = sd === 'N' || sd === 'S', qx = Math.min(R.W - 1, Math.floor((s0.at[0] - R.wx) * N)), qy = Math.min(R.D - 1, Math.floor((s0.at[1] - R.wy) * N));
