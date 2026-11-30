@@ -2640,6 +2640,32 @@ contact sheets).
   hide, the pelt); the Sewers' and the plot dungeons' store rooms (crates, barrels, lanterns); the interior kits (`docs/interiors/kits.js`) could
   take an old-world `back` room from these.
 
+## THE PSX MELEE PACK (2026-11-30, bake-melee-pack.py; mondo's upload for the Woods)
+mondo 11-30: "this one is kinda just some random tools and weapons, but both the western thread and the medieval thread said they had some stuff that
+could be used in the woods cabins and other similar places, so go ahead and use those and these to dress the woods". The archive (`PSX-Melee-Pack.rar`,
+R2 `dirtymondo/inbox/`, 1.7 MB, sha256 2001bc85; RAR 5: `unar` fails on one file, `bsdtar -xf` reads it whole) is 24 folders, each one `.obj` + `.fbx`
+and its pictures: a clean one, a `_bloody` one, and a second colour for three (crowbar red / blue, broken bottle brown / green, bat plain / BARBED).
+No maker or licence file in it. Home: project files `asset-packs/psx-melee/` (the rar, unpacked, the GLBs, a contact sheet).
+- **THE BAKE** `python3 -I bake-melee-pack.py <unpacked dir> <out dir>` (plain Python, no Blender): reads each `.obj`, writes one GLB a look with the
+  pack's mesh, UVs and PNG bytes UNCHANGED; only a turn, a move and one even scale to REAL METRES (the pack's units are not metres: a hammer was 1.6
+  long; the table of lengths is the tool's TOOLS list), NEAREST filter, no metal, rough 1, opaque (no picture has see-through pixels).
+- **THE LOOKS** (64 GLBs, R2 `Assets/world/packs/psx_melee/`): `mel_<name>` LIES on its side (long side along X, flattest side down, middle on the
+  origin; the chainsaw stands on its foot, the frying pan on its bottom); `mel_<name>_bloody` = the pack's bloody picture (horror spots only, none
+  placed yet); `mel_<name>_lean` (axe, baseball bat (+ barbed), crowbar (+ blue), fire axe, pitchfork, rusty pipe, sledgehammer, spade) STANDS on its
+  heavy end (head / blade / hook down) with the top leaning 14 degrees to its -Z, the row's x, z = the foot. Names: axe (a hatchet), baseball_bat,
+  baseball_bat_barbed, bonesaw, broken_bottle, broken_bottle_green, chainsaw, chair_leg, combat_knife, crowbar, crowbar_blue, fire_axe, fork,
+  frying_pan, glass_shard, hammer, ice_pick (a climbing ice axe), kitchen_knife, machete, meat_cleaver, metal_wrench, monkey_wrench, pitchfork,
+  rusty_pipe, sickle, sledgehammer, spade. 2 to 55 KB each; `find-unoptimized.js --fix` KEPT all 64 (OPTIMIZE_KEPT.json).
+- **THE CATALOGUE** data.js `HQ_CATALOGUE_ALL`, the block at the top, group `PSX Melee pack` (the editor's MODELS tab): `h` is the baked height, so
+  a row stands at its real size; no blockers.
+- **HOW THEY STAND** (the face rule, worked out from `mh_bed` and `west_deer_head` and seen in the probe): a prop's model turns by (180 - face) degrees
+  about Y, so a `_lean` tool tips toward (-sin face, cos face) in the room's x, z: a wall at the room's +x = face 270, -x = 90, +z = 0, -z = 180;
+  a wall piece's nose (+Z) points to (sin face, -cos face). In a district file's turned row frame, work out the wall's ROOM side first.
+- **THE RULE:** decor only. mondo: no weapons in unit outfits; these lie on tables, benches and floors and lean on walls.
+- **WHERE THEY ARE USED** (11-30): the Woods (areas-complexes.md "THE WOODS, THE PACK PASS"). Ideas, not built: the Ranch and the Estate's barn
+  (pitchfork, sickle, spade), the Haunted House and Dead Man's Cave (the `_bloody` looks), Disaster City's hardware and pawn shops, the Sewers'
+  camps (rusty pipe, crowbar), the diner kitchens (pan, cleaver, knives), the Ski Lodge's store room (ice pick, shovel).
+
 ## THE PSX WESTERN INTERIOR PACK (2026-11-30, bake-western-pack.py; mondo's upload)
 mondo 11-30: "uploaded this zip to the inbox, use it to dress Nowhere (desert town) and its building interiors ... add the models to the asset
 list ... easy for future threads to use and there arent missing items ... see if any of these props would be good to use elsewhere".

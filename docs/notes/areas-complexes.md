@@ -15922,3 +15922,27 @@ catalogue rows `west_*`: models-assets.md "THE PSX WESTERN INTERIOR PACK". Seen 
 - **Nothing new blocks a door or a walk:** only the three stoves block, each on a square's middle; the hutch stands on the wall behind the
   counter's end with 2.7 m left of that square.
 
+## THE WOODS, THE PACK PASS — the cabins and camps dressed with three packs (2026-11-30)
+mondo 11-30: "both the western thread and the medieval thread said they had some stuff that could be used in the woods cabins and other similar
+places, so go ahead and use those and these to dress the woods" (these = the PSX Melee pack, models-assets.md "THE PSX MELEE PACK"). Every piece is
+added to what stood; nothing was taken out. Written in the district files, `node bake-woods.js` rerun (only the three Woods rooms change).
+- **THE CABIN** (Dead Man's Cave, the Gully, `districts/M.js`): a hatchet against the back wall by the firewood, a pan and the western stew pot on the
+  hearth's mantel, the western stag's head over the firewood, a lit kerosene lamp and a claw hammer on the table, a stool pulled up to it, a sickle and
+  a clay jug on the top wall shelf, a sack and a crate in the front corners; on the porch a spade and a pitchfork against the front wall and a barrel.
+- **THE RANGER STATION** (the Clearing, `districts/C.js`): the station's fire axe beside the evidence board, a potted fern under the back window, a
+  hide under the desk chair, a monkey wrench on the counter, a kerosene lamp on the porch; the side yard: a chainsaw by the chopping block, a
+  sledgehammer and a spade against the end wall.
+  FIXED ON THE WAY: since plan 3 the station stands 5.4 m up, so the pieces on its back wall stood on the wall's TOP (the rifle rack, the shelf, the
+  cans, the clock, the radio at 9.3 m) and the counter's candles lay on the boards (a `y` of 1 m or more is a height from the ROOM's floor). The
+  station's `P` helper now writes every `y` as `liftY` (a lift over the terrain under the piece, three-renderer.js THE LIFTED FLOOR), so all of them
+  stand where they were drawn.
+- **THE TRAIL SHELTER** (the Crossroads, `C.js`): a pan on the bench, a fur pelt beside the sleeping bag, the hatchet against the east end's logs.
+- **THE CAMP HOUSE** (Bohemian Grove, `G.js`): the western stag on the east wall over the throne, a lit lamp, a ginger beer, a tonic and
+  a glass on the bar, a carving cleaver by the roast. FIXED ON THE WAY: the house lies across the Tents and the Stage, and since the One World move
+  (11-17) everything inside its east half (the throne, a trestle table, the bar's goods, the drum, a painting) stood with the Stage plot, 84 m away from
+  the house. `ow-move.js` now takes `with: '<feature id>'` on a prop (it moves with that building's plot, then the field is dropped); G.js' two `inP`
+  helpers set it.
+- **THE REDWOOD TRAIL** (`T.js`): the fisher's knife by the catch and a wash tub of water at the Creek's camp; a pan by the Meadow's fire, the hatchet at
+  the woodpile, a sack by the lean-to (placed after the other camp rows so the old dice stand).
+- Proof: project files `woods-pack-dressing/`.
+
