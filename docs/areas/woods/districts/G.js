@@ -206,7 +206,7 @@ module.exports = {
               box(lx, 0.165, d / 2 - 1.0, 1.5, 0.02, 0.9, CLOTH, 0x7a4a3a, { sides: false }),
           ];
           features.push({ k: 'arch', id: 'woods:G:camphouse:arch', x: cx, z: cz, parts });
-          const F = 0.16, Y0 = r2(ground(cx, cz)), inP = (key, rx, rz, o) => { const p = Object.assign({ key, x: r2(cx + rx), z: r2(cz + rz), floor: true }, o || {}); if (p.y >= 1) p.y = r2(p.y + Y0); props.push(p); };   // a prop's y of 1 m or more is a height from the ROOM's floor, not a lift (three-renderer.js THE TIER HEIGHT): on this 7 m ground the table's food lay on the boards.   // floor: true = the room's ground (without it a prop beside a wall stands on the wall's TOP: seen, the mantel's skull and the shelf bottles were on the roof)
+          const F = 0.16, Y0 = r2(ground(cx, cz)), inP = (key, rx, rz, o) => { const p = Object.assign({ key, x: r2(cx + rx), z: r2(cz + rz), floor: true, with: 'woods:G:camphouse' }, o || {}); if (p.y >= 1) p.y = r2(p.y + Y0); props.push(p); };   // a prop's y of 1 m or more is a height from the ROOM's floor, not a lift (three-renderer.js THE TIER HEIGHT): on this 7 m ground the table's food lay on the boards.   // floor: true = the room's ground (without it a prop beside a wall stands on the wall's TOP: seen, the mantel's skull and the shelf bottles were on the roof)
           inP('psx_armchair_1', -4.4, -1.3, { face: 250, y: F }); inP('psx_armchair_2', -4.4, 1.3, { face: 290, y: F }); 
           inP('skull', -6.15, -0.9, { y: 1.93, face: 90 }); inP('hw_candles', -6.15, 0.9, { y: 1.93, noLight: true }); inP('bird_cage', -6.2, 2.7, { y: F }); inP('wooden_bucket', -5.7, -2.2, { y: F });
           inP('psx_carpet_mp_1', 1.1, -0.5, { y: F + 0.01 }); inP('psx_carpet_mp_1', 4.2, -0.5, { y: F + 0.01 });   // (holy_carpet is a standing tapestry 6 m tall: seen filling the room, taken out)
@@ -223,7 +223,13 @@ module.exports = {
           [3.2, 3.7, 4.4, 5.6].forEach((x, i) => inP(i % 2 ? 'psx_glass_bottle_2' : 'psx_glass_bottle_1', x, d / 2 - 0.52, { y: 1.56 })); [3.5, 4.9, 5.9].forEach(x => inP('xmas_champagne', x, d / 2 - 0.52, { y: 2.06 }));
           inP('psx_wooden_crate_2', 6.3, 2.2, { y: F }); inP('wooden_barrel', -2.6, 2.8, { y: F }); inP('wooden_barrel', -3.5, 2.75, { y: F });
           inP('psx_ceiling_lamp_1_on', -3.5, 0, { y: 2.42, noLight: true }); inP('psx_ceiling_lamp_1_on', 2.6, -0.5, { y: 2.42, noLight: true });
-          inP('psx_cobweb_1', 6.5, -3.0, { y: 2.4 }); inP('railway_lantern', lx - 2.2, d / 2 + 0.5, { noLight: true }); }
+          inP('psx_cobweb_1', 6.5, -3.0, { y: 2.4 }); inP('railway_lantern', lx - 2.2, d / 2 + 0.5, { noLight: true });
+          /* THE PACK PASS (2026-11-30, mondo: "use those and these to dress the woods"): a stag on the east wall (the western pack: its nose to -x =
+             face 270), a lit lamp on the bar (the medieval hut pack), the bar's bottles and a glass (western), the carving
+             cleaver by the roast (the melee pack, decor) */
+          inP('west_deer_head', w / 2 - 0.6, 0.7, { y: 2.0, h: 0.9, face: 270 });   // on the east wall over the throne's end (the chimney breast has the pass 3 antler trophy)
+          inP('mh_kerosene_lantern_lit', 6.25, 2.5, { y: F + 1.09, noLight: true }); inP('west_beer_bottle', 3.95, 2.62, { y: F + 1.09 }); inP('west_tonic_green', 2.75, 2.55, { y: F + 1.09 }); inP('west_glass', 4.65, 2.62, { y: F + 1.09 });
+          inP('mel_meat_cleaver', 1.65, -0.15, { y: TT, face: 20 }); }
         /* ═══ PASS 3 · THE DRESSING ═══ (catalogue pieces only; the model list read end to end first: areas-complexes.md "BOHEMIAN GROVE", FITS THIS DISTRICT)
            sq = a blocker on a free square's middle (skipped when the square is not free); sm = a small thing at a spot in metres, only on open ground that is no
            path (so nothing lands on a trail); up = a height for a piece that sits ON something (1 m or more is a height from the room's floor, so the ground is added) */
@@ -344,7 +350,7 @@ module.exports = {
           /* THE DEAD TREE: an owl on a gravestone, a raven on its perch */
           { props.push({ key: 'owl_perched', x: gc(67), z: gc(29), y: top(gc(67), gc(29), 1.33), floor: true, face: 200 }); sm('raven_perch', gc(64) + 0.9, gc(32) + 0.9, { face: 60 }); }
           /* THE CAMP HOUSE: the antler trophy over the mantel, beer taps on the bar, a bear rug at the hearth, cage lamps at the door, an owl on the hood */
-          { const cx = gx(47), cz = gx(17), Y0 = r2(ground(cx, cz)), w = 14, d = 7, inP = (key, rx, rz, o) => { const p = Object.assign({ key, x: r2(cx + rx), z: r2(cz + rz), floor: true }, o || {}); if (p.y >= 1) p.y = r2(p.y + Y0); props.push(p); };
+          { const cx = gx(47), cz = gx(17), Y0 = r2(ground(cx, cz)), w = 14, d = 7, inP = (key, rx, rz, o) => { const p = Object.assign({ key, x: r2(cx + rx), z: r2(cz + rz), floor: true, with: 'woods:G:camphouse' }, o || {}); if (p.y >= 1) p.y = r2(p.y + Y0); props.push(p); };
             const L = w - 0.12, cols = Math.round(L / 1.75), cw = L / cols, lx = r2(-L / 2 + (Math.floor((cols - 1) / 2) + 0.5) * cw);
             inP('antler_trophy', -w / 2 + 1.35, 0, { y: 2.0, face: 90 }); inP('fur_rug', -4.0, 0, { y: 0.22, face: 90 });
             inP('cage_lamp', lx - 1.5, d / 2 + 0.2, { y: 1.6, noLight: true }); inP('cage_lamp', lx + 1.5, d / 2 + 0.2, { y: 1.6, noLight: true }); inP('owl_perched', lx, d / 2 + 0.9, { y: 2.95, face: 180 }); } }

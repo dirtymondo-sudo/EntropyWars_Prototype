@@ -1031,6 +1031,262 @@
   "size": 11840,
   "why": "optimizer kept the original (under 5 % gain)"
  },
+ "Assets/world/packs/psx_melee/mel_axe.glb": {
+  "size": 34092,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_axe_bloody.glb": {
+  "size": 37616,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_axe_lean.glb": {
+  "size": 34112,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_baseball_bat.glb": {
+  "size": 27116,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_baseball_bat_barbed.glb": {
+  "size": 29660,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_baseball_bat_barbed_bloody.glb": {
+  "size": 31188,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_baseball_bat_barbed_lean.glb": {
+  "size": 29680,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_baseball_bat_bloody.glb": {
+  "size": 30900,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_baseball_bat_lean.glb": {
+  "size": 27136,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_bonesaw.glb": {
+  "size": 33480,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_bonesaw_bloody.glb": {
+  "size": 40424,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_broken_bottle.glb": {
+  "size": 23172,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_broken_bottle_bloody.glb": {
+  "size": 27692,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_broken_bottle_green.glb": {
+  "size": 23160,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_broken_bottle_green_bloody.glb": {
+  "size": 27672,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_chainsaw.glb": {
+  "size": 48416,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_chainsaw_bloody.glb": {
+  "size": 60056,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_chair_leg.glb": {
+  "size": 45612,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_chair_leg_bloody.glb": {
+  "size": 54452,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_combat_knife.glb": {
+  "size": 37312,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_combat_knife_bloody.glb": {
+  "size": 45248,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_crowbar.glb": {
+  "size": 22280,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_crowbar_bloody.glb": {
+  "size": 23736,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_crowbar_blue.glb": {
+  "size": 23108,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_crowbar_blue_bloody.glb": {
+  "size": 27416,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_crowbar_blue_lean.glb": {
+  "size": 23128,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_crowbar_lean.glb": {
+  "size": 22300,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_fire_axe.glb": {
+  "size": 35108,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_fire_axe_bloody.glb": {
+  "size": 38144,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_fire_axe_lean.glb": {
+  "size": 35128,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_fork.glb": {
+  "size": 16412,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_fork_bloody.glb": {
+  "size": 25088,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_frying_pan.glb": {
+  "size": 26084,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_frying_pan_bloody.glb": {
+  "size": 39700,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_glass_shard.glb": {
+  "size": 11892,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_glass_shard_bloody.glb": {
+  "size": 10076,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_hammer.glb": {
+  "size": 20076,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_hammer_bloody.glb": {
+  "size": 23996,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_ice_pick.glb": {
+  "size": 34476,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_ice_pick_bloody.glb": {
+  "size": 51780,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_kitchen_knife.glb": {
+  "size": 18592,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_kitchen_knife_bloody.glb": {
+  "size": 32228,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_machete.glb": {
+  "size": 27180,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_machete_bloody.glb": {
+  "size": 33216,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_meat_cleaver.glb": {
+  "size": 26748,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_meat_cleaver_bloody.glb": {
+  "size": 47604,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_metal_wrench.glb": {
+  "size": 21872,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_metal_wrench_bloody.glb": {
+  "size": 25608,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_monkey_wrench.glb": {
+  "size": 32924,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_monkey_wrench_bloody.glb": {
+  "size": 35460,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_pitchfork.glb": {
+  "size": 45460,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_pitchfork_bloody.glb": {
+  "size": 50080,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_pitchfork_lean.glb": {
+  "size": 45484,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_rusty_pipe.glb": {
+  "size": 27696,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_rusty_pipe_bloody.glb": {
+  "size": 30940,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_rusty_pipe_lean.glb": {
+  "size": 27720,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_sickle.glb": {
+  "size": 41128,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_sickle_bloody.glb": {
+  "size": 44444,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_sledgehammer.glb": {
+  "size": 19672,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_sledgehammer_bloody.glb": {
+  "size": 28752,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_sledgehammer_lean.glb": {
+  "size": 19692,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_spade.glb": {
+  "size": 42300,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_spade_bloody.glb": {
+  "size": 45940,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/psx_melee/mel_spade_lean.glb": {
+  "size": 42320,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
  "Assets/world/props/internet_icons/icon_envelope.glb": {
   "size": 3244,
   "why": "optimizer kept the original (already compressed in place, or under 5 % gain)"

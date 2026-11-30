@@ -130,7 +130,10 @@ module.exports = function mover(H) {
             if (bad.length) strays.push(tell(f) + ' on ' + e.name + ' also lies on ' + [...new Set(bad)].join(', '));
             features.push(shifted(f, e));
         });
-        (H.props || []).forEach(p => { const e = mine(p.x || 0, p.z || 0); if (e) props.push(shifted(p, e)); });
+        /* A PIECE THAT GOES WITH ITS BUILDING (2026-11-30, the Woods' pack pass): a prop authored `with: '<feature id>'` moves with the plot that building's anchor
+           stands on, not the plot under the prop (the Grove's camp house lies across the Tents and the Stage: its bar's goods went off with the Stage) */
+        const withAt = {}; (H.features || []).forEach(f => { if (f.id) { const a = anchor(f); if (a) withAt[f.id] = a; } });
+        (H.props || []).forEach(p => { const w = p.with && withAt[p.with], e = w ? mine(w[0], w[1]) : mine(p.x || 0, p.z || 0); if (!e) return; const q = shifted(p, e); delete q.with; props.push(q); });
         (H.npc || []).forEach(n => { const e = mine(n.x || 0, n.z || 0); if (e) npc.push(shifted(n, e)); });
         /* a door: on a wall of the home room (x or z along it) or free. Its plot's side either lies on the new room's wall or it does not */
         (H.doors || []).forEach(d => {

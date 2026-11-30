@@ -133,6 +133,8 @@ const SOURCES = [
     // THE PSX GRAVEYARD PACK (2026-11-15): BlenderVoyage's pack (mondo's upload), each piece cut into its own GLB (data.js HQ_CATALOGUE_GRAVEYARD)
     { re: /Assets\/world\/packs\/blendervoyage_graveyard\//, how: 'PACK', src: 'PSX Halloween Graveyard (free version) · BlenderVoyage · the pack page\'s licence (each piece cut out of the pack\'s one GLB, unchanged)' },
     { re: /Assets\/christmas\//, how: 'PACK', src: 'Christmas pack · Elbolilloduro' },
+    // THE PSX MELEE PACK (2026-11-30): mondo's upload for the Woods' cabins, 24 tools / weapons as DECOR props (bake-melee-pack.py; data.js HQ_CATALOGUE_ALL `mel_*`)
+    { re: /Assets\/world\/packs\/psx_melee\//, how: 'PACK', src: 'PSX Melee Pack (mondo\'s upload PSX-Melee-Pack.rar 2026-11-30) · maker and licence not in the archive · every tool written from the pack\'s .obj + .png by bake-melee-pack.py (turned, centred, scaled to metres; meshes and pictures unchanged): lying, leaning and bloody looks' },
     // THE MEDIEVAL HUT PACK (2026-11-30): mondo's upload for Came A Lot's insides, every piece its own GLB (bake-medieval-hut.py; data.js HQ_CATALOGUE_ALL `mh_*`)
     { re: /Assets\/world\/packs\/medieval_hut_interior\//, how: 'PACK', src: 'PS1 Style Medieval Hut Interior (game ready assets pack) · maker and licence not in the zip (mondo\'s upload 2026-11-30: the store page says) · each of the 21 pieces written out of the pack\'s one .blend as its own GLB by bake-medieval-hut.py, meshes and pictures unchanged' },
     // THE PACK ROADS (2026-11-09): every piece of Elbolilloduro's Roads pack, one GLB each (bake-roads.py; data.js HQ_CATALOGUE_ROADS)

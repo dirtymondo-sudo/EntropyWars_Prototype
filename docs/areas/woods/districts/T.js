@@ -246,7 +246,11 @@ module.exports = {
             [3, 7].forEach((cy, i) => hand('icicles', gx(1) + 0.3, gc(cy), { face: 90, y: cy < 5 ? 5.2 : 3.6 })); hand('icicles', gc(21), gx(2) - 0.2, { face: 0, y: 3.2 }); }
           /* THE CREEK: the camp's dog, cooler, cans */
           at('P02-01', 'dog', 2.4, 1.6); at('P02-01', 'beach_cooler', -1.4, 2.6); at('P02-01', 'psx_canned_food_mp_2', -0.6, 2.2); at('P02-01', 'psx_canned_food_mp_5_rusty', 0.8, -2.4); at('P02-01', 'psx_metal_barrel_mp_1', -4.4, -3.2); at('P02-01', 'psx_lighter_mp_1', 0.3, 1.1);
-          at('P02-02', 'psx_supply_crate_1_empty', 2.6, 1.2); at('P02-02', 'psx_tin_can_mp_1_rusty', -1.2, 2.2); at('P02-02', 'psx_bandage_mp_1', 1.4, -0.6); }
+          at('P02-02', 'psx_supply_crate_1_empty', 2.6, 1.2); at('P02-02', 'psx_tin_can_mp_1_rusty', -1.2, 2.2); at('P02-02', 'psx_bandage_mp_1', 1.4, -0.6);
+          /* THE PACK PASS (2026-11-30, mondo: "use those and these to dress the woods"): the melee pack's tools as camp things (decor), the medieval hut pack's
+             tub and sack: the fisher's knife by the catch, a pan by the Meadow's fire, the hatchet at the woodpile, the lean-to's sack */
+          at('P02-01', 'mel_kitchen_knife', 0.8, 0.75, { face: 60 }); at('P02-01', 'mh_tub_water', -0.4, -1.5, { face: 20 });
+          at('P01-01', 'mel_frying_pan', 1.1, 0.9, { face: 140 }); at('P01-01', 'mel_axe', -8.7, -2.6, { face: 35 }); at('P01-01', 'mh_sack', -10.2, 1.4, { face: 60 }); }
           /* SEEN IN THE PROBE, TAKEN OUT: the ocean pack's fish are reef fish (a clownfish, a blue tang) and hover 1.5 m over this shallow pool; no pool life until a river fish exists */
         /* rocks in and along the creek (the Falls' pool down to the bridge), rocks and logs along the trails, more mushrooms under the giants */
         sow('psxg_rock_2', 9, [32, 4], 9, { r0: 2.5 }); sow('psxg_rock_1', 10, [32, 14], 12, { r0: 0.5 }); sow('psxg_rock_3', 10, [32, 26], 12, { r0: 0.5 }); sow('psxg_rock_4', 8, [31, 19], 8);

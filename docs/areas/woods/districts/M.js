@@ -208,6 +208,17 @@ module.exports = {
             inP('psx_painting_1', -w / 2 + 0.36, -1.9, { y: 1.9, face: 90 }); inP('wall_chains', 4.9, 2.4, { face: 270 }); inP('psx_butcher_knife_mp_1', 3.1, 2.05, { y: 0.83, face: 40 }); inP('psx_plate_mp_1', 3.8, 1.9, { y: 0.83 });
             inP('psx_wooden_crate_2', -1.6, 2.75); inP('psx_jerrycan_1', -0.9, 2.95); inP('psx_glass_bottle_1', 3.4, -2.75, { y: 1.86 }); inP('hw_candles', 4.0, -2.75, { y: 1.86 }); inP('psx_ceiling_lamp_1_on', 0, 0, { y: 2.42, noLight: true });
             inP('psx_old_mattress_mp_1', -3.5, 2.5, { face: 90, y: 0.17 }); inP('psx_pillow_mp_1', -4.3, -1.75, { y: 0.78 });
+            /* THE PACK PASS (2026-11-30, mondo: "use those and these to dress the woods"): the medieval hut pack (`mh_*`), the western pack (`west_*`) and the
+               melee pack (`mel_*`, tools as decor). Row frame here: the back wall (row -z) is the room's +x, so a `_lean` tool or a wall piece facing the room
+               wears face 270. Every piece against a wall or on a top, the door's square and the way to the hearth clear. */
+            inP('mel_axe_lean', 0.55, -3.12, { face: 270, y: 0.16 });                                                     // the hatchet against the back wall by the firewood
+            inP('mel_frying_pan', 3.1, -2.75, { face: 200, y: 1.68, floor: true }); inP('west_stew_pot', 3.75, -2.75, { y: 1.68, floor: true });   // on the hearth's mantel
+            inP('west_deer_head', 1.6, -3.22, { face: 270, y: 1.7, h: 1.0, floor: true });                                       // a stag over the firewood
+            inP('mh_kerosene_lantern_lit', 4.25, 1.45, { y: 0.83, noLight: true }); inP('mel_hammer', 2.95, 1.4, { y: 0.83, face: 75 });   // on the table
+            inP('mh_stool', 3.5, 0.7, { face: 15, y: 0.16 });                                                              // pulled up to the table
+            inP('mel_sickle', -0.5, -3.08, { y: 2.11, face: 90, floor: true }); inP('mh_pottery', -2.1, -3.08, { y: 2.11, floor: true });   // the top wall shelf
+            inP('mh_sack', -4.75, 2.85, { face: 30, y: 0.16 }); inP('mh_crate', 4.65, 3.0, { y: 0.16 });                   // the front corners
+            inP('mel_spade_lean', 2.3, 3.78, { face: 270, y: 0.16 }); inP('mel_pitchfork_lean', 2.95, 3.78, { face: 260, y: 0.16 }); inP('mh_barrel', -4.4, 4.1, { y: 0.16 });   // the porch: tools against the front wall, a rain barrel
             tk(8, 10, 5, 7); }
           hdec('P03-05', 'garbage_bag', 3, 2); hdec('P03-05', 'trap_bear_open', 2, -1); hdec('P03-05', 'meshy_burlap_sack', 0, 3); }
         hput('P05-05', 'trap_sarcophagus_box', 0, 0, { face: 90 }); hdec('P05-05', 'skull', 1, 1);
