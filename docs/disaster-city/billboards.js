@@ -126,6 +126,11 @@ function apply(rows, districtOf, opt) { opt = opt || {};
         const Lb = SC.near(L, r.x, r.z, Math.hypot(wx, wz) / 2 + 4);
         /* the building's own marks on the street: its signs and its doorways, in the room's metres */
         const marks = []; SC.expand(A).forEach(e => { const P = e.P; if (P.s !== 'quad' || P.flat || !(SC.isTxt(P) || P.hole)) return; const w = SC.frame(A, P).toWorld([P.hole ? P.hole[0] : 0, 1, 0]); marks.push([w[0], w[2]]); });
+        /* (11-30, THE DOORS OFF THE STEPS: a doorway the door pass opened is the row's own, `doorLx` on its front and `gaps` on its sides, and no part of the
+           dress says so: two adverts hung across a service door moved to a side wall) */
+        if (r.hollow) { const q = (+r.rot || 0) * Math.PI / 180, c = Math.cos(q), s = Math.sin(q), w0 = Math.max(2, +r.w || 8), d0 = Math.max(2, +r.d || 8), at = (lx, lz) => marks.push([r.x + lx * c - lz * s, r.z + lx * s + lz * c]);
+            if (isFinite(+r.doorLx)) at(+r.doorLx, d0 / 2);
+            (r.gaps || []).forEach(g => { const u = +g.u || 0; if (g.side === 'f') at(u, d0 / 2); else if (g.side === 'b') at(u, -d0 / 2); else if (g.side === 'r') at(w0 / 2, u); else at(-w0 / 2, u); }); }
         const faces = [{ ax: true, s: 1, len: wx, half: wz / 2, n: 'S' }, { ax: true, s: -1, len: wx, half: wz / 2, n: 'N' }, { ax: false, s: 1, len: wz, half: wx / 2, n: 'E' }, { ax: false, s: -1, len: wz, half: wx / 2, n: 'W' }]
             .filter(f => { const nx = f.ax ? 0 : f.s, nz = f.ax ? f.s : 0; if (f.len < 9 || inFoot(r.x + nx * (f.half + 5), r.z + nz * (f.half + 5), r.id)) return false;
                 /* rule 1: a front is the tenant's */

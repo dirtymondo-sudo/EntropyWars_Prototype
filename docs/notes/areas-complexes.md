@@ -15582,6 +15582,26 @@ before); bake-mall / bake-hero-tower / bake-map rerun (the city's map picture re
 still lists, all OLDER than the spread and inside districts (plots a level apart, a building's front on the step): P09-04-B2, P09-06-B2/B3,
 P09-07-B2, P10-07-B2 (Entertainment, front 1.75 m off), P08-09-B2 (north 3.5 m up), P03-05-B1-u2. Not looked at in the game yet.
 
+### THE DOORS OFF THE STEPS (2026-11-30, the same thread; the coordinator: "check those seven step-front buildings in the game and fix any that look wrong")
+**What was wrong.** THE OPEN DOORS opens a shut building at its painted door and never read the ground. Entertainment's shops were drawn with a shop
+window on the front and one SERVICE door on the back wall (`b.sdoor(OPP[b.fs], ...)`, the polish pass), so the door pass made the back door THE
+doorway. Where the back wall stands on a step between two plots the only door was 1.75 m under the lane behind it (Magic + Jokes, the Prop Store, the
+Kebab, the Box Office: 35 cm of door top showed over the pavement), 1.75 m in the air over a yard (Masks + Wigs), or inside the Hills' slope on the
+city's north line (P08-04-B2, P09-04-B1). Six more as second doors (`gaps`).
+**Fix, mondo's rule of 11-23 (a door that cannot be walked becomes a window or moves to a walkable side).**
+- `districts/E.js`: the seven shops' service doors moved to a side wall on level ground (the comment THE DOORS OFF THE STEPS on each line); the door
+  pass turns the row to it and furnishes it as before. P09-04-B1's second door stays on the north wall as a window.
+- `bake-disaster-city.js` WINDOWS_AT: five more spots (compact metres): the back doors of P11-04-B1, P11-00-B2, P09-04-B1 in the Hills' slope, P09-02-B2's
+  over a 1.75 m drop, and the florist's (P08-09-B2, `solid` in B.js; the door pass had opened it at a door 3.5 m under its terrace: it is shut again).
+- `billboards.js` rule 1 ("a face that carries the building's doorway takes no advert") now knows a doorway the door pass opened (`doorLx`, `gaps`):
+  two adverts hung across each moved door. Ten advert rows left faces with a doorway, city-wide.
+- NOT done: two doorways on one face (`gaps` side 'f' beside the main one) drew no leaf and no hole in the wall on P09-04-B1 (seen once, not chased).
+**THE TOOL: `node find-step-doors.js`** (5 s): every doorway whose ground outside is more than 0.6 m off the floor inside. Before: 19. After: 7, all
+0.88 m = a walked slope square before a back-lot door (in39, in46, in49, in76, in79, in80, in81: looked at in the height sheet, not in the game).
+Run it after a change to a district's doors or levels.
+**Checked.** find-doors 334 walk-ins (was 339: the five windows), 1 drawn closed as before; find-softlocks traps 0, crevices 0; find-bumps the same 2.
+Pictures: project files `buried-building/doors_*.jpg` (the last change, P09-04-B1's second door to a window, was not pictured again).
+
 ### THE HILLS REJOINED (2026-11-28, thread "Rework the Hills with a scenic sign view")
 mondo 11-28: "you didnt catch or fix how disaster city in the hills is split apart now? I think that whole area needs a pass, ideally the disaster city
 letters can be placed in a way where there's at least one area where you can see the whole sign for a scenic view. So maybe the hills need to climb higher
