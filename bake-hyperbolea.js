@@ -8,7 +8,8 @@
    Flood never reached": no advanced civilization (that is AGARTHA, never linked to this), lawlessness, monsters, heroes and sorcerers. 20 plots.
    THE ROOM IS ITS HEIGHT PLAN: docs/plans/world-polish/plans/hyperbolea.js (60 x 48 squares of 3.5 m, levels 1 to 16, 1 level = 1.75 m), built
    and checked by the plan tool itself (draw-plan.js `build` + `check`: a FAIL stops the bake). `site_prebuilt_hollow_earth_ug_hyperbolea`,
-   under layer, world plots -5..-1 x 14..17, straight south of Hollow Earth's Nesting Ground.
+   (MOVED 2026-11-30, mondo: on the SURFACE under a real sky, world plots -27..-23 x 8..11, straight south of Came A Lot's Forest; the walls are a
+   natural ridge, THE NATURAL EDGE below. Was: under layer, -5..-1 x 14..17, south of Hollow Earth's Nesting Ground. The id keeps its old name.)
 
    WHAT THE TOOL LAYS (shared by the five districts):
    - THE GROUND: every open square of the plan is flat at its own level (terrain.slope.cells, four corners a square); two squares a level or
@@ -21,8 +22,8 @@
    - THE STAIRS: each `stairs` pair of the plan is one cut stone flight on its LOW square (two levels in one square, 45 degrees).
    - THE FOUND WAYS: each `found` row is a `climb` (vine, rope, chain, handholds, a ladder) on the low side of its ledge.
    - THE CITY WALL (`f`): the ground under it stays at the wall's foot; the wall is mud brick drawn in code with an unseen wall inside it.
-   - THE WAYS IN: two rows of DOOR_HQ.links, written by this tool between HYPERBOLEA-LINKS-BEGIN / END: `hollow_hyperbolea` (Hollow Earth's
-     Nesting Ground <-> the Bone Gate, a trail you walk) and `colosseum_pit` (a hidden draught: the Colosseum's beast cages <-> the Pit's cages).
+   - THE WAYS IN: the Old Oak's trail (the room's `doors` row `ow_h_m25_8`, a walked seam with Came A Lot's Forest, its twin = bake-camelot.js OUT) and
+     `colosseum_pit` (DOOR_HQ.links, between HYPERBOLEA-LINKS-BEGIN / END: a hidden draught, the Colosseum's beast cages <-> the Pit's cages).
    A DISTRICT FILE (docs/areas/hyperbolea/districts/<S G J C R>.js, one thread a file; R = the Skull Crag: K is The Cavern's letter in this zone's map) exports `build(ctx)`. Squares are the PLAN's (x east,
    y south). ctx: C, LV, r2, rnd, gx gz (a square's north-west corner, metres) mx mz (its middle), lv(x, y) h(x, y) tile(x, y) open(x, y)
    free(x, y) take(x, y) onWay(x, y) district(x, y); P(key, x, y, o) a blocker on a square's middle; dec(key, x, y, o) decor off the middle;

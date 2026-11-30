@@ -16,8 +16,8 @@ module.exports = {
     title: 'HYPERBOLEA: the land the Flood never reached, every square (levels 1 to 16, 1 level = 1.75 m)',
     build: { frame: 'room', file: 'docs/areas/hyperbolea/districts/<S G J C K>.js' },
     mass: 'the cavern\'s rock (jungle trees in the Mushroom Jungle)', massHeight: 6,
-    grid: { w: 60, h: 48, n: 12 },             // 5 x 4 plots; plot 0,0 = world plot -5,14 (under layer), straight south of Hollow Earth's Nesting Ground
-    start: [30, 2],                            // the Bone Gate: the walk in from Hollow Earth
+    grid: { w: 60, h: 48, n: 12 },             // 5 x 4 plots; plot 0,0 = world plot -27,8 (surface since 11-30), straight south of Came A Lot's Forest
+    start: [30, 2],                            // the Bone Gate: the walk in from Came A Lot's Forest
     numbers: { leg: 8, why: 'section A as it stands' },
     districts: {
         S: { name: 'The Red Steppe', color: '#e8b04a' }, G: { name: 'The Fallen Giant', color: '#e9e2c8' }, J: { name: 'The Mushroom Jungle', color: '#7fd8a0' },
@@ -107,9 +107,9 @@ module.exports = {
         ['thin', [[7, 5, 8], [4, 5, 8]], { to: 'the watering hole, where the herd drinks' }],
         ['thin', [[42, 19, 5], [42, 22, 5]], { to: 'the giant\'s hip: a bone pit (a dead end with something in it)' }],
         ['thin', [[44, 31, 6], [44, 27, 6]], { to: 'the hanging cages under the crag' }],
-        ['label', 30.6, 1, 'from Hollow Earth, the Nesting Ground', 'door'],
+        ['label', 30.6, 1, 'from Came A Lot\'s Forest, over the pass', 'door'],
     ],
-    doors: [[30, 0, 'N', 'Hollow Earth, the Nesting Ground', 12], [30, 45, 'S', 'the Colosseum (hidden: the beast shaft)', 1]],
+    doors: [[30, 0, 'N', 'Came A Lot\'s Forest, the Old Oak (on the surface since 11-30)', 12], [30, 45, 'S', 'the Colosseum (hidden: the beast shaft)', 1]],
     bridges: [[[17, 29], [20, 29]]],
     /* the crag's CUT STAIRS and the bone steps (real stair pieces, two wide, walked both ways) */
     stairs: [[[35, 6], [36, 6]], [[35, 7], [36, 7]],                 // the overlook down to the battlefield

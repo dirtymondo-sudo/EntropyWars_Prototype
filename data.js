@@ -23996,17 +23996,17 @@ const EW_RACE_BIOMES = {
     'tarotdactyl': ['inner_earth', 'ancient'],   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — no home given (asked mondo): the Dinosaur's lands as a stand-in
     'venus': ['tropical', 'divine'],   // 2026-11-30 VENUS + THE EMPEROR — no home given yet (the board: "Aphrodite or Venus may be added later"); the sea and the gods' places are a stand-in
     'emperor': ['ancient', 'stadium'],   // 2026-11-30 VENUS + THE EMPEROR — no home given yet; the Gladiator's places are a stand-in
-    'rider': ['inner_earth', 'forest'],   // 2026-11-30 HYPERBOLEA'S BEASTS: Hyperbolea (the Hollow Earth's sword-and-sorcery land); a stand-in until the district stands
-    'mammoth': ['inner_earth', 'polar'],   // 2026-11-30 HYPERBOLEA'S BEASTS
-    'beast tamer': ['inner_earth', 'tropical'],   // 2026-11-30 HYPERBOLEA'S BEASTS
-    'barbarian': ['inner_earth', 'ancient'],   // 2026-11-30 THE BARBARIAN + THE AMAZON — Hyperbolea (Hollow Earth, the land the Flood never reached)
-    'amazon': ['inner_earth', 'ancient'],   // 2026-11-30 THE BARBARIAN + THE AMAZON — Hyperbolea
+    'rider': ['ancient', 'forest'],   // 2026-11-30 HYPERBOLEA'S BEASTS: Hyperbolea (the sword-and-sorcery land; on the surface south of Came A Lot since 11-30, so no longer inner_earth)
+    'mammoth': ['ancient', 'polar'],   // 2026-11-30 HYPERBOLEA'S BEASTS (Hyperbolea on the surface since 11-30)
+    'beast tamer': ['ancient', 'tropical'],   // 2026-11-30 HYPERBOLEA'S BEASTS (Hyperbolea on the surface since 11-30)
+    'barbarian': ['ancient'],   // 2026-11-30 THE BARBARIAN + THE AMAZON — Hyperbolea (the land the Flood never reached; on the surface south of Came A Lot since 11-30)
+    'amazon': ['ancient'],   // 2026-11-30 THE BARBARIAN + THE AMAZON — Hyperbolea (on the surface since 11-30)
     'witch': ['forest', 'gothic'],   // 2026-11-30 THE WIZARD SPLIT: the Fairy Forest (mondo 11-30)
-    'sorcerer': ['inner_earth', 'ancient'],   // 2026-11-30 THE WIZARD SPLIT: Hyperbolea, inside Hollow Earth (mondo 11-30)
+    'sorcerer': ['ancient'],   // 2026-11-30 THE WIZARD SPLIT: Hyperbolea (mondo 11-30; on the surface south of Came A Lot since the same day)
     'sophia': ['divine', 'astral'],   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change) — a stand-in, no home given yet (asked mondo)
     'archon': ['astral', 'space'],   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change) — a stand-in, no home given yet (asked mondo)
     'ouroboros': ['ancient'],   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change) — no home given yet (asked mondo): a stand-in
-    'hydra': ['inner_earth', 'ancient'],   // 2026-11-30 THE HYDRA (mondo picked the Pit Hydra; the kit is a first pass, his to change) — Hyperbolea (Hollow Earth's land the Flood never reached): the Pit's beast cages
+    'hydra': ['ancient'],   // 2026-11-30 THE HYDRA (mondo picked the Pit Hydra; the kit is a first pass, his to change) — Hyperbolea's Pit (the land the Flood never reached, on the surface south of Came A Lot since 11-30)
     'weatherman': ['urban'],   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR — Disaster City (Hero Plaza's news office)
     'leprechaun': ['forest'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC — the green, a first pass
     'medic': ['urban'],   // 2026-11-27 THE LEPRECHAUN + THE MEDIC — the hospital, a first pass
@@ -27180,7 +27180,7 @@ const SPELL_FAMILIES = {
         glyph: '🦖',
         color: '#c8642a',
         kind: 'signature',
-        desc: 'A tribesman of the hollow world on a feathered raptor: the beast leaps, sweeps and screams, and when it falls its rider gets up on foot with a cord of stones and a grudge.',
+        desc: 'A tribesman of Hyperbolea on a feathered raptor: the beast leaps, sweeps and screams, and when it falls its rider gets up on foot with a cord of stones and a grudge.',
         unique: 'rider',
         identity: { who: ['Rider', 'Raptor Rider', 'Outrider'], adj: ['Feathered', 'Savage', 'Galloping'], look: ['a feathered raptor', 'war paint', 'a bone necklace'], vibe: ['rides it down', 'avenges the mount'] }
     },
@@ -32500,7 +32500,7 @@ const DOOR_TEXT = {
     POINT_OF_ENTRY: {
         'homosapien': 'Downtown', 'pirate': 'The Flying Dutchman', 'swordfighter': 'Came A Lot', 'knight': 'Came A Lot',
         'shaman': 'Mount Shasta', 'mad scientist': 'D.U.M.B.', 'cowboy': 'Area 51', 'men in black': 'Area 51', 'spy': 'Area 51',
-        'telepath': 'D.U.M.B.', 'marksman': 'The Lodge', 'priest': 'Vatican City', 'wizard': 'Stonehenge', 'witch': 'Fairy Forest', 'sorcerer': 'Hollow Earth',
+        'telepath': 'D.U.M.B.', 'marksman': 'The Lodge', 'priest': 'Vatican City', 'wizard': 'Stonehenge', 'witch': 'Fairy Forest', 'sorcerer': 'Hyperbolea',
         'gangster': 'Cyberpunk City', 'door agent': 'D.U.M.B.',
         'police officer': 'Downtown', 'jellyfish': 'The Bermuda Triangle', 'cult leader': 'Bohemian Grove',   // 2026-09-21
         'popstar': 'Football Stadium',   // 2026-09-22 — the Bowl is the tour's first date
@@ -114474,7 +114474,7 @@ var CALM_TERRAIN = {   // var: the renderer and the survey worker read it, possi
         dmt_weave:   ['dmt_weave.png', 'holo', 'Flower of life · alive'],
         dmt_ribbon:  ['dmt_ribbon.png', 'holo', 'Ribbons · alive'],
         dmt_glyph:   ['dmt_glyph.png', 'holo', 'The script nobody reads · alive'],
-        calm_redgrass:   ['calm_redgrass_1.png', 'grass_2', 'Red steppe grass'],   // HYPERBOLEA (2026-11-30): the Red Steppe's grass, rust red under the Inner Sun (bake-calm-terrain.py bake_redgrass)
+        calm_redgrass:   ['calm_redgrass_1.png', 'grass_2', 'Red steppe grass'],   // HYPERBOLEA (2026-11-30): the Red Steppe's grass, rust red (under the open sky since the move to the surface) (bake-calm-terrain.py bake_redgrass)
         calm_marsdust:   ['calm_marsdust_1.png', 'moon_2', 'Mars floor dust'],   // Mars's floor: his moon_2 wore the room's tan there
         calm_moonviolet: ['calm_moonviolet_1.png', 'moon_3', 'Violet moon dust'],   // the Singularity's floor: his moon_3 wore the room's violet there
         calm_marblemint: ['calm_marblemint_1.png', 'marble_light', 'Mint marble'],   // Agartha's floor: his marble_light wore the crystal city's mint there
