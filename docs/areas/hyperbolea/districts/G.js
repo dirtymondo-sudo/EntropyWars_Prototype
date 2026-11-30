@@ -37,7 +37,7 @@ module.exports = {
         const SX = 49, SY = 2, G2 = g(SX, SY);
         ctx.solid(SX, SY, SX, SY, 2.2);                                                                                       // its square: the offerings, two braziers
         ctx.look('sealed', SX + 0.5, SY, 0, a => {
-            a.box(0, 0, -0.5, 7.0, 7.2, 1.0, TX.dark, 0x4c443e, { uv: [1.75, 1.75] });                                      // the dressed face of the rock
+            a.box(0, 0, -0.5, 5.2, 6.1, 1.0, TX.dark, 0x4c443e, { uv: [1.75, 1.75] });                                      // the dressed face of the rock (no higher than the rock)
             for (const s of [-1, 1]) a.box(s * 1.62, 0, 0.12, 0.5, 4.9, 0.5, TX.bone, BONE, { uv: [1.2, 1.2] });             // the jambs
             a.box(0, 4.9, 0.12, 4.0, 0.7, 0.62, TX.bone, BONE, { uv: [1.2, 1.2] }); a.box(0, 5.6, 0.05, 3.2, 0.35, 0.45, TX.bone, 0xd0c8b0);   // the lintel
             a.box(0, 0, 0.06, 2.74, 4.9, 0.3, TX.crag, 0x5e564c, { uv: [1.4, 1.4] });                                         // the slab
@@ -48,7 +48,7 @@ module.exports = {
             for (const [xx, yy, hh] of [[-0.9, 0.3, 1.2], [-0.75, 0.45, 0.9], [0.95, 0.2, 1.4], [0.8, 0.5, 0.7]]) a.box(xx, yy, 0.22, 0.04, hh, 0.02, null, 0x221c18);   // scratches low on the slab
         }, G2);   // (its foot named: on the square's edge the ground under it would be read off the rock behind)
         for (const fx of [SX + 0.05, SX + 0.5, SX + 0.95]) ctx.at('skull', fx, SY + 0.1, { y: r2(G2 + 5.42), face: 180, noBlock: true });
-        ctx.at('brazier', SX + 0.06, SY + 0.6, { noBlock: true, floor: true }); ctx.at('brazier', SX + 0.94, SY + 0.6, { noBlock: true, floor: true });   // (`floor`: on the ground, not on the unseen wall's top)
+        ctx.at('brazier', SX + 0.17, SY + 0.6, { noBlock: true, floor: true }); ctx.at('brazier', SX + 0.83, SY + 0.6, { noBlock: true, floor: true });   // (`floor`: on the ground, not on the unseen wall's top)
         ctx.at('cnd_clump_4', SX + 0.33, SY + 0.35, { noLight: true, noBlock: true, floor: true }); ctx.at('cnd_clump_5', SX + 0.69, SY + 0.33, { noLight: true, noBlock: true, floor: true });
         ctx.at('mh_pottery', SX + 0.5, SY + 0.4, { noBlock: true, face: 0, floor: true }); ctx.at('skull_pile', SX + 0.5, SY + 0.75, { noBlock: true, face: 200, floor: true }); ctx.at('cattle_skull', SX + 0.25, SY + 0.8, { noBlock: true, face: 160, floor: true });
         /* ── the Skull Temple's yard: skulls on poles either side of the maw, dead trees in its corners ── */
