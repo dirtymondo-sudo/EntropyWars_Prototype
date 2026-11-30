@@ -16087,3 +16087,43 @@ stood there was taken out (the Meshy F-22 on the runway, the black helicopter on
   frame stays), the second rug (`rug_round`; `psx_carpet_mp_1` stays), the big caged `psx_ceiling_lamp_1_on` and the `cauldron` by the hearth
   (the mantel has the pan and the stew pot). The Grove camp house's red `item_drinking_cup`s are `west_glass` and the vase-sized `hw_candles`
   on the feast table are pairs of `mh_candle_l` + `mh_candle_m`. Nothing else in the three rooms moved (row-by-row diff of the bake).
+
+## THE HAUNTED HOUSE, ONE BUILDING (2026-11-30, mondo: "completely redo the Haunted house from an architectural point of view, like the buildings in disaster city")
+
+mondo 11-30: "there is no need for there to be loading screens in between the rooms, i cant even access the stairs because they are up against
+the wall ... and its raining inside for some reason." The five old rooms (`site_prebuilt_haunted_hall`, `_upstairs`, `_nursery`, `_attic`,
+`_cellar`) are GONE (data.js `DOOR_HQ.retired` sends them to the Estate's house room). The house is one walk-in building standing in
+`site_prebuilt_skinwalker_ow_house`, on the same nine by seven squares as the old solid block (home squares 14..22 x 50..56, front south).
+
+- **Where it is written:** `docs/areas/estate/house.js` (repo tooling, read by `districts/H.js`: `HK.outside` is the look, `HK.inside()` the
+  floors, walls, stairs, props and residents). After an edit: `node bake-estate.js`, `node bake-route.js R7`, `node --check data.js`.
+  Its frame: `u` 0..8 west to east, `v` 0..6 north to south, one unit a 3.5 m square; in the room x = -14 + 3.5 u, z = 7 + 3.5 v.
+- **The levels (absolute, `absY` rows):** cellar 3.5, ground floor 7, first floor 10.5, attic 14, roof 17.5. The Estate's ground at the house is 7.
+- **The plan.** CELLAR under the west wing (u 0..2, all of v) with a foot at (2, 0): boiler, well, coal chute, racks, coffin, the medieval
+  pack's barrels, crates, sacks and lantern (kept), the vampires, the door down to the mystery dungeon and the well's way. GROUND: the hall
+  (u 2..6, v 3..6, two storeys high) behind the front door, THE GRAND STAIR in the hall's middle going north and up to the landing, the cellar
+  stair behind the door marked THE CELLAR at the stair's west side, a back lobby with a back door, the kitchen and the dining room over the
+  cellar, the library and the parlour in the east wing. FIRST: the landing, two galleries with balustrades over the hall, bedrooms 1 and 2
+  and THE NURSERY 237 on the west, the attic stair, bedrooms 3 and 4 on the east (bedroom 2's wardrobe is the way to Came A Lot). ATTIC: one
+  room under the mansard (the trunk, one bulb, the screen to the Attic Nightmare).
+- **How a house with floors over floors is made on a field of one height a point** (the pattern for any other house):
+  1. THE PAD (`ctx.PADS`, bake-estate.js): the house's squares are levelled a little LOW (6.88) and flat `plateau` rows (`absY`, h 7, edge
+     0.05, laid 0.9 m past the outer walls and over each other) make the floor exactly 7: the room's noise never shows inside.
+  2. THE PIT: a pad's `pits` squares are the cellar (3.5); `cells` give a square four corner heights (the cellar stair's run). A bank
+     of one lattice cell (0.875 m) always falls INTO the lower square: every pit edge is hidden by a drawn mass 0.95 m thick with ghost walls.
+  3. FLOORS OVER ROOMS are `bridge` rows (`plain, rails:false, mouths:false, thick 0.22, key, tint`); a stair is a `ramp` row on the GROUND
+     (never over a room) or, between two decks, a ramp whose foot stands on a deck. A stair is never set against a wall: its foot and its
+     head each have a clear square.
+  4. THE SHELL is a hollow `texbuilding` (`skin:false, bareIn:true, y:7, storeys:3`): ghost outer walls, the swinging front door, the back
+     doorway (`gaps`), the inner swinging doors (`inner` rows with `y` = their sill over the foot). Everything seen is ONE `arch` row.
+  5. PROPS on an upper floor carry an absolute `y`; wall pieces `mount`, ceiling pieces `ceil`. Only chosen pieces keep a light (`noLight`
+     on the rest; a room draws ten real lights).
+- **Engine changes this needed (any room may use them):** an `arch` row with `cast: true` throws the sun's shadow (three-renderer.js; without
+  it the trees' shadows lay on the floors inside); a `bridge` row takes a `tint`; `hqLinkDoors` copies a link end's `onDeck`; `hotelInstall`'s
+  free entry takes `entry.y`; a room row's `counters` are written by bake-estate.js (`ctx.COUNTERS`), and a line list by `ctx.XLINES`.
+- **What moved, nothing dropped:** the six tapes (`HQ_TAPE_SHEET` + `findSpots` pins `tape … tape6`), THE TAG on the fifth cot, the nurse and
+  her lines, the haunted doll, the ghosts, the ghoul, the vampires, the Door Gun lesson `ledge` (hall), the ways to the Attic Nightmare (attic),
+  Came A Lot (bedroom 2), the well's cellar, the North Pole hearth (the parlour, the chimney's south face), the mystery dungeon's entry (cellar). The rain is off
+  (`HQ_ATMOS_SITES.prebuilt_haunted`). The old `_MF_AREA_DELTA_BUILDERS.site_prebuilt_haunted_*` rows are left (no room reads them).
+- **Checked:** the walker reaches every floor from the room's spawn (headless reach), `find-softlocks.js` 0 / 0 / 0 / 0.
+- Proof: `/mnt/project-files/haunted-house-rebuild/`.
