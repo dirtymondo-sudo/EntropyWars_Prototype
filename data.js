@@ -3633,11 +3633,23 @@ const RACE_PROFILES = {
         label: 'Chess Piece',
         types: ['anomaly']
     },
-    'wizard': {
+    'wizard': {   // 2026-11-30 THE WIZARD SPLIT (mondo's Hyperbolea plan): the Wizard LEARNS his magic; the Witch is her own race now ('witch')
         label: 'Wizard',
         labelMale: 'Wizard',
+        labelFemale: 'Wizard',
+        types: ['human', 'unholy']
+    },
+    'witch': {   // 2026-11-30 THE WIZARD SPLIT: magic BOUGHT from a demon (the board: "Witch makes pact with demons"). The old wizard female is her; the Warlock is her man
+        label: 'Witch',
+        labelMale: 'Warlock',
         labelFemale: 'Witch',
         types: ['human', 'unholy']
+    },
+    'sorcerer': {   // 2026-11-30 THE WIZARD SPLIT: magic BORN in the blood. Hyperbolea's villains (mondo 11-30)
+        label: 'Sorcerer',
+        labelMale: 'Sorcerer',
+        labelFemale: 'Sorceress',
+        types: ['human', 'anomaly']
     },
     'fortune teller': {
         label: 'Fortune Teller',
@@ -4121,6 +4133,22 @@ const PASSIVE_DEFS = {
         oppAttackChance: 1.0, oppAttackMult: 1.5,
         desc: 'Nobody walks away from her: an enemy that steps out of the squares beside her always takes a spear thrust in the back, at x1.5 damage.',
     },
+    /* 2026-11-30 THE WIZARD SPLIT (battle.js THE WIZARD SPLIT): the three rules that make the three mages play apart. Plain numbers on the unit
+       (_wzBook, _wtDebt, _scBlood) ride the state sync. */
+    wzSpellbook: {
+        id: 'wzSpellbook', icon: '📖', name: 'The Spellbook',
+        desc: 'He learned it. Every different spell he casts in a fight writes a page (up to 5). Each page makes all his spells cost 6% less MP.',
+    },
+    wtDebt: {
+        id: 'wtDebt', icon: '📜', name: 'The Debt',
+        spellCostMult: 0.25,
+        desc: 'She bought it. Her spells cost a quarter of their MP, but every cast adds a Debt mark (up to 5). At the end of each round her patron takes 5% of her max HP for every mark; it never takes the last 1 HP. A kill pays the whole debt off.',
+    },
+    scBlood: {
+        id: 'scBlood', icon: '🩸', name: 'The Blood',
+        immuneStatus: ['silence'],
+        desc: 'He was born with it. His Blood rises by 1 at the end of every round (up to 5) and his spells deal 8% more for every point. When it fills it bursts: every unit beside him takes magic damage and it starts again. A Hexed sorcerer\'s Blood does not rise. He says no words, so he cannot be Silenced.',
+    },
     lgRosettes: {   // 2026-11-27 THE NEW RACES 5: battle.js THE NEW RACES 5 (_lgRoundEnd, _lgAmbushCrit)
         id: 'lgRosettes', icon: '🐆', name: 'Rosettes',
         desc: 'A round in which she lands no hit, she fades into the grass at its end: Invisible. The first hit she lands from hiding is a sure critical hit.',
@@ -4290,6 +4318,9 @@ const RACE_PASSIVES = {
     'emperor':       ['emAve'],   // 2026-11-30 VENUS + THE EMPEROR
     'barbarian':     ['bbUntamed', 'bbFury'],   // 2026-11-30 THE BARBARIAN + THE AMAZON
     'amazon':        ['amHoldGround'],   // 2026-11-30 THE BARBARIAN + THE AMAZON
+    'wizard':        ['wzSpellbook'],   // 2026-11-30 THE WIZARD SPLIT
+    'witch':         ['wtDebt'],   // 2026-11-30 THE WIZARD SPLIT
+    'sorcerer':      ['scBlood'],   // 2026-11-30 THE WIZARD SPLIT
     'leopard girl':  ['lgRosettes'],   // 2026-11-27 THE NEW RACES 5
     'draconian':     ['dcDominion'],   // 2026-11-27 THE NEW RACES 5
     'flower girl':   ['fgPollinate'],   // 2026-11-27 THE NEW RACES 5
@@ -4376,7 +4407,7 @@ const RACE_MERGED = { 'nun': { race: 'priest', gender: 'female' } };
 /* 👁🌑 THE REALM WINDOW: races that SEE a Shadow Realm pair on their own turns (they cannot touch it). A projecting
    spirit both sees and touches (battle.js unitSeesRealm / unitCrossesRealm). */
 const REALM_SIGHT_RACES = ['ghost', 'shadow entity'];
-const AVAILABLE_RACES = ['cherub', 'seraph', 'pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'janus', 'actor', 'octopus girl', 'saturn', 'interface', 'artist', 'tarotdactyl', 'sophia', 'archon', 'ouroboros', 'venus', 'emperor', 'barbarian', 'amazon'];
+const AVAILABLE_RACES = ['cherub', 'seraph', 'pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'janus', 'actor', 'octopus girl', 'saturn', 'interface', 'artist', 'tarotdactyl', 'sophia', 'archon', 'ouroboros', 'venus', 'emperor', 'witch', 'sorcerer', 'barbarian', 'amazon'];
 /* THE COMING RACES (2026-11-19, mondo: "wire them in the game at least in the relation web, give them sprite ai portraits ... my associate
    [does] their spell and combat plan on another account"): races whose model, sprite and name are in (sprites.js RACE_MODELS_3D,
    RACE_PROFILES) but whose kit is not. They are NOT playable: the Relationship Web lists them (docs/plans/story-web/build/fresh.js).
@@ -4580,6 +4611,8 @@ const RACE_CLASS = {
     'emperor': 'support',   // 2026-11-30 VENUS + THE EMPEROR: he gives the verdict; the others do the fighting
     'barbarian': 'bruiser',   // 2026-11-30 THE BARBARIAN + THE AMAZON
     'amazon': 'tank',   // 2026-11-30 THE BARBARIAN + THE AMAZON: the shield and the held ground
+    'witch': 'caster',   // 2026-11-30 THE WIZARD SPLIT
+    'sorcerer': 'caster',   // 2026-11-30 THE WIZARD SPLIT
     'sophia': 'caster',   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
     'archon': 'specialist',   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): a grappler and a jailer (controllers)
     'ouroboros': 'bruiser',   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change)
@@ -4695,6 +4728,7 @@ const RACE_TERRAIN_PREFERENCE = {
     'emperor': 'urban',   // 2026-11-30 VENUS + THE EMPEROR
     'barbarian': 'plains',   // 2026-11-30 THE BARBARIAN + THE AMAZON: the Red Steppe
     'amazon': 'plains',   // 2026-11-30 THE BARBARIAN + THE AMAZON: the Red Steppe
+    'witch': 'tree',   // 2026-11-30 THE WIZARD SPLIT: the Fairy Forest's
     'sophia': 'grass',   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): a stand-in, no home given yet (asked mondo)
     'archon': 'wasteland',   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change): a stand-in, no home given yet (asked mondo)
     'ouroboros': 'wasteland',   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change) (a stand-in: no home given)
@@ -5144,6 +5178,8 @@ const RACE_BASE_STATS = {
     'emperor':            { hp: 1250, mp: 210, atk:  45, def: 105, mdef: 125, int: 155, vision: 4, crt: 12, spd:  70 },   // 2026-11-30 VENUS + THE EMPEROR — first pass on the support median: a big slow body that never swings
     'barbarian':          { hp: 1260, mp:   0, atk: 120, def:  95, mdef:  70, int:  20, vision: 3, crt: 22, spd: 110 },   // 2026-11-30 THE BARBARIAN + THE AMAZON — first pass on the Gladiator's line: more HP and ATK, less DEF, NO MP (his blows wait on cooldowns)
     'amazon':             { hp: 1080, mp: 120, atk:  98, def: 135, mdef:  95, int:  50, vision: 4, crt: 15, spd: 120 },   // 2026-11-30 THE BARBARIAN + THE AMAZON — first pass: a shield wall that hits back
+    'witch':              { hp: 560, mp: 200, atk:   5, def:  45, mdef: 185, int: 180, vision: 4, crt: 16, spd: 92 },   // 2026-11-30 THE WIZARD SPLIT, first pass: the old wizard's line; cheap spells (the Debt), a touch more HP to pay it with
+    'sorcerer':           { hp: 620, mp: 230, atk:  10, def:  55, mdef: 170, int: 195, vision: 4, crt: 14, spd: 80 },   // 2026-11-30 THE WIZARD SPLIT, first pass: the old wizard's line; harder hitting, slower, sturdier (the Blood builds while he stands)
     'sophia':             { hp:  980, mp: 240, atk:  40, def:  80, mdef: 140, int: 150, vision: 4, crt: 15, spd: 105 },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change) — SOPHIA RADIANT (the healer); the Fallen's row is RACE_GENDER_STATS
     'archon':             { hp: 1300, mp: 120, atk: 138, def: 130, mdef:  85, int:  60, vision: 3, crt: 15, spd:  90 },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change) — the WARDEN (physical grappler); the Jailer's row is RACE_GENDER_STATS
     'ouroboros':          { hp: 1250, mp: 150, atk: 135, def: 105, mdef:  95, int:  80, vision: 3, crt: 15, spd: 110 },   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change) — first pass on the bruiser median: it pays HP for its spells and gets it back (THE CYCLE)
@@ -5385,6 +5421,8 @@ const RACE_PHYSIQUE = {
     'emperor':             { h: 1.72, w: 120 },   // 2026-11-30 VENUS + THE EMPEROR: the plump Caesar
     'barbarian':           { h: 1.90, w: 110 },   // 2026-11-30 THE BARBARIAN + THE AMAZON
     'amazon':              { h: 1.78, w: 64 },   // 2026-11-30 THE BARBARIAN + THE AMAZON
+    'witch':               { h: 1.68, w: 58 },   // 2026-11-30 THE WIZARD SPLIT
+    'sorcerer':            { h: 1.82, w: 78 },   // 2026-11-30 THE WIZARD SPLIT
     'sophia':              { h: 1.75, w: 58 },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
     'archon':              { h: 2.40, w: 160 },   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change)
     'ouroboros':           { h: 3.20, w: 400 },   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change): the ring stood on edge, about 2.6 m across, a little off the floor
@@ -10260,17 +10298,41 @@ const RACE_ABILITIES = {
           type: 'debuff', cost: 25, range: 4, apCost: 1, cooldownRounds: 3,
           kind: 'debuff', stealSpell: true,
           desc: 'Reach into an enemy\'s mind and rip out a spell. Steal one of the target\'s spells — they lose it, you learn it for the rest of the match. Cooldown: 3 rounds.' },
+        /* THE LAST PAGE (2026-11-30 THE WIZARD SPLIT): the Wizard's capstone now. It reads his Spellbook: +15% for every page (battle.js _wzLastPageMult). */
+        { id: 'wzLastPage', name: 'The Last Page', tier: 4, families: ['highwizardry'], cost: 100, apCost: 1, cooldownRounds: 3,
+          spellType: 'human', vfxElement: 'arcane', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 150, range: 5,
+          wzPageMult: 0.15,
+          desc: 'Everything he studied, all at once. Deals HEAVY magic damage to a Single Enemy within 5, plus 15% for every page in his Spellbook (up to +75%). Cooldown: 3 rounds.' }
+    ],
+    'witch': [
+        /* THE WITCH + THE WARLOCK (2026-11-30 THE WIZARD SPLIT, mondo's Hyperbolea plan, "The magic split"): magic bought from a demon. Polymorph and
+           Hocus Pocus came from the wizard's list unchanged; Hex of Agony is borrowed (the share list below) so she sets up her own
+           Hocus Pocus. Familiar + Cauldron are new, on rules the game has (summonUnit, a poisoned aoe). THE DEBT is her passive. */
         /* (Mana Shield deleted 2026-08-12 — Hocus Pocus took its tree slot.) */
-        { id: 'racePolymorph', tier: 3, statusEffects: [{ id: 'silence', duration: 1 }], spellType: 'unholy', vfxElement: 'arcane', name: 'Polymorph',
+        { id: 'racePolymorph', tier: 3, families: ['witchcraft'], statusEffects: [{ id: 'silence', duration: 1 }], spellType: 'unholy', vfxElement: 'arcane', name: 'Polymorph',
           type: 'debuff', cost: 55, range: 4, apCost: 1,
           kind: 'debuff', cooldownRounds: 3,
           statStageBoost: { atk: -1 },
           desc: 'Something small and harmless. Ribbit. The target is Silenced for 1 round and its ATK drops by 1 stage.' },
-        /* Wizard capstone since the 2026-08-12 capstone pass (was Polymorph). */
+        /* The Witch's capstone since the wizard split (2026-11-30); the Wizard's since the 2026-08-12 capstone pass. */
         { id: 'raceHocusPocus', spellType: 'unholy', vfxElement: 'arcane', name: 'Hocus Pocus',
           type: 'damage', tier: 4, bonusVsStatus: { status: 'hexed', mult: 1.5 }, families: ['witchcraft'], cost: 100, dmg: 180, range: 4,
           kind: 'damage', damageType: 'magic',
-          desc: 'The old words, spoken like they mean it. Deals HEAVY magic damage to a Single Enemy. Deals bonus damage to Hexed targets.' }
+          desc: 'The old words, spoken like they mean it. Deals HEAVY magic damage to a Single Enemy. Deals bonus damage to Hexed targets.' },
+        { id: 'wtFamiliar', name: 'Familiar', tier: 1, families: ['thepact'], cost: 25, apCost: 1, spellType: 'unholy',
+          element: 'shadow', type: 'utility', kind: 'summonUnit', range: 1, maxActivePerCaster: 1,
+          summonDef: { key: 'crow', name: 'Familiar', move: 5, dmg: 35, hits: 2, hitStatus: { id: 'hexed', duration: 2 } },
+          desc: 'Her crow, on loan from the same patron. At the end of every round it flies 5 tiles at the nearest enemy, pecks for 35 and Hexes it for 2 rounds. Two hits to bring it down.' },
+        { id: 'wtCauldron', name: 'Cauldron', tier: 2, families: ['thepact'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'unholy',
+          element: 'poison', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 70, range: 4, aoeRadius: 1,
+          statusEffects: [{ id: 'poison', duration: 2 }],
+          leaveTerrain: 'poison', leaveTerrainRadius: 1,
+          desc: 'Double, double. The pot boils over a 3x3 within 4: WEAK magic damage to All Enemies inside, Poisoned for 2 rounds, and the ground stays poisoned. Cooldown: 2 rounds.' }
+    ],
+    'sorcerer': [
+        /* THE SORCERER + THE SORCERESS (2026-11-30 THE WIZARD SPLIT): magic born in the blood, no tricks in it. His spells are borrowed from the
+           element families (the share list below: Absolute Zero from the old wizard, the lightning, fire and ice rows); THE BLOOD is
+           his passive. */
     ],
     'fortune teller': [
         { id: 'raceTarotDraw', tier: 2, families: ['fortunetelling'], spellType: 'anomaly', vfxElement: 'arcane', name: 'Tarot Draw',
@@ -14716,7 +14778,8 @@ for (const sp of FAMILY_PASSIVES) {
    same wiring the EWSpellMods layer uses for exported movepool edits. */
 for (const [race, ids] of [
     /* SPELL LIBRARY (2026-09-27, the user's family export): tree rungs that left the race's families were swapped for rows of its families; the race borrows each by id */
-    ['wizard',         ['raceAbsoluteZero']],
+    ['sorcerer',       ['raceAbsoluteZero', 'raceIceSpear', 'raceStaticShock', 'raceCombust', 'raceChainLightning', 'raceInferno']],   // 2026-11-30 THE WIZARD SPLIT: Absolute Zero came off the wizard's tree
+    ['witch',          ['sharedHexOfToil']],   // 2026-11-30 THE WIZARD SPLIT
     ['bigfoot',        ['raceDreadAura']],
     ['seraphim',       ['raceSanctuary']],
     ['orb of light',   ['raceAuroraRay']],
@@ -23760,6 +23823,8 @@ const EW_RACE_BIOMES = {
     'emperor': ['ancient', 'stadium'],   // 2026-11-30 VENUS + THE EMPEROR — no home given yet; the Gladiator's places are a stand-in
     'barbarian': ['inner_earth', 'ancient'],   // 2026-11-30 THE BARBARIAN + THE AMAZON — Hyperbolea (Hollow Earth, the land the Flood never reached)
     'amazon': ['inner_earth', 'ancient'],   // 2026-11-30 THE BARBARIAN + THE AMAZON — Hyperbolea
+    'witch': ['forest', 'gothic'],   // 2026-11-30 THE WIZARD SPLIT: the Fairy Forest (mondo 11-30)
+    'sorcerer': ['inner_earth', 'ancient'],   // 2026-11-30 THE WIZARD SPLIT: Hyperbolea, inside Hollow Earth (mondo 11-30)
     'sophia': ['divine', 'astral'],   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change) — a stand-in, no home given yet (asked mondo)
     'archon': ['astral', 'space'],   // 2026-11-30 SOPHIA + THE ARCHON (first pass: plain rows on rules the game has; names and numbers are mondo's to change) — a stand-in, no home given yet (asked mondo)
     'ouroboros': ['ancient'],   // 2026-11-30 THE OUROBOROS (mondo picked the day and night dragon; the kit is a first pass, his to change) — no home given yet (asked mondo): a stand-in
@@ -24326,7 +24391,9 @@ const RACE_TREE = {
     'knight':        ['raceChivalry', 'raceShieldWall', 'raceOathOfValor', 'raceCrusade'],
     'cowboy':        ['raceLasso', ['raceFanTheHammer', 'raceDynamite'], 'raceWhistle', 'raceHighNoon'],   // THE SPELL AUDIT Batch B (2026-09-30): rungs per SPELL_FAMILY_AUDIT_PLAN §7
     'marksman':      ['raceSuppressiveFire', 'raceIncendiaryRounds', 'raceRangefinder', 'raceFireForEffect'],   // 2026-09-27: the user's family export moved rungs off this race's families → rungs from its families
-    'wizard':        ['raceArcaneBlast', 'raceSpellsteal', 'racePolymorph', 'raceAbsoluteZero'],   // 2026-09-27: the user's family export moved rungs off this race's families → rungs from its families
+    'wizard':        ['raceArcaneBlast', ['raceSpellsteal', 'pzCounterspell'], 'pzMagicMissile', 'wzLastPage'],   // 2026-11-30 THE WIZARD SPLIT (was Arcane Sigil, Spellsteal, Polymorph, Absolute Zero)
+    'witch':         ['wtFamiliar', ['sharedHexOfToil', 'wtCauldron'], 'racePolymorph', 'raceHocusPocus'],   // 2026-11-30 THE WIZARD SPLIT
+    'sorcerer':      [['raceIceSpear', 'raceStaticShock'], 'raceCombust', 'raceChainLightning', ['raceAbsoluteZero', 'raceInferno']],   // 2026-11-30 THE WIZARD SPLIT   // 2026-09-27: the user's family export moved rungs off this race's families → rungs from its families
     'giant':         ['raceBoulderHurl', 'raceEarthenGrasp', 'raceTitanStep', 'raceGiantSmash'],   // THE SPELL AUDIT Batch B (2026-09-30): rungs per SPELL_FAMILY_AUDIT_PLAN §7
     'fairy':         [['raceGlitterburst', 'raceSparkle'], 'raceFairyDust', ['raceTrickRoom', 'raceGlitterBomb'], 'raceFaeRing'],   // THE SPELL AUDIT Batch B (2026-09-30): rungs per SPELL_FAMILY_AUDIT_PLAN §7
     'bigfoot':       [['raceBigKick', 'raceDreadAura'], ['raceCryptidVanish', 'raceTreelineRetreat'], 'raceEntanglingRoots', 'raceSasquatchSmash'],   // THE SPELL AUDIT Batch B (2026-09-30): rungs per SPELL_FAMILY_AUDIT_PLAN §7
@@ -26913,6 +26980,16 @@ const SPELL_FAMILIES = {
         desc: 'A spear that reaches two squares, a round bronze shield, and ground nobody leaves without paying for it.',
         unique: 'amazon',
         identity: { who: ['Amazon', 'Spear Maiden', 'Daughter of the Steppe'], adj: ['Unbroken', 'Bronze', 'Proud'], look: ['a long bronze spear', 'a round shield', 'a bronze bikini'], vibe: ['holds the line', 'never gives ground'] }
+    },
+    thepact: {   // 2026-11-30 THE WIZARD SPLIT — the Witch's + the Warlock's own
+        id: 'thepact',
+        name: 'The Pact',
+        glyph: '📜',
+        color: '#8a2a3a',
+        kind: 'signature',
+        desc: 'Magic bought from a demon, on credit: a crow on loan and a pot that never stops boiling.',
+        unique: 'witch',
+        identity: { who: ['Witch', 'Warlock', 'Hedge Witch'], adj: ['Indebted', 'Hexing', 'Pact-Bound'], look: ['a burning brand over the heart', 'a crow on the shoulder', 'a signed scroll on a chain'], vibe: ['curses first, asks later', 'pays in blood at the end of the round'] }
     },
     hollow: {   // 2026-11-23 THE HOLLOW (mondo approved the plan + the name) — the Hollow's own
         id: 'hollow',
@@ -29623,7 +29700,9 @@ const RACE_FAMILIES = {
     voidweaver: ['arachnid', 'insectoid', 'fractal', 'shadow'],
     watcher: ['watchersoath', 'temporal', 'cosmic', 'astralprojection'],
     werewolf: ['werewolf', 'beastabilities', 'apexpredator'],
-    wizard: ['highwizardry', 'arcane', 'lightning', 'fire', 'ice'],
+    wizard: ['highwizardry', 'arcane', 'ancientknowledge'],   // 2026-11-30 THE WIZARD SPLIT: the element families went to the Sorcerer
+    witch: ['thepact', 'witchcraft', 'blackmagic', 'poison', 'demonicabilities'],   // 2026-11-30 THE WIZARD SPLIT
+    sorcerer: ['lightning', 'fire', 'ice', 'blood'],   // 2026-11-30 THE WIZARD SPLIT
     yeti: ['abominable', 'ice', 'winter', 'cryptid', 'sasquatch'],
     zombie: ['zombie', 'poison', 'ghoulish'],
 };
@@ -32190,7 +32269,7 @@ const DOOR_TEXT = {
     POINT_OF_ENTRY: {
         'homosapien': 'Downtown', 'pirate': 'The Flying Dutchman', 'swordfighter': 'Came A Lot', 'knight': 'Came A Lot',
         'shaman': 'Mount Shasta', 'mad scientist': 'D.U.M.B.', 'cowboy': 'Area 51', 'men in black': 'Area 51', 'spy': 'Area 51',
-        'telepath': 'D.U.M.B.', 'marksman': 'The Lodge', 'priest': 'Vatican City', 'wizard': 'Stonehenge',
+        'telepath': 'D.U.M.B.', 'marksman': 'The Lodge', 'priest': 'Vatican City', 'wizard': 'Stonehenge', 'witch': 'Fairy Forest', 'sorcerer': 'Hollow Earth',
         'gangster': 'Cyberpunk City', 'door agent': 'D.U.M.B.',
         'police officer': 'Downtown', 'jellyfish': 'The Bermuda Triangle', 'cult leader': 'Bohemian Grove',   // 2026-09-21
         'popstar': 'Football Stadium',   // 2026-09-22 — the Bowl is the tour's first date
@@ -99559,6 +99638,15 @@ const HQ_CATALOGUE_ALL = {
     ship_bligblog: { file: 'world/props/meshy/ships/ship_bligblog.glb', base: 'asset', span: 8, foot: 0, group: 'Meshy props · Alien ships' },   // the Bligblog's lopsided patched saucer covered in eye portholes, toy ray gun at -X; the dome is opaque in the file (make it glass in code); 0.95 x 0.65 x 0.85 in the file
     ship_barbarella: { file: 'world/props/meshy/ships/ship_barbarella.glb', base: 'asset', span: 10, foot: 0, group: 'Meshy props · Alien ships' },   // Barbarella's 60s pop-art ship, nose + bubble dome at -X, the empty ball socket on top of the tail at +X: sit ship_barbarella_ball in it and spin it; 0.96 x 0.39 x 0.43 in the file
     ship_barbarella_ball: { file: 'world/props/meshy/ships/ship_barbarella_ball.glb', base: 'asset', span: 1.4, foot: 0, group: 'Meshy props · Alien ships' },   // Barbarella's disco mirror ball, its own piece so it can spin in its socket on ship_barbarella; comes out matte grey: give it a mirror material (metalness 1, low roughness) in code; 0.95 x 0.95 x 0.95 in the file
+    // HYPERBOLEA'S SET PIECES (2026-11-30, thread "Make Hyperbolea's set pieces"; Meshy, made by Claude; docs/notes/models-assets.md "HYPERBOLEA'S SET PIECES"). Every file faces +Z, base y 0, centred, at the real size below (h scales it).
+    hb_giant_skull: { file: 'world/props/meshy/hyperbolea/giant_skull.glb', base: 'asset', h: 14, foot: 0, group: 'Meshy props · Hyperbolea' },   // THE SKULL TEMPLE: a dead giant's skull resting on its upper teeth, face to +Z; THE MAW is cut open (four middle teeth gone): a doorway 2.6 m wide from the ground into the mouth + nose hollow, 5.2 m wide and 6.8 m high just inside, its back wall ~10 m in (z -1.3 at the floor). Double-sided material (the inside is the shell's back). Its underside is open air at floor height under the cheek arches: wall it off in code if the inside should be closed. No blocker: the room builds walls + floor; 11.73 x 14.00 x 17.20 m (w x h x d)
+    hb_giant_rib: { file: 'world/props/meshy/hyperbolea/giant_rib.glb', base: 'asset', h: 12, foot: 0.6, block: true, group: 'Meshy props · Hyperbolea' },   // one giant's rib, a flat C curve in the x-y plane: its foot on the ground at +x, its head 12 m up at -x. Stand them in two facing rows (one mirrored, scale x -1) for the Bone Gate and the walk under the Fallen Giant; 10.05 x 12.00 x 1.27 m (w x h x d)
+    hb_bronze_hand: { file: 'world/props/meshy/hyperbolea/bronze_hand.glb', base: 'asset', h: 9, foot: 1.8, block: true, group: 'Meshy props · Hyperbolea' },   // THE GIANT HAND: a bronze idol's open hand rising from a broken wrist, palm to +Z, green patina; metallic 0 (the bronze is painted); 4.38 x 9.00 x 3.05 m (w x h x d)
+    hb_skull_cliff: { file: 'world/props/meshy/hyperbolea/skull_cliff.glb', base: 'asset', h: 30, foot: 14, rect: { hw: 15, hd: 16 }, block: true, group: 'Meshy props · Hyperbolea' },   // THE SKULL CRAG's face: dark eroded rock that reads as a skull from afar, the face to +Z (two eye caves, a wide cave mouth at the foot, shallow); the back is a rough wall to set against the canyon rock (wdes_*); 32.48 x 30.00 x 35.29 m (w x h x d)
+    hb_hide_tent: { file: 'world/props/meshy/hyperbolea/hide_tent.glb', base: 'asset', h: 3.4, foot: 2.6, block: true, group: 'Meshy props · Hyperbolea' },   // the tribe's hut: furs on a frame of mammoth tusks, a ring of stones round its edge, a low dark doorway at +Z (not walk-in); 5.64 x 3.40 x 5.37 m (w x h x d)
+    hb_hanging_cage: { file: 'world/props/meshy/hyperbolea/hanging_cage.glb', base: 'asset', h: 2.4, foot: 0.8, block: true, group: 'Meshy props · Hyperbolea' },   // an empty iron prison cage, a ring on top to hang it (no chain: hang it from a beam or the crag with y; stand it on the ground in the Pit), its door at +Z, shut; 1.63 x 2.40 x 1.63 m (w x h x d)
+    hb_serpent_arch: { file: 'world/props/meshy/hyperbolea/serpent_arch.glb', base: 'asset', h: 12, foot: 0, group: 'Meshy props · Hyperbolea' },   // THE SERPENT TEMPLE's gate: two stone pillars under a lintel, a carved snake coiled up each, the heads facing over the top; walk through along z. At h 12: the opening 3.3 m wide and 7.2 m high, each pillar from |x| 1.65 to 5.5 m; no blocker: put one on each pillar if wanted. The file is 7.27 x 7.00 x 3.48 m (w x h x d); at h 12 it is 12.5 x 12 x 6 m
+    hb_trophy_rack: { file: 'world/props/meshy/hyperbolea/trophy_rack.glb', base: 'asset', h: 3, foot: 0.35, rect: { hw: 1.37, hd: 0.35 }, block: true, group: 'Meshy props · Hyperbolea' },   // the barbarians' trophy rack: a pegged wooden frame hung with horned skulls and antlers on iron spikes, the face to +Z; 2.74 x 3.00 x 0.71 m (w x h x d)
 };
 Object.keys(HQ_CATALOGUE_ALL).forEach(k => { if (!DOOR_HQ.catalogue[k]) DOOR_HQ.catalogue[k] = Object.assign({ palette: true }, HQ_CATALOGUE_ALL[k]); });
 /* the Katana + flora batch's four trees as tree kinds (a `tree` row with kind: 'fl_giant_redwood' etc., its own h) */
@@ -107739,6 +107827,7 @@ const HQ_AREA_ENCOUNTERS = {
         { race: "vampire", w: 3 },
         { race: "werewolf", w: 3 },
         { race: "wizard", w: 3 },
+        { race: "witch", w: 3 },
         { race: "bee queen", w: 1 },
         { race: "djinn", w: 1 },
         { race: "dreameater", w: 1 },
@@ -107769,6 +107858,7 @@ const HQ_AREA_ENCOUNTERS = {
         { race: "vampire", w: 3 },
         { race: "werewolf", w: 3 },
         { race: "wizard", w: 3 },
+        { race: "witch", w: 3 },
         { race: "bee queen", w: 1 },
         { race: "djinn", w: 1 },
         { race: "dreameater", w: 1 },
@@ -107800,6 +107890,7 @@ const HQ_AREA_ENCOUNTERS = {
         { race: "vampire", w: 3 },
         { race: "werewolf", w: 3 },
         { race: "wizard", w: 3 },
+        { race: "witch", w: 3 },
         { race: "bee queen", w: 1 },
         { race: "djinn", w: 1 },
         { race: "dreameater", w: 1 },
@@ -107830,6 +107921,7 @@ const HQ_AREA_ENCOUNTERS = {
         { race: "vampire", w: 3 },
         { race: "werewolf", w: 3 },
         { race: "wizard", w: 3 },
+        { race: "witch", w: 3 },
         { race: "bee queen", w: 1 },
         { race: "djinn", w: 1 },
         { race: "dreameater", w: 1 },
@@ -107860,6 +107952,7 @@ const HQ_AREA_ENCOUNTERS = {
         { race: "vampire", w: 3 },
         { race: "werewolf", w: 3 },
         { race: "wizard", w: 3 },
+        { race: "witch", w: 3 },
         { race: "bee queen", w: 1 },
         { race: "djinn", w: 1 },
         { race: "dreameater", w: 1 },
@@ -108099,14 +108192,14 @@ const HQ_NPC_PLACES = {
         'politician m @G:Stones stay night', 'banker @G:Stones stay night', 'tech ceo @G:Fire stay night'],   // the Members' tunnel from the club opens here
     /* ── CAME A LOT ── */
     site_prebuilt_camelot_kingdom: ['king arthur @K:Great Hall >K,T day', 'knight m @K:Barracks >K', 'knight f @K:Bailey >K', 'knight m @T:North Gate stay', 'knight f @T:Drawbridge stay',
-        'wizard m @K:Keep >K,T', 'wizard f @K:Orchard >K,T', 'princess @K:Great Hall >K day', 'gnome @T:Market >T x2', 'farmer @T:Smithy >T', 'priest m @T:Chapel >T', 'chef @T:Inn stay'],
+        'wizard m @K:Keep >K,T', 'witch f @K:Orchard >K,T', 'princess @K:Great Hall >K day', 'gnome @T:Market >T x2', 'farmer @T:Smithy >T', 'priest m @T:Chapel >T', 'chef @T:Inn stay'],
     site_prebuilt_camelot_palace: ['king arthur night', 'knight m', 'knight f', 'wizard m', 'princess night'],   // 2026-11-24 THE PRINCESS (her nights in the castle)
     site_prebuilt_camelot_ow_pines: ['gnome @N:Hermit >N', 'yeti @N:Wolf Run >N x2', 'krampus @N:High Pines >N'],
     site_prebuilt_camelot_ow_garden: ['fairy @L:Tea Party >L', 'tree person @L:Hedges stay', 'rabbit @L:Lawn >L', 'mushroom girl @L:Tea Party >L', 'chess piece @L:Chessboard stay x2'],
-    site_prebuilt_camelot_ow_fairy: ['fairy @F:Fairy Ring >F x2', 'mushroom girl @F:Glow-Worm >F', 'rabbit @F:Knoll >F', 'tree person @F:Hollow Oak stay', 'unicorn @F:Wishing Pool >F', 'gnome @F:Root Stair >F', 'robinhood @F:Woods Trail >F h12-16'],
+    site_prebuilt_camelot_ow_fairy: ['fairy @F:Fairy Ring >F x2', 'mushroom girl @F:Glow-Worm >F', 'rabbit @F:Knoll >F', 'tree person @F:Hollow Oak stay', 'unicorn @F:Wishing Pool >F', 'witch f @F:Wishing Pool >F', 'witch m @F:Fairy Ring >F night', 'gnome @F:Root Stair >F', 'robinhood @F:Woods Trail >F h12-16'],
     site_prebuilt_camelot_ow_forest: ['robinhood @W:Hunters >W h16-12', 'fairy @W:Glade >W', 'tree person @W:Old Oak stay', 'rabbit @W:Fern Bank >W', 'mushroom girl @W:Hollow >W',
         'dragon @W:Bluff >W', 'knight m @W:Crown >W day', 'knight f @W:Forest Road >W day', 'werewolf @W:Badger >W night'],
-    site_prebuilt_gobekli_ow_henge: ['wizard m @S:Sarsen >S', 'wizard f @S:Avenue >S', 'hippie m @S:Solstice >S', 'hippie f @S:Solstice >S'],
+    site_prebuilt_gobekli_ow_henge: ['wizard m @S:Sarsen >S', 'witch f @S:Avenue >S', 'hippie m @S:Solstice >S', 'hippie f @S:Solstice >S'],
     /* ── THE MOUNTAINS ── */
     site_prebuilt_northpole_plots: ['santa clause @Pole:Workshop stay', 'gnome @Pole:Workshop >Pole x3', 'krampus @Pole:Sleigh Road >Pole', 'ice queen @Pole:Frozen Lake >Pole', 'yeti @Pole:Snowline >Pole', 'men in black @Pole:The Pole stay'],
     site_prebuilt_shasta_ow_lodge: ['yeti @Ski:Black Run >Ski,Pass', 'yeti @Pass:High Pass >Pass x2', 'gnome @Pass:Mine Cart >Pass', 'krampus @Pass:Trapper >Pass night',
@@ -117343,8 +117436,8 @@ const DOOR_ROSTER_LINES = {
     'wizard': [
         '“Who needs doors when magic portals work just fine?”',
     ],
-    /* the Witch — the wizard's female variant, her own lines */
-    'wizard:female': [
+    /* the Witch — her own race since the wizard split (2026-11-30); was 'wizard:female' */
+    'witch': [
         '“Just because I have a broom does NOT mean they can keep assigning me cleaning duty!”',
         '“I only curse coworkers who reply all.”',
     ],
