@@ -15744,6 +15744,27 @@ Not done: no NPC, sign or name was added to any of the three; no vista row for t
 - LEARNED: a prop row set on top of a ghost `wall` row stands on the wall's TOP, `floor: false` or not. Block a pack wall by its catalogue row's `rect`, never by an unseen wall under it. And look in the pack file itself before drawing a building in code: the model list named only five of the castle file's 26 pieces.
 
 
+## DISASTER CITY, THE SUBWAY STAIRS ARE REAL (2026-11-30)
+mondo 11-30: "all the stairs that lead down to the subway, i cant actuall walk down them and go the subeway??? ... There should not be stairs
+leading down to the metro if i cant actually physically walk down them in the game."
+- WHAT WAS WRONG: every stair head was a kiosk over a black slab with six painted steps. The walker stood on flat ground over them, and the
+  stair door's crossing (three-renderer.js `_hqTickPassages`) asks for feet within 2.5 m of the passage's floor: with `rise -0.55` the floor was
+  2.75 m under the walker at `deep`, so the crossing NEVER fired. Six stairs, no way down (the 11-18 pass saw arrivals and train rides, not a walk down).
+- NOW: each stair head stands over a WELL (bake-disaster-city.js `stationWell`): its two squares are cut into the ground through `lvCut` (the
+  slope cells' own corners, like a door stoop), a pack flight in it (`dc:stair:station:<id>`, a `ramp` row with `stairs`), three thin ghost walls
+  (`dc:station:<id>:w0..2`) a hand outside its closed sides. 3.5 m down over 7 m (the city's stair pitch). The stair door stands 5 cm outside the
+  mouth; its `passage` is `{ len 7, deep 5.2, rise -well/7 }` with no model: the flight in the ground IS the passage, the view dims on the way down.
+- THE SEA: the game reads ground under the sea's sheet (-1.45 less 5 cm) as sea, everywhere in the room, and one sheet is drawn across the whole
+  room. So a well stops at -1.4 (`SEA_FLOOR`): Bayside and Industrial (ground 0) get a short flight, 1.4 m. A deeper well there needs a dry hole
+  in the sea (the sheet, `hqTerrainFluidAt`, the swim rules, about 20 reads of `sea.y`): not built.
+- THE KIOSK (H.js `KIOSK(open, well)`; `ctx.stationKiosk(well)`): no slab, no painted steps; cream tile down the well's sides, a tiled END BLOCK
+  0.9 m thick (the ground's own end face leans in over one lattice step, 0.875 m, so the wall stands in front of it), a dark doorway on it when
+  the well is 2.6 m or deeper. The kiosk's row is pinned to the ground round the well (`archGround`), not the flight under its middle.
+- HERO PLAZA's EAST KIOSK was a shut gate over painted steps: it is the station's second way down (`metro_hero_east`, `station: 'hero'`;
+  arrivals still come up the west one). CIVIC CENTER's stair (C.js, under the glass vault on the Transit square) was a black slab 5 m from its
+  door: the well is on the plot's squares 2..3, 2, mouth east, the `metro` door in the mouth, the rails on the well's lines.
+- Six stair heads: `metro` (Civic), `metro_hero`, `metro_hero_east`, `metro_bayside`, `metro_industrial`, `metro_sports`.
+
 ## DISASTER CITY, THE CLEAR WALK (2026-11-30, thread "Fix cramped sidewalk props in the city")
 mondo, on the canal quay by the mall's Canal Doors: "This little walkway/sidewalk outside the mall is too thin to have a bench just randomly placed
 in the middle, this is the lazy and bad placement and layout we are trying to fix. Fix this and any other similar issues with the sidewalks."
