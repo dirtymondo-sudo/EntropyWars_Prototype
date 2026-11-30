@@ -251,10 +251,10 @@ exports.build = ctx => {
       h.put('xmas_gift', -2.7, 2.7); h.put('xmas_gift_2', -2.75, 1.9, { face: 30 }); h.put('xmas_gift_3', -2.7, 2.7, { y: 0.49 }); h.put('xmas_gift_4', 0.2, -2.9, { face: 60 }); h.put('xmas_garland_2', 0, -3.12, Object.assign({ face: 180 }, WALL(2.3))); }
     /* THE STABLE: the sleigh on BR, the straw on BL (no reindeer in the catalogue: NEEDS A MODEL) */
     { const h = B('stable'); at(h, 'BR', 'sleigh', { face: 180 }); h.put('hw_straw', -M, -M - 0.36); h.put('hw_straw', -M, -M + 0.36); h.put('hw_straw', -M, -M, { y: 0.86 });
-      h.put('wooden_bucket', -2.8, 0.5, { h: 0.34 }); h.put('broom', 2.9, 2.8); h.put('railway_lantern', -2.8, 2.8, { y: 0 }); h.put('meshy_burlap_sack', 2.7, 0.4); }
+      h.put('wooden_bucket', -2.8, 0.5, { h: 0.34 }); h.put('broom', 2.9, 2.8); h.put('railway_lantern', -2.8, 2.8, { y: 0 }); h.put('meshy_burlap_sack', 2.7, 0.4); h.put('mh_tub_water', -2.6, 1.6); h.put('mh_sack', 2.2, 0.95, { face: 50 }); }   // (the medieval hut pack, 11-30: the reindeer's water, another sack of oats)
     /* THE COAL STORE: the heap on BL (its look; a ghost wall stops the walker), the scale on BR, sacks round the front */
     { const h = B('coal'); at(h, 'BR', 'platform_scale', { face: 180 }); h.put('meshy_burlap_sack', 2.75, 0.4); h.put('meshy_burlap_sack', 2.7, 2.75, { face: 70 }); h.put('meshy_burlap_sack', 2.1, 2.85, { face: 150 }); h.put('meshy_burlap_sack', -2.8, 0.45, { face: 30 });
-      h.put('railway_lantern', -2.8, 2.8, { y: 0 }); h.put('wooden_bucket', 0.2, -0.4, { h: 0.34 });
+      h.put('railway_lantern', -2.8, 2.8, { y: 0 }); h.put('wooden_bucket', 0.2, -0.4, { h: 0.34 }); h.put('mh_sack', 1.3, 2.85, { face: 110 }); h.put('mh_sack_laying', -2.1, 1.2, { face: 40 });   // (the medieval hut pack, 11-30)
       const a0 = h.at(-M - 0.7, -M), a1 = h.at(-M + 0.7, -M); R.feat({ k: 'wall', x0: a0[0], z0: a0[1], x1: a1[0], z1: a1[1], t: 1.6, h: 0.9, ghost: true, rail: false }); }
     /* THE WORKSHOP (5 x 6 squares, their middles at x -7 .. 7, z -8.75 .. 8.75): the aisle from the door down column 0, three benches a side on columns
        -3.5 and 3.5, the side aisles along the walls for the tools and the freight, the hearth's square and the door's square free */
@@ -266,7 +266,14 @@ exports.build = ctx => {
       h.put('cardboard_boxes', -7.9, 8.9); h.put('cardboard_box', -6.2, 9.5, { face: 40 }); h.put('sea_chest', 8.0, -3.5, { face: 270 });
       h.put('xmas_gift', -7.9, -9.4); h.put('xmas_gift_2', -5.6, -9.5, { face: 30 }); h.put('xmas_gift_3', -7.9, -6.9);                                    // under the loft
       h.put('xmas_gift', -7.6, -9.2, { y: UP(3.08) }); h.put('xmas_gift_2', -6.4, -9.4, { y: UP(3.08), face: 30 }); h.put('xmas_gift', -5.0, -9.3, { y: UP(3.08), face: 60 }); h.put('xmas_gift_4', -7.8, -7.6, { y: UP(3.08) }); h.put('cardboard_boxes', -3.6, -9.2, { y: UP(3.08) });
-      h.put('cardboard_box', -7.6, -6.0, { y: UP(3.08), face: 40 }); h.put('xmas_gift_3', -6.4, -9.4, { y: UP(3.56) }); h.put('xmas_garland_2', -5.2, -10.12, Object.assign({ face: 180 }, WALL(4.3))); }
+      h.put('cardboard_box', -7.6, -6.0, { y: UP(3.08), face: 40 }); h.put('xmas_gift_3', -6.4, -9.4, { y: UP(3.56) }); h.put('xmas_garland_2', -5.2, -10.12, Object.assign({ face: 180 }, WALL(4.3)));
+      /* THE MEDIEVAL HUT PACK (2026-11-30, mondo: "Go ahead and add these to those other places you said"; data.js HQ_CATALOGUE_ALL `mh_*`, notes models-assets.md "THE
+         MEDIEVAL HUT PACK"). Rows ADDED after the Workshop's own. A stool at every bench (the wall side: the centre aisle stays clear), a hand lantern on two benches, sacks
+         and a crate with the freight down the east aisle, a barrel on the west, a pelt, a stool and a jug before the hearth. Nothing here blocks. */
+      for (const z of [-1.75, 1.75, 5.25]) { h.put('mh_stool', -4.65, z + 0.2, { face: 10 }); h.put('mh_stool', 4.65, z - 0.2, { face: 190 }); }
+      h.put('mh_lantern_lit', -3.3, -2.55, { y: 0.91 }); h.put('mh_lantern_lit', 3.6, 2.45, { y: 0.91 }); h.put('mh_pottery', 3.75, 4.5, { y: 0.91 });
+      h.put('mh_sack', 7.7, 3.4, { face: 30 }); h.put('mh_sack', 7.95, 6.7, { face: 300 }); h.put('mh_sack_laying', 7.0, 6.95, { face: 70 }); h.put('mh_crate', 7.9, -1.3, { face: 12, noBlock: true }); h.put('mh_barrel', -7.9, -2.6, { noBlock: true });
+      h.put('mh_carpet_2_fur', 6.3, -7.3, { y: 0.04, face: 20 }); h.put('mh_stool', 5.0, -7.9, { face: 40 }); h.put('mh_pottery', 7.9, -7.5, {}); }
   }
 
   /* THE POLE (the landmark): a striped pole on a cairn */

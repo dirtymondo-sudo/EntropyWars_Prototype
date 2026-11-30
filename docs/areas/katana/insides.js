@@ -71,7 +71,7 @@ function furnish(K) {
     else if (type === 'shipwright') { put('dock_boat', 0, -0.6, { face: 90, y: 0.5 }); for (const sx of [-2.4, 0, 2.4]) { box(sx, FY, -0.6, 0.3, 0.5, 2.6, WD2, DARK); } put('forge', xl + 0.6, zb + 0.6, { face: 0 }); put('anvil', xl + 2.2, zb + 0.9, {}); put('grindstone', xl + 0.6, zf - 1.2, {});
         for (let k = 0; k < 4; k++) box(xr - 1.0, FY + k * 0.16, zb + 0.5 + k * 0.05, 3.4, 0.14, 0.34, WD2, 0xb8905a, { uv: [0.9, 0.9] }); put('oars', xr - 0.3, 0.8, { face: 90 }); put('rope_coils', xr - 0.8, zf - 0.8, {}); shelf(0, zb - 0.1, 3.0, 0, 3); }
     else if (type === 'netloft') { put('fishing_net_wall', 0, zb + 0.1, { face: 0 }); put('fishing_net_wall', xl + 0.1, 0, { face: 90 }); put('rope_coils', xr - 0.5, zb + 0.6, {}); put('rope_coils', xr - 0.6, 0.4, {}); put('lobster_traps', xl + 0.8, zf - 0.9, {}); table(farX * 1.2, 0.2, 1.6, 0.9, 0.7); put('oars', xr - 0.2, zf - 1.0, { face: 90 }); futon(farX * (W2 - 0.9), zb + 1.2); }
-    else if (type === 'store' || type === 'brewery') { const n = Math.floor((2 * W2 - 1) / 1.2); for (let i = 0; i < n; i++) { put(type === 'brewery' ? 'kt_sake_barrel' : 'wooden_barrel', -W2 + 0.8 + i * 1.2, zb + 0.2, {}); if (type === 'brewery' && i % 2 === 0) put('kt_sake_barrel', -W2 + 0.8 + i * 1.2, zb + 1.3, {}); }
+    else if (type === 'store' || type === 'brewery') { const n = Math.floor((2 * W2 - 1) / 1.2); for (let i = 0; i < n; i++) { put(type === 'brewery' ? 'kt_sake_barrel' : i % 2 ? 'mh_barrel' : 'wooden_barrel', -W2 + 0.8 + i * 1.2, zb + 0.2, {}); if (type === 'brewery' && i % 2 === 0) put('kt_sake_barrel', -W2 + 0.8 + i * 1.2, zb + 1.3, {}); }
         shelf(xl - 0.15, 0.6, 2.4, 90, 4); for (let k = 0; k < 3; k++) for (let j = 0; j < 3 - k; j++) box(xr - 0.9 - j * 0.0, FY + k * 0.42, 0.2 + j * 0.9 + k * 0.45, 0.9, 0.42, 0.85, SHG, 0xd8c890, { gain: 1.8, uv: [0.5, 0.5] });   // rice bales stacked
         put('psx_wooden_crate_1', 0, 0.4, {}); put('woven_baskets', 1.2, zf - 0.7, {}); if (type === 'brewery') { a.cyl(farX * 1.5, FY, 0.6, 1.1, 1.5, WD2, 0xb8905a, { seg: 14, uv: [0.6, 0.6] }); a.cyl(farX * 1.5, FY + 1.42, 0.6, 0.98, 0.03, null, 0xe8e2c8, { seg: 14 }); counter(-farX * 1.8, zf - 1.6, 2.2, 0); put('teacups', -farX * 1.8, zf - 1.6, { y: 1.16, h: 0.3 }); } lamp(0, 0); }
     else if (type === 'inn') { hearth(0, 0.6); for (const sx of [-1, 1]) { table(sx * (W2 - 2.2), 1.2, 1.5, 0.9); seatRing(sx * (W2 - 2.2), 1.2, 1.5, 0.9); table(sx * (W2 - 2.2), -1.4, 1.5, 0.9); seatRing(sx * (W2 - 2.2), -1.4, 1.5, 0.9, 0x2a4a3a); }
@@ -103,6 +103,21 @@ function furnish(K) {
         table(0, zb + 5.6, 2.0, 1.0); put('teapot', 0, zb + 5.6, { y: 0.54, span: 0.34 }); put('taiko_drum', -W2 + 1.0, zf - 0.8, {}); put('gong', W2 - 1.0, zf - 0.8, { face: 270 });
         for (const x of [-7, -3.5, 0, 3.5, 7]) { lamp(x, 1.5); lamp(x, zb + 3.2); } }
     else if (type === 'tower') { put('brazier', 0, 0, {}); put('firewood_stack', farX * (W2 - 0.9), zb + 0.4, { face: 0 }); put('wooden_bucket', -farX * (W2 - 0.6), zb + 0.5, {}); }
+    /* THE MEDIEVAL HUT PACK (2026-11-30, mondo: "Go ahead and add these to those other places you said"; data.js HQ_CATALOGUE_ALL `mh_*`, notes models-assets.md "THE MEDIEVAL
+       HUT PACK"): its plain country goods among the island's own. Sacks of rice and clay jugs in the stores (every second barrel there is the pack's), jugs on the houses'
+       and the inn's shelves and counter, a sack and a jug in the farm houses, a tub of water in the fishermen's, live fish in tubs at the market, wash tubs at the baths.
+       Rows ADDED after every room's own, so nothing above moved. None blocks (sacks, jugs and tubs are walked past). A shelf's boards are 0.69 / 1.24 / 1.79 m up. */
+    if (type === 'store' || type === 'brewery') { put('mh_sack', -1.0, 0.9, { face: 30 }); put('mh_sack', -1.55, 1.3, { face: 300 }); put('mh_sack_laying', -0.3, 1.45, { face: 70 }); put('mh_sack', xr - 0.2, zf - 0.9, { face: 200 });
+        [[-0.3, 0.69], [0.5, 1.24], [1.3, 0.69], [1.5, 1.79], [0.0, 1.79]].forEach(q => put('mh_pottery', xl - 0.15, q[0], { y: q[1] })); if (type === 'brewery') put('mh_pottery', -farX * 1.8 + 0.7, zf - 1.6, { y: 1.16 }); }
+    else if (type === 'farm') { put('mh_sack', farX * (W2 - 0.55), 0.95, { face: 40 }); put('mh_pottery', 0.95, 0.45, {}); put('mh_sack_laying', -farX * (W2 - 0.7), 0.5, { face: 90 }); }
+    else if (type === 'hut') { put('mh_tub_water', farX * (W2 - 0.7), 0.95, {}); put('mh_pottery', 0.95, 0.45, {}); }
+    else if (type === 'home' || type === 'samurai') { put('mh_pottery', -farX * (W2 - 0.25), 0.0, { y: 0.69 }); put('mh_pottery', -farX * (W2 - 0.25), 0.85, { y: 1.24 }); put('mh_pottery', -farX * (W2 - 0.25), 0.3, { y: 1.79 }); }
+    else if (type === 'market') { put('mh_tub_water', -1.0, zb + 2.3, {}); put('mh_tub_water', 2.2, zb + 2.35, {}); put('river_fish', -1.0, zb + 2.3, { y: 0.2 }); put('mh_crate', xr - 0.3, zf - 1.5, { face: 15 }); put('mh_sack', xl + 0.4, zf - 1.5, { face: 60 }); }
+    else if (type === 'inn') { put('mh_pottery', -0.6, zb + 0.9, { y: 1.16 }); put('mh_pottery', -0.95, zb + 1.0, { y: 1.16 }); put('mh_sack', xl + 0.9, zb + 0.5, { face: 20 }); }
+    else if (type === 'kitchen') { put('mh_sack', -farX * (W2 - 2.4), zb + 0.4, { face: 30 }); put('mh_pottery', -farX * (W2 - 1.9), zf - 1.9, { y: 1.16 }); put('mh_pottery', -farX * (W2 - 0.1), 0.3, { y: 1.24 }); }
+    else if (type === 'shop') { put('mh_pottery', -farX * (W2 - 0.1), -0.4, { y: 1.24 }); put('mh_pottery', -farX * (W2 - 0.1), 0.5, { y: 0.69 }); put('mh_pottery', -farX * (W2 - 1.0), zf - 1.9, { y: 1.16 }); }
+    else if (type === 'bath') { put('mh_tub', -(W2 - 1.6), zf - 0.85, {}); put('mh_tub_water', W2 - 1.6, zf - 0.85, {}); }
+    else if (type === 'guard' || type === 'armoury') { put('mh_pottery', xl - 0.15, 0.3, { y: 0.69 }); put('mh_sack', xr - 0.2, zf - 0.9, { face: 200 }); }
     void rnd; void big; void xl; void xr;
 }
 module.exports = { ROOM_OF, furnish };
