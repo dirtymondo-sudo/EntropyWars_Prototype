@@ -16269,7 +16269,7 @@ protractor, like `vatican_hell`): the Colosseum's plaza by the east beast wagon 
 climate `steppe` in ZONE_FLORA, the tuft colour in three-renderer.js. The room's look is its own (amber, in the room row).
 
 ## HYPERBOLEA, THE WICKED CITY + THE SKULL CRAG DRESSED (2026-11-30, the thread "Dress the Wicked City and the Skull Crag", plan thread split)
-Files: `docs/areas/hyperbolea/districts/C.js` + `K.js` only (then `node bake-hyperbolea.js`, `bake-map.js` for the room). The tool and the plan untouched.
+Files: `docs/areas/hyperbolea/districts/C.js` + `R.js` (was K.js) only (then `node bake-hyperbolea.js`, `bake-map.js` for the room). The tool and the plan untouched.
 - **THE BLACK TOWER HAS THREE FLOORS.** The building is one row deeper (x 56..58, y 37..40, door south onto (57, 41)); the texbuilding row
   is `storeys: 7, h: 24.5`, so its unseen walls and its lining stand the whole height. FLOOR 0 (+0) THE SERVANTS' HALL (a table with the
   stew pot, a bed, the stove, the stores) · FLOOR 1 (+7) THE PACT-BOUND (a ritual circle in candles, the lectern facing it, the cauldron
