@@ -81,7 +81,7 @@ module.exports = function (ctx) {
     const guard = (axis, at, a, b, y) => { const m = (a + b) / 2, L = (b - a) * C, n = Math.max(2, Math.round(L / 0.35));
         if (axis === 'u') { box(m, at, y + 1.0, L, 0.09, 0.14, WD2, TRIM); box(m, at, y, L, 0.1, 0.12, WD2, TRIM); box(a + 0.05 / C, at, y + 0.1, 0.07, 0.9, 0.07, WD2, 0x3a2c24, { n, step: [r2((L - 0.1) / (n - 1)), 0, 0] }); ghost(X(a) + 0.1, Z(at), X(b) - 0.1, Z(at), y, y + 1.1); }
         else { box(at, m, y + 1.0, 0.14, 0.09, L, WD2, TRIM); box(at, m, y, 0.12, 0.1, L, WD2, TRIM); box(at, a + 0.05 / C, y + 0.1, 0.07, 0.9, 0.07, WD2, 0x3a2c24, { n, step: [0, 0, r2((L - 0.1) / (n - 1))] }); ghost(X(at), Z(a) + 0.1, X(at), Z(b) - 0.1, y, y + 1.1); } };
-    const stair = (ua, va, ub, vb, w, h0, h1) => feat({ k: 'ramp', absY: true, x0: X(ua), z0: Z(va), x1: X(ub), z1: Z(vb), w, h0, h1, stairs: true, model: 'wood', edge: 0.15 });
+    const stair = (ua, va, ub, vb, w, h0, h1) => feat({ k: 'ramp', absY: true, x0: X(ua), z0: Z(va), x1: X(ub), z1: Z(vb), w, h0, h1, stairs: true, model: 'wood', edge: 0.15, rails: false, noShade: true });   // (no pack rail: the house's own dark balustrade, or the stairwell's walls; noShade: the sun's map never lies on a tread indoors)
     /* a thing on a floor: `lvl` = the floor it stands on (absolute); a wall piece gives `m` (its mount height on the wall); `up` = on a table (metres over the floor) */
     const P = (key, u, v, lvl, face, o) => { o = Object.assign({}, o || {}); const r = { key, x: X(u), z: Z(v) }; if (face != null) r.face = face;
         if (o.m != null) { r.mount = o.m; delete o.m; r.y = lvl; }   // (the cellar's too: a wall piece with no y hangs over the floor ABOVE it) else if (o.ceil) { r.ceil = true; r.y = r2(lvl); delete o.ceil; }
@@ -179,8 +179,9 @@ module.exports = function (ctx) {
            porch stand on. They run 0.9 m past the outer walls and 0.3 m over the pit's edge, and lap each other, so the floor is flat right up to every wall) */
         const flat = (ua, va, ub, vb) => feat({ k: 'plateau', absY: true, x: r2((X(ua) + X(ub)) / 2), z: r2((Z(va) + Z(vb)) / 2), w: r2(X(ub) - X(ua)), d: r2(Z(vb) - Z(va)), h: G0, edge: 0.05 });
         flat(3 - 0.086, -0.257, NU + 0.257, NV + 0.257); flat(2 - 0.086, 3 - 0.086, 3.3, NV + 0.257); flat(2, 5.8, 6, 7.03);
+        [[0.27, 0.27, 1.73, 5.73], [1.6, 0.27, 2.73, 1.0]].forEach(q => feat({ k: 'plateau', absY: true, x: r2((X(q[0]) + X(q[2])) / 2), z: r2((Z(q[1]) + Z(q[3])) / 2), w: r2(X(q[2]) - X(q[0])), d: r2(Z(q[3]) - Z(q[1])), h: CEL, edge: 0.05 }));   // the cellar's floor, flat
         ctx.PADS.push({ q: [SX, SY, SX + NU, SY + NV + 1], h: G0 - 0.12, ease: 4,
-            pits: [[SX, SY, SX + 2, SY + NV, CEL], [SX + 2, SY, SX + 3, SY + 1, CEL]],
+            pits: [[SX, SY, SX + 2, SY + NV, CEL - 0.12], [SX + 2, SY, SX + 3, SY + 1, CEL - 0.12]],   // (a little low: the flat rows below make the cellar's floor exactly 3.5, as the ground floor's)
             cells: [{ sq: [SX + 2, SY + 2], c: [5.25, 5.25, G0, G0] }, { sq: [SX + 2, SY + 1], c: [CEL, CEL, 5.25, 5.25] }],
             paint: [[SX, SY, SX + NU, SY + NV, 3], [SX, SY, SX + 2, SY + NV, 2], [SX + 2, SY, SX + 3, SY + 3, 2]] });
 
@@ -229,6 +230,12 @@ module.exports = function (ctx) {
         deck(0, 0, 2, 1, G0, [0, 0, 0.25, 0.25]); deck(0, 1, 2, 3, G0, [0, 0.25, 0, 0.25]); deck(0, 3, 2, 6, G0, [0, 0.25, 0.5, 0]); deck(2, 0, 3, 1, G0, [0.25, 0, 0.5, 0]);
         /* the grand stair: in the middle of the hall, 7 m wide, straight up to the landing (it starts 0.4 m into the hall so its head meets the landing's edge) */
         stair(4, 3.114, 4, 1, 6.6, G0, F1);
+        /* THE GRAND STAIR'S BALUSTRADES: the galleries' own dark rail, down the slope either side (a handrail, a string, plumb balusters, a newel at the foot and the head) */
+        [4 - 3.3 / C, 4 + 3.3 / C].forEach(us => { const d = (3.114 - 1) * C, vm = (3.114 + 1) / 2, n = 21;
+            box(us, vm, F1 + 0.98, 0.1, 0.1, d, WD2, TRIM, { shear: [-3.5, d] }); box(us, vm, F1 + 0.06, 0.1, 0.12, d, WD2, TRIM, { shear: [-3.5, d] });
+            for (let i = 0; i < n; i++) { const v = 1 + (3.114 - 1) * (i + 0.5) / n; box(us, v, G0 + 3.5 * (3.114 - v) / 2.114 + 0.1, 0.07, 0.9, 0.07, WD2, 0x3a2c24); }
+            box(us, 3.114, G0, 0.18, 1.25, 0.18, WD2, TRIM); box(us, 1, F1, 0.18, 1.25, 0.18, WD2, TRIM);
+            ghost(X(us), Z(1), X(us), Z(3.114), G0, F1 + 1.1, 0.2); });
         thick('v', 5, 1, 3.1, G0, 3.5, 1, WD2, T_DADO);                                                                                             // its east side: panelling, the passage's wall
         thick('u', 1, 3, 5, G0, 3.5, -1, WD2, T_DADO);                                                                                              // under its head: the back lobby's wall
         for (const s of [-1, 1]) { box(4 + s * 0.99, 3.05, G0, 0.24, 1.25, 0.24, WD2, TRIM); cyl(4 + s * 0.99, 3.05, G0 + 1.25, 0.17, 0.22, null, 0x8a6a3a); }   // the newel posts
@@ -246,7 +253,7 @@ module.exports = function (ctx) {
         P('lesson_plaque', 5.2, 5.86, G0, 180, { m: 1.5, lesson: 'ledge' });
         [[2.1, 3.6, 90], [2.1, 5.3, 90], [5.9, 3.6, 270], [5.9, 5.3, 270]].forEach((q, i) => P('wall_torch', q[0], q[1], G0, q[2], { m: 2.0, light: i === 1 || i === 2 }));
         [[2.9, 5.9, 180], [3.5, 5.9, 180], [4.5, 5.9, 180], [5.9, 4.0, 270], [2.1, 4.0, 90]].forEach((q, i) => P(i === 3 ? 'painting_portrait' : 'picture_round_a', q[0], q[1], G0, q[2], { m: i === 3 ? 1.6 : 2.2 }));
-        P('paper_sheet', 4.15, 4.85, G0, 20, { up: 0.5 }); P('floor_stain', 4.4, 3.6, G0, 0, { up: 0.06 }); P('marble_bust', 2.4, 5.65, G0, 135, { up: 0.04 }); P('wingback_chair', 5.6, 5.6, G0, 225, { up: 0.04 });
+        P('paper_sheet', 4.15, 4.85, G0, 20, { up: 0.5 }); P('floor_stain', 4.9, 4.6, G0, 0, { up: 0.06 }); P('marble_bust', 2.4, 5.65, G0, 135, { up: 0.04 }); P('wingback_chair', 5.6, 5.6, G0, 225, { up: 0.04 });
         P('psx_cobweb_1', 2.15, 3.15, G0, 0, { m: 3.0 }); P('psx_cobweb_2', 5.85, 5.85, G0, 180, { m: 3.0 });
         who('ghoul', 3.2, 4.2, G0, 135); who('ghost', 4.9, 5.2, G0, 200, { gender: 'male' });
         /* the east passage and the back lobby (the back door) */
@@ -310,7 +317,7 @@ module.exports = function (ctx) {
         P('picture_round_a', 0.3, 4.65, F1, 90, { m: 2.0 }); P('picture_round_a', 0.3, 5.25, F1, 90, { m: 2.0 }); P('wall_shelf', 1.0, 4.12, F1, 0, { m: 1.6 }); P('nameplate', 1.9, 4.9, F1, 270, { m: 1.6 });
         P('paper_sheet', 1.3, 4.12, F1, 0, { m: 1.4 }); P('floor_stain', 1.3, 5.5, F1, 0, { up: 0.02 }); P('cardboard_box', 1.8, 4.2, F1, 30); P('vent_grille', 0.3, 5.85, F1, 90, { m: 0.4 }); P('psx_toy_brick_1', 1.0, 4.9, F1, 40); P('psx_toy_brick_1_2', 0.9, 5.1, F1, 10);
         who('haunted doll', 0.9, 5.1, F1, 90, { stay: true }); who('priest', 1.25, 4.75, F1, 120, { gender: 'female', stay: true, say: ['“Hush. It is asleep.” “What is?” “Hush.”', '“Five beds, four children.” “Where is the fifth?” “You are standing in its room.”', '“The chair rocks it.” “Nobody is in the chair.” “The chair does not need anybody.”'] });
-        ctx.COUNTERS.push({ id: 'tag', x: X(1.5), z: Z(5.2), y: F1, face: 0, plateY: 0.9, radius: 1.7, verb: 'READ', label: 'THE TAG', sub: 'ON THE RAIL OF THE FIFTH COT', action: {},
+        ctx.COUNTERS.push({ id: 'tag', x: X(1.5), z: Z(5.2), y: F1, atY: F1, face: 0, plateY: 0.9, radius: 1.7, verb: 'READ', label: 'THE TAG', sub: 'ON THE RAIL OF THE FIFTH COT', action: {},
             desc: 'A card tied to the rail with a ribbon. The blanket in the cot is tucked in round something that is not there, and the tuck rises and falls, slowly, at exactly your pace.' });
         /* the attic stair's passage, bedroom 3, bedroom 4 (THE WARDROBE: the way to Came A Lot, data.js link `haunted_camelot`) */
         lin('n', 6, 8, F1, 3.5, PLS, T_UP, null); lin('e', 0, 0.9, F1, 3.5, PLS, T_UP, null); lin('e', 3, 6, F1, 3.5, PLS, T_UP, null); lin('s', 6, 8, F1, 3.5, PLS, T_UP, null);

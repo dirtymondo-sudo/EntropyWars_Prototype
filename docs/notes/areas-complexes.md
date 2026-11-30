@@ -16126,4 +16126,12 @@ the wall ... and its raining inside for some reason." The five old rooms (`site_
   Came A Lot (bedroom 2), the well's cellar, the North Pole hearth (the parlour, the chimney's south face), the mystery dungeon's entry (cellar). The rain is off
   (`HQ_ATMOS_SITES.prebuilt_haunted`). The old `_MF_AREA_DELTA_BUILDERS.site_prebuilt_haunted_*` rows are left (no room reads them).
 - **Checked:** the walker reaches every floor from the room's spawn (headless reach), `find-softlocks.js` 0 / 0 / 0 / 0.
+- **THE SECOND PASS (11-30, same day):** (1) THE DARK PATCHES on the cellar floor and the treads were the sun's shadow map: from a floor below, the
+  house's upper floors are not in that map, so the trees' shadows lay indoors. The pit is now levelled low (3.38) under flat `plateau` rows at 3.5
+  with a drawn cobble slab on it (an `arch` part takes no shadow), and a stair `ramp` row takes `noShade: true` (three-renderer.js `_spBuildFlights`:
+  its treads and flanks never receive the map). The two dark marks left at the grand stair's foot and head are the Door Gun lesson's A and B.
+  (2) The stairs say `rails: false`; the grand stair wears the galleries' own dark balustrade, drawn down the slope (`shear`) with a ghost wall a side.
+  (3) A PROP AT A WALL'S FOOT stands on the wall's top: the cellar's pieces say `floor: true` (the racks stood in the kitchen). (4) A COUNTER ON A
+  FLOOR: a counter row's `atY` (three-renderer.js) hangs its plate at that floor and it is found only within 1.7 m of that height (THE TAG showed in
+  the cellar); a mystery dungeon's case board takes it from `entry.y`. Proof: the `pass2_*` pictures.
 - Proof: `/mnt/project-files/haunted-house-rebuild/`.
