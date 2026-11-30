@@ -547,6 +547,46 @@
   "size": 41708,
   "why": "optimizer kept the original (already compressed in place, or under 5 % gain)"
  },
+ "Assets/world/packs/cgtrader_psx_candles/cnd_candle_a.glb": {
+  "size": 10300,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/cgtrader_psx_candles/cnd_candle_fat.glb": {
+  "size": 10300,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/cgtrader_psx_candles/cnd_candle_stub.glb": {
+  "size": 10300,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/cgtrader_psx_candles/cnd_candle_tall.glb": {
+  "size": 10240,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/cgtrader_psx_candles/cnd_clump_4.glb": {
+  "size": 13484,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/cgtrader_psx_candles/cnd_clump_5.glb": {
+  "size": 14512,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/cgtrader_psx_candles/cnd_stick_brass.glb": {
+  "size": 16812,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/cgtrader_psx_candles/cnd_stick_copper.glb": {
+  "size": 15896,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/cgtrader_psx_candles/cnd_stick_iron.glb": {
+  "size": 17388,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/cgtrader_psx_candles/cnd_stick_slim.glb": {
+  "size": 16880,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
  "Assets/world/packs/elbolilloduro/ebd_6twelve_city_bin.glb": {
   "size": 90556,
   "why": "optimizer kept the original (under 5 % gain)"
