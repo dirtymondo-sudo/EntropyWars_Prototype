@@ -7501,3 +7501,13 @@ Relationship Web has no row for either (searched: tarot, artist, paint, pterod),
   (effects in slow motion) to land on a moment.
 - UNSEEN / OWED: the Self-Portrait's painting on its square was not caught in a picture; no finisher scene beyond the data
   row; the AI has no special scoring for either kit; portraits are the 128 px pixel sprites only (no HUD `RACE_PORTRAITS`).
+
+### THE OUROBOROS, THE TAIL CHASE (2026-11-30, PR after #2781)
+mondo: "in the party builder i want it facing sideways ... make it look less like it's autofellating itself ... maybe if it was
+chasing its tail and its body made like an infinity pattern instead of a circle". Done in three-renderer.js THE TAIL CHASE:
+- THE EIGHT: the idle is a figure eight laid nearly flat (`_orTrack`, `_orEight`, `R.lean`); the body is 0.84 of a lap, so the
+  head runs after the tail's tip and never reaches it; its back is up all the way round. A pose that returns `eight: 1` uses it.
+- THE GAP: every ring pose (walk, casts, hit, death, the spells) is 0.9 shut (`R.gap`): the mouth is off the tail. Only Eat the
+  Tail closes it, for the bite.
+- `showYaw` (sprites.js RACE_MODELS_3D, any race): an extra turn in the menu viewers only (party builder stage, dock, tiles);
+  the Ouroboros has PI / 2 so its shape faces you. Battle is untouched.

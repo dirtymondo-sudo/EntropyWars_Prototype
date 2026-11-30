@@ -23104,7 +23104,7 @@ const ThreeRenderer = (function () {
         var coil = o.coil == null ? 1 : o.coil;
         T.q.set(0, 0, 0, 1); T.p.set(0, 0, 0); T.c.set(0, 0, 0);
         for (k = 0; k <= N; k++) {
-            var bend = (k === 0 ? 0 : (typeof coil === 'function' ? coil(k) : coil) * R.ring[k]) + (o.bx ? o.bx(k) || 0 : 0) + (k === N ? (o.hb || 0) : 0);
+            var bend = (k === 0 ? 0 : (typeof coil === 'function' ? coil(k) : coil) * (o.shut ? 1 : R.gap) * R.ring[k]) + (o.bx ? o.bx(k) || 0 : 0) + (k === N ? (o.hb || 0) : 0);
             bsum += bend;
             T.a.setFromAxisAngle(T.X, bend);
             var wy = o.wy ? o.wy(k) || 0 : 0;
@@ -23121,6 +23121,7 @@ const ThreeRenderer = (function () {
         T.e.set(spin, o.turn || 0, o.tilt || 0);   // 'YZX': the spin first, then the lean, then the turn
         T.g.setFromEuler(T.e);
         var c = o.c || [0, R.cy, 0];
+        if (!o.shut) c = [c[0], c[1] + R.lift * Math.cos(o.tilt || 0), c[2]];   // THE GAP: the open ring is a little wider, so its middle stands a little higher
         T.v.copy(piv).multiplyScalar(-1).applyQuaternion(T.g);
         T.g.multiply(q0);
         P.ewOrS0 = { p: [c[0] + T.v.x - R.n.ewOrS0.p.x, c[1] + T.v.y - R.n.ewOrS0.p.y, c[2] + T.v.z - R.n.ewOrS0.p.z], qa: [T.g.x, T.g.y, T.g.z, T.g.w] };
@@ -23129,14 +23130,74 @@ const ThreeRenderer = (function () {
         P.ewOrWingR = { r: [0, -(o.wf || 0), -(o.wr == null ? (o.wl || 0) : o.wr)] };
         return P;
     }
+    /* THE TAIL CHASE (2026-11-30, mondo: "make it look less like it's autofellating itself ... maybe if it was chasing its tail
+       and its body made like an infinity pattern instead of a circle"). Two changes. THE GAP: in every ring pose the mouth is
+       OFF the tail (R.gap: the ring is 0.9 shut, the head runs a length behind the tail's tip); only a pose that says
+       `shut: true` closes it (Eat the Tail, the one moment it bites). THE EIGHT: the idle is no ring at all: the body lies along
+       a figure eight laid nearly flat (an infinity sign) and runs round it, head after tail, never catching it.
+       _orTrack = the eight as a table of points by length (z = a cos t, y = b sin 2t, x = h sin t: the two passes of the
+       crossing go over and under each other); _orEight(o, R) puts every joint ON it, `ph` (0 … 1) of a lap along, and turns each bone
+       down the line to the next joint. The eight lies nearly flat, leaning R.lean toward the viewer, its long way = the
+       unit's front-to-back, and the snake's back is up all the way round (a dragon flying a circuit, never upside down). */
+    function _orTrack(R) {
+        if (R.track) return R.track;
+        var n = 360, i, pts = [], len = [0], body = 0, k;
+        for (k = 0; k <= _OR_NT; k++) body += R.seg[k];
+        var f = function (t, a) { return [0.2 * Math.sin(t), 0.5 * a * Math.sin(2 * t), a * Math.cos(t)]; };
+        for (i = 0; i <= n; i++) { pts[i] = f(i / n * Math.PI * 2, 1); if (i) len[i] = len[i - 1] + Math.hypot(0, pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]); }
+        var a = body / 0.84 / len[n];   // the body is 0.84 of a lap: the head never reaches the tail
+        len = [0];
+        for (i = 0; i <= n; i++) { pts[i] = f(i / n * Math.PI * 2, a); if (i) len[i] = len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]); }
+        return (R.track = { pts: pts, len: len, total: len[n], n: n, a: a, b: 0.5 * a, body: body });
+    }
+    function _orTrackAt(K, s, out) {
+        s = ((s % K.total) + K.total) % K.total;
+        var lo = 0, hi = K.n;
+        while (hi - lo > 1) { var m = (lo + hi) >> 1; if (K.len[m] <= s) lo = m; else hi = m; }
+        var t = (s - K.len[lo]) / ((K.len[hi] - K.len[lo]) || 1), A = K.pts[lo], B = K.pts[hi];
+        return out.set(A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t);
+    }
+    var _orE = null;
+    function _orEight(o, R) {
+        if (!_orE) _orE = { a: new THREE.Vector3(), b: new THREE.Vector3(), x: new THREE.Vector3(), y: new THREE.Vector3(), z: new THREE.Vector3(), m: new THREE.Matrix4(),
+            g: new THREE.Quaternion(), gp: new THREE.Quaternion(), l: new THREE.Quaternion(), h: new THREE.Quaternion(), X: new THREE.Vector3(1, 0, 0) };
+        var E = _orE, K = _orTrack(R), P = {}, N = _OR_NT, k, s = (o.ph || 0) * K.total, lean = o.lean == null ? R.lean : o.lean, sn = Math.sin(lean), cs = Math.cos(lean);
+        var c = o.c || [0, R.hover + K.b * sn + 0.45, 0];
+        for (k = 0; k <= N; k++) {
+            _orTrackAt(K, s, E.a); _orTrackAt(K, s + R.seg[k], E.b);
+            if (o.sw) { E.a.y += o.sw(k) || 0; E.b.y += o.sw(k + 1) || 0; }   // a side wave down the body (in the eight's plane)
+            /* the table is (off the plane, across, along): the plane leans `lean` from level about the long axis, and the
+               snake's back (bone +Y) is the plane's top all the way round: it never flies upside down */
+            var x0 = E.a.x, y0 = E.a.y, x1 = E.b.x, y1 = E.b.y;
+            E.a.set(-x0 * sn + y0 * cs, x0 * cs + y0 * sn, E.a.z); E.b.set(-x1 * sn + y1 * cs, x1 * cs + y1 * sn, E.b.z);
+            E.z.subVectors(E.b, E.a).normalize();
+            E.y.set(-sn, cs, 0).addScaledVector(E.z, -(E.z.x * -sn + E.z.y * cs)).normalize();
+            E.x.crossVectors(E.y, E.z);
+            E.g.setFromRotationMatrix(E.m.makeBasis(E.x, E.y, E.z));
+            if (k === 0) P.ewOrS0 = { p: [c[0] + E.a.x - R.n.ewOrS0.p.x, c[1] + E.a.y - R.n.ewOrS0.p.y, c[2] + E.a.z - R.n.ewOrS0.p.z], qa: [E.g.x, E.g.y, E.g.z, E.g.w] };
+            else {
+                E.l.copy(E.gp).invert().multiply(E.g);
+                if (k === N && o.hb) E.l.multiply(E.h.setFromAxisAngle(E.X, o.hb));
+                P[k === N ? 'ewOrHead' : 'ewOrS' + k] = { qa: [E.l.x, E.l.y, E.l.z, E.l.w] };
+            }
+            E.gp.copy(E.g);
+            s += R.seg[k];
+        }
+        P.ewOrJaw = { r: [o.jaw == null ? -0.1 : o.jaw, 0, 0] };
+        P.ewOrWingL = { r: [0, o.wf || 0, o.wl || 0] };
+        P.ewOrWingR = { r: [0, -(o.wf || 0), -(o.wr == null ? (o.wl || 0) : o.wr)] };
+        return P;
+    }
     /* the ripple that runs round the body: `n` whole waves round the ring, so the bends add up to nothing and the tail stays in the mouth */
     function _orWave(u, amp, n, hz, ph) { return function (k) { return k < 2 || k >= _OR_NT ? 0 : amp * Math.sin((u * hz + (ph || 0) - k * n / _OR_NT) * Math.PI * 2); }; }
     var _OR_POSES = {
-        /* idle (9 s): the wheel turns once on the spot, head after tail. It bobs, a ripple runs down the body, the jaw works on
-           the tail, the wings beat slowly */
+        /* idle (9 s, THE TAIL CHASE): one lap of the figure eight, head after tail. The tail's tip flicks just out of reach, the
+           head snaps at it twice a lap and misses, the wings beat slowly, the whole thing bobs */
         idle: [9.0, function (u, R) {
-            return { spin: R.spin0 + u * Math.PI * 2, c: [0, R.cy + 0.07 * _orSin(u, 3), 0], tilt: 0.05 * _orSin(u, 1), turn: 0.06 * _orSin(u, 1, 0.25),
-                bx: _orWave(u, 0.035, 3, 4), wy: _orWave(u, 0.02, 2, 3), jaw: -0.12 + 0.09 * _orSin(u, 9), wl: 0.1 + 0.22 * _orSin(u, 6), wf: 0.05 };
+            var snap = _orB((u * 2) % 1, 0.62, 0.7, 0.8);
+            return { eight: 1, ph: u, c: [0, R.hover + _orTrack(R).b * Math.sin(R.lean) + 0.45 + 0.06 * _orSin(u, 3), 0],
+                sw: function (k) { return k < 5 ? 0.05 * (5 - k) / 5 * _orSin(u, 6, k * 0.12) : 0; },
+                jaw: -0.05 + 0.5 * snap, hb: -0.1 * snap, wl: 0.15 + 0.25 * _orSin(u, 6), wf: 0.05 };
         }],
         /* the roll (1.5 s a turn): it drops to the floor and rolls like a wheel, wings laid back, a little bounce */
         walk: [1.5, function (u, R) {
@@ -23203,7 +23264,7 @@ const ThreeRenderer = (function () {
         orDevour: [1.4, function (u, R) {
             var g = _orS(u, 0.1, 0.52) * (1 - _orS(u, 0.74, 0.97)), ch = _orS(u, 0.06, 0.12) * (1 - _orS(u, 0.56, 0.62));
             var bite = 0.5 + 0.5 * Math.sin(u * Math.PI * 2 * 5.5 - 1.2);
-            return { coil: 1 + 0.42 * g, spin: R.spin0 + 0.9 * g, c: [0, R.cy - 0.2 * g, 0], wy: function (k) { return 0.035 * g; },
+            return { coil: (1 + 0.42 * g) * (R.gap + (1 - R.gap) * _orS(u, 0.04, 0.14) * (1 - _orS(u, 0.86, 0.98))) / R.gap, spin: R.spin0 + 0.9 * g, c: [0, R.cy - 0.2 * g, 0], wy: function (k) { return 0.035 * g; },
                 bx: function (k) { return k > 18 && k < _OR_NT ? 0.03 * ch * bite : 0; },
                 jaw: -0.1 + 0.42 * ch * bite - 0.15 * g * (1 - ch), hb: 0.1 * ch * bite, wl: 0.5 * g + 0.2 * ch * bite, wf: 0.1 };
         }],
@@ -23242,10 +23303,11 @@ const ThreeRenderer = (function () {
           R.cy = s0.position.y + (ay * Math.cos(R.spin0) - az * Math.sin(R.spin0)); }
         /* the loader's measure is the ring at rest plus the hover under it (the wings do not count: they made it wider than tall) */
         var rad = ex.radius || 1.2;
+        R.lean = 0.5; R.gap = 0.9; R.lift = rad * (1 / R.gap - 1);   // THE GAP: the mouth is off the tail in every ring pose
         root._ew_fitBox = new THREE.Box3(new THREE.Vector3(-0.6, 0, -rad - 0.2), new THREE.Vector3(0.6, R.cy + rad + 0.2, rad + 0.2));
         root.traverse(function (m) { if (m.isSkinnedMesh) m.frustumCulled = false; });   // the bones carry it far outside the straight bind box
         var clips = {};
-        Object.keys(_OR_POSES).forEach(function (slot) { var p = _OR_POSES[slot]; clips[slot] = _abClip(slot, p[0], function (u) { return _orPose(p[1](u, R) || {}, R); }, R); });
+        Object.keys(_OR_POSES).forEach(function (slot) { var p = _OR_POSES[slot]; clips[slot] = _abClip(slot, p[0], function (u) { var o = p[1](u, R) || {}; return o.eight ? _orEight(o, R) : _orPose(o, R); }, R); });
         clips.run = clips.walk; clips.attack = clips.castMelee;
         clips.castMagic = clips.cast; clips.castRanged = clips.cast; clips.castHeal = clips.castSupport;
         clips.castAOE = clips.orReturn; clips.castUltimate = clips.orReturn;
@@ -33087,7 +33149,7 @@ const ThreeRenderer = (function () {
                 }
                 m.visible = dkDress && dkAnim;
                 var inner = new THREE.Group();
-                inner.rotation.y = def.yawOffset || 0;
+                inner.rotation.y = (def.yawOffset || 0) + (def.showYaw || 0);   // showYaw: a unit shown side-on in the menus (the Ouroboros: its circle faces you)
                 inner.add(m);
                 body.add(inner);
                 if (entry.procClips) _procRigAttachEye(m, 'dock');
@@ -76570,7 +76632,7 @@ const ThreeRenderer = (function () {
             // same nesting as the board, so the turntable never clobbers a
             // model's authored facing correction.
             var inner = new THREE.Group();
-            inner.rotation.y = def.yawOffset || 0;
+            inner.rotation.y = (def.yawOffset || 0) + (def.showYaw || 0);   // showYaw: a unit shown side-on in the menus (the Ouroboros: its circle faces you)
             inner.add(m);
             var wrap = new THREE.Group();
             wrap.add(inner);
@@ -78081,7 +78143,7 @@ const ThreeRenderer = (function () {
                 if (def.creatorBase) S.rig = _createAppearanceRig(m, def.raceLook || S.look);
                 S.bake = !S.rig && !entry.procClips;
                 var inner = new THREE.Group();
-                inner.rotation.y = def.yawOffset || 0;
+                inner.rotation.y = (def.yawOffset || 0) + (def.showYaw || 0);   // showYaw: a unit shown side-on in the menus (the Ouroboros: its circle faces you)
                 inner.add(m);
                 var wrap = new THREE.Group();
                 wrap.add(inner);
