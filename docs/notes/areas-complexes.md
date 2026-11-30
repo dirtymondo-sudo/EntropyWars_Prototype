@@ -15531,6 +15531,24 @@ found by tools (not by eye), and where each is fixed:
   (headful, `--gpu=webgpu`); the pass changes ground heights and rows only, nothing a renderer draws its own way.
 - **NOT DONE / SEEN**: the low walk between Valley Road's bank and South Avenue rises 2 m in its last square (rows 142-144); five straddlers stand on
   ground a level off their floor (in67, in93, inM0, inM1, inM10: as in the compact city); every bake prints `THE SPREAD: straddler ...` for them.
+  (FIXED 11-30: see THE PUSHED BUILDINGS STAND ON THEIR GROUND below.)
+
+### THE SPREAD, THE PUSHED BUILDINGS STAND ON THEIR GROUND (2026-11-30, thread "Fix buried building and sidewalk dip")
+mondo 11-30, from The Highway [5,13], square -50,55: "a building kinda buried underground and the sidewalk dipping down weird".
+**Cause.** THE STRADDLERS (the polish pass above). The compact city cut such a back-lot building's floor into the HIGHER of its two plots, its front
+on the lower one. spread.js pushes it wholly onto one side but carried its floor's height with it: `dc:inM10` stood in a 7 x 7 m pit 3.5 m under the
+pavement on every side, and the Highway's new frontage ground (one relaxed lattice hung between the edges round it) hung down to the pit's rim, which
+was the dipping sidewalk. The same in `dc:in93` (3.5 m, its door at the foot of a bank) and `dc:inM0` / `dc:inM1` (1.75 m). These were the pass's
+"NOT DONE: five straddlers a level off their floor".
+**Fix (spread.js section 0, THE FLOOR GOES TO THE GROUND IT NOW STANDS ON).** After the push the building's squares take the ground before its DOOR;
+when the door looks onto the new road, the ground on its other three sides. A building with one of those sides already at its floor is LEFT (`dc:in67`:
+set into a terrace, front and south at grade). Every row carrying its id with a `y` of its own goes up with it (in93's shell arch). The bake prints
+`its floor moved N m` or `left: a side of it stands at its floor` for each.
+**Checked.** find-softlocks traps 0, crevices 0, no new slot by the four; find-bumps the same 2 groups; find-doors 339 walk-ins, 1 drawn closed (as
+before); bake-mall / bake-hero-tower / bake-map rerun (the city's map picture re-put). Pictures: project files `buried-building/`.
+**A scan worth keeping** (not a tool yet): for every `texbuilding`, its footprint's height against the squares round it in `slope.cells`. What it
+still lists, all OLDER than the spread and inside districts (plots a level apart, a building's front on the step): P09-04-B2, P09-06-B2/B3,
+P09-07-B2, P10-07-B2 (Entertainment, front 1.75 m off), P08-09-B2 (north 3.5 m up), P03-05-B1-u2. Not looked at in the game yet.
 
 ### THE HILLS REJOINED (2026-11-28, thread "Rework the Hills with a scenic sign view")
 mondo 11-28: "you didnt catch or fix how disaster city in the hills is split apart now? I think that whole area needs a pass, ideally the disaster city

@@ -108,7 +108,32 @@ function apply(block, opt) {
                          : (S > 0 ? [oh[s * 4 + 2], oh[s * 4 + 3], oh[s * 4 + 2], oh[s * 4 + 3]] : [oh[s * 4], oh[s * 4 + 1], oh[s * 4], oh[s * 4 + 1]]);
             for (let c = 0; c < 4; c++) oh[k * 4 + c] = e[c]; of[k] = 0; if (k < op.length) op[k] = op[s] || 1; });
         tmp.forEach(([a, b, h, fl, pa]) => { const k = sk(a, b); for (let c = 0; c < 4; c++) oh[k * 4 + c] = h[c]; of[k] = fl; if (k < op.length) op[k] = pa; });
-        count.straddlers++; say.push('straddler ' + f.id + ' -> the ' + (ax ? (S > 0 ? 'east' : 'west') : (S > 0 ? 'south' : 'north')) + ' side' + (pk.off >= 0.5 ? ' (floor ' + floor + ', ground off by ' + r3(pk.off) + ')' : '') + (Object.keys(gone).length ? ', cleared ' + JSON.stringify(gone) : ''));
+        /* THE FLOOR GOES TO THE GROUND IT NOW STANDS ON (11-30, mondo: "a building kinda buried underground and the sidewalk dipping down weird").
+           The compact city cut such a building's floor into the higher of its two plots, its front on the lower one. Pushed wholly onto the higher
+           side it kept that floor: a pit 3.5 m under the ground on every side (inM10), or its door at the foot of a bank (in93, inM0, inM1), and
+           the new road's ground hung down to it. Its floor now takes the ground before its DOOR; when the door looks onto the new road, the ground
+           on its other three sides, unless one of those already stands at its floor (a building set into a terrace, in67: left). Every row that
+           carries its id and a height of its own goes up with it. */
+        let lifted = 0;
+        { const A0 = a0 + S * n, A1 = a1 + S * n, cs = S > 0 ? -1 : 1;           // cs: the side (along a) that looks onto the cut
+          const edge = (a, b, c0, c1) => { if (a < 0 || b < 0 || (ax ? a : b) >= ONX || (ax ? b : a) >= ONZ) return null; const k = sk(a, b) * 4; return (oh[k + c0] + oh[k + c1]) / 200; };
+          /* the corners of a neighbour square that touch the building: [low a, high a, low b, high b] sides */
+          const CO = ax ? { la: [1, 3], ha: [0, 2], lb: [2, 3], hb: [0, 1] } : { la: [2, 3], ha: [0, 1], lb: [1, 3], hb: [0, 2] };
+          const ring = { la: [], ha: [], lb: [], hb: [] };
+          for (let b = b0; b <= b1; b++) { ring.la.push(edge(A0 - 1, b, CO.la[0], CO.la[1])); ring.ha.push(edge(A1 + 1, b, CO.ha[0], CO.ha[1])); }
+          for (let a = A0; a <= A1; a++) { ring.lb.push(edge(a, b0 - 1, CO.lb[0], CO.lb[1])); ring.hb.push(edge(a, b1 + 1, CO.hb[0], CO.hb[1])); }
+          const fa = ax ? -Math.round(Math.sin(q)) : Math.round(Math.cos(q)), fb = ax ? Math.round(Math.cos(q)) : -Math.round(Math.sin(q));
+          const front = fa < 0 ? 'la' : fa > 0 ? 'ha' : fb < 0 ? 'lb' : 'hb', cutSide = cs < 0 ? 'la' : 'ha';
+          const med = l => { const v = l.filter(y => y != null).sort((u, w2) => u - w2); return v.length ? v[v.length >> 1] : null; };
+          const atFloor = k => { const v = ring[k].filter(y => y != null); return v.length > 0 && v.every(y => Math.abs(y - floor) < 0.4); };
+          let to = null;
+          if (front !== cutSide) { if (!atFloor(front)) to = med(ring[front]); }
+          else { const others = ['la', 'ha', 'lb', 'hb'].filter(k => k !== cutSide); if (!others.some(atFloor)) to = med([].concat(...others.map(k => ring[k]))); }
+          if (to != null && Math.abs(to - floor) >= 0.4) { lifted = r3(to - floor);
+              for (let a = A0; a <= A1; a++) for (let b = b0; b <= b1; b++) { const k = sk(a, b) * 4; for (let c = 0; c < 4; c++) oh[k + c] = Math.round(to * 100); }
+              T.features.forEach(g => { if (g && g !== f && g.id && re.test(g.id) && typeof g.y === 'number') g.y = r3(g.y + lifted); });
+              if (typeof f.y === 'number') f.y = r3(f.y + lifted); } }
+        count.straddlers++; say.push('straddler ' + f.id + ' -> the ' + (ax ? (S > 0 ? 'east' : 'west') : (S > 0 ? 'south' : 'north')) + ' side' + (pk.off >= 0.5 ? ' (floor ' + floor + ', ground off by ' + r3(pk.off) + (lifted ? ', its floor moved ' + lifted + ' m to the ground it stands on' : ', left: a side of it stands at its floor') + ')' : '') + (Object.keys(gone).length ? ', cleared ' + JSON.stringify(gone) : ''));
       }); }
     const H = new Float32Array(NX * NZ * 4), FL = new Uint8Array(NX * NZ), P = new Uint8Array(NX * NZ), KIND = new Uint8Array(NX * NZ);   // KIND: 1 copied, 2 stretched nature, 3 new city ground, 4 the bay
     const K = (i, j) => j * NX + i;
