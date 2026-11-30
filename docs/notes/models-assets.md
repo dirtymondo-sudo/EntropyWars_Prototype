@@ -2797,6 +2797,13 @@ disaster city, and also for the general's spell." Two zips in R2 `dirtymondo/inb
 - **Where they stand:** Area 51 (areas-complexes.md "AREA 51, THE MILITARY VEHICLES"); the AH-64 on the Late Fees Tower's helipad in
   Disaster City (`districts/E.js`, at 13 m span so it stays on the 10.8 m pad). NOT placed: the cruiser (it wants open sea 180 m long off
   the Harbour or the port quay; the coast is held by the Beach threads today), the trees.
+- **THE WARSHIP ON THE HORIZON (11-30, mondo: "maybe it can just be a weenie off in the distance ... ominously in the background, and it might be
+  used for some cutscenes, but i dont want it to actually be explorable")**: the cruiser is FAR SCENERY, not a prop. It is a piece of THE VISTAS
+  (three-renderer.js `HQ_VISTA_KIT.cruiser`: `url` = the model, `own` = it keeps its own sheets, a row's `y` = its keel as typed) and Disaster City's
+  row in data.js `HQ_VISTAS.rooms` stands it at (800, 70), 270 m past the room's east line, keel at -11.5 (the sea is -1.45). Why not a prop: a
+  placed prop stops drawing at 260 m (`propFarM`), and anything inside the room's box can be swum or sailed to. HOW THE SEA ENDS: the water sheet is
+  drawn to the horizon, but the swimmer and every boat stop at the room's box (x 532 here), an unseen line, no wall drawn (`_hqSwimFree`). To move
+  it or try another place live: `ThreeRenderer.hq.dev.vista([...rows])`. For a cutscene in another room: the same row in that room's vista rows.
 - **The General's air strikes** fly the pack's jets (three-vfx-effects.js `_WPN_MODELS.milF15` / `milF22`, `_finJetMeshy(ts, color, key)`):
   Decapitation Strike = a pair of F-15s, Air Support (his finisher) = the F-15 that drops and the F-22 that comes down. While a pack jet
   streams, the old Meshy F-22 (`jet`) flies, as before. Other races' air strikes are unchanged. Notes: spells-vfx.md.
