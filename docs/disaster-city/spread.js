@@ -598,6 +598,9 @@ function apply(block, opt) {
     /* THE HARBOUR IN THE CITY'S ROOM (2026-11-27, docs/disaster-city/harbour.js): the room grows 40 squares east over the water and the Beach zone's
        Harbour is set down on it. Nothing above this line knows: X0, NX, DX, DZ are the city's own, as before (`DC_NO_HARBOUR=1` = without it). */
     const HB = process.env.DC_NO_HARBOUR ? null : require('./harbour.js').lay({ room, T, H, FL, P, NX, NZ, X0, Z0, b64, count, say });
+    /* THE FLORIDA PACK ON THE BEACH (2026-11-30, docs/disaster-city/florida.js): the pack's umbrellas, loungers, palms and the cabana on the finished room's
+       sand, in the room's own metres (`DC_NO_FLORIDA=1` = without it). */
+    if (!process.env.DC_NO_FLORIDA) require('./florida.js').lay({ room, T, count, say });
     /* the text: a key a line, a row a line in the long lists */
     const rows = (arr, ind) => '[\n' + arr.map(v => ind + ser(v)).join(',\n') + '\n' + ind.slice(4) + ']';
     const write = () => {   // (a function: THE CLEAR WALK moves props on the finished room, then the tool writes the text again)
