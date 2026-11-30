@@ -3416,6 +3416,19 @@ One pass over every walk-in (99 hollow texbuildings) of `site_prebuilt_downtown_
   plinth under their lantern (ghost blockers keep the old sizes); Three Little Worlds' machines are stone (`bricks_3`).
 - THE WORKS LOOK (Traveling Door, Two to Open): the stained drywall is gone, the walls are `urban:MetalCorrugatedPainted3a`.
 - Still stand-in: the fights, the Procession's guardian, no drawn water in Missing Channel, Three Little Worlds is flat.
+## DISASTER CITY, THE CAR PARK — the parking deck is gone (2026-11-30, mondo: "cars hanging off the edge of the building and only one bridge that is wide enough for one car ... completely redone ... or just completely removed ... no parking spots where there is no way to physically park there or have a flow of traffic")
+- `docs/disaster-city/districts/L.js` part 2. The 21 x 7 m deck (a plateau, one 3.5 m ramp) on the Medical staging plot's south band is removed. In its place, on the
+  ground: a car park of 8 x 3 squares (`LOT`, cx 123-130, cy 141-143). IN across the pavement at the west end (off the south road's eastbound lanes), one lane one way
+  east on row 141, six bays at 45 degrees on rows 142-143 (`bay(k)`, a car's heading `BAY_FACE` 135), OUT across the pavement at the east end. Paint = one drawn
+  `k: 'arch'` row `dc:carpark:paint` (bay lines, a hatched corner, IN / OUT lettering). A guard rail behind the bays, the parking sign at the way in, one flood mast.
+- The cars: the ambulance in bay 0, the SUV 1, bay 2 free, the yard's two cars 3 and 5, the Cadillac 4. All on the ground (no `y`).
+- THE OVERPASS stays on square column 131: a south landing (one square, 3.5 m) at the car park's east end, its stair down the same column to the plot's south
+  edge (the foot opens on South Avenue's pavement); a Bayside building and the subway entrance stand east of it, so the stair cannot run east like the north one.
+- `paintCell(cx, cy, 'asphalt')` (bake-disaster-city.js) = the room's own road sheet on a square (a car park, a drive across a pavement); call it in a file's `apply`.
+- LEARNED: the spread drops any fence / rail within 0.9 m of a district line (spread.js `along`): the deck's south rail never reached the game, which is one reason
+  its cars hung over the edge. Keep a rail 1 m inside the line. The east side of column 131 (cx 132-135, cy 141-142) holds a B.js building's inside: never `moveOut` there.
+- Seen in the cloud browser (no GLB models there: the ambulance, the rail and the sign's post were not drawn). Soft-lock finder: traps 0, crevices 0.
+
 ## DISASTER CITY, THE LANDMARKS — the old Downtown's pieces in the 144 plots (2026-11-15, mondo's OK 08:15 "Build it as drawn")
 mondo 11-15: "add a canal, like a little mini venice or san antonoio board walk, leading out to the ocean" · "add a parking deck and overpass" ·
 the Collapse "still fits among the other plots" · "Add whatever makes sense in a plot or district". The Grand Prix (the old ring road's lap
