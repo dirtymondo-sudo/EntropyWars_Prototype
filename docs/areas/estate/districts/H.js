@@ -113,7 +113,7 @@ module.exports = {
         /* what stands inside: a blocker on a square's middle, decor off it, wall pieces on a wall (every row stands on the floor: `floor: true`) */
         const IN = (key, lx, lz, o) => put(CRYPT, key, lx, lz, Object.assign({ floor: true }, o || {}));
         IN('sarcophagus', 0, -1.75, { face: 90, y: 0.3 }); IN('demon_statue', 0, -5.25, { face: 180 }); IN('psxg_coffin', -3.5, 1.75, { face: 0 }); IN('trap_coffin_wood', 3.5, -5.25, { face: 30 });
-        IN('candelabra', -1.75, -4.6, { face: 180 }); IN('candelabra', 1.75, -4.6, { face: 180 }); IN('candle', -1.5, -2.9, { y: 0.3 }); IN('candle', 1.5, -0.5, { y: 0.3 }); IN('candleRing', 0, 4.2);
+        IN('candelabra', -1.75, -4.6, { face: 180 }); IN('candelabra', 1.75, -4.6, { face: 180 }); IN('candle', -1.5, -2.9, { y: 0.3 }); IN('candle', 1.5, -0.5, { y: 0.3 }); IN('cnd_clump_5', 0, 4.2); IN('cnd_candle_tall', -0.5, 4.0); IN('cnd_candle_fat', 0.45, 4.45); IN('cnd_floor_iron', -1.75, 2.9, { noLight: true }); IN('cnd_floor_iron', 1.75, 2.9, { noLight: true });   // (mondo 11-30: the candle circle is out of the game; his candle pack)
         IN('skull_pile', -3.9, -6.0); IN('skull', 2.6, 2.9, { face: 40 }); IN('skull', -2.4, -0.4, { face: 250, y: 0.3 }); IN('stone_urn', 3.9, 5.7); IN('stone_urn', -3.9, 5.7); IN('hw_candles', 3.9, 2.6);
         /* a row's `y` of 1 m or more is a HEIGHT over the room's level 0, not a lift: the Crypt's floor is at 3.5 m (level 2) */
         const G = 3.5; IN('psx_cobweb_1', 4.4, -6.2, { y: G + 2.9 }); IN('psx_cobweb_2', -4.4, 6.2, { y: G + 2.9, face: 180 }); IN('psx_cobweb_4', 4.4, 6.2, { y: G + 2.9, face: 90 }); IN('trap_chain_draped', -4.5, -3.5, { y: G + 2.2, face: 90 });

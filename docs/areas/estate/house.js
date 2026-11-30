@@ -248,7 +248,7 @@ module.exports = function (ctx) {
         wall('v', 6, 1, 3, { dado: true, sk: [null, T_LIB] });                                                                                     // the east passage's wall (the library behind it)
         box(4, 4.5, AT - 0.2, 14.2, 0.12, 10.7, PLS, T_CEIL, { under: true, top: false, sides: false });                                            // the hall's ceiling, two storeys up
         P('crystal_chandelier', 4, 4.6, AT - 0.25, null, { ceil: true });
-        P('rug_round', 4, 4.9, G0, 0, { up: 0.05, h: 0.03 }); P('coffee_table', 4, 4.9, G0, 0, { up: 0.04 }); P('candle_ring', 4, 4.9, G0, 0, { up: 0.5 });   // the hall table
+        P('rug_round', 4, 4.9, G0, 0, { up: 0.05, h: 0.03 }); P('coffee_table', 4, 4.9, G0, 0, { up: 0.04 }); P('cnd_clump_5', 4, 4.9, G0, 0, { up: 0.5, light: true }); P('cnd_stick_brass', 3.86, 4.84, G0, 0, { up: 0.5 }); P('cnd_floor_iron', 2.85, 3.45, G0, 0); P('cnd_floor_iron', 5.15, 3.45, G0, 0);   // the hall table
         P('umbrella_stand', 3.3, 5.75, G0, 0, { up: 0.04 }); P('gclock', 5.8, 3.3, G0, 270, { up: 0.04 }); P('wall_clock', 2.1, 5.6, G0, 90, { m: 2.3 });
         P('lesson_plaque', 5.2, 5.86, G0, 180, { m: 1.5, lesson: 'ledge' });
         [[2.1, 3.6, 90], [2.1, 5.3, 90], [5.9, 3.6, 270], [5.9, 5.3, 270]].forEach((q, i) => P('wall_torch', q[0], q[1], G0, q[2], { m: 2.0, light: i === 1 || i === 2 }));
@@ -273,7 +273,7 @@ module.exports = function (ctx) {
         lin('w', 3, 6, G0, 3.5, PLS, T_DIN, null); lin('s', 0, 2, G0, 3.5, PLS, T_DIN, null); dado('w', 3, 6, G0); dado('s', 0, 2, G0);
         P('west_table', 1, 4.2, G0, 90); P('west_table', 1, 4.9, G0, 90); P('psx_carpet_mp_1', 1, 4.55, G0, 90, { up: 0.02 });
         [[0.55, 4.1, 90], [0.55, 4.6, 90], [0.55, 5.05, 90], [1.45, 4.1, 270], [1.45, 4.6, 270], [1.45, 5.05, 270]].forEach(q => P('west_chair', q[0], q[1], G0, q[2]));
-        P('candelabra', 1, 4.55, G0, 0, { up: 0.8, h: 0.7 }); P('west_dish', 0.86, 4.2, G0, 0, { up: 0.8 }); P('west_soup_bowl', 1.14, 4.4, G0, 0, { up: 0.8 }); P('west_dish_zucchini', 0.86, 4.9, G0, 0, { up: 0.8 }); P('west_glass', 1.1, 5.0, G0, 0, { up: 0.8 });
+        P('candelabra', 1, 4.55, G0, 0, { up: 0.8, h: 0.7 }); P('cnd_stick_brass', 1, 4.2, G0, 0, { up: 0.8 }); P('cnd_stick_brass', 1, 4.9, G0, 0, { up: 0.8 }); P('west_dish', 0.86, 4.2, G0, 0, { up: 0.8 }); P('west_soup_bowl', 1.14, 4.4, G0, 0, { up: 0.8 }); P('west_dish_zucchini', 0.86, 4.9, G0, 0, { up: 0.8 }); P('west_glass', 1.1, 5.0, G0, 0, { up: 0.8 });
         P('psx_display_cabinet_mp_1', 1, 5.72, G0, 180); P('painting_portrait', 0.3, 4.5, G0, 90, { m: 1.6 }); P('west_deer_head', 1, 3.12, G0, 0, { m: 2.2 }); P('gclock', 0.34, 3.3, G0, 90); P('library_chandelier', 1, 4.55, G0 + 3.3, null, { ceil: true });
         /* the library (round the chimney mass) */
         lin('n', 6, 8, G0, 3.5, WD2, T_LIB, { uv: [1.75, 1.75] }); lin('e', 0, 0.7, G0, 3.5, WD2, T_LIB, { uv: [1.75, 1.75] });
@@ -288,6 +288,7 @@ module.exports = function (ctx) {
         thick('u', 3, 7, 8, G0, 3.5, 1, BRK, 0x6a4a44);
         P('chesterfield_sofa', 7, 5.3, G0, 180, { up: 0.04 }); P('curved_couch', 6.5, 4.4, G0, 100, { up: 0.04 }); P('coffee_table', 7.05, 4.6, G0, 0, { up: 0.04 }); P('table_lamp', 7.05, 4.6, G0, 0, { up: 0.5 });
         P('decor_piano', 7.55, 5.65, G0, 200, { up: 0.04 }); P('rug_round', 7.05, 4.6, G0, 0, { up: 0.05, h: 0.03 }); P('painting_portrait', 7.88, 4.6, G0, 270, { m: 1.9 }); P('wall_torch', 6.1, 5.4, G0, 90, { m: 2.0 }); P('wall_shelf', 6.9, 5.9, G0, 180, { m: 1.7 });
+        P('cnd_floor_copper', 7.05, 3.75, G0, 0); P('cnd_floor_copper', 7.95, 3.75, G0, 0); P('cnd_stick_iron', 6.2, 0.6, G0, 0, { up: 0.5 });   // at the hearth's corners; in the library
         who('cursed tv', 6.4, 5.6, G0, 45, { stay: true });
 
         /* ════ THE FIRST FLOOR (10.5) ════ */
@@ -299,7 +300,7 @@ module.exports = function (ctx) {
         wall('v', 2, 0, 4, { y0: F1, tint: T_UP, doors: [[1.5, 'leaf_shabby_wood'], [3.5, 'leaf_shabby_wood']] }); wall('v', 2, 4, 6, { y0: F1, tint: T_UP, sk: [T_NURS, null], doors: [[4.5, 'leaf_white_wood']] });
         wall('v', 6, 0, 6, { y0: F1, tint: T_UP, doors: [[0.5, 'leaf_shabby_wood'], [2.5, 'leaf_shabby_wood'], [4.5, 'leaf_shabby_wood']] });
         sign('237', 2.034, 4.5, F1 + 2.48, 0.5, 0.2, -90, '#f0e8e0', '#3a2c30'); sign('THE ATTIC', 5.966, 0.5, F1 + 2.48, 1.0, 0.2, 90, '#c8b890', '#2a1c14');
-        P('rug_round', 4, 0.5, F1, 0, { up: 0.02, h: 0.03 }); P('coffee_table', 2.5, 5.6, F1, 0); P('candle_ring', 2.5, 5.6, F1, 0, { up: 0.46 }); P('table_lamp', 5.5, 5.6, F1, 0);
+        P('rug_round', 4, 0.5, F1, 0, { up: 0.02, h: 0.03 }); P('coffee_table', 2.5, 5.6, F1, 0); P('cnd_clump_4', 2.5, 5.6, F1, 0, { up: 0.46 }); P('table_lamp', 5.5, 5.6, F1, 0);
         P('wall_torch', 3.0, 0.3, F1, 0, { m: 2.0, light: true }); P('wall_torch', 5.0, 0.3, F1, 0, { m: 2.0 }); P('picture_round_a', 4, 0.3, F1, 0, { m: 2.0 }); P('picture_round_a', 2.12, 2.5, F1, 90, { m: 2.0 });
         P('vent_grille', 5.88, 3.5, F1, 270, { m: 0.4 }); P('library_shelf_full', 5.62, 1.6, F1, 270);
         who('ghost', 3.4, 0.5, F1, 160, { gender: 'female' });
@@ -313,7 +314,7 @@ module.exports = function (ctx) {
         lin('w', 4, 6, F1, 3.5, PLS, T_NURS, null); lin('s', 0, 2, F1, 3.5, PLS, T_NURS, null);
         [[0.45, 4.35], [0.45, 4.95], [0.45, 5.55], [1.0, 5.6]].forEach((q, i) => P('cot', q[0], q[1], F1, i === 3 ? 0 : 90)); P('cot', 1.5, 5.2, F1, 0); P('crib_mobile', 1.5, 5.2, F1 + 3.2, null, { ceil: true });
         P('rocking_chair', 1.1, 4.5, F1, 150); P('coffee_table', 1.6, 4.35, F1, 0); P('music_box', 1.6, 4.35, F1, 0, { up: 0.46 }); P('rug_round', 1.2, 5.0, F1, 0, { up: 0.02, h: 0.03 });
-        P('bare_bulb', 1, 5, F1 + 3.3, null, { ceil: true, light: true }); P('candle_ring', 0.4, 4.15, F1, 0); P('candle_ring', 1.8, 5.8, F1, 0); P('false_window', 1, 5.88, F1, 180, { m: 1.3 });
+        P('bare_bulb', 1, 5, F1 + 3.3, null, { ceil: true, light: true }); P('cnd_candle_tall', 0.4, 4.15, F1, 0); P('cnd_candle_stub', 0.47, 4.2, F1, 40); P('cnd_candle_fat', 1.8, 5.8, F1, 0); P('cnd_candle_a', 1.72, 5.76, F1, 70); P('false_window', 1, 5.88, F1, 180, { m: 1.3 });
         P('picture_round_a', 0.3, 4.65, F1, 90, { m: 2.0 }); P('picture_round_a', 0.3, 5.25, F1, 90, { m: 2.0 }); P('wall_shelf', 1.0, 4.12, F1, 0, { m: 1.6 }); P('nameplate', 1.9, 4.9, F1, 270, { m: 1.6 });
         P('paper_sheet', 1.3, 4.12, F1, 0, { m: 1.4 }); P('floor_stain', 1.3, 5.5, F1, 0, { up: 0.02 }); P('cardboard_box', 1.8, 4.2, F1, 30); P('vent_grille', 0.3, 5.85, F1, 90, { m: 0.4 }); P('psx_toy_brick_1', 1.0, 4.9, F1, 40); P('psx_toy_brick_1_2', 0.9, 5.1, F1, 10);
         who('haunted doll', 0.9, 5.1, F1, 90, { stay: true }); who('priest', 1.25, 4.75, F1, 120, { gender: 'female', stay: true, say: ['“Hush. It is asleep.” “What is?” “Hush.”', '“Five beds, four children.” “Where is the fifth?” “You are standing in its room.”', '“The chair rocks it.” “Nobody is in the chair.” “The chair does not need anybody.”'] });
@@ -340,6 +341,10 @@ module.exports = function (ctx) {
         P('floor_stain', 4.2, 3.6, AT, 0, { up: 0.02 }); P('vent_grille', 4, 0.32, AT, 0, { m: 2.6 }); P('rug_round', 4, 3.4, AT, 0, { up: 0.02, h: 0.03 });
         P('psx_cobweb_4', 0.4, 0.4, AT, 45, { m: 2.6 }); P('psx_cobweb_5', 7.6, 5.6, AT, 225, { m: 2.6 }); P('rocking_chair', 2.2, 4.6, AT, 60); P('meshy_voodoo_doll', 3.6, 2.9, AT, 0, { up: 0.82 });
         P('psx_armchair_1', 5.6, 2.0, AT, 250); P('cardboard_box', 6.3, 5.2, AT, 45); P('mh_barrel', 0.6, 5.4, AT, 0);
+
+        P('cnd_candle_stub', 3.9, 3.3, AT, 0); P('cnd_candle_a', 3.3, 3.1, AT, 30);   // by the trunk
+        P('cnd_candle_stub', 0.9, 4.6, CEL, 0); P('cnd_candle_fat', 1.2, 4.95, CEL, 50); P('cnd_candle_tall', 0.7, 5.05, CEL, 20);   // the cellar: round the coffin
+        P('cnd_stick_slim', 0.45, 3.6, F1, 0, { up: 0.55 }); P('cnd_candle_a', 7.6, 3.4, F1, 0);   // bedroom 2's chest, bedroom 4
 
         /* the words the rooms say (the five old rooms' own lines) */
         ctx.XLINES.push('“The seventh step creaks.” “Nobody is on it.” “The seventh step creaks.”', '“Who pays the lights?” “The house.” “With what?” “The house.”', '“Continuity says one floor.” “The stairs say otherwise.” “The stairs are not on file.”',
