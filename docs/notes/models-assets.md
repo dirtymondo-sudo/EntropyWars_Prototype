@@ -2603,6 +2603,43 @@ parts (wings, jaw) are cut by position and get their own bone. Notes: champions-
 - The pixel sprites: the Sprite AI recipe above (import the cut concept at 128, `sprite_restyle` normal, `palette_extras: 4`,
   `size: 128`, every colour named), 2 tokens each.
 
+## THE MEDIEVAL HUT PACK (2026-11-30, mondo's upload for Came A Lot's insides)
+mondo 11-30: "i have this medieval pack to dress the camelot interiors ... utilize this asset pack along with whats already there, add to model list,
+see where else these would be useful". The zip (`ps1-style-medieval-hut-interior-game-ready-assets-pack.zip`, 841 KB, sha256 894a7671) is ONE
+`Medieval_Assets_Pack.blend` + 21 `.obj` / `.mtl` (the .mtl name pictures that are only packed in the .blend). No licence or maker's name is in the
+zip: the store page says (asked of mondo 11-30). Home: project files `asset-packs/medieval-hut-interior/` (zip, unzipped, the baked GLBs, two
+contact sheets).
+- **THE BAKE** `python3 -I bake-medieval-hut.py <Medieval_Assets_Pack.blend> <out dir>` (needs `pip install bpy`; bpy 5.3 opens the 5.1 file): every
+  piece its own `mh_<name>.glb`, meshes, UVs and pictures UNCHANGED (64 / 128 / 256 px, never resized or repainted). The pack ships every object
+  hidden (the exporter skips a hidden object: the first bake wrote 132-byte files). Only the material rows are edited: a picture with see-through
+  pixels = alphaMode MASK 0.5 (candles, carpets, lanterns), else OPAQUE; NEAREST sampling (the pack's "Closest"); no metal, rough 1.
+- **R2** `Assets/world/packs/medieval_hut_interior/mh_*.glb`, 21 files, 3 to 100 KB each. `find-unoptimized.js --fix` KEPT all 21 originals (under 5 %
+  gain: OPTIMIZE_KEPT.json).
+- **THE CATALOGUE** data.js `HQ_CATALOGUE_ALL`, top block, group `Medieval Hut pack`: `mh_barrel`, `mh_bed` (2.05 x 1.05 x 1.12 m), `mh_candle_l`,
+  `mh_candle_m`, `mh_carpet_1_leather` (a hide), `mh_carpet_2_fur` (a pelt), `mh_carpet_3_woven` (a round straw mat), `mh_chest`, `mh_crate`,
+  `mh_kerosene_lantern` + `_lit`, `mh_lantern` + `_lit`, `mh_pottery` (a clay jug), `mh_sack`, `mh_sack_laying`, `mh_shelf` (a small wall shelf),
+  `mh_stool`, `mh_table`, `mh_tub`, `mh_tub_water`. Sizes are the pack's own metres (`h`, or `span` for the flat ones).
+- **HOW THEY STAND** (learnt in the probe, Came A Lot's houses):
+  - `mh_bed`: its head points along (cos face, sin face) in a room's x, z: face 0 = head to +x, 90 = +z, 180 = -x, 270 = -z. In a `hall()` /
+    `inside()` frame (door at +z) the head is on the back wall at face 270.
+  - `mh_chest`: its long side lies along x at face 0, the latch to +z (the door in a hall frame).
+  - the carpets are ONE flat sheet: `y: 0.04` or they fight the floor. `span` resizes (the mat under a dining table: 2.6).
+  - `mh_shelf` on a wall: `floor: true` + `y` (1.5) + `span` 0.95, 0.5 m in from the wall line; in a hall frame face 90 on the left wall (-x), 270 on
+    the right. A jug on it: `y` + 0.175.
+  - ON A TABLE: `floor: true` + `y` = the table top (`mh_table` 0.84). In Came A Lot's halls NOT `H.on(...)` under 1 m: that lifts from the table's
+    ghost wall and the jug hangs at twice the height. Near a wall a `y` of 1 m or more without `floor: true` stands on the WALL'S TOP (the shelves
+    were over the ceiling on the first run).
+  - the lit lantern and the candles carry a small `glow` sprite; none is a real light (a room has ten).
+- **WHERE THEY ARE USED** (11-30): Came A Lot's 41 houses, the Inn, the Smithy, the Chapel (`docs/areas/camelot/districts/T-houses.js`, `T.js`) and the
+  castle's Gaoler's Room, Cells, Vaults, Kitchen, pantry, Barracks and Guard Room (`bake-camelot-castle.js`). Notes: areas-complexes.md "CAME A LOT,
+  THE MEDIEVAL HUT PACK".
+- **WHERE ELSE THEY FIT** (not built; ideas for the zone threads): the Woods' cabins and the Ranger's hut (bed, stool, table, `mh_kerosene_lantern_lit`);
+  the Western Town / Nowhere (barrels, crates, sacks, the kerosene lamps, the wash tub, beside the western pack); the Estate's Ranch, barn and the
+  Haunted House's cellar; Katana Island's stores and farmhouses (sacks, jugs, the straw mat, barrels); the Harbour's sheds and the Dutchman's hold
+  (barrels, crates, the chest); the North Pole's workshop and the Ski Lodge's store room; Leylines' Babel houses and Stonehenge's camp (jugs, the
+  hide, the pelt); the Sewers' and the plot dungeons' store rooms (crates, barrels, lanterns); the interior kits (`docs/interiors/kits.js`) could
+  take an old-world `back` room from these.
+
 ## THE PSX WESTERN INTERIOR PACK (2026-11-30, bake-western-pack.py; mondo's upload)
 mondo 11-30: "uploaded this zip to the inbox, use it to dress Nowhere (desert town) and its building interiors ... add the models to the asset
 list ... easy for future threads to use and there arent missing items ... see if any of these props would be good to use elsewhere".

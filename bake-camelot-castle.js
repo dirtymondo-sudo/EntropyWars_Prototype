@@ -223,19 +223,20 @@ guard('u', 1, 17, 20, LB, 'stone'); guard('u', 2, 17, 20, LB, 'stone'); guard('v
   dec('crystalBall', 17.5, 5.5, 0, L, { y: 0.8 }); dec('item_potion_flask', 17.2, 5.4, 0, L, { y: 0.8 }); dec('psx_open_book_mp_1', 17.7, 5.7, 40, L, { y: 0.8 }); dec('psx_cobweb_4', 11.4, 4.4, 0, L, { y: 4 }); dec('crystal_cluster', 16.5, 9.3, 0, L);
   who('wizard', 13.5, 6.5, 100, L, say(1, 'wizard'));
   /* the Gaoler's Room, the Cells, the antechamber, the Crypt of Kings, the Ossuary */
-  B('psx_table_large_2', 10, 2, 0, L); B('dojo_weapon_rack', 12, 2, 270, L); dec('psx_chair_mp_1', 10.5, 3.3, 180, L); dec('wall_chains', 9.5, 2.25, 0, L, { y: 1.6 }); dec('cave_torch', 12.6, 2.4, 0, L);
-  B('psx_bed_1', 8, 4, 90, L); B('psx_bed_1', 8, 6, 90, L); dec('skull_pile', 8.4, 8.4, 0, L); dec('wall_chains', 8.25, 8.5, 90, L, { y: 1.5 }); dec('wooden_bucket', 8.6, 5.6, 0, L); dec('cave_torch', 10.5, 9.6, 0, L);
+  B('psx_table_large_2', 10, 2, 0, L); B('dojo_weapon_rack', 12, 2, 270, L); dec('mh_stool', 10.5, 3.4, 20, L); dec('mh_candle_m', 10.35, 2.55, 0, L, { y: 0.9 }); dec('mh_pottery', 10.8, 2.4, 70, L, { y: 0.9 }); dec('wall_chains', 9.5, 2.25, 0, L, { y: 1.6 });   /* THE MEDIEVAL HUT PACK (2026-11-30, mondo's pack for Came A Lot's insides): the gaoler's stool, candle and jug; the two plank beds below (were the mega pack's iron frames) */ dec('cave_torch', 12.6, 2.4, 0, L);
+  B('mh_bed', 8, 4, 180, L); B('mh_bed', 8, 6, 180, L); dec('skull_pile', 8.4, 8.4, 0, L); dec('wall_chains', 8.25, 8.5, 90, L, { y: 1.5 }); dec('wooden_bucket', 8.6, 5.6, 0, L); dec('cave_torch', 10.5, 9.6, 0, L);
   who('skeleton', 8.6, 9.4, 90, L, say(1, 'skeleton'));
   dec('cave_torch', 13.4, 2.4, 0, L); dec('psx_cobweb_5', 16.6, 2.4, 0, L, { y: 3.5 }); B('stone_urn', 14, 2, 0, L); B('stone_urn', 16, 2, 0, L);
   B('sarcophagus', 18, 2, 90, L); B('sarcophagus', 20, 2, 90, L); B('trap_sarcophagus', 18, 3, 0, L); dec('arms_trophy', 19.5, 2.25, 0, L, { y: 2.2 });
   B('skull_pile', 21, 4, 0, L); B('skull_pile', 21, 6, 0, L); B('psxg_coffin', 21, 8, 90, L); B('trap_coffin_open', 19, 9, 0, L); dec('skull', 20.4, 5.5, 60, L); dec('skull', 19.6, 8.4, 200, L); dec('psx_cobweb_4', 21.6, 9.6, 0, L, { y: 3 }); dec('cave_torch', 19.4, 4.4, 0, L);
   who('ghost', 20.5, 7.5, 270, L, say(1, 'ghost'));
   /* the Sally Port passage (west), the Well Chamber (east) */
-  dec('cave_torch', 12.6, 10.4, 0, L); dec('meshy_burlap_sack', 8.5, 10.5, 0, L); B('psx_wooden_crate_2', 12, 11, 0, L);
+  dec('cave_torch', 12.6, 10.4, 0, L); dec('meshy_burlap_sack', 8.5, 10.5, 0, L); dec('mh_sack_laying', 9.2, 10.6, 70, L); B('mh_crate', 12, 11, 0, L);
   dec('wooden_bucket', 21.3, 10.5, 0, L);   // (the well itself is the link's: DOOR_HQ.links well_camelot.b)
   R.must.push(R.sq(20, 11), R.sq(19, 11)); dec('cave_torch', 17.4, 10.4, 0, L);
   /* THE VAULTS (under the Kitchen): the tuns down both walls */
-  for (const v of [2, 4, 6]) { B('psx_metal_barrel_mp_0', 0, v, 0, L); B('psx_metal_barrel_mp_2', 7, v + (v > 2 ? 1 : 0), 0, L); } B('psx_wooden_crate_3', 3, 2, 0, L); B('psx_wooden_crate_2', 4, 2, 0, L); B('bread_rack', 3, 6, 0, L); dec('meshy_burlap_sack', 5.5, 2.5, 0, L); dec('meshy_burlap_sack', 6.3, 2.6, 80, L); dec('psx_glass_bottle_1', 3.5, 3.4, 0, L); dec('cave_torch', 0.4, 8.5, 0, L); dec('cave_torch', 7.6, 8.5, 0, L); dec('psx_cobweb_5', 0.4, 2.4, 0, L, { y: 4 });
+  /* THE MEDIEVAL HUT PACK: the tuns are wood (the pack's barrel and the wish list's oak one, turn about; were the mega pack's steel drums), with the pack's crate and sacks */
+  for (const v of [2, 4, 6]) { B(v === 4 ? 'wooden_barrel' : 'mh_barrel', 0, v, 0, L); B(v === 4 ? 'mh_barrel' : 'wooden_barrel', 7, v + (v > 2 ? 1 : 0), 0, L); } B('psx_wooden_crate_3', 3, 2, 0, L); B('mh_crate', 4, 2, 0, L); B('bread_rack', 3, 6, 0, L); dec('meshy_burlap_sack', 5.5, 2.5, 0, L); dec('mh_sack', 6.3, 2.6, 80, L); dec('mh_sack_laying', 5.9, 3.3, 40, L); dec('psx_glass_bottle_1', 3.5, 3.4, 0, L); dec('cave_torch', 0.4, 8.5, 0, L); dec('cave_torch', 7.6, 8.5, 0, L); dec('psx_cobweb_5', 0.4, 2.4, 0, L, { y: 4 });
   /* THE CISTERN (under the Barracks): the tank the walk goes round, knee deep */
   R.F.push({ k: 'pool', x: X(26), z: Z(5.5), r: 7.6, rz: 7.6, y: -0.25, depth: 0.7, key: 'water', bank: 1.0 });
   for (const q of [[24, 3.5], [28, 3.5], [24, 7.5], [28, 7.5]]) column(q[0], q[1], L, SH, 0.6, DARK);
@@ -278,13 +279,16 @@ guard('u', 1, 17, 20, LB, 'stone'); guard('u', 2, 17, 20, LB, 'stone'); guard('v
       q(-0.7, 1.35, 0.5, 0.05, 0.05, 0.9, null, 0x2a2c30); q(-0.7, 0.75, 0.9, 0.04, 0.6, 0.04, null, 0x2a2c30);          // the crane and its chain
       R.props.push({ key: 'hearth_fire', x, z: r2(z0 + 0.62), y: L, w: 1.4, h: 1.6 }); }
   B('cauldron', 0, 3, 0, L); B('psx_table_large_3', 2, 5, 0, L); B('psx_table_large_3', 2, 7, 0, L); B('deck_oven', 0, 5, 90, L); B('stock_pots', 0, 7, 90, L); B('bread_rack', 4, 4, 270, L); dec('meshy_burlap_sack', 0.5, 8.5, 0, L); dec('wooden_bucket', 3.5, 8.4, 0, L); dec('psx_glass_bottle_2', 2.4, 5.4, 0, L, { y: 0.8 });
-  B('psx_metal_barrel_mp_0', 7, 2, 0, L); B('psx_metal_barrel_mp_2', 7, 3, 0, L); dec('psx_glass_bottle_1', 5.5, 2.5, 0, L); B('bread_rack', 7, 4, 270, L); B('psx_wooden_crate_2', 7, 6, 0, L); dec('meshy_burlap_sack', 5.6, 6.4, 30, L); B('psx_table_large_2', 7, 7, 90, L); dec('stock_pots', 7.4, 9.5, 270, L);
+  /* THE MEDIEVAL HUT PACK: jugs on the kitchen tables, the wash tub, a sack; the pantry's barrels are wood (were steel drums), its crate the pack's */
+  dec('mh_pottery', 2.75, 5.65, 120, L, { y: 0.85 }); dec('mh_pottery', 2.3, 7.4, 0, L, { y: 0.85 }); dec('mh_pottery', 2.65, 7.65, 200, L, { y: 0.85, h: 0.26 }); dec('mh_tub_water', 4.5, 8.5, 0, L); dec('mh_sack', 1.2, 8.6, 50, L);
+  B('mh_barrel', 7, 2, 0, L); B('wooden_barrel', 7, 3, 0, L); dec('psx_glass_bottle_1', 5.5, 2.5, 0, L); B('bread_rack', 7, 4, 270, L); B('mh_crate', 7, 6, 0, L); dec('meshy_burlap_sack', 5.6, 6.4, 30, L); dec('mh_sack_laying', 6.3, 6.7, 300, L); B('psx_table_large_2', 7, 7, 90, L); dec('stock_pots', 7.4, 9.5, 270, L);
   win('v', 0, 4, L, 1); win('v', 0, 7, L, 1); win('v', 30, 4, L, -1); win('v', 30, 7, L, -1);
   /* the Barracks, the Arms Store, the Captain's Room, the Guard Room */
-  for (const v of [2, 4, 6]) { B('dorm_bed', 29, v, 270, L); B('dorm_bed', 26, v, 90, L); } B('sea_chest', 27, 8, 0, L); dec('brazier', 27.5, 5.5, 0, L); dec('banner', 29.75, 8.5, 270, L, { y: 3 });
+  for (const v of [2, 4, 6]) { B('mh_bed', 29, v, 0, L); B('mh_bed', 26, v, 180, L); } dec('mh_carpet_2_fur', 28, 4.5, 90, L, { y: 0.04 });   /* THE MEDIEVAL HUT PACK: the barracks' six plank beds, heads to the walls (were the modern dorm beds), a pelt in the aisle */
+  B('sea_chest', 27, 8, 0, L); dec('brazier', 27.5, 5.5, 0, L); dec('banner', 29.75, 8.5, 270, L, { y: 3 });
   B('dojo_weapon_rack', 22, 2, 90, L); B('armour_stand', 23, 2, 180, L); B('armour_stand', 24, 2, 180, L); dec('spell_shield', 22.3, 3.5, 90, L, { y: 1.6 });
   B('exec_desk', 22, 4, 90, L); B('psx_bed_2', 24, 6, 180, L); dec('map_table', 23.5, 5.5, 0, L); dec('wall_torch', 22.25, 6.5, 90, L, { y: 2.2 });
-  B('psx_table_large_2', 22, 7, 90, L); dec('psx_chair_mp_1', 23.3, 7.6, 270, L); dec('armour_stand', 24.5, 7.5, 200, L);
+  B('psx_table_large_2', 22, 7, 90, L); dec('mh_stool', 23.4, 7.6, 30, L); dec('mh_candle_l', 22.5, 7.25, 0, L, { y: 0.9 }); dec('mh_pottery', 22.4, 7.85, 40, L, { y: 0.9 }); dec('armour_stand', 24.5, 7.5, 200, L);
   who('knight', 27.5, 3.5, 180, L, say(0, 'knight')); who('swordfighter', 23.5, 8.6, 90, L, say(0, 'swordfighter'));
 }
 

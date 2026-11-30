@@ -156,7 +156,15 @@ const hall = (B, id, o) => {
     a.box(-1.75, 0, -3.5, 10.5, 1.05, 0.8, WOODK, 0x8a5e3a, { gain: 1.4, glow: 0.12 }); a.box(-1.75, 1.05, -3.5, 10.7, 0.08, 1.0, WOODK, 0xb88c58, { gain: 1.5, glow: 0.15 }); a.box(-1.75, 0.18, -3.05, 10.5, 0.06, 0.08, null, 0x8a6a30); H.block(-7, -3.5, 3.5, -3.5, 0.9, 1.1);
     H.tankards(-5.6, -3.4, 5, 0.22); H.tankards(0.8, -3.6, 4, 0.2); a.cyl(-0.6, 1.13, -3.5, 0.3, 0.55, WOODK, 0x8a5a34, { seg: 10 }); a.box(2.6, 1.13, -3.5, 0.7, 0.04, 0.42, WOODK, 0x9a6a3c); for (const q of [-0.2, 0.02, 0.24]) a.box(2.6 + q, 1.17, -3.5, 0.18, 0.12, 0.3, null, 0xc89a58);
     /* behind it: four kegs on the floor, three shelves of bottles on the back wall */
-    for (const x of [-6.6, -5.6, 1.6, 2.6]) H.put('wooden_barrel', x, -7.85, 0);   // THE MODEL PASS: the kegs are the wish list's oak barrel (were drawn cylinders)
+    for (const x of [-6.6, -5.6, 1.6, 2.6]) H.put(x === -5.6 || x === 1.6 ? 'mh_barrel' : 'wooden_barrel', x, -7.85, 0);   // THE MODEL PASS: the kegs are the wish list's oak barrel (were drawn cylinders); THE MEDIEVAL HUT PACK: every other keg is the pack's
+    /* THE MEDIEVAL HUT PACK (2026-11-30, mondo's pack for Came A Lot's insides): four stools pulled up to the bar (tight to it, on the bar's own
+       squares, off the door's column), jugs and a lit lantern on the bar top, a jug on each long table, the wash tub and sacks in the kitchen
+       corner, a crate and a sack by the door, a straw mat and a stool in the minstrels' corner. */
+    for (const x of [-6.2, -4.9, 1.1, 2.4]) H.put('mh_stool', x, -2.72, (x * 40) % 360, { noBlock: true });
+    H.put('mh_pottery', -3.1, -3.45, 30, { y: 1.13 }); H.put('mh_pottery', -2.75, -3.62, 200, { y: 1.13, h: 0.26 }); H.put('mh_lantern_lit', -6.7, -3.5, 0, { y: 1.13 }); H.put('mh_lantern_lit', 3.2, -3.3, 0, { y: 1.13 });
+    H.put('mh_tub_water', 7.7, -8.0, 0); H.put('mh_sack', 9.6, -5.6, 30); H.put('mh_sack_laying', 9.4, -6.5, 160);
+    H.put('mh_crate', 9.4, 6.6, 12); H.put('mh_sack_laying', 8.3, 8.1, 250); H.put('mh_carpet_3_woven', -8.5, 6.9, 0, { y: 0.04, span: 2.4 }); H.put('mh_stool', -7.3, 6.5, 30, { noBlock: true });
+    for (const s of [-1, 1]) H.on('mh_pottery', s * 7 + 0.55, 3.35, TT, 90 + s * 40);
     for (const y of [1.5, 2.1, 2.7]) { a.box(-1.75, y, -D2 + 0.55, 6.4, 0.05, 0.36, WOODK, 0x7a5632); a.cyl(-4.6, y + 0.05, -D2 + 0.55, 0.05, 0.28, null, [0x3a6a3a, 0x7a4a24, 0xb08a30][Math.round(y * 10) % 3], { seg: 6, n: 20, step: [0.3, 0, 0], glow: 0.08 }); }
     a.box(-4.95, 1.2, -D2 + 0.55, 0.08, 1.9, 0.36, WOODD, 0x5a4230, { n: 2, step: [6.4, 0, 0] });
     /* the kitchen corner (the back right squares) */
@@ -196,6 +204,8 @@ const hall = (B, id, o) => {
     for (let k = 0; k < 4; k++) H.put('floor_runner', 0, -4.65 + k * 4.1, 90, { span: 4.1, y: 0.04 });   // THE MODEL PASS: the wish list's woven runner, four lengths end to end (was a drawn crimson strip)
     for (const j of [2, 3, 4]) for (const i of [0, 1, 3, 4]) { const q = H.sq(i, j); H.put('catholic_pew', q[0], q[1], 0); }
     for (const z of [-3.6, 1.9]) { H.torch('l', z, 2.4); H.torch('r', z, 2.4); }
+    /* THE MEDIEVAL HUT PACK: tallow candles at the angels' feet, a clay jug either end of the chancel step */
+    for (const s of [-1, 1]) { H.put('mh_candle_l', s * 6.15, -7.75, 0); H.put('mh_candle_m', s * 6.4, -7.5, 0); H.put('mh_candle_l', s * 7.7, -7.6, 0); H.put('mh_pottery', s * 4.7, -7.3, s * 60 + 90); }
     H.put('stone_urn', 3.3, 9.0, 0); H.put('hw_candles', -3.2, 9.4, 0); H.put('hw_candles', -1.2, -7.4, 0); H.put('hw_candles', 1.2, -7.4, 0);
     H.light('f', 0, 3.6, 1.6, 2.4, ROSE, 1.0, WALL, STONE2);
 }
@@ -217,7 +227,11 @@ const hall = (B, id, o) => {
     for (const y of [1.7, 2.3]) a.box(W2 - 0.5, y, -1.75, 0.3, 0.05, 5.2, WOODK, 0x7a5632);
     a.box(W2 - 0.5, 1.75, -3.4, 0.2, 0.34, 0.2, null, 0x3a3230, { n: 4, step: [0, 0, 0.9] }); a.box(W2 - 0.5, 2.35, -3.0, 0.16, 0.2, 0.5, null, 0x6a6c70, { n: 3, step: [0, 0, 1.2] });
     H.put('armour_stand', 3.5, -7, 180); H.put('armour_stand', 7, -7, 180); H.put('dojo_weapon_rack', 7.75, 5.25, 270); H.put('sea_chest', -7, 3.5, 90);
-    H.put('psx_wooden_crate_2', -7.7, 7.6, 0); H.put('psx_wooden_crate_1', -6.4, 7.9, 30); H.put('meshy_burlap_sack', -7.9, 0.4, 0); H.put('meshy_burlap_sack', -7.3, -0.5, 60); H.put('wooden_bucket', -5.4, -5.6, 0);
+    H.put('mh_crate', -7.7, 7.6, 0); H.put('psx_wooden_crate_1', -6.4, 7.9, 30); H.put('meshy_burlap_sack', -7.9, 0.4, 0); H.put('mh_sack', -7.3, -0.5, 60); H.put('wooden_bucket', -5.4, -5.6, 0);
+    /* THE MEDIEVAL HUT PACK (2026-11-30): the big crate and a sack (above, mixed with the old ones), the smith's stool at his bench, a lit lantern
+       and a jug on the bench, a second water tub by the quench trough, a tanned hide on the boards by the chest, a sack on its side */
+    H.put('mh_stool', 6.7, 0.5, 20, { noBlock: true }); H.put('mh_lantern_lit', 7.75, -4.4, 0, { y: 0.96 }); H.put('mh_pottery', 7.9, 1.0, 100, { y: 0.96 }); H.put('mh_tub_water', 0.35, -8.0, 0);
+    H.put('mh_carpet_1_leather', -5.3, 3.5, 90, { y: 0.04 }); H.put('mh_sack_laying', -7.6, 1.4, 20);
     /* the tool wall (back wall, right of the forge): two rails, hammers and tongs hung on them; the coal heap; a horse in for shoeing */
     for (const y of [1.6, 2.2]) a.box(1.75, y, -D2 + 0.42, 6.0, 0.08, 0.08, WOODD, 0x5a4230, { gain: 1.4 });
     for (let k = 0; k < 6; k++) { const x = -0.9 + k * 1.05; a.box(x, 1.2 + (k % 2) * 0.6, -D2 + 0.48, 0.05, 0.46, 0.05, WOODK, 0x8a6238); a.box(x, 1.56 + (k % 2) * 0.6, -D2 + 0.48, k % 3 ? 0.26 : 0.16, 0.1, 0.1, null, 0x4a4c50); }

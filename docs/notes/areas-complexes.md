@@ -15874,6 +15874,31 @@ You dont get to the sewers by a random door in a random building."
   Garage with a test row (`--pre=DOOR_HQ.rooms.garage.doors.push({... way:'manhole' ...})`): `/mnt/project-files/sewer-manholes/`. Not seen
   in the city itself.
 
+## CAME A LOT, THE MEDIEVAL HUT PACK — the insides dressed with mondo's pack (2026-11-30)
+mondo 11-30: "i have this medieval pack to dress the camelot interiors ... utilize this asset pack along with whats already there". The pack, its
+bake, the 21 `mh_*` catalogue rows and HOW EACH PIECE STANDS (bed head, chest latch, the shelf on a wall, a jug on a table): models-assets.md
+"THE MEDIEVAL HUT PACK". What changed, mixed with what stood there:
+- **THE 41 HOUSES** (`T-houses.js` `insides()`): the DRAWN table, its two drum stools, cup and glowing box -> `mh_table`, two `mh_stool`, a jug, and a
+  lit lantern (odd houses) or a candle (even). The DRAWN bed -> `mh_bed` (head on the back wall) with `mh_chest` at its foot; the townhouse keeps its
+  `sea_chest` on its own square, the burgher keeps his drawn four-poster. A mat before every hearth: the straw mat (townhouse, shop), the pelt
+  (cottage), the hide (yard house); the burgher a big straw mat under his dining table. The drawn shelf plank with three drawn pots -> two
+  `mh_shelf` with jugs. The corner's barrel and sack are the pack's in every other house (`wooden_barrel` / `meshy_burlap_sack` in the rest) + a
+  sack on its side. The shop: the pack's crate and sacks beside the mega pack's small crate, two jugs and a lantern on the counter (one drawn loaf
+  block stays). The cottage: the wash tub by the straw. The yard house: the pack's barrel beside the oak one, a crate.
+  STILL DRAWN: the hearths, the shop counter, the yard house's workbench, the burgher's four-poster, the candle sconces.
+- **THE INN** (`T.js`): four stools at the bar (tight to it, `noBlock`, off the door's column), jugs and two lanterns on the bar, two of the four kegs
+  the pack's, a jug on each long table, the tub and sacks in the kitchen corner, a crate and a sack by the door, a straw mat and a stool in the
+  minstrels' corner.
+- **THE SMITHY**: the pack's crate and a sack mixed in, the smith's stool at the bench, a lantern and a jug on it, a second tub by the quench trough,
+  a hide on the boards. **THE CHAPEL**: tallow candles at the angels' feet, a jug either end of the chancel step.
+- **THE CASTLE** (`bake-camelot-castle.js`, room `site_prebuilt_camelot_palace`): the Cells' two iron hospital beds -> `mh_bed`; the Gaoler's and the
+  Guard Room's modern chairs -> `mh_stool`, a candle and a jug on their tables; the Vaults' and the pantry's STEEL DRUMS -> wood (`mh_barrel` and
+  `wooden_barrel` turn about); crates and sacks mixed; the Kitchen: jugs on the tables, the tub; the Barracks' six modern dorm beds -> `mh_bed`, heads
+  to the walls, a pelt in the aisle. The royal floors are untouched (their furniture is finer than a hut's).
+- **THE COUNT**: the kingdom's tool writes 2,281 props (was 1,749: +532, of 16 pack models of 3 to 100 KB, drawn by the instance pass: one draw a model a 64 m cell; the houses' drawn tables, beds and shelves are gone from the arch row); 0 unreached squares; the palace walked
+  52 / 52 stops. Seen: four probe runs, 35 views, no page error (proof: project files `camelot-medieval-pack/`).
+- NOT DONE: no NPC was added or moved; no door changed. The kerosene lamps are in the catalogue but not in Came A Lot (not medieval).
+
 ## NOWHERE, THE WESTERN PACK PASS (2026-11-30, mondo's upload "PSXWesternInteriorPack.zip"; docs/areas/desert/districts/W.js)
 mondo: "use it to dress Nowhere (desert town) and its building interiors. Not everything from this asset pack has to be used, and not
 everything in the current interiors has to be replaced, it can be a mix of both ... whatever looks and feels the best." The pack and its 35

@@ -939,6 +939,90 @@
   "size": 33900,
   "why": "already compressed in place"
  },
+ "Assets/world/packs/medieval_hut_interior/mh_barrel.glb": {
+  "size": 33932,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/medieval_hut_interior/mh_bed.glb": {
+  "size": 131476,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/medieval_hut_interior/mh_candle_l.glb": {
+  "size": 32788,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/medieval_hut_interior/mh_candle_m.glb": {
+  "size": 32788,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/medieval_hut_interior/mh_carpet_1_leather.glb": {
+  "size": 38872,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/medieval_hut_interior/mh_carpet_2_fur.glb": {
+  "size": 43732,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/medieval_hut_interior/mh_carpet_3_woven.glb": {
+  "size": 18412,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/medieval_hut_interior/mh_chest.glb": {
+  "size": 31044,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/medieval_hut_interior/mh_crate.glb": {
+  "size": 19296,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/medieval_hut_interior/mh_kerosene_lantern.glb": {
+  "size": 14100,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/medieval_hut_interior/mh_kerosene_lantern_lit.glb": {
+  "size": 15864,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/medieval_hut_interior/mh_lantern.glb": {
+  "size": 16448,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/medieval_hut_interior/mh_lantern_lit.glb": {
+  "size": 15604,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/medieval_hut_interior/mh_pottery.glb": {
+  "size": 13792,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/medieval_hut_interior/mh_sack.glb": {
+  "size": 37332,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/medieval_hut_interior/mh_sack_laying.glb": {
+  "size": 32912,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/medieval_hut_interior/mh_shelf.glb": {
+  "size": 37204,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/medieval_hut_interior/mh_stool.glb": {
+  "size": 39804,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/medieval_hut_interior/mh_table.glb": {
+  "size": 42620,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/medieval_hut_interior/mh_tub.glb": {
+  "size": 36424,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/medieval_hut_interior/mh_tub_water.glb": {
+  "size": 36440,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
  "Assets/world/packs/nikogillsky_psx_western_interior/west_painting_mesa.glb": {
   "size": 9472,
   "why": "optimizer kept the original (under 5 % gain)"
