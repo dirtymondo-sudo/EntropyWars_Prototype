@@ -596,6 +596,8 @@ const RACE_SPRITE_GENDERS = {
   'mechanic': 'male',   // 2026-11-19 THE NEW RACES 3
   'janitor': 'male',   // 2026-11-19 THE NEW RACES 3
   'trucker': 'male',   // 2026-11-19 THE NEW RACES 3
+  'barbarian': 'both',   // 2026-11-30 THE BARBARIAN + THE AMAZON
+  'amazon': 'female',   // 2026-11-30 THE BARBARIAN + THE AMAZON (one body; the model def sits under female)
   'gladiator': 'both',   // 2026-11-19 THE COMING RACES
   'farmer': 'male',   // 2026-11-19 THE COMING RACES
   'jellyfish ufo': 'both',   // 2026-11-19 THE COMING RACES; 2026-11-28 THE COATS: the deep sea crown is its female side
@@ -5138,6 +5140,9 @@ EW_MH_WEAR.push(['ewm_t2politician_outfit', 'Politician suit (Meshy remake)', 'e
   /* THE WEAPONS IN THE HANDS (2026-11-22): the six units whose weapon is their identity and had no MPFB version */
   ['ewm_t2swordfighterm_hat', 'Swordfighter (him) topknot (Meshy remake)', 'hats', 56], ['ewm_t2swordfighterm_outfit', 'Swordfighter (him) kimono + hakama (Meshy remake)', 'equipment', 40],
   ['ewm_t2shogun_hat', 'Shogun helmet (Meshy remake)', 'hats', 56], ['ewm_t2shogun_outfit', 'Shogun armour (Meshy remake)', 'equipment', 40],
+  /* THE BARBARIAN + THE AMAZON (2026-11-30): Meshy T2 outfits from mondo's picked concepts (no weapons in them) */
+  ['ewm_t2barbarian_outfit', 'Barbarian loincloth + boots (Meshy)', 'equipment', 40], ['ewm_t2barbarianf_outfit', 'Barbarian (her) fur bikini + boots (Meshy)', 'equipment', 40],
+  ['ewm_t2amazon_outfit', 'Amazon bronze bikini + greaves (Meshy)', 'equipment', 40],
   ['ewm_t2gladiator_hat', 'Gladiator helmet (Meshy remake)', 'hats', 56], ['ewm_t2gladiator_outfit', 'Gladiator outfit (Meshy remake)', 'equipment', 40],
   ['ewm_t2gladiatorf_hat', 'Gladiator (her) helmet (Meshy remake)', 'hats', 56], ['ewm_t2gladiatorf_outfit', 'Gladiator (her) outfit (Meshy remake)', 'equipment', 40],
   ['ewm_t2ninja_hat', 'Ninja hood (Meshy remake)', 'hats', 56], ['ewm_t2ninja_outfit', 'Ninja suit (Meshy remake)', 'equipment', 40],
@@ -5711,7 +5716,7 @@ const EW_WEAR_SHELF_MOVE = {
   ewf_fur: 'fur', ewf_fur_werewolf: 'fur',   // THE FUR (category 'underwear' for the layering, its own tab)
 };
 /* REMAKE BATCH 3 OF 3 (2026-11-13, docs/notes/meshy-remake-batches.md: politician .. wizard F) */
-Object.assign(EW_WEAR_SHELF_MOVE, { ewm_t2swordfighterm_outfit: 'armour', ewm_t2shogun_outfit: 'armour', ewm_t2gladiator_outfit: 'armour', ewm_t2gladiatorf_outfit: 'armour', ewm_t2ninja_outfit: 'armour', ewm_t2ninjaf_outfit: 'armour' });   // THE WEAPONS IN THE HANDS 11-22
+Object.assign(EW_WEAR_SHELF_MOVE, { ewm_t2barbarian_outfit: 'armour', ewm_t2barbarianf_outfit: 'armour', ewm_t2amazon_outfit: 'armour', ewm_t2swordfighterm_outfit: 'armour', ewm_t2shogun_outfit: 'armour', ewm_t2gladiator_outfit: 'armour', ewm_t2gladiatorf_outfit: 'armour', ewm_t2ninja_outfit: 'armour', ewm_t2ninjaf_outfit: 'armour' });   // THE WEAPONS IN THE HANDS 11-22
 Object.assign(EW_WEAR_SHELF_MOVE, { ewm_t2politician_outfit: 'armour', ewm_t2priest_outfit: 'armour', ewm_t2nun_outfit: 'armour', ewm_t2professor_outfit: 'armour', ewm_t2ringmaster_outfit: 'armour', ewm_t2santa_outfit: 'armour', ewm_t2scarecrow_outfit: 'armour', ewm_t2shaman_outfit: 'armour', ewm_t2sheriff_outfit: 'armour', ewm_t2sidekick_outfit: 'armour', ewm_t2spy_outfit: 'armour', ewm_t2succubus_outfit: 'armour', ewm_t2superhero_outfit: 'armour', ewm_t2superherof_outfit: 'armour', ewm_t2swordfighter_outfit: 'armour', ewm_t2telepath_outfit: 'armour', ewm_t2timecop_outfit: 'armour', ewm_t2valkraye_outfit: 'armour', ewm_t2vampire_outfit: 'armour', ewm_t2witch_outfit: 'armour' });
 /* (end of remake batch 3) */
 /* T2 SHELF B1 >>> (meshy-remake-batches.md batch 1 of 3, 2026-11-13; written by the thread, edit by hand freely) */
@@ -7067,6 +7072,31 @@ RACE_CREATOR_LOOKS['vtuber'] = {
     "wearTint":{"mhw_punkduck_high_neck_crop_top":"#f4f6fa","mhw_toigo_tiered_mini_skirt":"#8fdcff","mhw_scailman_gogo_platform_boots":"#f4f6fa"},"wearFabric":{},
     "bust":0.3,"waist":-0.3,"hips":0.15},
 };
+/* ⚔️ THE BARBARIAN + THE AMAZON (2026-11-30, thread "Build the Barbarian and the Amazon"; Hyperbolea, the land the Flood never reached;
+   mondo's picks of the concepts: Barbarian him 10, her 12, Amazon 14, the greatsword 16, the spear and the round shield). MPFB bodies
+   in their Meshy T2 outfits (bake-outfit.py: `ewm_t2barbarian_outfit`, `ewm_t2barbarianf_outfit`, `ewm_t2amazon_outfit`), pack hair.
+   The races have NO Meshy model: they are in EW_CREATOR_LOOK_RACES, so these looks ARE their default (battle, forge, exploration).
+   mondo 11-30: fewer accessories, the women brunette "basically a bikini", no capes or flowing parts. Weapons are separate (the hold). */
+RACE_CREATOR_LOOKS['barbarian'] = {
+  male: {"model":"creator","version":2,"idle":"Idle_11","body":"mpfb_male","height":1.06,"mhSkin":"young_caucasian_male","mhEyes":"brown","mhBrows":"eyebrow001","browTint":"pick","browColor":"#1e1510",
+    "hair":"mh_long01","hairColor":"#1e1510","outfit":"none","bottoms":"none","outer":"none","feet":"none","jaw":0.2,
+    "muscle":0.9,"shoulders":0.6,"vshape":0.6,"pecs":0.5,"upperArms":0.6,"thighs":0.3,"calves":0.3,
+    "wear":["ewm_t2barbarian_outfit","ewb_beard_scruffy"],"wearTint":{"ewb_beard_scruffy":"#1e1510"},"wearFabric":{}},
+  female: {"model":"creator","version":2,"idle":"Idle_11","body":"mpfb_female","height":0.97,"mhSkin":"toigo_light_skin_with_natural_makeup","mhEyes":"brown","mhBrows":"eyebrow010",
+    "jaw":-0.4,"head":-0.2,"nose":-0.3,"noseWidth":-0.4,"eyeSize":0.15,"browRidge":-0.6,"mouthCorners":0.25,"mhLashes":"mindfront_eyelashes_04",
+    "lipTint":"pick","lipColor":"#8a3a3a","browTint":"pick","browColor":"#1e1410","linerTint":"pick","linerColor":"#0e0b0c",
+    "hair":"mh_punkduck_alpha7_curly","hairColor":"#3a2316","outfit":"none","bottoms":"none","outer":"none","feet":"none",
+    "wear":["ewm_t2barbarianf_outfit"],"wearTint":{},"wearFabric":{},
+    "bust":0.4,"waist":-0.3,"hips":0.25,"muscle":0.3,"glutes":0.3,"thighs":0.2},
+};
+RACE_CREATOR_LOOKS['amazon'] = {
+  female: {"model":"creator","version":2,"idle":"Idle_11","body":"mpfb_female","height":0.99,"mhSkin":"toigo_light_skin_with_natural_makeup","mhEyes":"brown","mhBrows":"eyebrow010",
+    "jaw":-0.4,"head":-0.2,"nose":-0.3,"noseWidth":-0.4,"eyeSize":0.15,"browRidge":-0.6,"mouthCorners":0.25,"mhLashes":"mindfront_eyelashes_04",
+    "lipTint":"pick","lipColor":"#9a4a44","browTint":"pick","browColor":"#1a1210","linerTint":"pick","linerColor":"#0e0b0c",
+    "hair":"mh_ponytail01","hairColor":"#2a1a12","outfit":"none","bottoms":"none","outer":"none","feet":"none",
+    "wear":["ewm_t2amazon_outfit"],"wearTint":{},"wearFabric":{},
+    "bust":0.35,"waist":-0.3,"hips":0.2,"muscle":0.35,"glutes":0.3,"thighs":0.2},
+};
 const RACE_CREATOR_LOOK_DEFS = {
   'streamer': { basicAttackKind: 'punch' },   // 2026-11-18 THE STREAMER + E-GIRL: the keyboard slam (nothing held; the VFX throws the keycaps)
   'vtuber': { basicAttackKind: 'magic' },   // 2026-11-18 THE V-TUBER: the pixel heart bolt (a cast, nothing held)
@@ -7085,6 +7115,13 @@ const RACE_CREATOR_LOOK_DEFS = {
     grip: { c: [0.31, -0.013, 0], down: [1, 0, 0], barrel: [0, -1, 0], cant: 35, depth: 0.25, back: 0.22 } },
     hold2: { key: 'wp_war_fan', bone: 'LeftHand', pos: [0, 0, 0], rot: [0, 0, 0], h: 0.5,   // the iron war fan, open, in the other hand
     grip: { c: [0, -0.04, 0], down: [0, -1, 0], barrel: [1, 0, 0], depth: 0.25, back: 0.22 } } },
+  /* ⚔️ THE BARBARIAN + THE AMAZON (2026-11-30): the bronze greatsword (Meshy, tip down in its GLB, the long grip at +y); her spear
+     upright beside the arm like the wizard's staff (cant -80), the round shield on the other forearm (`open`: no grip, worn) */
+  'barbarian': { basicAttackKind: 'slash', hold: { key: 'wp_greatsword', bone: 'RightHand', pos: [0, 0, 0], rot: [0, 0, 0], h: 1.45,
+    grip: { c: [0, 0.33, 0], down: [0, 1, 0], barrel: [1, 0, 0], cant: 35, depth: 0.25, back: 0.22 } } },
+  'amazon': { basicAttackKind: 'melee', hold: { key: 'wp_amazon_spear', bone: 'RightHand', pos: [0, 0, 0], rot: [0, 0, 0], h: 2.0,
+    grip: { c: [-0.08, 0, 0], down: [-0.94, 0, 0.34], barrel: [0, 1, 0], cant: -80, depth: 0.25, back: 0.22 } },
+    hold2: { key: 'wp_amazon_shield', bone: 'LeftForeArm', open: true, pos: [0.05, 0.12, 0], rot: [0, 0, 90], h: 0.7 } },
   'gladiator': { basicAttackKind: 'slash', hold: { key: 'wp_gladius', bone: 'RightHand', pos: [0, 0, 0], rot: [0, 0, 0], h: 0.7,
     grip: { c: [0.33, 0, 0], down: [1, 0, 0], barrel: [0, -1, 0], cant: 35, depth: 0.25, back: 0.22 } } },
   'ninja': { basicAttackKind: 'throw', weaponProj: 'proj-shuriken', hold: { key: 'wp_shuriken', bone: 'RightHand', pos: [0, 0, 0], rot: [0, 0, 0], h: 0.13,   // a star in the fist, its points between the fingers
@@ -7172,6 +7209,7 @@ const EW_SPELL_WEAPON = {
   raceDriveBy: 'gun',
 };
 const EW_WEAPON_STYLE = {
+  'barbarian': 'blade', 'amazon': 'baton',
   'swordfighter': 'blade', 'shogun': 'blade', 'knight': 'blade', 'king arthur': 'blade', 'gladiator': 'blade', 'pirate': 'blade',
   'sheriff': 'gun', 'marksman': 'gun', 'gangster': 'gun', 'spy': 'gun', 'barbarella': 'gun', 'men in black': 'gun', 'time cop': 'gun',
   'cowboy': 'gun', 'police officer': 'baton', 'ninja': 'star', 'robinhood': 'bow', 'wizard': 'staff', 'popstar': 'mic', 'scarecrow': 'sickle',
@@ -7391,7 +7429,7 @@ RACE_REMADE_LOOKS['vtuber'] = RACE_CREATOR_LOOKS['vtuber'];   // 2026-11-18 THE 
 /* the races whose creator look is their DEFAULT (the human base + the DOOR Agent; + the saved race looks only while
    EW_RACE_LOOKS_ARE_DEFAULT is on). THE MESHY DEFAULT: every race may WEAR a creator look (ewCreatorLookRace); only these
    wear one without the slot picking it. */
-const EW_CREATOR_LOOK_RACES = ['homosapien', 'door agent'].concat(EW_RACE_LOOKS_ARE_DEFAULT ? Object.keys(RACE_CREATOR_LOOKS) : []);
+const EW_CREATOR_LOOK_RACES = ['homosapien', 'door agent', 'barbarian', 'amazon'].concat(EW_RACE_LOOKS_ARE_DEFAULT ? Object.keys(RACE_CREATOR_LOOKS) : []);
 function ewCreatorLookRace(race) { return typeof race === 'string' && !!race; }   // THE MESHY DEFAULT: the creator dresses every unit
 function getCharacterAppearanceModel(race, gender, appearance) {
   const own0 = ewCreatorLookRace(race) && normalizeCharacterAppearance(appearance);
