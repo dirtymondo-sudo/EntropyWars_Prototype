@@ -8,11 +8,11 @@
    bone stacks along the walls, candles in every niche, the warm wall's glow. */
 'use strict';
 exports.dress = ctx => { const { P, dec } = ctx;
-    P('stone_altar', 18, 5, { face: 0 }); P('wooden_cross', 18, 3, { face: 0 }); [[15, 3], [21, 3], [15, 7], [21, 7]].forEach(q => P('sarcophagus', q[0], q[1], { face: 90 })); P('candle_ring', 16, 5); P('candle_ring', 20, 5); P('confessional_booth', 22, 8, { face: 270 });
+    P('stone_altar', 18, 5, { face: 0 }); P('wooden_cross', 18, 3, { face: 0 }); [[15, 3], [21, 3], [15, 7], [21, 7]].forEach(q => P('sarcophagus', q[0], q[1], { face: 90 })); P('cnd_floor_iron', 16, 5); P('cnd_floor_iron', 20, 5); P('confessional_booth', 22, 8, { face: 270 });
     [[2, 2], [11, 2], [2, 10], [11, 10], [6, 6], [7, 3], [3, 7]].forEach(q => P('skull_pile', q[0], q[1])); P('trap_coffin_open', 6, 2, { face: 0 }); P('hw_coffin', 3, 6, { face: 90 }); P('hw_coffin_2', 10, 7, { face: 90 }); P('psxg_coffin', 7, 10, { face: 0 });
-    P('brazier', 27, 3); P('brazier', 33, 3); P('lectern', 30, 8, { face: 0 }); P('candle_ring', 28, 7); P('candle_ring', 32, 7);
+    P('brazier', 27, 3); P('brazier', 33, 3); P('lectern', 30, 8, { face: 0 }); P('cnd_floor_iron', 28, 7); P('cnd_floor_iron', 32, 7);
     P('brazier', 26, 15); P('brazier', 26, 21); P('wall_chains', 33, 15); P('skull_pile', 33, 21); P('sarcophagus', 29, 20, { face: 0 });
-    P('candle_ring', 3, 16); P('candle_ring', 8, 20); P('wooden_bucket', 8, 16); P('cave_torch', 12, 17); P('cave_torch', 20, 17); P('cave_torch', 16, 12); P('cave_torch', 10, 12);
+    P('cnd_clump_5', 3, 16); P('cnd_clump_4', 8, 20); P('wooden_bucket', 8, 16); P('cave_torch', 12, 17); P('cave_torch', 20, 17); P('cave_torch', 16, 12); P('cave_torch', 10, 12);
 };
 exports.people = ctx => { const { native, say } = ctx;
     native('priest', 31, 16, 250, say('vatican_catacombs', 'priest', 0, 'female'), { gender: 'female' }); native('ghoul', 9, 3, 180, say('vatican_catacombs', 'ghoul'));

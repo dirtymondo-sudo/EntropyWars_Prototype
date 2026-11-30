@@ -71,13 +71,13 @@ module.exports = {
         torch(26, 3, true); torch(33, 8, false);
         a.P('skull_pile', 26, 5, { dx: -0.8 }); a.P('skull_pile', 33, 2, { dx: 0.8, dz: -0.8 }); a.P('skull_pile', 26, 9, { dx: -0.8, dz: 0.8 });
         scatterWall(26, 2, 33, 9, ['skull', 'skull', 'hw_part_2', 'skull'], 26);
-        a.P('candle_ring', 30, 7, { noLight: true }); a.P('stone_altar', 32, 5, { face: 270 });
+        a.P('cnd_clump_5', 30, 7, { noLight: true }); a.P('stone_altar', 32, 5, { face: 270 });
         loose('skull', 31, 5); loose('hw_part_2', 28, 8);
         a.P('floor_stain', 29, 6, { noBlock: true });
         a.P('rat', 27, 6, { noBlock: true, face: 40 }); a.P('rat', 32, 9, { noBlock: true, face: 200 });
         /* THE BONE PASSAGE (the old passage out of the Catacombs, south to the shaft's crossing): lined with bones the whole way */
         scatterWall(27, 10, 29, 15, ['skull', 'hw_part_2', 'skull', 'skull'], 14);
-        a.P('skull_pile', 28, 13, { dx: -1.2, noBlock: true }); a.P('candleRing', 29, 11, { noBlock: true });
+        a.P('skull_pile', 28, 13, { dx: -1.2, noBlock: true }); a.P('cnd_clump_4', 29, 11, { noBlock: true });
         scatterWall(28, 16, 31, 19, ['skull', 'hw_part_2'], 6);
 
         /* THE NEST (chamber 1,0, level 127): something lives here. The floor is skin, the walls are webbed, its kills hang wrapped; one red bloom of
@@ -114,7 +114,7 @@ module.exports = {
            his bag. The candle is new */
         a.P('sleeping_bag', 30, 20, { face: 90, noBlock: true }); a.P('hw_body', 30, 20, { face: 90, noBlock: true, dz: 0.2 });
         a.P('meshy_campfire_ring', 29, 21, { noBlock: true }); loose('pickaxe', 30, 21); loose('psx_flashlight_1', 29, 21, { dx: 0.9 });
-        a.P('field_radio', 30, 21, { noBlock: true, dx: 0.8, dz: 0.7, face: 210 }); a.P('candle_ring', 30, 21, { dx: -0.6, dz: 0.5 });
+        a.P('field_radio', 30, 21, { noBlock: true, dx: 0.8, dz: 0.7, face: 210 }); a.P('cnd_clump_5', 30, 21, { dx: -0.6, dz: 0.5 });
         a.P('psx_supply_crate_1', 30, 20, { dx: 1.0, dz: -1.0, noBlock: true, face: 15 });
         /* the camp's way up the junction: their gear left where they climbed */
         loose('rope_coils', 31, 18); loose('psx_canned_food_mp_5_rusty', 28, 17);

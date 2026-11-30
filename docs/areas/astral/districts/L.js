@@ -28,17 +28,17 @@ exports.dress = function (c) {
     c.put('signpost', 'P01-00', 3, 4); c.put('door_stack', 'P01-00', 8, 4, { face: 80 }); c.put('globe_lamp', 'P01-00', 4, 8); c.put('globe_lamp', 'P01-00', 7, 3);
     /* The Reading Room: the long table, four chairs, lamps */
     c.put('conference_table', 'P01-01', 2.5, 2.5, { span: 2, face: 0 }); c.put('office_chair', 'P01-01', 2, 4.5, { face: 0 }); c.put('office_chair', 'P01-01', 4.4, 3, { face: 270 }); c.put('wingback_chair', 'P01-01', 3, 8, { face: 45 }); c.put('wingback_chair', 'P01-01', 2, 7, { face: 90 });
-    c.put('globe_lamp', 'P01-01', 4, 4.4); c.put('globe_lamp', 'P01-01', 4, 7); c.put('candle_ring', 'P01-01', 8, 8); c.put('thoughtform', 'P01-01', 8, 3); c.put('museum_vitrine', 'P01-01', 8, 9);
+    c.put('globe_lamp', 'P01-01', 4, 4.4); c.put('globe_lamp', 'P01-01', 4, 7); c.put('cnd_floor_brass', 'P01-01', 8, 8); c.put('thoughtform', 'P01-01', 8, 3); c.put('museum_vitrine', 'P01-01', 8, 9);
     /* The Stacks */
-    c.put('library_ladder', 'P00-01', 4, 2, { face: 90 }); c.put('library_ladder', 'P00-01', 8, 9, { face: 270 }); c.put('lectern', 'P00-01', 4, 7, { face: 90 }); c.put('candle_ring', 'P00-01', 7, 4);
+    c.put('library_ladder', 'P00-01', 4, 2, { face: 90 }); c.put('library_ladder', 'P00-01', 8, 9, { face: 270 }); c.put('lectern', 'P00-01', 4, 7, { face: 90 }); c.put('cnd_floor_brass', 'P00-01', 7, 4);
     /* The Stacks, west: every fork ends in a nook */
     c.put('wingback_chair', 'P00-02', 3, 3, { face: 135 }); c.put('globe_lamp', 'P00-02', 2, 4); c.put('park_bench', 'P00-02', 8, 8, { face: 180 }); c.put('dream_eye', 'P00-02', 9, 7);
     /* The Ladders */
     c.put('library_ladder', 'P01-02', 3, 3, { face: 0 }); c.put('library_ladder', 'P01-02', 8, 3, { face: 0 }); c.put('library_ladder', 'P01-02', 3, 8, { face: 180 }); c.put('thoughtform', 'P01-02', 8, 8);
     /* Not Yet Written: blank pages */
-    c.put('lectern', 'P00-03', 4, 4, { face: 180 }); for (let i = 0; i < 8; i++) c.dec('paper_sheet', 'P00-03', 2 + (i * 3) % 8, 2 + (i * 5) % 8, { y: 0.02 }); c.put('candle_ring', 'P00-03', 8, 8);
+    c.put('lectern', 'P00-03', 4, 4, { face: 180 }); for (let i = 0; i < 8; i++) c.dec('paper_sheet', 'P00-03', 2 + (i * 3) % 8, 2 + (i * 5) % 8, { y: 0.02 }); c.put('cnd_floor_brass', 'P00-03', 8, 8);
     /* The Three Lecterns */
-    c.put('lectern', 'P01-03', 3, 3, { face: 180 }); c.put('lectern', 'P01-03', 8, 3, { face: 180 }); c.put('lectern', 'P01-03', 3, 8, { face: 0 }); c.put('candle_ring', 'P01-03', 4, 4); c.put('candle_ring', 'P01-03', 7, 4); c.put('thoughtform', 'P01-03', 8, 8);
+    c.put('lectern', 'P01-03', 3, 3, { face: 180 }); c.put('lectern', 'P01-03', 8, 3, { face: 180 }); c.put('lectern', 'P01-03', 3, 8, { face: 0 }); c.put('cnd_floor_brass', 'P01-03', 4, 4); c.put('cnd_floor_brass', 'P01-03', 7, 4); c.put('thoughtform', 'P01-03', 8, 8);
     /* The Ward Screen */
     c.put('eeg_rack', 'P00-04', 3, 8); c.put('cot', 'P00-04', 8, 8, { face: 90 }); c.put('globe_lamp', 'P00-04', 4, 4);
     /* The Returns */

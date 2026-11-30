@@ -85,7 +85,7 @@ function longBarrow(ctx) {
     put(B, 'sarcophagus', -3.4, 3.5, { face: 0 }); put(B, 'skull_pile', 3.6, 3.6); put(B, 'stone_urn', 3.9, 10.6); put(B, 'stone_urn', 2.9, 11.6, { h: 0.8 }); put(B, 'greek_amphora', -3.8, 10.8);
     put(B, 'trap_sarcophagus_box', 3.4, -3.5, { face: 0 }); put(B, 'skull_pile', -3.6, -3.4); put(B, 'cattle_skull', -2.4, -4.4, { y: 0.02 });   // (no loose `skull` / `femur` / `ulna`: those spell props are half a million triangles each)
     put(B, 'sea_chest', -3.5, -10.6, { face: 90 }); put(B, 'paper_sheet', -2.4, -10.2, { y: 0.02 }); put(B, 'stone_urn', 3.6, -10.4);
-    put(B, 'candle_ring', 0, -11.2); put(B, 'psx_cobweb_1', -4.6, 12.6, { y: 2.2 }); put(B, 'psx_cobweb_2', 4.6, -12.6, { y: 2.2 }); put(B, 'psx_cobweb_4', 4.5, 5.6, { y: 2.1 });
+    put(B, 'cnd_clump_5', 0, -11.2); put(B, 'psx_cobweb_1', -4.6, 12.6, { y: 2.2 }); put(B, 'psx_cobweb_2', 4.6, -12.6, { y: 2.2 }); put(B, 'psx_cobweb_4', 4.5, 5.6, { y: 2.1 });
     [[-1.9, 9.6], [1.9, 2.4], [-1.9, -4.6], [1.9, -9.4]].forEach(p => put(B, 'cave_torch', p[0], p[1]));
 }
 exports.dress = ctx => {

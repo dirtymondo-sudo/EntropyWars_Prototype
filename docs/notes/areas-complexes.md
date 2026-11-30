@@ -16135,3 +16135,34 @@ the wall ... and its raining inside for some reason." The five old rooms (`site_
   FLOOR: a counter row's `atY` (three-renderer.js) hangs its plate at that floor and it is found only within 1.7 m of that height (THE TAG showed in
   the cellar); a mystery dungeon's case board takes it from `entry.y`. Proof: the `pass2_*` pictures.
 - Proof: `/mnt/project-files/haunted-house-rebuild/`.
+
+## THE CANDLE PASS — mondo's PSX candles across the game, the ring of candles gone (2026-11-30)
+mondo 11-30: "added these candles ... place them elsewhere in the game wherever they belong; hell, church, vatican, cabins, villages, buildings,
+dungeons, rituals, etc, literally anywhere that could use candles. There is this one candle model in the game that is like a circle of candles, i
+want that one removed from the game because it looks improperly placed most of the time like its not supposed to be a circle." The props:
+models-assets.md "THE PSX CANDLES" (`cnd_*`: four loose candles, two clumps, four candlesticks, the same four at standing size).
+- **THE RING IS GONE.** Two props were a circle of candles: `candle_ring` (drawn in code, 13 candles on a 3.4 m circle: on a table, round a
+  chair, over a 2 m wagon wheel, it never fitted what it stood on) and `candleRing` (the Meshy ritual circle). Both catalogue rows and the
+  builder are removed; all 92 rows in 40 rooms (retired rooms too) wear the new candles: a STANDING candlestick (`cnd_floor_iron` / `_brass`)
+  in a church, a crypt, the Vatican, the dream library and the plot dungeons' crypts; a CLUMP (`cnd_clump_5` / `_4`) on a cave floor, a ritual
+  ground, a table. Clumps and standing candlesticks carry the ring's own small light, so no room went dark. Came A Lot's wagon-wheel lights
+  (the Inn) have six fat candles standing on the wheel's rim, the first one carries the wheel's light.
+  The Haunted House's five rows are its own thread's (docs/areas/estate/house.js + districts/H.js: left alone here).
+- **THE PASS IS A RULE, NOT ROWS BY HAND**: `docs/interiors/candles.js` `dress(props, CAT, { every })`, called by a zone tool once its district
+  files have run (one line each: bake-afterlife.js, bake-camelot.js, bake-camelot-castle.js, bake-mountains.js, bake-woods.js, bake-leylines.js,
+  bake-cavern.js, bake-agartha.js, bake-ug.js, bake-ug-tunnelway.js, bake-desert.js, bake-deep.js). It reads the room's own rows and adds:
+  a STANDING candlestick on the floor at each end of every `stone_altar` (1.2 m out along its length: the altar the game draws is the
+  Meshy block, 0.8 m wide, not the 2.1 m slab of its footprint; a candlestick on the slab's end hung in the air on the first probe); one candlestick, clump or fat candle on a SET TABLE (a table something already stands on: the
+  candle copies that thing's `y` / `floor` word for word, so it can not hang or sink, whatever the zone's rule for a table top is); a clump on a
+  closed coffin's lid (`psxg_coffin`); seven loose candles on the seven points of a `ritual_circle` (the one place a circle of candles belongs).
+  Never within 2.5 m of a light that is already there (a candle, lantern, lamp, candelabra, torch, brazier), never on a spot something stands on.
+  Its rows are `noLight` + `noBlock`; the same rows every run. `every: 2` = every second table (the zones with many set tables).
+  NOT hooked, on purpose: Disaster City (its tables are modern homes and offices; its two altars are dressed by hand in `districts/R.js`), the
+  Estate (the Haunted House thread's bake), the D.U.M.B., Outer Space, the Internet, the Deep's sea room (under water), the Beach.
+  A zone tool that gains an altar, a set table, a coffin or a sigil gets its candles on the next bake with no edit.
+- **BY HAND**: DOOR HQ's Ritual Room (seven candles on the sigil, the altar's two standing candlesticks) and Sacrifice Room; the Revenge's cabin table;
+  the city chapel (a standing candlestick each side of the altar) and the dojo's shrine; the Woods' cabin and the lampless Babel house
+  (`HQ_WALK_IN_PROPS` furnish: a clump on the floor); the plot dungeons' crypt marks.
+- **WHAT A ROW NEEDS**: a `cnd_stick_*` on a table = the table top's `y` (and `floor: true` where that zone's table rows carry it); a
+  `cnd_floor_*` and a clump stand on the ground as they are. A room has ten real lights: add `noLight: true` to a clump or a standing candlestick
+  beyond the first few.

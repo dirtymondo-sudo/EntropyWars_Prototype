@@ -381,7 +381,7 @@ exports.rooms = kit => { const { mk, r2, C, T, DW, DH, U, GLS, CHAIN, GRILL, STE
       R.dec('money_sacks', 9.5, 12.5, 40); R.dec('psx_gold_bar_pcs_1', 9.1, 13.2, 80); R.dec('psx_gold_bar_pcs_1', 5.6, 12.4, 10); R.dec('psx_gold_bar_pcs_1', 6.5, 11.4, 140); R.dec('greek_amphora', 9.6, 11.5, 0); R.dec('item_censer', 8.4, 11.4, 0);
       R.dec('trap_sarcophagus_lid', 8.3, 12.9, 100);
       /* the Queen's Chamber: the feather beside the scales, a second sarcophagus, the cat */
-      R.dec('item_maat_feather', 1.5, 5.2, 30, { y: L1 + 1.0 }); R.B('sarcophagus', 3, 6, 0); R.dec('cat', 3.4, 4.5, 200); R.dec('greek_amphora', 2.5, 4.3, 0); R.dec('candleRing', 2.6, 5.4, 0, { noLight: true });
+      R.dec('item_maat_feather', 1.5, 5.2, 30, { y: L1 + 1.0 }); R.B('sarcophagus', 3, 6, 0); R.dec('cat', 3.4, 4.5, 200); R.dec('greek_amphora', 2.5, 4.3, 0); R.dec('cnd_clump_4', 2.6, 5.4, 0, { noLight: true });
       /* the entrance: two pillars and a plaque; the passages: torches, bones */
       R.dec('psx_pillar_1', 6.25, 1.6, 0); R.dec('psx_pillar_1', 7.75, 1.6, 0); R.dec('tomb_plaque', 7.7, 0.5, 200);
       for (const q of [[6.3, 3.6], [8.6, 2.4], [11.6, 3.4], [5.5, 5.5], [2.6, 7.5], [1.4, 2.6], [6.3, 6.6], [7.7, 8.2], [4.4, 9.4], [9.6, 10.6], [10.3, 12.6], [5.4, 11.4], [9.6, 13.6], [1.4, 13.5]]) R.dec('cave_torch', q[0], q[1], 0, { noLight: true });

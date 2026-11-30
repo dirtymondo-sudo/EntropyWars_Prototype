@@ -73,11 +73,11 @@ module.exports = {
         const put = (key, id, lx, ly, o) => { if (ctx.free(id, lx, ly)) ctx.P(key, id, lx, ly, o); };
         /* a torch in two corners of every plot: the first two bends the plan gives */
         ctx.plots.forEach(p => { const c = ctx.corners(p.id); [c[0], c[c.length - 1]].forEach((q, i) => { if (q) put('cave_torch', p.id, q[0], q[1], { noLight: !(LIT.includes(p.id) && (i === 0 || p.id === CROSS)) }); }); });
-        put('stocks', 'P05-00', 6, 4); put('cot', 'P05-00', 2, 3); put('psx_old_mattress_mp_1', 'P05-00', 3, 5); put('cot', 'P05-00', 2, 7); put('skull_pile', 'P05-00', 3, 9); ctx.dec('candleRing', 'P05-00', 6, 7); ctx.dec('skull_pile', 'P05-00', 3, 8);
+        put('stocks', 'P05-00', 6, 4); put('cot', 'P05-00', 2, 3); put('psx_old_mattress_mp_1', 'P05-00', 3, 5); put('cot', 'P05-00', 2, 7); put('skull_pile', 'P05-00', 3, 9); ctx.dec('cnd_clump_4', 'P05-00', 6, 7); ctx.dec('skull_pile', 'P05-00', 3, 8);
         [[5, 3], [6, 8], [9, 6], [8, 9]].forEach(q => put('meshy_crystal_shards', 'P05-01', q[0], q[1], { h: 1.6 })); put('crystal_cluster', 'P05-01', 9, 7);
         const bulb = (id, lx, ly) => { const q = ctx.sq(id, lx, ly); ctx.props.push({ key: 'bare_bulb', x: ctx.gcx(q[0]), z: ctx.gcz(q[1]), ceil: true, y: ctx.r2(ctx.plot[id].base + 4.6), noLight: true }); };
         bulb('P03-00', 4, 5); bulb('P03-00', 8, 5); ctx.dec('cardboard_boxes', 'P03-00', 3, 8); ctx.dec('paper_sheet', 'P03-00', 7, 7);
-        ctx.dec('candleRing', 'P00-00', 7, 6); ctx.dec('candleRing', 'P02-02', 6, 5);
+        ctx.dec('cnd_clump_5', 'P00-00', 7, 6); ctx.dec('cnd_clump_4', 'P02-02', 6, 5);
         put('mine_cart', 'P05-01', 5, 9); ctx.dec('pickaxe', 'P05-01', 6, 2);
     },
     /* ── PASS 2, THE BUILT PLACES (a cave has no houses: its insides are the three places men made, and the camp of the ones who dig) ── */

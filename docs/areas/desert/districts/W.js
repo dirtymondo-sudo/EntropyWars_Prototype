@@ -357,7 +357,7 @@ exports.furnish = ctx => { bind(ctx);
     /* THE CHURCH (3 x 5): pews on the two side columns of rows 1..3, the aisle (column 1) clear from the door to the table */
     for (const j of [1, 2, 3]) for (const i of [0, 2]) at(CHURCH, 'church_pew', i, j, { face: 0 });
     at(CHURCH, 'stone_altar', 1, 0, { y: 0.3 }); inn(CHURCH, 'wooden_cross', 0, -8.02, { y: 2.2, face: 0, h: 2.4 }); at(CHURCH, 'lectern', 2, 0, { y: 0.3, face: 180 }); inn(CHURCH, 'meshy_bible', 0, sz(CHURCH, 0), { y: 1.26 });
-    inn(CHURCH, 'candle_ring', -3.9, sz(CHURCH, 0) - 0.9, { y: 0.3, noLight: true }); inn(CHURCH, 'hw_candles', -0.7, sz(CHURCH, 0), { y: 1.26 }); inn(CHURCH, 'hw_candles_2', 0.7, sz(CHURCH, 0), { y: 1.26 }); inn(CHURCH, 'decor_piano', -3.9, sz(CHURCH, 0) + 0.7, { y: 0.3, face: 90 }); 
+    inn(CHURCH, 'cnd_floor_brass', -3.9, sz(CHURCH, 0) - 0.9, { y: 0.3, noLight: true }); inn(CHURCH, 'hw_candles', -0.7, sz(CHURCH, 0), { y: 1.26 }); inn(CHURCH, 'hw_candles_2', 0.7, sz(CHURCH, 0), { y: 1.26 }); inn(CHURCH, 'decor_piano', -3.9, sz(CHURCH, 0) + 0.7, { y: 0.3, face: 90 }); 
     /* THE GENERAL STORE (4 x 4): the door square (1, 3) and the way round the counter (column 3) stay clear */
     inn(STORE, 'cash_register', -3.0, sz(STORE, 1), { y: 1.1, face: 180 }); for (let i = 0; i < 4; i++) inn(STORE, 'psx_canned_food_mp_' + (1 + i), -0.6 + i * 0.3, sz(STORE, 1), { y: 1.1 }); inn(STORE, 'platform_scale', 1.6, sz(STORE, 1) - 1.2, {});
     at(STORE, 'bread_rack', 3, 0, { face: 270 }); inn(STORE, 'wooden_barrel', 5.9, sz(STORE, 2) + 1.0, {}); inn(STORE, 'wooden_barrel', 6.0, sz(STORE, 3) - 0.6, {}); inn(STORE, 'meshy_burlap_sack', 5.9, sz(STORE, 3) + 0.9, {}); inn(STORE, 'meshy_burlap_sack', 4.9, 6.0, { face: 40 });

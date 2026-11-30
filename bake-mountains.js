@@ -261,6 +261,7 @@ function finish(R, e) {
     if (process.env.MTN_DUMP === o.tag) console.log(cell.map((r, y) => r.map((ch, x) => open(x, y) && !seen[y * W + x] ? '!' : MASS[ch] ? (ch === 't' ? '.' : ' ') : ch).join('')).join('\n'));
     if (cold.length) throw new Error(o.id + ': plots not reached on foot: ' + cold.join(' '));
     let op = 0, un = 0, hi = 0; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (open(x, y)) { op++; if (!seen[y * W + x]) un++; hi = Math.max(hi, hC(x, y)); }
+    require('./docs/interiors/candles.js').dress(props, CAT, { every: 2 });   // THE CANDLE PASS (11-30): mondo's PSX candles on the altars, set tables, coffins and sigils
     Object.assign(count, { openSquares: op, unreachedSquares: un, steepSteps: steep, topWalkedM: r2(hi), features: F.length + spaces.length, props: props.length, doors: doors.length, natives: npc.length });
     const L = [];
     L.push("        " + o.id + ": {");

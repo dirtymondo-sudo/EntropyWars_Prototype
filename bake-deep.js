@@ -150,6 +150,7 @@ const IN = { n: 18, half: 31.5, F: [], ARCH: [], props: [], npc: [], doors: [], 
       shaft: o => IN.shafts.push(o) });
   if (typeof DISTRICTS.C.inside !== 'function') throw new Error('district C must export inside(ctx): the Temple of the Deep\'s dry room');
   DISTRICTS.C.inside(ictx);
+  require('./docs/interiors/candles.js').dress(IN.props, CAT, {});   // THE CANDLE PASS (11-30): mondo's PSX candles on the altars, set tables, coffins and sigils
   IN.props.forEach(p => { if (!CAT[p.key]) throw new Error('inside, not in the catalogue: ' + p.key); }); IN.npc.forEach(n => { if (RACES.indexOf(n.race) < 0) throw new Error('not a unit: ' + n.race); });
   const o = O_TEMPLE.d.find(d => d.id === 'abyss') || {}, s = O_TEMPLE.d.find(d => d.id === 'drownedstair') || {};
   IN.doors.push({ id: 'deep', wall: 's', x: 0, leaf: 'leaf_vault', wide: true, label: 'ATLANTIS · THE AGORA', sub: 'THE VAULT DOOR · OUT INTO THE SEA', action: { room: ROOM, at: 'temple' }, desc: o.desc || '' });

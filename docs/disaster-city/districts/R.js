@@ -799,6 +799,7 @@ function build(ctx) {
         R.box(mid, 0, R.cy(1, 4) + 0.5, 1.7, 0.06, 14.7, K.plaster, 0xd8b868);
         [1, 3].forEach(c => { for (let r = 2; r <= 4; r++) [-0.9, 0.9].forEach((dy, i) => R.put(i ? 'church_pew' : 'catholic_pew', R.cx(c), R.cy(r) + dy, 'n')); R.block(c, 2, 1, 3, 3.2, 10, 1.1); });   // the pews face the altar: two a square
         R.cell('stone_altar', 2, 0, 's'); R.put('candle', mid - 0.7, R.cy(0), 's', { y: 1.0 }); R.put('candle', mid + 0.7, R.cy(0), 's', { y: 1.0 });
+        R.put('cnd_floor_brass', mid - 1.9, R.cy(0) + 0.6, 's', { noLight: true }); R.put('cnd_floor_brass', mid + 1.9, R.cy(0) + 0.6, 's', { noLight: true });   // mondo's PSX candles (11-30): a standing candlestick each side of the altar
         R.cell('church_podium', 0, 0, 's'); R.cell('decor_piano', 4, 0, 'w'); R.block(4, 0, 1, 1, 2.2, 1.8, 1.3);
         R.put('wooden_cross', mid, 0.4, 's', { mount: 2.3 });
         [12.6, 13.2, 13.8, 14.4, 15.0].forEach((X, i) => R.put('decor_organ_pipe_white', X, 0.35, 's', { h: 3 + (i % 3) * 0.5 }));   // the organ pipes on the back wall
@@ -919,7 +920,7 @@ function build(ctx) {
     inside('P03-01-B1', 0, 0, R => {
         const mx = R.cx(2, 5), my = R.cy(0, 2);
         R.box(mx, 0, my, 17.5, 0.06, 7, K.stucco, 0xcdbf82); R.box(R.cx(2) - 1.75, 0, my, 0.05, 0.07, 7, null, 0x3c4a2c, { n: 11, step: [1.75, 0, 0] }); R.box(mx, 0, my - 3.5, 17.5, 0.07, 0.05, null, 0x3c4a2c, { n: 3, step: [0, 0, 3.5] });   // the mat, its seams on the squares
-        R.cell('stone_altar', 0, 1, 'e'); R.put('candle', R.cx(0) - 0.2, R.cy(1) - 0.5, 'e', { y: 1.0 }); R.put('candle', R.cx(0) - 0.2, R.cy(1) + 0.5, 'e', { y: 1.0 });
+        R.cell('stone_altar', 0, 1, 'e'); R.put('candle', R.cx(0) - 0.2, R.cy(1) - 0.5, 'e', { y: 1.0 }); R.put('candle', R.cx(0) - 0.2, R.cy(1) + 0.5, 'e', { y: 1.0 }); R.put('cnd_clump_4', R.cx(0) + 0.9, R.cy(1) - 1.3, 'e', { noLight: true }); R.put('cnd_clump_5', R.cx(0) + 0.9, R.cy(1) + 1.3, 'e', { noLight: true });   // the shrine's candles on the floor (mondo's PSX candles, 11-30)
         R.put('holy_tapestry', 0.12, R.cy(1), 'e', { mount: 0.55, h: 2.4 }); R.put('potted_plant', 0.45, 10.0, 'e'); R.put('potted_plant', 0.45, 0.5, 'e');
         [9, 10.2, 11.4, 12.6].forEach(X => R.put('psx_sword_mp_1', X, 0.14, 's', { y: 1.6 })); R.box(10.8, 1.5, 0.42, 4.6, 0.08, 0.1, K.wood, 0x5c3c24);   // the sword rack
         R.put('banner', 18.4, 0.14, 's', { mount: 0.5, h: 2.4 });
@@ -1035,7 +1036,7 @@ function build(ctx) {
         R.put('notice_board', 5.6, 0.4, 's'); R.put('notice_board', 10.1, 4.6, 'w'); R.put('newspaper_bundles', 9.9, 6.3, 's', { face: 20 }); R.put('newspaper_bundles', 0.7, 6.3, 's', { face: 110 });
         R.lamp(5.25, 3.5, 0.5, 0.5, 0xfff8e0);
         // the Cult leader: the bed, a ring of candles on the floor, candles round the room, low light
-        bed(R, 'psx_bed_5_4', 5, 0, 'w'); bedside(R, 17.95, 0.75, 's', 'candle'); R.put('candle_ring', 12.25, 2.6, 's');
+        bed(R, 'psx_bed_5_4', 5, 0, 'w'); bedside(R, 17.95, 0.75, 's', 'candle'); R.put('cnd_clump_5', 12.25, 2.6, 's');
         [[11.0, 0.6], [13.6, 0.6], [11.0, 6.4], [20.4, 6.4]].forEach(v => R.put('candle', v[0], v[1], 's')); R.put('shag_rug', 12.25, 2.6, 's', { r: 1.3, color: 0x3c1018 });
         R.lamp(14.0, 3.5, 0.5, 0.5, 0xff9a60);
         // the store: shelving on the back wall, a barrel, the papers that did not fit upstairs

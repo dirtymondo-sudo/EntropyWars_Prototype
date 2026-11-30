@@ -241,7 +241,7 @@ module.exports = {
         steam('P02-02', 6, 1, 3.5); steam('P04-01', 10, 6, 3.5); steam('P05-03', 6, 1, 4);                                     // the falls' mist
         { const pr = ctx.sq('P04-00', 5, 3); steam('P04-00', 6, 4, 3, 0, 0, 1.6); steam('P03-01', 3, 1, 2.5, 0, -1.4, 2.4); steam('P01-02', 4, 3, 2.5, 0, -1.4, 2.4); steam('P03-02', 4, 3, 2.5, 0, -1.4, 2.4); }
         [['P04-02', 5, 9], ['P02-01', 5, 10], ['P05-02', 5, 10]].forEach(a => wp('strobe_lamp', a[0], a[1], a[2], 'w', { ceil: true, y: ctx.r2(ctx.plot[a[0]].base + 2.6), noBlock: true }));   /* THE MODEL PASS: the red beacon model in place of the call buttons that stood in for it */
-        { const a = ctx.corners('P03-01'), q = nth(a, 2); if (q) on('candle_ring', 'P03-01', q[0], q[1], -0.6, -0.4, { noBlock: true, noLight: true }); const b = ctx.corners('P02-00'), r = nth(b, 3); if (r) on('railway_lantern', 'P02-00', r[0], r[1], -0.2, -0.9, { noBlock: true }); }
+        { const a = ctx.corners('P03-01'), q = nth(a, 2); if (q) on('cnd_clump_4', 'P03-01', q[0], q[1], -0.6, -0.4, { noBlock: true, noLight: true }); const b = ctx.corners('P02-00'), r = nth(b, 3); if (r) on('railway_lantern', 'P02-00', r[0], r[1], -0.2, -0.9, { noBlock: true }); }
         /* six puddles under the weeping walls (the room draws 80 floor decals; the tool keeps to 60, so only a few here) */
         [['P02-01', 3, 4], ['P03-01', 6, 2], ['P01-02', 5, 3], ['P03-02', 2, 4], ['P04-02', 6, 3], ['P05-01', 3, 3]].forEach(a => { if (ctx.open(ctx.plot[a[0]].sx + a[1], ctx.plot[a[0]].sy + a[2])) ctx.grime('puddle', a[0], a[1], a[2], 1.2); });
         /* ── THE MODEL PASS (mondo 11-16, docs/plans/WISHLIST_MODELS_ADDED.md read whole). Asked for by this district and placed: `cage_lamp` (every lamp, above),

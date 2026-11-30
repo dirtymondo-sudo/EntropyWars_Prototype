@@ -94,7 +94,7 @@ exports.dress = function (c) {
     /* The Islands */
     c.put('thoughtform', 'P02-03', 3, 3); c.put('crystal_cluster', 'P02-03', 8, 3); c.put('crystal_cluster', 'P02-03', 3, 8); c.put('fae_bloom_pink', 'P02-03', 8, 8); c.at('fish_school', 'P02-03', 6, 6, { y: 4 });
     /* The Fortune Tent */
-    c.put('fortune_tent', 'P03-03', 7.5, 2.5, { span: 2 }); c.put('candle_ring', 'P03-03', 3, 3); c.put('giant_hourglass', 'P03-03', 3, 8); c.put('thoughtform', 'P03-03', 8, 8);
+    c.put('fortune_tent', 'P03-03', 7.5, 2.5, { span: 2 }); c.put('cnd_clump_5', 'P03-03', 3, 3); c.put('giant_hourglass', 'P03-03', 3, 8); c.put('thoughtform', 'P03-03', 8, 8);
     /* The Impossible Stair */
     c.put('impossible_stair', 'P02-04', 2.5, 2.5, { span: 2 }); c.put('thoughtform', 'P02-04', 8, 8); c.put('crystal_cluster', 'P02-04', 3, 8); c.put('door_stack', 'P02-04', 8, 3, { face: 300 });
     /* The Still Water */

@@ -287,6 +287,7 @@ props.forEach(p => { if (!CAT[p.key]) throw new Error('not in the catalogue: ' +
 npc.forEach(n => { if (RACES.indexOf(n.race) < 0) throw new Error('not a unit: ' + n.race); });
 for (let y = 0; y < NW; y++) for (let x = 0; x < NW; x++) paint[y * NW + x] = paintOf(ncell[y][x], x, y);
 paintOver.forEach(q => { paint[q[1] * NW + q[0]] = q[2]; });   // a district file's own ground (ctx.setPaint)
+require('./docs/interiors/candles.js').dress(props, CAT, { every: 2 });   // THE CANDLE PASS (11-30): mondo's PSX candles on the altars, set tables, coffins and sigils
 count.props = props.length; count.features = F.length; count.doors = doors.length; count.natives = npc.length; count.marks = marks.length;
 
 /* ── the rooms ── */

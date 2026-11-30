@@ -201,6 +201,7 @@ F.forEach(f => { if (f.k === 'tree' && !TREES[f.kind]) throw new Error('not a tr
   const cold = PLAN.plots.filter(p => { for (let ly = 0; ly < N; ly++) for (let lx = 0; lx < N; lx++) if (seen[(p.y * N + ly) * W + p.x * N + lx]) return false; return true; }).map(p => p.id);
   if (cold.length) throw new Error('plots not reached on foot: ' + cold.join(' '));
   let un = 0; for (let i = 0; i < W * H; i++) if (!seen[i]) un++; Object.assign(count, { unreachedSquares: un, steepSteps: steep }); }
+require('./docs/interiors/candles.js').dress(props, CAT, {});   // THE CANDLE PASS (11-30): mondo's PSX candles on the altars, set tables, coffins and sigils
 Object.assign(count, { features: F.length, props: props.length, doors: doors.length, natives: npc.length });
 
 /* THE AIR BY DISTRICT (the Woods' and the Desert's way, three-renderer.js _hqBuildAtmos `shell.atmos.zones`): a district file may export
