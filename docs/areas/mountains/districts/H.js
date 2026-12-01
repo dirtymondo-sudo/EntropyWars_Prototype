@@ -53,11 +53,14 @@ exports.build = ctx => {
     const CX = gx(HOLE.CX), CZ = gz(HOLE.CY);   // the hole's middle, metres
     const ang = (x, z) => Math.atan2(z - CZ, x - CX);   // (radians, east = 0, south = +pi/2)
     const tangentFace = (x, z) => { const a = ang(x, z); return Math.round((90 - a * 180 / Math.PI + 360 * 2) % 360); };
-    /* ── THE FENCE: a panel on every fence-line square, turned along the ring; across a diagonal step it is stretched to meet the next ── */
+    /* ── THE FENCE: chain-link panels end to end on a true circle through the fence line's squares (the squares `F` are the barrier; the panels are
+       their look, round, not stepped), the gate's two squares left open ── */
     let panels = 0;
-    for (let y = 0; y < R.H; y++) for (let x = HOLE.X0; x < HOLE.X0 + HOLE.W; x++) { if (cell[y][x] !== 'F') continue;
-        const px = mx(x), pz = mz(y), a = ang(px, pz), t = Math.abs(Math.sin(a)) > Math.abs(Math.cos(a)) ? Math.abs(Math.sin(a)) : Math.abs(Math.cos(a));
-        P('chain_fence', px, pz, { face: tangentFace(px, pz), span: r2(3.5 / Math.max(0.72, t) + 0.2) }); panels++; }
+    { const RM = (HOLE.R_LINE + 0.55) * C, n = Math.round(2 * Math.PI * RM / 3.5), gateHalf = (C + 0.4) / RM * 180 / Math.PI;
+      for (let i = 0; i < n; i++) { const a = (i + 0.5) / n * 2 * Math.PI, deg = ((a * 180 / Math.PI - 90) % 360 + 360) % 360;   // (deg: from the south point, as hole.js theta)
+          if (deg < gateHalf || deg > 360 - gateHalf) continue;
+          const px = CX + Math.cos(a) * RM, pz = CZ + Math.sin(a) * RM;
+          P('chain_fence', px, pz, { face: tangentFace(px, pz), span: r2(2 * Math.PI * RM / n + 0.05), noBlock: true }); panels++; } }
     R.count.fencePanels = panels;
     /* the gate: the boom standing open on the outside of the two gate squares, floodlights either side, a warning plate on the booth */
     { const gxm = (mx(HOLE.GATE[0][0]) + mx(HOLE.GATE[1][0])) / 2, gzm = mz(HOLE.GATE[0][1]);
@@ -104,6 +107,12 @@ exports.build = ctx => {
       const a = sheet(); a.box(-1.9, 0, 0, 0.45, 4.4, 0.45, 'urban:WoodGeneric1a', 0x5a4636); a.box(1.9, 0, 0, 0.45, 4.4, 0.45, 'urban:WoodGeneric1a', 0x5a4636); a.box(0, 4.4, 0, 4.3, 0.45, 0.5, 'urban:WoodGeneric1a', 0x5a4636);   // the timbered portal round the vault leaf
       ARCH.push({ k: 'arch', id: 'pole:np_mouth', x: r2(mx(x) + dx * 1.15), z: r2(mz(y) + dz * 1.15), rot: face, parts: a.P });
       R.count.mouth = [x, y]; }
+    /* ── THE LIP'S ROCKS: a broken rock on every square of the wall's top ring (the ground is a 3.5 m grid: without them the lip read as a stepped
+       square from above; mondo's reference is a round pit) ── */
+    { const ROCKS = ['psxg_rock_1', 'psxg_rock_2', 'psxg_rock_3', 'psxg_rock_4']; let n = 0;
+      for (let y = 0; y < R.H; y++) for (let x = HOLE.X0; x < HOLE.X0 + HOLE.W; x++) { if (cell[y][x] !== 'r') continue; const r = HOLE.rad(x + 0.5, y + 0.5), t = HOLE.theta(x + 0.5, y + 0.5); if (r < HOLE.R_LEDGE - 0.3 || t < HOLE.ENTRY + 14 || t > 360 - HOLE.SEAM - 6) continue;   // (none over the entry and the seam: the way down stays in sight from the gate)
+          P(ROCKS[Math.floor(R.rnd() * 4)], mx(x) + (R.rnd() - 0.5) * 1.2, mz(y) + (R.rnd() - 0.5) * 1.2, { h: r2(0.9 + R.rnd() * 0.9), face: Math.round(R.rnd() * 360), noBlock: true }); n++; }
+      R.count.lipRocks = n; }
     /* ── THE HOLE: steam rising out of the dark ── */
     [[0, 0], [-6, 4], [5, -5], [4, 6], [-5, -6]].forEach(([dx, dz]) => P('chimney_smoke', CX + dx, CZ + dz, { rise: 95, noBlock: true }));
     /* ── THE CHECKPOINT YARD + THE MOTOR POOL ── */

@@ -300,7 +300,7 @@ function finish(R, e) {
     L.push("                backdrop: false, edges: " + J(e.edges) + ",");
     L.push("                slope: { cells: { res: " + C + ", x0: " + gx(0) + ", z0: " + gz(0) + ", nx: " + W + ", nz: " + H + ", d: '" + slope.toString('base64') + "' } },");
     L.push("                paint: { pal: " + J(e.pal) + ", t: 'u8', res: " + C + ", x0: " + mx(0) + ", z0: " + mz(0) + ", nx: " + W + ", nz: " + H + ", d: '" + Buffer.from(paint).toString('base64') + "' },");
-    L.push("                gen: { kind: 'plan', look: 'trees', seed: " + o.seed + ", rim: 0, forceGrow: 0, treeGap: 2.6, treeIn: 0.9, spacing: 3.5, depth: 5.25, maxTrees: " + e.maxTrees + ", treeH: [5.5, 8.5], kinds: " + J(e.trees[e.treeDefault].kinds) + ", zones: " + J(zones) + " },");
+    L.push("                gen: { kind: 'plan', look: 'trees', seed: " + o.seed + (e.pits ? ", pits: " + J(e.pits) : "") + ", rim: 0, forceGrow: 0, treeGap: 2.6, treeIn: 0.9, spacing: 3.5, depth: 5.25, maxTrees: " + e.maxTrees + ", treeH: [5.5, 8.5], kinds: " + J(e.trees[e.treeDefault].kinds) + ", zones: " + J(zones) + " },");
     L.push("                marks: " + J(R.marks) + ",");
     L.push("                features: [");
     spaces.forEach(f => L.push("                    " + J(f) + ","));
@@ -389,8 +389,9 @@ const pBlock = finish(NP, { label: 'THE NORTH POLE', sub: 'THE VILLAGE · THE WO
            "                                    sky: { night: 1, world: { kind: 'plain', ground: 'ice', groundColor: 0xe8f0ff }, tint: 0x0c2a9a, tintAmt: 0.62, stars: 1.6, nebula: 0.5, fog: { color: 0x16306e, amount: 0.5, top: 0.05, band: 0.5, density: 0.012 }, scenery: 'none' },\n" +
            "                                    look: HQ_ROOM_LOOKS.white })",
     parti: 'A high white valley on twenty-four plots: a village round a tree, a workshop with its lights on, a pole with stripes, a lake you can walk on, drifts too deep to cross anywhere but the road, and east of it all a hole into the earth sixty metres across behind a fence, its watch towers lit all night.',
-    floor: 'ice', pal: ['ice_1', 'igloo', 'wood_planks', 'rocks_5', 'obsidian'], paintOf: ch => ch === 'i' ? 1 : ch === 'o' ? 2 : ch === 'r' ? 4 : ch === 'v' ? 5 : 0,   /* (THE NORTH HOLE: its wall rock, its dark floor) */
+    floor: 'ice', pal: ['ice_1', 'igloo', 'wood_planks', 'rocks_dark_fantasy'], paintOf: ch => ch === 'i' ? 1 : ch === 'o' ? 2 : ch === 'r' ? 1 : ch === 'v' ? 4 : 0,   /* (THE NORTH HOLE: its upper wall ice, the drop under the ledge dark rock; obsidian read as lava) */
     trees: { snow: { kinds: SNOWPINES, treeH: [5.5, 8] } }, treeDefault: 'snow', maxTrees: 1400, treeKey: () => 'snow',
+    pits: [{ x: NP.gx(HOLE.CX), z: NP.gz(HOLE.CY), r: r2(HOLE.R_VOID * C + 0.2) }],   /* THE NORTH HOLE: the terrain's straight raise leaves its middle alone (data.js gen.pits) */
     edges: { world: true, reach: 440, ways: [{ side: 'w', at: -38.5 }, { side: 'n', at: NP.gx(0) + 22.75 }] },   /* (THE NORTH HOLE, 12-01: the room grew 42 m east, so the north way is measured from the west wall: 22.75 m in, as before) */   /* ONE WORLD PHASE 5 (2026-11-17): the land past the Pole's line reads the map (tundra west, south and east, the Frozen Sea north). It was a mountain on all four sides, from when the village stood behind the Pass Gate: the Polar Trail came in across flat tundra and met a mountain wall, and the sea to the north was a ridge. The ways: the Polar Trail's west way, the track north to the Frozen Sea */
     lines: O_POLE.l, spawn: pSpawn, face: 0 });
 [[NP, ['hearth', 'shaft']], [M, ['painting', 'bayOlympus', 'lemuria', 'bayShasta']]].forEach(([R, need]) => need.forEach(k => { const a = R.anchors[k]; if (!a || !isFinite(a.x) || !isFinite(a.z)) throw new Error(R.o.id + ': no anchor `' + k + '` (a district file sets it: THE DISTRICT FILES)'); }));
