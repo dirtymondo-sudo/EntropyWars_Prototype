@@ -15,7 +15,9 @@
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const REPO = __dirname, DRY = process.argv.includes('--dry-run');
-const PLAN = JSON.parse(fs.readFileSync(path.join(REPO, 'docs/areas/antarctica/layout.json'), 'utf8')).rooms[0];
+const LAYOUT = JSON.parse(fs.readFileSync(path.join(REPO, 'docs/areas/antarctica/layout.json'), 'utf8')), PLAN = LAYOUT.rooms[0];
+/* THE SOUTH HOLE (PLAN 3, 2026-12-01): the pit's middle (a square corner), radius, rings and heights, from the layout (draw-antarctica.js `PIT`) */
+const PIT = LAYOUT.pit || null;
 const C = 3.5, N = 12, G = 6, W = N * G, PL = N * C, HALF = W * C / 2, LEVEL = 1.75, ROOM = 'site_prebuilt_antarctica_plots', OLD = 'site_prebuilt_antarctica_station';
 const WALL_H = 35, CRACK = 15, SEA_BED = -5;   // THE CRACK STAYS OVER THE SEA: the room's sea (terrain.sea, y 0) fills every hollow under 0, so the crevasse's lip (level 10 = 17.5 m) is higher than it is deep (seen 11-16: the first build's crack was full of sea)
 const r2 = v => Math.round(v * 100) / 100, gx = c => r2(-HALF + c * C), gc = c => r2(-HALF + (c + 0.5) * C);
@@ -28,7 +30,7 @@ const cell = PLAN.cells.map(r => r.split(''));
 const plot = {}; PLAN.plots.forEach(p => { p.x = +p.id.slice(1, 3); p.y = +p.id.slice(4, 6); if (!'HWCSOF'.includes(p.d)) throw new Error('district? ' + p.id); plot[p.id] = p; });
 const Pxy = (x, y) => plot['P0' + Math.max(0, Math.min(G - 1, x)) + '-0' + Math.max(0, Math.min(G - 1, y))];
 const distAt = (x, y) => Pxy(Math.floor(x / N), Math.floor(y / N)).d;
-const MASS = { x: 1, r: 1, k: 1, a: 1, z: 1, h: 1 };
+const MASS = { x: 1, r: 1, k: 1, a: 1, z: 1, h: 1, o: 1 };   // o = THE SOUTH HOLE (PLAN 3): its floor is a black glowing hole 13 m down, under steam
 const F = [], props = [], doors = [], npc = [], ARCH = [], flats = [], count = {}, taken = new Set();
 const feat = o => { F.push(o); return o; };
 const setRect = (x0, y0, x1, y1, ch) => { for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) cell[y][x] = ch; };
@@ -106,7 +108,13 @@ const LV = (x, y) => Pxy(x, y).level * LEVEL;
    alone do not show (an arch's deck, a fixed rope). */
 const OVR = new Map(), LINKS = [];
 const surface = (sx, sy, c, ch) => { if (!inR(sx, sy)) throw new Error('surface off the map: ' + sx + ',' + sy); if (typeof c === 'number') c = [c, c, c, c]; OVR.set(sy * W + sx, c.map(r2)); if (ch) cell[sy][sx] = ch; };
-function ground(xm, zm) {
+/* THE RIM (PLAN 3): round the South Hole the ground stands as one level, the rim (the spoil and the ice pushed up round the hole), out to the rim
+   road's outer edge, and eases back to the plots' own heights over `RIM_EASE` squares (smoothstep) */
+const RIM_EASE = 4, RING = PIT ? PIT.r + PIT.lip + PIT.road : 0;
+const pitD = (xm, zm) => Math.hypot((xm + HALF) / C - PIT.cx, (zm + HALF) / C - PIT.cy);
+function ground(xm, zm) { const h = ground0(xm, zm); if (!PIT) return h; const d = pitD(xm, zm); if (d <= RING) return PIT.rim; if (d >= RING + RIM_EASE) return h;
+    const t = (d - RING) / RIM_EASE, s = t * t * (3 - 2 * t); return PIT.rim * (1 - s) + h * s; }
+function ground0(xm, zm) {
     const px = (xm + HALF) / PL - 0.5, pz = (zm + HALF) / PL - 0.5, i = Math.max(0, Math.min(G - 2, Math.floor(px))), j = Math.max(0, Math.min(G - 2, Math.floor(pz)));
     const t = v => Math.min(1, Math.max(0, (v - 1 / 6) / (2 / 3))), u = t(px - i), v = t(pz - j);
     return (LV(i, j) * (1 - u) + LV(i + 1, j) * u) * (1 - v) + (LV(i, j + 1) * (1 - u) + LV(i + 1, j + 1) * u) * v;
@@ -120,16 +128,41 @@ const run = stage => Object.keys(DISTRICTS).forEach(k => { const m = DISTRICTS[k
 
 run('plan');      // what a district adds to the plan's squares
 
+/* ── THE SOUTH HOLE'S OWN HEIGHTS (PLAN 3): every square of the hole carries its own corners. The pit `o` = its black floor (PIT.floor, a little
+   broken): the lip's inner edge drops straight down to it. THE LEDGE `q` is flat at PIT.ledge. THE CUT RAMP `e` climbs from the ledge to the
+   rim round the wall: a corner's height is read off its angle round the hole. THE ADMIRAL'S TUNNEL `g` falls evenly from the ground at its
+   mouth to the ledge. ── */
+const PITSQ = { o: [], q: [], e: [], g: [] };
+if (PIT) {
+    const ang = (X, Y) => (Math.atan2(-(Y - PIT.cy), X - PIT.cx) * 180 / Math.PI + 360) % 360;   // a corner's angle round the hole (east 0, north 90, west 180)
+    const hsh = (a, b) => { const t = Math.sin(a * 91.7 + b * 47.3) * 43758.5453; return t - Math.floor(t); };
+    let gx1 = 0; for (let x = 0; x < W; x++) if (cell[PIT.tunnel[0]][x] === 'g') gx1 = x;
+    const g0 = ground(gx(PIT.mouth), gx(PIT.tunnel[0] + 1)), gH = X => PIT.ledge + (g0 - PIT.ledge) * Math.max(0, Math.min(1, (gx1 + 1 - X) / (gx1 + 1 - PIT.mouth)));
+    const rampH = (X, Y) => { const a = ang(X, Y), t = Math.max(0, Math.min(1, (PIT.rampArc[1] - a) / (PIT.rampArc[1] - PIT.rampArc[0]))); return PIT.ledge + (PIT.rim - PIT.ledge) * t; };
+    for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const ch = cell[y][x], K = [[x, y], [x + 1, y], [x, y + 1], [x + 1, y + 1]];
+        if (ch === 'o') { surface(x, y, K.map(([X, Y]) => PIT.floor + 0.9 * hsh(X, Y))); PITSQ.o.push([x, y]); }
+        else if (ch === 'q') { surface(x, y, PIT.ledge); PITSQ.q.push([x, y]); }
+        else if (ch === 'e') { surface(x, y, K.map(([X, Y]) => rampH(X, Y))); PITSQ.e.push([x, y]); }
+        else if (ch === 'g') { surface(x, y, K.map(([X]) => gH(X))); PITSQ.g.push([x, y]); } }
+    /* the rim road crosses the tunnel on a timber deck: walk-check edges over it (the deck itself is the hole's piece) */
+    for (let x = 0; x < W; x++) { const a = [x, PIT.tunnel[0] - 1], b = [x, PIT.tunnel[1] + 1]; if (cell[PIT.tunnel[0]][x] === 'g' && open(a[0], a[1]) && open(b[0], b[1]) && cell[a[1]][a[0]] !== 'k') LINKS.push([a, b]); }
+}
+
 /* ── THE WAYS (all four were in the game before; the far ends are the links' own) ── */
 /* THE COLLAR: the Spaceship's airlock, on the room's north wall at the end of the slot in the hull (link `antarctica_derelict`, end a) */
 const COLLAR_X = gx(37);
 /* THE ADMIRAL'S TUNNEL (west wall, link `antarctica_polar` end a) and THE POLAR OPENING (east wall, link `hollow_byrd` end b): a cut through the rim ridge */
 for (const y of [40, 41]) for (const x of [0, 1, 2]) cell[y][x] = 'p';
-for (const y of [39, 40]) for (const x of [68, 69, 70, 71]) cell[y][x] = 'i';
-const TUNNEL_Z = gx(41), OPENING_Z = gx(40);
-/* DOOR HQ's bay door (door 90S): a door standing in the snow on the Station Yard (data.js siteRooms.entry.prebuilt_antarctica) */
-const BAY = { x: gx(33), z: gc(52), face: 0 };
-[[32, 52], [33, 52], [32, 53], [33, 53], [36, 5], [37, 5], [36, 4], [37, 4], [2, 40], [2, 41], [68, 39], [68, 40]].forEach(q => taken.add(q[0] + ':' + q[1]));
+/* (PLAN 3, 12-01: THE POLAR OPENING's cut through the east rim is gone with its door: link `hollow_byrd` leaves from the South Hole's lift cage now) */
+const TUNNEL_Z = gx(41);
+/* DOOR HQ's bay door (door 90S): a door standing in the snow on the Station Yard (data.js siteRooms.entry.prebuilt_antarctica); PLAN 3 moved the yard
+   east, off the hole, onto the old Weather Field */
+const BAY = { x: gx(56), z: gc(52), face: 0 };
+/* THE LIFT CAGE (PLAN 3): under the gantry on the hole's north rim; its gate is the free door of link `hollow_byrd` (down THE SOUTH SHAFT). Face 180:
+   its front looks north, out to the rim road; you step in toward the hole */
+const CAGE = PIT ? { sx: 39, sy: 36, x: gx(40), z: gc(36), face: 180 } : null;
+[[55, 52], [56, 52], [55, 53], [56, 53], [36, 5], [37, 5], [36, 4], [37, 4], [2, 40], [2, 41], [39, 36], [40, 36], [39, 35], [40, 35]].forEach(q => taken.add(q[0] + ':' + q[1]));
+Object.keys(CTX).forEach(k => { CTX[k].PIT = PIT; CTX[k].PITSQ = PITSQ; CTX[k].CAGE = CAGE; });
 
 run('houses');    // THE BUILDINGS
 run('pieces');    // THE DRAWN PIECES
@@ -170,6 +203,7 @@ for (let cy = 0; cy <= W; cy++) for (let cx = 0; cx <= W; cx++) {
 flats.forEach(([x0, y0, x1, y1]) => { const ref = ground(gx((x0 + x1) / 2), gx((y0 + y1) / 2));
     for (let y = Math.max(0, y0 - 3); y <= Math.min(W, y1 + 3); y++) for (let x = Math.max(0, x0 - 3); x <= Math.min(W, x1 + 3); x++) {
         const d = Math.max(x0 - 1 - x, x - x1 - 1, y0 - 1 - y, y - y1 - 1, 0), w = Math.max(0, 1 - d / 2), k = y * (W + 1) + x; Hc[k] = Hc[k] * (1 - w) + ref * w; } });
+if (PIT) for (let cy = 0; cy <= W; cy++) for (let cx = 0; cx <= W; cx++) if (Math.hypot(cx - PIT.cx, cy - PIT.cy) <= RING) Hc[cy * (W + 1) + cx] = PIT.rim;   // the rim stays one level: a hut's levelled pad never pulls it down
 const slope = Buffer.alloc(W * W * 8);
 for (let cy = 0; cy < W; cy++) for (let cx = 0; cx < W; cx++) { const o = (cy * W + cx) * 8;
     const own = OVR.get(cy * W + cx);
@@ -187,22 +221,23 @@ const spaces = [];
 const PAL = ['ice_1', 'igloo', 'wood_planks', 'obsidian', 'urban:MetalCorrugated1a'], paint = new Uint8Array(W * W);
 for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const ch = cell[y][x];
     paint[y * W + x] = ch === 'T' ? 0 : (ch === 'i' || ch === 'x' || ch === 'r' || ch === 'a' || ch === 'z' || ch === 'p') ? 1 :   /* a track is ice the sledges polished (`igloo`, the pal's second sheet, read as brick paving on screen: not used) */
-         (ch === 'b' || ch === 'B') ? 3 : ch === 'f' ? (distAt(x, y) === 'H' ? 5 : 3) : ch === 'h' ? 4 : 0; }
+         (ch === 'b' || ch === 'B' || ch === 'g') ? 3 : ch === 'f' ? (distAt(x, y) === 'H' ? 5 : 3) : (ch === 'h' || ch === 'o') ? 4 : (ch === 'q' || ch === 'e') ? 1 : 0; }   // PLAN 3: the hole's floor obsidian-black, its ledge and ramp ice, the tunnel's floor timber
 
 /* ── checks: every prop key and unit exists; every plot is walked to from the spawn with no step steeper than the walker climbs ── */
 const CAT = vm.runInContext('DOOR_HQ.catalogue', D), RACES = vm.runInContext('AVAILABLE_RACES', D);
 props.forEach(p => { if (!CAT[p.key]) throw new Error('not in the catalogue: ' + p.key); });
 npc.forEach(n => { if (RACES.indexOf(n.race) < 0) throw new Error('not a unit: ' + n.race); });
-const SP = [31, 54];
+const SP = [54, 55];   // PLAN 3: the Station Yard moved east, off the hole
 { const hC = (x, y) => OVR.has(y * W + x) ? OVR.get(y * W + x).reduce((a, b) => a + b) / 4 : (Hc[y * (W + 1) + x] + Hc[y * (W + 1) + x + 1] + Hc[(y + 1) * (W + 1) + x] + Hc[(y + 1) * (W + 1) + x + 1]) / 4;
   const seen = new Uint8Array(W * W), st = [SP]; if (!open(SP[0], SP[1])) throw new Error('the spawn is not open'); seen[SP[1] * W + SP[0]] = 1; let steep = 0;
   const LK = new Map(); LINKS.forEach(([a, b]) => { [[a, b], [b, a]].forEach(([p, q]) => { const k = p[1] * W + p[0]; if (!LK.has(k)) LK.set(k, []); LK.get(k).push(q); }); });
   while (st.length) { const [x, y] = st.pop(); (LK.get(y * W + x) || []).forEach(q => { if (!seen[q[1] * W + q[0]]) { seen[q[1] * W + q[0]] = 1; st.push(q); } }); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const X = x + dx, Y = y + dy; if (!open(X, Y) || seen[Y * W + X]) continue;
       if (Math.abs(hC(X, Y) - hC(x, y)) / C > 0.85) { steep++; continue; } seen[Y * W + X] = 1; st.push([X, Y]); } }
   const cold = PLAN.plots.filter(p => { for (let ly = 0; ly < N; ly++) for (let lx = 0; lx < N; lx++) if (seen[(p.y * N + ly) * W + p.x * N + lx]) return false; return true; }).map(p => p.id);
+  if (process.env.ANT_PIC) { const hs = []; for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) hs.push(r2(hC(x, y))); fs.writeFileSync(process.env.ANT_PIC, JSON.stringify({ W, cells: cell.map(r => r.join('')), h: hs, seen: Array.from(seen), plots: PLAN.plots.map(p => [p.x, p.y, p.name.replace(' (label mine)', ''), p.level]), pit: PIT, cage: CAGE, bay: BAY, spawn: SP })); }   // the height picture (draw-antarctica-hole.js)
   if (process.env.ANT_DUMP) console.log(cell.map((r, y) => r.map((ch, x) => open(x, y) && !seen[y * W + x] ? '!' : MASS[ch] ? (ch === 's' ? ' ' : ch.toUpperCase()) : ch === 's' ? ' ' : ch).join('')).join('\n'));
   if (cold.length) throw new Error('plots not reached on foot: ' + cold.join(' '));
-  for (const q of [[36, 0], [0, 40], [71, 39], [32, 52]]) if (!seen[q[1] * W + q[0]]) throw new Error('a way out is not reached on foot: square ' + q);
+  for (const q of [[36, 0], [0, 40], [56, 52]].concat(CAGE ? [[CAGE.sx, CAGE.sy - 1]] : [])) if (!seen[q[1] * W + q[0]]) throw new Error('a way out is not reached on foot: square ' + q);
   let op = 0, un = 0; for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) if (open(x, y)) { op++; if (!seen[y * W + x]) un++; }
   Object.assign(count, { openSquares: op, unreachedSquares: un, steepSteps: steep });
   const lostT = []; for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) if (cell[y][x] === 'T' && !seen[y * W + x]) lostT.push(x + ',' + y);
@@ -265,7 +300,8 @@ const WANT = [
     ["prebuilt_antarctica: { room: '" + ROOM + "', door: { id: 'bay', wall: 'free', x: " + BAY.x + ", z: " + BAY.z + ", face: " + BAY.face + " } }", 'siteRooms.entry.prebuilt_antarctica'],
     ["a: { site: 'prebuilt_antarctica', part: 'plots', wall: 'n', x: " + COLLAR_X + ",", 'link antarctica_derelict'],
     /* link antarctica_polar (the Admiral's Tunnel to Agartha) CUT 2026-11-20 (mondo; world polish thread 9): the tunnel's mouth on the west wall stays, a dead end */
-    ["b: { site: 'prebuilt_antarctica', part: 'plots', wall: 'e', z: " + OPENING_Z + ",", 'link hollow_byrd'],
+    /* link hollow_byrd: PLAN 3 (12-01) moved its Antarctica end from the east wall (the Polar Opening) to the South Hole's lift cage */
+    ["b: { site: 'prebuilt_antarctica', part: 'plots', wall: 'free', x: " + CAGE.x + ", z: " + CAGE.z + ", face: " + CAGE.face + ",", 'link hollow_byrd'],
     [OLD + ": '" + ROOM + "'", 'DOOR_HQ.retired'],
 ];
 const file = path.join(REPO, 'data.js'); let src = fs.readFileSync(file, 'utf8');

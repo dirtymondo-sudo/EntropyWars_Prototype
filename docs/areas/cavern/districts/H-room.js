@@ -14,7 +14,8 @@
      THE MUSHROOM SHELF   chamber 1,2 · 46 · giant caps, a pool.
      THE GIANT'S SEAT     chamber 3,2 · 46 · the giant's throne and his foot, the old trees, a pool.
      THE NESTING GROUND   chamber 5,3 · 10 · the dinosaurs, their nests, the hot spring.
-     THE SHORE            chamber 5,0 · 0 · the lake shore under the Sun; the Polar Opening (up to Antarctica).
+     THE SHORE            chamber 5,0 · 0 · the lake shore under the Sun (its Polar Opening moved to the South Landing, 12-01).
+     THE SOUTH LANDING    the Inner Sun's south-east corner · 0 · the adit to THE SOUTH SHAFT, up to Antarctica's South Hole (2026-12-01).
      THE INNER SUN        chamber 5,1 · 0 · the sun on its spire, the altar facing it (the plan's landmark).
    THE PITS (the plan's dead ends, two levels down, a ladder out) are paradise ones: fossil beds, nests, crystal pockets, an explorer's camp
    (Admiral Byrd's, the old room's story), flowered clefts, spring pools; two dead ends keep a chest. */
@@ -62,7 +63,7 @@ module.exports = {
     },
     /* the ways in that stood in the old Hollow Earth */
     extraDoors: [
-        { at: [69, 2], side: 'n', link: 'hollow_byrd', end: 'a' },   // THE SHORE: the Polar Opening, up to the ice (Antarctica)
+        { at: [68, 21], side: 's', link: 'south_shaft', end: 'a' },   // THE SOUTH LANDING (2026-12-01, the Antarctic hole): the adit up the South Shaft to the South Hole (was the Shore's Polar Opening, link hollow_byrd)
     ],
     paint(ctx, x, y) {
         for (const [px, py, what] of PITS) if (Math.abs(x - px) <= 1 && Math.abs(y - py) <= 1 && ctx.lv(x, y) < ctx.lv(px, py) + 0.5) return what === 'crystal' ? 4 : 2;
@@ -92,6 +93,12 @@ module.exports = {
               { s: 'dome', p: [0, 34, 0], r: 9, h: 9, seg: 28, rings: 10, tint: 0xffd98a, glow: 0.9, ds: true }, { s: 'dome', p: [0, 34, 0], r: 9, h: -9, seg: 28, rings: 10, tint: 0xffcf78, glow: 0.9, ds: true } ] });   // (the Sun: 18 m across, 34 m up, over the trees)
           ctx.feat({ k: 'wall', x0: r2(ctx.gcx(x) - 1), z0: ctx.gcz(y), x1: r2(ctx.gcx(x) + 1), z1: ctx.gcz(y), h: 3, t: 2, ghost: true }); }
         PUT('stone_altar', 66, 20, { face: 0 }); PUT('brazier', 64, 20); PUT('brazier', 68, 20); DEC('hw_candles', 65, 21); DEC('reeds', 69, 17); DEC('reeds', 69, 19);
+        /* ── THE SOUTH LANDING (2026-12-01): the adit's timber mouth in the rock south of the Sun, a sign, the miners' stores ── */
+        ctx.feat({ k: 'arch', id: 'ug:hollow:southlanding', x: ctx.gx(69), z: ctx.gz(22), rot: 0, y: ctx.h(68, 21), parts: [
+            { s: 'box', p: [-2.3, 0, -0.35], size: [0.4, 3.4, 0.4], key: 'wood_planks', tint: 0x8a6a48 }, { s: 'box', p: [2.3, 0, -0.35], size: [0.4, 3.4, 0.4], key: 'wood_planks', tint: 0x8a6a48 },
+            { s: 'box', p: [0, 3.4, -0.35], size: [5.2, 0.45, 0.5], key: 'wood_planks', tint: 0x7a5a38 },
+            { s: 'quad', p: [0, 3.95, -0.62], size: [3.6, 0.5], ry: 180, key: 'txt:THE SOUTH SHAFT · UP TO THE ICE|#f4f0e6|#23262b|7.2||stencil', uv: 'fit', kind: 'wall' } ] });
+        DEC('cable_drum', 67, 20); DEC('psx_supply_crate_1', 69, 20); DEC('ship_lantern', 69, 21, { noLight: true });
         /* ── THE SHORE: palms on the sand, a rowboat drawn up, the jetty's posts ── */
         [[62, 3], [62, 8], [68, 8], [63, 6]].forEach(([x, y], i) => tree(x, y, 'palm', 4 + i * 0.6));
         PUT('rowboat', 65, 3, { face: 0 }); DEC('mooring_bollard', 64, 2); DEC('mooring_bollard', 67, 2); DEC('reeds', 63, 2); DEC('ocean_rock_5', 69, 5); DEC('psx_fish_skeleton_mp_1', 66, 5);

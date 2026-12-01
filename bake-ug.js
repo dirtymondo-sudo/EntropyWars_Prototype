@@ -36,6 +36,9 @@ const ROOMS = {
               room: 'site_prebuilt_hollow_earth_ug_hollow', site: 'prebuilt_hollow_earth', part: 'ug_hollow' },
     cavern: { plan: 'docs/plans/world-polish/plans/ug-cavern.js', design: 'docs/areas/cavern/districts/K-room.js',
               room: 'site_prebuilt_hollow_earth_ug_cavern', site: 'prebuilt_hollow_earth', part: 'ug_cavern' },
+    /* THE SOUTH SHAFT (2026-12-01, the Antarctic hole): the well from the South Hole down to Hollow Earth's Inner Sun */
+    shaft:  { plan: 'docs/plans/world-polish/plans/ug-south-shaft.js', design: 'docs/areas/cavern/districts/shaft-room.js',
+              room: 'site_prebuilt_hollow_earth_ug_shaft', site: 'prebuilt_hollow_earth', part: 'ug_shaft' },
 };
 const KEY = process.argv.slice(2).find(a => !a.startsWith('--'));
 if (!KEY || !ROOMS[KEY]) { console.log('usage: node bake-ug.js <' + Object.keys(ROOMS).join('|') + '> [--dry-run|--check]'); process.exit(1); }
