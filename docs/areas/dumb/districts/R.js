@@ -268,11 +268,94 @@ function polishResearch(ctx) {
         ['grime', 'P01-03', 8, 6], ['puddle', 'P01-03', 2, 9], ['blood', 'P01-03', 8, 9]]) ctx.grime(g[0], g[1], g[2], g[3], 1.2);
 }
 
+/* ════ CLASSROOM 7 (2026-12-01, mondo's OK: "a room set up to look like a normal classroom for psychic students"; the plan:
+   /mnt/project-files/dumb-psychic-classroom/plan.png). A block of the White Rooms' plot (P02-01, squares 30..35 by 12..23, level 2) and one
+   square of the Range's (P02-02, 35 by 24..28): the way down to the Dream Wing's back lobby, flat. Room frame: u = x − 30, v = y − 12.
+   THE BOOTH v 0..3 (dim, the men behind the mirror) · CLASSROOM 7 u 0..5 v 3..9 (the board and the one-way mirror on its north wall) ·
+   THE STAFF PASSAGE u 5..6 v 3..9 (hall to booth) · THE SCHOOL HALL v 9..12 · the front door at u 5.5 on v 12. Lore (the board): the
+   Telepath twins (Escapees, they hate the Mad Scientist) at their desks; the MIC flies its craft with psychics (Roswell); the Psychic
+   Experiments event. A normal school on purpose: nothing in it says D.U.M.B. but the mirror. ════ */
+const CLS = { key: U('PlasterWallPainted1a'), tint: 0xeadfbe, gain: 1.9 }, BOOTHW = { key: U('MetalPanelPainted2a'), tint: 0x5c646e, gain: 1.6 }, WOOD = 'wood_planks';
+/* the room's own furniture = THE JAPANESE SCHOOL PACK (mondo's drop 12-01, PR #2857, catalogue group 'Japanese School pack'; a seat faces the way its user looks) */
+const PUPIL = 'jsch_desk_set', TEACHER = 'jsch_podium', RECORDER = 'jsch_tape_recorder';
+function classroom(ctx) {
+    const { C } = ctx, R = ctx.room('P02-01', 6, 0, 6, 12, 'classroom'), y1 = 0.78, H = 3.4;
+    const wall = (axis, at, a, b, look, o) => R.wall(axis, at, a, b, Object.assign({}, look, o || {}));
+    /* the walls: the booth's (the board's half solid, the mirror's half glass between a sill and a head), the passage's, the hall's */
+    wall('u', 3, 0, 2, CLS);
+    wall('u', 3, 2, 5, CLS, { h: 0.9 }); R.pane('u', 3, 2, 5, { y0: 0.9, h: 1.8, tint: 0xb8c4cc, frame: 0x8a7a5a }); wall('u', 3, 2, 5, CLS, { y0: 2.7, h: 0.8, walk: false });
+    wall('u', 3, 5, 6, BOOTHW, { doors: [[5.5, 'leaf_office']] });
+    wall('v', 5, 3, 9, CLS);
+    wall('u', 9, 0, 5, CLS, { doors: [[1.5, 'leaf_office'], [3.5, 'leaf_office']] });
+    wall('u', 9, 5, 6, CLS, { doors: [[5.5, 'leaf_security']] });
+    wall('u', 12, 5, 6, CLS, { doors: [[5.5, 'leaf_office', 1]] });
+    R.ceil(0, 0, 6, 12, H, FIB, 0xf2ecdc, { gain: 1.9 });
+    /* the school's own walls over the White Rooms' plaster: cream over a wood dado (the lining is the plot's), the booth dark */
+    const skin = (u, v, w, d, y0, h, key, tint) => R.box(u, v, y0, w, h, d, key, tint, { gain: 1.7 });
+    skin(0.02, 6, 0.04, 6 * C, 0, H, U('PlasterWallPainted1a'), 0xeadfbe); skin(0.03, 6, 0.05, 6 * C, 0, 1.0, WOOD, 0x8a6a48);           // the classroom + the hall, west
+    skin(0.02, 1.5, 0.04, 3 * C, 0, H, BOOTHW.key, 0x4a5058); skin(3, 0.02, 6 * C, H, 0, H, BOOTHW.key, 0x4a5058);                         // the booth, west + north
+    skin(5.98, 1.5, 0.04, 3 * C, 0, H, BOOTHW.key, 0x4a5058);
+    skin(1, 2.94, 2 * C, 0.04, 0, H, BOOTHW.key, 0x4a5058); skin(3.5, 2.94, 3 * C, 0.04, 0, 0.9, BOOTHW.key, 0x4a5058); skin(3.5, 2.94, 3 * C, 0.04, 2.7, H - 2.7, BOOTHW.key, 0x4a5058);   // the booth's side of the mirror wall
+    skin(5.98, 10.5, 0.04, 3 * C, 0, H, U('PlasterWallPainted1a'), 0xeadfbe); skin(5.97, 10.5, 0.05, 3 * C, 0, 1.0, WOOD, 0x8a6a48);      // the hall, east
+    skin(2.5, 11.98, 5 * C, 0.04, 0, H, U('PlasterWallPainted1a'), 0xeadfbe); skin(2.5, 11.97, 5 * C, 0.05, 0, 1.0, WOOD, 0x8a6a48);      // the hall, south
+    for (const [u, v, w, d] of [[2.5, 3.08, 5 * C, 0.05], [2.5, 8.92, 5 * C, 0.05], [4.92, 6, 0.05, 6 * C]]) skin(u, v, w, d, 0, 1.0, WOOD, 0x8a6a48);   // the classroom's dado
+    /* ── CLASSROOM 7 ── */
+    /* THE BOARD: slate in a wood frame, the lesson chalked on it; the alphabet over it in cards; the teacher's desk before it */
+    R.dec('jsch_board_blank', 1, 3.07, 0, { y: 1.0, floor: true, noSeat: true });   // (a pack wall piece is not stepped out of the kit's wall: stand it proud of it; floor + noSeat: else it stands on the wall's top)
+    R.sign('WHAT CARD AM I THINKING OF?', 1.12, 3.16, 1.75, 3.3, 0.3, 0, '#eef0e6', '', 'dot');
+    R.sign('CIRCLE  CROSS  WAVES  SQUARE  STAR', 1.12, 3.16, 1.35, 3.5, 0.26, 0, '#dfe6d8', '', 'dot');
+    'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach((ch, i) => { const cols = ['#d84a3a', '#3a7ad8', '#e0a830', '#3aa860', '#9a4ad0'];
+        R.sign(ch, 0.12 + i * 0.185, 3.1, 2.95, 0.42, 0.42, 0, '#ffffff', cols[i % 5], 'bungee'); });
+    R.dec('jsch_platform', 1, 3.55, 0); R.dec(TEACHER, 1, 3.62, 0, { y: 0.1 }); R.dec('jsch_pointer', 0.2, 3.25, 20);
+    R.dec(RECORDER, 0.85, 3.6, 10, { y: 0.94 });   // THE TAPE RECORDER (mondo 12-01: "put the tape recorder in the classroom"): every lesson is taped
+    R.dec('clipboard_flat', 1.15, 3.62, 350, { y: 0.94 }); R.hung('jsch_intercom', 4.6, 3.07, 0, 2.95);   // THE TAPE RECORDER (mondo 12-01: "put the tape recorder in the classroom"): the lesson is recorded
+    /* the pupils: twelve small desks facing the board, a chair behind each */
+    for (const u of [0.9, 1.9, 2.9, 3.9]) for (const v of [5.0, 5.9, 6.8]) R.dec(PUPIL, u, v, 180);
+    for (const [u, v, f] of [[0.9, 4.95, 190], [1.9, 5.85, 170], [2.9, 4.95, 180], [3.9, 6.75, 200], [1.9, 6.75, 180]]) R.dec('jsch_notebook', u, v, f, { y: 0.7 });
+    /* the reading corner, the bookcase, the class pet, the TV cart for the films, the cubbies with the bags */
+    R.dec('rug_round', 0.9, 8.1); R.dec('jsch_cabinet', 0.12, 5.5, 90); R.dec('psx_toy_brick_1', 1.3, 8.3, 20); R.dec('psx_toy_brick_1_2', 1.45, 8.0, 70); R.dec('psx_open_book_mp_1', 0.7, 8.4, 200);
+    R.dec('bird_cage', 4.55, 8.45, 200); R.B('psx_tv_table_1', 4, 7, 270); R.dec('tube_tv', 4.5, 7.5, 270, { y: 0.55 });
+    R.dec('jsch_cubby', 2.6, 8.82, 180); R.dec('jsch_bag', 2.2, 8.6, 160); R.dec('jsch_bag', 3.0, 8.65, 200);
+    R.hung('jsch_clock', 3.5, 8.95, 180, 2.85); R.hung('notice_board', 0.03, 6.5, 90, 1.5);
+    R.sign('GOLD STARS', 0.04, 4.4, 2.0, 1.4, 0.3, 90, '#ffffff', '#3a7ad8', 'bungee');
+    /* ── THE BOOTH: dim, the long desk at the glass, the camera on its tripod, a file on every pupil ── */
+    R.B('tanker_desk', 3, 2, 180); R.B('tanker_desk', 2, 2, 180); R.dec('computer_chair_grey', 2.5, 1.55, 0); R.dec('computer_chair_grey', 3.6, 1.55, 0);
+    R.dec('clipboard_flat', 2.4, 2.45, 10, { y: y1 }); R.dec('manila_folders', 3.2, 2.5, 350, { y: y1 }); R.dec('reel_to_reel', 3.75, 2.55, 0, { y: y1 }); R.dec('desk_lamp', 2.1, 2.6, 0, { y: y1 });
+    R.dec('film_camera', 4.6, 2.55, 0); R.B('monitor_stack', 0, 1, 90);
+    for (const u of [0.3, 0.8, 1.3]) R.dec('filing_cabinet', u, 0.3, 0); R.dec('water_cooler', 5.6, 0.5, 270); R.hung('security_camera', 0.2, 0.2, 135, 3.1);
+    /* ── THE STAFF PASSAGE + THE SCHOOL HALL ── */
+    R.dec('mop_bucket', 5.5, 4.2, 0); R.hung('fire_extinguisher', 5.05, 7.5, 90, 1.0);
+    for (let i = 0; i < 9; i++) R.dec('locker', 0.4 + i * 0.42, 11.75, 180);
+    R.dec('drinking_fountain', 4.4, 11.75, 180); R.dec('metro_bench', 0.3, 10.5, 90); R.hung('notice_board', 2.5, 9.05, 0, 1.5); R.dec('trash_bin', 4.8, 9.4);
+    R.hung('wall_clock', 5.5, 9.05, 0, 2.85); R.dec('potted_plant', 5.6, 11.6);
+    /* the plates */
+    R.sign('CLASSROOM 7', 2.5, 9.06, 2.75, 2.2, 0.36, 0, '#ffffff', '#2a4a7a', 'bungee'); R.label('STAFF ONLY', 5.5, 9.05, 0, 1.3); R.label('OBSERVATION', 5.5, 3.05, 0, 1.5);
+    /* the lamps (drawn: the base's ten real lights are taken): the class and the hall bright, the booth two, warm and low, so the glass
+       reads as a mirror from the bright side */
+    for (const q of [[1.2, 4.5], [3.5, 4.5], [1.2, 7], [3.5, 7], [1.5, 10.5], [4, 10.5], [5.5, 6]]) R.lamp(q[0], q[1], H - 0.02);
+    for (const q of [[1.5, 1.2], [4, 1.2]]) R.lamp(q[0], q[1], H - 0.02, 0x8a7050);
+    /* the people: four, a small room (the Professor teaches; the twins; one man behind the glass) */
+    R.who('professor', 2.2, 4.35, 0, ['“Again. Which card?” “The star.” “Good. And which card am I going to hold up next?”', '“Eyes on the board, not on the mirror. There is nothing in the mirror.”']);
+    R.who('telepath', 1.4, 5.45, 0, ['“He says it is a normal school.” “Normal schools have windows.”', '“They are writing it down again.” “Writing what?” “Whatever you just thought.”']); ctx.npc[ctx.npc.length - 1].gender = 'male';
+    R.who('telepath', 2.4, 5.45, 0, ['“Do not look at the mirror.” “Why?” “It looks back. Four of them, today.”', '“It is not a test. It is never a test.”']); ctx.npc[ctx.npc.length - 1].gender = 'female';
+    R.who('men in black', 3.1, 1.6, 0, ['“Subject A guessed nine of ten.” “And B?” “B guessed what A would guess.”', '“You are not on the list.” “Which list?” “Exactly.”']);
+    R.done();
+    for (let u = 0; u < 5; u++) for (let v = 3; v < 9; v++) ctx.paint('P02-01', 6 + u, v, 7 + u, v + 1, U('TileLinoleum1a'));
+    for (let u = 0; u < 6; u++) for (let v = 0; v < 3; v++) ctx.paint('P02-01', 6 + u, v, 7 + u, v + 1, U('RubberNonSlip3a'));
+    /* ── THE WAY DOWN to the back lobby (P02-02, u = x − 35 + 0 · one square wide): Cards A's east side is closed by it ── */
+    const P = ctx.room('P02-02', 11, 0, 1, 5, 'classpass');
+    P.wall('v', 0, 2, 4, Object.assign({}, DREAM, { h: 3.5 }));
+    P.ceil(0, 0, 1, 4, 3.4, FIB, 0xf2ecdc, { gain: 1.9 });
+    P.sign('CLASSROOM 7', 0.5, 0.08, 2.75, 1.9, 0.32, 0, '#ffffff', '#2a4a7a', 'bungee'); P.hung('exit_sign', 0.5, 3.95, 180, 2.6);
+    for (const v of [1, 3]) P.lamp(0.5, v, 3.38);
+    P.done();
+}
+
 module.exports = {
     look: { wall: U('TileSubway1a'), tint: 0xd0d4d8, gain: 2.2, band: 0x50c0a0, ceil: U('FibreCeilingTile2a'), ceilTint: 0xb8bcc0, light: 0xd8fff0, every: 3 },
     looks: { 'P01-01': WHITE, 'P02-01': WHITE, 'P01-04': CLONE, 'P02-04': CLONE, 'P02-02': { wall: U('MetalPanelPainted1a'), tint: 0xeef0f2, gain: 2.1, band: 0x50c0a0, ceil: U('FibreCeilingTile2a'), ceilTint: 0xc8ccd0, light: 0xf0fff8, every: 3 } },
     build(ctx) {
                 whiteRooms(ctx);
-        research(ctx); polishResearch(ctx);
+        research(ctx); polishResearch(ctx); classroom(ctx);
     },
 };
