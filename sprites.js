@@ -3994,8 +3994,11 @@ const RACE_MODELS_3D = {
     male: _mkUAL('skeleton/male', 'skeleton', {
       /* 2026-11-27 THE BREAKABLE BODIES (mondo: "separate individual bones to throw them ... but also rigged as a meshy character"):
          a Meshy model of separate bones (project files breakable-bodies/, concept skel_a), rigged by Meshy; three-renderer.js THE
-         BREAKABLE BODIES cuts it into one stiff piece a bone at load and throws / scatters / piles them. The old model stays on R2. */
-      model: 'https://cdn.entropywars.net/Assets/characters/races/skeleton/male/Meshy_AI_skeleton_bones_Running.glb',
+         BREAKABLE BODIES cuts it into one stiff piece a bone at load and throws / scatters / piles them. The old model stays on R2.
+         2026-12-01 THE SEPARATE PARTS (mondo: "make individual parts ... you made it one meshy model and split it up yourself"):
+         every bone is now its OWN whole Meshy model (skull, jaw, neck, spine, breastbone, 10 ribs a side, collarbones, pelvis,
+         arm, forearm, hand, thigh, shin, foot bones), set on the same rig, each skinned 100 % to one bone: nothing is cut. */
+      model: 'https://cdn.entropywars.net/Assets/characters/races/skeleton/male/skeleton_bone_parts.glb',
       breakable: 'skeleton',
       heightRatio: 1.0,
       basicAttackKind: 'claw',
@@ -4414,8 +4417,11 @@ const RACE_MODELS_3D = {
     male: _mkUAL('golem', 'golem_realistic', {
       /* 2026-11-27 THE BREAKABLE BODIES: the STONE golem (mondo 11-27: "stone golem", no word on the brow), separate granite
          rocks with glowing seams (project files breakable-bodies/, concept golem_a2); its rocks come apart (three-renderer.js
-         THE BREAKABLE BODIES). The old golem_realistic model stays on R2. */
-      model: 'https://cdn.entropywars.net/Assets/characters/races/golem/Meshy_AI_golem_stone_Running.glb',
+         THE BREAKABLE BODIES). The old golem_realistic model stays on R2.
+         2026-12-01 THE SEPARATE PARTS (mondo: "make individual parts/rocks for him"): every rock is now its OWN whole Meshy model
+         (head, chest, belly, pelvis, shoulders, upper arms, forearms, fists, thighs, shins, feet), set on the same rig, each skinned
+         100 % to one bone: nothing is cut, no jagged edges. */
+      model: 'https://cdn.entropywars.net/Assets/characters/races/golem/golem_stone_parts.glb',
       breakable: 'golem',
       heightRatio: 1.35,
       basicAttackKind: 'punch',

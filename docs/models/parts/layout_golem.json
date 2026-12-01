@@ -1,0 +1,13 @@
+{"deblanch": true, "parts": [
+ {"part": "g_head",     "bone": "Head",    "mode": "box", "c": [0.006, 2.33, -0.04], "size": [0.40, 0.48, 0.44]},
+ {"part": "g_chest",    "bone": "Spine",   "mode": "box", "c": [0.0, 1.97, -0.08], "size": [0.86, 0.54, 0.62]},
+ {"part": "g_belly",    "bone": "Spine02", "mode": "box", "c": [0.0, 1.68, -0.08], "size": [0.68, 0.34, 0.54]},
+ {"part": "g_pelvis",   "bone": "Hips",    "mode": "box", "c": [0.0, 1.44, -0.06], "size": [0.70, 0.40, 0.54]},
+ {"part": "g_shoulder", "bone": "LeftShoulder", "pair": true, "mode": "box", "c": [0.50, 2.08, -0.10], "size": [0.40, 0.36, 0.48]},
+ {"part": "g_upperarm", "bone": "LeftArm",  "pair": true, "mode": "seg", "a": "LeftArm", "b": "LeftForeArm", "len": 1.05, "shift": -0.08, "thick": [0.34, 0.36]},
+ {"part": "g_forearm",  "bone": "LeftForeArm", "pair": true, "mode": "seg", "a": "LeftForeArm", "b": "LeftHand", "len": 1.08, "thick": [0.38, 0.40]},
+ {"part": "g_fist",     "bone": "LeftHand", "pair": true, "mode": "seg", "a": "LeftHand", "b": [0.97, 0.76, 0.10], "len": 1.0, "shift": -0.04, "thick": [0.44, 0.44], "front": [-0.2, 0, 1]},
+ {"part": "g_thigh",    "bone": "LeftUpLeg", "pair": true, "mode": "seg", "a": "LeftUpLeg", "b": "LeftLeg", "len": 1.12, "shift": 0.02, "thick": [0.42, 0.44]},
+ {"part": "g_shin",     "bone": "LeftLeg",  "pair": true, "mode": "seg", "a": "LeftLeg", "b": [0.454, 0.20, -0.05], "len": 1.05, "thick": [0.38, 0.40]},
+ {"part": "g_foot", "blanch": 0.95, "bone": "LeftFoot", "pair": true, "mode": "box", "c": [0.46, 0.13, 0.03], "size": [0.42, 0.26, 0.66]}
+]}
