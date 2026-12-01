@@ -5920,3 +5920,18 @@ that jet once it has streamed, the Meshy F-22 (`jet`) until then. Decapitation S
 bombs, burners, timings and relays (the host already relays both); every other race's flyover keeps the Meshy F-22. A General on the board
 moves the two files to the front of the match's drip warm. Not seen in a browser cast (the change is which model the same holder wears);
 the two files are seen on screen in Area 51.
+
+## THE ROCK SPIRES (2026-12-01)
+mondo (on the Golem's builder sheet, the Quake tile): "see these spiky rock triangle things? can we ... replace those for all
+earth spells that use them? They dont look good visually compared to the other rock effects."
+- The two builders that raised five-sided cones are rocks now: `_eaSpikes` (the earth pass: every earth spell's burst behind the
+  body, Rockslide's cliff, Petrify's crust, Spike Trap's caster tell + fallback) and `_capSpikes` (the capstone spikes: Quake,
+  Rampart, Stone Drop, Colossal Crush, Giant Smash, Primal Smash).
+- The rock: `_eaSpire(sand, v)` merges the model's meshes into one geometry in the cone's unit frame (base y 0, 1 tall, radius 1),
+  three turns of it so a ring is not one rock repeated, shared (`_ew_shared`). Stone = Meshy granite `edge_rock_gran_b`
+  (`_WPN_MODELS.rockSpire`), sand spells = PSX desert sandstone `wdes_rock_3` (`rockSpireSand`); both in their own texture.
+  `_eaSpikes` keeps its MeshBasic + baked light (colour lift 1.22), opacity follows the caller's stone material; `_capSpikes` keeps
+  its lit MeshStandard, glow included.
+- Warm: both keys sit in `_WPN_DRIP_FIRST`, and every earth windup calls `_eaSpireWarm()`. Until a file lands the spike is the kit's
+  stretched stone (`_eaSpikeGeo`, a dodecahedron), never a cone.
+- Proof: `/mnt/project-files/earth-rock-spires/earth_spikes_before_after.jpg` (playtest_golem_stage.js).

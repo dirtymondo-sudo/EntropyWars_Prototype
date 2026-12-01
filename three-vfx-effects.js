@@ -11847,6 +11847,13 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
            by height, centre-pivoted so it tumbles about itself. */
         asteroid:    { url: 'https://cdn.entropywars.net/Assets/world/hq/models/asteroid_1.glb', axis: 'y' },
         asteroid2:   { url: 'https://cdn.entropywars.net/Assets/world/hq/models/asteroid_2.glb', axis: 'y' },
+        /* THE ROCK SPIRES (2026-12-01, mondo: "these spiky rock triangle things ... dont look good visually compared to
+           the other rock effects"): every stone spike an earth spell raises out of the floor (_eaSpikes: the burst behind the
+           body, Quake, Clay Crush, Rockslide's cliff, Petrify's crust, Spike Trap's tell) is one of these rocks now, not a
+           five-sided cone. The tall Meshy granite rock (`edge_rock_gran_b`, 1.05 x 1.9 x 1.1) for stone, the PSX desert
+           pack's sandstone (`wdes_rock_3`) for the sand spells; both in their own texture, never repainted. */
+        rockSpire:   { url: 'https://cdn.entropywars.net/Assets/world/props/meshy/edge_rock_gran_b.glb', axis: 'y' },
+        rockSpireSand: { url: 'https://cdn.entropywars.net/Assets/world/packs/nikogillsky_psx_western_desert/wdes_rock_3.glb', axis: 'y' },
         /* THE SPEAR (2026-10-27, mondo's upload: Assets/fx/spell_props/spear/Spear.fbx, its sheets packed in): an FBX, read through the
            renderer's one cache entry for the file (assetGltf → _asFbx). 2 m long, the tip up (+Y) in the file — the long-axis
            swing puts it on +Z. Every spear in the spells: Valkyrie Spear, the Atlatl, the holy spears, the Joust's lance, the
@@ -12366,7 +12373,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
        lane while alive() holds (the match is the only place a weapon is needed). Never at boot, never
        on the menu, never in the building. Kill-switch: window.EW_NO_WEAPON_WARM. */
     var _WPN_DRIP_FIRST = ['bullet', 'arrow', 'missile', 'revolver', 'pistol', 'plasma',
-                           'shotgun', 'sniper', 'jet', 'sword', 'football', 'cauldron', 'crystalBall'];
+                           'shotgun', 'sniper', 'jet', 'sword', 'football', 'cauldron', 'crystalBall', 'rockSpire', 'rockSpireSand'];   // THE ROCK SPIRES (12-01): every earth spell's spikes, small files
     var _wpnDripTimer = null, _wpnDripQueue = [];
     var _WPN_DRIP_MISC = ['cadillac', 'copcar', 'taxi', 'wreck', 'crashed_car', 'military_tank', 'italian_building', 'italian_building_2', 'anchor'];
     function _wpnWarmOff() { return _wpnGlbOff() || (typeof window !== 'undefined' && !!window.EW_NO_WEAPON_WARM); }
@@ -50784,8 +50791,13 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             var _spUrl = (typeof TERRAIN_SPRITES !== 'undefined' && TERRAIN_SPRITES[_spKey]) ? (Array.isArray(TERRAIN_SPRITES[_spKey]) ? TERRAIN_SPRITES[_spKey][0] : TERRAIN_SPRITES[_spKey]) : null;
             if (_spUrl) _spTex = _loadCachedTex(_spUrl);
         } catch (e) { _spTex = null; }
-        var mat = new THREE.MeshStandardMaterial({ color: o.color != null ? o.color : (_spTex ? 0xffffff : 0x7d6e5e), map: _spTex, roughness: 1, metalness: 0,
-            flatShading: true, transparent: true, opacity: 1,
+        /* THE ROCK SPIRES (2026-12-01, mondo: "these spiky rock triangle things ... dont look good visually compared to
+           the other rock effects"): a spike is the tall granite rock model in its own texture now (_eaSpire, the earth
+           pass's shared rock), never a five-sided cone; while the file streams, the kit's stretched stone */
+        var _spire = _eaSpire(false, 0);
+        if (!_spire) _eaSpireWarm();
+        var mat = new THREE.MeshStandardMaterial({ color: o.color != null ? o.color : 0xffffff, map: _spire ? _spire.map : _spTex, roughness: 1, metalness: 0,
+            flatShading: !_spire, transparent: true, opacity: 1,
             emissive: new THREE.Color(o.glow != null ? o.glow : 0x000000), emissiveIntensity: o.glow != null ? 0.6 : 0 });
         var spikes = [], pts = [];
         if (o.pts) {
@@ -50804,9 +50816,9 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             var per = o.per || 1;
             for (var s = 0; s < per; s++) {
                 var h = ts * (o.h || 0.9) * rn(0.7, 1.25), rad = ts * (o.w || 0.2) * rn(0.75, 1.2);
-                var geo = new THREE.ConeGeometry(rad, h, 5, 1);
-                geo.translate(0, h / 2, 0);
-                var m = new THREE.Mesh(geo, mat);
+                var sp = _spire ? (_eaSpire(false, k * per + s) || _spire) : null;
+                var m = new THREE.Mesh(sp ? sp.geo : _eaSpikeGeo(), mat);
+                m.scale.set(rad, h, rad * rn(0.8, 1.2));
                 m.position.set(pts[k].x + (per > 1 ? rn(-0.28, 0.28) * ts : 0), pts[k].y - h, pts[k].z + (per > 1 ? rn(-0.28, 0.28) * ts : 0));
                 m.rotation.set(rn(-0.25, 0.25), rn(0, 6.28), rn(-0.25, 0.25));
                 g.add(m);
@@ -63858,14 +63870,61 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     function _eaStoneMat(sand, tint) {
         var m = _pzSolid(0xffffff, _sigTerrainTex(sand ? 'sand.png' : 'rocks_5.png', 1, 1)), t = tint != null ? tint : (sand ? [1.15, 1.05, 0.95] : [2.35, 2.0, 1.62]);
         if (Array.isArray(t)) m.color.setRGB(t[0], t[1], t[2]); else m.color.set(t);
-        m.vertexColors = true; return m;
+        m.vertexColors = true; m.userData.eaSand = !!sand; return m;
     }
     /* ── shared geometries (flagged _ew_shared: the group disposal leaves them) ── */
     var _eaGeos = {};
     function _eaShared(key, make) { var g = _eaGeos[key]; if (!g) { g = make(); g._ew_shared = true; _eaGeos[key] = g; } return g; }
     /* light from above baked into vertex colours, on a faceted (non-indexed) copy */
     function _eaFacet(geo, lo) { var g = geo.index ? geo.toNonIndexed() : geo; g.computeVertexNormals(); _nvBake(g, lo != null ? lo : 0.5); return g; }
-    function _eaSpikeGeo() { return _eaShared('spike', function () { var g = new THREE.ConeGeometry(1, 1, 5, 2); g.translate(0, 0.5, 0); return _eaFacet(g, 0.55); }); }
+    /* THE ROCK SPIRES (2026-12-01, mondo: the spiky triangles looked bad next to the other rock effects): a spike is a
+       real rock model now (_WPN_MODELS rockSpire / rockSpireSand), its meshes merged into one geometry in the same unit
+       frame the cone had (base on y 0, 1 tall, radius 1 across), light baked into vertex colours like the rest of the
+       kit, wearing the model's own texture. Three turns of it (v) so a ring of spikes is not one rock repeated. Until the
+       file lands, a stretched kit stone (_eaRockGeo): a rock, never a cone. */
+    var _eaSpireC = {};
+    function _eaSpire(sand, v) {
+        var key = sand ? 'rockSpireSand' : 'rockSpire', ck = key + (v % 3), hit = _eaSpireC[ck];
+        if (hit) return hit;
+        if (!_wpnReady(key)) return null;
+        var e = _wpnCache[key], parts = [], map = null;
+        try {
+            e.root.updateMatrixWorld(true);
+            e.root.traverse(function (n) {
+                if (!n.isMesh || !n.geometry || !n.geometry.attributes.position) return;
+                var g = n.geometry.index ? n.geometry.toNonIndexed() : n.geometry.clone();
+                g.applyMatrix4(n.matrixWorld);
+                var keep = new THREE.BufferGeometry();
+                keep.setAttribute('position', g.attributes.position);
+                if (g.attributes.uv) keep.setAttribute('uv', g.attributes.uv);
+                parts.push(keep);
+                var mm = Array.isArray(n.material) ? n.material[0] : n.material;
+                if (!map && mm && mm.map) map = mm.map;
+            });
+        } catch (ex) { return null; }
+        if (!parts.length) return null;
+        var total = 0, hasUv = parts.every(function (g) { return !!g.attributes.uv; });
+        parts.forEach(function (g) { total += g.attributes.position.count; });
+        var pos = new Float32Array(total * 3), uv = hasUv ? new Float32Array(total * 2) : null, o3 = 0, o2 = 0;
+        parts.forEach(function (g) {
+            pos.set(g.attributes.position.array, o3); o3 += g.attributes.position.count * 3;
+            if (uv) { uv.set(g.attributes.uv.array, o2); o2 += g.attributes.uv.count * 2; }
+            g.dispose();
+        });
+        var geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+        if (uv) geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+        geo.rotateY((v % 3) * 2.09 + 0.4);
+        geo.computeBoundingBox();
+        var bb = geo.boundingBox, cx = (bb.min.x + bb.max.x) / 2, cz = (bb.min.z + bb.max.z) / 2;
+        geo.translate(-cx, -bb.min.y, -cz);
+        geo.scale(2 / Math.max(1e-4, bb.max.x - bb.min.x), 1 / Math.max(1e-4, bb.max.y - bb.min.y), 2 / Math.max(1e-4, bb.max.z - bb.min.z));
+        geo.computeVertexNormals(); _nvBake(geo, 0.5);
+        geo._ew_shared = true;
+        return (_eaSpireC[ck] = { geo: geo, map: map });
+    }
+    function _eaSpireWarm() { try { _wpnLoad('rockSpire', { bg: true }); _wpnLoad('rockSpireSand', { bg: true }); } catch (e) {} }
+    function _eaSpikeGeo() { return _eaShared('spikeRock', function () { var g = new THREE.DodecahedronGeometry(1, 0); g.scale(1, 0.5, 1); g.translate(0, 0.5, 0); return _eaFacet(g, 0.42); }); }
     /* a stone: a dodecahedron squashed three ways (unit radius) */
     function _eaRockGeo(i) {
         var v = ((i || 0) % 3 + 3) % 3;
@@ -63946,13 +64005,20 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     /* stone spikes that break the floor and sink back. pts: { x, y, z (frame-local base), h, w, d (delay ms),
        rx, rz (lean), grow (scale up in place instead of rising out of the floor) } → tick(el, rise, holdEnd, sink) */
     function _eaSpikes(parent, mat, pts) {
-        var geo = _eaSpikeGeo(), S = [];
+        /* THE ROCK SPIRES: the model's rock wears its own sheet (a lift over 1: MeshBasic times the baked light); its
+           opacity follows the caller's stone material, which every caller fades; a rock is a little wider than the cone
+           was (WIDE), so it reads as a rock and not a needle */
+        var sand = !!(mat && mat.userData && mat.userData.eaSand);
+        var probe = _eaSpire(sand, 0), rmat = null, WIDE = probe ? 1.45 : 1.2, fall = _eaSpikeGeo(), S = [];
+        if (!probe) _eaSpireWarm();
+        if (probe) { rmat = _pzSolid(0xffffff, probe.map); rmat.vertexColors = true; if (sand) rmat.color.setRGB(1.12, 1.06, 1.0); else rmat.color.setRGB(1.22, 1.16, 1.08); }
         for (var i = 0; i < pts.length; i++) {
-            var p = pts[i], m = _pzMesh(geo, mat, parent);
+            var p = pts[i], sp = probe ? (_eaSpire(sand, i) || probe) : null, m = _pzMesh(sp ? sp.geo : fall, sp ? rmat : mat, parent);
             m.rotation.set(p.rx || 0, 0, p.rz || 0); m.visible = false;
-            S.push({ m: m, p: p, wz: p.w * (0.8 + 0.4 * ((i * 7) % 5) / 4) });
+            S.push({ m: m, p: { x: p.x, y: p.y, z: p.z, h: p.h, w: p.w * WIDE, d: p.d, grow: p.grow }, wz: p.w * WIDE * (0.8 + 0.4 * ((i * 7) % 5) / 4) });
         }
         return function (el, rise, holdEnd, sink) {
+            if (rmat) rmat.opacity = mat ? mat.opacity : 1;
             for (var j = 0; j < S.length; j++) {
                 var s = S[j], P = s.p, t = el - P.d, k;
                 if (t <= 0) k = 0;
@@ -64526,6 +64592,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         if (window.EW_DISABLE_EARTH_PASS || _suppressed() || _catOff('spells')) return;
         var def = _spellDefFor(spellId); if (!_eaIs(def)) return;
         var rank = _eaRank(spellId), sand = _eaSandy(spellId, def), sup = !!_EA_SUPPORT[def.kind];
+        _eaSpireWarm();   /* THE ROCK SPIRES: the rocks start streaming on the first earth cast's windup */
         if (phase === 'windup') {
             if (p.mark) return;
             var sx = p.sx != null ? p.sx : p.tx, sy = p.sy != null ? p.sy : p.ty;
