@@ -73,10 +73,14 @@ module.exports.build = function (api) {
     /* a solid box of the building (walls + an unseen roof), nothing drawn */
     const solid = (lx, lz, w, d, h, o) => { const [x, z] = toWorld(lx, lz); const row = Object.assign({ k: 'texbuilding', id: ctx.id + '-u' + (++sub), x, z, w: r3(Math.max(2, w)), d: r3(Math.max(2, d)), rot: ctx.rot, storeys: Math.max(1, Math.round(h / C)), seed: 7000 + sub, skin: false }, o || {}); features.push(row); return row; };
     /* a small thing that blocks (a column, a tank): one ghost wall */
-    const block = (lx, lz, w, d, h) => { const a = toWorld(lx - w / 2, lz), b = toWorld(lx + w / 2, lz); features.push({ k: 'wall', x0: a[0], z0: a[1], x1: b[0], z1: b[1], h: h || 3, t: r3(d), ghost: true, rail: false }); };
+    const block = (lx, lz, w, d, h, lift) => { const a = toWorld(lx - w / 2, lz), b = toWorld(lx + w / 2, lz); features.push(Object.assign({ k: 'wall', x0: a[0], z0: a[1], x1: b[0], z1: b[1], h: h || 3, t: r3(d), ghost: true, rail: false }, lift > 0 ? { lift } : {})); };   // `lift` (12-01): a block on a hollowed row's roof hangs from there up, the hall under it free
     /* a block on a walked roof (the dome's drum, the vault): a higher tier inside the tier, its own faces off */
     let tiers = [];
-    const tier = (lx, lz, w, d, h) => { tiers.push([lx, lz, w, d]); const [x, z] = toWorld(lx, lz), tw = turned(); features.push({ k: 'plateau', id: ctx.id + '-u' + (++sub), x, z, w: r3((tw ? d : w) - 0.3), d: r3((tw ? w : d) - 0.3), h: r3(h), edge: 0.15, bld: { skin: false, seed: 7000 + sub } }); };   // 0.15 m inside its drawn walls: the plateau's own cliff never shows through them
+    let hungTiers = false;   // (12-01) a row THE OPEN DOORS hollows (REAL): a plateau would stand from the hall's floor, so the tier is four HUNG ghost walls, from the roof up
+    const tier = (lx, lz, w, d, h) => { tiers.push([lx, lz, w, d]);
+        if (hungTiers) { const cs = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => toWorld(lx + a * (w / 2 - 0.15), lz + b * (d / 2 - 0.15)));
+            cs.forEach((a, i) => { const b = cs[(i + 1) % 4]; features.push({ k: 'wall', x0: a[0], z0: a[1], x1: b[0], z1: b[1], h: r3(h), lift: 7, t: 0.3, ghost: true, rail: false }); }); return; }
+        const [x, z] = toWorld(lx, lz), tw = turned(); features.push({ k: 'plateau', id: ctx.id + '-u' + (++sub), x, z, w: r3((tw ? d : w) - 0.3), d: r3((tw ? w : d) - 0.3), h: r3(h), edge: 0.15, bld: { skin: false, seed: 7000 + sub } }); };   // 0.15 m inside its drawn walls: the plateau's own cliff never shows through them
     /* the walk-in building's doorway, as data.js hqTexbDoor finds it: its square of the front (1 = the left as you face it) nearest x */
     const doorAt = (w, x) => { const L = w - 0.12, cols = Math.max(1, Math.round(L / T)), cw = L / cols, col = Math.max(0, Math.min(cols - 1, Math.round((x + L / 2) / cw - 0.5))); return { door: col + 1, lx: r3(-L / 2 + (col + 0.5) * cw), cw: r3(cw) }; };
     /* the front wall of a walk-in building: a panel with the doorway cut out (the leaf is the engine's) */
@@ -241,11 +245,12 @@ module.exports.build = function (api) {
         [-2, 0, 2].forEach(x => cyl(-w / 2 + 3 + x, 7, -d / 2 + 1.4, 0.38, 6.2, ALU, 10)); box(-w / 2 + 3, 7, -d / 2 + 1.4, 6, 1.2, 1.8, GUN);
     };
     B.annex = (w, d) => {   // roof route: brutalist — the upper floor hangs over a glass ground floor, fins all round, a roof greenhouse + a tank
-        box(0, 0, 0, w - 2.6, 3.5, d - 2.6, GLD, { top: false }); box(0, 3.5, 0, w, 3.5, d, CONC, { top: false, under: true });
+        const ins = hungTiers ? 0 : 2.6;   // (12-01) hollowed (the chemistry classroom inside): the glass floor fills the box, no 1.3 m arcade the walk-in's walls would close
+        box(0, 0, 0, w - ins, 3.5, d - ins, GLD, { top: false }); box(0, 3.5, 0, w, 3.5, d, CONC, { top: false, under: true });
         const nx = Math.floor((w - 0.9) / T) + 1, nz = Math.floor((d - 0.9) / T) + 1;
         P.push(Object.assign({ s: 'box', p: [r3(-w / 2 + 0.9), 3.7, r3(d / 2 + 0.2)], size: [0.25, 3.1, 0.5], n: nx, step: [T, 0, 0] }, look(CONCD)), Object.assign({ s: 'box', p: [r3(-w / 2 + 0.9), 3.7, r3(-d / 2 - 0.2)], size: [0.25, 3.1, 0.5], n: nx, step: [T, 0, 0] }, look(CONCD)));
         P.push(Object.assign({ s: 'box', p: [r3(w / 2 + 0.2), 3.7, r3(-d / 2 + 0.9)], size: [0.5, 3.1, 0.25], n: nz, step: [0, 0, T] }, look(CONCD)), Object.assign({ s: 'box', p: [r3(-w / 2 - 0.2), 3.7, r3(-d / 2 + 0.9)], size: [0.5, 3.1, 0.25], n: nz, step: [0, 0, T] }, look(CONCD)));
-        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => box(a * (w / 2 - 0.5), 0, b * (d / 2 - 0.5), 0.8, 3.5, 0.8, CONCD, { top: false })); door('f', 0, d / 2 - 1.3, DOORS, 2.6);
+        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => box(a * (w / 2 - 0.5), 0, b * (d / 2 - 0.5), 0.8, 3.5, 0.8, CONCD, { top: false })); door('f', 0, d / 2 - ins / 2, DOORS, 2.6);
         box(-2.5, 7, -2, 5, 2.2, 4, GL, { top: false }); gable(-2.5, 9.2, -2, 5, 4, 1.3, 'x', GL, GL, 0.1); tier(-2.5, -2, 5, 4, 9.2); cyl(3.5, 7, 3, 1.5, 2.6, ALU, 14); cone(3.5, 9.6, 3, 1.6, 0.7, ALU, 14); tier(3.5, 3, 2.6, 2.6, 9.6);
     };
     B.psych = (w, d, row) => {   // streamline: rounded ends, glass ribbons, the upper floor hung over the pavement on thin posts. WALK-IN (the middle)
@@ -389,8 +394,8 @@ module.exports.build = function (api) {
             part('box', [q.p[0] + tx * k + nx * 0.2, q.p[1] - 0.62, q.p[2] + tz * k + nz * 0.2], ['calm_tiles', 0xc4c8cc], Object.assign({ size: [0.8, 0.5, 0.42], under: true }, o));
             part('quad', [q.p[0] + tx * k + nx * 0.43, q.p[1] - 0.56, q.p[2] + tz * k + nz * 0.43], ['urban:MetalSubwayGrill1a', 0xffffff], Object.assign({ size: [0.7, 0.38], uv: 'fit', kind: 'wall' }, o)); });
         const unit = (ux, y, uz, blk) => { box(ux, y, uz, 1.9, 0.12, 1.4, TRIMD); box(ux, y + 0.12, uz, 1.5, 0.95, 1.0, ['calm_tiles', 0xc8ccd0]); cyl(ux, y + 1.07, uz, 0.36, 0.08, IRON, 10);
-            part('quad', [ux, y + 0.27, uz + 0.51], ['urban:MetalSubwayGrill1a', 0xffffff], { size: [1.3, 0.65], uv: 'fit', kind: 'wall' }); if (blk) block(ux, uz, 1.6, 1.1, y + 1.1); };
-        const stack = (vx, y, vz, blk) => { cyl(vx, y, vz, 0.22, 1.3, PIPE, 8); cyl(vx, y + 1.3, vz, 0.36, 0.14, PIPE, 8); if (blk) block(vx, vz, 0.6, 0.6, y + 1.4); };
+            part('quad', [ux, y + 0.27, uz + 0.51], ['urban:MetalSubwayGrill1a', 0xffffff], { size: [1.3, 0.65], uv: 'fit', kind: 'wall' }); if (blk) block(ux, uz, 1.6, 1.1, y + 1.1, hungTiers ? y : 0); };
+        const stack = (vx, y, vz, blk) => { cyl(vx, y, vz, 0.22, 1.3, PIPE, 8); cyl(vx, y + 1.3, vz, 0.36, 0.14, PIPE, 8); if (blk) block(vx, vz, 0.6, 0.6, y + 1.4, hungTiers ? y : 0); };
         const plant = (x, y, z, w, d, walked) => {
             if (walked) {   // along the roof's edges, never within 5 m of a bridge / a stair / a ladder landing, never on a tier
                 const routes = []; features.forEach(f => { if (!/^(bridge|ramp|landing|climb|deck)$/.test(f.k)) return; [[f.x, f.z], [f.x0, f.z0], [f.x1, f.z1]].forEach(q => { if (q[0] != null && q[1] != null) routes.push(q); }); });
@@ -473,7 +478,7 @@ module.exports.build = function (api) {
         const FILL = {
             /* (x, z) = the square's middle; back = the square's back edge is the room's wall */
             shelfw: (x, z) => { [-0.85, 0.85].forEach(a => prop('library_shelf_full', x + a, z - 0.35, 180)); box(x, 0, z - 1.2, 3.4, 3.2, 0.5, WOODD); fill(x, z, 2.6); },
-            shelf: (x, z) => { [-0.85, 0.85].forEach(a => { prop('library_shelf_full', x - 0.5, z + a, 270); prop('library_shelf_full', x + 0.5, z + a, 90); }); fill(x, z, 2.6); },
+            shelf: (x, z) => { [-0.85, 0.85].forEach(a => { prop('library_shelf_full', x - 0.5, z + a, 270); prop('library_shelf_full', x + 0.5, z + a, 90); }); fill(x, z, 5); },   // (12-01) 5 m, never a step off the gallery stair beside it (the bookshop): no walking the bookcase tops
             rtable: (x, z) => { prop('conference_table', x, z, 90); [-0.9, 0.9].forEach(a => { prop('cafeteria_chair', x - 1.25, z + a, 90); prop('cafeteria_chair', x + 1.25, z + a, 270); }); prop('desk_lamp', x + 0.3, z - 0.7, 0, 0.76); fill(x, z, 1.0); },
             arm: (x, z) => { prop('psx_armchair_1', x - 0.8, z - 0.5, 200); prop('psx_armchair_1', x + 0.8, z - 0.5, 160); prop('psx_coffee_table_1', x, z + 0.7, 0); fill(x, z, 1.0); },
             arm1: (x, z) => { prop('psx_armchair_1', x, z, 0); prop('globe_lamp', x - 1.1, z - 1.1, 0); fill(x, z, 1.0); },
@@ -779,6 +784,7 @@ module.exports.build = function (api) {
             features.splice(features.indexOf(row), 1); props.push({ key: 'city_pizzeria', x: row.x, z: r3(row.z + (ew ? row.w : row.d) / 2 - 10.25 - 0.4), face: 180 }); return; }
         if (tierRow) { row.bld = Object.assign({}, row.bld, { skin: false }); delete row.bld.style; }
         else { row.skin = false; delete row.style; delete row.key; delete row.hollow; delete row.door; }
+        hungTiers = !!(REAL[kind] && !row.hollow);
         B[kind](tierRow ? w + 0.3 : w, tierRow ? d + 0.3 : d, row);   // a roof-route building is a plateau: its drawn walls stand 0.15 m outside the plateau's own cliff
         polish(kind, tierRow ? [w, d] : null);
         { const ir = kind === 'gate' ? lodgeRow : row; if (ir && ir.hollow && ROOMS[kind === 'gate' ? 'lodge' : kind]) inside(kind === 'gate' ? 'lodge' : kind, ir); }
