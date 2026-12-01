@@ -24712,7 +24712,11 @@ const ThreeRenderer = (function () {
                 ribs: ['LeftShoulder', 'RightShoulder'], ribL: ['LeftShoulder'], ribR: ['RightShoulder'] } },
         golem: { jaw: null, remap: { headfront: 'Spine', Spine01: 'Spine' },
             groups: { fistR: ['RightHand'], fistL: ['LeftHand'], fists: ['LeftHand', 'RightHand'], armR: ['RightArm', 'RightForeArm', 'RightHand'],
-                skull: ['Head'], back: ['LeftShoulder', 'RightShoulder', 'Spine'] } }
+                armL: ['LeftArm', 'LeftForeArm', 'LeftHand'], skull: ['Head'], back: ['LeftShoulder', 'RightShoulder', 'Spine'],
+                footR: ['RightLeg', 'RightFoot', 'RightToeBase'],
+                /* THE GOLEM'S KIT (2026-12-01): the rocks a spell builds with out at the target (a wall, a pyramid, a tomb) */
+                build: ['LeftShoulder', 'RightShoulder', 'Spine', 'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm'],
+                upper: ['Spine02', 'Spine', 'neck', 'Head', 'LeftShoulder', 'RightShoulder', 'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm', 'LeftHand', 'RightHand'] } }
     };
     var _bkGeoCache = new Map();   // original geometry uuid -> { geo, jaw: { hingeGeo } }
     var _bkDead = new Set();       // units that went to a pile (THE RISE when they come back)
@@ -24940,7 +24944,7 @@ const ThreeRenderer = (function () {
         } },
         /* 🪨 Clay Grip / Earthen Grasp: the arm's rocks spread into a chain to the target, the fist closes, the chain comes home */
         chain: { dur: 1.6, fn: function (B, C, t, u) {
-            var ids = _bkGroup(B, 'armR'), s = u < C.outU ? _bkEase(u / C.outU) : u < 0.7 ? 1 : 1 - _bkEase((u - 0.7) / 0.25);
+            var ids = _bkGroup(B, C.group || 'armR'), s = u < C.outU ? _bkEase(u / C.outU) : u < 0.7 ? 1 : 1 - _bkEase((u - 0.7) / 0.25);
             for (var k = 0; k < ids.length; k++) {
                 var c = _bkMid(B, ids[k], _bkV1), f = (k + 1) / ids.length;
                 var px = c.x + (C.tx - c.x) * f * 0.85, pz = c.z + (C.tz - c.z) * f * 0.85, py = c.y + (C.ty + C.H * 0.4 - c.y) * f;
@@ -24960,8 +24964,113 @@ const ThreeRenderer = (function () {
         /* 🪨 Rockslide / Rampart / Pyramid Protocol: the shoulder and back rocks fly up and come down on the target, then home */
         barrage: { dur: 1.7, fn: function (B, C, t, u) { _bkFly(B, C, 'back', u, C.outU, 0.9, 1); } },
         /* 🪨 the earth hits: the rocks shudder on the impact */
-        shudder: { dur: 0.9, fn: function (B, C, t, u) { C.big = 1; _BK_ACTS.rattle.fn(B, C, t, u); } }
+        shudder: { dur: 0.9, fn: function (B, C, t, u) { C.big = 1; _BK_ACTS.rattle.fn(B, C, t, u); } },
+        /* ── THE GOLEM'S KIT (2026-12-01, mondo: "the whole point of that was so that we could animate them separately for his
+           spells"): every spell of his pool its own act, none a plain shudder. ── */
+        /* 🪨 Stone Skin: every rock lifts off him, turns, and slams back in a hair tighter than before, then settles */
+        armour: { dur: 1.3, fn: function (B, C, t, u) {
+            var out = u < 0.4 ? _bkEase(u / 0.4) : u < 0.55 ? 1 - 1.25 * _bkEase((u - 0.4) / 0.15) : -0.25 * (1 - _bkEase((u - 0.55) / 0.45)), cy = C.gy + C.H * 0.5;
+            for (var k = 0; k < B.pieces.length; k++) {
+                var i = B.pieces[k], c = _bkMid(B, i, _bkV1); _bkV2.set(c.x - C.gx, c.y - cy, c.z - C.gz); if (_bkV2.lengthSq() < 1e-6) _bkV2.set(0, 1, 0); _bkV2.normalize();
+                _bkPush(B, i, _bkV2.x * C.H * 0.14 * out, _bkV2.y * C.H * 0.14 * out + C.H * 0.03 * Math.max(0, out), _bkV2.z * C.H * 0.14 * out);
+                _bkTurn(B, i, Math.sin(k * 1.3), 0.4, Math.cos(k * 1.3), 0.5 * Math.max(0, out));
+            }
+        } },
+        /* 🪨 Stonefall: the shoulder and chest rocks shoot straight up out of sight, then plunge onto the target from above */
+        skyfall: { dur: 1.8, fn: function (B, C, t, u) {
+            var ids = _bkGroup(B, 'back'); if (!ids.length) return;
+            var o = C.outU, s = u < o ? u / o : (u < o + 0.1 ? 1 : 1 - _bkEase((u - o - 0.1) / Math.max(0.05, 0.95 - o - 0.1)));
+            var back = u >= o + 0.1, top = C.H * 1.9;
+            for (var k = 0; k < ids.length; k++) {
+                var c = _bkMid(B, ids[k], _bkV1), dx = C.tx - c.x + C.rx * (k - 1) * C.H * 0.12, dz = C.tz - c.z + C.rz * (k - 1) * C.H * 0.12, dy = C.ty + C.H * 0.3 - c.y;
+                var h, x;
+                if (back) { x = s; h = dy * s + Math.sin(Math.PI * s) * C.H * 0.5; }
+                else if (s < 0.45) { x = 0; h = top * _bkEase(s / 0.45); }                          // straight up
+                else if (s < 0.7) { x = _bkEase((s - 0.45) / 0.25); h = top; }                       // across, high
+                else { x = 1; var f = (s - 0.7) / 0.3; h = top + (dy - top) * f * f; }               // the plunge
+                _bkPush(B, ids[k], dx * x, h, dz * x);
+                _bkTurn(B, ids[k], C.rx, 0.3, C.rz, s * Math.PI * 2.5);
+            }
+        } },
+        /* 🪨 Tremor Stomp: the right leg's rocks lift high, crash down, and every rock on him jumps with the shock */
+        stomp: { dur: 1.4, fn: function (B, C, t, u) {
+            var ids = _bkGroup(B, 'footR');
+            var lift = u < 0.38 ? _bkEase(u / 0.38) : u < 0.48 ? 1 - Math.pow((u - 0.38) / 0.1, 2) : 0;
+            for (var k = 0; k < ids.length; k++) _bkPush(B, ids[k], C.fx * C.H * 0.12 * lift, C.H * (0.32 - k * 0.06) * lift, C.fz * C.H * 0.12 * lift);
+            if (u > 0.48) {
+                var w = (1 - _bkEase((u - 0.48) / 0.52)), rnd = _bkRand(_bkHash(C.uid + '|stomp'));
+                for (var q = 0; q < B.pieces.length; q++) { var i = B.pieces[q]; if (ids.indexOf(i) >= 0) continue; var ph = rnd() * 0.08, b = Math.abs(Math.sin(Math.max(0, u - 0.48 - ph) * 26)) * w; _bkPush(B, i, (rnd() - 0.5) * C.H * 0.04 * b, C.H * (0.04 + rnd() * 0.06) * b, (rnd() - 0.5) * C.H * 0.04 * b); _bkTurn(B, i, rnd() - 0.5, 0, rnd() - 0.5, (rnd() - 0.5) * 0.5 * b); }
+            }
+        } },
+        /* 🪨 Fissure: both fists dive into the ground in front, then drag apart, tearing the crack open, and climb home */
+        cleave: { dur: 1.7, fn: function (B, C, t, u) {
+            var ids = _bkGroup(B, 'fists'), o = C.outU, s = u < o ? _bkEase(u / o) : u < 0.78 ? 1 : 1 - _bkEase((u - 0.78) / 0.2);
+            var tear = u < o ? 0 : u < 0.78 ? _bkEase((u - o) / Math.max(0.05, 0.78 - o)) : 1;
+            for (var k = 0; k < ids.length; k++) {
+                var c = _bkMid(B, ids[k], _bkV1), side = k ? 1 : -1, ahead = C.H * (0.55 + 0.25 * tear), wide = C.H * (0.06 + 0.4 * tear);
+                var px = C.gx + C.fx * ahead + C.rx * side * wide, pz = C.gz + C.fz * ahead + C.rz * side * wide, py = C.gy - C.H * 0.02 * tear;
+                _bkPush(B, ids[k], (px - c.x) * s, (py - c.y) * s, (pz - c.z) * s);
+                _bkTurn(B, ids[k], C.rx, 0, C.rz, 1.3 * s);   // knuckles first into the ground
+            }
+        } },
+        /* 🪨 Spike Trap: the right fist dives under the ground at the target, waits there (the spikes), and climbs back out */
+        burrow: { dur: 1.7, fn: function (B, C, t, u) {
+            var ids = _bkGroup(B, 'fistR'), o = C.outU, s = u < o ? _bkEase(u / o) : u < 0.8 ? 1 : 1 - _bkEase((u - 0.8) / 0.18);
+            var sink = u < o ? 0 : u < 0.8 ? Math.min(1, (u - o) / 0.12) : 1;
+            for (var k = 0; k < ids.length; k++) {
+                var c = _bkMid(B, ids[k], _bkV1), py = C.ty + C.H * (0.22 - 0.28 * sink);
+                _bkPush(B, ids[k], (C.tx - c.x) * s, (py - c.y) * s + Math.sin(Math.PI * Math.min(1, u / o)) * C.H * 0.45 * (u < o ? 1 : 0), (C.tz - c.z) * s);
+                _bkTurn(B, ids[k], C.rx, 0, C.rz, Math.PI * s);   // the fist turns knuckles-down to dig
+            }
+        } },
+        /* 🪨 Mudslide: the body slumps forward like a slope giving way, a wave of rocks rolling down toward the lane, then it stacks up again */
+        slump: { dur: 1.8, fn: function (B, C, t, u) {
+            var w = u < 0.5 ? _bkEase(u / 0.5) : u < 0.62 ? 1 : 1 - _bkEase((u - 0.62) / 0.36), ids = _bkGroup(B, 'upper');
+            for (var k = 0; k < ids.length; k++) {
+                var i = ids[k], c = _bkMid(B, i, _bkV1), hgt = Math.max(0, Math.min(1, (c.y - C.gy) / C.H)), lag = Math.max(0, Math.min(1, w * 1.3 - (1 - hgt) * 0.3));
+                var fwd = C.H * (0.2 + 0.7 * hgt) * lag, dn = (c.y - C.gy - C.H * 0.12) * 0.75 * hgt * lag;
+                _bkPush(B, i, C.fx * fwd, -dn, C.fz * fwd);
+                _bkTurn(B, i, C.rx, 0, C.rz, 1.6 * lag * hgt);
+            }
+        } },
+        /* 🪨 Stone Drop: both fists fly under the target, heave it up high together, and slam down */
+        lift: { dur: 1.9, fn: function (B, C, t, u) {
+            var ids = _bkGroup(B, 'fists'), o = C.outU, s = u < o ? _bkEase(u / o) : u < 0.86 ? 1 : 1 - _bkEase((u - 0.86) / 0.13);
+            var up = u < o ? 0 : u < 0.62 ? _bkEase((u - o) / Math.max(0.05, 0.62 - o)) : u < 0.7 ? 1 - Math.pow((u - 0.62) / 0.08, 2) : 0;
+            for (var k = 0; k < ids.length; k++) {
+                var c = _bkMid(B, ids[k], _bkV1), side = k ? 1 : -1;
+                var px = C.tx + C.rx * side * C.H * 0.16, pz = C.tz + C.rz * side * C.H * 0.16, py = C.ty + C.H * (0.12 + 1.1 * up);
+                _bkPush(B, ids[k], (px - c.x) * s, (py - c.y) * s, (pz - c.z) * s);
+            }
+        } },
+        /* 🪨 Rampart: the chest, shoulder and arm rocks fly out and stand up as a wall across the target line, then come home */
+        wall: { dur: 1.9, fn: function (B, C, t, u) { _bkBuild(B, C, u, function (k, n) { var col = k % 4, row = Math.floor(k / 4); return [C.rx * C.H * (col - 1.5) * 0.3, C.H * (0.12 + row * 0.3), C.rz * C.H * (col - 1.5) * 0.3 + 0]; }); } },
+        /* 🪨 Pyramid Protocol: the same rocks stack into a stepped ziggurat at the target, four, two, one */
+        pyramid: { dur: 1.9, fn: function (B, C, t, u) { _bkBuild(B, C, u, function (k, n) { var L = [[-1, -1, 0], [1, -1, 0], [-1, 1, 0], [1, 1, 0], [-0.5, 0, 1], [0.5, 0, 1], [0, 0, 2]][k] || [0, 0, 2]; var r = C.H * (0.17 - L[2] * 0.03); return [C.rx * L[0] * r + C.fx * L[1] * r, C.H * (0.1 + L[2] * 0.24), C.rz * L[0] * r + C.fz * L[1] * r]; }); } },
+        /* 🪨 Sandstone Tomb: the rocks close round the target in a turning ring that tightens shut, then come home */
+        tomb: { dur: 1.9, fn: function (B, C, t, u) { var close = Math.max(0, Math.min(1, (u - C.outU) / 0.25)); _bkBuild(B, C, u, function (k, n) { var a = k / n * Math.PI * 2 + t * 2.2 * (1 - close * 0.8), r = C.H * (0.6 - 0.32 * close); return [Math.cos(a) * r, C.H * (0.18 + (k % 2) * 0.32), Math.sin(a) * r]; }, 0.6); } },
+        /* 🪨 Ancient Magic: the old word lifts him apart, the rocks hang round him and turn slowly about the glowing seams, then lock home */
+        orbit: { dur: 2.0, fn: function (B, C, t, u) {
+            var w = u < 0.25 ? _bkEase(u / 0.25) : u < 0.8 ? 1 : 1 - _bkEase((u - 0.8) / 0.2), ids = _bkGroup(B, 'upper'), cy = C.gy + C.H * 0.55;
+            for (var k = 0; k < ids.length; k++) {
+                var i = ids[k], c = _bkMid(B, i, _bkV1), dx = c.x - C.gx, dz = c.z - C.gz, r = Math.hypot(dx, dz), a0 = Math.atan2(dz, dx), isHead = B.bones[i].name === 'Head';
+                var a = a0 + t * 1.2 * w, rr = isHead ? r : r + C.H * 0.12 * w, y = c.y + (c.y - cy) * 0.1 * w + C.H * (isHead ? 0.16 : 0.08 + 0.04 * Math.sin(t * 3 + k)) * w;
+                _bkPush(B, i, C.gx + Math.cos(a) * rr - c.x, y - c.y, C.gz + Math.sin(a) * rr - c.z);
+                _bkTurn(B, i, Math.sin(k), 1, Math.cos(k), t * 1.4 * w);
+            }
+        } }
     };
+    /* THE GOLEM'S KIT: the build rocks fly to the target (out by outU), take their place in `at(k, n)` (offsets from the
+       target's foot), hold, and fly home on an arc */
+    function _bkBuild(B, C, u, at, arc) {
+        var ids = _bkGroup(B, 'build'); if (!ids.length) return;
+        var o = C.outU, s = u < o ? _bkEase(u / o) : u < 0.8 ? 1 : 1 - _bkEase((u - 0.8) / 0.18);
+        for (var k = 0; k < ids.length; k++) {
+            var c = _bkMid(B, ids[k], _bkV1), p = at(k, ids.length), d = Math.min(1, Math.max(0, s * 1.15 - k * 0.02));
+            _bkPush(B, ids[k], (C.tx + p[0] - c.x) * d, (C.ty + p[1] - c.y) * d + Math.sin(Math.PI * d) * C.H * (arc != null ? arc : 0.7), (C.tz + p[2] - c.z) * d);
+            _bkTurn(B, ids[k], C.rx, 0.2, C.rz, d * Math.PI * (k % 2 ? 1 : -1));
+        }
+    }
     /* THE PILE: every piece falls from where it stood (freeze = the pose at the first death frame) to the ground, close round the
        feet, turned over to lie, the skull (or the rock face) last and on top. w 0 … 1 = how far down. */
     function _bkPileAt(B, C, w) {
@@ -76580,6 +76689,7 @@ const ThreeRenderer = (function () {
             // dispose them here; just drop the references.
             _cvOriEnd(_cv); _cv.model = null;
         }
+        _cv.bk = null;   // 🪨 THE BREAKABLE BODIES on the stage: the pieces go with the model
         // Viewer-owned material/texture CLONES (built in the mount traverse
         // when the board had already re-tagged the shared map) ARE ours to
         // dispose — the texture clones hold their own GPU upload. The shared
@@ -76627,6 +76737,7 @@ const ThreeRenderer = (function () {
             }
         }
         var dt = Math.min(v.clock.getDelta(), 0.1);
+        if (v.bk && v.bk._ew_bk && v.bk._ew_bk.wrote) _bkUndo(v.bk._ew_bk);   // 🪨 THE BREAKABLE BODIES: the clip's own pose back before the clip runs
         if (v.mixer) v.mixer.update(dt);
         if (v.procEye && v.model && v.cam) { try { v.model.updateMatrixWorld(true); _procRigEyeTrack(v.procEye, v.cam); } catch (eE) {} }   // the Ophan's middle eye looks at the stage camera (mondo 11-28: it showed its white back here)
         if (v.appearanceRig && v.model) { v.model.updateMatrixWorld(true); v.appearanceRig.tick(); }   // rev 9: the skirt against the legs
@@ -76640,6 +76751,9 @@ const ThreeRenderer = (function () {
         // the hero (and its shadow blob + sigil) stand at heroX along +X
         v.stage.position.x = v.heroX; v.stage.position.y = v.heroY;
         v.blob.position.x = v.heroX; v.circle.position.x = v.heroX;
+        if (v.bk && v.model) {   // 🪨 THE BREAKABLE BODIES: the pieces after the clip (the rig's own bones, nothing else read)
+            try { v.bk._ew_curAnim = (v.preview && v.preview.name) || ''; v.stage.updateMatrixWorld(true); _bkTick(v.bk, '__cvStage', _cvNow()); } catch (eB) { v.bk = null; }
+        }
         v.circle.rotation.z += dt * 0.05;
         var cy = v.h * 0.52;
         // THE FACE CAMERA: a requested tilt (polarTo) eases in; the player's own drag takes over at once
@@ -76924,6 +77038,10 @@ const ThreeRenderer = (function () {
             var wrap = new THREE.Group();
             wrap.add(inner);
             v.model = wrap;
+            /* 🪨 THE BREAKABLE BODIES ON THE STAGE (2026-12-01, mondo: "Im not seeing that at all in the party builder when i hover
+               over his spells"): a breakable race (the stone Golem, the Skeleton) is cut into its hard pieces here too, the moment a
+               spell's act asks for it, and the act plays on the stage hero (EWCharViewer.bkAct from three-vfx-effects.js _bkWindup) */
+            v.bk = (def.breakable && !window.EW_NO_BREAKABLE) ? { model: m, group: wrap, modelDef: def, _ew_curAnim: '' } : null;
             v.h = h;
             var fh = Math.max(1.02, h * 1.04);
             v.dist0 = (fh / (2 * Math.tan((v.cam.fov * Math.PI / 180) / 2))) * 1.32;
@@ -77516,6 +77634,26 @@ const ThreeRenderer = (function () {
         G.scale.set(sc * sxy, sc * sxy, sc * sz); G.position.set(v.model.position.x, v.model.position.y + y, v.model.position.z);
         G.rotation.set(rx, yaw, rz, 'YXZ');
     }
+    function _cvNow() { return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); }
+    /* 🪨 THE BREAKABLE BODIES ON THE STAGE: one act on the stage hero. `target` = a stage tile { tx, ty } (the dummy) or null.
+       The body is cut the first time (the same stiff geometry the board makes, cached a file). */
+    function _cvBkAct(name, ms, target, opts) {
+        var v = _cv;
+        if (!v || !v.bk || !v.model || window.EW_NO_BREAKABLE) return false;
+        var E = v.bk;
+        if (E._ew_bk === undefined) { try { E._ew_bk = _bkSetup(E); } catch (e) { console.warn('[breakable] stage setup failed', e); E._ew_bk = null; } }
+        var B = E._ew_bk; if (!B) return false;
+        var A = { name: String(name), t0: _cvNow(), ms: Math.max(300, +ms || ((_BK_ACTS[name] && _BK_ACTS[name].dur * 1000) || 1200)) };
+        if (opts && opts.outMs) A.outU = Math.max(0.2, Math.min(0.6, opts.outMs / A.ms));
+        if (opts && opts.group) A.group = opts.group;
+        if (target && target.tx != null) {
+            var pt = new THREE.Vector3((+target.tx || 0) * (v.tile || 1), 0, (+target.ty || 0) * (v.tile || 1));
+            if (v.stage.parent) { v.stage.parent.updateMatrixWorld(true); v.stage.parent.localToWorld(pt); }
+            A.target = pt;
+        }
+        B.act = A;
+        return true;
+    }
     function _cvPreviewSpell(spell, opts) {
         var v = _cv;
         opts = opts || {};
@@ -77964,6 +78102,9 @@ const ThreeRenderer = (function () {
            data.js FINISHERS row. */
         previewFinisher: function (def, opts) { return _cvPreviewFinisher(def, opts); },
         stageEnter: function () { return _cvStageEnter(); },
+        /* 🪨 THE BREAKABLE BODIES ON THE STAGE: bkAct(act, ms, {tx, ty}, {outMs, group}) — three-vfx-effects.js _bkWindup; bkInfo() for probes */
+        bkAct: function (name, ms, target, opts) { try { return _cvBkAct(name, ms, target, opts); } catch (e) { return false; } },
+        bkInfo: function () { var B = _cv && _cv.bk && _cv.bk._ew_bk; return B ? { pieces: B.pieces.length, act: B.act ? B.act.name : null, stiff: !!(B.mesh.geometry.userData.ewBkRigid) } : { none: true, def: !!(_cv && _cv.bk) }; },
         stageExit: function () { _cvStageExit(); },
         isStaged: function () { return !!(_cv && _cv.staged); },
         onStageFx: function (fn) { var v = _cv || _cvEnsure(); if (v) v.onStageFx = (typeof fn === 'function') ? fn : null; },

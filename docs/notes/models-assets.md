@@ -2493,6 +2493,16 @@ no word on the golem's brow. Plan doc: claude.ai artifact "Skeleton and Golem: b
   golem's small floating stones (the concept had none); no sound (never generate SFX); the gore still sprays blood on a skeleton.
 - Kill switch `window.EW_NO_BREAKABLE`. Probe: `RACE=skeleton|golem TAG=x ZOOM=13 FLAGS=__bkTilt=50 node playtest_breakable.js`
   (a real VS CPU fight, every spell of the kit and a death, pictures in shots/breakable/).
+- THE GOLEM'S KIT + THE STAGE (2026-12-01, mondo: "didnt we remake the golem into separate rock parts? ... Im not seeing that at all
+  in the party builder when i hover over his spells"). What was wrong: the pieces only ever moved on BOARD units (`bkAct(uid…)`), and
+  the builder's stage hero (EWCharViewer) is not a board unit, so a hover showed the plain Meshy blend; and 6 of his 19 pool spells
+  were a generic `shudder` / `clench`, Stone Drop had no act. Now: `_bkWindup` sends a stage cast (`_VS.on`) to `EWCharViewer.bkAct`
+  (three-renderer.js `_cvBkAct`: the same `_bkSetup` cut + `_bkTick` on a stand-in entry `v.bk`, undo before the stage mixer, target =
+  the stage dummy's tile); `EWCharViewer.bkInfo()` for probes. New golem acts: armour (Stone Skin), skyfall (Stonefall), stomp (Tremor
+  Stomp), cleave (Fissure), burrow (Spike Trap), slump (Mudslide), lift (Stone Drop), wall (Rampart), pyramid (Pyramid Protocol), tomb
+  (Sandstone Tomb), orbit (Ancient Magic); Earthen Grasp = the LEFT arm chain (Clay Grip keeps the right). New groups armL, footR,
+  build, upper. The Skeleton's acts show on the stage too. Probe: `RACE=golem TAG=a [SPELLS=…] node playtest_golem_stage.js`
+  (shots/golem/).
 
 ## THE SOFT WINGS (2026-11-27, bake-wings.py --soft; THE LOOSE WINGS EVERYWHERE)
 `python3 -I bake-wings.py --soft <in.glb> <out.glb> --parent Spine02 [--far 0.07 --band 0.06 --back 0.02 --low 0.3 --high 1.6 --side 0.03] [--debug <dir>]`.
