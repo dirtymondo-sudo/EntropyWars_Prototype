@@ -126,6 +126,7 @@ function liftDoor(i, L, F) {
 }
 for (let i = 0; i < 4; i++) shell(i);
 const IN = (L, x) => Object.assign({ y0: L, h: WH, key: PLASTER }, x || {});
+/* THE CROWD CAP (three-renderer.js): a room stands ONE body of a race + gender, so the hospital has one Doctor (Emergency) and one Nurse (the Night Ward) */
 const friend = (race, u, v, face, L, gender, label) => { who(race, u, v, face, L, gender); const n = R.npc[R.npc.length - 1]; n.stay = true; n.fixed = true; n.friend = true; if (label) n.label = label; };
 
 /* ── FLOOR 1 (0 m): EMERGENCY ── */
@@ -134,7 +135,6 @@ const friend = (race, u, v, face, L, gender, label) => { who(race, u, v, face, L
   wall('u', 3, 2, 8, IN(L, { tint: F.wall, doors: [[2.5, LEAF], [4.5, LEAF], [6.5, LEAF]] })); wall('v', 6, 0, 3, IN(L, { tint: F.wall }));
   for (let u = 0; u < 6; u++) { B('hospital_bed', u, 0, 90, L); dec('iv_stand', u + 0.85, 0.35, 0, L); if (u < 5) dec('privacy_screen', u + 1, 0.75, 90, L); if (u % 2 === 0) dec('psx_monitoring_screen_mp_1', u + 0.2, 0.12, 180, L, { y: 1.5 }); }
   B('tanker_desk', 5, 2, 0, L); dec('computer_chair_grey', 5.5, 1.9, 180, L); dec('psx_pc_monitor_mp_1', 5.3, 2.5, 0, L, { y: 0.77 }); dec('clipboard_flat', 5.8, 2.5, 0, L, { y: 0.78 });
-  friend('medic', 5.5, 1.55, 180, L, 'female', 'NURSE');
   B('stretcher', 7, 0, 90, L); B('eeg_rack', 7, 2, 270, L); dec('iv_stand', 6.4, 0.5, 0, L); dec('steel_table', 6.5, 1.6, 0, L); dec('meshy_syringe', 6.5, 1.6, 30, L, { y: 0.9 });
   friend('medic', 7.2, 1.3, 270, L, 'male', 'DOCTOR');
   /* the hall: gurneys along the walls, the exit sign */
@@ -162,7 +162,6 @@ const friend = (race, u, v, face, L, gender, label) => { who(race, u, v, face, L
       dec('psx_monitoring_screen_mp_1', u + 1.3, v + 0.1, 0, L, { y: 1.4 }); dec('iv_stand', u - 0.3, v + 0.3, 0, L); dec('meshy_syringe', u + 0.4, v + 0.5, 40, L, { y: 0.95 }); };
   theatre(1, 1); B('eeg_rack', 0, 0, 90, L); theatre(6, 1); B('eeg_rack', 7, 0, 270, L);
   B('sink_row', 3, 0, 180, L, { nu: 2 }); B('office_locker', 3, 2, 90, L); dec('hazmat_suit', 4.7, 2.5, 270, L);
-  friend('medic', 3.6, 1.6, 180, L, 'male', 'SURGEON');
   dec('stretcher', 5.6, 3.5, 0, L); dec('wheelchair', 7.6, 4.6, 270, L);
   /* south: recovery (u 0..4), the cosmetic wing (u 4..8) */
   wall('u', 5, 2, 8, IN(L, { tint: F.wall, doors: [[2.5, LEAF], [5.5, 'leaf_glass']] })); wall('v', 4, 5, 8, IN(L, { tint: F.wall }));
@@ -184,11 +183,9 @@ const friend = (race, u, v, face, L, gender, label) => { who(race, u, v, face, L
   for (const u of [0, 1, 2]) B('metal_shelving', u, 0, 180, L);
   for (const q of [[0.3, 1.6], [1.1, 1.65], [2.2, 1.55]]) dec(q[0] < 1 ? 'psx_pills_bottle_1' : 'psx_pills_bottle_2', q[0], q[1], 0, L, { y: 1.1 });
   sign('PHARMACY', 1.5, 1.92, L + 3.1, 3, 0.5, 0, '#ffffff', '#2a9a64', 'sans');
-  friend('medic', 1.5, 0.9, 180, L, 'female', 'NURSE');
   /* ward A (u 3..8): eight beds in two rows */
   for (let u = 3; u < 8; u++) { B('hospital_bed', u, 0, 90, L); dec('psx_bedside_table_1', u + 0.85, 0.3, 180, L); }
   for (const u of [3, 4, 6, 7]) { B('hospital_bed', u, 2, 270, L); dec('iv_stand', u + 0.2, 2.75, 0, L); }
-  friend('medic', 3.5, 1.6, 90, L, 'male', 'DOCTOR');
   dec('laundry_cart', 7.5, 3.4, 90, L); dec('wheelchair', 7.6, 4.6, 270, L);
   /* south: ward B (u 0..4), the day room (u 4..6), the teaching room (u 6..8) */
   wall('u', 5, 2, 8, IN(L, { tint: F.wall, doors: [[2.5, LEAF], [5.0, LEAF], [7.0, LEAF]] })); wall('v', 4, 5, 8, IN(L, { tint: F.wall })); wall('v', 6, 5, 8, IN(L, { tint: F.wall }));
@@ -214,7 +211,7 @@ const friend = (race, u, v, face, L, gender, label) => { who(race, u, v, face, L
   R.P.push({ s: 'box', p: [X(6.5), r2(L + 0.9), r2(Z(0) + 0.22)], size: [2.8, 0.12, 0.2], key: ALU, tint: 0xd6dade });
   for (const a of [-1, 1]) R.P.push({ s: 'box', p: [r2(X(6.5) + a * 1.35), r2(L + 1.0), r2(Z(0) + 0.24)], size: [0.1, 2.0, 0.1], key: ALU, tint: 0xd6dade });
   R.P.push({ s: 'quad', flat: true, p: [X(6.5), r2(L + 0.02), r2(Z(1.1))], size: [2.4, 1.6], tint: 0x8090c8, glow: 0.12 });   // the window's pale light on the floor
-  dec('psx_chair_mp_3', 6.5, 1.4, 180, L);
+  dec('psx_chair_mp_3', 6.5, 1.4, 0, L);
   /* the hall: the vending machine hums at the far end */
   B('vending_machine', 7, 3, 270, L); dec('wheelchair', 7.6, 4.6, 270, L);
   /* south: the family room (u 0..3), the nurse's desk (u 3..5, v 5, open to the hall), linen (u 3..5, v 6..8), THE SUPPLY CUPBOARD (u 5..8) */
@@ -228,7 +225,9 @@ const friend = (race, u, v, face, L, gender, label) => { who(race, u, v, face, L
   B('metal_shelving', 5, 5, 90, L); B('metal_shelving', 5, 7, 90, L); dec('cardboard_boxes', 7.5, 5.5, 20, L); dec('psx_bandage_mp_1', 5.5, 6.3, 0, L, { y: 1.2 });
   /* THE DOOR: on the cupboard's back wall (the building's south wall, square u 7), a plain door in a white frame, shut, warm daylight round it */
   { const dx = X(7.5), dz = r2(Z(8) - 0.2), DY = L;
-    R.P.push({ s: 'box', p: [dx, r2(DY), dz], size: [1.3, 2.3, 0.06], tint: 0xfff0c8, glow: 1 });                  // the light behind the leaf
+    R.P.push({ s: 'box', p: [dx, r2(DY), dz], size: [1.3, 2.3, 0.06], tint: 0xfff0c8, glow: 1 });
+    for (const a of [-1, 1]) R.P.push({ s: 'box', p: [r2(dx + a * 0.6), r2(DY), r2(dz - 0.13)], size: [0.08, 2.2, 0.04], tint: 0xfff4d0, glow: 1 });   // the light round the leaf's edges
+    R.P.push({ s: 'box', p: [dx, r2(DY + 2.17), r2(dz - 0.13)], size: [1.2, 0.06, 0.04], tint: 0xfff4d0, glow: 1 });                  // the light behind the leaf
     R.P.push({ s: 'box', p: [dx, r2(DY), r2(dz - 0.06)], size: [1.1, 2.15, 0.08], key: 'wood_planks', tint: 0xe8e0d2 });   // the leaf, shut
     R.P.push({ s: 'box', p: [r2(dx + 0.38), r2(DY + 1.0), r2(dz - 0.12)], size: [0.08, 0.08, 0.06], key: ALU, tint: 0xd6c070 });   // its handle
     for (const a of [-1, 1]) R.P.push({ s: 'box', p: [r2(dx + a * 0.72), r2(DY), r2(dz - 0.02)], size: [0.14, 2.42, 0.14], tint: 0xf4f6f5 });
@@ -237,7 +236,7 @@ const friend = (race, u, v, face, L, gender, label) => { who(race, u, v, face, L
     R.P.push({ s: 'quad', flat: true, p: [dx, r2(DY + 0.025), r2(dz - 0.3)], size: [1.2, 0.5], tint: 0xfff0c0, glow: 0.9 });
     R.must.push('7,7@' + L); }
   /* who is here at 3 AM: the shadows in the hall, where the fear is */
-  who('shadow entity', 3.6, 4.6, 270, L); who('shadow entity', 6.2, 3.4, 90, L);
+  who('shadow entity', 3.6, 4.6, 270, L); R.npc[R.npc.length - 1].stay = true;   // (it stands: a native that wanders reads the ground under it and drops off the floor's slab)
   pane2('u', 0, 0, 5, L, true); pane2('u', 8, 0, 3, L, true); pane2('v', 0, 0, 3, L, true); pane2('v', 0, 5, 8, L, true);
   stop(3, 4, L); stop(2.5, 1.5, L); stop(6.5, 2, L); stop(1.5, 6, L); stop(3.5, 6.5, L); stop(6.5, 6.5, L); stop(7.5, 7.3, L);
 }
