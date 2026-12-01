@@ -65,9 +65,9 @@
   "nz": 72,
   "h0": 0,
   "hs": 0.25,
-  "v": "13559e1cae",
-  "bytes": 2736,
-  "s": "11.1"
+  "v": "cc38dd9153",
+  "bytes": 3121,
+  "s": "4.9"
  },
  "site_prebuilt_downtown_streets": {
   "id": "site_prebuilt_downtown_streets",
@@ -687,7 +687,7 @@
   "hs": 1.01,
   "v": "199d69d260",
   "bytes": 1036,
-  "s": "2.4"
+  "s": "1.9"
  },
  "site_prebuilt_hollow_earth_ug_agartha": {
   "id": "site_prebuilt_hollow_earth_ug_agartha",
@@ -708,5 +708,15 @@
   "v": "11f6d0d33e",
   "bytes": 2032,
   "s": "2.3"
+ },
+ "site_prebuilt_hollow_earth_ug_shaft": {
+  "id": "site_prebuilt_hollow_earth_ug_shaft",
+  "nx": 24,
+  "nz": 24,
+  "h0": 0,
+  "hs": 0.44,
+  "v": "226bcf7311",
+  "bytes": 176,
+  "s": "0.3"
  }
 }

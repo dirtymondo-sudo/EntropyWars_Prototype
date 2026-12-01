@@ -88934,6 +88934,21 @@ const ThreeRenderer = (function () {
                 [-1, 1].forEach(function (sx) { bx(0.07, 0.07, L - 0.5, sx * (hw - 0.06), 0.95, 0, steel); [-1, 0, 1].forEach(function (k) { bx(0.07, 0.95, 0.07, sx * (hw - 0.06), 0.475, k * (hl - 0.3), steel); });   // the side rails
                     bx(0.1, hang - 0.3, 0.1, sx * (hw - 0.06), (hang - 0.3) / 2 + 0.3, 0, steel); });                                               // the hanger's two arms
                 bx(b.w, 0.14, 0.14, 0, hang, 0, steel); bx(0.5, 0.5, 0.9, 0, hang + 0.2, 0, red);                                                   // the yoke and the grip on the cable
+            } else if (M.look === 'cage') {
+                /* THE LIFT CAGE (2026-12-01, the South Shaft: the cage that carries you down the shaft to Hollow Earth): the carried slab drawn as a
+                   miner's cage, a steel deck, a post at each corner, barred sides along the line's two long sides, open at both ends (you walk on and
+                   off across the line), a roof with its lamp. It runs on the room's own guide ropes (a static row); no envelope, no glow sprite. */
+                var cst = new THREE.MeshLambertMaterial({ color: 0x4a5058 }), bar = new THREE.MeshLambertMaterial({ color: 0x2e3238 }), yel = new THREE.MeshLambertMaterial({ color: 0xd8a020 }), lmp = new THREE.MeshBasicMaterial({ color: 0xfff0c0 });
+                m.material = [cst, cst, cst, cst, cst, cst];
+                var cb = function (w, h, d, x, y, z, mat) { var q = new THREE.Mesh(new THREE.BoxGeometry(w * U, h * U, d * U), mat); q.position.set(x * U, y * U, z * U); q.castShadow = false; q._ew_bunOut = true; g.add(q); return q; };
+                var chw = b.w / 2, chl = L / 2, CH = 2.7;
+                [-1, 1].forEach(function (sx) { [-1, 1].forEach(function (sz) { cb(0.14, CH, 0.14, sx * (chw - 0.07), CH / 2, sz * (chl - 0.07), cst); });   // the corner posts
+                    for (var bz = -chl + 0.35; bz < chl - 0.2; bz += 0.3) cb(0.04, CH - 0.1, 0.04, sx * (chw - 0.07), CH / 2, bz, bar);                    // the bars
+                    [0.12, 1.1, CH - 0.05].forEach(function (ry) { cb(0.08, 0.08, L, sx * (chw - 0.07), ry, 0, cst); });                                   // the rails along
+                });
+                [-1, 1].forEach(function (sz) { cb(b.w, 0.1, 0.1, 0, CH, sz * (chl - 0.07), cst); cb(b.w, 0.06, 0.12, 0, 0.03, sz * (chl - 0.06), yel); });   // the lintels; the yellow sills
+                cb(b.w, 0.06, L, 0, CH + 0.05, 0, bar); cb(0.5, 0.08, 0.5, 0, CH - 0.06, 0, lmp);                                                             // the roof and its lamp
+                cb(0.3, 0.5, 0.3, 0, CH + 0.3, 0, cst); cb(0.06, 1.6, 0.06, 0, CH + 1.3, 0, bar);                                                             // the hook and the rope's last stretch
             } else
             [-1, 1].forEach(function (sx) { if (typeof _hzGlowSprite === 'function') { var gl = _hzGlowSprite(0.9 * U, 0x7fffd0, 0.7, 0.0, 0.0, 0.0); gl.position.set(sx * (b.w / 2 - 0.3) * U, -(th + 0.25) * U, 0); g.add(gl); } });
             G.add(g);
@@ -108676,6 +108691,8 @@ const ThreeRenderer = (function () {
         snow:      { color: 0xffffff, size: 7.0, alpha: 0.9,  vel: -0.9,  wander: 0.6,  wind: 0.8,  add: false, hMax: 10,  nMul: 1.2 },
         ash:       { color: 0x9a8a80, size: 6.5, alpha: 0.75, vel: -0.45, wander: 0.5,  wind: 0.6,  add: false, hMax: 8,   nMul: 1.0 },
         rain:      { color: 0xbfd8ff, size: 1.0, alpha: 0.5,  vel: -11,   wander: 0.0,  wind: 1.2,  add: false, hMax: 12,  nMul: 1.5, streak: 0.5 },
+        /* STEAM (2026-12-01, the South Hole: mondo's picture, steam coming up out of the pit): big soft pale puffs that rise slowly and drift */
+        steam:     { color: 0xeef4fa, size: 22,  alpha: 0.22, vel: 0.7,   wander: 0.9,  wind: 0.4,  add: false, hMax: 22,  nMul: 0.6 },
     };
     function _hqAtmosShader(line) {
         var vs = (line ? 'attribute float aEnd;\n' : '') + 'attribute vec3 aSeed;\nuniform float uTime; uniform vec4 uBox; uniform vec4 uMove; uniform float uSize; uniform float uTwinkle; uniform float uFade; uniform float uWrapXZ; uniform float uStreak;\nvarying float vA;\n'

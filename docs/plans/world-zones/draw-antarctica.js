@@ -19,7 +19,7 @@ const DIST = {
     W: { name: 'The Ice Wall', col: '#3f9fc8', file: 'docs/areas/antarctica/districts/W.js' },
     C: { name: 'The Crevasse', col: '#2b4f9a', file: 'docs/areas/antarctica/districts/C.js' },
     S: { name: 'The Station', col: '#c8643c', file: 'docs/areas/antarctica/districts/S.js' },
-    O: { name: 'The Polar Openings', col: '#3f9a6a', file: 'docs/areas/antarctica/districts/O.js' },
+    O: { name: 'The Admiral\'s Tunnel', col: '#3f9a6a', file: 'docs/areas/antarctica/districts/O.js' },
     F: { name: 'The Shelf Ice', col: '#8fb8c8', file: 'docs/areas/antarctica/districts/F.js' },
 };
 const MINE = ' (label mine)';
@@ -47,19 +47,19 @@ const PLOTS = [
     { x: 4, y: 2, d: 'C', L: 10, name: 'The Snow Bridge' + MINE, what: 'the east crossing: drifted snow over the crack', from: 'new plot' },
     { x: 5, y: 2, d: 'C', L: 10, name: 'The Crevasse, east', what: 'the crack runs out under the east ridge', from: 'The Station: THE CREVASSE' },
     /* row 3: THE STATION (north) + the openings */
-    { x: 0, y: 3, d: 'O', L: 6, name: 'The Admiral\'s Tunnel', what: 'the tunnel mouth in the west ice, down to Agartha', from: 'link antarctica_polar: THE POLAR OPENING · THE ADMIRAL\'S TUNNEL', way: ['The Cavern: Agartha, the Crystal City', 'hidden'] },
+    { x: 0, y: 3, d: 'O', L: 6, name: 'The Admiral\'s Tunnel', what: 'the tunnel mouth in the west ice: its gallery runs east under the station and comes out on the ledge inside the South Hole (PLAN 3; its old link to Agartha was cut 11-20)', from: 'link antarctica_polar: THE POLAR OPENING · THE ADMIRAL\'S TUNNEL' },
     { x: 1, y: 3, d: 'S', L: 6, name: 'The Ice Core', what: 'the drill rig and the core store', from: 'The Station\'s tape: THE ICE CORE' },
-    { x: 2, y: 3, d: 'S', L: 6, name: 'The Huts', what: 'LANDMARK: the station\'s huts (walk-in): bunk hut, mess hut, lab', from: 'The Station: THE HUTS' },
-    { x: 3, y: 3, d: 'S', L: 6, name: 'The Radio Mast' + MINE, what: 'the mast, the dishes, the radio hut (walk-in)', from: 'The Station: the dishes, the radio, the terminal' },
+    { x: 2, y: 3, d: 'S', L: 6, name: 'The Tunnel Ledge', what: 'the hole\'s west rim: the bunk hut, the cut stair down the wall to the ledge where the Admiral\'s Tunnel comes out', from: 'PLAN 3 (12-01, mondo: the Admiral\'s Tunnel out onto a ledge in the pit)' },
+    { x: 3, y: 3, d: 'S', L: 6, name: 'The Gantry', what: 'the winch gantry and the lift cage on the hole\'s north rim: the lift down THE SOUTH SHAFT to Hollow Earth', from: 'PLAN 3 (12-01): the base set up around the hole', way: ['The South Shaft: down to Hollow Earth', 'hidden'] },
     { x: 4, y: 3, d: 'S', L: 6, name: 'The Garage' + MINE, what: 'the vehicle shed (walk-in), the truck and the SUV', from: 'The Station: the truck, the SUV' },
-    { x: 5, y: 3, d: 'O', L: 6, name: 'The Polar Opening', what: 'warm ice and a hole going down, to the Inner Sun', from: 'link hollow_byrd: THE POLAR OPENING', way: ['The Cavern: the Inner Sun', 'hidden'] },
+    { x: 5, y: 3, d: 'S', L: 6, name: 'The Huts', what: 'the mess hut, the radio hut, the radio mast, moved off the hole (was the Polar Opening, a door in the east wall)', from: 'The Station: THE HUTS (PLAN 3 moved them here)' },
     /* row 4: THE STATION (south) + the openings' approaches */
     { x: 0, y: 4, d: 'O', L: 4, name: 'The Fuel Drums', what: 'the fuel dump the tunnel starts behind', from: 'link antarctica_polar: "it starts behind the fuel drums on the station\'s west side"' },
     { x: 1, y: 4, d: 'S', L: 4, name: 'The Tank Farm' + MINE, what: 'the five tanks, the generator shed', from: 'The Station: the five tanks, the boiler' },
-    { x: 2, y: 4, d: 'S', L: 4, name: 'The Station Yard', what: 'the door of DOOR HQ standing in the snow, sledges, crates, the sign post', from: 'The Station: THE STATION YARD (the bay door, the arena marker)', way: ['DOOR HQ: Bay 3, door 90S', 'hq'] },
-    { x: 3, y: 4, d: 'S', L: 4, name: 'The Flag Line', what: 'a line of marker flags down to the shelf', from: 'plan 1: The Flag Line' + MINE },
-    { x: 4, y: 4, d: 'S', L: 4, name: 'The Weather Field' + MINE, what: 'instrument masts, the telescope, the balloon shed', from: 'The Station: the brass telescope' },
-    { x: 5, y: 4, d: 'O', L: 4, name: 'The East Berm', what: 'the berm the opening is behind', from: 'link hollow_byrd: "the opening is behind the station\'s east berm"' },
+    { x: 2, y: 4, d: 'S', L: 4, name: 'The South Hole', what: 'LANDMARK: a round pit about 70 m across in the ice, steam and a glow coming up; an ice lip and a rail round it', from: 'mondo 12-01: "an entry point into the earth ... in antarctica this is what their base and equipment would be set up around"' },
+    { x: 3, y: 4, d: 'S', L: 4, name: 'The Safety Line', what: 'the flag line, now the safety line round the rim: flags on a rope, floodlights, cable reels', from: 'plan 1: The Flag Line; PLAN 3' },
+    { x: 4, y: 4, d: 'S', L: 4, name: 'The Station Yard', what: 'the door of DOOR HQ standing in the snow, sledges, crates, the sign post (moved off the hole)', from: 'The Station: THE STATION YARD (the bay door, the arena marker)', way: ['DOOR HQ: Bay 3, door 90S', 'hq'] },
+    { x: 5, y: 4, d: 'S', L: 4, name: 'The Weather Field', what: 'instrument masts, the telescope, the balloon shed, behind the east berm (moved off the hole)', from: 'The Station: the brass telescope' },
     /* row 5: THE SHELF ICE */
     { x: 0, y: 5, d: 'F', L: 1, name: 'The Shelf Ice', what: 'flat ice to the sea', from: 'plan 1: The Shelf Ice' + MINE },
     { x: 1, y: 5, d: 'F', L: 1, name: 'The Seal Beach' + MINE, what: 'seals hauled out on the ice foot', from: 'new plot' },
@@ -105,21 +105,40 @@ for (let y = 37; y < 60; y++) { if (!(y >= 46 && y <= 49)) { set(11, y, 'r'); if
 blob(20, 42, 1.5, 'r', 's'); blob(43, 53, 1.4, 'r', 's'); blob(17, 56, 1.6, 'r', 's'); blob(52, 39, 1.3, 'r', 's'); blob(40, 44, 1.1, 'r', 's');
 blob(5, 40, 2.2, 'r', 's'); blob(4, 54, 1.8, 'r', 's'); blob(66, 43, 2.0, 'r', 's'); blob(67, 55, 1.8, 'r', 's');
 blob(15, 21.5, 1.3, 'r', 's'); blob(47, 22, 1.2, 'r', 's'); blob(63, 21, 1.5, 'r', 's'); blob(22, 33.5, 1.2, 'r', 's'); blob(62, 34, 1.3, 'r', 's'); blob(14, 64, 1.3, 'r', 'i'); blob(40, 63.5, 1.1, 'r', 'i'); blob(7, 63, 1.2, 'r', 'i');
-rect(64, 38, 67, 41, 'i');                                                     // The Polar Opening: warm, bare ice round the hole
+/* (PLAN 3, 12-01: the Polar Opening's warm ice round its east-wall door is gone with the door; its plot holds the huts) */
 const track = (x0, y0, x1, y1) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if ('sikr'.includes(cell[y][x])) set(x, y, 'p'); };
 track(30, 6, 31, 61);                                                          // the Traverse: the pier, the yard, the Plank, the Gap, the hull
 track(2, 47, 69, 48);                                                          // the station's cross track, berm to berm and on to the openings
 track(2, 20, 69, 21);                                                          // the track along the wall's foot
-track(8, 22, 9, 46); track(55, 22, 56, 46);                                    // up to the two other crossings
+track(8, 22, 9, 42); track(5, 41, 7, 42); track(55, 22, 56, 46);   // (PLAN 3: the west crossing's track turns onto the tunnel track at row 41, clear of the Admiral's Tunnel)                                    // up to the two other crossings
 track(14, 7, 57, 8);                                                           // behind the wall, along the dig
 track(3, 39, 4, 46); track(65, 42, 66, 46);                                    // to the tunnel mouth, to the opening
 track(42, 49, 43, 61); track(18, 49, 19, 61);                                  // the Flag Line, the seal track
 cross(30, 'b');
-const PADS = [[21, 38, 28, 44], [33, 38, 40, 43], [45, 38, 52, 44], [14, 38, 18, 43], [14, 51, 22, 56], [46, 51, 51, 55], [26, 51, 35, 57], [15, 9, 22, 10]];
+/* PLAN 3 (12-01): the pads of the huts on the hole moved: the bunk hut stays west of the rim, the garage steps east, the mess + radio go to the Huts plot
+   (was the Polar Opening), the yard to the old Weather Field, the balloon shed + weather masts behind the east berm */
+const PADS = [[21, 38, 24, 43], [61, 36, 69, 46], [47, 38, 54, 44], [14, 38, 18, 42], [14, 51, 22, 56], [61, 50, 66, 55], [49, 50, 57, 57], [15, 9, 22, 10]];
 PADS.forEach(q => { for (let y = q[1]; y <= q[3]; y++) for (let x = q[0]; x <= q[2]; x++) if ('sr'.includes(cell[y][x])) set(x, y, 'f'); });
 
+/* ── PLAN 3 (2026-12-01, mondo: "an entry point into the earth ... in antarctica this is what their base and equipment would be set up around"):
+   THE SOUTH HOLE. A round pit 70 m across (20 squares) in the middle of the Station, on the four plots that were the huts, the mast, the yard and
+   the flag line. Rings, out from the middle: the pit `o` (not walked; its floor is a black glowing hole 13 m down, under steam) · the ice lip `i`
+   (one square, the rail on its inner edge) · the rim road `p` (the flag line become the safety line). The rim stands as one level (`PIT.rim`):
+   the spoil and the ice pushed up round the hole. THE LEDGE `q` on the west wall (PIT.ledge) where the Admiral's Tunnel comes out, and THE CUT RAMP
+   `e` up the wall from its north end to the lip. THE ADMIRAL'S TUNNEL: a timber gallery `g` from its mouth in the west ice (x 5) east under the
+   station to the ledge, between snow-covered walls `k`; the rim road crosses it on a timber deck. Heights: bake-antarctica.js (layout `pit`). ── */
+const PIT = { cx: 36, cy: 46, r: 10, lip: 1, road: 1.6, rim: 14, floor: 1.2, ledge: 7, mouth: 5, tunnel: [44, 45], ledgeArc: [158, 206], rampArc: [122, 158], ledgeIn: 7.0, rampIn: 8.0 };
+const pd = (x, y) => Math.hypot(x + 0.5 - PIT.cx, y + 0.5 - PIT.cy), pang = (x, y) => (Math.atan2(-(y + 0.5 - PIT.cy), x + 0.5 - PIT.cx) * 180 / Math.PI + 360) % 360;
+for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) { const d = pd(x, y), a = pang(x, y);
+    if (d < PIT.r) set(x, y, a >= PIT.ledgeArc[0] && a < PIT.ledgeArc[1] && d >= PIT.ledgeIn ? 'q' : a >= PIT.rampArc[0] && a < PIT.rampArc[1] && d >= PIT.rampIn ? 'e' : 'o');
+    else if (d < PIT.r + PIT.lip) set(x, y, 'i');
+    else if (d < PIT.r + PIT.lip + PIT.road) set(x, y, 'p'); }
+/* the Admiral's Tunnel: the gallery from the mouth to the ledge, its two walls of drifted snow (west of the rim; the bunk hut's south wall is a wall too) */
+for (let x = PIT.mouth; x < W; x++) { let inPit = false; for (const y of PIT.tunnel) { if (cell[y][x] === 'q') { inPit = true; continue; } set(x, y, 'g'); } if (inPit) break;
+    for (const y of [PIT.tunnel[0] - 1, PIT.tunnel[1] + 1]) if (x > PIT.mouth && pd(x, y) >= PIT.r + PIT.lip + PIT.road && 'spfri'.includes(cell[y][x])) set(x, y, 'k'); }
+
 /* every plot's ports: the sides it is walked out of */
-const MASS = 'xrkazh', open = (x, y) => x >= 0 && y >= 0 && x < W && y < W && !MASS.includes(cell[y][x]);
+const MASS = 'xrkazho', open = (x, y) => x >= 0 && y >= 0 && x < W && y < W && !MASS.includes(cell[y][x]);
 PLOTS.forEach(p => { const x0 = p.x * N, y0 = p.y * N, s = [];
     for (let i = 0; i < N; i++) { if (p.y > 0 && open(x0 + i, y0) && open(x0 + i, y0 - 1) && !s.includes('N')) s.push('N'); if (p.y < G - 1 && open(x0 + i, y0 + N - 1) && open(x0 + i, y0 + N) && !s.includes('S')) s.push('S');
         if (p.x > 0 && open(x0, y0 + i) && open(x0 - 1, y0 + i) && !s.includes('W')) s.push('W'); if (p.x < G - 1 && open(x0 + N - 1, y0 + i) && open(x0 + N, y0 + i) && !s.includes('E')) s.push('E'); }
@@ -131,14 +150,13 @@ PLOTS.forEach(p => { const x0 = p.x * N, y0 = p.y * N, s = [];
   let un = 0; for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) if (open(x, y) && !seen[y * W + x]) un++;
   console.log('plots not reached: ' + (cold.map(p => p.id).join(' ') || 'none') + ' · open squares not reached: ' + un); }
 
-const LEGEND = { s: 'snow', i: 'blue ice', p: 'packed track', f: 'timber / steel pad', b: 'plank over the crevasse', x: 'the Ice Wall (cannot walk; 35 m)', r: 'ice ridge (cannot walk)', k: 'deep drift (cannot walk)', a: 'the crevasse (a drop)', z: 'the sea', h: 'the hull (cannot walk)' };
+const LEGEND = { o: 'THE SOUTH HOLE (not walked; 13 m down to a black glowing floor)', q: 'the ledge inside the hole (the Admiral\'s Tunnel comes out here)', e: 'the cut ramp up the hole\'s wall', g: 'the Admiral\'s Tunnel (a timber gallery)', s: 'snow', i: 'blue ice', p: 'packed track', f: 'timber / steel pad', b: 'plank over the crevasse', x: 'the Ice Wall (cannot walk; 35 m)', r: 'ice ridge (cannot walk)', k: 'deep drift (cannot walk)', a: 'the crevasse (a drop)', z: 'the sea', h: 'the hull (cannot walk)' };
 const WAYS = [
     { plot: 'P03-00', sq: [0.5, 0], side: 'T', kind: 'open', to: 'THE SPACESHIP · the Airlock', how: 'the collar on the hull (link antarctica_derelict)' },
-    { plot: 'P00-03', sq: [0, 3.5], side: 'L', kind: 'hidden', to: 'THE CAVERN · Agartha', how: 'the Admiral\'s Tunnel (link antarctica_polar)' },
-    { plot: 'P05-03', sq: [12, 4.5], side: 'R', kind: 'hidden', to: 'THE CAVERN · the Inner Sun', how: 'the Polar Opening (link hollow_byrd)' },
-    { plot: 'P02-04', sq: [6.5, 5.5], side: 'B', kind: 'hq', to: 'DOOR HQ · Bay 3', how: 'door 90S, standing in the Station Yard' },
+    { plot: 'P03-03', sq: [4, 0.5], side: 'R', kind: 'hidden', to: 'THE SOUTH SHAFT · down to Hollow Earth', how: 'the lift cage under the gantry on the hole\'s north rim (link hollow_byrd, PLAN 3)' },
+    { plot: 'P04-04', sq: [5, 4.5], side: 'B', kind: 'hq', to: 'DOOR HQ · Bay 3', how: 'door 90S, standing in the Station Yard' },
 ];
-const layout = { area: 'Antarctica', version: 'plan-2', approved: 'not yet seen by mondo (built on his 11-16 standing order; his word wins)', squareMeters: 3.5, plotCells: N, cols: G, rows: G, levelMeters: 1.75,
+const layout = { area: 'Antarctica', version: 'plan-3', approved: 'plan 2 built on his 11-16 standing order; PLAN 3 (the South Hole) from the connected underground plan mondo approved 12-01', pit: PIT, squareMeters: 3.5, plotCells: N, cols: G, rows: G, levelMeters: 1.75,
     districts: Object.fromEntries(Object.entries(DIST).map(([k, d]) => [k, d.name])), legend: LEGEND,
     rooms: [{ room: 'Antarctica', cols: G, rows: G, plots: PLOTS.map(p => ({ id: p.id, name: p.name, district: DIST[p.d].name, d: p.d, level: p.L, what: p.what, from: p.from, ports: p.ports, exit: p.way || null })), cells: cell.map(r => r.join('')) }],
     ways: WAYS };
@@ -149,7 +167,7 @@ fs.writeFileSync(path.join(__dirname, '../../areas/antarctica/layout.json'), out
 
 /* ── THE PICTURE ── */
 const C = { bg: '#0d1218', ink: '#f2f5f8', dim: '#9aa6b2', id: '#c9d3dc', open: '#ffd24a', hidden: '#c58cff', hq: '#ff8a5c' };
-const GROUND = { s: '#eef3f7', i: '#a9d8ee', p: '#cfd6dc', f: '#a87f55', b: '#6b4a2c', x: '#2f86b8', r: '#7fb4d0', k: '#dfe6ee', a: '#0f1d3a', z: '#1d4a66', h: '#2b2f38' };
+const GROUND = { o: '#05070a', q: '#7a5a3a', e: '#b58cff', g: '#5a4630', s: '#eef3f7', i: '#a9d8ee', p: '#cfd6dc', f: '#a87f55', b: '#6b4a2c', x: '#2f86b8', r: '#7fb4d0', k: '#dfe6ee', a: '#0f1d3a', z: '#1d4a66', h: '#2b2f38' };
 const S = 150, c = S / N, MX = 330, MY = 160, MW = G * S, MH = G * S, LEGX = MX + MW + 250, Wd = LEGX + 640, TBY = MY + MH + 120, ROW = 19, Ht = TBY + 60 + PLOTS.length * ROW + 30;
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const o = [], txt = (x, y, s, sz = 12, fill = C.ink, w = 400) => o.push(`<text x="${x}" y="${y}" font-size="${sz}" fill="${fill}" font-weight="${w}">${esc(s)}</text>`);

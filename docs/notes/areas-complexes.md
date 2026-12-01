@@ -16370,6 +16370,35 @@ height at the line (`e2` no longer takes the higher ground 3.6 m along the line 
 lies on the LOWEST ground across its width, not the highest (on the highest it rode a ridge's shoulder). find-softlocks: 0 traps, same 4 slots;
 find-doors: 0 closed. Still seen from the air: thin slivers of haze at the line just beside the gate (small; open polish).
 
+## ANTARCTICA, THE SOUTH HOLE + THE SOUTH SHAFT (2026-12-01, thread "Build the Antarctic hole"; the connected underground, layout A)
+
+mondo 12-01: "i want to make an entry point into the earth at the north pole and in antarctica. In antarctica this is what their base and equipment
+would be set up around" (his picture: a round pit in the ice, steam and a glow coming up, the base round it). Plan
+https://claude.ai/artifact/T5tMofwgWzsXi2JE6KmMKi (approved: "okay that all looks good ... the rest of your questions go with the recommended");
+the brief is /mnt/project-files/underground-plan/BUILD_BRIEFS.md thread 1; the height plan he OK'd: /mnt/project-files/antarctic-hole/height-plan.png.
+
+- **ANTARCTICA PLAN 3** (`docs/plans/world-zones/draw-antarctica.js` `PIT`; layout.json is generated, never edit it): THE SOUTH HOLE, a round pit
+  20 squares (70 m) across centred on square corner (36, 46), on the old Huts / Radio Mast / Station Yard / Flag Line plots. Cells: `o` the hole
+  (mass, not walked), `q` THE LEDGE (level 4, 7 m, west wall), `e` THE CUT RAMP (a helix from the ledge up to the lip), `g` THE ADMIRAL'S TUNNEL
+  (a timber gallery rows 44-45 from its west-facing mouth at x 5 falling to the ledge; the rim road crosses it on a deck), `i` the ice lip, `p`
+  the rim road. THE HEIGHTS (bake-antarctica.js): the room's sea is one plane at y 0.4, so the pit cannot go deep; the RIM is raised to 14 m
+  (one level ring, eased back to the old ground over 4 squares) and the floor sits at 1.2 m: black rock, glowing seams, a black throat, steam.
+- **WHAT MOVED** (nothing removed): the mess, radio hut and mast to plot 5,3 (was the Polar Opening); the garage, the yard and DOOR HQ's bay to
+  plot 4,4 (`siteRooms.entry.prebuilt_antarctica` door x 70); the weather field and the East Berm's camp to plot 5,4. Plots 5,3 + 5,4 are district S.
+  The flag line is THE SAFETY LINE: a rail round the lip (posts every 3.4 m, a red flag every third). S.js `hole(ctx)` dresses the rim: the
+  winch gantry + LIFT CAGE on the north lip (squares 39-40, 36; the free door of link `hollow_byrd`, leaf `leaf_cell`), cable drums, generator,
+  crane, flood masts, crates, warning tape, eight steam stacks, the orange light in the hole. The Polar Opening's east-wall door is gone.
+- **STEAM** = a new atmos kind (three-renderer.js `HQ_ATMOS_KINDS.steam`): big soft pale puffs that rise; used as an air zone over the hole and the shaft's foot.
+- **THE SOUTH SHAFT** (new room `site_prebuilt_hollow_earth_ug_shaft`, `node bake-ug.js shaft`; plan `docs/plans/world-polish/plans/ug-south-shaft.js`
+  (schematic), design `docs/areas/cavern/districts/shaft-room.js`): a square well 28 m across, 112 m deep (levels 64 to 0), open to the sky.
+  Four ledges spiral down the walls 16 levels apart (head N 64, E 48, S 32, W 16), a SCAFFOLD STAIR at each corner (the `fireescape` ladder in a
+  drawn scaffold tower: no flight over 16 levels), a rail along every lip. THE LIFT = a `bridge` mover with the NEW LOOK `'cage'` (three-renderer.js
+  `_hqBuildMovers`: steel deck, barred long sides, open ends, roof lamp) on two static guide ropes, the head ledge's lip to the foot, 40 s a ride.
+  Head door = `hollow_byrd` a (the cage from the Station); foot door = new link `south_shaft` b, an adit west. One World place under the hole
+  (`world` wx 2, wy 49); HQ_UNDER_SHEET row [9, 18] (under Hollow Earth's Inner Sun).
+- **HOLLOW EARTH'S SOUTH LANDING** (H-room.js `extraDoors`): link `south_shaft` a on the Inner Sun chamber's south-east corner (square 68, 21,
+  side s), a timber adit frame and its sign; the Shore's old Polar Opening door (69, 2) went with the move.
+- Checks run: find-softlocks (0 traps; Antarctica's 3 SLOTs are in the Ice Wall rows, not the hole), find-doorways, find-doors, bake-map for all three rooms.
 ## THE NORTH HOLE — the North Pole's entry into the earth (2026-12-01, thread "Build the North Pole hole")
 mondo 12-01: "i want to make an entry point into the earth at the north pole and in antarctica"; his OK of the connected underground plan (layout A:
 the North Hole leads to Agartha, the South Hole to Hollow Earth, the Cavern the crossroads; doc https://claude.ai/artifact/T5tMofwgWzsXi2JE6KmMKi) and of
