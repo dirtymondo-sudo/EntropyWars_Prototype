@@ -203,16 +203,29 @@ const ThreeVFXEffects = (function () {
         raceBoneToss: ['toss', 0, 'armR', 1], raceGraveChill: ['gape', 0], raceReassemble: ['reassemble', 0], raceBoneLance: ['lance', 0, null, 1],
         raceMarrowstorm: ['storm', 0], pzShiverDownTheSpine: ['rattle', 0], pzDanseMacabre: ['dance', 0], raceHaunt: ['doors', 0],
         raceColdSpot: ['gape', 900], racePossession: ['skullFloat', 0], raceBoo: ['skullFly', 0, null, 1], raceBoneBarrage: ['storm', 1600],
-        raceBoulderHurl: ['toss', 0, 'fistR', 1], raceStoneSkin: ['clench', 0], goEmet: ['clench', 0], groundSlam: ['slam', 0, null, 1],
-        raceQuake: ['quake', 0], goClayGrip: ['chain', 0, null, 1], raceEarthenGrasp: ['chain', 0, null, 1], goClayCrush: ['crush', 0, null, 1],
-        raceStonefall: ['shudder', 0], raceTremorStomp: ['shudder', 0], sharedFissure: ['shudder', 0], raceMudslide: ['shudder', 0],
-        raceSpikeTrap: ['shudder', 0], rampart: ['barrage', 0, null, 1], raceZigguratProtocol: ['barrage', 0, null, 1],
-        raceRockslide: ['barrage', 0, null, 1], raceAncientMagic: ['clench', 0], raceSandstoneTomb: ['clench', 0]
+        /* THE GOLEM'S KIT (2026-12-01): every spell in his pool its own act (three-renderer.js _BK_ACTS); the giant / gargoyle /
+           any non-breakable caster of the same spell is untouched (bkAct does nothing there) */
+        raceBoulderHurl: ['toss', 0, 'fistR', 1], raceStoneSkin: ['armour', 0], goEmet: ['clench', 0], groundSlam: ['slam', 0, null, 1],
+        raceQuake: ['quake', 0], goClayGrip: ['chain', 0, null, 1], raceEarthenGrasp: ['chain', 0, 'armL', 1], goClayCrush: ['crush', 0, null, 1],
+        raceStonefall: ['skyfall', 0, null, 1], raceTremorStomp: ['stomp', 0], sharedFissure: ['cleave', 0, null, 1], raceMudslide: ['slump', 0],
+        raceSpikeTrap: ['burrow', 0, null, 1], rampart: ['wall', 0, null, 1], raceZigguratProtocol: ['pyramid', 0, null, 1],
+        raceRockslide: ['barrage', 0, null, 1], raceAncientMagic: ['orbit', 0], raceSandstoneTomb: ['tomb', 0, null, 1],
+        raceStoneDrop: ['lift', 0, null, 1]
     };
     function _bkWindup(spellId, p) {
         var A = _BK_SPELL_ACTS[spellId];
-        if (!A || !p || p.uid == null) return;
+        if (!A || !p || (p.uid == null && !_VS.on)) return;
         var TR = (typeof ThreeRenderer !== 'undefined') ? ThreeRenderer : null;
+        /* THE STAGE (2026-12-01, mondo: "Im not seeing that at all in the party builder when i hover over his spells"): the
+           builder's preview hero is not a board unit, so the act goes to the viewer's own breakable body */
+        if (_VS.on) {
+            var CV = (typeof window !== 'undefined') ? window.EWCharViewer : null;
+            if (!CV || typeof CV.bkAct !== 'function') return;
+            var holdS = Math.max(250, Math.min(1400, +p.holdMs || 600)), msS = A[1] || 0;
+            if (A[3]) msS = Math.max(msS, holdS + 900);
+            CV.bkAct(A[0], msS, p.tx != null ? { tx: p.tx, ty: p.ty } : null, { outMs: A[3] ? holdS : 0, group: A[2] || null });
+            return;
+        }
         if (!TR || typeof TR.bkAct !== 'function') return;
         var hold = Math.max(250, Math.min(1400, +p.holdMs || 600)), ms = A[1] || 0;
         if (A[3]) ms = Math.max(ms, hold + 900);
