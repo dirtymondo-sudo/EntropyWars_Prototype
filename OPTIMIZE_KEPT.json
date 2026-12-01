@@ -251,6 +251,10 @@
   "size": 2799932,
   "why": "optimizer kept the original (already compressed in place, or under 5 % gain)"
  },
+ "Assets/characters/races/golem/golem_stone_parts.glb": {
+  "size": 6052784,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
  "Assets/characters/races/hondacivic/ew_sedan_unit_c_car.glb": {
   "size": 4513560,
   "why": "optimizer kept the original (already compressed in place, or under 5 % gain)"
@@ -274,6 +278,14 @@
  "Assets/characters/races/seraphim/ophan_hoop.glb": {
   "size": 983656,
   "why": "optimizer kept the original (already compressed in place, or under 5 % gain)"
+ },
+ "Assets/characters/races/skeleton/male/skeleton_bone_parts.glb": {
+  "size": 8488956,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/characters/races/skeleton/male/skeleton_bone_parts_2.glb": {
+  "size": 7788240,
+  "why": "optimizer kept the original (under 5 % gain)"
  },
  "Assets/characters/races/skinwalker/male/faces/face_b.glb": {
   "size": 239572,

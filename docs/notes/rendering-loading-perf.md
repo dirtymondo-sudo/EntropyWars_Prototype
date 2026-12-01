@@ -4440,3 +4440,19 @@ halfway), **Ink** (the five light bands + the depth line). The old Palette row i
 picture's own colours banded and lined, no grade: both the GLSL pass and the TSL `_ngStyle`; with no depth texture it draws
 nothing). `_style.mode` / `palette` are still written from the boxes for old callers (`setStyle('off'|'grade'|'ink'|'line')`).
 Proof: classic + WebGPU (headful xvfb) runs of the Woods Clearing with each box alone and combined.
+
+## THE REFUSED STACK LOOP (2026-12-01, mondo's F3 in Bayside, Cordon plaza: 2 FPS for good)
+His F3 (Firefox M1 WebGPU, 10:44Z): frame 435 ms, "Static batch: build 0→0 · props scan 0→0", "terrain: alone in its look / not
+yet merged 9175", the shell (11,374 pieces) re-recorded cold every frame ("replay: a group, all of it 443 ms"), "batch: build step
+67 ms" every frame, fresh "hq_part [first]" looks, 1,968 GPU buffers freed. Both batches at nothing at once = the only walk path that
+sets `_hq.batch = null; _hq.batchP = null`: a SHEET STACK THE CARD REFUSED (`_hqStackFill`'s error scope). That drop handed back
+every merged piece and the merge began again; the next merge's `_hqStackPrep` put the same sheets in a NEW stack (it only skipped a
+sheet whose stack was alive), the card refused it again, and so on for good: the city drawn piece by piece, every merged look new.
+The dead stacks were never freed either (a GPU leak each round).
+Fix (three-renderer.js): (1) a stack holds at most the device's `maxTextureArrayLayers` (256 unless asked; the split took bytes
+only, so 300 small sheets of one size made one stack the card cannot take), `_hqStackLayerCap`; (2) a layer whose picture is no longer
+the stack's size (a sign painted again at a new width) is not copied (the copy the card refuses) and keeps its old picture;
+(3) a refused stack's sheets go in `_hqStk.refusedImg` and never stand in a stack again; the stack leaves the list, gives its bytes
+back and is freed after its pieces are handed back (`_hqStackForget`). The merge is dropped once, not in a loop.
+Lens: the Static batch line ends "· REFUSED N sheets in M stacks, K resized layers left" when any of this happened; the console
+says "[HQ batch] the card refused a sheet stack (<name>)" with the card's own message.
