@@ -5942,7 +5942,8 @@ elements. Sure it follows all those riot vfx guidelines, but i still think it ca
 The audit (57 spells with `element: 'water'`): two shared things made every one of them look fake.
 - **The drops were stars.** `water-splash` (every water spell throws it, 100+ calls) was an ADDED blue blob with a crown of
   spikes: a spray of them read as sparkles / snow, a glow, not water. Now (three-vfx.js `_wrDrop`) it is a bead of water drawn
-  normally: see-through blue body, darker rim, refracted crescent, a hard sun glint; the streak still pulls it into a falling streak.
+  normally, small (r 0.2 of the cell): a clear centre, a darker rim, a refracted crescent, a hard sun glint (a big flat bead read as a
+  pale disc on the builder stage); the streak still pulls it into a falling streak.
 - **The spray was frost.** Water's spray borrowed the ice pass's added `frost-mist`. New sprite `water-mist` (`_wrMist`): a painted
   spray puff (three blue-to-white lobed bands, soft rim, a sprinkle of fine drops), drawn normally, kept see-through (alpha 0.38)
   so a stack never hides a body. three-vfx-effects.js `_WVM` names it: `_wvMist`, the water theme's trail, the water layers
@@ -5951,7 +5952,8 @@ The audit (57 spells with `element: 'water'`): two shared things made every one 
   the whirlpool rim, the geysers, the gathered ball; the splash crown of `_wvMark`) is now `_wvGlossMat`: a lit MeshStandard
   surface with a mirrored sky (`_wvEnvTex`, equirect canvas: sky, sun, dark sea), a moving ripple normal sheet (`_wvNormTex`,
   scrolled by `_wvFlow`) for running glints, a skin with soft flow streaks + foam flecks (`_wvWaterTexReal`, no cartoon net) and a
-  wave face whose crest is lacy foam (`_wvWaveTexReal`). LIGHT BUDGET: a white lit sheet washed to white under the battle lights
+  wave face whose crest is lacy foam (`_wvWaveTexReal`; the back slope fades to see-through so a ring wave is a crest, not a
+  disc; the ring profile is 0.22 wide, was 0.32). LIGHT BUDGET: a white lit sheet washed to white under the battle lights
   from above (Tidal Slam's ring went white, the Tsunami wall a pale slab), so the diffuse is dark (`0x46648c`) and most of the
   colour is the sheet lighting itself (emissive 0.62); the gloss puts the glints on top. `_wvGlossTint` = the same for a mesh with
   its own vertex colours (the Tsunami wall: deep blue up the face, foam only on the crest, its churn glow at 0.16).

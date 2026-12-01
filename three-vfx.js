@@ -943,16 +943,18 @@ const ThreeVFX = (function () {
        the light bends away, a bright refracted crescent on the side away from the sun, a hard white sun glint. Drawn
        round; the streak (_RV_STREAK) pulls it into a falling streak of water as it flies. */
     function _wrDrop(ctx, S) {
-        var c = S / 2, r = S * 0.3;
-        var g = ctx.createRadialGradient(c - r * 0.25, c - r * 0.3, r * 0.05, c, c, r);
-        g.addColorStop(0, 'rgba(214,240,255,0.78)'); g.addColorStop(0.45, 'rgba(120,192,240,0.8)');
-        g.addColorStop(0.82, 'rgba(44,118,196,0.92)'); g.addColorStop(0.96, 'rgba(26,84,160,0.9)'); g.addColorStop(1, 'rgba(26,84,160,0)');
+        /* the bead is small in its square (a big spawn size stays a drop, not a pale disc) and clear in the middle: water is
+           seen by its rim and its glints, not by a body of colour */
+        var c = S / 2, r = S * 0.2;
+        var g = ctx.createRadialGradient(c - r * 0.2, c - r * 0.25, r * 0.05, c, c, r);
+        g.addColorStop(0, 'rgba(170,220,250,0.28)'); g.addColorStop(0.6, 'rgba(70,150,220,0.5)');
+        g.addColorStop(0.86, 'rgba(30,96,176,0.9)'); g.addColorStop(0.97, 'rgba(20,70,150,0.85)'); g.addColorStop(1, 'rgba(20,70,150,0)');
         ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c, c, r, 0, 6.2832); ctx.fill();
         /* the refracted light pooled in the lower rim */
-        ctx.strokeStyle = 'rgba(206,242,255,0.85)'; ctx.lineWidth = S * 0.035; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.arc(c, c, r * 0.8, 0.35, 2.75); ctx.stroke();
+        ctx.strokeStyle = 'rgba(190,236,255,0.9)'; ctx.lineWidth = S * 0.025; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(c, c, r * 0.76, 0.45, 2.65); ctx.stroke();
         /* the sun glint */
-        _blob(ctx, c - r * 0.38, c - r * 0.42, r * 0.3, [[0, 'rgba(255,255,255,1)'], [0.45, 'rgba(255,255,255,0.85)'], [1, 'rgba(255,255,255,0)']]);
+        _blob(ctx, c - r * 0.36, c - r * 0.4, r * 0.32, [[0, 'rgba(255,255,255,1)'], [0.4, 'rgba(255,255,255,0.9)'], [1, 'rgba(255,255,255,0)']]);
     }
     /* THE REAL WATER: spray. Three lobed bands (blue-grey shade under, white on top) like the painted smoke, a soft rim,
        and a sprinkle of fine drops round its edge so it reads as water thrown into the air, not fog */

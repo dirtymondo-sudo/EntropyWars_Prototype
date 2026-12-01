@@ -67093,8 +67093,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     function _wvWaveTexReal() {
         var t = _pzTex('wv-wave-r', 256, 256, function (g, w, h) {
             var gr = g.createLinearGradient(0, h, 0, 0);
-            gr.addColorStop(0, '#0b2d5c'); gr.addColorStop(0.3, '#1b65b4'); gr.addColorStop(0.55, '#3294de'); gr.addColorStop(0.7, '#6cbcf2');
-            gr.addColorStop(0.78, '#bfe6fc'); gr.addColorStop(0.86, '#7cc6f4'); gr.addColorStop(1, '#3d9ce2');
+            gr.addColorStop(0, '#08244c'); gr.addColorStop(0.3, '#14549c'); gr.addColorStop(0.6, '#2479c6'); gr.addColorStop(0.74, '#4fa4e4');
+            gr.addColorStop(0.8, '#9cd4f6'); gr.addColorStop(0.86, '#4fa8e8'); gr.addColorStop(1, '#2c86d0');
             g.fillStyle = gr; g.fillRect(0, 0, w, h);
             var rnd = (function () { var a = 0x7A5E; return function () { a = (a * 1103515245 + 12345) & 0x7fffffff; return a / 0x7fffffff; }; })();
             /* the streaks of water running down the face */
@@ -67119,6 +67119,13 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
                 var hx = rnd() * w, hy = h * (0.06 + 0.3 * rnd());
                 g.fillStyle = 'rgba(90,170,230,0.55)'; g.beginPath(); g.ellipse(hx, hy, 1.5 + rnd() * 3, 1 + rnd() * 2, rnd() * 3, 0, Math.PI * 2); g.fill();
             }
+            g.globalCompositeOperation = 'source-over';
+            /* the back slope thins into clear water (its foot is see-through), so a ring or a wave from above is a moving crest
+               of water, not a flat painted disc */
+            g.globalCompositeOperation = 'destination-in';
+            var fa = g.createLinearGradient(0, h, 0, 0);
+            fa.addColorStop(0, 'rgba(0,0,0,0)'); fa.addColorStop(0.22, 'rgba(0,0,0,0.35)'); fa.addColorStop(0.5, 'rgba(0,0,0,0.85)'); fa.addColorStop(1, 'rgba(0,0,0,1)');
+            g.fillStyle = fa; g.fillRect(0, 0, w, h);
             g.globalCompositeOperation = 'source-over';
         });
         t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.repeat.set(2, 1);
@@ -67478,7 +67485,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     /* ── THE RING WAVE: the same profile on a lathe, rushing out from a centre and crashing ── */
     function _wvRingGeo() {
         var P = _wvProfile(16), pts = [];
-        for (var i = 0; i < P.length; i++) pts.push(new THREE.Vector2(Math.max(0.02, 1 + P[i].x * 0.32), P[i].y));
+        var pw = _wvRealOn() ? 0.22 : 0.32;   /* THE REAL WATER: a narrower ring, a crest racing out, the middle left open */
+        for (var i = 0; i < P.length; i++) pts.push(new THREE.Vector2(Math.max(0.02, 1 + P[i].x * pw), P[i].y));
         var geo = new THREE.LatheGeometry(pts, 40);
         var n = geo.attributes.position.count, col = new Float32Array(n * 3);
         for (var k = 0; k < n; k++) { var y = geo.attributes.position.getY(k), sh = 0.55 + 0.45 * Math.min(1, y / 0.95); col[k * 3] = col[k * 3 + 1] = col[k * 3 + 2] = sh; }
