@@ -52,7 +52,8 @@ exports.build = ctx => {
     const P = (key, x, z, q) => props.push(Object.assign({ key, x: r2(x), z: r2(z) }, q || {}));
     const CX = gx(HOLE.CX), CZ = gz(HOLE.CY);   // the hole's middle, metres
     const ang = (x, z) => Math.atan2(z - CZ, x - CX);   // (radians, east = 0, south = +pi/2)
-    const tangentFace = (x, z) => { const a = ang(x, z); return Math.round((90 - a * 180 / Math.PI + 360 * 2) % 360); };
+    const tangentFace = (x, z) => { const a = ang(x, z); return Math.round((90 + a * 180 / Math.PI + 360 * 2) % 360); };
+    /* (a prop's face turns it the other way round from atan2's angle: face 90 + the angle lays a panel along the circle; 90 - it stood them across it, mondo 12-01) */
     /* ── THE FENCE: chain-link panels end to end on a true circle through the fence line's squares (the squares `F` are the barrier; the panels are
        their look, round, not stepped), the gate's two squares left open ── */
     let panels = 0;
