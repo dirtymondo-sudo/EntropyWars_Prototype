@@ -73,7 +73,7 @@ V.ways = [
     { id: 'link_bureau_vatican', kind: 'link', wall: 'free', sx: 60, sy: 3, face: 180, name: 'DOOR HQ, the Bureau of Continuity (the painting)', note: 'the painting of "a colonnade and a square" hangs under the north colonnade' },
     /* (2026-11-17, One World phase 5) `link_vatican_olympus` (the Pilgrim Stair, a jump from the cortile's north wall to Mount Olympus) is gone: the Pilgrim Way (route R3) walks from the Colosseum's north hedge to Olympus. It was listed here AND on the Colosseum with `unless: 'site_ow_r3'`; this copy had no `unless`, so the jump never dropped */
     { id: 'bay', kind: 'bay', wall: 'free', sx: 30, sy: 11, face: 180, name: 'DOOR HQ: the Vatican\'s bay door ("the archive service door")' },
-    { id: 'crypt', kind: 'door', wall: 'free', sx: 14, sy: 24, face: 90, name: 'down: the Catacombs (the white door behind the altar)' },
+    { id: 'crypt', kind: 'door', wall: 'free', sx: 16, sy: 34, face: 0, name: 'down: the Catacombs (the white door in the south transept; was behind the chair, sx 14 sy 24, moved 2026-12-01: it hid THE RESURRECTION)' },
     { id: 'well', kind: 'door', wall: 'free', sx: 30, sy: 41, face: 180, name: 'down: the Catacombs (the Cistern, down the rope)' },
     { id: 'link_observatory_stair', kind: 'link', wall: 'free', sx: 17, sy: 4, face: 180, name: 'up: Heaven (the telescope, the Stair in the Sky)' },
     /* THE ONE WORLD SEAMS (2026-11-17, phase 4.1 the north routes, written here by the 4.4 thread): a door pair with one id at both ends, each

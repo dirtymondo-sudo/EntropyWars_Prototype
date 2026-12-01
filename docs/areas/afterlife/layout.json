@@ -1071,10 +1071,10 @@
      "id": "crypt",
      "kind": "door",
      "wall": "free",
-     "sx": 14,
-     "sy": 24,
-     "face": 90,
-     "name": "down: the Catacombs (the white door behind the altar)"
+     "sx": 16,
+     "sy": 34,
+     "face": 0,
+     "name": "down: the Catacombs (the white door in the south transept; was behind the chair, sx 14 sy 24, moved 2026-12-01: it hid THE RESURRECTION)"
     },
     {
      "id": "well",

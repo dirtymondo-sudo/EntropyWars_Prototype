@@ -11126,7 +11126,12 @@ planned yet, just want the look of one)")
 - Two `light_glow` uplights at its foot (amber 0xffa860, ember 0xff6a3a; 2 of the room's ten point lights).
 - MOVED, not removed: the glory window and its gold disc rose 6.4 m (box y 6.2 -> 12.6, disc 9.5 -> 15.9 over the floor) so they halo the
   figure instead of standing in front of it.
-- The Pope himself still sits on the Colosseum's south throne (district O); this chair stays the walker's.
+- PASS 2 (same day, mondo: "put him on the throne, the emperor can go on the colliseum's throne ... that door needs to move ... the chair is
+  off to the side ... The pillars also need to be spread out"): THE POPE sits in the chair (`pose: 'hqSit'`, y = FY + 0.78), the chair now on the
+  apse's middle line gz(24) (taking sx 14 sy 23 + 24); THE EMPEROR has the Colosseum's south throne (O.js). THE CATACOMBS DOOR moved from
+  behind the chair (sx 14 sy 24) to the south transept's south-west corner (sx 16 sy 34, facing north): draw-afterlife.js + layout.json `ways`.
+  THE BALDACHIN's four columns moved from 19-20 x 23-24 to 18 / 21 x 21 / 26 (B.js `BALD`), its canopy grown to 10.5 x 17.5 m over them: the
+  statue reads clear down the nave between them.
 
 ### PASS 2, THE INTERIORS (live; seen on screen, 9 views)
 - THE NAVE: an entablature on each row of columns, the clerestory wall over it, a gilt barrel vault with a white rib over each pair of
