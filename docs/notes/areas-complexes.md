@@ -16399,3 +16399,22 @@ the brief is /mnt/project-files/underground-plan/BUILD_BRIEFS.md thread 1; the h
 - **HOLLOW EARTH'S SOUTH LANDING** (H-room.js `extraDoors`): link `south_shaft` a on the Inner Sun chamber's south-east corner (square 68, 21,
   side s), a timber adit frame and its sign; the Shore's old Polar Opening door (69, 2) went with the move.
 - Checks run: find-softlocks (0 traps; Antarctica's 3 SLOTs are in the Ice Wall rows, not the hole), find-doorways, find-doors, bake-map for all three rooms.
+## THE NORTH HOLE — the North Pole's entry into the earth (2026-12-01, thread "Build the North Pole hole")
+mondo 12-01: "i want to make an entry point into the earth at the north pole and in antarctica"; his OK of the connected underground plan (layout A:
+the North Hole leads to Agartha, the South Hole to Hollow Earth, the Cavern the crossroads; doc https://claude.ai/artifact/T5tMofwgWzsXi2JE6KmMKi) and of
+the height plan (`/mnt/project-files/north-hole/height_plan.png`, "looks good").
+- THE ROOM GREW: `site_prebuilt_northpole_plots` is 6 x 4 plots now (was 4 x 4); the two new columns are district H, THE NORTH HOLE, built from the plan
+  module `docs/areas/mountains/districts/hole.js` (bake-mountains.js `makeRoom` opt `east`: the layout gives the first columns, the module the rest; its
+  `cornerLevel` sets the hole's heights). The village's squares did not move; in metres it is 42 m further west of the room's middle.
+- THE HOLE: 60 m across at the lip (17 squares), its middle `v` never walked, its floor 30 levels under the ledge's foot, a green `suns` light far down,
+  steam (`chimney_smoke`, rise 95). THE LEDGE: one turn down the wall from the entry south of the hole (beside the gate), west, north, east, 16 levels
+  (28 m), 2 squares wide, ~12 degrees; a rock seam keeps its foot off its top. THE SHEER WALLS rule in hole.js: a walked square that would share a corner
+  with a walked square at another level becomes rock (the heights are kept at corners).
+- THE BORDER (mondo's board: the North Pole is a surveillance state; the Antarctic hole is the open dig site): the fence line `F` (level, not walked)
+  with a chain-link panel on every square, one gate south (boom gate standing open, a walk-in booth, two floodlights), four steel watch towers inside the
+  fence with two searchlights each, barbed wire on the lip and the ledge's edge, flood masts on the ledge, the walk-in guard house + the motor pool
+  (Bradley, jeeps, container, cable drums, crates) south of it. The road to the gate leaves the Sleigh Road (port P03-02 E).
+- THE WAY DOWN: no separate North Shaft room (mondo's rule: smaller than Disaster City = one room): the ledge IS the shaft. At its foot the link
+  `northpole_agartha` (end a written by bake-mountains.js from H's anchor `shaft`, Agartha's vault leaf) leads to AGARTHA'S NORTH GATE: plan
+  `ug-agartha.js` step + door (38,0 N, level 118), a two-square passage into the Spire's chamber (end b, x 31.5; bake-agartha.js checks it).
+- Nobody guards it yet (no resident list for it on the board).

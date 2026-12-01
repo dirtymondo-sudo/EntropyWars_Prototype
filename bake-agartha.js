@@ -140,7 +140,7 @@ const ctx = { C, LV, ZERO, W, H: Hh, N, B, PLAN, r2, gx, gz, gcx, gcz, open, wet
 
 /* ── THE WAYS OUT: the plan's `doors` (their squares keep their level). The pilot's room is not joined to the world yet: each door names the
    room it will lead to; the far ends are re-pointed when mondo says swap. ── */
-const DOORS = { 'the Mountains (the Lemuria adit)': { link: 'shasta_lemuria' },   /* the door is the link's own (data.js DOOR_HQ.links shasta_lemuria, end b: this room's north wall); WANT checks its place */
+const DOORS = { 'the Mountains (the Lemuria adit)': { link: 'shasta_lemuria' }, 'the North Pole (the North Hole)': { link: 'northpole_agartha' },   /* THE NORTH GATE (2026-12-01): the tunnel up to the ledge in the North Hole (data.js link northpole_agartha, end b) */   /* the door is the link's own (data.js DOOR_HQ.links shasta_lemuria, end b: this room's north wall); WANT checks its place */
     'The Long Tunnel (8 levels down)': { id: 'ow_h_m15_m8', label: 'THE LONG TUNNEL', sub: 'THE LONG TUNNEL · DOWN TO THE CAVERN', action: { room: 'site_prebuilt_hollow_earth_ug_long', at: 'ow_h_m15_m8' } } };   /* the Long Tunnel's labyrinth room (bake-underground.js long-tunnel) */
 const LINKPLACE = {};
 (PLAN.doors || []).forEach(d => { const [x, y, side, where] = d, o = DOORS[where]; if (!o) throw new Error('a door the tool does not know: ' + where);

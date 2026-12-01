@@ -11,13 +11,13 @@
  },
  "site_prebuilt_northpole_plots": {
   "id": "site_prebuilt_northpole_plots",
-  "nx": 48,
+  "nx": 72,
   "nz": 48,
-  "h0": -0.07,
-  "hs": 0.25,
-  "v": "2ead80b24e",
-  "bytes": 1099,
-  "s": "0.7"
+  "h0": -78.82,
+  "hs": 0.33,
+  "v": "5cc671396e",
+  "bytes": 1678,
+  "s": "1.0"
  },
  "site_prebuilt_camelot_kingdom": {
   "id": "site_prebuilt_camelot_kingdom",
@@ -67,7 +67,7 @@
   "hs": 0.25,
   "v": "cc38dd9153",
   "bytes": 3121,
-  "s": "5.3"
+  "s": "4.9"
  },
  "site_prebuilt_downtown_streets": {
   "id": "site_prebuilt_downtown_streets",
@@ -687,7 +687,7 @@
   "hs": 1.01,
   "v": "199d69d260",
   "bytes": 1036,
-  "s": "2.2"
+  "s": "1.9"
  },
  "site_prebuilt_hollow_earth_ug_agartha": {
   "id": "site_prebuilt_hollow_earth_ug_agartha",
@@ -695,9 +695,9 @@
   "nz": 48,
   "h0": 0,
   "hs": 0.33,
-  "v": "bb7561c35b",
-  "bytes": 606,
-  "s": "2.8"
+  "v": "05777ae950",
+  "bytes": 611,
+  "s": "2.4"
  },
  "site_prebuilt_hollow_earth_ug_hyperbolea": {
   "id": "site_prebuilt_hollow_earth_ug_hyperbolea",
