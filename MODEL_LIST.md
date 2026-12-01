@@ -4002,6 +4002,8 @@ These rows draw mondo's car pack (GGBot low-poly cars, Assets/vehicles/, `_CAR_P
 | policeBarricade (Lockdown ultimate prop) | `Assets/world/props/misc/police_barricade.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (ultimate spell props, concepts picked by mondo 2026-11-03: barricade U01a, flat earth U03b, scales U04a, feather U06a) |
 | potionFlask (held in the hand) | `Assets/world/props/misc/potion_flask.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concepts approved by mondo, 2026-11-03; held props + worn gear, PR #827) |
 | revolver | `Assets/fx/spell_props/Meshy_AI_Revolver_0713030235_texture.glb` | Meshy AI | Meshy AI (mondo) |
+| rockSpire | `Assets/world/props/meshy/edge_rock_gran_b.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d, 900 triangles, a 512 px sheet), mondo's OK 2026-11-27: THE ROCK LINE's boulders, planted as tree kinds on the land past a room's line (originals in project files foliage-pass/rocks/) |
+| rockSpireSand | `Assets/world/packs/nikogillsky_psx_western_desert/wdes_rock_3.glb` | Asset pack | PSX Western Desert Pack · NiKo Gillsky (itch.io, $2.99) · bought by mondo, the pack page's licence (no licence file in the zip; each piece written from the pack's .fbx to its own GLB by bake-desert-pack.py, meshes and pictures unchanged; DOOR_HQ.catalogue wdes_*) |
 | rope | `Assets/world/props/meshy/Meshy_AI_rope_1027232157_texture.glb` | Meshy AI | Meshy AI (mondo) |
 | sack | `Assets/world/props/meshy/Meshy_AI_burlap_sack_1027232243_texture.glb` | Meshy AI | Meshy AI (mondo) |
 | sandbags | `Assets/world/props/meshy/Meshy_AI_sandbags_1027232011_texture.glb` | Meshy AI | Meshy AI (mondo) |
