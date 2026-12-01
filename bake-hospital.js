@@ -157,8 +157,8 @@ const friend = (race, u, v, face, L, gender, label) => { who(race, u, v, face, L
 /* ── FLOOR 2 (5.25 m): SURGERY ── */
 { const L = LEVELS[1], F = FLOORS[1]; R.lvl = L;
   wall('u', 3, 2, 8, IN(L, { tint: F.wall, doors: [[2.5, LEAF], [4.0, LEAF], [6.5, LEAF]] })); wall('v', 3, 0, 3, IN(L, { tint: F.wall })); wall('v', 5, 0, 3, IN(L, { tint: F.wall }));
-  /* the theatres: the table under its lamp (drawn: a lit disc on an arm), the monitor rack, a drip, the instrument tray */
-  const theatre = (u, v) => { B('steel_table', u, v, 0, L); cyl(u + 0.5, L + 3.2, v + 0.5, 0.55, 0.25, ALU, 0xe0e4e8); cyl(u + 0.5, L + 3.18, v + 0.5, 0.45, 0.03, null, 0xffffff, { glow: 1 }); cyl(u + 0.5, L + 3.45, v + 0.5, 0.05, r2(WH - 3.45), METAL, 0x9aa0a6, { seg: 6 });
+  /* the theatres: the operating table under its ceiling lamp (both Meshy, mondo 12-01), the monitor rack, a drip, the instrument tray */
+  const theatre = (u, v) => { B('operating_table', u, v, 0, L); dec('surgical_lamp', u + 0.5, v + 0.5, 0, L, { y: r2(WH - 1.2) });
       dec('psx_monitoring_screen_mp_1', u + 1.3, v + 0.1, 0, L, { y: 1.4 }); dec('iv_stand', u - 0.3, v + 0.3, 0, L); dec('meshy_syringe', u + 0.4, v + 0.5, 40, L, { y: 0.95 }); };
   theatre(1, 1); B('eeg_rack', 0, 0, 90, L); theatre(6, 1); B('eeg_rack', 7, 0, 270, L);
   B('sink_row', 3, 0, 180, L, { nu: 2 }); B('office_locker', 3, 2, 90, L); dec('hazmat_suit', 4.7, 2.5, 270, L);
@@ -172,6 +172,7 @@ const friend = (race, u, v, face, L, gender, label) => { who(race, u, v, face, L
   dec('rug_round', 5.0, 6.2, 0, L); dec('office_plant', 7.6, 5.4, 0, L); dec('office_plant', 4.4, 7.6, 0, L); dec('tulip_chair', 7.5, 6.6, 270, L);
   dec('painting_landscape', 5.6, 7.92, 0, L, { y: 1.8 }); dec('painting_landscape', 7.92, 6.2, 270, L, { y: 1.8 });
   sign('COSMETIC SURGERY · NO WAITING', 6, 7.9, L + 3.2, 5.0, 0.45, 180, '#8a5a7a', '#fbf1f6', 'sans');
+  friend('plastic surgeon', 7.25, 7.3, 180, L, 'male', 'PLASTIC SURGEON');   // mondo 12-01: yes, he works the cosmetic wing
   pane2('u', 0, 0, 3, L); pane2('u', 0, 5, 8, L); pane2('u', 8, 0, 4, L); pane2('u', 8, 4, 8, L); pane2('v', 8, 5, 8, L);
   stop(3, 4, L); stop(2, 2.4, L); stop(4, 1.5, L); stop(6.5, 2.5, L); stop(2, 6, L); stop(6, 6, L);
 }
