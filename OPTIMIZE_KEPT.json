@@ -283,6 +283,10 @@
   "size": 8488956,
   "why": "optimizer kept the original (under 5 % gain)"
  },
+ "Assets/characters/races/skeleton/male/skeleton_bone_parts_2.glb": {
+  "size": 7788240,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
  "Assets/characters/races/skinwalker/male/faces/face_b.glb": {
   "size": 239572,
   "why": "optimizer kept the original (already compressed in place, or under 5 % gain)"

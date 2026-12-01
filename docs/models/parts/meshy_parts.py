@@ -38,6 +38,8 @@ PARTS={
  's_clavicle':"One human collarbone (clavicle) alone: a slender S-curved bone lying horizontally."+B_STYLE,
  's_scapula':"One human shoulder blade (scapula) alone: a wide flat thin triangular plate of bone, as wide as it is tall, with a raised spine ridge running across its back surface and a shallow cup at its upper outer corner, standing upright"+B_STYLE,
  's_pelvis2':"Human pelvis skeleton bone: the two wing-shaped hip bones joined to the sacrum at the back and to each other at the front, a wide bowl, upright, facing forward, ends at the hip sockets."+B_STYLE,
+ 's_skull_nojaw':"A human skull WITHOUT its lower jaw: the cranium and face only, ending at the upper teeth, the mandible removed so the bottom is open behind the upper teeth, no lower teeth, no chin, facing forward."+B_STYLE,
+ 's_skull_nojaw2':"The upper part of a human skull alone, anatomical cranium with the upper jaw (maxilla) and upper row of teeth only. The lower jawbone is missing entirely: no chin, no lower teeth. Facing forward."+B_STYLE,
 }
 def req(method,url,body=None):
     r=urllib.request.Request(url,data=json.dumps(body).encode() if body else None,method=method,headers={'Authorization':'Bearer x','Content-Type':'application/json'})
