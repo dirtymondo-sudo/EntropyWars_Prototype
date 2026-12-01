@@ -25,7 +25,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1417 |
+| Meshy AI | no | 1418 |
 | Meshy AI, reworked by Claude | no | 41 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 113 |
@@ -382,7 +382,6 @@ shared library fails, except where a rig keeps its own clip on purpose. Folder =
 | giant | idle, walk, jump, hit, death, cast, castMelee | `Assets/characters/races/giant/male/` |
 | grey | idle, walk, jump, death, cast, castMagic | `Assets/characters/races/grey/male/` |
 | homosapien | idle, walk, jump, death | `Assets/characters/races/homosapien/male/freelancer/` |
-| jellyfish ufo | idle, walk | `Assets/characters/races/jellyfish_ufo/male/` |
 | ki fighter (female) | idle, walk, jump, hit, death, cast, castMelee, castMagic, castSupport | `Assets/characters/races/kifighter/female/` |
 | knight (female) | idle, walk, jump, hit, death, cast, castMelee | `Assets/characters/races/homosapien/female/knight/` |
 | mad scientist (female) | idle, walk, jump, hit, death, cast, castRanged | `Assets/characters/races/homosapien/female/engineer/` |
@@ -3819,6 +3818,12 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | catalogue key | file (R2 bucket path) | made by | source |
 | --- | --- | --- | --- |
 | tomb_plaque | `Assets/world/props/meshy/tomb_plaque.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (text-to-3d preview 01a1df63, refine 01a1e0d0; the Tomb of the University district, mondo OK on the concept 2026-11-15 20:04) |
+
+### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d latest, standard topology ~83k triangles; THE RESURRECTION, the Basilica apse backdrop, mondo 2026-12-01; originals in project files resurrection-statue/) — Meshy AI (1)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| vat_resurrection | `Assets/world/props/meshy/vatican/resurrection_statue.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d latest, standard topology ~83k triangles; THE RESURRECTION, the Basilica apse backdrop, mondo 2026-12-01; originals in project files resurrection-statue/) |
 
 ### The Meshy decor (three-renderer.js _HQ_DECOR_GLB) — worn by the procs in §8 (81)
 
