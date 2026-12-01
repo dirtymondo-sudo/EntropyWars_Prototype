@@ -362,7 +362,7 @@ exports.build = ctx => {
    comes time to make cutscenes, these locations are already in the game and ready"). His picture: a snowed-in town at night, an ice castle on a hill behind
    it, ONE ENORMOUS WHITE TREE standing over the castle, slender beaded spires on the ridge to the left, flying saucers in a deep blue sky.
    All of it stands PAST THE VILLAGE'S NORTH LINE (nothing is walked, nothing in the village moved): it is the village's skyline, seen from every lane and
-   best from the Snowline and the Sleigh Road looking north (the cutscene's view: stand at x 45, z 78, look north, a little up).
+   best from the Snowline and the Sleigh Road looking north (the cutscene's view: stand at x 3, z 78, look north, a little up; x 45 before the room grew 42 m east 12-01).
      THE HILL       a snow dome 50 m north of the line, the castle's ground
      THE CASTLE     pale ice-blue stone: a round curtain wall with eight towers, a keep with a great tower and four turrets, lit windows, a gate to the south
      THE SPIRES     five thin beaded needles on the ridge west of the castle
@@ -372,7 +372,7 @@ exports.build = ctx => {
 function picture(ctx) {
     const { sheet, ARCH, props, feat, r2 } = ctx;
     const STONE = 'marble_light', WALL = 0xc4d8f6, PALE = 0xe2eeff, ROOF = 0x6f9be0, DEEP = 0x4f78c8, WARM = 0xffc070, SNOW = 0xf4f8ff;
-    const CX = 24, CZ = -134;                                                              // the picture's middle, room metres (the north line is z -84)
+    const CX = ctx.gx(0) + 108, CZ = -134;                                                 // the picture's middle, room metres (the north line is z -84; 108 m in from the west wall: the room grew 42 m east 12-01)
     /* THE CASTLE AND ITS HILL ARE GONE (mondo 11-29: "can we just take the castle out?? If there is nothing in there and no way to walk in it then i dont want it. We already have camelot castle"). Never stand a building here that cannot be walked into. */
     /* THE SPIRES on the east ridge: thin needles, each with three beads and a point */
     { const a = sheet();

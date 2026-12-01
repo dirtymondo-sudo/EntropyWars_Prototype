@@ -271,7 +271,7 @@ module.exports = {
         const ROCKS = ['psxg_rock_1', 'psxg_rock_2', 'psxg_rock_3', 'psxg_rock_4', 'ocean_rock_5', 'cave_stone'];
         const WEBS = ['psx_cobweb_1', 'psx_cobweb_2', 'psx_cobweb_4', 'hw_web_3'];
         const BONES = ['femur', 'ulna', 'skull', 'hw_part_5', 'hw_part_7'];
-        const CITYR = [[15, 3, 19, 8], [34, 39, 37, 44], [36, 3, 37, 4], [43, 46, 44, 47]], inR2 = (x, y) => CITYR.some(r => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]);
+        const CITYR = [[15, 3, 19, 8], [34, 39, 37, 44], [36, 3, 37, 4], [43, 46, 44, 47], [38, 0, 39, 1]], inR2 = (x, y) => CITYR.some(r => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]);   // ([38, 0, 39, 1] = THE NORTH GATE's passage, 12-01: the Spire's own tunnel, kept clean; and the maze's scatter draws as before)
         squaresIn(0, 0, ctx.W - 1, 47, (x, y) => open(x, y) && !wet(x, y) && T(x, y) === 'g' && !inCity(x, y) && !inR2(x, y)).forEach(([x, y]) => {
             if (!free(x, y)) return; const nw = wallsBeside(x, y), r = rnd();
             if (nw >= 2 && r < 0.16) dec(WEBS[Math.floor(rnd() * WEBS.length)], x, y, {});

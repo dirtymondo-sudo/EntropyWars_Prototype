@@ -53,6 +53,7 @@ newRoom: 'a new compact room for this district (the layout replaces the long cor
         ['area', 2, 2, 9, 9, 'c', 134],
         ['area', 10, 2, 14, 9, 'c', 134],   // THE UPPER TERRACE: the great chamber grown east (the Hall of Records + its forecourt)
         ['area', 2, 0, 3, 1, 'g', 134],     // THE LEMURIA ADIT: the old mine's timbered tunnel to the north wall
+        ['area', 38, 0, 39, 1, 'g', 118],   // THE NORTH GATE (2026-12-01, the connected underground, layout A): the tunnel up to the North Hole, into the Spire's chamber from the north
         ['area', 4, 16, 7, 19, 'g', 126],
         ['area', 4, 28, 7, 31, 'g', 128],
         ['area', 4, 40, 7, 43, 'g', 128],
@@ -211,7 +212,7 @@ newRoom: 'a new compact room for this district (the layout replaces the long cor
         { at: [56, 17], kind: 'dead end', to: 'a pit two levels down with a ladder out: a nest' },
         { at: [56, 29], kind: 'dead end', to: 'a pit two levels down with a ladder out: a crystal pocket' },
         { at: [52, 40], kind: 'dead end', to: 'a dead end: something is kept here (a secret)' }],
-    doors: [[43, 47, 'S', "The Long Tunnel (8 levels down)", 124], [2, 0, 'N', "the Mountains (the Lemuria adit)", 134]],
+    doors: [[43, 47, 'S', "The Long Tunnel (8 levels down)", 124], [2, 0, 'N', "the Mountains (the Lemuria adit)", 134], [38, 0, 'N', "the North Pole (the North Hole)", 118]],
     landmarks: [{ name: 'The Spire', at: [41, 5], tall: 24 }, { name: "The Great Crystal (the great chamber's stalagmite, grown through with crystal)", at: [6, 6], tall: 2 }],
     lookouts: [{ name: 'the great chamber\'s edge', at: [2, 2], sees: "The Great Crystal (the great chamber's stalagmite, grown through with crystal)" }],
     found: [
