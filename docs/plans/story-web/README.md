@@ -288,14 +288,12 @@ factions that i've already made on the main board ... make a tab to switch betwe
   whatever is in an event (member ties: units, places, factions, and events, so a chapter holds its scenes) sits inside its box. Units are
   portrait chips, places filled pills, factions outlined pills. A unit can sit in many boxes.
 - **THEN ties** (`type: 'next'`, event to event): drag a box's red handle onto another box (or Shift-drag). Boxes are laid out by them like
-  an org chart (`flowCalc`): longest chain = the row, a box's next ones under it on a shared elbow line; inside a box always downwards, the
-  top level Down or Across (toolbar, `B.flowDir`). Nothing is placed by hand: dropping a box beside its row-mates sets the order in the row;
-  dropping it on another box puts it inside that one; dropping it on empty board takes it out to the top. Each box's centre is written back
-  on its node (`x, y`).
+  an org chart (since 12-01 only by Tidy, see "Free boxes" below; boxes are placed by hand). Each box's centre is written back on its
+  node (`x, y`).
 - Chips: drag one to another box to move it (Alt / Ctrl: copy), out onto the board to take it out. A unit tile or a place / faction pill
   dragged from the side panel onto a box goes into it; clicked while a box is picked, it goes into that box. Things in no box stand in a
   column left of the chart (`flowSpot`).
-- The event's panel: Kind (Event / Place / Faction), Members, **Order** (Then / After, + Next makes the next event, + Inside an event in it).
+- The event's panel: Kind (Event / Place / Faction), Members, **Order** (Then / After, + Then makes the next event, + Meanwhile one beside it, + Inside an event in it).
   On a flow board the Places | Factions switch, Group web, Map and Arrange are hidden.
 - **The side panel tabs** (every board, `S.ui.rtab`): Units (the roster as before) | Places | Factions. Places and Factions list every place
   / faction group made on any board (the main board's first, by name) and, for places, every zone and district of the game's map (sections
@@ -320,6 +318,29 @@ factions that i've already made on the main board ... make a tab to switch betwe
   (`fold: 1`).
 - **Choices:** a THEN tie's panel has Label, **A choice** and a colour (`choice`, `col`): drawn dashed in that colour, the label on it.
 - **Box text:** an event's Summary (its `note`) shows under the title, up to five lines.
+
+### Free boxes, exact lines, lanes (2026-12-01)
+mondo: "if i have an event and then try to connect it to another event inside a group, it will draw its connecting line straight
+down the middle of the box ... I need this thing to work for parallel things happening and causing each other ... it will just
+randomly place a group way down at the bottom ... i cant move them around afterwards bc the lines stay in place ... Just make it
+entirely better". app.js "FREE BOXES" + "THE THEN LINES".
+- **A box stands where it is put** (`fx, fy` on the event: its top-left inside the box that holds it, or on the board). Drag it
+  anywhere; dropped on another box it goes inside it (a toast says so), dropped on empty board it comes out. A box grows to hold
+  what is in it; boxes that would overlap are pushed down. `B.free` marks a board moved to this; a board without it is laid out
+  once by the old layout (`flowAuto`, folded boxes as drawn, what is inside them from an open pass) and written down, nothing lost.
+- **THEN lines go to the exact box**, at any depth, and follow a box while it is dragged. Boxes side by side: a curve from the
+  facing sides, several lines on one side spread along it. A line that leaves or enters a box (a chapter) runs round the outside
+  of it (`flowGutter`) and picks the way that crosses the fewest other boxes. A folded-away end goes to the folded box, dashed.
+  Picking an event thickens its own lines and fades the rest.
+- **New events land beside their cause:** + Then (under it, or beside what is already under it: a branch), **+ Meanwhile**
+  (beside it, caused by the same events), + Inside, or drag the red handle onto empty board: a new event there, tied. + Group on a
+  flow board puts the box in view.
+- **Tidy ↓ / Tidy →** (the bar; was Down / Across) lays the whole board out again in LANES: chains that do not touch stand side by
+  side (↓) or one under the other (→), each from the top; a tie between events in different boxes orders those boxes too.
+  Ctrl+Z puts every box back.
+- **Inside ↓ / Inside →** (an event's panel, under Order; `kdir: 'across'`): which way the events INSIDE that box run, so chapters
+  can stack down while the events in a chapter run sideways. Picking it lays out only what is in that box again; Tidy, + Then and
+  new boxes inside it follow it (12-01, mondo: "stack events vertically, but events inside events i want horizontally").
 
 ### Flashbacks (2026-11-28)
 An event box can be a FLASHBACK (`fb: 1` on the group; Kind: Flashback in the inspector, or Flashback in "+ Group" on a flow
