@@ -71,6 +71,8 @@ def pre_rot(spec):   # turn the Meshy model into canonical: +Y = the part's "up"
     return M
 parts = {}; slots = []
 BLANCH = {e['part']: e['blanch'] for e in L['parts'] if 'blanch' in e}
+DROP = {e['part']: e['drop'] for e in L['parts'] if 'drop' in e}
+GAIN = {e['part']: e['gain'] for e in L['parts'] if 'gain' in e}
 def part_mesh(name):
     if name in parts: return parts[name]
     pj, pb = load(f'{pdir}/{name}{SUF}.glb')
@@ -93,6 +95,17 @@ def part_mesh(name):
                     V = V @ Rq.T; N = N @ Rq.T if N is not None else None
                 if 'scale' in n: V = V * np.array(n['scale'])
                 if 'translation' in n: V = V + np.array(n['translation'])
+    # a stray chip Meshy left beside a part (layout `drop`: islands under that share of its triangles) is dropped
+    key = np.round(V / 1e-4).astype(np.int64); _, wid = np.unique(key, axis=0, return_inverse=True); wid = wid.ravel()
+    par = np.arange(wid.max() + 1)
+    def fr(x):
+        while par[x] != x: par[x] = par[par[x]]; x = par[x]
+        return x
+    for t in wid[I]:
+        a0 = fr(t[0]); par[fr(t[1])] = a0; par[fr(t[2])] = a0
+    rt = np.array([fr(x) for x in wid[I[:, 0]]]); u, cnt = np.unique(rt, return_counts=True)
+    keepI = np.isin(rt, u[cnt >= DROP.get(name, 0) * len(I)])
+    if not keepI.all(): print(f'  {name}: dropped {int((~keepI).sum())} tris of stray chips'); I = I[keepI]
     mat = pj['materials'][p.get('material', 0)]
     def img(texinfo):
         if not texinfo: return None
@@ -101,7 +114,7 @@ def part_mesh(name):
     pbr = mat.get('pbrMetallicRoughness', {})
     T = {'base': img(pbr.get('baseColorTexture')), 'mr': img(pbr.get('metallicRoughnessTexture')),
          'normal': img(mat.get('normalTexture')), 'emis': img(mat.get('emissiveTexture'))}
-    T['blanch'] = BLANCH.get(name, 1.2); slot = len(slots); slots.append(T)
+    T['blanch'] = BLANCH.get(name, 1.2); T['gain'] = GAIN.get(name, 1.0); slot = len(slots); slots.append(T)
     parts[name] = (V, N, UV, I, slot); return parts[name]
 POS=[]; NOR=[]; TUV=[]; IDX=[]; JNT=[]; base = 0
 per_row = None
@@ -127,6 +140,8 @@ def place(e, mirror):
         else: S = np.array(e['size'], float)
     Rw = np.stack([x, y, z], 1)
     Vw = C + ((V0 - mc) / ms * S) @ Rw.T
+    if 'ends_x' in e:   # a rib: both its ends (front and back) pulled in to this x, onto the breastbone and the spine
+        f, bk = Vw[np.argmax(Vw[:, 2])], Vw[np.argmin(Vw[:, 2])]; Vw = Vw + [e['ends_x'] - (f[0] + bk[0]) / 2, 0, 0]
     Nw = None
     if N0 is not None:
         Nw = (N0 / np.where(S == 0, 1, S) * ms) @ Rw.T; Nw /= np.linalg.norm(Nw, axis=1, keepdims=True) + 1e-12
@@ -151,6 +166,8 @@ for i, s in enumerate(slots):
     ox, oy = (i % per_row) * TILE, (i // per_row) * TILE
     for k in FILL:
         im = s[k] if s[k] is not None else Image.new('RGB', (8,8), FILL[k])
+        if k == 'base' and s.get('gain', 1.0) != 1.0:   # a part whose colour came out darker than the rest of the body
+            im = Image.fromarray(np.clip(np.asarray(im).astype(np.float32) * s['gain'], 0, 255).astype(np.uint8))
         if k == 'base' and L.get('deblanch'):
             # the sides Meshy's front picture did not reach come out pale grey: darken those to the tile's own stone
             a = np.asarray(im).astype(np.float32); lum = a.mean(2); sat = (a.max(2) - a.min(2)) / np.maximum(a.max(2), 1)

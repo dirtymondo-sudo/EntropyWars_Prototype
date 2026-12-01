@@ -3998,7 +3998,7 @@ const RACE_MODELS_3D = {
          2026-12-01 THE SEPARATE PARTS (mondo: "make individual parts ... you made it one meshy model and split it up yourself"):
          every bone is now its OWN whole Meshy model (skull, jaw, neck, spine, breastbone, 10 ribs a side, collarbones, pelvis,
          arm, forearm, hand, thigh, shin, foot bones), set on the same rig, each skinned 100 % to one bone: nothing is cut. */
-      model: 'https://cdn.entropywars.net/Assets/characters/races/skeleton/male/skeleton_bone_parts.glb',
+      model: 'https://cdn.entropywars.net/Assets/characters/races/skeleton/male/skeleton_bone_parts_2.glb',
       breakable: 'skeleton',
       heightRatio: 1.0,
       basicAttackKind: 'claw',
