@@ -338,6 +338,9 @@ entirely better". app.js "FREE BOXES" + "THE THEN LINES".
 - **Tidy ↓ / Tidy →** (the bar; was Down / Across) lays the whole board out again in LANES: chains that do not touch stand side by
   side (↓) or one under the other (→), each from the top; a tie between events in different boxes orders those boxes too.
   Ctrl+Z puts every box back.
+- **Inside ↓ / Inside →** (an event's panel, under Order; `kdir: 'across'`): which way the events INSIDE that box run, so chapters
+  can stack down while the events in a chapter run sideways. Picking it lays out only what is in that box again; Tidy, + Then and
+  new boxes inside it follow it (12-01, mondo: "stack events vertically, but events inside events i want horizontally").
 
 ### Flashbacks (2026-11-28)
 An event box can be a FLASHBACK (`fb: 1` on the group; Kind: Flashback in the inspector, or Flashback in "+ Group" on a flow
