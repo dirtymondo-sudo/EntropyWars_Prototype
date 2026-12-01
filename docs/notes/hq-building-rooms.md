@@ -1941,7 +1941,7 @@ BY `docs/plans/door-hq-2/hwing.js` (edit the tool, `--write`), inside the H-WING
   Every join is an impossible door (HQ_STAGE_RULES.impossible, 4 rows): see-through, except the tall doorway into the Last Hall (a DARK
   doorway: you walk into the dark and the ceiling is gone). No load card anywhere on the way.
 - **THE THRESHOLD** (`hwing_threshold`, hqAstralShell 168 x 168, look `HQ_ROOM_LOOKS.threshold`, bloom 0): THE FLOOR = a float plateau
-  35 x 35 at y 7 (10 x 10 fight squares, centred on the room, so the grid is the floor), `floor_seams` (gold strips on every square's edge),
+  42 x 42 at y 7 (12 x 12 fight squares, mondo 12-01; was 10 x 10, centred on the room, so the grid is the floor), `floor_seams` (gold strips on every square's edge),
   THE LANDING you arrive on (7 x 7 at y 14, z -38.5, the door `hall` at its north edge) and a 7 m flight down to the floor's north edge.
   Off the grid: `threshold_dais` (a round stone dais 2.5 m under the floor, r 27, a rock cone under it), twelve `jt_bronze_gate` on it at
   r 25.2 (compass 15 + 30k: none in the flight's way), candles at their feet (six lit), fourteen `jt_float_landing` with a `lone_door` each
