@@ -122,7 +122,7 @@ function sanitizeBoard(b) {
         m.id = raceId(m.race, m.g); if (m.id !== String(n.id)) remap[String(n.id)] = m.id; if (o.nodes[m.id] && m.id !== String(n.id)) return;
       }
       else if (n.kind === 'cast') { m.cast = n.cast; m.id = 's:' + n.cast; if (m.id !== String(n.id)) remap[String(n.id)] = m.id; }
-      else { m.kind = 'custom'; m.name = String(n.name || n.race || 'Unnamed').slice(0, 60); m.sub = String(n.sub || '').slice(0, 60); m.faction = FNAME[n.faction] ? n.faction : ''; m.shape = /^(character|org|boss|place|group)$/.test(n.shape) ? n.shape : 'character'; if (m.shape === 'group') { m.col = clamp(Math.round(num(n.col, 0)), 0, GCOL.length - 1); m.gk = n.gk === 'faction' || n.gk === 'event' ? n.gk : 'place'; if (n.parent) m.parent = String(n.parent); if (/^#[0-9a-f]{6}$/i.test(n.hex || '')) m.hex = n.hex; if (n.src) m.src = String(n.src).slice(0, 100); if (n.fold) m.fold = 1; if (n.side) m.side = 1; if (n.fb && m.gk === 'event') m.fb = 1; if (m.gk === 'event' && n.fx !== null && n.fy !== null && Number.isFinite(+n.fx) && Number.isFinite(+n.fy)) { m.fx = Math.round(+n.fx); m.fy = Math.round(+n.fy); } } if (RACE[n.race] && n.kind !== 'race') m.race = n.race; }
+      else { m.kind = 'custom'; m.name = String(n.name || n.race || 'Unnamed').slice(0, 60); m.sub = String(n.sub || '').slice(0, 60); m.faction = FNAME[n.faction] ? n.faction : ''; m.shape = /^(character|org|boss|place|group)$/.test(n.shape) ? n.shape : 'character'; if (m.shape === 'group') { m.col = clamp(Math.round(num(n.col, 0)), 0, GCOL.length - 1); m.gk = n.gk === 'faction' || n.gk === 'event' ? n.gk : 'place'; if (n.parent) m.parent = String(n.parent); if (/^#[0-9a-f]{6}$/i.test(n.hex || '')) m.hex = n.hex; if (n.src) m.src = String(n.src).slice(0, 100); if (n.fold) m.fold = 1; if (n.side) m.side = 1; if (n.fb && m.gk === 'event') m.fb = 1; if (n.kdir === 'across' && m.gk === 'event') m.kdir = 'across'; if (m.gk === 'event' && n.fx !== null && n.fy !== null && Number.isFinite(+n.fx) && Number.isFinite(+n.fy)) { m.fx = Math.round(+n.fx); m.fy = Math.round(+n.fy); } } if (RACE[n.race] && n.kind !== 'race') m.race = n.race; }
       if ((m.kind === 'race' || m.kind === 'cast') && n.nick && String(n.nick).trim()) m.nick = String(n.nick).trim().slice(0, 60);
     }
     o.nodes[m.id] = m;
@@ -631,7 +631,7 @@ function renderInspector() {
     h += '<div><h4>Members (' + mem.length + ')</h4>' + (mem.length ? '<ul class="rel gmem">' + mem.map(l => '<li data-node="' + esc(l.a) + '"' + (l.secret ? ' class="sec"' : '') + '><span>' + esc(nm(l.a)) + '</span>' + (isEv(n) ? '' : '<button class="gsec' + (l.secret ? ' on' : '') + '" data-gsecret="' + esc(l.id) + '">secret</button>') + '<button class="x" data-unlink="' + esc(l.id) + '" aria-label="Take out of the group">×</button></li>').join('') + '</ul>' : '<p class="muted">None yet.</p>') + '</div>';
     h += '<label class="field"><span>Add a unit</span><input class="inp" id="pickUnit" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" placeholder="Type a name: Librarian, Pope\u2026"></label>' + (unitPicks(n.id), '') + '<div class="pickl" role="listbox" hidden></div>';
     if (isEv(n)) { const ord = Object.values(B.links).filter(l => l.type === 'next' && (l.a === n.id || l.b === n.id));
-      h += '<div><h4>Order</h4>' + (ord.length ? '<ul class="rel gmem">' + ord.map(l => { const at = actorTarget(l), o = at[0] === n.id ? at[1] : at[0]; return '<li data-node="' + esc(o) + '"><span>' + (at[0] === n.id ? 'Then ' : 'After ') + '<b>' + esc(nm(o)) + '</b></span><button class="x" data-unlink="' + esc(l.id) + '" aria-label="Remove">×</button></li>'; }).join('') + '</ul>' : '') + '<div class="prow"><button class="btn sm" data-act="fNext" title="A new event this one causes, under it">+ Then</button><button class="btn sm" data-act="fWith" title="A new event at the same time, beside it, caused by the same events">+ Meanwhile</button><button class="btn sm" data-act="fInside" title="A new event inside this box">+ Inside</button><button class="btn sm" data-act="fFold">' + (n.fold ? 'Open' : 'Fold') + '</button>' + (/^plan:/.test(n.src || '') ? '<button class="btn sm" data-act="fPlan">Open in the planner</button>' : '') + '</div></div>'; }
+      h += '<div><h4>Order</h4>' + (ord.length ? '<ul class="rel gmem">' + ord.map(l => { const at = actorTarget(l), o = at[0] === n.id ? at[1] : at[0]; return '<li data-node="' + esc(o) + '"><span>' + (at[0] === n.id ? 'Then ' : 'After ') + '<b>' + esc(nm(o)) + '</b></span><button class="x" data-unlink="' + esc(l.id) + '" aria-label="Remove">×</button></li>'; }).join('') + '</ul>' : '') + '<div class="prow"><button class="btn sm" data-act="fNext" title="A new event this one causes, under it">+ Then</button><button class="btn sm" data-act="fWith" title="A new event at the same time, beside it, caused by the same events">+ Meanwhile</button><button class="btn sm" data-act="fInside" title="A new event inside this box">+ Inside</button><button class="btn sm" data-act="fFold">' + (n.fold ? 'Open' : 'Fold') + '</button><span class="seg sm" title="Which way the events inside this box run"><button data-kd="down" class="' + (n.kdir === 'across' ? '' : 'on') + '">Inside ↓</button><button data-kd="across" class="' + (n.kdir === 'across' ? 'on' : '') + '">Inside →</button></span>' + (/^plan:/.test(n.src || '') ? '<button class="btn sm" data-act="fPlan">Open in the planner</button>' : '') + '</div></div>'; }
     if (ties.filter(it => it.l.type !== 'next').length) h += '<div><h4>Ties</h4><ul class="rel">' + relList(ties.filter(it => it.l.type !== 'next')) + '</ul></div>';
     if (!isEv(n)) { const es = eventsOf(n.id); h += '<div><h4>Timeline' + (es.length ? ' (' + es.length + ')' : '') + '</h4>' + (es.length ? '<ul class="rel">' + es.map(ev => '<li data-ev="' + esc(ev.id) + '"><i style="--c:' + GCOL[ev.col || 0] + '"></i><span>' + (ev.when ? '<b>' + esc(ev.when) + '</b> ' : '') + esc(ev.title || 'Untitled') + '</span></li>').join('') + '</ul>' : '') + '<button class="btn sm" data-act="evNew">+ Event with ' + esc(isGrp(n) ? n.name : info(n).name) + '</button></div>'; }
     h += '<label class="field"><h4 style="margin:0">' + (isEv(n) ? 'Summary' : 'Notes') + '</h4><textarea class="inp" id="insNote">' + esc(n.note || '') + '</textarea></label>';
@@ -1390,6 +1390,7 @@ function panelClick(e) {
   if (b.dataset.ev) { selectEvent(b.dataset.ev); return; }
   if (b.dataset.node) { select({ kind: 'node', id: b.dataset.node }); if ((!VIEW || VIEW.pos[b.dataset.node]) && !offK(B.nodes[b.dataset.node])) centreOn(b.dataset.node); return; }
   if (b.dataset.notecol) { B.nodes[sel.id].color = b.dataset.notecol; return commit(); }
+  if (b.dataset.kd) { if (sel && isEv(B.nodes[sel.id])) flowKdir(sel.id, b.dataset.kd); return; }
   act(b.dataset.act);
 }
 $('inspector').addEventListener('click', panelClick);
@@ -3482,7 +3483,7 @@ function flowAuto(dirAll) {
     if (M[id]) return M[id]; const n = N[id], its = items[id] || [];
     M[id] = { w: FC.minW, h: FC.head + 40, P: [], U: [] };
     if (n.fold) { const d = deep(id); return (M[id] = { w: Math.max(FC.minW, Math.min(420, Math.round(String(n.name).length * 9 + 60))), h: FC.head + 30, P: [], U: [], fold: d }); }
-    const gl = its.filter(l => isGrp(N[l.a])), ul = its.filter(l => !isGrp(N[l.a])), ks = kids[id] || [], sub = ks.length ? setLayout(ks, dirAll || 'down') : null;
+    const gl = its.filter(l => isGrp(N[l.a])), ul = its.filter(l => !isGrp(N[l.a])), ks = kids[id] || [], sub = ks.length ? setLayout(ks, n.kdir || dirAll || 'down') : null;
     const cols = ul.length ? Math.max(Math.min(ul.length, Math.ceil(Math.sqrt(ul.length * 1.8))), Math.min(ul.length, Math.floor((sub ? sub.w : 0) / FC.cw))) : 0;
     const iw = Math.max(FC.minW - FC.pad * 2, Math.min(420, Math.round(String(n.name).length * 9 + 4)), sub ? sub.w : 0, cols * FC.cw), P = [], U = [];
     const nt = (n.note || '').trim(), cpl = Math.max(20, Math.floor(iw / 5.9)), nl = nt ? Math.min(5, nt.split('\n').reduce((t, q) => t + Math.max(1, Math.ceil(q.length / cpl)), 0)) : 0;
@@ -3525,9 +3526,9 @@ function flowAuto(dirAll) {
    Tidy (Down / Across on the bar) lays the whole board out again in lanes: parallel chains side by side. THEN lines run from the
    exact box to the exact box, at any depth, from the side that faces the other box, and follow a box while it is dragged. */
 const FREE_KEYS = ['fx', 'fy'];
-function flowFreeze(dirAll) {
+function flowFreeze(dirAll, only) {
   /* the picture as it is drawn (folded boxes shut), and once more with every box open for what is inside the folded ones */
-  const N = B.nodes, folds = Object.values(N).filter(n => isEv(n) && n.fold), put = (A, id) => { const r = A.R[id], n = N[id], p = A.par[id], P = p && A.R[p];
+  const N = B.nodes, folds = Object.values(N).filter(n => isEv(n) && n.fold), put = (A, id) => { if (only && !only.has(id)) return; const r = A.R[id], n = N[id], p = A.par[id], P = p && A.R[p];
     if (P) { n.fx = Math.round(r.x - P.x - FC.pad); n.fy = Math.round(r.y - P.y - (A.M[p].so ? A.M[p].so.y : FC.head)); } else { n.fx = Math.round(r.x); n.fy = Math.round(r.y); } };
   const A1 = flowAuto(dirAll), seen = new Set(Object.keys(A1.R)); seen.forEach(id => put(A1, id));
   if (folds.length) { folds.forEach(n => { delete n.fold; }); const A2 = flowAuto(dirAll); folds.forEach(n => { n.fold = 1; }); Object.keys(A2.R).forEach(id => { if (!seen.has(id)) put(A2, id); }); }
@@ -3543,16 +3544,16 @@ function flowCalc() {
   const nx = L.filter(l => l.type === 'next' && isEv(N[l.a]) && isEv(N[l.b])), M = {}, dirTop = B.flowDir === 'across' ? 'across' : 'down';
   const top = evs.filter(e => !par[e.id]).map(e => e.id);
   /* a box with no place yet (new from the planner, or made before it had one): beside what leads to it, else after the rest */
-  function settle(ids, isTop) {
+  function settle(ids, isTop, acr) {
     const S0 = new Set(ids), up = id => { let k = id, s = 0; while (k && !S0.has(k) && s++ < 40) k = par[k]; return S0.has(k) ? k : null; };
     const okP = id => Number.isFinite(N[id].fx) && Number.isFinite(N[id].fy), done = ids.filter(okP), hit = (x, y, w, h, not) => done.find(k => k !== not && x < N[k].fx + M[k].w + 8 && x + w + 8 > N[k].fx && y < N[k].fy + M[k].h + 8 && y + h + 8 > N[k].fy);
     ids.filter(id => !okP(id)).forEach(id => {
       const m = M[id], pre = nx.map(l => actorTarget(l)).filter(at => up(at[1]) === id && up(at[0]) && up(at[0]) !== id && okP(up(at[0]))).map(at => up(at[0]));
       let x, y; const a = pre[0];
-      if (a) { if (dirTop === 'across' && isTop) { x = N[a].fx + M[a].w + FC.gy; y = N[a].fy; } else { x = N[a].fx; y = N[a].fy + M[a].h + FC.gy; } }
-      else if (done.length) { if (dirTop === 'across' && isTop) { x = Math.max(...done.map(k => N[k].fx + M[k].w)) + FC.gy; y = Math.min(...done.map(k => N[k].fy)); } else { x = Math.min(...done.map(k => N[k].fx)); y = Math.max(...done.map(k => N[k].fy + M[k].h)) + FC.gy; } }
+      if (a) { if (acr) { x = N[a].fx + M[a].w + FC.gy; y = N[a].fy; } else { x = N[a].fx; y = N[a].fy + M[a].h + FC.gy; } }
+      else if (done.length) { if (acr) { x = Math.max(...done.map(k => N[k].fx + M[k].w)) + FC.gy; y = Math.min(...done.map(k => N[k].fy)); } else { x = Math.min(...done.map(k => N[k].fx)); y = Math.max(...done.map(k => N[k].fy + M[k].h)) + FC.gy; } }
       else { x = 0; y = 0; }
-      for (let s = 0, o; s < 200 && (o = hit(x, y, m.w, m.h)); s++) { if (dirTop === 'across' && isTop) y = N[o].fy + M[o].h + FC.gx; else x = N[o].fx + M[o].w + FC.gx; }
+      for (let s = 0, o; s < 200 && (o = hit(x, y, m.w, m.h)); s++) { if (acr) y = N[o].fy + M[o].h + FC.gx; else x = N[o].fx + M[o].w + FC.gx; }
       N[id].fx = Math.round(x); N[id].fy = Math.round(y); done.push(id); });
     /* grown boxes push the ones they now cover down (only down: what he placed keeps its side-to-side spot) */
     const so = ids.slice().sort((p, q) => N[p].fy - N[q].fy || N[p].fx - N[q].fx), st = [];
@@ -3563,7 +3564,7 @@ function flowCalc() {
     if (M[id]) return M[id]; const n = N[id], its = items[id] || [];
     M[id] = { w: FC.minW, h: FC.head + 40, P: [], U: [] };
     if (n.fold) { const d = deep(id); return (M[id] = { w: Math.max(FC.minW, Math.min(420, Math.round(String(n.name).length * 9 + 60))), h: FC.head + 30, P: [], U: [], fold: d, ct: FC.head }); }
-    const ks = kids[id] || []; ks.forEach(measure); settle(ks, false);
+    const ks = kids[id] || []; ks.forEach(measure); settle(ks, false, n.kdir === 'across');
     let kw = 0, kh = 0; ks.forEach(k => { kw = Math.max(kw, N[k].fx + M[k].w); kh = Math.max(kh, N[k].fy + M[k].h); });
     const gl = its.filter(l => isGrp(N[l.a])), ul = its.filter(l => !isGrp(N[l.a]));
     const cols = ul.length ? Math.max(Math.min(ul.length, Math.ceil(Math.sqrt(ul.length * 1.8))), Math.min(ul.length, Math.floor(kw / FC.cw))) : 0;
@@ -3578,7 +3579,7 @@ function flowCalc() {
     return (M[id] = { w: iw + FC.pad * 2, h: y + FC.pad, P, U, ks, ct, nl });
   }
   function deep(id) { const u = new Set(), q = [id]; let e = -1; while (q.length) { const k = q.shift(); e++; (items[k] || []).forEach(l => { if (!isGrp(N[l.a])) u.add(l.a); }); (kids[k] || []).forEach(c => q.push(c)); } return { u: u.size, e }; }
-  top.forEach(measure); settle(top, true);
+  top.forEach(measure); settle(top, true, dirTop === 'across');
   const R = {}, chips = [];
   function place(id, x, y, depth, anc) { const m = M[id], a2 = anc.concat(id); R[id] = { x, y, w: m.w, h: m.h, depth, anc, ct: m.ct };
     m.P.forEach(p => chips.push({ g: 1, l: p.l, id: p.l.a, ev: id, x: x + p.x, y: y + p.y, w: p.w, anc: a2 }));
@@ -3596,6 +3597,13 @@ function flowCalc() {
     ids.slice().sort((a, b) => lay[a] - lay[b] || (N[a].fy - N[b].fy) || (N[a].fx - N[b].fx)).forEach(id => { order.push(id); walk(kids[id] || []); }); })(top);
   FLW = { board: B.id, R, chips, inside, par, dirTop, items, kids, order, after, M, drag: null };
   return FLW;
+}
+/* INSIDE ↓ / → (12-01, mondo: "stack events vertically, but events inside events i want horizontally"): a box's own way for what
+   is in it (`kdir: 'across'`). Picking it lays out again only what is inside that box; Tidy and new events follow it. */
+function flowKdir(id, kd) {
+  const n = B.nodes[id]; if (!n) return; if (kd === 'across') n.kdir = 'across'; else delete n.kdir;
+  if (flowOn()) { flowCalc(); const d = new Set(), q = [id]; while (q.length) (FLW.kids[q.shift()] || []).forEach(k => { if (!d.has(k)) { d.add(k); q.push(k); } }); if (d.size) flowFreeze(null, d); }
+  commit();
 }
 /* TIDY: lay the whole board out again (Down = time runs down, chains that run side by side stand in columns; Across = time runs
    right, chains in rows). Undo (Ctrl+Z) brings his own places back. */
@@ -3761,7 +3769,7 @@ function flowPut(id, T) { if (!id || !B.nodes[T]) return; const fresh0 = !B.node
 function flowNew(after, inside, mode, at) {
   if (flowOn()) flowCalc(); const id = uid('c'), A = after && B.nodes[after], par = A && FLW ? (FLW.par[after] || null) : inside || null, Pn = par && B.nodes[par];
   B.nodes[id] = { id, kind: 'custom', name: 'New event', sub: '', shape: 'group', col: A ? (A.col || 0) : Pn ? ((Pn.col || 0) + 1) % GCOL.length : Object.values(B.nodes).filter(isGrp).length % GCOL.length, gk: 'event', faction: '', x: 0, y: 0, note: '' };
-  const n = B.nodes[id], w = FC.minW, h = FC.head + 74, across = B.flowDir === 'across' && !par; let q;
+  const n = B.nodes[id], w = FC.minW, h = FC.head + 74, across = par ? !!(Pn && Pn.kdir === 'across') : B.flowDir === 'across'; let q;
   if (FLW && at) { const T = flowHit(at); if (T) { joinGroup(id, T); const P = FLW.R[T]; delete B.nodes[T].fold; q = { x: Math.max(0, at.x - P.x - FC.pad - 20), y: Math.max(0, at.y - P.y - (P.ct || FC.head) - 14) }; } else q = { x: Math.round(at.x - 20), y: Math.round(at.y - 14) }; }
   else if (FLW && A && Number.isFinite(A.fx) && FLW.M[after]) { const m = FLW.M[after];
     if (mode === 'with') q = flowFreeSpot(par, across ? A.fx : A.fx + m.w + FC.gx, across ? A.fy + m.h + FC.gx : A.fy, w, h, across);
