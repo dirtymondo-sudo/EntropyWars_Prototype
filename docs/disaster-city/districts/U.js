@@ -13,6 +13,7 @@
    ivy; the Lecture hall's carillon tower is the tallest thing here; the research annex is THE TOMB. */
 'use strict';
 const T = 1.75, C = 3.5;
+const HOSP_UP = 4, HOSP_SH = 4.2;   // THE HOSPITAL (2026-12-01): the clinic's four ward storeys, 4.2 m each (bake-hospital.js builds their insides)
 /* ── the looks: [sheet, tint, the sheet's size in metres (none = one square)] — only sheets that stay themselves: an `urban:` sheet or a calm sheet by its own
    name (an `hq:` sheet drew BLACK on an arch part in the game) (a battle sheet's key is swapped for a dark calm sheet in the game: slate on it went black) ── */
 /* NEW HAVEN (mondo 11-15, the real-cities plan he approved: University = the old gothic college): the old campus is weathered SANDSTONE (the
@@ -292,7 +293,22 @@ module.exports.build = function (api) {
     B.clinic = (w, d, row) => {   // the clinic: white tile, a glass-block round corner, a canopy on thin posts, the cross on a pylon. WALK-IN
         const D = doorAt(w, 1.5); Object.assign(row, { hollow: true, door: D.door, leaf: 'leaf_lobby_glass_double', storeys: 1 });
         front(w, 3.5, d, TILEW, D); shell(w, 3.5, d, TILEW); box(0, 0, 0, w + 0.1, 0.9, d + 0.1, MINT, { faces: 'blr', top: false }); box(0, 3.5, 0, w + 0.8, 0.3, d + 0.8, MINT, { under: true });
-        box(0, 3.8, 0, w - 3, 1.5, d - 3, GL, { top: false }); box(0, 5.3, 0, w - 2, 0.3, d - 2, ALU, { under: true });
+        /* THE HOSPITAL (2026-12-01, mondo's OK on the plan: "grow up, same footprint"): four ward storeys over the clinic, on its own footprint
+           (nothing moves on the map). Their insides are their own room, `site_prebuilt_newhaven_hospital` (bake-hospital.js), reached by the
+           lift on the clinic's back wall. Floor 4, the Night Ward, keeps its windows dark. */
+        const UPS = HOSP_UP, SH = HOSP_SH, y0 = 3.8, top = y0 + UPS * SH, uw = w - 1, ud = d - 1;
+        box(0, y0, 0, uw, UPS * SH, ud, TILEW, { top: false });
+        for (let s = 0; s < UPS; s++) { const yb = y0 + s * SH, dark = s === UPS - 1, G2 = dark ? ['urban:GlassWindowSquare1a', 0x3a3e58] : GL;
+            box(0, yb, 0, uw + 0.24, 0.3, ud + 0.24, MINT, { under: true });   // the string course a floor, mint like the clinic's band
+            win('f', 0, yb + 1.0, Math.floor((uw - 1.5) / T) * T, 2.1, ud / 2, G2); win('b', 0, yb + 1.0, Math.floor((uw - 1.5) / T) * T, 2.1, ud / 2, G2);
+            win('l', 0, yb + 1.0, Math.floor((ud - 1.5) / T) * T, 2.1, uw / 2, G2); win('r', 0, yb + 1.0, Math.floor((ud - 1.5) / T) * T, 2.1, uw / 2, G2); }
+        box(0, top, 0, uw + 0.5, 0.35, ud + 0.5, MINT, { under: true }); parapet(uw, ud, top + 0.35, TILEW, 0.8);
+        box(0, top + 0.35, -ud / 4, 3.2, 2.2, 2.6, ALU); box(2.4, top + 0.35, ud / 4, 1.6, 1.2, 1.6, ALU);   // the lift's machine room, a plant box
+        /* the name on the roof's front edge, both ways round: a white board on two posts */
+        [-1, 1].forEach(sd => box(sd * 3.2, top + 1.15, ud / 2 - 0.4, 0.18, 1.0, 0.18, IRON));
+        box(0, top + 2.1, ud / 2 - 0.4, 8.4, 1.5, 0.22, TILEW);
+        P.push({ s: 'quad', p: [0, r3(top + 2.2), r3(ud / 2 - 0.27)], size: [8.0, 1.3], uv: 'fit', kind: 'wall', key: 'txt:NEW HAVEN HOSPITAL|#2a9a64|#ffffff|6.2' });
+        P.push({ s: 'quad', p: [0, r3(top + 2.2), r3(ud / 2 - 0.53)], size: [8.0, 1.3], ry: 180, uv: 'fit', kind: 'wall', key: 'txt:NEW HAVEN HOSPITAL|#2a9a64|#ffffff|6.2' });
         cyl(-w / 2 + 0.2, 0, d / 2 - 0.2, 2.2, 3.5, GLK, 16, null, { cap: false }); block(-w / 2 + 0.6, d / 2 + 1.0, 3.6, 2.2, 3.5);
         win('l', -1.5, 1.3, Math.floor((d - 5) / T) * T, T, w / 2, GL); win('r', 0, 1.3, d - C, T, w / 2, GL); win('b', 0, 1.3, w - T, T, d / 2, GL);
         box(D.lx, 2.8, d / 2 + 1.8, 5, 0.25, 3.6, TILEW, { under: true }); [-1, 1].forEach(s => cyl(D.lx + s * 2.2, 0, d / 2 + 3.3, 0.1, 2.8, ALU, 8));
@@ -332,10 +348,10 @@ module.exports.build = function (api) {
     const MASON = /TileSubway|calm_marble|calm_castle|calm_sandstone/, WALLK = /TileSubway|calm_marble|calm_castle|calm_sandstone|Plaster|calm_tiles$|ConcreteStriped|calm_planks/;
     const TRIM = ['calm_marble', 0xfffaf0], TRIMD = ['calm_marble', 0xc4bcb0], PIPE = ['calm_gunmetal', 0xc0c8d8], IRON = ['calm_gunmetal', 0x9098a8];
     const SIGNS = { bookshop: 0x3c8a5c, store: 0xe8443c, cafe: 0xf0a830, workshop: 0x3c7cd8, clinic: 0x3ab878, newsstand: 0xe8c040, foodstand: 0xe85a30, museum: 0x4a6cd0, library: 0x1d3a6e };
-    const FLAT = { clinic: 5.6, store: 3.9 };
+    const FLAT = { clinic: 3.8 + HOSP_UP * HOSP_SH + 0.35, store: 3.9 };
     const LABEL = { library: ['LIBRARY', '#f4ecd8', '#1d3a6e'], lecture: ['LECTURE HALL', '#f4ecd8', '#1d3a6e'], dorm: ['DORMITORY', '#f4ecd8', '#1d3a6e'], cafe: ['CAFE', '#3a2a10', '#f0b040'], bookshop: ['BOOKS', '#f4ecd8', '#2c6a4a'],
         workshop: ['BIKE REPAIR', '#ffffff', '#2c5cb0'], observatory: ['OBSERVATORY', '#e8f4ee', '#24584a'], lab: ['RESEARCH LAB', '#ffffff', '#2a3a4a'], annex: ['LAB ANNEX', '#ffffff', '#2a3a4a'], psych: ['PSYCHOLOGY', '#ffffff', '#2a6a68'],
-        museum: ['SCIENCE MUSEUM', '#ffffff', '#3a5cc0'], clinic: ['CLINIC', '#ffffff', '#2a9a64'], store: ['CORNER STORE', '#ffffff', '#c83a32'], newsstand: ['NEWS', '#2a2410', '#e8c040'], foodstand: ['HOT FOOD', '#ffffff', '#d84a28'],
+        museum: ['SCIENCE MUSEUM', '#ffffff', '#3a5cc0'], clinic: ['HOSPITAL', '#ffffff', '#2a9a64'], store: ['CORNER STORE', '#ffffff', '#c83a32'], newsstand: ['NEWS', '#2a2410', '#e8c040'], foodstand: ['HOT FOOD', '#ffffff', '#d84a28'],
         /* (the Tomb carries no name board: a secret society's hall says nothing; its old AUTHORISED STAFF ONLY board went with the black slab) */ gatehouse: ['SECURITY', '#ffffff', '#202428'] };
     const SCI = { lab: 1, annex: 1, court: 1, observatory: 1, psych: 1 };
     const OLD = { dorm: 1, lecture: 1, library: 1, cafe: 1, gate: 1, faculty: 1, bookshop: 1, observatory: 1, secret: 1 };   // NEW HAVEN: the old-college buildings (ivy, urns, notice boards)
@@ -434,7 +450,7 @@ module.exports.build = function (api) {
         lab: { floorIn: 'calm_tiles', keyIn: 'urban:PlasterWallPainted1a', g: [['racks', 'racks', 'racks', 'mstack', 'fhood', 'tank', 'stable', 'tank'], ['', '', '', '', '', '', '', ''], ['', 'bench', 'bench', '', 'bench', 'bench', '', ''], ['lockers', '', '', '', '', '', 'desk', 'crates']], glass: [[5, 2, 5, 4], [5, 2, 6, 2], [7, 2, 8, 2]] },
         psych: { floorIn: 'calm_carpet', keyIn: 'urban:PlasterWallPainted1a', g: [['mstack', '', '', 'recep', '', 'couch', 'chaise'], ['egg', '', 'wait', '', '', '', 'arm1']], glass: [[2, 1, 2, 2]], part: [[5, 1, 5, 2]] },
         secret: { floorIn: 'calm_concrete', keyIn: 'urban:ConcreteStriped1a', g: [['racks', 'racks', 'racks', '', 'console', 'specs', 'tank', 'tank', 'tank'], ['', '', '', '', '', '', '', '', ''], ['crates', 'crates', '', 'desk', '', '', 'stable', '', 'lockers']], gate: [4, 1] },
-        clinic: { floorIn: 'calm_tiles_small', keyIn: 'urban:TileGeneric1a', g: [['lockers', '', 'cabinets'], ['bed', '', 'bed'], ['', '', ''], ['recep', 'recep', ''], ['wait', '', 'vend']], part: [[0, 2, 2, 2], [0, 4, 1, 4], [2, 4, 3, 4]] },
+        clinic: { floorIn: 'calm_tiles_small', keyIn: 'urban:TileGeneric1a', g: [['cabinets', '', 'vend'], ['bed', '', 'bed'], ['', '', ''], ['recep', '', 'bill'], ['wait', '', 'wait']], part: [[0, 2, 2, 2], [0, 4, 1, 4], [2, 4, 3, 4]] },   // THE HOSPITAL (12-01): the back row's middle square = the lift hall (the lift door on the back wall, data.js HOSPITAL block); the admissions desk + the billing window on the walk
         museum: { floorIn: 'urban:TileMarble1a', keyIn: 'urban:PlasterWallPainted1a', g: [['btele', 'case', 'case', 'orrery', 'case', 'case', 'meteor', 'fish', 'tele'], ['', '', '', '', '', '', '', '', ''], ['globe', '', 'ticket', '', '', 'mbench', 'dino', 'dino2', 'trophy']], planets: true },
         lodge: { floorIn: 'calm_planks', keyIn: 'urban:PlasterWallStucco1a', g: [['pdesk', ''], ['arm1', '']] },
         /* THE BEDROOMS (the residents' brief, mondo 11-14 02:21): a bed a resident, each on its own whole square, its head on the back wall */
@@ -485,6 +501,8 @@ module.exports.build = function (api) {
             egg: (x, z) => { prop('egg_chair', x, z, 45); prop('rug_round', x + 0.3, z + 0.3, 0); fill(x, z, 1.3); },
             couch: (x, z) => { prop('curved_couch', x, z - 0.5, BF); fill(x, z, 1.0); },
             bed: (x, z) => { prop('hospital_bed', x, z, 90); prop('round_cabinet', x - 1.1, z - 1.1, 0); fill(x, z, 1.0); },
+            bill: (x, z) => { box(x, 0, z - 0.6, 3.1, 1.05, 0.9, STEEL); box(x, 1.05, z - 0.6, 3.1, 0.06, 1.05, DARK, { under: true }); box(x, 1.11, z - 0.95, 3.1, 1.6, 0.06, ['urban:GlassWindowSquare1a', 0xcfe4ee], { kind: 'glass', win: 'keep' });
+                prop('office_chair', x, z - 1.5, 0); board(x, 2.8, z - 0.95, 2.4, 0.42, 0, 'BILLING · OUT OF NETWORK', '#ffffff', '#b8302a'); fill(x, z, 1.2); },   // THE HOSPITAL (12-01): the billing window
             vend: (x, z) => { prop('vending_machine', x - 0.6, z - 0.9, BF); prop('potted_plant', x + 1.0, z + 0.9, 0); fill(x, z, 1.9); },
             btele: (x, z) => { cyl(x, 0, z, 1.4, 0.35, ['calm_marble', 0xffffff], 12); prop('brass_telescope', x, z, 30, 0.35); fill(x, z, 1.6); },
             tele: (x, z) => { cyl(x, 0, z, 1.4, 0.35, ['calm_marble', 0xffffff], 12); prop('telescope', x, z, 330, 0.35); fill(x, z, 1.6); },
@@ -619,7 +637,7 @@ module.exports.build = function (api) {
                 for (let ri = 0; ri < nr; ri++) panelL(sx(1), sz(ri), 1.2, 1.2);
                 R.g.forEach((line, ri) => line.forEach((t, ci) => { const x = sx(ci), z = sz(ri);
                     if (t === 'bed') { const inn = ci === 0 ? 1 : -1; dress('iv_stand', x + inn * 1.1, z - 1.1, 0); dress('privacy_screen', x + inn * 1.45, z + 0.4, inn > 0 ? 270 : 90); } }));
-                dress('wheelchair', sx(2) + 0.95, sz(2) - 1.0, 250); dress('anatomy_skeleton', sx(1) + 1.2, sz(0) - 1.15, 180);
+                dress('wheelchair', sx(2) + 0.95, sz(2) - 1.0, 250); dress('anatomy_skeleton', sx(0) - 1.2, sz(2) + 1.1, 90);   // (the skeleton left the back row's middle: the lift hall, 12-01)
                 onWall('exit_sign', 'f', dX); onWall('wall_clock', 'l', sz(4)); onWall('notice_board', 'r', sz(2));
             },
             museum: () => {   // the night gallery: deep blue walls over marble, a dark ceiling, a lit skylight over the walk, spots on every case

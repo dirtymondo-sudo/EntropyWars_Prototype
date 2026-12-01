@@ -16435,6 +16435,30 @@ the height plan (`/mnt/project-files/north-hole/height_plan.png`, "looks good").
   `ug-agartha.js` step + door (38,0 N, level 118), a two-square passage into the Spire's chamber (end b, x 31.5; bake-agartha.js checks it).
 - Nobody guards it yet (no resident list for it on the board).
 
+## NEW HAVEN HOSPITAL (2026-12-01, the thread "Build the New Haven hospital and Night Ward"; mondo's OK on the plan, "grow up, same footprint")
+Plan + floor pictures: `/mnt/project-files/hospital-plan/` (PLAN.md). Built on the Superhero Tower's pattern (above, "THE SUPERHERO TOWER, THE FLOORS").
+- **THE OUTSIDE:** New Haven's clinic (`dc:P01-07-B1`, districts/U.js `B.clinic`) keeps its ground floor, door and footprint and grows four
+  ward storeys (`HOSP_UP` x `HOSP_SH` = 4 x 4.2 m, white tile, a mint string course a floor, the top floor's windows dark = the Night Ward), a
+  parapet, the lift's machine room, a NEW HAVEN HOSPITAL board on the roof's front edge. The door board reads HOSPITAL. No layout change.
+- **G, THE CLINIC (in the city):** U.js ROOMS.clinic: the back row's middle square is the LIFT HALL (cabinets left, vending right), the
+  triage beds, the admissions desk and THE BILLING WINDOW (`bill`: OUT OF NETWORK) on the walk, waiting chairs at the front. The lift door
+  `hospital_lift` is added at load by data.js `hospitalInstall` (block HOSPITAL-DOOR) from the clinic's own row (the Lodge's vault door's way),
+  so a city rebake never loses it.
+- **THE FLOORS:** ONE room, `site_prebuilt_newhaven_hospital`, written by `node bake-hospital.js` between HOSPITAL-BEGIN / END (`--dry-run`
+  = counts + the walk check, 26/26 stops). 8 x 8 squares (bigger than the outside, as the Hotel's floors are), 5.25 m apart. The lift core =
+  squares u 0..2, v 3..5 on every floor, its door on the east face; THE HALL u 2..8, v 3..5; rooms north and south.
+  1 EMERGENCY (six triage bays, resus, waiting, the billing window, supply, staff room) · 2 SURGERY (two theatres = `steel_table` + a lamp drawn
+  in code, the scrub room, recovery, the cosmetic wing on marble) · 3 WARDS (the pharmacy, Ward A, Ward B, the day room, the teaching room) ·
+  4 THE NIGHT WARD (Story planner `q_c5_nightward`: half the panels `_off`, dark walls, empty beds, THE EMPTY ROOM = one visitor chair facing
+  one window, the nurse's desk with the floor's one real light, THE SUPPLY CUPBOARD with THE DOOR on its back wall: a shut leaf, warm daylight
+  round its edges and across the floor). The door is a drawing only: closing it / Rhonda's misfiling is the quest system's, later.
+- **PEOPLE:** THE CROWD CAP stands ONE body of a race + gender a room, so: one DOCTOR (Medic M, Emergency's resus) and THE NIGHT NURSE (Medic F,
+  floor 4), both `friend` (never a fight). One Shadow Entity in the Night Ward's hall, `stay` (LEARNT: a wandering native on an upper floor's
+  slab reads the ground under it and drops to floor 1, where it started a fight at the lift). Roamers from the city's table walk floor 1.
+  The Medic has no place on mondo's Relationship Web yet; the Plastic Surgeon is not placed (both his call).
+- **LEARNT:** a 2 x 2 `ghost` is a capsule whose round ends reach t/2 (3.4 m) past it: the lift core is two 1 x 2 ghosts.
+- Checks: find-doorways (8 clear), find-softlocks (0), find-doors (0), find-step-doors (the same 7 as before, none the clinic).
+
 ## THE D.U.M.B., CLASSROOM 7 — the psychic students' classroom (2026-12-01, owner side, mondo's OK in thread "Add a psychic classroom to the D.U.M.B.")
 mondo 12-01: "maybe a classroom in the DUMB or a room set up to look like a normal classroom for psychic students"; then, with the Japanese
 School pack: "you can use some of the assets like the desks and stuff for the school and classroom, also put the tape recorder in the classroom".
