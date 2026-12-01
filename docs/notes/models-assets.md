@@ -2504,6 +2504,25 @@ no word on the golem's brow. Plan doc: claude.ai artifact "Skeleton and Golem: b
   build, upper. The Skeleton's acts show on the stage too. Probe: `RACE=golem TAG=a [SPELLS=…] node playtest_golem_stage.js`
   (shots/golem/).
 
+- THE SEPARATE PARTS (2026-12-01, mondo: "now the golem is all cut up and jagged. this is why when i originally asked you to make the
+  model, to make individual parts/rocks for him, but you ignored me and made it one meshy model and split it up yourself. redo the golem.
+  and if the skeleton is the same way then redo him too."). The 11-27 build above was wrong: he asked for separate rocks / bones and got
+  ONE fused Meshy model cut by weight (open, jagged edges on every piece). Both are rebuilt from WHOLE Meshy models, one a part:
+  - Golem `Assets/characters/races/golem/golem_stone_parts.glb`: 11 rock models (head, chest, belly, pelvis, shoulder, upper arm,
+    forearm, fist, thigh, shin, foot), pairs mirrored = 18 rocks. Textured from a crop of the old golem's own granite (Meshy refine
+    `texture_image_url`), the pale sides the front picture missed darkened to the stone's grey (bake-parts.py `deblanch`).
+  - Skeleton `Assets/characters/races/skeleton/male/skeleton_bone_parts.glb`: 15 bone models (skull, jaw, neck, upper spine,
+    breastbone, lower spine, pelvis, collarbone, rib, humerus, forearm, hand, femur, shin, foot) = 37 bones; TEN RIBS A SIDE, each a
+    whole rib model, all on the shoulder bone of their side (Haunt still opens the halves like doors). The jaw is its own model on
+    `headfront`: `_bkRigidGeo` now takes a jaw that comes skinned to the jaw bone as it is (no cut through the skull).
+  - HOW: `docs/models/parts/meshy_parts.py` (preview / refine / refimg / remesh, task ids in project files
+    `golem-skeleton-parts/meshy/tasks.json`) makes the parts; `python3 -I bake-parts.py <golem|skeleton> <old rig glb> <parts dir>
+    <out> --suffix .lo` sets each on the OLD model's rig (bones, bind, clips kept; layouts `docs/models/parts/layout_<race>.json`,
+    `make_skel_layout.py` writes the skeleton's), every vertex 100 % on one bone, one 2048 atlas (a tile a part). The cut at load
+    still runs but finds whole parts, so every act in `_BK_ACTS` / `_BK_SPELL_ACTS` (PR #2844's 19 golem acts, the skeleton's 10)
+    moves whole rocks / bones: probed on the builder stage (18 / 20 pieces) and in a VS CPU fight (pile death, jaw).
+  - Meshy cost: 1,285 credits (3,936 -> 2,651). The old models stay on R2 unused. Proof: project files `golem-skeleton-parts/`.
+
 ## THE SOFT WINGS (2026-11-27, bake-wings.py --soft; THE LOOSE WINGS EVERYWHERE)
 `python3 -I bake-wings.py --soft <in.glb> <out.glb> --parent Spine02 [--far 0.07 --band 0.06 --back 0.02 --low 0.3 --high 1.6 --side 0.03] [--debug <dir>]`.
 For wings that are one skin with the body (no loose piece). A wing = the skin behind the back, out to a side, further than `far` (of the

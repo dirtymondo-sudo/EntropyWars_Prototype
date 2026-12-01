@@ -24763,10 +24763,14 @@ const ThreeRenderer = (function () {
                 if (tb[t2] === headI) { y0 = Math.min(y0, cy / 3); y1 = Math.max(y1, cy / 3); z0 = Math.min(z0, cz / 3); z1 = Math.max(z1, cz / 3); }
             }
             var yCut = y0 + (y1 - y0) * 0.27, zCut = z0 + (z1 - z0) * 0.40, jy = -1e9, jz = 1e9, jn = 0;
+            /* THE SEPARATE PARTS (2026-12-01): a model made of whole parts brings its own lower jaw, skinned to the jaw bone:
+               take it as it is (no cut through the skull), the hinge at its top back */
+            for (var t3a = 0; t3a < nt; t3a++) if (tb[t3a] === jawI) { jn++; jy = Math.max(jy, cen[t3a * 3 + 1]); jz = Math.min(jz, cen[t3a * 3 + 2]); }
+            if (jn <= 20) { jn = 0; jy = -1e9; jz = 1e9;
             for (var t3 = 0; t3 < nt; t3++) {
                 if (tb[t3] !== headI || cen[t3 * 3 + 1] > yCut || cen[t3 * 3 + 2] < zCut) continue;
                 tb[t3] = jawI; jn++; jy = Math.max(jy, cen[t3 * 3 + 1]); jz = Math.min(jz, cen[t3 * 3 + 2]);
-            }
+            } }
             if (jn > 20) hinge = new THREE.Vector3(0, jy, jz);
             else for (var t4 = 0; t4 < nt; t4++) if (tb[t4] === jawI) tb[t4] = headI;
         }
