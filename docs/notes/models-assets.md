@@ -2989,3 +2989,19 @@ Meshy image-to-3d from mondo's picks (project files `hyperbolea-beasts/`: concep
 - The Beast Tamer: `Assets/characters/races/beasttamer/female/Meshy_AI_beast_tamer_Running.glb` on the shared library.
 - Pixel sprites (models-assets.md "THE PIXEL SPRITES FROM SPRITE AI"): front renders cut, `sprite_restyle` at 128, `<race>_px.png`.
 All six GLBs have their optimized copies (RULE #1f).
+
+## THE RESURRECTION STATUE (2026-12-01, thread "Add the Resurrection statue to the Pope's room")
+mondo (with a photo of the bronze behind the papal chair in the Vatican's audience hall): "can we use meshy to add this statue inside the
+vatican? it's jesus being pulled down by damned souls and he has a reptilian head sticking out of his head. Should make the pope's room feel
+like a boss fight (no boss fight planned yet, just want the look of one)".
+- MADE through the Meshy API: three nano-banana-pro concepts (realistic, bronze; the pick `res_3` = the figure in a torn shroud flung upward
+  out of a fan of shards, olive branches and damned souls who claw at his ankles and shroud, a reptile's head bursting out of his skull),
+  then image-to-3d `ai_model: latest`, standard topology, 80k target (meshy-t2.5 smart topology caps at 30k: too few for this tangle).
+  57 credits in all: three concepts 27 (9 each), the model 30 (balance 2,365 -> 2,308).
+- FILE `Assets/world/props/meshy/vatican/resurrection_statue.glb`: 17.02 x 10.00 x 2.17 m, 82,946 triangles, face +Z, base y 0, flat back;
+  KTX2 copy in Assets/opt (5.5 MB). Catalogue `vat_resurrection` (data.js, group `Meshy props · Vatican`).
+- THE BRONZE: the room draws a prop as a matte Lambert on its colour sheet (the file's PBR factors are ignored, `_hqPropMatPick`), so the
+  first pass read as pale stone. The row's `statue: 0x6a4626` (THE STATUES' cast, three-renderer.js `_hqStatuePick`: the patina sheet under a
+  dark bronze, a little shine) is what makes it bronze; 0xa8743a read as gold plastic.
+- WHERE: the Basilica's apse (`docs/areas/afterlife/districts/B.js` dress), see areas-complexes.md "THE AFTERLIFE, THE BASILICA".
+  Originals, concepts, prep.js: project files `resurrection-statue/`.

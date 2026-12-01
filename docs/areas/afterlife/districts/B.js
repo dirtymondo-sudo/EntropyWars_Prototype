@@ -108,7 +108,8 @@ exports.build2 = ctx => { const { gx, gz, mx, mz, look, wall, mark } = ctx, G = 
         a.sign('TV ES PETRVS ET SVPER HANC PETRAM', dx, CH + 2.5, dz + 12.55, 30, 1.1, '#2a2a6a', '#e8c860', 'marc', { ry: 180, roof: true });
         /* THE APSE: its gilt shell inside, the glory window over the chair, the chair's dais */
         a.dome(gx(16.4), WH - 0.4, dz, 16.6, 8.4, G, GT, { arc: 180, a0: 90, ds: true, seg: 20, roof: true, glow: 0.4 });
-        a.cyl(gx(13.4), 9.5, dz, 2.6, 0.2, G, 0xffe9a0, { seg: 24, glow: 1, rx: 90 }); a.box(gx(13.5), 6.2, dz, 0.3, 6.8, 4.6, 'urban:GlassWindowTall1a', 0xffd880, { glow: 1 });
+        /* (2026-12-01) the glory window rides 6.4 m higher: THE RESURRECTION (dress) now stands under it, the window a halo over the figure's head */
+        a.cyl(gx(13.4), 15.9, dz, 2.6, 0.2, G, 0xffe9a0, { seg: 24, glow: 1, rx: 90 }); a.box(gx(13.5), 12.6, dz, 0.3, 6.8, 4.6, 'urban:GlassWindowTall1a', 0xffd880, { glow: 1 });
         a.box(gx(14.4), 0, dz, 4.4, 0.35, 9, 'marble_2', 0xe8dcc8, { glow: 0.3 }); a.box(gx(14.1), 0.35, dz, 3.4, 0.35, 7, 'marble_2', 0xf0e4d0, { glow: 0.3 });
         /* THE BALDACHIN over the altar: four twisted bronze columns on marble pedestals, the canopy, the orb and cross */
         [[19, 23], [20, 23], [19, 24], [20, 24]].forEach(q => { a.box(mx(q[0]), 0, mz(q[1]), 1.5, 1.6, 1.5, 'marble_2', 0xe8dcc8, { glow: 0.3 }); a.cyl(mx(q[0]), 1.6, mz(q[1]), 0.5, 8.6, G, 0x7a5a30, { seg: 10, glow: 0.35 });
@@ -135,6 +136,16 @@ exports.dress = ctx => { const { P, at, gx, gz, mx, mz } = ctx;
     [[17, 20], [22, 20], [17, 27], [22, 27], [19, 23], [20, 23], [19, 24], [20, 24]].forEach(q => ctx.take(q[0], q[1]));   // the piers, the baldachin's four columns (drawn, build2)
     at('stone_altar', gx(20), gz(24), { y: FY + 0.3, face: 90 }); at('candelabra', gx(20) - 1.2, gz(24) - 2.9, { y: FY + 0.3 }); at('candelabra', gx(20) - 1.2, gz(24) + 2.9, { y: FY + 0.3 }); at('meshy_bible', gx(20), gz(24), { y: FY + 1.28, face: 90 });
     P('royal_throne', 14, 23, { face: 90, h: 2.6 }); P('lectern', 23, 22, { face: 90 }); P('church_podium', 23, 25, { face: 90 });
+    /* THE RESURRECTION (2026-12-01, mondo: "jesus being pulled down by damned souls and he has a reptilian head sticking out of his head. Should
+       make the pope's room feel like a boss fight"): the Meshy bronze, 17 x 10 m, a wall relief across the apse behind the chair, the way the
+       audience hall's bronze stands behind the papal chair. It stands in the strip between the apse's walked squares (their wall is gx(13)) and
+       the drawn curve, so it takes no walked square and no door (the crypt door, sx 14 sy 24, faces east away from it). Its front is 0.25 m
+       inside gx(13); the curve clears its back at both ends (at 8.5 m off the middle the curve is at gx(12.0), its back at gx(12.31)). A ghost
+       wall at its back keeps a walker on the cobbles outside (sx 12, ground 0) out of it. Two uplights (light_glow: a point light, no body) at
+       its foot, amber and ember red, light the bronze from below like a boss's stage. */
+    at('vat_resurrection', gx(12.62), gz(24), { y: FY, face: 90, noBlock: true });
+    ctx.wall(gx(12.28), gz(24) - 8.6, gx(12.28), gz(24) + 8.6, 0, FY + 6, { t: 0.3 });
+    [[-4.6, 0xffa860], [4.6, 0xff6a3a]].forEach(q => at('light_glow', gx(13.55), gz(24) + q[0], { y: FY + 0.25, noBlock: true, light: { color: q[1], intensity: 2.4, dist: 15, y: 0 } }));
     /* PASS 2: the side chapels along the aisles (an altar, a painting over it, two candelabra), the organ in the north transept, tombs in the
        south one, chandeliers down the nave, the narthex's stoups and ropes */
     [27, 31, 35, 39].forEach((x, i) => { P('stone_altar', x, 17, { face: 180 }); at('painting_portrait', mx(x), gz(17) + 0.62, { y: FY + 3.4, face: 180, span: 2.6 }); if (i % 2 === 0) at('candelabra', mx(x) - 1.4, gz(17) + 1.2, {});

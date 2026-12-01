@@ -49,6 +49,7 @@ line([[56, 56], [56, 70], [98, 70], [98, 77]], 3.5);
 line([[77.75, 56], [77.75, 63], [87.5, 63]], 3.5); space(87.5, 94.5, 59.5, 66.5);
 line([[66.5, 70], [66.5, 75.25]], 3.5);
 line([[45.5, 70], [56, 70]], 3.5);
+line([[45.5, 70], [45.5, 77]], 3.5);   // THE WAY DOWN (2026-12-01): the back halls' west end turns south to the door into THE DEEP HALLS
 
 /* ══ THE DOORS ══ */
 const PLAIN = 'leaf_white_wood', PLAIN2 = 'leaf_beige_wood';
@@ -63,6 +64,8 @@ lvl('works_middle', 'w', 28,    'THE GANTRY',        { room: 'labs', at: 'hwing'
 lvl('works_bottom', 'e', 28,    'THE INCINERATOR',   { room: 'antechamber', at: 'hwing' });
 /* the back halls' last door: the corridor goes on, and comes out at the Ring's door, inside, facing in */
 lvl('loop',         's', 98,    'H-WING',            { room: 'hwing_floor', at: 'ring' });
+/* THE WAY DOWN (2026-12-01, Janus's room): the back halls' last turn ends at a plain door into THE DEEP HALLS (seen through: no card) */
+lvl('deep',         's', 45.5,  'THE DEEP HALLS',    { room: 'hwing_deep', at: 'hwing' });
 /* the doors on the blocks (free doors standing against the block's face; `face` = the way into the hall) */
 const FACE = { n: 0, e: 90, s: 180, w: 270 };
 const blk = (id, x, z, side, leaf, label, action) => doors.push({ id, wall: 'free', x: X(x), z: Z(z), face: FACE[side], leaf, label, action });
@@ -92,6 +95,7 @@ for (let x = 7; x <= 105; x += 7) { tube(x, 3.5, 90); tube(x, 28, 90); tube(x, 5
 for (let z = 14; z <= 42; z += 7) { if (z === 28) continue; tube(3.5, z, 0); tube(108.5, z, 0); tube(38.5, z, 0); tube(73.5, z, 0); }
 [14, 21].forEach(z => tube(56, z, 0)); [35, 42].forEach(z => { tube(21, z, 0); tube(91, z, 0); });
 [[56, 63], [63, 70], [77, 70], [91, 70], [98, 74], [77.75, 59.5], [91, 63]].forEach(([x, z]) => tube(x, z, 90));
+tube(45.5, 73.5, 0);   // over the way down
 /* the rooms inside the blocks: tubes over them too */
 [[14, 14], [21, 14], [14, 17.5], [21, 17.5], [87.5, 14], [94.5, 14], [87.5, 17.5], [94.5, 17.5], [49, 38.5], [56, 38.5], [63, 38.5], [49, 42], [56, 42], [63, 42]].forEach(([x, z]) => tube(x, z, 90));
 
@@ -276,18 +280,252 @@ ${pr(moonProps)}
             ],
 ${vEnd}`;
 
+
+/* ══ THE DEEP HALLS + THE THRESHOLD (2026-12-01, mondo: "a boss fight room with dramatic architecture and ominous atmosphere for
+   Janus ... deep into H-Wing is this final boss fight area. There should be floating staircases and doors and gates and be very
+   cosmic and ethereal. And as long as the floor follows the battle grid, the architecture surrounding it can be curved and more
+   realistic"; of the three looks he picked "option 1, but no saturn in the sky"). The plan: project files janus-boss-room/.
+   The way: the back halls' door `deep` -> THE DEEP HALLS (the yellow halls going on, fewer lights) -> THE STAIR DOWN (twice the
+   height, the wallpaper over marble, a flight down) -> THE LAST HALL (the ceiling gone: a marble walkway over the dark, the yellow
+   walls standing in pieces) -> a white door alone in its frame -> THE THRESHOLD: a landing 7 m over a floating 10 x 10 floor (35 m,
+   the fight's squares), a flight down to it, a round dais under it ringed by twelve bronze gates, white doors on floating landings
+   and stairs to nowhere all round, a stone dome with an open eye far above (no Saturn, no Cube: the sky through the eye is stars).
+   Janus waits on the floor (a boss post). Every door between them is an impossible door (data.js HQ_STAGE_RULES.impossible): no card. ══ */
+const DW = 49, DD = 35, DOX = DW / 2, DOZ = DD / 2;
+const DX = x => r2(x - DOX), DZ = z => r2(z - DOZ);
+const dFeats = [];
+const dLine = (pts, w) => dFeats.push({ k: 'hall', pts: pts.map(([x, z]) => [DX(x), DZ(z)]), w });
+/* one hall 3.5 m wide that turns and turns, and one branch that ends at nothing */
+dLine([[7, 0], [7, 14], [28, 14], [28, 7], [42, 7], [42, 28], [21, 28], [21, 35]], 3.5);
+dLine([[28, 14], [28, 24.5], [35, 24.5]], 3.5);
+const dDoors = [
+    { id: 'hwing', wall: 'n', x: DX(7), leaf: PLAIN, label: 'H-WING', action: { room: 'hwing_floor', at: 'deep' } },
+    { id: 'down', wall: 's', x: DX(21), leaf: PLAIN, label: 'THE DEEP HALLS', action: { room: 'hwing_deeper', at: 'up' } },
+];
+const dProps = [];
+const DP = (key, x, z, more) => dProps.push(Object.assign({ key, x: DX(x), z: DZ(z) }, more || {}));
+/* the tubes thin out: one every ten metres or so, every third one failing */
+let dn = 0;
+[[7, 4, 0], [7, 11, 0], [14, 14, 90], [24.5, 14, 90], [28, 9, 0], [35, 7, 90], [42, 12, 0], [42, 21, 0], [35, 28, 90], [24.5, 28, 90], [21, 32, 0], [28, 21, 0], [33, 24.5, 90]]
+    .forEach(([x, z, f]) => DP(++dn % 3 === 0 ? 'flicker_tube' : 'fluorescent', x, z, { ceil: true, face: f }));
+DP('psx_vending_machine_1', 35.3, 24.5, { face: 270 });                       // the branch's dead end: one more dead machine
+DP('filing_cabinet', 8.3, 9.5, { face: 270 }); DP('filing_cabinet', 40.7, 18.5, { face: 90 });
+DP('paper_sheet', 18.0, 14.6, { y: 0.01, face: 40 }); DP('paper_sheet', 42.4, 25.0, { y: 0.01, face: 200 }); DP('paper_sheet', 21.4, 30.5, { y: 0.01, face: 110 });
+DP('office_chair', 29.0, 8.2, { face: 230 });
+DP('psx_cobweb_1', 43.2, 6.0, { y: 2.9, face: 45 }); DP('psx_cobweb_1', 5.8, 13.2, { y: 2.9, face: 225 }); DP('psx_cobweb_1', 29.2, 25.6, { y: 2.9, face: 135 });
+const dLights = [[7, 7], [28, 14], [42, 17.5], [21, 28]].map(([x, z]) => ({ x: DX(x), z: DZ(z) }));
+const deep = `        hwing_deep: {
+            label: 'THE DEEP HALLS',
+            kind: 'box', noWalkers: true,
+            shell: {
+                w: ${DW}, d: ${DD}, h: ${H},
+                wallH: ${H}, dadoH: 0.85,
+                floor: 'carpet_4', wall: 'wallpaper', dado: 'drywall_2', trim: 'drywall_3', ceiling: 'ceiling',
+                floorColor: 0x8a7c50, wallColor: 0xc4b37a, dadoColor: 0xb0a068, ceilColor: 0xd8d2c4,
+                pipes: false, strips: false, keyLamp: 0,
+                lights: ${fmtV(dLights)},
+                mood: { light: 0xe6dcb0, ambient: 0.4 },
+                fog: { color: 0x1c180c, density: 0.03 },
+                look: HQ_ROOM_LOOKS.faded,
+                plate: { x: ${DX(7)}, z: ${DZ(0) + 0.25}, y: 2.9 },
+            },
+            terrain: {
+                res: 0.875,
+                floor: 'carpet_4', cliff: 'wallpaper', path: 'carpet_4',
+                noise: { amp: 0, scale: 5 }, crag: false,
+                gen: { kind: 'plan', look: 'walls', wallKey: 'wallpaper', rim: 0, forceGrow: -0.3 },
+                features: [
+${rows(dFeats, '                    ')}
+                ],
+            },
+            doors: [
+${rows(dDoors, '                ')}
+            ],
+            counters: [],
+            props: [
+${rows(dProps, '                ')}
+            ],
+            agents: [], npcSpots: [], onlineSpots: [], lines: [],
+            spawn: { x: ${DX(7)}, z: ${DZ(3.6)}, face: 180 },
+        },`;
+
+/* THE STAIR DOWN: one hall 10.5 m wide and 10.5 m high, the wallpaper only from 4.2 m up (marble under it), a landing at the door,
+   a marble flight down, and a doorway twice a door's height into the dark */
+const SW = 10.5, SD = 49, SH = 10.5;
+const deeper = `        hwing_deeper: {
+            label: 'THE DEEP HALLS',
+            kind: 'box', noWalkers: true,
+            shell: {
+                w: ${SW}, d: ${SD}, h: ${SH},
+                wallH: ${SH}, dadoH: 4.2,
+                floor: 'marble', wall: 'wallpaper', dado: 'marble', trim: 'drywall_3', ceiling: 'ceiling',
+                floorColor: 0xc8c4b8, wallColor: 0xb4a46c, dadoColor: 0xd8d6d0, ceilColor: 0xb8b2a4,
+                pipes: false, strips: false, keyLamp: 0,
+                lights: [{ x: 0, z: -21 }, { x: 0, z: -3.5 }, { x: 0, z: 12.25 }],
+                mood: { light: 0xe0d8b8, ambient: 0.34 },
+                fog: { color: 0x14120c, density: 0.034 },
+                look: HQ_ROOM_LOOKS.faded,
+                plate: { x: 0, z: ${-SD / 2 + 0.25}, y: 6.4 },
+            },
+            terrain: {
+                res: 0.4375,
+                floor: 'marble', cliff: 'marble', path: 'marble',
+                noise: { amp: 0, scale: 6 }, crag: false, stalactites: false,
+                features: [
+                    { k: 'plateau', x: 0, z: -21, w: ${SW}, d: 7, h: 3.5, edge: 0.15, id: 'landing' },
+                    { k: 'ramp', x0: 0, z0: -5.25, x1: 0, z1: -17.5, w: 7, h0: 0, h1: 3.5, stairs: true, edge: 0.2,
+                      built: true, key: 'marble', side: 'marble', cheek: { h: 1.0, t: 0.4, key: 'marble' } },
+                    { k: 'rail', pts: [[-5.1, -17.65, 3.5], [-3.7, -17.65, 3.5]], model: 'pipe' },
+                    { k: 'rail', pts: [[3.7, -17.65, 3.5], [5.1, -17.65, 3.5]], model: 'pipe' },
+                ],
+            },
+            doors: [
+                { id: 'up', wall: 'n', x: 0, y: 3.5, leaf: '${PLAIN}', label: 'THE DEEP HALLS', action: { room: 'hwing_deep', at: 'down' } },
+                { id: 'down', wall: 's', x: 0, open: { w: 3.5, h: 7 }, label: 'THE LAST HALL', action: { room: 'hwing_lasthall', at: 'up' } },
+            ],
+            counters: [],
+            props: [
+                { key: 'fluorescent', x: 0, z: -21, ceil: true, face: 0 }, { key: 'flicker_tube', x: 0, z: -3.5, ceil: true, face: 0 },
+                { key: 'fluorescent', x: 0, z: 12.25, ceil: true, face: 0 }, { key: 'flicker_tube', x: 0, z: 21, ceil: true, face: 0 },
+                { key: 'filing_cabinet', x: -4.8, z: 2.5, face: 90 }, { key: 'water_cooler', x: 4.85, z: 8.0, face: 270 },
+                { key: 'office_chair', x: 2.6, z: 15.5, face: 160 },
+                { key: 'paper_sheet', x: -1.4, z: 6.0, y: 0.01, face: 30 }, { key: 'paper_sheet', x: 2.2, z: 18.5, y: 0.01, face: 140 },
+                { key: 'psx_cobweb_1', x: -4.9, z: 23.9, y: 9.9, face: 135 }, { key: 'psx_cobweb_1', x: 4.9, z: -24.0, y: 9.9, face: 315 },
+            ],
+            agents: [], npcSpots: [], onlineSpots: [], lines: [],
+            spawn: { x: 0, z: -21.5, face: 180 },
+        },`;
+
+/* THE LAST HALL: no ceiling, no ground; a marble walkway 7 m wide over the dark, the yellow walls standing along it in pieces (each
+   piece wallpaper on the walk's side, the marble behind it showing on the back), candles where the light gave out, the lone door at
+   the far end. The door you came in by stands alone behind you. */
+const LW = 28, LD = 70, LY = 7;
+const frags = [];
+[[-1, -20, 5.6, 4.2], [-1, -11.5, 3.2, 2.4], [-1, -3.0, 6.5, 5.6], [-1, 8.5, 4.4, 3.1], [-1, 17.5, 3.0, 1.6],
+ [1, -16.5, 4.0, 3.4], [1, -6.0, 2.6, 1.9], [1, 3.5, 5.8, 4.8], [1, 13.0, 3.6, 2.6], [1, 21.0, 4.6, 3.8]].forEach(([sd, z, len, h], i) => {
+    const holes = i % 3 === 1 ? [{ x0: -len / 2 + 0.6, x1: -len / 2 + 1.6, y0: h - 0.9, y1: h }] : [];
+    frags.push({ key: 'room_wall', x: sd * 3.3, z, y: LY, face: sd < 0 ? 90 : 270, len, wallH: h, t: 0.3, dadoH: 0.85,
+        front: { wall: 'wallpaper', wallColor: 0xb8a870, dado: 'drywall_2', dadoColor: 0xa89860 }, back: { wall: 'marble', wallColor: 0xd0cec8, dado: 'marble', dadoColor: 0xc8c6c0 }, holes });
+});
+const lastProps = [
+    ...frags,
+    { key: 'cnd_floor_brass', x: -2.6, z: -14.0, y: LY }, { key: 'cnd_floor_brass', x: 2.6, z: -1.0, y: LY }, { key: 'cnd_floor_brass', x: -2.6, z: 12.0, y: LY },
+    { key: 'cnd_floor_brass', x: -1.5, z: -25.6, y: LY }, { key: 'cnd_floor_brass', x: 1.5, z: -25.6, y: LY },
+    { key: 'paper_sheet', x: 1.2, z: 6.0, y: LY + 0.01, face: 70 }, { key: 'paper_sheet', x: -0.8, z: -8.5, y: LY + 0.01, face: 200 },
+    { key: 'fluorescent', x: -3.3, z: -3.0, y: LY + 5.7, face: 0 },   // a dead tube still hanging off the tallest piece
+];
+const lastHall = `        hwing_lasthall: {
+            label: 'THE LAST HALL',
+            kind: 'box', noWalkers: true,
+            shell: hqAstralShell({ w: ${LW}, d: ${LD}, h: 30, wallH: 30, floor: 'marble', apron: 'marble', skirt: 'rocks_5', apronColor: 0xd0cec8, floorColor: 0xd0cec8,
+                mood: { lamp: 0xffc080, glow: 0xffa860, strip: 0xffd8a0, light: 0xc0c8e8, ambient: 0.3, night: 1 },
+                sky: { night: 1, lock: true, tint: 0x0a0b18, tintAmt: 0.95, stars: 0.5, nebula: 0.1, fog: { color: 0x0b0c12, amount: 0.62, top: 0.05, band: 0.5, density: 0.03 }, scenery: 'none', doors: false },
+                plate: { x: 0, z: ${LD / 2 - 6}, y: ${LY + 3.4} }, look: HQ_ROOM_LOOKS.threshold }),
+            terrain: {
+                res: 0.875, floor: 'marble', cliff: 'rocks_5', path: 'marble',
+                noise: { amp: 0, scale: 9 }, outer: { m: 2, keep: 0, lift: -300 },
+                void: { rock: 'rocks_5', glow: 0x1a2040, glowY: -26, fall: -8 },
+                features: [
+                    { k: 'plateau', x: 0, z: 0, w: 7, d: 56, h: ${LY}, edge: 0.15, float: true, depth: 3.5 },
+                ],
+            },
+            doors: [
+                { id: 'up', wall: 'free', x: 0, z: 26.6, y: ${LY}, face: 0, leaf: '${PLAIN}', label: 'THE DEEP HALLS', action: { room: 'hwing_deeper', at: 'down' } },
+                { id: 'threshold', wall: 'free', x: 0, z: -26.6, y: ${LY}, face: 180, leaf: '${PLAIN}', label: 'H-WING', action: { room: 'hwing_threshold', at: 'hall' } },
+            ],
+            counters: [],
+            props: [
+${pr(lastProps)}
+            ],
+            agents: [], npcSpots: [], onlineSpots: [], lines: [],
+            spawn: { x: 0, z: 24, face: 0 },
+        },`;
+
+/* THE THRESHOLD: the floor is level FY (the fight's squares: 12 x 12 at 3.5 m (mondo 12-01), centred, the grid's own lines); the landing LY2 = FY + 7
+   at its north edge, the flight down between them; everything else is scenery off the grid */
+const TW = 168, FY = 7, LY2 = 14;
+const tProps = [];
+const TP = (key, x, z, more) => tProps.push(Object.assign({ key, x: r2(x), z: r2(z) }, more || {}));
+TP('floor_seams', 0, 0, { y: FY, n: 12 });
+TP('threshold_dais', 0, 0, { y: FY, daisR: 32, drop: 2.5 });
+TP('threshold_dome', 0, 0, { y: FY + 30, domeR: 82, squash: 0.52, holeDeg: 11 });
+/* the twelve bronze gates on the dais, between the floor's corners and its rim, every one facing the floor (none in the flight's way) */
+for (let k = 0; k < 12; k++) {
+    const deg = 15 + k * 30, a = deg * Math.PI / 180, R = 30.2;
+    const x = Math.sin(a) * R, z = -Math.cos(a) * R;   // compass degrees: 0 = north (-z)
+    TP('jt_bronze_gate', x, z, { y: FY - 2.5, face: (deg + 180) % 360, noBlock: true });
+    if (k % 2 === 0) TP('cnd_floor_brass', x * 0.93, z * 0.93, { y: FY - 2.5 });
+    else TP('cnd_floor_brass', x * 0.93, z * 0.93, { y: FY - 2.5, noLight: true });
+}
+/* the landings: white doors standing alone on floating marble, at every height, all round (a landing's top = its row's y + 8.0) */
+const LANDS = [[200, 43, 12, 0], [235, 51, 26, 30], [262, 41, 5, 0], [300, 57, 34, 0], [328, 46, 18, 45], [32, 49, 22, 0], [64, 42, 9, 20],
+               [96, 55, 30, 0], [128, 45, 15, 0], [160, 52, 38, 60], [180, 67, 20, 0], [280, 69, 44, 0], [20, 71, 50, 0], [140, 73, 52, 0]];
+LANDS.forEach(([deg, R, top, ajar]) => {
+    const a = deg * Math.PI / 180, x = Math.sin(a) * R, z = -Math.cos(a) * R;
+    TP('jt_float_landing', x, z, { y: r2(top - 8.0), face: (deg * 7) % 360 });
+    TP('lone_door', x - Math.sin(a) * 1.8, z + Math.cos(a) * 1.8, { y: top, face: (deg + 180) % 360, ajar });   // on the landing's near half, facing the floor
+});
+/* the stairs that join them, and the ones that go nowhere (a flight rises 4.8 m over 8 m along its +x) */
+[[215, 46, 10, 300], [250, 47, 19, 210], [315, 52, 25, 40], [45, 46, 14, 120], [80, 49, 20, 350], [112, 50, 23, 200], [150, 49, 28, 80],
+ [190, 60, 26, 150], [270, 63, 38, 10], [345, 63, 30, 260], [10, 61, 40, 170], [120, 65, 44, 300]].forEach(([deg, R, y, face]) => {
+    const a = deg * Math.PI / 180;
+    TP('jt_float_stair', Math.sin(a) * R, -Math.cos(a) * R, { y, face });
+});
+/* the landing you arrive on: two candles at the door, and the lit stair's foot */
+TP('cnd_floor_brass', -2.6, -44.1, { y: LY2 }); TP('cnd_floor_brass', 2.6, -44.1, { y: LY2 });
+TP('cnd_floor_brass', -4.2, -22.1, { y: FY }); TP('cnd_floor_brass', 4.2, -22.1, { y: FY });
+const thresh = `        hwing_threshold: {
+            label: 'THE THRESHOLD',
+            kind: 'box', noWalkers: true,
+            parti: 'A floor of 10 x 10 squares hangs in the dark under a stone dome with an open eye. A flight comes down to it from the door you came in by; twelve bronze gates ring it; white doors stand alone on floating landings all round, joined by stairs that go nowhere.',
+            typology: 'grid',
+            shell: hqAstralShell({ w: ${TW}, d: ${TW}, h: 80, wallH: 80, floor: 'calm_obsidian_plain', apron: 'calm_obsidian_plain', skirt: 'rocks_5', apronColor: 0x2a2a34, floorColor: 0x30303c,
+                mood: { lamp: 0xffc080, glow: 0xffa860, strip: 0xffd8a0, light: 0xa8b8ff, ambient: 0.34, night: 1 },
+                sky: { night: 1, lock: true, tint: 0x0b0c1e, tintAmt: 0.95, stars: 1.4, nebula: 0.3, fog: { color: 0x101322, amount: 0.42, top: 0.06, band: 0.5, density: 0.007 }, scenery: 'none', doors: false },
+                lights: [{ x: 0, z: 0, y: ${FY + 14} }, { x: -12, z: -12, y: ${FY + 6} }, { x: 12, z: 12, y: ${FY + 6} }, { x: 12, z: -12, y: ${FY + 6} }, { x: -12, z: 12, y: ${FY + 6} }],
+                plate: { x: 0, z: -44.1, y: ${LY2 + 3.4} }, look: HQ_ROOM_LOOKS.threshold,
+                atmos: { kind: 'motes', n: 120, color: 0xb8c4ff } }),
+            terrain: {
+                res: 0.875, floor: 'calm_obsidian_plain', cliff: 'rocks_5', path: 'marble',
+                noise: { amp: 0, scale: 9 }, outer: { m: 2, keep: 0, lift: -300 },
+                void: { rock: 'rocks_5', glow: 0x1a2048, glowY: -30, fall: -8 },
+                features: [
+                    { k: 'plateau', x: 0, z: 0, w: 42, d: 42, h: ${FY}, edge: 0.15, float: true, depth: 2.5 },
+                    { k: 'plateau', x: 0, z: -42, w: 7, d: 7, h: ${LY2}, edge: 0.15, float: true, depth: 2.0 },
+                    { k: 'ramp', x0: 0, z0: -21, x1: 0, z1: -38.5, w: 7, h0: ${FY}, h1: ${LY2}, stairs: true, float: true },
+                ],
+            },
+            doors: [
+                { id: 'hall', wall: 'free', x: 0, z: -45.1, y: ${LY2}, face: 180, leaf: '${PLAIN}', label: 'THE LAST HALL', action: { room: 'hwing_lasthall', at: 'threshold' } },
+            ],
+            counters: [],
+            props: [
+${pr(tProps)}
+            ],
+            agents: [],
+            crowdAll: true,
+            npcSpots: [{ x: 0, z: 8.75, y: ${FY}, face: 0, race: 'janus', gender: 'male', label: 'JANUS · BOSS', stay: true, boss: true }],
+            onlineSpots: [], lines: [],
+            spawn: { x: 0, z: -41, face: 180 },
+        },`;
+
 const block = `        /* <H-WING> — WRITTEN BY docs/plans/door-hq-2/hwing.js (edit the tool, run --write). DOOR HQ 2.0 wave 4 (2026-11-26), plans/5_h_wing.png:
            H-WING is on no level. Yellowed halls laid out like a dungeon (a plan room: halls 7 m wide, a 3.5 m ceiling, an even grid of
            tubes); a plain door from every level of the building on its outer walls (the Ring, the Lobby's upper level, the Garage, the
            Works top / middle / bottom), so it is also the shortcut network. On the blocks between the halls: the uncanny rooms (the
            Swimming Pool, the Garden, Home, the Thirteenth Floor, the Mandela Room, the Upside-Down Room) and four VIGNETTES, small open
            rooms under another sky with a lone door across them that comes out on another face of the same block. Every door here is
-           an ordinary door for now (the impossible-doors thread may turn them into portals). */
+           an ordinary door for now (the impossible-doors thread may turn them into portals).
+           THE DEEP HALLS + THE THRESHOLD (2026-12-01): the back halls' door 'deep' leads down three stretches to Janus's room. */
 ${halls}
 ${desert}
 ${pines}
 ${corn}
 ${moon}
+${deep}
+${deeper}
+${lastHall}
+${thresh}
         /* </H-WING> */`;
 
 if (process.argv.includes('--write')) {

@@ -25,10 +25,10 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1414 |
+| Meshy AI | no | 1418 |
 | Meshy AI, reworked by Claude | no | 41 |
 | Claude in Blender | no | 105 |
-| Claude in code (three.js, no file) | no | 109 |
+| Claude in code (three.js, no file) | no | 113 |
 | Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 22 |
 | Motion capture (real actors), cut into loops by Claude | yes (motion) | 2 |
 | **UNSORTED** (no SOURCES row yet) | ? | 7 |
@@ -382,7 +382,6 @@ shared library fails, except where a rig keeps its own clip on purpose. Folder =
 | giant | idle, walk, jump, hit, death, cast, castMelee | `Assets/characters/races/giant/male/` |
 | grey | idle, walk, jump, death, cast, castMagic | `Assets/characters/races/grey/male/` |
 | homosapien | idle, walk, jump, death | `Assets/characters/races/homosapien/male/freelancer/` |
-| jellyfish ufo | idle, walk | `Assets/characters/races/jellyfish_ufo/male/` |
 | ki fighter (female) | idle, walk, jump, hit, death, cast, castMelee, castMagic, castSupport | `Assets/characters/races/kifighter/female/` |
 | knight (female) | idle, walk, jump, hit, death, cast, castMelee | `Assets/characters/races/homosapien/female/knight/` |
 | mad scientist (female) | idle, walk, jump, hit, death, cast, castRanged | `Assets/characters/races/homosapien/female/engineer/` |
@@ -3602,6 +3601,14 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | horse_black | `Assets/world/animals/horses/Horse_glb.glb` | Asset pack (author not recorded yet) | Horse pack (mondo's upload) |
 | horse_brown | `Assets/world/animals/horses/Horse_glb.glb` | Asset pack (author not recorded yet) | Horse pack (mondo's upload) |
 
+### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5; THE THRESHOLD, Janus's room under H-Wing, mondo 2026-12-01; originals in project files janus-boss-room/meshy/) — Meshy AI (3)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| jt_bronze_gate | `Assets/world/props/meshy/threshold/jt_bronze_gate.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5; THE THRESHOLD, Janus's room under H-Wing, mondo 2026-12-01; originals in project files janus-boss-room/meshy/) |
+| jt_float_landing | `Assets/world/props/meshy/threshold/jt_float_landing.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5; THE THRESHOLD, Janus's room under H-Wing, mondo 2026-12-01; originals in project files janus-boss-room/meshy/) |
+| jt_float_stair | `Assets/world/props/meshy/threshold/jt_float_stair.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5; THE THRESHOLD, Janus's room under H-Wing, mondo 2026-12-01; originals in project files janus-boss-room/meshy/) |
+
 ### PS1 Playground · Cursedlake · from mondo's asset-packs folder (each piece cut out in Blender by bake-pack-pieces.py play_*; DOOR_HQ.catalogue play_*, Disaster City) — Asset pack (3)
 
 | catalogue key | file (R2 bucket path) | made by | source |
@@ -3811,6 +3818,12 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | catalogue key | file (R2 bucket path) | made by | source |
 | --- | --- | --- | --- |
 | tomb_plaque | `Assets/world/props/meshy/tomb_plaque.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (text-to-3d preview 01a1df63, refine 01a1e0d0; the Tomb of the University district, mondo OK on the concept 2026-11-15 20:04) |
+
+### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d latest, standard topology ~83k triangles; THE RESURRECTION, the Basilica apse backdrop, mondo 2026-12-01; originals in project files resurrection-statue/) — Meshy AI (1)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| vat_resurrection | `Assets/world/props/meshy/vatican/resurrection_statue.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d latest, standard topology ~83k triangles; THE RESURRECTION, the Basilica apse backdrop, mondo 2026-12-01; originals in project files resurrection-statue/) |
 
 ### The Meshy decor (three-renderer.js _HQ_DECOR_GLB) — worn by the procs in §8 (81)
 
@@ -4483,12 +4496,12 @@ Found by scanning the scripts for literal model URLs that no table above lists (
 | Street Lamp | `Assets/world/props/meshy/streetlamp/Street Lamp.obj` | Asset pack (author not recorded yet) | Authored OBJ / GLB (mondo's upload, author not recorded) | three-renderer.js |
 | UFO_Low_Poly | `Assets/world/props/meshy/UFO_Low_Poly.fbx` | Asset pack | 3D Game Ready UFO Spaceship · FlexUnit · CC0 | sprites.js |
 
-## 8. Made in code — procedural stand-ins still in the catalogue (109)
+## 8. Made in code — procedural stand-ins still in the catalogue (113)
 
 Catalogue rows with a `proc` and no file: Claude drew them from three.js primitives. These are the props that still
 want a real model; §10 ranks which ones are worth one. (Pack-backed procs — bats, traps — and the car pack are not here.)
 
-`arc_wall`, `barber_mirror`, `bigtop`, `black_cube`, `car_panel`, `cell_bars`, `chimney_smoke`, `clipboard`, `crib_mobile`, `crystal_cluster`, `curved_sofa`, `door_logo_wall`, `door_seal`, `door_stack`, `door_vine`, `door_xray`, `doormat`, `dream_screen`, `evac_button`, `ew_cube_piece`, `ew_rubiks_cube`, `false_window`, `festoon`, `find_pay`, `find_stash`, `fish_school`, `floating_orb`, `floor_panel`, `floor_stain`, `flue`, `form_sheet`, `garage_ramp`, `garbage_chute`, `garden_ring`, `glass_partition`, `goo_tendril`, `graffiti_wall`, `heal_machine`, `hearth_fire`, `hearth_fire_blue`, `hearth_fire_white`, `house_stairs`, `impossible_stair`, `incinerator_furnace`, `infinity_pool`, `keypad`, `lap_pool`, `lesson_plaque`, `lesson_sign`, `light_glow`, `light_shaft`, `lighthouse_tall`, `lost_shelf`, `med_cross`, `mobius_bar`, `monitor_stack`, `motto_plaque`, `now_serving`, `nurse_counter`, `office_glass`, `office_glass_door`, `parking_bay`, `penthouse_pool`, `planter`, `platform_edge`, `pod_bed`, `pod_window`, `pool_umbrella`, `porthole`, `price_tag`, `quarter_pipe`, `radiation_sign`, `riser_1`, `riser_2`, `riser_3`, `ritual_circle`, `room_wall`, `sale_banner`, `saucer_lights`, `server_rack`, `serving_line`, `shaft_window`, `shag_rug`, `shop_counter`, `square_cubicle`, `stair_landing`, `stair_landing_sq`, `stair_step`, `stair_step_x`, `star_chart`, `star_dome`, `station_sign`, `station_text`, `store_door`, `street_drain`, `sun_viewport`, `temple_dome`, `thoughtform`, `tiki_torch`, `track_bed`, `tube_map`, `wall_padding`, `wall_plaques`, `warning_tape`, `works_flue`, `world_clocks`, `zone_banner`, `zone_flag`, `zone_flag_hall`
+`arc_wall`, `barber_mirror`, `bigtop`, `black_cube`, `car_panel`, `cell_bars`, `chimney_smoke`, `clipboard`, `crib_mobile`, `crystal_cluster`, `curved_sofa`, `door_logo_wall`, `door_seal`, `door_stack`, `door_vine`, `door_xray`, `doormat`, `dream_screen`, `evac_button`, `ew_cube_piece`, `ew_rubiks_cube`, `false_window`, `festoon`, `find_pay`, `find_stash`, `fish_school`, `floating_orb`, `floor_panel`, `floor_seams`, `floor_stain`, `flue`, `form_sheet`, `garage_ramp`, `garbage_chute`, `garden_ring`, `glass_partition`, `goo_tendril`, `graffiti_wall`, `heal_machine`, `hearth_fire`, `hearth_fire_blue`, `hearth_fire_white`, `house_stairs`, `impossible_stair`, `incinerator_furnace`, `infinity_pool`, `keypad`, `lap_pool`, `lesson_plaque`, `lesson_sign`, `light_glow`, `light_shaft`, `lighthouse_tall`, `lone_door`, `lost_shelf`, `med_cross`, `mobius_bar`, `monitor_stack`, `motto_plaque`, `now_serving`, `nurse_counter`, `office_glass`, `office_glass_door`, `parking_bay`, `penthouse_pool`, `planter`, `platform_edge`, `pod_bed`, `pod_window`, `pool_umbrella`, `porthole`, `price_tag`, `quarter_pipe`, `radiation_sign`, `riser_1`, `riser_2`, `riser_3`, `ritual_circle`, `room_wall`, `sale_banner`, `saucer_lights`, `server_rack`, `serving_line`, `shaft_window`, `shag_rug`, `shop_counter`, `square_cubicle`, `stair_landing`, `stair_landing_sq`, `stair_step`, `stair_step_x`, `star_chart`, `star_dome`, `station_sign`, `station_text`, `store_door`, `street_drain`, `sun_viewport`, `temple_dome`, `thoughtform`, `threshold_dais`, `threshold_dome`, `tiki_torch`, `track_bed`, `tube_map`, `wall_padding`, `wall_plaques`, `warning_tape`, `works_flue`, `world_clocks`, `zone_banner`, `zone_flag`, `zone_flag_hall`
 
 **Procs that already wear a real model** (94: the builder hangs a model file over its own pieces, which only
 show if the file fails) — counted under that model's maker, not as code:
