@@ -25,7 +25,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1418 |
+| Meshy AI | no | 1420 |
 | Meshy AI, reworked by Claude | no | 41 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 113 |
@@ -3744,6 +3744,13 @@ The pendants (OUTFIT > Neck > Pendants: cross, talisman, hagstone) each wear a C
 | --- | --- | --- | --- |
 | iso_tank | `Assets/world/props/meshy/molten_sleeper_casket.glb` | Asset pack | Molten Maps SciFi Asset Pack · Moltenbolt · CC0 |
 | meshy_molten_cryo_tube | `Assets/world/props/meshy/molten_cryo_tube.glb` | Asset pack | Molten Maps SciFi Asset Pack · Moltenbolt · CC0 |
+
+### Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5; NEW HAVEN HOSPITAL, mondo 2026-12-01; originals in project files hospital-plan/meshy/) — Meshy AI (2)
+
+| catalogue key | file (R2 bucket path) | made by | source |
+| --- | --- | --- | --- |
+| operating_table | `Assets/world/props/meshy/hospital/operating_table.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5; NEW HAVEN HOSPITAL, mondo 2026-12-01; originals in project files hospital-plan/meshy/) |
+| surgical_lamp | `Assets/world/props/meshy/hospital/surgical_lamp.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5; NEW HAVEN HOSPITAL, mondo 2026-12-01; originals in project files hospital-plan/meshy/) |
 
 ### CC0 'clip ready' prop (mondo's upload, author not recorded) — Asset pack (author not recorded yet) (2)
 
