@@ -16361,3 +16361,11 @@ THE PATH RUNS ON TOO drew the Forest's trail toward Hyperbolea 150 m straight up
 three-renderer.js (the edge roads, `bendOf` / `tapOf` beside `roadPt`): a trail of THE PATH RUNS ON TOO (`_auto`) whose land 30-90 m out climbs or
 drops over 3 m bends aside toward the lower side (22 m, eased in from 10 m out over 70 m) and ends where it has climbed or dropped 3.5 m from
 the gate (at least 20 m out), narrowing to nothing over its last 22 m. Flat trails are untouched. Every room's trail into a hill gets it.
+
+### THE BONE GATE'S VIEW NORTH (2026-12-01, mondo said yes to opening it)
+From Hyperbolea's Bone Gate the view north was a wall: the north ridge rose 11 m right past the line, and the trail was drawn as a ramp on a brown
+bank in the air. Three fixes: (1) bake-hyperbolea.js `mouthLv`: the ridge either side of the trail north dips to a saddle (a level and a half over
+the trail beside it, back to the ridge about seven squares out); (2) three-renderer.js the edge land: on THE WAY ON the land keeps its own ground's
+height at the line (`e2` no longer takes the higher ground 3.6 m along the line there, which put a wall in any narrow notch); (3) THE PATH RUNS ON TOO
+lies on the LOWEST ground across its width, not the highest (on the highest it rode a ridge's shoulder). find-softlocks: 0 traps, same 4 slots;
+find-doors: 0 closed. Still seen from the air: thin slivers of haze at the line just beside the gate (small; open polish).
