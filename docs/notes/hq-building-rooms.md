@@ -1925,3 +1925,32 @@ the walker crossed at z 25.4 and the Ring loaded; with the Ring loaded it crosse
   lands 7.1 both ways. Sweep with the new code (terrain rooms land through `hqTerrainBridgeBelow`, they never had the hole): Bayside
   Mall deck 5.25 (foot + board), Superhero Tower floor 10.5, Camelot palace 7.0 (foot), the city Highway deck 17.5 (foot; board coming down).
   Probe: the cloud renderer is 0.3-2 fps in the castle, so a held key needs 600 ms+ and an air window of 70 s.
+
+## THE DEEP HALLS + THE THRESHOLD, JANUS'S ROOM (2026-12-01)
+mondo: "a boss fight room with dramatic architecture and ominous atmosphere for Janus ... deep into H-Wing ... floating staircases and
+doors and gates and be very cosmic and ethereal. And as long as the floor follows the battle grid, the architecture surrounding it can be
+curved and more realistic"; of three looks (plan + concepts: project files `janus-boss-room/`, page https://claude.ai/artifact/YL6VrRXSdikwpMcLApwmzS)
+he picked "option 1, but no saturn in the sky" (read as: no planet AND no Cube in the sky; the eye shows stars). All four rooms are WRITTEN
+BY `docs/plans/door-hq-2/hwing.js` (edit the tool, `--write`), inside the H-WING markers.
+- **THE WAY:** the Works' bottom (Incinerator, Antechamber, its white door) into H-Wing, the back halls' west end turns south to the door
+  `deep` (south wall, label THE DEEP HALLS) -> `hwing_deep` THE DEEP HALLS (a plan room 49 x 35, one 3.5 m hall that turns and turns + a
+  dead-end branch, the tubes ten metres apart, every third failing, ambient 0.4) -> `hwing_deeper` (label THE DEEP HALLS: 10.5 x 49, 10.5 m
+  high, wallpaper only from 4.2 m up with marble under it, a landing 3.5 m up at the door and a marble flight down, a doorway 3.5 x 7 at the
+  far end) -> `hwing_lasthall` THE LAST HALL (an open void room: a marble walkway 7 x 56 at y 7, ten pieces of the yellow wall standing along
+  it as `room_wall`s, wallpaper on the walk's side and marble behind, candles, the lone door at the north end) -> `hwing_threshold`.
+  Every join is an impossible door (HQ_STAGE_RULES.impossible, 4 rows): see-through, except the tall doorway into the Last Hall (a DARK
+  doorway: you walk into the dark and the ceiling is gone). No load card anywhere on the way.
+- **THE THRESHOLD** (`hwing_threshold`, hqAstralShell 168 x 168, look `HQ_ROOM_LOOKS.threshold`, bloom 0): THE FLOOR = a float plateau
+  42 x 42 at y 7 (12 x 12 fight squares, mondo 12-01; was 10 x 10, centred on the room, so the grid is the floor), `floor_seams` (gold strips on every square's edge),
+  THE LANDING you arrive on (7 x 7 at y 14, z -38.5, the door `hall` at its north edge) and a 7 m flight down to the floor's north edge.
+  Off the grid: `threshold_dais` (a round stone dais 2.5 m under the floor, r 27, a rock cone under it), twelve `jt_bronze_gate` on it at
+  r 25.2 (compass 15 + 30k: none in the flight's way), candles at their feet (six lit), fourteen `jt_float_landing` with a `lone_door` each
+  (some ajar, a cold glow behind) at 5-52 m up and 36-68 m out, twelve `jt_float_stair` between them, `threshold_dome` (r 82, squashed
+  0.52, sixteen bronze ribs, the eye open at 11 degrees) springing 30 m over the floor. Five point lights over the floor, mood 0xa8b8ff.
+- **JANUS** waits on the floor: npcSpots `{ race: 'janus', boss: true, stay: true }` at (0, 8.75), facing the stair (the Demiurge's
+  pattern in the Cube). NOT story-gated yet (Ch14): he stands there on any save. Locke's fight (the board: Locke before Janus) is NOT
+  placed: mondo was asked where.
+- **New pieces:** three Meshy props (`world/props/meshy/threshold/`, catalogue group `Meshy props · the Threshold`, + their KTX2 copies);
+  four procs (three-renderer.js THE THRESHOLD: `lone_door` = the catalogue's leaf_white_wood + leaf_frame_only files, `ajar` degrees;
+  `threshold_dome`; `threshold_dais`; `floor_seams`). The lone doors on the landings are out of reach (scenery, not doors).
+- Checked: `node find-doorways.js` and `node find-softlocks.js` on the five rooms: clear / 0.

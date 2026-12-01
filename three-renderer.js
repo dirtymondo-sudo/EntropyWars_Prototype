@@ -21968,7 +21968,8 @@ const ThreeRenderer = (function () {
             e.set(f('rx'), f('ry'), -f('rz'), 'YXZ'); q.setFromEuler(e); bq.push(q.x, q.y, q.z, q.w);
             var s = 1 + f('s'); bs.push(s, s, s);
             var pu = Math.max(-1, Math.min(1.2, f('p')));
-            var w = 1 - pu * 0.2, h = 1 + pu * 0.16;          // squeezed = narrower and taller, flared = wider and flatter
+            var bk = R.bell != null ? R.bell : 1;               // 🛸 THE JELLYFISH UFO: a metal bell gives less (R.bell)
+            var w = 1 - pu * 0.2 * bk, h = 1 + pu * 0.16 * bk;          // squeezed = narrower and taller, flared = wider and flatter
             ls.push(w, h, w);
             var rw = (1 - pu * 0.3) * (1 + f('sp')); rs.push(rw, 1, rw);
             var cw = 1 - pu * 0.12; cs.push(cw, 1 + pu * 0.05, cw);
@@ -22059,6 +22060,60 @@ const ThreeRenderer = (function () {
         var b = root.getObjectByName('ewJfBody');
         if (!b || !root.getObjectByName('ewJfBell')) return null;
         var R = { p0: b.position.clone(), rim: !!root.getObjectByName('ewJfRim'), core: !!root.getObjectByName('ewJfCore') };
+        var clips = {};
+        Object.keys(_JF_POSES).forEach(function (slot) { var p = _JF_POSES[slot]; clips[slot] = _jfClip(slot, p[0], p[1], R); });
+        clips.castMagic = clips.cast; clips.castRanged = clips.cast; clips.castHeal = clips.castSupport; clips.run = clips.walk;
+        clips.attack = clips.castMelee;
+        return clips;
+    }
+    /* 🛸 THE JELLYFISH UFO SWIMS (2026-12-01, thread "Make the jellyfish UFO swim like a jellyfish"; mondo: "make the jellyfish UFO
+       float and move like the other jellyfish? Even though its mechanical it should still look natural"). The file
+       (jellyfish_ufo_v2.glb, unchanged) is one mesh `body` (the glass bell over the robot) and eight skinned tentacles on 6-joint
+       chains t<k>_j0..5 under the waist, with a 2 s `Sway` clip. Built here into THE JELLYFISH, A REAL ONE's shape, so it wears
+       the very same clips (_JF_POSES: the strokes, the lift a beat after each squeeze, the drift, the swim tipped forward, the
+       casts): ewJfBody (the pivot at the bell's middle: the hover, tilt and turn carry the robot and the tentacles) > ewJfBell
+       (the bell's triangles, cut from the body mesh by where they sit: above the rim, or out past the robot's head; pivot at the
+       rim so a squeeze grows up, never down onto the shoulders) + the robot (rigid) + the tentacle chains, renamed THE SWAY's
+       ewsway_c<k>_<j> so they trail, lag and settle behind every move by themselves (def `sway`), and the file's own Sway clip
+       is dropped. The bell pulses at R.bell = 0.55 of a living one (metal flexes less), still in the same rhythm. */
+    var JUF_RIM_Y = 0.03, JUF_TOP_Y = 0.17, JUF_HEAD_R = 0.215;
+    function _jufBuild(root) {
+        var body = root.getObjectByName('body');
+        if (!body || !body.isMesh || root.getObjectByName('ewJfBody')) return null;
+        var bones = [];
+        root.traverse(function (n) { var m = /^t(\d+)_j(\d+)$/.exec(n.name || ''); if (m) bones.push([n, m[1], m[2]]); });
+        if (!bones.length || !body.parent) return null;
+        var home = body.parent;   // the file's own root node (JellyfishUFO) under the loader's scene
+        bones.forEach(function (b) { b[0].name = 'ewsway_c' + b[1] + '_' + b[2]; });   // THE SWAY's chains (skins bind by object, not name)
+        /* cut the bell from the robot: a triangle is the bell's when its middle is above the top of the robot's head, or above
+           the rim and out past the head's reach */
+        var g = body.geometry, P = g.attributes.position, idx = g.index ? g.index.array : null, nT = (idx ? idx.length : P.count) / 3;
+        var bellI = [], botI = [];
+        for (var t = 0; t < nT; t++) {
+            var a = idx ? idx[t * 3] : t * 3, b = idx ? idx[t * 3 + 1] : t * 3 + 1, c = idx ? idx[t * 3 + 2] : t * 3 + 2;
+            var x = (P.getX(a) + P.getX(b) + P.getX(c)) / 3, y = (P.getY(a) + P.getY(b) + P.getY(c)) / 3, z = (P.getZ(a) + P.getZ(b) + P.getZ(c)) / 3;
+            var isBell = y > JUF_TOP_Y || (y > JUF_RIM_Y && Math.sqrt(x * x + z * z) > JUF_HEAD_R);
+            (isBell ? bellI : botI).push(a, b, c);
+        }
+        var B = new THREE.Group(); B.name = 'ewJfBody'; B.position.set(0, 0.25, 0);
+        var bell = new THREE.Group(); bell.name = 'ewJfBell'; bell.position.set(0, JUF_RIM_Y - 0.25, 0); B.add(bell);
+        var part = function (list, name) {
+            var pg = new THREE.BufferGeometry();
+            for (var k in g.attributes) pg.setAttribute(k, g.attributes[k]);
+            pg.setIndex(new THREE.BufferAttribute(P.count > 65535 ? new Uint32Array(list) : new Uint16Array(list), 1));
+            pg.computeBoundingBox(); pg.computeBoundingSphere();
+            var m = new THREE.Mesh(pg, body.material); m.name = name; m.castShadow = body.castShadow; m.receiveShadow = body.receiveShadow;
+            return m;
+        };
+        if (bellI.length && botI.length) {
+            var bm = part(bellI, 'ewJufBellMesh'); bm.position.set(0, -JUF_RIM_Y, 0); bell.add(bm);
+            var rm = part(botI, 'ewJufRobot'); rm.position.set(0, -0.25, 0); B.add(rm);
+            home.remove(body);
+        } else { home.remove(body); body.position.set(0, -JUF_RIM_Y, 0); bell.add(body); }   // (a file the cut can't read: the whole body pulses)
+        /* the tentacles' chain roots (and their skinned meshes, which follow their bones) ride the body */
+        bones.forEach(function (b) { if (b[2] === '0' && b[0].parent === home) { home.remove(b[0]); b[0].position.y -= 0.25; B.add(b[0]); } });
+        home.add(B);
+        var R = { p0: B.position.clone(), rim: false, core: false, bell: 0.55 };
         var clips = {};
         Object.keys(_JF_POSES).forEach(function (slot) { var p = _JF_POSES[slot]; clips[slot] = _jfClip(slot, p[0], p[1], R); });
         clips.castMagic = clips.cast; clips.castRanged = clips.cast; clips.castHeal = clips.castSupport; clips.run = clips.walk;
@@ -25471,6 +25526,8 @@ const ThreeRenderer = (function () {
         brainBody: function (root) { return _bbBuild(root); },
         /* 🪼 THE JELLYFISH, A REAL ONE (above, _jfBuild): the bell's pulse and swim; the arms and tentacles ride THE SWAY */
         jellyBody: function (root) { return _jfBuild(root); },
+        /* 🛸 THE JELLYFISH UFO SWIMS (above, _jufBuild): the same swim on its file; the bell pulses, the tentacles ride THE SWAY */
+        jellyUfo: function (root) { return _jufBuild(root); },
         /* 🔌 THE INTERFACE (above, _ifBuild): her body hung under the server cube, the wires made each frame, the pixel face */
         interfaceBody: function (root, anims, deps) { return _ifBuild(root, anims, deps || []); },
         /* 🃏 THE TAROTDACTYL (above, _tdBuild): the body's lift, the four wing bones, the card fan */
@@ -105867,6 +105924,70 @@ const ThreeRenderer = (function () {
         },
         /* THE IMPOSSIBLE STAIR: four flights round a square, every one climbing, the fourth ending where the first began (it works
            anyway); marble treads on a cloud, turning slowly so the lie is never seen from the same side twice */
+        /* ══ THE THRESHOLD (2026-12-01, mondo picked option 1 of the Janus room plan: "let's go with option 1, but no saturn in the sky"):
+           Janus's boss room deep under H-Wing. Three procs, all scenery round the 10 x 10 fight floor, none of them on the grid.
+           lone_door: a white door alone in its frame (the catalogue's own leaf and frame files, _hqWorksLeaf), `ajar` = degrees open,
+           a cold glow behind it when ajar. threshold_dome: the dome over the hall, stone, ribbed in bronze, an open eye at the top
+           (`domeR`, `squash`, `holeDeg`). floor_seams: thin gold strips on every square's edge of an `n` x `n` floor (3.5 m squares).
+           The dais under the floor: threshold_dais (`daisR`, `drop`). Nothing ticks; nothing on `state` (the building is viewer-local). */
+        lone_door: function (U, p) {
+            p = p || {};
+            var g = new THREE.Group(), W = 0.95, H = 2.1, ajar = (+p.ajar || 0) * Math.PI / 180;
+            var D = _hqData(), cat = (D && D.catalogue) ? D.catalogue.leaf_frame_only : null;
+            if (cat && cat.file && typeof _hqModelUrl === 'function' && typeof THREE.GLTFLoader === 'function') {
+                g.add(_miscModelInstance(_hqModelUrl(cat), true, (H + 0.22) * U, { fit: 'height', matPick: _hqPropMatPick }));
+            } else {
+                var fm = _hqMat('wood', 1, 1, { color: 0xe8e4da, shininess: 14 });
+                [-1, 1].forEach(function (sd) { var j = _hqBox(0.12, H + 0.12, 0.2, fm); j.position.set(sd * (W / 2 + 0.06) * U, ((H + 0.12) / 2) * U, 0); g.add(j); });
+                var hd = _hqBox(W + 0.24, 0.12, 0.2, fm); hd.position.y = (H + 0.06) * U; g.add(hd);
+            }
+            var hinge = new THREE.Group(); hinge.position.x = -(W / 2) * U; g.add(hinge);
+            var leaf = _hqWorksLeaf(U, W, H, 2, 1); leaf.position.x = (W / 2) * U; hinge.add(leaf);
+            hinge.rotation.y = -ajar;
+            if (ajar > 0.01) { var gl = _hzGlowSprite(1.6 * U, p.glow != null ? p.glow : 0xbfd0ff, 0.42, 0.05, 0.03, 0.5); gl.position.set(0, (H * 0.5) * U, -0.35 * U); g.add(gl); }
+            return g;
+        },
+        threshold_dome: function (U, p) {
+            p = p || {};
+            var g = new THREE.Group(), R = +p.domeR || 80, SQ = +p.squash || 0.5, HOLE = (+p.holeDeg || 12) * Math.PI / 180;
+            var stone = _hqMat(p.stone || 'marble', 14, 5, { color: (p.stoneColor != null) ? p.stoneColor : 0x4a4e5e, shininess: 6, side: THREE.DoubleSide });
+            var bronze = _hqMat(null, 1, 1, { color: 0x6a5230, shininess: 60, specular: 0x5a4420 });
+            var shell = new THREE.Mesh(new THREE.SphereGeometry(R * U, 64, 18, 0, Math.PI * 2, HOLE, Math.PI / 2 - HOLE), stone);
+            shell.scale.y = SQ; g.add(shell);
+            var ry = function (th) { return Math.cos(th) * R * SQ; }, rr = function (th) { return Math.sin(th) * R; };
+            /* the ribs: sixteen bronze bands from the springing line to the eye */
+            for (var k = 0; k < 16; k++) {
+                var a = k * Math.PI / 8, pts = [];
+                for (var i = 0; i <= 14; i++) { var th = HOLE + (Math.PI / 2 - HOLE) * i / 14; var r0 = rr(th) - 0.6; pts.push(new THREE.Vector3(Math.cos(a) * r0 * U, (ry(th) - 0.3) * U, Math.sin(a) * r0 * U)); }
+                g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 28, 0.55 * U, 6, false), bronze));
+            }
+            /* the eye's ring and the springing ring */
+            var eye = new THREE.Mesh(new THREE.TorusGeometry(rr(HOLE) * U, 1.4 * U, 10, 64), bronze); eye.rotation.x = Math.PI / 2; eye.position.y = ry(HOLE) * U; g.add(eye);
+            var foot = new THREE.Mesh(new THREE.TorusGeometry((R - 0.8) * U, 1.8 * U, 10, 96), stone); foot.rotation.x = Math.PI / 2; g.add(foot);
+            return g;
+        },
+        threshold_dais: function (U, p) {
+            p = p || {};
+            var g = new THREE.Group(), R = +p.daisR || 27, DROP = +p.drop || 2.5;
+            var stone = _hqMat('marble', 10, 2, { color: 0x3c3f4c, shininess: 10 });
+            var rock = _hqMat('rocks_5', 6, 4, { color: 0x2a2a32, shininess: 4 });
+            var bronze = _hqMat(null, 1, 1, { color: 0x7a5e34, shininess: 70, specular: 0x6a5028 });
+            var top = new THREE.Mesh(new THREE.CylinderGeometry(R * U, (R - 0.6) * U, 1.2 * U, 72), stone); top.position.y = (-DROP - 0.6) * U; g.add(top);
+            var band = new THREE.Mesh(new THREE.TorusGeometry(R * U, 0.22 * U, 6, 96), bronze); band.rotation.x = Math.PI / 2; band.position.y = -DROP * U; g.add(band);
+            var under = new THREE.Mesh(new THREE.ConeGeometry((R - 0.6) * U, R * 0.9 * U, 48, 6, true), rock); under.rotation.x = Math.PI; under.position.y = (-DROP - 1.2 - R * 0.45) * U; g.add(under);
+            return g;
+        },
+        floor_seams: function (U, p) {
+            p = p || {};
+            var g = new THREE.Group(), N = +p.n || 10, S = 3.5, L = N * S, T = 0.07;
+            var gold = _hqMat(null, 1, 1, { color: 0xc9a24a, shininess: 90, specular: 0x8a6a2a, emissive: 0x3a2808, emissiveIntensity: 0.6 });
+            for (var i = 0; i <= N; i++) {
+                var o = (-L / 2 + i * S) * U;
+                var a = new THREE.Mesh(new THREE.BoxGeometry(L * U, 0.012 * U, T * U), gold); a.position.set(0, 0.008 * U, o); g.add(a);
+                var b = new THREE.Mesh(new THREE.BoxGeometry(T * U, 0.012 * U, L * U), gold); b.position.set(o, 0.008 * U, 0); g.add(b);
+            }
+            return g;
+        },
         impossible_stair: function (U) {
             var g = new THREE.Group();
             var step = _hqMat('marble_light', 2, 1, { color: 0xfff4e0, shininess: 8 });
