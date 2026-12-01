@@ -64613,7 +64613,7 @@ const ThreeRenderer = (function () {
         if (S.still) L.push('Matrix walk ' + S.still.ms + ' ms/frame' + (S.still.off ? ' (still walk off)' : '') + ' · still groups ' + S.still.groups + ' (' + S.still.out + ' off the camera, ' + S.still.full + ' whole) · of ' + S.still.tops + ' pieces: ' + S.still.movers + ' moving, ' + S.still.fresh + ' new, ' + S.still.swept + ' swept' + (S.still.hid ? ' · ' + S.still.hid + ' hidden people left as they stand' : ''));
         if (S.freeze) { var FZ = S.freeze, FL = FZ.last; L.push('Freeze ' + (FZ.on ? 'on' : 'watching') + ' · ' + FZ.groups + ' groups · ' + FZ.still + ' still pieces never walked · ' + FZ.movers + ' movers (' + Object.keys(FZ.why).map(function (k) { return k + ' ' + FZ.why[k]; }).join(', ') + ')' + (FZ.late ? ' · ' + FZ.late + ' found late' : '') + (FL ? ' · this walk: ' + FL.walked + ' walked, ' + FL.swept + ' looked at, ' + FL.full + ' whole, ' + FL.out + ' off the camera' : '')); }
         if (S.instPass) L.push('Instance pass ' + S.instPass.batches + ' batches · ' + S.instPass.copies + ' copies · ' + S.instPass.left + ' left alone');
-        if (S.batch) { var bl = []; for (var bid in S.batch) { var b = S.batch[bid]; bl.push(bid + ' ' + b.phase + ' ' + b.pieces + '→' + b.batches + (b.broken ? ' (' + b.broken + ' broken)' : '') + (b.loose ? ' (' + b.loose + ' loose pieces stood in)' : '')); } if (bl.length) L.push('Static batch (pieces→draws): ' + bl.join(' · ') + ((typeof _hqStk !== 'undefined' && _hqStk.arrays.length) ? ' · sheet stacks ' + _hqStk.arrays.length + ' (' + _hqStk.sheets + ' sheets)' : '')); }
+        if (S.batch) { var bl = []; for (var bid in S.batch) { var b = S.batch[bid]; bl.push(bid + ' ' + b.phase + ' ' + b.pieces + '→' + b.batches + (b.broken ? ' (' + b.broken + ' broken)' : '') + (b.loose ? ' (' + b.loose + ' loose pieces stood in)' : '')); } if (bl.length) L.push('Static batch (pieces→draws): ' + bl.join(' · ') + ((typeof _hqStk !== 'undefined' && _hqStk.arrays.length) ? ' · sheet stacks ' + _hqStk.arrays.length + ' (' + _hqStk.sheets + ' sheets)' + ((_hqStk.skipped.refused | 0) || (_hqStk.skipped.resized | 0) ? ' · REFUSED ' + (_hqStk.skipped.refused | 0) + ' sheets in ' + (_hqStk.forgot | 0) + ' stacks, ' + (_hqStk.skipped.resized | 0) + ' resized layers left' : '') : '')); }
         if (S.why && S.why.length) {
             L.push('Own draw calls, why not merged (scene pass, one frame):');
             S.why.forEach(function (r) { L.push('  ' + pad(r[1], 6) + r[0]); });
@@ -116141,6 +116141,24 @@ const ThreeRenderer = (function () {
         var e = _hqStk.byImg.get(t.image); if (!e || e.arr._ew_dead) return null;
         return (e.key === _hqStackKey(t) && e.ver === t.version) ? e : null;   // sampled as the stack is, and the picture the layer was filled from
     }
+    /* THE REFUSED STACK LOOP: the most layers one stack may hold (the device's own limit; WebGPU's default is 256) */
+    function _hqStackLayerCap() {
+        var be = _hqStackBackend(), n = 0;
+        try { n = (be && be.device && be.device.limits) ? (be.device.limits.maxTextureArrayLayers | 0) : 0; } catch (e) { n = 0; }
+        return n >= 2 ? n : 256;
+    }
+    /* a refused stack: its sheets are remembered (never stacked again), it leaves the list, its bytes are given back and it is freed */
+    function _hqStackForget(arr) {
+        try {
+            if (!_hqStk.refusedImg && typeof WeakSet !== 'undefined') _hqStk.refusedImg = new WeakSet();
+            var L = arr._ew_srcs || [];
+            for (var i = 0; i < L.length; i++) { var t = L[i]; if (t && t.image) { if (_hqStk.refusedImg) _hqStk.refusedImg.add(t.image); var e = _hqStk.byImg.get(t.image); if (e && e.arr === arr) _hqStk.byImg.delete(t.image); } }
+            var at = _hqStk.arrays.indexOf(arr);
+            if (at >= 0) { _hqStk.arrays.splice(at, 1); _hqStk.sheets = Math.max(0, _hqStk.sheets - L.length); _hqStk.bytes = Math.max(0, (_hqStk.bytes | 0) - arr.image.width * arr.image.height * 4 * L.length); }
+            _hqStk.forgot = (_hqStk.forgot | 0) + 1;
+            try { arr.dispose(); } catch (eD) {}
+        } catch (e) {}
+    }
     /* fill every layer from its sheet's own picture, as three uploads that sheet; false when the card refused */
     function _hqStackFill(arr) {
         var be = _hqStackBackend(); if (!be) return false;
@@ -116150,10 +116168,19 @@ const ThreeRenderer = (function () {
             if (!td || !td.texture) { renderer.initTexture(arr); td = be.get(arr); }
             var gt = td && td.texture; if (!gt) return false;
             var L = arr._ew_srcs, w = arr.image.width, h = arr.image.height, q = be.device.queue; dev = be.device;
+            /* THE REFUSED STACK LOOP (2026-12-01, mondo's F3 in Bayside: 2 FPS for good, "Static batch: build 0→0 · props scan 0→0",
+               "terrain: not yet merged 9175", the shell re-recorded cold every frame). A stack the card refuses dropped the whole
+               merge, and the next merge put the same sheets in a new stack, refused again: the city's ~10,000 merged pieces handed
+               back, merged, handed back, for good. Now (1) a stack never holds more layers than the card allows
+               (maxTextureArrayLayers, 256 unless asked; the split below), (2) a layer whose picture is no longer the stack's size
+               (a sign painted again at a new width) is not copied (that copy is what the card refuses) and its piece keeps the old
+               picture, (3) a refused stack's sheets never stand in a stack again, and the dead stack is freed. */
+            var lay = _hqStackLayerCap(); if (L.length > lay) return false;
             /* the card's own refusal is not a throw: it comes back later. A refused stack is dropped and the shell merges again without it */
             try { if (dev.pushErrorScope && dev.popErrorScope) { dev.pushErrorScope('validation'); scoped = true; } } catch (eS) { scoped = false; }
             for (var i = 0; i < L.length; i++) {
                 var t = L[i];
+                if (!t || !t.image || t.image.width !== w || t.image.height !== h) { _hqStk.skipped.resized = (_hqStk.skipped.resized | 0) + 1; continue; }   // THE REFUSED STACK LOOP (2)
                 /* THE SIGNS STACK: a canvas goes in by three's own upload call (on Firefox as bytes, THE SOFT CANVASES: never the copy that waits) */
                 if (t.image && t.image.tagName === 'CANVAS' && typeof be.textureUtils._copyImageToTexture === 'function') { be.textureUtils._copyImageToTexture(t.image, gt, { size: { width: w, height: h }, format: gt.format }, i, !!t.flipY, !!t.premultiplyAlpha, 0); _hqStk.canvases = (_hqStk.canvases | 0) + 1; continue; }
                 q.copyExternalImageToTexture({ source: t.image, flipY: !!t.flipY }, { texture: gt, mipLevel: 0, origin: { x: 0, y: 0, z: i }, premultipliedAlpha: !!t.premultiplyAlpha }, { width: w, height: h });
@@ -116164,6 +116191,7 @@ const ThreeRenderer = (function () {
                 arr._ew_dead = true; _hqStk.skipped.refused = (_hqStk.skipped.refused | 0) + L.length;
                 console.warn('[HQ batch] the card refused a sheet stack (' + arr.name + '), its sheets stay their own', err && err.message);
                 try { if (_hq) { _hqBatchDrop(_hq); _hq.batch = null; _hq.batchP = null; } } catch (eB) {}
+                _hqStackForget(arr);   // THE REFUSED STACK LOOP (3): never stacked again, the dead stack freed (after its pieces were handed back)
             }, function () {}); } catch (eP) {} }
             arr._ew_gpu = gt; _hqStk.fills++;
             var V = arr._ew_vers || (arr._ew_vers = []); arr._ew_cv = false; for (var v = 0; v < L.length; v++) { V[v] = L[v].version; if (L[v].image && L[v].image.tagName === 'CANVAS') arr._ew_cv = true; }   // THE SIGNS STACK: the paint each layer was filled from
@@ -116192,6 +116220,7 @@ const ThreeRenderer = (function () {
                 uses.set(t.image, (uses.get(t.image) | 0) + 1);
                 if (seen.has(t.image)) continue;
                 seen.add(t.image);
+                if (_hqStk.refusedImg && _hqStk.refusedImg.has(t.image)) continue;   // THE REFUSED STACK LOOP (3): the card said no to it once
                 var e0 = _hqStk.byImg.get(t.image); if (e0 && !e0.arr._ew_dead && e0.ver === t.version) continue;
                 var k = _hqStackKey(t); (groups[k] || (groups[k] = [])).push(t);
             }
@@ -116200,11 +116229,11 @@ const ThreeRenderer = (function () {
                A bucket over the limit is cut into the fewest stacks that each fit, the most worn sheets together in the first, so
                the pieces still merge within each. A stack is a look, so nothing else changes. All stacks together stay under
                320 MB. The whole bucket left out, as before: window.EW_HQ_STACK_NO_SPLIT before the room. */
-            var parts = [], LIM = 100663296, noSplit = (typeof window !== 'undefined' && !!window.EW_HQ_STACK_NO_SPLIT);
+            var parts = [], LIM = 100663296, noSplit = (typeof window !== 'undefined' && !!window.EW_HQ_STACK_NO_SPLIT), LAY = _hqStackLayerCap();
             for (var kg in groups) {
-                var G0 = groups[kg], sz0 = G0[0].image.width * G0[0].image.height * 4, per = Math.floor(LIM / sz0);
+                var G0 = groups[kg], sz0 = G0[0].image.width * G0[0].image.height * 4, per = Math.min(LAY, Math.floor(LIM / sz0));   // (THE REFUSED STACK LOOP (1): and never more layers than the card takes)
                 if (G0.length < 2) { K.alone = (K.alone | 0) + 1; continue; }
-                if (sz0 * G0.length <= LIM) { parts.push([kg, G0]); continue; }
+                if (sz0 * G0.length <= LIM && G0.length <= LAY) { parts.push([kg, G0]); continue; }
                 if (noSplit || per < 2) { K.tooBig = (K.tooBig | 0) + G0.length; continue; }
                 G0.sort(function (a, b) { return (uses.get(b.image) | 0) - (uses.get(a.image) | 0); });
                 for (var left = G0.length, at = 0, np = Math.ceil(G0.length / per); np > 0; np--) { var take = Math.ceil(left / np); if (take >= 2) parts.push([kg, G0.slice(at, at + take)]); else K.alone = (K.alone | 0) + take; at += take; left -= take; }
@@ -116216,7 +116245,7 @@ const ThreeRenderer = (function () {
                 arr.format = THREE.RGBAFormat; arr.type = THREE.UnsignedByteType; arr.wrapS = t0.wrapS; arr.wrapT = t0.wrapT; arr.magFilter = t0.magFilter; arr.minFilter = t0.minFilter;
                 arr.anisotropy = t0.anisotropy; arr.colorSpace = t0.colorSpace; arr.flipY = false; arr.premultiplyAlpha = t0.premultiplyAlpha; arr.generateMipmaps = t0.generateMipmaps;
                 arr.name = 'ew sheet stack ' + w + 'x' + h + ' x' + n; arr._ew_stack = true; arr._ew_srcs = G.slice(); arr.needsUpdate = true;
-                if (!_hqStackFill(arr)) { arr._ew_dead = true; try { arr.dispose(); } catch (eD) {} K.refused = (K.refused | 0) + n; continue; }
+                if (!_hqStackFill(arr)) { arr._ew_dead = true; try { arr.dispose(); } catch (eD) {} K.refused = (K.refused | 0) + n; if (_hqStk.refusedImg) for (var jr = 0; jr < n; jr++) _hqStk.refusedImg.add(G[jr].image); continue; }
                 for (var j = 0; j < n; j++) _hqStk.byImg.set(G[j].image, { arr: arr, layer: j, key: k2, ver: G[j].version });
                 _hqStk.arrays.push(arr); _hqStk.sheets += n; _hqStk.bytes = (_hqStk.bytes | 0) + sz * n;
             }
