@@ -3306,3 +3306,11 @@ mockups): https://claude.ai/artifact/W8ab29S2ew5w6rg5vkZSCS.
 - **E still uses what is in front of you** (person, door, seat, car, getting out of a car): three-renderer.js asks `_hqFindTarget` first, so every `[E]` prompt stays true and E still closes what E opened. E with nothing in front = next member. **ENTER only ever uses.**
 - No cycling at a wheel, on the board, on a ladder, seated or swimming; one swap per 250 ms. Q holsters a drawn door gun first (F also holsters; the hints now say F).
 - Q no longer opens DISPATCH. The DISPATCH desk in the building (its counter) is untouched.
+
+## THE MAP, THE UNDERGROUND'S OWN SHEET (2026-11-30)
+mondo: the underground on the map was "a bunch of randomly placed disconnected zones". THE MAP's UNDERGROUND tab now draws every underground
+room at its place in data.js `HQ_UNDER_SHEET.rooms` (map.js `_zmAt`), laid as one connected block, north up; `HQ_UNDER_SHEET.links` = dashed
+lines (`.hq-zm-ulink`) for ways that are not a shared wall. No ghost boxes of the other layer on either sheet any more. The plan, the layout
+and what a new underground room must add: docs/notes/world-layout.md "THE CONNECTED UNDERGROUND + THE POLAR HOLES". Probe: enter a small
+room, `window._hqOpenDirectory()`, click `[data-mapmode=world]` then `[data-zmlayer=under]` (playtest_city.js hides the pause panel after a
+view's settle: take the picture from a copy without that line).

@@ -7923,6 +7923,7 @@ html.ew-mobile .pause-card { max-height: calc(100dvh - 16px); }
 .hq-zm .hq-zm-unk { fill: #11141c; stroke: rgba(255,255,255,0.35); stroke-width: 1px; stroke-dasharray: 6 5; vector-effect: non-scaling-stroke; }
 .hq-zm .hq-zm-q { font-size: calc(var(--zs) * 22px); stroke-width: calc(var(--zs) * 4px); fill: #8a8f9c; }
 .hq-zm .hq-zm-ghost { fill: rgba(255,255,255,0.03); stroke: rgba(255,255,255,0.28); stroke-width: 1px; stroke-dasharray: 5 6; vector-effect: non-scaling-stroke; }
+.hq-zm .hq-zm-ulink { fill: none; stroke: rgba(255,255,255,0.55); stroke-width: 2px; stroke-dasharray: 7 6; vector-effect: non-scaling-stroke; pointer-events: none; }   /* THE UNDERGROUND'S OWN SHEET (11-30): a way between two rooms that do not touch */
 .hq-zm-card .hq-row b { display: inline-flex; align-items: center; gap: 6px; }
 .hq-zm-card .hq-zm-sw { display: inline-block; width: 10px; height: 10px; border: 1px solid #fff; flex: none; }
 .hq-zm-card .hq-zm-sub { margin: 8px 0 2px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: .16em; color: #9aa0ac; }
