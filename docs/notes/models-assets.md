@@ -3005,3 +3005,17 @@ like a boss fight (no boss fight planned yet, just want the look of one)".
   dark bronze, a little shine) is what makes it bronze; 0xa8743a read as gold plastic.
 - WHERE: the Basilica's apse (`docs/areas/afterlife/districts/B.js` dress), see areas-complexes.md "THE AFTERLIFE, THE BASILICA".
   Originals, concepts, prep.js: project files `resurrection-statue/`.
+
+## THE JAPANESE SCHOOL PACK (2026-12-01, bake-school-pack.py; mondo's upload)
+mondo 12-01 (R2 dirtymondo inbox/): "you can use some of the assets like the desks and stuff for the school and classroom, also put the tape
+recorder in the classroom". BitSoft's "Japanese School" (fab.com; readme: personal + commercial use, never redistributed or resold as an asset)
+and a cgtrader portable tape recorder. The zips live at R2 dirtymondo `project-files/asset-packs/bitsoft-japanese-school/` and
+`…/cgtrader-taperecorder/`. `python3 -I bake-school-pack.py "<…>/Japanese School - single classroom.blend" <Taperecorder dir> <out>` cuts the
+classroom's pieces out of the single-classroom .blend (the master copies at the blend's origin carry a live mirror half: the tool takes placed,
+whole copies) and writes 31 GLBs to R2 `Assets/world/packs/bitsoft_japanese_school/jsch_<name>.glb` (catalogue group `Japanese School pack`,
+data.js HQ_CATALOGUE_ALL `jsch_*`, optimized copies made). Real metres. THE FRONT (+Z): a seat, a desk set and the teacher's desk (`jsch_podium`)
+face the way their user LOOKS; a wall piece faces the room. Pieces: desk sets (blue / red / bare), desk, chair, the teacher's desk + platform,
+the blackboard (with writing / wiped), the book cabinet, the cubbies (long / half), the wall clock, the PA speaker, a ceiling AC grille and strip
+light, a school bag, a notebook, the pointer, the EXIT sign, six posters + four notices (flat one-sided quads, Japanese text, double-sided in
+the GLB), the tape recorder (`jsch_tape_recorder`, for the D.U.M.B. psychic classroom). Left out: the hallway, staircase and room shells, the
+sliding doors (every door in the game swings), the curtains, the cubby with bags (the bags stand off the holes in the blend).
