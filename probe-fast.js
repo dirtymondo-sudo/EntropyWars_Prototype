@@ -77,6 +77,11 @@ function patchContext(context) {
     } catch (e) {}
     return route.fallback();
   }).catch(() => {});
+  /* EW_PROBE_SWAP="<regex>=><local file>;..." (2026-12-01): answer a model URL (and its optimized copy) from a local file, to look at a fixed GLB in the game before it is uploaded. */
+  for (const pair of String(process.env.EW_PROBE_SWAP || '').split(';').filter(Boolean)) {
+    const [re, file] = pair.split('=>');
+    context.route(new RegExp(re), (route) => route.fulfill({ status: 200, contentType: 'model/gltf-binary', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(file) })).catch(() => {});
+  }
   const np = context.newPage.bind(context);
   context.newPage = async (...a) => { if (!context.__ewInit) { context.__ewInit = true; await context.addInitScript(HOLD_INIT); } return patchPage(await np(...a)); };
   return context;

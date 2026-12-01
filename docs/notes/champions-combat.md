@@ -7549,6 +7549,22 @@ every one of the old seven sits on the race it suits. Kits and numbers are a FIR
 - NOT DONE: own finishers (typed defaults), own cast clips, a HUD counter for the Debt / Blood / pages (floating texts only),
   pixel sprites + portraits for the four new looks, AI rows untrained on the new kits.
 
+
+### THE WARLOCK FIX + THE PIXEL SPRITES (2026-12-01, mondo: "the warlock is messed up and they till need their sprite ai sprites")
+- What was wrong: the Warlock's floor-long cloak hangs beside his hands in the A-pose, so Meshy's auto-rig gave the cloak and the
+  feather mantle to the ARM bones (and the cloak's sides to the legs). In the game his arms drop and his feet spread, and the cloak
+  webbed out to his hands like two wings. The rig, the clips and the idle stance (the shared UAL combat stance, the Sorcerer stands
+  the same) were fine.
+- Fix: `bake-cape-fix.py` (repo tool, numpy, no Blender) moves every arm weight farther than 3.5-6 cm from the arm (bare skin only
+  past 14-20 cm, found by the texture) to the torso bone at that height, every leg weight farther than 11-16 cm from the leg to
+  Hips, gives bare forearm + hand skin fused to the cloak wholly to its arm, and cuts the 204 triangles that still webbed a hand to
+  the cloak. New file `races/witch/male/Meshy_AI_warlock_Running_v2.glb` (+ its KTX2 copy); the old file stays on R2. In the game
+  the cloak now hangs straight in idle and attack. Proof: /mnt/project-files/wizard-split/warlock_fix_proof.jpg.
+- Pixel sprites (models-assets.md "THE PIXEL SPRITES FROM SPRITE AI"), restyles at 128 of mondo's four picked concepts:
+  `witch/male/warlock_px.png`, `sorcerer/male/sorcerer_px.png` (sprites.js _NEW_MALE_SPRITES), `sorcerer/female/sorceress_px.png`,
+  `wizard/female/wizardf_px.png` (_NEW_FEMALE_SPRITES). The Witch keeps her black mage sheet, the male Wizard his.
+- Probe help: probe-fast.js `EW_PROBE_SWAP="<regex>=><local glb>"` answers a model URL (and its optimized copy) from a local file,
+  so a fixed GLB is seen in the game before it is uploaded.
 ## THE BARBARIAN + THE AMAZON (2026-11-30, thread "Build the Barbarian and the Amazon"; Hyperbolea thread 4)
 mondo approved the Hyperbolea plan (https://claude.ai/artifact/NTGDv3f8SQnu2qLTYnRvrU) and picked the looks from concept sheet 3
 (project files `barbarian-amazon/sheet_3_round2.jpg`: 10 him, 12 her, 14 the Amazon, 16 the greatsword; spear 8 + shield 9 from sheet 2).
