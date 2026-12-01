@@ -65316,7 +65316,7 @@ const DOOR_HQ = {
                 {key:'metal_shelving',x:5.25,z:5.25,face:90,y:15.75}, {key:'metal_shelving',x:5.25,z:12.25,face:90,y:15.75}, {key:'cardboard_boxes',x:12.25,z:5.25,face:20,y:15.75}, {key:'psx_bandage_mp_1',x:5.25,z:8.05,face:0,y:16.95},
             ],
             agents: [],
-            npcSpots: [{x:11.2,z:-9.45,face:270,race:'medic',gender:'male',stay:true,fixed:true,friend:true,label:'DOCTOR'},{x:11.38,z:11.55,face:180,race:'plastic surgeon',gender:'male',y:5.25,stay:true,fixed:true,friend:true,label:'PLASTIC SURGEON'},{x:1.75,z:6.47,face:0,race:'medic',gender:'female',y:15.75,stay:true,fixed:true,friend:true,label:'THE NIGHT NURSE'},{x:-1.4,z:2.1,face:270,race:'shadow entity',y:15.75,stay:true}],
+            npcSpots: [{x:11.2,z:-9.45,face:270,race:'medic',gender:'male',stay:true,fixed:true,friend:true,label:'DOCTOR'},{x:11.38,z:11.55,face:0,race:'plastic surgeon',gender:'male',y:5.25,stay:true,fixed:true,friend:true,label:'PLASTIC SURGEON'},{x:1.75,z:6.47,face:0,race:'medic',gender:'female',y:15.75,stay:true,fixed:true,friend:true,label:'THE NIGHT NURSE'},{x:-1.4,z:2.1,face:270,race:'shadow entity',y:15.75,stay:true}],
             onlineSpots: [],
             lines: [],
             spawn: {x:-5.6,z:0,face:90},

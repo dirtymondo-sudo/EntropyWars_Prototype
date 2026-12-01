@@ -172,7 +172,7 @@ const friend = (race, u, v, face, L, gender, label) => { who(race, u, v, face, L
   dec('rug_round', 5.0, 6.2, 0, L); dec('office_plant', 7.6, 5.4, 0, L); dec('office_plant', 4.4, 7.6, 0, L); dec('tulip_chair', 7.5, 6.6, 270, L);
   dec('painting_landscape', 5.6, 7.92, 0, L, { y: 1.8 }); dec('painting_landscape', 7.92, 6.2, 270, L, { y: 1.8 });
   sign('COSMETIC SURGERY · NO WAITING', 6, 7.9, L + 3.2, 5.0, 0.45, 180, '#8a5a7a', '#fbf1f6', 'sans');
-  friend('plastic surgeon', 7.25, 7.3, 180, L, 'male', 'PLASTIC SURGEON');   // mondo 12-01: yes, he works the cosmetic wing
+  friend('plastic surgeon', 7.25, 7.3, 0, L, 'male', 'PLASTIC SURGEON');   // mondo 12-01: yes, he works the cosmetic wing
   pane2('u', 0, 0, 3, L); pane2('u', 0, 5, 8, L); pane2('u', 8, 0, 4, L); pane2('u', 8, 4, 8, L); pane2('v', 8, 5, 8, L);
   stop(3, 4, L); stop(2, 2.4, L); stop(4, 1.5, L); stop(6.5, 2.5, L); stop(2, 6, L); stop(6, 6, L);
 }
