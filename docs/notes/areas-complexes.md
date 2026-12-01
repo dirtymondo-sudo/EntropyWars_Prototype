@@ -16434,3 +16434,22 @@ the height plan (`/mnt/project-files/north-hole/height_plan.png`, "looks good").
   `northpole_agartha` (end a written by bake-mountains.js from H's anchor `shaft`, Agartha's vault leaf) leads to AGARTHA'S NORTH GATE: plan
   `ug-agartha.js` step + door (38,0 N, level 118), a two-square passage into the Spire's chamber (end b, x 31.5; bake-agartha.js checks it).
 - Nobody guards it yet (no resident list for it on the board).
+
+## THE D.U.M.B., CLASSROOM 7 — the psychic students' classroom (2026-12-01, owner side, mondo's OK in thread "Add a psychic classroom to the D.U.M.B.")
+mondo 12-01: "maybe a classroom in the DUMB or a room set up to look like a normal classroom for psychic students"; then, with the Japanese
+School pack: "you can use some of the assets like the desks and stuff for the school and classroom, also put the tape recorder in the classroom".
+Plan picture: `/mnt/project-files/dumb-psychic-classroom/plan.png` (+ `where.png`).
+- WHERE: a block of rock of the White Rooms' plot P02-01 opened by `draw-dumb.js` (global squares 30..35 by 12..23, level 2 = 3.5 m) + one square
+  of the Range's plot P02-02 (35 by 24..28): the way down to the Dream Wing's back lobby, flat (the lobby's east end is at 3.5 m too). Nothing
+  built before moved; Sub-Level 7 (x 36+) untouched. Cards A's east side is closed by a wall in the passage.
+- WHAT: `docs/areas/dumb/districts/R.js` `classroom()` (room frame u = x − 30, v = y − 12): THE BOOTH v 0..3 (dark metal walls, two warm
+  low lamps, the long desk at the glass, a reel-to-reel, a film camera on its tripod, files) · CLASSROOM 7 u 0..5 v 3..9 (cream walls on a
+  wood dado, linoleum; the blackboard `jsch_board_blank` with the card lesson chalked on it, the alphabet in 26 drawn cards, the podium on its
+  platform with THE TAPE RECORDER `jsch_tape_recorder` on it, 12 `jsch_desk_set` facing the board, the cabinet, the cubbies + bags, the class
+  pet's cage, the TV cart) and ONE-WAY GLASS on the north wall's east half (bright class, dark booth: it reads as a mirror) · the STAFF
+  PASSAGE u 5..6 (hall to booth, STAFF ONLY door) · THE SCHOOL HALL v 9..12 (lockers, fountain, notice board, bench).
+- PEOPLE (4): the Professor at the board, the Telepath twins (male + female: npc `gender`), one Man in Black in the booth.
+- A PACK WALL PIECE IN A KIT ROOM: `jsch_board_blank` is no catalogue `wall` piece, so R.done() steps it out of the kit wall (v 3.07 -> 3.12)
+  and the room's ground under it reads as the wall's top (7 m): it needs `floor: true` (+ `noSeat`) or it hangs over the ceiling. Chalk text
+  in front of it at v 3.16.
+- Real lights: none added (the base's ten are taken). Fights fit: the desks are decor.
