@@ -441,39 +441,39 @@ ${pr(lastProps)}
             spawn: { x: 0, z: 24, face: 0 },
         },`;
 
-/* THE THRESHOLD: the floor is level FY (the fight's squares: 10 x 10 at 3.5 m, centred, the grid's own lines); the landing LY2 = FY + 7
+/* THE THRESHOLD: the floor is level FY (the fight's squares: 12 x 12 at 3.5 m (mondo 12-01), centred, the grid's own lines); the landing LY2 = FY + 7
    at its north edge, the flight down between them; everything else is scenery off the grid */
 const TW = 168, FY = 7, LY2 = 14;
 const tProps = [];
 const TP = (key, x, z, more) => tProps.push(Object.assign({ key, x: r2(x), z: r2(z) }, more || {}));
-TP('floor_seams', 0, 0, { y: FY, n: 10 });
-TP('threshold_dais', 0, 0, { y: FY, daisR: 27, drop: 2.5 });
+TP('floor_seams', 0, 0, { y: FY, n: 12 });
+TP('threshold_dais', 0, 0, { y: FY, daisR: 32, drop: 2.5 });
 TP('threshold_dome', 0, 0, { y: FY + 30, domeR: 82, squash: 0.52, holeDeg: 11 });
 /* the twelve bronze gates on the dais, between the floor's corners and its rim, every one facing the floor (none in the flight's way) */
 for (let k = 0; k < 12; k++) {
-    const deg = 15 + k * 30, a = deg * Math.PI / 180, R = 25.2;
+    const deg = 15 + k * 30, a = deg * Math.PI / 180, R = 30.2;
     const x = Math.sin(a) * R, z = -Math.cos(a) * R;   // compass degrees: 0 = north (-z)
     TP('jt_bronze_gate', x, z, { y: FY - 2.5, face: (deg + 180) % 360, noBlock: true });
     if (k % 2 === 0) TP('cnd_floor_brass', x * 0.93, z * 0.93, { y: FY - 2.5 });
     else TP('cnd_floor_brass', x * 0.93, z * 0.93, { y: FY - 2.5, noLight: true });
 }
 /* the landings: white doors standing alone on floating marble, at every height, all round (a landing's top = its row's y + 8.0) */
-const LANDS = [[200, 38, 12, 0], [235, 46, 26, 30], [262, 36, 5, 0], [300, 52, 34, 0], [328, 41, 18, 45], [32, 44, 22, 0], [64, 37, 9, 20],
-               [96, 50, 30, 0], [128, 40, 15, 0], [160, 47, 38, 60], [180, 62, 20, 0], [280, 64, 44, 0], [20, 66, 50, 0], [140, 68, 52, 0]];
+const LANDS = [[200, 43, 12, 0], [235, 51, 26, 30], [262, 41, 5, 0], [300, 57, 34, 0], [328, 46, 18, 45], [32, 49, 22, 0], [64, 42, 9, 20],
+               [96, 55, 30, 0], [128, 45, 15, 0], [160, 52, 38, 60], [180, 67, 20, 0], [280, 69, 44, 0], [20, 71, 50, 0], [140, 73, 52, 0]];
 LANDS.forEach(([deg, R, top, ajar]) => {
     const a = deg * Math.PI / 180, x = Math.sin(a) * R, z = -Math.cos(a) * R;
     TP('jt_float_landing', x, z, { y: r2(top - 8.0), face: (deg * 7) % 360 });
     TP('lone_door', x - Math.sin(a) * 1.8, z + Math.cos(a) * 1.8, { y: top, face: (deg + 180) % 360, ajar });   // on the landing's near half, facing the floor
 });
 /* the stairs that join them, and the ones that go nowhere (a flight rises 4.8 m over 8 m along its +x) */
-[[215, 41, 10, 300], [250, 42, 19, 210], [315, 47, 25, 40], [45, 41, 14, 120], [80, 44, 20, 350], [112, 45, 23, 200], [150, 44, 28, 80],
- [190, 55, 26, 150], [270, 58, 38, 10], [345, 58, 30, 260], [10, 56, 40, 170], [120, 60, 44, 300]].forEach(([deg, R, y, face]) => {
+[[215, 46, 10, 300], [250, 47, 19, 210], [315, 52, 25, 40], [45, 46, 14, 120], [80, 49, 20, 350], [112, 50, 23, 200], [150, 49, 28, 80],
+ [190, 60, 26, 150], [270, 63, 38, 10], [345, 63, 30, 260], [10, 61, 40, 170], [120, 65, 44, 300]].forEach(([deg, R, y, face]) => {
     const a = deg * Math.PI / 180;
     TP('jt_float_stair', Math.sin(a) * R, -Math.cos(a) * R, { y, face });
 });
 /* the landing you arrive on: two candles at the door, and the lit stair's foot */
-TP('cnd_floor_brass', -2.6, -40.6, { y: LY2 }); TP('cnd_floor_brass', 2.6, -40.6, { y: LY2 });
-TP('cnd_floor_brass', -4.2, -18.6, { y: FY }); TP('cnd_floor_brass', 4.2, -18.6, { y: FY });
+TP('cnd_floor_brass', -2.6, -44.1, { y: LY2 }); TP('cnd_floor_brass', 2.6, -44.1, { y: LY2 });
+TP('cnd_floor_brass', -4.2, -22.1, { y: FY }); TP('cnd_floor_brass', 4.2, -22.1, { y: FY });
 const thresh = `        hwing_threshold: {
             label: 'THE THRESHOLD',
             kind: 'box', noWalkers: true,
@@ -483,20 +483,20 @@ const thresh = `        hwing_threshold: {
                 mood: { lamp: 0xffc080, glow: 0xffa860, strip: 0xffd8a0, light: 0xa8b8ff, ambient: 0.34, night: 1 },
                 sky: { night: 1, lock: true, tint: 0x0b0c1e, tintAmt: 0.95, stars: 1.4, nebula: 0.3, fog: { color: 0x101322, amount: 0.42, top: 0.06, band: 0.5, density: 0.007 }, scenery: 'none', doors: false },
                 lights: [{ x: 0, z: 0, y: ${FY + 14} }, { x: -12, z: -12, y: ${FY + 6} }, { x: 12, z: 12, y: ${FY + 6} }, { x: 12, z: -12, y: ${FY + 6} }, { x: -12, z: 12, y: ${FY + 6} }],
-                plate: { x: 0, z: -40.6, y: ${LY2 + 3.4} }, look: HQ_ROOM_LOOKS.threshold,
+                plate: { x: 0, z: -44.1, y: ${LY2 + 3.4} }, look: HQ_ROOM_LOOKS.threshold,
                 atmos: { kind: 'motes', n: 120, color: 0xb8c4ff } }),
             terrain: {
                 res: 0.875, floor: 'calm_obsidian_plain', cliff: 'rocks_5', path: 'marble',
                 noise: { amp: 0, scale: 9 }, outer: { m: 2, keep: 0, lift: -300 },
                 void: { rock: 'rocks_5', glow: 0x1a2048, glowY: -30, fall: -8 },
                 features: [
-                    { k: 'plateau', x: 0, z: 0, w: 35, d: 35, h: ${FY}, edge: 0.15, float: true, depth: 2.5 },
-                    { k: 'plateau', x: 0, z: -38.5, w: 7, d: 7, h: ${LY2}, edge: 0.15, float: true, depth: 2.0 },
-                    { k: 'ramp', x0: 0, z0: -17.5, x1: 0, z1: -35, w: 7, h0: ${FY}, h1: ${LY2}, stairs: true, float: true },
+                    { k: 'plateau', x: 0, z: 0, w: 42, d: 42, h: ${FY}, edge: 0.15, float: true, depth: 2.5 },
+                    { k: 'plateau', x: 0, z: -42, w: 7, d: 7, h: ${LY2}, edge: 0.15, float: true, depth: 2.0 },
+                    { k: 'ramp', x0: 0, z0: -21, x1: 0, z1: -38.5, w: 7, h0: ${FY}, h1: ${LY2}, stairs: true, float: true },
                 ],
             },
             doors: [
-                { id: 'hall', wall: 'free', x: 0, z: -41.6, y: ${LY2}, face: 180, leaf: '${PLAIN}', label: 'THE LAST HALL', action: { room: 'hwing_lasthall', at: 'threshold' } },
+                { id: 'hall', wall: 'free', x: 0, z: -45.1, y: ${LY2}, face: 180, leaf: '${PLAIN}', label: 'THE LAST HALL', action: { room: 'hwing_lasthall', at: 'threshold' } },
             ],
             counters: [],
             props: [
@@ -506,7 +506,7 @@ ${pr(tProps)}
             crowdAll: true,
             npcSpots: [{ x: 0, z: 8.75, y: ${FY}, face: 0, race: 'janus', gender: 'male', label: 'JANUS · BOSS', stay: true, boss: true }],
             onlineSpots: [], lines: [],
-            spawn: { x: 0, z: -37.5, face: 180 },
+            spawn: { x: 0, z: -41, face: 180 },
         },`;
 
 const block = `        /* <H-WING> — WRITTEN BY docs/plans/door-hq-2/hwing.js (edit the tool, run --write). DOOR HQ 2.0 wave 4 (2026-11-26), plans/5_h_wing.png:
