@@ -16455,7 +16455,11 @@ Plan + floor pictures: `/mnt/project-files/hospital-plan/` (PLAN.md). Built on t
 - **PEOPLE:** THE CROWD CAP stands ONE body of a race + gender a room, so: one DOCTOR (Medic M, Emergency's resus) and THE NIGHT NURSE (Medic F,
   floor 4), both `friend` (never a fight). One Shadow Entity in the Night Ward's hall, `stay` (LEARNT: a wandering native on an upper floor's
   slab reads the ground under it and drops to floor 1, where it started a fight at the lift). Roamers from the city's table walk floor 1.
-  The Medic has no place on mondo's Relationship Web yet; the Plastic Surgeon is not placed (both his call).
+  mondo 12-01 "yes to all 3": the Plastic Surgeon stands in the cosmetic wing (floor 2, by the desk, `stay`, friend); the board has a place
+  NEW HAVEN HOSPITAL (`chosp_newhaven`, inside University, src `map:city:U:Clinic`) with Medic M + F + the Plastic Surgeon as members
+  (written through D1, guarded on `t`; backup `backup/20261201T2220Z/boards/main`). The theatres' table + ceiling light are Meshy now
+  (catalogue `operating_table` h 0.9, long along x; `surgical_lamp` h 1.2, hung at y = WH - 1.2; R2 `Assets/world/props/meshy/hospital/`,
+  KTX2 copies; originals + concepts in project files hospital-plan/meshy/).
 - **LEARNT:** a 2 x 2 `ghost` is a capsule whose round ends reach t/2 (3.4 m) past it: the lift core is two 1 x 2 ghosts.
 - Checks: find-doorways (8 clear), find-softlocks (0), find-doors (0), find-step-doors (the same 7 as before, none the clinic).
 
