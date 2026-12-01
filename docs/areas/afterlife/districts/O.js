@@ -28,7 +28,7 @@
    tunnel's mouth on the sand a platform at 6 m, reached from the fifth row; the north and south ones are boxes under a canopy (a throne each).
    A porch stands before the north and the south gate, a chariot on each. THE FOUR STAIRS (the vomitoria) climb from the ring corridor, in
    bays 8, 24, 40 and 56 (the diagonals), up through the upper seats onto the walk.
-   THE PEOPLE (2026-11-18): the Pope sits on the south throne, a crowd sits and stands in the seats (a race as often as it is placed; the game
+   THE PEOPLE (2026-11-18): the Emperor (the Pope until 2026-12-01) sits on the south throne, a crowd sits and stands in the seats (a race as often as it is placed; the game
    shows the 20 people nearest the walker), the north throne is the walker's to sit in (E).
    STILL TO DO: the rooms under the sand (the hypogeum) and its lifts; the second storey walked. */
 'use strict';
@@ -261,7 +261,7 @@ exports.people = ctx => { const { native, npc, gx, gz } = ctx, cx = gx(CX), cz =
        game shows the 20 people nearest the walker (data.js HQ_CROWD_RULES.areaMax, three-renderer.js _hqTickCrowdNear), so the seats are written
        full enough to read as a crowd from the sand: 29 people in the building. */
     const R2D = 180 / Math.PI, W2 = v => Math.round(v * 100) / 100, inward = th => faceOf(-Math.cos(th), -Math.sin(th));
-    npc.push({ x: cx, z: W2(cz + OV.b + 4.6), y: BOX_Y + 0.1 + 0.55, face: 0, race: 'pope', pose: 'hqSit' });   // the Pope on the south throne, looking down the arena
+    npc.push({ x: cx, z: W2(cz + OV.b + 4.6), y: BOX_Y + 0.1 + 0.55, face: 0, race: 'emperor', pose: 'hqSit' });   // the Emperor on the south throne, looking down the arena (2026-12-01, mondo: "the emperor can go on the colliseum's throne"; the Pope sits in the Basilica's apse now, B.js)
     /* seated on the front of a row (legs over the row below), or standing; four of them walk their rounds from the seats */
     const rowAt = (id, th, f) => { const G = RINGS.find(g => g.id === id), p = pt(th / R2D, G.d0 + (f == null ? 0.3 : f)); return { x: W2(cx + p[0]), z: W2(cz + p[1]), face: inward(th / R2D) }; };
     [['fortune teller', 'low3', 250], ['cowboy', 'low5', 292], ['wizard', 'low2', 112], ['politician', 'low6', 68], ['televangelist', 'low4', 205], ['banker', 'up2', 335],
