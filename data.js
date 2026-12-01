@@ -91885,6 +91885,7 @@ const DOOR_HQ = {
             npcSpots: [{ x: 0, z: 8.75, y: 7, face: 0, race: 'janus', gender: 'male', label: 'JANUS · BOSS', stay: true, boss: true }],
             onlineSpots: [], lines: [],
             spawn: { x: 0, z: -41, face: 180 },
+            battle: { on: true, pvp: true, label: 'The Threshold', S: 12, sq: 3.5, x: 0, z: 0 },   // THE PVP BOARD (mondo 12-01: "make it a PvP map too"): the 12 x 12 floor itself, the arenas' own house
         },
         /* </H-WING> */
         /* ── HOME — the childhood-home threshold (SCAFFOLDING, MASTER A0 /
@@ -116842,8 +116843,12 @@ function hqBattleMapBuild(roomId) {
     const cells = []; for (let y = 0; y < S; y++) { const row = []; for (let x = 0; x < S; x++) row.push({ key: base, tile: 0 }); cells.push(row); }
     const label = String(b.label || room.label || roomId).trim() || roomId;
     _HQ_ARENA_SITE_LAYOUTS[id] = { env: _hqBattleMapEnv(room) };   // hqFieldLayout's source (the arenas keep their Δ's here)
-    const meta = { id, label, w: S, h: S, teamSize: H.team, tier: 3, base, biomes: [], isDelta: true, arena: true, custom: true, room: roomId, arenaSize: S,
-                   env: _hqBattleMapEnv(room), desc: S + '×' + S + ' battle map, ' + H.team + 'v' + H.team + ' — your own, built in ' + (room.label || roomId) + ' (the editor)' };
+    /* A SHIPPED PVP BOARD (2026-12-01, mondo: "can you make it a PvP map too", the Threshold): a game room in data.js whose `battle` says
+       `pvp: true` is a real arena, not his browser's: it rides the online pool (hqArenaPvpPool) and Quick Play like a site's 12 x 12 */
+    const pvp = !!b.pvp && !hqWorldDocIsOwn(roomId);
+    const meta = { id, label, w: S, h: S, teamSize: H.team, tier: 3, base, biomes: [], isDelta: true, arena: true, custom: !pvp, pvp, room: roomId, arenaSize: S,
+                   env: _hqBattleMapEnv(room), desc: pvp ? S + '×' + S + ' board, ' + H.team + 'v' + H.team + ' — cut from ' + (room.label || roomId)
+                                                         : S + '×' + S + ' battle map, ' + H.team + 'v' + H.team + ' — your own, built in ' + (room.label || roomId) + ' (the editor)' };
     const at = EW_MAP_META.findIndex(m => m.id === id); if (at >= 0) EW_MAP_META[at] = meta; else EW_MAP_META.push(meta);
     const entry = hqArenaEntry(id, { room: roomId, ox: 0, oz: 0, base, open: (room.shell && room.shell.open) ? 1 : 0, sq }, cells, null, S, { house: H });
     if (!entry) return null;
@@ -116865,7 +116870,7 @@ function hqBattleMapsSync() {
         try {
             if (HQ_BATTLE_MAP_SIGS[id] !== sig || !PREBUILT_MAPS[id]) { const B = hqBattleMapBuild(rid); if (!B) return; PREBUILT_MAPS[id] = B.entry; HQ_BATTLE_MAP_SIGS[id] = sig; }
             const m = EW_MAP_META.find(x => x.id === id); if (!m) return;
-            out.push({ id, room: rid, label: m.label, S: m.w, team: m.teamSize });
+            out.push({ id, room: rid, label: m.label, S: m.w, team: m.teamSize, pvp: !!m.pvp });
         } catch (err) { console.warn('[BATTLE MAP] the board could not be built', rid, err); }
     });
     Object.keys(HQ_BATTLE_MAP_SIGS).forEach(id => {
@@ -116897,6 +116902,9 @@ function hqBattleMapsBoot(doc) {
 }
 if (typeof window !== 'undefined') Object.assign(window, { HQ_BATTLE_MAP_RULES, hqBattleMapId, hqBattleMapRoomOf, hqBattleMapSize, hqBattleMapSq, hqBattleMapDefaults, hqBattleMapHouse, hqBattleMapTiles,
     hqBattleMapWindow, hqBattleMapBuild, hqBattleMapsSync, hqBattleMapList, hqBattleMapsBoot });
+/* the shipped PvP boards (`battle.pvp` on a game room) are laid at load, so the server's pool (read headless at boot) and both players' map lists
+   have them before any of his saved rooms are read */
+try { if (Object.keys(DOOR_HQ.rooms || {}).some(k => { const r = DOOR_HQ.rooms[k]; return r && r.battle && r.battle.on && r.battle.pvp; })) hqBattleMapsSync(); } catch (err) { console.warn('[BATTLE MAP] the shipped boards', err); }
 /* ══ SKATEBOARDING — THE RIDER'S TABLE (HQ plan 9.8 stage 1, 2026-09-15) ══
    A walker MODE (three-renderer.js "SKATEBOARDING — THE RIDER"): nothing on
    `state`, nothing relayed (RULE #2). This is the ONE table the rider reads

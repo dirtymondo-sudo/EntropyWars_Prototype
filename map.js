@@ -12627,7 +12627,7 @@
                 const pb = (typeof PREBUILT_MAPS !== 'undefined') ? PREBUILT_MAPS[m.id] : null; if (!pb || !pb.spawns) return;
                 const S = m.S | 0, builds = []; for (let i = 0; i < m.team; i++) builds.push(UNIT_CLASS);
                 GAME_MODES[m.id] = {
-                    id: m.id, label: m.label, desc: 'Your battle map (the editor)',
+                    id: m.id, label: m.label, desc: m.pvp ? 'The arena cut of ' + m.label : 'Your battle map (the editor)',
                     boardSize: S, boardWidth: S, boardHeight: S, teamSize: m.team,
                     winHourglasses: S * S <= 144 ? 2 : 3, hiddenItemSpawns: S * S >= 144 ? 6 : 4,
                     blitzMode: true, hasTowers: false, isPrebuilt: true, isDelta: true, tier: 3, biomes: [],
@@ -12635,7 +12635,7 @@
                     spawns: { 1: pb.spawns[1].map(p => ({ x: p.x, y: p.y })), 2: pb.spawns[2].map(p => ({ x: p.x, y: p.y })) },
                     defaultBuilds: { 1: builds.slice(), 2: builds.slice() },
                 };
-                const row = { modeId: m.id, name: m.label, size: S + '×' + S + ' CUSTOM', team: m.team, floors: false, w: S, h: S, isPrebuilt: true, isDelta: true, arena: true, custom: true, tier: 3, biomes: [] };
+                const row = { modeId: m.id, name: m.label, size: S + '×' + S + (m.pvp ? '' : ' CUSTOM'), team: m.team, floors: false, w: S, h: S, isPrebuilt: true, isDelta: true, arena: true, custom: true, tier: 3, biomes: [] };
                 const i = MS_MAP_LIST.findIndex(r => r.modeId === m.id);
                 if (i >= 0) MS_MAP_LIST[i] = row; else MS_MAP_LIST.push(row);
                 modes.forEach(k => { const L = MULTIPLAYER_MODES[k] && MULTIPLAYER_MODES[k].compatibleMaps; if (L && L.indexOf(m.id) < 0) L.push(m.id); });

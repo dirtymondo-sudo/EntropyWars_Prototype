@@ -1954,3 +1954,11 @@ BY `docs/plans/door-hq-2/hwing.js` (edit the tool, `--write`), inside the H-WING
   four procs (three-renderer.js THE THRESHOLD: `lone_door` = the catalogue's leaf_white_wood + leaf_frame_only files, `ajar` degrees;
   `threshold_dome`; `threshold_dais`; `floor_seams`). The lone doors on the landings are out of reach (scenery, not doors).
 - Checked: `node find-doorways.js` and `node find-softlocks.js` on the five rooms: clear / 0.
+
+### THE THRESHOLD IS A PVP MAP (2026-12-01, mondo: "can you make it a PvP map too")
+- `hwing_threshold.battle = { on, pvp: true, label: 'The Threshold', S: 12, sq: 3.5, x: 0, z: 0 }` (written by hwing.js): the 12 x 12 floor is the board,
+  the arenas' own house (4v4 spawn rows, centred nexus, the Cubes). Map id `custom_hwing_threshold`.
+- data.js THE CUSTOM BATTLE MAPS learned `battle.pvp` on a GAME room (not his `w_` rooms): hqBattleMapBuild writes the meta row with
+  `custom: false, pvp: true`, so hqArenaPvpPool deals it online / Quick Play; the shipped boards are laid at load (a `hqBattleMapsSync()`
+  after the window export) so the server's headless boot read has it. map.js lists it without the CUSTOM tag. server.js MAP_POOL fallback row added.
+- Probe: playtest_maps.js custom_hwing_threshold (VS CPU TDM, 4v4, no errors).
