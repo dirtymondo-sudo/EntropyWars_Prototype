@@ -87115,7 +87115,7 @@ const ThreeRenderer = (function () {
             /* a step between two plots' levels at the edge is taken up in the land's first metres: past them the land stands on the HIGHER ground either side */
             var eHi = eH;
             if (d > 0.01) { var st = 3.6; if (ez <= 1e-6 || ex > ez) eHi = Math.max(eH, groundAt(cx, Math.max(R.z0, Math.min(R.z1, cz - st))), groundAt(cx, Math.max(R.z0, Math.min(R.z1, cz + st)))); else eHi = Math.max(eH, groundAt(Math.max(R.x0, Math.min(R.x1, cx - st)), cz), groundAt(Math.max(R.x0, Math.min(R.x1, cx + st)), cz)); }
-            var e2 = eH + (eHi - eH) * sm(d / 1.2);
+            var e2 = eH + (eHi - eH) * sm(d / 1.2) * (1 - (W.way || 0));   /* (THE WAY ON keeps its own ground's height: a trail out through a notch in a ridge took the ridge's height 3.6 m to its side, a wall in the notch a metre past the line, 2026-12-01) */
             var y = 0, lift = liftUp - liftDn, landK = null, mesaT = 0;   // tucked under the field at the line, over it a step out
             if (W.mountain > 0) {
                 var rg = 1 - Math.abs(2 * _hqEdgeFbm(x / 190 + 3.1, z / 190 + 1.7) - 1), rg2 = 1 - Math.abs(2 * _hqEdgeFbm(x / 70 + 9, z / 70 + 4) - 1);
@@ -87467,13 +87467,13 @@ const ThreeRenderer = (function () {
                 if (q._auto) { DS = [-0.6, 0.6, 1.2, 2.5, 4, 6, 8.5, 11.5, 15]; if (q.lap > 0) DS.unshift(-q.lap, -q.lap / 2); while (DS[DS.length - 1] + stepR < len) DS.push(DS[DS.length - 1] + stepR); DS.push(len); n = DS.length - 1; }
                 if (q._auto) { try {   /* THE PATH BENDS AWAY: does the land ahead climb or drop? then bend to the lower side */
                     q._bendS = 0; q._cut = 0; var mid0 = (A0 + B0) / 2, c00 = roadPt(q, 0, mid0), g00 = F.at(c00[0], c00[1]), h00 = (g00.eH || g00.y || 0), rise = 0;
-                    [30, 60, 90].forEach(function (dp) { var cp = roadPt(q, dp, mid0), gp = F.at(cp[0], cp[1]); rise = Math.max(rise, Math.abs(gp.y - h00)); });
+                    [3, 10, 30, 60, 90].forEach(function (dp) { [A0, mid0, B0].forEach(function (op) { var cp = roadPt(q, dp, op), gp = F.at(cp[0], cp[1]); rise = Math.max(rise, Math.abs(gp.y - h00)); }); });   /* (across the path's width too: a ridge beside the way counts) */
                     if (rise > 3) { var cl = roadPt(q, 45, mid0 - 24), cr = roadPt(q, 45, mid0 + 24), yl = F.at(cl[0], cl[1]).y, yr = F.at(cr[0], cr[1]).y;
                         q._bendS = (Math.abs(yl - h00) <= Math.abs(yr - h00) ? -1 : 1) * 22; }
                 } catch (eB) { q._bendS = 0; } }
-                for (var k = 0; k <= n; k++) { var dd = dOf(k), yk = -1e9; for (var sI = 0; sI <= 4; sI++) { var c0 = roadPt(q, dd, A0 + (B0 - A0) * sI / 4), qc0 = F.at(c0[0], c0[1]); yk = Math.max(yk, (DS && dd <= 0) ? (qc0.eH || 0) : (fromR < 0 && dd < 0) ? Math.max(qc0.y, qc0.eH || 0) : qc0.y); }   /* (a row inside the room's line lies on the room's own ground) */ ys.push(yk); }
+                for (var k = 0; k <= n; k++) { var dd = dOf(k), yk = q._auto ? 1e9 : -1e9, mxF = q._auto ? Math.min : Math.max; for (var sI = 0; sI <= 4; sI++) { var c0 = roadPt(q, dd, A0 + (B0 - A0) * sI / 4), qc0 = F.at(c0[0], c0[1]); yk = mxF(yk, (DS && dd <= 0) ? (qc0.eH || 0) : (fromR < 0 && dd < 0) ? Math.max(qc0.y, qc0.eH || 0) : qc0.y); }   /* (a row inside the room's line lies on the room's own ground; a footpath of THE PATH RUNS ON TOO lies in the lowest of the ground across it, the notch a way out cuts, 2026-12-01: on the highest it rode a ridge's shoulder, a ramp on a brown bank in the air) */ ys.push(yk); }
                 /* THE PATH BENDS AWAY: it fades off where it has climbed (or dropped) 3.5 m from the gate, at least 20 m out */
-                if (q._auto && q._bendS) { var hg = ys[0]; for (var kq = 1; kq <= n; kq++) { if (dOf(kq) > 20 && Math.abs(ys[kq] - hg) > 3.5) { if (kq < n) { n = kq; ys.length = n + 1; len = dOf(n); if (DS) DS.length = n + 1; } q._cut = len; break; } } if (!q._cut) q._cut = len; }
+                if (q._auto && q._bendS) { var hg = ys[0]; for (var kq = 1; kq <= n; kq++) { if (dOf(kq) > 8 && Math.abs(ys[kq] - hg) > 3.5) { if (kq < n) { n = kq; ys.length = n + 1; len = dOf(n); if (DS) DS.length = n + 1; } q._cut = len; break; } } if (!q._cut) q._cut = len; }
                 /* NO ROAD INTO THE SEA: a seam's road ends where the land past the line turns to coast (the rule: never water across a road) */
                 if (q.seam) { for (var kc2 = 1; kc2 <= n; kc2++) { var pc2 = roadPt(q, dOf(kc2), (A0 + B0) / 2), Pc2 = F.at(pc2[0], pc2[1]); if ((Pc2.W.coast || 0) > 0.35) { n = kc2 - 1; break; } } if (n < 2) return; len = len * n / (ys.length - 1); ys.length = n + 1; }
                 for (var sm2 = 0; sm2 < 3; sm2++) for (var k2 = 1; k2 < n; k2++) ys[k2] = Math.max(ys[k2], (ys[k2 - 1] + ys[k2 + 1]) / 2);   // no dip between two crests: the road bridges it on its bank

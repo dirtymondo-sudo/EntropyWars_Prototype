@@ -98,11 +98,14 @@ const ridgeLv = (x, y) => { const w = 0.5 + 0.25 * Math.sin(x * 0.37 + y * 0.29)
    THE SKULL'S SEAT: the rock between the Crag Stair's first landing and its top terrace stays one level over the ground beside it: the Skull Crag's face (hb_skull_cliff) stands in it (a thing past the room's edge is cut by the cavern's wall: the skull stands inside) */
 const LIPS = [[24, 11, 35, 11], [48, 36, 52, 36], [55, 36, 58, 36]], SEAT = [[43, 39, 47, 41]], inRects = (R, x, y) => R.some(q => x >= q[0] && x <= q[2] && y >= q[1] && y <= q[3]);
 const edgeDist = (x, y) => Math.min(x, y, W - 1 - x, H - 1 - y);
+/* THE GATE'S MOUTH (2026-12-01, mondo: the Bone Gate's view north was a wall): the ridge either side of the trail north dips to a saddle, a level over
+   the trail at its side, rising back to the ridge four squares out, so the land past the line lies at the gate's own height and the Forest is seen */
+const mouthLv = (x, y) => (y <= 4 && Math.abs(x - DN0) <= 7) ? Math.max(0.6, (Math.abs(x - DN0) - 1.5) * 1.1 + y * 0.6) : Infinity;
 { const ring = [];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const o = y * W + x; if (!isNaN(hgt[o])) continue; let need = -Infinity;
       for (const [dx, dy] of D8) { const X = x + dx, Y = y + dy; if (inG(X, Y) && !isNaN(FOOT[Y * W + X])) need = Math.max(need, FOOT[Y * W + X] + 1); }
       if (need === -Infinity) continue; const jungle = distOf(x, y) === 'J' && T[y][x] !== 'r', edge = x === 0 || y === 0 || x === W - 1 || y === H - 1;
-      let lv = Math.max(need, T[y][x] === 'r' ? L[y][x] : -Infinity); if (!jungle) lv += hash(x, y) * 0.5 + (edge ? 3 + hash(y, x) * 2 : 0);
+      let lv = Math.max(need, T[y][x] === 'r' ? L[y][x] : -Infinity); if (!jungle) lv += Math.min(mouthLv(x, y), hash(x, y) * 0.5 + (edge ? 3 + hash(y, x) * 2 : 0));
       if (inRects(LIPS, x, y)) { lv = need - 1 + 0.45; hard[o] = 1; } else if (inRects(SEAT, x, y)) lv = need;
       ring.push([x, y, lv]); }
   const BASE = new Float32Array(W * H).fill(NaN); ring.forEach(([x, y, lv]) => { BASE[y * W + x] = lv; });
@@ -114,8 +117,8 @@ const edgeDist = (x, y) => Math.min(x, y, W - 1 - x, H - 1 - y);
           const jungle = distOf(x, y) === 'J', edge = x === 0 || y === 0 || x === W - 1 || y === H - 1;
           let base = -Infinity; for (const [dx, dy] of D8) { const X = x + dx, Y = y + dy; if (inG(X, Y) && !isNaN(BASE[Y * W + X])) base = Math.max(base, BASE[Y * W + X]); }
           /* inland the rock stays low (2.5 levels over the ground it stands by: the land is seen across it); within three squares of the room's edge it is THE NATURAL EDGE's ridge */
-          const cap = inRects(SEAT, x, y) ? base * LV : edgeDist(x, y) <= 3 ? (base + ridgeLv(x, y)) * LV : (base + 2.5) * LV;
-          return [Math.min(cap, (n ? (s / n + m) / 2 : HI * LV) + (jungle ? 0.2 + hash(x, y) * 0.5 : (0.7 + hash(x, y) * 1.3) * LV) + (edge && !jungle ? 2 * LV : 0)), base]; });
+          const cap = inRects(SEAT, x, y) ? base * LV : edgeDist(x, y) <= 3 ? (base + Math.min(ridgeLv(x, y), mouthLv(x, y))) * LV : (base + 2.5) * LV;
+          return [Math.min(cap, (n ? (s / n + m) / 2 : HI * LV) + (jungle ? 0.2 + hash(x, y) * 0.5 : (0.7 + hash(x, y) * 1.3) * LV) + (edge && !jungle && mouthLv(x, y) === Infinity ? 2 * LV : 0)), base]; });
       next.forEach(([x, y], i) => { hgt[y * W + x] = vals[i][0]; BASE[y * W + x] = vals[i][1]; }); q = next; } }
 const hOf = (x, y) => r2(hgt[y * W + x]);                 // a square's ground, metres (a ramp square: its middle)
 /* a square's four corners: an open square is level (a ramp square tilts); the rock is soft: a corner is the mean of the rock squares round it */
