@@ -8262,6 +8262,11 @@
             return null;
         }
         /* a room's size and place in plots: the picture covers the room's shell; the plot grid starts at (ox, oz) metres */
+        /* THE UNDERGROUND'S OWN SHEET (11-30): an underground room's place on the world sheet = data.js HQ_UNDER_SHEET.rooms, else its world place */
+        function _zmAt(row) {
+            const U = (row.layer === 'under' && typeof HQ_UNDER_SHEET !== 'undefined' && HQ_UNDER_SHEET && HQ_UNDER_SHEET.rooms) ? HQ_UNDER_SHEET.rooms[row.room] : null;
+            return U ? [U[0], U[1]] : [row.wx, row.wy];
+        }
         function _zmRect(row, x, y) {
             const room = DOOR_HQ.rooms[row.room] || {}, sh = room.shell || { w: row.nx * 3.5, d: row.nz * 3.5 }, P = 42;
             return { x: x + (-sh.w / 2 - row.ox) / P, y: y + (-sh.d / 2 - row.oz) / P, w: sh.w / P, h: sh.d / P, gx: x, gy: y };
@@ -8373,7 +8378,7 @@
         }
         /* THE GROUND WORLD's model: every zone with a place on the open layer (surface / underground) */
         function _zmWorldModel(Wm) {
-            const layer = _zm.layer, out = [], ghosts = [];
+            const layer = _zm.layer, out = [], ghosts = [], own = typeof HQ_UNDER_SHEET !== 'undefined' && !!(HQ_UNDER_SHEET && HQ_UNDER_SHEET.rooms);
             let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
             const all = !!window.EW_HQ_MAP_ALL;
             Object.keys(HQ_ZONE_MAP.zones).forEach(hub => {
@@ -8381,8 +8386,8 @@
                 const st = node ? node.st : (all ? 'seen' : null);
                 z.rooms.forEach(row => {
                     if (row.wx == null || row.layer === 'off') return;
-                    const R = _zmRect(row, row.wx, row.wy);
-                    if (row.layer !== layer) { if (st && st !== 'q') ghosts.push({ hub, row, R }); return; }
+                    const at = _zmAt(row), R = _zmRect(row, at[0], at[1]);
+                    if (row.layer !== layer) { if (st && st !== 'q' && !own) ghosts.push({ hub, row, R }); return; }   // (the underground's own sheet: a room of the other layer is not over or under anything here, so no ghost)
                     if (!st) return;
                     out.push({ hub, row, R, st, label: (node && node.label) || (DOOR_HQ.hubs[hub] || {}).label || hub, color: (node && node.color) || (DOOR_HQ.hubs[hub] || {}).color });
                     x0 = Math.min(x0, R.x); y0 = Math.min(y0, R.y - 1); x1 = Math.max(x1, R.x + R.w); y1 = Math.max(y1, R.y + R.h);
@@ -8397,6 +8402,10 @@
             let s = `<svg class="hq-map-svg hq-zm hq-zm-world" data-mode="world" viewBox="${view.map(F).join(' ')}" preserveAspectRatio="xMidYMid meet" data-fit="${fit.map(F).join(' ')}" role="group" aria-label="World map. Click a zone for its map.">`;
             s += `<rect class="hq-zm-bg" x="${F(fit[0] - 6000)}" y="${F(fit[1] - 6000)}" width="${F(fit[2] + 12000)}" height="${F(fit[3] + 12000)}"/>`;
             Wm.zmGhosts.forEach(g => { s += `<rect class="hq-zm-ghost" x="${F(g.R.x * U)}" y="${F(g.R.y * U)}" width="${F(g.R.w * U)}" height="${F(g.R.h * U)}"><title>${_hqEsc(String((DOOR_HQ.hubs[g.hub] || {}).label || g.hub) + ' · ' + (_zm.layer === 'under' ? 'ON THE SURFACE, ABOVE' : 'UNDERGROUND, BELOW'))}</title></rect>`; });
+            if (_zm.layer === 'under' && typeof HQ_UNDER_SHEET !== 'undefined' && HQ_UNDER_SHEET && HQ_UNDER_SHEET.links) {   // THE UNDERGROUND'S OWN SHEET: a way between two rooms that do not touch
+                const mid = {}; Wm.zmPlaces.forEach(p => { if (p.st !== 'q') mid[p.row.room] = [(p.R.gx + p.row.cols / 2) * U, (p.R.gy + p.row.rows / 2) * U]; });
+                HQ_UNDER_SHEET.links.forEach(l => { const a = mid[l[0]], b = mid[l[1]]; if (a && b) s += `<path class="hq-zm-ulink" d="M${F(a[0])} ${F(a[1])}L${F(b[0])} ${F(b[1])}"/>`; });
+            }
             const labelled = {}; let names = '';   // the names go on last, over every zone's ground (a later zone's picture cut an earlier one's name)
             Wm.zmPlaces.forEach(p => {
                 const id = 'hub:' + p.hub, q = p.st === 'q', R = p.R;
@@ -8422,7 +8431,7 @@
             s += names;
             const here = _zmHere(), hz = _zmZoneOfRoom(_hqCurRoom);
             if (here && hz && hz.row.wx != null && hz.row.layer === _zm.layer) {
-                const R = _zmRect(hz.row, hz.row.wx, hz.row.wy);
+                const at = _zmAt(hz.row), R = _zmRect(hz.row, at[0], at[1]);
                 s += `<g class="hq-zm-here" transform="translate(${F((R.gx + (here.x - hz.row.ox) / 42) * U)} ${F((R.gy + (here.z - hz.row.oz) / 42) * U)})"><title>YOU ARE HERE</title><g class="zs"><circle class="hq-zm-here-ring" r="2.6"/><path class="hq-zm-here-mark" d="M0 -2.2L1.6 1.6L0 0.8L-1.6 1.6Z"/></g></g>`;
             }
             return s + '</svg>';
@@ -8481,7 +8490,7 @@
             const mine = rows.find(r => r.room === _hqCurRoom);
             const layer = mine ? mine.layer : rows.some(r => r.layer === _zm.layer) ? _zm.layer : rows[0].layer;
             let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-            rows.forEach(r => { if (r.layer !== layer) return; const R = _zmRect(r, r.wx, r.wy); x0 = Math.min(x0, R.gx); y0 = Math.min(y0, R.gy); x1 = Math.max(x1, R.gx + r.cols); y1 = Math.max(y1, R.gy + r.rows); });
+            rows.forEach(r => { if (r.layer !== layer) return; const at = _zmAt(r), R = _zmRect(r, at[0], at[1]); x0 = Math.min(x0, R.gx); y0 = Math.min(y0, R.gy); x1 = Math.max(x1, R.gx + r.cols); y1 = Math.max(y1, R.gy + r.rows); });
             const old = document.querySelector('svg.hq-map-svg.hq-zm-world'), from = (old && _hqMap.mode === 'world' && _zm.layer === layer) ? (old.getAttribute('viewBox') || '').split(/\s+/).map(Number) : null;
             _zm.layer = layer; _hqMap.mode = 'world'; _hqMap.area = id; _hqMap.wsel = id; _zm.sel = null;
             const to = _hqMapFitBox({ x: x0, y: y0, w: x1 - x0, h: y1 - y0 });

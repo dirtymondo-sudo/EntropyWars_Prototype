@@ -592,3 +592,28 @@ Spaceship's airlock, Hollow Earth's Polar Opening, the boat from Pirates' Cove, 
 Bug Colony, Antarctica, the Beach). The Admiral's Tunnel mouth on Antarctica's west wall is a dead end now (the Antarctica thread may dress
 or close it).
 
+
+## THE CONNECTED UNDERGROUND + THE POLAR HOLES (2026-11-30, mondo's order; plan approved the same day)
+mondo 11-30: "i want to make an entry point into the earth at the north pole and in antarctica. In antarctica this is what their base and
+equipment would be set up around ... the DUMB should be connected to the cavern, and the cavern should have a path to hollow earth and/or
+agartha. I dont care if the underground doesnt match up perfectly with the surface world ... The way the underground is on the map right now
+its just a bunch of randomly placed disconnected zones." Plan doc: https://claude.ai/artifact/T5tMofwgWzsXi2JE6KmMKi (pictures + the two
+build briefs: `/mnt/project-files/underground-plan/`). He approved LAYOUT A and the recommended pick on every call ("okay that all looks good").
+- **THE LAYOUT (A): one land under each pole, the Cavern in the middle.** The North Hole (North Pole) goes down to AGARTHA first; the South
+  Hole (Antarctica) goes down to HOLLOW EARTH first; THE CAVERN between them is the crossroads (the D.U.M.B.'s blast door, Hell's fissure,
+  the Sewers' workings, the wells). Pole to pole: North Hole, Agartha, the Long Tunnel, the West Tunnel or the Tunnel-Way, the Cavern,
+  Hollow Earth, South Hole. It is his own board note ("Routes in from the North Pole and from Antarctica, through Hollow Earth and the
+  Cavern") and no door between two underground rooms moves.
+- **His calls:** no direct way between Agartha and Hollow Earth for now; the North Hole is fenced and watched (the North Pole is a
+  surveillance state on his board), the South Hole is the open pit the Station rings; the adit from the Ski Mountain into Agartha stays
+  (link `shasta_lemuria`; Mount Shasta itself left the game 11-20, only the ids keep the name); the Admiral's Tunnel comes out on a ledge
+  inside the South Hole.
+- **BUILT (this thread): THE UNDERGROUND'S OWN SHEET.** data.js `HQ_UNDER_SHEET` = each underground room's place on THE MAP's underground
+  sheet (north up, rooms that open into each other touch) + `links` (ways that are not a shared wall: a dashed line). map.js `_zmAt(row)`
+  reads it for every `layer: 'under'` row; the sheet no longer draws the other layer's rooms as ghost boxes (nothing is over or under
+  anything on it now). A room's `world.wx / wy` and the One World index (`hqOwIndex`) are UNCHANGED, so no bake tool changed. A NEW
+  underground room adds its row to `HQ_UNDER_SHEET.rooms` (the shafts: the North Shaft at about [1, 0], the South Shaft at about [9, 18]).
+- **NOT BUILT YET (two build threads, briefs in `BUILD_BRIEFS.md`):** the South Hole (Antarctica's Station re-laid round a pit about 70 m
+  across, the South Shaft, Hollow Earth's south landing by the Inner Sun, `hollow_byrd` re-pointed off the east wall door) and the North
+  Hole (the North Pole room grows two columns east, the fenced hole about 60 m across, the North Shaft, Agartha's north gate). Each shows
+  him a height plan first.

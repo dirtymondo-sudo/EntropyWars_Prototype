@@ -93752,6 +93752,23 @@ function hqRoomLandmarks(roomId) {
    Read-only arithmetic, viewer-local, nothing on `state` (RULE #2: both sides read the same table).
    The rules for the zone threads: docs/notes/areas-complexes.md "ONE WORLD, THE ZONE MOVES".
    ═══════════════════════════════════════════════════════════════════════ */
+/* THE UNDERGROUND'S OWN SHEET (2026-11-30, mondo: "I dont care if the underground doesnt match up perfectly with the surface world ...
+   the way the underground is on the map right now its just a bunch of randomly placed disconnected zones"; plan
+   https://claude.ai/artifact/T5tMofwgWzsXi2JE6KmMKi, approved the same day). THE MAP's underground sheet (map.js `_zmAt`) draws every
+   underground room at its place HERE, north at the top, laid so the rooms that open into each other touch: Agartha at the top (under
+   the North Pole), the Cavern in the middle (the crossroads), Hollow Earth at the bottom (under Antarctica). A room's own
+   `world.wx / wy` (the One World index, hqOwIndex) is NOT changed by this and is no longer what the sheet reads for an underground room.
+   rooms: room id -> [x, y] = the sheet plot under the room's north-west plot. A NEW underground room adds its row here (a room with no
+   row is drawn at its world place). links: pairs of rooms joined by a way that is not a shared wall: the sheet draws a dashed line. */
+const HQ_UNDER_SHEET = {
+    rooms: {
+        site_prebuilt_hollow_earth_ug_agartha: [0, 3], site_prebuilt_hollow_earth_ug_long: [2, 7], site_prebuilt_hollow_earth_ow_tunnelway: [5, 6],
+        site_prebuilt_hollow_earth_ug_west: [1, 12], site_prebuilt_hollow_earth_ug_cavern: [5, 11], site_prebuilt_hollow_earth_ug_hollow: [5, 14],
+        site_prebuilt_vatican_under: [6, 4], site_prebuilt_downtown_underworld: [10, 3], site_prebuilt_dumb_base: [12, 9], site_prebuilt_hell_plots: [12, 17],
+        site_prebuilt_atlantis_ow_floor: [20, 3], site_prebuilt_atlantis_deep: [24, 0] },
+    links: [['site_prebuilt_hollow_earth_ug_cavern', 'site_prebuilt_dumb_base'], ['site_prebuilt_hollow_earth_ug_cavern', 'site_prebuilt_hell_plots'],
+        ['site_prebuilt_vatican_under', 'site_prebuilt_hell_plots'], ['site_prebuilt_downtown_underworld', 'site_prebuilt_hollow_earth_ug_cavern'],
+        ['site_prebuilt_downtown_underworld', 'site_prebuilt_atlantis_ow_floor'], ['site_prebuilt_atlantis_ow_floor', 'site_prebuilt_atlantis_deep']] };
 const HQ_OW_PLOT_M = 42;
 let _hqOwIx = null;
 function hqOwReset() { _hqOwIx = null; }
