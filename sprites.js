@@ -1002,6 +1002,8 @@ const FOOTBALL_SPRITE = `${_S}/football.png`;
 // 2026-11-17 (mondo: female nordic + siren): their own 128x128 sprites, Sprite AI restyles of each new Meshy model's front render.
 // The mermaid woman keeps her blue sprite: her new model was made to match it.
 const _NEW_FEMALE_SPRITES = {
+  'sorcerer': 'https://cdn.entropywars.net/Assets/characters/races/sorcerer/female/sorceress_px.png',   // 2026-12-01 THE WIZARD SPLIT — the Sorceress's 128x128 pixel sprite (Sprite AI restyle of mondo's picked concept)
+  'wizard': 'https://cdn.entropywars.net/Assets/characters/races/wizard/female/wizardf_px.png',   // 2026-12-01 THE WIZARD SPLIT — the female Wizard (same way)
   'succubus': 'https://cdn.entropywars.net/Assets/characters/races/succubus/female/succubus_f_px2.png',   // 2026-11-28 THE SUCCUBUS REMAKE (Sprite AI restyle of her v3 model's front render)
   'jellyfish': 'https://cdn.entropywars.net/Assets/characters/races/jellyfish/male/jellyfish_nettle_px.png',   // 2026-11-28 THE COATS: the sea nettle (the race's female side)
   'jellyfish ufo': 'https://cdn.entropywars.net/Assets/characters/races/jellyfish/male/jellyfish_crown_px.png',   // 2026-11-28 THE COATS: the deep sea crown (the UFO's female side)
@@ -1062,6 +1064,8 @@ const _NEW_MALE_SPRITES = {
   'leprechaun': `${_S}/Races/leprechaun/male/leprechaun_m_px.png`,   // 2026-11-27 THE NEW CHARACTERS
   'medic': `${_S}/Races/medic/male/doctor_px.png`,   // 2026-11-27 THE NEW CHARACTERS — the Doctor
   'actor': `${_S}/Races/actor/male/actor_px.png`,   // 2026-11-27 THE ACTOR — the Actor
+  'witch': 'https://cdn.entropywars.net/Assets/characters/races/witch/male/warlock_px.png',   // 2026-12-01 THE WIZARD SPLIT — the Warlock's 128x128 pixel sprite (Sprite AI restyle of mondo's picked concept)
+  'sorcerer': 'https://cdn.entropywars.net/Assets/characters/races/sorcerer/male/sorcerer_px.png',   // 2026-12-01 THE WIZARD SPLIT — the Sorcerer (same way)
 };
 
 function getR2RaceSpriteUrl(race, gender, cls) {
@@ -2225,7 +2229,7 @@ const RACE_MODELS_3D = {
     }, { heightRatio: 0.94, basicAttackKind: 'magic' }),
     /* the Warlock (2026-11-30 THE WIZARD SPLIT, mondo's pick 2 of the concepts: the horned man of the woods; Meshy + Meshy's own rig) */
     male: _mkUAL('witch/male', 'warlock', {
-      model: 'https://cdn.entropywars.net/Assets/characters/races/witch/male/Meshy_AI_warlock_Running.glb',
+      model: 'https://cdn.entropywars.net/Assets/characters/races/witch/male/Meshy_AI_warlock_Running_v2.glb',   // 12-01: his cloak re-weighted off the arms onto the body (bake-cape-fix.py; mondo: "the warlock is messed up")
       heightRatio: 1.04, basicAttackKind: 'magic',
     }),
   },
