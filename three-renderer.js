@@ -105924,6 +105924,70 @@ const ThreeRenderer = (function () {
         },
         /* THE IMPOSSIBLE STAIR: four flights round a square, every one climbing, the fourth ending where the first began (it works
            anyway); marble treads on a cloud, turning slowly so the lie is never seen from the same side twice */
+        /* ══ THE THRESHOLD (2026-12-01, mondo picked option 1 of the Janus room plan: "let's go with option 1, but no saturn in the sky"):
+           Janus's boss room deep under H-Wing. Three procs, all scenery round the 10 x 10 fight floor, none of them on the grid.
+           lone_door: a white door alone in its frame (the catalogue's own leaf and frame files, _hqWorksLeaf), `ajar` = degrees open,
+           a cold glow behind it when ajar. threshold_dome: the dome over the hall, stone, ribbed in bronze, an open eye at the top
+           (`domeR`, `squash`, `holeDeg`). floor_seams: thin gold strips on every square's edge of an `n` x `n` floor (3.5 m squares).
+           The dais under the floor: threshold_dais (`daisR`, `drop`). Nothing ticks; nothing on `state` (the building is viewer-local). */
+        lone_door: function (U, p) {
+            p = p || {};
+            var g = new THREE.Group(), W = 0.95, H = 2.1, ajar = (+p.ajar || 0) * Math.PI / 180;
+            var D = _hqData(), cat = (D && D.catalogue) ? D.catalogue.leaf_frame_only : null;
+            if (cat && cat.file && typeof _hqModelUrl === 'function' && typeof THREE.GLTFLoader === 'function') {
+                g.add(_miscModelInstance(_hqModelUrl(cat), true, (H + 0.22) * U, { fit: 'height', matPick: _hqPropMatPick }));
+            } else {
+                var fm = _hqMat('wood', 1, 1, { color: 0xe8e4da, shininess: 14 });
+                [-1, 1].forEach(function (sd) { var j = _hqBox(0.12, H + 0.12, 0.2, fm); j.position.set(sd * (W / 2 + 0.06) * U, ((H + 0.12) / 2) * U, 0); g.add(j); });
+                var hd = _hqBox(W + 0.24, 0.12, 0.2, fm); hd.position.y = (H + 0.06) * U; g.add(hd);
+            }
+            var hinge = new THREE.Group(); hinge.position.x = -(W / 2) * U; g.add(hinge);
+            var leaf = _hqWorksLeaf(U, W, H, 2, 1); leaf.position.x = (W / 2) * U; hinge.add(leaf);
+            hinge.rotation.y = -ajar;
+            if (ajar > 0.01) { var gl = _hzGlowSprite(1.6 * U, p.glow != null ? p.glow : 0xbfd0ff, 0.42, 0.05, 0.03, 0.5); gl.position.set(0, (H * 0.5) * U, -0.35 * U); g.add(gl); }
+            return g;
+        },
+        threshold_dome: function (U, p) {
+            p = p || {};
+            var g = new THREE.Group(), R = +p.domeR || 80, SQ = +p.squash || 0.5, HOLE = (+p.holeDeg || 12) * Math.PI / 180;
+            var stone = _hqMat(p.stone || 'marble', 14, 5, { color: (p.stoneColor != null) ? p.stoneColor : 0x4a4e5e, shininess: 6, side: THREE.DoubleSide });
+            var bronze = _hqMat(null, 1, 1, { color: 0x6a5230, shininess: 60, specular: 0x5a4420 });
+            var shell = new THREE.Mesh(new THREE.SphereGeometry(R * U, 64, 18, 0, Math.PI * 2, HOLE, Math.PI / 2 - HOLE), stone);
+            shell.scale.y = SQ; g.add(shell);
+            var ry = function (th) { return Math.cos(th) * R * SQ; }, rr = function (th) { return Math.sin(th) * R; };
+            /* the ribs: sixteen bronze bands from the springing line to the eye */
+            for (var k = 0; k < 16; k++) {
+                var a = k * Math.PI / 8, pts = [];
+                for (var i = 0; i <= 14; i++) { var th = HOLE + (Math.PI / 2 - HOLE) * i / 14; var r0 = rr(th) - 0.6; pts.push(new THREE.Vector3(Math.cos(a) * r0 * U, (ry(th) - 0.3) * U, Math.sin(a) * r0 * U)); }
+                g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 28, 0.55 * U, 6, false), bronze));
+            }
+            /* the eye's ring and the springing ring */
+            var eye = new THREE.Mesh(new THREE.TorusGeometry(rr(HOLE) * U, 1.4 * U, 10, 64), bronze); eye.rotation.x = Math.PI / 2; eye.position.y = ry(HOLE) * U; g.add(eye);
+            var foot = new THREE.Mesh(new THREE.TorusGeometry((R - 0.8) * U, 1.8 * U, 10, 96), stone); foot.rotation.x = Math.PI / 2; g.add(foot);
+            return g;
+        },
+        threshold_dais: function (U, p) {
+            p = p || {};
+            var g = new THREE.Group(), R = +p.daisR || 27, DROP = +p.drop || 2.5;
+            var stone = _hqMat('marble', 10, 2, { color: 0x3c3f4c, shininess: 10 });
+            var rock = _hqMat('rocks_5', 6, 4, { color: 0x2a2a32, shininess: 4 });
+            var bronze = _hqMat(null, 1, 1, { color: 0x7a5e34, shininess: 70, specular: 0x6a5028 });
+            var top = new THREE.Mesh(new THREE.CylinderGeometry(R * U, (R - 0.6) * U, 1.2 * U, 72), stone); top.position.y = (-DROP - 0.6) * U; g.add(top);
+            var band = new THREE.Mesh(new THREE.TorusGeometry(R * U, 0.22 * U, 6, 96), bronze); band.rotation.x = Math.PI / 2; band.position.y = -DROP * U; g.add(band);
+            var under = new THREE.Mesh(new THREE.ConeGeometry((R - 0.6) * U, R * 0.9 * U, 48, 6, true), rock); under.rotation.x = Math.PI; under.position.y = (-DROP - 1.2 - R * 0.45) * U; g.add(under);
+            return g;
+        },
+        floor_seams: function (U, p) {
+            p = p || {};
+            var g = new THREE.Group(), N = +p.n || 10, S = 3.5, L = N * S, T = 0.07;
+            var gold = _hqMat(null, 1, 1, { color: 0xc9a24a, shininess: 90, specular: 0x8a6a2a, emissive: 0x3a2808, emissiveIntensity: 0.6 });
+            for (var i = 0; i <= N; i++) {
+                var o = (-L / 2 + i * S) * U;
+                var a = new THREE.Mesh(new THREE.BoxGeometry(L * U, 0.012 * U, T * U), gold); a.position.set(0, 0.008 * U, o); g.add(a);
+                var b = new THREE.Mesh(new THREE.BoxGeometry(T * U, 0.012 * U, L * U), gold); b.position.set(o, 0.008 * U, 0); g.add(b);
+            }
+            return g;
+        },
         impossible_stair: function (U) {
             var g = new THREE.Group();
             var step = _hqMat('marble_light', 2, 1, { color: 0xfff4e0, shininess: 8 });

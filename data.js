@@ -22803,6 +22803,7 @@ const HQ_ROOM_LOOKS = {
     astral:     { name: 'THE SEA OF POSSIBILITY', retro: { enabled: true, preset: 'dream', pixelSize: 1, ditherStrength: 0.3, grain: 0.022, tintAmount: 0.42, levels: 30 }, cin: { vignette: true, vigAmount: 0.3, vigSize: 0.6 }, nightMood: 0.35, bloom: 0.62 },
     /* THE INSIDE OF THE CUBE (2026-11-27, the DMT realm): full colour (the dream preset barely tinted, the most levels, almost no grain or dither: the sheets are the picture), a soft wide vignette */
     dmt:        { name: 'THE BLACK CUBE', retro: { enabled: true, preset: 'dream', pixelSize: 1, ditherStrength: 0.14, grain: 0.01, tintAmount: 0.08, levels: 32 }, cin: { vignette: true, vigAmount: 0.26, vigSize: 0.62 }, nightMood: 0.2, bloom: 0.5 },
+    threshold:  { name: 'THE THRESHOLD', retro: { enabled: true, preset: 'dream', pixelSize: 1, ditherStrength: 0.3, grain: 0.02, tintAmount: 0.08, levels: 28 }, cin: { vignette: true, vigAmount: 0.45, vigSize: 0.5 }, nightMood: 0.4, bloom: 0 },   // JANUS'S ROOM under H-Wing (2026-12-01): cold moonlight, no bloom
     internet:   { name: 'THE INTERNET', retro: { enabled: true, preset: 'teal', pixelSize: 1, ditherStrength: 0.32, grain: 0.022, tintAmount: 0.36, levels: 28 }, cin: { vignette: true, vigAmount: 0.3, vigSize: 0.58 }, nightMood: 0.35, bloom: 0.5 },   // THE INTERNET (2026-11-17)
     waiting:    { name: 'THE WAITING ROOM', retro: { enabled: true, preset: 'faded', pixelSize: 1, ditherStrength: 0.42, grain: 0.05, tintAmount: 0.38, levels: 18 }, cin: { vignette: true, vigAmount: 0.3, vigSize: 0.6 }, nightMood: 0.0, bloom: 0.08, dof: 0 },
     nightmare:  { name: 'THE NIGHTMARE', retro: { enabled: true, preset: 'green', pixelSize: 1, ditherStrength: 0.58, grain: 0.06, tintAmount: 0.58, levels: 14 }, cin: { vignette: true, vigAmount: 0.72, vigSize: 0.36 }, nightMood: 0.9, bloom: 0.34, lens: { chroma: 3.0 } },
@@ -35924,6 +35925,11 @@ const DOOR_HQ = {
         /* THE EXECUTIVE FLOOR (plan 5.4 stage 1 + 7.4 Rooms 4C + 8, 2026-09-14) — eight procs; a user GLB replaces any of them by giving the entry a `file` */
         floor_panel:       { proc: 'floor_panel',    h: 0.9,     foot: 0, wall: true, mount: 1.0,  depth: 0.05, glow: { y: 0.45, size: 0.7, color: 0xffb020 } },   // the lobby: sixteen buttons, two lit
         exec_desk:         { proc: 'exec_desk',      span: 2.4,  foot: 1.2, depth: 1.05, rect: { hw: 1.2, hd: 0.525 }, block: true },   // 4C: the executive desk (top at 0.76 — desk props sit at y: 0.76). A FLOOR prop since 2026-09-16: centred, the drawers on the sitter's side (−z), the modesty panel to the room (+z)
+        /* THE THRESHOLD (2026-12-01, Janus's boss room under H-Wing; three-renderer.js THE THRESHOLD): scenery round the fight floor */
+        lone_door:         { proc: 'lone_door',      h: 2.35, foot: 0.3, rect: { hw: 0.62, hd: 0.15 }, block: true },   // a white door alone in its frame (`ajar` degrees); the catalogue's leaf_white_wood + leaf_frame_only files
+        threshold_dome:    { proc: 'threshold_dome', h: 40,   foot: 0 },   // the hall's dome: stone, sixteen bronze ribs, an open eye (`domeR`, `squash`, `holeDeg`)
+        threshold_dais:    { proc: 'threshold_dais', h: 1,    foot: 0 },   // the round stone dais under the floor, `drop` m below it, a rock cone under that (`daisR`)
+        floor_seams:       { proc: 'floor_seams',    h: 0.02, foot: 0 },   // gold strips on every square's edge of an `n` x `n` floor
         arc_wall:          { proc: 'arc_wall',       h: 3.5,  foot: 0 },   // DOOR HQ 2.0 wave 3 (2026-11-26, the Works' factory): a curved partition in a box room (r, a0, a1 in compass degrees, holes by angle); collides by its own bands (three-renderer.js arc_wall)
         works_flue:        { proc: 'works_flue',     h: 8.75, foot: 0 },   // DOOR HQ 2.0 wave 3: the Incinerator's flue as the factory sees it, the Chute's hot mouth on its face (three-renderer.js works_flue)
         incinerator_furnace: { proc: 'incinerator_furnace', h: 24.5, foot: 0, light: { color: 0xff7a2a, intensity: 3.0, dist: 46, y: 4 } },   // DOOR HQ 2.0 wave 4 (2026-11-26): THE INCINERATOR's pit, fire, hanging flue, falling doors and daylight up the chimney (three-renderer.js incinerator_furnace; the row at y 1 with lift 1 over the sunk pit)
@@ -36510,7 +36516,7 @@ const DOOR_HQ = {
        deleted 11-15); HOME's front door is `leaf_suburban_house`. */
     hwing: {
         /* DOOR HQ 2.0 WAVE 4 (2026-11-26, plans/5_h_wing.png): the halls, the four vignettes and the six uncanny rooms; one plain door on every level */
-        rooms: ['hwing_floor', 'hwing_desert', 'hwing_pines', 'hwing_corn', 'hwing_moon', 'hwing_home', 'natatorium', 'garden', 'thirteenth', 'mandela', 'upsidedown'],
+        rooms: ['hwing_floor', 'hwing_desert', 'hwing_pines', 'hwing_corn', 'hwing_moon', 'hwing_home', 'natatorium', 'garden', 'thirteenth', 'mandela', 'upsidedown', 'hwing_deep', 'hwing_deeper', 'hwing_lasthall', 'hwing_threshold'],
         entries: [{ room: 'ring_g', door: 'hwing' }, { room: 'central_egress', door: 'hwing_upper' }, { room: 'garage', door: 'hwing' },
                   { room: 'factory', door: 'hwing' }, { room: 'labs', door: 'hwing' }, { room: 'antechamber', door: 'hwing' }],
         legM: 48, barM: 12,
@@ -91163,7 +91169,8 @@ const DOOR_HQ = {
            Works top / middle / bottom), so it is also the shortcut network. On the blocks between the halls: the uncanny rooms (the
            Swimming Pool, the Garden, Home, the Thirteenth Floor, the Mandela Room, the Upside-Down Room) and four VIGNETTES, small open
            rooms under another sky with a lone door across them that comes out on another face of the same block. Every door here is
-           an ordinary door for now (the impossible-doors thread may turn them into portals). */
+           an ordinary door for now (the impossible-doors thread may turn them into portals).
+           THE DEEP HALLS + THE THRESHOLD (2026-12-01): the back halls' door 'deep' leads down three stretches to Janus's room. */
         hwing_floor: {
             label: 'H-WING',
             kind: 'box', noWalkers: true,
@@ -91206,6 +91213,7 @@ const DOOR_HQ = {
                     { k: 'space', x: 35, z: 24.5, w: 7, d: 7 },
                     { k: 'hall', pts: [[10.5, 31.5], [10.5, 36.75]], w: 3.5 },
                     { k: 'hall', pts: [[-10.5, 31.5], [0, 31.5]], w: 3.5 },
+                    { k: 'hall', pts: [[-10.5, 31.5], [-10.5, 38.5]], w: 3.5 },
                 ],
             },
             doors: [
@@ -91216,6 +91224,7 @@ const DOOR_HQ = {
                 { id: 'works_middle', wall: 'w', z: -10.5, leaf: 'leaf_white_wood', label: 'THE GANTRY', action: { room: 'labs', at: 'hwing' } },
                 { id: 'works_bottom', wall: 'e', z: -10.5, leaf: 'leaf_white_wood', label: 'THE INCINERATOR', action: { room: 'antechamber', at: 'hwing' } },
                 { id: 'loop', wall: 's', x: 42, leaf: 'leaf_white_wood', label: 'H-WING', action: { room: 'hwing_floor', at: 'ring' } },
+                { id: 'deep', wall: 's', x: -10.5, leaf: 'leaf_white_wood', label: 'THE DEEP HALLS', action: { room: 'hwing_deep', at: 'hwing' } },
                 { id: 'desert', wall: 'free', x: -24.5, z: -31.5, face: 0, leaf: 'leaf_white_wood', label: 'DESERT AT DUSK', action: { room: 'hwing_desert', at: 'hall' } },
                 { id: 'desert_out', wall: 'free', x: -45.5, z: -14, face: 180, leaf: 'leaf_white_wood', label: 'DESERT AT DUSK', action: { room: 'hwing_desert', at: 'lone' } },
                 { id: 'mandela', wall: 'free', x: -8.75, z: -14, face: 180, leaf: 'leaf_beige_wood', label: 'THE MANDELA ROOM', action: { room: 'mandela', at: 'labs' } },
@@ -91307,16 +91316,17 @@ const DOOR_HQ = {
                 { key: 'flicker_tube', x: 42, z: 35.5, ceil: true, face: 90 },
                 { key: 'fluorescent', x: 21.75, z: 21, ceil: true, face: 90 },
                 { key: 'fluorescent', x: 35, z: 24.5, ceil: true, face: 90 },
+                { key: 'fluorescent', x: -10.5, z: 35, ceil: true, face: 0 },
                 { key: 'fluorescent', x: -42, z: -24.5, ceil: true, face: 90 },
                 { key: 'fluorescent', x: -35, z: -24.5, ceil: true, face: 90 },
-                { key: 'fluorescent', x: -42, z: -21, ceil: true, face: 90 },
-                { key: 'flicker_tube', x: -35, z: -21, ceil: true, face: 90 },
+                { key: 'flicker_tube', x: -42, z: -21, ceil: true, face: 90 },
+                { key: 'fluorescent', x: -35, z: -21, ceil: true, face: 90 },
                 { key: 'fluorescent', x: 31.5, z: -24.5, ceil: true, face: 90 },
                 { key: 'fluorescent', x: 38.5, z: -24.5, ceil: true, face: 90 },
                 { key: 'fluorescent', x: 31.5, z: -21, ceil: true, face: 90 },
                 { key: 'fluorescent', x: 38.5, z: -21, ceil: true, face: 90 },
-                { key: 'fluorescent', x: -7, z: 0, ceil: true, face: 90 },
-                { key: 'flicker_tube', x: 0, z: 0, ceil: true, face: 90 },
+                { key: 'flicker_tube', x: -7, z: 0, ceil: true, face: 90 },
+                { key: 'fluorescent', x: 0, z: 0, ceil: true, face: 90 },
                 { key: 'fluorescent', x: 7, z: 0, ceil: true, face: 90 },
                 { key: 'fluorescent', x: -7, z: 3.5, ceil: true, face: 90 },
                 { key: 'fluorescent', x: 0, z: 3.5, ceil: true, face: 90 },
@@ -91625,6 +91635,254 @@ const DOOR_HQ = {
             ],
             counters: [], agents: [], npcSpots: [], onlineSpots: [], lines: [],
             spawn: { x: 0, z: 15.65, face: 0 },
+        },
+        hwing_deep: {
+            label: 'THE DEEP HALLS',
+            kind: 'box', noWalkers: true,
+            shell: {
+                w: 49, d: 35, h: 3.5,
+                wallH: 3.5, dadoH: 0.85,
+                floor: 'carpet_4', wall: 'wallpaper', dado: 'drywall_2', trim: 'drywall_3', ceiling: 'ceiling',
+                floorColor: 0x8a7c50, wallColor: 0xc4b37a, dadoColor: 0xb0a068, ceilColor: 0xd8d2c4,
+                pipes: false, strips: false, keyLamp: 0,
+                lights: [{ x: -17.5, z: -10.5 }, { x: 3.5, z: -3.5 }, { x: 17.5, z: 0 }, { x: -3.5, z: 10.5 }],
+                mood: { light: 0xe6dcb0, ambient: 0.4 },
+                fog: { color: 0x1c180c, density: 0.03 },
+                look: HQ_ROOM_LOOKS.faded,
+                plate: { x: -17.5, z: -17.25, y: 2.9 },
+            },
+            terrain: {
+                res: 0.875,
+                floor: 'carpet_4', cliff: 'wallpaper', path: 'carpet_4',
+                noise: { amp: 0, scale: 5 }, crag: false,
+                gen: { kind: 'plan', look: 'walls', wallKey: 'wallpaper', rim: 0, forceGrow: -0.3 },
+                features: [
+                    { k: 'hall', pts: [[-17.5, -17.5], [-17.5, -3.5], [3.5, -3.5], [3.5, -10.5], [17.5, -10.5], [17.5, 10.5], [-3.5, 10.5], [-3.5, 17.5]], w: 3.5 },
+                    { k: 'hall', pts: [[3.5, -3.5], [3.5, 7], [10.5, 7]], w: 3.5 },
+                ],
+            },
+            doors: [
+                { id: 'hwing', wall: 'n', x: -17.5, leaf: 'leaf_white_wood', label: 'H-WING', action: { room: 'hwing_floor', at: 'deep' } },
+                { id: 'down', wall: 's', x: -3.5, leaf: 'leaf_white_wood', label: 'THE DEEP HALLS', action: { room: 'hwing_deeper', at: 'up' } },
+            ],
+            counters: [],
+            props: [
+                { key: 'fluorescent', x: -17.5, z: -13.5, ceil: true, face: 0 },
+                { key: 'fluorescent', x: -17.5, z: -6.5, ceil: true, face: 0 },
+                { key: 'flicker_tube', x: -10.5, z: -3.5, ceil: true, face: 90 },
+                { key: 'fluorescent', x: 0, z: -3.5, ceil: true, face: 90 },
+                { key: 'fluorescent', x: 3.5, z: -8.5, ceil: true, face: 0 },
+                { key: 'flicker_tube', x: 10.5, z: -10.5, ceil: true, face: 90 },
+                { key: 'fluorescent', x: 17.5, z: -5.5, ceil: true, face: 0 },
+                { key: 'fluorescent', x: 17.5, z: 3.5, ceil: true, face: 0 },
+                { key: 'flicker_tube', x: 10.5, z: 10.5, ceil: true, face: 90 },
+                { key: 'fluorescent', x: 0, z: 10.5, ceil: true, face: 90 },
+                { key: 'fluorescent', x: -3.5, z: 14.5, ceil: true, face: 0 },
+                { key: 'flicker_tube', x: 3.5, z: 3.5, ceil: true, face: 0 },
+                { key: 'fluorescent', x: 8.5, z: 7, ceil: true, face: 90 },
+                { key: 'psx_vending_machine_1', x: 10.8, z: 7, face: 270 },
+                { key: 'filing_cabinet', x: -16.2, z: -8, face: 270 },
+                { key: 'filing_cabinet', x: 16.2, z: 1, face: 90 },
+                { key: 'paper_sheet', x: -6.5, z: -2.9, y: 0.01, face: 40 },
+                { key: 'paper_sheet', x: 17.9, z: 7.5, y: 0.01, face: 200 },
+                { key: 'paper_sheet', x: -3.1, z: 13, y: 0.01, face: 110 },
+                { key: 'office_chair', x: 4.5, z: -9.3, face: 230 },
+                { key: 'psx_cobweb_1', x: 18.7, z: -11.5, y: 2.9, face: 45 },
+                { key: 'psx_cobweb_1', x: -18.7, z: -4.3, y: 2.9, face: 225 },
+                { key: 'psx_cobweb_1', x: 4.7, z: 8.1, y: 2.9, face: 135 },
+            ],
+            agents: [], npcSpots: [], onlineSpots: [], lines: [],
+            spawn: { x: -17.5, z: -13.9, face: 180 },
+        },
+        hwing_deeper: {
+            label: 'THE DEEP HALLS',
+            kind: 'box', noWalkers: true,
+            shell: {
+                w: 10.5, d: 49, h: 10.5,
+                wallH: 10.5, dadoH: 4.2,
+                floor: 'marble', wall: 'wallpaper', dado: 'marble', trim: 'drywall_3', ceiling: 'ceiling',
+                floorColor: 0xc8c4b8, wallColor: 0xb4a46c, dadoColor: 0xd8d6d0, ceilColor: 0xb8b2a4,
+                pipes: false, strips: false, keyLamp: 0,
+                lights: [{ x: 0, z: -21 }, { x: 0, z: -3.5 }, { x: 0, z: 12.25 }],
+                mood: { light: 0xe0d8b8, ambient: 0.34 },
+                fog: { color: 0x14120c, density: 0.034 },
+                look: HQ_ROOM_LOOKS.faded,
+                plate: { x: 0, z: -24.25, y: 6.4 },
+            },
+            terrain: {
+                res: 0.4375,
+                floor: 'marble', cliff: 'marble', path: 'marble',
+                noise: { amp: 0, scale: 6 }, crag: false, stalactites: false,
+                features: [
+                    { k: 'plateau', x: 0, z: -21, w: 10.5, d: 7, h: 3.5, edge: 0.15, id: 'landing' },
+                    { k: 'ramp', x0: 0, z0: -5.25, x1: 0, z1: -17.5, w: 7, h0: 0, h1: 3.5, stairs: true, edge: 0.2,
+                      built: true, key: 'marble', side: 'marble', cheek: { h: 1.0, t: 0.4, key: 'marble' } },
+                    { k: 'rail', pts: [[-5.1, -17.65, 3.5], [-3.7, -17.65, 3.5]], model: 'pipe' },
+                    { k: 'rail', pts: [[3.7, -17.65, 3.5], [5.1, -17.65, 3.5]], model: 'pipe' },
+                ],
+            },
+            doors: [
+                { id: 'up', wall: 'n', x: 0, y: 3.5, leaf: 'leaf_white_wood', label: 'THE DEEP HALLS', action: { room: 'hwing_deep', at: 'down' } },
+                { id: 'down', wall: 's', x: 0, open: { w: 3.5, h: 7 }, label: 'THE LAST HALL', action: { room: 'hwing_lasthall', at: 'up' } },
+            ],
+            counters: [],
+            props: [
+                { key: 'fluorescent', x: 0, z: -21, ceil: true, face: 0 }, { key: 'flicker_tube', x: 0, z: -3.5, ceil: true, face: 0 },
+                { key: 'fluorescent', x: 0, z: 12.25, ceil: true, face: 0 }, { key: 'flicker_tube', x: 0, z: 21, ceil: true, face: 0 },
+                { key: 'filing_cabinet', x: -4.8, z: 2.5, face: 90 }, { key: 'water_cooler', x: 4.85, z: 8.0, face: 270 },
+                { key: 'office_chair', x: 2.6, z: 15.5, face: 160 },
+                { key: 'paper_sheet', x: -1.4, z: 6.0, y: 0.01, face: 30 }, { key: 'paper_sheet', x: 2.2, z: 18.5, y: 0.01, face: 140 },
+                { key: 'psx_cobweb_1', x: -4.9, z: 23.9, y: 9.9, face: 135 }, { key: 'psx_cobweb_1', x: 4.9, z: -24.0, y: 9.9, face: 315 },
+            ],
+            agents: [], npcSpots: [], onlineSpots: [], lines: [],
+            spawn: { x: 0, z: -21.5, face: 180 },
+        },
+        hwing_lasthall: {
+            label: 'THE LAST HALL',
+            kind: 'box', noWalkers: true,
+            shell: hqAstralShell({ w: 28, d: 70, h: 30, wallH: 30, floor: 'marble', apron: 'marble', skirt: 'rocks_5', apronColor: 0xd0cec8, floorColor: 0xd0cec8,
+                mood: { lamp: 0xffc080, glow: 0xffa860, strip: 0xffd8a0, light: 0xc0c8e8, ambient: 0.3, night: 1 },
+                sky: { night: 1, lock: true, tint: 0x0a0b18, tintAmt: 0.95, stars: 0.5, nebula: 0.1, fog: { color: 0x0b0c12, amount: 0.62, top: 0.05, band: 0.5, density: 0.03 }, scenery: 'none', doors: false },
+                plate: { x: 0, z: 29, y: 10.4 }, look: HQ_ROOM_LOOKS.threshold }),
+            terrain: {
+                res: 0.875, floor: 'marble', cliff: 'rocks_5', path: 'marble',
+                noise: { amp: 0, scale: 9 }, outer: { m: 2, keep: 0, lift: -300 },
+                void: { rock: 'rocks_5', glow: 0x1a2040, glowY: -26, fall: -8 },
+                features: [
+                    { k: 'plateau', x: 0, z: 0, w: 7, d: 56, h: 7, edge: 0.15, float: true, depth: 3.5 },
+                ],
+            },
+            doors: [
+                { id: 'up', wall: 'free', x: 0, z: 26.6, y: 7, face: 0, leaf: 'leaf_white_wood', label: 'THE DEEP HALLS', action: { room: 'hwing_deeper', at: 'down' } },
+                { id: 'threshold', wall: 'free', x: 0, z: -26.6, y: 7, face: 180, leaf: 'leaf_white_wood', label: 'H-WING', action: { room: 'hwing_threshold', at: 'hall' } },
+            ],
+            counters: [],
+            props: [
+                { key: 'room_wall', x: -3.3, z: -20, y: 7, face: 90, len: 5.6, wallH: 4.2, t: 0.3, dadoH: 0.85, front: { wall: 'wallpaper', wallColor: 12101744, dado: 'drywall_2', dadoColor: 11049056 }, back: { wall: 'marble', wallColor: 13684424, dado: 'marble', dadoColor: 13158080 }, holes: [] },
+                { key: 'room_wall', x: -3.3, z: -11.5, y: 7, face: 90, len: 3.2, wallH: 2.4, t: 0.3, dadoH: 0.85, front: { wall: 'wallpaper', wallColor: 12101744, dado: 'drywall_2', dadoColor: 11049056 }, back: { wall: 'marble', wallColor: 13684424, dado: 'marble', dadoColor: 13158080 }, holes: [{ x0: -1, x1: 0, y0: 1.5, y1: 2.4 }] },
+                { key: 'room_wall', x: -3.3, z: -3, y: 7, face: 90, len: 6.5, wallH: 5.6, t: 0.3, dadoH: 0.85, front: { wall: 'wallpaper', wallColor: 12101744, dado: 'drywall_2', dadoColor: 11049056 }, back: { wall: 'marble', wallColor: 13684424, dado: 'marble', dadoColor: 13158080 }, holes: [] },
+                { key: 'room_wall', x: -3.3, z: 8.5, y: 7, face: 90, len: 4.4, wallH: 3.1, t: 0.3, dadoH: 0.85, front: { wall: 'wallpaper', wallColor: 12101744, dado: 'drywall_2', dadoColor: 11049056 }, back: { wall: 'marble', wallColor: 13684424, dado: 'marble', dadoColor: 13158080 }, holes: [] },
+                { key: 'room_wall', x: -3.3, z: 17.5, y: 7, face: 90, len: 3, wallH: 1.6, t: 0.3, dadoH: 0.85, front: { wall: 'wallpaper', wallColor: 12101744, dado: 'drywall_2', dadoColor: 11049056 }, back: { wall: 'marble', wallColor: 13684424, dado: 'marble', dadoColor: 13158080 }, holes: [{ x0: -0.9, x1: 0.10000000000000009, y0: 0.7000000000000001, y1: 1.6 }] },
+                { key: 'room_wall', x: 3.3, z: -16.5, y: 7, face: 270, len: 4, wallH: 3.4, t: 0.3, dadoH: 0.85, front: { wall: 'wallpaper', wallColor: 12101744, dado: 'drywall_2', dadoColor: 11049056 }, back: { wall: 'marble', wallColor: 13684424, dado: 'marble', dadoColor: 13158080 }, holes: [] },
+                { key: 'room_wall', x: 3.3, z: -6, y: 7, face: 270, len: 2.6, wallH: 1.9, t: 0.3, dadoH: 0.85, front: { wall: 'wallpaper', wallColor: 12101744, dado: 'drywall_2', dadoColor: 11049056 }, back: { wall: 'marble', wallColor: 13684424, dado: 'marble', dadoColor: 13158080 }, holes: [] },
+                { key: 'room_wall', x: 3.3, z: 3.5, y: 7, face: 270, len: 5.8, wallH: 4.8, t: 0.3, dadoH: 0.85, front: { wall: 'wallpaper', wallColor: 12101744, dado: 'drywall_2', dadoColor: 11049056 }, back: { wall: 'marble', wallColor: 13684424, dado: 'marble', dadoColor: 13158080 }, holes: [{ x0: -2.3, x1: -1.2999999999999998, y0: 3.9, y1: 4.8 }] },
+                { key: 'room_wall', x: 3.3, z: 13, y: 7, face: 270, len: 3.6, wallH: 2.6, t: 0.3, dadoH: 0.85, front: { wall: 'wallpaper', wallColor: 12101744, dado: 'drywall_2', dadoColor: 11049056 }, back: { wall: 'marble', wallColor: 13684424, dado: 'marble', dadoColor: 13158080 }, holes: [] },
+                { key: 'room_wall', x: 3.3, z: 21, y: 7, face: 270, len: 4.6, wallH: 3.8, t: 0.3, dadoH: 0.85, front: { wall: 'wallpaper', wallColor: 12101744, dado: 'drywall_2', dadoColor: 11049056 }, back: { wall: 'marble', wallColor: 13684424, dado: 'marble', dadoColor: 13158080 }, holes: [] },
+                { key: 'cnd_floor_brass', x: -2.6, z: -14, y: 7 },
+                { key: 'cnd_floor_brass', x: 2.6, z: -1, y: 7 },
+                { key: 'cnd_floor_brass', x: -2.6, z: 12, y: 7 },
+                { key: 'cnd_floor_brass', x: -1.5, z: -25.6, y: 7 },
+                { key: 'cnd_floor_brass', x: 1.5, z: -25.6, y: 7 },
+                { key: 'paper_sheet', x: 1.2, z: 6, y: 7.01, face: 70 },
+                { key: 'paper_sheet', x: -0.8, z: -8.5, y: 7.01, face: 200 },
+                { key: 'fluorescent', x: -3.3, z: -3, y: 12.7, face: 0 },
+            ],
+            agents: [], npcSpots: [], onlineSpots: [], lines: [],
+            spawn: { x: 0, z: 24, face: 0 },
+        },
+        hwing_threshold: {
+            label: 'THE THRESHOLD',
+            kind: 'box', noWalkers: true,
+            parti: 'A floor of 10 x 10 squares hangs in the dark under a stone dome with an open eye. A flight comes down to it from the door you came in by; twelve bronze gates ring it; white doors stand alone on floating landings all round, joined by stairs that go nowhere.',
+            typology: 'grid',
+            shell: hqAstralShell({ w: 168, d: 168, h: 80, wallH: 80, floor: 'calm_obsidian_plain', apron: 'calm_obsidian_plain', skirt: 'rocks_5', apronColor: 0x2a2a34, floorColor: 0x30303c,
+                mood: { lamp: 0xffc080, glow: 0xffa860, strip: 0xffd8a0, light: 0xa8b8ff, ambient: 0.34, night: 1 },
+                sky: { night: 1, lock: true, tint: 0x0b0c1e, tintAmt: 0.95, stars: 1.4, nebula: 0.3, fog: { color: 0x101322, amount: 0.42, top: 0.06, band: 0.5, density: 0.007 }, scenery: 'none', doors: false },
+                lights: [{ x: 0, z: 0, y: 21 }, { x: -12, z: -12, y: 13 }, { x: 12, z: 12, y: 13 }, { x: 12, z: -12, y: 13 }, { x: -12, z: 12, y: 13 }],
+                plate: { x: 0, z: -44.1, y: 17.4 }, look: HQ_ROOM_LOOKS.threshold,
+                atmos: { kind: 'motes', n: 120, color: 0xb8c4ff } }),
+            terrain: {
+                res: 0.875, floor: 'calm_obsidian_plain', cliff: 'rocks_5', path: 'marble',
+                noise: { amp: 0, scale: 9 }, outer: { m: 2, keep: 0, lift: -300 },
+                void: { rock: 'rocks_5', glow: 0x1a2048, glowY: -30, fall: -8 },
+                features: [
+                    { k: 'plateau', x: 0, z: 0, w: 42, d: 42, h: 7, edge: 0.15, float: true, depth: 2.5 },
+                    { k: 'plateau', x: 0, z: -42, w: 7, d: 7, h: 14, edge: 0.15, float: true, depth: 2.0 },
+                    { k: 'ramp', x0: 0, z0: -21, x1: 0, z1: -38.5, w: 7, h0: 7, h1: 14, stairs: true, float: true },
+                ],
+            },
+            doors: [
+                { id: 'hall', wall: 'free', x: 0, z: -45.1, y: 14, face: 180, leaf: 'leaf_white_wood', label: 'THE LAST HALL', action: { room: 'hwing_lasthall', at: 'threshold' } },
+            ],
+            counters: [],
+            props: [
+                { key: 'floor_seams', x: 0, z: 0, y: 7, n: 12 },
+                { key: 'threshold_dais', x: 0, z: 0, y: 7, daisR: 32, drop: 2.5 },
+                { key: 'threshold_dome', x: 0, z: 0, y: 37, domeR: 82, squash: 0.52, holeDeg: 11 },
+                { key: 'jt_bronze_gate', x: 7.82, z: -29.17, y: 4.5, face: 195, noBlock: true },
+                { key: 'cnd_floor_brass', x: 7.27, z: -27.13, y: 4.5 },
+                { key: 'jt_bronze_gate', x: 21.35, z: -21.35, y: 4.5, face: 225, noBlock: true },
+                { key: 'cnd_floor_brass', x: 19.86, z: -19.86, y: 4.5, noLight: true },
+                { key: 'jt_bronze_gate', x: 29.17, z: -7.82, y: 4.5, face: 255, noBlock: true },
+                { key: 'cnd_floor_brass', x: 27.13, z: -7.27, y: 4.5 },
+                { key: 'jt_bronze_gate', x: 29.17, z: 7.82, y: 4.5, face: 285, noBlock: true },
+                { key: 'cnd_floor_brass', x: 27.13, z: 7.27, y: 4.5, noLight: true },
+                { key: 'jt_bronze_gate', x: 21.35, z: 21.35, y: 4.5, face: 315, noBlock: true },
+                { key: 'cnd_floor_brass', x: 19.86, z: 19.86, y: 4.5 },
+                { key: 'jt_bronze_gate', x: 7.82, z: 29.17, y: 4.5, face: 345, noBlock: true },
+                { key: 'cnd_floor_brass', x: 7.27, z: 27.13, y: 4.5, noLight: true },
+                { key: 'jt_bronze_gate', x: -7.82, z: 29.17, y: 4.5, face: 15, noBlock: true },
+                { key: 'cnd_floor_brass', x: -7.27, z: 27.13, y: 4.5 },
+                { key: 'jt_bronze_gate', x: -21.35, z: 21.35, y: 4.5, face: 45, noBlock: true },
+                { key: 'cnd_floor_brass', x: -19.86, z: 19.86, y: 4.5, noLight: true },
+                { key: 'jt_bronze_gate', x: -29.17, z: 7.82, y: 4.5, face: 75, noBlock: true },
+                { key: 'cnd_floor_brass', x: -27.13, z: 7.27, y: 4.5 },
+                { key: 'jt_bronze_gate', x: -29.17, z: -7.82, y: 4.5, face: 105, noBlock: true },
+                { key: 'cnd_floor_brass', x: -27.13, z: -7.27, y: 4.5, noLight: true },
+                { key: 'jt_bronze_gate', x: -21.35, z: -21.35, y: 4.5, face: 135, noBlock: true },
+                { key: 'cnd_floor_brass', x: -19.86, z: -19.86, y: 4.5 },
+                { key: 'jt_bronze_gate', x: -7.82, z: -29.17, y: 4.5, face: 165, noBlock: true },
+                { key: 'cnd_floor_brass', x: -7.27, z: -27.13, y: 4.5, noLight: true },
+                { key: 'jt_float_landing', x: -14.71, z: 40.41, y: 4, face: 320 },
+                { key: 'lone_door', x: -14.09, z: 38.72, y: 12, face: 20, ajar: 0 },
+                { key: 'jt_float_landing', x: -41.78, z: 29.25, y: 18, face: 205 },
+                { key: 'lone_door', x: -40.3, z: 28.22, y: 26, face: 55, ajar: 30 },
+                { key: 'jt_float_landing', x: -40.6, z: 5.71, y: -3, face: 34 },
+                { key: 'lone_door', x: -38.82, z: 5.46, y: 5, face: 82, ajar: 0 },
+                { key: 'jt_float_landing', x: -49.36, z: -28.5, y: 26, face: 300 },
+                { key: 'lone_door', x: -47.8, z: -27.6, y: 34, face: 120, ajar: 0 },
+                { key: 'jt_float_landing', x: -24.38, z: -39.01, y: 10, face: 136 },
+                { key: 'lone_door', x: -23.42, z: -37.48, y: 18, face: 148, ajar: 45 },
+                { key: 'jt_float_landing', x: 25.97, z: -41.55, y: 14, face: 224 },
+                { key: 'lone_door', x: 25.01, z: -40.03, y: 22, face: 212, ajar: 0 },
+                { key: 'jt_float_landing', x: 37.75, z: -18.41, y: 1, face: 88 },
+                { key: 'lone_door', x: 36.13, z: -17.62, y: 9, face: 244, ajar: 20 },
+                { key: 'jt_float_landing', x: 54.7, z: 5.75, y: 22, face: 312 },
+                { key: 'lone_door', x: 52.91, z: 5.56, y: 30, face: 276, ajar: 0 },
+                { key: 'jt_float_landing', x: 35.46, z: 27.7, y: 7, face: 176 },
+                { key: 'lone_door', x: 34.04, z: 26.6, y: 15, face: 308, ajar: 0 },
+                { key: 'jt_float_landing', x: 17.79, z: 48.86, y: 30, face: 40 },
+                { key: 'lone_door', x: 17.17, z: 47.17, y: 38, face: 340, ajar: 60 },
+                { key: 'jt_float_landing', x: 0, z: 67, y: 12, face: 180 },
+                { key: 'lone_door', x: 0, z: 65.2, y: 20, face: 0, ajar: 0 },
+                { key: 'jt_float_landing', x: -67.95, z: -11.98, y: 36, face: 160 },
+                { key: 'lone_door', x: -66.18, z: -11.67, y: 44, face: 100, ajar: 0 },
+                { key: 'jt_float_landing', x: 24.28, z: -66.72, y: 42, face: 140 },
+                { key: 'lone_door', x: 23.67, z: -65.03, y: 50, face: 200, ajar: 0 },
+                { key: 'jt_float_landing', x: 46.92, z: 55.92, y: 44, face: 260 },
+                { key: 'lone_door', x: 45.77, z: 54.54, y: 52, face: 320, ajar: 0 },
+                { key: 'jt_float_stair', x: -26.38, z: 37.68, y: 10, face: 300 },
+                { key: 'jt_float_stair', x: -44.17, z: 16.07, y: 19, face: 210 },
+                { key: 'jt_float_stair', x: -36.77, z: -36.77, y: 25, face: 40 },
+                { key: 'jt_float_stair', x: 32.53, z: -32.53, y: 14, face: 120 },
+                { key: 'jt_float_stair', x: 48.26, z: -8.51, y: 20, face: 350 },
+                { key: 'jt_float_stair', x: 46.36, z: 18.73, y: 23, face: 200 },
+                { key: 'jt_float_stair', x: 24.5, z: 42.44, y: 28, face: 80 },
+                { key: 'jt_float_stair', x: -10.42, z: 59.09, y: 26, face: 150 },
+                { key: 'jt_float_stair', x: -63, z: 0, y: 38, face: 10 },
+                { key: 'jt_float_stair', x: -16.31, z: -60.85, y: 30, face: 260 },
+                { key: 'jt_float_stair', x: 10.59, z: -60.07, y: 40, face: 170 },
+                { key: 'jt_float_stair', x: 56.29, z: 32.5, y: 44, face: 300 },
+                { key: 'cnd_floor_brass', x: -2.6, z: -44.1, y: 14 },
+                { key: 'cnd_floor_brass', x: 2.6, z: -44.1, y: 14 },
+                { key: 'cnd_floor_brass', x: -4.2, z: -22.1, y: 7 },
+                { key: 'cnd_floor_brass', x: 4.2, z: -22.1, y: 7 },
+            ],
+            agents: [],
+            crowdAll: true,
+            npcSpots: [{ x: 0, z: 8.75, y: 7, face: 0, race: 'janus', gender: 'male', label: 'JANUS · BOSS', stay: true, boss: true }],
+            onlineSpots: [], lines: [],
+            spawn: { x: 0, z: -41, face: 180 },
         },
         /* </H-WING> */
         /* ── HOME — the childhood-home threshold (SCAFFOLDING, MASTER A0 /
@@ -93606,6 +93864,12 @@ const HQ_STAGE_RULES = {
         { a: 'hwing_floor', door: 'thirteenth', b: 'thirteenth', bDoor: 'crawl', see: true },
         { a: 'hwing_floor', door: 'pool', b: 'natatorium', bDoor: 'garden', see: true },
         { a: 'hwing_floor', door: 'garden', b: 'garden', bDoor: 'annex', see: true },
+        /* THE WAY DOWN TO JANUS (2026-12-01): the back halls' door, THE DEEP HALLS, THE STAIR DOWN (its tall doorway is a dark one: you walk
+           into the dark and the ceiling is gone), THE LAST HALL's lone door onto THE THRESHOLD's landing */
+        { a: 'hwing_floor', door: 'deep', b: 'hwing_deep', bDoor: 'hwing', see: true },
+        { a: 'hwing_deep', door: 'down', b: 'hwing_deeper', bDoor: 'up', see: true },
+        { a: 'hwing_deeper', door: 'down', b: 'hwing_lasthall', bDoor: 'up' },
+        { a: 'hwing_lasthall', door: 'threshold', b: 'hwing_threshold', bDoor: 'hall', see: true },
         /* THE CORNER OFFICE WINDOW (the Penthouse): the city by day, 34 m below, through the false window's blinds (mondo: "probably the city") */
         { a: 'executive', window: { wall: 'e', z: -15.75, y: 0.46, w: 4.08, h: 4.08, inset: 0.075 }, b: 'penthouse_city', at: { x: -84, z: 0, y: 34, face: 90 }, look: true,
           day: { sky: 0xa9cbe8, fog: 0xc8d8ea, hemi: 0xe6f0ff, ground: 0x8a8274, hemiI: 1.15, key: 0xfff1d6, keyI: 1.25 } },
@@ -99795,6 +100059,11 @@ const HQ_CATALOGUE_ALL = {
     icon_document: { file: 'world/props/internet_icons/icon_document.glb', base: 'asset', h: 2, foot: 0.12, rect: { hw: 0.84, hd: 0.12 }, block: true, group: 'Internet icons' },   // white page with lines (Phosphor file-text); 1.69 x 2 x 0.24 m
     icon_picture: { file: 'world/props/internet_icons/icon_picture.glb', base: 'asset', h: 2, foot: 0.12, rect: { hw: 1.18, hd: 0.12 }, block: true, group: 'Internet icons' },   // blue picture icon (Phosphor image); 2.36 x 2 x 0.24 m
     icon_bell: { file: 'world/props/internet_icons/icon_bell.glb', base: 'asset', h: 2, foot: 0.16, rect: { hw: 0.93, hd: 0.16 }, block: true, group: 'Internet icons' },   // gold notification bell (Phosphor bell-ringing); 1.86 x 2 x 0.32 m
+    /* THE THRESHOLD (2026-12-01, Janus's boss room under H-Wing; mondo picked option 1): Meshy AI, made by Claude through the Meshy API
+       (concept nano-banana-pro -> image-to-3d meshy-t2.5; project files janus-boss-room/meshy). Sizes = the prepped file (base y 0, centred) */
+    jt_bronze_gate: { file: 'world/props/meshy/threshold/jt_bronze_gate.glb', base: 'asset', h: 9.0, foot: 0.85, rect: { hw: 3.6, hd: 0.85 }, block: true, group: 'Meshy props · the Threshold' },   // a tall freestanding bronze double gate on a stone plinth, keys and two faces in relief; 7.2 x 9.0 x 1.7 m
+    jt_float_landing: { file: 'world/props/meshy/threshold/jt_float_landing.glb', base: 'asset', span: 7.0, foot: 0, group: 'Meshy props · the Threshold' },   // a floating marble landing, a broken rock cone under it; 7.0 x 8.0 x 7.0 m (its top 8.0 m over the row's y)
+    jt_float_stair: { file: 'world/props/meshy/threshold/jt_float_stair.glb', base: 'asset', span: 8.0, foot: 0, group: 'Meshy props · the Threshold' },   // a flight of twelve marble steps with no support, torn rock under it; 8.0 long, rises 4.8 m along +x
     /* THE WISH LIST (2026-11-16, mondo "Can you make these models with meshy and [add] them to the model list" on MODEL_WISHLIST.md, the district threads'
        NEEDS A MODEL lists). Claude's concept (Meshy nano-banana-pro) -> Meshy image-to-3D (meshy-t2.5, textured), base at y 0, centred, metallic 0, an .opt.glb
        beside each on R2 Assets/world/props/meshy/wishlist/. Any zone or district may place them. Originals, concepts, prompts (items.py) + run.py in project
@@ -116011,7 +116280,7 @@ var ZONE_LOOKS = {
            stone, office drywall and taupe carpet. Batch 6 mapped them (stone -> hz:Stone_11, a 128 px horror tile, on the hall's drum; drywall
            in 41 rooms; carpet in 13). They are out of the maps, and zoneLookRoom never swaps a shell key DOOR_HQ.textures names */
         doorhq: {
-            rooms: ['central_egress', 'foyer', 'continuity', 'office', 'cafeteria', 'clockroom', 'barbershop', 'trophycase', 'reception', 'dispensary', 'doorstore', 'medical', 'padded', 'cells', 'medwing', 'recwing', 'execwing', 'executive', 'corner', 'pool', 'interrogation', 'records', 'it', 'observatorium', 'factory', 'training_pit', 'training_hall', 'car', 'garage', 'dock', 'services', 'kitchen', 'coldroom', 'laundry', 'corridor_a', 'boiler', 'corridor_b', 'deadend', 'server', 'dungeon', 'ritual', 'sacrifice', 'orb', 'annex', 'classroom', 'cubicles', 'bathroom', 'crawlspace', 'thirteenth', 'locker', 'natatorium', 'garden', 'works', 'warehouse', 'incinerator', 'downstair', 'antechamber', 'autopsy', 'intro_desert', 'intro_shaft', 'doorgarden', 'control', 'lostfound', 'stairwell', 'woodstair', 'tunnel', 'labs', 'dreamlab', 'tank', 'mandela', 'upsidedown', 'closet4b', 'supply', 'disposal', 'hwing_floor', 'hwing_desert', 'hwing_pines', 'hwing_corn', 'hwing_moon', 'hwing_home', 'training'],
+            rooms: ['central_egress', 'foyer', 'continuity', 'office', 'cafeteria', 'clockroom', 'barbershop', 'trophycase', 'reception', 'dispensary', 'doorstore', 'medical', 'padded', 'cells', 'medwing', 'recwing', 'execwing', 'executive', 'corner', 'pool', 'interrogation', 'records', 'it', 'observatorium', 'factory', 'training_pit', 'training_hall', 'car', 'garage', 'dock', 'services', 'kitchen', 'coldroom', 'laundry', 'corridor_a', 'boiler', 'corridor_b', 'deadend', 'server', 'dungeon', 'ritual', 'sacrifice', 'orb', 'annex', 'classroom', 'cubicles', 'bathroom', 'crawlspace', 'thirteenth', 'locker', 'natatorium', 'garden', 'works', 'warehouse', 'incinerator', 'downstair', 'antechamber', 'autopsy', 'intro_desert', 'intro_shaft', 'doorgarden', 'control', 'lostfound', 'stairwell', 'woodstair', 'tunnel', 'labs', 'dreamlab', 'tank', 'mandela', 'upsidedown', 'closet4b', 'supply', 'disposal', 'hwing_floor', 'hwing_desert', 'hwing_pines', 'hwing_corn', 'hwing_moon', 'hwing_home', 'hwing_deep', 'hwing_deeper', 'training'],
             wall: { drywall_2: 'hz:Wall_03', drywall_3: 'hz:Wall_03', drywall_4: 'hz:Wall_03', rocks_5: 'hz:Stone_11',
                     bricks_2: 'hz:Brick_10', bricks_1: 'hz:Brick_11', bricks_3: 'hz:Brick_11', dungeon: 'hz:Brick_09', dungeon_3: 'hz:Brick_08', dungeon_4: 'hz:Brick_08',
                     gunmetal: 'hz:Metal_02', gunmetal_2: 'hz:Metal_02', metal: 'hz:Metal_02', aluminium: 'hz:Metal_05', metal_3: 'hz:Metal_05',
