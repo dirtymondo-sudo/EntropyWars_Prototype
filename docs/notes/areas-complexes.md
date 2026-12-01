@@ -11117,6 +11117,17 @@ pipe organ case, a pietà, kneelers, a holy water stoup, votive candle racks, a 
 - OPEN after pass 1: the inside is bare walls and a dark gilt ceiling (pass 2); the flanks' yards are empty cobbles (pass 3); no light of
   its own (pass 4).
 
+### THE RESURRECTION, THE POPE'S ROOM AS A BOSS STAGE (2026-12-01, mondo: "Should make the pope's room feel like a boss fight (no boss fight
+planned yet, just want the look of one)")
+- The Meshy bronze `vat_resurrection` (models-assets.md "THE RESURRECTION STATUE") stands across the apse behind the chair, face east, centre
+  gx(12.62) / gz(24), on the floor (FY). It lives in the strip between the apse's walked squares (their wall is gx(13)) and the drawn curve:
+  no walked square, no door taken (the crypt door at sx 14 sy 24 faces east, away from it). A ghost wall at its back (gx(12.28), ground to
+  7.75 m) keeps a walker on the cobbles outside (sx 12, ground 0, inside the drawn curve) out of it.
+- Two `light_glow` uplights at its foot (amber 0xffa860, ember 0xff6a3a; 2 of the room's ten point lights).
+- MOVED, not removed: the glory window and its gold disc rose 6.4 m (box y 6.2 -> 12.6, disc 9.5 -> 15.9 over the floor) so they halo the
+  figure instead of standing in front of it.
+- The Pope himself still sits on the Colosseum's south throne (district O); this chair stays the walker's.
+
 ### PASS 2, THE INTERIORS (live; seen on screen, 9 views)
 - THE NAVE: an entablature on each row of columns, the clerestory wall over it, a gilt barrel vault with a white rib over each pair of
   columns (a `roof` part `barrel`, `ds`, `ends: false`: the Sewers' tunnel trick), flat gilt coffers over the aisles, three crystal
