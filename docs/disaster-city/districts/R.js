@@ -621,9 +621,49 @@ function build(ctx) {
     })();
 
     /* ════════ P01-03 SOUTHSIDE HOMES: two of the House pack's houses, garage to the walk ════════ */
+    /* THE CONSPIRACY THEORIST'S GARAGE (2026-12-01, mondo: "I like the conspiracy theorist having a garage", "yes replace the homosapien"):
+       B2 is his house, the model with its roll-up door rolled up (`city_house_garage`). data.js HQ_WALK_IN_PROPS.city_house_garage walls the
+       garage off and furnishes it; this row draws what the walk-in rows cannot: the partition's faces, the red string between the boards, the
+       papers pinned up, THE PROOF shelf and its three things as they WERE (the before of each Mandela Effect), the label on his tapes, the foil
+       behind the cot, the TV's glow. In the house's own frame (model metres: x its right, +z out its front). */
+    const ctGarage = fr => {
+        const a = arch(fr, 'P01-03-B2-garage'), WL = 0xe6e0d4, RED = 0xc01c1c, ZW = -0.825;
+        a.box(-4.025, 0, -0.9, 5.05, 3.0, 0.12, K.plaster, WL);                                                         // the partition: across the back of the garage
+        a.box(-1.5, 0, -0.475, 0.12, 3.0, 0.85, K.plaster, WL); a.box(-1.5, 0, 3.625, 0.12, 3.0, 4.95, K.plaster, WL);  // down its house side, the doorway between
+        a.box(-1.5, 2.1, 0.55, 0.12, 0.9, 1.2, K.plaster, WL);                                                          // over the doorway
+        /* the papers pinned up: clippings, printouts, photos; a red pin in each */
+        const N = [[-5.0, 1.9], [-3.0, 2.25], [-2.45, 1.4], [-5.3, 1.0], [-3.4, 1.2], [-3.2, 1.65], [-2.15, 2.2], [-5.8, 2.25], [-5.85, 1.4], [-4.4, 2.3], [-3.55, 0.75], [-4.6, 0.7], [-2.8, 0.55], [-4.15, 2.65]];
+        [[-3.4, 1.2, 0.2, 0.27, 0xf0ead8], [-3.2, 1.65, 0.21, 0.15, 0x8c7c68], [-2.15, 2.2, 0.2, 0.27, 0xece4cc], [-5.8, 2.25, 0.25, 0.18, 0x6c6458], [-5.85, 1.4, 0.18, 0.24, 0xf4eedc],
+         [-4.4, 2.3, 0.22, 0.16, 0xe8dcb8], [-3.55, 0.75, 0.2, 0.27, 0xf0ead8], [-4.6, 0.7, 0.24, 0.18, 0x9c8c74], [-2.8, 0.55, 0.2, 0.26, 0xece4cc], [-4.15, 2.65, 0.3, 0.2, 0xf4eedc]]
+            .forEach(q => a.quad(q[0], q[1] - q[3] / 2, ZW, q[2], q[3], 0, null, q[4], { det: false }));
+        N.forEach(n => a.box(n[0], n[1] - 0.02, ZW + 0.02, 0.035, 0.035, 0.03, null, RED, { det: false }));
+        /* the red string, pin to pin (a sheared box: its +z end, turned to point along x, stands `rise` over its start) */
+        [[0, 9], [0, 4], [0, 8], [9, 13], [13, 1], [1, 6], [1, 5], [5, 4], [4, 2], [2, 6], [4, 10], [10, 11], [11, 3], [3, 8], [8, 7], [7, 0], [2, 12], [12, 10], [5, 9], [0, 3]].forEach(e => {
+            let p = N[e[0]], q = N[e[1]]; if (q[0] < p[0]) { const t = p; p = q; q = t; }
+            const L = Math.max(0.05, q[0] - p[0]);
+            a.box((p[0] + q[0]) / 2, p[1] - 0.006, ZW + 0.035, 0.012, 0.012, L, null, RED, { ry: 270, shear: [q[1] - p[1], L], det: false });
+        });
+        /* THE PROOF: one shelf in the middle of the wall, lit; the cereal box, the cartoon sign, the photo (data.js) as they WERE */
+        a.box(-4.0, 1.08, -0.72, 1.05, 0.04, 0.26, K.wood, 0x8c6444, { det: false }); a.box(-4.4, 0.92, -0.8, 0.04, 0.16, 0.1, null, 0x2c2c2e, { det: false, n: 2, step: [0.8, 0, 0] });
+        a.box(-4.33, 1.12, -0.74, 0.22, 0.32, 0.07, null, 0xd83a2a, { det: false });
+        a.quad(-4.33, 1.12, -0.7, 0.22, 0.32, 0, 'txt:FRUIT LOOPS|#fff4d0|#d83a2a|0.69', 0xffffff, { uv: 'fit', det: false });
+        a.quad(-3.95, 1.12, -0.77, 0.36, 0.22, 0, 'txt:LOONEY TOONS|#1c1c22|#e8c850|1.64', 0xffffff, { uv: 'fit', det: false });
+        a.quad(-4.0, 1.5, ZW + 0.01, 0.72, 0.2, 0, 'txt:THE PROOF|#f4ecd8|#7a1c1c|3.6', 0xffffff, { uv: 'fit', det: false });
+        a.quad(-4.0, 1.75, -0.6, 0.9, 0.04, 0, null, 0xfff0c0, { glow: 0.8, det: false });                              // the strip light over it
+        /* the tapes: the label down the shelves on the side wall, faced into the garage */
+        a.quad(-6.53, 1.95, 1.72, 2.7, 0.34, 270, 'txt:FOR ME. DON’T TRUST ME.|#1a1a1a|#f0ead0|7.94', 0xffffff, { uv: 'fit', det: false });
+        /* the foil behind the cot, two sheets, and the hat on its pillow */
+        a.quad(-6.53, 0.25, 4.35, 2.1, 1.5, 270, null, 0xc8ccd2, { shine: 2, det: false }); a.quad(-6.52, 0.6, 3.9, 0.9, 0.8, 270, null, 0xdadde2, { shine: 2, det: false });
+        /* his tape on the TV (the screen's glow) */
+        a.quad(-2.08, 0.88, 4.05, 0.36, 0.27, 90, null, 0x9cc4ff, { glow: 0.7, det: false });
+        out.push({ k: 'arch', id: 'dc:P01-03-B2-garage', x: fr.x, z: fr.z, y: 0, rot: fr.rot, parts: a.P }); made.arch++;
+        propAt(fr, 'antenna_dish', 4.6, 9.3, fr.face);                                                                  // the dish on the lawn
+    };
     ['P01-03-B1', 'P01-03-B2'].forEach(id => {
         const old = rowOf(id), xw = old.x - 8.75, z = old.z; drop(id);                                                  // the footprint's west edge is the front
-        prop('city_house', xw + 10.1, z, 270); claim({ x0: xw - 0.2, x1: xw + 20.5, z0: z - 7.5, z1: z + 7.5 });
+        const gar = id === 'P01-03-B2';
+        prop(gar ? 'city_house_garage' : 'city_house', xw + 10.1, z, 270); claim({ x0: xw - 0.2, x1: xw + 20.5, z0: z - 7.5, z1: z + 7.5 });
+        if (gar) ctGarage(frame(xw + 10.1, z, 90, 14.4, 20.2));
     });
 
     /* ════════ P02-03 PAWNSHOP COURT: the pawnshop, and the Quequis House pack's waffle house along the south side ════════ */

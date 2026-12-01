@@ -499,6 +499,194 @@
   "size": 343484,
   "why": "optimizer kept the original (already compressed in place, or under 5 % gain)"
  },
+ "Assets/world/packs/aquicor_psx_home_interior/home_ashtray_01.glb": {
+  "size": 9096,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_ashtray_02.glb": {
+  "size": 9116,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_camera_01.glb": {
+  "size": 9924,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_camera_03.glb": {
+  "size": 11660,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_cassette_player_01.glb": {
+  "size": 4632,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_chest_04.glb": {
+  "size": 6500,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_dartboard.glb": {
+  "size": 7948,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_duster.glb": {
+  "size": 9908,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_dvd_01.glb": {
+  "size": 9996,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_dvd_010.glb": {
+  "size": 9996,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_dvd_011.glb": {
+  "size": 9996,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_dvd_012.glb": {
+  "size": 9996,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_dvd_02.glb": {
+  "size": 9996,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_dvd_03.glb": {
+  "size": 9996,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_dvd_04.glb": {
+  "size": 9996,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_dvd_05.glb": {
+  "size": 9996,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_focus_01.glb": {
+  "size": 11052,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_plastic_blue_toy_shovel.glb": {
+  "size": 9228,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_plastic_red_toy_shovel.glb": {
+  "size": 8180,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_single_book_011.glb": {
+  "size": 40756,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_single_book_012.glb": {
+  "size": 40756,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_single_book_013.glb": {
+  "size": 40756,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_single_book_014.glb": {
+  "size": 40752,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_single_book_015.glb": {
+  "size": 40752,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_single_book_016.glb": {
+  "size": 40756,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_single_book_017.glb": {
+  "size": 40756,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_single_book_018.glb": {
+  "size": 40756,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_single_book_019.glb": {
+  "size": 40752,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_single_book_020.glb": {
+  "size": 40756,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_single_book_021.glb": {
+  "size": 40752,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_single_book_022.glb": {
+  "size": 40756,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_single_book_023.glb": {
+  "size": 40756,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_single_book_024.glb": {
+  "size": 40752,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_single_book_026.glb": {
+  "size": 40756,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_single_book_027.glb": {
+  "size": 40752,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_single_book_028.glb": {
+  "size": 40756,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_single_book_029.glb": {
+  "size": 40756,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_wall_mirror_01.glb": {
+  "size": 23300,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_wall_mirror_02.glb": {
+  "size": 23860,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_wall_mirror_03.glb": {
+  "size": 23300,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_wooden_red_rustic_walking_cane.glb": {
+  "size": 22000,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_wooden_red_walking_cane.glb": {
+  "size": 19440,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_wooden_yellow_walking_cane.glb": {
+  "size": 18500,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_wool_ball_01.glb": {
+  "size": 32080,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_wool_ball_02.glb": {
+  "size": 32080,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_wool_ball_03.glb": {
+  "size": 32080,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/packs/aquicor_psx_home_interior/home_yarn_needle.glb": {
+  "size": 19044,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
  "Assets/world/packs/aquicor_psx_storage_construction/con_bent_metal_pipe.glb": {
   "size": 12892,
   "why": "optimizer kept the original (under 5 % gain)"
