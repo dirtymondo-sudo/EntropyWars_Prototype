@@ -21968,7 +21968,8 @@ const ThreeRenderer = (function () {
             e.set(f('rx'), f('ry'), -f('rz'), 'YXZ'); q.setFromEuler(e); bq.push(q.x, q.y, q.z, q.w);
             var s = 1 + f('s'); bs.push(s, s, s);
             var pu = Math.max(-1, Math.min(1.2, f('p')));
-            var w = 1 - pu * 0.2, h = 1 + pu * 0.16;          // squeezed = narrower and taller, flared = wider and flatter
+            var bk = R.bell != null ? R.bell : 1;               // 🛸 THE JELLYFISH UFO: a metal bell gives less (R.bell)
+            var w = 1 - pu * 0.2 * bk, h = 1 + pu * 0.16 * bk;          // squeezed = narrower and taller, flared = wider and flatter
             ls.push(w, h, w);
             var rw = (1 - pu * 0.3) * (1 + f('sp')); rs.push(rw, 1, rw);
             var cw = 1 - pu * 0.12; cs.push(cw, 1 + pu * 0.05, cw);
@@ -22059,6 +22060,60 @@ const ThreeRenderer = (function () {
         var b = root.getObjectByName('ewJfBody');
         if (!b || !root.getObjectByName('ewJfBell')) return null;
         var R = { p0: b.position.clone(), rim: !!root.getObjectByName('ewJfRim'), core: !!root.getObjectByName('ewJfCore') };
+        var clips = {};
+        Object.keys(_JF_POSES).forEach(function (slot) { var p = _JF_POSES[slot]; clips[slot] = _jfClip(slot, p[0], p[1], R); });
+        clips.castMagic = clips.cast; clips.castRanged = clips.cast; clips.castHeal = clips.castSupport; clips.run = clips.walk;
+        clips.attack = clips.castMelee;
+        return clips;
+    }
+    /* 🛸 THE JELLYFISH UFO SWIMS (2026-12-01, thread "Make the jellyfish UFO swim like a jellyfish"; mondo: "make the jellyfish UFO
+       float and move like the other jellyfish? Even though its mechanical it should still look natural"). The file
+       (jellyfish_ufo_v2.glb, unchanged) is one mesh `body` (the glass bell over the robot) and eight skinned tentacles on 6-joint
+       chains t<k>_j0..5 under the waist, with a 2 s `Sway` clip. Built here into THE JELLYFISH, A REAL ONE's shape, so it wears
+       the very same clips (_JF_POSES: the strokes, the lift a beat after each squeeze, the drift, the swim tipped forward, the
+       casts): ewJfBody (the pivot at the bell's middle: the hover, tilt and turn carry the robot and the tentacles) > ewJfBell
+       (the bell's triangles, cut from the body mesh by where they sit: above the rim, or out past the robot's head; pivot at the
+       rim so a squeeze grows up, never down onto the shoulders) + the robot (rigid) + the tentacle chains, renamed THE SWAY's
+       ewsway_c<k>_<j> so they trail, lag and settle behind every move by themselves (def `sway`), and the file's own Sway clip
+       is dropped. The bell pulses at R.bell = 0.55 of a living one (metal flexes less), still in the same rhythm. */
+    var JUF_RIM_Y = 0.03, JUF_TOP_Y = 0.17, JUF_HEAD_R = 0.215;
+    function _jufBuild(root) {
+        var body = root.getObjectByName('body');
+        if (!body || !body.isMesh || root.getObjectByName('ewJfBody')) return null;
+        var bones = [];
+        root.traverse(function (n) { var m = /^t(\d+)_j(\d+)$/.exec(n.name || ''); if (m) bones.push([n, m[1], m[2]]); });
+        if (!bones.length || !body.parent) return null;
+        var home = body.parent;   // the file's own root node (JellyfishUFO) under the loader's scene
+        bones.forEach(function (b) { b[0].name = 'ewsway_c' + b[1] + '_' + b[2]; });   // THE SWAY's chains (skins bind by object, not name)
+        /* cut the bell from the robot: a triangle is the bell's when its middle is above the top of the robot's head, or above
+           the rim and out past the head's reach */
+        var g = body.geometry, P = g.attributes.position, idx = g.index ? g.index.array : null, nT = (idx ? idx.length : P.count) / 3;
+        var bellI = [], botI = [];
+        for (var t = 0; t < nT; t++) {
+            var a = idx ? idx[t * 3] : t * 3, b = idx ? idx[t * 3 + 1] : t * 3 + 1, c = idx ? idx[t * 3 + 2] : t * 3 + 2;
+            var x = (P.getX(a) + P.getX(b) + P.getX(c)) / 3, y = (P.getY(a) + P.getY(b) + P.getY(c)) / 3, z = (P.getZ(a) + P.getZ(b) + P.getZ(c)) / 3;
+            var isBell = y > JUF_TOP_Y || (y > JUF_RIM_Y && Math.sqrt(x * x + z * z) > JUF_HEAD_R);
+            (isBell ? bellI : botI).push(a, b, c);
+        }
+        var B = new THREE.Group(); B.name = 'ewJfBody'; B.position.set(0, 0.25, 0);
+        var bell = new THREE.Group(); bell.name = 'ewJfBell'; bell.position.set(0, JUF_RIM_Y - 0.25, 0); B.add(bell);
+        var part = function (list, name) {
+            var pg = new THREE.BufferGeometry();
+            for (var k in g.attributes) pg.setAttribute(k, g.attributes[k]);
+            pg.setIndex(new THREE.BufferAttribute(P.count > 65535 ? new Uint32Array(list) : new Uint16Array(list), 1));
+            pg.computeBoundingBox(); pg.computeBoundingSphere();
+            var m = new THREE.Mesh(pg, body.material); m.name = name; m.castShadow = body.castShadow; m.receiveShadow = body.receiveShadow;
+            return m;
+        };
+        if (bellI.length && botI.length) {
+            var bm = part(bellI, 'ewJufBellMesh'); bm.position.set(0, -JUF_RIM_Y, 0); bell.add(bm);
+            var rm = part(botI, 'ewJufRobot'); rm.position.set(0, -0.25, 0); B.add(rm);
+            home.remove(body);
+        } else { home.remove(body); body.position.set(0, -JUF_RIM_Y, 0); bell.add(body); }   // (a file the cut can't read: the whole body pulses)
+        /* the tentacles' chain roots (and their skinned meshes, which follow their bones) ride the body */
+        bones.forEach(function (b) { if (b[2] === '0' && b[0].parent === home) { home.remove(b[0]); b[0].position.y -= 0.25; B.add(b[0]); } });
+        home.add(B);
+        var R = { p0: B.position.clone(), rim: false, core: false, bell: 0.55 };
         var clips = {};
         Object.keys(_JF_POSES).forEach(function (slot) { var p = _JF_POSES[slot]; clips[slot] = _jfClip(slot, p[0], p[1], R); });
         clips.castMagic = clips.cast; clips.castRanged = clips.cast; clips.castHeal = clips.castSupport; clips.run = clips.walk;
@@ -25471,6 +25526,8 @@ const ThreeRenderer = (function () {
         brainBody: function (root) { return _bbBuild(root); },
         /* 🪼 THE JELLYFISH, A REAL ONE (above, _jfBuild): the bell's pulse and swim; the arms and tentacles ride THE SWAY */
         jellyBody: function (root) { return _jfBuild(root); },
+        /* 🛸 THE JELLYFISH UFO SWIMS (above, _jufBuild): the same swim on its file; the bell pulses, the tentacles ride THE SWAY */
+        jellyUfo: function (root) { return _jufBuild(root); },
         /* 🔌 THE INTERFACE (above, _ifBuild): her body hung under the server cube, the wires made each frame, the pixel face */
         interfaceBody: function (root, anims, deps) { return _ifBuild(root, anims, deps || []); },
         /* 🃏 THE TAROTDACTYL (above, _tdBuild): the body's lift, the four wing bones, the card fan */

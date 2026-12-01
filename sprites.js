@@ -2999,7 +2999,10 @@ const RACE_MODELS_3D = {
     }),
   },
   'jellyfish ufo': {
-    male: { model: `${_S}/Races/jellyfish_ufo/male/jellyfish_ufo_v2.glb`, clips: { idle: `${_S}/Races/jellyfish_ufo/male/jellyfish_ufo_v2.glb`, walk: `${_S}/Races/jellyfish_ufo/male/jellyfish_ufo_v2.glb` },   // v2 (2026-11-24): the 12 tentacle sockets under the bell's rim cut out (the tentacles hang from the waist)
+    male: { model: `${_S}/Races/jellyfish_ufo/male/jellyfish_ufo_v2.glb`, clips: {}, procRig: 'jellyUfo',   // v2 (2026-11-24): the 12 tentacle sockets under the bell's rim cut out (the tentacles hang from the waist)
+      /* THE JELLYFISH UFO SWIMS (2026-12-01, mondo: "float and move like the other jellyfish"): three-renderer.js _jufBuild gives it the
+         jellyfish's own clips (the bell's strokes, the lift, the drift); its eight tentacles trail on THE SWAY (the crown's settings) */
+      sway: { stiffness: 1.3, gravity: 0.8, drag: 0.28, maxRoot: 38, maxBend: 12, wave: 0.07, waveHz: 0.35, caps: [] },
       heightRatio: 1.5, yawOffset: 0, basicAttackKind: 'physical' },   // 1.5 (mondo 11-28: "make the jellyfish UFO bigger? It seems small"; was 1.1)
     /* THE COATS (2026-11-28, mondo): the deep sea crown, a real jellyfish in moving pieces (bake-jelly.py preset `crown`, procRig jellyBody), is the UFO's other look */
     female: { model: 'https://cdn.entropywars.net/Assets/characters/races/jellyfish/male/jellyfish_crown_v2.glb', clips: {}, procRig: 'jellyBody', heightRatio: 1.3, yawOffset: 0, basicAttackKind: 'physical',
