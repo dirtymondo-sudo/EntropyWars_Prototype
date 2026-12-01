@@ -122,14 +122,14 @@ function sanitizeBoard(b) {
         m.id = raceId(m.race, m.g); if (m.id !== String(n.id)) remap[String(n.id)] = m.id; if (o.nodes[m.id] && m.id !== String(n.id)) return;
       }
       else if (n.kind === 'cast') { m.cast = n.cast; m.id = 's:' + n.cast; if (m.id !== String(n.id)) remap[String(n.id)] = m.id; }
-      else { m.kind = 'custom'; m.name = String(n.name || n.race || 'Unnamed').slice(0, 60); m.sub = String(n.sub || '').slice(0, 60); m.faction = FNAME[n.faction] ? n.faction : ''; m.shape = /^(character|org|boss|place|group)$/.test(n.shape) ? n.shape : 'character'; if (m.shape === 'group') { m.col = clamp(Math.round(num(n.col, 0)), 0, GCOL.length - 1); m.gk = n.gk === 'faction' || n.gk === 'event' ? n.gk : 'place'; if (n.parent) m.parent = String(n.parent); if (/^#[0-9a-f]{6}$/i.test(n.hex || '')) m.hex = n.hex; if (n.src) m.src = String(n.src).slice(0, 100); if (n.fold) m.fold = 1; if (n.side) m.side = 1; if (n.fb && m.gk === 'event') m.fb = 1; } if (RACE[n.race] && n.kind !== 'race') m.race = n.race; }
+      else { m.kind = 'custom'; m.name = String(n.name || n.race || 'Unnamed').slice(0, 60); m.sub = String(n.sub || '').slice(0, 60); m.faction = FNAME[n.faction] ? n.faction : ''; m.shape = /^(character|org|boss|place|group)$/.test(n.shape) ? n.shape : 'character'; if (m.shape === 'group') { m.col = clamp(Math.round(num(n.col, 0)), 0, GCOL.length - 1); m.gk = n.gk === 'faction' || n.gk === 'event' ? n.gk : 'place'; if (n.parent) m.parent = String(n.parent); if (/^#[0-9a-f]{6}$/i.test(n.hex || '')) m.hex = n.hex; if (n.src) m.src = String(n.src).slice(0, 100); if (n.fold) m.fold = 1; if (n.side) m.side = 1; if (n.fb && m.gk === 'event') m.fb = 1; if (m.gk === 'event' && n.fx !== null && n.fy !== null && Number.isFinite(+n.fx) && Number.isFinite(+n.fy)) { m.fx = Math.round(+n.fx); m.fy = Math.round(+n.fy); } } if (RACE[n.race] && n.kind !== 'race') m.race = n.race; }
       if ((m.kind === 'race' || m.kind === 'cast') && n.nick && String(n.nick).trim()) m.nick = String(n.nick).trim().slice(0, 60);
     }
     o.nodes[m.id] = m;
   });
   Object.values(o.nodes).forEach(m => { if (m.parent) { m.parent = remap[m.parent] || m.parent; if (!o.nodes[m.parent] || m.parent === m.id) delete m.parent; } });
   o.org = b.org === 'faction' ? 'faction' : 'place';
-  if (b.flow) o.flow = 1; if (b.flowDir === 'across') o.flowDir = 'across'; if (b.plan) o.plan = num(b.plan, 0);
+  if (b.flow) o.flow = 1; if (b.free) o.free = 1; if (b.flowDir === 'across') o.flowDir = 'across'; if (b.plan) o.plan = num(b.plan, 0);
   if (Number.isFinite(+b.mapK) && +b.mapK > 0 && b.mapK !== null) o.mapK = +b.mapK; if (b.mapHide) o.mapHide = true; if (b.pfix) o.pfix = num(b.pfix, 0);
   if (b.lay && typeof b.lay === 'object') { o.lay = {}; ['place', 'faction'].forEach(k => { const L = b.lay[k]; if (!L || typeof L !== 'object') return; o.lay[k] = {}; Object.keys(L).forEach(id => { const q = L[id], nid = remap[id] || id; if (Array.isArray(q) && o.nodes[nid]) o.lay[k][nid] = [num(q[0], 0), num(q[1], 0)]; }); }); }
   Object.values(b.links || {}).forEach(l => {
@@ -459,6 +459,7 @@ function drawEdges() {
   const HM = homeMap(orgK());
   const FLO = flowOn() && FLW && FLW.board === B.id, CPS = VIEW || FLO ? [] : copyList(), own = g => [g].concat(membersOf(g.id).filter(id => HM[id] === g.id || (isGrp(B.nodes[id]) && !offK(B.nodes[id]))).map(id => B.nodes[id]).filter(Boolean), CPS.filter(c => c.g.id === g.id).map(c => ({ x: c.x, y: c.y })));
   const depth = g => { let d = 0, p = g; while ((p = parentOf(p)) && d < 20) d++; return d; };
+  if (FLO) FLW.pp = flowPorts();
   if (gw && !VIEW.fold) Object.keys(VIEW.pos).map(id => B.nodes[id]).filter(n => isGrp(n) && kidsOf(n.id).length).sort((a, b) => depth(a) - depth(b)).forEach(n => { const pts = [n].concat(descOf(n.id)).filter(g => VIEW.pos[g.id]).map(g => VIEW.pos[g.id]); if (pts.length < 2) return; const hp = hull(pts).map(q => q.x.toFixed(1) + ' ' + q.y.toFixed(1)); svg += '<path class="hull gw" d="M' + hp.join('L') + 'Z" fill="' + gcol(n) + '" stroke="' + gcol(n) + '"/>'; });
   else if (VIEW) (VIEW.hulls || []).forEach(q => { if (q.pts.length < 2) return; const hp = hull(q.pts).map(p => p.x.toFixed(1) + ' ' + p.y.toFixed(1)); svg += '<path class="hull' + (q.zone ? ' vz' : '') + '" d="M' + hp.join('L') + 'Z" fill="' + q.col + '" stroke="' + q.col + '"/>'; });
   else if (!FLO) Object.values(B.nodes).filter(isOrgGrp).sort((a, b) => depth(a) - depth(b)).forEach(n => { const pts = own(n).concat(...descOf(n.id).filter(isOrgGrp).map(own)); if (pts.length < 2) return; const hp = hull(pts).map(q => q.x.toFixed(1) + ' ' + q.y.toFixed(1)); svg += '<path class="hull" d="M' + hp.join('L') + 'Z" fill="' + gcol(n) + '" stroke="' + gcol(n) + '"/>'; });
@@ -630,7 +631,7 @@ function renderInspector() {
     h += '<div><h4>Members (' + mem.length + ')</h4>' + (mem.length ? '<ul class="rel gmem">' + mem.map(l => '<li data-node="' + esc(l.a) + '"' + (l.secret ? ' class="sec"' : '') + '><span>' + esc(nm(l.a)) + '</span>' + (isEv(n) ? '' : '<button class="gsec' + (l.secret ? ' on' : '') + '" data-gsecret="' + esc(l.id) + '">secret</button>') + '<button class="x" data-unlink="' + esc(l.id) + '" aria-label="Take out of the group">×</button></li>').join('') + '</ul>' : '<p class="muted">None yet.</p>') + '</div>';
     h += '<label class="field"><span>Add a unit</span><input class="inp" id="pickUnit" autocomplete="off" spellcheck="false" role="combobox" aria-autocomplete="list" placeholder="Type a name: Librarian, Pope\u2026"></label>' + (unitPicks(n.id), '') + '<div class="pickl" role="listbox" hidden></div>';
     if (isEv(n)) { const ord = Object.values(B.links).filter(l => l.type === 'next' && (l.a === n.id || l.b === n.id));
-      h += '<div><h4>Order</h4>' + (ord.length ? '<ul class="rel gmem">' + ord.map(l => { const at = actorTarget(l), o = at[0] === n.id ? at[1] : at[0]; return '<li data-node="' + esc(o) + '"><span>' + (at[0] === n.id ? 'Then ' : 'After ') + '<b>' + esc(nm(o)) + '</b></span><button class="x" data-unlink="' + esc(l.id) + '" aria-label="Remove">×</button></li>'; }).join('') + '</ul>' : '') + '<div class="prow"><button class="btn sm" data-act="fNext">+ Next</button><button class="btn sm" data-act="fInside">+ Inside</button><button class="btn sm" data-act="fFold">' + (n.fold ? 'Open' : 'Fold') + '</button>' + (/^plan:/.test(n.src || '') ? '<button class="btn sm" data-act="fPlan">Open in the planner</button>' : '') + '</div></div>'; }
+      h += '<div><h4>Order</h4>' + (ord.length ? '<ul class="rel gmem">' + ord.map(l => { const at = actorTarget(l), o = at[0] === n.id ? at[1] : at[0]; return '<li data-node="' + esc(o) + '"><span>' + (at[0] === n.id ? 'Then ' : 'After ') + '<b>' + esc(nm(o)) + '</b></span><button class="x" data-unlink="' + esc(l.id) + '" aria-label="Remove">×</button></li>'; }).join('') + '</ul>' : '') + '<div class="prow"><button class="btn sm" data-act="fNext" title="A new event this one causes, under it">+ Then</button><button class="btn sm" data-act="fWith" title="A new event at the same time, beside it, caused by the same events">+ Meanwhile</button><button class="btn sm" data-act="fInside" title="A new event inside this box">+ Inside</button><button class="btn sm" data-act="fFold">' + (n.fold ? 'Open' : 'Fold') + '</button>' + (/^plan:/.test(n.src || '') ? '<button class="btn sm" data-act="fPlan">Open in the planner</button>' : '') + '</div></div>'; }
     if (ties.filter(it => it.l.type !== 'next').length) h += '<div><h4>Ties</h4><ul class="rel">' + relList(ties.filter(it => it.l.type !== 'next')) + '</ul></div>';
     if (!isEv(n)) { const es = eventsOf(n.id); h += '<div><h4>Timeline' + (es.length ? ' (' + es.length + ')' : '') + '</h4>' + (es.length ? '<ul class="rel">' + es.map(ev => '<li data-ev="' + esc(ev.id) + '"><i style="--c:' + GCOL[ev.col || 0] + '"></i><span>' + (ev.when ? '<b>' + esc(ev.when) + '</b> ' : '') + esc(ev.title || 'Untitled') + '</span></li>').join('') + '</ul>' : '') + '<button class="btn sm" data-act="evNew">+ Event with ' + esc(isGrp(n) ? n.name : info(n).name) + '</button></div>'; }
     h += '<label class="field"><h4 style="margin:0">' + (isEv(n) ? 'Summary' : 'Notes') + '</h4><textarea class="inp" id="insNote">' + esc(n.note || '') + '</textarea></label>';
@@ -800,7 +801,7 @@ $('tagInput').addEventListener('blur', () => { stopEdit(true); });
 function switchBoard(id) { if (!S.boards[id]) return; stopEdit(true); S.active = id; B = S.boards[id]; if (id === PLAN_BOARD) planBoard(true); sel = null; multi.clear(); pendingSrc = null; ensureView(); saveLocal(); renderAll(); }
 function newBoard(name, from) {
   const id = uid('b'), src = from ? JSON.parse(JSON.stringify(from)) : { nodes: {}, links: {}, view: null };
-  S.boards[id] = { id, name, t: Date.now(), nodes: src.nodes, links: src.links, view: src.view }; if (src.events) S.boards[id].events = src.events; if (src.gweb) S.boards[id].gweb = src.gweb; if (src.flow) S.boards[id].flow = 1; if (src.flowDir) S.boards[id].flowDir = src.flowDir; S.order.push(id); S.active = id; B = S.boards[id]; sel = null;
+  S.boards[id] = { id, name, t: Date.now(), nodes: src.nodes, links: src.links, view: src.view }; if (src.events) S.boards[id].events = src.events; if (src.gweb) S.boards[id].gweb = src.gweb; if (src.flow) S.boards[id].flow = 1; if (src.free) S.boards[id].free = 1; if (src.flowDir) S.boards[id].flowDir = src.flowDir; S.order.push(id); S.active = id; B = S.boards[id]; sel = null;
   ensureView(); commit({ index: true });
 }
 /* THE "IN THE GAME NOW" BOARD (2026-11-18): where the game puts every unit today (build/spawns.js reads data.js). Made once as its own
@@ -1279,7 +1280,7 @@ stage.addEventListener('pointerdown', e => {
   else if (e.button === 0 && (groupMode || e.altKey)) drag = Object.assign(base, { kind: 'lasso', pts: [p] });
   else drag = Object.assign(base, { kind: 'pan', vx: B.view.x, vy: B.view.y });
 });
-function clearTemp() { const t = $('temp'); if (t) t.setAttribute('d', ''); stage.classList.remove('linking', 'panning'); nodesEl.querySelectorAll('.node.drop, .node.grab, .fcard.drop').forEach(n => n.classList.remove('drop', 'grab')); }
+function clearTemp() { if (FLW) FLW.drag = null; const t = $('temp'); if (t) t.setAttribute('d', ''); stage.classList.remove('linking', 'panning'); nodesEl.querySelectorAll('.node.drop, .node.grab, .fcard.drop').forEach(n => n.classList.remove('drop', 'grab')); }
 stage.addEventListener('pointermove', e => {
   const P = ptrs.get(e.pointerId); if (!P) return; P.x = e.clientX; P.y = e.clientY;
   if (pinch) { const a = [...ptrs.values()]; if (a.length < 2) return; const d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1, cx = (a[0].x + a[1].x) / 2, cy = (a[0].y + a[1].y) / 2; B.view.x += cx - pinch.cx; B.view.y += cy - pinch.cy; pinch.cx = cx; pinch.cy = cy; zoomAt(cx, cy, (pinch.k * d / pinch.d) / B.view.k); return; }
@@ -1291,6 +1292,7 @@ stage.addEventListener('pointermove', e => {
   else if (drag.kind === 'vnode') { if (!VIEW) return; drag.grp.forEach(g => { const q = VIEW.pos[g.id]; if (!q) return; q.x = Math.round(g.x + p.x - drag.px); q.y = Math.round(g.y + p.y - drag.py); if (VIEW.kind === 'gweb' && B.gweb && B.gweb[VIEW.gk]) B.gweb[VIEW.gk][g.id] = [q.x, q.y]; const el = elById.get(g.id); if (el) { el.style.left = q.x + 'px'; el.style.top = q.y + 'px'; } }); if (!raf) raf = requestAnimationFrame(() => { raf = 0; drawEdges(); }); }
   else if (drag.kind === 'fcard' || drag.kind === 'fchip') {
     const mx = p.x - drag.px, my = p.y - drag.py; drag.els.forEach(el => { el.style.transform = 'translate(' + mx + 'px,' + my + 'px)'; el.classList.add('grab'); });
+    if (drag.kind === 'fcard' && FLW) { FLW.drag = { ids: drag.ex, dx: mx, dy: my }; if (!raf) raf = requestAnimationFrame(() => { raf = 0; drawEdges(); }); }
     const hit = flowHit(p, drag.ex); nodesEl.querySelectorAll('.fcard.drop').forEach(n => n.classList.remove('drop')); if (hit && elById.get(hit)) elById.get(hit).classList.add('drop');
   }
   else if (drag.kind === 'node') {
@@ -1320,7 +1322,7 @@ function endPtr(e) {
   else if (d.kind === 'fchip') { if (!d.moved) tapNode(d.nid); else flowDropChip(d, toWorld(e.clientX, e.clientY), e.altKey || e.ctrlKey || e.metaKey); }
   else if (d.kind === 'node') { if (d.moved) { sel = { kind: 'node', id: d.nid }; if (flowOn() && d.grp.length === 1 && B.nodes[d.nid] && B.nodes[d.nid].kind !== 'note' && !isEv(B.nodes[d.nid])) { const T = flowHit(toWorld(e.clientX, e.clientY)); if (T) joinGroup(d.nid, T); } commit(); } else tapNode(d.nid); }
   else if (d.kind === 'link') {
-    if (d.moved) { const hit = nodeAt(toWorld(e.clientX, e.clientY), d.from); if (hit) createLink(d.from, hit); }
+    if (d.moved) { const pw = toWorld(e.clientX, e.clientY), hit = nodeAt(pw, d.from); if (hit) createLink(d.from, hit); else if (flowOn() && isEv(B.nodes[d.from])) flowNew(d.from, null, 'then', pw); }
     else if (d.tap) { if (pendingSrc && pendingSrc !== d.from) createLink(pendingSrc, d.from); else { pendingSrc = pendingSrc === d.from ? null : d.from; renderNodes(); if (pendingSrc) toast('Now tap the unit to tie ' + nm(d.from) + ' to'); } }
     else select({ kind: 'node', id: d.from });
   }
@@ -1521,6 +1523,7 @@ function act(a) {
     case 'fFold': { const n = sel && B.nodes[sel.id]; if (n) { if (n.fold) delete n.fold; else n.fold = 1; commit(); } break; }
     case 'fPlan': { const q = sel && B.nodes[sel.id] && String(B.nodes[sel.id].src || '').split(':'); if (q && q[0] === 'plan') { kitGo(q[2] ? 'quest' : 'chapter', q[2] || q[1]); storyOpen(true); } break; }
     case 'fNext': if (sel && isEv(B.nodes[sel.id])) flowNew(sel.id, null); break;
+    case 'fWith': if (sel && isEv(B.nodes[sel.id])) flowNew(sel.id, null, 'with'); break;
     case 'fInside': if (sel && isEv(B.nodes[sel.id])) flowNew(null, sel.id); break;
     case 'renameBoard': modal('<h2>Name this board</h2><input class="inp" id="mName" maxlength="80" autofocus value="' + esc(B.name) + '"><div class="acts"><button class="btn" data-x="cancel">Cancel</button><button class="btn pri" data-x="ok">Save name</button></div>', d => { const ok = () => { const v = $('mName').value.trim(); if (v && v !== B.name) { B.name = v; delete B.sample; commit(); } closeModal(); }; d.addEventListener('click', e => { const x = e.target.dataset.x; if (x === 'ok') ok(); else if (x === 'cancel') closeModal(); }); $('mName').addEventListener('keydown', e => { if (e.key === 'Enter') ok(); }); $('mName').select(); }); break;
     case 'delBoard': { const n = Object.keys(B.nodes).length; modal('<h2>Delete “' + esc(B.name) + '”?</h2><p>' + (n ? 'Its ' + n + ' pinned items and ' + Object.keys(B.links).length + ' ties go with it. ' : '') + 'Undo brings it back until you close the page.</p><div class="acts"><button class="btn" data-x="cancel" autofocus>Keep it</button><button class="btn pri" data-x="ok">Delete board</button></div>', d => d.addEventListener('click', e => { const x = e.target.dataset.x; if (x === 'ok') { closeModal(); deleteBoard(B.id); } else if (x === 'cancel') closeModal(); })); break; }
@@ -1671,7 +1674,7 @@ function renderMapBg() {
 $('btnGroupNode').addEventListener('click', () => {
   modal('<h2>Add a group</h2><label class="field"><span>Name</span><input class="inp" id="mName" maxlength="40" autofocus placeholder="The Circus"></label><div class="seg" id="mGk">' + (B.flow ? '<button data-gk="event" class="on">Event</button><button data-gk="flash">Flashback</button>' : '') + '<button data-gk="place"' + (!B.flow && orgK() === 'place' ? ' class="on"' : '') + '>Place</button><button data-gk="faction"' + (!B.flow && orgK() === 'faction' ? ' class="on"' : '') + '>Faction</button></div><div class="gsw" id="mCol">' + GCOL.map((c, i) => '<button data-col="' + i + '"' + (i ? '' : ' class="on"') + ' style="--gc:' + c + '" aria-label="Colour ' + (i + 1) + '"></button>').join('') + '</div><div class="acts"><button class="btn" data-x="cancel">Cancel</button><button class="btn pri" data-x="ok">Pin to board</button></div>', d => {
     let col = Object.values(B.nodes).filter(isGrp).length % GCOL.length, gk = B.flow ? 'event' : orgK(); [...$('mCol').children].forEach((c, i) => c.classList.toggle('on', i === col));
-    const ok = () => { const name = $('mName').value.trim(); if (!name) { $('mName').focus(); return; } const id = uid('c'), p = freeSpot(viewCentre(), takenList()); const fb = gk === 'flash'; if (fb) gk = 'event'; B.nodes[id] = { id, kind: 'custom', name, sub: '', shape: 'group', col, gk, faction: '', x: B.flow && gk === 'event' ? 1e7 : p.x, y: B.flow && gk === 'event' ? 1e7 : p.y, note: '' }; if (fb) B.nodes[id].fb = 1; if (B.flow && gk !== 'event') { flowCalc(); const q = flowSpot(); B.nodes[id].x = q.x; B.nodes[id].y = q.y; } sel = { kind: 'node', id }; closeModal(); commit(); };
+    const ok = () => { const name = $('mName').value.trim(); if (!name) { $('mName').focus(); return; } const id = uid('c'), p = freeSpot(viewCentre(), takenList()); const fb = gk === 'flash'; if (fb) gk = 'event'; B.nodes[id] = { id, kind: 'custom', name, sub: '', shape: 'group', col, gk, faction: '', x: p.x, y: p.y, note: '' }; if (fb) B.nodes[id].fb = 1; if (B.flow && gk === 'event' && flowOn()) { flowCalc(); const c = viewCentre(), q = flowFreeSpot(null, c.x - FC.minW / 2, c.y - 50, FC.minW, 110, false); B.nodes[id].fx = q.x; B.nodes[id].fy = q.y; } if (B.flow && gk !== 'event') { flowCalc(); const q = flowSpot(); B.nodes[id].x = q.x; B.nodes[id].y = q.y; } sel = { kind: 'node', id }; closeModal(); commit(); };
     d.addEventListener('click', e => { const k = e.target.closest('[data-gk]'); if (k) { gk = k.dataset.gk; [...$('mGk').children].forEach(x => x.classList.toggle('on', x === k)); return; } const c = e.target.closest('[data-col]'); if (c) { col = +c.dataset.col; [...$('mCol').children].forEach((x, i) => x.classList.toggle('on', i === col)); return; } const x = e.target.dataset.x; if (x === 'ok') ok(); else if (x === 'cancel') closeModal(); }); d.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') ok(); });
   });
 });
@@ -3432,17 +3435,37 @@ const isEv = n => isGrp(n) && n.gk === 'event';
 const flowOn = () => !!(B && B.flow) && !VIEW;
 let FLW = null;
 const pillW = s => clamp(Math.round(String(s).length * 7.2 + 30), 64, 186);
-function flowCalc() {
+/* THE OLD AUTO LAYOUT, kept for TIDY and for the one-time move to free boxes: every box laid in rows by the THEN ties.
+   `dirAll` lays the boxes inside boxes the same way (Tidy across); a tie between boxes in different boxes counts for the boxes
+   that hold them (12-01), so a chain that runs from one chapter into the next orders the chapters too. */
+function flowAuto(dirAll) {
   const N = B.nodes, L = Object.values(B.links), par = {}, kids = {}, items = {}, inside = new Set();
   L.forEach(l => { if (l.type !== 'member') return; const a = N[l.a], b = N[l.b]; if (!a || !isEv(b) || a.kind === 'note') return;
     if (isEv(a)) { if (!par[l.a]) par[l.a] = l.b; } else { if (!(items[l.b] = items[l.b] || []).some(q => q.a === l.a)) items[l.b].push(l); inside.add(l.a); } });
   Object.keys(par).forEach(id => { const seen = new Set([id]); let p = par[id]; while (p) { if (seen.has(p)) { delete par[id]; break; } seen.add(p); p = par[p]; } });
   const evs = Object.values(N).filter(isEv); evs.forEach(e => { inside.add(e.id); const p = par[e.id]; if (p) (kids[p] = kids[p] || []).push(e.id); });
-  const nx = L.filter(l => l.type === 'next' && isEv(N[l.a]) && isEv(N[l.b])), M = {}, dirTop = B.flowDir === 'across' ? 'across' : 'down';
+  const nx = L.filter(l => l.type === 'next' && isEv(N[l.a]) && isEv(N[l.b])), M = {}, dirTop = dirAll || (B.flowDir === 'across' ? 'across' : 'down');
+  /* LANES (12-01): chains that do not touch each other are laid out on their own, side by side (Down) or one under the other
+     (Across), so a short chain beside a long one starts at the top, not under the longest box of the board */
   function setLayout(ids, dir) {
+    const S0 = new Set(ids), up = id => { let k = id, s = 0; while (k && !S0.has(k) && s++ < 40) k = par[k]; return S0.has(k) ? k : null; }, root = {};
+    const find = k => { while (root[k] !== k) { root[k] = root[root[k]]; k = root[k]; } return k; }; ids.forEach(id => { root[id] = id; });
+    nx.forEach(l => { const at = actorTarget(l), a0 = up(at[0]), b0 = up(at[1]); if (a0 && b0 && a0 !== b0) root[find(a0)] = find(b0); });
+    const comp = {}; ids.forEach(id => { (comp[find(id)] = comp[find(id)] || []).push(id); });
+    const C = Object.values(comp); if (C.length < 2) return layOne(ids, dir);
+    const hint = g => g.reduce((t, id) => t + (dir === 'across' ? N[id].y : N[id].x), 0) / g.length;
+    C.sort((p, q) => hint(p) - hint(q));
+    const pos = {}; let W = 0, H = 0, off = 0, gap = FC.gy * 1.2;
+    C.forEach(g => { const T0 = layOne(g, dir); Object.entries(T0.pos).forEach(([k, q]) => { pos[k] = dir === 'across' ? { x: q.x, y: q.y + off } : { x: q.x + off, y: q.y }; });
+      if (dir === 'across') { off += T0.h + gap; W = Math.max(W, T0.w); } else { off += T0.w + gap; H = Math.max(H, T0.h); } });
+    if (dir === 'across') H = off - gap; else W = off - gap;
+    return { pos, w: W, h: H };
+  }
+  function layOne(ids, dir) {
     ids.forEach(measure);
     const S0 = new Set(ids), pre = {}, lay = {}; ids.forEach(id => { pre[id] = []; lay[id] = 0; });
-    nx.forEach(l => { const at = actorTarget(l); if (S0.has(at[0]) && S0.has(at[1]) && at[0] !== at[1]) pre[at[1]].push(at[0]); });
+    const up = id => { let k = id, s = 0; while (k && !S0.has(k) && s++ < 40) k = par[k]; return S0.has(k) ? k : null; };
+    nx.forEach(l => { const at = actorTarget(l), a0 = up(at[0]), b0 = up(at[1]); if (a0 && b0 && a0 !== b0 && !pre[b0].includes(a0)) pre[b0].push(a0); });
     for (let it = 0; it < ids.length; it++) { let ch = false; ids.forEach(id => pre[id].forEach(p => { if (lay[p] + 1 > lay[id] && lay[p] + 1 < ids.length) { lay[id] = lay[p] + 1; ch = true; } })); if (!ch) break; }
     const hint = id => dir === 'across' ? N[id].y : N[id].x, rows = [], idx = {};
     ids.forEach(id => { (rows[lay[id]] = rows[lay[id]] || []).push(id); });
@@ -3459,7 +3482,7 @@ function flowCalc() {
     if (M[id]) return M[id]; const n = N[id], its = items[id] || [];
     M[id] = { w: FC.minW, h: FC.head + 40, P: [], U: [] };
     if (n.fold) { const d = deep(id); return (M[id] = { w: Math.max(FC.minW, Math.min(420, Math.round(String(n.name).length * 9 + 60))), h: FC.head + 30, P: [], U: [], fold: d }); }
-    const gl = its.filter(l => isGrp(N[l.a])), ul = its.filter(l => !isGrp(N[l.a])), ks = kids[id] || [], sub = ks.length ? setLayout(ks, 'down') : null;
+    const gl = its.filter(l => isGrp(N[l.a])), ul = its.filter(l => !isGrp(N[l.a])), ks = kids[id] || [], sub = ks.length ? setLayout(ks, dirAll || 'down') : null;
     const cols = ul.length ? Math.max(Math.min(ul.length, Math.ceil(Math.sqrt(ul.length * 1.8))), Math.min(ul.length, Math.floor((sub ? sub.w : 0) / FC.cw))) : 0;
     const iw = Math.max(FC.minW - FC.pad * 2, Math.min(420, Math.round(String(n.name).length * 9 + 4)), sub ? sub.w : 0, cols * FC.cw), P = [], U = [];
     const nt = (n.note || '').trim(), cpl = Math.max(20, Math.floor(iw / 5.9)), nl = nt ? Math.min(5, nt.split('\n').reduce((t, q) => t + Math.max(1, Math.ceil(q.length / cpl)), 0)) : 0;
@@ -3490,6 +3513,106 @@ function flowCalc() {
     ids.slice().sort((a, b) => lay[a] - lay[b] || (dir === 'across' ? N[a].y - N[b].y : N[a].x - N[b].x)).forEach(id => { order.push(id); walk(kids[id] || [], 'down'); }); })(top, dirTop);
   FLW = { board: B.id, R, chips, inside, par, dirTop, items, kids, order, after, M };
   return FLW;
+}
+/* ═════════ FREE BOXES (2026-12-01) ═════════
+   mondo: "if i have an event and then try to connect it to another event inside a group, it will draw its connecting line straight
+   down the middle of the box ... I need this thing to work for parallel things happening and causing each other, not just one long
+   big sequence ... it will just randomly place a group way down at the bottom ... i cant move them around afterwards bc the lines
+   stay in place ... Just make it entirely better".
+   A box now stands where he puts it: `fx, fy` = its top-left, inside the box that holds it (from the top-left of that box's inside)
+   or on the board for a box in no box. A box grows to hold what is in it. Boxes that would overlap are pushed down, nothing else
+   moves by itself. A board made before this keeps the picture it had: the old layout runs once and is written down (`B.free`).
+   Tidy (Down / Across on the bar) lays the whole board out again in lanes: parallel chains side by side. THEN lines run from the
+   exact box to the exact box, at any depth, from the side that faces the other box, and follow a box while it is dragged. */
+const FREE_KEYS = ['fx', 'fy'];
+function flowFreeze(dirAll) {
+  /* the picture as it is drawn (folded boxes shut), and once more with every box open for what is inside the folded ones */
+  const N = B.nodes, folds = Object.values(N).filter(n => isEv(n) && n.fold), put = (A, id) => { const r = A.R[id], n = N[id], p = A.par[id], P = p && A.R[p];
+    if (P) { n.fx = Math.round(r.x - P.x - FC.pad); n.fy = Math.round(r.y - P.y - (A.M[p].so ? A.M[p].so.y : FC.head)); } else { n.fx = Math.round(r.x); n.fy = Math.round(r.y); } };
+  const A1 = flowAuto(dirAll), seen = new Set(Object.keys(A1.R)); seen.forEach(id => put(A1, id));
+  if (folds.length) { folds.forEach(n => { delete n.fold; }); const A2 = flowAuto(dirAll); folds.forEach(n => { n.fold = 1; }); Object.keys(A2.R).forEach(id => { if (!seen.has(id)) put(A2, id); }); }
+  B.free = 1;
+}
+function flowCalc() {
+  const N = B.nodes; if (!B.free) flowFreeze();
+  const L = Object.values(B.links), par = {}, kids = {}, items = {}, inside = new Set();
+  L.forEach(l => { if (l.type !== 'member') return; const a = N[l.a], b = N[l.b]; if (!a || !isEv(b) || a.kind === 'note') return;
+    if (isEv(a)) { if (!par[l.a]) par[l.a] = l.b; } else { if (!(items[l.b] = items[l.b] || []).some(q => q.a === l.a)) items[l.b].push(l); inside.add(l.a); } });
+  Object.keys(par).forEach(id => { const seen = new Set([id]); let p = par[id]; while (p) { if (seen.has(p)) { delete par[id]; break; } seen.add(p); p = par[p]; } });
+  const evs = Object.values(N).filter(isEv); evs.forEach(e => { inside.add(e.id); const p = par[e.id]; if (p) (kids[p] = kids[p] || []).push(e.id); });
+  const nx = L.filter(l => l.type === 'next' && isEv(N[l.a]) && isEv(N[l.b])), M = {}, dirTop = B.flowDir === 'across' ? 'across' : 'down';
+  const top = evs.filter(e => !par[e.id]).map(e => e.id);
+  /* a box with no place yet (new from the planner, or made before it had one): beside what leads to it, else after the rest */
+  function settle(ids, isTop) {
+    const S0 = new Set(ids), up = id => { let k = id, s = 0; while (k && !S0.has(k) && s++ < 40) k = par[k]; return S0.has(k) ? k : null; };
+    const okP = id => Number.isFinite(N[id].fx) && Number.isFinite(N[id].fy), done = ids.filter(okP), hit = (x, y, w, h, not) => done.find(k => k !== not && x < N[k].fx + M[k].w + 8 && x + w + 8 > N[k].fx && y < N[k].fy + M[k].h + 8 && y + h + 8 > N[k].fy);
+    ids.filter(id => !okP(id)).forEach(id => {
+      const m = M[id], pre = nx.map(l => actorTarget(l)).filter(at => up(at[1]) === id && up(at[0]) && up(at[0]) !== id && okP(up(at[0]))).map(at => up(at[0]));
+      let x, y; const a = pre[0];
+      if (a) { if (dirTop === 'across' && isTop) { x = N[a].fx + M[a].w + FC.gy; y = N[a].fy; } else { x = N[a].fx; y = N[a].fy + M[a].h + FC.gy; } }
+      else if (done.length) { if (dirTop === 'across' && isTop) { x = Math.max(...done.map(k => N[k].fx + M[k].w)) + FC.gy; y = Math.min(...done.map(k => N[k].fy)); } else { x = Math.min(...done.map(k => N[k].fx)); y = Math.max(...done.map(k => N[k].fy + M[k].h)) + FC.gy; } }
+      else { x = 0; y = 0; }
+      for (let s = 0, o; s < 200 && (o = hit(x, y, m.w, m.h)); s++) { if (dirTop === 'across' && isTop) y = N[o].fy + M[o].h + FC.gx; else x = N[o].fx + M[o].w + FC.gx; }
+      N[id].fx = Math.round(x); N[id].fy = Math.round(y); done.push(id); });
+    /* grown boxes push the ones they now cover down (only down: what he placed keeps its side-to-side spot) */
+    const so = ids.slice().sort((p, q) => N[p].fy - N[q].fy || N[p].fx - N[q].fx), st = [];
+    so.forEach(id => { for (let s = 0; s < 60; s++) { const o = st.find(k => N[id].fx < N[k].fx + M[k].w && N[id].fx + M[id].w > N[k].fx && N[id].fy < N[k].fy + M[k].h && N[id].fy + M[id].h > N[k].fy); if (!o) break; N[id].fy = N[o].fy + M[o].h + 24; } st.push(id); });
+    if (!isTop && ids.length) { const mx = Math.min(...ids.map(k => N[k].fx)), my = Math.min(...ids.map(k => N[k].fy)); ids.forEach(k => { N[k].fx -= mx; N[k].fy -= my; }); }
+  }
+  function measure(id) {
+    if (M[id]) return M[id]; const n = N[id], its = items[id] || [];
+    M[id] = { w: FC.minW, h: FC.head + 40, P: [], U: [] };
+    if (n.fold) { const d = deep(id); return (M[id] = { w: Math.max(FC.minW, Math.min(420, Math.round(String(n.name).length * 9 + 60))), h: FC.head + 30, P: [], U: [], fold: d, ct: FC.head }); }
+    const ks = kids[id] || []; ks.forEach(measure); settle(ks, false);
+    let kw = 0, kh = 0; ks.forEach(k => { kw = Math.max(kw, N[k].fx + M[k].w); kh = Math.max(kh, N[k].fy + M[k].h); });
+    const gl = its.filter(l => isGrp(N[l.a])), ul = its.filter(l => !isGrp(N[l.a]));
+    const cols = ul.length ? Math.max(Math.min(ul.length, Math.ceil(Math.sqrt(ul.length * 1.8))), Math.min(ul.length, Math.floor(kw / FC.cw))) : 0;
+    const iw = Math.max(FC.minW - FC.pad * 2, Math.min(420, Math.round(String(n.name).length * 9 + 4)), kw, cols * FC.cw), P = [], U = [];
+    const nt = (n.note || '').trim(), cpl = Math.max(20, Math.floor(iw / 5.9)), nl = nt ? Math.min(5, nt.split('\n').reduce((t, q) => t + Math.max(1, Math.ceil(q.length / cpl)), 0)) : 0;
+    let y = FC.head + (nl ? nl * 15 + 7 : 0) + FC.pad, px = 0, py = 0;
+    gl.forEach(l => { const w = Math.min(pillW(N[l.a].name), iw); if (px && px + w > iw) { px = 0; py += FC.ph + FC.pg; } P.push({ l, x: FC.pad + px, y: y + py, w }); px += w + FC.pg; });
+    if (gl.length) y += py + FC.ph + (ul.length ? 10 : 0);
+    if (ul.length) { const ux = FC.pad + (iw - cols * FC.cw) / 2; ul.forEach((l, i) => U.push({ l, x: ux + (i % cols) * FC.cw + FC.cw / 2, y: y + Math.floor(i / cols) * FC.ch })); y += Math.ceil(ul.length / cols) * FC.ch; }
+    if (ks.length && its.length) y += 14; const ct = y; y += kh;
+    if (!its.length && !ks.length) y += 34;
+    return (M[id] = { w: iw + FC.pad * 2, h: y + FC.pad, P, U, ks, ct, nl });
+  }
+  function deep(id) { const u = new Set(), q = [id]; let e = -1; while (q.length) { const k = q.shift(); e++; (items[k] || []).forEach(l => { if (!isGrp(N[l.a])) u.add(l.a); }); (kids[k] || []).forEach(c => q.push(c)); } return { u: u.size, e }; }
+  top.forEach(measure); settle(top, true);
+  const R = {}, chips = [];
+  function place(id, x, y, depth, anc) { const m = M[id], a2 = anc.concat(id); R[id] = { x, y, w: m.w, h: m.h, depth, anc, ct: m.ct };
+    m.P.forEach(p => chips.push({ g: 1, l: p.l, id: p.l.a, ev: id, x: x + p.x, y: y + p.y, w: p.w, anc: a2 }));
+    m.U.forEach(u => chips.push({ g: 0, l: u.l, id: u.l.a, ev: id, x: x + u.x, y: y + u.y, anc: a2 }));
+    (m.ks || []).forEach(k => place(k, x + FC.pad + N[k].fx, y + m.ct + N[k].fy, depth + 1, a2)); }
+  top.forEach(id => place(id, N[id].fx, N[id].fy, 0, []));
+  Object.entries(R).forEach(([id, r]) => { N[id].x = Math.round(r.x + r.w / 2); N[id].y = Math.round(r.y + r.h / 2); });
+  /* the story's order (a chapter, then what is in it, then the next) and what comes after what (through the THEN ties, a box counting for its boxes inside) */
+  const chain = id => { const o = [id]; let p = par[id]; while (p) { o.push(p); p = par[p]; } return o; }, adj = {}, rc = {}, order = [];
+  nx.forEach(l => { const at = actorTarget(l); (adj[at[0]] = adj[at[0]] || []).push(at[1]); });
+  const reach = a => { if (rc[a]) return rc[a]; const st = new Set(), q = [a]; while (q.length) (adj[q.shift()] || []).forEach(b => { if (!st.has(b)) { st.add(b); q.push(b); } }); return (rc[a] = st); };
+  const after = (a, b) => { const cb = chain(b); return chain(a).some(x => cb.some(y => x !== y && reach(x).has(y))); };
+  (function walk(ids) { const S0 = new Set(ids), lay = {}; ids.forEach(id => { lay[id] = 0; });
+    for (let it = 0; it < ids.length; it++) { let ch = false; nx.forEach(l => { const at = actorTarget(l); if (S0.has(at[0]) && S0.has(at[1]) && lay[at[0]] + 1 > lay[at[1]] && lay[at[0]] + 1 < ids.length) { lay[at[1]] = lay[at[0]] + 1; ch = true; } }); if (!ch) break; }
+    ids.slice().sort((a, b) => lay[a] - lay[b] || (N[a].fy - N[b].fy) || (N[a].fx - N[b].fx)).forEach(id => { order.push(id); walk(kids[id] || []); }); })(top);
+  FLW = { board: B.id, R, chips, inside, par, dirTop, items, kids, order, after, M, drag: null };
+  return FLW;
+}
+/* TIDY: lay the whole board out again (Down = time runs down, chains that run side by side stand in columns; Across = time runs
+   right, chains in rows). Undo (Ctrl+Z) brings his own places back. */
+function flowTidy(dir) {
+  if (dir === 'across') B.flowDir = 'across'; else delete B.flowDir;
+  flowFreeze(dir === 'across' ? 'across' : 'down'); commit(); fit(); toast('Laid out again in lanes. Ctrl+Z puts the boxes back where they were.');
+}
+/* where a box is drawn now (the box itself, or the box it is folded into), moved with a drag in progress */
+function flowRectOf(id) {
+  let e = id, s = 0; while (e && !FLW.R[e] && s++ < 40) e = FLW.par[e]; if (!e || !FLW.R[e]) return null;
+  const r = FLW.R[e], d = FLW.drag; return { id: e, hid: e !== id, x: r.x + (d && d.ids.has(e) ? d.dx : 0), y: r.y + (d && d.ids.has(e) ? d.dy : 0), w: r.w, h: r.h };
+}
+/* a free spot for a new box in the box `pid` (or on the board): tries (x, y), then steps right (or down) past what is there */
+function flowFreeSpot(pid, x, y, w, h, stepDown) {
+  const sib = Object.values(B.nodes).filter(n => isEv(n) && (FLW.par[n.id] || null) === (pid || null) && Number.isFinite(n.fx) && FLW.M[n.id]);
+  for (let s = 0; s < 200; s++) { const o = sib.find(n => x < n.fx + FLW.M[n.id].w + 16 && x + w + 16 > n.fx && y < n.fy + FLW.M[n.id].h + 16 && y + h + 16 > n.fy); if (!o) break; if (stepDown) y = o.fy + FLW.M[o.id].h + FC.gx; else x = o.fx + FLW.M[o.id].w + FC.gx; }
+  return { x: Math.round(x), y: Math.round(y) };
 }
 const flowDesc = id => Object.keys(FLW ? FLW.R : {}).filter(k => FLW.R[k].anc.includes(id));
 function flowHit(p, ex) { if (!FLW) return null; let best = null, bd = -1; Object.entries(FLW.R).forEach(([id, r]) => { if (ex && ex.has(id)) return; if (p.x >= r.x && p.x <= r.x + r.w && p.y >= r.y && p.y <= r.y + r.h && r.depth > bd) { bd = r.depth; best = id; } }); return best; }
@@ -3533,27 +3656,91 @@ function flowTrail() {
   if (pts.length < 2) return '';
   return '<g class="ftrail"><path d="M' + pts.map(p => p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join('L') + '"/>' + pts.map((p, i) => '<circle cx="' + (p.x + 22) + '" cy="' + (p.y - 22) + '" r="10"/><text x="' + (p.x + 22) + '" y="' + (p.y - 18) + '">' + (i + 1) + '</text>').join('') + '</g>';
 }
-/* a THEN tie: an elbow from the bottom of one box to the top of the next (across: side to side at the title) */
+/* THE THEN LINES (12-01): from the exact box to the exact box, whatever box holds either. Two boxes side by side in the same box (or
+   both on the board): a curve from the side that faces the other box; several lines on one side spread along it, so each ends on its
+   own spot. A line that has to leave a box (a chapter) or go into one runs round it: out of the event's side, along the outside of
+   the chapter, and in at the side of the event it leads to, never through the boxes in between. A box folded away: the line goes to
+   the box it is folded into, dashed. */
+function flowPorts() {
+  const out = {}, side = {}, push = (id, s, o) => { const k = id + '|' + s; (side[k] = side[k] || []).push(o); }, lanes = {};
+  const chainOf = r => (FLW.R[r.id] ? FLW.R[r.id].anc : []).concat(r.id), ctr = r => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
+  Object.values(B.links).forEach(l => { if (l.type !== 'next' || !isEv(B.nodes[l.a]) || !isEv(B.nodes[l.b])) return; const at = actorTarget(l), A = flowRectOf(at[0]), Q = flowRectOf(at[1]); if (!A || !Q || A.id === Q.id) return;
+    const ca = chainOf(A), cq = chainOf(Q); let k = 0; while (k < ca.length && k < cq.length && ca[k] === cq[k]) k++;
+    if (k < ca.length && k < cq.length && (ca[k] !== A.id || cq[k] !== Q.id)) {   // round the outside of the boxes they are in
+      const XA = flowRectOf(ca[k]), XQ = flowRectOf(cq[k]), o = { l, A, Q, XA, XQ, gut: 1 };
+      const sa = A.id !== XA.id ? (ctr(Q).x >= ctr(XA).x ? 'r' : 'l') : null, sq = Q.id !== XQ.id ? (ctr(A).x >= ctr(XQ).x ? 'r' : 'l') : null;
+      const lane = key => (lanes[key] = (lanes[key] || 0) + 1) - 1;
+      o.sa = sa; o.sq = sq; o.la = sa ? lane(XA.id + sa) : 0; o.lq = sq ? lane(XQ.id + sq + 'in') : 0; o.pa0 = sa ? lane(A.id + sa + 'p') : 0; o.pq0 = sq ? lane(Q.id + sq + 'q') : 0;
+      out[l.id] = o; if (!sa) push(A.id, 'b', { o, end: 'a', other: Q }); if (!sq) push(Q.id, 't', { o, end: 'q', other: A }); return; }
+    const g = { b: Q.y - (A.y + A.h), r: Q.x - (A.x + A.w), l: A.x - (Q.x + Q.w), t: A.y - (Q.y + Q.h) };
+    let sa = 'b'; if (g.r > g.b && g.r >= g.l && g.r >= g.t) sa = 'r'; else if (g.l > g.b && g.l > g.t) sa = 'l'; else if (g.t > g.b) sa = 't';
+    let sq = { b: 't', r: 'l', l: 'r', t: 'b' }[sa];
+    if (Math.max(g.b, g.r, g.l, g.t) < 0) { sa = 'r'; sq = 'r'; }   // one box in the other: round the right side
+    const o = { l, A, Q, sa, sq }; out[l.id] = o; push(A.id, sa, { o, end: 'a', other: Q }); push(Q.id, sq, { o, end: 'q', other: A }); });
+  Object.entries(side).forEach(([k, arr]) => { const s = k.slice(k.lastIndexOf('|') + 1), hor = s === 'b' || s === 't';
+    arr.sort((p, q) => hor ? (p.other.x + p.other.w / 2) - (q.other.x + q.other.w / 2) : (p.other.y + p.other.h / 2) - (q.other.y + q.other.h / 2));
+    arr.forEach((it, i) => { const r = it.end === 'a' ? it.o.A : it.o.Q, f = (i + 1) / (arr.length + 1), span = Math.min(r.w, Math.max(80, arr.length * 46));
+      const p = hor ? { x: r.x + span * f + (r.w - span) / 2, y: s === 'b' ? r.y + r.h : r.y }
+        : { x: s === 'r' ? r.x + r.w : r.x, y: r.y + 10 + Math.min(r.h - 20, Math.max(FC.head, arr.length * 26)) * f };
+      it.o[it.end === 'a' ? 'pa' : 'pq'] = p; }); });
+  return out;
+}
+/* a line through corner points, the corners rounded */
+function roundPath(P, rad) {
+  let d = 'M' + P[0].x.toFixed(1) + ' ' + P[0].y.toFixed(1);
+  for (let i = 1; i < P.length - 1; i++) { const a = P[i - 1], b = P[i], c = P[i + 1], l1 = Math.hypot(b.x - a.x, b.y - a.y), l2 = Math.hypot(c.x - b.x, c.y - b.y), r = Math.min(rad, l1 / 2, l2 / 2);
+    if (r < .5) { d += 'L' + b.x.toFixed(1) + ' ' + b.y.toFixed(1); continue; }
+    const p1 = { x: b.x + (a.x - b.x) / l1 * r, y: b.y + (a.y - b.y) / l1 * r }, p2 = { x: b.x + (c.x - b.x) / l2 * r, y: b.y + (c.y - b.y) / l2 * r };
+    d += 'L' + p1.x.toFixed(1) + ' ' + p1.y.toFixed(1) + 'Q' + b.x.toFixed(1) + ' ' + b.y.toFixed(1) + ' ' + p2.x.toFixed(1) + ' ' + p2.y.toFixed(1); }
+  const z = P[P.length - 1]; return d + 'L' + z.x.toFixed(1) + ' ' + z.y.toFixed(1);
+}
+function flowGutter(o, al) {
+  const { A, Q, XA, XQ } = o, hy = r => r.y + FC.head / 2;
+  /* boxes the line must not run through: every drawn box but the two ends and the boxes holding them */
+  const skip = new Set([A.id, Q.id].concat(FLW.R[A.id] ? FLW.R[A.id].anc : [], FLW.R[Q.id] ? FLW.R[Q.id].anc : [])), obs = Object.keys(FLW.R).filter(k => !skip.has(k)).map(flowRectOf).filter(Boolean);
+  const hits = P => { let n = 0; for (let i = 1; i < P.length; i++) { const a = P[i - 1], b = P[i], x0 = Math.min(a.x, b.x), x1 = Math.max(a.x, b.x), y0 = Math.min(a.y, b.y), y1 = Math.max(a.y, b.y); obs.forEach(r => { if (x1 > r.x + 2 && x0 < r.x + r.w - 2 && y1 > r.y + 2 && y0 < r.y + r.h - 2) n++; }); } return n; };
+  const build = (exitLow, enterTop) => { const P = []; let cur;
+    if (o.sa) { const gx = o.sa === 'r' ? XA.x + XA.w + 18 + o.la * 9 : XA.x - 18 - o.la * 9;
+      if (exitLow) { const p = { x: A.x + A.w / 2 + (o.pa0 - .5) * 10 * (o.pa0 ? 1 : 0), y: A.y + A.h }; P.push(p); P.push({ x: p.x, y: p.y + 14 + o.pa0 * 6 }); cur = { x: gx, y: p.y + 14 + o.pa0 * 6 }; P.push(cur); }
+      else { const y = hy(A) + o.pa0 * 8; P.push({ x: o.sa === 'r' ? A.x + A.w : A.x, y }); cur = { x: gx, y }; P.push(cur); } }
+    else { const p = o.pa || { x: A.x + A.w / 2, y: A.y + A.h }; P.push(p); cur = { x: p.x, y: p.y + 22 }; P.push(cur); }
+    let end, dir;
+    if (o.sq) { const gx = o.sq === 'r' ? XQ.x + XQ.w + 18 + o.lq * 9 : XQ.x - 18 - o.lq * 9, aLow = o.sa ? XA.y + XA.h : cur.y;
+      if (Math.abs(gx - cur.x) > 1) { const my = XQ.y > aLow ? (aLow + XQ.y) / 2 : (o.sa && XA.y > XQ.y + XQ.h) ? (XQ.y + XQ.h + XA.y) / 2 : Math.min(XQ.y, o.sa ? XA.y : cur.y) - 30;
+        P.push({ x: cur.x, y: my }); P.push({ x: gx, y: my }); }
+      if (enterTop) { const yT = Q.y - 14 - o.pq0 * 6, x = Q.x + Q.w / 2 + o.pq0 * 10; P.push({ x: gx, y: yT }); P.push({ x, y: yT }); end = { x, y: Q.y }; dir = [0, 1]; }
+      else { const y = hy(Q) + o.pq0 * 8; P.push({ x: gx, y }); end = { x: o.sq === 'r' ? Q.x + Q.w : Q.x, y }; dir = o.sq === 'r' ? [-1, 0] : [1, 0]; } }
+    else { const p = o.pq || { x: Q.x + Q.w / 2, y: Q.y }, yT = p.y - 24; P.push({ x: cur.x, y: yT }); P.push({ x: p.x, y: yT }); end = p; dir = [0, 1]; }
+    P.push({ x: end.x - dir[0] * al, y: end.y - dir[1] * al }); return { P, end, dir }; };
+  let best = null; [[0, 0], [0, 1], [1, 0], [1, 1]].forEach(([e, t]) => { if ((e && !o.sa) || (t && !o.sq)) return; const c = build(e, t), h = hits(c.P) * 10 + e + t; if (!best || h < best.h) best = Object.assign(c, { h }); });
+  const { P, end, dir } = best;
+  let bl = 0, m = P[0]; for (let i = 1; i < P.length; i++) { const L0 = Math.hypot(P[i].x - P[i - 1].x, P[i].y - P[i - 1].y); if (L0 > bl) { bl = L0; m = { x: (P[i].x + P[i - 1].x) / 2, y: (P[i].y + P[i - 1].y) / 2 }; } }
+  return { d: roundPath(P, 12), P0: P[0], P3: end, E: P[P.length - 1], nq: [-dir[0], -dir[1]], m };
+}
 function flowElbow(l, isSel) {
-  const at = actorTarget(l), A = FLW.R[at[0]], Q = FLW.R[at[1]]; if (!A || !Q) return null;
-  const across = FLW.dirTop === 'across' && !FLW.par[at[0]] && !FLW.par[at[1]], al = 11, w = al * .5; let d, hd, m;
-  if (across) { const x1 = A.x + A.w, y1 = A.y + FC.head / 2, x2 = Q.x, y2 = Q.y + FC.head / 2;
-    if (x2 > x1 + 20) { const xm = x1 + Math.min(FC.gy * .65, (x2 - x1) / 2); d = 'M' + x1 + ' ' + y1 + 'H' + xm + 'V' + y2 + 'H' + (x2 - al); m = { x: xm, y: (y1 + y2) / 2 }; }
-    else { d = 'M' + x1 + ' ' + y1 + 'C' + (x1 + 90) + ' ' + y1 + ' ' + (x2 - 90) + ' ' + y2 + ' ' + (x2 - al) + ' ' + y2; m = { x: (x1 + x2) / 2, y: (y1 + y2) / 2 }; }
-    hd = 'M' + x2 + ' ' + y2 + 'L' + (x2 - al) + ' ' + (y2 - w) + 'L' + (x2 - al) + ' ' + (y2 + w) + 'Z'; }
-  else { const x1 = A.x + A.w / 2, y1 = A.y + A.h, x2 = Q.x + Q.w / 2, y2 = Q.y;
-    if (y2 > y1 + 20) { const ym = y1 + Math.min(FC.gy / 2, (y2 - y1) / 2); d = 'M' + x1 + ' ' + y1 + 'V' + ym + 'H' + x2 + 'V' + (y2 - al); m = { x: (x1 + x2) / 2, y: ym }; }
-    else { d = 'M' + x1 + ' ' + y1 + 'C' + x1 + ' ' + (y1 + 90) + ' ' + x2 + ' ' + (y2 - 90) + ' ' + x2 + ' ' + (y2 - al); m = { x: (x1 + x2) / 2, y: (y1 + y2) / 2 }; }
-    hd = 'M' + x2 + ' ' + y2 + 'L' + (x2 - w) + ' ' + (y2 - al) + 'L' + (x2 + w) + ' ' + (y2 - al) + 'Z'; }
+  const o = FLW.pp && FLW.pp[l.id]; if (!o) return null;
+  const nv = { b: [0, 1], t: [0, -1], r: [1, 0], l: [-1, 0] }, al = 11, w = al * .5; let d, P0, P3, E, nq, m;
+  if (o.gut) ({ d, P0, P3, E, nq, m } = flowGutter(o, al));
+  else { if (!o.pa || !o.pq) return null; const na = nv[o.sa]; nq = nv[o.sq]; P0 = o.pa; P3 = o.pq;
+    const dist = Math.hypot(P3.x - P0.x, P3.y - P0.y), k = clamp(dist * .45, 34, 220);
+    E = { x: P3.x + nq[0] * al, y: P3.y + nq[1] * al }; const C1 = { x: P0.x + na[0] * k, y: P0.y + na[1] * k }, C2 = { x: E.x + nq[0] * k, y: E.y + nq[1] * k };
+    d = 'M' + P0.x.toFixed(1) + ' ' + P0.y.toFixed(1) + 'C' + C1.x.toFixed(1) + ' ' + C1.y.toFixed(1) + ' ' + C2.x.toFixed(1) + ' ' + C2.y.toFixed(1) + ' ' + E.x.toFixed(1) + ' ' + E.y.toFixed(1);
+    m = { x: .125 * P0.x + .375 * C1.x + .375 * C2.x + .125 * E.x, y: .125 * P0.y + .375 * C1.y + .375 * C2.y + .125 * E.y }; }
+  const hd = 'M' + P3.x.toFixed(1) + ' ' + P3.y.toFixed(1) + 'L' + (E.x - nq[1] * w).toFixed(1) + ' ' + (E.y + nq[0] * w).toFixed(1) + 'L' + (E.x + nq[1] * w).toFixed(1) + ' ' + (E.y - nq[0] * w).toFixed(1) + 'Z';
   G[l.id] = { m, tw: 200, path: d, sw: 2.4, heads: hd, T: TYPE.next };
-  const c = l.choice ? GCOL[l.col || 0] : 'var(--t-next)';
-  return { svg: '<g class="edge fedge' + (isSel ? ' sel' : '') + '" data-id="' + esc(l.id) + '"><path class="hit" d="' + d + '"/>' + (isSel ? '<path class="halo" d="' + d + '" stroke-width="11"/>' : '') + '<path class="ln" d="' + d + '" stroke="' + c + '" stroke-width="' + (l.choice ? 3 : 2.4) + '" stroke-linejoin="round"' + (l.choice ? ' stroke-dasharray="9 6"' : '') + '/><path class="ah" d="' + hd + '" fill="' + c + '"/></g>',
+  const sid = sel && sel.kind === 'node' && isEv(B.nodes[sel.id]) ? sel.id : null, at = actorTarget(l), hot = sid && (at[0] === sid || at[1] === sid), dim = sid && !hot && !isSel;
+  const c = l.choice ? GCOL[l.col || 0] : 'var(--t-next)', sw = (l.choice ? 3 : 2.4) + (hot ? 1.2 : 0), hid = o.A.hid || o.Q.hid;
+  return { svg: '<g class="edge fedge' + (isSel ? ' sel' : '') + (hot ? ' hot' : '') + '" data-id="' + esc(l.id) + '"' + (dim ? ' opacity=".4"' : '') + '><path class="hit" d="' + d + '"/>' + (isSel ? '<path class="halo" d="' + d + '" stroke-width="11"/>' : '') + '<path class="case" d="' + d + '" stroke-width="' + (sw + 3) + '"/><path class="ln" d="' + d + '" stroke="' + c + '" stroke-width="' + sw + '" stroke-linejoin="round"' + (l.choice || hid ? ' stroke-dasharray="9 6"' : '') + '/><circle class="fport" cx="' + P0.x.toFixed(1) + '" cy="' + P0.y.toFixed(1) + '" r="4" fill="' + c + '"/><path class="ah" d="' + hd + '" fill="' + c + '"/></g>',
     tag: l.label ? '<div class="tag' + (l.choice ? ' fch' : '') + (isSel ? ' sel' : '') + '" data-id="' + esc(l.id) + '" style="left:' + m.x.toFixed(1) + 'px;top:' + m.y.toFixed(1) + 'px;max-width:200px;--c:' + c + (editing === l.id ? ';visibility:hidden' : '') + '">' + esc(l.label) + '</div>' : '' };
 }
 function flowDropCard(id, dx, dy, p) {
-  const ex = new Set([id].concat(flowDesc(id))), T = flowHit(p, ex), cur = FLW.par[id] || null, n = B.nodes[id];
-  if (T !== cur) { Object.values(B.links).forEach(l => { if (l.type === 'member' && l.a === id && isEv(B.nodes[l.b])) delete B.links[l.id]; }); if (T) joinGroup(id, T); }
-  n.x = Math.round(n.x + dx); n.y = Math.round(n.y + dy); sel = { kind: 'node', id }; commit();
+  const ex = new Set([id].concat(flowDesc(id))), T = flowHit(p, ex), cur = FLW.par[id] || null, n = B.nodes[id], r = FLW.R[id]; if (!r) return renderNodes();
+  if (T !== cur) { Object.values(B.links).forEach(l => { if (l.type === 'member' && l.a === id && isEv(B.nodes[l.b])) delete B.links[l.id]; }); if (T) { joinGroup(id, T); delete B.nodes[T].fold; } }
+  const ax = r.x + dx, ay = r.y + dy;
+  if (T) { const P = FLW.R[T]; n.fx = Math.max(0, Math.round(ax - P.x - FC.pad)); n.fy = Math.max(0, Math.round(ay - P.y - (P.ct || FC.head))); }
+  else { n.fx = Math.round(ax); n.fy = Math.round(ay); }
+  sel = { kind: 'node', id }; commit();
+  if (T !== cur) toast(T ? n.name + ' is inside ' + B.nodes[T].name + ' now' : n.name + ' is out on the board now');
 }
 function flowDropChip(d, p, copy) {
   const l = B.links[d.lid]; if (!l) return renderNodes(); const T = flowHit(p);
@@ -3569,16 +3756,28 @@ function ensureEnt(id, at) {
   return id;
 }
 function flowPut(id, T) { if (!id || !B.nodes[T]) return; const fresh0 = !B.nodes[id]; if (fresh0 && flowOn()) flowCalc(); id = ensureEnt(id) || id; if (!B.nodes[id]) return; joinGroup(id, T); commit(); toast(nm(id) + ' is in ' + B.nodes[T].name + ' now'); }
-function flowNew(after, inside) {
-  if (flowOn()) flowCalc(); const id = uid('c'), A = after && B.nodes[after], par = A && FLW ? FLW.par[after] : inside;
-  B.nodes[id] = { id, kind: 'custom', name: 'New event', sub: '', shape: 'group', col: A ? (A.col || 0) : inside && B.nodes[inside] ? ((B.nodes[inside].col || 0) + 1) % GCOL.length : Object.values(B.nodes).filter(isGrp).length % GCOL.length, gk: 'event', faction: '', x: A ? A.x + 1e4 : 1e7, y: A ? A.y + 1e4 : 1e7, note: '' };
-  if (par) joinGroup(id, par);
-  if (A) { const lid = uid('l'); B.links[lid] = { id: lid, a: after, b: id, type: 'next', dir: 'ab', label: '', s: 2 }; }
+/* a new event: `after` = THEN, right under it (beside what is already under it: a branch); `with` = MEANWHILE, beside it at the same
+   time, caused by the same events; `inside` = in that box, under what is in it; `at` = where the red handle was let go */
+function flowNew(after, inside, mode, at) {
+  if (flowOn()) flowCalc(); const id = uid('c'), A = after && B.nodes[after], par = A && FLW ? (FLW.par[after] || null) : inside || null, Pn = par && B.nodes[par];
+  B.nodes[id] = { id, kind: 'custom', name: 'New event', sub: '', shape: 'group', col: A ? (A.col || 0) : Pn ? ((Pn.col || 0) + 1) % GCOL.length : Object.values(B.nodes).filter(isGrp).length % GCOL.length, gk: 'event', faction: '', x: 0, y: 0, note: '' };
+  const n = B.nodes[id], w = FC.minW, h = FC.head + 74, across = B.flowDir === 'across' && !par; let q;
+  if (FLW && at) { const T = flowHit(at); if (T) { joinGroup(id, T); const P = FLW.R[T]; delete B.nodes[T].fold; q = { x: Math.max(0, at.x - P.x - FC.pad - 20), y: Math.max(0, at.y - P.y - (P.ct || FC.head) - 14) }; } else q = { x: Math.round(at.x - 20), y: Math.round(at.y - 14) }; }
+  else if (FLW && A && Number.isFinite(A.fx) && FLW.M[after]) { const m = FLW.M[after];
+    if (mode === 'with') q = flowFreeSpot(par, across ? A.fx : A.fx + m.w + FC.gx, across ? A.fy + m.h + FC.gx : A.fy, w, h, across);
+    else q = flowFreeSpot(par, across ? A.fx + m.w + FC.gy : A.fx, across ? A.fy : A.fy + m.h + FC.gy, w, h, across); }
+  else if (FLW && par && FLW.M[par]) { const ks = FLW.kids[par] || []; q = flowFreeSpot(par, 0, ks.length ? Math.max(...ks.map(k => B.nodes[k].fy + (FLW.M[k] ? FLW.M[k].h : 0))) + FC.gy : 0, w, h, false); }
+  else { const c = viewCentre(); q = FLW ? flowFreeSpot(null, c.x - w / 2, c.y - h / 2, w, h, false) : { x: c.x, y: c.y }; }
+  if (q) { n.fx = Math.round(q.x); n.fy = Math.round(q.y); }
+  if (par && !at) { joinGroup(id, par); delete Pn.fold; }
+  const tie = (a, b) => { const lid = uid('l'); B.links[lid] = { id: lid, a, b, type: 'next', dir: 'ab', label: '', s: 2 }; };
+  if (A && mode === 'with') Object.values(B.links).filter(l => l.type === 'next' && actorTarget(l)[1] === after).forEach(l => tie(actorTarget(l)[0], id));
+  else if (A) tie(after, id);
   sel = { kind: 'node', id }; commit(); setTimeout(() => { const i = $('cName'); if (i) { i.focus(); i.select(); } }, 0);
 }
 function flowToggle() {
   if (VIEW) closeView();
-  if (!B.flow) { B.flow = 1; Object.values(B.nodes).forEach(n => { if (isGrp(n) && gkOf(n) === 'place' && !n.src) n.gk = 'event'; }); flowRestack(Object.keys(B.nodes)); }
+  if (!B.flow) { B.flow = 1; delete B.free; Object.values(B.nodes).forEach(n => { if (isGrp(n) && gkOf(n) === 'place' && !n.src) n.gk = 'event'; }); flowRestack(Object.keys(B.nodes)); }
   else { delete B.flow; delete B.flowDir; Object.values(B.nodes).forEach(n => { if (isEv(n)) n.gk = 'place'; }); }
   sel = null; commit(); fit();
 }
@@ -3634,7 +3833,7 @@ $('rtabs').addEventListener('click', e => { const b = e.target.closest('[data-rt
 $('gq').addEventListener('input', () => renderGList());
 $('glist').addEventListener('pointerdown', e => { const t = e.target.closest('[data-pg]'); if (!t || e.pointerType === 'touch' || e.button !== 0) return; rdrag = { gi: GI.get(t.dataset.pg), sx: e.clientX, sy: e.clientY, on: false }; });
 $('glist').addEventListener('click', e => { if (swallow) return; const t = e.target.closest('[data-pg]'), it = t && GI.get(t.dataset.pg); if (it) gpanelPut(it); });
-$('flowSeg').addEventListener('click', e => { const b = e.target.closest('[data-fdir]'); if (!b || !B.flow) return; if (b.dataset.fdir === 'across') B.flowDir = 'across'; else delete B.flowDir; commit(); fit(); });
+$('flowSeg').addEventListener('click', e => { const b = e.target.closest('[data-fdir]'); if (!b || !B.flow) return; flowTidy(b.dataset.fdir); });
 
 /* ───────── THE STORY PLAN AS A FLOW BOARD (2026-11-28, mondo's pick 1) ─────────
    Boards > Board: the story plan makes (or brings up to date) board `story_flow` from the Story planner: a box a chapter, in it a box a
