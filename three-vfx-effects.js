@@ -362,12 +362,15 @@ const ThreeVFXEffects = (function () {
         return window.ThreeVFX.spawn(opts);
     }
 
+    /* THE REAL WATER (2026-12-01): water's spray is the painted spray cloud (three-vfx.js 'water-mist'), not the frost
+       pass's ice mist; EW_NO_REAL_WATER / localStorage ew_realwater = off at load = the old mist */
+    var _WVM = (function () { try { if (window.EW_NO_REAL_WATER || localStorage.getItem('ew_realwater') === 'off') return 'frost-mist'; } catch (e) {} return 'water-mist'; })();
     /* glow: the theme's light colour — drives the magic-orb / shock-ring
        signature layers and any additive tinting on the generic bursts. */
     var _THEME_MAP = {
         fire:      { core: 'flame-hot',    trail: 'ember',       burst: 'explosion-orange', ring: 'target-ring',       glow: 0xffa544 },
         ice:       { core: 'frost-crystal', trail: 'ice-shard',  burst: 'frost-mist',       ring: 'target-ring-blue',  glow: 0x8fd8ff },
-        water:     { core: 'wave-1',        trail: 'frost-mist', burst: 'water-splash',     ring: 'target-ring-blue',  glow: 0x5fb8f0 },
+        water:     { core: 'wave-1',        trail: _WVM, burst: 'water-splash',     ring: 'target-ring-blue',  glow: 0x5fb8f0 },
         lightning: { core: 'spark-elec',    trail: 'lightning',   burst: 'spark-blue',       ring: 'stun-ring',         glow: 0xaaddff },
         divine:    { core: 'divine-sparkle', trail: 'holy-light', burst: 'holy-pillar',      ring: 'halo-ring',         glow: 0xffe9a8 },
         unholy:    { core: 'dark-flame',    trail: 'void-mist',  burst: 'psi-pulse',        ring: 'target-ring',       glow: 0xb066ff },
@@ -3060,7 +3063,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             { count: 10, sprite: 'water-splash', ml: [360, 620], offsetXY: 30,
               vxRange: 140, vyRange: 140, vzRange: [60, 190], gravity: 340, drag: 0.9,
               size0: [12, 20], size1: [24, 36], opacity0: 0.85 },
-            { count: 6, sprite: 'frost-mist', ml: [520, 880], offsetXY: 26, tint: 0x5fb8f0,
+            { count: 6, sprite: _WVM, ml: [520, 880], offsetXY: 26, tint: 0x5fb8f0,
               vzRange: [15, 45], drag: 0.6, size0: [20, 32], size1: [44, 64], opacity0: 0.5 },
             { anchor: 'floor', mode: 'world', sprite: 'target-ring-blue', ml: 680, z: 2,
               size0: 60, size1: 260, opacity0: 0.75 },
@@ -3836,7 +3839,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
                 var a = rn(0, 6.2832), sp = rn(80, 260) * q.s;
                 _spawn({ x: q.c.x, y: q.c.y, z: q.zf + rn(2, 12),
                     vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, vz: rn(100, 300) * q.s,
-                    sprite: 'frost-mist', tint: 0x5fb8f0, ml: rn(300, 600), gravity: 520, drag: 0.5,
+                    sprite: _WVM, tint: 0x5fb8f0, ml: rn(300, 600), gravity: 520, drag: 0.5,
                     size0: rn(5, 10) * q.s, size1: 2, opacity0: 0.9, opacity1: 0 });
             }
         },
@@ -27577,7 +27580,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         group.rotation.y = Math.atan2(ux, uz);      /* local +Z = travel, local +X = lateral */
 
         /* the swell: a flattened sphere rising behind the caster */
-        var swellMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(mid), transparent: true, opacity: 0,
+        var swellMat = _wvRealOn() ? _wvGlossMat(_wvWaterTex(), false) : new THREE.MeshBasicMaterial({ color: new THREE.Color(mid), transparent: true, opacity: 0,
             side: THREE.DoubleSide, depthWrite: false, blending: THREE.NormalBlending });
         var swell = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12), swellMat);
         swell.position.set(0, 0, -ts * 0.85);
@@ -27597,11 +27600,16 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var cDeep = new THREE.Color(deep), cMid = new THREE.Color(mid), cHot = new THREE.Color(hot);
         for (var vi = 0; vi < pos.count; vi++) {
             var v = geo.attributes.uv.getY(vi);
-            var c = v < 0.55 ? cDeep.clone().lerp(cMid, v / 0.55) : cMid.clone().lerp(cHot, (v - 0.55) / 0.45);
+            /* THE REAL WATER: the sea is deep blue up most of the face; only the crest goes to foam (it went pale from half way up) */
+            var c = !_wvRealOn() ? (v < 0.55 ? cDeep.clone().lerp(cMid, v / 0.55) : cMid.clone().lerp(cHot, (v - 0.55) / 0.45))
+                : (v < 0.72 ? cDeep.clone().lerp(cMid, v / 0.72) : v < 0.86 ? cMid.clone() : cMid.clone().lerp(cHot, (v - 0.86) / 0.14));
             cols[vi * 3] = c.r; cols[vi * 3 + 1] = c.g; cols[vi * 3 + 2] = c.b;
         }
         geo.setAttribute('color', new THREE.BufferAttribute(cols, 3));
-        var bodyMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0,
+        /* THE REAL WATER (2026-12-01): the wall is the kit's lit, glossy water (the wave face with its foam crest, the room's
+           light and the sky glinting on it); its churn glow drawn at about half so the water, not a glow, is the wall */
+        var _tsReal = _wvRealOn();
+        var bodyMat = _tsReal ? _wvGlossTint(deep) : new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0,
             side: THREE.DoubleSide, depthWrite: false, blending: THREE.NormalBlending });
         var body = new THREE.Mesh(geo, bodyMat);
         body.renderOrder = 152;
@@ -27683,7 +27691,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
                             x: bxy.x + lx * lat, y: bxy.y + lz * lat, z: baseZ + height * rn(0.8, 1.05),
                             vx: ux * rn(140, 260) + lx * rn(-40, 40), vy: uz * rn(140, 260) + lz * rn(-40, 40), vz: rn(40, 160),
                             gravity: 420, drag: 0.5,
-                            mode: 'billboard', sprite: s === 2 ? 'frost-mist' : 'water-splash',
+                            mode: 'billboard', sprite: s === 2 ? _WVM : 'water-splash',
                             ml: rn(260, 480), size0: s === 2 ? rn(18, 28) : rn(7, 13), size1: s === 2 ? rn(36, 52) : 2,
                             opacity0: s === 2 ? 0.45 : 0.95, opacity1: 0,
                         });
@@ -27723,7 +27731,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
                                 x: ePx.x + lx * lat2 + rn(-10, 10), y: ePx.y + lz * lat2 + rn(-10, 10), z: eZ + rn(4, 30),
                                 vx: ux * rn(-40, 220) + lx * rn(-90, 90), vy: uz * rn(-40, 220) + lz * rn(-90, 90), vz: rn(180, 520),
                                 gravity: 560, drag: 0.7,
-                                mode: 'billboard', sprite: q % 4 === 3 ? 'frost-mist' : 'water-splash',
+                                mode: 'billboard', sprite: q % 4 === 3 ? _WVM : 'water-splash',
                                 ml: rn(420, 820), size0: q % 4 === 3 ? rn(22, 34) : rn(8, 16), size1: q % 4 === 3 ? rn(50, 70) : 2,
                                 opacity0: q % 4 === 3 ? 0.5 : 1, opacity1: 0,
                             });
@@ -27758,7 +27766,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             writeWall(frontD, height, curl, baseY, collapse);
             _oceanRun(sea, el);
             bodyMat.opacity = bodyO;
-            churnMat.uniforms.uOpacity.value = 0.55 * (bodyO / 0.82);
+            churnMat.uniforms.uOpacity.value = (_tsReal ? 0.16 : 0.55) * (bodyO / 0.82);
             _sigEnergyTick(churnMat, el, 0.12 + 0.5 * collapse);
             sheet.scale.y = Math.max(0.01, sheetLen);
             sheet.position.z = startD + sheetLen / 2;
@@ -29543,7 +29551,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
 
     /* ── JELLYFISH — bioluminescence: cyan bells, pink venom, the sea's own blue ── */
     EFFECTS['_bolt_sting'] = {                   /* one tentacle's tip thrown — a watery dart with a venom glow */
-        boltCore: 'psi-pulse', boltTrail: 'frost-mist', boltBurst: 'water-splash', boltRing: 'target-ring-blue',
+        boltCore: 'psi-pulse', boltTrail: _WVM, boltBurst: 'water-splash', boltRing: 'target-ring-blue',
         boltCoreSize: 0.2, boltTrailSize: 0.09, boltBurstCount: 18,
     };
     EFFECTS['raceJellySting_impact'] = {         /* the brush: a splash, the nematocysts, the poison in the water */
@@ -44852,7 +44860,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         { sprite: 'flash', ml: 220, size0: 60, size1: 140, tint: _AF.sun, opacity0: 0.6, z: 160 },
     ] };
     _afAoeDef('sigKneel_aoe', 1, 'square', 'sigKneel_tile', 'sigKneel_center');
-    _afBoltDef('_bolt_af_deluge', 'water-splash', 'frost-mist', 'water-splash', 'target-ring-blue', 0.24, 0.1, 20);
+    _afBoltDef('_bolt_af_deluge', 'water-splash', _WVM, 'water-splash', 'target-ring-blue', 0.24, 0.1, 20);
     EFFECTS['sigEnlilsDeluge_impact'] = { shake: 'hard', layers: [
         { anchor: 'floor', mode: 'world', sprite: 'wave-2', ml: 900, z: 2, tint: _AF.sea, size0: 60, size1: 300, opacity0: 0.7, delayMs: 300 },
         { count: 16, sprite: 'water-splash', ml: [400, 700], offsetXY: 60, z: [4, 20], delayMs: 300, vxRange: 160, vyRange: 160, vzRange: [80, 260], gravity: 420, drag: 1.2, size0: [7, 13], size1: 2, opacity0: 0.95 },
@@ -51535,7 +51543,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             hit: function (P) {
                 var r = Math.max(1, P.r || 2), ts = _capTs(), c = tilePx(P.tx, P.ty), z = unitSurfaceZ(P.tx, P.ty);
                 if (_canSpawn()) for (var i = 0; i < 26; i++) {
-                    _spawn({ x: c.x, y: c.y, z: z + rn(4, ts * 0.8), mode: 'billboard', sprite: i % 3 ? 'water-splash' : 'frost-mist',
+                    _spawn({ x: c.x, y: c.y, z: z + rn(4, ts * 0.8), mode: 'billboard', sprite: i % 3 ? 'water-splash' : _WVM,
                         ml: rn(700, 1000), orbit: { x: c.x, y: c.y, z: z + rn(4, ts * 0.8), r0: ts * (r + 0.6), r1: ts * 0.15, degPerSec: 520, zRate: 20 },
                         size0: rn(10, 18), size1: 4, opacity0: 0.85, opacity1: 0.1 });
                 }
@@ -67035,6 +67043,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     /* ── the canvases ── */
     /* the water skin: blue bands with a white caustic net (repeats both ways) */
     function _wvWaterTex() {
+        if (_wvRealOn()) return _wvWaterTexReal();
         var t = _pzTex('wv-water', 128, 128, function (g, w, h) {
             var gr = g.createLinearGradient(0, 0, 0, h);
             gr.addColorStop(0, '#2a7ccc'); gr.addColorStop(0.5, '#5ab4f0'); gr.addColorStop(1, '#2a7ccc');
@@ -67054,11 +67063,73 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 1);
         return t;
     }
+    /* THE REAL WATER's skin: clear deep blue, soft lighter flow streaks running along the stream, a few torn flecks of
+       foam; the glints come from the light and the ripple sheet, not from painted lines */
+    function _wvWaterTexReal() {
+        var t = _pzTex('wv-water-r', 256, 128, function (g, w, h) {
+            var gr = g.createLinearGradient(0, 0, 0, h);
+            gr.addColorStop(0, '#174f92'); gr.addColorStop(0.5, '#2f86d0'); gr.addColorStop(1, '#174f92');
+            g.fillStyle = gr; g.fillRect(0, 0, w, h);
+            var rnd = (function () { var a = 0x51ED; return function () { a = (a * 1103515245 + 12345) & 0x7fffffff; return a / 0x7fffffff; }; })();
+            g.lineCap = 'round';
+            for (var i = 0; i < 70; i++) {
+                var y = rnd() * h, x = rnd() * w, len = 20 + rnd() * 70, wd = 1 + rnd() * 4;
+                g.strokeStyle = 'rgba(' + (150 + Math.round(rnd() * 60)) + ',' + (210 + Math.round(rnd() * 40)) + ',255,' + (0.08 + rnd() * 0.16).toFixed(2) + ')';
+                g.lineWidth = wd; g.beginPath(); g.moveTo(x, y);
+                g.quadraticCurveTo(x + len * 0.5, y + (rnd() - 0.5) * 6, x + len, y + (rnd() - 0.5) * 4); g.stroke();
+                if (x + len > w) { g.beginPath(); g.moveTo(x - w, y); g.quadraticCurveTo(x - w + len * 0.5, y, x - w + len, y); g.stroke(); }
+            }
+            for (var j = 0; j < 40; j++) {
+                var fx = rnd() * w, fy = rnd() * h;
+                g.fillStyle = 'rgba(240,250,255,' + (0.25 + rnd() * 0.4).toFixed(2) + ')';
+                g.beginPath(); g.ellipse(fx, fy, 2 + rnd() * 5, 0.8 + rnd() * 1.4, 0, 0, Math.PI * 2); g.fill();
+            }
+        });
+        t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 1);
+        return t;
+    }
+    /* THE REAL WATER's wave face: the same deep-to-clear blue, and the crest's foam is foam — a lacy band of small torn
+       blobs, densest on the lip, thinning down the face in streaks (it was a row of white ovals) */
+    function _wvWaveTexReal() {
+        var t = _pzTex('wv-wave-r', 256, 256, function (g, w, h) {
+            var gr = g.createLinearGradient(0, h, 0, 0);
+            gr.addColorStop(0, '#0b2d5c'); gr.addColorStop(0.3, '#1b65b4'); gr.addColorStop(0.55, '#3294de'); gr.addColorStop(0.7, '#6cbcf2');
+            gr.addColorStop(0.78, '#bfe6fc'); gr.addColorStop(0.86, '#7cc6f4'); gr.addColorStop(1, '#3d9ce2');
+            g.fillStyle = gr; g.fillRect(0, 0, w, h);
+            var rnd = (function () { var a = 0x7A5E; return function () { a = (a * 1103515245 + 12345) & 0x7fffffff; return a / 0x7fffffff; }; })();
+            /* the streaks of water running down the face */
+            g.lineCap = 'round';
+            for (var s2 = 0; s2 < 50; s2++) {
+                var x0 = rnd() * w, y0 = h * (0.42 + rnd() * 0.5);
+                g.strokeStyle = 'rgba(190,232,255,' + (0.08 + rnd() * 0.14).toFixed(2) + ')'; g.lineWidth = 1 + rnd() * 3;
+                g.beginPath(); g.moveTo(x0, y0); g.lineTo(x0 + (rnd() - 0.5) * 8, y0 + 12 + rnd() * 30); g.stroke();
+            }
+            /* the foam: many small blobs, dense on the crest + lip (v 0.1-0.3 from the top), streaking down the face */
+            for (var i = 0; i < 620; i++) {
+                var v = Math.pow(rnd(), 2.2), y = h * (0.07 + 0.24 * v), x = rnd() * w, r = (1 + rnd() * 3.2) * (1 - 0.55 * v);
+                var a = (0.8 - 0.7 * v) * (0.45 + 0.55 * rnd());
+                g.fillStyle = 'rgba(' + (238 + Math.round(rnd() * 17)) + ',' + (248 + Math.round(rnd() * 7)) + ',255,' + a.toFixed(2) + ')';
+                g.beginPath(); g.ellipse(x, y, r * (1 + rnd()), r, rnd() * 3, 0, Math.PI * 2); g.fill();
+                if (x < 8) { g.beginPath(); g.ellipse(x + w, y, r * 1.4, r, 0, 0, Math.PI * 2); g.fill(); }
+                if (x > w - 8) { g.beginPath(); g.ellipse(x - w, y, r * 1.4, r, 0, 0, Math.PI * 2); g.fill(); }
+            }
+            /* holes torn in the foam (the lace) */
+            g.globalCompositeOperation = 'source-atop';
+            for (var k = 0; k < 120; k++) {
+                var hx = rnd() * w, hy = h * (0.06 + 0.3 * rnd());
+                g.fillStyle = 'rgba(90,170,230,0.55)'; g.beginPath(); g.ellipse(hx, hy, 1.5 + rnd() * 3, 1 + rnd() * 2, rnd() * 3, 0, Math.PI * 2); g.fill();
+            }
+            g.globalCompositeOperation = 'source-over';
+        });
+        t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.repeat.set(2, 1);
+        return t;
+    }
     /* the wave face: deep blue at the foot, clear blue up the face, a torn white band of foam along the crest and lip */
     /* WATER, NOT A PALE LUMP (spell look fix FX-1, 2026-10-26): the face went white from half way up (0.5-0.8 of the
        sheet was #cfeeff-#ffffff), so the Water Pulse wave read as a pale rock sliding down the lane. Blue up to a thin
        foam lip under the crest. */
     function _wvWaveTex() {
+        if (_wvRealOn()) return _wvWaveTexReal();
         var t = _pzTex('wv-wave2', 128, 256, function (g, w, h) {
             var gr = g.createLinearGradient(0, h, 0, 0);
             gr.addColorStop(0, '#0e3466'); gr.addColorStop(0.3, '#1f6fc0'); gr.addColorStop(0.55, '#3a9ce6'); gr.addColorStop(0.7, '#7cc8f8'); gr.addColorStop(0.78, '#e8f8ff');
@@ -67136,13 +67207,104 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     }
 
     /* ── materials (every one starts at opacity 0; the signature fades it in) ── */
-    function _wvWaterMat(tex) { var m = _pzSolid(0xffffff, tex || _wvWaterTex(), { side: THREE.DoubleSide, depthWrite: false }); m.vertexColors = true; return m; }
+    function _wvWaterMat(tex) {
+        if (_wvRealOn()) return _wvGlossMat(tex || _wvWaterTex(), true);
+        var m = _pzSolid(0xffffff, tex || _wvWaterTex(), { side: THREE.DoubleSide, depthWrite: false }); m.vertexColors = true; return m;
+    }
+    /* ── THE REAL WATER (2026-12-01, mondo: "compared to fire, earth, and electricity, water has the least realistic and
+       least impressive looking visuals of the elements ... it can be made to look more realistic and better vfx").
+       Water was drawn flat (MeshBasic: one painted sheet, no light on it) with a cartoon net of white lines, and its
+       drops were added blue stars. Now every body of water the kit builds (the stream, the wave, the ring wave, the
+       whirlpool rim, the geysers, the gathered ball, the crown of a splash) is a LIT, GLOSSY, SEE-THROUGH surface:
+       - the room's own lights land on it (diffuse + a hard specular), a small sky picture is mirrored in it (_wvEnvTex:
+         sky, a sun, the dark sea below) so its curves catch light at the edges like real water;
+       - a moving ripple normal sheet (_wvNormTex, scrolled by the shared clock _wvFlow) breaks the light into running
+         glints;
+       - a painted skin with soft flow streaks and foam (no cartoon net), and half of it lit by itself (emissive from the
+         same sheet) so water still reads at night and on the dark stage;
+       - the drops are beads drawn normally and the spray is a painted spray cloud (three-vfx.js 'water-splash' +
+         'water-mist').
+       Switch: window.EW_NO_REAL_WATER = true (or localStorage ew_realwater = off) = the old flat water (new casts). ── */
+    var _wvRealLs = null;
+    function _wvRealOn() {
+        if (typeof window === 'undefined' || window.EW_NO_REAL_WATER) return false;
+        if (_wvRealLs === null) { _wvRealLs = 'on'; try { if (localStorage.getItem('ew_realwater') === 'off') _wvRealLs = 'off'; } catch (e) {} }
+        return _wvRealLs !== 'off';
+    }
+    /* the sky the water mirrors (equirectangular): a blue sky paling to a hazy horizon, a hot sun, the dark sea below */
+    function _wvEnvTex() {
+        var t = _pzTex('wv-env', 256, 128, function (g, w, h) {
+            var gr = g.createLinearGradient(0, 0, 0, h);
+            gr.addColorStop(0, '#2f63a6'); gr.addColorStop(0.36, '#6fa6dc'); gr.addColorStop(0.49, '#cfe8fa');
+            gr.addColorStop(0.52, '#4a7aa4'); gr.addColorStop(0.7, '#163a62'); gr.addColorStop(1, '#081a30');
+            g.fillStyle = gr; g.fillRect(0, 0, w, h);
+            /* a few soft clouds on the sky */
+            for (var i = 0; i < 9; i++) {
+                var cx = (i * 61) % w, cy = h * (0.18 + 0.2 * ((i * 7) % 5) / 5), rg = g.createRadialGradient(cx, cy, 1, cx, cy, 22);
+                rg.addColorStop(0, 'rgba(255,255,255,0.55)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+                g.fillStyle = rg; g.fillRect(cx - 30, cy - 14, 60, 28);
+            }
+            /* the sun, high on one side: the hard glint on every curve facing it */
+            var sx = w * 0.3, sy = h * 0.2, sg = g.createRadialGradient(sx, sy, 1, sx, sy, 26);
+            sg.addColorStop(0, 'rgba(255,255,250,1)'); sg.addColorStop(0.18, 'rgba(255,252,236,0.95)'); sg.addColorStop(1, 'rgba(255,240,210,0)');
+            g.fillStyle = sg; g.fillRect(sx - 28, sy - 28, 56, 56);
+        });
+        t.mapping = THREE.EquirectangularReflectionMapping;
+        return t;
+    }
+    /* running ripples as a normal sheet: a tiling height field of crossing swells + small chop, turned into normals */
+    function _wvNormTex() {
+        var t = _pzTex('wv-norm', 128, 128, function (g, w, h) {
+            var hgt = new Float32Array(w * h), T = Math.PI * 2;
+            for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) {
+                var u = x / w, v = y / h;
+                hgt[y * w + x] = Math.sin(T * (u * 2 + v * 1)) * 0.5 + Math.sin(T * (u * 3 - v * 2) + 1.3) * 0.35 + Math.sin(T * (u * 5 + v * 4) + 2.1) * 0.18
+                    + Math.sin(T * (u * 9 - v * 7) + 0.4) * 0.09 + Math.sin(T * (u * 13 + v * 11) + 1.7) * 0.05;
+            }
+            var img = g.createImageData(w, h), d = img.data, k = 2.4;
+            for (var yy = 0; yy < h; yy++) for (var xx = 0; xx < w; xx++) {
+                var l = hgt[yy * w + (xx + w - 1) % w], r = hgt[yy * w + (xx + 1) % w], dn = hgt[((yy + 1) % h) * w + xx], up = hgt[((yy + h - 1) % h) * w + xx];
+                var nx = (l - r) * k, ny = (up - dn) * k, nz = 1, L = Math.sqrt(nx * nx + ny * ny + nz * nz), o = (yy * w + xx) * 4;
+                d[o] = Math.round((nx / L * 0.5 + 0.5) * 255); d[o + 1] = Math.round((ny / L * 0.5 + 0.5) * 255); d[o + 2] = Math.round((nz / L * 0.5 + 0.5) * 255); d[o + 3] = 255;
+            }
+            g.putImageData(img, 0, 0);
+        });
+        t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 1);
+        if (THREE.NoColorSpace) t.colorSpace = THREE.NoColorSpace;
+        return t;
+    }
+    /* the same gloss on a mesh that carries its own colours (vertex colours, deep at the foot to foam at the crest: the
+       Tsunami's wall): no sheet; it glows in its deep colour, the rest is light, sky and ripple glints */
+    function _wvGlossTint(glow) {
+        var m = new THREE.MeshStandardMaterial({ color: 0x8aa2c4, vertexColors: true, transparent: true, opacity: 0,
+            depthWrite: false, side: THREE.DoubleSide, roughness: 0.2, metalness: 0.0,
+            envMap: _wvEnvTex(), envMapIntensity: 0.85, normalMap: _wvNormTex(),
+            emissive: glow != null ? glow : 0x1a5f9e, emissiveIntensity: 0.55 });
+        m.normalScale.set(0.7, 0.7);
+        m.userData.wvReal = true;
+        return m;
+    }
+    /* the glossy water surface: lit, mirrored sky, ripple glints, half lit by itself; starts at opacity 0 like every
+       kit material (the signature fades it in). shade = the baked top-light vertex colours of the kit's meshes. */
+    function _wvGlossMat(map, shade) {
+        /* the light budget: most of the colour is the sheet lighting itself (emissive) so a strong room light can't wash it
+           to white from above; the lit part (a dark diffuse) shades it and the gloss (sky + sun) puts the glints on top */
+        var m = new THREE.MeshStandardMaterial({ color: 0x46648c, map: map || null, transparent: true, opacity: 0,
+            depthWrite: false, side: THREE.DoubleSide, roughness: 0.2, metalness: 0.0,
+            envMap: _wvEnvTex(), envMapIntensity: 0.85, normalMap: _wvNormTex(),
+            emissive: 0xffffff, emissiveMap: map || null, emissiveIntensity: 0.62 });
+        m.normalScale.set(0.55, 0.55);
+        if (shade) m.vertexColors = true;
+        m.userData.wvReal = true;
+        return m;
+    }
     function _wvSheetMat(tex, color) { return _pzSolid(color != null ? color : 0xffffff, tex, { side: THREE.DoubleSide, depthWrite: false }); }
     /* the shared skins flow: one clock for every water body on screen */
     function _wvFlow() {
         var now = performance.now();
         var w = _wvWaterTex(); w.offset.x = -(now * 0.0011) % 1; w.offset.y = (now * 0.00023) % 1;
         var v = _wvWaveTex(); v.offset.x = (now * 0.00018) % 1;
+        if (_wvRealOn()) { var n = _wvNormTex(); n.offset.x = -(now * 0.0007) % 1; n.offset.y = (now * 0.00031) % 1; }
     }
     /* a flat ring on the floor (frame-local), returns the mesh */
     function _wvFloorDisc(F, tex, color, y, additive) {
@@ -67166,7 +67328,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     function _wvMist(F, x, y, z, n, o) {
         o = o || {};
         for (var i = 0; i < n; i++) _pzP(F, x + rn(-1, 1) * (o.r || 12), y + rn(0, 8), z + rn(-1, 1) * (o.r || 12), {
-            sprite: 'frost-mist', tint: o.tint != null ? o.tint : _WV.spray, ml: rn(500, 900), size0: rn(o.s0 || 14, (o.s0 || 14) * 1.5), size1: rn(o.s1 || 34, (o.s1 || 34) * 1.4),
+            sprite: _WVM, tint: o.tint != null ? o.tint : _WV.spray, ml: rn(500, 900), size0: rn(o.s0 || 14, (o.s0 || 14) * 1.5), size1: rn(o.s1 || 34, (o.s1 || 34) * 1.4),
             vx: rn(-30, 30), vy: rn(-30, 30), vz: rn(10, 50), drag: 0.6, opacity0: o.op != null ? o.op : 0.5 });
     }
     /* bubbles rising */
@@ -67184,7 +67346,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var F = _nrvFrame(tx, ty), ts = F.ts;
         s = s || 1;
         var cg = new THREE.CylinderGeometry(1.25, 0.8, 1, 26, 1, true); cg.translate(0, 0.5, 0);
-        var cm = _wvSheetMat(_wvCrownTex(), 0xffffff), crown = _pzMesh(cg, cm, F.g); crown.scale.set(0.01, 0.01, 0.01);
+        var cm = _wvRealOn() ? _wvGlossMat(_wvCrownTex(), false) : _wvSheetMat(_wvCrownTex(), 0xffffff), crown = _pzMesh(cg, cm, F.g); crown.scale.set(0.01, 0.01, 0.01);
         var r1 = _wvFloorDisc(F, _wvRippleTex(), _WV.light, 3), r2 = _wvFloorDisc(F, _wvRippleTex(), _WV.light, 3);
         var dark = _wvFloorDisc(F, _sigGlowTex(), _WV.deep, 2);
         _wvDrops(F, 0, ts * 0.12, 0, Math.round((quiet ? 6 : 12) * s), { r: ts * 0.2, v0: 60 * s, v1: 190 * s, vz0: 140 * s, vz1: 320 * s, s0: 5 + 2 * s });
@@ -67239,7 +67401,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
 
     /* ── THE STREAM: a tube of water along a curve (the _nvVine tube in a water skin); grows from A, the tail chases it ── */
     function _wvStream(F, pts, ts, r0, r1, mat) {
-        return _nvVine(F.g, pts, { ts: ts, r0: r0, r1: r1, segs: 40, radial: 8, mat: mat, tip: _WV.foam, lo: 0.7 });
+        /* THE REAL WATER: no glowing white ball on the stream's head (it read as a light, not water); the spray does it */
+        return _nvVine(F.g, pts, { ts: ts, r0: r0, r1: r1, segs: 40, radial: 10, mat: mat, tip: _wvRealOn() ? null : _WV.foam, lo: 0.7 });
     }
 
     /* ── THE WAVE: a curling sheet across a lane. Profile (forward, up) in units of its height: a long back slope, the
@@ -67299,7 +67462,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
                     cz = wave.position.z - Math.sin(wave.rotation.y) * ac + Math.cos(wave.rotation.y) * H * 0.55;
                 _pzP(F, cx, wave.position.y + H * rn(0.75, 1.0), cz, { sprite: 'water-splash', ml: rn(300, 520), size0: rn(5, 9) * (o.h > 0.7 ? 1.4 : 1), size1: 2,
                     vx: rn(-40, 40), vy: rn(-40, 40), vz: rn(60, 160), gravity: 520, drag: 0.4, opacity0: 0.95 });
-                if (++spr % 3 === 0) _pzP(F, cx, wave.position.y + H * 0.2, cz, { sprite: 'frost-mist', tint: _WV.spray, ml: rn(500, 800), size0: 14, size1: 34 * (o.h > 0.7 ? 1.6 : 1), vz: 20, drag: 0.6, opacity0: 0.45 });
+                if (++spr % 3 === 0) _pzP(F, cx, wave.position.y + H * 0.2, cz, { sprite: _WVM, tint: _WV.spray, ml: rn(500, 800), size0: 14, size1: 34 * (o.h > 0.7 ? 1.6 : 1), vz: 20, drag: 0.6, opacity0: 0.45 });
             }
             if (!crashed && el >= ms) {
                 crashed = true;
@@ -67368,12 +67531,18 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var g = new THREE.CylinderGeometry(0.7, 1, 1, 14, 6, true); g.translate(0, 0.5, 0); _nvBake(g, 0.65);
         var m = _wvWaterMat(), col = _pzMesh(g, m, F.g, x, 0, z); col.scale.set(0.01, 0.01, 0.01);
         if (o.tint != null) m.color.setHex(o.tint);
-        var cap = _pzSpr(o.capTint != null ? o.capTint : _WV.foam, R * 3.2, F.g), lastS = 0, base = false;
+        var cap = _pzSpr(o.capTint != null ? o.capTint : _WV.foam, R * 3.2, F.g), lastS = 0, base = false, real = _wvRealOn(), lastM = 0;
         return {
             tick: function (el, h) {
                 var vis = h > 1;
                 col.scale.set(R, Math.max(0.01, h), R); m.opacity = vis ? (o.op != null ? o.op : 0.75) : 0;
-                cap.position.set(x, h, z); cap.material.opacity = vis ? 0.7 : 0;
+                /* THE REAL WATER: the top of a column is spray breaking off it (painted spray puffs), not a glowing white ball */
+                cap.position.set(x, h, z); cap.material.opacity = vis ? (real ? 0.18 : 0.7) : 0;
+                if (real && vis && el - lastM > 80 && _canSpawn()) {
+                    lastM = el;
+                    _pzP(F, x + rn(-0.5, 0.5) * R, h + rn(-0.1, 0.2) * R, z + rn(-0.5, 0.5) * R, { sprite: _WVM, ml: rn(420, 700), size0: R * rn(1.6, 2.4), size1: R * rn(3.6, 5),
+                        vx: rn(-40, 40), vy: rn(-40, 40), vz: rn(20, 70), gravity: 90, drag: 0.6, opacity0: 0.6 });
+                }
                 if (vis && !base) { base = true; _wvDrops(F, x, 4, z, 6, { r: R, v0: 40, v1: 120, vz0: 80, vz1: 200 }); }
                 if (vis && el - lastS > 45 && _canSpawn()) {
                     lastS = el;
@@ -67404,7 +67573,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     EFFECTS['wvSpout_bolt'] = _pzDef('wvSpoutFly', { pzOwn: true });
     EFFECTS['wvJet_impact'] = _pzDef('wvSoak', { layers: [
         { count: 10, sprite: 'water-splash', ml: [380, 700], offsetXY: 8, z: [24, 50], vxRange: 200, vyRange: 200, vzRange: [40, 200], gravity: 600, drag: 0.4, size0: [5, 9], size1: 2 },
-        { count: 3, sprite: 'frost-mist', tint: 0xd8f2ff, ml: [500, 800], offsetXY: 10, z: [20, 40], size0: [14, 20], size1: [34, 46], opacity0: 0.45 },
+        { count: 3, sprite: _WVM, tint: 0xd8f2ff, ml: [500, 800], offsetXY: 10, z: [20, 40], size0: [14, 20], size1: [34, 46], opacity0: 0.45 },
     ] });
     function _wvJetFly(p, id, arc) {
         var fx = p.fromX, fy = p.fromY, tx = p.toX, ty = p.toY; if (tx == null || fx == null) return;
@@ -67416,7 +67585,9 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var B = new THREE.Vector3(ln.ux * ts * 0.12, ts * 0.52, ln.uz * ts * 0.12);
         var L = A.distanceTo(B), M = A.clone().lerp(B, 0.5); M.y += L * arc;
         var pts = [A, A.clone().lerp(M, 0.5).setY(A.y + (M.y - A.y) * 0.8), M, M.clone().lerp(B, 0.5).setY(B.y + (M.y - B.y) * 0.75), B];
-        var mat = _wvWaterMat(), jet = _wvStream(F, pts, ts, ts * 0.06, ts * 0.045, mat), last = 0, P = new THREE.Vector3();
+        /* THE REAL WATER: a fuller jet (a hose's stream, not a thread), a veil of spray off it, a burst of spray where it lands */
+        var real = _wvRealOn(), lastM = 0, landed = false;
+        var mat = _wvWaterMat(), jet = _wvStream(F, pts, ts, ts * (real ? 0.085 : 0.06), ts * (real ? 0.06 : 0.045), mat), last = 0, P = new THREE.Vector3();
         return _sigRunOwned(F.g, ms + 360, function (el) {
             _wvFlow();
             var head = _sigEaseOutCubic(_sigClamp01(el / ms)), tail = _sigEaseInCubic(_sigClamp01((el - ms * 0.55) / (ms * 0.45 + 300)));
@@ -67425,6 +67596,15 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             if (el < ms + 200 && el - last > 40 && _canSpawn()) {
                 last = el; jet.point(rn(tail, head), P);
                 _pzP(F, P.x, P.y, P.z, { sprite: 'water-splash', ml: rn(300, 480), size0: rn(4, 6), size1: 2, vx: rn(-30, 30), vy: rn(-30, 30), vz: rn(-10, 30), gravity: 600, drag: 0.3, opacity0: 0.9 });
+            }
+            if (real && el < ms + 200 && el - lastM > 70 && _canSpawn()) {
+                lastM = el; jet.point(rn(tail, head), P);
+                _pzP(F, P.x, P.y, P.z, { sprite: _WVM, ml: rn(380, 620), size0: ts * 0.06, size1: ts * 0.16, vx: rn(-20, 20), vy: rn(-20, 20), vz: rn(5, 30), gravity: 60, drag: 0.6, opacity0: 0.42 });
+            }
+            if (real && !landed && head >= 0.97) {
+                landed = true;
+                _wvDrops(F, B.x, B.y, B.z, 14, { r: ts * 0.06, v0: 80, v1: 220, vz0: 60, vz1: 220, s0: 5 });
+                _wvMist(F, B.x, B.y - ts * 0.1, B.z, 3, { r: ts * 0.12, s0: 16, s1: 44, op: 0.5 });
             }
         });
     }
@@ -67439,7 +67619,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     EFFECTS['wvMaelstrom_bolt'] = _pzDef('wvMaelRace', { pzOwn: true });
     EFFECTS['wvMaelstrom_impact'] = _pzDef('wvMaelHit', { shake: 'hard', layers: [
         { count: 22, sprite: 'water-splash', ml: [500, 900], offsetXY: 14, z: [20, 70], vxRange: 260, vyRange: 260, vzRange: [120, 340], gravity: 620, drag: 0.4, size0: [6, 11], size1: 2 },
-        { count: 6, anchor: 'floor', sprite: 'frost-mist', tint: 0xd8f2ff, ml: [700, 1100], offsetXY: 22, z: [4, 16], size0: [20, 28], size1: [56, 76], opacity0: 0.5 },
+        { count: 6, anchor: 'floor', sprite: _WVM, tint: 0xd8f2ff, ml: [700, 1100], offsetXY: 22, z: [4, 16], size0: [20, 28], size1: [56, 76], opacity0: 0.5 },
         { count: 8, anchor: 'floor', sprite: 'bubble', ml: [700, 1100], offsetXY: 18, z: [4, 20], vzRange: [60, 140], gravity: -40, size0: [4, 8], size1: [6, 10] },
     ] });
     var _wvMaelAt = {};
@@ -67600,7 +67780,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
        the body like the prongs of a trident, a gold glint on their tips, and fall back onto it ════ */
     EFFECTS['wvPoseidon_impact'] = _pzDef('wvPoseidon', { shake: 'hard', layers: [
         { count: 16, sprite: 'water-splash', ml: [500, 900], offsetXY: 14, z: [20, 60], vxRange: 240, vyRange: 240, vzRange: [120, 320], gravity: 620, drag: 0.4, size0: [6, 10], size1: 2 },
-        { count: 5, anchor: 'floor', sprite: 'frost-mist', tint: 0xd8f2ff, ml: [700, 1100], offsetXY: 22, z: [4, 16], size0: [20, 28], size1: [56, 76], opacity0: 0.5 },
+        { count: 5, anchor: 'floor', sprite: _WVM, tint: 0xd8f2ff, ml: [700, 1100], offsetXY: 22, z: [4, 16], size0: [20, 28], size1: [56, 76], opacity0: 0.5 },
     ] });
     _PZ_SIGS.wvPoseidon = function (p) {
         var tx = p.tx, ty = p.ty; if (tx == null) return;

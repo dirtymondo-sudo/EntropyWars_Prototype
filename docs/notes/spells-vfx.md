@@ -5935,3 +5935,33 @@ earth spells that use them? They dont look good visually compared to the other r
 - Warm: both keys sit in `_WPN_DRIP_FIRST`, and every earth windup calls `_eaSpireWarm()`. Until a file lands the spike is the kit's
   stretched stone (`_eaSpikeGeo`, a dodecahedron), never a cone.
 - Proof: `/mnt/project-files/earth-rock-spires/earth_spikes_before_after.jpg` (playtest_golem_stage.js).
+
+## THE REAL WATER (2026-12-01, three-vfx.js + three-vfx-effects.js)
+mondo: "compared to fire, earth, and electricity, water has the least realistic and least impressive looking visuals of the
+elements. Sure it follows all those riot vfx guidelines, but i still think it can be made to look more realistic and better vfx."
+The audit (57 spells with `element: 'water'`): two shared things made every one of them look fake.
+- **The drops were stars.** `water-splash` (every water spell throws it, 100+ calls) was an ADDED blue blob with a crown of
+  spikes: a spray of them read as sparkles / snow, a glow, not water. Now (three-vfx.js `_wrDrop`) it is a bead of water drawn
+  normally: see-through blue body, darker rim, refracted crescent, a hard sun glint; the streak still pulls it into a falling streak.
+- **The spray was frost.** Water's spray borrowed the ice pass's added `frost-mist`. New sprite `water-mist` (`_wrMist`): a painted
+  spray puff (three blue-to-white lobed bands, soft rim, a sprinkle of fine drops), drawn normally, kept see-through (alpha 0.38)
+  so a stack never hides a body. three-vfx-effects.js `_WVM` names it: `_wvMist`, the water theme's trail, the water layers
+  (tint `0xd8f2ff` / `_WV.spray` / `0x5fb8f0`), Deluge, Jelly Sting, the capstone splashes.
+- **The water was flat paint.** Every body of water THE WATER PASS kit builds (`_wvWaterMat`: the stream, the wave, the ring wave,
+  the whirlpool rim, the geysers, the gathered ball; the splash crown of `_wvMark`) is now `_wvGlossMat`: a lit MeshStandard
+  surface with a mirrored sky (`_wvEnvTex`, equirect canvas: sky, sun, dark sea), a moving ripple normal sheet (`_wvNormTex`,
+  scrolled by `_wvFlow`) for running glints, a skin with soft flow streaks + foam flecks (`_wvWaterTexReal`, no cartoon net) and a
+  wave face whose crest is lacy foam (`_wvWaveTexReal`). LIGHT BUDGET: a white lit sheet washed to white under the battle lights
+  from above (Tidal Slam's ring went white, the Tsunami wall a pale slab), so the diffuse is dark (`0x46648c`) and most of the
+  colour is the sheet lighting itself (emissive 0.62); the gloss puts the glints on top. `_wvGlossTint` = the same for a mesh with
+  its own vertex colours (the Tsunami wall: deep blue up the face, foam only on the crest, its churn glow at 0.16).
+- **Signatures:** Water Jet / Spout: a fuller jet (r 0.085), no glowing white ball on its head, a veil of spray off it, a burst of
+  drops + spray where it lands. Geysers (Maelstrom, Depth Charge, Poseidon's Wrath, Call of the Deep): the top is spray breaking off
+  the column, not a white glow ball. Tsunami: the wall + swell are glossy water.
+- Rules kept: nothing new over the body (the mist is see-through; crown, columns, spikes where they were), team colours untouched
+  (they are the hit marks, not the water), no bloom, online = the same fire() calls (RULE #2), no spell removed.
+- SWITCH: `window.EW_NO_REAL_WATER = true` (or localStorage `ew_realwater` = `off`) = the old water (materials live on new
+  casts; the drop / spray sheets and `_WVM` at load).
+- Proof: `/mnt/project-files/water-realism/` (same spell audit board through the HUD, camera closer in, before = main `adbae7d`).
+  Harness: `docs/plans/vfx-cleanup/tools/harness/` with `--opts '{"<id>":{"pre":"state.userZoomScale=2.6"}}' --dense` (the zoom
+  pre brings the camera in; the batch default 0.46 is too far to judge a look). Builder stage: `playtest_water_stage.js`.
