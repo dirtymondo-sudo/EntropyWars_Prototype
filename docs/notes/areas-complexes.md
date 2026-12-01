@@ -16481,3 +16481,25 @@ Plan picture: `/mnt/project-files/dumb-psychic-classroom/plan.png` (+ `where.png
   and the room's ground under it reads as the wall's top (7 m): it needs `floor: true` (+ `noSeat`) or it hangs over the ceiling. Chalk text
   in front of it at v 3.16.
 - Real lights: none added (the base's ten are taken). Fights fit: the desks are decor.
+
+## THE CONSPIRACY THEORIST'S GARAGE (2026-12-01, Disaster City, Southside Homes P01-03-B2)
+mondo 12-01: "I like the conspiracy theorist having a garage" (the place-ideas doc), then on the plan pictures (`/mnt/project-files/ct-garage/`): "it'd be
+nice if there was a podcast set up too in his living room. and yes replace the homosapien. no plans for a shop yet."
+- **The house:** the second of the two House-pack houses at Southside Homes (P01-03-B2, room x -273.4, z 327.25, face 270). It is the catalogue key
+  `city_house_garage`: the same model with its black roll-up door ROLLED UP (`bake-house-garage.py`: the door's 24 front vertices squeezed into a roll
+  under the lintel, y 2.75-3.07; the wall had the opening already). B1 (the Gangster's) keeps `city_house`.
+- **The rows:** data.js `HQ_WALK_IN_PROPS.city_house_garage` = city_house's room + a front gap under the door (`u -4.445, w 3.3, h 2.2`) + the partition's
+  walls (across the garage's back at model z -0.9, down its house side at x -1.5, a doorway z -0.05..1.15 with a leaf) + the furnish. The partition's
+  FACES, the red string, the pinned papers, THE PROOF shelf, the tape label and the foil are R.js's arch row `dc:P01-03-B2-garage` (the
+  walk-in rows cannot draw an inside wall): `ctGarage()` in `docs/disaster-city/districts/R.js`, same frame as the house (model metres). After a change:
+  `node bake-disaster-city.js`.
+- **The garage (5 x 7 m):** back wall = the red string wall (two pin boards, two maps, ten papers, fourteen pins, twenty strings), THE PROOF shelf in its
+  middle (lit strip over it: the cereal box FRUIT LOOPS, the sign LOONEY TOONS, a framed photo: each as it WAS, mondo's default since he did not pick);
+  left wall = two tape shelves under "FOR ME. DON’T TRUST ME.", the foil-lined cot, the newspapers by the door; right wall = his desk (the steel table,
+  a tube TV with his tape in, the VCR, the field radio, a folding chair), the filing cabinet, the washer that stood here before; the evidence board
+  on wheels in the back corner, the tool board (antenna wire and foil) by the door into the house, a bare bulb and the strip light overhead; the dish on
+  the lawn. Ways in: under the door from the drive, or the door off the hall.
+- **The podcast set:** the dining table is his studio: the gaming chair and the guest's chair, two desk mics, a monitor and keyboard, two speakers, a
+  cassette player, the ring light with the phone on it.
+- **He lives here:** HQ_CITY_RESIDENTS `conspiracy theorist` home `P01-03-B2` (`Southside Homes`; was the Tenement), the spawn row's `homes` too. The
+  Homosapien was taken out of the city's residents 11-17 (claims.md), so nobody moved out.
