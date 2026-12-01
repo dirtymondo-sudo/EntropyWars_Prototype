@@ -68,7 +68,7 @@ plot(3, 1, 'S', 0, 5.25, 'Level −6', 'rock cut square and a blast door in it: 
 
 /* ── R: RESEARCH (level 2). The White Rooms are one 16 x 12 block on the two north plots (squares 14..29 by 12..23). ── */
 plot(1, 1, 'R', 2, 7, 'The White Rooms, West', 'the Cell Row, the Quiet Room, Intake; the observation floor over the halls', 'Area 51: THE WHITE ROOMS (site_prebuilt_area51_ward), moved in on mondo\'s word 11-16', []);
-plot(2, 1, 'R', 2, 7, 'The White Rooms, East', 'Records, Treatment, the Nurses\' Station, Showers, the Doctor, the Dayroom', 'Area 51: THE WHITE ROOMS', []);
+plot(2, 1, 'R', 2, 7, 'The White Rooms, East', 'Records, Treatment, the Nurses\' Station, Showers, the Doctor, the Dayroom; CLASSROOM 7 beside them (the psychic students\' staged classroom, its observation booth behind the mirror)', 'Area 51: THE WHITE ROOMS', []);
 set(14, 12, 30, 24, 'f');
 plot(1, 2, 'R', 2, 7, 'The Ward', 'Dream Research, the Dream Wing (a floor at 5.25 m): the sleep lab, Traces, the Doctor, THE TANKS sunk a level; the dream screen you can walk into', 'Dream Research: THE WARD · the dream screen (links.dumb_astral)', []);
 plot(2, 2, 'R', 2, 8.75, 'The Range', 'Dream Research, the Dream Wing: the psychic training hall with THE OBJECT, its gallery a level up; the two card rooms, Prep, the Store', 'Dream Research: THE RANGE · THE BOOTH', []);
@@ -80,7 +80,9 @@ plot(2, 4, 'R', 0, 8.75, 'Disposal', 'Clone Research: the furnace, the chute, BA
 [[21, 24, 21, 25], [19, 26, 24, 27], [13, 26, 18, 33], [19, 28, 20, 33], [22, 28, 23, 28], [21, 29, 24, 32], [25, 26, 32, 33], [33, 26, 34, 33], [35, 29, 35, 31],
  [17, 34, 24, 35], [25, 34, 28, 35], [29, 34, 31, 35],
  [20, 36, 22, 40], [16, 36, 19, 40], [13, 36, 15, 40], [16, 41, 23, 43], [16, 44, 18, 47], [19, 44, 23, 47], [13, 44, 15, 47],
- [13, 48, 15, 49], [13, 50, 22, 58], [23, 55, 24, 56], [25, 49, 34, 58], [35, 51, 36, 51]].forEach(q => set(q[0], q[1], q[2] + 1, q[3] + 1, 'f'));
+ [13, 48, 15, 49], [13, 50, 22, 58], [23, 55, 24, 56], [25, 49, 34, 58], [35, 51, 36, 51],
+ /* CLASSROOM 7 (2026-12-01, mondo's OK: the psychic students' classroom, R.js classroom()): the block beside the White Rooms + its way down to the back lobby */
+ [30, 12, 35, 23], [35, 24, 35, 28]].forEach(q => set(q[0], q[1], q[2] + 1, q[3] + 1, 'f'));
 
 /* ── C: COMMAND (level 2). ── */
 plot(5, 3, 'C', 2, 5.25, 'The Vault Gantry', 'the head of the stair from the hub: a cross of bridges over THE VAULT, a shaft 7 m down (world polish thread 8); the round vault door north, the hotel door south; the private stair behind the wall', 'Sub-Level 7: THE VAULT GANTRY (room E) · room F · War Room / Bunker: THE PRIVATE STAIR', [[1, 2, 9, 10, 'f'], [0, 5, 1, 8, 'o'], [5, 0, 8, 2, 'o'], [5, 10, 8, 12, 'o'], [10, 0, 11, 12, 'o'], [9, 5, 10, 8, 'f']]);
