@@ -94,6 +94,17 @@ const ThreeVFX = (function () {
     var PX_FX_FLOOR = 0.35;     // Impact FX at 0 still keeps this share (the slider dims, it never empties a hit)
     var _thinAcc = 0;           // the density accumulator: a spawn passes each time it crosses 1
 
+    /* THE REAL WATER (2026-12-01, mondo: "compared to fire, earth, and electricity, water has the least realistic and
+       least impressive looking visuals"): a water drop is a bead of water drawn normally (a dark-to-light body, a
+       refracted rim, a sun glint), not an added blue star that glows like a spark; the spray is a painted cloud of
+       spray ('water-mist'), not the frost pass's mist. Switch: window.EW_NO_REAL_WATER = true (or localStorage
+       ew_realwater = off) = the old drops (read when the sheets are painted and on each spawn). */
+    var _wrLs = null;
+    function _wrOn() {
+        if (typeof window === 'undefined' || window.EW_NO_REAL_WATER) return false;
+        if (_wrLs === null) { _wrLs = 'on'; try { if (localStorage.getItem('ew_realwater') === 'off') _wrLs = 'off'; } catch (e) {} }
+        return _wrLs !== 'off';
+    }
     function _craftOff() {
         return typeof window !== 'undefined' && !!window.EW_DISABLE_CRAFT;
     }
@@ -141,7 +152,7 @@ const ThreeVFX = (function () {
         heavy:    { sz: 1.05, op: 1.00, sat: 1.00, val: 1.00, linger: 1300 },
         ultimate: { sz: 1.35, op: 1.00, sat: 1.12, val: 1.00, linger: 1800 },
     };
-    var _RV_SEC_BIG = { 'smoke': 1, 'smoke-soft': 1, 'dust-puff': 1, 'poison-mist': 1, 'void-mist': 1, 'frost-mist': 1, 'shadow-wisp': 1 };
+    var _RV_SEC_BIG = { 'smoke': 1, 'smoke-soft': 1, 'dust-puff': 1, 'poison-mist': 1, 'void-mist': 1, 'frost-mist': 1, 'shadow-wisp': 1, 'water-mist': 1 };
     var _RV_SEC_SMALL = { 'ember': 1, 'sparkle': 1, 'divine-sparkle': 1 };
     var _RV_SEC_OP = 0.35, _RV_SEC_OP_SMALL = 0.6;
     var _RV_FLASH = { 'flash': 1, 'muzzle-flash': 1, 'holy-light': 1, 'flame-hot': 1 };
@@ -365,6 +376,7 @@ const ThreeVFX = (function () {
         'frost-crystal':     { r: 0.78, g: 0.94, b: 1.00, blend: 'add' },
         'frost-mist':        { r: 0.59, g: 0.78, b: 0.94, blend: 'add' },
         'water-splash':      { r: 0.31, g: 0.63, b: 0.86, blend: 'add' },
+        'water-mist':        { r: 1.00, g: 1.00, b: 1.00, blend: 'nrm' },   // THE REAL WATER (2026-12-01): spray, painted, drawn normally
 
         'heat-ray':          { r: 1.00, g: 0.47, b: 0.16, blend: 'add' },
         'laser-pink':        { r: 1.00, g: 0.47, b: 0.86, blend: 'add' },
@@ -489,7 +501,7 @@ const ThreeVFX = (function () {
         'smoke': 1, 'smoke-soft': 1, 'dust-puff': 1, 'debris': 1, 'rock-debris': 1,
         'mud-chunk': 1, 'explosion-orange': 1, 'void-mist': 1, 'poison-mist': 1,
         'shadow-wisp': 1, 'blood-splat': 1, 'leaf': 1, 'petal': 1, 'snowflake': 1,
-        'ice-shard': 1, 'frost-crystal': 1,
+        'ice-shard': 1, 'frost-crystal': 1, 'water-mist': 1,
     };
 
     var _WAVE_FRAMES = ['wave-1', 'wave-2', 'wave-3', 'wave-4', 'wave-5', 'wave-6'];
@@ -927,6 +939,35 @@ const ThreeVFX = (function () {
     /* o: seed, lobes, amp, r0 (outer radius / S), dr (radius step per band), dx / dy (band offset per band / S),
        bands (opaque colours, outer first), alpha (one flat alpha for the whole puff), under (0..1 soft underside),
        rim (0..1 soft outer rim instead of a crisp one) */
+    /* THE REAL WATER: one bead of water seen against the light. Its body is see-through blue, darker at the rim where
+       the light bends away, a bright refracted crescent on the side away from the sun, a hard white sun glint. Drawn
+       round; the streak (_RV_STREAK) pulls it into a falling streak of water as it flies. */
+    function _wrDrop(ctx, S) {
+        /* the bead is small in its square (a big spawn size stays a drop, not a pale disc) and clear in the middle: water is
+           seen by its rim and its glints, not by a body of colour */
+        var c = S / 2, r = S * 0.2;
+        var g = ctx.createRadialGradient(c - r * 0.2, c - r * 0.25, r * 0.05, c, c, r);
+        g.addColorStop(0, 'rgba(170,220,250,0.28)'); g.addColorStop(0.6, 'rgba(70,150,220,0.5)');
+        g.addColorStop(0.86, 'rgba(30,96,176,0.9)'); g.addColorStop(0.97, 'rgba(20,70,150,0.85)'); g.addColorStop(1, 'rgba(20,70,150,0)');
+        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(c, c, r, 0, 6.2832); ctx.fill();
+        /* the refracted light pooled in the lower rim */
+        ctx.strokeStyle = 'rgba(190,236,255,0.9)'; ctx.lineWidth = S * 0.025; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(c, c, r * 0.76, 0.45, 2.65); ctx.stroke();
+        /* the sun glint */
+        _blob(ctx, c - r * 0.36, c - r * 0.4, r * 0.32, [[0, 'rgba(255,255,255,1)'], [0.4, 'rgba(255,255,255,0.9)'], [1, 'rgba(255,255,255,0)']]);
+    }
+    /* THE REAL WATER: spray. Three lobed bands (blue-grey shade under, white on top) like the painted smoke, a soft rim,
+       and a sprinkle of fine drops round its edge so it reads as water thrown into the air, not fog */
+    function _wrMist(ctx, S) {
+        _rvPuff(ctx, S, { seed: 0x3A7E, lobes: 7, amp: 0.3, r0: 0.3, dr: 0.07, dx: -0.02, dy: -0.04, alpha: 0.38, rim: 0.55, under: 0.35,
+            bands: ['rgb(120,170,214)', 'rgb(178,214,240)', 'rgb(228,244,255)'] });
+        var rnd = _sRand(0x3A7F), c = S / 2;
+        for (var i = 0; i < 26; i++) {
+            var a = rnd() * 6.2832, d = S * (0.2 + rnd() * 0.24), rr = S * (0.008 + rnd() * 0.014);
+            ctx.fillStyle = i % 3 ? 'rgba(236,248,255,0.9)' : 'rgba(120,186,236,0.9)';
+            ctx.beginPath(); ctx.arc(c + Math.cos(a) * d, c + Math.sin(a) * d, rr, 0, 6.2832); ctx.fill();
+        }
+    }
     function _rvPuff(ctx, S, o) {
         var c = S / 2, rnd = _sRand(o.seed), ph = rnd() * 3, n = o.lobes || 5;
         for (var b = 0; b < o.bands.length; b++) {
@@ -1468,6 +1509,7 @@ const ThreeVFX = (function () {
 
         /* ── liquids / nature / misc ────────────────────────────────── */
         'water-splash': { sz: 144, draw: function (ctx, S) {
+            if (_wrOn()) { _wrDrop(ctx, S); return; }
             var c = S / 2, rnd = _sRand(0xA04A);
             _blob(ctx, c, c, S * 0.3, [[0, 'rgba(200,235,255,0.9)'], [0.55, 'rgba(90,170,230,0.55)'], [1, 'rgba(30,90,170,0)']]);
             /* crown of droplet spikes */
@@ -1480,6 +1522,8 @@ const ThreeVFX = (function () {
             }
             _blob(ctx, c, c, S * 0.1, [[0, 'rgba(255,255,255,1)'], [1, 'rgba(160,215,255,0)']]);
         }},
+        /* THE REAL WATER: spray thrown off water — a soft white-blue cloud of fine drops, drawn normally */
+        'water-mist': { sz: 160, draw: function (ctx, S) { _wrMist(ctx, S); }},
         'poison-bubble': { sz: 112, draw: function (ctx, S) {
             var c = S / 2;
             _blob(ctx, c, c, S * 0.4, [[0, 'rgba(140,230,80,0.35)'], [0.75, 'rgba(90,180,50,0.5)'], [1, 'rgba(50,120,30,0)']]);
@@ -3198,6 +3242,8 @@ const ThreeVFX = (function () {
         /* the painted explosion is a body, not a glow: drawn normally its dark-red rim and bands read, and stacked
            blasts no longer add up to flat white (guide p.13-17); its glow is the flash beside it */
         if (rvB && sprite === 'explosion-orange') p._blend = 'nrm';
+        /* THE REAL WATER: a drop of water is a bead, drawn normally (added, a spray of drops read as a glow of blue stars) */
+        if (sprite === 'water-splash' && _wrOn()) p._blend = 'nrm';
         p._spriteRot = opts.spriteRot != null ? opts.spriteRot
                      : (rvLit ? _rn(-30, 30) : (_AUTO_TUMBLE[sprite] ? _rn(0, 360) : 0));
         p._spriteSpin = opts.spriteSpin != null ? _rangePick(opts.spriteSpin)
