@@ -625,7 +625,7 @@ function build(ctx) {
        B2 is his house, the model with its roll-up door rolled up (`city_house_garage`). data.js HQ_WALK_IN_PROPS.city_house_garage walls the
        garage off and furnishes it; this row draws what the walk-in rows cannot: the partition's faces, the red string between the boards, the
        papers pinned up, THE PROOF shelf and its three things as they WERE (the before of each Mandela Effect), the label on his tapes, the foil
-       behind the cot, the TV's glow. In the house's own frame (model metres: x its right, +z out its front). */
+       behind the cot. In the house's own frame (model metres: x its right, +z out its front). */
     const ctGarage = fr => {
         const a = arch(fr, 'P01-03-B2-garage'), WL = 0xe6e0d4, RED = 0xc01c1c, ZW = -0.825;
         a.box(-4.025, 0, -0.9, 5.05, 3.0, 0.12, K.plaster, WL);                                                         // the partition: across the back of the garage
@@ -651,11 +651,9 @@ function build(ctx) {
         a.quad(-4.0, 1.5, ZW + 0.01, 0.72, 0.2, 0, 'txt:THE PROOF|#f4ecd8|#7a1c1c|3.6', 0xffffff, { uv: 'fit', det: false });
         a.quad(-4.0, 1.75, -0.6, 0.9, 0.04, 0, null, 0xfff0c0, { glow: 0.8, det: false });                              // the strip light over it
         /* the tapes: the label down the shelves on the side wall, faced into the garage */
-        a.quad(-6.53, 1.95, 1.72, 2.7, 0.34, 270, 'txt:FOR ME. DON’T TRUST ME.|#1a1a1a|#f0ead0|7.94', 0xffffff, { uv: 'fit', det: false });
+        a.quad(-6.18, 2.25, 1.72, 2.7, 0.34, 270, 'txt:FOR ME. DON’T TRUST ME.|#1a1a1a|#f0ead0|7.94', 0xffffff, { uv: 'fit', det: false });
         /* the foil behind the cot, two sheets, and the hat on its pillow */
-        a.quad(-6.53, 0.25, 4.35, 2.1, 1.5, 270, null, 0xc8ccd2, { shine: 2, det: false }); a.quad(-6.52, 0.6, 3.9, 0.9, 0.8, 270, null, 0xdadde2, { shine: 2, det: false });
-        /* his tape on the TV (the screen's glow) */
-        a.quad(-2.08, 0.88, 4.05, 0.36, 0.27, 90, null, 0x9cc4ff, { glow: 0.7, det: false });
+        a.quad(-6.2, 0.25, 4.35, 2.1, 1.5, 270, null, 0xa4a9b0, { shine: 2, det: false }); a.quad(-6.19, 0.55, 3.8, 0.9, 0.8, 270, null, 0xc8ccd2, { shine: 2, det: false }); a.quad(-6.19, 0.9, 4.9, 0.7, 0.6, 270, null, 0xb8bcc4, { shine: 2, det: false });
         out.push({ k: 'arch', id: 'dc:P01-03-B2-garage', x: fr.x, z: fr.z, y: 0, rot: fr.rot, parts: a.P }); made.arch++;
         propAt(fr, 'antenna_dish', 4.6, 9.3, fr.face);                                                                  // the dish on the lawn
     };
