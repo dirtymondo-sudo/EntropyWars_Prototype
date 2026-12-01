@@ -507,6 +507,7 @@ ${pr(tProps)}
             npcSpots: [{ x: 0, z: 8.75, y: ${FY}, face: 0, race: 'janus', gender: 'male', label: 'JANUS · BOSS', stay: true, boss: true }],
             onlineSpots: [], lines: [],
             spawn: { x: 0, z: -41, face: 180 },
+            battle: { on: true, pvp: true, label: 'The Threshold', S: 12, sq: 3.5, x: 0, z: 0 },   // THE PVP BOARD (mondo 12-01: "make it a PvP map too"): the 12 x 12 floor itself, the arenas' own house
         },`;
 
 const block = `        /* <H-WING> — WRITTEN BY docs/plans/door-hq-2/hwing.js (edit the tool, run --write). DOOR HQ 2.0 wave 4 (2026-11-26), plans/5_h_wing.png:

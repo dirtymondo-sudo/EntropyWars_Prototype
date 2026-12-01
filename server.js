@@ -1111,6 +1111,7 @@ let MAP_POOL = [
     { modeId: 'prebuilt_saturn_delta', w: 12, h: 12, team: 4 },
     { modeId: 'prebuilt_strip_delta', w: 12, h: 12, team: 4 },
     { modeId: 'prebuilt_downtown_delta', w: 12, h: 12, team: 4 },
+    { modeId: 'custom_hwing_threshold', w: 12, h: 12, team: 4 },   // the Threshold, Janus's room (2026-12-01)
 ];
 (function derivePvpPoolFromDataJs() {
     if (!_dataJs) return;
