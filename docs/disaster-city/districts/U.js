@@ -519,7 +519,7 @@ module.exports.build = function (api) {
             ctable: (x, z) => { prop('tulip_table', x, z, 0); [[0, 1], [0, -1], [1, 0], [-1, 0]].forEach(([a, b], i) => prop('tulip_chair', x + a * 0.95, z + b * 0.95, [0, 180, 270, 90][i])); fill(x, z, 0.9); },
             booth: (x, z) => { box(x, 0, z + 0.4, 1.1, 0.74, 2.0, WOODD); [-1, 1].forEach(a => { box(x + a * 1.15, 0, z + 0.4, 0.75, 0.45, 2.0, CUSH); box(x + a * 1.5, 0, z + 0.4, 0.14, 1.2, 2.0, CUSH); }); prop('coffee_mug', x + 0.2, z + 0.1, 0, 0.74); fill(x, z, 1.2); },
             racks: (x, z) => { [-1.1, 0, 1.1].forEach(a => prop('server_rack', x + a, z - 0.9, BF)); fill(x, z, 2.1); },
-            mstack: (x, z) => { prop('monitor_stack', x - 0.6, z - 0.9, BF); prop('retro_console', x + 0.7, z - 0.4, BF); fill(x, z, 2.0); },
+            mstack: (x, z) => { prop('psx_table_large_3', x - 0.6, z - 1.1, 0); prop('home_pc_monitor_01', x - 0.9, z - 1.2, BF, 0.91); prop('home_pc_monitor_02', x - 0.3, z - 1.2, BF, 0.91); prop('home_pc_keyboard_01', x - 0.6, z - 0.85, BF, 0.91); prop('retro_console', x + 0.7, z - 0.4, BF); fill(x, z, 2.0); },
             tank: (x, z) => { prop('iso_tank', x, z, 0); box(x, 0, z, 2.6, 0.12, 2.6, DARK); fill(x, z, 1.4); },
             stable: (x, z) => { prop('steel_table', x - 0.8, z, 0); prop('steel_table', x + 0.8, z, 0); fill(x, z, 0.9); },
             bench: (x, z) => { box(x, 0, z, 3.4, 0.9, 1.4, STEEL); box(x, 0.9, z, 3.5, 0.06, 1.5, DARK, { under: true }); prop('psx_pc_monitor_mp_1', x - 0.8, z, 0, 0.96); prop('item_potion_flask', x + 0.7, z + 0.3, 0, 0.96); fill(x, z, 1.0); },
@@ -527,7 +527,7 @@ module.exports.build = function (api) {
             cabinets: (x, z) => { [-0.9, 0.9].forEach(a => prop('round_cabinet', x + a, z - 0.8, BF)); prop('metal_shelving', x, z + 0.5, BF); fill(x, z, 1.8); },
             desk: (x, z) => { prop('tanker_desk', x, z, 0); prop('computer_chair_grey', x, z - 0.9, 180); prop('psx_pc_monitor_mp_1', x + 0.3, z, 0, 0.76); prop('home_plastic_black_small_phone', x - 0.5, z + 0.05, 180, 0.76); fill(x, z, 1.0); },
             crates: (x, z) => { prop('cardboard_boxes', x - 0.7, z - 0.5, 15); prop('cardboard_boxes', x + 0.7, z + 0.5, 290); prop('cardboard_box', x + 0.8, z - 0.8, 40); fill(x, z, 1.0); },
-            console: (x, z) => { [-0.9, 0.9].forEach(a => prop('retro_console', x + a, z - 0.6, BF)); prop('monitor_stack', x, z - 1.3, BF); fill(x, z, 1.6); },
+            console: (x, z) => { [-0.9, 0.9].forEach(a => prop('retro_console', x + a, z - 0.6, BF)); prop('psx_table_large_3', x, z - 1.3, 0); [-0.5, 0.15].forEach(a => { prop('home_tv_09', x + a, z - 1.35, BF, 0.91); prop('home_tv_09', x + a, z - 1.35, BF, 1.34); }); prop('home_pc_monitor_03', x + 0.65, z - 1.35, BF, 0.91); fill(x, z, 1.6); },
             recep: (x, z) => { box(x, 0, z, 3.5, 1.05, 0.9, STEEL); box(x, 1.05, z, 3.5, 0.06, 1.05, DARK, { under: true }); prop('office_chair', x, z - 1.0, 180); prop('psx_pc_monitor_mp_1', x - 0.6, z, 180, 1.11); fill(x, z, 1.2); },
             wait: (x, z) => { [-1.1, -0.35, 0.4, 1.15].forEach(a => prop('molded_chair', x + a, z + 0.9, 0)); prop('potted_plant', x - 1.2, z - 1.0, 0); fill(x, z, 0.9); },
             egg: (x, z) => { prop('egg_chair', x, z, 45); prop('rug_round', x + 0.3, z + 0.3, 0); fill(x, z, 1.3); },
@@ -541,7 +541,7 @@ module.exports.build = function (api) {
             case: (x, z) => { [-0.85, 0.85].forEach(a => prop('psx_display_cabinet_mp_1', x + a, z - 0.5, BF)); fill(x, z, 2.1); },
             fish: (x, z) => { box(x, 0, z, 2.8, 0.7, 1.4, ['calm_marble', 0xffffff]); prop('psx_fish_skeleton_mp_1', x, z, 0, 0.7); fill(x, z, 1.4); },
             trophy: (x, z) => { prop('trophy_case', x, z - 0.3, BF); prop('home_old_wooden_light_grandfather_clock', x + 1.4, z - 0.3, BF); fill(x, z, 2.1); },
-            ticket: (x, z) => { box(x, 0, z, 3.2, 1.05, 0.9, WOODD); prop('cash_register', x - 0.5, z, 0, 1.05); board(x, 1.9, z - 0.2, 2.4, 0.5, 0, 'TICKETS', '#ffffff', '#3a5cc0'); fill(x, z, 1.2); },
+            ticket: (x, z) => { prop('psx_table_large_3', x, z, 0); prop('cash_register', x - 0.4, z, 0, 0.91); board(x, 1.9, z - 0.2, 2.4, 0.5, 0, 'TICKETS', '#ffffff', '#3a5cc0'); fill(x, z, 1.2); },
             mbench: (x, z) => { prop('metro_bench', x, z, 0); fill(x, z, 0.9); },
             /* THE REAL INSIDES (12-01): the lecture hall, the observatory, the bookshop, the chemistry classroom */
             dais: (x, z) => { box(x, 0, z, cw, 0.3, cd, ['calm_planks', 0x6a4428]); fill(x, z, 0.3); },
@@ -564,33 +564,39 @@ module.exports.build = function (api) {
             charts: (x, z) => { prop('star_chart', x, z - cd / 2 + 0.45, 180, 1.3); prop('psx_display_cabinet_mp_1', x, z - 0.6, 180); fill(x, z, 2.1); },
             charts2: (x, z) => { prop('star_chart', x + cw / 2 - 0.45, z, 270, 1.3); prop('psx_display_cabinet_mp_1', x + 0.6, z, 270); fill(x, z, 2.1); },
             logdesk: (x, z) => { prop('tanker_desk', x, z - 0.3, 180); prop('office_chair', x, z + 0.6, 0); prop('banker_lamp', x - 0.5, z - 0.4, 180, 0.76); fill(x, z, 1.0); },
-            gift: (x, z) => { box(x, 0, z, 3.2, 1.05, 0.9, ['calm_planks', 0xb89878]); prop('cash_register', x - 0.5, z, 0, 1.05); prop('globe_lamp', x + 0.9, z, 0, 1.05); board(x, 1.9, z - 0.2, 2.4, 0.5, 0, 'GIFT SHOP', '#ffffff', '#24584a'); fill(x, z, 1.2); },
+            gift: (x, z) => { prop('psx_table_large_3', x, z, 0); prop('cash_register', x - 0.4, z, 0, 0.91); prop('home_table_clock_01', x + 0.5, z, 0, 0.91); board(x, 1.9, z - 0.2, 2.4, 0.5, 0, 'GIFT SHOP', '#ffffff', '#24584a'); fill(x, z, 1.2); },
             plant: (x, z) => { prop('potted_plant', x, z, 0); },
             nook: (x, z) => { prop('psx_armchair_1', x - 0.6, z - 0.4, 200); prop('psx_coffee_table_1', x + 0.5, z + 0.5, 0); prop('banker_lamp', x + 0.5, z + 0.5, 0, 0.45); fill(x, z, 1.0); },
             btill: (x, z) => { box(x, 0, z, 3.2, 1.0, 0.9, ['calm_planks', 0x5a3820]); prop('cash_register', x + 0.6, z, 0, 1.0); prop('psx_book_mp_3', x - 0.6, z, 20, 1.0); prop('psx_book_mp_7', x - 0.5, z + 0.1, 70, 1.05); fill(x, z, 1.2); },
             bdisplay: (x, z) => { box(x, 0, z, 2.8, 0.7, 2.0, ['calm_planks', 0x7a5030]); [[-0.9, -0.4], [-0.3, 0.3], [0.4, -0.3], [1.0, 0.4]].forEach(([a, b], i) => prop('psx_book_mp_' + (2 + i * 2), x + a, z + b, i * 37, 0.7)); fill(x, z, 0.9); },
             /* PR 3 (12-02): the bike shop */
-            wbench: (x, z) => { box(x, 0, z - 0.75, 3.3, 0.92, 1.0, ['calm_planks', 0x8a6238]); box(x, 0.92, z - 0.75, 3.4, 0.06, 1.1, ['calm_planks', 0x5a3c20], { under: true });
-                prop('home_board_tools', x, z - cd / 2 + 0.5, 180, 1.35); prop('home_tool_box_01', x - 0.9, z - 0.8, 10, 0.98); prop('home_rusty_metal_dark_bench_desk_lamp', x + 1.1, z - 0.95, 200, 0.98); fill(x, z, 1.0); },
+            wbench: (x, z) => { prop('psx_table_large_2', x, z - 0.9, 0);   // pack tables, never code boxes (mondo 12-02)
+                prop('home_board_tools', x, z - cd / 2 + 0.5, 180, 1.35); prop('home_tool_box_01', x - 0.5, z - 0.9, 10, 0.96); prop('home_rusty_metal_dark_bench_desk_lamp', x + 0.55, z - 1.05, 200, 0.96); fill(x, z, 1.0); },
             wbench2: (x, z) => { FILL.wbench(x, z); prop('tool_chest', x + 1.2, z + 0.75, 180); },
             bstand: (x, z) => { prop('nh_bike_stand', x, z, 0); prop('home_tool_box_02', x + 1.1, z + 1.0, 30); fill(x, z, 1.9); },
             tires: (x, z) => { prop('tire_stack', x - 0.8, z - 0.7, 0); prop('tire_stack', x + 0.7, z - 0.8, 40); prop('nh_bicycle', x + 0.2, z + 0.7, 0); fill(x, z, 1.2); },
             bikes: (x, z) => { [-1.0, 0, 1.0].forEach((a, i) => prop('nh_bicycle', x - 0.6 + (i % 2) * 0.25, z + a, 90)); fill(x, z, 1.2); },   // a row of bikes for sale, side on to the walk
             wcool: (x, z) => { prop('water_cooler', x + 1.1, z - 0.9, 270); prop('notice_board', x + cw / 2 - 0.45, z + 0.5, 270, 1.3); fill(x, z, 1.3); },
-            btill2: (x, z) => { box(x, 0, z, 3.0, 1.0, 0.9, ['calm_planks', 0x5a3820]); prop('cash_register', x + 0.6, z, 180, 1.0); prop('key_rack', x - 0.6, z, 180, 1.0); fill(x, z, 1.0); },
+            btill2: (x, z) => { prop('psx_table_large_3', x, z, 0); prop('cash_register', x + 0.4, z, 180, 0.91); prop('key_rack', x - 0.4, z, 180, 0.91); fill(x, z, 1.0); },
             wrack: (x, z) => { prop('nh_bicycle', x + 0.4, z, 270); prop('brochure_rack', x - 0.9, z + 0.6, 180); fill(x, z, 1.2); },
             /* the print shop */
             press: (x, z) => { prop('nh_printing_press', x, z - 0.2, 180); prop('newspaper_bundles', x + 1.2, z + 0.9, 20); fill(x, z, 1.7); },
-            reams: (x, z) => { box(x, 0, z - 0.5, 3.0, 0.9, 1.4, ['calm_planks', 0x8a6238]); prop('papers_a', x - 0.7, z - 0.5, 10, 0.9); prop('papers_b', x + 0.6, z - 0.6, 350, 0.9);
+            reams: (x, z) => { prop('psx_table_large_2', x, z - 0.6, 0); prop('papers_a', x - 0.45, z - 0.6, 10, 0.96); prop('papers_b', x + 0.4, z - 0.65, 350, 0.96);
                 prop('newspaper_bundles', x - 0.9, z + 0.9, 0); prop('newspaper_bundles', x + 0.9, z + 0.8, 70); fill(x, z, 1.0); },
             pshelf: (x, z) => { prop('psx_shelf_mp_3', x, z - 0.9, 180); prop('paper_shredder', x + 1.1, z + 0.6, 270); prop('cardboard_boxes', x - 0.9, z + 0.6, 0); fill(x, z, 2.0); },
             newsr: (x, z) => { prop('newspaper_rack', x - 0.9, z, 90); prop('newspaper_rack', x + 0.4, z - 0.2, 90); fill(x, z, 1.4); },
             newsr2: (x, z) => { prop('newspaper_rack', x, z + 0.4, 180); prop('brochure_rack', x - 1.1, z + 0.6, 180); fill(x, z, 1.4); },
-            kiosk: (x, z) => { box(x, 0, z, 3.0, 1.05, 0.9, ['calm_tiles', 0x2c5aa0]); prop('cash_register', x + 0.6, z, 180, 1.05); prop('newspaper_bundles', x - 0.7, z, 0, 1.05);
+            kiosk: (x, z) => { prop('psx_table_large_3', x, z, 0); prop('cash_register', x + 0.4, z, 180, 0.91); prop('newspaper_bundles', x - 0.4, z, 0, 0.91);
                 board(x, 2.2, z - 0.1, 2.6, 0.55, 0, 'NEWS & PRINT', '#ffffff', '#2c5aa0'); fill(x, z, 1.1); },
             /* the guard post */
-            cctv: (x, z) => { box(x, 0, z - 0.9, 3.4, 0.76, 0.9, ['calm_gunmetal', 0x707880]); [-1.1, 0, 1.1].forEach(a => prop('psx_monitoring_screen_mp_1', x + a, z - 1.0, 180, 0.76)); prop('office_chair', x, z + 0.2, 180); fill(x, z, 0.9); },
-            cctv2: (x, z) => { prop('monitor_stack', x, z - 0.9, 180); prop('computer_chair_grey', x + 0.3, z + 0.3, 160); prop('meshy_analog_phone', x - 1.1, z - 0.9, 180); fill(x, z, 1.0); },
+            /* a campus guard watches the campus: a bank of the home pack's CRT sets stacked on two pack tables (mondo 12-02: his TVs, no code boxes, no DOOR HQ monitor wall) */
+            cctv: (x, z) => { [-0.82, 0.82].forEach(a => prop('psx_table_large_3', x + a, z - 1.05, 0));
+                [[-1.25, 'home_tv_09', 0.43], [-0.62, 'home_tv_05', 0.49], [0, 'home_tv_07', 0.5], [0.62, 'home_tv_05', 0.49], [1.25, 'home_tv_09', 0.43]].forEach(([a, k, h]) => {
+                    prop(k, x + a, z - 1.15, 180, 0.91); prop('home_tv_09', x + a, z - 1.15, 180, r3(0.91 + h)); });
+                prop('home_pc_keyboard_01', x, z - 0.8, 180, 0.91); prop('office_chair', x, z + 0.2, 180); fill(x, z, 0.9); },
+            cctv2: (x, z) => { prop('psx_table_large_3', x, z - 1.05, 0); prop('home_pc_monitor_01', x - 0.4, z - 1.15, 180, 0.91); prop('home_pc_keyboard_01', x - 0.4, z - 0.82, 180, 0.91);
+                prop('home_video_player_01', x + 0.35, z - 1.15, 180, 0.91); prop('home_video_player_01', x + 0.35, z - 1.15, 180, 1.02); prop('home_vhs_02', x + 0.55, z - 0.85, 20, 0.91);
+                prop('meshy_analog_phone', x + 0.05, z - 0.9, 180, 0.91); prop('home_metal_gray_office_file_cabinet', x + 1.3, z - 1.3, 180); prop('computer_chair_grey', x - 0.2, z + 0.3, 340); fill(x, z, 1.0); },
             gkeys: (x, z) => { prop('key_rack', x, z - cd / 2 + 0.5, 180, 1.4); prop('office_locker', x + 1.1, z - 0.9, 180); prop('clipboard', x - 0.9, z - 0.9, 180, 0.9); fill(x, z, 1.9); },
             gcool: (x, z) => { prop('meshy_water_cooler', x - 1.2, z + 0.4, 90); prop('meshy_retro_radio', x - 1.2, z - 0.8, 90); fill(x, z, 1.2); },
             glock: (x, z) => { prop('office_locker', x + 1.2, z, 270); prop('office_locker', x + 1.2, z + 0.8, 270); fill(x, z, 1.9); },
