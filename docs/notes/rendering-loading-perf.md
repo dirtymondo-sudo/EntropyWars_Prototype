@@ -4456,3 +4456,12 @@ the stack's size (a sign painted again at a new width) is not copied (the copy t
 back and is freed after its pieces are handed back (`_hqStackForget`). The merge is dropped once, not in a loop.
 Lens: the Static batch line ends "· REFUSED N sheets in M stacks, K resized layers left" when any of this happened; the console
 says "[HQ batch] the card refused a sheet stack (<name>)" with the card's own message.
+
+## THE BLOCK FIT (2026-12-02, mondo's D.U.M.B. crash on WebGPU)
+His trail in `site_prebuilt_dumb_base`: `Device::create_texture, label = 'taperecorder' Width 226 is not a multiple of Bc7RgbaUnorm's
+block width (4)`, then every bind group naming it invalid, then the recorded groups, then the picture stopped. The Classroom 7 tape
+recorder's `.opt.glb` sheet is 904 x 2048 (whole blocks); over the memory budget THE KTX2 CAP (`_capCompressedTexture`) dropped
+its top levels to 512, keeping the 226 x 512 level, which is not whole 4 x 4 blocks. Any KTX2 whose size is a multiple of 4 but not
+of 8 / 16 could hit it. Fix (three-renderer.js): the cap keeps the nearest whole-block level (a step bigger first, else smaller,
+else the sheet stays whole); and `_ewGpuSafeTextures` refuses to hand the GPU a compressed sheet whose top level is not whole blocks
+(drops to the first whole-block level, or the placeholder), counted in `gpuStatus()` "sheets fitted to whole blocks".

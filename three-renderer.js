@@ -47452,6 +47452,16 @@ const ThreeRenderer = (function () {
         if (!mm || mm.length < 2 || !mm[0] || Math.max(mm[0].width || 0, mm[0].height || 0) <= cap) return;
         var i = 0;
         while (i < mm.length - 1 && Math.max(mm[i].width || 0, mm[i].height || 0) > cap) i++;
+        /* THE BLOCK FIT (2026-12-02, mondo's D.U.M.B. crash on WebGPU: "Width 226 is not a multiple of Bc7RgbaUnorm's block width (4)"
+           on the Classroom 7 tape recorder, 904 x 2048 capped to its 226 x 512 level): a compressed sheet's TOP level must be whole
+           4 x 4 blocks or the GPU refuses the texture, then every bind group and recorded group that names it. The level kept is
+           the nearest whole-block one, a step bigger first, else a step smaller; none = the sheet is left whole. */
+        var blockOk = function (k) { return mm[k] && !((mm[k].width | 0) % 4) && !((mm[k].height | 0) % 4); };
+        if (!blockOk(i)) {
+            var up = i; while (up > 0 && !blockOk(up)) up--;
+            if (up > 0) i = up;
+            else { var dn = i; while (dn < mm.length && !blockOk(dn)) dn++; i = dn < mm.length ? dn : 0; }
+        }
         if (!(i > 0)) return;
         try { tex.dispose(); } catch (e) {}
         tex.mipmaps = mm.slice(i);
@@ -55392,6 +55402,7 @@ const ThreeRenderer = (function () {
         }
         else if (_ewGpu === 'webgpu' && _ewBunOff()) s += ' · bundles off';
         if (_ewGpuInfo.noPic) s += ' · sheets with no picture ' + _ewGpuInfo.noPic + ' (first: ' + _ewGpuInfo.noPicFirst + ')';
+        if (_ewGpuInfo.blockFit) s += ' · sheets fitted to whole blocks ' + _ewGpuInfo.blockFit;
         if (_ewGpuInfo.thrown) s += ' · thrown renders ' + _ewGpuInfo.thrown + ' (' + (_ewGpuInfo.thrownShadow | 0) + ' shadow passes; first: ' + _ewGpuInfo.thrownFirst + ')';
         if (_ewGpuInfo.drawErrs) s += ' · skipped draws ' + _ewGpuInfo.drawErrs + ' (first: ' + _ewGpuInfo.drawErr + ')';
         if (_ewSprGeo.n) s += ' · sprite shape disposes refused ' + _ewSprGeo.n;   // THE SPRITES' ONE SHAPE IS KEPT
@@ -55459,6 +55470,17 @@ const ThreeRenderer = (function () {
                             try { console.warn('[ThreeRenderer] node renderer: a sheet was flagged for upload with no picture (' + _ewGpuInfo.noPicFirst + ') — drawn blank until its picture lands'); } catch (x) {}
                         }
                         return;
+                    }
+                    /* THE BLOCK FIT (12-02): a block-compressed sheet whose top level is not whole 4 x 4 blocks (any source) is refused by
+                       the GPU and takes every bind group and recorded group that names it down with it: its top levels go down to the
+                       first whole-block level (none = it is drawn as three's placeholder, never handed to the GPU broken). */
+                    var mmB = texture.isCompressedTexture && texture.format !== RGBA && texture.mipmaps;
+                    if (mmB && mmB.length && mmB[0] && (((mmB[0].width | 0) % 4) || ((mmB[0].height | 0) % 4)) && !(im.depth > 1)) {
+                        var kB = 1; while (kB < mmB.length && (((mmB[kB].width | 0) % 4) || ((mmB[kB].height | 0) % 4))) kB++;
+                        _ewGpuInfo.blockFit = (_ewGpuInfo.blockFit | 0) + 1;
+                        try { console.warn('[ThreeRenderer] node renderer: a compressed sheet ' + mmB[0].width + ' x ' + mmB[0].height + ' is not whole 4 x 4 blocks (' + String(texture.name || ('texture ' + texture.id)).slice(-60) + ')' + (kB < mmB.length ? ': drawn from its ' + mmB[kB].width + ' x ' + mmB[kB].height + ' level' : ': drawn blank')); } catch (x) {}
+                        if (kB < mmB.length) { texture.mipmaps = mmB.slice(kB); texture.image = { width: texture.mipmaps[0].width, height: texture.mipmaps[0].height }; im = texture.image; }
+                        else { var vB = texture.version; texture.version = 0; try { ut.call(this, texture, options); } finally { texture.version = vB; } td.version = vB; return; }
                     }
                     if (texture.format === RGB && texture.type === UB && !texture.isCompressedTexture) {
                         var d = im.data, n = (im.width | 0) * (im.height | 0);
