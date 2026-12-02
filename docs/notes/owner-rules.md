@@ -108,6 +108,10 @@ then tough shit. The player experience should be the same"): no weak-PC cut may 
   chunks; a kill is a gore burst with a pool and a shake. Four shared death clips. Graves survive a respawn.
 - **VFX** follow the Riot VFX style guide: own side cyan-blue, enemy pink-orange. Never hide the caster, target, hit or
   number. Basic attacks never use the fist sprite. A unit turns to face its target. EXECUTED shows only on a kill.
+- **A SPELL PASS INCLUDES THE COMBOS (mondo 12-02):** "how many times have i asked you to improve the spell vfx and animations and you
+  never touch the combo attacks?" The 21 dual techs (data.js `COMBO_REGISTRY`) are not in the spell list, so every "all spells" /
+  VFX / animation pass also walks three-vfx-effects.js `COMBO_PIECES` and checks them with `playtest_combos.js`. Their standard is the
+  Demiurge and the Entropy Strikes; they are paced slow ("they go by way too fast"). Notes: spells-vfx.md "THE DUAL TECH SET PIECES".
 
 ## 4. Combat rules he set
 

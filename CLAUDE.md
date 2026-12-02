@@ -36,7 +36,7 @@ Feature history (was 760 KB here) moved verbatim to these files. Grep the matchi
 | `docs/notes/seamless-field-encounter.md` | Encounter, Phase 9 field stages, Seamless Field deliveries 1-10. | Fights in the explored room. |
 | `docs/notes/story-party-progression.md` | Tutorial, party, bag, levels/XP, intake, debrief, capture. | Story-mode progression. |
 | `docs/notes/champions-combat.md` | Battle rules, champ rework, races, Nexus/Arena, targeting, badges. | Combat rules / races. |
-| `docs/notes/spells-vfx.md` | Spell VFX/timing, spell camera, finishers + EXECUTIONS, spell director. | Any spell / VFX work. |
+| `docs/notes/spells-vfx.md` | Spell VFX/timing, spell camera, finishers + EXECUTIONS, spell director. | Any spell / VFX work. A spell pass includes the 21 COMBO ATTACKS (three-vfx-effects.js `COMBO_PIECES`, probe `playtest_combos.js`; mondo 12-02). |
 | `docs/notes/door-gun-skate-vehicles.md` | Door Gun revs, skateboarding revs, vehicles. | Those systems. |
 | `docs/notes/character-creator.md` | Character creator revs 3-11, cloth, wardrobe. | Creator work. |
 | `docs/notes/character-models-plan.md` | THE TRACKER for all new character-model work: MPFB bodies, creator rebuild, pack + Blender clothes, sway, the Meshy list, owner thread + status per piece. Remaking Meshy units (clothes + faces): `docs/notes/meshy-remake-plan.md`. | BEFORE any MPFB / creator / clothes / sway / Meshy-part / face work; update its row in the same PR. |

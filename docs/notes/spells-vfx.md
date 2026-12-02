@@ -3,6 +3,11 @@
 Moved verbatim from CLAUDE.md on 2026-09-24 (sections in original order). Spell VFX/timing, spell camera, finishers + EXECUTIONS, spell director.
 Append new notes for this system at the end of this file.
 
+**READ FIRST (mondo 12-02): a spell pass covers the 21 COMBO ATTACKS too.** They are not spells (data.js `COMBO_REGISTRY`, fired by
+battle.js `doComboAttack` → `_comboPlayPresentation`, never `doSpell` / `VFX3D.fire` / `SPELL_MAP`), so a pass that walks the spell
+list or hooks `_fireStage` never meets them. Walk three-vfx-effects.js `COMBO_PIECES` as well and check them with `playtest_combos.js`
+(section "THE DUAL TECH SET PIECES" at the end of this file).
+
 ## THE STRIKE FRAME (animation ↔ VFX timing) — added 2026-09-09
 Every action slot in sprites.js `UAL_SLOTS` carries **`strikeAt`** — the
 SOURCE-clip second on which the hit / release / bloom lands (read off frame
@@ -5967,3 +5972,32 @@ The audit (57 spells with `element: 'water'`): two shared things made every one 
 - Proof: `/mnt/project-files/water-realism/` (same spell audit board through the HUD, camera closer in, before = main `adbae7d`).
   Harness: `docs/plans/vfx-cleanup/tools/harness/` with `--opts '{"<id>":{"pre":"state.userZoomScale=2.6"}}' --dense` (the zoom
   pre brings the camera in; the batch default 0.46 is too far to judge a look). Builder stage: `playtest_water_stage.js`.
+
+## THE DUAL TECH SET PIECES (2026-12-02, mondo: "crusader's charge combo attack still uses code generated spears ... you never touch the combo attacks? why?? please improve all of the combo attacks ... demiurge and entropy strikes are the standard" + "for a combo attack, they go by way too fast")
+- WHY EVERY PASS MISSED THEM: a combo is not a spell. The 21 rows of data.js `COMBO_REGISTRY` fire through battle.js `doComboAttack` →
+  `_comboPlayPresentation` (relayed `combo-cine`), never `doSpell`, `VFX3D.fire`, `_fireStage` or `SPELL_MAP`. The VFX sweep's spell table
+  (986 castable spells), the element passes (hooks on `_fireStage`) and the spell probes all walk the spell list, so no pass ever met
+  one. Their looks were stock `sig*` shapes in the TYPE colour (Crusader's Charge = `_sigSpearPrison3D` without `model: true`: the
+  code-drawn spears). Fixed for the future: the READ FIRST line at the top of this file, owner-rules.md §3, the CLAUDE.md index row.
+- THE PIECES (three-vfx-effects.js "THE DUAL TECH SET PIECES", `COMBO_PIECES[name](L, F)`, props per piece `COMBO_PIECES_PROPS`): one
+  group on ONE clock from the launch (el 0) through the hit (`L.dt`) and its tail; beats on that clock (`_cbAt`), so the landing keeps
+  step with the piece. Every piece is made of mondo's R2 props through `_npInst` (`_WPN_MODELS`): Celestial Chorus 4 trumpets · Abyssal
+  Pact 5 candles + 3 skulls on a pentagram (blood moon) · Reality Fracture 9 crystal shards · System Override 2 tesla coils + arcs ·
+  Combined Arms 2 revolvers + bullets + the master sword · Cosmic Convergence 2 UFOs + beams (lunar eclipse) · Twilight Reckoning 2
+  great swords (solar eclipse) · Purifying Pulse the cross + the bible + the tide · Holy Ordnance 3 missiles on painted marks ·
+  Crusader's Charge 6 of mondo's spears + the lance (the spear FBX) · Astral Judgment a constellation, its stars fall as the asteroids
+  (lunar eclipse) · Chaos Eruption 6 granite spires (blood moon) · Dark Protocol the skull + 3 syringes · Blood Pact 2 swords (blood
+  moon) · Void Rift the black blob out of a rift (lunar eclipse) · Glitch Bomb the grenade · Primal Surge the fangs + spires · Dimensional
+  Tear 2 portals + an asteroid · Tactical Strike the F-15 + its missile + the partner's laser · Plasma Cascade 2 plasma guns · Hybrid
+  Assault 4 throwing knives, one a hit, + the sword on the last. A prop still streaming is left out (NO STAND-INS); `comboWarm` at the
+  cut-in page and the match drip (`_cbWarmBoard`, the board's pairs first) load them.
+- SIDE COLOUR: every glow, ring, beam, arc, trail and the casters' seals (`comboCasterSeal`, was the type colour + a white-core pillar)
+  are the initiator's seat colour as this screen sees it (own cyan-blue `0x1deeff`, other side pink `0xfd1674` / orange `0xff7a2a`);
+  the props keep their own textures. Hybrid Assault's per-hit crescents too. No screen-wide flash (the old recipes' are off with them).
+- THE PACE (battle.js `_comboPaced`, host-decided, relayed): page 1750 → 2200 ms, launch → hit = `travelMs` 1300 (was 260-600 by
+  distance), the look at the aftermath 1150 → 1500, the flurry gap 420 → 560 (`_comboHitGap`, the director's row reads it too). The camera
+  relay now carries `travelMs` (online.js). The director rows (`COMBO_DIRECTOR_SHOTS`) scale with the longer span by themselves.
+- Online: the piece runs inside `_comboPlayPresentation` (the guest gets it through `combo-cine`, each screen its own fog and colour).
+- Off (the old looks AND the old pace): `window.EW_NO_COMBO_PIECES = true`. Read-out `window.__cbStat()` (launch, hit, props drawn / missing).
+- Probe: `SLOW=0.2 COMBOS=all TIMES=l900,h120 TAG=x node playtest_combos.js` (a real VS CPU match; `lN` = N ms after the launch, `hN`
+  after the hit, on the page's own clock; `SLOW` is needed in the cloud: at 1-2 fps the timers run ahead of the frames).
