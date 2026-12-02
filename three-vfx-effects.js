@@ -32279,7 +32279,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         });
     }
     /* an open eye: almond, iris, pupil (white: tint it) */
-    function _finEyeTex() {
+    function _finEyeGlyphTex() {
         return _finPicTex('eye', 128, 128, function (g, w, h) {
             g.strokeStyle = '#ffffff'; g.fillStyle = '#ffffff'; g.lineWidth = 7;
             g.beginPath(); g.moveTo(w * 0.06, h / 2); g.quadraticCurveTo(w / 2, h * 0.12, w * 0.94, h / 2); g.quadraticCurveTo(w / 2, h * 0.88, w * 0.06, h / 2); g.stroke();
@@ -36916,7 +36916,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var g = new THREE.Group(); g.position.set(wp.x, wp.y, wp.z);
         var GOLD = 0xffd060, TR = (typeof ThreeRenderer !== 'undefined') ? ThreeRenderer : null;
         var PR = ts * 1.4, PHt = ts * 2.2, HOV = ts * 6.2, RING = ts * 3.2, pyrs = [], tips = [];
-        var eyeTex = _finEyeTex();   /* SHOW IT (12-02): an eye drawn, not an emoji */
+        var eyeTex = _finEyeGlyphTex();   /* SHOW IT (12-02): an eye drawn, not an emoji */
         for (var i = 0; i < 3; i++) {
             var a = i / 3 * Math.PI * 2 - Math.PI / 2, pg = new THREE.Group();
             /* the great pyramid upside down: its base up at PHt, its point on the group's origin */

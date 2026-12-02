@@ -6025,7 +6025,7 @@ rather we show it, not say it ... the only one i have actually liked is 'No Witn
 - BATCH 1 (12-02, worldCleave … wearingYou, 46 set pieces): every floating word in it is gone. The kit, all canvas-drawn and
   letter-free (three-vfx-effects.js under `_finTextTex`): `_finPicTex(key,w,h,draw)` (cached), `_finScribbleTex` (illegible pen rows:
   the Naughty List with one row ringed red, the gift tag, the Boot Hill coffin plate, the Contract's fine print + its burning
-  signature scrawl), `_finHeartTex` (Kiss of Death), `_finLipsTex` (Femme Fatale), `_finEyeTex` (Pyramid Scheme's faces),
+  signature scrawl), `_finHeartTex` (Kiss of Death), `_finLipsTex` (Femme Fatale), `_finEyeGlyphTex` (Pyramid Scheme's faces),
   `_finLockTex` (Ordnance's lock-on brackets), `_finTowerCardTex` (The Tower's face: a painted tower struck by lightning).
   Beats that replace words: Shrink Ray = the anvil's shadow spreads on the tile + a green pop (no SIZE / ACME); Thousand Cuts = each
   cut leaves a scar line, a thickening cage that flares at the click (no tally); Danger Close = a red smoke flare on the painted
