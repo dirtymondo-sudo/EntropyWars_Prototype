@@ -16503,3 +16503,19 @@ nice if there was a podcast set up too in his living room. and yes replace the h
   cassette player, the ring light with the phone on it.
 - **He lives here:** HQ_CITY_RESIDENTS `conspiracy theorist` home `P01-03-B2` (`Southside Homes`; was the Tenement), the spawn row's `homes` too. The
   Homosapien was taken out of the city's residents 11-17 (claims.md), so nobody moved out.
+
+
+## THE HOME PACK, GAME-WIDE (2026-12-01)
+mondo 12-01: "Also added this home interior pack, use it here and start another to use it throughout the entire game in any interiors or rooms it
+would be appropriate, there some stuff for the players office too which is still supposed to be a janitors closet". The pack = `home_*`
+(models-assets.md "THE PSX HOME INTERIOR PACK"; imported once by the garage thread).
+- **Disaster City:** every opened walk-in is dressed through THE INTERIOR KITS (`docs/interiors/kits.js`, `HOME` + `homeWall` + `besideDoor`),
+  so `node bake-disaster-city.js` puts the pack in every flat, office, shop, antique shop, bar and store room the open-doors pass furnishes. Wall
+  pieces hang on the back wall over the door's column or on the front wall beside the door (never over a furnished square). Adding a kit's piece
+  re-rolls the kit's picks (the seed's numbers shift), so the rooms are re-dressed, never emptied.
+- **DOOR HQ:** data.js rows marked THE HOME PACK in `office` (YOUR OFFICE: cleaning bottles, bulbs and a spare tube on his shelves, two straw
+  brooms, a dustpan, buckets, the plunger by the drain, the vacuum along the south wall, a rusty radiator, a pin board; the corner scene F shows is
+  untouched), `lostfound`, `clockroom`, `laundry`, `supply`, `executive`, `records`, `cubicles`, `continuity`, `cryptid`, `spirit`,
+  `extraterrestrial`. `node find-doorways.js` on them: clear, except the Laundry's old steel table + carts (before this pass).
+- **Not done yet (other zones):** the Ranch farmhouse, the Ski Lodge, the North Pole houses and New Haven (its interiors thread was mid-build)
+  are the next fits; the Woods and the Haunted House are mondo's own.

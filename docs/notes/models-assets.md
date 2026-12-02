@@ -3049,3 +3049,11 @@ any interiors or rooms it would be appropriate, there some stuff for the players
   screens, mirrors, wall plates, vases, birdcages, baskets, toys (teddy, doll, plush, balls, wool), masks, canes, the globe, the dartboard, guitars.
 - **First use:** the Conspiracy Theorist's garage and podcast set (areas-complexes.md "THE CONSPIRACY THEORIST'S GARAGE"). Game-wide use (the player's
   office as a janitor's closet, every fitting interior) is the separate pack thread's.
+- **Game-wide use (12-01, the pack thread):** THE INTERIOR KITS (`docs/interiors/kits.js` `HOME`, `homeWall`) dress every Disaster City walk-in by
+  kind: flat (a TV + tapes on the TV table, a floor lamp at the sofa, a wall clock, a coat rack + mirror by the door), office (desk phones + keyboards,
+  the pack's file cabinet in the mix, a pin board + clock), shop (a clock), antique (grandfather clocks, the suitcase pile, the gramophone, a camera /
+  radio / table clock on the sale table), bar (the dartboard), back (a broom, mop, bucket and cleaner by the door). DOOR HQ rooms by hand (data.js,
+  each block marked THE HOME PACK): YOUR OFFICE (the janitor's kit on his shelves + mop corner, a radiator, his duty roster; your corner untouched
+  for scene F), Lost and Found, Clock Room, Laundry, Supply Closet 4B, the Penthouse, Records, Cubicle Floor and the four divisions. Seen: the
+  vacuum is modelled LYING DOWN (0.34 m high), so it lies along a wall. A free prop's `face` in a DOOR HQ box room = the heading its front looks
+  (0 north, 180 south); a wall row (`wall: 'n'`) turns itself. Notes: areas-complexes.md "THE HOME PACK, GAME-WIDE".
