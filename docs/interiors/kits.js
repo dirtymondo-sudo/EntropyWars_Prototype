@@ -8,7 +8,8 @@
 
    or, in Disaster City, a row that carries `kit: '<kind>'` (and optionally `kitSeed`, `kitTint`) is furnished by bake-disaster-city.js THE KITS
    after the district files, so a district thread only writes the word. Kinds: shop, flat, office, workshop, kiosk, clinic, antique, bar (the western pack's, 11-30), back (back of house:
-   a store room, a stock room, a plant room). KITS.kitFor(name) guesses one from a building's name ("Laundromat" → shop, "Apartments" → flat).
+   a store room, a stock room, a plant room). THE HOME PACK (12-01): every kind also dresses with the PSX Home Interior pack's `home_*` pieces (TVs and
+   video players, lamps, clocks, pin boards, phones, the cleaning kit, the dartboard), see HOME below. KITS.kitFor(name) guesses one from a building's name ("Laundromat" → shop, "Apartments" → flat).
 
    THE RULES the kits keep (mondo's, docs/notes/owner-rules.md): the room is squares of 3.5 m; the DOOR'S COLUMN, front to back, and the FRONT
    ROW across the room are a walkway one whole square wide and never furnished; a blocker takes a whole square, decor stands off a square's middle
@@ -91,6 +92,26 @@ function room(row, seed) {
 const r3 = v => Math.round(v * 1000) / 1000;
 const TINTS = [0x6a4a34, 0x3c5a7a, 0x7a3c3c, 0x4a6a4a, 0x5a5a62, 0x8a6a3a];
 
+/* THE HOME PACK (2026-12-01, mondo: "use it throughout the entire game in any interiors or rooms it would be appropriate"; data.js `home_*`, notes
+   models-assets.md "THE PSX HOME INTERIOR PACK"). Every piece faces +Z, so here face 0 looks at the door, 270 = on the left wall, 90 = the right,
+   180 = on the front wall looking in. A wall piece hangs 0.05 m off its wall, `mount` = its bottom over the room's floor (a `y` of 1 m or more is a height over the room's level 0: on an upper floor it sank to the floor, seen 12-01). */
+const HOME = {
+    tvs: ['home_tv_01', 'home_tv_03', 'home_tv_05', 'home_tv_07', 'home_tv_09'],
+    clocks: ['home_wooden_white_round_wall_clock', 'home_wooden_black_round_wall_clock', 'home_old_wooden_brown_round_wall_clock', 'home_old_wooden_brown_square_wall_clock', 'home_old_wooden_dark_wall_clock'],
+    floorLamps: ['home_floor_lamp_01', 'home_floor_lamp_02', 'home_floor_lamp_03', 'home_floor_lamp_04'],
+    racks: ['home_wooden_coat_rack', 'home_old_wooden_coat_rack', 'home_wooden_bottom_coat_rack'],
+    mirrors: ['home_wall_mirror_01', 'home_wall_mirror_02', 'home_wall_mirror_03', 'home_wall_mirror_04'],
+    boards: ['home_pin_board_01', 'home_pin_board_02'],
+    phones: ['home_phone_02', 'home_plastic_black_small_phone', 'home_plastic_white_small_phone'],
+    cleaning: ['home_cleaning_product_01', 'home_cleaning_product_02', 'home_cleaning_product_03', 'home_cleaning_product_04', 'home_plastic_yellow_large_detergent_bottle_01'],
+};
+/* a wall piece in the room frame: on the back wall over column i (side 'b'), the front wall (side 'f', beside the door), or a side wall at row j ('l' / 'r') */
+function homeWall(K, key, side, n, y) { const hw = K.nx * K.sx / 2, hd = K.nz * K.sz / 2, o = { mount: y, noBlock: true };
+    if (side === 'b') K.prop(key, K.at(n, 0)[0], -hd + 0.05, 0, o); else if (side === 'f') K.prop(key, K.at(n, K.nz - 1)[0], hd - 0.05, 180, o);
+    else if (side === 'l') K.prop(key, -hw + 0.05, K.at(0, n)[1], 270, o); else K.prop(key, hw - 0.05, K.at(0, n)[1], 90, o); }
+/* the front wall beside the door: the column next to the door's, or null in a one-square-wide room */
+const besideDoor = K => (K.di + 1 < K.nx ? K.di + 1 : K.di - 1 >= 0 ? K.di - 1 : null);
+
 /* ── THE KITS: kind → fn(K, o). Each lays its key pieces first, then fills by a budget (fewer in a small room) ── */
 const KITS = {
     /* a corner shop: the till counter on the back wall, shelving down the side walls, a rack by the door, a fridge */
@@ -101,33 +122,42 @@ const KITS = {
         let s; const budget = Math.max(1, Math.round(K.nx * K.nz * 0.35));
         for (let k = 0; k < budget && (s = K.nextWall(t => t[1] === 0 && c)); k++) K.on(s[0], s[1], s[2], () => { const p = K.wallPos(s, 0.9); K.prop(k === 1 ? K.pick(['round_fridge', 'psx_vending_machine_1']) : shelf, p[0], p[1], s[2]); });
         K.decor(K.pick(['newspaper_rack', 'brochure_rack']), [K.di, K.nz - 1, 90]); K.decor('trash_bin', [K.di, K.nz - 1, 270]);
+        { const bd = besideDoor(K); if (bd != null) homeWall(K, K.pick(HOME.clocks), 'f', bd, 2.2); }   // THE HOME PACK
         K.lamps(); },
     /* a flat: a sofa facing a TV, a bed with its table and wardrobe on the back wall, a kitchen table, a fridge, a rug */
     flat(K, o) { const A = [
             s => { const p = K.wallPos(s, 0.8); K.prop(K.pick(['psx_bed_1', 'psx_bed_2', 'dorm_bed', 'couples_bed']), p[0], p[1], s[2]); },
-            s => { const p = K.wallPos(s, 0.9); K.prop(K.pick(['psx_sofa_1', 'psx_sofa_3', 'psx_sofa_4', 'chesterfield_sofa']), p[0], p[1], s[2]); },
+            s => { const p = K.wallPos(s, 0.9); K.prop(K.pick(['psx_sofa_1', 'psx_sofa_3', 'psx_sofa_4', 'chesterfield_sofa']), p[0], p[1], s[2]);
+                const q = K.wallPos(s, 1.25), a = s[2] === 0 ? [1.45, 0] : [0, -1.45]; K.prop(K.pick(HOME.floorLamps), q[0] + a[0], q[1] + a[1], s[2], { noBlock: true }); },   // THE HOME PACK: a floor lamp at the sofa's end
             s => { const p = K.wallPos(s, 1.1); K.prop(K.pick(['psx_wardrobe_mp_1', 'psx_wardrobe_mp_1_2']), p[0], p[1], s[2]); },
             s => { const p = K.wallPos(s, 1.0); K.prop(K.pick(['round_fridge', 'mini_fridge']), p[0], p[1], s[2]); K.prop('sink', p[0] + (s[2] === 0 ? 1.0 : 0), p[1] + (s[2] === 0 ? 0 : 1.0), s[2], { noBlock: true }); },
-            s => { const p = K.wallPos(s, 1.0); K.prop(K.pick(['psx_tv_table_1', 'psx_tv_table_4']), p[0], p[1], s[2]); },
+            s => { const p = K.wallPos(s, 1.0), t = K.pick(['psx_tv_table_1', 'psx_tv_table_4']); K.prop(t, p[0], p[1], s[2]);
+                const top = t === 'psx_tv_table_1' ? 0.74 : 0.97; K.prop(K.pick(HOME.tvs), p[0], p[1], s[2], { y: top, noBlock: true });   // THE HOME PACK: the set on its table, the tapes beside it
+                const a = s[2] === 0 ? [0.55, 0.15] : [0.15, -0.55]; K.prop(K.pick(['home_vhs_01', 'home_vhs_02', 'home_vhs_03', 'home_vhs_04']), p[0] - a[0], p[1] + a[1], s[2] + 12, { y: top, noBlock: true }); },
         ];
         let s, k = 0; const budget = Math.max(2, Math.round(K.nx * K.nz * 0.4));
         while (k < Math.min(budget, A.length) && (s = K.nextWall())) { const fn = A[k]; K.on(s[0], s[1], s[2], () => fn(s)); k++; }
         if ((s = K.nextMid())) K.on(s[0], s[1], 0, (x, z) => { K.prop(K.pick(['psx_table_large_2', 'round_table', 'coffee_table']), x, z, 0); const ch = K.pick(['psx_chair_mp_1', 'psx_chair_mp_2', 'psx_chair_mp_3']); K.prop(ch, x, z - 1.1, 0, { noBlock: true }); K.prop(ch, x, z + 1.1, 180, { noBlock: true }); });
         const [rx, rz] = K.at(K.di, Math.max(0, K.nz - 2)); K.rug(rx, rz, 2.6, 1.8, K.pick([0x8a3a3a, 0x3a5a8a, 0x6a5a3a]));
         K.decor(K.pick(['potted_plant', 'office_plant']), [K.di, K.nz - 1, 270]); K.decor(K.pick(['psx_lamp_1_on', 'table_lamp']), [K.di, K.nz - 1, 90]);
+        /* THE HOME PACK: a clock over the walk on the back wall, a coat rack and a mirror by the door */
+        homeWall(K, K.pick(HOME.clocks), 'b', K.di, 2.2); const bd = besideDoor(K);
+        if (bd != null) { const [bx, bz] = K.at(bd, K.nz - 1); K.prop(K.pick(HOME.racks), bx + (bd > K.di ? 1.2 : -1.2), bz + 1.3, 180, { noBlock: true }); homeWall(K, K.pick(HOME.mirrors), 'f', bd, 1.2); }
         K.lamps(0xffe8c0); },
     /* an office: desks two by two, filing cabinets on the back wall, a water cooler, plants */
     office(K, o) { let s, n = 0; const budget = Math.max(1, Math.round(K.nx * K.nz * 0.4));
         while (n < budget && (s = K.nextMid() || K.nextWall())) { const desk = n % 3 !== 2 || s[2] !== 0;
             K.on(s[0], s[1], s[2], (x, z) => { if (desk && !K.wallSquares().some(t => t[0] === s[0] && t[1] === s[1] && t[2] !== 0)) {
                     K.prop('tanker_desk', x, z - 0.42, 180); K.prop('tanker_desk', x, z + 0.42, 0); K.prop(K.pick(['computer_chair_grey', 'office_chair']), x, z - 1.25, 0, { noBlock: true }); K.prop(K.pick(['computer_chair_blue', 'office_chair']), x, z + 1.25, 180, { noBlock: true });
-                    K.prop('psx_pc_monitor_mp_1', x - 0.2, z - 0.3, 180, { y: 0.78, noBlock: true }); K.prop('psx_pc_monitor_mp_1', x + 0.2, z + 0.3, 0, { y: 0.78, noBlock: true }); }
-                else { const p = K.wallPos(s, 1.1); for (const u of [-0.85, 0, 0.85]) K.prop(K.pick(['filing_cabinet', 'meshy_filing_cabinet']), p[0] + (s[2] === 0 ? u : 0), p[1] + (s[2] === 0 ? 0 : u), s[2]); } }); n++; }
+                    K.prop('psx_pc_monitor_mp_1', x - 0.2, z - 0.3, 180, { y: 0.78, noBlock: true }); K.prop('psx_pc_monitor_mp_1', x + 0.2, z + 0.3, 0, { y: 0.78, noBlock: true });
+                    K.prop(K.pick(HOME.phones), x + 0.5, z - 0.3, 200, { y: 0.78, noBlock: true }); K.prop('home_pc_keyboard_01', x - 0.5, z + 0.25, 0, { y: 0.78, noBlock: true }); }   // THE HOME PACK
+                else { const p = K.wallPos(s, 1.1); for (const u of [-0.85, 0, 0.85]) K.prop(K.pick(['filing_cabinet', 'meshy_filing_cabinet', 'home_metal_gray_office_file_cabinet']), p[0] + (s[2] === 0 ? u : 0), p[1] + (s[2] === 0 ? 0 : u), s[2]); } }); n++; }
         K.decor('water_cooler', [K.di, K.nz - 1, 90]); K.decor(K.pick(['office_plant', 'potted_plant']), [K.di, K.nz - 1, 270]);
+        homeWall(K, K.pick(HOME.boards), 'b', K.di, 1.0); const bd = besideDoor(K); if (bd != null) homeWall(K, K.pick(HOME.clocks), 'f', bd, 2.2);   // THE HOME PACK: the notice board, the clock
         K.lamps(); },
     /* a workshop: a steel bench under a pegboard, a tool chest, a lathe, shelving, crates and barrels */
     workshop(K, o) { const A = [
-            s => { const p = K.wallPos(s, 0.9); K.prop('steel_bench', p[0], p[1], s[2]); const w = K.wallPos(s, 1.55); K.prop('tool_pegboard', w[0], w[1], s[2], { y: 1.2, mount: 0, noBlock: true }); },
+            s => { const p = K.wallPos(s, 0.9); K.prop('steel_bench', p[0], p[1], s[2]); const w = K.wallPos(s, 1.55); K.prop('tool_pegboard', w[0], w[1], s[2], { mount: 1.2, noBlock: true }); },
             s => { const p = K.wallPos(s, 0.9); K.prop('tool_chest', p[0], p[1], s[2]); },
             s => { const p = K.wallPos(s, 0.9); K.prop('metal_shelving', p[0], p[1], s[2]); },
             s => { const p = K.wallPos(s, 0.6); K.prop('metal_lathe', p[0], p[1], s[2]); },
@@ -160,13 +190,13 @@ const KITS = {
        case), a table and two chairs for sale on the floor with a tonic and a plate on it, oil paintings and a stag's head over the walkway, a fern by the door. */
     antique(K, o) { let c = null; if (K.nx >= 3) for (const i0 of [K.R() < 0.5 ? 0 : K.nx - 1, 0, K.nx - 1]) { if (i0 === K.di) continue; c = K.counter(i0, 1, o.tint || 0x5a3c28); if (c) break; }
         if (c) { K.prop('cash_register', c[0], c[1] + 0.55, 0, { y: 1.13, noBlock: true }); K.prop(K.pick(['west_tonic_purple', 'west_tonic_green']), c[0] + 0.6, c[1] + 0.5, 40, { y: 1.13, noBlock: true }); }
-        const A = ['west_dresser', 'west_bookcase', K.pick(['psx_display_cabinet_mp_2', 'jewelry_case']), 'west_dresser', 'west_bookcase', 'psx_shelf_mp_2'], back = { west_bookcase: 1.05, west_dresser: 1.05 };   // (`west_hutch` is an EMPTY shelf unit: only where a thread fills it)
+        const A = ['west_dresser', K.pick(['home_old_wooden_dark_grandfather_clock', 'home_old_wooden_light_grandfather_clock']), 'west_bookcase', K.pick(['psx_display_cabinet_mp_2', 'jewelry_case']), 'home_suitcase_pack', 'west_dresser', 'home_gramophone', 'west_bookcase', 'psx_shelf_mp_2'], back = { west_bookcase: 1.05, west_dresser: 1.05, home_suitcase_pack: 1.2, home_gramophone: 1.2 };   // THE HOME PACK (12-01): the clocks, the cases, the gramophone   // (`west_hutch` is an EMPTY shelf unit: only where a thread fills it)
         let s, k = 0; const budget = Math.max(1, Math.round(K.nx * K.nz * 0.4));
         while (k < Math.min(budget, A.length) && (s = K.nextWall())) { const key = A[k]; K.on(s[0], s[1], s[2], () => { const p = K.wallPos(s, back[key] || 0.9); K.prop(key, p[0], p[1], s[2]); }); k++; }
         if ((s = K.nextMid())) K.on(s[0], s[1], 0, (x, z) => { K.prop('west_table', x, z, 0, { h: 0.86 }); K.prop('west_chair', x, z - 0.95, 0, { noBlock: true }); K.prop('west_chair', x + 0.95, z, 270, { noBlock: true });
-            K.prop(K.pick(['west_tonic_green', 'west_tonic_purple', 'west_beer_bottle']), x + 0.15, z + 0.1, 70, { y: 0.87, noBlock: true }); K.prop('west_dish', x - 0.25, z - 0.15, 0, { y: 0.87, noBlock: true }); });
-        const [dx, dz] = K.at(K.di, K.nz - 1); K.prop(K.pick(['west_painting_mesa', 'west_painting_oak', 'west_painting_lady']), K.at(0, K.nz - 1)[0] - K.sx / 2 + 0.12, dz - 0.2, 270, { y: 1.75, mount: 0, noBlock: true });
-        if (K.nx > 1) K.prop('west_deer_head', K.at(K.nx - 1, K.nz - 1)[0] + K.sx / 2 - 0.12, dz - 0.2, 90, { y: 2.2, mount: 0, noBlock: true });
+            K.prop(K.pick(['west_tonic_green', 'west_tonic_purple', 'west_beer_bottle']), x + 0.15, z + 0.1, 70, { y: 0.87, noBlock: true }); K.prop('west_dish', x - 0.25, z - 0.15, 0, { y: 0.87, noBlock: true }); K.prop(K.pick(['home_camera_01', 'home_camera_02', 'home_table_clock_03', 'home_radio_01']), x - 0.2, z + 0.35, 20, { y: 0.87, noBlock: true }); });
+        const [dx, dz] = K.at(K.di, K.nz - 1); K.prop(K.pick(['west_painting_mesa', 'west_painting_oak', 'west_painting_lady']), K.at(0, K.nz - 1)[0] - K.sx / 2 + 0.12, dz - 0.2, 270, { mount: 1.75, noBlock: true });
+        if (K.nx > 1) K.prop('west_deer_head', K.at(K.nx - 1, K.nz - 1)[0] + K.sx / 2 - 0.12, dz - 0.2, 90, { mount: 2.2, noBlock: true });
         K.decor(K.pick(['west_potted_fern', 'west_potted_sapling']), [K.di, K.nz - 1, 270]); void dx;
         K.floor(WOOD, 0x8a6a4a); K.lamps(0xffe0b0); },
     /* A BAR: the bar across the back wall (the kit's counter: bar, back unit, staff between) with bottles on the back unit, glasses on the bar and stools before
@@ -182,14 +212,19 @@ const KITS = {
             K.on(s[0], s[1], s[2], (x, z) => { if (!mid && kk === 0) { const p = K.wallPos(s, 1.0); K.prop('jukebox', p[0], p[1], s[2]); return; }
                 K.prop('west_table', x, z, 0, { h: 0.86 }); for (const t of [30, 150, 270]) { const q = t * Math.PI / 180; K.prop('west_chair', x + Math.sin(q) * 0.95, z + Math.cos(q) * 0.95, (t + 180) % 360, { noBlock: true }); }
                 K.prop(kk % 2 ? 'west_beer_bottle' : 'west_glass', x + 0.2, z - 0.1, 0, { y: 0.87, noBlock: true }); }); k++; }
-        const dz = K.at(K.di, K.nz - 1)[1]; K.prop('west_deer_head', K.at(0, 0)[0] - K.sx / 2 + 0.12, dz - 0.2, 270, { y: 2.2, mount: 0, noBlock: true });
-        if (K.nx > 1) K.prop(K.pick(['west_painting_lady', 'west_painting_trio']), K.at(K.nx - 1, 0)[0] + K.sx / 2 - 0.12, dz - 0.2, 90, { y: 1.8, mount: 0, noBlock: true });
+        const dz = K.at(K.di, K.nz - 1)[1]; K.prop('west_deer_head', K.at(0, 0)[0] - K.sx / 2 + 0.12, dz - 0.2, 270, { mount: 2.2, noBlock: true });
+        if (K.nx > 1) K.prop(K.pick(['west_painting_lady', 'west_painting_trio']), K.at(K.nx - 1, 0)[0] + K.sx / 2 - 0.12, dz - 0.2, 90, { mount: 1.8, noBlock: true });
+        if (K.nz > 2) homeWall(K, 'home_dartboard', 'r', K.nz - 2, 1.45);   // THE HOME PACK: the dartboard
         K.floor(WOOD, 0x6a4a34); K.lamps(0xffc890); },
     /* back of house: shelving, crates, barrels, a pallet jack: the store room behind a shop, the plant room in a tower */
     back(K, o) { let s, k = 0; const budget = Math.max(1, Math.round(K.nx * K.nz * 0.45));
         while (k < budget && (s = K.nextWall())) { const kk = k; K.on(s[0], s[1], s[2], () => { const p = K.wallPos(s, 0.9);
                 if (kk % 2 === 0) K.prop(K.pick(['metal_shelving', 'ebd_gasstation_metal_shelving']), p[0], p[1], s[2]);
                 else { K.prop(K.pick(['psx_supply_crate_1', 'psx_wooden_crate_3', 'psx_wooden_crate_4', 'wrapped_pallet']), p[0], p[1], s[2]); K.prop(K.pick(['psx_metal_barrel_mp_2', 'psx_metal_barrel_mp_3']), p[0] + 0.9, p[1] + 0.5, s[2], { noBlock: true }); } }); k++; }
+        /* THE HOME PACK: the cleaning corner against the front wall beside the door (a broom, a mop in its bucket, the cleaners) */
+        { const bd = besideDoor(K); if (bd != null) { const [x, z0] = K.at(bd, K.nz - 1), z = z0 + K.sz / 2 - 0.3, sd = bd > K.di ? 1 : -1;
+            K.prop(K.pick(['home_straw_broom_01', 'home_broom_01']), x + sd * 0.2, z + 0.1, 180, { noBlock: true }); K.prop('home_mop', x + sd * 0.6, z, 180, { noBlock: true });
+            K.prop('home_metal_bucket', x + sd * 1.0, z - 0.25, 160, { noBlock: true }); K.prop(K.pick(HOME.cleaning), x + sd * 1.5, z - 0.05, 180, { noBlock: true }); } }
         K.floor(U('ConcreteStriped1c'), 0xa8a49c); K.lamps(0xe8f0ff); },
 };
 
