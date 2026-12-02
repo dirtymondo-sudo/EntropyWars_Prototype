@@ -3903,7 +3903,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
 
     function fire(intent, spellId, params) {
         if (_suppressed()) return;
-        if (intent === 'ogact') { try { _ogActFx(spellId, params || {}); } catch (e) { console.warn('[VFX] origami look failed', spellId, e); } return; }   // 🕊 THE ORIGAMI GIRL: a look sent by name (battle.js _ogAct; relayed like every fire)
+        if (intent === 'ogact') { try { _ogActFx(spellId, params || {}); } catch (e) { console.warn('[VFX] origami look failed', spellId, e); } return; }
+        if (intent === 'tgact') { try { _tgActFx(spellId, params || {}); } catch (e) { console.warn('[VFX] tangram look failed', spellId, e); } return; }   // 🧩 THE TANGRAM: a look sent by name (battle.js _tgAct; relayed like every fire)   // 🕊 THE ORIGAMI GIRL: a look sent by name (battle.js _ogAct; relayed like every fire)
         /* Staging beats are resolved from spell DATA, not from SPELL_MAP —
            that's the whole point (a spell with no VFX entry still stages).
            So they're handled before the hasMapping gate, and because they
@@ -77853,6 +77854,51 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     }
     EFFECTS['ogQuiet_fx'] = _pzDef('ogQuiet', { pzOwn: true });
     ['ogSwordigami', 'ogKamikaze', 'ogPaperStar', 'ogPickANumber', 'ogPaperFan', 'ogThousandCranes'].forEach(function (id) { SPELL_MAP[id] = { impact: 'ogQuiet_fx', aoe: 'ogQuiet_fx', aura: 'ogQuiet_fx' }; });
+
+    /* ════ 🧩 THE TANGRAM (2026-12-02, the plan mondo approved). His tans ARE the effect (three-renderer.js THE TANGRAM throws them,
+       holds the shapes and flies them home off the state), so his rows play no stock burst (ogQuiet_fx). Sent by name through
+       fire('tgact') (battle.js _tgAct, relayed): 'home' = a tan's line home, a bright streak in its side's colour (own cyan, the
+       other side pink-orange); 'blade' = the pinwheel cutting someone who stepped beside it; 'sevenboards' = his finisher on the
+       victim (ThreeRenderer.tgAct cuts the victim's own body into the seven tans, square to this camera). Kill switch
+       window.EW_NO_TANGRAM_VFX. Notes: champions-combat.md "THE TANGRAM". ════ */
+    function _tgOff() { return typeof window !== 'undefined' && !!window.EW_NO_TANGRAM_VFX; }
+    function _tgSideCol(p) {
+        var vp = 1;
+        try { vp = (typeof getViewerPlayer === 'function') ? getViewerPlayer() : ((window._NET && window._NET.online && window._NET.myPlayer) || 1); } catch (e) {}
+        return (p.owner == null || p.owner === vp) ? _CEO_ALLY[0] : _CEO_ENEMY[1];
+    }
+    function _tgHomeFx(p) {
+        if (p.sx == null || p.tx == null || (!_pzSeen(p.sx, p.sy) && !_pzSeen(p.tx, p.ty))) return;
+        var F = _nrvFrame(p.sx, p.sy), ts = F.ts, to = _worldPos(p.tx, p.ty), dx = to.x - F.wp.x, dz = to.z - F.wp.z, L = Math.max(1, Math.hypot(dx, dz)), col = _tgSideCol(p);
+        var hold = new THREE.Group(); hold.position.set(dx / 2, ts * 0.3, dz / 2); hold.rotation.y = Math.atan2(dx, dz); F.g.add(hold);
+        var core = new THREE.Mesh(new THREE.PlaneGeometry(ts * 0.05, L), _ogMat(0xffffff, { opacity: 0, depthWrite: false })); core.rotation.x = -Math.PI / 2; core.renderOrder = 161; hold.add(core);
+        var glow = new THREE.Mesh(new THREE.PlaneGeometry(ts * 0.16, L), _ogMat(col, { opacity: 0, depthWrite: false })); glow.rotation.x = -Math.PI / 2; glow.renderOrder = 160; hold.add(glow);
+        return _sigRunOwned(F.g, 520, function (el) {
+            var head = _sigClamp01(el / 380), a = _pzEnv(el, 0, 40, 300, 520);
+            core.scale.y = glow.scale.y = Math.max(0.01, head); core.position.z = glow.position.z = 0;
+            hold.position.set(dx * head / 2, ts * 0.3, dz * head / 2);
+            core.material.opacity = 0.9 * a; glow.material.opacity = 0.55 * a;
+        });
+    }
+    function _tgBladeFx(p) {
+        if (p.tx == null || !_pzSeen(p.tx, p.ty)) return;
+        var F = _nrvFrame(p.tx, p.ty);
+        try { _sigShockRing3D(p.tx, p.ty, { color: _tgSideCol(p), r0: F.ts * 0.2, r1: F.ts * 0.7, ms: 320, opacity: 0.7 }); } catch (e) {}
+    }
+    function _tgActFx(spellId, p) {
+        if (!p || _tgOff()) return;
+        if (p.fx === 'sevenboards') {
+            var TR = (typeof ThreeRenderer !== 'undefined' && ThreeRenderer && typeof ThreeRenderer.tgAct === 'function') ? ThreeRenderer : null;
+            if (!TR || p.uid == null) return;
+            var cd = { x: 0, z: 1 }; try { cd = _nbCamDir(_nrvFrame(p.tx, p.ty)); } catch (e) {}
+            TR.tgAct(p.uid, 'sevenboards', { durMs: p.durMs, cx: cd.x, cz: cd.z });
+            return;
+        }
+        if (_catOff('spells')) return;
+        if (p.fx === 'home') _tgHomeFx(p);
+        else if (p.fx === 'blade') _tgBladeFx(p);
+    }
+    ['tgTanToss', 'tgRocket', 'tgArrowfish', 'tgSquareOne', 'tgPinwheel', 'tgDissection'].forEach(function (id) { SPELL_MAP[id] = { impact: 'ogQuiet_fx', aoe: 'ogQuiet_fx', aura: 'ogQuiet_fx' }; });
 
     /* ════ 🎭 THE ACTOR (2026-11-27, mondo: "an actor/actress ... audition look, red carpet look, romeo and juliet, and action stars ...
        transformations for different spells"). Every look rides fire()'s burst (relayed: the guest sees it), drawn in the caster's side

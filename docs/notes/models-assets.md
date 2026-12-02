@@ -3057,3 +3057,15 @@ any interiors or rooms it would be appropriate, there some stuff for the players
   for scene F), Lost and Found, Clock Room, Laundry, Supply Closet 4B, the Penthouse, Records, Cubicle Floor and the four divisions. Seen: the
   vacuum is modelled LYING DOWN (0.34 m high), so it lies along a wall. A free prop's `face` in a DOOR HQ box room = the heading its front looks
   (0 north, 180 south); a wall row (`wall: 'n'`) turns itself. Notes: areas-complexes.md "THE HOME PACK, GAME-WIDE".
+
+## THE TANGRAM (2026-12-02)
+`Assets/characters/races/tangram/male/tangram.glb` (355 KB, the optimizer kept it: its KTX2 copy came out bigger) = bake-tangram.py
+`build`: the seven tans cut EXACT to mondo's sizes in code (K = 0.8 m a tan unit, slabs 0.10 thick, 12 mm chamfer), one node a tan
+(ewTgBody > ewTgLA, LB, M, SA, SB, Q, P; origin = the tan's centroid), standing as his running-man picture side-on (figure plane YZ,
+front +Z). One 4 x 2 atlas: each tan's face = a Meshy text-to-image board (stained birch plywood, its colour: cobalt, sunflower,
+orange, cherry, violet, grass green, sky blue), the slab edges = one bare plywood edge picture. Meshy Retexture was tried first and
+came out flat grey on a flat face (not used). `bake-tangram.py forms` prints the shapes table three-renderer.js `_TG_FORMS` holds
+(run, rocket = his pictures; fish; square). Rig = procRig 'tangram' (three-renderer.js THE TANGRAM): clips by `_abClip`, the held
+shapes + the loose tans on the board by `_tgTick` after the mixer (a loose tan is the body's own mesh, shared geometry and wood,
+flagged `_ew_parkClone` so _disposeR never frees the body's). Sprite: a render of the model, `Assets/characters/races/tangram/male/tangram_px.png`.
+Source files: project files `tangram-unit/model/`.

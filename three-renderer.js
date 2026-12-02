@@ -23031,6 +23031,409 @@ const ThreeRenderer = (function () {
         clips.castAOE = clips.cast; clips.castUltimate = clips.snSnowDay;
         return clips;
     }
+    /* 🧩 THE TANGRAM (2026-12-02, thread "Plan the Tangram unit"; mondo: "a tangram unit, similar to origami girl ... seven flat
+       polygons ... put together to form shapes", the exact tans from his message, "lets try wood", "one color per piece"). No
+       bones: procRig 'tangram' moves the seven slabs of tangram.glb (bake-tangram.py): ewTgBody > ewTgLA, ewTgLB (the big
+       triangles), ewTgM (the middle one), ewTgSA, ewTgSB (the small ones), ewTgQ (the square), ewTgP (the parallelogram). Each
+       node's origin is its tan's centroid and at rest the seven stand as mondo's running man, side-on in the walking direction
+       (the figure plane is YZ, front +Z, every slab 0.1 thick along X). _tgBuild centres the figure on the square (z - _TG_ZC);
+       on the board _tgTick turns the whole flat figure to show its face to the camera (THE FLAT FIGURE FACES THE LENS).
+       THE SHAPES (_TG_FORMS, from `bake-tangram.py forms`: [z, y, turn, mirror] a tan, turn + = nose up): run, rocket (his
+       picture), fish, square; the pinwheel and the box (flat on the floor) are worked out here. Every change of shape is one
+       motion (_tgMorph): each tan lifts, flies straight to its slot turning as it goes, and lands with a small squash, the big
+       pieces first, ~40 ms apart. The held shapes (Square One, Arrowfish, Pinwheel: STATUS_DEFS tgSquare / tgFish /
+       tgPinwheel) and THE LOOSE TANS (unit._tgLoose, a tan lying on a square of the board) are drawn by _tgTick from the state
+       alone, so the guest sees them from the sync. ThreeRenderer.tgPose(slot, dur, pose) adds or replaces a slot. */
+    var _TG_KEYS = ['LA', 'LB', 'M', 'SA', 'SB', 'Q', 'P'];
+    var _TG_ORDER = { LA: 0, LB: 1, M: 2, P: 3, Q: 4, SA: 5, SB: 6 };   // the big pieces move first
+    var _TG_ZC = 0.6226, _TG_T = 0.1;
+    var _TG_FORMS = {
+        run: { LA: [0.5447, 1.2151, 0, 0], LB: [0.5686, 0.7925, 0, 0], M: [0.2642, 0.5233, 0, 0], SA: [0.4377, 0.2063, 0, 0], SB: [1.0755, 0.5899, 0, 0], Q: [0.4151, 1.6123, 0, 0], P: [0.8925, 1.1189, 0, 0] },
+        rocket: { LA: [0.7199, 1.0027, 2.3554, 0], LB: [0.5865, 0.6, 2.3578, 0], M: [0.5865, 1.272, -0.7788, 0], SA: [0.6532, 1.4747, 1.5685, 0], SB: [0.9865, 0.2, 2.3628, 0], Q: [0.8532, 0.4, 0.2585, 0], P: [0.3532, 0.3, -0.7898, 0] },
+        fish: { LA: [0.6642, 0.7333, 0.7821, 0], LB: [0.6642, 0.4667, 0.787, 0], M: [0.0754, 0.6, -3.14, 0], SA: [0.5309, 1.0, -0.0023, 0], SB: [0.5309, 0.2, -0.7788, 0], Q: [1.2642, 0.6, 0.2585, 0], P: [0.9642, 1.1, -0.781, 1] },
+        square: { LA: [0.3865, 0.4, -0.7887, 0], LB: [0.6532, 0.6667, 0.787, 0], M: [0.9199, 0.1333, 2.3578, 0], SA: [0.7865, 0.4, 3.1393, 0], SB: [0.4532, 0.0667, 0.792, 0], Q: [0.6532, 0.2, 0.2585, 0], P: [0.9532, 0.5, -0.7898, 0] }
+    };
+    var _tgS = _vrS, _tgB = _vrBump;
+    function _tgSin(u, hz, ph) { return Math.sin((u * hz + (ph || 0)) * Math.PI * 2); }
+    var _tgQa = new THREE.Quaternion(), _tgQb = new THREE.Quaternion(), _tgQc = new THREE.Quaternion(), _tgAX = new THREE.Vector3(1, 0, 0), _tgAY = new THREE.Vector3(0, 1, 0), _tgAZ = new THREE.Vector3(0, 0, 1);
+    /* a tan's place in a shape: { p: [x, y, z] in the body's frame, q: Quaternion }. `o`: spin (the pinwheel's turn), lift (y) */
+    function _tgSlot(form, k, o) {
+        o = o || {};
+        var f, q = new THREE.Quaternion();
+        if (form === 'pin') {   // the pinwheel: the seven lie flat in a ring round him, tips out, and turn like blades
+            var th = _TG_ORDER[k] / 7 * Math.PI * 2 + (o.spin || 0), r = 0.95 + (k === 'LA' || k === 'LB' ? 0.12 : 0);
+            q.setFromAxisAngle(_tgAY, th).multiply(_tgQa.setFromAxisAngle(_tgAZ, Math.PI / 2)).multiply(_tgQb.setFromAxisAngle(_tgAX, -Math.PI / 4));
+            return { p: [Math.sin(th) * r, 0.95 + (o.lift || 0) + 0.04 * Math.sin(th * 3), Math.cos(th) * r], q: q };
+        }
+        if (form === 'box') {   // death: flat on the floor, the solved square (back in the box)
+            f = _TG_FORMS.square[k];
+            q.setFromAxisAngle(_tgAZ, Math.PI / 2).multiply(_tgQa.setFromAxisAngle(_tgAX, -f[2]));
+            if (f[3]) q.multiply(_tgQb.setFromAxisAngle(_tgAY, Math.PI));
+            return { p: [-(f[1] - 0.4), _TG_T / 2, f[0] - _TG_ZC], q: q };
+        }
+        f = (_TG_FORMS[form] || _TG_FORMS.run)[k];
+        q.setFromAxisAngle(_tgAX, -f[2]);
+        if (f[3]) q.multiply(_tgQa.setFromAxisAngle(_tgAY, Math.PI));
+        return { p: [0, f[1] + (o.lift || 0), f[0] - _TG_ZC], q: q };
+    }
+    /* one tan between two shapes: w 0..1 (its own, staggered), lifting on the way and landing with a squash */
+    function _tgBetween(R, P, k, a, b, w, o) {
+        o = o || {};
+        var A = typeof a === 'string' ? _tgSlot(a, k, o.ao) : a, B = typeof b === 'string' ? _tgSlot(b, k, o.bo) : b, rest = R.rest[k];
+        var s = w * w * (3 - 2 * w), arc = Math.sin(Math.PI * Math.min(1, w)) * (o.arc == null ? 0.16 : o.arc);
+        var q = new THREE.Quaternion().copy(A.q).slerp(B.q, s), sq = o.squash === false ? 0 : _tgB(w, 0.82, 0.92, 1.0) * 0.18;
+        P['ewTg' + k] = { p: [A.p[0] + (B.p[0] - A.p[0]) * s - rest.x, A.p[1] + (B.p[1] - A.p[1]) * s + arc - rest.y, A.p[2] + (B.p[2] - A.p[2]) * s - rest.z],
+                          qa: [q.x, q.y, q.z, q.w], s: [1 + sq * 0.5, 1 - sq, 1 + sq * 0.5] };
+        return P;
+    }
+    /* the whole set from one shape to another inside a clip's window [u0, u1]: the big pieces first */
+    function _tgMorph(R, P, u, u0, u1, a, b, o) {
+        var span = Math.max(0.02, u1 - u0), lag = Math.min(0.045, span * 0.08);
+        for (var i = 0; i < 7; i++) {
+            var k = _TG_KEYS[i], st = u0 + _TG_ORDER[k] * lag, w = Math.max(0, Math.min(1, (u - st) / Math.max(0.02, span - 6 * lag)));
+            _tgBetween(R, P, k, a, b, w, o);
+        }
+        return P;
+    }
+    /* a tan held in a shape, with a nudge: d = [dx, dy, dz], r = extra turn in the figure plane (about X) */
+    function _tgHold(R, P, k, form, d, r, o) {
+        var S = _tgSlot(form, k, o), rest = R.rest[k], q = S.q.clone();
+        if (r) q.multiply(_tgQc.setFromAxisAngle(_tgAX, -r));
+        d = d || [0, 0, 0];
+        P['ewTg' + k] = { p: [S.p[0] + d[0] - rest.x, S.p[1] + d[1] - rest.y, S.p[2] + d[2] - rest.z], qa: [q.x, q.y, q.z, q.w], s: d[3] != null ? d[3] : 1 };
+        return P;
+    }
+    /* the running man with the gaps between the pieces breathing open (g = how far, from the figure's middle) */
+    function _tgRun(R, P, g, extra) {
+        for (var i = 0; i < 7; i++) {
+            var k = _TG_KEYS[i], rs = R.rest[k], dz = rs.z, dy = rs.y - 0.9, l = Math.hypot(dz, dy) || 1, x = extra && extra[k];
+            _tgHold(R, P, k, 'run', [x && x[0] || 0, dy / l * g + (x && x[1] || 0), dz / l * g + (x && x[2] || 0), x && x[4]], x && x[3]);
+        }
+        return P;
+    }
+    var _TG_POSES = {
+        /* idle (4 s): the gaps between the pieces open a few centimetres and close again, like breathing; the arm sways */
+        idle: [4.0, function (u, R) {
+            var br = 0.5 + 0.5 * _tgSin(u, 2, -0.25);
+            return _tgRun(R, {}, 0.025 * br, { P: [0, 0, 0, 0.1 * _tgSin(u, 1)], Q: [0, 0.01 * br, 0.008 * _tgSin(u, 1, 0.3), 0.05 * _tgSin(u, 1, 0.1)], SB: [0, 0, 0, 0.12 * _tgSin(u, 1, 0.5)] });
+        }],
+        /* walk (0.8 s loop): the chest leans into the step, the hips rock, the back leg and the front foot swing opposite, the hand
+           swings against the leg, the head bobs, the arm is a pendulum */
+        walk: [0.8, function (u, R) {
+            var w = _tgSin(u, 1), hop = Math.abs(_tgSin(u, 1));
+            var P = _tgRun(R, {}, 0.01, {
+                LA: [0, 0.02 * hop, 0.02, 0.08 + 0.05 * w], LB: [0, 0.015 * hop, 0.03 * w, 0.06 * w],
+                M: [0, 0.02 * hop + 0.04 * Math.max(0, -w), -0.1 * w, -0.4 * w], SA: [0, 0.05 * Math.max(0, w), 0.12 * w, 0.45 * w],
+                SB: [0, 0.02 * hop, -0.09 * w, -0.5 * w], Q: [0, 0.03 * hop, 0.03, 0.06 * w], P: [0, 0.02 * hop, 0.05 * w, 0.4 * w] });
+            return P;
+        }],
+        /* the jab (basic attack, 0.9 s, lands at 0.42): the shoulder turns in, the hand triangle shoots out flat and spinning, then back */
+        castMelee: [0.9, function (u, R) {
+            var wind = _tgB(u, 0.0, 0.2, 0.36), out = _tgS(u, 0.3, 0.42) * (1 - _tgS(u, 0.6, 0.85));
+            var P = _tgRun(R, {}, 0.01, { LA: [0, 0, -0.04 * wind + 0.05 * out, 0.15 * wind - 0.15 * out], P: [0, 0, -0.08 * wind, 0.5 * wind - 0.3 * out], LB: [0, 0, 0, 0], M: [0, 0, 0, 0] });
+            var S = _tgSlot('run', 'SB'), rs = R.rest.SB, q = S.q.clone().multiply(_tgQc.setFromAxisAngle(_tgAX, -(0.6 * wind + out * Math.PI * 6)));
+            P.ewTgSB = { p: [S.p[0] - rs.x, S.p[1] - rs.y + 0.2 * out, S.p[2] - rs.z - 0.15 * wind + 1.5 * out], qa: [q.x, q.y, q.z, q.w] };
+            return P;
+        }],
+        /* a cast (1.2 s): every piece pushes out from the middle and snaps back in */
+        cast: [1.2, function (u, R) { var a = _tgB(u, 0.05, 0.4, 0.8); return _tgRun(R, {}, 0.22 * a, { P: [0, 0.15 * a, 0, 0.8 * a], SB: [0, 0.1 * a, 0, -0.6 * a] }); }],
+        castSupport: [1.0, function (u, R) { var a = _tgB(u, 0.05, 0.35, 0.8); return _tgRun(R, {}, 0.12 * a, { P: [0, 0.2 * a, 0, 1.2 * a] }); }],
+        /* hit (0.6 s): every piece jolts outward and snaps back into place */
+        hit: [0.6, function (u, R) { var k = _tgB(u, 0.0, 0.12, 0.6); return _tgRun(R, {}, 0.18 * k, { Q: [0, 0, -0.08 * k, 0.4 * k], LA: [0, 0, -0.05 * k, -0.2 * k] }); }],
+        /* 🧩 THE MOVES (data.js RACE_ABILITIES tangram, `animSlot` + `animStrikeMs` on each row) */
+        /* Tan Toss (1.2 s, the throw at 0.45 = 540 ms): the chest twists back, both small triangles spin out like shuriken
+           (they lie on the board after: THE LOOSE TANS, _tgTick) */
+        tgToss: [1.2, function (u, R) {
+            var wind = _tgB(u, 0.0, 0.3, 0.45), thr = _tgS(u, 0.36, 0.6), back = _tgB(u, 0.36, 0.5, 0.8);
+            var P = _tgRun(R, {}, 0.01, { LA: [0, 0, -0.06 * wind + 0.06 * back, 0.25 * wind - 0.2 * back], P: [0, 0.1 * wind, -0.12 * wind, 0.9 * wind - 0.6 * back], LB: [0, 0, 0, 0], M: [0, 0, 0, 0], Q: [0, 0, -0.03 * wind, 0] });
+            ['SA', 'SB'].forEach(function (k, i) {
+                var S = _tgSlot('run', k), rs = R.rest[k], t = Math.max(0, thr - i * 0.08), q = S.q.clone().multiply(_tgQc.setFromAxisAngle(_tgAY, t * Math.PI * 8));
+                P['ewTg' + k] = { p: [S.p[0] - rs.x + (i ? -0.2 : 0.2) * t, S.p[1] - rs.y + (1.2 - S.p[1]) * Math.min(1, wind * 2) * (1 - t) + 1.3 * Math.sin(Math.PI * t) * 0.4, S.p[2] - rs.z + 5 * t], qa: [q.x, q.y, q.z, q.w], s: 1 - 0.999 * _tgS(u, 0.9, 1.0) };
+            });
+            return P;
+        }],
+        /* Rocket (1.6 s, lands at 0.62 = 990 ms): it snaps into the rocket, crouches, lifts off and comes down nose first; the three
+           fins break off on landing (they lie on the board after) and the rest snaps back into the running man */
+        tgRocket: [1.6, function (u, R) {
+            var P = {};
+            if (u < 0.3) _tgMorph(R, P, u, 0.0, 0.26, 'run', 'rocket');
+            else if (u < 0.66) {
+                var c = _tgB(u, 0.28, 0.34, 0.4), up = _tgS(u, 0.36, 0.5) * (1 - _tgS(u, 0.52, 0.62));
+                _TG_KEYS.forEach(function (k) { _tgHold(R, P, k, 'rocket', [0, -0.08 * c + 1.6 * up, 0.0, k === 'SA' ? [1, 1 + 0.15 * c, 1] : 1], 0); });
+                P.ewTgBody = { rw: [0.5 * _tgS(u, 0.5, 0.62), 0, 0] };
+            } else {
+                _tgMorph(R, P, u, 0.7, 0.98, 'rocket', 'run');
+                ['SB', 'Q', 'P'].forEach(function (k, i) { var b = P['ewTg' + k]; if (b) b.s = 1 - 0.999 * _tgS(u, 0.64 + 0.02 * i, 0.7 + 0.02 * i); });
+            }
+            return P;
+        }],
+        /* Arrowfish (1.4 s, the swim at 0.4-0.7): the fish, the tail flicks, the fins flutter; Arrowfish holds the fish after */
+        tgFish: [1.4, function (u, R) {
+            var P = _tgMorph(R, {}, u, 0.0, 0.3, 'run', 'fish');
+            if (u >= 0.3) {
+                var sw = _tgS(u, 0.3, 0.4), fl = _tgSin(u, 6);
+                _TG_KEYS.forEach(function (k) { _tgHold(R, P, k, 'fish', [0, 0.04 * sw * fl * (k === 'M' ? 2 : 0.5), 0], (k === 'M' ? 0.5 : k === 'SA' || k === 'SB' ? 0.25 : 0) * fl * sw); });
+                P.ewTgBody = { p: [0, 0.1 * _tgB(u, 0.38, 0.55, 0.75), 0], rw: [0, 0.12 * fl * sw, 0] };
+            }
+            return P;
+        }],
+        /* Square One (1.2 s): every loose tan home first (_tgTick flies them in), then the solved square stands up on his square */
+        tgSquare: [1.2, function (u, R) { var P = _tgMorph(R, {}, u, 0.1, 0.8, 'run', 'square', { arc: 0.3 }); P.ewTgBody = { p: [0, 0.05 * _tgB(u, 0.78, 0.86, 1.0), 0] }; return P; }],
+        /* Pinwheel (1.4 s, the blades bite at 0.45 = 630 ms): all seven fan out round him and spin; Pinwheel holds the ring after */
+        tgPinwheel: [1.4, function (u, R) {
+            var sp = _tgS(u, 0.2, 1.0) * Math.PI * 8;
+            return _tgMorph(R, {}, u, 0.0, 0.35, 'run', 'pin', { bo: { spin: sp }, arc: 0.25 });
+        }],
+        /* Dissection (1.4 s, the burst at 0.42 = 590 ms): he bursts apart, each tan tumbling up and away (they lie on the 3 x 3 after) */
+        tgDissect: [1.4, function (u, R) {
+            var gather = _tgB(u, 0.0, 0.28, 0.4), b = _tgS(u, 0.36, 0.75), P = _tgRun(R, {}, -0.12 * gather, {});
+            _TG_KEYS.forEach(function (k, i) {
+                var S = _tgSlot('run', k), rs = R.rest[k], th = i / 7 * Math.PI * 2, q = S.q.clone().multiply(_tgQc.setFromAxisAngle(_tgAX, b * (3 + i))).premultiply(_tgQb.setFromAxisAngle(_tgAY, b * (i % 2 ? 2 : -2)));
+                P['ewTg' + k] = { p: [S.p[0] - rs.x + Math.sin(th) * 3 * b, S.p[1] - rs.y - 0.1 * gather + 2.2 * Math.sin(Math.PI * b * 0.85), S.p[2] - rs.z + Math.cos(th) * 3 * b], qa: [q.x, q.y, q.z, q.w], s: 1 - 0.999 * _tgS(u, 0.78, 0.86) };
+            });
+            return P;
+        }],
+        /* death (2.2 s, held): the pieces drop, slide flat and settle into the square on the floor, back in the box */
+        death: [2.2, function (u, R) {
+            var P = {};
+            if (u < 0.35) { var c = _tgS(u, 0.0, 0.35); _TG_KEYS.forEach(function (k, i) { var rs = R.rest[k]; _tgHold(R, P, k, 'run', [0.05 * (i - 3) * c, -Math.min(rs.y - 0.12, 1.1 * c * c * rs.y), 0.1 * Math.sin(i * 1.7) * c], 0.8 * c * (i % 2 ? 1 : -1)); }); }
+            else {
+                var mid = {}; _TG_KEYS.forEach(function (k, i) { var rs = R.rest[k], S = _tgSlot('run', k), q = S.q.clone().multiply(_tgQc.setFromAxisAngle(_tgAX, -0.8 * (i % 2 ? 1 : -1))); mid[k] = { p: [S.p[0] + 0.05 * (i - 3), 0.12, S.p[2] + 0.1 * Math.sin(i * 1.7)], q: q }; });
+                _TG_KEYS.forEach(function (k) { _tgBetween(R, P, k, mid[k], 'box', Math.min(1, (u - 0.35) / 0.55 - _TG_ORDER[k] * 0.04), { arc: 0.06 }); });
+            }
+            return P;
+        }]
+    };
+    /* the held shapes (a status) and the pieces out on the board are drawn here, after the clip */
+    function _tgBuild(root) {
+        if (!root.getObjectByName('ewTgBody') || !root.getObjectByName('ewTgLA')) return null;
+        var R = { n: {}, rest: {} };
+        var body = root.getObjectByName('ewTgBody');
+        R.n.ewTgBody = { p: body.position.clone(), q: body.quaternion.clone(), s: body.scale.clone() };
+        _TG_KEYS.forEach(function (k) {
+            var o = root.getObjectByName('ewTg' + k); if (!o) return;
+            if (!o._ewTgC) { o.position.z -= _TG_ZC; o._ewTgC = true; }   // the figure centred on his square
+            R.n['ewTg' + k] = { p: o.position.clone(), q: o.quaternion.clone(), s: o.scale.clone() };
+            R.rest[k] = o.position.clone();
+        });
+        var clips = {};
+        Object.keys(_TG_POSES).forEach(function (slot) { var p = _TG_POSES[slot]; clips[slot] = _abClip(slot, p[0], function (u) { return p[1](u, R); }, R); });
+        clips.run = clips.walk; clips.attack = clips.castMelee;
+        clips.castMagic = clips.cast; clips.castRanged = clips.tgToss; clips.castHeal = clips.castSupport;
+        clips.castAOE = clips.tgPinwheel; clips.castUltimate = clips.tgDissect;
+        return clips;
+    }
+    /* ── THE TANGRAM ON THE BOARD: the held shape, the loose tans ──
+       Read from the unit alone (statuses + unit._tgLoose [{k, x, y}]), so the guest draws the same. A loose tan is the body's own
+       mesh (geometry + wood shared, nothing new to free but the Mesh) lying flat on its square, next to the board's units; the
+       body's piece shrinks to nothing while it is out. When it comes home it flies back edge-first to his square. */
+    var _TG_HELD = { tgSquare: ['square', 'tgSquare'], tgFish: ['fish', 'tgFish'], tgPinwheel: ['pin', 'tgPinwheel'] };
+    function _tgHeldOf(u) {
+        if (!u || !u.status) return null;
+        for (var id in _TG_HELD) if (u.status[id] > 0) return _TG_HELD[id];
+        return null;
+    }
+    var _tgV = new THREE.Vector3(), _tgV2 = new THREE.Vector3(), _tgQm = new THREE.Quaternion();
+    function _tgTick(entry, uid, dt) {
+        var m = entry.model; if (!m) return;
+        var T = entry._ew_tg || (entry._ew_tg = { w: 0, form: null, spin: 0, loose: {}, nodes: null });
+        if (!T.nodes || T.model !== m) { T.nodes = {}; T.model = m; _TG_KEYS.forEach(function (k) { T.nodes[k] = m.getObjectByName('ewTg' + k); }); }
+        if (!T.nodes.LA) return;
+        var u = _findUnit(uid), dying = !u || u.dead || u._dying || _deathTweens.has(uid);
+        /* the held shape: eased in over the clip's pose, out while another move plays (its own clip ends in the shape: no pop) */
+        var held = dying ? null : _tgHeldOf(u), shot = entry._ew_oneShot && _animNow() < entry._ew_oneShot.until ? entry._ew_oneShot.name : null;
+        if (held) {
+            if (shot === held[1]) { T.w = 0; T.ready = held[0]; }
+            else if (shot) T.w = Math.max(0, T.w - dt / 0.15);
+            else { if (T.ready === held[0]) T.w = 1; T.ready = null; T.w = Math.min(1, T.w + dt / 0.3); }
+            T.form = held[0];
+        } else { T.ready = null; T.w = Math.max(0, T.w - dt / 0.3); }
+        T.spin += dt * (T.form === 'pin' ? 5.5 : 0);
+        if (T.w > 0.001 && T.form) {
+            var bob = Math.sin(performance.now() / 600) * 0.02;
+            _TG_KEYS.forEach(function (k) {
+                var n = T.nodes[k]; if (!n) return;
+                var S = _tgSlot(T.form, k, { spin: T.spin, lift: T.form === 'fish' ? 0.15 + bob : (T.form === 'pin' ? bob : 0) });
+                _tgV.set(S.p[0], S.p[1], S.p[2]);
+                n.position.lerp(_tgV, T.w); n.quaternion.slerp(S.q, T.w);
+                n.scale.lerp(_tgV2.set(1, 1, 1), T.w);
+            });
+        }
+        /* THE FLAT FIGURE FACES THE LENS (Paper Mario's rule): the seven stand in one plane, so the whole body turns on its
+           post (yaw only) to show that plane to the camera, the running man's nose on whichever side he is heading */
+        var body = T.body || (T.body = m.getObjectByName('ewTgBody')), cam = (typeof ThreeCamera !== 'undefined' && ThreeCamera.getCamera) ? ThreeCamera.getCamera() : null;
+        if (body && body.parent && cam && !dying) {
+            body.parent.updateWorldMatrix(true, false);
+            _tgV.copy(cam.position); body.parent.worldToLocal(_tgV);
+            var cdx = _tgV.x - body.position.x, cdz = _tgV.z - body.position.z;
+            if (cdx * cdx + cdz * cdz > 1e-6) {
+                var a0 = Math.atan2(-cdz, cdx), a1 = a0 + Math.PI, pick = Math.cos(a0) >= Math.cos(a1) ? a0 : a1;
+                var wrap = function (d) { while (d > Math.PI) d -= 2 * Math.PI; while (d < -Math.PI) d += 2 * Math.PI; return d; };
+                if (T.yaw != null && Math.abs(Math.cos(a0)) < 0.3) pick = Math.abs(wrap(a0 - T.yaw)) < Math.abs(wrap(a1 - T.yaw)) ? a0 : a1;   // side-on to the lens: keep the side it shows
+                T.yaw = T.yaw == null ? pick : T.yaw + wrap(pick - T.yaw) * Math.min(1, dt * 8);
+                body.quaternion.premultiply(_tgQm.setFromAxisAngle(_tgAY, T.yaw));
+            }
+        }
+        /* THE LOOSE TANS */
+        var L = (!dying && u && Array.isArray(u._tgLoose)) ? u._tgLoose : [], have = {}, i, k;
+        for (i = 0; i < L.length; i++) if (L[i] && T.nodes[L[i].k]) have[L[i].k] = L[i];
+        var par = entry.group && entry.group.parent, ts = CONFIG.tileSize || BASE_TILE;
+        for (k in have) {
+            var rec = T.loose[k], at = have[k], n2 = T.nodes[k];
+            if (!par) break;
+            if (!rec || rec.home) {
+                if (rec && rec.mesh) { if (rec.mesh.parent) rec.mesh.parent.remove(rec.mesh); }
+                var mesh = new THREE.Mesh(n2.geometry, n2.material);
+                mesh.name = 'ew_tangram_tan'; mesh.castShadow = true; mesh._ew_mover = true; mesh._ew_parkClone = true;   /* (_disposeR: the body's geometry + wood are not this copy's to free) */ mesh._ew_noBatch = true; mesh._ew_noInstance = true; mesh.matrixAutoUpdate = true;
+                par.add(mesh);
+                rec = T.loose[k] = { mesh: mesh, x: null, y: null, t: 0, yaw: (_TG_ORDER[k] * 1.3) % (Math.PI * 2) };
+            }
+            if (rec.x !== at.x || rec.y !== at.y) { rec.x = at.x; rec.y = at.y; rec.t = 0; }
+            rec.t += dt;
+            /* its size on the board = the body's own (heightRatio fit) */
+            m.updateWorldMatrix(true, false); m.getWorldScale(_tgV2); par.updateWorldMatrix(true, false); par.getWorldScale(_tgV);
+            var scl = _tgV2.y / Math.max(1e-6, _tgV.y);
+            var gx = at.x * ts + ts / 2, gz = at.y * ts + ts / 2, gy = 0;
+            try { gy = _tileSurfaceY(at.x, at.y); } catch (eY) { gy = 0; }
+            var land = Math.min(1, rec.t / 0.3), drop = (1 - land) * (1 - land) * ts * 0.9;
+            rec.mesh.position.set(gx, gy + _TG_T * scl / 2 + drop + ts * 0.02, gz);   /* a thrown tan drops onto its square, spinning */
+            rec.mesh.quaternion.setFromAxisAngle(_tgAY, rec.yaw + (1 - land) * 6).multiply(_tgQm.setFromAxisAngle(_tgAZ, Math.PI / 2));
+            rec.mesh.scale.setScalar(scl);
+            if (n2) n2.scale.setScalar(1e-4);
+        }
+        for (k in T.loose) {
+            var r2 = T.loose[k]; if (have[k]) continue;
+            if (!r2.home) { r2.home = true; r2.t = 0; r2.from = r2.mesh.position.clone(); r2.q0 = r2.mesh.quaternion.clone(); }
+            r2.t += dt;
+            var f = Math.min(1, r2.t / 0.38), n3 = T.nodes[k];
+            if (n3 && entry.group && !dying) {
+                n3.getWorldPosition(_tgV); if (r2.mesh.parent) r2.mesh.parent.worldToLocal(_tgV);
+                r2.mesh.position.copy(r2.from).lerp(_tgV, f * f); r2.mesh.position.y += Math.sin(Math.PI * f) * ts * 0.25;
+                r2.mesh.quaternion.copy(r2.q0).multiply(_tgQm.setFromAxisAngle(_tgAX, f * Math.PI * 4));   // edge-first, spinning
+                if (f < 1) n3.scale.setScalar(1e-4);
+            }
+            if (f >= 1 || dying) { if (r2.mesh.parent) r2.mesh.parent.remove(r2.mesh); delete T.loose[k]; }
+        }
+    }
+    function _tgDrop(entry) {   // the entry goes: its loose tans go with it (the meshes only: the geometry and wood are the body's)
+        var T = entry && entry._ew_tg; if (!T) return;
+        for (var k in T.loose) { var r = T.loose[k]; if (r.mesh && r.mesh.parent) r.mesh.parent.remove(r.mesh); }
+        T.loose = {};
+    }
+    /* 🧩 SEVEN BOARDS OF SKILL (the Tangram's finisher, 七巧板): the victim's OWN body (seven THE REAL BODIES doubles, _unitDouble)
+       cut along the solved square's lines as the camera sees it: each double keeps one tan of the square (its materials clip
+       to that tan's prism, three or four planes, every tan is convex). Bright cuts run along the lines one after another, then
+       the seven pieces part, fall flat on their backs and slide together into the solved square on the floor, where they
+       stay while it dies. tgAct(uid, 'sevenboards', { durMs, cx, cz }) on the VICTIM: durMs = when the cut lands, (cx, cz) =
+       toward the camera (the effect's own frame). The pieces' clip planes move with them each frame (_tgCutStep). */
+    var _TG_SQ = { LA: [[0, 0], [0.5, 0.5], [0, 1]], LB: [[0, 0], [1, 0], [0.5, 0.5]], M: [[1, 0.5], [1, 1], [0.5, 1]], SA: [[0.5, 0.5], [0.75, 0.25], [0.75, 0.75]],
+                   Q: [[0.5, 0.5], [0.75, 0.75], [0.5, 1], [0.25, 0.75]], SB: [[0, 1], [0.25, 0.75], [0.5, 1]], P: [[0.75, 0.25], [1, 0], [1, 0.5], [0.75, 0.75]] };   // y down, as drawn
+    var _tgCuts = new Map();
+    function _tgSevenBoards(uid, o) {
+        o = o || {};
+        var e = unitEntries.get(uid); if (!e || !e.group || !e.group.parent || !e.model || _tgCuts.has(uid)) return false;
+        var par = e.group.parent, ts = CONFIG.tileSize || BASE_TILE;
+        try { renderer.localClippingEnabled = true; } catch (eR) {}
+        var cl = Math.hypot(o.cx || 0, o.cz || 0) || 1, bx = (o.cx || 0) / cl, bz = (o.cz || 1) / cl;   // toward the camera
+        if (!o.cx && !o.cz) { bx = 0; bz = 1; }
+        var rx = bz, rz = -bx;   // the camera's right on the floor
+        par.updateWorldMatrix(true, false);
+        var Pw = par.matrixWorld.clone(), Pinv = Pw.clone().invert();
+        var C = e.group.position.clone(), pieces = [], dbl0 = null;
+        _TG_KEYS.forEach(function (k) {
+            var d = _unitDouble(uid, {}); if (!d) return;
+            if (!dbl0) dbl0 = d;
+            var S = (d.height || ts) * 1.06, y0 = C.y - S * 0.03;
+            /* square (u right, v up) -> the board frame, on the body's front plane */
+            var at = function (u, v) { return new THREE.Vector3(C.x + (u - 0.5) * S * rx, y0 + v * S, C.z + (u - 0.5) * S * rz); };
+            var poly = _TG_SQ[k].map(function (p) { return [p[0], 1 - p[1]]; }), n = poly.length, cu = 0, cv = 0, i;
+            for (i = 0; i < n; i++) { cu += poly[i][0] / n; cv += poly[i][1] / n; }
+            var planes = [];
+            for (i = 0; i < n; i++) {
+                var a = poly[i], b = poly[(i + 1) % n], ex = b[0] - a[0], ey = b[1] - a[1], nx = -ey, ny = ex;
+                if ((cu - a[0]) * nx + (cv - a[1]) * ny < 0) { nx = -nx; ny = -ny; }   // the normal into the tan
+                var nl = Math.hypot(nx, ny), N = new THREE.Vector3(nx / nl * rx, ny / nl, nx / nl * rz).transformDirection(Pw);
+                var P0 = at(a[0], a[1]).applyMatrix4(Pw);
+                planes.push(new THREE.Plane().setFromNormalAndCoplanarPoint(N, P0));
+            }
+            var live = planes.map(function (p) { return p.clone(); });
+            d.mats.forEach(function (m) { m.clippingPlanes = live; m.clipShadows = true; m.needsUpdate = true; });
+            var W = new THREE.Group(); W.matrixAutoUpdate = false; W.name = 'ew_tangram_cut'; W._ew_mover = true; W._ew_noBatch = true; W._ew_noInstance = true;
+            d.group.position.copy(C); d.group.children[0].rotation.y = d.yaw;
+            W.add(d.group); par.add(W);
+            pieces.push({ k: k, d: d, W: W, base: planes, live: live, pv: at(cu, cv), u: cu, v: cv, S: S, y0: y0 });
+        });
+        if (!pieces.length) return false;
+        dbl0.hideReal(true);
+        _tgCuts.set(uid, { t: 0, cut: Math.max(0.5, (+o.durMs || 1400) / 1000), pieces: pieces, par: par, Pw: Pw, Pinv: Pinv, b: new THREE.Vector3(bx, 0, bz), r: new THREE.Vector3(rx, 0, rz), C: C, d0: dbl0, lines: _tgCutLines(par, C, pieces[0].S, pieces[0].y0, rx, rz, bx, bz) });
+        return true;
+    }
+    /* the cut lines: every inside edge of the solved square, a thin bright bar each, lit one after another */
+    function _tgCutLines(par, C, S, y0, rx, rz, bx, bz) {
+        var seen = {}, segs = [];
+        _TG_KEYS.forEach(function (k) {
+            var p = _TG_SQ[k];
+            for (var i = 0; i < p.length; i++) {
+                var a = p[i], b = p[(i + 1) % p.length], key = [a, b].map(String).sort().join('|');
+                if (seen[key]) continue; seen[key] = 1;
+                var onEdge = (a[0] === b[0] && (a[0] === 0 || a[0] === 1)) || (a[1] === b[1] && (a[1] === 0 || a[1] === 1));
+                if (!onEdge) segs.push([a, b]);
+            }
+        });
+        var out = [];
+        segs.forEach(function (s, i) {
+            var u0 = s[0][0], v0 = 1 - s[0][1], u1 = s[1][0], v1 = 1 - s[1][1];
+            var A = new THREE.Vector3(C.x + (u0 - 0.5) * S * rx + bx * S * 0.2, y0 + v0 * S, C.z + (u0 - 0.5) * S * rz + bz * S * 0.2);
+            var B = new THREE.Vector3(C.x + (u1 - 0.5) * S * rx + bx * S * 0.2, y0 + v1 * S, C.z + (u1 - 0.5) * S * rz + bz * S * 0.2);
+            var L = A.distanceTo(B), m = new THREE.Mesh(new THREE.BoxGeometry(S * 0.016, S * 0.016, L), new THREE.MeshBasicMaterial({ color: 0xfff6d8, transparent: true, opacity: 0, depthWrite: false, depthTest: false }));
+            m.position.copy(A).add(B).multiplyScalar(0.5); m.lookAt(B.x, B.y, B.z); m.renderOrder = 30; m.scale.z = 0.001; m.name = 'ew_tangram_cutline';
+            par.add(m); out.push({ m: m, i: i, n: segs.length });
+        });
+        return out;
+    }
+    var _tgM = new THREE.Matrix4(), _tgM2 = new THREE.Matrix4(), _tgMq = new THREE.Quaternion(), _tgMv = new THREE.Vector3(), _tgUp = new THREE.Vector3(0, 1, 0);
+    function _tgCutStep(dt) {
+        _tgCuts.forEach(function (R, uid) {
+            R.t += dt;
+            var t = R.t, cut = R.cut, j;
+            /* the cuts: one line after another in the 0.55 s before the blow lands */
+            for (j = 0; j < R.lines.length; j++) {
+                var L = R.lines[j], s0 = cut - 0.55 + 0.55 * L.i / L.n, a = Math.max(0, Math.min(1, (t - s0) / 0.08)), f = 1 - Math.max(0, Math.min(1, (t - cut - 0.25) / 0.4));
+                L.m.scale.z = Math.max(0.001, a); L.m.material.opacity = 0.95 * a * f;
+            }
+            var tt = t - cut, sep = _vrS(tt, 0, 0.25), fall = _vrS(tt, 0.2, 0.75), slide = _vrS(tt, 0.85, 1.4), sink = _vrS(tt, 4.2, 5.2);
+            var flat = _tgMq.setFromUnitVectors(R.b, _tgUp);
+            R.pieces.forEach(function (p, i) {
+                var du = p.u - 0.5, dv = p.v - 0.5, dl = Math.hypot(du, dv) || 1;
+                /* upright, parted: out from the square's middle */
+                var up = new THREE.Vector3().copy(p.pv).addScaledVector(R.r, du / dl * p.S * 0.1 * sep).add(new THREE.Vector3(0, dv / dl * p.S * 0.1 * sep, 0));
+                /* flat on the floor, apart, then slid together (u along the right, v away from the camera) */
+                var spread = 0.35 * (1 - slide) + 0.0;
+                var fl = new THREE.Vector3().copy(R.C).addScaledVector(R.r, du * p.S * (1 + spread)).addScaledVector(R.b, -dv * p.S * (1 + spread) - p.S * 0.55);
+                fl.y = R.C.y + p.S * 0.05 - sink * p.S * 0.3;
+                var tgt = up.lerp(fl, fall); tgt.y += Math.sin(Math.PI * fall) * p.S * 0.25;
+                var q = new THREE.Quaternion().slerp(flat, fall);
+                /* M = T(tgt) R T(-pivot) */
+                _tgM.makeTranslation(tgt.x, tgt.y, tgt.z).multiply(_tgM2.makeRotationFromQuaternion(q)).multiply(new THREE.Matrix4().makeTranslation(-p.pv.x, -p.pv.y, -p.pv.z));
+                p.W.matrix.copy(_tgM); p.W.matrixWorldNeedsUpdate = true;
+                var Mw = new THREE.Matrix4().multiplyMatrices(R.Pw, _tgM).multiply(R.Pinv);
+                for (j = 0; j < p.base.length; j++) p.live[j].copy(p.base[j]).applyMatrix4(Mw);
+                if (sink > 0) p.d.fade(1 - sink);
+            });
+            var u = _findUnit(uid);
+            if (t > cut + 5.3 || (t > cut + 1.5 && !unitEntries.has(uid)) || (u && !u.dead && !u._dying && t > cut + 2.5)) _tgCutEnd(uid, R);
+        });
+    }
+    function _tgCutEnd(uid, R) {
+        R.pieces.forEach(function (p) { if (p.W.parent) p.W.parent.remove(p.W); p.d.mats.forEach(function (m) { m.clippingPlanes = null; m.dispose(); }); });
+        R.lines.forEach(function (L) { if (L.m.parent) L.m.parent.remove(L.m); L.m.geometry.dispose(); L.m.material.dispose(); });
+        var u = _findUnit(uid); if (u && !u.dead && !u._dying && R.d0) R.d0.hideReal(false);   // it lived (a revive): the real body back
+        _tgCuts.delete(uid);
+    }
+    function _tgAct(uid, what, o) {
+        if (what === 'sevenboards') return _tgSevenBoards(uid, o);
+        return false;
+    }
     /* 🐟 THE DEEP SEA FISH IN PIECES (2026-11-28, thread "Remake the deep sea fish with moving parts"; mondo: "the deep sea fish ...
        would benefit from individually animated parts too, can you make new meshy models and pieces ... and custom animations for
        their spells", look C of three: an eel body, a gulper jaw, a jellyfish on the lure). ONE file
@@ -25536,6 +25939,8 @@ const ThreeRenderer = (function () {
         artistBody: function (root) { return _arBuild(root); },
         /* ⛄ THE SNOWMAN (above, _snBuild): three balls, two sticks, a carrot, coal, a hat and a scarf, each its own part */
         snowman: function (root) { return _snBuild(root); },
+        /* 🧩 THE TANGRAM (above, _tgBuild): the seven tans, each its own piece; _tgTick draws the held shape and the loose tans */
+        tangram: function (root) { return _tgBuild(root); },
         /* 🐟 THE DEEP SEA FISH IN PIECES (above, _dfBuild): the jaw, the lure and its jellyfish, the fans, the eel tail */
         deepFish: function (root) { return _dfBuild(root); },
         /* 🐍 THE OUROBOROS (above, _orBuild): one chain of bones tail to head, the ring, the jaw, the wings */
@@ -28260,6 +28665,7 @@ const ThreeRenderer = (function () {
         var dt = _modelClockPrev ? Math.min((now - _modelClockPrev) / 1000, 0.1) : 0.016;
         _modelClockPrev = now;
         if (_sbotFoldN > 0) { try { _sbotFoldTick(dt); } catch (_ft) {} }   // THE FOLD IN A FIGHT (only while a change runs)
+        if (_tgCuts.size) _tgCutStep(dt);   // 🧩 SEVEN BOARDS OF SKILL (the Tangram's finisher: the victim in seven tans)
         if (_oriUN > 0) _oriFightTick(dt);   // 🕊 THE ORIGAMI IN A FIGHT (only while a unit is in a shape)
         var _fpHideUid = (typeof window !== 'undefined' && window._ewFpHideUid != null)
             ? window._ewFpHideUid : null;
@@ -28437,7 +28843,8 @@ const ThreeRenderer = (function () {
             if (entry._ew_oriRace !== false) _oriWatch(entry, uid);   // 🕊 THE ORIGAMI IN A FIGHT: a held shape met from the state alone
             if (entry.modelDef && entry.modelDef.procRig === 'deepFish') _dfGlowTick(entry, now);   // 🐟 THE DEEP SEA FISH: the lure jellyfish gives light
             if (entry.modelDef && entry.modelDef.procRig === 'doorGod') _jnTick(entry, uid, dt, now);   // 🚪 THE GOD OF DOORS: the face that leads (heads, leaves, portal)
-            if (entry.modelDef && entry.modelDef.procRig === 'saturnCube') _saTick(entry, uid, dt, now);   // 🪐 SATURN: the moons, the disk, the glow, Five Moons
+            if (entry.modelDef && entry.modelDef.procRig === 'saturnCube') _saTick(entry, uid, dt, now);
+            if (entry.modelDef && entry.modelDef.procRig === 'tangram') _tgTick(entry, uid, dt);   // 🧩 THE TANGRAM: the held shape, the loose tans on the board   // 🪐 SATURN: the moons, the disk, the glow, Five Moons
             if (entry.modelDef && entry.modelDef.procRig === 'brainBody') _bbLidTick(entry);   // 🧠 THE FLOATING BRAIN: the lids draw over the ball
             if (entry.modelDef && entry.modelDef.jawBone) _jawTick(entry, uid, now);   // 🥜 THE NUTCRACKER'S JAW: clacks after the clip   // 🫀 THE ABOMINATION: the limbs it has, the cage away
             if (entry.modelDef && entry.modelDef.breakable) _bkTick(entry, uid, now);   // 🦴🪨 THE BREAKABLE BODIES: the pieces after the clip
@@ -121336,6 +121743,9 @@ const ThreeRenderer = (function () {
         vwPose: function (slot, dur, pose) { if (slot && typeof pose === 'function') _VW_POSES[slot] = [+dur || 1, pose]; return true; },   // 🕷 THE VOIDWEAVER: a spell's own clip
         /* 🥜 THE NUTCRACKER'S JAW: hold unit uid's jaw open (0 … 1) for ms, over whatever its clip does */
         /* 🕊 THE ORIGAMI IN A FIGHT: fold unit uid into a shape, its blow, the fortune's flap, Seven Folds on a victim (see the block) */
+        /* 🧩 THE TANGRAM: 'sevenboards' = his finisher on the VICTIM uid (_tgSevenBoards); tgPose(slot, dur, pose) adds a clip */
+        tgAct: function (uid, what, o) { try { return _tgAct(uid, what, o); } catch (e) { console.warn('[tangram] act failed', e); return false; } },
+        tgPose: function (slot, dur, pose) { if (slot && typeof pose === 'function') _TG_POSES[slot] = [+dur || 1, pose]; return true; },
         oriAct: function (uid, what, o) { try { return _oriAct(uid, what, o); } catch (e) { console.warn('[origami] act failed', e); return false; } },
         oriCrane: function (o) { try { return _oriCrane(o); } catch (e) { return null; } },   // a small paper crane for a flock (three-vfx-effects.js)
         /* 🗡 THE PAPER SWORD AS A BLADE (2026-11-27, mondo: "her swordmanship abilities should use the paper sword instead of the normal
