@@ -425,7 +425,7 @@ DOM captions (5):
 - 25329: '…AND YOUR NAME.'  [glitch]
 - 25341: 'THERE IS ONE MORE OF THEM.'  [stamp]
 
-# BATCH 2 (this thread, with Nine Lives; 22 set pieces, 30 3D words)
+# BATCH 2 (DONE 12-02, PR after #2873; 22 set pieces, 30 3D words)
 
 fullMoon · petrified · threeWishes · nineLives · thePraying · theColony · specimen · theBridge · theLastVerse · aMurder · corruptedSave · theDose · nobody · orbitalDrop · darkDominion · lullaby · devoured · theFall · baphometsRite · halfMeasures · theWave · watchersVerdict
 
@@ -691,6 +691,8 @@ DOM captions (7):
 - 39097: _finTextSprite('GUILTY.', { ink: '#ffffff', font: 'Georgia, serif', fontPx: 80, spriteW: ts * 2.0, opacity: 0
 
 # BATCH 3 (23 set pieces, 20 3D words)
+
+**DONE (batch 3 thread, 12-02):** every floating word in this batch is gone (also Motion Carries' tally / AYE / EXPELLED and Nessie's photo caption, which the list missed); kept as real objects: Grave Robbery's headstone, By Order Of's decree, Prophecy's scroll. What replaced each: docs/notes/spells-vfx.md "BATCH 3".
 
 theDrain · eventHorizon · heatDeath · unmade · shownTheDoor · theHarvest · upUpAndAway · airSupport · decommissioned · noMercy · wakeUpSheeple · byOrderOf · prophecyFulfilled · motionCarries · poseidonsWrath · extinctionEvent · hoard · graveRobbery · gardenVariety · releaseTheKraken · hairDay · nessieSurfaces · avalanche
 
@@ -976,6 +978,8 @@ DOM captions (7):
 - 41102: _finTextSprite('THE MOUNTAIN CAME TO YOU', { ink: '#ffffff', bg: '#2a5a9a', font: 'Impact, Georgia, serif', fo
 
 # BATCH 4 (22 set pieces, 28 3D words)
+
+**DONE (12-02):** every floating word in this batch replaced by side-colour light / particles / rings; no new code-made shapes. Kept: Recruited's headstone word, Book 'Em's tent number, Farewell's ♪ notes. What each one shows now: docs/notes/spells-vfx.md "SHOW IT, DON'T SAY IT", BATCH 4.
 
 spaceDisco · assimilated · eruption · flashFrozen · throughTheWall · spiritBomb · topOfTheTower · theLabyrinth · recruited · sacredGeometry · hailMary · splitTheArrow · megazord · bonded · valhalla · observed · driveBy · theRuler · bookEm · theBloom · ascensionDay · farewellTour
 

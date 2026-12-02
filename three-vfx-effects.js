@@ -34062,7 +34062,66 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     /* a camera-facing text card (a Sprite — no camera accessor in this file) */
     /* the side colour of a finisher's own effects (the Riot pass rule: the viewer's side cyan-blue, the other pink-orange),
        read from the caster's square */
+    /* SHOW IT, DON'T SAY IT (12-02): a floating word's stand-in: a sprite that is never drawn, so the set piece's own clock can
+       go on setting its opacity / position / map without a word ever reaching the screen */
+    function _finMute() { var sp = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, opacity: 0, depthWrite: false })); sp.material.visible = false; sp.scale.set(0.001, 0.001, 1); return sp; }
     function _finSideCol(cx, cy) { var sd = null; try { sd = _ceoSides({ sx: cx, sy: cy }); } catch (e) {} return (!sd || sd.mine) ? _CB.ownA : _CB.enA; }
+    /* THE WORDLESS PROPS (batch 3 of the finisher text pass, mondo 12-02 "show it, not say it"): the paper, labels and
+       stamps a set piece needs as REAL objects, drawn with no words on them — a barcode label, a reject stamp, a ballot
+       with its tick, evidence (a photo, a clipping, an index card, a map), the suspect's photo circled in red, a fossil
+       plate. Cached per kind. */
+    var _finMarkCache = {};
+    function _finMarkTex(kind) {
+        if (_finMarkCache[kind]) return _finMarkCache[kind];
+        var W = 256, H = kind === 'label' || kind === 'fossil' ? 128 : 256;
+        if (kind === 'photo' || kind === 'suspect') H = 300;
+        var cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+        var g = cv.getContext('2d'); g.lineCap = 'round'; g.lineJoin = 'round';
+        function lines(x, y, w, n, step, col) { g.strokeStyle = col; g.lineWidth = 5; for (var i = 0; i < n; i++) { g.beginPath(); g.moveTo(x, y + i * step); g.lineTo(x + w * (i === n - 1 ? 0.55 : 0.8 + 0.2 * ((i * 37) % 10) / 10), y + i * step); g.stroke(); } }
+        function figure(cx, cy, s, col) { g.fillStyle = col; g.beginPath(); g.arc(cx, cy - s * 0.55, s * 0.32, 0, Math.PI * 2); g.fill(); g.beginPath(); g.ellipse(cx, cy + s * 0.45, s * 0.62, s * 0.5, 0, Math.PI, 0); g.fill(); }
+        if (kind === 'label') {
+            g.fillStyle = '#f4f0e6'; g.fillRect(0, 0, W, H);
+            g.fillStyle = '#111111'; var x = 22; for (var b = 0; x < W - 22; b++) { var bw = 2 + ((b * 7) % 5) * 2; g.fillRect(x, 18, bw, 70); x += bw + 3 + (b % 3) * 2; }
+            lines(22, 104, W - 44, 1, 0, '#555555');
+        } else if (kind === 'stamp') {
+            g.strokeStyle = 'rgba(206,24,24,0.92)'; g.lineWidth = 16; g.strokeRect(20, 20, W - 40, H - 40); g.lineWidth = 6; g.strokeRect(42, 42, W - 84, H - 84);
+            g.lineWidth = 22; g.beginPath(); g.moveTo(66, 66); g.lineTo(W - 66, H - 66); g.moveTo(W - 66, 66); g.lineTo(66, H - 66); g.stroke();
+        } else if (kind === 'ballot') {
+            g.fillStyle = '#f4f0e2'; g.fillRect(0, 0, W, H); lines(30, 40, W - 60, 2, 26, '#b8b2a0');
+            g.strokeStyle = '#1e2f5a'; g.lineWidth = 8; g.strokeRect(70, 104, 116, 116);
+            g.strokeStyle = '#1e7a3a'; g.lineWidth = 18; g.beginPath(); g.moveTo(82, 160); g.lineTo(118, 204); g.lineTo(200, 86); g.stroke();
+        } else if (kind === 'photo' || kind === 'suspect') {
+            g.fillStyle = '#f2ecdc'; g.fillRect(0, 0, W, H);
+            var sk = g.createLinearGradient(0, 16, 0, 236); sk.addColorStop(0, '#9aa4aa'); sk.addColorStop(1, '#4a5054'); g.fillStyle = sk; g.fillRect(16, 16, W - 32, 220);
+            figure(128, 150, 120, '#1a1c20');
+            if (kind === 'suspect') { g.strokeStyle = '#d8202a'; g.lineWidth = 10; g.beginPath(); g.ellipse(128, 128, 92, 104, -0.15, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.ellipse(132, 124, 100, 96, 0.2, 0.3, Math.PI * 1.7); g.stroke(); }
+        } else if (kind === 'clip') {
+            g.fillStyle = '#e8e0cc'; g.fillRect(0, 0, W, H);
+            g.fillStyle = '#222222'; g.fillRect(20, 18, W - 40, 34);
+            g.fillStyle = '#8a8478'; g.fillRect(20, 66, 96, 80);
+            lines(128, 74, 104, 4, 22, '#555048'); lines(20, 168, W - 40, 3, 24, '#555048');
+        } else if (kind === 'index') {
+            g.fillStyle = '#f6f2e6'; g.fillRect(0, 0, W, H);
+            g.strokeStyle = '#d88a8a'; g.lineWidth = 3; g.beginPath(); g.moveTo(0, 46); g.lineTo(W, 46); g.stroke();
+            lines(24, 82, W - 48, 5, 32, '#2a3a6a');
+            g.strokeStyle = '#d8202a'; g.lineWidth = 8; g.beginPath(); g.ellipse(120, 146, 84, 28, -0.08, 0, Math.PI * 2); g.stroke();
+        } else if (kind === 'map') {
+            g.fillStyle = '#e6dcc0'; g.fillRect(0, 0, W, H);
+            g.strokeStyle = '#a89870'; g.lineWidth = 3; for (var m = 0; m < 6; m++) { g.beginPath(); g.moveTo(0, 30 + m * 40); g.bezierCurveTo(80, 10 + m * 44, 170, 60 + m * 36, W, 24 + m * 42); g.stroke(); }
+            g.strokeStyle = '#d8202a'; g.lineWidth = 12; g.beginPath(); g.moveTo(150, 90); g.lineTo(200, 140); g.moveTo(200, 90); g.lineTo(150, 140); g.stroke();
+            g.setLineDash([10, 10]); g.lineWidth = 5; g.beginPath(); g.moveTo(40, 210); g.quadraticCurveTo(90, 120, 170, 116); g.stroke(); g.setLineDash([]);
+        } else if (kind === 'fossil') {
+            W = 256; g.fillStyle = '#b8b0a4'; g.fillRect(0, 0, W, H);
+            for (var n = 0; n < 40; n++) { g.fillStyle = 'rgba(70,64,56,' + (0.08 + (n % 5) * 0.03) + ')'; g.beginPath(); g.arc((n * 53) % W, (n * 31) % H, 3 + n % 7, 0, Math.PI * 2); g.fill(); }
+            g.strokeStyle = '#ece4d4'; g.lineWidth = 6;
+            g.beginPath(); g.arc(46, 64, 16, 0, Math.PI * 2); g.stroke();
+            g.beginPath(); g.moveTo(62, 64); g.bezierCurveTo(110, 52, 160, 76, 228, 60); g.stroke();
+            for (var r = 0; r < 7; r++) { var rx = 84 + r * 16; g.beginPath(); g.moveTo(rx, 60); g.quadraticCurveTo(rx + 6, 84, rx - 2, 102); g.moveTo(rx, 62); g.quadraticCurveTo(rx + 6, 40, rx - 2, 26); g.stroke(); }
+            g.beginPath(); g.moveTo(108, 62); g.lineTo(96, 112); g.moveTo(176, 66); g.lineTo(190, 114); g.stroke();
+        }
+        var tex = new THREE.CanvasTexture(cv); tex.minFilter = THREE.LinearFilter;
+        _finMarkCache[kind] = tex; return tex;
+    }
     function _finTextSprite(text, o) {
         o = o || {};
         var tex = _finTextTex(text, o);
@@ -37274,13 +37333,16 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var coinGeo = new THREE.CylinderGeometry(ts * 0.045, ts * 0.045, ts * 0.012, 10), coinMat = _finLit('gold', { emissive: 0x3a2a08 }), coins = [];
         for (var i = 0; i < 48; i++) { var cn = new THREE.Mesh(coinGeo, coinMat); cn.visible = false; g.add(cn); coins.push({ m: cn, vy: 0, t0: wish1At + i * 22 + rn(0, 40), live: false }); }
         var mound = new THREE.Mesh(_finUV(new THREE.SphereGeometry(ts * 0.6, 14, 10), 3, 2), _finLit('gold_2', { emissive: 0x2a1a04 })); mound.scale.set(1, 0.001, 1); mound.position.y = 0; g.add(mound);
-        var cards = [
-            _finTextSprite('"I WISH I WERE RICH"', { ink: '#ffd24a', font: 'Georgia, serif', fontPx: 46, spriteW: ts * 2.6, opacity: 0, depthTest: false }),
-            _finTextSprite('"I WISH I COULD FLY"', { ink: '#ffd24a', font: 'Georgia, serif', fontPx: 46, spriteW: ts * 2.6, opacity: 0, depthTest: false }),
-            _finTextSprite('"I WISH IT WOULD STOP"', { ink: '#ffd24a', font: 'Georgia, serif', fontPx: 46, spriteW: ts * 2.6, opacity: 0, depthTest: false }),
-        ];
-        for (var k = 0; k < 3; k++) { cards[k].position.y = ts * 2.2; g.add(cards[k]); }
-        var pause = _finTextSprite('⏸', { ink: '#ffffff', font: 'Georgia, serif', fontPx: 200, spriteW: ts * 0.7, spriteH: ts * 0.7, opacity: 0, depthTest: false }); g.add(pause);
+        /* SHOW IT, DON'T SAY IT (12-02): no spoken-wish cards and no ⏸ glyph. Each wish is a WISP of light in the side colour
+           that leaves the victim's mouth and flies into the djinn's snap; the third wish STOPS the victim inside a still ring
+           of light (time held), which breaks when the spout sucks */
+        var sideC = _finSideCol(cx, cy), cards = [];
+        for (var k = 0; k < 3; k++) { var wsp = _finSprite(sideC, _sigGlowTex(), ts * 0.42, 160); g.add(wsp); cards.push(wsp); }
+        var pause = new THREE.Group(); g.add(pause);
+        var stopMotes = [];   /* a still ring of motes (particles, no built shape: mondo 12-02, no code-made models) */
+        for (var sm0 = 0; sm0 < 12; sm0++) { var sa0 = sm0 / 12 * Math.PI * 2, mo = _finSprite(sideC, _sigGlowTex(), ts * 0.2, 159); mo.position.set(Math.cos(sa0) * ts * 0.62, Math.sin(sa0 * 2) * ts * 0.05, Math.sin(sa0) * ts * 0.62); pause.add(mo); stopMotes.push(mo); }
+        var stopGlow = _finSprite(sideC, _sigGlowTex(), ts * 1.5, 157); pause.add(stopGlow);
+        function setStop(v) { for (var q2 = 0; q2 < stopMotes.length; q2++) stopMotes[q2].material.opacity = v * 0.9; stopGlow.material.opacity = v * 0.25; }
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitAtEl = 0, lastS = 0, lastT = 0, burst = false, wishAts = [wish1At, wish2At, wish3At], snapped = [false, false, false];
         var flyY = ts * 8.5, spinAcc = 0;
         return !!_sigRunOwned(g, ms, function (el) {
@@ -37316,8 +37378,9 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             /* the three wishes */
             for (var w = 0; w < 3; w++) {
                 var wk = el - wishAts[w];
-                cards[w].material.opacity = wk > 0 ? (wk < 900 ? Math.min(1, wk / 150) : Math.max(0, 1 - (wk - 900) / 250)) : 0;
-                cards[w].position.y = ts * 2.2 + _sigClamp01(wk / 900) * ts * 0.3;
+                var wf = _sigClamp01(wk / 500), we2 = wf * wf * (3 - 2 * wf);   /* the wisp: the victim's head -> the snap */
+                cards[w].material.opacity = wk > 0 && wk < 560 ? Math.min(1, wk / 120) * (1 - _sigClamp01((wk - 460) / 100)) : 0;
+                cards[w].position.set(body.position.x + (fx - body.position.x) * we2, body.position.y + ts * 0.75 + (fy - ts * 0.4 - body.position.y - ts * 0.75) * we2 + Math.sin(wf * Math.PI) * ts * 0.6, body.position.z + (fz - body.position.z) * we2);
                 if (wk > 500 && !snapped[w] && _canSpawn()) { snapped[w] = true; for (var s = 0; s < 14; s++) { var sa = rn(0, Math.PI * 2); _spawn({ x: c.x + fx, y: c.y + fz, z: bz + fy - ts * 0.4, mode: 'billboard', sprite: 'divine-sparkle', ml: rn(300, 600), size0: rn(5, 9), size1: 1, vx: Math.cos(sa) * rn(40, 140), vy: Math.sin(sa) * rn(40, 140), vz: rn(-40, 80), opacity0: 1, opacity1: 0, tint: GOLD }); } }
             }
             /* wish one: the coins + the mound */
@@ -37339,7 +37402,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             /* wish three: it stops — then the suck */
             if (el >= wish3At + 500 && !hit) {
                 var sk = _sigClamp01((el - wish3At - 500) / 200);
-                pause.material.opacity = sk * (1 - _sigClamp01((el - hitAt + 400) / 300)); pause.position.set(body.position.x + ts * 0.5, body.position.y + ts * 0.3, body.position.z);
+                setStop(sk * (1 - _sigClamp01((el - wish3At - 1100) / 250))); pause.position.set(body.position.x, body.position.y + ts * 0.3, body.position.z); pause.scale.setScalar(1 + (1 - sk) * 0.6);
                 var suckStart = wish3At + 1100, uk = _sigClamp01((el - suckStart) / Math.max(1, hitAt - suckStart)), ue = uk * uk;
                 var ang = uk * Math.PI * 5, rad = ts * 0.6 * (1 - ue);
                 body.position.set(tipW.x * ue + Math.cos(ang) * rad * uk, ts * 0.45 + flyY * (1 - ue) - (ts * 0.45 - tipW.y) * ue, tipW.z * ue + Math.sin(ang) * rad * uk);
@@ -37347,7 +37410,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
                 if (uk > 0 && el - lastS > 40 && _canSpawn()) { lastS = el; _spawn({ x: c.x + body.position.x + rn(-4, 4), y: c.y + body.position.z + rn(-4, 4), z: bz + body.position.y, mode: 'billboard', sprite: 'void-mist', ml: rn(300, 500), size0: rn(6, 10), size1: 2, vx: (tipW.x - body.position.x) * 2, vy: (tipW.z - body.position.z) * 2, vz: (tipW.y - body.position.y) * 2, opacity0: 0.7, opacity1: 0, tint: VIOLET }); }
             }
             if (el >= hitAt && !hit) {
-                hit = true; hitAtEl = el; body.visible = false; pause.material.opacity = 0;
+                hit = true; hitAtEl = el; body.visible = false; setStop(0);
                 _shake('normal'); _sigScreenFlash('#ffd24a', 200, 0.7);
                 _sigShockRing3D(tx, ty, { color: GOLD, r0: ts * 0.2, r1: ts * 2.2, ms: 520, torus: true });
                 for (var s2 = 0; s2 < 20; s2++) { var sa2 = rn(0, Math.PI * 2); _spawn({ x: c.x + tipW.x, y: c.y + tipW.z, z: bz + tipW.y, mode: 'billboard', sprite: 'divine-sparkle', ml: rn(300, 700), size0: rn(5, 9), size1: 1, vx: Math.cos(sa2) * rn(60, 180), vy: Math.sin(sa2) * rn(60, 180), vz: rn(20, 140), opacity0: 1, opacity1: 0, tint: GOLD }); }
@@ -37756,7 +37819,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         for (var i = 0; i < NSEG; i++) { var sg = new THREE.Group(); var deck = _finShade(new THREE.Mesh(_finUvBox(ts * 1.1, ts * 0.08, segL * 0.96, ts), deckMat)); sg.add(deck); for (var r = 0; r < 2; r++) { var rail = _finShade(new THREE.Mesh(_finUvBox(ts * 0.03, ts * 0.22, segL * 0.96, ts * 0.5), silverMat)); rail.position.set((r ? 1 : -1) * ts * 0.53, ts * 0.15, 0); sg.add(rail); } var hanger = new THREE.Mesh(new THREE.BoxGeometry(ts * 0.02, ts * 0.9, ts * 0.02), silverMat); hanger.position.set(0, ts * 0.5, 0); sg.add(hanger); sg.position.set(0, -ts * 0.5, -SPAN / 2 + segL * (i + 0.5)); sg.visible = false; bridge.add(sg); segs.push({ g: sg, z: -SPAN / 2 + segL * (i + 0.5), vy: 0, dropAt: -1, rot: rn(-1.5, 1.5) }); }
         var chain = new THREE.Mesh(new THREE.TorusGeometry(SPAN * 0.5, ts * 0.03, 6, 40, Math.PI), darkMat); chain.rotation.z = Math.PI; chain.rotation.y = Math.PI / 2; chain.position.y = TOWER_H; chain.scale.set(1, 0.28, 1); chain.visible = false; bridge.add(chain);
         var spark = _finSprite(0xffffff, _sigGlowTex(), ts * 0.9, 159); spark.position.set(0, TOWER_H - ts * 0.4, -SPAN / 2 + ts * 0.6); bridge.add(spark);
-        var card = _finTextSprite('⚠ THE BRIDGE IS NOT SAFE', { ink: '#ff5a3a', font: 'monospace', fontPx: 46, spriteW: ts * 2.4, opacity: 0 }); card.position.y = H + ts * 1.5; g.add(card);
+        var card = _finMute(); card.position.y = H + ts * 1.5; g.add(card);
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitAtEl = 0, snapped = false, lastR = 0, victimSeg = Math.floor(NSEG / 2);
         return !!_sigRunOwned(g, ms, function (el) {
             /* the eyes */
@@ -38011,13 +38074,13 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var label = new THREE.Mesh(new THREE.BoxGeometry(ts * 1.1, ts * 0.02, ts * 0.6), _finBasic(0xf0ead0)); label.position.set(0, ts * 0.05, ts * 0.3); disk.add(label);
         var bar = new THREE.Mesh(new THREE.BoxGeometry(ts * 1.0, ts * 0.03, ts * 0.12), _finBasic(0x101018)); bar.position.set(0, ts * 0.08, ts * 0.2); disk.add(bar);
         var fill = new THREE.Mesh(new THREE.BoxGeometry(ts * 1.0, ts * 0.035, ts * 0.1), _finBasic(0x3bd36a)); fill.position.set(0, ts * 0.085, ts * 0.2); fill.scale.x = 0.001; disk.add(fill);
-        var pct = _finTextSprite('SAVING… 0%', { ink: '#3bd36a', font: 'monospace', fontPx: 60, spriteW: ts * 1.6, opacity: 0 }); pct.position.set(0, ts * 0.6, 0); disk.add(pct);
+        var pct = _finMute(); pct.position.set(0, ts * 0.6, 0); disk.add(pct);
         disk.position.set(ts * 1.1, ts * 12, ts * 0.9); disk.visible = false; g.add(disk);
         var pctTex = { last: -1 };
         var tileBlack = new THREE.Mesh(new THREE.PlaneGeometry(ts * 0.98, ts * 0.98), _finBasic(0x000000, { opacity: 0 })); tileBlack.rotation.x = -Math.PI / 2; tileBlack.position.y = ts * 0.025; g.add(tileBlack);
         var tileEdge = new THREE.Mesh(new THREE.RingGeometry(ts * 0.46, ts * 0.5, 4, 1), _finBasic(MAG, { additive: true, opacity: 0, side: THREE.DoubleSide })); tileEdge.rotation.x = -Math.PI / 2; tileEdge.rotation.z = Math.PI / 4; tileEdge.position.y = ts * 0.03; g.add(tileEdge);
-        var nf = _finTextSprite('FILE NOT FOUND', { ink: '#ff00ff', font: 'monospace', fontPx: 64, spriteW: ts * 2.6, opacity: 0 }); nf.position.y = ts * 1.9; g.add(nf);
-        var e404 = _finTextSprite('404', { ink: '#00ffff', font: 'monospace', fontPx: 170, spriteW: ts * 1.6, opacity: 0 }); e404.position.y = ts * 1.1; g.add(e404);
+        var nf = _finMute(); nf.position.y = ts * 1.9; g.add(nf);
+        var e404 = _finMute(); e404.position.y = ts * 1.1; g.add(e404);
         var blockMat = [_finBasic(MAG), _finBasic(CYAN), _finBasic(0x000000)], blocks = [];
         for (var b = 0; b < 26; b++) { var bl = new THREE.Mesh(new THREE.BoxGeometry(ts * 0.09, ts * 0.09, ts * 0.09), blockMat[b % 3]); bl.visible = false; g.add(bl); blocks.push({ m: bl, vx: rn(-1.2, 1.2), vy: rn(0.6, 2.4), vz: rn(-1.2, 1.2), y0: rn(ts * 0.1, ts * 0.85) }); }
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitAtEl = 0, lastG = 0;
@@ -38049,7 +38112,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
                 var pk = Math.min(0.99, _sigClamp01((el - diskAt - 500) / 900) * 1.05), pcti = Math.floor(pk * 100);
                 fill.scale.x = Math.max(0.001, pk); fill.position.x = -ts * 0.5 + ts * 0.5 * pk;
                 pct.material.opacity = dk2 >= 1 ? 1 : 0;
-                if (pcti !== pctTex.last && pcti % 3 === 0) { pctTex.last = pcti; pct.material.map = _finTextTex((pcti >= 99 ? 'SAVING… 99%' : 'SAVING… ' + pcti + '%'), { ink: pcti >= 99 ? '#ff00ff' : '#3bd36a', font: 'monospace', fontPx: 60 }); pct.material.needsUpdate = true; }
+                if (pcti !== pctTex.last) { pctTex.last = pcti; fill.material.color.setHex(pcti >= 99 ? MAG : 0x3bd36a); }   /* SHOW IT, DON'T SAY IT (12-02): the bar alone says it; stuck at 99 it turns magenta and flickers */
+                if (pcti >= 99 && !hit) fill.visible = ((el * 0.008) % 1) > 0.3;
                 if (pcti >= 99 && !hit) pct.material.opacity = ((el * 0.008) % 1) > 0.3 ? 1 : 0.2;
             }
             /* the tile */
@@ -38117,7 +38181,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var dod = new THREE.Mesh(new THREE.DodecahedronGeometry(ts * 0.45, 0), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xffffff), wireframe: true, transparent: true, opacity: 0.8 })); gift.add(dod);
         var giftGlow = _finSprite(0xffffff, _sigGlowTex(), ts * 1.4, 156); gift.add(giftGlow);
         gift.position.y = ts * 1.3; gift.visible = false; g.add(gift);
-        var big = _finTextSprite('EVERYTHING AT ONCE', { ink: '#ffffff', font: 'Georgia, serif', fontPx: 62, spriteW: ts * 3.2, opacity: 0 }); big.position.y = ts * 2.6; g.add(big);
+        var big = _finMute(); big.position.y = ts * 2.6; g.add(big);
         var shardMat = _finBasic(0xffffff, { side: THREE.DoubleSide }), shards = [];
         for (var q = 0; q < 18; q++) { var sh = new THREE.Mesh(new THREE.PlaneGeometry(ts * 0.08, ts * 0.2), shardMat.clone()); sh.visible = false; g.add(sh); shards.push({ m: sh, a: rn(0, Math.PI * 2), r: rn(ts * 0.05, ts * 0.45), y0: rn(ts * 0.1, ts * 0.9), ph: rn(0, 9), hue: rn(0, 1) }); }
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitAtEl = 0, lastS = 0, kal = false, colr = new THREE.Color();
@@ -38221,8 +38285,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var rb = _finRockBody(ts * 1.5, {}), rock = rb.group;
         var rockHome = new THREE.Vector3(cavePos.x + ux * ts * 0.3, ts * 2.5, cavePos.z + uz * ts * 0.3);
         rock.position.copy(rockHome); rock.visible = false; g.add(rock);
-        var card = _finTextSprite('WHO DID THIS TO YOU?', { ink: '#ffd060', font: 'Georgia, serif', fontPx: 50, spriteW: ts * 2.6, opacity: 0 }); card.position.set(cavePos.x, ts * 3.4, cavePos.z); g.add(card);
-        var answer = _finTextSprite('NOBODY.', { ink: '#ffffff', font: 'Georgia, serif', fontPx: 64, spriteW: ts * 1.8, opacity: 0 }); answer.position.set(0, ts * 2.4, 0); g.add(answer);
+        var card = _finMute(); card.position.set(cavePos.x, ts * 3.4, cavePos.z); g.add(card);
+        var answer = _finMute(); answer.position.set(0, ts * 2.4, 0); g.add(answer);
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitAtEl = 0, slammed = false, lastD = 0;
         function dust(n, big) { for (var d = 0; d < n; d++) { var a = rn(0, Math.PI * 2), r = rn(ts * 0.3, ts * (big ? 1.6 : 1.0)); _spawn({ x: c.x + Math.cos(a) * r * 0.3, y: c.y + Math.sin(a) * r * 0.3, z: bz + 6, mode: 'billboard', sprite: 'dust-puff', ml: rn(500, 1000), size0: rn(10, 18), size1: rn(30, 50), vx: Math.cos(a) * rn(80, 200), vy: Math.sin(a) * rn(80, 200), vz: rn(10, 60), drag: 0.85, opacity0: 0.8, opacity1: 0, tint: 0x8a7a60 }); } for (var e2 = 0; e2 < (big ? 12 : 6); e2++) _spawn({ x: c.x + rn(-10, 10), y: c.y + rn(-10, 10), z: bz + 8, mode: 'billboard', sprite: 'rock-debris', ml: rn(400, 800), size0: rn(4, 8), size1: 2, vx: rn(-160, 160), vy: rn(-160, 160), vz: rn(80, 240), gravity: 300, opacity0: 1, opacity1: 0 }); }
         return !!_sigRunOwned(g, ms, function (el) {
@@ -38313,7 +38377,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         for (var t = 0; t < 4; t++) { var tk = new THREE.Mesh(new THREE.BoxGeometry(ts * 0.04, ts * 0.01, ts * 0.22), _finBasic(0xff3030, { additive: true, opacity: 0 })); tk.rotation.y = t * Math.PI / 2; tk.position.set(Math.sin(t * Math.PI / 2) * ts * 0.85, ts * 0.03, Math.cos(t * Math.PI / 2) * ts * 0.85); g.add(tk); ticks.push(tk); }
         var laser = new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.012, ts * 0.012, ts * 16, 6), _finBasic(0xff3030, { additive: true, opacity: 0 })); laser.position.y = ts * 8; g.add(laser);
         var dot = _finSprite(0xff3030, _sigGlowTex(), ts * 0.32, 159); dot.position.y = ts * 0.9; g.add(dot);
-        var sat = _finTextSprite('🛰 ORBIT ACHIEVED · 400 KM', { ink: '#4fd8ff', font: 'monospace', fontPx: 40, spriteW: ts * 2.8, opacity: 0 }); sat.position.set(0, ts * 3.6, 0); g.add(sat);
+        var sat = _finMute(); sat.position.set(0, ts * 3.6, 0); g.add(sat);
         /* the meteor */
         var rb = _finRockBody(ts * 1.1, {}), rock = rb.group;
         var shell = new THREE.Mesh(new THREE.SphereGeometry(ts * 0.8, 14, 10), _finBasic(FIRE, { additive: true, opacity: 0.55 })); rock.add(shell);
@@ -38711,8 +38775,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             wing.position.set((w ? 1 : -1) * ts * 0.08, bodyH * 0.72 - ts * 0.45, -ts * 0.12); wing.visible = false; body.add(wing); wings.push(wing);
         }
         var trail = _finSprite(LIGHT, _sigGlowTex(), ts * 1.4, 158); trail.material.opacity = 0; g.add(trail);
-        var alt = _finTextSprite('9 000 FT', { ink: '#ffffff', font: 'monospace', fontPx: 60, spriteW: ts * 1.5, opacity: 0 }); g.add(alt);
-        var altTexs = ['9 000 FT', '6 000 FT', '3 000 FT', '1 000 FT', '0 FT'].map(function (t) { return _finTextTex(t, { ink: '#ffffff', font: 'monospace', fontPx: 60 }); });
+        var alt = _finMute(); g.add(alt);
+        var altTexs = [null, null, null, null, null];   /* SHOW IT, DON'T SAY IT (12-02): no altimeter words, the fall is the camera's */
         var altIdx = 0;
         var crater = new THREE.Mesh(new THREE.RingGeometry(ts * 0.4, ts * 1.1, 32), _finBasic(0x1a0a10, { opacity: 0, side: THREE.DoubleSide })); crater.rotation.x = -Math.PI / 2; crater.position.y = ts * 0.02; g.add(crater);
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitAtEl = 0, lastF = 0, lastT = 0, castDone = false;
@@ -38848,8 +38912,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             }
             var eyes = _finSprite(RED, _sigGlowTex(), ts * 0.12, 158); eyes.position.set(0, cm ? cm.userData.actor.size.h * 0.9 : ts * 0.96, ts * 0.12); ch.add(eyes); ch.userData.eyes = eyes;
         }
-        var solve = _finTextSprite('SOLVE', { ink: '#ff2a2a', font: 'Georgia, serif', fontPx: 64, spriteW: ts * 1.6, opacity: 0 }); solve.position.set(-ts * 1.4, ts * 2.2, 0); g.add(solve);
-        var coag = _finTextSprite('ET COAGULA', { ink: '#ff2a2a', font: 'Georgia, serif', fontPx: 56, spriteW: ts * 2.2, opacity: 0 }); coag.position.set(ts * 1.4, ts * 2.6, 0); g.add(coag);
+        var solve = _finMute(); solve.position.set(-ts * 1.4, ts * 2.2, 0); g.add(solve);
+        var coag = _finMute(); coag.position.set(ts * 1.4, ts * 2.6, 0); g.add(coag);
         /* the goat, behind the victim */
         var goat = new THREE.Group(); goat.position.set(ux * ts * 1.9, 0, uz * ts * 1.9); goat.rotation.y = Math.atan2(-ux, -uz); goat.scale.setScalar(0.001); g.add(goat);
         var furMat = _finBasic(FUR);
@@ -38872,12 +38936,12 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             goat.add(bapho); var bh = bapho.userData.actor.size.h;
             torch.position.y = bh + ts * 0.3; geyes.forEach(function (e2, k2) { e2.position.set((k2 ? 1 : -1) * bh * 0.05, bh * 0.9, bapho.userData.actor.size.l * 0.4); });
         }
-        var above = _finTextSprite('AS ABOVE', { ink: '#ffd0a0', font: 'Georgia, serif', fontPx: 52, spriteW: ts * 1.8, opacity: 0 }); above.position.set(ux * ts * 1.9 + ts * 1.2, ts * 3.6, uz * ts * 1.9); g.add(above);
-        var below = _finTextSprite('SO BELOW', { ink: '#ffd0a0', font: 'Georgia, serif', fontPx: 52, spriteW: ts * 1.8, opacity: 0 }); below.position.set(ux * ts * 1.9 - ts * 1.2, ts * 0.5, uz * ts * 1.9); g.add(below);
+        var above = _finMute(); above.position.set(ux * ts * 1.9 + ts * 1.2, ts * 3.6, uz * ts * 1.9); g.add(above);
+        var below = _finMute(); below.position.set(ux * ts * 1.9 - ts * 1.2, ts * 0.5, uz * ts * 1.9); g.add(below);
         /* the column */
         var col = new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.5, ts * 0.7, ts * 9, 16, 1, true), _finBasic(RED, { additive: true, opacity: 0, side: THREE.DoubleSide })); col.position.y = ts * 4.5; g.add(col);
         var colIn = new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.3, ts * 0.45, ts * 9, 12, 1, true), _finBasic(DARK, { opacity: 0, side: THREE.DoubleSide, depthWrite: false })); colIn.position.y = ts * 4.5; g.add(colIn);
-        var accepted = _finTextSprite('THE OFFERING IS ACCEPTED.', { ink: '#ffffff', font: 'Georgia, serif', fontPx: 44, spriteW: ts * 3.2, opacity: 0 }); accepted.position.set(0, ts * 2.6, 0); g.add(accepted);
+        var accepted = _finMute(); accepted.position.set(0, ts * 2.6, 0); g.add(accepted);
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitAtEl = 0, lastE = 0;
         return !!_sigRunOwned(g, ms, function (el) {
             /* the sigil burns in, flickers, dims after */
@@ -39006,7 +39070,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var pit = new THREE.Mesh(new THREE.CircleGeometry(ts * 0.7, 24), _finBasic(DARK, { opacity: 0 })); pit.rotation.x = -Math.PI / 2; pit.position.y = ts * 0.02; g.add(pit);
         var pitGlow = _finSprite(FIRE, _sigGlowTex(), ts * 2.2, 157); pitGlow.position.y = ts * 0.2; g.add(pitGlow);
         var pitRing = new THREE.Mesh(new THREE.TorusGeometry(ts * 0.75, ts * 0.08, 8, 32), _finBasic(FIRE, { additive: true, opacity: 0 })); pitRing.rotation.x = Math.PI / 2; pitRing.position.y = ts * 0.06; g.add(pitRing);
-        var card = _finTextSprite('I DIDN’T SEE ANYTHING.', { ink: '#ffffff', font: 'Georgia, serif', fontPx: 46, spriteW: ts * 3.0, opacity: 0 }); card.position.set(casterOff.x, ts * 2.4, casterOff.z); g.add(card);
+        var card = _finMute(); card.position.set(casterOff.x, ts * 2.4, casterOff.z); g.add(card);
         var demonSpot = new THREE.Vector3(-ux * ts * 0.6, 0, -uz * ts * 0.6);
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), cc = tilePx(cx, cy), cz = tileZ(cx, cy), hit = false, hitAtEl = 0, lastE = 0, struck = 0;
         return !!_sigRunOwned(g, ms, function (el) {
@@ -39144,7 +39208,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var lip = new THREE.Mesh(new THREE.BoxGeometry(W, ts * 0.22, ts * 0.22), _finBasic(FOAM, { opacity: 0.9 })); lip.position.set(0, lipY, lipZ); wave.add(lip);
         var shell = new THREE.Mesh(new THREE.SphereGeometry(ts * 0.12, 8, 6), _finLit('enamel_2', { color: 0xf8e4d0 })); shell.scale.set(1, 0.5, 1); shell.position.y = ts * 0.06; shell.visible = false; g.add(shell);
         var puddle = new THREE.Mesh(new THREE.CircleGeometry(ts * 0.6, 24), _finBasic(SEA, { opacity: 0, depthWrite: false })); puddle.rotation.x = -Math.PI / 2; puddle.position.y = ts * 0.03; g.add(puddle);
-        var card = _finTextSprite('ONLY ONE WAS STANDING THERE.', { ink: '#ffffff', font: 'Georgia, serif', fontPx: 40, spriteW: ts * 3.4, opacity: 0 }); card.position.set(0, ts * 2.4, 0); g.add(card);
+        var card = _finMute(); card.position.set(0, ts * 2.4, 0); g.add(card);
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitAtEl = 0, lastE = 0, lastN = 0;
         var waveTravel = FAR - ts * 0.4;
         return !!_sigRunOwned(g, ms, function (el) {
@@ -39221,8 +39285,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var tmat = new THREE.LineBasicMaterial({ color: LIGHT, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
         var threads = new THREE.LineSegments(tgeo, tmat); g.add(threads);
         var lit = _finSprite(LIGHT, _sigGlowTex(), ts * 1.6, 158); lit.position.y = ts * 0.7; g.add(lit);
-        var witness = _finTextSprite('200 WITNESSES', { ink: '#fff0c0', font: 'Georgia, serif', fontPx: 60, spriteW: ts * 2.6, opacity: 0 }); witness.position.set(0, ts * 3.0, 0); g.add(witness);
-        var verdict = _finTextSprite('GUILTY.', { ink: '#ffffff', font: 'Georgia, serif', fontPx: 80, spriteW: ts * 2.0, opacity: 0 }); verdict.position.set(0, ts * 2.4, 0); g.add(verdict);
+        var witness = _finMute(); witness.position.set(0, ts * 3.0, 0); g.add(witness);
+        var verdict = _finMute(); verdict.position.set(0, ts * 2.4, 0); g.add(verdict);
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitAtEl = 0, lastE = 0, boltsDone = false;
         return !!_sigRunOwned(g, ms, function (el) {
             var dk = _sigClamp01((el - skyAt) / 900), lift = hit ? _sigClamp01((el - hitAtEl - 500) / 1000) : 0;
@@ -39443,7 +39507,9 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var stream = new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.05, ts * 0.03, ts * 2.2, 8), _finBasic(WINE, { opacity: 0 })); stream.position.set(ts * 0.7, ts * 2.6, 0); stream.rotation.z = -0.5; glass.add(stream);
         var shards = [];
         for (var s = 0; s < 14; s++) { var sh = new THREE.Mesh(new THREE.PlaneGeometry(ts * rn(0.1, 0.25), ts * rn(0.1, 0.25)), _finBasic(GLASS, { opacity: 0.6, side: THREE.DoubleSide })); sh.visible = false; sh.userData.v = new THREE.Vector3(rn(-1, 1), rn(0.3, 1.4), rn(-1, 1)); g.add(sh); shards.push(sh); }
-        var card = _finTextSprite('TO THE LAST DROP.', { ink: '#ff2040', font: 'Georgia, serif', fontPx: 52, spriteW: ts * 2.6, opacity: 0 }); card.position.set(0, ts * 2.8, 0); g.add(card);
+        /* SHOW IT (mondo 12-02): no TO THE LAST DROP card — the LAST DROP itself, one bead of wine left hanging where the glass
+           broke, falls alone and splashes on the tile in the side colour */
+        var sideC = _finSideCol(cx, cy), drop = _finSprite(WINE, _sigGlowTex(), ts * 0.22, 160); drop.material.blending = THREE.NormalBlending; drop.material.opacity = 1; drop.visible = false; g.add(drop); var dropped = false;
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), cc = tilePx(cx, cy), hit = false, hitAtEl = 0, lastBite = 0, lastE = 0;
         var bodyCol0 = new THREE.Color(0x111318), bodyCol1 = new THREE.Color(0xb8b8c0);
         return !!_sigRunOwned(g, ms, function (el) {
@@ -39495,7 +39561,13 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             if (hit) {
                 var hk = (el - hitAtEl) / 1000;
                 for (var s3 = 0; s3 < 14; s3++) { var sh2 = shards[s3], vv = sh2.userData.v; sh2.position.x += vv.x * ts * 0.012; sh2.position.z += vv.z * ts * 0.012; sh2.position.y += (vv.y - hk * 2.4) * ts * 0.012; sh2.rotation.x += 0.1; sh2.rotation.y += 0.07; if (sh2.position.y < ts * 0.02) sh2.visible = false; }
-                card.material.opacity = _sigClamp01((el - hitAtEl - 700) / 300) * (1 - _sigClamp01((el - hitAtEl - 2600) / 400));
+                var dk = _sigClamp01((el - hitAtEl - 600) / 700);
+                drop.visible = dk > 0 && dk < 1; drop.position.set(0, ts * 1.5 * (1 - dk * dk) + ts * 0.05, 0);
+                if (dk >= 1 && !dropped) {
+                    dropped = true; _shake('normal');
+                    _sigShockRing3D(tx, ty, { color: sideC, r0: ts * 0.05, r1: ts * 1.3, ms: 760, torus: true });
+                    if (_canSpawn()) for (var dq = 0; dq < 12; dq++) { var da = rn(0, Math.PI * 2), dv = rn(40, 120); _spawn({ x: c.x, y: c.y, z: bz + 3, mode: 'billboard', sprite: 'blood-drop', ml: rn(300, 600), size0: rn(3, 6), size1: 1, vx: Math.cos(da) * dv, vy: Math.sin(da) * dv, vz: rn(60, 160), gravity: 420, opacity0: 1, opacity1: 0, tint: WINE }); }
+                }
             }
         });
     }
@@ -39536,8 +39608,9 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         for (var ci = 0; ci < NC; ci++) g.add(chain[ci]);
         var feet = new THREE.Vector3(0, ts * 0.1, 0);
         function pathAt(s, out) { out.lerpVectors(feet, holePos, s); var a = s * Math.PI * 4.5, r = ts * 0.55 * Math.sin(s * Math.PI) * (1 - s * 0.4); out.x += Math.cos(a) * r; out.z += Math.sin(a) * r; return out; }
-        var card = _finTextSprite('SPAGHETTIFIED.', { ink: '#c8b0ff', font: 'monospace', fontPx: 56, spriteW: ts * 2.8, opacity: 0 }); card.position.set(0, ts * 2.4, 0); g.add(card);
-        var mass = _finTextSprite('MASS: 0', { ink: '#ffffff', font: 'monospace', fontPx: 60, spriteW: ts * 1.8, opacity: 0 }); mass.position.set(0, ts * 1.6, 0); g.add(mass);
+        /* SHOW IT (mondo 12-02): no SPAGHETTIFIED / MASS: 0 cards — after the flash ONE last spark of the side colour hangs where
+           the horizon was, shrinks to nothing and goes out, and the tile under it is bare */
+        var sideC = _finSideCol(cx, cy), ember = _finSprite(sideC, _sigGlowTex(), ts * 0.5, 160); ember.position.copy(holePos); g.add(ember); var emberOut = false;
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitAtEl = 0, lastE = 0, tmp = new THREE.Vector3();
         return !!_sigRunOwned(g, ms, function (el) {
             /* the seed flies, hangs, pulses */
@@ -39580,8 +39653,9 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
                 for (var h = 0; h < 50; h++) { var ha = rn(0, Math.PI * 2), hv = rn(120, 420); _spawn({ x: c.x, y: c.y, z: bz + HOV, mode: 'billboard', sprite: h % 3 ? 'sparkle' : 'star', ml: rn(500, 1100), size0: rn(4, 10), size1: 1, vx: Math.cos(ha) * hv, vy: Math.sin(ha) * hv, vz: rn(-200, 300), drag: 0.97, opacity0: 1, opacity1: 0, tint: h % 3 ? CYAN : 0xffffff }); }
             }
             if (hit) {
-                card.material.opacity = _sigClamp01((el - hitAtEl - 700) / 300) * (1 - _sigClamp01((el - hitAtEl - 2600) / 400));
-                mass.material.opacity = _sigClamp01((el - hitAtEl - 1400) / 300) * (1 - _sigClamp01((el - hitAtEl - 2800) / 400));
+                var mk = _sigClamp01((el - hitAtEl - 700) / 1700), mz = ts * 0.5 * (1 - mk * mk) + 0.001;
+                ember.material.opacity = mk > 0 && mk < 1 ? 0.95 * (0.7 + 0.3 * Math.sin(el * 0.05)) : 0; ember.scale.set(mz, mz, 1);
+                if (mk >= 1 && !emberOut) { emberOut = true; if (_canSpawn()) for (var mq = 0; mq < 8; mq++) { var ma = rn(0, Math.PI * 2); _spawn({ x: c.x, y: c.y, z: bz + HOV, mode: 'billboard', sprite: 'sparkle', ml: rn(300, 600), size0: rn(3, 5), size1: 0, vx: Math.cos(ma) * 50, vy: Math.sin(ma) * 50, vz: rn(-20, 40), opacity0: 1, opacity1: 0, tint: sideC }); } }
             }
         });
     }
@@ -39662,11 +39736,10 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var crystals = [], cm = _finLit('ice', { color: 0xdff4ff, opacity: 0.92, emissive: 0x1a3a4a });
         for (var k = 0; k < 14; k++) { var cr = new THREE.Mesh(new THREE.ConeGeometry(ts * 0.035, ts * rn(0.12, 0.3), 5), cm); var ca = rn(0, Math.PI * 2), ch = rn(0.1, 0.85); cr.position.set(Math.cos(ca) * ts * 0.22, ts * ch, Math.sin(ca) * ts * 0.22); cr.lookAt(Math.cos(ca) * ts, ts * ch + ts * 0.3, Math.sin(ca) * ts); cr.rotateX(Math.PI / 2); cr.scale.setScalar(0.001); g.add(cr); crystals.push(cr); }
         var last = _finSprite(0xfff4d0, _sigGlowTex(), ts * 1.6, 159); last.position.set(ts * 2.2, ts * 6.5, -ts * 3.4); g.add(last);
-        var clock = _finTextSprite('t = 10¹² yr', { ink: '#bfe8ff', font: 'monospace', fontPx: 54, spriteW: ts * 2.4, opacity: 0 }); clock.position.set(0, ts * 2.5, 0); g.add(clock);
-        var temp = _finTextSprite('2.7 K', { ink: '#ffffff', font: 'monospace', fontPx: 70, spriteW: ts * 1.6, opacity: 0 }); temp.position.set(0, ts * 1.8, 0); g.add(temp);
-        var lastClock = '', lastTemp = '';
-        function setClock(s) { if (s === lastClock) return; lastClock = s; clock.material.map = _finTextTex(s, { ink: '#bfe8ff', font: 'monospace', fontPx: 54 }); clock.material.needsUpdate = true; }
-        function setTemp(s) { if (s === lastTemp) return; lastTemp = s; temp.material.map = _finTextTex(s, { ink: '#ffffff', font: 'monospace', fontPx: 70 }); temp.material.needsUpdate = true; }
+        /* SHOW IT (mondo 12-02): no clock and no kelvin card — the dying stars ARE the clock, and the cold is FROST creeping out
+           over the ground from the victim's feet (ice glitter on a widening ring, its edge in the side colour) as it falls */
+        var sideC = _finSideCol(cx, cy);
+        var frostR = 0, lastF = 0;
         /* the shards */
         var NSH = 16, shards = [], sv = [];
         for (var s = 0; s < NSH; s++) { var sh = new THREE.Mesh(new THREE.TetrahedronGeometry(ts * rn(0.06, 0.14), 0), cm); sh.visible = false; g.add(sh); shards.push(sh); sv.push(new THREE.Vector3(rn(-1, 1), rn(0.4, 1.6), rn(-1, 1)).multiplyScalar(ts * 0.9)); }
@@ -39688,15 +39761,15 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             pa.needsUpdate = true; starGeo.getAttribute('color').needsUpdate = true;
             starMat.opacity = 0.95 * sk * (1 - ee * 0.35);
             starMat.size = ts * (0.09 + 0.06 * ee);
-            if (el > skyAt) { var pw = 12 + Math.floor(ee * 88); setClock('t = 10^' + pw + ' yr'); clock.material.opacity = _sigClamp01((el - skyAt - 300) / 300) * (1 - (hit ? _sigClamp01((el - hitAtEl - 800) / 300) : 0)); }
             /* the frost climbs */
             var fk = _sigClamp01((el - expandAt) / Math.max(1, lastAt - expandAt));
             for (var k2 = 0; k2 < 14; k2++) { var grow = _sigClamp01(fk * 1.6 - k2 / 14); crystals[k2].scale.setScalar(Math.max(0.001, grow)); }
             _fdTint(body, ICE, fk * 0.85);
             if (body.userData.fd && body.userData.fd.d && fk > 0.3 && !body.userData.still) { body.userData.still = 1; body.userData.fd.d.tick = function () {}; }   // frozen mid-breath
             if (fk > 0.2 && !hit && el - lastE > 70 && _canSpawn()) { lastE = el; _spawn({ x: c.x + rn(-12, 12), y: c.y + rn(-12, 12), z: bz + rn(4, ts * 0.9), mode: 'billboard', sprite: 'sparkle', ml: rn(400, 800), size0: rn(3, 7), size1: 1, vx: rn(-10, 10), vy: rn(-10, 10), vz: rn(4, 18), opacity0: 0.9, opacity1: 0, tint: ICE }); }
-            temp.material.opacity = fk > 0 ? _sigClamp01(fk / 0.15) * (1 - (hit ? _sigClamp01((el - hitAtEl - 2600) / 400) : 0)) : 0;
-            setTemp(hit ? '0 K' : (fk > 0 ? (2.7 * (1 - fk * 0.96)).toFixed(2) + ' K' : '2.7 K'));
+            frostR = ts * 2.6 * (hit ? 1 : fk);
+            if (fk > 0 && el - lastF > 45 && _canSpawn() && (!hit || el - hitAtEl < 1500)) { lastF = el; for (var fq = 0; fq < 3; fq++) { var fa = rn(0, Math.PI * 2), fr = frostR * Math.sqrt(rn(0.15, 1)); _spawn({ x: c.x + Math.cos(fa) * fr, y: c.y + Math.sin(fa) * fr, z: bz + 2, mode: 'billboard', sprite: fq ? 'sparkle' : 'divine-sparkle', ml: rn(700, 1200), size0: rn(3, 6), size1: 1, opacity0: 0.9, opacity1: 0, tint: fq ? ICE : sideC }); } }
+            if (fk >= 1 && !g.userData.frostRing) { g.userData.frostRing = true; _sigShockRing3D(tx, ty, { color: sideC, r0: ts * 0.3, r1: ts * 2.6, ms: 900, torus: true }); }
             /* the last star: swells, gutters, goes out on the hit */
             var lk = _sigClamp01((el - lastAt) / Math.max(1, hitAt - lastAt));
             last.material.opacity = el > expandAt && !hit ? 0.95 * (0.7 + 0.3 * Math.sin(el * 0.02)) * (1 - lk * 0.5 * (0.5 + 0.5 * Math.sin(el * 0.05))) : 0;
@@ -39756,10 +39829,12 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var space = new THREE.Mesh(new THREE.SphereGeometry(ts * 30, 24, 16), _finBasic(0x02030a, { opacity: 0, side: THREE.BackSide, depthWrite: false })); space.position.y = ts * 4; g.add(space);
         var clouds = [];
         for (var i = 0; i < 9; i++) { var cl = _finSprite(0xffffff, _sigGlowTex(), ts * rn(1.4, 2.6), 157); cl.position.set(rn(-ts * 3, ts * 3), ts * (2.5 + i * 1.2), rn(-ts * 3, ts * 3)); cl.material.opacity = 0; cl.material.blending = THREE.NormalBlending; g.add(cl); clouds.push(cl); }
-        var speed = _finTextSprite('0 m/s', { ink: '#ffffff', font: 'monospace', fontPx: 64, spriteW: ts * 1.8, opacity: 0 }); g.add(speed);
-        var lastS = '';
-        function setSpeed(s) { if (s === lastS) return; lastS = s; speed.material.map = _finTextTex(s, { ink: s.indexOf('TERMINAL') >= 0 ? '#ff6a4a' : '#ffffff', font: 'monospace', fontPx: 64 }); speed.material.needsUpdate = true; }
-        var word = _finTextSprite('AND THEN DOWN', { ink: '#ffd75a', font: 'Impact, Georgia, serif', fontPx: 80, spriteW: ts * 3.2, opacity: 0 }); g.add(word);
+        /* SHOW IT (mondo 12-02): no speed counter and no AND THEN DOWN card — the LET-GO is a burst of the side colour off the
+           hero's hands at the top, and the speed is the air: streaks rush up past the falling body faster and faster, and at
+           terminal velocity a white VAPOUR RING of cloud keeps bursting round it */
+        var sideC = _finSideCol(cx, cy);
+        var letGo = _finSprite(sideC, _sigGlowTex(), ts * 1.4, 160); g.add(letGo);
+        var lastV = 0;
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitAtEl = 0, lastE = 0, fall = new THREE.Vector3(0, APEX, 0);
         return !!_sigRunOwned(g, ms, function (el) {
             _fdTick(body, el); _fdTick(hb, el);
@@ -39779,21 +39854,23 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
                 earth.rotation.y += 0.0015;
             }
             /* the release */
-            word.position.set(0, APEX - ts * 1.6, 0);
-            word.material.opacity = el > apexAt + 300 && el < dropAt + 700 ? _sigClamp01((el - apexAt - 300) / 200) : 0;
+            var gk2 = _sigClamp01((el - dropAt) / 500);
+            letGo.position.set(0, APEX - ts * 0.1, 0); letGo.material.opacity = el >= dropAt ? 0.95 * (1 - gk2) : 0; letGo.scale.set(ts * (1.0 + 2.4 * gk2), ts * (1.0 + 2.4 * gk2), 1);
+            if (el >= dropAt && !g.userData.letGo) { g.userData.letGo = true; _shake('normal'); if (_canSpawn()) for (var lg = 0; lg < 14; lg++) { var la = rn(0, Math.PI * 2), lv = rn(80, 200); _spawn({ x: c.x + Math.cos(la) * 6, y: c.y + Math.sin(la) * 6, z: bz + APEX, mode: 'billboard', sprite: 'sparkle', ml: rn(400, 700), size0: rn(4, 8), size1: 1, vx: Math.cos(la) * lv, vy: Math.sin(la) * lv, vz: rn(-40, 60), opacity0: 1, opacity1: 0, tint: sideC }); } }
             if (el >= dropAt && !hit) {
                 var fk = _sigClamp01((el - dropAt) / Math.max(1, hitAt - dropAt));
                 fall.y = APEX * (1 - fk * fk);
                 body.position.copy(fall); body.rotation.x = fk * 5.5; body.rotation.z = fk * 2.1;
                 hero.position.set(ts * 0.5, APEX - fk * APEX * 0.75, ts * 0.3); hero.rotation.x = 0.4;
-                speed.position.set(ts * 1.1, fall.y + ts * 0.8, 0);
-                var v = Math.min(53, Math.round(fk * 2 * 53)); setSpeed(v >= 53 ? 'TERMINAL · 53 m/s' : v + ' m/s'); speed.material.opacity = fk > 0.05 ? 1 : 0;
+                var term = _sigClamp01((fk - 0.5) / 0.2);
+                if (term > 0 && el - lastV > 70 && _canSpawn()) { lastV = el; for (var vq = 0; vq < 8; vq++) { var vaa = vq / 8 * Math.PI * 2; _spawn({ x: c.x + Math.cos(vaa) * ts * 0.3, y: c.y + Math.sin(vaa) * ts * 0.3, z: bz + fall.y - ts * 0.1, mode: 'billboard', sprite: 'smoke', ml: rn(250, 400), size0: rn(6, 10), size1: rn(18, 28), vx: Math.cos(vaa) * 160, vy: Math.sin(vaa) * 160, vz: 300, drag: 0.9, opacity0: 0.55 * term, opacity1: 0, tint: 0xffffff }); } }
+                if (fk > 0.08 && _canSpawn()) for (var st = 0; st < 1 + Math.floor(fk * 3); st++) { var sa2 = rn(0, Math.PI * 2), sr2 = ts * rn(0.4, 1.0); _spawn({ x: c.x + Math.cos(sa2) * sr2, y: c.y + Math.sin(sa2) * sr2, z: bz + fall.y - ts * 0.4, mode: 'billboard', sprite: 'spark', ml: 220, size0: rn(2, 4), size1: 1, vx: 0, vy: 0, vz: 600 + fk * 1400, opacity0: 0.8, opacity1: 0, tint: 0xffffff }); }
                 space.material.opacity = 0.9 * (1 - fk);
                 earth.visible = fk < 0.5;
                 if (el - lastE > 30 && _canSpawn()) { lastE = el; _spawn({ x: c.x + rn(-6, 6), y: c.y + rn(-6, 6), z: bz + fall.y + ts * 0.5, mode: 'billboard', sprite: 'smoke', ml: rn(300, 600), size0: rn(6, 12), size1: rn(16, 30), vx: rn(-20, 20), vy: rn(-20, 20), vz: rn(40, 120), opacity0: 0.6, opacity1: 0, tint: 0xffffff }); }
             }
             if (el >= hitAt && !hit) {
-                hit = true; hitAtEl = el; body.position.set(0, ts * 0.12, 0); body.rotation.set(-Math.PI / 2, 0, 0.4); speed.material.opacity = 0;   // flat on its back in the crater
+                hit = true; hitAtEl = el; body.position.set(0, ts * 0.12, 0); body.rotation.set(-Math.PI / 2, 0, 0.4);   // flat on its back in the crater
                 _shake('heavy'); _sigScreenFlash('#fff2d0', 200, 0.7);
                 _sigShockRing3D(tx, ty, { color: GOLD, r0: ts * 0.2, r1: ts * 3.2, ms: 600, torus: true });
                 _finDust(c.x, c.y, bz, 26, { r: 34, op: 0.7 });
@@ -39843,9 +39920,10 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var seatM = _wpnReady('ejectionSeat') ? _wpnInstance('ejectionSeat', ts * 0.4) : null;
         if (seatM) { seat.material.visible = false; seat.add(seatM.group); }
         var wreckFin = new THREE.Mesh(new THREE.BoxGeometry(ts * 0.04, ts * 0.5, ts * 0.42), _finBasic(0x1c2228)); wreckFin.visible = false; wreckFin.position.set(ts * 0.3, ts * 0.25, -ts * 0.2); wreckFin.rotation.z = 0.35; g.add(wreckFin);
-        var radio = _finTextSprite('▮ DANGER CLOSE', { ink: '#7dffa0', font: 'monospace', fontPx: 58, spriteW: ts * 2.6, opacity: 0 }); radio.position.set(0, ts * 2.2, 0); g.add(radio);
-        var lastR = '';
-        function setRadio(s) { if (s === lastR) return; lastR = s; radio.material.map = _finTextTex(s, { ink: '#7dffa0', font: 'monospace', fontPx: 58 }); radio.material.needsUpdate = true; }
+        /* SHOW IT (mondo 12-02): no radio card — DANGER CLOSE is a MARKER SMOKE popped on the victim's tile in the side colour
+           (what a ground team throws for the pilots), billowing up the whole run in until the bomb lands on it */
+        var sideC = _finSideCol(cx, cy), lastM = 0;
+        var marker = _finSprite(sideC, _sigGlowTex(), ts * 0.5, 158); marker.position.set(ts * 0.25, ts * 0.12, ts * 0.2); g.add(marker);
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitAtEl = 0, crashed = false, crashAtEl = 0, lastE = 0, bombFrom = new THREE.Vector3(), tmp = new THREE.Vector3();
         function jetPos(k, alt, out) { out.set(-ux * FAR * (1 - k) + ux * FAR * 0.5 * k, alt, -uz * FAR * (1 - k) + uz * FAR * 0.5 * k); return out; }
         return !!_sigRunOwned(g, ms, function (el) {
@@ -39883,8 +39961,9 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
                 bomb.rotation.x = -Math.PI / 2 + bk * 1.2; bomb.rotation.y = yaw;
                 if (bombGlb) bomb.rotation.x = bk * 1.2;   /* yaw first, then the nose drops */
             }
-            radio.material.opacity = el > jetsAt + 200 && el < crashAt + 2400 ? 1 : 0;
-            if (el > crashAt) setRadio('▮ …AND CLOSER'); else if (el > hitAt) setRadio('▮ SPLASH · ONE'); else if (el > bombAt) setRadio('▮ BOMBS AWAY'); else setRadio('▮ DANGER CLOSE');
+            var mOn = el > jetsAt + 150 && !hit;
+            marker.material.opacity = mOn ? 0.8 * (0.7 + 0.3 * Math.sin(el * 0.03)) : 0;
+            if (mOn && el - lastM > 70 && _canSpawn()) { lastM = el; _spawn({ x: c.x + ts * 0.25 + rn(-4, 4), y: c.y + ts * 0.2 + rn(-4, 4), z: bz + 6, mode: 'billboard', sprite: 'smoke', ml: rn(1200, 1900), size0: rn(8, 14), size1: rn(40, 70), vx: rn(-14, 14), vy: rn(-14, 14), vz: rn(50, 110), drag: 0.9, opacity0: 0.85, opacity1: 0, tint: sideC }); }
             if (el >= hitAt && !hit) {
                 hit = true; hitAtEl = el; bomb.visible = false; body.visible = false;
                 _shake('heavy'); _sigScreenFlash('#fff0c0', 220, 0.85);
@@ -39946,8 +40025,12 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var specs = [[0, CH / 2, CW / 2, 0, 0, 0], [0, CH / 2, -CW / 2, 0, Math.PI, 0], [CW / 2, CH / 2, 0, 0, Math.PI / 2, 0], [-CW / 2, CH / 2, 0, 0, -Math.PI / 2, 0]];
         for (var p = 0; p < 4; p++) { var pn = new THREE.Mesh(new THREE.BoxGeometry(CW, CH, ts * 0.03), cm); var piv = new THREE.Group(); piv.position.set(specs[p][0] * 0.001, 0, specs[p][2] * 0.001); piv.rotation.set(specs[p][3], specs[p][4], specs[p][5]); pn.position.set(0, CH / 2, 0); piv.add(pn); piv.userData.spec = specs[p]; piv.rotation.x = Math.PI / 2; crate.add(piv); panels.push(piv); }
         var lid = new THREE.Mesh(new THREE.BoxGeometry(CW, ts * 0.03, CW), cm); lid.position.y = CH + ts * 2; lid.visible = false; crate.add(lid);
-        var label = _finTextSprite((o.name || 'UNIT 0000') + '\n▌▌▌ ▌▌ ▌▌▌▌ ▌ ▌▌▌ ▌▌', { ink: '#111111', bg: '#f4f0e6', font: 'monospace', fontPx: 46, spriteW: ts * 0.9, opacity: 0, depthTest: true }); label.position.set(0, CH * 0.55, CW * 0.52); label.material.opacity = 0; crate.add(label);
-        var stampCard = _finTextSprite('OBSOLETE', { ink: '#d81e1e', font: 'Impact, Georgia, serif', fontPx: 88, spriteW: ts * 1.5, opacity: 0 }); stampCard.position.set(0, CH + ts * 0.5, 0); crate.add(stampCard);
+        /* SHOW IT (mondo 12-02): no OBSOLETE card and no name on the label — the arm leaves a red REJECT STAMP (a crossed box) in
+           wet ink on the lid, the shipping label is a barcode stuck flat on the crate's face, and the receipt card is gone: the
+           flue coughs one burst of the side colour when the door shuts */
+        var sideC = _finSideCol(cx, cy);
+        var label = new THREE.Mesh(new THREE.PlaneGeometry(ts * 0.56, ts * 0.28), _finBasic(0xffffff, { map: _finMarkTex('label'), opacity: 0 })); label.position.set(0, CH * 0.55, CW / 2 + ts * 0.02); crate.add(label);
+        var stampCard = new THREE.Mesh(new THREE.PlaneGeometry(CW * 0.78, CW * 0.78), _finBasic(0xffffff, { map: _finMarkTex('stamp'), opacity: 0, depthWrite: false })); stampCard.rotation.x = -Math.PI / 2; stampCard.position.set(0, CH + ts * 0.035, 0); crate.add(stampCard);
         /* the arm */
         var arm = new THREE.Group(); arm.position.set(ts * 1.2, Math.max(0, CH - ts * 1.0), ts * 0.4); arm.visible = false; g.add(arm);
         var post = new THREE.Mesh(new THREE.BoxGeometry(ts * 0.16, ts * 2.2, ts * 0.16), _finLit('gunmetal')); post.position.y = ts * 1.1; arm.add(post);
@@ -39960,7 +40043,6 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var mouthGlow = _finSprite(0xff7a2a, _sigGlowTex(), ts * 1.4, 158); mouthGlow.position.set(0, ts * 0.7, 0); inc.add(mouthGlow);
         var door = new THREE.Mesh(new THREE.BoxGeometry(ts * 1.0, ts * 1.1, ts * 0.06), _finLit('gunmetal_2')); door.position.set(0, ts * 0.65, -ts * 0.02); inc.add(door);
         var flue = new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.14, ts * 0.14, ts * 1.0, 10), _finLit('metal')); flue.position.set(ts * 0.5, ts * 2.2, ts * 0.8); inc.add(flue);
-        var receipt = _finTextSprite('END OF LIFE\n' + (o.name || 'UNIT 0000') + ' · RECYCLED', { ink: '#111111', bg: '#f4f0e6', font: 'monospace', fontPx: 40, spriteW: ts * 2.2, opacity: 0 }); receipt.position.set(0, ts * 2.4, 0); g.add(receipt);
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitAtEl = 0, lastE = 0, stamped = false;
         return !!_sigRunOwned(g, ms, function (el) {
             _fdTick(body, el);
@@ -39981,14 +40063,13 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
                 boom.rotation.z = -0.9 * se; boom.rotation.z += sk >= 1 ? 0.9 * _sigClamp01((el - stampAt - 260) / 300) : 0;
                 if (sk >= 1 && !stamped) { stamped = true; stampCard.material.opacity = 1; label.material.opacity = 1; _shake('normal'); _spawn({ x: c.x, y: c.y, z: bz + CH, mode: 'billboard', sprite: 'flash', ml: 160, size0: 30, size1: 8, opacity0: 1, opacity1: 0, tint: 0xffffff }); }
             }
-            if (stamped) { stampCard.scale.set(ts * 1.5 * (1 + 0.15 * (1 - _sigClamp01((el - stampAt - 260) / 300))), ts * 0.75 * (1 + 0.15 * (1 - _sigClamp01((el - stampAt - 260) / 300))), 1); }
+            if (stamped) { var sq = 1 + 0.25 * (1 - _sigClamp01((el - stampAt - 260) / 220)); stampCard.scale.set(sq, sq, 1); }
             /* the roll to the mouth */
             if (el >= rollAt && !hit) {
                 var rk = _sigClamp01((el - rollAt) / Math.max(1, hitAt - rollAt));
                 crate.position.z = (BL - ts * 0.9) * rk; crate.rotation.z = 0.02 * Math.sin(el * 0.03);
                 door.position.y = ts * 0.65 + ts * 1.0 * _sigClamp01((rk - 0.35) / 0.3) * (1 - _sigClamp01((rk - 0.9) / 0.1));
                 if (rk > 0.5 && el - lastE > 90 && _canSpawn()) { lastE = el; _spawn({ x: c.x + Math.sin(g.rotation.y) * (inc.position.z + ts * 0.8), y: c.y + Math.cos(g.rotation.y) * (inc.position.z + ts * 0.8), z: bz + ts * 2.7, mode: 'billboard', sprite: 'smoke', ml: rn(700, 1300), size0: rn(8, 14), size1: rn(24, 48), vx: rn(-8, 8), vy: rn(-8, 8), vz: rn(40, 90), opacity0: 0.6, opacity1: 0, tint: 0x2a2622 }); }
-                stampCard.material.opacity = 1 - rk;
             }
             if (el >= hitAt && !hit) {
                 hit = true; hitAtEl = el; crate.visible = false; door.position.y = ts * 0.65;
@@ -39999,8 +40080,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             }
             if (hit) {
                 mouthGlow.material.opacity = 0.9 * (0.7 + 0.3 * Math.sin(el * 0.05));
-                receipt.material.opacity = _sigClamp01((el - hitAtEl - 500) / 300) * (1 - _sigClamp01((el - hitAtEl - 2600) / 400));
-                receipt.position.y = ts * 2.4 - ts * 0.6 * _sigClamp01((el - hitAtEl - 500) / 900);
+                if (el - hitAtEl > 450 && !g.userData.cough) { g.userData.cough = true; _shake('normal'); if (_canSpawn()) for (var fq = 0; fq < 16; fq++) { var fa = rn(0, Math.PI * 2), fv = rn(40, 140); _spawn({ x: c.x + Math.sin(g.rotation.y) * (inc.position.z + ts * 0.8), y: c.y + Math.cos(g.rotation.y) * (inc.position.z + ts * 0.8), z: bz + ts * 2.8, mode: 'billboard', sprite: fq % 2 ? 'ember' : 'smoke', ml: rn(600, 1100), size0: rn(6, 12), size1: fq % 2 ? 1 : rn(30, 50), vx: Math.cos(fa) * fv, vy: Math.sin(fa) * fv, vz: rn(120, 260), drag: 0.92, opacity0: 0.9, opacity1: 0, tint: sideC }); } }
                 if (el - lastE > 70 && _canSpawn()) { lastE = el; _spawn({ x: c.x + Math.sin(g.rotation.y) * (inc.position.z + ts * 0.8), y: c.y + Math.cos(g.rotation.y) * (inc.position.z + ts * 0.8), z: bz + ts * 2.7, mode: 'billboard', sprite: 'smoke', ml: rn(700, 1300), size0: rn(10, 18), size1: rn(30, 60), vx: rn(-8, 8), vy: rn(-8, 8), vz: rn(50, 110), opacity0: 0.75, opacity1: 0, tint: 0x181412 }); }
             }
         });
@@ -40037,9 +40117,11 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var black = new THREE.Mesh(new THREE.SphereGeometry(ts * 20, 24, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0, side: THREE.BackSide, depthWrite: false })); black.renderOrder = 170; black.position.y = -ts * 2; g.add(black);
         var caps = ['[WET SOUNDS]', '[SCREAMING]', '[SCREAMING INTENSIFIES]', '[IT STOPS.]', '[A ZIPPER]'];
         var capT = [0, 520, 1000, 1700, 2100];   /* after blackAt */
-        var cap = _finTextSprite(caps[0], { ink: '#ffffff', bg: '#000000', font: 'monospace', fontPx: 52, spriteW: ts * 3.0, opacity: 0, depthTest: false }); cap.renderOrder = 180; cap.position.set(0, ts * 2.1, 0); g.add(cap);
-        var lastCap = -1;
-        function setCap(i) { if (i === lastCap) return; lastCap = i; cap.material.map = _finTextTex(caps[i], { ink: '#ffffff', bg: '#000000', font: 'monospace', fontPx: 52 }); cap.material.needsUpdate = true; }
+        /* SHOW IT (mondo 12-02): the closed-caption cards are gone — each beat in the dark is a STROBE instead: a flash of the
+           side colour lights the two silhouettes for a frame (the strike, the struggle, the last one), the frame shakes, more
+           spatter blooms; the fourth beat is the stillness (no flash). The sounds still come from the director */
+        var sideC = _finSideCol(cx, cy), lastBeat = -1, beatAt = -1e9;
+        var strobe = _finSprite(sideC, _sigGlowTex(), ts * 3.4, 182); strobe.position.set(stand.x * 0.5, ts * 0.9, stand.z * 0.5); g.add(strobe);
         /* the spatter: red blooms on the black, round the victim, facing everywhere */
         var NSP = 22, spats = [], spatAt = [];
         for (var i = 0; i < NSP; i++) { var s = _finSprite(RED, _sigGlowTex(), ts * rn(0.3, 0.9), 181); s.material.blending = THREE.NormalBlending; s.material.depthTest = false; var sa = rn(0, 6.28), sr = ts * rn(0.7, 1.8); s.position.set(Math.cos(sa) * sr, ts * rn(0.2, 2.4), Math.sin(sa) * sr); g.add(s); spats.push(s); spatAt.push(rn(150, 2300)); }
@@ -40061,9 +40143,10 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             _fdTint(hero, 0x1a0204, dark ? 0.82 : 0); _fdTint(body, 0x1a0204, dark ? 0.82 : 0);
             if (el >= blackAt) _fdHide(body, true);
             var ci = 0; for (var k = 0; k < caps.length; k++) if (el - blackAt >= capT[k]) ci = k;
-            if (dark) setCap(ci);
-            cap.material.opacity = dark ? 1 : 0;
-            cap.position.y = ts * 2.1 + Math.sin(el * 0.005) * ts * 0.05;
+            if (dark && ci !== lastBeat) { lastBeat = ci; if (ci < 3) { beatAt = el; _shake(ci === 2 ? 'heavy' : 'normal'); } }
+            var flick = dark ? 1 - _sigClamp01((el - beatAt) / 140) : 0;
+            strobe.material.opacity = 0.85 * flick;
+            if (dark) { _fdTint(hero, 0x1a0204, 0.82 - 0.5 * flick); _fdTint(body, 0x1a0204, 0.82 - 0.5 * flick); }
             for (var i2 = 0; i2 < NSP; i2++) { var on = dark && (el - blackAt) > spatAt[i2]; var age = on ? _sigClamp01((el - blackAt - spatAt[i2]) / 90) : 0; spats[i2].material.opacity = on ? 0.95 : 0; if (on && age < 1) { var sz = ts * (0.3 + 0.6 * age); spats[i2].scale.set(sz, sz * rn(0.9, 1.1), 1); } }
             if (dark && el - lastE > 140 && _canSpawn()) { lastE = el; _spawn({ x: c.x + rn(-30, 30), y: c.y + rn(-30, 30), z: bz + rn(10, 60), mode: 'billboard', sprite: 'blood-drop', ml: rn(300, 700), size0: rn(6, 14), size1: rn(10, 24), vx: rn(-80, 80), vy: rn(-80, 80), vz: rn(20, 140), gravity: 220, opacity0: 1, opacity1: 0.8, tint: RED }); }
             if (el >= hitAt && !hit) { hit = true; body.visible = false; _shake('heavy'); }
@@ -40122,9 +40205,10 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var NP = pins.length, strV = new Float32Array(NP * 6), strGeo = new THREE.BufferGeometry(); strGeo.setAttribute('position', new THREE.BufferAttribute(strV, 3));
         var strings = new THREE.LineSegments(strGeo, new THREE.LineBasicMaterial({ color: RED, transparent: true, opacity: 0, depthWrite: false })); strings.renderOrder = 158; g.add(strings);
         /* the cards */
-        var texts = ['EXHIBIT A', '?', 'WHO BENEFITS', 'FOLLOW THE MONEY', 'CUI BONO', 'THEY KNEW', 'PATSY', 'SEE ALSO: EVERYTHING'];
-        var cards = [];
-        for (var k = 0; k < NP + 2; k++) { var cd = _finTextSprite(texts[k % texts.length], { ink: k % 3 === 1 ? '#d8202a' : '#111111', bg: k % 3 === 2 ? '#e8e0cc' : '#f6f2e6', font: k % 2 ? 'Georgia, serif' : 'monospace', fontPx: 62, spriteW: ts * 0.8, opacity: 0, depthTest: true }); cd.userData.pin = k % NP; cd.userData.s = 0.25 + 0.5 * ((k * 7) % 9) / 9; g.add(cd); cards.push(cd); }
+        /* SHOW IT (mondo 12-02): the evidence carries no words — photos, clippings, index cards circled in red, a map with an X
+           fly in on the strings; the verdict is the VICTIM'S OWN PHOTO, circled in red, pinned to the shut board with a slam */
+        var cards = [], kinds = ['photo', 'clip', 'index', 'map'], sideC = _finSideCol(cx, cy);
+        for (var k = 0; k < NP + 2; k++) { var kk = kinds[k % kinds.length], cd = new THREE.Sprite(new THREE.SpriteMaterial({ map: _finMarkTex(kk), transparent: true, opacity: 0, depthWrite: false })); cd.scale.set(ts * 0.7, ts * 0.7 * (kk === 'photo' ? 300 / 256 : 1), 1); cd.material.rotation = ((k * 5) % 7 - 3) * 0.06; cd.renderOrder = 160; cd.userData.pin = k % NP; cd.userData.s = 0.25 + 0.5 * ((k * 7) % 9) / 9; g.add(cd); cards.push(cd); }
         /* the corkboard behind the victim: two leaves on a hinge */
         var boardG = new THREE.Group(); boardG.rotation.y = Math.atan2(ux, uz); boardG.position.y = -ts * 5; g.add(boardG);   /* faces the caster; rises from under the board */
         var BW = ts * 2.2, BH = ts * 3.2;
@@ -40133,8 +40217,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var webV = new Float32Array(14 * 6), webGeo = new THREE.BufferGeometry(); webGeo.setAttribute('position', new THREE.BufferAttribute(webV, 3));
         for (var w = 0; w < 14; w++) { var ax = rn(-BW, BW), ay = rn(ts * 0.3, BH - ts * 0.3), bx2 = rn(-BW, BW), by2 = rn(ts * 0.3, BH - ts * 0.3); webV[w * 6] = ax; webV[w * 6 + 1] = ay; webV[w * 6 + 2] = -ts * 0.85; webV[w * 6 + 3] = bx2; webV[w * 6 + 4] = by2; webV[w * 6 + 5] = -ts * 0.85; }
         var web = new THREE.LineSegments(webGeo, new THREE.LineBasicMaterial({ color: RED, transparent: true, opacity: 0.9, depthWrite: false })); boardG.add(web);
-        var verdict = _finTextSprite('IT WAS YOU\nALL ALONG', { ink: '#d8202a', bg: '#f6f2e6', font: 'Impact, Georgia, serif', fontPx: 80, spriteW: ts * 2.0, opacity: 0 }); verdict.position.set(0, ts * 2.2, ts * 0.4); g.add(verdict);
-        var name = _finTextSprite((o.name || 'THE VICTIM') + '\n= THE SHEEPLE', { ink: '#111111', bg: '#f6f2e6', font: 'monospace', fontPx: 56, spriteW: ts * 1.6, opacity: 0 }); name.position.set(0, ts * 1.4, ts * 0.45); g.add(name);
+        var verdict = new THREE.Sprite(new THREE.SpriteMaterial({ map: _finMarkTex('suspect'), transparent: true, opacity: 0, depthWrite: false })); verdict.renderOrder = 161; verdict.position.set(0, ts * 1.7, ts * 0.4); g.add(verdict);
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitAtEl = 0, lastE = 0, pa = strGeo.getAttribute('position'), tmp = new THREE.Vector3(), head = new THREE.Vector3(0, ts * 0.8, 0);
         return !!_sigRunOwned(g, ms, function (el) {
             _fdTick(body, el);
@@ -40165,9 +40248,9 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
                 for (var p = 0; p < 30; p++) { var pa2 = rn(0, Math.PI * 2), pv = rn(60, 260); _spawn({ x: c.x, y: c.y, z: bz + rn(10, ts * 1.6), mode: 'billboard', sprite: 'smoke', ml: rn(400, 900), size0: rn(6, 12), size1: rn(16, 32), vx: Math.cos(pa2) * pv, vy: Math.sin(pa2) * pv, vz: rn(-20, 80), opacity0: 0.7, opacity1: 0, tint: 0xe8e0cc }); }
             }
             if (hit) {
-                verdict.material.opacity = _sigClamp01((el - hitAtEl - 400) / 200) * (1 - _sigClamp01((el - hitAtEl - 2800) / 400));
-                name.material.opacity = _sigClamp01((el - hitAtEl - 1000) / 200) * (1 - _sigClamp01((el - hitAtEl - 2800) / 400));
-                verdict.scale.set(ts * 2.0 * (1 + 0.1 * (1 - _sigClamp01((el - hitAtEl - 400) / 300))), ts * 1.0 * (1 + 0.1 * (1 - _sigClamp01((el - hitAtEl - 400) / 300))), 1);
+                var vk = _sigClamp01((el - hitAtEl - 400) / 160), vz2 = 1 + 0.6 * (1 - vk);
+                verdict.material.opacity = vk * (1 - _sigClamp01((el - hitAtEl - 3000) / 400)); verdict.scale.set(ts * 0.85 * vz2, ts * 1.0 * vz2, 1);
+                if (vk >= 1 && !g.userData.pinned) { g.userData.pinned = true; _shake('normal'); if (_canSpawn()) for (var vq = 0; vq < 10; vq++) { var va = rn(0, Math.PI * 2); _spawn({ x: c.x + Math.cos(va) * 6, y: c.y + Math.sin(va) * 6, z: bz + ts * 2.1, mode: 'billboard', sprite: 'sparkle', ml: rn(300, 600), size0: rn(4, 7), size1: 1, vx: Math.cos(va) * 110, vy: Math.sin(va) * 110, vz: rn(-30, 60), opacity0: 1, opacity1: 0, tint: sideC }); } }
             }
         });
     }
@@ -40389,11 +40472,12 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         for (var side = -1; side <= 1; side += 2) for (var tier = 0; tier < 2; tier++) for (var pw = 0; pw < 2; pw++)
             _mcPiece(tier ? 'church_pew' : 'catholic_pew', MT * 1.05, side * ts * (1.45 + tier * 0.75), ts * (pw ? 1.15 : -0.35), side * Math.PI / 2, 0);
         _mcPiece('church_podium', MT * 1.3, 0, ts * 1.4, Math.PI, 0);
-        var tally = _finTextSprite('AYES 0 · NOES 0', { ink: '#fff8e0', bg: '#1e2f5a', font: 'monospace', fontPx: 50, spriteW: ts * 2.4, opacity: 0 }); tally.position.set(0, ts * 2.4, 0); g.add(tally);
-        var lastT = ''; function setTally(s) { if (s === lastT) return; lastT = s; tally.material.map = _finTextTex(s, { ink: '#fff8e0', bg: '#1e2f5a', font: 'monospace', fontPx: 50 }); tally.material.needsUpdate = true; }
+        /* SHOW IT (mondo 12-02): no tally card, no AYE words, no EXPELLED card — the ballots are ticked papers that stack on the
+           podium, and when the last one lands the stack flares in the side colour (the motion carries); the gavel does the rest */
+        var sideC = _finSideCol(cx, cy), carried = false;
         /* the ballots */
         var NB = 14, ballots = [], bFrom = [], bAt = [];
-        for (var i = 0; i < NB; i++) { var bl = _finTextSprite('AYE', { ink: '#1e2f5a', bg: '#f4f0e2', font: 'Georgia, serif', fontPx: 90, spriteW: ts * 0.5, opacity: 0 }); g.add(bl); ballots.push(bl); bFrom.push(new THREE.Vector3(rn(-ts * 5, ts * 5), ts * rn(3, 6), rn(-ts * 5, ts * 5))); bAt.push(voteAt + i * 90); }
+        for (var i = 0; i < NB; i++) { var bl = new THREE.Sprite(new THREE.SpriteMaterial({ map: _finMarkTex('ballot'), transparent: true, opacity: 0, depthWrite: false })); bl.scale.set(ts * 0.5, ts * 0.5, 1); bl.renderOrder = 160; g.add(bl); ballots.push(bl); bFrom.push(new THREE.Vector3(rn(-ts * 5, ts * 5), ts * rn(3, 6), rn(-ts * 5, ts * 5))); bAt.push(voteAt + i * 90); }
         /* THE GAVEL */
         var gavel = new THREE.Group(); gavel.visible = false; g.add(gavel);
         var head = new THREE.Mesh(new THREE.CylinderGeometry(ts * 1.1, ts * 1.1, ts * 2.6, 18), _finBasic(WOOD)); head.rotation.z = Math.PI / 2; gavel.add(head);
@@ -40401,13 +40485,11 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var band2 = band1.clone(); band2.position.x = -ts * 1.0; gavel.add(band2);
         var handle = new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.22, ts * 0.3, ts * 6, 12), _finBasic(WOOD)); handle.position.set(0, 0, ts * 3.4); handle.rotation.x = Math.PI / 2; gavel.add(handle);
         gavel.rotation.y = yaw;
-        var expelled = _finTextSprite('EXPELLED', { ink: '#c81a1a', bg: '#f4f0e2', font: 'Impact, Georgia, serif', fontPx: 96, spriteW: ts * 2.2, opacity: 0 }); expelled.position.set(0, ts * 1.4, 0); g.add(expelled);
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitAtEl = 0, ayes = 0;
         return !!_sigRunOwned(g, ms, function (el) {
             /* the chamber rises */
             var ck = _sigClamp01((el - chamberAt) / 800), ce = ck * (2 - ck);
             for (var b2 = 0; b2 < benches.length; b2++) benches[b2].m.position.y = -ts * 0.9 + (benches[b2].y + ts * 0.9) * ce;
-            tally.material.opacity = _sigClamp01((el - chamberAt - 500) / 300) * (1 - (hit ? _sigClamp01((el - hitAtEl - 2200) / 500) : 0));
             /* the vote: nobody attended, every ballot arrives */
             ayes = 0;
             for (var i2 = 0; i2 < NB; i2++) {
@@ -40420,7 +40502,11 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
                 bl2.material.opacity = (hit ? 1 - _sigClamp01((el - hitAtEl - 300) / 500) : 1);
                 if (k >= 1) ayes++;
             }
-            setTally(el >= voteAt ? (ayes >= NB ? 'THE MOTION CARRIES' : 'AYES ' + ayes + ' · NOES 0') : 'AYES 0 · NOES 0');
+            if (ayes >= NB && !carried) {
+                carried = true; var sp0 = new THREE.Vector3(0, ts * 0.2, ts * 1.62).applyAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
+                _shake('normal');
+                if (_canSpawn()) for (var cq = 0; cq < 18; cq++) { var ca = rn(0, Math.PI * 2), cv = rn(40, 140); _spawn({ x: c.x + sp0.x, y: c.y + sp0.z, z: bz + ts * 0.3, mode: 'billboard', sprite: 'sparkle', ml: rn(400, 800), size0: rn(4, 8), size1: 1, vx: Math.cos(ca) * cv, vy: Math.sin(ca) * cv, vz: rn(60, 200), opacity0: 1, opacity1: 0, tint: sideC }); }
+            }
             /* the gavel rises, hangs, comes down */
             if (el >= gavelAt) {
                 gavel.visible = true;
@@ -40441,9 +40527,6 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             if (hit) {
                 var fk = _sigClamp01((el - hitAtEl) / 180);
                 body.scale.set(1 + 0.6 * fk, Math.max(0.04, 1 - 0.96 * fk), 1 + 0.6 * fk); body.position.y = ts * 0.45 * body.scale.y;
-                var ek = _sigClamp01((el - hitAtEl - 500) / 300);
-                expelled.material.opacity = ek * (1 - _sigClamp01((el - hitAtEl - 2600) / 500));
-                expelled.scale.set(ts * 2.2 * (1.3 - 0.3 * ek), ts * 1.1 * (1.3 - 0.3 * ek), 1);
                 gavel.position.y = ts * 1.1 + _sigClamp01((el - hitAtEl - 900) / 900) * ts * 3;
             }
         });
@@ -40553,8 +40636,9 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var dir = casterOff.clone().normalize().multiplyScalar(-1); if (!isFinite(dir.x) || (dir.x === 0 && dir.z === 0)) dir.set(1, 0, 0);
         var from = new THREE.Vector3(dir.x * ts * 22, ts * 17, dir.z * ts * 22), to = new THREE.Vector3(0, ts * 1.0, 0);
         var reticle = new THREE.Mesh(new THREE.RingGeometry(ts * 0.55, ts * 0.62, 32), _finBasic(0xff3a3a, { additive: true, opacity: 0, side: THREE.DoubleSide })); reticle.rotation.x = -Math.PI / 2; reticle.position.y = 0.05; g.add(reticle);
-        var aimed = _finTextSprite('AIMED AT ONE UNIT', { ink: '#ff6a4a', font: 'monospace', fontPx: 50, spriteW: ts * 2.6, opacity: 0 }); aimed.position.set(0, ts * 1.8, 0); g.add(aimed);
-        var fossil = new THREE.Mesh(new THREE.PlaneGeometry(ts * 1.4, ts * 0.7), _finBasic(0xffffff, { map: _finTextTex('† ' + nm + '\nEXTINCT', { ink: '#3a3630', bg: '#b8b0a4', font: 'Georgia, serif', fontPx: 60 }), side: THREE.DoubleSide, opacity: 0 })); fossil.rotation.x = -Math.PI / 2; fossil.position.y = 0.06; g.add(fossil);
+        /* SHOW IT (mondo 12-02): no AIMED AT ONE UNIT card — the reticle on the tile is the aim; the plate left behind is a real
+           FOSSIL (a skeleton pressed in stone), not a name card */
+        var fossil = new THREE.Mesh(new THREE.PlaneGeometry(ts * 1.4, ts * 0.7), _finBasic(0xffffff, { map: _finMarkTex('fossil'), side: THREE.DoubleSide, opacity: 0 })); fossil.rotation.x = -Math.PI / 2; fossil.position.y = 0.06; g.add(fossil);
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitAtEl = 0, lastE = 0;
         return !!_sigRunOwned(g, ms, function (el) {
             _fdTick(body, el);
@@ -40563,7 +40647,6 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             dome.material.color.setHex(hit ? ASH : DUSK);
             for (var i2 = 0; i2 < 12; i2++) { var f = ferns[i2]; f.g.scale.setScalar(Math.max(0.001, _sigClamp01((el - skyAt - i2 * 40) / 400))); if (hit) { var fl = _sigClamp01((el - hitAtEl - 100) / 250); f.g.rotation.set(Math.cos(f.flat) * fl * 1.4, 0, Math.sin(f.flat) * fl * 1.4); } }
             reticle.material.opacity = el > skyAt + 600 && !hit ? 0.9 * (0.5 + 0.5 * Math.sin(el * 0.02)) : 0; reticle.rotation.z += 0.02;
-            aimed.material.opacity = el > skyAt + 800 && !hit ? _sigClamp01((el - skyAt - 800) / 300) : 0;
             if (el >= entryAt && !hit) {
                 var rk = _sigClamp01((el - entryAt) / Math.max(1, hitAt - entryAt)), re = rk * rk;
                 rock.group.visible = true; rock.group.position.lerpVectors(from, to, re); rock.group.rotation.x += 0.02; rock.group.rotation.y += 0.015;
@@ -40620,7 +40703,9 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var ash = new THREE.Mesh(new THREE.ConeGeometry(ts * 0.42, ts * 0.32, 12), _finLit('scorched', { color: 0x8a8480 })); ash.position.y = ts * 0.16; ash.scale.setScalar(0.001); g.add(ash);
         var NCOIN = 40, coins = [], cFrom = [], cTo = [], cAt = [];
         for (var i = 0; i < NCOIN; i++) { var coin = new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.09, ts * 0.09, ts * 0.025, 10), _finLit('gold', { emissive: 0x3a2a08 })); coin.visible = false; g.add(coin); coins.push(coin); var ca = rn(0, Math.PI * 2), cr = ts * rn(0.3, 1.5); cTo.push(new THREE.Vector3(Math.cos(ca) * cr, ts * 0.05 + ts * 0.5 * Math.max(0, 1 - cr / (ts * 1.5)), Math.sin(ca) * cr)); cFrom.push(new THREE.Vector3(Math.cos(ca) * cr + rn(-ts, ts), ts * rn(5, 9), Math.sin(ca) * cr + rn(-ts, ts))); cAt.push(rn(300, 1400)); }
-        var card = _finTextSprite('ADDED TO THE COLLECTION', { ink: '#ffd75a', font: 'Georgia, serif', fontPx: 46, spriteW: ts * 3.2, opacity: 0 }); card.position.set(0, ts * 1.8, 0); g.add(card);
+        /* SHOW IT (mondo 12-02): no ADDED TO THE COLLECTION card — when the neck has curled down over the heap the gold GLEAMS
+           once (a glint off the pile and a ring of the side colour round the hoard) */
+        var sideC = _finSideCol(cx, cy), gleam = _finSprite(0xfff0b0, _sigGlowTex(), ts * 1.0, 160); gleam.position.set(0, ts * 0.5, 0); g.add(gleam);
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitAtEl = 0, lastE = 0;
         var headPos = new THREE.Vector3(), mouthW = new THREE.Vector3(), tmp = new THREE.Vector3();
         function poseNeck(el, curl) {
@@ -40661,7 +40746,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             if (hit) {
                 ash.scale.setScalar(Math.max(0.001, _sigClamp01((el - hitAtEl) / 400)));
                 for (var i2 = 0; i2 < NCOIN; i2++) { var ce = el - hitAtEl - cAt[i2]; if (ce < 0) continue; var k = _sigClamp01(ce / 600); coins[i2].visible = true; coins[i2].position.lerpVectors(cFrom[i2], cTo[i2], k * k); coins[i2].rotation.x = k < 1 ? ce * 0.02 : 0.2; coins[i2].rotation.y = i2; if (k >= 1 && ce < 620 && _canSpawn()) _spawn({ x: c.x + cTo[i2].x, y: c.y + cTo[i2].z, z: bz + cTo[i2].y, mode: 'billboard', sprite: 'sparkle', ml: 300, size0: 5, size1: 1, vx: 0, vy: 0, vz: 30, opacity0: 1, opacity1: 0, tint: GOLD }); }
-                card.material.opacity = _sigClamp01((el - hitAtEl - 1600) / 400) * (1 - _sigClamp01((el - hitAtEl - 3200) / 500));
+                var gl = _sigClamp01((el - hitAtEl - 1700) / 700); gleam.material.opacity = gl > 0 && gl < 1 ? Math.sin(gl * Math.PI) : 0; gleam.scale.set(ts * (0.6 + 1.6 * gl), ts * 0.25 * (1 + gl), 1);
+                if (gl > 0 && !g.userData.gleamed) { g.userData.gleamed = true; _sigShockRing3D(tx, ty, { color: sideC, r0: ts * 0.3, r1: ts * 1.6, ms: 700, torus: true }); }
             }
         });
     }
@@ -40842,7 +40928,9 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var marble = _finTexMat('marble_light.png', 0xe0e0d8);
         var ped = _finShade(new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.06, ts * 0.1, ts * 0.5, 8), marble)); ped.position.y = ts * 0.25; bath.add(ped);
         var bowl = _finShade(new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.3, ts * 0.12, ts * 0.1, 12), marble)); bowl.position.y = ts * 0.55; bath.add(bowl);
-        var lovely = _finTextSprite('A LOVELY LAWN ORNAMENT', { ink: '#ffffff', bg: '#4f9a3a', font: 'Georgia, serif', fontPx: 44, spriteW: ts * 3.0, opacity: 0 }); lovely.position.set(0, ts * 2.0, 0); g.add(lovely);
+        /* SHOW IT (mondo 12-02): the LOVELY LAWN ORNAMENT and MULCHED cards are gone — the garden and the mower tell it, and the
+           mower throws a spray of grass clippings and ceramic chips in the side colour's wake */
+        var sideC = _finSideCol(cx, cy);
         /* THE LAWNMOWER: a red deck on four wheels, a handle, the blade under it */
         var mower = new THREE.Group(); mower.visible = false; mower.rotation.y = yaw + Math.PI; g.add(mower);
         var deck = _finShade(new THREE.Mesh(_finUvBox(ts * 0.7, ts * 0.22, ts * 0.9, ts * 0.5), _finTexMat('metal.png', 0xe03030))); deck.position.y = ts * 0.25; mower.add(deck);
@@ -40857,7 +40945,6 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var mFrom = new THREE.Vector3(dir.x * ts * 4.2, 0, dir.z * ts * 4.2), mTo = new THREE.Vector3(-dir.x * ts * 4.2, 0, -dir.z * ts * 4.2);
         var NSH = 22, shards = [], sv = [];
         for (var s = 0; s < NSH; s++) { var sh = new THREE.Mesh(new THREE.TetrahedronGeometry(ts * rn(0.05, 0.12), 0), _finBasic([HAT, COAT, BEARD][s % 3])); sh.visible = false; g.add(sh); shards.push(sh); sv.push(new THREE.Vector3(rn(-1, 1) - dir.x * 1.2, rn(0.6, 1.8), rn(-1, 1) - dir.z * 1.2).multiplyScalar(ts * 1.1)); }
-        var mulched = _finTextSprite('MULCHED', { ink: '#ffffff', bg: '#c81a1a', font: 'Impact, Georgia, serif', fontPx: 96, spriteW: ts * 2.0, opacity: 0 }); mulched.position.set(0, ts * 1.4, 0); g.add(mulched);
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitAtEl = 0, lastE = 0;
         return !!_sigRunOwned(g, ms, function (el) {
             /* the paint */
@@ -40870,7 +40957,6 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             var gk = _sigClamp01((el - gardenAt) / 900), ge = gk * gk * (3 - 2 * gk);
             garden.scale.setScalar(Math.max(0.001, ge));
             for (var f2 = 0; f2 < flowers.length; f2++) flowers[f2].b.position.y = ts * 0.36 + Math.sin(el * 0.004 + f2) * ts * 0.02;
-            lovely.material.opacity = _sigClamp01((el - gardenAt - 700) / 300) * (1 - _sigClamp01((el - mowerAt - 200) / 300));
             /* THE LAWNMOWER */
             if (el >= mowerAt) {
                 mower.visible = true;
@@ -40893,8 +40979,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             if (hit) {
                 var dt = (el - hitAtEl) / 1000;
                 for (var s3 = 0; s3 < NSH; s3++) { var shd = shards[s3], v = sv[s3]; shd.position.x += v.x * 0.016; shd.position.z += v.z * 0.016; shd.position.y = Math.max(ts * 0.04, shd.position.y + (v.y - 9.8 * ts * 0.5 * dt) * 0.016); shd.rotation.x += 0.08; shd.rotation.y += 0.05; }
-                mulched.material.opacity = _sigClamp01((el - hitAtEl - 600) / 300) * (1 - _sigClamp01((el - hitAtEl - 2600) / 500));
-                mulched.scale.set(ts * 2.0 * (1.3 - 0.3 * _sigClamp01((el - hitAtEl - 600) / 300)), ts * 1.0 * (1.3 - 0.3 * _sigClamp01((el - hitAtEl - 600) / 300)), 1);
+                if (el - hitAtEl < 900 && _canSpawn()) { var ga = rn(0, Math.PI * 2), gv = rn(60, 220); _spawn({ x: c.x + rn(-6, 6), y: c.y + rn(-6, 6), z: bz + 4, mode: 'billboard', sprite: 'spark', ml: rn(400, 800), size0: rn(3, 6), size1: 1, vx: Math.cos(ga) * gv, vy: Math.sin(ga) * gv, vz: rn(80, 220), gravity: 380, opacity0: 1, opacity1: 0, tint: Math.random() < 0.6 ? 0x4f9a3a : sideC }); }
             }
         });
     }
@@ -40925,7 +41010,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
        a date stamp — ONE BLURRY PHOTO (cached per caption) */
     var _finPhotoTexCache = {};
     function _finPhotoTex(caption) {
-        var key = caption || '';
+        var none = caption === null, key = none ? '\u0000' : (caption || '');   /* null = the photo alone, no words (Nessie, mondo 12-02) */
         if (_finPhotoTexCache[key]) return _finPhotoTexCache[key];
         var cv = document.createElement('canvas'); cv.width = 256; cv.height = 320;
         var g = cv.getContext('2d');
@@ -40936,8 +41021,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         for (var i = 0; i < 6; i++) { var rg = g.createRadialGradient(150 - i * 6, 110 + i * 9, 2, 150 - i * 6, 110 + i * 9, 22 + i * 4); rg.addColorStop(0, 'rgba(20,26,24,0.55)'); rg.addColorStop(1, 'rgba(20,26,24,0)'); g.fillStyle = rg; g.fillRect(60, 40, 160, 180); }
         var rg2 = g.createRadialGradient(150, 92, 4, 150, 92, 30); rg2.addColorStop(0, 'rgba(16,20,20,0.6)'); rg2.addColorStop(1, 'rgba(16,20,20,0)'); g.fillStyle = rg2; g.fillRect(100, 50, 110, 100);
         g.fillStyle = '#3a3230'; g.font = 'bold 22px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillText(caption || 'EXHIBIT A', 128, 262);
-        g.fillStyle = '#c85a2a'; g.font = 'bold 16px monospace'; g.fillText('OUT OF FOCUS', 128, 296);
+        if (!none) { g.fillText(caption || 'EXHIBIT A', 128, 262);
+        g.fillStyle = '#c85a2a'; g.font = 'bold 16px monospace'; g.fillText('OUT OF FOCUS', 128, 296); }
         var tex = new THREE.CanvasTexture(cv); tex.minFilter = THREE.LinearFilter;
         _finPhotoTexCache[key] = tex; return tex;
     }
@@ -41098,7 +41183,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var skull = new THREE.Mesh(new THREE.SphereGeometry(ts * 0.2, 12, 10), _finBasic(HIDE)); head.add(skull);
         var snout = new THREE.Mesh(new THREE.ConeGeometry(ts * 0.12, ts * 0.42, 8), _finBasic(HIDE)); snout.rotation.x = Math.PI / 2; snout.position.z = ts * 0.3; head.add(snout);
         for (var e = -1; e <= 1; e += 2) { var eye = new THREE.Mesh(new THREE.SphereGeometry(ts * 0.035, 6, 5), _finBasic(EYE)); eye.position.set(e * ts * 0.11, ts * 0.08, ts * 0.12); head.add(eye); }
-        var photo = new THREE.Sprite(new THREE.SpriteMaterial({ map: _finPhotoTex(o.caption || 'EXHIBIT A'), transparent: true, opacity: 0, depthWrite: false, depthTest: false })); photo.scale.set(ts * 1.6, ts * 2.0, 1); photo.renderOrder = 170; photo.position.set(dir.x * ts * 1.4, ts * 1.2, dir.z * ts * 1.4); g.add(photo);
+        var photo = new THREE.Sprite(new THREE.SpriteMaterial({ map: _finPhotoTex(null), transparent: true, opacity: 0, depthWrite: false, depthTest: false })); photo.scale.set(ts * 1.6, ts * 2.0, 1); photo.renderOrder = 170; photo.position.set(dir.x * ts * 1.4, ts * 1.2, dir.z * ts * 1.4); g.add(photo);
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitAtEl = 0, lastM = 0, lastS = 0, flashed = false;
         /* THE OCEAN PACK (2026-10-27, mondo: "Utilize the shark with sharkman spells"): o.shark (the Sharkman's JAWS) — his shark,
            three tiles long, circles behind the victim where the humps rose (its fin cutting the water), dives, and comes up UNDER
@@ -41227,7 +41312,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var mound = new THREE.Mesh(new THREE.SphereGeometry(ts * 0.9, 12, 8), snowMat); mound.scale.set(1.3, 0.55, 1.3); mound.position.y = -ts * 0.4; mound.visible = false; g.add(mound);
         var pole = new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.015, ts * 0.015, ts * 0.9, 5), _finBasic(0x2a2a2e)); pole.position.y = ts * 0.9; pole.visible = false; g.add(pole);
         var flag = new THREE.Mesh(new THREE.PlaneGeometry(ts * 0.3, ts * 0.2), _finBasic(FLAG, { side: THREE.DoubleSide })); flag.position.set(ts * 0.15, ts * 1.25, 0); flag.visible = false; g.add(flag);
-        var stop = _finTextSprite('THE MOUNTAIN CAME TO YOU', { ink: '#ffffff', bg: '#2a5a9a', font: 'Impact, Georgia, serif', fontPx: 40, spriteW: ts * 3.2, opacity: 0 }); stop.position.set(0, ts * 2.2, 0); g.add(stop);
+        /* SHOW IT (mondo 12-02): no THE MOUNTAIN CAME TO YOU card — the mound and the red marker flag on it say it */
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitAtEl = 0, lastF = 0, lastS = 0, lastR = 0;
         var frontStart = MD - ts * 1.6, frontEnd = -ts * 0.5;                        /* the leading face: from the mountain's foot to a half-tile past the victim */
         return !!_sigRunOwned(g, ms, function (el) {
@@ -41261,7 +41346,6 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             }
             if (hit) {
                 var pk = _sigClamp01((el - hitAtEl - 500) / 400); pole.visible = flag.visible = pk > 0; pole.position.y = ts * 0.9 * pk + ts * 0.1; flag.position.y = ts * 1.25 * pk + ts * 0.1; flag.rotation.y = Math.sin(el * 0.006) * 0.4;
-                stop.material.opacity = _sigClamp01((el - hitAtEl - 700) / 300) * (1 - _sigClamp01((el - hitAtEl - 2600) / 500));
                 var settle = _sigClamp01((el - hitAtEl) / 900); front.position.y = -ts * 0.08 * settle;
             }
         });
@@ -41394,7 +41478,10 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         /* THE MANY: nine figures, the victim's tile first */
         var many = [], spots = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]];
         for (var m = 0; m < spots.length; m++) { var fig = new THREE.Group(); fig.position.set(spots[m][0] * ts, -ts * 1.1, spots[m][1] * ts); g.add(fig); var fb = _finDouble(tx, ty, ts, { slot: ['idle'] }); fb.position.y = ts * 0.45; _fdFace(fb, 0, 1); _fdTint(fb, 0x08080c, 0.92); fig.add(fb); var mask = new THREE.Mesh(new THREE.PlaneGeometry(ts * 0.26, ts * 0.32), _finBasic(0xffffff, { map: _finMaskTex(), opacity: 0, side: THREE.DoubleSide })); mask.position.set(0, bodyH * 0.9, ts * 0.17); fig.add(mask); many.push({ g: fig, mask: mask, order: m, d: fb }); }
-        var manySprite = _finTextSprite('WE ARE MANY', { ink: '#e8dccb', bg: '#050508', font: 'Impact, Georgia, serif', fontPx: 96, spriteW: ts * 2.6, opacity: 0 }); manySprite.position.set(0, ts * 2.4, 0); g.add(manySprite);
+        /* SHOW IT, DON'T SAY IT (mondo 12-02): no "WE ARE MANY" card. The nine masks' eyes light in the side colour, and on the
+           beat they flare AS ONE while a ring runs out through all nine */
+        var sideC = _finSideCol(cx, cy), manyEyes = [], manyBeat = false;
+        for (var me2 = 0; me2 < many.length; me2++) { var eye = _finSprite(sideC, _sigGlowTex(), ts * 0.22, 161); eye.position.set(0, bodyH * 0.92, ts * 0.2); many[me2].g.add(eye); manyEyes.push(eye); }
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitAtEl = 0, lastB = 0;
         return !!_sigRunOwned(g, ms, function (el) {
             _fdTick(body, el); for (var mi = 0; mi < many.length; mi++) _fdTick(many[mi].d, el);
@@ -41411,7 +41498,9 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             for (var p2 = 0; p2 < NP; p2++) { var PC = pieces[p2], pk2 = _sigClamp01((el - takeAt - 200 - p2 * 80) / 900); PC.m.visible = pk2 > 0 && pk2 < 1; PC.m.position.set(Math.cos(PC.a) * PC.r, ts * 0.6 * Math.sin(pk2 * Math.PI) - ts * 0.05, Math.sin(PC.a) * PC.r); PC.m.rotation.x += 0.05; PC.m.rotation.y += 0.03; }
             /* THE MANY rise, wearing the face, and turn to the caster */
             for (var m2 = 0; m2 < many.length; m2++) { var M = many[m2], mk = _sigClamp01((el - faceAt - M.order * 110) / 700), me = mk * (2 - mk); var down = hit ? _sigClamp01((el - hitAtEl - 500 - M.order * 90) / 600) : 0; M.g.position.y = -ts * 1.1 + ts * 1.1 * me * (1 - down); M.g.rotation.y = yaw + Math.sin(el * 0.002 + m2) * 0.15; M.mask.material.opacity = _sigClamp01((el - faceAt - 500 - M.order * 110) / 300) * (1 - down); }
-            manySprite.material.opacity = _sigClamp01((el - faceAt - 900) / 300) * (1 - _sigClamp01((el - hitAt - 1400) / 500));
+            var beatK = _sigClamp01((el - faceAt - 900) / 200) * (1 - _sigClamp01((el - faceAt - 1300) / 500));
+            for (var e3 = 0; e3 < manyEyes.length; e3++) { manyEyes[e3].material.opacity = many[e3].mask.material.opacity * (0.55 + 0.45 * beatK); manyEyes[e3].scale.setScalar(ts * 0.22 * (1 + 0.9 * beatK)); }
+            if (!manyBeat && el >= faceAt + 900) { manyBeat = true; _sigShockRing3D(tx, ty, { color: sideC, r0: ts * 0.4, r1: ts * 2.2, ms: 520, torus: true }); }
             if (el >= hitAt && !hit) {
                 hit = true; hitAtEl = el;
                 _shake('normal'); _sigScreenFlash('#050508', 220, 0.6);
@@ -41456,7 +41545,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var ash = new THREE.Mesh(new THREE.SphereGeometry(ts * 1.6, 12, 9), _finBasic(ASH, { opacity: 0 })); ash.position.y = CONE_H + ts * 5.5; ash.scale.setScalar(0.001); g.add(ash);
         var NB = 8, bombs = [];
         for (var b = 0; b < NB; b++) { var rb = _finRockBody(ts * rn(0.32, 0.5), {}); if (!rb) continue; var bg = rb.group; bg.visible = false; g.add(bg); var glow = _finSprite(LAVA, _sigGlowTex(), ts * 0.7, 159); glow.material.opacity = 0.7; bg.add(glow); var ba = (b / NB) * Math.PI * 2 + rn(-0.2, 0.2); bombs.push({ g: bg, a: ba, r: ts * rn(2.4, 4.2), h: ts * rn(3, 5), t0: rn(0, 400), dur: rn(1100, 1600) }); }
-        var say = _finTextSprite('NO.', { ink: '#ffb040', bg: '#2a2624', font: 'Impact, Georgia, serif', fontPx: 120, spriteW: ts * 1.6, opacity: 0 }); say.position.y = CONE_H + ts * 2.2; g.add(say);
+        var sideC = _finSideCol(cx, cy), said = false;   /* the mountain's one word is shown, not printed (mondo 12-02) */
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitAtEl = 0, lastD = 0, lastE = 0, erupted = false;
         return !!_sigRunOwned(g, ms, function (el) {
             /* the mountain rises, the body on its summit */
@@ -41492,7 +41581,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             }
             if (hit) {
                 var fk = _sigClamp01((el - hitAtEl - 300) / 1200); flow.scale.y = Math.max(0.001, fk); flow.position.y = CONE_H * (0.86 - 0.4 * fk);
-                say.material.opacity = _sigClamp01((el - hitAtEl - 700) / 300) * (1 - _sigClamp01((el - hitAtEl - 2300) / 500)); say.position.y = CONE_H + ts * 2.2 + ts * 0.6 * _sigClamp01((el - hitAtEl - 700) / 1600);
+                /* NO: the mountain's last word is a ROAR, one more blast out of the crater and a ring of the side colour down the flanks */
+                if (!said && el - hitAtEl >= 700) { said = true; _shake('normal'); _finFireball(c.x, c.y, bz + CONE_H * 0.9, 26, { r: 18, tint: GLOW }); _sigShockRing3D(tx, ty, { color: sideC, r0: CONE_R * 0.6, r1: ts * 4.2, ms: 800, torus: true }); }
                 throat.material.opacity = 0.9 * (1 - _sigClamp01((el - hitAtEl - 1500) / 900));
             }
         });
@@ -41537,7 +41627,13 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         for (var p = 0; p < 4; p++) { var pa = p * Math.PI / 2 + Math.PI / 4; var post = new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.03, ts * 0.03, ts * 0.8, 8), _finLit('gold')); post.position.set(Math.cos(pa) * RR, ts * 0.4, Math.sin(pa) * RR); gallery.add(post); var knob = new THREE.Mesh(new THREE.SphereGeometry(ts * 0.05, 8, 6), _finLit('gold')); knob.position.set(post.position.x, ts * 0.82, post.position.z); gallery.add(knob); var pb = (p + 1) % 4 * Math.PI / 2 + Math.PI / 4; var mid = new THREE.Vector3((Math.cos(pa) + Math.cos(pb)) * RR / 2, ts * 0.68, (Math.sin(pa) + Math.sin(pb)) * RR / 2); var len = Math.hypot(Math.cos(pa) - Math.cos(pb), Math.sin(pa) - Math.sin(pb)) * RR; var rope = new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.025, ts * 0.025, len, 6), _finLit('carpet', { color: 0xc02838 })); rope.position.copy(mid); rope.rotation.z = Math.PI / 2; rope.rotation.y = -Math.atan2(Math.sin(pb) - Math.sin(pa), Math.cos(pb) - Math.cos(pa)); gallery.add(rope); }
         var lamps = [];
         for (var l = 0; l < 3; l++) { var la = yaw + (l - 1) * 2.1; var lamp = new THREE.Group(); lamp.position.set(Math.cos(la) * ts * 2.6, ts * 2.4, Math.sin(la) * ts * 2.6); g.add(lamp); var beam = new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.7, ts * 0.08, ts * 3.2, 10, 1, true), _finBasic(0xfff4d8, { opacity: 0, additive: true, side: THREE.DoubleSide })); beam.position.y = -ts * 1.6; lamp.add(beam); lamp.lookAt(0, ts * 0.7, 0); lamp.rotateX(Math.PI / 2); lamps.push({ g: lamp, b: beam, order: l }); }
-        var plaque = _finTextSprite('CENTREPIECE', { ink: '#2a2420', bg: '#c8a040', font: 'Georgia, serif', fontPx: 72, spriteW: ts * 1.6, opacity: 0 }); plaque.position.set(Math.cos(yaw) * ts * 0.9, ts * 0.12, Math.sin(yaw) * ts * 0.9); g.add(plaque);
+        /* THE PLAQUE, shown not said (mondo 12-02): no card and no code-made plate (no new 3D shapes), only a glint of the
+              side colour that runs across the plinth's face as the lamps come on */
+        var sideC = _finSideCol(cx, cy);
+        var plaque = new THREE.Group(); plaque.position.set(Math.cos(yaw) * ts * 0.62, 0, Math.sin(yaw) * ts * 0.62); g.add(plaque);
+
+
+        var glint = _finSprite(sideC, _sigGlowTex(), ts * 0.32, 161); glint.position.set(0, ts * 0.3, 0); plaque.add(glint);
         var finger = _finSprite(WHITE, _sigGlowTex(), ts * 0.5, 170); finger.position.set(casterOff.x, ts * 0.9, casterOff.z); g.add(finger);
         var NSH = 30, shards = [], sv = [];
         for (var s = 0; s < NSH; s++) { var sh = new THREE.Mesh(new THREE.TetrahedronGeometry(ts * rn(0.05, 0.16), 0), _finLit(s % 4 === 0 ? 'marble' : 'ice', { color: s % 4 === 0 ? 0xffffff : 0xdff4ff, opacity: 0.9 })); sh.visible = false; g.add(sh); shards.push(sh); sv.push(new THREE.Vector3(rn(-1, 1), rn(0.8, 2.2), rn(-1, 1)).multiplyScalar(ts * 1.2)); }
@@ -41558,7 +41654,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             /* THE GALLERY */
             var gk = _sigClamp01((el - galleryAt) / 600), ge = gk * (2 - gk); gallery.scale.setScalar(Math.max(0.001, ge));
             for (var l2 = 0; l2 < 3; l2++) { var L = lamps[l2]; var lk = _sigClamp01((el - galleryAt - 300 - L.order * 620) / 200); L.b.material.opacity = 0.28 * lk * (hit ? 1 - _sigClamp01((el - hitAtEl - 1200) / 600) : 1); }
-            plaque.material.opacity = _sigClamp01((el - galleryAt - 400) / 300);
+            var gl = _sigClamp01((el - galleryAt - 400) / 900); glint.material.opacity = Math.sin(gl * Math.PI) * 0.9; glint.position.x = (gl - 0.5) * ts * 0.5 * Math.sin(yaw); glint.position.z = -(gl - 0.5) * ts * 0.5 * Math.cos(yaw); glint.position.y = ts * 0.3 + pedestal.position.y;
             /* THE FINGERTIP crosses to the block */
             var tk = _sigClamp01((el - tapAt) / Math.max(1, hitAt - tapAt));
             finger.material.opacity = tk > 0 && !hit ? 0.9 : (hit ? 0.9 * (1 - _sigClamp01((el - hitAtEl) / 300)) : 0);
@@ -41625,7 +41721,9 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         if (jugBody) { jugBody.userData.actor.play(['runCharge', 'run']); jug.add(jugBody); }
         var carryY = jugBody ? Math.max(ts * 0.9, jugBody.userData.actor.size.h * 0.82) : ts * 1.6;   // over its shoulder
         var body = _finBodyMesh(ts); g.add(body);
-        var next = _finTextSprite('AND THE NEXT ONE', { ink: '#ffffff', bg: '#3a1a1a', font: 'Impact, Georgia, serif', fontPx: 64, spriteW: ts * 2.6, opacity: 0 }); next.position.set(0, ts * 2.2, 0); g.add(next);
+        /* AND THE NEXT ONE, shown (mondo 12-02): past the far edge the carry goes on. Three more walls burst further and further
+           off down the line, each a puff of brick dust, a fleck of the side colour and a smaller shake */
+        var sideC = _finSideCol(cx, cy), farBursts = [ts * 10.5, ts * 13, ts * 15.5], farN = 0;
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitAtEl = 0, lastD = 0, carried = false;
         var startAlong = dist + ts * 8.5, endAlong = -ts * 8.5;
         var bv = [];
@@ -41660,7 +41758,14 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
                 _sigShockRing3D(tx, ty, { color: DUST, r0: ts * 0.3, r1: ts * 3.0, ms: 560, torus: true });
                 for (var q2 = 0; q2 < 24; q2++) { var qa2 = rn(0, Math.PI * 2), qv2 = rn(60, 240); _spawn({ x: c.x, y: c.y, z: bz + rn(4, ts), mode: 'billboard', sprite: 'sparkle', ml: rn(300, 700), size0: 5, size1: 1, vx: Math.cos(qa2) * qv2, vy: Math.sin(qa2) * qv2, vz: rn(40, 200), gravity: 300, opacity0: 1, opacity1: 0, tint: 0xffe0c0 }); }
             }
-            if (hit) { next.material.opacity = _sigClamp01((el - hitAtEl - 600) / 300) * (1 - _sigClamp01((el - hitAtEl - 2400) / 500)); if (!carried && el - hitAtEl > 1500) { carried = true; _shake('normal'); } }
+            if (hit) {
+                if (!carried && el - hitAtEl > 1500) { carried = true; _shake('normal'); }
+                if (farN < farBursts.length && el - hitAtEl > 1700 + farN * 420) {
+                    var fAl = -farBursts[farN]; farN++; _shake('light');
+                    if (_canSpawn()) for (var fq = 0; fq < 16; fq++) { var fqa = rn(0, Math.PI * 2), fqv = rn(30, 140), dustQ = fq % 4 !== 0; _spawn({ x: c.x + dir.x * fAl, y: c.y + dir.z * fAl, z: bz + rn(4, WH), mode: 'billboard', sprite: dustQ ? 'smoke' : 'sparkle', ml: rn(500, 1100), size0: dustQ ? rn(10, 20) : 6, size1: dustQ ? rn(30, 60) : 1, vx: Math.cos(fqa) * fqv - dir.x * 120, vy: Math.sin(fqa) * fqv - dir.z * 120, vz: rn(30, 140), drag: 0.9, opacity0: 0.85, opacity1: 0, tint: dustQ ? DUST : sideC }); }
+                }
+            }
+
         });
     }
 
@@ -41807,12 +41912,17 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var glow = new THREE.Mesh(new THREE.CircleGeometry(ts * 1.6, 28), _finBasic(EDGE, { additive: true, opacity: 0, side: THREE.DoubleSide })); glow.rotation.x = -Math.PI / 2; glow.position.y = 0.06; g.add(glow);
         var pillar = new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.3, ts * 0.6, ts * 9, 14, 1, true), _finBasic(CORE, { additive: true, opacity: 0, side: THREE.DoubleSide })); pillar.position.set(off.x, ts * 4.5, off.z); pillar.visible = false; g.add(pillar);
         /* THE REAL BODIES (2026-10-28): the card hung across the fighter's own body as a dark slab — over its head now, no slab */
-        var lend = _finTextSprite('LEND ME YOUR ENERGY', { ink: '#dff4ff', font: 'Impact, Georgia, serif', fontPx: 64, spriteW: ts * 3.0, opacity: 0 }); lend.position.set(0, ts * 2.3, 0); g.add(lend);
+        /* SHOW IT, DON'T SAY IT (mondo 12-02): no LEND ME YOUR ENERGY card. The fighter's raised hands glow in the side colour and a ring of it
+           breathes on the ground round them while the world's light streams in */
+        var sideC = _finSideCol(cx, cy);
+        var lendRing = new THREE.Mesh(new THREE.RingGeometry(ts * 0.45, ts * 0.62, 36), _finBasic(sideC, { additive: true, opacity: 0, side: THREE.DoubleSide })); lendRing.rotation.x = -Math.PI / 2; lendRing.position.y = 0.08; g.add(lendRing);
+        var lendHands = _finSprite(sideC, _sigGlowTex(), ts * 0.55, 161); lendHands.position.y = ts * 1.55; g.add(lendHands);
         var c = tilePx(cx, cy), ct = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitEl = 0, lastS = 0;
         var RMAX = ts * 3.6;
         return !!_sigRunOwned(g, ms, function (el) {
             var gk = _sigClamp01((el - gatherAt) / 500);
-            lend.material.opacity = gk * (1 - _sigClamp01((el - gatherAt - 1800) / 400));
+            var lk = gk * (1 - _sigClamp01((el - throwAt) / 400)), lb = 0.7 + 0.3 * Math.sin(el * 0.012);
+            lendRing.material.opacity = 0.7 * lk * lb; lendRing.scale.setScalar(1 + 0.22 * Math.sin(el * 0.006)); lendHands.material.opacity = 0.85 * lk * lb;
             /* the threads stream in until the throw */
             var thOn = el >= gatherAt && el < throwAt;
             lineMat.opacity = thOn ? 0.35 + 0.25 * Math.sin(el * 0.02) : lineMat.opacity * 0.85;
@@ -41882,7 +41992,11 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         /* the biplanes */
         var planes = [];
         for (var p = 0; p < 3; p++) { var bp = _finBiplane(ts, [0xc8b040, 0x8a3030, 0x4a6a3a][p]); bp.visible = false; g.add(bp); planes.push({ g: bp, a: p * 2.1, r: ts * rn(2.4, 3.4), dead: false, spin: 0, y: TH + ts * rn(0.2, 1.4) }); }
-        var beauty = _finTextSprite('IT WAS BEAUTY', { ink: '#ffffff', bg: '#1a1410', font: 'Georgia, serif', fontPx: 72, spriteW: ts * 2.8, opacity: 0 }); beauty.position.set(tX, TH + ts * 3.0, tZ); g.add(beauty);
+        /* SHOW IT, DON'T SAY IT (mondo 12-02): no IT WAS BEAUTY card. A great pale moon comes up behind the summit and the ape stands black
+           against it, a rim of the side colour round its edge */
+        var sideC = _finSideCol(cx, cy);
+        var moon = _finSprite(0xfff4d8, _sigGlowTex(), ts * 5.2, 150); moon.position.set(tX - ux * ts * 2.4, TH + ts * 2.0, tZ - uz * ts * 2.4); g.add(moon);
+        var moonRim = _finSprite(sideC, _sigGlowTex(), ts * 2.6, 151); moonRim.position.set(tX, TH + ts * 1.2, tZ); g.add(moonRim);
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitEl = 0, lastT = 0, swatted = false;
         var faceX = tX - px * TW * 0.55, faceZ = tZ - pz * TW * 0.55;   // the face toward the victim's tile
         return !!_sigRunOwned(g, ms, function (el) {
@@ -41920,7 +42034,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
                 _sigShockRing3D(tx, ty, { color: 0x8a7a6a, r0: ts * 0.3, r1: ts * 3.0, ms: 600, torus: true });
                 _finDust(c.x, c.y, bz, 18, { r: 36, op: 0.8 });
             }
-            if (hit) { beauty.material.opacity = _sigClamp01((el - hitEl - 500) / 300) * (1 - _sigClamp01((el - hitEl - 2600) / 500)); if (el - lastT > 400 && el - hitEl < 2600) { lastT = el; _shake('light'); } }
+            if (hit) { var mk = _sigClamp01((el - hitEl - 400) / 700) * (1 - _sigClamp01((el - hitEl - 2900) / 600)); moon.material.opacity = 0.55 * mk; moonRim.material.opacity = 0.45 * mk * (0.8 + 0.2 * Math.sin(el * 0.02)); if (el - lastT > 400 && el - hitEl < 2600) { lastT = el; _shake('light'); } }
         });
     }
 
@@ -41974,7 +42088,11 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var bodyA = body.userData && body.userData.actor, ran = false;
         var minoAt = [5, 2];
         mino.position.set((minoAt[1] - 3) * CELL, 0, (minoAt[0] - 3) * CELL);
-        var thread = _finTextSprite('NO THREAD THIS TIME', { ink: '#f0e8d8', bg: '#2a1a10', font: 'Georgia, serif', fontPx: 60, spriteW: ts * 3.0, opacity: 0 }); thread.position.set(0, WH + ts * 0.9, 0); g.add(thread);
+        /* SHOW IT, DON'T SAY IT (mondo 12-02): NO THREAD THIS TIME is shown. A red thread spools out behind the runner from the heart of the
+           maze, and halfway round it SNAPS (a fleck of the side colour at the frayed end); the runner goes on without it */
+        var sideC = _finSideCol(cx, cy), SNAP = 0.45, snapped = false, snapEl = 0;
+        var thrPos = new Float32Array((route.length + 1) * 3), thrGeo = new THREE.BufferGeometry(); thrGeo.setAttribute('position', new THREE.BufferAttribute(thrPos, 3)); thrGeo.setDrawRange(0, 0);
+        var thread = new THREE.Line(thrGeo, new THREE.LineBasicMaterial({ color: 0xd8303a, transparent: true, opacity: 0, depthWrite: false })); thread.frustumCulled = false; g.add(thread);
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitEl = 0, lastD = 0, dropped = false, charge0 = 0;
         var bodyPos = new THREE.Vector3();
         return !!_sigRunOwned(g, ms, function (el) {
@@ -41986,7 +42104,15 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
                 W.m.position.y = -WH / 2 + WH * ue * (1 - dn);
             }
             if (el >= wallsAt && el < wallsAt + 900 && el - lastD > 90 && _canSpawn()) { lastD = el; _finDust(c.x + rn(-CELL * 3, CELL * 3), c.y + rn(-CELL * 3, CELL * 3), bz, 2, { r: 20 }); }
-            thread.material.opacity = _sigClamp01((el - runAt) / 400) * (1 - _sigClamp01((el - dropAt) / 300));
+            if (el >= runAt && el < dropAt + 400) {
+                var rk2 = _sigClamp01((el - runAt) / Math.max(1, dropAt - runAt)), lim = Math.min(rk2, SNAP) * (route.length - 1), nP = 0;
+                for (var ri = 0; ri <= Math.floor(lim) && ri < route.length; ri++) { thrPos[nP * 3] = (route[ri][1] - 3) * CELL; thrPos[nP * 3 + 1] = ts * 0.06; thrPos[nP * 3 + 2] = (route[ri][0] - 3) * CELL; nP++; }
+                var ib = Math.min(route.length - 2, Math.floor(lim)), fb = lim - ib, Ab = route[ib], Bb = route[ib + 1];
+                thrPos[nP * 3] = ((Ab[1] + (Bb[1] - Ab[1]) * fb) - 3) * CELL; thrPos[nP * 3 + 1] = snapped ? ts * 0.06 : ts * 0.32; thrPos[nP * 3 + 2] = ((Ab[0] + (Bb[0] - Ab[0]) * fb) - 3) * CELL; nP++;
+                thrGeo.attributes.position.needsUpdate = true; thrGeo.setDrawRange(0, nP);
+                if (!snapped && rk2 >= SNAP) { snapped = true; snapEl = el; _shake('light'); if (_canSpawn()) for (var sq = 0; sq < 8; sq++) { var sqa = rn(0, Math.PI * 2); _spawn({ x: c.x + thrPos[(nP - 1) * 3], y: c.y + thrPos[(nP - 1) * 3 + 2], z: bz + ts * 0.3, mode: 'billboard', sprite: 'sparkle', ml: rn(250, 450), size0: 5, size1: 1, vx: Math.cos(sqa) * rn(40, 110), vy: Math.sin(sqa) * rn(40, 110), vz: rn(20, 90), opacity0: 1, opacity1: 0, tint: sideC }); } }
+                thread.material.opacity = 0.95 * _sigClamp01((el - runAt) / 200) * (snapped ? 1 - 0.55 * _sigClamp01((el - snapEl) / 700) : 1) * (1 - _sigClamp01((el - dropAt) / 300));
+            } else thread.material.opacity = 0;
             /* the run */
             if (bodyA && !ran && el >= runAt) { ran = true; body.userData.face.rotation.y = 0; bodyA.play(['run', 'walk'], { speed: 1.2 }); }
             if (bodyA && ran && el >= dropAt && !hit && ran !== 2) { ran = 2; bodyA.play(['idle']); }
@@ -42042,7 +42168,10 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var rip = new THREE.Mesh(new THREE.PlaneGeometry(ts * 0.44, ts * 0.22), _finBasic(0xffffff, { map: _finTextTex('RECRUITED', { ink: '#2a2a30', bg: '#7a7a80', fontPx: 60 }), side: THREE.DoubleSide })); rip.position.set(0, ts * 0.42, ts * 0.06); stone.add(rip);
         stone.rotation.y = Math.atan2(ux, uz);
         var mist = new THREE.Mesh(new THREE.CircleGeometry(ts * 1.1, 24), _finBasic(GREEN, { additive: true, opacity: 0, side: THREE.DoubleSide })); mist.rotation.x = -Math.PI / 2; mist.position.y = 0.05; g.add(mist);
-        var contract = _finTextSprite('YOU START MONDAY', { ink: '#1a1a1a', bg: '#f2ecd8', font: 'Georgia, serif', fontPx: 56, spriteW: ts * 2.2, opacity: 0 }); contract.position.set(0, ts * 1.6, 0); g.add(contract);
+        /* SHOW IT, DON'T SAY IT (mondo 12-02): no YOU START MONDAY card. A leash of the side colour runs from the risen body back to the
+           necromancer while it stands and shambles off: it works for them now */
+        var sideC = _finSideCol(cx, cy), leashPos = new Float32Array(6), leashGeo = new THREE.BufferGeometry(); leashGeo.setAttribute('position', new THREE.BufferAttribute(leashPos, 3));
+        var leash = new THREE.Line(leashGeo, new THREE.LineBasicMaterial({ color: sideC, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); leash.frustumCulled = false; g.add(leash);
         var bolt = new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.04, ts * 0.04, L, 6, 1, true), _finBasic(GREEN, { additive: true, opacity: 0 })); bolt.position.set(ux * L / 2, ts * 0.7, uz * L / 2); bolt.rotation.z = Math.PI / 2; bolt.rotation.y = -Math.atan2(uz, ux); g.add(bolt);
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitEl = 0, lastS = 0, raised = false;
         var walkEnd = L + ts * 9;
@@ -42069,8 +42198,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
                 var jerk = Math.sin(up * Math.PI * 6) * (1 - up) * 0.15;
                 body.rotation.x = Math.PI / 2 * (1 - ue) + jerk; body.position.y = ts * 0.22 + (ts * 0.45 - ts * 0.22) * ue;
                 for (var e2 = 0; e2 < 2; e2++) eyes[e2].material.opacity = 0.95 * _sigClamp01((el - raiseAt - 600) / 300);
-                contract.material.opacity = _sigClamp01((el - raiseAt - 800) / 300) * (1 - _sigClamp01((el - walkAt - 1800) / 500));
-                contract.position.set(body.position.x, ts * 1.6, body.position.z);
+                leash.material.opacity = 0.85 * _sigClamp01((el - raiseAt - 800) / 300) * (1 - _sigClamp01((el - walkAt - 2200) / 500)) * (0.75 + 0.25 * Math.sin(el * 0.015));
+                leashPos[0] = body.position.x; leashPos[1] = ts * 0.7; leashPos[2] = body.position.z; leashPos[3] = ux * L; leashPos[4] = ts * 0.8; leashPos[5] = uz * L; leashGeo.attributes.position.needsUpdate = true;
             }
             if (el >= walkAt && body.userData.actor && !body.userData.walking) { body.userData.walking = true; body.userData.face.rotation.y = 0; body.userData.actor.play(['walk'], { speed: 0.7 }); }
             if (el >= walkAt) {
@@ -42120,7 +42249,10 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var ghost = _finCopyBody('victim', ts, { feet: false });
         if (ghost) ghost.userData.actor.tint(new THREE.Color(VIOLET)); else ghost = _finBodyMesh(ts, VIOLET);
         ghost.material.transparent = true; ghost.material.opacity = 0; ghost.material.blending = THREE.AdditiveBlending; ghost.material.depthWrite = false; g.add(ghost);
-        var wrong = _finTextSprite('THE ANGLES ARE WRONG', { ink: '#e8d8ff', bg: '#100818', font: 'Georgia, serif', fontPx: 56, spriteW: ts * 3.0, opacity: 0 }); wrong.position.set(0, ts * 3.2, 0); g.add(wrong);
+        /* SHOW IT, DON'T SAY IT (mondo 12-02): no THE ANGLES ARE WRONG card. A frame of the side colour stands round the body and folds the
+           OTHER way at every fold, an impossible box that never agrees with what it holds */
+        var sideC = _finSideCol(cx, cy);
+        var wrong = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(ts * 0.8, ts * 1.1, ts * 0.8)), new THREE.LineBasicMaterial({ color: sideC, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); wrong.position.y = ts * 0.55; g.add(wrong);
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitEl = 0, lastS = 0, foldN = -1;
         var FOLDS = 4, foldMs = Math.max(1, (hitAt - foldAt) / FOLDS);
         function proj(v, t) {
@@ -42140,7 +42272,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             lmat.opacity = 0.7 * sk * (hit ? 1 - _sigClamp01((el - hitEl - 400) / 800) : 1);
             lines.position.y = ts * 3.2 - ts * 2.0 * sk;
             mmat.opacity = 0.6 * _sigClamp01((el - shapeAt - 400) / 600) * (hit ? 1 - _sigClamp01((el - hitEl - 900) / 800) : 1); meta.rotation.y = el * 0.0004;
-            wrong.material.opacity = _sigClamp01((el - foldAt) / 400) * (1 - _sigClamp01((el - hitAt) / 300));
+            wrong.material.opacity = 0.9 * _sigClamp01((el - foldAt) / 400) * (1 - _sigClamp01((el - hitAt) / 300));
             /* the folds */
             if (!hit && el >= foldAt) {
                 var fk = (el - foldAt) / foldMs, n = Math.min(FOLDS - 1, Math.floor(fk)), f = fk - n, fe = f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
@@ -42149,7 +42281,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
                 var sx = 1 + (ax[0] - 1) * fe, sy = 1 + (ax[1] - 1) * fe, sz = 1 + (ax[2] - 1) * fe;
                 body.scale.set(sx, sy, sz); body.position.y = ts * 0.45 * sy;
                 body.rotation.set(n === 1 ? fe * Math.PI : 0, fe * Math.PI * (n + 1), n === 2 ? fe * Math.PI : 0);
-                ghost.scale.copy(body.scale).multiplyScalar(1.15); ghost.position.copy(body.position); ghost.rotation.copy(body.rotation); ghost.rotation.y += 0.5; ghost.material.opacity = 0.35 * Math.sin(f * Math.PI);
+                wrong.scale.set(1 / Math.max(0.3, sx), 1 / Math.max(0.3, sy), 1 / Math.max(0.3, sz)); wrong.rotation.set(n === 2 ? -fe * Math.PI * 0.5 : fe * 0.6, -fe * Math.PI * (n + 1) * 0.5, n === 1 ? fe * Math.PI * 0.5 : -fe * 0.4); ghost.scale.copy(body.scale).multiplyScalar(1.15); ghost.position.copy(body.position); ghost.rotation.copy(body.rotation); ghost.rotation.y += 0.5; ghost.material.opacity = 0.35 * Math.sin(f * Math.PI);
             }
             if (el >= hitAt && !hit) {
                 hit = true; hitEl = el;
@@ -42212,7 +42344,9 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var ref = REF_RACE ? figure(REF_RACE) : (function () { var f0 = new THREE.Group(); f0.userData.arms = [new THREE.Object3D(), new THREE.Object3D()]; return f0; })(); ref.position.set(ux * (FL - ts * 0.4) + px * ts * 1.6, -ts * 1.2, uz * (FL - ts * 0.4) + pz * ts * 1.6); ref.rotation.y = yaw + Math.PI; g.add(ref);
         var lastEl = 0;
         var body = _finBodyMesh(ts); g.add(body);
-        var td = _finTextSprite('TOUCHDOWN', { ink: '#ffffff', bg: '#2a5aa8', font: 'Impact, Georgia, serif', fontPx: 80, spriteW: ts * 3.0, opacity: 0 }); td.position.set(ux * FL, ts * 3.0, uz * FL); g.add(td);
+        /* SHOW IT, DON'T SAY IT (mondo 12-02): no TOUCHDOWN card. The referee's arms say it; confetti in the side colour, white and gold goes
+           up over the end zone */
+        var sideC = _finSideCol(cx, cy), tdBurst = false;
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitEl = 0, lastS = 0;
         return !!_sigRunOwned(g, ms, function (el) {
             for (var ai = 0; ai < acts.length; ai++) acts[ai].tick((el - lastEl) / 1000); lastEl = el;
@@ -42235,7 +42369,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
                 _finDust(c.x + ux * FL, c.y + uz * FL, bz, 14, { r: 30, op: 0.7, sprite: 'smoke' });
                 if (_canSpawn()) for (var q = 0; q < 24; q++) { var qa = rn(0, Math.PI * 2), qv = rn(60, 220); _spawn({ x: c.x + ux * FL, y: c.y + uz * FL, z: bz + 4, mode: 'billboard', sprite: 'sparkle', ml: rn(300, 700), size0: 5, size1: 1, vx: Math.cos(qa) * qv, vy: Math.sin(qa) * qv, vz: rn(40, 200), gravity: 300, opacity0: 1, opacity1: 0, tint: 0x3aa83a }); }
             }
-            if (hit) { var hk = _sigClamp01((el - hitEl) / 300); body.scale.set(1 + hk * 0.6, Math.max(0.05, 1 - hk * 0.9), 1 + hk * 0.6); body.position.y = ts * 0.45 * body.scale.y; body.rotation.x = 0; ref.userData.arms[0].rotation.z = -2.9 * hk; ref.userData.arms[1].rotation.z = 2.9 * hk; td.material.opacity = _sigClamp01((el - hitEl - 400) / 300) * (1 - _sigClamp01((el - hitEl - 2600) / 500)); recv.userData.arms[0].rotation.z = 2.9 * hk; recv.userData.arms[1].rotation.z = -2.9 * hk; }
+            if (hit) { var hk = _sigClamp01((el - hitEl) / 300); body.scale.set(1 + hk * 0.6, Math.max(0.05, 1 - hk * 0.9), 1 + hk * 0.6); body.position.y = ts * 0.45 * body.scale.y; body.rotation.x = 0; ref.userData.arms[0].rotation.z = -2.9 * hk; ref.userData.arms[1].rotation.z = 2.9 * hk; if (!tdBurst && el - hitEl >= 400) { tdBurst = true; if (_canSpawn()) for (var tq = 0; tq < 46; tq++) { var tqa = rn(0, Math.PI * 2), tqv = rn(30, 150); _spawn({ x: c.x + ux * FL + rn(-20, 20), y: c.y + uz * FL + rn(-20, 20), z: bz + ts * rn(0.6, 1.6), mode: 'billboard', sprite: 'sparkle', ml: rn(1100, 1900), size0: rn(5, 8), size1: 3, vx: Math.cos(tqa) * tqv, vy: Math.sin(tqa) * tqv, vz: rn(160, 340), gravity: 230, drag: 0.97, opacity0: 1, opacity1: 0, tint: [sideC, 0xffffff, 0xf0d060][tq % 3] }); } } recv.userData.arms[0].rotation.z = 2.9 * hk; recv.userData.arms[1].rotation.z = -2.9 * hk; }
         });
     }
 
@@ -42296,11 +42430,14 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             }
             var hm = new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.2, ts * 0.24, ts * 0.9, 8, 1, false, h < 0 ? 0 : Math.PI, Math.PI), _finBasic(0x111318, { side: THREE.DoubleSide })); hm.position.y = ts * 0.45; hm.visible = false; g.add(hm); bh.push({ m: hm, s: h });
         }
-        var card = _finTextSprite('THEN THE ARROW THAT SPLIT IT', { ink: '#f8f0d8', bg: '#1a2a10', font: 'Georgia, serif', fontPx: 48, spriteW: ts * 3.4, opacity: 0 }); card.position.set(0, ts * 2.6, 0); g.add(card);
+        /* SHOW IT, DON'T SAY IT (mondo 12-02): no card. Every arrow that splits the one before it flashes the gold in the side colour, a bigger
+           flash each time */
+        var sideC = _finSideCol(cx, cy), splitEl = -1e9, splitN = 0;
+        var card = _finSprite(sideC, _sigGlowTex(), ts * 0.9, 162); card.position.copy(goldPos); g.add(card);
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitEl = 0, lastS = 0, stuck = [false, false, false, false];
         return !!_sigRunOwned(g, ms, function (el) {
             var tk = _sigClamp01((el - targetAt) / 600), te = tk * (2 - tk); target.position.y = -ts * 1.6 + ts * 1.6 * te;
-            card.material.opacity = _sigClamp01((el - arrowAt - gap * 2) / 400) * (1 - _sigClamp01((el - hitAt - 1600) / 500));
+            var sk2 = _sigClamp01((el - splitEl) / 420); card.material.opacity = el >= splitEl ? 0.95 * (1 - sk2) : 0; card.scale.setScalar(ts * (0.6 + 0.35 * splitN) * (1 + 0.8 * sk2)); card.position.copy(goldPos);
             for (var i2 = 0; i2 < 4; i2++) {
                 var A = arrows[i2], t0 = arrowAt + gap * i2, fl = _sigClamp01((el - t0) / 380);
                 var dest = i2 < 3 ? goldPos : new THREE.Vector3(0, ts * 0.5, 0);
@@ -42310,7 +42447,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
                 else {
                     A.position.copy(dest); A.position.z -= 0; A.lookAt(dest.x - ux, dest.y, dest.z - uz); A.position.add(new THREE.Vector3(ux, 0, uz).multiplyScalar(ARROW_L * 0.45));
                     if (!stuck[i2]) {
-                        stuck[i2] = true; _shake(i2 === 3 ? 'heavy' : 'light');
+                        stuck[i2] = true; _shake(i2 === 3 ? 'heavy' : 'light'); if (i2 > 0 && i2 < 3) { splitEl = el; splitN = i2; _sigShockRing3D(tx, ty, { color: sideC, r0: ts * 0.2, r1: ts * (0.9 + 0.5 * i2), ms: 420 }); }
                         if (i2 > 0 && i2 < 3) { var prev = arrows[i2 - 1]; prev.visible = false; for (var hh = 0; hh < 2; hh++) { var half = useGlb ? arrowGlb(false, ARROW_L * 0.5) : null; if (half) half.visible = true; else half = new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.02, ts * 0.02, ARROW_L * 0.5, 6), _finBasic(0x6a4a2a)); half.position.copy(prev.position); half.rotation.copy(prev.rotation); g.add(half); halves.push({ m: half, v: new THREE.Vector3(px * (hh ? 1 : -1) * ts * 0.9 + rn(-0.2, 0.2) * ts, ts * 0.8, pz * (hh ? 1 : -1) * ts * 0.9), t0: el, w: rn(-6, 6) }); } }
                         if (_canSpawn()) for (var q = 0; q < 10; q++) { var qa = rn(0, Math.PI * 2); _spawn({ x: c.x + dest.x, y: c.y + dest.z, z: bz + dest.y, mode: 'billboard', sprite: 'sparkle', ml: 400, size0: 4, size1: 1, vx: Math.cos(qa) * 120, vy: Math.sin(qa) * 120, vz: rn(20, 120), gravity: 300, opacity0: 1, opacity1: 0, tint: i2 === 3 ? 0x8aff8a : 0xf0e0a0 }); }
                     }
@@ -42369,11 +42506,14 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var chargeRing = new THREE.Mesh(new THREE.RingGeometry(ts * 0.5, ts * 0.6, 32), _finBasic(0xffe060, { additive: true, opacity: 0, side: THREE.DoubleSide })); chargeRing.position.set(0, ts * 3.4, ts * 0.9); Z.add(chargeRing);
         var beamL = L + ts * 2.2;
         var beam = new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.16, ts * 0.22, beamL, 12, 1, true), _finShaftMat(0xffe060, { hot: 0xffffff, boost: 1.4, s1y: -2.2, s2y: -1.4, vFadeLo: 0.02, vFadeHi: 0.95 })); beam.rotation.x = Math.PI / 2; beam.position.set(0, ts * 3.4, ts * 0.9 + beamL / 2); Z.add(beam);
-        var morph = _finTextSprite("IT'S MORPHIN TIME", { ink: '#ffffff', bg: '#d82a2a', font: 'Impact, Georgia, serif', fontPx: 72, spriteW: ts * 3.2, opacity: 0 }); morph.position.set(0, ts * 2.2, 0); g.add(morph);
+        /* SHOW IT, DON'T SAY IT (mondo 12-02): no IT'S MORPHIN TIME card. The morph is shown: five beams of the five colours shoot up off the
+           caster's square one after another as the vehicles launch */
+        var morph = [];
+        for (var mb = 0; mb < 5; mb++) { var mbA = mb / 5 * Math.PI * 2, mbm = new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.09, ts * 0.16, ts * 7, 10, 1, true), _finBasic(cols[mb], { additive: true, opacity: 0, side: THREE.DoubleSide })); mbm.position.set(Math.cos(mbA) * ts * 0.4, ts * 3.5, Math.sin(mbA) * ts * 0.4); mbm.scale.y = 0.001; g.add(mbm); morph.push(mbm); }
         var c = tilePx(cx, cy), ct = tilePx(tx, ty), bz = tileZ(tx, ty), bzc = tileZ(cx, cy), hit = false, hitEl = 0, lastS = 0, locked = false;
         var tmp = new THREE.Vector3();
         return !!_sigRunOwned(g, ms, function (el) {
-            morph.material.opacity = _sigClamp01((el - flyAt) / 300) * (1 - _sigClamp01((el - flyAt - 1600) / 400));
+            for (var mb2 = 0; mb2 < morph.length; mb2++) { var mbk = _sigClamp01((el - flyAt - mb2 * 90) / 260), mbOut = _sigClamp01((el - flyAt - 700 - mb2 * 90) / 500); morph[mb2].scale.y = Math.max(0.001, mbk); morph[mb2].position.y = ts * 3.5 * mbk; morph[mb2].material.opacity = 0.75 * mbk * (1 - mbOut); }
             /* the mech's file can still be landing on the first Megazord of a match: ask again until the lock-on */
             if (!zord && el < lockAt && el - lastAsk > 250) {
                 lastAsk = el;
@@ -42443,7 +42583,9 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var face = new THREE.Mesh(new THREE.PlaneGeometry(ts * 0.5, ts * 0.5), new THREE.MeshBasicMaterial({ map: _finVenomTex(), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide })); face.position.set(off.x - ux * ts * 0.31, ts * 0.72, off.z - uz * ts * 0.31); face.rotation.y = Math.atan2(-ux, -uz); g.add(face);
         var hostFace = new THREE.Mesh(new THREE.PlaneGeometry(ts * 0.44, ts * 0.44), new THREE.MeshBasicMaterial({ map: _finVenomTex(), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide })); hostFace.position.set(ux * ts * 0.29, ts * 0.72, uz * ts * 0.29); hostFace.rotation.y = Math.atan2(ux, uz); g.add(hostFace);
         if (hostAct) { hostFace.position.set(ux * ts * 0.16, ts * _bodyK() * 0.86, uz * ts * 0.16); hostFace.scale.setScalar(0.6); }   /* on the model's own face */
-        var venom = _finTextSprite('WE ARE VENOM', { ink: '#f4f4f8', bg: '#08080c', font: 'Impact, Georgia, serif', fontPx: 80, spriteW: ts * 2.8, opacity: 0 }); venom.position.set(0, ts * 2.0, 0); g.add(venom);
+        /* SHOW IT, DON'T SAY IT (mondo 12-02): no WE ARE VENOM card. Two heartbeats in the side colour thump out from the wrapped body, two
+           hearts in one skin */
+        var sideC = _finSideCol(cx, cy), beatsN = 0;
         var c = tilePx(cx, cy), ct = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitEl = 0, lastS = 0;
         var massAt = new THREE.Vector3();
         return !!_sigRunOwned(g, ms, function (el) {
@@ -42470,7 +42612,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             /* the wrap: the shell climbs the victim */
             var wk = _sigClamp01((el - wrapAt) / 900);
             if (!hit) { shell.scale.set(1, Math.max(0.001, wk), 1); shell.position.y = ts * 0.5 * wk; face.material.opacity = _sigClamp01((el - wrapAt - 700) / 300); if (wk > 0.3) { body.position.set(off.x + rn(-1, 1) * ts * 0.02 * wk, ts * 0.45, off.z + rn(-1, 1) * ts * 0.02 * wk); shell.position.x = body.position.x; shell.position.z = body.position.z; face.position.x = body.position.x - ux * ts * 0.31; face.position.z = body.position.z - uz * ts * 0.31; } }
-            venom.material.opacity = _sigClamp01((el - wrapAt - 900) / 300) * (1 - _sigClamp01((el - hitAt) / 200)); venom.position.set(off.x, ts * 2.0, off.z);
+            if (beatsN < 2 && el >= wrapAt + 900 + beatsN * 260 && el < hitAt) { beatsN++; _shake('light'); _sigShockRing3D(tx, ty, { color: sideC, r0: ts * 0.3, r1: ts * (1.4 + 0.5 * beatsN), ms: 420, torus: true }); }
             if (el >= hitAt && !hit) {
                 hit = true; hitEl = el;
                 _shake('heavy'); _sigScreenFlash('#ffffff', 160, 0.6);
@@ -42530,7 +42672,9 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         horse.add(spear);
         var body = _finBodyMesh(ts); g.add(body);
         var bolt = new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.06, ts * 0.12, TOP, 8, 1, true), _finShaftMat(0xdfeaff, { hot: 0xffffff, boost: 2.0, s1y: -3.0, s2y: -1.8, vFadeLo: 0.02, vFadeHi: 0.98 })); bolt.position.y = TOP / 2; g.add(bolt);
-        var chosen = _finTextSprite('CHOSEN', { ink: '#ffd070', bg: '#1a1408', font: 'Georgia, serif', fontPx: 90, spriteW: ts * 2.2, opacity: 0 }); chosen.position.set(0, ts * 3.0, 0); g.add(chosen);
+        /* SHOW IT, DON'T SAY IT (mondo 12-02): no CHOSEN card. The one she takes is marked: a glow of the side colour rides with the body on
+           the horse up Bifrost, until the bolt takes it */
+        var sideC = _finSideCol(cx, cy), chosen = _finSprite(sideC, _sigGlowTex(), ts * 1.1, 161); g.add(chosen);
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitEl = 0, lastS = 0, struck = false, strikeEl = 0;
         var hp = new THREE.Vector3();
         return !!_sigRunOwned(g, ms, function (el) {
@@ -42556,7 +42700,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             }
             if (!struck && el >= hitAt - 500) { struck = true; strikeEl = el; _shake('normal'); _sigScreenFlash('#ffffff', 140, 0.8); }
             bolt.material.opacity = struck ? 0.9 * (1 - _sigClamp01((el - strikeEl) / 260)) : 0; bolt.position.set(hp.x, TOP / 2 + hp.y * 0.5, hp.z); bolt.scale.set(1, Math.max(0.001, (TOP - hp.y) / TOP), 1);
-            chosen.material.opacity = _sigClamp01((el - rideAt - 400) / 300) * (1 - _sigClamp01((el - hitAt + 500) / 300));
+            chosen.material.opacity = 0.8 * _sigClamp01((el - rideAt - 400) / 300) * (1 - _sigClamp01((el - hitAt + 500) / 300)) * (0.8 + 0.2 * Math.sin(el * 0.014)); chosen.position.copy(body.position);
             if (el >= hitAt && !hit) {
                 hit = true; hitEl = el; body.visible = false;
                 _shake('heavy'); _sigScreenFlash('#ffd070', 200, 0.8);
@@ -42611,7 +42755,9 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var wgeo = new THREE.BufferGeometry(); wgeo.setAttribute('position', new THREE.BufferAttribute(wpts, 3));
         var wmat = new THREE.LineBasicMaterial({ color: TEAL, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
         var wave = new THREE.Line(wgeo, wmat); g.add(wave);
-        var psi = _finTextSprite('ψ → 0', { ink: '#7fe0ff', bg: '#06101a', font: 'Georgia, serif', fontPx: 90, spriteW: ts * 1.8, opacity: 0 }); psi.position.set(0, ts * 2.4, 0); g.add(psi);
+        /* SHOW IT, DON'T SAY IT (mondo 12-02): no ψ → 0 card. The probability is a glow of the side colour round the tile that the Watcher's
+           look SQUEEZES down to a point, and the point goes out on the hit */
+        var sideC = _finSideCol(cx, cy), psi = _finSprite(sideC, _sigGlowTex(), ts * 2.6, 157); psi.position.y = ts * 0.6; g.add(psi);
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitEl = 0, lastS = 0, goneN = 0;
         return !!_sigRunOwned(g, ms, function (el) {
             for (var ga = 0; ga < ghostActs.length; ga++) ghostActs[ga].tick((el - lastGT) / 1000);
@@ -42634,7 +42780,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             var amp = ts * 0.22 * gk * (1 - narrow * 0.6) * (hit ? 1 - _sigClamp01((el - hitEl) / 300) : 1), rw = ts * 1.3 * (1 - narrow * 0.4);
             for (var w = 0; w <= WN; w++) { var wa = w / WN * Math.PI * 2; wpts[w * 3] = Math.cos(wa) * rw; wpts[w * 3 + 1] = ts * 0.5 + Math.sin(wa * 6 + el * 0.004) * amp; wpts[w * 3 + 2] = Math.sin(wa) * rw; }
             wgeo.attributes.position.needsUpdate = true; wmat.opacity = 0.8 * gk * (hit ? 1 - _sigClamp01((el - hitEl - 400) / 500) : 1);
-            psi.material.opacity = _sigClamp01((el - collapseAt) / 400) * (1 - _sigClamp01((el - hitAt - 1600) / 500));
+            var pk3 = _sigClamp01((el - collapseAt) / Math.max(1, hitAt - collapseAt)); psi.scale.setScalar(ts * (2.6 * (1 - pk3 * pk3) + 0.12)); psi.material.opacity = 0.7 * _sigClamp01((el - collapseAt) / 300) * (1 - _sigClamp01((el - hitAt) / 260));
             if (el >= hitAt && !hit) {
                 hit = true; hitEl = el;
                 for (var g2 = 0; g2 < ghosts.length; g2++) ghosts[g2].gone = true;
@@ -42678,7 +42824,11 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var body = _finBodyMesh(ts); g.add(body);
         var casings = [];
         var chalk = new THREE.Mesh(new THREE.RingGeometry(ts * 0.26, ts * 0.3, 24), _finBasic(0xf4f4f4, { opacity: 0, side: THREE.DoubleSide })); chalk.rotation.x = -Math.PI / 2; chalk.position.y = 0.06; chalk.scale.set(1, 1.6, 1); g.add(chalk);
-        var clip = _finTextSprite('THE WHOLE CLIP', { ink: '#ffffff', bg: '#101014', font: 'Impact, Georgia, serif', fontPx: 72, spriteW: ts * 2.6, opacity: 0 }); clip.position.set(0, ts * 2.2, 0); g.add(clip);
+        /* SHOW IT, DON'T SAY IT (mondo 12-02): no THE WHOLE CLIP card. On the last round the empty magazine drops out of the window and clatters
+              (no code-made magazine: mondo 12-02) ... the last round is a flash of the side colour at the sill and a spray of brass */
+        var sideC = _finSideCol(cx, cy), magV = null;
+
+        var lastFlash = _finSprite(sideC, _sigGlowTex(), ts * 0.8, 163); g.add(lastFlash);
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitEl = 0, lastS = 0, lastShot = -1, shots = 0;
         var laneYaw = Math.atan2(px, pz);
         var start = -ts * 9, end = ts * 9;
@@ -42691,7 +42841,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             else { var lk = _sigClamp01((el - hitAt - 300) / 1800); along = ts * 1.6 + (end - ts * 1.6) * lk * lk; }
             carG.position.set(ux * LANE + px * along, Math.sin(el * 0.02) * ts * 0.01, uz * LANE + pz * along); carG.rotation.y = laneYaw + Math.PI / 2;
             if (el >= carAt && el - lastS > 90 && along < end - ts && _canSpawn()) { lastS = el; _spawn({ x: c.x + carG.position.x - px * ts * 0.9, y: c.y + carG.position.z - pz * ts * 0.9, z: bz + 4, mode: 'billboard', sprite: 'smoke', ml: 700, size0: 8, size1: 24, vx: rn(-10, 10), vy: rn(-10, 10), vz: rn(5, 25), opacity0: 0.35, opacity1: 0, tint: 0x444444 }); }
-            clip.material.opacity = _sigClamp01((el - fireAt) / 300) * (1 - _sigClamp01((el - hitAt) / 200));
+            if (el >= hitAt && !magV) { var mFrom = muzzles[3].s.position.clone(); carG.localToWorld(mFrom); g.worldToLocal(mFrom); lastFlash.position.copy(mFrom); magV = { t0: el }; if (_canSpawn()) for (var bq = 0; bq < 14; bq++) _spawn({ x: c.x + mFrom.x, y: c.y + mFrom.z, z: bz + mFrom.y, mode: 'billboard', sprite: 'sparkle', ml: rn(400, 800), size0: 4, size1: 1, vx: ux * rn(20, 90) + rn(-40, 40), vy: uz * rn(20, 90) + rn(-40, 40), vz: rn(60, 160), gravity: 320, opacity0: 1, opacity1: 0, tint: bq % 3 ? 0xd8b040 : sideC }); }
+            if (magV) lastFlash.material.opacity = 0.9 * (1 - _sigClamp01((el - magV.t0) / 250));
             if (gang) { var gW = el >= fireAt && el < hitAt + 200 ? 1 : 0; if (gW !== gangSt) { gangSt = gW; gang.userData.actor.play(gW ? ['castRanged', 'castMagic'] : ['idle']); } }
             /* the clip: a round every 110 ms from a window in turn */
             if (el >= fireAt && el < hitAt) {
@@ -42742,8 +42893,11 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var halves = [];
         for (var h = -1; h <= 1; h += 2) { var hm = new THREE.Mesh(new THREE.BoxGeometry(RL / 2, RT, RW), _finBasic(0xffffff, { map: rtex })); hm.visible = false; hm.position.set(h * RL / 4, 0, 0); g.add(hm); halves.push({ m: hm, s: h, v: null }); }
         var body = _finBodyMesh(ts); g.add(body);
-        var hand = _finTextSprite('HOLD OUT YOUR HAND', { ink: '#1a1418', bg: '#f4ecd8', font: 'Georgia, serif', fontPx: 56, spriteW: ts * 2.8, opacity: 0 }); hand.position.set(0, ts * 3.6, 0); g.add(hand);
-        var detention = _finTextSprite('DETENTION', { ink: '#f4ecd8', bg: '#3a1010', font: 'Impact, Georgia, serif', fontPx: 84, spriteW: ts * 2.4, opacity: 0 }); detention.position.set(0, ts * 2.4, 0); g.add(detention);
+        /* SHOW IT, DON'T SAY IT (mondo 12-02): no HOLD OUT YOUR HAND card: a glint of the side colour runs down the ruler's edge while it
+           hovers, end to end, again and again */
+        var sideC = _finSideCol(cx, cy), hand = _finSprite(sideC, _sigGlowTex(), ts * 0.7, 162); hand.position.set(0, RT * 0.6, RW * 0.5); ruler.add(hand);
+        /* ...and no DETENTION card: a ring of the side colour closes in round the flattened body and stays, kept in */
+        var detention = new THREE.Mesh(new THREE.RingGeometry(ts * 0.92, ts * 1.0, 40), _finBasic(sideC, { additive: true, opacity: 0, side: THREE.DoubleSide })); detention.rotation.x = -Math.PI / 2; detention.position.y = 0.07; g.add(detention);
         var halo = new THREE.Mesh(new THREE.TorusGeometry(ts * 0.3, ts * 0.03, 8, 24), _finBasic(0xffe080, { additive: true, opacity: 0 })); halo.rotation.x = Math.PI / 2; halo.position.set(ux * L, ts * 1.55, uz * L); g.add(halo);
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitEl = 0, lastS = 0, tapN = -1;
         var TAPS = 3, tapMs = Math.max(1, (riseAt - tapAt) / TAPS);
@@ -42763,7 +42917,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             else if (!hit) { var rk = _sigClamp01((el - riseAt) / Math.max(1, hitAt - riseAt)); var upPhase = _sigClamp01(rk / 0.55), downPhase = _sigClamp01((rk - 0.55) / 0.45); y = HOVER + (TOP - HOVER) * upPhase * (2 - upPhase) - (TOP - ts * 0.15) * downPhase * downPhase; ruler.rotation.z = Math.PI / 2 * upPhase * (1 - downPhase * downPhase * 0.85); }
             else y = ts * 0.15;
             ruler.position.y = y;
-            hand.material.opacity = _sigClamp01((el - rulerAt - 400) / 300) * (1 - _sigClamp01((el - riseAt) / 300));
+            var hgk = ((el - rulerAt) % 900) / 900; hand.position.x = -RL * 0.5 + RL * hgk; hand.material.opacity = 0.9 * Math.sin(hgk * Math.PI) * _sigClamp01((el - rulerAt - 400) / 300) * (1 - _sigClamp01((el - riseAt) / 300));
             if (el >= hitAt && !hit) {
                 hit = true; hitEl = el; ruler.visible = false;
                 for (var h2 = 0; h2 < 2; h2++) { var H = halves[h2]; H.m.visible = true; H.m.position.set(px * H.s * RL / 4, ts * 0.15, pz * H.s * RL / 4); H.m.rotation.y = yaw; H.v = new THREE.Vector3(px * H.s * ts * 1.8, ts * 2.6, pz * H.s * ts * 1.8); H.t0 = el; H.w = H.s * rn(4, 8); }
@@ -42775,7 +42929,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             if (hit) {
                 var hk = _sigClamp01((el - hitEl) / 220); body.scale.set(1 + hk * 0.7, Math.max(0.06, 1 - hk * 0.92), 1 + hk * 0.7); body.position.y = ts * 0.45 * body.scale.y;
                 for (var h3 = 0; h3 < 2; h3++) { var H3 = halves[h3], dt = (el - H3.t0) / 1000; H3.m.position.x += H3.v.x * 0.016; H3.m.position.z += H3.v.z * 0.016; H3.m.position.y = Math.max(ts * 0.05, H3.m.position.y + (H3.v.y - 9.8 * ts * 0.6 * dt) * 0.016); H3.m.rotation.x += H3.w * 0.016; }
-                detention.material.opacity = _sigClamp01((el - hitEl - 500) / 300) * (1 - _sigClamp01((el - hitEl - 2600) / 500));
+                var dtk = _sigClamp01((el - hitEl - 500) / 700); detention.scale.setScalar(2.2 - 1.6 * dtk * (2 - dtk)); detention.material.opacity = 0.75 * _sigClamp01((el - hitEl - 500) / 300) * (1 - _sigClamp01((el - hitEl - 2900) / 500));
                 halo.material.opacity = _sigClamp01((el - hitEl - 900) / 300) * (0.8 + 0.2 * Math.sin(el * 0.01)); halo.rotation.z = el * 0.002;
             }
         });
@@ -42846,9 +43000,13 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var doorPiv = new THREE.Group(); doorPiv.position.set(-ts * 0.5, ts * 0.45, ts * 0.37); carG.add(doorPiv);
         var door = new THREE.Mesh(new THREE.BoxGeometry(ts * 0.42, ts * 0.34, ts * 0.04), _finBasic(0x14141a)); door.position.x = ts * 0.21; if (!car) doorPiv.add(door);   /* a black slab on the real cruiser's flank — the model's own door stays */
         /* the cards */
-        var rights = _finTextSprite('YOU HAVE THE RIGHT\nTO REMAIN', { ink: '#ffffff', bg: '#10203a', font: 'Georgia, serif', fontPx: 60, spriteW: ts * 2.8, opacity: 0 }); rights.position.set(0, ts * 2.3, 0); g.add(rights);
-        var booked = _finTextSprite('BOOKED', { ink: '#10203a', bg: '#f4f4f8', font: 'Impact, Georgia, serif', fontPx: 92, spriteW: ts * 2.0, opacity: 0 }); booked.position.set(0, ts * 1.9, 0); g.add(booked);
-        var cite = _finTextSprite('CITATION\n№ 1954', { ink: '#2a2a30', bg: '#fff8d8', font: 'Georgia, serif', fontPx: 56, spriteW: ts * 0.9, opacity: 0 }); g.add(cite);
+        /* SHOW IT, DON'T SAY IT (mondo 12-02): the rights card is gone: while the rights are read a ring of the side colour pins the victim to
+           the spot (it tightens as the cuffs come); BOOKED is the mugshot, two camera flashes after the door slams; the
+           citation slip (a text card) is gone */
+        var sideC = _finSideCol(cx, cy), mugN = 0;
+        var rights = new THREE.Mesh(new THREE.RingGeometry(ts * 0.42, ts * 0.5, 32), _finBasic(sideC, { additive: true, opacity: 0, side: THREE.DoubleSide })); rights.rotation.x = -Math.PI / 2; rights.position.y = 0.07; g.add(rights);
+
+
         /* the evidence tent */
         var tent = new THREE.Group(); tent.visible = false; g.add(tent);
         var tentM = new THREE.Mesh(new THREE.ConeGeometry(ts * 0.14, ts * 0.22, 4), _finBasic(0xffd21a)); tentM.rotation.y = Math.PI / 4; tentM.position.y = ts * 0.11; tent.add(tentM);
@@ -42886,7 +43044,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
                 cop.position.set(carG.position.x + (standX - carG.position.x) * oe, Math.abs(Math.sin(el * 0.012)) * ts * 0.02 * (1 - oe), carG.position.z + (standZ - carG.position.z) * oe);
                 cop.rotation.y = Math.atan2(-standX, -standZ);
             }
-            rights.material.opacity = _sigClamp01((el - rightsAt - 300) / 300) * (1 - _sigClamp01((el - walkAt) / 300));
+            rights.material.opacity = 0.8 * _sigClamp01((el - rightsAt - 300) / 300) * (1 - _sigClamp01((el - walkAt) / 300)) * (0.75 + 0.25 * Math.sin(el * 0.016)); rights.scale.setScalar(1.6 - 0.6 * _sigClamp01((el - rightsAt) / Math.max(1, cuffAt - rightsAt)));
             if (el >= cuffAt && !cuffed) {
                 cuffed = true; cuffs.visible = true; body.rotation.x = 0.12;
                 _sigScreenFlash('#ffffff', 60, 0.25);
@@ -42918,9 +43076,10 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
                 var tk = _sigClamp01((el - hitEl - 400) / 300); tent.scale.setScalar(Math.max(0.001, tk * (1.2 - 0.2 * tk)));
                 /* the citation flutters down onto the tile */
                 var ck = _sigClamp01((el - hitEl - 600) / 1700);
-                cite.material.opacity = _sigClamp01((el - hitEl - 600) / 200) * (1 - _sigClamp01((el - hitEl - 3200) / 500));
-                cite.position.set(Math.sin(ck * Math.PI * 3) * ts * 0.35 + px * ts * 0.4, ts * 2.6 * (1 - ck) + ts * 0.12, Math.cos(ck * Math.PI * 2.2) * ts * 0.2 + pz * ts * 0.4);
-                booked.material.opacity = _sigClamp01((el - hitEl - 900) / 300) * (1 - _sigClamp01((el - hitEl - 2800) / 500));
+
+
+                if (mugN < 2 && el - hitEl >= 900 + mugN * 180) { mugN++; _sigScreenFlash('#ffffff', 70, 0.32); }
+
                 if (el - lastSpark > 140 && along > ts * 0.3 && along < end - ts && _canSpawn()) { lastSpark = el; _spawn({ x: c.x + carG.position.x, y: c.y + carG.position.z, z: bz + ts * 1.02, mode: 'billboard', sprite: 'sparkle', ml: 200, size0: 10, size1: 3, vx: 0, vy: 0, vz: 0, opacity0: 0.9, opacity1: 0, tint: ph === 0 ? RED : BLUE }); }
             }
         });
@@ -42979,7 +43138,9 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             bells.push({ g: bg, cap: cap, gl: gl, jelly: J, t0: bloomAt + Math.pow(frac, 1.6) * (swarmAt - bloomAt) * 1.1, a0: rn(0, Math.PI * 2), w: rn(0.6, 1.4) * (i % 2 ? 1 : -1), r0: rn(R * 0.55, R * 0.95), y0: -ts * 0.4, rise: rn(0.5, 0.9), ph: rn(0, Math.PI * 2), pw: rn(2.2, 3.4), s: rn(0.7, 1.35) });
         }
         /* the counter and the print */
-        var counter = _finTextSprite('ONE OF US', { ink: '#9ff4ff', bg: '#082238', font: 'Georgia, serif', fontPx: 64, spriteW: ts * 2.2, opacity: 0 }); counter.position.set(0, H + ts * 0.5, 0); g.add(counter);
+        /* SHOW IT, DON'T SAY IT (mondo 12-02): no ONE OF US / TWELVE / A HUNDRED / A THOUSAND counter: the jellyfish ARE the count, and every
+           time the bloom grows a ring of the side colour goes out through the water, wider each time */
+        var sideC = _finSideCol(cx, cy);
         var counts = [[bloomAt + 400, 'ONE OF US'], [bloomAt + 1100, 'TWELVE OF US'], [swarmAt, 'A HUNDRED OF US'], [swarmAt + 900, 'A THOUSAND OF US']], countN = -1;
         var printMat = _finBasic(0xbfe0ee, { opacity: 0, depthWrite: false, side: THREE.DoubleSide });
         var print = new THREE.Group(); print.position.y = ts * 0.035; g.add(print);
@@ -43014,8 +43175,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
                 if (hit) { var fk = _sigClamp01((el - hitEl) / 220); B.cap.material.opacity = 0.55 + 0.45 * (1 - fk); if (B.jelly) { B.gl.material.opacity = 0.55 + 0.45 * (1 - fk); B.gl.scale.setScalar(ts * 0.25 * (1 + 1.6 * (1 - fk))); } }   // every bell flashes: the model's glow swells
             }
             bodyGlow.material.opacity = 0.15 + 0.6 * _sigClamp01(visible / N) * (1 - drain);
-            for (var cn = 0; cn < counts.length; cn++) if (el >= counts[cn][0] && cn > countN) { countN = cn; counter.material.map = _finTextTex(counts[cn][1], { ink: '#9ff4ff', bg: '#082238', font: 'Georgia, serif', fontPx: 64 }); counter.material.needsUpdate = true; }
-            counter.material.opacity = _sigClamp01((el - bloomAt - 400) / 300) * (1 - _sigClamp01((el - (hit ? hitEl + 400 : hitAt + 400)) / 300)) * (0.85 + 0.15 * Math.sin(el * 0.01));
+            for (var cn = 0; cn < counts.length; cn++) if (el >= counts[cn][0] && cn > countN && !hit) { countN = cn; _sigShockRing3D(tx, ty, { color: sideC, r0: ts * 0.3, r1: ts * (1.2 + 0.7 * cn), ms: 520 + cn * 80, torus: true }); }
+
             if (el >= hitAt && !hit) {
                 hit = true; hitEl = el;
                 _shake('heavy'); _sigScreenFlash('#bff4ff', 220, 0.85);
@@ -43097,8 +43258,12 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var pillar = new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.5, ts * 0.7, ts * 9, 24, 1, true), _finBasic(HOLY, { additive: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })); pillar.position.y = ts * 4.5; g.add(pillar);
         var pillarGlow = _finSprite(HOLY, _sigGlowTex(), ts * 3.2, 160); pillarGlow.position.y = ts * 0.5; g.add(pillarGlow);
         var newRobe = mkRobe(); newRobe.visible = false; newRobe.rotation.y = Math.atan2(ux, uz); g.add(newRobe);
-        var waiting = _finTextSprite('THE FAMILY IS WAITING', { ink: '#ffe6a0', bg: '#1a0c16', font: 'Georgia, serif', fontPx: 52, spriteW: ts * 3.0, opacity: 0 }); waiting.position.set(0, ts * 2.4, 0); g.add(waiting);
-        var welcome = _finTextSprite('ONE MORE ROBE', { ink: '#1a0c16', bg: '#ffe6a0', font: 'Georgia, serif', fontPx: 64, spriteW: ts * 2.4, opacity: 0 }); welcome.position.set(0, ts * 2.0, 0); g.add(welcome);
+        /* SHOW IT, DON'T SAY IT (mondo 12-02): no THE FAMILY IS WAITING / ONE MORE ROBE cards. While the cup goes round, a ring of the side
+           colour joins the family's seats; when the new robe stands, its candle and a glow of the side colour come on at
+           its hood and the ring runs out once more from it */
+        var sideC = _finSideCol(cx, cy), welcomed = false;
+        var waiting = new THREE.Mesh(new THREE.RingGeometry(RR - ts * 0.06, RR + ts * 0.06, 64), _finBasic(sideC, { additive: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })); waiting.rotation.x = -Math.PI / 2; waiting.position.y = ts * 0.04; g.add(waiting);
+        var welcome = _finSprite(sideC, _sigGlowTex(), ts * 0.8, 161); welcome.position.y = ts * 0.75; newRobe.add(welcome);
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitEl = 0, lastMote = 0, litN = -1, drank = false;
         var passOrder = [];   // the leader, then round the ring to the last robe, then the victim
         return !!_sigRunOwned(g, ms, function (el) {
@@ -43141,7 +43306,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
                 if (pk >= legs) { drank = true; cup.position.set(0, ts * 0.72, 0); }
             }
             if (drank && !hit) { var dk = _sigClamp01((el - (hitAt - 700)) / 500); body.rotation.x = -0.35 * Math.sin(dk * Math.PI); cup.position.set(0, ts * 0.72 + dk * ts * 0.2, -ts * 0.18); cup.rotation.x = -0.9 * dk; }
-            waiting.material.opacity = _sigClamp01((el - cupAt) / 300) * (1 - _sigClamp01((el - hitAt + 300) / 300)) * (0.85 + 0.15 * Math.sin(el * 0.008));
+            waiting.material.opacity = 0.45 * _sigClamp01((el - cupAt) / 300) * (1 - _sigClamp01((el - hitAt + 300) / 300)) * (0.85 + 0.15 * Math.sin(el * 0.008));
             if (el >= hitAt && !hit) {
                 hit = true; hitEl = el; cup.visible = false; body.rotation.x = 0;
                 _shake('heavy'); _sigScreenFlash('#fff4d8', 240, 0.9);
@@ -43156,7 +43321,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
                 var nk = _sigClamp01((el - hitEl - 1300) / 500);
                 if (nk > 0) { newRobe.visible = true; newRobe.scale.setScalar(Math.max(0.001, nk * (1.15 - 0.15 * nk))); newRobe.userData.hood.rotation.x = 0.55 * (1 - nk); newRobe.userData.candle.material.opacity = nk; }
                 if (nk >= 1 && !newRobe.userData.puffed) { newRobe.userData.puffed = true; _finDust(c.x, c.y, bz, 10, { r: 16, op: 0.5 }); }
-                welcome.material.opacity = _sigClamp01((el - hitEl - 1900) / 300) * (1 - _sigClamp01((el - hitEl - 3600) / 500));
+                welcome.material.opacity = 0.8 * _sigClamp01((el - hitEl - 1800) / 300) * (1 - _sigClamp01((el - hitEl - 3600) / 500));
+                if (!welcomed && el - hitEl >= 1900) { welcomed = true; _sigShockRing3D(tx, ty, { color: sideC, r0: ts * 0.3, r1: RR + ts * 0.3, ms: 700, torus: true }); }
                 for (var f2 = 0; f2 < NC; f2++) flames[f2].material.opacity *= 1 - 0.6 * _sigClamp01((el - hitEl - 2200) / 1200);
             }
         });
@@ -43224,13 +43390,16 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             if (_stG) { _stG.group.position.set(ts * 0.8, ts * 0.5 + _stG.len / 2, -ts * 0.2); _stG.group.rotation.z = 0.16; stage.add(_stG.group); }
             if (_stD) { _stD.group.position.set(-ts * 0.8, ts * 0.5 + _stD.len / 2, -ts * 0.3); stage.add(_stD.group); }
         }
-        var banner = _finTextSprite('FAREWELL TOUR', { ink: '#ffffff', bg: '#ff4fa3', font: 'Georgia, serif', fontPx: 60, spriteW: ts * 2.6, opacity: 0 }); banner.position.set(0, ts * 2.75, -ts * 0.6); stage.add(banner);
+        /* SHOW IT, DON'T SAY IT (mondo 12-02): the stage's FAREWELL TOUR card is a plain pink glow over the deck now; no ONE NIGHT ONLY or
+           SOLD OUT cards: a ring of the side colour marks the moment the spotlight finds the victim, and at the end the
+           spot's pool closes to nothing on the empty tile */
+        var banner = _finSprite(PINK, _sigGlowTex(), ts * 2.0, 159); banner.scale.set(ts * 2.6, ts * 0.5, 1); banner.position.set(0, ts * 2.75, -ts * 0.6); stage.add(banner);
         var stageGlow = _finSprite(PINK, _sigGlowTex(), ts * 2.2, 158); stageGlow.position.y = ts * 1.0; stage.add(stageGlow);
         /* the notes off the stage, the poster */
         var notes = [], noteTex = _finTextTex('♪', { ink: '#ffe6f4', fontPx: 160 });
         for (var n = 0; n < 10; n++) { var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: noteTex, transparent: true, opacity: 0, depthWrite: false })); sp.scale.set(ts * 0.5, ts * 0.25, 1); sp.renderOrder = 160; sp.userData.t0 = -1; g.add(sp); notes.push(sp); }
-        var poster = _finTextSprite('SOLD OUT', { ink: '#ff4fa3', bg: '#111118', font: 'Georgia, serif', fontPx: 72, spriteW: ts * 2.0, opacity: 0 }); poster.position.set(0, ts * 1.4, 0); g.add(poster);
-        var only = _finTextSprite('ONE NIGHT ONLY', { ink: '#ffffff', bg: '#111118', font: 'Georgia, serif', fontPx: 56, spriteW: ts * 2.8, opacity: 0 }); only.position.set(0, ts * 2.6, 0); g.add(only);
+        var sideC = _finSideCol(cx, cy), spotBeat = false;
+
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitEl = 0, lastMote = 0, lastNote = 0, litN = -1, pyroN = 0, fwN = 0;
         var PYRO = 6, FW = 9;
         return !!_sigRunOwned(g, ms, function (el) {
@@ -43263,7 +43432,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             /* the stage stands up, the banner, the notes */
             var sk = _sigClamp01((el - songAt + 600) / 500), se = 1 - Math.pow(1 - sk, 3);
             stage.position.y = -ts * 0.6 + ts * 0.6 * se; banner.material.opacity = se * (0.9 + 0.1 * Math.sin(el * 0.008)); stageGlow.material.opacity = 0.5 * se * (0.7 + 0.3 * Math.sin(el * 0.009));
-            only.material.opacity = _sigClamp01((el - lightsAt) / 300) * (1 - _sigClamp01((el - songAt) / 400));
+            if (!spotBeat && el >= lightsAt + 700) { spotBeat = true; _sigShockRing3D(tx, ty, { color: sideC, r0: ts * 0.3, r1: ts * 1.6, ms: 520, torus: true }); }
             if (el >= songAt && !hit && el - lastNote > 260) { lastNote = el; for (var n2 = 0; n2 < notes.length; n2++) if (notes[n2].userData.t0 < 0) { notes[n2].userData.t0 = el; notes[n2].userData.ox = rn(-ts * 0.6, ts * 0.6); notes[n2].userData.oz = rn(-ts * 0.3, ts * 0.3); break; } }
             for (var n3 = 0; n3 < notes.length; n3++) { var N = notes[n3]; if (N.userData.t0 < 0) continue; var nk = (el - N.userData.t0) / 1500; if (nk >= 1) { N.userData.t0 = -1; N.material.opacity = 0; continue; } N.position.set(stage.position.x + N.userData.ox + Math.sin(nk * 6) * ts * 0.15, stage.position.y + ts * 1.5 + nk * ts * 2.4, stage.position.z + N.userData.oz); N.material.opacity = Math.sin(nk * Math.PI); }
             if (el >= hitAt && !hit) {
@@ -43283,7 +43452,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
                 /* the body up the beam, into confetti */
                 body.position.y = ts * 0.45 + hk * ts * 3.2; body.material.opacity = 1 - hk; body.material.transparent = true; body.scale.setScalar(1 - hk * 0.5);
                 if (el - lastMote > 40 && hk < 1 && _canSpawn()) { lastMote = el; for (var m3 = 0; m3 < 3; m3++) _spawn({ x: c.x + rn(-10, 10), y: c.y + rn(-10, 10), z: bz + ts * (0.4 + hk * 3), mode: 'billboard', sprite: 'sparkle', ml: rn(700, 1300), size0: 6, size1: 2, vx: rn(-70, 70), vy: rn(-70, 70), vz: rn(20, 90), gravity: 90, opacity0: 1, opacity1: 0, tint: m3 ? PINK : CYAN }); }
-                poster.material.opacity = _sigClamp01((el - hitEl - 1500) / 300) * (1 - _sigClamp01((el - hitEl - 3400) / 500)); poster.position.y = ts * 0.9 + _sigClamp01((el - hitEl - 1500) / 300) * ts * 0.5;
+                var irk = _sigClamp01((el - hitEl - 2600) / 900); pool.scale.setScalar(Math.max(0.001, 1 - irk * irk)); cone.scale.x = cone.scale.z = Math.max(0.001, 1 - irk * irk);
                 banner.material.opacity *= 1 - _sigClamp01((el - hitEl - 2200) / 800); stageGlow.material.opacity *= 1 - _sigClamp01((el - hitEl - 2200) / 800);
             }
         });

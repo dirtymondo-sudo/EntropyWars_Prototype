@@ -21827,6 +21827,12 @@
                     <div class="ews-sub">${_ccinEsc(opts.tagline || def.tagline || 'TOTAL ENTROPY')}</div>
                     <div class="ews-scanline"></div>
                 </div>`;
+            if (opts.cls && /\bews-fin\b/.test(opts.cls) && !/ews-fin-old/.test(opts.cls)) {   // THE SLANTED BARS (12-02): the finisher's name in the bottom bar's left
+                const nm = document.createElement('div'); nm.className = 'ews-fin-name';
+                const nmT = _ccinEsc(opts.name || def.name || '');
+                nm.innerHTML = `<div class="ews-kicker">${_ccinEsc(opts.kicker || '')}</div><div class="ews-title ${mine ? 'ews-p1' : 'ews-p2'}" data-text="${nmT}">${nmT}</div>`;
+                el.appendChild(nm);
+            }
             document.body.appendChild(el);
             requestAnimationFrame(() => el.classList.add('ews-active'));
             window.setTimeout(() => el.classList.add('ews-charge'), Math.max(200, totalMs * 0.18));
@@ -23193,11 +23199,11 @@
                FINISHER kicker, the execution's name + tagline */
             if (def.overlay === 'beforeAfter') _finBeforeAfter(unit, target, totalMs);   // 💉 the Plastic Surgeon's BEFORE | AFTER frame
             if (def.overlay === 'sevenFolds' && target) _ogAct(target, 'ogSevenFolds', 'sevenfolds', target.x, target.y, { sx: unit.x, sy: unit.y, durMs: Math.round(Math.max(1200, hitAt || totalMs * 0.6)) });   // 🕊 Seven Folds: the victim is folded in half seven times (three-renderer.js oriAct)
-            /* SHOW IT, DON'T SAY IT (12-02): the name banner opens the finisher (the cut-in) and leaves as the set piece starts,
-               so the name no longer hangs over the whole execution (EW_FIN_TEXT = the old banner, held to the end) */
-            _ewsShowBanner(unit.player, window.EW_FIN_TEXT ? totalMs : Math.min(totalMs, CHARGE_MS + actionMs(500)), getEntropyStrikeType(def.type), {
+            /* THE SLANTED BARS (mondo 12-02): cls ews-fin = tilted letterbox bars over the whole execution and the name in the
+               bottom bar's left, never over the board (styles-cinematic.css); EW_FIN_TEXT = the old centre banner */
+            _ewsShowBanner(unit.player, totalMs, getEntropyStrikeType(def.type), {
                 kicker: '☠ FINISHER — ' + unitDisplayName(unit).toUpperCase(),
-                glyph: def.glyph, name: def.name, tagline: def.tagline, cls: 'ews-fin'
+                glyph: def.glyph, name: def.name, tagline: def.tagline, cls: window.EW_FIN_TEXT ? 'ews-fin ews-fin-old' : 'ews-fin'
             });
             _ewsSafe(() => D.siren(ctx));
             shakeBoard('normal');

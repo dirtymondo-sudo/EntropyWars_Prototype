@@ -6007,12 +6007,19 @@ mondo: "a lot of them have a lot of unnecessary text on the screen, like catgirl
 rather we show it, not say it ... the only one i have actually liked is 'No Witnesses' for the sedan's finisher, keep that."
 - battle.js `_finKeepText(def, html)`: every finisher's screen caption (`c.insert` in `_FIN_DIRECTORS`, 599 of them) is OFF; the one
   kept is the Sedan's (`fin_honda_civic`) NO WITNESSES. `window.EW_FIN_TEXT = true` = every old caption + the old banner.
-- The finisher name banner (`_ewsShowBanner`) now leaves as the set piece starts (CHARGE_MS + 500), not at the end. The cut-in
-  name slam stays. Entropy Strikes are untouched (they are the standard).
+- THE SLANTED BARS (mondo 12-02, his design): a finisher has no centre banner; its letterbox bars are tilted 1.8 deg (deepest at
+  the bottom left) and the kicker + name sit in the bottom bar's left, never over the board (styles-cinematic.css "THE SLANTED
+  BARS", battle.js `_ewsShowBanner` `.ews-fin-name`). The cut-in name slam stays. Entropy Strikes are untouched.
+- NO CODE-MADE 3D MODELS in the pass (mondo 12-02: "not trying to replace text slop with 3d slop"): replace words with particles,
+  light, the camera, or R2 pack props textured from the packs. A floating word is cut with three-vfx-effects.js `_finMute()`.
+- Kept as symbols, not words: music notes (♪), sleep zzz, the machine elves' glyphs.
 - The floating 3D words (`_finTextSprite` / `_finTextTex` in the `_sig*3D` set pieces) go batch by batch, each replaced by VFX that
   shows the moment; the list + batches = `docs/plans/finisher-text/AUDIT.md`. Side colour for a finisher's own effects:
   three-vfx-effects.js `_finSideCol(cx, cy)` (viewer's side cyan-blue, the other pink-orange).
-- Nine Lives: the "9 LIVES" counter is now nine soul flames round the tile, one snuffing out per fall.
+- Nine Lives: the "9 LIVES" counter is now nine soul flames round the tile, one snuffing out per fall. Three Wishes: each wish
+  is a wisp of light from the victim to the djinn's snap; the third holds the victim in a still ring of motes (no ⏸).
+- BATCH 2 done 12-02: the floating words of Three Wishes, The Bridge, Corrupted Save (the bar alone, magenta at 99 %), The Dose,
+  Nobody, Orbital Drop, The Fall, Baphomet's Rite, Half Measures, The Wave, The Watchers' Verdict are cut.
 - A NEW finisher: no captions, no floating words; show it. Florida Man's news chrome on his SPELLS is a different system (stays).
 - Probe: `RACE=catgirl TIMES=3500,6000 [FLAGS=EW_FIN_TEXT] TAG=x node playtest_finishers.js` -> shots/finishers/.
 - BATCH 1 (12-02, worldCleave … wearingYou, 46 set pieces): every floating word in it is gone. The kit, all canvas-drawn and
@@ -6028,3 +6035,29 @@ rather we show it, not say it ... the only one i have actually liked is 'No Witn
   (eye flares, red rings out of the hood). Changeling / Be Not Afraid / Compactor / Possessed Photo / Pile-On / the pyramids' card:
   the words simply went (the set piece already shows it). mondo 12-02: NO new code-built 3D models in finishers unless textured
   from the packs and sure to look good; use R2 props, particles, light and camera.
+- BATCH 3 (theDrain → avalanche): the 3D words are gone from 15 set pieces. What shows it now: The Drain = the last drop falls
+  alone and splashes (side-colour ring); Event Horizon = one side-colour spark left where the hole was, shrinking out; Heat
+  Death = frost glitter creeping out from the feet, a side-colour ring when it is full; Up Up And Away = a side-colour burst
+  at the let-go, air streaks rushing up past the faller, a vapour ring at terminal speed; Air Support = a side-colour MARKER
+  SMOKE on the target (danger close); Decommissioned = a red reject stamp in ink on the lid + a barcode label flat on the
+  crate, the flue coughs side colour; No Mercy = the CC cards are a strobe (three side-colour flashes light the silhouettes,
+  the fourth beat is stillness); Wake Up Sheeple = wordless evidence (photo, clipping, circled index card, map with an X),
+  the verdict is the victim's photo circled in red slammed onto the shut board; Motion Carries = ticked ballots, a side-
+  colour flare when the last lands (no tally, no EXPELLED); Extinction = the reticle is the aim, the plate is a real fossil;
+  Hoard = the gold gleams once + a side-colour ring; Garden Variety = clippings spray; Avalanche = the flag; Nessie = the
+  photo with no words on it. Kept as real objects: the Grave Robbery headstone, the By Order Of decree and the Prophecy
+  scroll. The paper props are three-vfx-effects.js `_finMarkTex(kind)`. mondo 12-02: NO code-made 3D shapes as a
+  replacement ("not trying to replace text slop with 3d slop"): particles, rings, light, camera, or R2 pack props.
+- BATCH 4 (spaceDisco → farewellTour, 22 set pieces): every floating word replaced, NO new code-made 3D shapes (mondo 12-02: "not
+  trying to replace text slop with 3d slop"); the beats are side-colour light, particles and rings only. Kept: Recruited's headstone
+  engraving and Book 'Em's evidence-tent number (words on a real object), Farewell Tour's ♪ notes (the song, not words). What shows
+  each moment now: WE ARE MANY = the nine masks' eyes flare as one + a ring; Eruption's NO. = a last roar out of the crater; the
+  gallery plaque = a glint across the plinth; AND THE NEXT ONE = three more walls burst further down the line; LEND ME YOUR ENERGY
+  = the fighter's hands + a ground ring glow; IT WAS BEAUTY = a pale moon behind the summit; NO THREAD = a red thread spooled behind
+  the runner SNAPS halfway; YOU START MONDAY = a side-colour leash from the risen body to the necromancer; THE ANGLES ARE WRONG = a
+  side-colour frame that folds the other way; TOUCHDOWN = confetti; THEN THE ARROW THAT SPLIT IT = the gold flashes per split;
+  MORPHIN TIME = five colour beams; WE ARE VENOM = two heartbeats; CHOSEN = a glow riding with the body; ψ → 0 = a glow squeezed to
+  a point; THE WHOLE CLIP = the last flash + brass spray; HOLD OUT YOUR HAND = a glint down the ruler; DETENTION = a closing ring;
+  the rights = a ring pinning the victim, BOOKED = two mugshot flashes (the citation slip is gone); the Bloom's counter = a wider ring
+  per growth; THE FAMILY IS WAITING = a ring joining the seats, ONE MORE ROBE = a glow at the new robe; Farewell Tour = a pink glow
+  in place of the banner, a ring when the spot finds the victim, the spot's pool irises out in place of SOLD OUT.

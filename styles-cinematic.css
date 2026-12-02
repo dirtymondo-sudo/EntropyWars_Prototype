@@ -3432,6 +3432,37 @@
    drives the frame's Light Rays (ThreePost.rayBeat) and the scripts their real lights and energy shafts. */
 .ews-overlay.ews-fin .ews-fx { display: none; }
 
+/* THE SLANTED BARS (mondo 12-02: "instead of the big name banner, stylize the black bars coming down by making them more
+   slanted and have the finisher name in the bottom left of the screen in the black bar space, that way the name never covers
+   the board at all"): a finisher's letterbox bars are tilted (the bottom one deepest at the left), the centre banner is gone,
+   and the kicker + the name sit in the bottom-left of the bottom bar. battle.js _ewsShowBanner adds .ews-fin-name. */
+.ews-overlay.ews-fin:not(.ews-fin-old) .ews-center { display: none; }
+.ews-overlay.ews-fin:not(.ews-fin-old) .ews-letterbox { left: -8vw; right: -8vw; transform: rotate(1.8deg); }
+.ews-overlay.ews-fin:not(.ews-fin-old) .ews-letterbox-top { top: -5vh; transform-origin: 50% 100%; }
+.ews-overlay.ews-fin:not(.ews-fin-old) .ews-letterbox-bot { bottom: -5vh; transform-origin: 50% 0%; }
+.ews-overlay.ews-fin:not(.ews-fin-old).ews-active .ews-letterbox { height: 16vh; }
+.ews-overlay.ews-fin:not(.ews-fin-old).ews-out .ews-letterbox { height: 0; }
+.ews-fin-name {
+    position: absolute;
+    left: 3.2vw;
+    bottom: 1.6vh;
+    max-width: 46vw;
+    transform-origin: 0 100%;
+    transform: rotate(1.8deg) translateX(-24px);
+    opacity: 0;
+    transition: opacity 0.4s ease 0.25s, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
+    text-align: left;
+    white-space: nowrap;
+}
+.ews-overlay.ews-active .ews-fin-name { opacity: 1; transform: rotate(1.8deg) translateX(0); }
+.ews-overlay.ews-out .ews-fin-name { opacity: 0; transition-delay: 0s; }
+.ews-fin-name .ews-kicker { font-size: clamp(0.55rem, 0.9vw, 0.72rem); letter-spacing: 0.3em; margin: 0 0 2px 2px; opacity: 0.85; }
+.ews-fin-name .ews-title { font-size: clamp(1.5rem, 3.4vw, 2.6rem); line-height: 1; -webkit-text-stroke: 1px #170408; }
+.ews-overlay.ews-fin:not(.ews-fin-old).ews-charge .ews-fin-name .ews-title { animation: none; }
+@media (max-width: 720px) {
+    .ews-overlay.ews-fin:not(.ews-fin-old).ews-active .ews-letterbox { height: 12vh; }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .ews-fx, .ews-t-anomaly .ews-center, .ews-t-anomaly .ews-title::before, .ews-t-anomaly .ews-title::after,
     .ews-t-unholy .ews-title, .ews-t-unholy .ews-glyph { animation: none; }
