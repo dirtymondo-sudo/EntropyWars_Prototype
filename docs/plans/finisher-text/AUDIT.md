@@ -9,7 +9,7 @@ Also: the finisher name banner now leaves when the set piece starts (was over th
 
 Per batch, per set piece: remove its 3D words; where a caption (listed, now off) carried a moment the set piece does not show, add a visual beat (VFX or a camera move) that shows it. Own side cyan-blue, the other side pink-orange (three-vfx-effects.js _finSideCol). Never hide the caster, the victim or the damage number. Never remove or rename a finisher, never change a rule. Proof: node playtest_finishers.js (RACE=<race> TIMES=..; FLAGS=EW_FIN_TEXT TAG=before for the old look).
 
-# BATCH 1 (46 set pieces in two parts, 21 3D words), part 1
+# BATCH 1 (46 set pieces in two parts, 21 3D words), part 1 — DONE 12-02 (spells-vfx.md "SHOW IT, DON'T SAY IT", BATCH 1)
 
 worldCleave · weighing · naughtyList · hitAndRun · kaijuStomp · segfault · openHouse · haymaker · bootHill · shrinkRay · keelhaul · thousandCuts · joust · theTrip · neuralyzer · mindOverMatter · dangerClose · excommunicated · abracadabra · theTower · feeFiFoFum · changeling · ackAckAck
 
@@ -201,7 +201,7 @@ DOM captions (4):
 - 24344: '🔴 THE HEAT RAY'  [stamp]
 - 24356: 'ACK ACK ACK.'  [stamp]
 
-# BATCH 1, part 2 (23 set pieces, 17 3D words)
+# BATCH 1, part 2 (23 set pieces, 17 3D words) — DONE 12-02
 
 ascensionDenied · theProbe · blurryFootage · sleepParalysis · unmasking · compactor · factoryReset · rapture · beNotAfraid · intoTheSun · contract · kissOfDeath · femmeFatale · lastCall · hornOfLight · checkmate · returnToSender · boneRattle · ordnance · possessedPhoto · pileOn · pyramidScheme · wearingYou
 
