@@ -1,5 +1,5 @@
 THE SIGN CHECK, written by node bake-disaster-city.js (docs/disaster-city/sign-check.js). MOVED = a sign that sat in or behind a surface, drawn out to its face. LEFT = a sign with something in the way that the check could not clear: its district thread moves it. TWIN = a smaller lettering that lay under a larger one on the same face, taken out.
-{"signs":538,"moved":97,"left":9,"twins":5}
+{"signs":541,"moved":97,"left":10,"twins":5}
 LEFT "FIRE STATION" on arch:P04-00-B1 at -216.9, 26.1, -230.1: arch:P04-00-B1 box marble_light in the way at 0.02 m, no clear air within 1.6 m
 LEFT "COURTHOUSE" on arch:P07-01-B1 at -114.6, 24.3, -199.4: arch:P07-01-B1 cyl marble_light stands 0.34 m in front of it (not moved: the sign is not in a wall)
 MOVED "POLICE" on arch:P04-02-B1 at -237.9, 24.3, -153.1: arch:P04-02-B1 box marble_light was in the way at 0.02 m: drawn out 1.11 m
@@ -87,6 +87,7 @@ MOVED "E" on dc:E-lane-e-s2:arch at 230.6, 10.7, -150.3: dc:E-lane-e-s2:arch box
 MOVED "S" on dc:E-lane-e-s2:arch at 230.8, 10, -150.3: dc:E-lane-e-s2:arch box was in the way at 0.02 m: drawn out 0.19 m
 MOVED "S" on dc:E-lane-e-s2:arch at 230.6, 10, -150.3: dc:E-lane-e-s2:arch box was in the way at 0.02 m: drawn out 0.19 m
 MOVED "NEWS" on arch:P04-04-B1 at -63.9, 18.8, -77.2: arch:P04-04-B1 box urban:GlassWindowTall1a was in the way at 0.02 m: drawn out 0.11 m
+LEFT "NEWS & PRINT" on dcu:P03-04-B2 at -117.3, 20, -71.7: dcu:P03-04-B2 box calm_tiles in the way at 0.02 m, no clear air within 1.6 m
 MOVED "LIBRARY" on dcu:P01-06-B1 at -189.9, 16.8, 6.8: dcu:P01-06-B1 box calm_flagstone was in the way at 0.02 m: drawn out 0.23 m
 MOVED "KEYS" on dcu:P00-07-B1 at -243.7, 14.1, 47.7: dcu:P00-07-B1 quad urban:PlasterWallStucco1a was in the way at 0.06 m: drawn out 0.11 m
 MOVED "SCIENCE MUSEUM" on dcu:P02-07-B1 at -147.9, 15, 73.3: dcu:P02-07-B1 box calm_tiles was in the way at 0.02 m: drawn out 0.35 m
