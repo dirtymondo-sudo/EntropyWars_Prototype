@@ -33951,6 +33951,9 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         return new THREE.MeshBasicMaterial(mo);
     }
     /* a camera-facing text card (a Sprite — no camera accessor in this file) */
+    /* the side colour of a finisher's own effects (the Riot pass rule: the viewer's side cyan-blue, the other pink-orange),
+       read from the caster's square */
+    function _finSideCol(cx, cy) { var sd = null; try { sd = _ceoSides({ sx: cx, sy: cy }); } catch (e) {} return (!sd || sd.mine) ? _CB.ownA : _CB.enA; }
     function _finTextSprite(text, o) {
         o = o || {};
         var tex = _finTextTex(text, o);
@@ -37289,17 +37292,29 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var tail = new THREE.Group(), paw = new THREE.Group(), black = { opacity: 1 };   /* the swipe is the whole cat's lunge now */
         cat.visible = false; g.add(cat);
         var body = _finDouble(tx, ty, ts, { slot: ['idle'] }); body.visible = false; g.add(body);
-        var card = _finTextSprite('9', { ink: '#ffffff', font: 'Georgia, serif', fontPx: 220, spriteW: ts * 0.8, spriteH: ts * 0.8, opacity: 0, depthTest: false }); card.position.y = ts * 1.5; g.add(card);
-        var lives = _finTextSprite('LIVES', { ink: '#ffd24a', font: 'Georgia, serif', fontPx: 70, spriteW: ts * 1.0, opacity: 0, depthTest: false }); lives.position.y = ts * 1.0; g.add(lives);
-        var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitAtEl = 0, stepMs = Math.max(1, hitAt - knockAt) / 8.95, n = 9, lastN = -1, lastP = 0, landed = {};
-        function setCard(v) { if (v === lastN) return; lastN = v; card.material.map = _finTextTex(String(v), { ink: v ? '#ffffff' : '#ff4a4a', font: 'Georgia, serif', fontPx: 220 }); card.material.needsUpdate = true; }
+        /* SHOW IT, DON'T SAY IT (mondo 12-02): the "9 LIVES" counter is gone; NINE SOUL FLAMES ring the tile in the side colour
+           and one SNUFFS OUT at every fall (it swells, flares and is gone), the ninth on the moon (the hit) */
+        var sideC = _finSideCol(cx, cy), livesG = new THREE.Group(); livesG.position.y = ts * 1.6; g.add(livesG);
+        var orbs = [];
+        for (var q = 0; q < N; q++) { var oa = q / N * Math.PI * 2, ob = _finSprite(sideC, _sigGlowTex(), ts * 0.34, 160); ob.position.set(Math.cos(oa) * ts * 0.62, Math.sin(q * 1.7) * ts * 0.06, Math.sin(oa) * ts * 0.62); livesG.add(ob); orbs.push({ s: ob, out: -1 }); }
+        var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitAtEl = 0, stepMs = Math.max(1, hitAt - knockAt) / 8.95, n = 9, lastN = -1, lastP = 0, landed = {}, nowEl = 0;
+        function setCard(v) {
+            if (v === lastN) return; lastN = v;
+            for (var k2 = Math.max(0, v); k2 < N; k2++) if (orbs[k2].out < 0) {
+                orbs[k2].out = nowEl;
+                var wq = new THREE.Vector3(); orbs[k2].s.getWorldPosition(wq);
+                if (_canSpawn()) for (var e2 = 0; e2 < 6; e2++) { var ea = rn(0, Math.PI * 2); _spawn({ x: c.x + orbs[k2].s.position.x, y: c.y + orbs[k2].s.position.z, z: bz + ts * 1.6, mode: 'billboard', sprite: 'divine-sparkle', ml: rn(300, 520), size0: rn(4, 7), size1: 0, vx: Math.cos(ea) * rn(30, 90), vy: Math.sin(ea) * rn(30, 90), vz: rn(40, 120), opacity0: 1, opacity1: 0, tint: sideC }); }
+            }
+        }
         function perchTop(P) { return new THREE.Vector3(P.x, P.h, P.z); }
         return !!_sigRunOwned(g, ms, function (el) {
-            _fdTick(body, el);
+            nowEl = el; _fdTick(body, el);
             catBody.rotation.z = paw.rotation.z * 0.35; catBody.position.x = -paw.rotation.z * ts * 0.06;
             var sinkk = hit ? _sigClamp01((el - hitAtEl - 1300) / 1200) : 0;
             for (var k = 0; k < N; k++) { var P = perches[k], pk = _sigClamp01((el - P.at) / 420), pe = 1 - Math.pow(1 - pk, 3); P.g.position.y = -ts * 1.5 * (1 - pe) - (P.h + ts * 1.5) * sinkk * sinkk; if (pk > 0 && pk < 0.1 && el - lastP > 60 && _canSpawn()) { lastP = el; _finDust(c.x + P.x, c.y + P.z, bz, 3, { r: 10, op: 0.5 }); } }
-            var ck = _sigClamp01((el - knockAt + 400) / 300); card.material.opacity = ck * (1 - sinkk); lives.material.opacity = ck * (1 - sinkk);
+            var ck = _sigClamp01((el - knockAt + 400) / 300); livesG.rotation.y = el * 0.0011;
+            for (var oq = 0; oq < N; oq++) { var O = orbs[oq], ok2 = O.out < 0 ? 0 : _sigClamp01((el - O.out) / 320), fl = 0.85 + 0.15 * Math.sin(el * 0.02 + oq * 2.1);
+                O.s.material.opacity = ck * (1 - sinkk) * (1 - ok2) * fl; O.s.scale.setScalar(ts * 0.34 * (1 + ok2 * 1.4)); O.s.visible = ok2 < 1; }
             if (el >= knockAt - 400 && !cat.visible) { cat.visible = true; body.visible = true; _fdHide(body, true); }
             if (el >= knockAt - 400 && el < knockAt) { var T0 = perchTop(perches[0]); cat.position.set(T0.x - Math.cos(perches[0].i * 0.78 + a0) * ts * 0.25, T0.y, T0.z - Math.sin(perches[0].i * 0.78 + a0) * ts * 0.25); cat.rotation.y = -Math.atan2(perches[0].z, perches[0].x); setCard(9); }
             if (el >= knockAt && !hit) {

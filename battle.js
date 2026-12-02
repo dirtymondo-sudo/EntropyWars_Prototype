@@ -23150,7 +23150,11 @@
             const grade = (kind, ms) => { try { if (typeof cineGrade === 'function') cineGrade(kind, ms); } catch (err) {} };
             /* a finisher row that borrows another's staging (the 2026-09-30 batch: `sig` = the built director, `lines` = its own
                captions) swaps each caption through _finLine — same timings, same VFX, so both screens stay in step */
-            const insert = (html, kind, ms) => { try { if (typeof cineInsert === 'function') cineInsert(_finLine(def, html), kind, ms); } catch (err) {} };
+            /* SHOW IT, DON'T SAY IT (mondo 12-02: "a lot of them have a lot of unnecessary text on the screen ... would rather we
+               show it, not say it"): a finisher's screen captions are off; the set piece shows the moment. The ONE kept: the
+               Sedan's NO WITNESSES ("the only one i have seen that i have actually liked"). The banner + the cut-in name stay
+               (the Entropy Strike's own chrome). window.EW_FIN_TEXT = true brings every old caption back. */
+            const insert = (html, kind, ms) => { if (!_finKeepText(def, html)) return; try { if (typeof cineInsert === 'function') cineInsert(_finLine(def, html), kind, ms); } catch (err) {} };
             const flash = (color, ms, peak) => { if (VFX && VFX.sigScreenFlash) VFX.sigScreenFlash(color, ms, peak); };
             const ring = (x, y, color, o) => { if (VFX && VFX.sigShockRing3D) VFX.sigShockRing3D(x, y, Object.assign({ r0: ts * 0.2, r1: ts * 1.5, ms: 440, color }, o || {})); };
             const kick = (px, ms) => { try { if (typeof ThreePost !== 'undefined' && ThreePost.spellGradeKick) ThreePost.spellGradeKick(px, ms); } catch (err) {} };
@@ -23189,7 +23193,9 @@
                FINISHER kicker, the execution's name + tagline */
             if (def.overlay === 'beforeAfter') _finBeforeAfter(unit, target, totalMs);   // 💉 the Plastic Surgeon's BEFORE | AFTER frame
             if (def.overlay === 'sevenFolds' && target) _ogAct(target, 'ogSevenFolds', 'sevenfolds', target.x, target.y, { sx: unit.x, sy: unit.y, durMs: Math.round(Math.max(1200, hitAt || totalMs * 0.6)) });   // 🕊 Seven Folds: the victim is folded in half seven times (three-renderer.js oriAct)
-            _ewsShowBanner(unit.player, totalMs, getEntropyStrikeType(def.type), {
+            /* SHOW IT, DON'T SAY IT (12-02): the name banner opens the finisher (the cut-in) and leaves as the set piece starts,
+               so the name no longer hangs over the whole execution (EW_FIN_TEXT = the old banner, held to the end) */
+            _ewsShowBanner(unit.player, window.EW_FIN_TEXT ? totalMs : Math.min(totalMs, CHARGE_MS + actionMs(500)), getEntropyStrikeType(def.type), {
                 kicker: '☠ FINISHER — ' + unitDisplayName(unit).toUpperCase(),
                 glyph: def.glyph, name: def.name, tagline: def.tagline, cls: 'ews-fin'
             });
@@ -23275,6 +23281,10 @@
         const _FIN_RAYS_OWN = { excommunicated: true, hornOfLight: true };   // hornOfLight: the clouds' light and the burst follow the body up   // its script drives its own (the rose window, the column)
         /* THE CAPTION SWAP: `def.lines` = [[from, to], …]; every `from` found in a caption is replaced (a prefix such as
            '🎅 NAUGHTY: ' keeps the victim's name after it). A row with no `lines` shows the director's own words. */
+        function _finKeepText(def, html) {
+            if (window.EW_FIN_TEXT) return true;
+            return !!(def && def.id === 'fin_honda_civic' && typeof html === 'string' && html.indexOf('NO WITNESSES') >= 0);
+        }
         function _finLine(def, html) {
             if (!def || !Array.isArray(def.lines) || typeof html !== 'string') return html;
             let out = html;

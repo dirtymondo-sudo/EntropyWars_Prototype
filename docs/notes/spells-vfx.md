@@ -6001,3 +6001,17 @@ The audit (57 spells with `element: 'water'`): two shared things made every one 
 - Off (the old looks AND the old pace): `window.EW_NO_COMBO_PIECES = true`. Read-out `window.__cbStat()` (launch, hit, props drawn / missing).
 - Probe: `SLOW=0.2 COMBOS=all TIMES=l900,h120 TAG=x node playtest_combos.js` (a real VS CPU match; `lN` = N ms after the launch, `hN`
   after the hit, on the page's own clock; `SLOW` is needed in the cloud: at 1-2 fps the timers run ahead of the frames).
+
+## SHOW IT, DON'T SAY IT — THE FINISHER TEXT PASS (2026-12-02)
+mondo: "a lot of them have a lot of unnecessary text on the screen, like catgirl's nine lives listing every way she died ... would
+rather we show it, not say it ... the only one i have actually liked is 'No Witnesses' for the sedan's finisher, keep that."
+- battle.js `_finKeepText(def, html)`: every finisher's screen caption (`c.insert` in `_FIN_DIRECTORS`, 599 of them) is OFF; the one
+  kept is the Sedan's (`fin_honda_civic`) NO WITNESSES. `window.EW_FIN_TEXT = true` = every old caption + the old banner.
+- The finisher name banner (`_ewsShowBanner`) now leaves as the set piece starts (CHARGE_MS + 500), not at the end. The cut-in
+  name slam stays. Entropy Strikes are untouched (they are the standard).
+- The floating 3D words (`_finTextSprite` / `_finTextTex` in the `_sig*3D` set pieces) go batch by batch, each replaced by VFX that
+  shows the moment; the list + batches = `docs/plans/finisher-text/AUDIT.md`. Side colour for a finisher's own effects:
+  three-vfx-effects.js `_finSideCol(cx, cy)` (viewer's side cyan-blue, the other pink-orange).
+- Nine Lives: the "9 LIVES" counter is now nine soul flames round the tile, one snuffing out per fall.
+- A NEW finisher: no captions, no floating words; show it. Florida Man's news chrome on his SPELLS is a different system (stays).
+- Probe: `RACE=catgirl TIMES=3500,6000 [FLAGS=EW_FIN_TEXT] TAG=x node playtest_finishers.js` -> shots/finishers/.
