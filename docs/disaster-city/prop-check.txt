@@ -3099,10 +3099,10 @@ rope_stanchion  -164.38  73.62  building
 trophy_case  -166.25  75.55  building
 exit_sign  -147.892  73.92  building
 potted_plant  -153.45  74.1  building
-psx_shelf_mp_5  -165.637  45.625  building
+psx_display_cabinet_mp_1  -165.637  45.625  building
 brochure_rack  -164.337  44.725  building
-psx_shelf_mp_6  -161.112  49.675  building
-globe_lamp  -160.512  48.275  building
+psx_display_cabinet_mp_1  -161.112  49.675  building
+potted_plant  -160.212  48.175  building
 meshy_rowboat  -234.85  -12.25  arch
 leafy_bush  -246.925  -8.4  arch
 car_cop  89.25  57.75  lamp  left out
