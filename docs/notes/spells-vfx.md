@@ -6007,12 +6007,19 @@ mondo: "a lot of them have a lot of unnecessary text on the screen, like catgirl
 rather we show it, not say it ... the only one i have actually liked is 'No Witnesses' for the sedan's finisher, keep that."
 - battle.js `_finKeepText(def, html)`: every finisher's screen caption (`c.insert` in `_FIN_DIRECTORS`, 599 of them) is OFF; the one
   kept is the Sedan's (`fin_honda_civic`) NO WITNESSES. `window.EW_FIN_TEXT = true` = every old caption + the old banner.
-- The finisher name banner (`_ewsShowBanner`) now leaves as the set piece starts (CHARGE_MS + 500), not at the end. The cut-in
-  name slam stays. Entropy Strikes are untouched (they are the standard).
+- THE SLANTED BARS (mondo 12-02, his design): a finisher has no centre banner; its letterbox bars are tilted 1.8 deg (deepest at
+  the bottom left) and the kicker + name sit in the bottom bar's left, never over the board (styles-cinematic.css "THE SLANTED
+  BARS", battle.js `_ewsShowBanner` `.ews-fin-name`). The cut-in name slam stays. Entropy Strikes are untouched.
+- NO CODE-MADE 3D MODELS in the pass (mondo 12-02: "not trying to replace text slop with 3d slop"): replace words with particles,
+  light, the camera, or R2 pack props textured from the packs. A floating word is cut with three-vfx-effects.js `_finMute()`.
+- Kept as symbols, not words: music notes (♪), sleep zzz, the machine elves' glyphs.
 - The floating 3D words (`_finTextSprite` / `_finTextTex` in the `_sig*3D` set pieces) go batch by batch, each replaced by VFX that
   shows the moment; the list + batches = `docs/plans/finisher-text/AUDIT.md`. Side colour for a finisher's own effects:
   three-vfx-effects.js `_finSideCol(cx, cy)` (viewer's side cyan-blue, the other pink-orange).
-- Nine Lives: the "9 LIVES" counter is now nine soul flames round the tile, one snuffing out per fall.
+- Nine Lives: the "9 LIVES" counter is now nine soul flames round the tile, one snuffing out per fall. Three Wishes: each wish
+  is a wisp of light from the victim to the djinn's snap; the third holds the victim in a still ring of motes (no ⏸).
+- BATCH 2 done 12-02: the floating words of Three Wishes, The Bridge, Corrupted Save (the bar alone, magenta at 99 %), The Dose,
+  Nobody, Orbital Drop, The Fall, Baphomet's Rite, Half Measures, The Wave, The Watchers' Verdict are cut.
 - A NEW finisher: no captions, no floating words; show it. Florida Man's news chrome on his SPELLS is a different system (stays).
 - Probe: `RACE=catgirl TIMES=3500,6000 [FLAGS=EW_FIN_TEXT] TAG=x node playtest_finishers.js` -> shots/finishers/.
 - BATCH 3 (theDrain → avalanche): the 3D words are gone from 15 set pieces. What shows it now: The Drain = the last drop falls

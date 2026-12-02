@@ -425,7 +425,7 @@ DOM captions (5):
 - 25329: '…AND YOUR NAME.'  [glitch]
 - 25341: 'THERE IS ONE MORE OF THEM.'  [stamp]
 
-# BATCH 2 (this thread, with Nine Lives; 22 set pieces, 30 3D words)
+# BATCH 2 (DONE 12-02, PR after #2873; 22 set pieces, 30 3D words)
 
 fullMoon · petrified · threeWishes · nineLives · thePraying · theColony · specimen · theBridge · theLastVerse · aMurder · corruptedSave · theDose · nobody · orbitalDrop · darkDominion · lullaby · devoured · theFall · baphometsRite · halfMeasures · theWave · watchersVerdict
 
