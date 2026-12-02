@@ -16456,6 +16456,13 @@ doorway at the painted door). U.js lays the room in that final frame (`REAL`), a
 open-doors.js carries those three onto the new texbuilding and sets no kit. A room's `doors` list ([wall, along, width]) = every doorway the
 pass opens on the row (the lecture hall's three front doors, the observatory's side door), so the paint, dado and bands leave each one open
 (`coatHoled` / `bandHoled`). The rest of the plan (bike repair, print shop, gatehouse, gift pavilion, the dorm's common room) = PR 3.
+PR 3 (12-02, mondo "continue with both"): the BIKE SHOP (P01-04-B3: work benches under a tool board, two repair stands, a row of bikes for sale,
+the till), the PRINT SHOP (P03-04-B2, a roof-route row: two presses, paper reams, news racks, the NEWS & PRINT kiosk), the GUARD POST (P03-06-B2:
+CCTV desk, monitor stack, key rack, lockers) and the museum's GIFT PAVILION (P02-07-B2: gift counter, souvenir shelves, ticket desk). The shut
+walk-ins (workshop, gatehouse, pavilion) are `REAL` too: the door pass opens them after U.js, so their room is laid in that frame the same way
+(`storeys` = the row's own). Three Meshy pieces made for them: `nh_bicycle`, `nh_bike_stand`, `nh_printing_press` (`Assets/world/props/meshy/newhaven/`,
+originals + concepts in project files `new-haven-interiors/meshy/`, optimized copies made). The dorm keeps the room it had (beds + desks); no
+common room / laundry was added. A REAL row's base slab is drawn sides only (`top: !hungTiers`), the pavilion's and the print shop's too.
 THE ROOF FLIGHTS INSIDE (12-01, found in this pass, city-wide): THE LEVELS' roof-bridge flight (`dc:roofstair:<RF>`, a stair `ramp`) stands on the
 LOWER roof; when that roof was a walked plateau THE OPEN DOORS hollowed, the flight stood inside the building too (a ramp is ground: the floor
 under it read 7 m up, so the seminar room's desks stood on the roof and a walker there went up through the ceiling). bake-disaster-city.js
