@@ -7638,3 +7638,27 @@ Models: models-assets.md "HYPERBOLEA'S BEASTS' BONES".
   picked concepts, `Assets/characters/races/barbarian/{male,female}/Meshy_AI_barbarian_{m,f}_Running.glb`, `amazon/female/Meshy_AI_amazon_Running.glb`
   (+ KTX2 copies), in sprites.js RACE_MODELS_3D with the same held weapons. The creator look stays the default; the party builder's
   USE ORIGINAL MODEL now works for a race in EW_CREATOR_LOOK_RACES (it was a no-op there) and puts the Meshy model on that slot.
+
+## THE TANGRAM (2026-12-02, thread "Plan the Tangram unit")
+mondo: "Would like to make a tangram unit, similar to origami girl ... seven flat polygons, called tans, which are put together to form
+shapes. Want his home to be inside the DUMB class room". His sizes, exact (the square is 1 x 1). Plan approved 12-02 (artifact
+"Tangram Unit Plan"): no backstory ("some characters dont need a backstory, they are just cool and self explanatory"), painted wood,
+one colour a piece, kit as planned, male only. Race 'tangram', class specialist, fire weak, home Classroom 7 (D.U.M.B. district R).
+- THE LOOSE TANS (battle.js "THE TANGRAM"): `tgLoose` rows leave tans on squares (unit._tgLoose [{k, x, y, t}], plain values on the
+  unit, so the guest has them from the sync). When his NEXT turn ends (_tgTurnEnd, on the blitz turn-end next to astralSpendActivation)
+  every tan thrown on an earlier turn flies straight home; each enemy on its line (its own square + _ewLineTiles to him) takes 30
+  physical, allies skipped. `tgUses` = the tans a move needs: out ones come home first (their hit lands right then). Incomplete
+  (tgIncomplete: -1 DEF stage, +1 MOV) while any is out.
+- THE SHAPES = statuses held to his next turn's end (unit._tgShapeAt = his turn count): tgSquare (Square One: +2 DEF stage,
+  cleanse 3, the hit aimed at the ally right BEHIND him (his facing) lands on him: _tgGuardOf in applyDamageToUnit, before Chivalry),
+  tgFish (Arrowfish: no push / pull, unitResistsDisplace), tgPinwheel (an enemy that ends a move next to him takes 30:
+  _tgPinwheelStep after _magicianVanish), tgScattered + Invisible (Dissection: his body is gone, single-target moves cannot pick him).
+- Kit (first pass): Tan Toss T1 (multiHit 45+45, range 4, SA + SB to the 2 squares past the target), Rocket T2 (chargeToTarget 95,
+  range 5, the fins SB / Q / P onto squares round the target), Arrowfish T2 (dash 80 a body, range 4), Square One T3, Pinwheel T3
+  (aoe self r1, 85, push 1), Dissection T4 (aoe r1 within 4, 110, all seven on the 3 x 3). Finisher SEVEN BOARDS OF SKILL
+  (overlay 'sevenBoards', sig thousandCuts): VFX3D.fire('tgact', fx 'sevenboards') -> ThreeRenderer.tgAct cuts the VICTIM's own
+  body (seven THE REAL BODIES doubles, each clipped to one tan's prism, square to the viewer's camera), bright cuts along the lines,
+  the pieces fall flat and slide into the solved square, sink after ~4 s.
+- Looks: 'tgact' fx 'home' (a streak in his side colour along a tan's line home), 'blade' (the pinwheel's cut). His rows play no
+  stock burst (ogQuiet_fx): the tans are the effect. Kill switch window.EW_NO_TANGRAM_VFX.
+- Probe: playtest_tangram.js (marks c / h / e: e600 = 600 ms after his turn ends, the tans fly home). Numbers wait the balance lab.

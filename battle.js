@@ -10269,6 +10269,7 @@
         }
         function unitResistsDisplace(unit, kind) {                     // immuneDisplace: 'push' | 'pull' | 'terrain' → the passive, or null
             if (unit && (kind === 'push' || kind === 'pull') && unit.status && unit.status.serpentForm > 0) return { icon: '🐍', name: 'Feathered Serpent' };   // 🐍 Quetzalcoatl's serpent holds him
+            if (unit && (kind === 'push' || kind === 'pull') && unit.status && unit.status.tgFish > 0) return { icon: '🐟', name: 'Arrowfish' };   // 🧩 the Tangram's fish holds its line
             if (!unit || typeof getUnitPassives !== 'function') return null;
             return getUnitPassives(unit).find(p => p && Array.isArray(p.immuneDisplace) && p.immuneDisplace.includes(kind)) || null;
         }
@@ -14595,6 +14596,152 @@
         function _ogTurnStart(unit) {
             if (!unit || unit.dead || unit._dying) return;
             if (_ogUnfold(unit) && typeof markDirty === 'function') markDirty('board');
+        }
+        /* ═══ 🧩 THE TANGRAM (2026-12-02, mondo: "a tangram unit, similar to origami girl ... seven flat polygons ... put together to
+           form shapes"; the plan he approved 12-02: "Tangram unit plan") ═══ The seven tans are his body and his ammunition.
+           THE LOOSE TANS: a row with `tgLoose` leaves tans lying on squares of the board (unit._tgLoose = [{ k, x, y, t }], plain
+           values that ride the state sync; k = the tan, t = his turn count when it was thrown). When his NEXT turn ends every tan
+           thrown on an earlier turn flies straight home (_tgTurnEnd), and each enemy on its line takes `_TG_HOME` physical damage
+           (allies are skipped). A move that needs a tan that is out (`tgUses`) calls it home first, so its hit lands right then
+           (_tgRecall). While any tan is out he is Incomplete (STATUS_DEFS tgIncomplete: -1 DEF stage, +1 MOV). THE SHAPES: Square One,
+           Arrowfish and Pinwheel hold their shape as a status (tgSquare / tgFish / tgPinwheel) until his next turn ends; the square
+           takes the hits aimed at the ally right behind him (_tgGuardOf, in applyDamageToUnit), the fish cannot be pushed or pulled
+           (unitResistsDisplace), the pinwheel cuts any enemy that ends a move next to him (_tgPinwheelStep). Dissection bursts him
+           over a 3 x 3: all seven tans out, his body Invisible (a single-target move cannot pick him; an area hit finds him).
+           Every look is three-renderer.js THE TANGRAM reading these statuses + unit._tgLoose, and VFX3D.fire('tgact') (relayed).
+           Notes: docs/notes/champions-combat.md "THE TANGRAM". */
+        const _TG_ALL = ['LA', 'LB', 'M', 'SA', 'SB', 'Q', 'P'];
+        const _TG_SHAPES = { square: 'tgSquare', fish: 'tgFish', pin: 'tgPinwheel' };
+        const _TG_SHAPE_IDS = ['tgSquare', 'tgFish', 'tgPinwheel', 'tgScattered'];
+        const _TG_HOME = 30, _TG_PIN = 30;
+        function _tgIs(u) { return !!u && u.race === 'tangram'; }
+        function _tgAct(u, spellId, fx, tx, ty, o) {
+            if (!u || _skipVisuals() || state.phase !== 'battle') return;
+            try {
+                if (typeof window !== 'undefined' && window.VFX3D && typeof window.VFX3D.fire === 'function') {
+                    window.VFX3D.fire('tgact', spellId, Object.assign({ uid: u.id, fx: fx, tx: tx != null ? tx : u.x, ty: ty != null ? ty : u.y, sx: u.x, sy: u.y, owner: u.player }, o || {}));
+                }
+            } catch (e) {}
+        }
+        function _tgOut(unit) { return (unit && Array.isArray(unit._tgLoose)) ? unit._tgLoose : []; }
+        /* Incomplete while any tan is out */
+        function _tgSync(unit) {
+            if (!_tgIs(unit) || unit.dead) return;
+            const out = _tgOut(unit).length > 0, has = unitHasStatus(unit, 'tgIncomplete');
+            if (out && !has) applyStatusPayload(unit, { id: 'tgIncomplete', duration: 99 }, '', unit);
+            else if (!out && has) clearStatus(unit, 'tgIncomplete');
+            if (typeof markDirty === 'function') markDirty('board');
+        }
+        function _tgFloor(x, y) { return isInside(x, y) && (typeof isTerrainPassable !== 'function' || isTerrainPassable(x, y)); }
+        /* tans home: `keys` = the tans (null = all), `older` = only the ones thrown on an earlier turn */
+        function _tgRecall(unit, keys, older) {
+            if (!_tgIs(unit) || unit.dead || unit._dying) return 0;
+            const L = _tgOut(unit), keep = [], turn = unit._tgTurn | 0;
+            let n = 0;
+            for (const t of L) {
+                if ((keys && !keys.includes(t.k)) || (older && (t.t | 0) >= turn)) { keep.push(t); continue; }
+                n++;
+                /* its line home: its own square, every square between, never his */
+                const line = [{ x: t.x, y: t.y }].concat(_ewLineTiles(t.x, t.y, unit.x, unit.y)), hit = new Set();
+                _tgAct(unit, 'tgTanToss', 'home', unit.x, unit.y, { sx: t.x, sy: t.y });
+                for (const p of line) {
+                    if (p.x === unit.x && p.y === unit.y) continue;
+                    let e = null;
+                    try { e = unitAt(p.x, p.y); } catch (err) { e = null; }
+                    if (!e || e.dead || e._dying || hit.has(e.id) || !isEnemyUnit(unit, e)) continue;
+                    hit.add(e.id);
+                    applyDamageToUnit(e, _TG_HOME, `🧩 a tan flies home: `, { sourceUnit: unit, damageType: 'physical', consumeMarked: false, spellType: 'anomaly' });
+                    if (unit.dead) break;
+                }
+            }
+            unit._tgLoose = keep;
+            if (n) { addLog(`🧩 ${_ctName(unit)} calls ${n === 1 ? 'a tan' : n + ' tans'} home.`); _tgSync(unit); }
+            return n;
+        }
+        /* throw tans onto squares */
+        function _tgDrop(unit, keys, spots) {
+            const L = _tgOut(unit).filter(t => !keys.includes(t.k)), turn = unit._tgTurn | 0;
+            keys.forEach((k, i) => { const p = spots[i] || spots[spots.length - 1]; if (p) L.push({ k, x: p.x, y: p.y, t: turn }); });
+            unit._tgLoose = L;
+            _tgSync(unit);
+        }
+        function _tgSpots(unit, spell, x, y) {
+            const sgn = v => (v > 0 ? 1 : v < 0 ? -1 : 0), out = [];
+            const add = (px, py) => { if (_tgFloor(px, py)) out.push({ x: px, y: py }); };
+            if (spell.tgLoose === 'past') {            // Tan Toss: the squares past the target, on from the throw
+                const dx = sgn(x - unit.x), dy = sgn(y - unit.y);
+                add(x + dx, y + dy); add(x + 2 * dx, y + 2 * dy);
+                if (!out.length) add(x, y);
+                while (out.length < 2 && out.length) out.push(out[0]);
+            } else if (spell.tgLoose === 'around') {   // Rocket: the fins break off onto squares round the target
+                for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
+                    if (out.length >= 3) break;
+                    if (x + dx === unit.x && y + dy === unit.y) continue;
+                    add(x + dx, y + dy);
+                }
+                if (!out.length) add(x, y);
+            } else if (spell.tgLoose === 'grid') {     // Dissection: one tan a square of the 3 x 3
+                for (const [dx, dy] of [[0, 0], [0, -1], [1, 0], [0, 1], [-1, 0], [1, -1], [-1, 1], [1, 1], [-1, -1]]) { if (out.length >= 7) break; add(x + dx, y + dy); }
+                if (!out.length) add(x, y);
+            }
+            return out;
+        }
+        /* finishAction: the tans it needs come home, the shape it holds, the tans it leaves out */
+        function _tgAfterCast(unit, spell, x, y) {
+            if (!_tgIs(unit) || !spell || !/^tg[A-Z]/.test(spell.id || '') || state.phase !== 'battle' || unit.dead || unit._dying) return;
+            if (spell.tgUses) _tgRecall(unit, spell.tgUses === 'all' ? null : spell.tgUses, false);
+            if (unit.dead || unit._dying) return;
+            /* a new move ends the shape he was in */
+            for (const id of _TG_SHAPE_IDS) if (unitHasStatus(unit, id) && id !== _TG_SHAPES[spell.tgShape]) clearStatus(unit, id);
+            if (spell.tgShape && _TG_SHAPES[spell.tgShape]) {
+                const id = _TG_SHAPES[spell.tgShape];
+                if (!unitHasStatus(unit, id)) applyStatusPayload(unit, { id, duration: 2 }, `${spell.name}: `, unit);
+                unit._tgShapeAt = unit._tgTurn | 0;
+            }
+            if (spell.tgLoose) {
+                const keys = spell.tgLoose === 'past' ? ['SA', 'SB'] : spell.tgLoose === 'around' ? ['SB', 'Q', 'P'] : _TG_ALL.slice();
+                const spots = _tgSpots(unit, spell, x, y);
+                if (spots.length) _tgDrop(unit, keys, spots);
+            }
+            if (spell.tgScatter) {   // Dissection: his body is the dashed outline he left behind
+                applyStatusPayload(unit, { id: 'tgScattered', duration: 2 }, `${spell.name}: `, unit);
+                applyStatusPayload(unit, { id: 'invisible', duration: 2 }, '', unit);
+                unit._tgShapeAt = unit._tgTurn | 0;
+            }
+            if (typeof markDirty === 'function') markDirty('board');
+        }
+        /* his turn is over: what was thrown before it flies home; a shape held from before it opens */
+        function _tgTurnEnd(unit) {
+            if (!_tgIs(unit) || unit.dead || unit._dying) return;
+            const turn = unit._tgTurn | 0;
+            _tgRecall(unit, null, true);
+            if (!unit.dead && unit._tgShapeAt != null && (unit._tgShapeAt | 0) < turn) {
+                for (const id of _TG_SHAPE_IDS) if (unitHasStatus(unit, id)) clearStatus(unit, id);
+                unit._tgShapeAt = null;
+            }
+            unit._tgTurn = turn + 1;
+            _tgSync(unit);
+        }
+        /* Pinwheel: an enemy that ends a move next to him walks into the blades */
+        function _tgPinwheelStep(mover) {
+            if (!mover || mover.dead || mover._dying || state.phase !== 'battle') return;
+            for (const t of (state.units || [])) {
+                if (!_tgIs(t) || t.dead || t._dying || !unitHasStatus(t, 'tgPinwheel') || !isEnemyUnit(t, mover)) continue;
+                if (Math.max(Math.abs(t.x - mover.x), Math.abs(t.y - mover.y)) !== 1) continue;
+                _tgAct(t, 'tgPinwheel', 'blade', mover.x, mover.y);
+                applyDamageToUnit(mover, _TG_PIN, `🧩 the pinwheel's blades: `, { sourceUnit: t, damageType: 'physical', consumeMarked: false, spellType: 'anomaly' });
+                if (mover.dead) return;
+            }
+        }
+        /* Square One: the hit aimed at the ally right behind him lands on him */
+        function _tgGuardOf(target, attacker) {
+            if (!target || !attacker || !isEnemyUnit(attacker, target)) return null;
+            for (const t of (state.units || [])) {
+                if (!_tgIs(t) || t.dead || t._dying || t.id === target.id || !unitHasStatus(t, 'tgSquare') || isEnemyUnit(t, target)) continue;
+                const f = t.facing || { dx: 0, dy: 1 };
+                if (target.x === t.x - Math.round(f.dx) && target.y === t.y - Math.round(f.dy)) return t;
+            }
+            return null;
         }
         /* ═══ 🎭 THE ACTOR (2026-11-27 THE ACTOR, mondo: "an actor/actress ... audition look, red carpet look, romeo and juliet, and action stars,
            they should have a unique playstyle that uses transformations for different spells"). THE RULE, IN CHARACTER (data.js
@@ -23198,6 +23345,7 @@
             /* the banner: the ⚛ chrome in the finisher's TYPE theme, the
                FINISHER kicker, the execution's name + tagline */
             if (def.overlay === 'beforeAfter') _finBeforeAfter(unit, target, totalMs);   // 💉 the Plastic Surgeon's BEFORE | AFTER frame
+            if (def.overlay === 'sevenBoards' && target) _tgAct(target, 'tgSevenBoards', 'sevenboards', target.x, target.y, { sx: unit.x, sy: unit.y, durMs: Math.round(Math.max(1200, hitAt || totalMs * 0.6)) });   // 🧩 Seven Boards of Skill: the victim cut into the seven tans (three-renderer.js tgAct)
             if (def.overlay === 'sevenFolds' && target) _ogAct(target, 'ogSevenFolds', 'sevenfolds', target.x, target.y, { sx: unit.x, sy: unit.y, durMs: Math.round(Math.max(1200, hitAt || totalMs * 0.6)) });   // 🕊 Seven Folds: the victim is folded in half seven times (three-renderer.js oriAct)
             /* THE SLANTED BARS (mondo 12-02): cls ews-fin = tilted letterbox bars over the whole execution and the name in the
                bottom bar's left, never over the board (styles-cinematic.css); EW_FIN_TEXT = the old centre banner */
@@ -46541,6 +46689,15 @@
                 if (_pressDamageCollector && !opts.noPress && opts.sourceUnit.id === _pressDamageCollector.casterId) _pressDamageCollector.hits.push({ evaded: true });
                 return false;
             }
+            /* 🧩 THE TANGRAM's Square One: the hit aimed at the ally right behind the solved square lands on the square */
+            if (damage > 0 && opts.sourceUnit && !opts._chivalryRedirected) {
+                const _tgG = _tgGuardOf(target, opts.sourceUnit);
+                if (_tgG) {
+                    addLog(`🧩 ${_ctName(_tgG)} stands in the way as the solved square and takes the hit meant for ${_ctName(target)}.`);
+                    if (!_skipVisuals()) showFloatingTextForUnit(target, 'GUARDED!', 'protect-block', { durationMs: 1000 });
+                    return applyDamageToUnit(_tgG, damage, sourceText, Object.assign({}, opts, { _chivalryRedirected: true }));
+                }
+            }
             // ── Chivalry: a pledged knight dashes in and intercepts the next attack on their ward ──
             if (target._guardedBy && !opts._chivalryRedirected && damage > 0) {
                 const guardian = state.units.find(u => u.id === target._guardedBy && !u.dead && !u._dying);
@@ -51601,6 +51758,7 @@
             if (unit.race === 'centaur' && dist > 0) unit._cenMovedAt = _cenTurnKey();   // 🐎 THE CENTAUR: on the run this turn
             _serpentFollow(unit, _originX, _originY, opts.trail);   // 🐍 the serpent's body follows the path
             _magicianVanish(unit);   // 🎩 Vanishing Act: an enemy ended beside a Magician with it set
+            _tgPinwheelStep(unit);   // 🧩 THE TANGRAM: an enemy that ends beside the pinwheel walks into its blades
             _deliveryDrop(unit, _originX, _originY);   // 🛵 the Delivery Boy drops his rider off
             _slugTrail(unit, _originX, _originY, opts.trail);   // 🐌 the Samurai Slug's slime trail
             _truckerHitchhike(unit, _originX, _originY, opts.trail);   // 🚚 the Trucker's hitchhikers ride along
@@ -69075,6 +69233,7 @@
                     if (_ctlUnit && _ctlUnit.race === 'abomination') _abRegrow(_ctlUnit);   // 🫀 THE ABOMINATION: a limb grows back when its turn is over
                     if (_ctlUnit && _ctlUnit.race === 'hydra') _hyNextHead(_ctlUnit);   // 🐍 THE HYDRA: the next head takes a turn
                     if (_ctlUnit) astralSpendActivation(_ctlUnit);   // 👁 a projection lasts until the caster's next turn ends
+                    if (_ctlUnit && _ctlUnit.race === 'tangram' && !_ctlUnit.dead) _tgTurnEnd(_ctlUnit);   // 🧩 THE TANGRAM: last turn's tans fly home, a shape held from before opens
                 }
                 clearSpellPick();
 
@@ -88394,6 +88553,7 @@
                 _abAfterCast(unit, spell);   // 🫀 THE ABOMINATION: the mouths close
                 _psAfterCast(unit, spell, x, y, z);   // 💉 THE PLASTIC SURGEON: Work Done, Liposuction's shield
                 _ogAfterCast(unit, spell, x, y, z);   // 🕊 THE ORIGAMI GIRL: THE FOLD (the shape she stays in), the fortune's flap
+                _tgAfterCast(unit, spell, x, y);   // 🧩 THE TANGRAM: the tans it needs come home, the shape it holds, the tans it leaves out
                 _acAfterCast(unit, spell);   // 🎭 THE ACTOR: the role's status goes on (In Character)
                 _jnAfterCast(unit, spell);   // 🚪 THE GOD OF DOORS: the face that cast it leads (Two Faces)
                 _wnAfterCast(unit, spell, x, y);   // ☂📺 THE WEATHERMAN + NEWS ANCHOR: The Forecast, the strike, Fake News, The Rundown

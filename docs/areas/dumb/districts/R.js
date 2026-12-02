@@ -334,11 +334,15 @@ function classroom(ctx) {
        reads as a mirror from the bright side */
     for (const q of [[1.2, 4.5], [3.5, 4.5], [1.2, 7], [3.5, 7], [1.5, 10.5], [4, 10.5], [5.5, 6]]) R.lamp(q[0], q[1], H - 0.02);
     for (const q of [[1.5, 1.2], [4, 1.2]]) R.lamp(q[0], q[1], H - 0.02, 0x8a7050);
-    /* the people: four, a small room (the Professor teaches; the twins; one man behind the glass) */
+    /* the people: five, a small room (the Professor teaches; the twins; one man behind the glass; the class's tangram set) */
     R.who('professor', 2.2, 4.35, 0, ['“Again. Which card?” “The star.” “Good. And which card am I going to hold up next?”', '“Eyes on the board, not on the mirror. There is nothing in the mirror.”']);
     R.who('telepath', 1.4, 5.45, 0, ['“He says it is a normal school.” “Normal schools have windows.”', '“They are writing it down again.” “Writing what?” “Whatever you just thought.”']); ctx.npc[ctx.npc.length - 1].gender = 'male';
     R.who('telepath', 2.4, 5.45, 0, ['“Do not look at the mirror.” “Why?” “It looks back. Four of them, today.”', '“It is not a test. It is never a test.”']); ctx.npc[ctx.npc.length - 1].gender = 'female';
     R.who('men in black', 3.1, 1.6, 0, ['“Subject A guessed nine of ten.” “And B?” “B guessed what A would guess.”', '“You are not on the list.” “Which list?” “Exactly.”']);
+    /* 🧩 THE TANGRAM (2026-12-02, mondo: "Want his home to be inside the DUMB class room (i remember playing with these things when i was
+       in the gate program)"): the class's own tangram set, stood up in the reading corner by the toy bricks. No lines (mondo: "some
+       characters dont need a backstory, they are just cool and self explanatory"). */
+    R.who('tangram', 0.6, 7.4, 90);
     R.done();
     for (let u = 0; u < 5; u++) for (let v = 3; v < 9; v++) ctx.paint('P02-01', 6 + u, v, 7 + u, v + 1, U('TileLinoleum1a'));
     for (let u = 0; u < 6; u++) for (let v = 0; v < 3; v++) ctx.paint('P02-01', 6 + u, v, 7 + u, v + 1, U('RubberNonSlip3a'));

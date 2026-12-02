@@ -211,6 +211,10 @@
   "size": 241612,
   "why": "optimizer kept the original (already compressed in place, or under 5 % gain)"
  },
+ "Assets/characters/races/tangram/male/tangram.glb": {
+  "size": 354744,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
  "Assets/world/animals/crow_and_rabbit/crow.glb": {
   "size": 144472,
   "why": "optimizer kept the original (under 5 % gain)"
