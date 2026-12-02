@@ -23209,6 +23209,14 @@ const ThreeRenderer = (function () {
         if (!root.getObjectByName('ewTgBody') || !root.getObjectByName('ewTgLA')) return null;
         var R = { n: {}, rest: {} };
         var body = root.getObjectByName('ewTgBody');
+        /* THE FLAT SIDE FORWARD (mondo 12-02: "in the party builder he is ... just a thin line"): the seven are cut in the
+           model's YZ plane, edge-on to a front view. One post between the root and the body turns that plane to face +Z,
+           so every stage that shows a unit from the front (party builder, forge, dock) sees the whole figure; the board's
+           camera turn (_tgTick) reads the camera in this post's own frame and needs no change */
+        if (body.parent && body.parent.name !== 'ewTgTurn') {
+            var turn = new THREE.Group(); turn.name = 'ewTgTurn'; turn.rotation.y = -Math.PI / 2;
+            var bp = body.parent; bp.add(turn); turn.add(body);
+        }
         R.n.ewTgBody = { p: body.position.clone(), q: body.quaternion.clone(), s: body.scale.clone() };
         _TG_KEYS.forEach(function (k) {
             var o = root.getObjectByName('ewTg' + k); if (!o) return;
