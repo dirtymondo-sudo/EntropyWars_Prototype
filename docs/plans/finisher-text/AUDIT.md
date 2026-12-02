@@ -977,6 +977,8 @@ DOM captions (7):
 
 # BATCH 4 (22 set pieces, 28 3D words)
 
+**DONE (12-02):** every floating word in this batch replaced by side-colour light / particles / rings; no new code-made shapes. Kept: Recruited's headstone word, Book 'Em's tent number, Farewell's ♪ notes. What each one shows now: docs/notes/spells-vfx.md "SHOW IT, DON'T SAY IT", BATCH 4.
+
 spaceDisco · assimilated · eruption · flashFrozen · throughTheWall · spiritBomb · topOfTheTower · theLabyrinth · recruited · sacredGeometry · hailMary · splitTheArrow · megazord · bonded · valhalla · observed · driveBy · theRuler · bookEm · theBloom · ascensionDay · farewellTour
 
 ## spaceDisco  (battle.js:27420)
