@@ -206,6 +206,15 @@ module.exports = {
         /* THE FACE of a `west_*` piece here is the world's (its front looks: 180 south to the door, 0 north, 90 east, 270 west); the PSX pieces beside them were set by eye. */
         inb(FARM, 'west_stew_pot', -8.8, -6.4, { face: 30, noBlock: true }); put(FARM, 'west_tonic_green', -4.8, -1.8, { y: G1 + 1.01 }); put(FARM, 'west_beer_bottle', -5.7, -1.65, { y: G1 + 1.01 });
         put(FARM, 'west_potted_fern', -4.4, 9.5, { y: 0.16 });
+        /* THE HOME PACK (2026-12-02, mondo: "use it throughout the entire game in any interiors or rooms it would be appropriate"; data.js `home_*`, notes
+           models-assets.md "THE PSX HOME INTERIOR PACK"). Rows ADDED, nothing above moved; faces are the world's like the west pieces'. A wall piece stands on the
+           floor row and rises by `mount` (a `y` would be a height over level 0). The tapes by the TV, a grandfather clock beside it, a floor lamp at the sofa's end,
+           the coat rack by the front door, a clock over the kitchen range, the wall phone by the dresser, a mirror in the bedroom, the bread basket, a watering can out front. */
+        inb(FARM, 'home_vhs_02', 0.75, -8.0, { y: 0.62, face: 200, noBlock: true }); inb(FARM, 'home_vhs_04', 0.85, -7.85, { y: 0.65, face: 170, noBlock: true });
+        inb(FARM, 'home_old_wooden_dark_grandfather_clock', -1.1, -8.35, { face: 180 }); inb(FARM, 'home_floor_lamp_03', 8.5, -2.9, { face: 200, noBlock: true });
+        inb(FARM, 'home_wooden_coat_rack', 2.1, 8.3, { face: 180, noBlock: true }); inb(FARM, 'home_old_wooden_brown_round_wall_clock', -7.8, -8.66, { mount: 2.25, face: 180, noBlock: true });
+        inb(FARM, 'home_rotatory_wall_dial_phone', -10.3, 2.1, { mount: 1.35, face: 90, noBlock: true }); inb(FARM, 'home_wall_mirror_02', 3.62, 4.3, { mount: 1.0, face: 90, noBlock: true });
+        inb(FARM, 'home_wicker_basket_01', -9.7, -5.7, { face: 60, noBlock: true }); put(FARM, 'home_metal_round_watering_can', -3.8, 9.8, { y: 0.16, face: 160 });
         put(FARM, 'chimney_smoke', 6.6, -9.25, { y: 1.75 + 7.7 });
     },
     sheds(ctx) { const { building, SOLID, WD, WD2, COR, SHUT, GLS } = ctx;

@@ -270,7 +270,13 @@ exports.apply = ctx => {
        the fire, soup and plates on two tables, glasses on the bar (its beer and tonics stand in the back bar's rows above). All small or on a wall: no square taken. */
     T.hang('west_deer_head', w / 2 - 0.36, T.sq(7, 1)[1] + 0.5, 2.5, 270); B.put('west_stew_pot', 11.9, zb + 0.75, { face: 200 });
     { const c = T.sq(1, 3); B.put('west_soup_bowl', c[0] + 0.5, c[1] + 0.3, { y: T.up(0.88) }); B.put('west_soup_bowl', c[0] - 0.5, c[1] - 0.3, { y: T.up(0.88) }); const e = T.sq(2, 4); B.put('west_dish_beans', e[0] + 0.55, e[1], { y: T.up(0.88) }); B.put('west_dish', e[0] - 0.55, e[1] + 0.1, { y: T.up(0.88) }); }
-    { const z = T.sq(0, 1)[1]; for (const sx of [-12.6, -7.4, -5.6]) B.put('west_glass', sx, z + 0.15, { y: T.up(1.19) }); } });   // (no lantern with a light of its own: two of them halved the probe's frame rate in this room)
+    { const z = T.sq(0, 1)[1]; for (const sx of [-12.6, -7.4, -5.6]) B.put('west_glass', sx, z + 0.15, { y: T.up(1.19) }); }
+    /* THE HOME PACK (2026-12-02, mondo: "use it throughout the entire game in any interiors or rooms it would be appropriate"; data.js `home_*`, notes
+       models-assets.md "THE PSX HOME INTERIOR PACK"): floor lamps by the fireside chairs, a guitar against the right wall, the old wall phone and the trail map by
+       the bar, a radio on the bar, a coat rack by the boot room. All off the squares' middles or on a wall: no square taken. */
+    B.put('home_floor_lamp_02', 4.9, -5.6, { face: 120 }); B.put('home_floor_lamp_04', 12.9, -0.2, { face: 250 }); B.put('home_guitar_01', 13.4, -2.0, { face: 270 });
+    T.hang('home_rotatory_wall_dial_phone', -3.0, zb + 0.06, 1.35, 180); T.hang('home_board_map_02', -w / 2 + 0.36, T.sq(0, 1)[1] - 0.4, 1.5, 90);
+    { const z = T.sq(0, 1)[1]; B.put('home_radio_01', -6.9, z - 0.1, { y: T.up(1.19), face: 180 }); } B.put('home_wooden_coat_rack', -5.0, 9.4, { face: 0 }); });   // (no lantern with a light of its own: two of them halved the probe's frame rate in this room)
 
   /* THE RENTAL HUT, 4 x 3 squares, the door on square (1, 2). The counter stands on the middles of squares (1..3, 1): staff behind it, the boards on the
      back wall; the left column of squares is the way round to the bench and the lockers. */
