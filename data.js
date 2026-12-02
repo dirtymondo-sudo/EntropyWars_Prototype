@@ -33711,11 +33711,17 @@ if (typeof window !== 'undefined') {
    whose END pays the reward (left out = the quest's last), `holds.until` = the stage whose end lets the holds go.
    `start: 'hq'` = the quest begins by itself the first time the building is entered. `reward.unit` = a race that is
    LOCKED in the story party until the quest is complete, then joins the party (hqPartyUnlocked reads questLockedUnits).
-   PROGRESS: profile.door.quests = { v, q: { <questId>: { status: 'active' | 'completed', stage, done: [stageId…], at,
-   doneAt, reward } } }. Story only: nothing here is read by a PvP match. The reads / writes are pure over the profile
+   THE QUEST STATES (2026-12-02): every quest is unknown → mentioned → accepted → achieved → completed (forward only) + a
+   botched flag; stages may be `optional`, the quest's `order` 'strict' | 'any', the last may be its `turnIn`; rows may carry
+   `mention` / `accept` / `botch` / `unbotch` triggers and `giver` (a DOOR_CAST id). The rules, the triggers and the script
+   calls: "THE QUEST STATES" over questRecord below.
+   PROGRESS: profile.door.quests = { v: 2, q: { <questId>: { state, botched, status (derived), stage, done: [stageId…], at,
+   mentionedAt, achievedAt, doneAt, botchedAt, reward } } }. Story only: nothing here is read by a PvP match. The reads / writes are pure over the profile
    handed in (the caller saves): questEvent(profile, ev) is the ONE writer; a stage advances only from its own stage,
    so a repeated event, a reload or a second click never skips a stage or pays a reward twice.
-   A NEW QUEST = a row here (+ a QUEST_FIGHTS row when it has a fight). No code.
+   A NEW QUEST = a row here (+ a QUEST_FIGHTS row when it has a fight). No code. Or write it in the STORY PLANNER (each step's
+   "Done when", optional / turn-in, the quest's order and triggers), Export for the game, `node bake-quests.js <export>`: it
+   writes STORY_QUESTS_PLANNED below (a row here with the same id wins).
    ═══════════════════════════════════════════════════════════════════════ */
 const STORY_QUESTS = [
     {
@@ -33725,7 +33731,8 @@ const STORY_QUESTS = [
         introThen: ['orientation_ride', 'orientation_arrive'],   // the rest of the opening, in order (map.js _introStart chains them; THE CUTSCENE EDITOR lists them)
         officerUp: true,   // mondo 2026-11-13: the recruit is always on their feet for this quest's scenes and walks (revived after the fight)
         summary: 'Walk to the Training Room and finish the first two tapes.',
-        start: 'hq',
+        accept: { on: 'hq' },   // THE QUEST STATES (12-02): accepted the first time the building is entered (it was `start: 'hq'`); no mention, the job is the job
+        giver: 'locke',   // Agent Locke gives the orientation (DOOR_CAST.locke)
         stages: [
             { id: 'walk',   objective: 'Go to the Training Room (Room 64).', done: { on: 'room', room: 'training' }, mark: { room: 'training' },
               scene: 'orientation_tv', then: { lesson: 'first_steps' } },   // B plays as the officer walks in; its end starts Tape 1
@@ -33735,7 +33742,7 @@ const STORY_QUESTS = [
             { id: 'desk',   objective: 'Escort the Catgirl to the front desk.', done: { on: 'talk', who: 'rhonda' }, mark: { cast: 'rhonda', room: 'central_egress' },
               scene: 'orientation_desk', sceneAt: { x: 1.1, z: 6.5, face: 0 } },   // E plays when the officer speaks to her; the stage ends with it
             { id: 'office', objective: 'Walk to your office.', done: { on: 'room', room: 'office' }, mark: { room: 'office' },
-              scene: 'orientation_office' },   // F plays as the officer walks in; the stage (and the quest) ends with it
+              scene: 'orientation_office', turnIn: true },   // F plays as the officer walks in; the TURN-IN: the desk makes the quest ACHIEVED, the office COMPLETES it
         ],
         reward: { unit: 'catgirl', gender: 'female', at: 'desk' },   // she joins at Rhonda's desk, not at the fight's win
         /* THE FIRST QUEST (mondo 2026-11-12: "I shouldnt have anyone at all in my roster except for me (door agent). The whole
@@ -33768,6 +33775,13 @@ const QUEST_FIGHTS = {
         afterSeats: { player: { x: 3, y: 5 }, guest: { x: 3, y: 4 }, locke: { x: 4, y: 4 } },
     },
 };
+/* THE PLANNED QUESTS (2026-12-02): written by `node bake-quests.js <Story planner export>` from the planner's quests that are
+   marked for the game; everything between the two BAKE lines is the tool's, never edit it by hand. A hand-written row above
+   with the same id wins (it keeps its scenes, fights and holds). */
+// BAKE-QUESTS:BEGIN
+const STORY_QUESTS_PLANNED = [];
+// BAKE-QUESTS:END
+STORY_QUESTS_PLANNED.forEach(r => { if (r && r.id && Array.isArray(r.stages) && r.stages.length && !STORY_QUESTS.some(q => q.id === r.id)) STORY_QUESTS.push(r); });
 /* ══ THE CUTSCENES (2026-11-12, mondo: "cinematic, think like a director in terms of shots, framing, composition, using the
    camera as a character ... should include subtitles, no voice audio yet") ══
    One row = one scene, played by three-camera.js EWScene on the live game (never a film): the cast are ROLES the host binds
@@ -34282,19 +34296,86 @@ function sceneEdExportText(X) {
 }
 function questDef(id) { return STORY_QUESTS.find(q => q.id === id) || null; }
 function questFightDef(id) { return (id && QUEST_FIGHTS[id]) ? Object.assign({ id }, QUEST_FIGHTS[id]) : null; }
+/* ══ THE QUEST STATES (2026-12-02, mondo: "make sure we have these quest systems set up and implemented ... and make it easy to
+   add future quests too", the veteran designer's model he sent) ══
+   Every quest has ONE state that only moves FORWARD: unknown → mentioned → accepted → achieved → completed
+     unknown   nobody has told the player about it (no record, or a record that only carries the botched flag)
+     mentioned the player has heard of it (a line in passing, a talk they did not commit to)
+     accepted  the player took it on; its objectives count from here
+     achieved  every objective that is not optional is done, it is not turned in yet (a quest with no `turnIn` stage
+               skips straight on to completed: "some quests those may be the same thing")
+     completed turned in, the reward paid. FINAL: nothing changes it again (no state, no botch, no unbotch)
+   and a BOTCHED FLAG that can be set on any state but completed (the giver died, the player sided against them). A botched
+   quest keeps its state under the flag (unbotch puts it back where it was) and moves no further while botched. GET STATE
+   answers 'botched' while the flag is up, EXCEPT on an unknown quest: the player never heard of it, so it answers 'unknown'
+   (the row's `botchShown: true` tells them anyway; `{ raw: true }` asks the truth).
+   OBJECTIVES = the row's `stages`. `order: 'strict'` (the default) = a stage opens only when every stage before it that is
+   not optional is done; `order: 'any'` = every stage is open from the start. A stage with `optional: true` never holds the
+   quest back; a stage with `turnIn: true` opens only once the quest is ACHIEVED and its end COMPLETES the quest.
+   THE TRIGGERS a row may carry (each the same shape as a stage's `done`, or a list of them, any one is enough):
+     mention · accept · botch · unbotch        (`start: 'hq'` is the old way to say accept: { on: 'hq' })
+   and a `done` / trigger is ONE of:
+     { on: 'hq' }                              the officer is in the building (any room)
+     { on: 'room', room }                      the walk entered that room
+     { on: 'lesson', lesson, filed? }          that tape was finished (`filed`: a tape already on the record counts)
+     { on: 'fight', fight }                    THAT fight (a QUEST_FIGHTS key) was WON; a loss or a retreat changes nothing
+     { on: 'talk', who }                       the officer spoke to that cast member (a DOOR_CAST id) at their post
+     { on: 'flag', flag }                      a STORY FLAG is up (the editor's TALK form `set`, a cutscene choice's `set`)
+     { on: 'quest', quest, state }             another quest has reached that state ('botched' = its flag is up)
+   THE SCRIPT CALLS: a STORY FLAG named `quest:<id>:<verb>[:<stage>]` runs a call instead of being a plain flag, so every
+   writer of flags is a quest script with no code: an NPC's TALK line, a cutscene choice ("Would you deal with them?" YES =
+   `quest:q_bandits:accepted`). Verbs: mentioned · accepted · achieved:<stage> · completed · botch · unbotch. The same calls,
+   pure over a profile: questSetState / questGetState / questAchieve / questBotch / questUnbotch; on the console:
+   Quests.set / get / achieve / botch / unbotch (map.js).
+   THE MANAGER: every quest's record lives on the profile (profile.door.quests.q[id] = { state, botched, stage, done, … }), so
+   the profile's own save writes every quest's state and botched flag and its load reads them back; `status` on a record is
+   derived for the older readers ('active' = accepted or achieved, not botched). */
+const QUEST_STATES = ['unknown', 'mentioned', 'accepted', 'achieved', 'completed'];
+function _questRank(s) { const i = QUEST_STATES.indexOf(s); return i < 0 ? 0 : i; }
 function questRecord(profile, make) {
     if (!profile) return null;
     if (!profile.door || typeof profile.door !== 'object') { if (!make) return null; profile.door = {}; }
     let r = profile.door.quests;
-    if (!r || typeof r !== 'object') { if (!make) return null; r = profile.door.quests = { v: 1, q: {} }; }
+    if (!r || typeof r !== 'object') { if (!make) return null; r = profile.door.quests = { v: 2, q: {} }; }
     if (!r.q || typeof r.q !== 'object') r.q = {};
     return r;
 }
-function questProgress(profile, id) { const r = questRecord(profile, false); return (r && r.q[id] && typeof r.q[id] === 'object') ? r.q[id] : null; }
-function questStageOf(def, pr) { return (def && pr && pr.status === 'active') ? (def.stages.find(s => s.id === pr.stage) || null) : null; }
-/* does `ev` (or the record, for a `filed` tape) finish this stage? */
+function questProgress(profile, id) {
+    const r = questRecord(profile, false), pr = (r && r.q[id] && typeof r.q[id] === 'object') ? r.q[id] : null;
+    if (pr && !pr.state) pr.state = pr.status === 'completed' ? 'completed' : (pr.status === 'active' ? 'accepted' : 'unknown');   // a record from before the states
+    return pr;
+}
+function _questSteps(def) { return (def && Array.isArray(def.stages)) ? def.stages : []; }
+function _questNeeded(def) { return _questSteps(def).filter(s => !s.optional && !s.turnIn); }
+/* is stage `st` open (can it be done now)? */
+function questStageOpen(def, pr, st) {
+    if (!def || !pr || !st) return false;
+    const done = Array.isArray(pr.done) ? pr.done : [];
+    if (done.indexOf(st.id) >= 0) return false;
+    if (pr.botched || (pr.state !== 'accepted' && pr.state !== 'achieved')) return false;
+    if (st.turnIn) return pr.state === 'achieved';
+    if (def.order === 'any') return true;
+    const steps = _questSteps(def), i = steps.indexOf(st);
+    for (let k = 0; k < i; k++) { const s = steps[k]; if (!s.optional && !s.turnIn && done.indexOf(s.id) < 0) return false; }
+    return true;
+}
+/* the stage the tracker shows: the first open stage that is not optional (the turn-in once achieved), else the first open optional */
+function _questCurrent(def, pr) {
+    const steps = _questSteps(def);
+    return steps.find(s => !s.optional && questStageOpen(def, pr, s)) || steps.find(s => questStageOpen(def, pr, s)) || null;
+}
+function _questSync(def, pr) {
+    const st = pr.state === 'completed' ? null : _questCurrent(def, pr);
+    pr.stage = st ? st.id : null;
+    pr.status = pr.state === 'completed' ? 'completed' : pr.botched ? 'botched' : (pr.state === 'accepted' || pr.state === 'achieved') ? 'active' : pr.state;
+    return pr;
+}
+function questStageOf(def, pr) { return (def && pr && pr.status === 'active' && pr.stage) ? (_questSteps(def).find(s => s.id === pr.stage) || null) : null; }
+function _questTrig(t) { return !t ? [] : (Array.isArray(t) ? t : [t]); }
+/* does `ev` (or the record, for a `filed` tape, a story flag that is up, another quest's state) meet this `done` / trigger? */
 function questStageMet(profile, st, ev) {
-    const d = st && st.done; if (!d) return false;
+    const d = (st && st.done) ? st.done : st; if (!d || !d.on) return false;
+    if (d.on === 'hq') return !!(ev && (ev.type === 'hq' || ev.type === 'room'));
     if (d.on === 'room') return !!(ev && ev.type === 'room' && ev.room === d.room);
     if (d.on === 'lesson') {
         if (ev && ev.type === 'lesson' && ev.lesson === d.lesson) return true;
@@ -34303,48 +34384,172 @@ function questStageMet(profile, st, ev) {
     }
     if (d.on === 'fight') return !!(ev && ev.type === 'fight' && ev.fight === d.fight && ev.outcome === 'win');
     if (d.on === 'talk') return !!(ev && ev.type === 'talk' && ev.who === d.who);
+    if (d.on === 'flag') {
+        if (ev && ev.type === 'flag' && ev.flag === d.flag) return true;
+        try { return !!(typeof hqStoryFlags === 'function' && hqStoryFlags(profile)[d.flag]); } catch (e) { return false; }
+    }
+    if (d.on === 'quest') {
+        if (!d.quest || d.quest === (st && st._self)) return false;
+        const pr = questProgress(profile, d.quest); if (!pr) return d.state === 'unknown';
+        if (d.state === 'botched') return !!pr.botched && pr.state !== 'completed';
+        return _questRank(pr.state) >= _questRank(d.state || 'completed');
+    }
     return false;
 }
-/* THE ONE WRITER. ev = { type: 'hq' } | { type: 'room', room } | { type: 'lesson', lesson } | { type: 'fight', fight,
-   outcome: 'win' | 'loss' | 'escaped' }. Returns { changes: [{ quest, kind: 'started' | 'updated' | 'completed', title,
-   objective, reward }], fight } — `fight` = the QUEST_FIGHTS id the event has just made the current objective. */
+function _questMake(profile, def) {
+    const r = questRecord(profile, true);
+    if (!r.q[def.id] || typeof r.q[def.id] !== 'object') r.q[def.id] = { state: 'unknown', botched: false, stage: null, done: [] };
+    const pr = questProgress(profile, def.id);
+    if (!Array.isArray(pr.done)) pr.done = [];
+    return pr;
+}
+/* the reward, once (pr.reward is stamped before the units are handed over) */
+function _questPay(profile, def, pr, iso) {
+    if (pr.reward || !def.reward) return null;
+    pr.reward = iso;
+    return questGrantReward(profile, def);
+}
+function _questComplete(profile, def, pr, iso, out) {
+    const paid = _questPay(profile, def, pr, iso);
+    pr.state = 'completed'; pr.botched = false; pr.doneAt = iso; _questSync(def, pr);
+    out.changes.push({ quest: def.id, kind: 'completed', title: def.title, objective: '', reward: paid });
+}
+/* a stage is done: the reward if it is `reward.at`, achieved once nothing needed is left, completed by the turn-in */
+function _questStageDone(profile, def, pr, st, iso, out) {
+    if (pr.done.indexOf(st.id) < 0) pr.done.push(st.id);
+    let paid = (def.reward && def.reward.at === st.id) ? _questPay(profile, def, pr, iso) : null;
+    if (st.turnIn) { _questComplete(profile, def, pr, iso, out); return; }
+    if (pr.state === 'accepted' && _questNeeded(def).every(s => pr.done.indexOf(s.id) >= 0)) {
+        pr.state = 'achieved'; pr.achievedAt = iso;
+        if (!_questSteps(def).some(s => s.turnIn)) { if (paid) out.changes.push({ quest: def.id, kind: 'updated', title: def.title, objective: '', reward: paid }); _questComplete(profile, def, pr, iso, out); return; }
+    }
+    _questSync(def, pr);
+    const cur = questStageOf(def, pr);
+    out.changes.push({ quest: def.id, kind: 'updated', title: def.title, objective: cur ? cur.objective : '', reward: paid, state: pr.state });
+    if (cur && cur.done && cur.done.on === 'fight') out.fight = cur.done.fight;
+}
+/* the stages an event (or the record) finishes, as far as they go: the event finishes ONE stage per pass, the ones it opens
+   only by the record (a filed tape, a flag already up), so a repeated event never skips a stage or pays a reward twice */
+function _questRun(profile, def, pr, ev, iso, out) {
+    let e = ev;
+    for (let guard = 0; guard < _questSteps(def).length + 2; guard++) {
+        if (pr.state === 'completed' || pr.botched) return;
+        const st = _questSteps(def).find(s => questStageOpen(def, pr, s) && questStageMet(profile, s, e));
+        if (!st) return;
+        e = null;
+        _questStageDone(profile, def, pr, st, iso, out);
+    }
+}
+function _questOut(changes) { return { ok: true, why: '', changes: changes || [], fight: null }; }
+/* ── THE SCRIPT CALLS (pure over the profile handed in; the caller saves) ── */
+function questSetState(profile, id, state, stage, now) {
+    const def = questDef(id), out = _questOut();
+    if (!def) return Object.assign(out, { ok: false, why: 'no such quest' });
+    if (state === 'achieved') return questAchieve(profile, id, stage, now);
+    if (QUEST_STATES.indexOf(state) < 1) return Object.assign(out, { ok: false, why: 'not a state' });
+    const pr = _questMake(profile, def), iso = new Date(now || Date.now()).toISOString();
+    if (pr.state === 'completed') return Object.assign(out, { ok: false, why: 'completed' });
+    if (_questRank(state) <= _questRank(pr.state)) return Object.assign(out, { ok: false, why: 'quests only move forward' });
+    if (state === 'completed') {
+        if (pr.botched) return Object.assign(out, { ok: false, why: 'botched' });
+        if (!_questNeeded(def).every(s => pr.done.indexOf(s.id) >= 0)) return Object.assign(out, { ok: false, why: 'objectives left' });
+        _questComplete(profile, def, pr, iso, out); return out;
+    }
+    pr.state = state;
+    if (state === 'mentioned') { pr.mentionedAt = iso; _questSync(def, pr); out.changes.push({ quest: def.id, kind: 'mentioned', title: def.title, objective: def.summary || '' }); return out; }
+    pr.at = iso; _questSync(def, pr);   // accepted
+    const cur = questStageOf(def, pr);
+    out.changes.push({ quest: def.id, kind: 'started', title: def.title, objective: cur ? cur.objective : '' });
+    _questRun(profile, def, pr, null, iso, out);   // a stage already met on the record (a filed tape) counts at once
+    if (!out.fight) { const c = questStageOf(def, pr); if (c && c.done && c.done.on === 'fight') out.fight = c.done.fight; }
+    return out;
+}
+function questGetState(profile, id, opts) {
+    const def = questDef(id), pr = def ? questProgress(profile, id) : null;
+    if (!pr) return 'unknown';
+    if (pr.botched && pr.state !== 'completed') return (pr.state === 'unknown' && !def.botchShown && !(opts && opts.raw)) ? 'unknown' : 'botched';
+    return pr.state;
+}
+function questAchieve(profile, id, stage, now) {
+    const def = questDef(id), out = _questOut();
+    if (!def) return Object.assign(out, { ok: false, why: 'no such quest' });
+    const st = _questSteps(def).find(s => s.id === stage);
+    if (!st) return Object.assign(out, { ok: false, why: 'achieved needs a stage of the quest' });
+    const pr = _questMake(profile, def);
+    if (pr.state === 'completed') return Object.assign(out, { ok: false, why: 'completed' });
+    if (pr.botched) return Object.assign(out, { ok: false, why: 'botched' });
+    if (pr.done.indexOf(st.id) >= 0) return Object.assign(out, { ok: false, why: 'already done' });
+    if (pr.state !== 'accepted' && pr.state !== 'achieved') return Object.assign(out, { ok: false, why: 'not accepted' });
+    if (!questStageOpen(def, pr, st)) return Object.assign(out, { ok: false, why: st.turnIn ? 'objectives left' : 'in order: an earlier stage first' });
+    const iso = new Date(now || Date.now()).toISOString();
+    _questStageDone(profile, def, pr, st, iso, out);
+    _questRun(profile, def, pr, null, iso, out);
+    return out;
+}
+function questBotch(profile, id, now) {
+    const def = questDef(id), out = _questOut();
+    if (!def) return Object.assign(out, { ok: false, why: 'no such quest' });
+    const pr = _questMake(profile, def);
+    if (pr.state === 'completed') return Object.assign(out, { ok: false, why: 'completed' });
+    if (pr.botched) return Object.assign(out, { ok: false, why: 'already botched' });
+    pr.botched = true; pr.botchedAt = new Date(now || Date.now()).toISOString(); _questSync(def, pr);
+    out.changes.push({ quest: def.id, kind: 'botched', title: def.title, objective: '', seen: pr.state !== 'unknown' || !!def.botchShown });
+    return out;
+}
+function questUnbotch(profile, id) {
+    const def = questDef(id), out = _questOut();
+    if (!def) return Object.assign(out, { ok: false, why: 'no such quest' });
+    const pr = questProgress(profile, id);
+    if (!pr || !pr.botched) return Object.assign(out, { ok: false, why: 'not botched' });
+    if (pr.state === 'completed') return Object.assign(out, { ok: false, why: 'completed' });
+    pr.botched = false; delete pr.botchedAt; _questSync(def, pr);
+    const cur = questStageOf(def, pr);
+    out.changes.push({ quest: def.id, kind: 'unbotched', title: def.title, objective: cur ? cur.objective : '', seen: pr.state !== 'unknown' });
+    return out;
+}
+/* a flag named quest:<id>:<verb>[:<stage>] = a script call (THE SCRIPT CALLS above); null = a plain flag */
+function questScriptFlag(profile, flag, now) {
+    const m = /^quest:([^:]+):([a-z]+)(?::(.+))?$/.exec(String(flag || '').trim()); if (!m) return null;
+    const id = m[1], verb = m[2], arg = m[3] || null;
+    if (verb === 'botch') return questBotch(profile, id, now);
+    if (verb === 'unbotch') return questUnbotch(profile, id);
+    if (verb === 'achieved' || verb === 'achieve') return questAchieve(profile, id, arg, now);
+    return questSetState(profile, id, verb, arg, now);
+}
+/* THE ONE WRITER OF EVENTS. ev = { type: 'hq' } | { type: 'room', room } | { type: 'lesson', lesson } | { type: 'fight', fight,
+   outcome: 'win' | 'loss' | 'escaped' } | { type: 'talk', who } | { type: 'flag', flag }. Returns { changes: [{ quest, kind:
+   'mentioned' | 'started' | 'updated' | 'completed' | 'botched' | 'unbotched', title, objective, reward }], fight } — `fight`
+   = the QUEST_FIGHTS id the event has just made the current objective. */
 function questEvent(profile, ev, now) {
     const out = { changes: [], fight: null };
     if (!profile || !ev || !ev.type) return out;
-    const r = questRecord(profile, true);
+    questRecord(profile, true);
     const iso = new Date(now || Date.now()).toISOString();
-    STORY_QUESTS.forEach(def => {
-        let pr = r.q[def.id];
-        if (!pr && def.start === 'hq' && (ev.type === 'hq' || ev.type === 'room')) {
-            pr = r.q[def.id] = { status: 'active', stage: def.stages[0].id, done: [], at: iso };
-            out.changes.push({ quest: def.id, kind: 'started', title: def.title, objective: def.stages[0].objective });
-        }
-        if (!pr || pr.status !== 'active') return;
-        if (!Array.isArray(pr.done)) pr.done = [];
-        let first = true, moved = false, paid = null;
-        for (let guard = 0; guard < def.stages.length + 1; guard++) {
-            const i = def.stages.findIndex(s => s.id === pr.stage);
-            if (i < 0) { pr.stage = def.stages[0].id; continue; }   // a stage id the row no longer has: back to the first
-            const st = def.stages[i];
-            if (!questStageMet(profile, st, first ? ev : null)) break;   // the event finishes ONE stage; the ones after it only by the record
-            first = false; moved = true;
-            if (pr.done.indexOf(st.id) < 0) pr.done.push(st.id);
-            const nx = def.stages[i + 1];
-            /* the reward, once: at the end of `reward.at`'s stage, else with the last one */
-            if (!pr.reward && def.reward && (!nx || def.reward.at === st.id)) { pr.reward = iso; paid = questGrantReward(profile, def); }
-            if (!nx) {
-                pr.status = 'completed'; pr.stage = null; pr.doneAt = iso;
-                out.changes.push({ quest: def.id, kind: 'completed', title: def.title, objective: '', reward: paid });
+    const take = (res) => { if (res && res.changes) { out.changes.push.apply(out.changes, res.changes); if (res.fight) out.fight = res.fight; } };
+    if (ev.type === 'flag') { const res = questScriptFlag(profile, ev.flag, now); if (res) { take(res); return out; } }
+    /* the rows' own triggers first, then the stages, two passes so a quest that waits on another quest's state sees it */
+    for (let pass = 0; pass < 2; pass++) {
+        STORY_QUESTS.forEach(def => {
+            const e = pass ? null : ev, met = (list) => _questTrig(list).some(t => questStageMet(profile, Object.assign({ _self: def.id }, t), e));
+            let pr = questProgress(profile, def.id);
+            if (pr && pr.state === 'completed') return;
+            const accept = _questTrig(def.accept).concat(def.start === 'hq' ? [{ on: 'hq' }] : []);
+            if (def.botch && !(pr && pr.botched) && met(def.botch)) take(questBotch(profile, def.id, now));
+            pr = questProgress(profile, def.id);
+            if (def.unbotch && pr && pr.botched && met(def.unbotch)) take(questUnbotch(profile, def.id));
+            pr = questProgress(profile, def.id);
+            if (pr && pr.botched) return;
+            if (def.mention && _questRank(pr ? pr.state : 'unknown') < 1 && met(def.mention)) take(questSetState(profile, def.id, 'mentioned', null, now));
+            pr = questProgress(profile, def.id);
+            if (accept.length && _questRank(pr ? pr.state : 'unknown') < 2 && met(accept)) {
+                const res = questSetState(profile, def.id, 'accepted', null, now); take(res);
+                pr = questProgress(profile, def.id);
+                if (pr && !pass) { const o2 = { changes: [], fight: null }; _questRun(profile, def, pr, ev, iso, o2); take(o2); }
                 return;
             }
-            pr.stage = nx.id;
-        }
-        if (moved) {
-            const st = questStageOf(def, pr);
-            out.changes.push({ quest: def.id, kind: 'updated', title: def.title, objective: st ? st.objective : '', reward: paid });
-            if (st && st.done && st.done.on === 'fight') out.fight = st.done.fight;
-        }
-    });
+            if (pr && (pr.state === 'accepted' || pr.state === 'achieved')) { const o2 = { changes: [], fight: null }; _questRun(profile, def, pr, e, iso, o2); take(o2); }
+        });
+    }
     return out;
 }
 /* the reward, once (questEvent stamps pr.reward before it calls): `unit` joins the party at the party's level; a full
@@ -34361,30 +34566,34 @@ function questLockedUnits(profile) {
     STORY_QUESTS.forEach(def => {
         const u = def.reward && def.reward.unit; if (!u) return;
         const pr = questProgress(profile, def.id);
-        if (!(pr && (pr.status === 'completed' || pr.reward)) && out.indexOf(u) < 0) out.push(u);
+        if (!(pr && (pr.state === 'completed' || pr.reward)) && out.indexOf(u) < 0) out.push(u);
     });
     return out;
 }
 /* the units finished quests have handed over (their rewards) */
 function questRewardedUnits(profile) {
     const out = [];
-    STORY_QUESTS.forEach(def => { const u = def.reward && def.reward.unit; const pr = questProgress(profile, def.id); if (u && pr && (pr.status === 'completed' || pr.reward) && out.indexOf(u) < 0) out.push(u); });
+    STORY_QUESTS.forEach(def => { const u = def.reward && def.reward.unit; const pr = questProgress(profile, def.id); if (u && pr && (pr.state === 'completed' || pr.reward) && out.indexOf(u) < 0) out.push(u); });
     return out;
+}
+/* a quest row marked `officerUp` that is not finished yet: the officer stands (hqPartyRecord) */
+function questOfficerUp(profile) {
+    return STORY_QUESTS.some(def => { if (!def.officerUp) return false; const pr = questProgress(profile, def.id); return !(pr && pr.state === 'completed'); });
 }
 /* true while an unfinished quest still HOLDS `key` back ('party' = the story party is the officer alone, 'range' = the
    Range Console deals the tapes only) */
-/* a quest row marked `officerUp` that is not finished yet: the officer stands (hqPartyRecord) */
-function questOfficerUp(profile) {
-    return STORY_QUESTS.some(def => { if (!def.officerUp) return false; const pr = questProgress(profile, def.id); return !(pr && pr.status === 'completed'); });
-}
 function questHolds(profile, key) {
-    return STORY_QUESTS.some(def => { const pr = questProgress(profile, def.id); return !!(def.holds && def.holds[key]) && !(pr && (pr.status === 'completed' || (def.holds.until && Array.isArray(pr.done) && pr.done.indexOf(def.holds.until) >= 0))); });
+    return STORY_QUESTS.some(def => { const pr = questProgress(profile, def.id); return !!(def.holds && def.holds[key]) && !(pr && (pr.state === 'completed' || (def.holds.until && Array.isArray(pr.done) && pr.done.indexOf(def.holds.until) >= 0))); });
 }
 /* the window under the strip: the first active quest's title + its current objective */
 function questTracker(profile) {
     for (const def of STORY_QUESTS) {
         const pr = questProgress(profile, def.id), st = questStageOf(def, pr);
-        if (st) return { quest: def.id, title: def.title, objective: st.objective, mark: st.mark || null, stage: st.id, done: st.done || null, scene: st.scene || null, sceneAt: st.sceneAt || null, then: st.then || null, n: def.stages.findIndex(s => s.id === st.id) + 1, total: def.stages.length };
+        if (st) {
+            const list = _questSteps(def).filter(s => !s.optional);
+            return { quest: def.id, title: def.title, state: pr.state, objective: st.objective, mark: st.mark || null, stage: st.id, done: st.done || null, scene: st.scene || null, sceneAt: st.sceneAt || null, then: st.then || null,
+                     n: st.optional ? pr.done.length + 1 : list.indexOf(st) + 1, total: list.length, optional: !!st.optional };
+        }
     }
     return null;
 }
@@ -34409,13 +34618,18 @@ function questJournal(profile) {
     const rows = [];
     STORY_QUESTS.forEach(def => {
         const pr = questProgress(profile, def.id); if (!pr) return;
-        const cur = def.stages.findIndex(s => s.id === pr.stage);
-        const last = pr.status === 'completed' ? def.stages.length - 1 : Math.max(0, cur);
-        rows.push({ quest: def.id, title: def.title, summary: def.summary, status: pr.status, at: pr.at || null, doneAt: pr.doneAt || null,
-                    reward: (pr.status === 'completed' || cur === def.stages.length - 1) ? (def.reward || null) : null,   // shown once the last stage is reached
-                    stages: def.stages.slice(0, last + 1).map((s, i) => ({ id: s.id, objective: s.objective, done: pr.status === 'completed' || i < cur })) });
+        const shown = questGetState(profile, def.id); if (shown === 'unknown') return;   // never heard of: not in the log, botched or not
+        const steps = _questSteps(def), done = Array.isArray(pr.done) ? pr.done : [], fin = pr.state === 'completed';
+        const cur = fin ? -1 : steps.findIndex(s => s.id === pr.stage);
+        /* a stage is listed once it is done or open (a later stage of a strict quest is not shown yet); a mentioned quest lists none */
+        const list = (pr.state === 'mentioned' && !fin) ? [] : steps.filter(s => fin ? (!s.optional || done.indexOf(s.id) >= 0) : (done.indexOf(s.id) >= 0 || questStageOpen(def, Object.assign({}, pr, { botched: false }), s)));
+        rows.push({ quest: def.id, title: def.title, summary: def.summary, state: pr.state, shown, botched: !!pr.botched && !fin, status: pr.status, at: pr.at || null, doneAt: pr.doneAt || null,
+                    giver: def.giver || null,
+                    reward: (fin || pr.state === 'achieved' || pr.reward || cur === steps.length - 1) ? (def.reward || null) : null,   // shown once the last stage is reached
+                    stages: list.map(s => ({ id: s.id, objective: s.objective, done: fin || done.indexOf(s.id) >= 0, cur: s.id === pr.stage, optional: !!s.optional, turnIn: !!s.turnIn })) });
     });
-    return { active: rows.filter(x => x.status === 'active'), completed: rows.filter(x => x.status === 'completed') };
+    return { active: rows.filter(x => x.shown === 'accepted' || x.shown === 'achieved'), mentioned: rows.filter(x => x.shown === 'mentioned'),
+             botched: rows.filter(x => x.shown === 'botched'), completed: rows.filter(x => x.shown === 'completed') };
 }
 /* the fight that is the current objective of an active quest (the Range Console's row, the retry), or null */
 function questFightPending(profile) {
@@ -34470,6 +34684,8 @@ if (typeof window !== 'undefined') {
     window.questEvent = questEvent; window.questLockedUnits = questLockedUnits; window.questTracker = questTracker;
     window.questJournal = questJournal; window.questFightPending = questFightPending; window.questFightLaunch = questFightLaunch;
     window.questGuestMember = questGuestMember; window.questAllyMembers = questAllyMembers; window.questHolds = questHolds; window.questRewardedUnits = questRewardedUnits;
+    window.STORY_QUESTS_PLANNED = STORY_QUESTS_PLANNED; window.QUEST_STATES = QUEST_STATES; window.questSetState = questSetState; window.questGetState = questGetState; window.questAchieve = questAchieve;
+    window.questBotch = questBotch; window.questUnbotch = questUnbotch; window.questScriptFlag = questScriptFlag; window.questStageOpen = questStageOpen;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════

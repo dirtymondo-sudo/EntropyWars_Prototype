@@ -1270,3 +1270,44 @@ reasoning: https://claude.ai/artifact/S1UrwLtgr7imtefS38kYAf. This REPLACES the 
 - NOT DONE: the room inside the Cube still has the Cosmic form as its boss (the story wants the Armoured one there). Dorian's
   daughter has concepts only: `/mnt/project-files/dorian-daughter/concepts/` (Meshy refuses the usual A-pose wording for a
   child; `dorian-daughter/gen.py` has the wording that passes). No model, no name yet.
+
+## THE QUEST STATES (2026-12-02, mondo: "make sure we have these quest systems set up and implemented, and what specifically we would need for Entropy Wars and what would work best, and make it easy to add future quests too")
+He sent a veteran RPG designer's quest model (a talk transcript). What the game had (THE QUESTS, 11-12): a quest was `active` or
+`completed`, stages strictly in order, one event writer, progress on the profile. What it has now (data.js "THE QUEST STATES", over
+questRecord), one-for-one with the model:
+- **Five states, forward only**: unknown → mentioned → accepted → achieved → completed. `questSetState` refuses any step back and
+  anything once completed ("quests only move forward", "completed"). Record `profile.door.quests.q[id].state`; `status` is derived
+  for the older readers ('active' = accepted or achieved and not botched).
+- **The botched flag**: `questBotch` / `questUnbotch`, any state but completed; a botched quest moves no further until unbotched and
+  keeps its state underneath. `questGetState` answers 'botched' while it is up, EXCEPT for an unknown quest, which answers 'unknown'
+  (the designer's "you're never told" choice; a row's `botchShown: true` = tell them anyway; `{ raw: true }` = the truth).
+- **Achieved vs completed**: every stage that is not `optional` done = ACHIEVED; a stage with `turnIn: true` opens only then and its
+  end COMPLETES the quest; a quest with no turn-in stage completes the moment it is achieved ("some quests those may be the same").
+  `questSetState(…, 'completed')` is refused while a needed objective is left.
+- **Multiple objectives**: the row's `stages`; `order: 'strict'` (default: a stage opens once every non-optional stage before it is
+  done) or `'any'`; `optional: true`. `questAchieve(profile, id, stage)` = "set state achieved with the objective": refused out of
+  order ("in order: an earlier stage first"), before accepted, or while botched.
+- **The script calls**: a STORY FLAG named `quest:<id>:<verb>[:<stage>]` IS the call (verbs mentioned · accepted · achieved:<stage> ·
+  completed · botch · unbotch). Every flag writer already in the game is therefore a quest script with no code: the editor's TALK
+  form (`set` on an NPC's conversation or choice: the passer-by's "I heard there's bandits down by the river" = mentioned; the
+  dialogue's YES = accepted) and a cutscene beat's `choice` option `set`. map.js `_questFlagEvent` files every raised flag as a
+  quest event. Console: `Quests.get(id[, raw])`, `Quests.set(id, state[, stage])`, `Quests.achieve(id, stage)`, `Quests.botch(id)`,
+  `Quests.unbotch(id)`, `Quests.journal()`.
+- **Triggers on the row** (each the shape of a stage's `done`, or a list): `mention`, `accept` (`start: 'hq'` still means accept on
+  { on: 'hq' }), `botch`, `unbotch`. New `done` kinds: `{ on: 'hq' }`, `{ on: 'flag', flag }` (a flag already up counts),
+  `{ on: 'quest', quest, state }` (another quest reached that state, 'botched' = its flag; chains quests). `giver` = a DOOR_CAST id.
+- **The manager / save + load**: the records live on the profile, so the profile's save writes every quest's state + botched flag
+  and its load reads them back; questEvent stays THE ONE WRITER of events; the calls are pure over the profile (the caller saves).
+- **The first quest on it**: ORIENTATION `accept: { on: 'hq' }`, `giver: 'locke'`; walk → tape 1 → tape 2 → the portal fight →
+  the desk (Kit joins there, `reward.at`; ACHIEVED) → the office is its TURN-IN (`turnIn: true`; COMPLETED). Same scenes, holds and
+  reward as before. Proof (fresh profile, the real portal fight): /mnt/project-files/quest-states-20261202/.
+- **Adding a quest without code**: in the Story planner (Relationship Web > Story planner) a quest has an IN THE GAME block (game id,
+  steps in order / any order, mentioned / accepted / botched / unbotched when) and every step a DONE WHEN row (script only, in the
+  building, walk into room, finish tape, win fight, talk to, story flag up, quest reaches) + Optional + Turn-in. Export the plan,
+  `node bake-quests.js <export.json> [--dry-run] [--only id,…]` writes data.js STORY_QUESTS_PLANNED (between the BAKE-QUESTS lines,
+  rewritten whole) and prints a CHECK line for every id it cannot find (room, tape, QUEST_FIGHTS, DOOR_CAST, quest). A hand-written
+  STORY_QUESTS row with the same id wins (scenes, fights, holds, unit rewards stay hand-written). Page rebuilt from build/app.js
+  (`node build.js` with roster.json pulled from the built page, README).
+- **Waits on mondo (the quest log is a design change)**: the journal still shows ACTIVE + COMPLETE only, and a mentioned / botched /
+  unbotched change shows no toast (map.js `_questShow` filters them). The mock-up of the HEARD OF + BOTCHED sections, optional and
+  turn-in marks and the two toasts: /mnt/project-files/quest-states-20261202/quest_log_mockup.png.

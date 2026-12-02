@@ -1760,7 +1760,7 @@ function sanitizePlan(p) {
     (Array.isArray(c.quests) ? c.quests : []).slice(0, 60).forEach(q => {
       if (!q || !q.id) return;
       ch.quests.push({ id: sStr(q.id, 40), name: sStr(q.name, 100), kind: q.kind === 'side' ? 'side' : 'main', where: sRef(q.where), at: sPt(q.at), ug: !!q.ug, fb: !!q.fb, summary: sStr(q.summary, 2000), game: sStr(q.game, 60),
-        steps: (Array.isArray(q.steps) ? q.steps : []).slice(0, 40).map(s => ({ id: sStr(s && s.id || uid('s'), 40), text: sStr(s && s.text, 300), at: sPt(s && s.at) })),
+        steps: (Array.isArray(q.steps) ? q.steps : []).slice(0, 40).map(s => Object.assign({ id: sStr(s && s.id || uid('s'), 40), text: sStr(s && s.text, 300), at: sPt(s && s.at) }, gqStepClean(s))),
         cast: sIds(q.cast), scenes: (Array.isArray(q.scenes) ? q.scenes : []).slice(0, 30).map(s => ({ n: sStr(s && s.n, 100), how: s && s.how === 'played' ? 'played' : 'cut' })), reward: sStr(q.reward, 160), notes: sStr(q.notes, 4000) });
     });
     o.chapters.push(ch);
@@ -1979,6 +1979,57 @@ function chapterForm(c) {
   h += '<div class="strow" style="margin-top:14px"><button class="stbtn g" data-addq="' + esc(c.id) + '">+ Quest</button><span class="sp"></span><button class="stbtn r" data-act="delCh">Delete chapter</button></div>';
   return h;
 }
+/* ═════════ THE QUEST STATES, THE GAME'S SIDE (2026-12-02) ═════════
+   mondo: "make sure we have these quest systems set up and implemented ... and make it easy to add future quests too". A quest here
+   runs in the game once its steps say how the game ticks them off: each step's DONE WHEN (walk into a room, finish a tape, win a
+   fight, talk to someone, a story flag goes up, another quest reaches a state; blank = a script ticks it), optional, turn-in; the
+   quest's ORDER and when it is MENTIONED / ACCEPTED / BOTCHED. Export the plan, `node bake-quests.js <file>` writes data.js
+   STORY_QUESTS_PLANNED (data.js "THE QUEST STATES" has the rules). The target of a trigger is typed: the bake checks every id. */
+const GQ_ON = [['', 'Script only'], ['hq', 'In the building'], ['room', 'Walk into room'], ['lesson', 'Finish tape'], ['fight', 'Win fight'], ['talk', 'Talk to'], ['flag', 'Story flag up'], ['quest', 'Quest reaches']];
+const GQ_HINT = { room: 'room id (training, office…)', lesson: 'tape id (first_steps…)', fight: 'QUEST_FIGHTS id', talk: 'cast id (rhonda…)', flag: 'flag name', quest: 'quest id:state (q_x:completed)' };
+const GQ_TRIG = [['mention', 'Mentioned when', 'heard of it, not committed'], ['accept', 'Accepted when', 'took it on'], ['botch', 'Botched when', 'can no longer be done'], ['unbotch', 'Unbotched when', 'back on']];
+function gqTrigClean(t) { if (!t || typeof t !== 'object' || ['hq', 'room', 'lesson', 'fight', 'talk', 'flag', 'quest'].indexOf(t.on) < 0) return null; return { on: t.on, a: sStr(t.a, 80) }; }
+function gqStepClean(s) { const o = {}; const d = gqTrigClean(s && s.done); if (d) o.done = d; if (s && s.opt) o.opt = true; if (s && s.turn) o.turn = true; return o; }
+function gqClean(g) { g = (g && typeof g === 'object') ? g : {}; const o = { id: sStr(g.id, 60), order: g.order === 'any' ? 'any' : '' }; ['mention', 'accept', 'botch', 'unbotch'].forEach(k => { const t = gqTrigClean(g[k]); if (t) o[k] = t; }); return o; }
+function gqSel(attrs, on) { return '<select class="stinp sm" ' + attrs + '>' + GQ_ON.map(o => '<option value="' + o[0] + '"' + (o[0] === (on || '') ? ' selected' : '') + '>' + esc(o[1]) + '</option>').join('') + '</select>'; }
+function gqTarget(attrs, t) { return (t && t.on && t.on !== 'hq') ? '<input class="stinp sm" ' + attrs + ' value="' + esc(t.a || '') + '" placeholder="' + esc(GQ_HINT[t.on] || '') + '">' : ''; }
+function gqStepRow(s) {
+  const d = s.done || null, a = 'data-gstep="' + esc(s.id) + '"';
+  return '<div class="strow kmini gqstep"><span class="stmuted">Done when</span>' + gqSel(a + ' data-gk="on"', d && d.on) + gqTarget(a + ' data-gk="a"', d)
+    + '<label class="stcheck"><input type="checkbox" ' + a + ' data-gk="opt"' + (s.opt ? ' checked' : '') + '> Optional</label><label class="stcheck"><input type="checkbox" ' + a + ' data-gk="turn"' + (s.turn ? ' checked' : '') + '> Turn-in</label></div>';
+}
+function gqForm(q) {
+  const g = q.gm = gqClean(q.gm);
+  let h = '<div class="strow"><span class="stmuted">Game id</span><input class="stinp sm" data-gq="id" value="' + esc(g.id || q.game || '') + '" placeholder="q_' + esc((q.name || 'name').toLowerCase().replace(/[^a-z0-9]+/g, '_').slice(0, 24)) + '"><span class="stmuted">Steps</span><select class="stinp sm" data-gq="order"><option value=""' + (g.order ? '' : ' selected') + '>In order</option><option value="any"' + (g.order === 'any' ? ' selected' : '') + '>Any order</option></select></div>';
+  GQ_TRIG.forEach(([k, label, tip]) => { h += '<div class="strow kmini"><span class="stmuted" title="' + esc(tip) + '">' + esc(label) + '</span>' + gqSel('data-gq="' + k + '.on"', g[k] && g[k].on) + gqTarget('data-gq="' + k + '.a"', g[k]) + '</div>'; });
+  return fld('In the game <span class="stmuted">(unknown → mentioned → accepted → achieved → completed, + botched)</span>', h);
+}
+function gqInput(q, t) {
+  const v = t.type === 'checkbox' ? t.checked : t.value, rerender = t.tagName === 'SELECT' || t.type === 'checkbox';
+  if (t.dataset.gstep) {
+    const s = q.steps.find(x => x.id === t.dataset.gstep); if (!s) return;
+    const k = t.dataset.gk;
+    if (k === 'opt' || k === 'turn') { if (v) s[k] = true; else delete s[k]; }
+    else if (k === 'on') { if (v) s.done = { on: v, a: (s.done && s.done.a) || '' }; else delete s.done; }
+    else if (k === 'a' && s.done) s.done.a = v;
+  } else {
+    const g = q.gm = q.gm || {}, [k, f] = t.dataset.gq.split('.');
+    if (!f) { g[k] = v; if (k === 'id') q.game = v; }
+    else if (f === 'on') { if (v) g[k] = { on: v, a: (g[k] && g[k].a) || '' }; else delete g[k]; }
+    else if (g[k]) g[k].a = v;
+  }
+  storySave(!rerender);
+}
+/* the export's game fields: a trigger as data.js writes it (bake-quests.js reads these) */
+function gqTrigOut(t) {
+  if (!t || !t.on) return null;
+  if (t.on === 'hq') return { on: 'hq' };
+  if (t.on === 'quest') { const [quest, state] = String(t.a || '').split(':'); return { on: 'quest', quest: quest || '', state: state || 'completed' }; }
+  const key = { room: 'room', lesson: 'lesson', fight: 'fight', talk: 'who', flag: 'flag' }[t.on];
+  const o = { on: t.on }; o[key] = String(t.a || '').trim(); return o;
+}
+function gqStepOut(s) { const o = {}; const d = gqTrigOut(s.done); if (d) o.done = d; if (s.opt) o.optional = true; if (s.turn) o.turnIn = true; return o; }
+function gqOut(q) { const g = q.gm || {}, o = { id: g.id || q.game || '', order: g.order === 'any' ? 'any' : 'strict' }; GQ_TRIG.forEach(([k]) => { const t = gqTrigOut(g[k]); if (t) o[k] = t; }); return o; }
 function questForm(c, q) {
   const f = flatQuests().find(z => z.q === q), p = placeOf(q.where);
   let h = '<div class="sthd"><h3>QUEST ' + f.no + '</h3></div>';
@@ -1988,7 +2039,8 @@ function questForm(c, q) {
   h += fld('Where', '<div class="strow">' + pickBox('where', p ? 'Change…' : 'Type a place…', p ? p.n : '') + '<button class="stbtn sm" data-act="pickQ">On map</button></div>' + (q.at ? '<div class="stsub">Pinned on the map · <button class="stlink" data-act="unpinQ">unpin</button></div>' : '') + '<label class="stcheck"><input type="checkbox" data-act="ug"' + (qUnder(q) ? ' checked' : '') + (UG_HUBS.has(zoneOfRef(q.where)) ? ' disabled' : '') + '> Underground</label><label class="stcheck"><input type="checkbox" data-act="fbq"' + (q.fb ? ' checked' : '') + '> Flashback</label>');
   h += questKitForm(c, q);
   h += fld('Summary', '<textarea class="stinp" data-qf="summary" rows="3">' + esc(q.summary) + '</textarea>');
-  h += fld('Steps <span class="stmuted">(each can have its own pin)</span>', q.steps.map((s, i) => '<div class="ststep"><b>' + (i + 1) + '</b><input class="stinp" data-step="' + esc(s.id) + '" value="' + esc(s.text) + '"><button class="stbtn sm' + (s.at ? ' on' : '') + '" data-pickstep="' + esc(s.id) + '" title="Place this step on the map">⌖</button><button class="stx" data-delstep="' + esc(s.id) + '">×</button></div>').join('') + '<button class="stadd" data-act="addStep">+ Step</button>');
+  h += fld('Steps <span class="stmuted">(each can have its own pin; "Done when" = how the game ticks it off)</span>', q.steps.map((s, i) => '<div class="ststep"><b>' + (i + 1) + '</b><input class="stinp" data-step="' + esc(s.id) + '" value="' + esc(s.text) + '"><button class="stbtn sm' + (s.at ? ' on' : '') + '" data-pickstep="' + esc(s.id) + '" title="Place this step on the map">⌖</button><button class="stx" data-delstep="' + esc(s.id) + '">×</button></div>' + gqStepRow(s)).join('') + '<button class="stadd" data-act="addStep">+ Step</button>');
+  h += gqForm(q);
   h += fld('Characters', '<div class="stchips">' + q.cast.map(face).join('') + '</div>' + pickBox('cast', 'Add a character or unit…'));
   h += fld('Cutscenes <span class="stmuted">(a cutscene, or played through)</span>', q.scenes.map((s, i) => '<div class="ststep"><input class="stinp" data-scene="' + i + '" value="' + esc(s.n) + '"><div class="stseg sm" data-scenehow="' + i + '"><button data-v="cut"' + (s.how === 'cut' ? ' class="on"' : '') + '>Cutscene</button><button data-v="played"' + (s.how === 'played' ? ' class="on"' : '') + '>Played</button></div><button class="stx" data-delscene="' + i + '">×</button></div>' + sceneKit(kq(q), i)).join('') + '<button class="stadd" data-act="addScene">+ Scene</button>');
   h += fld('Reward', '<input class="stinp" data-qf="reward" value="' + esc(q.reward) + '">');
@@ -2117,6 +2169,7 @@ function bindStory() {
   });
   root.addEventListener('input', e => {
     const t = e.target, c = curC(), fq = curQ(), P = plan();
+    if ((t.dataset.gstep || t.dataset.gq) && fq) { gqInput(fq.q, t); return; }
     if (t.dataset.pick) { t._sel = 0; pickShow(t); return; }
     if (t.dataset.f && c) { c[t.dataset.f] = t.dataset.f === 'step' ? +t.value : t.value; storySave(t.tagName === 'SELECT' ? false : true); return; }
     if (t.dataset.qf && fq) { fq.q[t.dataset.qf] = t.value; storySave(true); return; }
@@ -2220,7 +2273,7 @@ function storyExport() {
   const P = plan(), pl = r => { const p = placeOf(r); return p ? p.n : ''; };
   const out = { kind: 'entropy-wars-story-plan', v: 1, at: new Date().toISOString(), answers: Object.fromEntries(Object.entries(P.ans).map(([k, v]) => [k, { q: SPINE_BY[k][1], a: v }])), bands: P.bands,
     chapters: P.chapters.map((c, i) => ({ no: i + 1, id: c.id, name: c.name, band: c.band, step: c.step ? STEPS9[c.step - 1] : '', goal: c.goal, zone: c.zone, zoneName: pl(c.zone), enemies: c.enemies.map(id => ({ id, name: entName(id) })), mechanics: c.mech, newMechanics: newMech(i), boss: c.boss ? { id: c.boss, name: entName(c.boss) } : null, bossNote: c.bossText, reward: c.reward, trust: c.trust, lie: c.lie, notes: c.notes,
-      quests: c.quests.map(q => ({ id: q.game || q.id, title: q.name, kind: q.kind, where: q.where, whereName: pl(q.where), at: q.at, underground: qUnder(q), summary: q.summary, stages: q.steps.map((s, j) => ({ id: 's' + (j + 1), objective: s.text, at: s.at })), cast: q.cast.map(id => ({ id, name: entName(id) })), scenes: q.scenes, reward: q.reward, notes: q.notes, status: q.status || '', givenBy: q.giver ? { id: q.giver, name: entName(q.giver), at: q.giverAt } : null, level: q.lvl || 0, opensWhen: (q.open || []).map(c => Object.assign({ text: condText(c) }, c)), closesWhen: (q.close || []).map(c => Object.assign({ text: condText(c) }, c)), endings: (q.ends || []).map(e => ({ id: e.id, name: e.name, tone: e.tone, changes: e.sets.map(x => Object.assign({ text: setText(x) }, x)), dies: e.kills.map(entName), joins: e.joins.map(entName), opens: e.opens.map(placeName), reward: e.reward })) })), level: c.lv || 0, status: c.status || '' })),
+      quests: c.quests.map(q => ({ id: q.game || q.id, title: q.name, kind: q.kind, where: q.where, whereName: pl(q.where), at: q.at, underground: qUnder(q), summary: q.summary, stages: q.steps.map((s, j) => Object.assign({ id: 's' + (j + 1), objective: s.text, at: s.at }, gqStepOut(s))), game: gqOut(q), cast: q.cast.map(id => ({ id, name: entName(id) })), scenes: q.scenes, reward: q.reward, notes: q.notes, status: q.status || '', givenBy: q.giver ? { id: q.giver, name: entName(q.giver), at: q.giverAt } : null, level: q.lvl || 0, opensWhen: (q.open || []).map(c => Object.assign({ text: condText(c) }, c)), closesWhen: (q.close || []).map(c => Object.assign({ text: condText(c) }, c)), endings: (q.ends || []).map(e => ({ id: e.id, name: e.name, tone: e.tone, changes: e.sets.map(x => Object.assign({ text: setText(x) }, x)), dies: e.kills.map(entName), joins: e.joins.map(entName), opens: e.opens.map(placeName), reward: e.reward })) })), level: c.lv || 0, status: c.status || '' })),
     facts: (P.facts || []).map(f => ({ id: f.id, text: f.text, kind: f.kind, choices: f.opts, start: f.start, standing: f.fac || null })),
     clues: P.clues.map(k => ({ text: k.text, planted: chNo(k.plant) || null, paysOff: chNo(k.pay) || null })) };
   const txt = JSON.stringify(out, null, 2);
@@ -2573,6 +2626,7 @@ function kitSanitize(p, o) {
       q.lvl = Number.isFinite(+r.lvl) && +r.lvl > 0 ? Math.round(+r.lvl) : 0;
       q.giver = ENT[r.giver] ? r.giver : ''; q.giverAt = sStr(r.giverAt, 120);
       q.status = QSTAT.some(s => s[0] === r.status) ? r.status : '';
+      q.gm = gqClean(r.gm);   // THE QUEST STATES (2026-12-02): how the game runs it
       q.ends = (Array.isArray(r.ends) ? r.ends : []).slice(0, 12).map(e => e && e.id ? { id: sId(e.id), name: sStr(e.name, 100), tone: TONES.some(t => t[0] === e.tone) ? e.tone : '', sets: sSets(e.sets), kills: sIds(e.kills), joins: sIds(e.joins), opens: (Array.isArray(e.opens) ? e.opens : []).map(sRef).filter(Boolean).slice(0, 10), reward: sStr(e.reward, 160), note: sStr(e.note, 2000) } : null).filter(Boolean);
       /* the scene rows keep their game scene (`id`), when they play and what they change */
       q.scenes.forEach((sc, i) => { const rs = (Array.isArray(r.scenes) ? r.scenes : [])[i] || {}; sc.id = sStr(rs.id, 60); sc.when = sConds(rs.when); sc.sets = sSets(rs.sets); });
