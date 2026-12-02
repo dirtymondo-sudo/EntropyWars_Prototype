@@ -6015,3 +6015,16 @@ rather we show it, not say it ... the only one i have actually liked is 'No Witn
 - Nine Lives: the "9 LIVES" counter is now nine soul flames round the tile, one snuffing out per fall.
 - A NEW finisher: no captions, no floating words; show it. Florida Man's news chrome on his SPELLS is a different system (stays).
 - Probe: `RACE=catgirl TIMES=3500,6000 [FLAGS=EW_FIN_TEXT] TAG=x node playtest_finishers.js` -> shots/finishers/.
+- BATCH 4 (spaceDisco → farewellTour, 22 set pieces): every floating word replaced, NO new code-made 3D shapes (mondo 12-02: "not
+  trying to replace text slop with 3d slop"); the beats are side-colour light, particles and rings only. Kept: Recruited's headstone
+  engraving and Book 'Em's evidence-tent number (words on a real object), Farewell Tour's ♪ notes (the song, not words). What shows
+  each moment now: WE ARE MANY = the nine masks' eyes flare as one + a ring; Eruption's NO. = a last roar out of the crater; the
+  gallery plaque = a glint across the plinth; AND THE NEXT ONE = three more walls burst further down the line; LEND ME YOUR ENERGY
+  = the fighter's hands + a ground ring glow; IT WAS BEAUTY = a pale moon behind the summit; NO THREAD = a red thread spooled behind
+  the runner SNAPS halfway; YOU START MONDAY = a side-colour leash from the risen body to the necromancer; THE ANGLES ARE WRONG = a
+  side-colour frame that folds the other way; TOUCHDOWN = confetti; THEN THE ARROW THAT SPLIT IT = the gold flashes per split;
+  MORPHIN TIME = five colour beams; WE ARE VENOM = two heartbeats; CHOSEN = a glow riding with the body; ψ → 0 = a glow squeezed to
+  a point; THE WHOLE CLIP = the last flash + brass spray; HOLD OUT YOUR HAND = a glint down the ruler; DETENTION = a closing ring;
+  the rights = a ring pinning the victim, BOOKED = two mugshot flashes (the citation slip is gone); the Bloom's counter = a wider ring
+  per growth; THE FAMILY IS WAITING = a ring joining the seats, ONE MORE ROBE = a glow at the new robe; Farewell Tour = a pink glow
+  in place of the banner, a ring when the spot finds the victim, the spot's pool irises out in place of SOLD OUT.
