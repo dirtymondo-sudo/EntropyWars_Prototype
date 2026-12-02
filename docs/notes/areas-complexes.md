@@ -16456,6 +16456,14 @@ doorway at the painted door). U.js lays the room in that final frame (`REAL`), a
 open-doors.js carries those three onto the new texbuilding and sets no kit. A room's `doors` list ([wall, along, width]) = every doorway the
 pass opens on the row (the lecture hall's three front doors, the observatory's side door), so the paint, dado and bands leave each one open
 (`coatHoled` / `bandHoled`). The rest of the plan (bike repair, print shop, gatehouse, gift pavilion, the dorm's common room) = PR 3.
+THE ROOF FLIGHTS INSIDE (12-01, found in this pass, city-wide): THE LEVELS' roof-bridge flight (`dc:roofstair:<RF>`, a stair `ramp`) stands on the
+LOWER roof; when that roof was a walked plateau THE OPEN DOORS hollowed, the flight stood inside the building too (a ramp is ground: the floor
+under it read 7 m up, so the seminar room's desks stood on the roof and a walker there went up through the ceiling). bake-disaster-city.js
+`roofFlightsIn()` (after the kits, again after the `last` stage) turns each such flight into HUNG TREADS: one `wall` a tread (0.35 m rise,
+`lift` to the roof slab, concrete), no ground below. 14 flights in the city (RF24, RF32, RF33, RF46 ...); the two old "lower roof is a
+walk-in" warnings are covered by it. find-softlocks: 0 traps, 0 crevices, slots 29 -> 23.
+Also learnt: in a REAL row every FILL prop is a FLOOR prop (no `top` flag: a top prop stands on `_hqCaveTop` = the roof slab); a wall board
+sits >= 0.45 m off the wall line (the coat + bands are at 0.34-0.36); the walked roof's AC plant is skipped over a REAL row.
 
 ## NEW HAVEN HOSPITAL (2026-12-01, the thread "Build the New Haven hospital and Night Ward"; mondo's OK on the plan, "grow up, same footprint")
 Plan + floor pictures: `/mnt/project-files/hospital-plan/` (PLAN.md). Built on the Superhero Tower's pattern (above, "THE SUPERHERO TOWER, THE FLOORS").

@@ -1390,6 +1390,29 @@ const furnishKits = () => { const KITS = require(path.join(REPO, 'docs/interiors
       if (o.arch) features.push(o.arch); o.ghosts.forEach(g => features.push(g)); o.props.forEach(q => props.push(q)); nK++; });
   if (nK) { count.kits = (count.kits || 0) + nK; console.warn('[kits] ' + nK + ' walk-ins furnished'); } };
 furnishKits();
+/* ── THE ROOF FLIGHTS INSIDE (12-01, New Haven's real insides): a roof bridge's flight stands on the LOWER roof (THE LEVELS' roof bridges). When that
+   roof is a walked plateau the open doors turned into a hollow two-storey building, the flight (a `ramp`, part of the ground field) stood INSIDE the
+   building too: the floor under it read 7 m up (a walker stepping under it went up through the ceiling, a desk there stood on the roof). Such a flight
+   becomes HUNG STEPS: one wall block a tread, its foot on the roof slab, lifted over the rooms below (a hung wall is no ground for the floor; the walker
+   on the roof climbs the treads as before, the one inside walks under). ── */
+const roofFlightsIn = () => {
+    const inside = (b, x, z) => { const a = -(b.rot || 0) * Math.PI / 180, dx = x - b.x, dz = z - b.z, lx = dx * Math.cos(a) - dz * Math.sin(a), lz = dx * Math.sin(a) + dz * Math.cos(a);
+        return Math.abs(lx) < b.w / 2 && Math.abs(lz) < b.d / 2; };
+    const hollows = features.filter(f => f && f.k === 'texbuilding' && f.hollow && typeof f.y !== 'number'); let n = 0;
+    for (let i = features.length - 1; i >= 0; i--) {
+        const f = features[i]; if (!f || f.k !== 'ramp' || !/^dc:roofstair:/.test(String(f.id || ''))) continue;
+        const mx = (f.x0 + f.x1) / 2, mz = (f.z0 + f.z1) / 2, hb = hollows.find(b => inside(b, mx, mz)); if (!hb) continue;
+        const g = f.h0 - (hb.storeys || 2) * 3.5, dh = f.h1 - f.h0, steps = Math.max(1, Math.ceil(dh / 0.35 - 1e-6)), L = Math.hypot(f.x1 - f.x0, f.z1 - f.z0), ux = (f.x1 - f.x0) / L, uz = (f.z1 - f.z0) / L, run = L / steps;
+        const rows = [];
+        for (let s = 0; s < steps; s++) {   // tread s: from (x0,z0) + s*run to + (s+1)*run, its top (s+1) rises up; the last at h1
+            const a = s * run, b = (s + 1) * run, px = -uz * f.w / 2, pz = ux * f.w / 2, cx = f.x0 + ux * (a + b) / 2, cz = f.z0 + uz * (a + b) / 2;
+            rows.push({ k: 'wall', id: f.id + ':' + s, x0: r3(cx + px), z0: r3(cz + pz), x1: r3(cx - px), z1: r3(cz - pz), t: r3(run), h: r3(f.h0 + dh * (s + 1) / steps - g), lift: r3(f.h0 - g - 0.3), rail: false, key: 'urban:ConcreteGeneric3a' });
+        }
+        features.splice(i, 1, ...rows); n++;
+    }
+    if (n) console.warn('[roof flights inside] ' + n + ' flight(s) hung over a building\'s rooms');
+};
+roofFlightsIn();
 /* ── THE INTERIOR POLISH (docs/disaster-city/interior-polish.js; mondo 11-15: "rugs/carpets flickering ... do another polish pass on disaster
    city"): last of all, over every walk-in building whichever district wrote it: props beside a wall off the roof (`floor: true`), no two drawn
    faces on one plane, rugs onto the floor sheet, props onto the raised floor they stand in. It moves rows, it never drops one. ── */
@@ -1569,7 +1592,7 @@ if (!process.env.DC_NO_EXT) {
    stands where the game will draw it (a row glued to a prop, a hedge in a planter, is written at the prop's real place). The rows are written
    again; the polish and the passes before it are NOT run again, so a `last` hook adds only drawn rows they do not read and moves nothing. */
 if (DISTRICTS.some(m => typeof m.last === 'function')) { dcRun('last'); clearStations();
-    openDoors('last'); furnishKits();   // THE OPEN DOORS: the painted doors the `last` hooks drew (the bay's shutters), and a kit in any row they opened
+    openDoors('last'); furnishKits(); roofFlightsIn();   // THE OPEN DOORS: the painted doors the `last` hooks drew (the bay's shutters), and a kit in any row they opened
     const pNow = lines.slice(propsLine).findIndex(l => l === "            ],");
     lines.splice(propsLine, pNow, ...props.map(f => "                " + J(f) + ","));
     squareFills(); doorwayClear(); railOnBridge();

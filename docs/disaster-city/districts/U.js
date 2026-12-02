@@ -120,7 +120,7 @@ module.exports.build = function (api) {
           [0, 0.7].forEach(a => P.push(Object.assign({ s: 'box', p: [r3(rx + a), 0, r3(rz)], size: [0.06, 0.85, 0.06], n, step: [0, 0, 1.1] }, look(RK)))); P.push(Object.assign({ s: 'box', p: [r3(rx + 0.35), 0.85, r3(rz)], size: [0.76, 0.06, 0.06], n, step: [0, 0, 1.1] }, look(RK))); }
     };
     B.lecture = (w, d) => {   // roof route: a brick hall, a six-column porch + pediment, a lead vault over the auditorium
-        box(0, 0, 0, w, 7, d, BRICK, { top: false }); box(0, 0, 0, w + 0.4, 1.0, d + 0.4, LIME); allRows(w, d, 1, GLT, 1.6); win('l', 0, 3.35, d - C, T, w / 2, GLT); win('r', 0, 3.35, d - C, T, w / 2, GLT);
+        box(0, 0, 0, w, 7, d, BRICK, { top: false }); box(0, 0, 0, w + 0.4, 1.0, d + 0.4, LIME, { top: !hungTiers }); allRows(w, d, 1, GLT, 1.6);   // (12-01: a REAL row's plinth is its sides only: its top was a false floor 1 m up over the hall and the classroom) win('l', 0, 3.35, d - C, T, w / 2, GLT); win('r', 0, 3.35, d - C, T, w / 2, GLT);
         win('f', -w / 2 + 3.5, 3.35, 5.25, T, d / 2, GLT); win('f', w / 2 - 3.5, 3.35, 5.25, T, d / 2, GLT); win('b', 0, 3.35, w - C, T, d / 2, GLT); cornice(w, d, 6.5, LIME, 0.45, 0.5);
         const pw = 15.75, pd = 3.2; box(0, 0, d / 2 + pd / 2, pw + 0.6, 0.15, pd + 0.3, STONE);
         for (let i = 0; i < 6; i++) { const x = -pw / 2 + 0.7 + i * (pw - 1.4) / 5; cyl(x, 0.15, d / 2 + pd - 0.5, 0.48, 6.1, MARB, 12); block(x, d / 2 + pd - 0.5, 0.9, 0.9, 6); }
@@ -224,7 +224,7 @@ module.exports.build = function (api) {
     };
     /* SCIENCE SIDE ─────────────────────────────────────────────────────────────────────────── */
     B.observatory = (w, d) => {   // roof route: a white podium, a column porch, the terrace round the dome
-        box(0, 0, 0, w, 7, d, LIME, { top: false }); box(0, 0, 0, w + 0.5, 0.9, d + 0.5, STONE);
+        box(0, 0, 0, w, 7, d, LIME, { top: false }); box(0, 0, 0, w + 0.5, 0.9, d + 0.5, STONE, { top: !hungTiers });   // (12-01: a REAL row's plinth, sides only)
         P.push(Object.assign({ s: 'box', p: [r3(-w / 2 + T), 0.9, r3(d / 2 + 0.12)], size: [0.7, 5.7, 0.25], n: Math.floor((w - T) / C) + 1, step: [C, 0, 0] }, look(MARB)), Object.assign({ s: 'box', p: [r3(-w / 2 + T), 0.9, r3(-d / 2 - 0.12)], size: [0.7, 5.7, 0.25], n: Math.floor((w - T) / C) + 1, step: [C, 0, 0] }, look(MARB)));
         P.push(Object.assign({ s: 'box', p: [r3(w / 2 + 0.12), 0.9, r3(-d / 2 + T)], size: [0.25, 5.7, 0.7], n: Math.floor((d - T) / C) + 1, step: [0, 0, C] }, look(MARB)), Object.assign({ s: 'box', p: [r3(-w / 2 - 0.12), 0.9, r3(-d / 2 + T)], size: [0.25, 5.7, 0.7], n: Math.floor((d - T) / C) + 1, step: [0, 0, C] }, look(MARB)));
         allRows(w, d, 2, GLT, 1.4); cornice(w, d, 6.5, MARB, 0.5, 0.5);
@@ -247,7 +247,7 @@ module.exports.build = function (api) {
     };
     B.annex = (w, d) => {   // roof route: brutalist — the upper floor hangs over a glass ground floor, fins all round, a roof greenhouse + a tank
         const ins = hungTiers ? 0 : 2.6;   // (12-01) hollowed (the chemistry classroom inside): the glass floor fills the box, no 1.3 m arcade the walk-in's walls would close
-        box(0, 0, 0, w - ins, 3.5, d - ins, GLD, { top: false }); box(0, 3.5, 0, w, 3.5, d, CONC, { top: false, under: true });
+        box(0, 0, 0, w - ins, 3.5, d - ins, GLD, { top: false }); box(0, 3.5, 0, w, 3.5, d, CONC, { top: false, under: !hungTiers });   // (12-01) no soffit over the arcade when there is none: it was a black ceiling in the classroom
         const nx = Math.floor((w - 0.9) / T) + 1, nz = Math.floor((d - 0.9) / T) + 1;
         P.push(Object.assign({ s: 'box', p: [r3(-w / 2 + 0.9), 3.7, r3(d / 2 + 0.2)], size: [0.25, 3.1, 0.5], n: nx, step: [T, 0, 0] }, look(CONCD)), Object.assign({ s: 'box', p: [r3(-w / 2 + 0.9), 3.7, r3(-d / 2 - 0.2)], size: [0.25, 3.1, 0.5], n: nx, step: [T, 0, 0] }, look(CONCD)));
         P.push(Object.assign({ s: 'box', p: [r3(w / 2 + 0.2), 3.7, r3(-d / 2 + 0.9)], size: [0.5, 3.1, 0.25], n: nz, step: [0, 0, T] }, look(CONCD)), Object.assign({ s: 'box', p: [r3(-w / 2 - 0.2), 3.7, r3(-d / 2 + 0.9)], size: [0.5, 3.1, 0.25], n: nz, step: [0, 0, T] }, look(CONCD)));
@@ -423,7 +423,7 @@ module.exports.build = function (api) {
             [-0.28, 0.2].forEach(a => unit(x + a * w, y, z - 0.22 * d, false)); stack(x + 0.34 * w, y, z + 0.26 * d, false);
             box(x - 0.36 * w, y, z + 0.22 * d, 1.1, 0.35, 1.1, IRON); box(x + 0.05 * w, y, z + 0.3 * d, 2.2, 0.5, 0.5, ['urban:MetalCorrugatedPainted1a', 0xffffff]);
         };
-        if (walkedRoof) plant(0, 7, 0, walkedRoof[0], walkedRoof[1], true);
+        if (walkedRoof && !hungTiers) plant(0, 7, 0, walkedRoof[0], walkedRoof[1], true);   // (12-01) not over a hollowed hall: a block hung on its roof is ground to the furniture under it (data.js hqTerrainHeight), the desks stood on the AC units
         else if (FLAT[kind] && shellBox) plant(shellBox.p[0], FLAT[kind], shellBox.p[2], shellBox.size[0], shellBox.size[2], false);
         /* NEW HAVEN: IVY on the SOUTH wall of every old-college building (the face that looks down the room's +z, whatever way the building
            is turned): three ragged leaf patches climbing from each end of the wall; on a wall with a door only the corner ones */
@@ -469,12 +469,12 @@ module.exports.build = function (api) {
             g: [['piano', 'dais', 'boardL', 'lectern', 'screen', 'boardR', 'demo', ''], ['seats', 'seats', 'seats', '', '', 'seats', 'seats', 'seats'],
                 ['seats', 'seats', 'seats', '', '', 'seats', 'seats', 'seats'], ['seats', 'seats', 'seats', '', '', 'seats', 'seats', 'seats'], ['', '', '', '', '', '', '', ''],
                 ['teach', '', 'desks', '', '', 'notices', 'tower', 'tower'], ['teach2', 'desksR', 'desks', '', '', '', 'tower', 'tower']],
-            part: [[0, 2, 1, 2], [2, 2, 3, 2], [3, 0, 3, 2]] },   // the seminar classroom: its own doorway off the cross aisle (column 1)
+            part: [[0, 2, 1, 2], [2, 2, 3, 2], [3, 0, 3, 2]], partL: ['urban:PlasterWallPainted1a', 0xf0e2c0] },   // the seminar classroom: its own doorway off the cross aisle (column 1)
         observatory: { floorIn: 'urban:TileMarble1a', keyIn: 'urban:PlasterWallPainted1a', doors: [['f', 0, 2.6], ['r', 0, 1.98]],
             g: [['charts', 'case', 'orrery', 'pseat', 'pseat', 'pseat', 'logdesk', 'files'], ['', '', '', 'pseat', 'proj', 'pseat', '', ''],
                 ['btele', '', 'globe', 'pseat', '', 'pseat', '', 'tele'], ['', '', '', '', '', '', '', ''], ['tele', '', 'meteor', '', '', 'mbench', '', 'charts2'],
                 ['', '', '', '', '', '', '', ''], ['mbench', '', 'gift', '', '', '', '', 'plant']],
-            part: [[3, 4, 3, 7], [6, 4, 6, 7], [3, 4, 4, 4], [5, 4, 6, 4]], dome: [3, 0, 3, 3] },   // dome: the planetarium's squares [c, r, nc, nr] from the back-left
+            part: [[3, 4, 3, 7], [6, 4, 6, 7], [3, 4, 4, 4], [5, 4, 6, 4]], partL: ['urban:PlasterWallPainted1a', 0x34467a], dome: [3, 0, 3, 3] },   // dome: the planetarium's squares [c, r, nc, nr] from the back-left
         bookshop: { floorIn: 'calm_planks', keyIn: 'urban:PlasterWallPainted1a', doors: [['f', 3.8, 1.98]],
             g: [['shelfw', 'shelfw', 'shelfw'], ['nook', 'shelf', 'stair'], ['', 'shelf', ''], ['btill', '', ''], ['bdisplay', '', '']], gallery: true },
         annex: { floorIn: 'calm_tiles', keyIn: 'urban:PlasterWallPainted1a', doors: [['f', 0, 2.6]],
@@ -537,14 +537,14 @@ module.exports.build = function (api) {
             mbench: (x, z) => { prop('metro_bench', x, z, 0); fill(x, z, 0.9); },
             /* THE REAL INSIDES (12-01): the lecture hall, the observatory, the bookshop, the chemistry classroom */
             dais: (x, z) => { box(x, 0, z, cw, 0.3, cd, ['calm_planks', 0x6a4428]); fill(x, z, 0.3); },
-            boardL: (x, z) => { FILL.dais(x, z); prop('jsch_board_blank', x, z - cd / 2 + 0.18, 180, 1.35, true); },
-            boardR: (x, z) => { FILL.dais(x, z); prop('jsch_board', x, z - cd / 2 + 0.18, 180, 1.35, true); },
-            lectern: (x, z) => { FILL.dais(x, z); prop('lectern', x, z + 0.4, 180, 0.3, true); prop('jsch_pointer', x + 1.0, z - cd / 2 + 0.25, 180, 0.3, true); },
-            screen: (x, z) => { FILL.dais(x, z); P.push(Object.assign({ s: 'quad', p: [r3(x), 2.0, r3(z - cd / 2 + 0.2)], size: [3.2, 2.4] }, look(['urban:PlasterWallPainted1a', 0xffffff]), { glow: 0.35, kind: 'wall' })); box(x, 4.4, z - cd / 2 + 0.25, 3.4, 0.14, 0.14, DARK, { under: true }); },
-            piano: (x, z) => { FILL.dais(x, z); prop('decor_piano', x, z - 0.4, 180, 0.3, true); },
-            demo: (x, z) => { FILL.dais(x, z); prop('steel_table', x, z, 0, 0.3, true); prop('lab_glassware', x - 0.3, z, 170, 1.12, true); prop('microscope', x + 0.4, z + 0.1, 180, 1.12, true); },
+            boardL: (x, z) => { FILL.dais(x, z); prop('jsch_board_blank', x, z - cd / 2 + 0.45, 180, 1.35); },
+            boardR: (x, z) => { FILL.dais(x, z); prop('jsch_board', x, z - cd / 2 + 0.45, 180, 1.35); },
+            lectern: (x, z) => { FILL.dais(x, z); prop('lectern', x, z + 0.4, 180, 0.3); prop('jsch_pointer', x + 1.0, z - cd / 2 + 0.55, 180, 0.3); },
+            screen: (x, z) => { FILL.dais(x, z); P.push(Object.assign({ s: 'quad', p: [r3(x), 2.0, r3(z - cd / 2 + 0.4)], size: [3.2, 2.4] }, look(['urban:PlasterWallPainted1a', 0xffffff]), { glow: 0.35, kind: 'wall' })); box(x, 4.4, z - cd / 2 + 0.45, 3.4, 0.14, 0.14, DARK, { under: true }); },
+            piano: (x, z) => { FILL.dais(x, z); prop('decor_piano', x, z - 0.4, 180, 0.3); },
+            demo: (x, z) => { FILL.dais(x, z); prop('steel_table', x, z, 0, 0.3); prop('lab_glassware', x - 0.3, z, 170, 1.12); prop('microscope', x + 0.4, z + 0.1, 180, 1.12); },
             seats: (x, z) => { [-0.85, 0.85].forEach(a => prop('cinema_seat_row', x, z + a, 0)); fill(x, z, 1.1); },
-            teach: (x, z) => { prop('jsch_platform', x - 0.95, z, 90); prop('jsch_podium', x - 0.6, z, 90, 0.1, true); prop('jsch_board', -W / 2 + ox + 0.2, z + cd / 2, 90, 1.0, true); fill(x, z, 1.0); },
+            teach: (x, z) => { prop('jsch_platform', x - 0.95, z, 90); prop('jsch_podium', x - 0.6, z, 90, 0.1); prop('jsch_board', -W / 2 + ox + 0.45, z + cd / 2, 90, 1.0); fill(x, z, 1.0); },
             teach2: (x, z) => { prop('jsch_cabinet', x - 1.4, z + 0.6, 90); prop('jsch_cubby_small', x + 0.6, z + cd / 2 - 0.3, 180); fill(x, z, 1.8); },
             desks: (x, z) => { [[-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8], [0.8, 0.8]].forEach(([a, b], i) => prop(['jsch_desk_set', 'jsch_desk_set_bare', 'jsch_desk_set_red', 'jsch_desk_set_bare'][i], x + a, z + b, 270)); fill(x, z, 0.9); },
             desksR: (x, z) => { FILL.desks(x, z); },
@@ -553,19 +553,19 @@ module.exports.build = function (api) {
             pseat: (x, z) => { const D0 = R.dome, cx = ox - W / 2 + (D0[0] + D0[2] / 2) * cw, cz = oz - D / 2 + (D0[1] + D0[3] / 2) * cd, f = Math.round(Math.atan2(cx - x, -(cz - z)) * 180 / Math.PI / 45) * 45;   // a row of seats turned to the projector
                 prop('cinema_seat_row', x, z, ((f % 360) + 360) % 360); fill(x, z, 1.1); },
             proj: (x, z) => { prop('star_projector', x, z, 0); fill(x, z, 1.7); },
-            charts: (x, z) => { prop('star_chart', x, z - cd / 2 + 0.3, 180, 1.3, true); prop('psx_display_cabinet_mp_1', x, z - 0.6, 180); fill(x, z, 2.1); },
-            charts2: (x, z) => { prop('star_chart', x + cw / 2 - 0.3, z, 270, 1.3, true); prop('psx_display_cabinet_mp_1', x + 0.6, z, 270); fill(x, z, 2.1); },
-            logdesk: (x, z) => { prop('tanker_desk', x, z - 0.3, 180); prop('office_chair', x, z + 0.6, 0); prop('banker_lamp', x - 0.5, z - 0.4, 180, 0.76, true); fill(x, z, 1.0); },
-            gift: (x, z) => { box(x, 0, z, 3.2, 1.05, 0.9, ['calm_planks', 0xb89878]); prop('cash_register', x - 0.5, z, 0, 1.05, true); prop('globe_lamp', x + 0.9, z, 0, 1.05, true); board(x, 1.9, z - 0.2, 2.4, 0.5, 0, 'GIFT SHOP', '#ffffff', '#24584a'); fill(x, z, 1.2); },
+            charts: (x, z) => { prop('star_chart', x, z - cd / 2 + 0.45, 180, 1.3); prop('psx_display_cabinet_mp_1', x, z - 0.6, 180); fill(x, z, 2.1); },
+            charts2: (x, z) => { prop('star_chart', x + cw / 2 - 0.45, z, 270, 1.3); prop('psx_display_cabinet_mp_1', x + 0.6, z, 270); fill(x, z, 2.1); },
+            logdesk: (x, z) => { prop('tanker_desk', x, z - 0.3, 180); prop('office_chair', x, z + 0.6, 0); prop('banker_lamp', x - 0.5, z - 0.4, 180, 0.76); fill(x, z, 1.0); },
+            gift: (x, z) => { box(x, 0, z, 3.2, 1.05, 0.9, ['calm_planks', 0xb89878]); prop('cash_register', x - 0.5, z, 0, 1.05); prop('globe_lamp', x + 0.9, z, 0, 1.05); board(x, 1.9, z - 0.2, 2.4, 0.5, 0, 'GIFT SHOP', '#ffffff', '#24584a'); fill(x, z, 1.2); },
             plant: (x, z) => { prop('potted_plant', x, z, 0); },
-            nook: (x, z) => { prop('psx_armchair_1', x - 0.6, z - 0.4, 200); prop('psx_coffee_table_1', x + 0.5, z + 0.5, 0); prop('banker_lamp', x + 0.5, z + 0.5, 0, 0.45, true); fill(x, z, 1.0); },
-            btill: (x, z) => { box(x, 0, z, 3.2, 1.0, 0.9, ['calm_planks', 0x5a3820]); prop('cash_register', x + 0.6, z, 0, 1.0, true); prop('psx_book_mp_3', x - 0.6, z, 20, 1.0, true); prop('psx_book_mp_7', x - 0.5, z + 0.1, 70, 1.05, true); fill(x, z, 1.2); },
-            bdisplay: (x, z) => { box(x, 0, z, 2.8, 0.7, 2.0, ['calm_planks', 0x7a5030]); [[-0.9, -0.4], [-0.3, 0.3], [0.4, -0.3], [1.0, 0.4]].forEach(([a, b], i) => prop('psx_book_mp_' + (2 + i * 2), x + a, z + b, i * 37, 0.7, true)); fill(x, z, 0.9); },
-            demo2: (x, z) => { box(x, 0, z - 0.3, 3.4, 0.95, 1.2, ['calm_tiles', 0xd8dce2]); box(x, 0.95, z - 0.3, 3.5, 0.06, 1.3, ['calm_gunmetal', 0x30343a], { under: true }); prop('sink_row', x + 1.0, z - 0.4, 180, 0, true);
-                prop('lab_glassware', x - 0.8, z - 0.3, 190, 1.01, true); prop('jsch_board_blank', x, z - cd / 2 + 0.18, 180, 1.3, true); board(x + 1.2, 2.55, z - cd / 2 + 0.25, 1.4, 0.8, 0, 'PERIODIC TABLE', '#1a1a1a', '#f4ecd8'); fill(x, z, 1.1); },
+            nook: (x, z) => { prop('psx_armchair_1', x - 0.6, z - 0.4, 200); prop('psx_coffee_table_1', x + 0.5, z + 0.5, 0); prop('banker_lamp', x + 0.5, z + 0.5, 0, 0.45); fill(x, z, 1.0); },
+            btill: (x, z) => { box(x, 0, z, 3.2, 1.0, 0.9, ['calm_planks', 0x5a3820]); prop('cash_register', x + 0.6, z, 0, 1.0); prop('psx_book_mp_3', x - 0.6, z, 20, 1.0); prop('psx_book_mp_7', x - 0.5, z + 0.1, 70, 1.05); fill(x, z, 1.2); },
+            bdisplay: (x, z) => { box(x, 0, z, 2.8, 0.7, 2.0, ['calm_planks', 0x7a5030]); [[-0.9, -0.4], [-0.3, 0.3], [0.4, -0.3], [1.0, 0.4]].forEach(([a, b], i) => prop('psx_book_mp_' + (2 + i * 2), x + a, z + b, i * 37, 0.7)); fill(x, z, 0.9); },
+            demo2: (x, z) => { box(x, 0, z - 0.3, 3.4, 0.95, 1.2, ['calm_tiles', 0xd8dce2]); box(x, 0.95, z - 0.3, 3.5, 0.06, 1.3, ['calm_gunmetal', 0x30343a], { under: true }); prop('sink_row', x + 1.0, z - 0.4, 180, 0);
+                prop('lab_glassware', x - 0.8, z - 0.3, 190, 1.01); prop('jsch_board_blank', x, z - cd / 2 + 0.45, 180, 1.3); board(x + 1.2, 2.55, z - cd / 2 + 0.55, 1.4, 0.8, 0, 'PERIODIC TABLE', '#1a1a1a', '#f4ecd8'); fill(x, z, 1.1); },
             lbench: (x, z) => { box(x, 0, z, 3.4, 0.9, 1.3, ['calm_tiles', 0xe8ecf0]); box(x, 0.9, z, 3.5, 0.06, 1.4, ['calm_gunmetal', 0x2a2e34], { under: true });
-                prop('microscope', x - 0.8, z - 0.2, 0, 0.96, true); prop('lab_glassware', x + 0.8, z - 0.25, 20, 0.96, true); [-0.9, 0.9].forEach(a => prop('jsch_chair', x + a, z + 1.0, 0)); fill(x, z, 1.0); },
-            shower: (x, z) => { prop('shower_stall', x + 0.6, z + 0.3, 270); prop('fire_extinguisher', x - 1.2, z + 1.4, 180, 0, true); fill(x, z, 2.2); },
+                prop('microscope', x - 0.8, z - 0.2, 0, 0.96); prop('lab_glassware', x + 0.8, z - 0.25, 20, 0.96); [-0.9, 0.9].forEach(a => prop('jsch_chair', x + a, z + 1.0, 0)); fill(x, z, 1.0); },
+            shower: (x, z) => { prop('shower_stall', x + 0.6, z + 0.3, 270); prop('fire_extinguisher', x - 1.2, z + 1.4, 180, 0); fill(x, z, 2.2); },
             /* THE SECOND PASS (mondo 11-13 22:33: "make a list of models needed/wanted but not in the bucket or game, and make meshy versions of
                them ... Focus on aesthetic, vibe, atmosphere for the interiors"): the University's own Meshy pieces, each on whole squares */
             fhood: (x, z) => { prop('fume_hood', x, z - 0.95, 180); prop('lab_glassware', x - 0.5, z - 0.95, 190, 0.92); fill(x, z, 2.4); },
@@ -592,7 +592,7 @@ module.exports.build = function (api) {
         const edge = (e, L, glass) => { const x0 = ox - W / 2 + e[0] * cw, x1 = ox - W / 2 + e[2] * cw, z0 = oz + D / 2 - e[1] * cd, z1 = oz + D / 2 - e[3] * cd, hh = Math.min(H, 3.2);
             if (Math.abs(x0 - x1) < 0.01) box(x0, 0, (z0 + z1) / 2, 0.12, hh, Math.abs(z1 - z0), L, glass ? { kind: 'glass', win: 'keep' } : {}); else box((x0 + x1) / 2, 0, z0, Math.abs(x1 - x0), hh, 0.12, L, glass ? { kind: 'glass', win: 'keep' } : {});
             seg(x0, z0, x1, z1, hh); };
-        (R.glass || []).forEach(e => edge(e, ['urban:GlassWindowSquare1a', 0xcfe4ee], true)); (R.part || []).forEach(e => edge(e, ['urban:PlasterWallPainted1a', 0xffffff], false));
+        (R.glass || []).forEach(e => edge(e, ['urban:GlassWindowSquare1a', 0xcfe4ee], true)); (R.part || []).forEach(e => edge(e, R.partL || ['urban:PlasterWallPainted1a', 0xffffff], false));   // `partL` (12-01): the partition in the room's own paint
         if (R.gate) { const x = ox - W / 2 + (R.gate[0] + 0.5) * cw, z = oz + D / 2 - (R.gate[1] + 0.5) * cd; [-1, 1].forEach(a => box(x + a * 1.55, 0, z, 0.3, 2.4, 1.0, DARK)); box(x, 2.4, z, 3.4, 0.3, 1.0, DARK, { under: true }); board(x, 2.45, z + 0.51, 2.6, 0.22, 0, 'SCAN', '#f0d040', '#202428'); }
         if (R.planets) [[0.18, 0.5, 0xe8a040], [0.3, 0.32, 0x6aa8e0], [0.42, 0.42, 0xd86040], [0.56, 0.75, 0xd8b890], [0.7, 0.6, 0xe0d0a0], [0.82, 0.36, 0x8ac8d8]].forEach(([a, r, col], i) => { const x = ox - W / 2 + a * W, z = oz + (i % 2 ? 0.5 : -0.5), y = 4.2 + (i % 3) * 0.3;
             cyl(x, y - r, z, 0.03, r, [null, col], 10, r, { glow: 0.5 }); P.push({ s: 'dome', p: [r3(x), r3(y), r3(z)], r, h: r, seg: 10, rings: 4, tint: col, glow: 0.5 }); cyl(x, y + r, z, 0.015, Math.max(0.3, H - y - r), DARK, 4, null, { cap: false }); });
