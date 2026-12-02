@@ -90504,6 +90504,13 @@ const ThreeRenderer = (function () {
             var times = [[10, 10], [3, 40], [7, 22], [11, 58], [1, 5]];   // none of them agree
             for (var i = 0; i < 5; i++) {
                 var x = (-1 + i * 0.5) * U, y = 0.37 * U;
+                /* THE REAL CLOCKS (12-02, mondo: real assets, never code-built ones): a Home Interior pack wall clock a city, 0.32 m across; the
+                   code dial below shows only if the pack row is missing (the labels stay: they are the joke) */
+                var rc = (typeof _hqCatGlb === 'function') ? _hqCatGlb(['home_wooden_white_round_wall_clock', 'home_old_wooden_brown_round_wall_clock', 'home_wooden_black_round_wall_clock'][i % 3], U, { h: 0.32 }) : null;
+                if (rc) { rc.position.set(x, y - 0.16 * U, 0.06 * U); g.add(rc);
+                    var rtx = (typeof _hzTextTex === 'function') ? _hzTextTex('hqclk_' + i, [names[i]], { w: 256, h: 64, bg: '#15151a', color: '#e9dfc6', pad: 0.2 }) : null;
+                    if (rtx) { var rl = new THREE.Mesh(new THREE.PlaneGeometry(0.42 * U, 0.105 * U), new THREE.MeshBasicMaterial({ map: rtx })); rl.position.set(x, 0.1 * U, 0.045 * U); g.add(rl); }
+                    continue; }
                 var ring = new THREE.Mesh(new THREE.CylinderGeometry(0.15 * U, 0.15 * U, 0.05 * U, 28), rim); ring.rotation.x = Math.PI / 2; ring.position.set(x, y, 0.065 * U); g.add(ring);
                 var dial = new THREE.Mesh(new THREE.CylinderGeometry(0.13 * U, 0.13 * U, 0.056 * U, 28), face); dial.rotation.x = Math.PI / 2; dial.position.set(x, y, 0.068 * U); g.add(dial);
                 for (var t = 0; t < 12; t++) { var tk = _hqBox(0.008, t % 3 ? 0.018 : 0.03, 0.004, hand); tk.geometry.translate(0, (0.115 - (t % 3 ? 0.009 : 0.015)) * U, 0); tk.rotation.z = -t / 12 * Math.PI * 2; tk.position.set(x, y, 0.098 * U); g.add(tk); }
@@ -90610,6 +90617,9 @@ const ThreeRenderer = (function () {
                 b.position.set((-0.45 + i * 0.18) * U, (H - 0.045) * U, 0.075 * U); g.add(b);
             }
             var sill = _hqBox(W, 0.04, 0.08, chrome); sill.position.set(0, 0.02 * U, 0.04 * U); g.add(sill);
+            /* THE REAL MIRROR (12-02, mondo: real assets): the Home Interior pack's tall wall mirror (home_wall_mirror_06) in place of the code frame + glass */
+            var rm = (typeof _hqCatGlb === 'function') ? _hqCatGlb('home_wall_mirror_06', U, { h: H - 0.1, hide: [frame, glass, sheen, sill] }) : null;
+            if (rm) { rm.position.set(0, 0.02 * U, 0.02 * U); g.add(rm); }
             return g;
         },
         barber_pole: function (U) {
@@ -92597,12 +92607,23 @@ const ThreeRenderer = (function () {
             try { if (typeof hqRoomRegister === 'function') rooms = hqRoomRegister().map(function (r) { return (r.no + ' · ' + r.label).slice(0, 22); }); } catch (e) {}
             if (!rooms.length) rooms = ['NO SIGNAL'];
             var screens = [];
-            for (var i = 0; i < 9; i++) {
+            /* THE REAL SETS (12-02, mondo: "u dont want code generated shitty looking bullshit when we have real assets"): the rack is twelve of
+               the PSX Home Interior pack's CRTs (home_tv_07, 0.51 x 0.50 x 0.34 m) stacked 3 x 4 off the floor, each feed on its own set's glass
+               (0.40 x 0.22 m, its middle 0.28 m over the set's foot). The code shell shows only if the pack row is missing. */
+            var sets = [];
+            for (var tr = 0; tr < 4 && sets; tr++) for (var tc = 0; tc < 3; tc++) {
+                var tv = (typeof _hqCatGlb === 'function') ? _hqCatGlb('home_tv_07', U, {}) : null; if (!tv) { sets = null; break; }
+                tv.position.set((tc - 1) * 0.53 * U, tr * 0.505 * U, 0.17 * U); g.add(tv); sets.push(tv);
+            }
+            if (sets) shell.visible = false;
+            for (var i = 0; i < (sets ? 12 : 9); i++) {
                 var col = i % 3, row = Math.floor(i / 3);
                 var tex = null, cv = null, ctx = null;
                 if (typeof document !== 'undefined') { cv = document.createElement('canvas'); cv.width = 160; cv.height = 120; ctx = cv.getContext('2d'); tex = new THREE.CanvasTexture(cv); tex.minFilter = THREE.LinearFilter; }
                 var m = new THREE.Mesh(new THREE.PlaneGeometry(0.56 * U, 0.42 * U), tex ? new THREE.MeshBasicMaterial({ map: tex }) : _hqBasic(0x1a2a3a));
-                m.position.set((-W / 2 + 0.36 + col * 0.64) * U, (H - 0.4 - row * 0.7) * U, 0.605 * U); g.add(m);
+                if (sets) { m.scale.set(0.40 / 0.56, 0.24 / 0.42, 1); m.position.set((col - 1) * 0.53 * U, (row * 0.505 + 0.295) * U, 0.345 * U); }
+                else m.position.set((-W / 2 + 0.36 + col * 0.64) * U, (H - 0.4 - row * 0.7) * U, 0.605 * U);
+                g.add(m);
                 screens.push({ cv: cv, ctx: ctx, tex: tex, room: (i * 5 + 3) % rooms.length, next: 4 + i * 1.3, dead: (i === 4) });
             }
             function draw(s, t) {
@@ -92909,6 +92930,10 @@ const ThreeRenderer = (function () {
             var cv = null, tex = null, ctx = null;
             if (typeof document !== 'undefined') { cv = document.createElement('canvas'); cv.width = 256; cv.height = 160; ctx = cv.getContext('2d'); tex = new THREE.CanvasTexture(cv); tex.minFilter = THREE.LinearFilter; }
             var scr = new THREE.Mesh(new THREE.PlaneGeometry(1.9 * U, 1.1 * U), tex ? new THREE.MeshBasicMaterial({ map: tex }) : _hqBasic(0x201838)); scr.position.set(0, 0.6 * U, 0.105 * U); g.add(scr);
+            /* THE REAL SET (12-02, mondo: real assets, never code-built screens): the Home Interior pack's big flat set (home_tv_08, 1.2 x 0.92 m,
+               its glass 1.12 x 0.75 m over a short foot) at 1.58 x, the glass where the code frame's was; the dream feed on its glass */
+            var flat = (typeof _hqCatGlb === 'function') ? _hqCatGlb('home_tv_08', U, { h: 0.92 * 1.583 }) : null;
+            if (flat) { flat.position.set(0, (0.6 - 0.52 * 1.583) * U, 0.26 * U); g.add(flat); frame.visible = false; scr.scale.set(1.77 / 1.9, 1.19 / 1.1, 1); scr.position.set(0, 0.6 * U, 0.52 * U); }
             var seed = (_hqProcSeed++) * 0.6, acc = 0;
             function draw(t) {
                 if (!ctx) return;
