@@ -16511,3 +16511,41 @@ Plan picture: `/mnt/project-files/dumb-psychic-classroom/plan.png` (+ `where.png
   and the room's ground under it reads as the wall's top (7 m): it needs `floor: true` (+ `noSeat`) or it hangs over the ceiling. Chalk text
   in front of it at v 3.16.
 - Real lights: none added (the base's ten are taken). Fights fit: the desks are decor.
+
+## THE CONSPIRACY THEORIST'S GARAGE (2026-12-01, Disaster City, Southside Homes P01-03-B2)
+mondo 12-01: "I like the conspiracy theorist having a garage" (the place-ideas doc), then on the plan pictures (`/mnt/project-files/ct-garage/`): "it'd be
+nice if there was a podcast set up too in his living room. and yes replace the homosapien. no plans for a shop yet."
+- **The house:** the second of the two House-pack houses at Southside Homes (P01-03-B2, room x -273.4, z 327.25, face 270). It is the catalogue key
+  `city_house_garage`: the same model with its black roll-up door ROLLED UP (`bake-house-garage.py`: the door's 24 front vertices squeezed into a roll
+  under the lintel, y 2.75-3.07; the wall had the opening already). B1 (the Gangster's) keeps `city_house`.
+- **The rows:** data.js `HQ_WALK_IN_PROPS.city_house_garage` = city_house's room + a front gap under the door (`u -4.445, w 3.3, h 2.2`) + the partition's
+  walls (across the garage's back at model z -0.9, down its house side at x -1.5, a doorway z -0.05..1.15 with a leaf) + the furnish. The partition's
+  FACES, the red string, the pinned papers, THE PROOF shelf, the tape label and the foil are R.js's arch row `dc:P01-03-B2-garage` (the
+  walk-in rows cannot draw an inside wall): `ctGarage()` in `docs/disaster-city/districts/R.js`, same frame as the house (model metres). After a change:
+  `node bake-disaster-city.js`.
+- **The garage (5 x 7 m):** back wall = the red string wall (two pin boards, two maps, ten papers, fourteen pins, twenty strings), THE PROOF shelf in its
+  middle (lit strip over it: the cereal box FRUIT LOOPS, the sign LOONEY TOONS, a framed photo: each as it WAS, mondo's default since he did not pick);
+  left wall = two tape shelves under "FOR ME. DON’T TRUST ME.", the foil-lined cot, the newspapers by the door; right wall = his desk (the steel table,
+  a tube TV with his tape in, the VCR, the field radio, a folding chair), the filing cabinet, the washer that stood here before; the evidence board
+  on wheels in the back corner, the tool board (antenna wire and foil) by the door into the house, a bare bulb and the strip light overhead; the dish on
+  the lawn. Ways in: under the door from the drive, or the door off the hall.
+- **The podcast set:** the dining table is his studio: the gaming chair and the guest's chair, two desk mics, a monitor and keyboard, two speakers, a
+  cassette player, the ring light with the phone on it.
+- **He lives here:** HQ_CITY_RESIDENTS `conspiracy theorist` home `P01-03-B2` (`Southside Homes`; was the Tenement), the spawn row's `homes` too. The
+  Homosapien was taken out of the city's residents 11-17 (claims.md), so nobody moved out.
+
+
+## THE HOME PACK, GAME-WIDE (2026-12-01)
+mondo 12-01: "Also added this home interior pack, use it here and start another to use it throughout the entire game in any interiors or rooms it
+would be appropriate, there some stuff for the players office too which is still supposed to be a janitors closet". The pack = `home_*`
+(models-assets.md "THE PSX HOME INTERIOR PACK"; imported once by the garage thread).
+- **Disaster City:** every opened walk-in is dressed through THE INTERIOR KITS (`docs/interiors/kits.js`, `HOME` + `homeWall` + `besideDoor`),
+  so `node bake-disaster-city.js` puts the pack in every flat, office, shop, antique shop, bar and store room the open-doors pass furnishes. Wall
+  pieces hang on the back wall over the door's column or on the front wall beside the door (never over a furnished square). Adding a kit's piece
+  re-rolls the kit's picks (the seed's numbers shift), so the rooms are re-dressed, never emptied.
+- **DOOR HQ:** data.js rows marked THE HOME PACK in `office` (YOUR OFFICE: cleaning bottles, bulbs and a spare tube on his shelves, two straw
+  brooms, a dustpan, buckets, the plunger by the drain, the vacuum along the south wall, a rusty radiator, a pin board; the corner scene F shows is
+  untouched), `lostfound`, `clockroom`, `laundry`, `supply`, `executive`, `records`, `cubicles`, `continuity`, `cryptid`, `spirit`,
+  `extraterrestrial`. `node find-doorways.js` on them: clear, except the Laundry's old steel table + carts (before this pass).
+- **Not done yet (other zones):** the Ranch farmhouse, the Ski Lodge, the North Pole houses and New Haven (its interiors thread was mid-build)
+  are the next fits; the Woods and the Haunted House are mondo's own.

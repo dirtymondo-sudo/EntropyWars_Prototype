@@ -35545,6 +35545,7 @@ const DOOR_HQ = {
         city_vhs_shop_inside: { file: 'world/packs/elbolilloduro/ebd_vhsshop_city_vhs_shop_inside.glb', base: 'asset', span: 14.86, foot: 0 },   // the tape shelves, the counter, the back room, the staff toilet (the pack scene's own; its basement stays under the street)
         city_vhs_shop_shut: { file: 'ebd_vhsshop_city_vhs_shop.glb',          base: 'misc', span: 14.86, foot: 6,   rect: { hw: 7.4,   hd: 6.8 },   block: true },   // the old solid cut (no inside)
         city_house:         { file: 'world/packs/elbolilloduro/ebd_house_city_house_open.glb', base: 'asset', span: 20.17, foot: 0, hover: -0.55 },   // front 14.4 m (the garage), 20.2 deep, 9.1 high, a back porch; walk-in (THE CITY INSIDES, 11-23): its front and back door leaves are out, HQ_WALK_IN_PROPS lines and furnishes it (the pack's house is an empty shell); sunk 0.55 m so its porch floor is the ground
+        city_house_garage:  { file: 'world/packs/elbolilloduro/ebd_house_city_house_garage.glb', base: 'asset', span: 20.17, foot: 0, hover: -0.55 },   // THE CONSPIRACY THEORIST'S GARAGE (2026-12-01): the same house, its roll-up garage door rolled up (bake-house-garage.py); HQ_WALK_IN_PROPS walls the garage off and fills it (Southside Homes P01-03-B2)
         city_house_shut:    { file: 'ebd_house_city_house.glb',               base: 'misc', span: 20.17, foot: 7,   rect: { hw: 7.2,   hd: 10.1 },  block: true },   // the old solid cut
         city_quequis_house: { file: 'world/packs/elbolilloduro/ebd_quequis_city_quequis_house_open.glb', base: 'asset', span: 31.69, foot: 0 },   // front 31.7 m, 12.1 deep, 5.6 high (a shop with a house behind one wall); walk-in (THE CITY INSIDES, 11-23): HQ_WALK_IN_PROPS
         city_quequis_house_inside: { file: 'world/packs/elbolilloduro/ebd_quequis_city_quequis_house_inside.glb', base: 'asset', span: 31.69, foot: 0 },   // the shop's counter and shelves, the house's rooms (the pack scene's own)
@@ -37832,6 +37833,9 @@ const DOOR_HQ = {
                 { key: 'fluorescent',    x: -3.5, z: -2.0, ceil: true, face: 90 },
                 { key: 'fluorescent',    x: 3.5,  z: -2.0, ceil: true, face: 90 },
                 { key: 'fluorescent',    x: 0,    z: 3.0,  ceil: true, face: 90 },
+                /* THE HOME PACK (2026-12-01, mondo: "use it throughout the entire game in any interiors or rooms it would be appropriate"; data.js `home_*`) */
+                { key: 'home_pin_board_02',     wall: 'n', x: -2.8, mount: 1.3 },
+                { key: 'home_metal_gray_safe_box', x: 6.4, z: -5.4, face: 270 },
             ],
             agents: [],
             npcSpots: [],
@@ -37894,6 +37898,9 @@ const DOOR_HQ = {
                 { key: 'psx_ceiling_lamp_4_on', x: 0, z: -2.6, ceil: true },
                 { key: 'psx_ceiling_lamp_4_on', x: -5.0, z: 0.5, ceil: true },
                 { key: 'psx_ceiling_lamp_4_on', x: 3.6, z: 1.6, ceil: true },
+                /* THE HOME PACK (2026-12-01, mondo: "use it throughout the entire game in any interiors or rooms it would be appropriate"; data.js `home_*`) */
+                { key: 'home_camera_02',        x: -0.35, z: -2.95, y: 0.76, face: 200 },
+                { key: 'home_rucksack',         x: 7.2, z: 4.9, face: 250 },
             ],
             agents: [],
             npcSpots: [],
@@ -37952,6 +37959,11 @@ const DOOR_HQ = {
                 { key: 'lit_candle',     x: 6.4, z: -4.6 },
                 { key: 'lit_candle',     x: 6.75, z: -4.95 },
                 { key: 'reel_to_reel',   x: 8.3, z: -1.5, face: 270 },
+                /* THE HOME PACK (2026-12-01, mondo: "use it throughout the entire game in any interiors or rooms it would be appropriate"; data.js `home_*`) */
+                { key: 'home_gramophone',       x: -6.6, z: -6.1, face: 160 },
+                { key: 'home_antique_doll',     x: -7.75, z: 1.7, face: 90 },               // on the floor by the rocking chair, facing the room
+                { key: 'home_wall_mirror_brk_02', wall: 'w', z: 3.2, mount: 1.2 },
+                { key: 'home_chrome_large_birdcage', x: 7.9, z: 3.8, face: 270 },
             ],
             agents: [],
             npcSpots: [],
@@ -38005,6 +38017,9 @@ const DOOR_HQ = {
                 { key: 'globe_lamp',     x: -7.9, z: -2.2 },
                 { key: 'lava_lamp_floor', x: -8.0, z: -6.2 },
                 { key: 'lava_lamp_floor', x: 8.0,  z: -6.2 },
+                /* THE HOME PACK (2026-12-01, mondo: "use it throughout the entire game in any interiors or rooms it would be appropriate"; data.js `home_*`) */
+                { key: 'home_camera_03',        x: 3.0, z: 1.35, y: 0.74, face: 140 },
+                { key: 'home_board_map_01',     wall: 'e', z: 3.5, mount: 1.3 },
             ],
             agents: [],
             npcSpots: [],
@@ -38108,6 +38123,32 @@ const DOOR_HQ = {
                 { key: 'fluorescent',   x: 3.0, z: -2.6, ceil: true, face: 90 },
                 { key: 'fluorescent',   x: 3.0, z: 2.6, ceil: true, face: 90 },
                 { key: 'fluorescent',   x: -3.6, z: 2.6, ceil: true, face: 90 },
+                /* THE HOME PACK (2026-12-01, mondo: "there some stuff for the players office too which is still supposed to be a janitors closet"):
+                   his cleaning kit on the shelves and in the mop corner; your corner by the door is left as scene F was approved */
+                { key: 'home_cleaning_product_01', x: 0.95, z: -4.9, y: 0.75, face: 175 },
+                { key: 'home_plastic_yellow_large_detergent_bottle_01', x: 1.5, z: -4.9, y: 0.75, face: 190 },
+                { key: 'home_plastic_white_sprayer_cleaner_01', x: 3.0, z: -4.9, y: 1.2, face: 160 },
+                { key: 'home_plastic_white_detergent_bottle_01', x: 3.35, z: -4.9, y: 1.2, face: 185 },
+                { key: 'home_plastic_green_bottle_soap_01', x: 3.7, z: -4.9, y: 1.2, face: 200 },
+                { key: 'home_cleaning_product_02', x: 5.75, z: -4.9, y: 0.75, face: 180 },
+                { key: 'home_bulb_01',          x: 6.0, z: -4.9, y: 1.2, face: 180 },
+                { key: 'home_bulb_02',          x: 6.15, z: -4.9, y: 1.2, face: 150 },
+                { key: 'home_fluorescent_tube_light', x: 5.5, z: -4.9, y: 1.6, face: 180 },   // the spare tube for the one that flickers
+                { key: 'home_tool_box_01',      x: 6.75, z: -1.2, y: 0.75, face: 270 },
+                { key: 'home_cleaning_product_03', x: 6.75, z: 0.8, y: 0.75, face: 260 },
+                { key: 'home_cleaning_product_04', x: 6.75, z: 1.25, y: 1.2, face: 280 },
+                { key: 'home_toilet_brush_base_01', x: 6.75, z: 2.95, y: 0.75, face: 270 },
+                { key: 'home_plastic_white_small_hand_cleaner_01', x: 6.75, z: 3.45, y: 1.2, face: 270 },
+                { key: 'home_brown_soap_dispenser_01', x: 6.75, z: 3.6, y: 0.75, face: 250 },
+                { key: 'home_straw_broom_01',   x: 3.1, z: 5.1, face: 0 },
+                { key: 'home_straw_broom_02',   x: 5.35, z: 5.1, face: 10 },
+                { key: 'home_dustpan_01',       x: 5.0, z: 5.05, face: 350 },
+                { key: 'home_metal_square_bucket', x: 5.7, z: 4.5, face: 20 },
+                { key: 'home_plastic_bucket_01', x: 1.9, z: 4.75, face: 340 },
+                { key: 'home_wooden_red_plunger', x: 4.45, z: 2.65, face: 30 },
+                { key: 'home_vacuum_cleaner',   x: -0.6, z: 4.6, face: 95 },
+                { key: 'home_rusty_metal_short_wall_heater', wall: 's', x: -2.0, mount: 0.3 },
+                { key: 'home_pin_board_02',     wall: 's', x: 1.6, mount: 1.2 },          // his duty roster: every floor, every night
             ],
             agents: [],
             npcSpots: [],
@@ -38328,6 +38369,13 @@ const DOOR_HQ = {
                 { key: 'potted_plant', x: -5.7, z: 5.6 },
                 { key: 'psx_ceiling_lamp_2_on', x: -3.5, z: -2, ceil: true }, { key: 'psx_ceiling_lamp_2_on', x: 3.5, z: -2, ceil: true },
                 { key: 'psx_ceiling_lamp_2_on', x: 0, z: 3, ceil: true },
+                /* THE HOME PACK (2026-12-01, mondo: "use it throughout the entire game in any interiors or rooms it would be appropriate"; data.js `home_*`) */
+                { key: 'home_old_wooden_light_grandfather_clock', x: 6.7, z: -3.0, face: 270 },
+                { key: 'home_old_wooden_dark_grandfather_clock', x: -6.65, z: -3.3, face: 90 },
+                { key: 'home_table_clock_02',   x: -6.4, z: 0.35, y: 0.76, face: 100 },
+                { key: 'home_metal_black_alarm_clock', x: -6.2, z: -0.75, y: 0.76, face: 80 },
+                { key: 'home_old_wooden_brown_square_wall_clock', wall: 'n', x: -3.6, mount: 2.2 },
+                { key: 'home_wooden_black_round_wall_clock', wall: 'n', x: 3.4, mount: 2.4 },
             ],
             agents: [], npcSpots: [], lines: [],
             spawn: { x: 0, z: 4.4, face: 0 },
@@ -39303,6 +39351,12 @@ const DOOR_HQ = {
                 { key: 'globe_lamp',        x: 14.6,  z: 22.0 },
                 { key: 'globe_lamp',        x: -14.6, z: 29.5 },
                 { key: 'globe_lamp',        x: 14.6,  z: 29.5 },
+                /* THE HOME PACK (2026-12-01, mondo: "use it throughout the entire game in any interiors or rooms it would be appropriate"; data.js `home_*`) */
+                { key: 'home_gramophone',       x: -8.5, z: -29.8, face: 180 },
+                { key: 'home_old_wooden_dark_grandfather_clock', x: -15.35, z: -20.6, face: 90 },
+                { key: 'home_vase_07',          x: -15.2, z: -15.0, face: 90 },
+                { key: 'home_floor_lamp_02',    x: -8.2, z: -20.3, face: 135 },
+                { key: 'home_map_globe_base',   x: 9.0, z: -12.3, face: 200 },
             ],
             agents: [],
             npcSpots: [],
@@ -39424,6 +39478,11 @@ const DOOR_HQ = {
                 { key: 'psx_ceiling_lamp_2_on', x: -4.5, z: -6, ceil: true }, { key: 'psx_ceiling_lamp_2_on', x: 4.5, z: -6, ceil: true },
                 { key: 'psx_ceiling_lamp_2_on', x: -4.5, z: 0,  ceil: true }, { key: 'psx_ceiling_lamp_2_on', x: 4.5, z: 0,  ceil: true },
                 { key: 'psx_ceiling_lamp_2_on', x: 0, z: 5.5, ceil: true },
+                /* THE HOME PACK (2026-12-01, mondo: "use it throughout the entire game in any interiors or rooms it would be appropriate"; data.js `home_*`) */
+                { key: 'home_metal_gray_office_file_cabinet', x: -8.35, z: 1.4, face: 90 },
+                { key: 'home_metal_gray_office_file_cabinet', x: -8.35, z: 1.95, face: 90 },
+                { key: 'home_rusty_metal_gray_office_file_cabinet', x: -8.35, z: 2.5, face: 90 },
+                { key: 'home_table_clock_01',   x: 8.25, z: 4.05, y: 0.76, face: 270 },
             ],
             agents: [], npcSpots: [], lines: [],
             spawn: { x: 0, z: 6.5, face: 0 },
@@ -40440,6 +40499,10 @@ const DOOR_HQ = {
                 { key: 'exit_sign',      wall: 'w', z: 0, mount: 2.6 },
                 { key: 'fluorescent',    x: -1.8, z: 0.4, ceil: true, face: 90 },
                 { key: 'fluorescent',    x: 1.8, z: 0.4, ceil: true, face: 90 },
+                /* THE HOME PACK (2026-12-01, mondo: "use it throughout the entire game in any interiors or rooms it would be appropriate"; data.js `home_*`) */
+                { key: 'home_plastic_yellow_large_detergent_bottle_01', x: -2.9, z: -2.65, y: 0.9, face: 170 },
+                { key: 'home_wicker_basket_02', x: 0.3, z: 1.4, y: 0.76, face: 10 },
+                { key: 'home_yellow_iron',      x: -0.45, z: 1.2, y: 0.76, face: 300 },
             ],
             agents: [
                 { x: -0.075, z: 2.375, face: 0, pose: 'hqReach', gender: 'female', label: 'THE LAUNDRESS', reach: 2.2,
@@ -41183,6 +41246,9 @@ const DOOR_HQ = {
                 { key: 'wall_clock',     wall: 'n', x: 0, mount: 3.3 },
                 { key: 'psx_ceiling_lamp_2_on', x: -8, z: -5, ceil: true }, { key: 'psx_ceiling_lamp_2_on', x: 0, z: -5, ceil: true }, { key: 'psx_ceiling_lamp_2_on', x: 8, z: -5, ceil: true },
                 { key: 'psx_ceiling_lamp_2_on', x: -8, z: 3, ceil: true },  { key: 'psx_ceiling_lamp_2_on', x: 8, z: 3, ceil: true },  { key: 'psx_ceiling_lamp_2_on', x: 0, z: 5, ceil: true },
+                /* THE HOME PACK (2026-12-01, mondo: "use it throughout the entire game in any interiors or rooms it would be appropriate"; data.js `home_*`) */
+                { key: 'home_pin_board_01',     wall: 'n', x: -6.5, mount: 1.1 },
+                { key: 'home_pin_board_02',     wall: 'n', x: 6.5, mount: 1.1 },
             ],
             agents: [], npcSpots: [], lines: [],
             spawn: { x: 0, z: 6.5, face: 0 },
@@ -42585,6 +42651,19 @@ const DOOR_HQ = {
                 { key: 'psx_ceiling_lamp_2_on', x: -3.5, z: -2.5, ceil: true },
                 { key: 'psx_ceiling_lamp_2_on', x: 3.5,  z: -2.5, ceil: true },
                 { key: 'psx_ceiling_lamp_2_on', x: 0,    z: 2.5,  ceil: true },
+                /* THE HOME PACK (2026-12-01, mondo: "use it throughout the entire game in any interiors or rooms it would be appropriate"; data.js `home_*`) */
+                { key: 'home_suitcase_pack',    x: -5.6, z: 2.2, face: 90 },
+                { key: 'home_leather_brown_suitcase', x: -3.7, z: 4.4, face: 30 },
+                { key: 'home_leather_red_suitcase', x: -3.1, z: 4.9, face: 340 },
+                { key: 'home_rucksack',         x: 4.6, z: 2.2, face: 200 },
+                { key: 'home_fabric_red_backpack', x: 3.5, z: 4.7, face: 160 },
+                { key: 'home_blue_closed_umbrella', x: 6.0, z: 5.0, face: 0 },
+                { key: 'home_dirty_orange_umbrella', x: 3.9, z: 6.0, face: 20 },
+                { key: 'home_guitar_02',        x: 6.75, z: 2.6, face: 270 },
+                { key: 'home_wooden_red_walking_cane', x: 6.8, z: 4.1, face: 270 },
+                { key: 'home_volleyball',       x: -2.5, z: 1.1 },
+                { key: 'home_basketball',       x: -2.9, z: 2.1 },
+                { key: 'home_teddy_bear',       x: 0.25, z: -2.05, y: 1.15, face: 170 },   // somebody will come back for him
             ],
             agents: [], npcSpots: [], lines: [],
             spawn: { x: 0, z: 4.6, face: 0 },
@@ -43394,6 +43473,17 @@ const DOOR_HQ = {
                 { key: 'cardboard_box', x: 3.9, z: 1.9, face: 10 },
                 { key: 'clipboard', wall: 'e', z: 0.4, mount: 1.4 },
                 { key: 'bare_bulb', x: 0, z: -1, ceil: true },
+                /* THE HOME PACK (2026-12-01, mondo: "use it throughout the entire game in any interiors or rooms it would be appropriate"; data.js `home_*`) */
+                { key: 'home_cleaning_product_01', x: -2.75, z: -4.9, y: 0.75, face: 180 },
+                { key: 'home_cleaning_product_04', x: -2.2, z: -4.9, y: 0.75, face: 190 },
+                { key: 'home_plastic_white_detergent_bottle_01', x: 2.1, z: -4.9, y: 1.25, face: 170 },
+                { key: 'home_plastic_white_sprayer_cleaner_01', x: 2.7, z: -4.9, y: 0.75, face: 200 },
+                { key: 'home_bulb_02',          x: -4.9, z: -2.4, y: 0.75, face: 90 },
+                { key: 'home_plastic_yellow_bottle_soap_01', x: -4.9, z: 0.2, y: 1.25, face: 90 },
+                { key: 'home_vacuum_cleaner',   x: 3.8, z: -3.6, face: 220 },
+                { key: 'home_dustpan_02',       x: 5.0, z: -1.25, face: 270 },
+                { key: 'home_plastic_bucket_02', x: 3.0, z: -2.3, face: 15 },
+                { key: 'home_wooden_red_plunger', x: 4.2, z: 0.1, face: 40 },
             ],
             agents: [],
             npcSpots: [],
@@ -54397,6 +54487,7 @@ const DOOR_HQ = {
                     {k:'arch',id:'dc:P03-02-B2-arch',x:-218.75,z:260.75,y:7,rot:270,parts:[{s:'cyl',p:[0,0,1.65],r:3.2,h:3.2,key:'urban:BrickUrban3a',tint:12089448,seg:8,cap:false},{s:'cyl',p:[0,3.2,1.65],r:4.2,h:2.2,key:'urban:ConcreteGeneric2a',tint:4868176,r2:0,seg:8,roof:true},{s:'cyl',p:[0,5.3,1.65],r:0.25,h:1.1,tint:15253584,seg:6},{s:'cyl',p:[0,3,1.65],r:4.2,h:0.2,key:'urban:PlasterWallPainted1a',tint:3962976,seg:8,ri:3.1},{s:'quad',p:[0,1.1,4.65],size:[2.4,1.4],ry:0,key:'urban:GlassWindowSquare1a',tint:16774360,glow:0.4,uv:'fit'},{s:'box',p:[-5.55,0,-3.05],size:[5,2.8,3.4],key:'urban:ConcreteGeneric2a',tint:10133668,top:false},{s:'roof',form:'shed',p:[-5.55,2.8,-3.05],size:[5,0.6,3.4],key:'urban:ConcreteGeneric2a',tint:5656656,roof:true,over:0.3}]},
                     {k:'wall',x0:-217.1,z0:263.75,x1:-217.1,z1:257.75,h:3.2,t:6,key:'urban:ConcreteUnderTiles1',ghost:true,rail:false},
                     {k:'wall',x0:-221.8,z0:268.8,x1:-221.8,z1:263.8,h:2.8,t:3.4,key:'urban:ConcreteUnderTiles1',ghost:true,rail:false},
+                    {k:'arch',id:'dc:P01-03-B2-garage',x:-273.4,z:327.25,y:7,rot:90,parts:[{s:'box',p:[-4.03,0,-0.9],size:[5.05,3,0.12],key:'urban:PlasterWallPainted1a',tint:15130836},{s:'box',p:[-1.5,0,-0.47],size:[0.12,3,0.85],key:'urban:PlasterWallPainted1a',tint:15130836},{s:'box',p:[-1.5,0,3.63],size:[0.12,3,4.95],key:'urban:PlasterWallPainted1a',tint:15130836},{s:'box',p:[-1.5,2.1,0.55],size:[0.12,0.9,1.2],key:'urban:PlasterWallPainted1a',tint:15130836},{s:'quad',p:[-3.4,1.07,-0.82],size:[0.2,0.27],ry:0,tint:15788760},{s:'quad',p:[-3.2,1.58,-0.82],size:[0.21,0.15],ry:0,tint:9206888},{s:'quad',p:[-2.15,2.07,-0.82],size:[0.2,0.27],ry:0,tint:15525068},{s:'quad',p:[-5.8,2.16,-0.82],size:[0.25,0.18],ry:0,tint:7103576},{s:'quad',p:[-5.85,1.28,-0.82],size:[0.18,0.24],ry:0,tint:16051932},{s:'quad',p:[-4.4,2.22,-0.82],size:[0.22,0.16],ry:0,tint:15260856},{s:'quad',p:[-3.55,0.62,-0.82],size:[0.2,0.27],ry:0,tint:15788760},{s:'quad',p:[-4.6,0.61,-0.82],size:[0.24,0.18],ry:0,tint:10259572},{s:'quad',p:[-2.8,0.42,-0.82],size:[0.2,0.26],ry:0,tint:15525068},{s:'quad',p:[-4.15,2.55,-0.82],size:[0.3,0.2],ry:0,tint:16051932},{s:'box',p:[-5,1.88,-0.8],size:[0.04,0.04,0.03],tint:12590108},{s:'box',p:[-3,2.23,-0.8],size:[0.04,0.04,0.03],tint:12590108},{s:'box',p:[-2.45,1.38,-0.8],size:[0.04,0.04,0.03],tint:12590108},{s:'box',p:[-5.3,0.98,-0.8],size:[0.04,0.04,0.03],tint:12590108},{s:'box',p:[-3.4,1.18,-0.8],size:[0.04,0.04,0.03],tint:12590108},{s:'box',p:[-3.2,1.63,-0.8],size:[0.04,0.04,0.03],tint:12590108},{s:'box',p:[-2.15,2.18,-0.8],size:[0.04,0.04,0.03],tint:12590108},{s:'box',p:[-5.8,2.23,-0.8],size:[0.04,0.04,0.03],tint:12590108},{s:'box',p:[-5.85,1.38,-0.8],size:[0.04,0.04,0.03],tint:12590108},{s:'box',p:[-4.4,2.28,-0.8],size:[0.04,0.04,0.03],tint:12590108},{s:'box',p:[-3.55,0.73,-0.8],size:[0.04,0.04,0.03],tint:12590108},{s:'box',p:[-4.6,0.68,-0.8],size:[0.04,0.04,0.03],tint:12590108},{s:'box',p:[-2.8,0.53,-0.8],size:[0.04,0.04,0.03],tint:12590108},{s:'box',p:[-4.15,2.63,-0.8],size:[0.04,0.04,0.03],tint:12590108},{s:'box',p:[-4.7,1.89,-0.79],size:[0.01,0.01,0.6],tint:12590108,ry:270,shear:[0.4,0.6]},{s:'box',p:[-4.2,1.89,-0.79],size:[0.01,0.01,1.6],tint:12590108,ry:270,shear:[-0.7,1.6]},{s:'box',p:[-5.42,1.39,-0.79],size:[0.01,0.01,0.85],tint:12590108,ry:270,shear:[0.5,0.85]},{s:'box',p:[-4.28,2.29,-0.79],size:[0.01,0.01,0.25],tint:12590108,ry:270,shear:[0.35,0.25]},{s:'box',p:[-3.57,2.64,-0.79],size:[0.01,0.01,1.15],tint:12590108,ry:270,shear:[-0.4,1.15]},{s:'box',p:[-2.57,2.24,-0.79],size:[0.01,0.01,0.85],tint:12590108,ry:270,shear:[-0.05,0.85]},{s:'box',p:[-3.1,1.64,-0.79],size:[0.01,0.01,0.2],tint:12590108,ry:270,shear:[0.6,0.2]},{s:'box',p:[-3.3,1.19,-0.79],size:[0.01,0.01,0.2],tint:12590108,ry:270,shear:[0.45,0.2]},{s:'box',p:[-2.92,1.19,-0.79],size:[0.01,0.01,0.95],tint:12590108,ry:270,shear:[0.2,0.95]},{s:'box',p:[-2.3,1.39,-0.79],size:[0.01,0.01,0.3],tint:12590108,ry:270,shear:[0.8,0.3]},{s:'box',p:[-3.47,0.74,-0.79],size:[0.01,0.01,0.15],tint:12590108,ry:270,shear:[0.45,0.15]},{s:'box',p:[-4.07,0.69,-0.79],size:[0.01,0.01,1.05],tint:12590108,ry:270,shear:[0.05,1.05]},{s:'box',p:[-4.95,0.99,-0.79],size:[0.01,0.01,0.7],tint:12590108,ry:270,shear:[-0.3,0.7]},{s:'box',p:[-5.57,1.39,-0.79],size:[0.01,0.01,0.55],tint:12590108,ry:270,shear:[-0.4,0.55]},{s:'box',p:[-5.82,1.39,-0.79],size:[0.01,0.01,0.05],tint:12590108,ry:270,shear:[0.85,0.05]},{s:'box',p:[-5.4,2.24,-0.79],size:[0.01,0.01,0.8],tint:12590108,ry:270,shear:[-0.35,0.8]},{s:'box',p:[-2.62,0.54,-0.79],size:[0.01,0.01,0.35],tint:12590108,ry:270,shear:[0.85,0.35]},{s:'box',p:[-3.17,0.74,-0.79],size:[0.01,0.01,0.75],tint:12590108,ry:270,shear:[-0.2,0.75]},{s:'box',p:[-3.8,2.29,-0.79],size:[0.01,0.01,1.2],tint:12590108,ry:270,shear:[-0.65,1.2]},{s:'box',p:[-5.15,0.99,-0.79],size:[0.01,0.01,0.3],tint:12590108,ry:270,shear:[0.9,0.3]},{s:'box',p:[-4,1.08,-0.72],size:[1.05,0.04,0.26],key:'urban:WoodFlooring1a',tint:9200708},{s:'box',p:[-4.4,0.92,-0.8],size:[0.04,0.16,0.1],tint:2894894,n:2,step:[0.8,0,0]},{s:'box',p:[-4.33,1.12,-0.74],size:[0.22,0.32,0.07],tint:14170666},{s:'quad',p:[-4.33,1.12,-0.7],size:[0.22,0.32],ry:0,key:'txt:FRUIT LOOPS|#fff4d0|#d83a2a|0.69||alfa',tint:16777215,uv:'fit'},{s:'quad',p:[-3.95,1.12,-0.77],size:[0.36,0.22],ry:0,key:'txt:LOONEY TOONS|#1c1c22|#e8c850|1.64||alfa',tint:16777215,uv:'fit'},{s:'quad',p:[-4,1.5,-0.81],size:[0.72,0.2],ry:0,key:'txt:THE PROOF|#f4ecd8|#7a1c1c|3.6||alfa',tint:16777215,uv:'fit'},{s:'quad',p:[-4,1.75,-0.6],size:[0.9,0.04],ry:0,tint:16773312,glow:0.8},{s:'quad',p:[-6.18,2.25,1.72],size:[2.7,0.34],ry:270,key:'txt:FOR ME. DON’T TRUST ME.|#1a1a1a|#f0ead0|7.94||alfa',tint:16777215,uv:'fit'},{s:'quad',p:[-6.2,0.25,4.35],size:[2.1,1.5],ry:270,tint:10791344,shine:2},{s:'quad',p:[-6.19,0.55,3.8],size:[0.9,0.8],ry:270,tint:13159634,shine:2},{s:'quad',p:[-6.19,0.9,4.9],size:[0.7,0.6],ry:270,tint:12106948,shine:2}]},
                     {k:'arch',id:'dc:P02-03-B1-arch',x:-232.75,z:306.25,y:7,rot:0,parts:[{s:'box',p:[0,0,0],size:[17.6,7.4,10.6],key:'bricks_2',tint:12089448,faces:'blr',top:false},{s:'quad',p:[0,0,5.3],size:[17.6,7.4],key:'bricks_2',tint:12089448,hole:[-0.87,1.74,2.2]},{s:'box',p:[0,7.4,0],size:[18.3,0.7,11.3],key:'urban:PlasterWallPainted1a',tint:14208440,under:true,keyTop:'urban:ConcreteRoofBitumen1a',tintTop:16777215},{s:'box',p:[0,3.7,0],size:[18,0.3,11],key:'urban:PlasterWallPainted1a',tint:14208440,top:false},{s:'quad',p:[1.4,0.8,5.31],size:[3,2.3],ry:0,key:'urban:GlassWindowSquare1a',tint:11057352,uv:'fit',n:2,step:[4.9,0,0]},{s:'box',p:[1.4,0.7,5.37],size:[3.3,0.1,0.24],ry:0,key:'urban:WoodFlooring1a',tint:12097656,n:2,step:[4.9,0,0]},{s:'box',p:[1.4,3.1,5.32],size:[3.24,0.17,0.14],ry:0,key:'urban:WoodFlooring1a',tint:12097656,n:2,step:[4.9,0,0]},{s:'quad',p:[-7,4.6,5.31],size:[1.7,1.8],ry:0,key:'urban:GlassWindowResidential1a',uv:'fit',n:5,step:[3.5,0,0]},{s:'box',p:[-7,4.5,5.37],size:[2,0.1,0.24],ry:0,key:'urban:WoodFlooring1a',tint:12097656,n:5,step:[3.5,0,0]},{s:'box',p:[-7,6.4,5.32],size:[1.94,0.17,0.14],ry:0,key:'urban:WoodFlooring1a',tint:12097656,n:5,step:[3.5,0,0]},{s:'quad',p:[-8.81,0.45,-2.62],size:[2.4,2.1],ry:90,key:'urban:GlassWindowSquare1a',uv:'fit',n:2,step:[0,0,5.25]},{s:'box',p:[-8.87,0.35,-2.62],size:[2.7,0.1,0.24],ry:90,key:'urban:WoodFlooring1a',tint:12097656,n:2,step:[0,0,5.25]},{s:'box',p:[-8.82,2.55,-2.62],size:[2.64,0.17,0.14],ry:90,key:'urban:WoodFlooring1a',tint:12097656,n:2,step:[0,0,5.25]},{s:'quad',p:[8.81,0.45,-2.62],size:[2.4,2.1],ry:270,key:'urban:GlassWindowSquare1a',uv:'fit',n:2,step:[0,0,5.25]},{s:'box',p:[8.87,0.35,-2.62],size:[2.7,0.1,0.24],ry:270,key:'urban:WoodFlooring1a',tint:12097656,n:2,step:[0,0,5.25]},{s:'box',p:[8.82,2.55,-2.62],size:[2.64,0.17,0.14],ry:270,key:'urban:WoodFlooring1a',tint:12097656,n:2,step:[0,0,5.25]},{s:'box',p:[0,4.2,0],size:[17.72,0.18,10.72],key:'urban:WoodFlooring1a',tint:12097656,top:false},{s:'quad',p:[-8.81,4.7,-3.5],size:[1.7,1.8],ry:90,key:'urban:GlassWindowResidential1a',uv:'fit',n:3,step:[0,0,3.5]},{s:'box',p:[-8.87,4.6,-3.5],size:[2,0.1,0.24],ry:90,key:'urban:WoodFlooring1a',tint:12097656,n:3,step:[0,0,3.5]},{s:'box',p:[-8.82,6.5,-3.5],size:[1.94,0.17,0.14],ry:90,key:'urban:WoodFlooring1a',tint:12097656,n:3,step:[0,0,3.5]},{s:'box',p:[-8.99,4.68,0],size:[0.78,0.44,0.46],ry:90,key:'urban:MetalCorrugatedPainted1a',tint:12896460,n:1,step:[0,0,10.5]},{s:'quad',p:[8.81,4.7,-3.5],size:[1.7,1.8],ry:270,key:'urban:GlassWindowResidential1a',uv:'fit',n:3,step:[0,0,3.5]},{s:'box',p:[8.87,4.6,-3.5],size:[2,0.1,0.24],ry:270,key:'urban:WoodFlooring1a',tint:12097656,n:3,step:[0,0,3.5]},{s:'box',p:[8.82,6.5,-3.5],size:[1.94,0.17,0.14],ry:270,key:'urban:WoodFlooring1a',tint:12097656,n:3,step:[0,0,3.5]},{s:'quad',p:[-4.37,0.45,-5.31],size:[2.4,2.1],ry:180,key:'urban:GlassWindowSquare1a',uv:'fit',n:2,step:[8.75,0,0]},{s:'box',p:[-4.37,0.35,-5.37],size:[2.7,0.1,0.24],ry:180,key:'urban:WoodFlooring1a',tint:12097656,n:2,step:[8.75,0,0]},{s:'box',p:[-4.37,2.55,-5.32],size:[2.64,0.17,0.14],ry:180,key:'urban:WoodFlooring1a',tint:12097656,n:2,step:[8.75,0,0]},{s:'quad',p:[-6.56,4.7,-5.31],size:[1.7,1.8],ry:180,key:'urban:GlassWindowResidential1a',uv:'fit',n:4,step:[4.38,0,0]},{s:'quad',p:[-6.56,4.7,-5.36],size:[1.78,1.86],ry:180,key:'urban:WoodFlooring1a',tint:10126440,uv:'fit'},{s:'box',p:[-6.56,4.6,-5.37],size:[2,0.1,0.24],ry:180,key:'urban:WoodFlooring1a',tint:12097656,n:4,step:[4.38,0,0]},{s:'box',p:[-6.56,6.5,-5.32],size:[1.94,0.17,0.14],ry:180,key:'urban:WoodFlooring1a',tint:12097656,n:4,step:[4.38,0,0]},{s:'box',p:[-2.19,4.68,-5.49],size:[0.78,0.44,0.46],ry:180,key:'urban:MetalCorrugatedPainted1a',tint:12896460,n:1,step:[13.13,0,0]},{s:'box',p:[7.85,5,5.95],size:[0.14,0.14,1.5],tint:2894894},{s:'dome',p:[7.85,4,6.65],r:0.45,h:0.45,key:'gold',tint:16777215,roof:false},{s:'dome',p:[7.85,4,6.65],r:0.45,h:-0.45,key:'gold',tint:16777215,roof:false,ds:true},{s:'dome',p:[7.3,3.1,6.65],r:0.45,h:0.45,key:'gold',tint:16777215,roof:false},{s:'dome',p:[7.3,3.1,6.65],r:0.45,h:-0.45,key:'gold',tint:16777215,roof:false,ds:true},{s:'dome',p:[8.4,3.1,6.65],r:0.45,h:0.45,key:'gold',tint:16777215,roof:false},{s:'dome',p:[8.4,3.1,6.65],r:0.45,h:-0.45,key:'gold',tint:16777215,roof:false,ds:true},{s:'box',p:[0,0,0],size:[17.63,0.4,10.63],key:'castle_wall',tint:11840668,faces:'blr',top:false},{s:'box',p:[0,6.78,0],size:[17.74,0.42,10.74],key:'urban:PlasterWallStucco2a',tint:15260868,faces:'blr',top:false},{s:'quad',p:[-8.89,0.55,-2.12],size:[0.8,0.55],ry:90,key:'urban:MetalSubwayGrill1a',uv:'fit'},{s:'box',p:[-8.92,1,2.33],size:[0.2,0.7,0.5],key:'urban:MetalCorrugatedPainted1a',tint:10133670},{s:'cyl',p:[-8.91,0,4.8],r:0.07,h:7.1,tint:3817026,seg:6,cap:false},{s:'box',p:[-8.91,7.1,4.8],size:[0.26,0.26,0.26],tint:3817026},{s:'cyl',p:[8.91,-0.36,-4.8],r:0.07,h:7.46,tint:3817026,seg:6,cap:false},{s:'box',p:[8.91,7.1,-4.8],size:[0.26,0.26,0.26],tint:3817026}]},
                     {k:'stream',pts:[[-339.5,304.85],[-339.5,325.15]],w:2.6,y:2.25,depth:0.5,bank:0.4},
                     {k:'arch',id:'dc:P00-03-boathouse-arch',x:-324.45,z:323.4,y:5.25,rot:0,parts:[{s:'box',p:[0,0,0],size:[8,3.2,5],key:'urban:BrickUrban3a',tint:13401186,top:false},{s:'roof',form:'gable',p:[0,3.2,0],size:[8,2.4,5],key:'urban:ConcreteGeneric2a',tint:4211788,roof:true,keyEnd:'urban:BrickUrban3a',tintEnd:13401186,over:0.5},{s:'box',p:[0,5.54,0],size:[8.1,0.16,0.34],ry:0,key:'urban:MetalCorrugatedPainted1a',tint:5001044},{s:'cyl',p:[-1.92,4.39,1.1],r:0.16,h:0.75,tint:5001044,seg:8},{s:'cyl',p:[-1.92,5.14,1.1],r:0.3,h:0.14,tint:5001044,seg:8},{s:'cyl',p:[1.6,4.3,-1.2],r:0.16,h:0.75,tint:5001044,seg:8},{s:'cyl',p:[1.6,5.05,-1.2],r:0.3,h:0.14,tint:5001044,seg:8},{s:'quad',p:[0,0,2.58],size:[3.6,2.6],ry:0,key:'urban:WoodFlooring1a',tint:9200708,uv:'fit'},{s:'quad',p:[-4.06,1.3,0],size:[1.7,1.8],ry:90,key:'urban:GlassWindowResidential1a',uv:'fit',n:1,step:[0,0,5]},{s:'box',p:[-4.12,1.2,0],size:[2,0.1,0.24],ry:90,key:'urban:TileMarble1a',tint:15262940,n:1,step:[0,0,5]},{s:'box',p:[-4.07,3.1,0],size:[1.94,0.17,0.14],ry:90,key:'urban:TileMarble1a',tint:15262940,n:1,step:[0,0,5]},{s:'quad',p:[4.06,1.3,0],size:[1.7,1.8],ry:270,key:'urban:GlassWindowResidential1a',uv:'fit',n:1,step:[0,0,5]},{s:'box',p:[4.12,1.2,0],size:[2,0.1,0.24],ry:270,key:'urban:TileMarble1a',tint:15262940,n:1,step:[0,0,5]},{s:'box',p:[4.07,3.1,0],size:[1.94,0.17,0.14],ry:270,key:'urban:TileMarble1a',tint:15262940,n:1,step:[0,0,5]},{s:'quad',p:[-2,1.3,-2.56],size:[1.7,1.8],ry:180,key:'urban:GlassWindowResidential1a',uv:'fit',n:2,step:[4,0,0]},{s:'box',p:[-2,1.2,-2.62],size:[2,0.1,0.24],ry:180,key:'urban:TileMarble1a',tint:15262940,n:2,step:[4,0,0]},{s:'box',p:[-2,3.1,-2.57],size:[1.94,0.17,0.14],ry:180,key:'urban:TileMarble1a',tint:15262940,n:2,step:[4,0,0]},{s:'box',p:[0,0,3.6],size:[7,0.3,2.2],key:'urban:WoodFlooring1a',tint:12096616},{s:'box',p:[0,0,0],size:[8.03,0.4,5.03],key:'urban:ConcreteStriped1c',tint:12631220,faces:'fblr',top:false},{s:'box',p:[-3.8,0.4,2.3],size:[0.52,2.8,0.52],key:'urban:ConcreteStriped1c',tint:12631220,top:false,n:2,step:[7.6,0,0]},{s:'box',p:[-3.8,0.4,-2.3],size:[0.52,2.8,0.52],key:'urban:ConcreteStriped1c',tint:12631220,top:false,n:2,step:[7.6,0,0]},{s:'quad',p:[-4.09,0.55,-1],size:[0.8,0.55],ry:90,key:'urban:MetalSubwayGrill1a',uv:'fit'},{s:'box',p:[-4.12,1,1.1],size:[0.2,0.7,0.5],key:'urban:MetalCorrugatedPainted1a',tint:10133670},{s:'cyl',p:[-4.11,0,2],r:0.07,h:2.9,tint:3817026,seg:6,cap:false},{s:'box',p:[-4.11,2.9,2],size:[0.26,0.26,0.26],tint:3817026},{s:'cyl',p:[4.11,0,-2],r:0.07,h:2.9,tint:3817026,seg:6,cap:false},{s:'box',p:[4.11,2.9,-2],size:[0.26,0.26,0.26],tint:3817026}]},
@@ -54857,8 +54948,8 @@ const DOOR_HQ = {
                     {k:'arch',id:'arch:in102:kit',x:155.75,z:-183.75,rot:270,parts:[{s:'box',p:[-3.333,6.56,0],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[-3.333,6.52,0],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[0,6.56,0],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[0,6.52,0],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[3.333,6.56,0],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[3.333,6.52,0],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[0,0,0],size:[10,0.1,3],key:'urban:TileGeneric5a',tint:16777215,uv:3.5,glow:0.3}]},
                     {k:'arch',id:'arch:in103:kit',x:157.5,z:42,rot:180,parts:[{s:'quad',flat:true,p:[-1.625,0.13,-1.625],size:[2.6,1.8],tint:6969914,gain:1.6},{s:'box',p:[-1.625,6.56,-1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[-1.625,6.52,-1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[-1.625,6.56,1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[-1.625,6.52,1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[1.625,6.56,-1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[1.625,6.52,-1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[1.625,6.56,1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[1.625,6.52,1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[0,0,0],size:[6.5,0.1,6.5],key:'urban:WoodFlooring1a',tint:11569764,uv:3.5,glow:0.3}]},
                     {k:'arch',id:'arch:in104:kit',x:183.75,z:42,rot:0,parts:[{s:'quad',flat:true,p:[0,0.13,-1.625],size:[2.6,1.8],tint:6969914,gain:1.6},{s:'box',p:[-3.333,6.56,-1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[-3.333,6.52,-1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[-3.333,6.56,1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[-3.333,6.52,1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[0,6.56,-1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[0,6.52,-1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[0,6.56,1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[0,6.52,1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[3.333,6.56,-1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[3.333,6.52,-1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[3.333,6.56,1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[3.333,6.52,1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[0,0,0],size:[10,0.1,6.5],key:'urban:WoodFlooring1a',tint:11569764,uv:3.5,glow:0.3}]},
-                    {k:'arch',id:'arch:inM0:kit',x:-330.75,z:-87.5,rot:180,parts:[{s:'quad',flat:true,p:[0,0.13,-1.625],size:[2.6,1.8],tint:6969914,gain:1.6},{s:'box',p:[-3.333,6.56,-1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[-3.333,6.52,-1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[-3.333,6.56,1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[-3.333,6.52,1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[0,6.56,-1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[0,6.52,-1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[0,6.56,1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[0,6.52,1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[3.333,6.56,-1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[3.333,6.52,-1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[3.333,6.56,1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[3.333,6.52,1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[0,0,0],size:[10,0.1,6.5],key:'urban:WoodFlooring1a',tint:11569764,uv:3.5,glow:0.3}]},
-                    {k:'arch',id:'arch:inM1:kit',x:-320.25,z:-87.5,rot:180,parts:[{s:'quad',flat:true,p:[0,0.13,-1.625],size:[2.6,1.8],tint:6969914,gain:1.6},{s:'box',p:[-3.333,6.56,-1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[-3.333,6.52,-1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[-3.333,6.56,1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[-3.333,6.52,1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[0,6.56,-1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[0,6.52,-1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[0,6.56,1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[0,6.52,1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[3.333,6.56,-1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[3.333,6.52,-1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[3.333,6.56,1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[3.333,6.52,1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[0,0,0],size:[10,0.1,6.5],key:'urban:WoodFlooring1a',tint:11569764,uv:3.5,glow:0.3}]},
+                    {k:'arch',id:'arch:inM0:kit',x:-330.75,z:-87.5,rot:180,parts:[{s:'quad',flat:true,p:[0,0.13,-1.625],size:[2.6,1.8],tint:9058874,gain:1.6},{s:'box',p:[-3.333,6.56,-1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[-3.333,6.52,-1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[-3.333,6.56,1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[-3.333,6.52,1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[0,6.56,-1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[0,6.52,-1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[0,6.56,1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[0,6.52,1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[3.333,6.56,-1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[3.333,6.52,-1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[3.333,6.56,1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[3.333,6.52,1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[0,0,0],size:[10,0.1,6.5],key:'urban:WoodFlooring1a',tint:11569764,uv:3.5,glow:0.3}]},
+                    {k:'arch',id:'arch:inM1:kit',x:-320.25,z:-87.5,rot:180,parts:[{s:'quad',flat:true,p:[0,0.13,-1.625],size:[2.6,1.8],tint:3824266,gain:1.6},{s:'box',p:[-3.333,6.56,-1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[-3.333,6.52,-1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[-3.333,6.56,1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[-3.333,6.52,1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[0,6.56,-1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[0,6.52,-1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[0,6.56,1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[0,6.52,1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[3.333,6.56,-1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[3.333,6.52,-1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[3.333,6.56,1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[3.333,6.52,1.625],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[0,0,0],size:[10,0.1,6.5],key:'urban:WoodFlooring1a',tint:11569764,uv:3.5,glow:0.3}]},
                     {k:'arch',id:'arch:inM2:kit',x:-229.25,z:-87.5,rot:180,parts:[{s:'box',p:[-3.333,6.56,-1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[-3.333,6.52,-1.625],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[-3.333,6.56,1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[-3.333,6.52,1.625],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[0,6.56,-1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[0,6.52,-1.625],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[0,6.56,1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[0,6.52,1.625],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[3.333,6.56,-1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[3.333,6.52,-1.625],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[3.333,6.56,1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[3.333,6.52,1.625],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[0,0,0],size:[10,0.1,6.5],key:'urban:TileGeneric1a',tint:14210252,uv:3.5,glow:0.3}]},
                     {k:'arch',id:'arch:inM3:kit',x:8.75,z:-87.5,rot:180,parts:[{s:'box',p:[-5.1,6.56,0],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[-5.1,6.52,0],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[1.7,6.56,0],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[1.7,6.52,0],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[6.8,6.56,0],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[6.8,6.52,0],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[0,0,0],size:[17,0.1,6.5],key:'urban:TileGeneric1a',tint:14210252,uv:3.5,glow:0.3}]},
                     {k:'arch',id:'arch:inM4:kit',x:22.75,z:-87.5,rot:0,parts:[{s:'box',p:[-3.333,3.06,-1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[-3.333,3.02,-1.625],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[-3.333,3.06,1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[-3.333,3.02,1.625],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[0,3.06,-1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[0,3.02,-1.625],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[0,3.06,1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[0,3.02,1.625],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[3.333,3.06,-1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[3.333,3.02,-1.625],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[3.333,3.06,1.625],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[3.333,3.02,1.625],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[0,0,0],size:[10,0.1,6.5],key:'urban:TileGeneric1a',tint:14210252,uv:3.5,glow:0.3}]},
@@ -54874,7 +54965,7 @@ const DOOR_HQ = {
                     {k:'arch',id:'arch:inM11:kit',x:113.75,z:-5.25,rot:270,parts:[{s:'box',p:[-3.333,3.06,0],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[-3.333,3.02,0],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[0,3.06,0],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[0,3.02,0],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[3.333,3.06,0],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[3.333,3.02,0],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[0,0,0],size:[10,0.1,3],key:'urban:TileGeneric1a',tint:14210252,uv:3.5,glow:0.3}]},
                     {k:'arch',id:'arch:inM12:kit',x:113.75,z:57.75,rot:270,parts:[{s:'box',p:[-6.8,6.56,0],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[-6.8,6.52,0],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[-3.4,6.56,0],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[-3.4,6.52,0],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[0,6.56,0],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[0,6.52,0],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[3.4,6.56,0],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[3.4,6.52,0],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[6.8,6.56,0],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[6.8,6.52,0],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[0,0,0],size:[17,0.1,3],key:'urban:TileGeneric1a',tint:14210252,uv:3.5,glow:0.3}]},
                     {k:'arch',id:'arch:inM13:kit',x:115.5,z:77,rot:90,parts:[{s:'box',p:[-3.375,6.56,0],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[-3.375,6.52,0],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[3.375,6.56,0],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[3.375,6.52,0],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[0,0,0],size:[13.5,0.1,6.5],key:'urban:TileGeneric1a',tint:14210252,uv:3.5,glow:0.3}]},
-                    {k:'arch',id:'arch:P03-04-B1-u1:kit',x:-187.25,z:-21,rot:90,parts:[{s:'quad',flat:true,p:[-5.125,0.13,0],size:[2.6,1.8],tint:9058874,gain:1.6},{s:'box',p:[-6.833,6.56,-1.667],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[-6.833,6.52,-1.667],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[-6.833,6.56,3.333],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[-6.833,6.52,3.333],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[0,6.56,-1.667],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[0,6.52,-1.667],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[0,6.56,3.333],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[0,6.52,3.333],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[6.833,6.56,-1.667],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[6.833,6.52,-1.667],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[6.833,6.56,3.333],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[6.833,6.52,3.333],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[0,0,0],size:[20.5,0.1,10],key:'urban:WoodFlooring1a',tint:11569764,uv:3.5,glow:0.3}]},
+                    {k:'arch',id:'arch:P03-04-B1-u1:kit',x:-187.25,z:-21,rot:90,parts:[{s:'quad',flat:true,p:[-5.125,0.13,0],size:[2.6,1.8],tint:3824266,gain:1.6},{s:'box',p:[-6.833,6.56,-1.667],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[-6.833,6.52,-1.667],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[-6.833,6.56,3.333],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[-6.833,6.52,3.333],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[0,6.56,-1.667],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[0,6.52,-1.667],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[0,6.56,3.333],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[0,6.52,3.333],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[6.833,6.56,-1.667],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[6.833,6.52,-1.667],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[6.833,6.56,3.333],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[6.833,6.52,3.333],size:[1.2,0.05,0.5],tint:16771264,glow:1,under:true,roof:true},{s:'box',p:[0,0,0],size:[20.5,0.1,10],key:'urban:WoodFlooring1a',tint:11569764,uv:3.5,glow:0.3}]},
                     {k:'arch',id:'arch:P02-06-B1-u2:kit',x:-249.375,z:73,rot:180,parts:[{s:'box',p:[-5.25,6.56,0],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[-5.25,6.52,0],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[1.75,6.56,0],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[1.75,6.52,0],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[7,6.56,0],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[7,6.52,0],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[0,0,0],size:[18.75,0.1,7.5],key:'urban:TileGeneric1a',tint:14210252,uv:3.5,glow:0.3}]},
                     {k:'arch',id:'arch:P09-01-B1-kitchen:kit',x:-25.5,z:-183.75,rot:270,parts:[{s:'box',p:[-5.1,0,-1.2],size:[6.3,1.05,0.8],key:'urban:WoodFlooring1a',tint:6965812,glow:0.3},{s:'box',p:[-5.1,1.05,-1.2],size:[6.4,0.08,1],key:'marble_light',tint:15789282,glow:0.3},{s:'box',p:[-5.1,0,-3],size:[6.3,0.9,0.6],key:'urban:WoodFlooring1a',tint:6965812,glow:0.3},{s:'box',p:[-5.1,0.9,-3],size:[6.3,0.05,0.64],key:'marble_light',tint:15789282,glow:0.3},{s:'box',p:[-5.1,6.56,0],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[-5.1,6.52,0],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[1.7,6.56,0],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[1.7,6.52,0],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[6.8,6.56,0],size:[1.32,0.08,0.62],tint:15263972,roof:true},{s:'box',p:[6.8,6.52,0],size:[1.2,0.05,0.5],tint:16774880,glow:1,under:true,roof:true},{s:'box',p:[0,0,0],size:[17,0.1,8.5],key:'urban:TileGeneric5a',tint:16777215,uv:3.5,glow:0.3}]},
                     {k:'wall',x0:-26.7,z0:-175.95,x1:-26.7,z1:-181.35,h:1.2,t:0.9,key:'urban:BrickMasonry1a',ghost:true,rail:false},
@@ -61637,7 +61728,8 @@ const DOOR_HQ = {
                 {key:'car_pack_6',x:-241.8,z:260.05,face:90,y:15.25},
                 {key:'car_pack_2',x:-253.4,z:262,face:90},
                 {key:'city_house',x:-273.4,z:302.75,face:270},
-                {key:'city_house',x:-273.4,z:327.25,face:270},
+                {key:'city_house_garage',x:-273.4,z:327.25,face:270},
+                {key:'antenna_dish',x:-282.7,z:331.85,face:270},
                 {key:'city_quequis_house',x:-241.5,z:328.05,face:0},
                 {key:'city_laundry',x:-317.05,z:305.2,face:180},
                 {key:'rowboat',x:-339.5,z:315,face:0,y:0.3},
@@ -63184,15 +63276,21 @@ const DOOR_HQ = {
                 {key:'play_sandbox',x:-299.65,z:172.95,face:0},
                 {key:'dorm_bed',x:-281.55,z:176.34,face:180,floor:true},
                 {key:'psx_sofa_4',x:-274.75,z:176.017,face:180,floor:true},
-                {key:'psx_wardrobe_mp_1',x:-271.35,z:175.817,face:180,floor:true},
+                {key:'home_floor_lamp_01',x:-273.3,z:175.667,face:180,floor:true,noBlock:true},
+                {key:'psx_wardrobe_mp_1_2',x:-271.35,z:175.817,face:180,floor:true},
                 {key:'mini_fridge',x:-267.95,z:175.917,face:180,floor:true},
                 {key:'sink',x:-266.95,z:175.917,face:180,floor:true,noBlock:true},
-                {key:'psx_tv_table_4',x:-282.55,z:180.25,face:90,floor:true},
-                {key:'psx_table_large_2',x:-274.75,z:180.25,face:180,floor:true},
-                {key:'psx_chair_mp_3',x:-274.75,z:179.15,face:180,floor:true,noBlock:true},
-                {key:'psx_chair_mp_3',x:-274.75,z:181.35,face:0,floor:true,noBlock:true},
-                {key:'office_plant',x:-279.5,z:182.383,face:90,floor:true,noBlock:true},
+                {key:'psx_tv_table_1',x:-282.55,z:180.25,face:90,floor:true},
+                {key:'home_tv_09',x:-282.55,z:180.25,face:90,floor:true,y:0.74,noBlock:true},
+                {key:'home_vhs_01',x:-282.7,z:179.7,face:102,floor:true,y:0.74,noBlock:true},
+                {key:'coffee_table',x:-274.75,z:180.25,face:180,floor:true},
+                {key:'psx_chair_mp_1',x:-274.75,z:179.15,face:180,floor:true,noBlock:true},
+                {key:'psx_chair_mp_1',x:-274.75,z:181.35,face:0,floor:true,noBlock:true},
+                {key:'potted_plant',x:-279.5,z:182.383,face:90,floor:true,noBlock:true},
                 {key:'psx_lamp_1_on',x:-276.8,z:182.383,face:270,floor:true,noBlock:true},
+                {key:'home_wooden_black_round_wall_clock',x:-278.15,z:175.33,face:180,floor:true,mount:2.2,noBlock:true},
+                {key:'home_wooden_coat_rack',x:-273.55,z:184.883,face:0,floor:true,noBlock:true},
+                {key:'home_wall_mirror_04',x:-274.75,z:185.17,face:0,floor:true,mount:1.2,noBlock:true},
                 {key:'cash_register',x:-275.519,z:239.594,face:270,floor:true,y:1.13,noBlock:true},
                 {key:'psx_tv_mp_1',x:-273.719,z:241.913,face:270,floor:true,y:0.95,noBlock:true},
                 {key:'psx_shelf_mp_6',x:-278.406,z:243.931,face:0,floor:true},
@@ -63203,6 +63301,7 @@ const DOOR_HQ = {
                 {key:'psx_shelf_mp_6',x:-295.594,z:243.931,face:0,floor:true},
                 {key:'brochure_rack',x:-297.831,z:220.319,face:0,floor:true,noBlock:true},
                 {key:'trash_bin',x:-297.831,z:217.619,face:180,floor:true,noBlock:true},
+                {key:'home_old_wooden_dark_wall_clock',x:-300.67,z:222.406,face:90,floor:true,mount:2.2,noBlock:true},
                 {key:'cash_register',x:-253.85,z:212.5,face:180,floor:true,y:1.13,noBlock:true},
                 {key:'tube_tv',x:-251.55,z:210.7,face:180,floor:true,y:0.95,noBlock:true},
                 {key:'psx_shelf_mp_5',x:-249.55,z:215.35,face:270,floor:true},
@@ -63210,6 +63309,7 @@ const DOOR_HQ = {
                 {key:'psx_shelf_mp_5',x:-249.55,z:222.15,face:270,floor:true},
                 {key:'newspaper_rack',x:-262.7,z:224.35,face:270,floor:true,noBlock:true},
                 {key:'trash_bin',x:-265.4,z:224.35,face:90,floor:true,noBlock:true},
+                {key:'home_old_wooden_brown_round_wall_clock',x:-260.65,z:227.17,face:0,floor:true,mount:2.2,noBlock:true},
                 {key:'cash_register',x:-302.65,z:-212.487,face:0,floor:true,y:1.13,noBlock:true},
                 {key:'psx_tv_mp_1',x:-304.95,z:-210.687,face:0,floor:true,y:0.95,noBlock:true},
                 {key:'ebd_gasstation_metal_shelving',x:-291.55,z:-215.312,face:270,floor:true},
@@ -63218,6 +63318,7 @@ const DOOR_HQ = {
                 {key:'ebd_gasstation_metal_shelving',x:-306.95,z:-218.687,face:90,floor:true},
                 {key:'brochure_rack',x:-297.2,z:-220.862,face:90,floor:true,noBlock:true},
                 {key:'trash_bin',x:-294.5,z:-220.862,face:270,floor:true,noBlock:true},
+                {key:'home_old_wooden_dark_wall_clock',x:-299.25,z:-223.67,face:180,floor:true,mount:2.2,noBlock:true},
                 {key:'cash_register',x:-184.5,z:-215.375,face:270,floor:true,y:1.13,noBlock:true},
                 {key:'tube_tv',x:-182.7,z:-213.067,face:270,floor:true,y:0.95,noBlock:true},
                 {key:'metal_shelving',x:-187.35,z:-229.942,face:180,floor:true},
@@ -63228,11 +63329,13 @@ const DOOR_HQ = {
                 {key:'metal_shelving',x:-194.15,z:-211.058,face:0,floor:true},
                 {key:'brochure_rack',x:-196.35,z:-220.858,face:0,floor:true,noBlock:true},
                 {key:'trash_bin',x:-196.35,z:-223.558,face:180,floor:true,noBlock:true},
+                {key:'home_wooden_white_round_wall_clock',x:-199.17,z:-218.792,face:90,floor:true,mount:2.2,noBlock:true},
                 {key:'cash_register',x:-340.533,z:-200.562,face:90,floor:true,y:1.13,noBlock:true},
                 {key:'tube_tv',x:-342.333,z:-201.975,face:90,floor:true,y:0.95,noBlock:true},
                 {key:'psx_shelf_mp_6',x:-337.75,z:-200.475,face:0,floor:true},
                 {key:'newspaper_rack',x:-335.617,z:-205.975,face:180,floor:true,noBlock:true},
                 {key:'trash_bin',x:-335.617,z:-203.275,face:0,floor:true,noBlock:true},
+                {key:'home_old_wooden_brown_round_wall_clock',x:-332.83,z:-201.375,face:270,floor:true,mount:2.2,noBlock:true},
                 {key:'newspaper_rack',x:-316.35,z:-204.95,face:90,floor:true,noBlock:true},
                 {key:'psx_vending_machine_1',x:-313.65,z:-204.95,face:270,floor:true,noBlock:true},
                 {key:'cash_register',x:-305.5,z:-204.75,face:90,floor:true,y:1.13,noBlock:true},
@@ -63242,6 +63345,7 @@ const DOOR_HQ = {
                 {key:'ebd_gasstation_metal_shelving',x:-295.85,z:-208.983,face:180,floor:true},
                 {key:'newspaper_rack',x:-293.65,z:-202.767,face:180,floor:true,noBlock:true},
                 {key:'trash_bin',x:-293.65,z:-200.149,face:0,floor:true,noBlock:true},
+                {key:'home_wooden_black_round_wall_clock',x:-290.83,z:-204.75,face:270,floor:true,mount:2.2,noBlock:true},
                 {key:'newspaper_rack',x:-192.162,z:-204.45,face:90,floor:true,noBlock:true},
                 {key:'psx_vending_machine_1',x:-189.462,z:-204.45,face:270,floor:true,noBlock:true},
                 {key:'cash_register',x:-310.487,z:-166.05,face:270,floor:true,y:1.13,noBlock:true},
@@ -63252,71 +63356,89 @@ const DOOR_HQ = {
                 {key:'psx_shelf_mp_5',x:-316.687,z:-151.55,face:0,floor:true},
                 {key:'brochure_rack',x:-318.862,z:-154.5,face:0,floor:true,noBlock:true},
                 {key:'trash_bin',x:-318.862,z:-157.2,face:180,floor:true,noBlock:true},
+                {key:'home_old_wooden_dark_wall_clock',x:-321.67,z:-152.45,face:90,floor:true,mount:2.2,noBlock:true},
                 {key:'cash_register',x:-275.467,z:-155.562,face:270,floor:true,y:1.13,noBlock:true},
                 {key:'tube_tv',x:-273.667,z:-153.275,face:270,floor:true,y:0.95,noBlock:true},
                 {key:'ebd_gasstation_metal_shelving',x:-278.25,z:-156.462,face:180,floor:true},
                 {key:'round_fridge',x:-278.25,z:-144.537,face:0,floor:true},
                 {key:'brochure_rack',x:-280.383,z:-147.462,face:0,floor:true,noBlock:true},
                 {key:'trash_bin',x:-280.383,z:-150.162,face:180,floor:true,noBlock:true},
+                {key:'home_old_wooden_brown_square_wall_clock',x:-283.17,z:-145.437,face:90,floor:true,mount:2.2,noBlock:true},
                 {key:'tanker_desk',x:-236.406,z:-137.986,face:180,floor:true},
                 {key:'tanker_desk',x:-236.406,z:-138.826,face:0,floor:true},
                 {key:'computer_chair_grey',x:-236.406,z:-137.156,face:0,floor:true,noBlock:true},
                 {key:'office_chair',x:-236.406,z:-139.656,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-236.206,z:-138.106,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-236.606,z:-138.706,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_plastic_white_small_phone',x:-236.906,z:-138.106,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:-235.906,z:-138.656,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'tanker_desk',x:-239.844,z:-137.986,face:180,floor:true},
                 {key:'tanker_desk',x:-239.844,z:-138.826,face:0,floor:true},
                 {key:'office_chair',x:-239.844,z:-137.156,face:0,floor:true,noBlock:true},
                 {key:'office_chair',x:-239.844,z:-139.656,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-239.644,z:-138.106,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-240.044,z:-138.706,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_phone_02',x:-240.344,z:-138.106,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:-239.344,z:-138.656,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'meshy_filing_cabinet',x:-242.431,z:-137.306,face:0,floor:true},
                 {key:'filing_cabinet',x:-243.281,z:-137.306,face:0,floor:true},
                 {key:'filing_cabinet',x:-244.131,z:-137.306,face:0,floor:true},
                 {key:'tanker_desk',x:-250.156,z:-137.986,face:180,floor:true},
                 {key:'tanker_desk',x:-250.156,z:-138.826,face:0,floor:true},
                 {key:'computer_chair_grey',x:-250.156,z:-137.156,face:0,floor:true,noBlock:true},
-                {key:'computer_chair_blue',x:-250.156,z:-139.656,face:180,floor:true,noBlock:true},
+                {key:'office_chair',x:-250.156,z:-139.656,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-249.956,z:-138.106,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-250.356,z:-138.706,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_plastic_black_small_phone',x:-250.656,z:-138.106,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:-249.656,z:-138.656,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'tanker_desk',x:-253.594,z:-137.986,face:180,floor:true},
                 {key:'tanker_desk',x:-253.594,z:-138.826,face:0,floor:true},
                 {key:'computer_chair_grey',x:-253.594,z:-137.156,face:0,floor:true,noBlock:true},
-                {key:'office_chair',x:-253.594,z:-139.656,face:180,floor:true,noBlock:true},
+                {key:'computer_chair_blue',x:-253.594,z:-139.656,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-253.394,z:-138.106,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-253.794,z:-138.706,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_plastic_white_small_phone',x:-254.094,z:-138.106,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:-253.094,z:-138.656,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'filing_cabinet',x:-235.556,z:-140.744,face:0,floor:true},
-                {key:'filing_cabinet',x:-236.406,z:-140.744,face:0,floor:true},
-                {key:'filing_cabinet',x:-237.256,z:-140.744,face:0,floor:true},
+                {key:'home_metal_gray_office_file_cabinet',x:-236.406,z:-140.744,face:0,floor:true},
+                {key:'meshy_filing_cabinet',x:-237.256,z:-140.744,face:0,floor:true},
                 {key:'tanker_desk',x:-239.844,z:-141.424,face:180,floor:true},
                 {key:'tanker_desk',x:-239.844,z:-142.264,face:0,floor:true},
-                {key:'office_chair',x:-239.844,z:-140.594,face:0,floor:true,noBlock:true},
+                {key:'computer_chair_grey',x:-239.844,z:-140.594,face:0,floor:true,noBlock:true},
                 {key:'computer_chair_blue',x:-239.844,z:-143.094,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-239.644,z:-141.544,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-240.044,z:-142.144,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_plastic_black_small_phone',x:-240.344,z:-141.544,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:-239.344,z:-142.094,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'tanker_desk',x:-243.281,z:-141.424,face:180,floor:true},
                 {key:'tanker_desk',x:-243.281,z:-142.264,face:0,floor:true},
                 {key:'office_chair',x:-243.281,z:-140.594,face:0,floor:true,noBlock:true},
-                {key:'computer_chair_blue',x:-243.281,z:-143.094,face:180,floor:true,noBlock:true},
+                {key:'office_chair',x:-243.281,z:-143.094,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-243.081,z:-141.544,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-243.481,z:-142.144,face:0,floor:true,y:0.78,noBlock:true},
-                {key:'filing_cabinet',x:-249.306,z:-140.744,face:0,floor:true},
-                {key:'filing_cabinet',x:-250.156,z:-140.744,face:0,floor:true},
-                {key:'meshy_filing_cabinet',x:-251.006,z:-140.744,face:0,floor:true},
+                {key:'home_plastic_white_small_phone',x:-243.781,z:-141.544,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:-242.781,z:-142.094,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_metal_gray_office_file_cabinet',x:-249.306,z:-140.744,face:0,floor:true},
+                {key:'home_metal_gray_office_file_cabinet',x:-250.156,z:-140.744,face:0,floor:true},
+                {key:'filing_cabinet',x:-251.006,z:-140.744,face:0,floor:true},
                 {key:'tanker_desk',x:-253.594,z:-141.424,face:180,floor:true},
                 {key:'tanker_desk',x:-253.594,z:-142.264,face:0,floor:true},
                 {key:'office_chair',x:-253.594,z:-140.594,face:0,floor:true,noBlock:true},
-                {key:'office_chair',x:-253.594,z:-143.094,face:180,floor:true,noBlock:true},
+                {key:'computer_chair_blue',x:-253.594,z:-143.094,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-253.394,z:-141.544,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-253.794,z:-142.144,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_phone_02',x:-254.094,z:-141.544,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:-253.094,z:-142.094,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'tanker_desk',x:-236.406,z:-144.861,face:180,floor:true},
                 {key:'tanker_desk',x:-236.406,z:-145.701,face:0,floor:true},
-                {key:'office_chair',x:-236.406,z:-144.031,face:0,floor:true,noBlock:true},
-                {key:'office_chair',x:-236.406,z:-146.531,face:180,floor:true,noBlock:true},
+                {key:'computer_chair_grey',x:-236.406,z:-144.031,face:0,floor:true,noBlock:true},
+                {key:'computer_chair_blue',x:-236.406,z:-146.531,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-236.206,z:-144.981,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-236.606,z:-145.581,face:0,floor:true,y:0.78,noBlock:true},
-                {key:'meshy_filing_cabinet',x:-238.994,z:-144.181,face:0,floor:true},
-                {key:'filing_cabinet',x:-239.844,z:-144.181,face:0,floor:true},
+                {key:'home_plastic_white_small_phone',x:-236.906,z:-144.981,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:-235.906,z:-145.531,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_metal_gray_office_file_cabinet',x:-238.994,z:-144.181,face:0,floor:true},
+                {key:'meshy_filing_cabinet',x:-239.844,z:-144.181,face:0,floor:true},
                 {key:'meshy_filing_cabinet',x:-240.694,z:-144.181,face:0,floor:true},
                 {key:'tanker_desk',x:-243.281,z:-144.861,face:180,floor:true},
                 {key:'tanker_desk',x:-243.281,z:-145.701,face:0,floor:true},
@@ -63324,80 +63446,103 @@ const DOOR_HQ = {
                 {key:'computer_chair_blue',x:-243.281,z:-146.531,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-243.081,z:-144.981,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-243.481,z:-145.581,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_plastic_white_small_phone',x:-243.781,z:-144.981,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:-242.781,z:-145.531,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'tanker_desk',x:-250.156,z:-144.861,face:180,floor:true},
                 {key:'tanker_desk',x:-250.156,z:-145.701,face:0,floor:true},
                 {key:'computer_chair_grey',x:-250.156,z:-144.031,face:0,floor:true,noBlock:true},
-                {key:'computer_chair_blue',x:-250.156,z:-146.531,face:180,floor:true,noBlock:true},
+                {key:'office_chair',x:-250.156,z:-146.531,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-249.956,z:-144.981,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-250.356,z:-145.581,face:0,floor:true,y:0.78,noBlock:true},
-                {key:'meshy_filing_cabinet',x:-252.744,z:-144.181,face:0,floor:true},
-                {key:'meshy_filing_cabinet',x:-253.594,z:-144.181,face:0,floor:true},
-                {key:'meshy_filing_cabinet',x:-254.444,z:-144.181,face:0,floor:true},
+                {key:'home_phone_02',x:-250.656,z:-144.981,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:-249.656,z:-145.531,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'filing_cabinet',x:-252.744,z:-144.181,face:0,floor:true},
+                {key:'filing_cabinet',x:-253.594,z:-144.181,face:0,floor:true},
+                {key:'home_metal_gray_office_file_cabinet',x:-254.444,z:-144.181,face:0,floor:true},
                 {key:'tanker_desk',x:-236.406,z:-148.299,face:180,floor:true},
                 {key:'tanker_desk',x:-236.406,z:-149.139,face:0,floor:true},
-                {key:'computer_chair_grey',x:-236.406,z:-147.469,face:0,floor:true,noBlock:true},
+                {key:'office_chair',x:-236.406,z:-147.469,face:0,floor:true,noBlock:true},
                 {key:'computer_chair_blue',x:-236.406,z:-149.969,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-236.206,z:-148.419,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-236.606,z:-149.019,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_plastic_white_small_phone',x:-236.906,z:-148.419,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:-235.906,z:-148.969,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'tanker_desk',x:-239.844,z:-148.299,face:180,floor:true},
                 {key:'tanker_desk',x:-239.844,z:-149.139,face:0,floor:true},
                 {key:'computer_chair_grey',x:-239.844,z:-147.469,face:0,floor:true,noBlock:true},
-                {key:'office_chair',x:-239.844,z:-149.969,face:180,floor:true,noBlock:true},
+                {key:'computer_chair_blue',x:-239.844,z:-149.969,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-239.644,z:-148.419,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-240.044,z:-149.019,face:0,floor:true,y:0.78,noBlock:true},
-                {key:'filing_cabinet',x:-242.431,z:-147.619,face:0,floor:true},
-                {key:'meshy_filing_cabinet',x:-243.281,z:-147.619,face:0,floor:true},
-                {key:'filing_cabinet',x:-244.131,z:-147.619,face:0,floor:true},
+                {key:'home_phone_02',x:-240.344,z:-148.419,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:-239.344,z:-148.969,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'meshy_filing_cabinet',x:-242.431,z:-147.619,face:0,floor:true},
+                {key:'home_metal_gray_office_file_cabinet',x:-243.281,z:-147.619,face:0,floor:true},
+                {key:'meshy_filing_cabinet',x:-244.131,z:-147.619,face:0,floor:true},
                 {key:'tanker_desk',x:-250.156,z:-148.299,face:180,floor:true},
                 {key:'tanker_desk',x:-250.156,z:-149.139,face:0,floor:true},
-                {key:'computer_chair_grey',x:-250.156,z:-147.469,face:0,floor:true,noBlock:true},
+                {key:'office_chair',x:-250.156,z:-147.469,face:0,floor:true,noBlock:true},
                 {key:'computer_chair_blue',x:-250.156,z:-149.969,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-249.956,z:-148.419,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-250.356,z:-149.019,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_plastic_black_small_phone',x:-250.656,z:-148.419,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:-249.656,z:-148.969,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'tanker_desk',x:-253.594,z:-148.299,face:180,floor:true},
                 {key:'tanker_desk',x:-253.594,z:-149.139,face:0,floor:true},
                 {key:'office_chair',x:-253.594,z:-147.469,face:0,floor:true,noBlock:true},
                 {key:'office_chair',x:-253.594,z:-149.969,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-253.394,z:-148.419,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-253.794,z:-149.019,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_plastic_black_small_phone',x:-254.094,z:-148.419,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:-253.094,z:-148.969,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'filing_cabinet',x:-235.556,z:-151.056,face:0,floor:true},
-                {key:'meshy_filing_cabinet',x:-236.406,z:-151.056,face:0,floor:true},
-                {key:'filing_cabinet',x:-237.256,z:-151.056,face:0,floor:true},
+                {key:'home_metal_gray_office_file_cabinet',x:-236.406,z:-151.056,face:0,floor:true},
+                {key:'meshy_filing_cabinet',x:-237.256,z:-151.056,face:0,floor:true},
                 {key:'tanker_desk',x:-239.844,z:-151.736,face:180,floor:true},
                 {key:'tanker_desk',x:-239.844,z:-152.576,face:0,floor:true},
-                {key:'computer_chair_grey',x:-239.844,z:-150.906,face:0,floor:true,noBlock:true},
-                {key:'computer_chair_blue',x:-239.844,z:-153.406,face:180,floor:true,noBlock:true},
+                {key:'office_chair',x:-239.844,z:-150.906,face:0,floor:true,noBlock:true},
+                {key:'office_chair',x:-239.844,z:-153.406,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-239.644,z:-151.856,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-240.044,z:-152.456,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_plastic_white_small_phone',x:-240.344,z:-151.856,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:-239.344,z:-152.406,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'tanker_desk',x:-243.281,z:-151.736,face:180,floor:true},
                 {key:'tanker_desk',x:-243.281,z:-152.576,face:0,floor:true},
-                {key:'computer_chair_grey',x:-243.281,z:-150.906,face:0,floor:true,noBlock:true},
+                {key:'office_chair',x:-243.281,z:-150.906,face:0,floor:true,noBlock:true},
                 {key:'office_chair',x:-243.281,z:-153.406,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-243.081,z:-151.856,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-243.481,z:-152.456,face:0,floor:true,y:0.78,noBlock:true},
-                {key:'meshy_filing_cabinet',x:-249.306,z:-151.056,face:0,floor:true},
-                {key:'meshy_filing_cabinet',x:-250.156,z:-151.056,face:0,floor:true},
-                {key:'filing_cabinet',x:-251.006,z:-151.056,face:0,floor:true},
+                {key:'home_phone_02',x:-243.781,z:-151.856,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:-242.781,z:-152.406,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'filing_cabinet',x:-249.306,z:-151.056,face:0,floor:true},
+                {key:'home_metal_gray_office_file_cabinet',x:-250.156,z:-151.056,face:0,floor:true},
+                {key:'home_metal_gray_office_file_cabinet',x:-251.006,z:-151.056,face:0,floor:true},
                 {key:'tanker_desk',x:-253.594,z:-151.736,face:180,floor:true},
                 {key:'tanker_desk',x:-253.594,z:-152.576,face:0,floor:true},
                 {key:'office_chair',x:-253.594,z:-150.906,face:0,floor:true,noBlock:true},
                 {key:'office_chair',x:-253.594,z:-153.406,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-253.394,z:-151.856,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-253.794,z:-152.456,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_plastic_white_small_phone',x:-254.094,z:-151.856,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:-253.094,z:-152.406,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'tanker_desk',x:-236.406,z:-155.174,face:180,floor:true},
                 {key:'tanker_desk',x:-236.406,z:-156.014,face:0,floor:true},
-                {key:'office_chair',x:-236.406,z:-154.344,face:0,floor:true,noBlock:true},
+                {key:'computer_chair_grey',x:-236.406,z:-154.344,face:0,floor:true,noBlock:true},
                 {key:'office_chair',x:-236.406,z:-156.844,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-236.206,z:-155.294,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-236.606,z:-155.894,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_phone_02',x:-236.906,z:-155.294,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:-235.906,z:-155.844,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'water_cooler',x:-248.069,z:-157.831,face:90,floor:true,noBlock:true},
                 {key:'office_plant',x:-245.369,z:-157.831,face:270,floor:true,noBlock:true},
+                {key:'home_pin_board_01',x:-246.719,z:-133.33,face:0,floor:true,mount:1,noBlock:true},
+                {key:'home_wooden_black_round_wall_clock',x:-250.156,z:-160.67,face:180,floor:true,mount:2.2,noBlock:true},
                 {key:'cash_register',x:-209.125,z:-133.3,face:0,floor:true,y:1.13,noBlock:true},
                 {key:'psx_tv_mp_1',x:-210.6,z:-131.5,face:0,floor:true,y:0.95,noBlock:true},
                 {key:'psx_shelf_mp_5',x:-209.1,z:-136.25,face:270,floor:true},
                 {key:'psx_vending_machine_1',x:-217.9,z:-136.25,face:90,floor:true},
                 {key:'brochure_rack',x:-214.85,z:-138.55,face:90,floor:true,noBlock:true},
                 {key:'trash_bin',x:-212.15,z:-138.55,face:270,floor:true,noBlock:true},
+                {key:'home_wooden_black_round_wall_clock',x:-217,z:-141.45,face:180,floor:true,mount:2.2,noBlock:true},
                 {key:'cash_register',x:-264.062,z:-123.5,face:180,floor:true,y:1.13,noBlock:true},
                 {key:'psx_tv_mp_1',x:-261.775,z:-125.3,face:180,floor:true,y:0.95,noBlock:true},
                 {key:'ebd_gasstation_metal_shelving',x:-264.962,z:-120.65,face:90,floor:true},
@@ -63408,6 +63553,7 @@ const DOOR_HQ = {
                 {key:'ebd_gasstation_metal_shelving',x:-253.037,z:-113.85,face:270,floor:true},
                 {key:'brochure_rack',x:-255.962,z:-111.65,face:270,floor:true,noBlock:true},
                 {key:'trash_bin',x:-258.662,z:-111.65,face:90,floor:true,noBlock:true},
+                {key:'home_wooden_white_round_wall_clock',x:-253.937,z:-108.83,face:0,floor:true,mount:2.2,noBlock:true},
                 {key:'cash_register',x:-40.083,z:-225,face:180,floor:true,y:1.13,noBlock:true},
                 {key:'psx_tv_mp_1',x:-37.817,z:-226.8,face:180,floor:true,y:0.95,noBlock:true},
                 {key:'ebd_gasstation_metal_shelving',x:-40.983,z:-222.15,face:90,floor:true},
@@ -63415,8 +63561,9 @@ const DOOR_HQ = {
                 {key:'ebd_gasstation_metal_shelving',x:-40.983,z:-215.35,face:90,floor:true},
                 {key:'newspaper_rack',x:-32.067,z:-213.15,face:270,floor:true,noBlock:true},
                 {key:'trash_bin',x:-34.767,z:-213.15,face:90,floor:true,noBlock:true},
+                {key:'home_old_wooden_brown_square_wall_clock',x:-36.75,z:-210.33,face:0,floor:true,mount:2.2,noBlock:true},
                 {key:'steel_bench',x:-54.962,z:-239.85,face:90,floor:true},
-                {key:'tool_pegboard',x:-55.612,z:-239.85,face:90,floor:true,y:1.2,mount:0,noBlock:true},
+                {key:'tool_pegboard',x:-55.612,z:-239.85,face:90,floor:true,mount:1.2,noBlock:true},
                 {key:'tool_chest',x:-54.962,z:-243.25,face:90,floor:true},
                 {key:'metal_shelving',x:-54.962,z:-246.65,face:90,floor:true},
                 {key:'metal_lathe',x:-54.662,z:-250.05,face:90,floor:true},
@@ -63431,12 +63578,14 @@ const DOOR_HQ = {
                 {key:'ebd_gasstation_metal_shelving',x:-57.05,z:-197.85,face:270,floor:true},
                 {key:'newspaper_rack',x:-70.2,z:-195.65,face:270,floor:true,noBlock:true},
                 {key:'trash_bin',x:-72.9,z:-195.65,face:90,floor:true,noBlock:true},
+                {key:'home_wooden_black_round_wall_clock',x:-68.15,z:-192.83,face:0,floor:true,mount:2.2,noBlock:true},
                 {key:'cash_register',x:-26.406,z:-200.533,face:180,floor:true,y:1.13,noBlock:true},
                 {key:'psx_tv_mp_1',x:-24.087,z:-202.333,face:180,floor:true,y:0.95,noBlock:true},
                 {key:'ebd_gasstation_metal_shelving',x:-47.931,z:-197.75,face:90,floor:true},
                 {key:'psx_vending_machine_1',x:-22.069,z:-197.75,face:270,floor:true},
                 {key:'newspaper_rack',x:-31.931,z:-195.617,face:270,floor:true,noBlock:true},
                 {key:'trash_bin',x:-34.631,z:-195.617,face:90,floor:true,noBlock:true},
+                {key:'home_old_wooden_brown_square_wall_clock',x:-29.844,z:-192.83,face:0,floor:true,mount:2.2,noBlock:true},
                 {key:'cash_register',x:-22.687,z:-128.5,face:0,floor:true,y:1.13,noBlock:true},
                 {key:'tube_tv',x:-24.975,z:-126.7,face:0,floor:true,y:0.95,noBlock:true},
                 {key:'psx_shelf_mp_5',x:-26.962,z:-131.35,face:90,floor:true},
@@ -63444,8 +63593,9 @@ const DOOR_HQ = {
                 {key:'psx_shelf_mp_5',x:-26.962,z:-138.15,face:90,floor:true},
                 {key:'newspaper_rack',x:-17.288,z:-140.35,face:90,floor:true,noBlock:true},
                 {key:'trash_bin',x:-14.588,z:-140.35,face:270,floor:true,noBlock:true},
+                {key:'home_old_wooden_dark_wall_clock',x:-19.313,z:-143.17,face:180,floor:true,mount:2.2,noBlock:true},
                 {key:'steel_bench',x:68.963,z:-159.036,face:270,floor:true},
-                {key:'tool_pegboard',x:69.613,z:-159.036,face:270,floor:true,y:1.2,mount:0,noBlock:true},
+                {key:'tool_pegboard',x:69.613,z:-159.036,face:270,floor:true,mount:1.2,noBlock:true},
                 {key:'tool_chest',x:68.963,z:-155.607,face:270,floor:true},
                 {key:'metal_shelving',x:68.963,z:-152.179,face:270,floor:true},
                 {key:'metal_lathe',x:68.663,z:-148.75,face:270,floor:true},
@@ -63460,8 +63610,9 @@ const DOOR_HQ = {
                 {key:'psx_shelf_mp_5',x:-1.037,z:-113.85,face:270,floor:true},
                 {key:'newspaper_rack',x:-10.712,z:-111.65,face:270,floor:true,noBlock:true},
                 {key:'trash_bin',x:-13.412,z:-111.65,face:90,floor:true,noBlock:true},
+                {key:'home_wooden_white_round_wall_clock',x:-8.687,z:-108.83,face:0,floor:true,mount:2.2,noBlock:true},
                 {key:'steel_bench',x:15.75,z:-124.95,face:180,floor:true},
-                {key:'tool_pegboard',x:15.75,z:-125.6,face:180,floor:true,y:1.2,mount:0,noBlock:true},
+                {key:'tool_pegboard',x:15.75,z:-125.6,face:180,floor:true,mount:1.2,noBlock:true},
                 {key:'tool_chest',x:19.083,z:-124.95,face:180,floor:true},
                 {key:'metal_shelving',x:19.983,z:-120.65,face:270,floor:true},
                 {key:'metal_lathe',x:19.683,z:-117.25,face:270,floor:true},
@@ -63470,7 +63621,7 @@ const DOOR_HQ = {
                 {key:'pallet_jack',x:15.75,z:-120.65,face:270,floor:true},
                 {key:'trash_bin',x:11.149,z:-111.65,face:90,floor:true,noBlock:true},
                 {key:'steel_bench',x:-292.45,z:-8.017,face:0,floor:true},
-                {key:'tool_pegboard',x:-292.45,z:-7.367,face:0,floor:true,y:1.2,mount:0,noBlock:true},
+                {key:'tool_pegboard',x:-292.45,z:-7.367,face:0,floor:true,mount:1.2,noBlock:true},
                 {key:'tool_chest',x:-295.85,z:-8.017,face:0,floor:true},
                 {key:'metal_shelving',x:-299.25,z:-8.017,face:0,floor:true},
                 {key:'metal_lathe',x:-306.05,z:-8.317,face:0,floor:true},
@@ -63491,7 +63642,7 @@ const DOOR_HQ = {
                 {key:'brochure_rack',x:-253.2,z:90.6,face:0,floor:true,noBlock:true},
                 {key:'psx_vending_machine_1',x:-253.2,z:87.9,face:180,floor:true,noBlock:true},
                 {key:'steel_bench',x:-40.25,z:-1.05,face:0,floor:true},
-                {key:'tool_pegboard',x:-40.25,z:-0.4,face:0,floor:true,y:1.2,mount:0,noBlock:true},
+                {key:'tool_pegboard',x:-40.25,z:-0.4,face:0,floor:true,mount:1.2,noBlock:true},
                 {key:'tool_chest',x:-43.583,z:-1.05,face:0,floor:true,y:0.4},
                 {key:'metal_shelving',x:-44.483,z:-5.35,face:90,floor:true},
                 {key:'metal_lathe',x:-44.183,z:-8.75,face:90,floor:true},
@@ -63508,12 +63659,14 @@ const DOOR_HQ = {
                 {key:'ebd_gasstation_metal_shelving',x:-5.931,z:68.107,face:90,floor:true},
                 {key:'newspaper_rack',x:20.381,z:70.336,face:270,floor:true,noBlock:true},
                 {key:'trash_bin',x:17.681,z:70.336,face:90,floor:true,noBlock:true},
+                {key:'home_old_wooden_dark_wall_clock',x:15.594,z:73.17,face:0,floor:true,mount:2.2,noBlock:true},
                 {key:'cash_register',x:43.033,z:54.15,face:270,floor:true,y:1.13,noBlock:true},
                 {key:'tube_tv',x:44.833,z:56.45,face:270,floor:true,y:0.95,noBlock:true},
                 {key:'psx_shelf_mp_6',x:40.25,z:43.05,face:180,floor:true},
                 {key:'psx_vending_machine_1',x:40.25,z:58.45,face:0,floor:true},
                 {key:'brochure_rack',x:38.117,z:52.1,face:0,floor:true,noBlock:true},
                 {key:'trash_bin',x:38.117,z:49.4,face:180,floor:true,noBlock:true},
+                {key:'home_old_wooden_brown_round_wall_clock',x:35.33,z:54.15,face:90,floor:true,mount:2.2,noBlock:true},
                 {key:'cash_register',x:35.55,z:87.625,face:90,floor:true,y:1.13,noBlock:true},
                 {key:'newspaper_rack',x:37.3,z:92.155,face:0,floor:true,noBlock:true},
                 {key:'psx_vending_machine_1',x:37.3,z:89.525,face:180,floor:true,noBlock:true},
@@ -63528,14 +63681,16 @@ const DOOR_HQ = {
                 {key:'psx_shelf_mp_7',x:187.313,z:-235.55,face:0,floor:true},
                 {key:'newspaper_rack',x:185.138,z:-245.3,face:0,floor:true,noBlock:true},
                 {key:'trash_bin',x:185.138,z:-248,face:180,floor:true,noBlock:true},
+                {key:'home_old_wooden_dark_wall_clock',x:182.33,z:-243.25,face:90,floor:true,mount:2.2,noBlock:true},
                 {key:'cash_register',x:186.533,z:-225.55,face:270,floor:true,y:1.13,noBlock:true},
                 {key:'tube_tv',x:188.333,z:-223.25,face:270,floor:true,y:0.95,noBlock:true},
                 {key:'metal_shelving',x:183.75,z:-226.45,face:180,floor:true},
                 {key:'round_fridge',x:183.75,z:-211.05,face:0,floor:true},
                 {key:'brochure_rack',x:181.617,z:-214,face:0,floor:true,noBlock:true},
                 {key:'trash_bin',x:181.617,z:-216.7,face:180,floor:true,noBlock:true},
+                {key:'home_old_wooden_brown_round_wall_clock',x:178.83,z:-211.95,face:90,floor:true,mount:2.2,noBlock:true},
                 {key:'steel_bench',x:169.55,z:-235.517,face:0,floor:true},
-                {key:'tool_pegboard',x:169.55,z:-234.867,face:0,floor:true,y:1.2,mount:0,noBlock:true},
+                {key:'tool_pegboard',x:169.55,z:-234.867,face:0,floor:true,mount:1.2,noBlock:true},
                 {key:'tool_chest',x:162.75,z:-235.517,face:0,floor:true},
                 {key:'metal_shelving',x:159.35,z:-235.517,face:0,floor:true},
                 {key:'metal_lathe',x:155.95,z:-235.817,face:0,floor:true},
@@ -63550,6 +63705,7 @@ const DOOR_HQ = {
                 {key:'psx_shelf_mp_7',x:267.85,z:-211.064,face:0,floor:true},
                 {key:'newspaper_rack',x:265.65,z:-231.186,face:0,floor:true,noBlock:true},
                 {key:'trash_bin',x:265.65,z:-233.886,face:180,floor:true,noBlock:true},
+                {key:'home_old_wooden_dark_wall_clock',x:262.83,z:-229.107,face:90,floor:true,mount:2.2,noBlock:true},
                 {key:'cash_register',x:113.917,z:-207.5,face:180,floor:true,y:1.13,noBlock:true},
                 {key:'brochure_rack',x:115.9,z:-195.65,face:90,floor:true,noBlock:true},
                 {key:'psx_vending_machine_1',x:118.6,z:-195.65,face:270,floor:true,noBlock:true},
@@ -63559,6 +63715,7 @@ const DOOR_HQ = {
                 {key:'psx_vending_machine_1',x:212.45,z:-180.25,face:270,floor:true},
                 {key:'brochure_rack',x:202.7,z:-178.117,face:270,floor:true,noBlock:true},
                 {key:'trash_bin',x:200,z:-178.117,face:90,floor:true,noBlock:true},
+                {key:'home_old_wooden_brown_round_wall_clock',x:204.75,z:-175.33,face:0,floor:true,mount:2.2,noBlock:true},
                 {key:'cash_register',x:148.75,z:-153,face:0,floor:true,y:1.13,noBlock:true},
                 {key:'newspaper_rack',x:153.433,z:-164.85,face:270,floor:true,noBlock:true},
                 {key:'psx_vending_machine_1',x:150.733,z:-164.85,face:90,floor:true,noBlock:true},
@@ -63568,8 +63725,9 @@ const DOOR_HQ = {
                 {key:'psx_vending_machine_1',x:166.25,z:-166.95,face:180,floor:true},
                 {key:'newspaper_rack',x:168.383,z:-164,face:180,floor:true,noBlock:true},
                 {key:'trash_bin',x:168.383,z:-161.3,face:0,floor:true,noBlock:true},
+                {key:'home_old_wooden_brown_round_wall_clock',x:171.17,z:-166.05,face:270,floor:true,mount:2.2,noBlock:true},
                 {key:'steel_bench',x:194.963,z:-166.05,face:270,floor:true},
-                {key:'tool_pegboard',x:195.613,z:-166.05,face:270,floor:true,y:1.2,mount:0,noBlock:true},
+                {key:'tool_pegboard',x:195.613,z:-166.05,face:270,floor:true,mount:1.2,noBlock:true},
                 {key:'tool_chest',x:194.963,z:-159.25,face:270,floor:true},
                 {key:'metal_shelving',x:194.963,z:-155.85,face:270,floor:true},
                 {key:'metal_lathe',x:194.663,z:-152.45,face:270,floor:true},
@@ -63595,14 +63753,19 @@ const DOOR_HQ = {
                 {key:'metal_shelving',x:155.05,z:176.688,face:90,floor:true},
                 {key:'psx_wooden_crate_4',x:170.45,z:176.688,face:270,floor:true},
                 {key:'psx_metal_barrel_mp_3',x:170.8,z:177.576,face:270,floor:true,noBlock:true},
+                {key:'home_broom_01',x:166.35,z:181.55,face:0,floor:true,noBlock:true},
+                {key:'home_mop',x:166.75,z:181.45,face:0,floor:true,noBlock:true},
+                {key:'home_metal_bucket',x:167.15,z:181.2,face:340,floor:true,noBlock:true},
+                {key:'home_cleaning_product_02',x:167.65,z:181.4,face:0,floor:true,noBlock:true},
                 {key:'cash_register',x:194.05,z:207.513,face:0,floor:true,y:1.13,noBlock:true},
                 {key:'tube_tv',x:191.75,z:209.313,face:0,floor:true,y:0.95,noBlock:true},
                 {key:'psx_shelf_mp_5',x:194.95,z:204.688,face:270,floor:true},
                 {key:'round_fridge',x:194.95,z:201.313,face:270,floor:true},
                 {key:'newspaper_rack',x:179.1,z:199.138,face:90,floor:true,noBlock:true},
                 {key:'trash_bin',x:181.8,z:199.138,face:270,floor:true,noBlock:true},
+                {key:'home_old_wooden_brown_round_wall_clock',x:183.85,z:196.33,face:180,floor:true,mount:2.2,noBlock:true},
                 {key:'steel_bench',x:162.688,z:208.95,face:0,floor:true},
-                {key:'tool_pegboard',x:162.688,z:209.6,face:0,floor:true,y:1.2,mount:0,noBlock:true},
+                {key:'tool_pegboard',x:162.688,z:209.6,face:0,floor:true,mount:1.2,noBlock:true},
                 {key:'tool_chest',x:159.313,z:208.95,face:0,floor:true},
                 {key:'metal_shelving',x:155.938,z:208.95,face:0,floor:true},
                 {key:'metal_lathe',x:155.338,z:204.65,face:90,floor:true},
@@ -63616,6 +63779,7 @@ const DOOR_HQ = {
                 {key:'round_fridge',x:225.75,z:243.936,face:0,floor:true},
                 {key:'newspaper_rack',x:223.617,z:227.243,face:0,floor:true,noBlock:true},
                 {key:'trash_bin',x:223.617,z:224.543,face:180,floor:true,noBlock:true},
+                {key:'home_wooden_black_round_wall_clock',x:220.83,z:229.321,face:90,floor:true,mount:2.2,noBlock:true},
                 {key:'cash_register',x:141.85,z:291.5,face:0,floor:true,y:1.13,noBlock:true},
                 {key:'psx_tv_mp_1',x:139.55,z:293.3,face:0,floor:true,y:0.95,noBlock:true},
                 {key:'psx_shelf_mp_5',x:137.55,z:288.65,face:90,floor:true,y:0.1},
@@ -63623,14 +63787,16 @@ const DOOR_HQ = {
                 {key:'psx_shelf_mp_5',x:137.55,z:281.85,face:90,floor:true,y:0.1},
                 {key:'brochure_rack',x:150.7,z:279.65,face:90,floor:true,noBlock:true,y:0.1},
                 {key:'trash_bin',x:153.4,z:279.65,face:270,floor:true,noBlock:true,y:0.1},
+                {key:'home_wooden_white_round_wall_clock',x:148.65,z:276.83,face:180,floor:true,mount:2.2,noBlock:true},
                 {key:'cash_register',x:180.45,z:254.488,face:180,floor:true,y:1.13,noBlock:true},
                 {key:'psx_tv_mp_1',x:182.75,z:252.688,face:180,floor:true,y:0.95,noBlock:true},
                 {key:'psx_shelf_mp_6',x:179.55,z:257.313,face:90,floor:true,y:0.1},
                 {key:'round_fridge',x:179.55,z:260.688,face:90,floor:true,y:0.1},
                 {key:'newspaper_rack',x:195.4,z:262.863,face:270,floor:true,noBlock:true,y:0.1},
                 {key:'trash_bin',x:192.7,z:262.863,face:90,floor:true,noBlock:true,y:0.1},
+                {key:'home_wooden_black_round_wall_clock',x:190.65,z:265.67,face:0,floor:true,mount:2.2,noBlock:true},
                 {key:'steel_bench',x:159.35,z:260.017,face:180,floor:true,y:0.1},
-                {key:'tool_pegboard',x:159.35,z:259.367,face:180,floor:true,y:1.2,mount:0,noBlock:true},
+                {key:'tool_pegboard',x:159.35,z:259.367,face:180,floor:true,mount:1.2,noBlock:true},
                 {key:'tool_chest',x:162.75,z:260.017,face:180,floor:true,y:0.1},
                 {key:'metal_shelving',x:166.15,z:260.017,face:180,floor:true,y:0.1},
                 {key:'metal_lathe',x:169.55,z:260.317,face:180,floor:true,y:0.1},
@@ -63650,140 +63816,179 @@ const DOOR_HQ = {
                 {key:'ebd_gasstation_metal_shelving',x:204.017,z:306.15,face:90,floor:true,y:0.1},
                 {key:'newspaper_rack',x:209.6,z:308.35,face:270,floor:true,noBlock:true,y:0.1},
                 {key:'trash_bin',x:206.9,z:308.35,face:90,floor:true,noBlock:true,y:0.1},
+                {key:'home_wooden_white_round_wall_clock',x:211.583,z:311.17,face:0,floor:true,mount:2.2,noBlock:true},
                 {key:'tanker_desk',x:15.594,z:198.014,face:180,floor:true},
                 {key:'tanker_desk',x:15.594,z:197.174,face:0,floor:true},
                 {key:'computer_chair_grey',x:15.594,z:198.844,face:0,floor:true,noBlock:true},
                 {key:'office_chair',x:15.594,z:196.344,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:15.794,z:197.894,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:15.394,z:197.294,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_phone_02',x:15.094,z:197.894,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:16.094,z:197.344,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'tanker_desk',x:12.156,z:198.014,face:180,floor:true},
                 {key:'tanker_desk',x:12.156,z:197.174,face:0,floor:true},
                 {key:'computer_chair_grey',x:12.156,z:198.844,face:0,floor:true,noBlock:true},
-                {key:'computer_chair_blue',x:12.156,z:196.344,face:180,floor:true,noBlock:true},
+                {key:'office_chair',x:12.156,z:196.344,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:12.356,z:197.894,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:11.956,z:197.294,face:0,floor:true,y:0.78,noBlock:true},
-                {key:'meshy_filing_cabinet',x:6.131,z:198.694,face:0,floor:true},
-                {key:'filing_cabinet',x:5.281,z:198.694,face:0,floor:true},
-                {key:'meshy_filing_cabinet',x:4.431,z:198.694,face:0,floor:true},
+                {key:'home_phone_02',x:11.656,z:197.894,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:12.656,z:197.344,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_metal_gray_office_file_cabinet',x:6.131,z:198.694,face:0,floor:true},
+                {key:'meshy_filing_cabinet',x:5.281,z:198.694,face:0,floor:true},
+                {key:'home_metal_gray_office_file_cabinet',x:4.431,z:198.694,face:0,floor:true},
                 {key:'tanker_desk',x:1.844,z:198.014,face:180,floor:true},
                 {key:'tanker_desk',x:1.844,z:197.174,face:0,floor:true},
-                {key:'computer_chair_grey',x:1.844,z:198.844,face:0,floor:true,noBlock:true},
+                {key:'office_chair',x:1.844,z:198.844,face:0,floor:true,noBlock:true},
                 {key:'office_chair',x:1.844,z:196.344,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:2.044,z:197.894,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:1.644,z:197.294,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_phone_02',x:1.344,z:197.894,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:2.344,z:197.344,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'tanker_desk',x:-1.594,z:198.014,face:180,floor:true},
                 {key:'tanker_desk',x:-1.594,z:197.174,face:0,floor:true},
                 {key:'office_chair',x:-1.594,z:198.844,face:0,floor:true,noBlock:true},
                 {key:'office_chair',x:-1.594,z:196.344,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-1.394,z:197.894,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-1.794,z:197.294,face:0,floor:true,y:0.78,noBlock:true},
-                {key:'filing_cabinet',x:16.444,z:195.256,face:0,floor:true},
+                {key:'home_phone_02',x:-2.094,z:197.894,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:-1.094,z:197.344,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_metal_gray_office_file_cabinet',x:16.444,z:195.256,face:0,floor:true},
                 {key:'meshy_filing_cabinet',x:15.594,z:195.256,face:0,floor:true},
                 {key:'meshy_filing_cabinet',x:14.744,z:195.256,face:0,floor:true},
                 {key:'tanker_desk',x:12.156,z:194.576,face:180,floor:true},
                 {key:'tanker_desk',x:12.156,z:193.736,face:0,floor:true},
                 {key:'computer_chair_grey',x:12.156,z:195.406,face:0,floor:true,noBlock:true},
-                {key:'office_chair',x:12.156,z:192.906,face:180,floor:true,noBlock:true},
+                {key:'computer_chair_blue',x:12.156,z:192.906,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:12.356,z:194.456,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:11.956,z:193.856,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_plastic_white_small_phone',x:11.656,z:194.456,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:12.656,z:193.906,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'tanker_desk',x:5.281,z:194.576,face:180,floor:true},
                 {key:'tanker_desk',x:5.281,z:193.736,face:0,floor:true},
-                {key:'office_chair',x:5.281,z:195.406,face:0,floor:true,noBlock:true},
-                {key:'computer_chair_blue',x:5.281,z:192.906,face:180,floor:true,noBlock:true},
+                {key:'computer_chair_grey',x:5.281,z:195.406,face:0,floor:true,noBlock:true},
+                {key:'office_chair',x:5.281,z:192.906,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:5.481,z:194.456,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:5.081,z:193.856,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_phone_02',x:4.781,z:194.456,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:5.781,z:193.906,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'filing_cabinet',x:2.694,z:195.256,face:0,floor:true},
-                {key:'filing_cabinet',x:1.844,z:195.256,face:0,floor:true},
+                {key:'home_metal_gray_office_file_cabinet',x:1.844,z:195.256,face:0,floor:true},
                 {key:'meshy_filing_cabinet',x:0.994,z:195.256,face:0,floor:true},
                 {key:'tanker_desk',x:-1.594,z:194.576,face:180,floor:true},
                 {key:'tanker_desk',x:-1.594,z:193.736,face:0,floor:true},
-                {key:'computer_chair_grey',x:-1.594,z:195.406,face:0,floor:true,noBlock:true},
-                {key:'office_chair',x:-1.594,z:192.906,face:180,floor:true,noBlock:true},
+                {key:'office_chair',x:-1.594,z:195.406,face:0,floor:true,noBlock:true},
+                {key:'computer_chair_blue',x:-1.594,z:192.906,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-1.394,z:194.456,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-1.794,z:193.856,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_plastic_black_small_phone',x:-2.094,z:194.456,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:-1.094,z:193.906,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'tanker_desk',x:15.594,z:191.139,face:180,floor:true},
                 {key:'tanker_desk',x:15.594,z:190.299,face:0,floor:true},
-                {key:'computer_chair_grey',x:15.594,z:191.969,face:0,floor:true,noBlock:true},
-                {key:'computer_chair_blue',x:15.594,z:189.469,face:180,floor:true,noBlock:true},
+                {key:'office_chair',x:15.594,z:191.969,face:0,floor:true,noBlock:true},
+                {key:'office_chair',x:15.594,z:189.469,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:15.794,z:191.019,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:15.394,z:190.419,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_phone_02',x:15.094,z:191.019,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:16.094,z:190.469,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'meshy_filing_cabinet',x:13.006,z:191.819,face:0,floor:true},
                 {key:'meshy_filing_cabinet',x:12.156,z:191.819,face:0,floor:true},
-                {key:'meshy_filing_cabinet',x:11.306,z:191.819,face:0,floor:true},
+                {key:'home_metal_gray_office_file_cabinet',x:11.306,z:191.819,face:0,floor:true},
                 {key:'tanker_desk',x:5.281,z:191.139,face:180,floor:true},
                 {key:'tanker_desk',x:5.281,z:190.299,face:0,floor:true},
                 {key:'computer_chair_grey',x:5.281,z:191.969,face:0,floor:true,noBlock:true},
                 {key:'computer_chair_blue',x:5.281,z:189.469,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:5.481,z:191.019,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:5.081,z:190.419,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_phone_02',x:4.781,z:191.019,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:5.781,z:190.469,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'tanker_desk',x:1.844,z:191.139,face:180,floor:true},
                 {key:'tanker_desk',x:1.844,z:190.299,face:0,floor:true},
-                {key:'office_chair',x:1.844,z:191.969,face:0,floor:true,noBlock:true},
-                {key:'office_chair',x:1.844,z:189.469,face:180,floor:true,noBlock:true},
+                {key:'computer_chair_grey',x:1.844,z:191.969,face:0,floor:true,noBlock:true},
+                {key:'computer_chair_blue',x:1.844,z:189.469,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:2.044,z:191.019,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:1.644,z:190.419,face:0,floor:true,y:0.78,noBlock:true},
-                {key:'filing_cabinet',x:-0.744,z:191.819,face:0,floor:true},
-                {key:'filing_cabinet',x:-1.594,z:191.819,face:0,floor:true},
-                {key:'meshy_filing_cabinet',x:-2.444,z:191.819,face:0,floor:true},
+                {key:'home_plastic_white_small_phone',x:1.344,z:191.019,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:2.344,z:190.469,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_metal_gray_office_file_cabinet',x:-0.744,z:191.819,face:0,floor:true},
+                {key:'meshy_filing_cabinet',x:-1.594,z:191.819,face:0,floor:true},
+                {key:'filing_cabinet',x:-2.444,z:191.819,face:0,floor:true},
                 {key:'tanker_desk',x:15.594,z:187.701,face:180,floor:true},
                 {key:'tanker_desk',x:15.594,z:186.861,face:0,floor:true},
-                {key:'office_chair',x:15.594,z:188.531,face:0,floor:true,noBlock:true},
-                {key:'computer_chair_blue',x:15.594,z:186.031,face:180,floor:true,noBlock:true},
+                {key:'computer_chair_grey',x:15.594,z:188.531,face:0,floor:true,noBlock:true},
+                {key:'office_chair',x:15.594,z:186.031,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:15.794,z:187.581,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:15.394,z:186.981,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_plastic_black_small_phone',x:15.094,z:187.581,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:16.094,z:187.031,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'tanker_desk',x:12.156,z:187.701,face:180,floor:true},
                 {key:'tanker_desk',x:12.156,z:186.861,face:0,floor:true},
-                {key:'computer_chair_grey',x:12.156,z:188.531,face:0,floor:true,noBlock:true},
+                {key:'office_chair',x:12.156,z:188.531,face:0,floor:true,noBlock:true},
                 {key:'computer_chair_blue',x:12.156,z:186.031,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:12.356,z:187.581,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:11.956,z:186.981,face:0,floor:true,y:0.78,noBlock:true},
-                {key:'filing_cabinet',x:6.131,z:188.381,face:0,floor:true},
+                {key:'home_plastic_white_small_phone',x:11.656,z:187.581,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:12.656,z:187.031,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'meshy_filing_cabinet',x:6.131,z:188.381,face:0,floor:true},
                 {key:'filing_cabinet',x:5.281,z:188.381,face:0,floor:true},
                 {key:'meshy_filing_cabinet',x:4.431,z:188.381,face:0,floor:true},
                 {key:'tanker_desk',x:1.844,z:187.701,face:180,floor:true},
                 {key:'tanker_desk',x:1.844,z:186.861,face:0,floor:true},
-                {key:'office_chair',x:1.844,z:188.531,face:0,floor:true,noBlock:true},
+                {key:'computer_chair_grey',x:1.844,z:188.531,face:0,floor:true,noBlock:true},
                 {key:'computer_chair_blue',x:1.844,z:186.031,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:2.044,z:187.581,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:1.644,z:186.981,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_plastic_white_small_phone',x:1.344,z:187.581,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:2.344,z:187.031,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'tanker_desk',x:-1.594,z:187.701,face:180,floor:true},
                 {key:'tanker_desk',x:-1.594,z:186.861,face:0,floor:true},
-                {key:'computer_chair_grey',x:-1.594,z:188.531,face:0,floor:true,noBlock:true},
-                {key:'computer_chair_blue',x:-1.594,z:186.031,face:180,floor:true,noBlock:true},
+                {key:'office_chair',x:-1.594,z:188.531,face:0,floor:true,noBlock:true},
+                {key:'office_chair',x:-1.594,z:186.031,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-1.394,z:187.581,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-1.794,z:186.981,face:0,floor:true,y:0.78,noBlock:true},
-                {key:'meshy_filing_cabinet',x:16.444,z:184.944,face:0,floor:true},
+                {key:'home_phone_02',x:-2.094,z:187.581,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:-1.094,z:187.031,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'filing_cabinet',x:16.444,z:184.944,face:0,floor:true},
                 {key:'meshy_filing_cabinet',x:15.594,z:184.944,face:0,floor:true},
-                {key:'meshy_filing_cabinet',x:14.744,z:184.944,face:0,floor:true},
+                {key:'filing_cabinet',x:14.744,z:184.944,face:0,floor:true},
                 {key:'tanker_desk',x:12.156,z:184.264,face:180,floor:true},
                 {key:'tanker_desk',x:12.156,z:183.424,face:0,floor:true},
                 {key:'computer_chair_grey',x:12.156,z:185.094,face:0,floor:true,noBlock:true},
                 {key:'office_chair',x:12.156,z:182.594,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:12.356,z:184.144,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:11.956,z:183.544,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_phone_02',x:11.656,z:184.144,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:12.656,z:183.594,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'tanker_desk',x:5.281,z:184.264,face:180,floor:true},
                 {key:'tanker_desk',x:5.281,z:183.424,face:0,floor:true},
-                {key:'office_chair',x:5.281,z:185.094,face:0,floor:true,noBlock:true},
+                {key:'computer_chair_grey',x:5.281,z:185.094,face:0,floor:true,noBlock:true},
                 {key:'computer_chair_blue',x:5.281,z:182.594,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:5.481,z:184.144,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:5.081,z:183.544,face:0,floor:true,y:0.78,noBlock:true},
-                {key:'filing_cabinet',x:2.694,z:184.944,face:0,floor:true},
-                {key:'filing_cabinet',x:1.844,z:184.944,face:0,floor:true},
-                {key:'filing_cabinet',x:0.994,z:184.944,face:0,floor:true},
+                {key:'home_plastic_white_small_phone',x:4.781,z:184.144,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:5.781,z:183.594,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'meshy_filing_cabinet',x:2.694,z:184.944,face:0,floor:true},
+                {key:'home_metal_gray_office_file_cabinet',x:1.844,z:184.944,face:0,floor:true},
+                {key:'home_metal_gray_office_file_cabinet',x:0.994,z:184.944,face:0,floor:true},
                 {key:'tanker_desk',x:-1.594,z:184.264,face:180,floor:true},
                 {key:'tanker_desk',x:-1.594,z:183.424,face:0,floor:true},
                 {key:'office_chair',x:-1.594,z:185.094,face:0,floor:true,noBlock:true},
                 {key:'office_chair',x:-1.594,z:182.594,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-1.394,z:184.144,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-1.794,z:183.544,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_plastic_black_small_phone',x:-2.094,z:184.144,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:-1.094,z:183.594,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'tanker_desk',x:15.594,z:180.826,face:180,floor:true},
                 {key:'tanker_desk',x:15.594,z:179.986,face:0,floor:true},
-                {key:'office_chair',x:15.594,z:181.656,face:0,floor:true,noBlock:true},
+                {key:'computer_chair_grey',x:15.594,z:181.656,face:0,floor:true,noBlock:true},
                 {key:'computer_chair_blue',x:15.594,z:179.156,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:15.794,z:180.706,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:15.394,z:180.106,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_phone_02',x:15.094,z:180.706,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:16.094,z:180.156,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'water_cooler',x:7.369,z:178.169,face:90,floor:true,noBlock:true},
                 {key:'office_plant',x:10.069,z:178.169,face:270,floor:true,noBlock:true},
+                {key:'home_pin_board_01',x:8.719,z:202.67,face:0,floor:true,mount:1,noBlock:true},
+                {key:'home_old_wooden_brown_square_wall_clock',x:5.281,z:175.33,face:180,floor:true,mount:2.2,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:61.031,z:242.481,face:0,floor:true,y:1.13,noBlock:true},
                 {key:'hospital_bed',x:61.581,z:239.594,face:270,floor:true},
                 {key:'iv_stand',x:60.681,z:238.394,face:270,floor:true,noBlock:true},
@@ -63819,50 +64024,65 @@ const DOOR_HQ = {
                 {key:'psx_shelf_mp_6',x:162.017,z:-12.15,face:90,floor:true},
                 {key:'newspaper_rack',x:164.9,z:-14.35,face:90,floor:true,noBlock:true},
                 {key:'trash_bin',x:167.6,z:-14.35,face:270,floor:true,noBlock:true},
+                {key:'home_old_wooden_dark_wall_clock',x:162.917,z:-17.17,face:180,floor:true,mount:2.2,noBlock:true},
                 {key:'tanker_desk',x:222.107,z:12.67,face:180,floor:true,y:0.1},
                 {key:'tanker_desk',x:222.107,z:11.83,face:0,floor:true,y:0.1},
                 {key:'office_chair',x:222.107,z:13.5,face:0,floor:true,noBlock:true,y:0.1},
                 {key:'computer_chair_blue',x:222.107,z:11,face:180,floor:true,noBlock:true,y:0.1},
                 {key:'psx_pc_monitor_mp_1',x:222.307,z:12.55,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:221.907,z:11.95,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_plastic_white_small_phone',x:221.607,z:12.55,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:222.607,z:12,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'tanker_desk',x:218.679,z:12.67,face:180,floor:true,y:0.1},
                 {key:'tanker_desk',x:218.679,z:11.83,face:0,floor:true,y:0.1},
                 {key:'office_chair',x:218.679,z:13.5,face:0,floor:true,noBlock:true,y:0.1},
-                {key:'office_chair',x:218.679,z:11,face:180,floor:true,noBlock:true,y:0.1},
+                {key:'computer_chair_blue',x:218.679,z:11,face:180,floor:true,noBlock:true,y:0.1},
                 {key:'psx_pc_monitor_mp_1',x:218.879,z:12.55,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:218.479,z:11.95,face:0,floor:true,y:0.78,noBlock:true},
-                {key:'filing_cabinet',x:216.1,z:13.35,face:0,floor:true,y:0.1},
-                {key:'meshy_filing_cabinet',x:215.25,z:13.35,face:0,floor:true,y:0.1},
-                {key:'meshy_filing_cabinet',x:214.4,z:13.35,face:0,floor:true,y:0.1},
+                {key:'home_plastic_white_small_phone',x:218.179,z:12.55,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:219.179,z:12,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_metal_gray_office_file_cabinet',x:216.1,z:13.35,face:0,floor:true,y:0.1},
+                {key:'filing_cabinet',x:215.25,z:13.35,face:0,floor:true,y:0.1},
+                {key:'home_metal_gray_office_file_cabinet',x:214.4,z:13.35,face:0,floor:true,y:0.1},
                 {key:'tanker_desk',x:211.821,z:12.67,face:180,floor:true,y:0.1},
                 {key:'tanker_desk',x:211.821,z:11.83,face:0,floor:true,y:0.1},
-                {key:'computer_chair_grey',x:211.821,z:13.5,face:0,floor:true,noBlock:true,y:0.1},
+                {key:'office_chair',x:211.821,z:13.5,face:0,floor:true,noBlock:true,y:0.1},
                 {key:'office_chair',x:211.821,z:11,face:180,floor:true,noBlock:true,y:0.1},
                 {key:'psx_pc_monitor_mp_1',x:212.021,z:12.55,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:211.621,z:11.95,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_phone_02',x:211.321,z:12.55,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:212.321,z:12,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'tanker_desk',x:208.393,z:12.67,face:180,floor:true,y:0.1},
                 {key:'tanker_desk',x:208.393,z:11.83,face:0,floor:true,y:0.1},
                 {key:'office_chair',x:208.393,z:13.5,face:0,floor:true,noBlock:true,y:0.1},
                 {key:'office_chair',x:208.393,z:11,face:180,floor:true,noBlock:true,y:0.1},
                 {key:'psx_pc_monitor_mp_1',x:208.593,z:12.55,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:208.193,z:11.95,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_plastic_white_small_phone',x:207.893,z:12.55,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:208.893,z:12,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'filing_cabinet',x:222.957,z:16.683,face:0,floor:true,y:0.1},
-                {key:'meshy_filing_cabinet',x:222.107,z:16.683,face:0,floor:true,y:0.1},
-                {key:'meshy_filing_cabinet',x:221.257,z:16.683,face:0,floor:true,y:0.1},
+                {key:'filing_cabinet',x:222.107,z:16.683,face:0,floor:true,y:0.1},
+                {key:'filing_cabinet',x:221.257,z:16.683,face:0,floor:true,y:0.1},
                 {key:'tanker_desk',x:218.679,z:16.003,face:180,floor:true,y:0.1},
                 {key:'tanker_desk',x:218.679,z:15.163,face:0,floor:true,y:0.1},
-                {key:'office_chair',x:218.679,z:16.833,face:0,floor:true,noBlock:true,y:0.1},
+                {key:'computer_chair_grey',x:218.679,z:16.833,face:0,floor:true,noBlock:true,y:0.1},
                 {key:'computer_chair_blue',x:218.679,z:14.333,face:180,floor:true,noBlock:true,y:0.1},
                 {key:'psx_pc_monitor_mp_1',x:218.879,z:15.883,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:218.479,z:15.283,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_plastic_white_small_phone',x:218.179,z:15.883,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:219.179,z:15.333,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'tanker_desk',x:215.25,z:16.003,face:180,floor:true,y:0.1},
                 {key:'tanker_desk',x:215.25,z:15.163,face:0,floor:true,y:0.1},
                 {key:'computer_chair_grey',x:215.25,z:16.833,face:0,floor:true,noBlock:true,y:0.1},
                 {key:'computer_chair_blue',x:215.25,z:14.333,face:180,floor:true,noBlock:true,y:0.1},
                 {key:'psx_pc_monitor_mp_1',x:215.45,z:15.883,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:215.05,z:15.283,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_plastic_white_small_phone',x:214.75,z:15.883,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:215.75,z:15.333,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'water_cooler',x:224.186,z:10.117,face:90,floor:true,noBlock:true,y:0.1},
                 {key:'office_plant',x:226.698,z:10.117,face:270,floor:true,noBlock:true,y:0.1},
+                {key:'home_pin_board_02',x:225.536,z:17.17,face:0,floor:true,mount:1,noBlock:true},
+                {key:'home_wooden_black_round_wall_clock',x:222.107,z:7.33,face:180,floor:true,mount:2.2,noBlock:true},
                 {key:'cash_register',x:246.033,z:1.95,face:270,floor:true,y:1.13,noBlock:true},
                 {key:'newspaper_rack',x:241.117,z:7.4,face:180,floor:true,noBlock:true,y:0.1},
                 {key:'psx_vending_machine_1',x:241.117,z:10.1,face:0,floor:true,noBlock:true,y:0.1},
@@ -63873,10 +64093,12 @@ const DOOR_HQ = {
                 {key:'tube_tv',x:-52.975,z:-207.125,face:0,floor:true,y:0.95,noBlock:true},
                 {key:'brochure_rack',x:-45.287,z:-210.425,face:90,floor:true,noBlock:true},
                 {key:'trash_bin',x:-42.587,z:-210.425,face:270,floor:true,noBlock:true},
+                {key:'home_wooden_black_round_wall_clock',x:-47.312,z:-213.17,face:180,floor:true,mount:2.2,noBlock:true},
                 {key:'newspaper_rack',x:-38.733,z:-209.081,face:270,floor:true,noBlock:true},
                 {key:'trash_bin',x:-41.351,z:-209.359,face:90,floor:true,noBlock:true},
+                {key:'home_old_wooden_dark_wall_clock',x:-36.75,z:-206.83,face:0,floor:true,mount:2.2,noBlock:true},
                 {key:'steel_bench',x:151.475,z:250.05,face:90,floor:true,y:0.1},
-                {key:'tool_pegboard',x:150.825,z:250.05,face:90,floor:true,y:1.2,mount:0,noBlock:true},
+                {key:'tool_pegboard',x:150.825,z:250.05,face:90,floor:true,mount:1.2,noBlock:true},
                 {key:'tool_chest',x:151.475,z:246.65,face:90,floor:true,y:0.1},
                 {key:'metal_shelving',x:151.475,z:239.85,face:90,floor:true,y:0.1},
                 {key:'metal_lathe',x:151.775,z:236.45,face:90,floor:true,y:0.1},
@@ -63885,14 +64107,17 @@ const DOOR_HQ = {
                 {key:'psx_tv_mp_1',x:25.017,z:-170.875,face:180,floor:true,y:0.95,noBlock:true},
                 {key:'newspaper_rack',x:20.767,z:-167.575,face:270,floor:true,noBlock:true},
                 {key:'trash_bin',x:18.149,z:-167.575,face:90,floor:true,noBlock:true},
+                {key:'home_wooden_black_round_wall_clock',x:22.75,z:-164.83,face:0,floor:true,mount:2.2,noBlock:true},
                 {key:'cash_register',x:57.75,z:-169.075,face:180,floor:true,y:1.13,noBlock:true},
                 {key:'tube_tv',x:60.017,z:-170.875,face:180,floor:true,y:0.95,noBlock:true},
                 {key:'newspaper_rack',x:55.767,z:-167.575,face:270,floor:true,noBlock:true},
                 {key:'trash_bin',x:53.149,z:-167.575,face:90,floor:true,noBlock:true},
+                {key:'home_wooden_black_round_wall_clock',x:57.75,z:-164.83,face:0,floor:true,mount:2.2,noBlock:true},
                 {key:'newspaper_rack',x:-265.081,z:262.713,face:180,floor:true,noBlock:true},
                 {key:'trash_bin',x:-265.359,z:265.413,face:0,floor:true,noBlock:true},
+                {key:'home_wooden_white_round_wall_clock',x:-262.83,z:260.688,face:270,floor:true,mount:2.2,noBlock:true},
                 {key:'steel_bench',x:198.525,z:285.417,face:270,floor:true,y:0.1},
-                {key:'tool_pegboard',x:199.175,z:285.417,face:270,floor:true,y:1.2,mount:0,noBlock:true},
+                {key:'tool_pegboard',x:199.175,z:285.417,face:270,floor:true,mount:1.2,noBlock:true},
                 {key:'tool_chest',x:198.525,z:292.083,face:270,floor:true,y:0.1},
                 {key:'trash_bin',x:195.575,z:287.4,face:180,floor:true,noBlock:true,y:0.1},
                 {key:'brochure_rack',x:-296.975,z:-125.238,face:90,floor:true,noBlock:true},
@@ -63901,81 +64126,108 @@ const DOOR_HQ = {
                 {key:'psx_tv_mp_1',x:-270.25,z:-123.125,face:0,floor:true,y:0.95,noBlock:true},
                 {key:'newspaper_rack',x:-282.9,z:-126.425,face:90,floor:true,noBlock:true},
                 {key:'trash_bin',x:-280.2,z:-126.425,face:270,floor:true,noBlock:true},
+                {key:'home_old_wooden_brown_round_wall_clock',x:-278.15,z:-129.17,face:180,floor:true,mount:2.2,noBlock:true},
                 {key:'brochure_rack',x:-223.238,z:248.733,face:180,floor:true,noBlock:true},
                 {key:'trash_bin',x:-223.359,z:251.351,face:0,floor:true,noBlock:true},
+                {key:'home_old_wooden_dark_wall_clock',x:-220.83,z:246.75,face:270,floor:true,mount:2.2,noBlock:true},
                 {key:'newspaper_rack',x:237.082,z:216.6,face:0,floor:true,noBlock:true},
                 {key:'trash_bin',x:237.36,z:213.9,face:180,floor:true,noBlock:true},
+                {key:'home_wooden_white_round_wall_clock',x:234.83,z:218.583,face:90,floor:true,mount:2.2,noBlock:true},
                 {key:'steel_bench',x:240.525,z:243.417,face:270,floor:true,y:0.1},
-                {key:'tool_pegboard',x:241.175,z:243.417,face:270,floor:true,y:1.2,mount:0,noBlock:true},
+                {key:'tool_pegboard',x:241.175,z:243.417,face:270,floor:true,mount:1.2,noBlock:true},
                 {key:'tool_chest',x:240.525,z:250.083,face:270,floor:true,y:0.1},
                 {key:'trash_bin',x:237.575,z:245.4,face:180,floor:true,noBlock:true,y:0.1},
                 {key:'water_cooler',x:-97.45,z:-20.662,face:180,floor:true,noBlock:true},
                 {key:'office_plant',x:-97.197,z:-17.962,face:0,floor:true,noBlock:true},
+                {key:'home_pin_board_02',x:-97.67,z:-19.312,face:90,floor:true,mount:1,noBlock:true},
+                {key:'home_old_wooden_dark_wall_clock',x:-94.83,z:-22.687,face:270,floor:true,mount:2.2,noBlock:true},
                 {key:'tanker_desk',x:-187.545,z:-1.917,face:270,floor:true},
                 {key:'tanker_desk',x:-186.705,z:-1.917,face:90,floor:true},
                 {key:'computer_chair_grey',x:-188.375,z:-1.917,face:90,floor:true,noBlock:true},
                 {key:'computer_chair_blue',x:-185.875,z:-1.917,face:270,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-187.425,z:-1.717,face:270,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-186.825,z:-2.117,face:90,floor:true,y:0.78,noBlock:true},
+                {key:'home_phone_02',x:-187.425,z:-2.417,face:290,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:-186.875,z:-1.417,face:90,floor:true,y:0.78,noBlock:true},
                 {key:'tanker_desk',x:-187.545,z:-8.583,face:270,floor:true},
                 {key:'tanker_desk',x:-186.705,z:-8.583,face:90,floor:true},
                 {key:'computer_chair_grey',x:-188.375,z:-8.583,face:90,floor:true,noBlock:true},
-                {key:'computer_chair_blue',x:-185.875,z:-8.583,face:270,floor:true,noBlock:true},
+                {key:'office_chair',x:-185.875,z:-8.583,face:270,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-187.425,z:-8.383,face:270,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-186.825,z:-8.783,face:90,floor:true,y:0.78,noBlock:true},
+                {key:'home_plastic_white_small_phone',x:-187.425,z:-9.083,face:290,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:-186.875,z:-8.083,face:90,floor:true,y:0.78,noBlock:true},
                 {key:'water_cooler',x:-185.075,z:-6.6,face:180,floor:true,noBlock:true},
                 {key:'potted_plant',x:-185.075,z:-3.9,face:0,floor:true,noBlock:true},
+                {key:'home_pin_board_01',x:-188.67,z:-5.25,face:90,floor:true,mount:1,noBlock:true},
+                {key:'home_old_wooden_brown_round_wall_clock',x:-182.33,z:-8.583,face:270,floor:true,mount:2.2,noBlock:true},
                 {key:'cash_register',x:-186.575,z:79.688,face:90,floor:true,y:1.13,noBlock:true},
                 {key:'psx_tv_mp_1',x:-188.375,z:78.275,face:90,floor:true,y:0.95,noBlock:true},
                 {key:'brochure_rack',x:-185.075,z:80.775,face:180,floor:true,noBlock:true},
                 {key:'trash_bin',x:-185.075,z:83.351,face:0,floor:true,noBlock:true},
+                {key:'home_wooden_black_round_wall_clock',x:-182.33,z:78.875,face:270,floor:true,mount:2.2,noBlock:true},
                 {key:'cash_register',x:-306.062,z:-1.075,face:180,floor:true,y:1.13,noBlock:true},
                 {key:'psx_tv_mp_1',x:-303.775,z:-2.875,face:180,floor:true,y:0.95,noBlock:true},
                 {key:'brochure_rack',x:-294.587,z:0.425,face:270,floor:true,noBlock:true},
                 {key:'trash_bin',x:-297.287,z:0.425,face:90,floor:true,noBlock:true},
+                {key:'home_old_wooden_dark_wall_clock',x:-299.312,z:3.17,face:0,floor:true,mount:2.2,noBlock:true},
                 {key:'cash_register',x:-271.25,z:-1.075,face:180,floor:true,y:1.13,noBlock:true},
                 {key:'tube_tv',x:-268.983,z:-2.875,face:180,floor:true,y:0.95,noBlock:true},
                 {key:'newspaper_rack',x:-273.233,z:0.425,face:270,floor:true,noBlock:true},
                 {key:'trash_bin',x:-275.851,z:0.425,face:90,floor:true,noBlock:true},
+                {key:'home_wooden_white_round_wall_clock',x:-271.25,z:3.17,face:0,floor:true,mount:2.2,noBlock:true},
                 {key:'cash_register',x:243.25,z:-166.925,face:0,floor:true,y:1.13,noBlock:true},
                 {key:'psx_tv_mp_1',x:240.983,z:-165.125,face:0,floor:true,y:0.95,noBlock:true},
                 {key:'newspaper_rack',x:245.233,z:-168.425,face:90,floor:true,noBlock:true},
                 {key:'trash_bin',x:247.851,z:-168.425,face:270,floor:true,noBlock:true},
+                {key:'home_old_wooden_brown_square_wall_clock',x:243.25,z:-171.17,face:180,floor:true,mount:2.2,noBlock:true},
                 {key:'cash_register',x:252.813,z:-169.075,face:180,floor:true,y:1.13,noBlock:true},
                 {key:'tube_tv',x:254.225,z:-170.875,face:180,floor:true,y:0.95,noBlock:true},
                 {key:'newspaper_rack',x:251.725,z:-167.575,face:270,floor:true,noBlock:true},
                 {key:'trash_bin',x:249.149,z:-167.575,face:90,floor:true,noBlock:true},
+                {key:'home_old_wooden_dark_wall_clock',x:253.625,z:-164.83,face:0,floor:true,mount:2.2,noBlock:true},
                 {key:'cash_register',x:270.313,z:-169.075,face:180,floor:true,y:1.13,noBlock:true},
                 {key:'psx_tv_mp_1',x:271.725,z:-170.875,face:180,floor:true,y:0.95,noBlock:true},
                 {key:'brochure_rack',x:269.225,z:-167.575,face:270,floor:true,noBlock:true},
                 {key:'trash_bin',x:266.649,z:-167.575,face:90,floor:true,noBlock:true},
+                {key:'home_wooden_black_round_wall_clock',x:271.125,z:-164.83,face:0,floor:true,mount:2.2,noBlock:true},
                 {key:'tanker_desk',x:30.045,z:5.125,face:90,floor:true},
                 {key:'tanker_desk',x:29.205,z:5.125,face:270,floor:true},
                 {key:'office_chair',x:30.875,z:5.125,face:270,floor:true,noBlock:true},
                 {key:'office_chair',x:28.375,z:5.125,face:90,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:29.925,z:4.925,face:90,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:29.325,z:5.325,face:270,floor:true,y:0.78,noBlock:true},
+                {key:'home_plastic_white_small_phone',x:29.925,z:5.625,face:110,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:29.375,z:4.625,face:270,floor:true,y:0.78,noBlock:true},
                 {key:'water_cooler',x:27.575,z:3.225,face:0,floor:true,noBlock:true},
-                {key:'potted_plant',x:27.575,z:0.848,face:180,floor:true,noBlock:true},
+                {key:'office_plant',x:27.575,z:0.802,face:180,floor:true,noBlock:true},
+                {key:'home_pin_board_02',x:31.17,z:1.875,face:270,floor:true,mount:1,noBlock:true},
+                {key:'home_wooden_black_round_wall_clock',x:24.83,z:5.125,face:90,floor:true,mount:2.2,noBlock:true},
                 {key:'tanker_desk',x:30.045,z:15.938,face:90,floor:true},
                 {key:'tanker_desk',x:29.205,z:15.938,face:270,floor:true},
                 {key:'computer_chair_grey',x:30.875,z:15.938,face:270,floor:true,noBlock:true},
                 {key:'office_chair',x:28.375,z:15.938,face:90,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:29.925,z:15.738,face:90,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:29.325,z:16.138,face:270,floor:true,y:0.78,noBlock:true},
+                {key:'home_phone_02',x:29.925,z:16.438,face:110,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:29.375,z:15.438,face:270,floor:true,y:0.78,noBlock:true},
                 {key:'tanker_desk',x:30.045,z:22.688,face:90,floor:true},
                 {key:'tanker_desk',x:29.205,z:22.688,face:270,floor:true},
                 {key:'computer_chair_grey',x:30.875,z:22.688,face:270,floor:true,noBlock:true},
                 {key:'computer_chair_blue',x:28.375,z:22.688,face:90,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:29.925,z:22.488,face:90,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:29.325,z:22.888,face:270,floor:true,y:0.78,noBlock:true},
-                {key:'filing_cabinet',x:30.725,z:25.213,face:270,floor:true},
+                {key:'home_plastic_white_small_phone',x:29.925,z:23.188,face:110,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:29.375,z:22.188,face:270,floor:true,y:0.78,noBlock:true},
+                {key:'home_metal_gray_office_file_cabinet',x:30.725,z:25.213,face:270,floor:true},
                 {key:'meshy_filing_cabinet',x:30.725,z:26.063,face:270,floor:true},
                 {key:'meshy_filing_cabinet',x:30.725,z:26.913,face:270,floor:true},
                 {key:'water_cooler',x:27.575,z:20.663,face:0,floor:true,noBlock:true},
-                {key:'potted_plant',x:27.575,z:17.963,face:180,floor:true,noBlock:true},
+                {key:'office_plant',x:27.575,z:17.963,face:180,floor:true,noBlock:true},
+                {key:'home_pin_board_01',x:31.17,z:19.313,face:270,floor:true,mount:1,noBlock:true},
+                {key:'home_old_wooden_dark_wall_clock',x:24.83,z:22.688,face:90,floor:true,mount:2.2,noBlock:true},
                 {key:'steel_bench',x:30.525,z:211.95,face:270,floor:true},
-                {key:'tool_pegboard',x:31.175,z:211.95,face:270,floor:true,y:1.2,mount:0,noBlock:true},
+                {key:'tool_pegboard',x:31.175,z:211.95,face:270,floor:true,mount:1.2,noBlock:true},
                 {key:'tool_chest',x:30.525,z:215.35,face:270,floor:true},
                 {key:'metal_shelving',x:30.525,z:222.15,face:270,floor:true},
                 {key:'metal_lathe',x:30.225,z:225.55,face:270,floor:true},
@@ -63984,190 +64236,280 @@ const DOOR_HQ = {
                 {key:'psx_tv_mp_1',x:25.125,z:235.483,face:90,floor:true,y:0.95,noBlock:true},
                 {key:'newspaper_rack',x:28.425,z:231.4,face:180,floor:true,noBlock:true},
                 {key:'trash_bin',x:28.425,z:234.1,face:0,floor:true,noBlock:true},
+                {key:'home_old_wooden_brown_round_wall_clock',x:31.17,z:229.417,face:270,floor:true,mount:2.2,noBlock:true},
                 {key:'psx_bed_1',x:25.575,z:250.063,face:90,floor:true},
                 {key:'chesterfield_sofa',x:25.475,z:243.313,face:90,floor:true},
-                {key:'psx_wardrobe_mp_1',x:25.275,z:239.938,face:90,floor:true},
+                {key:'home_floor_lamp_02',x:25.125,z:241.863,face:90,floor:true,noBlock:true},
+                {key:'psx_wardrobe_mp_1_2',x:25.275,z:239.938,face:90,floor:true},
                 {key:'potted_plant',x:28.425,z:248.038,face:0,floor:true,noBlock:true},
                 {key:'psx_lamp_1_on',x:28.425,z:245.338,face:180,floor:true,noBlock:true},
+                {key:'home_wooden_black_round_wall_clock',x:24.83,z:246.688,face:90,floor:true,mount:2.2,noBlock:true},
+                {key:'home_old_wooden_coat_rack',x:30.925,z:242.113,face:270,floor:true,noBlock:true},
+                {key:'home_wall_mirror_03',x:31.17,z:243.313,face:270,floor:true,mount:1.2,noBlock:true},
                 {key:'cash_register',x:232.75,z:-86.425,face:0,floor:true,y:1.13,noBlock:true},
                 {key:'tube_tv',x:230.483,z:-84.625,face:0,floor:true,y:0.95,noBlock:true},
                 {key:'newspaper_rack',x:234.733,z:-87.925,face:90,floor:true,noBlock:true},
                 {key:'trash_bin',x:237.351,z:-87.925,face:270,floor:true,noBlock:true},
+                {key:'home_wooden_black_round_wall_clock',x:232.75,z:-90.67,face:180,floor:true,mount:2.2,noBlock:true},
                 {key:'brochure_rack',x:-97.238,z:-216.8,face:180,floor:true,noBlock:true},
                 {key:'trash_bin',x:-97.359,z:-214.1,face:0,floor:true,noBlock:true},
+                {key:'home_wooden_white_round_wall_clock',x:-94.83,z:-218.85,face:270,floor:true,mount:2.2,noBlock:true},
                 {key:'brochure_rack',x:-182.761,z:-154.233,face:0,floor:true,noBlock:true},
                 {key:'trash_bin',x:-182.64,z:-156.851,face:180,floor:true,noBlock:true},
+                {key:'home_old_wooden_brown_round_wall_clock',x:-185.17,z:-152.25,face:90,floor:true,mount:2.2,noBlock:true},
                 {key:'cash_register',x:204.083,z:-1.075,face:180,floor:true,y:1.13,noBlock:true},
                 {key:'tube_tv',x:205.517,z:-2.875,face:180,floor:true,y:0.95,noBlock:true},
                 {key:'brochure_rack',x:209.6,z:0.425,face:270,floor:true,noBlock:true,y:0.1},
                 {key:'trash_bin',x:206.9,z:0.425,face:90,floor:true,noBlock:true,y:0.1},
+                {key:'home_wooden_black_round_wall_clock',x:211.583,z:3.17,face:0,floor:true,mount:2.2,noBlock:true},
                 {key:'brochure_rack',x:154.762,z:-189.525,face:0,floor:true,noBlock:true},
                 {key:'psx_vending_machine_1',x:154.55,z:-192.225,face:180,floor:true,noBlock:true},
                 {key:'brochure_rack',x:154.762,z:-181.767,face:180,floor:true,noBlock:true},
                 {key:'trash_bin',x:154.641,z:-179.149,face:0,floor:true,noBlock:true},
+                {key:'home_old_wooden_brown_square_wall_clock',x:157.17,z:-183.75,face:270,floor:true,mount:2.2,noBlock:true},
                 {key:'psx_bed_2',x:155.875,z:44.425,face:0,floor:true,y:0.1},
                 {key:'office_plant',x:160.198,z:41.575,face:270,floor:true,noBlock:true,y:0.1},
                 {key:'table_lamp',x:157.775,z:41.575,face:90,floor:true,noBlock:true,y:0.1},
+                {key:'home_wooden_black_round_wall_clock',x:159.125,z:45.17,face:0,floor:true,mount:2.2,noBlock:true},
+                {key:'home_wooden_coat_rack',x:154.675,z:39.075,face:180,floor:true,noBlock:true,y:0.1},
+                {key:'home_wall_mirror_03',x:155.875,z:38.83,face:180,floor:true,mount:1.2,noBlock:true},
                 {key:'dorm_bed',x:180.417,z:39.84,face:180,floor:true,y:0.1},
                 {key:'psx_sofa_1',x:187.083,z:39.475,face:180,floor:true,y:0.1},
-                {key:'office_plant',x:182.4,z:42.425,face:90,floor:true,noBlock:true,y:0.1},
-                {key:'psx_lamp_1_on',x:185.1,z:42.425,face:270,floor:true,noBlock:true,y:0.1},
+                {key:'home_floor_lamp_04',x:188.533,z:39.125,face:180,floor:true,noBlock:true,y:0.1},
+                {key:'potted_plant',x:182.4,z:42.425,face:90,floor:true,noBlock:true,y:0.1},
+                {key:'table_lamp',x:185.1,z:42.425,face:270,floor:true,noBlock:true,y:0.1},
+                {key:'home_old_wooden_dark_wall_clock',x:183.75,z:38.83,face:180,floor:true,mount:2.2,noBlock:true},
+                {key:'home_wooden_coat_rack',x:161.04,z:44.925,face:0,noBlock:true},
+                {key:'home_wall_mirror_02',x:160.735,z:45.17,face:0,mount:1.2,noBlock:true},
+                {key:'home_plastic_white_small_phone',x:215.95,z:82.075,face:20,noBlock:true},
+                {key:'home_pc_keyboard_01',x:214.95,z:82.625,face:180,noBlock:true},
+                {key:'home_phone_02',x:219.35,z:82.075,face:20,noBlock:true},
+                {key:'home_pc_keyboard_01',x:218.35,z:82.625,face:180,noBlock:true},
+                {key:'home_metal_gray_office_file_cabinet',x:225.65,z:81.275,face:180},
+                {key:'home_phone_02',x:229.55,z:82.075,face:20,noBlock:true},
+                {key:'home_pc_keyboard_01',x:228.55,z:82.625,face:180,noBlock:true},
+                {key:'home_pin_board_01',x:222.25,z:80.83,face:180,mount:1,noBlock:true},
+                {key:'home_old_wooden_brown_square_wall_clock',x:225.65,z:87.17,face:0,floor:true,mount:2.2,noBlock:true},
                 {key:'couples_bed',x:-327.417,z:-85.39,face:0,floor:true},
                 {key:'psx_sofa_4',x:-334.083,z:-84.975,face:0,floor:true},
-                {key:'potted_plant',x:-329.4,z:-87.925,face:270,floor:true,noBlock:true},
-                {key:'table_lamp',x:-332.1,z:-87.925,face:90,floor:true,noBlock:true},
+                {key:'home_floor_lamp_04',x:-335.533,z:-84.625,face:0,floor:true,noBlock:true},
+                {key:'office_plant',x:-329.4,z:-87.925,face:270,floor:true,noBlock:true},
+                {key:'psx_lamp_1_on',x:-332.1,z:-87.925,face:90,floor:true,noBlock:true},
+                {key:'home_wooden_black_round_wall_clock',x:-330.75,z:-84.33,face:0,floor:true,mount:2.2,noBlock:true},
+                {key:'home_wooden_bottom_coat_rack',x:-335.283,z:-90.425,face:180,floor:true,noBlock:true},
+                {key:'home_wall_mirror_03',x:-334.083,z:-90.67,face:180,floor:true,mount:1.2,noBlock:true},
                 {key:'psx_bed_1',x:-316.917,z:-85.075,face:0,floor:true},
                 {key:'chesterfield_sofa',x:-323.583,z:-84.975,face:0,floor:true},
-                {key:'potted_plant',x:-318.9,z:-87.925,face:270,floor:true,noBlock:true},
-                {key:'table_lamp',x:-321.6,z:-87.925,face:90,floor:true,noBlock:true},
+                {key:'home_floor_lamp_04',x:-325.033,z:-84.625,face:0,floor:true,noBlock:true},
+                {key:'office_plant',x:-318.9,z:-87.925,face:270,floor:true,noBlock:true},
+                {key:'psx_lamp_1_on',x:-321.6,z:-87.925,face:90,floor:true,noBlock:true},
+                {key:'home_wooden_black_round_wall_clock',x:-320.25,z:-84.33,face:0,floor:true,mount:2.2,noBlock:true},
+                {key:'home_old_wooden_coat_rack',x:-324.783,z:-90.425,face:180,floor:true,noBlock:true},
+                {key:'home_wall_mirror_01',x:-323.583,z:-90.67,face:180,floor:true,mount:1.2,noBlock:true},
                 {key:'tanker_desk',x:-225.917,z:-85.455,face:180,floor:true},
                 {key:'tanker_desk',x:-225.917,z:-86.295,face:0,floor:true},
                 {key:'office_chair',x:-225.917,z:-84.625,face:0,floor:true,noBlock:true},
                 {key:'office_chair',x:-225.917,z:-87.125,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-225.717,z:-85.575,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-226.117,z:-86.175,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_plastic_black_small_phone',x:-226.417,z:-85.575,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:-225.417,z:-86.125,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'tanker_desk',x:-232.583,z:-85.455,face:180,floor:true},
                 {key:'tanker_desk',x:-232.583,z:-86.295,face:0,floor:true},
-                {key:'computer_chair_grey',x:-232.583,z:-84.625,face:0,floor:true,noBlock:true},
-                {key:'office_chair',x:-232.583,z:-87.125,face:180,floor:true,noBlock:true},
+                {key:'office_chair',x:-232.583,z:-84.625,face:0,floor:true,noBlock:true},
+                {key:'computer_chair_blue',x:-232.583,z:-87.125,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-232.383,z:-85.575,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-232.783,z:-86.175,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_plastic_black_small_phone',x:-233.083,z:-85.575,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:-232.083,z:-86.125,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'water_cooler',x:-230.6,z:-87.925,face:90,floor:true,noBlock:true},
-                {key:'office_plant',x:-227.9,z:-87.925,face:270,floor:true,noBlock:true},
+                {key:'potted_plant',x:-227.9,z:-87.925,face:270,floor:true,noBlock:true},
+                {key:'home_pin_board_02',x:-229.25,z:-84.33,face:0,floor:true,mount:1,noBlock:true},
+                {key:'home_old_wooden_brown_round_wall_clock',x:-232.583,z:-90.67,face:180,floor:true,mount:2.2,noBlock:true},
                 {key:'tanker_desk',x:15.55,z:-85.455,face:180,floor:true},
                 {key:'tanker_desk',x:15.55,z:-86.295,face:0,floor:true},
                 {key:'office_chair',x:15.55,z:-84.625,face:0,floor:true,noBlock:true},
                 {key:'office_chair',x:15.55,z:-87.125,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:15.75,z:-85.575,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:15.35,z:-86.175,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_plastic_white_small_phone',x:15.05,z:-85.575,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:16.05,z:-86.125,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'tanker_desk',x:12.15,z:-85.455,face:180,floor:true},
                 {key:'tanker_desk',x:12.15,z:-86.295,face:0,floor:true},
                 {key:'office_chair',x:12.15,z:-84.625,face:0,floor:true,noBlock:true},
                 {key:'office_chair',x:12.15,z:-87.125,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:12.35,z:-85.575,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:11.95,z:-86.175,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_plastic_black_small_phone',x:11.65,z:-85.575,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:12.65,z:-86.125,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'meshy_filing_cabinet',x:6.2,z:-84.775,face:0,floor:true},
                 {key:'filing_cabinet',x:5.35,z:-84.775,face:0,floor:true},
-                {key:'meshy_filing_cabinet',x:4.5,z:-84.775,face:0,floor:true},
+                {key:'home_metal_gray_office_file_cabinet',x:4.5,z:-84.775,face:0,floor:true},
                 {key:'tanker_desk',x:1.95,z:-85.455,face:180,floor:true},
                 {key:'tanker_desk',x:1.95,z:-86.295,face:0,floor:true},
                 {key:'computer_chair_grey',x:1.95,z:-84.625,face:0,floor:true,noBlock:true},
                 {key:'office_chair',x:1.95,z:-87.125,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:2.15,z:-85.575,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:1.75,z:-86.175,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_plastic_white_small_phone',x:1.45,z:-85.575,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:2.45,z:-86.125,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'water_cooler',x:7.4,z:-87.925,face:90,floor:true,noBlock:true},
-                {key:'office_plant',x:10.1,z:-87.925,face:270,floor:true,noBlock:true},
+                {key:'potted_plant',x:10.1,z:-87.925,face:270,floor:true,noBlock:true},
+                {key:'home_pin_board_01',x:8.75,z:-84.33,face:0,floor:true,mount:1,noBlock:true},
+                {key:'home_old_wooden_dark_wall_clock',x:5.35,z:-90.67,face:180,floor:true,mount:2.2,noBlock:true},
                 {key:'tanker_desk',x:19.417,z:-89.545,face:0,floor:true},
                 {key:'tanker_desk',x:19.417,z:-88.705,face:180,floor:true},
                 {key:'office_chair',x:19.417,z:-90.375,face:180,floor:true,noBlock:true},
                 {key:'computer_chair_blue',x:19.417,z:-87.875,face:0,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:19.217,z:-89.425,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:19.617,z:-88.825,face:180,floor:true,y:0.78,noBlock:true},
+                {key:'home_phone_02',x:19.917,z:-89.425,face:20,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:18.917,z:-88.875,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'tanker_desk',x:26.083,z:-89.545,face:0,floor:true},
                 {key:'tanker_desk',x:26.083,z:-88.705,face:180,floor:true},
-                {key:'computer_chair_grey',x:26.083,z:-90.375,face:180,floor:true,noBlock:true},
+                {key:'office_chair',x:26.083,z:-90.375,face:180,floor:true,noBlock:true},
                 {key:'office_chair',x:26.083,z:-87.875,face:0,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:25.883,z:-89.425,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:26.283,z:-88.825,face:180,floor:true,y:0.78,noBlock:true},
+                {key:'home_plastic_black_small_phone',x:26.583,z:-89.425,face:20,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:25.583,z:-88.875,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'water_cooler',x:24.1,z:-87.075,face:270,floor:true,noBlock:true},
                 {key:'potted_plant',x:21.4,z:-87.075,face:90,floor:true,noBlock:true},
+                {key:'home_pin_board_01',x:22.75,z:-90.67,face:180,floor:true,mount:1,noBlock:true},
+                {key:'home_wooden_white_round_wall_clock',x:26.083,z:-84.33,face:0,floor:true,mount:2.2,noBlock:true},
                 {key:'tanker_desk',x:29.875,z:-36.455,face:180,floor:true},
                 {key:'tanker_desk',x:29.875,z:-37.295,face:0,floor:true},
                 {key:'computer_chair_grey',x:29.875,z:-35.625,face:0,floor:true,noBlock:true},
                 {key:'computer_chair_blue',x:29.875,z:-38.125,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:30.075,z:-36.575,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:29.675,z:-37.175,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_plastic_white_small_phone',x:29.375,z:-36.575,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:30.375,z:-37.125,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'water_cooler',x:31.775,z:-38.925,face:90,floor:true,noBlock:true},
                 {key:'potted_plant',x:34.152,z:-38.925,face:270,floor:true,noBlock:true},
+                {key:'home_pin_board_02',x:33.125,z:-35.33,face:0,floor:true,mount:1,noBlock:true},
+                {key:'home_wooden_black_round_wall_clock',x:29.875,z:-41.67,face:180,floor:true,mount:2.2,noBlock:true},
                 {key:'newspaper_rack',x:41.405,z:-84.918,face:270,floor:true,noBlock:true},
                 {key:'psx_vending_machine_1',x:38.775,z:-84.55,face:90,floor:true,noBlock:true},
                 {key:'water_cooler',x:49.338,z:-84.55,face:90,floor:true,noBlock:true},
                 {key:'office_plant',x:52.038,z:-84.803,face:270,floor:true,noBlock:true},
+                {key:'home_pin_board_01',x:50.688,z:-84.33,face:0,floor:true,mount:1,noBlock:true},
+                {key:'home_old_wooden_brown_square_wall_clock',x:47.313,z:-87.17,face:180,floor:true,mount:2.2,noBlock:true},
                 {key:'cash_register',x:62.188,z:-37.425,face:0,floor:true,y:1.13,noBlock:true},
                 {key:'psx_tv_mp_1',x:60.775,z:-35.625,face:0,floor:true,y:0.95,noBlock:true},
                 {key:'newspaper_rack',x:63.275,z:-38.925,face:90,floor:true,noBlock:true},
                 {key:'trash_bin',x:65.851,z:-38.925,face:270,floor:true,noBlock:true},
+                {key:'home_old_wooden_brown_square_wall_clock',x:61.375,z:-41.67,face:180,floor:true,mount:2.2,noBlock:true},
                 {key:'cash_register',x:-186.575,z:184.688,face:90,floor:true,y:1.13,noBlock:true},
                 {key:'tube_tv',x:-188.375,z:183.275,face:90,floor:true,y:0.95,noBlock:true},
                 {key:'newspaper_rack',x:-185.075,z:185.775,face:180,floor:true,noBlock:true},
                 {key:'trash_bin',x:-185.075,z:188.351,face:0,floor:true,noBlock:true},
+                {key:'home_wooden_white_round_wall_clock',x:-182.33,z:183.875,face:270,floor:true,mount:2.2,noBlock:true},
                 {key:'water_cooler',x:112.55,z:-6.6,face:180,floor:true,noBlock:true},
                 {key:'potted_plant',x:112.833,z:-3.9,face:0,floor:true,noBlock:true},
+                {key:'home_pin_board_02',x:112.33,z:-5.25,face:90,floor:true,mount:1,noBlock:true},
+                {key:'home_old_wooden_brown_square_wall_clock',x:115.17,z:-8.583,face:270,floor:true,mount:2.2,noBlock:true},
                 {key:'water_cooler',x:112.55,z:56.4,face:180,floor:true,noBlock:true,y:0.1},
                 {key:'office_plant',x:112.803,z:59.1,face:0,floor:true,noBlock:true,y:0.1},
+                {key:'home_pin_board_01',x:112.33,z:57.75,face:90,floor:true,mount:1,noBlock:true},
+                {key:'home_wooden_black_round_wall_clock',x:115.17,z:54.35,face:270,floor:true,mount:2.2,noBlock:true},
                 {key:'tanker_desk',x:117.545,z:71.938,face:90,floor:true,y:0.1},
                 {key:'tanker_desk',x:116.705,z:71.938,face:270,floor:true,y:0.1},
                 {key:'computer_chair_grey',x:118.375,z:71.938,face:270,floor:true,noBlock:true,y:0.1},
                 {key:'computer_chair_blue',x:115.875,z:71.938,face:90,floor:true,noBlock:true,y:0.1},
                 {key:'psx_pc_monitor_mp_1',x:117.425,z:71.738,face:90,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:116.825,z:72.138,face:270,floor:true,y:0.78,noBlock:true},
+                {key:'home_plastic_black_small_phone',x:117.425,z:72.438,face:110,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:116.875,z:71.438,face:270,floor:true,y:0.78,noBlock:true},
                 {key:'tanker_desk',x:117.545,z:78.688,face:90,floor:true,y:0.1},
                 {key:'tanker_desk',x:116.705,z:78.688,face:270,floor:true,y:0.1},
-                {key:'computer_chair_grey',x:118.375,z:78.688,face:270,floor:true,noBlock:true,y:0.1},
-                {key:'office_chair',x:115.875,z:78.688,face:90,floor:true,noBlock:true,y:0.1},
+                {key:'office_chair',x:118.375,z:78.688,face:270,floor:true,noBlock:true,y:0.1},
+                {key:'computer_chair_blue',x:115.875,z:78.688,face:90,floor:true,noBlock:true,y:0.1},
                 {key:'psx_pc_monitor_mp_1',x:117.425,z:78.488,face:90,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:116.825,z:78.888,face:270,floor:true,y:0.78,noBlock:true},
+                {key:'home_plastic_white_small_phone',x:117.425,z:79.188,face:110,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:116.875,z:78.188,face:270,floor:true,y:0.78,noBlock:true},
                 {key:'filing_cabinet',x:118.225,z:81.213,face:270,floor:true,y:0.1},
-                {key:'meshy_filing_cabinet',x:118.225,z:82.063,face:270,floor:true,y:0.1},
+                {key:'filing_cabinet',x:118.225,z:82.063,face:270,floor:true,y:0.1},
                 {key:'filing_cabinet',x:118.225,z:82.913,face:270,floor:true,y:0.1},
                 {key:'water_cooler',x:115.075,z:76.663,face:0,floor:true,noBlock:true,y:0.1},
-                {key:'office_plant',x:115.075,z:73.963,face:180,floor:true,noBlock:true,y:0.1},
+                {key:'potted_plant',x:115.075,z:73.963,face:180,floor:true,noBlock:true,y:0.1},
+                {key:'home_pin_board_02',x:118.67,z:75.313,face:270,floor:true,mount:1,noBlock:true},
+                {key:'home_wooden_black_round_wall_clock',x:112.33,z:78.688,face:90,floor:true,mount:2.2,noBlock:true},
                 {key:'psx_bed_2',x:-183.117,z:-29.542,face:270,floor:true},
                 {key:'chesterfield_sofa',x:-183.017,z:-22.708,face:270,floor:true},
+                {key:'home_floor_lamp_03',x:-182.667,z:-21.258,face:270,floor:true,noBlock:true},
                 {key:'psx_wardrobe_mp_1_2',x:-182.817,z:-19.292,face:270,floor:true},
-                {key:'mini_fridge',x:-182.917,z:-15.875,face:270,floor:true},
+                {key:'round_fridge',x:-182.917,z:-15.875,face:270,floor:true},
                 {key:'sink',x:-182.917,z:-14.875,face:270,floor:true,noBlock:true},
-                {key:'psx_tv_table_1',x:-182.917,z:-12.458,face:270,floor:true},
-                {key:'coffee_table',x:-187.25,z:-22.708,face:270,floor:true},
+                {key:'psx_tv_table_4',x:-182.917,z:-12.458,face:270,floor:true},
+                {key:'home_tv_03',x:-182.917,z:-12.458,face:270,floor:true,y:0.97,noBlock:true},
+                {key:'home_vhs_01',x:-183.067,z:-13.008,face:282,floor:true,y:0.97,noBlock:true},
+                {key:'round_table',x:-187.25,z:-22.708,face:270,floor:true},
                 {key:'psx_chair_mp_1',x:-186.15,z:-22.708,face:270,floor:true,noBlock:true},
                 {key:'psx_chair_mp_1',x:-188.35,z:-22.708,face:90,floor:true,noBlock:true},
-                {key:'potted_plant',x:-189.383,z:-27.475,face:180,floor:true,noBlock:true},
-                {key:'psx_lamp_1_on',x:-189.383,z:-24.775,face:0,floor:true,noBlock:true},
+                {key:'office_plant',x:-189.383,z:-27.475,face:180,floor:true,noBlock:true},
+                {key:'table_lamp',x:-189.383,z:-24.775,face:0,floor:true,noBlock:true},
+                {key:'home_old_wooden_brown_round_wall_clock',x:-182.33,z:-26.125,face:270,floor:true,mount:2.2,noBlock:true},
+                {key:'home_wooden_bottom_coat_rack',x:-191.883,z:-21.508,face:90,floor:true,noBlock:true},
+                {key:'home_wall_mirror_03',x:-192.17,z:-22.708,face:90,floor:true,mount:1.2,noBlock:true},
                 {key:'tanker_desk',x:-242.375,z:75.17,face:180,floor:true},
                 {key:'tanker_desk',x:-242.375,z:74.33,face:0,floor:true},
                 {key:'computer_chair_grey',x:-242.375,z:76,face:0,floor:true,noBlock:true},
                 {key:'computer_chair_blue',x:-242.375,z:73.5,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-242.175,z:75.05,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-242.575,z:74.45,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_phone_02',x:-242.875,z:75.05,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:-241.875,z:74.5,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'tanker_desk',x:-249.375,z:75.17,face:180,floor:true},
                 {key:'tanker_desk',x:-249.375,z:74.33,face:0,floor:true},
-                {key:'computer_chair_grey',x:-249.375,z:76,face:0,floor:true,noBlock:true},
-                {key:'office_chair',x:-249.375,z:73.5,face:180,floor:true,noBlock:true},
+                {key:'office_chair',x:-249.375,z:76,face:0,floor:true,noBlock:true},
+                {key:'computer_chair_blue',x:-249.375,z:73.5,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-249.175,z:75.05,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-249.575,z:74.45,face:0,floor:true,y:0.78,noBlock:true},
-                {key:'filing_cabinet',x:-252.025,z:75.85,face:0,floor:true},
-                {key:'meshy_filing_cabinet',x:-252.875,z:75.85,face:0,floor:true},
-                {key:'meshy_filing_cabinet',x:-253.725,z:75.85,face:0,floor:true},
+                {key:'home_plastic_white_small_phone',x:-249.875,z:75.05,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:-248.875,z:74.5,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_metal_gray_office_file_cabinet',x:-252.025,z:75.85,face:0,floor:true},
+                {key:'filing_cabinet',x:-252.875,z:75.85,face:0,floor:true},
+                {key:'home_metal_gray_office_file_cabinet',x:-253.725,z:75.85,face:0,floor:true},
                 {key:'tanker_desk',x:-256.375,z:75.17,face:180,floor:true},
                 {key:'tanker_desk',x:-256.375,z:74.33,face:0,floor:true},
-                {key:'computer_chair_grey',x:-256.375,z:76,face:0,floor:true,noBlock:true},
-                {key:'office_chair',x:-256.375,z:73.5,face:180,floor:true,noBlock:true},
+                {key:'office_chair',x:-256.375,z:76,face:0,floor:true,noBlock:true},
+                {key:'computer_chair_blue',x:-256.375,z:73.5,face:180,floor:true,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-256.175,z:75.05,face:180,floor:true,y:0.78,noBlock:true},
                 {key:'psx_pc_monitor_mp_1',x:-256.575,z:74.45,face:0,floor:true,y:0.78,noBlock:true},
+                {key:'home_phone_02',x:-256.875,z:75.05,face:200,floor:true,y:0.78,noBlock:true},
+                {key:'home_pc_keyboard_01',x:-255.875,z:74.5,face:0,floor:true,y:0.78,noBlock:true},
                 {key:'water_cooler',x:-247.225,z:72.45,face:90,floor:true,noBlock:true},
                 {key:'potted_plant',x:-244.525,z:72.45,face:270,floor:true,noBlock:true},
+                {key:'home_pin_board_01',x:-245.875,z:76.45,face:0,floor:true,mount:1,noBlock:true},
+                {key:'home_wooden_white_round_wall_clock',x:-249.375,z:69.55,face:180,floor:true,mount:2.2,noBlock:true},
                 {key:'cash_register',x:-26.7,z:-176.95,face:90,floor:true,y:1.13,noBlock:true},
                 {key:'psx_tv_mp_1',x:-28.5,z:-179.25,face:90,floor:true,y:0.95,noBlock:true},
                 {key:'newspaper_rack',x:-24.95,z:-188.5,face:180,floor:true,noBlock:true},
                 {key:'trash_bin',x:-24.95,z:-185.8,face:0,floor:true,noBlock:true},
+                {key:'home_old_wooden_brown_round_wall_clock',x:-22.05,z:-190.55,face:270,floor:true,mount:2.2,noBlock:true},
                 {key:'cash_register',x:-52.502,z:-146.125,face:90,floor:true,y:1.13,noBlock:true},
                 {key:'psx_tv_mp_1',x:-54.302,z:-147.6,face:90,floor:true,y:0.95,noBlock:true},
                 {key:'psx_shelf_mp_5',x:-49.552,z:-146.1,face:0,floor:true},
                 {key:'psx_vending_machine_1',x:-49.552,z:-154.9,face:180,floor:true},
                 {key:'newspaper_rack',x:-47.252,z:-151.85,face:180,floor:true,noBlock:true},
                 {key:'trash_bin',x:-47.252,z:-149.15,face:0,floor:true,noBlock:true},
+                {key:'home_wooden_black_round_wall_clock',x:-44.352,z:-154,face:270,floor:true,mount:2.2,noBlock:true},
                 {key:'cash_register',x:-305.938,z:-38.526,face:180,floor:true,y:1.13,noBlock:true},
                 {key:'psx_tv_mp_1',x:-303.666,z:-40.326,face:180,floor:true,y:0.95,noBlock:true},
                 {key:'psx_shelf_mp_6',x:-306.838,z:-35.576,face:90,floor:true},
                 {key:'round_fridge',x:-291.662,z:-35.576,face:270,floor:true},
                 {key:'brochure_rack',x:-294.556,z:-33.276,face:270,floor:true,noBlock:true},
                 {key:'trash_bin',x:-297.256,z:-33.276,face:90,floor:true,noBlock:true},
+                {key:'home_old_wooden_brown_square_wall_clock',x:-292.562,z:-30.376,face:0,floor:true,mount:2.2,noBlock:true},
                 {key:'cash_register',x:156.062,z:-38.526,face:180,floor:true,y:1.13,noBlock:true},
                 {key:'tube_tv',x:158.334,z:-40.326,face:180,floor:true,y:0.95,noBlock:true},
                 {key:'ebd_gasstation_metal_shelving',x:155.162,z:-35.576,face:90,floor:true},
                 {key:'round_fridge',x:170.338,z:-35.576,face:270,floor:true},
                 {key:'newspaper_rack',x:167.444,z:-33.276,face:270,floor:true,noBlock:true},
                 {key:'trash_bin',x:164.744,z:-33.276,face:90,floor:true,noBlock:true},
+                {key:'home_wooden_white_round_wall_clock',x:169.438,z:-30.376,face:0,floor:true,mount:2.2,noBlock:true},
                 {key:'vending_machine',x:-335.51,z:73.75,face:90,floor:true},
                 {key:'vending_machine',x:-62.75,z:199.99,face:180},
                 {key:'psx_planter_pot_mp_1_full',x:-83,z:204.74,face:0,h:0.55},
@@ -98861,6 +99203,39 @@ const HQ_WALK_IN_PROPS = {
                   ['psx_tv_mp_1', 3.46, -1.2, 180], ['round_fridge', 6.1, 2.0, 90], ['kitchen_range', 6.1, 3.2, 90], ['sink', 6.1, 4.3, 90], ['psx_table_large_2', 2.4, 3.0, 0],
                   ['psx_chair_mp_3', 2.4, 2.05, 0], ['psx_chair_mp_3', 2.4, 3.95, 180], ['ebd_house_washer', -6.1, 4.8, 270], ['potted_plant', 0.6, 5.6, 0], ['potted_plant', -6.0, -5.0, 0]],
     },
+    /* THE CONSPIRACY THEORIST'S GARAGE (2026-12-01, mondo: "I like the conspiracy theorist having a garage", "it'd be nice if there was a
+       podcast set up too in his living room", "yes replace the homosapien"): the same house with its roll-up door rolled up (the model
+       `city_house_garage`), its garage walled off from the house (the partition's faces are R.js's arch row `P01-03-B2-garage`, these are its
+       walls): in from the drive under the door, or through the door off the hall. Inside: the red string wall with THE PROOF shelf on it,
+       the tapes he left himself, the foil cot, the desk with the TV playing his tape; the podcast set at the dining table. Model metres. */
+    city_house_garage: {
+        rooms: [{ x: 0.05, z: 0.275, w: 13.2, d: 11.65, h: 3.2, ceilH: 3.0, doorLx: -0.79, doorW: 1.15, doorH: 2.6, leaf: 'leaf_suburban_house', liner: { keyIn: 'urban:PlasterWallPainted1a', floorIn: 'urban:WoodFlooring1b' },
+                 gaps: [{ side: 'b', u: -2.49, w: 1.15, h: 2.0 }, { side: 'f', u: -4.445, w: 3.3, h: 2.2 }] }],   // + the garage's mouth under the rolled-up door
+        solids: [[0.3, 7.0, 6.15, 8.7, 3.5]],
+        walls: [[-1.35, -9.6, -1.35, -5.9, 1.0], [6.8, -9.6, 6.8, -5.9, 1.0], [-1.35, -9.55, 0.0, -9.55, 1.0], [5.3, -9.55, 6.8, -9.55, 1.0],
+                [-6.6, -0.9, -1.5, -0.9, 3.0], [-1.5, -0.9, -1.5, -0.05, 3.0], [-1.5, 1.15, -1.5, 6.1, 3.0]],   // the partition: across the back of the garage, down its house side (the door between)
+        boxes: [[-5.9, -4.1, -5.5, -3.0, 0.7], [-6.55, -5.7, -2.3, -1.05, 2.0], [2.3, 4.6, -5.5, -3.6, 0.9], [2.9, 4.0, -3.0, -2.2, 0.5], [5.5, 6.65, 1.4, 4.9, 1.0], [1.6, 3.2, 2.5, 3.5, 0.8],
+                [-6.5, -5.25, -0.8, 0.15, 1.8], [-6.55, -6.15, 0.25, 3.2, 1.9], [-6.5, -5.25, 3.4, 5.3, 0.6], [-2.4, -1.5, 3.2, 4.8, 0.8], [-2.05, -1.5, 1.75, 2.45, 1.3], [-2.45, -1.5, 5.15, 6.05, 1.2]],
+        leaves: [{ x: -2.44, z: -5.6, rot: 0, w: 1.0, h: 2.0, leaf: 'leaf_suburban' }, { x: -1.5, z: 0.55, rot: 90, w: 1.1, h: 2.1, leaf: 'leaf_suburban' }],
+        furnish: [['psx_bed_2', -5.0, -4.2, 0], ['psx_wardrobe_mp_1', -6.1, -1.65, 270], ['chesterfield_sofa', 3.46, -4.5, 0], ['coffee_table', 3.46, -2.6, 0], ['fur_rug', 3.46, -2.4, 0],
+                  ['psx_tv_mp_1', 3.46, -1.2, 180], ['round_fridge', 6.1, 2.0, 90], ['kitchen_range', 6.1, 3.2, 90], ['sink', 6.1, 4.3, 90], ['potted_plant', 0.6, 5.6, 0], ['potted_plant', -6.0, -5.0, 0],
+                  /* the podcast at the dining table: two desk mics, the monitor, his chair and the guest's, the ring light, a speaker each end */
+                  ['psx_table_large_2', 2.4, 3.0, 0], ['gaming_chair', 2.4, 2.0, 0], ['psx_chair_mp_3', 2.4, 3.95, 180], ['meshy_microphone', 2.4, 2.55, 180, { y: 0.78 }], ['meshy_microphone', 2.4, 3.45, 0, { y: 0.78 }],
+                  ['home_pc_monitor_01', 2.0, 3.25, 180, { y: 0.78 }], ['home_pc_keyboard_01', 2.0, 2.7, 0, { y: 0.78 }], ['home_speaker', 3.0, 2.5, 0, { y: 0.78 }], ['home_speaker', 3.0, 3.5, 180, { y: 0.78 }],
+                  ['ring_light', 1.0, 2.2, 315], ['home_cassette_player_02', 2.75, 3.05, 0, { y: 0.78 }],
+                  /* THE GARAGE: the string wall (its strings, papers and THE PROOF shelf are the arch row), the boards pinned on it */
+                  ['home_pin_board_02', -5.0, -0.82, 0, { lift: 1.55 }], ['home_board_map_01', -3.0, -0.82, 0, { lift: 2.05 }], ['home_pin_board_01', -2.45, -0.82, 0, { y: 0.95 }], ['home_board_map_02', -5.3, -0.82, 0, { y: 0.8 }],
+                  ['psx_photo_frame_mp_1', -3.62, -0.74, 0, { lift: 1.14 }], ['evidence_board', -5.85, -0.35, 340],
+                  /* the tapes he left himself ("FOR ME. DON’T TRUST ME.", the label is the arch row's) */
+                  ['tape_shelf', -6.36, 1.0, 270], ['tape_shelf', -6.36, 2.45, 270], ['vhs_tape', -5.95, 0.4, 20], ['vhs_tape', -5.9, 0.42, 65, { y: 0.11 }], ['home_vhs_01', -6.0, 3.1, 15], ['home_vhs_03', -5.95, 3.15, 70, { y: 0.03 }],
+                  /* the foil cot (the foil on the wall is the arch row's), the papers by the door */
+                  ['cot', -5.75, 4.35, 0], ['newspaper_bundles', -6.05, 5.75, 10], ['cardboard_box', -5.45, 5.8, 15],
+                  /* his desk: the TV playing his tape, the player, the radio, the chair; the filing cabinet; the washer that stood here */
+                  ['steel_table', -1.95, 4.0, 90], ['home_tv_05', -1.9, 4.05, 90, { y: 0.76 }], ['home_video_player_01', -1.85, 4.6, 90, { y: 0.76 }], ['home_vhs_02', -1.85, 4.6, 80, { y: 0.87 }],
+                  ['field_radio', -1.85, 3.45, 90, { y: 0.76 }], ['folding_chair', -2.85, 4.0, 270], ['filing_cabinet', -1.75, 2.1, 90], ['ebd_house_washer', -1.95, 5.6, 90],
+                  /* the tool board (antenna wire and foil where the tools were), the tool box, the lights */
+                  ['home_board_tools', -1.56, -0.45, 90, { lift: 1.2 }], ['home_tool_box_01', -1.85, -0.6, 90], ['bare_bulb', -2.9, 2.8, 0, { lift: 2.65 }], ['home_fluorescent_tube_light', -4.0, 4.0, 90, { lift: 2.9 }]],
+    },
     /* THE OPEN DOORS (2026-11-23, step 2 outside Disaster City): the small Meshy buildings of the other zones. bake-open-props.js cut each
        painted door out of the one fused mesh (`<file>_open.glb`, same box, same texture); a shell with no inside of its own gets a `liner`
        (the room draws its inside walls, floor and ceiling), a shell that is hollow already (the four Babel houses) is `bareIn`.
@@ -100066,6 +100441,336 @@ const HQ_CATALOGUE_ALL = {
     con_wrench_02: { file: 'world/packs/aquicor_psx_storage_construction/con_wrench_02.glb', base: 'asset', span: 0.28, group: 'PSX Storage & Construction pack' },   // a hand tool / small site prop; 0.28 x 0.02 x 0.07 m (w x h x d)
     con_wrench_03: { file: 'world/packs/aquicor_psx_storage_construction/con_wrench_03.glb', base: 'asset', span: 0.35, group: 'PSX Storage & Construction pack' },   // a hand tool / small site prop; 0.35 x 0.03 x 0.08 m (w x h x d)
     con_yellow_barrel: { file: 'world/packs/aquicor_psx_storage_construction/con_yellow_barrel.glb', base: 'asset', h: 1.0, foot: 0.33, block: true, group: 'PSX Storage & Construction pack' },   // an oil drum; 0.63 x 1.00 x 0.67 m (w x h x d)
+    /* THE PSX HOME INTERIOR PACK (2026-12-01, mondo's upload "PSX+Low-Poly+Home+Interior+Props+Pack.zip": "use it here [the Conspiracy
+       Theorist's garage] and ... throughout the entire game in any interiors or rooms it would be appropriate"): 323 pieces of AQUICOR's pack, one
+       GLB each, unchanged (bake-home-pack.py), at Assets/world/packs/aquicor_psx_home_interior/home_<name>.glb: centred, the foot at y 0, the
+       pack's own pictures untouched, sizes the pack's own (1 unit = 1 m). Every piece FACES +z (a TV's screen, a clock's dial, a board's
+       front): a wall piece set against a back wall wears face 180 in a room frame. A WALL piece has no `wall` flag: hang it with `y`. A CEILING
+       light's origin is its bulb end: y = the ceiling minus its height. `foot` + `block` = standing furniture; the rest is clutter.
+       Notes: models-assets.md "THE PSX HOME INTERIOR PACK". */
+    home_antique_doll: { file: 'world/packs/aquicor_psx_home_interior/home_antique_doll.glb', base: 'asset', h: 0.358, group: 'PSX Home Interior pack' },   // a toy / ball; 0.27 x 0.36 x 0.26 m (w x h x d)
+    home_ashtray_01: { file: 'world/packs/aquicor_psx_home_interior/home_ashtray_01.glb', base: 'asset', span: 0.12, group: 'PSX Home Interior pack' },   // home decor; 0.12 x 0.04 x 0.12 m (w x h x d)
+    home_ashtray_02: { file: 'world/packs/aquicor_psx_home_interior/home_ashtray_02.glb', base: 'asset', span: 0.145, group: 'PSX Home Interior pack' },   // home decor; 0.14 x 0.03 x 0.14 m (w x h x d)
+    home_basketball: { file: 'world/packs/aquicor_psx_home_interior/home_basketball.glb', base: 'asset', h: 0.218, group: 'PSX Home Interior pack' },   // home decor; 0.22 x 0.22 x 0.22 m (w x h x d)
+    home_bedside_lamp_01: { file: 'world/packs/aquicor_psx_home_interior/home_bedside_lamp_01.glb', base: 'asset', h: 0.653, group: 'PSX Home Interior pack' },   // a lamp / bulb; 0.38 x 0.65 x 0.37 m (w x h x d)
+    home_bedside_lamp_02: { file: 'world/packs/aquicor_psx_home_interior/home_bedside_lamp_02.glb', base: 'asset', h: 0.631, group: 'PSX Home Interior pack' },   // a lamp / bulb; 0.48 x 0.63 x 0.47 m (w x h x d)
+    home_bedside_lamp_03: { file: 'world/packs/aquicor_psx_home_interior/home_bedside_lamp_03.glb', base: 'asset', h: 0.629, group: 'PSX Home Interior pack' },   // a lamp / bulb; 0.48 x 0.63 x 0.47 m (w x h x d)
+    home_bedside_lamp_04: { file: 'world/packs/aquicor_psx_home_interior/home_bedside_lamp_04.glb', base: 'asset', h: 0.673, group: 'PSX Home Interior pack' },   // a lamp / bulb; 0.39 x 0.67 x 0.38 m (w x h x d)
+    home_bedside_lamp_05: { file: 'world/packs/aquicor_psx_home_interior/home_bedside_lamp_05.glb', base: 'asset', h: 0.629, group: 'PSX Home Interior pack' },   // a lamp / bulb; 0.42 x 0.63 x 0.41 m (w x h x d)
+    home_bedside_lamp_06: { file: 'world/packs/aquicor_psx_home_interior/home_bedside_lamp_06.glb', base: 'asset', h: 0.631, group: 'PSX Home Interior pack' },   // a lamp / bulb; 0.48 x 0.63 x 0.47 m (w x h x d)
+    home_bloody_metal_gray_alarm_clock: { file: 'world/packs/aquicor_psx_home_interior/home_bloody_metal_gray_alarm_clock.glb', base: 'asset', h: 0.29, group: 'PSX Home Interior pack' },   // a clock; 0.19 x 0.29 x 0.11 m (w x h x d)
+    home_blue_closed_umbrella: { file: 'world/packs/aquicor_psx_home_interior/home_blue_closed_umbrella.glb', base: 'asset', h: 1.025, group: 'PSX Home Interior pack' },   // an umbrella / cane; 0.16 x 1.02 x 0.08 m (w x h x d)
+    home_blue_iron: { file: 'world/packs/aquicor_psx_home_interior/home_blue_iron.glb', base: 'asset', h: 0.215, group: 'PSX Home Interior pack' },   // cleaning / household; 0.23 x 0.21 x 0.53 m (w x h x d)
+    home_board_map_01: { file: 'world/packs/aquicor_psx_home_interior/home_board_map_01.glb', base: 'asset', h: 0.4, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.64 x 0.40 x 0.01 m (w x h x d)
+    home_board_map_02: { file: 'world/packs/aquicor_psx_home_interior/home_board_map_02.glb', base: 'asset', h: 0.36, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.58 x 0.36 x 0.01 m (w x h x d)
+    home_board_tools: { file: 'world/packs/aquicor_psx_home_interior/home_board_tools.glb', base: 'asset', h: 0.75, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.98 x 0.75 x 0.05 m (w x h x d)
+    home_boombox_01: { file: 'world/packs/aquicor_psx_home_interior/home_boombox_01.glb', base: 'asset', h: 0.36, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.72 x 0.36 x 0.18 m (w x h x d)
+    home_boombox_02: { file: 'world/packs/aquicor_psx_home_interior/home_boombox_02.glb', base: 'asset', h: 0.36, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.58 x 0.36 x 0.18 m (w x h x d)
+    home_boombox_03: { file: 'world/packs/aquicor_psx_home_interior/home_boombox_03.glb', base: 'asset', h: 0.726, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.58 x 0.73 x 0.20 m (w x h x d)
+    home_broken_black_umbrella: { file: 'world/packs/aquicor_psx_home_interior/home_broken_black_umbrella.glb', base: 'asset', h: 0.673, group: 'PSX Home Interior pack' },   // an umbrella / cane; 1.02 x 0.67 x 1.16 m (w x h x d)
+    home_broken_wooden_bottom_coat_rack: { file: 'world/packs/aquicor_psx_home_interior/home_broken_wooden_bottom_coat_rack.glb', base: 'asset', h: 1.11, foot: 0.25, block: true, group: 'PSX Home Interior pack' },   // standing furniture; 0.77 x 1.11 x 0.50 m (w x h x d)
+    home_broken_wooden_coat_rack: { file: 'world/packs/aquicor_psx_home_interior/home_broken_wooden_coat_rack.glb', base: 'asset', h: 1.417, foot: 0.23, block: true, group: 'PSX Home Interior pack' },   // standing furniture; 0.54 x 1.42 x 0.46 m (w x h x d)
+    home_broken_wooden_folding_screen: { file: 'world/packs/aquicor_psx_home_interior/home_broken_wooden_folding_screen.glb', base: 'asset', h: 1.68, foot: 0.15, block: true, group: 'PSX Home Interior pack' },   // standing furniture; 0.80 x 1.68 x 0.10 m (w x h x d)
+    home_broom_01: { file: 'world/packs/aquicor_psx_home_interior/home_broom_01.glb', base: 'asset', h: 1.406, group: 'PSX Home Interior pack' },   // cleaning / household; 0.45 x 1.41 x 0.08 m (w x h x d)
+    home_broom_02: { file: 'world/packs/aquicor_psx_home_interior/home_broom_02.glb', base: 'asset', h: 1.406, group: 'PSX Home Interior pack' },   // cleaning / household; 0.45 x 1.41 x 0.08 m (w x h x d)
+    home_brown_soap_dispenser_01: { file: 'world/packs/aquicor_psx_home_interior/home_brown_soap_dispenser_01.glb', base: 'asset', h: 0.24, group: 'PSX Home Interior pack' },   // cleaning / household; 0.09 x 0.24 x 0.08 m (w x h x d)
+    home_bulb_01: { file: 'world/packs/aquicor_psx_home_interior/home_bulb_01.glb', base: 'asset', h: 0.163, group: 'PSX Home Interior pack' },   // a lamp / bulb; 0.06 x 0.16 x 0.05 m (w x h x d)
+    home_bulb_02: { file: 'world/packs/aquicor_psx_home_interior/home_bulb_02.glb', base: 'asset', h: 0.13, group: 'PSX Home Interior pack' },   // a lamp / bulb; 0.07 x 0.13 x 0.08 m (w x h x d)
+    home_camera_01: { file: 'world/packs/aquicor_psx_home_interior/home_camera_01.glb', base: 'asset', h: 0.135, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.18 x 0.14 x 0.09 m (w x h x d)
+    home_camera_02: { file: 'world/packs/aquicor_psx_home_interior/home_camera_02.glb', base: 'asset', h: 0.16, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.20 x 0.16 x 0.17 m (w x h x d)
+    home_camera_03: { file: 'world/packs/aquicor_psx_home_interior/home_camera_03.glb', base: 'asset', h: 0.154, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.17 x 0.15 x 0.16 m (w x h x d)
+    home_cassette_01: { file: 'world/packs/aquicor_psx_home_interior/home_cassette_01.glb', base: 'asset', span: 0.12, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.12 x 0.01 x 0.07 m (w x h x d)
+    home_cassette_02: { file: 'world/packs/aquicor_psx_home_interior/home_cassette_02.glb', base: 'asset', span: 0.12, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.12 x 0.01 x 0.07 m (w x h x d)
+    home_cassette_03: { file: 'world/packs/aquicor_psx_home_interior/home_cassette_03.glb', base: 'asset', span: 0.12, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.12 x 0.01 x 0.07 m (w x h x d)
+    home_cassette_04: { file: 'world/packs/aquicor_psx_home_interior/home_cassette_04.glb', base: 'asset', span: 0.12, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.12 x 0.01 x 0.07 m (w x h x d)
+    home_cassette_05: { file: 'world/packs/aquicor_psx_home_interior/home_cassette_05.glb', base: 'asset', span: 0.12, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.12 x 0.01 x 0.07 m (w x h x d)
+    home_cassette_06: { file: 'world/packs/aquicor_psx_home_interior/home_cassette_06.glb', base: 'asset', span: 0.12, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.12 x 0.01 x 0.07 m (w x h x d)
+    home_cassette_07: { file: 'world/packs/aquicor_psx_home_interior/home_cassette_07.glb', base: 'asset', span: 0.12, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.12 x 0.01 x 0.07 m (w x h x d)
+    home_cassette_player_01: { file: 'world/packs/aquicor_psx_home_interior/home_cassette_player_01.glb', base: 'asset', h: 0.12, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.15 x 0.12 x 0.05 m (w x h x d)
+    home_cassette_player_02: { file: 'world/packs/aquicor_psx_home_interior/home_cassette_player_02.glb', base: 'asset', h: 0.135, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.18 x 0.14 x 0.05 m (w x h x d)
+    home_cassette_player_03: { file: 'world/packs/aquicor_psx_home_interior/home_cassette_player_03.glb', base: 'asset', h: 0.12, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.17 x 0.12 x 0.05 m (w x h x d)
+    home_cassette_player_04: { file: 'world/packs/aquicor_psx_home_interior/home_cassette_player_04.glb', base: 'asset', h: 0.12, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.17 x 0.12 x 0.05 m (w x h x d)
+    home_ceiling_lamp_01: { file: 'world/packs/aquicor_psx_home_interior/home_ceiling_lamp_01.glb', base: 'asset', h: 0.5, group: 'PSX Home Interior pack' },   // a CEILING light (hangs: y = ceiling minus its height); 0.46 x 0.50 x 0.46 m (w x h x d)
+    home_ceiling_lamp_02: { file: 'world/packs/aquicor_psx_home_interior/home_ceiling_lamp_02.glb', base: 'asset', h: 0.423, group: 'PSX Home Interior pack' },   // a CEILING light (hangs: y = ceiling minus its height); 0.08 x 0.42 x 0.08 m (w x h x d)
+    home_ceiling_lamp_03: { file: 'world/packs/aquicor_psx_home_interior/home_ceiling_lamp_03.glb', base: 'asset', h: 0.548, group: 'PSX Home Interior pack' },   // a CEILING light (hangs: y = ceiling minus its height); 0.35 x 0.55 x 0.35 m (w x h x d)
+    home_ceiling_lamp_04: { file: 'world/packs/aquicor_psx_home_interior/home_ceiling_lamp_04.glb', base: 'asset', h: 0.462, group: 'PSX Home Interior pack' },   // a CEILING light (hangs: y = ceiling minus its height); 0.44 x 0.46 x 0.44 m (w x h x d)
+    home_ceiling_lamp_05: { file: 'world/packs/aquicor_psx_home_interior/home_ceiling_lamp_05.glb', base: 'asset', h: 0.597, group: 'PSX Home Interior pack' },   // a CEILING light (hangs: y = ceiling minus its height); 0.35 x 0.60 x 0.35 m (w x h x d)
+    home_ceiling_lamp_06: { file: 'world/packs/aquicor_psx_home_interior/home_ceiling_lamp_06.glb', base: 'asset', h: 0.421, group: 'PSX Home Interior pack' },   // a CEILING light (hangs: y = ceiling minus its height); 0.30 x 0.42 x 0.30 m (w x h x d)
+    home_ceiling_lamp_07: { file: 'world/packs/aquicor_psx_home_interior/home_ceiling_lamp_07.glb', base: 'asset', h: 0.458, group: 'PSX Home Interior pack' },   // a CEILING light (hangs: y = ceiling minus its height); 0.20 x 0.46 x 0.20 m (w x h x d)
+    home_ceiling_lamp_08: { file: 'world/packs/aquicor_psx_home_interior/home_ceiling_lamp_08.glb', base: 'asset', h: 0.333, group: 'PSX Home Interior pack' },   // a CEILING light (hangs: y = ceiling minus its height); 0.08 x 0.33 x 0.08 m (w x h x d)
+    home_chest_01: { file: 'world/packs/aquicor_psx_home_interior/home_chest_01.glb', base: 'asset', h: 0.21, group: 'PSX Home Interior pack' },   // a chest / box; 0.36 x 0.21 x 0.21 m (w x h x d)
+    home_chest_02: { file: 'world/packs/aquicor_psx_home_interior/home_chest_02.glb', base: 'asset', h: 0.34, group: 'PSX Home Interior pack' },   // a chest / box; 0.59 x 0.34 x 0.37 m (w x h x d)
+    home_chest_03: { file: 'world/packs/aquicor_psx_home_interior/home_chest_03.glb', base: 'asset', h: 0.19, group: 'PSX Home Interior pack' },   // a chest / box; 0.24 x 0.19 x 0.17 m (w x h x d)
+    home_chest_04: { file: 'world/packs/aquicor_psx_home_interior/home_chest_04.glb', base: 'asset', h: 0.147, group: 'PSX Home Interior pack' },   // a chest / box; 0.26 x 0.15 x 0.15 m (w x h x d)
+    home_chest_05: { file: 'world/packs/aquicor_psx_home_interior/home_chest_05.glb', base: 'asset', h: 1.049, foot: 0.32, block: true, group: 'PSX Home Interior pack' },   // standing furniture; 0.96 x 1.05 x 0.63 m (w x h x d)
+    home_chest_07: { file: 'world/packs/aquicor_psx_home_interior/home_chest_07.glb', base: 'asset', h: 0.16, group: 'PSX Home Interior pack' },   // a chest / box; 0.28 x 0.16 x 0.20 m (w x h x d)
+    home_chrome_large_birdcage: { file: 'world/packs/aquicor_psx_home_interior/home_chrome_large_birdcage.glb', base: 'asset', h: 1.209, foot: 0.28, block: true, group: 'PSX Home Interior pack' },   // standing furniture; 0.56 x 1.21 x 0.78 m (w x h x d)
+    home_chrome_small_birdcage: { file: 'world/packs/aquicor_psx_home_interior/home_chrome_small_birdcage.glb', base: 'asset', h: 0.535, group: 'PSX Home Interior pack' },   // home decor; 0.40 x 0.54 x 0.60 m (w x h x d)
+    home_chrome_yellow_desk_lamp: { file: 'world/packs/aquicor_psx_home_interior/home_chrome_yellow_desk_lamp.glb', base: 'asset', h: 0.47, group: 'PSX Home Interior pack' },   // a lamp / bulb; 0.34 x 0.47 x 0.20 m (w x h x d)
+    home_cleaning_product_01: { file: 'world/packs/aquicor_psx_home_interior/home_cleaning_product_01.glb', base: 'asset', h: 0.4, group: 'PSX Home Interior pack' },   // cleaning / household; 0.36 x 0.40 x 0.14 m (w x h x d)
+    home_cleaning_product_02: { file: 'world/packs/aquicor_psx_home_interior/home_cleaning_product_02.glb', base: 'asset', h: 0.4, group: 'PSX Home Interior pack' },   // cleaning / household; 0.29 x 0.40 x 0.15 m (w x h x d)
+    home_cleaning_product_03: { file: 'world/packs/aquicor_psx_home_interior/home_cleaning_product_03.glb', base: 'asset', h: 0.37, group: 'PSX Home Interior pack' },   // cleaning / household; 0.27 x 0.37 x 0.14 m (w x h x d)
+    home_cleaning_product_04: { file: 'world/packs/aquicor_psx_home_interior/home_cleaning_product_04.glb', base: 'asset', h: 0.4, group: 'PSX Home Interior pack' },   // cleaning / household; 0.18 x 0.40 x 0.27 m (w x h x d)
+    home_crushed_plastic_white_large_bottle_01: { file: 'world/packs/aquicor_psx_home_interior/home_crushed_plastic_white_large_bottle_01.glb', base: 'asset', h: 0.271, group: 'PSX Home Interior pack' },   // cleaning / household; 0.51 x 0.27 x 0.34 m (w x h x d)
+    home_crushed_plastic_white_small_bottle_01: { file: 'world/packs/aquicor_psx_home_interior/home_crushed_plastic_white_small_bottle_01.glb', base: 'asset', h: 0.178, group: 'PSX Home Interior pack' },   // cleaning / household; 0.35 x 0.18 x 0.21 m (w x h x d)
+    home_dartboard: { file: 'world/packs/aquicor_psx_home_interior/home_dartboard.glb', base: 'asset', h: 0.574, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.55 x 0.57 x 0.04 m (w x h x d)
+    home_dirty_blue_umbrella: { file: 'world/packs/aquicor_psx_home_interior/home_dirty_blue_umbrella.glb', base: 'asset', h: 0.761, group: 'PSX Home Interior pack' },   // an umbrella / cane; 1.10 x 0.76 x 1.16 m (w x h x d)
+    home_dirty_football: { file: 'world/packs/aquicor_psx_home_interior/home_dirty_football.glb', base: 'asset', h: 0.218, group: 'PSX Home Interior pack' },   // a toy / ball; 0.21 x 0.22 x 0.22 m (w x h x d)
+    home_dirty_green_umbrella: { file: 'world/packs/aquicor_psx_home_interior/home_dirty_green_umbrella.glb', base: 'asset', h: 0.902, group: 'PSX Home Interior pack' },   // an umbrella / cane; 1.19 x 0.90 x 1.06 m (w x h x d)
+    home_dirty_metal_gray_alarm_clock: { file: 'world/packs/aquicor_psx_home_interior/home_dirty_metal_gray_alarm_clock.glb', base: 'asset', h: 0.29, group: 'PSX Home Interior pack' },   // a clock; 0.19 x 0.29 x 0.11 m (w x h x d)
+    home_dirty_metal_thin_wall_heater: { file: 'world/packs/aquicor_psx_home_interior/home_dirty_metal_thin_wall_heater.glb', base: 'asset', h: 0.632, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 1.03 x 0.63 x 0.07 m (w x h x d)
+    home_dirty_metal_wall_heater: { file: 'world/packs/aquicor_psx_home_interior/home_dirty_metal_wall_heater.glb', base: 'asset', h: 0.66, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 1.09 x 0.66 x 0.12 m (w x h x d)
+    home_dirty_orange_umbrella: { file: 'world/packs/aquicor_psx_home_interior/home_dirty_orange_umbrella.glb', base: 'asset', h: 0.771, group: 'PSX Home Interior pack' },   // an umbrella / cane; 1.19 x 0.77 x 1.06 m (w x h x d)
+    home_duster: { file: 'world/packs/aquicor_psx_home_interior/home_duster.glb', base: 'asset', h: 0.145, group: 'PSX Home Interior pack' },   // cleaning / household; 0.13 x 0.14 x 0.57 m (w x h x d)
+    home_dustpan_01: { file: 'world/packs/aquicor_psx_home_interior/home_dustpan_01.glb', base: 'asset', h: 1.402, group: 'PSX Home Interior pack' },   // cleaning / household; 0.23 x 1.40 x 0.30 m (w x h x d)
+    home_dustpan_02: { file: 'world/packs/aquicor_psx_home_interior/home_dustpan_02.glb', base: 'asset', h: 1.003, group: 'PSX Home Interior pack' },   // cleaning / household; 0.28 x 1.00 x 0.28 m (w x h x d)
+    home_dustpan_03: { file: 'world/packs/aquicor_psx_home_interior/home_dustpan_03.glb', base: 'asset', h: 0.102, group: 'PSX Home Interior pack' },   // cleaning / household; 0.24 x 0.10 x 0.54 m (w x h x d)
+    home_dustpan_04: { file: 'world/packs/aquicor_psx_home_interior/home_dustpan_04.glb', base: 'asset', h: 0.102, group: 'PSX Home Interior pack' },   // cleaning / household; 0.24 x 0.10 x 0.54 m (w x h x d)
+    home_dvd_01: { file: 'world/packs/aquicor_psx_home_interior/home_dvd_01.glb', base: 'asset', span: 0.15, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.15 x 0.01 x 0.15 m (w x h x d)
+    home_dvd_010: { file: 'world/packs/aquicor_psx_home_interior/home_dvd_010.glb', base: 'asset', h: 0.06, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.15 x 0.06 x 0.15 m (w x h x d)
+    home_dvd_011: { file: 'world/packs/aquicor_psx_home_interior/home_dvd_011.glb', base: 'asset', h: 0.08, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.15 x 0.08 x 0.15 m (w x h x d)
+    home_dvd_012: { file: 'world/packs/aquicor_psx_home_interior/home_dvd_012.glb', base: 'asset', h: 0.06, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.15 x 0.06 x 0.15 m (w x h x d)
+    home_dvd_02: { file: 'world/packs/aquicor_psx_home_interior/home_dvd_02.glb', base: 'asset', span: 0.15, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.15 x 0.01 x 0.15 m (w x h x d)
+    home_dvd_03: { file: 'world/packs/aquicor_psx_home_interior/home_dvd_03.glb', base: 'asset', span: 0.15, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.15 x 0.01 x 0.15 m (w x h x d)
+    home_dvd_04: { file: 'world/packs/aquicor_psx_home_interior/home_dvd_04.glb', base: 'asset', span: 0.15, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.15 x 0.01 x 0.15 m (w x h x d)
+    home_dvd_05: { file: 'world/packs/aquicor_psx_home_interior/home_dvd_05.glb', base: 'asset', span: 0.15, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.15 x 0.01 x 0.15 m (w x h x d)
+    home_fabric_blue_backpack: { file: 'world/packs/aquicor_psx_home_interior/home_fabric_blue_backpack.glb', base: 'asset', h: 0.479, group: 'PSX Home Interior pack' },   // luggage / a bag; 0.40 x 0.48 x 0.38 m (w x h x d)
+    home_fabric_green_backpack: { file: 'world/packs/aquicor_psx_home_interior/home_fabric_green_backpack.glb', base: 'asset', h: 0.602, group: 'PSX Home Interior pack' },   // luggage / a bag; 0.48 x 0.60 x 0.42 m (w x h x d)
+    home_fabric_red_backpack: { file: 'world/packs/aquicor_psx_home_interior/home_fabric_red_backpack.glb', base: 'asset', h: 0.581, group: 'PSX Home Interior pack' },   // luggage / a bag; 0.40 x 0.58 x 0.35 m (w x h x d)
+    home_floor_lamp_01: { file: 'world/packs/aquicor_psx_home_interior/home_floor_lamp_01.glb', base: 'asset', h: 1.502, foot: 0.26, block: true, group: 'PSX Home Interior pack' },   // standing furniture; 0.52 x 1.50 x 0.51 m (w x h x d)
+    home_floor_lamp_02: { file: 'world/packs/aquicor_psx_home_interior/home_floor_lamp_02.glb', base: 'asset', h: 1.695, foot: 0.33, block: true, group: 'PSX Home Interior pack' },   // standing furniture; 0.67 x 1.70 x 0.65 m (w x h x d)
+    home_floor_lamp_03: { file: 'world/packs/aquicor_psx_home_interior/home_floor_lamp_03.glb', base: 'asset', h: 1.373, foot: 0.28, block: true, group: 'PSX Home Interior pack' },   // standing furniture; 0.57 x 1.37 x 0.55 m (w x h x d)
+    home_floor_lamp_04: { file: 'world/packs/aquicor_psx_home_interior/home_floor_lamp_04.glb', base: 'asset', h: 1.352, foot: 0.26, block: true, group: 'PSX Home Interior pack' },   // standing furniture; 0.52 x 1.35 x 0.51 m (w x h x d)
+    home_fluorescent_tube_light: { file: 'world/packs/aquicor_psx_home_interior/home_fluorescent_tube_light.glb', base: 'asset', h: 0.079, group: 'PSX Home Interior pack' },   // a CEILING light (hangs: y = ceiling minus its height); 0.80 x 0.08 x 0.10 m (w x h x d)
+    home_focus_01: { file: 'world/packs/aquicor_psx_home_interior/home_focus_01.glb', base: 'asset', h: 0.108, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.20 x 0.11 x 0.23 m (w x h x d)
+    home_gramophone: { file: 'world/packs/aquicor_psx_home_interior/home_gramophone.glb', base: 'asset', h: 0.881, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.61 x 0.88 x 0.68 m (w x h x d)
+    home_green_small_square_soap_bar_01: { file: 'world/packs/aquicor_psx_home_interior/home_green_small_square_soap_bar_01.glb', base: 'asset', span: 0.127, group: 'PSX Home Interior pack' },   // cleaning / household; 0.13 x 0.04 x 0.09 m (w x h x d)
+    home_guitar_01: { file: 'world/packs/aquicor_psx_home_interior/home_guitar_01.glb', base: 'asset', h: 1.047, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.34 x 1.05 x 0.11 m (w x h x d)
+    home_guitar_02: { file: 'world/packs/aquicor_psx_home_interior/home_guitar_02.glb', base: 'asset', h: 1.002, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.39 x 1.00 x 0.07 m (w x h x d)
+    home_iron_board: { file: 'world/packs/aquicor_psx_home_interior/home_iron_board.glb', base: 'asset', h: 0.752, foot: 0.2, block: true, group: 'PSX Home Interior pack' },   // standing furniture; 1.00 x 0.75 x 0.40 m (w x h x d)
+    home_leather_black_small_suitcase: { file: 'world/packs/aquicor_psx_home_interior/home_leather_black_small_suitcase.glb', base: 'asset', h: 0.315, group: 'PSX Home Interior pack' },   // luggage / a bag; 0.34 x 0.32 x 0.10 m (w x h x d)
+    home_leather_black_suitcase: { file: 'world/packs/aquicor_psx_home_interior/home_leather_black_suitcase.glb', base: 'asset', h: 0.755, group: 'PSX Home Interior pack' },   // luggage / a bag; 0.50 x 0.76 x 0.35 m (w x h x d)
+    home_leather_brown_large_square_suitcase: { file: 'world/packs/aquicor_psx_home_interior/home_leather_brown_large_square_suitcase.glb', base: 'asset', h: 0.55, group: 'PSX Home Interior pack' },   // luggage / a bag; 0.70 x 0.55 x 0.50 m (w x h x d)
+    home_leather_brown_rectangular_suitcase: { file: 'world/packs/aquicor_psx_home_interior/home_leather_brown_rectangular_suitcase.glb', base: 'asset', h: 0.22, group: 'PSX Home Interior pack' },   // luggage / a bag; 0.66 x 0.22 x 0.46 m (w x h x d)
+    home_leather_brown_suitcase: { file: 'world/packs/aquicor_psx_home_interior/home_leather_brown_suitcase.glb', base: 'asset', h: 0.61, group: 'PSX Home Interior pack' },   // luggage / a bag; 0.67 x 0.61 x 0.32 m (w x h x d)
+    home_leather_orange_suitcase: { file: 'world/packs/aquicor_psx_home_interior/home_leather_orange_suitcase.glb', base: 'asset', h: 0.405, group: 'PSX Home Interior pack' },   // luggage / a bag; 0.42 x 0.41 x 0.09 m (w x h x d)
+    home_leather_red_suitcase: { file: 'world/packs/aquicor_psx_home_interior/home_leather_red_suitcase.glb', base: 'asset', h: 0.46, group: 'PSX Home Interior pack' },   // luggage / a bag; 0.48 x 0.46 x 0.17 m (w x h x d)
+    home_leather_wallet: { file: 'world/packs/aquicor_psx_home_interior/home_leather_wallet.glb', base: 'asset', h: 0.116, group: 'PSX Home Interior pack' },   // luggage / a bag; 0.22 x 0.12 x 0.03 m (w x h x d)
+    home_map_globe_base: { file: 'world/packs/aquicor_psx_home_interior/home_map_globe_base.glb', base: 'asset', h: 0.606, group: 'PSX Home Interior pack' },   // home decor; 0.45 x 0.61 x 0.40 m (w x h x d)
+    home_mask_01: { file: 'world/packs/aquicor_psx_home_interior/home_mask_01.glb', base: 'asset', h: 0.287, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.21 x 0.29 x 0.09 m (w x h x d)
+    home_mask_02: { file: 'world/packs/aquicor_psx_home_interior/home_mask_02.glb', base: 'asset', h: 0.287, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.22 x 0.29 x 0.09 m (w x h x d)
+    home_mask_03: { file: 'world/packs/aquicor_psx_home_interior/home_mask_03.glb', base: 'asset', h: 0.437, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.35 x 0.44 x 0.09 m (w x h x d)
+    home_mask_04: { file: 'world/packs/aquicor_psx_home_interior/home_mask_04.glb', base: 'asset', h: 0.437, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.35 x 0.44 x 0.09 m (w x h x d)
+    home_metal_basket: { file: 'world/packs/aquicor_psx_home_interior/home_metal_basket.glb', base: 'asset', h: 0.192, group: 'PSX Home Interior pack' },   // home decor; 0.46 x 0.19 x 0.35 m (w x h x d)
+    home_metal_black_alarm_clock: { file: 'world/packs/aquicor_psx_home_interior/home_metal_black_alarm_clock.glb', base: 'asset', h: 0.29, group: 'PSX Home Interior pack' },   // a clock; 0.21 x 0.29 x 0.12 m (w x h x d)
+    home_metal_blue_small_chest: { file: 'world/packs/aquicor_psx_home_interior/home_metal_blue_small_chest.glb', base: 'asset', h: 0.209, group: 'PSX Home Interior pack' },   // a chest / box; 0.28 x 0.21 x 0.21 m (w x h x d)
+    home_metal_box_01: { file: 'world/packs/aquicor_psx_home_interior/home_metal_box_01.glb', base: 'asset', h: 0.204, group: 'PSX Home Interior pack' },   // a chest / box; 0.27 x 0.20 x 0.16 m (w x h x d)
+    home_metal_brown_rectangular_with_handle_suitcase: { file: 'world/packs/aquicor_psx_home_interior/home_metal_brown_rectangular_with_handle_suitcase.glb', base: 'asset', h: 0.202, group: 'PSX Home Interior pack' },   // luggage / a bag; 0.72 x 0.20 x 0.52 m (w x h x d)
+    home_metal_brown_small_heater: { file: 'world/packs/aquicor_psx_home_interior/home_metal_brown_small_heater.glb', base: 'asset', h: 0.39, group: 'PSX Home Interior pack' },   // a heater; 0.32 x 0.39 x 0.26 m (w x h x d)
+    home_metal_bucket: { file: 'world/packs/aquicor_psx_home_interior/home_metal_bucket.glb', base: 'asset', h: 0.519, group: 'PSX Home Interior pack' },   // cleaning / household; 0.58 x 0.52 x 0.60 m (w x h x d)
+    home_metal_dark_safe_box: { file: 'world/packs/aquicor_psx_home_interior/home_metal_dark_safe_box.glb', base: 'asset', h: 0.402, group: 'PSX Home Interior pack' },   // a chest / box; 0.48 x 0.40 x 0.48 m (w x h x d)
+    home_metal_gray_mobility_walker: { file: 'world/packs/aquicor_psx_home_interior/home_metal_gray_mobility_walker.glb', base: 'asset', h: 0.964, group: 'PSX Home Interior pack' },   // standing furniture; 0.28 x 0.96 x 0.28 m (w x h x d)
+    home_metal_gray_office_file_cabinet: { file: 'world/packs/aquicor_psx_home_interior/home_metal_gray_office_file_cabinet.glb', base: 'asset', h: 0.77, foot: 0.25, block: true, group: 'PSX Home Interior pack' },   // standing furniture; 0.49 x 0.77 x 0.76 m (w x h x d)
+    home_metal_gray_rectangular_with_handle_suitcase: { file: 'world/packs/aquicor_psx_home_interior/home_metal_gray_rectangular_with_handle_suitcase.glb', base: 'asset', h: 0.183, group: 'PSX Home Interior pack' },   // luggage / a bag; 0.59 x 0.18 x 0.43 m (w x h x d)
+    home_metal_gray_safe_box: { file: 'world/packs/aquicor_psx_home_interior/home_metal_gray_safe_box.glb', base: 'asset', h: 0.38, group: 'PSX Home Interior pack' },   // a chest / box; 0.49 x 0.38 x 0.82 m (w x h x d)
+    home_metal_green_small_chest: { file: 'world/packs/aquicor_psx_home_interior/home_metal_green_small_chest.glb', base: 'asset', h: 0.209, group: 'PSX Home Interior pack' },   // a chest / box; 0.28 x 0.21 x 0.21 m (w x h x d)
+    home_metal_red_small_chest: { file: 'world/packs/aquicor_psx_home_interior/home_metal_red_small_chest.glb', base: 'asset', h: 0.209, group: 'PSX Home Interior pack' },   // a chest / box; 0.28 x 0.21 x 0.21 m (w x h x d)
+    home_metal_round_watering_can: { file: 'world/packs/aquicor_psx_home_interior/home_metal_round_watering_can.glb', base: 'asset', h: 0.418, group: 'PSX Home Interior pack' },   // cleaning / household; 0.26 x 0.42 x 0.55 m (w x h x d)
+    home_metal_short_wall_heater: { file: 'world/packs/aquicor_psx_home_interior/home_metal_short_wall_heater.glb', base: 'asset', h: 0.79, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.78 x 0.79 x 0.17 m (w x h x d)
+    home_metal_small_floor_heater: { file: 'world/packs/aquicor_psx_home_interior/home_metal_small_floor_heater.glb', base: 'asset', h: 0.439, group: 'PSX Home Interior pack' },   // a heater; 0.59 x 0.44 x 0.46 m (w x h x d)
+    home_metal_square_bucket: { file: 'world/packs/aquicor_psx_home_interior/home_metal_square_bucket.glb', base: 'asset', h: 0.252, group: 'PSX Home Interior pack' },   // cleaning / household; 0.33 x 0.25 x 0.26 m (w x h x d)
+    home_metal_wall_elaborate_heater: { file: 'world/packs/aquicor_psx_home_interior/home_metal_wall_elaborate_heater.glb', base: 'asset', h: 0.91, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.96 x 0.91 x 0.14 m (w x h x d)
+    home_mirror_base_01: { file: 'world/packs/aquicor_psx_home_interior/home_mirror_base_01.glb', base: 'asset', h: 1.569, foot: 0.24, block: true, group: 'PSX Home Interior pack' },   // standing furniture; 0.92 x 1.57 x 0.48 m (w x h x d)
+    home_mobile_phone_01: { file: 'world/packs/aquicor_psx_home_interior/home_mobile_phone_01.glb', base: 'asset', span: 0.15, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.06 x 0.02 x 0.15 m (w x h x d)
+    home_mobile_phone_02: { file: 'world/packs/aquicor_psx_home_interior/home_mobile_phone_02.glb', base: 'asset', span: 0.113, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.05 x 0.02 x 0.11 m (w x h x d)
+    home_mobile_phone_03: { file: 'world/packs/aquicor_psx_home_interior/home_mobile_phone_03.glb', base: 'asset', span: 0.113, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.05 x 0.02 x 0.11 m (w x h x d)
+    home_mobile_phone_04: { file: 'world/packs/aquicor_psx_home_interior/home_mobile_phone_04.glb', base: 'asset', span: 0.18, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.07 x 0.02 x 0.18 m (w x h x d)
+    home_monster_toy_02: { file: 'world/packs/aquicor_psx_home_interior/home_monster_toy_02.glb', base: 'asset', h: 0.074, group: 'PSX Home Interior pack' },   // a toy / ball; 0.36 x 0.07 x 0.38 m (w x h x d)
+    home_mop: { file: 'world/packs/aquicor_psx_home_interior/home_mop.glb', base: 'asset', h: 1.352, group: 'PSX Home Interior pack' },   // cleaning / household; 0.19 x 1.35 x 0.36 m (w x h x d)
+    home_old_leather_bottom_chest_book: { file: 'world/packs/aquicor_psx_home_interior/home_old_leather_bottom_chest_book.glb', base: 'asset', h: 0.283, group: 'PSX Home Interior pack' },   // a book; 0.39 x 0.28 x 0.30 m (w x h x d)
+    home_old_wooden_brown_round_wall_clock: { file: 'world/packs/aquicor_psx_home_interior/home_old_wooden_brown_round_wall_clock.glb', base: 'asset', h: 0.4, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.40 x 0.40 x 0.07 m (w x h x d)
+    home_old_wooden_brown_square_wall_clock: { file: 'world/packs/aquicor_psx_home_interior/home_old_wooden_brown_square_wall_clock.glb', base: 'asset', h: 0.32, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.32 x 0.32 x 0.10 m (w x h x d)
+    home_old_wooden_coat_rack: { file: 'world/packs/aquicor_psx_home_interior/home_old_wooden_coat_rack.glb', base: 'asset', h: 1.796, foot: 0.25, block: true, group: 'PSX Home Interior pack' },   // standing furniture; 0.49 x 1.80 x 0.49 m (w x h x d)
+    home_old_wooden_dark_grandfather_clock: { file: 'world/packs/aquicor_psx_home_interior/home_old_wooden_dark_grandfather_clock.glb', base: 'asset', h: 1.91, foot: 0.27, block: true, group: 'PSX Home Interior pack' },   // standing furniture; 0.54 x 1.91 x 0.61 m (w x h x d)
+    home_old_wooden_dark_wall_clock: { file: 'world/packs/aquicor_psx_home_interior/home_old_wooden_dark_wall_clock.glb', base: 'asset', h: 0.891, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.49 x 0.89 x 0.19 m (w x h x d)
+    home_old_wooden_light_grandfather_clock: { file: 'world/packs/aquicor_psx_home_interior/home_old_wooden_light_grandfather_clock.glb', base: 'asset', h: 2.06, foot: 0.22, block: true, group: 'PSX Home Interior pack' },   // standing furniture; 0.45 x 2.06 x 0.45 m (w x h x d)
+    home_orange_closed_umbrella: { file: 'world/packs/aquicor_psx_home_interior/home_orange_closed_umbrella.glb', base: 'asset', h: 1.025, group: 'PSX Home Interior pack' },   // an umbrella / cane; 0.16 x 1.02 x 0.08 m (w x h x d)
+    home_pack_book_01: { file: 'world/packs/aquicor_psx_home_interior/home_pack_book_01.glb', base: 'asset', h: 0.225, group: 'PSX Home Interior pack' },   // a book; 0.09 x 0.23 x 0.18 m (w x h x d)
+    home_pack_book_02: { file: 'world/packs/aquicor_psx_home_interior/home_pack_book_02.glb', base: 'asset', h: 0.248, group: 'PSX Home Interior pack' },   // a book; 0.09 x 0.25 x 0.18 m (w x h x d)
+    home_pack_book_03: { file: 'world/packs/aquicor_psx_home_interior/home_pack_book_03.glb', base: 'asset', h: 0.275, group: 'PSX Home Interior pack' },   // a book; 0.32 x 0.28 x 0.18 m (w x h x d)
+    home_pc_01: { file: 'world/packs/aquicor_psx_home_interior/home_pc_01.glb', base: 'asset', h: 0.438, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.22 x 0.44 x 0.49 m (w x h x d)
+    home_pc_02: { file: 'world/packs/aquicor_psx_home_interior/home_pc_02.glb', base: 'asset', h: 0.22, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.44 x 0.22 x 0.49 m (w x h x d)
+    home_pc_03: { file: 'world/packs/aquicor_psx_home_interior/home_pc_03.glb', base: 'asset', h: 0.465, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.24 x 0.47 x 0.49 m (w x h x d)
+    home_pc_keyboard_01: { file: 'world/packs/aquicor_psx_home_interior/home_pc_keyboard_01.glb', base: 'asset', span: 0.404, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.40 x 0.01 x 0.14 m (w x h x d)
+    home_pc_keyboard_02: { file: 'world/packs/aquicor_psx_home_interior/home_pc_keyboard_02.glb', base: 'asset', span: 0.404, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.40 x 0.01 x 0.14 m (w x h x d)
+    home_pc_keyboard_03: { file: 'world/packs/aquicor_psx_home_interior/home_pc_keyboard_03.glb', base: 'asset', span: 0.364, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.36 x 0.02 x 0.15 m (w x h x d)
+    home_pc_monitor_01: { file: 'world/packs/aquicor_psx_home_interior/home_pc_monitor_01.glb', base: 'asset', h: 0.426, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.42 x 0.43 x 0.43 m (w x h x d)
+    home_pc_monitor_02: { file: 'world/packs/aquicor_psx_home_interior/home_pc_monitor_02.glb', base: 'asset', h: 0.427, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.47 x 0.43 x 0.43 m (w x h x d)
+    home_pc_monitor_03: { file: 'world/packs/aquicor_psx_home_interior/home_pc_monitor_03.glb', base: 'asset', h: 0.399, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.46 x 0.40 x 0.28 m (w x h x d)
+    home_pc_mouse: { file: 'world/packs/aquicor_psx_home_interior/home_pc_mouse.glb', base: 'asset', span: 0.096, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.05 x 0.03 x 0.10 m (w x h x d)
+    home_phone_02: { file: 'world/packs/aquicor_psx_home_interior/home_phone_02.glb', base: 'asset', h: 0.082, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.26 x 0.08 x 0.20 m (w x h x d)
+    home_pin_board_01: { file: 'world/packs/aquicor_psx_home_interior/home_pin_board_01.glb', base: 'asset', h: 0.902, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.59 x 0.90 x 0.03 m (w x h x d)
+    home_pin_board_02: { file: 'world/packs/aquicor_psx_home_interior/home_pin_board_02.glb', base: 'asset', h: 0.662, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.90 x 0.66 x 0.03 m (w x h x d)
+    home_plastic_basin: { file: 'world/packs/aquicor_psx_home_interior/home_plastic_basin.glb', base: 'asset', h: 0.148, group: 'PSX Home Interior pack' },   // cleaning / household; 0.44 x 0.15 x 0.44 m (w x h x d)
+    home_plastic_basin_02: { file: 'world/packs/aquicor_psx_home_interior/home_plastic_basin_02.glb', base: 'asset', h: 0.148, group: 'PSX Home Interior pack' },   // cleaning / household; 0.44 x 0.15 x 0.44 m (w x h x d)
+    home_plastic_basin_03: { file: 'world/packs/aquicor_psx_home_interior/home_plastic_basin_03.glb', base: 'asset', h: 0.148, group: 'PSX Home Interior pack' },   // cleaning / household; 0.44 x 0.15 x 0.44 m (w x h x d)
+    home_plastic_black_small_phone: { file: 'world/packs/aquicor_psx_home_interior/home_plastic_black_small_phone.glb', base: 'asset', h: 0.093, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.15 x 0.09 x 0.15 m (w x h x d)
+    home_plastic_blue_bottle_cream_01: { file: 'world/packs/aquicor_psx_home_interior/home_plastic_blue_bottle_cream_01.glb', base: 'asset', h: 0.2, group: 'PSX Home Interior pack' },   // cleaning / household; 0.05 x 0.20 x 0.10 m (w x h x d)
+    home_plastic_blue_toy_shovel: { file: 'world/packs/aquicor_psx_home_interior/home_plastic_blue_toy_shovel.glb', base: 'asset', span: 0.29, group: 'PSX Home Interior pack' },   // a toy / ball; 0.09 x 0.01 x 0.29 m (w x h x d)
+    home_plastic_brown_detergent_bottle_01: { file: 'world/packs/aquicor_psx_home_interior/home_plastic_brown_detergent_bottle_01.glb', base: 'asset', h: 0.3, group: 'PSX Home Interior pack' },   // cleaning / household; 0.15 x 0.30 x 0.10 m (w x h x d)
+    home_plastic_bucket_01: { file: 'world/packs/aquicor_psx_home_interior/home_plastic_bucket_01.glb', base: 'asset', h: 0.28, group: 'PSX Home Interior pack' },   // cleaning / household; 0.39 x 0.28 x 0.30 m (w x h x d)
+    home_plastic_bucket_02: { file: 'world/packs/aquicor_psx_home_interior/home_plastic_bucket_02.glb', base: 'asset', h: 0.28, group: 'PSX Home Interior pack' },   // cleaning / household; 0.47 x 0.28 x 0.33 m (w x h x d)
+    home_plastic_green_bottle_soap_01: { file: 'world/packs/aquicor_psx_home_interior/home_plastic_green_bottle_soap_01.glb', base: 'asset', h: 0.333, group: 'PSX Home Interior pack' },   // cleaning / household; 0.09 x 0.33 x 0.09 m (w x h x d)
+    home_plastic_green_round_watering_can: { file: 'world/packs/aquicor_psx_home_interior/home_plastic_green_round_watering_can.glb', base: 'asset', h: 0.388, group: 'PSX Home Interior pack' },   // cleaning / household; 0.26 x 0.39 x 0.57 m (w x h x d)
+    home_plastic_green_small_phone: { file: 'world/packs/aquicor_psx_home_interior/home_plastic_green_small_phone.glb', base: 'asset', h: 0.123, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.30 x 0.12 x 0.20 m (w x h x d)
+    home_plastic_green_square_phone: { file: 'world/packs/aquicor_psx_home_interior/home_plastic_green_square_phone.glb', base: 'asset', h: 0.082, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.19 x 0.08 x 0.28 m (w x h x d)
+    home_plastic_red_toy_bucket: { file: 'world/packs/aquicor_psx_home_interior/home_plastic_red_toy_bucket.glb', base: 'asset', h: 0.24, group: 'PSX Home Interior pack' },   // cleaning / household; 0.26 x 0.24 x 0.28 m (w x h x d)
+    home_plastic_red_toy_shovel: { file: 'world/packs/aquicor_psx_home_interior/home_plastic_red_toy_shovel.glb', base: 'asset', span: 0.29, group: 'PSX Home Interior pack' },   // a toy / ball; 0.09 x 0.01 x 0.29 m (w x h x d)
+    home_plastic_small_heater: { file: 'world/packs/aquicor_psx_home_interior/home_plastic_small_heater.glb', base: 'asset', h: 0.311, group: 'PSX Home Interior pack' },   // a heater; 0.37 x 0.31 x 0.48 m (w x h x d)
+    home_plastic_white_birdcage: { file: 'world/packs/aquicor_psx_home_interior/home_plastic_white_birdcage.glb', base: 'asset', h: 0.54, group: 'PSX Home Interior pack' },   // home decor; 0.54 x 0.54 x 0.81 m (w x h x d)
+    home_plastic_white_detergent_bottle_01: { file: 'world/packs/aquicor_psx_home_interior/home_plastic_white_detergent_bottle_01.glb', base: 'asset', h: 0.4, group: 'PSX Home Interior pack' },   // cleaning / household; 0.15 x 0.40 x 0.10 m (w x h x d)
+    home_plastic_white_large_bottle_01: { file: 'world/packs/aquicor_psx_home_interior/home_plastic_white_large_bottle_01.glb', base: 'asset', h: 0.493, group: 'PSX Home Interior pack' },   // cleaning / household; 0.28 x 0.49 x 0.34 m (w x h x d)
+    home_plastic_white_small_bottle_01: { file: 'world/packs/aquicor_psx_home_interior/home_plastic_white_small_bottle_01.glb', base: 'asset', h: 0.365, group: 'PSX Home Interior pack' },   // cleaning / household; 0.20 x 0.36 x 0.21 m (w x h x d)
+    home_plastic_white_small_hand_cleaner_01: { file: 'world/packs/aquicor_psx_home_interior/home_plastic_white_small_hand_cleaner_01.glb', base: 'asset', h: 0.215, group: 'PSX Home Interior pack' },   // cleaning / household; 0.10 x 0.21 x 0.04 m (w x h x d)
+    home_plastic_white_small_phone: { file: 'world/packs/aquicor_psx_home_interior/home_plastic_white_small_phone.glb', base: 'asset', h: 0.123, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.30 x 0.12 x 0.20 m (w x h x d)
+    home_plastic_white_sprayer_cleaner_01: { file: 'world/packs/aquicor_psx_home_interior/home_plastic_white_sprayer_cleaner_01.glb', base: 'asset', h: 0.32, group: 'PSX Home Interior pack' },   // cleaning / household; 0.08 x 0.32 x 0.13 m (w x h x d)
+    home_plastic_white_toy_bucket: { file: 'world/packs/aquicor_psx_home_interior/home_plastic_white_toy_bucket.glb', base: 'asset', h: 0.382, group: 'PSX Home Interior pack' },   // cleaning / household; 0.26 x 0.38 x 0.25 m (w x h x d)
+    home_plastic_yellow_bottle_soap_01: { file: 'world/packs/aquicor_psx_home_interior/home_plastic_yellow_bottle_soap_01.glb', base: 'asset', h: 0.328, group: 'PSX Home Interior pack' },   // cleaning / household; 0.11 x 0.33 x 0.09 m (w x h x d)
+    home_plastic_yellow_large_detergent_bottle_01: { file: 'world/packs/aquicor_psx_home_interior/home_plastic_yellow_large_detergent_bottle_01.glb', base: 'asset', h: 0.415, group: 'PSX Home Interior pack' },   // cleaning / household; 0.20 x 0.41 x 0.21 m (w x h x d)
+    home_plug_01: { file: 'world/packs/aquicor_psx_home_interior/home_plug_01.glb', base: 'asset', h: 0.101, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.10 x 0.10 x 0.01 m (w x h x d)
+    home_plug_02: { file: 'world/packs/aquicor_psx_home_interior/home_plug_02.glb', base: 'asset', h: 0.101, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.20 x 0.10 x 0.01 m (w x h x d)
+    home_plush_toy: { file: 'world/packs/aquicor_psx_home_interior/home_plush_toy.glb', base: 'asset', h: 0.084, group: 'PSX Home Interior pack' },   // a toy / ball; 0.20 x 0.08 x 0.32 m (w x h x d)
+    home_radio_01: { file: 'world/packs/aquicor_psx_home_interior/home_radio_01.glb', base: 'asset', h: 0.369, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.25 x 0.37 x 0.12 m (w x h x d)
+    home_radio_02: { file: 'world/packs/aquicor_psx_home_interior/home_radio_02.glb', base: 'asset', h: 0.196, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.27 x 0.20 x 0.09 m (w x h x d)
+    home_radio_03: { file: 'world/packs/aquicor_psx_home_interior/home_radio_03.glb', base: 'asset', h: 0.172, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.28 x 0.17 x 0.11 m (w x h x d)
+    home_remote_control_01: { file: 'world/packs/aquicor_psx_home_interior/home_remote_control_01.glb', base: 'asset', span: 0.182, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.07 x 0.02 x 0.18 m (w x h x d)
+    home_remote_control_02: { file: 'world/packs/aquicor_psx_home_interior/home_remote_control_02.glb', base: 'asset', span: 0.22, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.05 x 0.02 x 0.22 m (w x h x d)
+    home_remote_control_03: { file: 'world/packs/aquicor_psx_home_interior/home_remote_control_03.glb', base: 'asset', span: 0.18, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.06 x 0.02 x 0.18 m (w x h x d)
+    home_rotatory_wall_dial_phone: { file: 'world/packs/aquicor_psx_home_interior/home_rotatory_wall_dial_phone.glb', base: 'asset', h: 0.52, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.26 x 0.52 x 0.15 m (w x h x d)
+    home_rucksack: { file: 'world/packs/aquicor_psx_home_interior/home_rucksack.glb', base: 'asset', h: 0.6, group: 'PSX Home Interior pack' },   // luggage / a bag; 0.69 x 0.60 x 0.48 m (w x h x d)
+    home_rusty_chest_06: { file: 'world/packs/aquicor_psx_home_interior/home_rusty_chest_06.glb', base: 'asset', h: 0.127, group: 'PSX Home Interior pack' },   // a chest / box; 0.28 x 0.13 x 0.15 m (w x h x d)
+    home_rusty_iron_board: { file: 'world/packs/aquicor_psx_home_interior/home_rusty_iron_board.glb', base: 'asset', h: 0.403, foot: 0.39, block: true, group: 'PSX Home Interior pack' },   // standing furniture; 0.78 x 0.40 x 1.00 m (w x h x d)
+    home_rusty_metal_dark_bench_desk_lamp: { file: 'world/packs/aquicor_psx_home_interior/home_rusty_metal_dark_bench_desk_lamp.glb', base: 'asset', h: 0.503, group: 'PSX Home Interior pack' },   // a lamp / bulb; 0.39 x 0.50 x 0.20 m (w x h x d)
+    home_rusty_metal_gray_office_file_cabinet: { file: 'world/packs/aquicor_psx_home_interior/home_rusty_metal_gray_office_file_cabinet.glb', base: 'asset', h: 0.77, foot: 0.25, block: true, group: 'PSX Home Interior pack' },   // standing furniture; 0.49 x 0.77 x 0.76 m (w x h x d)
+    home_rusty_metal_short_wall_heater: { file: 'world/packs/aquicor_psx_home_interior/home_rusty_metal_short_wall_heater.glb', base: 'asset', h: 0.79, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.78 x 0.79 x 0.17 m (w x h x d)
+    home_rusty_metal_thin_wall_heater: { file: 'world/packs/aquicor_psx_home_interior/home_rusty_metal_thin_wall_heater.glb', base: 'asset', h: 0.632, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 1.03 x 0.63 x 0.07 m (w x h x d)
+    home_rusty_metal_wall_heater: { file: 'world/packs/aquicor_psx_home_interior/home_rusty_metal_wall_heater.glb', base: 'asset', h: 0.66, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 1.09 x 0.66 x 0.12 m (w x h x d)
+    home_rusty_tool_box_01: { file: 'world/packs/aquicor_psx_home_interior/home_rusty_tool_box_01.glb', base: 'asset', h: 0.352, group: 'PSX Home Interior pack' },   // a chest / box; 0.46 x 0.35 x 0.25 m (w x h x d)
+    home_shoulder_bag: { file: 'world/packs/aquicor_psx_home_interior/home_shoulder_bag.glb', base: 'asset', h: 0.451, group: 'PSX Home Interior pack' },   // luggage / a bag; 0.40 x 0.45 x 0.20 m (w x h x d)
+    home_single_book_01: { file: 'world/packs/aquicor_psx_home_interior/home_single_book_01.glb', base: 'asset', h: 0.25, group: 'PSX Home Interior pack' },   // a book; 0.07 x 0.25 x 0.18 m (w x h x d)
+    home_single_book_010: { file: 'world/packs/aquicor_psx_home_interior/home_single_book_010.glb', base: 'asset', h: 0.275, group: 'PSX Home Interior pack' },   // a book; 0.07 x 0.28 x 0.18 m (w x h x d)
+    home_single_book_011: { file: 'world/packs/aquicor_psx_home_interior/home_single_book_011.glb', base: 'asset', h: 0.25, group: 'PSX Home Interior pack' },   // a book; 0.06 x 0.25 x 0.18 m (w x h x d)
+    home_single_book_012: { file: 'world/packs/aquicor_psx_home_interior/home_single_book_012.glb', base: 'asset', h: 0.25, group: 'PSX Home Interior pack' },   // a book; 0.06 x 0.25 x 0.18 m (w x h x d)
+    home_single_book_013: { file: 'world/packs/aquicor_psx_home_interior/home_single_book_013.glb', base: 'asset', h: 0.25, group: 'PSX Home Interior pack' },   // a book; 0.06 x 0.25 x 0.18 m (w x h x d)
+    home_single_book_014: { file: 'world/packs/aquicor_psx_home_interior/home_single_book_014.glb', base: 'asset', h: 0.223, group: 'PSX Home Interior pack' },   // a book; 0.05 x 0.22 x 0.16 m (w x h x d)
+    home_single_book_015: { file: 'world/packs/aquicor_psx_home_interior/home_single_book_015.glb', base: 'asset', h: 0.223, group: 'PSX Home Interior pack' },   // a book; 0.06 x 0.22 x 0.16 m (w x h x d)
+    home_single_book_016: { file: 'world/packs/aquicor_psx_home_interior/home_single_book_016.glb', base: 'asset', h: 0.275, group: 'PSX Home Interior pack' },   // a book; 0.05 x 0.28 x 0.18 m (w x h x d)
+    home_single_book_017: { file: 'world/packs/aquicor_psx_home_interior/home_single_book_017.glb', base: 'asset', h: 0.275, group: 'PSX Home Interior pack' },   // a book; 0.04 x 0.28 x 0.18 m (w x h x d)
+    home_single_book_018: { file: 'world/packs/aquicor_psx_home_interior/home_single_book_018.glb', base: 'asset', h: 0.275, group: 'PSX Home Interior pack' },   // a book; 0.04 x 0.28 x 0.18 m (w x h x d)
+    home_single_book_019: { file: 'world/packs/aquicor_psx_home_interior/home_single_book_019.glb', base: 'asset', h: 0.223, group: 'PSX Home Interior pack' },   // a book; 0.03 x 0.22 x 0.16 m (w x h x d)
+    home_single_book_02: { file: 'world/packs/aquicor_psx_home_interior/home_single_book_02.glb', base: 'asset', h: 0.225, group: 'PSX Home Interior pack' },   // a book; 0.06 x 0.23 x 0.18 m (w x h x d)
+    home_single_book_020: { file: 'world/packs/aquicor_psx_home_interior/home_single_book_020.glb', base: 'asset', h: 0.245, group: 'PSX Home Interior pack' },   // a book; 0.06 x 0.24 x 0.18 m (w x h x d)
+    home_single_book_021: { file: 'world/packs/aquicor_psx_home_interior/home_single_book_021.glb', base: 'asset', h: 0.25, group: 'PSX Home Interior pack' },   // a book; 0.10 x 0.25 x 0.18 m (w x h x d)
+    home_single_book_022: { file: 'world/packs/aquicor_psx_home_interior/home_single_book_022.glb', base: 'asset', h: 0.25, group: 'PSX Home Interior pack' },   // a book; 0.06 x 0.25 x 0.18 m (w x h x d)
+    home_single_book_023: { file: 'world/packs/aquicor_psx_home_interior/home_single_book_023.glb', base: 'asset', h: 0.25, group: 'PSX Home Interior pack' },   // a book; 0.07 x 0.25 x 0.18 m (w x h x d)
+    home_single_book_024: { file: 'world/packs/aquicor_psx_home_interior/home_single_book_024.glb', base: 'asset', h: 0.275, group: 'PSX Home Interior pack' },   // a book; 0.11 x 0.28 x 0.20 m (w x h x d)
+    home_single_book_026: { file: 'world/packs/aquicor_psx_home_interior/home_single_book_026.glb', base: 'asset', h: 0.22, group: 'PSX Home Interior pack' },   // a book; 0.09 x 0.22 x 0.17 m (w x h x d)
+    home_single_book_027: { file: 'world/packs/aquicor_psx_home_interior/home_single_book_027.glb', base: 'asset', h: 0.242, group: 'PSX Home Interior pack' },   // a book; 0.08 x 0.24 x 0.19 m (w x h x d)
+    home_single_book_028: { file: 'world/packs/aquicor_psx_home_interior/home_single_book_028.glb', base: 'asset', h: 0.312, group: 'PSX Home Interior pack' },   // a book; 0.08 x 0.31 x 0.23 m (w x h x d)
+    home_single_book_029: { file: 'world/packs/aquicor_psx_home_interior/home_single_book_029.glb', base: 'asset', h: 0.245, group: 'PSX Home Interior pack' },   // a book; 0.06 x 0.24 x 0.18 m (w x h x d)
+    home_single_book_03: { file: 'world/packs/aquicor_psx_home_interior/home_single_book_03.glb', base: 'asset', h: 0.225, group: 'PSX Home Interior pack' },   // a book; 0.06 x 0.23 x 0.18 m (w x h x d)
+    home_single_book_04: { file: 'world/packs/aquicor_psx_home_interior/home_single_book_04.glb', base: 'asset', h: 0.225, group: 'PSX Home Interior pack' },   // a book; 0.05 x 0.23 x 0.18 m (w x h x d)
+    home_single_book_05: { file: 'world/packs/aquicor_psx_home_interior/home_single_book_05.glb', base: 'asset', h: 0.225, group: 'PSX Home Interior pack' },   // a book; 0.05 x 0.23 x 0.18 m (w x h x d)
+    home_single_book_06: { file: 'world/packs/aquicor_psx_home_interior/home_single_book_06.glb', base: 'asset', h: 0.225, group: 'PSX Home Interior pack' },   // a book; 0.06 x 0.23 x 0.18 m (w x h x d)
+    home_single_book_07: { file: 'world/packs/aquicor_psx_home_interior/home_single_book_07.glb', base: 'asset', h: 0.25, group: 'PSX Home Interior pack' },   // a book; 0.06 x 0.25 x 0.18 m (w x h x d)
+    home_single_book_08: { file: 'world/packs/aquicor_psx_home_interior/home_single_book_08.glb', base: 'asset', h: 0.25, group: 'PSX Home Interior pack' },   // a book; 0.07 x 0.25 x 0.18 m (w x h x d)
+    home_single_book_09: { file: 'world/packs/aquicor_psx_home_interior/home_single_book_09.glb', base: 'asset', h: 0.275, group: 'PSX Home Interior pack' },   // a book; 0.06 x 0.28 x 0.18 m (w x h x d)
+    home_speaker: { file: 'world/packs/aquicor_psx_home_interior/home_speaker.glb', base: 'asset', h: 0.242, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.13 x 0.24 x 0.12 m (w x h x d)
+    home_straw_broom_01: { file: 'world/packs/aquicor_psx_home_interior/home_straw_broom_01.glb', base: 'asset', h: 1.56, group: 'PSX Home Interior pack' },   // cleaning / household; 0.26 x 1.56 x 0.07 m (w x h x d)
+    home_straw_broom_02: { file: 'world/packs/aquicor_psx_home_interior/home_straw_broom_02.glb', base: 'asset', h: 1.56, group: 'PSX Home Interior pack' },   // cleaning / household; 0.26 x 1.56 x 0.07 m (w x h x d)
+    home_suitcase_pack: { file: 'world/packs/aquicor_psx_home_interior/home_suitcase_pack.glb', base: 'asset', h: 0.636, foot: 0.26, block: true, group: 'PSX Home Interior pack' },   // luggage / a bag; 0.72 x 0.64 x 0.51 m (w x h x d)
+    home_switch_01: { file: 'world/packs/aquicor_psx_home_interior/home_switch_01.glb', base: 'asset', h: 0.101, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.10 x 0.10 x 0.01 m (w x h x d)
+    home_switch_02: { file: 'world/packs/aquicor_psx_home_interior/home_switch_02.glb', base: 'asset', h: 0.141, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.10 x 0.14 x 0.02 m (w x h x d)
+    home_switch_03: { file: 'world/packs/aquicor_psx_home_interior/home_switch_03.glb', base: 'asset', h: 0.127, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.10 x 0.13 x 0.01 m (w x h x d)
+    home_switch_04: { file: 'world/packs/aquicor_psx_home_interior/home_switch_04.glb', base: 'asset', h: 0.141, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.10 x 0.14 x 0.03 m (w x h x d)
+    home_switch_click_03: { file: 'world/packs/aquicor_psx_home_interior/home_switch_click_03.glb', base: 'asset', h: 0.051, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.02 x 0.05 x 0.01 m (w x h x d)
+    home_table_clock_01: { file: 'world/packs/aquicor_psx_home_interior/home_table_clock_01.glb', base: 'asset', h: 0.28, group: 'PSX Home Interior pack' },   // a clock; 0.26 x 0.28 x 0.16 m (w x h x d)
+    home_table_clock_02: { file: 'world/packs/aquicor_psx_home_interior/home_table_clock_02.glb', base: 'asset', h: 0.286, group: 'PSX Home Interior pack' },   // a clock; 0.22 x 0.29 x 0.18 m (w x h x d)
+    home_table_clock_03: { file: 'world/packs/aquicor_psx_home_interior/home_table_clock_03.glb', base: 'asset', h: 0.239, group: 'PSX Home Interior pack' },   // a clock; 0.42 x 0.24 x 0.16 m (w x h x d)
+    home_table_clock_04: { file: 'world/packs/aquicor_psx_home_interior/home_table_clock_04.glb', base: 'asset', h: 0.324, group: 'PSX Home Interior pack' },   // a clock; 0.28 x 0.32 x 0.25 m (w x h x d)
+    home_teddy_bear: { file: 'world/packs/aquicor_psx_home_interior/home_teddy_bear.glb', base: 'asset', h: 0.369, group: 'PSX Home Interior pack' },   // a toy / ball; 0.32 x 0.37 x 0.27 m (w x h x d)
+    home_toilet_brush_01: { file: 'world/packs/aquicor_psx_home_interior/home_toilet_brush_01.glb', base: 'asset', h: 0.486, group: 'PSX Home Interior pack' },   // cleaning / household; 0.11 x 0.49 x 0.10 m (w x h x d)
+    home_toilet_brush_02: { file: 'world/packs/aquicor_psx_home_interior/home_toilet_brush_02.glb', base: 'asset', h: 0.486, group: 'PSX Home Interior pack' },   // cleaning / household; 0.09 x 0.49 x 0.08 m (w x h x d)
+    home_toilet_brush_base_01: { file: 'world/packs/aquicor_psx_home_interior/home_toilet_brush_base_01.glb', base: 'asset', h: 0.336, group: 'PSX Home Interior pack' },   // cleaning / household; 0.14 x 0.34 x 0.14 m (w x h x d)
+    home_toilet_brush_base_02: { file: 'world/packs/aquicor_psx_home_interior/home_toilet_brush_base_02.glb', base: 'asset', h: 0.256, group: 'PSX Home Interior pack' },   // cleaning / household; 0.14 x 0.26 x 0.14 m (w x h x d)
+    home_tool_box_01: { file: 'world/packs/aquicor_psx_home_interior/home_tool_box_01.glb', base: 'asset', h: 0.352, group: 'PSX Home Interior pack' },   // a chest / box; 0.46 x 0.35 x 0.25 m (w x h x d)
+    home_tool_box_02: { file: 'world/packs/aquicor_psx_home_interior/home_tool_box_02.glb', base: 'asset', h: 0.187, group: 'PSX Home Interior pack' },   // a chest / box; 0.49 x 0.19 x 0.21 m (w x h x d)
+    home_tv_01: { file: 'world/packs/aquicor_psx_home_interior/home_tv_01.glb', base: 'asset', h: 0.661, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.87 x 0.66 x 0.38 m (w x h x d)
+    home_tv_02: { file: 'world/packs/aquicor_psx_home_interior/home_tv_02.glb', base: 'asset', h: 0.599, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.71 x 0.60 x 0.56 m (w x h x d)
+    home_tv_03: { file: 'world/packs/aquicor_psx_home_interior/home_tv_03.glb', base: 'asset', h: 0.577, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.75 x 0.58 x 0.39 m (w x h x d)
+    home_tv_04: { file: 'world/packs/aquicor_psx_home_interior/home_tv_04.glb', base: 'asset', h: 0.56, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.80 x 0.56 x 0.24 m (w x h x d)
+    home_tv_05: { file: 'world/packs/aquicor_psx_home_interior/home_tv_05.glb', base: 'asset', h: 0.486, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.54 x 0.49 x 0.36 m (w x h x d)
+    home_tv_06: { file: 'world/packs/aquicor_psx_home_interior/home_tv_06.glb', base: 'asset', h: 0.584, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.76 x 0.58 x 0.46 m (w x h x d)
+    home_tv_07: { file: 'world/packs/aquicor_psx_home_interior/home_tv_07.glb', base: 'asset', h: 0.497, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.51 x 0.50 x 0.34 m (w x h x d)
+    home_tv_08: { file: 'world/packs/aquicor_psx_home_interior/home_tv_08.glb', base: 'asset', h: 0.92, group: 'PSX Home Interior pack' },   // electronics / media / music; 1.20 x 0.92 x 0.32 m (w x h x d)
+    home_tv_09: { file: 'world/packs/aquicor_psx_home_interior/home_tv_09.glb', base: 'asset', h: 0.427, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.61 x 0.43 x 0.34 m (w x h x d)
+    home_umbrella_closed_03: { file: 'world/packs/aquicor_psx_home_interior/home_umbrella_closed_03.glb', base: 'asset', h: 1.025, group: 'PSX Home Interior pack' },   // an umbrella / cane; 0.16 x 1.02 x 0.08 m (w x h x d)
+    home_umbrella_closed_04: { file: 'world/packs/aquicor_psx_home_interior/home_umbrella_closed_04.glb', base: 'asset', h: 1.025, group: 'PSX Home Interior pack' },   // an umbrella / cane; 0.16 x 1.02 x 0.08 m (w x h x d)
+    home_vacuum_cleaner: { file: 'world/packs/aquicor_psx_home_interior/home_vacuum_cleaner.glb', base: 'asset', h: 0.345, foot: 0.47, block: true, group: 'PSX Home Interior pack' },   // standing furniture; 0.94 x 0.34 x 1.15 m (w x h x d)
+    home_vase_01: { file: 'world/packs/aquicor_psx_home_interior/home_vase_01.glb', base: 'asset', h: 0.433, group: 'PSX Home Interior pack' },   // home decor; 0.22 x 0.43 x 0.22 m (w x h x d)
+    home_vase_02: { file: 'world/packs/aquicor_psx_home_interior/home_vase_02.glb', base: 'asset', h: 0.264, group: 'PSX Home Interior pack' },   // home decor; 0.26 x 0.26 x 0.26 m (w x h x d)
+    home_vase_03: { file: 'world/packs/aquicor_psx_home_interior/home_vase_03.glb', base: 'asset', h: 0.426, group: 'PSX Home Interior pack' },   // home decor; 0.28 x 0.43 x 0.27 m (w x h x d)
+    home_vase_04: { file: 'world/packs/aquicor_psx_home_interior/home_vase_04.glb', base: 'asset', h: 0.553, group: 'PSX Home Interior pack' },   // home decor; 0.27 x 0.55 x 0.31 m (w x h x d)
+    home_vase_05: { file: 'world/packs/aquicor_psx_home_interior/home_vase_05.glb', base: 'asset', h: 0.543, group: 'PSX Home Interior pack' },   // home decor; 0.34 x 0.54 x 0.34 m (w x h x d)
+    home_vase_06: { file: 'world/packs/aquicor_psx_home_interior/home_vase_06.glb', base: 'asset', h: 0.466, group: 'PSX Home Interior pack' },   // home decor; 0.36 x 0.47 x 0.35 m (w x h x d)
+    home_vase_07: { file: 'world/packs/aquicor_psx_home_interior/home_vase_07.glb', base: 'asset', h: 0.738, group: 'PSX Home Interior pack' },   // home decor; 0.37 x 0.74 x 0.36 m (w x h x d)
+    home_vhs_01: { file: 'world/packs/aquicor_psx_home_interior/home_vhs_01.glb', base: 'asset', span: 0.22, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.22 x 0.03 x 0.12 m (w x h x d)
+    home_vhs_02: { file: 'world/packs/aquicor_psx_home_interior/home_vhs_02.glb', base: 'asset', span: 0.22, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.22 x 0.03 x 0.12 m (w x h x d)
+    home_vhs_03: { file: 'world/packs/aquicor_psx_home_interior/home_vhs_03.glb', base: 'asset', span: 0.22, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.22 x 0.03 x 0.12 m (w x h x d)
+    home_vhs_04: { file: 'world/packs/aquicor_psx_home_interior/home_vhs_04.glb', base: 'asset', span: 0.22, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.22 x 0.03 x 0.12 m (w x h x d)
+    home_video_player_01: { file: 'world/packs/aquicor_psx_home_interior/home_video_player_01.glb', base: 'asset', h: 0.109, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.50 x 0.11 x 0.30 m (w x h x d)
+    home_video_player_02: { file: 'world/packs/aquicor_psx_home_interior/home_video_player_02.glb', base: 'asset', h: 0.109, group: 'PSX Home Interior pack' },   // electronics / media / music; 0.50 x 0.11 x 0.30 m (w x h x d)
+    home_volleyball: { file: 'world/packs/aquicor_psx_home_interior/home_volleyball.glb', base: 'asset', h: 0.218, group: 'PSX Home Interior pack' },   // a toy / ball; 0.22 x 0.22 x 0.22 m (w x h x d)
+    home_wall_lamp: { file: 'world/packs/aquicor_psx_home_interior/home_wall_lamp.glb', base: 'asset', h: 0.201, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.07 x 0.20 x 0.11 m (w x h x d)
+    home_wall_mirror_01: { file: 'world/packs/aquicor_psx_home_interior/home_wall_mirror_01.glb', base: 'asset', h: 0.37, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.26 x 0.37 x 0.03 m (w x h x d)
+    home_wall_mirror_02: { file: 'world/packs/aquicor_psx_home_interior/home_wall_mirror_02.glb', base: 'asset', h: 0.37, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.26 x 0.37 x 0.03 m (w x h x d)
+    home_wall_mirror_03: { file: 'world/packs/aquicor_psx_home_interior/home_wall_mirror_03.glb', base: 'asset', h: 0.37, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.26 x 0.37 x 0.03 m (w x h x d)
+    home_wall_mirror_04: { file: 'world/packs/aquicor_psx_home_interior/home_wall_mirror_04.glb', base: 'asset', h: 0.4, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.38 x 0.40 x 0.02 m (w x h x d)
+    home_wall_mirror_05: { file: 'world/packs/aquicor_psx_home_interior/home_wall_mirror_05.glb', base: 'asset', h: 0.469, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.30 x 0.47 x 0.02 m (w x h x d)
+    home_wall_mirror_06: { file: 'world/packs/aquicor_psx_home_interior/home_wall_mirror_06.glb', base: 'asset', h: 1.428, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.70 x 1.43 x 0.03 m (w x h x d)
+    home_wall_mirror_brk_02: { file: 'world/packs/aquicor_psx_home_interior/home_wall_mirror_brk_02.glb', base: 'asset', h: 0.37, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.26 x 0.37 x 0.03 m (w x h x d)
+    home_wall_mirror_brk_04: { file: 'world/packs/aquicor_psx_home_interior/home_wall_mirror_brk_04.glb', base: 'asset', h: 0.4, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.38 x 0.40 x 0.02 m (w x h x d)
+    home_wall_mirror_brk_06: { file: 'world/packs/aquicor_psx_home_interior/home_wall_mirror_brk_06.glb', base: 'asset', h: 1.483, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 1.19 x 1.48 x 1.41 m (w x h x d)
+    home_wall_plate_01: { file: 'world/packs/aquicor_psx_home_interior/home_wall_plate_01.glb', base: 'asset', h: 0.273, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.29 x 0.27 x 0.09 m (w x h x d)
+    home_wall_plate_02: { file: 'world/packs/aquicor_psx_home_interior/home_wall_plate_02.glb', base: 'asset', h: 0.314, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.33 x 0.31 x 0.02 m (w x h x d)
+    home_wall_plate_03: { file: 'world/packs/aquicor_psx_home_interior/home_wall_plate_03.glb', base: 'asset', h: 0.314, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.33 x 0.31 x 0.02 m (w x h x d)
+    home_wall_plate_04: { file: 'world/packs/aquicor_psx_home_interior/home_wall_plate_04.glb', base: 'asset', h: 0.314, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.33 x 0.31 x 0.05 m (w x h x d)
+    home_wall_plate_05: { file: 'world/packs/aquicor_psx_home_interior/home_wall_plate_05.glb', base: 'asset', h: 0.314, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.33 x 0.31 x 0.02 m (w x h x d)
+    home_wall_plate_06: { file: 'world/packs/aquicor_psx_home_interior/home_wall_plate_06.glb', base: 'asset', h: 0.314, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.33 x 0.31 x 0.02 m (w x h x d)
+    home_wall_plate_07: { file: 'world/packs/aquicor_psx_home_interior/home_wall_plate_07.glb', base: 'asset', h: 0.333, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.32 x 0.33 x 0.02 m (w x h x d)
+    home_wall_plate_08: { file: 'world/packs/aquicor_psx_home_interior/home_wall_plate_08.glb', base: 'asset', h: 0.333, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.32 x 0.33 x 0.02 m (w x h x d)
+    home_wall_plate_09: { file: 'world/packs/aquicor_psx_home_interior/home_wall_plate_09.glb', base: 'asset', h: 0.322, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.31 x 0.32 x 0.06 m (w x h x d)
+    home_white_soap_dispenser_01: { file: 'world/packs/aquicor_psx_home_interior/home_white_soap_dispenser_01.glb', base: 'asset', h: 0.222, group: 'PSX Home Interior pack' },   // cleaning / household; 0.09 x 0.22 x 0.08 m (w x h x d)
+    home_wicker_basket_01: { file: 'world/packs/aquicor_psx_home_interior/home_wicker_basket_01.glb', base: 'asset', h: 0.459, group: 'PSX Home Interior pack' },   // home decor; 0.47 x 0.46 x 0.46 m (w x h x d)
+    home_wicker_basket_02: { file: 'world/packs/aquicor_psx_home_interior/home_wicker_basket_02.glb', base: 'asset', h: 0.229, group: 'PSX Home Interior pack' },   // home decor; 0.48 x 0.23 x 0.30 m (w x h x d)
+    home_wicker_basket_03: { file: 'world/packs/aquicor_psx_home_interior/home_wicker_basket_03.glb', base: 'asset', h: 0.44, group: 'PSX Home Interior pack' },   // home decor; 0.40 x 0.44 x 0.39 m (w x h x d)
+    home_wooden_black_round_wall_clock: { file: 'world/packs/aquicor_psx_home_interior/home_wooden_black_round_wall_clock.glb', base: 'asset', h: 0.42, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.43 x 0.42 x 0.03 m (w x h x d)
+    home_wooden_bottom_coat_rack: { file: 'world/packs/aquicor_psx_home_interior/home_wooden_bottom_coat_rack.glb', base: 'asset', h: 1.849, foot: 0.2, block: true, group: 'PSX Home Interior pack' },   // standing furniture; 0.42 x 1.85 x 0.40 m (w x h x d)
+    home_wooden_bucket_guts: { file: 'world/packs/aquicor_psx_home_interior/home_wooden_bucket_guts.glb', base: 'asset', h: 0.711, group: 'PSX Home Interior pack' },   // cleaning / household; 0.75 x 0.71 x 0.69 m (w x h x d)
+    home_wooden_coat_rack: { file: 'world/packs/aquicor_psx_home_interior/home_wooden_coat_rack.glb', base: 'asset', h: 1.87, foot: 0.23, block: true, group: 'PSX Home Interior pack' },   // standing furniture; 0.54 x 1.87 x 0.46 m (w x h x d)
+    home_wooden_folding_screen: { file: 'world/packs/aquicor_psx_home_interior/home_wooden_folding_screen.glb', base: 'asset', h: 1.68, foot: 0.15, block: true, group: 'PSX Home Interior pack' },   // standing furniture; 0.80 x 1.68 x 0.10 m (w x h x d)
+    home_wooden_red_plunger: { file: 'world/packs/aquicor_psx_home_interior/home_wooden_red_plunger.glb', base: 'asset', h: 0.533, group: 'PSX Home Interior pack' },   // cleaning / household; 0.18 x 0.53 x 0.18 m (w x h x d)
+    home_wooden_red_rustic_walking_cane: { file: 'world/packs/aquicor_psx_home_interior/home_wooden_red_rustic_walking_cane.glb', base: 'asset', h: 1.051, group: 'PSX Home Interior pack' },   // an umbrella / cane; 0.15 x 1.05 x 0.03 m (w x h x d)
+    home_wooden_red_walking_cane: { file: 'world/packs/aquicor_psx_home_interior/home_wooden_red_walking_cane.glb', base: 'asset', h: 1.021, group: 'PSX Home Interior pack' },   // an umbrella / cane; 0.13 x 1.02 x 0.03 m (w x h x d)
+    home_wooden_white_round_wall_clock: { file: 'world/packs/aquicor_psx_home_interior/home_wooden_white_round_wall_clock.glb', base: 'asset', h: 0.4, group: 'PSX Home Interior pack' },   // a WALL piece (front +z; hang it with y); 0.40 x 0.40 x 0.04 m (w x h x d)
+    home_wooden_yellow_walking_cane: { file: 'world/packs/aquicor_psx_home_interior/home_wooden_yellow_walking_cane.glb', base: 'asset', h: 1.046, group: 'PSX Home Interior pack' },   // an umbrella / cane; 0.15 x 1.05 x 0.03 m (w x h x d)
+    home_wool_ball_01: { file: 'world/packs/aquicor_psx_home_interior/home_wool_ball_01.glb', base: 'asset', h: 0.103, group: 'PSX Home Interior pack' },   // home decor; 0.14 x 0.10 x 0.14 m (w x h x d)
+    home_wool_ball_02: { file: 'world/packs/aquicor_psx_home_interior/home_wool_ball_02.glb', base: 'asset', h: 0.103, group: 'PSX Home Interior pack' },   // home decor; 0.14 x 0.10 x 0.14 m (w x h x d)
+    home_wool_ball_03: { file: 'world/packs/aquicor_psx_home_interior/home_wool_ball_03.glb', base: 'asset', h: 0.103, group: 'PSX Home Interior pack' },   // home decor; 0.14 x 0.10 x 0.14 m (w x h x d)
+    home_wool_ball_04: { file: 'world/packs/aquicor_psx_home_interior/home_wool_ball_04.glb', base: 'asset', h: 0.103, group: 'PSX Home Interior pack' },   // home decor; 0.14 x 0.10 x 0.14 m (w x h x d)
+    home_yarn_needle: { file: 'world/packs/aquicor_psx_home_interior/home_yarn_needle.glb', base: 'asset', h: 0.35, group: 'PSX Home Interior pack' },   // home decor; 0.01 x 0.35 x 0.01 m (w x h x d)
+    home_yellow_iron: { file: 'world/packs/aquicor_psx_home_interior/home_yellow_iron.glb', base: 'asset', h: 0.215, group: 'PSX Home Interior pack' },   // cleaning / household; 0.17 x 0.21 x 0.66 m (w x h x d)
+    home_yellow_small_square_soap_bar_01: { file: 'world/packs/aquicor_psx_home_interior/home_yellow_small_square_soap_bar_01.glb', base: 'asset', span: 0.127, group: 'PSX Home Interior pack' },   // cleaning / household; 0.13 x 0.04 x 0.09 m (w x h x d)
     /* THE PSX MELEE PACK (2026-11-30, mondo's upload "PSX-Melee-Pack.rar": "kinda just some random tools and weapons ... use those and these to
        dress the woods"). All 24 pieces as DECOR props (no weapon in a unit outfit), one GLB a look (bake-melee-pack.py), R2
        Assets/world/packs/psx_melee/. Real sizes in metres. `mel_<name>` LIES on its side (on a table, a bench, the floor: `floor: true` + `y` = the
@@ -107949,7 +108654,7 @@ const HQ_CITY_RESIDENTS = {
         { race: 'ki fighter', gender: 'female', home: 'P00-01-B2', homeName: 'Southside apartments', day: [[21, 4, 'S', 'home'], [5, 12, 'W', 'b:P03-01-B1'], [13, 17, 'W', 'b:P03-00-B1'], [17, 21, 'O', 'p:P01-02']] },   // the Dojo
         { race: 'swordfighter', gender: 'male', home: 'P00-01-B2', homeName: 'Southside apartments', day: [[23, 7, 'S', 'home'], [8, 17, 'W', 'b:P03-01-B1'], [18, 23, 'O', 'p:P01-01']] },   // the Dojo
         { race: 'gangster', home: 'P00-01-B2', homeName: 'Southside apartments', day: [[5, 13, 'S', 'home'], [14, 20, 'W', 'b:P02-03-B1'], [21, 5, 'O', 'b:P08-04-B1']] },   // the Pawnshop by day, the Casino's back room by night
-        { race: 'conspiracy theorist', home: 'P02-01-B1', homeName: 'Tenement', day: [[4, 12, 'S', 'home'], [13, 17, 'W', 'p:P06-01'], [18, 23, 'W', 'z:H05-00'], [23, 4, 'P', 'd:R']] },   // the protest on the Civic plaza, the broadcast from the Radio Mast
+        { race: 'conspiracy theorist', home: 'P01-03-B2', homeName: 'Southside Homes', day: [[4, 12, 'S', 'home'], [13, 17, 'W', 'p:P06-01'], [18, 23, 'W', 'z:H05-00'], [23, 4, 'P', 'd:R']] },   // the protest on the Civic plaza, the broadcast from the Radio Mast
         { race: 'cursed tv', home: 'p:P02-03', homeName: 'the Pawnshop court', outdoors: true, day: [[0, 1, 'S', 'home'], [1, 24, 'W', 'p:P02-03']] },
         /* FINANCIAL · THE MEMBERS CLUB (P08-01, the old Lodge): the Illuminati and the Military Industrial Complex meet there by night */
         { race: 'politician', gender: 'male', dist: 'C', home: 'P08-00-B1', homeName: 'Luxury hotel', day: [[0, 7, 'S', 'home'], [8, 17, 'W', 'b:P06-00-B1'], [18, 24, 'O', 'b:P08-01-B1']] },
@@ -108030,7 +108735,7 @@ const HQ_SPAWN_RULES = {
                as a full resident row (letter b, c, d ... per race; its day = a shift from `shifts`: work 9 h, out in the district, 8 h asleep
                at home), so the day code, the beds and the bodies read them like any resident. EVERY COUNT IS A PROPOSAL. */
             shifts: [7, 15, 23, 11, 19, 3],
-            homeNames: { 'P00-01-B2': 'Southside apartments', 'P00-02-B2': 'Southside apartments', 'P02-01-B1': 'Tenement', 'P11-00-B2': 'Bankers’ terrace', 'P10-01-B2': 'Bankers’ terrace', 'P09-03-B2': 'Bankers’ terrace',
+            homeNames: { 'P01-03-B2': 'Southside Homes', 'P00-01-B2': 'Southside apartments', 'P00-02-B2': 'Southside apartments', 'P02-01-B1': 'Tenement', 'P11-00-B2': 'Bankers’ terrace', 'P10-01-B2': 'Bankers’ terrace', 'P09-03-B2': 'Bankers’ terrace',
                          'P03-04-B1': 'Faculty homes', 'P00-04-B1': 'Dorm', 'P07-04-B2': 'Apartments A', 'P10-07-B1': 'Crew house', 'P11-06-B2': 'Apartments', 'P06-09-B2': 'Sports residence', 'P07-08-B2': 'Sports residence',
                          'P07-10-B2': 'Sports residence', 'P02-09-B2': 'Industrial house', 'P01-11-B2': 'Industrial house', 'P00-09-B2': 'Industrial house', 'P10-09-B2': 'Staff apartments' },
             people: [
@@ -108116,7 +108821,7 @@ const HQ_SPAWN_RULES = {
                 { race: 'skater', g: 'female', d: 'R', n: 1, work: 'p:P00-03', beat: 'B', homes: ['P00-02-B2'] },
                 { race: 'gambler', d: 'R', n: 1, work: 'p:P01-02', beat: 'E', homes: ['P02-01-B1'] },
                 { race: 'mechanic', d: 'R', n: 1, work: 'p:P02-02', homes: ['P02-01-B1'] },                                      // Repair shops
-                { race: 'conspiracy theorist', d: 'R', n: 1, work: 'd:R', beat: 'C', homes: ['P02-01-B1'] },
+                { race: 'conspiracy theorist', d: 'R', n: 1, work: 'd:R', beat: 'C', homes: ['P01-03-B2'] },   // his house and garage (12-01)
                 /* Sports + Culture */
                 { race: 'referee', d: 'S', n: 2, work: 'p:P04-10', homes: ['P06-09-B2', 'P07-08-B2', 'P07-10-B2'] },
                 { race: 'quarterback', d: 'S', n: 2, work: 'p:P05-09', homes: ['P06-09-B2', 'P07-08-B2', 'P07-10-B2'] },

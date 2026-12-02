@@ -3019,3 +3019,41 @@ the blackboard (with writing / wiped), the book cabinet, the cubbies (long / hal
 light, a school bag, a notebook, the pointer, the EXIT sign, six posters + four notices (flat one-sided quads, Japanese text, double-sided in
 the GLB), the tape recorder (`jsch_tape_recorder`, for the D.U.M.B. psychic classroom). Left out: the hallway, staircase and room shells, the
 sliding doors (every door in the game swings), the curtains, the cubby with bags (the bags stand off the holes in the blend).
+
+## THE PSX HOME INTERIOR PACK (2026-12-01, bake-home-pack.py; mondo's upload)
+mondo 12-01: "added this home interior pack, use it here [the Conspiracy Theorist's garage] and start another to use it throughout the entire game in
+any interiors or rooms it would be appropriate, there some stuff for the players office too which is still supposed to be a janitors closet".
+- **The pack:** AQUICOR's "PSX Low-Poly Home Interior Props Pack" (CGTrader), the same make as the Storage & Construction pack: one GLB of 360+ pieces
+  on a show floor. Two uploads in R2 `dirtymondo/inbox/` (the zip, and `cgtrader_optimized_…fbx`, the zip's FBX in CGTrader's wrapper). THE SOURCE USED
+  IS THE ZIP'S GLB. Filed at R2 `dirtymondo:project-files/asset-packs/psx-home-interior/` (inbox `_sorted-log.md`).
+- **Licence (the README):** personal and commercial use and changes allowed; no redistributing or repackaging the assets as-is; some pictures derived
+  from modified Freepik resources.
+- **The bake:** `python3 -I bake-home-pack.py <pack>/GLB/psx-low-poly-home-interior-props-pack.glb <out dir>` (Pillow only). One GLB a piece,
+  `home_<the pack's name>.glb`, UNCHANGED (meshes, UVs, pictures); centred, foot at y 0; NEAREST; no metal. Typos fixed and the pack's unnamed pieces
+  named (`RENAME`: `fluorescent_tube_light`, `cleaning_product_01..04`, `radio_03`, `old_wooden_light_grandfather_clock`, `wooden_red_plunger`); BLEND
+  materials with see-through pixels made cut-outs (folding screens, umbrellas, birdcages, the wire basket: as BLEND they drew cyan); nine pieces whose
+  picture is not in the GLB left out (`SKIP`: blank DVD discs, the two cigarette-butt piles). **323 pieces.** R2 `Assets/world/packs/aquicor_psx_home_interior/`;
+  optimized copies in `Assets/opt/` (277 KTX2 + meshopt, 46 kept: RULE #1f). Catalogue: data.js HQ_CATALOGUE_ALL, group `PSX Home Interior pack`, each row
+  with its family and size in metres in its comment.
+- **How a piece stands:** every piece FACES +Z (its front toward the viewer in the pack's show floor), so in a walk-in `furnish` row turn 0 faces the
+  building's front, 270 faces +x (the left wall's pieces), 90 faces -x, 180 faces the back (the same as the PSX Mega Pack rows). Foot at y 0: a piece on a
+  table takes `{ y: <table top> }`; a WALL piece (pin boards, maps, the tool board, clocks, mirrors, plates, heaters, the wall lamp) is 0.01-0.2 m deep,
+  centred on its origin, so it stands 0.02 m off the wall face at its bottom's height. HEIGHTS IN A WALK-IN `furnish` ROW: `{ y }` under 1 m (a table top); 1 m or more
+  is read as a height over the ROOM's level 0 (THE TIER HEIGHT) and the piece drops to the floor, so use `{ lift: <m over the floor> }` (seen 12-01 in the garage).
+  Ceiling lamps: `{ lift: ceiling - h }`.
+- **The families:** lamps (bedside x6, floor x4, ceiling x8, desk x2, the wall lamp, the fluorescent tube, two bulbs), clocks (alarm, table, wall, two
+  grandfather), TVs x9 + video players x2 + VHS x4 + DVD cases, PCs x3 + monitors x3 + keyboards + mouse, radios x3 + boomboxes x3 + cassettes + cassette
+  players + the speaker, phones (rotary wall, desk, mobile), cameras x3, the gramophone, books (single x29, packs x3), boards (pin x2, map x2, the tool board),
+  suitcases x8 + backpacks + the rucksack, chests + safes + tool boxes, CLEANING (brooms, mop, dustpans, buckets, basins, plunger, toilet brushes, detergent /
+  soap / spray bottles, four cleaning products, the vacuum: THE JANITOR'S CLOSET's kit), heaters, irons + ironing boards, umbrellas, coat racks, folding
+  screens, mirrors, wall plates, vases, birdcages, baskets, toys (teddy, doll, plush, balls, wool), masks, canes, the globe, the dartboard, guitars.
+- **First use:** the Conspiracy Theorist's garage and podcast set (areas-complexes.md "THE CONSPIRACY THEORIST'S GARAGE"). Game-wide use (the player's
+  office as a janitor's closet, every fitting interior) is the separate pack thread's.
+- **Game-wide use (12-01, the pack thread):** THE INTERIOR KITS (`docs/interiors/kits.js` `HOME`, `homeWall`) dress every Disaster City walk-in by
+  kind: flat (a TV + tapes on the TV table, a floor lamp at the sofa, a wall clock, a coat rack + mirror by the door), office (desk phones + keyboards,
+  the pack's file cabinet in the mix, a pin board + clock), shop (a clock), antique (grandfather clocks, the suitcase pile, the gramophone, a camera /
+  radio / table clock on the sale table), bar (the dartboard), back (a broom, mop, bucket and cleaner by the door). DOOR HQ rooms by hand (data.js,
+  each block marked THE HOME PACK): YOUR OFFICE (the janitor's kit on his shelves + mop corner, a radiator, his duty roster; your corner untouched
+  for scene F), Lost and Found, Clock Room, Laundry, Supply Closet 4B, the Penthouse, Records, Cubicle Floor and the four divisions. Seen: the
+  vacuum is modelled LYING DOWN (0.34 m high), so it lies along a wall. A free prop's `face` in a DOOR HQ box room = the heading its front looks
+  (0 north, 180 south); a wall row (`wall: 'n'`) turns itself. Notes: areas-complexes.md "THE HOME PACK, GAME-WIDE".
