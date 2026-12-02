@@ -226,21 +226,24 @@ exports.build = ctx => {
         at(h, back, 'psx_bed_1', { face: 180 }); h.put('psx_bedside_table_1', s * 0.45, -2.85, { face: 180 }); h.put('table_lamp', s * 0.45, -2.85, { y: 0.64 });
         if (s > 0) at(h, 'FR', 'psx_wardrobe_mp_1', { face: 270 }); else h.put('psx_armchair_1', 2.6, 2.55, { face: 315 });
         h.put('rug_round', -s * 0.9, 0.2); if (c) h.put('rocking_chair', c + s * 0.75, -1.0, { face: 0 }); else h.put('psx_armchair_1', -2.6, -2.55, { face: 135 });
-        mantel(h); if (tree) xmas(h, s > 0 ? -2.6 : 2.6, s > 0 ? 0.3 : -0.2); h.put('xmas_wreath', s * 1.75, -3.12, Object.assign({ face: 180 }, WALL(2.0))); };
+        mantel(h); if (tree) xmas(h, s > 0 ? -2.6 : 2.6, s > 0 ? 0.3 : -0.2); h.put('xmas_wreath', s * 1.75, -3.12, Object.assign({ face: 180 }, WALL(2.0)));
+        h.put(s > 0 ? 'home_metal_black_alarm_clock' : 'home_table_clock_04', s * 0.75, -2.95, { y: 0.64, face: 180 }); h.put(h.q.chimney ? 'home_wall_mirror_01' : 'home_old_wooden_brown_square_wall_clock', -s * 3.12, -1.2, Object.assign({ face: s > 0 ? 90 : 270 }, WALL(1.6))); };   // THE HOME PACK (12-02): a clock by the bed, a mirror or a clock on the far wall
     /* a home with a table: the table on the back square away from the hearth, its chairs in the same square; a sofa on FR only where BR is not shut in by it */
     const tableHome = (h, tree) => { const c = hearthSide(h), s = c > 0 ? -1 : 1, back = s > 0 ? 'BR' : 'BL';
         at(h, back, 'psx_dinner_table_1'); h.put('psx_chair_mp_3', s * M, -0.72, { face: 0 }); h.put('psx_chair_mp_3', s * M, -2.78, { face: 180 });
         h.put('xmas_turkey', s * M, -1.75, { y: T }); h.put('xmas_punch', s * M - 0.45, -2.05, { y: T }); h.put('psx_glass_bottle_1', s * M + 0.5, -1.45, { y: T }); h.put('xmas_cocoa', s * M - 0.3, -1.3, { y: T }); h.put('xmas_cookies', s * M + 0.35, -2.1, { y: T });
         if (s > 0) at(h, 'FR', 'psx_sofa_1', { face: 270 }); else h.put('psx_armchair_1', 2.6, 2.55, { face: 315 });
         h.put('rug_round', -s * 0.7, 0.3); mantel(h); if (tree) xmas(h, s > 0 ? -2.6 : 2.6, s > 0 ? 0.3 : -0.2);
-        h.put('psx_painting_1', -s * 3.12, 1.9, Object.assign({ face: s > 0 ? 90 : 270 }, WALL(1.7))); };
+        h.put('psx_painting_1', -s * 3.12, 1.9, Object.assign({ face: s > 0 ? 90 : 270 }, WALL(1.7)));
+        h.put(s > 0 ? 'home_wooden_white_round_wall_clock' : 'home_old_wooden_dark_wall_clock', s * M, -3.12, Object.assign({ face: 180 }, WALL(2.2))); h.put('home_radio_02', s * 3.0, -0.2, { face: s > 0 ? 270 : 90 }); };   // THE HOME PACK (12-02): a clock over the table, a radio on the floor by the wall
     bedHome(B('square4'), true); tableHome(B('west1'), true); bedHome(B('west2'), false); tableHome(B('west3'), false); bedHome(B('west4'), true);
     tableHome(B('east2'), false); bedHome(B('east3'), true); tableHome(B('east4'), true); bedHome(B('north1'), false); tableHome(B('north2'), true); bedHome(B('north3'), true);
     /* THE POST OFFICE: the counter across the two back squares, the sorting wall behind it; the two front squares are the public's */
     { const h = B('post'); at(h, 'BL', 'form_counter', { face: 180 }); at(h, 'BR', 'form_counter', { face: 180 }); h.put('mailbox_bank', -1.6, -2.58, { y: 0.9, face: 180 }); h.put('mailbox_bank', 0.3, -2.58, { y: 0.9, face: 180 });
       h.put('wall_clock', 2.3, -3.14, Object.assign({ face: 180 }, WALL(2.2))); h.put('notice_board', 3.1, 2.3, Object.assign({ face: 270 }, WALL(1.1)));
       h.put('meshy_burlap_sack', 2.75, 2.7); h.put('meshy_burlap_sack', 2.7, 0.55, { face: 80 }); h.put('meshy_burlap_sack', 2.2, 2.85, { face: 200 }); h.put('newspaper_bundles', -2.8, 0.5);
-      h.put('xmas_gift_2', -2.7, -2.6); h.put('xmas_gift', 2.6, -2.6, { face: 40 }); h.put('xmas_gift_4', 1.9, -2.75); }
+      h.put('xmas_gift_2', -2.7, -2.6); h.put('xmas_gift', 2.6, -2.6, { face: 40 }); h.put('xmas_gift_4', 1.9, -2.75);
+      h.put('home_phone_02', -1.0, -1.45, { y: UP(1.15), face: 180 }); h.put('home_leather_brown_suitcase', 2.75, 1.5, { face: 260 }); h.put('home_metal_gray_rectangular_with_handle_suitcase', -2.7, 1.4, { face: 95 }); }   // THE HOME PACK (12-02): the counter's phone, parcels in cases
     /* THE BAKERY: the oven under the chimney on BL, the bread on BR, the till on a side table by the right wall; the two front squares are the shop */
     { const h = B('bakery'); smoke(h, h.q.flue, -3.85, h.q.h + h.q.rh + 0.95); at(h, 'BL', 'deck_oven', { face: 180 }); at(h, 'BR', 'bread_rack', { face: 180 }); h.put('psx_bedside_table_1', 2.75, 0.5, { face: 270 }); h.put('cash_register', 2.75, 0.5, { y: 0.64, face: 270 });
       h.put('psx_tv_table_1', 2.7, 2.6, { face: 270 }); h.put('xmas_carvery', 2.75, 2.2, { y: 0.74 }); h.put('xmas_cookies', 2.7, 2.6, { y: 0.74 }); h.put('xmas_gingerbread', 2.55, 2.9, { y: 0.74 }); 
@@ -248,7 +251,8 @@ exports.build = ctx => {
     /* THE TOY SHOP: a cabinet on each back square, the toys round the front squares' edges, the till on a side table */
     { const h = B('toys'); at(h, 'BL', 'psx_display_cabinet_mp_1', { face: 180 }); at(h, 'BR', 'psx_display_cabinet_mp_2', { face: 180 });
       h.put('decor_carousel_horse', 2.6, 2.6, { h: 0.95, face: 225 }); h.put('xmas_santa_2', -2.75, 0.5, { h: 1.0, face: 90 }); h.put('beach_ball', -0.6, -0.4); h.put('psx_lollipop_mp_1', 2.6, 0.35, { y: 0.64 }); h.put('psx_lollipop_mp_1_2', 2.9, 0.6, { y: 0.64 }); h.put('xmas_baubles', 0.9, -2.9); h.put('football', 0.1, -0.5); h.put('psx_bedside_table_1', 2.75, 0.5, { face: 270 }); h.put('cash_register', 2.75, 0.5, { y: 0.64, face: 270 });
-      h.put('xmas_gift', -2.7, 2.7); h.put('xmas_gift_2', -2.75, 1.9, { face: 30 }); h.put('xmas_gift_3', -2.7, 2.7, { y: 0.49 }); h.put('xmas_gift_4', 0.2, -2.9, { face: 60 }); h.put('xmas_garland_2', 0, -3.12, Object.assign({ face: 180 }, WALL(2.3))); }
+      h.put('xmas_gift', -2.7, 2.7); h.put('xmas_gift_2', -2.75, 1.9, { face: 30 }); h.put('xmas_gift_3', -2.7, 2.7, { y: 0.49 }); h.put('xmas_gift_4', 0.2, -2.9, { face: 60 }); h.put('xmas_garland_2', 0, -3.12, Object.assign({ face: 180 }, WALL(2.3)));
+      h.put('home_teddy_bear', 2.5, 1.6, { face: 240 }); h.put('home_antique_doll', -2.7, 1.0, { face: 100 }); h.put('home_plastic_red_toy_bucket', -1.3, -2.75, { face: 30 }); h.put('home_plush_toy', 1.4, -0.2, { face: 150 }); h.put('home_wool_ball_02', -0.2, 0.4); }   // THE HOME PACK (12-02): toys on the shop floor
     /* THE STABLE: the sleigh on BR, the straw on BL (no reindeer in the catalogue: NEEDS A MODEL) */
     { const h = B('stable'); at(h, 'BR', 'sleigh', { face: 180 }); h.put('hw_straw', -M, -M - 0.36); h.put('hw_straw', -M, -M + 0.36); h.put('hw_straw', -M, -M, { y: 0.86 });
       h.put('wooden_bucket', -2.8, 0.5, { h: 0.34 }); h.put('broom', 2.9, 2.8); h.put('railway_lantern', -2.8, 2.8, { y: 0 }); h.put('meshy_burlap_sack', 2.7, 0.4); h.put('mh_tub_water', -2.6, 1.6); h.put('mh_sack', 2.2, 0.95, { face: 50 }); }   // (the medieval hut pack, 11-30: the reindeer's water, another sack of oats)
