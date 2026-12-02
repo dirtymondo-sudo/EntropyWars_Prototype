@@ -16554,5 +16554,9 @@ would be appropriate, there some stuff for the players office too which is still
   brooms, a dustpan, buckets, the plunger by the drain, the vacuum along the south wall, a rusty radiator, a pin board; the corner scene F shows is
   untouched), `lostfound`, `clockroom`, `laundry`, `supply`, `executive`, `records`, `cubicles`, `continuity`, `cryptid`, `spirit`,
   `extraterrestrial`. `node find-doorways.js` on them: clear, except the Laundry's old steel table + carts (before this pass).
-- **Not done yet (other zones):** the Ranch farmhouse, the Ski Lodge, the North Pole houses and New Haven (its interiors thread was mid-build)
-  are the next fits; the Woods and the Haunted House are mondo's own.
+- **The zones (12-02, mondo "continue with both"):** the Ranch farmhouse (`docs/areas/estate/districts/R.js`: tapes, a grandfather clock, a floor lamp,
+  a coat rack, a kitchen clock, the wall phone, a bedroom mirror, a bread basket, a watering can; `node bake-estate.js` then `node bake-route.js R7`), the Ski
+  Lodge (`docs/areas/mountains/districts/K.js`: floor lamps, a guitar, the wall phone, a trail map, a radio on the bar, a coat rack) and the North Pole
+  (`districts/N.js`: every cottage gets a bedside clock + a mirror or wall clock, or a table clock + a radio; the Post Office a phone + cases; the Toy Shop
+  toys; `node bake-mountains.js`). A wall piece in these rows rises by `mount` (or the file's own WALL()), never a `y` of 1 m+. New Haven waits for its
+  interiors thread; the Woods and the Haunted House are mondo's own.
