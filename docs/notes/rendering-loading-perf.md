@@ -4465,3 +4465,23 @@ its top levels to 512, keeping the 226 x 512 level, which is not whole 4 x 4 blo
 of 8 / 16 could hit it. Fix (three-renderer.js): the cap keeps the nearest whole-block level (a step bigger first, else smaller,
 else the sheet stays whole); and `_ewGpuSafeTextures` refuses to hand the GPU a compressed sheet whose top level is not whole blocks
 (drops to the first whole-block level, or the placeholder), counted in `gpuStatus()` "sheets fitted to whole blocks".
+
+## THE GPU GAIN + THE MENU SWEEP + THE UNSEEN MIRROR (2026-12-02, mondo: "22 mb for a texture? surely that can be compressed ... for the entire game")
+His D.U.M.B. trail: `1897 of 700 MB`, props 476 files 1488 MB (1147 MB worn), many Meshy props 22 MB each; stalls of 4-9 s after a
+map GO; the session before, `3386/700 MB (431 files)` in the menu and Select Your Team without entering a room.
+- WHY 22 MB: a 2048 x 2048 WebP / PNG colour sheet unpacks to RGBA on the graphics card (16 MB + its levels). find-unoptimized.js had
+  kept 615 files with no KTX2 copy because the copy was not smaller TO DOWNLOAD ("already compressed in place" = meshopt + WebP, or
+  "under 5 % gain"). THE GPU GAIN: `optimize-assets.js --gpu` keeps a KTX2 copy whose download is up to 3x + 2 MB the original;
+  `find-unoptimized.js --fix --gpu --keys ...` re-does kept files. Run on the 254 of them with a sheet of 1024 px or more (props,
+  Meshy decor, units, gear, packs with big sheets; the PSX packs' small pixel sheets untouched): their sheets stay compressed on the
+  GPU (BC7 / ETC, ~5.6 MB a 2048 sheet with levels: 4x less, and no mip build on upload). Same format every other model already wore.
+- THE MENU SWEEP (three-renderer.js): the budget only ran in a ready room, on leaving one and in an auto-sim; the menu, the team rooms
+  and a match off the walk never gave anything back (each Random team loaded its unit models for good). A 5 s timer runs THE LAB SWEEP's
+  rule every 20 s whenever no room is up (no `_hq`): over the budget only, drops what nothing draws, 30 s idle. The worn walk now also
+  reads the character viewer, the team room and the portrait painter's scenes (`_mmViewerRoots`), and the lab sweep sets the worn set
+  for the bitmap close. Measured in the cloud: the title menu alone holds 697 MB (warm-up), under the budget: nothing dropped there.
+  Off: `EW_NO_MENU_SWEEP`.
+- THE UNSEEN MIRROR: a room's reflector (puddles / the barber mirror) drew the whole room a second time EVERY frame, seen or not; the
+  D.U.M.B. probe: `mirrors 554 ms` a frame (llvmpipe) and every slow frame after a GO led by it. Now drawn only when one of its surfaces
+  is in view within `HQ_LIGHT_RULES.reflect.reach` (40 m). Off: `EW_REFLECT_ALWAYS`.
+- The budget stays 700 MB: it is the line where idle files start to go, not a cap on what a room may wear.

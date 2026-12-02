@@ -57,6 +57,10 @@ const flag = n => args.includes(n);
 const val = (n, d) => { const i = args.indexOf(n); return i >= 0 && args[i + 1] && !args[i + 1].startsWith('--') ? args[i + 1] : d; };
 const SINCE = val('--since', '');
 const ALL = flag('--all'), FIX = flag('--fix');
+/* THE GPU GAIN (2026-12-02): --gpu --keys <...> re-does files OPTIMIZE_KEPT.json lists (kept for download size: "already
+   compressed in place" = meshopt + WebP, or "under 5 % gain") as KTX2 copies, because a WebP / PNG sheet unpacks to full RGBA on the
+   graphics card (22 MB a 2048 x 2048 sheet). Only the keys named; their KEPT rows go when a copy is made. */
+const GPU = flag('--gpu');
 const JOBS = Math.max(1, parseInt(val('--jobs', '3'), 10) || 3);
 const ONLY = (() => { const i = args.indexOf('--keys'); if (i < 0) return null; const o = []; for (let j = i + 1; j < args.length && !args[j].startsWith('--'); j++) o.push(args[j]); return o; })();
 
@@ -99,7 +103,7 @@ function gap() {
         if (ONLY && !ONLY.includes(k)) continue;
         if (SINCE && o.at.slice(0, 10) < SINCE) continue;
         if ((man.alt && man.alt[k]) || man.files[k.replace(/\.glb$/i, '.opt.glb')] || keys.has(k.replace(/\.glb$/i, '.opt.glb'))) continue;
-        if (kept[k] && kept[k].size === o.size) continue;
+        if (kept[k] && kept[k].size === o.size && !(GPU && ONLY)) continue;
         const isNamed = named(k, text);
         if (!isNamed && !ALL && !ONLY) continue;
         rows.push({ key: k, size: o.size, at: o.at, named: isNamed });
@@ -135,15 +139,15 @@ async function fix(g) {
         const dst = path.join(mirror, r.key);
         try { download(r.key, dst); } catch (e) { console.log(`  DOWNLOAD FAILED  ${r.key}`); continue; }
         const j = glbJson(fs.readFileSync(dst));
-        if (j && (j.extensionsUsed || []).includes('EXT_meshopt_compression') && (!(j.images || []).length || (j.extensionsUsed || []).some(e => /basisu|webp/i.test(e)))) {
+        if (j && (j.extensionsUsed || []).includes('EXT_meshopt_compression') && (!(j.images || []).length || (j.extensionsUsed || []).some(e => GPU ? /basisu/i.test(e) : /basisu|webp/i.test(e)))) {
             already.push(r); continue;   // already compressed in place (the interior-pass Meshy props, the decor)
         }
         (/^Assets\/characters\/creator\//.test(r.key) ? srcs.lossless : srcs.ktx2).push(dst);
     }
     /* the optimizer in JOBS shards (the KTX2 encoder is one core each) */
     const tasks = [];
-    const shard = (list, mode) => { for (let i = 0; i < JOBS; i++) { const part = list.filter((_, n) => n % JOBS === i); if (part.length) tasks.push([...part, mode, '--check', '--flat', flat, '--root', mirror]); } };
-    shard(srcs.ktx2, '--ktx2'); if (srcs.lossless.length) tasks.push([...srcs.lossless, '--lossless', '--check', '--flat', flat, '--root', mirror]);
+    const shard = (list, mode) => { for (let i = 0; i < JOBS; i++) { const part = list.filter((_, n) => n % JOBS === i); if (part.length) tasks.push([...part, ...[].concat(mode), '--check', '--flat', flat, '--root', mirror]); } };
+    shard(srcs.ktx2, GPU ? ['--ktx2', '--gpu'] : '--ktx2'); if (srcs.lossless.length) tasks.push([...srcs.lossless, '--lossless', '--check', '--flat', flat, '--root', mirror]);
     const logs = await Promise.all(tasks.map(t => run(process.execPath, [path.join(ROOT, 'optimize-assets.js'), ...t])));
     let log = logs.map(l => l.out).join('\n');
     /* a KTX2 copy the check refused (the retro foliage trees: the round trip moved their leaf cards) gets the LOSSLESS repack */
@@ -175,6 +179,7 @@ async function fix(g) {
         man.files[ak] = isKtx ? [copy.length, sha12(copy), 1] : [copy.length, sha12(copy)];
         if (!man.files[r.key]) man.files[r.key] = [r.size, sha12(fs.readFileSync(src))];
         man.alt = man.alt || {}; man.alt[r.key] = ak;
+        delete kept[r.key];   // (THE GPU GAIN: a kept file that now has its copy)
         up++;
         console.log(`  ${(r.size / 1048576).toFixed(2).padStart(7)} MB → ${(copy.length / 1048576).toFixed(2).padStart(6)} MB${isKtx ? ' KTX2' : '     '}  ${r.key}`);
     }

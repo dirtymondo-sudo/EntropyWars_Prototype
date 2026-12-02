@@ -91,6 +91,7 @@ function parseArgs(argv) {
         else if (a === '--check') o.check = true;
         else if (a === '--lod') o.lod = true;
         else if (a === '--lossless') o.lossless = true;
+        else if (a === '--gpu') o.gpu = true;
         else if (a === '--flat') o.flat = argv[++i];
         else if (a === '--root') o.root = argv[++i];
         else if (a === '--ktx2') o.ktx2 = /^(etc1s|uastc)$/i.test(argv[i + 1] || '') ? argv[++i].toLowerCase() : 'etc1s';
@@ -522,7 +523,11 @@ async function main() {
         try { buf = await optimizeOne(D, io, j.src, j.dst, o.size, o.ktx2); }
         catch (e) { failed++; console.log(`  FAIL  ${j.src}: ${e && e.message ? e.message.split('\n')[0] : e}`); continue; }
         }
-        if (buf.length > before * (1 - MIN_GAIN)) {
+        /* THE GPU GAIN (--gpu, 2026-12-02, mondo's D.U.M.B. at 1897 of 700 MB): a KTX2 copy whose DOWNLOAD is not smaller still
+           holds its sheets compressed on the graphics card (a 2048 x 2048 WebP colour sheet is 22 MB there as RGBA, ~5.6 MB as BC7 /
+           ETC with its levels): with --gpu it is kept unless it is more than 3x the original + 2 MB to download. */
+        const gpuKeep = o.gpu && o.ktx2 && buf.length <= before * 3 + 2 * 1048576;
+        if (!gpuKeep && buf.length > before * (1 - MIN_GAIN)) {
             kept++; console.log(`  keep  ${mb(before).padStart(9)}  ${j.src}  (the result was ${mb(buf.length)}: not worth a second file)`);
             try { if (fs.existsSync(j.dst)) fs.unlinkSync(j.dst); } catch (e) {}
             if (j.key && alt[j.key]) { delete alt[j.key]; saveAlt(); }
