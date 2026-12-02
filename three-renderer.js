@@ -47776,6 +47776,14 @@ const ThreeRenderer = (function () {
         for (var i = 0; i < c.length && got < need && out.length < max; i++) { out.push(c[i].url); got += c[i].bytes; }
         return out;
     }
+    /* THE OTHER VIEWERS (2026-12-02): the character viewer (_cv), the Select Your Team room (_tr) and the portrait painter (_pt)
+       draw unit models in scenes of their own; what they wear is worn (the menu sweep must never drop a model a viewer shows). */
+    function _mmViewerRoots(roots) {
+        try { if (typeof _cv !== 'undefined' && _cv && _cv.scene) roots.push(_cv.scene); } catch (e) {}
+        try { if (typeof _tr !== 'undefined' && _tr && _tr.scene) roots.push(_tr.scene); } catch (e) {}
+        try { if (typeof _pt !== 'undefined' && _pt && _pt.scene) roots.push(_pt.scene); } catch (e) {}
+        return roots;
+    }
     /* the geometries every drawn thing holds (a LOD level counts as its full mesh) */
     function _mmLive(H) {
         var live = new Set(), roots = [];   // (a Set of geometries, 2026-11-18: was an object keyed by 18,000 uuid strings, 21 ms a sweep)
@@ -47786,6 +47794,7 @@ const ThreeRenderer = (function () {
         var ho = _hqRoomHandover; if (ho) [ho.shellGroup, ho.doorGroup, ho.propGroup, ho.sky && ho.sky.group, ho.sky && ho.sky.landmarks].forEach(function (g) { if (g) roots.push(g); });
         /* (and in the same walk what the drawn things wear: materials + their colour sheets, `live.worn`, for the unit models' list: it
            walked the whole scene a second time) */
+        _mmViewerRoots(roots);
         var worn = live.worn = new Set();
         roots.forEach(function (R) { R.traverse(function (o) { _mmVisit(o, live, worn); }); });
         return live;
@@ -47807,6 +47816,7 @@ const ThreeRenderer = (function () {
             if (scene) roots.push(scene);
             if (_menu && _menu.scene) roots.push(_menu.scene);
             var ho = _hqRoomHandover; if (ho) [ho.shellGroup, ho.doorGroup, ho.propGroup, ho.sky && ho.sky.group, ho.sky && ho.sky.landmarks].forEach(function (g) { if (g) roots.push(g); });
+            _mmViewerRoots(roots);
             var live = new Set(); live.worn = new Set();
             W = _mmLW = { stk: roots.slice(), live: live, Q: W && W.Q, H: H };
             if (!W.Q) W.Q = _ewDeskQueue();
@@ -48085,6 +48095,28 @@ const ThreeRenderer = (function () {
         _mmEvicted++; _mmFreed += e._ew_mmBytes || 0;
         return e._ew_mmBytes || 0;
     }
+    /* THE MENU SWEEP (2026-12-02, mondo: "i feel like there are memory leaks"; his trail: 3386 of 700 MB, 431 files, after 134 s in
+       the menu and Select Your Team without ever entering a room). The budget only ran in a ready room (_mmTick), on leaving one
+       (_mmLeaveSweep) and in an auto-sim (THE LAB SWEEP): the menu's warm-up, every Random team's unit models and a plain VS-CPU
+       match's props were never given back. Now, whenever no room is up (no _hq: the menu, the team rooms, a match off the walk) and
+       no auto-sim runs, THE LAB SWEEP's rule runs every 20 s on a timer of its own (the menu draws outside the board's frame): over
+       the budget, the props nothing draws and the unit models nothing wears (the board, the menu, the character viewer, the team
+       room, the portraits) and no roster or parked rig names, unused 30 s, go the oldest first, down to 85 %. Under the budget it
+       only reads the sums (no scene walk). Off: window.EW_NO_MENU_SWEEP (or EW_NO_MEM_BUDGET). */
+    var _mmMenuAt = 0;
+    if (typeof window !== 'undefined' && typeof setInterval === 'function') {
+        setInterval(function () {
+            try {
+                if (window.EW_NO_MENU_SWEEP || _mmOff() || _hq) return;
+                if (typeof state !== 'undefined' && state && state.devAutoSim) return;
+                var now = performance.now();
+                if (now - _mmMenuAt < 20000) return;
+                _mmMenuAt = now;
+                _labSweepAt = 0;
+                _labSweep(now, true);
+            } catch (e) { if (!_mmWarned) { _mmWarned = true; console.warn('[ThreeRenderer] the menu sweep failed', e); } }
+        }, 5000);
+    }
     /* the model files this match's roster wears (every unit, alive or dead: an Arena respawn must not wait on a reload) */
     function _mmRosterUrls(keep) {
         (typeof state !== 'undefined' && state && state.units || []).forEach(function (u) {
@@ -48104,6 +48136,7 @@ const ThreeRenderer = (function () {
         if (scene) roots.push(scene);
         if (_menu && _menu.scene) roots.push(_menu.scene);
         _rigCarry.forEach(function (c) { if (c.rig && c.rig.inner) roots.push(c.rig.inner); });
+        _mmViewerRoots(roots);
         roots.forEach(function (R) { R.traverse(function (o) {
             var ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
             for (var i = 0; i < ms.length; i++) { var m = ms[i]; if (!m) continue; for (var k in m) { var t = m[k]; if (t && t.isTexture) used.add(t); } if (m.uniforms) for (var u in m.uniforms) { var v = m.uniforms[u] && m.uniforms[u].value; if (v && v.isTexture) used.add(v); } }
@@ -48118,14 +48151,15 @@ const ThreeRenderer = (function () {
         });
         return n;
     }
-    function _labSweep(now) {
+    function _labSweep(now, menu) {
         if (now - _labSweepAt < LAB_SWEEP_MS) return;
         _labSweepAt = now;
-        if (!_mmOff()) _labTexRelease();
+        if (!_mmOff() && !menu) _labTexRelease();
         var R = _mmLast = _mmRead();
         if (_mmOff()) return;
         var cap = R.budget * 1048576, tot = (R.misc.mb + R.rigs.mb) * 1048576;
         if (tot <= cap) return;
+        if (menu) _labTexRelease();   // THE MENU SWEEP: the sheets' whole read only when over the budget
         var live = _mmLive(_hq), keep = {}, t = Date.now(), list = [];
         var wear = function (g) { g.traverse(function (o) { var gg = o.geometry; if (gg) live.add(gg._ew_lodBase || gg); }); };
         _unitModelRigs.forEach(function (rig) { if (rig && rig.inner) wear(rig.inner); if (rig && rig.url) keep[rig.url] = 1; });
@@ -48139,11 +48173,12 @@ const ThreeRenderer = (function () {
         }
         for (var r in _unitGlbCache) {
             var ue = _unitGlbCache[r]; if (!ue) continue;
-            list.push({ url: 'r|' + r, at: ue.at || 0, bytes: ue._ew_mmBytes || 0, loading: !!ue.loading, failed: !!ue.failed, one: !!keep[r], x: false, live: isLive(ue.root) });
+            list.push({ url: 'r|' + r, at: ue.at || 0, bytes: ue._ew_mmBytes || 0, loading: !!ue.loading, failed: !!ue.failed, one: !!keep[r] || (!!menu && r.indexOf('/characters/creator/') >= 0), x: false, live: isLive(ue.root) });
         }
         var go = _mmPick(list, t, LAB_IDLE_MS, tot - cap * MM_FLOOR, LAB_MAX);
+        _mmWornRef = live.worn || null;   // THE BITMAPS GO WITH THE FILE: what a drawn thing still wears keeps its pictures (was the last walk's set)
         go.forEach(function (k) { if (k.charAt(0) === 'm') _mmEvict(k.slice(2)); else _mmRigEvict(k.slice(2)); });
-        if (go.length) { _objectsDirty = true; try { console.log('[ThreeRenderer] THE LAB SWEEP: ' + go.length + ' idle model(s) dropped (' + (_mmFreed / 1048576).toFixed(1) + ' MB so far)'); } catch (x) {} }
+        if (go.length) { _objectsDirty = true; try { console.log('[ThreeRenderer] ' + (menu ? 'THE MENU SWEEP: ' : 'THE LAB SWEEP: ') + go.length + ' idle model(s) dropped (' + (_mmFreed / 1048576).toFixed(1) + ' MB so far)'); } catch (x) {} }
     }
     /* the readout's line: MEM <misc + rigs> / <budget> MB */
     function _mmLine() {
@@ -64901,7 +64936,7 @@ const ThreeRenderer = (function () {
             }
         }
 
-        if (state.devAutoSim && !_hq) { try { _labSweep(_frameNow); } catch (e) { if (!_mmWarned) { _mmWarned = true; console.warn('[ThreeRenderer] the lab sweep failed', e); } } }   // THE LAB SWEEP
+        if (state.devAutoSim && !_hq) { _mmMenuAt = _frameNow; try { _labSweep(_frameNow); } catch (e) { if (!_mmWarned) { _mmWarned = true; console.warn('[ThreeRenderer] the lab sweep failed', e); } } }   // THE LAB SWEEP
 
         /* §4.1 terrain batching follows fog/editor/setting flips live. */
         if (_terrainBatchWanted() !== _mergedActive) _rebuildMergedTerrain();
@@ -109479,6 +109514,7 @@ const ThreeRenderer = (function () {
             cam.getWorldPosition(V.pos);
             var side = V.tmp.copy(V.pos).sub(r.p0).dot(r.n);
             if (side < 0.02) { r.mats.forEach(function (m) { m.uniforms.uGain.value = 0; }); continue; }   // behind the plane: nothing to reflect
+            if (!_hqReflSeen(r, cam, V.pos, RR)) { r.mats.forEach(function (m) { m.uniforms.uGain.value = 0; }); continue; }   // THE UNSEEN MIRROR
             var gain = (r.kind === 'mirror') ? ((RR.mirrorGain != null) ? RR.mirrorGain : 0.9) : ((RR.puddleGain != null) ? RR.puddleGain : 0.62);
             cam.getWorldDirection(V.dir); V.tgt.copy(V.pos).add(V.dir);
             /* the camera reflected across the plane */
@@ -109518,6 +109554,29 @@ const ThreeRenderer = (function () {
                 if (renderer.shadowMap) renderer.shadowMap.needsUpdate = prevShadow;
             }
         }
+    }
+    /* THE UNSEEN MIRROR (2026-12-02, mondo's D.U.M.B. trail: 4-9 s stalls after a map GO; the cloud probe of the room: "mirrors 554 ms" a
+       frame and every slow frame after a GO led by "mirrors"). A reflector drew the WHOLE room a second time every frame, from the mirrored
+       camera, whether or not one of its surfaces was on screen: the D.U.M.B.'s puddles share one floor plane, so the room was drawn twice
+       wherever you stood, and after a jump every newly seen model was first uploaded inside that second draw. Now the mirrored draw runs
+       only when one of its surfaces is in the camera's view and within `reflect.reach` metres (default 40: a puddle further off is a few
+       pixels in the fog); else the surface shows its own colour (gain 0) and nothing is drawn. Reads the reflector's own list (no scene walk).
+       Off: window.EW_REFLECT_ALWAYS. */
+    var _hqReflFr = null, _hqReflM = null, _hqReflS = null;
+    function _hqReflSeen(r, cam, camPos, RR) {
+        if (typeof window !== 'undefined' && window.EW_REFLECT_ALWAYS) return true;
+        if (!_hqReflFr) { _hqReflFr = new THREE.Frustum(); _hqReflM = new THREE.Matrix4(); _hqReflS = new THREE.Sphere(); }
+        _hqReflM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); _hqReflFr.setFromProjectionMatrix(_hqReflM);
+        var reach = ((RR && RR.reach) || 40) * _hqUnits();
+        for (var i = 0; i < r.targets.length; i++) {
+            var t = r.targets[i], g = t && t.geometry; if (!g || t.visible === false) continue;
+            if (!g.boundingSphere) { try { g.computeBoundingSphere(); } catch (e) { return true; } }
+            if (!g.boundingSphere) return true;
+            _hqReflS.copy(g.boundingSphere).applyMatrix4(t.matrixWorld);
+            if (_hqReflS.center.distanceTo(camPos) - _hqReflS.radius > reach) continue;
+            if (_hqReflFr.intersectsSphere(_hqReflS)) return true;
+        }
+        return false;
     }
     var _hqReflOnAt = 0, _hqReflOnVal = true;
     function _hqReflOnCached() { var now = (typeof performance !== 'undefined') ? performance.now() : Date.now(); if (now - _hqReflOnAt > 500) { _hqReflOnAt = now; _hqReflOnVal = _hqReflectOn(); } return _hqReflOnVal; }
