@@ -1,5 +1,5 @@
 THE PROP CHECK, written by node bake-disaster-city.js. A district file's own prop that stands in something is listed here for its thread; a shared prop with no clear spot is left out.
-{"checked":6365,"clear":2485,"moved":377,"left_out":8,"district_reported":3105,"by":{"car_cop in lamp":4,"car_cop in step":1,"car_ambulance in fence":1,"car_cop in prop":3,"car_taxi in arch":1,"car_taxi in building":1,"planter in step":12,"item_police_barricade in arch":1,"planter in arch":8,"dumpster in step":6,"item_police_barricade in step":4,"item_police_barricade in landing":1,"item_police_barricade in wall":1,"planter in prop":3,"planter in doorway":2,"bus_shelter in step":1,"vending_machine in doorway":2,"vending_machine in arch":36,"ind_vent in arch":10,"public_phone in arch":15,"ind_vent in doorway":1,"utility_box in arch":11,"ind_panel in arch":10,"city_bench in arch":4,"park_bench in arch":1,"city_bin in arch":9,"traffic_cone in step":22,"traffic_cone in building":12,"traffic_cone in arch":14,"park_bench in hedge":1,"psx_wooden_crate_1 in prop":1,"city_bench in step":2,"park_bench in fence":1,"traffic_cone in prop":2,"psx_wooden_crate_1 in arch":1,"city_bench in landing":1,"city_bench in building":1,"ticket_booth in step":1,"psx_planter_pot_mp_1_full in arch":77,"psx_potted_cactus_mp_1 in arch":11,"psx_planter_pot_mp_1_full in doorway":5,"psx_potted_cactus_mp_1 in doorway":3,"psx_planter_pot_mp_1_full in prop":1,"city_bin in doorway":1,"metro_bin in pole":1,"fire_hydrant in stairs":1,"fire_hydrant in prop":1,"roads_g_sign_005 in arch":1,"metro_bin in arch":2,"metro_bin in prop":1,"psx_wooden_crate_3 in arch":9,"psx_metal_barrel_mp_0 in arch":6,"psx_metal_barrel_mp_2 in arch":5,"psx_wooden_crate_3 in building":10,"cardboard_boxes in arch":5,"psx_wooden_crate_3 in ladder":1,"psx_supply_crate_1 in prop":1,"psx_wooden_crate_3 in step":2,"psx_metal_barrel_mp_3 in arch":1,"psx_metal_barrel_mp_1 in arch":1,"psx_metal_barrel_mp_0 in prop":2,"meshy_sandbags in tree":1,"meshy_sandbags in prop":1,"metal_trash_can in building":1,"garbage_bags in stairs":1,"metal_trash_can in step":2,"garbage_bags in step":1,"garbage_bags in prop":1,"garbage_bag in prop":1,"garbage_bag in building":3,"garbage_bags in building":3,"garbage_bag in arch":1,"popcorn_cart in prop":2,"popcorn_cart in stairs":1,"lobster_traps in prop":4,"traffic_barrel in prop":1,"cardboard_boxes in pole":1,"newspaper_rack in arch":1,"globe_lamp in arch":1,"popcorn_cart in arch":1,"play_swing in arch":1},"snugged":149}
+{"checked":6381,"clear":2485,"moved":377,"left_out":8,"district_reported":3121,"by":{"car_cop in lamp":4,"car_cop in step":1,"car_ambulance in fence":1,"car_cop in prop":3,"car_taxi in arch":1,"car_taxi in building":1,"planter in step":12,"item_police_barricade in arch":1,"planter in arch":8,"dumpster in step":6,"item_police_barricade in step":4,"item_police_barricade in landing":1,"item_police_barricade in wall":1,"planter in prop":3,"planter in doorway":2,"bus_shelter in step":1,"vending_machine in doorway":2,"vending_machine in arch":36,"ind_vent in arch":10,"public_phone in arch":15,"ind_vent in doorway":1,"utility_box in arch":11,"ind_panel in arch":10,"city_bench in arch":4,"park_bench in arch":1,"city_bin in arch":9,"traffic_cone in step":22,"traffic_cone in building":12,"traffic_cone in arch":14,"park_bench in hedge":1,"psx_wooden_crate_1 in prop":1,"city_bench in step":2,"park_bench in fence":1,"traffic_cone in prop":2,"psx_wooden_crate_1 in arch":1,"city_bench in landing":1,"city_bench in building":1,"ticket_booth in step":1,"psx_planter_pot_mp_1_full in arch":77,"psx_potted_cactus_mp_1 in arch":11,"psx_planter_pot_mp_1_full in doorway":5,"psx_potted_cactus_mp_1 in doorway":3,"psx_planter_pot_mp_1_full in prop":1,"city_bin in doorway":1,"metro_bin in pole":1,"fire_hydrant in stairs":1,"fire_hydrant in prop":1,"roads_g_sign_005 in arch":1,"metro_bin in arch":2,"metro_bin in prop":1,"psx_wooden_crate_3 in arch":9,"psx_metal_barrel_mp_0 in arch":6,"psx_metal_barrel_mp_2 in arch":5,"psx_wooden_crate_3 in building":10,"cardboard_boxes in arch":5,"psx_wooden_crate_3 in ladder":1,"psx_supply_crate_1 in prop":1,"psx_wooden_crate_3 in step":2,"psx_metal_barrel_mp_3 in arch":1,"psx_metal_barrel_mp_1 in arch":1,"psx_metal_barrel_mp_0 in prop":2,"meshy_sandbags in tree":1,"meshy_sandbags in prop":1,"metal_trash_can in building":1,"garbage_bags in stairs":1,"metal_trash_can in step":2,"garbage_bags in step":1,"garbage_bags in prop":1,"garbage_bag in prop":1,"garbage_bag in building":3,"garbage_bags in building":3,"garbage_bag in arch":1,"popcorn_cart in prop":2,"popcorn_cart in stairs":1,"lobster_traps in prop":4,"traffic_barrel in prop":1,"cardboard_boxes in pole":1,"newspaper_rack in arch":1,"globe_lamp in arch":1,"popcorn_cart in arch":1,"play_swing in arch":1},"snugged":149}
 signpost  253.75  -243.25  tree
 psx_sofa_1  85.75  -54.25  building
 psx_sofa_3  85.75  -57.75  building
@@ -2516,9 +2516,11 @@ psx_bedside_table_2_1  -226.75  -49.5  building
 school_desk  -228.55  -49.75  building
 psx_chair_mp_1_2  -228.55  -50.5  building
 psx_wardrobe_mp_1_3  -230.2  -49.55  building
+home_guitar_01  -229.45  -49.45  building
 school_desk  -232.05  -49.75  building
 psx_chair_mp_1_2  -232.05  -50.5  building
 psx_wardrobe_mp_1_3  -233.7  -49.55  building
+home_guitar_02  -232.95  -49.45  building
 dorm_bed  -236.25  -50.75  building
 psx_bedside_table_2_1  -235.25  -49.5  building
 potted_plant  -224.55  -55.4  building
@@ -2624,17 +2626,21 @@ stone_urn  -95.33  -66.2  arch
 psx_bed_5_1  -85.75  -82.25  building
 psx_bedside_table_1_1  -84.55  -83.47  building
 table_lamp  -84.5  -83.47  building
+home_metal_black_alarm_clock  -84.7  -83.25  building
 psx_bed_5_2  -85.75  -78.75  building
 psx_bedside_table_1_2  -84.55  -79.97  building
 table_lamp  -84.5  -79.97  building
+home_table_clock_04  -84.7  -79.75  building
 psx_bed_5_3  -85.75  -75.25  building
 psx_bedside_table_1_3  -84.55  -76.47  building
 table_lamp  -84.5  -76.47  building
+home_metal_black_alarm_clock  -84.7  -76.25  building
 psx_wardrobe_mp_1_2  -93.95  -83  building
 psx_shelf_mp_5_2  -94  -81.4  building
 tanker_desk  -93.7  -78.75  building
 psx_chair_mp_3_1  -92.85  -78.75  building
 desk_lamp  -93.8  -78.2  building
+home_radio_02  -93.75  -79.25  building
 psx_book_mp_8  -93.95  -79.15  building
 psx_book_mp_1  -93.98  -79.1  building
 psx_book_mp_4  -94.01  -79.15  building
@@ -2756,6 +2762,7 @@ locker  -137.35  -25.05  building
 tanker_desk  -138.25  -5.25  building
 computer_chair_grey  -137.35  -5.25  building
 psx_pc_monitor_mp_1  -138.25  -4.95  building
+home_plastic_black_small_phone  -138.3  -5.75  building
 cardboard_boxes  -137.75  -2.45  building
 cardboard_boxes  -138.75  -1.05  building
 cardboard_box  -137.45  -0.95  building
@@ -2832,6 +2839,7 @@ monitor_stack  -121.65  -15.15  building
 retro_console  -121.15  -16.45  building
 office_chair  -121.75  -26.25  building
 curved_couch  -121.25  -33.25  building
+home_floor_lamp_01  -121.95  -34.65  building
 therapy_chaise  -121.05  -36.55  building
 globe_lamp  -121.95  -37.95  building
 rug_round  -120.55  -36.55  building
@@ -2844,6 +2852,7 @@ molded_chair  -116.35  -23.9  building
 potted_plant  -118.25  -21.55  building
 psx_armchair_1  -117.25  -36.75  building
 globe_lamp  -118.35  -35.65  building
+home_wooden_coat_rack  -118.45  -37.95  building
 potted_plant  -121.9  -30.95  building
 office_plant  -121.9  -18.05  building
 wall_clock  -122.08  -29.75  building
@@ -2925,9 +2934,12 @@ desk_lamp  -194.55  12.95  building
 psx_armchair_1  -175.95  9.25  building
 psx_armchair_1  -177.55  9.25  building
 psx_coffee_table_1  -176.75  8.05  building
+home_floor_lamp_02  -178.15  10  building
+home_map_globe_base  -175.35  7.65  building
 round_desk  -187.25  8.75  building
 office_chair  -187.25  9.65  building
 desk_lamp  -187.85  8.55  building
+home_table_clock_01  -186.75  8.6  building
 filing_cabinet  -200.25  9.35  building
 filing_cabinet  -201.25  9.35  building
 filing_cabinet  -202.25  9.35  building
@@ -3010,6 +3022,7 @@ cardboard_box  -91.95  6.05  building
 tanker_desk  -92.75  12.25  building
 computer_chair_grey  -91.85  12.25  building
 psx_pc_monitor_mp_1  -92.75  12.55  building
+home_plastic_black_small_phone  -92.8  11.75  building
 steel_table  -92.75  21.95  building
 steel_table  -92.75  23.55  building
 locker  -91.85  28.55  building
@@ -3035,8 +3048,10 @@ stone_urn  -234.75  42.686  stairs
 tanker_desk  -241.875  47.719  building
 office_chair  -242.775  47.719  building
 desk_lamp  -241.775  48.219  building
+home_rotatory_wall_dial_phone  -241.775  47.319  building
 psx_armchair_1  -237.625  47.719  building
 globe_lamp  -238.725  48.819  building
+home_wooden_coat_rack  -238.825  46.519  building
 retro_radio  -241.725  47.119  building
 psx_clock_1  -241.675  48.419  building
 wall_clock  -237.625  49.206  building
@@ -3097,6 +3112,7 @@ rope_stanchion  -161  73.62  building
 rope_stanchion  -164.38  76.88  building
 rope_stanchion  -164.38  73.62  building
 trophy_case  -166.25  75.55  building
+home_old_wooden_light_grandfather_clock  -167.65  75.55  building
 exit_sign  -147.892  73.92  building
 potted_plant  -153.45  74.1  building
 psx_display_cabinet_mp_1  -165.637  45.625  building
