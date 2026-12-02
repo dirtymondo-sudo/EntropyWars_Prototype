@@ -32230,16 +32230,16 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var w = o.w || 512, h = o.h || 384, rows = o.rows || 8;
         return _finPicTex('scrib|' + [w, h, rows, o.ink, o.bg, o.mark, o.sign, o.signInk, o.lw].join('|'), w, h, function (g) {
             if (o.bg) { g.fillStyle = o.bg; g.fillRect(0, 0, w, h); }
-            var R = _sigRand(w * 31 + rows * 7 + (o.mark || 0)), m = (o.margin != null ? o.margin : 0.1) * w, gap = h / (rows + 1);
-            g.strokeStyle = o.ink || '#2a1408'; g.lineWidth = o.lw || Math.max(2, gap * 0.12); g.lineCap = 'round'; g.lineJoin = 'round';
+            var R = _sigRand(w * 31 + rows * 7 + (o.mark || 0)), m = (o.margin != null ? o.margin : 0.1) * w, gap = h / (rows + 1), A = Math.min(gap, 44);
+            g.strokeStyle = o.ink || '#2a1408'; g.lineWidth = o.lw || Math.max(2, A * 0.1); g.lineCap = 'round'; g.lineJoin = 'round';
             for (var r = 0; r < rows; r++) {
                 var y = gap * (r + 1), x = m + (r === 0 ? w * 0.18 : 0), end = w - m - (r === 0 ? w * 0.18 : R() * w * 0.25);
                 if (o.sign && r === rows - 1) end = w * 0.45;
                 while (x < end) {   /* one word: a run of loops, then a space */
-                    var len = gap * (0.6 + R() * 1.6), x2 = Math.min(end, x + len);
+                    var len = A * (0.8 + R() * 2.2), x2 = Math.min(end, x + len);
                     g.beginPath(); g.moveTo(x, y);
-                    for (var xx = x; xx <= x2; xx += 3) g.lineTo(xx, y + Math.sin(xx * 0.35 + r) * gap * 0.16 - Math.abs(Math.sin(xx * 0.09 + r * 3)) * gap * 0.12);
-                    g.stroke(); x = x2 + gap * (0.25 + R() * 0.2);
+                    for (var xx = x; xx <= x2; xx += 3) g.lineTo(xx, y + Math.sin(xx * 0.35 + r) * A * 0.16 - Math.abs(Math.sin(xx * 0.09 + r * 3)) * A * 0.12);
+                    g.stroke(); x = x2 + A * (0.35 + R() * 0.25);
                 }
                 if (o.mark === r + 1) {
                     g.save(); g.strokeStyle = '#c0141a'; g.lineWidth = Math.max(3, gap * 0.1);
@@ -32251,7 +32251,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             if (o.sign) {   /* the signature: one fast looping scrawl and an underline */
                 var sy = gap * rows; g.save(); g.strokeStyle = o.signInk || '#b8200a'; g.lineWidth = Math.max(3, gap * 0.14);
                 g.beginPath(); g.moveTo(w * 0.5, sy);
-                for (var t = 0; t <= 1; t += 0.01) g.lineTo(w * (0.5 + t * 0.4) + Math.sin(t * 40) * gap * 0.22, sy - Math.cos(t * 40) * gap * 0.4 - Math.sin(t * 7) * gap * 0.15);
+                for (var t = 0; t <= 1; t += 0.005) g.lineTo(w * (0.5 + t * 0.4) + Math.sin(t * 22) * gap * 0.12, sy - Math.cos(t * 22) * gap * 0.32 * (1 - t * 0.5) - Math.sin(t * 5) * gap * 0.2);
                 g.stroke(); g.beginPath(); g.moveTo(w * 0.48, sy + gap * 0.45); g.lineTo(w * 0.93, sy + gap * 0.38); g.stroke(); g.restore();
             }
         });
@@ -32310,7 +32310,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             g.strokeStyle = '#fff6c0'; g.lineWidth = 9; g.beginPath(); g.moveTo(w * 0.84, 34); g.lineTo(w * 0.64, h * 0.14); g.lineTo(w * 0.72, h * 0.17); g.lineTo(w * 0.55, h * 0.3); g.stroke();
             g.fillStyle = '#ff7a2a'; for (var f = 0; f < 6; f++) { var fx = w * (0.38 + f * 0.05); g.beginPath(); g.moveTo(fx - 10, h * 0.31); g.quadraticCurveTo(fx, h * (0.22 + (f % 2) * 0.03), fx + 10, h * 0.31); g.fill(); }
             g.fillStyle = '#f0e0c8'; [[0.22, 0.46, 0.6], [0.76, 0.56, -0.7]].forEach(function (b) { g.save(); g.translate(w * b[0], h * b[1]); g.rotate(b[2]); g.fillRect(-7, -26, 14, 40); g.beginPath(); g.arc(0, -34, 10, 0, Math.PI * 2); g.fill(); g.fillRect(-22, -20, 44, 7); g.restore(); });
-            g.fillStyle = '#ffe6a0'; for (var s = 0; s < 14; s++) { var R2 = _sigRand(s + 3); g.fillRect(40 + R2() * (w - 80), 40 + R2() * h * 0.35, 3, 3); }
+            g.fillStyle = '#ffe6a0'; var R2 = _sigRand(97); for (var s = 0; s < 14; s++) g.fillRect(40 + R2() * (w - 80), 40 + R2() * h * 0.35, 3, 3);
         });
     }
     function _finBasic(color, o) {
@@ -32990,7 +32990,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var coffin = new THREE.Group();
         var base = new THREE.Mesh(new THREE.BoxGeometry(ts * 0.9, ts * 0.6, ts * 2.0), wood); base.position.y = ts * 0.3; coffin.add(base);
         var name = String(o.name || 'HERE LIES').toUpperCase().slice(0, 16);
-        var plate = new THREE.Mesh(new THREE.PlaneGeometry(ts * 0.6, ts * 0.22), _finBasic(0xffffff, { map: _finScribbleTex({ ink: '#5a4018', bg: '#d8b060', w: 512, h: 190, rows: 2, lw: 7 })   /* SHOW IT (12-02): an engraving, no name */, side: THREE.DoubleSide, depthWrite: false })); plate.position.set(0, ts * 0.42, ts * 1.01); coffin.add(plate);
+        var plate = new THREE.Mesh(new THREE.PlaneGeometry(ts * 0.6, ts * 0.22), _finBasic(0xffffff, { map: _finScribbleTex({ ink: '#5a4018', bg: '#d8b060', w: 512, h: 190, rows: 2, lw: 4 })   /* SHOW IT (12-02): an engraving, no name */, side: THREE.DoubleSide, depthWrite: false })); plate.position.set(0, ts * 0.42, ts * 1.01); coffin.add(plate);
         var lidPivot = new THREE.Group(); lidPivot.position.set(-ts * 0.45, ts * 0.6, 0);
         var lid = new THREE.Mesh(new THREE.BoxGeometry(ts * 0.9, ts * 0.08, ts * 2.0), wood); lid.position.x = ts * 0.45; lidPivot.add(lid);
         lidPivot.rotation.z = -1.9; coffin.add(lidPivot);

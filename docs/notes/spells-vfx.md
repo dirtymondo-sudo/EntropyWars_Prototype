@@ -6015,3 +6015,16 @@ rather we show it, not say it ... the only one i have actually liked is 'No Witn
 - Nine Lives: the "9 LIVES" counter is now nine soul flames round the tile, one snuffing out per fall.
 - A NEW finisher: no captions, no floating words; show it. Florida Man's news chrome on his SPELLS is a different system (stays).
 - Probe: `RACE=catgirl TIMES=3500,6000 [FLAGS=EW_FIN_TEXT] TAG=x node playtest_finishers.js` -> shots/finishers/.
+- BATCH 1 (12-02, worldCleave … wearingYou, 46 set pieces): every floating word in it is gone. The kit, all canvas-drawn and
+  letter-free (three-vfx-effects.js under `_finTextTex`): `_finPicTex(key,w,h,draw)` (cached), `_finScribbleTex` (illegible pen rows:
+  the Naughty List with one row ringed red, the gift tag, the Boot Hill coffin plate, the Contract's fine print + its burning
+  signature scrawl), `_finHeartTex` (Kiss of Death), `_finLipsTex` (Femme Fatale), `_finEyeTex` (Pyramid Scheme's faces),
+  `_finLockTex` (Ordnance's lock-on brackets), `_finTowerCardTex` (The Tower's face: a painted tower struck by lightning).
+  Beats that replace words: Shrink Ray = the anvil's shadow spreads on the tile + a green pop (no SIZE / ACME); Thousand Cuts = each
+  cut leaves a scar line, a thickening cage that flares at the click (no tally); Danger Close = a red smoke flare on the painted
+  tile; Abracadabra = gold burst + spotlight + sparkle confetti (no TA-DA); Fee Fi Fo Fum = four ground booms widening; Factory
+  Reset = a dying cyan power light, glowing call-out nodes, a loading RING filling on the grid; Bone Rattle = music notes off the
+  chorus; Blurry Footage / Unmasking / Sleep Paralysis = a red record / on-air / alarm-clock light; Ack Ack Ack = the howls seen
+  (eye flares, red rings out of the hood). Changeling / Be Not Afraid / Compactor / Possessed Photo / Pile-On / the pyramids' card:
+  the words simply went (the set piece already shows it). mondo 12-02: NO new code-built 3D models in finishers unless textured
+  from the packs and sure to look good; use R2 props, particles, light and camera.
