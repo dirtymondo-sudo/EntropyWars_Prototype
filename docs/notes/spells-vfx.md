@@ -6022,6 +6022,19 @@ rather we show it, not say it ... the only one i have actually liked is 'No Witn
   Nobody, Orbital Drop, The Fall, Baphomet's Rite, Half Measures, The Wave, The Watchers' Verdict are cut.
 - A NEW finisher: no captions, no floating words; show it. Florida Man's news chrome on his SPELLS is a different system (stays).
 - Probe: `RACE=catgirl TIMES=3500,6000 [FLAGS=EW_FIN_TEXT] TAG=x node playtest_finishers.js` -> shots/finishers/.
+- BATCH 3 (theDrain → avalanche): the 3D words are gone from 15 set pieces. What shows it now: The Drain = the last drop falls
+  alone and splashes (side-colour ring); Event Horizon = one side-colour spark left where the hole was, shrinking out; Heat
+  Death = frost glitter creeping out from the feet, a side-colour ring when it is full; Up Up And Away = a side-colour burst
+  at the let-go, air streaks rushing up past the faller, a vapour ring at terminal speed; Air Support = a side-colour MARKER
+  SMOKE on the target (danger close); Decommissioned = a red reject stamp in ink on the lid + a barcode label flat on the
+  crate, the flue coughs side colour; No Mercy = the CC cards are a strobe (three side-colour flashes light the silhouettes,
+  the fourth beat is stillness); Wake Up Sheeple = wordless evidence (photo, clipping, circled index card, map with an X),
+  the verdict is the victim's photo circled in red slammed onto the shut board; Motion Carries = ticked ballots, a side-
+  colour flare when the last lands (no tally, no EXPELLED); Extinction = the reticle is the aim, the plate is a real fossil;
+  Hoard = the gold gleams once + a side-colour ring; Garden Variety = clippings spray; Avalanche = the flag; Nessie = the
+  photo with no words on it. Kept as real objects: the Grave Robbery headstone, the By Order Of decree and the Prophecy
+  scroll. The paper props are three-vfx-effects.js `_finMarkTex(kind)`. mondo 12-02: NO code-made 3D shapes as a
+  replacement ("not trying to replace text slop with 3d slop"): particles, rings, light, camera, or R2 pack props.
 - BATCH 4 (spaceDisco → farewellTour, 22 set pieces): every floating word replaced, NO new code-made 3D shapes (mondo 12-02: "not
   trying to replace text slop with 3d slop"); the beats are side-colour light, particles and rings only. Kept: Recruited's headstone
   engraving and Book 'Em's evidence-tent number (words on a real object), Farewell Tour's ♪ notes (the song, not words). What shows

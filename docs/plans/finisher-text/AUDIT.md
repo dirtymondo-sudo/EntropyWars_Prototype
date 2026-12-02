@@ -692,6 +692,8 @@ DOM captions (7):
 
 # BATCH 3 (23 set pieces, 20 3D words)
 
+**DONE (batch 3 thread, 12-02):** every floating word in this batch is gone (also Motion Carries' tally / AYE / EXPELLED and Nessie's photo caption, which the list missed); kept as real objects: Grave Robbery's headstone, By Order Of's decree, Prophecy's scroll. What replaced each: docs/notes/spells-vfx.md "BATCH 3".
+
 theDrain · eventHorizon · heatDeath · unmade · shownTheDoor · theHarvest · upUpAndAway · airSupport · decommissioned · noMercy · wakeUpSheeple · byOrderOf · prophecyFulfilled · motionCarries · poseidonsWrath · extinctionEvent · hoard · graveRobbery · gardenVariety · releaseTheKraken · hairDay · nessieSurfaces · avalanche
 
 ## theDrain  (battle.js:26343)
