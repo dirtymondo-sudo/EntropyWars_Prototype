@@ -16435,6 +16435,36 @@ the height plan (`/mnt/project-files/north-hole/height_plan.png`, "looks good").
   `ug-agartha.js` step + door (38,0 N, level 118), a two-square passage into the Spire's chamber (end b, x 31.5; bake-agartha.js checks it).
 - Nobody guards it yet (no resident list for it on the board).
 
+## NEW HAVEN, THE REAL INSIDES (2026-12-01, thread "Improve New Haven's school interiors"; mondo's OK on the floor pictures)
+mondo 12-01: "i want to have a school, but we already have DCU/New Haven ... so i dont think we need a whole new school, maybe just make new
+haven better and have better interiors and rooms". The audit: every University building was already a walk-in (THE OPEN DOORS), but nine
+held only a generic kit. The plan + floor pictures: `/mnt/project-files/new-haven-interiors/1..6_*.png`. PR 2 (this) = four rooms of their own,
+all in `docs/disaster-city/districts/U.js` (ROOMS + FILL + ATMOS, the same machinery as the library and museum):
+- **Lecture hall** (P01-05-B1): a raised dais along the back (piano, two blackboards, the lectern + pointer, a lit projection screen, a demo
+  table), 3 x 3 squares of cinema seat rows each side of a red-carpeted centre aisle, a cross aisle, brass pendants; THE SEMINAR CLASSROOM in the
+  front-left corner (3 x 2 squares behind plaster walls, its open doorway off the cross aisle): the Japanese School pack's desk sets facing a
+  blackboard on the outer wall, the teacher's platform + desk, a book cabinet, cubbies, its own low lit ceiling, clock, PA speaker, notices.
+  The carillon tower's foot stays solid in the front-right 2 x 2 squares.
+- **Observatory** (P02-04-B1): THE PLANETARIUM, 3 x 3 squares at the back behind walls, a dark star dome (a `ds` dome + 46 lit pin stars) over
+  seat rows turned to the `star_projector`; round it telescopes, star charts, the orrery, a globe, a meteorite, a log desk, a GIFT SHOP counter.
+- **Bookshop** (P01-04-B1): the library's gallery (a walk over the back wall of shelves, the stair by the door), a reading nook, the till, a
+  window table of books, oxblood walls, green lamps.
+- **Lab annex** (P02-05-B2) = THE CHEMISTRY CLASSROOM: student benches (microscopes, glassware, pack chairs) in two rows facing the teacher's
+  demo bench (sink, blackboard, a PERIODIC TABLE board), fume hoods, the specimen shelf, lockers, the safety shower.
+HOW: these rows are roof-walk PLATEAUS while U.js runs; THE OPEN DOORS turns them into the hollow two-storey walk-ins later (same box, turn,
+doorway at the painted door). U.js lays the room in that final frame (`REAL`), and marks the row `noKit` (+ `floorIn` / `keyIn`):
+open-doors.js carries those three onto the new texbuilding and sets no kit. A room's `doors` list ([wall, along, width]) = every doorway the
+pass opens on the row (the lecture hall's three front doors, the observatory's side door), so the paint, dado and bands leave each one open
+(`coatHoled` / `bandHoled`). The rest of the plan (bike repair, print shop, gatehouse, gift pavilion, the dorm's common room) = PR 3.
+THE ROOF FLIGHTS INSIDE (12-01, found in this pass, city-wide): THE LEVELS' roof-bridge flight (`dc:roofstair:<RF>`, a stair `ramp`) stands on the
+LOWER roof; when that roof was a walked plateau THE OPEN DOORS hollowed, the flight stood inside the building too (a ramp is ground: the floor
+under it read 7 m up, so the seminar room's desks stood on the roof and a walker there went up through the ceiling). bake-disaster-city.js
+`roofFlightsIn()` (after the kits, again after the `last` stage) turns each such flight into HUNG TREADS: one `wall` a tread (0.35 m rise,
+`lift` to the roof slab, concrete), no ground below. 14 flights in the city (RF24, RF32, RF33, RF46 ...); the two old "lower roof is a
+walk-in" warnings are covered by it. find-softlocks: 0 traps, 0 crevices, slots 29 -> 23.
+Also learnt: in a REAL row every FILL prop is a FLOOR prop (no `top` flag: a top prop stands on `_hqCaveTop` = the roof slab); a wall board
+sits >= 0.45 m off the wall line (the coat + bands are at 0.34-0.36); the walked roof's AC plant is skipped over a REAL row.
+
 ## NEW HAVEN HOSPITAL (2026-12-01, the thread "Build the New Haven hospital and Night Ward"; mondo's OK on the plan, "grow up, same footprint")
 Plan + floor pictures: `/mnt/project-files/hospital-plan/` (PLAN.md). Built on the Superhero Tower's pattern (above, "THE SUPERHERO TOWER, THE FLOORS").
 - **THE OUTSIDE:** New Haven's clinic (`dc:P01-07-B1`, districts/U.js `B.clinic`) keeps its ground floor, door and footprint and grows four

@@ -74,10 +74,14 @@ module.exports.build = function (api) {
     /* a solid box of the building (walls + an unseen roof), nothing drawn */
     const solid = (lx, lz, w, d, h, o) => { const [x, z] = toWorld(lx, lz); const row = Object.assign({ k: 'texbuilding', id: ctx.id + '-u' + (++sub), x, z, w: r3(Math.max(2, w)), d: r3(Math.max(2, d)), rot: ctx.rot, storeys: Math.max(1, Math.round(h / C)), seed: 7000 + sub, skin: false }, o || {}); features.push(row); return row; };
     /* a small thing that blocks (a column, a tank): one ghost wall */
-    const block = (lx, lz, w, d, h) => { const a = toWorld(lx - w / 2, lz), b = toWorld(lx + w / 2, lz); features.push({ k: 'wall', x0: a[0], z0: a[1], x1: b[0], z1: b[1], h: h || 3, t: r3(d), ghost: true, rail: false }); };
+    const block = (lx, lz, w, d, h, lift) => { const a = toWorld(lx - w / 2, lz), b = toWorld(lx + w / 2, lz); features.push(Object.assign({ k: 'wall', x0: a[0], z0: a[1], x1: b[0], z1: b[1], h: h || 3, t: r3(d), ghost: true, rail: false }, lift > 0 ? { lift } : {})); };   // `lift` (12-01): a block on a hollowed row's roof hangs from there up, the hall under it free
     /* a block on a walked roof (the dome's drum, the vault): a higher tier inside the tier, its own faces off */
     let tiers = [];
-    const tier = (lx, lz, w, d, h) => { tiers.push([lx, lz, w, d]); const [x, z] = toWorld(lx, lz), tw = turned(); features.push({ k: 'plateau', id: ctx.id + '-u' + (++sub), x, z, w: r3((tw ? d : w) - 0.3), d: r3((tw ? w : d) - 0.3), h: r3(h), edge: 0.15, bld: { skin: false, seed: 7000 + sub } }); };   // 0.15 m inside its drawn walls: the plateau's own cliff never shows through them
+    let hungTiers = false;   // (12-01) a row THE OPEN DOORS hollows (REAL): a plateau would stand from the hall's floor, so the tier is four HUNG ghost walls, from the roof up
+    const tier = (lx, lz, w, d, h) => { tiers.push([lx, lz, w, d]);
+        if (hungTiers) { const cs = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => toWorld(lx + a * (w / 2 - 0.15), lz + b * (d / 2 - 0.15)));
+            cs.forEach((a, i) => { const b = cs[(i + 1) % 4]; features.push({ k: 'wall', x0: a[0], z0: a[1], x1: b[0], z1: b[1], h: r3(h), lift: 7, t: 0.3, ghost: true, rail: false }); }); return; }
+        const [x, z] = toWorld(lx, lz), tw = turned(); features.push({ k: 'plateau', id: ctx.id + '-u' + (++sub), x, z, w: r3((tw ? d : w) - 0.3), d: r3((tw ? w : d) - 0.3), h: r3(h), edge: 0.15, bld: { skin: false, seed: 7000 + sub } }); };   // 0.15 m inside its drawn walls: the plateau's own cliff never shows through them
     /* the walk-in building's doorway, as data.js hqTexbDoor finds it: its square of the front (1 = the left as you face it) nearest x */
     const doorAt = (w, x) => { const L = w - 0.12, cols = Math.max(1, Math.round(L / T)), cw = L / cols, col = Math.max(0, Math.min(cols - 1, Math.round((x + L / 2) / cw - 0.5))); return { door: col + 1, lx: r3(-L / 2 + (col + 0.5) * cw), cw: r3(cw) }; };
     /* the front wall of a walk-in building: a panel with the doorway cut out (the leaf is the engine's) */
@@ -116,7 +120,7 @@ module.exports.build = function (api) {
           [0, 0.7].forEach(a => P.push(Object.assign({ s: 'box', p: [r3(rx + a), 0, r3(rz)], size: [0.06, 0.85, 0.06], n, step: [0, 0, 1.1] }, look(RK)))); P.push(Object.assign({ s: 'box', p: [r3(rx + 0.35), 0.85, r3(rz)], size: [0.76, 0.06, 0.06], n, step: [0, 0, 1.1] }, look(RK))); }
     };
     B.lecture = (w, d) => {   // roof route: a brick hall, a six-column porch + pediment, a lead vault over the auditorium
-        box(0, 0, 0, w, 7, d, BRICK, { top: false }); box(0, 0, 0, w + 0.4, 1.0, d + 0.4, LIME); allRows(w, d, 1, GLT, 1.6); win('l', 0, 3.35, d - C, T, w / 2, GLT); win('r', 0, 3.35, d - C, T, w / 2, GLT);
+        box(0, 0, 0, w, 7, d, BRICK, { top: false }); box(0, 0, 0, w + 0.4, 1.0, d + 0.4, LIME, { top: !hungTiers }); allRows(w, d, 1, GLT, 1.6);   // (12-01: a REAL row's plinth is its sides only: its top was a false floor 1 m up over the hall and the classroom) win('l', 0, 3.35, d - C, T, w / 2, GLT); win('r', 0, 3.35, d - C, T, w / 2, GLT);
         win('f', -w / 2 + 3.5, 3.35, 5.25, T, d / 2, GLT); win('f', w / 2 - 3.5, 3.35, 5.25, T, d / 2, GLT); win('b', 0, 3.35, w - C, T, d / 2, GLT); cornice(w, d, 6.5, LIME, 0.45, 0.5);
         const pw = 15.75, pd = 3.2; box(0, 0, d / 2 + pd / 2, pw + 0.6, 0.15, pd + 0.3, STONE);
         for (let i = 0; i < 6; i++) { const x = -pw / 2 + 0.7 + i * (pw - 1.4) / 5; cyl(x, 0.15, d / 2 + pd - 0.5, 0.48, 6.1, MARB, 12); block(x, d / 2 + pd - 0.5, 0.9, 0.9, 6); }
@@ -220,7 +224,7 @@ module.exports.build = function (api) {
     };
     /* SCIENCE SIDE ─────────────────────────────────────────────────────────────────────────── */
     B.observatory = (w, d) => {   // roof route: a white podium, a column porch, the terrace round the dome
-        box(0, 0, 0, w, 7, d, LIME, { top: false }); box(0, 0, 0, w + 0.5, 0.9, d + 0.5, STONE);
+        box(0, 0, 0, w, 7, d, LIME, { top: false }); box(0, 0, 0, w + 0.5, 0.9, d + 0.5, STONE, { top: !hungTiers });   // (12-01: a REAL row's plinth, sides only)
         P.push(Object.assign({ s: 'box', p: [r3(-w / 2 + T), 0.9, r3(d / 2 + 0.12)], size: [0.7, 5.7, 0.25], n: Math.floor((w - T) / C) + 1, step: [C, 0, 0] }, look(MARB)), Object.assign({ s: 'box', p: [r3(-w / 2 + T), 0.9, r3(-d / 2 - 0.12)], size: [0.7, 5.7, 0.25], n: Math.floor((w - T) / C) + 1, step: [C, 0, 0] }, look(MARB)));
         P.push(Object.assign({ s: 'box', p: [r3(w / 2 + 0.12), 0.9, r3(-d / 2 + T)], size: [0.25, 5.7, 0.7], n: Math.floor((d - T) / C) + 1, step: [0, 0, C] }, look(MARB)), Object.assign({ s: 'box', p: [r3(-w / 2 - 0.12), 0.9, r3(-d / 2 + T)], size: [0.25, 5.7, 0.7], n: Math.floor((d - T) / C) + 1, step: [0, 0, C] }, look(MARB)));
         allRows(w, d, 2, GLT, 1.4); cornice(w, d, 6.5, MARB, 0.5, 0.5);
@@ -242,11 +246,12 @@ module.exports.build = function (api) {
         [-2, 0, 2].forEach(x => cyl(-w / 2 + 3 + x, 7, -d / 2 + 1.4, 0.38, 6.2, ALU, 10)); box(-w / 2 + 3, 7, -d / 2 + 1.4, 6, 1.2, 1.8, GUN);
     };
     B.annex = (w, d) => {   // roof route: brutalist — the upper floor hangs over a glass ground floor, fins all round, a roof greenhouse + a tank
-        box(0, 0, 0, w - 2.6, 3.5, d - 2.6, GLD, { top: false }); box(0, 3.5, 0, w, 3.5, d, CONC, { top: false, under: true });
+        const ins = hungTiers ? 0 : 2.6;   // (12-01) hollowed (the chemistry classroom inside): the glass floor fills the box, no 1.3 m arcade the walk-in's walls would close
+        box(0, 0, 0, w - ins, 3.5, d - ins, GLD, { top: false }); box(0, 3.5, 0, w, 3.5, d, CONC, { top: false, under: !hungTiers });   // (12-01) no soffit over the arcade when there is none: it was a black ceiling in the classroom
         const nx = Math.floor((w - 0.9) / T) + 1, nz = Math.floor((d - 0.9) / T) + 1;
         P.push(Object.assign({ s: 'box', p: [r3(-w / 2 + 0.9), 3.7, r3(d / 2 + 0.2)], size: [0.25, 3.1, 0.5], n: nx, step: [T, 0, 0] }, look(CONCD)), Object.assign({ s: 'box', p: [r3(-w / 2 + 0.9), 3.7, r3(-d / 2 - 0.2)], size: [0.25, 3.1, 0.5], n: nx, step: [T, 0, 0] }, look(CONCD)));
         P.push(Object.assign({ s: 'box', p: [r3(w / 2 + 0.2), 3.7, r3(-d / 2 + 0.9)], size: [0.5, 3.1, 0.25], n: nz, step: [0, 0, T] }, look(CONCD)), Object.assign({ s: 'box', p: [r3(-w / 2 - 0.2), 3.7, r3(-d / 2 + 0.9)], size: [0.5, 3.1, 0.25], n: nz, step: [0, 0, T] }, look(CONCD)));
-        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => box(a * (w / 2 - 0.5), 0, b * (d / 2 - 0.5), 0.8, 3.5, 0.8, CONCD, { top: false })); door('f', 0, d / 2 - 1.3, DOORS, 2.6);
+        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => box(a * (w / 2 - 0.5), 0, b * (d / 2 - 0.5), 0.8, 3.5, 0.8, CONCD, { top: false })); door('f', 0, d / 2 - ins / 2, DOORS, 2.6);
         box(-2.5, 7, -2, 5, 2.2, 4, GL, { top: false }); gable(-2.5, 9.2, -2, 5, 4, 1.3, 'x', GL, GL, 0.1); tier(-2.5, -2, 5, 4, 9.2); cyl(3.5, 7, 3, 1.5, 2.6, ALU, 14); cone(3.5, 9.6, 3, 1.6, 0.7, ALU, 14); tier(3.5, 3, 2.6, 2.6, 9.6);
     };
     B.psych = (w, d, row) => {   // streamline: rounded ends, glass ribbons, the upper floor hung over the pavement on thin posts. WALK-IN (the middle)
@@ -405,8 +410,8 @@ module.exports.build = function (api) {
             part('box', [q.p[0] + tx * k + nx * 0.2, q.p[1] - 0.62, q.p[2] + tz * k + nz * 0.2], ['calm_tiles', 0xc4c8cc], Object.assign({ size: [0.8, 0.5, 0.42], under: true }, o));
             part('quad', [q.p[0] + tx * k + nx * 0.43, q.p[1] - 0.56, q.p[2] + tz * k + nz * 0.43], ['urban:MetalSubwayGrill1a', 0xffffff], Object.assign({ size: [0.7, 0.38], uv: 'fit', kind: 'wall' }, o)); });
         const unit = (ux, y, uz, blk) => { box(ux, y, uz, 1.9, 0.12, 1.4, TRIMD); box(ux, y + 0.12, uz, 1.5, 0.95, 1.0, ['calm_tiles', 0xc8ccd0]); cyl(ux, y + 1.07, uz, 0.36, 0.08, IRON, 10);
-            part('quad', [ux, y + 0.27, uz + 0.51], ['urban:MetalSubwayGrill1a', 0xffffff], { size: [1.3, 0.65], uv: 'fit', kind: 'wall' }); if (blk) block(ux, uz, 1.6, 1.1, y + 1.1); };
-        const stack = (vx, y, vz, blk) => { cyl(vx, y, vz, 0.22, 1.3, PIPE, 8); cyl(vx, y + 1.3, vz, 0.36, 0.14, PIPE, 8); if (blk) block(vx, vz, 0.6, 0.6, y + 1.4); };
+            part('quad', [ux, y + 0.27, uz + 0.51], ['urban:MetalSubwayGrill1a', 0xffffff], { size: [1.3, 0.65], uv: 'fit', kind: 'wall' }); if (blk) block(ux, uz, 1.6, 1.1, y + 1.1, hungTiers ? y : 0); };
+        const stack = (vx, y, vz, blk) => { cyl(vx, y, vz, 0.22, 1.3, PIPE, 8); cyl(vx, y + 1.3, vz, 0.36, 0.14, PIPE, 8); if (blk) block(vx, vz, 0.6, 0.6, y + 1.4, hungTiers ? y : 0); };
         const plant = (x, y, z, w, d, walked) => {
             if (walked) {   // along the roof's edges, never within 5 m of a bridge / a stair / a ladder landing, never on a tier
                 const routes = []; features.forEach(f => { if (!/^(bridge|ramp|landing|climb|deck)$/.test(f.k)) return; [[f.x, f.z], [f.x0, f.z0], [f.x1, f.z1]].forEach(q => { if (q[0] != null && q[1] != null) routes.push(q); }); });
@@ -418,7 +423,7 @@ module.exports.build = function (api) {
             [-0.28, 0.2].forEach(a => unit(x + a * w, y, z - 0.22 * d, false)); stack(x + 0.34 * w, y, z + 0.26 * d, false);
             box(x - 0.36 * w, y, z + 0.22 * d, 1.1, 0.35, 1.1, IRON); box(x + 0.05 * w, y, z + 0.3 * d, 2.2, 0.5, 0.5, ['urban:MetalCorrugatedPainted1a', 0xffffff]);
         };
-        if (walkedRoof) plant(0, 7, 0, walkedRoof[0], walkedRoof[1], true);
+        if (walkedRoof && !hungTiers) plant(0, 7, 0, walkedRoof[0], walkedRoof[1], true);   // (12-01) not over a hollowed hall: a block hung on its roof is ground to the furniture under it (data.js hqTerrainHeight), the desks stood on the AC units
         else if (FLAT[kind] && shellBox) plant(shellBox.p[0], FLAT[kind], shellBox.p[2], shellBox.size[0], shellBox.size[2], false);
         /* NEW HAVEN: IVY on the SOUTH wall of every old-college building (the face that looks down the room's +z, whatever way the building
            is turned): three ragged leaf patches climbing from each end of the wall; on a wall with a door only the corner ones */
@@ -455,6 +460,25 @@ module.exports.build = function (api) {
         lodge: { floorIn: 'calm_planks', keyIn: 'urban:PlasterWallStucco1a', g: [['pdesk', ''], ['arm1', '']] },
         /* THE BEDROOMS (the residents' brief, mondo 11-14 02:21): a bed a resident, each on its own whole square, its head on the back wall */
         faculty: { floorIn: 'calm_planks', keyIn: 'urban:PlasterWallPainted1a', g: [['sbed1', 'sbed2', 'sbed3'], ['', '', ''], ['ward', 'study', '']] },
+        /* THE REAL INSIDES (2026-12-01, mondo: "i want to have a school, but we already have DCU/New Haven ... maybe just make new haven better and
+           have better interiors and rooms"; his OK on the floor pictures, /mnt/project-files/new-haven-interiors/): four buildings the door pass opened
+           with a generic kit get a room of their own. Their row is still a roof-walk plateau here: THE OPEN DOORS turns it into the hollow two-storey
+           walk-in later, and `noKit` keeps the kit out. `doors` = every doorway the pass opens on that row ([wall, along, width] room-local: 'f'
+           runs along x, 'l' / 'r' along z), so the room's paint leaves each of them open. The school pieces are the Japanese School pack (jsch_*). */
+        lecture: { floorIn: 'calm_planks', keyIn: 'urban:PlasterWallPainted1a', doors: [['f', -2.6, 2.28], ['f', 0, 2.28], ['f', 2.6, 2.28]],
+            g: [['piano', 'dais', 'boardL', 'lectern', 'screen', 'boardR', 'demo', ''], ['seats', 'seats', 'seats', '', '', 'seats', 'seats', 'seats'],
+                ['seats', 'seats', 'seats', '', '', 'seats', 'seats', 'seats'], ['seats', 'seats', 'seats', '', '', 'seats', 'seats', 'seats'], ['', '', '', '', '', '', '', ''],
+                ['teach', '', 'desks', '', '', 'notices', 'tower', 'tower'], ['teach2', 'desksR', 'desks', '', '', '', 'tower', 'tower']],
+            part: [[0, 2, 1, 2], [2, 2, 3, 2], [3, 0, 3, 2]], partL: ['urban:PlasterWallPainted1a', 0xf0e2c0] },   // the seminar classroom: its own doorway off the cross aisle (column 1)
+        observatory: { floorIn: 'urban:TileMarble1a', keyIn: 'urban:PlasterWallPainted1a', doors: [['f', 0, 2.6], ['r', 0, 1.98]],
+            g: [['charts', 'case', 'orrery', 'pseat', 'pseat', 'pseat', 'logdesk', 'files'], ['', '', '', 'pseat', 'proj', 'pseat', '', ''],
+                ['btele', '', 'globe', 'pseat', '', 'pseat', '', 'tele'], ['', '', '', '', '', '', '', ''], ['tele', '', 'meteor', '', '', 'mbench', '', 'charts2'],
+                ['', '', '', '', '', '', '', ''], ['mbench', '', 'gift', '', '', '', '', 'plant']],
+            part: [[3, 4, 3, 7], [6, 4, 6, 7], [3, 4, 4, 4], [5, 4, 6, 4]], partL: ['urban:PlasterWallPainted1a', 0x34467a], dome: [3, 0, 3, 3] },   // dome: the planetarium's squares [c, r, nc, nr] from the back-left
+        bookshop: { floorIn: 'calm_planks', keyIn: 'urban:PlasterWallPainted1a', doors: [['f', 3.8, 1.98]],
+            g: [['shelfw', 'shelfw', 'shelfw'], ['nook', 'shelf', 'stair'], ['', 'shelf', ''], ['btill', '', ''], ['bdisplay', '', '']], gallery: true },
+        annex: { floorIn: 'calm_tiles', keyIn: 'urban:PlasterWallPainted1a', doors: [['f', 0, 2.6]],
+            g: [['fhood', 'fhood', 'demo2', 'specs', 'fhood'], ['lbench', 'lbench', '', 'lbench', 'lbench'], ['', '', '', '', ''], ['lbench', 'lbench', '', 'lbench', 'lbench'], ['lockers', '', '', '', 'shower']] },
         dorm: { floorIn: 'calm_carpet', keyIn: 'urban:PlasterWallPainted1a', g: [['dbed', 'ddesk', 'ddesk', 'dbed'], ['', '', '', '']] },
     };
     const inside = (kind, row) => {
@@ -470,7 +494,7 @@ module.exports.build = function (api) {
         const FILL = {
             /* (x, z) = the square's middle; back = the square's back edge is the room's wall */
             shelfw: (x, z) => { [-0.85, 0.85].forEach(a => prop('library_shelf_full', x + a, z - 0.35, 180)); box(x, 0, z - 1.2, 3.4, 3.2, 0.5, WOODD); fill(x, z, 2.6); },
-            shelf: (x, z) => { [-0.85, 0.85].forEach(a => { prop('library_shelf_full', x - 0.5, z + a, 270); prop('library_shelf_full', x + 0.5, z + a, 90); }); fill(x, z, 2.6); },
+            shelf: (x, z) => { [-0.85, 0.85].forEach(a => { prop('library_shelf_full', x - 0.5, z + a, 270); prop('library_shelf_full', x + 0.5, z + a, 90); }); fill(x, z, 5); },   // (12-01) 5 m, never a step off the gallery stair beside it (the bookshop): no walking the bookcase tops
             rtable: (x, z) => { prop('conference_table', x, z, 90); [-0.9, 0.9].forEach(a => { prop('cafeteria_chair', x - 1.25, z + a, 90); prop('cafeteria_chair', x + 1.25, z + a, 270); }); prop('desk_lamp', x + 0.3, z - 0.7, 0, 0.76); fill(x, z, 1.0); },
             arm: (x, z) => { prop('psx_armchair_1', x - 0.8, z - 0.5, 200); prop('psx_armchair_1', x + 0.8, z - 0.5, 160); prop('psx_coffee_table_1', x, z + 0.7, 0); fill(x, z, 1.0); },
             arm1: (x, z) => { prop('psx_armchair_1', x, z, 0); prop('globe_lamp', x - 1.1, z - 1.1, 0); fill(x, z, 1.0); },
@@ -511,6 +535,37 @@ module.exports.build = function (api) {
             trophy: (x, z) => { prop('trophy_case', x, z - 0.3, BF); fill(x, z, 2.1); },
             ticket: (x, z) => { box(x, 0, z, 3.2, 1.05, 0.9, WOODD); prop('cash_register', x - 0.5, z, 0, 1.05); board(x, 1.9, z - 0.2, 2.4, 0.5, 0, 'TICKETS', '#ffffff', '#3a5cc0'); fill(x, z, 1.2); },
             mbench: (x, z) => { prop('metro_bench', x, z, 0); fill(x, z, 0.9); },
+            /* THE REAL INSIDES (12-01): the lecture hall, the observatory, the bookshop, the chemistry classroom */
+            dais: (x, z) => { box(x, 0, z, cw, 0.3, cd, ['calm_planks', 0x6a4428]); fill(x, z, 0.3); },
+            boardL: (x, z) => { FILL.dais(x, z); prop('jsch_board_blank', x, z - cd / 2 + 0.45, 180, 1.35); },
+            boardR: (x, z) => { FILL.dais(x, z); prop('jsch_board', x, z - cd / 2 + 0.45, 180, 1.35); },
+            lectern: (x, z) => { FILL.dais(x, z); prop('lectern', x, z + 0.4, 180, 0.3); prop('jsch_pointer', x + 1.0, z - cd / 2 + 0.55, 180, 0.3); },
+            screen: (x, z) => { FILL.dais(x, z); P.push(Object.assign({ s: 'quad', p: [r3(x), 2.0, r3(z - cd / 2 + 0.4)], size: [3.2, 2.4] }, look(['urban:PlasterWallPainted1a', 0xffffff]), { glow: 0.35, kind: 'wall' })); box(x, 4.4, z - cd / 2 + 0.45, 3.4, 0.14, 0.14, DARK, { under: true }); },
+            piano: (x, z) => { FILL.dais(x, z); prop('decor_piano', x, z - 0.4, 180, 0.3); },
+            demo: (x, z) => { FILL.dais(x, z); prop('steel_table', x, z, 0, 0.3); prop('lab_glassware', x - 0.3, z, 170, 1.12); prop('microscope', x + 0.4, z + 0.1, 180, 1.12); },
+            seats: (x, z) => { [-0.85, 0.85].forEach(a => prop('cinema_seat_row', x, z + a, 0)); fill(x, z, 1.1); },
+            teach: (x, z) => { prop('jsch_platform', x - 0.95, z, 90); prop('jsch_podium', x - 0.6, z, 90, 0.1); prop('jsch_board', -W / 2 + ox + 0.45, z + cd / 2, 90, 1.0); fill(x, z, 1.0); },
+            teach2: (x, z) => { prop('jsch_cabinet', x - 1.4, z + 0.6, 90); prop('jsch_cubby_small', x + 0.6, z + cd / 2 - 0.3, 180); fill(x, z, 1.8); },
+            desks: (x, z) => { [[-0.8, -0.8], [0.8, -0.8], [-0.8, 0.8], [0.8, 0.8]].forEach(([a, b], i) => prop(['jsch_desk_set', 'jsch_desk_set_bare', 'jsch_desk_set_red', 'jsch_desk_set_bare'][i], x + a, z + b, 270)); fill(x, z, 0.9); },
+            desksR: (x, z) => { FILL.desks(x, z); },
+            notices: () => {},
+            tower: () => {},   // the carillon tower's foot stands in these squares (its own ghost block)
+            pseat: (x, z) => { const D0 = R.dome, cx = ox - W / 2 + (D0[0] + D0[2] / 2) * cw, cz = oz - D / 2 + (D0[1] + D0[3] / 2) * cd, f = Math.round(Math.atan2(cx - x, -(cz - z)) * 180 / Math.PI / 45) * 45;   // a row of seats turned to the projector
+                prop('cinema_seat_row', x, z, ((f % 360) + 360) % 360); fill(x, z, 1.1); },
+            proj: (x, z) => { prop('star_projector', x, z, 0); fill(x, z, 1.7); },
+            charts: (x, z) => { prop('star_chart', x, z - cd / 2 + 0.45, 180, 1.3); prop('psx_display_cabinet_mp_1', x, z - 0.6, 180); fill(x, z, 2.1); },
+            charts2: (x, z) => { prop('star_chart', x + cw / 2 - 0.45, z, 270, 1.3); prop('psx_display_cabinet_mp_1', x + 0.6, z, 270); fill(x, z, 2.1); },
+            logdesk: (x, z) => { prop('tanker_desk', x, z - 0.3, 180); prop('office_chair', x, z + 0.6, 0); prop('banker_lamp', x - 0.5, z - 0.4, 180, 0.76); fill(x, z, 1.0); },
+            gift: (x, z) => { box(x, 0, z, 3.2, 1.05, 0.9, ['calm_planks', 0xb89878]); prop('cash_register', x - 0.5, z, 0, 1.05); prop('globe_lamp', x + 0.9, z, 0, 1.05); board(x, 1.9, z - 0.2, 2.4, 0.5, 0, 'GIFT SHOP', '#ffffff', '#24584a'); fill(x, z, 1.2); },
+            plant: (x, z) => { prop('potted_plant', x, z, 0); },
+            nook: (x, z) => { prop('psx_armchair_1', x - 0.6, z - 0.4, 200); prop('psx_coffee_table_1', x + 0.5, z + 0.5, 0); prop('banker_lamp', x + 0.5, z + 0.5, 0, 0.45); fill(x, z, 1.0); },
+            btill: (x, z) => { box(x, 0, z, 3.2, 1.0, 0.9, ['calm_planks', 0x5a3820]); prop('cash_register', x + 0.6, z, 0, 1.0); prop('psx_book_mp_3', x - 0.6, z, 20, 1.0); prop('psx_book_mp_7', x - 0.5, z + 0.1, 70, 1.05); fill(x, z, 1.2); },
+            bdisplay: (x, z) => { box(x, 0, z, 2.8, 0.7, 2.0, ['calm_planks', 0x7a5030]); [[-0.9, -0.4], [-0.3, 0.3], [0.4, -0.3], [1.0, 0.4]].forEach(([a, b], i) => prop('psx_book_mp_' + (2 + i * 2), x + a, z + b, i * 37, 0.7)); fill(x, z, 0.9); },
+            demo2: (x, z) => { box(x, 0, z - 0.3, 3.4, 0.95, 1.2, ['calm_tiles', 0xd8dce2]); box(x, 0.95, z - 0.3, 3.5, 0.06, 1.3, ['calm_gunmetal', 0x30343a], { under: true }); prop('sink_row', x + 1.0, z - 0.4, 180, 0);
+                prop('lab_glassware', x - 0.8, z - 0.3, 190, 1.01); prop('jsch_board_blank', x, z - cd / 2 + 0.45, 180, 1.3); board(x + 1.2, 2.55, z - cd / 2 + 0.55, 1.4, 0.8, 0, 'PERIODIC TABLE', '#1a1a1a', '#f4ecd8'); fill(x, z, 1.1); },
+            lbench: (x, z) => { box(x, 0, z, 3.4, 0.9, 1.3, ['calm_tiles', 0xe8ecf0]); box(x, 0.9, z, 3.5, 0.06, 1.4, ['calm_gunmetal', 0x2a2e34], { under: true });
+                prop('microscope', x - 0.8, z - 0.2, 0, 0.96); prop('lab_glassware', x + 0.8, z - 0.25, 20, 0.96); [-0.9, 0.9].forEach(a => prop('jsch_chair', x + a, z + 1.0, 0)); fill(x, z, 1.0); },
+            shower: (x, z) => { prop('shower_stall', x + 0.6, z + 0.3, 270); prop('fire_extinguisher', x - 1.2, z + 1.4, 180, 0); fill(x, z, 2.2); },
             /* THE SECOND PASS (mondo 11-13 22:33: "make a list of models needed/wanted but not in the bucket or game, and make meshy versions of
                them ... Focus on aesthetic, vibe, atmosphere for the interiors"): the University's own Meshy pieces, each on whole squares */
             fhood: (x, z) => { prop('fume_hood', x, z - 0.95, 180); prop('lab_glassware', x - 0.5, z - 0.95, 190, 0.92); fill(x, z, 2.4); },
@@ -537,7 +592,7 @@ module.exports.build = function (api) {
         const edge = (e, L, glass) => { const x0 = ox - W / 2 + e[0] * cw, x1 = ox - W / 2 + e[2] * cw, z0 = oz + D / 2 - e[1] * cd, z1 = oz + D / 2 - e[3] * cd, hh = Math.min(H, 3.2);
             if (Math.abs(x0 - x1) < 0.01) box(x0, 0, (z0 + z1) / 2, 0.12, hh, Math.abs(z1 - z0), L, glass ? { kind: 'glass', win: 'keep' } : {}); else box((x0 + x1) / 2, 0, z0, Math.abs(x1 - x0), hh, 0.12, L, glass ? { kind: 'glass', win: 'keep' } : {});
             seg(x0, z0, x1, z1, hh); };
-        (R.glass || []).forEach(e => edge(e, ['urban:GlassWindowSquare1a', 0xcfe4ee], true)); (R.part || []).forEach(e => edge(e, ['urban:PlasterWallPainted1a', 0xffffff], false));
+        (R.glass || []).forEach(e => edge(e, ['urban:GlassWindowSquare1a', 0xcfe4ee], true)); (R.part || []).forEach(e => edge(e, R.partL || ['urban:PlasterWallPainted1a', 0xffffff], false));   // `partL` (12-01): the partition in the room's own paint
         if (R.gate) { const x = ox - W / 2 + (R.gate[0] + 0.5) * cw, z = oz + D / 2 - (R.gate[1] + 0.5) * cd; [-1, 1].forEach(a => box(x + a * 1.55, 0, z, 0.3, 2.4, 1.0, DARK)); box(x, 2.4, z, 3.4, 0.3, 1.0, DARK, { under: true }); board(x, 2.45, z + 0.51, 2.6, 0.22, 0, 'SCAN', '#f0d040', '#202428'); }
         if (R.planets) [[0.18, 0.5, 0xe8a040], [0.3, 0.32, 0x6aa8e0], [0.42, 0.42, 0xd86040], [0.56, 0.75, 0xd8b890], [0.7, 0.6, 0xe0d0a0], [0.82, 0.36, 0x8ac8d8]].forEach(([a, r, col], i) => { const x = ox - W / 2 + a * W, z = oz + (i % 2 ? 0.5 : -0.5), y = 4.2 + (i % 3) * 0.3;
             cyl(x, y - r, z, 0.03, r, [null, col], 10, r, { glow: 0.5 }); P.push({ s: 'dome', p: [r3(x), r3(y), r3(z)], r, h: r, seg: 10, rings: 4, tint: col, glow: 0.5 }); cyl(x, y + r, z, 0.015, Math.max(0.3, H - y - r), DARK, 4, null, { cap: false }); });
@@ -552,15 +607,25 @@ module.exports.build = function (api) {
            glow, the city room's ten real lights stay with the streets), and dressing OFF the square centres (books, glassware, plants,
            clocks, runners on the walkways: nothing that blocks stands on a walkway square, nothing sits half across two). ── */
         let HC = H;   // the drawn ceiling's height (a home's room is one storey: its own lower ceiling, the hall's height above it unseen)
-        const nCol = Math.max(1, Math.round((W - 0.12) / T)), dX = -(W - 0.12) / 2 + ((row.door || Math.ceil(nCol / 2)) - 0.5) * (W - 0.12) / nCol;   // the doorway's middle, room-local
+        const nCol = Math.max(1, Math.round((W - 0.12) / T)), dX = isFinite(+row.doorLx) ? +row.doorLx : -(W - 0.12) / 2 + ((row.door || Math.ceil(nCol / 2)) - 0.5) * (W - 0.12) / nCol;   // the doorway's middle, room-local
         const sx = ci => -W / 2 + (ci + 0.5) * cw, sz = ri => -D / 2 + (ri + 0.5) * cd, X = rx => r3(ox + rx), Z = rz => r3(oz + rz);
         const M = (key, tint, gain) => [key, tint, null, gain];
         const lk = L => Object.assign(look([L[0], L[1]]), L[3] ? { gain: L[3] } : {});
+        /* THE DOORWAYS (12-01): a room with `doors` (more than one doorway, or one on a side wall) paints its walls round every one of them */
+        const holes = wall => (R.doors || [['f', dX, 1.9]]).filter(q => q[0] === wall).map(q => [q[1], q[2]]).sort((a, b) => a[0] - b[0]);
+        const coatHoled = (o, wall, h, e) => { const len = wall === 'f' || wall === 'b' ? W - 2 * e : D - 2 * e, at = u => wall === 'f' ? [u, D / 2 - e, 180] : wall === 'b' ? [u, -D / 2 + e, 0] : wall === 'l' ? [-W / 2 + e, u, 270] : [W / 2 - e, u, 90];
+            let u0 = -len / 2; const piece = (a, b, y, hh) => { if (b - a < 0.05 || hh < 0.05) return; const [px, pz, ry] = at((a + b) / 2); P.push(Object.assign({ s: 'quad', p: [X(px), r3(y), Z(pz)], ry, size: [r3(b - a), r3(hh)] }, o)); };
+            holes(wall).forEach(([u, w]) => { piece(u0, u - w / 2 - 0.05, 0, h); piece(u - w / 2 - 0.05, u + w / 2 + 0.05, 2.45, h - 2.45); u0 = u + w / 2 + 0.05; }); piece(u0, len / 2, 0, h); };
         const coat = (L, h, e) => { const o = lk(L); h = r3(h);
+            if (R.doors) { ['f', 'b', 'l', 'r'].forEach(wall => coatHoled(o, wall, h, e)); return; }
             P.push(Object.assign({ s: 'quad', p: [X(0), 0, Z(-D / 2 + e)], size: [r3(W - 2 * e), h] }, o), Object.assign({ s: 'quad', p: [X(0), 0, Z(D / 2 - e)], ry: 180, size: [r3(W - 2 * e), h], hole: [r3(-dX), 1.8, Math.min(2.25, h)] }, o),
                 Object.assign({ s: 'quad', p: [X(-W / 2 + e), 0, Z(0)], ry: 270, size: [r3(D - 2 * e), h] }, o), Object.assign({ s: 'quad', p: [X(W / 2 - e), 0, Z(0)], ry: 90, size: [r3(D - 2 * e), h] }, o)); };
         /* a band round the walls (skirting, chair rail, crown): four thin boxes y up, t proud of the coat; the front one broken at the doorway */
-        const band = (L, y, h, t, e) => { const o = lk(L), f = e + t / 2, run = (x0, x1, z) => { if (x1 - x0 > 0.05) P.push(Object.assign({ s: 'box', p: [X((x0 + x1) / 2), r3(y), Z(z)], size: [r3(x1 - x0), r3(h), r3(t)] }, o)); };
+        const bandHoled = (L, y, h, t, e) => { const o = lk(L), f = e + t / 2;
+            ['f', 'b', 'l', 'r'].forEach(wall => { const along = wall === 'f' || wall === 'b', len = (along ? W : D) - 2 * e;
+                const run = (a0, a1) => { if (a1 - a0 < 0.05) return; const m = (a0 + a1) / 2; P.push(Object.assign({ s: 'box', p: along ? [X(m), r3(y), Z(wall === 'f' ? D / 2 - f : -D / 2 + f)] : [X(wall === 'r' ? W / 2 - f : -W / 2 + f), r3(y), Z(m)], size: along ? [r3(a1 - a0), r3(h), r3(t)] : [r3(t), r3(h), r3(a1 - a0)] }, o)); };
+                let u0 = -len / 2; if (y < 2.45) holes(wall).forEach(([u, w]) => { run(u0, u - w / 2 - 0.05); u0 = u + w / 2 + 0.05; }); run(u0, len / 2); }); };
+        const band = (L, y, h, t, e) => { if (R.doors) return bandHoled(L, y, h, t, e); const o = lk(L), f = e + t / 2, run = (x0, x1, z) => { if (x1 - x0 > 0.05) P.push(Object.assign({ s: 'box', p: [X((x0 + x1) / 2), r3(y), Z(z)], size: [r3(x1 - x0), r3(h), r3(t)] }, o)); };
             run(-W / 2 + e, W / 2 - e, -D / 2 + f); if (y < 2.25) { run(-W / 2 + e, dX - 0.95, D / 2 - f); run(dX + 0.95, W / 2 - e, D / 2 - f); } else run(-W / 2 + e, W / 2 - e, D / 2 - f);
             [-1, 1].forEach(sg => P.push(Object.assign({ s: 'box', p: [X(sg * (W / 2 - f)), r3(y), Z(0)], size: [r3(t), r3(h), r3(D - 2 * e)] }, o))); };
         const liner = (wall, dado, dadoH, ceil, trimL) => { coat(wall, HC, 0.34); if (dado) coat(dado, dadoH, 0.355); const tl = trimL || ['calm_gunmetal', 0x8a8a90];
@@ -662,6 +727,55 @@ module.exports.build = function (api) {
                 dress('potted_plant', sx(0) - 1.2, sz(1) + 1.15, 0); dress('cardboard_box', sx(3) + 1.15, sz(1) + 1.1, 25); dress('desk_lamp', sx(1) - 0.35, sz(0) - 1.05, 180, 0.76); dress('desk_lamp', sx(2) - 0.35, sz(0) - 1.05, 180, 0.76);
                 onWall('notice_board', 'l', sz(1)); onWall('wall_clock', 'r', sz(1)); onWall('exit_sign', 'f', dX);
             },
+            /* THE REAL INSIDES (12-01) */
+            lecture: () => {   // the old auditorium: cream over walnut panelling, a coffered ceiling, brass pendants over the aisle; the classroom bright and plain
+                liner(M('urban:PlasterWallPainted1a', 0xf0e2c0, 1.9), M('calm_planks', 0x7a5232, 1.5), 1.4, ['urban:FibreCeilingTile1a', 0xf6ead0, null, 1.6, 0.4], ['calm_planks', 0x4a3018]);
+                [1, 3, 5].forEach(ri => [3, 4].forEach(ci => pendant(sx(ci), sz(ri), 4.4, { key: 'calm_gunmetal', tint: 0x8a6a30, glow: 0.3 }, 0xffe2a8, 0.4)));
+                [1, 6].forEach(ci => [1, 3].forEach(ri => pendant(sx(ci), sz(ri), 4.6, { key: 'calm_tiles', tint: 0xf0e6d0, glow: 0.4 }, 0xfff0d0, 0.45)));
+                rug(-1.75 + 1.75, sz(2.5), 6.6, 4 * cd - 0.4, M('calm_carpet', 0x7a2a2a, 1.3));                                                                  // the red aisle runner
+                [-1, 1].forEach(sg => [sz(1), sz(3)].forEach(z => window_(sg < 0 ? 'l' : 'r', z, 3.2, 1.6, 2.8)));                                                 // tall windows high in the side walls
+                /* the classroom: its own low lit ceiling, strip lights, notices + the clock on its walls */
+                const cx0 = -W / 2 + 0.36, cx1 = -W / 2 + 3 * cw, cz0 = D / 2 - 2 * cd, cz1 = D / 2 - 0.36;
+                P.push(Object.assign({ s: 'box', p: [X((cx0 + cx1) / 2), 3.19, Z((cz0 + cz1) / 2)], size: [r3(cx1 - cx0), 0.04, r3(cz1 - cz0)], under: true, roof: true }, lk(['urban:FibreCeilingTile1a', 0xffffff, null, 1.7]), { glow: 0.5 }));
+                [sx(1), sx(2)].forEach(x => strip(x, sz(5.5), 2.4, true, 0xf8fbff));
+                dress('jsch_clock', sx(1), cz0 + 0.08, 180, 2.4); dress('jsch_intercom', sx(2) + 0.9, cz0 + 0.1, 180, 2.5);
+                ['jsch_notice_1', 'jsch_notice_2', 'jsch_notice_3'].forEach((k, i) => dress(k, sx(2) + 0.3 + i * 0.5, cz1 - 0.02, 0, 1.45));
+                dress('jsch_bag', sx(2) - 0.4, sz(6) + 1.3, 200); dress('potted_plant', sx(1) + 1.3, sz(5) - 1.3, 0);
+                ['notice_board', 'notice_board'].forEach((k, i) => dress(k, sx(5) + 1.5, sz(5) - 0.8 + i * 1.6, 270));   // on the tower's foot, facing the foyer
+                onWall('exit_sign', 'f', -5.6); onWall('wall_clock', 'b', sx(7)); onWall('fire_extinguisher', 'f', 5.4);
+            },
+            observatory: () => {   // night blue over marble, brass lamps; the planetarium dark under its own star dome
+                liner(M('urban:PlasterWallPainted1a', 0x2c3c5c, 1.6), M('urban:TileMarble1a', 0xf0ece4, 1.3), 1.2, ['urban:FibreCeilingTile1a', 0x9aa8c8, null, 1.4, 0.3], ['calm_marble', 0xd8c8a0]);
+                for (let ci = 0; ci < nc; ci++) if (ci < 3 || ci > 5) [1, 4].forEach(ri => pendant(sx(ci), sz(ri), 3.9, { key: 'calm_gunmetal', tint: 0x8a6a30, glow: 0.3 }, 0xffe6b0, 0.32));
+                [3, 4, 5].forEach(ci => [4, 6].forEach(ri => panelL(sx(ci), sz(ri), 2.2, 1.4, 0xeaf2ff)));
+                /* THE PLANETARIUM: a dark dome over its nine squares from the top of its walls, pin-point stars in it, a deep blue floor */
+                const D0 = R.dome, pcx = -W / 2 + (D0[0] + D0[2] / 2) * cw, pcz = -D / 2 + (D0[1] + D0[3] / 2) * cd, pr = Math.min(D0[2] * cw, D0[3] * cd) / 2 - 0.1, py = 3.2, ph = Math.max(2.4, Math.min(pr, HC - py - 0.2));
+                P.push({ s: 'dome', p: [X(pcx), py, Z(pcz)], r: r3(pr), h: r3(ph), seg: 24, rings: 8, key: 'calm_gunmetal', tint: 0x101830, ds: true, glow: 0.15 });
+                P.push({ s: 'box', p: [X(pcx), r3(py - 0.05), Z(pcz)], size: [r3(D0[2] * cw - 0.3), 0.06, r3(D0[3] * cd - 0.3)], tint: 0x101830, under: true, roof: true, top: false });
+                for (let i = 0; i < 46; i++) { const a = i * 2.39996, e = 0.15 + 0.8 * ((i * 37) % 46) / 46, rr = pr * Math.cos(e * Math.PI / 2) * 0.97, y = py + ph * Math.sin(e * Math.PI / 2) * 0.97;
+                    P.push(Object.assign({ s: 'dome', p: [X(pcx + rr * Math.cos(a)), r3(y), Z(pcz + rr * Math.sin(a))], r: i % 7 ? 0.035 : 0.06, h: i % 7 ? 0.035 : 0.06, seg: 6, rings: 2 }, GLOW(i % 5 ? 0xf4f8ff : 0xffe0a0))); }
+                rug(pcx, pcz, D0[2] * cw - 0.8, D0[3] * cd - 0.8, M('calm_carpet', 0x1c2440, 1.0));
+                [[sx(0), sz(0)], [sx(7), sz(4)]].forEach(([x, z]) => P.push({ s: 'cyl', p: [X(x), r3(HC - 0.55), Z(z)], r: 0.09, r2: 0.13, h: 0.24, seg: 8, tint: 0x202428, cap: false }));
+                dress('globe_lamp', sx(1) + 1.2, sz(4) - 1.2, 0); dress('potted_plant', sx(7) - 1.2, sz(0) + 1.3, 0); dress('wall_clock', sx(6), -D / 2 + 0.42, 180);
+                onWall('exit_sign', 'f', -4.0); onWall('notice_board', 'l', sz(3));
+            },
+            bookshop: () => {   // a warm old bookshop: oxblood over walnut, green banker lamps, a long runner from the door
+                liner(M('urban:PlasterWallPainted1a', 0x7a3a34, 1.6), M('calm_planks', 0x6a4428, 1.5), 1.2, ['urban:FibreCeilingTile1a', 0xf2e2c0, null, 1.5, 0.35], ['calm_planks', 0x4a2e18]);
+                [1, 3].forEach(ri => pendant(sx(1), sz(ri), 2.6, { key: 'calm_tiles', tint: 0x2a6a4a, glow: 0.3 }, 0xffe2a8, 0.32));
+                pendant(sx(0), sz(1), 2.5, { key: 'calm_tiles', tint: 0x2a6a4a, glow: 0.3 }, 0xffe2a8, 0.28); dress('library_chandelier', 0, sz(0), 0, r3(Math.min(6.0, HC - 1.4)));
+                rug(sx(2), sz(3), 2.0, 2 * cd - 0.4, M('calm_carpet', 0x2a4a3a, 1.3));
+                books(sx(1) + 0.9, sz(2) + 1.2, 0, 5, 30); dress('library_ladder', sx(0) + 0.6, sz(0) + 0.05, 0);
+                onWall('wall_clock', 'r', sz(2)); onWall('notice_board', 'l', sz(3));
+            },
+            annex: () => {   // the chemistry classroom: white over pale green tile, bright panels, a safety-yellow line at the hoods
+                liner(M('urban:PlasterWallPainted1a', 0xf4f6f2, 1.9), M('urban:TileGeneric1a', 0xa8d4b8, 1.3), 1.2, ['urban:FibreCeilingTile1a', 0xffffff, null, 1.7, 0.55], ['calm_gunmetal', 0xb0b8c4]);
+                for (let ci = 0; ci < nc; ci++) [1, 3].forEach(ri => strip(sx(ci), sz(ri), 2.4, false));
+                P.push({ s: 'quad', flat: true, p: [X(0), 0.03, Z(sz(0) + cd / 2 + 0.1)], size: [r3(W - 1.0), 0.12], tint: 0xe0b820, glow: 0.3 });
+                dress('jsch_clock', sx(3), -D / 2 + 0.4, 180, 2.7); dress('jsch_intercom', sx(1), -D / 2 + 0.4, 180, 2.8);
+                ['jsch_notice_2', 'jsch_notice_4'].forEach((k, i) => dress(k, -W / 2 + 0.4, sz(2) - 0.4 + i * 0.8, 90, 1.5));
+                dress('anatomy_skeleton', sx(3) + 1.2, sz(2) - 1.1, 200); dress('potted_plant', sx(4) + 1.2, sz(2) + 1.2, 0);
+                onWall('exit_sign', 'f', 3.5); onWall('notice_board', 'r', sz(2)); onWall('wall_clock', 'l', sz(3));
+            },
             lodge: () => {   // the porter's lodge: oak to the waist, a bare bulb, the radio on
                 liner(M('urban:PlasterWallStucco1a', 0xf0dcb0, 2.0), M('calm_planks', 0x8a6040, 1.4), 1.2, ['urban:FibreCeilingTile1a', 0xfff0d8, null, 1.5, 0.35], ['calm_planks', 0x5a3a20]);
                 pendant(0, 0, 2.4, { key: 'calm_gunmetal', tint: 0x2a4a3a }, 0xffd890, 0.3);
@@ -672,6 +786,7 @@ module.exports.build = function (api) {
     };
     const ROT = { S: 0, W: 90, N: 180, E: 270 };
     const SHALLOW = { 'P03-05-B1': 3.5 };
+    const REAL = { lecture: 1, observatory: 1, bookshop: 1, annex: 1 };   // THE REAL INSIDES (12-01): rooms of their own in the rows the door pass opens
     const count = { arch: 0, parts: 0 };
     bInfo.filter(b => b.d === 'U').forEach(b => {
         const kind = KIND[b.id], row = features.find(f => f.id === 'dc:' + b.id); if (!kind || !row) { console.warn('university: no builder / row for', b.id, b.name); return; }
@@ -687,9 +802,14 @@ module.exports.build = function (api) {
             features.splice(features.indexOf(row), 1); props.push({ key: 'city_pizzeria', x: row.x, z: r3(row.z + (ew ? row.w : row.d) / 2 - 10.25 - 0.4), face: 180 }); return; }
         if (tierRow) { row.bld = Object.assign({}, row.bld, { skin: false }); delete row.bld.style; }
         else { row.skin = false; delete row.style; delete row.key; delete row.hollow; delete row.door; }
+        hungTiers = !!(REAL[kind] && !row.hollow);
         B[kind](tierRow ? w + 0.3 : w, tierRow ? d + 0.3 : d, row);   // a roof-route building is a plateau: its drawn walls stand 0.15 m outside the plateau's own cliff
         polish(kind, tierRow ? [w, d] : null);
         { const ir = kind === 'gate' ? lodgeRow : row; if (ir && ir.hollow && ROOMS[kind === 'gate' ? 'lodge' : kind]) inside(kind === 'gate' ? 'lodge' : kind, ir); }
+        /* THE REAL INSIDES (12-01): THE OPEN DOORS (docs/interiors/open-doors.js) opens these rows after every district (a plateau becomes the hollow
+           two-storey walk-in of the same box and turn, its doorway at the painted door). The room is laid now in that frame; `noKit` keeps the kit out. */
+        if (REAL[kind] && !row.hollow) { const R0 = ROOMS[kind]; Object.assign(row, { noKit: true, floorIn: R0.floorIn, keyIn: R0.keyIn });
+            inside(kind, { x: ctx.x, z: ctx.z, w: tierRow ? w : row.w, d: tierRow ? d : row.d, rot, storeys: 2, doorLx: R0.doors[0][1] }); }
         if (row.dead) features.splice(features.indexOf(row), 1);
         features.push(Object.assign({ k: 'arch', id: 'dcu:' + b.id, x: ctx.x, z: ctx.z }, tierRow ? { y: 0 } : {}, { rot, parts: P })); count.arch++; count.parts += P.length;   // y: 0 over a roof-walk plateau (harmless since main gives an arch row its ground)
     });

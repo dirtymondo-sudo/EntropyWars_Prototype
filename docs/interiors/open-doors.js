@@ -86,6 +86,7 @@ module.exports = function openDoors(ctx) {
         /* a walked-roof plateau becomes the walker's two-storey texbuilding (its 7 m roof slab walked as before), as the district files' walk-ins do */
         if (f.k === 'plateau') { const st = Math.round((+f.h || 7) / 3.5); if (Math.abs(st * 3.5 - (+f.h || 7)) > 0.05 || st < 1) { list.forEach(D => { count.left++; say.push('LEFT ' + D.id + ': plateau ' + f.id + ' h ' + f.h + ' is no whole storey'); }); return; }
             const nr = { k: 'texbuilding', id: f.id, x: f.x, z: f.z, w: f.w, d: f.d, rot: +f.rot || 0, storeys: st, seed: (f.bld && f.bld.seed) || 0, style: (f.bld && f.bld.style) || 'office', skin: false };
+            ['noKit', 'floorIn', 'keyIn'].forEach(k => { if (f[k] != null) nr[k] = f[k]; });   // (12-01) a district that lays its own room in the walk-in-to-be keeps the kit out and its sheets on
             features[features.indexOf(f)] = nr; f = nr; count.plateaus++; }
         /* the doorways: halves within 1.6 m of each other on one side join */
         const waysOf = () => { const ways = [];
@@ -108,7 +109,7 @@ module.exports = function openDoors(ctx) {
             f.doorLx = r3((m.u0 + m.u1) / 2); f.doorW = r3(Math.min(shutM ? 5.4 : 2.6, Math.max(1.0, m.u1 - m.u0 + 0.08))); if (shutM) f.leaf = 'none'; else if (f.doorW > 1.8) f.leafDouble = true;   // a pair of halves = a double door f.doorH = r3(Math.min(3.0, Math.max(2.2, m.h + 0.05)));
             if ((+f.storeys || 2) > 2) f.inH = 6.68;   // one walked room under the floors above (two storeys high, as a 7 m walk-in is)
             m.main = true;
-            if (!f.kit) { f.kit = KITS.kitFor(name); f.kitSeed = f.id; count.kits++; }
+            if (!f.kit && !f.noKit) { f.kit = KITS.kitFor(name); f.kitSeed = f.id; count.kits++; }
             count.opened++;
         }
         /* the front doorway of a walk-in that already was one: a painted door on it stays where it is (find-doors.js never lists it) */
