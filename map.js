@@ -5056,7 +5056,9 @@
             return { html: `<b>${c.kind === 'started' ? 'NEW QUEST' : 'QUEST UPDATED'} · ${title}</b><span>${_hqEsc(String(c.objective || '').toUpperCase())}</span>`, ms: 4200 };
         }
         function _questShow(changes, delay) {
-            (changes || []).forEach(c => _questToastQ.push(_questChangeToast(c)));
+            /* THE QUEST STATES (12-02): a quest heard of (mentioned), botched or unbotched shows nothing yet: their toasts and the
+               journal's MENTIONED / BOTCHED sections wait on mondo's OK of the quest log mock-up */
+            (changes || []).forEach(c => { if (c && (c.kind === 'started' || c.kind === 'updated' || c.kind === 'completed')) _questToastQ.push(_questChangeToast(c)); });
             _questTrackerRender();
             if (_questToastQ.length) setTimeout(_questToastPump, Math.max(0, delay | 0));
         }
@@ -5071,6 +5073,13 @@
             else _questTrackerRender();
             return res;
         };
+        /* THE SCRIPT CALLS (12-02): a story flag that goes up (an NPC's TALK `set`, a cutscene choice's `set`) is a quest event:
+           a quest waiting on that flag moves, and a flag named quest:<id>:<verb>[:<stage>] IS the call (data.js THE QUEST STATES) */
+        function _questFlagEvent(name) {
+            if (!name) return null;
+            try { return window._questEvent({ type: 'flag', flag: String(name) }, { delay: 300 }); } catch (e) { console.warn('[QUEST] flag', e); return null; }
+        }
+        window._questFlagEvent = _questFlagEvent;
         function _questTrackerRender() {
             const page = _hqEl('hqPage'); if (!page) return;
             let el = _hqEl('hqQuest');
@@ -5110,6 +5119,7 @@
                 const p = PS.loadProfile(idx); if (!p) return;
                 if (typeof hqStoryFlagSet === 'function' && hqStoryFlagSet(p, name, !!on)) PS.saveProfile(idx, p);
             } catch (e) { console.warn('[SCENE] flag', e); }
+            if (on) _questFlagEvent(name);
         }
         /* a stage that ends on a ROOM and carries a scene (F, the office): is it due in this room now? */
         function _questRoomSceneDue(room) {
@@ -5469,10 +5479,23 @@
             if (L.room && _hqRoomExists(L.room)) { _hqCurRoom = L.room; }   // the result comes home to the fight's room
             return _hqEncounterStart(L, null, null);
         };
+        function _questScript(fn) {
+            const res = _hqPartyTx(p => fn(p));
+            if (res && Array.isArray(res.changes)) _questShow(res.changes, 0);
+            return res;
+        }
         window.Quests = {
             state: () => { try { const p = _hqProfile(); return { record: p && p.door && p.door.quests, tracker: window.questTracker(p), fight: window.questFightPending(p) }; } catch (e) { return null; } },
             reset: () => { _hqPartyTx(p => { if (p && p.door) delete p.door.quests; return true; }); _questTrackerRender(); return true; },
             event: (ev) => window._questEvent(ev),
+            /* THE SCRIPT CALLS (12-02, data.js THE QUEST STATES): the same calls a TALK line or a cutscene choice makes with a
+               quest:<id>:<verb> flag, from the console. Each saves the profile and shows what changed. */
+            get: (id, raw) => { try { return window.questGetState(_hqProfile(), id, raw ? { raw: true } : null); } catch (e) { return null; } },
+            set: (id, st, stage) => _questScript(p => window.questSetState(p, id, st, stage)),
+            achieve: (id, stage) => _questScript(p => window.questAchieve(p, id, stage)),
+            botch: (id) => _questScript(p => window.questBotch(p, id)),
+            unbotch: (id) => _questScript(p => window.questUnbotch(p, id)),
+            journal: () => { try { return window.questJournal(_hqProfile()); } catch (e) { return null; } },
             talk: (who) => _questTalkScene(who),   // dev: play the talk scene of the current stage
             roomScene: (room) => _questRoomScene(room || _hqCurRoom, null),   // dev: play the room scene of the current stage
             fight: (id) => window._questFightGo(id),
@@ -9707,6 +9730,7 @@
                 const p = PS.loadProfile(idx); if (!p) return;
                 if (typeof hqStoryFlagSet === 'function' && hqStoryFlagSet(p, name, true)) PS.saveProfile(idx, p);
             } catch (e) { console.warn('[HQ] talk flag', e); }
+            try { if (typeof window._questFlagEvent === 'function') window._questFlagEvent(name); } catch (e) { console.warn('[QUEST] talk flag', e); }
         }
         function _hqTalkHtml() {
             const T = _hqTalk, t = T.t;
