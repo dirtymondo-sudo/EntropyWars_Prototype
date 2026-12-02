@@ -3448,17 +3448,17 @@
     bottom: 1.6vh;
     max-width: 46vw;
     transform-origin: 0 100%;
-    transform: rotate(1.8deg) translateX(-24px);
+    transform: translateX(-24px);   /* the name stays level (mondo 12-02: "dont slant the text"), only the bars tilt */
     opacity: 0;
     transition: opacity 0.4s ease 0.25s, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.25s;
     text-align: left;
     white-space: nowrap;
 }
-.ews-overlay.ews-active .ews-fin-name { opacity: 1; transform: rotate(1.8deg) translateX(0); }
+.ews-overlay.ews-active .ews-fin-name { opacity: 1; transform: translateX(0); }
 .ews-overlay.ews-out .ews-fin-name { opacity: 0; transition-delay: 0s; }
 .ews-fin-name .ews-kicker { font-size: clamp(0.55rem, 0.9vw, 0.72rem); letter-spacing: 0.3em; margin: 0 0 2px 2px; opacity: 0.85; }
-.ews-fin-name .ews-title { font-size: clamp(1.5rem, 3.4vw, 2.6rem); line-height: 1; -webkit-text-stroke: 1px #170408; }
-.ews-overlay.ews-fin:not(.ews-fin-old).ews-charge .ews-fin-name .ews-title { animation: none; }
+.ews-fin-name .ews-title { font-size: clamp(1.5rem, 3.4vw, 2.6rem); line-height: 1; -webkit-text-stroke: 1px #170408; transform: none; }
+.ews-overlay .ews-fin-name .ews-title { animation: none !important; transform: none !important; }   /* level, every theme */
 @media (max-width: 720px) {
     .ews-overlay.ews-fin:not(.ews-fin-old).ews-active .ews-letterbox { height: 12vh; }
 }
