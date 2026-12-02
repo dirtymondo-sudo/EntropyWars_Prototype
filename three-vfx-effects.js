@@ -12406,6 +12406,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         try { if (typeof state !== 'undefined' && state && state.units && state.units.some(function (u) { return u && u.race === 'general'; })) ['milF22', 'milF15'].forEach(function (k) { var i = _wpnDripQueue.indexOf(k); if (i > 0) { _wpnDripQueue.splice(i, 1); _wpnDripQueue.unshift(k); } }); } catch (e) {}
         /* THE DRAGON WING (2026-10-27): a dragon on the board warms the wing its finisher (Hoard) wears */
         try { if (typeof state !== 'undefined' && state && state.units && state.units.some(function (u) { return u && u.race === 'dragon'; })) _wpnDripQueue.push('wing:dragon'); } catch (e) {}
+        /* THE DUAL TECH SET PIECES (2026-12-02): the props of the combos the board's pairs can make stream first */
+        try { _cbWarmBoard().reverse().forEach(function (k) { var i = _wpnDripQueue.indexOf(k); if (i > 0) { _wpnDripQueue.splice(i, 1); _wpnDripQueue.unshift(k); } }); } catch (e) {}
         /* THE REAL BODIES (2026-10-28): the props of the executions whose executioners are on the board stream first */
         try { _finWarmBoard(); } catch (e) {}
         /* THE REAL BODIES (2026-10-28): a halfdemon warms the bat wing its other half grows (Half Measures) */
@@ -19024,7 +19026,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         });
         cageGeo.dispose();
         cage.position.y = R * 0.46;
-        group.add(cage);
+        if (!opts.noCage) group.add(cage);   /* THE DUAL TECH SET PIECES (12-02): `noCage` = the grid without the cage round the body */
+        var mono = !!opts.mono;               /* `mono` = the rings in the grid's own hue (a side colour), not the rainbow */
 
         /* pulse rings racing outward across the grid */
         var rings = [];
@@ -19063,7 +19066,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
                 var f = (t * 2.2 + rings[k].off) % 1;
                 var rr = R * (0.15 + 0.95 * f);
                 rings[k].mesh.scale.set(rr, rr, rr);
-                col.setHSL((hue0 + 0.2 + f * 0.6) % 1, 1, 0.62);
+                col.setHSL(mono ? hue0 : (hue0 + 0.2 + f * 0.6) % 1, 1, 0.62);
                 rings[k].mat.color.copy(col);
                 rings[k].mat.opacity = 0.5 * env * (1 - f);
             }
@@ -25557,6 +25560,713 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     }
     var _dxLastHit = 0;
     if (typeof window !== 'undefined') window.__dmxStat = function () { return { sig: _sigActive, live: Object.keys(_dxLive).length, hit: _dxLastHit }; };   // the probe's read-out
+
+    /* ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+       THE DUAL TECH SET PIECES (2026-12-02, mondo: "crusader's charge combo attack still uses code generated spears. how many
+       times have i asked you to improve the spell vfx and animations and you never touch the combo attacks? ... make their vfx
+       on par with other spells. demiurge and entropy strikes are the standard" + "for a combo attack, they go by way too fast")
+       ════════════════════════════════════════════════════════════════════════════════════════════════════════════════════
+       WHY THE SPELL PASSES MISSED THEM: a combo is not a spell. It lives in data.js COMBO_REGISTRY, never in SPELL_LIBRARY /
+       SPELL_MAP, never runs doSpell or VFX3D.fire, so every pass that walked the spell list (the VFX sweep's 986 castable
+       spells, the element passes' _xxStage hooks on _fireStage, the spell probes) never met one. Its looks are battle.js
+       _comboPlayPresentation (relayed as 'combo-cine'), which drew stock sig* shapes in the TYPE's colour. Every spell pass
+       now owes the combos too: docs/notes/spells-vfx.md "THE DUAL TECH SET PIECES" (the list to walk is COMBO_PIECES below,
+       the probe is playtest_combos.js).
+       WHAT A PIECE IS (the Demiurge's pattern): one group on ONE clock from the launch (el = 0) through the hit (he = 0, at
+       L.dt) and its tail, built from mondo's R2 props through _npInst (_WPN_MODELS: the spear, the swords, the trumpet, the
+       skull, the candles, the tesla coil, the crystal shards, the UFO, the missile, the F-15, the plasma gun, the knives,
+       the grenade, the black blob, the cross, the bible, the asteroids, the granite spires, the fangs, the syringe, the
+       shield, the revolver, the bullet). A prop still streaming is simply left out (NO STAND-INS); doComboAttack warms the
+       pair's props at the cut-in page, the match drip streams them first (_cbWarmBoard).
+       THE SIDE COLOUR: every glow, ring, beam, arc and trail is the INITIATOR's seat colour as this screen sees it (own
+       cyan-blue, the other side pink-orange; _cbSide). The props keep their own textures.
+       THE RULES IT KEEPS: fog (nothing on a tile the viewer cannot see, _pzSeen); the target, the casters and the numbers
+       are never covered (nothing solid stands on the victim's square; what flies at the body stops short or is gone within
+       ~150 ms; _sigRun's clean read fades what passes the lens); no screen-wide wash; no scene walks (RULE #1e).
+       Online: battle.js calls it inside _comboWorldFx, which the 'combo-cine' replay runs on the guest (RULE #2).
+       Off (the old looks AND the old pace): window.EW_NO_COMBO_PIECES = true. */
+    var _CB = { ownA: 0x1deeff, ownB: 0x2f7dff, ownHot: 0xbff8ff, enA: 0xfd1674, enB: 0xff7a2a, enHot: 0xffc4a8 };
+    var _cbLastHit = 0, _cbLastLaunch = 0, _cbPropStat = { ok: {}, miss: {} };
+    function _cbOff() { return !!(typeof window !== 'undefined' && window.EW_NO_COMBO_PIECES) || _VS.on || !_stageOK() || typeof THREE === 'undefined' || _catOff('combos'); }
+    function _cbSide(L) { return L.own ? { a: _CB.ownA, b: _CB.ownB, hot: _CB.ownHot, hue: 0.52 } : { a: _CB.enA, b: _CB.enB, hot: _CB.enHot, hue: 0.95 }; }
+    /* a tile's place in the frame (world units, the frame at the victim's square) */
+    function _cbRel(F, x, y) { var w = _worldPos(x, y); return { x: w.x - F.wp.x, y: w.y - F.wp.y, z: w.z - F.wp.z }; }
+    /* one of mondo's props, `len` along its axis, in a holder parented to `parent` (null while the file streams) */
+    function _cbProp(key, len, parent) {
+        var inst = _npInst(key, len, 0);
+        if (!inst) { _cbPropStat.miss[key] = (_cbPropStat.miss[key] || 0) + 1; return null; }
+        _cbPropStat.ok[key] = (_cbPropStat.ok[key] || 0) + 1;
+        var h = new THREE.Group(); h.add(inst.group); if (parent) parent.add(h);
+        inst.group.traverse(function (n) { if (n.isMesh) n.renderOrder = 157; });
+        return { g: h, inst: inst, fade: function (f) { inst.setFade(Math.max(0, Math.min(1, f))); h.visible = f > 0.01; } };
+    }
+    /* point a holder's +Z (a 'z' prop's tip / nose / muzzle / bell) at a frame-local point */
+    function _cbAim(F, obj, x, y, z) { obj.lookAt(F.wp.x + x, F.wp.y + y, F.wp.z + z); }
+    /* the frame at the victim + the line to each caster */
+    function _cbFrame(L) {
+        var F = _nrvFrame(L.tx, L.ty), ts = F.ts;
+        var A = _cbRel(F, L.ax, L.ay), B = _cbRel(F, L.bx, L.by), la = Math.hypot(A.x, A.z);
+        var ux = la > 1 ? A.x / la : 1, uz = la > 1 ? A.z / la : 0;
+        F.A = A; F.B = B; F.ux = ux; F.uz = uz; F.px = -uz; F.pz = ux;
+        F.H = _dxUnitH(L.tid, ts); F.S = _cbSide(L);
+        return F;
+    }
+    /* the piece's one clock: tick(el since the launch, he since the hit or < 0 before it) */
+    function _cbRun(F, L, tail, tick) {
+        F.ev = F.ev || [];
+        F.ran = true;
+        return _sigRunOwned(F.g, L.dt + tail, function (el) {
+            F.el = el;
+            for (var i = 0; i < F.ev.length; i++) { var e = F.ev[i]; if (!e.done && el >= e.ms) { e.done = true; F.inBeat = true; try { e.fn(); } catch (x) { console.warn('[COMBO] beat failed', x && x.message); } F.inBeat = false; } }
+            tick(el, el - L.dt);
+        });
+    }
+    /* a beat on the piece's own clock (ms from the launch), so the landing keeps step with the piece whatever the frame rate */
+    function _cbAt(F, fn, ms) { F.ev = F.ev || []; F.ev.push({ fn: fn, ms: (F.inBeat ? (F.el || 0) : 0) + Math.max(0, ms), done: false }); }
+    /* a jagged bolt of bars from a to b (frame-local); set() re-throws it */
+    function _cbBolt(F, n, matCore, matGlow, ts) {
+        var core = [], glow = [], i;
+        for (i = 0; i < n; i++) { core.push(_dxBar(matCore, F.g)); glow.push(_dxBar(matGlow, F.g)); }
+        var pts = [];
+        return { set: function (ax, ay, az, bx, by, bz, jit) {
+            pts.length = 0;
+            for (var k = 0; k <= n; k++) {
+                var s = k / n, j = (k === 0 || k === n) ? 0 : jit;
+                pts.push([ax + (bx - ax) * s + rn(-j, j), ay + (by - ay) * s + rn(-j, j), az + (bz - az) * s + rn(-j, j)]);
+            }
+            for (k = 0; k < n; k++) {
+                _dxBarSet(core[k], pts[k][0], pts[k][1], pts[k][2], pts[k + 1][0], pts[k + 1][1], pts[k + 1][2], ts * 0.022);
+                _dxBarSet(glow[k], pts[k][0], pts[k][1], pts[k][2], pts[k + 1][0], pts[k + 1][1], pts[k + 1][2], ts * 0.09);
+            }
+        } };
+    }
+    /* the shared landing: a ring in the side colour, a kick, the side-coloured sparks off the body (no screen wash) */
+    function _cbLand(L, F, o) {
+        o = o || {};
+        _sigShake(o.shake || 'normal'); _dxKick(o.kick || 7, 200);
+        _sigShockRing3D(L.tx, L.ty, { color: F.S.a, r0: F.ts * 0.25, r1: F.ts * (o.r || 2.0), ms: 520 });
+        for (var i = 0; i < (o.n || 14); i++) { var a = rn(0, 6.28); _pzP(F, Math.cos(a) * F.ts * 0.25, F.H * rn(0.3, 0.8), Math.sin(a) * F.ts * 0.25, { sprite: 'spark', tint: i % 3 ? F.S.a : F.S.hot, ml: rn(300, 600), size0: rn(6, 11), size1: 1, vx: Math.cos(a) * rn(80, 220), vy: Math.sin(a) * rn(80, 220), vz: rn(40, 220), gravity: 260, opacity0: 1 }); }
+    }
+    function _cbPentaTex() {
+        return _pzTex('cb-penta', 512, 512, function (g, w) {
+            var c = w / 2, R = w * 0.44, i, a;
+            g.strokeStyle = '#ffffff'; g.lineJoin = 'round'; g.shadowColor = '#ffffff'; g.shadowBlur = 10;
+            g.lineWidth = 9; g.beginPath(); g.arc(c, c, R, 0, 6.2832); g.stroke();
+            g.lineWidth = 3; g.beginPath(); g.arc(c, c, R * 0.92, 0, 6.2832); g.stroke();
+            g.lineWidth = 7; g.beginPath();
+            for (i = 0; i <= 5; i++) { a = -Math.PI / 2 + i * 2 * (Math.PI * 2 / 5); g[i ? 'lineTo' : 'moveTo'](c + Math.cos(a) * R * 0.9, c + Math.sin(a) * R * 0.9); }
+            g.stroke();
+        });
+    }
+    function _cbConstTex() {   /* the constellation's star (a four-point glint) */
+        return _pzTex('cb-star', 128, 128, function (g, w) {
+            var c = w / 2, gr = g.createRadialGradient(c, c, 0, c, c, c);
+            gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.18, 'rgba(255,255,255,0.7)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+            g.fillStyle = gr; g.fillRect(0, 0, w, w);
+            g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(c, 2); g.lineTo(c + 6, c); g.lineTo(c, w - 2); g.lineTo(c - 6, c); g.closePath(); g.fill();
+            g.beginPath(); g.moveTo(2, c); g.lineTo(c, c + 6); g.lineTo(w - 2, c); g.lineTo(c, c - 6); g.closePath(); g.fill();
+        });
+    }
+    /* a floor offset that stays on the board (it folds to the victim's other side) */
+    function _cbFold(L, dx, dy) {
+        var ok = function (x, y) { try { return typeof isInside !== 'function' || isInside(Math.round(x), Math.round(y)); } catch (e) { return true; } };
+        return [ok(L.tx + dx, L.ty) ? dx : -dx, ok(L.tx, L.ty + dy) ? dy : -dy];
+    }
+    function _cbSky(L, type, tail) { try { if (typeof ThreeRenderer !== 'undefined' && ThreeRenderer.spellSky) ThreeRenderer.spellSky(type, L.dt + (tail || 1800), { night: true }); } catch (e) {} }
+
+    /* what each piece wears (the warm list) */
+    var COMBO_PIECES_PROPS = {
+        'Celestial Chorus': ['trumpet'], 'Abyssal Pact': ['candle', 'skull'], 'Reality Fracture': ['crystalShard', 'crystalShards'],
+        'System Override': ['teslaCoil'], 'Combined Arms': ['revolver', 'bullet', 'sword'], 'Cosmic Convergence': ['ufo'],
+        'Twilight Reckoning': ['sword'], 'Purifying Pulse': ['cross', 'bible'], 'Holy Ordnance': ['missile'],
+        "Crusader's Charge": ['spear'], 'Astral Judgment': ['asteroid', 'asteroid2'], 'Chaos Eruption': ['rockSpire', 'asteroid2'],
+        'Dark Protocol': ['skull', 'syringe'], 'Blood Pact': ['sword'], 'Void Rift': ['blackBlob', 'crystalShard'],
+        'Glitch Bomb': ['grenade'], 'Primal Surge': ['rockSpire'], 'Dimensional Tear': ['asteroid', 'crystalShard'],
+        'Tactical Strike': ['milF15', 'missile'], 'Plasma Cascade': ['plasma'], 'Hybrid Assault': ['throwingKnife', 'sword']
+    };
+    var COMBO_PIECES = {};
+
+    /* ── CELESTIAL CHORUS: four trumpets sound from the sky round the victim, rings of sound fall on it, a column on the hit ── */
+    COMBO_PIECES['Celestial Chorus'] = function (L, F) {
+        var ts = F.ts, H = F.H, S = F.S, tr = [], i, lastR = 0;
+        for (i = 0; i < 4; i++) { var p = _cbProp('trumpet', ts * 1.3, F.g); if (p) tr.push({ p: p, a: i / 4 * 6.2832 + 0.4 }); }
+        var halo = _dxFloor(F, _dxCircleTex(), ts * 2.6, S.a, true), col = _dxPillar(F, ts * 0.5, ts * 9, S.a, 0);
+        _cbRun(F, L, 1100, function (el, he) {
+            var inK = _sigEaseOutCubic(_sigClamp01(el / 520)), out = he < 0 ? 1 : 1 - _sigClamp01((he - 300) / 500);
+            for (var k = 0; k < tr.length; k++) {
+                var t = tr[k], a = t.a + el * 0.0006, r = ts * 1.05, y = H + ts * (0.9 + 0.8 * (1 - inK)) + Math.sin(el * 0.004 + k) * ts * 0.06 + (he > 0 ? ts * 0.6 * _sigClamp01(he / 500) : 0);
+                t.p.g.position.set(Math.cos(a) * r, y, Math.sin(a) * r);
+                _cbAim(F, t.p.g, 0, H * 0.55, 0);
+                t.p.fade(inK * out);
+            }
+            if (he < 0 && el - lastR > 230 && inK > 0.6) {
+                lastR = el;
+                tr.forEach(function (t) { var q = t.p.g.position; for (var s = 0; s < 3; s++) _pzP(F, q.x * (1 - s * 0.25), q.y - (q.y - H * 0.55) * s * 0.25, q.z * (1 - s * 0.25), { sprite: 'divine-sparkle', tint: S.hot, ml: 420, size0: 10, size1: 2, vx: -q.x * 0.9, vy: -q.z * 0.9, vz: -60, opacity0: 0.95 }); });
+            }
+            halo.rotation.z = el * 0.001; halo.material.opacity = 0.4 * inK * out;
+            col.material.opacity = he < 0 ? 0 : 0.6 * _pzEnv(he, 0, 60, 260, 700); col.scale.x = col.scale.z = ts * (0.35 + 0.3 * _sigClamp01(he / 200));
+        });
+        _cbAt(F, function () {
+            _cbLand(L, F, { r: 2.4 });
+            _sigSnowfall3D(L.tx, L.ty, { sprite: 'divine-sparkle', count: 40, ms: 1500, radiusTiles: 1.5 });
+        }, L.dt);
+    };
+
+    /* ── ABYSSAL PACT: candles stand on a pentagram, three skulls rise and circle, dive into the victim, the life runs back ── */
+    COMBO_PIECES['Abyssal Pact'] = function (L, F) {
+        _cbSky(L, 'bloodMoon');
+        var ts = F.ts, H = F.H, S = F.S, cs = [], sk = [], i;
+        var star = _dxFloor(F, _cbPentaTex(), ts * 2.5, S.a, true);
+        for (i = 0; i < 5; i++) { var c = _cbProp('candle', ts * 0.32, F.g), a = -Math.PI / 2 + i * 1.2566; if (c) { c.g.position.set(Math.cos(a) * ts * 1.12, ts * 0.16, Math.sin(a) * ts * 1.12); cs.push({ c: c, gl: _pzSpr(S.a, ts * 0.42, F.g), a: a }); } }
+        for (i = 0; i < 3; i++) { var s = _cbProp('skull', ts * 0.34, F.g); if (s) sk.push({ s: s, a: i * 2.094, gl: _pzSpr(S.a, ts * 0.5, F.g) }); }
+        _cbRun(F, L, 1300, function (el, he) {
+            var inK = _sigEaseOutCubic(_sigClamp01(el / 400)), out = he < 0 ? 1 : 1 - _sigClamp01((he - 500) / 700);
+            star.rotation.z = -el * 0.0008; star.material.opacity = 0.65 * inK * out;
+            cs.forEach(function (o, k) { o.c.fade(_sigClamp01((el - k * 90) / 200) * out); o.gl.position.set(Math.cos(o.a) * ts * 1.12, ts * 0.42, Math.sin(o.a) * ts * 1.12); o.gl.material.opacity = 0.5 * _sigClamp01((el - k * 90) / 200) * out * (0.8 + 0.2 * Math.sin(el * 0.02 + k)); });
+            var rise = _sigEaseOutCubic(_sigClamp01((el - 150) / Math.max(300, L.dt - 350)));
+            sk.forEach(function (o, k) {
+                var a = o.a + el * 0.0034, r = ts * (0.95 - 0.15 * rise), y = ts * 0.1 + (H + ts * 0.35) * rise;
+                var dive = he < -140 ? 0 : _sigEaseInCubic(_sigClamp01((he + 140) / 140));
+                var x = Math.cos(a) * r * (1 - dive), z = Math.sin(a) * r * (1 - dive); y = y + (H * 0.6 - y) * dive;
+                o.s.g.position.set(x, y, z); _cbAim(F, o.s.g, x * 3, y, z * 3);   /* the face out, away from the victim */
+                o.s.fade(he < 0 ? rise : 0);
+                o.gl.position.set(x, y, z); o.gl.material.opacity = 0.35 * (he < 0 ? rise : 0);
+            });
+        });
+        _cbAt(F, function () {
+            _cbLand(L, F, { r: 1.8 });
+            /* the pact drains: motes run from the victim back to both casters */
+            [F.A, F.B].forEach(function (P, w) {
+                for (var k = 0; k < 18; k++) (function (k) { _cbAt(F, function () { var d = Math.hypot(P.x, P.z) || 1, T = 0.55; _pzP(F, rn(-0.1, 0.1) * ts, F.H * 0.6, rn(-0.1, 0.1) * ts, { sprite: 'sparkle', tint: k % 2 ? S.a : S.hot, ml: T * 1000, size0: rn(7, 12), size1: 3, vx: P.x / T, vy: P.z / T, vz: 20, opacity0: 1 }); }, w * 60 + k * 40); })(k);
+            });
+        }, L.dt);
+    };
+
+    /* ── REALITY FRACTURE: crystal shards hang round the victim, the orbit tightens and the floor cracks, they burst outward ── */
+    COMBO_PIECES['Reality Fracture'] = function (L, F) {
+        var ts = F.ts, H = F.H, S = F.S, sh = [], i;
+        for (i = 0; i < 9; i++) { var p = _cbProp('crystalShard', ts * rn(0.28, 0.42), F.g); if (p) sh.push({ p: p, a: i / 9 * 6.2832, y: H * (0.15 + 0.8 * ((i * 0.618) % 1)), sp: rn(0.0015, 0.003) * (i % 2 ? 1 : -1), rx: rn(-1, 1), out: null }); }
+        var crack = _dxFloor(F, _dxCrackTex(), ts * 2.6, S.a, true), glow = _dxFloor(F, _sigGlowTex(), ts * 2.0, S.a, true);
+        _cbRun(F, L, 1000, function (el, he) {
+            var inK = _sigEaseOutCubic(_sigClamp01(el / 450));
+            var r = ts * (1.45 - 0.55 * _dxEaseIO(_sigClamp01(el / L.dt)));
+            sh.forEach(function (o) {
+                if (he < 0) {
+                    var a = o.a + el * o.sp; o.p.g.position.set(Math.cos(a) * r, o.y + Math.sin(el * 0.003 + o.a) * ts * 0.05, Math.sin(a) * r);
+                    o.p.g.rotation.set(el * 0.002 * o.rx, el * 0.003, 0); o.p.fade(inK);
+                } else {
+                    if (!o.out) { var q = o.p.g.position; var d = Math.hypot(q.x, q.z) || 1; o.out = [q.x / d, q.z / d, q.x, q.y, q.z]; }
+                    var t = _sigClamp01(he / 650), e = _sigEaseOutCubic(t);
+                    o.p.g.position.set(o.out[2] + o.out[0] * ts * 2.2 * e, o.out[3] + ts * 0.6 * e - ts * 1.2 * t * t, o.out[4] + o.out[1] * ts * 2.2 * e);
+                    o.p.g.rotation.x += 0.2; o.p.fade(1 - t);
+                }
+            });
+            var ck = _sigClamp01(el / L.dt);
+            crack.scale.setScalar(ts * (0.8 + 2.0 * ck)); crack.material.opacity = 0.8 * ck * (he < 0 ? 1 : 1 - _sigClamp01(he / 800));
+            glow.material.opacity = 0.25 * ck * (he < 0 ? 1 : 1 - _sigClamp01(he / 500));
+        });
+        _cbAt(F, function () { _cbLand(L, F, { r: 2.2 }); _crShards(L.tx, L.ty, 'crystal', { n: 12 }); _crShards(L.tx, L.ty, 'glass', { n: 10 }); }, L.dt);
+    };
+
+    /* ── SYSTEM OVERRIDE: two tesla coils rise beside the victim, arcs jump between them, then both strike it ── */
+    COMBO_PIECES['System Override'] = function (L, F) {
+        var ts = F.ts, H = F.H, S = F.S, coils = [], i;
+        for (i = 0; i < 2; i++) { var p = _cbProp('teslaCoil', ts * 1.15, F.g); if (p) coils.push({ p: p, sd: i ? -1 : 1 }); }
+        var mc = _pzSolid(S.hot), mg = _pzGlow(S.a), arc = _cbBolt(F, 9, mc, mg, ts), st = [_cbBolt(F, 7, mc, mg, ts), _cbBolt(F, 7, mc, mg, ts)], last = 0;
+        _sigNeonGrid3D(L.tx, L.ty, { noCage: true, mono: true, ms: L.dt + 700, hue: S.hue, hueRate: 0, radiusPx: ts * 2.2, divisions: 8 });
+        _cbRun(F, L, 900, function (el, he) {
+            var rise = _sigEaseOutBack(_sigClamp01(el / 520)), out = he < 0 ? 1 : 1 - _sigClamp01((he - 450) / 450);
+            var tops = [];
+            coils.forEach(function (c) {
+                var x = F.px * c.sd * ts * 1.05, z = F.pz * c.sd * ts * 1.05;
+                c.p.g.position.set(x, ts * 0.58 * rise - ts * 0.6 * (1 - out), z); c.p.fade(Math.min(1, rise) * out);
+                tops.push([x, ts * 1.12 * rise, z]);
+            });
+            var on = tops.length === 2 && el > 380;
+            if (el - last > 60) {
+                last = el;
+                if (on && he < 0) arc.set(tops[0][0], tops[0][1], tops[0][2], tops[1][0], tops[1][1], tops[1][2], ts * 0.16);
+                if (he >= 0 && he < 420) for (var k = 0; k < tops.length; k++) st[k].set(tops[k][0], tops[k][1], tops[k][2], rn(-0.08, 0.08) * ts, H * 0.6, rn(-0.08, 0.08) * ts, ts * 0.14);
+            }
+            mc.opacity = (on && he < 0) || (he >= 0 && he < 420) ? 0.95 : 0; mg.opacity = mc.opacity * 0.5;
+            if (on && he < 0 && Math.random() < 0.25) _pzP(F, tops[0][0], tops[0][1], tops[0][2], { sprite: 'spark', tint: S.hot, ml: 260, size0: 7, size1: 1, vx: rn(-120, 120), vy: rn(-120, 120), vz: rn(0, 160), gravity: 300, opacity0: 1 });
+        });
+        _cbAt(F, function () { _cbLand(L, F, { r: 1.9, kick: 8 }); }, L.dt);
+    };
+
+    /* ── COMBINED ARMS: a revolver at each caster's shoulder fires on the victim, then the sword drops and plants beside it ── */
+    COMBO_PIECES['Combined Arms'] = function (L, F) {
+        var ts = F.ts, H = F.H, S = F.S, guns = [], i;
+        [F.A, F.B].forEach(function (P, w) { var g = _cbProp('revolver', ts * 0.5, F.g); if (g) guns.push({ p: g, P: P, w: w, shots: 0 }); });
+        var sw = _cbProp('sword', ts * 1.7, F.g), swPos = [F.ux * ts * 0.62 + F.px * ts * 0.35, F.uz * ts * 0.62 + F.pz * ts * 0.35];
+        if (sw) sw.inst.group.rotation.x = Math.PI;   /* point down */
+        _cbRun(F, L, 1100, function (el, he) {
+            var inK = _sigEaseOutCubic(_sigClamp01(el / 320)), out = he < 0 ? 1 : 1 - _sigClamp01((he - 200) / 400);
+            guns.forEach(function (g) {
+                var d = Math.hypot(g.P.x, g.P.z) || 1, sx = g.P.x / d, sz = g.P.z / d, px = -sz * (g.w ? -1 : 1), pz = sx * (g.w ? -1 : 1);
+                var x = g.P.x - sx * ts * 0.35 + px * ts * 0.38, y = g.P.y + ts * 1.15 + Math.sin(el * 0.005 + g.w) * ts * 0.03, z = g.P.z - sz * ts * 0.35 + pz * ts * 0.38;
+                var recoil = 0, sinceShot = el - (g.lastAt || -9999); if (sinceShot < 120) recoil = 1 - sinceShot / 120;
+                g.p.g.position.set(x - sx * -recoil * ts * 0.06, y + recoil * ts * 0.05, z - sz * -recoil * ts * 0.06); _cbAim(F, g.p.g, 0, H * 0.6, 0); g.p.fade(inK * out);
+                /* three shots each, the last arriving on the hit */
+                var due = [L.dt - 520 - g.w * 90, L.dt - 300 - g.w * 90, L.dt - 110];
+                if (g.shots < 3 && el >= due[g.shots]) {
+                    g.shots++; g.lastAt = el;
+                    _pzP(F, x, y, z, { sprite: 'flash', tint: S.hot, ml: 90, size0: ts * 0.35, size1: ts * 0.1, opacity0: 1 });
+                    var b = _cbProp('bullet', ts * 0.14, F.g); if (b) (function (b, x0, y0, z0) {
+                        var t0 = el; b.g.position.set(x0, y0, z0); _cbAim(F, b.g, 0, H * 0.6, 0); b.fade(1);
+                        var trail = _pzSpr(S.a, ts * 0.18, F.g);
+                        _sigRunOwned(new THREE.Group(), 140, function (e2) { var k = _sigClamp01(e2 / 120); b.g.position.set(x0 * (1 - k), y0 + (H * 0.6 - y0) * k, z0 * (1 - k)); trail.position.copy(b.g.position); trail.material.opacity = 0.8 * (1 - k); if (k >= 1) { b.fade(0); trail.material.opacity = 0; } });
+                    })(b, x, y, z);
+                }
+            });
+            if (sw) {
+                var drop = _sigEaseInCubic(_sigClamp01((el - (L.dt - 380)) / 380));
+                sw.g.position.set(swPos[0], ts * 0.55 + ts * 5 * (1 - drop), swPos[1]); sw.g.rotation.z = (1 - drop) * 0.6;
+                sw.fade((el > L.dt - 380 ? 1 : 0) * (he < 0 ? 1 : 1 - _sigClamp01((he - 500) / 500)));
+            }
+        });
+        _cbAt(F, function () { _cbLand(L, F, { r: 2.0 }); _dxCrater(L.tx, L.ty, 1.6, S.a, 1100); }, L.dt);
+    };
+
+    /* ── COSMIC CONVERGENCE: two saucers come over the victim from both casters' sides; their beams meet on it ── */
+    COMBO_PIECES['Cosmic Convergence'] = function (L, F) {
+        _cbSky(L, 'lunarEclipse');
+        var ts = F.ts, H = F.H, S = F.S, uf = [], i;
+        [F.A, F.B].forEach(function (P, w) { var u = _cbProp('ufo', ts * 1.5, F.g); if (u) uf.push({ p: u, P: P, sd: w ? -1 : 1, beam: _dxPillar(F, 1, 1, w ? S.b : S.a, 0) }); });
+        _cbRun(F, L, 1000, function (el, he) {
+            var k = _dxEaseIO(_sigClamp01(el / (L.dt * 0.7))), leave = he < 0 ? 0 : _sigEaseInCubic(_sigClamp01((he - 250) / 600));
+            uf.forEach(function (u) {
+                var hx = F.px * u.sd * ts * 0.75, hz = F.pz * u.sd * ts * 0.75, hy = H + ts * 1.7;
+                var x = u.P.x + (hx - u.P.x) * k, y = (H + ts * 3.2) + (hy - H - ts * 3.2) * k + ts * 6 * leave, z = u.P.z + (hz - u.P.z) * k;
+                u.p.g.position.set(x, y, z); u.p.g.rotation.y = el * 0.004 * u.sd; u.p.fade(Math.min(1, el / 250) * (1 - leave));
+                var on = el > L.dt * 0.6 ? 1 : 0, flare = he < 0 ? 0 : _pzEnv(he, 0, 40, 200, 500);
+                var bh = Math.max(1, y - ts * 0.05);
+                u.beam.scale.set(ts * (0.38 + 0.35 * flare), bh, ts * (0.38 + 0.35 * flare)); u.beam.position.set(x, bh / 2, z);
+                u.beam.material.opacity = (0.35 * on * (he < 0 ? 1 : 1 - leave) + 0.4 * flare);
+            });
+        });
+        _cbAt(F, function () { _cbLand(L, F, { r: 2.2 }); }, L.dt);
+    };
+
+    /* ── TWILIGHT RECKONING: under the eclipse two great swords hang crossed over the victim and plunge in beside it ── */
+    COMBO_PIECES['Twilight Reckoning'] = function (L, F) {
+        _cbSky(L, 'solarEclipse');
+        var ts = F.ts, H = F.H, S = F.S, sw = [], i;
+        for (i = 0; i < 2; i++) { var p = _cbProp('sword', ts * 2.3, F.g); if (p) { p.inst.group.rotation.x = Math.PI; sw.push({ p: p, sd: i ? -1 : 1 }); } }
+        var col = _dxPillar(F, ts * 0.42, ts * 10, S.a, 0);
+        _cbRun(F, L, 1200, function (el, he) {
+            var inK = _sigEaseOutCubic(_sigClamp01(el / 500)), fall = _sigEaseInCubic(_sigClamp01((el - (L.dt - 260)) / 260)), out = he < 0 ? 1 : 1 - _sigClamp01((he - 600) / 600);
+            sw.forEach(function (s) {
+                var x = F.px * s.sd * ts * 0.78, z = F.pz * s.sd * ts * 0.78;
+                var y = H + ts * (2.6 + 0.25 * Math.sin(el * 0.003)) - (H + ts * 2.6 - ts * 0.95) * fall;
+                s.p.g.position.set(x, y, z);
+                s.p.g.rotation.set(0, Math.atan2(F.ux, F.uz), (1 - fall) * 0.55 * s.sd);   /* crossed over the victim, upright as they land */
+                s.p.fade(inK * out);
+            });
+            col.material.opacity = 0.18 * inK * (he < 0 ? 1 : 0) + (he < 0 ? 0 : 0.55 * _pzEnv(he, 0, 50, 250, 650));
+        });
+        _cbAt(F, function () { _cbLand(L, F, { r: 2.3, kick: 9 }); _dxCrater(L.tx, L.ty, 2.2, S.a, 1300); }, L.dt);
+    };
+
+    /* ── PURIFYING PULSE: a cross rises behind the victim, the bible turns over its head, the tide rolls out on the hit ── */
+    COMBO_PIECES['Purifying Pulse'] = function (L, F) {
+        var ts = F.ts, H = F.H, S = F.S, last = 0;
+        var cr = _cbProp('cross', ts * 1.9, F.g), bk = _cbProp('bible', ts * 0.42, F.g), crGl = _pzSpr(S.a, ts * 1.6, F.g);
+        var tide = _dxFloor(F, _dxCircleTex(), ts, S.a, true), tide2 = _dxFloor(F, _sigGlowTex(), ts, S.a, true);
+        _cbRun(F, L, 1100, function (el, he) {
+            var rise = _sigEaseOutCubic(_sigClamp01(el / 700)), out = he < 0 ? 1 : 1 - _sigClamp01((he - 500) / 600);
+            if (cr) { cr.g.position.set(-F.ux * ts * 0.95, ts * 0.95 * rise - ts * 0.2, -F.uz * ts * 0.95); cr.g.rotation.y = Math.atan2(F.ux, F.uz); cr.fade(rise * out); }
+            crGl.position.set(-F.ux * ts * 0.98, ts * 1.2, -F.uz * ts * 0.98); crGl.material.opacity = 0.35 * rise * out * (he < 0 ? 1 : 1 + _pzEnv(he, 0, 40, 200, 500));
+            if (bk) { bk.g.position.set(0, H + ts * 0.45 + Math.sin(el * 0.004) * ts * 0.05, 0); bk.g.rotation.y = el * 0.003; bk.g.rotation.x = 0.4; bk.fade(rise * out); }
+            if (he < 0 && el - last > 60 && rise > 0.5) { last = el; _pzP(F, rn(-0.15, 0.15) * ts, H + ts * 0.5, rn(-0.15, 0.15) * ts, { sprite: 'sparkle', tint: S.hot, ml: rn(500, 800), size0: rn(6, 10), size1: 1, vx: rn(-60, 60), vy: rn(-60, 60), vz: rn(-90, -30), opacity0: 1 }); }
+            var tk = he < 0 ? 0 : _sigClamp01(he / 900);
+            tide.scale.setScalar(ts * (0.4 + 6.0 * _sigEaseOutCubic(tk))); tide.material.opacity = he < 0 ? 0 : 0.9 * (1 - tk);
+            tide2.scale.setScalar(ts * (0.4 + 5.0 * _sigEaseOutCubic(tk))); tide2.material.opacity = he < 0 ? 0 : 0.35 * (1 - tk);
+        });
+        _cbAt(F, function () { _cbLand(L, F, { r: 2.6, shake: 'soft' }); }, L.dt);
+    };
+
+    /* ── HOLY ORDNANCE: three missiles come down out of the sky on painted marks; the last lands on the victim ── */
+    COMBO_PIECES['Holy Ordnance'] = function (L, F) {
+        var ts = F.ts, S = F.S, ms = [];
+        var spots = [[0, 0]].concat([_cbFold(L, 0.9, 0.5), _cbFold(L, -0.8, -0.6)]);
+        spots.forEach(function (o, i) {
+            var m = _cbProp('missile', ts * 0.95, F.g), x = o[0] * ts, z = o[1] * ts;
+            var due = L.dt - (i === 0 ? 0 : (i === 1 ? 330 : 190));
+            ms.push({ m: m, x: x, z: z, due: due, mark: _dxFloor(F, _dxCircleTex(), ts * 0.9, S.a, true), done: false, tile: [L.tx + o[0], L.ty + o[1]] });
+        });
+        _cbRun(F, L, 1000, function (el, he) {
+            ms.forEach(function (o) {
+                o.mark.position.set(o.x, ts * 0.05, o.z); o.mark.material.opacity = el < o.due ? 0.7 * _sigClamp01(el / 250) * (0.7 + 0.3 * Math.sin(el * 0.03)) : 0;
+                var fl = 520, k = _sigClamp01((el - (o.due - fl)) / fl), e = k * k;
+                if (o.m) {
+                    var sx = o.x + F.ux * ts * 2.2, sz = o.z + F.uz * ts * 2.2, y0 = ts * 8;
+                    var x = sx + (o.x - sx) * e, y = y0 + (ts * 0.3 - y0) * e, z = sz + (o.z - sz) * e;
+                    o.m.g.position.set(x, y, z); _cbAim(F, o.m.g, o.x, 0, o.z); o.m.fade(k > 0 && k < 1 ? 1 : 0);
+                    if (k > 0 && k < 1 && Math.random() < 0.7) _pzP(F, x, y, z, { sprite: 'smoke-soft', tint: S.a, ml: rn(300, 500), size0: rn(8, 12), size1: rn(16, 24), opacity0: 0.55 });
+                }
+                if (!o.done && el >= o.due) {
+                    o.done = true;
+                    if (_pzSeen(o.tile[0], o.tile[1])) { _crExplosion(o.tile[0], o.tile[1], { lite: o.due < L.dt, scale: o.due < L.dt ? 0.8 : 1.2 }); _sigShockRing3D(o.tile[0], o.tile[1], { color: S.a, r0: ts * 0.2, r1: ts * 1.4, ms: 420 }); }
+                    _sigShake(o.due < L.dt ? 'soft' : 'hard');
+                }
+            });
+        });
+        _cbAt(F, function () { _cbLand(L, F, { r: 2.0 }); }, L.dt);
+    };
+
+    /* ── CRUSADER'S CHARGE: mondo's spear, six of them round the victim, the lance charges down the line; all thrust home ── */
+    COMBO_PIECES["Crusader's Charge"] = function (L, F) {
+        var ts = F.ts, H = F.H, S = F.S, sp = [], i, hitY = H * 0.55;
+        for (i = 0; i < 6; i++) {
+            var s = _cbProp('spear', ts * 1.7, F.g), a = i / 6 * 6.2832 + Math.atan2(F.uz, F.ux) + 0.52;
+            if (s) sp.push({ s: s, a: a, y: hitY + ts * (0.55 + 0.25 * ((i * 0.37) % 1)), t0: L.dt * 0.25 + i * 70, gl: _pzSpr(S.a, ts * 0.32, F.g) });
+        }
+        var lance = _cbProp('spear', ts * 2.2, F.g), lGl = _pzSpr(S.hot, ts * 0.5, F.g);
+        var ring = _dxFloor(F, _dxCircleTex(), ts * 2.7, S.a, true);
+        _cbRun(F, L, 1100, function (el, he) {
+            var out = he < 0 ? 1 : 1 - _sigClamp01((he - 520) / 480);
+            ring.rotation.z = el * 0.0012; ring.material.opacity = 0.5 * _sigClamp01(el / 300) * out;
+            sp.forEach(function (o) {
+                var form = _sigEaseOutCubic(_sigClamp01((el - o.t0) / 260));
+                var th = he < -110 ? 0 : _sigEaseInCubic(_sigClamp01((he + 110) / 110));
+                var R = ts * (1.35 + 0.3 * (1 - form)) - ts * 0.9 * th + (he > 0 ? ts * 0.03 * Math.sin(he * 0.08) * (1 - _sigClamp01(he / 300)) : 0);
+                var x = Math.cos(o.a) * R, z = Math.sin(o.a) * R, y = o.y - (o.y - hitY) * 0.5 * th;
+                o.s.g.position.set(x, y, z); _cbAim(F, o.s.g, 0, hitY, 0);
+                /* the spear's middle is its origin: pull it back half its length so the TIP stops at R */
+                o.s.g.translateZ(-ts * 0.85);
+                o.s.fade(form * out);
+                o.gl.position.set(Math.cos(o.a) * R * 0.98, y + (hitY - y) * 0.05, Math.sin(o.a) * R * 0.98); o.gl.material.opacity = 0.55 * form * out;
+            });
+            /* the lance: from over the initiator's head (never across its body), down the line, tip home on the hit */
+            if (lance) {
+                var k = _dxEaseIO(_sigClamp01((el - L.dt * 0.35) / (L.dt * 0.65))), d = Math.hypot(F.A.x, F.A.z) || ts;
+                var tipR = d * 0.8 - (d * 0.8 - ts * 0.42) * k, x = F.ux * tipR, z = F.uz * tipR, y = H + ts * 0.6 - (H + ts * 0.6 - hitY - ts * 0.1) * k;
+                lance.g.position.set(x, y, z); _cbAim(F, lance.g, 0, hitY, 0); lance.g.translateZ(-ts * 1.1);
+                lance.fade(_sigClamp01((el - L.dt * 0.3) / 200) * out);
+                lGl.position.set(x, y, z); lGl.material.opacity = 0.7 * _sigClamp01((el - L.dt * 0.3) / 200) * out;
+                if (he < 0 && k > 0 && k < 1) _pzP(F, x + F.ux * ts * 0.6, y, z + F.uz * ts * 0.6, { sprite: 'sparkle', tint: S.a, ml: 380, size0: 8, size1: 2, vz: rn(-10, 30), opacity0: 0.9 });
+            }
+        });
+        _cbAt(F, function () { _cbLand(L, F, { r: 2.0, kick: 9, n: 20 }); _sigSparks && _sigSparks(L.tx, L.ty, 'divine-sparkle', 10, { vxy: 180, vz0: 40, vz1: 200, gravity: 300, z: ts * 0.55 }); }, L.dt);
+    };
+
+    /* ── ASTRAL JUDGMENT: a constellation draws itself over the victim, its stars come down as burning rocks ── */
+    COMBO_PIECES['Astral Judgment'] = function (L, F) {
+        _cbSky(L, 'lunarEclipse');
+        var ts = F.ts, H = F.H, S = F.S, Y = H + ts * 3.2, st = [], bars = [], i;
+        var P = [[0, 0], [0.9, 0.5], [1.5, -0.3], [0.4, -1.1], [-0.7, -0.8], [-1.3, 0.2], [-0.6, 1.0]];
+        var tex = _cbConstTex(), mb = _pzGlow(S.a);
+        P.forEach(function (p) { var s = _pzSpr(S.hot, ts * 0.55, F.g, tex); s.position.set(p[0] * ts, Y, p[1] * ts); st.push(s); });
+        for (i = 0; i < P.length - 1; i++) bars.push(_dxBar(mb, F.g));
+        var drops = [[0, 0, 0]].concat([[0.9, 0.5, 260], [-0.7, -0.8, 160], [1.5, -0.3, 380]].map(function (o) { var f = _cbFold(L, o[0], o[1]); return [f[0], f[1], o[2]]; }));
+        _cbRun(F, L, 900, function (el, he) {
+            var draw = _sigClamp01(el / (L.dt * 0.55)), fade = he < 0 ? 1 - _sigClamp01((el - L.dt * 0.6) / (L.dt * 0.4)) : 0;
+            st.forEach(function (s, k) { s.material.opacity = (el > k * 60 ? 1 : 0) * Math.max(fade, 0) * (0.8 + 0.2 * Math.sin(el * 0.02 + k)); });
+            for (var k = 0; k < bars.length; k++) {
+                var kk = _sigClamp01(draw * bars.length - k); var a = P[k], b = P[k + 1];
+                _dxBarSet(bars[k], a[0] * ts, Y, a[1] * ts, (a[0] + (b[0] - a[0]) * kk) * ts, Y, (a[1] + (b[1] - a[1]) * kk) * ts, ts * 0.035);
+                bars[k].visible = kk > 0.01;
+            }
+            mb.opacity = 0.8 * Math.max(fade, 0);
+        });
+        drops.forEach(function (d) {
+            var fallMs = Math.min(700, L.dt * 0.5), at = Math.max(0, L.dt - d[2] - fallMs);
+            _cbAt(F, function () { if (_pzSeen(L.tx + d[0], L.ty + d[1])) _sigAsteroidDrop3D(L.tx + d[0], L.ty + d[1], { scale: d[2] ? 0.35 : 0.55, ms: fallMs, fromZ: ts * 6, glbOnly: true }); }, at);
+            if (d[2]) _cbAt(F, function () { if (_pzSeen(L.tx + d[0], L.ty + d[1])) { _sigShockRing3D(L.tx + d[0], L.ty + d[1], { color: S.a, r0: ts * 0.2, r1: ts * 1.1, ms: 380 }); _sigShake('soft'); } }, L.dt - d[2]);
+        });
+        _cbAt(F, function () { _cbLand(L, F, { r: 2.2, kick: 9 }); _dxCrater(L.tx, L.ty, 2.0, S.a, 1300); }, L.dt);
+    };
+
+    /* ── CHAOS ERUPTION: the floor cracks, granite spires shove up round the victim and blow apart on the hit ── */
+    COMBO_PIECES['Chaos Eruption'] = function (L, F) {
+        _cbSky(L, 'bloodMoon');
+        var ts = F.ts, H = F.H, S = F.S, sp = [], i;
+        for (i = 0; i < 6; i++) { var p = _cbProp('rockSpire', ts * rn(0.85, 1.25), F.g); if (p) sp.push({ p: p, a: i / 6 * 6.2832 + rn(-0.2, 0.2), r: ts * rn(1.05, 1.35), t0: i * 90, v: null }); }
+        var crack = _dxFloor(F, _dxCrackTex(), ts * 3.2, S.a, true), crP = _dxFloor(F, _dxCrackTex(), ts * 3.2, 0x1a0a10, false);
+        _cbRun(F, L, 1100, function (el, he) {
+            var ck = _sigClamp01(el / (L.dt * 0.6));
+            crack.material.opacity = 0.85 * ck * (he < 0 ? 0.75 + 0.25 * Math.sin(el * 0.03) : 1 - _sigClamp01(he / 700)); crack.scale.setScalar(ts * (1 + 2.2 * ck));
+            crP.material.opacity = 0.6 * ck * (he < 0 ? 1 : 1 - _sigClamp01((he - 400) / 600)); crP.scale.setScalar(ts * (1 + 2.2 * ck));
+            sp.forEach(function (o) {
+                if (he < 0) {
+                    var up = _sigEaseOutBack(_sigClamp01((el - L.dt * 0.3 - o.t0) / 300)), sh = Math.sin(el * 0.09 + o.a) * ts * 0.02;
+                    o.p.g.position.set(Math.cos(o.a) * o.r + sh, -ts * 0.5 + ts * 0.95 * up, Math.sin(o.a) * o.r);
+                    o.p.g.rotation.set(Math.sin(o.a) * 0.25, o.a, Math.cos(o.a) * 0.25); o.p.fade(up > 0 ? 1 : 0);
+                } else {
+                    if (!o.v) o.v = [Math.cos(o.a) * rn(1.6, 2.6), rn(2.5, 4.0), Math.sin(o.a) * rn(1.6, 2.6), o.p.g.position.x, o.p.g.position.y, o.p.g.position.z];
+                    var t = he / 1000; o.p.g.position.set(o.v[3] + o.v[0] * ts * t, o.v[4] + o.v[1] * ts * t - 6 * ts * t * t, o.v[5] + o.v[2] * ts * t);
+                    o.p.g.rotation.x += 0.08; o.p.g.rotation.z += 0.05; o.p.fade(1 - _sigClamp01((he - 300) / 500));
+                }
+            });
+        });
+        _cbAt(F, function () { _cbLand(L, F, { r: 2.5, kick: 10, shake: 'hard' }); _crShards(L.tx, L.ty, 'stone', { n: 14 }); _crExplosion(L.tx, L.ty, { scale: 0.9, color: S.b, lite: true }); }, L.dt);
+    };
+
+    /* ── DARK PROTOCOL: a skull hangs over the victim on a red-black grid, three syringes close in and inject on the hit ── */
+    COMBO_PIECES['Dark Protocol'] = function (L, F) {
+        var ts = F.ts, H = F.H, S = F.S, sy = [], i;
+        var sk = _cbProp('skull', ts * 0.42, F.g), eye = _pzSpr(S.a, ts * 0.45, F.g);
+        for (i = 0; i < 3; i++) { var p = _cbProp('syringe', ts * 0.6, F.g); if (p) sy.push({ p: p, a: i * 2.094 + Math.atan2(F.uz, F.ux) + 1.0 }); }
+        _sigNeonGrid3D(L.tx, L.ty, { noCage: true, mono: true, ms: L.dt + 700, hue: S.hue, hueRate: 0, radiusPx: ts * 1.9, divisions: 6 });
+        _cbRun(F, L, 900, function (el, he) {
+            var inK = _sigEaseOutCubic(_sigClamp01(el / 420)), out = he < 0 ? 1 : 1 - _sigClamp01((he - 350) / 450), gl = Math.random() < 0.08 ? 0.4 : 1;
+            /* the skull hangs high BEHIND the victim (from the pair's side), looking over it at them: never over the body or the number */
+            if (sk) { sk.g.position.set(-F.ux * ts * 0.85, H + ts * 1.05 + Math.sin(el * 0.004) * ts * 0.05, -F.uz * ts * 0.85); _cbAim(F, sk.g, F.ux * ts * 4, H + ts * 0.5, F.uz * ts * 4); sk.fade(inK * out * gl); }
+            eye.position.set(-F.ux * ts * 0.75, H + ts * 1.1, -F.uz * ts * 0.75); eye.material.opacity = 0.5 * inK * out * (he < 0 ? 0.6 + 0.4 * Math.sin(el * 0.02) : 1.4);
+            sy.forEach(function (o, k) {
+                var jab = he < -150 ? 0 : _sigEaseInCubic(_sigClamp01((he + 150) / 150)), back = he > 120 ? _sigClamp01((he - 120) / 300) : 0;
+                var r = ts * (1.15 - 0.15 * inK) - ts * 0.72 * jab + ts * 0.6 * back, a = o.a + el * 0.0016 * (1 - jab), y = H * (0.45 + 0.12 * k);
+                o.p.g.position.set(Math.cos(a) * r, y, Math.sin(a) * r); _cbAim(F, o.p.g, 0, H * 0.5, 0); o.p.g.translateZ(-ts * 0.3); o.p.fade(inK * out * gl);
+            });
+        });
+        _cbAt(F, function () { _cbLand(L, F, { r: 1.8 }); }, L.dt);
+    };
+
+    /* ── BLOOD PACT: a sword rises behind each caster under the blood moon, both fly in and cross through the victim ── */
+    COMBO_PIECES['Blood Pact'] = function (L, F) {
+        _cbSky(L, 'bloodMoon');
+        var ts = F.ts, H = F.H, S = F.S, sw = [];
+        [F.A, F.B].forEach(function (P, w) { var p = _cbProp('sword', ts * 1.5, F.g); if (p) { p.inst.group.rotation.x = Math.PI / 2; sw.push({ p: p, P: P, sd: w ? -1 : 1, gl: _pzSpr(S.a, ts * 0.6, F.g) }); } });
+        var circ = _dxFloor(F, _cbPentaTex(), ts * 1.9, S.a, true);
+        _cbRun(F, L, 1000, function (el, he) {
+            var inK = _sigEaseOutCubic(_sigClamp01(el / 400)), out = he < 0 ? 1 : 1 - _sigClamp01((he - 150) / 300);
+            circ.rotation.z = el * 0.0015; circ.material.opacity = 0.55 * inK * (he < 0 ? 1 : 1 - _sigClamp01(he / 700));
+            sw.forEach(function (s) {
+                var hx = s.P.x - F.ux * ts * 0.2, hy = s.P.y + ts * 1.5, hz = s.P.z - F.uz * ts * 0.2;
+                var fly = _sigEaseInCubic(_sigClamp01((el - (L.dt - 260)) / 260));
+                /* through the body and out the far side, so the blade never parks on it */
+                var ex = -s.P.x * 0.45 + F.px * s.sd * ts * 0.4, ey = H * 0.5, ez = -s.P.z * 0.45 + F.pz * s.sd * ts * 0.4;
+                var t = he < 0 ? fly * 0.75 : 0.75 + 0.25 * _sigClamp01(he / 140);
+                var x = hx + (ex - hx) * t, y = hy + (ey - hy) * t, z = hz + (ez - hz) * t;
+                s.p.g.position.set(x, y, z); _cbAim(F, s.p.g, ex * 2 - hx, ey, ez * 2 - hz); s.p.fade(inK * out);
+                s.gl.position.set(x, y, z); s.gl.material.opacity = 0.45 * inK * out;
+            });
+        });
+        _cbAt(F, function () {
+            _cbLand(L, F, { r: 1.9, kick: 9 });
+            _sigCrescentSlash3D(L.tx, L.ty, { scar: true, color: S.a, yaw: 0.7, dir: 1, ms: 380 });
+            _sigCrescentSlash3D(L.tx, L.ty, { scar: true, color: S.b, yaw: -0.7, dir: -1, ms: 380 });
+            for (var k = 0; k < 14; k++) _pzP(F, rn(-0.15, 0.15) * ts, F.H * rn(0.4, 0.7), rn(-0.15, 0.15) * ts, { sprite: 'blood-drop', ml: rn(400, 700), size0: rn(6, 11), size1: 2, vx: rn(-120, 120), vy: rn(-120, 120), vz: rn(0, 160), gravity: 400, opacity0: 0.95 });
+        }, L.dt);
+    };
+
+    /* ── VOID RIFT: a tear opens in the air beside the victim, a black mass oozes out of it and swallows the victim on the hit ── */
+    COMBO_PIECES['Void Rift'] = function (L, F) {
+        _cbSky(L, 'lunarEclipse');
+        var ts = F.ts, H = F.H, S = F.S;
+        var bl = _cbProp('blackBlob', ts * 0.6, F.g);
+        var rx = F.px * ts * 1.05, rz = F.pz * ts * 1.05;
+        var rim = new THREE.Mesh(_dxPlane(), _pzGlow(S.a, _sigRingTex())), core = new THREE.Mesh(_dxPlane(), _pzSolid(0x06020e, _sigGlowTex(), { side: THREE.DoubleSide, depthWrite: false }));
+        [rim, core].forEach(function (m, i) { m.position.set(rx, H * 0.6, rz); m.rotation.y = Math.atan2(F.px, F.pz); m.renderOrder = 157 + i; F.g.add(m); });
+        _cbRun(F, L, 1000, function (el, he) {
+            var open = _sigEaseOutBack(_sigClamp01(el / 450)), shut = he < 0 ? 0 : _sigClamp01((he - 300) / 400), o = open * (1 - shut);
+            rim.scale.set(ts * 0.9 * o, ts * 1.6 * o, 1); core.scale.set(ts * 0.75 * o, ts * 1.4 * o, 1); rim.rotation.z = el * 0.002;
+            rim.material.opacity = 0.9 * o; core.material.opacity = 0.95 * o;
+            if (bl) {
+                var ooze = _sigEaseOutCubic(_sigClamp01((el - 250) / Math.max(300, L.dt - 400))), lunge = he < -120 ? 0 : _sigEaseInCubic(_sigClamp01((he + 120) / 120));
+                var x = rx * (1 - 0.3 * ooze) * (1 - 0.7 * lunge), z = rz * (1 - 0.3 * ooze) * (1 - 0.7 * lunge), w = 1 + 0.12 * Math.sin(el * 0.012);
+                bl.g.position.set(x, H * 0.45 + ts * 0.05 * Math.sin(el * 0.006), z); bl.g.scale.set(ooze * w, ooze / w, ooze * w);
+                bl.fade(ooze > 0.02 ? (he < 0 ? 1 : 1 - _sigClamp01(he / 120)) : 0);
+            }
+            if (he < 0 && Math.random() < 0.35) _pzP(F, rx, H * rn(0.2, 1.0), rz, { sprite: 'sparkle', tint: S.hot, ml: rn(400, 700), size0: rn(5, 8), size1: 1, vx: rn(-40, 40), vy: rn(-40, 40), vz: rn(-20, 40), opacity0: 0.9 });
+        });
+        _cbAt(F, function () {
+            _cbLand(L, F, { r: 1.9 });
+            for (var k = 0; k < 18; k++) { var a = rn(0, 6.28); _pzP(F, 0, F.H * 0.5, 0, { sprite: 'smoke-soft', tint: 0x1a0a2a, ml: rn(500, 800), size0: rn(14, 20), size1: rn(26, 36), vx: Math.cos(a) * rn(60, 160), vy: Math.sin(a) * rn(60, 160), vz: rn(-20, 80), opacity0: 0.75 }); }
+            _crShards(L.tx, L.ty, 'crystal', { n: 8, lite: true });
+        }, L.dt);
+    };
+
+    /* ── GLITCH BOMB: a grenade is lobbed in, it glitches on the floor beside the victim, then goes off ── */
+    COMBO_PIECES['Glitch Bomb'] = function (L, F) {
+        var ts = F.ts, H = F.H, S = F.S;
+        var gr = _cbProp('grenade', ts * 0.32, F.g), ghost = _cbProp('grenade', ts * 0.32, F.g), land = [F.ux * ts * 0.55 + F.px * ts * 0.3, F.uz * ts * 0.55 + F.pz * ts * 0.3];
+        var halo = _pzSpr(S.a, ts * 0.8, F.g);
+        _sigNeonGrid3D(L.tx, L.ty, { noCage: true, mono: true, ms: L.dt + 500, hue: S.hue, hueRate: 0, radiusPx: ts * 1.6, divisions: 5 });
+        _cbRun(F, L, 300, function (el, he) {
+            var fl = Math.max(300, L.dt * 0.45), k = _sigClamp01(el / fl), x, y, z;
+            x = F.A.x + (land[0] - F.A.x) * k; z = F.A.z + (land[1] - F.A.z) * k; y = F.A.y + ts * 1.0 + (ts * 0.16 - F.A.y - ts * 1.0) * k + ts * 2.2 * 4 * k * (1 - k);
+            var glitch = k >= 1 && he < 0, jx = glitch && Math.random() < 0.3 ? rn(-1, 1) * ts * 0.12 : 0;
+            if (gr) { gr.g.position.set(x + jx, y, z); gr.g.rotation.set(el * 0.012 * (1 - k), el * 0.01, 0); gr.fade(he < 0 ? 1 : 0); var sc = glitch ? 1 + 0.25 * Math.sin(el * 0.05) : 1; gr.g.scale.setScalar(sc); }
+            if (ghost) { ghost.g.position.set(x - jx * 2 + (glitch ? ts * 0.08 : 0), y, z); ghost.g.rotation.copy(gr ? gr.g.rotation : ghost.g.rotation); ghost.fade(glitch && Math.random() < 0.5 ? 0.5 : 0); }
+            halo.position.set(x, y, z); halo.material.opacity = glitch ? 0.4 + 0.4 * Math.sin(el * 0.04) : 0.25 * k;
+            if (glitch && Math.random() < 0.3) _pzP(F, x, y + ts * 0.15, z, { sprite: 'spark', tint: Math.random() < 0.5 ? S.a : S.b, ml: 200, size0: 6, size1: 1, vx: rn(-100, 100), vy: rn(-100, 100), vz: rn(40, 160), opacity0: 1 });
+        });
+        _cbAt(F, function () { _cbLand(L, F, { r: 2.2, shake: 'hard', kick: 10 }); _crExplosion(L.tx, L.ty, { scale: 1.0 }); _crShards(L.tx, L.ty, 'glass', { n: 12 }); _sigSonicBoom3D && _sigSonicBoom3D(L.tx, L.ty, { rings: 2, radiusTiles: 1.8, color: S.a }); }, L.dt);
+    };
+
+    /* ── PRIMAL SURGE: the ground surges: granite spires burst up one after another down the line from the pair to the victim,
+       a ring of them shuts round it and blows out on the hit ── */
+    COMBO_PIECES['Primal Surge'] = function (L, F) {
+        var ts = F.ts, H = F.H, S = F.S, wave = [], ring = [], i;
+        var d = Math.hypot(F.A.x, F.A.z) || ts, nW = Math.max(3, Math.round(d / (ts * 0.55)));
+        for (i = 0; i < nW; i++) { var p = _cbProp('rockSpire', ts * rn(0.55, 0.8), F.g), s = 1 - (i + 1) / (nW + 1); if (p) wave.push({ p: p, x: F.ux * d * s + F.px * ts * rn(-0.18, 0.18), z: F.uz * d * s + F.pz * ts * rn(-0.18, 0.18), t0: L.dt * 0.15 + (i / nW) * L.dt * 0.6, ry: rn(0, 6.28) }); }
+        for (i = 0; i < 5; i++) { var q = _cbProp('rockSpire', ts * rn(0.8, 1.05), F.g); if (q) ring.push({ p: q, a: i / 5 * 6.2832 + 0.3, v: null }); }
+        var crack = _dxFloor(F, _dxCrackTex(), ts * 2.8, S.a, true);
+        _cbRun(F, L, 1000, function (el, he) {
+            wave.forEach(function (o) {
+                var k = el - o.t0, up = k < 0 ? 0 : _sigEaseOutBack(_sigClamp01(k / 160)), down = k > 420 ? _sigClamp01((k - 420) / 300) : 0;
+                o.p.g.position.set(o.x, -ts * 0.45 + ts * 0.7 * up - ts * 0.6 * down, o.z); o.p.g.rotation.y = o.ry; o.p.fade(k > 0 ? 1 - down : 0);
+                if (k > 0 && k < 40) { _sigShake('soft'); for (var j = 0; j < 4; j++) _pzP(F, o.x, ts * 0.1, o.z, { sprite: 'dust-puff', ml: rn(400, 700), size0: ts * 0.15, size1: ts * 0.4, vx: rn(-60, 60), vy: rn(-60, 60), vz: rn(20, 80), opacity0: 0.5 }); }
+            });
+            var rise = _sigEaseOutBack(_sigClamp01((el - (L.dt - 300)) / 220));
+            ring.forEach(function (o) {
+                if (he < 0) { o.p.g.position.set(Math.cos(o.a) * ts * 1.0, -ts * 0.5 + ts * 0.85 * rise, Math.sin(o.a) * ts * 1.0); o.p.g.rotation.set(-Math.sin(o.a) * 0.35, o.a, Math.cos(o.a) * 0.35); o.p.fade(rise > 0.01 ? 1 : 0); }
+                else {
+                    if (!o.v) o.v = [Math.cos(o.a) * rn(1.8, 2.6), rn(2.4, 3.6), Math.sin(o.a) * rn(1.8, 2.6), o.p.g.position.x, o.p.g.position.y, o.p.g.position.z];
+                    var t = he / 1000; o.p.g.position.set(o.v[3] + o.v[0] * ts * t, o.v[4] + o.v[1] * ts * t - 6 * ts * t * t, o.v[5] + o.v[2] * ts * t);
+                    o.p.g.rotation.x += 0.07; o.p.fade(1 - _sigClamp01((he - 300) / 450));
+                }
+            });
+            var ck = _sigClamp01((el - L.dt * 0.6) / (L.dt * 0.4));
+            crack.scale.setScalar(ts * (1 + 1.8 * ck)); crack.material.opacity = 0.85 * ck * (he < 0 ? 1 : 1 - _sigClamp01(he / 700));
+        });
+        _cbAt(F, function () { _cbLand(L, F, { r: 2.4, shake: 'hard', kick: 10 }); _crShards(L.tx, L.ty, 'stone', { n: 12 }); }, L.dt);
+    };
+
+    /* ── DIMENSIONAL TEAR: two portals open on either side of the victim; a rock is thrown out of one, through it, into the other ── */
+    COMBO_PIECES['Dimensional Tear'] = function (L, F) {
+        var ts = F.ts, H = F.H, S = F.S, P = [], i;
+        for (i = 0; i < 2; i++) {
+            var sd = i ? -1 : 1, x = F.px * sd * ts * 1.35, z = F.pz * sd * ts * 1.35;
+            var rim = new THREE.Mesh(_dxPlane(), _pzGlow(i ? S.b : S.a, _sigRingTex())), rim2 = new THREE.Mesh(_dxPlane(), _pzGlow(S.hot, _sigRingTex())), core = new THREE.Mesh(_dxPlane(), _pzSolid(0x05030a, _sigGlowTex(), { side: THREE.DoubleSide, depthWrite: false }));
+            [core, rim, rim2].forEach(function (m, k) { m.position.set(x, H * 0.55, z); m.rotation.y = Math.atan2(F.px, F.pz); m.renderOrder = 156 + k; F.g.add(m); });
+            P.push({ rim: rim, rim2: rim2, core: core, x: x, z: z });
+        }
+        var rock = _cbProp('asteroid', ts * 0.5, F.g), rGl = _pzSpr(S.a, ts * 0.7, F.g);
+        _cbRun(F, L, 900, function (el, he) {
+            var open = _sigEaseOutBack(_sigClamp01(el / 400)), shut = he < 0 ? 0 : _sigClamp01((he - 300) / 400), o = open * (1 - shut);
+            P.forEach(function (p, k) {
+                p.rim.scale.setScalar(ts * 1.2 * o); p.rim2.scale.setScalar(ts * 0.9 * o); p.core.scale.setScalar(ts * 1.05 * o);
+                p.rim.rotation.z = el * 0.003 * (k ? -1 : 1); p.rim2.rotation.z = -el * 0.005 * (k ? -1 : 1);
+                p.rim.material.opacity = 0.9 * o; p.rim2.material.opacity = 0.6 * o; p.core.material.opacity = 0.92 * o;
+            });
+            if (rock) {
+                var fl = 520, k2 = _sigClamp01((el - (L.dt - fl * 0.5)) / fl), on = k2 > 0 && k2 < 1;
+                rock.g.position.set(P[0].x + (P[1].x - P[0].x) * k2, H * 0.55, P[0].z + (P[1].z - P[0].z) * k2); rock.g.rotation.set(el * 0.01, el * 0.007, 0); rock.fade(on ? 1 : 0);
+                rGl.position.copy(rock.g.position); rGl.material.opacity = on ? 0.5 : 0;
+                if (on) _pzP(F, rock.g.position.x, rock.g.position.y, rock.g.position.z, { sprite: 'ember', tint: S.a, ml: 300, size0: 10, size1: 2, opacity0: 0.9 });
+            }
+        });
+        _cbAt(F, function () { _cbLand(L, F, { r: 1.9 }); _crShards(L.tx, L.ty, 'stone', { n: 8, lite: true }); }, L.dt);
+    };
+
+    /* ── TACTICAL STRIKE: the partner paints the victim with a laser, an F-15 screams over and its missile lands on the mark ── */
+    COMBO_PIECES['Tactical Strike'] = function (L, F) {
+        var ts = F.ts, H = F.H, S = F.S;
+        var jet = _cbProp('milF15', ts * 3.0, F.g), mis = _cbProp('missile', ts * 0.8, F.g);
+        var mL = _pzSolid(S.hot), mLg = _pzGlow(S.a), las = _dxBar(mL, F.g), lasG = _dxBar(mLg, F.g), dot = _dxFloor(F, _dxCircleTex(), ts * 0.7, S.a, true);
+        var pass = L.dt - 480, fx = -F.px, fz = -F.pz;   /* the jet crosses the line */
+        _cbRun(F, L, 900, function (el, he) {
+            var on = he < 0 ? 1 : 0, blink = 0.7 + 0.3 * Math.sin(el * 0.04);
+            _dxBarSet(las, F.B.x, F.B.y + ts * 1.0, F.B.z, 0, H * 0.55, 0, ts * 0.014); _dxBarSet(lasG, F.B.x, F.B.y + ts * 1.0, F.B.z, 0, H * 0.55, 0, ts * 0.06);
+            mL.opacity = 0.95 * on * _sigClamp01(el / 200); mLg.opacity = 0.45 * on * blink * _sigClamp01(el / 200);
+            dot.rotation.z = el * 0.004; dot.scale.setScalar(ts * (0.7 + 0.15 * Math.sin(el * 0.02))); dot.material.opacity = 0.85 * on * _sigClamp01(el / 200);
+            if (jet) {
+                var t = (el - (pass - 700)) / 1400, y = ts * 4.5;
+                jet.g.position.set(fx * ts * (-7 + 14 * t) + F.ux * ts * 0.4, y, fz * ts * (-7 + 14 * t) + F.uz * ts * 0.4);
+                _cbAim(F, jet.g, jet.g.position.x + fx * ts, y, jet.g.position.z + fz * ts); jet.g.rotateZ(Math.sin(t * 3) * 0.15);
+                jet.fade(t > 0 && t < 1 ? 1 : 0);
+            }
+            if (mis) {
+                var k = _sigClamp01((el - pass) / Math.max(200, L.dt - pass)), e = k * k, sx = F.ux * ts * 0.4, sy = ts * 4.3;
+                mis.g.position.set(sx * (1 - e), sy + (ts * 0.3 - sy) * e, F.uz * ts * 0.4 * (1 - e)); _cbAim(F, mis.g, 0, 0, 0); mis.fade(k > 0 && k < 1 ? 1 : 0);
+                if (k > 0 && k < 1) _pzP(F, mis.g.position.x, mis.g.position.y + ts * 0.3, mis.g.position.z, { sprite: 'smoke-soft', tint: 0x9a9a9a, ml: 500, size0: 10, size1: 22, opacity0: 0.5 });
+            }
+        });
+        _cbAt(F, function () { _cbLand(L, F, { r: 2.2, shake: 'hard', kick: 10 }); _crExplosion(L.tx, L.ty, { scale: 1.4 }); }, L.dt);
+    };
+
+    /* ── PLASMA CASCADE: a plasma gun at each caster charges at the muzzle and pours bolts on the victim ── */
+    COMBO_PIECES['Plasma Cascade'] = function (L, F) {
+        var ts = F.ts, H = F.H, S = F.S, gs = [];
+        [F.A, F.B].forEach(function (P, w) { var g = _cbProp('plasma', ts * 0.7, F.g); if (g) gs.push({ p: g, P: P, w: w, mz: _pzSpr(w ? S.b : S.a, ts * 0.5, F.g), n: 0 }); });
+        _sigNeonGrid3D(L.tx, L.ty, { noCage: true, mono: true, ms: L.dt + 600, hue: S.hue, hueRate: 0, radiusPx: ts * 2.0 });
+        _cbRun(F, L, 800, function (el, he) {
+            var inK = _sigEaseOutCubic(_sigClamp01(el / 300)), out = he < 0 ? 1 : 1 - _sigClamp01((he - 200) / 400);
+            gs.forEach(function (g) {
+                var d = Math.hypot(g.P.x, g.P.z) || 1, sx = g.P.x / d, sz = g.P.z / d;
+                var x = g.P.x - sx * ts * 0.3 + -sz * ts * 0.35 * (g.w ? -1 : 1), y = g.P.y + ts * 1.1, z = g.P.z - sz * ts * 0.3 + sx * ts * 0.35 * (g.w ? -1 : 1);
+                g.p.g.position.set(x, y, z); _cbAim(F, g.p.g, 0, H * 0.55, 0); g.p.fade(inK * out);
+                var mx = x - sx * ts * 0.38, mz = z - sz * ts * 0.38, ch = _sigClamp01(el / (L.dt - 300));
+                g.mz.position.set(mx, y + ts * 0.04, mz); g.mz.material.opacity = (he < 0 ? 0.3 + 0.6 * ch : 0) * (0.8 + 0.2 * Math.sin(el * 0.05));
+                g.mz.scale.setScalar(ts * (0.25 + 0.4 * ch));
+                var due = L.dt - 420 + g.n * 80 + g.w * 40;
+                if (g.n < 5 && el >= due) {
+                    g.n++;
+                    (function (x0, y0, z0, col) { var b = _pzSpr(col, ts * 0.45, F.g); _sigRunOwned(new THREE.Group(), 200, function (e2) { var k = _sigClamp01(e2 / 160); b.position.set(x0 * (1 - k), y0 + (H * 0.55 - y0) * k, z0 * (1 - k)); b.material.opacity = k >= 1 ? 0 : 0.95; }); })(mx, y, mz, g.w ? S.b : S.a);
+                }
+            });
+        });
+        _cbAt(F, function () { _cbLand(L, F, { r: 2.2, kick: 8 }); for (var k = 0; k < 24; k++) _pzP(F, rn(-0.5, 0.5) * ts, F.H + ts * rn(0.5, 1.5), rn(-0.5, 0.5) * ts, { sprite: 'spark', tint: k % 2 ? S.a : S.b, ml: rn(400, 700), size0: rn(7, 12), size1: 2, vz: rn(-260, -140), opacity0: 1 }); }, L.dt);
+    };
+
+    /* ── HYBRID ASSAULT (five hits): five knives ring the victim and go in one a hit; the sword comes down with the last ── */
+    COMBO_PIECES['Hybrid Assault'] = function (L, F) {
+        var ts = F.ts, H = F.H, S = F.S, n = Math.max(1, L.hits || 5), gap = L.gap || 420, kn = [], i;
+        for (i = 0; i < n - 1; i++) { var p = _cbProp('throwingKnife', ts * 0.42, F.g); if (p) kn.push({ p: p, a: i / (n - 1) * 6.2832 + 0.3, at: i * gap, gl: _pzSpr(S.a, ts * 0.3, F.g) }); }
+        var sw = _cbProp('sword', ts * 1.5, F.g); if (sw) sw.inst.group.rotation.x = Math.PI / 2;
+        var end = (n - 1) * gap;
+        _cbRun(F, L, end + 900, function (el, he) {
+            var inK = _sigEaseOutCubic(_sigClamp01(el / 400)), out = 1 - _sigClamp01((he - end - 400) / 500);
+            kn.forEach(function (o) {
+                var a = o.a + el * 0.002, dt2 = he - o.at, jab = dt2 < -110 ? 0 : _sigEaseInCubic(_sigClamp01((dt2 + 110) / 110));
+                var r = ts * 1.15 - ts * 0.8 * jab, y = H * 0.5 + ts * 0.5 * (1 - jab);
+                o.p.g.position.set(Math.cos(a) * r, y, Math.sin(a) * r);
+                /* the knife stands tip up in the file: lay it toward the victim */
+                _cbAim(F, o.p.g, 0, H * 0.5, 0); o.p.inst.group.rotation.x = Math.PI / 2;
+                o.p.fade(inK * (dt2 > 60 ? 1 - _sigClamp01((dt2 - 60) / 200) : 1));
+                o.gl.position.copy(o.p.g.position); o.gl.material.opacity = 0.4 * inK * (dt2 > 0 ? 0 : 1);
+            });
+            if (sw) {
+                var t = _sigClamp01((he - (end - 300)) / 300), e = _sigEaseInCubic(t), px = F.ux * ts * 0.3, pz = F.uz * ts * 0.3;
+                sw.g.position.set(px + F.px * ts * (0.9 - 1.6 * e), H * 0.5 + ts * 1.6 * (1 - e), pz + F.pz * ts * (0.9 - 1.6 * e));
+                _cbAim(F, sw.g, px - F.px * ts * 2, H * 0.3, pz - F.pz * ts * 2);
+                sw.fade((he > end - 300 ? 1 : 0) * out);
+            }
+        });
+        for (i = 0; i < n; i++) (function (i) { _cbAt(F, function () { if (i === n - 1) _cbLand(L, F, { r: 2.0, kick: 9 }); else { _sigShake('soft'); _sigShockRing3D(L.tx, L.ty, { color: F.S.a, r0: ts * 0.2, r1: ts * 1.1, ms: 300 }); } }, L.dt + i * gap); })(i);
+    };
+
+    /* the casters' ground under the cut-in page: a seal in the side colour (was the TYPE's colour + a white-core pillar) */
+    function _cbCasterSeal(x, y, own, holdMs) {
+        if (_cbOff() || !_pzSeen(x, y)) return false;
+        var F = _nrvFrame(x, y), ts = F.ts, S = _cbSide({ own: own }), last = 0;
+        var sg = _dxFloor(F, _dxMetatronTex(), ts * 1.9, S.a, true), gl = _dxFloor(F, _sigGlowTex(), ts * 2.4, S.a, true);
+        var T = Math.max(600, holdMs || 1500);
+        _sigRunOwned(F.g, T + 400, function (el) {
+            var k = _sigEaseOutCubic(_sigClamp01(el / 400)) * (1 - _sigClamp01((el - T) / 400));
+            sg.rotation.z = el * 0.0012; sg.scale.setScalar(ts * 1.9 * (0.6 + 0.4 * k)); sg.material.opacity = 0.75 * k; gl.material.opacity = 0.22 * k;
+            if (el - last > 80 && el < T) { last = el; var a = rn(0, 6.28), r = ts * rn(0.2, 0.9); _pzP(F, Math.cos(a) * r, ts * 0.05, Math.sin(a) * r, { sprite: 'sparkle', tint: el % 2 ? S.a : S.hot, ml: rn(700, 1000), size0: rn(5, 9), size1: 1, vz: rn(90, 180), opacity0: 0.9 }); }
+        });
+        return true;
+    }
+    function _cbWarm(name, bg) { var ks = COMBO_PIECES_PROPS[name] || []; ks.forEach(function (k) { try { if (_WPN_MODELS[k] && !_wpnCache[k]) _wpnLoad(k, bg ? { bg: true } : null); } catch (e) {} }); return ks.length; }
+    /* the match drip: the props of every combo the board's pairs can make stream first */
+    function _cbWarmBoard() {
+        var keys = [];
+        try {
+            if (typeof state === 'undefined' || !state || !state.units || typeof getComboForUnits !== 'function') return keys;
+            var us = state.units.filter(function (u) { return u && !u.dead; });
+            for (var i = 0; i < us.length; i++) for (var j = i + 1; j < us.length; j++) {
+                if (us[i].player !== us[j].player) continue;
+                var c = null; try { c = getComboForUnits(us[i], us[j]); } catch (e) {}
+                if (c && COMBO_PIECES_PROPS[c.name]) COMBO_PIECES_PROPS[c.name].forEach(function (k) { if (keys.indexOf(k) < 0) keys.push(k); });
+            }
+        } catch (e) {}
+        return keys;
+    }
+    /* the entry: L = { name, ax, ay, bx, by, tx, ty, tid, dt (launch -> hit ms), hits, gap, own } at the LAUNCH. true = drawn. */
+    function _cbPiece(L) {
+        if (_cbOff() || !L || !COMBO_PIECES[L.name] || L.tx == null) return false;
+        if (!_pzSeen(L.tx, L.ty)) return false;
+        L.dt = Math.max(120, L.dt || 0);
+        var now = performance.now(); _cbLastLaunch = now; _cbLastHit = now + L.dt;
+        try { COMBO_PIECES[L.name](L, _cbFrame(L)); } catch (e) { console.warn('[COMBO] set piece failed', L.name, e && e.message); return false; }
+        return true;
+    }
+    if (typeof window !== 'undefined') window.__cbStat = function () { return { sig: _sigActive, launch: _cbLastLaunch, hit: _cbLastHit, props: _cbPropStat }; };   // the probe's read-out
 
     function _fireStage(phase, spellId, params) {
         if (!params) return;
@@ -87203,6 +87913,12 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         fireTeleportLegacy: fireTeleportLegacy,
         fireZone: fireZone,
         fireCombo: fireCombo,
+        /* THE DUAL TECH SET PIECES (2026-12-02): battle.js _comboWorldFx / _comboPlayPresentation (relayed 'combo-cine') */
+        comboPiece: function (L) { try { return _cbPiece(L); } catch (e) { return false; } },
+        comboPieceOn: function (name) { return !_cbOff() && !!COMBO_PIECES[name]; },
+        comboWarm: function (name) { try { return _cbWarm(name); } catch (e) { return 0; } },
+        comboCasterSeal: function (x, y, own, holdMs) { try { return _cbCasterSeal(x, y, own, holdMs); } catch (e) { return false; } },
+        comboPieceNames: function () { return Object.keys(COMBO_PIECES); },
         /* THE CRAFT KIT, public (THE DUAL TECHS 2026-09-24 — battle.js
            _COMBO_WORLD stages them): the explosion (_crExplosion — scale,
            lite, color; caps at 4 full kits) and the shatter (_crShards —

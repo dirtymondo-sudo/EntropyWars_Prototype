@@ -1516,6 +1516,8 @@
                     if (opts.attackName) camEvt.attackName = opts.attackName;
                     if (opts.sourceHold) camEvt.sourceHold = opts.sourceHold;
                     if (opts.targetHold) camEvt.targetHold = opts.targetHold;
+                    /* THE DUAL TECH SET PIECES (2026-12-02): a combo's long launch -> hit (the piece's charge) */
+                    if (opts.travelMs > 0) camEvt.travelMs = opts.travelMs;
                     /* beat-1 shot variant (ots / lowHero / sky) — without it
                        the guest opened every relayed cast on the default OTS
                        framing while the host got the anime power shot. */
@@ -5626,6 +5628,7 @@
                                 if (camEvt.attackName) camOpts.attackName = camEvt.attackName;
                                 if (camEvt.sourceHold) camOpts.sourceHold = camEvt.sourceHold;
                                 if (camEvt.targetHold) camOpts.targetHold = camEvt.targetHold;
+                                if (camEvt.travelMs > 0) camOpts.travelMs = camEvt.travelMs;
                                 if (camEvt.shotKind) camOpts.shotKind = camEvt.shotKind;
                                 if (camEvt.spellId) camOpts.spellId = camEvt.spellId;
                                 if (camEvt.comboPartnerId != null) camOpts.comboPartnerId = camEvt.comboPartnerId;

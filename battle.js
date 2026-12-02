@@ -43401,7 +43401,7 @@
                 L: Math.max(0, c.timings.sourceHold - actionMs(180)),
                 I: c.impact,
                 hits: (c.spell.comboKind === 'multiHit' && c.spell.hitDamages) ? c.spell.hitDamages.length : 1,
-                gap: actionMs(420)
+                gap: _comboHitGap()
             };
             d.span = Math.max(actionMs(240), d.I - d.L);
             d.end = d.I + (d.hits - 1) * d.gap;
@@ -85400,6 +85400,21 @@
            but the near-white wash of the whole screen under three of them (Combined Arms, Celestial Chorus, Purifying Pulse)
            was the same generic flash the spells lost. Off with the cleanup (window.EW_NO_VFX_CLEANUP = true = as before). */
         const _vcComboFlash = () => { try { return !!window.EW_NO_VFX_CLEANUP; } catch (e) { return true; } };
+        /* THE DUAL TECH SET PIECES (2026-12-02, mondo: the combos were never in a spell pass; "they go by way too fast"):
+           every combo's look is its own set piece of R2 props in the side colour (three-vfx-effects.js COMBO_PIECES), on a
+           slower clock: a longer cut-in page, a long launch -> hit (the piece's charge) and a longer look at the aftermath.
+           The pace is decided on the host and relayed (combo-cine T + the camera event's travelMs). Off (old looks + old
+           pace): window.EW_NO_COMBO_PIECES = true. */
+        function _comboPaced() { try { return !window.EW_NO_COMBO_PIECES; } catch (e) { return false; } }
+        function _comboHitGap() { return actionMs(_comboPaced() ? 560 : 420); }
+        function _comboPieceOn(combo) {
+            try { return !!(combo && typeof ThreeVFXEffects !== 'undefined' && ThreeVFXEffects.comboPieceOn && ThreeVFXEffects.comboPieceOn(combo.name)); }
+            catch (e) { return false; }
+        }
+        /* the side colour reads from THIS screen's seat: own cyan-blue, the other side pink-orange */
+        function _comboOwn(u) {
+            try { return !u || typeof getViewerPlayer !== 'function' || sidesAllied(u.player, getViewerPlayer()); } catch (e) { return true; }
+        }
         const _COMBO_IMPACT_FX = {
             'Celestial Chorus': (V, ts, t) => {
                 if (V.sigLightPillar3D) V.sigLightPillar3D(t.x, t.y, { height: 640, radius: ts * 0.38, ms: 820, color: 0xffd76a, coreColor: 0xffffff });
@@ -85663,6 +85678,23 @@
             return true;
         }
 
+        /* THE DUAL TECH SET PIECES: hand the piece the pair, the victim and the host's clock (a fog-hidden caster is the
+           victim's square, so nothing points at it) */
+        function _comboSetPiece(combo, a, b, target, T) {
+            if (_skipVisuals() || typeof ThreeVFXEffects === 'undefined' || !ThreeVFXEffects.comboPiece) return false;
+            const _vis = (u) => {
+                try { return typeof _shouldCameraFollowUnit !== 'function' || !u || _shouldCameraFollowUnit(u); }
+                catch (err) { return true; }
+            };
+            const t = { x: target._dyingX ?? target.x, y: target._dyingY ?? target.y };
+            const pa = (a && _vis(a)) ? a : t, pb = (b && _vis(b)) ? b : t;
+            return ThreeVFXEffects.comboPiece({
+                name: combo.name, ax: pa.x, ay: pa.y, bx: pb.x, by: pb.y, tx: t.x, ty: t.y, tid: target.id,
+                dt: Math.max(0, (T.hitAt || 0) - (T.launchAt || 0)), hits: T.hits || 1, gap: T.hitGap || _comboHitGap(),
+                own: _comboOwn(a)
+            });
+        }
+
         function _comboImpactFx(combo, a, b, target) {
             if (_skipVisuals()) return;
             const V = (typeof ThreeVFXEffects !== 'undefined') ? ThreeVFXEffects : null;
@@ -85678,6 +85710,7 @@
             };
             const pa = (a && _vis(a)) ? { x: a.x, y: a.y } : t;
             const pb = (b && _vis(b)) ? { x: b.x, y: b.y } : t;
+            if (_comboPieceOn(combo)) return;   // THE DUAL TECH SET PIECES: the piece lands its own hit on this clock
             const fn = _COMBO_IMPACT_FX[combo.name];
             if (fn) { fn(V, ts, t, pa, pb); return; }
             const key = combo.spellType || ((a && a.types) || [])[0];
@@ -85764,7 +85797,15 @@
                 // (fog-gated per caster).
                 const V = (typeof ThreeVFXEffects !== 'undefined') ? ThreeVFXEffects : null;
                 const _cts = (typeof CONFIG !== 'undefined' && CONFIG.tileSize) ? CONFIG.tileSize : 64;
-                if (V && V.sigMagicCircle3D) {
+                if (V && _comboPieceOn(combo) && V.comboCasterSeal) {
+                    // THE DUAL TECH SET PIECES: the pair's seals in the side colour (no type hue, no white-core pillar)
+                    [[initiator, actionMs(200)], [partner, actionMs(480)]].forEach(([u, at]) => {
+                        window.setTimeout(() => _ewsSafe(() => {
+                            if (u.dead || !_see(u)) return;
+                            V.comboCasterSeal(u.x, u.y, _comboOwn(initiator), Math.max(400, srcHold - at));
+                        }), at);
+                    });
+                } else if (V && V.sigMagicCircle3D) {
                     [[initiator, actionMs(200)], [partner, actionMs(480)]].forEach(([u, at]) => {
                         window.setTimeout(() => _ewsSafe(() => {
                             if (u.dead || !_see(u)) return;
@@ -85793,7 +85834,7 @@
                 // fog-hidden caster streams collapse to the target tile
                 const ax = _see(initiator) ? initiator.x : target.x, ay = _see(initiator) ? initiator.y : target.y;
                 const bx = _see(partner) ? partner.x : target.x, by = _see(partner) ? partner.y : target.y;
-                _vfxCombo(ax, ay, bx, by, target.x, target.y, comboTypeA, comboTypeB);
+                if (!_comboPieceOn(combo)) _vfxCombo(ax, ay, bx, by, target.x, target.y, comboTypeA, comboTypeB);
                 _presStrike(initiator);
                 window.setTimeout(() => _presStrike(partner), actionMs(180));
             };
@@ -85806,8 +85847,11 @@
             // during the flight would land the streams AFTER the hit (the
             // hitstop at the impact is the beat's pause). The cut-in page only
             // (ccOK) — a plain combo stays lean.
-            if (T.ccOK && _see(target)) window.setTimeout(() => {
-                _comboWorldFx(combo, initiator, partner, target, (T.hitAt || 0) - (T.launchAt || 0));
+            // THE DUAL TECH SET PIECES: the piece runs with or without the cut-in page (a plain combo is not lean any more)
+            const _piece = _comboPieceOn(combo);
+            if ((T.ccOK || _piece) && _see(target)) window.setTimeout(() => {
+                if (_piece && _comboSetPiece(combo, initiator, partner, target, T)) return;
+                if (T.ccOK) _comboWorldFx(combo, initiator, partner, target, (T.hitAt || 0) - (T.launchAt || 0));
             }, Math.max(0, T.launchAt || 0));
 
             // Impact: hard kick + per-variant signature + a hitstop frame.
@@ -85841,9 +85885,11 @@
                         _ewsSafe(() => {
                             const V = (typeof ThreeVFXEffects !== 'undefined') ? ThreeVFXEffects : null;
                             if (V && V.sigCrescentSlash3D) {
+                                const _own = _comboOwn(initiator), _pc = _comboPieceOn(combo);
                                 V.sigCrescentSlash3D(target.x, target.y, {
                                     yaw: (idx % 2 ? 1.15 : -1.15),
-                                    color: idx === T.hits - 1 ? 0xffe2a8 : 0xcfd6ff
+                                    color: _pc ? (idx === T.hits - 1 ? (_own ? 0xbff8ff : 0xffc4a8) : (_own ? 0x1deeff : 0xfd1674))
+                                        : (idx === T.hits - 1 ? 0xffe2a8 : 0xcfd6ff)
                                 });
                             }
                         });
@@ -86000,9 +86046,15 @@
                 // holds the victim through every hit (it used to restore
                 // mid-flurry).
                 const _ccHits = (combo.kind === 'multiHit') ? (combo.hitDamages || [0]).length : 1;
+                const _paced = _comboPaced();
+                // THE DUAL TECH SET PIECES: a longer page, a long launch -> hit for the piece's charge, a longer aftermath
+                if (_paced) {
+                    try { if (typeof ThreeVFXEffects !== 'undefined' && ThreeVFXEffects.comboWarm) ThreeVFXEffects.comboWarm(combo.name); } catch (e) {}
+                }
                 cam = playOffensiveActionCamera(initiator, target, {
-                    sourceHold: _ccOK ? 1750 : 1100,
-                    targetHold: (_ccOK ? 1150 : 1050) + (_ccHits - 1) * 420,
+                    sourceHold: _paced ? (_ccOK ? 2200 : 1300) : (_ccOK ? 1750 : 1100),
+                    travelMs: _paced ? (_ccOK ? 1300 : 900) : undefined,
+                    targetHold: (_paced ? (_ccOK ? 1500 : 1300) : (_ccOK ? 1150 : 1050)) + (_ccHits - 1) * (_paced ? 560 : 420),
                     attackName: combo.name, _noCinematic: _ccOK,
                     spellId: combo.key ? 'combo:' + combo.key : undefined,
                     comboPartnerId: partner.id
@@ -86018,7 +86070,7 @@
                     ccOK: _ccOK,
                     sourceHold: cam ? cam.sourceHold : actionMs(1100),
                     launchAt: _launchAt, hitAt: _hitAt,
-                    hitGap: actionMs(420), projMs: actionMs(280),
+                    hitGap: _comboHitGap(), projMs: actionMs(280),
                     hits: (combo.kind === 'multiHit') ? (combo.hitDamages || [combo.dmg || 10]).length : 1
                 });
             }
@@ -86087,7 +86139,7 @@
                 // (alternating strike clips, projectiles, crescent arcs)
                 // moved into _comboPlayPresentation on this same clock —
                 // only the damage lives here.
-                const comboHitGap = actionMs(420);
+                const comboHitGap = _comboHitGap();
                 const _comboLogSink = _multiHitLogSink();   // ONE CAST, ONE LINE
                 hits.forEach((hitDmg, idx) => {
                     window.setTimeout(() => {
