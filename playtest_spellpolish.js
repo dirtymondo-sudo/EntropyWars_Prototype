@@ -31,7 +31,7 @@ const READ = () => {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 }, ignoreHTTPSErrors: true });
   await ctx.addInitScript((flags) => { try { localStorage.setItem('ew_cinematicActionCam', flags.indexOf('NOCINE') >= 0 ? '0' : '1'); } catch (e) {} for (const f of flags) { const [k, val] = f.split('='); window[k] = val === undefined ? true : (isNaN(+val) ? val : +val); } }, FLAGS);
   const page = await ctx.newPage();
-  page.on('console', m => { const t = m.text(); if (/animation library|PropertyBinding|unit gear|\[3D\]/.test(t) || (m.type() === 'error' && !/Raycaster/.test(t) && !/Failed to load resource|ERR_/.test(t))) console.log('CON', t.slice(0, 300)); });
+  page.on('console', m => { const t = m.text(); if (/animation library|PropertyBinding|unit gear|\[3D\]|death look|\[VFX\]/.test(t) || (m.type() === 'error' && !/Raycaster/.test(t) && !/Failed to load resource|ERR_/.test(t))) console.log('CON', t.slice(0, 300)); });
   page.on('pageerror', e => console.log('PAGEERR', e.message.split('\n')[0].slice(0, 240)));
   await page.goto('http://localhost:3000/' + (process.env.QUERY || ''), { waitUntil: 'load', timeout: 120000 });
   for (let i = 0; i < 120; i++) { if (await page.evaluate(() => typeof window._goToVsCpu === 'function' && !!window.GAME).catch(() => false)) break; await sleep(1000); }
@@ -122,6 +122,7 @@ const READ = () => {
     for (const m of (process.env.FMARKS || '350,900').split(',').map(Number)) {
       const r = await page.evaluate(([kind, id]) => { try { const st = GAME.state, pg = st.units.find(u => u.id === window.__wsId), foe = st.units.filter(u => u.player === 2).sort((a, b) => Math.hypot(a.x - pg.x, a.y - pg.y) - Math.hypot(b.x - pg.x, b.y - pg.y))[0];
         const V = window.ThreeVFXEffects, T = kind === 'self' ? pg : foe, P = { tx: T.x, ty: T.y, sx: pg.x, sy: pg.y, uid: pg.id, holdMs: 700 };
+        if (kind === 'deathlook') return 'dl ' + V.fire('deathlook', id, { tx: pg.x, ty: pg.y, fx: 'present', owner: 1 });
         if (kind === 'geom') return 'geom ' + V.fireGeometry(id, kind === 'geom' && /Porch|Snatch/.test(id) ? pg.x : foe.x, kind === 'geom' && /Porch|Snatch/.test(id) ? pg.y : foe.y, 2, { owner: 1, uid: foe.id, from: /Snatch/.test(id) ? { x: foe.x, y: foe.y } : { x: foe.x + 2, y: foe.y }, qx: pg.x, qy: pg.y, ms: 500 });
         return kind + ' ' + V.fire(kind === 'self' ? 'burst' : kind, id, P); } catch (e) { return 'threw ' + e.message; } }, [kind, id]);
       rows.push([fx, m, r, await shot('fx_' + id + '_' + kind + '_' + m, SLOW < 1 ? m : m, process.env.FYAW === 'none' ? undefined : +(process.env.FYAW || 90), { shift: kind === 'self' ? 0 : 0.5, dist: +(process.env.FDIST || 1.5) })]); await sleep(900);

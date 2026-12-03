@@ -41990,6 +41990,13 @@ const ThreeRenderer = (function () {
         /* 🌿 THE TOPIARY'S DEATH (2026-12-03 polish): the hedge does not fall over like a body, it falls APART: it slumps down into its
            own heap of clippings (three-vfx-effects.js tpact 'heap', the leaves from map.js defeatUnit) in 0.7 s and the heap lies */
         try { var _tpDU = _findUnit(unitId); if (_isModelDeath && _tpDU && _tpDU.race === 'topiary' && !window.EW_NO_TOPIARY_CRUMBLE) { var _tpTw = _deathTweens.get(unitId); _tpTw.tpCrumble = 1; _tpTw.fadeAtMs = 1500; _tpTw.durationMs = 2100; } } catch (_tpe) {}
+        /* ⏳ THE HOURGLASS'S DEATH (2026-12-03 polish, her plan: "cracks, sand heap"): the glass cracks over her for 0.6 s (three-vfx-effects.js
+           'deathlook' hgDeath), then she runs down into her heap of sand as the grains pour out of her (the same slump, later and quicker).
+           💗 THE NEON SIGN GIRL'S DEATH: her tube sputters (on, off, on, off, quicker) and goes dark, the sparks on each dropout; no fall. */
+        try { var _gnDU = _findUnit(unitId), _gnTw = _deathTweens.get(unitId); if (_isModelDeath && _gnDU && _gnTw && !window.EW_NO_GLASS_NEON_DEATH) {
+            if (_gnDU.race === 'hourglass girl') { _gnTw.tpCrumble = 1; _gnTw.crAt = 640; _gnTw.crMs = 550; _gnTw.fadeAtMs = 1700; _gnTw.durationMs = 2200; }
+            else if (_gnDU.race === 'neon sign girl') { _gnTw.nsSputter = 1; _gnTw.fadeAtMs = 1150; _gnTw.durationMs = 1250; }
+        } } catch (_gne) {}
     }
 
     function _updateDeathTweens() {
@@ -42006,9 +42013,15 @@ const ThreeRenderer = (function () {
                 // ('death' state, clamped on its final frame). No spin/shrink —
                 // the body just settles, then the whole entry dissolves.
                 if (tw.tpCrumble && g) {   // 🌿 the hedge slumps into its heap (y only: the Minimize ease resets a changed x)
-                    var _tpk = Math.min(1, (now - tw.startTime) / 700), _tpe2 = _tpk * _tpk;
+                    var _tpk = Math.min(1, Math.max(0, now - tw.startTime - (tw.crAt || 0)) / (tw.crMs || 700)), _tpe2 = _tpk * _tpk;
                     g.scale.y = (g.scale.x || 1) * Math.max(0.06, 1 - 0.94 * _tpe2);
                     if (t >= 1) g.scale.y = g.scale.x || 1;
+                }
+                if (tw.nsSputter && g) {   // 💗 her light drops out and comes back, quicker, then stays out (the hidden body + tube layers go with the group)
+                    var _nsE = now - tw.startTime, _nsOn = _nsE < 1000 && [0, 160, 330, 520, 640, 820, 1000].some(function (c0, k, A) { return k % 2 === 0 && _nsE >= c0 && _nsE < (A[k + 1] || 0) - 40; });
+                    g.visible = !!_nsOn || _nsE < 60;
+                    if (t >= 1) { g.visible = false; toRemove.push(uid); continue; }
+                    continue;
                 }
                 var _fadeT = tw.fadeAtMs / tw.durationMs;   // THE BODY ON THE FLOOR: it lies still, then dissolves
                 if (g && t > _fadeT) {

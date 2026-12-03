@@ -7785,6 +7785,17 @@ numbers for the balance lab (hp 1300, atk 150, def 150, spd 90, bruiser, grass, 
   the synced look); fire('tpact') relayed: 'heap' = the death (map.js, after unit:died), 'bestinshow' = the finisher FINISHERS.topiary
   "Best in Show" (overlay `bestInShow`: the victim's own body double tinted into a hedge statue mid-scream, leaves off the shears, a
   drawn prize rosette pinned on). Leaves, petals, rosette are flat sprites; no modelled stand-ins. Kill switch window.EW_NO_TOPIARY_VFX.
+- ITS SPELL VFX (12-03, mondo: "she doesnt even have spell fx?"; the five spells fell back to the stock nature look): three-vfx-effects.js
+  "THE TOPIARY'S SPELLS" (`_tpStage`, hooked in fire()'s windup + burst next to `_hgStage`, relayed by online.js; the rows play no stock
+  burst, `tpQuiet_fx`). Every windup = the shears' white snips round the body with a cut leaf dropping from each, the aim ring in the
+  side colour. Clippings = leaves shiver loose toward the lane, then a spray of leaves + twigs fans down all nine squares and lies there
+  (a litter card a square, small side-colour rings). Lion Clip = a leaf mane swirls round its head, leaves strew the leap, three leafy
+  claw rakes (green core, side-colour glow) cross the victim. Swan Clip = leaves + white feathers lift like a wingbeat, drift down along
+  the glide, a ring of leaves blows out from the landing with the shove ring. Elephant Clip = a thud of dust under it, the throw bursts
+  leaves off the victim and tears a streak of leaves along the floor out to the square 2 back, a ring there. Overgrown = the ground
+  cracks under it and the leaves run in, then thorny roots (painted floor cards) burst into all eight squares, brambles rise on the
+  FREE ones only (never in front of a body). All painted cards + sprites, no models. Same kill switch. Probe `playtest_topiary_vfx.js`
+  (`SLOW=20`: the cloud's 1 fps caps each step at 50 ms, so the effects need the slowed clock to be seen at their real moments).
 - HOME: The Lawn, Looking-Glass Garden (Came A Lot district L, `docs/areas/camelot/districts/L.js`, square 1, 36, west hedge, looking
   over the board), baked into `site_prebuilt_camelot_ow_garden`.
 - OPEN: balance numbers; the shapes' own spell-cast clips are the bake tool's (Pounce, Glide, Throw); mondo's look.
@@ -7831,6 +7842,17 @@ project files `neon-sign-girl/`. Female only, race `'neon sign girl'`. Home: the
 - The CDN was checked first: R2 matched main and the GLB + its opt copy keep the `ns_*` names (not a missing upload).
 - Probe: playtest_neon.js `URLQ='?ew_gpu=webgl2'` (the node renderer, as on WebGPU) + `VARS='js;;js'` (a picture after each snippet).
   Real WebGPU loses its device in the cloud's headless Chromium, so the node renderer was proven on its WebGL 2 backend.
+### THE NEON SIGN GIRL'S HITS (2026-12-03, thread "Give Neon's Rebend and Blowout their own effects"; mondo: "she doesnt even have spell fx?")
+- Before: the tube bent into each shape (THE SIGN TUBE) but nothing happened where the light landed; Rebend + Blowout got only the stock
+  lightning cage + scar (`_lzBurstMark`), OPEN / CLOSED nothing on the bodies. three-vfx-effects.js THE NEON SIGN GIRL'S HITS (`_nsStage`,
+  on fire()'s windup + burst, relayed): Rebend = the lane buzzes on as a floor tube in her side colour (pink core), on the hit a bar of
+  pink light (white core, blue floor line) is left down the lane, the head racing ahead, then it flickers out like a dying sign and drops
+  glass glints · Blowout = a marquee of bulbs round the 5 x 5 (frame line in her side colour) that chase; on the hit every bulb at once,
+  the floor flares pink, white + side rings run out, the bulbs pop their glass, and she smokes and sputters (burnt out) · THE SHORT
+  (`_nsShort`) on every enemy Rebend / OPEN / CLOSED / Blowout hits: stuttering pink arcs on the body, sparks, a side-colour ring; found
+  on the footprint's own squares. Her four lightning rows are in `_LZ_OWN` (no stock cage). Flat cards, glow sprites, sparks only.
+  Off: `window.EW_NO_NEON_HIT_VFX`. Same PR: the Hourglass's side colour read `u.owner` (units carry `.player`): an enemy Hourglass
+  showed cyan; fixed. Probe: playtest_neon.js.
 ## THE CLAYMATION KID + GIRL (2026-12-03, thread "Build the Claymation Kid unit"; mondo: "i want kid a and girl a, they can live in the north pole too. make sure the girl a model doesnt have a stand", and for the finisher "the last 2 with the head growing off their side")
 - ONE RACE `claymation`, male = the Kid (1.2 m, knit hat, scarf), female = the Girl (a clay skater, white hat, braids, teal dress; the
   display stand cut off). Plan doc: https://claude.ai/artifact/LDzaJgFv8icj9xj79o8cbo. Anomaly bruiser, weak to fire, resists water.
@@ -7855,6 +7877,18 @@ project files `neon-sign-girl/`. Female only, race `'neon sign girl'`. Home: the
   every other spell by its kind). Kill switches: `EW_NO_CLAYMATION`, `EW_NO_CLAY_BOIL`, `EW_NO_STOP_MOTION`.
 - HOMES: Stage 1 inside Calamity Pictures' Film studio (Disaster City E, `b:P11-05-B1`; HQ_SPAWN_RULES people rows, home the Crew house);
   the North Pole village (HQ_NPC_PLACES: the Kid by the Workshop, the Girl skating the Frozen Lake).
+- THEIR SPELL VFX (12-03, mondo: "she doesnt even have spell fx?"): three-vfx-effects.js "THE CLAYMATION KID + GIRL, THEIR SPELL VFX"
+  (`_ckStage`, hooked in fire()'s windup + burst beside the Hourglass'; `_ckBolt` on the bolt; ckact 'bounce' flies the clay ball; all
+  relayed). The six rows map to `ckQuiet_fx` (no stock burst). Made of their own clay colours (`_CK_PAL`: Kid blue / red / cream, Girl
+  teal / orange / white), stepped ON TWOS (83 ms, a boil on every step); rings + aim marks in the side colour (`_tgSideCol`). Flat
+  canvas cards + sprites only: clay chunks (`_ckChunks`: thrown, land, squash flat, sit, fade), splats that stamp down in three steps
+  (`_ckStamp`, a thumbprint pressed in), the coil, the raptor print, the striped ball. Hammer Fist: splat + chunks under the victim.
+  Stretch: a clay snake coils and tightens round the victim, the reel-in smears clay toward him. Squash: a flat clay wave spreads out
+  from under him in steps, chunks at all sides, a ring on each body beside him. Re-sculpt: shavings peel off on the windup and roll
+  back in, two smoothing swipes, a glint. Ball Up: he flies as a striped clay ball (each hop, its position on twos), a splat on every
+  landing (once a square). Claysaurus: a big splat with the raptor's footprint pressed in, small splats on the 3x3, chunks. Say Cheese
+  keeps its own set piece. Off: `window.EW_NO_CLAY_VFX`. Probe: `FX=1 SLOW=20 TIMES=c13000,c22000 [GENDER=female] node playtest_clayfx.js`
+  (a copy of playtest_hourglass.js; the looks alone, the page's clock 20x slow).
 
 
 ## THE SHAPE-SHIFTER POLISH PASS (2026-12-03, thread "Polish the new shape-shifter units")
@@ -7871,3 +7905,11 @@ summons). Fixed:
 Seen and fine: the Goo's flood finisher covers the board (the shapes run on the game clock: a slow cloud browser at 2-3 fps shows them
 4x late, not stuck); the Claymation thumbprint death; the Tangram's tans falling; the Saint's glass pile; Canonized; Best in Show.
 Dev read added: `ThreeRenderer.hq.dev.unitEntry(uid)`.
+THE HOURGLASS + NEON DEATHS (same day, second PR): both used to fall over like a body.
+- Hourglass (her plan: "cracks, sand heap"): map.js `defeatUnit` fires `VFX3D.fire('deathlook', 'hgDeath', {fx: her form, tx, ty, owner})`
+  (relayed). three-vfx-effects.js `_deathLookFx`: crack lines drawn on a sprite over her (`_hgCrackTex`, 0-0.9 s), a burst of glints and a
+  side-colour ring at 0.62 s, her sand pours down into a heap card in her form's sand colour (`_HG_SANDC`), lies, then goes (3.7 s).
+  three-renderer.js: she slumps down into it (`tpCrumble` with `crAt` 640 / `crMs` 550, the Topiary's slump on a delay).
+- Neon Sign Girl: `fire('deathlook', 'nsDeath')` = sparks (white + pink) at each dropout and a wisp of smoke at 1.1 s; three-renderer.js
+  `tw.nsSputter` blinks her whole group on and off at the cut times 0/160/330/520/640/820/1000 ms, then she stays dark (no fall).
+Kill switch for both body moves: `EW_NO_GLASS_NEON_DEATH`. Probe: `FX=deathlook:hgDeath`. No modelled props: flat sprites and the unit's own body.
