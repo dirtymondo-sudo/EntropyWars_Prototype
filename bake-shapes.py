@@ -18,7 +18,12 @@ Normals get their own targets (the shading follows the shape).
 
     python3 -I bake-shapes.py <in.glb> <recipe> <out.glb> [--debug <dir>]
 
-Recipes: `goo` (the Black Goo: spout puddle column ring wave maw split flood). Claymation Kid = a new recipe in RECIPES, same tool.
+Recipes: `goo` (the Black Goo: spout puddle column ring wave maw split flood); `clay` (the Claymation Kid + Girl, 2026-12-03:
+mallet slam snake pancake tall ball lump split dent1..dent4). A SKIN recipe (`'skin': True`, the clay) is made in metres on the
+real body from its own bones (the bind position of each joint, read off the skin's inverse bind matrices) and its skin weights
+(an arm shape moves the vertices the arm bones carry), so the same recipe fits the Kid (1.2 m) and the Girl (1.65 m). Shapes that
+move only part of the body (an arm, a dent) are written as SPARSE accessors (only the vertices that move). `--weld` first joins
+vertices that share a place + UV and gives them smooth normals (the Girl's model came back from Meshy's rig with flat normals).
 --debug writes a flat side + front picture of every shape (needs pillow). Needs numpy. Upload under a NEW name when it changes
 (assets are long-cached). Notes: docs/notes/models-assets.md "THE SHAPE KEYS".
 """
@@ -157,6 +162,112 @@ def goo_split(V):
     return np.stack([sg * (0.58 + 0.5 * lx), 0.52 + 0.5 * ny * k, 0.5 * nz * k], 1)
 
 
+# ── THE CLAY SHAPES (2026-12-03, thread "Build the Claymation Kid unit"; mondo approved the plan: every move re-sculpts his own body).
+# Skin recipe: fn(C) -> (n,3) new positions in METRES. C: P (n,3 rest), N (n,3 smooth normals), H (height), J {bone: bind pos},
+# w(*bones) -> per-vertex weight carried by those bones, side (+1/-1: the x sign of the RIGHT arm), fwd (+1/-1: the z sign of the face). ──
+def _rot(a, b):
+    a = a / np.linalg.norm(a); b = b / np.linalg.norm(b); v = np.cross(a, b); c = float(a @ b); s = np.linalg.norm(v)
+    if s < 1e-8: return np.eye(3)
+    k = v / s; K = np.array([[0, -k[2], k[1]], [k[2], 0, -k[0]], [-k[1], k[0], 0]])
+    return np.eye(3) + np.sin(np.arctan2(s, c)) * K + (1 - c) * K @ K
+
+
+def _arm(C, to, stretch=1.0, thin=1.0):
+    """the right arm swung round its shoulder to point along `to` (body space, +z = his front), stretched (a clay snake) and thinned"""
+    P = C['P']; sh = C['J']['RightArm']; hd = C['J']['RightHand']
+    d0 = hd - sh; L = np.linalg.norm(d0); to = np.array(to, float); to[2] *= C['fwd']; to[0] *= C['side']
+    R = _rot(d0, to); dn = to / np.linalg.norm(to)
+    w = np.clip(C['w']('RightArm', 'RightForeArm', 'RightHand') * 1.0, 0, 1)
+    # only the arm itself: a braid or a scarf end the rig also hung on the arm bones stays where it is (the Girl's right braid)
+    tq = np.clip((P - sh) @ (d0 / L), 0, L + 0.12 * C['H']); dd = np.linalg.norm(P - sh - np.outer(tq, d0 / L), axis=1)
+    core = w > 0.9; rad = np.percentile(dd[core], 80) if core.sum() > 50 else 0.07 * C['H']
+    w = w * np.clip((rad * 1.35 - dd) / (rad * 0.35), 0, 1)
+    Q = (P - sh) @ R.T
+    t = Q @ dn; perp = Q - np.outer(t, dn)
+    tt = np.where(t < L, t * stretch, L * stretch + (t - L))       # the hand rides the end, its own size
+    th = np.where(t < L * 0.95, thin, 1.0)
+    Q2 = np.outer(tt, dn) + perp * th[:, None]
+    return P + (sh + Q2 - P) * w[:, None], R, dn, L
+
+
+def _mallet(C, to, stretch=1.0):
+    """the right fist rolled out into a mallet head at the end of the swung arm: a fat barrel across the swing"""
+    P2, R, dn, L = _arm(C, to, stretch=stretch)
+    H = C['H']; P = C['P']; hd = C['J']['RightHand']; sh = C['J']['RightArm']
+    wh = C['w']('RightHand')
+    k = np.clip((wh - 0.25) / 0.45, 0, 1); hand = k > 0
+    cen = sh + dn * (L * stretch + 0.08 * H)                         # the barrel's middle, just past the wrist
+    side = np.array([C['side'], 0.0, 0.0]); ax = np.cross(dn, side); ax /= np.linalg.norm(ax)   # across the swing (in his front plane)
+    e3 = np.cross(dn, ax)
+    r, hl = 0.11 * H, 0.17 * H
+    D = P2 - (P2[hand].mean(0) if hand.any() else cen)
+    a_, b_, c_ = D @ dn, D @ ax, D @ e3
+    def nrm(x): m = np.abs(x[hand]).max() if hand.any() else 1; return np.clip(x / (m + 1e-9), -1, 1)
+    bn = nrm(b_); th = np.arctan2(nrm(c_), nrm(a_))                  # round the barrel: the hand's length + thickness; along it: its width
+    rr = r * np.clip((1 - np.abs(bn) ** 6) ** 0.5 * 1.15, 0, 1)
+    Bp = cen + np.outer(bn * hl, ax) + np.outer(np.cos(th) * rr, dn) + np.outer(np.sin(th) * rr, e3)
+    return P2 + (Bp - P2) * k[:, None]
+
+
+def clay_mallet(C): return _mallet(C, [0.1, 1.0, -0.3], 1.45)       # up over his head, a little behind, the arm drawn out
+def clay_slam(C): return _mallet(C, [0.05, -0.62, 1.0], 1.9)        # down in front of him, the head on the floor ahead
+def clay_snake(C): return _arm(C, [0.0, 0.05, 1.0], stretch=5.5, thin=0.62)[0]   # a long clay snake straight out in front
+
+
+def clay_pancake(C):
+    P = C['P'].copy(); H = C['H']; f = 0.2
+    P[:, 1] *= f; P[:, 0] *= 1.75; P[:, 2] *= 1.75
+    return P
+
+
+def clay_tall(C):
+    P = C['P'].copy(); P[:, 1] *= 1.32; P[:, 0] *= 0.84; P[:, 2] *= 0.84
+    return P
+
+
+def _blob(C, rx, ry, cy, lumps):
+    P = C['P']; H = C['H']; c = np.array([0, H * 0.52, 0])
+    D = (P - c) * np.array([1, 0.45, 1]);                             # flattened first, so the face comes out on the FRONT of the ball
+    L = np.linalg.norm(D, axis=1, keepdims=True); L[L == 0] = 1; D = D / L
+    az = np.arctan2(D[:, 2], D[:, 0]); pol = np.arccos(np.clip(D[:, 1], -1, 1))
+    k = 1 + lumps * (np.sin(az * 5 + 1.3) * np.sin(pol * 3) + 0.6 * np.sin(az * 3 - pol * 4))
+    return np.stack([D[:, 0] * rx * H * k, cy * H + D[:, 1] * ry * H * k, D[:, 2] * rx * H * k], 1)
+
+
+def clay_ball(C): return _blob(C, 0.29, 0.29, 0.29, 0.035)            # a lumpy rolled ball, his face on its top front
+def clay_lump(C): return _blob(C, 0.4, 0.2, 0.2, 0.07)                # a slumped lump on the square
+
+
+def clay_split(C):
+    """Say Cheese: the head pulls toward its LEFT side (where the demon head grows), the cheek stretched out in strands"""
+    P = C['P'].copy(); H = C['H']; hc = (C['J']['Head'] + C['J'].get('head_end', C['J']['Head'] + [0, 0.2 * H, 0])) / 2
+    wh = np.clip(C['w']('Head') * 1.2, 0, 1)
+    sx = -C['side']                                                  # his left
+    x = (P[:, 0] - hc[0]) * sx
+    pull = np.clip(x / (0.12 * H), 0, 1.6) * wh
+    P[:, 0] += sx * 0.09 * H * pull
+    P[:, 1] += 0.015 * H * pull
+    return P
+
+
+def _dent(C, where, off):
+    """a thumb-sized hollow pressed in where a hit landed (Soft Clay: one shape key a dent)"""
+    P = C['P']; N = C['N']; H = C['H']
+    a = np.array(C['J'][where], float); a = a + np.array([off[0] * C['side'], off[1], off[2] * C['fwd']]) * H
+    near = np.argmin(np.linalg.norm(P - a, axis=1)); c = P[near]
+    r = 0.08 * H; d = np.linalg.norm(P - c, axis=1)
+    k = np.exp(-(d / r) ** 2 * 1.6) * (d < r * 1.6)
+    k *= np.clip(N @ N[near], 0, 1)                                   # only the surface facing the same way (not the far side)
+    rim = np.exp(-((d - r * 1.05) / (r * 0.3)) ** 2) * (d < r * 1.8) * np.clip(N @ N[near], 0, 1)
+    return P - N * (0.05 * H * k)[:, None] + N * (0.012 * H * rim)[:, None]
+
+
+def clay_dent1(C): return _dent(C, 'Spine02', [0.04, 0.0, 0.15])     # the chest
+def clay_dent2(C): return _dent(C, 'Spine02', [0.11, 0.02, 0.15])   # the right chest, clear of a scarf
+def clay_dent3(C): return _dent(C, 'Head', [-0.08, 0.1, 0.05])       # the head, his left side
+def clay_dent4(C): return _dent(C, 'Spine01', [0.0, 0.03, -0.15])    # the back
+
+
 RECIPES = {
     'goo': {
         'height': 1.6, 'mid': 0.53,                     # the sphere's middle at 53 % of the height
@@ -171,6 +282,12 @@ RECIPES = {
             ('split', goo_split, [0.58, 0.98, 0.42]),
             ('flood', goo_flood, [0, 0.2, 0.0]),
         ],
+    },
+    'clay': {
+        'skin': True,
+        'shapes': [('mallet', clay_mallet), ('slam', clay_slam), ('snake', clay_snake), ('pancake', clay_pancake), ('tall', clay_tall),
+                   ('ball', clay_ball), ('lump', clay_lump), ('split', clay_split),
+                   ('dent1', clay_dent1), ('dent2', clay_dent2), ('dent3', clay_dent3), ('dent4', clay_dent4)],
     },
 }
 
@@ -201,10 +318,11 @@ def normals(P, I, weld):
 
 
 def main():
-    args = sys.argv[1:]; dbg = None
+    args = [a for a in sys.argv[1:] if a != '--weld']; dbg = None
     if '--debug' in args: k = args.index('--debug'); dbg = args[k + 1]; del args[k:k + 2]
     if len(args) != 3 or args[1] not in RECIPES: print(__doc__); sys.exit(1)
     src, rname, dst = args; RC = RECIPES[rname]
+    if RC.get('skin'): return main_skin(src, RC, dst, dbg, weld='--weld' in sys.argv)
     j, B = read(src)
     mesh = j['meshes'][0]; prim = mesh['primitives'][0]
     if len(j['meshes']) != 1 or len(mesh['primitives']) != 1: sys.exit('one mesh with one primitive only (a Meshy rig)')
@@ -254,6 +372,144 @@ def main():
     write(dst, j, B)
     print('%s: %d vertices (rigid piece %d), height %.2f m' % (os.path.basename(src), len(P), int(rig.sum()), H))
     for r in report: print('  %-7s min %s max %s' % r)
+    print('wrote', dst, os.path.getsize(dst), 'bytes')
+
+
+def add_sparse(j, B, d, typ, n):
+    """a target that moves only some vertices: a sparse accessor (indices + values), zeros everywhere else"""
+    idx = np.nonzero(np.abs(d).max(1) > 1e-7)[0].astype(np.uint32)
+    if len(idx) > n * 0.6 or len(idx) == 0:
+        if len(idx) == 0: idx = np.array([0], np.uint32)
+        else: return add_acc(j, B, d, typ)
+    while len(B) % 4: B.append(0)
+    io_ = len(B); B.extend(idx.tobytes()); j['bufferViews'].append({'buffer': 0, 'byteOffset': io_, 'byteLength': int(idx.nbytes)})
+    iv = len(j['bufferViews']) - 1
+    vals = np.ascontiguousarray(d[idx].astype(np.float32)); vo = len(B); B.extend(vals.tobytes())
+    j['bufferViews'].append({'buffer': 0, 'byteOffset': vo, 'byteLength': int(vals.nbytes)}); vv = len(j['bufferViews']) - 1
+    full = np.zeros_like(d, dtype=np.float32); full[idx] = vals
+    j['accessors'].append({'componentType': 5126, 'count': int(n), 'type': typ, 'min': [float(x) for x in full.min(0)], 'max': [float(x) for x in full.max(0)],
+                           'sparse': {'count': int(len(idx)), 'indices': {'bufferView': iv, 'componentType': 5125}, 'values': {'bufferView': vv}}})
+    return len(j['accessors']) - 1
+
+
+def weld_mesh(j, B, prim):
+    """join the vertices that share a place + UV (Meshy's rig returned the Girl split per face, flat normals) and give them smooth normals"""
+    at = prim['attributes']; P = acc(j, B, at['POSITION']).astype(np.float64); U = acc(j, B, at['TEXCOORD_0']).astype(np.float64)
+    key = np.round(np.c_[P, U], 5); _, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
+    inv = inv.reshape(-1); I = acc(j, B, prim['indices']).reshape(-1).astype(np.int64)
+    I2 = inv[I]; keep = first
+    for k in list(at.keys()):
+        if k == 'TANGENT': del at[k]; continue                      # three.js makes its own when a normal map has none
+        a = j['accessors'][at[k]]; arr = acc(j, B, at[k])[keep]
+        if a['componentType'] == 5126: at[k] = add_acc(j, B, arr.astype(np.float32), a['type'])
+        else:
+            while len(B) % 4: B.append(0)
+            o = len(B); data = np.ascontiguousarray(arr).tobytes(); B.extend(data)
+            j['bufferViews'].append({'buffer': 0, 'byteOffset': o, 'byteLength': len(data)})
+            j['accessors'].append({'bufferView': len(j['bufferViews']) - 1, 'componentType': a['componentType'], 'count': int(len(arr)), 'type': a['type'], **({'normalized': True} if a.get('normalized') else {})})
+            at[k] = len(j['accessors']) - 1
+    P2 = P[keep]; wk = {}; weld = np.array([wk.setdefault(p, len(wk)) for p in map(tuple, np.round(P2, 5))])
+    at['NORMAL'] = add_acc(j, B, normals(P2, I2, weld).astype(np.float32), 'VEC3')
+    while len(B) % 4: B.append(0)
+    o = len(B); data = I2.astype(np.uint32).tobytes(); B.extend(data)
+    j['bufferViews'].append({'buffer': 0, 'byteOffset': o, 'byteLength': len(data)})
+    j['accessors'].append({'bufferView': len(j['bufferViews']) - 1, 'componentType': 5125, 'count': int(len(I2)), 'type': 'SCALAR'})
+    prim['indices'] = len(j['accessors']) - 1
+    print('welded %d -> %d vertices' % (len(P), len(keep)))
+
+
+def compact(j, B):
+    """drop the buffer views nothing points at any more (after a weld) and pack the buffer again"""
+    used = set()
+    for a in j['accessors']:
+        if 'bufferView' in a: used.add(a['bufferView'])
+        sp = a.get('sparse')
+        if sp: used.add(sp['indices']['bufferView']); used.add(sp['values']['bufferView'])
+    for im in j.get('images', []):
+        if 'bufferView' in im: used.add(im['bufferView'])
+    live = [i for i in range(len(j['bufferViews'])) if i in used]
+    # accessors nothing points at stay (harmless) but their views must exist: drop accessors not referenced
+    ref = set()
+    for m in j['meshes']:
+        for p in m['primitives']:
+            ref.update(p['attributes'].values()); ref.add(p.get('indices'))
+            for t in p.get('targets', []): ref.update(t.values())
+    for s in j.get('skins', []):
+        if 'inverseBindMatrices' in s: ref.add(s['inverseBindMatrices'])
+    for an in j.get('animations', []):
+        for sm_ in an['samplers']: ref.add(sm_['input']); ref.add(sm_['output'])
+    ref.discard(None)
+    amap = {}; acc2 = []
+    for i, a in enumerate(j['accessors']):
+        if i in ref: amap[i] = len(acc2); acc2.append(a)
+    used = set()
+    for a in acc2:
+        if 'bufferView' in a: used.add(a['bufferView'])
+        sp = a.get('sparse')
+        if sp: used.add(sp['indices']['bufferView']); used.add(sp['values']['bufferView'])
+    for im in j.get('images', []):
+        if 'bufferView' in im: used.add(im['bufferView'])
+    vmap = {}; nb = bytearray(); views = []
+    for i, v in enumerate(j['bufferViews']):
+        if i not in used: continue
+        while len(nb) % 4: nb.append(0)
+        o = v.get('byteOffset', 0); nv = dict(v); nv['byteOffset'] = len(nb); nb.extend(B[o:o + v['byteLength']])
+        vmap[i] = len(views); views.append(nv)
+    for a in acc2:
+        if 'bufferView' in a: a['bufferView'] = vmap[a['bufferView']]
+        sp = a.get('sparse')
+        if sp: sp['indices']['bufferView'] = vmap[sp['indices']['bufferView']]; sp['values']['bufferView'] = vmap[sp['values']['bufferView']]
+    for im in j.get('images', []):
+        if 'bufferView' in im: im['bufferView'] = vmap[im['bufferView']]
+    for m in j['meshes']:
+        for p in m['primitives']:
+            p['attributes'] = {k: amap[v] for k, v in p['attributes'].items()}
+            if 'indices' in p: p['indices'] = amap[p['indices']]
+            if 'targets' in p: p['targets'] = [{k: amap[v] for k, v in t.items()} for t in p['targets']]
+    for s in j.get('skins', []):
+        if 'inverseBindMatrices' in s: s['inverseBindMatrices'] = amap[s['inverseBindMatrices']]
+    for an in j.get('animations', []):
+        for sm_ in an['samplers']: sm_['input'] = amap[sm_['input']]; sm_['output'] = amap[sm_['output']]
+    j['accessors'] = acc2; j['bufferViews'] = views
+    return nb
+
+
+def main_skin(src, RC, dst, dbg, weld=False):
+    j, B = read(src)
+    mesh = j['meshes'][0]; prim = mesh['primitives'][0]
+    if len(j['meshes']) != 1 or len(mesh['primitives']) != 1: sys.exit('one mesh with one primitive only (a Meshy rig)')
+    if prim.get('targets'): sys.exit('the model already has shape keys')
+    if weld: weld_mesh(j, B, prim)
+    at = prim['attributes']
+    P = acc(j, B, at['POSITION']).astype(np.float64); N0 = acc(j, B, at['NORMAL']).astype(np.float64)
+    I = acc(j, B, prim['indices']).reshape(-1).astype(np.int64)
+    JI = acc(j, B, at['JOINTS_0']).astype(np.int64); JW = acc(j, B, at['WEIGHTS_0']).astype(np.float64)
+    if JW.max() > 1.5: JW = JW / 255.0
+    sk = j['skins'][0]; names = [j['nodes'][n]['name'] for n in sk['joints']]
+    IBM = acc(j, B, sk['inverseBindMatrices']).astype(np.float64).reshape(-1, 4, 4).transpose(0, 2, 1)   # column-major
+    J = {nm: np.linalg.inv(IBM[k])[:3, 3] for k, nm in enumerate(names)}
+    def w(*bones):
+        ids = [names.index(b) for b in bones if b in names]; out = np.zeros(len(P))
+        for c in range(4): out += np.where(np.isin(JI[:, c], ids), JW[:, c], 0)
+        return out
+    H = P[:, 1].max() - P[:, 1].min()
+    side = 1.0 if J['RightHand'][0] > J['LeftHand'][0] else -1.0
+    fwd = 1.0 if J.get('headfront', J['Head'] + [0, 0, 1])[2] >= J['Head'][2] else -1.0
+    wk = {}; weld_ = np.array([wk.setdefault(p, len(wk)) for p in map(tuple, np.round(P, 5))])
+    C = {'P': P, 'N': normals(P, I, weld_), 'H': H, 'J': J, 'w': w, 'side': side, 'fwd': fwd}
+    print('%s: %d vertices, height %.2f m, right arm x %+d, face z %+d' % (os.path.basename(src), len(P), H, side, fwd))
+    tn, targets = [], []
+    for name, fn in RC['shapes']:
+        Pt = fn(C); Nt = normals(Pt, I, weld_)
+        dP = Pt - P; dN = np.where(np.abs(dP).max(1, keepdims=True) > 1e-7, Nt - C['N'], 0)
+        targets.append({'POSITION': add_sparse(j, B, dP, 'VEC3', len(P)), 'NORMAL': add_sparse(j, B, dN, 'VEC3', len(P))})
+        tn.append(name); mv = int((np.abs(dP).max(1) > 1e-7).sum())
+        print('  %-8s moves %6d  min %s max %s' % (name, mv, Pt.min(0).round(2).tolist(), Pt.max(0).round(2).tolist()))
+        if dbg: _debug(dbg, name, Pt, I, np.zeros(len(P), bool))
+    prim['targets'] = targets; mesh['weights'] = [0.0] * len(targets)
+    mesh.setdefault('extras', {})['targetNames'] = tn
+    if weld: B = compact(j, B)
+    write(dst, j, B)
     print('wrote', dst, os.path.getsize(dst), 'bytes')
 
 

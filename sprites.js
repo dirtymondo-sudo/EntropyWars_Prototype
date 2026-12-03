@@ -665,6 +665,7 @@ const RACE_SPRITE_GENDERS = {
   'origami girl': 'female',   // 2026-11-27 THE ORIGAMI GIRL
   'hourglass girl': 'female',   // 2026-12-03 THE HOURGLASS (mondo: a girl; three forms, one gender)
   'glass saint': 'female',   // 2026-12-03 THE STAINED GLASS SAINT
+  'claymation': 'both',   // 2026-12-03 THE CLAYMATION KID + GIRL (one race: the Kid is the male, the Girl the female)
   'harpy': 'female',   // 2026-11-28 THE HARPY + THE MOTH QUEEN
   'cherub': 'male',   // 2026-11-28 THE CHERUB + THE SERAPH (divine creatures; one form each, no ♂/♀)
   'seraph': 'male',
@@ -877,6 +878,7 @@ const _CHARACTER_SPRITES = {
   'flower girl': `${_S}/Races/flower_girl/female/flower_girl_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)
   'origami girl': `${_S}/Races/origami_girl/female/origami_girl_px.png`,   // 2026-11-27 THE ORIGAMI GIRL — 128x128 pixel sprite (Sprite AI restyle of a straight-on render of her model)
   'glass saint': `${_S}/Races/glass_saint/female/glass_saint_px.png`,   // 2026-12-03 THE STAINED GLASS SAINT — 128x128 sprite (a render of her model)
+  'claymation': 'https://cdn.entropywars.net/Assets/characters/races/claymation/male/claymation_kid_px.png',   // 2026-12-03 THE CLAYMATION KID — 128x128 sprite (a render of his model)
   'harpy': `${_S}/Races/harpy/female/harpy_px.png`,   // 2026-11-28 THE HARPY — 128x128 pixel sprite (Sprite AI restyle of a straight-on render of her model)
   'cherub': `${_S}/Races/cherub/male/cherub_px.png`,   // 2026-11-28 THE CHERUB — 128x128 pixel sprite (Sprite AI restyle of the concept mondo picked)
   'seraph': `${_S}/Races/seraph/male/seraph_px.png`,   // 2026-11-28 THE SERAPH — 128x128 pixel sprite (Sprite AI restyle of the concept mondo picked)
@@ -1032,6 +1034,7 @@ const FOOTBALL_SPRITE = `${_S}/football.png`;
 // 2026-11-17 (mondo: female nordic + siren): their own 128x128 sprites, Sprite AI restyles of each new Meshy model's front render.
 // The mermaid woman keeps her blue sprite: her new model was made to match it.
 const _NEW_FEMALE_SPRITES = {
+  'claymation': 'https://cdn.entropywars.net/Assets/characters/races/claymation/female/claymation_girl_px.png',   // 2026-12-03 THE CLAYMATION GIRL — 128x128 sprite (a render of her model)
   'sorcerer': 'https://cdn.entropywars.net/Assets/characters/races/sorcerer/female/sorceress_px.png',   // 2026-12-01 THE WIZARD SPLIT — the Sorceress's 128x128 pixel sprite (Sprite AI restyle of mondo's picked concept)
   'wizard': 'https://cdn.entropywars.net/Assets/characters/races/wizard/female/wizardf_px.png',   // 2026-12-01 THE WIZARD SPLIT — the female Wizard (same way)
   'succubus': 'https://cdn.entropywars.net/Assets/characters/races/succubus/female/succubus_f_px2.png',   // 2026-11-28 THE SUCCUBUS REMAKE (Sprite AI restyle of her v3 model's front render)
@@ -1064,6 +1067,7 @@ const _NEW_FEMALE_SPRITES = {
   'martian': `${_S}/Races/martian/female/martian_f_px.png`,   // 2026-11-27 THE NEW CHARACTERS — the female martian
 };
 const _NEW_MALE_SPRITES = {
+  'claymation': 'https://cdn.entropywars.net/Assets/characters/races/claymation/male/claymation_kid_px.png',   // 2026-12-03 THE CLAYMATION KID — 128x128 sprite (a render of his model)
   'nordic': 'https://cdn.entropywars.net/Assets/characters/races/nordic/male/nordic_m_v2_px.png',   // 2026-11-24 his new model (Sprite AI restyle of its front render)
   'skinwalker': 'https://cdn.entropywars.net/Assets/characters/races/skinwalker/male/skinwalker_px.png',   // 2026-11-24 its new model, not a werewolf
   'weatherman': `${_S}/Races/weatherman/male/weatherman_px.png`,   // 2026-11-24 THE WEATHERMAN + NEWS ANCHOR
@@ -3233,6 +3237,21 @@ const RACE_MODELS_3D = {
       model: 'https://cdn.entropywars.net/Assets/characters/races/glass_saint/female/Meshy_AI_glass_saint_v2_Running.glb',
       breakable: 'glass', sway: { wings: 'glass' },
       heightRatio: 0.98, basicAttackKind: 'magic',
+    }),
+  },
+  /* 😁 THE CLAYMATION KID + GIRL (2026-12-03, thread "Build the Claymation Kid unit"; mondo picked Kid A + Girl A, "make sure the girl a
+     model doesnt have a stand"): Meshy models from Claude's concepts (project files claymation-kid/), the Girl's display stand cut off,
+     both rigged by Meshy, then the clay shape keys baked in by bake-shapes.py (recipe clay: mallet slam snake pancake tall ball lump split
+     dent1-4; --weld on the Girl). They move at 12 poses a second (stepFps, THE STOP-MOTION); three-renderer.js THE CLAYMATION KID steps
+     the shapes with it, boils, presses his dents, holds the ball, stands the Claysaurus up and brings the Animator's Hand down. */
+  'claymation': {
+    male: _mkUAL('claymation/male', 'claymation_kid', {
+      model: 'https://cdn.entropywars.net/Assets/characters/races/claymation/male/claymation_kid_shapes.glb', shapeKeys: 'clay', stepFps: 12,
+      heightRatio: 0.7, basicAttackKind: 'punch',
+    }),
+    female: _mkUAL('claymation/female', 'claymation_girl', {
+      model: 'https://cdn.entropywars.net/Assets/characters/races/claymation/female/claymation_girl_shapes.glb', shapeKeys: 'clay', stepFps: 12,
+      heightRatio: 0.88, basicAttackKind: 'punch',
     }),
   },
   'origami girl': {
@@ -8465,6 +8484,7 @@ const RACE_SPRITES = {
   'flower girl': `${_S}/Races/flower_girl/female/flower_girl_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)
   'origami girl': `${_S}/Races/origami_girl/female/origami_girl_px.png`,   // 2026-11-27 THE ORIGAMI GIRL — 128x128 pixel sprite (Sprite AI restyle of a straight-on render of her model)
   'glass saint': `${_S}/Races/glass_saint/female/glass_saint_px.png`,   // 2026-12-03 THE STAINED GLASS SAINT — 128x128 sprite (a render of her model)
+  'claymation': 'https://cdn.entropywars.net/Assets/characters/races/claymation/male/claymation_kid_px.png',   // 2026-12-03 THE CLAYMATION KID — 128x128 sprite (a render of his model)
   'harpy': `${_S}/Races/harpy/female/harpy_px.png`,   // 2026-11-28 THE HARPY — 128x128 pixel sprite (Sprite AI restyle of a straight-on render of her model)
   'cherub': `${_S}/Races/cherub/male/cherub_px.png`,   // 2026-11-28 THE CHERUB — 128x128 pixel sprite (Sprite AI restyle of the concept mondo picked)
   'seraph': `${_S}/Races/seraph/male/seraph_px.png`,   // 2026-11-28 THE SERAPH — 128x128 pixel sprite (Sprite AI restyle of the concept mondo picked)
