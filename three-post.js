@@ -2645,6 +2645,9 @@ const ThreePost = (function () {
     var UNIT_LIGHT_DISTANCE        = 320;
     var UNIT_LIGHT_DECAY           = 1.6;
     var UNIT_LIGHT_HEIGHT          = 64;
+    /* 💗 THE NEON SIGN GIRL (2026-12-03): her lamp is pink and brighter (she IS the light), steady (no timed flicker, mondo
+       11-29); dark (0) while she is invisible (Flicker) so the light never gives her away. */
+    var NEON_SIGN_LIGHT_COLOR      = 0xff3fae;
 
     function rebuildUnitLights(units, unitSurfaceYFn, tileSize) {
         if (!_scene) return;
@@ -2680,7 +2683,7 @@ const ThreePost = (function () {
             if (!u) continue;
 
             var surfY = (u.dead || u._dying) ? 0 : unitSurfaceYFn(u);
-            var pl = new THREE.PointLight(UNIT_LIGHT_COLOR, baseIntensity, UNIT_LIGHT_DISTANCE, UNIT_LIGHT_DECAY);
+            var pl = new THREE.PointLight(u.race === 'neon sign girl' ? NEON_SIGN_LIGHT_COLOR : UNIT_LIGHT_COLOR, baseIntensity, UNIT_LIGHT_DISTANCE, UNIT_LIGHT_DECAY);   // 💗 THE NEON SIGN GIRL: her lamp is her own pink
             pl.position.set(u.x * ts + ts / 2, surfY + UNIT_LIGHT_HEIGHT, u.y * ts + ts / 2);
             _unitLightGroup.add(pl);
             _unitLights.push({ light: pl, unit: u, unitId: u.id });
@@ -2715,6 +2718,7 @@ const ThreePost = (function () {
             }
             var flicker = 1.0 + 0.06 * Math.sin(now * 3.5 + i * 2.1) + 0.03 * Math.sin(now * 7.8 + i * 4.3);
             entry.light.intensity = baseIntensity;   // STEADY (mondo 11-29: no light breathes on a timer)
+            if (u && u.race === 'neon sign girl') entry.light.intensity = (u.status && u.status.invisible > 0) ? 0 : baseIntensity * 1.6;   // 💗 THE NEON SIGN GIRL
         }
     }
 

@@ -445,6 +445,7 @@ const FINISHERS = {
     'glass saint':    { id: 'fin_glass_saint', name: 'Canonized', glyph: '⛪', type: 'divine', sig: 'flashFrozen', built: true, tagline: 'NOW IN STAINED GLASS', lines: [['⛪ CANONIZED', '🪟 NOW IN STAINED GLASS']], desc: 'The victim is set in lead and coloured glass like a church window, admired once, and shattered with a fingertip.' },   // 2026-12-03 THE STAINED GLASS SAINT (mondo picked look C, the battle angel with the visor) (borrows the Crystal Guardian's Flash Frozen staging: turned to glass, shattered)
     'tangram':        { id: 'fin_tangram', name: 'Seven Boards of Skill', glyph: '🧩', type: 'anomaly', sig: 'thousandCuts', built: true, overlay: 'sevenBoards', tagline: 'EVERY PIECE IN ITS PLACE', desc: 'Seven bright cuts slice the victim into the seven tans, wearing its own skin; the pieces fall flat and slide together into the solved square on the floor.' },   // 2026-12-02 THE TANGRAM (mondo approved the plan: "Seven Boards of Skill", 七巧板, the Chinese name of the puzzle) (borrows the thousandCuts staging for the cuts; the cutting is three-renderer.js SEVEN BOARDS OF SKILL)
     'topiary':        { id: 'fin_topiary', name: 'Best in Show', glyph: '🏅', type: 'anomaly', sig: 'thousandCuts', built: true, overlay: 'bestInShow', tagline: 'FIRST PRIZE', desc: 'The shears flash and the victim is clipped into a hedge statue of itself, mid-scream; a prize rosette is pinned on it.' },   // 2026-12-03 THE TOPIARY (the plan mondo approved 12-02) (borrows the thousandCuts staging for the cuts; the statue is three-vfx-effects.js tpact bestinshow)
+    'neon sign girl': { id: 'fin_neon_sign_girl', name: 'Sign of the Times', glyph: '💗', type: 'anomaly', sig: 'lastCall', built: true, overlay: 'neonSign', tagline: 'CLOSED FOR GOOD', desc: 'The casino floor stands up round the victim and every light on it finds them. When the lights come down the victim is only a pink neon outline of itself, buzzing, and then the sign goes dark.' },   // 2026-12-03 THE NEON SIGN GIRL (plan approved 12-03; borrows the lastCall staging, her home is the Strip outside the Casino; the neon outline is three-renderer.js SIGN OF THE TIMES)
     'abomination':    { id: 'fin_abomination', name: 'Too Much Body', glyph: '🫀', type: 'anomaly', sig: 'blurryFootage', built: true, tagline: 'IT HAS MORE ARMS THAN YOU', desc: 'Every arm, every tentacle and every mouth it has comes down on the victim at once, and then it is a little bigger.' },   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name) (borrows the blurryFootage staging)
     'farmer':         { id: 'fin_farmer', name: 'Reap What You Sow', glyph: '🌾', type: 'human', sig: 'gardenVariety', built: true, tagline: 'HARVEST TIME', desc: 'The field comes up all at once round the victim, and the pitchfork comes down with the season.' },   // 2026-11-19 THE COMING RACES (mondo OK'd the kits) (borrows the gardenVariety staging)
     'jellyfish ufo':  { id: 'fin_jellyfish_ufo', name: 'Abyssal Glow', glyph: '🪼', type: 'anomaly', sig: 'theBloom', built: true, tagline: 'LIGHTS IN THE DEEP', desc: 'The bell lights the victim from the inside like the things that live in the dark, brighter and brighter, then everything goes dark.' },   // 2026-11-19 THE COMING RACES (mondo OK'd the kits) (borrows the theBloom staging)
@@ -463,7 +464,7 @@ const FINISHERS = {
     'loch ness monster': { id: 'fin_loch_ness_monster', name: 'Nessie Surfaces', glyph: '🦕', type: 'anomaly', sig: 'nessieSurfaces', built: true, tagline: 'ONE BLURRY PHOTO', desc: 'The loch rises through the map, the neck comes up under the victim, and the only evidence is out of focus.' },
     'yeti':           { id: 'fin_yeti', name: 'Avalanche', glyph: '🏔', type: 'anomaly', sig: 'avalanche', built: true, tagline: 'THE MOUNTAIN CAME TO YOU', desc: 'A mountain\'s worth of snow arrives from off the map and stops exactly on the victim.' },
     'barbarella':     { id: 'fin_barbarella', name: 'Space Disco', glyph: '🪩', type: 'tech', sig: 'spaceDisco', built: true, tagline: 'THE FINALE', desc: 'Every aerial shell at once, the mirror ball the size of a moon, and the victim has the worst seat in the house.' },
-    'black goo':      { id: 'fin_black_goo', name: 'Assimilated', glyph: '🫧', type: 'unholy', sig: 'assimilated', built: true, tagline: 'WE ARE MANY', desc: 'The ooze rises from every tile, takes the victim apart, and puts on their face.' },
+    'black goo':      { id: 'fin_black_goo', name: 'Assimilated', glyph: '🫧', type: 'unholy', sig: 'assimilated', built: true, tagline: 'WE ARE MANY', desc: 'The ooze spreads over every square on the board. When it pulls back, the victim is gone.' },   // 2026-12-02 mondo: "his finisher should be him stretching out over the whole board" (and the Goo wears no faces)
     'golem':          { id: 'fin_golem', name: 'Eruption', glyph: '🌋', type: 'divine', sig: 'eruption', built: true, tagline: 'THE MOUNTAIN OPENS', desc: 'The tile under the victim rises into a volcano and the volcano has one thing to say.' },
     'ice queen':      { id: 'fin_ice_queen', name: 'Flash Frozen', glyph: '🧊', type: 'divine', sig: 'flashFrozen', built: true, tagline: 'CENTREPIECE', desc: 'The victim is frozen mid-scream, admired from three angles, and shattered with a fingertip.' },
     'juggernaut':     { id: 'fin_juggernaut', name: 'Through the Wall', glyph: '🧱', type: 'unholy', sig: 'throughTheWall', built: true, tagline: 'AND THE NEXT ONE', desc: 'The charge starts three maps over and carries the victim through every wall between here and the edge.' },
@@ -733,6 +734,7 @@ const RACE_ELEMENT_AFFINITY = {
     'glass saint': { sonic: 'weak', earth: 'weak', light: 'resist' },   // 2026-12-03 THE STAINED GLASS SAINT (mondo picked look C, the battle angel with the visor): a held note shatters glass, so does a rock; light pours through her
     'tangram': { fire: 'weak' },   // 2026-12-02 THE TANGRAM (plan: wood burns)
     'topiary': { fire: 'weak', water: 'resist' },   // 2026-12-03 THE TOPIARY (plan: a hedge burns, and drinks the rain)
+    'neon sign girl': { water: 'weak', sonic: 'weak', lightning: 'resist' },   // 2026-12-03 THE NEON SIGN GIRL (plan: water shorts her out, a shout cracks the glass; she runs on current)
     'point guard': { wind: 'resist', ice: 'weak' },   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD: quick on his feet; the cold gets in his knees
     'music producer': { sonic: 'resist', water: 'weak' },   // 2026-11-24 THE MUSIC PRODUCER: he lives in the loud; water and his gear do not mix
     'streamer': { sonic: 'resist', light: 'weak' },   // 2026-11-18 THE STREAMER + E-GIRL (mondo approved the kit): the headset is on; never sees the sun
@@ -3329,6 +3331,10 @@ const RACE_PROFILES = {
         label: 'Topiary',
         types: ['anomaly']
     },
+    'neon sign girl': {   // 2026-12-03 THE NEON SIGN GIRL (mondo picked look 8A: a woman-shaped neon sign, pink outline, blue swimsuit tubes, a transformer box at her waist) — female only
+        label: 'Neon Sign Girl',
+        types: ['anomaly']
+    },
     'tangram': {   // 2026-12-02 THE TANGRAM (mondo: "a tangram unit, similar to origami girl"; "some characters dont need a backstory, they are just cool and self explanatory") — seven wooden tans
         label: 'Tangram',
         types: ['anomaly']
@@ -4151,6 +4157,11 @@ const PASSIVE_DEFS = {
         id: 'cenHitAndRun', icon: '🏹', name: 'Hit and Run',
         desc: 'Half archer, half horse. Once a turn, the first time it hits an enemy it is Quickened (+1 move) until the end of its next turn, to ride away. On a turn it has moved, its basic shot cannot be dodged.',
     },
+    nsTheGlow: {   // 2026-12-03 THE NEON SIGN GIRL: THE GLOW (the round-end detection sweep, battle.js; not while she is invisible herself)
+        id: 'nsTheGlow', icon: '💗', name: 'The Glow',
+        desc: 'She is the light. At the end of each round, no enemy next to her stays invisible. (Off while she has switched herself off.)',
+        revealInvisibleWithin: 1,
+    },
     chSpirit: {   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD: battle.js THE CHEERLEADER + THE POINT GUARD (_chAfterCast)
         id: 'chSpirit', icon: '📣', name: 'Spirit',
         desc: 'Each of her spells adds 1 Spirit (up to 3). A spell she casts at 3 Spirit is a STUNT: when it lands, she and every ally within 3 heal a SMALL amount and lose 1 debuff, and the Spirit starts over.',
@@ -4381,6 +4392,7 @@ const RACE_PASSIVES = {
     'actor':         ['acInCharacter'],   // 2026-11-27 THE ACTOR
     'centaur':       ['cenHitAndRun'],   // 2026-11-24 THE CENTAUR
     'cheerleader':   ['chSpirit'],   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD
+    'neon sign girl': ['nsTheGlow'],   // 2026-12-03 THE NEON SIGN GIRL
     'princess':      ['prDamsel'],   // 2026-11-24 THE PRINCESS
     'hourglass girl': ['hgSandRuns'],   // 2026-12-03 THE HOURGLASS
     'venus':         ['vnAdored'],   // 2026-11-30 VENUS + THE EMPEROR
@@ -4480,7 +4492,7 @@ const RACE_MERGED = { 'nun': { race: 'priest', gender: 'female' } };
 /* 👁🌑 THE REALM WINDOW: races that SEE a Shadow Realm pair on their own turns (they cannot touch it). A projecting
    spirit both sees and touches (battle.js unitSeesRealm / unitCrossesRealm). */
 const REALM_SIGHT_RACES = ['ghost', 'shadow entity'];
-const AVAILABLE_RACES = ['cherub', 'seraph', 'pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'janus', 'actor', 'octopus girl', 'saturn', 'interface', 'artist', 'tarotdactyl', 'sophia', 'archon', 'ouroboros', 'venus', 'emperor', 'witch', 'sorcerer', 'hydra', 'barbarian', 'amazon', 'rider', 'mammoth', 'beast tamer', 'tangram', 'hourglass girl', 'glass saint', 'topiary'];
+const AVAILABLE_RACES = ['cherub', 'seraph', 'pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'janus', 'actor', 'octopus girl', 'saturn', 'interface', 'artist', 'tarotdactyl', 'sophia', 'archon', 'ouroboros', 'venus', 'emperor', 'witch', 'sorcerer', 'hydra', 'barbarian', 'amazon', 'rider', 'mammoth', 'beast tamer', 'tangram', 'hourglass girl', 'glass saint', 'topiary', 'neon sign girl'];
 /* THE COMING RACES (2026-11-19, mondo: "wire them in the game at least in the relation web, give them sprite ai portraits ... my associate
    [does] their spell and combat plan on another account"): races whose model, sprite and name are in (sprites.js RACE_MODELS_3D,
    RACE_PROFILES) but whose kit is not. They are NOT playable: the Relationship Web lists them (docs/plans/story-web/build/fresh.js).
@@ -4737,6 +4749,7 @@ const RACE_CLASS = {
     'snowman': 'tank',   // 2026-11-27 THE SNOWMAN (mondo: "a new character, Snowman ... unique animations for its spells"): it holds a spot and the cold does the rest
     'tangram': 'specialist',   // 2026-12-02 THE TANGRAM (the plan: a mid-range skirmisher who spends his own body as ammunition)
     'topiary': 'bruiser',   // 2026-12-03 THE TOPIARY (plan: a front-line hedge that changes shape for the job)
+    'neon sign girl': 'specialist',   // 2026-12-03 THE NEON SIGN GIRL (the plan: a mid-range trickster, every move a shape her tube bends into)
     'octopus girl': 'specialist',   // 2026-11-28 THE OCTOPUS GIRL (mondo: "the octopus girl with her tentacles separately moving"): she reels them in and holds them
     'nutcracker': 'bruiser',   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells")
     'abomination': 'bruiser',   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name)
@@ -4857,6 +4870,7 @@ const RACE_TERRAIN_PREFERENCE = {
     'glass saint': 'urban',   // 2026-12-03 THE STAINED GLASS SAINT (mondo picked look C, the battle angel with the visor): her home is the Vatican's Basilica, indoors
     'tangram': 'urban',   // 2026-12-02 THE TANGRAM: his home is Classroom 7 in the D.U.M.B. (mondo), indoors
     'topiary': 'grass',   // 2026-12-03 THE TOPIARY: its home is The Lawn in the Looking-Glass Garden
+    'neon sign girl': 'urban',   // 2026-12-03 THE NEON SIGN GIRL: the Strip, outside the Casino (Disaster City's Entertainment district)
     'abomination': 'wasteland',   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name): the rot, the drains, the dark
     'farmer': 'grass',   // 2026-11-19 THE COMING RACES (mondo OK'd the kits): the fields
     'jellyfish ufo': 'deep_water',   // 2026-11-19 THE COMING RACES (mondo OK'd the kits): a sea creature: never drowns (map.js unitIsDeepWaterAdapted)
@@ -5316,6 +5330,7 @@ const RACE_BASE_STATS = {
     'snowman':            { hp: 1180, mp: 150, atk: 118, def: 128, mdef: 102, int:  92, vision: 3, crt: 10, spd:  72 },   // 2026-11-27 THE SNOWMAN (mondo: "a new character, Snowman ... unique animations for its spells") — first pass on the tank median (the Yeti's row, slower: it rolls on a ball)
     'tangram':            { hp:  940, mp: 190, atk: 112, def:  72, mdef:  84, int:  96, vision: 4, crt: 16, spd: 118 },   // 2026-12-02 THE TANGRAM (plan approved 12-02) — a first pass for the balance lab: light, quick, his hits come back to him
     'topiary':            { hp: 1300, mp: 180, atk: 150, def: 150, mdef: 120, int:  70, vision: 4, crt: 14, spd:  90 },   // 2026-12-03 THE TOPIARY — a first pass for the balance lab: sturdy, slow, the shapes do the rest
+    'neon sign girl':     { hp:  820, mp: 230, atk:  92, def:  58, mdef:  98, int: 118, vision: 5, crt: 14, spd: 124 },   // 2026-12-03 THE NEON SIGN GIRL (plan approved 12-03) — a first pass for the balance lab: glass and current, light and quick, sees far (she is the light)
     'octopus girl':       { hp:  960, mp: 200, atk: 118, def:  92, mdef: 112, int: 120, vision: 3, crt: 16, spd: 100 },   // 2026-11-28 THE OCTOPUS GIRL (mondo: "the octopus girl with her tentacles separately moving") — first pass on the specialist median: a grappler that casts
     'nutcracker':         { hp: 1120, mp: 130, atk: 138, def: 135, mdef:  80, int:  60, vision: 3, crt: 16, spd: 110 },   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells") — first pass on the bruiser median (hard wood)
     'abomination':        { hp: 1250, mp: 150, atk: 144, def: 110, mdef:  90, int:  72, vision: 3, crt: 12, spd:  80 },   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name) — first pass from the plan: slow, heavy, its limbs are its shield; LAB LOOP 11-23 PASS 2: HP 1300→1250, ATK 150→144, M.ATK 90→72 (59.3% over 135 games)
@@ -5567,6 +5582,7 @@ const RACE_PHYSIQUE = {
     'snowman':             { h: 2.10, w: 380 },   // 2026-11-27 THE SNOWMAN (mondo: "a new character, Snowman ... unique animations for its spells"): three balls of packed snow and a top hat
     'tangram':             { h: 1.81, w: 38 },   // 2026-12-02 THE TANGRAM: seven plywood tans, 0.8 m a side square, 10 cm thick
     'topiary':             { h: 1.90, w: 140 },   // 2026-12-03 THE TOPIARY: the hedge knight, box, yew and a rose
+    'neon sign girl':      { h: 1.66, w: 9 },   // 2026-12-03 THE NEON SIGN GIRL: glass tubes round nothing, the box at her waist
     'octopus girl':        { h: 1.75, w: 68 },   // 2026-11-28 THE OCTOPUS GIRL (mondo: "the octopus girl with her tentacles separately moving")
     'nutcracker':          { h: 1.90, w: 60 },   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells"): a man-sized toy soldier, hat included
     'abomination':         { h: 3.10, w: 420 },   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name): the assembled body is 3.1 m from the floor to the top of its head
@@ -13413,6 +13429,32 @@ const RACE_ABILITIES = {
           animSlot: 'castAOE', animStrikeMs: 700,
           desc: 'It stops being clipped at all and bursts into a wild hedge: MEDIUM physical damage to All Enemies next to it and they are Rooted for 1 round; thorny roots wall every free square beside it, and GROWING BACK goes straight to 3. It holds the wild shape until its next turn ends and cannot move. Cooldown: 3 rounds.' },
     ],
+    'neon sign girl': [
+        /* 💗 THE NEON SIGN GIRL (2026-12-03, thread "Design the Neon Sign Girl"; mondo picked look 8A, "alright looks good,
+           continue" to the plan). FIRST PASS (numbers for the balance lab). Her one pink tube bends into each move's shape
+           (`nsShape`: battle.js _nsBeginCast -> VFX3D.fire 'nsact' -> three-renderer.js THE SIGN TUBE; `nsBig` = grown). Her rule
+           THE GLOW (passive nsTheGlow): she is the light, so no enemy next to her stays invisible past the round's end (not while
+           she is invisible herself). Notes: docs/notes/champions-combat.md "THE NEON SIGN GIRL". */
+        { id: 'nsRebend', name: 'Rebend', tier: 1, families: ['neon'], cost: 25, apCost: 1, spellType: 'anomaly',
+          element: 'lightning', type: 'damage', kind: 'dash', damageType: 'magic', dmg: 0, range: 4, dashDamage: 60, nsShape: 'arrow', nsMs: 1100,
+          desc: 'Bends herself into a neon arrow and shoots straight down a lane up to 4 squares: WEAK lightning damage to every enemy on the way, and she stands up again at the end.' },
+        { id: 'nsNeonHeart', name: 'Neon Heart', tier: 2, families: ['neon'], cost: 50, apCost: 1, cooldownRounds: 3, spellType: 'anomaly',
+          element: 'light', type: 'utility', kind: 'zoneHeal', range: 3, aoeRadius: 1, zoneDuration: 2, healPerTurn: 70, nsShape: 'heart', nsMs: 1500,
+          desc: 'Lays a big pink heart on the floor over a 3×3 within 3, for 2 rounds: every ally standing in it heals a MEDIUM amount each round. Cooldown: 3 rounds.' },
+        { id: 'nsFlicker', name: 'Flicker', tier: 2, families: ['neon'], cost: 40, apCost: 1, cooldownRounds: 3, spellType: 'anomaly',
+          element: 'lightning', type: 'buff', kind: 'buff', range: 0, statStageBoost: { atk: 1 }, statusEffects: [{ id: 'invisible', duration: 1 }],
+          desc: 'Switches herself off. Invisible for a round (until she attacks), her light goes out with her, and her next hit comes out of the dark: +1 ATK stage. Cooldown: 3 rounds.' },
+        { id: 'nsOpen', name: 'OPEN', tier: 3, families: ['neon'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'anomaly',
+          element: 'lightning', type: 'damage', kind: 'aoePull', damageType: 'magic', dmg: 60, range: 0, aoeOriginSelf: true, aoeRadius: 3, pullToCenter: true, pullDistance: 2, nsShape: 'open', nsMs: 1400,
+          desc: 'Lights up as OPEN and they all come in. Every enemy within 3 is pulled 2 squares toward her and takes WEAK lightning damage. Cooldown: 2 rounds.' },
+        { id: 'nsClosed', name: 'CLOSED', tier: 3, families: ['neon'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'anomaly',
+          element: 'lightning', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 80, range: 0, aoeOriginSelf: true, aoeRadius: 1, pushDistance: 2, statusEffects: [{ id: 'blind', duration: 1 }], nsShape: 'closed', nsMs: 1400,
+          desc: 'Flashes CLOSED in their faces. WEAK lightning damage to All Enemies next to her, pushes them back 2 squares and Blinds them for 1 round. Cooldown: 2 rounds.' },
+        { id: 'nsBlowout', name: 'Blowout', tier: 4, families: ['neon'], cost: 90, apCost: 1, cooldownRounds: 3, spellType: 'anomaly',
+          element: 'lightning', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 150, range: 0, aoeOriginSelf: true, aoeRadius: 2, statusEffects: [{ id: 'blind', duration: 1 }],
+          selfStatusAfter: [{ id: 'silence', duration: 1 }], nsShape: 'outline', nsBig: true, nsMs: 1300,
+          desc: 'Every bulb at once. HEAVY lightning damage to All Enemies within 2 and Blinds them for 1 round; the surge burns her out: Silenced for 1 round. Cooldown: 3 rounds.' },
+    ],
     'tangram': [
         /* 🧩 THE TANGRAM (2026-12-02, mondo: "a tangram unit, similar to origami girl ... seven flat polygons ... put together to form
            shapes", his exact tan sizes; the plan he approved 12-02, kit "they sound good to me"). FIRST PASS (numbers for the balance
@@ -14122,10 +14164,13 @@ const RACE_ABILITIES = {
           statusEffects: [{ id: 'poison', duration: 3 }],
           desc: 'Deals MEDIUM magic damage to All Enemies in an AOE. Applies Poison.' },
         /* THE SIGNATURE FAMILY (2026-10-23): Black Oil, this race's own. */
-        { id: 'sigEyesGoBlack', name: 'Eyes Go Black', tier: 2, families: ['blackoil'], cost: 50, apCost: 1, cooldownRounds: 3,
-          spellType: 'unholy', element: 'poison', type: 'debuff', kind: 'possess', range: 3, activations: 1,
-          statusEffects: [{ id: 'possessed', duration: 2 }], possessAfterStatus: [{ id: 'goo', duration: 2 }],
-          desc: 'The oil gets in behind the eyes. A Single Enemy within 3 tiles takes its next activation under your orders, and comes back Gooed for 2 rounds. Bosses cannot be taken. Cooldown: 3 rounds.' },
+        /* 🫧 REEL IN (2026-12-02, mondo: "for eyes go black just change the spell", then picked Reel In): Eyes Go Black took an
+           enemy over, and the Goo rides no hosts (his ruling). Same slot, cost and cooldown: the body pours out in a long spout,
+           grabs, and drags the enemy to the square beside it, Gooed, where Absorb and Engulf reach. */
+        { id: 'sigReelIn', name: 'Reel In', tier: 2, families: ['blackoil'], cost: 50, apCost: 1, cooldownRounds: 3,
+          spellType: 'unholy', element: 'poison', type: 'debuff', kind: 'pull', range: 3, pullDistance: 2,
+          statusEffects: [{ id: 'goo', duration: 2 }],
+          desc: 'The body pours out in a long spout and grabs. Drags a Single Enemy within 3 tiles 2 tiles toward you and Goos it for 2 rounds. Cooldown: 3 rounds.' },
         { id: 'sigEngulf', name: 'Engulf', tier: 4, families: ['blackoil'], cost: 100, apCost: 1, cooldownRounds: 2, spellType: 'unholy',
           element: 'poison', type: 'damage', kind: 'lifeDrain', damageType: 'magic', dmg: 160, range: 1, drainPct: 0.5,
           bonusVsStatus: { status: 'goo', mult: 1.5 },
@@ -24316,6 +24361,7 @@ const EW_RACE_BIOMES = {
     'actor': ['urban'],   // 2026-11-27 THE ACTOR — a first pass (the Hollywood Hills are Disaster City's)
     'centaur': ['ancient', 'forest'],   // 2026-11-24 THE CENTAUR — Mount Olympus and its woods (Claude's pick: mondo named no home)
     'cheerleader': ['urban'],   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD — Disaster City University (the DCU Aftershocks)
+    'neon sign girl': ['urban', 'neon_city'],   // 2026-12-03 THE NEON SIGN GIRL — the Strip, outside the Casino
     'princess': ['arthurian'],   // 2026-11-24 THE PRINCESS — Came A Lot
     'leopard girl': ['urban', 'tropical'],   // 2026-11-27 THE NEW RACES 5 — The Strip's stage (the Cats-musical fur), the jungle (Claude's pick)
     'draconian': ['ancient', 'desert'],   // 2026-11-27 THE NEW RACES 5 — Giza (his canon: the Draconians came for Egypt)
@@ -25063,6 +25109,7 @@ const RACE_TREE = {
     'glass saint':   ['gsShardLance', ['gsRoseWindow', 'gsRefraction'], ['gsStainedShield', 'gsKaleidoscope'], 'gsShatteredSaint'],   // 2026-12-03 THE STAINED GLASS SAINT (mondo picked look C, the battle angel with the visor): Origami Girl's layout
     'tangram':       ['tgTanToss', ['tgRocket', 'tgArrowfish'], ['tgSquareOne', 'tgPinwheel'], 'tgDissection'],   // 2026-12-02 THE TANGRAM (mondo approved the plan's kit, Origami Girl's layout)
     'topiary':       [['tpClippings', 'tpLionClip'], 'tpSwanClip', 'tpElephantClip', 'tpOvergrown'],   // 2026-12-03 THE TOPIARY (the plan's kit, mondo approved 12-02)
+    'neon sign girl': ['nsRebend', ['nsNeonHeart', 'nsFlicker'], ['nsOpen', 'nsClosed'], 'nsBlowout'],   // 2026-12-03 THE NEON SIGN GIRL (mondo approved the plan's kit 12-03)
     'abomination':   ['abGrasp', 'abManyMouths', 'abBoneCage', 'abUnfold'],   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name): its own four
     'farmer':        ['nrPitchforkJab', ['nrSowField', 'nrHayBale'], 'nrGetOffMyLand', 'nrHarvestMoon'],   // 2026-11-19 THE COMING RACES (mondo OK'd the kits)
     'jellyfish ufo': ['nrPincerClaw', ['nrBioLash', 'nrJetPulse'], 'nrVenomInjector', 'nrAbyssalOverload'],   // 2026-11-19 THE COMING RACES (mondo OK'd the kits)
@@ -26626,9 +26673,9 @@ const SPELL_FAMILIES = {
         glyph: '🛢️',
         color: '#1a1a24',
         kind: 'signature',
-        desc: 'The Black Goo\'s own: the eyes go black and the body is the oil\'s, then it engulfs the coated.',
+        desc: 'The Black Goo\'s own: it pours out of itself, drags the coated in, then engulfs them.',
         unique: 'black goo',
-        identity: { who: ['Black Oil', 'Passenger', 'Contagion'], adj: ['Oily', 'Black-Eyed', 'Seeping'], look: ['eyes gone fully black', 'oil crawling under the skin'], vibe: ['rides other bodies', 'engulfs whatever it coats'] }
+        identity: { who: ['Black Oil', 'Ooze', 'Contagion'], adj: ['Oily', 'One-Eyed', 'Seeping'], look: ['one unblinking eye', 'a body that pours'], vibe: ['drags you in', 'engulfs whatever it coats'] }
     },
     destiny: {
         id: 'destiny',
@@ -27798,6 +27845,16 @@ const SPELL_FAMILIES = {
         desc: 'A clipped hedge that is clipped again for the job: a lion that pounces, a swan that glides, an elephant that throws, and when the shears stop, a wild hedge that roots everything round it.',
         unique: 'topiary',
         identity: { who: ['Topiary', 'Hedge Knight', 'Best in Show'], adj: ['Clipped', 'Evergreen', 'Prize-Winning'], look: ['box and yew clipped into a knight', 'a white rose half painted red', 'a lion, a swan, an elephant'], vibe: ['grows back shaggier every turn', 'always clipped for the job'] }
+    },
+    neon: {   // 2026-12-03 THE NEON SIGN GIRL (plan approved 12-03) — the Neon Sign Girl's own
+        id: 'neon',
+        name: 'Neon',
+        glyph: '💗',
+        color: '#ff3fae',
+        kind: 'signature',
+        desc: 'One pink glass tube in the shape of a woman, bent on the spot into whatever the job needs: an arrow down a lane, a heart on the floor, OPEN, CLOSED, or every bulb at once.',
+        unique: 'neon sign girl',
+        identity: { who: ['Neon Sign Girl', 'Open 24 Hours', 'The Pink Outline'], adj: ['Buzzing', 'Pink', 'Hot-wired'], look: ['a woman drawn in one pink tube', 'a blue swimsuit in glass', 'a humming transformer box at her waist'], vibe: ['never flickers', 'always open'] }
     },
     tangram: {   // 2026-12-02 THE TANGRAM (mondo approved the plan) — the Tangram's own
         id: 'tangram',
@@ -30212,6 +30269,7 @@ const RACE_FAMILIES = {
     'glass saint': ['stainedglass', 'angelic', 'light', 'holyorders'],   // 2026-12-03 THE STAINED GLASS SAINT (mondo picked look C, the battle angel with the visor): her panes, the host of heaven, the light through a window, the church
     'tangram': ['tangram', 'fractal', 'ninjutsu', 'trickery'],   // 2026-12-02 THE TANGRAM (plan approved 12-02): the tans, the shapes, the shuriken throw, the sleight of hand
     'topiary': ['topiary', 'nature', 'agriculture', 'beastabilities'],   // 2026-12-03 THE TOPIARY (plan approved 12-02): the shears, the garden, the gardener's year, the animals it is clipped into
+    'neon sign girl': ['neon', 'lightning', 'trickery'],   // 2026-12-03 THE NEON SIGN GIRL (plan approved): the sign tube, the current, the vanishing act
     'abomination': ['abomination', 'nightmares', 'cosmic', 'shadow'],   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name)
     'farmer': ['farming', 'agriculture', 'humangrit', 'teamwork'],   // 2026-11-19 THE COMING RACES (mondo OK'd the kits)
     'jellyfish ufo': ['bioelectric', 'jellyfish', 'lightning', 'deepsea'],   // 2026-11-19 THE COMING RACES (mondo OK'd the kits)
@@ -30912,6 +30970,7 @@ const CAMPAIGN_RACE_PRICES = {
   'glass saint': 400,   // 2026-12-03 THE STAINED GLASS SAINT (mondo picked look C, the battle angel with the visor)
   'tangram': 400,   // 2026-12-02 THE TANGRAM (plan approved 12-02)
   'topiary': 400,   // 2026-12-03 THE TOPIARY (plan approved 12-02)
+  'neon sign girl': 400,   // 2026-12-03 THE NEON SIGN GIRL (plan approved 12-03)
   'abomination': 450,   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name)
   'farmer': 350,   // 2026-11-19 THE COMING RACES (mondo OK'd the kits)
   'jellyfish ufo': 400,   // 2026-11-19 THE COMING RACES (mondo OK'd the kits)
@@ -32864,6 +32923,7 @@ const DOOR_TEXT = {
         'deep sea fish': 'The Bermuda Triangle',   // 2026-09-30 — The Deep
         'clown': 'The Carnival',   // 2026-09-30 — the user: the carnival (HQ Room 1893, floor 4; npcSpots there)
         'bunny girl': 'The Strip',   // 2026-09-30 — The Desert
+        'neon sign girl': 'The Strip',   // 2026-12-03 THE NEON SIGN GIRL (outside the Casino)
         'sharkman': 'The Bermuda Triangle',   // 2026-09-30 — The Deep
         'crystal guardian': 'Agartha',   // 2026-09-30 — The Cavern
         'jack o lantern': 'The Haunted House',   // 2026-09-30 — the user: the graveyard (The Estate)
@@ -109489,6 +109549,7 @@ const HQ_SPAWN_RULES = {
                 { race: 'eagleman', d: 'F', n: 1, work: 'd:F', patrol: true, beat: 'CHS', homes: ['P09-03-B2'] },
                 /* Entertainment */
                 { race: 'gambler', d: 'E', n: 2, work: 'b:P08-04-B1', homes: ['P10-07-B1', 'P11-06-B2'] },           // the Casino's tables
+                { race: 'neon sign girl', g: 'female', d: 'E', n: 1, work: 'p:P08-04', homes: ['P11-06-B2'] },   // 2026-12-03 THE NEON SIGN GIRL: her post, out front of the Casino on the Strip (the plan)
                 { race: 'magician', d: 'E', n: 2, work: 'b:P09-06-B1', homes: ['P10-07-B1', 'P11-06-B2'] },          // the Cabaret
                 { race: 'mime', g: 'female', d: 'E', n: 1, work: 'p:P08-05', beat: 'B', homes: ['P10-07-B1'] },
                 { race: 'bunny girl', d: 'E', n: 1, work: 'b:P08-04-B1', homes: ['P11-06-B2'] },

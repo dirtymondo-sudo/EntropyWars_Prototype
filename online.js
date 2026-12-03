@@ -3215,7 +3215,9 @@
                          /* the pulled body's id (a P-Z pull's own line follows it) */
                          'uid',
                          /* 🎩 a Magician's trick: his side, for the rim colour (battle.js _magicianFx) */
-                         'owner'].forEach(function(k) {
+                         'owner',
+                         /* 💗 the Neon Sign Girl's sign tube: which shape it bends into, grown or not (battle.js _nsBeginCast) */
+                         'shape', 'big'].forEach(function(k) {
                             if (params[k] !== undefined) safeParams[k] = params[k];
                         });
                         if (params.hitTiles) {

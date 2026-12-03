@@ -3070,6 +3070,23 @@ shapes + the loose tans on the board by `_tgTick` after the mixer (a loose tan i
 flagged `_ew_parkClone` so _disposeR never frees the body's). Sprite: a render of the model, `Assets/characters/races/tangram/male/tangram_px.png`.
 Source files: project files `tangram-unit/model/`.
 
+## THE SHAPE KEYS (2026-12-02, thread "Rework the Black Goo as a shape-shifter")
+mondo picked pitch 1 of the shape-shifting units doc: the Black Goo, same unit, its body pours into every spell. Plan + live mock-up
+he approved: https://claude.ai/artifact/MeRLfwmz3cR9JuphwCtN6n (source /mnt/project-files/goo-shapeshifter/).
+- `bake-shapes.py <in.glb> <recipe> <out.glb> [--debug <dir>]` (numpy only) adds glTF morph targets (POSITION + NORMAL deltas,
+  `extras.targetNames`) to a one-mesh Meshy rig; the model, skin, bones and texture stay byte for byte. A shape is a function of each
+  vertex's place on a sphere round the body's middle (pol / az, +z front) and of its rest position, in mock units (1.6 tall, feet
+  at 0) - the same functions as the mock-up page. A RIGID piece (the smallest connected part: the Goo's eye, 331 vertices) never
+  deforms; it rides its socket (the body vertices within 0.13 m) or the shape's own anchor. Recipe `goo`: spout puddle column ring
+  wave maw split flood (flood = a puddle ~23 m round, the finisher). Claymation Kid = a new recipe in RECIPES.
+- R2: `Assets/characters/races/blackgoo/black_goo_shapes.glb` (sprites.js `model` + `shapeKeys: 'goo'`); the old
+  `Meshy_AI_black_goo_with_one_ey_biped_Character_output.glb` stays on R2.
+- three-renderer.js THE SHAPE KEYS: `ThreeRenderer.shapeAct(uid, steps, o)` / `shapeHas(uid)`. steps = [{ d, w: {name: weight},
+  off: [dx, dz] world metres, sink }], eased in turn; o.hold = ms before it flows back by itself, o.keep = never (death). While a
+  shape shows the skeleton is pulled to its BIND pose by the shape's weight (bone world = meshWorld * bindMatrix^-1 *
+  boneInverse^-1), so a puddle does not keep the run's legs; the clip comes back as the shape goes. Death (startDeathTween): puddle,
+  then it soaks into the square (sink) and stays. Ticked from the unit loop only while a unit is in a shape (`_shU`). Off:
+  `window.EW_NO_SHAPE_KEYS`.
 
 ## THE WING CUT + THE HALO PART (2026-12-03, the Stained Glass Saint; mondo: "are their wings and halos made separate? so they can be animated better like other models are?")
 Meshy will not model a lone stained-glass wing whole (two tries, both came back as a lead frame with holes in the mesh), so the wings
@@ -3081,6 +3098,10 @@ are CUT out of the whole-look model (look C, `angel_a.glb`) and hung on the rigg
 - `bake-halo.py <body> <source> <out> [--up 0.3]`: the biggest loose island high on the source is the ring; its picture is cropped to the
   ring's own corner of the texture; it hangs on a new bone `ewhalo` under Head. three-renderer.js turns and bobs it; THE BREAKABLE BODIES
   cut it as its own piece (`_BK_RACES.glass.halo`).
+Built: `bake-wing-cut.py c_body_running.glb angel_a.glb c_wc.glb` then `bake-halo.py c_wc.glb angel_a.glb out.glb --up 0.42 --ring 0.26`
+(sources in project files `glass-saint/`) -> `Assets/characters/races/glass_saint/female/Meshy_AI_glass_saint_v2_Running.glb`.
+v1 (`--up 0.3`) hung the ring only 6 cm over the helmet's top: in a fight the idle's head tilt hid it inside the helmet. Hang a halo
+15-20 cm clear of the head's top (her Head bone is 0.24 m under it). Probe: `playtest_glass_saint.js`.
 Built: `bake-wing-cut.py c_body_running.glb angel_a.glb c_wc.glb` then `bake-halo.py c_wc.glb angel_a.glb c_full2.glb --up 0.3`
 (sources in project files `glass-saint/`) -> `Assets/characters/races/glass_saint/female/Meshy_AI_glass_saint_Running.glb`.
 
@@ -3096,3 +3117,10 @@ Five Meshy models (project files topiary/; R2 `Assets/characters/races/topiary/m
   Throw), keeps only the base colour (metallic 0, roughness 1). three-renderer.js procRig `topiaryBody` plays them by slot
   (`TP_ANIMAL_SLOTS`). Checked frame by frame in Cycles renders before upload.
 - Sprites `topiary[_lion|_swan|_elephant|_overgrown]_px.png` (128 px): Cycles renders of the models, R2 only.
+## THE NEON SIGN GIRL'S BODY (2026-12-03, bake-neon-girl.py)
+`Assets/characters/races/neon_sign_girl/female/neon_sign_girl.glb` (+ `neon_sign_tube.glb`): the MPFB female (charactercreation/mpfb)
+shaped by MakeHuman targets from mpfb_shapes.glb (the creator's sliders x SHAPE_GAIN), kept to the largest welded skin piece (no eyes,
+teeth, lashes), hair `mh_elvs_ashley_may_hair` fitted to her head and rigid on Head, the head split off as `ns_head` (Head weight
+>= 0.5). Tubes are bevelled curves laid on her skin by plane cuts + front/back ray projections, skinned by nearest-vertex weight
+transfer. The Meshy box (project files neon-sign-girl/models/box_1.glb) shrunk to 10.5 cm, textures 256 px, rigid on Spine01 at the
+navel. MPFB bone names = Meshy's, so the shared library moves her. The hair's fringe over her face is cut (faces near the middle, brow to nose height) so the face tubes read. EVERY MATERIAL HAS ITS OWN BASE COLOUR: the optimizer (gltf-transform dedup) merged the identical ones and the tubes drew as the hidden body once. How the game draws it: champions-combat.md "THE NEON SIGN GIRL".

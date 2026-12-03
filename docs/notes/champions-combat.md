@@ -7663,6 +7663,24 @@ one colour a piece, kit as planned, male only. Race 'tangram', class specialist,
   stock burst (ogQuiet_fx): the tans are the effect. Kill switch window.EW_NO_TANGRAM_VFX.
 - Probe: playtest_tangram.js (marks c / h / e: e600 = 600 ms after his turn ends, the tans fly home). Numbers wait the balance lab.
 
+## THE BLACK GOO, A SHAPE-SHIFTER (2026-12-02, thread "Rework the Black Goo as a shape-shifter")
+mondo approved the plan (https://claude.ai/artifact/MeRLfwmz3cR9JuphwCtN6n): the body pours into a shape for every cast; the model
+side is models-assets.md "THE SHAPE KEYS". His calls the same evening: it walks on its legs and reshapes only to cast; the finisher
+is "him stretching out over the whole board"; Eyes Go Black is CHANGED (not reworded: the Goo rides no hosts), and he picked Reel In.
+- three-vfx-effects.js THE GOO'S SHAPES (`_gooStage`, off fire()'s windup / burst, relayed): `_GOO_PLAN` times its own rows by hand
+  (Goo Shot spout, Corrosive Splash column -> spout, Ooze Trail spout + puddle, Icky Surprise puddle -> column, Splash ring, Toxic
+  Nova column -> ring, Absorb maw gulps, Engulf wave -> puddle, Mitosis split, Reel In spout); any other spell it casts gets one by
+  its kind (`_gooPlanFor`: drain maw, summon split, ground puddle, self-area ring, buff column, area column -> spout, else spout).
+  Only a unit whose model has the keys answers.
+- REEL IN (`sigReelIn`, replaces `sigEyesGoBlack`; T2, 50, 1 AP, cooldown 3, family blackoil): kind `pull`, range 3, pullDistance 2,
+  Goo 2 rounds, no damage. Its tether is the new `goo` kind (three-renderer.js _TETHER_SPRITES, drawn on a canvas; battle.js
+  _tetherKindForSpell: any blackoil row). The black-eyes look (`_afBlackEyes3D`) is gone. Family text: "it pours out of itself,
+  drags the coated in, then engulfs them" (identity no longer "rides other bodies").
+- THE FLOOD (finisher Assimilated): `_gooFlood` -> the caster's own body melts, floods (`flood` key, ~5 squares round), slides its
+  middle (the eye) 80 % of the way to the victim, holds while the victim goes under (the old pools, tendrils and sinking double
+  stay), drains home and stands. THE MANY (nine figures wearing the victim's face) are gone. The camera's last beat before the hit
+  is a high god shot over the board. Codex: "The ooze spreads over every square on the board. When it pulls back, the victim is gone."
+- Probe: `UNITS="black goo:male" SPELLS=raceGooShot,… EARLY=300,700 node playtest_kitfight.js` (the probe now aims `pull` rows).
 
 ## THE STAINED GLASS SAINT (2026-12-03, thread "Design the Stained Glass Saint"; mondo picked look C: "lets go ahead and go with the original C with the helmet")
 Race `glass saint`, female only, label "Stained Glass Saint", divine, specialist, home the Vatican (a post in the Basilica's north aisle,
@@ -7732,3 +7750,31 @@ numbers for the balance lab (hp 1300, atk 150, def 150, spd 90, bruiser, grass, 
 - HOME: The Lawn, Looking-Glass Garden (Came A Lot district L, `docs/areas/camelot/districts/L.js`, square 1, 36, west hedge, looking
   over the board), baked into `site_prebuilt_camelot_ow_garden`.
 - OPEN: balance numbers; the shapes' own spell-cast clips are the bake tool's (Pounce, Glide, Throw); mondo's look.
+## THE NEON SIGN GIRL (2026-12-03, thread "Design the Neon Sign Girl"; mondo picked look 8A, approved the plan: "alright looks good, continue")
+Plan (Claude Doc) "Neon Sign Girl: build and kit plan" https://claude.ai/artifact/TvcKS9UkcLrL5G3SD4BkrB; mock-ups + Meshy box in
+project files `neon-sign-girl/`. Female only, race `'neon sign girl'`. Home: the Strip, outside the Casino (Disaster City E).
+- THE BODY READS FROM EVERY SIDE: 8A is a flat outline, so her outline is drawn OFF A HIDDEN BODY (three-renderer.js THE NEON SIGN
+  GIRL, `def.neon`): `ns_body` / `ns_head` / `ns_hair` draw depth + stencil only; four inverted-hull layers each (the team
+  outline's material: wide glow, glow, pink tube, white core; body + hair unmasked so folds inside the outline show, the head
+  stencil-masked so its face is its own tubes); `ns_tubes` (blue swimsuit, pink face / knees, dark cables) unlit; her team rim
+  widened behind the pink tube, no depth. Layers are `_ew_neonTwin`, NOT `_ew_silhouette` (the walk and the cine gate hide
+  those); they dim with the cloak (`_setEntrySpriteOpacity`) and hide with `cineSetUnitFade`. rig.neonMats rescale + dispose.
+- THE TRAPS (found on the board): (1) she draws in the TRANSPARENT queue at renderOrder 60+ (`NS_RO`), after the ground: drawn
+  first, her depth-only body let the ground skip her pixels and the black clear colour showed through. (2) three-post.js's style mask
+  inks every `_ew_modelSkin` mesh black (THE BOLD UNIT LINE): her parts get `_ew_modelSkin = false`, `_ew_pixelTagged`, layer 7 off.
+  (3) the hull widths are the mock's x1.5-2 (`NS_LAYERS`): the mock's widths vanish at board zoom, x2.5 blobs. (4) r186 numbers a new
+  Mesh's morph keys: the sign copies the loaded mesh's `morphTargetDictionary`. (5) the sign's upright shapes take the camera's whole
+  quaternion (a yaw-only turn reads skewed from the board's top-down camera).
+- THE LIGHT: three-post.js gives her unit lamp her pink (0xff3fae, x1.6), steady (no timer), 0 while she is invisible.
+- THE SIGN TUBE: `neon_sign_tube.glb` = one tube + its glow tube with shape keys (outline = her front outline, arrow, heart, open,
+  closed). A row's `nsShape` (battle.js _nsBeginCast -> VFX3D.fire 'nsact', relayed) hides her body, stands the tube where she
+  stands as her outline facing the camera, bends it into the shape where the shape goes (arrow flat down the lane, heart flat on
+  the zone, OPEN / CLOSED over her, outline grown for Blowout `nsBig`), holds `nsMs`, bends back, lights her up again.
+- KIT (first pass for the balance lab): basic attack = magic default (range 1; the plan's Zap reach 2 not yet: RACE_KITS row
+  is a one-liner if mondo wants it). T1 Rebend (dash 4, 60 lightning a body), T2 Neon Heart (zoneHeal 3x3 within 3, 70 x 2
+  rounds) | Flicker (invisible 1 + ATK +1), T3 OPEN (pull everyone within 3 in by 2, 60) | CLOSED (adjacent 80, push 2, Blind 1),
+  T4 Blowout (within 2, 150, Blind 1, she is Silenced 1). Rule THE GLOW = passive nsTheGlow (`revealInvisibleWithin: 1`; the round-end
+  sweep skips her while she is invisible). Weak water + sonic, resists lightning. Stats 820/230/92/58/98/118, vision 5.
+- FINISHER Sign of the Times (`overlay: 'neonSign'`, the lastCall casino staging): a double of the victim (THE REAL BODIES) is drawn
+  as a pink neon outline of itself, then goes dark (three-renderer.js SIGN OF THE TIMES).
+- Build: `python3 -I bake-neon-girl.py charactercreation <out.glb> --box <box_1.glb> --sign <tube out.glb>` (models-assets.md).

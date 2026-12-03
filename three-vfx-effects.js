@@ -3909,6 +3909,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         if (intent === 'ogact') { try { _ogActFx(spellId, params || {}); } catch (e) { console.warn('[VFX] origami look failed', spellId, e); } return; }
         if (intent === 'tpact') { try { _tpActFx(spellId, params || {}); } catch (e) { console.warn('[VFX] topiary look failed', spellId, e); } return; }   // 🌿 THE TOPIARY: a look sent by name (battle.js _tpAct; relayed like every fire)
         if (intent === 'gsact') { try { var _gsTR = (typeof ThreeRenderer !== 'undefined') ? ThreeRenderer : null; if (_gsTR && typeof _gsTR.bkAct === 'function' && params && params.uid != null && params.fx === 'weld') _gsTR.bkAct(params.uid, 'weld', 900); } catch (e) {} return; }   // ⛪ THE STAINED GLASS SAINT: she welds back whole at her turn start (battle.js _gsTurnStart; relayed like every fire)
+        if (intent === 'nsact') { try { var _nsTR = (typeof ThreeRenderer !== 'undefined' && ThreeRenderer && typeof ThreeRenderer.nsAct === 'function') ? ThreeRenderer : null; var _nsP = params || {}; if (_nsTR && _nsP.uid != null && !(typeof window !== 'undefined' && window.EW_NO_NEON_VFX)) _nsTR.nsAct(_nsP.uid, _nsP.fx || 'shape', _nsP); } catch (e) { console.warn('[VFX] neon look failed', spellId, e); } return; }   // 💗 THE NEON SIGN GIRL: the sign tube bends into the move's shape (battle.js _nsAct; relayed like every fire)
         if (intent === 'tgact') { try { _tgActFx(spellId, params || {}); } catch (e) { console.warn('[VFX] tangram look failed', spellId, e); } return; }   // 🧩 THE TANGRAM: a look sent by name (battle.js _tgAct; relayed like every fire)   // 🕊 THE ORIGAMI GIRL: a look sent by name (battle.js _ogAct; relayed like every fire)
         /* Staging beats are resolved from spell DATA, not from SPELL_MAP —
            that's the whole point (a spell with no VFX entry still stages).
@@ -3939,6 +3940,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             if (intent === 'windup' || intent === 'burst') try { _tdStage(intent, spellId, params); } catch (e) { console.warn('[VFX] trades failed', spellId, e); }   // 🔧🧹🚚🌾🎥 THE TRADES: the travel on the windup, the look on the hit
             if (intent === 'windup' || intent === 'burst') try { _hmStage(intent, spellId, params); } catch (e) { console.warn('[VFX] harpy/moth failed', spellId, e); }   // 🪶🌙 THE HARPY + THE MOTH QUEEN: the wing move on the windup, the look on the hit
             if (intent === 'windup' || intent === 'burst') try { _ogStage(intent, spellId, params); } catch (e) { console.warn('[VFX] origami failed', spellId, e); }   // 🕊 THE ORIGAMI GIRL: she folds on the windup, the shape strikes on the burst
+            if (intent === 'windup' || intent === 'burst') try { _gooStage(intent, spellId, params); } catch (e) { console.warn('[VFX] goo shape failed', spellId, e); }   // 🫧 THE GOO'S SHAPES: the body pours into the cast
             if (intent === 'burst') try { _acStage(intent, spellId, params); } catch (e) { console.warn('[VFX] actor failed', spellId, e); }   // 🎭 THE ACTOR: each role's look on the hit
             return;
         }
@@ -41481,13 +41483,10 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var sheen = _finSprite(SHEEN, _sigGlowTex(), ts * 1.2, 158); sheen.position.y = ts * 0.5; g.add(sheen);
         var NP = 7, pieces = [];
         for (var p = 0; p < NP; p++) { var pc = new THREE.Mesh(new THREE.TetrahedronGeometry(ts * rn(0.06, 0.13), 0), gooMat); pc.visible = false; g.add(pc); pieces.push({ m: pc, a: rn(0, 6.28), r: ts * rn(0.1, 0.5), ph: rn(0, 6.28) }); }
-        /* THE MANY: nine figures, the victim's tile first */
-        var many = [], spots = [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]];
-        for (var m = 0; m < spots.length; m++) { var fig = new THREE.Group(); fig.position.set(spots[m][0] * ts, -ts * 1.1, spots[m][1] * ts); g.add(fig); var fb = _finDouble(tx, ty, ts, { slot: ['idle'] }); fb.position.y = ts * 0.45; _fdFace(fb, 0, 1); _fdTint(fb, 0x08080c, 0.92); fig.add(fb); var mask = new THREE.Mesh(new THREE.PlaneGeometry(ts * 0.26, ts * 0.32), _finBasic(0xffffff, { map: _finMaskTex(), opacity: 0, side: THREE.DoubleSide })); mask.position.set(0, bodyH * 0.9, ts * 0.17); fig.add(mask); many.push({ g: fig, mask: mask, order: m, d: fb }); }
-        /* SHOW IT, DON'T SAY IT (mondo 12-02): no "WE ARE MANY" card. The nine masks' eyes light in the side colour, and on the
-           beat they flare AS ONE while a ring runs out through all nine */
-        var sideC = _finSideCol(cx, cy), manyEyes = [], manyBeat = false;
-        for (var me2 = 0; me2 < many.length; me2++) { var eye = _finSprite(sideC, _sigGlowTex(), ts * 0.22, 161); eye.position.set(0, bodyH * 0.92, ts * 0.2); many[me2].g.add(eye); manyEyes.push(eye); }
+        /* THE MANY are gone (2026-12-02, mondo: the Goo wears no faces; his finisher is the Goo stretching out over the whole
+           board): the caster's own body floods every square (_gooFlood, three-renderer.js THE SHAPE KEYS), and the victim goes under */
+        var many = [];
+        var flood = _gooFlood(cx, cy, tx, ty, { takeAt: takeAt, hitAt: hitAt });
         var c = tilePx(tx, ty), bz = tileZ(tx, ty), hit = false, hitAtEl = 0, lastB = 0;
         return !!_sigRunOwned(g, ms, function (el) {
             _fdTick(body, el); for (var mi = 0; mi < many.length; mi++) _fdTick(many[mi].d, el);
@@ -41502,11 +41501,6 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             var tk = _sigClamp01((el - takeAt) / 900);
             if (tk > 0) { body.position.y = ts * 0.45 - ts * 1.6 * tk; body.visible = tk < 0.95; sheen.material.opacity = 0.4 * (1 - tk); }
             for (var p2 = 0; p2 < NP; p2++) { var PC = pieces[p2], pk2 = _sigClamp01((el - takeAt - 200 - p2 * 80) / 900); PC.m.visible = pk2 > 0 && pk2 < 1; PC.m.position.set(Math.cos(PC.a) * PC.r, ts * 0.6 * Math.sin(pk2 * Math.PI) - ts * 0.05, Math.sin(PC.a) * PC.r); PC.m.rotation.x += 0.05; PC.m.rotation.y += 0.03; }
-            /* THE MANY rise, wearing the face, and turn to the caster */
-            for (var m2 = 0; m2 < many.length; m2++) { var M = many[m2], mk = _sigClamp01((el - faceAt - M.order * 110) / 700), me = mk * (2 - mk); var down = hit ? _sigClamp01((el - hitAtEl - 500 - M.order * 90) / 600) : 0; M.g.position.y = -ts * 1.1 + ts * 1.1 * me * (1 - down); M.g.rotation.y = yaw + Math.sin(el * 0.002 + m2) * 0.15; M.mask.material.opacity = _sigClamp01((el - faceAt - 500 - M.order * 110) / 300) * (1 - down); }
-            var beatK = _sigClamp01((el - faceAt - 900) / 200) * (1 - _sigClamp01((el - faceAt - 1300) / 500));
-            for (var e3 = 0; e3 < manyEyes.length; e3++) { manyEyes[e3].material.opacity = many[e3].mask.material.opacity * (0.55 + 0.45 * beatK); manyEyes[e3].scale.setScalar(ts * 0.22 * (1 + 0.9 * beatK)); }
-            if (!manyBeat && el >= faceAt + 900) { manyBeat = true; _sigShockRing3D(tx, ty, { color: sideC, r0: ts * 0.4, r1: ts * 2.2, ms: 520, torus: true }); }
             if (el >= hitAt && !hit) {
                 hit = true; hitAtEl = el;
                 _shake('normal'); _sigScreenFlash('#050508', 220, 0.6);
@@ -46080,8 +46074,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         { count: 4, sprite: 'wave-anim', ml: [300, 500], offsetXY: 8, z: [30, 60], tint: 0xff9ad8, vxRange: 140, vyRange: 140, drag: 1.2, size0: [12, 18], size1: [30, 44], opacity0: 0.7 },
     ] };
 
-    /* BLACK GOO — oil, black eyes */
-    EFFECTS['sigEyesGoBlack_impact'] = { layers: [
+    /* BLACK GOO — oil. Reel In's bite (2026-12-02: was Eyes Go Black's black eyes; the Goo rides no hosts) */
+    EFFECTS['sigReelIn_impact'] = { layers: [
         { count: 8, sprite: 'inkblot', ml: [700, 1100], offsetXY: 16, z: [4, 60], tint: _AF.oil, vzRange: [10, 40], drag: 0.6, size0: [10, 16], size1: [20, 30], opacity0: 0.85 },
         { anchor: 'floor', mode: 'world', sprite: 'inkblot', ml: 1400, z: 1, tint: _AF.oil, size0: 60, size1: 110, opacity0: 0.8 },
     ] };
@@ -46231,7 +46225,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         sigTailSweep:           { aura: 'sigTailSweep_aura' },
         sigLoveRay:             { impact: 'sigLoveRay_impact' },
         sigExcessiveMachine:    { bolt: '_bolt_af_organ', impact: 'sigExcessiveMachine_impact' },
-        sigEyesGoBlack:         { impact: 'sigEyesGoBlack_impact' },
+        sigReelIn:              { impact: 'sigReelIn_impact', pull: 'sigReelIn_impact' },
         sigEngulf:              { impact: 'sigEngulf_impact', drainHop: 'sigEngulf_drainHop' },
         raceOpenVein:           { bolt: '_bolt_af_vein', impact: 'raceOpenVein_impact' },
         raceArterialSpray:      { aoe: 'raceArterialSpray_aoe' },
@@ -47929,20 +47923,6 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     }
 
     /* ── BLACK GOO ── */
-    /* EYES GO BLACK: oil reaches up out of the ground round the target and two black eyes open over it */
-    function _afBlackEyes3D(tx, ty) {
-        if (_catOff('spells')) return null;
-        var F = _nrvFrame(tx, ty), ts = F.ts, tendrils = [];
-        for (var i = 0; i < 6; i++) { var a = i * Math.PI / 3, m = _afSolid(new THREE.ConeGeometry(ts * 0.06, ts * 0.8, 6), _AF.oil); m.position.set(Math.cos(a) * ts * 0.45, 0, Math.sin(a) * ts * 0.45); m.rotation.set(-Math.sin(a) * 0.4, 0, Math.cos(a) * 0.4); F.g.add(m); tendrils.push(m); }
-        var eyes = [];
-        for (var e = 0; e < 2; e++) { var sp = _afDarkSprite(0xffffff, _afEyeTex('goo', '#07070c', false), ts * 0.32); sp.position.set((e ? 1 : -1) * ts * 0.2, ts * 1.75, 0); F.g.add(sp); eyes.push(sp); }
-        var total = 1500;
-        return _sigRunOwned(F.g, total, function (el) {
-            var up = _sigEaseOutBack(_sigClamp01(el / 350)), k = _afEnv(el, 0, 100, 1100, total);
-            for (var i = 0; i < tendrils.length; i++) { tendrils[i].scale.y = Math.max(0.01, up * (1 + 0.1 * Math.sin(el * 0.01 + i))); tendrils[i].position.y = ts * 0.4 * up; tendrils[i].material.opacity = 0.95 * k; }
-            var open = _sigClamp01((el - 350) / 200); for (var j = 0; j < eyes.length; j++) { eyes[j].scale.set(ts * 0.32, ts * 0.32 * Math.max(0.05, open), 1); eyes[j].material.opacity = 0.95 * k; }
-        });
-    }
     /* ENGULF: a black blob swells over the victim and swallows them, then lets go */
     function _afEngulf3D(tx, ty) {
         if (_catOff('spells') || !_afOnce('sigEngulf:' + tx + ',' + ty, 1500)) return null;
@@ -48090,7 +48070,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         sigInterrogation: _afInterrogate3D, sigThroughTheWall: _afWall3D, sigCalledByName: _afCalled3D, sigDestinyFulfilled: _afDestiny3D,
         sigOrichalcumRay: _afOriRay3D, sigCrystalResonator: _afResonator3D, sigTailSweep: _afTail3D,
         'sigExtinctionEvent:mark': _afMeteorMark3D, sigExtinctionEvent: _afMeteor3D,
-        sigLoveRay: _afLoveRay3D, sigExcessiveMachine: _afOrgan3D, sigEyesGoBlack: _afBlackEyes3D, sigEngulf: _afEngulf3D,
+        sigLoveRay: _afLoveRay3D, sigExcessiveMachine: _afOrgan3D, sigEngulf: _afEngulf3D,
         raceOpenVein: _afOpenVein3D, raceConduction: _afConduct3D, raceThornlash: _afThornlash3D, raceCrosswind: _afCrosswind3D,
         raceEyeOfTheStorm: _afStorm3D, raceMudslide: _afMudslide3D, 'raceFarSight:view': _afFarSight3D,
     });
@@ -70270,7 +70250,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         if (f.indexOf('ooze') >= 0 || f.indexOf('blackoil') >= 0 || f.indexOf('thebond') >= 0) return true;
         var s = d.statusEffects || [];
         for (var i = 0; i < s.length; i++) if (s[i] && s[i].id === 'goo') return true;
-        return /^sigEngulf|^sigEyesGoBlack|^raceGoo|^raceSplash|^raceAbsorb|^raceMitosis|^raceIcky/.test(spellId || '');
+        return /^sigEngulf|^sigReelIn|^raceGoo|^raceSplash|^raceAbsorb|^raceMitosis|^raceIcky/.test(spellId || '');
     }
 
     /* THE VENOM POOL — the mark every poison hit leaves. tiles: [{dx, dy, d (delay ms), w (weight 1-2)}] round the
@@ -77882,6 +77862,81 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     EFFECTS['ogQuiet_fx'] = _pzDef('ogQuiet', { pzOwn: true });
     ['ogSwordigami', 'ogKamikaze', 'ogPaperStar', 'ogPickANumber', 'ogPaperFan', 'ogThousandCranes'].forEach(function (id) { SPELL_MAP[id] = { impact: 'ogQuiet_fx', aoe: 'ogQuiet_fx', aura: 'ogQuiet_fx' }; });
 
+    /* ════ 🫧 THE GOO'S SHAPES (2026-12-02, the plan mondo approved: "Black Goo Shapes"). The Black Goo's body pours into a shape
+       for every cast (three-renderer.js THE SHAPE KEYS plays the model's baked shape keys): the windup flows into the cast's
+       shape, the burst plays the hit and the body flows back. Its own spells are timed by hand (_GOO_PLAN); every other spell
+       it can learn gets one by its kind (_gooPlanFor), so nothing it casts is a plain stand-and-glow. Only a unit whose model
+       carries the keys answers (ThreeRenderer.shapeHas), so another race casting the same spell is untouched. Rides fire()'s
+       windup / burst, which online.js relays: the guest's Goo pours too. Off: window.EW_NO_SHAPE_KEYS. ════ */
+    var _GOO_PLAN = {
+        raceGooShot:         { cast: { spout: 0.55 }, hit: [[130, { spout: 1 }], [260, { spout: 1 }], [450, {}]] },
+        raceCorrosiveSplash: { cast: { column: 0.85 }, hit: [[170, { column: 0.45, spout: 0.75 }], [300, { column: 0.3, spout: 0.6 }], [500, {}]] },
+        raceOozeTrail:       { cast: { spout: 0.6, puddle: 0.25 }, hit: [[200, { spout: 0.75, puddle: 0.3 }], [450, {}]] },
+        raceIckySurprise:    { cast: { puddle: 1 }, hit: [[180, { column: 1 }], [520, {}]] },
+        raceSplash:          { cast: { column: 0.35 }, hit: [[170, { ring: 1 }], [320, { ring: 1 }], [480, {}]] },
+        raceToxicNova:       { cast: { column: 1 }, hit: [[190, { ring: 1, puddle: 0.45 }], [360, { ring: 1, puddle: 0.45 }], [550, {}]] },
+        raceAbsorb:          { cast: { maw: 1 }, hit: [[170, { maw: 0.35 }], [170, { maw: 1 }], [170, { maw: 0.35 }], [420, {}]] },
+        sigEngulf:           { cast: { wave: 1 }, hit: [[260, { wave: 0.35, puddle: 0.7 }], [300, { puddle: 0.6 }], [550, {}]] },
+        raceMitosisSplit:    { cast: { split: 1 }, hit: [[300, { split: 1 }], [520, {}]] },
+        sigReelIn:           { cast: { spout: 1 }, hit: [[160, { spout: 1 }], [380, { spout: 0.45 }], [420, {}]] },
+    };
+    var _GOO_KIND = {
+        single: _GOO_PLAN.raceGooShot, area: _GOO_PLAN.raceCorrosiveSplash, self: _GOO_PLAN.raceSplash, drain: _GOO_PLAN.raceAbsorb,
+        ground: { cast: { puddle: 0.6, spout: 0.3 }, hit: [[200, { puddle: 0.7 }], [450, {}]] },
+        buff: { cast: { column: 0.6 }, hit: [[220, { column: 0.8 }], [450, {}]] }, summon: _GOO_PLAN.raceMitosisSplit,
+    };
+    function _gooPlanFor(spellId) {
+        if (_GOO_PLAN[spellId]) return _GOO_PLAN[spellId];
+        var d = _spellDefFor(spellId), k = d && d.kind, t = d && d.type;
+        if (!d) return _GOO_KIND.single;   // a basic attack: it spits
+        if (k === 'lifeDrain' || k === 'drain') return _GOO_KIND.drain;
+        if (k === 'summonUnit' || k === 'summon') return _GOO_KIND.summon;
+        if (k === 'terrainCreate' || k === 'teleport' || k === 'zone' || k === 'trap') return _GOO_KIND.ground;
+        if ((d.aoeOriginSelf || d.range === 0) && (t === 'damage' || t === 'debuff')) return _GOO_KIND.self;
+        if (t === 'buff' || t === 'heal' || k === 'buff' || k === 'shield') return _GOO_KIND.buff;
+        if (k === 'aoe' || k === 'barrage' || k === 'line' || k === 'cone' || (d.aoeRadius || 0) > 0) return _GOO_KIND.area;
+        return _GOO_KIND.single;
+    }
+    var _gooLast = {};
+    function _gooTR() { return (typeof ThreeRenderer !== 'undefined' && ThreeRenderer && typeof ThreeRenderer.shapeAct === 'function') ? ThreeRenderer : null; }
+    function _gooStage(intent, spellId, p) {
+        if (!p || typeof spellId !== 'string' || (typeof window !== 'undefined' && window.EW_NO_SHAPE_KEYS)) return;
+        var TR = _gooTR(); if (!TR) return;
+        if (intent === 'windup') {
+            if (p.mark || p.uid == null || !TR.shapeHas(p.uid)) return;
+            var P = _gooPlanFor(spellId), hold = Math.max(300, Math.min(2600, +p.holdMs || 900));
+            if (TR.shapeAct(p.uid, [{ d: Math.max(180, Math.min(520, hold * 0.6)), w: P.cast }], { hold: hold + 1600 })) _gooLast[spellId] = { uid: p.uid, at: performance.now() };
+            return;
+        }
+        if (intent === 'burst') {
+            var L = _gooLast[spellId]; if (!L || performance.now() - L.at > 6000) return;
+            var H = _gooPlanFor(spellId).hit, steps = [];
+            for (var i = 0; i < H.length; i++) steps.push({ d: H[i][0], w: H[i][1] });
+            TR.shapeAct(L.uid, steps, { hold: 0 });
+            if (!(_GOO_PLAN[spellId] && _GOO_PLAN[spellId].hit.length > 3)) delete _gooLast[spellId];   // a multi-hit keeps its caster
+        }
+    }
+    /* THE FLOOD (mondo 12-02: "his finisher should be him stretching out over the whole board"): the Goo's own body melts and
+       spreads over every square (its `flood` key, ~4.5 squares round it), slides its middle (the eye) over to the victim, holds
+       while the victim goes under, then drains back home and stands up. Returns false when the caster has no keys. */
+    function _gooFlood(cx, cy, tx, ty, o) {
+        var TR = _gooTR(); if (!TR || typeof state === 'undefined' || !state || !state.units) return false;
+        var cu = null;
+        for (var i = 0; i < state.units.length; i++) { var u = state.units[i]; if (u && !u.dead && u.x === cx && u.y === cy && TR.shapeHas(u.id)) { cu = u; break; } }
+        if (!cu) return false;
+        var a = _worldPos(cx, cy), b = _worldPos(tx, ty), dx = (b.x - a.x) * 0.8, dz = (b.z - a.z) * 0.8;
+        var take = o.takeAt || 2400, hit = o.hitAt || 4000;
+        return TR.shapeAct(cu.id, [
+            { d: 600, w: { puddle: 1 } },
+            { d: 1100, w: { flood: 1 } },
+            { d: Math.max(400, take - 1900), w: { flood: 1 }, off: [dx, dz] },
+            { d: Math.max(300, hit - take + 900), w: { flood: 1 }, off: [dx, dz] },
+            { d: 1100, w: { puddle: 1 }, off: [0, 0] },
+            { d: 650, w: { column: 0.5 } },
+            { d: 500, w: {} },
+        ], { hold: 0, force: true });
+    }
+
     /* ════ 🧩 THE TANGRAM (2026-12-02, the plan mondo approved). His tans ARE the effect (three-renderer.js THE TANGRAM throws them,
        holds the shapes and flies them home off the state), so his rows play no stock burst (ogQuiet_fx). Sent by name through
        fire('tgact') (battle.js _tgAct, relayed): 'home' = a tan's line home, a bright streak in its side's colour (own cyan, the
@@ -77935,6 +77990,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             if (_spell3DGeometry[r[1]] && !_spell3DGeometry[r[0]]) _spell3DGeometry[r[0]] = _spell3DGeometry[r[1]];
             if (typeof _F4_OWN !== 'undefined' && _F4_OWN && _F4_OWN[r[1]]) _F4_OWN[r[0]] = 1;
         });
+    /* 💗 THE NEON SIGN GIRL: the sign tube IS the look of these (nsact); Rebend + Blowout keep their lightning hit as well */
+    ['nsNeonHeart', 'nsFlicker', 'nsOpen', 'nsClosed'].forEach(function (id) { SPELL_MAP[id] = { impact: 'ogQuiet_fx', aoe: 'ogQuiet_fx', aura: 'ogQuiet_fx' }; });
 
     /* ════ 🌿 THE TOPIARY (2026-12-03, the plan mondo approved 12-02). Every shape is its own rigged model (sprites.js RACE_MODELS_3D
        topiary overrideForms); what this adds is the clippings. THE LEAF BURST (tpLeafBurst, exported): a spray of cut leaves and a few

@@ -203,6 +203,10 @@
   "size": 71688,
   "why": "optimizer kept the original (already compressed in place, or under 5 % gain)"
  },
+ "Assets/characters/races/blackgoo/black_goo_shapes.glb": {
+  "size": 4868108,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
  "Assets/characters/races/skinwalker/male/faces/face_b.glb": {
   "size": 239572,
   "why": "optimizer kept the original (already compressed in place, or under 5 % gain)"

@@ -1782,6 +1782,266 @@ const ThreeRenderer = (function () {
         return mat;
     }
 
+    /* 💗 THE NEON SIGN GIRL (2026-12-03, thread "Design the Neon Sign Girl"; mondo picked look 8A, "alright looks good, continue"):
+       she is a woman-shaped neon sign. 8A is a flat outline, so in 3D her outline is DRAWN OFF A HIDDEN BODY and reads from every
+       side: neon_sign_girl.glb (bake-neon-girl.py) = the MPFB female shaped + her hair (`ns_body`, `ns_head`, `ns_hair`, material
+       `ns_hidden`), the swimsuit / face / knee tubes (`ns_tubes`, materials ns_blue / ns_pink / ns_dark) and the Meshy transformer
+       box at her navel (`ns_box`), all on her bones, so the shared library moves her like any unit.
+       - the hidden parts draw DEPTH + the unit's stencil only (colorWrite off), no shadow: see-through;
+       - each hidden part wears four inverted-hull twins (the team outline's material): a wide soft glow, a glow, the pink tube, a
+         white-hot core. The body's and the hair's are NOT stencil-masked, so the folds inside the outline (her bust, an arm across
+         her) show as tubes too; the head's are (only its outer line; the face is its own tubes);
+       - the tubes get unlit colours + two thin glows; the dark cables (box to swimsuit) stay dark;
+       - her team rim (the outline twins) is widened behind the pink tube and stops writing depth, so ally / enemy still reads.
+       Widths are the plan's metres on a 1.7 m woman, scaled to her body here (rig.neonMats rescale with the rig). */
+    /* DRAWN LAST (the first board run): the world's ground and props are not all in front of a unit in the draw order (the faded
+       occluders and much of the ground are in the transparent queue), and a see-through body drawn before them punched a hole to
+       the clear colour (black) and the ground drawn after it covered her rim. So everything of hers goes in the transparent queue
+       at renderOrder NS_RO and up, after the room: the body's depth first, then its layers, then the tubes. */
+    var NS_RO = 60;
+    /* (the plan's mock widths x1.5-2: on the board a body is ~30 px tall, and the mock's 1.3 cm tube was one pixel; x2.5 merged into a blob) */
+    var NS_LAYERS = [[0xff2a9a, 0.075, 0.08, true], [0xff2a9a, 0.045, 0.20, true], [0xff4fb0, 0.026, 1.0, false], [0xffd6ef, 0.010, 1.0, false]];
+    var NS_TUBES = { ns_blue: [0x3fc8ff, 0xbff0ff], ns_pink: [0xff3fae, 0xffd6ef], ns_dark: [0x111114, 0x222228] };
+    function _nsTag(m) {
+        m.traverse(function (n) {
+            if (!n.isMesh) return;
+            var mn = (n.material && !Array.isArray(n.material) && n.material.name) || '';
+            if (NS_TUBES[mn]) { n._ew_ns = mn; n._ew_noTwin = true; }   // (a tube gets no x-ray / team rim of its own)
+            else if (mn === 'ns_hidden' || /^ns_(body|head|hair)/.test(n.name || '')) n._ew_ns = /^ns_head/.test(n.name || '') ? 'head' : (/^ns_hair/.test(n.name || '') ? 'hair' : 'body');
+        });
+    }
+    function _nsHull(color, w, op, add, skinned, stencilRef) {
+        var mat = _makeModelOutlineMaterial(color, skinned, 1, stencilRef);
+        mat.uniforms.uOutline.value = w; mat.uniforms.uOpacity.value = op; mat.depthWrite = false; mat.transparent = true;
+        if (add) mat.blendDst = THREE.OneFactor;
+        if (!stencilRef) { mat.stencilWrite = false; mat.stencilFunc = THREE.AlwaysStencilFunc; }
+        mat._ew_shared = true; mat._ew_nsOp = op;
+        return mat;
+    }
+    function _nsTwin(n, mat, order) {
+        var t = n.isSkinnedMesh ? new THREE.SkinnedMesh(n.geometry, mat) : new THREE.Mesh(n.geometry, mat);
+        if (n.isSkinnedMesh) t.bind(n.skeleton, n.bindMatrix);
+        t.frustumCulled = false; t.onBeforeRender = _twinFollowParent; t.renderOrder = order;
+        t.raycast = function () {}; t._ew_shadowFlagged = true; t._ew_neonTwin = true; t.castShadow = false;   // (NOT _ew_silhouette: the walk + the cine gate hide those, and she would go dark)
+        n.add(t);
+        return t;
+    }
+    function _nsWear(m, def, ts, stRef) {
+        var H = (ts || 128) * UNIT_SPRITE_SIZE_RATIO * ((def && def.heightRatio) || 1), k = H / 1.7, mats = [], parts = [];
+        m.traverse(function (n) { if (n.isMesh && n._ew_ns && !n._ew_neonTwin && !n._ew_silhouette) parts.push(n); });
+        parts.forEach(function (n) {
+            var sk = !!n.isSkinnedMesh;
+            n.castShadow = false;
+            /* off the style's unit mask (three-post.js _scanPixelMaskTargets: _ew_modelSkin meshes get THE BOLD UNIT LINE): a hidden
+               body there was inked solid black on the board; her rim is her line */
+            n._ew_modelSkin = false; n._ew_pixelTagged = true; try { n.layers.disable(7); } catch (eL) {}
+            if (NS_TUBES[n._ew_ns]) {
+                var c = NS_TUBES[n._ew_ns], dark = n._ew_ns === 'ns_dark';
+                var bm = new THREE.MeshBasicMaterial({ color: dark ? c[0] : c[1] });
+                if (sk) bm.skinning = true;
+                bm.stencilWrite = true; bm.stencilRef = stRef; bm.stencilZPass = THREE.ReplaceStencilOp; bm._ew_shared = true; bm.transparent = true;
+                n.material = bm; n.renderOrder = NS_RO + 9; mats.push(bm);
+                if (!dark) [[c[0], 0.040, 0.18], [c[0], 0.014, 0.9]].forEach(function (L, i) { mats.push(_nsTwin(n, _nsHull(L[0], L[1] * k, L[2], true, sk, 0), NS_RO + 8 + i * 0.1).material); });
+                return;
+            }
+            var src = Array.isArray(n.material) ? n.material : [n.material];
+            src.forEach(function (lm) { if (lm) { lm.colorWrite = false; lm.emissiveIntensity = 0; lm.transparent = true; lm.opacity = 1; lm.depthWrite = true; } });
+            n.renderOrder = NS_RO;
+            var head = n._ew_ns === 'head';
+            NS_LAYERS.forEach(function (L, i) { mats.push(_nsTwin(n, _nsHull(L[0], L[1] * k, L[2], L[3], sk, head ? stRef : 0), NS_RO + 2 + i).material); });
+            /* the team rim behind her tube: wider, no depth (so the neon draws over it) */
+            n.children.forEach(function (ch) {
+                if (!ch._ew_teamOutline || !ch.material || !ch.material.uniforms) return;
+                ch.material.depthWrite = false; ch.material.transparent = true; ch.renderOrder = NS_RO + 1; ch.material.uniforms.uOutline.value = 0.021 * k;
+            });
+        });
+        return mats;
+    }
+    /* 💗 THE SIGN TUBE: her one neon tube bending between preset shapes (neon_sign_tube.glb, bake-neon-girl.py: `ns_sign` the
+       tube + `ns_sign_glow` the soft glow round it, the same shape keys: outline = her own front outline (the basis, metres,
+       feet at 0), arrow, heart, open, closed). A move: her body goes dark, the tube stands where she stands as her outline
+       (facing the camera), bends into the move's shape where the shape goes, holds, comes back and she lights up again.
+       ThreeRenderer.nsAct(uid, 'shape', { shape, tx, ty, sx, sy, durMs }) (battle.js _nsAct -> VFX3D.fire 'nsact', so the online
+       guest sees it); 'signoftimes' = her finisher on the victim. No timer flicker: the light is steady. */
+    var NS_SIGN_URL = 'https://cdn.entropywars.net/Assets/characters/races/neon_sign_girl/female/neon_sign_tube.glb';
+    var _nsSign = null, _nsSignWait = null, _nsActs = new Map(), _nsV3 = null;
+    function _nsSignGet(cb) {
+        if (_nsSign) { cb(_nsSign); return; }
+        if (_nsSignWait) { _nsSignWait.push(cb); return; }
+        _nsSignWait = [cb];
+        _asGltf(NS_SIGN_URL, function (g) {
+            var S = { meshes: [], box: {} };
+            g.scene.traverse(function (n) { if (n.isMesh) { n.geometry._ew_shared = true; S.meshes.push(n); } });
+            /* each shape's box (the tube's own), so a shape is placed by its middle */
+            var tube = S.meshes.filter(function (n) { return n.name === 'ns_sign'; })[0] || S.meshes[0];
+            if (tube) {
+                var geo = tube.geometry, base = geo.attributes.position, mt = (geo.morphAttributes && geo.morphAttributes.position) || [], dict = tube.morphTargetDictionary || {};
+                var bx = function (attr, rel) {
+                    var b = [1e9, 1e9, -1e9, -1e9];
+                    for (var i = 0; i < base.count; i++) {
+                        var x = attr.getX(i) + (rel ? base.getX(i) : 0), y = attr.getY(i) + (rel ? base.getY(i) : 0);
+                        if (x < b[0]) b[0] = x; if (y < b[1]) b[1] = y; if (x > b[2]) b[2] = x; if (y > b[3]) b[3] = y;
+                    }
+                    return { cx: (b[0] + b[2]) / 2, cy: (b[1] + b[3]) / 2, w: b[2] - b[0], h: b[3] - b[1] };
+                };
+                S.box.outline = bx(base, false);
+                Object.keys(dict).forEach(function (k) { if (mt[dict[k]]) S.box[k] = bx(mt[dict[k]], !!geo.morphTargetsRelative); });
+            }
+            _nsSign = S;
+            var w = _nsSignWait; _nsSignWait = null;
+            w.forEach(function (f) { try { f(S); } catch (e) { console.warn('[neon] sign', e); } });
+        }, function (e) { console.warn('[neon] the sign tube did not load', e); _nsSignWait = null; });
+    }
+    var _nsQ = null, _nsE = null;
+    function _nsCamQuat() {
+        try { var cam = (typeof ThreeCamera !== 'undefined' && ThreeCamera.getCamera) ? ThreeCamera.getCamera() : null; if (cam) { cam.updateMatrixWorld(); return cam.getWorldQuaternion(new THREE.Quaternion()); } } catch (e) {}
+        return null;
+    }
+    function _nsCamYaw() {
+        try {
+            var cam = (typeof ThreeCamera !== 'undefined' && ThreeCamera.getCamera) ? ThreeCamera.getCamera() : null;
+            if (cam) { _nsV3 = _nsV3 || new THREE.Vector3(); cam.getWorldDirection(_nsV3); if (Math.abs(_nsV3.x) + Math.abs(_nsV3.z) > 1e-4) return Math.atan2(-_nsV3.x, -_nsV3.z); }
+        } catch (e) {}
+        return 0;
+    }
+    function _nsTileAt(x, y) {
+        var ts = CONFIG.tileSize || BASE_TILE, top = 0;
+        try { top = tileTopY(x, y); } catch (e) {}
+        return new THREE.Vector3(x * ts + ts / 2, top, y * ts + ts / 2);
+    }
+    function _nsAct(uid, what, o) {
+        o = o || {};
+        if (what === 'signoftimes') return _nsSignOfTimes(uid, o);
+        var e = unitEntries.get(uid);
+        if (!e || !e.group || !e.group.parent) return false;
+        _nsSignGet(function (S) { _nsShapeStart(uid, S, o); });
+        return true;
+    }
+    function _nsShapeStart(uid, S, o) {
+        var e = unitEntries.get(uid);
+        if (!e || !e.group || !e.group.parent) return;
+        var old = _nsActs.get(uid); if (old) _nsShapeEnd(uid, old);
+        if (!e.group.visible) return;   // (hidden from this screen: fog, or she is invisible to an enemy viewer: no sign gives her away)
+        var shape = o.shape || 'outline', ts = CONFIG.tileSize || BASE_TILE;
+        var H = ts * UNIT_SPRITE_SIZE_RATIO * ((e.modelDef && e.modelDef.heightRatio) || 1) * (e.group.scale.y || 1), k = H / 1.7;
+        var G = new THREE.Group(), P = new THREE.Group();   // G: where + which way; P: the shape's middle on G
+        G.name = 'ew_neon_sign'; G._ew_mover = true; G._ew_noBatch = true; G._ew_noInstance = true; G.rotation.order = 'YXZ';
+        G.add(P);
+        var list = [];
+        S.meshes.forEach(function (n) {
+            var glow = n.name === 'ns_sign_glow';
+            var mat = new THREE.MeshBasicMaterial({ color: glow ? 0xff2a9a : (shape === 'outline' && o.big ? 0xffffff : 0xffd6ef), transparent: true, opacity: glow ? 0.28 : 1, depthWrite: !glow, fog: false });
+            mat.morphTargets = true;
+            if (glow) mat.blending = THREE.AdditiveBlending;
+            var m = new THREE.Mesh(n.geometry, mat);
+            if (n.morphTargetDictionary) m.morphTargetDictionary = Object.assign({}, n.morphTargetDictionary);   // (a new Mesh numbers its keys: the names are the loaded mesh's)
+            m.frustumCulled = false; m.renderOrder = NS_RO + (glow ? 11 : 10); m.raycast = function () {}; m.castShadow = false;
+            P.add(m); list.push(m);
+        });
+        e.group.parent.add(G);
+        var b = S.box[shape] || S.box.outline, flat = shape === 'heart' || shape === 'arrow';
+        /* where the shape goes: the heart lies on the zone's middle square, 3 squares wide; the arrow lies down the lane from her
+           square to the target, as long as the lane; OPEN / CLOSED stand where she stands, two squares wide; the outline (Blowout)
+           stands where she stands, grown */
+        var end = { rx: flat ? -Math.PI / 2 : 0, cx: b.cx, cy: b.cy, at: null, s: k, yaw: null };
+        if (shape === 'heart') { end.at = _nsTileAt(o.tx, o.ty); end.s = ts * 2.6 / Math.max(0.05, b.w); }
+        else if (shape === 'arrow') {
+            var A = _nsTileAt(o.sx != null ? o.sx : o.tx, o.sy != null ? o.sy : o.ty), B = _nsTileAt(o.tx, o.ty);
+            var dx = B.x - A.x, dz = B.z - A.z, L = Math.max(ts, Math.hypot(dx, dz) + ts * 0.6);
+            end.at = A.clone().add(B).multiplyScalar(0.5); end.s = L / Math.max(0.05, b.w); end.yaw = Math.atan2(-dz, dx);
+        }
+        else if (shape === 'open' || shape === 'closed') { end.s = ts * 2.0 / Math.max(0.05, b.w); end.lift = H * 0.55; }
+        else { end.s = k * (o.big ? 1.6 : 1); end.cx = 0; end.cy = 0; }
+        if (end.at) end.at.y += ts * 0.04;
+        var rec = { t: 0, dur: Math.max(0.6, (+o.durMs || 1300) / 1000), G: G, P: P, list: list, shape: shape, end: end, k: k, H: H, idx: -1 };
+        var d = list[0] && list[0].morphTargetDictionary;
+        rec.idx = (d && d[shape] != null) ? d[shape] : -1;
+        _nsActs.set(uid, rec);
+        try { cineSetUnitFade(uid, 0); } catch (err) {}
+        _nsShapeStep(uid, rec, 0);
+    }
+    function _nsSmooth(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+    function _nsShapeStep(uid, rec, dt) {
+        var e = unitEntries.get(uid);
+        rec.t += dt;
+        var t = rec.t, D = rec.dur, bend = Math.min(0.32, D * 0.25);
+        var f = t < bend ? _nsSmooth(t / bend) : (t > D - bend ? _nsSmooth((D - t) / bend) : 1);   // 0 = her outline, 1 = the shape
+        if (t >= D || !e || !e.group) { _nsShapeEnd(uid, rec); return; }
+        var her = e.group.position, yawCam = _nsCamYaw(), E = rec.end;
+        /* her outline: feet on her square, facing the camera, her own size */
+        var at = E.at ? her.clone().lerp(E.at, f) : her.clone();
+        if (E.lift) at.y += E.lift * f;
+        rec.G.position.copy(at);
+        /* upright = facing the camera whole (the board camera looks down steeply: a sign stood straight up read squashed); a flat
+           shape (arrow, heart) turns from that onto the floor */
+        var cq = _nsCamQuat();
+        if (E.rx) {
+            _nsQ = _nsQ || new THREE.Quaternion(); _nsE = _nsE || new THREE.Euler(0, 0, 0, 'YXZ');
+            _nsE.set(E.rx, E.yaw != null ? E.yaw : yawCam, 0); _nsQ.setFromEuler(_nsE);
+            if (cq) rec.G.quaternion.copy(cq).slerp(_nsQ, f); else rec.G.quaternion.copy(_nsQ);
+        } else if (cq) rec.G.quaternion.copy(cq);
+        else rec.G.rotation.set(0, yawCam, 0);
+        var s = rec.k + (E.s - rec.k) * f;
+        rec.G.scale.setScalar(s);
+        rec.P.position.set(-E.cx * f, -E.cy * f, 0);
+        for (var i = 0; i < rec.list.length; i++) {
+            var inf = rec.list[i].morphTargetInfluences;
+            if (!inf) continue;
+            for (var j = 0; j < inf.length; j++) inf[j] = j === rec.idx ? f : 0;
+        }
+    }
+    function _nsWrap(a) { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; }
+    function _nsAngLerp(a, b, f) { return a + (b - a) * f; }
+    function _nsShapeEnd(uid, rec) {
+        _nsActs.delete(uid);
+        try { if (rec.G.parent) rec.G.parent.remove(rec.G); } catch (e) {}
+        rec.list.forEach(function (m) { try { m.material.dispose(); } catch (e) {} });
+        var u = null;
+        try { var us = (window._gameState && window._gameState.units) || []; for (var ui = 0; ui < us.length; ui++) if (us[ui] && us[ui].id === uid) { u = us[ui]; break; } } catch (e) {}
+        if (!(u && (u.dead || u._dying))) { try { cineSetUnitFade(uid, 1); } catch (err) {} }
+    }
+    function _nsActStep(dt) { _nsActs.forEach(function (rec, uid) { _nsShapeStep(uid, rec, dt); }); }
+    /* 💗 SIGN OF THE TIMES (her finisher): the victim's own body, as it is drawn, goes see-through and is drawn as a pink neon
+       outline of itself (the same hidden-body layers she wears), then the light goes out. A double of the victim (THE REAL
+       BODIES) stands in, so the victim's own rig is never changed. */
+    function _nsSignOfTimes(uid, o) {
+        var d = _unitDouble(uid, {});
+        var e = unitEntries.get(uid);
+        if (!d || !e || !e.group || !e.group.parent) return false;
+        var k = (d.height || (CONFIG.tileSize || BASE_TILE)) / 1.7, twins = [];
+        var meshes = [];
+        d.group.traverse(function (n) { if ((n.isMesh || n.isSkinnedMesh) && n.visible && !n._ew_neonTwin && n.material && !n.isSprite) meshes.push(n); });
+        meshes.forEach(function (n) {
+            var mats = Array.isArray(n.material) ? n.material : [n.material];
+            mats.forEach(function (m) { m.colorWrite = false; m.transparent = true; m.opacity = 1; m.depthWrite = true; m.needsUpdate = true; });   // (drawn last: its depth is down before the layers, after the room)
+            n.castShadow = false; n.renderOrder = NS_RO;
+            NS_LAYERS.forEach(function (L, i) {
+                var t = _nsTwin(n, _nsHull(L[0], L[1] * k, L[2], L[3], !!n.isSkinnedMesh, 0), NS_RO + 2 + i);
+                twins.push(t);
+            });
+        });
+        d.group.position.copy(e.group.position);
+        e.group.parent.add(d.group);
+        d.hideReal(true);
+        _nsFins.push({ uid: uid, d: d, twins: twins, t: 0, dur: Math.max(1.2, (+o.durMs || 1600) / 1000) });
+        return true;
+    }
+    var _nsFins = [];
+    function _nsFinStep(dt) {
+        for (var i = _nsFins.length - 1; i >= 0; i--) {
+            var F = _nsFins[i];
+            F.t += dt; F.d.tick(dt);
+            var out = Math.max(0, Math.min(1, (F.t - F.dur) / 0.6));   // the light goes out after the hold
+            F.twins.forEach(function (t) { t.material.uniforms.uOpacity.value = (t.material._ew_nsOp || 1) * (1 - out); });
+            if (out >= 1) {
+                try { if (F.d.group.parent) F.d.group.parent.remove(F.d.group); } catch (e) {}
+                F.twins.forEach(function (t) { try { t.material.dispose(); } catch (e) {} });
+                F.d.mats.forEach(function (m) { try { m.dispose(); } catch (e) {} });
+                _nsFins.splice(i, 1);
+            }
+        }
+    }
+
     var renderer = null, scene = null, canvas = null;
     var active = false, initialized = false;
 
@@ -18027,7 +18287,7 @@ const ThreeRenderer = (function () {
         if (rig.appearanceRig) rig.appearanceRig.dispose();
         try { if (rig.inner && rig.inner.parent) rig.inner.parent.remove(rig.inner); } catch (_e) {}
         try { if (rig.mixer) { rig.mixer.stopAllAction(); rig.mixer.uncacheRoot(rig.mixer.getRoot()); } } catch (_e) {}
-        var mats = (rig.modelMats || []).concat(rig.silMats || []).concat(rig.outlineMats || []);
+        var mats = (rig.modelMats || []).concat(rig.silMats || []).concat(rig.outlineMats || []).concat(rig.neonMats || []);
         for (var i = 0; i < mats.length; i++) { try { mats[i].dispose(); } catch (_e) {} }
         // Geometry stays untouched: every clone shares the base GLB's buffers
         // (flagged _ew_shared at load time).
@@ -18089,7 +18349,7 @@ const ThreeRenderer = (function () {
         if (rig) rig.bodyK = bk;
         for (var i = 0; i < ch.length; i++) { ch[i].scale.multiplyScalar(k); ch[i].position.multiplyScalar(k); }
         if (rig.inner._ew_fitHalf) rig.inner._ew_fitHalf = [rig.inner._ew_fitHalf[0] * k, rig.inner._ew_fitHalf[1] * k];
-        (rig.outlineMats || []).forEach(function (m) { if (m.uniforms && m.uniforms.uOutline) m.uniforms.uOutline.value *= k; });
+        (rig.outlineMats || []).concat(rig.neonMats || []).forEach(function (m) { if (m.uniforms && m.uniforms.uOutline) m.uniforms.uOutline.value *= k; });   // (💗 her neon layers too)
         rig.ts = ts;
         return true;
     }
@@ -18102,6 +18362,7 @@ const ThreeRenderer = (function () {
             _rigRescale(rig, ts);
             var own = unit.player === _viewerPlayerNum(), st = _unitStencilRef(unit.id);
             (rig.modelMats || []).forEach(function (m) { m.stencilRef = st; });
+            (rig.neonMats || []).forEach(function (m) { if (m.stencilWrite) m.stencilRef = st; });   // 💗 her tubes + the head's masked layers
             (rig.outlineMats || []).forEach(function (m) { m.stencilRef = st; if (m.uniforms && m.uniforms.uColor) m.uniforms.uColor.value.setHex(own ? TEAM_OUTLINE_ALLY_COLOR : TEAM_OUTLINE_ENEMY_COLOR); });
             (rig.silMats || []).forEach(function (m) { if (m.uniforms && m.uniforms.uColor) m.uniforms.uColor.value.setHex(own ? SILHOUETTE_OWN_COLOR : SILHOUETTE_ENEMY_COLOR); });
             /* the walk's own touches come off: its held props, its padded culling, its hidden x-ray / outline twins */
@@ -28075,6 +28336,7 @@ const ThreeRenderer = (function () {
             entry.modelMats = _rig.modelMats;
             entry.modelSilMats = _rig.silMats;
             entry.modelOutlineMats = _rig.outlineMats || [];
+            entry.modelNeonMats = _rig.neonMats || null;   // 💗 THE NEON SIGN GIRL
             entry._ew_procEye = _rig.procEye || null;   // THE PROCEDURAL RIGS
             entry._ew_sway = _rig.sway || null;         // THE SWAY: the kept rig keeps its swinging cape
             entry._ew_carIdle = _rig.carIdle || null;   // THE SEDAN'S IDLES
@@ -28174,6 +28436,7 @@ const ThreeRenderer = (function () {
                 entry.modelMats.push(lm);
                 return lm;
             };
+            if (def.neon) _nsTag(m);   // 💗 THE NEON SIGN GIRL: which part is hidden body, which a tube (before the swap renames nothing)
             m.traverse(function (n) {
                 if (!n.isMesh || (n.userData && n.userData.ewKeepMat)) return;   // (a part that keeps its own look: the UFO form's disco ball)
                 if (n.isSkinnedMesh) hasSkin = true;
@@ -28269,13 +28532,14 @@ const ThreeRenderer = (function () {
                 entry.modelOutlineMats.push(olMat);
             });
 
+            entry.modelNeonMats = def.neon ? _nsWear(m, def, ts, _stRef) : null;   // 💗 THE NEON SIGN GIRL (after the twins: her rim widens)
             // Register the rig cache record now; mixer/actions attach below
             // (they stay null for unrigged static models).
             var _rigRec = {
                 url: def.model, ts: ts, bodyK: UNIT_SPRITE_SIZE_RATIO, inner: inner, mixer: null, actions: null,
                 appearanceKey: appearanceKey, appearanceRig: appearanceRig, sway: entry._ew_sway || null, hairSweep: appearanceRig ? _hairSweep : null,
                 modelMats: entry.modelMats, silMats: entry.modelSilMats,
-                outlineMats: entry.modelOutlineMats
+                outlineMats: entry.modelOutlineMats, neonMats: entry.modelNeonMats
             };
             if (def.foldFx && !def.foldBot) { try { entry._ew_carIdle = _rigRec.carIdle = _sbotIdleWireRoot(m); } catch (_ci) {} }   // THE SEDAN'S IDLES (the car form)
             _unitModelRigs.set(unit.id, _rigRec);
@@ -28924,6 +29188,8 @@ const ThreeRenderer = (function () {
         _modelClockPrev = now;
         if (_sbotFoldN > 0) { try { _sbotFoldTick(dt); } catch (_ft) {} }   // THE FOLD IN A FIGHT (only while a change runs)
         if (_tgCuts.size) _tgCutStep(dt);   // 🧩 SEVEN BOARDS OF SKILL (the Tangram's finisher: the victim in seven tans)
+        if (_nsActs.size) _nsActStep(dt);   // 💗 THE SIGN TUBE (the Neon Sign Girl's moves; only while one runs)
+        if (_nsFins.length) _nsFinStep(dt);   // 💗 SIGN OF THE TIMES (her finisher)
         if (_oriUN > 0) _oriFightTick(dt);   // 🕊 THE ORIGAMI IN A FIGHT (only while a unit is in a shape)
         var _fpHideUid = (typeof window !== 'undefined' && window._ewFpHideUid != null)
             ? window._ewFpHideUid : null;
@@ -29099,6 +29365,7 @@ const ThreeRenderer = (function () {
             if (entry.modelDef && entry.modelDef.procRig === 'abomination') _abLimbTick(entry, uid, dt);
             if (entry.modelDef && entry.modelDef.procRig === 'hydra') _hyTick(entry, uid, dt, now);   // 🐍 THE HYDRA: the heads it has, the head that strikes
             if (entry._ew_oriRace !== false) _oriWatch(entry, uid);   // 🕊 THE ORIGAMI IN A FIGHT: a held shape met from the state alone
+            if (_shUN && _shU.has(uid)) _shTick(entry, uid, dt);   // 🫧 THE SHAPE KEYS: the body poured into the cast's shape (the Black Goo)
             if (entry.modelDef && entry.modelDef.procRig === 'deepFish') _dfGlowTick(entry, now);   // 🐟 THE DEEP SEA FISH: the lure jellyfish gives light
             if (entry.modelDef && entry.modelDef.procRig === 'doorGod') _jnTick(entry, uid, dt, now);   // 🚪 THE GOD OF DOORS: the face that leads (heads, leaves, portal)
             if (entry.modelDef && entry.modelDef.procRig === 'saturnCube') _saTick(entry, uid, dt, now);
@@ -36190,7 +36457,11 @@ const ThreeRenderer = (function () {
                 o.visible = op >= 1;
                 return;
             }
-            if (o.isMesh && (o._ew_billboard || o._ew_modelSkin) && o.material) {
+            if (o.isMesh && o._ew_neonTwin && o.material && o.material.uniforms) {   // 💗 THE NEON SIGN GIRL: her glow dims with the cloak
+                o.material.uniforms.uOpacity.value = (o.material._ew_nsOp || 1) * (op < 1 ? op : 1);
+                return;
+            }
+            if (o.isMesh && (o._ew_billboard || o._ew_modelSkin || (o._ew_ns && NS_TUBES[o._ew_ns])) && o.material) {   // (💗 her tubes are off _ew_modelSkin)
                 if (o.material._ew_baseOpacity === undefined) {
                     o.material._ew_baseOpacity = (o.material.opacity !== undefined) ? o.material.opacity : 1;
                     o.material._ew_baseTransparent = !!o.material.transparent;
@@ -41638,6 +41909,7 @@ const ThreeRenderer = (function () {
         // the 'death' state while this tween runs.
         var _isModelDeath = !!entry.mixer;
         try { var _oriDU = _findUnit(unitId); if (_isModelDeath && entry.model && _oriDU && _oriDU.race === 'origami girl') _oriWad(unitId, entry); } catch (_ow) {}   // 🕊 her death: she crumples into a wad of paper
+        try { if (_isModelDeath && _shMesh(entry)) _shAct(unitId, [{ d: 900, w: { puddle: 1 } }, { d: 1100, w: { puddle: 1 }, sink: 0.25 }], { keep: true, force: true }); } catch (_shd) {}   // 🫧 THE SHAPE KEYS: the Goo slumps into a puddle and soaks into the square
         var _dStyle = (typeof state !== 'undefined' && state && state._deathStyleById
             && state._deathStyleById[unitId]) || null;
         /* When the body hits the floor: the knock-down clip's own length at its wired speed (the 'launch' style plays
@@ -42103,7 +42375,9 @@ const ThreeRenderer = (function () {
         /* THE SPELL LOOK AUDIT (FX-2, 2026-10-26): a CHAIN of iron links (Krampus Chains) and a braided steel CABLE (Grapple
            Arm, Tether Line) — drawn once on a canvas (no file on R2), tiled along the tube like the rope */
         'chain': { canvas: true, glow: 0x9aa4b0, hookColor: 0xb8c0ca },
-        'cable': { canvas: true, glow: 0xc8d0da, hookColor: 0xd0d6de }
+        'cable': { canvas: true, glow: 0xc8d0da, hookColor: 0xd0d6de },
+        /* 🫧 THE BLACK GOO's spout (Reel In, 2026-12-02): wet black oil with a sheen running down it, no hook */
+        'goo': { canvas: true, glow: 0x3a2a4a, hookColor: 0x07070b }
     };
     var _tetherCanvasCache = {};
     function _tetherCanvasTex(kind) {
@@ -42127,6 +42401,12 @@ const ThreeRenderer = (function () {
                     g.fillStyle = gr; g.fillRect(cx - 40, 23, 80, 18);
                 }
             }
+        } else if (kind === 'goo') {
+            cv.width = 128; cv.height = 32;
+            var og = g.createLinearGradient(0, 0, 0, 32);
+            og.addColorStop(0, '#16141e'); og.addColorStop(0.3, '#4a3e66'); og.addColorStop(0.42, '#07070b'); og.addColorStop(1, '#030305');
+            g.fillStyle = og; g.fillRect(0, 0, 128, 32);
+            for (var gk = 0; gk < 5; gk++) { g.fillStyle = 'rgba(80,210,200,0.18)'; g.beginPath(); g.ellipse(12 + gk * 26, 9, 9, 2, 0, 0, Math.PI * 2); g.fill(); }
         } else {
             /* the cable: seven steel strands wound round the core, a cool highlight down each */
             cv.width = 128; cv.height = 32;
@@ -79239,7 +79519,7 @@ const ThreeRenderer = (function () {
         e.group.traverse(function (o) {
             /* THE REAL BODIES (2026-10-28): the x-ray twin goes with the body — its ghost shader ignores opacity, so a unit
                faded out (a finisher's double standing in for it) still drew its red/blue outline through every prop */
-            if (o._ew_silhouette) {
+            if (o._ew_silhouette || o._ew_neonTwin) {   // (💗 THE NEON SIGN GIRL's glow layers go with her body: their shader ignores opacity)
                 if (a < 1) { if (o.visible) { o.visible = false; o._ew_fadeHidSil = true; } }
                 else if (o._ew_fadeHidSil) { o._ew_fadeHidSil = false; o.visible = true; }
                 return;
@@ -103661,6 +103941,111 @@ const ThreeRenderer = (function () {
             try { _sbotTick(B, dt); } catch (eT) {}
         });
     }
+    /* ══ 🫧 THE SHAPE KEYS (2026-12-02, thread "Rework the Black Goo as a shape-shifter"; mondo: "I want 1") ══
+       A model baked by repo tool bake-shapes.py carries glTF morph targets (shape keys) named by its recipe (the Goo's: spout,
+       puddle, column, ring, wave, maw, split, flood). ThreeRenderer.shapeAct(uid, steps, o) is the one door, called by
+       three-vfx-effects.js THE GOO'S SHAPES off VFX3D.fire (the cast's windup / burst, the finisher), which online.js relays:
+       host and guest play the same. `steps` = [{ d: ms, w: { name: weight }, off: [dx, dz] metres, sink: m }], played in turn
+       (eased); o.hold = ms the last step holds before the body flows back to rest by itself (a cast whose hit never comes),
+       o.keep = never flow back (the death). While a shape shows, the skeleton is drawn toward its BIND pose by the shape's
+       weight (the shapes are made on the bind pose: a puddle must not keep the run's legs), so the clip comes back as the
+       shape goes. The morph runs on the GPU with the skin (both renderers). Claymation Kid = the same door, another recipe.
+       RULE #1e: a Map of the units in a shape, ticked only while one is; the mesh is found once a unit (its own model).
+       Off: window.EW_NO_SHAPE_KEYS. Notes: docs/notes/models-assets.md "THE SHAPE KEYS". */
+    var _shU = new Map(), _shUN = 0;
+    var _shM4a = new THREE.Matrix4(), _shM4b = new THREE.Matrix4(), _shP = new THREE.Vector3(), _shQ = new THREE.Quaternion(), _shS = new THREE.Vector3();
+    function _shOff() { return typeof window !== 'undefined' && !!window.EW_NO_SHAPE_KEYS; }
+    function _shMesh(e) {
+        if (!e || !e.model) return null;
+        if (e._ew_shMesh !== undefined && (e._ew_shMesh === null || e._ew_shMesh.parent)) return e._ew_shMesh;
+        var found = null;
+        if (e.modelDef && e.modelDef.shapeKeys) e.model.traverse(function (o) { if (!found && o.isSkinnedMesh && o.morphTargetDictionary && o.morphTargetDictionary.puddle != null) found = o; });
+        if (found) found.frustumCulled = false;   // the flood reaches far past the body's own box
+        e._ew_shMesh = found; return found;
+    }
+    function _shEase(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+    function _shHas(uid) { if (_shOff()) return false; var e = unitEntries.get(uid); return !!_shMesh(e); }
+    function _shAct(uid, steps, o) {
+        if (_shOff() || uid == null || !Array.isArray(steps) || !steps.length) return false;
+        if (typeof state !== 'undefined' && state && state.devAutoSim) return false;
+        var e = unitEntries.get(uid), m = _shMesh(e); if (!m) return false;
+        o = o || {};
+        var n = m.morphTargetInfluences.length, rec = _shU.get(uid);
+        if (rec && rec.keep && !o.force) return false;   // the dead stay a puddle
+        if (!rec) {
+            rec = { uid: uid, m: m, w: new Float32Array(n), from: new Float32Array(n), to: new Float32Array(n), steps: [], t: 0, d: 1,
+                off: [0, 0], offFrom: [0, 0], offTo: [0, 0], sink: 0, sinkFrom: 0, sinkTo: 0, p0: e.model.position.clone(), holdUntil: 0 };
+            _shU.set(uid, rec); _shUN = _shU.size;
+            _shU.forEach(function (r, k) { if (!unitEntries.has(k)) _shU.delete(k); }); _shUN = _shU.size;   // a unit gone off the board
+        }
+        rec.steps = steps.slice(); rec.keep = !!o.keep; rec.hold = o.hold != null ? +o.hold : 0; rec.holdUntil = 0;
+        _shNext(rec);
+        return true;
+    }
+    function _shNext(rec) {
+        var st = rec.steps.shift(), dict = rec.m.morphTargetDictionary, i, k;
+        if (!st) return false;
+        rec.from.set(rec.w); rec.to.fill(0);
+        for (k in (st.w || {})) { i = dict[k]; if (i != null) rec.to[i] = +st.w[k] || 0; }
+        rec.t = 0; rec.d = Math.max(1, +st.d || 1);
+        rec.offFrom = rec.off.slice(); rec.offTo = st.off ? [+st.off[0] || 0, +st.off[1] || 0] : rec.off.slice();
+        rec.sinkFrom = rec.sink; rec.sinkTo = st.sink != null ? +st.sink : rec.sink;
+        return true;
+    }
+    function _shEnd(uid, rec, e) {
+        rec.m.morphTargetInfluences.fill(0);
+        if (e && e.model) { e.model.position.x = rec.p0.x; e.model.position.z = rec.p0.z; }
+        if (_shU.get(uid) === rec) { _shU.delete(uid); _shUN = _shU.size; }
+    }
+    function _shTick(e, uid, dt) {
+        var rec = _shU.get(uid); if (!rec) return;
+        if (_shOff() || !e.model || rec.m !== _shMesh(e)) { _shEnd(uid, rec, e); return; }
+        var ms = Math.min(100, (dt || 0) * 1000), now = _animNow(), i, n = rec.w.length;
+        rec.t += ms;
+        var k = Math.min(1, rec.t / rec.d), q = _shEase(k), sum = 0;
+        for (i = 0; i < n; i++) { rec.w[i] = rec.from[i] + (rec.to[i] - rec.from[i]) * q; sum += rec.w[i]; }
+        rec.off[0] = rec.offFrom[0] + (rec.offTo[0] - rec.offFrom[0]) * q; rec.off[1] = rec.offFrom[1] + (rec.offTo[1] - rec.offFrom[1]) * q;
+        rec.sink = rec.sinkFrom + (rec.sinkTo - rec.sinkFrom) * q;
+        if (k >= 1) {
+            if (rec.steps.length) _shNext(rec);
+            else if (sum < 0.001 && !rec.keep && Math.abs(rec.off[0]) + Math.abs(rec.off[1]) < 0.001) { _shEnd(uid, rec, e); return; }
+            else if (!rec.keep) {
+                if (!rec.holdUntil) rec.holdUntil = now + rec.hold;
+                if (now >= rec.holdUntil) { rec.steps = [{ d: 450, w: {}, off: [0, 0], sink: 0 }]; _shNext(rec); }
+            }
+        }
+        var I = rec.m.morphTargetInfluences; for (i = 0; i < n; i++) I[i] = rec.w[i];
+        /* the model's own offset (the flood moving its middle toward the victim) and the sink, in the model's parent space */
+        var sc = e.model.scale ? e.model.scale.x || 1 : 1;
+        if (rec.off[0] || rec.off[1] || rec._offWas) {   // off = metres in the WORLD, turned into the model's parent's space
+            var pr = e.model.parent;
+            if (pr) { pr.updateWorldMatrix(true, false); _shP.copy(rec.p0).applyMatrix4(pr.matrixWorld); _shP.x += rec.off[0]; _shP.z += rec.off[1]; pr.worldToLocal(_shP); e.model.position.x = _shP.x; e.model.position.z = _shP.z; }
+            rec._offWas = !!(rec.off[0] || rec.off[1]);
+        }
+        /* the skeleton toward its bind pose by the shape's weight */
+        var b = Math.min(1, sum * 1.6); if (b <= 0.001) return;
+        var m = rec.m, sk = m.skeleton; if (!sk || !sk.bones) return;
+        m.updateWorldMatrix(true, false);
+        var bones = sk.bones, inv = sk.boneInverses, tw = rec._tw || (rec._tw = []), j;
+        /* where the bind pose stands: the animated rig carries its own scale and place (the Goo's bones stand 30x the mesh's
+           bound size, and its hips ride far off the mesh's origin), so the bind pose is set by the ROOT bone as it stands now:
+           S = rootWorld * rootInverse, read once on the shape's first frame (before any pull) and kept in the mesh's own space,
+           so a turn or a step carries it and the sink never adds up. Each bone's target = S * its bind matrix. */
+        if (!rec._rootS) { var r0 = bones[0]; r0.updateWorldMatrix(true, false); rec._rootS = new THREE.Matrix4().copy(m.matrixWorld).invert().multiply(r0.matrixWorld).multiply(inv[0]); }
+        _shM4a.copy(m.matrixWorld).multiply(rec._rootS);
+        if (rec.sink) { _shM4b.makeTranslation(0, -rec.sink * sc * _shM4a.getMaxScaleOnAxis(), 0); _shM4a.premultiply(_shM4b); }
+        for (j = 0; j < bones.length; j++) {
+            if (!tw[j]) tw[j] = new THREE.Matrix4();
+            tw[j].copy(inv[j]).invert().premultiply(_shM4a);
+        }
+        for (j = 0; j < bones.length; j++) {
+            var bn = bones[j], par = bn.parent, pi = par && par.isBone ? bones.indexOf(par) : -1;
+            if (pi >= 0) _shM4b.copy(tw[pi]).invert().multiply(tw[j]);
+            else { if (par) { par.updateWorldMatrix(true, false); _shM4b.copy(par.matrixWorld).invert().multiply(tw[j]); } else _shM4b.copy(tw[j]); }
+            _shM4b.decompose(_shP, _shQ, _shS);
+            bn.position.lerp(_shP, b); bn.quaternion.slerp(_shQ, b); bn.scale.lerp(_shS, b);
+        }
+    }
     /* ══ THE ORIGAMI IN A FIGHT (2026-11-27, mondo: "add her in the game as a unit and then ... build her spells and vfx and all that") ══
        The Origami Girl is the weapon: a cast folds her own sheet. ThreeRenderer.oriAct(uid, what, o) is the one door, called by
        three-vfx-effects.js off VFX3D.fire (the cast's windup / burst beats and the 'ogact' looks), which online.js relays: host and
@@ -122136,8 +122521,21 @@ const ThreeRenderer = (function () {
         /* 🕊 THE ORIGAMI IN A FIGHT: fold unit uid into a shape, its blow, the fortune's flap, Seven Folds on a victim (see the block) */
         /* 🧩 THE TANGRAM: 'sevenboards' = his finisher on the VICTIM uid (_tgSevenBoards); tgPose(slot, dur, pose) adds a clip */
         tgAct: function (uid, what, o) { try { return _tgAct(uid, what, o); } catch (e) { console.warn('[tangram] act failed', e); return false; } },
+        nsAct: function (uid, what, o) { try { return _nsAct(uid, what, o); } catch (e) { console.warn('[neon] act failed', e); return false; } },   // 💗 THE NEON SIGN GIRL
         tgPose: function (slot, dur, pose) { if (slot && typeof pose === 'function') _TG_POSES[slot] = [+dur || 1, pose]; return true; },
         oriAct: function (uid, what, o) { try { return _oriAct(uid, what, o); } catch (e) { console.warn('[origami] act failed', e); return false; } },
+        shapeAct: function (uid, steps, o) { try { return _shAct(uid, steps, o); } catch (e) { console.warn('[shape keys] act failed', e); return false; } },   // 🫧 THE SHAPE KEYS
+        shapeHas: function (uid) { try { return _shHas(uid); } catch (e) { return false; } },
+        shapeInfo: function (uid, fn) {   // the probe's read of a unit's shape state (playtest_shapes.js PEEK); fn(mesh, THREE) = a probe's own look
+            try {
+                var e = unitEntries.get(uid), m = _shMesh(e), r = _shU.get(uid); if (!m) return null;
+                if (typeof fn === 'function') return fn(m, THREE);
+                var bx = new THREE.Box3(), v = new THREE.Vector3(), b0 = m.skeleton && m.skeleton.bones[0];
+                m.updateWorldMatrix(true, true); if (b0) b0.getWorldPosition(v);
+                var mp = new THREE.Vector3(); e.model.getWorldPosition(mp);
+                return { vis: m.visible, mvis: e.model.visible, infl: Array.from(m.morphTargetInfluences || []).map(function (x) { return +x.toFixed(2); }), rec: !!r, recW: r ? r.w.map(function (x) { return +x.toFixed(2); }) : null, model: [mp.x, mp.y, mp.z].map(function (x) { return +x.toFixed(2); }), bone0: [v.x, v.y, v.z].map(function (x) { return +x.toFixed(2); }), scale: e.model.scale.x, n: _shUN, mat: m.material && m.material.type };
+            } catch (er) { return 'err ' + er.message; }
+        },
         oriCrane: function (o) { try { return _oriCrane(o); } catch (e) { return null; } },   // a small paper crane for a flock (three-vfx-effects.js)
         /* 🗡 THE PAPER SWORD AS A BLADE (2026-11-27, mondo: "her swordmanship abilities should use the paper sword instead of the normal
            sword model"): her folded sword, finished (the fight's own sheet + look), tip up (+y), flat in x y; the spells' sword effects
