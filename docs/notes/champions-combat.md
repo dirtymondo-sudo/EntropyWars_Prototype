@@ -7735,8 +7735,19 @@ clearing cooldowns is fine"; home THE DESERT. Plan doc https://claude.ai/artifac
   always falls while there is sand on top. Kept per model in a WeakMap (never userData: a clone would copy it). Proof: project files
   hourglass-unit/proof/ (probe `SHOW=1 node playtest_hourglass.js`: her three forms full / running / half / empty / turning, drawn by a
   close camera on her own render layer).
-- NOT YET: her own spell VFX (rows use the earth element's). Probe: playtest_hourglass.js (a copy of playtest_tangram.js; SPELLS=all
-  TIMES=c1600; SHOW=1 = the sand close up).
+- HER SPELL VFX (12-03, mondo: "she doesnt even have spell fx?"): three-vfx-effects.js "THE HOURGLASS" (`_hgStage`, hooked in fire()'s
+  windup + burst beside the Goo's, so online.js's relay draws them for the guest). Her rows map to `hgQuiet_fx` (no stock burst). The
+  grains are the spell's form's sand (present gold 0xd09a38, past 0xc98a2e, future blue 0x3f9fe0); rings, the clock and aim marks
+  are her side's colour (`_tgSideCol`, own cyan / other side pink-orange). Particles, rings and flat canvas cards only (no models).
+  Sandblast: sand gathers in her palm, a jet down the line of 4 with a sand streak and a puff on each square. Pour: sand turns in
+  the air over the victim, a column drops, a heap card grows round the rooted feet. Bottom Heavy: the sand runs down into her hips,
+  the hit bursts sand off the victim + a thud ring at her feet. Fast Forward: she blows away toward the victim as blue sand, a blue
+  streak where she went, the grains gather at the victim. Flip: sand spirals up round her, a ring turns over, sand rains back down.
+  Pinch the Waist: a grain ring closes on the victim, then the grains hang still over a clock on the floor whose hand stops. Last
+  Grains: every grain runs into her fists, one sand ball flies and bursts (heavy shake). Off: `window.EW_NO_HOURGLASS_VFX`. Her
+  finisher Time's Up still borrows the 'petrified' look. Probe: playtest_hourglass.js (a copy of playtest_tangram.js; SPELLS=all
+  TIMES=c1600; SHOW=1 = the sand close up; FX=1 SLOW=20 TIMES=c11000,c23000 = the effects alone, the page's clock 20x slow so the
+  cloud's 1 fps shows them: the particle step is capped at 50 ms a frame, the effect clocks are not).
 
 ## THE TOPIARY (2026-12-03, thread "Build the Topiary unit")
 The plan mondo approved 12-02 ("The Topiary: concepts and kit plan", https://claude.ai/artifact/1WPDASpXpyr72nPzTKyHhg) and his
