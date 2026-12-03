@@ -7933,8 +7933,10 @@
                                 spellType: spell.spellType || null, bonusVsStatus: spell.bonusVsStatus || null, spellElement: getSpellElement(spell), elemShare: _spellElemShare(spell),
                                 shieldIgnore: spell.bounceShieldIgnore || 0
                             });
+                        /* 😁 THE CLAYMATION KID's Ball Up: one more bounce, then he lands next to the last one */
+                        if (spell.ckHops) { try { _ckBallHops(unit, spell, [first.id, second.id], spellPower); } catch (e) { console.warn('[claymation] ball hops failed', e); } }
                     }, bounceProjectileMs + actionMs(60));
-                }
+                } else if (spell.ckHops) { try { _ckBallHops(unit, spell, [first.id], spellPower); } catch (e) {} }
             }, bounceDelay);
         }
 
@@ -8007,7 +8009,7 @@
                         && (target.types.includes('unholy') || target.types.includes('anomaly'))) ? spell.unholyBonus : 0;
                     const _aoeCrit = _spellCritRoll(unit, spell, calcAoeHitDamage(baseDmg + _aoeUnholy, _vr, waterMult,
                         opts.minDmg || 32, _vr > 0 ? engineRng() : 0), target);   // THE SPELL AUDIT Batch D: Loaded Dice
-                    const dmg = _aoeCrit.dmg;
+                    const dmg = _ckAreaTaken(target, _aoeCrit.dmg);   // 😁 the Claymation Kid's ball: area hits 30 % less
                     const _aldHpB = target.hp;
                     const _aoeSitHas = _statusIfTargetHasArmed(spell, target);   // THE SPELL AUDIT Batch D (System Crash)
                     applyDamageToUnit(target, dmg, _aoeLead(), {
@@ -14669,6 +14671,102 @@
             } catch (e) {}
             const healed = applyHealingToUnit(unit, Math.max(1, Math.round(unit.maxHp * _GS_HEAL * n)), unit, { preScaled: true });
             addLog(`⛪ ${_ctName(unit)} welds back whole${healed > 0 ? ` (+${healed} HP)` : ''}.`);
+        }
+        /* ═══ 😁 THE CLAYMATION KID + GIRL (2026-12-03, thread "Build the Claymation Kid unit"; mondo approved the plan and picked Kid A +
+           Girl A, "make sure the girl a model doesnt have a stand") ═══ HIS RULE, SOFT CLAY: every hit he takes (a hit with a source:
+           an attack or a spell, not a burn's tick) leaves a dent, a fire hit two; unit._ckDent counts them (most 4, a plain number in
+           the state sync) and the status ckDent1-4 shows the count (three-renderer.js THE CLAYMATION KID presses that many dents into
+           his body off the status, so the guest sees them too). Each dent is -5 % to the damage he deals (_ckOutgoing). Squash
+           (`ckSpend`) hits +15 % a dent instead and spends them all; Re-sculpt (`ckSmooth`) heals `ckPerDent` of his max HP a dent
+           (selfHealAmountFor) and smooths them all. Ball Up (`ckHops`, a ricochet) bounces on to a third enemy and lands him next to the
+           last one; his ball (ckBall) takes 30 % less from area hits (_applyAoeDamage). Claysaurus holds the raptor (ckSaurus). Every look
+           is the renderer off these statuses + VFX3D.fire('ckact') (relayed). Notes: docs/notes/champions-combat.md "THE CLAYMATION KID". */
+        const _CK_DENT = 0.05, _CK_SPEND = 0.15, _CK_MAX = 4;
+        function _ckIs(u) { return !!u && u.race === 'claymation'; }
+        function _ckSync(unit) {
+            const n = Math.max(0, Math.min(_CK_MAX, unit._ckDent | 0));
+            for (const k of [1, 2, 3, 4]) { const id = 'ckDent' + k; if (k !== n && unitHasStatus(unit, id)) clearStatus(unit, id); }
+            if (n > 0 && !unitHasStatus(unit, 'ckDent' + n)) applyStatusPayload(unit, { id: 'ckDent' + n, duration: 99 }, '', unit);
+            if (typeof markDirty === 'function') markDirty('board');
+        }
+        function _ckAct(u, spellId, fx, o) {
+            if (!u || _skipVisuals() || state.phase !== 'battle') return;
+            try {
+                if (typeof window !== 'undefined' && window.VFX3D && typeof window.VFX3D.fire === 'function')
+                    window.VFX3D.fire('ckact', spellId, Object.assign({ uid: u.id, fx: fx, tx: u.x, ty: u.y, owner: u.player }, o || {}));
+            } catch (e) {}
+        }
+        /* a hit landed on him: a dent (two for fire) */
+        function _ckDentHit(target, opts) {
+            if (!_ckIs(target) || target.dead || target._dying || state.phase !== 'battle' || !opts || !opts.sourceUnit) return;
+            const el = opts.element || opts.spellElement;
+            const add = (el === 'fire' || (Array.isArray(el) && el.indexOf('fire') >= 0)) ? 2 : 1;
+            const was = target._ckDent | 0;
+            target._ckDent = Math.min(_CK_MAX, was + add);
+            if (target._ckDent !== was) _ckSync(target);
+        }
+        /* the damage he deals: -5 % a dent; Squash: +15 % a dent it spends (the count is taken as the cast begins) */
+        function _ckOutgoing(source, damage) {
+            if (!_ckIs(source) || !(damage > 0)) return damage;
+            if (source._ckSpendN != null) return Math.round(damage * (1 + _CK_SPEND * source._ckSpendN));
+            const n = Math.max(0, Math.min(_CK_MAX, source._ckDent | 0));
+            return n ? Math.round(damage * (1 - _CK_DENT * n)) : damage;
+        }
+        /* the ball: area hits take 30 % less */
+        function _ckAreaTaken(target, dmg) {
+            return (target && target.status && target.status.ckBall > 0 && dmg > 0) ? Math.max(1, Math.round(dmg * 0.7)) : dmg;
+        }
+        function _ckBeginCast(unit, spell) {
+            if (!_ckIs(unit) || !spell) return;
+            unit._ckSpendN = spell.ckSpend ? Math.max(0, Math.min(_CK_MAX, unit._ckDent | 0)) : null;
+            if (unit._ckSpendN == null) delete unit._ckSpendN;
+            if (spell.ckSpend || spell.ckSmooth) _ckAct(unit, spell.id, spell.ckSpend ? 'press' : 'smooth', { n: unit._ckDent | 0 });   // the Animator's Hand comes down
+        }
+        /* Ball Up's third bounce (the ricochet did the first two) and where he lands */
+        function _ckBallHops(unit, spell, hit, spellPower) {
+            hit = (hit || []).slice();
+            if (!hit.length || !unit || unit.dead || state.phase !== 'battle') return;
+            let last = unitFromId(hit[hit.length - 1]);
+            for (let k = hit.length; k < (spell.ckHops | 0) && last; k++) {
+                const pool = (state.units || []).filter(e => !e.dead && !e._dying && sidesHostile(e.player, unit.player) && hit.indexOf(e.id) < 0
+                    && Math.abs(e.x - last.x) + Math.abs(e.y - last.y) <= (spell.bounceRadius || 2));
+                if (!pool.length) break;
+                pool.sort((a, b) => a.hp - b.hp);
+                const nx = pool[0]; hit.push(nx.id);
+                _ckAct(unit, spell.id, 'bounce', { sx: last.x, sy: last.y, tx: nx.x, ty: nx.y });
+                applyDamageToUnit(nx, calcFlatSpellDamage(spell.bounceDamage || spell.dmg || 0, spellPower || 0, 0), `${spell.name} bounces on to `, {
+                    sourceUnit: unit, damageType: spell.damageType || 'physical', spellType: spell.spellType || null, element: classifySpellElement(spell) });
+                last = nx;
+            }
+            /* he lands next to the last one he hit (the free square nearest to where he stands) */
+            const tgt = last && !last.dead ? last : unitFromId(hit[hit.length - 1]);
+            if (!tgt) return;
+            if (Math.max(Math.abs(unit.x - tgt.x), Math.abs(unit.y - tgt.y)) <= 1) return;
+            let best = null, bd = 1e9;
+            for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+                if (!dx && !dy) continue;
+                const nx = tgt.x + dx, ny = tgt.y + dy;
+                if (!isInside(nx, ny) || !canOccupy(nx, ny)) continue;
+                const d = Math.abs(nx - unit.x) + Math.abs(ny - unit.y) + ((dx && dy) ? 0.4 : 0);
+                if (d < bd) { bd = d; best = { x: nx, y: ny }; }
+            }
+            if (!best) return;
+            const ux = unit.x, uy = unit.y;
+            unit.x = best.x; unit.y = best.y;
+            if (typeof nearestWalkableZ === 'function') unit.z = nearestWalkableZ(best.x, best.y, unit.z);
+            const far = Math.max(1, Math.abs(ux - best.x) + Math.abs(uy - best.y));
+            animateDisplacement(unit, ux, uy, unit.x, unit.y, Math.min(900, 280 + 120 * far), { leap: true });
+            faceStrikeTarget(unit, tgt);
+            resolveTileArrival(unit, { via: 'self' });
+        }
+        function _ckAfterCast(unit, spell) {
+            if (!_ckIs(unit) || !spell) return;
+            if ((spell.ckSpend || spell.ckSmooth) && (unit._ckDent | 0) > 0) {
+                const n = unit._ckDent | 0;
+                unit._ckDent = 0; _ckSync(unit);
+                addLog(spell.ckSpend ? `😁 ${_ctName(unit)} springs back smooth (${n} dent${n > 1 ? 's' : ''} spent).` : `😁 ${_ctName(unit)} is smoothed over (${n} dent${n > 1 ? 's' : ''}).`);
+            }
+            delete unit._ckSpendN;
         }
         /* ═══ 🧩 THE TANGRAM (2026-12-02, mondo: "a tangram unit, similar to origami girl ... seven flat polygons ... put together to
            form shapes"; the plan he approved 12-02: "Tangram unit plan") ═══ The seven tans are his body and his ammunition.
@@ -27982,6 +28080,44 @@
                     c.at(actionMs(740), () => { c.snd('earthImpact'); c.kick(8, 200); });   // the bounce
                     c.insert('LAST DANCE.', 'stamp', actionMs(1000));
                     c.at(actionMs(1300), () => { c.snd('uiConfirm'); c.insert('ENCORE: DENIED', 'terminal', actionMs(800)); });
+                }
+            },
+            /* 😁 SAY CHEESE (the Claymation Kid + Girl, 2026-12-03; mondo picked the drawings "with the head growing off their side"):
+               he stands up straight and smiles for the camera, which pushes in; a demon head grows out of one side of his head while the
+               other half keeps smiling, on ones; it swallows the victim and snaps back in, the Animator's Hand smooths him, he smiles.
+               NO WORDS on screen (no c.insert). The look: three-vfx-effects.js sigSayCheese3D + three-renderer.js THE CLAYMATION KID. */
+            sayCheese: {
+                chargeMs: 1600, strikeMs: 4000, resolveMs: 2200,
+                castSpell: { type: 'damage', dmg: 1, name: 'Say Cheese', kind: 'damage' },
+                siren(c) { c.snd('uiConfirm'); c.dsnd('identSting'); },
+                charge(c) { c.snd('buff'); },
+                cam(c) {
+                    const u = c.unit, p = c.pos(c.target);
+                    if (typeof cineFaceCam === 'function') cineFaceCam(u, { dist: 2.6, tilt: 82, cut: true, duration: 400 }); else c.dive(u, 1.2, 300);   // the smile
+                    c.at(actionMs(450), () => { if (typeof cineFaceCam === 'function') cineFaceCam(u, { dist: 1.7, tilt: 84, cut: false, duration: actionMs(1300) }); });   // the push in
+                    c.at(c.STRIKE_MS - actionMs(2700), () => { if (typeof cineWitnessCam === 'function') cineWitnessCam(u, { dist: 3.2, tilt: 70, duration: actionMs(900) }); });   // the head grows
+                    c.at(c.STRIKE_MS - actionMs(900), () => { if (typeof cineSideDolly === 'function') cineSideDolly(u, p, { dist: 4.0, tilt: 70, travelMs: actionMs(900), easing: 'linear' }); });   // the lunge
+                    c.at(c.STRIKE_MS - actionMs(200), () => { c.slow(0.4, actionMs(360)); });
+                    c.at(c.STRIKE_MS + actionMs(500), () => { c.slowClear(); if (typeof cineFaceCam === 'function') cineFaceCam(u, { dist: 2.0, tilt: 84, cut: false, duration: actionMs(700) }); });   // cute again
+                    c.at(c.STRIKE_MS + actionMs(1500), () => { if (typeof cineEndCapReverse === 'function') cineEndCapReverse(u, c.target, {}); });
+                    return true;
+                },
+                stage(c) {
+                    const V = c.VFX, u = c.unit, p = c.pos(c.target);
+                    if (V.sigSayCheese3D) V.sigSayCheese3D(u.x, u.y, p.x, p.y, { uid: u.id, ms: c.STRIKE_MS + actionMs(2600), growAt: c.STRIKE_MS - actionMs(2700), hitAt: c.STRIKE_MS });
+                    c.at(actionMs(200), () => c.snd('uiConfirm'));   // click
+                    c.at(c.STRIKE_MS - actionMs(2700), () => { c.snd('debuff'); c.kick(3, 140); });
+                    for (let i = 0; i < 4; i++) c.at(c.STRIKE_MS - actionMs(2400) + actionMs(i * 420), () => c.snd('earthImpact'));   // the clay heaving
+                    c.at(c.STRIKE_MS - actionMs(500), () => { c.snd('discord'); c.kick(6, 200); });
+                },
+                strike(c) {
+                    c.freeze(actionMs(150), { grade: 'dim' });
+                    c.flash('#ffffff', 140, 0.5); c.kick(12, 260);
+                    c.snd('earthImpact'); c.dsnd('slam');
+                },
+                resolve(c) {
+                    c.at(actionMs(300), () => c.snd('moveStep'));   // the snap back
+                    c.at(actionMs(900), () => c.snd('healRegen'));   // the Hand smooths him
                 }
             },
             assimilated: {
@@ -47047,6 +47183,10 @@
             }
             /* ⛪ THE STAINED GLASS SAINT: Cracked, her hits cut deeper (+15 % a step) */
             if (damage > 0 && opts.sourceUnit && opts.sourceUnit.race === 'glass saint') damage = _gsOutgoing(opts.sourceUnit, damage);
+            /* 😁 THE CLAYMATION KID: Soft Clay, a dent off his hits (-5 % each); Squash's spent dents on top (+15 % each) */
+            if (damage > 0 && opts.sourceUnit && opts.sourceUnit.race === 'claymation') damage = _ckOutgoing(opts.sourceUnit, damage);
+            /* 😁 a hit on him leaves a dent (two for fire) */
+            if (damage > 0 && target.race === 'claymation') { try { _ckDentHit(target, opts); } catch (e) {} }
             /* 🧩 THE TANGRAM's Square One: the hit aimed at the ally right behind the solved square lands on the square */
             if (damage > 0 && opts.sourceUnit && !opts._chivalryRedirected) {
                 const _tgG = _tgGuardOf(target, opts.sourceUnit);
@@ -48356,6 +48496,7 @@
         }
         // kind 'selfHeal': selfHealPct is already a percent of (scaled) max HP; the flat fallback still scales
         function selfHealAmountFor(unit, spell) {
+            if (spell.ckPerDent > 0) return { amount: Math.floor(unit.maxHp * spell.ckPerDent * Math.max(0, Math.min(4, unit._ckDent | 0))), preScaled: true };   // 😁 Re-sculpt: a heal a dent
             return spell.selfHealPct ? { amount: Math.floor(unit.maxHp * spell.selfHealPct), preScaled: true }
                 : { amount: spell.healAmt != null ? spell.healAmt : (spell.heal || 64), preScaled: false };
         }
@@ -88136,6 +88277,7 @@
             _ogBeginCast(unit, spell);   // 🕊 THE ORIGAMI GIRL: where the flight began
             _tpBeginCast(unit, spell);   // 🌿 THE TOPIARY: a clip spends the growth
             _nsBeginCast(unit, spell, x, y);   // 💗 THE NEON SIGN GIRL: her tube bends into the move's shape
+            _ckBeginCast(unit, spell);   // 😁 THE CLAYMATION KID: Squash counts its dents, the Animator's Hand comes down
             _hpBeginCast(unit, spell);   // 🪶 THE HARPY: the square she dives from, the cast's steal
             _pgBeginCast(unit, spell);   // 🏀 THE POINT GUARD: the Crossover notes who stood next to him
             if (unit && unit.race === 'rat') unit._ratCastId = spell ? spell.id : null;   // 👑 THE RAT KING: Gnaw's bonus reads the cast
@@ -88923,6 +89065,7 @@
                 _psAfterCast(unit, spell, x, y, z);   // 💉 THE PLASTIC SURGEON: Work Done, Liposuction's shield
                 _ogAfterCast(unit, spell, x, y, z);   // 🕊 THE ORIGAMI GIRL: THE FOLD (the shape she stays in), the fortune's flap
                 _gsAfterCast(unit, spell);   // ⛪ THE STAINED GLASS SAINT: CRACKED, her panes are out
+                _ckAfterCast(unit, spell);   // 😁 THE CLAYMATION KID: Ball Up's last bounce + landing, the dents spent or smoothed
                 _tgAfterCast(unit, spell, x, y);   // 🧩 THE TANGRAM: the tans it needs come home, the shape it holds, the tans it leaves out
                 _tpAfterCast(unit, spell, x, y);   // 🌿 THE TOPIARY: the shape it holds, the swan's landing, the roots
                 _hgAfterCast(unit, spell, x, y);   // ⏳ THE HOURGLASS: the grains run down, Flip turns her over, Sandblast's Blind
