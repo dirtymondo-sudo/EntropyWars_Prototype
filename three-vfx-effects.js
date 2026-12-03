@@ -82215,7 +82215,6 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         });
         _sigShockRing3D(p.tx, p.ty, { color: _HG.foil, r0: ts * 0.2, r1: ts * 2.5, ms: 520 });
         return _hgRun(F, 2100, function (el) {
-            if (el > 1000 && !F.__dbg) { F.__dbg = 1; var nn = 0, big = []; F.g.traverse(function (o) { nn++; if (o.isMesh && o.scale.x > ts * 0.2) big.push(o.geometry.type + ':' + o.scale.x.toFixed(2) + ':' + (o.material.opacity || 0).toFixed(2)); }); console.warn('[VFX] foilDBG hats=' + hats.length + ' ts=' + ts + ' n=' + nn + ' big=' + big.join(',') + ' gs=' + F.g.scale.x); }
             for (var i = 0; i < hats.length; i++) {
                 var A = hats[i], e = el - A.d, t = _sigClamp01(e / 260), sq = e - 260, bo = sq > 0 ? 0.25 * Math.exp(-sq / 110) * Math.cos(sq / 45) : 0, a = e > 0 ? _pzEnv(e, 0, 60, 1500, 1900) : 0;
                 A.hat.position.set(A.w.x, A.w.y + A.top + ts * 0.035 + ts * 1.4 * (1 - t * t), A.w.z); A.hat.scale.set(ts * 0.11 * (1 + bo), ts * 0.14 * (1 - bo), ts * 0.11 * (1 + bo)); A.hat.rotation.y = e * 0.002; A.hat.material.opacity = a;
@@ -82560,6 +82559,9 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         q.impact = q.aoe = q.aura = 'svQuiet_fx';
         SPELL_MAP[id] = q;
     });
+    /* the later L4 pass also stands a (large, see-through) foil cone on Tin Foil Hat: with this block on, only the real hat is drawn.
+       Done after the file has run, because that pass is wired further down */
+    setTimeout(function () { try { var o = _PZ_SIGS.l4RaceTinFoilHat; if (typeof o === 'function') _PZ_SIGS.l4RaceTinFoilHat = function (p) { if (_hgtOff()) return o(p); }; } catch (e) {} }, 0);
     /* ════ end of THE HUMANS, GUNS AND TECH POLISH ════ */
     /* ════ 🛸𓂀🤿🕷♟🚗🚪 THE ODD BODIES' SPELL POLISH (2026-12-03, spell polish thread 4; mondo: "bring them up to par with the rest of the
        spells with unique animations and fleshed out vfx ... dont make any code generated sounds"). The weak spells of the Jellyfish

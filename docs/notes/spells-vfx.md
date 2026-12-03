@@ -5923,6 +5923,10 @@ Ninja, Cheerleader, Barbarella, Glitch, Bunny Girl and V-Tuber. Code: three-vfx-
 - THE PROBE: `playtest_spellpolish.js` (a ranged buff now aims at the friend, not the foe). Its `FX=` mode does NOT draw this block's
   looks (not found why): check them with real casts (`ACTS=`). Scene Change needs a projector: `ACTS=nrHoloProjector,nrSceneChange`.
   Sheets before / after: project files `spell-polish/thread7/`.
+- LATER PASSES STILL DRAW: the L4 / L5 passes further down the file are wired AFTER this block and also own a look for Curb Stomp,
+  Drive-By, Blitz, Rangefinder, Incendiary Rounds, Audible, Adrenaline Rush, Pep Talk, Monster Serum, Cloning Machine, Overcalculate,
+  Recursive Loop, Black Budget, Flat Earth and Clone Jutsu: both draw, and the sheets show the two together. Only Tin Foil Hat's L4
+  cone is switched off (a second, oversized hat), by a `setTimeout(0)` at the block's end, because that pass is wired later.
 - OPEN: mondo's look. Rangefinder still shows the rule's rune circle under the new range ticks; Pep Talk and Monster Serum land on a
   friend the cast camera may not frame.
 
