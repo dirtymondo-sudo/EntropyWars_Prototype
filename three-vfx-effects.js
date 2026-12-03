@@ -3944,6 +3944,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             if (intent === 'windup' || intent === 'burst') try { _ogStage(intent, spellId, params); } catch (e) { console.warn('[VFX] origami failed', spellId, e); }   // 🕊 THE ORIGAMI GIRL: she folds on the windup, the shape strikes on the burst
             if (intent === 'windup' || intent === 'burst') try { _gooStage(intent, spellId, params); } catch (e) { console.warn('[VFX] goo shape failed', spellId, e); }   // 🫧 THE GOO'S SHAPES: the body pours into the cast
             if (intent === 'windup' || intent === 'burst') try { _hgStage(intent, spellId, params); } catch (e) { console.warn('[VFX] hourglass failed', spellId, e); }   // ⏳ THE HOURGLASS: her own sand on the windup and the hit
+            if (intent === 'windup' || intent === 'burst') try { _nsStage(intent, spellId, params); } catch (e) { console.warn('[VFX] neon hit failed', spellId, e); }   // 💗 THE NEON SIGN GIRL: the lane / the marquee on the windup, the light's hit + THE SHORT on the burst
             if (intent === 'burst') try { _acStage(intent, spellId, params); } catch (e) { console.warn('[VFX] actor failed', spellId, e); }   // 🎭 THE ACTOR: each role's look on the hit
             return;
         }
@@ -78073,8 +78074,241 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             if (_spell3DGeometry[r[1]] && !_spell3DGeometry[r[0]]) _spell3DGeometry[r[0]] = _spell3DGeometry[r[1]];
             if (typeof _F4_OWN !== 'undefined' && _F4_OWN && _F4_OWN[r[1]]) _F4_OWN[r[0]] = 1;
         });
-    /* 💗 THE NEON SIGN GIRL: the sign tube IS the look of these (nsact); Rebend + Blowout keep their lightning hit as well */
-    ['nsNeonHeart', 'nsFlicker', 'nsOpen', 'nsClosed'].forEach(function (id) { SPELL_MAP[id] = { impact: 'ogQuiet_fx', aoe: 'ogQuiet_fx', aura: 'ogQuiet_fx' }; });
+    /* ════ 💗 THE NEON SIGN GIRL'S HITS (2026-12-03, mondo: "she doesnt even have spell fx?"). The tube bending into each move's
+       shape is three-renderer.js THE SIGN TUBE (nsact); what this adds is what the light DOES when it lands, all in neon: the
+       tube's pink, its hot white core, the swimsuit's blue, and every aim mark / ring in her side's colour (own cyan, the other
+       side pink-orange). Flat painted cards, glow sprites and sparks only: no models. Rides fire()'s windup + burst (online.js
+       relays them), and every victim is found on the footprint's own squares (no board scan).
+       Rebend = the lane lights up as a floor tube, buzzing on; on the hit a bar of pink light is left down the lane where she
+       went (an afterimage that flickers out like a dying sign) and glass glints drop off it · Blowout = a casino marquee of
+       bulbs round the 5 x 5, chasing; on the hit every bulb flashes at once, the floor flares pink, the bulbs pop and drop their
+       glass, and she sputters and smokes (the surge burns her out) · OPEN / CLOSED / Rebend / Blowout = every enemy hit
+       shorts out: pink arcs crawl on the body and sparks spray (THE SHORT). Off: window.EW_NO_NEON_HIT_VFX.
+       Notes: champions-combat.md "THE NEON SIGN GIRL". ════ */
+    var _NS_C = { pink: 0xff2a9a, hot: 0xffd6ef, blue: 0x3aa0ff, bulb: 0xfff0d8, smoke: 0x3a3440 };
+    var _NS_HIT = { nsRebend: 1, nsOpen: 1, nsClosed: 1, nsBlowout: 1 };
+    var _nsCastOf = {};
+    function _nsHitOff() { return typeof window !== 'undefined' && !!window.EW_NO_NEON_HIT_VFX; }
+    /* a horizontal neon tube: a hot white line with the glow falling off either side */
+    function _nsTubeTex() {
+        return _pzTex('nsTube', 16, 128, function (g, w, h) {
+            var gr = g.createLinearGradient(0, 0, w, 0);
+            gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.3, 'rgba(255,255,255,0.35)'); gr.addColorStop(0.45, 'rgba(255,255,255,1)');
+            gr.addColorStop(0.55, 'rgba(255,255,255,1)'); gr.addColorStop(0.7, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+            g.fillStyle = gr; g.fillRect(0, 0, w, h);
+        });
+    }
+    /* a crackling arc: a jagged white line with a soft halo (drawn three ways, picked at random) */
+    function _nsArcTex(k) {
+        return _pzTex('nsArc' + k, 256, 64, function (g, w, h) {
+            var pts = [[4, h / 2]], x = 4;
+            while (x < w - 10) { x += 14 + Math.random() * 22; pts.push([Math.min(w - 4, x), h / 2 + (Math.random() - 0.5) * h * 0.7]); }
+            var line = function (lw, a) { g.strokeStyle = 'rgba(255,255,255,' + a + ')'; g.lineWidth = lw; g.lineJoin = 'miter'; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (var i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); g.stroke(); };
+            line(12, 0.12); line(6, 0.35); line(2.5, 1);
+        });
+    }
+    /* a square frame line on the floor (the marquee's edge), in its own colour */
+    function _nsFrameTex() {
+        return _pzTex('nsFrame', 256, 256, function (g, w, h) {
+            g.strokeStyle = 'rgba(255,255,255,0.3)'; g.lineWidth = 14; g.strokeRect(12, 12, w - 24, h - 24);
+            g.strokeStyle = 'rgba(255,255,255,1)'; g.lineWidth = 4; g.strokeRect(12, 12, w - 24, h - 24);
+        });
+    }
+    /* THE SHORT: one enemy body shorts out — arcs crawl on it, sparks spray, a ring in her side's colour */
+    function _nsShort(x, y, side, o) {
+        o = o || {};
+        if (!_pzSeen(x, y)) return;
+        var F = _nrvFrame(x, y), ts = F.ts, arcs = [];
+        for (var i = 0; i < (o.big ? 6 : 4); i++) {
+            var s = _pzSpr(i % 2 ? _NS_C.hot : _NS_C.pink, ts * rn(0.6, 0.9), F.g, _nsArcTex(i % 3));
+            s.position.set(rn(-0.18, 0.18) * ts, ts * rn(0.25, 0.85), rn(-0.18, 0.18) * ts); s.material.rotation = rn(-1.4, 1.4);
+            arcs.push({ s: s, d: i * 45, r: s.material.rotation });
+        }
+        if (_canSpawn()) for (var j = 0; j < (o.big ? 16 : 10); j++) {
+            var a = rn(0, 6.283), v = rn(120, 240), sp = _hgAt(x, y, ts * rn(0.35, 0.7));
+            _spawn({ x: sp.x, y: sp.y, z: sp.z, mode: 'billboard', sprite: 'spark', tint: j % 3 ? _NS_C.pink : _NS_C.hot, ml: rn(260, 480), size0: rn(5, 9), size1: 1,
+                vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: rn(40, 200), gravity: 420, drag: 0.9, opacity0: 1, opacity1: 0 });
+        }
+        try { _sigShockRing3D(x, y, { color: side, r0: ts * 0.15, r1: ts * 0.6, ms: 320, opacity: 0.6 }); } catch (e) {}
+        var flash = o.big ? _pzSpr(_NS_C.hot, ts * 0.9, F.g) : null; if (flash) flash.position.y = ts * 0.75;
+        return _sigRunOwned(F.g, o.big ? 760 : 640, function (el) {
+            for (var k = 0; k < arcs.length; k++) {
+                var A = arcs[k], on = el >= A.d && el < A.d + 440 && ((el / 40 | 0) + k) % 3 !== 0;   /* the arcs stutter on and off */
+                A.s.material.opacity = on ? 0.95 * (1 - (el - A.d) / 520) : 0;
+                if (((el / 70) | 0) % 2 === k % 2) A.s.material.rotation = A.r + rn(-0.4, 0.4);
+            }
+            if (flash) flash.material.opacity = 0.55 * _pzEnv(el, 0, 30, 60, 220);   /* the blinding pop: short, the body stays seen */
+        });
+    }
+    /* the enemies on a set of squares, each shorted (a few ms apart) */
+    function _nsShortAll(tiles, C, o) {
+        var n = 0;
+        for (var i = 0; i < tiles.length && n < 8; i++) {
+            var U = _lzUnitAt(tiles[i].x, tiles[i].y);
+            if (!U || (C.player != null && U.player === C.player)) continue;
+            (function (U, d) { _fxDelay(function () { if (!_suppressed()) _nsShort(U.x, U.y, C.side, o); }, d); })(U, (o && o.step || 50) * n);
+            n++;
+        }
+        return n;
+    }
+    function _nsLane(sx, sy, tx, ty) {
+        var dx = Math.sign(tx - sx), dy = Math.sign(ty - sy), n = Math.max(Math.abs(tx - sx), Math.abs(ty - sy)), out = [];
+        for (var k = 1; k <= n; k++) out.push({ x: sx + dx * k, y: sy + dy * k });
+        return out;
+    }
+    function _nsAround(cx, cy, r) { var out = []; for (var dy = -r; dy <= r; dy++) for (var dx = -r; dx <= r; dx++) if (dx || dy) out.push({ x: cx + dx, y: cy + dy }); return out; }
+    /* a glowing rod from A to B at height h in frame F (two crossed cards: it reads from every camera) */
+    function _nsRod(F, A, B, h, width, color, parent) {
+        var dx = B.x - A.x, dz = B.z - A.z, L = Math.max(1, Math.hypot(dx, dz));
+        var hold = new THREE.Group(); hold.position.set((A.x + B.x) / 2 - F.wp.x, h, (A.z + B.z) / 2 - F.wp.z); hold.rotation.y = Math.atan2(dx, dz); (parent || F.g).add(hold);
+        var mat = _pzGlow(color, _nsTubeTex());
+        var flat = _pzMesh(new THREE.PlaneGeometry(width, L), mat, hold, 0, 0, 0); flat.rotation.x = -Math.PI / 2;
+        var tilt = new THREE.Group(); tilt.rotation.z = Math.PI / 2; hold.add(tilt);   /* the same card turned on its edge round the rod's length */
+        var up = _pzMesh(new THREE.PlaneGeometry(width, L), mat, tilt, 0, 0, 0); up.rotation.x = -Math.PI / 2;
+        flat.renderOrder = up.renderOrder = 160;
+        return { hold: hold, mat: mat, L: L };
+    }
+
+    /* ── the windups ── */
+    function _nsWindup(id, p, C) {
+        var sx = p.sx, sy = p.sy, tx = p.tx, ty = p.ty, hold = Math.max(400, Math.min(1800, +p.holdMs || 900));
+        if (id === 'nsRebend') {
+            if (tx == null || (sx === tx && sy === ty) || (!_pzSeen(sx, sy) && !_pzSeen(tx, ty))) return;
+            /* the lane lights up as a tube on the floor, buzzing on in fits like a sign being switched on; the end square ringed */
+            var F = _nrvFrame(sx, sy), ts = F.ts, A = _worldPos(sx, sy), B = _worldPos(tx, ty);
+            var R = _nsRod(F, A, B, ts * 0.05, ts * 0.22, C.side), Rp = _nsRod(F, A, B, ts * 0.06, ts * 0.1, _NS_C.pink);
+            if (_pzSeen(tx, ty)) try { _sigShockRing3D(tx, ty, { color: C.side, r0: ts * 0.55, r1: ts * 0.4, ms: hold, opacity: 0.55 }); } catch (e) {}
+            return _sigRunOwned(F.g, hold + 100, function (el) {
+                var k = _sigClamp01(el / (hold * 0.5)), buzz = (el < hold * 0.5) ? (Math.random() < 0.35 ? 0.15 : 1) : (Math.random() < 0.06 ? 0.5 : 1);
+                R.hold.scale.z = Rp.hold.scale.z = Math.max(0.01, k);
+                R.hold.position.x = (A.x - F.wp.x) + ((B.x - A.x) * k) / 2; R.hold.position.z = (A.z - F.wp.z) + ((B.z - A.z) * k) / 2;
+                Rp.hold.position.x = R.hold.position.x; Rp.hold.position.z = R.hold.position.z;
+                var a = _pzEnv(el, 0, 60, hold - 40, hold + 100) * buzz;
+                R.mat.opacity = 0.45 * a; Rp.mat.opacity = 0.95 * a;
+            });
+        }
+        if (id === 'nsBlowout') {
+            if (!_pzSeen(sx, sy)) return;
+            /* a marquee round the 5 x 5: the frame line in her side's colour, bulbs chasing round it */
+            var F2 = _nrvFrame(sx, sy), t2 = F2.ts, half = t2 * 2.5, bulbs = [], per = 5, i;
+            var fm = _pzGlow(C.side, _nsFrameTex()), frame = _pzMesh(new THREE.PlaneGeometry(half * 2, half * 2), fm, F2.g, 0, t2 * 0.05, 0); frame.rotation.x = -Math.PI / 2;
+            for (var side = 0; side < 4; side++) for (i = 0; i < per * 2; i++) {
+                var f = (i + 0.5) / (per * 2) * 2 - 1, px, pz;
+                if (side === 0) { px = f * half; pz = -half; } else if (side === 1) { px = half; pz = f * half; } else if (side === 2) { px = -f * half; pz = half; } else { px = -half; pz = -f * half; }
+                var b = _pzSpr(bulbs.length % 2 ? _NS_C.pink : _NS_C.bulb, t2 * 0.2, F2.g); b.position.set(px, t2 * 0.12, pz); bulbs.push(b);
+            }
+            C.marquee = { F: F2, bulbs: bulbs, fm: fm, frame: frame };
+            return _sigRunOwned(F2.g, hold + 1400, function (el) {
+                if (C.popT != null) {   /* the hit: every bulb at once, then they pop */
+                    var e2 = performance.now() - C.popT;
+                    for (var q = 0; q < bulbs.length; q++) { bulbs[q].material.opacity = e2 < 260 ? 1 : 0; bulbs[q].scale.setScalar(t2 * (e2 < 260 ? 0.3 : 0.2)); }
+                    fm.opacity = 0.9 * _pzEnv(e2, 0, 20, 160, 520);
+                    return;
+                }
+                if (el > hold + 300) { fm.opacity = 0; for (var z = 0; z < bulbs.length; z++) bulbs[z].material.opacity = 0; return; }
+                var a2 = _pzEnv(el, 0, 120, hold + 100, hold + 300), run = Math.floor(el / 45), lit = Math.min(bulbs.length, Math.floor(bulbs.length * _sigClamp01(el / (hold * 0.6))) + 1);
+                fm.opacity = 0.5 * a2;
+                for (var j = 0; j < bulbs.length; j++) {
+                    var on = j < lit && ((j + run) % 3 !== 0);   /* the chase: they come on round the frame, then run */
+                    bulbs[j].material.opacity = (on ? 0.95 : 0.15) * a2;
+                    bulbs[j].scale.setScalar(t2 * (on ? 0.22 : 0.14));
+                }
+            });
+        }
+    }
+
+    /* ── the hits ── */
+    function _nsBurst(id, p, C) {
+        var tx = p.tx, ty = p.ty;
+        if (id === 'nsRebend') {
+            var sx = C.sx != null ? C.sx : p.sx, sy = C.sy != null ? C.sy : p.sy;
+            if (tx == null || sx == null) return;
+            var lane = _nsLane(sx, sy, tx, ty);
+            _nsShortAll(lane, C, { step: 45 });
+            if (sx === tx && sy === ty) return;
+            var seen = _pzSeen(sx, sy) || _pzSeen(tx, ty); for (var s = 0; !seen && s < lane.length; s++) seen = _pzSeen(lane[s].x, lane[s].y);
+            if (!seen) return;
+            /* the bar of light she leaves down the lane (her afterimage), the head racing ahead, then it buzzes out like a dying sign */
+            var F = _nrvFrame(sx, sy), ts = F.ts, A = _worldPos(sx, sy), B = _worldPos(tx, ty), Ah = ts * 0.55;
+            var glow = _nsRod(F, A, B, Ah, ts * 0.55, _NS_C.pink), core = _nsRod(F, A, B, Ah, ts * 0.16, _NS_C.hot), blue = _nsRod(F, A, B, ts * 0.06, ts * 0.3, _NS_C.blue);
+            var head = _pzSpr(_NS_C.hot, ts * 0.7, F.g); head.position.y = Ah;
+            var L = glow.L, ux = (B.x - A.x) / L, uz = (B.z - A.z) / L, lastS = -99, dead = 0;
+            if (_pzSeen(tx, ty)) try { _sigShockRing3D(tx, ty, { color: C.side, r0: ts * 0.15, r1: ts * 0.7, ms: 340, opacity: 0.7 }); } catch (e) {}
+            return _sigRunOwned(F.g, 1100, function (el) {
+                var k = _sigEaseOutCubic(_sigClamp01(el / 170));
+                [glow, core, blue].forEach(function (R) { R.hold.scale.z = Math.max(0.01, k); R.hold.position.x = (A.x - F.wp.x) + (B.x - A.x) * k / 2; R.hold.position.z = (A.z - F.wp.z) + (B.z - A.z) * k / 2; });
+                head.position.x = (A.x - F.wp.x) + (B.x - A.x) * k; head.position.z = (A.z - F.wp.z) + (B.z - A.z) * k;
+                head.material.opacity = 0.9 * _pzEnv(el, 0, 20, 160, 280);
+                /* the dying sign: steady, then flickers, a last stutter, gone */
+                var f = el < 380 ? 1 : (Math.random() < (el < 800 ? 0.3 : 0.55) ? 0.1 : 0.85 - (el - 380) / 900);
+                var a = _pzEnv(el, 0, 30, 380, 1100) > 0 ? Math.max(0, f) : 0;
+                glow.mat.opacity = 0.45 * a; core.mat.opacity = 0.95 * a; blue.mat.opacity = 0.4 * a;
+                if (el > 600 || el - lastS < 40 || !_canSpawn()) return; lastS = el;
+                /* glass glints dropping off the bar */
+                for (var i = 0; i < 2; i++) { var t = rn(0, Math.min(1, k)), sp = _worldToSpawn({ x: A.x + (B.x - A.x) * t, y: A.y + Ah, z: A.z + (B.z - A.z) * t });
+                    _spawn({ x: sp.x + rn(-4, 4), y: sp.y + rn(-4, 4), z: sp.z, mode: 'billboard', sprite: 'spark', tint: i ? _NS_C.hot : _NS_C.pink, ml: rn(380, 600), size0: rn(4, 7), size1: 1, vz: rn(-20, 40), gravity: 260, opacity0: 1, opacity1: 0 }); }
+            });
+        }
+        if (id === 'nsBlowout') {
+            var cx = C.sx != null ? C.sx : p.sx, cy = C.sy != null ? C.sy : p.sy;
+            if (cx == null) return;
+            _nsShortAll(_nsAround(cx, cy, 2), C, { big: true, step: 30 });
+            var M = C.marquee;
+            if (!_pzSeen(cx, cy)) return;
+            var F2 = _nrvFrame(cx, cy), t2 = F2.ts;
+            if (M) C.popT = performance.now();   /* the marquee's own clock reads this: every bulb at once */
+            _shake('heavy');
+            /* every bulb at once: the floor flares pink over the 5 x 5, a white ring runs out, then the bulbs pop and drop their glass */
+            var floorM = _pzGlow(_NS_C.pink, _sigGlowTex()), floor = _pzMesh(new THREE.PlaneGeometry(t2 * 6.5, t2 * 6.5), floorM, F2.g, 0, t2 * 0.06, 0); floor.rotation.x = -Math.PI / 2;
+            var core2 = _pzSpr(_NS_C.hot, t2 * 1.6, F2.g); core2.position.y = t2 * 0.8;
+            try { _sigShockRing3D(cx, cy, { color: _NS_C.hot, r0: t2 * 0.3, r1: t2 * 2.6, ms: 420, opacity: 0.8 }); } catch (e) {}
+            try { _sigShockRing3D(cx, cy, { color: C.side, r0: t2 * 0.2, r1: t2 * 2.5, ms: 560, opacity: 0.6, height: 3 }); } catch (e) {}
+            if (M && _canSpawn()) _fxDelay(function () {
+                if (_suppressed()) return;
+                for (var b = 0; b < M.bulbs.length; b += 2) { var bp = M.bulbs[b].position, sp = _worldToSpawn({ x: M.F.wp.x + bp.x, y: M.F.wp.y + bp.y, z: M.F.wp.z + bp.z });
+                    for (var g = 0; g < 2; g++) _spawn({ x: sp.x, y: sp.y, z: sp.z, mode: 'billboard', sprite: 'spark', tint: g ? _NS_C.hot : _NS_C.bulb, ml: rn(380, 620), size0: rn(4, 7), size1: 1,
+                        vx: rn(-70, 70), vy: rn(-70, 70), vz: rn(80, 180), gravity: 520, drag: 0.6, opacity0: 1, opacity1: 0 }); }
+            }, 250);
+            /* the surge burns her out: smoke off her and a sputter of sparks, on and off, for a second */
+            var lastP = -99;
+            return _sigRunOwned(F2.g, 1700, function (el) {
+                floorM.opacity = 0.55 * _pzEnv(el, 0, 30, 120, 520);
+                core2.material.opacity = 0.6 * _pzEnv(el, 0, 20, 60, 260);   /* short: the bodies stay seen */
+                if (el < 300 || el - lastP < 90 || !_canSpawn()) return; lastP = el;
+                var sp = _hgAt(cx, cy, t2 * rn(0.5, 0.9), rn(-1, 1) * t2 * 0.12, rn(-1, 1) * t2 * 0.12);
+                _spawn({ x: sp.x, y: sp.y, z: sp.z, mode: 'billboard', sprite: 'dust-puff', tint: _NS_C.smoke, ml: rn(800, 1100), size0: rn(10, 16), size1: rn(30, 44), vz: rn(30, 60), drag: 0.6, opacity0: 0.45, opacity1: 0 });
+                if (Math.random() < 0.6) for (var q = 0; q < 4; q++) { var a = rn(0, 6.283), v = rn(60, 140);
+                    _spawn({ x: sp.x, y: sp.y, z: sp.z, mode: 'billboard', sprite: 'spark', tint: q % 2 ? _NS_C.pink : _NS_C.hot, ml: rn(200, 360), size0: rn(4, 6), size1: 1, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: rn(40, 140), gravity: 420, opacity0: 1, opacity1: 0 }); }
+            });
+        }
+        if (id === 'nsOpen' || id === 'nsClosed') {
+            var ox = C.sx != null ? C.sx : p.sx, oy = C.sy != null ? C.sy : p.sy;
+            if (ox == null) return;
+            /* OPEN pulls them in (they land beside her), CLOSED pushes them out: short every enemy within the reach plus the push */
+            _nsShortAll(_nsAround(ox, oy, 3), C, { step: 40 });
+        }
+    }
+    function _nsStage(intent, spellId, p) {
+        if (!p || typeof spellId !== 'string' || !_NS_HIT[spellId] || _nsHitOff() || _catOff('spells')) return;
+        if (intent === 'windup') {
+            if (p.mark) return;
+            var u = _hgUnit(p.uid, p.sx, p.sy);
+            var C = _nsCastOf[spellId] = { player: u ? u.player : p.owner, sx: p.sx, sy: p.sy };
+            C.side = _tgSideCol({ owner: C.player });
+            if (typeof window !== 'undefined' && window.__nsDbg) console.log('[VFX] neon side', spellId, C.player, C.side.toString(16));
+            _nsWindup(spellId, p, C);
+            return;
+        }
+        if (intent === 'burst' && _pzOnce('ns:' + spellId, 250)) {
+            var C2 = _nsCastOf[spellId];
+            if (!C2) { var u2 = _hgUnit(null, p.sx, p.sy); C2 = { player: u2 ? u2.player : p.owner, sx: p.sx, sy: p.sy }; C2.side = _tgSideCol({ owner: C2.player }); }
+            _nsBurst(spellId, p, C2);
+        }
+    }
+    EFFECTS['nsQuiet_fx'] = _pzDef('nsQuiet', { pzOwn: true });
+    _PZ_SIGS.nsQuiet = function () {};
+    ['nsRebend', 'nsNeonHeart', 'nsFlicker', 'nsOpen', 'nsClosed', 'nsBlowout'].forEach(function (id) { SPELL_MAP[id] = { impact: 'nsQuiet_fx', aoe: 'nsQuiet_fx', aura: 'nsQuiet_fx', bolt: 'nsQuiet_fx', beam: 'nsQuiet_fx' }; });
+    Object.keys(_NS_HIT).forEach(function (id) { _LZ_OWN[id] = 1; });   /* her own short in place of the stock lightning cage + scar */
 
     /* ════ ⏳ THE HOURGLASS (2026-12-03, mondo: "she doesnt even have spell fx?"). Her seven spells are made of her own sand: the
        grains in the form's colour (present gold, past dark gold, future blue, sprites.js HG_SAND), and every ring, clock and aim mark
@@ -78322,14 +78556,14 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         if (intent === 'windup') {
             if (p.mark) return;
             var u = _hgUnit(p.uid, p.sx, p.sy), form = (u && u.hgForm) || _HG_FORM[spellId];
-            var C = _hgCastOf[spellId] = { owner: u ? u.owner : p.owner, sx: p.sx, sy: p.sy, sand: _HG_SANDC[_HG_FORM[spellId]] || _HG_SANDC[form] || 0xd09a38 };
+            var C = _hgCastOf[spellId] = { owner: u ? (u.player != null ? u.player : u.owner) : p.owner, sx: p.sx, sy: p.sy, sand: _HG_SANDC[_HG_FORM[spellId]] || _HG_SANDC[form] || 0xd09a38 };
             C.side = _tgSideCol({ owner: C.owner });
             _hgWindup(spellId, p, C);
             return;
         }
         if (intent === 'burst' && _pzOnce('hg:' + spellId, 250)) {
             var C2 = _hgCastOf[spellId];
-            if (!C2) { var u2 = _hgUnit(null, p.sx, p.sy); C2 = { owner: u2 ? u2.owner : p.owner, sand: _HG_SANDC[_HG_FORM[spellId]] }; C2.side = _tgSideCol({ owner: C2.owner }); }
+            if (!C2) { var u2 = _hgUnit(null, p.sx, p.sy); C2 = { owner: u2 ? (u2.player != null ? u2.player : u2.owner) : p.owner, sand: _HG_SANDC[_HG_FORM[spellId]] }; C2.side = _tgSideCol({ owner: C2.owner }); }
             _hgBurst(spellId, p, C2);
         }
     }
