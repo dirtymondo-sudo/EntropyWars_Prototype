@@ -7842,3 +7842,18 @@ project files `neon-sign-girl/`. Female only, race `'neon sign girl'`. Home: the
 - HOMES: Stage 1 inside Calamity Pictures' Film studio (Disaster City E, `b:P11-05-B1`; HQ_SPAWN_RULES people rows, home the Crew house);
   the North Pole village (HQ_NPC_PLACES: the Kid by the Workshop, the Girl skating the Frozen Lake).
 
+
+## THE SHAPE-SHIFTER POLISH PASS (2026-12-03, thread "Polish the new shape-shifter units")
+Every spell, finisher and death of the Topiary, Black Goo, Stained Glass Saint, Tangram, Claymation Kid, Neon Sign Girl, Clown (Balloon Dog)
+and the Hourglass (finisher + death; her spell looks are another thread's) watched on a real board (`playtest_spellpolish.js`, now with
+`ACTS=OWN`, `FIN=1`, `DIE=1`, `ACTWATCH=n` = the breakable pieces' spread each 0.7 s, `AFTEREVAL`, and an empty-square retry for blinks /
+summons). Fixed:
+- THE STAINED GLASS SAINT'S PANES NEVER CAME HOME: three-renderer.js `_bkTick` refreshed the bones' worlds through the MESH'S parent only;
+  on her Meshy file the skeleton hangs beside the mesh, so it read last frame's WRITTEN worlds and every act's push piled onto the last
+  (Rose Window / Kaleidoscope left her body scattered 1-3 squares round her, only the wings on her square; spread 233 units and staying).
+  Now the bones' own top (`B.boneTop`, found once) is refreshed too. Spread after every act: back to 12 (the stand).
+- THE TOPIARY'S DEATH: it fell over like a body; now it slumps down into its heap of clippings in 0.7 s (`tw.tpCrumble`, the group's y
+  scale only: the Minimize ease resets a changed x), the heap lies, then fades (kill switch `EW_NO_TOPIARY_CRUMBLE`).
+Seen and fine: the Goo's flood finisher covers the board (the shapes run on the game clock: a slow cloud browser at 2-3 fps shows them
+4x late, not stuck); the Claymation thumbprint death; the Tangram's tans falling; the Saint's glass pile; Canonized; Best in Show.
+Dev read added: `ThreeRenderer.hq.dev.unitEntry(uid)`.
