@@ -7663,6 +7663,24 @@ one colour a piece, kit as planned, male only. Race 'tangram', class specialist,
   stock burst (ogQuiet_fx): the tans are the effect. Kill switch window.EW_NO_TANGRAM_VFX.
 - Probe: playtest_tangram.js (marks c / h / e: e600 = 600 ms after his turn ends, the tans fly home). Numbers wait the balance lab.
 
+## THE BLACK GOO, A SHAPE-SHIFTER (2026-12-02, thread "Rework the Black Goo as a shape-shifter")
+mondo approved the plan (https://claude.ai/artifact/MeRLfwmz3cR9JuphwCtN6n): the body pours into a shape for every cast; the model
+side is models-assets.md "THE SHAPE KEYS". His calls the same evening: it walks on its legs and reshapes only to cast; the finisher
+is "him stretching out over the whole board"; Eyes Go Black is CHANGED (not reworded: the Goo rides no hosts), and he picked Reel In.
+- three-vfx-effects.js THE GOO'S SHAPES (`_gooStage`, off fire()'s windup / burst, relayed): `_GOO_PLAN` times its own rows by hand
+  (Goo Shot spout, Corrosive Splash column -> spout, Ooze Trail spout + puddle, Icky Surprise puddle -> column, Splash ring, Toxic
+  Nova column -> ring, Absorb maw gulps, Engulf wave -> puddle, Mitosis split, Reel In spout); any other spell it casts gets one by
+  its kind (`_gooPlanFor`: drain maw, summon split, ground puddle, self-area ring, buff column, area column -> spout, else spout).
+  Only a unit whose model has the keys answers.
+- REEL IN (`sigReelIn`, replaces `sigEyesGoBlack`; T2, 50, 1 AP, cooldown 3, family blackoil): kind `pull`, range 3, pullDistance 2,
+  Goo 2 rounds, no damage. Its tether is the new `goo` kind (three-renderer.js _TETHER_SPRITES, drawn on a canvas; battle.js
+  _tetherKindForSpell: any blackoil row). The black-eyes look (`_afBlackEyes3D`) is gone. Family text: "it pours out of itself,
+  drags the coated in, then engulfs them" (identity no longer "rides other bodies").
+- THE FLOOD (finisher Assimilated): `_gooFlood` -> the caster's own body melts, floods (`flood` key, ~5 squares round), slides its
+  middle (the eye) 80 % of the way to the victim, holds while the victim goes under (the old pools, tendrils and sinking double
+  stay), drains home and stands. THE MANY (nine figures wearing the victim's face) are gone. The camera's last beat before the hit
+  is a high god shot over the board. Codex: "The ooze spreads over every square on the board. When it pulls back, the victim is gone."
+- Probe: `UNITS="black goo:male" SPELLS=raceGooShot,… EARLY=300,700 node playtest_kitfight.js` (the probe now aims `pull` rows).
 
 ## THE STAINED GLASS SAINT (2026-12-03, thread "Design the Stained Glass Saint"; mondo picked look C: "lets go ahead and go with the original C with the helmet")
 Race `glass saint`, female only, label "Stained Glass Saint", divine, specialist, home the Vatican (a post in the Basilica's north aisle,

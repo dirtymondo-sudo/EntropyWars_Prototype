@@ -29238,6 +29238,7 @@ const ThreeRenderer = (function () {
             if (entry.modelDef && entry.modelDef.procRig === 'abomination') _abLimbTick(entry, uid, dt);
             if (entry.modelDef && entry.modelDef.procRig === 'hydra') _hyTick(entry, uid, dt, now);   // 🐍 THE HYDRA: the heads it has, the head that strikes
             if (entry._ew_oriRace !== false) _oriWatch(entry, uid);   // 🕊 THE ORIGAMI IN A FIGHT: a held shape met from the state alone
+            if (_shUN && _shU.has(uid)) _shTick(entry, uid, dt);   // 🫧 THE SHAPE KEYS: the body poured into the cast's shape (the Black Goo)
             if (entry.modelDef && entry.modelDef.procRig === 'deepFish') _dfGlowTick(entry, now);   // 🐟 THE DEEP SEA FISH: the lure jellyfish gives light
             if (entry.modelDef && entry.modelDef.procRig === 'doorGod') _jnTick(entry, uid, dt, now);   // 🚪 THE GOD OF DOORS: the face that leads (heads, leaves, portal)
             if (entry.modelDef && entry.modelDef.procRig === 'saturnCube') _saTick(entry, uid, dt, now);
@@ -41780,6 +41781,7 @@ const ThreeRenderer = (function () {
         // the 'death' state while this tween runs.
         var _isModelDeath = !!entry.mixer;
         try { var _oriDU = _findUnit(unitId); if (_isModelDeath && entry.model && _oriDU && _oriDU.race === 'origami girl') _oriWad(unitId, entry); } catch (_ow) {}   // 🕊 her death: she crumples into a wad of paper
+        try { if (_isModelDeath && _shMesh(entry)) _shAct(unitId, [{ d: 900, w: { puddle: 1 } }, { d: 1100, w: { puddle: 1 }, sink: 0.25 }], { keep: true, force: true }); } catch (_shd) {}   // 🫧 THE SHAPE KEYS: the Goo slumps into a puddle and soaks into the square
         var _dStyle = (typeof state !== 'undefined' && state && state._deathStyleById
             && state._deathStyleById[unitId]) || null;
         /* When the body hits the floor: the knock-down clip's own length at its wired speed (the 'launch' style plays
@@ -42245,7 +42247,9 @@ const ThreeRenderer = (function () {
         /* THE SPELL LOOK AUDIT (FX-2, 2026-10-26): a CHAIN of iron links (Krampus Chains) and a braided steel CABLE (Grapple
            Arm, Tether Line) — drawn once on a canvas (no file on R2), tiled along the tube like the rope */
         'chain': { canvas: true, glow: 0x9aa4b0, hookColor: 0xb8c0ca },
-        'cable': { canvas: true, glow: 0xc8d0da, hookColor: 0xd0d6de }
+        'cable': { canvas: true, glow: 0xc8d0da, hookColor: 0xd0d6de },
+        /* 🫧 THE BLACK GOO's spout (Reel In, 2026-12-02): wet black oil with a sheen running down it, no hook */
+        'goo': { canvas: true, glow: 0x3a2a4a, hookColor: 0x07070b }
     };
     var _tetherCanvasCache = {};
     function _tetherCanvasTex(kind) {
@@ -42269,6 +42273,12 @@ const ThreeRenderer = (function () {
                     g.fillStyle = gr; g.fillRect(cx - 40, 23, 80, 18);
                 }
             }
+        } else if (kind === 'goo') {
+            cv.width = 128; cv.height = 32;
+            var og = g.createLinearGradient(0, 0, 0, 32);
+            og.addColorStop(0, '#16141e'); og.addColorStop(0.3, '#4a3e66'); og.addColorStop(0.42, '#07070b'); og.addColorStop(1, '#030305');
+            g.fillStyle = og; g.fillRect(0, 0, 128, 32);
+            for (var gk = 0; gk < 5; gk++) { g.fillStyle = 'rgba(80,210,200,0.18)'; g.beginPath(); g.ellipse(12 + gk * 26, 9, 9, 2, 0, 0, Math.PI * 2); g.fill(); }
         } else {
             /* the cable: seven steel strands wound round the core, a cool highlight down each */
             cv.width = 128; cv.height = 32;
@@ -103803,6 +103813,111 @@ const ThreeRenderer = (function () {
             try { _sbotTick(B, dt); } catch (eT) {}
         });
     }
+    /* ══ 🫧 THE SHAPE KEYS (2026-12-02, thread "Rework the Black Goo as a shape-shifter"; mondo: "I want 1") ══
+       A model baked by repo tool bake-shapes.py carries glTF morph targets (shape keys) named by its recipe (the Goo's: spout,
+       puddle, column, ring, wave, maw, split, flood). ThreeRenderer.shapeAct(uid, steps, o) is the one door, called by
+       three-vfx-effects.js THE GOO'S SHAPES off VFX3D.fire (the cast's windup / burst, the finisher), which online.js relays:
+       host and guest play the same. `steps` = [{ d: ms, w: { name: weight }, off: [dx, dz] metres, sink: m }], played in turn
+       (eased); o.hold = ms the last step holds before the body flows back to rest by itself (a cast whose hit never comes),
+       o.keep = never flow back (the death). While a shape shows, the skeleton is drawn toward its BIND pose by the shape's
+       weight (the shapes are made on the bind pose: a puddle must not keep the run's legs), so the clip comes back as the
+       shape goes. The morph runs on the GPU with the skin (both renderers). Claymation Kid = the same door, another recipe.
+       RULE #1e: a Map of the units in a shape, ticked only while one is; the mesh is found once a unit (its own model).
+       Off: window.EW_NO_SHAPE_KEYS. Notes: docs/notes/models-assets.md "THE SHAPE KEYS". */
+    var _shU = new Map(), _shUN = 0;
+    var _shM4a = new THREE.Matrix4(), _shM4b = new THREE.Matrix4(), _shP = new THREE.Vector3(), _shQ = new THREE.Quaternion(), _shS = new THREE.Vector3();
+    function _shOff() { return typeof window !== 'undefined' && !!window.EW_NO_SHAPE_KEYS; }
+    function _shMesh(e) {
+        if (!e || !e.model) return null;
+        if (e._ew_shMesh !== undefined && (e._ew_shMesh === null || e._ew_shMesh.parent)) return e._ew_shMesh;
+        var found = null;
+        if (e.modelDef && e.modelDef.shapeKeys) e.model.traverse(function (o) { if (!found && o.isSkinnedMesh && o.morphTargetDictionary && o.morphTargetDictionary.puddle != null) found = o; });
+        if (found) found.frustumCulled = false;   // the flood reaches far past the body's own box
+        e._ew_shMesh = found; return found;
+    }
+    function _shEase(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+    function _shHas(uid) { if (_shOff()) return false; var e = unitEntries.get(uid); return !!_shMesh(e); }
+    function _shAct(uid, steps, o) {
+        if (_shOff() || uid == null || !Array.isArray(steps) || !steps.length) return false;
+        if (typeof state !== 'undefined' && state && state.devAutoSim) return false;
+        var e = unitEntries.get(uid), m = _shMesh(e); if (!m) return false;
+        o = o || {};
+        var n = m.morphTargetInfluences.length, rec = _shU.get(uid);
+        if (rec && rec.keep && !o.force) return false;   // the dead stay a puddle
+        if (!rec) {
+            rec = { uid: uid, m: m, w: new Float32Array(n), from: new Float32Array(n), to: new Float32Array(n), steps: [], t: 0, d: 1,
+                off: [0, 0], offFrom: [0, 0], offTo: [0, 0], sink: 0, sinkFrom: 0, sinkTo: 0, p0: e.model.position.clone(), holdUntil: 0 };
+            _shU.set(uid, rec); _shUN = _shU.size;
+            _shU.forEach(function (r, k) { if (!unitEntries.has(k)) _shU.delete(k); }); _shUN = _shU.size;   // a unit gone off the board
+        }
+        rec.steps = steps.slice(); rec.keep = !!o.keep; rec.hold = o.hold != null ? +o.hold : 0; rec.holdUntil = 0;
+        _shNext(rec);
+        return true;
+    }
+    function _shNext(rec) {
+        var st = rec.steps.shift(), dict = rec.m.morphTargetDictionary, i, k;
+        if (!st) return false;
+        rec.from.set(rec.w); rec.to.fill(0);
+        for (k in (st.w || {})) { i = dict[k]; if (i != null) rec.to[i] = +st.w[k] || 0; }
+        rec.t = 0; rec.d = Math.max(1, +st.d || 1);
+        rec.offFrom = rec.off.slice(); rec.offTo = st.off ? [+st.off[0] || 0, +st.off[1] || 0] : rec.off.slice();
+        rec.sinkFrom = rec.sink; rec.sinkTo = st.sink != null ? +st.sink : rec.sink;
+        return true;
+    }
+    function _shEnd(uid, rec, e) {
+        rec.m.morphTargetInfluences.fill(0);
+        if (e && e.model) { e.model.position.x = rec.p0.x; e.model.position.z = rec.p0.z; }
+        if (_shU.get(uid) === rec) { _shU.delete(uid); _shUN = _shU.size; }
+    }
+    function _shTick(e, uid, dt) {
+        var rec = _shU.get(uid); if (!rec) return;
+        if (_shOff() || !e.model || rec.m !== _shMesh(e)) { _shEnd(uid, rec, e); return; }
+        var ms = Math.min(100, (dt || 0) * 1000), now = _animNow(), i, n = rec.w.length;
+        rec.t += ms;
+        var k = Math.min(1, rec.t / rec.d), q = _shEase(k), sum = 0;
+        for (i = 0; i < n; i++) { rec.w[i] = rec.from[i] + (rec.to[i] - rec.from[i]) * q; sum += rec.w[i]; }
+        rec.off[0] = rec.offFrom[0] + (rec.offTo[0] - rec.offFrom[0]) * q; rec.off[1] = rec.offFrom[1] + (rec.offTo[1] - rec.offFrom[1]) * q;
+        rec.sink = rec.sinkFrom + (rec.sinkTo - rec.sinkFrom) * q;
+        if (k >= 1) {
+            if (rec.steps.length) _shNext(rec);
+            else if (sum < 0.001 && !rec.keep && Math.abs(rec.off[0]) + Math.abs(rec.off[1]) < 0.001) { _shEnd(uid, rec, e); return; }
+            else if (!rec.keep) {
+                if (!rec.holdUntil) rec.holdUntil = now + rec.hold;
+                if (now >= rec.holdUntil) { rec.steps = [{ d: 450, w: {}, off: [0, 0], sink: 0 }]; _shNext(rec); }
+            }
+        }
+        var I = rec.m.morphTargetInfluences; for (i = 0; i < n; i++) I[i] = rec.w[i];
+        /* the model's own offset (the flood moving its middle toward the victim) and the sink, in the model's parent space */
+        var sc = e.model.scale ? e.model.scale.x || 1 : 1;
+        if (rec.off[0] || rec.off[1] || rec._offWas) {   // off = metres in the WORLD, turned into the model's parent's space
+            var pr = e.model.parent;
+            if (pr) { pr.updateWorldMatrix(true, false); _shP.copy(rec.p0).applyMatrix4(pr.matrixWorld); _shP.x += rec.off[0]; _shP.z += rec.off[1]; pr.worldToLocal(_shP); e.model.position.x = _shP.x; e.model.position.z = _shP.z; }
+            rec._offWas = !!(rec.off[0] || rec.off[1]);
+        }
+        /* the skeleton toward its bind pose by the shape's weight */
+        var b = Math.min(1, sum * 1.6); if (b <= 0.001) return;
+        var m = rec.m, sk = m.skeleton; if (!sk || !sk.bones) return;
+        m.updateWorldMatrix(true, false);
+        var bones = sk.bones, inv = sk.boneInverses, tw = rec._tw || (rec._tw = []), j;
+        /* where the bind pose stands: the animated rig carries its own scale and place (the Goo's bones stand 30x the mesh's
+           bound size, and its hips ride far off the mesh's origin), so the bind pose is set by the ROOT bone as it stands now:
+           S = rootWorld * rootInverse, read once on the shape's first frame (before any pull) and kept in the mesh's own space,
+           so a turn or a step carries it and the sink never adds up. Each bone's target = S * its bind matrix. */
+        if (!rec._rootS) { var r0 = bones[0]; r0.updateWorldMatrix(true, false); rec._rootS = new THREE.Matrix4().copy(m.matrixWorld).invert().multiply(r0.matrixWorld).multiply(inv[0]); }
+        _shM4a.copy(m.matrixWorld).multiply(rec._rootS);
+        if (rec.sink) { _shM4b.makeTranslation(0, -rec.sink * sc * _shM4a.getMaxScaleOnAxis(), 0); _shM4a.premultiply(_shM4b); }
+        for (j = 0; j < bones.length; j++) {
+            if (!tw[j]) tw[j] = new THREE.Matrix4();
+            tw[j].copy(inv[j]).invert().premultiply(_shM4a);
+        }
+        for (j = 0; j < bones.length; j++) {
+            var bn = bones[j], par = bn.parent, pi = par && par.isBone ? bones.indexOf(par) : -1;
+            if (pi >= 0) _shM4b.copy(tw[pi]).invert().multiply(tw[j]);
+            else { if (par) { par.updateWorldMatrix(true, false); _shM4b.copy(par.matrixWorld).invert().multiply(tw[j]); } else _shM4b.copy(tw[j]); }
+            _shM4b.decompose(_shP, _shQ, _shS);
+            bn.position.lerp(_shP, b); bn.quaternion.slerp(_shQ, b); bn.scale.lerp(_shS, b);
+        }
+    }
     /* ══ THE ORIGAMI IN A FIGHT (2026-11-27, mondo: "add her in the game as a unit and then ... build her spells and vfx and all that") ══
        The Origami Girl is the weapon: a cast folds her own sheet. ThreeRenderer.oriAct(uid, what, o) is the one door, called by
        three-vfx-effects.js off VFX3D.fire (the cast's windup / burst beats and the 'ogact' looks), which online.js relays: host and
@@ -122281,6 +122396,18 @@ const ThreeRenderer = (function () {
         nsAct: function (uid, what, o) { try { return _nsAct(uid, what, o); } catch (e) { console.warn('[neon] act failed', e); return false; } },   // 💗 THE NEON SIGN GIRL
         tgPose: function (slot, dur, pose) { if (slot && typeof pose === 'function') _TG_POSES[slot] = [+dur || 1, pose]; return true; },
         oriAct: function (uid, what, o) { try { return _oriAct(uid, what, o); } catch (e) { console.warn('[origami] act failed', e); return false; } },
+        shapeAct: function (uid, steps, o) { try { return _shAct(uid, steps, o); } catch (e) { console.warn('[shape keys] act failed', e); return false; } },   // 🫧 THE SHAPE KEYS
+        shapeHas: function (uid) { try { return _shHas(uid); } catch (e) { return false; } },
+        shapeInfo: function (uid, fn) {   // the probe's read of a unit's shape state (playtest_shapes.js PEEK); fn(mesh, THREE) = a probe's own look
+            try {
+                var e = unitEntries.get(uid), m = _shMesh(e), r = _shU.get(uid); if (!m) return null;
+                if (typeof fn === 'function') return fn(m, THREE);
+                var bx = new THREE.Box3(), v = new THREE.Vector3(), b0 = m.skeleton && m.skeleton.bones[0];
+                m.updateWorldMatrix(true, true); if (b0) b0.getWorldPosition(v);
+                var mp = new THREE.Vector3(); e.model.getWorldPosition(mp);
+                return { vis: m.visible, mvis: e.model.visible, infl: Array.from(m.morphTargetInfluences || []).map(function (x) { return +x.toFixed(2); }), rec: !!r, recW: r ? r.w.map(function (x) { return +x.toFixed(2); }) : null, model: [mp.x, mp.y, mp.z].map(function (x) { return +x.toFixed(2); }), bone0: [v.x, v.y, v.z].map(function (x) { return +x.toFixed(2); }), scale: e.model.scale.x, n: _shUN, mat: m.material && m.material.type };
+            } catch (er) { return 'err ' + er.message; }
+        },
         oriCrane: function (o) { try { return _oriCrane(o); } catch (e) { return null; } },   // a small paper crane for a flock (three-vfx-effects.js)
         /* 🗡 THE PAPER SWORD AS A BLADE (2026-11-27, mondo: "her swordmanship abilities should use the paper sword instead of the normal
            sword model"): her folded sword, finished (the fight's own sheet + look), tip up (+y), flat in x y; the spells' sword effects
