@@ -49895,6 +49895,28 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         _fxDelay(function () { try { _sigShockRing3D(tx, ty, { r0: ts * 0.15, r1: ts * 0.7, ms: 420, color: _VRX_G, height: ts * 0.5, torus: true, opacity: 0.4 }); } catch (e) {} }, 80);
         return true;
     }
+    /* 🎈 THE BALLOON DOG (2026-12-02, the Clown's Big Top): 'sigBalloonDog:pop' (battle.js _summonPop) = the bang as the dog goes
+       down: a white flash, red rubber scraps flung out and dropping, a side ring over the 3×3. The call = a twist of red sparkles. */
+    EFFECTS['sigBalloonDog_pop'] = { layers: [
+        { sprite: 'flash', ml: 160, z: 40, size0: 18, size1: 80, tint: 0xfff4f0, opacity0: 0.85 },
+        { count: 22, sprite: 'spark', ml: [420, 760], offsetXY: 8, z: [24, 56], tint: 0xe0141e, vxRange: 210, vyRange: 210, vzRange: [60, 160], gravity: 320, size0: [4, 8], size1: 2, opacity0: 1 },
+    ] };
+    EFFECTS['sigBalloonDog_aura'] = { layers: [
+        { count: 12, sprite: 'spark', ml: [300, 520], offsetXY: 12, z: [6, 40], tint: 0xff3a3a, vxRange: 40, vyRange: 40, vzRange: [30, 80], gravity: 0, size0: [3, 5], size1: 1, opacity0: 0.9 },
+    ] };
+    function _bdPop3D(tx, ty, r, o) {
+        if (_catOff('spells') || _afFogHides(tx, ty)) return null;
+        o = o || {};
+        var ts = _worldPos(tx, ty).ts, C = _hdSide({ player: o.owner });
+        try { fire('impact', 'sigBalloonDog:pop', { tx: tx, ty: ty }); } catch (e) {}
+        _sigShockRing3D(tx, ty, { r0: ts * 0.2, r1: ts * 1.4, ms: 380, color: C.a, height: ts * 0.05 });
+        return true;
+    }
+    Object.assign(SPELL_MAP, {
+        sigBalloonDog:       { aura: 'sigBalloonDog_aura' },
+        'sigBalloonDog:pop': { impact: 'sigBalloonDog_pop' },
+    });
+    Object.assign(_spell3DGeometry, { 'sigBalloonDog:pop': _bdPop3D });
     Object.assign(SPELL_MAP, {
         nrWorm:          { impact: 'nrWorm_impact' },
         nrSelfReplicate: { aura: 'nrSelfReplicate_aura' },

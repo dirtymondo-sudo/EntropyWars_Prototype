@@ -10084,6 +10084,16 @@ const RACE_ABILITIES = {
           // its tile on purpose), it springs on the spell shot, and the pop spares the owner's team like Place Bomb
           blocksMovement: false, springCam: true, sparesOwnTeam: true,
           desc: 'Pop goes the weasel. Leaves a painted box on a tile within 3: when an enemy steps on it, it springs for MEDIUM damage to enemies in the 3×3. Two boxes per clown. Placing on an empty tile never ends your turn; throwing it straight onto an enemy springs it at once.' },
+        /* 🎈 THE BALLOON DOG (2026-12-02, mondo picked "decoy that pops"): a summon (summonUnit) that hunts and nips like the
+           Hound, Provokes every enemy within 2 of where it lands (summonDef.decoyTaunt, keyed to the summon's id, battle.js
+           getTauntDecoy) and, a balloon, goes down to ONE hit: the pop (summonDef.popBlast) hits every enemy in the 3×3 and
+           Blinds them. One dog per clown. Model: a Meshy balloon dog cut at its twist knots (three-renderer.js THE BALLOON DOG). */
+        { id: 'sigBalloonDog', name: 'Balloon Dog', tier: 2, families: ['bigtop'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'human',
+          element: 'wind', type: 'utility', kind: 'summonUnit', range: 1, maxActivePerCaster: 1,
+          summonDef: { key: 'balloondog', name: 'Balloon Dog', move: 4, dmg: 40, hits: 1,
+                       decoyTaunt: { radius: 2, duration: 2 },
+                       popBlast: { radius: 1, dmg: 110, status: [{ id: 'blind', duration: 1 }] } },
+          desc: 'Twist, twist, twist. A balloon dog on an empty tile beside you Provokes every enemy within 2 tiles. At the end of every round it bounds 4 tiles toward the nearest enemy and nips for a little damage. One hit pops it: the bang deals MEDIUM damage to enemies in the 3×3 and Blinds them. One dog per clown. Cooldown: 2 rounds.' },
     ],
     'bunny girl': [
         /* BUNNY CLUB (2026-10-29, mondo: "yep, looks good"): her own signature family. Cocktail Hour applies an existing status
@@ -26416,9 +26426,9 @@ const SPELL_FAMILIES = {
         glyph: '🎈',
         color: '#e8423f',
         kind: 'signature',
-        desc: 'The Clown\'s own: a pie in the face, and a jack-in-the-box left where they will step.',
+        desc: 'The Clown\'s own: a pie in the face, a balloon dog they have to pop, and a jack-in-the-box left where they will step.',
         unique: 'clown',
-        identity: { who: ['Clown', 'Jester', 'Harlequin'], adj: ['Grinning', 'Painted', 'Giggling'], look: ['a cream pie', 'a crank on a painted box'], vibe: ['throws pies', 'leaves surprises for whoever steps there'] }
+        identity: { who: ['Clown', 'Jester', 'Harlequin'], adj: ['Grinning', 'Painted', 'Giggling'], look: ['a cream pie', 'a crank on a painted box', 'a twisted balloon dog'], vibe: ['throws pies', 'leaves surprises for whoever steps there'] }
     },
     heatdeath: {
         id: 'heatdeath',

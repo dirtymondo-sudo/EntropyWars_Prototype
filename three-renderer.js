@@ -7277,7 +7277,8 @@ const ThreeRenderer = (function () {
         drone: { key: 'bumblebee', len: 0.8, fly: 0.6 },
         crow: { key: 'crow', len: 0.45, fly: 0.7 },   // 📜 THE WIZARD SPLIT (2026-11-30): the Witch's Familiar, the crow animal file
         rat: { key: 'rat', len: 0.42 },   // 👑 THE RAT KING (2026-11-23): Mischief of Rats' sewer rats, a big city rat   // THE INSECTS (2026-10-27): the bee queen's Brood drone is mondo's bumblebee, a big one, buzzing over its tile
-        lion: { key: 'lion', len: 1.0 },   // 🦁 HYPERBOLEA'S BEASTS (2026-11-30): the Beast Tamer's Call the Lion, the animals' lion file
+        lion: { key: 'lion', len: 1.0 },
+        balloondog: { key: 'balloondog', len: 0.78 },   // 🎈 THE BALLOON DOG (2026-12-02): the Clown's Big Top, its own pieces moved by proc 'balloon'   // 🦁 HYPERBOLEA'S BEASTS (2026-11-30): the Beast Tamer's Call the Lion, the animals' lion file
         creation: { cast: 'frankenstein' }   // FRANKENSTEIN (2026-10-28): a cast rig, not an animal file (_castCreatureBuild), its def's heightRatio tall
     };
     var _summonSeen = {};   // turret id → { x, z, fa, hp } as last built: a moved summon runs the gap, a hurt one flinches
@@ -47169,6 +47170,10 @@ const ThreeRenderer = (function () {
         dog:       { file: 'dog.glb',       yaw: Math.PI,     clips: { idle: 'iddle', walk: 'walk', run: 'run', attack: 'jump', jump: 'jump', sniff: 'walksent' } },   // the bite = its pounce (attack1 rears up and rolls over)
         giraffe:   { file: 'girafe.glb',    yaw: Math.PI,     clips: { idle: 'iddle' } },
         ladybug:   { file: 'ladybug.glb',   yaw: 0, rx: Math.PI / 2, proc: 'crawl' },
+        /* 🎈 THE BALLOON DOG (2026-12-02, the Clown's Big Top summon): a Meshy balloon dog cut at its twist knots into seven solid pieces
+           (bd_body > bd_head, bd_tail, bd_leg_fl/fr/bl/br, each pivoting on its knot; cut by /mnt/project-files/clown-balloon-dog/cut.py).
+           No clips: proc 'balloon' (_bdTick) bounces, trots, nips and wobbles the pieces; the marker face is drawn on in code (_bdFace). */
+        balloondog: { file: 'balloon_dog.glb', yaw: 0, proc: 'balloon', procSlots: ['idle', 'walk', 'run', 'attack', 'hit'] },
         rabbit:    { file: 'crow_and_rabbit/rabbit.glb',    atlas: 'crow_and_rabbit/atlas.png', yaw: 0,           clips: { idle: 'idle', walk: 'walk', run: 'run', attack: 'attack', hit: 'hit', death: 'death' }, bare: 0xb9a68e },
         /* THE HORSES (2026-10-27, mondo: "Added some horses too, use them for some of the cowboy and knight spells and whatever else
            makes sense"): Assets/world/animals/horses/Horse_glb.glb — one rigged horse (saddle, bridle, mane) with Gallop / Trot / Idle /
@@ -47367,6 +47372,125 @@ const ThreeRenderer = (function () {
         ctl.play(o.clip || 'idle');
         return { group: group, ctl: ctl };
     }
+    /* 🎈 THE BALLOON DOG's pieces + face. The pieces are the file's own nodes (bd_*), each turned about its knot. The face: a black
+       marker scribble on each side of the snout, a 64 x 48 canvas per dog drawn only when the expression changes ('grin' standing and
+       running, 'toothy' as it nips, 'wince' as it is hit), on a thin curved sheet that hugs the snout (its own geometry: a decal, not a
+       model). Display only: both screens read the same summon from the board. */
+    var _BD_SNOUT = { cy: 0.017, cz: 0.205, r: 0.077, len: 0.17, arc: 1.6 };   // head-local, the file's own units (the snout's axis runs along +Z)
+    function _bdFaceDraw(F, ex) {
+        if (F.ex === ex) return;
+        F.ex = ex;
+        var g = F.g, W = 64, H = 48;
+        g.clearRect(0, 0, W, H);
+        g.strokeStyle = '#111'; g.fillStyle = '#111'; g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = 3.8;
+        var eye = function (x, y, shut) {
+            g.beginPath();
+            if (shut) { g.moveTo(x - 5, y - 3); g.lineTo(x + 5, y); g.lineTo(x - 5, y + 3); }
+            else { g.arc(x, y, 5, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.arc(x + 1, y + 1, 2.4, 0, Math.PI * 2); g.fill(); return; }
+            g.stroke();
+        };
+        if (ex === 'wince') { eye(20, 13, true); g.save(); g.translate(44, 13); g.scale(-1, 1); eye(0, 0, true); g.restore(); }
+        else { eye(20, 13); eye(44, 13); }
+        g.beginPath(); g.arc(32, 23, 3, 0, Math.PI * 2); g.stroke();   // the scribbled nose
+        g.beginPath();
+        if (ex === 'wince') { g.moveTo(12, 37); g.lineTo(20, 33); g.lineTo(28, 38); g.lineTo(36, 33); g.lineTo(44, 38); g.lineTo(52, 34); g.stroke(); }
+        else {
+            var open = ex === 'toothy';
+            g.moveTo(7, 27); g.quadraticCurveTo(32, open ? 52 : 47, 57, 27); g.stroke();   // the long clown grin, corner to corner
+            g.beginPath(); g.moveTo(7, 27); g.lineTo(3, 23); g.moveTo(57, 27); g.lineTo(61, 23); g.stroke();   // the dimples
+            if (open) {   // teeth: the lip line and the gaps
+                g.beginPath(); g.moveTo(10, 30); g.quadraticCurveTo(32, 35, 54, 30); g.stroke();
+                g.lineWidth = 2.4;
+                for (var i = 0; i < 7; i++) { var tx = 15 + i * 5.7, ty = 33 + 7 * Math.sin((i + 0.5) / 7 * Math.PI); g.beginPath(); g.moveTo(tx, 32.5); g.lineTo(tx, ty); g.stroke(); }
+            }
+        }
+        F.tex.needsUpdate = true;
+    }
+    function _bdFace(head) {
+        if (typeof document === 'undefined') return null;
+        var cv = document.createElement('canvas'); cv.width = 64; cv.height = 48;
+        var tex = new THREE.CanvasTexture(cv); tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false;
+        var F = { g: cv.getContext('2d'), tex: tex, ex: null };
+        var mat = new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.35, depthWrite: false,
+            polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+        var S = _BD_SNOUT, NU = 10, NV = 8;
+        [1, -1].forEach(function (side) {
+            var pos = [], uv = [], idx = [];
+            for (var j = 0; j <= NV; j++) for (var i = 0; i <= NU; i++) {
+                var a = (j / NV - 0.5) * S.arc, z = S.cz + (i / NU - 0.5) * S.len;
+                pos.push(side * S.r * Math.cos(a), S.cy + S.r * Math.sin(a), z);
+                uv.push(side > 0 ? 1 - i / NU : i / NU, j / NV);   // read the right way round from either side (the nose to the viewer's left on +X)
+            }
+            for (j = 0; j < NV; j++) for (i = 0; i < NU; i++) {
+                var q = j * (NU + 1) + i;
+                if (side < 0) idx.push(q, q + 1, q + NU + 1, q + 1, q + NU + 2, q + NU + 1); else idx.push(q, q + NU + 1, q + 1, q + 1, q + NU + 1, q + NU + 2);   // wound to face out of the snout
+            }
+            var geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+            geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+            geo.setIndex(idx); geo.computeVertexNormals();
+            var m = new THREE.Mesh(geo, mat); m.name = 'bdFace'; m.renderOrder = 2; m.frustumCulled = false; m._ew_pixelate = true;
+            head.add(m);
+        });
+        _bdFaceDraw(F, 'grin');
+        return F;
+    }
+    function _bdSetup(ctl, rig) {
+        var P = {};
+        rig.traverse(function (n) { if (/^bd_/.test(n.name || '') && !n.isMesh) P[n.name] = n; else if (/^bd_/.test(n.name || '') && n.isMesh && !P[n.name]) P[n.name] = n; });
+        var R = {};
+        Object.keys(P).forEach(function (k) { var n = P[k]; R[k] = { n: n, p: n.position.clone(), r: n.rotation.clone() }; });
+        ctl.bd = { R: R, face: R.bd_head ? _bdFace(R.bd_head.n) : null };
+        ctl.slotT = 0;
+    }
+    function _bdTick(ctl, dt) {
+        var B = ctl.bd;
+        if (!B) return;
+        ctl.slotT = (ctl.slotT || 0) + dt;
+        var R = B.R, t = ctl.t, st = ctl.slotT, slot = ctl.slot || 'idle';
+        var set = function (k, rx, ry, rz, py) {
+            var e = R[k]; if (!e) return;
+            e.n.rotation.set(e.r.x + (rx || 0), e.r.y + (ry || 0), e.r.z + (rz || 0));
+            if (py != null) e.n.position.y = e.p.y + py;
+        };
+        var body = ctl.body, h = ctl.size ? ctl.size.h : 1, ex = 'grin';
+        var sq = 1, lift = 0, legA = 0, head = [0, 0, 0], tail = [0, 0, 0];
+        if (slot === 'walk' || slot === 'run') {   // the trot: diagonal pairs swing, every step a little bounce and a squeak of the body
+            var f = slot === 'run' ? 11 : 7, ph = t * f;
+            legA = (slot === 'run' ? 0.55 : 0.38) * Math.sin(ph);
+            lift = Math.abs(Math.sin(ph)) * h * (slot === 'run' ? 0.12 : 0.06);
+            sq = 1 + 0.05 * Math.cos(ph * 2);
+            head = [0.12 * Math.sin(ph * 2), 0.1 * Math.sin(ph * 0.5), 0];
+            tail = [0, 0.5 * Math.sin(ph * 2), 0];
+        } else if (slot === 'attack') {   // the nip: back on the hind legs, then the head snaps forward and down
+            var k = Math.min(1, st / 0.55);
+            var up = k < 0.4 ? Math.sin(k / 0.4 * Math.PI / 2) : Math.cos((k - 0.4) / 0.6 * Math.PI / 2);
+            body.rotation.x = -0.35 * up;
+            head = [k > 0.35 && k < 0.75 ? 0.7 * Math.sin((k - 0.35) / 0.4 * Math.PI) : 0, 0, 0];
+            tail = [0, 0.9 * Math.sin(t * 24), 0];
+            ex = 'toothy';
+            if (k >= 1 && ctl.once) { ctl.once = false; body.rotation.x = 0; ctl.play(ctl.then || 'idle'); ctl.then = null; }
+        } else if (slot === 'hit') {   // the flinch: a squeaky wobble, squashed and stretched back and forth
+            var kh = Math.min(1, st / 0.6), w = Math.sin(kh * Math.PI * 5) * (1 - kh);
+            sq = 1 + 0.25 * w; head = [0, 0, 0.25 * w]; ex = 'wince';
+            if (kh >= 1 && ctl.once) { ctl.once = false; ctl.play(ctl.then || 'idle'); ctl.then = null; }
+        } else {   // standing: a slow float like a held balloon, the head tilting, the tail ticking now and then
+            lift = (0.5 + 0.5 * Math.sin(t * 1.6)) * h * 0.025;
+            sq = 1 + 0.015 * Math.sin(t * 1.6);
+            head = [0.06 * Math.sin(t * 0.7), 0.18 * Math.sin(t * 0.37), 0.22 * Math.sin(t * 0.53) * Math.max(0, Math.sin(t * 0.21))];
+            var wag = (t % 4) < 0.8 ? Math.sin(t * 22) * 0.45 : 0;
+            tail = [0, wag, 0];
+            body.rotation.x = 0;
+        }
+        if (slot !== 'attack') body.rotation.x = 0;
+        body.position.y = lift;
+        body.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
+        set('bd_leg_fl', legA, 0, 0); set('bd_leg_br', legA, 0, 0);
+        set('bd_leg_fr', -legA, 0, 0); set('bd_leg_bl', -legA, 0, 0);
+        set('bd_head', head[0], head[1], head[2]);
+        set('bd_tail', tail[0], tail[1], tail[2]);
+        if (B.face) _bdFaceDraw(B.face, ex);
+    }
     function _animalCtl(key, rig, body, e, seed) {
         var A = _ANIMALS[key], clips = e.clips || [], bones = {};
         rig.traverse(function (n) { if (n.isBone) bones[n.name.replace(/[.\s]/g, '')] = n; });
@@ -47387,6 +47511,12 @@ const ThreeRenderer = (function () {
         ctl.play = function (slot, o) {
             o = o || {};
             if (slot === 'attack' && A.rear && !clipFor('attack')) { ctl.rearT = 0; return true; }   // the elephant: the rear (ctl.tick), over whatever it plays
+            if (A.procSlots) {   // 🎈 a clipless body moved by its proc: the slot is all the tick needs
+                if (A.procSlots.indexOf(slot) < 0) return false;
+                if (ctl.slot === slot && !o.once) return true;
+                ctl.slot = slot; ctl.slotT = 0; ctl.then = o.once ? (o.then || 'idle') : null; ctl.once = !!o.once;
+                return true;
+            }
             var clip = ctl.mixer ? clipFor(slot) : null;
             if (!clip) return false;
             if (ctl.slot === slot && ctl.act && !o.once) { if (o.speed) ctl.act.timeScale = o.speed; return true; }
@@ -47401,7 +47531,8 @@ const ThreeRenderer = (function () {
             ctl.act = a; ctl.slot = slot; ctl.then = o.then || null;
             return true;
         };
-        ctl.has = function (slot) { return !!clipFor(slot) || (slot === 'attack' && !!A.rear); };
+        ctl.has = function (slot) { return !!clipFor(slot) || (slot === 'attack' && !!A.rear) || !!(A.procSlots && A.procSlots.indexOf(slot) >= 0); };
+        if (A.proc === 'balloon') _bdSetup(ctl, rig);
         /* the crow's wings (its file has no flight clip): spread and beat while on — a file with its own flight clip (THE EAGLE: 'fly')
            plays it instead, and its idle (the glide) when off */
         ctl.flap = function (on) {
@@ -47453,6 +47584,8 @@ const ThreeRenderer = (function () {
                 var lk = (t * 0.6) % 1;
                 body.position.set(0, ctl.size.l * (0.4 + 0.6 * Math.sin(lk * Math.PI)), (lk - 0.5) * ctl.size.l * 2);
                 body.rotation.x = (lk - 0.5) * 0.5;
+            } else if (A.proc === 'balloon') {
+                _bdTick(ctl, dt);
             } else if (A.proc === 'flutter' && !ctl.still) {   // the butterfly: loops about its own spot, rising and dipping (a spell sets ctl.still)
                 var R = Math.max(ctl.size.w, ctl.size.l) * 1.6, a = t * 0.9;
                 body.position.set(Math.cos(a) * R, ctl.size.w * (0.6 + 0.5 * Math.sin(t * 2.3)), Math.sin(a * 1.3) * R * 0.7);

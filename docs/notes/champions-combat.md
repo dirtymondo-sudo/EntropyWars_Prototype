@@ -7662,3 +7662,15 @@ one colour a piece, kit as planned, male only. Race 'tangram', class specialist,
 - Looks: 'tgact' fx 'home' (a streak in his side colour along a tan's line home), 'blade' (the pinwheel's cut). His rows play no
   stock burst (ogQuiet_fx): the tans are the effect. Kill switch window.EW_NO_TANGRAM_VFX.
 - Probe: playtest_tangram.js (marks c / h / e: e600 = 600 ms after his turn ends, the tans fly home). Numbers wait the balance lab.
+
+## THE BALLOON DOG (2026-12-02, the Clown's Big Top; mondo picked "decoy that pops", red, marker face drawn on after)
+- data.js `sigBalloonDog` (Big Top, Tier 2, 50 MP, cooldown 2): a `summonUnit` (`summonDef.key 'balloondog'`, move 4, nip 40, ONE hit).
+  `summonDef.decoyTaunt { radius, duration }`: every enemy within 2 of where it lands is Provoked toward the SUMMON (`unit._tauntSummonId`
+  = the turret id, since it walks; battle.js `getTauntDecoy` resolves it, doAttack binds the blade to it, ai.js scores a swing at it 900).
+  `_clearSummonTaunts` ends the Provoked when the dog goes down or is dismissed. `summonDef.popBlast { radius, dmg, status }`: battle.js
+  `_summonPop` as it goes down (damageTurretAt): every enemy in the 3x3 takes 110 physical and is Blinded 1 round. Any summon can carry
+  either field. VFX `sigBalloonDog:pop` (flash, red rubber scraps, side ring) + `sigBalloonDog` aura (three-vfx-effects.js).
+- The model: `Assets/world/animals/balloon_dog.glb` (Meshy, project files clown-balloon-dog/), cut at the knots into `bd_body > bd_head,
+  bd_tail, bd_leg_fl/fr/bl/br`. three-renderer.js `_ANIMALS.balloondog` proc 'balloon' (`_bdTick`: float, trot, nip, squeaky wobble) and
+  `procSlots` (a clipless animal answering play/has). THE MARKER FACE `_bdFace`/`_bdFaceDraw`: a canvas per dog on a thin curved sheet on
+  each side of the snout, 'grin' / 'toothy' (the nip) / 'wince' (hit). Display only.
