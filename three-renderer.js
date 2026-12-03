@@ -104006,7 +104006,7 @@ const ThreeRenderer = (function () {
                 H.quaternion.multiply(_ckQ);
             }
             if (r.sau && r.sau.obj) _ckSaurusPose(e, r, now);
-        } else I.set(r.I);   // between his steps the clay holds still
+        } else { for (k = 0; k < I.length && k < r.I.length; k++) I[k] = r.I[k]; }   // between his steps the clay holds still (the influences are a plain array)
         _ckHandsTick(e, r, now, stepped);
         if (r.demon) _ckDemonTick(e, r, now, stepped);
     }
