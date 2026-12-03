@@ -209,4 +209,7 @@ exports.people = ctx => { const { native, say } = ctx;
     native('priest', 22, 23, 90, say('vatican_basilica', 'priest', 0, 'male'), { gender: 'male' });
     native('seraphim', 19, 17, 180, say('vatican_basilica', 'seraphim'));
     native('priest', 43, 21, 90, null, { gender: 'male' });
+    /* ⛪ THE STAINED GLASS SAINT (2026-12-03, thread "Design the Stained Glass Saint"): her home is the Vatican; she stands in the north
+       aisle under the windows, looking across the nave (a post, no lines: no lore invented) */
+    native('glass saint', 33, 18, 180, null, { gender: 'female' });
 };

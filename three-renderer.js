@@ -1782,6 +1782,266 @@ const ThreeRenderer = (function () {
         return mat;
     }
 
+    /* 💗 THE NEON SIGN GIRL (2026-12-03, thread "Design the Neon Sign Girl"; mondo picked look 8A, "alright looks good, continue"):
+       she is a woman-shaped neon sign. 8A is a flat outline, so in 3D her outline is DRAWN OFF A HIDDEN BODY and reads from every
+       side: neon_sign_girl.glb (bake-neon-girl.py) = the MPFB female shaped + her hair (`ns_body`, `ns_head`, `ns_hair`, material
+       `ns_hidden`), the swimsuit / face / knee tubes (`ns_tubes`, materials ns_blue / ns_pink / ns_dark) and the Meshy transformer
+       box at her navel (`ns_box`), all on her bones, so the shared library moves her like any unit.
+       - the hidden parts draw DEPTH + the unit's stencil only (colorWrite off), no shadow: see-through;
+       - each hidden part wears four inverted-hull twins (the team outline's material): a wide soft glow, a glow, the pink tube, a
+         white-hot core. The body's and the hair's are NOT stencil-masked, so the folds inside the outline (her bust, an arm across
+         her) show as tubes too; the head's are (only its outer line; the face is its own tubes);
+       - the tubes get unlit colours + two thin glows; the dark cables (box to swimsuit) stay dark;
+       - her team rim (the outline twins) is widened behind the pink tube and stops writing depth, so ally / enemy still reads.
+       Widths are the plan's metres on a 1.7 m woman, scaled to her body here (rig.neonMats rescale with the rig). */
+    /* DRAWN LAST (the first board run): the world's ground and props are not all in front of a unit in the draw order (the faded
+       occluders and much of the ground are in the transparent queue), and a see-through body drawn before them punched a hole to
+       the clear colour (black) and the ground drawn after it covered her rim. So everything of hers goes in the transparent queue
+       at renderOrder NS_RO and up, after the room: the body's depth first, then its layers, then the tubes. */
+    var NS_RO = 60;
+    /* (the plan's mock widths x1.5-2: on the board a body is ~30 px tall, and the mock's 1.3 cm tube was one pixel; x2.5 merged into a blob) */
+    var NS_LAYERS = [[0xff2a9a, 0.075, 0.08, true], [0xff2a9a, 0.045, 0.20, true], [0xff4fb0, 0.026, 1.0, false], [0xffd6ef, 0.010, 1.0, false]];
+    var NS_TUBES = { ns_blue: [0x3fc8ff, 0xbff0ff], ns_pink: [0xff3fae, 0xffd6ef], ns_dark: [0x111114, 0x222228] };
+    function _nsTag(m) {
+        m.traverse(function (n) {
+            if (!n.isMesh) return;
+            var mn = (n.material && !Array.isArray(n.material) && n.material.name) || '';
+            if (NS_TUBES[mn]) { n._ew_ns = mn; n._ew_noTwin = true; }   // (a tube gets no x-ray / team rim of its own)
+            else if (mn === 'ns_hidden' || /^ns_(body|head|hair)/.test(n.name || '')) n._ew_ns = /^ns_head/.test(n.name || '') ? 'head' : (/^ns_hair/.test(n.name || '') ? 'hair' : 'body');
+        });
+    }
+    function _nsHull(color, w, op, add, skinned, stencilRef) {
+        var mat = _makeModelOutlineMaterial(color, skinned, 1, stencilRef);
+        mat.uniforms.uOutline.value = w; mat.uniforms.uOpacity.value = op; mat.depthWrite = false; mat.transparent = true;
+        if (add) mat.blendDst = THREE.OneFactor;
+        if (!stencilRef) { mat.stencilWrite = false; mat.stencilFunc = THREE.AlwaysStencilFunc; }
+        mat._ew_shared = true; mat._ew_nsOp = op;
+        return mat;
+    }
+    function _nsTwin(n, mat, order) {
+        var t = n.isSkinnedMesh ? new THREE.SkinnedMesh(n.geometry, mat) : new THREE.Mesh(n.geometry, mat);
+        if (n.isSkinnedMesh) t.bind(n.skeleton, n.bindMatrix);
+        t.frustumCulled = false; t.onBeforeRender = _twinFollowParent; t.renderOrder = order;
+        t.raycast = function () {}; t._ew_shadowFlagged = true; t._ew_neonTwin = true; t.castShadow = false;   // (NOT _ew_silhouette: the walk + the cine gate hide those, and she would go dark)
+        n.add(t);
+        return t;
+    }
+    function _nsWear(m, def, ts, stRef) {
+        var H = (ts || 128) * UNIT_SPRITE_SIZE_RATIO * ((def && def.heightRatio) || 1), k = H / 1.7, mats = [], parts = [];
+        m.traverse(function (n) { if (n.isMesh && n._ew_ns && !n._ew_neonTwin && !n._ew_silhouette) parts.push(n); });
+        parts.forEach(function (n) {
+            var sk = !!n.isSkinnedMesh;
+            n.castShadow = false;
+            /* off the style's unit mask (three-post.js _scanPixelMaskTargets: _ew_modelSkin meshes get THE BOLD UNIT LINE): a hidden
+               body there was inked solid black on the board; her rim is her line */
+            n._ew_modelSkin = false; n._ew_pixelTagged = true; try { n.layers.disable(7); } catch (eL) {}
+            if (NS_TUBES[n._ew_ns]) {
+                var c = NS_TUBES[n._ew_ns], dark = n._ew_ns === 'ns_dark';
+                var bm = new THREE.MeshBasicMaterial({ color: dark ? c[0] : c[1] });
+                if (sk) bm.skinning = true;
+                bm.stencilWrite = true; bm.stencilRef = stRef; bm.stencilZPass = THREE.ReplaceStencilOp; bm._ew_shared = true; bm.transparent = true;
+                n.material = bm; n.renderOrder = NS_RO + 9; mats.push(bm);
+                if (!dark) [[c[0], 0.040, 0.18], [c[0], 0.014, 0.9]].forEach(function (L, i) { mats.push(_nsTwin(n, _nsHull(L[0], L[1] * k, L[2], true, sk, 0), NS_RO + 8 + i * 0.1).material); });
+                return;
+            }
+            var src = Array.isArray(n.material) ? n.material : [n.material];
+            src.forEach(function (lm) { if (lm) { lm.colorWrite = false; lm.emissiveIntensity = 0; lm.transparent = true; lm.opacity = 1; lm.depthWrite = true; } });
+            n.renderOrder = NS_RO;
+            var head = n._ew_ns === 'head';
+            NS_LAYERS.forEach(function (L, i) { mats.push(_nsTwin(n, _nsHull(L[0], L[1] * k, L[2], L[3], sk, head ? stRef : 0), NS_RO + 2 + i).material); });
+            /* the team rim behind her tube: wider, no depth (so the neon draws over it) */
+            n.children.forEach(function (ch) {
+                if (!ch._ew_teamOutline || !ch.material || !ch.material.uniforms) return;
+                ch.material.depthWrite = false; ch.material.transparent = true; ch.renderOrder = NS_RO + 1; ch.material.uniforms.uOutline.value = 0.021 * k;
+            });
+        });
+        return mats;
+    }
+    /* 💗 THE SIGN TUBE: her one neon tube bending between preset shapes (neon_sign_tube.glb, bake-neon-girl.py: `ns_sign` the
+       tube + `ns_sign_glow` the soft glow round it, the same shape keys: outline = her own front outline (the basis, metres,
+       feet at 0), arrow, heart, open, closed). A move: her body goes dark, the tube stands where she stands as her outline
+       (facing the camera), bends into the move's shape where the shape goes, holds, comes back and she lights up again.
+       ThreeRenderer.nsAct(uid, 'shape', { shape, tx, ty, sx, sy, durMs }) (battle.js _nsAct -> VFX3D.fire 'nsact', so the online
+       guest sees it); 'signoftimes' = her finisher on the victim. No timer flicker: the light is steady. */
+    var NS_SIGN_URL = 'https://cdn.entropywars.net/Assets/characters/races/neon_sign_girl/female/neon_sign_tube.glb';
+    var _nsSign = null, _nsSignWait = null, _nsActs = new Map(), _nsV3 = null;
+    function _nsSignGet(cb) {
+        if (_nsSign) { cb(_nsSign); return; }
+        if (_nsSignWait) { _nsSignWait.push(cb); return; }
+        _nsSignWait = [cb];
+        _asGltf(NS_SIGN_URL, function (g) {
+            var S = { meshes: [], box: {} };
+            g.scene.traverse(function (n) { if (n.isMesh) { n.geometry._ew_shared = true; S.meshes.push(n); } });
+            /* each shape's box (the tube's own), so a shape is placed by its middle */
+            var tube = S.meshes.filter(function (n) { return n.name === 'ns_sign'; })[0] || S.meshes[0];
+            if (tube) {
+                var geo = tube.geometry, base = geo.attributes.position, mt = (geo.morphAttributes && geo.morphAttributes.position) || [], dict = tube.morphTargetDictionary || {};
+                var bx = function (attr, rel) {
+                    var b = [1e9, 1e9, -1e9, -1e9];
+                    for (var i = 0; i < base.count; i++) {
+                        var x = attr.getX(i) + (rel ? base.getX(i) : 0), y = attr.getY(i) + (rel ? base.getY(i) : 0);
+                        if (x < b[0]) b[0] = x; if (y < b[1]) b[1] = y; if (x > b[2]) b[2] = x; if (y > b[3]) b[3] = y;
+                    }
+                    return { cx: (b[0] + b[2]) / 2, cy: (b[1] + b[3]) / 2, w: b[2] - b[0], h: b[3] - b[1] };
+                };
+                S.box.outline = bx(base, false);
+                Object.keys(dict).forEach(function (k) { if (mt[dict[k]]) S.box[k] = bx(mt[dict[k]], !!geo.morphTargetsRelative); });
+            }
+            _nsSign = S;
+            var w = _nsSignWait; _nsSignWait = null;
+            w.forEach(function (f) { try { f(S); } catch (e) { console.warn('[neon] sign', e); } });
+        }, function (e) { console.warn('[neon] the sign tube did not load', e); _nsSignWait = null; });
+    }
+    var _nsQ = null, _nsE = null;
+    function _nsCamQuat() {
+        try { var cam = (typeof ThreeCamera !== 'undefined' && ThreeCamera.getCamera) ? ThreeCamera.getCamera() : null; if (cam) { cam.updateMatrixWorld(); return cam.getWorldQuaternion(new THREE.Quaternion()); } } catch (e) {}
+        return null;
+    }
+    function _nsCamYaw() {
+        try {
+            var cam = (typeof ThreeCamera !== 'undefined' && ThreeCamera.getCamera) ? ThreeCamera.getCamera() : null;
+            if (cam) { _nsV3 = _nsV3 || new THREE.Vector3(); cam.getWorldDirection(_nsV3); if (Math.abs(_nsV3.x) + Math.abs(_nsV3.z) > 1e-4) return Math.atan2(-_nsV3.x, -_nsV3.z); }
+        } catch (e) {}
+        return 0;
+    }
+    function _nsTileAt(x, y) {
+        var ts = CONFIG.tileSize || BASE_TILE, top = 0;
+        try { top = tileTopY(x, y); } catch (e) {}
+        return new THREE.Vector3(x * ts + ts / 2, top, y * ts + ts / 2);
+    }
+    function _nsAct(uid, what, o) {
+        o = o || {};
+        if (what === 'signoftimes') return _nsSignOfTimes(uid, o);
+        var e = unitEntries.get(uid);
+        if (!e || !e.group || !e.group.parent) return false;
+        _nsSignGet(function (S) { _nsShapeStart(uid, S, o); });
+        return true;
+    }
+    function _nsShapeStart(uid, S, o) {
+        var e = unitEntries.get(uid);
+        if (!e || !e.group || !e.group.parent) return;
+        var old = _nsActs.get(uid); if (old) _nsShapeEnd(uid, old);
+        if (!e.group.visible) return;   // (hidden from this screen: fog, or she is invisible to an enemy viewer: no sign gives her away)
+        var shape = o.shape || 'outline', ts = CONFIG.tileSize || BASE_TILE;
+        var H = ts * UNIT_SPRITE_SIZE_RATIO * ((e.modelDef && e.modelDef.heightRatio) || 1) * (e.group.scale.y || 1), k = H / 1.7;
+        var G = new THREE.Group(), P = new THREE.Group();   // G: where + which way; P: the shape's middle on G
+        G.name = 'ew_neon_sign'; G._ew_mover = true; G._ew_noBatch = true; G._ew_noInstance = true; G.rotation.order = 'YXZ';
+        G.add(P);
+        var list = [];
+        S.meshes.forEach(function (n) {
+            var glow = n.name === 'ns_sign_glow';
+            var mat = new THREE.MeshBasicMaterial({ color: glow ? 0xff2a9a : (shape === 'outline' && o.big ? 0xffffff : 0xffd6ef), transparent: true, opacity: glow ? 0.28 : 1, depthWrite: !glow, fog: false });
+            mat.morphTargets = true;
+            if (glow) mat.blending = THREE.AdditiveBlending;
+            var m = new THREE.Mesh(n.geometry, mat);
+            if (n.morphTargetDictionary) m.morphTargetDictionary = Object.assign({}, n.morphTargetDictionary);   // (a new Mesh numbers its keys: the names are the loaded mesh's)
+            m.frustumCulled = false; m.renderOrder = NS_RO + (glow ? 11 : 10); m.raycast = function () {}; m.castShadow = false;
+            P.add(m); list.push(m);
+        });
+        e.group.parent.add(G);
+        var b = S.box[shape] || S.box.outline, flat = shape === 'heart' || shape === 'arrow';
+        /* where the shape goes: the heart lies on the zone's middle square, 3 squares wide; the arrow lies down the lane from her
+           square to the target, as long as the lane; OPEN / CLOSED stand where she stands, two squares wide; the outline (Blowout)
+           stands where she stands, grown */
+        var end = { rx: flat ? -Math.PI / 2 : 0, cx: b.cx, cy: b.cy, at: null, s: k, yaw: null };
+        if (shape === 'heart') { end.at = _nsTileAt(o.tx, o.ty); end.s = ts * 2.6 / Math.max(0.05, b.w); }
+        else if (shape === 'arrow') {
+            var A = _nsTileAt(o.sx != null ? o.sx : o.tx, o.sy != null ? o.sy : o.ty), B = _nsTileAt(o.tx, o.ty);
+            var dx = B.x - A.x, dz = B.z - A.z, L = Math.max(ts, Math.hypot(dx, dz) + ts * 0.6);
+            end.at = A.clone().add(B).multiplyScalar(0.5); end.s = L / Math.max(0.05, b.w); end.yaw = Math.atan2(-dz, dx);
+        }
+        else if (shape === 'open' || shape === 'closed') { end.s = ts * 2.0 / Math.max(0.05, b.w); end.lift = H * 0.55; }
+        else { end.s = k * (o.big ? 1.6 : 1); end.cx = 0; end.cy = 0; }
+        if (end.at) end.at.y += ts * 0.04;
+        var rec = { t: 0, dur: Math.max(0.6, (+o.durMs || 1300) / 1000), G: G, P: P, list: list, shape: shape, end: end, k: k, H: H, idx: -1 };
+        var d = list[0] && list[0].morphTargetDictionary;
+        rec.idx = (d && d[shape] != null) ? d[shape] : -1;
+        _nsActs.set(uid, rec);
+        try { cineSetUnitFade(uid, 0); } catch (err) {}
+        _nsShapeStep(uid, rec, 0);
+    }
+    function _nsSmooth(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+    function _nsShapeStep(uid, rec, dt) {
+        var e = unitEntries.get(uid);
+        rec.t += dt;
+        var t = rec.t, D = rec.dur, bend = Math.min(0.32, D * 0.25);
+        var f = t < bend ? _nsSmooth(t / bend) : (t > D - bend ? _nsSmooth((D - t) / bend) : 1);   // 0 = her outline, 1 = the shape
+        if (t >= D || !e || !e.group) { _nsShapeEnd(uid, rec); return; }
+        var her = e.group.position, yawCam = _nsCamYaw(), E = rec.end;
+        /* her outline: feet on her square, facing the camera, her own size */
+        var at = E.at ? her.clone().lerp(E.at, f) : her.clone();
+        if (E.lift) at.y += E.lift * f;
+        rec.G.position.copy(at);
+        /* upright = facing the camera whole (the board camera looks down steeply: a sign stood straight up read squashed); a flat
+           shape (arrow, heart) turns from that onto the floor */
+        var cq = _nsCamQuat();
+        if (E.rx) {
+            _nsQ = _nsQ || new THREE.Quaternion(); _nsE = _nsE || new THREE.Euler(0, 0, 0, 'YXZ');
+            _nsE.set(E.rx, E.yaw != null ? E.yaw : yawCam, 0); _nsQ.setFromEuler(_nsE);
+            if (cq) rec.G.quaternion.copy(cq).slerp(_nsQ, f); else rec.G.quaternion.copy(_nsQ);
+        } else if (cq) rec.G.quaternion.copy(cq);
+        else rec.G.rotation.set(0, yawCam, 0);
+        var s = rec.k + (E.s - rec.k) * f;
+        rec.G.scale.setScalar(s);
+        rec.P.position.set(-E.cx * f, -E.cy * f, 0);
+        for (var i = 0; i < rec.list.length; i++) {
+            var inf = rec.list[i].morphTargetInfluences;
+            if (!inf) continue;
+            for (var j = 0; j < inf.length; j++) inf[j] = j === rec.idx ? f : 0;
+        }
+    }
+    function _nsWrap(a) { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; }
+    function _nsAngLerp(a, b, f) { return a + (b - a) * f; }
+    function _nsShapeEnd(uid, rec) {
+        _nsActs.delete(uid);
+        try { if (rec.G.parent) rec.G.parent.remove(rec.G); } catch (e) {}
+        rec.list.forEach(function (m) { try { m.material.dispose(); } catch (e) {} });
+        var u = null;
+        try { var us = (window._gameState && window._gameState.units) || []; for (var ui = 0; ui < us.length; ui++) if (us[ui] && us[ui].id === uid) { u = us[ui]; break; } } catch (e) {}
+        if (!(u && (u.dead || u._dying))) { try { cineSetUnitFade(uid, 1); } catch (err) {} }
+    }
+    function _nsActStep(dt) { _nsActs.forEach(function (rec, uid) { _nsShapeStep(uid, rec, dt); }); }
+    /* 💗 SIGN OF THE TIMES (her finisher): the victim's own body, as it is drawn, goes see-through and is drawn as a pink neon
+       outline of itself (the same hidden-body layers she wears), then the light goes out. A double of the victim (THE REAL
+       BODIES) stands in, so the victim's own rig is never changed. */
+    function _nsSignOfTimes(uid, o) {
+        var d = _unitDouble(uid, {});
+        var e = unitEntries.get(uid);
+        if (!d || !e || !e.group || !e.group.parent) return false;
+        var k = (d.height || (CONFIG.tileSize || BASE_TILE)) / 1.7, twins = [];
+        var meshes = [];
+        d.group.traverse(function (n) { if ((n.isMesh || n.isSkinnedMesh) && n.visible && !n._ew_neonTwin && n.material && !n.isSprite) meshes.push(n); });
+        meshes.forEach(function (n) {
+            var mats = Array.isArray(n.material) ? n.material : [n.material];
+            mats.forEach(function (m) { m.colorWrite = false; m.transparent = true; m.opacity = 1; m.depthWrite = true; m.needsUpdate = true; });   // (drawn last: its depth is down before the layers, after the room)
+            n.castShadow = false; n.renderOrder = NS_RO;
+            NS_LAYERS.forEach(function (L, i) {
+                var t = _nsTwin(n, _nsHull(L[0], L[1] * k, L[2], L[3], !!n.isSkinnedMesh, 0), NS_RO + 2 + i);
+                twins.push(t);
+            });
+        });
+        d.group.position.copy(e.group.position);
+        e.group.parent.add(d.group);
+        d.hideReal(true);
+        _nsFins.push({ uid: uid, d: d, twins: twins, t: 0, dur: Math.max(1.2, (+o.durMs || 1600) / 1000) });
+        return true;
+    }
+    var _nsFins = [];
+    function _nsFinStep(dt) {
+        for (var i = _nsFins.length - 1; i >= 0; i--) {
+            var F = _nsFins[i];
+            F.t += dt; F.d.tick(dt);
+            var out = Math.max(0, Math.min(1, (F.t - F.dur) / 0.6));   // the light goes out after the hold
+            F.twins.forEach(function (t) { t.material.uniforms.uOpacity.value = (t.material._ew_nsOp || 1) * (1 - out); });
+            if (out >= 1) {
+                try { if (F.d.group.parent) F.d.group.parent.remove(F.d.group); } catch (e) {}
+                F.twins.forEach(function (t) { try { t.material.dispose(); } catch (e) {} });
+                F.d.mats.forEach(function (m) { try { m.dispose(); } catch (e) {} });
+                _nsFins.splice(i, 1);
+            }
+        }
+    }
+
     var renderer = null, scene = null, canvas = null;
     var active = false, initialized = false;
 
@@ -7277,7 +7537,8 @@ const ThreeRenderer = (function () {
         drone: { key: 'bumblebee', len: 0.8, fly: 0.6 },
         crow: { key: 'crow', len: 0.45, fly: 0.7 },   // 📜 THE WIZARD SPLIT (2026-11-30): the Witch's Familiar, the crow animal file
         rat: { key: 'rat', len: 0.42 },   // 👑 THE RAT KING (2026-11-23): Mischief of Rats' sewer rats, a big city rat   // THE INSECTS (2026-10-27): the bee queen's Brood drone is mondo's bumblebee, a big one, buzzing over its tile
-        lion: { key: 'lion', len: 1.0 },   // 🦁 HYPERBOLEA'S BEASTS (2026-11-30): the Beast Tamer's Call the Lion, the animals' lion file
+        lion: { key: 'lion', len: 1.0 },
+        balloondog: { key: 'balloondog', len: 0.78 },   // 🎈 THE BALLOON DOG (2026-12-02): the Clown's Big Top, its own pieces moved by proc 'balloon'   // 🦁 HYPERBOLEA'S BEASTS (2026-11-30): the Beast Tamer's Call the Lion, the animals' lion file
         creation: { cast: 'frankenstein' }   // FRANKENSTEIN (2026-10-28): a cast rig, not an animal file (_castCreatureBuild), its def's heightRatio tall
     };
     var _summonSeen = {};   // turret id → { x, z, fa, hp } as last built: a moved summon runs the gap, a hurt one flinches
@@ -13414,6 +13675,7 @@ const ThreeRenderer = (function () {
     /* THE NEW RACES 3 (2026-11-19): the Trucker's Unload boxes (the PSX pack's cardboard box), the Mechanic's Jury Rig crate (its supply
        crate) and the Janitor's Wet Floor Sign (the HQ's yellow sign), each one of the props already on R2 (null while it streams) */
     _DEPLOY_3D_BUILDERS.nrUnload = function (x, y) { return _npDeployProp('https://cdn.entropywars.net/Assets/world/packs/pizzadoggy_psx_mega_pack/large_props/cardboard_box_2.glb', x, y, { w: 0.3 }); };
+    _DEPLOY_3D_BUILDERS.tpRootWall = function (x, y) { return _npDeployProp('https://cdn.entropywars.net/Assets/world/props/meshy/ew_plant_thornvine.glb', x, y, { h: 0.85 }); };   // 🌿 THE TOPIARY (2026-12-03): Overgrown's thorny roots, the Woods' Meshy thornvine (battle.js _tpRootWalls)
     _DEPLOY_3D_BUILDERS.nrJuryRig = function (x, y) { return _npDeployProp('https://cdn.entropywars.net/Assets/world/packs/elbolilloduro/ebd_housesonwater_generator.glb', x, y, { w: 0.4 }); };
     _DEPLOY_3D_BUILDERS.nrWetFloorSign = function (x, y) { return _npDeployProp('https://cdn.entropywars.net/Assets/world/hq/models/Meshy_AI_a_yellow_wet_floor_sign_0903105220_texture.glb', x, y, { h: 0.26 }); };
     _DEPLOY_3D_BUILDERS.arSelfPortrait = function (x, y) { return _npDeployProp('https://cdn.entropywars.net/Assets/world/props/meshy/painting_portrait.glb', x, y, { h: 0.42 }); };   // 🎨 the Artist's Self-Portrait (the city's framed portrait prop, stood on the square)
@@ -18025,7 +18287,7 @@ const ThreeRenderer = (function () {
         if (rig.appearanceRig) rig.appearanceRig.dispose();
         try { if (rig.inner && rig.inner.parent) rig.inner.parent.remove(rig.inner); } catch (_e) {}
         try { if (rig.mixer) { rig.mixer.stopAllAction(); rig.mixer.uncacheRoot(rig.mixer.getRoot()); } } catch (_e) {}
-        var mats = (rig.modelMats || []).concat(rig.silMats || []).concat(rig.outlineMats || []);
+        var mats = (rig.modelMats || []).concat(rig.silMats || []).concat(rig.outlineMats || []).concat(rig.neonMats || []);
         for (var i = 0; i < mats.length; i++) { try { mats[i].dispose(); } catch (_e) {} }
         // Geometry stays untouched: every clone shares the base GLB's buffers
         // (flagged _ew_shared at load time).
@@ -18087,7 +18349,7 @@ const ThreeRenderer = (function () {
         if (rig) rig.bodyK = bk;
         for (var i = 0; i < ch.length; i++) { ch[i].scale.multiplyScalar(k); ch[i].position.multiplyScalar(k); }
         if (rig.inner._ew_fitHalf) rig.inner._ew_fitHalf = [rig.inner._ew_fitHalf[0] * k, rig.inner._ew_fitHalf[1] * k];
-        (rig.outlineMats || []).forEach(function (m) { if (m.uniforms && m.uniforms.uOutline) m.uniforms.uOutline.value *= k; });
+        (rig.outlineMats || []).concat(rig.neonMats || []).forEach(function (m) { if (m.uniforms && m.uniforms.uOutline) m.uniforms.uOutline.value *= k; });   // (💗 her neon layers too)
         rig.ts = ts;
         return true;
     }
@@ -18100,6 +18362,7 @@ const ThreeRenderer = (function () {
             _rigRescale(rig, ts);
             var own = unit.player === _viewerPlayerNum(), st = _unitStencilRef(unit.id);
             (rig.modelMats || []).forEach(function (m) { m.stencilRef = st; });
+            (rig.neonMats || []).forEach(function (m) { if (m.stencilWrite) m.stencilRef = st; });   // 💗 her tubes + the head's masked layers
             (rig.outlineMats || []).forEach(function (m) { m.stencilRef = st; if (m.uniforms && m.uniforms.uColor) m.uniforms.uColor.value.setHex(own ? TEAM_OUTLINE_ALLY_COLOR : TEAM_OUTLINE_ENEMY_COLOR); });
             (rig.silMats || []).forEach(function (m) { if (m.uniforms && m.uniforms.uColor) m.uniforms.uColor.value.setHex(own ? SILHOUETTE_OWN_COLOR : SILHOUETTE_ENEMY_COLOR); });
             /* the walk's own touches come off: its held props, its padded culling, its hidden x-ray / outline twins */
@@ -18382,6 +18645,11 @@ const ThreeRenderer = (function () {
        trumpet, a melee = the bite / the toss). Display only. */
     var HB_MAMMOTH_SLOTS = { idle: 'Idle', walk: 'Walk', run: 'Run', runCharge: 'Run', attack: 'Toss', castMelee: 'Toss', cast: 'Trumpet', castMagic: 'Trumpet',
         castRanged: 'Trumpet', castSupport: 'Trumpet', castUltimate: 'Trumpet', hit: 'Hit', death: 'Death' };
+    /* 🌿 THE TOPIARY's animals (bake-topiary.py writes Idle, Walk, (Run), Attack, Cast, Hit, Death + each shape's own move): the clip
+       spells name theirs with `animSlot` tpPounce / tpGlide / tpThrow (data.js RACE_ABILITIES topiary) */
+    var TP_ANIMAL_SLOTS = { idle: 'Idle', walk: 'Walk', run: 'Run', runCharge: 'Run', attack: 'Attack', castMelee: 'Attack', cast: 'Cast', castMagic: 'Cast',
+        castRanged: 'Cast', castSupport: 'Cast', castAOE: 'Cast', castUltimate: 'Cast', castSlam: 'Attack', hit: 'Hit', death: 'Death',
+        tpPounce: 'Pounce', tpGlide: 'Glide', tpThrow: 'Throw' };
     function _hbFileClips(anims, slots) {
         var by = {}, out = {}, n = 0;
         (anims || []).forEach(function (c) { if (c && c.name) by[c.name] = c; });
@@ -18864,6 +19132,7 @@ const ThreeRenderer = (function () {
         pegasus:   { rhythm: 'steady',  rate: 2, walk: 3, sw0: 0, ra0: 0, swA: 0, raA: 0, tw: 0, off: 0, lag: 0.13, flex: [1.8, 2.4, 3.0], bend: 0.5 },   // (the Unicorn: its clips turn the hinge; only the follow-through is read)
         harpy:     { rhythm: 'heavy',   rate: 1.9, walk: 3.0, sw0: 0.02, ra0: 0.04, swA: 0.10, raA: 0.26, tw: 0.08, off: 0.12, mo: 0.6, fwd: 1.5, lag: 0.12, flex: [1.7, 2.2, 2.8], bend: 0.46 },   // (2026-11-28 the Harpy: long feathered wings hung to her shins, a slow hawk's beat, the tips trailing)
         mothqueen: { rhythm: 'ruffle',  rate: 1.25, walk: 2.3, sw0: 0, ra0: 0.03, swA: 0.07, raA: 0.2, tw: 0.04, sh: 0.5, off: 0.06, mo: 0.5, fwd: 1.3, lag: 0.1, flex: [1.0, 1.4, 1.8], bend: 0.3 },   // (2026-11-28 the Moth Queen: two broad wing sheets that open and close together, slow, a shiver now and then)
+        glass:     { rhythm: 'glide',   rate: 1.5, walk: 2.6, sw0: 0.02, ra0: 0.03, swA: 0.06, raA: 0.14, tw: 0.04, off: 0.1, lag: 0.09, flex: [0.5, 0.6, 0.7], bend: 0.12 },   // (2026-12-03 the Stained Glass Saint: four glass feather wings; glass does not bend, so the beat is the hinge and a slow glide)
         baked:     { rhythm: 'steady',  rate: 2.0, walk: 3.2, sw0: 0.03, ra0: 0, swA: 0.1, raA: 0.15, tw: 0.06, off: 0.25, lag: 0.111, flex: [1.6, 2.0, 2.5], bend: 0.42 }
     };
     var _wbState = (typeof WeakMap === 'function') ? new WeakMap() : null;   // clone root -> { slot, walk, dead, act, t0, ms }
@@ -25182,7 +25451,13 @@ const ThreeRenderer = (function () {
                 footR: ['RightLeg', 'RightFoot', 'RightToeBase'],
                 /* THE GOLEM'S KIT (2026-12-01): the rocks a spell builds with out at the target (a wall, a pyramid, a tomb) */
                 build: ['LeftShoulder', 'RightShoulder', 'Spine', 'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm'],
-                upper: ['Spine02', 'Spine', 'neck', 'Head', 'LeftShoulder', 'RightShoulder', 'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm', 'LeftHand', 'RightHand'] } }
+                upper: ['Spine02', 'Spine', 'neck', 'Head', 'LeftShoulder', 'RightShoulder', 'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm', 'LeftHand', 'RightHand'] } },
+        /* ⛪ THE STAINED GLASS SAINT (2026-12-03, mondo picked look C): a Meshy body cut into panes by its bones, plus the parts made on
+           their own (bake-wing-cut.py: the wings on ewwing_L/R, which THE LOOSE WINGS share down ewLW1-3; bake-halo.py: the halo on
+           ewhalo). `parts` = those meshes' bones become pieces too (each its own middle); `halo` = the ring turns slowly over her
+           head between acts. Her acts: dart, burst, fan, shieldOut, kaleido, shatter, weld (below). */
+        glass: { jaw: null, remap: { headfront: 'Head', head_end: 'Head' }, parts: true, halo: 'ewhalo',
+            groups: { arms: ['LeftForeArm', 'LeftHand', 'RightForeArm', 'RightHand'] } }
     };
     var _bkGeoCache = new Map();   // original geometry uuid -> { geo, jaw: { hingeGeo } }
     var _bkDead = new Set();       // units that went to a pile (THE RISE when they come back)
@@ -25298,6 +25573,37 @@ const ThreeRenderer = (function () {
             B.lc.push(G.mid[i] ? G.mid[i].clone().applyMatrix4(mesh.bindMatrix).applyMatrix4(sk.boneInverses[i]) : new THREE.Vector3());
             if (G.mid[i]) B.pieces.push(i);
         }
+        /* ⛪ the parts made on their own (wings, halo): another skinned mesh on the same skeleton; each of its bones with no piece
+           of the body gets its own middle (each vertex to its strongest bone), so it flies and falls into the pile like a pane */
+        if (R.parts) {
+            var seenG = {}, pv = new THREE.Vector3();
+            entry.model.traverse(function (n) {
+                if (n === mesh || !n.isSkinnedMesh || n._ew_silhouette || n.skeleton !== sk || !n.geometry || seenG[n.geometry.uuid]) return;
+                seenG[n.geometry.uuid] = 1;
+                var g = n.geometry, PP = g.attributes.position, SI2 = g.attributes.skinIndex, SW2 = g.attributes.skinWeight;
+                if (!PP || !SI2 || !SW2) return;
+                var acc2 = {};
+                for (var vi = 0; vi < PP.count; vi++) {
+                    var bb2 = SI2.getX(vi), bw2 = SW2.getX(vi);
+                    for (var cc = 1; cc < 4; cc++) { var w2 = SW2.getComponent(vi, cc); if (w2 > bw2) { bw2 = w2; bb2 = SI2.getComponent(vi, cc); } }
+                    if (G.mid[bb2] || bb2 >= nb) continue;
+                    var A2 = acc2[bb2] || (acc2[bb2] = [0, 0, 0, 0, n]);
+                    A2[0] += PP.getX(vi); A2[1] += PP.getY(vi); A2[2] += PP.getZ(vi); A2[3]++;
+                }
+                Object.keys(acc2).forEach(function (k2) {
+                    var A3 = acc2[k2], bi3 = +k2; if (A3[3] < 3 || B.on[bi3] === 2) return;
+                    pv.set(A3[0] / A3[3], A3[1] / A3[3], A3[2] / A3[3]).applyMatrix4(A3[4].bindMatrix).applyMatrix4(sk.boneInverses[bi3]);
+                    B.lc[bi3] = pv.clone(); B.pieces.push(bi3); B.on[bi3] = 2;
+                });
+            });
+            B.on.fill(0);
+            B.wings = []; B.tips = []; B.halo = -1;
+            for (var wi = 0; wi < nb; wi++) {
+                var wn = bones[wi].name;
+                if (wn === R.halo) B.halo = wi;
+                else if (/^ewwing_|^ewLW/.test(wn) && B.pieces.indexOf(wi) >= 0) { B.wings.push(wi); if (wn === 'ewLW3') B.tips.push(wi); }
+            }
+        }
         /* parent first */
         var depth = function (b) { var d = 0; while (b.parent && b.parent.isBone) { d++; b = b.parent; } return d; };
         B.order = bones.map(function (b, i) { return i; }).sort(function (a, b) { return depth(bones[a]) - depth(bones[b]); });
@@ -25331,9 +25637,72 @@ const ThreeRenderer = (function () {
             if (spin) _bkTurn(B, ids[k], C.rx, 0, C.rz, s * spin * Math.PI * 2);
         }
     }
+    /* ⛪ THE STAINED GLASS SAINT's acts (2026-12-03): helpers. s(u) = out by o, held, home by 0.95. */
+    function _gsEnv(u, o, hold) { return u < o ? _bkEase(u / o) : u < o + (hold || 0.12) ? 1 : 1 - _bkEase((u - o - (hold || 0.12)) / Math.max(0.05, 0.95 - o - (hold || 0.12))); }
+    function _gsAll(B) { return B.pieces; }
+    function _gsOut(B, C, ids, s, far, up, spin) {
+        var cy = C.gy + C.H * 0.55;
+        for (var k = 0; k < ids.length; k++) {
+            var i = ids[k], c = _bkMid(B, i, _bkV1), dx = c.x - C.gx, dz = c.z - C.gz, L = Math.hypot(dx, dz) || 1;
+            if (L < C.H * 0.04) { dx = Math.cos(k * 2.4); dz = Math.sin(k * 2.4); L = 1; }
+            var r = far * C.H * (0.8 + 0.4 * Math.abs(Math.sin(k * 1.7)));
+            _bkPush(B, i, dx / L * r * s, ((c.y - cy) * 0.35 + up * C.H) * s, dz / L * r * s);
+            if (spin) _bkTurn(B, i, Math.sin(k * 3.1), 0.5, Math.cos(k * 2.3), s * spin * (k % 2 ? 1 : -1));
+        }
+    }
     var _BK_ACTS = {
         /* 🦴 Bone Toss: the right forearm + hand, overhand, spinning, home again */
         toss: { dur: 1.5, fn: function (B, C, t, u) { _bkFly(B, C, C.group || 'armR', u, C.outU, 0.5, 3); } },
+        /* ⛪ Shard Lance: one glass feather off the tip of a wing, flat and fast to the target, and home */
+        dart: { dur: 1.4, fn: function (B, C, t, u) {
+            var ids = (B.tips && B.tips.length ? B.tips.slice(0, 1) : (B.wings || []).slice(-1)); if (!ids.length) return;
+            var s = _gsEnv(u, C.outU, 0.06), c = _bkMid(B, ids[0], _bkV1);
+            _bkPush(B, ids[0], (C.tx - c.x) * s, (C.ty + C.H * 0.45 - c.y) * s + Math.sin(Math.PI * s) * C.H * 0.1, (C.tz - c.z) * s);
+            _bkTurn(B, ids[0], 0, 1, 0, s * Math.PI * 4);
+        } },
+        /* ⛪ Rose Window: every pane bursts out into a ring round her, hangs, and welds home */
+        burst: { dur: 1.5, fn: function (B, C, t, u) { _gsOut(B, C, _gsAll(B), _gsEnv(u, 0.3, 0.2), 0.42, 0.04, 1.6); } },
+        /* ⛪ Refraction: the wings' panes fan wide and high (the light comes through her), then fold home */
+        fan: { dur: 1.5, fn: function (B, C, t, u) {
+            var ids = B.wings || [], s = _gsEnv(u, 0.3, 0.3);
+            for (var k = 0; k < ids.length; k++) {
+                var i = ids[k], c = _bkMid(B, i, _bkV1), side = ((c.x - C.gx) * C.rx + (c.z - C.gz) * C.rz) >= 0 ? 1 : -1, f = 0.1 + 0.08 * (k % 4);
+                _bkPush(B, i, C.rx * side * C.H * f * s, C.H * (0.06 + 0.05 * (k % 4)) * s, C.rz * side * C.H * f * s);
+                _bkTurn(B, i, C.fx, 0, C.fz, side * -0.5 * s);
+            }
+        } },
+        /* ⛪ Stained Shield: the wings' panes fly to the ally and stand as a window in front of it, then home */
+        shieldOut: { dur: 1.8, fn: function (B, C, t, u) {
+            var ids = B.wings || [], n = ids.length, s = _gsEnv(u, C.outU, 0.2);
+            var dx = C.gx - C.tx, dz = C.gz - C.tz, L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
+            for (var k = 0; k < n; k++) {
+                var i = ids[k], c = _bkMid(B, i, _bkV1), col = (k % 4) - 1.5, row = Math.floor(k / 4);
+                var px = C.tx + dx * C.H * 0.3 + dz * col * C.H * 0.14, pz = C.tz + dz * C.H * 0.3 - dx * col * C.H * 0.14, py = C.ty + C.H * (0.3 + row * 0.25);
+                var d = Math.min(1, Math.max(0, s * 1.1 - k * 0.012));
+                _bkPush(B, i, (px - c.x) * d, (py - c.y) * d + Math.sin(Math.PI * d) * C.H * 0.25, (pz - c.z) * d);
+            }
+        } },
+        /* ⛪ Kaleidoscope: the wings' and arms' panes fly over the target and wheel there, turning, then home */
+        kaleido: { dur: 2.0, fn: function (B, C, t, u) {
+            var ids = (B.wings || []).concat(_bkGroup(B, 'arms')), n = ids.length, s = _gsEnv(u, C.outU, 0.3);
+            for (var k = 0; k < n; k++) {
+                var i = ids[k], c = _bkMid(B, i, _bkV1), a = k / n * Math.PI * 2 + t * 4, r = C.H * 0.45;
+                var px = C.tx + Math.cos(a) * r, pz = C.tz + Math.sin(a) * r, py = C.ty + C.H * (0.5 + 0.15 * Math.sin(a * 2));
+                _bkPush(B, i, (px - c.x) * s, (py - c.y) * s, (pz - c.z) * s);
+                _bkTurn(B, i, 0, 1, 0, s * (a + Math.PI));
+            }
+        } },
+        /* ⛪ Shattered Saint: she comes fully apart, every pane flung wide and spinning, then all of it welds back */
+        shatter: { dur: 2.3, fn: function (B, C, t, u) {
+            var s = u < 0.22 ? 1 - Math.pow(1 - u / 0.22, 3) : u < 0.62 ? 1 : 1 - _bkEase((u - 0.62) / 0.33);
+            _gsOut(B, C, _gsAll(B), s, 0.95, 0.12 + 0.05 * Math.sin(t * 6), 4.5 + t * 2);
+        } },
+        /* ⛪ the weld (her turn start, and the end of a crack): every pane a hair out, then snapped home with a shiver */
+        weld: { dur: 0.9, fn: function (B, C, t, u) {
+            var s = u < 0.25 ? _bkEase(u / 0.25) * 0.5 : u < 0.55 ? 0.5 : 0.5 * (1 - _bkEase((u - 0.55) / 0.25));
+            if (u > 0.8) s = Math.sin((u - 0.8) * 60) * 0.02 * (1 - u) * 5;
+            _gsOut(B, C, _gsAll(B), s, 0.12, 0, 0.4);
+        } },
         /* 🦴 Bone Lance: the thigh bone like a javelin, low and flat, turned to point along the throw */
         lance: { dur: 1.5, fn: function (B, C, t, u) {
             _bkFly(B, C, 'thighR', u, C.outU, 0.12, 0, true);
@@ -25546,7 +25915,7 @@ const ThreeRenderer = (function () {
     function _bkPileAt(B, C, w) {
         var rnd = _bkRand(_bkHash(C.uid + '|pile')), n = B.pieces.length;
         for (var k = 0; k < n; k++) {
-            var i = B.pieces[k], c = _bkMid(B, i, _bkV1), top = B.bones[i].name === 'Head' || (B.jaw && B.bones[i] === B.jaw.bone);
+            var i = B.pieces[k], c = _bkMid(B, i, _bkV1), top = B.bones[i].name === 'Head' || B.bones[i].name === 'ewhalo' || (B.jaw && B.bones[i] === B.jaw.bone);
             var ang = rnd() * Math.PI * 2, rad = top ? C.H * 0.08 : C.H * (0.05 + 0.2 * rnd()), lie = C.H * (top ? 0.11 : 0.02 + 0.06 * rnd());
             var px = C.gx + Math.cos(ang) * rad + C.fx * C.H * (top ? 0.12 : 0), pz = C.gz + Math.sin(ang) * rad + C.fz * C.H * (top ? 0.12 : 0), py = C.gy + lie;
             var h = Math.max(0, c.y - py), delay = top ? 0.25 : rnd() * 0.15, ww = Math.max(0, Math.min(1, (w - delay) / (1 - delay)));
@@ -25620,6 +25989,13 @@ const ThreeRenderer = (function () {
                     for (var k = 0; k < B.pieces.length; k++) { var i = B.pieces[k], top = bones[i].name === 'Head'; _bkPush(B, i, (rnd() - 0.5) * C.H * 0.03 * s, (top ? 0.07 : rnd() * 0.02) * C.H * s, (rnd() - 0.5) * C.H * 0.03 * s); }
                 } else if (_BK_ACTS[A.name]) _BK_ACTS[A.name].fn(B, C, el, u);
             }
+        }
+        entry._ew_bkHold = !!(B.R.parts && (B.act || dying));   // ⛪ her wings are panes in an act: THE LOOSE WINGS let go of them meanwhile
+        /* ⛪ the halo turns slowly over her head and breathes up and down (between acts, never in the pile) */
+        if (B.halo >= 0 && !dying && !B.on[B.halo]) {
+            var Ch = _bkCtx(entry, B, uid, null), ht = now / 1000;
+            _bkPush(B, B.halo, 0, Math.sin(ht * 1.7) * Ch.H * 0.012, 0);
+            _bkTurn(B, B.halo, 0, 1, 0, (ht * 0.7) % (Math.PI * 2));
         }
         /* the jaw: the clip never moves it, so it is set here every frame */
         if (B.jaw) {
@@ -25966,7 +26342,10 @@ const ThreeRenderer = (function () {
         /* 🦖🦣 HYPERBOLEA'S BEASTS (2026-11-30): skinned files that carry their OWN clips (bake-rider.py, bake-mammoth.py); the
            builder only names which clip plays in which slot (_hbFileClips) */
         riderMount: function (root, anims) { return _rdBuild(root, anims); },   // 🦖 THE RIDER'S ARMS: the library on the top half, the raptor's clips under it
-        mammothBody: function (root, anims) { return _hbFileClips(anims, HB_MAMMOTH_SLOTS); }
+        mammothBody: function (root, anims) { return _hbFileClips(anims, HB_MAMMOTH_SLOTS); },
+        /* 🌿 THE TOPIARY's animals (2026-12-03): the lion, the swan and the elephant carry their own clips (bake-topiary.py); a slot
+           a shape has no clip of its own for borrows its Walk (run) */
+        topiaryBody: function (root, anims) { var c = _hbFileClips(anims, TP_ANIMAL_SLOTS); if (c && !c.run && c.walk) c.run = c.walk; return c; }
     };
     _PROC_RIGS.seraphBody.deps = [SF_WING_URL, SF_TONGS_URL];
     _PROC_RIGS.interfaceBody.deps = [IF_CUBE_URL];
@@ -27797,6 +28176,11 @@ const ThreeRenderer = (function () {
             if (def.costumeFx && !(state && state.devAutoSim) && typeof window !== 'undefined' && window.ThreeVFXEffects && window.ThreeVFXEffects.acQuickChange) {
                 try { window.ThreeVFXEffects.acQuickChange(unit.x, unit.y); } catch (_qc) {}
             }
+            /* 🌿 THE TOPIARY'S CLIP (2026-12-03): every change of shape bursts in leaf clippings that hide the swap and rain on the square
+               (three-vfx-effects.js tpLeafBurst; local on both screens, off the synced look) */
+            if (def.clipFx && !(state && state.devAutoSim) && typeof window !== 'undefined' && window.ThreeVFXEffects && window.ThreeVFXEffects.tpLeafBurst) {
+                try { window.ThreeVFXEffects.tpLeafBurst(unit.x, unit.y, { owner: unit.player }); } catch (_lb) {}
+            }
             if (def.transformFx && !(state && state.devAutoSim)
                 && typeof window !== 'undefined' && window.ThreeVFXEffects
                 && window.ThreeVFXEffects.sigShockRing3D) {
@@ -27825,6 +28209,7 @@ const ThreeRenderer = (function () {
             entry.modelMats = _rig.modelMats;
             entry.modelSilMats = _rig.silMats;
             entry.modelOutlineMats = _rig.outlineMats || [];
+            entry.modelNeonMats = _rig.neonMats || null;   // 💗 THE NEON SIGN GIRL
             entry._ew_procEye = _rig.procEye || null;   // THE PROCEDURAL RIGS
             entry._ew_sway = _rig.sway || null;         // THE SWAY: the kept rig keeps its swinging cape
             entry._ew_carIdle = _rig.carIdle || null;   // THE SEDAN'S IDLES
@@ -27924,6 +28309,7 @@ const ThreeRenderer = (function () {
                 entry.modelMats.push(lm);
                 return lm;
             };
+            if (def.neon) _nsTag(m);   // 💗 THE NEON SIGN GIRL: which part is hidden body, which a tube (before the swap renames nothing)
             m.traverse(function (n) {
                 if (!n.isMesh || (n.userData && n.userData.ewKeepMat)) return;   // (a part that keeps its own look: the UFO form's disco ball)
                 if (n.isSkinnedMesh) hasSkin = true;
@@ -28019,13 +28405,14 @@ const ThreeRenderer = (function () {
                 entry.modelOutlineMats.push(olMat);
             });
 
+            entry.modelNeonMats = def.neon ? _nsWear(m, def, ts, _stRef) : null;   // 💗 THE NEON SIGN GIRL (after the twins: her rim widens)
             // Register the rig cache record now; mixer/actions attach below
             // (they stay null for unrigged static models).
             var _rigRec = {
                 url: def.model, ts: ts, bodyK: UNIT_SPRITE_SIZE_RATIO, inner: inner, mixer: null, actions: null,
                 appearanceKey: appearanceKey, appearanceRig: appearanceRig, sway: entry._ew_sway || null, hairSweep: appearanceRig ? _hairSweep : null,
                 modelMats: entry.modelMats, silMats: entry.modelSilMats,
-                outlineMats: entry.modelOutlineMats
+                outlineMats: entry.modelOutlineMats, neonMats: entry.modelNeonMats
             };
             if (def.foldFx && !def.foldBot) { try { entry._ew_carIdle = _rigRec.carIdle = _sbotIdleWireRoot(m); } catch (_ci) {} }   // THE SEDAN'S IDLES (the car form)
             _unitModelRigs.set(unit.id, _rigRec);
@@ -28674,6 +29061,8 @@ const ThreeRenderer = (function () {
         _modelClockPrev = now;
         if (_sbotFoldN > 0) { try { _sbotFoldTick(dt); } catch (_ft) {} }   // THE FOLD IN A FIGHT (only while a change runs)
         if (_tgCuts.size) _tgCutStep(dt);   // 🧩 SEVEN BOARDS OF SKILL (the Tangram's finisher: the victim in seven tans)
+        if (_nsActs.size) _nsActStep(dt);   // 💗 THE SIGN TUBE (the Neon Sign Girl's moves; only while one runs)
+        if (_nsFins.length) _nsFinStep(dt);   // 💗 SIGN OF THE TIMES (her finisher)
         if (_oriUN > 0) _oriFightTick(dt);   // 🕊 THE ORIGAMI IN A FIGHT (only while a unit is in a shape)
         var _fpHideUid = (typeof window !== 'undefined' && window._ewFpHideUid != null)
             ? window._ewFpHideUid : null;
@@ -28861,9 +29250,9 @@ const ThreeRenderer = (function () {
             var _hsR = _unitModelRigs.get(uid); if (_hsR && _hsR.hairSweep) _hsR.hairSweep();   // THE HAIR EVERYWHERE: the late hair
             if (entry._ew_sway && entry._ew_sway.userData.ewDemi) _demiSlot(entry);   // THE DEMIURGE: the cast's slot poses his parts
             if (entry._ew_sway && entry._ew_sway.userData.ewGn) _gnSlot(entry);   // THE GNOSTICS: the cast's slot poses their parts
-            if (entry._ew_sway && (entry._ew_sway.userData.ewWings || entry._ew_sway.userData.ewTail)) _wingSlot(entry);   // THE LOOSE WINGS EVERYWHERE: the wings answer the slot (🧜 and the mermaid's tail)
+            if (entry._ew_sway && !entry._ew_bkHold && (entry._ew_sway.userData.ewWings || entry._ew_sway.userData.ewTail)) _wingSlot(entry);   // THE LOOSE WINGS EVERYWHERE: the wings answer the slot (🧜 and the mermaid's tail)
             if (entry._ew_sway && entry.modelDef && entry.modelDef.sway && entry.modelDef.sway.hair) _hairSlot(entry);   // 🐙 THE LIVING HAIR: the hair answers the slot
-            if (entry._ew_sway) _swayTick(entry._ew_sway, dt, entry.modelDef && entry.modelDef.sway);   // THE SWAY: the cape swings after the clip
+            if (entry._ew_sway && !entry._ew_bkHold) _swayTick(entry._ew_sway, dt, entry.modelDef && entry.modelDef.sway);   // THE SWAY: the cape swings after the clip
             var act = (entry.actions && entry._ew_curAnim) ? entry.actions[entry._ew_curAnim] : null;
             if (act) _modelAnimState.set(uid, { name: entry._ew_curAnim, time: act.time });
         });
@@ -35940,7 +36329,11 @@ const ThreeRenderer = (function () {
                 o.visible = op >= 1;
                 return;
             }
-            if (o.isMesh && (o._ew_billboard || o._ew_modelSkin) && o.material) {
+            if (o.isMesh && o._ew_neonTwin && o.material && o.material.uniforms) {   // 💗 THE NEON SIGN GIRL: her glow dims with the cloak
+                o.material.uniforms.uOpacity.value = (o.material._ew_nsOp || 1) * (op < 1 ? op : 1);
+                return;
+            }
+            if (o.isMesh && (o._ew_billboard || o._ew_modelSkin || (o._ew_ns && NS_TUBES[o._ew_ns])) && o.material) {   // (💗 her tubes are off _ew_modelSkin)
                 if (o.material._ew_baseOpacity === undefined) {
                     o.material._ew_baseOpacity = (o.material.opacity !== undefined) ? o.material.opacity : 1;
                     o.material._ew_baseTransparent = !!o.material.transparent;
@@ -47179,6 +47572,10 @@ const ThreeRenderer = (function () {
         dog:       { file: 'dog.glb',       yaw: Math.PI,     clips: { idle: 'iddle', walk: 'walk', run: 'run', attack: 'jump', jump: 'jump', sniff: 'walksent' } },   // the bite = its pounce (attack1 rears up and rolls over)
         giraffe:   { file: 'girafe.glb',    yaw: Math.PI,     clips: { idle: 'iddle' } },
         ladybug:   { file: 'ladybug.glb',   yaw: 0, rx: Math.PI / 2, proc: 'crawl' },
+        /* 🎈 THE BALLOON DOG (2026-12-02, the Clown's Big Top summon): a Meshy balloon dog cut at its twist knots into seven solid pieces
+           (bd_body > bd_head, bd_tail, bd_leg_fl/fr/bl/br, each pivoting on its knot; cut by /mnt/project-files/clown-balloon-dog/cut.py).
+           No clips: proc 'balloon' (_bdTick) bounces, trots, nips and wobbles the pieces; the marker face is drawn on in code (_bdFace). */
+        balloondog: { file: 'balloon_dog.glb', yaw: 0, proc: 'balloon', procSlots: ['idle', 'walk', 'run', 'attack', 'hit'] },
         rabbit:    { file: 'crow_and_rabbit/rabbit.glb',    atlas: 'crow_and_rabbit/atlas.png', yaw: 0,           clips: { idle: 'idle', walk: 'walk', run: 'run', attack: 'attack', hit: 'hit', death: 'death' }, bare: 0xb9a68e },
         /* THE HORSES (2026-10-27, mondo: "Added some horses too, use them for some of the cowboy and knight spells and whatever else
            makes sense"): Assets/world/animals/horses/Horse_glb.glb — one rigged horse (saddle, bridle, mane) with Gallop / Trot / Idle /
@@ -47377,6 +47774,125 @@ const ThreeRenderer = (function () {
         ctl.play(o.clip || 'idle');
         return { group: group, ctl: ctl };
     }
+    /* 🎈 THE BALLOON DOG's pieces + face. The pieces are the file's own nodes (bd_*), each turned about its knot. The face: a black
+       marker scribble on each side of the snout, a 64 x 48 canvas per dog drawn only when the expression changes ('grin' standing and
+       running, 'toothy' as it nips, 'wince' as it is hit), on a thin curved sheet that hugs the snout (its own geometry: a decal, not a
+       model). Display only: both screens read the same summon from the board. */
+    var _BD_SNOUT = { cy: 0.017, cz: 0.205, r: 0.077, len: 0.17, arc: 1.6 };   // head-local, the file's own units (the snout's axis runs along +Z)
+    function _bdFaceDraw(F, ex) {
+        if (F.ex === ex) return;
+        F.ex = ex;
+        var g = F.g, W = 64, H = 48;
+        g.clearRect(0, 0, W, H);
+        g.strokeStyle = '#111'; g.fillStyle = '#111'; g.lineCap = 'round'; g.lineJoin = 'round'; g.lineWidth = 3.8;
+        var eye = function (x, y, shut) {
+            g.beginPath();
+            if (shut) { g.moveTo(x - 5, y - 3); g.lineTo(x + 5, y); g.lineTo(x - 5, y + 3); }
+            else { g.arc(x, y, 5, 0, Math.PI * 2); g.stroke(); g.beginPath(); g.arc(x + 1, y + 1, 2.4, 0, Math.PI * 2); g.fill(); return; }
+            g.stroke();
+        };
+        if (ex === 'wince') { eye(20, 13, true); g.save(); g.translate(44, 13); g.scale(-1, 1); eye(0, 0, true); g.restore(); }
+        else { eye(20, 13); eye(44, 13); }
+        g.beginPath(); g.arc(32, 23, 3, 0, Math.PI * 2); g.stroke();   // the scribbled nose
+        g.beginPath();
+        if (ex === 'wince') { g.moveTo(12, 37); g.lineTo(20, 33); g.lineTo(28, 38); g.lineTo(36, 33); g.lineTo(44, 38); g.lineTo(52, 34); g.stroke(); }
+        else {
+            var open = ex === 'toothy';
+            g.moveTo(7, 27); g.quadraticCurveTo(32, open ? 52 : 47, 57, 27); g.stroke();   // the long clown grin, corner to corner
+            g.beginPath(); g.moveTo(7, 27); g.lineTo(3, 23); g.moveTo(57, 27); g.lineTo(61, 23); g.stroke();   // the dimples
+            if (open) {   // teeth: the lip line and the gaps
+                g.beginPath(); g.moveTo(10, 30); g.quadraticCurveTo(32, 35, 54, 30); g.stroke();
+                g.lineWidth = 2.4;
+                for (var i = 0; i < 7; i++) { var tx = 15 + i * 5.7, ty = 33 + 7 * Math.sin((i + 0.5) / 7 * Math.PI); g.beginPath(); g.moveTo(tx, 32.5); g.lineTo(tx, ty); g.stroke(); }
+            }
+        }
+        F.tex.needsUpdate = true;
+    }
+    function _bdFace(head) {
+        if (typeof document === 'undefined') return null;
+        var cv = document.createElement('canvas'); cv.width = 64; cv.height = 48;
+        var tex = new THREE.CanvasTexture(cv); tex.magFilter = THREE.NearestFilter; tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false;
+        var F = { g: cv.getContext('2d'), tex: tex, ex: null };
+        var mat = new THREE.MeshLambertMaterial({ map: tex, transparent: true, alphaTest: 0.35, depthWrite: false,
+            polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+        var S = _BD_SNOUT, NU = 10, NV = 8;
+        [1, -1].forEach(function (side) {
+            var pos = [], uv = [], idx = [];
+            for (var j = 0; j <= NV; j++) for (var i = 0; i <= NU; i++) {
+                var a = (j / NV - 0.5) * S.arc, z = S.cz + (i / NU - 0.5) * S.len;
+                pos.push(side * S.r * Math.cos(a), S.cy + S.r * Math.sin(a), z);
+                uv.push(side > 0 ? 1 - i / NU : i / NU, j / NV);   // read the right way round from either side (the nose to the viewer's left on +X)
+            }
+            for (j = 0; j < NV; j++) for (i = 0; i < NU; i++) {
+                var q = j * (NU + 1) + i;
+                if (side < 0) idx.push(q, q + 1, q + NU + 1, q + 1, q + NU + 2, q + NU + 1); else idx.push(q, q + NU + 1, q + 1, q + 1, q + NU + 1, q + NU + 2);   // wound to face out of the snout
+            }
+            var geo = new THREE.BufferGeometry();
+            geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+            geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+            geo.setIndex(idx); geo.computeVertexNormals();
+            var m = new THREE.Mesh(geo, mat); m.name = 'bdFace'; m.renderOrder = 2; m.frustumCulled = false; m._ew_pixelate = true;
+            head.add(m);
+        });
+        _bdFaceDraw(F, 'grin');
+        return F;
+    }
+    function _bdSetup(ctl, rig) {
+        var P = {};
+        rig.traverse(function (n) { if (/^bd_/.test(n.name || '') && !n.isMesh) P[n.name] = n; else if (/^bd_/.test(n.name || '') && n.isMesh && !P[n.name]) P[n.name] = n; });
+        var R = {};
+        Object.keys(P).forEach(function (k) { var n = P[k]; R[k] = { n: n, p: n.position.clone(), r: n.rotation.clone() }; });
+        ctl.bd = { R: R, face: R.bd_head ? _bdFace(R.bd_head.n) : null };
+        ctl.slotT = 0;
+    }
+    function _bdTick(ctl, dt) {
+        var B = ctl.bd;
+        if (!B) return;
+        ctl.slotT = (ctl.slotT || 0) + dt;
+        var R = B.R, t = ctl.t, st = ctl.slotT, slot = ctl.slot || 'idle';
+        var set = function (k, rx, ry, rz, py) {
+            var e = R[k]; if (!e) return;
+            e.n.rotation.set(e.r.x + (rx || 0), e.r.y + (ry || 0), e.r.z + (rz || 0));
+            if (py != null) e.n.position.y = e.p.y + py;
+        };
+        var body = ctl.body, h = ctl.size ? ctl.size.h : 1, ex = 'grin';
+        var sq = 1, lift = 0, legA = 0, head = [0, 0, 0], tail = [0, 0, 0];
+        if (slot === 'walk' || slot === 'run') {   // the trot: diagonal pairs swing, every step a little bounce and a squeak of the body
+            var f = slot === 'run' ? 11 : 7, ph = t * f;
+            legA = (slot === 'run' ? 0.55 : 0.38) * Math.sin(ph);
+            lift = Math.abs(Math.sin(ph)) * h * (slot === 'run' ? 0.12 : 0.06);
+            sq = 1 + 0.05 * Math.cos(ph * 2);
+            head = [0.12 * Math.sin(ph * 2), 0.1 * Math.sin(ph * 0.5), 0];
+            tail = [0, 0.5 * Math.sin(ph * 2), 0];
+        } else if (slot === 'attack') {   // the nip: back on the hind legs, then the head snaps forward and down
+            var k = Math.min(1, st / 0.55);
+            var up = k < 0.4 ? Math.sin(k / 0.4 * Math.PI / 2) : Math.cos((k - 0.4) / 0.6 * Math.PI / 2);
+            body.rotation.x = -0.35 * up;
+            head = [k > 0.35 && k < 0.75 ? 0.7 * Math.sin((k - 0.35) / 0.4 * Math.PI) : 0, 0, 0];
+            tail = [0, 0.9 * Math.sin(t * 24), 0];
+            ex = 'toothy';
+            if (k >= 1 && ctl.once) { ctl.once = false; body.rotation.x = 0; ctl.play(ctl.then || 'idle'); ctl.then = null; }
+        } else if (slot === 'hit') {   // the flinch: a squeaky wobble, squashed and stretched back and forth
+            var kh = Math.min(1, st / 0.6), w = Math.sin(kh * Math.PI * 5) * (1 - kh);
+            sq = 1 + 0.25 * w; head = [0, 0, 0.25 * w]; ex = 'wince';
+            if (kh >= 1 && ctl.once) { ctl.once = false; ctl.play(ctl.then || 'idle'); ctl.then = null; }
+        } else {   // standing: a slow float like a held balloon, the head tilting, the tail ticking now and then
+            lift = (0.5 + 0.5 * Math.sin(t * 1.6)) * h * 0.025;
+            sq = 1 + 0.015 * Math.sin(t * 1.6);
+            head = [0.06 * Math.sin(t * 0.7), 0.18 * Math.sin(t * 0.37), 0.22 * Math.sin(t * 0.53) * Math.max(0, Math.sin(t * 0.21))];
+            var wag = (t % 4) < 0.8 ? Math.sin(t * 22) * 0.45 : 0;
+            tail = [0, wag, 0];
+            body.rotation.x = 0;
+        }
+        if (slot !== 'attack') body.rotation.x = 0;
+        body.position.y = lift;
+        body.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
+        set('bd_leg_fl', legA, 0, 0); set('bd_leg_br', legA, 0, 0);
+        set('bd_leg_fr', -legA, 0, 0); set('bd_leg_bl', -legA, 0, 0);
+        set('bd_head', head[0], head[1], head[2]);
+        set('bd_tail', tail[0], tail[1], tail[2]);
+        if (B.face) _bdFaceDraw(B.face, ex);
+    }
     function _animalCtl(key, rig, body, e, seed) {
         var A = _ANIMALS[key], clips = e.clips || [], bones = {};
         rig.traverse(function (n) { if (n.isBone) bones[n.name.replace(/[.\s]/g, '')] = n; });
@@ -47397,6 +47913,12 @@ const ThreeRenderer = (function () {
         ctl.play = function (slot, o) {
             o = o || {};
             if (slot === 'attack' && A.rear && !clipFor('attack')) { ctl.rearT = 0; return true; }   // the elephant: the rear (ctl.tick), over whatever it plays
+            if (A.procSlots) {   // 🎈 a clipless body moved by its proc: the slot is all the tick needs
+                if (A.procSlots.indexOf(slot) < 0) return false;
+                if (ctl.slot === slot && !o.once) return true;
+                ctl.slot = slot; ctl.slotT = 0; ctl.then = o.once ? (o.then || 'idle') : null; ctl.once = !!o.once;
+                return true;
+            }
             var clip = ctl.mixer ? clipFor(slot) : null;
             if (!clip) return false;
             if (ctl.slot === slot && ctl.act && !o.once) { if (o.speed) ctl.act.timeScale = o.speed; return true; }
@@ -47411,7 +47933,8 @@ const ThreeRenderer = (function () {
             ctl.act = a; ctl.slot = slot; ctl.then = o.then || null;
             return true;
         };
-        ctl.has = function (slot) { return !!clipFor(slot) || (slot === 'attack' && !!A.rear); };
+        ctl.has = function (slot) { return !!clipFor(slot) || (slot === 'attack' && !!A.rear) || !!(A.procSlots && A.procSlots.indexOf(slot) >= 0); };
+        if (A.proc === 'balloon') _bdSetup(ctl, rig);
         /* the crow's wings (its file has no flight clip): spread and beat while on — a file with its own flight clip (THE EAGLE: 'fly')
            plays it instead, and its idle (the glide) when off */
         ctl.flap = function (on) {
@@ -47463,6 +47986,8 @@ const ThreeRenderer = (function () {
                 var lk = (t * 0.6) % 1;
                 body.position.set(0, ctl.size.l * (0.4 + 0.6 * Math.sin(lk * Math.PI)), (lk - 0.5) * ctl.size.l * 2);
                 body.rotation.x = (lk - 0.5) * 0.5;
+            } else if (A.proc === 'balloon') {
+                _bdTick(ctl, dt);
             } else if (A.proc === 'flutter' && !ctl.still) {   // the butterfly: loops about its own spot, rising and dipping (a spell sets ctl.still)
                 var R = Math.max(ctl.size.w, ctl.size.l) * 1.6, a = t * 0.9;
                 body.position.set(Math.cos(a) * R, ctl.size.w * (0.6 + 0.5 * Math.sin(t * 2.3)), Math.sin(a * 1.3) * R * 0.7);
@@ -78866,7 +79391,7 @@ const ThreeRenderer = (function () {
         e.group.traverse(function (o) {
             /* THE REAL BODIES (2026-10-28): the x-ray twin goes with the body — its ghost shader ignores opacity, so a unit
                faded out (a finisher's double standing in for it) still drew its red/blue outline through every prop */
-            if (o._ew_silhouette) {
+            if (o._ew_silhouette || o._ew_neonTwin) {   // (💗 THE NEON SIGN GIRL's glow layers go with her body: their shader ignores opacity)
                 if (a < 1) { if (o.visible) { o.visible = false; o._ew_fadeHidSil = true; } }
                 else if (o._ew_fadeHidSil) { o._ew_fadeHidSil = false; o.visible = true; }
                 return;
@@ -121868,6 +122393,7 @@ const ThreeRenderer = (function () {
         /* 🕊 THE ORIGAMI IN A FIGHT: fold unit uid into a shape, its blow, the fortune's flap, Seven Folds on a victim (see the block) */
         /* 🧩 THE TANGRAM: 'sevenboards' = his finisher on the VICTIM uid (_tgSevenBoards); tgPose(slot, dur, pose) adds a clip */
         tgAct: function (uid, what, o) { try { return _tgAct(uid, what, o); } catch (e) { console.warn('[tangram] act failed', e); return false; } },
+        nsAct: function (uid, what, o) { try { return _nsAct(uid, what, o); } catch (e) { console.warn('[neon] act failed', e); return false; } },   // 💗 THE NEON SIGN GIRL
         tgPose: function (slot, dur, pose) { if (slot && typeof pose === 'function') _TG_POSES[slot] = [+dur || 1, pose]; return true; },
         oriAct: function (uid, what, o) { try { return _oriAct(uid, what, o); } catch (e) { console.warn('[origami] act failed', e); return false; } },
         shapeAct: function (uid, steps, o) { try { return _shAct(uid, steps, o); } catch (e) { console.warn('[shape keys] act failed', e); return false; } },   // 🫧 THE SHAPE KEYS

@@ -1311,3 +1311,9 @@ questRecord), one-for-one with the model:
 - **Waits on mondo (the quest log is a design change)**: the journal still shows ACTIVE + COMPLETE only, and a mentioned / botched /
   unbotched change shows no toast (map.js `_questShow` filters them). The mock-up of the HEARD OF + BOTCHED sections, optional and
   turn-in marks and the two toasts: /mnt/project-files/quest-states-20261202/quest_log_mockup.png.
+- **THE QUEST LOG, BUILT (12-03, mondo on mock-up v2: "yes looks good"; v1 was "super wordy like ai slop")**: map.js
+  `_hqPauseQuestsHtml` = sections ACTIVE / HEARD OF / BOTCHED / COMPLETE, no sub lines; a card = title + one tag (ACTIVE, TURN IN when
+  achieved, HEARD OF, BOTCHED, COMPLETE) + its steps (none for heard-of / botched; an optional step blue ◇ "(optional)"); no summary,
+  no reward line. The REPLAY / EDIT buttons stay. Toasts: NEW LEAD · <title> (mentioned), BOTCHED · <title> (botched, only if the player
+  knew it). CSS styles-base.css "THE QUEST LOG". ORIENTATION's step names shortened ("Finish Tape 1."). Proof built_quest_log.png.
+
