@@ -82561,6 +82561,950 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         SPELL_MAP[id] = q;
     });
     /* ════ end of THE HUMANS, GUNS AND TECH POLISH ════ */
+    /* ════ 🛸𓂀🤿🕷♟🚗🚪 THE ODD BODIES' SPELL POLISH (2026-12-03, spell polish thread 4; mondo: "bring them up to par with the rest of the
+       spells with unique animations and fleshed out vfx ... dont make any code generated sounds"). The weak spells of the Jellyfish
+       UFO, the Pharaoh, the Deep Sea Diver, the Chess Piece and the Honda Civic (21; the capture sheet showed the Voidweaver's three
+       and the Door Agent's four already have their own models and moves): one look a spell, built from MODELS (the cobra, the
+       canopic jars, the harpoon gun, the syringe, traffic cones and barrels, and the two new Meshy props: the gold ankh and the
+       depth charge) and DRAWN sheets (the Eye of Ra, the glyph ring, the harpoon and its cable, the pincer, the chessboard squares
+       and the pieces' marks, soot, the pipe flame, the chalk outline). No bare code shapes, no
+       words on cards, NO SOUND CUES. The travels ride fire()'s windup beat (its holdMs) through _BUG_ON_WINDUP, the hits ride its
+       burst through _CHPG_ON_BURST: online.js relays both, so the guest sees the same (RULE #2). Nothing is drawn on a tile the
+       viewer cannot see (_pzSeen); a prop whose file still streams draws nothing (NO STAND-INS); a race on the board streams its
+       props first. Kill switch window.EW_NO_OB_VFX. Notes: docs/notes/spells-vfx.md "THE ODD BODIES' SPELL POLISH". ════ */
+    var _OB = { gold: 0xffd66a, sand: 0xd9c08a, lapis: 0x2a4fd0, venom: 0x8fe04a, sun: 0xffe9a8, ember: 0xff7a2a, char: 0x1c1410, steel: 0xcfd6de, brass: 0xc8a04a,
+        sea: 0x3c9ce6, foam: 0xf2fbff, volt: 0x7fe9ff, deep: 0x2a5cff, ivory: 0xf1e9d2, ebony: 0x2a2630, tar: 0x161618, nitro: 0x4fb0ff, void: 0x7a4cff, star: 0xd8ccff,
+        blood: 0xa81020, toxin: 0xb46cff, smoke: 0x3a3a3e, door: 0xe8c07a };
+    (function () {
+        var A = 'https://cdn.entropywars.net/Assets/';
+        var _OB_FILES = { obCobra: 'world/props/meshy/wishlist/cobra.glb', obJars: 'world/props/meshy/wishlist/canopic_jars.glb',
+            obAnkh: 'world/props/meshy/spells/ew_sp_ankh.glb', obCharge: 'world/props/meshy/spells/ew_sp_depth_charge.glb',
+            obHarpoon: 'world/props/meshy/weapons/harpoon_gun.glb', obSyringe: 'world/props/meshy/Meshy_AI_syringe_1027232304_texture.glb',
+            obCone: 'world/props/meshy/Meshy_AI_traffic_cone_0917064925_texture.glb', obBarrel: 'world/props/meshy/Meshy_AI_traffic_barrel_0917064936_texture.glb' };
+        Object.keys(_OB_FILES).forEach(function (k) { if (!_WPN_MODELS[k]) _WPN_MODELS[k] = { url: A + _OB_FILES[k], axis: 'y', matte: true }; });
+    })();
+    /* a race on the board streams its spell props first (the fighters' board warm reads this table) */
+    Object.assign(_FT_RACE_PROPS, { pharaoh: ['obCobra', 'obJars', 'obAnkh'], 'deep sea diver': ['obHarpoon', 'obCharge'], 'jellyfish ufo': ['obSyringe'],
+        'honda civic': ['obCone', 'obBarrel'] });
+    function _obOff() { return _catOff('spells') || (typeof window !== 'undefined' && !!window.EW_NO_OB_VFX); }
+    /* an unlit copy of a prop in its own bake (a lit Meshy bake reads near black on the stage), hidden until faded in */
+    function _obP(key, size, parent, o) { var B = _svProp(key, size, o); if (B && parent) parent.add(B.g); return B; }
+    function _obVis(B, f) { if (!B) return; B.g.visible = f > 0.02; if (B.g.visible) B.fade(Math.min(1, f)); }
+    function _obSpell(id) { try { return (typeof SPELL_BY_ID !== 'undefined' && SPELL_BY_ID[id]) || {}; } catch (e) { return {}; } }
+    /* the lane from a to b snapped to the board's eight ways, and the squares of it the viewer can see (n of them at most) */
+    function _obLane(ax, ay, bx, by, n) {
+        var dx = Math.sign(bx - ax), dy = Math.sign(by - ay), out = [];
+        if (Math.abs(bx - ax) > 2 * Math.abs(by - ay)) dy = 0; else if (Math.abs(by - ay) > 2 * Math.abs(bx - ax)) dx = 0;
+        var bw = (typeof CONFIG !== 'undefined' && CONFIG.boardWidth) || 99, bh = (typeof CONFIG !== 'undefined' && CONFIG.boardHeight) || bw;
+        for (var i = 1; i <= n; i++) { var x = ax + dx * i, y = ay + dy * i; if (x < 0 || y < 0 || x >= bw || y >= bh) break; out.push({ x: x, y: y, seen: _pzSeen(x, y) }); }
+        return { dx: dx, dy: dy, tiles: out };
+    }
+    /* a standing sheet (two faces) in a frame */
+    function _obCard(parent, tex, w, h, color, add) {
+        var m = _pzMesh(new THREE.PlaneGeometry(w, h), add ? _pzGlow(color, tex) : _pzSolid(color, tex, { side: THREE.DoubleSide, depthWrite: false }), parent, 0, 0, 0);
+        return m;
+    }
+    /* a sheet stretched between two points of a frame, its width facing up (a cable, a jet, a beam on the floor) */
+    function _obSpan(m, ax, ay, az, bx, by, bz) {
+        var dx = bx - ax, dy = by - ay, dz = bz - az, L = Math.hypot(dx, dy, dz) || 1;
+        m.position.set((ax + bx) / 2, (ay + by) / 2, (az + bz) / 2); m.scale.y = L;
+        m.rotation.set(0, 0, 0); m.rotation.order = 'YXZ'; m.rotation.y = Math.atan2(dx, dz); m.rotation.x = Math.PI / 2 - Math.asin(Math.max(-1, Math.min(1, dy / L)));
+        return L;
+    }
+
+    /* ── the drawn sheets ── */
+    /* the Eye of Ra: the wedjat in lapis and white on its own clear ground */
+    function _obWedjatTex() {
+        return _pzTex('ob-wedjat', 512, 384, function (g, w, h) {
+            g.lineCap = 'round'; g.lineJoin = 'round';
+            g.fillStyle = '#fdf8ea'; g.beginPath(); g.moveTo(84, 186); g.quadraticCurveTo(250, 86, 436, 186); g.quadraticCurveTo(250, 262, 84, 186); g.fill();
+            g.fillStyle = '#c8501c'; g.beginPath(); g.arc(256, 180, 54, 0, 6.29); g.fill();
+            g.fillStyle = '#16120e'; g.beginPath(); g.arc(256, 180, 26, 0, 6.29); g.fill();
+            g.fillStyle = '#ffffff'; g.beginPath(); g.arc(242, 166, 8, 0, 6.29); g.fill();
+            g.strokeStyle = '#1b2f8a'; g.lineWidth = 20;
+            g.beginPath(); g.moveTo(84, 186); g.quadraticCurveTo(250, 86, 436, 186); g.lineTo(486, 176); g.stroke();
+            g.lineWidth = 12; g.beginPath(); g.moveTo(84, 186); g.quadraticCurveTo(250, 262, 436, 186); g.stroke();
+            g.lineWidth = 24; g.beginPath(); g.moveTo(56, 118); g.quadraticCurveTo(250, 6, 470, 108); g.stroke();
+            g.lineWidth = 18; g.beginPath(); g.moveTo(232, 244); g.lineTo(214, 344); g.stroke();
+            g.lineWidth = 16; g.beginPath(); g.moveTo(286, 240); g.quadraticCurveTo(330, 330, 410, 318); g.quadraticCurveTo(446, 300, 420, 276); g.quadraticCurveTo(398, 268, 396, 290); g.stroke();
+        });
+    }
+    /* the sun's disc: a hot gold face, a darker rim */
+    function _obSunTex() {
+        return _pzTex('ob-sun', 256, 256, function (g, w, h) {
+            var gr = g.createRadialGradient(w / 2, h / 2, 6, w / 2, h / 2, 122); gr.addColorStop(0, '#fffbe0'); gr.addColorStop(0.55, '#ffd35a'); gr.addColorStop(0.9, '#e88a1a'); gr.addColorStop(0.97, '#8a3c08'); gr.addColorStop(1, 'rgba(138,60,8,0)');
+            g.fillStyle = gr; g.fillRect(0, 0, w, h);
+        });
+    }
+    /* long and short rays round a hub (white: the material colours them) */
+    function _obRaysTex() {
+        return _pzTex('ob-rays', 512, 512, function (g, w, h) {
+            g.translate(w / 2, h / 2);
+            for (var i = 0; i < 24; i++) {
+                var L = i % 2 ? 170 : 250, gr = g.createLinearGradient(0, 0, 0, -L); gr.addColorStop(0.2, 'rgba(255,255,255,0.95)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+                g.fillStyle = gr; g.beginPath(); g.moveTo(-13, -60); g.lineTo(0, -L); g.lineTo(13, -60); g.closePath(); g.fill(); g.rotate(6.2832 / 24);
+            }
+        });
+    }
+    /* a beam: a white-hot spine, soft edges, the head (the top) rounded */
+    function _obBeamTex() {
+        return _pzTex('ob-beam', 64, 256, function (g, w, h) {
+            var gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.3, 'rgba(255,255,255,0.45)'); gr.addColorStop(0.5, 'rgba(255,255,255,1)'); gr.addColorStop(0.7, 'rgba(255,255,255,0.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+            g.fillStyle = gr; g.fillRect(0, 0, w, h);
+            g.globalCompositeOperation = 'destination-in';
+            var gy = g.createLinearGradient(0, 0, 0, h); gy.addColorStop(0, 'rgba(0,0,0,0)'); gy.addColorStop(0.06, 'rgba(0,0,0,1)'); gy.addColorStop(0.9, 'rgba(0,0,0,1)'); gy.addColorStop(1, 'rgba(0,0,0,0)');
+            g.fillStyle = gy; g.fillRect(0, 0, w, h);
+        });
+    }
+    /* a burnt lane: char in the middle, a ragged glowing edge left to the embers */
+    function _obScorchTex() {
+        return _pzTex('ob-scorch', 128, 256, function (g, w, h) {
+            var R = _sigRand(0x5c0c);
+            for (var i = 0; i < 90; i++) { var x = w / 2 + (R() - 0.5) * w * 0.62, y = R() * h, r = 8 + R() * 20; var gr = g.createRadialGradient(x, y, 1, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,0.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); }
+        });
+    }
+    /* a ring of temple writing: small signs round a band (white) */
+    function _obGlyphTex() {
+        return _pzTex('ob-glyphs', 512, 512, function (g, w, h) {
+            g.strokeStyle = '#ffffff'; g.fillStyle = '#ffffff'; g.lineCap = 'round'; g.lineJoin = 'round';
+            g.lineWidth = 6; g.beginPath(); g.arc(w / 2, h / 2, 246, 0, 6.29); g.stroke(); g.beginPath(); g.arc(w / 2, h / 2, 182, 0, 6.29); g.stroke();
+            var signs = [
+                function () { g.beginPath(); g.ellipse(0, -9, 7, 10, 0, 0, 6.29); g.stroke(); g.beginPath(); g.moveTo(0, 1); g.lineTo(0, 22); g.moveTo(-11, 7); g.lineTo(11, 7); g.stroke(); },   /* the ankh */
+                function () { g.beginPath(); g.moveTo(-16, 0); g.quadraticCurveTo(0, -14, 16, 0); g.quadraticCurveTo(0, 11, -16, 0); g.stroke(); g.beginPath(); g.arc(0, -1, 4.5, 0, 6.29); g.fill(); },   /* the eye */
+                function () { g.beginPath(); g.moveTo(-16, -6); g.lineTo(-8, 4); g.lineTo(0, -6); g.lineTo(8, 4); g.lineTo(16, -6); g.stroke(); g.beginPath(); g.moveTo(-16, 8); g.lineTo(-8, 18); g.lineTo(0, 8); g.lineTo(8, 18); g.lineTo(16, 8); g.stroke(); },   /* water */
+                function () { g.beginPath(); g.moveTo(-4, 20); g.quadraticCurveTo(-14, -6, 2, -20); g.quadraticCurveTo(12, -2, -4, 20); g.fill(); },   /* the feather */
+                function () { g.beginPath(); g.arc(0, -8, 9, 0, 6.29); g.stroke(); g.beginPath(); g.moveTo(-14, 16); g.lineTo(14, 16); g.moveTo(-9, 16); g.lineTo(-9, 4); g.moveTo(9, 16); g.lineTo(9, 4); g.stroke(); },   /* the sun on its stand */
+                function () { g.beginPath(); g.moveTo(-14, 10); g.quadraticCurveTo(-6, -16, 6, -6); g.lineTo(15, -10); g.lineTo(8, 0); g.quadraticCurveTo(10, 14, -2, 14); g.closePath(); g.fill(); g.beginPath(); g.moveTo(-2, 14); g.lineTo(-2, 22); g.moveTo(4, 14); g.lineTo(4, 22); g.stroke(); }   /* the bird */
+            ];
+            g.lineWidth = 4;
+            for (var i = 0; i < 22; i++) { g.save(); g.translate(w / 2, h / 2); g.rotate(i / 22 * 6.2832); g.translate(0, -214); signs[i % signs.length](); g.restore(); }
+        });
+    }
+    /* two fang holes, a bead of venom under each */
+    function _obFangTex() {
+        return _pzTex('ob-fang', 128, 128, function (g, w, h) {
+            for (var i = 0; i < 2; i++) {
+                var x = w * (i ? 0.68 : 0.32);
+                var gr = g.createRadialGradient(x, 44, 1, x, 44, 20); gr.addColorStop(0, 'rgba(60,0,0,1)'); gr.addColorStop(0.45, 'rgba(170,16,32,0.95)'); gr.addColorStop(1, 'rgba(170,16,32,0)');
+                g.fillStyle = gr; g.fillRect(x - 22, 22, 44, 44);
+                g.fillStyle = '#9be04a'; g.beginPath(); g.moveTo(x, 54); g.quadraticCurveTo(x + 9, 86, x, 96); g.quadraticCurveTo(x - 9, 86, x, 54); g.fill();
+                g.fillStyle = 'rgba(255,255,255,0.8)'; g.beginPath(); g.arc(x - 2, 84, 2.4, 0, 6.29); g.fill();
+            }
+        });
+    }
+    /* the harpoon: a steel shaft, a barbed head at the top */
+    function _obHarpoonTex() {
+        return _pzTex('ob-harpoon', 64, 256, function (g, w, h) {
+            var gr = g.createLinearGradient(w / 2 - 5, 0, w / 2 + 5, 0); gr.addColorStop(0, '#6a727c'); gr.addColorStop(0.5, '#f1f5f8'); gr.addColorStop(1, '#565e68');
+            g.fillStyle = gr; g.fillRect(w / 2 - 4, 46, 8, h - 50);
+            g.fillStyle = '#e9eef2'; g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2 + 16, 54); g.lineTo(w / 2 + 6, 44); g.lineTo(w / 2 + 6, 70); g.lineTo(w / 2 + 22, 96); g.lineTo(w / 2 + 4, 84); g.lineTo(w / 2 - 4, 84); g.lineTo(w / 2 - 22, 96); g.lineTo(w / 2 - 6, 70); g.lineTo(w / 2 - 6, 44); g.lineTo(w / 2 - 16, 54); g.closePath(); g.fill();
+            g.fillStyle = '#8b939c'; g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2 + 16, 54); g.lineTo(w / 2 + 6, 44); g.lineTo(w / 2, 40); g.closePath(); g.fill();
+            g.fillStyle = '#c8a04a'; g.fillRect(w / 2 - 6, h - 26, 12, 22);
+        });
+    }
+    /* a twisted steel cable (tiles along its length) */
+    function _obCableTex() {
+        var t = _pzTex('ob-cable', 16, 32, function (g, w, h) {
+            g.fillStyle = '#7b848e'; g.fillRect(3, 0, 10, h);
+            g.strokeStyle = '#dfe6ee'; g.lineWidth = 3; for (var y = -16; y < h + 16; y += 8) { g.beginPath(); g.moveTo(3, y + 8); g.lineTo(13, y); g.stroke(); }
+            g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(3, 0, 2, h); g.fillRect(11, 0, 2, h);
+        });
+        t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+    }
+
+    /* ═══ 𓂀 THE PHARAOH ═══ */
+    /* ASP'S KISS, the asp (windup): the cobra comes up out of the sand beside the victim, hood open, sways, and strikes on the hit */
+    function _obAspRise(sx, sy, p) {
+        if (_obOff() || p.tx == null || _ftGone(p.tx, p.ty)) return;
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts, d = _ftDir(p.tx, p.ty, sx, sy, F), H0 = Math.max(320, p.holdMs || 700), bt = _ftBeat(sx, sy, H0);
+        var hold = new THREE.Group(); F.g.add(hold);
+        var px = d.x * ts * 0.6, pz = d.z * ts * 0.6; hold.position.set(px, 0, pz); hold.rotation.y = Math.atan2(-d.x, -d.z);   /* its hood to the victim */
+        var asp = _obP('obCobra', ts * 0.72, hold, { fit: 'h', foot: true, lift: 2.4 }); if (!asp) { _sigDisposeGroup(F.g); return; }
+        var ring = _ftFlat(F, _sigRingTex(), _OB.sand, ts * 0.03, false); ring.position.set(px, ts * 0.03, pz);
+        _ftDust(F, 8, ts * 0.16, _OB.sand, { x: px, z: pz, v: 0.45, size: 0.8 });
+        var sand = _ftBits(F, 10, _ftDotTex(), [_OB.sand, 0xb89c66], { x: px, z: pz, y: ts * 0.05, speed: 0.5, up: 0.9, size: 0.035, ms: 620, spread: 260 });
+        var struck = false;
+        return _sigRunOwned(F.g, H0 + 620, function (el) {
+            var H = bt.H(), up = _sigEaseOutBack(_sigClamp01(el / 420)), k = _sigClamp01((el - H + 90) / 90), back = _sigClamp01((el - H - 60) / 200), go = k * (1 - back);
+            asp.g.scale.set(0.75 + 0.25 * up, Math.max(0.02, up), 0.75 + 0.25 * up);
+            asp.g.rotation.z = Math.sin(el * 0.0075) * 0.15 * (1 - go); asp.g.rotation.x = go * 0.85;
+            asp.g.position.z = go * ts * 0.34; asp.g.position.y = -ts * 0.6 * _sigClamp01((el - H - 330) / 260);
+            _obVis(asp, _pzEnv(el, 0, 90, H + 480, H + 620));
+            var rs = ts * (0.3 + 0.5 * _sigClamp01(el / 400)); ring.scale.set(rs, rs, 1); ring.material.opacity = 0.55 * _pzEnv(el, 0, 80, H + 300, H + 600);
+            sand(el);
+            if (!struck && el >= H - 40) { struck = true; _ftSparks(F, d.x * ts * 0.18, ts * 0.42, d.z * ts * 0.18, 5, _OB.venom, ts * 0.9); }
+        });
+    }
+    /* ASP'S KISS, the bite (burst): two fang holes on the body, venom running, a sick green ring under the feet */
+    _PZ_SIGS.obAsp = function (p) {
+        if (_ftGone(p.tx, p.ty)) return;
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts;
+        var mark = _pzSprN(0xffffff, ts * 0.3, _obFangTex(), F.g); mark.position.set(0, ts * 0.46, 0); mark.renderOrder = 166;
+        var ring = _ftFlat(F, _sigRingTex(), _OB.venom, ts * 0.03, true), side = _ftFlat(F, _sigRingTex(), C[0], ts * 0.028, true);
+        var drip = _ftBits(F, 12, _ftDotTex(), [_OB.venom, 0x5cae22, 0xd6ff9a], { y: ts * 0.44, speed: 0.3, up: 0.25, size: 0.04, ms: 900, spread: 420, grav: 1.2 });
+        for (var i = 0; i < 5; i++) _pzP(F, rn(-0.15, 0.15) * ts, ts * rn(0.1, 0.4), rn(-0.15, 0.15) * ts, { sprite: 'poison-bubble', ml: rn(600, 1000), size0: ts * 0.05, size1: ts * 0.09, vz: ts * 0.35, drag: 0.6, opacity0: 0.85 });
+        return _sigRunOwned(F.g, 1300, function (el) {
+            var s = ts * (0.22 + 0.1 * _sigEaseOutBack(_sigClamp01(el / 160))); mark.scale.set(s, s, 1); mark.material.opacity = _pzEnv(el, 0, 50, 800, 1250);
+            var rs = ts * (0.5 + 0.55 * _sigEaseOutCubic(_sigClamp01(el / 420))); ring.scale.set(rs, rs, 1); ring.material.opacity = 0.7 * _pzEnv(el, 0, 60, 380, 900);
+            side.scale.set(rs * 1.18, rs * 1.18, 1); side.material.opacity = 0.5 * _pzEnv(el, 60, 140, 380, 800);
+            drip(el);
+        });
+    };
+    /* PREPARE THE TOMB, the rite (windup): the writing turns on the floor where the tomb will stand, sand runs to it */
+    function _obTombRite(sx, sy, p) {
+        if (_obOff() || p.tx == null || _ftGone(p.tx, p.ty)) return;
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts, H = Math.max(320, p.holdMs || 700);
+        var band = _ftFlat(F, _obGlyphTex(), _OB.gold, ts * 0.035, true);
+        var last = 0;
+        return _sigRunOwned(F.g, H + 200, function (el) {
+            var s = ts * (0.5 + 0.75 * _sigEaseOutCubic(_sigClamp01(el / H))); band.scale.set(s, s, 1); band.rotation.z = el * 0.0016; band.material.opacity = 0.75 * _pzEnv(el, 0, 160, H, H + 200);
+            if (el - last > 70 && el < H) { last = el; var a = rn(0, 6.283); _pzP(F, Math.cos(a) * ts * 0.7, ts * 0.05, Math.sin(a) * ts * 0.7, { sprite: 'sand-particle', tint: _OB.sand, ml: 420, size0: ts * 0.05, size1: ts * 0.02, vx: -Math.cos(a) * ts * 1.4, vy: -Math.sin(a) * ts * 1.4, vz: ts * 0.3, drag: 1.2, opacity0: 0.9 }); }
+        });
+    }
+    /* PREPARE THE TOMB, the sealing (burst): the tomb stands; the gold ankh comes down over it in a shaft of light and sinks into
+       the lid, the four jars are set at its foot, the writing burns gold once and stays a while */
+    _PZ_SIGS.obTomb = function (p) {
+        if (_ftGone(p.tx, p.ty)) return;
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, yaw = _svYaw(F);
+        var ankh = _obP('obAnkh', ts * 0.5, F.g, { fit: 'h', lift: 1.25 }); if (ankh) ankh.g.rotation.y = yaw;
+        var cd = _nbCamDir(F), jars = _obP('obJars', ts * 0.3, F.g, { fit: 'h', foot: true, lift: 1.4 });
+        if (jars) { jars.g.position.set(cd.x * ts * 0.42, 0, cd.z * ts * 0.42); jars.g.rotation.y = yaw; }
+        var band = _ftFlat(F, _obGlyphTex(), _OB.gold, ts * 0.035, true), side = _ftFlat(F, _sigRingTex(), C[0], ts * 0.03, true);
+        var shaft = _obCard(F.g, _obBeamTex(), ts * 0.5, ts * 2.2, _OB.sun, true); shaft.position.y = ts * 1.1; shaft.rotation.y = yaw;
+        var rays = _pzSprN(_OB.gold, ts, _obRaysTex(), F.g); rays.material.blending = THREE.AdditiveBlending;
+        _ftDust(F, 12, ts * 0.32, _OB.sand, { v: 0.9 });
+        var grit = _ftBits(F, 14, _ftDotTex(), [_OB.sand, 0xb89c66], { y: ts * 0.05, speed: 0.9, up: 1.1, size: 0.035, ms: 700 });
+        try { _sigShake('light'); } catch (e) {}
+        return _sigRunOwned(F.g, 2100, function (el) {
+            var dn = _sigEaseOutCubic(_sigClamp01(el / 700)), sink = _sigClamp01((el - 1250) / 500), ay = ts * (1.75 - 0.95 * dn - 0.5 * sink);
+            if (ankh) { ankh.g.position.y = ay; ankh.g.rotation.y = yaw + (1 - dn) * 5.2; _obVis(ankh, _pzEnv(el, 0, 120, 1350, 1750)); }
+            rays.position.set(0, ay, 0); var rsz = ts * (0.7 + 0.5 * Math.sin(el * 0.004)); rays.scale.set(rsz, rsz, 1); rays.material.rotation = el * 0.0012; rays.material.opacity = 0.55 * _pzEnv(el, 0, 200, 1250, 1700);
+            shaft.material.opacity = 0.45 * _pzEnv(el, 0, 160, 900, 1500); shaft.scale.x = 0.6 + 0.4 * Math.sin(el * 0.006);
+            if (jars) { var jr = _sigEaseOutBack(_sigClamp01((el - 260) / 300)); jars.g.scale.setScalar(Math.max(0.02, jr)); jars.g.position.y = -ts * 0.32 * _sigClamp01((el - 1650) / 400); _obVis(jars, _pzEnv(el, 260, 340, 1800, 2100)); }
+            var s = ts * 1.25; band.scale.set(s, s, 1); band.rotation.z = 0.9 + el * 0.0005; band.material.opacity = (0.5 + 0.45 * _pzEnv(el, 0, 80, 200, 600)) * _pzEnv(el, 0, 60, 1700, 2100);
+            var rs = ts * (0.5 + 0.9 * _sigEaseOutCubic(_sigClamp01(el / 450))); side.scale.set(rs, rs, 1); side.material.opacity = 0.6 * _pzEnv(el, 0, 60, 300, 700);
+            grit(el);
+        });
+    };
+    /* EYE OF RA, the eye opens (windup): the sun's disc climbs behind his head, its rays turning, and the lid lifts */
+    function _obRaOpen(sx, sy, p) {
+        if (_obOff() || _ftGone(sx, sy)) return;
+        var F = _nrvFrame(sx, sy), ts = F.ts, H0 = Math.max(320, p.holdMs || 700), bt = _ftBeat(sx, sy, H0);
+        var rays = _pzSprN(_OB.gold, ts, _obRaysTex(), F.g); rays.material.blending = THREE.AdditiveBlending;
+        var sun = _pzSprN(0xffffff, ts, _obSunTex(), F.g), eye = _pzSprN(0xffffff, ts, _obWedjatTex(), F.g); eye.renderOrder = 163; sun.renderOrder = 162;
+        return _sigRunOwned(F.g, H0 + 900, function (el) {
+            var H = bt.H(), up = _sigEaseOutCubic(_sigClamp01(el / (H * 0.6))), y = ts * (0.75 + 0.75 * up), open = _sigEaseOutBack(_sigClamp01((el - H * 0.45) / (H * 0.4)));
+            var fire = _pzEnv(el, H - 60, H + 40, H + 420, H + 700), a = _pzEnv(el, 0, 140, H + 620, H + 900), ss = ts * (0.62 + 0.1 * fire);
+            sun.position.set(0, y, 0); sun.scale.set(ss, ss, 1); sun.material.opacity = a;
+            eye.position.set(0, y, 0); eye.scale.set(ss * 0.86, ss * 0.645 * Math.max(0.06, open), 1); eye.material.opacity = a;
+            rays.position.set(0, y, 0); var rz = ts * (1.25 + 0.9 * fire); rays.scale.set(rz, rz, 1); rays.material.rotation = el * 0.0011; rays.material.opacity = (0.35 + 0.5 * fire) * a;
+        });
+    }
+    /* EYE OF RA, the look (burst): the sun's eye looks down the lane: a shaft from the disc to the floor, a river of light five
+       squares long, fire standing in it, a burnt lane left behind */
+    _PZ_SIGS.obRa = function (p) {
+        if (p.sx == null) return;
+        var ln = _obLane(p.sx, p.sy, p.tx, p.ty, _obSpell('nrEyeOfRa').range || 5), n = 0;
+        while (n < ln.tiles.length && ln.tiles[n].seen) n++;
+        if (!n && !_pzSeen(p.sx, p.sy)) return;
+        var C = _psSide(p), F = _nrvFrame(p.sx, p.sy), ts = F.ts, A = _worldPos(p.sx, p.sy), B = _worldPos(p.sx + ln.dx, p.sy + ln.dy), ux = B.x - A.x, uz = B.z - A.z, ul = Math.hypot(ux, uz) || 1;
+        ux /= ul; uz /= ul; var step = ul, L = Math.max(0.6, n) * step, y0 = ts * 1.5;
+        var hold = new THREE.Group(); hold.rotation.y = Math.atan2(ux, uz); F.g.add(hold);   /* +Z = down the lane */
+        var beam = _pzMesh(new THREE.PlaneGeometry(ts * 0.8, 1), _pzGlow(_OB.sun, _obBeamTex()), hold, 0, ts * 0.06, 0); beam.rotation.x = -Math.PI / 2; beam.scale.y = L; beam.position.z = step * 0.5 + L / 2;
+        var core = _pzMesh(new THREE.PlaneGeometry(ts * 0.3, 1), _pzGlow(0xffffff, _obBeamTex()), hold, 0, ts * 0.07, 0); core.rotation.x = -Math.PI / 2; core.scale.y = L; core.position.z = step * 0.5 + L / 2;
+        var shaft = _pzMesh(new THREE.PlaneGeometry(ts * 0.42, 1), _pzGlow(_OB.sun, _obBeamTex()), F.g, 0, 0, 0); _obSpan(shaft, 0, y0, 0, ux * step * 0.55, ts * 0.08, uz * step * 0.55);
+        var burn = _pzMesh(new THREE.PlaneGeometry(ts * 0.62, 1), _pzSolid(_OB.char, _obScorchTex(), { side: THREE.DoubleSide, depthWrite: false }), hold, 0, ts * 0.03, 0); burn.rotation.x = -Math.PI / 2; burn.scale.y = L; burn.position.z = step * 0.5 + L / 2; burn.renderOrder = 156;
+        var edge = _ftFlat(F, _sigRingTex(), C[0], ts * 0.03, true);
+        try { _sigShake('normal'); } catch (e) {}
+        var last = 0;
+        return _sigRunOwned(F.g, 2000, function (el) {
+            var run = _sigEaseOutCubic(_sigClamp01(el / 170)), a = _pzEnv(el, 0, 40, 420, 760), fl = 0.85 + 0.15 * Math.sin(el * 0.09);
+            beam.scale.y = L * run; beam.position.z = step * 0.5 + L * run / 2; beam.material.opacity = 0.8 * a * fl; beam.scale.x = 1 + 0.5 * _pzEnv(el, 0, 60, 120, 400);
+            core.scale.y = L * run; core.position.z = beam.position.z; core.material.opacity = 0.95 * a;
+            shaft.material.opacity = 0.75 * a;
+            burn.material.opacity = 0.7 * _pzEnv(el, 120, 320, 1500, 2000);
+            var es = ts * (0.4 + 0.9 * _sigClamp01(el / 300)); edge.scale.set(es, es, 1); edge.material.opacity = 0.5 * _pzEnv(el, 0, 50, 200, 520);
+            if (el - last > 45 && el < 1150 && _canSpawn()) {
+                last = el;
+                for (var q = 0; q < 2; q++) { var dd = step * 0.5 + rn(0, 1) * L * run, sd = rn(-0.2, 0.2) * ts;
+                    _pzP(F, ux * dd + uz * sd, ts * 0.06, uz * dd - ux * sd, { sprite: el < 600 ? 'flame' : 'ember', tint: el < 600 ? null : _OB.ember, ml: rn(360, 620), size0: ts * rn(0.1, 0.18) * (el < 600 ? 1 : 0.35), size1: ts * 0.03, vz: ts * rn(0.5, 1.1), drag: 0.8, opacity0: 0.95 }); }
+            }
+        });
+    };
+
+    /* ═══ 🤿 THE DEEP SEA DIVER ═══ */
+    /* HARPOON GUN, the shot (windup): the gun is in her hand (_HELD_PROPS); a puff of spray at the muzzle, the barbed harpoon
+       flies on its cable and is in the body on the hit */
+    function _obHarpoonFly(sx, sy, p) {
+        if (_obOff() || p.tx == null || _ftGone(sx, sy)) return;
+        var F = _nrvFrame(sx, sy), ts = F.ts, d = _ftDir(sx, sy, p.tx, p.ty, F), H0 = Math.max(320, p.holdMs || 700), bt = _ftBeat(sx, sy, H0), t0 = H0 - 210;
+        var hold = new THREE.Group(); F.g.add(hold);
+        var bolt = new THREE.Group(); hold.add(bolt);
+        var b1 = _obCard(bolt, _obHarpoonTex(), ts * 0.11, ts * 0.5, 0xffffff, false), b2 = _obCard(bolt, _obHarpoonTex(), ts * 0.11, ts * 0.5, 0xffffff, false); b2.rotation.y = Math.PI / 2;
+        var cable = _pzMesh(new THREE.PlaneGeometry(ts * 0.03, 1), _pzSolid(0xffffff, _obCableTex(), { side: THREE.DoubleSide, depthWrite: false }), F.g, 0, 0, 0), cable2 = _pzMesh(new THREE.PlaneGeometry(ts * 0.03, 1), cable.material, F.g, 0, 0, 0);
+        var track = _pzTrack(p.tx, p.ty, null), puffed = false, hitDone = false;
+        bt.cable = true;
+        return _sigRunOwned(F.g, H0 + 1150, function (el) {
+            var H = bt.H(), h0 = _ftBone(p.uid, F, ['RightHand'], { x: d.x * ts * 0.2, y: ts * 0.42, z: d.z * ts * 0.2 });
+            var mz = { x: h0.x + d.x * ts * 0.22, y: h0.y + ts * 0.02, z: h0.z + d.z * ts * 0.22 };
+            if (el < t0) { b1.material.opacity = 0; cable.material.opacity = 0; return; }
+            if (!puffed) { puffed = true; _wvMist(F, mz.x, mz.y, mz.z, 3, { r: ts * 0.05, s0: ts * 0.08, s1: ts * 0.2 }); _wvBubbles(F, mz.x, mz.y, mz.z, 5, { r: ts * 0.05 }); _ftFlash(F, mz.x, mz.y, mz.z, _OB.foam, ts * 0.3); }
+            var e = _sigClamp01((el - t0) / Math.max(60, H - t0)), off = (el >= H && track) ? track() : null, reel = _sigClamp01((el - H - 620) / 380);
+            var tx = d.x * d.L + (off ? off.x : 0), ty = ts * 0.42 + (off ? off.y : 0), tz = d.z * d.L + (off ? off.z : 0);
+            var hx = mz.x + (tx - mz.x) * e * (1 - reel), hy = mz.y + (ty - mz.y) * e * (1 - reel), hz = mz.z + (tz - mz.z) * e * (1 - reel);
+            bolt.position.set(hx, hy, hz); bolt.rotation.order = 'YXZ'; bolt.rotation.y = Math.atan2(tx - mz.x, tz - mz.z); bolt.rotation.x = Math.PI / 2;
+            var a = _pzEnv(el, t0, t0 + 40, H0 + 950, H0 + 1150); b1.material.opacity = a; b2.material.opacity = a;
+            var sag = (el < H ? 0.02 : 0.1 * Math.max(0, 1 - (el - H) / 160)) * ts, mx = (mz.x + hx) / 2, my = (mz.y + hy) / 2 - sag, mzz = (mz.z + hz) / 2;
+            var L1 = _obSpan(cable, mz.x, mz.y, mz.z, mx, my, mzz), L2 = _obSpan(cable2, mx, my, mzz, hx, hy, hz);
+            cable.material.opacity = a; if (cable.material.map) cable.material.map.repeat.set(1, Math.max(1, (L1 + L2) / (ts * 0.12)));
+            if (!hitDone && el >= H) { hitDone = true; _ftSparks(F, tx, ty, tz, 8, _OB.steel, ts * 1.3); }
+        });
+    }
+    /* HARPOON GUN, the hit (burst): the barbs go in: blood off the wound, a steel ring, the floor wet where it is dragged */
+    _PZ_SIGS.obHarpoon = function (p) {
+        if (_ftGone(p.tx, p.ty)) return;
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, d = p.sx != null ? _ftDir(p.sx, p.sy, p.tx, p.ty, F) : { x: 0, z: 1 };
+        var ring = _ftFlat(F, _sigRingTex(), C[0], ts * 0.03, true);
+        var bl = _ftBits(F, 10, _ftDotTex(), [_OB.blood, 0x7a0a16], { y: ts * 0.42, ang: Math.atan2(d.z, d.x), fan: 0.8, speed: 1.0, up: 0.5, size: 0.04, ms: 650 });
+        _wvDrops(F, 0, ts * 0.3, 0, 8, { r: ts * 0.1, v0: ts * 0.4, v1: ts * 1.1, vz0: ts * 0.6, vz1: ts * 1.6, s0: ts * 0.04 });
+        try { _sigShake('light'); } catch (e) {}
+        return _sigRunOwned(F.g, 800, function (el) {
+            var rs = ts * (0.35 + 0.75 * _sigEaseOutCubic(_sigClamp01(el / 300))); ring.scale.set(rs, rs, 1); ring.material.opacity = 0.7 * _pzEnv(el, 0, 40, 180, 520);
+            bl(el);
+        });
+    };
+    /* DEPTH CHARGE, the lob (windup): the drum leaves her hands, tumbles over the board and comes down in the middle of the 3x3 */
+    function _obChargeLob(sx, sy, p) {
+        if (_obOff() || p.tx == null || _ftGone(sx, sy)) return;
+        var F = _nrvFrame(sx, sy), ts = F.ts, d = _ftDir(sx, sy, p.tx, p.ty, F), H0 = Math.max(320, p.holdMs || 700), bt = _ftBeat(sx, sy, H0), t0 = H0 * 0.5;
+        var drum = _obP('obCharge', ts * 0.4, F.g, { lift: 2.3 }); if (!drum) { _sigDisposeGroup(F.g); return; }
+        var dy = _worldPos(p.tx, p.ty).y - F.wp.y;
+        return _sigRunOwned(F.g, H0 + 60, function (el) {
+            var H = bt.H(), hl = _ftBone(p.uid, F, ['LeftHand'], null), hr = _ftBone(p.uid, F, ['RightHand'], null);
+            var h0 = hl && hr ? { x: (hl.x + hr.x) / 2, y: Math.max(hl.y, hr.y) + ts * 0.1, z: (hl.z + hr.z) / 2 } : { x: 0, y: ts * 0.7, z: 0 };
+            if (el > H + 30) { _obVis(drum, 0); return; }
+            var e = _sigClamp01((el - t0) / Math.max(80, H - t0));
+            drum.g.position.set(h0.x + (d.x * d.L - h0.x) * e, h0.y + (dy + ts * 0.17 - h0.y) * e + Math.sin(e * Math.PI) * ts * 0.75, h0.z + (d.z * d.L - h0.z) * e);
+            drum.g.rotation.set(e * 7.5, d.yaw, 0, 'YXZ');
+            _obVis(drum, _pzEnv(el, 0, 120, H + 10, H + 40));
+        });
+    }
+    /* DEPTH CHARGE, it goes off (burst): the sea comes up through the floor: a column of water over the middle, a wall of it
+       rolling out over the nine squares, spray and bubbles, the water lying dark on the floor after */
+    _PZ_SIGS.obCharge = function (p) {
+        if (_ftGone(p.tx, p.ty)) return;
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts;
+        var gey = _wvGeyser(F, 0, 0, ts * 0.3, {}), wave = _wvRingWave(F, ts * 0.25, ts * 1.5, ts * 0.42, 620, {});
+        var pool = _wvFloorDisc(F, _wvRippleTex(), _WV.deep, ts * 0.03, false), side = _ftFlat(F, _sigRingTex(), C[0], ts * 0.035, true);
+        var sh = _ftBits(F, 12, _ftRockTex(), [0x4a5568, 0x2f3846, _OB.brass], { y: ts * 0.1, speed: 1.6, up: 1.9, size: 0.05, ms: 900 });
+        _ftFlash(F, 0, ts * 0.2, 0, _OB.foam, ts * 1.2);
+        _wvDrops(F, 0, ts * 0.2, 0, 26, { r: ts * 0.2, v0: ts * 0.6, v1: ts * 1.9, vz0: ts * 1.2, vz1: ts * 3.2, s0: ts * 0.05 });
+        _wvMist(F, 0, ts * 0.1, 0, 8, { r: ts * 0.6, s0: ts * 0.2, s1: ts * 0.55 });
+        for (var i = 0; i < 9; i++) _wvBubbles(F, ((i % 3) - 1) * ts, ts * 0.05, (Math.floor(i / 3) - 1) * ts, 3, { r: ts * 0.3 });
+        try { _sigShake('heavy'); } catch (e) { try { _sigShake('normal'); } catch (e2) {} }
+        return _sigRunOwned(F.g, 2000, function (el) {
+            _wvFlow();
+            var up = _sigEaseOutCubic(_sigClamp01(el / 220)), dn = _sigEaseInCubic(_sigClamp01((el - 480) / 520));
+            gey.tick(el, ts * 2.1 * up * (1 - dn));
+            wave.tick(el);
+            var ps = ts * (0.4 + 1.1 * _sigEaseOutCubic(_sigClamp01(el / 500))); pool.scale.set(ps, ps, 1); pool.rotation.z = el * 0.0004; pool.material.opacity = 0.55 * _pzEnv(el, 60, 300, 1400, 2000);
+            var rs = ts * (0.5 + 2.6 * _sigEaseOutCubic(_sigClamp01(el / 480))); side.scale.set(rs, rs, 1); side.material.opacity = 0.55 * _pzEnv(el, 0, 50, 280, 620);
+            sh(el);
+        });
+    };
+    /* PRESSURE WAVE, the push (burst): the sea pushes back: a wall of water runs the four squares with rings of pressure
+       standing in front of it, bubbles torn off behind */
+    _PZ_SIGS.obPressure = function (p) {
+        if (p.sx == null) return;
+        var R = _obSpell('nrPressureWave').range || 4, ln = _obLane(p.sx, p.sy, p.tx, p.ty, R);
+        if (!ln.tiles.length || (!_pzSeen(p.sx, p.sy) && !ln.tiles.some(function (t) { return t.seen; }))) return;
+        var n = ln.tiles.length, ms = 300 + 110 * n;
+        try { _wvRunWave(p.sx, p.sy, ln.dx, ln.dy, n + 0.4, { width: 1, h: 0.85, ms: ms }); } catch (e) {}
+        var C = _psSide(p), F = _nrvFrame(p.sx, p.sy), ts = F.ts, A = _worldPos(p.sx, p.sy), B = _worldPos(p.sx + ln.dx, p.sy + ln.dy), ux = B.x - A.x, uz = B.z - A.z, step = Math.hypot(ux, uz) || 1;
+        ux /= step; uz /= step;
+        var hold = new THREE.Group(); hold.rotation.y = Math.atan2(ux, uz); F.g.add(hold);
+        var rings = [], i;
+        for (i = 0; i < 4; i++) { var r = _pzMesh(new THREE.PlaneGeometry(1, 1), _pzGlow(i % 2 ? C[0] : _OB.volt, _sigRingTex()), hold, 0, ts * 0.45, 0); rings.push(r); }
+        var last = 0;
+        try { _sigShake('normal'); } catch (e) {}
+        return _sigRunOwned(F.g, ms + 500, function (el) {
+            for (var j = 0; j < rings.length; j++) {
+                var t = _sigClamp01((el - j * 70) / ms), z = step * (0.5 + (n + 0.3) * t), s = ts * (0.5 + 0.75 * t);
+                rings[j].position.z = z; rings[j].scale.set(s, s, 1); rings[j].material.opacity = 0.6 * _pzEnv(el, j * 70, j * 70 + 60, j * 70 + ms * 0.8, j * 70 + ms + 120);
+            }
+            if (el - last > 40 && el < ms && _canSpawn()) { last = el; var dd = step * (0.3 + (n + 0.3) * _sigClamp01(el / ms)) - ts * 0.3;
+                _wvBubbles(F, ux * dd, ts * 0.1, uz * dd, 2, { r: ts * 0.3 }); }
+        });
+    };
+    /* PRESSURE WAVE, the gathering (windup): water drawn to her palms */
+    function _obPressureGather(sx, sy, p) { if (_obOff()) return; try { _wvGather(sx, sy, p.tx, p.ty, p.holdMs, 1.1); } catch (e) {} }
+
+    /* ═══ 🛸 THE JELLYFISH UFO ═══ */
+    /* one jaw of the pincer: a hooked steel finger, its pivot at the bottom */
+    function _obJawTex() {
+        return _pzTex('ob-jaw', 96, 160, function (g, w, h) {
+            var gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#59616b'); gr.addColorStop(0.5, '#eef2f5'); gr.addColorStop(1, '#6d7680');
+            g.fillStyle = gr; g.beginPath(); g.moveTo(30, h); g.lineTo(26, 96); g.quadraticCurveTo(10, 44, 56, 6); g.lineTo(70, 22); g.quadraticCurveTo(48, 52, 58, 96); g.lineTo(60, h); g.closePath(); g.fill();
+            g.strokeStyle = '#2c3138'; g.lineWidth = 3; g.stroke();
+            g.fillStyle = '#c8a04a'; g.beginPath(); g.arc(44, h - 14, 11, 0, 6.29); g.fill(); g.fillStyle = '#2c3138'; g.beginPath(); g.arc(44, h - 14, 4, 0, 6.29); g.fill();
+        });
+    }
+    /* a telescoping arm (tiles along its length): tube sections with a collar each */
+    function _obArmTex() {
+        var t = _pzTex('ob-arm', 32, 64, function (g, w, h) {
+            var gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#4a525c'); gr.addColorStop(0.45, '#e3e8ec'); gr.addColorStop(1, '#565e68');
+            g.fillStyle = gr; g.fillRect(7, 0, 18, h);
+            g.fillStyle = '#c8a04a'; g.fillRect(4, 0, 24, 9); g.fillStyle = 'rgba(0,0,0,0.4)'; g.fillRect(4, 9, 24, 3);
+        });
+        t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+    }
+    function _obBellY(uid, ts) { var h = 0; try { h = ThreeRenderer.getUnitVisualHeight(uid) || 0; } catch (e) { h = 0; } return h > 0 ? Math.min(ts * 1.2, h * 0.6) : ts * 0.6; }
+    /* PINCER CLAW (windup): the claw arm shoots out section by section, the jaws wide; they close on the hit and the arm
+       winds back in with the body in it */
+    function _obClawShoot(sx, sy, p) {
+        if (_obOff() || p.tx == null || _ftGone(sx, sy)) return;
+        var F = _nrvFrame(sx, sy), ts = F.ts, d = _ftDir(sx, sy, p.tx, p.ty, F), H0 = Math.max(320, p.holdMs || 700), bt = _ftBeat(sx, sy, H0), t0 = H0 - 240, y0 = _obBellY(p.uid, ts) * 0.8;
+        bt.tx = p.tx; bt.ty = p.ty;
+        var arm = _pzMesh(new THREE.PlaneGeometry(ts * 0.11, 1), _pzSolid(0xffffff, _obArmTex(), { side: THREE.DoubleSide, depthWrite: false }), F.g, 0, 0, 0);
+        var arm2 = _pzMesh(new THREE.PlaneGeometry(ts * 0.11, 1), arm.material, F.g, 0, 0, 0);
+        var hub = new THREE.Group(); hub.rotation.order = 'YXZ'; hub.rotation.y = d.yaw; F.g.add(hub);
+        var jaws = [], i;
+        for (i = 0; i < 2; i++) {
+            var piv = new THREE.Group(); hub.add(piv);
+            var geo = new THREE.PlaneGeometry(ts * 0.3, ts * 0.5); geo.translate(0, ts * 0.25, 0);
+            var j = _pzMesh(geo, _pzSolid(0xffffff, _obJawTex(), { side: THREE.DoubleSide, depthWrite: false }), piv, 0, 0, 0); j.rotation.x = Math.PI / 2; if (i) j.scale.x = -1;   /* lying flat, its tip down the lane */
+            jaws.push({ piv: piv, m: j });
+        }
+        var track = _pzTrack(p.tx, p.ty, null), shut = false;
+        return _sigRunOwned(F.g, H0 + 900, function (el) {
+            var H = bt.H();
+            if (el < t0) { arm.material.opacity = 0; jaws[0].m.material.opacity = 0; jaws[1].m.material.opacity = 0; return; }
+            var e = _sigEaseOutCubic(_sigClamp01((el - t0) / Math.max(60, H - 40 - t0))), off = (el >= H && track) ? track() : null, back = _sigClamp01((el - H - 420) / 320);
+            var tx = d.x * (d.L - ts * 0.3) + (off ? off.x : 0), tz = d.z * (d.L - ts * 0.3) + (off ? off.z : 0), ty = ts * 0.42 + (off ? off.y : 0);
+            var k = e * (1 - back), hx = tx * k, hz = tz * k, hy = y0 + (ty - y0) * k;
+            hub.position.set(hx, hy, hz);
+            var open = el < H ? 0.75 * _sigClamp01((el - t0) / 90) : 0.75 * Math.max(0, 1 - (el - H) / 60) + 0.5 * back;
+            jaws[0].piv.rotation.y = open; jaws[1].piv.rotation.y = -open;
+            var a = _pzEnv(el, t0, t0 + 40, H0 + 740, H0 + 900); jaws[0].m.material.opacity = a; jaws[1].m.material.opacity = a; arm.material.opacity = a;
+            var L = _obSpan(arm, 0, y0, 0, hx, hy, hz); arm2.position.copy(arm.position); arm2.scale.copy(arm.scale); arm2.rotation.copy(arm.rotation); arm2.rotateY(Math.PI / 2);
+            if (arm.material.map) arm.material.map.repeat.set(1, Math.max(1, Math.round(L / (ts * 0.22))));
+            if (!shut && el >= H) { shut = true; _ftSparks(F, hx + d.x * ts * 0.2, hy, hz + d.z * ts * 0.2, 9, _OB.steel, ts * 1.4); _ftFlash(F, hx + d.x * ts * 0.2, hy, hz + d.z * ts * 0.2, 0xffffff, ts * 0.35); }
+        });
+    }
+    /* PINCER CLAW (burst): the grip: a ring where it was caught, steel dust */
+    _PZ_SIGS.obClaw = function (p) {
+        var bt = p.ob, x = bt && bt.tx != null ? bt.tx : p.tx, y = bt && bt.ty != null ? bt.ty : p.ty;
+        if (_ftGone(x, y)) return;
+        var C = _psSide(p), F = _nrvFrame(x, y), ts = F.ts, ring = _ftFlat(F, _sigRingTex(), C[0], ts * 0.03, true);
+        _ftDust(F, 6, ts * 0.2, 0xb8bcc2, { v: 0.6, size: 0.7 });
+        try { _sigShake('light'); } catch (e) {}
+        return _sigRunOwned(F.g, 600, function (el) { var rs = ts * (0.4 + 0.6 * _sigEaseOutCubic(_sigClamp01(el / 280))); ring.scale.set(rs, rs, 1); ring.material.opacity = 0.7 * _pzEnv(el, 0, 40, 160, 480); });
+    };
+    /* a whip of lightning from a to b in a frame: a sagging, snapping path */
+    function _obWhipPts(a, b, lift, jit) {
+        var pts = [], n = 9;
+        for (var i = 0; i <= n; i++) { var k = i / n, s = Math.sin(k * Math.PI);
+            pts.push(new THREE.Vector3(a.x + (b.x - a.x) * k + (i && i < n ? rn(-1, 1) * jit : 0), a.y + (b.y - a.y) * k + s * lift + (i && i < n ? rn(-1, 1) * jit : 0), a.z + (b.z - a.z) * k + (i && i < n ? rn(-1, 1) * jit : 0))); }
+        return pts;
+    }
+    /* BIOELECTRIC LASH (windup): the bell lights from inside and small arcs crawl over it */
+    function _obLashCharge(sx, sy, p) {
+        if (_obOff() || _ftGone(sx, sy)) return;
+        var F = _nrvFrame(sx, sy), ts = F.ts, H = Math.max(320, p.holdMs || 700), y0 = _obBellY(p.uid, ts);
+        _ftBeat(sx, sy, H).y0 = y0;
+        var glow = _pzSpr(_OB.volt, ts, F.g); glow.position.set(0, y0, 0);
+        var arc = _lzBolt(F.g, { r: ts * 0.008, glowR: ts * 0.03, n: 5, amp: 0.3, color: 0xffffff, glow: _OB.volt }), last = -999;
+        return _sigRunOwned(F.g, H + 120, function (el) {
+            var k = _sigClamp01(el / H), s = ts * (0.4 + 0.9 * k) * (1 + 0.08 * Math.sin(el * 0.05)); glow.scale.set(s, s, 1); glow.material.opacity = (0.25 + 0.5 * k) * _pzEnv(el, 0, 120, H, H + 120);
+            if (el - last > 85 && el < H) { last = el; var a = rn(0, 6.283), b = a + rn(1.2, 2.4), r = ts * 0.3;
+                arc.strike(new THREE.Vector3(Math.cos(a) * r, y0 + rn(-0.12, 0.2) * ts, Math.sin(a) * r), new THREE.Vector3(Math.cos(b) * r, y0 + rn(-0.12, 0.2) * ts, Math.sin(b) * r)); }
+            arc.op(el < H ? 0.55 + 0.45 * k : 0);
+        });
+    }
+    /* BIOELECTRIC LASH (burst): a tentacle of lightning cracks from the bell into the body, three times in a blink; the floor
+       under it takes the branching burn */
+    _PZ_SIGS.obLash = function (p) {
+        if (p.sx == null || (_ftGone(p.tx, p.ty) && _ftGone(p.sx, p.sy))) return;
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, S = _worldPos(p.sx, p.sy), bt = p.ob, y0 = (bt && bt.y0) || ts * 0.6;
+        var chain = p.obN > 0, a = new THREE.Vector3(S.x - F.wp.x, S.y - F.wp.y + (chain ? ts * 0.45 : y0), S.z - F.wp.z), b = new THREE.Vector3(0, ts * 0.45, 0);
+        var bolt = _lzBolt(F.g, { r: ts * (chain ? 0.014 : 0.02), glowR: ts * (chain ? 0.05 : 0.075), n: 9, amp: 0.1, forks: chain ? 1 : 2, color: 0xffffff, glow: _OB.volt });
+        var lich = _ftFlat(F, _lzLichTex(1, false), 0xffffff, ts * 0.035, true), burn = _ftFlat(F, _lzLichTex(1, true), 0xffffff, ts * 0.03, false), side = _ftFlat(F, _sigRingTex(), C[0], ts * 0.03, true);
+        var n = 0;
+        for (var i = 0; i < 10; i++) { var an = rn(0, 6.283); _pzP(F, 0, ts * 0.45, 0, { sprite: 'spark-elec', ml: rn(180, 360), size0: ts * 0.09, size1: ts * 0.02, vx: Math.cos(an) * ts * rn(0.6, 1.6), vy: Math.sin(an) * ts * rn(0.6, 1.6), vz: ts * rn(0.2, 1.2), gravity: ts * 3, drag: 1.4, opacity0: 1 }); }
+        _ftFlash(F, 0, ts * 0.45, 0, _OB.volt, ts * 0.7);
+        try { _sigShake(chain ? 'light' : 'normal'); } catch (e) {}
+        return _sigRunOwned(F.g, 1500, function (el) {
+            if (n < 3 && el >= n * 95) { n++; bolt.strike(a, b, { pts: _obWhipPts(a, b, ts * (0.5 - 0.14 * n), ts * 0.06) }); }
+            bolt.op(_pzEnv(el, 0, 20, 300, 430) * (0.7 + 0.3 * Math.sin(el * 0.2)));
+            var s = ts * (0.5 + 0.7 * _sigEaseOutCubic(_sigClamp01(el / 200))); lich.scale.set(s, s, 1); lich.material.opacity = 0.9 * _pzEnv(el, 0, 30, 220, 520);
+            burn.scale.set(s, s, 1); burn.material.opacity = 0.6 * _pzEnv(el, 150, 350, 1000, 1500);
+            var rs = ts * (0.4 + 0.7 * _sigEaseOutCubic(_sigClamp01(el / 320))); side.scale.set(rs, rs, 1); side.material.opacity = 0.6 * _pzEnv(el, 0, 40, 200, 520);
+        });
+    };
+    /* a smoke ring of water seen edge on (white: the material colours it) */
+    function _obPuffRingTex() {
+        return _pzTex('ob-puffring', 128, 256, function (g, w, h) {
+            g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 9; g.beginPath(); g.ellipse(w / 2, h / 2, 34, 112, 0, 0, 6.29); g.stroke();
+            g.strokeStyle = 'rgba(255,255,255,0.35)'; g.lineWidth = 22; g.beginPath(); g.ellipse(w / 2, h / 2, 34, 112, 0, 0, 6.29); g.stroke();
+        });
+    }
+    /* JET PULSE (windup at the start square): the bell pumps once: a blast of water out behind it, rings of it left standing
+       along the lane it shot down */
+    function _obJet(sx, sy, p) {
+        if (_obOff() || p.tx == null || _ftGone(sx, sy)) return;
+        var F = _nrvFrame(sx, sy), ts = F.ts, d = _ftDir(sx, sy, p.tx, p.ty, F), H = Math.max(260, Math.min(900, p.holdMs || 500)), y0 = _obBellY(p.uid, ts) * 0.75;
+        if (d.self) { _sigDisposeGroup(F.g); return; }
+        var hold = new THREE.Group(); hold.rotation.y = d.yaw; F.g.add(hold);
+        var rings = [], n = Math.max(2, Math.min(4, Math.round(d.L / ts))), i;
+        for (i = 0; i < n; i++) { var r = _obCard(hold, _obPuffRingTex(), ts * 0.5, ts * 1.0, i % 2 ? _OB.foam : _WV.light, true); r.position.set(0, y0, d.L * (i + 0.4) / n); r.rotation.y = Math.PI / 2; rings.push(r); }
+        var jet = _pzMesh(new THREE.PlaneGeometry(ts * 0.5, 1), _pzGlow(_WV.light, _obBeamTex()), hold, 0, 0, 0), t0 = H * 0.55;
+        var blown = false;
+        return _sigRunOwned(F.g, H + 900, function (el) {
+            if (!blown && el >= t0) { blown = true;
+                _wvDrops(F, -d.x * ts * 0.3, y0, -d.z * ts * 0.3, 16, { r: ts * 0.12, v0: ts * 0.5, v1: ts * 1.6, vz0: ts * 0.2, vz1: ts * 1.4, s0: ts * 0.05 });
+                _wvMist(F, -d.x * ts * 0.4, y0 * 0.6, -d.z * ts * 0.4, 5, { r: ts * 0.2, s0: ts * 0.2, s1: ts * 0.5 }); }
+            var run = _sigClamp01((el - t0) / Math.max(80, H - t0));
+            _obSpan(jet, 0, y0, -ts * 0.2, 0, y0, d.L * run * 0.9); jet.material.opacity = 0.55 * _pzEnv(el, t0, t0 + 40, H + 60, H + 280);
+            for (var j = 0; j < rings.length; j++) { var at = t0 + (H - t0) * (j + 0.4) / rings.length, k = _sigClamp01((el - at) / 600), s = 0.5 + 0.9 * _sigEaseOutCubic(k);
+                rings[j].scale.set(s, s, 1); rings[j].material.opacity = 0.75 * _pzEnv(el, at, at + 50, at + 260, at + 640); }
+        });
+    }
+    /* JET PULSE (burst): it hits like a thrown bucket: a crown of water round the body, drops everywhere */
+    _PZ_SIGS.obJetHit = function (p) {
+        if (_ftGone(p.tx, p.ty)) return;
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, wave = _wvRingWave(F, ts * 0.2, ts * 0.8, ts * 0.3, 380, {}), side = _ftFlat(F, _sigRingTex(), C[0], ts * 0.03, true);
+        _wvDrops(F, 0, ts * 0.4, 0, 18, { r: ts * 0.12, v0: ts * 0.5, v1: ts * 1.6, vz0: ts * 0.6, vz1: ts * 2.0, s0: ts * 0.05 });
+        _wvMist(F, 0, ts * 0.3, 0, 4, { r: ts * 0.25, s0: ts * 0.18, s1: ts * 0.45 });
+        _ftFlash(F, 0, ts * 0.42, 0, _OB.foam, ts * 0.6);
+        try { _sigShake('normal'); } catch (e) {}
+        return _sigRunOwned(F.g, 900, function (el) { _wvFlow(); wave.tick(el);
+            var rs = ts * (0.4 + 0.7 * _sigEaseOutCubic(_sigClamp01(el / 300))); side.scale.set(rs, rs, 1); side.material.opacity = 0.6 * _pzEnv(el, 0, 40, 180, 500); });
+    };
+    /* VENOM INJECTOR (windup): the syringe comes up beside the bell, needle to the sky, a bead on its tip */
+    function _obInjectReady(sx, sy, p) {
+        if (_obOff() || _ftGone(sx, sy)) return;
+        var F = _nrvFrame(sx, sy), ts = F.ts, d = _ftDir(sx, sy, p.tx, p.ty, F), H = Math.max(320, p.holdMs || 700), y0 = _obBellY(p.uid, ts);
+        var sy0 = _obP('obSyringe', ts * 0.72, F.g, { lift: 1.3 }); if (!sy0) { _sigDisposeGroup(F.g); return; }
+        var side = { x: -d.z, z: d.x }, done = false;
+        return _sigRunOwned(F.g, H + 40, function (el) {
+            var up = _sigEaseOutBack(_sigClamp01(el / 260)), aim = _sigEaseInCubic(_sigClamp01((el - H * 0.55) / (H * 0.4)));
+            sy0.g.position.set(side.x * ts * 0.2 + d.x * ts * (0.1 + 0.3 * aim), y0 * (0.45 + 0.75 * up) - ts * 0.3 * aim, side.z * ts * 0.2 + d.z * ts * (0.1 + 0.3 * aim));
+            sy0.g.rotation.set(0, Math.atan2(d.z, -d.x), 0, 'YXZ'); sy0.g.rotation.z = -(Math.PI / 2) * (1 - aim) - 0.12 * aim;   /* needle (-X) up, then levelled at the body */
+            _obVis(sy0, _pzEnv(el, 0, 100, H - 60, H + 30));
+            if (!done && el > 300) { done = true; _pzP(F, sy0.g.position.x, sy0.g.position.y + ts * 0.3, sy0.g.position.z, { sprite: 'sparkle', tint: _OB.venom, ml: 420, size0: ts * 0.12, size1: ts * 0.02, opacity0: 1 }); }
+        });
+    }
+    /* VENOM INJECTOR (burst): the needle goes in to the barrel, the venom is pushed, the body lights sick green from inside;
+       the needle comes out and drips */
+    _PZ_SIGS.obInject = function (p) {
+        if (_ftGone(p.tx, p.ty)) return;
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, d = p.sx != null ? _ftDir(p.tx, p.ty, p.sx, p.sy, F) : { x: 0, z: 1 };
+        var hold = new THREE.Group(); hold.rotation.order = 'YXZ'; hold.rotation.y = Math.atan2(-d.z, d.x); hold.rotation.z = -0.14; F.g.add(hold);
+        var syr = _obP('obSyringe', ts * 0.7, hold, { lift: 1.2 });
+        var glow = _pzSpr(_OB.venom, ts * 0.6, F.g); glow.position.set(0, ts * 0.42, 0);
+        var ring = _ftFlat(F, _sigRingTex(), _OB.venom, ts * 0.03, true), side = _ftFlat(F, _sigRingTex(), C[0], ts * 0.028, true);
+        var drip = _ftBits(F, 10, _ftDotTex(), [_OB.venom, _OB.toxin, 0x5cae22], { x: d.x * ts * 0.3, z: d.z * ts * 0.3, y: ts * 0.42, speed: 0.25, up: 0.2, size: 0.04, ms: 800, delay: 560, spread: 300 });
+        _ftSparks(F, d.x * ts * 0.1, ts * 0.44, d.z * ts * 0.1, 6, _OB.venom, ts);
+        var last = 0;
+        try { _sigShake('light'); } catch (e) {}
+        return _sigRunOwned(F.g, 1500, function (el) {
+            var inn = _sigEaseOutBack(_sigClamp01(el / 120)), out = _sigEaseInCubic(_sigClamp01((el - 560) / 240)), off = ts * (1.0 - 0.52 * inn + 0.55 * out);
+            hold.position.set(d.x * off, ts * 0.46, d.z * off);
+            _obVis(syr, _pzEnv(el, 0, 40, 700, 860));
+            var pump = _pzEnv(el, 120, 200, 480, 700), gs = ts * (0.35 + 0.35 * pump + 0.06 * Math.sin(el * 0.03)); glow.scale.set(gs, gs, 1); glow.material.opacity = 0.55 * pump;
+            var rs = ts * (0.4 + 0.6 * _sigEaseOutCubic(_sigClamp01((el - 120) / 420))); ring.scale.set(rs, rs, 1); ring.material.opacity = 0.7 * _pzEnv(el, 120, 180, 520, 1000);
+            side.scale.set(rs * 1.2, rs * 1.2, 1); side.material.opacity = 0.5 * _pzEnv(el, 0, 40, 200, 520);
+            if (el - last > 90 && el > 140 && el < 700 && _canSpawn()) { last = el; _pzP(F, rn(-0.12, 0.12) * ts, ts * rn(0.2, 0.5), rn(-0.12, 0.12) * ts, { sprite: 'poison-bubble', ml: rn(500, 800), size0: ts * 0.05, size1: ts * 0.1, vz: ts * 0.4, drag: 0.6, opacity0: 0.85 }); }
+            drip(el);
+        });
+    };
+    /* ABYSSAL OVERLOAD (windup): everything the bell holds comes up through the floor into it: arcs climb to the bell, the
+       branching light spreads under it */
+    function _obOverCharge(sx, sy, p) {
+        if (_obOff() || _ftGone(sx, sy)) return;
+        var F = _nrvFrame(sx, sy), ts = F.ts, H = Math.max(320, p.holdMs || 700), y0 = _obBellY(p.uid, ts);
+        _ftBeat(sx, sy, H).y0 = y0;
+        var lich = _ftFlat(F, _lzLichTex(2, false), 0xffffff, ts * 0.035, true), glow = _pzSpr(_OB.deep, ts, F.g); glow.position.set(0, y0, 0);
+        var arcs = [_lzBolt(F.g, { r: ts * 0.01, glowR: ts * 0.04, n: 6, amp: 0.2, color: 0xffffff, glow: _OB.volt }), _lzBolt(F.g, { r: ts * 0.01, glowR: ts * 0.04, n: 6, amp: 0.2, color: 0xffffff, glow: _OB.deep })], last = -999, q = 0;
+        return _sigRunOwned(F.g, H + 100, function (el) {
+            var k = _sigClamp01(el / H), s = ts * (0.6 + 1.6 * k); lich.scale.set(s, s, 1); lich.rotation.z = el * 0.0012; lich.material.opacity = (0.3 + 0.5 * k) * _pzEnv(el, 0, 120, H, H + 100);
+            var gs = ts * (0.5 + 1.3 * k) * (1 + 0.1 * Math.sin(el * 0.06)); glow.scale.set(gs, gs, 1); glow.material.opacity = (0.3 + 0.5 * k) * _pzEnv(el, 0, 120, H, H + 100);
+            if (el - last > 110 - 60 * k && el < H) { last = el; var a = rn(0, 6.283), r = ts * rn(0.5, 1.3);
+                arcs[q++ % 2].strike(new THREE.Vector3(Math.cos(a) * r, ts * 0.04, Math.sin(a) * r), new THREE.Vector3(rn(-0.1, 0.1) * ts, y0, rn(-0.1, 0.1) * ts)); }
+            arcs[0].op(el < H ? 0.9 : 0); arcs[1].op(el < H ? 0.9 : 0);
+        });
+    }
+    /* ABYSSAL OVERLOAD (burst): all of it at once: the branching light floods two squares out and burns in, a wheel of bolts
+       from the bell to the floor, every square in reach crackling */
+    _PZ_SIGS.obOverload = function (p) {
+        if (_ftGone(p.tx, p.ty)) return;
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, bt = p.ob, y0 = (bt && bt.y0) || ts * 0.6, R = (_obSpell('nrAbyssalOverload').aoeRadius || 2) + 0.5;
+        var lich = _ftFlat(F, _lzLichTex(2, false), 0xffffff, ts * 0.04, true), lich2 = _ftFlat(F, _lzLichTex(0, false), _OB.volt, ts * 0.038, true), burn = _ftFlat(F, _lzLichTex(2, true), 0xffffff, ts * 0.03, false);
+        var side = _ftFlat(F, _sigRingTex(), C[0], ts * 0.035, true), glow = _pzSpr(_OB.volt, ts, F.g); glow.position.set(0, y0, 0);
+        var bolts = [], i, N = 8, top = new THREE.Vector3(0, y0, 0);
+        for (i = 0; i < N; i++) bolts.push(_lzBolt(F.g, { r: ts * 0.018, glowR: ts * 0.07, n: 9, amp: 0.13, forks: 1, color: 0xffffff, glow: i % 2 ? _OB.volt : _OB.deep }));
+        function strike() { for (var j = 0; j < N; j++) { var a = j / N * 6.283 + rn(-0.3, 0.3), r = ts * rn(R * 0.55, R * 0.95); bolts[j].strike(top, new THREE.Vector3(Math.cos(a) * r, ts * 0.04, Math.sin(a) * r)); } }
+        var rr = Math.floor(R), x, y;
+        for (x = -rr; x <= rr; x++) for (y = -rr; y <= rr; y++) { if ((!x && !y) || !_pzSeen(p.tx + x, p.ty + y)) continue;
+            (function (x, y) { _fxDelay(function () { if (_suppressed()) return; var W = _worldPos(p.tx + x, p.ty + y);
+                for (var q = 0; q < 3; q++) { var an = rn(0, 6.283); _pzP(F, W.x - F.wp.x, W.y - F.wp.y + ts * 0.1, W.z - F.wp.z, { sprite: 'spark-elec', ml: rn(200, 420), size0: ts * 0.1, size1: ts * 0.02, vx: Math.cos(an) * ts * 0.7, vy: Math.sin(an) * ts * 0.7, vz: ts * rn(0.4, 1.4), gravity: ts * 3, drag: 1.2, opacity0: 1 }); } }, 60 * Math.max(Math.abs(x), Math.abs(y))); })(x, y); }
+        _ftFlash(F, 0, y0, 0, 0xffffff, ts * 1.6);
+        _sigShockRing3D(p.tx, p.ty, { color: _OB.volt, r0: ts * 0.3, r1: ts * R, ms: 420 });
+        try { _sigShake('heavy'); } catch (e) { try { _sigShake('normal'); } catch (e2) {} }
+        var n = 0;
+        return _sigRunOwned(F.g, 2200, function (el) {
+            if (n < 3 && el >= n * 130) { n++; strike(); }
+            var bo = _pzEnv(el, 0, 20, 400, 560) * (0.7 + 0.3 * Math.sin(el * 0.25)); for (var j = 0; j < N; j++) bolts[j].op(bo);
+            var s = ts * R * 2 * (0.3 + 0.7 * _sigEaseOutCubic(_sigClamp01(el / 240))); lich.scale.set(s, s, 1); lich.material.opacity = 0.95 * _pzEnv(el, 0, 30, 300, 700);
+            lich2.scale.set(s * 0.8, s * 0.8, 1); lich2.rotation.z = 1.1; lich2.material.opacity = 0.7 * _pzEnv(el, 60, 120, 380, 800);
+            burn.scale.set(s, s, 1); burn.material.opacity = 0.55 * _pzEnv(el, 200, 500, 1500, 2200);
+            var rs = ts * R * 2 * _sigEaseOutCubic(_sigClamp01(el / 420)); side.scale.set(rs, rs, 1); side.material.opacity = 0.55 * _pzEnv(el, 0, 40, 260, 620);
+            var gs = ts * (2.2 - 1.2 * _sigClamp01(el / 500)); glow.scale.set(gs, gs, 1); glow.material.opacity = 0.8 * _pzEnv(el, 0, 30, 200, 600);
+        });
+    };
+
+    /* ═══ ♟ THE CHESS PIECE ═══ */
+    /* one square of the board (white: the material makes it ivory, ebony or gold) */
+    function _obSquareTex() {
+        return _pzTex('ob-square', 64, 64, function (g, w, h) {
+            g.fillStyle = 'rgba(255,255,255,0.92)'; g.fillRect(2, 2, w - 4, h - 4);
+            g.strokeStyle = 'rgba(0,0,0,0.28)'; g.lineWidth = 3; g.strokeRect(6.5, 6.5, w - 13, h - 13);
+        });
+    }
+    /* a piece's mark, as on a diagram (white) */
+    function _obPieceTex(k) {
+        return _pzTex('ob-piece-' + k, 128, 160, function (g, w, h) {
+            g.fillStyle = '#ffffff'; g.strokeStyle = '#ffffff'; g.lineJoin = 'round';
+            function poly(a) { g.beginPath(); g.moveTo(a[0], a[1]); for (var i = 2; i < a.length; i += 2) g.lineTo(a[i], a[i + 1]); g.closePath(); g.fill(); }
+            g.fillRect(24, 138, 80, 14); g.fillRect(32, 126, 64, 12);
+            if (k === 'pawn') { g.beginPath(); g.arc(64, 54, 21, 0, 6.29); g.fill(); g.fillRect(44, 76, 40, 8); poly([51, 84, 77, 84, 90, 126, 38, 126]); }
+            else if (k === 'rook') { g.fillRect(42, 52, 44, 74); g.fillRect(34, 26, 16, 30); g.fillRect(56, 26, 16, 30); g.fillRect(78, 26, 16, 30); g.fillRect(34, 46, 60, 12); }
+            else if (k === 'knight') { poly([42, 126, 40, 98, 54, 72, 38, 64, 50, 38, 62, 20, 70, 34, 88, 50, 94, 72, 80, 78, 70, 66, 76, 92, 88, 126]); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(66, 46, 4, 0, 6.29); g.fill(); g.globalCompositeOperation = 'source-over'; }
+            else if (k === 'bishop') { g.beginPath(); g.ellipse(64, 62, 19, 30, 0, 0, 6.29); g.fill(); g.beginPath(); g.arc(64, 24, 7, 0, 6.29); g.fill(); poly([52, 92, 76, 92, 90, 126, 38, 126]); g.fillRect(46, 88, 36, 7);
+                g.globalCompositeOperation = 'destination-out'; g.lineWidth = 5; g.beginPath(); g.moveTo(58, 66); g.lineTo(74, 44); g.stroke(); g.globalCompositeOperation = 'source-over'; }
+            else if (k === 'queen') { poly([36, 66, 30, 30, 48, 54, 64, 18, 80, 54, 98, 30, 92, 66]); poly([42, 66, 86, 66, 78, 96, 90, 126, 38, 126, 50, 96]);
+                [[30, 28], [64, 16], [98, 28]].forEach(function (c) { g.beginPath(); g.arc(c[0], c[1], 6, 0, 6.29); g.fill(); }); }
+            else { g.fillRect(60, 6, 8, 34); g.fillRect(49, 15, 30, 8); poly([44, 40, 84, 40, 76, 68, 52, 68]); poly([50, 68, 78, 68, 90, 126, 38, 126]); }
+        });
+    }
+    /* the squares a piece attacks from (x, y): the plan lit on the floor (sliders reach four squares in the picture) */
+    function _obChessPlan(k, x, y) {
+        var out = [], i, D8 = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+        var bw = (typeof CONFIG !== 'undefined' && CONFIG.boardWidth) || 99, bh = (typeof CONFIG !== 'undefined' && CONFIG.boardHeight) || bw;
+        function add(dx, dy) { var X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < bw && Y < bh) out.push({ x: X, y: Y, r: Math.max(Math.abs(dx), Math.abs(dy)) }); }
+        function ray(dirs, n) { dirs.forEach(function (d) { for (var q = 1; q <= n; q++) add(d[0] * q, d[1] * q); }); }
+        if (k === 'pawn') ray(D8.slice(4), 1);
+        else if (k === 'king') ray(D8, 1);
+        else if (k === 'knight') [[1, 2], [2, 1], [-1, 2], [-2, 1], [1, -2], [2, -1], [-1, -2], [-2, -1]].forEach(function (d) { add(d[0], d[1]); });
+        else if (k === 'rook') ray(D8.slice(0, 4), 4);
+        else if (k === 'bishop') ray(D8.slice(4), 4);
+        else ray(D8, 4);
+        return out;
+    }
+    /* the squares the piece crosses on its way to (tx, ty) (the knight: two along, one across) */
+    function _obChessWay(k, sx, sy, tx, ty) {
+        var out = [], dx = tx - sx, dy = ty - sy, i;
+        if (k === 'knight') {
+            if (Math.abs(dx) >= Math.abs(dy)) { for (i = 1; i <= Math.abs(dx); i++) out.push({ x: sx + Math.sign(dx) * i, y: sy }); if (dy) out.push({ x: tx, y: ty }); }
+            else { for (i = 1; i <= Math.abs(dy); i++) out.push({ x: sx, y: sy + Math.sign(dy) * i }); if (dx) out.push({ x: tx, y: ty }); }
+            return out;
+        }
+        var n = Math.max(Math.abs(dx), Math.abs(dy));
+        for (i = 1; i <= n; i++) out.push({ x: sx + Math.round(dx * i / n), y: sy + Math.round(dy * i / n) });
+        return out;
+    }
+    /* THE MOVE (windup, every piece): the board shows under it: every square this piece attacks lights in ivory and ebony,
+       then only the way it goes stays, in gold, square by square to the one it takes */
+    function _obChessPlanFx(k) {
+        return function (sx, sy, p) {
+            if (_obOff() || p.tx == null || (_ftGone(sx, sy) && _ftGone(p.tx, p.ty))) return;
+            var F = _nrvFrame(sx, sy), ts = F.ts, H0 = Math.max(320, p.holdMs || 700), bt = _ftBeat(sx, sy, H0);
+            var plan = _obChessPlan(k, sx, sy), way = _obChessWay(k, sx, sy, p.tx, p.ty), sq = [], gold = [], i, tex = _obSquareTex();
+            function lay(t, col, add) {
+                if (!_pzSeen(t.x, t.y)) return null;
+                var W = _worldPos(t.x, t.y), m = _pzMesh(new THREE.PlaneGeometry(ts * 0.94, ts * 0.94), add ? _pzGlow(col, tex) : _pzSolid(col, tex, { side: THREE.DoubleSide, depthWrite: false }), F.g, W.x - F.wp.x, W.y - F.wp.y + ts * (add ? 0.04 : 0.03), W.z - F.wp.z);
+                m.rotation.x = -Math.PI / 2; m.renderOrder = add ? 158 : 156; return m;
+            }
+            for (i = 0; i < plan.length; i++) { var m = lay(plan[i], (plan[i].x + plan[i].y) % 2 ? _OB.ebony : _OB.ivory, false); if (m) sq.push({ m: m, r: plan[i].r }); }
+            for (i = 0; i < way.length; i++) { var g2 = lay(way[i], _OB.gold, true); if (g2) gold.push({ m: g2, i: i }); }
+            var own = lay({ x: sx, y: sy }, _OB.gold, true), T = Math.min(H0 * 0.55, 520);
+            return _sigRunOwned(F.g, H0 + 520, function (el) {
+                var H = bt.H();
+                for (var j = 0; j < sq.length; j++) { var d0 = 45 * (sq[j].r - 1); sq[j].m.material.opacity = 0.72 * _pzEnv(el, d0, d0 + 90, T, T + 220); var s = 0.6 + 0.4 * _sigEaseOutBack(_sigClamp01((el - d0) / 160)); sq[j].m.scale.set(s, s, 1); }
+                for (var q = 0; q < gold.length; q++) { var g0 = T * 0.7 + gold[q].i * 60, last = gold[q].i === way.length - 1;
+                    gold[q].m.material.opacity = (last ? 0.85 : 0.6) * _pzEnv(el, g0, g0 + 80, H + (last ? 240 : 0), H + (last ? 520 : 200)) * (0.8 + 0.2 * Math.sin(el * 0.02)); }
+                if (own) own.material.opacity = 0.5 * _pzEnv(el, 0, 100, T, T + 300);
+            });
+        };
+    }
+    /* THE CAPTURE (burst, every piece): the square is taken: it stamps white, the piece's mark is left on it in gold, chips of
+       the board fly; then each piece's own hand: o.streaks = blades of light through the square (angles off the way it came),
+       o.bits / o.dust / o.shake = how hard it lands, o.ring2 = a second ring, o.court = the eight squares round it bow gold */
+    function _obChessTake(k, o) {
+        return function (p) {
+            if (_ftGone(p.tx, p.ty)) return;
+            var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, d = p.sx != null ? _ftDir(p.sx, p.sy, p.tx, p.ty, F) : { x: 0, z: 1, yaw: 0 }, tex = _obSquareTex();
+            var stamp = _ftFlat(F, tex, 0xffffff, ts * 0.04, true), mark = _svFloor(F, _obPieceTex(k), ts * 0.56, ts * 0.7, _OB.gold, { add: true, y: 0.05 });
+            var side = _ftFlat(F, _sigRingTex(), C[0], ts * 0.03, true), st = [], i;
+            var hold = new THREE.Group(); hold.rotation.y = d.yaw || 0; F.g.add(hold);
+            (o.streaks || []).forEach(function (a) { var piv = new THREE.Group(); piv.rotation.y = a; hold.add(piv);
+                var m = _pzMesh(new THREE.PlaneGeometry(ts * 0.2, ts * (o.len || 2.2)), _pzGlow(st.length % 2 ? C[0] : _OB.ivory, _ftLanceTex()), piv, 0, ts * 0.08, 0); m.rotation.x = Math.PI / 2; st.push(m); });
+            var court = [];
+            if (o.court) for (i = 0; i < 8; i++) { var cx = [1, 1, 0, -1, -1, -1, 0, 1][i], cy = [0, 1, 1, 1, 0, -1, -1, -1][i]; if (!_pzSeen(p.tx + cx, p.ty + cy)) continue;
+                var W = _worldPos(p.tx + cx, p.ty + cy), cm = _pzMesh(new THREE.PlaneGeometry(ts * 0.94, ts * 0.94), _pzGlow(_OB.gold, tex), F.g, W.x - F.wp.x, W.y - F.wp.y + ts * 0.04, W.z - F.wp.z); cm.rotation.x = -Math.PI / 2; court.push({ m: cm, i: i }); }
+            var chips = _ftBits(F, o.bits || 10, _ftRockTex(), [_OB.ivory, 0x4a4450, 0xcfc6ae], { y: ts * 0.06, speed: o.speed || 1.1, up: o.up || 1.1, size: 0.05, ms: 800 });
+            _ftDust(F, o.dust || 8, ts * 0.3, 0xcfc6ae, { v: o.speed || 0.9 });
+            if (o.ring2) _sigShockRing3D(p.tx, p.ty, { color: _OB.ivory, r0: ts * 0.15, r1: ts * 1.3, ms: 420 });
+            try { _sigShake(o.shake || 'light'); } catch (e) {}
+            return _sigRunOwned(F.g, 1700, function (el) {
+                var ss = ts * 0.94 * (1.5 - 0.5 * _sigEaseOutCubic(_sigClamp01(el / 120))); stamp.scale.set(ss, ss, 1); stamp.material.opacity = 0.9 * _pzEnv(el, 0, 30, 110, 380);
+                mark.material.opacity = 0.9 * _pzEnv(el, 90, 200, 1100, 1700); var ms = 0.8 + 0.2 * _sigEaseOutBack(_sigClamp01((el - 90) / 200)); mark.scale.set(ms, ms, 1);
+                var rs = ts * (0.5 + 0.8 * _sigEaseOutCubic(_sigClamp01(el / 340))); side.scale.set(rs, rs, 1); side.material.opacity = 0.65 * _pzEnv(el, 0, 40, 200, 560);
+                for (var j = 0; j < st.length; j++) { var kk = _sigEaseOutCubic(_sigClamp01(el / 160)); st[j].position.z = ts * (o.len || 2.2) * (kk - 0.5) * 0.9; st[j].scale.y = 0.3 + 0.7 * kk; st[j].material.opacity = 0.75 * _pzEnv(el, 0, 30, 170, 460); }
+                for (var q = 0; q < court.length; q++) { var c0 = 120 + court[q].i * 45; court[q].m.material.opacity = 0.6 * _pzEnv(el, c0, c0 + 90, c0 + 260, c0 + 620); }
+                chips(el);
+            });
+        };
+    }
+    _PZ_SIGS.obPawn = _obChessTake('pawn', { streaks: [0], len: 1.5, bits: 7, dust: 5 });
+    _PZ_SIGS.obKnight = _obChessTake('knight', { bits: 14, dust: 14, speed: 1.4, up: 1.6, ring2: true, shake: 'normal' });
+    _PZ_SIGS.obBishop = _obChessTake('bishop', { streaks: [0, 0.16, -0.16], len: 3.0, bits: 9 });
+    _PZ_SIGS.obRook = _obChessTake('rook', { streaks: [0], len: 2.4, bits: 18, dust: 16, speed: 1.6, up: 1.3, ring2: true, shake: 'normal' });
+    _PZ_SIGS.obQueen = _obChessTake('queen', { streaks: [0, 0.785, 1.571, 2.356, 3.142, 3.927, 4.712, 5.498], len: 2.6, bits: 14, dust: 10, ring2: true, shake: 'normal' });
+    _PZ_SIGS.obKing = _obChessTake('king', { court: true, bits: 10, dust: 12, ring2: true, shake: 'normal' });
+
+    /* ── 🚗 THE HONDA CIVIC: the looks it had (the tyre lines, the headlamp flash, the gas, the dial) stay; this adds the things
+       a car on a street throws about: the rev before it goes, the cones and barrels it goes through, soot you can see, a blue
+       flame at the pipe, and a chalk outline where Vehicular Manslaughter stopped ── */
+    var _obCar = {};
+    function _obFacing(uid) {
+        try {
+            var u = (typeof unitFromId === 'function') ? unitFromId(uid) : null;
+            var f = (u && typeof GAME !== 'undefined' && GAME.getUnitFacing) ? GAME.getUnitFacing(u) : (u && u.facing);
+            if (f && (f.dx || f.dy)) { var L = Math.hypot(f.dx, f.dy); return { x: f.dx / L, z: f.dy / L }; }
+        } catch (e) {}
+        return { x: 0, z: 1 };
+    }
+    function _obCarNote(x, y, d) { _obCar[x + ',' + y] = { x: d.x, z: d.z, t: performance.now() }; }
+    function _obCarDir(x, y) { var c = _obCar[x + ',' + y]; return c && performance.now() - c.t < 8000 ? c : { x: 0, z: 1 }; }
+    /* a puff of exhaust: a lumpy cloud with a shaded underside (white: the sprite tints it) */
+    function _obSootTex() {
+        return _pzTex('ob-soot', 128, 128, function (g, w, h) {
+            var R = _sigRand(0x5007), i, L = [];
+            for (i = 0; i < 9; i++) L.push({ x: w / 2 + (R() - 0.5) * w * 0.5, y: h / 2 + (R() - 0.5) * h * 0.42, r: w * (0.13 + R() * 0.11) });
+            g.fillStyle = 'rgba(120,120,120,1)'; for (i = 0; i < L.length; i++) { g.beginPath(); g.arc(L[i].x, L[i].y + 5, L[i].r + 3, 0, 6.283); g.fill(); }
+            g.fillStyle = 'rgba(255,255,255,1)'; for (i = 0; i < L.length; i++) { g.beginPath(); g.arc(L[i].x, L[i].y, L[i].r, 0, 6.283); g.fill(); }
+            g.fillStyle = 'rgba(190,190,190,0.55)'; for (i = 0; i < L.length; i++) { g.beginPath(); g.arc(L[i].x + 3, L[i].y + L[i].r * 0.35, L[i].r * 0.62, 0, 3.1416); g.fill(); }
+        });
+    }
+    /* the flame at a tailpipe: a long tongue, a white core, shock diamonds down it (white: the sheet tints it) */
+    function _obFlameTex() {
+        return _pzTex('ob-flame', 64, 256, function (g, w, h) {
+            var gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.75)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+            g.fillStyle = gr; g.beginPath(); g.moveTo(w * 0.18, 0); g.bezierCurveTo(w * 0.02, h * 0.35, w * 0.3, h * 0.7, w * 0.5, h); g.bezierCurveTo(w * 0.7, h * 0.7, w * 0.98, h * 0.35, w * 0.82, 0); g.closePath(); g.fill();
+            g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(255,255,255,0.9)';
+            for (var i = 0; i < 4; i++) { var y = h * (0.1 + i * 0.16), r = w * (0.2 - i * 0.03); g.beginPath(); g.moveTo(w / 2, y - r * 1.5); g.lineTo(w / 2 + r, y); g.lineTo(w / 2, y + r * 1.5); g.lineTo(w / 2 - r, y); g.closePath(); g.fill(); }
+        });
+    }
+    /* a headlamp's throw on the road: a fan that widens and thins */
+    function _obLampTex() {
+        return _pzTex('ob-lamp', 128, 256, function (g, w, h) {
+            var gr = g.createLinearGradient(0, h, 0, 0); gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(0.6, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+            g.fillStyle = gr; g.beginPath(); g.moveTo(w * 0.42, h); g.lineTo(w * 0.58, h); g.lineTo(w * 0.98, 0); g.lineTo(w * 0.02, 0); g.closePath(); g.fill();
+        });
+    }
+    /* the chalk outline: a body drawn round on the road, the way the police leave it (chalk white, broken strokes) */
+    function _obChalkTex() {
+        return _pzTex('ob-chalk', 256, 256, function (g, w, h) {
+            var R = _sigRand(0xc4a1);
+            g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 6; g.lineCap = 'round'; g.lineJoin = 'round'; g.setLineDash([26, 5]);
+            g.beginPath();
+            g.arc(128, 44, 22, 0.6 * Math.PI, 2.4 * Math.PI);                                            /* the head */
+            g.lineTo(150, 78); g.lineTo(214, 60); g.lineTo(222, 82); g.lineTo(158, 108);                 /* an arm thrown up */
+            g.lineTo(156, 160); g.lineTo(196, 222); g.lineTo(172, 236); g.lineTo(130, 180);              /* a leg out */
+            g.lineTo(112, 240); g.lineTo(86, 234); g.lineTo(100, 160); g.lineTo(98, 112);                /* the other, straight */
+            g.lineTo(44, 138); g.lineTo(34, 116); g.lineTo(104, 76); g.closePath(); g.stroke();
+            g.setLineDash([]); g.fillStyle = 'rgba(255,255,255,0.5)';
+            for (var i = 0; i < 60; i++) g.fillRect(R() * w, R() * h, 1.5, 1.5);                         /* chalk dust */
+        });
+    }
+    /* a sheet lying on the road from the frame's middle out along +Z of `hold` (hold is turned to the way the car points) */
+    function _obRoad(hold, tex, w, l, color, add, y, z0) {
+        var geo = new THREE.PlaneGeometry(w, l); geo.rotateX(-Math.PI / 2); geo.translate(0, 0, -l / 2);
+        return _pzMesh(geo, add ? _pzGlow(color, tex) : _pzSolid(color, tex, { side: THREE.DoubleSide, depthWrite: false }), hold, 0, y || 3, z0 || 0);
+    }
+    /* things knocked flying: n copies of a prop thrown from (x, z), one bounce, lying where they stop, then gone */
+    function _obToss(F, key, n, size, o) {
+        var ts = F.ts, L = [], a0 = Math.atan2(o.d.z, o.d.x);
+        for (var i = 0; i < n; i++) {
+            var B = _obP(key, size * rn(0.9, 1.1), F.g, { fit: 'h', lift: 1.35 }); if (!B) continue;
+            var an = a0 + rn(-(o.fan || 0.9), o.fan || 0.9), sp = rn(0.7, 1.5) * (o.speed || 1) * ts;
+            B.g.rotation.order = 'YXZ';
+            L.push({ B: B, x: (o.x || 0) + rn(-0.1, 0.1) * ts, z: (o.z || 0) + rn(-0.1, 0.1) * ts, y: size * 0.5, vx: Math.cos(an) * sp, vz: Math.sin(an) * sp, vy: rn(1.3, 2.3) * ts * (o.up || 1),
+                rx: rn(-9, 9), rz: rn(-9, 9), ry: rn(0, 6.28), n: 0, d: rn(0, o.spread || 60), h: size * 0.28 });
+        }
+        var last = 0, G = 5.2 * ts, life = o.ms || 1700;
+        return function (el) {
+            var dt = Math.min(0.05, Math.max(0, (el - last) / 1000)); last = el;
+            for (var i = 0; i < L.length; i++) {
+                var b = L[i], e = el - b.d; if (e < 0) { _obVis(b.B, 0); continue; }
+                if (b.n < 2) {
+                    b.vy -= G * dt; b.x += b.vx * dt; b.z += b.vz * dt; b.y += b.vy * dt;
+                    if (b.y <= b.h) { b.y = b.h; b.n++; b.vy = -b.vy * 0.36; b.vx *= 0.5; b.vz *= 0.5; b.rx *= 0.4; b.rz *= 0.4; if (b.n === 1 && _canSpawn()) _pzP(F, b.x, 3, b.z, { sprite: 'dust-puff', ml: 380, size0: ts * 0.08, size1: ts * 0.22, vz: ts * 0.15, opacity0: 0.5 }); }
+                    b.B.g.rotation.x += b.rx * dt; b.B.g.rotation.z += b.rz * dt;
+                } else { b.B.g.rotation.x += (Math.PI / 2 - b.B.g.rotation.x % 6.283) * 0.2; }      /* it comes to rest on its side */
+                b.B.g.position.set(b.x, b.y, b.z); b.B.g.rotation.y = b.ry;
+                _obVis(b.B, _pzEnv(e, 0, 40, life - 320, life));
+            }
+        };
+    }
+    /* the rev (windup of the two charges): the lamps come on down the lane, the back wheels spin and smoke; `big` = full beam */
+    function _obRev(big) {
+        return function (sx, sy, p) {
+            if (_obOff() || p.tx == null) return;
+            var F0 = _nrvFrame(sx, sy), d = _ftDir(sx, sy, p.tx, p.ty, F0);
+            if (d.self) { _sigDisposeGroup(F0.g); return; }
+            _obCarNote(p.tx, p.ty, d); _obCarNote(sx, sy, d);
+            if (_ftGone(sx, sy)) { _sigDisposeGroup(F0.g); return; }
+            var F = F0, ts = F.ts, H = Math.max(300, p.holdMs || 700), hold = new THREE.Group(); hold.rotation.y = d.yaw; F.g.add(hold);
+            var lamps = [], s, last = 0;
+            for (s = -1; s <= 1; s += 2) {
+                var l = _obRoad(hold, _obLampTex(), ts * (big ? 0.85 : 0.6), ts * (big ? 2.6 : 1.7), big ? 0xfff6d8 : 0xf0d890, true, 3.5, 0);
+                l.rotation.y = Math.PI; l.position.set(s * ts * 0.17, 3.5, ts * 0.4); lamps.push(l);
+                var eye = _pzSprN(0xfff2c0, ts * (big ? 0.3 : 0.2), _ftDotTex(), hold); eye.position.set(s * ts * 0.17, ts * 0.2, ts * 0.42); eye.material.blending = THREE.AdditiveBlending; lamps.push(eye);
+            }
+            var puffs = [];
+            return _sigRunOwned(F.g, H + 900, function (el) {
+                var on = _pzEnv(el, 60, 160, H, H + 240), fl = big ? 0.75 + 0.25 * Math.sin(el * 0.045) : 1, i;
+                for (i = 0; i < lamps.length; i++) lamps[i].material.opacity = (i % 2 ? 0.95 : 0.5) * on * fl;
+                if (el < H && el - last > (big ? 45 : 70) && puffs.length < 60) { last = el;
+                    for (var s = -1; s <= 1; s += 2) {
+                        var sm = _pzSprN(big ? 0xd8d8d8 : 0xbdbdbd, ts * 0.1, _obSootTex(), F.g);
+                        puffs.push({ s: sm, t0: el, x: -d.x * ts * 0.34 - d.z * s * ts * 0.17, z: -d.z * ts * 0.34 + d.x * s * ts * 0.17, vx: -d.x * ts * rn(0.25, 0.7) + rn(-0.15, 0.15) * ts, vz: -d.z * ts * rn(0.25, 0.7) + rn(-0.15, 0.15) * ts,
+                            life: rn(420, 700), r0: rn(0, 6.28), k: el / H });
+                    }
+                }
+                for (i = 0; i < puffs.length; i++) { var b = puffs[i], u = (el - b.t0) / b.life; if (u >= 1) { b.s.visible = false; continue; }
+                    var sz = ts * (0.1 + (0.22 + 0.16 * b.k) * u); b.s.scale.set(sz, sz, 1); b.s.position.set(b.x + b.vx * u * 0.6, ts * (0.05 + 0.3 * u), b.z + b.vz * u * 0.6);
+                    b.s.material.rotation = b.r0 + u; b.s.material.opacity = 0.75 * (1 - u) * Math.min(1, u * 6); }
+            });
+        };
+    }
+    /* RAM CHARGE, the hit (burst): the cones it went through fly off its nose, glass and plastic with them */
+    _PZ_SIGS.obRam = function (p) {
+        if (_ftGone(p.tx, p.ty)) return;
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts, d = _obCarDir(p.tx, p.ty);
+        var cones = _obToss(F, 'obCone', 3, ts * 0.24, { d: d, x: d.x * ts * 0.25, z: d.z * ts * 0.25, speed: 1.25, up: 1 });
+        var glass = _ftBits(F, 10, _ftDotTex(), [0xd9f4ff, 0xffffff, 0xffb347], { x: d.x * ts * 0.2, z: d.z * ts * 0.2, y: ts * 0.28, speed: 1.1, up: 1.1, size: 0.035, ms: 700 });
+        _ftSparks(F, d.x * ts * 0.25, ts * 0.25, d.z * ts * 0.25, 8, 0xffd27a, ts * 1.4);
+        return _sigRunOwned(F.g, 1800, function (el) { cones(el); glass(el); });
+    };
+    /* VEHICULAR MANSLAUGHTER, the hit (burst): barrels and cones everywhere, and when the dust is down a chalk outline on the road */
+    _PZ_SIGS.obManslaughter = function (p) {
+        if (_ftGone(p.tx, p.ty)) return;
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, d = _obCarDir(p.tx, p.ty);
+        var barrels = _obToss(F, 'obBarrel', 2, ts * 0.34, { d: d, x: d.x * ts * 0.2, z: d.z * ts * 0.2, speed: 1.1, up: 1.25, fan: 0.6, ms: 2100 });
+        var cones = _obToss(F, 'obCone', 4, ts * 0.24, { d: d, x: d.x * ts * 0.2, z: d.z * ts * 0.2, speed: 1.6, up: 1.4, fan: 1.5, ms: 2100, spread: 90 });
+        var glass = _ftBits(F, 16, _ftDotTex(), [0xd9f4ff, 0xffffff, 0xffb347, 0xc82020], { y: ts * 0.3, speed: 1.5, up: 1.4, size: 0.04, ms: 800 });
+        var chalk = _ftFlat(F, _obChalkTex(), 0xffffff, ts * 0.022, false), side = _ftFlat(F, _sigRingTex(), C[0], ts * 0.03, true);
+        chalk.rotation.z = Math.atan2(d.x, d.z) + 0.5;
+        _ftDust(F, 12, ts * 0.3, 0xb8b0a0, { v: 0.8, size: 1.1 });
+        _ftSparks(F, 0, ts * 0.25, 0, 12, 0xffd27a, ts * 1.6);
+        try { _sigShake('heavy'); } catch (e) { try { _sigShake('normal'); } catch (e2) {} }
+        return _sigRunOwned(F.g, 3000, function (el) {
+            barrels(el); cones(el); glass(el);
+            var cs = ts * 0.82; chalk.scale.set(cs, cs, 1); chalk.material.opacity = 0.9 * _pzEnv(el, 380, 700, 2500, 3000);
+            var rs = ts * (0.5 + 1.2 * _sigEaseOutCubic(_sigClamp01(el / 420))); side.scale.set(rs, rs, 1); side.material.opacity = 0.6 * _pzEnv(el, 0, 50, 260, 600);
+        });
+    };
+    /* the car's own way (windup of the two it casts on itself): where its tailpipe is */
+    function _obCarSelf(sx, sy, p) { if (_obOff()) return; _obCarNote(sx, sy, _obFacing(p.uid)); }
+    /* EXHAUST CLOUD (burst): soot you can see. Fat grey puffs roll out of the pipe and over the nine squares, and hang */
+    _PZ_SIGS.obExhaust = function (p) {
+        if (_ftGone(p.tx, p.ty)) return;
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts, d = _obCarDir(p.tx, p.ty), puffs = [], cols = [0x6a6660, 0x4e4a46, 0x8a857c, 0x3c3a38];
+        var px = -d.x * ts * 0.42, pz = -d.z * ts * 0.42;
+        for (var i = 0; i < 18; i++) {
+            var s = _pzSprN(cols[i % 4], ts * 0.2, _obSootTex(), F.g), an = rn(0, 6.283), r = ts * rn(0.35, 1.35);
+            puffs.push({ s: s, tx: Math.cos(an) * r, tz: Math.sin(an) * r, d: i * 45 + rn(0, 40), sz: ts * rn(0.5, 0.85), y: ts * rn(0.2, 0.5), r0: rn(0, 6.28), rs: rn(-0.5, 0.5), life: rn(1700, 2300) });
+        }
+        var stain = _ftFlat(F, _sigBurstTex(), 0x1a1816, ts * 0.02, false);
+        return _sigRunOwned(F.g, 3200, function (el) {
+            for (var i = 0; i < puffs.length; i++) {
+                var b = puffs[i], e = el - b.d; if (e < 0) continue;
+                var u = _sigClamp01(e / b.life), go = _sigEaseOutCubic(_sigClamp01(e / 700)), sz = b.sz * (0.25 + 0.75 * go) * (1 + 0.15 * u);
+                b.s.position.set(px + (b.tx - px) * go, ts * 0.12 + b.y * go + ts * 0.25 * u, pz + (b.tz - pz) * go);
+                b.s.scale.set(sz, sz, 1); b.s.material.rotation = b.r0 + b.rs * e * 0.001; b.s.material.opacity = 0.82 * _pzEnv(e, 0, 140, b.life * 0.6, b.life);
+            }
+            var ss = ts * (0.6 + 2.2 * _sigEaseOutCubic(_sigClamp01(el / 900))); stain.scale.set(ss, ss, 1); stain.material.opacity = 0.3 * _pzEnv(el, 100, 600, 2400, 3200);
+        });
+    };
+    /* NITRO BOOST (burst): the bottle opens. Two blue flames stand out of the pipe with shock diamonds in them, the road behind lit blue */
+    _PZ_SIGS.obNitro = function (p) {
+        if (_ftGone(p.tx, p.ty)) return;
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts, d = _obCarDir(p.tx, p.ty), hold = new THREE.Group(); hold.rotation.y = Math.atan2(d.x, d.z); F.g.add(hold);
+        var fl = [], s;
+        for (s = -1; s <= 1; s += 2) for (var k = 0; k < 2; k++) {
+            var geo = new THREE.PlaneGeometry(ts * 0.26, 1); geo.translate(0, -0.5, 0); geo.rotateX(Math.PI / 2);          /* the tongue runs out along -Z */
+            var m = _pzMesh(geo, _pzGlow(k ? 0xffffff : _OB.nitro, _obFlameTex()), hold, s * ts * 0.1, ts * 0.11, -ts * 0.42);
+            m.rotation.z = k * Math.PI / 2; fl.push(m);
+        }
+        var road = _obRoad(hold, _obLampTex(), ts * 0.7, ts * 1.6, _OB.nitro, true, 3.5, -ts * 0.4);
+        var n = 0;
+        return _sigRunOwned(F.g, 1700, function (el) {
+            var on = _pzEnv(el, 0, 90, 1250, 1700), kick = 1 + 0.9 * _pzEnv(el, 0, 60, 120, 420);
+            for (var i = 0; i < fl.length; i++) { var L = ts * (0.8 + 0.16 * Math.sin(el * 0.06 + i * 1.7)) * kick * (i % 2 ? 0.6 : 1); fl[i].scale.set(1, 1, L); fl[i].material.opacity = (i % 2 ? 0.9 : 0.8) * on; }
+            road.material.opacity = 0.5 * on * (0.8 + 0.2 * Math.sin(el * 0.05));
+            if (el < 1200 && el > n * 55 && _canSpawn()) { n++; _pzP(F, -d.x * ts * (0.5 + rn(0, 0.4)), ts * 0.12, -d.z * ts * (0.5 + rn(0, 0.4)), { sprite: 'spark', tint: _OB.nitro, ml: rn(200, 380), size0: ts * 0.05, size1: ts * 0.01, vx: -d.x * ts * rn(0.8, 1.8), vy: -d.z * ts * rn(0.8, 1.8), vz: ts * rn(0, 0.4), opacity0: 1 }); }
+        });
+    };
+
+    var _OB_BURST = { nrAspsKiss: 'obAsp', nrPrepareTomb: 'obTomb', nrEyeOfRa: 'obRa', nrHarpoonGun: 'obHarpoon', nrDepthCharge: 'obCharge', nrPressureWave: 'obPressure',
+        nrPincerClaw: 'obClaw', nrBioLash: 'obLash', nrJetPulse: 'obJetHit', nrVenomInjector: 'obInject', nrAbyssalOverload: 'obOverload',
+        chessPawn: 'obPawn', chessKnight: 'obKnight', chessBishop: 'obBishop', chessRook: 'obRook', chessQueen: 'obQueen', chessKing: 'obKing',
+        raceRamCharge: 'obRam', raceMissileBarrage: 'obManslaughter', raceExhaustCloud: 'obExhaust', raceNitroBoost: 'obNitro' };
+    var _OB_WINDUP = { nrAspsKiss: _obAspRise, nrPrepareTomb: _obTombRite, nrEyeOfRa: _obRaOpen, nrHarpoonGun: _obHarpoonFly, nrDepthCharge: _obChargeLob, nrPressureWave: _obPressureGather,
+        nrPincerClaw: _obClawShoot, nrBioLash: _obLashCharge, nrJetPulse: _obJet, nrVenomInjector: _obInjectReady, nrAbyssalOverload: _obOverCharge,
+        chessPawn: _obChessPlanFx('pawn'), chessKnight: _obChessPlanFx('knight'), chessBishop: _obChessPlanFx('bishop'), chessRook: _obChessPlanFx('rook'), chessQueen: _obChessPlanFx('queen'), chessKing: _obChessPlanFx('king'),
+        raceRamCharge: _obRev(false), raceMissileBarrage: _obRev(true), raceExhaustCloud: _obCarSelf, raceNitroBoost: _obCarSelf };
+
+    /* ── the wiring: the travels on the windup, the hits on the burst, the generic element hit quieted ── */
+    var _OB_OLD_BURST = {};
+    Object.keys(_OB_BURST).forEach(function (id) {
+        var sig = _OB_BURST[id];
+        _OB_OLD_BURST[id] = _CHPG_ON_BURST[id] || null;
+        _CHPG_ON_BURST[id] = function (p) {
+            if (_obOff()) { if (_OB_OLD_BURST[id]) return _OB_OLD_BURST[id](p); return; }
+            if (!_pzOnce('ob:' + id + '@' + p.sx + ',' + p.sy, 350)) return;
+            p.ob = _ftBeats[p.sx + ',' + p.sy] || null;
+            _ftBeatHit(p.sx, p.sy);
+            return _PZ_SIGS[sig](p);
+        };
+        if (!SPELL_MAP[id]) SPELL_MAP[id] = { impact: 'lmxQuiet_fx', aoe: 'lmxQuiet_fx', aura: 'lmxQuiet_fx' };
+    });
+    var _OB_OLD_WINDUP = {};
+    Object.keys(_OB_WINDUP).forEach(function (id) {
+        _OB_OLD_WINDUP[id] = _BUG_ON_WINDUP[id] || null;
+        _BUG_ON_WINDUP[id] = function (sx, sy, p) {
+            if (_obOff()) { if (_OB_OLD_WINDUP[id]) return _OB_OLD_WINDUP[id](sx, sy, p); return; }
+            return _OB_WINDUP[id](sx, sy, p || {});
+        };
+    });
+    /* the Lash's jumps: battle.js fires ONE 'chain' beat with every body it jumps to; the hop def is quiet and hands the list here */
+    EFFECTS['obLashHop_fx'] = _pzDef('lmxQuiet', { pzOwn: true }); EFFECTS['obLashHop_fx'].sigChainGeom = true;
+    if (SPELL_MAP.nrBioLash && !SPELL_MAP.nrBioLash.chain) SPELL_MAP.nrBioLash.chain = 'obLashHop_fx';
+    if (!_spell3DGeometry.nrBioLash) _spell3DGeometry.nrBioLash = function (tx, ty, r, x) {
+        if (_obOff() || !x || !x.chain || x.chain.length < 2) return null;
+        var st = x.staggerMs != null ? x.staggerMs : 140;
+        for (var i = 1; i < x.chain.length && i < 6; i++) (function (a, b, i) {
+            _fxDelay(function () { if (_suppressed()) return; try { _PZ_SIGS.obLash({ tx: b.x, ty: b.y, sx: a.x, sy: a.y, obN: i }); } catch (e) {} }, i * Math.max(st, 150));
+        })(x.chain[i - 1], x.chain[i], i);
+        return null;
+    };
+    /* in the hand through the cast (the held prop rides the caster's own hand bone) */
+    _HELD_PROPS.nrHarpoonGun = { key: 'obHarpoon', m: 1.0, grip: { c: [0.36, -0.07, 0], down: [0, -1, 0], barrel: [-1, 0, 0] } };
+    _HELD_PROPS.nrPrepareTomb = { key: 'obAnkh', m: 0.5, grip: { c: [0, -0.7, 0], down: [0, -1, 0], barrel: [0, 0, 1] } };
+    /* ════ end of THE ODD BODIES' SPELL POLISH ════ */
 
     /* ════ TAX EXEMPT (2026-11-17, mondo's ask): a green TAX EXEMPT stamp slams onto the floor under the unit, a white receipt
        floats up beside it and is torn in two, and blue mana motes (the MP it will not pay) rise into the body ════ */

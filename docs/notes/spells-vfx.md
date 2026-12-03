@@ -6133,3 +6133,46 @@ THE FIX, one shared path, no per-unit stage copies:
   model go with it.
 Probes (repo-only): `playtest_stage_forms.js` (one race, every spell shot at marks), `playtest_stage_audit.js` (every race, every spell,
 errors + no-preview listed to shots/stage/audit-<w>.json, WORKERS=3).
+
+## THE ODD BODIES' SPELL POLISH (2026-12-03, spell polish thread 4)
+mondo 11-28: "go for it, dont worry about the seven 2d only races at all and dont make any code generated sounds". Thread 4 of the
+spell polish plan: the Jellyfish UFO, the Pharaoh, the Deep Sea Diver, the Voidweaver, the Chess Piece, the Honda Civic, the Door Agent
+(28 rows of `spell-polish/spell_audit.csv`). The capture sheet came first (project files `spell-polish/thread4/before/`):
+- **Left as they are (7):** the Voidweaver's Venom Fang / Dimensional Web / Dimensional Fold (the 11-28 remake gave them the jaws, the
+  drawn web, the portal and the clips vwBite / vwWeave / vwFold) and the Door Agent's four (the Door Gun shot and real door models).
+- **New look + own cast move (21):** block "THE ODD BODIES' SPELL POLISH" in three-vfx-effects.js (after the showbiz block; kill switch
+  `window.EW_NO_OB_VFX`). Travels ride the windup beat (`_OB_WINDUP` -> `_BUG_ON_WINDUP`), hits ride the burst (`_OB_BURST` ->
+  `_CHPG_ON_BURST` -> `_PZ_SIGS.ob*`); online.js relays both beats, so the guest sees the same. No sound cues at all.
+
+| Spell | Look | Cast move |
+|---|---|---|
+| Asp's Kiss | the cobra model rises out of the sand beside the victim, sways, strikes; fang holes + venom | `Gentlemans_Bow` (lib 8) |
+| Prepare the Tomb | the gold ankh (new Meshy prop) in his hand, a ring of temple signs, the four canopic jars | `Cheer_with_One_Hand_Up` (lib 13) |
+| Eye of Ra | a drawn sun disc with the Eye opens over him, the beam scorches the lane | `Skill_02` (lib 8) |
+| Harpoon Gun | the harpoon gun model in her hand, the barbed bolt on a cable, reeled in | `Side_Shot` (lib 8) |
+| Depth Charge | the depth charge drum (new Meshy prop) lobbed from her hands; a column of water, a ring wave | `Over_Shoulder_Throw` (lib 8) |
+| Pressure Wave | water gathers at her, a wall of water runs the lane with pressure rings | `Crouch_and_Push_Forward` (lib 13) |
+| Pincer Claw | a jointed arm with a two-jaw pincer shoots out, shuts, reels | pose `jufClaw` |
+| Bioelectric Lash | a whip of lightning from the bell, lichtenberg burn; EVERY JUMP drawn (see below) | pose `jufLash` |
+| Jet Pulse | drawn puff rings down the lane, a water jet; a ring wave at the hit | pose `jufJet` |
+| Venom Injector | the syringe model raised, levelled, pushed in | pose `jufInject` |
+| Abyssal Overload | the bell charges with arcs, then forked bolts to the squares round it | pose `jufOverload` |
+| Pawn / Knight / Bishop / Rook / Queen / King | the piece's own attack squares lit as board squares on the windup, its drawn mark and take on the hit | poses `chPawn` … `chKing` |
+| Ram Charge | the rev (lamps on the road, back wheels smoking); traffic cones fly off its nose | none (a car) |
+| Exhaust Cloud | fat drawn soot puffs roll out of the pipe over the nine squares | none |
+| Nitro Boost | two blue flames with shock diamonds at the pipe | none |
+| Vehicular Manslaughter | full beam rev; barrels + cones thrown, a chalk outline left on the road | none |
+
+- **The cast moves.** Rigged bodies (Pharaoh, Diver): data.js `animClip`. Boneless bodies: `animSlot` + `animStrikeMs` naming a pose in
+  three-renderer.js `_JF_POSES` (jufClaw, jufLash, jufJet, jufInject, jufOverload) and `_CHESS_POSES` (chPawn … chKing: each piece takes
+  the way that piece takes). The Civic is a still car model: its "move" is the rev drawn round it.
+- **The Lash's jumps.** battle.js fires ONE `chain` beat with the list of bodies only when the spell has a chain mapping: the block
+  gives nrBioLash a quiet hop def with `sigChainGeom` (`obLashHop_fx`) and reads the list in `_spell3DGeometry.nrBioLash`.
+- **Pulls and dashes.** A pull's burst carries the LANDING square (the windup has the first one: the claw keeps it on the beat,
+  `bt.tx`). A dash's burst has sx = tx (the caster has moved): the Civic notes its way on the windup (`_obCarNote`), and its
+  self-casts read the facing off the unit (`_obFacing`).
+- **Props.** New (Meshy, approved): `Assets/world/props/meshy/spells/ew_sp_ankh.glb`, `ew_sp_depth_charge.glb` (78 credits; sources,
+  concepts, tools, before/after sheets in project files `spell-polish/thread4/`). Reused: cobra, canopic_jars, harpoon_gun, syringe,
+  traffic cone, traffic barrel. A dark Meshy bake needs `lift` 2+ on the unlit copy (the cobra, the drum).
+- **Probe.** `playtest_spellpolish.js` gained `SPOTS` (JSON: per spell `foe` offsets, `tgt` offset, `pre` script) and sends the spare
+  units to the far corner. The bishop needs a foe on a free diagonal.

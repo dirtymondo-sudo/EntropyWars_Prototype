@@ -21156,6 +21156,26 @@ const ThreeRenderer = (function () {
         /* the capture: rears back, then throws itself forward onto the square and rocks back upright */
         castMelee: [1.0, function (u) { var rear = _occS(u, 0, 0.3) * (1 - _occS(u, 0.3, 0.42)), hit = _occS(u, 0.3, 0.42) * (1 - _occS(u, 0.6, 0.95));
             return { rx: -0.3 * rear + 0.55 * hit, z: -0.1 * rear + 0.35 * hit, y: 0.08 * rear, sq: 0.1 * _occBump(u, 0.38, 0.45, 0.6) }; }],
+        /* ♟ ITS OWN SIX MOVES (2026-12-03, spell polish thread 4; data.js `animSlot` + `animStrikeMs` on the chess rows): each piece
+           takes the way that piece takes */
+        /* the Pawn: a short, plain shove, one square: a nod and a hop */
+        chPawn: [0.8, function (u) { var b = _occBump(u, 0.0, 0.25, 0.4), go = _occS(u, 0.36, 0.5) * (1 - _occS(u, 0.7, 1.0));
+            return { rx: -0.16 * b + 0.34 * go, z: -0.05 * b + 0.2 * go, y: 0.07 * _occBump(u, 0.3, 0.42, 0.55), sq: 0.1 * b + 0.08 * _occBump(u, 0.48, 0.55, 0.7) }; }],
+        /* the Knight: it crouches, leaps high, turns its quarter in the air and lands on the piece */
+        chKnight: [1.1, function (u) { var c = _occBump(u, 0.0, 0.2, 0.32), air = _occS(u, 0.26, 0.42) * (1 - _occS(u, 0.5, 0.62)), land = _occBump(u, 0.58, 0.64, 0.86);
+            return { y: 0.85 * air, ry: (Math.PI / 2) * _occS(u, 0.28, 0.6) - (Math.PI / 2) * _occS(u, 0.75, 1.0), rx: -0.22 * c + 0.3 * air, z: 0.18 * air * (1 - land), sq: 0.24 * c - 0.14 * air + 0.3 * land }; }],
+        /* the Bishop: tipped onto its edge, it spins down the diagonal like a top */
+        chBishop: [1.0, function (u) { var lean = _occS(u, 0.0, 0.3) * (1 - _occS(u, 0.62, 0.9));
+            return { rz: 0.42 * lean, rx: 0.2 * lean, ry: _CHESS_T * 2 * _occS(u, 0.12, 0.7), z: 0.26 * _occBump(u, 0.4, 0.55, 0.9), y: 0.05 * lean, sq: -0.06 * lean + 0.1 * _occBump(u, 0.55, 0.62, 0.8) }; }],
+        /* the Rook: it drags back a hand's width, dead upright, and rams straight through; the stop flattens it */
+        chRook: [1.0, function (u) { var back = _occBump(u, 0.0, 0.3, 0.46), go = _occS(u, 0.4, 0.5) * (1 - _occS(u, 0.75, 1.0)), stop = _occBump(u, 0.48, 0.54, 0.75);
+            return { z: -0.2 * back + 0.46 * go, sq: 0.06 * back + 0.2 * stop, rx: 0.1 * stop, y: 0.02 * Math.abs(Math.sin(_CHESS_T * 6 * u)) * back }; }],
+        /* the Queen: lifted high, a slow whole turn to look down every line, then she sweeps down on it */
+        chQueen: [1.2, function (u) { var up = _occS(u, 0.0, 0.3) * (1 - _occS(u, 0.56, 0.64)), down = _occBump(u, 0.58, 0.64, 0.9);
+            return { y: 0.6 * up, ry: _CHESS_T * _occS(u, 0.05, 0.6), rx: -0.14 * up + 0.5 * down, z: 0.3 * down, sq: -0.08 * up + 0.2 * down }; }],
+        /* the King: he does not hurry. He rises, stately, tips his crown forward, and steps on it with all his weight */
+        chKing: [1.2, function (u) { var up = _occS(u, 0.0, 0.42) * (1 - _occS(u, 0.56, 0.63)), down = _occBump(u, 0.58, 0.63, 0.92);
+            return { y: 0.3 * up, rx: 0.16 * up + 0.2 * down, z: 0.12 * up + 0.1 * down, rz: 0.03 * Math.sin(_CHESS_T * 2 * u) * up, sq: -0.05 * up + 0.34 * down }; }],
         /* struck: knocked back on its base, it rocks and settles */
         hit: [0.7, function (u) { var k = 1 - _occS(u, 0, 1); return { rx: -0.35 * k * Math.cos(_CHESS_T * 1.5 * u), sq: 0.08 * _occBump(u, 0, 0.1, 0.3) }; }],
         /* the side-step: it tips away and rights itself */
@@ -22327,6 +22347,36 @@ const ThreeRenderer = (function () {
             var gone = _mtS(u, 0.0, 0.3) * (1 - _mtS(u, 0.5, 0.9)), grow = _mtS(u, 0.5, 0.9) * (1 - _mtS(u, 0.92, 1.0));
             return { s: -gone * 0.6, p: gone * 1.1 + _jfStroke(u * 7.5) * 0.5 * grow, sp: -gone * 0.5, y: -gone * 0.35 + grow * 0.1,
                      ry: _mtS(u, 0.5, 0.9) * Math.PI * 2 };
+        }],
+        /* 🛸 THE JELLYFISH UFO'S OWN SPELLS (2026-12-03, spell polish thread 4; data.js `animSlot` + `animStrikeMs` on its rows) */
+        /* Pincer Claw: it rears back, the bell flared, then throws itself forward and down on the claw arm; hangs a beat as it reels */
+        jufClaw: [1.1, function (u) {
+            var back = _mtBump(u, 0.0, 0.28, 0.46), go = _mtS(u, 0.4, 0.5) * (1 - _mtS(u, 0.78, 1.0));
+            return { z: -back * 0.14 + go * 0.2, y: back * 0.1 - go * 0.05, rx: -back * 0.55 + go * 0.7, p: -back * 0.6 + go * 0.8, sp: back * 0.3,
+                     rz: Math.sin(u * Math.PI * 2 * 9) * 0.03 * go };
+        }],
+        /* Bioelectric Lash: the bell swells and shivers as it charges, then cracks like a whip: a hard squeeze and a half turn back */
+        jufLash: [1.2, function (u) {
+            var ch = _mtS(u, 0.0, 0.3) * (1 - _mtS(u, 0.46, 0.52)), snap = _mtBump(u, 0.46, 0.53, 0.9);
+            return { p: -ch * 0.8 + snap * 1.1, sp: ch * 0.45 - snap * 0.2, y: ch * 0.12, s: ch * 0.05, ry: -ch * 0.7 + snap * 0.9, rz: -ch * 0.25 + snap * 0.4,
+                     rx: snap * 0.3, x: Math.sin(u * Math.PI * 2 * 16) * 0.012 * ch };
+        }],
+        /* Jet Pulse: the bell folds shut to a dart, tips right over nose first and holds there while it flies */
+        jufJet: [0.9, function (u) {
+            var gulp = _mtBump(u, 0.0, 0.2, 0.38), fold = _mtS(u, 0.3, 0.42) * (1 - _mtS(u, 0.82, 1.0));
+            return { p: -gulp * 0.7 + fold * 1.15, sp: gulp * 0.3 - fold * 0.45, rx: -gulp * 0.25 + fold * 1.15, z: -gulp * 0.08 + fold * 0.12, y: gulp * 0.06, s: -fold * 0.08 };
+        }],
+        /* Venom Injector: it climbs over the target, tips nose down, stabs, and pumps twice with the needle in */
+        jufInject: [1.3, function (u) {
+            var up = _mtS(u, 0.0, 0.3) * (1 - _mtS(u, 0.38, 0.45)), in1 = _mtS(u, 0.38, 0.45) * (1 - _mtS(u, 0.85, 1.0));
+            return { y: up * 0.22 - in1 * 0.1, z: up * 0.08 + in1 * 0.2, rx: up * 0.35 + in1 * 0.95, p: -up * 0.4 + in1 * (0.5 + 0.5 * Math.abs(Math.sin(Math.max(0, u - 0.45) * Math.PI * 5))),
+                     sp: up * 0.25 - in1 * 0.2 };
+        }],
+        /* Abyssal Overload: it clenches to a knot and sinks, shaking harder and harder; then throws itself wide open, turning, and throbs */
+        jufOverload: [2.0, function (u) {
+            var down = _mtS(u, 0.0, 0.3) * (1 - _mtS(u, 0.44, 0.5)), out = _mtS(u, 0.46, 0.52) * (1 - _mtS(u, 0.86, 1.0));
+            return { y: -down * 0.14 + out * 0.26, p: down * 1.15 - out * 0.9 + _jfStroke(u * 9) * 0.4 * out, sp: -down * 0.35 + out * 0.7, s: -down * 0.08 + out * 0.1,
+                     rz: Math.sin(u * Math.PI * 2 * 18) * 0.05 * down * (0.3 + u * 2), x: Math.sin(u * Math.PI * 2 * 23) * 0.012 * down, ry: _mtS(u, 0.46, 0.9) * Math.PI * 2 };
         }],
         /* death: one last weak stroke, then it goes slack, tips over and sinks, the bell fallen open (held) */
         death: [1.9, function (u) {

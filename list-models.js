@@ -508,6 +508,7 @@ const ULT_PROPS = { policeBarricade: 'Lockdown', flatEarth: 'Flat Earth', heartS
 for (const m of VFX.matchAll(/_WPN_MODELS\.(\w+) = \{ url: _PROPS_BASE \+ '([^']+)'/g)) add('spell', m[1] + (ULT_PROPS[m[1]] ? ' (' + ULT_PROPS[m[1]] + ' ultimate prop)' : ' (held in the hand)'), CDN + 'Assets/props/' + m[2]);
 // THE SHOWBIZ AND VICE POLISH (2026-11-28, spell polish thread 3): the props its 19 spells draw (three-vfx-effects.js _SV_FILES)
 for (const m of (block(VFX, 'var _SV_FILES = {') || '').matchAll(/(\w+):\s*'([^']+\.glb)'/g)) add('spell', m[1] + ' (showbiz and vice spell prop)', CDN + 'Assets/' + m[2]);
+for (const m of (block(VFX, 'var _OB_FILES = {') || '').matchAll(/(\w+):\s*'([^']+\.glb)'/g)) add('spell', m[1] + ' (odd bodies spell prop)', CDN + 'Assets/' + m[2]);
 const gearW = block(R3, 'var UNIT_GEAR_WEAR = {');
 for (const m of gearW.matchAll(/^\s+(\w+):\s*\{\s*file:\s*'([^']+\.glb)'/gm)) add('gear', m[1], CDN + 'Assets/props/' + m[2]);
 // the bats the bat_ procs draw (`_BAT_BASE + 'bat_' + kind + '.obj'`, a name built at run time)
