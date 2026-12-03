@@ -6061,3 +6061,41 @@ rather we show it, not say it ... the only one i have actually liked is 'No Witn
   the rights = a ring pinning the victim, BOOKED = two mugshot flashes (the citation slip is gone); the Bloom's counter = a wider ring
   per growth; THE FAMILY IS WAITING = a ring joining the seats, ONE MORE ROBE = a glow at the new robe; Farewell Tour = a pink glow
   in place of the banner, a ring when the spot finds the victim, the spot's pool irises out in place of SOLD OUT.
+
+## THE STAGE UNIT: EVERY SPELL ON THE PARTY BUILDER STAGE AS IN BATTLE (2026-12-03)
+mondo 12-03: "every single character, their abilities need to display properly when i hover over their spells in the party builder.
+That means for units like time cop he needs to change to the sheriff and the cop. Just like in battle."
+WHY THEY WERE MISSING: the builder's hover plays `EWCharViewer.previewSpell` (three-renderer.js `_cvPreviewSpell`) on the viewer's own
+model. It fired the spell's VFX intents, but (1) the form swaps live in battle.js `UNIT_ANIM_OVERRIDES` (castSprite → the def's
+`overrideForms`), which only the board read; (2) every race's body work (`ThreeRenderer.shapeAct / nsAct / tgAct / wingAct / demiAct /
+hairAct / ckAct / oriAct / bkAct ...` and the ticks after the clip) looks a unit up by uid in `unitEntries`, and the stage params had
+no uid and the stage frame ran none of the ticks; (3) some race moves are fired by battle.js itself at a cast (`_nsBeginCast`,
+`_ckAct`, `_ogAct`), never by the spell's VFX. Only the Origami fold, the Actor's costumes and the Golem's pieces had stage copies.
+THE FIX, one shared path, no per-unit stage copies:
+- THE STAGE'S FORMS: battle.js `window.ewStageCastLook(race, gender, cur, stance, spell)` asks the same `UNIT_ANIM_OVERRIDES` row
+  (castSprite, applyTo, revertAfter, formSprites + the transform rows' stance carriers); `_cvPreviewSpell` swaps the hero to
+  `overrideForms[look]` first (`_cvFormSwap`, the Actor's path made general), then plays the beat in that body. The form stays on (no
+  revertAfter = until a cast of another form), a revertAfter race goes back after the beat. The form's model loads on its first
+  hover (its own GLB, cached after). Covers the Time Cop, Chess Piece, Topiary, Hourglass, Actor, every alien ship, the Sentai, the
+  Sedan's robot.
+- THE STAGE UNIT: the hero is a unit entry (`v.ent`: model, group = the stage, modelDef, mixer, actions, `_ew_curAnim` = the playing
+  slot, `_ew_ts` = the stage's square, `_ew_cam` = the stage camera) answering to uid `CV_STAGE_UID` ('__cvStage') through `_ue(id)` /
+  `_ueHas(id)` (every `unitEntries.get/has` in three-renderer.js goes through them) and `_findUnit` (its unit `v.unit`: alive, its
+  statuses). It is never in `unitEntries`: no board loop, fog, cull or pick sees it. The stage params carry `uid: CV_STAGE_UID`, so
+  every body act the VFX already fires lands on the hero.
+- THE BODY TICKS: the board's per-race ticks after the clip are one function pair, `_unitBodyTicksA/B(entry, uid, dt, now)`, run by
+  `_updateUnitModels` for each unit and by `_cvFrame` for the hero; the moves beside a body (`_unitWorldTicks`: the sign tube, the
+  folds, the cuts) tick from the stage only while no board ticks them. The stage also moves the anim clock (`_tickAnimClock`).
+- THE STAGE'S HELD LOOKS + CAST ACTS: battle.js `window.ewStageCastStatus(race, spell)` = the statuses a cast leaves on its caster that
+  its body shows (self `statusEffects`, `selfStatusAfter`, the Tangram's shapes), put on `v.unit` at the hit and held 1.8 s past the
+  beat; `window.ewStageCastActs(race, spell)` = the race moves battle fires at a cast (the Neon Sign Girl's tube shapes, the Claymation
+  Kid's Hand + hops, Pick a Number's roll), fired on the hero at 'cast' / 'hit'. A new race that fires its own `VFX3D.fire('xxact')`
+  from battle.js at a cast adds its line to `ewStageCastActs`.
+- Sizes + places on the stage: a body act sizes off `_entTs(e)` (not `CONFIG.tileSize`), turns to `_entCam(e)`, and a tile of the
+  stage is `(tx * ts, 0, ty * ts)` (`_nsTileAt(x, y, e)`). Ported so far: the sign tube, the Claymation Kid's height + Hand, the
+  Tangram, the Hollow's masks, the Origami's fight shapes. The board's own Origami act stands down on the stage while the stage's
+  own fold runs (`_oriAct`).
+- Dispose: the stage unit's recs end with the model (`_cvEntEnd`: shape keys, the sign tube, the folds); parts a tick hangs on the
+  model go with it.
+Probes (repo-only): `playtest_stage_forms.js` (one race, every spell shot at marks), `playtest_stage_audit.js` (every race, every spell,
+errors + no-preview listed to shots/stage/audit-<w>.json, WORKERS=3).

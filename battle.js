@@ -1115,6 +1115,35 @@
             }
         }
 
+        /* 🎬 THE STAGE'S FORMS (2026-12-03, mondo: "for units like time cop he needs to change to the sheriff and the cop. Just like in
+           battle"): the look a cast puts on, asked by the Party Builder's stage (three-renderer.js _cvPreviewSpell) through the SAME
+           table battle uses (UNIT_ANIM_OVERRIDES castSprite / formSprites + the transform rows' stance carriers), so every race with a
+           form swap (the Time Cop, the Chess Piece, the Topiary, the Hourglass, the Actor, every alien ship, the Sentai, the Sedan's
+           robot) reshapes on the stage exactly as it does on the board. `cur` = the look the stage hero wears now (null = its own),
+           `stance` = the stance form it wears ('car' / 'mecha' / null). Returns { look, stance, revert } or null (no change). */
+        window.ewStageCastLook = function (race, gender, cur, stance, spell) {
+            try {
+                const ov = UNIT_ANIM_OVERRIDES[race];
+                if (!ov || !spell) return null;
+                const u = { race: race, gender: gender || 'male', _spriteOverride: cur || null, status: {} };
+                let st = stance || null;
+                /* a transform row toggles the stance carriers (Honda Civic's Transform: the car <-> the robot) */
+                if (spell.kind === 'transform' && spell.formA && spell.formB && typeof STATUS_DEFS !== 'undefined') {
+                    const fA = STATUS_DEFS[spell.formA] && STATUS_DEFS[spell.formA].form, fB = STATUS_DEFS[spell.formB] && STATUS_DEFS[spell.formB].form;
+                    st = (st === fB) ? fA : fB;
+                }
+                if (st && ov.formSprites && ov.formSprites[st]) {
+                    const fu = _resolveOverrideProp(ov.formSprites[st], u, spell);
+                    if (fu) return { look: fu, stance: st, revert: false };
+                }
+                if (st !== (stance || null)) return { look: null, stance: st, revert: false };   // left the worn form: its own look
+                if (!ov.castSprite || !_overrideApplies(ov, spell)) return null;
+                const url = _resolveOverrideProp(ov.castSprite, u, spell);
+                if (!url || url === cur) return null;
+                return { look: url, stance: st, revert: !!ov.revertAfter };
+            } catch (e) { return null; }
+        };
+
         /** Get DOM projectile class override for a unit (basic attack or spell) */
         function _getProjectileOverride(unit, spell) {
             const ov = UNIT_ANIM_OVERRIDES[unit?.race];
@@ -14896,6 +14925,35 @@
             }
             if (typeof markDirty === 'function') markDirty('board');
         }
+        /* 🎬 THE STAGE'S HELD LOOKS (2026-12-03, thread "Show every spell properly in party builder"): the statuses a cast leaves on
+           its CASTER that its body shows (the Tangram's fish / square / pinwheel / scattered outline, the Claymation Kid's ball and
+           raptor, a self buff's look), so the Party Builder's stage hero (three-renderer.js THE STAGE UNIT: its own unit, never in
+           state.units) holds the same shape after the beat as the board does. Read only: nothing in the match changes. */
+        window.ewStageCastStatus = function (race, spell) {
+            const out = {};
+            if (!spell) return out;
+            const selfCast = !(spell.range > 0) && (spell.type === 'buff' || spell.type === 'heal' || spell.kind === 'buff' || spell.kind === 'transform');
+            if (selfCast && Array.isArray(spell.statusEffects)) for (const e of spell.statusEffects) if (e && e.id) out[e.id] = Math.max(1, e.duration | 0 || 1);
+            if (Array.isArray(spell.selfStatusAfter)) for (const e of spell.selfStatusAfter) if (e && e.id) out[e.id] = Math.max(1, e.duration | 0 || 1);
+            if (spell.tgShape && _TG_SHAPES[spell.tgShape]) out[_TG_SHAPES[spell.tgShape]] = 2;   // _tgAfterCast
+            if (spell.tgScatter) out.tgScattered = 2;
+            return out;
+        };
+        /* 🎬 THE STAGE'S CAST ACTS (2026-12-03): the race moves battle sends at a cast through VFX3D.fire (the Neon Sign Girl's tube
+           bending into the move's shape, the Claymation Kid's Animator's Hand and ball hops, the Origami Girl's fortune roll), listed
+           for the Party Builder's stage, which fires the same intents on its hero (three-renderer.js _cvPreviewSpell). `at` = 'cast'
+           (as the cast begins: _nsBeginCast) or 'hit' (on the strike). Coordinates are the stage's own squares (the target 2 right). */
+        window.ewStageCastActs = function (race, spell) {
+            const out = [];
+            if (!spell) return out;
+            if (race === 'neon sign girl' && spell.nsShape) out.push({ at: 'cast', intent: 'nsact', p: { fx: 'shape', shape: spell.nsShape, big: !!spell.nsBig, durMs: spell.nsMs || 1300 } });
+            if (race === 'claymation') {
+                if (spell.ckSpend || spell.ckSmooth) out.push({ at: 'hit', intent: 'ckact', p: { fx: spell.ckSpend ? 'press' : 'smooth', n: 2 } });
+                if (spell.ckHops) out.push({ at: 'hit', intent: 'ckact', p: { fx: 'bounce', sx: 2, sy: 0, tx: 3, ty: 0 } });
+            }
+            if (race === 'origami girl' && spell.id === 'ogPickANumber') out.push({ at: 'hit', intent: 'ogact', p: { fx: 'roll', scale: 1 + Math.floor(Math.random() * 6), owner: 1 } });
+            return out;
+        };
         /* his turn is over: what was thrown before it flies home; a shape held from before it opens */
         function _tgTurnEnd(unit) {
             if (!_tgIs(unit) || unit.dead || unit._dying) return;
