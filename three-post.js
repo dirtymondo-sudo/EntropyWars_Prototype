@@ -1490,6 +1490,22 @@ const ThreePost = (function () {
                             _renderer.render(gmU.mesh, mc);   // the field alone (one mesh), not the scene
                         } finally { gmU.value.x = 0; }
                     }
+                    /* 💗 THE NEON TAKES NO INK (see _styleNeon): her hidden parts alone, in the no-ink colour, each drawn by itself
+                       (its own layer: none of its twins or tubes), never a walk of the scene */
+                    var nL = _styleNeon();
+                    if (nL) {
+                        if (!_maskMatNeon) { _maskMatNeon = new THREE.MeshBasicMaterial({ color: new THREE.Color(0, 4 / 255, 0), fog: false }); _maskMatNeon.toneMapped = false; }
+                        sc.overrideMaterial = null;
+                        mc.layers.set(PIX_LAYER_NEON);
+                        if (nL.length > 48) for (var ni0 = nL.length - 1; ni0 >= 0; ni0--) { var r0 = nL[ni0]; while (r0 && r0.parent) r0 = r0.parent; if (!r0 || !r0.isScene) nL.splice(ni0, 1); }   // (bodies long gone)
+                        for (var ni = 0; ni < nL.length; ni++) {
+                            var nm = nL[ni];
+                            if (!_neonLive(nm, sc)) continue;
+                            var keepM = nm.material;
+                            nm.material = _maskMatNeon;
+                            try { _renderer.render(nm, mc); } finally { nm.material = keepM; }
+                        }
+                    }
                     mc.layers.mask = ml;
                 }
             } finally { if (panes) _maskRT.viewport.set(0, 0, w, h); }
@@ -3737,7 +3753,7 @@ const ThreePost = (function () {
         if (_bloomPass && _bloomPass.enabled) { P.bS.value = Math.max(0, _bloomPass.strength); P.bR.value = Math.max(0, Math.min(1, _bloomPass.radius)); P.bT.value = _bloomPass.threshold; }
         P.cineOn.value = (_cinematicPass && _cinematicPass.enabled) ? 1 : 0;
         P.retroOn.value = (_retroPass && _retroPass.enabled) ? 1 : 0;
-        P.st.mode.value = _styleMode(); P.st.inkW.value = _styleInkPx(); var _smt = _styleMaskTex(); P.st.unitK.value = _smt ? _styleUnitK() : 1; P.st.grass.value = (_smt && _styleGrassU()) ? 1 : 0; P.st.ink.value = +_style.ink || 0; P.st.bands.value = +_style.bands || 0; P.st.amount.value = (_style.amount === undefined) ? 1 : +_style.amount; var _spl = _stylePal(); P.st.palSh.value.set(_spl.sh[0], _spl.sh[1], _spl.sh[2]); P.st.palHi.value.set(_spl.hi[0], _spl.hi[1], _spl.hi[2]);
+        P.st.mode.value = _styleMode(); P.st.inkW.value = _styleInkPx(); var _smt = _styleMaskTex(); P.st.unitK.value = _smt ? _styleUnitK() : 1; P.st.grass.value = (_smt && (_styleGrassU() || _styleNeon())) ? 1 : 0; P.st.ink.value = +_style.ink || 0; P.st.bands.value = +_style.bands || 0; P.st.amount.value = (_style.amount === undefined) ? 1 : +_style.amount; var _spl = _stylePal(); P.st.palSh.value.set(_spl.sh[0], _spl.sh[1], _spl.sh[2]); P.st.palHi.value.set(_spl.hi[0], _spl.hi[1], _spl.hi[2]);
         if (e.raySrc) e.raySrc.autoUpdate = P.cineOn.value > 0.5 && P.U.cu.uRays.value > 0.001;   // THE RAY SOURCE: drawn only while the rays are on
         var mt = P.U.ru.tMask.value; P.maskTex.value = mt || _smt || P.ph;
         var ac = r.autoClear;
@@ -4641,9 +4657,26 @@ const ThreePost = (function () {
         var u = window._ewGgMask;
         return (u && u.mesh && u.mesh.parent && u.mesh.visible !== false && u.value) ? u : null;
     }
+    /* 💗 THE NEON TAKES NO INK (2026-12-03, mondo: "im not seeing the pink outline for the neon sign girl"): her body is see-through
+       but writes depth (her neon layers are cut against it), so the ink read a depth break all over her and drew her solid black
+       inside a thin pink rim. three-renderer.js _nsWear lists her hidden parts (window._ewNeonMask); the mask pass draws them in the
+       grass's no-ink colour (green 4/255: "grass at any depth"), so her pixels and 2.5 px round them take the grade alone: no
+       bands, no line, the room behind her shows through and her rim is her line. Old look back, live: window.EW_INK_ON_NEON = true. */
+    var PIX_LAYER_NEON = 10, _maskMatNeon = null;
+    function _styleNeon() {
+        if (typeof window === 'undefined' || window.EW_INK_ON_NEON || _styleMode() <= 1) return null;
+        var L = window._ewNeonMask;
+        return (L && L.length) ? L : null;
+    }
+    /* a listed part that stands in a scene and is shown (every parent), else null */
+    function _neonLive(n, sc) {
+        if (!n || !n.isMesh) return false;
+        for (var o = n; o; o = o.parent) { if (o.visible === false) return false; if (!o.parent) return o === sc; }
+        return false;
+    }
     function _styleMaskFor(cam, sc, panes) {
         _styleFrame++;
-        if ((_styleUnitK() <= 1 && !_styleGrassU()) || !cam) return;
+        if ((_styleUnitK() <= 1 && !_styleGrassU() && !_styleNeon()) || !cam) return;
         /* the retro pass drew it this frame. (Its old sign was "_styleMaskAt is the last frame", which the style's own draw of
            the last frame set as well: the mask was drawn once and then held, a still picture of the first frame, so the bold
            line sat where the bodies had stood. Found 11-12 when the grass's mask never moved with the camera.) */
@@ -4651,7 +4684,7 @@ const ThreePost = (function () {
         if (byRetro && _maskRT) { _styleMaskAt = _styleFrame; return; }
         if (_renderPixelMask(cam, sc || null, panes || null, true)) _styleMaskAt = _styleFrame;   // THE UNIT MASK: the units alone
     }
-    function _styleMaskTex() { return (_styleMaskAt === _styleFrame && _maskRT && (_styleUnitK() > 1 || _styleGrassU())) ? _maskRT.texture : null; }
+    function _styleMaskTex() { return (_styleMaskAt === _styleFrame && _maskRT && (_styleUnitK() > 1 || _styleGrassU() || _styleNeon())) ? _maskRT.texture : null; }
     function _styleCam() { return (_ssaoPass && _ssaoPass.camera) || null; }
     /* the classic chains' uniforms, written at the pass's own draw */
     function _styleSync(u, w, h, cam, depthTex) {
@@ -4659,7 +4692,7 @@ const ThreePost = (function () {
         if (m > 1 && (!depthTex || !cam)) m = (m === 3) ? 0 : 1;   // no depth to read: the grade alone (the ink alone: nothing)
         u.uMode.value = m; u.tDepth.value = depthTex || null;
         u.uRes.value.set(Math.max(1, w), Math.max(1, h));
-        u.uInkW.value = _styleInkPx(); var _smt = _styleMaskTex(); u.tMask.value = _smt; u.uUnitK.value = _smt ? _styleUnitK() : 1; u.uGrass.value = (_smt && _styleGrassU()) ? 1 : 0; u.uInk.value = +_style.ink || 0; u.uBands.value = +_style.bands || 0; u.uAmount.value = (_style.amount === undefined) ? 1 : +_style.amount; _stylePalSync(u);
+        u.uInkW.value = _styleInkPx(); var _smt = _styleMaskTex(); u.tMask.value = _smt; u.uUnitK.value = _smt ? _styleUnitK() : 1; u.uGrass.value = (_smt && (_styleGrassU() || _styleNeon())) ? 1 : 0; u.uInk.value = +_style.ink || 0; u.uBands.value = +_style.bands || 0; u.uAmount.value = (_style.amount === undefined) ? 1 : +_style.amount; _stylePalSync(u);
         if (cam) { u.uNearFar.value.set(cam.near || 0.1, cam.far || 1000); u.uOrtho.value = cam.isOrthographicCamera ? 1 : 0; u.uP00.value = cam.projectionMatrix.elements[0] || 1; }
     }
     function _stylePalSync(u) { var p = _stylePal(); if (u.uPalSh) u.uPalSh.value.set(p.sh[0], p.sh[1], p.sh[2]); if (u.uPalHi) u.uPalHi.value.set(p.hi[0], p.hi[1], p.hi[2]); }
