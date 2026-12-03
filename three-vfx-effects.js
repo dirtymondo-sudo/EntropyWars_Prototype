@@ -87368,7 +87368,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             fangs.push(hinge);
         }
         var beads = [];
-        if (F.far) for (var b = 0; b < 8; b++) { var s = _goGlow(F.g, _L5C.psi, ts * 0.2, 0, 0, 0, 0.95); s.userData.p0 = sq[(b * 4) % sq.length].position; s.userData.d = 520 + b * 70; beads.push(s); }
+        /* (no squares on the Party Builder stage: no board) */
+        if (F.far && sq.length) for (var b = 0; b < 8; b++) { var s = _goGlow(F.g, _L5C.psi, ts * 0.2, 0, 0, 0, 0.95); s.userData.p0 = sq[(b * 4) % sq.length].position; s.userData.d = 520 + b * 70; beads.push(s); }
         var total = 1700, ln = F.ln;
         return _sigRunOwned(F.g, total, function (el) {
             var up = _sigEaseOutBack(_sigClamp01(el / 220)), bite = _sigEaseInCubic(_sigClamp01((el - 230) / 150)) * (1 - _sigClamp01((el - 700) / 500));

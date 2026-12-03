@@ -77991,7 +77991,7 @@ const ThreeRenderer = (function () {
                 if (performance.now() - _uwtAt > 120) _unitWorldTicks(dt);   // no board ticking them this frame
                 _unitBodyTicksA(E, CV_STAGE_UID, dt, nowE);
                 _unitBodyTicksB(E, CV_STAGE_UID, dt);
-            } catch (eB) { console.warn('[stage] a body tick failed', eB); v.bk = null; E.modelDef = Object.assign({}, E.modelDef, { breakable: false }); }
+            } catch (eB) { console.warn('[stage] a body tick failed', (v.characterRequest || {}).race, eB); v.bk = null; v.ent = null; _cvActEntry = null; _cvActUnit = null; }   // (a failed tick: the hero stands as a plain model from here on)
         }
         v.circle.rotation.z += dt * 0.05;
         var cy = v.h * 0.52;
@@ -79015,6 +79015,9 @@ const ThreeRenderer = (function () {
         var farX = Math.max(tx + aoe, plan.casterX, mv ? mv.to : 0) + 0.5;
         var tallH = Math.max(v.h * 1.25, tile * (1.1 + aoe * 0.35) + (mv && mv.arc ? mv.arc * tile : 0));
         v.frameTo = { x0: -0.6 * tile, x1: farX * tile, y1: tallH };
+        /* a long body (a topiary lion, a car, a serpent) turned side-on to cast: the frame holds its whole length (THE STAGE'S FORMS) */
+        if (v.fitBB && v.fitM) { var _fbS = v.fitM.scale.x || 1, _fbL = 0.5 * Math.max(v.fitBB.max.x - v.fitBB.min.x, v.fitBB.max.z - v.fitBB.min.z) * _fbS;
+            if (_fbL > 0.6 * tile) { v.frameTo.x0 = Math.min(v.frameTo.x0, -_fbL - 0.15 * tile); v.frameTo.x1 = Math.max(v.frameTo.x1, farX * tile + _fbL); } }
         var params = function (cx) {
             var sx = cx != null ? cx : 0;
             var p = {
