@@ -3944,6 +3944,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             if (intent === 'windup' || intent === 'burst') try { _ogStage(intent, spellId, params); } catch (e) { console.warn('[VFX] origami failed', spellId, e); }   // 🕊 THE ORIGAMI GIRL: she folds on the windup, the shape strikes on the burst
             if (intent === 'windup' || intent === 'burst') try { _gooStage(intent, spellId, params); } catch (e) { console.warn('[VFX] goo shape failed', spellId, e); }   // 🫧 THE GOO'S SHAPES: the body pours into the cast
             if (intent === 'windup' || intent === 'burst') try { _hgStage(intent, spellId, params); } catch (e) { console.warn('[VFX] hourglass failed', spellId, e); }   // ⏳ THE HOURGLASS: her own sand on the windup and the hit
+            if (intent === 'windup' || intent === 'burst') try { _ckStage(intent, spellId, params); } catch (e) { console.warn('[VFX] claymation failed', spellId, e); }   // 😁 THE CLAYMATION KID + GIRL: their own clay on the windup and the hit
             if (intent === 'windup' || intent === 'burst') try { _nsStage(intent, spellId, params); } catch (e) { console.warn('[VFX] neon hit failed', spellId, e); }   // 💗 THE NEON SIGN GIRL: the lane / the marquee on the windup, the light's hit + THE SHORT on the burst
             if (intent === 'windup' || intent === 'burst') try { _tpStage(intent, spellId, params); } catch (e) { console.warn('[VFX] topiary failed', spellId, e); }   // 🌿 THE TOPIARY: snips on the windup, its clippings on the hit
             if (intent === 'burst') try { _acStage(intent, spellId, params); } catch (e) { console.warn('[VFX] actor failed', spellId, e); }   // 🎭 THE ACTOR: each role's look on the hit
@@ -3975,6 +3976,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             return;
         }
         if (intent === 'bolt') try { _heldThrown(spellId, params || {}); } catch (e) {}   // THE PROPS IN THE HAND: a thrown prop leaves the hand
+        if (intent === 'bolt') try { _ckBolt(spellId, params || {}); } catch (e) { console.warn('[VFX] clay ball failed', spellId, e); }   // 😁 THE CLAYMATION KID: Ball Up flies as a clay ball
         if (!hasMapping(spellId, intent)) return;
         var effectId = SPELL_MAP[spellId][intent];
         var effectDef = EFFECTS[effectId];
@@ -77944,6 +77946,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var TR = (typeof ThreeRenderer !== 'undefined' && ThreeRenderer && typeof ThreeRenderer.ckAct === 'function') ? ThreeRenderer : null;
         if ((p.fx === 'press' || p.fx === 'smooth') && TR && p.uid != null) { TR.ckAct(p.uid, p.fx, p); return; }
         if (p.fx === 'bounce' && p.sx != null && p.tx != null && _canSpawn()) {
+            if (!_ckOff() && !_catOff('spells')) { _ckBallFly(p.sx, p.sy, p.tx, p.ty, _ckCastOf[spellId] || _ckCtx(p.uid, null, null, p.owner), 320); return; }   // the clay ball itself (THE CLAYMATION KID'S SPELL VFX)
             if (typeof playProjectile === 'function') { try { playProjectile(p.sx, p.sy, p.tx, p.ty, 'proj-ricochet', 320, 'physical', null, null); } catch (e) {} }
             if (typeof _sigShockRing3D === 'function') setTimeout(function () { _sigShockRing3D(p.tx, p.ty, { color: 0xc98a5a, r0: 4, r1: 40, ms: 360 }); }, 320);
         }
@@ -78629,6 +78632,375 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     EFFECTS['hgQuiet_fx'] = _pzDef('hgQuiet', { pzOwn: true });
     _PZ_SIGS.hgQuiet = function () {};
     Object.keys(_HG_FORM).forEach(function (id) { SPELL_MAP[id] = { impact: 'hgQuiet_fx', aoe: 'hgQuiet_fx', aura: 'hgQuiet_fx', bolt: 'hgQuiet_fx', beam: 'hgQuiet_fx' }; });
+
+    /* ════ 😁 THE CLAYMATION KID + GIRL, THEIR SPELL VFX (2026-12-03, mondo: "she doesnt even have spell fx?"). Every hit is made of
+       their own plasticine, in their own colours (the Kid's blue sweater, red scarf, cream hat; the Girl's teal dress, orange hair,
+       white skates), and it all moves ON TWOS like the body does (12 steps a second, a little boil on every step): clay chunks fly,
+       land and squash flat on the floor; splats stamp down in three steps; every ring and aim mark is the caster's side colour (own
+       cyan, the other side pink-orange). Flat painted cards (canvas) and plain particles only: no models. Rides fire()'s windup +
+       burst (+ the bolt and ckact's bounce for Ball Up), which online.js relays, so the guest sees the same; the rows play no stock
+       burst (ckQuiet_fx). Hammer Fist = a splat under the victim with the mallet's thumbprint in it, chunks fly · Stretch = a clay
+       snake coils round the victim and tightens, the reel-in smears clay on the floor · Squash = a flat clay wave spreads out from
+       under him, chunks at everyone beside him · Re-sculpt = shavings peel off him and roll back in, two smoothing swipes, a sheen
+       · Ball Up = he flies as a striped clay ball, every landing a splat · Claysaurus = a raptor footprint stamped in a big splat,
+       clay on every square of the 3x3. Off: window.EW_NO_CLAY_VFX. Notes: champions-combat.md "THE CLAYMATION KID". ════ */
+    var _CK_TW = 83;   // on twos
+    var _CK_PAL = { male: [0x3d6fc6, 0xcf3a30, 0xf1e4cc, 0xefb58a], female: [0x41b8c2, 0xd9662c, 0xf3eee4, 0xf0bf98] };
+    var _CK_FX = { ckHammerFist: 1, ckStretch: 1, ckSquash: 1, ckResculpt: 1, ckBallUp: 1, ckClaysaurus: 1 };
+    var _ckCastOf = {};
+    function _ckOff() { return typeof window !== 'undefined' && !!window.EW_NO_CLAY_VFX; }
+    function _ckUnit(uid, x, y) {
+        try {
+            if (typeof state === 'undefined' || !state || !state.units) return null;
+            for (var i = 0; i < state.units.length; i++) { var u = state.units[i]; if (u && (uid != null ? u.id === uid : (!u.dead && u.x === x && u.y === y && u.race === 'claymation'))) return u; }
+        } catch (e) {}
+        return null;
+    }
+    function _ckAnyAt(x, y) {
+        try { for (var i = 0; i < state.units.length; i++) { var u = state.units[i]; if (u && !u.dead && u.x === x && u.y === y) return u; } } catch (e) {}
+        return null;
+    }
+    function _ckCtx(uid, sx, sy, owner) {
+        var u = _ckUnit(uid, sx, sy), g = (u && u.gender === 'female') ? 'female' : 'male';
+                var C = { owner: u ? (u.player != null ? u.player : u.owner) : owner, sx: sx, sy: sy, g: g, pal: _CK_PAL[g] };
+        C.side = _tgSideCol({ owner: C.owner });
+        return C;
+    }
+    function _ckHash(a, b) { var s = Math.sin(a * 12.9898 + b * 78.233) * 43758.5453; return s - Math.floor(s); }
+    function _ckStep(el) { return Math.floor(el / _CK_TW) * _CK_TW; }
+    function _ckCol(C, i) { var p = C.pal; return i % 5 < 2 ? p[0] : p[1 + (i % 3)]; }
+    /* a closed lumpy path through pts (quadratic through the midpoints) */
+    function _ckPath(g, pts) {
+        var n = pts.length; g.beginPath(); g.moveTo((pts[n - 1][0] + pts[0][0]) / 2, (pts[n - 1][1] + pts[0][1]) / 2);
+        for (var i = 0; i < n; i++) { var p = pts[i], q = pts[(i + 1) % n]; g.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2); }
+        g.closePath();
+    }
+    function _ckLump(cx, cy, r, n, rnd, sq) {
+        var pts = []; for (var i = 0; i < n; i++) { var a = i / n * 6.283, rr = r * (0.82 + rnd() * 0.3); pts.push([cx + Math.cos(a) * rr, cy + Math.sin(a) * rr * (sq || 1)]); }
+        return pts;
+    }
+    /* ── the cards (white clay, the material's colour paints it) ── */
+    function _ckBlobTex(k) {
+        return _pzTex('ckBlob' + k, 64, 64, function (g, w, h) {
+            var rnd = _sigRand(0x51a + k * 97), c = w / 2;
+            _ckPath(g, _ckLump(c, c + 2, w * 0.36, 11, rnd, 0.86));
+            var gr = g.createRadialGradient(c - w * 0.13, c - h * 0.12, 2, c, c, w * 0.42);
+            gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.5, '#ebebeb'); gr.addColorStop(1, '#8e8e8e');
+            g.fillStyle = gr; g.fill();
+            g.strokeStyle = 'rgba(0,0,0,0.22)'; g.lineWidth = 1.5; g.stroke();
+            g.fillStyle = 'rgba(255,255,255,0.75)'; g.beginPath(); g.ellipse(c - w * 0.12, c - h * 0.1, w * 0.08, h * 0.045, -0.5, 0, 6.283); g.fill();
+            g.strokeStyle = 'rgba(0,0,0,0.13)'; g.lineWidth = 1;   // a fingertip's mark
+            for (var i = 0; i < 3; i++) { g.beginPath(); g.ellipse(c + w * 0.08, c + h * 0.08, w * (0.05 + i * 0.035), h * (0.035 + i * 0.025), 0.4, 3.6, 5.8); g.stroke(); }
+        });
+    }
+    /* a flat splat: a lumpy middle, clay thrown out in arms with a drop at the end, a thumbprint pressed in */
+    function _ckSplatTex(k) {
+        return _pzTex('ckSplat' + k, 256, 256, function (g, w, h) {
+            var rnd = _sigRand(0x7e3 + k * 131), c = w / 2, arms = [];
+            var nA = 7 + (k % 3);
+            for (var i = 0; i < nA; i++) arms.push({ a: i / nA * 6.283 + rnd() * 0.5, L: w * (0.3 + rnd() * 0.14), r: w * (0.045 + rnd() * 0.025), drop: rnd() < 0.7 });
+            function shape(ox, oy) {
+                _ckPath(g, _ckLump(c + ox, c + oy, w * 0.25, 14, _sigRand(0x9a + k), 1)); g.fill();
+                for (var j = 0; j < arms.length; j++) { var A = arms[j];
+                    for (var t = 0; t <= 1.0001; t += 0.125) { var r = A.r * (1.25 - 0.7 * t), d = w * 0.18 + (A.L - w * 0.18) * t;
+                        g.beginPath(); g.arc(c + ox + Math.cos(A.a) * d, c + oy + Math.sin(A.a) * d, r, 0, 6.283); g.fill(); }
+                    if (A.drop) { var dd = A.L + w * 0.06; g.beginPath(); g.arc(c + ox + Math.cos(A.a) * dd, c + oy + Math.sin(A.a) * dd, A.r * 0.75, 0, 6.283); g.fill(); }
+                }
+            }
+            g.fillStyle = '#7a7a7a'; shape(3, 4);            // the shadowed rim
+            g.fillStyle = '#f4f4f4'; shape(0, 0);
+            var gr = g.createRadialGradient(c, c, 4, c, c, w * 0.3);   // pressed down in the middle
+            gr.addColorStop(0, 'rgba(0,0,0,0.16)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+            g.fillStyle = gr; g.beginPath(); g.arc(c, c, w * 0.3, 0, 6.283); g.fill();
+            g.strokeStyle = 'rgba(0,0,0,0.14)'; g.lineWidth = 2;   // the thumbprint
+            for (var q = 0; q < 6; q++) { g.beginPath(); g.ellipse(c + 4, c - 2, w * (0.025 + q * 0.022), h * (0.035 + q * 0.026), 0.3, 0, 6.283); g.stroke(); }
+        });
+    }
+    /* the clay snake's coil: a rope of round clay pieces in a ring */
+    function _ckCoilTex() {
+        return _pzTex('ckCoil', 256, 256, function (g, w, h) {
+            var c = w / 2, R = w * 0.36, r = w * 0.085, n = 34;
+            for (var i = 0; i < n; i++) { var a = i / n * 6.283, x = c + Math.cos(a) * R, y = c + Math.sin(a) * R;
+                g.fillStyle = '#7a7a7a'; g.beginPath(); g.arc(x + 2, y + 3, r, 0, 6.283); g.fill();
+                var gr = g.createRadialGradient(x - r * 0.35, y - r * 0.4, 1, x, y, r); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.6, '#e4e4e4'); gr.addColorStop(1, '#a8a8a8');
+                g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.283); g.fill(); }
+            g.strokeStyle = 'rgba(0,0,0,0.12)'; g.lineWidth = 2; g.beginPath(); g.arc(c, c, R, 0, 6.283); g.stroke();
+        });
+    }
+    /* the raptor's footprint pressed into the clay: three toes, the pad, the sickle claw held up off the ground */
+    function _ckPrintTex() {
+        return _pzTex('ckPrint', 256, 256, function (g, w, h) {
+            function foot() {
+                g.beginPath(); g.ellipse(w * 0.5, h * 0.7, w * 0.12, h * 0.1, 0, 0, 6.283); g.fill();
+                [[-0.42, 0.25], [0, 0.29], [0.42, 0.25]].forEach(function (T) {
+                    g.save(); g.translate(w * 0.5, h * 0.66); g.rotate(T[0]); g.beginPath(); g.ellipse(0, -h * T[1], w * 0.055, h * T[1] * 0.62, 0, 0, 6.283); g.fill();
+                    g.beginPath(); g.moveTo(-w * 0.03, -h * T[1] * 1.5); g.lineTo(0, -h * T[1] * 1.85); g.lineTo(w * 0.03, -h * T[1] * 1.5); g.fill(); g.restore(); });
+                g.beginPath(); g.ellipse(w * 0.33, h * 0.6, w * 0.03, h * 0.05, 0.5, 0, 6.283); g.fill();   // the sickle claw just touches
+            }
+            g.fillStyle = 'rgba(255,255,255,0.9)'; g.save(); g.translate(-3, -4); foot(); g.restore();   // the raised lip
+            g.fillStyle = 'rgba(70,70,70,1)'; foot();
+        });
+    }
+    /* the striped clay ball (drawn in the caster's own colours) */
+    function _ckBallTex(C) {
+        var p = C.pal;
+        return _pzTex('ckBall_' + C.g, 128, 128, function (g, w, h) {
+            var c = w / 2, R = w * 0.44, rnd = _sigRand(0x3b1);
+            g.save(); _ckPath(g, _ckLump(c, c, R, 16, rnd, 1)); g.clip();
+            var hex = function (v) { return '#' + ('00000' + v.toString(16)).slice(-6); };
+            g.fillStyle = hex(p[2]); g.fillRect(0, 0, w, h);
+            for (var i = 0; i < 5; i++) { g.fillStyle = hex(i % 2 ? p[1] : p[0]); g.beginPath(); g.ellipse(c, c - R + i * R * 0.5, R * 1.2, R * 0.14, -0.25, 0, 6.283); g.fill(); }
+            var gr = g.createRadialGradient(c - R * 0.35, c - R * 0.4, 3, c, c, R * 1.05); gr.addColorStop(0, 'rgba(255,255,255,0.45)'); gr.addColorStop(0.5, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,0,0.38)');
+            g.fillStyle = gr; g.fillRect(0, 0, w, h); g.restore();
+            g.strokeStyle = 'rgba(0,0,0,0.25)'; g.lineWidth = 2; _ckPath(g, _ckLump(c, c, R, 16, _sigRand(0x3b1), 1)); g.stroke();
+        });
+    }
+    /* the smoothing swipe (a sculptor's stroke, a bright curved band) */
+    function _ckSwipeTex() {
+        return _pzTex('ckSwipe', 256, 128, function (g, w, h) {
+            for (var i = 0; i < 18; i++) { var t = i / 17; g.strokeStyle = 'rgba(255,255,255,' + (0.06 + 0.05 * Math.sin(t * Math.PI)) + ')'; g.lineWidth = 26 - i;
+                g.beginPath(); g.arc(w / 2, h * 1.6, h * 1.35, Math.PI * 1.22, Math.PI * 1.78); g.stroke(); }
+            g.strokeStyle = 'rgba(255,255,255,0.95)'; g.lineWidth = 4; g.beginPath(); g.arc(w / 2, h * 1.6, h * 1.35, Math.PI * 1.25, Math.PI * 1.75); g.stroke();
+        });
+    }
+    /* a clay piece: a flat sprite that faces the lens, normal blend (clay is not light) */
+    function _ckSpr(tex, col, size, parent) {
+        var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: new THREE.Color(col), transparent: true, opacity: 1, depthWrite: false, depthTest: true }));
+        s.scale.set(size, size, 1); s.renderOrder = 159; if (parent) parent.add(s); return s;
+    }
+    function _ckFloor(F, tex, col, size, ox, oz, rot) {
+        var m = _pzMesh(new THREE.PlaneGeometry(size, size), _pzSolid(col, tex, { depthWrite: false }), F.g, ox || 0, F.ts * 0.03, oz || 0);
+        m.rotation.order = 'YXZ'; m.rotation.x = -Math.PI / 2; m.rotation.y = rot || 0; m.renderOrder = 157; m.scale.setScalar(0.01); return m;
+    }
+    /* THE CHUNKS: pieces of clay thrown from (x, y, z) in the frame (y up) with a speed (units a second); stepped on twos, they fall,
+       land, squash flat and sit, then fade. o: n, col(i), from {x,y,z}, spread fn(i) -> {vx,vy,vz}, size, life, g (gravity), inward */
+    function _ckChunks(F, C, o) {
+        var bits = [], ts = F.ts, gv = o.g != null ? o.g : ts * 7, life = o.life || 1500, fl = ts * 0.035;
+        for (var i = 0; i < o.n; i++) {
+            var v = o.spread(i), s = (o.size || ts * 0.09) * (0.6 + _ckHash(i, 3.1) * 0.8);
+            var sp = _ckSpr(_ckBlobTex(i % 3), o.col ? o.col(i) : _ckCol(C, i), s, F.g);
+            var p0 = o.from(i);
+            sp.position.set(p0.x, p0.y, p0.z);
+            bits.push({ sp: sp, p0: p0, v: v, s: s, land: -1, t0: (o.delay ? o.delay(i) : 0) });
+            sp.visible = false;
+        }
+        return function (el) {
+            var st = _ckStep(el), fade = _sigClamp01((life - el) / 300), k = Math.floor(el / _CK_TW);
+            for (var i = 0; i < bits.length; i++) {
+                var b = bits[i], t = (st - b.t0) / 1000;
+                if (t < 0) { b.sp.visible = false; continue; }
+                b.sp.visible = true;
+                var boil = 1 + (_ckHash(i, k) - 0.5) * 0.14;
+                if (b.land < 0) {
+                    var x = b.p0.x + b.v.vx * t, z = b.p0.z + b.v.vz * t, y = b.p0.y + b.v.vy * t - 0.5 * gv * t * t;
+                    if (o.inward) { var kk = _sigClamp01(t / (o.inward / 1000)); x = b.p0.x * (1 - kk); z = b.p0.z * (1 - kk); y = b.p0.y + (o.toY - b.p0.y) * kk; if (kk >= 1) b.sp.visible = false; }
+                    if (!o.inward && y <= fl && t > 0.05) { b.land = t; b.lx = x; b.lz = z; }
+                    else { b.sp.position.set(x, y, z); b.sp.scale.set(b.s * boil, b.s * boil, 1); b.sp.material.rotation = (_ckHash(i, 7) - 0.5) * 2 + t * 4; }
+                }
+                if (b.land >= 0) {   // squashed flat where it landed
+                    var sq = Math.min(1, (t - b.land) / 0.083);
+                    b.sp.position.set(b.lx, fl + b.s * 0.16, b.lz);
+                    b.sp.scale.set(b.s * (1 + 0.55 * sq) * boil, b.s * (1 - 0.6 * sq), 1);
+                }
+                b.sp.material.opacity = fade;
+            }
+        };
+    }
+    /* a splat stamping down in three steps (small, too big, settled), sat until it fades */
+    function _ckStamp(m, el, at, size, fadeAt, fadeEnd) {
+        var st = _ckStep(el) - at, k = st < 0 ? 0.01 : st < _CK_TW ? 0.45 : st < _CK_TW * 2 ? 1.15 : 1;
+        m.scale.set(k * size * (m.userData.ax || 1), k * size * (m.userData.ay || 1), 1);
+        m.material.opacity = st < 0 ? 0 : 0.97 * _sigClamp01((fadeEnd - el) / Math.max(1, fadeEnd - fadeAt));
+    }
+    /* chunks thrown out round a body (radial), the victim's hip height */
+    function _ckBurstOut(F, C, n, sp, up, h) {
+        var ts = F.ts;
+        return _ckChunks(F, C, { n: n, from: function (i) { var a = i / n * 6.283; return { x: Math.cos(a) * ts * 0.08, y: ts * (h || 0.3), z: Math.sin(a) * ts * 0.08 }; },
+            spread: function (i) { var a = i / n * 6.283 + (_ckHash(i, 1) - 0.5) * 0.6, v = ts * (sp || 2.2) * (0.6 + _ckHash(i, 2) * 0.7); return { vx: Math.cos(a) * v, vz: Math.sin(a) * v, vy: ts * (up || 2.4) * (0.5 + _ckHash(i, 4)) }; } });
+    }
+    function _ckRing(x, y, C, r0, r1, ms, op) { try { _sigShockRing3D(x, y, { color: C.side, r0: r0, r1: r1, ms: ms, opacity: op || 0.75 }); } catch (e) {} }
+
+    /* ── the windups ── */
+    function _ckWindup(id, p, C) {
+        var sx = p.sx, sy = p.sy, tx = p.tx, ty = p.ty, hold = Math.max(400, Math.min(1800, +p.holdMs || 900));
+        var seeC = _pzSeen(sx, sy), seeT = tx != null && _pzSeen(tx, ty);
+        if (id === 'ckResculpt') {
+            if (!seeC) return;
+            /* shavings peel off him and hang (Re-sculpt rolls them back in on the hit) */
+            var F = _nrvFrame(sx, sy), ts = F.ts;
+            var up = _ckChunks(F, C, { n: 9, g: ts * 0.4, size: ts * 0.06, life: hold + 150,
+                from: function (i) { var a = i / 9 * 6.283; return { x: Math.cos(a) * ts * 0.12, y: ts * (0.12 + 0.05 * (i % 5)), z: Math.sin(a) * ts * 0.12 }; },
+                delay: function (i) { return i * 60; },
+                spread: function (i) { var a = i / 9 * 6.283; return { vx: Math.cos(a) * ts * 0.5, vz: Math.sin(a) * ts * 0.5, vy: ts * 0.5 }; } });
+            return _sigRunOwned(F.g, hold + 150, up);
+        }
+        if (id === 'ckSquash' || id === 'ckBallUp' || id === 'ckHammerFist') {
+            if (!seeC) return;
+            /* crumbs drop off him as the clay moves (the Hand presses him / he rolls up / the mallet goes up) */
+            var F2 = _nrvFrame(sx, sy), t2 = F2.ts, n2 = id === 'ckSquash' ? 6 : 4;
+            var ux = 0, uz = 0;
+            if (id === 'ckHammerFist' && tx != null) { var B = _worldPos(tx, ty), dx = B.x - F2.wp.x, dz = B.z - F2.wp.z, L = Math.max(1, Math.hypot(dx, dz)); ux = dx / L; uz = dz / L; }
+            var dn = _ckChunks(F2, C, { n: n2, size: t2 * 0.05, life: hold + 400,
+                from: function (i) { var a = i * 2.4; return id === 'ckHammerFist' ? { x: ux * t2 * 0.22, y: t2 * 0.42, z: uz * t2 * 0.22 } : { x: Math.cos(a) * t2 * 0.14, y: t2 * 0.2, z: Math.sin(a) * t2 * 0.14 }; },
+                delay: function (i) { return hold * 0.2 + i * hold * 0.12; },
+                spread: function (i) { var a = i * 2.4; return { vx: Math.cos(a) * t2 * 0.4, vz: Math.sin(a) * t2 * 0.4, vy: t2 * 0.3 }; } });
+            if (id === 'ckSquash') _ckRing(sx, sy, C, t2 * 0.25, t2 * 1.35, hold, 0.45);
+            return _sigRunOwned(F2.g, hold + 400, dn);
+        }
+        if (id === 'ckClaysaurus') {
+            /* the lump boils up at his feet; the aim ring on the 3x3 */
+            if (seeT) _ckRing(tx, ty, C, _cfg().tileSize * 1.4, _cfg().tileSize * 0.9, hold, 0.5);
+            if (!seeC) return;
+            var F3 = _nrvFrame(sx, sy), t3 = F3.ts;
+            var bo = _ckChunks(F3, C, { n: 10, size: t3 * 0.08, life: hold + 300, g: t3 * 5,
+                from: function (i) { var a = i * 2.1; return { x: Math.cos(a) * t3 * 0.2, y: t3 * 0.05, z: Math.sin(a) * t3 * 0.2 }; },
+                delay: function (i) { return i * hold / 12; },
+                spread: function (i) { var a = i * 2.1; return { vx: Math.cos(a) * t3 * 0.5, vz: Math.sin(a) * t3 * 0.5, vy: t3 * 1.6 }; } });
+            return _sigRunOwned(F3.g, hold + 300, bo);
+        }
+    }
+
+    /* Ball Up: he lands as a clay ball (a splat, chunks, the side ring); once per square */
+    function _ckBallLand(tx, ty, C) {
+        if (!_pzSeen(tx, ty) || !_pzOnce('ckland:' + tx + ',' + ty, 450)) return;
+        var F = _nrvFrame(tx, ty), ts = F.ts, sp = _ckFloor(F, _ckSplatTex(1), C.pal[0], ts * 0.8, 0, 0, _ckHash(tx, ty) * 6.28);
+        var ch = _ckBurstOut(F, C, 8, 1.7, 2.0, 0.22);
+        _ckRing(tx, ty, C, ts * 0.15, ts * 0.65, 340);
+        _shake('light');
+        _sigRunOwned(F.g, 1900, function (el) { _ckStamp(sp, el, 0, 1, 1300, 1900); ch(el); });
+    }
+    /* Ball Up: the ball flies on twos (it hops in steps, it spins a quarter a step) */
+    function _ckBallFly(fx, fy, tx, ty, C, ms) {
+        if (!_pzSeen(fx, fy) && !_pzSeen(tx, ty)) return;
+        var A = _worldPos(fx, fy), B = _worldPos(tx, ty), ts = A.ts, g = new THREE.Group();
+        var sz = ts * 0.42, ball = _ckSpr(_ckBallTex(C), 0xffffff, sz, g);
+        ms = Math.max(240, ms || 380);
+        var arc = 0.45 * Math.max(ts, Math.hypot(B.x - A.x, B.z - A.z)), h = ts * 0.22, landed = false;
+        g.position.set(A.x, A.y + h, A.z);
+        _sigRunOwned(g, ms + 40, function (el) {
+            var k = Math.floor(el / _CK_TW), t = Math.min(1, _ckStep(el) / ms);   // it hops through the air in steps, a quarter turn a step
+            g.position.set(A.x + (B.x - A.x) * t, A.y + h + (B.y - A.y) * t + Math.sin(t * Math.PI) * arc, A.z + (B.z - A.z) * t);
+            ball.material.rotation = -k * 0.9; var b = 1 + (_ckHash(k, 5) - 0.5) * 0.1; ball.scale.set(sz * b, sz / b, 1);
+            if (el >= ms && !landed) { landed = true; ball.visible = false; if (!_suppressed()) _ckBallLand(tx, ty, C); }
+        });
+    }
+
+    /* ── the hits ── */
+    function _ckBurst(id, p, C) {
+        var tx = p.tx, ty = p.ty, sx = p.sx != null ? p.sx : C.sx, sy = p.sy != null ? p.sy : C.sy;
+        if (tx == null) return;
+        var seeT = _pzSeen(tx, ty), seeC = sx != null && _pzSeen(sx, sy);
+        if (id === 'ckBallUp') { _ckBallLand(tx, ty, C); return; }
+        if (id === 'ckResculpt' || id === 'ckSquash') {
+            if (!seeC) return;
+            var F = _nrvFrame(sx, sy), ts = F.ts;
+            if (id === 'ckResculpt') {
+                /* the shavings roll back into him; two smoothing swipes cross over him; a sheen runs up */
+                var back = _ckChunks(F, C, { n: 10, size: ts * 0.06, life: 900, inward: 420, toY: ts * 0.3,
+                    from: function (i) { var a = i / 10 * 6.283; return { x: Math.cos(a) * ts * 0.55, y: ts * (0.15 + 0.06 * (i % 5)), z: Math.sin(a) * ts * 0.55 }; },
+                    delay: function (i) { return (i % 4) * _CK_TW; }, spread: function () { return { vx: 0, vy: 0, vz: 0 }; } });
+                var face = 0; try { var cd = _nbCamDir(F); face = Math.atan2(cd.x, cd.z); } catch (e) {}
+                var sw = [];
+                for (var j = 0; j < 2; j++) { var hold = new THREE.Group(); hold.rotation.y = face; F.g.add(hold);
+                    var m = _pzMesh(new THREE.PlaneGeometry(ts * 0.8, ts * 0.4), _pzGlow(C.side, _ckSwipeTex()), hold, 0, ts * (0.3 + j * 0.12), 0); m.rotation.z = j ? 0.7 : -0.7; sw.push(m); }
+                _ckRing(sx, sy, C, ts * 0.2, ts * 0.7, 520, 0.6);
+                var glint = _pzSpr(0xffffff, ts * 0.18, F.g); glint.position.set(ts * 0.08, ts * 0.45, 0);
+                return _sigRunOwned(F.g, 1300, function (el) {
+                    back(el);
+                    var st = _ckStep(el);
+                    for (var q = 0; q < sw.length; q++) { var a0 = 380 + q * 250, s = _sigClamp01((st - a0) / 250);
+                        sw[q].material.opacity = st >= a0 && st < a0 + 330 ? 0.9 : 0; sw[q].position.x = (s - 0.5) * ts * 0.5 * (q ? -1 : 1); }
+                    glint.material.opacity = st >= 900 && st < 1160 ? 0.9 : 0; glint.position.y = ts * (0.25 + 0.0006 * (st - 900));
+                });
+            }
+            /* Squash: he pops back up and the flattened clay spreads out from under him; chunks at everyone beside him */
+            _shake('heavy');
+            var wave = _ckFloor(F, _ckSplatTex(2), C.pal[0], ts * 1, 0, 0, _ckHash(sx, sy) * 6.28);
+            var out = _ckBurstOut(F, C, 16, 2.8, 2.0, 0.12);
+            _ckRing(sx, sy, C, ts * 0.3, ts * 1.6, 420, 0.8);
+            for (var dx = -1; dx <= 1; dx++) for (var dy = -1; dy <= 1; dy++) { if (!dx && !dy) continue; var vu = _ckAnyAt(sx + dx, sy + dy);
+                if (vu && _pzSeen(sx + dx, sy + dy)) (function (x, y) { _fxDelay(function () { if (!_suppressed()) _ckRing(x, y, C, ts * 0.12, ts * 0.6, 320); }, 120); })(sx + dx, sy + dy); }
+            return _sigRunOwned(F.g, 2000, function (el) {
+                var st = _ckStep(el), k = st < _CK_TW ? 0.5 : st < _CK_TW * 2 ? 1.6 : st < _CK_TW * 3 ? 2.3 : 2.6;   // the clay spreads out in steps
+                wave.scale.setScalar(k); wave.material.opacity = 0.95 * _sigClamp01((2000 - el) / 600);
+                out(el);
+            });
+        }
+        if (!seeT) return;
+        var FT = _nrvFrame(tx, ty), tt = FT.ts;
+        if (id === 'ckHammerFist') {
+            /* the mallet comes down: a splat under the victim with the thumbprint in it, chunks fly and stick */
+            _shake('normal');
+            var sp = _ckFloor(FT, _ckSplatTex(0), C.pal[0], tt * 1.2, 0, 0, _ckHash(tx, ty) * 6.28);
+            var ch = _ckBurstOut(FT, C, 12, 2.2, 2.6, 0.32);
+            _ckRing(tx, ty, C, tt * 0.15, tt * 0.75, 360);
+            if (typeof _hgPuff === 'function') _hgPuff(tx, ty, C.pal[2], 2, 0.9);
+            return _sigRunOwned(FT.g, 2000, function (el) { _ckStamp(sp, el, 0, 1, 1400, 2000); ch(el); });
+        }
+        if (id === 'ckStretch') {
+            /* the clay snake coils round the victim and tightens in steps; the reel-in smears clay toward him */
+            var coil = _pzMesh(new THREE.PlaneGeometry(tt * 0.9, tt * 0.9), _pzSolid(C.pal[1], _ckCoilTex(), { depthWrite: false, side: THREE.DoubleSide }), FT.g, 0, tt * 0.28, 0);
+            coil.rotation.x = -Math.PI / 2; coil.renderOrder = 159;
+            _ckRing(tx, ty, C, tt * 0.6, tt * 0.25, 320);
+            var smears = [];
+            if (sx != null && (sx !== tx || sy !== ty)) {
+                var A = _worldPos(sx, sy), dxs = A.x - FT.wp.x, dzs = A.z - FT.wp.z, Ls = Math.hypot(dxs, dzs), n = Math.max(1, Math.round(Ls / tt) - 1);
+                for (var k2 = 0; k2 < n * 2; k2++) { var f = (k2 + 0.5) / (n * 2 + 1);
+                    var smM = _ckFloor(FT, _ckSplatTex(k2 % 3), C.pal[0], tt * 0.42, dxs * f, dzs * f, Math.atan2(dxs, dzs)); smM.userData.ax = 0.55; smM.userData.ay = 1.7;   // drawn out along the pull
+                    smears.push({ m: smM, at: 420 + k2 * _CK_TW }); }
+            }
+            var drop = _ckChunks(FT, C, { n: 8, size: tt * 0.07, col: function () { return C.pal[1]; },
+                from: function (i) { var a = i / 8 * 6.283; return { x: Math.cos(a) * tt * 0.3, y: tt * 0.28, z: Math.sin(a) * tt * 0.3 }; },
+                delay: function () { return 700; }, spread: function (i) { var a = i / 8 * 6.283; return { vx: Math.cos(a) * tt * 0.6, vz: Math.sin(a) * tt * 0.6, vy: tt * 0.8 }; } });
+            return _sigRunOwned(FT.g, 2100, function (el) {
+                var st = _ckStep(el), k = st < _CK_TW ? 1.35 : st < _CK_TW * 3 ? 1.0 : st < _CK_TW * 5 ? 0.78 : 0.66;
+                coil.scale.setScalar(k); coil.rotation.z = Math.floor(st / _CK_TW) * 0.35;
+                coil.material.opacity = st < 700 ? 1 : 0;
+                for (var q = 0; q < smears.length; q++) _ckStamp(smears[q].m, el, smears[q].at, 1, 1500, 2100);
+                drop(el);
+            });
+        }
+        if (id === 'ckClaysaurus') {
+            /* the raptor's stomp: a big splat, its footprint pressed in, clay thrown on every square of the 3x3 */
+            _shake('heavy');
+            var big = _ckFloor(FT, _ckSplatTex(2), C.pal[0], tt * 1.9, 0, 0, _ckHash(tx, ty) * 6.28);
+            var yaw = 0; if (sx != null) { var S = _worldPos(sx, sy); yaw = Math.atan2(FT.wp.x - S.x, FT.wp.z - S.z) + Math.PI; }
+            var pr = _ckFloor(FT, _ckPrintTex(), C.pal[0], tt * 1.1, 0, 0, yaw); pr.position.y = tt * 0.034; pr.renderOrder = 158; pr.material.color.multiplyScalar(0.55);
+            var sm = [];
+            for (var ax = -1; ax <= 1; ax++) for (var ay = -1; ay <= 1; ay++) { if (!ax && !ay) continue;
+                var W = _worldPos(tx + ax, ty + ay);
+                sm.push({ m: _ckFloor(FT, _ckSplatTex((ax + ay + 3) % 3), _ckCol(C, ax * 3 + ay + 5), tt * 0.55, W.x - FT.wp.x, W.z - FT.wp.z, ax * 2 + ay), at: _CK_TW * 2 + ((ax + 2 + ay) % 3) * _CK_TW }); }
+            var ch2 = _ckBurstOut(FT, C, 22, 3.4, 3.0, 0.2);
+            _ckRing(tx, ty, C, tt * 0.3, tt * 1.6, 460, 0.85);
+            return _sigRunOwned(FT.g, 2400, function (el) {
+                _ckStamp(big, el, 0, 1, 1800, 2400); _ckStamp(pr, el, _CK_TW, 1, 1800, 2400);
+                for (var q = 0; q < sm.length; q++) _ckStamp(sm[q].m, el, sm[q].at, 1, 1700, 2300);
+                ch2(el);
+            });
+        }
+    }
+    function _ckStage(intent, spellId, p) {
+        if (!p || typeof spellId !== 'string' || !_CK_FX[spellId] || _ckOff() || _catOff('spells')) return;
+        if (intent === 'windup') {
+            if (p.mark) return;
+            var C = _ckCastOf[spellId] = _ckCtx(p.uid, p.sx, p.sy, p.owner);
+            _ckWindup(spellId, p, C);
+            return;
+        }
+        if (intent === 'burst' && _pzOnce('ck:' + spellId, 250)) {
+            var C2 = _ckCastOf[spellId] || _ckCtx(null, p.sx, p.sy, p.owner);
+            _ckBurst(spellId, p, C2);
+        }
+    }
+    /* Ball Up's flights: the bolt the ricochet throws (caster -> first, first -> second); ckact 'bounce' sends the third */
+    function _ckBolt(spellId, p) {
+        if (spellId !== 'ckBallUp' || !p || p.fromX == null || _ckOff() || _catOff('spells')) return;
+        var C = _ckCastOf[spellId] || _ckCtx(null, p.fromX, p.fromY, p.owner);
+        _ckBallFly(p.fromX, p.fromY, p.toX, p.toY, C, p.flyMs);
+    }
+    EFFECTS['ckQuiet_fx'] = _pzDef('ckQuiet', { pzOwn: true });
+    _PZ_SIGS.ckQuiet = function () {};
+    Object.keys(_CK_FX).forEach(function (id) { SPELL_MAP[id] = { impact: 'ckQuiet_fx', aoe: 'ckQuiet_fx', aura: 'ckQuiet_fx', bolt: 'ckQuiet_fx', beam: 'ckQuiet_fx' }; });
 
     /* ════ 🌿 THE TOPIARY (2026-12-03, the plan mondo approved 12-02). Every shape is its own rigged model (sprites.js RACE_MODELS_3D
        topiary overrideForms); what this adds is the clippings. THE LEAF BURST (tpLeafBurst, exported): a spray of cut leaves and a few

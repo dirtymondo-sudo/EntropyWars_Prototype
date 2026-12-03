@@ -7863,6 +7863,18 @@ project files `neon-sign-girl/`. Female only, race `'neon sign girl'`. Home: the
   every other spell by its kind). Kill switches: `EW_NO_CLAYMATION`, `EW_NO_CLAY_BOIL`, `EW_NO_STOP_MOTION`.
 - HOMES: Stage 1 inside Calamity Pictures' Film studio (Disaster City E, `b:P11-05-B1`; HQ_SPAWN_RULES people rows, home the Crew house);
   the North Pole village (HQ_NPC_PLACES: the Kid by the Workshop, the Girl skating the Frozen Lake).
+- THEIR SPELL VFX (12-03, mondo: "she doesnt even have spell fx?"): three-vfx-effects.js "THE CLAYMATION KID + GIRL, THEIR SPELL VFX"
+  (`_ckStage`, hooked in fire()'s windup + burst beside the Hourglass'; `_ckBolt` on the bolt; ckact 'bounce' flies the clay ball; all
+  relayed). The six rows map to `ckQuiet_fx` (no stock burst). Made of their own clay colours (`_CK_PAL`: Kid blue / red / cream, Girl
+  teal / orange / white), stepped ON TWOS (83 ms, a boil on every step); rings + aim marks in the side colour (`_tgSideCol`). Flat
+  canvas cards + sprites only: clay chunks (`_ckChunks`: thrown, land, squash flat, sit, fade), splats that stamp down in three steps
+  (`_ckStamp`, a thumbprint pressed in), the coil, the raptor print, the striped ball. Hammer Fist: splat + chunks under the victim.
+  Stretch: a clay snake coils and tightens round the victim, the reel-in smears clay toward him. Squash: a flat clay wave spreads out
+  from under him in steps, chunks at all sides, a ring on each body beside him. Re-sculpt: shavings peel off on the windup and roll
+  back in, two smoothing swipes, a glint. Ball Up: he flies as a striped clay ball (each hop, its position on twos), a splat on every
+  landing (once a square). Claysaurus: a big splat with the raptor's footprint pressed in, small splats on the 3x3, chunks. Say Cheese
+  keeps its own set piece. Off: `window.EW_NO_CLAY_VFX`. Probe: `FX=1 SLOW=20 TIMES=c13000,c22000 [GENDER=female] node playtest_clayfx.js`
+  (a copy of playtest_hourglass.js; the looks alone, the page's clock 20x slow).
 
 
 ## THE SHAPE-SHIFTER POLISH PASS (2026-12-03, thread "Polish the new shape-shifter units")
