@@ -90405,7 +90405,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var an = null; try { an = _animal(key, size, { fit: (o && o.fit) || 'length', seed: rn(0, 9) }); } catch (e) { an = null; }
         if (!an) return null;
         var mats = [];
-        an.group.traverse(function (n) { if (n.isMesh && n.material) { n.material = [].concat(n.material).map(function (m) { var c = m.clone(); if (tint != null && c.color) c.color.set(tint); mats.push(c); return c; }); if (n.material.length === 1) n.material = n.material[0]; } });
+        an.group.traverse(function (n) { if (n.isMesh && n.material) { n.material = [].concat(n.material).map(function (m) { var c = m.clone(); if (tint != null && c.color) { c.color.set(tint); if (c.emissive) c.emissive.set(tint).multiplyScalar(0.45); } mats.push(c); return c; }); if (n.material.length === 1) n.material = n.material[0]; } });
         var h = new THREE.Group(); h.add(an.group); h.visible = false; F.g.add(h);
         return { g: h, an: an, op: function (f) { h.visible = f > 0.02; for (var i = 0; i < mats.length; i++) { mats[i].transparent = true; mats[i].opacity = Math.min(1, f); mats[i].depthWrite = f > 0.9; } } };
     }
@@ -90449,7 +90449,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     _BU_WIND.raceHowl = function (sx, sy, p) {
         if (_buGone(sx, sy)) return;
         var F = _nrvFrame(sx, sy), ts = F.ts, h = _buH(sx, sy, ts), H = Math.max(300, p.holdMs || 700), total = H + 1500;
-        var moon = _buMoonRise(F, ts * 0.85, null, total, h + ts * 1.15), arcs = [];
+        var moon = _buMoonRise(F, ts * 0.85, null, total, h + ts * 0.7), arcs = [];
         for (var i = 0; i < 5; i++) { var s = _buSpr(F, _buArcTex(), _BU.moon, ts * 0.4, 0, h, 0, true); arcs.push({ s: s, t: H * 0.55 + i * 150 }); }
         return _sigRunOwned(F.g, total, function (el) {
             moon(el);
@@ -90496,7 +90496,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     _BU_WIND.raceBloodFrenzy = function (sx, sy, p) {
         if (_buGone(sx, sy) || p.tx == null) return;
         var F = _nrvFrame(sx, sy), ts = F.ts, h = _buH(sx, sy, ts), d = _ftDir(sx, sy, p.tx, p.ty, F), H = Math.max(300, p.holdMs || 700), total = H + 900;
-        var moon = _buMoonRise(F, ts * 0.7, _BU.redmoon, total, h + ts * 1.0), n = Math.max(3, Math.round(d.L / ts * 3)), dr = [];
+        var moon = _buMoonRise(F, ts * 0.7, _BU.redmoon, total, h + ts * 0.65), n = Math.max(3, Math.round(d.L / ts * 3)), dr = [];
         for (var i = 0; i < n; i++) { var k = (i + 1) / (n + 1), m = _ftFlat(F, _buSplatTex(), _BU.blood, ts * 0.03, false); m.position.x = d.x * d.L * k + rn(-1, 1) * ts * 0.06; m.position.z = d.z * d.L * k + rn(-1, 1) * ts * 0.06; m.rotation.z = rn(0, 6.28); var s = ts * rn(0.1, 0.17); m.scale.set(s, s, 1); dr.push({ m: m, t: H * 0.25 + H * 0.5 * k }); }
         return _sigRunOwned(F.g, total, function (el) { moon(el); for (var j = 0; j < dr.length; j++) dr[j].m.material.opacity = 0.9 * _pzEnv(el - dr[j].t, 0, 60, 700, 1100); });
     };

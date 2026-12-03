@@ -134,7 +134,7 @@ const PLAN = {
     if (act === 'raceFeralDive') await page.evaluate(() => { const u = GAME.state.units.find(q => q.id === window.__ftId); u.z = (u.z || 0) + 2; try { ThreeRenderer.invalidateUnits(); } catch (e) {} });
     const L0 = await page.evaluate(() => GAME.state.logEntries.length);
     if (SLOW) await page.evaluate((k) => { if (window.__ftSlow) return; window.__ftSlow = 1; const raw = performance.now.bind(performance); let lr = raw(), v = lr; performance.now = function () { const r = raw(); if (!window.__ewHold) v += (r - lr) * k; lr = r; return v; }; }, SLOW);
-    await page.evaluate(VIEW, [CAMYAW, CAMDIST, plan[0] === 'self' ? 0.6 : gap, plan[0] === 'self' ? 0.25 : 0.5]).catch(() => {});
+    await page.evaluate(VIEW, [CAMYAW, CAMDIST, plan[0] === 'self' ? 1.8 : gap, plan[0] === 'self' ? 0.1 : 0.5]).catch(() => {});
     await PAUSE();
     try { await page.clock.runFor(100); } catch (e) {}
     /* GUEST=1: record what fire() is handed during the cast, cut to the keys online.js relays (the guest's copy) */
@@ -146,14 +146,19 @@ const PLAN = {
         const t = plan[0] === 'self' ? pg : plan[0] === 'pal' ? pal : plan[0] === 'tile' ? { x: pg.x + plan[2], y: pg.y, z: getHeightAt(pg.x + plan[2], pg.y), race: 'tile' } : foe;
         window.__ftT0 = performance.now();
         return 'spell ' + GAME.doSpell(pg, t.x, t.y, t.z) + ' on ' + t.race; } catch (e) { return 'threw ' + e.message; } }, [act, plan]);
-    console.log('ACT', act, r);
+    let r2 = r; if (act === 'sigFiftyTimes') r2 = await page.evaluate(() => { const st = GAME.state, pg = st.units.find(u => u.id === window.__ftId), foe = st.units.find(u => u.id === window.__ftFoe); try { return 'spell ' + GAME.doSpell(pg, foe.x + 1, foe.y, foe.z); } catch (e) { return 'threw ' + e.message; } });
+    console.log('ACT', act, r, r2 !== r ? r2 : '');
     let now = 0; const files = [];
     /* MARKSX={"pgSlamDunk":[...]} = a spell's own picture times (a long charge, a late hit) */
     const MX = (() => { try { return JSON.parse(process.env.MARKSX || '{}'); } catch (e) { return {}; } })();
-    for (const m of (MX[act] || MARKS)) {
+    /* MARKS=auto: eight pictures round the hit, read off the cast's own length (a short self cast fires at once) */
+    const dur = +(String(r2).match(/spell (\d+)/) || [0, 0])[1], hit = dur - 1150;
+    const AUTO = dur < 1300 ? [150, 400, 700, 1000, 1400, 1900] : [hit - 900, hit - 450, hit - 120, hit + 90, hit + 260, hit + 500, hit + 900, hit + 1400].map(v => Math.max(100, Math.round(v / 10) * 10));
+    const MK = MX[act] || (process.env.MARKS === 'auto' ? AUTO : MARKS);
+    for (const m of MK) {
       while (now < m) { const d = Math.min(STEP, m - now); try { await page.clock.runFor(d); } catch (e) { console.log('  timer threw', String(e.message).split('\n')[0].slice(0, 200)); } now += d; }
       const info = await page.evaluate(READ).catch(e => ({ err: e.message }));
-      const v = await page.evaluate(VIEW, [CAMYAW, CAMDIST, plan[0] === 'self' ? 0.6 : gap, plan[0] === 'self' ? 0.25 : 0.5]).catch(e => 'view threw ' + e.message);
+      const v = await page.evaluate(VIEW, [CAMYAW, CAMDIST, plan[0] === 'self' ? 1.8 : gap, plan[0] === 'self' ? 0.1 : 0.5]).catch(e => 'view threw ' + e.message);
       await hideUi(); const f = `${OUT}/${TAG}_${act}_${String(m).padStart(4, '0')}.png`;
       if (SLOW) await page.evaluate(() => { window.__ewHold = true; });
       try { await page.screenshot({ path: f, timeout: 30000 }); files.push(f); } catch (e) { console.log('  shot fail', String(e.message).slice(0, 80)); }
@@ -172,9 +177,9 @@ const PLAN = {
       await PAUSE(); try { await page.clock.runFor(100); } catch (e) {}
       await page.evaluate((m) => { window.__ftT0 = performance.now(); window.__ftReplaying = 1; m.forEach(e => setTimeout(() => { try { VFX3D.fire(e[1], e[2], e[3]); } catch (x) {} }, e[0])); }, mine);
       let gn = 0; const gfiles = [];
-      for (const m of (MX[act] || MARKS)) {
+      for (const m of MK) {
         while (gn < m) { const d = Math.min(STEP, m - gn); try { await page.clock.runFor(d); } catch (e) {} gn += d; }
-        await page.evaluate(VIEW, [CAMYAW, CAMDIST, plan[0] === 'self' ? 0.6 : gap, plan[0] === 'self' ? 0.25 : 0.5]).catch(() => {});
+        await page.evaluate(VIEW, [CAMYAW, CAMDIST, plan[0] === 'self' ? 1.8 : gap, plan[0] === 'self' ? 0.1 : 0.5]).catch(() => {});
         await hideUi(); const f = `${OUT}/${TAG}_guest_${act}_${String(m).padStart(4, '0')}.png`;
         try { await page.screenshot({ path: f, timeout: 30000 }); gfiles.push(f); } catch (e) {}
       }

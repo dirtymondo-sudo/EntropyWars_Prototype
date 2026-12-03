@@ -6099,3 +6099,57 @@ THE FIX, one shared path, no per-unit stage copies:
   model go with it.
 Probes (repo-only): `playtest_stage_forms.js` (one race, every spell shot at marks), `playtest_stage_audit.js` (every race, every spell,
 errors + no-preview listed to shots/stage/audit-<w>.json, WORKERS=3).
+
+## THE BEASTS AND THE UNDEAD (2026-12-03, spell polish thread 5 "Polish beast and undead spells"; plan: Claude Doc "Spell Polish Audit and Plan")
+mondo: "go for it, dont worry about the seven 2d only races at all and dont make any code generated sounds".
+The weak rows of the Werewolf, Vampire, Zombie, Ghoul, Catgirl, King Kong, Dinosaur, Rat and Antperson. Code: three-vfx-effects.js block
+"🐺🧛🧟 THE BEASTS AND THE UNDEAD" (right after THE VFX SWEEP B8a). Kill switch `window.EW_NO_BU_VFX` (every old look comes back with it).
+- WIRING (no edit to fire()): travels in `_BUG_ON_WINDUP[id]` (`_BU_WIND`, timed by holdMs), hits in `_CHPG_ON_BURST[id]` (`_BU_HIT`; Ninefold
+  Scratch draws on every one of its nine hits, `_BU_MULTI`), the two escapes in `_ESC_LOOKS` (Corpse Crawl, Nimble Dodge), the Stampede's
+  prints on `raceApexCharge:dash`, Fifty Times' landing on `sigFiftyTimes:throw`. All of these ride the relayed staging beats (RULE #2).
+  No sound cue anywhere (mondo 11-28).
+- THE MUTES (`_BU_MUTE`): the older shared look of each replaced row draws nothing while the pass is on: its `_spell3DGeometry` /
+  `_GO_SIG` / `_GO_LAND` entry (the one pair of giant red jaws `_sigJawsBite3D` that six of these rows wore, the bracket overlays) and its
+  mapped element hit (`lmxQuiet_fx`). Howl, Apex Roar and Chest Pound also skip THE SONIC PASS (`_snStage` is wrapped: the stacked white
+  rings and the music note), and Howl + Go Ape left `_POWER_AURA_SPELLS` (the plain aura column). Bolts, beams, drain hops and the
+  teleport of a row are kept.
+- PROPS (models already on R2, `_WPN_MODELS` keys, matte): the moon (`buMoon`, Meshy realistic moon), pine coffin + its lid (`buCoffin`,
+  `buLid`, traps pack), three tombstones + a grave (`buTomb1-3`, `buGrave`), meat and a heart (`buMeat`, `buHeart`), mondo's `fangs`
+  (every jaw: sized and coloured per biter, hinged at the back of the mouth, `_buJaws`), `femur` / `ulna` / `skull`, the smoke canister
+  (`grenade`), and the rigged animals `_animal('wolf' | 'rat' | 'crow')` + `_bug('ant')`. A race on the board streams its props first
+  (`_BU_RACE_PROPS` / `_BU_RACE_ANIMALS` -> `_wpnDrip`); a prop still streaming draws nothing (NO STAND-INS). NO NEW MESHY MODEL, no
+  credits spent. Drawn sheets (canvas, white, the material colours them): claw rakes (3 / 4 / 5 claws), the wolf's and the cat's paw
+  print, the three-toed print, puncture pair, kiss, howl crescent, veins, floor stain, cracks, incisors, mandible, bat wing, thread, gash,
+  leaf, fur tuft.
+- THE CASTS (data.js `animClip`; lib 8 = MAL5 unless said; strikeAt = the arm's or head's peak on the clip's stick sheet; all under THE
+  1400 MS CAP): Pounce `Attack`, Howl `victory` (head thrown back), Bite `Crouch_and_Push_Forward` (13), Blood Frenzy
+  `Triple_Combo_Attack`, Mist Form `Rightward_Spin` (10), Bat Swarm `Cheer_with_One_Hand_Up` (13), Thrall Bite `Gentlemans_Bow`, Zombie
+  Rush `Weapon_Combo`, Infect `Step_Forward_and_Push` (9), Outbreak `Head_Hold_in_Pain` (9), Ghoulish Bite `Push_Forward_and_Stop` (13),
+  Frenzy `Double_Combo_Attack`, Corpse Crawl `Male_Bend_Over_Pick_Up` (13), Love Bite `Punch_Combo_3` (13), Ninefold Scratch
+  `Punch_Combo_1` (13), Nimble Dodge `Quick_Step_and_Spin_Dodge`, Chest Pound `Chest_Pound_Taunt`, Go Ape `Side_jumps_in_horse_stance`
+  (10), Car Toss `Crouch_Charge_and_Throw`, Apex Roar `Angry_Stomp`, Jurassic Jaw `Charged_Axe_Chop`, Gnaw `Elbow_Strike`, Plague Bite
+  `Weapon_Combo_2`, Infectious Bite `Right_Uppercut_from_Guard`, Formic Acid `mage_soell_cast_8`, Fifty Times `Over_Shoulder_Throw`.
+  Kept (their by-rule verb already fits): Lifetap, Smoke Screen, Feral Dive, Stampede, the three breaths.
+- THE LOOKS, one line each. WEREWOLF: Pounce = his paw prints stamped down the run, both forepaws rake the body, fur and blood. Howl =
+  the moon rises behind him, the howl goes up in crescents, a pale wolf answers beside every friend it reached. Bite = wolf jaws from his
+  side, clamp and worry twice. Feral Dive = both sets of claws straight down, the floor cracks. Blood Frenzy = a red moon, the scent of
+  the weakest laid in drops, three rakes. VAMPIRE: Lifetap = two punctures, the blood leaves in a thread of drops to his mouth. Smoke
+  Screen = a real canister lobbed, spins on the floor, smoke banks out over the 3x3. Mist Form = he comes apart into bats and mist. Bat
+  Swarm = bats pour from the cloak, wheel over the 3x3, drop on each body, go home red. Thrall Bite = the punctures, then four red threads
+  from the victim's limbs up to a bat that holds them. ZOMBIE: Zombie Rush = a mouthful torn off, meat, bile, flies. Infect = green veins
+  climb the body, boils, flies. Outbreak = patient zero comes down in a pine box, it breaks, the lid spins off, the rot creeps over the
+  5x5 and tombstones heave up. GHOUL: Ghoulish Bite = grey-green jaws and a long bone comes out with them. Frenzy = four tearing swipes,
+  flesh thrown, the wound left open. Corpse Crawl = down into a grave, a furrow under the floor, up out of another. CATGIRL: Love Bite =
+  the kiss, then the two little holes through it, hearts. Ninefold Scratch = one rake a life, a paw lit over the head for each, the
+  ninth is both paws. Nimble Dodge = her prints dabbed down the way she went. KING KONG: Chest Pound = a ring off the chest every beat,
+  leaves come down, the crows leave. Go Ape = both fists into the floor, it splits, steam. DINOSAUR: Apex Roar = widening crescents from
+  the mouth, stones jump, a three-toed print under every friend. Jurassic Jaw = a mouth the size of the square, top row out of the air,
+  bottom row up through the floor. Stampede = its prints pressed down the whole run. RAT: Gnaw = yellow incisors chatter on the shin
+  five times. Plague Bite = one deep bite, three rats ring the feet, flies, green in the blood. ANTPERSON: Infectious Bite = mandibles
+  shut on the waist, ants climb the body in a spiral. Formic Acid = a hard yellow jet the whole line long, sizzling pools left. Fifty
+  Times = workers come up in a ring under the lift, the floor cracks where it lands.
+- THE PROBE: `playtest_beasts.js` (four races a run: `RACE="werewolf,vampire,zombie,ghoul" ACTS="werewolf:racePounce,..." MARKS=auto
+  STEP=200 TAG=a node playtest_beasts.js`; about 5 min to load and 2 min a spell). `MARKS=auto` = eight pictures round the hit, read off
+  the cast's own length. It hands its own camera to `ThreeCamera.getCamera`, so a prop a look hangs "behind the body" is behind it in the
+  picture too. It clears `_activeZones` between casts (a Smoke Screen left standing put the next target out of sight) and lifts the
+  werewolf two levels for Feral Dive (the rule wants height). `GUEST=1` = the guest's screen (only the relayed beats replayed).
