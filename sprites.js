@@ -655,6 +655,7 @@ const RACE_SPRITE_GENDERS = {
   'saturn': 'male',   // 2026-11-28 SATURN (one god; the model def sits under male)
   'snowman': 'male',   // 2026-11-27 THE SNOWMAN (one snowman; the model def sits under male)
   'tangram': 'male',   // 2026-12-02 THE TANGRAM (mondo: male only; the model def sits under male)
+  'topiary': 'male',   // 2026-12-03 THE TOPIARY (mondo: no gender; the model def sits under male)
   'octopus girl': 'female',   // 2026-11-28 THE OCTOPUS GIRL
   'nutcracker': 'male',   // 2026-11-27 THE NEW CHARACTERS
   'leopard girl': 'female',   // 2026-11-27 THE NEW CHARACTERS
@@ -865,6 +866,7 @@ const _CHARACTER_SPRITES = {
   'saturn': `${_S}/Races/saturn/male/saturn_px.png`,   // 2026-11-28 SATURN — 128x128 sprite (a render of his model)
   'snowman': `${_S}/Races/snowman/male/snowman_px.png`,   // 2026-11-27 THE SNOWMAN — 128x128 pixel sprite (Sprite AI restyle of a render of its model)
   'tangram': `${_S}/Races/tangram/male/tangram_px.png`,   // 2026-12-02 THE TANGRAM — 128x128 sprite (a render of his model, the running man)
+  'topiary': 'https://cdn.entropywars.net/Assets/characters/races/topiary/male/topiary_px.png',   // 2026-12-03 THE TOPIARY — 128x128 sprite (a render of its hedge knight)
   'octopus girl': `${_S}/Races/octopus_girl/female/octopus_girl_px.png`,   // 2026-11-28 THE OCTOPUS GIRL — 128x128 pixel sprite (Sprite AI restyle of a render of her model)
   'nutcracker': `${_S}/Races/nutcracker/male/nutcracker_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)
   'leopard girl': `${_S}/Races/leopard_girl/female/leopard_girl_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)
@@ -986,6 +988,16 @@ const TIME_COP_LOOKS = {
   cop:     `${_S}/character_sprites/policeofficer.png`,
   sheriff: `${_S}/character_sprites/sheriff.png`,
   future:  `${_S}/Races/police/timecop_px2.png`,   // 2026-11-17 its own pixel sprite (was the cop's under #future)
+};
+
+/* 🌿 THE TOPIARY's shapes (2026-12-03, thread "Build the Topiary unit"). Each value is the _spriteOverride a clip sets (battle.js
+   UNIT_ANIM_OVERRIDES['topiary'], from the row's `tpForm`) and the key RACE_MODELS_3D.topiary.male.overrideForms maps to that shape's
+   model; it is also the 2D sprite if a model fails. The hedge knight (the def itself) is the shape it rests in. */
+const TOPIARY_LOOKS = {
+  lion:      'https://cdn.entropywars.net/Assets/characters/races/topiary/male/topiary_lion_px.png',
+  swan:      'https://cdn.entropywars.net/Assets/characters/races/topiary/male/topiary_swan_px.png',
+  elephant:  'https://cdn.entropywars.net/Assets/characters/races/topiary/male/topiary_elephant_px.png',
+  overgrown: 'https://cdn.entropywars.net/Assets/characters/races/topiary/male/topiary_overgrown_px.png',
 };
 
 const SENTAI_SPRITES = {
@@ -3136,6 +3148,27 @@ const RACE_MODELS_3D = {
   'tangram': {
     male: { model: 'https://cdn.entropywars.net/Assets/characters/races/tangram/male/tangram.glb', clips: {}, procRig: 'tangram', heightRatio: 1.05, yawOffset: 0, basicAttackKind: 'physical',
       moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1 },
+  },
+  /* 🌿 THE TOPIARY (2026-12-03, thread "Build the Topiary unit"; mondo's picks 12-02 + 12-03: the hedge knight rests, its square base
+     cut off; the lion, swan and elephant as drawn; the wild hedge man is Overgrown; the white rose half painted red on every one; no
+     gender). Five Meshy models (image-to-3D of the concepts, project files topiary/). The knight and the Overgrown stand like a person:
+     Meshy's auto-rig + the shared library. The three animals are rigged in code with their own clips (bake-topiary.py; procRig
+     'topiaryBody' plays them by slot, three-renderer.js THE TOPIARY). A clip spell puts its shape on (battle.js THE TOPIARY sets
+     unit._spriteOverride to a TOPIARY_LOOKS url, the swap the Time Cop wears) and every swap bursts in leaf clippings (`clipFx`). */
+  'topiary': {
+    male: (function () {
+      const _tpAnimal = (url, h) => ({ model: url, clips: {}, procRig: 'topiaryBody', heightRatio: h, yawOffset: 0, basicAttackKind: 'claw',
+        clipFx: true, moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1 });
+      const knight = _mkUAL('topiary/male', 'topiary_knight', { model: 'https://cdn.entropywars.net/Assets/characters/races/topiary/male/Meshy_AI_topiary_knight_Running.glb', heightRatio: 1.08, basicAttackKind: 'claw' });
+      const overgrown = _mkUAL('topiary/male', 'topiary_overgrown', { model: 'https://cdn.entropywars.net/Assets/characters/races/topiary/male/Meshy_AI_topiary_overgrown_Running.glb', heightRatio: 1.14, basicAttackKind: 'claw' });
+      knight.clipFx = true; overgrown.clipFx = true;
+      knight.overrideForms = {};
+      knight.overrideForms[TOPIARY_LOOKS.lion] = _tpAnimal('https://cdn.entropywars.net/Assets/characters/races/topiary/male/topiary_lion.glb', 0.82);
+      knight.overrideForms[TOPIARY_LOOKS.swan] = _tpAnimal('https://cdn.entropywars.net/Assets/characters/races/topiary/male/topiary_swan.glb', 1.05);
+      knight.overrideForms[TOPIARY_LOOKS.elephant] = _tpAnimal('https://cdn.entropywars.net/Assets/characters/races/topiary/male/topiary_elephant.glb', 1.42);
+      knight.overrideForms[TOPIARY_LOOKS.overgrown] = overgrown;
+      return knight;
+    })(),
   },
   /* 🥜 THE NUTCRACKER: the Meshy rig + its own jaw, skinned to the added bone ewJaw (child of Head, pivot at the hinge:
      rotation.x > 0 opens it; project files character-concepts/jaw.py). three-renderer.js THE NUTCRACKER'S JAW clacks it (`jawBone`). */
@@ -8378,6 +8411,7 @@ const RACE_SPRITES = {
   'saturn': `${_S}/Races/saturn/male/saturn_px.png`,   // 2026-11-28 SATURN — 128x128 sprite (a render of his model)
   'snowman': `${_S}/Races/snowman/male/snowman_px.png`,   // 2026-11-27 THE SNOWMAN — 128x128 pixel sprite (Sprite AI restyle of a render of its model)
   'tangram': `${_S}/Races/tangram/male/tangram_px.png`,   // 2026-12-02 THE TANGRAM — 128x128 sprite (a render of his model, the running man)
+  'topiary': 'https://cdn.entropywars.net/Assets/characters/races/topiary/male/topiary_px.png',   // 2026-12-03 THE TOPIARY — 128x128 sprite (a render of its hedge knight)
   'octopus girl': `${_S}/Races/octopus_girl/female/octopus_girl_px.png`,   // 2026-11-28 THE OCTOPUS GIRL — 128x128 pixel sprite (Sprite AI restyle of a render of her model)
   'nutcracker': `${_S}/Races/nutcracker/male/nutcracker_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)
   'leopard girl': `${_S}/Races/leopard_girl/female/leopard_girl_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)

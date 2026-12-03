@@ -468,6 +468,7 @@
         function getUnitJumpStat(unit) {
             if (!unit) return 1;
             if (unit.jump != null) return unit.jump;        // explicit designer override
+            if (unit.status && unit.status.tpLion > 0 && typeof raceJumpStat === 'function') return raceJumpStat(unit.race, unit.spd) + 1;   // 🌿 THE TOPIARY: the lion jumps 1 higher
             if (typeof raceJumpStat === 'function') return raceJumpStat(unit.race, unit.spd);
             return (unit.spd ?? 50) < 90 ? 1 : 2;
         }
@@ -999,6 +1000,11 @@
            the pawn (map.js resetUnitPowerState). */
         UNIT_ANIM_OVERRIDES['chess piece'] = {
             castSprite: (_unit, spell) => (spell && spell.chessPiece && typeof chessPieceLook === 'function') ? chessPieceLook(spell.chessPiece) : null,
+        };
+        /* 🌿 THE TOPIARY (2026-12-03): a clip row's `tpForm` puts that shape on as the cast begins (sprites.js TOPIARY_LOOKS ->
+           overrideForms), so the lion that leaps is the lion; no revertAfter: the shape stays until battle.js _tpTurnEnd ends it */
+        UNIT_ANIM_OVERRIDES['topiary'] = {
+            castSprite: (_unit, spell) => (spell && spell.tpForm && typeof TOPIARY_LOOKS !== 'undefined') ? (TOPIARY_LOOKS[spell.tpForm] || null) : null,
         };
         /* 🎭 THE ACTOR (2026-11-27 THE ACTOR, mondo: "transformations for different spells ... kinda like the time cop or aliens with their
            spaceships"): a row's `acRole` is the costume. A role spell puts it on as the cast begins (sprites.js actorRoleLook ->
@@ -10288,6 +10294,7 @@
         function unitResistsDisplace(unit, kind) {                     // immuneDisplace: 'push' | 'pull' | 'terrain' → the passive, or null
             if (unit && (kind === 'push' || kind === 'pull') && unit.status && unit.status.serpentForm > 0) return { icon: '🐍', name: 'Feathered Serpent' };   // 🐍 Quetzalcoatl's serpent holds him
             if (unit && (kind === 'push' || kind === 'pull') && unit.status && unit.status.tgFish > 0) return { icon: '🐟', name: 'Arrowfish' };   // 🧩 the Tangram's fish holds its line
+            if (unit && (kind === 'push' || kind === 'pull') && unit.status && unit.status.tpElephant > 0) return { icon: '🐘', name: 'Elephant Clip' };   // 🌿 the Topiary's elephant cannot be pushed
             if (!unit || typeof getUnitPassives !== 'function') return null;
             return getUnitPassives(unit).find(p => p && Array.isArray(p.immuneDisplace) && p.immuneDisplace.includes(kind)) || null;
         }
@@ -14800,6 +14807,184 @@
                 if (target.x === t.x - Math.round(f.dx) && target.y === t.y - Math.round(f.dy)) return t;
             }
             return null;
+        }
+        /* ═══ 🌿 THE TOPIARY (2026-12-03, thread "Build the Topiary unit"; the plan mondo approved 12-02 ("The Topiary: concepts and kit
+           plan") and his picks 12-03: the hedge knight rests, the lion / swan / elephant as drawn, the wild hedge man is Overgrown, the
+           white rose half painted red on every one, no gender). A clipped hedge that changes animal: a clip is a spell, and the shape it is
+           clipped into holds until its NEXT turn ends (the Tangram's rule), then it settles back into the knight.
+           THE RULE, GROWING BACK (passive tpGrowingBack): every turn it ends without a clip the hedge grows one step shaggier, up to 3
+           (unit._tpGrowth, a plain number that rides the state sync; STATUS_DEFS tpGrow1..3 show it). Each step takes 5% off every hit
+           (_tpGrowMult, in applyDamageToUnit) and heals 3% of max HP when its turn starts (_tpTurnStart). The next clip (a row with
+           `tpClip`) spends all of it: the clippings burst off and that spell hits +10% a step spent (_tpBeginCast notes the spend in
+           unit._tpSpend, _tpSpendMult reads it, _tpAfterCast clears it). Overgrown spends it too and then grows straight back to 3.
+           THE SHAPES (`tpForm`): the row's castSprite (UNIT_ANIM_OVERRIDES.topiary) puts the shape on as the cast begins, so the lion
+           that leaps is the lion; _tpAfterCast puts the shape's status on (tpLion / tpSwan / tpElephant / tpOvergrownForm) and
+           _tpTurnEnd takes it off a turn later (the look back to the knight: unit._spriteOverride = null). The swan glides on
+           Levitating (flight over water, pits and hazards) and its landing shoves every enemy beside it 1 square (_tpSwanShove); the
+           elephant cannot be pushed (unitResistsDisplace); Overgrown cannot move and walls every free square beside it in thorny
+           roots (state._deployedObjects rows `tpRootWall`, blocksMovement, gone when the shape ends). Every look is the rig of that
+           shape (sprites.js RACE_MODELS_3D topiary overrideForms) plus the leaf burst on each swap (three-renderer.js `clipFx`) and
+           VFX3D.fire('tpact') (relayed): the death's heap of clippings, the finisher Best in Show.
+           Notes: docs/notes/champions-combat.md "THE TOPIARY". */
+        const _TP_FORMS = { lion: 'tpLion', swan: 'tpSwan', elephant: 'tpElephant', overgrown: 'tpOvergrownForm' };
+        const _TP_FORM_IDS = ['tpLion', 'tpSwan', 'tpElephant', 'tpOvergrownForm'];
+        const _TP_GROW_MAX = 3, _TP_DEF_PER = 0.05, _TP_HEAL_PER = 0.03, _TP_DMG_PER = 0.10, _TP_SHOVE = 40, _TP_ROOT_HP = 60;
+        function _tpIs(u) { return !!u && u.race === 'topiary'; }
+        function _tpAct(u, spellId, fx, tx, ty, o) {
+            if (!u || _skipVisuals()) return;
+            try {
+                if (typeof window !== 'undefined' && window.VFX3D && typeof window.VFX3D.fire === 'function') {
+                    window.VFX3D.fire('tpact', spellId, Object.assign({ uid: u.id, fx: fx, tx: tx != null ? tx : u.x, ty: ty != null ? ty : u.y, sx: u.x, sy: u.y, owner: u.player }, o || {}));
+                }
+            } catch (e) {}
+        }
+        function _tpGrowth(u) { return Math.max(0, Math.min(_TP_GROW_MAX, (u && u._tpGrowth) | 0)); }
+        /* the growth and its chip (tpGrow1..3, one at a time) */
+        function _tpSetGrowth(u, n) {
+            if (!_tpIs(u)) return;
+            n = Math.max(0, Math.min(_TP_GROW_MAX, n | 0));
+            u._tpGrowth = n;
+            for (let i = 1; i <= _TP_GROW_MAX; i++) {
+                const id = 'tpGrow' + i, want = i === n, has = unitHasStatus(u, id);
+                if (want && !has) applyStatusPayload(u, { id, duration: 99 }, '', u);
+                else if (!want && has) clearStatus(u, id);
+            }
+            if (typeof markDirty === 'function') markDirty('board');
+        }
+        /* GROWING BACK: 5% off every hit a step (applyDamageToUnit) */
+        function _tpGrowMult(target, opts) {
+            if (!_tpIs(target) || (opts && opts._linkEcho)) return 1;
+            if (typeof unitHasPassive === 'function' && !unitHasPassive(target, 'tpGrowingBack')) return 1;
+            return 1 - _TP_DEF_PER * _tpGrowth(target);
+        }
+        /* GROWING BACK: the clip that spends it hits +10% a step (applyDamageToUnit, the clip's own hits) */
+        function _tpSpendMult(src, opts) {
+            if (!_tpIs(src) || !(src._tpSpend > 0) || (opts && opts._linkEcho)) return 1;
+            return 1 + _TP_DMG_PER * src._tpSpend;
+        }
+        /* doSpell, before the hits: a clip spends the growth */
+        function _tpBeginCast(unit, spell) {
+            if (!_tpIs(unit) || !spell || !spell.tpClip || state.phase !== 'battle') return;
+            const g = _tpGrowth(unit);
+            unit._tpSpend = g;
+            unit._tpClippedTurn = true;
+            if (g > 0) {
+                _tpSetGrowth(unit, 0);
+                addLog(`🌿 ${_ctName(unit)} is clipped back: ${g} step${g === 1 ? '' : 's'} of growth burst off (+${Math.round(g * _TP_DMG_PER * 100)}% on ${spell.name}).`);
+                _crFloat(unit, `✂ +${Math.round(g * _TP_DMG_PER * 100)}%`, 'buff');
+            }
+        }
+        /* the free squares round a body */
+        function _tpAround(u) {
+            const out = [];
+            for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) out.push({ x: u.x + dx, y: u.y + dy, dx, dy });
+            return out;
+        }
+        /* Swan Clip: the wings shove every enemy beside the landing 1 square */
+        function _tpSwanShove(unit, spell) {
+            let n = 0;
+            for (const p of _tpAround(unit)) {
+                let e = null;
+                try { e = unitAt(p.x, p.y); } catch (err) { e = null; }
+                if (!_nrAlive(e) || !isEnemyUnit(unit, e)) continue;
+                applyDamageToUnit(e, _TP_SHOVE, `🦢 ${spell.name}: the wings beat `, { sourceUnit: unit, damageType: 'physical', consumeMarked: false, spellType: 'anomaly' });
+                if (unit.dead) return;
+                if (_nrAlive(e) && !(typeof _isClashMode === 'function' && _isClashMode())) {
+                    try { resolveForcedSlide(e, p.dx, p.dy, getUnitPushDistance(e, 1), { byUnit: unit, label: `${spell.name}: `, perStepMs: 120, delayMs: actionMs(200) }); } catch (err) {}
+                }
+                n++;
+            }
+            if (n) addLog(`🦢 ${_ctName(unit)} lands with the wings flung wide: ${n === 1 ? 'an enemy is' : n + ' enemies are'} shoved back.`);
+        }
+        /* Overgrown: thorny roots wall every free square beside it (gone when the shape ends) */
+        function _tpRootWalls(unit, spell) {
+            if (!state._deployedObjects) state._deployedObjects = [];
+            let n = 0;
+            for (const p of _tpAround(unit)) {
+                if (!isInside(p.x, p.y)) continue;
+                let v = null;
+                try { v = unitAt(p.x, p.y); } catch (err) { v = null; }
+                if (v && !v.dead) continue;
+                if (typeof canOccupy === 'function' && !canOccupy(p.x, p.y)) continue;
+                if ((state._deployedObjects || []).some(o => o && o.x === p.x && o.y === p.y && o.hp > 0)) continue;
+                state._deployedObjects.push({
+                    x: p.x, y: p.y, z: (typeof getHeightAt === 'function') ? getHeightAt(p.x, p.y) : 0,
+                    ownerUnitId: unit.id, ownerId: unit.id, ownerPlayer: unit.player, hp: _TP_ROOT_HP, maxHp: _TP_ROOT_HP,
+                    blocksMovement: true, spellId: 'tpRootWall', spellName: 'Thorny Roots', spellType: spell.spellType || null, statusEffects: []
+                });
+                n++;
+            }
+            if (n) addLog(`🌿 Thorny roots wall ${n} square${n === 1 ? '' : 's'} round ${_ctName(unit)}.`);
+            try { if (typeof _invalidateBoardGrid === 'function') _invalidateBoardGrid(); } catch (e) {}
+        }
+        function _tpClearRoots(unit) {
+            if (!state._deployedObjects) return;
+            const before = state._deployedObjects.length;
+            state._deployedObjects = state._deployedObjects.filter(o => !(o && o.spellId === 'tpRootWall' && o.ownerUnitId === unit.id));
+            if (state._deployedObjects.length !== before) { try { if (typeof _invalidateBoardGrid === 'function') _invalidateBoardGrid(); } catch (e) {} }
+        }
+        /* the shape ends: its status, its roots, its look */
+        function _tpEndShape(unit) {
+            for (const id of _TP_FORM_IDS) if (unitHasStatus(unit, id)) clearStatus(unit, id);
+            if (unitHasStatus(unit, 'levitating') && unit._tpSwanLev) clearStatus(unit, 'levitating');
+            unit._tpSwanLev = false;
+            _tpClearRoots(unit);
+            unit._tpFormAt = null;
+            if (unit._spriteOverride) { unit._spriteOverride = null; unit._spriteFlipX = false; }
+            if (typeof markDirty === 'function') markDirty('board');
+            if (typeof scheduleBoardRender === 'function') scheduleBoardRender();
+        }
+        /* finishAction: the shape it holds, the swan's landing, the roots, the spend cleared */
+        function _tpAfterCast(unit, spell, x, y) {
+            if (!_tpIs(unit) || !spell || !/^tp[A-Z]/.test(spell.id || '') || state.phase !== 'battle') return;
+            if (unit.dead || unit._dying) { unit._tpSpend = 0; return; }
+            if (spell.tpForm && _TP_FORMS[spell.tpForm]) {
+                const id = _TP_FORMS[spell.tpForm];
+                for (const o of _TP_FORM_IDS) if (o !== id && unitHasStatus(unit, o)) clearStatus(unit, o);
+                if (id !== 'tpOvergrownForm') _tpClearRoots(unit);
+                if (id !== 'tpSwan' && unit._tpSwanLev) { if (unitHasStatus(unit, 'levitating')) clearStatus(unit, 'levitating'); unit._tpSwanLev = false; }
+                applyStatusPayload(unit, { id, duration: 2 }, `${spell.name}: `, unit);
+                unit._tpFormAt = unit._tpTurn | 0;
+                if (id === 'tpSwan') {
+                    if (!unitHasStatus(unit, 'levitating')) { applyStatusPayload(unit, { id: 'levitating', duration: 2 }, '', unit); unit._tpSwanLev = true; }
+                    _tpSwanShove(unit, spell);
+                }
+                if (id === 'tpOvergrownForm' && !unit.dead) {
+                    _tpSetGrowth(unit, _TP_GROW_MAX);
+                    _tpRootWalls(unit, spell);
+                }
+            }
+            unit._tpSpend = 0;
+            if (typeof markDirty === 'function') markDirty('board');
+        }
+        /* its turn starts: GROWING BACK heals 3% of max HP a step */
+        function _tpTurnStart(unit) {
+            if (!_tpIs(unit) || !_nrAlive(unit)) return;
+            if (typeof unitHasPassive === 'function' && !unitHasPassive(unit, 'tpGrowingBack')) return;
+            const g = _tpGrowth(unit);
+            if (g > 0 && unit.hp < (unit.maxHp || 0)) {
+                const healed = applyHealingToUnit(unit, Math.max(1, Math.round((unit.maxHp || 0) * _TP_HEAL_PER * g)), null, { label: '🌿 Growing Back: ' });
+                if (healed > 0) addLog(`🌿 ${_ctName(unit)} grows back: +${healed} HP.`);
+            }
+        }
+        /* its turn is over: a shape held from before it ends; a turn with no clip grows it one step */
+        function _tpTurnEnd(unit) {
+            if (!_tpIs(unit) || unit.dead || unit._dying) return;
+            const turn = unit._tpTurn | 0;
+            if (unit._tpFormAt != null && (unit._tpFormAt | 0) < turn) {
+                _tpEndShape(unit);
+                addLog(`🌿 ${_ctName(unit)} settles back into the hedge knight.`);
+            }
+            if (!unit._tpClippedTurn && (typeof unitHasPassive !== 'function' || unitHasPassive(unit, 'tpGrowingBack'))) {
+                const g = _tpGrowth(unit);
+                if (g < _TP_GROW_MAX) {
+                    _tpSetGrowth(unit, g + 1);
+                    _crFloat(unit, `🌿 GROWING BACK ${g + 1}`, 'buff');
+                    addLog(`🌿 ${_ctName(unit)} grows shaggier (${g + 1} of ${_TP_GROW_MAX}).`);
+                }
+            }
+            unit._tpClippedTurn = false;
+            unit._tpTurn = turn + 1;
         }
         /* ═══ 🎭 THE ACTOR (2026-11-27 THE ACTOR, mondo: "an actor/actress ... audition look, red carpet look, romeo and juliet, and action stars,
            they should have a unique playstyle that uses transformations for different spells"). THE RULE, IN CHARACTER (data.js
@@ -23424,6 +23609,7 @@
             /* the banner: the ⚛ chrome in the finisher's TYPE theme, the
                FINISHER kicker, the execution's name + tagline */
             if (def.overlay === 'beforeAfter') _finBeforeAfter(unit, target, totalMs);   // 💉 the Plastic Surgeon's BEFORE | AFTER frame
+            if (def.overlay === 'bestInShow' && target) _tpAct(target, 'tpBestInShow', 'bestinshow', target.x, target.y, { sx: unit.x, sy: unit.y, durMs: Math.round(Math.max(1200, hitAt || totalMs * 0.6)) });   // 🌿 Best in Show: the victim clipped into a hedge statue of itself (three-vfx-effects.js tpact)
             if (def.overlay === 'sevenBoards' && target) _tgAct(target, 'tgSevenBoards', 'sevenboards', target.x, target.y, { sx: unit.x, sy: unit.y, durMs: Math.round(Math.max(1200, hitAt || totalMs * 0.6)) });   // 🧩 Seven Boards of Skill: the victim cut into the seven tans (three-renderer.js tgAct)
             if (def.overlay === 'sevenFolds' && target) _ogAct(target, 'ogSevenFolds', 'sevenfolds', target.x, target.y, { sx: unit.x, sy: unit.y, durMs: Math.round(Math.max(1200, hitAt || totalMs * 0.6)) });   // 🕊 Seven Folds: the victim is folded in half seven times (three-renderer.js oriAct)
             /* THE SLANTED BARS (mondo 12-02): cls ews-fin = tilted letterbox bars over the whole execution and the name in the
@@ -47043,6 +47229,8 @@
 
             if (target.race === 'abomination' && finalDamage > 0) finalDamage = _abShed(target, finalDamage, sourceUnit, damageType, opts);   // 🫀 THE ABOMINATION: a big hit takes a limb instead
             if (target.race === 'mammoth' && finalDamage > 0) finalDamage = Math.max(1, Math.round(finalDamage * _mmWoolMult(target, damageType, opts)));   // 🦣 HYPERBOLEA'S BEASTS: Thick Wool
+            if (sourceUnit && sourceUnit.race === 'topiary' && finalDamage > 0) finalDamage = Math.max(1, Math.round(finalDamage * _tpSpendMult(sourceUnit, opts)));   // 🌿 THE TOPIARY: a clip spends the growth
+            if (target.race === 'topiary' && finalDamage > 0) finalDamage = Math.max(1, Math.round(finalDamage * _tpGrowMult(target, opts)));   // 🌿 THE TOPIARY: Growing Back
             if (target.race === 'rider' && finalDamage > 0) finalDamage = _rdMountTake(target, finalDamage, sourceUnit, opts);   // 🦖 HYPERBOLEA'S BEASTS: the raptor takes the blow
             if (target.race === 'hydra' && finalDamage > 0) finalDamage = _hyOnHit(target, finalDamage, sourceUnit, damageType, _affEl, opts);   // 🐍 THE HYDRA: a blade cuts a head, fire sears the stumps
             /* Indomitable Will (homosapien capstone): the first blow that
@@ -69316,6 +69504,7 @@
                     if (_ctlUnit && _ctlUnit.race === 'abomination') _abRegrow(_ctlUnit);   // 🫀 THE ABOMINATION: a limb grows back when its turn is over
                     if (_ctlUnit && _ctlUnit.race === 'hydra') _hyNextHead(_ctlUnit);   // 🐍 THE HYDRA: the next head takes a turn
                     if (_ctlUnit) astralSpendActivation(_ctlUnit);   // 👁 a projection lasts until the caster's next turn ends
+                    if (_ctlUnit && _ctlUnit.race === 'topiary' && !_ctlUnit.dead) _tpTurnEnd(_ctlUnit);   // 🌿 THE TOPIARY: a shape held from before ends, a turn with no clip grows it
                     if (_ctlUnit && _ctlUnit.race === 'tangram' && !_ctlUnit.dead) _tgTurnEnd(_ctlUnit);   // 🧩 THE TANGRAM: last turn's tans fly home, a shape held from before opens
                 }
                 clearSpellPick();
@@ -70216,6 +70405,7 @@
                 }
                 if (nextUnit.race === 'florida man' || (nextUnit.spells || []).some(sp => sp && sp.floridaHeadline)) { try { _floridaTurnStart(nextUnit); } catch (e) {} }   // 📰 today's headline
                 if (nextUnit.race === 'monk') { try { _monkTurnStart(nextUnit); } catch (e) {} }   // 📿 where his turn began (THE STILLNESS)
+                if (nextUnit.race === 'topiary') { try { _tpTurnStart(nextUnit); } catch (e) {} }   // 🌿 THE TOPIARY: Growing Back heals
                 if (nextUnit.race === 'origami girl' || nextUnit._ogFolded) { try { _ogTurnStart(nextUnit); } catch (e) {} }
                 if (nextUnit.race === 'glass saint') { try { _gsTurnStart(nextUnit); } catch (e) {} }   // ⛪ CRACKED: she welds back whole   // 🕊 THE FOLD: her turn opens her flat again
 
@@ -83556,7 +83746,7 @@
             const cam = playOffensiveActionCamera(unit, target, {
                 sourceHold: 1150,
                 targetHold: 1050,
-                attackName: 'Attack',
+                attackName: unit.race === 'topiary' ? 'Hedge Slap' : 'Attack',   // 🌿 THE TOPIARY's basic attack (the plan's name)
                 _noCinematic: true,
                 // Basic attacks stay in the tactical board view — the
                 // over-the-shoulder action cam is for spells/abilities only.
@@ -87851,6 +88041,7 @@
             if (spell && (spell.wnSkyRead || spell.wnByGround)) spell = _wnCastRow(unit, spell, x, y);
             _psBeginCast(unit, spell, x, y, z);
             _ogBeginCast(unit, spell);   // 🕊 THE ORIGAMI GIRL: where the flight began
+            _tpBeginCast(unit, spell);   // 🌿 THE TOPIARY: a clip spends the growth
             _hpBeginCast(unit, spell);   // 🪶 THE HARPY: the square she dives from, the cast's steal
             _pgBeginCast(unit, spell);   // 🏀 THE POINT GUARD: the Crossover notes who stood next to him
             if (unit && unit.race === 'rat') unit._ratCastId = spell ? spell.id : null;   // 👑 THE RAT KING: Gnaw's bonus reads the cast
@@ -88639,6 +88830,7 @@
                 _ogAfterCast(unit, spell, x, y, z);   // 🕊 THE ORIGAMI GIRL: THE FOLD (the shape she stays in), the fortune's flap
                 _gsAfterCast(unit, spell);   // ⛪ THE STAINED GLASS SAINT: CRACKED, her panes are out
                 _tgAfterCast(unit, spell, x, y);   // 🧩 THE TANGRAM: the tans it needs come home, the shape it holds, the tans it leaves out
+                _tpAfterCast(unit, spell, x, y);   // 🌿 THE TOPIARY: the shape it holds, the swan's landing, the roots
                 _acAfterCast(unit, spell);   // 🎭 THE ACTOR: the role's status goes on (In Character)
                 _jnAfterCast(unit, spell);   // 🚪 THE GOD OF DOORS: the face that cast it leads (Two Faces)
                 _wnAfterCast(unit, spell, x, y);   // ☂📺 THE WEATHERMAN + NEWS ANCHOR: The Forecast, the strike, Fake News, The Rundown
