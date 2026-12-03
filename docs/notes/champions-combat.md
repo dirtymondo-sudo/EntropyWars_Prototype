@@ -7706,3 +7706,29 @@ clearing cooldowns is fine"; home THE DESERT. Plan doc https://claude.ai/artifac
 - Post: the Sand Sea in Giza (docs/areas/desert/districts/G.js, `native('hourglass girl', …)`), EW_RACE_BIOMES desert + ancient.
 - NOT YET: the see-through glass + the sand level moving inside her (Meshy painted the glass opaque); her own spell VFX (rows use the
   earth element's). Probe: playtest_hourglass.js (a copy of playtest_tangram.js; SPELLS=all TIMES=c1600).
+
+## THE TOPIARY (2026-12-03, thread "Build the Topiary unit")
+The plan mondo approved 12-02 ("The Topiary: concepts and kit plan", https://claude.ai/artifact/1WPDASpXpyr72nPzTKyHhg) and his
+picks: the hedge knight with its square base taken off is the rest form, the lion / swan / elephant as drawn, the wild hedge man is
+Overgrown ("i didnt want you to change overgrown"), no pot anywhere, no gender (race 'topiary', its def under male). FIRST PASS
+numbers for the balance lab (hp 1300, atk 150, def 150, spd 90, bruiser, grass, weak to fire, resists water).
+- THE RULE, GROWING BACK (passive `tpGrowingBack`, battle.js "THE TOPIARY"): a turn it ends with no clip grows it a step
+  (`unit._tpGrowth`, max 3, chips `tpGrow1..3`): each step takes 5 % off every hit (`_tpGrowMult` in applyDamageToUnit) and heals
+  3 % of max HP at its turn start (`_tpTurnStart`). A row with `tpClip` spends it all at the cast (`_tpBeginCast` → `unit._tpSpend`):
+  +10 % damage a step on that spell's hits (`_tpSpendMult`), cleared in `_tpAfterCast`. Overgrown spends it, then sets it to 3.
+- THE SHAPES (`tpForm`): UNIT_ANIM_OVERRIDES.topiary.castSprite puts the shape on at the cast (sprites.js TOPIARY_LOOKS → the
+  def's overrideForms, each shape its own rigged model), `_tpAfterCast` adds its status, `_tpTurnEnd` ends it when its NEXT turn ends
+  (status off, roots gone, `_spriteOverride = null` → the knight). tpLion +1 ATK stage, jump +1 (getUnitJumpStat); tpSwan +2 MOV and
+  Levitating (flight; `_tpSwanLev` marks ours), landing shoves each adjacent enemy 1 square for 40 (`_tpSwanShove`); tpElephant +2 DEF
+  stage, -1 MOV, cannot be pushed (unitResistsDisplace); tpOvergrownForm blockMove + thorny roots on every free adjacent square
+  (`state._deployedObjects` rows `tpRootWall`, 60 HP, the Woods' Meshy thornvine via _DEPLOY_3D_BUILDERS).
+- THE KIT (data.js RACE_ABILITIES topiary; tree [[Clippings, Lion Clip], Swan Clip, Elephant Clip, Overgrown]): basic attack is named
+  Hedge Slap; Clippings (T1, three-wide line 3), Lion Clip (T1, chargeToTarget 3, slot tpPounce), Swan Clip (T2, leap-teleport 4, slot
+  tpGlide), Elephant Clip (T3, range 1 push 2, slot tpThrow), Overgrown (T4, self 3x3, Root 1 round).
+- THE LOOKS (three-vfx-effects.js "THE TOPIARY"): `tpLeafBurst` on every shape swap (three-renderer.js `clipFx`, host + guest each off
+  the synced look); fire('tpact') relayed: 'heap' = the death (map.js, after unit:died), 'bestinshow' = the finisher FINISHERS.topiary
+  "Best in Show" (overlay `bestInShow`: the victim's own body double tinted into a hedge statue mid-scream, leaves off the shears, a
+  drawn prize rosette pinned on). Leaves, petals, rosette are flat sprites; no modelled stand-ins. Kill switch window.EW_NO_TOPIARY_VFX.
+- HOME: The Lawn, Looking-Glass Garden (Came A Lot district L, `docs/areas/camelot/districts/L.js`, square 1, 36, west hedge, looking
+  over the board), baked into `site_prebuilt_camelot_ow_garden`.
+- OPEN: balance numbers; the shapes' own spell-cast clips are the bake tool's (Pounce, Glide, Throw); mondo's look.

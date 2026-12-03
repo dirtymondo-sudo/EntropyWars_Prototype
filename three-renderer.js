@@ -13415,6 +13415,7 @@ const ThreeRenderer = (function () {
     /* THE NEW RACES 3 (2026-11-19): the Trucker's Unload boxes (the PSX pack's cardboard box), the Mechanic's Jury Rig crate (its supply
        crate) and the Janitor's Wet Floor Sign (the HQ's yellow sign), each one of the props already on R2 (null while it streams) */
     _DEPLOY_3D_BUILDERS.nrUnload = function (x, y) { return _npDeployProp('https://cdn.entropywars.net/Assets/world/packs/pizzadoggy_psx_mega_pack/large_props/cardboard_box_2.glb', x, y, { w: 0.3 }); };
+    _DEPLOY_3D_BUILDERS.tpRootWall = function (x, y) { return _npDeployProp('https://cdn.entropywars.net/Assets/world/props/meshy/ew_plant_thornvine.glb', x, y, { h: 0.85 }); };   // 🌿 THE TOPIARY (2026-12-03): Overgrown's thorny roots, the Woods' Meshy thornvine (battle.js _tpRootWalls)
     _DEPLOY_3D_BUILDERS.nrJuryRig = function (x, y) { return _npDeployProp('https://cdn.entropywars.net/Assets/world/packs/elbolilloduro/ebd_housesonwater_generator.glb', x, y, { w: 0.4 }); };
     _DEPLOY_3D_BUILDERS.nrWetFloorSign = function (x, y) { return _npDeployProp('https://cdn.entropywars.net/Assets/world/hq/models/Meshy_AI_a_yellow_wet_floor_sign_0903105220_texture.glb', x, y, { h: 0.26 }); };
     _DEPLOY_3D_BUILDERS.arSelfPortrait = function (x, y) { return _npDeployProp('https://cdn.entropywars.net/Assets/world/props/meshy/painting_portrait.glb', x, y, { h: 0.42 }); };   // 🎨 the Artist's Self-Portrait (the city's framed portrait prop, stood on the square)
@@ -18383,6 +18384,11 @@ const ThreeRenderer = (function () {
        trumpet, a melee = the bite / the toss). Display only. */
     var HB_MAMMOTH_SLOTS = { idle: 'Idle', walk: 'Walk', run: 'Run', runCharge: 'Run', attack: 'Toss', castMelee: 'Toss', cast: 'Trumpet', castMagic: 'Trumpet',
         castRanged: 'Trumpet', castSupport: 'Trumpet', castUltimate: 'Trumpet', hit: 'Hit', death: 'Death' };
+    /* 🌿 THE TOPIARY's animals (bake-topiary.py writes Idle, Walk, (Run), Attack, Cast, Hit, Death + each shape's own move): the clip
+       spells name theirs with `animSlot` tpPounce / tpGlide / tpThrow (data.js RACE_ABILITIES topiary) */
+    var TP_ANIMAL_SLOTS = { idle: 'Idle', walk: 'Walk', run: 'Run', runCharge: 'Run', attack: 'Attack', castMelee: 'Attack', cast: 'Cast', castMagic: 'Cast',
+        castRanged: 'Cast', castSupport: 'Cast', castAOE: 'Cast', castUltimate: 'Cast', castSlam: 'Attack', hit: 'Hit', death: 'Death',
+        tpPounce: 'Pounce', tpGlide: 'Glide', tpThrow: 'Throw' };
     function _hbFileClips(anims, slots) {
         var by = {}, out = {}, n = 0;
         (anims || []).forEach(function (c) { if (c && c.name) by[c.name] = c; });
@@ -26075,7 +26081,10 @@ const ThreeRenderer = (function () {
         /* 🦖🦣 HYPERBOLEA'S BEASTS (2026-11-30): skinned files that carry their OWN clips (bake-rider.py, bake-mammoth.py); the
            builder only names which clip plays in which slot (_hbFileClips) */
         riderMount: function (root, anims) { return _rdBuild(root, anims); },   // 🦖 THE RIDER'S ARMS: the library on the top half, the raptor's clips under it
-        mammothBody: function (root, anims) { return _hbFileClips(anims, HB_MAMMOTH_SLOTS); }
+        mammothBody: function (root, anims) { return _hbFileClips(anims, HB_MAMMOTH_SLOTS); },
+        /* 🌿 THE TOPIARY's animals (2026-12-03): the lion, the swan and the elephant carry their own clips (bake-topiary.py); a slot
+           a shape has no clip of its own for borrows its Walk (run) */
+        topiaryBody: function (root, anims) { var c = _hbFileClips(anims, TP_ANIMAL_SLOTS); if (c && !c.run && c.walk) c.run = c.walk; return c; }
     };
     _PROC_RIGS.seraphBody.deps = [SF_WING_URL, SF_TONGS_URL];
     _PROC_RIGS.interfaceBody.deps = [IF_CUBE_URL];
@@ -27905,6 +27914,11 @@ const ThreeRenderer = (function () {
                round the body and pulls it open on the new costume (three-vfx-effects.js acQuickChange; local on both screens) */
             if (def.costumeFx && !(state && state.devAutoSim) && typeof window !== 'undefined' && window.ThreeVFXEffects && window.ThreeVFXEffects.acQuickChange) {
                 try { window.ThreeVFXEffects.acQuickChange(unit.x, unit.y); } catch (_qc) {}
+            }
+            /* 🌿 THE TOPIARY'S CLIP (2026-12-03): every change of shape bursts in leaf clippings that hide the swap and rain on the square
+               (three-vfx-effects.js tpLeafBurst; local on both screens, off the synced look) */
+            if (def.clipFx && !(state && state.devAutoSim) && typeof window !== 'undefined' && window.ThreeVFXEffects && window.ThreeVFXEffects.tpLeafBurst) {
+                try { window.ThreeVFXEffects.tpLeafBurst(unit.x, unit.y, { owner: unit.player }); } catch (_lb) {}
             }
             if (def.transformFx && !(state && state.devAutoSim)
                 && typeof window !== 'undefined' && window.ThreeVFXEffects

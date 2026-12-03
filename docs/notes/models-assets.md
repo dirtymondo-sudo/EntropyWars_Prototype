@@ -3083,3 +3083,16 @@ are CUT out of the whole-look model (look C, `angel_a.glb`) and hung on the rigg
   cut it as its own piece (`_BK_RACES.glass.halo`).
 Built: `bake-wing-cut.py c_body_running.glb angel_a.glb c_wc.glb` then `bake-halo.py c_wc.glb angel_a.glb c_full2.glb --up 0.3`
 (sources in project files `glass-saint/`) -> `Assets/characters/races/glass_saint/female/Meshy_AI_glass_saint_Running.glb`.
+
+## THE TOPIARY'S BONES (2026-12-03)
+Five Meshy models (project files topiary/; R2 `Assets/characters/races/topiary/male/`, each with its KTX2 copy, RULE #1f):
+- `Meshy_AI_topiary_knight_Running.glb` (the rest form, the knight with no base) and `Meshy_AI_topiary_overgrown_Running.glb`
+  (Overgrown): Meshy's auto-rig (POST /openapi/v1/rigging, the standard 24 joints), played by the shared UAL + MAL library (`_mkUAL`).
+- `topiary_lion.glb`, `topiary_swan.glb`, `topiary_elephant.glb`: rigged IN CODE by `bake-topiary.py` (numpy, no Blender):
+  `python3 -I bake-topiary.py <lion|swan|elephant> <meshy.glb> <out.glb>`. Stands the model on the floor facing +Z at its height,
+  lays its own bones (lion: hips, chest, head, 3 tail, 4 legs x 3; swan: body, tail, 2 neck, head, 2 wings x 2; elephant: hips, chest,
+  head, 3 trunk, 2 ears, tail, 4 legs x 2) as capsules in the raw Meshy frame, weights by distance (1/(d+0.015)^4 x a mask a bone,
+  welded, smoothed 3x, top 4), keys its clips in the script at 30 fps (Idle, Walk, Run, Attack, Cast, Hit, Death + Pounce / Glide /
+  Throw), keeps only the base colour (metallic 0, roughness 1). three-renderer.js procRig `topiaryBody` plays them by slot
+  (`TP_ANIMAL_SLOTS`). Checked frame by frame in Cycles renders before upload.
+- Sprites `topiary[_lion|_swan|_elephant|_overgrown]_px.png` (128 px): Cycles renders of the models, R2 only.

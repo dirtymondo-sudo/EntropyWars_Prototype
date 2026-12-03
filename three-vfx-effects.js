@@ -3907,6 +3907,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     function fire(intent, spellId, params) {
         if (_suppressed()) return;
         if (intent === 'ogact') { try { _ogActFx(spellId, params || {}); } catch (e) { console.warn('[VFX] origami look failed', spellId, e); } return; }
+        if (intent === 'tpact') { try { _tpActFx(spellId, params || {}); } catch (e) { console.warn('[VFX] topiary look failed', spellId, e); } return; }   // 🌿 THE TOPIARY: a look sent by name (battle.js _tpAct; relayed like every fire)
         if (intent === 'gsact') { try { var _gsTR = (typeof ThreeRenderer !== 'undefined') ? ThreeRenderer : null; if (_gsTR && typeof _gsTR.bkAct === 'function' && params && params.uid != null && params.fx === 'weld') _gsTR.bkAct(params.uid, 'weld', 900); } catch (e) {} return; }   // ⛪ THE STAINED GLASS SAINT: she welds back whole at her turn start (battle.js _gsTurnStart; relayed like every fire)
         if (intent === 'tgact') { try { _tgActFx(spellId, params || {}); } catch (e) { console.warn('[VFX] tangram look failed', spellId, e); } return; }   // 🧩 THE TANGRAM: a look sent by name (battle.js _tgAct; relayed like every fire)   // 🕊 THE ORIGAMI GIRL: a look sent by name (battle.js _ogAct; relayed like every fire)
         /* Staging beats are resolved from spell DATA, not from SPELL_MAP —
@@ -77935,6 +77936,124 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             if (typeof _F4_OWN !== 'undefined' && _F4_OWN && _F4_OWN[r[1]]) _F4_OWN[r[0]] = 1;
         });
 
+    /* ════ 🌿 THE TOPIARY (2026-12-03, the plan mondo approved 12-02). Every shape is its own rigged model (sprites.js RACE_MODELS_3D
+       topiary overrideForms); what this adds is the clippings. THE LEAF BURST (tpLeafBurst, exported): a spray of cut leaves and a few
+       rose petals round the body, with a ring in the caster's side colour; three-renderer.js calls it on every shape swap (host and
+       guest each, off the synced look, so it is never relayed). Sent by name through fire('tpact') (battle.js _tpAct, relayed): 'heap'
+       = its death, the hedge falls apart into a heap of clippings and the white-and-red rose drops last; 'bestinshow' = its finisher,
+       the victim's own body (_finDouble) clipped green into a hedge statue of itself mid-scream, leaves flying off the shears, then a
+       prize rosette pinned on it. Leaves, petals and the rosette are flat sprites drawn here (no modelled props). Kill switch
+       window.EW_NO_TOPIARY_VFX. Notes: champions-combat.md "THE TOPIARY". ════ */
+    var _TP = { leaf: [0x3f8a32, 0x2f6a28, 0x5aa83e, 0x7cc050], rose: 0xf4f0ea, red: 0xc8202c, gold: 0xf0c040, statue: 0x2c6424 };
+    function _tpOff() { return typeof window !== 'undefined' && !!window.EW_NO_TOPIARY_VFX; }
+    function _tpLeafTex() {
+        return _pzTex('tp-leaf', 64, 64, function (g, w, h) {
+            g.fillStyle = '#ffffff';
+            g.beginPath(); g.moveTo(w * 0.5, h * 0.06); g.quadraticCurveTo(w * 0.94, h * 0.42, w * 0.5, h * 0.94); g.quadraticCurveTo(w * 0.06, h * 0.42, w * 0.5, h * 0.06); g.fill();
+            g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 2; g.beginPath(); g.moveTo(w * 0.5, h * 0.12); g.lineTo(w * 0.5, h * 0.9); g.stroke();
+        });
+    }
+    function _tpPetalTex() {
+        return _pzTex('tp-petal', 64, 64, function (g, w, h) {
+            g.fillStyle = '#ffffff';
+            g.beginPath(); g.ellipse(w / 2, h / 2, w * 0.3, h * 0.42, 0, 0, 6.29); g.fill();
+        });
+    }
+    function _tpRosetteTex() {
+        return _pzTex('tp-rosette', 128, 192, function (g, w, h) {
+            var cx = w / 2, cy = 62;
+            /* the two tails */
+            g.fillStyle = '#1d4fb8';
+            g.beginPath(); g.moveTo(cx - 30, cy); g.lineTo(cx - 6, cy); g.lineTo(cx - 14, h - 8); g.lineTo(cx - 26, h - 26); g.lineTo(cx - 40, h - 10); g.closePath(); g.fill();
+            g.beginPath(); g.moveTo(cx + 6, cy); g.lineTo(cx + 30, cy); g.lineTo(cx + 40, h - 10); g.lineTo(cx + 26, h - 26); g.lineTo(cx + 14, h - 8); g.closePath(); g.fill();
+            /* the pleated ring */
+            g.fillStyle = '#2a64d8';
+            g.beginPath();
+            for (var i = 0; i <= 48; i++) { var a = i / 48 * Math.PI * 2, r = (i % 2) ? 52 : 60; if (i) g.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); else g.moveTo(cx + r, cy); }
+            g.fill();
+            g.fillStyle = '#f0c040'; g.beginPath(); g.arc(cx, cy, 36, 0, 6.29); g.fill();
+            g.fillStyle = '#ffffff'; g.beginPath(); g.arc(cx, cy, 30, 0, 6.29); g.fill();
+            g.fillStyle = '#1d3f98'; g.font = 'bold 30px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('1st', cx, cy + 2);
+        });
+    }
+    function _tpSideCol(o) {
+        var vp = 1;
+        try { vp = (typeof getViewerPlayer === 'function') ? getViewerPlayer() : ((window._NET && window._NET.online && window._NET.myPlayer) || 1); } catch (e) {}
+        return (o.owner == null || o.owner === vp) ? _CEO_ALLY[0] : _CEO_ENEMY[1];
+    }
+    /* ── THE LEAF BURST: every clip, the cut leaves fly off ── */
+    function _tpLeafBurst(tx, ty, o) {
+        o = o || {};
+        if (_tpOff() || tx == null || !_pzSeen(tx, ty) || _catOff('spells')) return;
+        var F = _nrvFrame(tx, ty), ts = F.ts;
+        var leaves = _lmxSparks(F, 26, _tpLeafTex(), _TP.leaf, { size: 0.12, r: 0.85, up: 0.9, y0: 0.55, spread: 90, ms: 900, fall: true });
+        var petals = _lmxSparks(F, 6, _tpPetalTex(), [_TP.rose, _TP.red], { size: 0.08, r: 0.6, up: 0.7, y0: 0.9, spread: 160, ms: 900, fall: true });
+        try { _sigShockRing3D(tx, ty, { color: _tpSideCol(o), r0: ts * 0.2, r1: ts * 0.75, ms: 360, opacity: 0.5 }); } catch (e) {}
+        return _sigRunOwned(F.g, 1200, function (el) {
+            var vis = _pzEnv(el, 0, 30, 800, 1200);
+            leaves(el, vis); petals(el, vis);
+        });
+    }
+    /* ── THE DEATH: a heap of clippings, the rose last ── */
+    function _tpHeapFx(p) {
+        if (p.tx == null || !_pzSeen(p.tx, p.ty)) return;
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts, bits = [], tex = _tpLeafTex();
+        for (var i = 0; i < 46; i++) {
+            var s = _pzSprN(_TP.leaf[i % _TP.leaf.length], ts * rn(0.08, 0.15), tex, F.g);
+            var a = rn(0, 6.28), r0 = rn(0.05, 0.3) * ts, r1 = rn(0.1, 0.5) * ts;
+            bits.push({ s: s, a: a, r0: r0, r1: r1, y0: rn(0.1, 1.5) * ts, y1: rn(0.02, 0.18) * ts, d: rn(0, 500), rot: rn(-0.01, 0.01) });
+        }
+        var rose = [];
+        for (var k = 0; k < 7; k++) {
+            var ps = _pzSprN(k < 4 ? _TP.rose : _TP.red, ts * 0.09, _tpPetalTex(), F.g);
+            rose.push({ s: ps, a: k / 7 * 6.28, r: ts * 0.05 });
+        }
+        return _sigRunOwned(F.g, 2600, function (el) {
+            var vis = _pzEnv(el, 0, 30, 2000, 2600);
+            for (var j = 0; j < bits.length; j++) {
+                var B = bits[j], t = _sigClamp01((el - B.d) / 700), e = t * t;
+                B.s.position.set(Math.cos(B.a) * (B.r0 + (B.r1 - B.r0) * t), B.y0 + (B.y1 - B.y0) * e, Math.sin(B.a) * (B.r0 + (B.r1 - B.r0) * t));
+                B.s.material.opacity = vis; B.s.material.rotation = B.a + el * B.rot;
+            }
+            /* the rose drops last, onto the top of the heap */
+            var rt = _sigClamp01((el - 1100) / 600), re = rt * rt;
+            for (var q = 0; q < rose.length; q++) {
+                var R = rose[q]; R.s.position.set(Math.cos(R.a) * R.r * (1 + rt), ts * (1.3 - 1.1 * re), Math.sin(R.a) * R.r * (1 + rt));
+                R.s.material.opacity = el < 1100 ? 0 : vis;
+            }
+        });
+    }
+    /* ── BEST IN SHOW: the victim clipped into a hedge statue of itself, a prize rosette pinned on it ── */
+    function _tpBestInShowFx(p) {
+        if (p.tx == null || !_pzSeen(p.tx, p.ty)) return;
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts, dur = Math.max(1200, p.durMs || 1600);
+        var h = _finDouble(p.tx, p.ty, ts, { hide: true, slot: 'hit', once: true }); F.g.add(h);
+        var cd = { x: 0, z: 1 }; try { cd = _nbCamDir(F); } catch (e) {}
+        var leaves = _lmxSparks(F, 34, _tpLeafTex(), _TP.leaf, { size: 0.12, r: 0.9, up: 0.9, y0: 0.7, spread: dur * 0.5, ms: 800, fall: true });
+        var snips = _lmxSparks(F, 10, null, [0xffffff, 0xdff6d0], { size: 0.1, r: 0.55, up: 0.6, y0: 0.8, spread: dur * 0.45, ms: 260 });
+        var rosette = _pzSprN(0xffffff, ts * 0.42, _tpRosetteTex(), F.g); rosette.scale.set(ts * 0.3, ts * 0.45, 1);
+        rosette.position.set(cd.x * ts * 0.32, ts * 0.95, cd.z * ts * 0.32); rosette.renderOrder = 170; rosette.material.depthTest = false;
+        var total = dur + 1700, pinAt = dur * 0.75;
+        return _sigRunOwned(F.g, total, function (el) {
+            _fdTick(h, el);
+            var k = _sigClamp01(el / (dur * 0.6));
+            _fdTint(h, _TP.statue, 0.85 * k);
+            var vis = _pzEnv(el, 0, 30, total - 400, total);
+            leaves(el, vis); snips(el, vis * (el < dur * 0.7 ? 1 : 0));
+            var pin = _sigClamp01((el - pinAt) / 220), pop = pin < 1 ? 0.6 + 0.6 * pin : 1 + 0.08 * Math.max(0, 1 - (el - pinAt - 220) / 300);
+            rosette.material.opacity = el < pinAt ? 0 : vis;
+            rosette.scale.set(ts * 0.3 * pop, ts * 0.45 * pop, 1);
+            _fdFade(h, vis);
+        });
+    }
+    function _tpActFx(spellId, p) {
+        if (!p || _tpOff()) return;
+        if (p.fx === 'bestinshow') { _tpBestInShowFx(p); return; }
+        if (_catOff('spells')) return;
+        if (p.fx === 'heap') _tpHeapFx(p);
+        else if (p.fx === 'burst') _tpLeafBurst(p.tx, p.ty, p);
+    }
+
     /* ════ 🎭 THE ACTOR (2026-11-27, mondo: "an actor/actress ... audition look, red carpet look, romeo and juliet, and action stars ...
        transformations for different spells"). Every look rides fire()'s burst (relayed: the guest sees it), drawn in the caster's side
        colour (_psSide) beside each role's own: the Audition's script pages, the Red Carpet's flashbulbs and gold star, Star-Crossed's
@@ -88308,6 +88427,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         sigMagicCircle3D: _sigMagicCircle3D,
         sigMagicOrb3D: _sigMagicOrb3D,
         sigShockRing3D: _sigShockRing3D,
+        tpLeafBurst: _tpLeafBurst,   // 🌿 THE TOPIARY: the clippings on every shape swap (three-renderer.js, on host and guest each)
         acQuickChange: _acQuickChange,   // 🎭 THE ACTOR: the costume swap (three-renderer.js, on host and guest each)
         /* 🎛 THE MUSIC PRODUCER's earshot (3 squares) pulsing on the bar: hud.js THE 4-TRACK STRIP calls it, on each client (no relay) */
         mpEarshotPulse: function (tx, ty, color) { try { var wp = _worldPos(tx, ty); return _sigShockRing3D(tx, ty, { color: color, r0: wp.ts * 2.9, r1: wp.ts * 3.5, ms: 520, height: 4 }); } catch (e) { return null; } },

@@ -19453,6 +19453,8 @@
             scheduleBoardRender();
 
             if (window.RenderBus) window.RenderBus.emit('unit:died', { unit, killer });
+            /* 🌿 THE TOPIARY (2026-12-03): it falls apart into a heap of clippings, the rose last (three-vfx-effects.js tpact 'heap'; fire() is relayed) */
+            if (unit.race === 'topiary' && window.VFX3D && typeof window.VFX3D.fire === 'function' && !(typeof state !== 'undefined' && state && state.devAutoSim)) { try { window.VFX3D.fire('tpact', 'tpDeath', { fx: 'heap', tx: unit.x, ty: unit.y, owner: unit.player }); } catch (e) {} }
 
             if (window.ThreeAnim && window.ThreeAnim.isActive()) {
                 window.ThreeAnim.death(unit.id);
