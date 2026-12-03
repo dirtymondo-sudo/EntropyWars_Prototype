@@ -78,6 +78,7 @@ const HOW = {
     MOCAP:     { label: 'Motion capture (real actors), cut into loops by Claude', human: 'yes (motion)' },
 };
 const SOURCES = [
+    { re: /races\/glass_saint\/female\/Meshy_AI_glass_saint_Running\.glb/, how: 'MESHY', src: "Meshy AI, Claude's prompts (2026-12-03, mondo picked look C, the battle angel with the visor): the body rigged by Meshy, the wings cut out of the whole-look model and hung on ewwing_L/R (bake-wing-cut.py), the loose halo hung on ewhalo (bake-halo.py); project files glass-saint/" },
     { re: /races\/(harpy|moth_queen)\/female\/Meshy_AI_(harpy|moth_queen)_v\d+_Running\.glb/, how: 'MESHY', src: "Meshy AI, mondo's own model (2026-11-28, inbox Meshy_AI_Harpy_girl / moth_queen_alien _20261128_texture.glb); wings cut off, the body rigged by Meshy, the wings put back on ewwing_L/R by Claude (bake-winged.py; project files harpy-moth/)" },
     { re: /races\/mermaid\/female\/mermaid_tail_v\d+\.glb/, how: 'MESHY', src: "Meshy AI: v1 = mondo's own model (2026-11-28) rigged in cloud Blender; v2 = a Meshy rigged woman (Claude's concept from his model, his pick A) + a Meshy tail piece, joined by bake-mermaid.py (legs cut, a swimming tail chain ewtail_0..6)" },
     { re: /origami_girl\/female\/origami_wings\.glb/, how: 'MESHY', src: "Meshy AI, made by Claude through the Meshy API (THE ORIGAMI GIRL's paper wings, mondo's OK 2026-11-27): one Meshy wing, mirrored into one flat pair by project files origami-girl/ (wings.py)" },

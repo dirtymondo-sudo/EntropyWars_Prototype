@@ -14597,6 +14597,46 @@
             if (!unit || unit.dead || unit._dying) return;
             if (_ogUnfold(unit) && typeof markDirty === 'function') markDirty('board');
         }
+        /* ═══ ⛪ THE STAINED GLASS SAINT (2026-12-03, thread "Design the Stained Glass Saint"; mondo picked pitch 5, "sleek and
+           badass ... like origami girl but with stained glass", then look C) ═══ HER RULE, CRACKED: a row with `gsCrack` spends her
+           own panes: unit._gsCrack goes up by it (most 3) and the status gsCracked1-3 shows the step (STATUS_DEFS: +10 % damage
+           taken a step). The damage she deals is +15 % a step (applyDamageToUnit). When her next turn starts she welds back whole
+           (_gsTurnStart): every step cleared, 4 % of her max HP healed a step, and the weld plays (ThreeRenderer.bkAct 'weld' through
+           VFX3D.fire('gsact'), relayed). unit._gsCrack is a plain number in the state sync. Her pieces in a fight are THE BREAKABLE
+           BODIES (three-renderer.js preset 'glass'). Notes: docs/notes/champions-combat.md "THE STAINED GLASS SAINT". */
+        const _GS_DEALT = 0.15, _GS_HEAL = 0.04;
+        function _gsIs(u) { return !!u && u.race === 'glass saint'; }
+        function _gsSync(unit) {
+            const n = Math.max(0, Math.min(3, unit._gsCrack | 0));
+            for (const k of [1, 2, 3]) { const id = 'gsCracked' + k; if (k !== n && unitHasStatus(unit, id)) clearStatus(unit, id); }
+            if (n > 0 && !unitHasStatus(unit, 'gsCracked' + n)) applyStatusPayload(unit, { id: 'gsCracked' + n, duration: 99 }, '', unit);
+            if (typeof markDirty === 'function') markDirty('board');
+        }
+        function _gsAfterCast(unit, spell) {
+            if (!_gsIs(unit) || !spell || !(spell.gsCrack > 0) || state.phase !== 'battle' || unit.dead || unit._dying) return;
+            const was = unit._gsCrack | 0;
+            unit._gsCrack = Math.min(3, was + (spell.gsCrack | 0));
+            if (unit._gsCrack !== was) addLog(`⛪ ${_ctName(unit)} is Cracked${unit._gsCrack > 1 ? ' ×' + unit._gsCrack : ''}: her panes are out.`);
+            _gsSync(unit);
+        }
+        function _gsOutgoing(source, damage) {
+            if (!_gsIs(source) || !(damage > 0)) return damage;
+            const n = Math.max(0, Math.min(3, source._gsCrack | 0));
+            return n ? Math.round(damage * (1 + _GS_DEALT * n)) : damage;
+        }
+        function _gsTurnStart(unit) {
+            if (!_gsIs(unit) || unit.dead || unit._dying) return;
+            const n = Math.max(0, Math.min(3, unit._gsCrack | 0));
+            if (!n) return;
+            unit._gsCrack = 0;
+            _gsSync(unit);
+            try {
+                if (!_skipVisuals() && typeof window !== 'undefined' && window.VFX3D && typeof window.VFX3D.fire === 'function')
+                    window.VFX3D.fire('gsact', 'gsShardLance', { uid: unit.id, fx: 'weld', tx: unit.x, ty: unit.y, owner: unit.player });
+            } catch (e) {}
+            const healed = applyHealingToUnit(unit, Math.max(1, Math.round(unit.maxHp * _GS_HEAL * n)), unit, { preScaled: true });
+            addLog(`⛪ ${_ctName(unit)} welds back whole${healed > 0 ? ` (+${healed} HP)` : ''}.`);
+        }
         /* ═══ 🧩 THE TANGRAM (2026-12-02, mondo: "a tangram unit, similar to origami girl ... seven flat polygons ... put together to
            form shapes"; the plan he approved 12-02: "Tangram unit plan") ═══ The seven tans are his body and his ammunition.
            THE LOOSE TANS: a row with `tgLoose` leaves tans lying on squares of the board (unit._tgLoose = [{ k, x, y, t }], plain
@@ -46689,6 +46729,8 @@
                 if (_pressDamageCollector && !opts.noPress && opts.sourceUnit.id === _pressDamageCollector.casterId) _pressDamageCollector.hits.push({ evaded: true });
                 return false;
             }
+            /* ⛪ THE STAINED GLASS SAINT: Cracked, her hits cut deeper (+15 % a step) */
+            if (damage > 0 && opts.sourceUnit && opts.sourceUnit.race === 'glass saint') damage = _gsOutgoing(opts.sourceUnit, damage);
             /* 🧩 THE TANGRAM's Square One: the hit aimed at the ally right behind the solved square lands on the square */
             if (damage > 0 && opts.sourceUnit && !opts._chivalryRedirected) {
                 const _tgG = _tgGuardOf(target, opts.sourceUnit);
@@ -70133,7 +70175,8 @@
                 }
                 if (nextUnit.race === 'florida man' || (nextUnit.spells || []).some(sp => sp && sp.floridaHeadline)) { try { _floridaTurnStart(nextUnit); } catch (e) {} }   // 📰 today's headline
                 if (nextUnit.race === 'monk') { try { _monkTurnStart(nextUnit); } catch (e) {} }   // 📿 where his turn began (THE STILLNESS)
-                if (nextUnit.race === 'origami girl' || nextUnit._ogFolded) { try { _ogTurnStart(nextUnit); } catch (e) {} }   // 🕊 THE FOLD: her turn opens her flat again
+                if (nextUnit.race === 'origami girl' || nextUnit._ogFolded) { try { _ogTurnStart(nextUnit); } catch (e) {} }
+                if (nextUnit.race === 'glass saint') { try { _gsTurnStart(nextUnit); } catch (e) {} }   // ⛪ CRACKED: she welds back whole   // 🕊 THE FOLD: her turn opens her flat again
 
                 /* 😱 Feared (CHAMP REWORK Phase 4, STATUS_DEFS fear): the
                    activation is the flight — one engine-driven move away from
@@ -88553,6 +88596,7 @@
                 _abAfterCast(unit, spell);   // 🫀 THE ABOMINATION: the mouths close
                 _psAfterCast(unit, spell, x, y, z);   // 💉 THE PLASTIC SURGEON: Work Done, Liposuction's shield
                 _ogAfterCast(unit, spell, x, y, z);   // 🕊 THE ORIGAMI GIRL: THE FOLD (the shape she stays in), the fortune's flap
+                _gsAfterCast(unit, spell);   // ⛪ THE STAINED GLASS SAINT: CRACKED, her panes are out
                 _tgAfterCast(unit, spell, x, y);   // 🧩 THE TANGRAM: the tans it needs come home, the shape it holds, the tans it leaves out
                 _acAfterCast(unit, spell);   // 🎭 THE ACTOR: the role's status goes on (In Character)
                 _jnAfterCast(unit, spell);   // 🚪 THE GOD OF DOORS: the face that cast it leads (Two Faces)

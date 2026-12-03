@@ -3069,3 +3069,17 @@ came out flat grey on a flat face (not used). `bake-tangram.py forms` prints the
 shapes + the loose tans on the board by `_tgTick` after the mixer (a loose tan is the body's own mesh, shared geometry and wood,
 flagged `_ew_parkClone` so _disposeR never frees the body's). Sprite: a render of the model, `Assets/characters/races/tangram/male/tangram_px.png`.
 Source files: project files `tangram-unit/model/`.
+
+
+## THE WING CUT + THE HALO PART (2026-12-03, the Stained Glass Saint; mondo: "are their wings and halos made separate? so they can be animated better like other models are?")
+Meshy will not model a lone stained-glass wing whole (two tries, both came back as a lead frame with holes in the mesh), so the wings
+are CUT out of the whole-look model (look C, `angel_a.glb`) and hung on the rigged body:
+- `bake-wing-cut.py <rigged body> <whole look> <out>`: a triangle is wing when its middle is behind the back (`--behind -0.05`), out to the
+  side (`--side 0.1`), not low (`--low -0.1`) and its texel is coloured glass (saturation > `--sat 0.3`) or dark lead; pieces under `--min 300`
+  triangles are dropped, the rest grown two rings into the lead lines. The look is fitted onto the rigged body's bounds; each side hangs on
+  `ewwing_L` (+x) / `ewwing_R` (-x), children of Spine, at its innermost point, so THE LOOSE WINGS split it into ewLW1-3 and flap it.
+- `bake-halo.py <body> <source> <out> [--up 0.3]`: the biggest loose island high on the source is the ring; its picture is cropped to the
+  ring's own corner of the texture; it hangs on a new bone `ewhalo` under Head. three-renderer.js turns and bobs it; THE BREAKABLE BODIES
+  cut it as its own piece (`_BK_RACES.glass.halo`).
+Built: `bake-wing-cut.py c_body_running.glb angel_a.glb c_wc.glb` then `bake-halo.py c_wc.glb angel_a.glb c_full2.glb --up 0.3`
+(sources in project files `glass-saint/`) -> `Assets/characters/races/glass_saint/female/Meshy_AI_glass_saint_Running.glb`.

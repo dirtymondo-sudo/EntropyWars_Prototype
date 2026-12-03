@@ -18864,6 +18864,7 @@ const ThreeRenderer = (function () {
         pegasus:   { rhythm: 'steady',  rate: 2, walk: 3, sw0: 0, ra0: 0, swA: 0, raA: 0, tw: 0, off: 0, lag: 0.13, flex: [1.8, 2.4, 3.0], bend: 0.5 },   // (the Unicorn: its clips turn the hinge; only the follow-through is read)
         harpy:     { rhythm: 'heavy',   rate: 1.9, walk: 3.0, sw0: 0.02, ra0: 0.04, swA: 0.10, raA: 0.26, tw: 0.08, off: 0.12, mo: 0.6, fwd: 1.5, lag: 0.12, flex: [1.7, 2.2, 2.8], bend: 0.46 },   // (2026-11-28 the Harpy: long feathered wings hung to her shins, a slow hawk's beat, the tips trailing)
         mothqueen: { rhythm: 'ruffle',  rate: 1.25, walk: 2.3, sw0: 0, ra0: 0.03, swA: 0.07, raA: 0.2, tw: 0.04, sh: 0.5, off: 0.06, mo: 0.5, fwd: 1.3, lag: 0.1, flex: [1.0, 1.4, 1.8], bend: 0.3 },   // (2026-11-28 the Moth Queen: two broad wing sheets that open and close together, slow, a shiver now and then)
+        glass:     { rhythm: 'glide',   rate: 1.5, walk: 2.6, sw0: 0.02, ra0: 0.03, swA: 0.06, raA: 0.14, tw: 0.04, off: 0.1, lag: 0.09, flex: [0.5, 0.6, 0.7], bend: 0.12 },   // (2026-12-03 the Stained Glass Saint: four glass feather wings; glass does not bend, so the beat is the hinge and a slow glide)
         baked:     { rhythm: 'steady',  rate: 2.0, walk: 3.2, sw0: 0.03, ra0: 0, swA: 0.1, raA: 0.15, tw: 0.06, off: 0.25, lag: 0.111, flex: [1.6, 2.0, 2.5], bend: 0.42 }
     };
     var _wbState = (typeof WeakMap === 'function') ? new WeakMap() : null;   // clone root -> { slot, walk, dead, act, t0, ms }
@@ -25182,7 +25183,13 @@ const ThreeRenderer = (function () {
                 footR: ['RightLeg', 'RightFoot', 'RightToeBase'],
                 /* THE GOLEM'S KIT (2026-12-01): the rocks a spell builds with out at the target (a wall, a pyramid, a tomb) */
                 build: ['LeftShoulder', 'RightShoulder', 'Spine', 'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm'],
-                upper: ['Spine02', 'Spine', 'neck', 'Head', 'LeftShoulder', 'RightShoulder', 'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm', 'LeftHand', 'RightHand'] } }
+                upper: ['Spine02', 'Spine', 'neck', 'Head', 'LeftShoulder', 'RightShoulder', 'LeftArm', 'RightArm', 'LeftForeArm', 'RightForeArm', 'LeftHand', 'RightHand'] } },
+        /* ⛪ THE STAINED GLASS SAINT (2026-12-03, mondo picked look C): a Meshy body cut into panes by its bones, plus the parts made on
+           their own (bake-wing-cut.py: the wings on ewwing_L/R, which THE LOOSE WINGS share down ewLW1-3; bake-halo.py: the halo on
+           ewhalo). `parts` = those meshes' bones become pieces too (each its own middle); `halo` = the ring turns slowly over her
+           head between acts. Her acts: dart, burst, fan, shieldOut, kaleido, shatter, weld (below). */
+        glass: { jaw: null, remap: { headfront: 'Head', head_end: 'Head' }, parts: true, halo: 'ewhalo',
+            groups: { arms: ['LeftForeArm', 'LeftHand', 'RightForeArm', 'RightHand'] } }
     };
     var _bkGeoCache = new Map();   // original geometry uuid -> { geo, jaw: { hingeGeo } }
     var _bkDead = new Set();       // units that went to a pile (THE RISE when they come back)
@@ -25298,6 +25305,37 @@ const ThreeRenderer = (function () {
             B.lc.push(G.mid[i] ? G.mid[i].clone().applyMatrix4(mesh.bindMatrix).applyMatrix4(sk.boneInverses[i]) : new THREE.Vector3());
             if (G.mid[i]) B.pieces.push(i);
         }
+        /* ⛪ the parts made on their own (wings, halo): another skinned mesh on the same skeleton; each of its bones with no piece
+           of the body gets its own middle (each vertex to its strongest bone), so it flies and falls into the pile like a pane */
+        if (R.parts) {
+            var seenG = {}, pv = new THREE.Vector3();
+            entry.model.traverse(function (n) {
+                if (n === mesh || !n.isSkinnedMesh || n._ew_silhouette || n.skeleton !== sk || !n.geometry || seenG[n.geometry.uuid]) return;
+                seenG[n.geometry.uuid] = 1;
+                var g = n.geometry, PP = g.attributes.position, SI2 = g.attributes.skinIndex, SW2 = g.attributes.skinWeight;
+                if (!PP || !SI2 || !SW2) return;
+                var acc2 = {};
+                for (var vi = 0; vi < PP.count; vi++) {
+                    var bb2 = SI2.getX(vi), bw2 = SW2.getX(vi);
+                    for (var cc = 1; cc < 4; cc++) { var w2 = SW2.getComponent(vi, cc); if (w2 > bw2) { bw2 = w2; bb2 = SI2.getComponent(vi, cc); } }
+                    if (G.mid[bb2] || bb2 >= nb) continue;
+                    var A2 = acc2[bb2] || (acc2[bb2] = [0, 0, 0, 0, n]);
+                    A2[0] += PP.getX(vi); A2[1] += PP.getY(vi); A2[2] += PP.getZ(vi); A2[3]++;
+                }
+                Object.keys(acc2).forEach(function (k2) {
+                    var A3 = acc2[k2], bi3 = +k2; if (A3[3] < 3 || B.on[bi3] === 2) return;
+                    pv.set(A3[0] / A3[3], A3[1] / A3[3], A3[2] / A3[3]).applyMatrix4(A3[4].bindMatrix).applyMatrix4(sk.boneInverses[bi3]);
+                    B.lc[bi3] = pv.clone(); B.pieces.push(bi3); B.on[bi3] = 2;
+                });
+            });
+            B.on.fill(0);
+            B.wings = []; B.tips = []; B.halo = -1;
+            for (var wi = 0; wi < nb; wi++) {
+                var wn = bones[wi].name;
+                if (wn === R.halo) B.halo = wi;
+                else if (/^ewwing_|^ewLW/.test(wn) && B.pieces.indexOf(wi) >= 0) { B.wings.push(wi); if (wn === 'ewLW3') B.tips.push(wi); }
+            }
+        }
         /* parent first */
         var depth = function (b) { var d = 0; while (b.parent && b.parent.isBone) { d++; b = b.parent; } return d; };
         B.order = bones.map(function (b, i) { return i; }).sort(function (a, b) { return depth(bones[a]) - depth(bones[b]); });
@@ -25331,9 +25369,72 @@ const ThreeRenderer = (function () {
             if (spin) _bkTurn(B, ids[k], C.rx, 0, C.rz, s * spin * Math.PI * 2);
         }
     }
+    /* ⛪ THE STAINED GLASS SAINT's acts (2026-12-03): helpers. s(u) = out by o, held, home by 0.95. */
+    function _gsEnv(u, o, hold) { return u < o ? _bkEase(u / o) : u < o + (hold || 0.12) ? 1 : 1 - _bkEase((u - o - (hold || 0.12)) / Math.max(0.05, 0.95 - o - (hold || 0.12))); }
+    function _gsAll(B) { return B.pieces; }
+    function _gsOut(B, C, ids, s, far, up, spin) {
+        var cy = C.gy + C.H * 0.55;
+        for (var k = 0; k < ids.length; k++) {
+            var i = ids[k], c = _bkMid(B, i, _bkV1), dx = c.x - C.gx, dz = c.z - C.gz, L = Math.hypot(dx, dz) || 1;
+            if (L < C.H * 0.04) { dx = Math.cos(k * 2.4); dz = Math.sin(k * 2.4); L = 1; }
+            var r = far * C.H * (0.8 + 0.4 * Math.abs(Math.sin(k * 1.7)));
+            _bkPush(B, i, dx / L * r * s, ((c.y - cy) * 0.35 + up * C.H) * s, dz / L * r * s);
+            if (spin) _bkTurn(B, i, Math.sin(k * 3.1), 0.5, Math.cos(k * 2.3), s * spin * (k % 2 ? 1 : -1));
+        }
+    }
     var _BK_ACTS = {
         /* 🦴 Bone Toss: the right forearm + hand, overhand, spinning, home again */
         toss: { dur: 1.5, fn: function (B, C, t, u) { _bkFly(B, C, C.group || 'armR', u, C.outU, 0.5, 3); } },
+        /* ⛪ Shard Lance: one glass feather off the tip of a wing, flat and fast to the target, and home */
+        dart: { dur: 1.4, fn: function (B, C, t, u) {
+            var ids = (B.tips && B.tips.length ? B.tips.slice(0, 1) : (B.wings || []).slice(-1)); if (!ids.length) return;
+            var s = _gsEnv(u, C.outU, 0.06), c = _bkMid(B, ids[0], _bkV1);
+            _bkPush(B, ids[0], (C.tx - c.x) * s, (C.ty + C.H * 0.45 - c.y) * s + Math.sin(Math.PI * s) * C.H * 0.1, (C.tz - c.z) * s);
+            _bkTurn(B, ids[0], 0, 1, 0, s * Math.PI * 4);
+        } },
+        /* ⛪ Rose Window: every pane bursts out into a ring round her, hangs, and welds home */
+        burst: { dur: 1.5, fn: function (B, C, t, u) { _gsOut(B, C, _gsAll(B), _gsEnv(u, 0.3, 0.2), 0.42, 0.04, 1.6); } },
+        /* ⛪ Refraction: the wings' panes fan wide and high (the light comes through her), then fold home */
+        fan: { dur: 1.5, fn: function (B, C, t, u) {
+            var ids = B.wings || [], s = _gsEnv(u, 0.3, 0.3);
+            for (var k = 0; k < ids.length; k++) {
+                var i = ids[k], c = _bkMid(B, i, _bkV1), side = ((c.x - C.gx) * C.rx + (c.z - C.gz) * C.rz) >= 0 ? 1 : -1, f = 0.1 + 0.08 * (k % 4);
+                _bkPush(B, i, C.rx * side * C.H * f * s, C.H * (0.06 + 0.05 * (k % 4)) * s, C.rz * side * C.H * f * s);
+                _bkTurn(B, i, C.fx, 0, C.fz, side * -0.5 * s);
+            }
+        } },
+        /* ⛪ Stained Shield: the wings' panes fly to the ally and stand as a window in front of it, then home */
+        shieldOut: { dur: 1.8, fn: function (B, C, t, u) {
+            var ids = B.wings || [], n = ids.length, s = _gsEnv(u, C.outU, 0.2);
+            var dx = C.gx - C.tx, dz = C.gz - C.tz, L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L;
+            for (var k = 0; k < n; k++) {
+                var i = ids[k], c = _bkMid(B, i, _bkV1), col = (k % 4) - 1.5, row = Math.floor(k / 4);
+                var px = C.tx + dx * C.H * 0.3 + dz * col * C.H * 0.14, pz = C.tz + dz * C.H * 0.3 - dx * col * C.H * 0.14, py = C.ty + C.H * (0.3 + row * 0.25);
+                var d = Math.min(1, Math.max(0, s * 1.1 - k * 0.012));
+                _bkPush(B, i, (px - c.x) * d, (py - c.y) * d + Math.sin(Math.PI * d) * C.H * 0.25, (pz - c.z) * d);
+            }
+        } },
+        /* ⛪ Kaleidoscope: the wings' and arms' panes fly over the target and wheel there, turning, then home */
+        kaleido: { dur: 2.0, fn: function (B, C, t, u) {
+            var ids = (B.wings || []).concat(_bkGroup(B, 'arms')), n = ids.length, s = _gsEnv(u, C.outU, 0.3);
+            for (var k = 0; k < n; k++) {
+                var i = ids[k], c = _bkMid(B, i, _bkV1), a = k / n * Math.PI * 2 + t * 4, r = C.H * 0.45;
+                var px = C.tx + Math.cos(a) * r, pz = C.tz + Math.sin(a) * r, py = C.ty + C.H * (0.5 + 0.15 * Math.sin(a * 2));
+                _bkPush(B, i, (px - c.x) * s, (py - c.y) * s, (pz - c.z) * s);
+                _bkTurn(B, i, 0, 1, 0, s * (a + Math.PI));
+            }
+        } },
+        /* ⛪ Shattered Saint: she comes fully apart, every pane flung wide and spinning, then all of it welds back */
+        shatter: { dur: 2.3, fn: function (B, C, t, u) {
+            var s = u < 0.22 ? 1 - Math.pow(1 - u / 0.22, 3) : u < 0.62 ? 1 : 1 - _bkEase((u - 0.62) / 0.33);
+            _gsOut(B, C, _gsAll(B), s, 0.95, 0.12 + 0.05 * Math.sin(t * 6), 4.5 + t * 2);
+        } },
+        /* ⛪ the weld (her turn start, and the end of a crack): every pane a hair out, then snapped home with a shiver */
+        weld: { dur: 0.9, fn: function (B, C, t, u) {
+            var s = u < 0.25 ? _bkEase(u / 0.25) * 0.5 : u < 0.55 ? 0.5 : 0.5 * (1 - _bkEase((u - 0.55) / 0.25));
+            if (u > 0.8) s = Math.sin((u - 0.8) * 60) * 0.02 * (1 - u) * 5;
+            _gsOut(B, C, _gsAll(B), s, 0.12, 0, 0.4);
+        } },
         /* 🦴 Bone Lance: the thigh bone like a javelin, low and flat, turned to point along the throw */
         lance: { dur: 1.5, fn: function (B, C, t, u) {
             _bkFly(B, C, 'thighR', u, C.outU, 0.12, 0, true);
@@ -25546,7 +25647,7 @@ const ThreeRenderer = (function () {
     function _bkPileAt(B, C, w) {
         var rnd = _bkRand(_bkHash(C.uid + '|pile')), n = B.pieces.length;
         for (var k = 0; k < n; k++) {
-            var i = B.pieces[k], c = _bkMid(B, i, _bkV1), top = B.bones[i].name === 'Head' || (B.jaw && B.bones[i] === B.jaw.bone);
+            var i = B.pieces[k], c = _bkMid(B, i, _bkV1), top = B.bones[i].name === 'Head' || B.bones[i].name === 'ewhalo' || (B.jaw && B.bones[i] === B.jaw.bone);
             var ang = rnd() * Math.PI * 2, rad = top ? C.H * 0.08 : C.H * (0.05 + 0.2 * rnd()), lie = C.H * (top ? 0.11 : 0.02 + 0.06 * rnd());
             var px = C.gx + Math.cos(ang) * rad + C.fx * C.H * (top ? 0.12 : 0), pz = C.gz + Math.sin(ang) * rad + C.fz * C.H * (top ? 0.12 : 0), py = C.gy + lie;
             var h = Math.max(0, c.y - py), delay = top ? 0.25 : rnd() * 0.15, ww = Math.max(0, Math.min(1, (w - delay) / (1 - delay)));
@@ -25620,6 +25721,13 @@ const ThreeRenderer = (function () {
                     for (var k = 0; k < B.pieces.length; k++) { var i = B.pieces[k], top = bones[i].name === 'Head'; _bkPush(B, i, (rnd() - 0.5) * C.H * 0.03 * s, (top ? 0.07 : rnd() * 0.02) * C.H * s, (rnd() - 0.5) * C.H * 0.03 * s); }
                 } else if (_BK_ACTS[A.name]) _BK_ACTS[A.name].fn(B, C, el, u);
             }
+        }
+        entry._ew_bkHold = !!(B.R.parts && (B.act || dying));   // ⛪ her wings are panes in an act: THE LOOSE WINGS let go of them meanwhile
+        /* ⛪ the halo turns slowly over her head and breathes up and down (between acts, never in the pile) */
+        if (B.halo >= 0 && !dying && !B.on[B.halo]) {
+            var Ch = _bkCtx(entry, B, uid, null), ht = now / 1000;
+            _bkPush(B, B.halo, 0, Math.sin(ht * 1.7) * Ch.H * 0.012, 0);
+            _bkTurn(B, B.halo, 0, 1, 0, (ht * 0.7) % (Math.PI * 2));
         }
         /* the jaw: the clip never moves it, so it is set here every frame */
         if (B.jaw) {
@@ -28860,9 +28968,9 @@ const ThreeRenderer = (function () {
             var _hsR = _unitModelRigs.get(uid); if (_hsR && _hsR.hairSweep) _hsR.hairSweep();   // THE HAIR EVERYWHERE: the late hair
             if (entry._ew_sway && entry._ew_sway.userData.ewDemi) _demiSlot(entry);   // THE DEMIURGE: the cast's slot poses his parts
             if (entry._ew_sway && entry._ew_sway.userData.ewGn) _gnSlot(entry);   // THE GNOSTICS: the cast's slot poses their parts
-            if (entry._ew_sway && (entry._ew_sway.userData.ewWings || entry._ew_sway.userData.ewTail)) _wingSlot(entry);   // THE LOOSE WINGS EVERYWHERE: the wings answer the slot (🧜 and the mermaid's tail)
+            if (entry._ew_sway && !entry._ew_bkHold && (entry._ew_sway.userData.ewWings || entry._ew_sway.userData.ewTail)) _wingSlot(entry);   // THE LOOSE WINGS EVERYWHERE: the wings answer the slot (🧜 and the mermaid's tail)
             if (entry._ew_sway && entry.modelDef && entry.modelDef.sway && entry.modelDef.sway.hair) _hairSlot(entry);   // 🐙 THE LIVING HAIR: the hair answers the slot
-            if (entry._ew_sway) _swayTick(entry._ew_sway, dt, entry.modelDef && entry.modelDef.sway);   // THE SWAY: the cape swings after the clip
+            if (entry._ew_sway && !entry._ew_bkHold) _swayTick(entry._ew_sway, dt, entry.modelDef && entry.modelDef.sway);   // THE SWAY: the cape swings after the clip
             var act = (entry.actions && entry._ew_curAnim) ? entry.actions[entry._ew_curAnim] : null;
             if (act) _modelAnimState.set(uid, { name: entry._ew_curAnim, time: act.time });
         });
