@@ -136,7 +136,7 @@ const READ = () => {
   /* ACTS=OWN: every spell the staged unit carries (its real kit) */
   if (ACTS.indexOf('OWN') >= 0) { const extra = ACTS.filter(a => a !== 'OWN'); ACTS.length = 0; ACTS.push(...extra.filter(() => false)); ACTS.push(...await page.evaluate(() => { const u = GAME.state.units.find(x => x.id === window.__wsId); return (u.spells || []).map(s => s.id).filter(Boolean); })); ACTS.push(...extra.filter(a => ACTS.indexOf(a) < 0)); console.log('OWN', ACTS.join(',')); }
   for (const act of ACTS) {
-    const sp0 = await page.evaluate((a) => { const s = SPELL_BY_ID[a]; return s ? { range: s.range || 0, self: !!s.aoeOriginSelf || !!s.mqPorch, heal: s.type === 'heal', porch: !!s.mqPorch } : null; }, act);
+    const sp0 = await page.evaluate((a) => { const s = SPELL_BY_ID[a]; return s ? { range: s.range || 0, self: !!s.aoeOriginSelf || !!s.mqPorch, heal: s.type === 'heal' || (s.type === 'buff' && (s.range || 0) > 0 && s.kind !== 'warCry'), porch: !!s.mqPorch } : null; }, act);
     if (!sp0) { console.log('no spell', act); continue; }
     const gap = sp0.porch ? 4 : sp0.self ? 1 : Math.max(1, Math.min(3, sp0.range));
     await page.evaluate((g) => { window.__pgDx = g / 2; }, sp0.heal ? 0 : gap);
