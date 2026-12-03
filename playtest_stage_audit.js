@@ -20,8 +20,8 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   await page.evaluate(() => { const d = document.createElement('div'); d.id = 'gStage'; d.style.cssText = 'position:fixed;left:0;top:0;width:600px;height:500px;z-index:2147483000;background:#2b2f36'; document.body.appendChild(d); });
   let races = await page.evaluate(() => { const T = (typeof RACE_TREE !== 'undefined') ? RACE_TREE : {}; return Object.keys(T).filter(r => (typeof RACE_MODELS_3D !== 'undefined') && RACE_MODELS_3D[r]); });
   if (process.env.RACES) races = process.env.RACES.split(',');
-  if (process.env.SPECIAL) races = await page.evaluate((rs) => rs.filter(r => ['male', 'female'].some(g => { const d = RACE_MODELS_3D[r] && RACE_MODELS_3D[r][g]; if (!d) return false;
-    const ds = [d].concat(d.overrideForms ? Object.values(d.overrideForms) : []); return ds.some(x => x && (x.procRig || x.jawBone || x.breakable || x.shapeKeys || x.hgGlass || x.sway || x.overrideForms)); })), races);
+  if (process.env.SPECIAL || process.env.PLAIN) races = await page.evaluate(([rs, plain]) => rs.filter(r => plain !==  ['male', 'female'].some(g => { const d = RACE_MODELS_3D[r] && RACE_MODELS_3D[r][g]; if (!d) return false;
+    const ds = [d].concat(d.overrideForms ? Object.values(d.overrideForms) : []); return ds.some(x => x && (x.procRig || x.jawBone || x.breakable || x.shapeKeys || x.hgGlass || x.sway || x.overrideForms)); })), [races, !!process.env.PLAIN]);
   races = races.filter((_, i) => i % NW === W);
   const res = [];
   for (const race of races) {
