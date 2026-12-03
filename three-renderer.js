@@ -26083,7 +26083,12 @@ const ThreeRenderer = (function () {
         if (B.wrote) _bkUndo(B);
         var anim = entry._ew_curAnim || '', dying = _deathTweens.has(uid), u0 = null;
         B.on.fill(0); B.jawWant = /cast|attack|melee|shoot/i.test(anim) ? 0.25 + 0.6 * Math.abs(Math.sin(now / 1000 * 11)) : /^hit/i.test(anim) ? 0.6 : 0;
+        /* the bones' worlds from their locals (the clip's pose). Not only the mesh's parent: on the Stained Glass Saint's Meshy file the
+           skeleton hangs beside the mesh, not under its parent, so the worlds read were LAST frame's written ones and every act's push
+           piled onto the last (her panes flew off and stayed scattered round her square after Rose Window, 2026-12-03 polish) */
+        if (B.boneTop === undefined) { var _bt = B.bones[0]; while (_bt && _bt.parent && _bt.parent.isBone) _bt = _bt.parent; B.boneTop = (_bt && _bt.parent) || null; if (B.boneTop && B.mesh.parent && (function (n) { for (var p = n; p; p = p.parent) if (p === B.mesh.parent) return true; return false; })(B.boneTop)) B.boneTop = null; }
         B.mesh.parent && B.mesh.parent.updateMatrixWorld(true);
+        if (B.boneTop) B.boneTop.updateMatrixWorld(true);
         var bones = B.bones, nb = bones.length;
         /* the clip's pose (or the pose at the first death frame) */
         if (dying) {
@@ -41942,6 +41947,9 @@ const ThreeRenderer = (function () {
             startY: entry.group.position.y
         });
         _deathFallArm(unitId, _deathTweens.get(unitId));   // THE FALL FROM THE AIR
+        /* 🌿 THE TOPIARY'S DEATH (2026-12-03 polish): the hedge does not fall over like a body, it falls APART: it slumps down into its
+           own heap of clippings (three-vfx-effects.js tpact 'heap', the leaves from map.js defeatUnit) in 0.7 s and the heap lies */
+        try { var _tpDU = _findUnit(unitId); if (_isModelDeath && _tpDU && _tpDU.race === 'topiary' && !window.EW_NO_TOPIARY_CRUMBLE) { var _tpTw = _deathTweens.get(unitId); _tpTw.tpCrumble = 1; _tpTw.fadeAtMs = 1500; _tpTw.durationMs = 2100; } } catch (_tpe) {}
     }
 
     function _updateDeathTweens() {
@@ -41957,6 +41965,11 @@ const ThreeRenderer = (function () {
                 // Rigged unit: the knock-down clip plays via _updateUnitModels
                 // ('death' state, clamped on its final frame). No spin/shrink —
                 // the body just settles, then the whole entry dissolves.
+                if (tw.tpCrumble && g) {   // 🌿 the hedge slumps into its heap (y only: the Minimize ease resets a changed x)
+                    var _tpk = Math.min(1, (now - tw.startTime) / 700), _tpe2 = _tpk * _tpk;
+                    g.scale.y = (g.scale.x || 1) * Math.max(0.06, 1 - 0.94 * _tpe2);
+                    if (t >= 1) g.scale.y = g.scale.x || 1;
+                }
                 var _fadeT = tw.fadeAtMs / tw.durationMs;   // THE BODY ON THE FLOOR: it lies still, then dissolves
                 if (g && t > _fadeT) {
                     var mFade = (t - _fadeT) / Math.max(0.05, 1 - _fadeT);
@@ -121394,6 +121407,8 @@ const ThreeRenderer = (function () {
            the screenshot probe drives the cast placement with these. Not
            used by the game. */
         dev: {
+            /* a unit's render entry (probes: is the body shown, where, what scale) */
+            unitEntry: function (uid) { return unitEntries.get(uid) || null; },
             /* THE TRIP SHEETS: the live sheets, what one redraw of each costs (ms, the mean of n), a sheet's picture as a PNG data URL (the stills) */
             trip: function (n) { var o = {}; n = n || 10; for (var k in _tripLive) { var E = _tripLive[k], t0 = performance.now(); for (var i = 0; i < n; i++) E.row[0](E.g, E.n, t0 / 1000 + i * 0.1, E.row[2]); o[k] = +((performance.now() - t0) / n).toFixed(2); } return { on: _tripOn(), ms: o }; },
             tripStill: function (key, t) { var tx = _tripTex(key), E = _tripLive[key]; if (!tx || !E) return null; E.row[0](E.g, E.n, t || 7, E.row[2]); return E.g.canvas.toDataURL('image/png'); },

@@ -74,12 +74,12 @@ const READ = () => {
   /* the caster at the spot, one foe `gap` squares off (east), one friend two squares north, everybody else in a corner */
   const STAGE = ([zoom, tilt, gap, moon]) => { const st = GAME.state, P = window.__pgSpot, pg = st.units.find(u => u.player === 1 && u.race === window.__wsRace); if (!pg) return 'no ' + window.__wsRace + ': ' + st.units.map(u => u.race).join(',');
     window.__wsId = pg.id;
-    const foes = st.units.filter(u => u.player === 2), pal = st.units.find(u => u.player === 1 && u !== pg), put = (u, x, y) => { u.x = x; u.y = y; try { u.z = getHeightAt(x, y); } catch (e) {} };
+    const foes = st.units.filter(u => u.player === 2).sort((a, b) => (/dragon|ufo|bird|bat/.test(a.race) ? 1 : 0) - (/dragon|ufo|bird|bat/.test(b.race) ? 1 : 0)), pal = st.units.find(u => u.player === 1 && u !== pg), put = (u, x, y) => { u.x = x; u.y = y; try { u.z = getHeightAt(x, y); } catch (e) {} };
     st.units.forEach(u => { u.dead = false; u._dying = false; u.maxHp = Math.max(u.maxHp, 6000); u.hp = u.maxHp; u.status = {}; u._stHold = {}; delete u._moonSrcId; u.mp = u.maxMp = Math.max(u.maxMp || 0, 400); });
     put(pg, P.x - 3, P.y); put(foes[0], P.x - 3 + gap, P.y); if (foes[1]) put(foes[1], P.x - 3 + gap, P.y + 1); if (pal) { put(pal, P.x - 3, P.y - 2); pal.hp = Math.round(pal.maxHp * 0.6); }
     let k = 0; st.units.forEach(u => { if (u !== pg && u !== foes[0] && u !== foes[1] && u !== pal) put(u, u.player === 1 ? 0 : 1, k++ % 4); });
     if (moon) { try { applyStatusPayload(foes[0], { id: 'moonstruck', duration: 3 }, '', pg); if (foes[1]) applyStatusPayload(foes[1], { id: 'moonstruck', duration: 3 }, '', pg); } catch (e) { return 'moon err ' + e.message; } }
-    pg.facing = 'right'; st.controllers = { 1: 'local', 2: 'local' }; st._blitzActiveUnitId = pg.id; st.aiThinking = false; st.currentPlayer = 1; st._actionExecuting = false;
+    st.fogOfWar = false; pg.facing = 'right'; st.controllers = { 1: 'local', 2: 'local' }; st._blitzActiveUnitId = pg.id; st.aiThinking = false; st.currentPlayer = 1; st._actionExecuting = false;
     try { ThreeRenderer.invalidateUnits(); GAME.markDirty(); GAME.renderIfDirty && GAME.renderIfDirty(); } catch (e) {}
     clearInterval(window.__pgCam);
     if (zoom > 0) window.__pgCam = setInterval(() => { try { const u = GAME.state.units.find(q => q.id === pg.id), c = camera; c.x = c._tx = u.x + (window.__pgDx || 0); c.y = c._ty = u.y + (window.__pgDy || 0); c.zoom = c._tz = window.__wsZoom || zoom; c.tilt = c._tt = window.__wsTilt != null ? window.__wsTilt : tilt; if (window.__wsYaw != null) c.yaw = c._tyaw = window.__wsYaw; } catch (e) {} }, 30);
@@ -127,6 +127,13 @@ const READ = () => {
       rows.push([fx, m, r, await shot('fx_' + id + '_' + kind + '_' + m, SLOW < 1 ? m : m, process.env.FYAW === 'none' ? undefined : +(process.env.FYAW || 90), { shift: kind === 'self' ? 0 : 0.5, dist: +(process.env.FDIST || 1.5) })]); await sleep(900);
     }
   }
+  if (process.env.AFTEREVAL) { const AE = process.env.AFTEREVAL; process.on('beforeExit', () => {}); global.__AE = AE; }
+  const SNAP = () => { try { const e = ThreeRenderer.hq.dev.unitEntry(window.__wsId); if (!e) return 'no entry';
+      let morph = [], bone0 = null; e.model.traverse(o => { if (o.morphTargetInfluences) morph.push(o.name + ':' + Array.from(o.morphTargetInfluences).map(x => x.toFixed(2)).join('/')); if (!bone0 && o.isBone) bone0 = o; });
+      const v = bone0 ? bone0.getWorldPosition(new THREE.Vector3()) : null, bb = new THREE.Box3().setFromObject(e.model);
+      return JSON.stringify({ gVis: e.group.visible, mVis: e.model.visible, gPos: [e.group.position.x, e.group.position.y, e.group.position.z].map(x => x.toFixed(0)), mPos: e.model.position, mScale: e.model.scale.x, morph, bone0: v && [v.x, v.y, v.z].map(x => x.toFixed(0)), box: [bb.min.x, bb.max.x, bb.min.y, bb.max.y].map(x => x.toFixed(0)) }); } catch (er) { return 'err ' + er.message; } };
+  /* ACTS=OWN: every spell the staged unit carries (its real kit) */
+  if (ACTS.indexOf('OWN') >= 0) { const extra = ACTS.filter(a => a !== 'OWN'); ACTS.length = 0; ACTS.push(...extra.filter(() => false)); ACTS.push(...await page.evaluate(() => { const u = GAME.state.units.find(x => x.id === window.__wsId); return (u.spells || []).map(s => s.id).filter(Boolean); })); ACTS.push(...extra.filter(a => ACTS.indexOf(a) < 0)); console.log('OWN', ACTS.join(',')); }
   for (const act of ACTS) {
     const sp0 = await page.evaluate((a) => { const s = SPELL_BY_ID[a]; return s ? { range: s.range || 0, self: !!s.aoeOriginSelf || !!s.mqPorch, heal: s.type === 'heal', porch: !!s.mqPorch } : null; }, act);
     if (!sp0) { console.log('no spell', act); continue; }
@@ -147,13 +154,42 @@ const READ = () => {
       pg.ap = 9; pg._spellCooldowns = {}; pg._spellsUsedThisTurn = {}; pg.movesLeft = 9; pg.hasMoved = false; pg.hasAttacked = false;
       if (pg.race === 'music producer') { pg._song = { tempo: 90, drums: true, chordsOn: true, chords: ['Cmaj7'], sync: false, bass: true, melody: act === 'mpLayItDown' ? null : 'legato', building: false, slapN: 0, fillN: 0, dropN: 0, dropLanded: 0 }; const pk = window.__spPick || { mpLayItDown: 'melody', mpBeatSwitch: 140, mpAddChord: 'G7', mpMelodyStyle: 'arp' }[act]; if (pk != null) st._bpPick = pk; }
       try { const sp = JSON.parse(JSON.stringify(SPELL_BY_ID[act])); pg.spells = [sp]; pg._spellSlots = [act]; st.actionMode = 'spell'; st.selectedTool = sp.name;
-        const t = self ? pg : heal ? pal : foe; return 'spell ' + GAME.doSpell(pg, t.x, t.y, t.z) + ' on ' + t.race; } catch (e) { return 'threw ' + e.message; } }, [act, sp0.heal, sp0.self]);
+        const t = self ? pg : heal ? pal : foe; let r0 = GAME.doSpell(pg, t.x, t.y, t.z); if (r0) return 'spell ' + r0 + ' on ' + t.race;
+        /* a blink / summon / split wants an EMPTY square: try the free ones round the caster */
+        for (const [dx, dy] of [[1, 1], [1, -1], [2, 1], [2, -1], [0, 1], [-1, 0], [3, 1]]) { const X = pg.x + dx, Y = pg.y + dy; if (!GAME.isInside(X, Y) || st.units.some(u => !u.dead && u.x === X && u.y === Y)) continue;
+          pg.ap = 9; r0 = GAME.doSpell(pg, X, Y, getHeightAt(X, Y)); if (r0) return 'spell ' + r0 + ' on empty ' + X + ',' + Y; }
+        return 'spell 0'; } catch (e) { return 'threw ' + e.message; } }, [act, sp0.heal, sp0.self]);
     console.log('ACT', act, r);
-    let last = 0; for (const m of MARKS) { rows.push([act, m, await shot(act + '_' + m, SLOW < 1 ? (m - last) : (m - last) / SLOW, process.env.VIEW != null ? +process.env.VIEW : undefined)]); last = m; }
+    if (process.env.ACTWATCH) for (let i = 0; i < +process.env.ACTWATCH; i++) { await sleep(700); console.log('AW', act, i, await page.evaluate(() => { try { return JSON.stringify(ThreeRenderer.bkInfo(window.__wsId)); } catch (e) { return 'err ' + e.message; } })); }
+    else { let last = 0; for (const m of MARKS) { rows.push([act, m, await shot(act + '_' + m, SLOW < 1 ? (m - last) : (m - last) / SLOW, process.env.VIEW != null ? +process.env.VIEW : undefined)]); last = m; } }
     await sleep(+(process.env.TAIL || 3500) / SLOW);
     const logs = await page.evaluate((n) => GAME.state.logEntries.slice(n).map(e => typeof e === 'string' ? e : e.m).slice(0, 10), L0);
     console.log('LOG', act, JSON.stringify(logs));
+    if (process.env.SNAPACT) console.log('SNAP', act, await page.evaluate(SNAP));
     console.log('FIRE', act, JSON.stringify(await page.evaluate(() => window.__fireLog || [])).slice(0, 1800)); rows.push([act, 'log', logs, r]);
+  }
+  if (process.env.AFTEREVAL) for (let i = 0; i < 3; i++) { console.log('AE', i, await page.evaluate(process.env.AFTEREVAL).catch(e => 'ERR ' + e.message)); await sleep(1500); }
+  /* FIN=1: the race's finisher on the foe (1 HP, two squares east), the REAL doFinisher with the gauge full; one run, pictures at
+     FINMARKS ms. DIE=1: the caster herself dies (defeatUnit), pictures at DIEMARKS ms. (2026-12-03, the shape-shifter polish pass) */
+  if (process.env.FIN) {
+    console.log(await page.evaluate(STAGE, [ZOOM, TILT, 2, false])); await sleep(3000);
+    console.log('BEFOREFIN', await page.evaluate(SNAP));
+    const r = await page.evaluate(() => { const st = GAME.state, pg = st.units.find(u => u.id === window.__wsId), foe = st.units.filter(u => u.player === 2).sort((a, b) => Math.hypot(a.x - pg.x, a.y - pg.y) - Math.hypot(b.x - pg.x, b.y - pg.y))[0];
+      foe.hp = 1; pg.ap = 9; st.entropyGauge = st.entropyGauge || {}; st.entropyGauge[1] = 99999; clearInterval(window.__pgCam);
+      try { const ok = window.doFinisher(pg, foe.id); return 'fin ' + ok + ' ' + ((window.getFinisherFor && (window.getFinisherFor(pg) || {}).name) || '?'); } catch (e) { return 'threw ' + e.message; } });
+    console.log('FIN', r);
+    if (process.env.FINWATCH) for (let i = 0; i < +process.env.FINWATCH; i++) { await sleep(1000); console.log('W', i, await page.evaluate(() => { const e = ThreeRenderer.hq.dev.unitEntry(window.__wsId); let m = ''; e.model.traverse(o => { if (!m && o.morphTargetInfluences) m = Array.from(o.morphTargetInfluences).map(x => x.toFixed(2)).join('/'); }); return m + ' mixT ' + (e.mixer ? e.mixer.time.toFixed(1) : '-') + ' anim ' + e._ew_curAnim + ' exec ' + GAME.state._actionExecuting; })); }
+    else { let last = 0; for (const m of (process.env.FINMARKS || '1500,3500,5500,8000').split(',').map(Number)) { rows.push(['FIN', m, await shot('FIN_' + m, m - last)]); last = m; } }
+    await sleep(6000);
+    for (let i = 0; i < 80; i++) { if (await page.evaluate(() => !GAME.state._actionExecuting)) break; await sleep(250); }
+    console.log('AFTERFIN', await page.evaluate(SNAP));
+  }
+  if (process.env.DIE) {
+    console.log(await page.evaluate(STAGE, [ZOOM, TILT, 2, false])); await sleep(3000);
+    const r = await page.evaluate(() => { const st = GAME.state, pg = st.units.find(u => u.id === window.__wsId), foe = st.units.find(u => u.player === 2);
+      try { defeatUnit(pg, foe); return 'died ' + pg._dying; } catch (e) { return 'threw ' + e.message; } });
+    console.log('DIE', r);
+    let last = 0; for (const m of (process.env.DIEMARKS || '600,1500,3000').split(',').map(Number)) { rows.push(['DIE', m, await shot('DIE_' + m, m - last)]); last = m; }
   }
   fs.writeFileSync(`${OUT}/${TAG}.json`, JSON.stringify(rows, null, 1));
   await browser.close();
