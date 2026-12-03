@@ -3582,9 +3582,9 @@ const RACE_MODELS_3D = {
            hourglass-unit/glassmask.py); neck = her waist, top / bot = a bulb's [height, half width, half depth, forward] in metres */
         hgGlass: Object.assign({ mask: 'https://cdn.entropywars.net/Assets/characters/races/hourglass_girl/female/hourglass_' + k + '_glass.png' }, HG_SAND[k]) });
       const HG_SAND = {
-        present: { neck: 1.10, top: [0.22, 0.125, 0.12, 0.02], bot: [0.22, 0.17, 0.115, 0.02], sand: 0xd09a38 },
+        present: { neck: 1.12, top: [0.21, 0.125, 0.12, 0.02], bot: [0.18, 0.165, 0.115, 0.02], sand: 0xd09a38 },
         past:    { neck: 1.03, top: [0.21, 0.09, 0.09, 0.04], bot: [0.16, 0.11, 0.10, 0.03], sand: 0xc98a2e },
-        future:  { neck: 1.14, top: [0.19, 0.115, 0.1, 0.01], bot: [0.26, 0.17, 0.115, -0.01], sand: 0x3f9fe0, tint: 0xdff4ff },
+        future:  { neck: 1.14, top: [0.19, 0.115, 0.1, 0.01], bot: [0.21, 0.165, 0.115, -0.01], sand: 0x3f9fe0, tint: 0xdff4ff },
       };
       const present = _mkUAL('hourglass_girl/female', 'hourglass_present', opt('present'));
       const past = _mkUAL('hourglass_girl/female', 'hourglass_past', opt('past'));

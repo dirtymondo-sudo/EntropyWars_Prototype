@@ -145,31 +145,25 @@ const CAST = (a) => {
       const er = await page.evaluate((o) => { try {
         const c = GAME.state.units.find(u => u.race === 'hourglass girl'), sc = ThreeRenderer._scene, R = ThreeRenderer._renderer, g = sc.getObjectByName('unit_' + c.id);
         window.__ewHold = true;
-        const sand = g.getObjectByName('ewHgSand'), wp = new THREE.Vector3(), ws = new THREE.Vector3(); sand.updateWorldMatrix(true, false); sand.matrixWorld.decompose(wp, new THREE.Quaternion(), ws);
+        const sands = []; g.traverse(n => { if (n.name === 'ewHgSand') sands.push(n); }); const shown = n => { for (let o = n; o; o = o.parent) if (!o.visible) return false; return true; };
+        const sand = sands.find(shown) || sands[sands.length - 1], wp = new THREE.Vector3(), ws = new THREE.Vector3(); sand.updateWorldMatrix(true, false); sand.matrixWorld.decompose(wp, new THREE.Quaternion(), ws);
         const h = 1.72 * ws.x;   /* her height in the world (the sand's frame is her model's metres) */
         const f = new THREE.Vector3(0, 0, 1).transformDirection(sand.matrixWorld); f.y = 0; f.normalize();   /* her front */
         const yaw = Math.atan2(f.x, f.z) + (o.ang || 0) * Math.PI / 180, dir = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
         const cam = new THREE.PerspectiveCamera(26, innerWidth / innerHeight, h * 0.05, h * 60);
         const at = wp.clone(); at.y += h * (o.y || 0);
-        cam.position.copy(at).addScaledVector(dir, h * (o.d || 2.4)); cam.position.y += h * 0.12; cam.lookAt(at); cam.layers.mask = o.all ? 0xffffffff : (1 << 7);
+        cam.position.copy(at).addScaledVector(dir, h * (o.d || 2.4)); cam.position.y += h * 0.12; cam.lookAt(at); let skm = 0; g.traverse(n => { if (n.isSkinnedMesh && n.name !== 'ewHgGlass') skm |= n.layers.mask; }); cam.layers.mask = o.all ? 0xffffffff : ((skm & ~1) || (1 << 7));   /* her own render layer: the board's walls and grass stay out of the shot */
         const q0 = g.quaternion.clone();
-        if (!window.__dmL) { const L1 = new THREE.HemisphereLight(0xffffff, 0x554433, 1.4); L1.layers.set(7); sc.add(L1); window.__dmL = L1; }
-        R.render(sc, cam); g.quaternion.copy(q0); g.updateMatrixWorld(true); return 'ok'; } catch (e) { return 'ERR ' + e.message; }
-      }, opt || {}); if (er !== 'ok') console.log('snap', name, er);
+        const ex = R.toneMappingExposure; R.toneMappingExposure = ex * 1.9;   /* the board's lights are on its own layer: brighter instead */
+        R.render(sc, cam); R.toneMappingExposure = ex; { const src = R.domElement, ov = document.createElement('canvas'); ov.width = src.width; ov.height = src.height; ov.getContext('2d').drawImage(src, 0, 0); ov.id = '__dmOv'; ov.style.cssText = 'position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:99999;pointer-events:none'; document.body.appendChild(ov); }   /* the frame copied at once: a later present cannot clear it */ const fl = sand.children[0], tp = fl.children[0], bt = fl.children[1]; const yl = m => m.visible && m.geometry.parameters ? +m.geometry.parameters.points[m.geometry.parameters.points.length - 1].y.toFixed(3) : 'hid'; window.__dmLV = ['LV', 'skm', skm, 'h', h.toFixed(1), 'wp', wp.toArray().map(v => v.toFixed(0)).join(','), 'cam', cam.position.toArray().map(v => v.toFixed(0)).join(','), c._hgTop, 'top', yl(tp), 'bot', yl(bt), 'flip', fl.rotation.x.toFixed(2)].join(' '); g.quaternion.copy(q0); g.updateMatrixWorld(true); return 'ok'; } catch (e) { return 'ERR ' + e.message; }
+      }, opt || {}); if (er !== 'ok') console.log('snap', name, er); console.log(name, await page.evaluate(() => window.__dmLV));
       await page.screenshot({ path: `${OUT}/${TAG}_${name}.png` });
-      await page.evaluate(() => { if (window.__ewRelease) window.__ewRelease(); else window.__ewHold = false; });
+      await page.evaluate(() => { const ov = document.getElementById('__dmOv'); if (ov) ov.remove(); if (window.__ewRelease) window.__ewRelease(); else window.__ewHold = false; });
     };
     const set = (o) => page.evaluate((o) => { const c = GAME.state.units.find(u => u.race === 'hourglass girl'); if (o.form) { c._spriteOverride = HOURGLASS_LOOKS[o.form]; try { ThreeRenderer.invalidateUnits(); } catch (e) {} } if (o.top != null) c._hgTop = o.top; return [c._hgTop, (c._spriteOverride || '').split('/').pop()]; }, o);
     for (const form of (process.env.SHOW === '1' ? 'present,past,future' : process.env.SHOW).split(',')) {
       console.log('form', await set({ form, top: 10 })); await sleep(7000);
       await snap(form + '_warm'); await sleep(2500);
-      console.log('VCHK', await page.evaluate(() => { try { const c = GAME.state.units.find(u => u.race === 'hourglass girl'), g = ThreeRenderer._scene.getObjectByName('unit_' + c.id), sand = g.getObjectByName('ewHgSand'); let sk = null; g.traverse(o => { if (!sk && o.isSkinnedMesh && o.name !== 'ewHgGlass' && !o._ew_silhouette) sk = o; });
-        const P = sk.geometry.attributes.position, D = window.__ewHgLast.D; const out = [];
-        for (const tgt of [[0, D.neck, 0.15], [0, D.neck, -0.10], [0.13, D.neck, 0], [0, D.neck + 0.2, 0.15]]) { let bi = -1, bd = 1e9; for (let i = 0; i < P.count; i++) { const d = (P.getX(i) - tgt[0]) ** 2 + (P.getY(i) - tgt[1]) ** 2 + (P.getZ(i) - tgt[2]) ** 2; if (d < bd) { bd = d; bi = i; } }
-          const v = new THREE.Vector3(); sk.getVertexPosition(bi, v); v.applyMatrix4(sk.matrixWorld); out.push([P.getX(bi), P.getY(bi), P.getZ(bi)].map(x => +x.toFixed(3)).join(',') + ' -> ' + v.toArray().map(x => +x.toFixed(1)).join(',')); }
-        sand.updateWorldMatrix(true, true); const w = new THREE.Vector3(); sand.getWorldPosition(w); const ax = new THREE.Vector3(0, 1, 0).transformDirection(sand.matrixWorld), fz = new THREE.Vector3(0, 0, 1).transformDirection(sand.matrixWorld);
-        return out.join(' | ') + ' || sand ' + w.toArray().map(x => +x.toFixed(1)) + ' up ' + ax.toArray().map(x => +x.toFixed(2)) + ' fwd ' + fz.toArray().map(x => +x.toFixed(2)); } catch (e) { return 'ERR ' + e.message; } }));
-      await snap(form + '_full'); await snap(form + '_full_side', { ang: 35 }); console.log('HGALL', await page.evaluate(() => JSON.stringify(window.__ewHgAll)));
       await set({ top: 5 }); await sleep(1300); await snap(form + '_running');
       await sleep(5000); await snap(form + '_half');
       await set({ top: 0 }); await sleep(6000); await snap(form + '_empty'); await snap(form + '_empty_back', { ang: 160 });

@@ -25216,7 +25216,7 @@ const ThreeRenderer = (function () {
             var gm = (Array.isArray(sk.material) ? sk.material[0] : sk.material).clone();
             /* the glass: the body's own material (its stencil stamp keeps the team outline round her whole shape), see-through,
                its painted milk mostly washed out so the sand reads; only the near side, so it is one pane, not two */
-            gm.transparent = true; gm.opacity = D.opacity || 0.2; gm.depthWrite = false; gm.side = THREE.FrontSide;
+            gm.transparent = true; gm.opacity = D.opacity || 0.26; gm.depthWrite = false; gm.side = THREE.FrontSide;
             if (gm.color) gm.color.lerp(new THREE.Color(D.tint || 0xeaf6ff), 0.6);
             if (gm.emissiveIntensity != null) gm.emissiveIntensity *= 0.35;
             if (typeof _ewPopUnitMat === 'function') _ewPopUnitMat(gm);
@@ -25249,7 +25249,6 @@ const ThreeRenderer = (function () {
         G.stream = mk(K.stream, mats.stream, null); G.grains = [];
         for (i = 0; i < 7; i++) { var gr = mk(K.grain, mats.stream, null); gr.scale.setScalar(0.0055); G.grains.push(gr); }
         G.outer = outer; G.flipG = flip; G.D = D;
-        window.__ewHgLast = G; (window.__ewHgAll = window.__ewHgAll || []).push([D.mask.split('_')[2], M.px ? 1 : 0, S ? S.length : -1, G.glass ? G.glass.geometry.index.count / 3 : 0]);   // DEBUG-HG
         for (i = bone.children.length - 1; i >= 0; i--) if (bone.children[i].name === 'ewHgSand') bone.remove(bone.children[i]);
         bone.add(outer);
         return G;
@@ -25261,7 +25260,7 @@ const ThreeRenderer = (function () {
         if (G.dead || !G.outer) return;
         var K = _saGlassKit(), L = K.L, u = _findUnit(uid), dying = !u || u.dead || u._dying || _deathTweens.has(uid);
         if (G.glass && G.glass.layers.mask !== G.sk.layers.mask) { var lm = G.sk.layers.mask; G.glass.layers.mask = lm; G.flipG.children.forEach(function (c) { c.layers.mask = lm; }); }
-        var tgt = _hgLv(u), d = Math.min(0.1, dt);
+        var pn = performance.now(), tgt = _hgLv(u), d = Math.min(2, Math.max(0, (pn - (G.t || pn)) / 1000)); G.t = pn;   // the sand keeps real time even when frames are slow
         if (G.flip == null) {
             if (tgt < G.lv - 0.5 && !dying) { G.flip = now; G.flipTo = tgt; }   // ⏳ Flip: the glass turns over
             else if (G.lv < tgt) G.lv = Math.min(tgt, G.lv + d * L / 5);       // a spell's grains run down (the whole glass in 5 s)
