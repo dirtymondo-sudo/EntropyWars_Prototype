@@ -6099,3 +6099,50 @@ THE FIX, one shared path, no per-unit stage copies:
   model go with it.
 Probes (repo-only): `playtest_stage_forms.js` (one race, every spell shot at marks), `playtest_stage_audit.js` (every race, every spell,
 errors + no-preview listed to shots/stage/audit-<w>.json, WORKERS=3).
+
+## THE HELL, MIND AND ALIEN POLISH (2026-12-03, spell polish thread 6 "Polish hell, mind and alien spells"; plan: Claude Doc "Spell Polish Audit and Plan")
+
+The weak spells of the Demon, Succubus, Halfdemon, Dreameater, Ghost, Machine Elves, Grey, Martian, Occulus, Telepath and Monarch
+(37 rows in `spell-polish/spell_audit.csv`). Code: three-vfx-effects.js block "😈🧠👽 THE HELL, MIND AND ALIEN POLISH" (the last
+block before the module's `return {`, so it wins over older registrations). Kill switch `window.EW_NO_HELLMIND_VFX`. No sound was added
+(mondo: no code-generated sounds). No rule or number changed. No Meshy order: every prop was already in MODEL_LIST.md.
+
+**The capture sheet decided.** The audit counted L5 looks as 183 characters of code and called them weak; on the sheet some are strong.
+KEPT as they are: Hypnotic Pulse (the spiral), Prism Mirror, Pulse Lattice, Probe, Implant (the triangle craft), Trigger Word,
+Sleeper Cell (hidden from the enemy: a louder look would give it away). Sheets before and after: project files
+`spell-polish/hell-mind-alien/`.
+
+**How a look rides (no edit to `fire()`).** `_hxReg(id, fn, opts)`: ONE function a spell, started on the WINDUP beat
+(`_BUG_ON_WINDUP`, `p.holdMs` = the estimate to the hit); the BURST beat (`_CHPG_ON_BURST`) writes the true hit time into the look's
+beat (`_hxBeat`: `B.el()`, `B.H()`), so the look's strike lands on the real hit. A burst with no windup plays the look from its hit.
+The row's own intents go to the quiet def (`_hxQuiet`; `keep: ['beam']` leaves one). Both beats ride `fire()`, which online.js relays,
+so the guest draws the same. A caster the viewer cannot see is never aimed from (`V.blind`). `_hxAlso(id, fn)` lays a look OVER the
+one a spell has (its old windup hook still runs): Shadow Infiltration, Tune Frequency, Metamorphosis. Two-beat blinks are wired by hand
+(a windup at home, a burst at the far end): Shadow Step (`_hxInkPool`), Mirror Blink (`_hxMirrorPane`).
+
+**The kit.** `_hxStrip` (a drawn band between two points, face to the lens: chain, cord, ray, ribbon), `_hxCard`, `_hxBand` (a sheet
+wrapped round a body), `_hxFloor` / `_hxProp` / `_hxSpray` (thread 3's `_sv*`), drawn sheets `_hx*Tex` (parchment, seal, chain,
+pentagram, soul wisp, fangs, hand, ink blot, eyes, crack, flame, spiral, eye + lid, brain wave, cloud, frost fern, handprint, sheet
+ghost, ray, lamp cone, radar, arrow, bubble, brain, silk, monarch wing, claw, suit shadow, hag, puppeteer's cross, mirror pane, dial,
+sheep, Z). Props in `_WPN_MODELS` as `hx_*` (warmed with the other spell props): tombstone, scissors, pillow, moon, saucer, CRT,
+chrysalis, soap, anvil, skull, handcuffs, two desert stones; `rockSpire` and `sv_heart` are reused.
+
+**The looks.** Demon: Contract (deed unrolls, signed in blood, wax seal on the hit, chain to his hand), Devour Soul (soul ribbon into
+jaws that snap), Hellmouth (each square of the line opens as a throat ringed by stone fangs that shut on the hit; the beam stays),
+Shadow Realm (ink pools, eyes, hands that drag down). Succubus: Soul Suck (the kiss flies, a lip print, hearts pour back), Charm (a
+heart-headed arrow, a beating heart), Sleep Paralysis (the hag behind the victim, a pillow), Enthrall (puppeteer's cross, strings,
+handcuffs). Halfdemon: Demonic Claw (a taloned hand, three burning gashes), Shadow Step (down into ink, up out of ink), Shadow
+Infiltration (suit shadows left along the way, one red cut). Dreameater: Dream Siphon (the dream as a cloud with a sheep, drawn in and
+swallowed), Cut the Cord (silver cord, scissors shut on the hit), Nightmare Pulse (a cloud with eyes, jaws over the nine squares),
+Eternal Slumber (the moon comes down, a pillow, lids close). Ghost: Haunt (a headstone rises, the wisp goes into the back), Cold Spot
+(frost ferns square by square, handprints), Boo (a sheet ghost twice a man's height; the victim's soul jumps out and back). Machine
+Elves: Mirror Blink (a mirror at each end, broken behind it), Tune Frequency (the spectrum dial under it). Grey: Low Gravity (stones
+and dust hang over the patch), Gravity Crush (rings come down, an anvil, cracks). Martian: Heat Ray (sight line, then the ray, a
+scorch), Shrink Ray (a tunnel of narrowing rings, hoops close down the body), War of the Worlds (three saucers hold over the zone
+with lamps). Occulus: Pupil Shield (a great eye that blinks shut round the ally), Death Gaze (a black ray, a skull). Telepath: Psychic
+Barrier (bands of brain wave, a brain over the head), Brainwash (a television with a spiral, the brain washed with soap). Monarch:
+Metamorphosis (silk bands, a real chrysalis, monarchs).
+
+**Cast clips** (data.js `animClip`, all unused before, libs 8 to 13): 20 rows tagged `THE HELL, MIND AND ALIEN POLISH (12-03)`.
+None on the shared rows (Low Gravity, Gravity Crush, Shrink Ray: other races cast them), none on the Grey (its body is a saucer, no
+arms) or the Occulus (its own slots). The strike of each is set to the clip's own hit frame from a stick sheet.

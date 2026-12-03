@@ -8435,11 +8435,13 @@ const RACE_ABILITIES = {
         /* §6.6 Haunt (Phase 5 wave B, 2026-09-08): the ring-1 opener — a
            28/round armor-ignoring DoT (STATUS_DEFS haunted) Boo cashes in. */
         { id: 'raceHaunt', tier: 1, families: ['haunted'], spellType: 'anomaly', vfxElement: 'shadow', name: 'Haunt',
+          animClip: { name: 'Cheer_with_One_Hand_Up', lib: 13, ts: 1, strikeAt: 0.5 },   // THE HELL, MIND AND ALIEN POLISH (12-03): one hand up, and the grave answers
           type: 'debuff', cost: 25, range: 5, apCost: 1,
           kind: 'debuff',
           statusEffects: [{ id: 'haunted', duration: 3 }],
           desc: 'A restless spirit sinks into a Single Enemy. Applies Haunted: 28 magic damage at the end of every round for 3 rounds, M DEF ignored. Boo hits Haunted targets harder.' },
         { id: 'raceColdSpot', upgradesBlock: ['upWiden'], tier: 2, families: ['haunted'], element: 'ice', spellType: 'anomaly', name: 'Cold Spot',
+          animClip: { name: 'Push_Forward_and_Stop', lib: 13, ts: 1.3, trim: [0, 1.9], strikeAt: 0.9 },   // THE HELL, MIND AND ALIEN POLISH (12-03): pushes the cold ahead
           type: 'utility', cost: 30, range: 4, apCost: 1,
           kind: 'zoneDebuff', aoeRadius: 1, zoneDuration: 2,
           statusEffects: [{ id: 'frozen', duration: 1 }],
@@ -8530,15 +8532,18 @@ const RACE_ABILITIES = {
 
     'demon': [
         { id: 'raceContract', tier: 1, families: ['demonicabilities'], spellType: 'unholy', vfxElement: 'shadow', name: 'Contract',
+          animClip: { name: 'Gentlemans_Bow', lib: 8, ts: 1.5, trim: [1.4, 4.6], strikeAt: 3.3 },   // THE HELL, MIND AND ALIEN POLISH (12-03): bows over the deed as it is signed
           type: 'debuff', cost: 25, range: 3, apCost: 1,
           kind: 'debuff', statusEffects: [{ id: 'contract', duration: 3 }],
           desc: 'Binds a Single Enemy in an infernal contract for 3 turns: every time they deal damage, the demon collects 40% of it as healing. The fine print always favors the fiend.' },
         { id: 'raceHellmouth', spellType: 'unholy', element: 'fire', name: 'Hellmouth',
+          animClip: { name: 'Angry_Stomp', lib: 8, ts: 1.2, trim: [0, 1.5], strikeAt: 0.8 },   // THE HELL, MIND AND ALIEN POLISH (12-03): stamps the floor open
           type: 'damage', tier: 4, families: ['demonicabilities'], cost: 55, dmg: 160, range: 4,
           kind: 'line', damageType: 'magic', lineWidth: 1,
           leaveTerrain: 'lava',
           desc: 'Deals HEAVY magic damage to All Enemies in a line. Leaves lava tiles behind.' },
         { id: 'raceVoidContract', tier: 3, families: ['demonicabilities'], spellType: 'unholy', vfxElement: 'shadow', name: 'Devour Soul',
+          animClip: { name: 'Crouch_Charge_and_Throw', lib: 8, ts: 1.3, trim: [0.3, 2.2], strikeAt: 1.4 },   // THE HELL, MIND AND ALIEN POLISH (12-03): hauls the soul in and swallows
           type: 'damage', cost: 40, dmg: 125, range: 3, apCost: 1,
           kind: 'lifeDrain', damageType: 'magic', drainPct: 0.50,
           /* §6.8 (wave B): Soul-Bound joins Contract as the payoff status. */
@@ -8560,6 +8565,7 @@ const RACE_ABILITIES = {
            ids crossed): invisible and untargetable to everyone else, immune
            to everything not from each other, nobody else can heal either. */
         { id: 'raceShadowRealm', upgradesBlock: ['upReach', 'upLinger'], spellType: 'unholy', vfxElement: 'shadow', name: 'Shadow Realm',
+          animClip: { name: 'Crouch_and_Push_Forward', lib: 13, ts: 1.4, trim: [1, 3], strikeAt: 2.2 },   // THE HELL, MIND AND ALIEN POLISH (12-03): pushes them under
           type: 'debuff', tier: 4, cost: 55, range: 3, apCost: 2, cooldownRounds: 3,
           kind: 'shadowRealm',
           statusEffects: [{ id: 'shadowRealm', duration: 2 }],
@@ -8597,6 +8603,7 @@ const RACE_ABILITIES = {
           kind: 'lifeDrain', damageType: 'magic', drainPct: 0.5,
           desc: 'Kiss them and take what they came with. Deals MEDIUM magic damage to a Single Enemy and heals the caster for half. Deals bonus damage to Charmed targets.' },
         { id: 'raceCharm', tier: 2, cooldownRounds: 2, families: ['seduction'], spellType: 'unholy', name: 'Charm',
+          animClip: { name: 'Talk_with_Left_Hand_on_Hip', lib: 13, ts: 1.5, trim: [0.9, 3.3], strikeAt: 1.9 },   // THE HELL, MIND AND ALIEN POLISH (12-03): a word, hand on hip
           type: 'debuff', cost: 30, range: 3, apCost: 1,
           kind: 'debuff',
           statusEffects: [{ id: 'charm', duration: 2 }],
@@ -8609,6 +8616,7 @@ const RACE_ABILITIES = {
         /* 2026-07-23: Poison Swamp out, Sleep Paralysis in — she sits on
            your chest and you cannot move. */
         { id: 'raceSleepParalysis', upgradesBlock: ['upLinger'], tier: 2, cooldownRounds: 2, families: ['astral'], spellType: 'unholy', vfxElement: 'shadow', name: 'Sleep Paralysis',
+          animClip: { name: 'Skill_02', lib: 8, ts: 1, strikeAt: 0.47 },   // THE HELL, MIND AND ALIEN POLISH (12-03): calls the hag
           type: 'damage', cost: 50, dmg: 60, range: 3,
           kind: 'damage', damageType: 'magic',
           statusEffects: [{ id: 'stun', duration: 1 }],
@@ -8618,6 +8626,7 @@ const RACE_ABILITIES = {
            `possess` kind reads bonusVsStatus as extra activations; Charm is
            the setup, Enthrall the payoff). */
         { id: 'raceEnthrall', tier: 3, cooldownRounds: 3, families: ['seduction'], spellType: 'unholy', element: 'psychic', name: 'Enthrall',
+          animClip: { name: 'Agree_Gesture', lib: 8, ts: 1.6, trim: [1.6, 4.2], strikeAt: 2.4 },   // THE HELL, MIND AND ALIEN POLISH (12-03): beckons, and the strings go taut
           type: 'debuff', cost: 30, range: 2, apCost: 1,
           kind: 'possess', activations: 1,
           bonusVsStatus: { status: 'charm', mult: 2 },
@@ -9560,11 +9569,12 @@ const RACE_ABILITIES = {
           statStageBoost: { int: 1 },
           desc: 'Empowers All Allies within 4 tiles. Raises M ATK by 1 stage.' },
         { id: 'racePsychicBarrier', tier: 2, spellType: 'anomaly', element: 'psychic', name: 'Psychic Barrier',
+          animClip: { name: 'Head_Hold_in_Pain', lib: 9, ts: 1.4, trim: [0, 1.9], strikeAt: 1 },   // THE HELL, MIND AND ALIEN POLISH (12-03): hands to the temples
           type: 'buff', cost: 25, range: 3, apCost: 1,
           kind: 'shield',
           shield: 200,
           desc: 'Shields a Single Ally for 200 HP.' },
-        _mkBolt(_DISCORD_BOLT, { id: 'raceBrainwash', tier: 3, kind: 'possess', activations: 1, cooldownRounds: 3, statusEffects: [{ id: 'possessed', duration: 2 }], possessAfterStatus: [{ id: 'discord', duration: 2 }], desc: 'Everyone has something, and we have it. A Single Enemy within 3 tiles takes its next activation under your orders — and comes back Discorded for 2 rounds. Bosses cannot be brainwashed.', families: ['deepstate'], spellType: 'anomaly', element: 'psychic', name: 'Brainwash' }),
+        _mkBolt(_DISCORD_BOLT, { id: 'raceBrainwash', animClip: { name: 'mage_soell_cast_8', lib: 8, ts: 1, strikeAt: 0.6 } /* THE HELL, MIND AND ALIEN POLISH (12-03): turns the dial */, tier: 3, kind: 'possess', activations: 1, cooldownRounds: 3, statusEffects: [{ id: 'possessed', duration: 2 }], possessAfterStatus: [{ id: 'discord', duration: 2 }], desc: 'Everyone has something, and we have it. A Single Enemy within 3 tiles takes its next activation under your orders — and comes back Discorded for 2 rounds. Bosses cannot be brainwashed.', families: ['deepstate'], spellType: 'anomaly', element: 'psychic', name: 'Brainwash' }),
     ],
     /* raceSuppressingFire (near-duplicate id of raceSuppressiveFire) was
        MERGED into this one line spell (spell-tree audit §7.6); the old id
@@ -10541,6 +10551,7 @@ const RACE_ABILITIES = {
         /* 2026-07-23 beam de-duplication: no longer the 4th identical line
            spell — now a focused single-target death ray that burns. */
         { id: 'raceHeatRay', tier: 1, families: ['alientechnology'], spellType: 'alien', element: 'fire', name: 'Heat Ray',
+          animClip: { name: 'Gun_Hold_Left_Turn', lib: 10, ts: 1.3, trim: [0, 1.7], strikeAt: 0.7 },   // THE HELL, MIND AND ALIEN POLISH (12-03): levels the ray gun
           type: 'damage', cost: 30, dmg: 100, range: 5,
           kind: 'damage', damageType: 'physical',
           statusEffects: [{ id: 'burn', duration: 2 }],
@@ -10765,10 +10776,12 @@ const RACE_ABILITIES = {
         /* C1 + C2 (mondo 2026-10-29): 0 AP, never the turn's spell, the frequency picked from a sub-menu, the new light takes
            hold at once; the frequencies are elements (battle.js MIRROR_FREQS) */
         { id: 'raceTuneFrequency', upgradesBlock: ['upLinger'], tier: 3, families: ['prismlattice'], spellType: 'tech', vfxElement: 'arcane', name: 'Tune Frequency',
+          animClip: { name: 'Crystal_Beads', lib: 13, ts: 1, trim: [2.2, 3.4], strikeAt: 2.8 },   // THE HELL, MIND AND ALIEN POLISH (12-03): tunes it between the fingers
           type: 'utility', cost: 8, range: 0, apCost: 0, cooldownRounds: 1,
           kind: 'tuneFrequency',
           desc: 'Pick the light frequency of your whole lattice — Infrared (fire element, burns), Ultraviolet (psychic element, shreds DEF) or Gamma (lightning element, slows). Every beam and pulse hits with that element, and every enemy on one of your beams or next to one of your prisms takes the new effect at once. Costs 0 AP and never uses your spell for the turn, so you can tune and then Pulse. Only once per round.' },
         { id: 'racePulseLattice', tier: 2, families: ['prismlattice'], spellType: 'tech', vfxElement: 'arcane', name: 'Pulse Lattice',
+          animClip: { name: 'Stand_Clap_and_Sit_Down', lib: 10, ts: 1.3, trim: [0.4, 2.2], strikeAt: 0.76 },   // THE HELL, MIND AND ALIEN POLISH (12-03): one clap
           type: 'damage', cost: 30, range: 0, apCost: 2, cooldownRounds: 2,
           kind: 'pulseLattice',
           desc: 'Discharge the lattice (needs 3+ prisms): every enemy caught on a beam takes a burst in the current frequency, and the beams run on past the end prisms to the next wall. 4+ prisms across 2+ elevations enclose a 3-D volume — everyone inside is hit and the burst is amplified. 8 prisms in a perfect rectangular prism unleash a massive detonation through the whole volume.' },
@@ -10924,6 +10937,7 @@ const RACE_ABILITIES = {
         /* ASTRAL PROJECTION build 4 (2026-11-12): the dream units' answer to a spirit. The Stun lands only on a
            Projecting unit (ifTargetHas), and a Stun on a spirit snaps it home (battle.js THE RUDE AWAKENING). */
         { id: 'raceCutTheCord', element: 'psychic', tier: 2, families: ['astral'], spellType: 'alien', name: 'Cut the Cord',
+          animClip: { name: 'Reaping_Swing', lib: 8, ts: 1.6, trim: [1.6, 4.4], strikeAt: 3.2 },   // THE HELL, MIND AND ALIEN POLISH (12-03): one long cut
           type: 'damage', cost: 50, apCost: 1, dmg: 80, range: 4,
           kind: 'damage', damageType: 'magic',
           statusEffects: [{ id: 'stun', duration: 1, ifTargetHas: 'projecting' }],
@@ -10934,6 +10948,7 @@ const RACE_ABILITIES = {
           bonusVsStatus: { status: 'stun', mult: 1.5 },
           desc: 'Deals MEDIUM magic damage to a Single Enemy. Deals bonus damage to targets with Stun. Heals the caster for part of the damage dealt.' },
         { id: 'raceNightmarePulse', tier: 3, families: ['astral'], spellType: 'alien', element: 'psychic', name: 'Nightmare Pulse',
+          animClip: { name: 'Elbow_Strike', lib: 8, ts: 1.2, trim: [0.6, 2.1], strikeAt: 1.35 },   // THE HELL, MIND AND ALIEN POLISH (12-03): drives it out of the chest
           type: 'damage', cost: 35, dmg: 110, range: 3,   // STATS25 PASS 2026-10-29: dmg 125→110 (634 a cast, 1.31× the Tier III median; Succubus 70/65%)
           kind: 'aoe', damageType: 'magic', aoeRadius: 1,
           aoeLifeDrain: 0.25,   // THE SPELL AUDIT Batch D: the area drain
@@ -10947,6 +10962,7 @@ const RACE_ABILITIES = {
           statusEffects: [{ id: 'stun', duration: 1 }],
           desc: 'Clockwork jaws under the leaves. Hides a snare on a tile; the first enemy to step on it is Stunned for a round.' },
         { id: 'raceEternalSlumber', spellType: 'alien', element: 'psychic', name: 'Eternal Slumber',
+          animClip: { name: 'mage_soell_cast_5', lib: 8, ts: 1.6, trim: [3.6, 6.4], strikeAt: 5.4 },   // THE HELL, MIND AND ALIEN POLISH (12-03): lowers the night by hand
           type: 'damage', cost: 60, dmg: 140, range: 4, apCost: 2, tier: 4,   // STATS25 PASS 2026-10-29: dmg 160→140 (738 a cast, 1.31× the Tier IV median; Succubus 70/65%)
           families: ['astral'],
           kind: 'aoe', damageType: 'magic', aoeRadius: 2, cooldownRounds: 2,   // BALANCE PASS 2026-10-25 (stats20 lab): AoE stun dropped (T4 finishers do not apply statuses; a radius-2 stun was the Dreameater carry)
@@ -11036,6 +11052,7 @@ const RACE_ABILITIES = {
         /* Halfdemon capstone since the 2026-08-12 capstone pass (was Inner
            Demon). */
         { id: 'raceDemonicClaw', spellType: 'human', vfxElement: 'shadow', name: 'Demonic Claw',
+          animClip: { name: 'Right_Uppercut_from_Guard', lib: 8, ts: 1, strikeAt: 0.5 },   // THE HELL, MIND AND ALIEN POLISH (12-03): rakes upward from the guard
           type: 'damage', tier: 3, bonusVsStatus: { status: ['contract', 'soulBound'], mult: 1.5 }, families: ['demonicabilities'], cost: 75, dmg: 135, range: 1,
           kind: 'damage', damageType: 'physical',
           statusEffects: [{ id: 'broken', duration: 1 }],   // 💔 2026-10-09
@@ -13599,11 +13616,13 @@ const RACE_ABILITIES = {
           element: 'psychic', type: 'buff', kind: 'buff', range: 0, triggerWord: { discordRounds: 1, sleepRounds: 1 },
           desc: 'She says the word. Every Programmed enemy she can see goes off at once and its stacks clear. 1 stack: Discorded for 1 round. 2 stacks: it hits its nearest ally with its own basic attack (itself, with nobody in reach). 3 stacks: the same, then it falls Asleep for 1 round. Cooldown: 3 rounds.' },
         { id: 'monSleeperCell', name: 'Sleeper Cell', tier: 3, families: ['monarchprogramming'], cost: 50, apCost: 1, spellType: 'anomaly',
+          animClip: { name: 'Male_Bend_Over_Pick_Up', lib: 13, ts: 1.5, trim: [0.7, 2.7], strikeAt: 1.5 },   // THE HELL, MIND AND ALIEN POLISH (12-03): stoops and plants it
           element: 'psychic', type: 'utility', kind: 'placeTrap', range: 3, dmg: 0, damageType: 'magic',
           trapType: 'chrysalis', trapSize: 1, maxActivePerCaster: 1,
           statusEffects: [{ id: 'root', duration: 1 }, { id: 'programmed', duration: 2 }],
           desc: 'Hides a chrysalis on a tile within 3; the enemy cannot see it. The first enemy to step on it is Rooted for 1 round and Programmed (+2 stacks). One at a time.' },
         { id: 'monMetamorphosis', name: 'Metamorphosis', tier: 4, families: ['monarchprogramming'], cost: 80, apCost: 1, cooldownRounds: 5, spellType: 'anomaly',
+          animClip: { name: 'Angry_Stomp', lib: 8, ts: 1.5, trim: [4.2, 6.7], strikeAt: 5.1 },   // THE HELL, MIND AND ALIEN POLISH (12-03): arms crossed, as in a chrysalis
           element: 'psychic', type: 'buff', kind: 'buff', range: 0, statusEffects: [{ id: 'chrysalis', duration: 1 }],
           desc: 'She wraps herself in a chrysalis. Next round she cannot move or act and takes half damage. Then she hatches with full wings: Levitating and Quickened (+1 move) for 2 rounds, and her next Trigger Word counts every stack one higher. Cooldown: 5 rounds.' },
         { id: 'monChaosTheory', name: 'Chaos Theory', tier: 4, families: ['monarchprogramming'], cost: 90, apCost: 1, cooldownRounds: 4, spellType: 'anomaly',

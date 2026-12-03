@@ -90089,6 +90089,1049 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     ['nrCaveIn'].forEach(function (id) { if (!SPELL_MAP[id] || !SPELL_MAP[id].aoe) SPELL_MAP[id] = Object.assign({}, SPELL_MAP[id], { aoe: 'b8Quiet_aoe' }); });
     /* ═════════ END THE VFX SWEEP, B8a ═════════ */
 
+    /* ════ 😈🧠👽 THE HELL, MIND AND ALIEN POLISH (2026-12-03, spell polish thread 6; mondo: "bring them up to par with the rest of the
+       spells with unique animations and fleshed out vfx ... dont make any code generated sounds"). The Demon, Succubus, Halfdemon,
+       Dreameater, Ghost, Machine Elves, Grey, Martian, Occulus, Telepath and Monarch: the spells of theirs that wore the element's
+       default hit, a shared recipe or a look of bare code shapes. Each gets a look of its own made of real surfaces: props the
+       model list already had (tombstone, scissors, pillow, moon, saucer, CRT, chrysalis, monarch butterfly, rock fangs, soap, anvil...)
+       and drawn sheets. HOW IT RIDES (no edit to fire()): ONE function a spell, started on the cast's WINDUP beat (_BUG_ON_WINDUP,
+       p.holdMs = the estimate of the time to the hit); the BURST beat (_CHPG_ON_BURST) writes the true hit time into the look's
+       beat (_hxBeat), so the strike of the look lands on the real hit. A burst with no windup before it (a multi-beat row, a late
+       join) plays the look from its hit. Both beats ride fire(), which online.js relays: the guest draws the same (RULE #2). A
+       caster the viewer cannot see is never aimed from (the look plays on the hit square alone). The rows' own intents go to the
+       quiet def. No words on cards, no sound. Kill switch window.EW_NO_HELLMIND_VFX. Notes: docs/notes/spells-vfx.md
+       "THE HELL, MIND AND ALIEN POLISH". ════ */
+    var _HX = { hell: 0xff4a1e, lava: 0xffa02a, blood: 0xb0101c, parch: 0xe9d6a2, ink: 0x0a0610, shade: 0x5a2ad0, shadeHi: 0xb98cff, soul: 0xbfeee0,
+                kiss: 0xff3f8f, rose: 0xff8fc8, wine: 0x8a0a3a, night: 0x1c1a4a, dream: 0x8fb4ff, moon: 0xfff0b8, ecto: 0xbff8e8, frost: 0xbfe8ff,
+                prism: 0x9fe8ff, grey: 0x7dffb0, mars: 0xff5a1e, shrink: 0x7dff5a, iris: 0x8a5cff, psi: 0xc77dff, monarch: 0xff8a1e, jade: 0x58c89a, gold: 0xffd24a };
+    var _HX_U = 0.55;   /* a body is about half a square: props are measured in bodies (ts), floor work in squares (F.ts) */
+    function _hxOff() { return _catOff('spells') || _suppressed() || (typeof window !== 'undefined' && !!window.EW_NO_HELLMIND_VFX); }
+    var _HX_FILES = {
+        hx_tomb: 'world/packs/blendervoyage_graveyard/psxg_tombstone_1.glb',
+        hx_scissors: 'world/packs/aquicor_psx_storage_construction/con_scissors_01.glb', hx_pillow: 'world/packs/pizzadoggy_psx_mega_pack/furniture/pillow_mp_1.glb',
+        hx_moon: 'world/props/meshy/Meshy_AI_moon_realistic_0727195427_texture.glb', hx_saucer: 'world/props/meshy/Meshy_AI_flying_saucer_with_landing_gear_0912231529_texture.glb',
+        hx_crt: 'world/hq/models/Meshy_AI_crt_terminal_0903101952_texture.glb', hx_soap: 'world/packs/aquicor_psx_home_interior/home_yellow_small_square_soap_bar_01.glb',
+        hx_anvil: 'world/props/meshy/wishlist/anvil.glb', hx_rock: 'world/packs/nikogillsky_psx_western_desert/wdes_rock_2.glb', hx_rock2: 'world/packs/nikogillsky_psx_western_desert/wdes_rock_3.glb', hx_skull: 'fx/spell_props/Meshy_AI_skull_realistic_0725070330_texture.glb', hx_cuffs: 'world/props/meshy/wishlist/handcuffs.glb',
+    };
+    Object.keys(_HX_FILES).forEach(function (k) { if (!_WPN_MODELS[k]) _WPN_MODELS[k] = { url: 'https://cdn.entropywars.net/Assets/' + _HX_FILES[k], axis: 'y' }; });
+    /* the rows' own intents are quiet: the look is the spell's (the stage burst is trimmed by _vcOwn through the pzOwn def) */
+    function _hxQuiet(id, keep) {
+        var m = Object.assign({}, SPELL_MAP[id] || {}), q = 'svQuiet_fx';
+        ['impact', 'aoe', 'aura', 'bolt', 'beam', 'drainHop'].forEach(function (k) { if (!keep || keep.indexOf(k) < 0) m[k] = q; });
+        SPELL_MAP[id] = m; try { delete _GO_SIG[id]; delete _spell3DGeometry[id]; } catch (e) {}
+    }
+    /* THE BEAT of a look: el() = ms since the cast, H() = the ms of the hit (the estimate until the burst writes the real one) */
+    var _hxBeats = {};
+    function _hxBeat(id, sx, sy, hold) {
+        var t0 = performance.now(), B = { hit: null, hold: hold, el: function () { return performance.now() - t0; }, H: function () { return B.hit != null ? Math.min(hold, B.hit) : hold; }, t0: t0 };
+        _hxBeats[id + '@' + sx + ',' + sy] = B; return B;
+    }
+    /* one look a spell: fn(sx, sy, p, B, V) draws the whole cast on beat B (V.blind = the caster is not seen: no travel from it) */
+    function _hxReg(id, fn, o) {
+        o = o || {};
+        var run = function (sx, sy, p, hold) {
+            var seenT = _pzSeen(p.tx, p.ty), seenS = _pzSeen(sx, sy);
+            if (!seenT && !seenS) return;
+            if (!seenT && o.needTarget) return;
+            var blind = !seenS || (sx === p.tx && sy === p.ty), B = _hxBeat(id, sx, sy, hold);
+            fn(blind && !seenS ? p.tx : sx, blind && !seenS ? p.ty : sy, p, B, { blind: blind, self: sx === p.tx && sy === p.ty });
+            return B;
+        };
+        _BUG_ON_WINDUP[id] = function (sx, sy, p) {
+            if (_hxOff() || p.tx == null || !_pzOnce('hx:' + id + '@' + sx + ',' + sy, 600)) return;
+            run(sx, sy, p, Math.max(o.min || 420, Math.min(o.max || 4000, p.holdMs || 900)));
+        };
+        _CHPG_ON_BURST[id] = function (p) {
+            if (_hxOff()) return;
+            var sx = p.sx != null ? p.sx : p.tx, sy = p.sy != null ? p.sy : p.ty, B = _hxBeats[id + '@' + sx + ',' + sy];
+            if (B && B.el() < B.hold + 2500) { if (B.hit == null) B.hit = B.el(); return; }
+            if (!_pzOnce('hx:' + id + '@' + sx + ',' + sy, 600)) return;
+            var B2 = run(sx, sy, p, o.lone || 160); if (B2) B2.hit = B2.hold;
+        };
+        if (!o.keepMap) _hxQuiet(id, o.keep);
+    }
+    /* a look laid OVER the one a spell has: the windup hook it had still runs */
+    function _hxAlso(id, fn) { var was = _BUG_ON_WINDUP[id]; _BUG_ON_WINDUP[id] = function (sx, sy, p) { if (was) try { was(sx, sy, p); } catch (e) {} fn(sx, sy, p); }; }
+    /* a drawn band between two frame-local points, its face kept to the lens (a chain, a cord, a ray, a ribbon of soul) */
+    var _hxV = null;
+    function _hxStrip(F, tex, color, o) {
+        o = o || {};
+        var t = tex; if (o.tile) { t = tex.clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true; }
+        var m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(color != null ? color : 0xffffff), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+        if (o.add) m.material.blending = THREE.AdditiveBlending;
+        m.renderOrder = o.order || 160; m.frustumCulled = false; F.g.add(m);
+        if (!_hxV) _hxV = { d: new THREE.Vector3(), v: new THREE.Vector3(), x: new THREE.Vector3(), z: new THREE.Vector3(), M: new THREE.Matrix4() };
+        m.userData.set = function (a, b, w) {
+            var V = _hxV; V.d.set(b.x - a.x, b.y - a.y, b.z - a.z); var L = V.d.length();
+            if (L < 1e-3) { m.visible = false; return; }
+            m.visible = true; V.d.multiplyScalar(1 / L);
+            var cam = _pzCam(); if (cam) V.v.set(cam.position.x - F.wp.x - (a.x + b.x) / 2, cam.position.y - F.wp.y - (a.y + b.y) / 2, cam.position.z - F.wp.z - (a.z + b.z) / 2).normalize(); else V.v.set(0, 0.5, 1).normalize();
+            V.x.crossVectors(V.d, V.v); if (V.x.lengthSq() < 1e-6) V.x.set(1, 0, 0); V.x.normalize(); V.z.crossVectors(V.x, V.d);
+            V.M.makeBasis(V.x, V.d, V.z); m.quaternion.setFromRotationMatrix(V.M);
+            m.position.set((a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2); m.scale.set(w, L, 1);
+            if (o.tile) t.repeat.set(1, Math.max(1, L / (w * o.tile)));
+        };
+        return m;
+    }
+    /* a drawn card standing in the air that keeps its face to the lens; o.top = it hangs from its top edge (it unrolls), o.foot = it stands on its bottom edge (it rises) */
+    function _hxCard(F, tex, w, h, color, o) {
+        o = o || {};
+        var geo = new THREE.PlaneGeometry(w, h); if (o.top) geo.translate(0, -h / 2, 0); if (o.foot) geo.translate(0, h / 2, 0); if (o.left) geo.translate(w / 2, 0, 0);
+        var m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, color: new THREE.Color(color != null ? color : 0xffffff), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+        if (o.add) m.material.blending = THREE.AdditiveBlending;
+        m.renderOrder = o.order || 160; m.frustumCulled = false; (o.parent || F.g).add(m);
+        return m;
+    }
+    function _hxFaceCam(m, F) { var cam = _pzCam(); if (cam) m.quaternion.copy(cam.quaternion); else m.rotation.y = 0; }
+    /* upright, turned to the lens about the vertical only (a thing that stands on the floor) */
+    function _hxYawCam(m, F) { m.rotation.set(0, _svYaw(F), 0); }
+    function _hxP(a, b, t, o) { o = o || {}; return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t + (o.arc ? Math.sin(t * Math.PI) * o.arc : 0), z: a.z + (b.z - a.z) * t }; }
+    function _hxDir(A) { var L = Math.hypot(A.x, A.z); return L < 1e-3 ? { x: 0, z: 1, L: 0 } : { x: A.x / L, z: A.z / L, L: L }; }
+    function _hxLineTiles(sx, sy, tx, ty, n) {
+        var dx = Math.sign(tx - sx), dy = Math.sign(ty - sy), out = []; if (!dx && !dy) return [{ x: tx, y: ty }];
+        for (var i = 1; i <= n; i++) { var x = sx + dx * i, y = sy + dy * i; if (!_l5OnBoard(x, y)) break; out.push({ x: x, y: y }); }
+        return out.length ? out : [{ x: tx, y: ty }];
+    }
+    function _hxArea(tx, ty, R) { var out = []; for (var i = -R; i <= R; i++) for (var j = -R; j <= R; j++) if (_l5OnBoard(tx + i, ty + j)) out.push({ x: tx + i, y: ty + j }); return out; }
+
+    /* ── the drawn sheets (white where the material colours them) ── */
+    function _hxSoftTex() { return _sigGlowTex(); }
+    function _hxParchTex() {
+        return _pzTex('hx-parch', 192, 256, function (g, w, h) {
+            var gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, '#b99a5c'); gr.addColorStop(0.12, '#ecd9a6'); gr.addColorStop(0.88, '#e6d09a'); gr.addColorStop(1, '#a8884c');
+            g.fillStyle = gr; g.fillRect(6, 0, w - 12, h);
+            g.fillStyle = '#8a6a34'; g.fillRect(0, 0, w, 12); g.fillRect(0, h - 12, w, 12); g.fillStyle = '#5a4020'; g.fillRect(0, 10, w, 3); g.fillRect(0, h - 13, w, 3);
+            g.strokeStyle = 'rgba(160,20,20,0.22)'; g.lineWidth = 3; g.beginPath(); for (var i = 0; i < 6; i++) { var a = -Math.PI / 2 + i * 4 * Math.PI / 5; g[i ? 'lineTo' : 'moveTo'](96 + Math.cos(a) * 52, 118 + Math.sin(a) * 52); } g.stroke(); g.beginPath(); g.arc(96, 118, 58, 0, 6.29); g.stroke();
+            g.strokeStyle = '#3a2410'; g.lineWidth = 2;
+            for (var y = 34; y < 196; y += 13) { g.beginPath(); var x = 24; g.moveTo(x, y); while (x < w - 30 - ((y * 7) % 40)) { x += 5 + ((x * y) % 7); g.lineTo(x, y + (((x + y) % 5) - 2)); if ((x + y) % 11 === 0) { x += 7; g.moveTo(x, y); } } g.stroke(); }
+            g.fillStyle = '#3a2410'; for (var k = 0; k < 9; k++) g.fillRect(24 + k * 16, 204, 10, 1);   /* the fine print */
+            g.strokeStyle = '#3a2410'; g.lineWidth = 2; g.beginPath(); g.moveTo(30, 232); g.lineTo(130, 232); g.stroke();
+            g.lineWidth = 3; g.beginPath(); g.moveTo(22, 222); g.lineTo(32, 236); g.moveTo(32, 222); g.lineTo(22, 236); g.stroke();
+        });
+    }
+    function _hxSignTex() {
+        return _pzTex('hx-sign', 128, 32, function (g) {
+            g.strokeStyle = '#b00c18'; g.lineWidth = 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(4, 20);
+            g.bezierCurveTo(14, -6, 22, 40, 34, 14); g.bezierCurveTo(40, 2, 46, 34, 56, 16); g.bezierCurveTo(64, 4, 66, 30, 78, 18); g.bezierCurveTo(90, 8, 96, 26, 124, 10); g.stroke();
+            g.fillStyle = '#b00c18'; g.beginPath(); g.arc(100, 24, 3, 0, 6.29); g.fill(); g.beginPath(); g.arc(112, 27, 2, 0, 6.29); g.fill();
+        });
+    }
+    function _hxSealTex() {
+        return _pzTex('hx-seal', 96, 96, function (g) {
+            g.fillStyle = '#a00c16'; g.beginPath(); for (var i = 0; i <= 24; i++) { var a = i / 24 * 6.283, r = 40 + Math.sin(i * 2.6) * 4 + Math.cos(i * 1.7) * 3; g[i ? 'lineTo' : 'moveTo'](48 + Math.cos(a) * r, 48 + Math.sin(a) * r); } g.fill();
+            var gr = g.createRadialGradient(40, 38, 4, 48, 48, 36); gr.addColorStop(0, '#f0424e'); gr.addColorStop(1, '#b00e1a'); g.fillStyle = gr; g.beginPath(); g.arc(48, 48, 30, 0, 6.29); g.fill();
+            g.strokeStyle = '#6a060c'; g.lineWidth = 3; g.beginPath(); for (var k = 0; k < 6; k++) { var b = Math.PI / 2 + k * 4 * Math.PI / 5; g[k ? 'lineTo' : 'moveTo'](48 + Math.cos(b) * 22, 48 + Math.sin(b) * 22); } g.stroke(); g.beginPath(); g.arc(48, 48, 25, 0, 6.29); g.stroke();
+        });
+    }
+    function _hxChainTex() {
+        return _pzTex('hx-chain', 32, 64, function (g) {
+            g.strokeStyle = '#ffffff'; g.lineWidth = 6; g.beginPath(); g.ellipse(16, 16, 9, 14, 0, 0, 6.29); g.stroke();
+            g.lineWidth = 7; g.beginPath(); g.moveTo(16, 26); g.lineTo(16, 70); g.moveTo(16, -6); g.lineTo(16, 6); g.stroke();
+            g.strokeStyle = 'rgba(0,0,0,0.45)'; g.lineWidth = 2; g.beginPath(); g.ellipse(16, 16, 6, 11, 0, 0, 6.29); g.stroke(); g.beginPath(); g.moveTo(13, 30); g.lineTo(13, 62); g.stroke();
+        });
+    }
+    function _hxPentTex() {
+        return _pzTex('hx-pent', 256, 256, function (g) {
+            g.strokeStyle = '#ffffff'; g.lineWidth = 6; g.beginPath(); g.arc(128, 128, 112, 0, 6.29); g.stroke(); g.lineWidth = 2; g.beginPath(); g.arc(128, 128, 98, 0, 6.29); g.stroke();
+            g.lineWidth = 5; g.beginPath(); for (var k = 0; k < 6; k++) { var b = Math.PI / 2 + k * 4 * Math.PI / 5; g[k ? 'lineTo' : 'moveTo'](128 + Math.cos(b) * 98, 128 + Math.sin(b) * 98); } g.stroke();
+            g.lineWidth = 3; for (var i = 0; i < 20; i++) { var a = i / 20 * 6.283; g.save(); g.translate(128 + Math.cos(a) * 105, 128 + Math.sin(a) * 105); g.rotate(a); g.beginPath(); g.moveTo(-4, -5); g.lineTo(4, (i % 3) * 3 - 3); g.lineTo(-3, 5); if (i % 2) { g.moveTo(0, -6); g.lineTo(0, 6); } g.stroke(); g.restore(); }
+        });
+    }
+    /* a wisp of soul: a pale head with hollow eyes and a mouth, its tail trailing down the sheet */
+    function _hxSoulTex() {
+        return _pzTex('hx-soul', 128, 256, function (g) {
+            var gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+            g.fillStyle = gr; g.beginPath(); g.moveTo(64, 6); g.bezierCurveTo(112, 6, 118, 70, 100, 104); g.bezierCurveTo(86, 150, 96, 190, 70, 252); g.bezierCurveTo(60, 200, 40, 160, 30, 108); g.bezierCurveTo(10, 66, 18, 6, 64, 6); g.fill();
+            g.globalCompositeOperation = 'destination-out'; g.fillStyle = 'rgba(0,0,0,0.92)';
+            g.beginPath(); g.ellipse(46, 50, 9, 13, -0.2, 0, 6.29); g.fill(); g.beginPath(); g.ellipse(82, 50, 9, 13, 0.2, 0, 6.29); g.fill(); g.beginPath(); g.ellipse(64, 88, 10, 16, 0, 0, 6.29); g.fill();
+            g.globalCompositeOperation = 'source-over';
+        });
+    }
+    /* a row of fangs hanging from the top edge of the sheet (flip it for the lower jaw) */
+    function _hxFangTex() {
+        return _pzTex('hx-fangs', 256, 96, function (g) {
+            var gm = g.createLinearGradient(0, 0, 0, 28); gm.addColorStop(0, 'rgba(58,6,10,0)'); gm.addColorStop(0.55, '#4a080e'); gm.addColorStop(1, '#8a0e18'); g.fillStyle = gm; g.beginPath(); g.moveTo(0, 28); g.quadraticCurveTo(128, -6, 256, 28); g.closePath(); g.fill(); g.fillRect(0, 22, 256, 6);
+            for (var i = 0; i < 9; i++) { var x = 6 + i * 28, L = (i === 2 || i === 6) ? 66 : 38 + ((i * 13) % 14); var gr = g.createLinearGradient(x, 0, x + 26, 0); gr.addColorStop(0, '#fff8e0'); gr.addColorStop(1, '#c9b98a'); g.fillStyle = gr; g.beginPath(); g.moveTo(x, 24); g.lineTo(x + 26, 24); g.lineTo(x + 13, 24 + L); g.closePath(); g.fill(); }
+        });
+    }
+    /* a hand reaching up out of the floor: wrist at the bottom edge, fingers spread at the top */
+    function _hxHandTex() {
+        return _pzTex('hx-hand', 128, 256, function (g) {
+            g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(46, 256); g.bezierCurveTo(50, 200, 40, 170, 34, 140); g.lineTo(96, 140); g.bezierCurveTo(88, 180, 84, 210, 86, 256); g.closePath(); g.fill();
+            g.beginPath(); g.ellipse(64, 128, 34, 30, 0, 0, 6.29); g.fill();
+            g.strokeStyle = '#ffffff'; g.lineCap = 'round'; g.lineWidth = 14;
+            var f = [[38, 112, 20, 44], [52, 102, 44, 14], [68, 100, 70, 8], [84, 104, 94, 22], [96, 128, 120, 92]];
+            for (var i = 0; i < f.length; i++) { g.lineWidth = i === 4 ? 13 : 14 - i; g.beginPath(); g.moveTo(f[i][0], f[i][1]); g.quadraticCurveTo((f[i][0] + f[i][2]) / 2 + (i < 2 ? -6 : 6), (f[i][1] + f[i][3]) / 2, f[i][2], f[i][3]); g.stroke(); }
+        });
+    }
+    function _hxBlotTex() {
+        return _pzTex('hx-blot', 256, 256, function (g) {
+            g.fillStyle = '#ffffff'; g.beginPath(); for (var i = 0; i <= 40; i++) { var a = i / 40 * 6.283, r = 92 + Math.sin(i * 1.9) * 12 + Math.cos(i * 3.1) * 9 + Math.sin(i * 0.7) * 8; g[i ? 'lineTo' : 'moveTo'](128 + Math.cos(a) * r, 128 + Math.sin(a) * r); } g.fill();
+            for (var k = 0; k < 9; k++) { var b = k * 0.71 + 0.3, d = 104 + (k * 37) % 18; g.beginPath(); g.arc(128 + Math.cos(b) * d, 128 + Math.sin(b) * d, 5 + (k * 5) % 7, 0, 6.29); g.fill(); }
+        });
+    }
+    function _hxEyesTex() {
+        return _pzTex('hx-eyes', 96, 40, function (g) {
+            g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(4, 22); g.quadraticCurveTo(24, 2, 42, 20); g.quadraticCurveTo(22, 30, 4, 22); g.fill(); g.beginPath(); g.moveTo(92, 22); g.quadraticCurveTo(72, 2, 54, 20); g.quadraticCurveTo(74, 30, 92, 22); g.fill();
+        });
+    }
+    /* jagged cracks out of the middle of the sheet */
+    function _hxCrackTex() {
+        return _pzTex('hx-crack', 256, 256, function (g) {
+            var R = _sigRand(31); g.strokeStyle = '#ffffff'; g.lineCap = 'round';
+            for (var i = 0; i < 9; i++) { var a = i / 9 * 6.283 + R() * 0.4, x = 128, y = 128, w = 7; g.beginPath(); g.moveTo(x, y); for (var s = 0; s < 7; s++) { a += (R() - 0.5) * 0.9; x += Math.cos(a) * (14 + R() * 10); y += Math.sin(a) * (14 + R() * 10); g.lineWidth = Math.max(1, w -= 0.9); g.lineTo(x, y); g.stroke(); g.beginPath(); g.moveTo(x, y); if (s === 3) { g.lineTo(x + Math.cos(a + 1.1) * 22, y + Math.sin(a + 1.1) * 22); g.stroke(); g.beginPath(); g.moveTo(x, y); } } }
+            var gr = g.createRadialGradient(128, 128, 2, 128, 128, 44); gr.addColorStop(0, 'rgba(255,255,255,0.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(84, 84, 88, 88);
+        });
+    }
+    /* a tongue of flame, its root at the bottom edge */
+    function _hxFlameTex() {
+        return _pzTex('hx-flame', 96, 192, function (g) {
+            var gr = g.createLinearGradient(0, 192, 0, 0); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.85)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+            g.fillStyle = gr; g.beginPath(); g.moveTo(8, 192); g.bezierCurveTo(-6, 120, 34, 110, 26, 60); g.bezierCurveTo(44, 84, 40, 30, 52, 2); g.bezierCurveTo(56, 50, 78, 70, 66, 104); g.bezierCurveTo(86, 96, 100, 150, 88, 192); g.closePath(); g.fill();
+            g.fillStyle = 'rgba(255,255,255,0.7)'; g.beginPath(); g.moveTo(30, 192); g.bezierCurveTo(26, 150, 46, 140, 48, 96); g.bezierCurveTo(58, 130, 70, 150, 64, 192); g.closePath(); g.fill();
+        });
+    }
+    function _hxSpiralTex() {
+        return _pzTex('hx-spiral', 256, 256, function (g) {
+            g.strokeStyle = '#ffffff'; g.lineWidth = 13; g.lineCap = 'round'; g.beginPath();
+            for (var i = 0; i <= 300; i++) { var a = i / 300 * 6.283 * 4.5, r = 4 + i / 300 * 116; g[i ? 'lineTo' : 'moveTo'](128 + Math.cos(a) * r, 128 + Math.sin(a) * r); } g.stroke();
+        });
+    }
+    function _hxEyeTex() {
+        return _pzTex('hx-eye', 256, 256, function (g) {
+            var gr = g.createRadialGradient(128, 128, 20, 128, 128, 120); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.5, '#e8e0ff'); gr.addColorStop(0.92, '#7a6ad8'); gr.addColorStop(1, 'rgba(90,70,200,0)');
+            g.fillStyle = gr; g.beginPath(); g.arc(128, 128, 122, 0, 6.29); g.fill();
+            g.strokeStyle = 'rgba(40,20,120,0.75)'; for (var i = 0; i < 64; i++) { var a = i / 64 * 6.283; g.lineWidth = 1 + (i % 3); g.beginPath(); g.moveTo(128 + Math.cos(a) * 44, 128 + Math.sin(a) * 44); g.lineTo(128 + Math.cos(a + 0.05) * (96 + (i * 7) % 16), 128 + Math.sin(a + 0.05) * (96 + (i * 7) % 16)); g.stroke(); }
+            g.strokeStyle = '#1a0a50'; g.lineWidth = 7; g.beginPath(); g.arc(128, 128, 116, 0, 6.29); g.stroke();
+            g.fillStyle = '#05020c'; g.beginPath(); g.arc(128, 128, 42, 0, 6.29); g.fill(); g.fillStyle = 'rgba(255,255,255,0.9)'; g.beginPath(); g.ellipse(108, 104, 13, 8, -0.6, 0, 6.29); g.fill();
+        });
+    }
+    /* an eyelid: the dark half-shell that closes over the eye from the top edge */
+    function _hxLidTex() {
+        return _pzTex('hx-lid', 256, 128, function (g) {
+            var gr = g.createLinearGradient(0, 0, 0, 128); gr.addColorStop(0, '#2a1650'); gr.addColorStop(1, '#5a3aa8'); g.fillStyle = gr; g.beginPath(); g.moveTo(0, 0); g.lineTo(256, 0); g.lineTo(256, 30); g.quadraticCurveTo(128, 150, 0, 30); g.closePath(); g.fill();
+            g.strokeStyle = '#0c0620'; g.lineWidth = 3; for (var i = 0; i < 13; i++) { var x = 14 + i * 19, y = 30 + Math.sin(i / 12 * Math.PI) * 58; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (i - 6) * 1.6, y + 22); g.stroke(); }
+        });
+    }
+    function _hxWaveTex() {
+        return _pzTex('hx-wave', 256, 48, function (g) {
+            g.strokeStyle = '#ffffff'; g.lineWidth = 4; g.lineJoin = 'round'; g.beginPath(); g.moveTo(0, 24);
+            var pts = [10, 24, 26, 24, 32, 10, 38, 38, 44, 4, 52, 44, 58, 24, 84, 24, 90, 16, 96, 32, 102, 24, 138, 24, 144, 8, 150, 40, 156, 2, 164, 46, 170, 24, 212, 24, 218, 14, 224, 34, 230, 24, 256, 24];
+            for (var i = 0; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]); g.stroke();
+        });
+    }
+    function _hxCloudTex() {
+        return _pzTex('hx-cloud', 256, 160, function (g) {
+            g.fillStyle = '#ffffff'; [[70, 96, 44], [118, 70, 54], [170, 84, 48], [206, 104, 34], [128, 110, 50], [44, 112, 28]].forEach(function (c) { g.beginPath(); g.arc(c[0], c[1], c[2], 0, 6.29); g.fill(); });
+            g.fillStyle = 'rgba(120,130,200,0.35)'; [[80, 118, 30], [140, 126, 34], [196, 122, 24]].forEach(function (c) { g.beginPath(); g.arc(c[0], c[1], c[2], 0, 6.29); g.fill(); });
+        });
+    }
+    function _hxFrostTex() {
+        return _pzTex('hx-frost', 256, 256, function (g) {
+            g.strokeStyle = '#ffffff'; g.lineCap = 'round';
+            var arm = function (x, y, a, L, w, d) { var ex = x + Math.cos(a) * L, ey = y + Math.sin(a) * L; g.lineWidth = w; g.beginPath(); g.moveTo(x, y); g.lineTo(ex, ey); g.stroke(); if (d <= 0) return; for (var k = 1; k <= 3; k++) { var px = x + (ex - x) * k / 4, py = y + (ey - y) * k / 4; arm(px, py, a + 1.05, L * 0.36, w * 0.6, d - 1); arm(px, py, a - 1.05, L * 0.36, w * 0.6, d - 1); } };
+            for (var i = 0; i < 6; i++) arm(128, 128, i * 1.047 + 0.26, 116, 5, 2);
+            var gr = g.createRadialGradient(128, 128, 30, 128, 128, 126); gr.addColorStop(0, 'rgba(255,255,255,0.4)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+        });
+    }
+    function _hxPrintTex() {
+        return _pzTex('hx-print', 96, 128, function (g) {
+            g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(48, 86, 26, 30, 0, 0, 6.29); g.fill();
+            [[16, 50, 7, 16, -0.5], [32, 30, 7, 20, -0.2], [50, 24, 7, 22, 0], [68, 30, 7, 20, 0.2], [86, 70, 7, 15, 1.0]].forEach(function (f) { g.beginPath(); g.ellipse(f[0], f[1], f[2], f[3], f[4], 0, 6.29); g.fill(); });
+        });
+    }
+    /* THE SHEET GHOST's face: a pale blob with a jagged hem, two black eyes and a wide black mouth */
+    function _hxBooTex() {
+        return _pzTex('hx-boo', 256, 320, function (g) {
+            var gr = g.createRadialGradient(128, 110, 20, 128, 150, 190); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.7, '#e2fbf3'); gr.addColorStop(1, '#9fd8c8');
+            g.fillStyle = gr; g.beginPath(); g.moveTo(128, 6); g.bezierCurveTo(230, 6, 246, 110, 244, 200); g.lineTo(250, 312); g.lineTo(212, 276); g.lineTo(178, 316); g.lineTo(146, 278); g.lineTo(112, 316); g.lineTo(80, 278); g.lineTo(44, 314); g.lineTo(8, 280); g.lineTo(12, 200); g.bezierCurveTo(10, 110, 26, 6, 128, 6); g.fill();
+            g.fillStyle = '#05080a'; g.beginPath(); g.ellipse(88, 104, 20, 30, -0.15, 0, 6.29); g.fill(); g.beginPath(); g.ellipse(168, 104, 20, 30, 0.15, 0, 6.29); g.fill();
+            g.beginPath(); g.ellipse(128, 196, 34, 50, 0, 0, 6.29); g.fill();
+        });
+    }
+    function _hxBeamTex() {
+        return _pzTex('hx-beam', 64, 64, function (g) { var gr = g.createLinearGradient(0, 0, 64, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.3, 'rgba(255,255,255,0.55)'); gr.addColorStop(0.5, 'rgba(255,255,255,1)'); gr.addColorStop(0.7, 'rgba(255,255,255,0.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
+    }
+    /* a ray that ripples: bright core, rings of heat strung down it (tiled along the band) */
+    function _hxRayTex() {
+        return _pzTex('hx-ray', 64, 64, function (g) {
+            var gr = g.createLinearGradient(0, 0, 64, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.35, 'rgba(255,255,255,0.5)'); gr.addColorStop(0.5, 'rgba(255,255,255,1)'); gr.addColorStop(0.65, 'rgba(255,255,255,0.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+            g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 4; g.beginPath(); g.ellipse(32, 20, 26, 7, 0, 0, 6.29); g.stroke(); g.lineWidth = 2; g.beginPath(); g.ellipse(32, 50, 18, 5, 0, 0, 6.29); g.stroke();
+        });
+    }
+    function _hxConeTex() {
+        return _pzTex('hx-cone', 128, 256, function (g) {
+            var gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(1, 'rgba(255,255,255,0.12)');
+            g.fillStyle = gr; g.beginPath(); g.moveTo(54, 0); g.lineTo(74, 0); g.lineTo(128, 256); g.lineTo(0, 256); g.closePath(); g.fill();
+        });
+    }
+    function _hxRadarTex() {
+        return _pzTex('hx-radar', 256, 256, function (g) {
+            g.strokeStyle = '#ffffff'; g.lineWidth = 3; [36, 72, 108].forEach(function (r) { g.beginPath(); g.arc(128, 128, r, 0, 6.29); g.stroke(); }); g.lineWidth = 6; g.beginPath(); g.arc(128, 128, 122, 0, 6.29); g.stroke();
+            g.lineWidth = 2; g.beginPath(); g.moveTo(128, 6); g.lineTo(128, 250); g.moveTo(6, 128); g.lineTo(250, 128); g.stroke();
+            for (var i = 0; i < 36; i++) { var a = i / 36 * 6.283; g.beginPath(); g.moveTo(128 + Math.cos(a) * 114, 128 + Math.sin(a) * 114); g.lineTo(128 + Math.cos(a) * 122, 128 + Math.sin(a) * 122); g.stroke(); }
+        });
+    }
+    function _hxSweepTex() {
+        return _pzTex('hx-sweep', 256, 256, function (g) {
+            for (var i = 0; i < 40; i++) { g.fillStyle = 'rgba(255,255,255,' + (0.6 * (1 - i / 40)).toFixed(3) + ')'; g.beginPath(); g.moveTo(128, 128); g.arc(128, 128, 120, -i * 0.03, -(i + 1) * 0.03 - 0.005, true); g.closePath(); g.fill(); }
+        });
+    }
+    function _hxChipTex() {
+        return _pzTex('hx-chip', 96, 96, function (g) {
+            g.fillStyle = '#c9ccd2'; for (var i = 0; i < 5; i++) { g.fillRect(18 + i * 13, 4, 6, 88); g.fillRect(4, 18 + i * 13, 88, 6); }
+            g.fillStyle = '#15181c'; g.fillRect(16, 16, 64, 64); g.strokeStyle = '#3ddc7a'; g.lineWidth = 2; g.strokeRect(24, 24, 48, 48);
+            g.fillStyle = '#ff3030'; g.beginPath(); g.arc(48, 48, 8, 0, 6.29); g.fill(); g.fillStyle = '#ffd0d0'; g.beginPath(); g.arc(45, 45, 3, 0, 6.29); g.fill();
+        });
+    }
+    function _hxArrowTex() {   /* an arrow head pointing up the sheet (a gravity arrow) */
+        return _pzTex('hx-arrow', 64, 96, function (g) { g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(32, 2); g.lineTo(62, 44); g.lineTo(42, 44); g.lineTo(42, 94); g.lineTo(22, 94); g.lineTo(22, 44); g.lineTo(2, 44); g.closePath(); g.fill(); });
+    }
+    function _hxBubbleTex() {
+        return _pzTex('hx-bubble', 96, 96, function (g) {
+            var gr = g.createRadialGradient(48, 48, 26, 48, 48, 46); gr.addColorStop(0, 'rgba(255,255,255,0.05)'); gr.addColorStop(0.8, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0.95)'); g.fillStyle = gr; g.beginPath(); g.arc(48, 48, 46, 0, 6.29); g.fill();
+            g.fillStyle = 'rgba(255,255,255,0.95)'; g.beginPath(); g.ellipse(32, 30, 11, 6, -0.7, 0, 6.29); g.fill(); g.fillStyle = 'rgba(255,160,230,0.5)'; g.beginPath(); g.ellipse(62, 66, 12, 5, -0.7, 0, 6.29); g.fill();
+        });
+    }
+    function _hxBrainTex() {
+        return _pzTex('hx-brain', 160, 128, function (g) {
+            var gr = g.createRadialGradient(70, 50, 8, 80, 64, 78); gr.addColorStop(0, '#ffc6d8'); gr.addColorStop(1, '#e06a94'); g.fillStyle = gr;
+            g.beginPath(); g.moveTo(22, 78); g.bezierCurveTo(2, 40, 40, 6, 80, 12); g.bezierCurveTo(130, 4, 162, 44, 142, 84); g.bezierCurveTo(132, 112, 96, 112, 84, 100); g.bezierCurveTo(60, 116, 30, 106, 22, 78); g.fill();
+            g.strokeStyle = '#a8305c'; g.lineWidth = 3; g.lineCap = 'round';
+            [[34, 60, 52, 40, 70, 58], [60, 30, 84, 44, 100, 26], [80, 62, 100, 50, 122, 66], [44, 84, 66, 74, 80, 92], [100, 86, 118, 78, 132, 88], [110, 36, 128, 44, 136, 60], [80, 14, 82, 50, 84, 98]].forEach(function (c) { g.beginPath(); g.moveTo(c[0], c[1]); g.quadraticCurveTo(c[2], c[3], c[4], c[5]); g.stroke(); });
+        });
+    }
+    function _hxSilkTex() {
+        return _pzTex('hx-silk', 32, 64, function (g) { g.strokeStyle = '#ffffff'; g.lineWidth = 2; for (var i = 0; i < 5; i++) { g.beginPath(); g.moveTo(4 + i * 6, 0); g.bezierCurveTo(10 + i * 4, 20, i * 7, 44, 6 + i * 5, 64); g.stroke(); } });
+    }
+    function _hxWingTex() {   /* a monarch's wing pair, seen flat */
+        return _pzTex('hx-wing', 256, 192, function (g) {
+            var half = function (s) {
+                g.save(); g.translate(128, 96); g.scale(s, 1);
+                g.fillStyle = '#120a06'; g.beginPath(); g.moveTo(4, -6); g.bezierCurveTo(40, -90, 120, -96, 122, -40); g.bezierCurveTo(124, -6, 70, 6, 4, 2); g.closePath(); g.fill(); g.beginPath(); g.moveTo(4, 2); g.bezierCurveTo(60, 10, 104, 30, 84, 70); g.bezierCurveTo(60, 100, 22, 60, 4, 10); g.closePath(); g.fill();
+                g.fillStyle = '#ff8a1e'; [[18, -18, 44, -70, 70, -62, 60, -22], [66, -24, 78, -66, 108, -62, 108, -36], [20, 10, 56, 18, 76, 40, 60, 64], [14, 14, 30, 30, 44, 60, 26, 44]].forEach(function (c) { g.beginPath(); g.moveTo(c[0], c[1]); g.lineTo(c[2], c[3]); g.lineTo(c[4], c[5]); g.lineTo(c[6], c[7]); g.closePath(); g.fill(); });
+                g.fillStyle = '#ffffff'; for (var i = 0; i < 7; i++) { g.beginPath(); g.arc(112 - i * 4, -76 + i * 12, 3, 0, 6.29); g.fill(); } for (var k = 0; k < 5; k++) { g.beginPath(); g.arc(84 - k * 10, 72 - k * 3, 2.5, 0, 6.29); g.fill(); }
+                g.restore();
+            };
+            half(1); half(-1); g.fillStyle = '#120a06'; g.beginPath(); g.ellipse(128, 98, 6, 40, 0, 0, 6.29); g.fill();
+        });
+    }
+    /* small drawn things thrown up and out (the showbiz spray, on this block's sheets) */
+    function _hxSpray(F, tex, n, o) { return _svSpray(F, tex, n, o); }
+    function _hxFloor(F, tex, w, h, color, o) { return _svFloor(F, tex, w, h, color, o); }
+    function _hxProp(key, size, o) { return _svProp(key, size, o); }
+    function _hxTop(x, y, ts) { return _svTop(x, y, ts); }
+
+    /* ──────── 😈 THE DEMON: hellfire orange, blood red, old parchment ──────── */
+    /* CONTRACT: the parchment unrolls in front of the victim, a quill signs it in blood for them; on the hit the wax seal slams
+       down, a chain runs from the signer's chest to the demon's hand and the deed rolls up and flies home to him */
+    _hxReg('raceContract', function (sx, sy, p, B, V) {
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts * _HX_U, A = _lmxRel(F, sx, sy), D = _hxDir(A), Ht = _hxTop(p.tx, p.ty, ts), Hc = _hxTop(sx, sy, ts);
+        var w = ts * 0.95, h = ts * 1.3, px = D.x * ts * 0.75, pz = D.z * ts * 0.75, py = Ht + ts * 0.75;
+        var hub = new THREE.Group(); hub.position.set(px, py, pz); F.g.add(hub);
+        var sheet = _hxCard(F, _hxParchTex(), w, h, 0xffffff, { top: 1, parent: hub }), sign = _hxCard(F, _hxSignTex(), w * 0.56, w * 0.14, 0xffffff, { left: 1, parent: hub, order: 161 });
+        sign.position.set(-w * 0.36, -h * 0.87, ts * 0.01);
+        var quill = _pzSprN(0xfff4dc, ts * 0.5, _pzFeatherTex(), F.g); quill.scale.set(ts * 0.16, ts * 0.62, 1);
+        var seal = _pzSprN(0xffffff, ts * 0.4, _hxSealTex(), F.g), pent = _hxFloor(F, _hxPentTex(), F.ts * 0.98, F.ts * 0.98, _HX.hell, { add: 1 });
+        var chain = _hxStrip(F, _hxChainTex(), 0xc8ccd6, { tile: 2 }), glow = _hxStrip(F, _hxBeamTex(), _HX.hell, { add: 1 });
+        var chest = { x: 0, y: Ht * 0.6, z: 0 }, hand = { x: A.x, y: A.y + Hc * 0.62, z: A.z }, hit = false, emb = _hxSpray(F, _svStarTex(), 0, {});
+        _sigRunOwned(F.g, B.hold + 1900, function (el) {
+            var H = B.H(), e = el - H, roll = _sigEaseOutCubic(_sigClamp01(el / 360)), home = _sigClamp01((e - 620) / 420);
+            _hxFaceCam(hub, F);
+            var back = home * home; hub.position.set(px + (A.x - px) * back, py + (A.y + Hc * 0.7 - py) * back, pz + (A.z - pz) * back);
+            sheet.scale.set(1 - 0.5 * back, Math.max(0.04, roll * (1 - _sigClamp01((e - 420) / 260) * 0.94)), 1); sheet.material.opacity = _pzEnv(el, 0, 90, H + 1000, H + 1080);
+            var s = _sigClamp01((el - H * 0.42) / Math.max(1, H * 0.5)); sign.scale.set(Math.max(0.001, s), 1, 1); sign.material.opacity = (s > 0 && e < 420) ? sheet.material.opacity : 0;
+            var qo = new THREE.Vector3(-w * 0.36 + w * 0.56 * s + ts * 0.08, -h * 0.87 + ts * 0.3 + Math.sin(el * 0.045) * ts * 0.03, ts * 0.03).applyQuaternion(hub.quaternion);
+            quill.position.set(hub.position.x + qo.x, hub.position.y + qo.y, hub.position.z + qo.z); quill.material.rotation = -0.5 + Math.sin(el * 0.045) * 0.12; quill.material.opacity = _pzEnv(el, H * 0.3, H * 0.42, H - 40, H + 60);
+            if (e >= 0 && !hit) {
+                hit = true; _sigShockRing3D(p.tx, p.ty, { color: _HX.hell, r0: ts * 0.15, r1: ts * 1.3, ms: 380 }); _capLight(p.tx, p.ty, _HX.hell, { i: 2.4, r: 3.0, ms: 380 });
+                _sigSparks(p.tx, p.ty, 'ember', 14, { z: Ht * 0.7, vxy: 120, tint: _HX.lava, vz0: 40, vz1: 220, gravity: 120 }); _sigSparks(p.tx, p.ty, 'blood-drop', 5, { z: Ht * 0.8, vxy: 60, vz0: 10, vz1: 80 });
+            }
+            var so = new THREE.Vector3(w * 0.26, -h * 0.84, ts * 0.04).applyQuaternion(hub.quaternion), slam = _sigClamp01(e / 130);
+            seal.position.set(hub.position.x + so.x, hub.position.y + so.y, hub.position.z + so.z); seal.scale.setScalar(ts * (0.4 + 1.1 * (1 - slam) * (1 - slam))); seal.material.opacity = e < 0 ? 0 : Math.min(1, slam * 2) * (1 - _sigClamp01((e - 420) / 200));
+            pent.material.opacity = 0.85 * _pzEnv(e, 0, 120, 900, 1500); pent.rotation.z = el * 0.0006;
+            var grow = _sigEaseOutCubic(_sigClamp01(e / 260)), cend = V.blind ? { x: chest.x, y: chest.y - ts * 0.6 * grow, z: chest.z } : _hxP(chest, hand, grow, { arc: -ts * 0.18 * (1 - _sigClamp01((e - 300) / 200)) });
+            var ca = e < 0 ? 0 : _pzEnv(e, 0, 80, 1050, 1500); chain.userData.set(chest, cend, ts * 0.11); chain.material.opacity = ca; glow.userData.set(chest, cend, ts * (0.26 + 0.08 * Math.sin(el * 0.02))); glow.material.opacity = ca * 0.55;
+        });
+    });
+
+    /* DEVOUR SOUL: the soul is drawn out of the victim's chest in a long pale ribbon; the demon's jaws open wide at his end of it
+       and snap shut on the hit, and what is left of it glows down his throat */
+    _hxReg('raceVoidContract', function (sx, sy, p, B, V) {
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts * _HX_U, A = _lmxRel(F, sx, sy), Ht = _hxTop(p.tx, p.ty, ts), Hc = _hxTop(sx, sy, ts);
+        var chest = { x: 0, y: Ht * 0.62, z: 0 }, mouth = V.blind ? { x: 0, y: Ht + ts * 1.5, z: 0 } : { x: A.x, y: A.y + Hc * 0.9, z: A.z };
+        var rib = _hxStrip(F, _hxBeamTex(), _HX.soul, { add: 1 }), rib2 = _hxStrip(F, _hxBeamTex(), 0xffffff, { add: 1 }), head = _pzSprN(0xffffff, ts * 0.8, _hxSoulTex(), F.g); head.scale.set(ts * 0.5, ts * 1.0, 1);
+        var hole = _pzSprN(_HX.ink, ts * 0.6, _hxSoftTex(), F.g); hole.position.set(chest.x, chest.y, chest.z);
+        var jaw = new THREE.Group(); jaw.position.set(mouth.x, mouth.y, mouth.z); F.g.add(jaw);
+        var up = _hxCard(F, _hxFangTex(), ts * 1.3, ts * 0.5, 0xffffff, { top: 1, parent: jaw, order: 162 }), lo = _hxCard(F, _hxFangTex(), ts * 1.3, ts * 0.5, 0xffffff, { top: 1, parent: jaw, order: 162 }); lo.scale.y = -1;
+        var gulp = _pzSprN(_HX.soul, ts * 0.5, _hxSoftTex(), F.g); gulp.material.blending = THREE.AdditiveBlending;
+        var hit = false, wisps = [], i; for (i = 0; i < 6; i++) wisps.push({ s: _pzSprN(_HX.soul, ts * rn(0.12, 0.22), _hxSoftTex(), F.g), f: rn(0, 1), o: rn(-0.2, 0.2) * ts });
+        _sigRunOwned(F.g, B.hold + 1300, function (el) {
+            var H = B.H(), e = el - H, t0 = H * 0.3, t = _sigClamp01((el - t0) / Math.max(1, H - t0)), k = t * t * (3 - 2 * t), tip = _hxP(chest, mouth, k, { arc: ts * 0.25 });
+            tip.x += Math.sin(el * 0.012) * ts * 0.06 * (1 - k); var a = e < 0 ? _pzEnv(el, t0, t0 + 120, H, H + 1) : Math.max(0, 1 - e / 160);
+            var tail = _hxP(chest, mouth, e < 0 ? 0 : _sigClamp01(e / 160), { arc: ts * 0.25 });
+            rib.userData.set(tail, tip, ts * (0.34 + 0.06 * Math.sin(el * 0.03))); rib.material.opacity = a * 0.8; rib2.userData.set(tail, tip, ts * 0.1); rib2.material.opacity = a;
+            head.position.set(tip.x, tip.y, tip.z); head.material.rotation = Math.atan2(-(mouth.x - chest.x), 1) * 0.3 + Math.sin(el * 0.02) * 0.2; head.material.opacity = a; head.scale.set(ts * 0.5 * (1 - 0.3 * k), ts * (1.0 - 0.3 * k), 1);
+            hole.material.opacity = 0.7 * _pzEnv(el, t0, t0 + 200, H + 200, H + 700); hole.scale.setScalar(ts * (0.4 + 0.25 * Math.sin(el * 0.015)));
+            for (var q = 0; q < wisps.length; q++) { var W = wisps[q], f = (W.f + el * 0.0011) % 1, P = _hxP(chest, mouth, f * k, { arc: ts * 0.25 }); W.s.position.set(P.x + W.o, P.y + W.o * 0.5, P.z); W.s.material.opacity = a * 0.7 * Math.sin(f * Math.PI); }
+            _hxFaceCam(jaw, F);
+            var open = e < 0 ? _sigEaseOutBack(_sigClamp01((el - t0) / 300)) : 1 - _sigEaseOutCubic(_sigClamp01(e / 90)), ja = V.blind ? 0 : _pzEnv(el, t0, t0 + 140, H + 260, H + 520);
+            up.position.y = ts * (0.08 + 0.5 * open); lo.position.y = -ts * (0.08 + 0.5 * open); up.material.opacity = lo.material.opacity = ja;
+            if (e >= 0 && !hit) {
+                hit = true; _sigShockRing3D(p.tx, p.ty, { color: _HX.soul, r0: ts * 0.9, r1: ts * 0.15, ms: 300 }); _sigSparks(p.tx, p.ty, 'shadow-wisp', 8, { z: Ht * 0.6, vxy: 70, vz0: 30, vz1: 120, gravity: -40 });
+                if (!V.blind) { _capLight(sx, sy, _HX.soul, { i: 2.0, r: 2.6, ms: 420 }); _sigSparks(sx, sy, 'spark', 10, { z: Hc * 0.9, vxy: 110, tint: _HX.soul, vz0: 20, vz1: 140 }); }
+            }
+            var g = _sigClamp01((e - 80) / 520); gulp.position.set(mouth.x, mouth.y - Hc * 0.45 * g, mouth.z); gulp.scale.setScalar(ts * (0.6 - 0.25 * g)); gulp.material.opacity = (e < 80 || V.blind) ? 0 : 0.9 * Math.sin(g * Math.PI);
+        });
+    });
+
+    /* HELLMOUTH: the floor splits down the line and glows; on the hit every square of it opens as a throat ringed with stone
+       fangs that rise, lean in and bite shut over the fire coming up */
+    _hxReg('raceHellmouth', function (sx, sy, p, B, V) {
+        var F = _nrvFrame(p.tx, p.ty), FT = F.ts, ts = FT * _HX_U, def = _spellDefFor('raceHellmouth') || {}, tiles = V.blind ? [{ x: p.tx, y: p.ty }] : _hxLineTiles(sx, sy, p.tx, p.ty, def.range || 4);
+        var A = _lmxRel(F, sx, sy), D = _hxDir(A), nx = D.L ? D.z : 1, nz = D.L ? -D.x : 0, sq = [], i, k;
+        for (i = 0; i < tiles.length; i++) {
+            var T = tiles[i], O = _lmxRel(F, T.x, T.y), S = { O: O, T: T, d: i * 70, fangs: [], fl: [] };
+            S.crack = _hxFloor(F, _hxCrackTex(), FT * 1.15, FT * 1.15, _HX.lava, { add: 1, x: O.x, z: O.z, y: O.y / FT + 0.05, rot: i * 1.3 });
+            S.throat = _hxFloor(F, _hxSoftTex(), FT * 1.0, FT * 1.0, 0x1a0204, { x: O.x, z: O.z, y: O.y / FT + 0.04 });
+            S.rim = _hxFloor(F, _svRingTex(), FT * 0.98, FT * 0.98, _HX.hell, { add: 1, x: O.x, z: O.z, y: O.y / FT + 0.06 });
+            for (k = 0; k < 4; k++) {
+                var side = k < 2 ? 1 : -1, along = (k % 2 ? 0.26 : -0.26) * FT, R = _hxProp('rockSpire', ts * rn(0.75, 1.0), { fit: 'h', foot: 1, lift: 1.5 });
+                if (!R) continue;
+                var piv = new THREE.Group(); piv.position.set(O.x + nx * side * FT * 0.4 - D.x * along, O.y, O.z + nz * side * FT * 0.4 - D.z * along); piv.rotation.y = Math.atan2(nx * side, nz * side); piv.add(R.g); F.g.add(piv); S.fangs.push({ piv: piv, R: R, h: R.h });
+            }
+            for (k = 0; k < 3; k++) { var fl = _hxCard(F, _hxFlameTex(), ts * 0.7, ts * rn(1.5, 2.1), k === 1 ? 0xffe08a : _HX.hell, { foot: 1, add: 1, order: 159 }); fl.position.set(O.x + rn(-0.2, 0.2) * FT, O.y, O.z + rn(-0.2, 0.2) * FT); fl.userData.ph = rn(0, 6); S.fl.push(fl); }
+            sq.push(S);
+        }
+        var hit = false;
+        _sigRunOwned(F.g, B.hold + 1700, function (el) {
+            var H = B.H(), e = el - H;
+            if (e >= 0 && !hit) { hit = true; _shake(7); for (var q = 0; q < sq.length; q++) { _capLight(sq[q].T.x, sq[q].T.y, _HX.hell, { i: 2.6, r: 2.6, ms: 520 }); _sigSparks(sq[q].T.x, sq[q].T.y, 'ember', 9, { z: ts * 0.2, vxy: 130, tint: _HX.lava, vz0: 120, vz1: 420, gravity: 260 }); _sigSparks(sq[q].T.x, sq[q].T.y, 'rock-debris', 4, { z: ts * 0.1, vxy: 150, vz0: 80, vz1: 260 }); } }
+            for (var j = 0; j < sq.length; j++) {
+                var S = sq[j], w = el - S.d * (H / 700), ee = e - S.d * 0.6;   /* the throat opens ON the hit (the estimate of the hit is too loose to open before it) */
+                S.crack.material.opacity = 0.95 * _pzEnv(el, H * 0.15 + S.d, H * 0.45 + S.d, H + 700, H + 1300) * (0.75 + 0.25 * Math.sin(el * 0.02 + j)); S.crack.scale.setScalar(0.4 + 0.6 * _sigEaseOutCubic(_sigClamp01((w - H * 0.15) / (H * 0.6))));
+                var open = _sigEaseOutBack(_sigClamp01(ee / 200)) * (1 - _sigClamp01((ee - 1100) / 420));
+                S.throat.material.opacity = ee < 0 ? 0 : 0.92 * Math.min(1, open); S.throat.scale.setScalar(Math.max(0.01, open)); S.rim.material.opacity = ee < 0 ? 0 : 0.9 * Math.min(1, open) * (0.7 + 0.3 * Math.sin(el * 0.03)); S.rim.scale.setScalar(Math.max(0.01, open));
+                var rise = _sigEaseOutBack(_sigClamp01(ee / 180)), bite = _sigClamp01((ee - 330) / 100), sink = _sigClamp01((ee - 1200) / 380);
+                for (var f = 0; f < S.fangs.length; f++) { var G = S.fangs[f]; G.R.g.position.y = -G.h * (1 - rise) - G.h * sink; G.piv.rotation.z = 0; G.R.g.rotation.x = -(0.18 + 0.75 * bite * bite) ; G.R.fade(ee < 0 ? 0 : 1 - _sigClamp01((ee - 1350) / 230)); }
+                for (var n = 0; n < S.fl.length; n++) { var L = S.fl[n]; _hxYawCam(L, F); var up = _sigClamp01((ee - 380) / 160) * (1 - _sigClamp01((ee - 900) / 300)); L.scale.set(0.8 + 0.25 * Math.sin(el * 0.03 + L.userData.ph), Math.max(0.01, up * (0.85 + 0.2 * Math.sin(el * 0.041 + L.userData.ph))), 1); L.material.opacity = ee < 380 ? 0 : 0.95 * Math.min(1, up * 1.5); }
+            }
+        });
+    }, { keep: ['beam'] });
+
+    /* SHADOW REALM: a pool of ink spreads under the victim and under the demon, eyes open in it, black hands come up out of it
+       round the victim, and on the hit they drag down: both pools drink what stood on them and shut */
+    _hxReg('raceShadowRealm', function (sx, sy, p, B, V) {
+        var F = _nrvFrame(p.tx, p.ty), FT = F.ts, ts = FT * _HX_U, A = _lmxRel(F, sx, sy), Ht = _hxTop(p.tx, p.ty, ts), pools = [{ o: { x: 0, y: 0, z: 0 }, big: 1, x: p.tx, y: p.ty }];
+        if (!V.blind) pools.push({ o: A, big: 0, x: sx, y: sy });
+        pools.forEach(function (P, n) {
+            P.rim = _hxFloor(F, _hxBlotTex(), FT * 1.5, FT * 1.5, _HX.shade, { x: P.o.x, z: P.o.z, y: P.o.y / FT + 0.045, rot: n * 2 });
+            P.ink = _hxFloor(F, _hxBlotTex(), FT * 1.36, FT * 1.36, _HX.ink, { x: P.o.x, z: P.o.z, y: P.o.y / FT + 0.055, rot: n * 2 + 0.3 });
+            P.eyes = []; for (var i = 0; i < 4; i++) { var a = i * 1.57 + n, e = _hxFloor(F, _hxEyesTex(), FT * 0.3, FT * 0.125, i % 2 ? _HX.shadeHi : 0xffffff, { x: P.o.x + Math.cos(a) * FT * 0.42, z: P.o.z + Math.sin(a) * FT * 0.42, y: P.o.y / FT + 0.065 }); e.userData.ph = i * 310; P.eyes.push(e); }
+            P.veil = _hxCard(F, _hxConeTex(), ts * 1.5, ts * 2.6, _HX.ink, { foot: 1, order: 163 }); P.veil.position.set(P.o.x, P.o.y, P.o.z);
+        });
+        var hands = [], i; for (i = 0; i < 6; i++) { var a = i / 6 * 6.283 + 0.4, hd = _hxCard(F, _hxHandTex(), ts * 0.55, ts * rn(1.2, 1.6), i % 2 ? 0x8a58f0 : 0x4a22a0, { foot: 1, order: 161 }); hd.position.set(Math.cos(a) * ts * 0.62, 0, Math.sin(a) * ts * 0.62); hd.userData.a = a; hd.userData.d = i * 60; hands.push(hd); }
+        var hit = false;
+        _sigRunOwned(F.g, B.hold + 1500, function (el) {
+            var H = B.H(), e = el - H, grow = _sigEaseOutCubic(_sigClamp01(el / (H * 0.7))), shut = _sigClamp01((e - 520) / 520), sz = grow * (1 - shut * shut);
+            if (e >= 0 && !hit) { hit = true; _sigShockRing3D(p.tx, p.ty, { color: _HX.shade, r0: ts * 1.3, r1: ts * 0.2, ms: 380 }); _sigSparks(p.tx, p.ty, 'shadow-wisp', 12, { z: Ht * 0.5, vxy: 60, vz0: -40, vz1: 60, gravity: 200 }); if (!V.blind) _sigSparks(sx, sy, 'shadow-wisp', 8, { z: ts * 0.5, vxy: 60, vz0: -40, vz1: 60, gravity: 200 }); }
+            pools.forEach(function (P) {
+                P.rim.scale.setScalar(Math.max(0.01, sz)); P.ink.scale.setScalar(Math.max(0.01, sz)); P.rim.material.opacity = 0.9 * Math.min(1, sz * 3); P.ink.material.opacity = 0.96 * Math.min(1, sz * 3); P.rim.rotation.z += 0.004; P.ink.rotation.z -= 0.003;
+                P.eyes.forEach(function (E) { var bl = Math.abs(Math.sin((el + E.userData.ph) * 0.004)); E.scale.set(1, Math.max(0.05, bl), 1); E.material.opacity = (el > H * 0.4 ? 1 : 0) * Math.min(1, sz * 2) * (shut > 0.4 ? 0 : 1); E.rotation.z = _svYaw(F); });
+                _hxYawCam(P.veil, F); var dr = _sigClamp01(e / 420); P.veil.scale.set(1, Math.max(0.01, dr), 1); P.veil.material.opacity = e < 0 ? 0 : 0.85 * Math.sin(Math.min(1, dr) * Math.PI * 0.5) * (1 - _sigClamp01((e - 520) / 300));
+            });
+            for (var q = 0; q < hands.length; q++) {
+                var Hd = hands[q], up = _sigEaseOutBack(_sigClamp01((el - H * 0.35 - Hd.userData.d) / 320)), down = _sigClamp01((e - 40) / 260);
+                Hd.rotation.set(0, _svYaw(F), Math.sin(el * 0.006 + q) * 0.16 + (e > 0 ? Math.cos(Hd.userData.a) * 0.3 * (1 - down) : 0));
+                Hd.scale.set(1, Math.max(0.01, up * (1 - down)), 1); Hd.material.opacity = el < H * 0.35 + Hd.userData.d ? 0 : 0.97 * (1 - _sigClamp01((e - 240) / 120));
+                var pull = e > 0 ? 1 - 0.45 * _sigClamp01(e / 200) : 1; Hd.position.set(Math.cos(Hd.userData.a) * ts * 0.62 * pull, 0, Math.sin(Hd.userData.a) * ts * 0.62 * pull);
+            }
+        });
+    });
+
+    /* ──────── 💋 THE SUCCUBUS: lipstick pink, wine red ──────── */
+    function _hxHagTex() {   /* the thing that sits on your chest: a hunched shape, two pale eyes */
+        return _pzTex('hx-hag', 256, 320, function (g) {
+            g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(30, 320); g.bezierCurveTo(10, 220, 30, 120, 86, 86); g.bezierCurveTo(70, 40, 110, 6, 140, 20); g.bezierCurveTo(176, 4, 200, 50, 178, 88); g.bezierCurveTo(232, 124, 250, 230, 228, 320); g.closePath(); g.fill();
+            g.beginPath(); g.moveTo(96, 34); g.lineTo(78, 0); g.lineTo(116, 22); g.closePath(); g.fill(); g.beginPath(); g.moveTo(162, 30); g.lineTo(186, 0); g.lineTo(146, 20); g.closePath(); g.fill();
+            g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; g.beginPath(); g.ellipse(112, 58, 11, 7, 0.3, 0, 6.29); g.fill(); g.beginPath(); g.ellipse(152, 58, 11, 7, -0.3, 0, 6.29); g.fill(); g.globalCompositeOperation = 'source-over';
+        });
+    }
+    function _hxCrossTex() {   /* the puppeteer's wooden cross */
+        return _pzTex('hx-cross', 128, 128, function (g) {
+            g.save(); g.translate(64, 64); g.rotate(0.5); var gr = g.createLinearGradient(-60, 0, 60, 0); gr.addColorStop(0, '#8a5a2a'); gr.addColorStop(0.5, '#c88a48'); gr.addColorStop(1, '#7a4a20'); g.fillStyle = gr; g.fillRect(-60, -8, 120, 16); g.rotate(-1.0); g.fillRect(-60, -8, 120, 16); g.restore();
+            g.fillStyle = '#3a2008'; g.beginPath(); g.arc(64, 64, 6, 0, 6.29); g.fill();
+        });
+    }
+    function _hxCupidTex() {   /* an arrow with a heart for a head, point at the top of the sheet */
+        return _pzTex('hx-cupid', 48, 192, function (g) {
+            g.strokeStyle = '#f4d28a'; g.lineWidth = 5; g.beginPath(); g.moveTo(24, 40); g.lineTo(24, 178); g.stroke();
+            g.fillStyle = '#ff3f8f'; g.beginPath(); g.moveTo(24, 2); g.bezierCurveTo(2, 22, 6, 44, 18, 44); g.bezierCurveTo(22, 44, 24, 40, 24, 36); g.bezierCurveTo(24, 40, 26, 44, 30, 44); g.bezierCurveTo(42, 44, 46, 22, 24, 2); g.fill();
+            g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(24, 150); g.lineTo(6, 172); g.lineTo(6, 190); g.lineTo(24, 172); g.lineTo(42, 190); g.lineTo(42, 172); g.closePath(); g.fill();
+        });
+    }
+    /* SOUL SUCK: the kiss leaves her lips and lands on the victim's face; then what they came with pours back down the same line
+       to her mouth in a pink ribbon with small hearts carried home on it */
+    _hxReg('raceSoulSuck', function (sx, sy, p, B, V) {
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts * _HX_U, A = _lmxRel(F, sx, sy), Ht = _hxTop(p.tx, p.ty, ts), Hc = _hxTop(sx, sy, ts);
+        var face = { x: 0, y: Ht * 0.88, z: 0 }, lipsAt = V.blind ? { x: 0, y: Ht + ts * 1.4, z: 0 } : { x: A.x, y: A.y + Hc * 0.86, z: A.z };
+        var kiss = _pzSprN(0xffffff, ts * 0.5, _svLipsTex(), F.g), mark = _pzSprN(0xffffff, ts * 0.5, _svLipsTex(), F.g), rib = _hxStrip(F, _hxBeamTex(), _HX.kiss, { add: 1 }), core = _hxStrip(F, _hxBeamTex(), 0xffe0f0, { add: 1 });
+        var hs = [], i; for (i = 0; i < 9; i++) hs.push({ s: _pzSprN(i % 2 ? _HX.rose : _HX.kiss, ts * rn(0.14, 0.24), _svHeartTex(), F.g), f: i / 9, j: rn(-0.1, 0.1) * ts });
+        var glow = _pzSprN(_HX.kiss, ts * 1.2, _hxSoftTex(), F.g); glow.material.blending = THREE.AdditiveBlending; var hit = false;
+        _sigRunOwned(F.g, B.hold + 1500, function (el) {
+            var H = B.H(), e = el - H, t0 = H * 0.45, t = _sigClamp01((el - t0) / Math.max(1, H - t0)), P = _hxP(lipsAt, face, t * t * (3 - 2 * t), { arc: ts * 0.35 });
+            kiss.position.set(P.x, P.y, P.z); kiss.scale.set(ts * (0.4 + 0.12 * Math.sin(el * 0.02)), ts * (0.25 + 0.07 * Math.sin(el * 0.02)), 1); kiss.material.opacity = e >= 0 ? 0 : _pzEnv(el, t0 - 160, t0, H, H + 1);
+            var pop = _sigClamp01(e / 120); mark.position.set(face.x, face.y, face.z); mark.scale.set(ts * 0.46 * (1 + 0.9 * (1 - pop)), ts * 0.29 * (1 + 0.9 * (1 - pop)), 1); mark.material.rotation = -0.2; mark.material.opacity = e < 0 ? 0 : 1 - _sigClamp01((e - 900) / 400);
+            if (e >= 0 && !hit) { hit = true; _sigShockRing3D(p.tx, p.ty, { color: _HX.kiss, r0: ts * 0.15, r1: ts * 1.1, ms: 340 }); _capLight(p.tx, p.ty, _HX.kiss, { i: 2.0, r: 2.6, ms: 360 }); _sigSparks(p.tx, p.ty, 'spark-pink', 10, { z: Ht * 0.85, vxy: 110, vz0: 30, vz1: 160 }); }
+            var d = _sigClamp01((e - 120) / 320), end = _hxP(face, lipsAt, d, { arc: ts * 0.3 }), ra = e < 120 ? 0 : _pzEnv(e, 120, 220, 900, 1300);
+            rib.userData.set(face, end, ts * (0.3 + 0.08 * Math.sin(el * 0.025))); rib.material.opacity = ra * 0.75; core.userData.set(face, end, ts * 0.09); core.material.opacity = ra;
+            for (var q = 0; q < hs.length; q++) { var Hh = hs[q], f = (Hh.f + Math.max(0, e - 120) * 0.0011) % 1, Q = _hxP(face, lipsAt, f, { arc: ts * 0.3 }); Hh.s.position.set(Q.x, Q.y + Hh.j, Q.z); Hh.s.material.opacity = ra * Math.sin(f * Math.PI) * (f < d ? 1 : 0); Hh.s.scale.setScalar(ts * (0.24 - 0.12 * f)); }
+            glow.position.set(lipsAt.x, lipsAt.y - Hc * 0.25, lipsAt.z); glow.material.opacity = V.blind ? 0 : 0.6 * _pzEnv(e, 380, 620, 1000, 1400); glow.scale.setScalar(ts * (1.0 + 0.3 * Math.sin(el * 0.012)));
+        });
+    });
+
+    /* CHARM: an arrow with a heart for a head crosses to the victim and stands in the chest; a heart swells over the head and
+       beats, small hearts go round it and a pink haze settles on the square */
+    _hxReg('raceCharm', function (sx, sy, p, B, V) {
+        var F = _nrvFrame(p.tx, p.ty), FT = F.ts, ts = FT * _HX_U, A = _lmxRel(F, sx, sy), D = _hxDir(A), Ht = _hxTop(p.tx, p.ty, ts), Hc = _hxTop(sx, sy, ts);
+        var from = V.blind ? { x: D.x * ts * 2, y: Ht * 0.6 + ts, z: D.z * ts * 2 + ts } : { x: A.x, y: A.y + Hc * 0.7, z: A.z }, chest = { x: 0, y: Ht * 0.62, z: 0 };
+        var arrow = _hxStrip(F, _hxCupidTex(), 0xffffff, { order: 162 }), haze = _hxFloor(F, _hxSoftTex(), FT * 1.5, FT * 1.5, _HX.rose, { add: 1 });
+        var big = _hxProp('sv_heart', ts * 0.62, { color: 0xff4f8f }), orb = [], i; if (big) { big.g.position.set(0, Ht + ts * 0.5, 0); F.g.add(big.g); }
+        for (i = 0; i < 5; i++) { var h = _hxProp('sv_heart', ts * 0.2, { color: i % 2 ? 0xff8fc8 : 0xff3f8f }); if (h) { F.g.add(h.g); orb.push(h); } }
+        var eyes = [_pzSprN(_HX.kiss, ts * 0.16, _svHeartTex(), F.g), _pzSprN(_HX.kiss, ts * 0.16, _svHeartTex(), F.g)], cd = _nbCamDir(F), hit = false, up = null;
+        _sigRunOwned(F.g, B.hold + 1900, function (el) {
+            var H = B.H(), e = el - H, t0 = H * 0.62, t = _sigClamp01((el - t0) / Math.max(1, H - t0)), L = ts * 0.95;
+            var dir = new THREE.Vector3(chest.x - from.x, chest.y - from.y, chest.z - from.z).normalize(), tipK = e < 0 ? t : 1, q = e > 0 ? Math.sin(e * 0.05) * Math.exp(-e / 220) * 0.12 : 0;
+            var tip = _hxP(from, { x: chest.x + dir.x * ts * 0.12, y: chest.y + dir.y * ts * 0.12, z: chest.z + dir.z * ts * 0.12 }, tipK), tail = { x: tip.x - dir.x * L + q * ts, y: tip.y - dir.y * L + q * ts * 0.6, z: tip.z - dir.z * L };
+            arrow.userData.set(tail, tip, ts * 0.24); arrow.material.opacity = _pzEnv(el, t0, t0 + 60, H + 1300, H + 1700);
+            if (e >= 0 && !hit) { hit = true; _sigShockRing3D(p.tx, p.ty, { color: _HX.kiss, r0: ts * 0.15, r1: ts * 1.2, ms: 380 }); _capLight(p.tx, p.ty, _HX.rose, { i: 2.0, r: 2.8, ms: 420 }); up = _hxSpray(F, _svHeartTex(), 12, { cols: [_HX.kiss, _HX.rose, 0xffffff], y: Ht * 0.7, out: 0.6, up: 0.9, grav: -0.2, ms: 1500, size: 1.1, spread: 500 }); }
+            if (up) up(e);
+            var pop = _sigEaseOutBack(_sigClamp01(e / 280)), beat = 1 + 0.18 * Math.max(0, Math.sin(e * 0.0125));
+            if (big) { big.g.rotation.y = _svYaw(F); big.g.scale.setScalar(Math.max(0.01, e < 0 ? 0.01 : pop * beat)); big.fade(e < 0 ? 0 : 1 - _sigClamp01((e - 1300) / 400)); }
+            for (var k = 0; k < orb.length; k++) { var a = e * 0.0042 + k * 1.2566, r = ts * 0.5; orb[k].g.position.set(Math.cos(a) * r, Ht * 0.92 + Math.sin(a * 2 + k) * ts * 0.06, Math.sin(a) * r); orb[k].g.rotation.y = _svYaw(F); orb[k].fade(e < 0 ? 0 : _pzEnv(e, 100 + k * 60, 260 + k * 60, 1300, 1750)); }
+            for (var n = 0; n < 2; n++) { var s = n ? 1 : -1; eyes[n].position.set(cd.z * s * ts * 0.09 + cd.x * ts * 0.2, Ht * 0.9, -cd.x * s * ts * 0.09 + cd.z * ts * 0.2); eyes[n].scale.setScalar(ts * 0.16 * beat); eyes[n].material.opacity = e < 0 ? 0 : _pzEnv(e, 120, 240, 1300, 1700); }
+            haze.material.opacity = 0.55 * _pzEnv(e, 0, 300, 1200, 1800); haze.scale.setScalar(0.5 + 0.5 * _sigEaseOutCubic(_sigClamp01(e / 600)));
+        });
+    });
+
+    /* SLEEP PARALYSIS: the square goes night blue, and the thing that sits on your chest rises behind the victim: two pale eyes,
+       long hands that come down on the shoulders. On the hit it presses, and the body cannot move */
+    _hxReg('raceSleepParalysis', function (sx, sy, p, B, V) {
+        var F = _nrvFrame(p.tx, p.ty), FT = F.ts, ts = FT * _HX_U, Ht = _hxTop(p.tx, p.ty, ts), cd = _nbCamDir(F), bx = -cd.x * ts * 0.42, bz = -cd.z * ts * 0.42;
+        var pall = _hxFloor(F, _hxSoftTex(), FT * 1.7, FT * 1.7, 0x0a0830), hag = _hxCard(F, _hxHagTex(), ts * 1.5, ts * 1.9, 0x0c0820, { foot: 1, order: 159 }); hag.position.set(bx, 0, bz);
+        var eyes = _pzSprN(0xfff6c8, ts * 0.4, _hxEyesTex(), F.g); eyes.scale.set(ts * 0.5, ts * 0.2, 1);
+        var hands = [], i; for (i = 0; i < 2; i++) { var hd = _hxCard(F, _hxHandTex(), ts * 0.5, ts * 1.1, 0x0c0820, { foot: 1, order: 162 }); hd.scale.y = -1; hands.push(hd); }
+        var pil = _hxProp('hx_pillow', ts * 0.8, { lift: 1.3 }); if (pil) { F.g.add(pil.g); }
+        var hit = false, zz = null;
+        _sigRunOwned(F.g, B.hold + 1500, function (el) {
+            var H = B.H(), e = el - H, rise = _sigEaseOutCubic(_sigClamp01((el - H * 0.2) / (H * 0.6))), press = e < 0 ? 0 : _sigEaseOutBack(_sigClamp01(e / 160)), a = _pzEnv(el, H * 0.2, H * 0.5, H + 900, H + 1400);
+            pall.material.opacity = 0.7 * _pzEnv(el, 0, H * 0.5, H + 900, H + 1450);
+            _hxYawCam(hag, F); hag.scale.set(1 + 0.06 * Math.sin(el * 0.004), Math.max(0.01, rise * (Ht / (ts * 1.9)) * 1.75 * (1 - 0.14 * press)), 1); hag.material.opacity = 0.93 * a;
+            var top = ts * 1.9 * hag.scale.y; eyes.position.set(bx + cd.x * ts * 0.05, top * 0.815, bz + cd.z * ts * 0.05); eyes.material.opacity = a * (Math.sin(el * 0.003) > -0.92 ? 1 : 0) * (e > 0 && e < 160 ? 1 : 0.85); eyes.scale.set(ts * 0.5 * (1 + 0.5 * (e > 0 ? Math.exp(-e / 200) : 0)), ts * 0.2, 1);
+            for (var k = 0; k < 2; k++) { var s = k ? 1 : -1, Hd = hands[k], down = _sigClamp01((el - H * 0.55) / (H * 0.45)); Hd.rotation.set(0, _svYaw(F), s * 0.22); Hd.position.set(cd.z * s * ts * 0.34 + bx * 0.4, Ht * (1.9 - 1.02 * down) - press * ts * 0.1, -cd.x * s * ts * 0.34 + bz * 0.4); Hd.material.opacity = 0.96 * a * Math.min(1, down * 3); }
+            if (pil) { pil.g.position.set(bx * 0.6, Ht * 0.86 - press * ts * 0.05, bz * 0.6); pil.g.rotation.set(0.5, _svYaw(F), 0); pil.fade(_pzEnv(el, H * 0.1, H * 0.3, H + 800, H + 1200)); }
+            if (e >= 0 && !hit) { hit = true; _sigShockRing3D(p.tx, p.ty, { color: 0x4a3ad0, r0: ts * 1.2, r1: ts * 0.25, ms: 320 }); _sigSparks(p.tx, p.ty, 'shadow-wisp', 8, { z: Ht * 0.9, vxy: 50, vz0: -60, vz1: 20, gravity: 160 }); zz = _hxSpray(F, _pzFeatherTex(), 7, { cols: [0xffffff, 0xdcd8ff], y: Ht * 0.9, out: 0.5, up: 0.5, grav: 0.5, ms: 1300, size: 1.2 }); }
+            if (zz) zz(e);
+        });
+    }, { needTarget: 1 });
+
+    /* ENTHRALL: a puppeteer's cross drops in over the victim with four strings to the wrists and ankles; a pink ribbon runs from
+       it to her hand. On the hit the strings pull tight, the cuffs lock on, and she works her puppet twice */
+    _hxReg('raceEnthrall', function (sx, sy, p, B, V) {
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts * _HX_U, A = _lmxRel(F, sx, sy), Ht = _hxTop(p.tx, p.ty, ts), Hc = _hxTop(sx, sy, ts), cd = _nbCamDir(F), rx = cd.z, rz = -cd.x;
+        var bar = _pzSprN(0xffffff, ts * 0.9, _hxCrossTex(), F.g), lead = _hxStrip(F, _hxBeamTex(), _HX.kiss, { add: 1 }), str = [], i;
+        var ends = [[-0.34, 0.52], [0.34, 0.52], [-0.16, 0.06], [0.16, 0.06], [0, 0.93]];
+        for (i = 0; i < ends.length; i++) str.push(_hxStrip(F, _hxBeamTex(), 0xffd0e6, {}));
+        var cuffs = _hxProp('hx_cuffs', ts * 0.55, { color: 0xff6fae, lift: 1.3 }); if (cuffs) F.g.add(cuffs.g);
+        var hand = V.blind ? null : { x: A.x, y: A.y + Hc * 0.95, z: A.z }, hit = false, up = null;
+        _sigRunOwned(F.g, B.hold + 1900, function (el) {
+            var H = B.H(), e = el - H, drop = _sigEaseOutCubic(_sigClamp01(el / (H * 0.6))), yank = e < 0 ? 0 : (Math.exp(-e / 260) * 0.5 + 0.22 * Math.max(0, Math.sin((e - 300) * 0.0105)) * (e > 300 && e < 1500 ? 1 : 0));
+            var by = Ht + ts * (1.9 - 1.1 * drop) + yank * ts * 0.5, a = _pzEnv(el, 0, 140, H + 1450, H + 1850);
+            bar.position.set(0, by, 0); bar.material.rotation = Math.sin(el * 0.004) * 0.12 + yank * 0.5; bar.material.opacity = a;
+            for (var k = 0; k < str.length; k++) { var E = ends[k], top = { x: rx * E[0] * ts * 0.9, y: by - ts * 0.05, z: rz * E[0] * ts * 0.9 }, bot = { x: rx * E[0] * ts, y: Ht * E[1] + yank * ts * 0.16, z: rz * E[0] * ts }; str[k].userData.set(bot, top, ts * 0.035); str[k].material.opacity = a * _sigClamp01((el - H * 0.5) / (H * 0.3)) * 0.95; }
+            if (hand) { lead.userData.set({ x: 0, y: by, z: 0 }, hand, ts * (0.12 + 0.05 * Math.sin(el * 0.03))); lead.material.opacity = a * 0.85 * _sigClamp01((el - H * 0.3) / 200); } else lead.material.opacity = 0;
+            if (cuffs) { var c = _sigEaseOutBack(_sigClamp01(e / 200)); cuffs.g.position.set(cd.x * ts * 0.3, Ht * 0.5 + ts * 0.9 * (1 - c), cd.z * ts * 0.3); cuffs.g.rotation.set(0.3, _svYaw(F) + (1 - c) * 3, 0); cuffs.fade(e < 0 ? 0 : _pzEnv(e, 0, 80, 1300, 1700)); }
+            if (e >= 0 && !hit) { hit = true; _sigShockRing3D(p.tx, p.ty, { color: _HX.kiss, r0: ts * 1.2, r1: ts * 0.3, ms: 300 }); _capLight(p.tx, p.ty, _HX.kiss, { i: 1.8, r: 2.6, ms: 380 }); up = _hxSpray(F, _svHeartTex(), 8, { cols: [_HX.kiss, _HX.wine], y: Ht * 0.9, out: 0.7, up: 0.8, ms: 900, size: 0.9 }); }
+            if (up) up(e);
+        });
+    });
+
+    /* ──────── 👔 THE HALFDEMON: the devil in a suit: ink black, ember red ──────── */
+    function _hxClawTex() {   /* a taloned hand, fingers at the top of the sheet */
+        return _pzTex('hx-claw', 192, 256, function (g) {
+            var gr = g.createLinearGradient(0, 256, 0, 60); gr.addColorStop(0, 'rgba(120,10,16,0)'); gr.addColorStop(0.35, '#8a0c14'); gr.addColorStop(1, '#d81c22'); g.fillStyle = gr;
+            g.beginPath(); g.moveTo(60, 256); g.bezierCurveTo(56, 200, 40, 176, 36, 150); g.bezierCurveTo(34, 116, 150, 112, 156, 150); g.bezierCurveTo(152, 180, 136, 200, 132, 256); g.closePath(); g.fill();
+            var f = [[44, 150, 20, 70, 14, 30], [72, 128, 62, 50, 60, 8], [100, 124, 100, 44, 104, 0], [128, 130, 140, 54, 148, 14], [152, 160, 180, 122, 190, 92]];
+            for (var i = 0; i < f.length; i++) { var q = f[i]; g.strokeStyle = '#c0161c'; g.lineCap = 'round'; g.lineWidth = 20 - i; g.beginPath(); g.moveTo(q[0], q[1]); g.lineTo(q[2], q[3]); g.stroke(); g.fillStyle = '#120406'; var dx = q[4] - q[2], dy = q[5] - q[3], L = Math.hypot(dx, dy), nx = -dy / L * 9, ny = dx / L * 9; g.beginPath(); g.moveTo(q[2] + nx, q[3] + ny); g.lineTo(q[4], q[5]); g.lineTo(q[2] - nx, q[3] - ny); g.closePath(); g.fill(); }
+        });
+    }
+    function _hxGashTex() {
+        return _pzTex('hx-gash', 32, 256, function (g) { var gr = g.createLinearGradient(0, 0, 32, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.beginPath(); g.moveTo(16, 0); g.quadraticCurveTo(34, 128, 16, 256); g.quadraticCurveTo(-2, 128, 16, 0); g.fill(); });
+    }
+    function _hxSuitTex() {   /* a man in a suit, as a shadow: the afterimage he leaves */
+        return _pzTex('hx-suit', 128, 256, function (g) {
+            g.fillStyle = '#ffffff'; g.beginPath(); g.arc(64, 30, 20, 0, 6.29); g.fill(); g.beginPath(); g.moveTo(50, 14); g.lineTo(40, -2); g.lineTo(58, 12); g.closePath(); g.fill(); g.beginPath(); g.moveTo(78, 14); g.lineTo(88, -2); g.lineTo(70, 12); g.closePath(); g.fill();
+            g.beginPath(); g.moveTo(26, 62); g.lineTo(102, 62); g.lineTo(112, 150); g.lineTo(94, 150); g.lineTo(90, 96); g.lineTo(88, 250); g.lineTo(68, 250); g.lineTo(64, 160); g.lineTo(60, 250); g.lineTo(40, 250); g.lineTo(38, 96); g.lineTo(34, 150); g.lineTo(16, 150); g.closePath(); g.fill();
+        });
+    }
+    /* DEMONIC CLAW: a red taloned hand as big as the victim rakes down across it; three burning gashes hang where it passed, the
+       floor wears the scorch of the claws and the ward round the body breaks in shards */
+    _hxReg('raceDemonicClaw', function (sx, sy, p, B, V) {
+        var F = _nrvFrame(p.tx, p.ty), FT = F.ts, ts = FT * _HX_U, Ht = _hxTop(p.tx, p.ty, ts), cd = _nbCamDir(F), rx = cd.z, rz = -cd.x;
+        var hub = new THREE.Group(); F.g.add(hub); var claw = _hxCard(F, _hxClawTex(), ts * 1.5, ts * 2.0, 0xffffff, { parent: hub, order: 163 }); claw.rotation.z = Math.PI * 0.82;
+        var gash = [], i; for (i = 0; i < 3; i++) { gash.push([_hxStrip(F, _hxGashTex(), _HX.hell, { add: 1, order: 162 }), _hxStrip(F, _hxGashTex(), 0xfff0c0, { add: 1, order: 162 })]); }
+        var scorch = [], ward = _pzSprN(0x9fd0ff, ts * 1.6, _hxPentTex(), F.g), shards = null, hit = false;
+        for (i = 0; i < 3; i++) { var s = _hxFloor(F, _hxGashTex(), FT * 0.12, FT * 0.95, 0x200404, { x: (i - 1) * FT * 0.2, rot: _svYaw(F) + 0.5 }); scorch.push(s); }
+        _sigRunOwned(F.g, B.hold + 1300, function (el) {
+            var H = B.H(), e = el - H, sw = _sigClamp01((e + 170) / 260), k = sw * sw * (3 - 2 * sw);
+            _hxFaceCam(hub, F); hub.position.set(rx * ts * (0.75 - 1.5 * k) + cd.x * ts * 0.3, Ht * (1.25 - 0.95 * k), rz * ts * (0.75 - 1.5 * k) + cd.z * ts * 0.3); claw.material.opacity = _pzEnv(e, -170, -110, 60, 200);
+            ward.position.set(0, Ht * 0.55, 0); ward.material.opacity = e < 0 ? 0.5 * _pzEnv(el, H * 0.3, H * 0.6, H, H + 1) : 0; ward.material.rotation = el * 0.001;
+            if (e >= 0 && !hit) {
+                hit = true; _shake(5); _capLight(p.tx, p.ty, _HX.hell, { i: 2.6, r: 2.8, ms: 300 }); _sigSparks(p.tx, p.ty, 'ember', 12, { z: Ht * 0.6, vxy: 170, tint: _HX.lava, vz0: 40, vz1: 240 }); _sigSparks(p.tx, p.ty, 'blood-drop', 8, { z: Ht * 0.6, vxy: 130, vz0: 20, vz1: 160 });
+                shards = _hxSpray(F, _pzTex('hx-shard', 32, 32, function (g) { g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(4, 28); g.lineTo(14, 2); g.lineTo(28, 20); g.closePath(); g.fill(); }), 12, { cols: [0x9fd0ff, 0xe0f0ff], y: Ht * 0.55, out: 1.5, up: 0.8, ms: 800, size: 1.3 });
+            }
+            if (shards) shards(e);
+            for (var n = 0; n < 3; n++) {
+                var o = (n - 1) * ts * 0.26, a = { x: rx * (ts * 0.6 + o), y: Ht * 1.08 - Math.abs(n - 1) * ts * 0.08, z: rz * (ts * 0.6 + o) }, b = { x: rx * (-ts * 0.6 + o), y: Ht * 0.22, z: rz * (-ts * 0.6 + o) }, cut = _sigClamp01((e + 90) / 150), end = _hxP(a, b, cut), op = e < -90 ? 0 : 1 - _sigClamp01((e - 260) / 520);
+                gash[n][0].userData.set(a, end, ts * 0.2); gash[n][0].material.opacity = op; gash[n][1].userData.set(a, end, ts * 0.07); gash[n][1].material.opacity = op;
+                scorch[n].material.opacity = 0.8 * _pzEnv(e, 0, 80, 800, 1250);
+            }
+        });
+    }, { needTarget: 1 });
+    /* SHADOW STEP: he does not vanish, he goes DOWN: a pool of ink opens under his shoes, his shadow sinks into it, a black line
+       runs over the floor to the square he chose and his shadow stands up out of a second pool there. Two beats of one spell (the
+       windup under him, the burst where he lands), so it is wired by hand and not through _hxReg */
+    var _hxStepFrom = null;
+    function _hxInkPool(x, y, rise, from) {
+        if (!_pzSeen(x, y)) return;
+        var F = _nrvFrame(x, y), FT = F.ts, ts = FT * _HX_U, Ht = _hxTop(x, y, ts) || ts * 1.7;
+        var pool = _hxFloor(F, _hxBlotTex(), FT * 1.15, FT * 1.15, _HX.ink, {}), rim = _hxFloor(F, _svRingTex(), FT * 1.0, FT * 1.0, _HX.shade, { add: 1, y: 0.05 });
+        var man = _hxCard(F, _hxSuitTex(), Ht * 0.56, Ht * 1.05, 0x0a0612, { foot: 1, order: 161 }), eyes = _pzSprN(0xff3020, ts * 0.3, _hxEyesTex(), F.g), streak = null, A = null;
+        if (rise && from && _pzSeen(from.x, from.y)) { A = _lmxRel(F, from.x, from.y); streak = _hxFloor(F, _hxGashTex(), FT * 0.22, Math.max(FT * 0.4, Math.sqrt(A.x * A.x + A.z * A.z)), _HX.ink, { x: A.x * 0.5, z: A.z * 0.5, y: A.y * 0.5 / FT + 0.05, rot: Math.atan2(A.x, A.z) }); }
+        var done = false;
+        _sigRunOwned(F.g, rise ? 1500 : 1700, function (el) {
+            var open = _sigEaseOutCubic(_sigClamp01(el / 260)), shut = _sigClamp01((el - (rise ? 950 : 1150)) / 500), k = rise ? _sigEaseOutBack(_sigClamp01((el - 120) / 420)) : 1 - _sigEaseInCubic(_sigClamp01((el - 260) / 520));
+            pool.scale.setScalar(Math.max(0.001, open * (1 - shut))); pool.rotation.z = el * 0.0012; pool.material.opacity = 0.95; rim.scale.copy(pool.scale); rim.material.opacity = 0.7 * open * (1 - shut); rim.rotation.z = -el * 0.002;
+            _hxYawCam(man, F); man.scale.set(1, Math.max(0.001, k), 1); man.material.opacity = rise ? 0.9 * (1 - _sigClamp01((el - 520) / 300)) : 0.85 * _pzEnv(el, 120, 260, 700, 800);
+            eyes.position.set(0, Ht * 0.9 * k, 0); eyes.scale.set(ts * 0.3, ts * 0.12, 1); eyes.material.opacity = man.material.opacity > 0.2 && k > 0.3 ? 1 : 0;
+            if (streak) streak.material.opacity = 0.85 * _pzEnv(el, 0, 80, 500, 1000);
+            if (!done && el > (rise ? 120 : 300)) { done = true; _sigSparks(x, y, 'shadow-wisp', 10, { z: 8, vxy: 90, vz0: 30, vz1: 170, gravity: -20 }); if (rise) { _sigShockRing3D(x, y, { color: _HX.shade, r0: ts * 0.2, r1: ts * 1.1, ms: 320 }); _capLight(x, y, _HX.shade, { i: 1.5, r: 2.2, ms: 300 }); } }
+        });
+    }
+    _BUG_ON_WINDUP['raceShadowStep'] = function (sx, sy, p) { if (_hxOff() || !_pzOnce('hx:step@' + sx + ',' + sy, 900)) return; _hxStepFrom = { x: sx, y: sy, at: performance.now() }; _hxInkPool(sx, sy, false, null); };
+    _CHPG_ON_BURST['raceShadowStep'] = function (p) { if (_hxOff() || p.tx == null || !_pzOnce('hx:stepup@' + p.tx + ',' + p.ty, 600)) return; var fr = _hxStepFrom && performance.now() - _hxStepFrom.at < 6000 ? _hxStepFrom : null; _hxStepFrom = null; _hxInkPool(p.tx, p.ty, true, fr); };
+    _hxQuiet('raceShadowStep');
+    /* SHADOW INFILTRATION keeps its dash and its pool (`raceShadowInfiltration:dash`); on top of them he leaves himself behind:
+       four shadows of a man in a suit stand along the way he went, each fading after the next, and the cut he makes on arriving is
+       one red line through the victim */
+    _hxAlso('raceShadowInfiltration', function (sx, sy, p) {
+        if (_hxOff() || p.tx == null || !_pzOnce('hx:infil@' + sx + ',' + sy, 900) || !_pzSeen(p.tx, p.ty)) return;
+        var F = _nrvFrame(p.tx, p.ty), FT = F.ts, ts = FT * _HX_U, Ht = _hxTop(p.tx, p.ty, ts), A = _lmxRel(F, sx, sy), hold = Math.max(420, Math.min(3000, p.holdMs || 900)), ghosts = [], i, cd = _nbCamDir(F), rx = cd.z, rz = -cd.x;
+        if (_pzSeen(sx, sy)) for (i = 0; i < 4; i++) { var f = i / 4, c = _hxCard(F, _hxSuitTex(), ts * 0.95, ts * 1.8, i === 3 ? 0x3a1a70 : 0x0a0612, { foot: 1, order: 159 }); c.position.set(A.x * (1 - f), A.y * (1 - f), A.z * (1 - f)); ghosts.push(c); }
+        var cut = [_hxStrip(F, _hxGashTex(), 0xff2a1e, { add: 1, order: 163 }), _hxStrip(F, _hxGashTex(), 0xfff0e0, { add: 1, order: 163 })], hit = false;
+        _sigRunOwned(F.g, hold + 1100, function (el) {
+            var e = el - hold;
+            for (var k = 0; k < ghosts.length; k++) { var t = hold * (0.35 + 0.16 * k); _hxYawCam(ghosts[k], F); ghosts[k].material.opacity = 0.7 * _pzEnv(el, t, t + 60, t + 380, t + 800); }
+            var a = { x: rx * ts * 0.7, y: Ht * 1.0, z: rz * ts * 0.7 }, b = { x: -rx * ts * 0.7, y: Ht * 0.3, z: -rz * ts * 0.7 }, go = _sigClamp01((e + 60) / 110), end = _hxP(a, b, go), op = e < -60 ? 0 : _pzEnv(e, -60, -20, 240, 520);
+            cut[0].userData.set(a, end, ts * 0.22); cut[0].material.opacity = op; cut[1].userData.set(a, end, ts * 0.07); cut[1].material.opacity = op;
+            if (e >= 0 && !hit) { hit = true; _sigSparks(p.tx, p.ty, 'shadow-wisp', 8, { z: Ht * 0.6, vxy: 130, vz0: 20, vz1: 150 }); _sigSparks(p.tx, p.ty, 'blood-drop', 6, { z: Ht * 0.6, vxy: 130, vz0: 30, vz1: 190, gravity: 500 }); }
+        });
+    });
+
+    /* ──────── 👽 THE GREY + THE MARTIAN: saucer green, ray-gun red ──────── */
+    function _hxAreaFrame(p) { var F = _nrvFrame(p.tx, p.ty); F.FT = F.ts; F.u = F.ts * _HX_U; return F; }
+    /* LOW GRAVITY: the dust and the stones of the nine squares come off the floor and hang there turning, a pale ring breathes
+       round the patch and arrows drift up off every square */
+    _hxReg('sharedLowGravity', function (sx, sy, p, B, V) {
+        var F = _hxAreaFrame(p), FT = F.FT, ts = F.u, tiles = _hxArea(p.tx, p.ty, 1), rocks = [], arrows = [], i;
+        var ring = _hxFloor(F, _svRingTex(), FT * 3.1, FT * 3.1, 0x9fd8ff, { add: 1 }), glow = _hxFloor(F, _hxSoftTex(), FT * 3.4, FT * 3.4, 0x6fb0ff, { add: 1 });
+        for (i = 0; i < 11; i++) {
+            var T = tiles[i % tiles.length], O = _lmxRel(F, T.x, T.y), R = _hxProp(i % 2 ? 'hx_rock' : 'hx_rock2', ts * rn(0.3, 0.6), { lift: 1.1 });
+            if (R) { F.g.add(R.g); rocks.push({ R: R, x: O.x + rn(-0.36, 0.36) * FT, y0: O.y, z: O.z + rn(-0.36, 0.36) * FT, h: ts * rn(0.5, 1.9), d: rn(0, 380), w: rn(0.8, 1.5), ph: rn(0, 6) }); }
+        }
+        for (i = 0; i < tiles.length; i++) { var O2 = _lmxRel(F, tiles[i].x, tiles[i].y), ar = _pzSprN(0xbfe4ff, ts * 0.3, _hxArrowTex(), F.g); ar.scale.set(ts * 0.22, ts * 0.33, 1); arrows.push({ s: ar, O: O2, d: ((i * 5) % 9) * 60 }); }
+        var hit = false, dust = null;
+        _sigRunOwned(F.g, B.hold + 2400, function (el) {
+            var H = B.H(), e = el - H, a = _pzEnv(el, H * 0.3, H, H + 1700, H + 2350);
+            ring.material.opacity = 0.7 * a; ring.scale.setScalar(1 + 0.03 * Math.sin(el * 0.004)); glow.material.opacity = 0.22 * a;
+            if (e >= 0 && !hit) { hit = true; _sigShockRing3D(p.tx, p.ty, { color: 0x9fd8ff, r0: FT * 0.3, r1: FT * 1.7, ms: 620 }); dust = _hxSpray(F, _hxSoftTex(), 22, { cols: [0xdfeeff, 0xc8b89a], y: ts * 0.05, out: 2.6, up: 0.5, grav: -0.25, ms: 2200, size: 0.6, spread: 700 }); }
+            if (dust) dust(e);
+            for (var k = 0; k < rocks.length; k++) { var Q = rocks[k], up = _sigEaseOutCubic(_sigClamp01((el - H * 0.5 - Q.d) / 900)); Q.R.g.position.set(Q.x, Q.y0 + ts * 0.06 + Q.h * up + Math.sin(el * 0.0022 * Q.w + Q.ph) * ts * 0.08 * up, Q.z); Q.R.g.rotation.set(el * 0.0009 * Q.w, el * 0.0013 * Q.w + Q.ph, 0); Q.R.fade(a); }
+            for (var n = 0; n < arrows.length; n++) { var G = arrows[n], c = ((Math.max(0, e) + G.d * 3) % 1200) / 1200; G.s.position.set(G.O.x, G.O.y + ts * (0.2 + 1.6 * c), G.O.z); G.s.material.opacity = e < 0 ? 0 : 0.6 * Math.sin(c * Math.PI) * a; }
+        });
+    });
+    /* GRAVITY CRUSH: rings drop out of the air onto the patch, tighter each time; on the hit an anvil the size of a car comes down
+       on the middle of it, the nine squares crack and the arrows stamp down */
+    _hxReg('sharedGravityCrush', function (sx, sy, p, B, V) {
+        var F = _hxAreaFrame(p), FT = F.FT, ts = F.u, tiles = _hxArea(p.tx, p.ty, 1), cracks = [], arrows = [], rings = [], i;
+        for (i = 0; i < 3; i++) { var r = new THREE.Mesh(new THREE.PlaneGeometry(FT * 3, FT * 3), new THREE.MeshBasicMaterial({ map: _svRingTex(), color: new THREE.Color(0x9a6aff), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); r.rotation.x = -Math.PI / 2; r.renderOrder = 158; F.g.add(r); rings.push(r); }
+        for (i = 0; i < tiles.length; i++) { var O = _lmxRel(F, tiles[i].x, tiles[i].y); cracks.push(_hxFloor(F, _hxCrackTex(), FT * 1.05, FT * 1.05, 0x140a24, { x: O.x, z: O.z, y: O.y / FT + 0.05, rot: i * 0.9 })); var ar = _pzSprN(0xb99cff, ts * 0.3, _hxArrowTex(), F.g); ar.scale.set(ts * 0.26, -ts * 0.4, 1); ar.material.rotation = Math.PI; arrows.push({ s: ar, O: O }); }
+        var dent = _hxFloor(F, _hxSoftTex(), FT * 3.3, FT * 3.3, 0x05020c), anvil = _hxProp('hx_anvil', ts * 1.5, { foot: 1, lift: 1.4 }); if (anvil) F.g.add(anvil.g);
+        var hit = false;
+        _sigRunOwned(F.g, B.hold + 1900, function (el) {
+            var H = B.H(), e = el - H;
+            for (var k = 0; k < rings.length; k++) { var c = _sigClamp01((el - k * H * 0.22) / (H * 0.5)); rings[k].position.y = ts * 3.2 * (1 - c * c) + 2; rings[k].scale.setScalar(1.15 - 0.3 * c); rings[k].material.opacity = (c <= 0 || c >= 1) ? 0 : 0.8 * Math.sin(c * Math.PI); }
+            var fall = _sigClamp01((e + 150) / 150), bounce = e > 0 ? Math.abs(Math.sin(e * 0.012)) * Math.exp(-e / 160) * ts * 0.25 : 0;
+            if (anvil) { anvil.g.position.y = ts * 5 * (1 - fall * fall) + bounce; anvil.g.rotation.y = _svYaw(F) + 0.5; anvil.fade(_pzEnv(e, -150, -100, 900, 1300)); }
+            if (e >= 0 && !hit) { hit = true; _shake(9); _sigShockRing3D(p.tx, p.ty, { color: 0x9a6aff, r0: FT * 0.3, r1: FT * 1.9, ms: 420 }); for (var q = 0; q < tiles.length; q++) _sigSparks(tiles[q].x, tiles[q].y, q % 2 ? 'rock-debris' : 'dust-puff', 3, { z: 4, vxy: 150, vz0: 20, vz1: 150 }); }
+            dent.material.opacity = 0.5 * _pzEnv(e, 0, 80, 1100, 1800);
+            for (var n = 0; n < cracks.length; n++) { cracks[n].material.opacity = 0.9 * _pzEnv(e, 0, 60, 1200, 1850); cracks[n].scale.setScalar(0.5 + 0.5 * _sigEaseOutCubic(_sigClamp01(e / 180))); var d = _sigClamp01((e + 120) / 160), G = arrows[n]; G.s.position.set(G.O.x, G.O.y + ts * (1.9 - 1.6 * d * d), G.O.z); G.s.material.opacity = (e < -120) ? 0 : 0.85 * (1 - _sigClamp01((e - 300) / 400)); }
+        });
+    });
+
+    /* where a ray leaves the caster: its hand height, a step toward the target */
+    function _hxMuzzle(F, A, sx, sy, ts, V) { var D = _hxDir(A), Hc = _hxTop(sx, sy, ts); return V.blind ? null : { x: A.x - D.x * ts * 0.45, y: A.y + Hc * 0.62, z: A.z - D.z * ts * 0.45 }; }
+    /* HEAT RAY: a thin red sighting line first; on the hit the ray itself, white hot down the middle with rings of heat running
+       along it, the body glows like iron, and the floor behind it is left scorched and smoking */
+    _hxReg('raceHeatRay', function (sx, sy, p, B, V) {
+        var F = _hxAreaFrame(p), FT = F.FT, ts = F.u, A = _lmxRel(F, sx, sy), D = _hxDir(A), Ht = _hxTop(p.tx, p.ty, ts), M = _hxMuzzle(F, A, sx, sy, ts, V) || { x: D.x * ts * 3, y: Ht * 0.6 + ts * 2, z: D.z * ts * 3 }, chest = { x: 0, y: Ht * 0.6, z: 0 };
+        var sight = _hxStrip(F, _hxBeamTex(), 0xff2a1a, { add: 1 }), ray = _hxStrip(F, _hxRayTex(), _HX.mars, { add: 1, tile: 1.4 }), core = _hxStrip(F, _hxBeamTex(), 0xfff2c8, { add: 1, order: 161 });
+        var hot = _pzSprN(0xff6a1e, ts * 1.6, _hxSoftTex(), F.g); hot.material.blending = THREE.AdditiveBlending; hot.position.set(0, Ht * 0.55, 0);
+        var muz = _pzSprN(0xffd0a0, ts * 0.6, _hxSoftTex(), F.g); muz.material.blending = THREE.AdditiveBlending; muz.position.set(M.x, M.y, M.z);
+        var scorch = _hxFloor(F, _hxBlotTex(), FT * 0.95, FT * 0.95, 0x120806, { x: -D.x * FT * 0.12, z: -D.z * FT * 0.12 }), burn = _hxFloor(F, _hxGashTex(), FT * 0.16, Math.max(FT * 0.5, D.L), 0x1a0a06, { x: A.x * 0.5, z: A.z * 0.5, y: A.y * 0.5 / FT + 0.05, rot: Math.atan2(A.x, A.z) });
+        var hit = false, smokeAt = 0;
+        _sigRunOwned(F.g, B.hold + 1700, function (el) {
+            var H = B.H(), e = el - H, on = e < 0 ? 0 : _pzEnv(e, 0, 40, 380, 520);
+            sight.userData.set(M, chest, ts * 0.05); sight.material.opacity = e < 0 ? 0.75 * _pzEnv(el, H * 0.25, H * 0.4, H, H + 1) * (0.7 + 0.3 * Math.sin(el * 0.05)) : 0;
+            ray.userData.set(M, chest, ts * (0.5 + 0.08 * Math.sin(el * 0.06))); ray.material.opacity = on; if (ray.material.map) ray.material.map.offset.y = -el * 0.006;
+            core.userData.set(M, chest, ts * 0.14); core.material.opacity = on;
+            muz.material.opacity = Math.max(on, 0.5 * _pzEnv(el, H * 0.5, H, H, H + 1)); muz.scale.setScalar(ts * (0.5 + 0.5 * on + 0.1 * Math.sin(el * 0.05)));
+            hot.material.opacity = 0.9 * _pzEnv(e, 0, 80, 500, 1000); hot.scale.setScalar(ts * (1.3 + 0.5 * on));
+            if (e >= 0 && !hit) { hit = true; _capLight(p.tx, p.ty, _HX.mars, { i: 3.0, r: 3.0, ms: 520 }); _sigSparks(p.tx, p.ty, 'ember', 16, { z: Ht * 0.6, vxy: 190, tint: _HX.lava, vz0: 40, vz1: 260 }); }
+            if (e > 0 && e < 1300 && el - smokeAt > 110) { smokeAt = el; _sigSparks(p.tx, p.ty, 'smoke', 1, { z: e < 500 ? Ht * 0.6 : 6, vxy: 26, vz0: 60, vz1: 130, gravity: -30 }); }
+            scorch.material.opacity = 0.8 * _pzEnv(e, 60, 300, 1300, 1680); burn.material.opacity = 0.7 * _pzEnv(e, 60, 300, 1200, 1650);
+        });
+    });
+    /* SHRINK RAY: a tunnel of green rings from the gun, each smaller than the last; on the hit three hoops close down the body
+       from head to foot and the square pops with what was squeezed out of it */
+    _hxReg('sharedShrinkRay', function (sx, sy, p, B, V) {
+        var F = _hxAreaFrame(p), FT = F.FT, ts = F.u, A = _lmxRel(F, sx, sy), D = _hxDir(A), Ht = _hxTop(p.tx, p.ty, ts), M = _hxMuzzle(F, A, sx, sy, ts, V) || { x: D.x * ts * 3, y: Ht * 0.6 + ts * 2, z: D.z * ts * 3 }, chest = { x: 0, y: Ht * 0.55, z: 0 };
+        var rings = [], hoops = [], i, line = _hxStrip(F, _hxBeamTex(), _HX.shrink, { add: 1 });
+        for (i = 0; i < 9; i++) { var s = _pzSprN(i % 2 ? _HX.shrink : 0xe8ffd0, ts, _svRingTex(), F.g); s.material.blending = THREE.AdditiveBlending; rings.push(s); }
+        for (i = 0; i < 3; i++) { var hp = new THREE.Mesh(new THREE.PlaneGeometry(ts * 1.8, ts * 1.8), new THREE.MeshBasicMaterial({ map: _svRingTex(), color: new THREE.Color(_HX.shrink), transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide })); hp.rotation.x = -Math.PI / 2; hp.renderOrder = 161; F.g.add(hp); hoops.push(hp); }
+        var hit = false, pop = null;
+        _sigRunOwned(F.g, B.hold + 1300, function (el) {
+            var H = B.H(), e = el - H, t0 = H * 0.5, on = _pzEnv(el, t0, t0 + 120, H + 260, H + 420);
+            line.userData.set(M, chest, ts * 0.06); line.material.opacity = 0.7 * on;
+            for (var k = 0; k < rings.length; k++) { var f = ((k / rings.length) + el * 0.0014) % 1, P = _hxP(M, chest, f); rings[k].position.set(P.x, P.y, P.z); rings[k].scale.setScalar(ts * (0.95 - 0.8 * f)); rings[k].material.opacity = on * (0.35 + 0.65 * f) * (f * (H - t0) > (el - t0) ? 0 : 1); }
+            for (var n = 0; n < hoops.length; n++) { var c = _sigClamp01((e - n * 110) / 420); hoops[n].position.y = Ht * (1.05 - 1.0 * c) + 2; hoops[n].scale.setScalar(1 - 0.72 * c); hoops[n].material.opacity = (e < n * 110 || c >= 1) ? 0 : 0.95 * Math.sin(Math.min(1, c * 1.1) * Math.PI * 0.9 + 0.2); }
+            if (e >= 0 && !hit) { hit = true; _capLight(p.tx, p.ty, _HX.shrink, { i: 2.0, r: 2.6, ms: 360 }); pop = _hxSpray(F, _svStarTex(), 12, { cols: [_HX.shrink, 0xffffff], y: Ht * 0.3, out: 1.2, up: 0.7, ms: 800, size: 0.8, delay: 520 }); _fxDelay(function () { if (!_hxOff()) _sigShockRing3D(p.tx, p.ty, { color: _HX.shrink, r0: ts * 0.9, r1: ts * 0.15, ms: 260 }); }, 420); }
+            if (pop) pop(e);
+        });
+    });
+    /* WAR OF THE WORLDS: three saucers come down out of the sky and hold over the zone, each sweeping the squares with a green
+       lamp; on the hit the lamps flare, the squares under them burn, and the ships stay a while before they lift */
+    _hxReg('raceWarOfTheWorlds', function (sx, sy, p, B, V) {
+        var F = _hxAreaFrame(p), FT = F.FT, ts = F.u, def = _spellDefFor('raceWarOfTheWorlds') || {}, R = def.aoeRadius || 2, ships = [], i, yaw = _svYaw(F);
+        var zone = _hxFloor(F, _hxRadarTex(), FT * (R * 2 + 1.1), FT * (R * 2 + 1.1), _HX.grey, { add: 1 }), sweep = _hxFloor(F, _hxSweepTex(), FT * (R * 2 + 1), FT * (R * 2 + 1), _HX.grey, { add: 1, y: 0.05 });
+        for (i = 0; i < 3; i++) {
+            var a = i * 2.094 + 0.5, S = _hxProp('hx_saucer', ts * 1.25, { fit: 'w', color: 0xa8b8b0 }), hub = new THREE.Group(); F.g.add(hub);
+            if (S) hub.add(S.g);
+            var cone = _hxCard(F, _hxConeTex(), ts * 1.5, ts * 3.4, _HX.grey, { top: 1, add: 1, parent: hub, order: 159 }), spot = _hxFloor(F, _hxSoftTex(), FT * 1.3, FT * 1.3, _HX.grey, { add: 1 });
+            ships.push({ S: S, hub: hub, cone: cone, spot: spot, a: a, r: FT * (i === 0 ? 0.2 : R * 0.62), h: ts * (3.6 + i * 0.35), from: { x: Math.cos(a) * FT * 7, z: Math.sin(a) * FT * 7 }, w: 0.0011 + i * 0.0003 });
+        }
+        var hit = false;
+        _sigRunOwned(F.g, B.hold + 2900, function (el) {
+            var H = B.H(), e = el - H, a = _pzEnv(el, 0, 200, H + 2300, H + 2850), leave = _sigClamp01((e - 2100) / 700);
+            zone.material.opacity = 0.5 * _pzEnv(el, H * 0.3, H * 0.7, H + 1900, H + 2500); sweep.material.opacity = 0.5 * _pzEnv(el, H * 0.3, H * 0.7, H + 1900, H + 2500); sweep.rotation.z = -el * 0.003;
+            for (var k = 0; k < ships.length; k++) {
+                var Q = ships[k], inn = _sigEaseOutCubic(_sigClamp01((el - k * 120) / (H * 0.8))), ang = Q.a + el * Q.w, tx = Math.cos(ang) * Q.r, tz = Math.sin(ang) * Q.r;
+                var x = Q.from.x + (tx - Q.from.x) * inn, z = Q.from.z + (tz - Q.from.z) * inn, y = Q.h + ts * 6 * (1 - inn) * (1 - inn) + ts * 7 * leave * leave + Math.sin(el * 0.004 + k) * ts * 0.08;
+                Q.hub.position.set(x, y, z); if (Q.S) { Q.S.g.rotation.set(Math.sin(el * 0.003 + k) * 0.08, el * 0.004, Math.cos(el * 0.0026 + k) * 0.08); Q.S.fade(a); }
+                Q.cone.rotation.set(0, yaw, 0); var lamp = _pzEnv(el, H * 0.6, H * 0.9, H + 1700, H + 2100) * (e > 0 && e < 220 ? 1 : 0.5 + 0.12 * Math.sin(el * 0.02 + k)); Q.cone.scale.set(1, y / (ts * 3.4), 1); Q.cone.material.opacity = 0.55 * lamp;
+                Q.spot.position.x = x; Q.spot.position.z = z; Q.spot.material.opacity = 0.7 * lamp;
+            }
+            if (e >= 0 && !hit) { hit = true; _capLight(p.tx, p.ty, _HX.grey, { i: 2.4, r: 4.5, ms: 520 }); _sigShockRing3D(p.tx, p.ty, { color: _HX.grey, r0: FT * 0.4, r1: FT * (R + 0.6), ms: 520 }); }
+        });
+    }, { keepMap: 1 });
+
+    /* ──────── 🧠 THE TELEPATH + 👁 THE OCCULUS: violet, iris blue ──────── */
+    /* a band standing round a body like a barrel hoop, a drawn sheet wrapped on it */
+    function _hxBand(F, tex, r, h, color, rep) {
+        var t = tex.clone(); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(rep || 3, 1); t.needsUpdate = true;
+        var m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 28, 1, true), new THREE.MeshBasicMaterial({ map: t, color: new THREE.Color(color), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }));
+        m.renderOrder = 160; m.frustumCulled = false; F.g.add(m); return m;
+    }
+    /* PSYCHIC BARRIER: rings of thought cross from the telepath's brow to the ally; three bands of brain-wave rise round the body
+       and lock on the hit, a brain pulsing over the head for as long as they stand */
+    _hxReg('racePsychicBarrier', function (sx, sy, p, B, V) {
+        var F = _hxAreaFrame(p), ts = F.u, A = _lmxRel(F, sx, sy), Ht = _hxTop(p.tx, p.ty, ts), Hc = _hxTop(sx, sy, ts), brow = { x: A.x, y: A.y + Hc * 0.92, z: A.z }, head = { x: 0, y: Ht * 0.9, z: 0 };
+        var bands = [], th = [], i; for (i = 0; i < 3; i++) bands.push(_hxBand(F, _hxWaveTex(), ts * (0.62 + i * 0.04), ts * 0.34, i === 1 ? 0xffb0e8 : _HX.psi, 3));
+        for (i = 0; i < 5; i++) { var s = _pzSprN(_HX.psi, ts * 0.4, _svRingTex(), F.g); s.material.blending = THREE.AdditiveBlending; th.push(s); }
+        var brain = _pzSprN(0xffffff, ts * 0.5, _hxBrainTex(), F.g); brain.scale.set(ts * 0.52, ts * 0.42, 1); var floor = _hxFloor(F, _svRingTex(), ts * 1.7, ts * 1.7, _HX.psi, { add: 1 }), hit = false;
+        _sigRunOwned(F.g, B.hold + 2000, function (el) {
+            var H = B.H(), e = el - H, a = _pzEnv(el, H * 0.35, H * 0.8, H + 1500, H + 1950), lock = e < 0 ? 0 : Math.exp(-e / 180);
+            for (var k = 0; k < th.length; k++) { var f = ((k / th.length) + el * 0.0016) % 1, P = _hxP(brow, head, f, { arc: ts * 0.2 }); th[k].position.set(P.x, P.y, P.z); th[k].scale.setScalar(ts * (0.2 + 0.3 * f)); th[k].material.opacity = (V.self || V.blind) ? 0 : 0.8 * Math.sin(f * Math.PI) * _pzEnv(el, 60, 200, H, H + 200); }
+            for (var n = 0; n < bands.length; n++) { var up = _sigEaseOutCubic(_sigClamp01((el - H * 0.35 - n * 90) / (H * 0.5))); bands[n].position.y = Ht * (0.2 + 0.32 * n) * up + ts * 0.1; bands[n].rotation.y = el * 0.0016 * (n % 2 ? -1 : 1); bands[n].scale.set(1 + 0.25 * lock, 1 + 0.6 * lock, 1 + 0.25 * lock); bands[n].material.opacity = a * (0.75 + 0.25 * lock); }
+            brain.position.set(0, Ht + ts * 0.42 + Math.sin(el * 0.005) * ts * 0.04, 0); var bt = 1 + 0.12 * Math.max(0, Math.sin(el * 0.012)); brain.scale.set(ts * 0.52 * bt, ts * 0.42 * bt, 1); brain.material.opacity = a;
+            floor.material.opacity = 0.7 * a; floor.rotation.z = el * 0.001;
+            if (e >= 0 && !hit) { hit = true; _sigShockRing3D(p.tx, p.ty, { color: _HX.psi, r0: ts * 0.3, r1: ts * 1.2, ms: 360 }); _capLight(p.tx, p.ty, _HX.psi, { i: 1.8, r: 2.6, ms: 380 }); }
+        });
+    });
+    /* BRAINWASH: an old television drops in front of the victim's face with a spiral turning on its screen; the brain comes up out
+       of the head, a bar of soap goes back and forth over it in a cloud of bubbles, and on the hit it drops back in, clean */
+    _hxReg('raceBrainwash', function (sx, sy, p, B, V) {
+        var F = _hxAreaFrame(p), ts = F.u, A = _lmxRel(F, sx, sy), D = _hxDir(A), Ht = _hxTop(p.tx, p.ty, ts), Hc = _hxTop(sx, sy, ts), cd = _nbCamDir(F), rx = cd.z, rz = -cd.x;
+        var hub = new THREE.Group(); F.g.add(hub); var tv = _hxProp('hx_crt', ts * 0.6, { fit: 'h', lift: 1.2 }); if (tv) hub.add(tv.g);
+        var scr = _hxCard(F, _hxSpiralTex(), ts * 0.4, ts * 0.4, 0xe8d0ff, { parent: hub, order: 162, add: 1 }); scr.position.set(0, ts * 0.3, ts * 0.3);
+        var glow = _pzSprN(_HX.psi, ts * 1.6, _hxSoftTex(), F.g); glow.material.blending = THREE.AdditiveBlending;
+        var brain = _pzSprN(0xffffff, ts * 0.5, _hxBrainTex(), F.g), soap = _hxProp('hx_soap', ts * 0.34, { lift: 1.5 }); if (soap) F.g.add(soap.g);
+        var bub = [], i; for (i = 0; i < 14; i++) bub.push({ s: _pzSprN(0xffffff, ts * rn(0.1, 0.24), _hxBubbleTex(), F.g), x: rn(-0.3, 0.3) * ts, z: rn(-0.2, 0.2) * ts, v: rn(0.5, 1.1), d: rn(0, 1) });
+        var link = _hxStrip(F, _hxWaveTex(), _HX.psi, { add: 1 }), eyes = [_pzSprN(0xffffff, ts * 0.17, _hxSpiralTex(), F.g), _pzSprN(0xffffff, ts * 0.17, _hxSpiralTex(), F.g)], hit = false, shine = null;
+        var tvx = -D.x * ts * 0.1 + rx * ts * 0.75, tvz = -D.z * ts * 0.1 + rz * ts * 0.75;
+        _sigRunOwned(F.g, B.hold + 1700, function (el) {
+            var H = B.H(), e = el - H, drop = _sigEaseOutBack(_sigClamp01(el / 320)), a = _pzEnv(el, 0, 100, H + 1100, H + 1600);
+            hub.position.set(tvx, Ht * 0.78 + ts * 2 * (1 - drop), tvz); hub.rotation.y = Math.atan2(-tvx, -tvz); if (tv) tv.fade(a);
+            scr.rotation.z = -el * 0.007; scr.material.opacity = a * (0.8 + 0.2 * Math.sin(el * 0.05)); glow.position.set(tvx * 0.8, Ht * 0.8, tvz * 0.8); glow.material.opacity = 0.35 * a * (e > 0 && e < 200 ? 2 : 1);
+            var out = _sigEaseOutBack(_sigClamp01((el - H * 0.3) / 300)), back = _sigClamp01(e / 220), by = Ht + ts * 0.55 * out * (1 - back * back);
+            brain.position.set(0, by, 0); brain.scale.set(ts * 0.5, ts * 0.4, 1); brain.material.opacity = _pzEnv(el, H * 0.3, H * 0.3 + 100, H + 180, H + 240);
+            if (soap) { var sw = Math.sin(el * 0.016); soap.g.position.set(rx * sw * ts * 0.22, by + ts * 0.2 + Math.abs(sw) * ts * 0.03, rz * sw * ts * 0.22); soap.g.rotation.set(0.3, _svYaw(F), sw * 0.4); soap.fade(_pzEnv(el, H * 0.4, H * 0.4 + 120, H - 40, H + 80)); }
+            for (var k = 0; k < bub.length; k++) { var Q = bub[k], c = ((el - H * 0.4) * 0.0009 * Q.v + Q.d) % 1; Q.s.position.set(Q.x + Math.sin(c * 9 + k) * ts * 0.06, Ht + ts * (0.5 + 1.1 * c), Q.z); Q.s.material.opacity = el < H * 0.4 ? 0 : 0.9 * Math.sin(c * Math.PI) * _pzEnv(el, H * 0.4, H * 0.6, H + 500, H + 1100); }
+            if (!V.blind) { link.userData.set({ x: A.x, y: A.y + Hc * 0.92, z: A.z }, { x: tvx, y: Ht * 0.78 + ts * 0.5, z: tvz }, ts * 0.2); link.material.opacity = 0.7 * _pzEnv(el, 100, 300, H + 200, H + 500); if (link.material.map) link.material.map.offset.x = el * 0.002; }
+            for (var n = 0; n < 2; n++) { var s = n ? 1 : -1; eyes[n].position.set(rx * s * ts * 0.09 + cd.x * ts * 0.22, Ht * 0.9, rz * s * ts * 0.09 + cd.z * ts * 0.22); eyes[n].material.rotation = -el * 0.01; eyes[n].material.opacity = e < 0 ? 0 : _pzEnv(e, 60, 200, 1000, 1500); }
+            if (e >= 0 && !hit) { hit = true; _sigShockRing3D(p.tx, p.ty, { color: _HX.psi, r0: ts * 1.1, r1: ts * 0.2, ms: 320 }); _capLight(p.tx, p.ty, _HX.psi, { i: 2.0, r: 2.6, ms: 360 }); shine = _hxSpray(F, _svStarTex(), 9, { cols: [0xffffff, 0xd8f4ff], y: Ht * 0.95, out: 0.8, up: 0.8, ms: 800, size: 0.8, delay: 200 }); }
+            if (shine) shine(e);
+        });
+    }, { needTarget: 1 });
+
+    /* PUPIL SHIELD: a great eye opens in front of the ally; on the hit it blinks once and the lids stay half shut round the iris,
+       which looks wherever the danger is */
+    _hxReg('racePupilShield', function (sx, sy, p, B, V) {
+        var F = _hxAreaFrame(p), ts = F.u, Ht = _hxTop(p.tx, p.ty, ts), cd = _nbCamDir(F), hub = new THREE.Group(); hub.position.set(cd.x * ts * 0.55, Ht * 0.55, cd.z * ts * 0.55); F.g.add(hub);
+        var S = Math.max(ts * 1.5, Ht * 1.15), eye = _hxCard(F, _hxEyeTex(), S, S, 0xffffff, { parent: hub, order: 160 }), up = _hxCard(F, _hxLidTex(), S * 1.04, S * 0.52, 0xffffff, { top: 1, parent: hub, order: 161 }), lo = _hxCard(F, _hxLidTex(), S * 1.04, S * 0.52, 0xffffff, { top: 1, parent: hub, order: 161 });
+        up.position.y = S * 0.52; lo.position.y = -S * 0.52; lo.scale.y = -1;
+        var floor = _hxFloor(F, _svRingTex(), ts * 1.9, ts * 1.9, _HX.iris, { add: 1 }), hit = false;
+        _sigRunOwned(F.g, B.hold + 1900, function (el) {
+            var H = B.H(), e = el - H, a = _pzEnv(el, H * 0.3, H * 0.5, H + 1400, H + 1850);
+            _hxFaceCam(hub, F);
+            var open = _sigEaseOutCubic(_sigClamp01((el - H * 0.45) / (H * 0.4))), blink = e >= 0 && e < 260 ? Math.sin(e / 260 * Math.PI) : 0, shut = Math.max(1 - open, blink, e > 260 ? 0.22 : 0);
+            up.scale.y = 0.12 + 1.9 * shut; lo.scale.y = -(0.12 + 1.9 * shut); up.material.opacity = lo.material.opacity = a;
+            eye.material.opacity = 0.62 * a; eye.scale.setScalar(1 + 0.03 * Math.sin(el * 0.006)); eye.position.set(Math.sin(el * 0.0021) * S * 0.04, Math.cos(el * 0.0017) * S * 0.03, 0);
+            floor.material.opacity = 0.7 * a; floor.rotation.z = -el * 0.001;
+            if (e >= 0 && !hit) { hit = true; _sigShockRing3D(p.tx, p.ty, { color: _HX.iris, r0: ts * 0.3, r1: ts * 1.3, ms: 380 }); _capLight(p.tx, p.ty, _HX.iris, { i: 1.8, r: 2.6, ms: 380 }); }
+        });
+    });
+    /* HYPNOTIC PULSE keeps the look it has (the spiral over the nine squares, a spiral a head): judged strong on the capture sheet */
+    /* DEATH GAZE: the iris fixes on the victim (a ring that tightens on the square); on the hit a black ray with a red edge goes
+       from the eye through the body, a skull lifts out of it and the floor veins red */
+    _hxReg('raceDeathGaze', function (sx, sy, p, B, V) {
+        var F = _hxAreaFrame(p), FT = F.FT, ts = F.u, A = _lmxRel(F, sx, sy), D = _hxDir(A), Ht = _hxTop(p.tx, p.ty, ts), Hc = _hxTop(sx, sy, ts), chest = { x: 0, y: Ht * 0.62, z: 0 };
+        var eyeP = V.blind ? { x: D.x * ts * 2, y: Ht + ts * 2.5, z: D.z * ts * 2 } : { x: A.x - D.x * ts * 0.3, y: A.y + Hc * 0.6, z: A.z - D.z * ts * 0.3 };
+        var lock = _hxFloor(F, _hxEyeTex(), FT * 1.6, FT * 1.6, 0xff5a6a, { add: 1 }), red = _hxStrip(F, _hxBeamTex(), 0xff1a2a, { add: 1 }), blk = _hxStrip(F, _hxBeamTex(), 0x050006, { order: 161 }), sight = _hxStrip(F, _hxBeamTex(), 0xff1a2a, { add: 1 });
+        var veins = _hxFloor(F, _hxCrackTex(), FT * 1.3, FT * 1.3, 0xd0141e, { add: 1, y: 0.05 }), skull = _hxProp('hx_skull', ts * 0.75, { lift: 1.5 }); if (skull) F.g.add(skull.g);
+        var pupil = _pzSprN(0xff2030, ts * 0.9, _hxSoftTex(), F.g); pupil.material.blending = THREE.AdditiveBlending; pupil.position.set(eyeP.x, eyeP.y, eyeP.z); var hit = false;
+        _sigRunOwned(F.g, B.hold + 1600, function (el) {
+            var H = B.H(), e = el - H, on = e < 0 ? 0 : _pzEnv(e, 0, 30, 360, 520);
+            lock.scale.setScalar(1.5 - 0.9 * _sigEaseOutCubic(_sigClamp01(el / H))); lock.rotation.z = el * 0.002; lock.material.opacity = 0.8 * _pzEnv(el, 0, 160, H + 200, H + 500);
+            sight.userData.set(eyeP, chest, ts * 0.04); sight.material.opacity = e < 0 ? 0.6 * _pzEnv(el, H * 0.4, H * 0.6, H, H + 1) : 0;
+            red.userData.set(eyeP, chest, ts * (0.5 + 0.1 * Math.sin(el * 0.07))); red.material.opacity = on; blk.userData.set(eyeP, chest, ts * 0.2); blk.material.opacity = on;
+            pupil.material.opacity = V.blind ? 0 : Math.max(on, 0.7 * _pzEnv(el, H * 0.3, H, H, H + 1)); pupil.scale.setScalar(ts * (0.4 + 0.9 * _sigClamp01(el / H) + 0.5 * on));
+            if (e >= 0 && !hit) { hit = true; _shake(6); _capLight(p.tx, p.ty, 0xff1a2a, { i: 2.8, r: 3.0, ms: 420 }); _sigSparks(p.tx, p.ty, 'dark-flame', 12, { z: Ht * 0.6, vxy: 100, vz0: 40, vz1: 220, gravity: 60 }); }
+            if (skull) { var up = _sigEaseOutCubic(_sigClamp01(e / 700)); skull.g.position.set(0, Ht * 0.7 + ts * 1.1 * up, 0); skull.g.rotation.y = _svYaw(F) + Math.sin(e * 0.004) * 0.3; skull.g.scale.setScalar(0.6 + 0.5 * up); skull.fade(e < 0 ? 0 : 0.9 * _pzEnv(e, 0, 100, 600, 1100)); }
+            veins.material.opacity = 0.9 * _pzEnv(e, 0, 80, 800, 1500); veins.scale.setScalar(0.4 + 0.6 * _sigEaseOutCubic(_sigClamp01(e / 300)));
+        });
+    });
+
+    /* ──────── 🌙 THE DREAMEATER + 👻 THE GHOST: moon silver, grave green ──────── */
+    function _hxZTex() { return _pzTex('hx-z', 64, 64, function (g) { g.strokeStyle = '#ffffff'; g.lineWidth = 9; g.lineJoin = 'round'; g.lineCap = 'round'; g.beginPath(); g.moveTo(14, 14); g.lineTo(50, 14); g.lineTo(14, 50); g.lineTo(50, 50); g.stroke(); }); }
+    function _hxSheepTex() {   /* a sheep jumping, the thing a sleeper counts */
+        return _pzTex('hx-sheep', 128, 96, function (g) {
+            g.fillStyle = '#ffffff'; for (var i = 0; i < 7; i++) { g.beginPath(); g.arc(40 + (i % 4) * 16, 40 + (i > 3 ? 16 : 0) + (i % 2) * 4, 17, 0, 6.29); g.fill(); }
+            g.fillStyle = '#2a2233'; g.beginPath(); g.ellipse(104, 40, 13, 10, 0.3, 0, 6.29); g.fill(); g.fillRect(40, 66, 6, 22); g.fillRect(58, 68, 6, 22); g.fillRect(76, 68, 6, 22); g.fillRect(90, 64, 6, 22);
+        });
+    }
+    /* DREAM SIPHON: the victim's dream comes up out of its head as a cloud with a sheep in it; on the hit the eater draws the
+       cloud in along a pale ribbon and swallows it, and only the Z's are left over the head */
+    _hxReg('raceDreamSiphon', function (sx, sy, p, B, V) {
+        var F = _hxAreaFrame(p), ts = F.u, A = _lmxRel(F, sx, sy), Ht = _hxTop(p.tx, p.ty, ts), Hc = _hxTop(sx, sy, ts), head = { x: 0, y: Ht + ts * 0.75, z: 0 }, mouth = { x: A.x, y: A.y + Hc * 0.8, z: A.z };
+        var hub = new THREE.Group(); F.g.add(hub); var cloud = _hxCard(F, _hxCloudTex(), ts * 1.5, ts * 1.0, 0xe8dcff, { parent: hub, order: 161 }), sheep = _hxCard(F, _hxSheepTex(), ts * 0.6, ts * 0.45, 0xffffff, { parent: hub, order: 162 });
+        var puffs = [_pzSprN(0xe8dcff, ts * 0.16, _hxSoftTex(), F.g), _pzSprN(0xe8dcff, ts * 0.24, _hxSoftTex(), F.g)], rib = _hxStrip(F, _hxSoulTex(), 0xd8c8ff, { add: 1 }), zs = [], i, hit = false, got = false;
+        for (i = 0; i < 3; i++) zs.push(_pzSprN(0xcfc0ff, ts * 0.3, _hxZTex(), F.g));
+        _sigRunOwned(F.g, B.hold + 1700, function (el) {
+            var H = B.H(), e = el - H, out = _sigEaseOutBack(_sigClamp01((el - H * 0.15) / (H * 0.5))), pull = V.blind ? 0 : _sigEaseInCubic(_sigClamp01(e / 420)), P = _hxP(head, mouth, pull, { arc: ts * 0.5 });
+            _hxFaceCam(hub, F); hub.position.set(P.x, P.y - ts * 0.5 * (1 - out) * (1 - pull), P.z); hub.scale.setScalar(Math.max(0.001, out * (1 - 0.85 * pull)));
+            cloud.material.opacity = 0.95 * (V.blind ? _pzEnv(e, -9999, -9998, 100, 400) : 1 - _sigClamp01((e - 380) / 80)); sheep.position.set(Math.sin(el * 0.004) * ts * 0.3, Math.abs(Math.sin(el * 0.004)) * ts * 0.14, 1); sheep.material.opacity = cloud.material.opacity;
+            for (var k = 0; k < 2; k++) { puffs[k].position.set(0, Ht + ts * (0.15 + 0.2 * k), 0); puffs[k].material.opacity = e < 0 ? 0.9 * _sigClamp01((el - H * 0.1 * (k + 1)) / 120) : 0; }
+            if (!V.blind) { rib.userData.set(head, P, ts * 0.3); rib.material.opacity = e < 0 ? 0 : 0.8 * _pzEnv(e, 0, 60, 380, 560); }
+            if (e >= 0 && !hit) { hit = true; _sigSparks(p.tx, p.ty, 'sparkle', 10, { z: Ht + ts * 0.6, vxy: 120, vz0: 20, vz1: 150 }); }
+            if (e >= 400 && !got && !V.blind) { got = true; _sigShockRing3D(sx, sy, { color: 0xcfc0ff, r0: ts * 0.9, r1: ts * 0.2, ms: 300 }); _capLight(sx, sy, 0xcfc0ff, { i: 1.8, r: 2.4, ms: 320 }); }
+            for (var n = 0; n < zs.length; n++) { var c = ((Math.max(0, e) * 0.0008) + n / 3) % 1; zs[n].position.set(ts * (0.2 + 0.3 * c), Ht + ts * (0.1 + 0.9 * c), 0); zs[n].scale.setScalar(ts * (0.15 + 0.25 * c)); zs[n].material.opacity = e < 300 ? 0 : Math.sin(c * Math.PI) * _pzEnv(e, 300, 500, 1200, 1650); }
+        });
+    }, { needTarget: 1 });
+    /* CUT THE CORD: every sleeper hangs by a silver cord; it shows above the victim, running up out of sight. A pair of scissors
+       comes in open, and on the hit they shut: the cord parts, the top half whips away upward and the bottom falls */
+    _hxReg('raceCutTheCord', function (sx, sy, p, B, V) {
+        var F = _hxAreaFrame(p), ts = F.u, A = _lmxRel(F, sx, sy), Ht = _hxTop(p.tx, p.ty, ts), cd = _nbCamDir(F), rx = cd.z, rz = -cd.x, cutY = Ht + ts * 0.9, topY = Ht + ts * 6;
+        var lo = _hxStrip(F, _hxBeamTex(), 0xe8f0ff, { add: 1 }), hi = _hxStrip(F, _hxBeamTex(), 0xe8f0ff, { add: 1 }), loG = _hxStrip(F, _hxBeamTex(), 0x9ab0ff, { add: 1 }), hiG = _hxStrip(F, _hxBeamTex(), 0x9ab0ff, { add: 1 });
+        var hub = new THREE.Group(); F.g.add(hub); var sc = _hxProp('hx_scissors', ts * 1.3, { fit: 'w', lift: 2.6 }); if (sc) hub.add(sc.g);
+        var knot = _pzSprN(0xffffff, ts * 0.5, _hxSoftTex(), F.g); knot.material.blending = THREE.AdditiveBlending; var hit = false, snip = null;
+        _sigRunOwned(F.g, B.hold + 1500, function (el) {
+            var H = B.H(), e = el - H, show = _pzEnv(el, 0, H * 0.3, H + 900, H + 1400), sway = Math.sin(el * 0.004) * ts * 0.08;
+            var head = { x: 0, y: Ht * 0.95, z: 0 }, fall = e > 0 ? _sigClamp01(e / 500) : 0, whip = e > 0 ? _sigEaseInCubic(_sigClamp01(e / 450)) : 0;
+            var cutLo = { x: sway + rx * ts * 0.5 * fall, y: cutY - (cutY - Ht * 0.2) * fall * fall, z: rz * ts * 0.5 * fall }, cutHi = { x: sway, y: cutY + (topY - cutY) * whip, z: 0 }, top = { x: sway * 2, y: topY, z: 0 };
+            lo.userData.set(head, cutLo, ts * 0.07); loG.userData.set(head, cutLo, ts * 0.24); hi.userData.set(cutHi, top, ts * 0.07); hiG.userData.set(cutHi, top, ts * 0.24);
+            lo.material.opacity = show * (1 - fall); loG.material.opacity = 0.5 * show * (1 - fall); hi.material.opacity = show * (1 - whip); hiG.material.opacity = 0.5 * show * (1 - whip);
+            var come = _sigEaseOutCubic(_sigClamp01((el - H * 0.3) / (H * 0.55))), from = V.blind ? { x: rx * ts * 3, y: cutY + ts, z: rz * ts * 3 } : { x: A.x, y: A.y + ts * 1.2, z: A.z };
+            hub.position.set(from.x + (rx * ts * 0.35 - from.x) * come, from.y + (cutY - from.y) * come, from.z + (rz * ts * 0.35 - from.z) * come); _hxFaceCam(hub, F);
+            if (sc) { sc.g.rotation.z = (e < 0 ? 0.25 * Math.sin(el * 0.02) : 0); sc.g.scale.setScalar(e >= 0 && e < 120 ? 1.15 : 1); sc.fade(_pzEnv(el, H * 0.3, H * 0.45, H + 500, H + 800)); }
+            knot.position.set(sway, cutY, 0); knot.material.opacity = e < 0 ? 0.5 * show * (0.6 + 0.4 * Math.sin(el * 0.02)) : _pzEnv(e, 0, 30, 120, 300);
+            if (e >= 0 && !hit) { hit = true; _shake(4); _capLight(p.tx, p.ty, 0xe8f0ff, { i: 2.4, r: 2.6, ms: 300 }); snip = _hxSpray(F, _svStarTex(), 14, { cols: [0xffffff, 0x9ab0ff], y: cutY, out: 1.4, up: 0.6, ms: 700, size: 0.7 }); }
+            if (snip) snip(e);
+        });
+    }, { needTarget: 1 });
+    /* NIGHTMARE PULSE: the nightmare comes up through the floor of the nine squares as one black cloud with eyes; on the hit its
+       jaws shut over the whole patch */
+    _hxReg('raceNightmarePulse', function (sx, sy, p, B, V) {
+        var F = _hxAreaFrame(p), FT = F.FT, ts = F.u, tiles = _hxArea(p.tx, p.ty, 1), W = FT * 3.2;
+        var dark = _hxFloor(F, _hxBlotTex(), W * 1.1, W * 1.1, 0x0c0418, {}), hub = new THREE.Group(); F.g.add(hub);
+        var cloud = _hxCard(F, _hxCloudTex(), W, W * 0.62, 0x1a0c2c, { foot: 1, parent: hub, order: 159 }), eyes = _hxCard(F, _hxEyesTex(), W * 0.42, W * 0.16, 0xff3a5a, { parent: hub, order: 160, add: 1 }); eyes.position.y = W * 0.4;
+        var up = _hxCard(F, _hxFangTex(), W * 0.8, ts * 1.1, 0xf4ecff, { top: 1, parent: hub, order: 162 }), lo = _hxCard(F, _hxFangTex(), W * 0.8, ts * 1.1, 0xf4ecff, { top: 1, parent: hub, order: 162 }); lo.scale.y = -1;
+        var hit = false;
+        _sigRunOwned(F.g, B.hold + 1500, function (el) {
+            var H = B.H(), e = el - H, a = _pzEnv(el, 0, H * 0.4, H + 900, H + 1450), rise = _sigEaseOutCubic(_sigClamp01(el / (H * 0.8))), bite = _sigClamp01((e + 110) / 110), open = e < -110 ? rise : 1 - bite * bite;
+            dark.material.opacity = 0.8 * a; dark.rotation.z = el * 0.0006; hub.rotation.y = _svYaw(F); hub.scale.set(1, Math.max(0.001, rise), 1);
+            cloud.material.opacity = 0.85 * a; eyes.material.opacity = a * (0.7 + 0.3 * Math.sin(el * 0.02)); eyes.scale.y = Math.sin(el * 0.0031) > 0.96 ? 0.1 : 1;
+            up.position.y = ts * (1.0 + 1.3 * open); lo.position.y = ts * (1.0 - 0.95 * open); up.material.opacity = lo.material.opacity = a * _sigClamp01((el - H * 0.35) / 200) * (1 - _sigClamp01((e - 350) / 300));
+            if (e >= 0 && !hit) { hit = true; _shake(7); _capLight(p.tx, p.ty, 0x9a4aff, { i: 2.4, r: 4.0, ms: 380 }); _sigShockRing3D(p.tx, p.ty, { color: 0x9a4aff, r0: FT * 0.3, r1: FT * 1.8, ms: 420 }); for (var q = 0; q < tiles.length; q++) _sigSparks(tiles[q].x, tiles[q].y, 'shadow-wisp', 3, { z: 10, vxy: 90, vz0: 40, vz1: 200, gravity: -20 }); }
+        });
+    });
+    /* ETERNAL SLUMBER: night comes down over the victim's square: the moon lowers itself over it, a pillow slides under the head,
+       and on the hit two great lids close over the body; feathers and Z's are what is left */
+    _hxReg('raceEternalSlumber', function (sx, sy, p, B, V) {
+        var F = _hxAreaFrame(p), FT = F.FT, ts = F.u, Ht = _hxTop(p.tx, p.ty, ts), cd = _nbCamDir(F);
+        var night = _hxFloor(F, _hxSoftTex(), FT * 2.6, FT * 2.6, 0x060a2a, {}), stars = _hxFloor(F, _hxRadarTex(), FT * 1.8, FT * 1.8, 0x8aa0ff, { add: 1, y: 0.05 });
+        var moon = _hxProp('hx_moon', ts * 1.5, { lift: 1.6 }), halo = _pzSprN(0xbfd0ff, ts * 3.2, _hxSoftTex(), F.g); halo.material.blending = THREE.AdditiveBlending; if (moon) F.g.add(moon.g);
+        var pil = _hxProp('hx_pillow', ts * 0.9, { fit: 'w', lift: 1.5 }); if (pil) F.g.add(pil.g);
+        var hub = new THREE.Group(); hub.position.set(cd.x * ts * 0.5, Ht * 0.55, cd.z * ts * 0.5); F.g.add(hub); var S = Math.max(ts * 1.5, Ht * 1.2);
+        var up = _hxCard(F, _hxLidTex(), S, S * 0.5, 0x1a1640, { top: 1, parent: hub, order: 162 }), lo = _hxCard(F, _hxLidTex(), S, S * 0.5, 0x1a1640, { top: 1, parent: hub, order: 162 }); up.position.y = S * 0.5; lo.position.y = -S * 0.5;
+        var zs = [], i, hit = false, fe = null; for (i = 0; i < 4; i++) zs.push(_pzSprN(0xcfd8ff, ts * 0.3, _hxZTex(), F.g));
+        _sigRunOwned(F.g, B.hold + 2100, function (el) {
+            var H = B.H(), e = el - H, a = _pzEnv(el, 0, H * 0.4, H + 1500, H + 2050), down = _sigEaseOutCubic(_sigClamp01(el / (H * 0.9)));
+            night.material.opacity = 0.75 * a; stars.material.opacity = 0.5 * a; stars.rotation.z = el * 0.0004;
+            var my = Ht + ts * (1.3 + 4 * (1 - down)); if (moon) { moon.g.position.set(-cd.x * ts * 0.3, my, -cd.z * ts * 0.3); moon.g.rotation.y = el * 0.0006; moon.fade(a); } halo.position.set(-cd.x * ts * 0.3, my, -cd.z * ts * 0.3); halo.material.opacity = 0.4 * a;
+            if (pil) { var sl = _sigEaseOutBack(_sigClamp01((el - H * 0.4) / 320)); pil.g.position.set(-cd.x * ts * 0.35 * sl + cd.z * ts * 1.6 * (1 - sl), Ht * 0.78, -cd.z * ts * 0.35 * sl - cd.x * ts * 1.6 * (1 - sl)); pil.g.rotation.set(1.1, _svYaw(F), 0); pil.fade(_pzEnv(el, H * 0.4, H * 0.5, H + 1300, H + 1800)); }
+            _hxFaceCam(hub, F); var shut = _sigEaseInCubic(_sigClamp01((e + 260) / 260)); up.scale.y = 0.1 + 1.95 * shut; lo.scale.y = -(0.1 + 1.95 * shut); up.material.opacity = lo.material.opacity = 0.85 * _pzEnv(e, -260, -200, 500, 900);
+            if (e >= 0 && !hit) { hit = true; _capLight(p.tx, p.ty, 0x8aa0ff, { i: 1.6, r: 2.8, ms: 420 }); _sigShockRing3D(p.tx, p.ty, { color: 0x8aa0ff, r0: ts * 0.3, r1: ts * 1.4, ms: 520 }); fe = _hxSpray(F, _pzTex('hx-feather', 32, 64, function (g) { g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(16, 30, 8, 26, 0, 0, 6.29); g.fill(); g.strokeStyle = '#b8c0d8'; g.lineWidth = 2; g.beginPath(); g.moveTo(16, 4); g.lineTo(16, 62); g.stroke(); }), 14, { cols: [0xffffff, 0xe0e8ff], y: Ht * 0.8, out: 1.2, up: 1.2, grav: 0.6, ms: 1900, size: 0.7 }); }
+            if (fe) fe(e);
+            for (var n = 0; n < zs.length; n++) { var c = ((Math.max(0, e) * 0.0006) + n / 4) % 1; zs[n].position.set(ts * (0.25 + 0.4 * c), Ht + ts * (0.05 + 1.1 * c), 0); zs[n].scale.setScalar(ts * (0.16 + 0.3 * c)); zs[n].material.opacity = e < 200 ? 0 : Math.sin(c * Math.PI) * _pzEnv(e, 200, 400, 1500, 2000); }
+        });
+    }, { needTarget: 1 });
+
+    /* HAUNT: a headstone comes up out of the floor behind the victim; the ghost's wisp circles the body twice and, on the hit,
+       goes into its back. Cold handprints stay on the floor round it */
+    _hxReg('raceHaunt', function (sx, sy, p, B, V) {
+        var F = _hxAreaFrame(p), FT = F.FT, ts = F.u, A = _lmxRel(F, sx, sy), D = _hxDir(A), Ht = _hxTop(p.tx, p.ty, ts);
+        var tomb = _hxProp('hx_tomb', ts * 1.25, { foot: 1, lift: 1.3 }); if (tomb) F.g.add(tomb.g);
+        var wisp = _pzSprN(_HX.soul, ts * 0.9, _hxSoulTex(), F.g), glow = _pzSprN(_HX.soul, ts * 1.4, _hxSoftTex(), F.g); glow.material.blending = THREE.AdditiveBlending;
+        var dirt = _hxFloor(F, _hxBlotTex(), FT * 0.8, FT * 0.5, 0x1a140c, { x: -D.x * FT * -0.3, z: -D.z * FT * -0.3 }), prints = [], i;
+        for (i = 0; i < 4; i++) prints.push(_hxFloor(F, _hxPrintTex(), FT * 0.26, FT * 0.3, 0xbfeee0, { add: 1, x: Math.cos(i * 1.57 + 0.6) * FT * 0.36, z: Math.sin(i * 1.57 + 0.6) * FT * 0.36, rot: i * 1.57, y: 0.05 }));
+        var hit = false;
+        _sigRunOwned(F.g, B.hold + 1900, function (el) {
+            var H = B.H(), e = el - H, a = _pzEnv(el, 0, 200, H + 1400, H + 1850), up = _sigEaseOutBack(_sigClamp01((el - H * 0.1) / (H * 0.5)));
+            if (tomb) { tomb.g.position.set(D.x * ts * 0.75, -ts * 1.3 * (1 - up), D.z * ts * 0.75); tomb.g.rotation.set(0, _svYaw(F), Math.sin(el * 0.03) * 0.03 * (1 - up)); tomb.fade(a); }
+            dirt.material.opacity = 0.8 * a;
+            var t = _sigClamp01(el / H), ang = t * Math.PI * 4 + 1, r = ts * 0.9 * (1 - 0.8 * t * t), wy = Ht * (1.1 - 0.5 * t);
+            wisp.position.set(Math.cos(ang) * r, wy, Math.sin(ang) * r); wisp.scale.set(ts * 0.6, ts * 0.9, 1); wisp.material.opacity = e < 0 ? 0.95 * _sigClamp01(el / 160) : 1 - _sigClamp01(e / 140); glow.position.copy(wisp.position); glow.material.opacity = 0.5 * wisp.material.opacity + 0.8 * _pzEnv(e, 0, 60, 300, 700); if (e > 0) glow.position.set(0, Ht * 0.6, 0);
+            for (var k = 0; k < prints.length; k++) prints[k].material.opacity = 0.75 * _pzEnv(e, k * 120, k * 120 + 150, 1100, 1700);
+            if (e >= 0 && !hit) { hit = true; _capLight(p.tx, p.ty, _HX.soul, { i: 2.0, r: 2.6, ms: 380 }); _sigShockRing3D(p.tx, p.ty, { color: _HX.soul, r0: ts * 1.0, r1: ts * 0.2, ms: 300 }); _sigSparks(p.tx, p.ty, 'frost-mist', 8, { z: Ht * 0.5, vxy: 60, vz0: 10, vz1: 60 }); }
+        });
+    }, { needTarget: 1 });
+    /* COLD SPOT: frost creeps over the floor of the patch in ferns, square by square from the middle, breath-mist lying on it;
+       on the hit hands that are not there press their prints into the ice */
+    _hxReg('raceColdSpot', function (sx, sy, p, B, V) {
+        var F = _hxAreaFrame(p), FT = F.FT, ts = F.u, def = _spellDefFor('raceColdSpot') || {}, R = def.aoeRadius != null ? def.aoeRadius : 1, tiles = _hxArea(p.tx, p.ty, R), fr = [], pr = [], i;
+        for (i = 0; i < tiles.length; i++) { var O = _lmxRel(F, tiles[i].x, tiles[i].y), d = Math.abs(tiles[i].x - p.tx) + Math.abs(tiles[i].y - p.ty); fr.push({ m: _hxFloor(F, _hxFrostTex(), FT * 1.02, FT * 1.02, 0xd8f4ff, { add: 1, x: O.x, z: O.z, y: O.y / FT + 0.04, rot: (i % 4) * 1.5708 }), d: d }); pr.push(_hxFloor(F, _hxPrintTex(), FT * 0.3, FT * 0.34, 0xffffff, { x: O.x + rn(-0.2, 0.2) * FT, z: O.z + rn(-0.2, 0.2) * FT, y: O.y / FT + 0.06, rot: rn(0, 6.28) })); }
+        var chill = _hxFloor(F, _hxSoftTex(), FT * (R * 2 + 1.6), FT * (R * 2 + 1.6), 0x8fd0ff, { add: 1 }), hit = false, lastM = 0;
+        _sigRunOwned(F.g, B.hold + 2200, function (el) {
+            var H = B.H(), e = el - H, a = _pzEnv(el, 0, 200, H + 1600, H + 2150);
+            chill.material.opacity = 0.25 * a;
+            for (var k = 0; k < fr.length; k++) { var g = _sigEaseOutCubic(_sigClamp01((el - fr[k].d * H * 0.22) / (H * 0.5))); fr[k].m.scale.setScalar(Math.max(0.001, g)); fr[k].m.material.opacity = 0.85 * a; pr[k].material.opacity = 0.8 * _pzEnv(e, k * 60, k * 60 + 120, 1200, 1900); }
+            if (el - lastM > 160 && el < H + 1400) { lastM = el; var T = tiles[(Math.random() * tiles.length) | 0]; _sigSparks(T.x, T.y, 'frost-mist', 1, { z: 6, vxy: 30, vz0: 8, vz1: 40, gravity: -6 }); }
+            if (e >= 0 && !hit) { hit = true; _capLight(p.tx, p.ty, 0x8fd0ff, { i: 2.0, r: 3.6, ms: 420 }); _sigShockRing3D(p.tx, p.ty, { color: 0xd8f4ff, r0: FT * 0.3, r1: FT * (R + 0.7), ms: 480 }); }
+        });
+    });
+    /* BOO: a sheet ghost as tall as two men comes up behind the victim and leans over it; on the hit it shouts, and the victim's
+       own soul jumps a head's height out of its body and falls back in */
+    _hxReg('raceBoo', function (sx, sy, p, B, V) {
+        var F = _hxAreaFrame(p), ts = F.u, A = _lmxRel(F, sx, sy), D = _hxDir(A), Ht = _hxTop(p.tx, p.ty, ts), S = Math.max(ts * 2.4, Ht * 1.7);
+        var hub = new THREE.Group(); hub.position.set(D.x * ts * 0.7, 0, D.z * ts * 0.7); F.g.add(hub);
+        var boo = _hxCard(F, _hxBooTex(), S * 0.8, S, 0xf4fff8, { foot: 1, parent: hub, order: 161 }), soul = _pzSprN(_HX.soul, ts, _hxSoulTex(), F.g), lines = [], i, hit = false;
+        for (i = 0; i < 6; i++) lines.push(_hxStrip(F, _hxBeamTex(), 0xffffff, { add: 1 }));
+        _sigRunOwned(F.g, B.hold + 1300, function (el) {
+            var H = B.H(), e = el - H, up = _sigEaseOutCubic(_sigClamp01((el - H * 0.3) / (H * 0.5))), shout = e >= 0 ? Math.exp(-e / 220) : 0;
+            hub.rotation.set(0, _svYaw(F), 0); hub.scale.set(1 + 0.25 * shout, Math.max(0.001, up) * (1 + 0.2 * shout), 1); boo.rotation.x = 0; boo.position.x = Math.sin(el * 0.05) * ts * 0.05 * shout;
+            boo.material.opacity = (e < 0 ? 0.55 * up : 0.95) * (1 - _sigClamp01((e - 600) / 500));
+            var j = e < 0 ? 0 : Math.sin(_sigClamp01(e / 700) * Math.PI); soul.position.set(0, Ht * 0.7 + Ht * 0.9 * j, 0); soul.scale.set(ts * 0.6, ts * 0.9, 1); soul.material.opacity = e < 0 ? 0 : 0.9 * _pzEnv(e, 0, 60, 560, 700);
+            for (var k = 0; k < lines.length; k++) { var an = k * 1.047 + 0.3, r0 = ts * 0.7, r1 = ts * (0.9 + 0.9 * _sigClamp01(e / 200)); lines[k].userData.set({ x: Math.cos(an) * r0 * -D.z, y: Ht * 0.9 + Math.sin(an) * r0, z: Math.cos(an) * r0 * D.x }, { x: Math.cos(an) * r1 * -D.z, y: Ht * 0.9 + Math.sin(an) * r1, z: Math.cos(an) * r1 * D.x }, ts * 0.06); lines[k].material.opacity = e < 0 ? 0 : _pzEnv(e, 0, 40, 200, 380); }
+            if (e >= 0 && !hit) { hit = true; _shake(6); _capLight(p.tx, p.ty, 0xe8fff4, { i: 2.4, r: 2.8, ms: 300 }); _sigShockRing3D(p.tx, p.ty, { color: 0xe8fff4, r0: ts * 0.3, r1: ts * 1.5, ms: 320 }); }
+        });
+    }, { needTarget: 1 });
+
+    /* ──────── 🔷 THE MACHINE ELVES + 🦋 THE MONARCH ──────── */
+    /* PRISM MIRROR and PULSE LATTICE keep the looks they have (the folding prism, the beams between prisms): judged on the sheet */
+    function _hxPaneTex() {   /* a standing mirror: a thin bright frame, glass with two slanting shines */
+        return _pzTex('hx-pane', 128, 256, function (g) {
+            var gr = g.createLinearGradient(0, 0, 128, 256); gr.addColorStop(0, 'rgba(190,240,255,0.85)'); gr.addColorStop(0.5, 'rgba(120,160,255,0.55)'); gr.addColorStop(1, 'rgba(230,170,255,0.85)'); g.fillStyle = gr; g.fillRect(8, 8, 112, 240);
+            g.fillStyle = 'rgba(255,255,255,0.75)'; g.beginPath(); g.moveTo(20, 120); g.lineTo(70, 14); g.lineTo(92, 14); g.lineTo(20, 170); g.closePath(); g.fill(); g.beginPath(); g.moveTo(60, 244); g.lineTo(110, 130); g.lineTo(110, 160); g.lineTo(74, 244); g.closePath(); g.fill();
+            g.strokeStyle = '#ffffff'; g.lineWidth = 7; g.strokeRect(8, 8, 112, 240);
+        });
+    }
+    function _hxDialTex() {   /* the spectrum as a ring, with tick marks */
+        return _pzTex('hx-dial', 256, 256, function (g) {
+            for (var i = 0; i < 72; i++) { g.strokeStyle = 'hsl(' + (i * 5) + ',100%,62%)'; g.lineWidth = 16; g.beginPath(); g.arc(128, 128, 104, i * 0.0873, (i + 1.2) * 0.0873); g.stroke(); }
+            g.strokeStyle = '#ffffff'; g.lineWidth = 3; for (var k = 0; k < 24; k++) { var a = k * 0.2618; g.beginPath(); g.moveTo(128 + Math.cos(a) * 84, 128 + Math.sin(a) * 84); g.lineTo(128 + Math.cos(a) * (k % 3 ? 90 : 76), 128 + Math.sin(a) * (k % 3 ? 90 : 76)); g.stroke(); }
+        });
+    }
+    /* MIRROR BLINK: a mirror stands up in front of the elf and it steps into it; the glass breaks behind it, and a second mirror
+       stands on the square where it comes out. Two beats (the windup at home, the burst at the far end), wired by hand */
+    function _hxMirrorPane(x, y, arrive) {
+        if (!_pzSeen(x, y)) return;
+        var F = _nrvFrame(x, y), FT = F.ts, ts = FT * _HX_U, Ht = _hxTop(x, y, ts) || ts, S = Math.max(ts * 1.5, Ht * 1.35);
+        var pane = _hxCard(F, _hxPaneTex(), S * 0.6, S, 0xffffff, { foot: 1, order: 161 }), glow = _hxCard(F, _hxPaneTex(), S * 0.66, S * 1.04, 0x9fe8ff, { foot: 1, add: 1, order: 160 }), floor = _hxFloor(F, _svRingTex(), FT * 0.9, FT * 0.9, 0x9fe8ff, { add: 1 });
+        var broke = false, sh = null, T = arrive ? 150 : 620;
+        _sigRunOwned(F.g, 1500, function (el) {
+            var up = _sigEaseOutBack(_sigClamp01(el / 240)), gone = _sigClamp01((el - T) / 90);
+            _hxYawCam(pane, F); _hxYawCam(glow, F); pane.scale.set(1, Math.max(0.001, up), 1); glow.scale.copy(pane.scale); pane.material.opacity = 0.9 * (1 - gone); glow.material.opacity = 0.5 * (1 - gone) * (0.7 + 0.3 * Math.sin(el * 0.03));
+            floor.material.opacity = 0.7 * _pzEnv(el, 0, 120, 800, 1300); floor.rotation.z = el * 0.003;
+            if (!broke && el >= T) { broke = true; _capLight(x, y, 0x9fe8ff, { i: 2.0, r: 2.4, ms: 280 }); sh = _hxSpray(F, _pzTex('hx-shard', 32, 32, function (g) { g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(4, 28); g.lineTo(14, 2); g.lineTo(28, 20); g.closePath(); g.fill(); }), 16, { cols: [0xbff0ff, 0xffffff, 0xe6b0ff, 0xfff0a0], y: S * 0.5, out: 1.5, up: 0.9, grav: 1.6, ms: 850, size: 0.8 }); _sigSparks(x, y, 'sparkle', 8, { z: S * 0.5, vxy: 150, vz0: 20, vz1: 180 }); }
+            if (sh) sh(el - T);
+        });
+    }
+    _BUG_ON_WINDUP['raceMirrorBlink'] = function (sx, sy, p) { if (_hxOff() || !_pzOnce('hx:blink@' + sx + ',' + sy, 1200)) return; _hxMirrorPane(sx, sy, false); };
+    _CHPG_ON_BURST['raceMirrorBlink'] = function (p) { if (_hxOff() || p.tx == null || !_pzOnce('hx:blinkout@' + p.tx + ',' + p.ty, 600)) return; _hxMirrorPane(p.tx, p.ty, true); };
+    /* TUNE FREQUENCY keeps its rings and its wave; under them the elf now stands on the dial it is turning: the spectrum as a
+       ring on the floor that spins to its band and stops on the hit */
+    _hxAlso('raceTuneFrequency', function (sx, sy, p) {
+        if (_hxOff() || !_pzOnce('hx:tune@' + sx + ',' + sy, 900) || !_pzSeen(sx, sy)) return;
+        var F = _nrvFrame(sx, sy), FT = F.ts, hold = Math.max(420, Math.min(3000, p.holdMs || 900)), dial = _hxFloor(F, _hxDialTex(), FT * 2.0, FT * 2.0, 0xffffff, { add: 1 }), d2 = _hxFloor(F, _hxDialTex(), FT * 1.2, FT * 1.2, 0xffffff, { add: 1, y: 0.05 }), hit = false;
+        _sigRunOwned(F.g, hold + 1300, function (el) {
+            var e = el - hold, a = _pzEnv(el, 0, 200, hold + 800, hold + 1250), t = Math.min(el, hold), spin = t * 0.012 * (1 - 0.5 * t / hold);
+            dial.rotation.z = spin; d2.rotation.z = -spin * 1.6; dial.material.opacity = 0.85 * a; d2.material.opacity = 0.6 * a; dial.scale.setScalar(1 + (e > 0 ? 0.25 * Math.exp(-e / 200) : 0));
+            if (e >= 0 && !hit) { hit = true; _sigShockRing3D(sx, sy, { color: 0xffffff, r0: FT * 0.5, r1: FT * 1.6, ms: 420 }); }
+        });
+    });
+
+    /* METAMORPHOSIS keeps its wrap and its hatch; on top of them the silk now winds round her in bands, a real chrysalis closes
+       over her on the hit, and monarchs go up from it */
+    _hxAlso('monMetamorphosis', function (sx, sy, p) {
+        if (_hxOff() || !_pzOnce('hx:meta@' + sx + ',' + sy, 900) || !_pzSeen(sx, sy)) return;
+        var F = _nrvFrame(sx, sy), FT = F.ts, ts = FT * _HX_U, Ht = _hxTop(sx, sy, ts) || ts * 1.7, hold = Math.max(420, Math.min(3000, p.holdMs || 900)), bands = [], flies = [], i;
+        F.u = ts; for (i = 0; i < 4; i++) bands.push(_hxBand(F, _hxSilkTex(), ts * 0.55, Ht * 0.3, 0xfff6e0, 2));
+        var ch = null;   /* the pack's chrysalis hangs from a long twig: it read as a stick, so the old wrap is the shell */
+        for (i = 0; i < 9; i++) { var s = _pzSprN(0xffffff, ts * 0.6, _hxWingTex(), F.g); flies.push({ s: s, a: i * 0.7, r: ts * rn(0.5, 1.3), v: rn(0.7, 1.3), d: i * 70 }); }
+        var hit = false;
+        _sigRunOwned(F.g, hold + 2100, function (el) {
+            var e = el - hold;
+            for (var k = 0; k < bands.length; k++) { var w = _sigClamp01((el - k * hold * 0.16) / (hold * 0.4)); bands[k].position.y = Ht * (0.14 + 0.25 * k); bands[k].rotation.y = el * 0.006 * (k % 2 ? -1 : 1); bands[k].scale.set(1.5 - 0.5 * w, 1, 1.5 - 0.5 * w); bands[k].material.blending = THREE.NormalBlending; bands[k].material.opacity = 0.85 * w * (1 - _sigClamp01((e - 100) / 300)); }
+            if (ch) { var c = _sigEaseOutBack(_sigClamp01((e + 120) / 260)); ch.g.scale.setScalar(Math.max(0.001, c)); ch.g.rotation.y = _svYaw(F) + Math.sin(e * 0.004) * 0.12; ch.fade(e < -120 ? 0 : 0.92 * _pzEnv(e, -120, -40, 1300, 1800)); }
+            for (var n = 0; n < flies.length; n++) { var Q = flies[n], t = _sigClamp01((e - Q.d) / 1500), an = Q.a + e * 0.003 * Q.v; Q.s.position.set(Math.cos(an) * Q.r * (0.3 + t), Ht * 0.6 + ts * 2.6 * t, Math.sin(an) * Q.r * (0.3 + t)); Q.s.scale.set(ts * 0.62 * Math.abs(Math.sin(e * 0.03 * Q.v + n)) + ts * 0.06, ts * 0.5, 1); Q.s.material.opacity = (e < Q.d) ? 0 : Math.sin(t * Math.PI); }
+            if (e >= 0 && !hit) { hit = true; _capLight(sx, sy, 0xffb040, { i: 2.0, r: 2.6, ms: 380 }); _sigShockRing3D(sx, sy, { color: 0xffb040, r0: ts * 0.3, r1: ts * 1.3, ms: 380 }); }
+        });
+    });
+    /* TRIGGER WORD and SLEEPER CELL keep the looks they have (the spoken word; a cell the enemy must not see): new cast clip only */
+
+    /* ═════════ END THE HELL, MIND AND ALIEN POLISH ═════════ */
+
     return {
         _rvCtxNow: function () { return _rvCtx; },   // THE RIOT PASS: three-vfx.js spawn() reads the spawning spell
         _rvFloorAt: _rvFloorAt,
