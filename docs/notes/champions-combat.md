@@ -7803,6 +7803,20 @@ project files `neon-sign-girl/`. Female only, race `'neon sign girl'`. Home: the
   as a pink neon outline of itself, then goes dark (three-renderer.js SIGN OF THE TIMES).
 - Build: `python3 -I bake-neon-girl.py charactercreation <out.glb> --box <box_1.glb> --sign <tube out.glb>` (models-assets.md).
 
+
+### THE NEON SIGN GIRL'S OUTLINE, SEEN (2026-12-03, thread "Fix Neon Sign Girl's pink outline"; mondo: "im not seeing the pink outline for the neon sign girl")
+- THE STAGE (party builder, forge, creator): EWCharViewer showed her raw GLB (a grey MPFB body, lit tubes). three-renderer.js charViewer
+  now runs `_nsTag` + `_nsWear(m, def, 1 / UNIT_SPRITE_SIZE_RATIO, 1)` on the viewer-owned copies (the stage body is `h` tall, so the
+  same metres); the hidden parts stamp stencil 1 (the stage has no team rim to do it) so her head's inner lines stay masked; the
+  stage renderer asks for a stencil buffer; the stage style (ink) is skipped for her (no mask there).
+- THE NEON TAKES NO INK (board + rooms, both renderers): the Entropy Style's ink read a depth break all over her see-through body
+  (it writes depth so her layers are cut against it) and drew her solid black inside a thin pink rim. `_nsWear` lists her hidden
+  parts (`window._ewNeonMask`, layer 10); three-post.js `_renderPixelMask` draws each one alone in the grass's no-ink colour
+  (green 4/255 = "grass at any depth"), so her pixels take the grade alone: no bands, no line; the room shows through her.
+  Old look, live: `window.EW_INK_ON_NEON = true`. SIGN OF THE TIMES' victim double is listed while it glows.
+- The CDN was checked first: R2 matched main and the GLB + its opt copy keep the `ns_*` names (not a missing upload).
+- Probe: playtest_neon.js `URLQ='?ew_gpu=webgl2'` (the node renderer, as on WebGPU) + `VARS='js;;js'` (a picture after each snippet).
+  Real WebGPU loses its device in the cloud's headless Chromium, so the node renderer was proven on its WebGL 2 backend.
 ## THE CLAYMATION KID + GIRL (2026-12-03, thread "Build the Claymation Kid unit"; mondo: "i want kid a and girl a, they can live in the north pole too. make sure the girl a model doesnt have a stand", and for the finisher "the last 2 with the head growing off their side")
 - ONE RACE `claymation`, male = the Kid (1.2 m, knit hat, scarf), female = the Girl (a clay skater, white hat, braids, teal dress; the
   display stand cut off). Plan doc: https://claude.ai/artifact/LDzaJgFv8icj9xj79o8cbo. Anomaly bruiser, weak to fire, resists water.
