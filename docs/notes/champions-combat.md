@@ -7722,8 +7722,21 @@ clearing cooldowns is fine"; home THE DESERT. Plan doc https://claude.ai/artifac
   · T4 Last Grains (present). Finisher "Time's Up" (borrows the petrified set piece). Fire resist, water weak. Pour dropped the plan's sand
   heap on the square (no sand terrain in the game): it Roots 1 + Slows 2 instead.
 - Post: the Sand Sea in Giza (docs/areas/desert/districts/G.js, `native('hourglass girl', …)`), EW_RACE_BIOMES desert + ancient.
-- NOT YET: the see-through glass + the sand level moving inside her (Meshy painted the glass opaque); her own spell VFX (rows use the
-  earth element's). Probe: playtest_hourglass.js (a copy of playtest_tangram.js; SPELLS=all TIMES=c1600).
+- THE SAND (12-03, mondo: "make the sand actually fall and fill up and stuff" / "saturn uses an hourglass already"): three-renderer.js
+  "THE HOURGLASS GIRL'S SAND" (`_hgTick`, from the unit loop for a def with `hgGlass`, sprites.js `HG_SAND` per form). THE GLASS: a 512 px
+  mask over the model's own UVs (`races/hourglass_girl/female/hourglass_<form>_glass.png`, white = glass; baked by project files
+  hourglass-unit/glassmask.py from the body: torso weights, height band, the texture's colour) splits her one mesh at load into the body
+  without the glass + the glass triangles as a second skinned mesh on the same bones (the body's material, see-through, front side only,
+  so its stencil keeps the team outline round her whole shape). The x-ray twin takes the body without the glass. Geometry only, no shader:
+  WebGL and WebGPU the same. THE SAND = Saturn's kit (`_saGlassKit`: the 49 fills a bulb, stream, grains), not a copy: two bulbs at her
+  waist on Spine02 (`neck` = waist in model metres, `top`/`bot` = [height, half width, half depth, forward]), sand colour a form (present
+  gold, past deep gold, future blue). The level = `unit._hgTop` (state sync carries it, so the guest sees the same): a spell's grains run
+  down over a moment (the whole glass in 5 s, on real time), Flip turns the sand over (0.9 s), Last Grains empties the top; a thin stream
+  always falls while there is sand on top. Kept per model in a WeakMap (never userData: a clone would copy it). Proof: project files
+  hourglass-unit/proof/ (probe `SHOW=1 node playtest_hourglass.js`: her three forms full / running / half / empty / turning, drawn by a
+  close camera on her own render layer).
+- NOT YET: her own spell VFX (rows use the earth element's). Probe: playtest_hourglass.js (a copy of playtest_tangram.js; SPELLS=all
+  TIMES=c1600; SHOW=1 = the sand close up).
 
 ## THE TOPIARY (2026-12-03, thread "Build the Topiary unit")
 The plan mondo approved 12-02 ("The Topiary: concepts and kit plan", https://claude.ai/artifact/1WPDASpXpyr72nPzTKyHhg) and his

@@ -25156,6 +25156,132 @@ const ThreeRenderer = (function () {
         node.add(g); node.userData.ewSaG = G; return G;
     }
     var _saGlassSends = {}, _saV2 = new THREE.Vector3(), _saAxX = new THREE.Vector3(1, 0, 0);
+    /* ⏳ THE HOURGLASS GIRL'S SAND (2026-12-03, mondo: "make the sand actually fall and fill up" / "saturn uses an hourglass already"):
+       her middle is glass and Saturn's hourglass sand (_saGlassKit: the 49 fills a bulb, the stream, the grains) runs inside it.
+       THE GLASS: a form's `hgGlass.mask` (a 512 picture over the model's own UVs, white = glass, baked from the body by project files
+       hourglass-unit/glassmask.py) splits her one mesh in two at load: the body without the glass (opaque, as before) and the glass
+       triangles as a second skinned mesh on the same bones, see-through. Geometry only: no shader, the same on WebGL and WebGPU.
+       THE SAND: two bulbs at her waist (`hgGlass.neck` = the waist in the model's own metres, `top` / `bot` = [height, half width,
+       half depth, forward]) on her Spine02, so it bends with her. The level is her grains (battle.js THE HOURGLASS, unit._hgTop,
+       which rides the state sync, so the guest sees it): a spell's grains run down the stream over a moment, a Flip turns the sand
+       over, Last Grains empties the top. While there is sand on top a thin stream always falls (a real glass never stops). */
+    var _hgGeoSplit = new WeakMap(), _hgOf = new WeakMap(), _hgMasks = {}, _hgSandMats = {};
+    function _hgMask(url) {
+        var M = _hgMasks[url]; if (M) return M;
+        M = _hgMasks[url] = { ready: false, px: null, w: 0 };
+        var im = new Image(); im.crossOrigin = 'anonymous';
+        im.onload = function () { try { var c = document.createElement('canvas'); c.width = im.width; c.height = im.height; var x = c.getContext('2d'); x.drawImage(im, 0, 0); M.px = x.getImageData(0, 0, im.width, im.height).data; M.w = im.width; M.h = im.height; } catch (e) { M.px = null; } M.ready = true; };
+        im.onerror = function () { M.ready = true; };
+        im.src = url; return M;
+    }
+    function _hgSplit(geo, M) {   // [body geometry, glass geometry] sharing the attributes; once per source geometry
+        var S = _hgGeoSplit.get(geo); if (S) return S;
+        var uv = geo.attributes.uv, n = geo.index ? geo.index.count : geo.attributes.position.count, ix = geo.index ? geo.index.array : null, a = [], b = [], t, k;
+        for (t = 0; t < n; t += 3) {
+            var i0 = ix ? ix[t] : t, i1 = ix ? ix[t + 1] : t + 1, i2 = ix ? ix[t + 2] : t + 2;
+            var u = (uv.getX(i0) + uv.getX(i1) + uv.getX(i2)) / 3, v = (uv.getY(i0) + uv.getY(i1) + uv.getY(i2)) / 3;
+            u -= Math.floor(u); v -= Math.floor(v);
+            var px = Math.min(M.w - 1, Math.floor(u * M.w)), py = Math.min(M.h - 1, Math.floor(v * M.h));
+            (M.px[(py * M.w + px) * 4 + 1] > 127 ? b : a).push(i0, i1, i2);
+        }
+        function mk(list) {
+            var g = new THREE.BufferGeometry();
+            for (k in geo.attributes) g.setAttribute(k, geo.attributes[k]);
+            g.setIndex(list);
+            if (geo.boundingSphere) g.boundingSphere = geo.boundingSphere.clone(); if (geo.boundingBox) g.boundingBox = geo.boundingBox.clone();
+            return g;
+        }
+        S = b.length ? [mk(a), mk(b)] : [];
+        _hgGeoSplit.set(geo, S); if (S.length) _hgGeoSplit.set(S[0], S);   // a model cloned after its split finds the same pair
+        return S;
+    }
+    function _hgSandMat(hex) {
+        var m = _hgSandMats[hex]; if (m) return m;
+        var c = new THREE.Color(hex);
+        m = _hgSandMats[hex] = { sand: new THREE.MeshLambertMaterial({ color: c, emissive: c.clone().multiplyScalar(0.35), side: THREE.DoubleSide }),
+            stream: new THREE.MeshBasicMaterial({ color: c.clone().lerp(new THREE.Color(0xffffff), 0.35) }) };
+        return m;
+    }
+    var _hgM4 = new THREE.Matrix4(), _hgM4b = new THREE.Matrix4(), _hgV = new THREE.Vector3(), _hgQ = new THREE.Quaternion(), _hgSc = new THREE.Vector3();
+    function _hgBuild(entry, m, D) {
+        var sk = null;
+        m.traverse(function (o) { if (!sk && o.isSkinnedMesh && o.skeleton) sk = o; });   // once a model (a small tree), never per frame
+        if (!sk) return { dead: true };
+        var M = _hgMask(D.mask); if (!M.ready) return null;   // the picture is on its way: try again next frame
+        var G = { sk: sk, glass: null, lv: 0, flip: null, flipTo: 0 };
+        var S = M.px ? _hgSplit(sk.geometry, M) : null;
+        if (S && S.length) {
+            sk.geometry = S[0];
+            if (sk.parent) for (var ci = 0; ci < sk.parent.children.length; ci++) if (sk.parent.children[ci].name === 'ewHgGlass') sk.parent.remove(sk.parent.children[ci--]);   // a clone of a dressed model: its copied glass out, ours in
+            var gm = (Array.isArray(sk.material) ? sk.material[0] : sk.material).clone();
+            /* the glass: the body's own material (its stencil stamp keeps the team outline round her whole shape), see-through,
+               its painted milk mostly washed out so the sand reads; only the near side, so it is one pane, not two */
+            gm.transparent = true; gm.opacity = D.opacity || 0.26; gm.depthWrite = false; gm.side = THREE.FrontSide;
+            if (gm.color) gm.color.lerp(new THREE.Color(D.tint || 0xeaf6ff), 0.6);
+            if (gm.emissiveIntensity != null) gm.emissiveIntensity *= 0.35;
+            if (typeof _ewPopUnitMat === 'function') _ewPopUnitMat(gm);
+            var gl = new THREE.SkinnedMesh(S[1], gm);
+            gl.name = 'ewHgGlass'; gl.bind(sk.skeleton, sk.bindMatrix); gl.position.copy(sk.position); gl.quaternion.copy(sk.quaternion); gl.scale.copy(sk.scale);
+            gl.renderOrder = 4; gl.castShadow = false; gl.frustumCulled = false; gl.userData.ewNoOutline = true; gl.layers.mask = sk.layers.mask;
+            sk.parent.add(gl); G.glass = gl;
+            /* the x-ray twin (seen through walls) takes the body without the glass, or it shows through the sand as stripes; the
+               outline hull keeps the whole shape */
+            sk.children.forEach(function (tw) { if (tw._ew_silhouette && !tw._ew_teamOutline && tw.geometry !== S[0]) tw.geometry = S[0]; });
+        }
+        /* the sand: on Spine02 (Hips when a rig has none), placed in the model's bind frame */
+        var bones = sk.skeleton.bones, bi = -1, i;
+        for (i = 0; i < bones.length; i++) if (/Spine02$/.test(bones[i].name)) { bi = i; break; }
+        if (bi < 0) for (i = 0; i < bones.length; i++) if (/Hips$/.test(bones[i].name)) { bi = i; break; }
+        if (bi < 0) return G;
+        var K = _saGlassKit(), RBI = 0.228 * K.GS * 0.93, mats = _hgSandMat(D.sand || 0xdc9c3e);
+        /* where a skinned vertex at the waist goes, as the bone's child (her rigs bind `attached`: the vertex = bone · boneInverse · bind) */
+        var bone = bones[bi];
+        _hgM4.multiplyMatrices(sk.skeleton.boneInverses[bi], sk.bindMatrix).multiply(_hgM4b.makeTranslation(0, D.neck, 0));
+        _hgM4.decompose(_hgV, _hgQ, _hgSc);
+        var outer = new THREE.Group(); outer.name = 'ewHgSand'; outer.position.copy(_hgV); outer.quaternion.copy(_hgQ); outer.scale.copy(_hgSc);
+        var flip = new THREE.Group(); outer.add(flip);
+        function mk(geo, mat, s) {
+            var o = new THREE.Mesh(geo, mat); o.userData.ewNoOutline = true; o.castShadow = false; o.frustumCulled = false; o.layers.mask = sk.layers.mask;
+            if (s) { o.scale.set(s[1] / RBI, s[0] / K.Y0, s[2] / RBI); o.position.z = s[3] || 0; }
+            flip.add(o); return o;
+        }
+        G.top = mk(K.top[0], mats.sand, D.top); G.bot = mk(K.bot[1], mats.sand, D.bot);
+        G.stream = mk(K.stream, mats.stream, null); G.grains = [];
+        for (i = 0; i < 7; i++) { var gr = mk(K.grain, mats.stream, null); gr.scale.setScalar(0.0055); G.grains.push(gr); }
+        G.outer = outer; G.flipG = flip; G.D = D;
+        for (i = bone.children.length - 1; i >= 0; i--) if (bone.children[i].name === 'ewHgSand') bone.remove(bone.children[i]);
+        bone.add(outer);
+        return G;
+    }
+    function _hgTick(entry, uid, dt, now) {
+        var m = entry.model, D = entry.modelDef.hgGlass; if (!m) return;
+        var G = _hgOf.get(m);
+        if (!G) { G = _hgBuild(entry, m, D); if (!G) return; _hgOf.set(m, G); var u0 = _findUnit(uid); G.lv = _hgLv(u0); }
+        if (G.dead || !G.outer) return;
+        var K = _saGlassKit(), L = K.L, u = _findUnit(uid), dying = !u || u.dead || u._dying || _deathTweens.has(uid);
+        if (G.glass && G.glass.layers.mask !== G.sk.layers.mask) { var lm = G.sk.layers.mask; G.glass.layers.mask = lm; G.flipG.children.forEach(function (c) { c.layers.mask = lm; }); }
+        var pn = performance.now(), tgt = _hgLv(u), d = Math.min(2, Math.max(0, (pn - (G.t || pn)) / 1000)); G.t = pn;   // the sand keeps real time even when frames are slow
+        if (G.flip == null) {
+            if (tgt < G.lv - 0.5 && !dying) { G.flip = now; G.flipTo = tgt; }   // ⏳ Flip: the glass turns over
+            else if (G.lv < tgt) G.lv = Math.min(tgt, G.lv + d * L / 5);       // a spell's grains run down (the whole glass in 5 s)
+            else if (G.lv > tgt) G.lv = tgt;
+        } else if (now - G.flip >= 900) { G.flip = null; G.lv = G.flipTo; }
+        G.flipG.quaternion.setFromAxisAngle(_saAxX, G.flip != null ? Math.PI * _vrS((now - G.flip) / 900, 0, 1) : 0);
+        var lv = Math.max(0, Math.min(L, Math.round(G.lv)));
+        if (K.bot[lv]) { G.bot.geometry = K.bot[lv]; G.bot.visible = true; } else G.bot.visible = false;
+        if (K.top[lv]) { G.top.geometry = K.top[lv]; G.top.visible = true; } else G.top.visible = false;
+        var run = G.flip == null && lv < L && !dying, len = Math.max(0.01, -K.botTop[lv] * G.bot.scale.y), fast = G.lv < tgt;
+        G.stream.visible = run;
+        if (run) { var sw = fast ? 0.0034 : 0.0018; G.stream.position.set(0, -len / 2, G.D.bot[3] || 0); G.stream.scale.set(sw, len, sw); }
+        for (var i = 0; i < G.grains.length; i++) {
+            var gr = G.grains[i]; gr.visible = run && (fast || i < 3);
+            if (gr.visible) { var f = ((now / (fast ? 300 : 520)) + i / G.grains.length) % 1; gr.position.set(0.004 * Math.sin(i * 2.3 + now / 90), -f * len, (G.D.bot[3] || 0) + 0.004 * Math.cos(i * 1.7 + now / 110)); }
+        }
+    }
+    function _hgLv(u) {   // how much of the glass has run: 0 = all on top, L = all at the bottom
+        var top = u && typeof u._hgTop === 'number' ? u._hgTop : 10;
+        return Math.max(0, Math.min(1, 1 - top / 10)) * _saGlassKit().L;
+    }
     /* THE SKY ROUND HIM, after the mixer (the board's unit loop, only a `saturnCube` rig). No scene walk: his own parts, found once. */
     var _saLifts = {};
     var _saQ = new THREE.Quaternion(), _saAxY = new THREE.Vector3(0, 1, 0), _saV = new THREE.Vector3();
@@ -29243,6 +29369,7 @@ const ThreeRenderer = (function () {
             if (entry.modelDef && entry.modelDef.procRig === 'deepFish') _dfGlowTick(entry, now);   // 🐟 THE DEEP SEA FISH: the lure jellyfish gives light
             if (entry.modelDef && entry.modelDef.procRig === 'doorGod') _jnTick(entry, uid, dt, now);   // 🚪 THE GOD OF DOORS: the face that leads (heads, leaves, portal)
             if (entry.modelDef && entry.modelDef.procRig === 'saturnCube') _saTick(entry, uid, dt, now);
+            if (entry.modelDef && entry.modelDef.hgGlass) _hgTick(entry, uid, dt, now);   // ⏳ THE HOURGLASS GIRL: the glass middle, the sand runs by her grains
             if (entry.modelDef && entry.modelDef.procRig === 'tangram') _tgTick(entry, uid, dt);   // 🧩 THE TANGRAM: the held shape, the loose tans on the board   // 🪐 SATURN: the moons, the disk, the glow, Five Moons
             if (entry.modelDef && entry.modelDef.procRig === 'brainBody') _bbLidTick(entry);   // 🧠 THE FLOATING BRAIN: the lids draw over the ball
             if (entry.modelDef && entry.modelDef.jawBone) _jawTick(entry, uid, now);   // 🥜 THE NUTCRACKER'S JAW: clacks after the clip   // 🫀 THE ABOMINATION: the limbs it has, the cage away
