@@ -5892,6 +5892,44 @@ fleshed out vfx", then "go for it ... dont make any code generated sounds". All 
 casts each spell for real on a staged board and writes `shots/spellpolish/<TAG>_<spell>_<ms>.png` (marks = ms after the cast on the slowed
 clock) + a `FIRE` line listing every effect beat the cast fired. The Music Producer gets a full song (`PICK=<value>` = the picker's choice).
 `FX=burst:<id>,windup:<id>,geom:<key>` fires a beat alone. A sheet of a run: `python3 spell-polish/thread3/tools/sheet.py shots/spellpolish <tag> out.jpg`.
+## THE HUMANS, GUNS AND TECH POLISH (2026-12-03, spell polish thread 7; plan: Claude Doc "Spell Polish Audit and Plan")
+mondo 11-28: "go for it, dont worry about the seven 2d only races at all and dont make any code generated sounds".
+The 42 weak spells of the Gangster, Marksman, Quarterback, Homosapien, Ki Fighter, Mad Scientist, AI, Politician, Conspiracy Theorist,
+Ninja, Cheerleader, Barbarella, Glitch, Bunny Girl and V-Tuber. Code: three-vfx-effects.js block "THE HUMANS, GUNS AND TECH POLISH"
+(right after THE SHOWBIZ AND VICE POLISH). Kill switch `window.EW_NO_HGT_VFX` (the old looks come back). No rule or number changed, no sound.
+- WIRING (no edit to fire()): `_HG_BURST` (spell -> `_PZ_SIGS.hg*`) wraps `_CHPG_ON_BURST[id]`, `_HG_WINDUP` wraps `_BUG_ON_WINDUP[id]`;
+  an older look on the same id is kept and runs when the switch is on. Both ride the relayed windup / burst (online.js), so the guest
+  draws the same (RULE #2). The plain ring / element hit goes quiet (`svQuiet_fx`) for every row but three whose old hit is part of
+  the look: Drive-By (the car), Clone Jutsu (the clones), Flat Earth (the flattened ground). Travels (bolt, beam, teleport, ride) stay.
+- NAMES: the block's helpers are `_hg*` beside the HOURGLASS block's (`_HG_FORM`, `_hgOff`): its kill-switch test is `_hgtOff`, never
+  `_hgOff` (a second `function _hgOff` in the same scope silently replaced the hourglass one; caught before shipping).
+- PROPS, all models already in the game (`_HG_FILES` -> `_WPN_MODELS.hg_*`, warmed for a race on the board by `_HG_RACE_PROPS`):
+  pistol casing, ammo box, magazines (PizzaDoggy), binoculars, the VHS shop chalkboard (the Audible's play), operating table, cryo tube
+  (the Cloning Machine: `vat_resurrection` is a statue, not a vat), battery, CPU fan, church podium + microphone (Filibuster), document
+  icon, metal suitcase + cash (Black Budget), fallen log (Kawarimi), megaphone (Ready? OK!), retro ray gun (Stun Ray), meal tray,
+  bottle; plus `bullet`, `football`, `spear`, `fist`, `teslaCoil`, `syringe`, `sv_monitor`, `sv_chips`, `sv_cards`, `sv_heart`.
+  NO Meshy order. The tin foil hat is a crumpled cone in a drawn foil sheet (a real model would be a later ask).
+- DRAWN SHEETS: `_hgTex(k)` (crack, boot print, bullet hole, EKG, X / O / arrows of a play, yard line, reticle, flame, bolt, pixel
+  heart, scan lines, static, loop, grid, digits, the long shadow, tape, BSOD, flat earth, foil, page, bill). A sheet used as a dark
+  shape goes in as `alphaMap` (as `map` with a black colour it drew a black box: the Underdog's shadow).
+- CAST CLIPS (data.js `animClip`, comment "THE HUMANS, GUNS AND TECH POLISH (12-03)", 25 rows, libs 7 to 13, the strike on the hit):
+  Curb Stomp Angry_Stomp, Rangefinder Torch_Look_Around, QB Sneak Crouch_and_Push_Forward, Audible Cheer_with_One_Hand_Up, Adrenaline
+  Rush Chest_Pound_Taunt, Underdog Spirit Arise, Pep Talk Talk_with_Left_Hand_on_Hip, Indomitable Will Axe_Stance, Flurry Punch_Combo_1,
+  Ki Charge Skill_02, Instant Transmission Head_Hold_in_Pain, Free Energy mage_soell_cast_5, Monster Serum Right_Uppercut_from_Guard,
+  Overcalculate Agree_Gesture, Recursive Loop mage_soell_cast_8, Filibuster Stand_Talking_Angry, Black Budget Walking_with_Phone, Tin
+  Foil Hat Look_Around_Dumbfounded, Kawarimi Block4 (its `animVerb: 'stealth'` came off: a verb beats a clip), Gravity Boots
+  Thomas_Flair_to_Jump_Up, Plasma Whip Weapon_Combo, Cut Off High_Kick, Double Down Push_Forward_and_Stop, Kawaii Beam
+  Cherish_Pop_Dance, Scene Change Jazz_Hands. The other 17 keep the cast they had (own clip already, or a gun / move cast by rule).
+- THE PROBE: `playtest_spellpolish.js` (a ranged buff now aims at the friend, not the foe). Its `FX=` mode does NOT draw this block's
+  looks (not found why): check them with real casts (`ACTS=`). Scene Change needs a projector: `ACTS=nrHoloProjector,nrSceneChange`.
+  Sheets before / after: project files `spell-polish/thread7/`.
+- LATER PASSES STILL DRAW: the L4 / L5 passes further down the file are wired AFTER this block and also own a look for Curb Stomp,
+  Drive-By, Blitz, Rangefinder, Incendiary Rounds, Audible, Adrenaline Rush, Pep Talk, Monster Serum, Cloning Machine, Overcalculate,
+  Recursive Loop, Black Budget, Flat Earth and Clone Jutsu: both draw, and the sheets show the two together. Only Tin Foil Hat's L4
+  cone is switched off (a second, oversized hat), by a `setTimeout(0)` at the block's end, because that pass is wired later.
+- OPEN: mondo's look. Rangefinder still shows the rule's rune circle under the new range ticks; Pep Talk and Monster Serum land on a
+  friend the cast camera may not frame.
+
 ## THE TRADES (2026-11-28, spell polish thread 1, "Polish the trades' spells")
 mondo 11-28: bring every spell that only had the generic element hit + stock cast up to par. This pass: the MECHANIC, JANITOR,
 TRUCKER, FARMER and CAMERAMAN, 24 spells, all "generic only" in the audit (project files `spell-polish/spell_audit.csv`).
