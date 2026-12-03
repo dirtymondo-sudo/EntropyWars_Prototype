@@ -9761,22 +9761,22 @@ const RACE_ABILITIES = {
        kill takes the square outright). `chessPiece` names the pattern and the piece the unit becomes; the piece it is decides how it
        moves (battle.js chessMoveTiles). No statuses (no self-combo), existing kind and riders only. */
     'chess piece': [
-        { id: 'chessPawn', name: 'Pawn', tier: 1, families: ['chess'], cost: 25, apCost: 1, spellType: 'anomaly', element: 'earth',
+        { id: 'chessPawn', name: 'Pawn', tier: 1, families: ['chess'], cost: 25, apCost: 1, spellType: 'anomaly', element: 'earth', animSlot: 'chPawn', animStrikeMs: 400,   // spell polish thread 4 (12-03): its own cast move
           type: 'damage', kind: 'tackle', range: 2, dmg: 130, damageType: 'physical', chargeToTarget: true, pushDistance: 1, chessPiece: 'pawn',
           desc: 'Become the pawn and capture the way a pawn does: one tile diagonally. Deals STRONG physical damage to a Single Enemy on a diagonal next to you, knocks it 1 tile back and takes its square. As a pawn you move 1 tile straight.' },
-        { id: 'chessKnight', name: 'Knight', tier: 2, families: ['chess'], cost: 50, apCost: 1, spellType: 'anomaly', element: 'earth',
+        { id: 'chessKnight', name: 'Knight', tier: 2, families: ['chess'], cost: 50, apCost: 1, spellType: 'anomaly', element: 'earth', animSlot: 'chKnight', animStrikeMs: 680,   // spell polish thread 4 (12-03): its own cast move
           type: 'damage', kind: 'tackle', range: 3, dmg: 120, damageType: 'physical', chargeToTarget: true, pushDistance: 1, chessPiece: 'knight',
           desc: 'Become the knight and leap in an L: two tiles one way, one tile to the side, over anything in between. Deals MEDIUM physical damage to a Single Enemy on an L from you, knocks it 1 tile back and takes its square. As a knight you move in an L.' },
-        { id: 'chessBishop', name: 'Bishop', tier: 2, families: ['chess'], cost: 50, apCost: 1, spellType: 'anomaly', element: 'earth',
+        { id: 'chessBishop', name: 'Bishop', tier: 2, families: ['chess'], cost: 50, apCost: 1, spellType: 'anomaly', element: 'earth', animSlot: 'chBishop', animStrikeMs: 550,   // spell polish thread 4 (12-03): its own cast move
           type: 'damage', kind: 'tackle', range: 99, dmg: 105, damageType: 'physical', chargeToTarget: true, pushDistance: 1, chessPiece: 'bishop',
           desc: 'Become the bishop and charge down a diagonal, any distance, until the first body in the way. Deals MEDIUM physical damage to the first enemy on a diagonal line from you, knocks it 1 tile on and takes its square. As a bishop you move any distance along a diagonal.' },
-        { id: 'chessRook', name: 'Rook', tier: 2, families: ['chess'], cost: 50, apCost: 1, spellType: 'anomaly', element: 'earth',
+        { id: 'chessRook', name: 'Rook', tier: 2, families: ['chess'], cost: 50, apCost: 1, spellType: 'anomaly', element: 'earth', animSlot: 'chRook', animStrikeMs: 500,   // spell polish thread 4 (12-03): its own cast move
           type: 'damage', kind: 'tackle', range: 99, dmg: 105, damageType: 'physical', chargeToTarget: true, pushDistance: 1, chessPiece: 'rook',
           desc: 'Become the rook and charge down a straight line, any distance, until the first body in the way. Deals MEDIUM physical damage to the first enemy in a straight line from you, knocks it 1 tile on and takes its square. As a rook you move any distance in a straight line.' },
-        { id: 'chessQueen', name: 'Queen', tier: 3, families: ['chess'], cost: 75, apCost: 1, spellType: 'anomaly', element: 'earth',
+        { id: 'chessQueen', name: 'Queen', tier: 3, families: ['chess'], cost: 75, apCost: 1, spellType: 'anomaly', element: 'earth', animSlot: 'chQueen', animStrikeMs: 740,   // spell polish thread 4 (12-03): its own cast move
           type: 'damage', kind: 'tackle', range: 99, dmg: 110, damageType: 'physical', chargeToTarget: true, pushDistance: 1, chessPiece: 'queen',
           desc: 'Become the queen and charge down any straight or diagonal line, any distance, until the first body in the way. Deals WEAK physical damage to the first enemy on that line, knocks it 1 tile on and takes its square. As a queen you move any distance in a straight line or along a diagonal.' },
-        { id: 'chessKing', name: 'King', tier: 1, families: ['chess'], cost: 25, apCost: 1, spellType: 'anomaly', element: 'earth',
+        { id: 'chessKing', name: 'King', tier: 1, families: ['chess'], cost: 25, apCost: 1, spellType: 'anomaly', element: 'earth', animSlot: 'chKing', animStrikeMs: 740,   // spell polish thread 4 (12-03): its own cast move
           type: 'damage', kind: 'tackle', range: 2, dmg: 105, damageType: 'physical', chargeToTarget: true, pushDistance: 1, chessPiece: 'king',
           desc: 'Become the king and step on a neighbour: one tile in any direction. Deals MEDIUM physical damage to a Single Enemy next to you (diagonals too), knocks it 1 tile back and takes its square. As a king you move 1 tile in any direction.' },
     ],
@@ -13055,14 +13055,14 @@ const RACE_ABILITIES = {
            down he rises from it at the round's end with half his max HP and the tomb crumbles; once a match (unit._tombSpent greys
            the spell after). Whoever breaks the tomb first gets the Curse of the Pharaoh: Hexed for 3 rounds.
            battle.js "THE TOMB"; notes docs/notes/champions-combat.md "THE PHARAOH". */
-        { id: 'nrAspsKiss', name: "Asp's Kiss", tier: 1, families: ['pharaoh'], cost: 25, apCost: 1, spellType: 'human',
+        { id: 'nrAspsKiss', name: "Asp's Kiss", tier: 1, families: ['pharaoh'], cost: 25, apCost: 1, spellType: 'human', animClip: { name: 'Gentlemans_Bow', lib: 8, ts: 1.5, trim: [0.4, 2.5], strikeAt: 1.7 },   // spell polish thread 4 (12-03): its own cast move
           element: 'poison', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 120, range: 2,
           statusEffects: [{ id: 'poison', duration: 2 }],
           desc: 'The asp from the basket. Deals MEDIUM poison magic damage to a Single Enemy within 2 and leaves it Poisoned for 2 rounds.' },
-        { id: 'nrPrepareTomb', name: 'Prepare the Tomb', tier: 2, families: ['pharaoh'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'divine',
+        { id: 'nrPrepareTomb', name: 'Prepare the Tomb', tier: 2, families: ['pharaoh'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'divine', animClip: { name: 'Cheer_with_One_Hand_Up', lib: 13, ts: 1.15, strikeAt: 0.5 },   // spell polish thread 4 (12-03): its own cast move
           type: 'utility', kind: 'deployTurret', range: 1, maxActivePerCaster: 1, tomb: true, hitsToKill: 3, turretHp: 3, turretDmg: 0, turretRange: 0,
           desc: 'Raises his sarcophagus on an empty square beside him (3 hits to break). While it stands, the first time he falls he rises from it at the end of the round with half his HP, and it crumbles. Once a match. Whoever breaks it is Cursed: Hexed for 3 rounds. Cooldown: 2 rounds.' },
-        { id: 'nrEyeOfRa', name: 'Eye of Ra', tier: 3, families: ['pharaoh'], cost: 75, apCost: 1, cooldownRounds: 2, spellType: 'divine',
+        { id: 'nrEyeOfRa', name: 'Eye of Ra', tier: 3, families: ['pharaoh'], cost: 75, apCost: 1, cooldownRounds: 2, spellType: 'divine', animClip: { name: 'Skill_02', lib: 8, ts: 1.0, strikeAt: 0.65 },   // spell polish thread 4 (12-03): its own cast move
           element: 'fire', vfxElement: 'light', type: 'damage', kind: 'line', damageType: 'magic', dmg: 170, range: 5, lineWidth: 1,
           statusEffects: [{ id: 'burn', duration: 2 }],
           desc: 'The sun opens its eye. Deals HEAVY fire magic damage to All Enemies in a 5-square line and sets them Burning for 2 rounds. Cooldown: 2 rounds.' },
@@ -13073,14 +13073,14 @@ const RACE_ABILITIES = {
            pull, fling or jump counts the squares between where it was and where it lands; a teleport counts none. The Diver's own
            harpoon and shove (and her teammates' knockbacks) turn every square into damage. battle.js "THE BENDS"; notes
            docs/notes/champions-combat.md "THE DEEP SEA DIVER". Her helmet is sealed: she never drowns (RACE_TERRAIN_PREFERENCE). */
-        { id: 'nrHarpoonGun', name: 'Harpoon Gun', tier: 1, families: ['deepdive'], cost: 25, apCost: 1, spellType: 'tech',
+        { id: 'nrHarpoonGun', name: 'Harpoon Gun', tier: 1, families: ['deepdive'], cost: 25, apCost: 1, spellType: 'tech', animClip: { name: 'Side_Shot', lib: 8, ts: 1.45, trim: [0.3, 2.3], strikeAt: 1.2 },   // spell polish thread 4 (12-03): its own cast move
           element: 'metal', type: 'damage', kind: 'pull', damageType: 'physical', dmg: 120, range: 4, pullDistance: 2,
           desc: 'A barbed harpoon on a line. Deals MEDIUM physical damage to a Single Enemy within 4 and reels it 2 squares toward her.' },
-        { id: 'nrDepthCharge', name: 'Depth Charge', tier: 2, families: ['deepdive'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'tech',
+        { id: 'nrDepthCharge', name: 'Depth Charge', tier: 2, families: ['deepdive'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'tech', animClip: { name: 'Over_Shoulder_Throw', lib: 8, ts: 1.5, trim: [0.9, 3.0], strikeAt: 2.55 },   // spell polish thread 4 (12-03): its own cast move
           element: 'water', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 110, range: 3, aoeRadius: 1,
           statusEffects: [{ id: 'wet', duration: 2 }, { id: 'bends', duration: 1 }],
           desc: 'A charge set to go off deep. Deals MEDIUM water magic damage to All Enemies in a 3x3 within 3, leaves them Wet and gives them the Bends: every square they move costs 5% of their max HP. Cooldown: 2 rounds.' },
-        { id: 'nrPressureWave', name: 'Pressure Wave', tier: 3, families: ['deepdive'], cost: 75, apCost: 1, cooldownRounds: 2, spellType: 'tech',
+        { id: 'nrPressureWave', name: 'Pressure Wave', tier: 3, families: ['deepdive'], cost: 75, apCost: 1, cooldownRounds: 2, spellType: 'tech', animClip: { name: 'Crouch_and_Push_Forward', lib: 13, ts: 1.15, trim: [0.9, 2.5], strikeAt: 2.1, pinXZ: true },   // spell polish thread 4 (12-03): its own cast move
           element: 'water', type: 'damage', kind: 'linePush', damageType: 'magic', dmg: 130, range: 4, lineWidth: 1, pushDistance: 3,
           desc: 'The sea pushes back. Deals MEDIUM water magic damage to All Enemies in a 4-square line and shoves them 3 squares back. Cooldown: 2 rounds.' },
     ],
@@ -13644,21 +13644,21 @@ const RACE_ABILITIES = {
            sentient jellyfish species that lives underwater, the jellyfishes' fighter): Charge 0-3 (`unit.charge`). +1 for every
            claw hit (its physical hits on an enemy), +1 for ending a round in water; each Charge = +15% on its lightning spells.
            Venom Injector Stuns at 2+ Charge; Abyssal Overload spends it all. battle.js "THE COMING RACES". */
-        { id: 'nrPincerClaw', name: 'Pincer Claw', tier: 1, families: ['bioelectric'], cost: 25, apCost: 1, spellType: 'tech',
+        { id: 'nrPincerClaw', name: 'Pincer Claw', tier: 1, families: ['bioelectric'], cost: 25, apCost: 1, spellType: 'tech', animSlot: 'jufClaw', animStrikeMs: 550,   // spell polish thread 4 (12-03): its own cast move
           element: 'metal', type: 'damage', kind: 'pull', damageType: 'physical', dmg: 100, range: 2, pullDistance: 1,
           desc: 'The claw arm shoots out and closes. Deals WEAK physical damage to a Single Enemy within 2 and drags it 1 square toward it. A claw hit: +1 Charge.' },
-        { id: 'nrBioLash', name: 'Bioelectric Lash', tier: 2, families: ['bioelectric'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'anomaly',
+        { id: 'nrBioLash', name: 'Bioelectric Lash', tier: 2, families: ['bioelectric'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'anomaly', animSlot: 'jufLash', animStrikeMs: 600,   // spell polish thread 4 (12-03): its own cast move
           element: 'lightning', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 110, range: 3, chainProfile: [110, 75, 50], chainRadius: 2,
           bonusVsStatus: { status: 'wet', mult: 1.5 },
           desc: 'The bell flashes. Deals MEDIUM lightning damage to a Single Enemy within 3, then jumps to up to 2 more enemies within 2 of the last, weaker each jump. Wet targets take bonus damage. Cooldown: 2 rounds.' },
-        { id: 'nrJetPulse', name: 'Jet Pulse', tier: 2, families: ['bioelectric'], cost: 45, apCost: 1, cooldownRounds: 2, spellType: 'anomaly',
+        { id: 'nrJetPulse', name: 'Jet Pulse', tier: 2, families: ['bioelectric'], cost: 45, apCost: 1, cooldownRounds: 2, spellType: 'anomaly', animSlot: 'jufJet', animStrikeMs: 360,   // spell polish thread 4 (12-03): its own cast move
           element: 'water', type: 'damage', kind: 'dash', damageType: 'physical', dmg: 110, range: 3,
           desc: 'The bell pumps once, hard. Jets up to 3 squares in a line and deals MEDIUM physical damage to the enemy at the end. Cooldown: 2 rounds.' },
-        { id: 'nrVenomInjector', name: 'Venom Injector', tier: 3, families: ['bioelectric'], cost: 70, apCost: 1, cooldownRounds: 2, spellType: 'tech',
+        { id: 'nrVenomInjector', name: 'Venom Injector', tier: 3, families: ['bioelectric'], cost: 70, apCost: 1, cooldownRounds: 2, spellType: 'tech', animSlot: 'jufInject', animStrikeMs: 570,   // spell polish thread 4 (12-03): its own cast move
           element: 'poison', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 125, range: 1, chargeStunAt: 2,
           statusEffects: [{ id: 'poison', duration: 2 }],
           desc: 'The claws close and sting. Deals MEDIUM physical damage to an adjacent enemy and Poisons it for 2 rounds; with 2 or more Charge it is Stunned for 1 round too. Cooldown: 2 rounds.' },
-        { id: 'nrAbyssalOverload', name: 'Abyssal Overload', tier: 4, families: ['bioelectric'], cost: 100, apCost: 1, cooldownRounds: 4, spellType: 'anomaly',
+        { id: 'nrAbyssalOverload', name: 'Abyssal Overload', tier: 4, families: ['bioelectric'], cost: 100, apCost: 1, cooldownRounds: 4, spellType: 'anomaly', animSlot: 'jufOverload', animStrikeMs: 960,   // spell polish thread 4 (12-03): its own cast move
           element: 'lightning', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 140, range: 0, aoeRadius: 2, aoeOriginSelf: true, chargeSpend: 50,
           statusIfTargetHas: { has: 'wet', status: [{ id: 'root', duration: 1 }] },
           desc: 'Everything the bell holds, all at once. Deals HEAVY lightning damage to All Enemies within 2 and spends all its Charge: +50 damage for each. Wet targets are Rooted for 1 round. Cooldown: 4 rounds.' },

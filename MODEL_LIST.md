@@ -25,7 +25,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1432 |
+| Meshy AI | no | 1434 |
 | Meshy AI, reworked by Claude | no | 46 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 113 |
@@ -4393,6 +4393,14 @@ These rows draw mondo's car pack (GGBot low-poly cars, Assets/vehicles/, `_CAR_P
 | milF22 | `Assets/world/packs/bitsoft_military_vehicles/mil_f22.glb` | Asset pack | Military Vehicles · BitSoft (fab.com / itch.io / cgtrader) · bought by mondo; the readme's licence: personal and commercial use, no resale as an asset · each vehicle written out of the pack's one .blend as its own GLB by bake-military-pack.py (nose to +Z, wheels at y 0; meshes and pictures unchanged; rotors and the turret kept as their own nodes) |
 | milkCookies (held in the hand) | `Assets/world/props/misc/milk_and_cookies.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concepts approved by mondo, 2026-11-03; held props + worn gear, PR #827) |
 | missile | `Assets/fx/spell_props/Meshy_AI_missle_0725070818_texture.glb` | Meshy AI | Meshy AI (mondo) |
+| obAnkh (odd bodies spell prop) | `Assets/world/props/meshy/spells/ew_sp_ankh.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d, textures 1024 px; THE SPELL POLISH, mondo 2026-11-28; originals in project files spell-polish/) |
+| obBarrel (odd bodies spell prop) | `Assets/world/props/meshy/Meshy_AI_traffic_barrel_0917064936_texture.glb` | Meshy AI | Meshy AI (mondo) |
+| obCharge (odd bodies spell prop) | `Assets/world/props/meshy/spells/ew_sp_depth_charge.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d, textures 1024 px; THE SPELL POLISH, mondo 2026-11-28; originals in project files spell-polish/) |
+| obCobra (odd bodies spell prop) | `Assets/world/props/meshy/wishlist/cobra.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5; THE WISH LIST, mondo 2026-11-16; originals in project files meshy-wishlist/) |
+| obCone (odd bodies spell prop) | `Assets/world/props/meshy/Meshy_AI_traffic_cone_0917064925_texture.glb` | Meshy AI | Meshy AI (mondo) |
+| obHarpoon (odd bodies spell prop) | `Assets/world/props/meshy/weapons/harpoon_gun.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5 smart-topology low poly; THE WEAPONS IN THE HANDS, mondo 2026-11-22; originals in project files weapon-hands/) |
+| obJars (odd bodies spell prop) | `Assets/world/props/meshy/wishlist/canopic_jars.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concept nano-banana-pro -> image-to-3d meshy-t2.5; THE WISH LIST, mondo 2026-11-16; originals in project files meshy-wishlist/) |
+| obSyringe (odd bodies spell prop) | `Assets/world/props/meshy/Meshy_AI_syringe_1027232304_texture.glb` | Meshy AI | Meshy AI (mondo) |
 | organPipe | `Assets/world/props/meshy_decor/organ_pipe_white.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concepts approved by mondo, 2026-11-03) |
 | phone (held in the hand) | `Assets/world/props/misc/smartphone.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concepts approved by mondo, 2026-11-03; held props + worn gear, PR #827) |
 | piano | `Assets/world/props/meshy_decor/piano.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (concepts approved by mondo, 2026-11-03) |
