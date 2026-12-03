@@ -67,6 +67,15 @@ const CAST = (a) => {
     try { cineFaceCam(a.look === 'caster' ? c : t, { dist: a.dist || 5, tilt: a.tilt || 66, cut: true, duration: 0 }); } catch (e) {}
     const at = performance.now(), tiles = []; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) tiles.push({ x: c.x + dx, y: c.y + dy });
     try { if (sp.animSlot) ThreeRenderer.strikeRT.playAnim(c.id, [sp.animSlot]); } catch (e) {}
+    if (/^ns/.test(id)) {   /* FX=1 on her rows: the tube's shape + the windup + the hit, at a set hold (HOLD ms), the camera between */
+      try { camera.moveTo({ x: c.x + 1, y: c.y, zoom: (typeof getCloseZoom === 'function' ? getCloseZoom() : 1.4) * (a.dist || 1.1), duration: 0, _fogAllowed: true }); } catch (e) {}
+      const self = !!sp.aoeOriginSelf || sp.range === 0, hold = +(window.__nsHold || 900);
+      const r = sp.aoeRadius || 0, ft = []; if (self) { for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) ft.push({ x: c.x + dx, y: c.y + dy }); } else for (let k = 1; k <= 4; k++) ft.push({ x: c.x + k, y: c.y });   /* the real footprint */
+      const q = { sx: c.x, sy: c.y, tx: self ? c.x : c.x + 4, ty: c.y, uid: c.id, holdMs: hold, tiles: ft, glowKey: 'u' + c.id, glowHostile: 1 };
+      if (sp.nsShape) V.fire('nsact', id, { uid: c.id, fx: 'shape', shape: sp.nsShape, big: !!sp.nsBig, durMs: sp.nsMs || 1300, sx: q.sx, sy: q.sy, tx: q.tx, ty: q.ty, owner: c.player });
+      V.fire('windup', id, q); setTimeout(() => V.fire('burst', id, { tx: q.tx, ty: q.ty, sx: c.x, sy: c.y }), hold);
+      return { ms: 1, form, at };
+    }
     if (id === 'saMoonshot') V.fire('bolt', id, { fromX: c.x, fromY: c.y, toX: t.x, toY: t.y, flyMs: 420, casterId: c.id });
     else if (id === 'saRedTape' || id === 'saHorizon') V.fire('aoe', id, { cx: t.x, cy: t.y, tx: t.x, ty: t.y });
     else if (id === 'saEclipse' || id === 'saRings') { const q = { sx: c.x, sy: c.y, tx: c.x, ty: c.y, uid: c.id, holdMs: 1300, tiles }; V.fire('windup', id, q); setTimeout(() => V.fire('burst', id, q), 1300); }
@@ -135,6 +144,8 @@ const CAST = (a) => {
     window.__dmSpots = best; return JSON.stringify([bw, bh, best, bs]);
   }));
   await page.evaluate(() => { let n = 0, t0 = performance.now(); const f = () => { n++; const t = performance.now(); if (t - t0 >= 1000) { window.__dmFps = Math.round(n * 1000 / (t - t0)); n = 0; t0 = t; } (window.__ewRawRaf || requestAnimationFrame)(f); }; f(); });
+  /* SLOW=20: the page's clock runs 20x slow (performance.now + setTimeout), so the cloud's 1 fps and the effects' clocks agree */
+  if (process.env.SLOW) await page.evaluate((k) => { const pn = performance.now.bind(performance), t0 = pn(); performance.now = () => t0 + (pn() - t0) / k; const st = window.setTimeout; window.setTimeout = (f, ms, ...r) => st(f, (ms || 0) * k, ...r); }, +process.env.SLOW);
   if (process.env.EVAL) { console.log('EVAL', await page.evaluate(process.env.EVAL).catch(e => 'ERR ' + e.message)); }
   const rows = [];
   const list = SPELLS.slice(); if (process.env.FIN) list.push('FIN'); if (process.env.UNMADE) list.push('UNMADE'); if (process.env.PIECE) list.push('PIECE'); if (process.env.IDLE) list.unshift('IDLE');
@@ -175,7 +186,7 @@ const CAST = (a) => {
       if (kind === 'e') console.log('loose before', await page.evaluate(() => window.__dmLoose), 'after', await page.evaluate(() => JSON.stringify(GAME.state.units.find(u => u.race === 'neon sign girl')._tgLoose)));
       rows.push({ id, T, ms: r.ms, est: r.impact, hitAfter: info.dmx && info.dmx.hit > r.at ? Math.round(info.dmx.hit - r.at) : null, pic, info }); console.log('SHOT', id, T, 'doors', info.doors, 'est', r.impact, 'hitAfter', rows[rows.length - 1].hitAfter, 'heldAt', info.held, 'fps', info.fps, JSON.stringify(info.dir));
       /* let the cast end before the next one */
-      await sleep(process.env.FX ? 2600 : 3200);
+      await sleep(process.env.SLOW ? 15000 : process.env.FX ? 2600 : 3200);
       if (process.env.FX) await page.evaluate(() => { try { if (typeof cineRelease === 'function') cineRelease(); } catch (e) {} });
       for (let i = 0; i < 40; i++) { if (await page.evaluate(() => camera._cineShotId == null && !GAME.state._execActive)) break; await sleep(250); }
       if (id === 'PIECE') await sleep(6000);
