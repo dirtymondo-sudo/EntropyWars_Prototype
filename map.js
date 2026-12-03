@@ -19453,6 +19453,9 @@
             scheduleBoardRender();
 
             if (window.RenderBus) window.RenderBus.emit('unit:died', { unit, killer });
+            /* ⏳💗 THE GLASS + NEON DEATHS (2026-12-03 polish): the Hourglass cracks and her sand runs into a heap (in her form's colour), the Neon
+               Sign Girl's tube sputters out (three-vfx-effects.js 'deathlook'; fire() is relayed; the body's part is three-renderer.js's death tween) */
+            if ((unit.race === 'hourglass girl' || unit.race === 'neon sign girl') && window.VFX3D && typeof window.VFX3D.fire === 'function' && !(typeof state !== 'undefined' && state && state.devAutoSim)) { try { window.VFX3D.fire('deathlook', unit.race === 'hourglass girl' ? 'hgDeath' : 'nsDeath', { fx: (typeof HOURGLASS_LOOKS !== 'undefined' && unit._spriteOverride && Object.keys(HOURGLASS_LOOKS).find(k => HOURGLASS_LOOKS[k] === unit._spriteOverride)) || 'present', tx: unit.x, ty: unit.y, owner: unit.player }); } catch (e) {} }
             /* 🌿 THE TOPIARY (2026-12-03): it falls apart into a heap of clippings, the rose last (three-vfx-effects.js tpact 'heap'; fire() is relayed) */
             if (unit.race === 'topiary' && window.VFX3D && typeof window.VFX3D.fire === 'function' && !(typeof state !== 'undefined' && state && state.devAutoSim)) { try { window.VFX3D.fire('tpact', 'tpDeath', { fx: 'heap', tx: unit.x, ty: unit.y, owner: unit.player }); } catch (e) {} }
 
