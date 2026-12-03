@@ -3942,6 +3942,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             if (intent === 'windup' || intent === 'burst') try { _hmStage(intent, spellId, params); } catch (e) { console.warn('[VFX] harpy/moth failed', spellId, e); }   // 🪶🌙 THE HARPY + THE MOTH QUEEN: the wing move on the windup, the look on the hit
             if (intent === 'windup' || intent === 'burst') try { _ogStage(intent, spellId, params); } catch (e) { console.warn('[VFX] origami failed', spellId, e); }   // 🕊 THE ORIGAMI GIRL: she folds on the windup, the shape strikes on the burst
             if (intent === 'windup' || intent === 'burst') try { _gooStage(intent, spellId, params); } catch (e) { console.warn('[VFX] goo shape failed', spellId, e); }   // 🫧 THE GOO'S SHAPES: the body pours into the cast
+            if (intent === 'windup' || intent === 'burst') try { _hgStage(intent, spellId, params); } catch (e) { console.warn('[VFX] hourglass failed', spellId, e); }   // ⏳ THE HOURGLASS: her own sand on the windup and the hit
             if (intent === 'burst') try { _acStage(intent, spellId, params); } catch (e) { console.warn('[VFX] actor failed', spellId, e); }   // 🎭 THE ACTOR: each role's look on the hit
             return;
         }
@@ -78073,6 +78074,267 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         });
     /* 💗 THE NEON SIGN GIRL: the sign tube IS the look of these (nsact); Rebend + Blowout keep their lightning hit as well */
     ['nsNeonHeart', 'nsFlicker', 'nsOpen', 'nsClosed'].forEach(function (id) { SPELL_MAP[id] = { impact: 'ogQuiet_fx', aoe: 'ogQuiet_fx', aura: 'ogQuiet_fx' }; });
+
+    /* ════ ⏳ THE HOURGLASS (2026-12-03, mondo: "she doesnt even have spell fx?"). Her seven spells are made of her own sand: the
+       grains in the form's colour (present gold, past dark gold, future blue, sprites.js HG_SAND), and every ring, clock and aim mark
+       in her side's colour (own cyan, the other side pink-orange). Particles, rings and flat painted cards only: no models. Rides
+       fire()'s windup + burst, which online.js relays, so the guest sees the same; her rows play no stock burst (hgQuiet_fx).
+       Sandblast = a jet of sand down the line · Pour = a column of sand drops on the victim and heaps · Bottom Heavy = the sand runs
+       down into her hips, the hip check bursts it · Fast Forward = she blows away as blue sand and forms again at the victim ·
+       Flip = sand spirals up round her and a ring turns over · Pinch the Waist = the grains round the victim stop in the air over a
+       clock that stops · Last Grains = every grain runs into her fists and flies as one ball. Off: window.EW_NO_HOURGLASS_VFX.
+       Notes: champions-combat.md "THE HOURGLASS". ════ */
+    var _HG_SANDC = { present: 0xd09a38, past: 0xc98a2e, future: 0x3f9fe0 };
+    var _HG_FORM = { hgSandblast: 'present', hgPour: 'past', hgBottomHeavy: 'past', hgFastForward: 'future', hgFlip: 'present', hgPinch: 'future', hgLastGrains: 'present' };
+    var _hgCastOf = {};
+    function _hgOff() { return typeof window !== 'undefined' && !!window.EW_NO_HOURGLASS_VFX; }
+    function _hgUnit(uid, x, y) {
+        try {
+            if (typeof state === 'undefined' || !state || !state.units) return null;
+            for (var i = 0; i < state.units.length; i++) { var u = state.units[i]; if (u && (uid != null ? u.id === uid : (!u.dead && u.x === x && u.y === y))) return u; }
+        } catch (e) {}
+        return null;
+    }
+    /* a spawn point h world units over a tile, nudged (ox, oz) in world metres */
+    function _hgAt(x, y, h, ox, oz) { var w = _worldPos(x, y); return _worldToSpawn({ x: w.x + (ox || 0), y: w.y + h, z: w.z + (oz || 0) }); }
+    function _hgGrain(sp, col, o) {
+        if (!_canSpawn()) return;
+        _spawn(Object.assign({ x: sp.x, y: sp.y, z: sp.z, mode: 'billboard', sprite: 'sand-particle', tint: col, ml: 500, size0: rn(8, 13), size1: 3, opacity0: 1, opacity1: 0 }, o || {}));
+    }
+    function _hgPuff(x, y, col, n, big) {
+        if (!_canSpawn()) return;
+        for (var i = 0; i < n; i++) { var sp = _hgAt(x, y, 4, rn(-1, 1) * 20, rn(-1, 1) * 20);
+            _spawn({ x: sp.x, y: sp.y, z: sp.z, mode: 'billboard', sprite: 'dust-puff', tint: col, ml: rn(600, 950), size0: rn(14, 22) * (big || 1), size1: rn(36, 52) * (big || 1), vx: rn(-40, 40), vy: rn(-40, 40), vz: rn(8, 30), drag: 0.8, opacity0: 0.5, opacity1: 0 }); }
+    }
+    /* the sand cards (canvas, drawn once) */
+    function _hgHeapTex() {
+        return _pzTex('hgHeap', 128, 128, function (g, w, h) {
+            var gr = g.createRadialGradient(w / 2, h / 2, 2, w / 2, h / 2, w / 2);
+            gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.55, 'rgba(235,235,235,0.9)'); gr.addColorStop(1, 'rgba(200,200,200,0)');
+            g.fillStyle = gr; g.fillRect(0, 0, w, h);
+            for (var i = 0; i < 900; i++) { var a = Math.random() * 6.283, r = Math.sqrt(Math.random()) * w * 0.46;
+                g.fillStyle = Math.random() < 0.5 ? 'rgba(120,120,120,0.35)' : 'rgba(255,255,255,0.5)'; g.fillRect(w / 2 + Math.cos(a) * r, h / 2 + Math.sin(a) * r, 1.5, 1.5); }
+        });
+    }
+    function _hgStreakTex() {
+        return _pzTex('hgStreak', 64, 256, function (g, w, h) {
+            var gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.95)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+            g.fillStyle = gr; g.fillRect(0, 0, w, h);
+            g.globalCompositeOperation = 'destination-in';
+            for (var i = 0; i < 1400; i++) { g.fillStyle = 'rgba(0,0,0,' + (0.35 + Math.random() * 0.65) + ')'; g.fillRect(Math.random() * w, Math.random() * h, 2, 3); }
+        });
+    }
+    function _hgClockTex() {
+        return _pzTex('hgClock', 256, 256, function (g, w, h) {
+            var c = w / 2; g.strokeStyle = 'rgba(255,255,255,1)'; g.lineWidth = 7; g.beginPath(); g.arc(c, c, c - 10, 0, Math.PI * 2); g.stroke();
+            g.lineWidth = 2; g.beginPath(); g.arc(c, c, c - 24, 0, Math.PI * 2); g.stroke();
+            for (var i = 0; i < 12; i++) { var a = i / 12 * Math.PI * 2, r0 = i % 3 ? c - 40 : c - 52;
+                g.lineWidth = i % 3 ? 4 : 8; g.beginPath(); g.moveTo(c + Math.cos(a) * r0, c + Math.sin(a) * r0); g.lineTo(c + Math.cos(a) * (c - 26), c + Math.sin(a) * (c - 26)); g.stroke(); }
+            g.fillStyle = 'rgba(255,255,255,1)'; g.beginPath(); g.arc(c, c, 9, 0, Math.PI * 2); g.fill();
+        });
+    }
+    function _hgHandTex() {
+        return _pzTex('hgHand', 32, 256, function (g, w, h) {
+            g.fillStyle = 'rgba(255,255,255,1)'; g.beginPath(); g.moveTo(w / 2, 6); g.lineTo(w - 6, h / 2); g.lineTo(w / 2 + 3, h / 2); g.lineTo(w / 2 - 3, h / 2); g.lineTo(6, h / 2); g.closePath(); g.fill();
+        });
+    }
+    function _hgFloorCard(F, tex, size, mat) {
+        var m = _pzMesh(new THREE.PlaneGeometry(size, size), mat, F.g, 0, F.ts * 0.035, 0); m.rotation.x = -Math.PI / 2; m.renderOrder = 157; return m;
+    }
+
+    /* ── the windups ── */
+    function _hgWindup(id, p, C) {
+        var sand = C.sand, sx = p.sx, sy = p.sy, tx = p.tx, ty = p.ty, hold = Math.max(400, Math.min(1800, +p.holdMs || 900));
+        var seeC = _pzSeen(sx, sy), seeT = tx != null && _pzSeen(tx, ty);
+        if (id === 'hgSandblast' || id === 'hgLastGrains') {
+            if (!seeC) return;
+            /* the sand gathers into her palm (Last Grains: every grain she has, from all round her) */
+            var big = id === 'hgLastGrains', F = _nrvFrame(sx, sy), ts = F.ts, last = -99, orb = _pzSpr(sand, ts * 0.05, F.g); orb.position.set(0, ts * 0.5, 0);
+            return _sigRunOwned(F.g, hold + 120, function (el) {
+                var k = _sigClamp01(el / hold); orb.material.opacity = 0.85 * _pzEnv(el, 0, 200, hold, hold + 120); orb.scale.setScalar(ts * (big ? 0.12 + 0.3 * k : 0.06 + 0.12 * k));
+                if (el - last < (big ? 22 : 40) || el > hold - 80) return; last = el;
+                for (var i = 0; i < (big ? 3 : 2); i++) { var a = rn(0, 6.283), r = ts * rn(big ? 0.6 : 0.35, big ? 1.1 : 0.6), hh = ts * rn(0.1, 1.0);
+                    var sp = _hgAt(sx, sy, hh, Math.cos(a) * r, Math.sin(a) * r), ml = rn(260, 380);
+                    _hgGrain(sp, sand, { ml: ml, vx: -Math.cos(a) * r / (ml / 1000), vy: -Math.sin(a) * r / (ml / 1000), vz: (ts * 0.5 - hh) / (ml / 1000), opacity1: 0.6 }); }
+            });
+        }
+        if (id === 'hgPour') {
+            if (!seeT) return;
+            /* the sand turns in the air over the victim before it drops; the aim ring in her side's colour */
+            try { _sigShockRing3D(tx, ty, { color: C.side, r0: _hgTs0() * 0.5, r1: _hgTs0() * 0.36, ms: hold, opacity: 0.55 }); } catch (e) {}
+            var F2 = _nrvFrame(tx, ty), t2 = F2.ts, l2 = -99;
+            return _sigRunOwned(F2.g, hold, function (el) {
+                if (el - l2 < 50) return; l2 = el;
+                for (var i = 0; i < 3; i++) { var a = el * 0.01 + i * 2.094, r = t2 * 0.32;
+                    _hgGrain(_hgAt(tx, ty, t2 * 2.2 + rn(-6, 6), Math.cos(a) * r, Math.sin(a) * r), sand, { ml: 420, vx: -Math.sin(a) * 260, vy: Math.cos(a) * 260, vz: 0, drag: 0.4 }); }
+            });
+        }
+        if (id === 'hgBottomHeavy') {
+            if (!seeC) return;
+            /* all her sand runs down into her hips */
+            var F3 = _nrvFrame(sx, sy), t3 = F3.ts, l3 = -99;
+            return _sigRunOwned(F3.g, hold, function (el) {
+                if (el - l3 < 30) return; l3 = el;
+                for (var i = 0; i < 2; i++) { var a = rn(0, 6.283), r = t3 * rn(0.06, 0.16);
+                    _hgGrain(_hgAt(sx, sy, t3 * rn(0.62, 0.78), Math.cos(a) * r, Math.sin(a) * r), sand, { ml: rn(300, 420), vz: -rn(110, 170), vx: Math.cos(a) * 20, vy: Math.sin(a) * 20 }); }
+            });
+        }
+        if (id === 'hgFastForward') {
+            if (!seeC || tx == null) return;
+            /* she blows away toward where she is going, as blue sand */
+            var A = _worldPos(sx, sy), B = _worldPos(tx, ty), dx = B.x - A.x, dz = B.z - A.z, L = Math.max(1, Math.hypot(dx, dz)), ux = dx / L, uz = dz / L;
+            var F4 = _nrvFrame(sx, sy), t4 = F4.ts, l4 = -99;
+            return _sigRunOwned(F4.g, hold, function (el) {
+                if (el < hold * 0.35 || el - l4 < 30) return; l4 = el;
+                for (var i = 0; i < 3; i++) { var sp = _hgAt(sx, sy, t4 * rn(0.15, 0.95), rn(-1, 1) * t4 * 0.12, rn(-1, 1) * t4 * 0.12), v = rn(220, 380);
+                    _hgGrain(sp, sand, { ml: rn(380, 560), vx: ux * v + rn(-30, 30), vy: uz * v + rn(-30, 30), vz: rn(-10, 40), drag: 0.5 }); }
+            });
+        }
+        if (id === 'hgFlip') {
+            if (!seeC) return;
+            /* the sand spirals up round her */
+            var F5 = _nrvFrame(sx, sy), t5 = F5.ts, l5 = -99;
+            return _sigRunOwned(F5.g, hold, function (el) {
+                if (el - l5 < 28) return; l5 = el;
+                for (var i = 0; i < 2; i++) { var a = el * 0.012 + i * Math.PI, r = t5 * 0.38, hh = t5 * (0.05 + 1.1 * _sigClamp01(el / hold));
+                    _hgGrain(_hgAt(sx, sy, hh, Math.cos(a) * r, Math.sin(a) * r), sand, { ml: 380, vx: -Math.sin(a) * 160, vy: Math.cos(a) * 160, vz: 90, drag: 0.3 }); }
+            });
+        }
+        if (id === 'hgPinch') {
+            if (!seeT) return;
+            /* her hands close on her waist: a ring of blue grains round the victim closes in */
+            var F6 = _nrvFrame(tx, ty), t6 = F6.ts, l6 = -99;
+            try { _sigShockRing3D(tx, ty, { color: C.side, r0: t6 * 0.75, r1: t6 * 0.3, ms: hold, opacity: 0.6 }); } catch (e) {}
+            return _sigRunOwned(F6.g, hold, function (el) {
+                if (el - l6 < 45) return; l6 = el;
+                for (var i = 0; i < 4; i++) { var a = rn(0, 6.283), r = t6 * 0.7, hh = t6 * rn(0.2, 1.0);
+                    _hgGrain(_hgAt(tx, ty, hh, Math.cos(a) * r, Math.sin(a) * r), sand, { ml: 420, vx: -Math.cos(a) * r * 1.6, vy: -Math.sin(a) * r * 1.6, vz: 0, opacity1: 0.5 }); }
+            });
+        }
+    }
+    function _hgTs0() { return _cfg().tileSize || 128; }
+
+    /* ── the hits ── */
+    function _hgBurst(id, p, C) {
+        var sand = C.sand, tx = p.tx, ty = p.ty, sx = p.sx != null ? p.sx : C.sx, sy = p.sy != null ? p.sy : C.sy;
+        if (tx == null) return;
+        var seeT = _pzSeen(tx, ty), seeC = sx != null && _pzSeen(sx, sy);
+        if (id === 'hgSandblast') {
+            if (sx == null || (!seeC && !seeT)) return;
+            /* the jet: grains stream down the line, a sand streak on the floor, a puff on every square it crosses */
+            var dxs = Math.sign(tx - sx), dys = Math.sign(ty - sy), n = 4, ex = sx + dxs * n, ey = sy + dys * n;
+            var F = _nrvFrame(sx, sy), ts = F.ts, E = _worldPos(ex, ey), dx = E.x - F.wp.x, dz = E.z - F.wp.z, L = Math.max(1, Math.hypot(dx, dz)), ux = dx / L, uz = dz / L;
+            var hold = new THREE.Group(); hold.rotation.y = Math.atan2(dx, dz); F.g.add(hold);
+            var sm = _pzSolid(sand, _hgStreakTex(), { side: THREE.DoubleSide, depthWrite: false });
+            var streak = _pzMesh(new THREE.PlaneGeometry(ts * 0.55, L), sm, hold, 0, ts * 0.04, L / 2); streak.rotation.x = -Math.PI / 2;
+            for (var k = 1; k <= n; k++) (function (k) { _fxDelay(function () { if (_suppressed()) return; var x = sx + dxs * k, y = sy + dys * k; if (_pzSeen(x, y)) _hgPuff(x, y, sand, 2); }, 40 + k * 55); })(k);
+            if (seeT) _fxDelay(function () { try { _sigShockRing3D(tx, ty, { color: C.side, r0: ts * 0.15, r1: ts * 0.6, ms: 320, opacity: 0.75 }); } catch (e) {} }, 120);
+            var last = -99;
+            return _sigRunOwned(F.g, 900, function (el) {
+                var head = _sigClamp01(el / 260);
+                streak.scale.y = Math.max(0.01, head); streak.position.z = L * head / 2;
+                sm.opacity = 0.95 * _pzEnv(el, 0, 60, 380, 900);
+                if (el > 420 || el - last < 16) return; last = el;
+                for (var i = 0; i < 5; i++) { var v = L / rn(0.26, 0.36), sp = _hgAt(sx, sy, ts * rn(0.42, 0.55), ux * ts * 0.3, uz * ts * 0.3);
+                    _hgGrain(sp, sand, { ml: L / v * 1000, vx: ux * v + rn(-40, 40), vy: uz * v + rn(-40, 40), vz: rn(-60, 10), size0: rn(8, 14) }); }
+            });
+        }
+        if (!seeT) return;
+        var FT = _nrvFrame(tx, ty), tt = FT.ts;
+        if (id === 'hgPour') {
+            /* the column drops and heaps; the heap stays a moment round the rooted feet */
+            var hm = _pzSolid(sand, _hgHeapTex(), { depthWrite: false }), heap = _hgFloorCard(FT, null, tt * 1.1, hm), lp = -99;
+            _fxDelay(function () { if (_suppressed()) return; _hgPuff(tx, ty, sand, 4, 1.2); try { _sigShockRing3D(tx, ty, { color: C.side, r0: tt * 0.2, r1: tt * 0.55, ms: 380, opacity: 0.7 }); } catch (e) {} }, 260);
+            return _sigRunOwned(FT.g, 2200, function (el) {
+                heap.scale.setScalar(Math.max(0.01, _sigEaseOutBack(_sigClamp01((el - 200) / 700))));
+                hm.opacity = 0.9 * _pzEnv(el, 200, 320, 1600, 2200);
+                if (el > 760 || el - lp < 18) return; lp = el;
+                for (var i = 0; i < 4; i++) _hgGrain(_hgAt(tx, ty, tt * 2.2, rn(-1, 1) * tt * 0.09, rn(-1, 1) * tt * 0.09), sand, { ml: 620, vz: -rn(260, 320), gravity: 260, size0: rn(8, 14) });
+            });
+        }
+        if (id === 'hgBottomHeavy') {
+            /* the hip check bursts the sand off the victim; her own feet thud */
+            _shake('normal');
+            for (var i = 0; i < 26; i++) { var a = rn(0, 6.283), v = rn(120, 260);
+                _hgGrain(_hgAt(tx, ty, tt * rn(0.3, 0.6)), sand, { ml: rn(500, 800), vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: rn(40, 160), gravity: 320, drag: 0.4 }); }
+            _hgPuff(tx, ty, sand, 4, 1.3);
+            try { _sigShockRing3D(tx, ty, { color: C.side, r0: tt * 0.2, r1: tt * 0.9, ms: 380, opacity: 0.75 }); } catch (e) {}
+            if (seeC) try { _sigShockRing3D(sx, sy, { color: sand, r0: tt * 0.2, r1: tt * 0.7, ms: 420, opacity: 0.6, height: 4 }); } catch (e) {}
+            return;
+        }
+        if (id === 'hgFastForward') {
+            /* where she went: a blue sand streak on the floor, the grains come together at the victim */
+            if (sx != null && (sx !== tx || sy !== ty)) {
+                var F2 = _nrvFrame(sx, sy), to = _worldPos(tx, ty), dx2 = to.x - F2.wp.x, dz2 = to.z - F2.wp.z, L2 = Math.max(1, Math.hypot(dx2, dz2));
+                var h2 = new THREE.Group(); h2.rotation.y = Math.atan2(dx2, dz2); F2.g.add(h2);
+                var sm2 = _pzSolid(sand, _hgStreakTex(), { side: THREE.DoubleSide, depthWrite: false });
+                var st2 = _pzMesh(new THREE.PlaneGeometry(F2.ts * 0.3, L2), sm2, h2, 0, F2.ts * 0.04, L2 / 2); st2.rotation.x = -Math.PI / 2;
+                _sigRunOwned(F2.g, 700, function (el) { sm2.opacity = 0.75 * _pzEnv(el, 0, 40, 200, 700); });
+            }
+            for (var j = 0; j < 22; j++) { var a2 = rn(0, 6.283), r2 = tt * rn(0.5, 0.8), ml2 = rn(220, 320), hh = tt * rn(0.2, 1.0);
+                _hgGrain(_hgAt(tx, ty, hh, Math.cos(a2) * r2, Math.sin(a2) * r2), sand, { ml: ml2, vx: -Math.cos(a2) * r2 / (ml2 / 1000), vy: -Math.sin(a2) * r2 / (ml2 / 1000), opacity1: 0.4 }); }
+            try { _sigShockRing3D(tx, ty, { color: C.side, r0: tt * 0.15, r1: tt * 0.65, ms: 340, opacity: 0.75 }); } catch (e) {}
+            return;
+        }
+        if (id === 'hgFlip') {
+            /* a ring in her side's colour turns over round her, and the sand falls back down on top */
+            var ring = _pzMesh(new THREE.PlaneGeometry(tt * 1.1, tt * 1.1), _pzGlow(C.side, _sigRingTex()), FT.g, 0, tt * 0.55, 0), lf = -99;
+            var face = 0; try { var cd = _nbCamDir(FT); face = Math.atan2(cd.x, cd.z); } catch (e) {}
+            ring.rotation.order = 'YXZ'; ring.rotation.y = face;
+            return _sigRunOwned(FT.g, 1100, function (el) {
+                ring.rotation.x = Math.PI * _sigEaseOutBack(_sigClamp01(el / 520));
+                ring.material.opacity = 0.85 * _pzEnv(el, 0, 80, 600, 1000);
+                if (el < 300 || el > 900 || el - lf < 30) return; lf = el;
+                for (var i = 0; i < 3; i++) { var a = rn(0, 6.283), r = tt * rn(0.1, 0.45);
+                    _hgGrain(_hgAt(tx, ty, tt * 1.5, Math.cos(a) * r, Math.sin(a) * r), sand, { ml: 650, vz: -rn(150, 220), gravity: 180 }); }
+            });
+        }
+        if (id === 'hgPinch') {
+            /* time stops round the victim: the grains hang where they are, a clock on the floor runs and stops */
+            for (var q = 0; q < 26; q++) { var a3 = rn(0, 6.283), r3 = tt * rn(0.3, 0.55);
+                _hgGrain(_hgAt(tx, ty, tt * rn(0.1, 1.1), Math.cos(a3) * r3, Math.sin(a3) * r3), sand, { ml: rn(1300, 1700), opacity1: 0.5, size0: rn(9, 14), size1: rn(9, 14) }); }
+            var cm = _pzGlow(C.side, _hgClockTex()), clock = _hgFloorCard(FT, null, tt * 1.15, cm);
+            var hmat = _pzGlow(C.side, _hgHandTex()), hand = _pzMesh(new THREE.PlaneGeometry(tt * 0.08, tt * 0.9), hmat, FT.g, 0, tt * 0.045, 0); hand.rotation.order = 'YXZ'; hand.rotation.x = -Math.PI / 2; hand.renderOrder = 158;
+            return _sigRunOwned(FT.g, 1700, function (el) {
+                var a = _pzEnv(el, 0, 120, 1300, 1700); cm.opacity = 0.8 * a; hmat.opacity = 0.95 * a;
+                hand.rotation.y = -(el < 380 ? el * 0.03 : 380 * 0.03 + (el < 420 ? (el - 380) * 0.004 : 0.16));
+            });
+        }
+        if (id === 'hgLastGrains') {
+            /* the ball of every grain flies; it bursts on the victim */
+            var ball = new THREE.Group(), core = _pzSpr(0xfff0c8, _hgTs0() * 0.16, ball), glow = _pzSpr(sand, _hgTs0() * 0.42, ball); core.material.opacity = 0.95; glow.material.opacity = 0.75;
+            var land = function () {
+                if (_suppressed()) return;
+                _shake('heavy');
+                for (var i = 0; i < 44; i++) { var a = rn(0, 6.283), v = rn(140, 340);
+                    _hgGrain(_hgAt(tx, ty, tt * rn(0.3, 0.7)), sand, { ml: rn(600, 950), vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: rn(60, 240), gravity: 360, drag: 0.35, size0: rn(10, 16) }); }
+                _hgPuff(tx, ty, sand, 6, 1.6);
+                try { _sigShockRing3D(tx, ty, { color: C.side, r0: tt * 0.2, r1: tt * 1.2, ms: 460, opacity: 0.8 }); } catch (e) {}
+                try { _sigShockRing3D(tx, ty, { color: sand, r0: tt * 0.1, r1: tt * 0.8, ms: 600, opacity: 0.6, height: 3 }); } catch (e) {}
+            };
+            if (sx != null && (sx !== tx || sy !== ty)) _pzFly(sx, sy, tx, ty, ball, { ms: 200, arc: 0.12, hideOnLand: true, trail: { sprite: 'sand-particle', tint: sand, every: 10, size: 8 }, onLand: land });
+            else land();
+        }
+    }
+    function _hgStage(intent, spellId, p) {
+        if (!p || typeof spellId !== 'string' || !_HG_FORM[spellId] || _hgOff() || _catOff('spells')) return;
+        if (intent === 'windup') {
+            if (p.mark) return;
+            var u = _hgUnit(p.uid, p.sx, p.sy), form = (u && u.hgForm) || _HG_FORM[spellId];
+            var C = _hgCastOf[spellId] = { owner: u ? u.owner : p.owner, sx: p.sx, sy: p.sy, sand: _HG_SANDC[_HG_FORM[spellId]] || _HG_SANDC[form] || 0xd09a38 };
+            C.side = _tgSideCol({ owner: C.owner });
+            _hgWindup(spellId, p, C);
+            return;
+        }
+        if (intent === 'burst' && _pzOnce('hg:' + spellId, 250)) {
+            var C2 = _hgCastOf[spellId];
+            if (!C2) { var u2 = _hgUnit(null, p.sx, p.sy); C2 = { owner: u2 ? u2.owner : p.owner, sand: _HG_SANDC[_HG_FORM[spellId]] }; C2.side = _tgSideCol({ owner: C2.owner }); }
+            _hgBurst(spellId, p, C2);
+        }
+    }
+    EFFECTS['hgQuiet_fx'] = _pzDef('hgQuiet', { pzOwn: true });
+    _PZ_SIGS.hgQuiet = function () {};
+    Object.keys(_HG_FORM).forEach(function (id) { SPELL_MAP[id] = { impact: 'hgQuiet_fx', aoe: 'hgQuiet_fx', aura: 'hgQuiet_fx', bolt: 'hgQuiet_fx', beam: 'hgQuiet_fx' }; });
 
     /* ════ 🌿 THE TOPIARY (2026-12-03, the plan mondo approved 12-02). Every shape is its own rigged model (sprites.js RACE_MODELS_3D
        topiary overrideForms); what this adds is the clippings. THE LEAF BURST (tpLeafBurst, exported): a spray of cut leaves and a few

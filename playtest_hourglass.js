@@ -67,6 +67,8 @@ const CAST = (a) => {
     try { cineFaceCam(a.look === 'caster' ? c : t, { dist: a.dist || 5, tilt: a.tilt || 66, cut: true, duration: 0 }); } catch (e) {}
     const at = performance.now(), tiles = []; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) tiles.push({ x: c.x + dx, y: c.y + dy });
     try { if (sp.animSlot) ThreeRenderer.strikeRT.playAnim(c.id, [sp.animSlot]); } catch (e) {}
+    if (/^hg/.test(id)) { try { camera.moveTo({ x: (c.x + t.x) / 2, y: c.y, zoom: (typeof getCloseZoom === 'function' ? getCloseZoom() : 1.4) * (a.dist || 1.2), duration: 0, _fogAllowed: true }); } catch (e) {}
+      const self = id === 'hgFlip', q = { sx: c.x, sy: c.y, tx: self ? c.x : t.x, ty: self ? c.y : t.y, uid: c.id, holdMs: 900 }; V.fire('windup', id, q); setTimeout(() => V.fire('burst', id, { tx: q.tx, ty: q.ty, sx: c.x, sy: c.y }), 900); return { ms: 1, form, at }; }
     if (id === 'saMoonshot') V.fire('bolt', id, { fromX: c.x, fromY: c.y, toX: t.x, toY: t.y, flyMs: 420, casterId: c.id });
     else if (id === 'saRedTape' || id === 'saHorizon') V.fire('aoe', id, { cx: t.x, cy: t.y, tx: t.x, ty: t.y });
     else if (id === 'saEclipse' || id === 'saRings') { const q = { sx: c.x, sy: c.y, tx: c.x, ty: c.y, uid: c.id, holdMs: 1300, tiles }; V.fire('windup', id, q); setTimeout(() => V.fire('burst', id, q), 1300); }
@@ -74,7 +76,7 @@ const CAST = (a) => {
     return { ms: 1, form, at };
   }
   caster.spells = [sp]; caster._spellSlots = [spellId]; caster._raceAbilities = [];
-  caster.ap = 9; caster.mp = caster.maxMp = 999; caster._spellCooldowns = {}; caster._spellsUsedThisTurn = {};
+  caster._hgTop = 10; caster.ap = 9; caster.mp = caster.maxMp = 999; caster._spellCooldowns = {}; caster._spellsUsedThisTurn = {};
   st._blitzActiveUnitId = caster.id; st.aiThinking = false; st.currentPlayer = 1;
   st.actionMode = 'spell'; st.selectedTool = sp.name;
   let ms = 0;
@@ -120,6 +122,7 @@ const CAST = (a) => {
   const LOADING = () => { const vis = e => e && e.offsetParent && getComputedStyle(e).opacity > 0.1; return [...document.querySelectorAll('.ls-status, .ls-hint')].some(vis) || [...document.querySelectorAll('div,span')].some(e => e.childElementCount === 0 && /TAP TO SKIP/.test(e.textContent) && vis(e)); };
   for (let i = 0; i < 480; i++) { if (!(await page.evaluate(LOADING).catch(() => true))) break; if (i % 30 === 0) console.log('loading…'); await sleep(1000); }
   await sleep(6000);
+  if (process.env.FIRELOG) await page.evaluate(() => { const V = window.VFX3D; if (!V || V.__dmLog) return; V.__dmLog = 1; const f = V.fire; V.fire = function (intent, id, p) { if (/^hg/.test(id || '')) console.log('[VFX] FIRE ' + intent + ' ' + id + ' ' + Object.keys(p || {}).join(',')); return f.apply(this, arguments); }; const g = V.fireGeometry; if (g) V.fireGeometry = function (id, p) { if (/^hg/.test(id || '')) console.log('[VFX] GEOM ' + id + ' ' + Object.keys(p || {}).join(',')); return g.apply(this, arguments); }; });
   console.log('units', await page.evaluate(() => JSON.stringify(GAME.state.units.map(u => [u.id, u.player, u.race, u.gender, u.x, u.y]))));
   /* an open spot: the flattest 5 x 3 patch near the middle of the board, and a far corner for the bystanders */
   console.log('spot', await page.evaluate(() => {
@@ -135,6 +138,9 @@ const CAST = (a) => {
     window.__dmSpots = best; return JSON.stringify([bw, bh, best, bs]);
   }));
   await page.evaluate(() => { let n = 0, t0 = performance.now(); const f = () => { n++; const t = performance.now(); if (t - t0 >= 1000) { window.__dmFps = Math.round(n * 1000 / (t - t0)); n = 0; t0 = t; } (window.__ewRawRaf || requestAnimationFrame)(f); }; f(); });
+  /* SLOW=20: the page's clock runs 20x slow (performance.now + setTimeout), so the cloud's 1 fps (the particles' step is capped at 50 ms)
+     and the effects' own clocks agree: a mark c<ms> is then real ms (c12000 = 600 ms of game time) */
+  if (process.env.SLOW) await page.evaluate((k) => { const pn = performance.now.bind(performance), t0 = pn(); performance.now = () => t0 + (pn() - t0) / k; const st = window.setTimeout; window.setTimeout = (f, ms, ...r) => st(f, (ms || 0) * k, ...r); }, +process.env.SLOW);
   if (process.env.EVAL) { console.log('EVAL', await page.evaluate(process.env.EVAL).catch(e => 'ERR ' + e.message)); }
   const rows = [];
   /* SHOW=1: THE SAND close up. Her three forms, the glass full / half / empty, a spell's run and a Flip, each drawn once by a
@@ -217,7 +223,7 @@ const CAST = (a) => {
       console.log('HGOBJ', await page.evaluate(() => window.__dmHg)); console.log('HG', await page.evaluate(() => { const c = GAME.state.units.find(u => u.race === 'hourglass girl'); const f = GAME.state.units.filter(u => u.player === 2).slice(0, 3); return JSON.stringify({ top: c._hgTop, look: (c._spriteOverride || '').split('/').pop(), st: Object.keys(c.status || {}).filter(k => c.status[k] > 0), cds: c._spellCooldowns, foes: f.map(u => [u.hp, u.maxHp, Object.keys(u.status || {}).filter(k => u.status[k] > 0).join('+'), u.x, u.y]) }); }));
       rows.push({ id, T, ms: r.ms, est: r.impact, hitAfter: info.dmx && info.dmx.hit > r.at ? Math.round(info.dmx.hit - r.at) : null, pic, info }); console.log('SHOT', id, T, 'doors', info.doors, 'est', r.impact, 'hitAfter', rows[rows.length - 1].hitAfter, 'heldAt', info.held, 'fps', info.fps, JSON.stringify(info.dir));
       /* let the cast end before the next one */
-      await sleep(process.env.FX ? 2600 : 3200);
+      await sleep(process.env.SLOW ? 15000 : process.env.FX ? 2600 : 3200);
       if (process.env.FX) await page.evaluate(() => { try { if (typeof cineRelease === 'function') cineRelease(); } catch (e) {} });
       for (let i = 0; i < 40; i++) { if (await page.evaluate(() => camera._cineShotId == null && !GAME.state._execActive)) break; await sleep(250); }
       if (id === 'PIECE') await sleep(6000);
