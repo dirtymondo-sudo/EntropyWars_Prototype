@@ -91,7 +91,7 @@ const CAST = (a) => {
   const page = await ctx.newPage();
   page.on('console', m => { const t = m.text(); if (/\[DMX\]|SIG3D|\[VFX\]|pz signature/.test(t) || (m.type() === 'error' && !/Raycaster/.test(t) && !/Failed to load resource|ERR_/.test(t))) console.log('CON', t.slice(0, 240)); });
   page.on('pageerror', e => console.log('PAGEERR', e.message.split('\n')[0].slice(0, 240)));
-  await page.goto('http://localhost:3000/', { waitUntil: 'load', timeout: 120000 });
+  await page.goto('http://localhost:3000/' + (process.env.URLQ || ''), { waitUntil: 'load', timeout: 120000 });
   for (let i = 0; i < 120; i++) { if (await page.evaluate(() => typeof window._goToVsCpu === 'function' && !!window.GAME).catch(() => false)) break; await sleep(1000); }
   await sleep(4000);
   console.log('build', await page.evaluate(() => JSON.stringify(window.EW_BUILD || null)));
@@ -182,6 +182,8 @@ const CAST = (a) => {
       if (id === 'UNMADE') { for (let i = 0; i < 160; i++) { if (await page.evaluate(() => !GAME.state._actionExecuting && camera._cineShotId == null)) break; await sleep(250); } await sleep(3000); }
     }
   }
+  /* VARS='js;;js;;…' (dev): after the shots, each snippet runs on the page and a picture follows (<TAG>_var<i>.png) */
+  if (process.env.VARS) { const vs = process.env.VARS.split(';;'); for (let i = 0; i < vs.length; i++) { console.log('VAR', i, await page.evaluate(vs[i]).catch(e => 'ERR ' + e.message)); await sleep(2500); await page.screenshot({ path: `${OUT}/${TAG}_var${i}.png` }); } }
   fs.writeFileSync(`${OUT}/${TAG}.json`, JSON.stringify(rows, null, 1));
   await browser.close();
 })().catch(e => { console.error('FATAL', e); process.exit(1); });

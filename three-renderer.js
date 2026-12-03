@@ -1802,6 +1802,11 @@ const ThreeRenderer = (function () {
     /* (the plan's mock widths x1.5-2: on the board a body is ~30 px tall, and the mock's 1.3 cm tube was one pixel; x2.5 merged into a blob) */
     var NS_LAYERS = [[0xff2a9a, 0.075, 0.08, true], [0xff2a9a, 0.045, 0.20, true], [0xff4fb0, 0.026, 1.0, false], [0xffd6ef, 0.010, 1.0, false]];
     var NS_TUBES = { ns_blue: [0x3fc8ff, 0xbff0ff], ns_pink: [0xff3fae, 0xffd6ef], ns_dark: [0x111114, 0x222228] };
+    /* 💗 THE NEON TAKES NO INK: her hidden parts, for three-post.js's mask pass (_styleNeon; layer 10 = PIX_LAYER_NEON there) */
+    var _nsMaskList = [];
+    try { window._ewNeonMask = _nsMaskList; } catch (e) {}
+    function _nsMaskAdd(n) { try { n.layers.enable(10); } catch (e) {} if (_nsMaskList.indexOf(n) < 0) _nsMaskList.push(n); }
+    function _nsMaskDrop(n) { var i = _nsMaskList.indexOf(n); if (i >= 0) _nsMaskList.splice(i, 1); }
     function _nsTag(m) {
         m.traverse(function (n) {
             if (!n.isMesh) return;
@@ -1845,8 +1850,9 @@ const ThreeRenderer = (function () {
                 return;
             }
             var src = Array.isArray(n.material) ? n.material : [n.material];
-            src.forEach(function (lm) { if (lm) { lm.colorWrite = false; lm.emissiveIntensity = 0; lm.transparent = true; lm.opacity = 1; lm.depthWrite = true; } });
+            src.forEach(function (lm) { if (lm) { lm.colorWrite = false; lm.emissiveIntensity = 0; lm.transparent = true; lm.opacity = 1; lm.depthWrite = true; lm.needsUpdate = true; } });
             n.renderOrder = NS_RO;
+            _nsMaskAdd(n);   // THE NEON TAKES NO INK
             var head = n._ew_ns === 'head';
             NS_LAYERS.forEach(function (L, i) { mats.push(_nsTwin(n, _nsHull(L[0], L[1] * k, L[2], L[3], sk, head ? stRef : 0), NS_RO + 2 + i).material); });
             /* the team rim behind her tube: wider, no depth (so the neon draws over it) */
@@ -2016,6 +2022,7 @@ const ThreeRenderer = (function () {
             var mats = Array.isArray(n.material) ? n.material : [n.material];
             mats.forEach(function (m) { m.colorWrite = false; m.transparent = true; m.opacity = 1; m.depthWrite = true; m.needsUpdate = true; });   // (drawn last: its depth is down before the layers, after the room)
             n.castShadow = false; n.renderOrder = NS_RO;
+            _nsMaskAdd(n);   // THE NEON TAKES NO INK (dropped with the double)
             NS_LAYERS.forEach(function (L, i) {
                 var t = _nsTwin(n, _nsHull(L[0], L[1] * k, L[2], L[3], !!n.isSkinnedMesh, 0), NS_RO + 2 + i);
                 twins.push(t);
@@ -2024,7 +2031,7 @@ const ThreeRenderer = (function () {
         d.group.position.copy(e.group.position);
         e.group.parent.add(d.group);
         d.hideReal(true);
-        _nsFins.push({ uid: uid, d: d, twins: twins, t: 0, dur: Math.max(1.2, (+o.durMs || 1600) / 1000) });
+        _nsFins.push({ uid: uid, d: d, twins: twins, meshes: meshes, t: 0, dur: Math.max(1.2, (+o.durMs || 1600) / 1000) });
         return true;
     }
     var _nsFins = [];
@@ -2036,6 +2043,7 @@ const ThreeRenderer = (function () {
             F.twins.forEach(function (t) { t.material.uniforms.uOpacity.value = (t.material._ew_nsOp || 1) * (1 - out); });
             if (out >= 1) {
                 try { if (F.d.group.parent) F.d.group.parent.remove(F.d.group); } catch (e) {}
+                (F.meshes || []).forEach(_nsMaskDrop);
                 F.twins.forEach(function (t) { try { t.material.dispose(); } catch (e) {} });
                 F.d.mats.forEach(function (m) { try { m.dispose(); } catch (e) {} });
                 _nsFins.splice(i, 1);
@@ -77761,7 +77769,7 @@ const ThreeRenderer = (function () {
         if (typeof THREE === 'undefined') return null;
         var r;
         try {
-            r = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            r = new THREE.WebGLRenderer({ antialias: true, alpha: true, stencil: true });   // stencil: the Neon Sign Girl's head mask (_nsWear)
         } catch (e) { return null; }
         r.setClearColor(0x000000, 0);
         if (_EW_CS) r.outputColorSpace = THREE.SRGBColorSpace; else r.outputEncoding = THREE.sRGBEncoding;
@@ -78078,7 +78086,8 @@ const ThreeRenderer = (function () {
         }
         v.cam.lookAt(lx, v.camLy, v.camLz);
         /* THE STYLE ON A STAGE (2026-11-12): the Entropy Style (grade + ink) on the stage's own renderer, as the settings have it */
-        if (!(typeof ThreePost !== 'undefined' && ThreePost.styleDraw && ThreePost.styleDraw(v.renderer, v.scene, v.cam))) v.renderer.render(v.scene, v.cam);
+        /* 💗 THE NEON TAKES NO INK on the stage too: the stage's ink reads her see-through body's depth and blacks her in (no mask here) */
+        if ((v.def && v.def.neon) || !(typeof ThreePost !== 'undefined' && ThreePost.styleDraw && ThreePost.styleDraw(v.renderer, v.scene, v.cam))) v.renderer.render(v.scene, v.cam);
     }
 
     /* THE IDLE POSE (2026-11-01): the creator's idle pick changed on the stage's body. The model stays; the new idle (the
@@ -78260,6 +78269,21 @@ const ThreeRenderer = (function () {
             // every unit material to Lambert in _attachUnitModel.
             v.ownedMats = []; v.ownedTex = [];
             hasSkin = _cvOwnBakes(m, v.ownedMats, v.ownedTex);
+            /* 💗 THE NEON SIGN GIRL ON THE STAGE (2026-12-03, mondo: "im not seeing the pink outline for the neon sign girl"): the
+               party builder / forge / creator stage showed her raw GLB, a grey body with lit tubes. She wears the board's neon here
+               too (_nsTag + _nsWear on the viewer-owned copies): the stage body is `h` tall, so ts = 1 / UNIT_SPRITE_SIZE_RATIO
+               gives _nsWear the same metres; stencil ref 1 masks her head's inner lines (the stage renderer keeps a stencil) */
+            if (def.neon) {
+                try {
+                    _nsTag(m); (_nsWear(m, def, 1 / UNIT_SPRITE_SIZE_RATIO, 1) || []).forEach(function (nm) { v.ownedMats.push(nm); });
+                    /* (on the board the unit's own rim stamps her body into the stencil; the stage has no rim, so the hidden body stamps it) */
+                    m.traverse(function (n) {
+                        if (!n.isMesh || n._ew_neonTwin || !n._ew_ns || NS_TUBES[n._ew_ns]) return;
+                        (Array.isArray(n.material) ? n.material : [n.material]).forEach(function (hm) { if (hm) { hm.stencilWrite = true; hm.stencilRef = 1; hm.stencilFunc = THREE.AlwaysStencilFunc; hm.stencilZPass = THREE.ReplaceStencilOp; } });
+                    });
+                }
+                catch (_ne) { console.warn('[3D] viewer neon failed', _ne); }
+            }
             v.sway = (m.userData && m.userData.ewSway === true) ? m : null; v.swayDef = def.sway || null;   // THE SWAY
             v.procEye = null;
             if (entry.procClips) { v.procEye = _procRigAttachEye(m, 'viewer'); hasSkin = true; }   // THE PROCEDURAL RIGS: a mixer for the assembly's clips (the eye: tracked below)
