@@ -3069,3 +3069,21 @@ came out flat grey on a flat face (not used). `bake-tangram.py forms` prints the
 shapes + the loose tans on the board by `_tgTick` after the mixer (a loose tan is the body's own mesh, shared geometry and wood,
 flagged `_ew_parkClone` so _disposeR never frees the body's). Sprite: a render of the model, `Assets/characters/races/tangram/male/tangram_px.png`.
 Source files: project files `tangram-unit/model/`.
+
+## THE SHAPE KEYS (2026-12-02, thread "Rework the Black Goo as a shape-shifter")
+mondo picked pitch 1 of the shape-shifting units doc: the Black Goo, same unit, its body pours into every spell. Plan + live mock-up
+he approved: https://claude.ai/artifact/MeRLfwmz3cR9JuphwCtN6n (source /mnt/project-files/goo-shapeshifter/).
+- `bake-shapes.py <in.glb> <recipe> <out.glb> [--debug <dir>]` (numpy only) adds glTF morph targets (POSITION + NORMAL deltas,
+  `extras.targetNames`) to a one-mesh Meshy rig; the model, skin, bones and texture stay byte for byte. A shape is a function of each
+  vertex's place on a sphere round the body's middle (pol / az, +z front) and of its rest position, in mock units (1.6 tall, feet
+  at 0) - the same functions as the mock-up page. A RIGID piece (the smallest connected part: the Goo's eye, 331 vertices) never
+  deforms; it rides its socket (the body vertices within 0.13 m) or the shape's own anchor. Recipe `goo`: spout puddle column ring
+  wave maw split flood (flood = a puddle ~23 m round, the finisher). Claymation Kid = a new recipe in RECIPES.
+- R2: `Assets/characters/races/blackgoo/black_goo_shapes.glb` (sprites.js `model` + `shapeKeys: 'goo'`); the old
+  `Meshy_AI_black_goo_with_one_ey_biped_Character_output.glb` stays on R2.
+- three-renderer.js THE SHAPE KEYS: `ThreeRenderer.shapeAct(uid, steps, o)` / `shapeHas(uid)`. steps = [{ d, w: {name: weight},
+  off: [dx, dz] world metres, sink }], eased in turn; o.hold = ms before it flows back by itself, o.keep = never (death). While a
+  shape shows the skeleton is pulled to its BIND pose by the shape's weight (bone world = meshWorld * bindMatrix^-1 *
+  boneInverse^-1), so a puddle does not keep the run's legs; the clip comes back as the shape goes. Death (startDeathTween): puddle,
+  then it soaks into the square (sink) and stays. Ticked from the unit loop only while a unit is in a shape (`_shU`). Off:
+  `window.EW_NO_SHAPE_KEYS`.

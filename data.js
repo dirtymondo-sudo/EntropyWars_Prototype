@@ -460,7 +460,7 @@ const FINISHERS = {
     'loch ness monster': { id: 'fin_loch_ness_monster', name: 'Nessie Surfaces', glyph: '🦕', type: 'anomaly', sig: 'nessieSurfaces', built: true, tagline: 'ONE BLURRY PHOTO', desc: 'The loch rises through the map, the neck comes up under the victim, and the only evidence is out of focus.' },
     'yeti':           { id: 'fin_yeti', name: 'Avalanche', glyph: '🏔', type: 'anomaly', sig: 'avalanche', built: true, tagline: 'THE MOUNTAIN CAME TO YOU', desc: 'A mountain\'s worth of snow arrives from off the map and stops exactly on the victim.' },
     'barbarella':     { id: 'fin_barbarella', name: 'Space Disco', glyph: '🪩', type: 'tech', sig: 'spaceDisco', built: true, tagline: 'THE FINALE', desc: 'Every aerial shell at once, the mirror ball the size of a moon, and the victim has the worst seat in the house.' },
-    'black goo':      { id: 'fin_black_goo', name: 'Assimilated', glyph: '🫧', type: 'unholy', sig: 'assimilated', built: true, tagline: 'WE ARE MANY', desc: 'The ooze rises from every tile, takes the victim apart, and puts on their face.' },
+    'black goo':      { id: 'fin_black_goo', name: 'Assimilated', glyph: '🫧', type: 'unholy', sig: 'assimilated', built: true, tagline: 'WE ARE MANY', desc: 'The ooze spreads over every square on the board. When it pulls back, the victim is gone.' },   // 2026-12-02 mondo: "his finisher should be him stretching out over the whole board" (and the Goo wears no faces)
     'golem':          { id: 'fin_golem', name: 'Eruption', glyph: '🌋', type: 'divine', sig: 'eruption', built: true, tagline: 'THE MOUNTAIN OPENS', desc: 'The tile under the victim rises into a volcano and the volcano has one thing to say.' },
     'ice queen':      { id: 'fin_ice_queen', name: 'Flash Frozen', glyph: '🧊', type: 'divine', sig: 'flashFrozen', built: true, tagline: 'CENTREPIECE', desc: 'The victim is frozen mid-scream, admired from three angles, and shattered with a fingertip.' },
     'juggernaut':     { id: 'fin_juggernaut', name: 'Through the Wall', glyph: '🧱', type: 'unholy', sig: 'throughTheWall', built: true, tagline: 'AND THE NEXT ONE', desc: 'The charge starts three maps over and carries the victim through every wall between here and the edge.' },
@@ -13975,10 +13975,13 @@ const RACE_ABILITIES = {
           statusEffects: [{ id: 'poison', duration: 3 }],
           desc: 'Deals MEDIUM magic damage to All Enemies in an AOE. Applies Poison.' },
         /* THE SIGNATURE FAMILY (2026-10-23): Black Oil, this race's own. */
-        { id: 'sigEyesGoBlack', name: 'Eyes Go Black', tier: 2, families: ['blackoil'], cost: 50, apCost: 1, cooldownRounds: 3,
-          spellType: 'unholy', element: 'poison', type: 'debuff', kind: 'possess', range: 3, activations: 1,
-          statusEffects: [{ id: 'possessed', duration: 2 }], possessAfterStatus: [{ id: 'goo', duration: 2 }],
-          desc: 'The oil gets in behind the eyes. A Single Enemy within 3 tiles takes its next activation under your orders, and comes back Gooed for 2 rounds. Bosses cannot be taken. Cooldown: 3 rounds.' },
+        /* 🫧 REEL IN (2026-12-02, mondo: "for eyes go black just change the spell", then picked Reel In): Eyes Go Black took an
+           enemy over, and the Goo rides no hosts (his ruling). Same slot, cost and cooldown: the body pours out in a long spout,
+           grabs, and drags the enemy to the square beside it, Gooed, where Absorb and Engulf reach. */
+        { id: 'sigReelIn', name: 'Reel In', tier: 2, families: ['blackoil'], cost: 50, apCost: 1, cooldownRounds: 3,
+          spellType: 'unholy', element: 'poison', type: 'debuff', kind: 'pull', range: 3, pullDistance: 2,
+          statusEffects: [{ id: 'goo', duration: 2 }],
+          desc: 'The body pours out in a long spout and grabs. Drags a Single Enemy within 3 tiles 2 tiles toward you and Goos it for 2 rounds. Cooldown: 3 rounds.' },
         { id: 'sigEngulf', name: 'Engulf', tier: 4, families: ['blackoil'], cost: 100, apCost: 1, cooldownRounds: 2, spellType: 'unholy',
           element: 'poison', type: 'damage', kind: 'lifeDrain', damageType: 'magic', dmg: 160, range: 1, drainPct: 0.5,
           bonusVsStatus: { status: 'goo', mult: 1.5 },
@@ -26396,9 +26399,9 @@ const SPELL_FAMILIES = {
         glyph: '🛢️',
         color: '#1a1a24',
         kind: 'signature',
-        desc: 'The Black Goo\'s own: the eyes go black and the body is the oil\'s, then it engulfs the coated.',
+        desc: 'The Black Goo\'s own: it pours out of itself, drags the coated in, then engulfs them.',
         unique: 'black goo',
-        identity: { who: ['Black Oil', 'Passenger', 'Contagion'], adj: ['Oily', 'Black-Eyed', 'Seeping'], look: ['eyes gone fully black', 'oil crawling under the skin'], vibe: ['rides other bodies', 'engulfs whatever it coats'] }
+        identity: { who: ['Black Oil', 'Ooze', 'Contagion'], adj: ['Oily', 'One-Eyed', 'Seeping'], look: ['one unblinking eye', 'a body that pours'], vibe: ['drags you in', 'engulfs whatever it coats'] }
     },
     destiny: {
         id: 'destiny',

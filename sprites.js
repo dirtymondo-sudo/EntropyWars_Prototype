@@ -4369,6 +4369,10 @@ const RACE_MODELS_3D = {
   // toxic nova kit → magic basics, never a sword swing.
   'black goo': {
     male: _mkUAL('blackgoo', 'black_goo_with_one_ey', {
+      /* 🫧 THE SHAPE KEYS (2026-12-02, mondo picked the shape-shifter rework): the same Meshy model with eight shape keys baked in
+         by bake-shapes.py (recipe goo: spout puddle column ring wave maw split flood); three-renderer.js THE SHAPE KEYS pours the
+         body into every cast (three-vfx-effects.js THE GOO'S SHAPES). Was Meshy_AI_black_goo_with_one_ey_biped_Character_output.glb (kept on R2). */
+      model: 'https://cdn.entropywars.net/Assets/characters/races/blackgoo/black_goo_shapes.glb', shapeKeys: 'goo',
       heightRatio: 0.9,
       basicAttackKind: 'magic',
       lib: { idle: { clip: 'Idle_10', lib: 2 } },   // monster sway

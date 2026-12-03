@@ -34,7 +34,7 @@ const CAST = (todo, repeat) => {
   window.__kitTried = window.__kitTried || {};
   if ((repeat || 1) > 1 && window.__kitOnly != null && window.__kitOnly !== unit.id) return { status: 'nothing', race: unit.race, has: [] };   // (REPEAT: the same unit casts again, there and back)
   const rows = (unit.spells || []).filter(s => s && todo.indexOf(s.id) >= 0 && (window.__kitTried[s.id] | 0) < (repeat || 1));
-  const ENEMY = new Set(['damage', 'aoe', 'line', 'lifeDrain', 'debuff', 'multiHit', 'barrage', 'linePush', 'tackle']);
+  const ENEMY = new Set(['damage', 'aoe', 'line', 'lifeDrain', 'debuff', 'multiHit', 'barrage', 'linePush', 'tackle', 'pull']);
   const D = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
   for (const spell of rows) {
     if (!G.canAffordSpell(unit, spell) || (unit.mp || 0) < (spell.cost || 0)) continue;

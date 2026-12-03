@@ -27641,11 +27641,11 @@
                 },
                 cam(c) {
                     const u = c.unit, p = c.pos(c.target);
-                    if (typeof cineFaceCam === 'function') cineFaceCam(u, { dist: 2.2, tilt: 80, cut: true, duration: 400 }); else c.dive(u, 1.2, 300);   // the goo, no face yet
+                    if (typeof cineFaceCam === 'function') cineFaceCam(u, { dist: 2.2, tilt: 80, cut: true, duration: 400 }); else c.dive(u, 1.2, 300);   // the goo melts
                     c.at(c.STRIKE_MS - actionMs(3600), () => { if (typeof cineGodShot === 'function') cineGodShot(p, 6, { cut: false, duration: 900, tilt: 66 }); });   // the pools spread
                     c.at(c.STRIKE_MS - actionMs(2600), () => { if (typeof cineWitnessCam === 'function') cineWitnessCam(c.target, { dist: 3.6, tilt: 62, duration: 700 }); });   // the tendrils, the climb
                     c.at(c.STRIKE_MS - actionMs(1600), () => { if (typeof cineFallFollow === 'function') cineFallFollow(p, { ms: actionMs(500) }); c.slow(0.6, actionMs(500)); });   // taken apart, under
-                    c.at(c.STRIKE_MS - actionMs(900), () => { if (typeof cineReverseOts === 'function') cineReverseOts(c.target, u, {}); });   // THE MANY rise, facing the caster
+                    c.at(c.STRIKE_MS - actionMs(900), () => { if (typeof cineGodShot === 'function') cineGodShot(p, 8, { cut: false, duration: 700, tilt: 74 }); });   // 🫧 high over the board: the Goo covers every square (2026-12-02, mondo: "stretching out over the whole board")
                     c.at(c.STRIKE_MS - actionMs(200), () => { c.slow(0.3, actionMs(380)); });
                     c.at(c.STRIKE_MS + actionMs(500), () => { c.slowClear(); if (typeof cineGodShot === 'function') cineGodShot(p, 6, { cut: false, duration: 900, tilt: 52 }); });
                     c.at(c.STRIKE_MS + actionMs(1500), () => { if (typeof cineEndCapReverse === 'function') cineEndCapReverse(u, c.target, {}); else if (typeof cineGodShot === 'function') cineGodShot(p, 6, { cut: false, duration: 520, tilt: 30 }); });
@@ -30572,6 +30572,7 @@
             /* THE SPELL LOOK AUDIT (FX-2, 2026-10-26): a chain is iron links (Krampus Chains drew a green vine), a tech grab a
                braided steel cable (Grapple Arm / Tether Line drew the hemp rope) */
             if (/chain/.test(idn)) return 'chain';
+            if ((spell.families || []).indexOf('blackoil') >= 0) return 'goo';   // 🫧 THE BLACK GOO's Reel In: its own body, black oil
             if (/grapple arm|tether line|cable/.test(idn)) return 'cable';
             // Grasping / organic pulls read better as a vine than a woven rope.
             if (/grasp|vine|root|tentacle|grip|thorn|bramble|lash|weed|creeper/.test(idn)) return 'vine';
