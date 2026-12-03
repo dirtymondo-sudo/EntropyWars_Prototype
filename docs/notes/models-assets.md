@@ -3096,3 +3096,10 @@ Five Meshy models (project files topiary/; R2 `Assets/characters/races/topiary/m
   Throw), keeps only the base colour (metallic 0, roughness 1). three-renderer.js procRig `topiaryBody` plays them by slot
   (`TP_ANIMAL_SLOTS`). Checked frame by frame in Cycles renders before upload.
 - Sprites `topiary[_lion|_swan|_elephant|_overgrown]_px.png` (128 px): Cycles renders of the models, R2 only.
+## THE NEON SIGN GIRL'S BODY (2026-12-03, bake-neon-girl.py)
+`Assets/characters/races/neon_sign_girl/female/neon_sign_girl.glb` (+ `neon_sign_tube.glb`): the MPFB female (charactercreation/mpfb)
+shaped by MakeHuman targets from mpfb_shapes.glb (the creator's sliders x SHAPE_GAIN), kept to the largest welded skin piece (no eyes,
+teeth, lashes), hair `mh_elvs_ashley_may_hair` fitted to her head and rigid on Head, the head split off as `ns_head` (Head weight
+>= 0.5). Tubes are bevelled curves laid on her skin by plane cuts + front/back ray projections, skinned by nearest-vertex weight
+transfer. The Meshy box (project files neon-sign-girl/models/box_1.glb) shrunk to 10.5 cm, textures 256 px, rigid on Spine01 at the
+navel. MPFB bone names = Meshy's, so the shared library moves her. How the game draws it: champions-combat.md "THE NEON SIGN GIRL".

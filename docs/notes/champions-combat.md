@@ -7732,3 +7732,25 @@ numbers for the balance lab (hp 1300, atk 150, def 150, spd 90, bruiser, grass, 
 - HOME: The Lawn, Looking-Glass Garden (Came A Lot district L, `docs/areas/camelot/districts/L.js`, square 1, 36, west hedge, looking
   over the board), baked into `site_prebuilt_camelot_ow_garden`.
 - OPEN: balance numbers; the shapes' own spell-cast clips are the bake tool's (Pounce, Glide, Throw); mondo's look.
+## THE NEON SIGN GIRL (2026-12-03, thread "Design the Neon Sign Girl"; mondo picked look 8A, approved the plan: "alright looks good, continue")
+Plan (Claude Doc) "Neon Sign Girl: build and kit plan" https://claude.ai/artifact/TvcKS9UkcLrL5G3SD4BkrB; mock-ups + Meshy box in
+project files `neon-sign-girl/`. Female only, race `'neon sign girl'`. Home: the Strip, outside the Casino (Disaster City E).
+- THE BODY READS FROM EVERY SIDE: 8A is a flat outline, so her outline is drawn OFF A HIDDEN BODY (three-renderer.js THE NEON SIGN
+  GIRL, `def.neon`): `ns_body` / `ns_head` / `ns_hair` draw depth + stencil only; four inverted-hull layers each (the team
+  outline's material: wide glow, glow, pink tube, white core; body + hair unmasked so folds inside the outline show, the head
+  stencil-masked so its face is its own tubes); `ns_tubes` (blue swimsuit, pink face / knees, dark cables) unlit; her team rim
+  widened behind the pink tube, no depth. Layers are `_ew_neonTwin`, NOT `_ew_silhouette` (the walk and the cine gate hide
+  those); they dim with the cloak (`_setEntrySpriteOpacity`) and hide with `cineSetUnitFade`. rig.neonMats rescale + dispose.
+- THE LIGHT: three-post.js gives her unit lamp her pink (0xff3fae, x1.6), steady (no timer), 0 while she is invisible.
+- THE SIGN TUBE: `neon_sign_tube.glb` = one tube + its glow tube with shape keys (outline = her front outline, arrow, heart, open,
+  closed). A row's `nsShape` (battle.js _nsBeginCast -> VFX3D.fire 'nsact', relayed) hides her body, stands the tube where she
+  stands as her outline facing the camera, bends it into the shape where the shape goes (arrow flat down the lane, heart flat on
+  the zone, OPEN / CLOSED over her, outline grown for Blowout `nsBig`), holds `nsMs`, bends back, lights her up again.
+- KIT (first pass for the balance lab): basic attack = magic default (range 1; the plan's Zap reach 2 not yet: RACE_KITS row
+  is a one-liner if mondo wants it). T1 Rebend (dash 4, 60 lightning a body), T2 Neon Heart (zoneHeal 3x3 within 3, 70 x 2
+  rounds) | Flicker (invisible 1 + ATK +1), T3 OPEN (pull everyone within 3 in by 2, 60) | CLOSED (adjacent 80, push 2, Blind 1),
+  T4 Blowout (within 2, 150, Blind 1, she is Silenced 1). Rule THE GLOW = passive nsTheGlow (`revealInvisibleWithin: 1`; the round-end
+  sweep skips her while she is invisible). Weak water + sonic, resists lightning. Stats 820/230/92/58/98/118, vision 5.
+- FINISHER Sign of the Times (`overlay: 'neonSign'`, the lastCall casino staging): a double of the victim (THE REAL BODIES) is drawn
+  as a pink neon outline of itself, then goes dark (three-renderer.js SIGN OF THE TIMES).
+- Build: `python3 -I bake-neon-girl.py charactercreation <out.glb> --box <box_1.glb> --sign <tube out.glb>` (models-assets.md).

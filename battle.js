@@ -12069,7 +12069,7 @@
                     if (u.dead || u._dying) continue;
                     // Hagstone: invisible enemies within N tiles of the bearer
                     // are revealed (their camouflage is stripped outright).
-                    const _hagR = +unitPassiveValue(u, 'revealInvisibleWithin') || 0;
+                    const _hagR = (u.race === 'neon sign girl' && unitHasStatus(u, 'invisible')) ? 0 : (+unitPassiveValue(u, 'revealInvisibleWithin') || 0);   // 💗 THE GLOW is off while she is switched off
                     if (_hagR > 0) {
                         const _hagName = (getUnitPassives(u).find(p => p && p.revealInvisibleWithin) || {}).name || 'Hagstone';
                         for (const e of state.units) {
@@ -14687,6 +14687,21 @@
         const _TG_SHAPES = { square: 'tgSquare', fish: 'tgFish', pin: 'tgPinwheel' };
         const _TG_SHAPE_IDS = ['tgSquare', 'tgFish', 'tgPinwheel', 'tgScattered'];
         const _TG_HOME = 30, _TG_PIN = 30;
+        /* ═══ 💗 THE NEON SIGN GIRL (2026-12-03, thread "Design the Neon Sign Girl"; mondo picked look 8A and approved the plan).
+           A move with `nsShape` (data.js RACE_ABILITIES 'neon sign girl') bends her one pink tube into its shape as it is cast: her
+           body goes dark, the tube stands where she stands as her outline, bends into the arrow down the lane / the heart on the
+           zone / OPEN / CLOSED / every bulb at once (Blowout, `nsBig`), and comes back (three-renderer.js THE SIGN TUBE). Sent
+           through VFX3D.fire('nsact'), so the online guest sees it too. Her rule THE GLOW = passive nsTheGlow (revealInvisibleWithin
+           1, the round-end sweep; off while she is invisible). Notes: docs/notes/champions-combat.md "THE NEON SIGN GIRL". ═══ */
+        function _nsBeginCast(unit, spell, x, y) {
+            if (!unit || unit.race !== 'neon sign girl' || !spell || !spell.nsShape || _skipVisuals() || state.phase !== 'battle') return;
+            try {
+                if (typeof window !== 'undefined' && window.VFX3D && typeof window.VFX3D.fire === 'function') {
+                    window.VFX3D.fire('nsact', spell.id, { uid: unit.id, fx: 'shape', shape: spell.nsShape, big: !!spell.nsBig, durMs: spell.nsMs || 1300,
+                        sx: unit.x, sy: unit.y, tx: x != null ? x : unit.x, ty: y != null ? y : unit.y, owner: unit.player });
+                }
+            } catch (e) {}
+        }
         function _tgIs(u) { return !!u && u.race === 'tangram'; }
         function _tgAct(u, spellId, fx, tx, ty, o) {
             if (!u || _skipVisuals() || state.phase !== 'battle') return;
@@ -23685,6 +23700,7 @@
             if (def.overlay === 'beforeAfter') _finBeforeAfter(unit, target, totalMs);   // 💉 the Plastic Surgeon's BEFORE | AFTER frame
             if (def.overlay === 'bestInShow' && target) _tpAct(target, 'tpBestInShow', 'bestinshow', target.x, target.y, { sx: unit.x, sy: unit.y, durMs: Math.round(Math.max(1200, hitAt || totalMs * 0.6)) });   // 🌿 Best in Show: the victim clipped into a hedge statue of itself (three-vfx-effects.js tpact)
             if (def.overlay === 'sevenBoards' && target) _tgAct(target, 'tgSevenBoards', 'sevenboards', target.x, target.y, { sx: unit.x, sy: unit.y, durMs: Math.round(Math.max(1200, hitAt || totalMs * 0.6)) });   // 🧩 Seven Boards of Skill: the victim cut into the seven tans (three-renderer.js tgAct)
+            if (def.overlay === 'neonSign' && target && !_skipVisuals()) { try { if (window.VFX3D && typeof window.VFX3D.fire === 'function') window.VFX3D.fire('nsact', 'nsSignOfTimes', { uid: target.id, fx: 'signoftimes', durMs: Math.round(Math.max(1400, hitAt || totalMs * 0.6)), tx: target.x, ty: target.y, owner: unit.player }); } catch (e) {} }   // 💗 Sign of the Times: the victim becomes a neon outline of itself (three-renderer.js SIGN OF THE TIMES)
             if (def.overlay === 'sevenFolds' && target) _ogAct(target, 'ogSevenFolds', 'sevenfolds', target.x, target.y, { sx: unit.x, sy: unit.y, durMs: Math.round(Math.max(1200, hitAt || totalMs * 0.6)) });   // 🕊 Seven Folds: the victim is folded in half seven times (three-renderer.js oriAct)
             /* THE SLANTED BARS (mondo 12-02): cls ews-fin = tilted letterbox bars over the whole execution and the name in the
                bottom bar's left, never over the board (styles-cinematic.css); EW_FIN_TEXT = the old centre banner */
@@ -88118,6 +88134,7 @@
             _psBeginCast(unit, spell, x, y, z);
             _ogBeginCast(unit, spell);   // 🕊 THE ORIGAMI GIRL: where the flight began
             _tpBeginCast(unit, spell);   // 🌿 THE TOPIARY: a clip spends the growth
+            _nsBeginCast(unit, spell, x, y);   // 💗 THE NEON SIGN GIRL: her tube bends into the move's shape
             _hpBeginCast(unit, spell);   // 🪶 THE HARPY: the square she dives from, the cast's steal
             _pgBeginCast(unit, spell);   // 🏀 THE POINT GUARD: the Crossover notes who stood next to him
             if (unit && unit.race === 'rat') unit._ratCastId = spell ? spell.id : null;   // 👑 THE RAT KING: Gnaw's bonus reads the cast
