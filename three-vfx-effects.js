@@ -3908,7 +3908,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         if (_suppressed()) return;
         if (intent === 'ogact') { try { _ogActFx(spellId, params || {}); } catch (e) { console.warn('[VFX] origami look failed', spellId, e); } return; }
         if (intent === 'tpact') { try { _tpActFx(spellId, params || {}); } catch (e) { console.warn('[VFX] topiary look failed', spellId, e); } return; }   // 🌿 THE TOPIARY: a look sent by name (battle.js _tpAct; relayed like every fire)
-        if (intent === 'gsact') { try { var _gsTR = (typeof ThreeRenderer !== 'undefined') ? ThreeRenderer : null; if (_gsTR && typeof _gsTR.bkAct === 'function' && params && params.uid != null && params.fx === 'weld') _gsTR.bkAct(params.uid, 'weld', 900); } catch (e) {} return; }   // ⛪ THE STAINED GLASS SAINT: she welds back whole at her turn start (battle.js _gsTurnStart; relayed like every fire)
+        if (intent === 'gsact') { try { var _gsTR = (typeof ThreeRenderer !== 'undefined') ? ThreeRenderer : null; if (_gsTR && typeof _gsTR.bkAct === 'function' && params && params.uid != null && params.fx === 'weld') _gsTR.bkAct(params.uid, 'weld', 900); } catch (e) {} if (params && params.fx === 'weld') try { _gsWeldFx(params); } catch (e) {} return; }   // ⛪ THE STAINED GLASS SAINT: she welds back whole at her turn start (battle.js _gsTurnStart; relayed like every fire)
         if (intent === 'nsact') { try { var _nsTR = (typeof ThreeRenderer !== 'undefined' && ThreeRenderer && typeof ThreeRenderer.nsAct === 'function') ? ThreeRenderer : null; var _nsP = params || {}; if (_nsTR && _nsP.uid != null && !(typeof window !== 'undefined' && window.EW_NO_NEON_VFX)) _nsTR.nsAct(_nsP.uid, _nsP.fx || 'shape', _nsP); } catch (e) { console.warn('[VFX] neon look failed', spellId, e); } return; }   // 💗 THE NEON SIGN GIRL: the sign tube bends into the move's shape (battle.js _nsAct; relayed like every fire)
         if (intent === 'ckact') { try { _ckActFx(spellId, params || {}); } catch (e) { console.warn('[VFX] claymation look failed', spellId, e); } return; }   // 😁 THE CLAYMATION KID: the Hand, the bounce, the raptor (battle.js _ckAct; relayed like every fire)
         if (intent === 'tgact') { try { _tgActFx(spellId, params || {}); } catch (e) { console.warn('[VFX] tangram look failed', spellId, e); } return; }   // 🧩 THE TANGRAM: a look sent by name (battle.js _tgAct; relayed like every fire)   // 🕊 THE ORIGAMI GIRL: a look sent by name (battle.js _ogAct; relayed like every fire)
@@ -3943,6 +3943,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             if (intent === 'windup' || intent === 'burst') try { _ogStage(intent, spellId, params); } catch (e) { console.warn('[VFX] origami failed', spellId, e); }   // 🕊 THE ORIGAMI GIRL: she folds on the windup, the shape strikes on the burst
             if (intent === 'windup' || intent === 'burst') try { _gooStage(intent, spellId, params); } catch (e) { console.warn('[VFX] goo shape failed', spellId, e); }   // 🫧 THE GOO'S SHAPES: the body pours into the cast
             if (intent === 'windup' || intent === 'burst') try { _hgStage(intent, spellId, params); } catch (e) { console.warn('[VFX] hourglass failed', spellId, e); }   // ⏳ THE HOURGLASS: her own sand on the windup and the hit
+            if (intent === 'windup' || intent === 'burst') try { _gsStage(intent, spellId, params); } catch (e) { console.warn('[VFX] glass saint failed', spellId, e); }   // ⛪ THE STAINED GLASS SAINT: light through her glass on the windup and the hit
             if (intent === 'burst') try { _acStage(intent, spellId, params); } catch (e) { console.warn('[VFX] actor failed', spellId, e); }   // 🎭 THE ACTOR: each role's look on the hit
             return;
         }
@@ -78063,15 +78064,9 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         else if (p.fx === 'blade') _tgBladeFx(p);
     }
     ['tgTanToss', 'tgRocket', 'tgArrowfish', 'tgSquareOne', 'tgPinwheel', 'tgDissection'].forEach(function (id) { SPELL_MAP[id] = { impact: 'ogQuiet_fx', aoe: 'ogQuiet_fx', aura: 'ogQuiet_fx' }; });
-    /* ⛪ THE STAINED GLASS SAINT (2026-12-03): her six spells wear the glass and light looks already built (the shard bolt, the
-       crystal resonance, the last light's beam, the sheltering wings, the prism glint); her own panes move on top of them
-       (_BK_SPELL_ACTS, preset 'glass'). */
-    [['gsShardLance', 'sigShardstorm'], ['gsRoseWindow', 'sigCrystalResonator'], ['gsRefraction', 'sigLastLight'], ['gsStainedShield', 'sigShelteringWings'],
-        ['gsKaleidoscope', 'sigGlint'], ['gsShatteredSaint', 'sigShardstorm']].forEach(function (r) {
-            if (SPELL_MAP[r[1]]) SPELL_MAP[r[0]] = SPELL_MAP[r[1]];
-            if (_spell3DGeometry[r[1]] && !_spell3DGeometry[r[0]]) _spell3DGeometry[r[0]] = _spell3DGeometry[r[1]];
-            if (typeof _F4_OWN !== 'undefined' && _F4_OWN && _F4_OWN[r[1]]) _F4_OWN[r[0]] = 1;
-        });
+    /* ⛪ THE STAINED GLASS SAINT: her six spells used to borrow other glass looks here (the shard bolt, the crystal resonance, the
+       last light's beam, the sheltering wings, the prism glint); since 2026-12-03 they have their own light (_gsStage, below the
+       Hourglass), her panes still moving on top (_BK_SPELL_ACTS, preset 'glass'). */
     /* 💗 THE NEON SIGN GIRL: the sign tube IS the look of these (nsact); Rebend + Blowout keep their lightning hit as well */
     ['nsNeonHeart', 'nsFlicker', 'nsOpen', 'nsClosed'].forEach(function (id) { SPELL_MAP[id] = { impact: 'ogQuiet_fx', aoe: 'ogQuiet_fx', aura: 'ogQuiet_fx' }; });
 
@@ -78321,20 +78316,430 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         if (intent === 'windup') {
             if (p.mark) return;
             var u = _hgUnit(p.uid, p.sx, p.sy), form = (u && u.hgForm) || _HG_FORM[spellId];
-            var C = _hgCastOf[spellId] = { owner: u ? u.owner : p.owner, sx: p.sx, sy: p.sy, sand: _HG_SANDC[_HG_FORM[spellId]] || _HG_SANDC[form] || 0xd09a38 };
+            var C = _hgCastOf[spellId] = { owner: u ? (u.player != null ? u.player : u.owner) : p.owner, sx: p.sx, sy: p.sy, sand: _HG_SANDC[_HG_FORM[spellId]] || _HG_SANDC[form] || 0xd09a38 };
             C.side = _tgSideCol({ owner: C.owner });
             _hgWindup(spellId, p, C);
             return;
         }
         if (intent === 'burst' && _pzOnce('hg:' + spellId, 250)) {
             var C2 = _hgCastOf[spellId];
-            if (!C2) { var u2 = _hgUnit(null, p.sx, p.sy); C2 = { owner: u2 ? u2.owner : p.owner, sand: _HG_SANDC[_HG_FORM[spellId]] }; C2.side = _tgSideCol({ owner: C2.owner }); }
+            if (!C2) { var u2 = _hgUnit(null, p.sx, p.sy); C2 = { owner: u2 ? (u2.player != null ? u2.player : u2.owner) : p.owner, sand: _HG_SANDC[_HG_FORM[spellId]] }; C2.side = _tgSideCol({ owner: C2.owner }); }
             _hgBurst(spellId, p, C2);
         }
     }
     EFFECTS['hgQuiet_fx'] = _pzDef('hgQuiet', { pzOwn: true });
     _PZ_SIGS.hgQuiet = function () {};
     Object.keys(_HG_FORM).forEach(function (id) { SPELL_MAP[id] = { impact: 'hgQuiet_fx', aoe: 'hgQuiet_fx', aura: 'hgQuiet_fx', bolt: 'hgQuiet_fx', beam: 'hgQuiet_fx' }; });
+
+    /* ════ ⛪ THE STAINED GLASS SAINT'S OWN LIGHT (2026-12-03, mondo: "wtf she doesnt even have spell fx?"). Her body's panes
+       already move for every spell (THE BREAKABLE BODIES, preset 'glass', _BK_SPELL_ACTS); what this adds is what a church window
+       does: LIGHT THROUGH COLOURED GLASS. Every look is painted from her own glass (cobalt, gold, white, cut by black lead): the
+       coloured light a pane throws on the floor, the leaded rose, the lancet window, the kaleidoscope's mirrored glass, chips of
+       coloured glass, white glints. Every aim mark and hit ring is in her side's colour (own cyan, the other side pink-orange).
+       Flat painted cards (additive, lying on the floor, or thin outlines), particles and rings only: no models, no text, nothing
+       stands over a body. Rides fire()'s windup + burst (online.js relays both), so the guest sees the same; her rows play no
+       stock burst (gsQuiet_fx).
+       Shard Lance = a trail of glints follows the feather out, it bursts into coloured chips and a splash of coloured light ·
+       Rose Window = a shaft of light comes down on her and throws a turning rose window on the floor round her, chips on every
+       square next to her · Refraction = the sun comes down into her and leaves her split into cobalt, gold and white beams down the
+       line, coloured light running along the floor · Stained Shield = a lancet window's outline stands where her panes stand and
+       throws the window's coloured light over the ally · Kaleidoscope = two mirrored glass wheels turn against each other on the
+       3 x 3, then flash white (the Blind) · Shattered Saint = she glows white through every crack, then coloured glass and
+       coloured light fly over the whole area, and the glints come home when she welds. Her turn-start weld draws the glints home
+       too. Off: window.EW_NO_GLASS_SAINT_VFX. Notes: champions-combat.md "THE STAINED GLASS SAINT". ════ */
+    var _GS_IDS = { gsShardLance: 1, gsRoseWindow: 1, gsRefraction: 1, gsStainedShield: 1, gsKaleidoscope: 1, gsShatteredSaint: 1 };
+    var _GS_GLASS = [0x2f6bff, 0xffc24a, 0xfff4dc, 0x6aa8ff, 0xe0a030];   // her panes: cobalt, gold, white, pale cobalt, deep gold
+    var _GS_CSS = ['#2459e8', '#f4b630', '#fff2d2', '#5c9cff', '#d48a1c', '#1a3fae'];
+    var _gsCastOf = {};
+    function _gsOff() { return typeof window !== 'undefined' && !!window.EW_NO_GLASS_SAINT_VFX; }
+    function _gsPick() { return _GS_GLASS[(Math.random() * _GS_GLASS.length) | 0]; }
+    function _gsUnit(uid, x, y) {
+        try {
+            if (typeof state === 'undefined' || !state || !state.units) return null;
+            for (var i = 0; i < state.units.length; i++) { var u = state.units[i]; if (u && (uid != null ? u.id === uid : (!u.dead && u.x === x && u.y === y))) return u; }
+        } catch (e) {}
+        return null;
+    }
+    /* a unit of the other side on (x, y) (the stage has no board: every square counts) */
+    function _gsFoeAt(x, y, owner) {
+        if (_VS.on) return true;
+        try { for (var i = 0; i < state.units.length; i++) { var u = state.units[i]; if (u && !u.dead && u.x === x && u.y === y && u.player !== owner) return true; } } catch (e) {}
+        return false;
+    }
+    function _gsAt(x, y, h, ox, oz) { var w = _worldPos(x, y); return _worldToSpawn({ x: w.x + (ox || 0), y: w.y + h, z: w.z + (oz || 0) }); }
+    function _gsGlint(sp, o) {
+        if (!_canSpawn()) return;
+        _spawn(Object.assign({ x: sp.x, y: sp.y, z: sp.z, mode: 'billboard', sprite: 'sparkle', tint: 0xfff8e8, ml: rn(260, 420), size0: rn(10, 16), size1: 2, opacity0: 1, opacity1: 0 }, o || {}));
+    }
+    /* chips of coloured glass flung from a square */
+    function _gsChips(x, y, n, o) {
+        o = o || {};
+        if (!_canSpawn()) return;
+        for (var i = 0; i < n; i++) { var a = rn(0, 6.283), v = rn(o.v0 || 90, o.v1 || 220), sp = _gsAt(x, y, (o.h || 0.5) * _gsTs0() * rn(0.7, 1.2));
+            _spawn({ x: sp.x, y: sp.y, z: sp.z, mode: 'billboard', sprite: 'ice-shard', tint: _gsPick(), spriteRot: rn(0, 360), ml: rn(o.ml0 || 500, o.ml1 || 850),
+                size0: rn(o.s0 || 9, o.s1 || 16), size1: rn(4, 7), vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: rn(o.up0 != null ? o.up0 : 60, o.up1 || 200), gravity: o.g != null ? o.g : 380, drag: 0.35, opacity0: 1, opacity1: 0 }); }
+    }
+    function _gsTs0() { return _cfg().tileSize || 128; }
+    function _gsSide(owner) { return _tgSideCol({ owner: owner }); }
+
+    /* ── her glass, painted once (canvases): colour cells with the lead left dark, so on the floor only the glass throws light ── */
+    function _gsCell(g, pts, col) {
+        g.fillStyle = col; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+        for (var i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+        g.closePath(); g.fill();
+    }
+    function _gsLead(g, w) { g.globalCompositeOperation = 'destination-out'; g.lineWidth = w; g.strokeStyle = 'rgba(0,0,0,1)'; }
+    /* soft round edge: the light falls off at the rim */
+    function _gsSoftEdge(g, w, h, inner) {
+        g.globalCompositeOperation = 'destination-in';
+        var gr = g.createRadialGradient(w / 2, h / 2, Math.min(w, h) * (inner || 0.3), w / 2, h / 2, Math.min(w, h) / 2);
+        gr.addColorStop(0, 'rgba(0,0,0,1)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = gr; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over';
+    }
+    /* the light a few panes throw on the floor: a jittered grid of coloured quads, the lead dark between them */
+    function _gsDappleTex() {
+        return _pzTex('gsDapple', 256, 256, function (g, w, h) {
+            var n = 7, c = w / n, P = [];
+            for (var j = 0; j <= n; j++) { P[j] = []; for (var i = 0; i <= n; i++) P[j][i] = [i * c + (i % n ? (Math.random() - 0.5) * c * 0.55 : 0), j * c + (j % n ? (Math.random() - 0.5) * c * 0.55 : 0)]; }
+            for (var j2 = 0; j2 < n; j2++) for (var i2 = 0; i2 < n; i2++) {
+                var q = [P[j2][i2], P[j2][i2 + 1], P[j2 + 1][i2 + 1], P[j2 + 1][i2]], col = _GS_CSS[(Math.random() * _GS_CSS.length) | 0];
+                if (Math.random() < 0.5) { _gsCell(g, [q[0], q[1], q[2]], col); _gsCell(g, [q[0], q[2], q[3]], _GS_CSS[(Math.random() * _GS_CSS.length) | 0]); } else _gsCell(g, q, col);
+            }
+            _gsLead(g, 5);
+            for (var j3 = 0; j3 <= n; j3++) for (var i3 = 0; i3 <= n; i3++) {
+                if (i3 < n) { g.beginPath(); g.moveTo(P[j3][i3][0], P[j3][i3][1]); g.lineTo(P[j3][i3 + 1][0], P[j3][i3 + 1][1]); g.stroke(); }
+                if (j3 < n) { g.beginPath(); g.moveTo(P[j3][i3][0], P[j3][i3][1]); g.lineTo(P[j3 + 1][i3][0], P[j3 + 1][i3][1]); g.stroke(); }
+            }
+            _gsSoftEdge(g, w, h, 0.22);
+        });
+    }
+    /* the rose window: a gold heart, eight cobalt petals, a ring of white and gold roundels, a cobalt rim of sixteen panes */
+    function _gsRoseTex() {
+        return _pzTex('gsRose', 512, 512, function (g, w, h) {
+            var c = w / 2, R = c - 6, TAU = Math.PI * 2;
+            g.fillStyle = '#1a3fae'; g.beginPath(); g.arc(c, c, R, 0, TAU); g.fill();
+            for (var i = 0; i < 16; i++) { var a0 = i / 16 * TAU, a1 = (i + 1) / 16 * TAU; g.fillStyle = i % 2 ? '#2459e8' : '#5c9cff';
+                g.beginPath(); g.arc(c, c, R, a0, a1); g.arc(c, c, R * 0.74, a1, a0, true); g.closePath(); g.fill(); }
+            for (var k = 0; k < 16; k++) { var a = (k + 0.5) / 16 * TAU; g.fillStyle = k % 2 ? '#fff2d2' : '#f4b630';
+                g.beginPath(); g.arc(c + Math.cos(a) * R * 0.62, c + Math.sin(a) * R * 0.62, R * 0.1, 0, TAU); g.fill(); }
+            for (var p = 0; p < 8; p++) { var b = p / 8 * TAU; g.save(); g.translate(c, c); g.rotate(b);
+                g.fillStyle = p % 2 ? '#2459e8' : '#5c9cff'; g.beginPath(); g.moveTo(R * 0.16, 0); g.quadraticCurveTo(R * 0.36, -R * 0.2, R * 0.5, 0); g.quadraticCurveTo(R * 0.36, R * 0.2, R * 0.16, 0); g.fill();
+                g.fillStyle = '#d48a1c'; g.beginPath(); g.moveTo(R * 0.2, 0); g.quadraticCurveTo(R * 0.33, -R * 0.08, R * 0.42, 0); g.quadraticCurveTo(R * 0.33, R * 0.08, R * 0.2, 0); g.fill(); g.restore(); }
+            g.fillStyle = '#f4b630'; g.beginPath(); g.arc(c, c, R * 0.15, 0, TAU); g.fill();
+            g.fillStyle = '#fff2d2'; g.beginPath(); g.arc(c, c, R * 0.07, 0, TAU); g.fill();
+            /* the lead */
+            _gsLead(g, 6);
+            [R, R * 0.74, R * 0.5, R * 0.15].forEach(function (r) { g.beginPath(); g.arc(c, c, r, 0, TAU); g.stroke(); });
+            for (var s = 0; s < 16; s++) { var e = s / 16 * TAU; g.beginPath(); g.moveTo(c + Math.cos(e) * R * 0.74, c + Math.sin(e) * R * 0.74); g.lineTo(c + Math.cos(e) * R, c + Math.sin(e) * R); g.stroke();
+                var f = (s + 0.5) / 16 * TAU; g.beginPath(); g.arc(c + Math.cos(f) * R * 0.62, c + Math.sin(f) * R * 0.62, R * 0.1, 0, TAU); g.stroke(); }
+            g.lineWidth = 4;
+            for (var t = 0; t < 8; t++) { g.save(); g.translate(c, c); g.rotate(t / 8 * TAU);
+                g.beginPath(); g.moveTo(R * 0.16, 0); g.quadraticCurveTo(R * 0.36, -R * 0.2, R * 0.5, 0); g.quadraticCurveTo(R * 0.36, R * 0.2, R * 0.16, 0); g.stroke(); g.restore(); }
+            g.globalCompositeOperation = 'source-over';
+        });
+    }
+    /* the kaleidoscope: coloured triangles in one 30° wedge, mirrored twelve times (two draws = two wheels) */
+    function _gsMandalaTex(key) {
+        return _pzTex('gsMandala' + key, 512, 512, function (g, w, h) {
+            var c = w / 2, R = c - 4, TAU = Math.PI * 2, W = Math.PI / 6, tris = [];
+            for (var i = 0; i < 26; i++) { var r0 = Math.random() * R * 0.92, a0 = Math.random() * W;
+                tris.push({ p: [[r0, a0], [Math.min(R, r0 + rn(0.12, 0.3) * R), Math.random() * W], [Math.min(R, r0 + rn(-0.05, 0.25) * R), Math.random() * W]], col: _GS_CSS[(Math.random() * _GS_CSS.length) | 0] }); }
+            var put = function (k, mir, fill) {
+                tris.forEach(function (T) {
+                    var pts = T.p.map(function (q) { var a = k * W * 2 + (mir ? -q[1] : q[1]); return [c + Math.cos(a) * q[0], c + Math.sin(a) * q[0]]; });
+                    if (fill) _gsCell(g, pts, T.col); else { g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); g.lineTo(pts[1][0], pts[1][1]); g.lineTo(pts[2][0], pts[2][1]); g.closePath(); g.stroke(); }
+                });
+            };
+            for (var k = 0; k < 6; k++) { put(k, false, true); put(k, true, true); }
+            _gsLead(g, 3);
+            for (var k2 = 0; k2 < 6; k2++) { put(k2, false, false); put(k2, true, false); }
+            g.lineWidth = 5; for (var m = 0; m < 12; m++) { var b = m * W; g.beginPath(); g.moveTo(c, c); g.lineTo(c + Math.cos(b) * R, c + Math.sin(b) * R); g.stroke(); }
+            g.beginPath(); g.arc(c, c, R, 0, TAU); g.stroke();
+            _gsSoftEdge(g, w, h, 0.4);
+        });
+    }
+    /* the lancet window as light on the floor: a pointed arch of diamond quarrels, a gold border (the arch's point at +y) */
+    function _gsArchPath(g, w, h, inset) {
+        var x0 = inset, x1 = w - inset, yb = h - inset, ys = h * 0.42, r = (x1 - x0);
+        g.beginPath(); g.moveTo(x0, yb); g.lineTo(x0, ys);
+        g.arc(x1, ys, r, Math.PI, Math.PI + Math.acos(0.5), false);
+        g.arc(x0, ys, r, -Math.acos(0.5), 0, false);
+        g.lineTo(x1, yb); g.closePath();
+    }
+    function _gsArchTex() {
+        return _pzTex('gsArch', 256, 512, function (g, w, h) {
+            g.save(); _gsArchPath(g, w, h, 6); g.clip();
+            g.fillStyle = '#f4b630'; g.fillRect(0, 0, w, h);
+            g.save(); _gsArchPath(g, w, h, 30); g.clip();
+            var d = 46;
+            for (var y = -d; y < h + d; y += d / 2) for (var x = -d; x < w + d; x += d) {
+                var row = Math.round(y / (d / 2)), ox = (Math.abs(row) % 2) ? d / 2 : 0, col = _GS_CSS[Math.abs(Math.round((x + ox) / d) * 2 + row) % 6];
+                if (Math.random() < 0.25) col = '#fff2d2';
+                _gsCell(g, [[x + ox, y - d / 2], [x + ox + d / 2, y], [x + ox, y + d / 2], [x + ox - d / 2, y]], col);
+            }
+            g.restore(); g.restore();
+            _gsLead(g, 6); _gsArchPath(g, w, h, 6); g.stroke(); _gsArchPath(g, w, h, 30); g.stroke();
+            g.lineWidth = 3; g.save(); _gsArchPath(g, w, h, 30); g.clip();
+            for (var s = -h; s < w + h; s += d) { g.beginPath(); g.moveTo(s, 0); g.lineTo(s + h, h); g.stroke(); g.beginPath(); g.moveTo(s, 0); g.lineTo(s - h, h); g.stroke(); }
+            g.restore(); g.globalCompositeOperation = 'source-over';
+        });
+    }
+    /* the same arch as a thin glowing outline (stood up where her panes stand: lines only, it never hides a body) */
+    function _gsArchLineTex() {
+        return _pzTex('gsArchLine', 256, 512, function (g, w, h) {
+            g.strokeStyle = 'rgba(255,255,255,1)'; g.lineWidth = 7; _gsArchPath(g, w, h, 8); g.stroke();
+            g.lineWidth = 3; _gsArchPath(g, w, h, 26); g.stroke();
+        });
+    }
+    /* a soft beam (light down a shaft, light along a line): bright down the middle, gone at the sides and the far end */
+    function _gsBeamTex() {
+        return _pzTex('gsBeam', 64, 256, function (g, w, h) {
+            var gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+            g.fillStyle = gr; g.fillRect(0, 0, w, h);
+            g.globalCompositeOperation = 'destination-in';
+            var gv = g.createLinearGradient(0, 0, 0, h); gv.addColorStop(0, 'rgba(0,0,0,0)'); gv.addColorStop(0.12, 'rgba(0,0,0,1)'); gv.addColorStop(0.85, 'rgba(0,0,0,1)'); gv.addColorStop(1, 'rgba(0,0,0,0)');
+            g.fillStyle = gv; g.fillRect(0, 0, w, h); g.globalCompositeOperation = 'source-over';
+        });
+    }
+    function _gsFloor(F, tex, sx, sz, color) {
+        var m = _pzMesh(new THREE.PlaneGeometry(sx, sz || sx), _pzGlow(color != null ? color : 0xffffff, tex), F.g, 0, F.ts * 0.04, 0);
+        m.rotation.order = 'YXZ'; m.rotation.x = -Math.PI / 2; m.renderOrder = 157; return m;
+    }
+    /* a shaft of light down from the sky onto a square: two crossed soft beams, faded at both ends */
+    function _gsShaft(F, color, wide, tall) {
+        var g = new THREE.Group(), mats = [];
+        for (var i = 0; i < 2; i++) { var mt = _pzGlow(color, _gsBeamTex()); mats.push(mt);
+            var m = _pzMesh(new THREE.PlaneGeometry(wide, tall), mt, g, 0, tall / 2, 0); m.rotation.y = i * Math.PI / 2; m.renderOrder = 156; }
+        F.g.add(g); return { g: g, set: function (o) { mats[0].opacity = mats[1].opacity = o; } };
+    }
+    /* the footprint: the windup's own tiles, else worked out from the row */
+    function _gsTiles(id, p, C) {
+        if (C && C.tiles && C.tiles.length) return C.tiles;
+        var out = [], cx = id === 'gsKaleidoscope' ? p.tx : (C && C.sx != null ? C.sx : p.sx), cy = id === 'gsKaleidoscope' ? p.ty : (C && C.sy != null ? C.sy : p.sy), r = id === 'gsShatteredSaint' ? 3 : 1;
+        if (cx == null) return out;
+        for (var dy = -r; dy <= r; dy++) for (var dx = -r; dx <= r; dx++) { if (id !== 'gsKaleidoscope' && !dx && !dy) continue; if (id === 'gsShatteredSaint' && Math.abs(dx) + Math.abs(dy) > r) continue; out.push({ x: cx + dx, y: cy + dy }); }
+        return out;
+    }
+
+    /* ── the windups ── */
+    function _gsWindup(id, p, C) {
+        var sx = p.sx, sy = p.sy, tx = p.tx, ty = p.ty, hold = Math.max(400, Math.min(1800, +p.holdMs || 900));
+        var seeC = _pzSeen(sx, sy), seeT = tx != null && _pzSeen(tx, ty);
+        if (id === 'gsShardLance' || id === 'gsStainedShield') {
+            /* the aim ring in her side's colour; a trail of glints follows the panes out (they reach the target on the hit) */
+            if (seeT) try { _sigShockRing3D(tx, ty, { color: C.side, r0: _gsTs0() * 0.55, r1: _gsTs0() * 0.38, ms: hold, opacity: 0.55 }); } catch (e) {}
+            if (!seeC) return;   // (the trail starts at her: never drawn out of a square the viewer cannot see)
+            var A = _worldPos(sx, sy), B = _worldPos(tx, ty), F = _nrvFrame(sx, sy), ts = F.ts, last = -99, lance = id === 'gsShardLance';
+            return _sigRunOwned(F.g, hold, function (el) {
+                if (el - last < (lance ? 24 : 34)) return; last = el;
+                var k = _sigClamp01(el / hold), x = A.x + (B.x - A.x) * k, z = A.z + (B.z - A.z) * k, y = A.y + (B.y - A.y) * k + ts * (lance ? 0.62 : 0.75) + Math.sin(Math.PI * k) * ts * (lance ? 0.12 : 0.3);
+                var sp = _worldToSpawn({ x: x, y: y, z: z });
+                _gsGlint({ x: sp.x + rn(-4, 4), y: sp.y + rn(-4, 4), z: sp.z }, { size0: rn(8, 13) });
+                if (_canSpawn()) _spawn({ x: sp.x + rn(-6, 6), y: sp.y + rn(-6, 6), z: sp.z + rn(-6, 6), mode: 'billboard', sprite: 'ice-shard', tint: _gsPick(), spriteRot: rn(0, 360), ml: rn(260, 400), size0: rn(5, 8), size1: 1, vz: rn(-20, 10), opacity0: 0.9, opacity1: 0 });
+            });
+        }
+        if (id === 'gsRoseWindow' || id === 'gsRefraction' || id === 'gsShatteredSaint') {
+            if (!seeC) return;
+            /* the light comes down on her (Rose Window: gold, its rose turning in under her · Refraction: white sun · Shattered Saint:
+               she lights up from inside, white through every crack) */
+            var F2 = _nrvFrame(sx, sy), t2 = F2.ts, shaft = id !== 'gsShatteredSaint' ? _gsShaft(F2, id === 'gsRoseWindow' ? 0xffd890 : 0xfff6e8, t2 * 0.75, t2 * 4.5) : null;
+            var rose = null;
+            if (id === 'gsRoseWindow') { rose = _gsFloor(F2, _gsRoseTex(), t2 * 3); }
+            var core = id === 'gsShatteredSaint' ? _pzSpr(0xfff4dc, t2 * 0.2, F2.g) : null; if (core) core.position.set(0, t2 * 0.6, 0);
+            var l2 = -99, keep = id === 'gsRoseWindow' ? hold + 1500 : hold + 200;
+            C.rose = rose;
+            return _sigRunOwned(F2.g, keep, function (el) {
+                var k = _sigClamp01(el / hold);
+                if (shaft) shaft.set((id === 'gsRoseWindow' ? 0.5 : 0.7) * _pzEnv(el, 0, hold * 0.4, hold, hold + 260));
+                if (rose) { rose.material.opacity = 0.85 * _pzEnv(el, hold * 0.15, hold, hold + 700, keep); rose.scale.setScalar(Math.max(0.05, 0.25 + 0.75 * _sigEaseOutBack(_sigClamp01((el - hold * 0.15) / (hold * 0.8))))); rose.rotation.y = el * 0.0004; }
+                if (core) { core.material.opacity = 0.9 * _pzEnv(el, 0, hold * 0.3, hold, hold + 160); core.scale.setScalar(t2 * (0.2 + 0.7 * k)); }
+                if (el > hold || el - l2 < (id === 'gsShatteredSaint' ? 26 : 50)) return; l2 = el;
+                if (id === 'gsShatteredSaint') {
+                    /* white glints break out all over her body, more and more */
+                    for (var i = 0; i < 1 + (k * 3 | 0); i++) _gsGlint(_gsAt(sx, sy, t2 * rn(0.1, 1.15), rn(-1, 1) * t2 * 0.22, rn(-1, 1) * t2 * 0.22), { size0: rn(10, 18) });
+                } else {
+                    /* motes drift down the shaft onto her */
+                    var a = rn(0, 6.283), r = t2 * rn(0.05, 0.3);
+                    _gsGlint(_gsAt(sx, sy, t2 * rn(1.5, 3), Math.cos(a) * r, Math.sin(a) * r), { ml: 600, vz: -t2 * 2.2, size0: rn(6, 10), tint: id === 'gsRoseWindow' ? 0xffe0a0 : 0xffffff });
+                }
+            });
+        }
+        if (id === 'gsKaleidoscope') {
+            if (!seeT) return;
+            /* two mirrored glass wheels turn against each other over the 3 x 3; the area's edge in her side's colour */
+            var F3 = _nrvFrame(tx, ty), t3 = F3.ts;
+            var wa = _gsFloor(F3, _gsMandalaTex('A'), t3 * 3.2), wb = _gsFloor(F3, _gsMandalaTex('B'), t3 * 2.3);
+            wb.position.y += 0.02 * t3;
+            try { _sigShockRing3D(tx, ty, { color: C.side, r0: t3 * 1.75, r1: t3 * 1.6, ms: hold, opacity: 0.5 }); } catch (e) {}
+            var l3 = -99;
+            return _sigRunOwned(F3.g, hold + 1100, function (el) {
+                var fast = el > hold ? (el - hold) * 0.009 : 0;
+                wa.rotation.y = el * 0.0016 + fast; wb.rotation.y = -el * 0.0024 - fast * 1.3;
+                wa.material.opacity = 0.8 * _pzEnv(el, 0, hold * 0.6, hold + 300, hold + 1100);
+                wb.material.opacity = 0.7 * _pzEnv(el, hold * 0.2, hold * 0.8, hold + 200, hold + 900);
+                var s = 0.3 + 0.7 * _sigEaseOutBack(_sigClamp01(el / (hold * 0.7))); wa.scale.setScalar(s); wb.scale.setScalar(s);
+                if (el > hold || el - l3 < 40) return; l3 = el;
+                /* coloured motes wheel round over the square */
+                for (var i = 0; i < 2; i++) { var a = el * 0.006 + i * Math.PI, r = t3 * 1.1;
+                    var sp = _gsAt(tx, ty, t3 * rn(0.4, 0.9), Math.cos(a) * r, Math.sin(a) * r);
+                    if (_canSpawn()) _spawn({ x: sp.x, y: sp.y, z: sp.z, mode: 'billboard', sprite: 'ice-shard', tint: _gsPick(), spriteRot: rn(0, 360), ml: 420, size0: rn(8, 12), size1: 3, vx: -Math.sin(a) * 200, vy: Math.cos(a) * 200, drag: 0.3, opacity0: 0.95, opacity1: 0 }); }
+            });
+        }
+    }
+
+    /* ── the hits ── */
+    function _gsBurst(id, p, C) {
+        var tx = p.tx, ty = p.ty, sx = p.sx != null ? p.sx : C.sx, sy = p.sy != null ? p.sy : C.sy;
+        if (id === 'gsShardLance') {
+            if (tx == null || !_pzSeen(tx, ty)) return;
+            /* the feather goes through: coloured chips, a white glint, the light of the pane splashed on the floor */
+            var F = _nrvFrame(tx, ty), ts = F.ts, sp = _gsFloor(F, _gsDappleTex(), ts * 1.1);
+            sp.rotation.y = rn(0, 6.283);
+            _gsChips(tx, ty, 16, { h: 0.55 });
+            _gsGlint(_gsAt(tx, ty, ts * 0.55), { size0: 34, size1: 4, ml: 320 });
+            try { _sigShockRing3D(tx, ty, { color: C.side, r0: ts * 0.15, r1: ts * 0.6, ms: 340, opacity: 0.75 }); } catch (e) {}
+            return _sigRunOwned(F.g, 1100, function (el) { sp.material.opacity = 0.8 * _pzEnv(el, 0, 60, 350, 1100); sp.scale.setScalar(0.6 + 0.4 * _sigClamp01(el / 200)); });
+        }
+        if (id === 'gsRoseWindow' || id === 'gsShatteredSaint') {
+            if (sx == null) return;
+            var big = id === 'gsShatteredSaint', tiles = _gsTiles(id, p, C), seeC = _pzSeen(sx, sy);
+            /* every square she reaches: chips of glass; an enemy's square rings in her side's colour */
+            tiles.forEach(function (T, i) {
+                if (!_pzSeen(T.x, T.y)) return;
+                var d = Math.max(Math.abs(T.x - sx), Math.abs(T.y - sy)), foe = _gsFoeAt(T.x, T.y, C.owner);
+                _fxDelay(function () {
+                    if (_suppressed()) return;
+                    _gsChips(T.x, T.y, foe ? (big ? 12 : 10) : 3, { h: 0.45, ml1: 750 });
+                    if (foe) { _gsGlint(_gsAt(T.x, T.y, _gsTs0() * 0.55), { size0: 26, ml: 300 }); try { _sigShockRing3D(T.x, T.y, { color: C.side, r0: _gsTs0() * 0.15, r1: _gsTs0() * 0.55, ms: 340, opacity: 0.7 }); } catch (e) {} }
+                }, d * (big ? 70 : 0) + rn(0, 40));
+            });
+            if (!seeC) return;
+            var F2 = _nrvFrame(sx, sy), t2 = F2.ts;
+            try { _sigShockRing3D(sx, sy, { color: C.side, r0: t2 * 0.3, r1: t2 * (big ? 3.4 : 1.5), ms: big ? 560 : 380, opacity: 0.75 }); } catch (e) {}
+            if (!big) {
+                /* the rose flares as the panes go out */
+                _gsChips(sx, sy, 14, { h: 0.6, v0: 160, v1: 280, up0: 20, up1: 90 });
+                return;
+            }
+            /* she comes apart: coloured glass flung over the whole area, coloured light thrown across the floor, then the glints come home */
+            _shake('heavy');
+            if (_canSpawn()) for (var i = 0; i < 60; i++) { var a = rn(0, 6.283), v = rn(220, 520), sp2 = _gsAt(sx, sy, t2 * rn(0.2, 1.1));
+                _spawn({ x: sp2.x, y: sp2.y, z: sp2.z, mode: 'billboard', sprite: 'ice-shard', tint: _gsPick(), spriteRot: rn(0, 360), ml: rn(700, 1100), size0: rn(10, 18), size1: rn(4, 8), vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: rn(40, 220), gravity: 320, drag: 0.5, opacity0: 1, opacity1: 0 }); }
+            _gsGlint(_gsAt(sx, sy, t2 * 0.6), { size0: 60, size1: 6, ml: 380 });
+            var fl = _gsFloor(F2, _gsDappleTex(), t2 * 7), fl2 = _gsFloor(F2, _gsDappleTex(), t2 * 4.2);
+            fl2.rotation.y = 1.1; fl2.position.y += 0.02 * t2;
+            _fxDelay(function () {
+                if (_suppressed() || !_pzSeen(sx, sy)) return;
+                for (var j = 0; j < 22; j++) { var b = rn(0, 6.283), r = t2 * rn(1.2, 2.6), ml = rn(420, 620), sp3 = _gsAt(sx, sy, t2 * rn(0.2, 1.0), Math.cos(b) * r, Math.sin(b) * r);
+                    _gsGlint(sp3, { ml: ml, vx: -Math.cos(b) * r / (ml / 1000), vy: -Math.sin(b) * r / (ml / 1000), size0: rn(8, 13), opacity1: 0.5 }); }
+            }, 1150);
+            return _sigRunOwned(F2.g, 1900, function (el) {
+                var s = _sigClamp01(el / 380);
+                fl.scale.setScalar(Math.max(0.05, 0.2 + 0.8 * s)); fl2.scale.setScalar(Math.max(0.05, 0.3 + 0.7 * s));
+                fl.material.opacity = 0.55 * _pzEnv(el, 0, 140, 900, 1900); fl2.material.opacity = 0.42 * _pzEnv(el, 0, 200, 700, 1500);
+                fl.rotation.y = el * 0.0002;
+            });
+        }
+        if (id === 'gsRefraction') {
+            if (sx == null || tx == null) return;
+            /* she splits the sun: cobalt, gold and white beams leave her down the line, coloured light runs along the floor */
+            var dxs = Math.sign(tx - sx), dys = Math.sign(ty - sy); if (!dxs && !dys) dxs = 1;
+            var n = 5, line = C.tiles && C.tiles.length ? C.tiles : null;
+            if (!line) { line = []; for (var k = 1; k <= n; k++) line.push({ x: sx + dxs * k, y: sy + dys * k }); }
+            var seeS = _pzSeen(sx, sy);
+            var F3 = _nrvFrame(sx, sy), t3 = F3.ts, far = line[line.length - 1], E = _worldPos(far.x, far.y), dx = E.x - F3.wp.x, dz = E.z - F3.wp.z;
+            var L = Math.max(t3, Math.hypot(dx, dz)) + t3 * 0.5, yaw = Math.atan2(dx, dz), beams = [];
+            /* each beam = a flat and an upright soft card down the line (the upright one is the flat one turned a quarter about the line) */
+            if (seeS) [[0x2f6bff, -0.1, 0.8], [0xffc24a, 0.1, 0.75], [0xfff4dc, 0, 0.32]].forEach(function (B) {
+                var hold = new THREE.Group(); hold.rotation.y = yaw + B[1]; hold.position.y = t3 * 0.62; F3.g.add(hold);
+                var mts = [], ms = [];
+                for (var i = 0; i < 2; i++) { var sub = new THREE.Group(); sub.rotation.z = i * Math.PI / 2; hold.add(sub);
+                    var mt = _pzGlow(B[0], _gsBeamTex()); mts.push(mt);
+                    var m = _pzMesh(new THREE.PlaneGeometry(t3 * 0.2, L), mt, sub, 0, 0, L / 2); m.rotation.x = Math.PI / 2; m.renderOrder = 158; ms.push(m); }
+                beams.push({ ms: ms, m: mts, peak: B[2] });
+            });
+            /* the floor along the line: each square in turn takes the coloured light */
+            var cards = [];
+            line.forEach(function (T, i) {
+                if (!_pzSeen(T.x, T.y)) return;
+                var foe = _gsFoeAt(T.x, T.y, C.owner);
+                _fxDelay(function () {
+                    if (_suppressed()) return;
+                    var FT = _nrvFrame(T.x, T.y), c = _gsFloor(FT, _gsDappleTex(), FT.ts * 1.05); c.rotation.y = rn(0, 6.283);
+                    _sigRunOwned(FT.g, 1300, function (el) { c.material.opacity = 0.95 * _pzEnv(el, 0, 80, 600, 1300); });
+                    if (foe) { _gsGlint(_gsAt(T.x, T.y, FT.ts * 0.7), { size0: 40, size1: 6, ml: 360 }); try { _sigShockRing3D(T.x, T.y, { color: C.side, r0: FT.ts * 0.15, r1: FT.ts * 0.6, ms: 340, opacity: 0.75 }); } catch (e) {} }
+                }, 40 + i * 55);
+            });
+            var lb = -99;
+            return _sigRunOwned(F3.g, 1100, function (el) {
+                var head = _sigClamp01(el / 300);
+                beams.forEach(function (B) { B.ms.forEach(function (m) { m.scale.y = Math.max(0.01, head); m.position.z = L * head / 2; }); B.m.forEach(function (mt) { mt.opacity = B.peak * _pzEnv(el, 0, 60, 520, 1100); }); });
+                if (!seeS || el > 600 || el - lb < 40) return; lb = el;
+                /* prism glints ride the beams */
+                var k = rn(0.1, 1) * head, sp = _worldToSpawn({ x: F3.wp.x + dx * k, y: F3.wp.y + t3 * 0.62, z: F3.wp.z + dz * k });
+                _gsGlint(sp, { tint: _gsPick(), size0: rn(9, 14) });
+            });
+        }
+        if (id === 'gsStainedShield') {
+            if (tx == null || !_pzSeen(tx, ty)) return;
+            /* the window stands where her panes stand (an outline in her side's colour, lines only) and throws its coloured
+               light over the ally, then lets go with a ring */
+            var FS = _nrvFrame(tx, ty), tS = FS.ts, A = sx != null ? _worldPos(sx, sy) : null;
+            var ux = 0, uz = 1; if (A) { var ddx = A.x - FS.wp.x, ddz = A.z - FS.wp.z, dl = Math.hypot(ddx, ddz); if (dl > 1) { ux = ddx / dl; uz = ddz / dl; } }
+            var face = Math.atan2(ux, uz);
+            var win = new THREE.Group(); win.position.set(ux * tS * 0.36, 0, uz * tS * 0.36); win.rotation.y = face; FS.g.add(win);
+            var olm = _pzGlow(C.side, _gsArchLineTex()), ol = _pzMesh(new THREE.PlaneGeometry(tS * 0.7, tS * 1.4), olm, win, 0, tS * 0.85, 0);
+            /* the light lies over the ally, the arch's point thrown away from the window (+z of `lit` = toward her) */
+            var lit = new THREE.Group(); lit.rotation.y = face; FS.g.add(lit);
+            var lm = _pzGlow(0xffffff, _gsArchTex()), lc = _pzMesh(new THREE.PlaneGeometry(tS * 0.8, tS * 1.6), lm, lit, 0, tS * 0.04, -tS * 0.2);
+            lc.rotation.x = -Math.PI / 2; lc.renderOrder = 157;
+            for (var g = 0; g < 10; g++) _gsGlint(_gsAt(tx, ty, tS * rn(0.2, 1.4), ux * tS * 0.36 + uz * rn(-0.3, 0.3) * tS, uz * tS * 0.36 - ux * rn(-0.3, 0.3) * tS), { ml: rn(500, 900), size0: rn(8, 13) });
+            _fxDelay(function () { if (_suppressed()) return; try { _sigShockRing3D(tx, ty, { color: C.side, r0: tS * 0.2, r1: tS * 0.62, ms: 520, opacity: 0.6, height: 3 }); } catch (e) {} }, 900);
+            return _sigRunOwned(FS.g, 1500, function (el) {
+                var a = _pzEnv(el, 0, 160, 900, 1500);
+                olm.opacity = 0.75 * a; lm.opacity = 0.7 * a;
+                ol.scale.set(1, Math.max(0.05, _sigEaseOutBack(_sigClamp01(el / 300))), 1);
+            });
+        }
+        if (id === 'gsKaleidoscope') {
+            if (tx == null || !_pzSeen(tx, ty)) return;
+            /* the wheels flash white (the Blind): a glint on every square, chips off every enemy */
+            _gsTiles(id, p, C).forEach(function (T) {
+                if (!_pzSeen(T.x, T.y)) return;
+                var foe = _gsFoeAt(T.x, T.y, C.owner);
+                _gsGlint(_gsAt(T.x, T.y, _gsTs0() * rn(0.3, 0.8)), { size0: foe ? 40 : 18, size1: 4, ml: foe ? 380 : 260 });
+                if (foe) { _gsChips(T.x, T.y, 9, { h: 0.55 }); try { _sigShockRing3D(T.x, T.y, { color: C.side, r0: _gsTs0() * 0.15, r1: _gsTs0() * 0.55, ms: 340, opacity: 0.7 }); } catch (e) {} }
+            });
+            var FK = _nrvFrame(tx, ty), fk = _gsFloor(FK, _gsRoseTex(), FK.ts * 1.2, null, 0xffffff);
+            return _sigRunOwned(FK.g, 700, function (el) { fk.material.opacity = 0.6 * _pzEnv(el, 0, 60, 160, 700); fk.scale.setScalar(0.4 + 2.2 * _sigClamp01(el / 700)); });
+        }
+    }
+    /* her turn-start weld (battle.js _gsTurnStart, fire('gsact', …, { fx: 'weld' })): the glints come home and a gold ring closes */
+    function _gsWeldFx(p) {
+        if (!p || _gsOff() || _catOff('spells') || p.tx == null || !_pzSeen(p.tx, p.ty)) return;
+        var ts = _gsTs0();
+        for (var j = 0; j < 14; j++) { var b = rn(0, 6.283), r = ts * rn(0.5, 0.9), ml = rn(380, 560);
+            _gsGlint(_gsAt(p.tx, p.ty, ts * rn(0.2, 1.1), Math.cos(b) * r, Math.sin(b) * r), { ml: ml, vx: -Math.cos(b) * r / (ml / 1000), vy: -Math.sin(b) * r / (ml / 1000), size0: rn(7, 11), opacity1: 0.5, tint: j % 2 ? 0xffd890 : 0xfff8e8 }); }
+        try { _sigShockRing3D(p.tx, p.ty, { color: 0xffc24a, r0: ts * 0.7, r1: ts * 0.3, ms: 520, opacity: 0.55 }); } catch (e) {}
+    }
+    function _gsStage(intent, spellId, p) {
+        if (!p || typeof spellId !== 'string' || !_GS_IDS[spellId] || _gsOff() || _catOff('spells')) return;
+        if (intent === 'windup') {
+            if (p.mark) return;
+            var u = _gsUnit(p.uid, p.sx, p.sy), owner = u ? u.player : (p.owner != null ? p.owner : 1);
+            var C = _gsCastOf[spellId] = { owner: owner, sx: p.sx, sy: p.sy, side: _gsSide(owner), tiles: Array.isArray(p.tiles) ? p.tiles.slice() : null };
+            _gsWindup(spellId, p, C);
+            return;
+        }
+        if (intent === 'burst' && _pzOnce('gs:' + spellId, 250)) {
+            var C2 = _gsCastOf[spellId];
+            if (!C2 || (p.sx != null && (C2.sx !== p.sx || C2.sy !== p.sy))) { var u2 = _gsUnit(null, p.sx, p.sy), o2 = u2 ? u2.player : (p.owner != null ? p.owner : 1); C2 = { owner: o2, sx: p.sx, sy: p.sy, side: _gsSide(o2), tiles: null }; }
+            _gsBurst(spellId, p, C2);
+        }
+    }
+    EFFECTS['gsQuiet_fx'] = _pzDef('gsQuiet', { pzOwn: true });
+    _PZ_SIGS.gsQuiet = function () {};
+    Object.keys(_GS_IDS).forEach(function (id) { SPELL_MAP[id] = { impact: 'gsQuiet_fx', aoe: 'gsQuiet_fx', aura: 'gsQuiet_fx', bolt: 'gsQuiet_fx', beam: 'gsQuiet_fx' }; });
 
     /* ════ 🌿 THE TOPIARY (2026-12-03, the plan mondo approved 12-02). Every shape is its own rigged model (sprites.js RACE_MODELS_3D
        topiary overrideForms); what this adds is the clippings. THE LEAF BURST (tpLeafBurst, exported): a spray of cut leaves and a few
