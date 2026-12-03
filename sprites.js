@@ -3176,7 +3176,7 @@ const RACE_MODELS_3D = {
      piece, the wings and halo too; her spells throw them (three-vfx-effects.js _BK_SPELL_ACTS). */
   'glass saint': {
     female: _mkUAL('glass_saint', 'glass_saint', {
-      model: 'https://cdn.entropywars.net/Assets/characters/races/glass_saint/female/Meshy_AI_glass_saint_Running.glb',
+      model: 'https://cdn.entropywars.net/Assets/characters/races/glass_saint/female/Meshy_AI_glass_saint_v2_Running.glb',
       breakable: 'glass', sway: { wings: 'glass' },
       heightRatio: 0.98, basicAttackKind: 'magic',
     }),

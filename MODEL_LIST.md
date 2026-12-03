@@ -25,7 +25,7 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | MakeHuman parts, baked by Claude in Blender | yes (parts) | 20 |
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
-| Meshy AI | no | 1424 |
+| Meshy AI | no | 1425 |
 | Meshy AI, reworked by Claude | no | 41 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 113 |
@@ -135,7 +135,7 @@ Every race in the game. "creator look also baked" = a character-creator build of
 | giant | `Assets/characters/races/giant/male/Meshy_AI_ancient_giant_biped_Character_output.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | gladiator | `Assets/characters/races/gladiator/male/Meshy_AI_gladiator_m_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API (THE NEW RACES 2, mondo 2026-11-17 picks from the zone characters; concepts + models in project files new-races-2/; the Boltzmann Brain is unrigged) |
 | gladiator (female) | `Assets/characters/races/gladiator/female/Meshy_AI_gladiator_f_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API (THE NEW RACES 2, mondo 2026-11-17 picks from the zone characters; concepts + models in project files new-races-2/; the Boltzmann Brain is unrigged) |
-| glass saint (female) | `Assets/characters/races/glass_saint/female/Meshy_AI_glass_saint_Running.glb` | Meshy AI | Meshy AI, Claude's prompts (2026-12-03, mondo picked look C, the battle angel with the visor): the body rigged by Meshy, the wings cut out of the whole-look model and hung on ewwing_L/R (bake-wing-cut.py), the loose halo hung on ewhalo (bake-halo.py); project files glass-saint/ |
+| glass saint (female) | `Assets/characters/races/glass_saint/female/Meshy_AI_glass_saint_v2_Running.glb` | Meshy AI | Meshy AI, Claude's prompts (2026-12-03, mondo picked look C, the battle angel with the visor): the body rigged by Meshy, the wings cut out of the whole-look model and hung on ewwing_L/R (bake-wing-cut.py), the loose halo hung on ewhalo (bake-halo.py); project files glass-saint/ |
 | glitch | `Assets/characters/races/glitch/male/Meshy_AI_glitch_entity_hologr_biped_Character_output.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | gnome | `Assets/characters/races/gnome/male/Meshy_AI_garden_gnome_realist_biped_Character_output.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | goatman | `Assets/characters/races/goatman/male/Meshy_AI_goatman_realistic_biped_Character_output.glb` | Meshy AI | Meshy AI rigged character (mondo) |
