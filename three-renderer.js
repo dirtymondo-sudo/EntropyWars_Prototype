@@ -29348,7 +29348,7 @@ const ThreeRenderer = (function () {
                spent at once), so every clip jerks like a puppet filmed a frame at a time. Only the clock is stepped: the tweens
                that carry the body over the board stay smooth. */
             var _sFps = entry.modelDef && entry.modelDef.stepFps;
-            if (_sFps > 0 && !window.EW_NO_STOP_MOTION) {
+            if (_sFps > 0 && !window.EW_NO_STOP_MOTION && !(entry._ew_onesUntil > _animNow())) {   // 😁 _ew_onesUntil: a beat on ones (the Claymation Kid's demon)
                 entry._ew_stepAcc = (entry._ew_stepAcc || 0) + dt;
                 if (entry._ew_stepAcc >= 1 / _sFps || entry._ew_curAnim !== entry._ew_stepAnim) { entry.mixer.update(entry._ew_stepAcc); entry._ew_stepAcc = 0; entry._ew_stepAnim = entry._ew_curAnim; }
             } else entry.mixer.update(dt);
@@ -29365,6 +29365,7 @@ const ThreeRenderer = (function () {
             if (entry.modelDef && entry.modelDef.procRig === 'hydra') _hyTick(entry, uid, dt, now);   // 🐍 THE HYDRA: the heads it has, the head that strikes
             if (entry._ew_oriRace !== false) _oriWatch(entry, uid);   // 🕊 THE ORIGAMI IN A FIGHT: a held shape met from the state alone
             if (_shUN && _shU.has(uid)) _shTick(entry, uid, dt);   // 🫧 THE SHAPE KEYS: the body poured into the cast's shape (the Black Goo)
+            if (entry.modelDef && entry.modelDef.shapeKeys === 'clay') _ckTick(entry, uid, dt);   // 😁 THE CLAYMATION KID: dents, the ball, the Claysaurus, the Hand, the boil on his twos
             if (entry.modelDef && entry.modelDef.procRig === 'deepFish') _dfGlowTick(entry, now);   // 🐟 THE DEEP SEA FISH: the lure jellyfish gives light
             if (entry.modelDef && entry.modelDef.procRig === 'doorGod') _jnTick(entry, uid, dt, now);   // 🚪 THE GOD OF DOORS: the face that leads (heads, leaves, portal)
             if (entry.modelDef && entry.modelDef.procRig === 'saturnCube') _saTick(entry, uid, dt, now);
@@ -41908,7 +41909,7 @@ const ThreeRenderer = (function () {
         // the 'death' state while this tween runs.
         var _isModelDeath = !!entry.mixer;
         try { var _oriDU = _findUnit(unitId); if (_isModelDeath && entry.model && _oriDU && _oriDU.race === 'origami girl') _oriWad(unitId, entry); } catch (_ow) {}   // 🕊 her death: she crumples into a wad of paper
-        try { if (_isModelDeath && _shMesh(entry)) _shAct(unitId, [{ d: 900, w: { puddle: 1 } }, { d: 1100, w: { puddle: 1 }, sink: 0.25 }], { keep: true, force: true }); } catch (_shd) {}   // 🫧 THE SHAPE KEYS: the Goo slumps into a puddle and soaks into the square
+        try { if (_isModelDeath && _shMesh(entry) && entry.modelDef.shapeKeys === 'clay') _ckDeath(unitId, entry); else if (_isModelDeath && _shMesh(entry)) _shAct(unitId, [{ d: 900, w: { puddle: 1 } }, { d: 1100, w: { puddle: 1 }, sink: 0.25 }], { keep: true, force: true }); } catch (_shd) {}   // 😁 the Claymation Kid slumps into a lump and the Hand leaves its thumbprint   // 🫧 THE SHAPE KEYS: the Goo slumps into a puddle and soaks into the square
         var _dStyle = (typeof state !== 'undefined' && state && state._deathStyleById
             && state._deathStyleById[unitId]) || null;
         /* When the body hits the floor: the knock-down clip's own length at its wired speed (the 'launch' style plays
@@ -103954,11 +103955,14 @@ const ThreeRenderer = (function () {
     var _shU = new Map(), _shUN = 0;
     var _shM4a = new THREE.Matrix4(), _shM4b = new THREE.Matrix4(), _shP = new THREE.Vector3(), _shQ = new THREE.Quaternion(), _shS = new THREE.Vector3();
     function _shOff() { return typeof window !== 'undefined' && !!window.EW_NO_SHAPE_KEYS; }
+    var _SH_MARK = { goo: 'puddle', clay: 'pancake' };
+    function _shKind(uid) { var e = unitEntries.get(uid); return (_shMesh(e) && e.modelDef.shapeKeys) || null; }
     function _shMesh(e) {
         if (!e || !e.model) return null;
         if (e._ew_shMesh !== undefined && (e._ew_shMesh === null || e._ew_shMesh.parent)) return e._ew_shMesh;
         var found = null;
-        if (e.modelDef && e.modelDef.shapeKeys) e.model.traverse(function (o) { if (!found && o.isSkinnedMesh && o.morphTargetDictionary && o.morphTargetDictionary.puddle != null) found = o; });
+        var _shMark = _SH_MARK[e.modelDef && e.modelDef.shapeKeys] || 'puddle';   // a recipe's own first key (the Goo: puddle; the Claymation Kid: pancake)
+        if (e.modelDef && e.modelDef.shapeKeys) e.model.traverse(function (o) { if (!found && o.isSkinnedMesh && o.morphTargetDictionary && o.morphTargetDictionary[_shMark] != null) found = o; });
         if (found) found.frustumCulled = false;   // the flood reaches far past the body's own box
         e._ew_shMesh = found; return found;
     }
@@ -104044,6 +104048,222 @@ const ThreeRenderer = (function () {
             _shM4b.decompose(_shP, _shQ, _shS);
             bn.position.lerp(_shP, b); bn.quaternion.slerp(_shQ, b); bn.scale.lerp(_shS, b);
         }
+    }
+    /* ══ 😁 THE CLAYMATION KID + GIRL (2026-12-03, thread "Build the Claymation Kid unit"; mondo picked Kid A + Girl A, "make sure the
+       girl a model doesnt have a stand", and for the finisher "the last 2 with the head growing off their side") ══
+       Their models carry the clay shape keys (bake-shapes.py recipe `clay`: mallet slam snake pancake tall ball lump split dent1-4);
+       a cast pours the body into its shape through THE SHAPE KEYS' door (three-vfx-effects.js THE CLAY SHAPES). This block is the
+       rest, all read off the state each frame (statuses ride the sync, so the guest sees the same) or off VFX3D.fire('ckact') (relayed):
+         · STOP-MOTION: the def's stepFps 12 steps the mixer; here the shape keys step with it (held between steps) and every step
+           BOILS (the Hips turn and swell a hair, fresh each step, like a puppet touched between frames).
+         · SOFT CLAY: ckDent1-4 press that many dents in (dent1..dent4 keys), held until Re-sculpt / Squash smooth them.
+         · BALL UP: while ckBall is on he stays a ball (keep), a cast on top leaves it be.
+         · CLAYSAURUS: while ckSaurus is on (or a moment after the cast's hit) his body hides and the clay velociraptor stands in his
+           place at twice his height (bake-claysaurus.py: a body with bones and no clip; it walks, breathes and swishes in code, on twos).
+         · THE ANIMATOR'S HAND (a Meshy model): ckAct(uid, 'press' | 'smooth' | 'death') brings it down from above, palm down,
+           fingers away from the camera: it presses him flat (Squash), strokes him smooth (Re-sculpt), leaves a thumbprint (death).
+         · SAY CHEESE (ckAct 'cheese'): the demon head (a Meshy model, jaws open) grows out of the LEFT side of his head (his `split` key
+           opens that side) while the right half keeps smiling, on ONES (smooth, the mixer too: entry._ew_onesUntil); it gets bigger than
+           his head, three-vfx-effects.js pulls the victim's double into its mouth (ckMouth), then it snaps back on twos, the Hand
+           smooths him and he smiles. No words.
+       RULE #1e: a rec on the entry made once; no scene walk. The parts are cloned from the cache (their geometry is shared: removed,
+       never disposed). Off: window.EW_NO_CLAYMATION. Notes: docs/notes/champions-combat.md "THE CLAYMATION KID". */
+    var _CK_URL = { saurus: 'https://cdn.entropywars.net/Assets/characters/races/claymation/parts/claysaurus.glb',
+                    hand: 'https://cdn.entropywars.net/Assets/characters/races/claymation/parts/animator_hand.glb',
+                    demon: 'https://cdn.entropywars.net/Assets/characters/races/claymation/parts/demon_head.glb' };
+    var _CK_STEP = 1000 / 12;
+    var _ckV = new THREE.Vector3(), _ckV2 = new THREE.Vector3(), _ckQ = new THREE.Quaternion(), _ckBox = new THREE.Box3();
+    function _ckOff() { return typeof window !== 'undefined' && !!window.EW_NO_CLAYMATION; }
+    function _ckGet(kind, cb) { try { _loadUnitGLB(_CK_URL[kind], function (c) { if (c && c.root) cb(c.root); }); } catch (e) {} }
+    function _ckRec(e, uid) {
+        var r = e._ew_ck; if (r && r.m === _shMesh(e)) return r;
+        var m = _shMesh(e); if (!m) return null;
+        r = e._ew_ck = { uid: uid, m: m, dict: m.morphTargetDictionary, I: new Float32Array(m.morphTargetInfluences.length), dent: [0, 0, 0, 0], nd: 0,
+            ball: false, sau: null, sauUntil: 0, hands: [], demon: null, bones: {}, hipS: null, lastStep: 0 };
+        var bs = (m.skeleton && m.skeleton.bones) || [];
+        for (var i = 0; i < bs.length; i++) { var nm = bs[i].name; if ((nm === 'Hips' || nm === 'Head' || nm === 'head_end') && !r.bones[nm]) r.bones[nm] = bs[i]; }
+        if (r.bones.Hips) r.hipS = r.bones.Hips.scale.clone();
+        ['saurus', 'hand', 'demon'].forEach(function (k) { _ckGet(k, function () {}); });   // the parts warm in the cache
+        return r;
+    }
+    /* his height in his own wrap's space (the unit's body scale: ts x the body ratio x heightRatio) */
+    function _ckH(e) { var ts = CONFIG.tileSize || BASE_TILE; return ts * UNIT_SPRITE_SIZE_RATIO * ((e.modelDef && e.modelDef.heightRatio) || 1); }
+    function _ckLocal(e, bone, out) { bone.updateWorldMatrix(true, false); bone.getWorldPosition(out); e.model.updateWorldMatrix(true, false); return e.model.worldToLocal(out); }
+    /* a part cloned and set to stand `size` tall along its own `axis` (0 x, 1 y, 2 z), its middle at the pivot's origin */
+    function _ckPart(root, size, axis) {
+        var c = _cloneUnitModel(root), piv = new THREE.Group();
+        c.updateMatrixWorld(true); _ckBox.setFromObject(c);
+        var sz = _ckBox.getSize(_ckV2), ext = [sz.x, sz.y, sz.z][axis || 1] || 1, k = size / ext;
+        _ckBox.getCenter(_ckV); c.position.sub(_ckV).multiplyScalar(1); c.position.multiplyScalar(k); c.scale.multiplyScalar(k);
+        c.traverse(function (n) { if (n.isMesh) { n.castShadow = true; n.frustumCulled = false; } });
+        piv.add(c); return piv;
+    }
+    function _ckStepped(e, r, now) {
+        if (!(e.modelDef && e.modelDef.stepFps > 0) || (typeof window !== 'undefined' && window.EW_NO_STOP_MOTION) || e._ew_onesUntil > now) return true;
+        return e._ew_stepAcc === 0;
+    }
+    function _ckTick(e, uid, dt) {
+        if (_ckOff() || !e.model) return;
+        var r = _ckRec(e, uid); if (!r) return;
+        var now = _animNow(), u = _findUnit(uid), st = (u && u.status) || {}, alive = !!(u && !u.dead && !u._dying);
+        var stepped = _ckStepped(e, r, now), I = r.m.morphTargetInfluences, k;
+        /* the ball, held while ckBall is on */
+        var ballOn = alive && st.ckBall > 0;
+        if (ballOn !== r.ball) { r.ball = ballOn; _shAct(uid, ballOn ? [{ d: 170, w: { ball: 1 } }] : [{ d: 250, w: { tall: 0.25 } }, { d: 200, w: {} }], { keep: ballOn, force: true }); }
+        else if (ballOn && !_shU.has(uid)) _shAct(uid, [{ d: 120, w: { ball: 1 } }], { keep: true, force: true });
+        /* the Claysaurus */
+        var sauOn = alive && (st.ckSaurus > 0 || r.sauUntil > now);
+        if (sauOn && !r.sau) _ckSaurusOn(e, r, now); else if (!sauOn && r.sau) _ckSaurusOff(e, r);
+        if (stepped) {
+            r.lastStep = now;
+            var n = 0; for (k = 1; k <= 4; k++) if (st['ckDent' + k] > 0) n = k;
+            if (!u || u.dead || u._dying) n = r.nd; r.nd = n;
+            for (k = 0; k < 4; k++) {
+                var di = r.dict['dent' + (k + 1)]; if (di == null) continue;
+                var want = k < n ? 1 : 0; r.dent[k] += (want - r.dent[k]) * 0.55; if (Math.abs(want - r.dent[k]) < 0.03) r.dent[k] = want;
+                I[di] = r.dent[k];
+            }
+            r.I.set(I);
+            /* the boil: a hair of turn and swell, new every step (none while he is a ball, the raptor or dead) */
+            var H = r.bones.Hips;
+            if (H && r.hipS && alive && !ballOn && !r.sau && !(e._ew_onesUntil > now) && !(typeof window !== 'undefined' && window.EW_NO_CLAY_BOIL)) {
+                var b = 0.012;
+                H.scale.set(r.hipS.x * (1 + (Math.random() - 0.5) * b * 2), r.hipS.y * (1 + (Math.random() - 0.5) * b * 2), r.hipS.z * (1 + (Math.random() - 0.5) * b * 2));
+                /* a bone the clip leaves alone keeps what was written: put the last step's turn back first, so the boil never adds up */
+                if (r.hipQb && H.quaternion.equals(r.hipQb)) H.quaternion.copy(r.hipQ);
+                (r.hipQ || (r.hipQ = new THREE.Quaternion())).copy(H.quaternion);
+                _ckQ.setFromAxisAngle(_ckV.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(), (Math.random() - 0.5) * 0.035);
+                H.quaternion.multiply(_ckQ);
+                (r.hipQb || (r.hipQb = new THREE.Quaternion())).copy(H.quaternion);
+            }
+            if (r.sau && r.sau.obj) _ckSaurusPose(e, r, now);
+        } else { for (k = 0; k < I.length && k < r.I.length; k++) I[k] = r.I[k]; }   // between his steps the clay holds still (the influences are a plain array)
+        _ckHandsTick(e, r, now, stepped);
+        if (r.demon) _ckDemonTick(e, r, now, stepped);
+    }
+    /* ── the Claysaurus ── */
+    function _ckSaurusOn(e, r, now) {
+        var S = r.sau = { obj: null, bones: {}, t0: now, stomp: now };
+        _ckGet('saurus', function (root) {
+            if (r.sau !== S || !e.model) return;
+            var c = _cloneUnitModel(root), h = (root.getObjectByName && root.getObjectByName('ewRxRoot')), H0 = (h && h.userData && h.userData.height) || 2.4;
+            var k = (_ckH(e) * 2) / H0; c.scale.setScalar(k);
+            c.traverse(function (n) { if (n.isMesh) { n.castShadow = true; n.frustumCulled = false; } if (n.isBone && /^ewRx/.test(n.name)) S.bones[n.name] = n; });
+            S.obj = c; e.model.add(c); S.k = k; S.t0 = _animNow();
+            r.m.visible = false;
+            _ckSaurusPose(e, r, _animNow());
+        });
+    }
+    function _ckSaurusOff(e, r) {
+        var S = r.sau; r.sau = null;
+        if (S && S.obj && S.obj.parent) S.obj.parent.remove(S.obj);
+        if (r.m) r.m.visible = true;
+        if (e._ew_ck === r && r.m) _shAct(r.uid, [{ d: 1, w: { lump: 1 } }, { d: 250, w: { lump: 0.6, tall: 0.3 } }, { d: 250, w: {} }], { force: true });   // he comes back out of the lump
+    }
+    function _ckSaurusPose(e, r, now) {
+        var S = r.sau, B = S.bones, t = now / 1000, k;
+        if (!S.obj) return;
+        var age = now - S.t0, pop = Math.min(1, age / 330);   // the clay swells up into the raptor in four steps
+        S.obj.scale.setScalar(S.k * (0.55 + 0.45 * (pop * (2 - pop))));
+        var moving = e._ew_curAnim === 'walk' || e._ew_curAnim === 'run' || e._ew_curAnim === 'runCharge';
+        var cast = e._ew_curAnim && /attack|cast|spell|punch|slash/i.test(e._ew_curAnim);
+        var stomp = age < 900 ? Math.sin(Math.min(1, age / 900) * Math.PI) : 0;
+        var w = moving ? t * 9 : 0, sw = moving ? 1 : 0;
+        if (B.ewRxHips) { B.ewRxHips.position.y = (B.ewRxHips.userData.y0 != null ? B.ewRxHips.userData.y0 : (B.ewRxHips.userData.y0 = B.ewRxHips.position.y)) + (moving ? Math.abs(Math.sin(w)) * 0.05 : Math.sin(t * 2.2) * 0.015) - stomp * 0.12; B.ewRxHips.rotation.set(moving ? 0.06 : 0, 0, moving ? Math.sin(w) * 0.06 : 0); }
+        if (B.ewRxChest) B.ewRxChest.rotation.set(Math.sin(t * 2.2) * 0.03 + (cast ? 0.25 : 0), 0, 0);
+        if (B.ewRxNeck0) B.ewRxNeck0.rotation.set(Math.sin(t * 1.7) * 0.05 - stomp * 0.5 - (cast ? 0.35 : 0), Math.sin(t * 0.9) * 0.15, 0);
+        if (B.ewRxNeck1) B.ewRxNeck1.rotation.set(-stomp * 0.35, Math.sin(t * 0.9 + 0.5) * 0.1, 0);
+        if (B.ewRxHead) B.ewRxHead.rotation.set(stomp * 0.4 + (cast ? 0.3 : 0), 0, 0);   // the roar
+        for (k = 0; k < 5; k++) if (B['ewRxTail' + k]) B['ewRxTail' + k].rotation.set(stomp * 0.12 - (moving ? 0.04 : 0), Math.sin(t * (moving ? 4.5 : 1.8) - k * 0.7) * (moving ? 0.16 : 0.09), 0);
+        ['L', 'R'].forEach(function (s, i) {
+            var ph = w + (i ? Math.PI : 0), sg = Math.sin(ph);
+            if (B['ewRxLeg' + s + '0']) B['ewRxLeg' + s + '0'].rotation.set(sw * sg * 0.55 - stomp * 0.25, 0, 0);
+            if (B['ewRxLeg' + s + '1']) B['ewRxLeg' + s + '1'].rotation.set(sw * Math.max(0, -Math.cos(ph)) * 0.6 + stomp * 0.35, 0, 0);
+            if (B['ewRxLeg' + s + '2']) B['ewRxLeg' + s + '2'].rotation.set(-sw * Math.max(0, Math.sin(ph + 0.6)) * 0.4 - stomp * 0.15, 0, 0);
+            if (B['ewRxArm' + s + '0']) B['ewRxArm' + s + '0'].rotation.set(Math.sin(t * 2.6 + i) * 0.08 - (cast ? 0.5 : 0) - stomp * 0.4, 0, 0);
+            if (B['ewRxArm' + s + '1']) B['ewRxArm' + s + '1'].rotation.set(-0.1 - (cast ? 0.3 : 0), 0, 0);
+        });
+    }
+    /* ── the Animator's Hand ── */
+    function _ckHand(e, r, kind, o) {
+        o = o || {};
+        _ckGet('hand', function (root) {
+            if (e._ew_ck !== r || !e.model) return;
+            var H = _ckH(e), piv = _ckPart(root, H * 0.85, 1), outer = new THREE.Group();
+            piv.rotation.x = -Math.PI / 2;   // palm down, fingers along -z
+            outer.add(piv);
+            /* fingers away from the camera: the animator reaches in past the lens */
+            var cam = (typeof ThreeCamera !== 'undefined' && ThreeCamera.getCamera) ? ThreeCamera.getCamera() : null;
+            if (cam) { cam.getWorldPosition(_ckV); e.model.updateWorldMatrix(true, false); e.model.worldToLocal(_ckV); outer.rotation.y = Math.atan2(_ckV.x, _ckV.z); }
+            outer.position.set(0, H * 2.6, 0); e.model.add(outer);
+            r.hands.push({ g: outer, kind: kind, t0: _animNow(), dur: kind === 'smooth' ? 1700 : kind === 'death' ? 1500 : 1100, H: H, side: o.side || 1 });
+        });
+    }
+    function _ckHandsTick(e, r, now, stepped) {
+        if (!r.hands.length || !stepped) return;
+        for (var i = r.hands.length - 1; i >= 0; i--) {
+            var h = r.hands[i], t = (now - h.t0) / ((typeof window !== 'undefined' && window.EW_CK_SLOW) || 1), H = h.H, y = H * 2.6, x = 0, tilt = 0;   // EW_CK_SLOW: a probe's slow look
+            var sm = function (a, b) { var q = Math.max(0, Math.min(1, (t - a) / (b - a))); return q * q * (3 - 2 * q); };
+            if (h.kind === 'press') { y = H * 2.6 - (H * 2.6 - H * 1.15) * sm(0, 330) - H * 0.55 * sm(330, 560) + H * 2.0 * sm(700, 1100); }
+            else if (h.kind === 'death') { y = H * 2.6 - (H * 2.6 - H * 0.75) * sm(0, 420) - H * 0.3 * sm(560, 800) + H * 2.2 * sm(1050, 1500); tilt = 0.5 * sm(420, 560); }
+            else { y = H * 2.6 - (H * 2.6 - H * 1.05) * sm(0, 380) + H * 2.0 * sm(1350, 1700); x = H * 0.32 * Math.sin(Math.max(0, t - 380) / 970 * Math.PI * 2.5) * (1 - sm(1250, 1450)); }
+            h.g.position.set(x, y, 0); h.g.rotation.z = tilt * 0.3; if (h.g.children[0]) h.g.children[0].rotation.y = tilt;
+            if (t >= h.dur) { if (h.g.parent) h.g.parent.remove(h.g); r.hands.splice(i, 1); }
+        }
+    }
+    /* ── Say Cheese: the demon out of the side of his head ── */
+    function _ckDemonTick(e, r, now, stepped) {
+        var D = r.demon, t = now - D.t0;
+        if (!D.g) { if (t > D.ms) r.demon = null; return; }
+        if (!stepped && t < D.hitAt + 150) { /* on ones: every frame */ }
+        else if (!stepped) return;
+        var head = r.bones.Head, H = _ckH(e);
+        var gk = Math.max(0, Math.min(1, (t - D.growAt) / Math.max(200, (D.hitAt - D.growAt) * 0.72)));
+        var grow = gk * gk * (3 - 2 * gk);
+        var lunge = Math.max(0, Math.min(1, (t - (D.hitAt - 420)) / 420));
+        var back = Math.max(0, Math.min(1, (t - D.hitAt - 120) / 330));   // the snap back, on twos
+        back = Math.round(back * 4) / 4;
+        var s = Math.max(0.001, (grow * (1 + 0.18 * lunge)) * (1 - back));
+        if (head) _ckLocal(e, head, _ckV); else _ckV.set(0, H * 0.82, 0);
+        D.g.position.set(_ckV.x + H * (0.1 + 0.34 * s), _ckV.y + H * 0.05 * s, _ckV.z + H * 0.12 * lunge * (1 - back));
+        D.g.scale.setScalar(s);
+        D.g.rotation.set(-0.15 * lunge, 0.45 - 0.25 * lunge, -0.2 * s);
+        /* his head opens on that side: the split key follows the growth */
+        var si = r.dict.split; if (si != null) { var I = r.m.morphTargetInfluences; I[si] = Math.min(1, grow * 1.1) * (1 - back); r.I[si] = I[si]; }
+        if (t >= D.hitAt + 480 && D.g) { if (D.g.parent) D.g.parent.remove(D.g); D.g = null; var si2 = r.dict.split; if (si2 != null) { r.m.morphTargetInfluences[si2] = 0; r.I[si2] = 0; } _ckHand(e, r, 'smooth'); }
+    }
+    function _ckMouth(uid) {
+        var e = unitEntries.get(uid), r = e && e._ew_ck, D = r && r.demon; if (!D || !D.g) return null;
+        D.g.updateWorldMatrix(true, true);
+        var out = new THREE.Vector3(0, -0.05, 0.35).multiplyScalar(D.size); D.g.localToWorld(out); return out;
+    }
+    function _ckAct(uid, what, o) {
+        if (_ckOff() || uid == null) return false;
+        if (typeof state !== 'undefined' && state && state.devAutoSim) return false;
+        o = o || {};
+        var e = unitEntries.get(uid); if (!e || !e.model) return false;
+        var r = _ckRec(e, uid); if (!r) return false;
+        var now = _animNow();
+        if (what === 'press' || what === 'smooth' || what === 'death') { _ckHand(e, r, what); return true; }
+        if (what === 'peek') return { hands: r.hands.map(function (h) { return [h.kind, Math.round(h.g.position.y * 100) / 100, h.g.parent ? 1 : 0]; }), demon: !!(r.demon && r.demon.g), H: _ckH(e), sau: !!(r.sau && r.sau.obj) };   // (a probe's look inside)
+        if (what === 'saurus') { r.sauUntil = now + 1800; if (r.sau) r.sau.t0 = now; return true; }
+        if (what === 'cheese') {
+            var growAt = Math.max(0, +o.growAt || 900), hitAt = Math.max(growAt + 600, +o.hitAt || 3600), ms = Math.max(hitAt + 1500, +o.ms || hitAt + 2200);
+            var D = r.demon = { g: null, t0: now, growAt: growAt, hitAt: hitAt, ms: ms, size: _ckH(e) * 0.62 };
+            e._ew_onesUntil = now + hitAt + 150;   // the demon runs on ones (smooth), and his clip with it
+            _shAct(uid, [{ d: 260, w: { tall: 0.18 } }, { d: Math.max(200, growAt - 260), w: { tall: 0.18 } }, { d: 400, w: {} }], { force: true });   // the proud little stand: say cheese
+            _ckGet('demon', function (root) {
+                if (r.demon !== D || !e.model) return;
+                var piv = _ckPart(root, D.size, 1); piv.scale.setScalar(0.001); e.model.add(piv); D.g = piv;
+            });
+            return true;
+        }
+        return false;
+    }
+    function _ckDeath(uid, e) {
+        var r = _ckRec(e, uid); if (r) { r.ball = false; if (r.sau) _ckSaurusOff(e, r); }
+        _shAct(uid, [{ d: 420, w: { lump: 1 } }, { d: 500, w: { lump: 1 } }, { d: 300, w: { lump: 0.8, pancake: 0.3 } }], { keep: true, force: true });
+        if (r) _ckHand(e, r, 'death');
     }
     /* ══ THE ORIGAMI IN A FIGHT (2026-11-27, mondo: "add her in the game as a unit and then ... build her spells and vfx and all that") ══
        The Origami Girl is the weapon: a cast folds her own sheet. ThreeRenderer.oriAct(uid, what, o) is the one door, called by
@@ -122525,6 +122745,9 @@ const ThreeRenderer = (function () {
         oriAct: function (uid, what, o) { try { return _oriAct(uid, what, o); } catch (e) { console.warn('[origami] act failed', e); return false; } },
         shapeAct: function (uid, steps, o) { try { return _shAct(uid, steps, o); } catch (e) { console.warn('[shape keys] act failed', e); return false; } },   // 🫧 THE SHAPE KEYS
         shapeHas: function (uid) { try { return _shHas(uid); } catch (e) { return false; } },
+        shapeKind: function (uid) { try { return _shKind(uid); } catch (e) { return null; } },
+        ckAct: function (uid, what, o) { try { return _ckAct(uid, what, o); } catch (e) { console.warn('[claymation] act failed', e); return false; } },   // 😁 THE CLAYMATION KID
+        ckMouth: function (uid) { try { return _ckMouth(uid); } catch (e) { return null; } },
         shapeInfo: function (uid, fn) {   // the probe's read of a unit's shape state (playtest_shapes.js PEEK); fn(mesh, THREE) = a probe's own look
             try {
                 var e = unitEntries.get(uid), m = _shMesh(e), r = _shU.get(uid); if (!m) return null;

@@ -443,6 +443,7 @@ const FINISHERS = {
     'nutcracker':     { id: 'fin_nutcracker', name: 'Cracked', glyph: '🌰', type: 'anomaly', sig: 'joust', built: true, tagline: 'CRACK', desc: 'The lever goes down, the jaw comes up, and the shell gives. The Nutcracker salutes and marches off.' },   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells") (borrows the Knight\'s staging; the name is a first pass)
     'origami girl':   { id: 'fin_origami_girl', name: 'Seven Folds', glyph: '🕊', type: 'anomaly', sig: 'thousandCuts', built: true, overlay: 'sevenFolds', tagline: 'NOBODY FOLDS EIGHT', desc: 'She folds the victim in half, and again, seven times, down to a square the size of a stamp, and tucks it in her sleeve.' },   // 2026-11-27 THE ORIGAMI GIRL (mondo: "build her spells and vfx and all that") (borrows the thousandCuts staging for the paper cuts; the folding is battle.js _finSevenFolds; the name is a first pass)
     'glass saint':    { id: 'fin_glass_saint', name: 'Canonized', glyph: '⛪', type: 'divine', sig: 'flashFrozen', built: true, tagline: 'NOW IN STAINED GLASS', lines: [['⛪ CANONIZED', '🪟 NOW IN STAINED GLASS']], desc: 'The victim is set in lead and coloured glass like a church window, admired once, and shattered with a fingertip.' },   // 2026-12-03 THE STAINED GLASS SAINT (mondo picked look C, the battle angel with the visor) (borrows the Crystal Guardian's Flash Frozen staging: turned to glass, shattered)
+    'claymation':     { id: 'fin_claymation', name: 'Say Cheese', glyph: '😁', type: 'anomaly', sig: 'sayCheese', built: true, tagline: 'SAY CHEESE', desc: 'The sweetest smile, then a demon head grows out of one side of the face while the other half keeps smiling. It swallows the victim whole and the face snaps back cute.' },   // 2026-12-03 THE CLAYMATION KID + GIRL (mondo approved the plan, picked Kid A + Girl A): mondo 12-03, "a terrifying demonic clay face" for the contrast; the head grows off ONE side (his pick of the drawings). No words on screen.
     'tangram':        { id: 'fin_tangram', name: 'Seven Boards of Skill', glyph: '🧩', type: 'anomaly', sig: 'thousandCuts', built: true, overlay: 'sevenBoards', tagline: 'EVERY PIECE IN ITS PLACE', desc: 'Seven bright cuts slice the victim into the seven tans, wearing its own skin; the pieces fall flat and slide together into the solved square on the floor.' },   // 2026-12-02 THE TANGRAM (mondo approved the plan: "Seven Boards of Skill", 七巧板, the Chinese name of the puzzle) (borrows the thousandCuts staging for the cuts; the cutting is three-renderer.js SEVEN BOARDS OF SKILL)
     'topiary':        { id: 'fin_topiary', name: 'Best in Show', glyph: '🏅', type: 'anomaly', sig: 'thousandCuts', built: true, overlay: 'bestInShow', tagline: 'FIRST PRIZE', desc: 'The shears flash and the victim is clipped into a hedge statue of itself, mid-scream; a prize rosette is pinned on it.' },   // 2026-12-03 THE TOPIARY (the plan mondo approved 12-02) (borrows the thousandCuts staging for the cuts; the statue is three-vfx-effects.js tpact bestinshow)
     'neon sign girl': { id: 'fin_neon_sign_girl', name: 'Sign of the Times', glyph: '💗', type: 'anomaly', sig: 'lastCall', built: true, overlay: 'neonSign', tagline: 'CLOSED FOR GOOD', desc: 'The casino floor stands up round the victim and every light on it finds them. When the lights come down the victim is only a pink neon outline of itself, buzzing, and then the sign goes dark.' },   // 2026-12-03 THE NEON SIGN GIRL (plan approved 12-03; borrows the lastCall staging, her home is the Strip outside the Casino; the neon outline is three-renderer.js SIGN OF THE TIMES)
@@ -732,6 +733,7 @@ const RACE_ELEMENT_AFFINITY = {
     'seraph': { fire: 'resist', ice: 'weak' },   // 2026-11-28 THE CHERUB + THE SERAPH (mondo's divine creatures, Ezekiel 1 + 10, Isaiah 6): first pass: the burning one
     'origami girl': { fire: 'weak', water: 'weak' },   // 2026-11-27 THE ORIGAMI GIRL (mondo: "weak to fire and water"): paper burns, paper soaks
     'glass saint': { sonic: 'weak', earth: 'weak', light: 'resist' },   // 2026-12-03 THE STAINED GLASS SAINT (mondo picked look C, the battle angel with the visor): a held note shatters glass, so does a rock; light pours through her
+    'claymation': { fire: 'weak', water: 'resist' },   // 2026-12-03 THE CLAYMATION KID + GIRL (mondo approved the plan, picked Kid A + Girl A): plasticine goes soft and runs in the heat; it is oil clay, water rolls off
     'tangram': { fire: 'weak' },   // 2026-12-02 THE TANGRAM (plan: wood burns)
     'topiary': { fire: 'weak', water: 'resist' },   // 2026-12-03 THE TOPIARY (plan: a hedge burns, and drinks the rain)
     'neon sign girl': { water: 'weak', sonic: 'weak', lightning: 'resist' },   // 2026-12-03 THE NEON SIGN GIRL (plan: water shorts her out, a shout cracks the glass; she runs on current)
@@ -3367,6 +3369,12 @@ const RACE_PROFILES = {
         label: 'Stained Glass Saint',
         types: ['divine']
     },
+    'claymation': {   // 2026-12-03 THE CLAYMATION KID + GIRL (mondo approved the plan, picked Kid A + Girl A) — a plasticine boy from a holiday stop-motion special Calamity Pictures shot one frame at a time and never aired, and his grown-up skater sister act: one race, the same kit
+        label: 'Claymation Kid',
+        labelMale: 'Claymation Kid',
+        labelFemale: 'Claymation Girl',
+        types: ['anomaly']
+    },
     'harpy': {   // 2026-11-28 THE HARPY (kit: THE HARPY + THE MOTH QUEEN, THE KITS) — a bird woman, feathered wings to her shins, talons
         label: 'Harpy',
         types: ['anomaly']
@@ -4204,6 +4212,10 @@ const PASSIVE_DEFS = {
         id: 'mmThickWool', icon: '🦣', name: 'Thick Wool',
         desc: 'A coat built for the Ice Age. Takes 20% less physical damage, and cannot be knocked back.',
     },
+    ckSoftClay: {   // 2026-12-03 THE CLAYMATION KID + GIRL: battle.js THE CLAYMATION KID (_ckDentHit, _ckOutgoing, _ckAfterCast)
+        id: 'ckSoftClay', icon: '😁', name: 'Soft Clay',
+        desc: 'Every hit he takes leaves a dent (a fire hit leaves two; up to 4). Each dent is 5% off the damage he deals. Re-sculpt heals 6% of his max HP a dent and smooths them all; Squash hits 15% harder a dent and spends them all.',
+    },
     tpGrowingBack: {   // 2026-12-03 THE TOPIARY: battle.js THE TOPIARY (_tpTurnEnd, _tpGrowMult, _tpTurnStart, _tpBeginCast)
         id: 'tpGrowingBack', icon: '🌿', name: 'Growing Back',
         desc: 'Every turn it ends without a clip it grows a step shaggier, up to 3: each step takes 5% off every hit and heals 3% of max HP when its turn starts. The next clip spends it all: +10% damage a step.',
@@ -4400,6 +4412,7 @@ const RACE_PASSIVES = {
     'rider':         ['rdMount'],   // 2026-11-30 HYPERBOLEA'S BEASTS
     'mammoth':       ['mmThickWool'],   // 2026-11-30 HYPERBOLEA'S BEASTS
     'topiary':       ['tpGrowingBack'],   // 2026-12-03 THE TOPIARY
+    'claymation':    ['ckSoftClay'],   // 2026-12-03 THE CLAYMATION KID + GIRL
     'beast tamer':   ['btBeasts'],   // 2026-11-30 HYPERBOLEA'S BEASTS
     'barbarian':     ['bbUntamed', 'bbFury'],   // 2026-11-30 THE BARBARIAN + THE AMAZON
     'amazon':        ['amHoldGround'],   // 2026-11-30 THE BARBARIAN + THE AMAZON
@@ -4492,7 +4505,7 @@ const RACE_MERGED = { 'nun': { race: 'priest', gender: 'female' } };
 /* 👁🌑 THE REALM WINDOW: races that SEE a Shadow Realm pair on their own turns (they cannot touch it). A projecting
    spirit both sees and touches (battle.js unitSeesRealm / unitCrossesRealm). */
 const REALM_SIGHT_RACES = ['ghost', 'shadow entity'];
-const AVAILABLE_RACES = ['cherub', 'seraph', 'pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'janus', 'actor', 'octopus girl', 'saturn', 'interface', 'artist', 'tarotdactyl', 'sophia', 'archon', 'ouroboros', 'venus', 'emperor', 'witch', 'sorcerer', 'hydra', 'barbarian', 'amazon', 'rider', 'mammoth', 'beast tamer', 'tangram', 'hourglass girl', 'glass saint', 'topiary', 'neon sign girl'];
+const AVAILABLE_RACES = ['cherub', 'seraph', 'pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'janus', 'actor', 'octopus girl', 'saturn', 'interface', 'artist', 'tarotdactyl', 'sophia', 'archon', 'ouroboros', 'venus', 'emperor', 'witch', 'sorcerer', 'hydra', 'barbarian', 'amazon', 'rider', 'mammoth', 'beast tamer', 'tangram', 'hourglass girl', 'glass saint', 'topiary', 'neon sign girl', 'claymation'];
 /* THE COMING RACES (2026-11-19, mondo: "wire them in the game at least in the relation web, give them sprite ai portraits ... my associate
    [does] their spell and combat plan on another account"): races whose model, sprite and name are in (sprites.js RACE_MODELS_3D,
    RACE_PROFILES) but whose kit is not. They are NOT playable: the Relationship Web lists them (docs/plans/story-web/build/fresh.js).
@@ -4725,6 +4738,7 @@ const RACE_CLASS = {
     'seraph': 'caster',   // 2026-11-28 THE CHERUB + THE SERAPH (mondo's divine creatures, Ezekiel 1 + 10, Isaiah 6): first pass
     'origami girl': 'specialist',   // 2026-11-27 THE ORIGAMI GIRL (body in, kit = her spell thread): a first pass
     'glass saint': 'specialist',   // 2026-12-03 THE STAINED GLASS SAINT (mondo picked look C, the battle angel with the visor): a glass cannon who spends her own panes
+    'claymation': 'bruiser',   // 2026-12-03 THE CLAYMATION KID + GIRL (mondo approved the plan, picked Kid A + Girl A): walks in, takes the hits, turns the dents into a heal or a bigger hit
     'point guard': 'ranged',   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD
     'music producer': 'specialist',   // 2026-11-24 THE MUSIC PRODUCER: he builds the song, the song does the work
     'streamer': 'specialist',   // 2026-11-18 THE STREAMER + E-GIRL (mondo approved the kit)
@@ -4868,6 +4882,7 @@ const RACE_TERRAIN_PREFERENCE = {
     'nutcracker': 'urban',   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells")
     'origami girl': 'urban',   // 2026-11-27 THE ORIGAMI GIRL (mondo: "build her spells and vfx and all that"): a first pass, no home invented
     'glass saint': 'urban',   // 2026-12-03 THE STAINED GLASS SAINT (mondo picked look C, the battle angel with the visor): her home is the Vatican's Basilica, indoors
+    'claymation': 'urban',   // 2026-12-03 THE CLAYMATION KID + GIRL (mondo approved the plan, picked Kid A + Girl A): Stage 1 at Calamity Pictures (Disaster City), and the North Pole village
     'tangram': 'urban',   // 2026-12-02 THE TANGRAM: his home is Classroom 7 in the D.U.M.B. (mondo), indoors
     'topiary': 'grass',   // 2026-12-03 THE TOPIARY: its home is The Lawn in the Looking-Glass Garden
     'neon sign girl': 'urban',   // 2026-12-03 THE NEON SIGN GIRL: the Strip, outside the Casino (Disaster City's Entertainment district)
@@ -5310,6 +5325,7 @@ const RACE_BASE_STATS = {
     'seraph':             { hp:  820, mp: 260, atk:  30, def:  95, mdef: 170, int: 190, vision: 5, crt: 18, spd:  95 },   // 2026-11-28 THE CHERUB + THE SERAPH (mondo's divine creatures, Ezekiel 1 + 10, Isaiah 6): first pass
     'origami girl':       { hp:  880, mp: 220, atk:  95, def:  60, mdef: 110, int: 140, vision: 4, crt: 22, spd: 130 },   // 2026-11-27 THE ORIGAMI GIRL (body in, kit = her spell thread) — a first pass: light, quick, thin as paper
     'glass saint':        { hp:  820, mp: 240, atk:  90, def:  55, mdef: 120, int: 150, vision: 4, crt: 25, spd: 125 },   // 2026-12-03 THE STAINED GLASS SAINT (mondo picked look C, the battle angel with the visor) — a first pass for the balance lab: a glass cannon, a little harder hitting and more fragile than Origami Girl
+    'claymation':         { hp: 1080, mp: 160, atk: 118, def:  92, mdef:  74, int:  48, vision: 4, crt: 14, spd:  96 },   // 2026-12-03 THE CLAYMATION KID + GIRL (mondo approved the plan, picked Kid A + Girl A) — a first pass for the balance lab: a front-line bruiser; Soft Clay costs him 5 % damage a dent
     'point guard':        { hp:  940, mp: 140, atk: 112, def:  78, mdef:  62, int:  40, vision: 4, crt: 26, spd: 150 },   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD — first pass on the ranged median, the fastest hands on the court
     'music producer':     { hp:  980, mp: 230, atk:  60, def:  80, mdef: 120, int: 160, vision: 3, crt: 18, spd: 105 },   // 2026-11-24 THE MUSIC PRODUCER — first pass on the specialist median
     'streamer':           { hp:  990, mp: 200, atk: 125, def:  80, mdef: 100, int: 142, vision: 3, crt: 25, spd: 110 },   // 2026-11-18 THE STREAMER + E-GIRL (mondo approved the kit) — first pass: a skirmisher who banks a crowd; LAB LOOP 11-22 PASS 4: HP 950→990, ATK 120→125, M.ATK 130→142 (44.9% over 244 games)
@@ -5562,6 +5578,7 @@ const RACE_PHYSIQUE = {
     'seraph':              { h: 2.30, w: 60 },   // 2026-11-28 THE CHERUB + THE SERAPH (mondo's divine creatures, Ezekiel 1 + 10, Isaiah 6): first pass
     'origami girl':        { h: 1.68, w: 2 },   // 2026-11-27 THE ORIGAMI GIRL (body in, kit = her spell thread): paper
     'glass saint':         { h: 1.75, w: 95 },   // 2026-12-03 THE STAINED GLASS SAINT (mondo picked look C, the battle angel with the visor): glass and lead
+    'claymation':          { h: 1.20, w: 34 },   // 2026-12-03 THE CLAYMATION KID + GIRL (mondo approved the plan, picked Kid A + Girl A): a plasticine kid (the Girl stands 1.65)
     'point guard':         { h: 1.88, w: 84 },   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD
     'music producer':      { h: 1.80, w: 74 },   // 2026-11-24 THE MUSIC PRODUCER
     'streamer':            { h: 1.76, w: 70 },   // 2026-11-18 THE STREAMER + E-GIRL (mondo approved the kit)
@@ -13401,6 +13418,34 @@ const RACE_ABILITIES = {
           type: 'damage', kind: 'barrage', damageType: 'physical', dmg: 110, range: 0, aoeOriginSelf: true, aoeRadius: 3, gsCrack: 3,
           desc: 'She comes fully apart and every pane flies at the enemy: MEDIUM physical damage to All Enemies within 3 squares, then she welds back. CRACKED: all three steps until her next turn starts. Cooldown: 3 rounds.' },
     ],
+    'claymation': [
+        /* 😁 THE CLAYMATION KID + GIRL (2026-12-03 THE CLAYMATION KID + GIRL (mondo approved the plan, picked Kid A + Girl A); thread "Build the Claymation Kid unit"). FIRST PASS (numbers for the balance
+           lab). Every move re-sculpts his own body (three-renderer.js THE CLAYMATION KID plays the clay shape keys baked by bake-shapes.py
+           recipe `clay`, on his twos). HIS RULE, SOFT CLAY (battle.js "THE CLAYMATION KID"): every hit he takes leaves a dent (most 4; a
+           fire hit leaves 2), each one -5 % to the damage he deals (STATUS_DEFS ckDent1-4); `ckSmooth` (Re-sculpt) heals `ckPerDent` of
+           his max HP a dent and smooths them all; `ckSpend` (Squash) hits +15 % a dent and spends them all. Ball Up and Claysaurus hold
+           their shape until his next turn ends (ckBall, ckSaurus). Notes: docs/notes/champions-combat.md "THE CLAYMATION KID". */
+        { id: 'ckHammerFist', name: 'Hammer Fist', tier: 1, families: ['plasticine'], cost: 25, apCost: 1, spellType: 'anomaly',
+          type: 'damage', kind: 'damage', damageType: 'physical', dmg: 95, range: 1, statStageBoost: { def: -1 },
+          desc: 'His fist rolls out into a clay mallet and comes down on an enemy next to him: WEAK physical damage and its DEF drops 1 stage.' },
+        { id: 'ckStretch', name: 'Stretch', tier: 2, families: ['plasticine'], cost: 45, apCost: 1, cooldownRounds: 2, spellType: 'anomaly',
+          type: 'damage', kind: 'pull', damageType: 'physical', dmg: 60, range: 3, pullDistance: 2,
+          desc: 'His arm rolls out into a long clay snake, wraps a Single Enemy up to 3 squares away and reels it in next to him: LIGHT physical damage. Cooldown: 2 rounds.' },
+        { id: 'ckSquash', name: 'Squash', tier: 2, families: ['plasticine'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'anomaly',
+          type: 'damage', kind: 'aoe', damageType: 'physical', dmg: 85, range: 0, aoeRadius: 1, aoeOriginSelf: true, pushDistance: 1, ckSpend: true,
+          desc: 'The Animator\'s Hand presses him flat and he pops back up tall: WEAK physical damage to All Enemies next to him, each pushed back 1 square. SOFT CLAY: +15 % for every dent, and it spends them all. Cooldown: 2 rounds.' },
+        { id: 'ckResculpt', name: 'Re-sculpt', tier: 3, families: ['plasticine'], cost: 55, apCost: 1, cooldownRounds: 2, spellType: 'anomaly',
+          type: 'heal', kind: 'selfHeal', range: 0, ckPerDent: 0.06, ckSmooth: true, cleanse: 2,
+          desc: 'The Animator\'s Hand smooths him over: he heals 6 % of his max HP for every dent it smooths out, and up to 2 debuffs are cleared. Cooldown: 2 rounds.' },
+        { id: 'ckBallUp', name: 'Ball Up', tier: 3, families: ['plasticine'], cost: 60, apCost: 1, cooldownRounds: 2, spellType: 'anomaly',
+          type: 'damage', kind: 'ricochet', damageType: 'physical', dmg: 70, range: 2, bounceDamage: 70, bounceRadius: 2, ckHops: 3,
+          selfStatusAfter: [{ id: 'ckBall', duration: 2 }],
+          desc: 'He rolls up into a lumpy ball and bounces off up to 3 enemies in turn, each within 2 squares of the last: LIGHT physical damage each, and he lands next to the last one. Until his next turn ends he stays a ball: area hits take 30 % less off him. Cooldown: 2 rounds.' },
+        { id: 'ckClaysaurus', name: 'Claysaurus', tier: 4, families: ['plasticine'], cost: 90, apCost: 1, cooldownRounds: 3, spellType: 'anomaly',
+          type: 'damage', kind: 'aoe', damageType: 'physical', dmg: 120, range: 3, aoeRadius: 1, ckSaurus: true,
+          selfStatusAfter: [{ id: 'ckSaurus', duration: 2 }],
+          desc: 'He squashes into a lump and a clay velociraptor grows out of it: it stomps a 3×3 within 3 for MEDIUM physical damage. Until his next turn ends he stays the raptor: +2 ATK stages, -1 MOV, twice his height. Cooldown: 3 rounds.' },
+    ],
     'topiary': [
         /* 🌿 THE TOPIARY (2026-12-03, the plan mondo approved 12-02, his picks 12-03: the hedge knight at rest, the wild hedge man is
            Overgrown, no gender). FIRST PASS (numbers for the balance lab). Its rule, GROWING BACK (passive tpGrowingBack, battle.js
@@ -17589,6 +17634,40 @@ const STATUS_DEFS = {
         icon: '🪟', glyph: '🪟', short: 'CK3', label: 'Shattered', colorText: 'in pieces',
         kind: 'buff', category: 'buff', stack: 'replace', dispelProof: true, damageTakenMult: 1.3,
         iconSrc: createStatusIconDataUri('🪟', '#14182a', '#eef4ff', '#c8243c')
+    },
+    /* 😁 THE CLAYMATION KID (2026-12-03 THE CLAYMATION KID + GIRL (mondo approved the plan, picked Kid A + Girl A)): SOFT CLAY, one status a dent count (battle.js _ckDents): -5 % damage dealt a dent
+       (applyDamageToUnit); three-renderer.js THE CLAYMATION KID presses that many dents into the body. Held shapes: the ball (area hits
+       30 % less, _applyAoeDamage) and the raptor. dispelProof: a cleanse does not smooth clay (Re-sculpt does). */
+    ckDent1: {
+        icon: '👍', glyph: '👍', short: 'DNT', label: 'Dented', colorText: 'dented (a thumb-sized hollow)',
+        kind: 'debuff', category: 'status', stack: 'replace', dispelProof: true,
+        iconSrc: createStatusIconDataUri('👍', '#2a1a14', '#fff0e6', '#e0603a')
+    },
+    ckDent2: {
+        icon: '👍', glyph: '👍', short: 'DN2', label: 'Dented ×2', colorText: 'dented twice',
+        kind: 'debuff', category: 'status', stack: 'replace', dispelProof: true,
+        iconSrc: createStatusIconDataUri('👍', '#2a1a14', '#fff0e6', '#d8a040')
+    },
+    ckDent3: {
+        icon: '👍', glyph: '👍', short: 'DN3', label: 'Dented ×3', colorText: 'badly dented',
+        kind: 'debuff', category: 'status', stack: 'replace', dispelProof: true,
+        iconSrc: createStatusIconDataUri('👍', '#2a1a14', '#fff0e6', '#c8243c')
+    },
+    ckDent4: {
+        icon: '👍', glyph: '👍', short: 'DN4', label: 'Dented ×4', colorText: 'squashed out of shape',
+        kind: 'debuff', category: 'status', stack: 'replace', dispelProof: true,
+        iconSrc: createStatusIconDataUri('👍', '#2a1a14', '#fff0e6', '#8a1020')
+    },
+    ckBall: {
+        icon: '🟠', glyph: '🟠', short: 'BAL', label: 'Balled Up', colorText: 'rolled up into a ball (area hits take 30 % less)',
+        kind: 'buff', category: 'buff', stack: 'replace', dispelProof: true,
+        iconSrc: createStatusIconDataUri('🟠', '#2a1a14', '#fff0e6', '#e0603a')
+    },
+    ckSaurus: {
+        icon: '🦖', glyph: '🦖', short: 'RAP', label: 'Claysaurus', colorText: 'a clay velociraptor twice his height',
+        kind: 'buff', category: 'buff', stack: 'replace', dispelProof: true,
+        stageMod: { atk: 2 }, moveDelta: -1,
+        iconSrc: createStatusIconDataUri('🦖', '#16261a', '#eaf6e0', '#3a8a3a')
     },
     foldCrane: {
         icon: '🕊', glyph: '🕊', short: 'CRN', label: 'Folded: Crane', colorText: 'folded into a crane',
@@ -24362,6 +24441,7 @@ const EW_RACE_BIOMES = {
     'centaur': ['ancient', 'forest'],   // 2026-11-24 THE CENTAUR — Mount Olympus and its woods (Claude's pick: mondo named no home)
     'cheerleader': ['urban'],   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD — Disaster City University (the DCU Aftershocks)
     'neon sign girl': ['urban', 'neon_city'],   // 2026-12-03 THE NEON SIGN GIRL — the Strip, outside the Casino
+    'claymation': ['urban', 'polar'],   // 2026-12-03 THE CLAYMATION KID + GIRL — Stage 1 at Calamity Pictures, and the North Pole village (mondo)
     'princess': ['arthurian'],   // 2026-11-24 THE PRINCESS — Came A Lot
     'leopard girl': ['urban', 'tropical'],   // 2026-11-27 THE NEW RACES 5 — The Strip's stage (the Cats-musical fur), the jungle (Claude's pick)
     'draconian': ['ancient', 'desert'],   // 2026-11-27 THE NEW RACES 5 — Giza (his canon: the Draconians came for Egypt)
@@ -25107,6 +25187,7 @@ const RACE_TREE = {
     'nutcracker':    ['ncClack', 'ncQuickMarch', 'ncCrackOpen', 'ncNutcrackerSuite'],   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells"): its own four
     'origami girl':  ['ogSwordigami', ['ogKamikaze', 'ogPaperStar'], ['ogPickANumber', 'ogPaperFan'], 'ogThousandCranes'],   // 2026-11-27 THE ORIGAMI GIRL (mondo: "build her spells and vfx and all that"): her own four + two more folds
     'glass saint':   ['gsShardLance', ['gsRoseWindow', 'gsRefraction'], ['gsStainedShield', 'gsKaleidoscope'], 'gsShatteredSaint'],   // 2026-12-03 THE STAINED GLASS SAINT (mondo picked look C, the battle angel with the visor): Origami Girl's layout
+    'claymation':    ['ckHammerFist', ['ckStretch', 'ckSquash'], ['ckResculpt', 'ckBallUp'], 'ckClaysaurus'],   // 2026-12-03 THE CLAYMATION KID + GIRL (mondo approved the plan, picked Kid A + Girl A): the plan's ladder
     'tangram':       ['tgTanToss', ['tgRocket', 'tgArrowfish'], ['tgSquareOne', 'tgPinwheel'], 'tgDissection'],   // 2026-12-02 THE TANGRAM (mondo approved the plan's kit, Origami Girl's layout)
     'topiary':       [['tpClippings', 'tpLionClip'], 'tpSwanClip', 'tpElephantClip', 'tpOvergrown'],   // 2026-12-03 THE TOPIARY (the plan's kit, mondo approved 12-02)
     'neon sign girl': ['nsRebend', ['nsNeonHeart', 'nsFlicker'], ['nsOpen', 'nsClosed'], 'nsBlowout'],   // 2026-12-03 THE NEON SIGN GIRL (mondo approved the plan's kit 12-03)
@@ -27876,6 +27957,16 @@ const SPELL_FAMILIES = {
         unique: 'glass saint',
         identity: { who: ['Stained Glass Saint', 'The Window', 'The Saint'], adj: ['Leaded', 'Coloured', 'Shattering'], look: ['a white and gold visor helmet', 'four wings of glass feathers', 'a halo of gold'], vibe: ['comes apart on purpose', 'always welds back'] }
     },
+    plasticine: {   // 2026-12-03 THE CLAYMATION KID + GIRL (mondo approved the plan, picked Kid A + Girl A) — the Claymation Kid's own
+        id: 'plasticine',
+        name: 'Plasticine',
+        glyph: '😁',
+        color: '#e0603a',
+        kind: 'signature',
+        desc: 'A body of oil clay re-sculpted for every move, twelve poses a second: a fist rolled into a mallet, an arm into a snake, the whole kid into a ball or a velociraptor, and the dents smoothed back out.',
+        unique: 'claymation',
+        identity: { who: ['Claymation Kid', 'Claymation Girl', 'The Holiday Special'], adj: ['Squishy', 'Thumbprinted', 'Hand-Animated'], look: ['a knit beanie and a striped scarf', 'a teal skating dress', 'thumbprints all over'], vibe: ['moves on twos', 'always springs back'] }
+    },
     origami: {   // 2026-11-27 THE ORIGAMI GIRL (mondo: "build her spells and vfx and all that") — the Origami Girl's own
         id: 'origami',
         name: 'Origami',
@@ -30267,6 +30358,7 @@ const RACE_FAMILIES = {
     'nutcracker': ['nutcracker', 'hauntedtoy', 'christmasspirit', 'militarysupport', 'swordsmanship'],   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells"): a toy come alive, the Christmas ballet, a soldier with a sabre
     'origami girl': ['origami', 'swordsmanship', 'fortunetelling', 'ninjutsu', 'trickery'],   // 2026-11-27 THE ORIGAMI GIRL (mondo: "build her spells and vfx and all that"): paper, a blade, the fortune game, the throwing star, a trick of the hands
     'glass saint': ['stainedglass', 'angelic', 'light', 'holyorders'],   // 2026-12-03 THE STAINED GLASS SAINT (mondo picked look C, the battle angel with the visor): her panes, the host of heaven, the light through a window, the church
+    'claymation': ['plasticine', 'christmasspirit', 'dirtyfighting', 'stagepresence'],   // 2026-12-03 THE CLAYMATION KID + GIRL (mondo approved the plan, picked Kid A + Girl A): his clay, the holiday special, a kid's scrap, the studio
     'tangram': ['tangram', 'fractal', 'ninjutsu', 'trickery'],   // 2026-12-02 THE TANGRAM (plan approved 12-02): the tans, the shapes, the shuriken throw, the sleight of hand
     'topiary': ['topiary', 'nature', 'agriculture', 'beastabilities'],   // 2026-12-03 THE TOPIARY (plan approved 12-02): the shears, the garden, the gardener's year, the animals it is clipped into
     'neon sign girl': ['neon', 'lightning', 'trickery'],   // 2026-12-03 THE NEON SIGN GIRL (plan approved): the sign tube, the current, the vanishing act
@@ -30968,6 +31060,7 @@ const CAMPAIGN_RACE_PRICES = {
   'nutcracker': 400,   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells")
   'origami girl': 400,   // 2026-11-27 THE ORIGAMI GIRL (mondo: "build her spells and vfx and all that")
   'glass saint': 400,   // 2026-12-03 THE STAINED GLASS SAINT (mondo picked look C, the battle angel with the visor)
+  'claymation': 400,   // 2026-12-03 THE CLAYMATION KID + GIRL (mondo approved the plan, picked Kid A + Girl A)
   'tangram': 400,   // 2026-12-02 THE TANGRAM (plan approved 12-02)
   'topiary': 400,   // 2026-12-03 THE TOPIARY (plan approved 12-02)
   'neon sign girl': 400,   // 2026-12-03 THE NEON SIGN GIRL (plan approved 12-03)
@@ -32924,6 +33017,7 @@ const DOOR_TEXT = {
         'clown': 'The Carnival',   // 2026-09-30 — the user: the carnival (HQ Room 1893, floor 4; npcSpots there)
         'bunny girl': 'The Strip',   // 2026-09-30 — The Desert
         'neon sign girl': 'The Strip',   // 2026-12-03 THE NEON SIGN GIRL (outside the Casino)
+        'claymation': 'Calamity Pictures',   // 2026-12-03 THE CLAYMATION KID + GIRL (Stage 1 of the Film studio; the North Pole too)
         'sharkman': 'The Bermuda Triangle',   // 2026-09-30 — The Deep
         'crystal guardian': 'Agartha',   // 2026-09-30 — The Cavern
         'jack o lantern': 'The Haunted House',   // 2026-09-30 — the user: the graveyard (The Estate)
@@ -109556,6 +109650,8 @@ const HQ_SPAWN_RULES = {
                 { race: 'skater', g: 'male', d: 'E', n: 1, work: 'p:P08-06', beat: 'B', homes: ['P11-06-B2'] },      // every Skater ends the day at the skate park (Bayside)
                 { race: 'skater', g: 'female', d: 'E', n: 1, work: 'p:P08-07', beat: 'B', homes: ['P11-06-B2'] },
                 { race: 'cameraman', d: 'E', n: 1, work: 'p:P11-05', beat: 'H', homes: ['P10-07-B1'] },              // the Film studio
+                { race: 'claymation', g: 'male', d: 'E', n: 1, work: 'b:P11-05-B1', homes: ['P10-07-B1'] },   // 2026-12-03 THE CLAYMATION KID: Stage 1 inside Calamity Pictures' Film studio, where his special was shot one frame at a time
+                { race: 'claymation', g: 'female', d: 'E', n: 1, work: 'b:P11-05-B1', homes: ['P10-07-B1'] },   // 2026-12-03 THE CLAYMATION GIRL: the same stage
                 { race: 'streamer', g: 'female', d: 'E', n: 1, work: 'b:P11-06-B1', homes: ['P11-06-B2'] },          // the Arcade
                 { race: 'streamer', g: 'male', d: 'E', n: 1, work: 'b:P11-06-B1', homes: ['P11-06-B2'] },
                 /* University */
@@ -111510,7 +111606,8 @@ const HQ_NPC_PLACES = {
         'dragon @W:Bluff >W', 'knight m @W:Crown >W day', 'knight f @W:Forest Road >W day', 'werewolf @W:Badger >W night'],
     site_prebuilt_gobekli_ow_henge: ['wizard m @S:Sarsen >S', 'witch f @S:Avenue >S', 'hippie m @S:Solstice >S', 'hippie f @S:Solstice >S'],
     /* ── THE MOUNTAINS ── */
-    site_prebuilt_northpole_plots: ['santa clause @Pole:Workshop stay', 'gnome @Pole:Workshop >Pole x3', 'krampus @Pole:Sleigh Road >Pole', 'ice queen @Pole:Frozen Lake >Pole', 'yeti @Pole:Snowline >Pole', 'men in black @Pole:The Pole stay'],
+    site_prebuilt_northpole_plots: ['santa clause @Pole:Workshop stay', 'gnome @Pole:Workshop >Pole x3', 'krampus @Pole:Sleigh Road >Pole', 'ice queen @Pole:Frozen Lake >Pole', 'yeti @Pole:Snowline >Pole', 'men in black @Pole:The Pole stay',
+        'claymation m @Pole:Workshop >Pole', 'claymation f @Pole:Frozen Lake >Pole'],   // 2026-12-03 THE CLAYMATION KID + GIRL (mondo: "they can live in the north pole too"): the Kid by the Workshop, the Girl skates the lake
     site_prebuilt_shasta_ow_lodge: ['yeti @Ski:Black Run >Ski,Pass', 'yeti @Pass:High Pass >Pass x2', 'gnome @Pass:Mine Cart >Pass', 'krampus @Pass:Trapper >Pass night',
         'chef @Ski:The Ski Lodge stay', 'skater m @Ski:Big Jump >Ski', 'skater f @Ski:Bunny Slope >Ski', 'influencer @Ski:Lodge Yard >Ski',
         'giant @Olympus:Twelve Thrones >Olympus', 'cyclops @Olympus:Boulder >Olympus', 'minotaur @Olympus:Stadium >Olympus', 'nephilim @Olympus:Temple >Olympus'],

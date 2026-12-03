@@ -7791,3 +7791,29 @@ project files `neon-sign-girl/`. Female only, race `'neon sign girl'`. Home: the
 - FINISHER Sign of the Times (`overlay: 'neonSign'`, the lastCall casino staging): a double of the victim (THE REAL BODIES) is drawn
   as a pink neon outline of itself, then goes dark (three-renderer.js SIGN OF THE TIMES).
 - Build: `python3 -I bake-neon-girl.py charactercreation <out.glb> --box <box_1.glb> --sign <tube out.glb>` (models-assets.md).
+
+## THE CLAYMATION KID + GIRL (2026-12-03, thread "Build the Claymation Kid unit"; mondo: "i want kid a and girl a, they can live in the north pole too. make sure the girl a model doesnt have a stand", and for the finisher "the last 2 with the head growing off their side")
+- ONE RACE `claymation`, male = the Kid (1.2 m, knit hat, scarf), female = the Girl (a clay skater, white hat, braids, teal dress; the
+  display stand cut off). Plan doc: https://claude.ai/artifact/LDzaJgFv8icj9xj79o8cbo. Anomaly bruiser, weak to fire, resists water.
+  Stats first pass for the balance lab (RACE_BASE_STATS); families plasticine (his own), christmasspirit, dirtyfighting, stagepresence.
+- SOFT CLAY (passive `ckSoftClay`; battle.js THE CLAYMATION KID): every hit with a source leaves a dent (fire: two; max 4) =
+  `unit._ckDent` + status ckDent1-4 (dispelProof, the guest's look reads the status). -5 % dealt a dent (`_ckOutgoing`, next to the
+  Saint's hook in applyDamageToUnit). Re-sculpt (`ckSmooth`, `ckPerDent` 0.06 in selfHealAmountFor) heals 6 % max HP a dent and clears
+  2 debuffs; Squash (`ckSpend`) counts its dents at begin cast (`_ckSpendN`), +15 % a dent, then spends them (`_ckAfterCast`).
+- THE KIT (RACE_ABILITIES `claymation`): Hammer Fist T1 (melee, -1 DEF), Stretch T2 (pull from 3), Squash T2 (round him, push 1),
+  Re-sculpt T3, Ball Up T3 (a ricochet: the stock bounce, then `_ckBallHops` one more hop, he lands next to the last one hit through
+  animateDisplacement + resolveTileArrival; ckBall until his next turn: area hits on him x0.7 in `_applyAoeDamage`), Claysaurus T4 (3x3
+  within 3; then ckSaurus: +2 ATK stage, -1 MOV until his next turn).
+- SAY CHEESE (FINISHERS `claymation`, sig `sayCheese`, battle.js finisher table + three-vfx-effects.js `sigSayCheese3D` / `_FIN_STAGE.sayCheese`):
+  he smiles, the camera pushes in; the demon head (Meshy, jaws open) grows out of the LEFT side of his head (the `split` key) on ONES
+  (`entry._ew_onesUntil` lets the mixer run smooth), gets bigger than his head, the victim's double is pulled into its mouth
+  (`ThreeRenderer.ckMouth`), it snaps back on twos, the Animator's Hand smooths him. NO words on screen.
+- THE LOOK (three-renderer.js THE CLAYMATION KID, `_ckTick`, off the statuses + VFX3D.fire('ckact'), both relayed): stepFps 12 steps
+  the mixer; the shape keys are held between steps; every step BOILS (the Hips turn and swell a hair); the dents press in; the ball holds;
+  the Claysaurus (bake-claysaurus.py) stands in his place at twice his height while ckSaurus is on (from the stomp's hit: `ckAct
+  'saurus'`), its bones moved in code on his steps; the Animator's Hand (Meshy) comes down for Squash ('press'), Re-sculpt ('smooth')
+  and his death ('death': he slumps into a lump and the thumb presses in). Cast shapes: three-vfx-effects.js THE CLAY SHAPES (`_CK_PLAN`,
+  every other spell by its kind). Kill switches: `EW_NO_CLAYMATION`, `EW_NO_CLAY_BOIL`, `EW_NO_STOP_MOTION`.
+- HOMES: Stage 1 inside Calamity Pictures' Film studio (Disaster City E, `b:P11-05-B1`; HQ_SPAWN_RULES people rows, home the Crew house);
+  the North Pole village (HQ_NPC_PLACES: the Kid by the Workshop, the Girl skating the Frozen Lake).
+

@@ -3910,6 +3910,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         if (intent === 'tpact') { try { _tpActFx(spellId, params || {}); } catch (e) { console.warn('[VFX] topiary look failed', spellId, e); } return; }   // 🌿 THE TOPIARY: a look sent by name (battle.js _tpAct; relayed like every fire)
         if (intent === 'gsact') { try { var _gsTR = (typeof ThreeRenderer !== 'undefined') ? ThreeRenderer : null; if (_gsTR && typeof _gsTR.bkAct === 'function' && params && params.uid != null && params.fx === 'weld') _gsTR.bkAct(params.uid, 'weld', 900); } catch (e) {} return; }   // ⛪ THE STAINED GLASS SAINT: she welds back whole at her turn start (battle.js _gsTurnStart; relayed like every fire)
         if (intent === 'nsact') { try { var _nsTR = (typeof ThreeRenderer !== 'undefined' && ThreeRenderer && typeof ThreeRenderer.nsAct === 'function') ? ThreeRenderer : null; var _nsP = params || {}; if (_nsTR && _nsP.uid != null && !(typeof window !== 'undefined' && window.EW_NO_NEON_VFX)) _nsTR.nsAct(_nsP.uid, _nsP.fx || 'shape', _nsP); } catch (e) { console.warn('[VFX] neon look failed', spellId, e); } return; }   // 💗 THE NEON SIGN GIRL: the sign tube bends into the move's shape (battle.js _nsAct; relayed like every fire)
+        if (intent === 'ckact') { try { _ckActFx(spellId, params || {}); } catch (e) { console.warn('[VFX] claymation look failed', spellId, e); } return; }   // 😁 THE CLAYMATION KID: the Hand, the bounce, the raptor (battle.js _ckAct; relayed like every fire)
         if (intent === 'tgact') { try { _tgActFx(spellId, params || {}); } catch (e) { console.warn('[VFX] tangram look failed', spellId, e); } return; }   // 🧩 THE TANGRAM: a look sent by name (battle.js _tgAct; relayed like every fire)   // 🕊 THE ORIGAMI GIRL: a look sent by name (battle.js _ogAct; relayed like every fire)
         /* Staging beats are resolved from spell DATA, not from SPELL_MAP —
            that's the whole point (a spell with no VFX entry still stages).
@@ -44217,6 +44218,10 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         P.at(P.hitAt, function () { P.ring(0xff3a8a, { r1: P.ts * 3.6, ms: 620 }); P.flash('#ffffff', 200, 0.9); P.shake('heavy'); P.grade('#ff3a8a', 700); });
         P.at(P.hitAt + 300, function () { P.whiteout(0xff3a8a, 6, { ms: 800, peak: 0.6 }); });
     };
+    _FIN_STAGE.sayCheese = function (P) {   // 😁 THE CLAYMATION KID: no words, no circle (a smile for the camera)
+        P.at(P.CHARGE - 1400, function () { var H = 1400 + P.STRIKE; _sigSayCheese3D(P.cx, P.cy, P.tx, P.ty, { ms: P.STRIKE + 5000, growAt: Math.round(H * 0.3), hitAt: H }); });
+        P.at(P.hitAt, function () { P.flash('#ffffff', 140, 0.5); P.shake('normal'); });
+    };
     _FIN_STAGE.assimilated = function (P) {
         P.circle(0x050508, 0x3a2a4a, { spin: false });
         P.at(P.CHARGE - 1400, function () { var H = 1400 + P.STRIKE; _sigAssimilated3D(P.cx, P.cy, P.tx, P.ty, { ms: P.STRIKE + 5400, poolAt: 100, climbAt: Math.round(H * 0.32), takeAt: Math.round(H * 0.56), faceAt: Math.round(H * 0.76), hitAt: H }); });
@@ -77897,6 +77902,80 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         if (k === 'aoe' || k === 'barrage' || k === 'line' || k === 'cone' || (d.aoeRadius || 0) > 0) return _GOO_KIND.area;
         return _GOO_KIND.single;
     }
+    /* ════ 😁 THE CLAY SHAPES (2026-12-03, the Claymation Kid + Girl, the plan mondo approved). The same door as the Goo's: a cast
+       pours his clay into its shape on the windup and plays the hit on the burst (three-renderer.js THE SHAPE KEYS; his own block THE
+       CLAYMATION KID steps it at 12 a second). Keys (bake-shapes.py recipe clay): mallet (the arm a clay mallet), slam (the mallet
+       down), snake (the arm stretched three squares), pancake / tall (squashed flat / stretched up), ball, lump, split (his head opens
+       on one side, the finisher). Every spell he can learn gets one by its kind. ════ */
+    var _CK_PLAN = {
+        ckHammerFist: { cast: { mallet: 1 }, hit: [[110, { slam: 1 }], [280, { slam: 1 }], [380, {}]] },
+        ckStretch:    { cast: { snake: 0.35 }, hit: [[150, { snake: 1 }], [330, { snake: 1 }], [420, {}]] },
+        ckSquash:     { cast: { tall: 1 }, hit: [[90, { pancake: 1 }], [420, { pancake: 1 }], [260, { tall: 0.35 }], [240, {}]] },
+        ckResculpt:   { cast: { lump: 0.55 }, hit: [[320, { lump: 0.3, tall: 0.15 }], [420, {}]] },
+        ckBallUp:     { cast: { ball: 1 }, hit: [[120, { ball: 1 }]], hold: 2600 },   // the ball holds (ckBall keeps it after)
+        ckClaysaurus: { cast: { lump: 1 }, hit: [[140, { lump: 1 }], [220, {}]] },
+    };
+    var _CK_KIND = {
+        basic: { cast: { mallet: 0.45 }, hit: [[110, { slam: 0.55 }], [220, { slam: 0.55 }], [300, {}]] },   // the clay punch
+        single: _CK_PLAN.ckHammerFist, area: _CK_PLAN.ckSquash, self: { cast: { tall: 0.8 }, hit: [[110, { pancake: 0.7 }], [260, {}]] },
+        drain: _CK_PLAN.ckStretch, summon: { cast: { lump: 0.8 }, hit: [[260, { tall: 0.4 }], [320, {}]] },
+        ground: { cast: { pancake: 0.5 }, hit: [[200, { tall: 0.5 }], [300, {}]] }, buff: { cast: { tall: 0.5 }, hit: [[220, { tall: 0.7 }], [320, {}]] },
+    };
+    function _ckPlanFor(spellId) {
+        if (_CK_PLAN[spellId]) return _CK_PLAN[spellId];
+        var d = _spellDefFor(spellId), k = d && d.kind, t = d && d.type;
+        if (!d) return _CK_KIND.basic;
+        if (k === 'lifeDrain' || k === 'drain' || k === 'pull') return _CK_KIND.drain;
+        if (k === 'summonUnit' || k === 'summon') return _CK_KIND.summon;
+        if (k === 'terrainCreate' || k === 'teleport' || k === 'zone' || k === 'trap') return _CK_KIND.ground;
+        if ((d.aoeOriginSelf || d.range === 0) && (t === 'damage' || t === 'debuff')) return _CK_KIND.self;
+        if (t === 'buff' || t === 'heal' || k === 'buff' || k === 'shield' || k === 'selfHeal') return _CK_KIND.buff;
+        if (k === 'aoe' || k === 'barrage' || k === 'line' || k === 'cone' || (d.aoeRadius || 0) > 0) return _CK_KIND.area;
+        return _CK_KIND.single;
+    }
+    /* his looks sent by name (battle.js _ckAct, relayed): 'press' / 'smooth' = the Animator's Hand comes down (Squash / Re-sculpt);
+       'bounce' = Ball Up's third hop, a clay ball's arc from one victim to the next */
+    function _ckActFx(spellId, p) {
+        if (typeof window !== 'undefined' && window.EW_NO_CLAYMATION) return;
+        var TR = (typeof ThreeRenderer !== 'undefined' && ThreeRenderer && typeof ThreeRenderer.ckAct === 'function') ? ThreeRenderer : null;
+        if ((p.fx === 'press' || p.fx === 'smooth') && TR && p.uid != null) { TR.ckAct(p.uid, p.fx, p); return; }
+        if (p.fx === 'bounce' && p.sx != null && p.tx != null && _canSpawn()) {
+            if (typeof playProjectile === 'function') { try { playProjectile(p.sx, p.sy, p.tx, p.ty, 'proj-ricochet', 320, 'physical', null, null); } catch (e) {} }
+            if (typeof _sigShockRing3D === 'function') setTimeout(function () { _sigShockRing3D(p.tx, p.ty, { color: 0xc98a5a, r0: 4, r1: 40, ms: 360 }); }, 320);
+        }
+    }
+    /* ── SAY CHEESE (the Claymation Kid + Girl's finisher; mondo picked the drawings with "the head growing off their side") ──
+       He stands and smiles for the camera. A demon head (jaws open, horns, red eyes) grows out of the LEFT side of his head while the
+       right half keeps the sweet smile, on ones (smooth, the only thing he ever does on ones), and gets bigger than his head; it lunges
+       and swallows the victim (the victim's own body, pulled into the mouth and gone); then it snaps back in on twos, the Animator's
+       Hand smooths the side of his head, and he smiles. The head is three-renderer.js THE CLAYMATION KID (ckAct 'cheese' / ckMouth);
+       this keeps the victim. No words on screen. o: uid (the caster) · growAt · hitAt · ms. */
+    function _sigSayCheese3D(cx, cy, tx, ty, o) {
+        o = o || {};
+        if (!_canSpawn()) return false;
+        var wpT = _worldPos(tx, ty), ts = wpT.ts, ms = o.ms > 0 ? o.ms : 7000;
+        var growAt = o.growAt != null ? o.growAt : 900, hitAt = o.hitAt != null ? o.hitAt : growAt + 2600;
+        var TR = (typeof ThreeRenderer !== 'undefined' && ThreeRenderer && typeof ThreeRenderer.ckAct === 'function') ? ThreeRenderer : null;
+        var uid = o.uid;
+        if (uid == null && typeof state !== 'undefined' && state && state.units) for (var i = 0; i < state.units.length; i++) { var u = state.units[i]; if (u && !u.dead && u.x === cx && u.y === cy) { uid = u.id; break; } }
+        if (TR && uid != null) TR.ckAct(uid, 'cheese', { growAt: growAt, hitAt: hitAt, ms: ms });
+        var g = new THREE.Group(); g.position.set(wpT.x, wpT.y, wpT.z);
+        var body = _finDouble(tx, ty, ts, { hide: true, slot: ['idle'] }); g.add(body);
+        var from = null, eaten = false, mv = new THREE.Vector3();
+        return !!_sigRunOwned(g, ms, function (el) {
+            _fdTick(body, el);
+            if (eaten) return;
+            var pull = _sigClamp01((el - (hitAt - 650)) / 650);
+            if (pull > 0) {
+                var mw = (TR && uid != null && typeof TR.ckMouth === 'function') ? TR.ckMouth(uid) : null;
+                if (!from) from = body.position.clone();
+                if (mw) { g.updateWorldMatrix(true, false); mv.copy(mw); g.worldToLocal(mv); body.position.lerpVectors(from, mv, pull * pull); }
+                body.scale.setScalar(Math.max(0.01, 1 - pull * pull * 0.9));
+                body.rotation.z = pull * 0.9;
+            }
+            if (el >= hitAt) { eaten = true; body.visible = false; _shake('normal'); }
+        });
+    }
     var _gooLast = {};
     function _gooTR() { return (typeof ThreeRenderer !== 'undefined' && ThreeRenderer && typeof ThreeRenderer.shapeAct === 'function') ? ThreeRenderer : null; }
     function _gooStage(intent, spellId, p) {
@@ -77904,15 +77983,17 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var TR = _gooTR(); if (!TR) return;
         if (intent === 'windup') {
             if (p.mark || p.uid == null || !TR.shapeHas(p.uid)) return;
-            var P = _gooPlanFor(spellId), hold = Math.max(300, Math.min(2600, +p.holdMs || 900));
-            if (TR.shapeAct(p.uid, [{ d: Math.max(180, Math.min(520, hold * 0.6)), w: P.cast }], { hold: hold + 1600 })) _gooLast[spellId] = { uid: p.uid, at: performance.now() };
+            var clay = typeof TR.shapeKind === 'function' && TR.shapeKind(p.uid) === 'clay';   // 😁 THE CLAYMATION KID: his own plan (THE CLAY SHAPES)
+            var P = clay ? _ckPlanFor(spellId) : _gooPlanFor(spellId), hold = Math.max(300, Math.min(2600, +p.holdMs || 900));
+            if (TR.shapeAct(p.uid, [{ d: Math.max(180, Math.min(520, hold * 0.6)), w: P.cast }], { hold: hold + 1600 })) _gooLast[spellId] = { uid: p.uid, at: performance.now(), clay: clay };
             return;
         }
         if (intent === 'burst') {
             var L = _gooLast[spellId]; if (!L || performance.now() - L.at > 6000) return;
-            var H = _gooPlanFor(spellId).hit, steps = [];
+            var PL = L.clay ? _ckPlanFor(spellId) : _gooPlanFor(spellId), H = PL.hit, steps = [];
             for (var i = 0; i < H.length; i++) steps.push({ d: H[i][0], w: H[i][1] });
-            TR.shapeAct(L.uid, steps, { hold: 0 });
+            TR.shapeAct(L.uid, steps, { hold: PL.hold || 0 });
+            if (L.clay && spellId === 'ckClaysaurus' && typeof TR.ckAct === 'function') TR.ckAct(L.uid, 'saurus');   // the raptor stands up on the stomp
             if (!(_GOO_PLAN[spellId] && _GOO_PLAN[spellId].hit.length > 3)) delete _gooLast[spellId];   // a multi-hit keeps its caster
         }
     }
@@ -88655,6 +88736,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         sigBuildSword: _sigBuildSword,   /* THE CASTER'S OWN BLADE (2026-11-27): the sword the sword effects swing for whoever's turn it is (a probe reads it) */
         sigBladeKey: _sigBladeKey,
         sigAssimilated3D: _sigAssimilated3D,
+        sigSayCheese3D: _sigSayCheese3D,
         sigEruption3D: _sigEruption3D,
         sigFlashFrozen3D: _sigFlashFrozen3D,
         sigThroughTheWall3D: _sigThroughTheWall3D,

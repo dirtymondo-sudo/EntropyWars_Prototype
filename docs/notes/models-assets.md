@@ -3088,6 +3088,22 @@ he approved: https://claude.ai/artifact/MeRLfwmz3cR9JuphwCtN6n (source /mnt/proj
   then it soaks into the square (sink) and stays. Ticked from the unit loop only while a unit is in a shape (`_shU`). Off:
   `window.EW_NO_SHAPE_KEYS`.
 
+### THE CLAY RECIPE + THE CLAYSAURUS (2026-12-03, thread "Build the Claymation Kid unit")
+- `python3 -I bake-shapes.py <rigged.glb> clay <out.glb> [--weld]`: recipe `clay` is a SKIN recipe (`skin: True`): every shape is made from
+  the model's own skin weights and the bones' bind places (read off the inverse bind matrices), so it fits any Meshy humanoid rig, not one
+  model. Keys: `mallet` (the right arm one fat clay mallet, a barrel mapped by angle round the arm, only the arm's core moves, so a braid
+  stays), `slam` (the mallet brought down), `snake` (the arm stretched about three squares, thinned), `pancake` / `tall` (squashed flat /
+  stretched up), `ball`, `lump`, `split` (the head's LEFT side pulled open: the finisher's demon grows out of it), `dent1`..`dent4` (a
+  thumb-sized dent with a rim on the chest, side, head, back). Sparse targets when under 60 % of the vertices move.
+- `--weld`: Meshy's rig of a model whose source had no normals comes back flat-shaded and unwelded (the Girl: 88k vertices); --weld joins
+  vertices by place + UV and smooths the normals (20,556 vertices), drops TANGENT.
+- `python3 -I bake-claysaurus.py <raptor.glb> <out.glb> [--height 2.4]`: Meshy refused to rig the velociraptor ("not a humanoid"); the
+  tool hangs it on its own bones (numpy only): `ewRxRoot > ewRxHips > ewRxChest > ewRxNeck0/1 > ewRxHead`, `ewRxTail0..4`,
+  `ewRxLeg{L,R}0..3`, `ewRxArm{L,R}0..2`; identity rest turns, so code sets `bone.rotation` straight. Metres, floor y 0, nose +Z; the
+  texture byte for byte. No clip: three-renderer.js THE CLAYMATION KID walks, breathes, stomps and roars it in code.
+- R2: `Assets/characters/races/claymation/{male/claymation_kid_shapes.glb, female/claymation_girl_shapes.glb, parts/claysaurus.glb,
+  parts/animator_hand.glb, parts/demon_head.glb}` + the two 128 px sprites. Sources: project files `claymation-kid/`.
+
 ## THE WING CUT + THE HALO PART (2026-12-03, the Stained Glass Saint; mondo: "are their wings and halos made separate? so they can be animated better like other models are?")
 Meshy will not model a lone stained-glass wing whole (two tries, both came back as a lead frame with holes in the mesh), so the wings
 are CUT out of the whole-look model (look C, `angel_a.glb`) and hung on the rigged body:
