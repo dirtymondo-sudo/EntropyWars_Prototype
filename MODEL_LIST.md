@@ -4634,6 +4634,7 @@ These rows draw mondo's car pack (GGBot low-poly cars, Assets/vehicles/, `_CAR_P
 | ant_leaf | `Assets/world/animals/insects/Ant_Carrying_Leaf.glb` | Asset pack (author not recorded yet) | Insects pack (mondo's upload) |
 | ant_queen | `Assets/world/animals/insects/Ant_Queen.glb` | Asset pack (author not recorded yet) | Insects pack (mondo's upload) |
 | anthill | `Assets/world/animals/insects/Ant_Anthill.glb` | Asset pack (author not recorded yet) | Insects pack (mondo's upload) |
+| balloondog | `Assets/world/animals/balloon_dog.glb` | Meshy AI | Meshy AI, made by Claude through the Meshy API (THE BALLOON DOG, the Clown's Big Top summon, mondo's pick 2026-12-02): concept picture, then image to 3D, cut at its twist knots into seven pieces by project files clown-balloon-dog/cut.py; the marker face is drawn in code |
 | bat_black (the bat_ procs) | `Assets/world/animals/bats/bat_black.obj` | Asset pack (author not recorded yet) | Bats (mondo's upload, OBJ) |
 | bat_brown (the bat_ procs) | `Assets/world/animals/bats/bat_brown.obj` | Asset pack (author not recorded yet) | Bats (mondo's upload, OBJ) |
 | bat_grey (the bat_ procs) | `Assets/world/animals/bats/bat_grey.obj` | Asset pack (author not recorded yet) | Bats (mondo's upload, OBJ) |

@@ -5077,6 +5077,17 @@
             }
         }
 
+        // 🎈 THE BALLOON DOG: Provoked by an enemy summon — the engine binds the blade to it while it can be hit, so swing at it
+        {
+            const _tdS = (typeof g.getTauntDecoy === 'function') ? g.getTauntDecoy(unit) : null;
+            if (_tdS && _tdS.summon) {
+                const d = Math.abs(unit.x - _tdS.x) + Math.abs(unit.y - _tdS.y);
+                if (d >= 1 && d <= g.getEffectiveRange(unit)
+                    && !(g.isRangeBlockedByTerrain && g.isRangeBlockedByTerrain(unit.x, unit.y, _tdS.x, _tdS.y))) {
+                    out.push({ type: 'attack', target: { x: _tdS.x, y: _tdS.y }, score: 900, _objectAttack: true });
+                }
+            }
+        }
         // 🚪 THE ONE-WAY DOOR: break the door holding one of ours (§4.3)
         _capDoorAttacks(g, unit, v, out);
     }

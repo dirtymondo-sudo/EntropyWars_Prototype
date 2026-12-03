@@ -7566,7 +7566,13 @@
            `_tauntObjKey` ('x,y' of the object, plain data) instead of _tauntCasterId; this resolves the live decoy, or
            null once it is gone. doAttack binds basic attacks to it while it can be hit (spells cannot target objects); ai.js reads it. */
         function getTauntDecoy(unit) {
-            if (!unit || !unit._tauntObjKey || !unitHasStatus(unit, 'taunt')) return null;
+            if (!unit || !unitHasStatus(unit, 'taunt')) return null;
+            /* 🎈 THE BALLOON DOG: a summon's Provoked is keyed to its id (it walks), `_tauntSummonId` */
+            if (unit._tauntSummonId != null) {
+                const t = (state.turrets || []).find(d => d.id === unit._tauntSummonId && d.hp > 0);
+                return t && !sidesAllied(t.owner, unit.player) ? t : null;
+            }
+            if (!unit._tauntObjKey) return null;
             const o = (state._deployedObjects || []).find(d => d.hp > 0 && !d._detonated && (d.x + ',' + d.y) === unit._tauntObjKey);
             if (!o || sidesAllied(o.ownerPlayer, unit.player)) return null;
             return o;
@@ -7574,6 +7580,18 @@
         window.getTauntDecoy = getTauntDecoy;
         /* The Provoked a decoy put on (Stuffed Double's decoyTaunt) ends with the decoy: nothing is left to swing at
            (spell audit F4, 2026-10-26 — it stayed on its full 2 rounds after the straw broke). */
+        /* 🎈 the Provoked a balloon dog put on ends with the dog */
+        function _clearSummonTaunts(turret) {
+            if (!turret) return;
+            for (const u of (state.units || [])) {
+                if (!u || u._tauntSummonId !== turret.id) continue;
+                delete u._tauntSummonId;
+                if (unitHasStatus(u, 'taunt') && u._tauntCasterId == null) {
+                    clearStatus(u, 'taunt');
+                    if (!u.dead) addLog(`🗯 ${_ctName(u)} is no longer Provoked.`);
+                }
+            }
+        }
         function _clearDecoyTaunts(obj) {
             if (!obj) return;
             const key = obj.x + ',' + obj.y;
@@ -11099,7 +11117,7 @@
             if (payload.id === 'contract' && sourceUnit) target._contractCasterId = sourceUnit.id;
             // 2026-07-17: taunt needs its challenger (forced targeting), hexed
             // its curse-layer (kill credit on hex procs).
-            if (payload.id === 'taunt' && sourceUnit) { target._tauntCasterId = sourceUnit.id; delete target._tauntObjKey; }   // Batch D: a unit's taunt replaces a decoy's
+            if (payload.id === 'taunt' && sourceUnit) { target._tauntCasterId = sourceUnit.id; delete target._tauntObjKey; delete target._tauntSummonId; }   // Batch D: a unit's taunt replaces a decoy's
             if (payload.id === 'hexed' && sourceUnit) target._hexCasterId = sourceUnit.id;
             if (payload.id === 'payload' && sourceUnit) target._payloadSrcId = sourceUnit.id;
             if (payload.id === 'masked' && sourceUnit) _hollowMaskOn(target, sourceUnit);   // 🎭 THE MASKS: whose mask, at most 4 out
@@ -15417,6 +15435,27 @@
             _sigVfxGeom('nrPayload:burst', turret.x, turret.y, 0, { owner: turret.owner });
             if (hit.length) addLog(`🦠 ${turret.spellName || 'The replica'} bursts over ${hit.map(_ctName).join(', ')}.`);
         }
+        /* 🎈 THE BALLOON DOG: a summon with `popBlast` { radius, dmg, status } goes off as it goes down: every enemy within
+           radius (the 3×3 at 1) takes dmg and the status. Host-side; the damage and statuses ride the snapshot like any hit. */
+        function _summonPop(turret) {
+            if (!turret || !turret.popBlast) return;
+            const pb = turret.popBlast, r = pb.radius || 1;
+            const src = state.units.find(x => x.id === turret.casterUnitId && !x.dead) || null;
+            _sigVfxGeom('sigBalloonDog:pop', turret.x, turret.y, 0, { owner: turret.owner });
+            playSfx('explosion');
+            const hit = [];
+            for (const e of state.units.slice()) {
+                if (!e || e.dead || e._dying || sidesAllied(e.player, turret.owner)) continue;
+                if (Math.max(Math.abs(e.x - turret.x), Math.abs(e.y - turret.y)) > r) continue;
+                hit.push(e);
+                applyDamageToUnit(e, pb.dmg || 100, `🎈 POP! ${turret.spellName || 'The balloon'} bangs on ${unitDisplayName(e)}: `, {
+                    damageType: 'physical', sourceUnit: src || undefined, consumeMarked: false
+                });
+                if (pb.status && !e.dead) applyStatusEffects(e, [].concat(pb.status), `🎈 `, src);
+            }
+            addLog(hit.length ? `🎈 POP! ${turret.spellName || 'The balloon'} goes off over ${hit.map(_ctName).join(', ')}.` : `🎈 POP! ${turret.spellName || 'The balloon'} goes off.`);
+            if (typeof checkWin === 'function') checkWin();
+        }
         /* ═══ THE MASKS (2026-11-23, THE HOLLOW; mondo approved the plan 11-23) ═══ Lull leaves one of the Hollow's four sleeping
            masks on an enemy: status `masked` (3 rounds, both sides see it). It does nothing on its own; it is what the Hollow's
            other spells reach (Puppet Strings, Wake: `hitsStatusOnly: 'masked'`, through cover). unit._maskSrcId = the Hollow's id
@@ -18913,7 +18952,7 @@
                 if (!u || u.id === unit.id || u.dead || !u.status) continue;
                 for (const [key, field] of _TIED_STATUS_FIELDS) {
                     if (u[field] !== unit.id || !unitHasStatus(u, key)) continue;
-                    if (key === 'taunt' && u._tauntObjKey) continue;   // a decoy's Provoked follows the decoy (_clearDecoyTaunts)
+                    if (key === 'taunt' && (u._tauntObjKey || u._tauntSummonId != null)) continue;   // a decoy's Provoked follows the decoy (_clearDecoyTaunts)
                     const def = STATUS_DEFS[key] || {};
                     clearStatus(u, key);
                     if (key === 'taunt') delete u._tauntCasterId;
@@ -50032,6 +50071,8 @@
                     : `🔧 ${turret.auraDebuff ? '5G Tower' : turret.spellId === 'siegeTurret' ? 'Siege Turret' : 'Turret'} at ${coordLabel(x, y)} has been destroyed!`);
                 state.turrets = state.turrets.filter(t => t !== turret);
                 if (turret.burstStatus) _summonBurst(turret);   // 🦠 the Virus's Replica
+                if (turret.summon) _clearSummonTaunts(turret);   // 🎈 the balloon dog's Provoked ends with it
+                if (turret.popBlast) _summonPop(turret);   // 🎈 the balloon dog pops
                 if (turret.tomb) _tombBroken(turret, attackerUnit);   // ⚱ the Curse of the Pharaoh
                 if (attackerUnit && sidesHostile(turret.owner, attackerUnit.player)) addEntropy(attackerUnit.player, ENTROPY_PTS.destructTurret, 'turret', attackerUnit);   // no pay for wrecking your own
                 // 🧱 Wrecked machinery is a metal mine (meat isn't) — the
@@ -89386,6 +89427,7 @@
                     const old = _sMine.shift();
                     addLog(`${_ctSp(old.spellName)} at ${coordLabel(old.x, old.y)} is dismissed.`);
                     state.turrets.splice(state.turrets.indexOf(old), 1);
+                    _clearSummonTaunts(old);   // 🎈 a dismissed balloon dog no longer Provokes
                 }
                 playSfx(spellLaunchSfx(spell));
                 _spellFocusCamera(unit, x, y);
@@ -89403,8 +89445,22 @@
                     /* THE SPELL AUDIT Batch D: summonDef.hitStatus — the pet's bite carries a status (Brood's Poison 2) */
                     hitStatus: _sd.hitStatus ? [].concat(_sd.hitStatus) : null,
                     burstStatus: _sd.burstStatus ? [].concat(_sd.burstStatus) : null,   // 🦠 the Replica bursts as it goes down (_summonBurst)
+                    popBlast: _sd.popBlast ? JSON.parse(JSON.stringify(_sd.popBlast)) : null,   // 🎈 the balloon dog pops as it goes down (_summonPop)
                 });
                 _btBeastJoin(unit, state.turrets[state.turrets.length - 1]);   // 🦁 HYPERBOLEA'S BEASTS: Raised by Beasts
+                /* 🎈 THE BALLOON DOG: summonDef.decoyTaunt { radius, duration } — every enemy within radius of where it lands is
+                   Provoked toward it (keyed to the summon's id, `_tauntSummonId`, since it walks; getTauntDecoy resolves it) */
+                if (_sd.decoyTaunt) {
+                    const _bdT = state.turrets[state.turrets.length - 1], _bdR = _sd.decoyTaunt.radius || 2;
+                    const _bdFoes = getHostileUnits(unit.player, unit).filter(e => Math.abs(e.x - x) + Math.abs(e.y - y) <= _bdR);
+                    for (const e of _bdFoes) {
+                        if (applyStatusPayload(e, { id: 'taunt', duration: _sd.decoyTaunt.duration || 2 }, `${spell.name} → `, unit) === true) {
+                            e._tauntCasterId = null; delete e._tauntObjKey;
+                            e._tauntSummonId = _bdT.id;
+                        }
+                    }
+                    if (_bdFoes.length) addLog(`🗯 ${_ctSp(_sName)} draws the eye of ${_bdFoes.length} ${_bdFoes.length === 1 ? 'enemy' : 'enemies'}.`, unit.player);
+                }
                 if (typeof window !== 'undefined' && window.ThreeVFXEffects
                     && window.ThreeVFXEffects.hasMapping(spell.id, 'aura')) {
                     if (state.phase === 'battle' && !_skipVisuals()) {
@@ -89433,8 +89489,8 @@
                         _sMore--;
                     }
                 }
-                showFloatingTextAtTile(x, y, `${_sd.key === 'hound' ? '🐕' : _sd.key === 'replica' ? '🦠' : _sd.key === 'rat' ? '🐀' : _sd.key === 'crow' ? '🐦‍⬛' : _sd.key === 'lion' ? '🦁' : _sd.key === 'wolf' ? '🐺' : _sd.key === 'elephant' ? '🐘' : '🧟'} ${_sName.toUpperCase()}`, 'damage', { durationMs: 1200 });
-                addLog(`${_ctName(unit)} calls ${_sName} to ${coordLabel(x, y)}! It hunts the nearest enemy at the end of every round — ${_sd.move || 3} tiles a round, ${_sHits} hits to destroy${_sd.armored ? ', physical blows count half' : ''}${_sd.reveals ? `, sniffs out invisible enemies within ${_sd.reveals}` : ''}.`, unit.player);
+                showFloatingTextAtTile(x, y, `${_sd.key === 'balloondog' ? '🎈' : _sd.key === 'hound' ? '🐕' : _sd.key === 'replica' ? '🦠' : _sd.key === 'rat' ? '🐀' : _sd.key === 'crow' ? '🐦‍⬛' : _sd.key === 'lion' ? '🦁' : _sd.key === 'wolf' ? '🐺' : _sd.key === 'elephant' ? '🐘' : '🧟'} ${_sName.toUpperCase()}`, 'damage', { durationMs: 1200 });
+                addLog(`${_ctName(unit)} calls ${_sName} to ${coordLabel(x, y)}! It hunts the nearest enemy at the end of every round — ${_sd.move || 3} tiles a round, ${_sHits} ${_sHits === 1 ? 'hit' : 'hits'} to destroy${_sd.armored ? ', physical blows count half' : ''}${_sd.reveals ? `, sniffs out invisible enemies within ${_sd.reveals}` : ''}.`, unit.player);
                 scheduleBoardRender();
                 completionDelay = actionMs(900);
             } else if (spell.kind === 'bomb') {
