@@ -7868,3 +7868,11 @@ summons). Fixed:
 Seen and fine: the Goo's flood finisher covers the board (the shapes run on the game clock: a slow cloud browser at 2-3 fps shows them
 4x late, not stuck); the Claymation thumbprint death; the Tangram's tans falling; the Saint's glass pile; Canonized; Best in Show.
 Dev read added: `ThreeRenderer.hq.dev.unitEntry(uid)`.
+THE HOURGLASS + NEON DEATHS (same day, second PR): both used to fall over like a body.
+- Hourglass (her plan: "cracks, sand heap"): map.js `defeatUnit` fires `VFX3D.fire('deathlook', 'hgDeath', {fx: her form, tx, ty, owner})`
+  (relayed). three-vfx-effects.js `_deathLookFx`: crack lines drawn on a sprite over her (`_hgCrackTex`, 0-0.9 s), a burst of glints and a
+  side-colour ring at 0.62 s, her sand pours down into a heap card in her form's sand colour (`_HG_SANDC`), lies, then goes (3.7 s).
+  three-renderer.js: she slumps down into it (`tpCrumble` with `crAt` 640 / `crMs` 550, the Topiary's slump on a delay).
+- Neon Sign Girl: `fire('deathlook', 'nsDeath')` = sparks (white + pink) at each dropout and a wisp of smoke at 1.1 s; three-renderer.js
+  `tw.nsSputter` blinks her whole group on and off at the cut times 0/160/330/520/640/820/1000 ms, then she stays dark (no fall).
+Kill switch for both body moves: `EW_NO_GLASS_NEON_DEATH`. Probe: `FX=deathlook:hgDeath`. No modelled props: flat sprites and the unit's own body.

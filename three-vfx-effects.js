@@ -3907,6 +3907,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     function fire(intent, spellId, params) {
         if (_suppressed()) return;
         if (intent === 'ogact') { try { _ogActFx(spellId, params || {}); } catch (e) { console.warn('[VFX] origami look failed', spellId, e); } return; }
+        if (intent === 'deathlook') { try { _deathLookFx(spellId, params || {}); } catch (e) { console.warn('[VFX] death look failed', spellId, e); } return; }   // ⏳💗 the Hourglass cracks into a sand heap, the Neon Sign Girl sputters out (map.js defeatUnit; relayed)
         if (intent === 'tpact') { try { _tpActFx(spellId, params || {}); } catch (e) { console.warn('[VFX] topiary look failed', spellId, e); } return; }   // 🌿 THE TOPIARY: a look sent by name (battle.js _tpAct; relayed like every fire)
         if (intent === 'gsact') { try { var _gsTR = (typeof ThreeRenderer !== 'undefined') ? ThreeRenderer : null; if (_gsTR && typeof _gsTR.bkAct === 'function' && params && params.uid != null && params.fx === 'weld') _gsTR.bkAct(params.uid, 'weld', 900); } catch (e) {} return; }   // ⛪ THE STAINED GLASS SAINT: she welds back whole at her turn start (battle.js _gsTurnStart; relayed like every fire)
         if (intent === 'nsact') { try { var _nsTR = (typeof ThreeRenderer !== 'undefined' && ThreeRenderer && typeof ThreeRenderer.nsAct === 'function') ? ThreeRenderer : null; var _nsP = params || {}; if (_nsTR && _nsP.uid != null && !(typeof window !== 'undefined' && window.EW_NO_NEON_VFX)) _nsTR.nsAct(_nsP.uid, _nsP.fx || 'shape', _nsP); } catch (e) { console.warn('[VFX] neon look failed', spellId, e); } return; }   // 💗 THE NEON SIGN GIRL: the sign tube bends into the move's shape (battle.js _nsAct; relayed like every fire)
@@ -57298,7 +57299,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     }
     function _brCrackTex() {
         return _pzTex('brCrack', 256, 256, function (g, w, h) {
-            g.strokeStyle = 'rgba(255,255,255,1)'; g.lineCap = 'round';
+            g.lineCap = 'round'; g.lineJoin = 'round';
             for (var i = 0; i < 9; i++) {
                 var a = (i / 9) * Math.PI * 2 + (i % 2) * 0.3, x = w / 2, y = h / 2, L = 60 + (i % 3) * 28;
                 g.lineWidth = 7; g.beginPath(); g.moveTo(x, y);
@@ -78564,6 +78565,64 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             var C2 = _hgCastOf[spellId];
             if (!C2) { var u2 = _hgUnit(null, p.sx, p.sy); C2 = { owner: u2 ? (u2.player != null ? u2.player : u2.owner) : p.owner, sand: _HG_SANDC[_HG_FORM[spellId]] }; C2.side = _tgSideCol({ owner: C2.owner }); }
             _hgBurst(spellId, p, C2);
+        }
+    }
+    /* ════ THE GLASS + NEON DEATHS (2026-12-03, polish thread; the Hourglass plan: "death = cracks, sand heap"). Sent by name through
+       fire('deathlook') from map.js defeatUnit (relayed); the body's own part (the slump, the flicker) is three-renderer.js's death tween,
+       run on both sides off the state. Flat sprites and painted floor cards only, no models. ════ */
+    function _hgCrackTex() {
+        return _pzTex('hgCrack', 256, 256, function (g, w, h) {
+            var rnd = function () { return Math.random(); };
+            g.strokeStyle = 'rgba(255,255,255,1)'; g.lineCap = 'round';
+            for (var k = 0; k < 9; k++) {   // jagged lines out from a point a little above the middle (the waist), branching
+                var a = k / 9 * 6.283 + rnd() * 0.5, x = w * 0.5, y = h * 0.46, len = w * (0.22 + rnd() * 0.26);
+                var pts = [[x, y]];
+                for (var j = 1; j <= 5; j++) { var aa = a + (rnd() - 0.5) * 0.8; x += Math.cos(aa) * len / 5; y += Math.sin(aa) * len / 5; pts.push([x, y, j === 3 && rnd() < 0.7 ? aa + 0.9 : null]); }
+                /* a dark edge under a bright line, so the crack reads on white glass and on dark ground alike */
+                [['rgba(30,22,14,0.9)', 10 - k * 0.4], ['rgba(255,255,255,1)', 4.6 - k * 0.2]].forEach(function (st) {
+                    g.strokeStyle = st[0]; g.lineWidth = st[1]; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+                    for (var q = 1; q < pts.length; q++) { g.lineTo(pts[q][0], pts[q][1]); if (pts[q][2] != null) { g.lineTo(pts[q][0] + Math.cos(pts[q][2]) * len * 0.22, pts[q][1] + Math.sin(pts[q][2]) * len * 0.22); g.moveTo(pts[q][0], pts[q][1]); } }
+                    g.stroke(); });
+            }
+        });
+    }
+    function _deathLookFx(id, p) {
+        if (!p || p.tx == null || !_pzSeen(p.tx, p.ty) || _catOff('spells')) return;
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts, tx = p.tx, ty = p.ty;
+        if (id === 'hgDeath') {
+            if (_hgOff()) return;
+            /* the glass cracks over her (0.45 s), bursts in glints, and her sand runs out into a heap that lies, then goes */
+            var sand = _HG_SANDC[p.fx] || _HG_SANDC.present, side = _tgSideCol({ owner: p.owner });
+            var crack = _pzSprN(0xffffff, ts * 1.1, _hgCrackTex(), F.g); crack.position.y = ts * 0.4; crack.renderOrder = 170; crack.material.depthTest = false;
+            var hm = _pzSolid(sand, _hgHeapTex(), { depthWrite: false }), heap = _hgFloorCard(F, null, ts * 1.05, hm); heap.scale.setScalar(0.01); hm.opacity = 0;
+            var burst = false, lp = -99;
+            return _sigRunOwned(F.g, 3700, function (el) {
+                var c = _sigClamp01(el / 500);
+                crack.material.opacity = el < 900 ? (0.35 + 0.65 * c) * (el < 500 && (Math.floor(el / 70) % 3 === 0) ? 0.6 : 1) : Math.max(0, 1 - (el - 900) / 250);
+                crack.scale.setScalar(ts * (0.7 + 0.5 * c));
+                if (!burst && el >= 620) { burst = true;
+                    if (_canSpawn()) for (var i = 0; i < 22; i++) { var a = rn(0, 6.283), v = rn(90, 220);
+                        var sp = _hgAt(tx, ty, ts * rn(0.3, 0.8)); _spawn({ x: sp.x, y: sp.y, z: sp.z, mode: 'billboard', sprite: 'steel-spark', tint: i % 3 ? 0xeaf6ff : side, ml: rn(380, 700), size0: rn(6, 11), size1: 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: rn(30, 160), gravity: 380, opacity0: 1, opacity1: 0 }); }
+                    try { _sigShockRing3D(tx, ty, { color: side, r0: ts * 0.15, r1: ts * 0.7, ms: 420, opacity: 0.7 }); } catch (e) {}
+                    _hgPuff(tx, ty, sand, 3, 1.1);
+                }
+                heap.scale.setScalar(Math.max(0.01, _sigEaseOutBack(_sigClamp01((el - 640) / 900))));
+                hm.opacity = 0.92 * _pzEnv(el, 640, 760, 3000, 3700);
+                if (el < 620 || el > 1500 || el - lp < 20) return; lp = el;
+                for (var k = 0; k < 4; k++) _hgGrain(_hgAt(tx, ty, ts * rn(0.35, 0.7), rn(-1, 1) * ts * 0.12, rn(-1, 1) * ts * 0.12), sand, { ml: 520, vz: -rn(160, 240), gravity: 300, size0: rn(8, 13) });
+            });
+        }
+        if (id === 'nsDeath') {
+            /* her tube sputters: sparks on each dropout, a buzz of pink at the last flicker, then a wisp of smoke where the light was */
+            var pink = 0xff4fb8, cut = [0, 160, 330, 520, 640, 820, 1000];
+            for (var q = 0; q < cut.length; q++) (function (q) { _fxDelay(function () { if (_suppressed() || !_canSpawn()) return;
+                for (var i = 0; i < (q === cut.length - 1 ? 14 : 5); i++) { var a = rn(0, 6.283), v = rn(60, 170);
+                    var sp = _hgAt(tx, ty, ts * rn(0.3, 1.0), rn(-1, 1) * ts * 0.12, rn(-1, 1) * ts * 0.12); _spawn({ x: sp.x, y: sp.y, z: sp.z, mode: 'billboard', sprite: i % 2 ? 'spark-pink' : 'spark', tint: i % 2 ? pink : 0xffffff, ml: rn(250, 520), size0: rn(5, 10), size1: 1, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: rn(20, 140), gravity: 420, opacity0: 1, opacity1: 0 }); }
+            }, cut[q]); })(q);
+            _fxDelay(function () { if (_suppressed() || !_canSpawn()) return;
+                for (var i = 0; i < 6; i++) { var sp = _hgAt(tx, ty, ts * rn(0.4, 0.9), rn(-1, 1) * ts * 0.1, rn(-1, 1) * ts * 0.1); _spawn({ x: sp.x, y: sp.y, z: sp.z, mode: 'billboard', sprite: 'smoke-soft', tint: 0x4a4048, ml: rn(1100, 1600), size0: rn(14, 20), size1: rn(40, 60), vz: rn(25, 55), opacity0: 0.45, opacity1: 0 }); }
+            }, 1100);
+            return;
         }
     }
     EFFECTS['hgQuiet_fx'] = _pzDef('hgQuiet', { pzOwn: true });
