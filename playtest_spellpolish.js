@@ -72,12 +72,12 @@ const READ = () => {
     window.__pgSpot = best || { x: bw >> 1, y: bh >> 1 }; return JSON.stringify(window.__pgSpot);
   }));
   /* the caster at the spot, one foe `gap` squares off (east), one friend two squares north, everybody else in a corner */
-  const STAGE = ([zoom, tilt, gap, moon]) => { const st = GAME.state, P = window.__pgSpot, pg = st.units.find(u => u.player === 1 && u.race === window.__wsRace); if (!pg) return 'no ' + window.__wsRace + ': ' + st.units.map(u => u.race).join(',');
+  const STAGE = ([zoom, tilt, gap, moon, fo]) => { const st = GAME.state, P = window.__pgSpot, pg = st.units.find(u => u.player === 1 && u.race === window.__wsRace); if (!pg) return 'no ' + window.__wsRace + ': ' + st.units.map(u => u.race).join(',');
     window.__wsId = pg.id;
     const foes = st.units.filter(u => u.player === 2).sort((a, b) => (/dragon|ufo|bird|bat/.test(a.race) ? 1 : 0) - (/dragon|ufo|bird|bat/.test(b.race) ? 1 : 0)), pal = st.units.find(u => u.player === 1 && u !== pg), put = (u, x, y) => { u.x = x; u.y = y; try { u.z = getHeightAt(x, y); } catch (e) {} };
     st.units.forEach(u => { u.dead = false; u._dying = false; u.maxHp = Math.max(u.maxHp, 6000); u.hp = u.maxHp; u.status = {}; u._stHold = {}; delete u._moonSrcId; u.mp = u.maxMp = Math.max(u.maxMp || 0, 400); });
-    put(pg, P.x - 3, P.y); put(foes[0], P.x - 3 + gap, P.y); if (foes[1]) put(foes[1], P.x - 3 + gap, P.y + 1); if (pal) { put(pal, P.x - 3, P.y - 2); pal.hp = Math.round(pal.maxHp * 0.6); }
-    let k = 0; st.units.forEach(u => { if (u !== pg && u !== foes[0] && u !== foes[1] && u !== pal) put(u, u.player === 1 ? 0 : 1, k++ % 4); });
+    put(pg, P.x - 3, P.y); if (fo) { put(foes[0], P.x - 3 + fo[0], P.y + fo[1]); if (foes[1]) put(foes[1], P.x - 3 + (fo[2] != null ? fo[2] : fo[0] + 1), P.y + (fo[3] != null ? fo[3] : fo[1])); } else { put(foes[0], P.x - 3 + gap, P.y); if (foes[1]) put(foes[1], P.x - 3 + gap, P.y + 1); } if (pal) { put(pal, P.x - 3, P.y - 2); pal.hp = Math.round(pal.maxHp * 0.6); }
+    let k = 0; st.units.forEach(u => { if (u !== pg && u !== foes[0] && u !== foes[1] && u !== pal) { const bw = GAME.bw(), bh = GAME.bh(), fx = P.x > bw / 2 ? 0 : bw - 2, fy = P.y > bh / 2 ? 0 : bh - 4; put(u, fx + (u.player === 1 ? 0 : 1), fy + k++ % 4); } });   /* the corner farthest from the stage */
     if (moon) { try { applyStatusPayload(foes[0], { id: 'moonstruck', duration: 3 }, '', pg); if (foes[1]) applyStatusPayload(foes[1], { id: 'moonstruck', duration: 3 }, '', pg); } catch (e) { return 'moon err ' + e.message; } }
     st.fogOfWar = false; pg.facing = 'right'; st.controllers = { 1: 'local', 2: 'local' }; st._blitzActiveUnitId = pg.id; st.aiThinking = false; st.currentPlayer = 1; st._actionExecuting = false;
     try { ThreeRenderer.invalidateUnits(); GAME.markDirty(); GAME.renderIfDirty && GAME.renderIfDirty(); } catch (e) {}
@@ -105,6 +105,7 @@ const READ = () => {
     console.log('SHOT', name, JSON.stringify(info)); return info;
   };
   const SLOW = +process.env.SLOW || 1;
+  const SPOTS = JSON.parse(process.env.SPOTS || '{}');
   const rows = [];
   /* POSE=name[@yaw]: the move is started afresh for each picture (the picture at m ms = the move at m ms of 4 s), drawn from the
      probe's own camera in front of the unit (yaw 0 = straight on, 90 = from its side, 180 = from behind) */
@@ -136,11 +137,14 @@ const READ = () => {
   /* ACTS=OWN: every spell the staged unit carries (its real kit) */
   if (ACTS.indexOf('OWN') >= 0) { const extra = ACTS.filter(a => a !== 'OWN'); ACTS.length = 0; ACTS.push(...extra.filter(() => false)); ACTS.push(...await page.evaluate(() => { const u = GAME.state.units.find(x => x.id === window.__wsId); return (u.spells || []).map(s => s.id).filter(Boolean); })); ACTS.push(...extra.filter(a => ACTS.indexOf(a) < 0)); console.log('OWN', ACTS.join(',')); }
   for (const act of ACTS) {
-    const sp0 = await page.evaluate((a) => { const s = SPELL_BY_ID[a]; return s ? { range: s.range || 0, self: !!s.aoeOriginSelf || !!s.mqPorch, heal: s.type === 'heal', porch: !!s.mqPorch } : null; }, act);
+    const sp0 = await page.evaluate((a) => { const s = SPELL_BY_ID[a]; return s ? { range: s.range || 0, self: !!s.aoeOriginSelf || !!s.mqPorch, heal: s.type === 'heal' || (s.type === 'buff' && (s.range || 0) > 0 && s.kind !== 'warCry'), porch: !!s.mqPorch } : null; }, act);
     if (!sp0) { console.log('no spell', act); continue; }
     const gap = sp0.porch ? 4 : sp0.self ? 1 : Math.max(1, Math.min(3, sp0.range));
     await page.evaluate((g) => { window.__pgDx = g / 2; }, sp0.heal ? 0 : gap);
-    console.log(await page.evaluate(STAGE, [ZOOM, TILT, gap, sp0.porch || /Eclipse/.test(act)])); await sleep(3000);
+    /* SPOTS='{"chessPawn":{"foe":[1,1]},"raceSwingDoor":{"foe":[2,0],"tgt":[1,0]}}': where the foe stands (dx, dy from the caster; a 2nd pair = the other foe) and the square the spell is cast at (2026-12-03) */
+    const spot = SPOTS[act] || null;
+    console.log(await page.evaluate(STAGE, [ZOOM, TILT, gap, sp0.porch || /Eclipse/.test(act), spot && spot.foe])); await sleep(3000);
+    if (spot && spot.pre) console.log('PRE', await page.evaluate(spot.pre).catch(e => 'ERR ' + e.message));
     if (SLOW < 1) await page.evaluate((k) => { if (window.__ocClock) return; window.__ocClock = 1; const raw = performance.now.bind(performance); let lr = raw(), v = lr; performance.now = function () { const r = raw(); if (!window.__ewHold) v += (r - lr) * k; lr = r; return v; };
       /* THE WHOLE CLOCK: setTimeout rides the slowed clock too (the stage's burst is a timer: left on real time it fired a fifth of the
          way through a windup drawn on the slowed clock), and stands still with it while a picture is taken */
@@ -151,15 +155,16 @@ const READ = () => {
       si0(() => { if (window.__ewHold) return; const n = performance.now(), due = q.filter(t => t.at <= n).sort((x, y) => x.at - y.at); if (!due.length) return; q = q.filter(t => t.at > n); for (const t of due) { try { t.fn.apply(window, t.a); } catch (e) { console.error(e); } } }, 4); }, SLOW);
     await page.evaluate(() => { const V = window.ThreeVFXEffects; if (V && !V.__spLog) { V.__spLog = 1; window.__fireLog = []; const f = V.fire; V.fire = function (i, id, p) { try { window.__fireLog.push(i + ':' + id + '{' + Object.keys(p || {}).filter(k => !/^(tiles|glow)/.test(k)).map(k => k + '=' + (typeof p[k] === 'object' ? 'o' : p[k])).join(',') + '}'); } catch (e) {} return f.apply(this, arguments); }; const g = V.fireGeometry; if (g) V.fireGeometry = function (id) { try { window.__fireLog.push('geom:' + id); } catch (e) {} return g.apply(this, arguments); }; } window.__fireLog = []; });
     const L0 = await page.evaluate(() => GAME.state.logEntries.length);
-    const r = await page.evaluate(([act, heal, self]) => { const st = GAME.state, pg = st.units.find(u => u.id === window.__wsId), foe = st.units.filter(u => u.player === 2).sort((a, b) => Math.hypot(a.x - pg.x, a.y - pg.y) - Math.hypot(b.x - pg.x, b.y - pg.y))[0], pal = st.units.find(u => u.player === 1 && u !== pg && Math.abs(u.x - pg.x) + Math.abs(u.y - pg.y) <= 3);
+    const r = await page.evaluate(([act, heal, self, tg]) => { const st = GAME.state, pg = st.units.find(u => u.id === window.__wsId), foe = st.units.filter(u => u.player === 2).sort((a, b) => Math.hypot(a.x - pg.x, a.y - pg.y) - Math.hypot(b.x - pg.x, b.y - pg.y))[0], pal = st.units.find(u => u.player === 1 && u !== pg && Math.abs(u.x - pg.x) + Math.abs(u.y - pg.y) <= 3);
       pg.ap = 9; pg._spellCooldowns = {}; pg._spellsUsedThisTurn = {}; pg.movesLeft = 9; pg.hasMoved = false; pg.hasAttacked = false;
       if (pg.race === 'music producer') { pg._song = { tempo: 90, drums: true, chordsOn: true, chords: ['Cmaj7'], sync: false, bass: true, melody: act === 'mpLayItDown' ? null : 'legato', building: false, slapN: 0, fillN: 0, dropN: 0, dropLanded: 0 }; const pk = window.__spPick || { mpLayItDown: 'melody', mpBeatSwitch: 140, mpAddChord: 'G7', mpMelodyStyle: 'arp' }[act]; if (pk != null) st._bpPick = pk; }
       try { const sp = JSON.parse(JSON.stringify(SPELL_BY_ID[act])); pg.spells = [sp]; pg._spellSlots = [act]; st.actionMode = 'spell'; st.selectedTool = sp.name;
+        if (tg) { const X = pg.x + tg[0], Y = pg.y + tg[1]; return 'spell ' + GAME.doSpell(pg, X, Y, getHeightAt(X, Y)) + ' at ' + X + ',' + Y; }
         const t = self ? pg : heal ? pal : foe; let r0 = GAME.doSpell(pg, t.x, t.y, t.z); if (r0) return 'spell ' + r0 + ' on ' + t.race;
         /* a blink / summon / split wants an EMPTY square: try the free ones round the caster */
         for (const [dx, dy] of [[1, 1], [1, -1], [2, 1], [2, -1], [0, 1], [-1, 0], [3, 1]]) { const X = pg.x + dx, Y = pg.y + dy; if (!GAME.isInside(X, Y) || st.units.some(u => !u.dead && u.x === X && u.y === Y)) continue;
           pg.ap = 9; r0 = GAME.doSpell(pg, X, Y, getHeightAt(X, Y)); if (r0) return 'spell ' + r0 + ' on empty ' + X + ',' + Y; }
-        return 'spell 0'; } catch (e) { return 'threw ' + e.message; } }, [act, sp0.heal, sp0.self]);
+        return 'spell 0'; } catch (e) { return 'threw ' + e.message; } }, [act, sp0.heal, sp0.self, spot && spot.tgt]);
     console.log('ACT', act, r);
     if (process.env.ACTWATCH) for (let i = 0; i < +process.env.ACTWATCH; i++) { await sleep(700); console.log('AW', act, i, await page.evaluate(() => { try { return JSON.stringify(ThreeRenderer.bkInfo(window.__wsId)); } catch (e) { return 'err ' + e.message; } })); }
     else { let last = 0; for (const m of MARKS) { rows.push([act, m, await shot(act + '_' + m, SLOW < 1 ? (m - last) : (m - last) / SLOW, process.env.VIEW != null ? +process.env.VIEW : undefined)]); last = m; } }

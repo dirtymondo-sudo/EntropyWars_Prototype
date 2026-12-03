@@ -9066,7 +9066,7 @@ const RACE_ABILITIES = {
         SHARED_FISSURE
     ],
     'ai': [
-        { id: 'raceOvercalculate', tier: 2, families: ['artificialintelligence'], spellType: 'tech', name: 'Overcalculate',
+        { id: 'raceOvercalculate', animClip: { name: 'Agree_Gesture', lib: 8, ts: 1.4, trim: [2.4, 4.4], strikeAt: 3.0 } /* THE HUMANS, GUNS AND TECH POLISH (12-03) */, tier: 2, families: ['artificialintelligence'], spellType: 'tech', name: 'Overcalculate',
           type: 'buff', cost: 20, apCost: 1, range: 0,
           kind: 'buff', statStageBoost: { int: 1, mdef: 1 },
           desc: 'Run the numbers again. Then again. Raises the caster\'s M ATK and M DEF by 1 stage.' },
@@ -9075,7 +9075,7 @@ const RACE_ABILITIES = {
           kind: 'debuff',
           statusEffects: [{ id: 'marked', duration: 3, bonusDamage: 35 }],
           desc: 'Weakens a Single Enemy. Applies Marked.' },
-        { id: 'raceRecursiveLoop', tier: 3, bonusVsStatus: { status: 'marked', mult: 1.5 }, families: ['artificialintelligence'], spellType: 'tech', name: 'Recursive Loop',
+        { id: 'raceRecursiveLoop', animClip: { name: 'mage_soell_cast_8', lib: 8, strikeAt: 0.6 } /* THE HUMANS, GUNS AND TECH POLISH (12-03) */, tier: 3, bonusVsStatus: { status: 'marked', mult: 1.5 }, families: ['artificialintelligence'], spellType: 'tech', name: 'Recursive Loop',
           type: 'damage', cost: 30, dmg: 125, range: 4,
           kind: 'damage', damageType: 'magic',
           desc: 'Deals MEDIUM magic damage to a Single Enemy. Deals bonus damage to Marked targets.' },
@@ -9220,17 +9220,17 @@ const RACE_ABILITIES = {
           type: 'damage', cost: 12, dmg: 100, range: 1,
           kind: 'damage', damageType: 'physical',
           desc: 'Deals MEDIUM physical damage to a Single Enemy. No tricks, no magic — just honest work.' },
-        { id: 'raceAdrenalineRush', tier: 2, families: ['humangrit'], spellType: 'human', element: 'blood', name: 'Adrenaline Rush',
+        { id: 'raceAdrenalineRush', animClip: { name: 'Chest_Pound_Taunt', lib: 8, ts: 1.4, trim: [2.0, 4.0], strikeAt: 2.6 } /* THE HUMANS, GUNS AND TECH POLISH (12-03) */, tier: 2, families: ['humangrit'], spellType: 'human', element: 'blood', name: 'Adrenaline Rush',
           type: 'heal', cost: 20, apCost: 1, range: 0,
           kind: 'selfHeal', selfHealPct: 0.4, cleanse: 2,
           statStageBoost: { spd: 1 },
           desc: 'Restores 40% of the caster\'s max HP, cleanses 2 debuffs and raises SPD by 1 stage.' },
-        { id: 'raceUnderdogSpirit', upgradesBlock: ['upLinger'], tier: 3, cleanse: 1, families: ['humangrit'], spellType: 'human', element: 'blood', name: 'Underdog Spirit',
+        { id: 'raceUnderdogSpirit', animClip: { name: 'Arise', lib: 9, ts: 1.3, strikeAt: 1.55 } /* THE HUMANS, GUNS AND TECH POLISH (12-03) */, upgradesBlock: ['upLinger'], tier: 3, cleanse: 1, families: ['humangrit'], spellType: 'human', element: 'blood', name: 'Underdog Spirit',
           type: 'buff', cost: 25, apCost: 1, range: 0,
           kind: 'buff',
           statStageBoost: { atk: 2 },
           desc: 'Nobody believed in you. Good. Raises the caster\'s ATK by 2 stages and cleanses a debuff.' },
-        { id: 'raceIndomitableWill', spellType: 'human', element: 'blood', name: 'Indomitable Will',
+        { id: 'raceIndomitableWill', animClip: { name: 'Axe_Stance', lib: 7, ts: 1.3, trim: [2.4, 4.2], strikeAt: 3.75 } /* THE HUMANS, GUNS AND TECH POLISH (12-03) */, spellType: 'human', element: 'blood', name: 'Indomitable Will',
           type: 'buff', cost: 40, apCost: 1, range: 0, tier: 4,
           families: ['humangrit'],
           kind: 'buff', cooldownRounds: 3,
@@ -9241,7 +9241,7 @@ const RACE_ABILITIES = {
            twinned onto the race tree (RACE_TREE.homosapien); the Freelancer
            job's primary branch became four race-ability sockets instead. */
 
-        { id: 'jackOfAll', spellType: 'human', name: 'Pep Talk',
+        { id: 'jackOfAll', animClip: { name: 'Talk_with_Left_Hand_on_Hip', lib: 13, ts: 1.4, trim: [1.4, 3.4], strikeAt: 2.4 } /* THE HUMANS, GUNS AND TECH POLISH (12-03) */, spellType: 'human', name: 'Pep Talk',
           type: 'buff', cost: 75, equipCost: 15, apCost: 1, range: 3,
           kind: 'buff', tier: 3,
           families: ['teamwork'],
@@ -9409,7 +9409,7 @@ const RACE_ABILITIES = {
           kind: 'summonUnit', maxActivePerCaster: 1,
           summonDef: { key: 'creation', name: 'Creation', move: 3, dmg: 90, hits: 4, armored: true },
           desc: "IT'S ALIVE! Stitch a creation together on an adjacent tile. At the end of every round it lumbers 3 tiles toward the nearest enemy and clubs for 90. 4 hits to destroy — physical blows only count for half. One creation per scientist." },
-        { id: 'raceMonsterSerum', tier: 3, families: ['unethicalscience'], spellType: 'tech', element: 'poison', name: 'Monster Serum',
+        { id: 'raceMonsterSerum', animClip: { name: 'Right_Uppercut_from_Guard', lib: 8, strikeAt: 0.5 } /* THE HUMANS, GUNS AND TECH POLISH (12-03) */, tier: 3, families: ['unethicalscience'], spellType: 'tech', element: 'poison', name: 'Monster Serum',
           type: 'buff', cost: 75, range: 3, apCost: 1,
           kind: 'buff',
           statusEffects: [{ id: 'monster', duration: 3 }],
@@ -9445,7 +9445,7 @@ const RACE_ABILITIES = {
         SHARED_SHRINK_RAY,
         /* 2026-07-23: Free Energy left the Engineer school — only the Mad
            Scientist cracked zero-point energy. (Same id: VFX/saves intact.) */
-        { id: 'freeEnergy', upgradesBlock: ['upEfficient'], tier: 2, families: ['advancedtechnology'], spellType: 'divine', element: 'lightning', name: 'Free Energy',
+        { id: 'freeEnergy', animClip: { name: 'mage_soell_cast_5', lib: 8, ts: 1.4, trim: [9.0, 11.0], strikeAt: 10.49 } /* THE HUMANS, GUNS AND TECH POLISH (12-03) */, upgradesBlock: ['upEfficient'], tier: 2, families: ['advancedtechnology'], spellType: 'divine', element: 'lightning', name: 'Free Energy',
           type: 'heal', cost: 50, mpRestore: 40, range: 0,
           kind: 'manaRestoreAll',
           desc: 'Restores 40 MP to every Other Ally (not the caster).' }
@@ -9605,7 +9605,7 @@ const RACE_ABILITIES = {
           kind: 'buff',
           statusEffects: [{ id: 'incendiary', duration: 2 }],
           desc: 'Loads a magazine of incendiary rounds: for 2 rounds every landed basic attack sets the target on fire (Burn, 2 rounds).' },
-        { id: 'raceRangefinder', tier: 2, families: ['militarysupport'], spellType: 'human', element: 'metal', name: 'Rangefinder',
+        { id: 'raceRangefinder', animClip: { name: 'Torch_Look_Around', lib: 10, ts: 1.4, trim: [2.0, 4.0], strikeAt: 3.0 } /* THE HUMANS, GUNS AND TECH POLISH (12-03) */, tier: 2, families: ['militarysupport'], spellType: 'human', element: 'metal', name: 'Rangefinder',
           type: 'utility', cost: 50, range: 8, apCost: 1,
           kind: 'remoteView',
           desc: 'Glass a distant area of the map, granting vision for several turns. Every barrage starts with a spotter.' },
@@ -9690,7 +9690,7 @@ const RACE_ABILITIES = {
        Drive-By is a `dash` with the `afterShot` rider (the plan's
        dashThenShoot kind, as a flag); Hit a Lick is the new `steal` kind. */
     'gangster': [
-        { id: 'raceStompOut', tier: 1, bonusVsStatus: { status: 'stagger', mult: 1.5 }, families: ['dirtyfighting'], spellType: 'human', element: 'blood', name: 'Curb Stomp',
+        { id: 'raceStompOut', animClip: { name: 'Angry_Stomp', lib: 8, ts: 1.0, trim: [0.2, 1.6], strikeAt: 0.62 } /* THE HUMANS, GUNS AND TECH POLISH (12-03) */, tier: 1, bonusVsStatus: { status: 'stagger', mult: 1.5 }, families: ['dirtyfighting'], spellType: 'human', element: 'blood', name: 'Curb Stomp',
           type: 'damage', cost: 20, dmg: 100, range: 1, apCost: 1,
           kind: 'damage', damageType: 'physical',
           statusEffects: [{ id: 'grievous', duration: 2 }],
@@ -9771,22 +9771,22 @@ const RACE_ABILITIES = {
        kill takes the square outright). `chessPiece` names the pattern and the piece the unit becomes; the piece it is decides how it
        moves (battle.js chessMoveTiles). No statuses (no self-combo), existing kind and riders only. */
     'chess piece': [
-        { id: 'chessPawn', name: 'Pawn', tier: 1, families: ['chess'], cost: 25, apCost: 1, spellType: 'anomaly', element: 'earth',
+        { id: 'chessPawn', name: 'Pawn', tier: 1, families: ['chess'], cost: 25, apCost: 1, spellType: 'anomaly', element: 'earth', animSlot: 'chPawn', animStrikeMs: 400,   // spell polish thread 4 (12-03): its own cast move
           type: 'damage', kind: 'tackle', range: 2, dmg: 130, damageType: 'physical', chargeToTarget: true, pushDistance: 1, chessPiece: 'pawn',
           desc: 'Become the pawn and capture the way a pawn does: one tile diagonally. Deals STRONG physical damage to a Single Enemy on a diagonal next to you, knocks it 1 tile back and takes its square. As a pawn you move 1 tile straight.' },
-        { id: 'chessKnight', name: 'Knight', tier: 2, families: ['chess'], cost: 50, apCost: 1, spellType: 'anomaly', element: 'earth',
+        { id: 'chessKnight', name: 'Knight', tier: 2, families: ['chess'], cost: 50, apCost: 1, spellType: 'anomaly', element: 'earth', animSlot: 'chKnight', animStrikeMs: 680,   // spell polish thread 4 (12-03): its own cast move
           type: 'damage', kind: 'tackle', range: 3, dmg: 120, damageType: 'physical', chargeToTarget: true, pushDistance: 1, chessPiece: 'knight',
           desc: 'Become the knight and leap in an L: two tiles one way, one tile to the side, over anything in between. Deals MEDIUM physical damage to a Single Enemy on an L from you, knocks it 1 tile back and takes its square. As a knight you move in an L.' },
-        { id: 'chessBishop', name: 'Bishop', tier: 2, families: ['chess'], cost: 50, apCost: 1, spellType: 'anomaly', element: 'earth',
+        { id: 'chessBishop', name: 'Bishop', tier: 2, families: ['chess'], cost: 50, apCost: 1, spellType: 'anomaly', element: 'earth', animSlot: 'chBishop', animStrikeMs: 550,   // spell polish thread 4 (12-03): its own cast move
           type: 'damage', kind: 'tackle', range: 99, dmg: 105, damageType: 'physical', chargeToTarget: true, pushDistance: 1, chessPiece: 'bishop',
           desc: 'Become the bishop and charge down a diagonal, any distance, until the first body in the way. Deals MEDIUM physical damage to the first enemy on a diagonal line from you, knocks it 1 tile on and takes its square. As a bishop you move any distance along a diagonal.' },
-        { id: 'chessRook', name: 'Rook', tier: 2, families: ['chess'], cost: 50, apCost: 1, spellType: 'anomaly', element: 'earth',
+        { id: 'chessRook', name: 'Rook', tier: 2, families: ['chess'], cost: 50, apCost: 1, spellType: 'anomaly', element: 'earth', animSlot: 'chRook', animStrikeMs: 500,   // spell polish thread 4 (12-03): its own cast move
           type: 'damage', kind: 'tackle', range: 99, dmg: 105, damageType: 'physical', chargeToTarget: true, pushDistance: 1, chessPiece: 'rook',
           desc: 'Become the rook and charge down a straight line, any distance, until the first body in the way. Deals MEDIUM physical damage to the first enemy in a straight line from you, knocks it 1 tile on and takes its square. As a rook you move any distance in a straight line.' },
-        { id: 'chessQueen', name: 'Queen', tier: 3, families: ['chess'], cost: 75, apCost: 1, spellType: 'anomaly', element: 'earth',
+        { id: 'chessQueen', name: 'Queen', tier: 3, families: ['chess'], cost: 75, apCost: 1, spellType: 'anomaly', element: 'earth', animSlot: 'chQueen', animStrikeMs: 740,   // spell polish thread 4 (12-03): its own cast move
           type: 'damage', kind: 'tackle', range: 99, dmg: 110, damageType: 'physical', chargeToTarget: true, pushDistance: 1, chessPiece: 'queen',
           desc: 'Become the queen and charge down any straight or diagonal line, any distance, until the first body in the way. Deals WEAK physical damage to the first enemy on that line, knocks it 1 tile on and takes its square. As a queen you move any distance in a straight line or along a diagonal.' },
-        { id: 'chessKing', name: 'King', tier: 1, families: ['chess'], cost: 25, apCost: 1, spellType: 'anomaly', element: 'earth',
+        { id: 'chessKing', name: 'King', tier: 1, families: ['chess'], cost: 25, apCost: 1, spellType: 'anomaly', element: 'earth', animSlot: 'chKing', animStrikeMs: 740,   // spell polish thread 4 (12-03): its own cast move
           type: 'damage', kind: 'tackle', range: 2, dmg: 105, damageType: 'physical', chargeToTarget: true, pushDistance: 1, chessPiece: 'king',
           desc: 'Become the king and step on a neighbour: one tile in any direction. Deals MEDIUM physical damage to a Single Enemy next to you (diagonals too), knocks it 1 tile back and takes its square. As a king you move 1 tile in any direction.' },
     ],
@@ -10190,7 +10190,7 @@ const RACE_ABILITIES = {
         { id: 'bnOnTheHouse', name: 'On the House', tier: 2, families: ['bunnyclub'], cost: 50, apCost: 1, cooldownRounds: 2,
           spellType: 'human', type: 'heal', kind: 'heal', range: 3, healAmt: 80,
           desc: 'Compliments of the house. Heals a Single Ally within 3 tiles a MEDIUM amount. Cooldown: 2 rounds.' },
-        { id: 'bnCutOff', name: 'Cut Off', tier: 3, families: ['bunnyclub'], cost: 75, apCost: 1, spellType: 'human',
+        { id: 'bnCutOff', animClip: { name: 'High_Kick', lib: 8, ts: 1.4, strikeAt: 0.94 } /* THE HUMANS, GUNS AND TECH POLISH (12-03) */, name: 'Cut Off', tier: 3, families: ['bunnyclub'], cost: 75, apCost: 1, spellType: 'human',
           type: 'damage', kind: 'damage', damageType: 'physical', dmg: 135, range: 1,
           bonusVsStatus: { status: 'discord', mult: 1.5 },
           desc: 'You\'ve had enough. A high-heel kick that deals MEDIUM physical damage to an adjacent enemy. Deals bonus damage to targets with Discord.' },
@@ -10199,7 +10199,7 @@ const RACE_ABILITIES = {
           hitDamages: [50, 50, 50, 50],   // WEAK RACES 2 (mondo 10-23): 4x34 -> 4x50, armour comes off every card
           desc: 'Aces and eights, thrown edge-first. Four cards at a Single Enemy for WEAK magic damage each.' },
 
-        { id: 'raceDoubleDown', upgradesBlock: ['upReach', 'upLinger'], name: 'Double Down', tier: 3, families: ['gambling'], cost: 75, apCost: 1,
+        { id: 'raceDoubleDown', animClip: { name: 'Push_Forward_and_Stop', lib: 13, trim: [0, 1.6], strikeAt: 1.2, pinXZ: true } /* THE HUMANS, GUNS AND TECH POLISH (12-03) */, upgradesBlock: ['upReach', 'upLinger'], name: 'Double Down', tier: 3, families: ['gambling'], cost: 75, apCost: 1,
           spellType: 'anomaly', type: 'buff', kind: 'buff', range: 0, statStageBoost: { atk: 2, def: -1 },
           desc: 'Everything on the table. Raises the caster\'s ATK by 2 stages and lowers their DEF by 1 stage.' },
 ],
@@ -11325,7 +11325,7 @@ const RACE_ABILITIES = {
        poison them (Chemtrails), silence them (Fluoride Water), then drop
        the Truth Bomb on anyone carrying either status. */
     'conspiracy theorist': [
-        { id: 'raceTinFoilHat', tier: 1, auraRadius: 2, families: ['conspiracyknowledge'], spellType: 'human', element: 'metal', name: 'Tin Foil Hat',
+        { id: 'raceTinFoilHat', animClip: { name: 'Look_Around_Dumbfounded', lib: 9, ts: 1.4, trim: [0.5, 2.5], strikeAt: 1.9 } /* THE HUMANS, GUNS AND TECH POLISH (12-03) */, tier: 1, auraRadius: 2, families: ['conspiracyknowledge'], spellType: 'human', element: 'metal', name: 'Tin Foil Hat',
           type: 'buff', cost: 20, apCost: 1, range: 0,
           kind: 'warCry',
           statStageBoost: { mdef: 1 },
@@ -11862,8 +11862,8 @@ const RACE_ABILITIES = {
           type: 'damage', kind: 'multiHit', damageType: 'physical', range: 4, hitDamages: [32, 32, 32],
           ownHitFx: true, hitLeadMs: 220, animVerb: 'throw', _animOverride: { travel: 'none' },
           desc: 'Three stars, one flick of the wrist. Deals WEAK physical damage to a Single Enemy within 4 across 3 hits; every star can crit.' },
-        { id: 'nrKawarimi', name: 'Kawarimi', tier: 2, families: ['ninjutsu'], cost: 50, apCost: 1, cooldownRounds: 3, spellType: 'human',
-          vfxElement: 'wind', type: 'buff', kind: 'buff', range: 0, animVerb: 'stealth',
+        { id: 'nrKawarimi', animClip: { name: 'Block4', lib: 8, ts: 1.1, strikeAt: 0.58 } /* THE HUMANS, GUNS AND TECH POLISH (12-03) */, name: 'Kawarimi', tier: 2, families: ['ninjutsu'], cost: 50, apCost: 1, cooldownRounds: 3, spellType: 'human',
+          vfxElement: 'wind', type: 'buff', kind: 'buff', range: 0,
           statusEffects: [{ id: 'substitute', duration: 1 }],
           desc: 'The log trick. Until his next turn ends, the first enemy blow aimed at him hits a log instead (no damage, no status) and he reappears on the square straight behind the attacker, at its back. Burns, poison and zone ticks do not set it off. Cooldown: 3 rounds.' },
         { id: 'nrShadowStep', name: 'Shadow Step', tier: 3, families: ['ninjutsu'], cost: 75, apCost: 1, cooldownRounds: 2, spellType: 'human',
@@ -12936,13 +12936,13 @@ const RACE_ABILITIES = {
            (battle.js doorCastOrigins, the Door Agent's Long Way Round origin, no rear-attack rider). Lines fire from her own
            square. Scene Change trades places with a projector; Collab Stream pulses from her and every projector.
            Notes: docs/notes/champions-combat.md "THE V-TUBER". */
-        { id: 'nrKawaiiBeam', name: 'Kawaii Beam', tier: 1, families: ['vtubing'], cost: 25, apCost: 1, spellType: 'tech',
+        { id: 'nrKawaiiBeam', animClip: { name: 'Cherish_Pop_Dance', lib: 10, trim: [5.6, 7.0], strikeAt: 6.03 } /* THE HUMANS, GUNS AND TECH POLISH (12-03) */, name: 'Kawaii Beam', tier: 1, families: ['vtubing'], cost: 25, apCost: 1, spellType: 'tech',
           element: 'light', type: 'damage', kind: 'line', damageType: 'magic', dmg: 70, range: 3, lineWidth: 1,
           desc: 'A beam of pixel hearts. Deals WEAK light magic damage to All Enemies in a line of 3 from her own square.' },
         { id: 'nrHoloProjector', name: 'Holo Projector', tier: 2, families: ['vtubing'], cost: 40, apCost: 1, cooldownRounds: 1, spellType: 'tech',
           type: 'utility', kind: 'deployTurret', range: 3, maxActivePerCaster: 2, projector: true, turretHpPct: 0.2, turretDmg: 0, turretRange: 4,
           desc: 'Stands a Holo Projector on an empty tile within 3 (HP: 20% of hers; enemies can break it). Her spells and basic attacks can fly from it: range and line of sight count from the projector. Two at a time, a third replaces the oldest. Cooldown: 1 round.' },
-        { id: 'nrSceneChange', name: 'Scene Change', tier: 2, families: ['vtubing'], cost: 40, apCost: 1, cooldownRounds: 2, spellType: 'tech',
+        { id: 'nrSceneChange', animClip: { name: 'Jazz_Hands', lib: 13, trim: [0, 1.3], strikeAt: 0.63, pinXZ: true } /* THE HUMANS, GUNS AND TECH POLISH (12-03) */, name: 'Scene Change', tier: 2, families: ['vtubing'], cost: 40, apCost: 1, cooldownRounds: 2, spellType: 'tech',
           type: 'utility', kind: 'projectorSwap', range: 99, ignoresLineOfSight: true,
           desc: 'Cut to the other camera. Swaps places with one of her Holo Projectors, any distance. Cooldown: 2 rounds.' },
         { id: 'nrLoFiLoop', name: 'Lo-Fi Loop', tier: 3, families: ['vtubing'], cost: 75, apCost: 1, cooldownRounds: 3, spellType: 'tech',
@@ -13072,14 +13072,14 @@ const RACE_ABILITIES = {
            down he rises from it at the round's end with half his max HP and the tomb crumbles; once a match (unit._tombSpent greys
            the spell after). Whoever breaks the tomb first gets the Curse of the Pharaoh: Hexed for 3 rounds.
            battle.js "THE TOMB"; notes docs/notes/champions-combat.md "THE PHARAOH". */
-        { id: 'nrAspsKiss', name: "Asp's Kiss", tier: 1, families: ['pharaoh'], cost: 25, apCost: 1, spellType: 'human',
+        { id: 'nrAspsKiss', name: "Asp's Kiss", tier: 1, families: ['pharaoh'], cost: 25, apCost: 1, spellType: 'human', animClip: { name: 'Gentlemans_Bow', lib: 8, ts: 1.5, trim: [0.4, 2.5], strikeAt: 1.7 },   // spell polish thread 4 (12-03): its own cast move
           element: 'poison', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 120, range: 2,
           statusEffects: [{ id: 'poison', duration: 2 }],
           desc: 'The asp from the basket. Deals MEDIUM poison magic damage to a Single Enemy within 2 and leaves it Poisoned for 2 rounds.' },
-        { id: 'nrPrepareTomb', name: 'Prepare the Tomb', tier: 2, families: ['pharaoh'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'divine',
+        { id: 'nrPrepareTomb', name: 'Prepare the Tomb', tier: 2, families: ['pharaoh'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'divine', animClip: { name: 'Cheer_with_One_Hand_Up', lib: 13, ts: 1.15, strikeAt: 0.5 },   // spell polish thread 4 (12-03): its own cast move
           type: 'utility', kind: 'deployTurret', range: 1, maxActivePerCaster: 1, tomb: true, hitsToKill: 3, turretHp: 3, turretDmg: 0, turretRange: 0,
           desc: 'Raises his sarcophagus on an empty square beside him (3 hits to break). While it stands, the first time he falls he rises from it at the end of the round with half his HP, and it crumbles. Once a match. Whoever breaks it is Cursed: Hexed for 3 rounds. Cooldown: 2 rounds.' },
-        { id: 'nrEyeOfRa', name: 'Eye of Ra', tier: 3, families: ['pharaoh'], cost: 75, apCost: 1, cooldownRounds: 2, spellType: 'divine',
+        { id: 'nrEyeOfRa', name: 'Eye of Ra', tier: 3, families: ['pharaoh'], cost: 75, apCost: 1, cooldownRounds: 2, spellType: 'divine', animClip: { name: 'Skill_02', lib: 8, ts: 1.0, strikeAt: 0.65 },   // spell polish thread 4 (12-03): its own cast move
           element: 'fire', vfxElement: 'light', type: 'damage', kind: 'line', damageType: 'magic', dmg: 170, range: 5, lineWidth: 1,
           statusEffects: [{ id: 'burn', duration: 2 }],
           desc: 'The sun opens its eye. Deals HEAVY fire magic damage to All Enemies in a 5-square line and sets them Burning for 2 rounds. Cooldown: 2 rounds.' },
@@ -13090,14 +13090,14 @@ const RACE_ABILITIES = {
            pull, fling or jump counts the squares between where it was and where it lands; a teleport counts none. The Diver's own
            harpoon and shove (and her teammates' knockbacks) turn every square into damage. battle.js "THE BENDS"; notes
            docs/notes/champions-combat.md "THE DEEP SEA DIVER". Her helmet is sealed: she never drowns (RACE_TERRAIN_PREFERENCE). */
-        { id: 'nrHarpoonGun', name: 'Harpoon Gun', tier: 1, families: ['deepdive'], cost: 25, apCost: 1, spellType: 'tech',
+        { id: 'nrHarpoonGun', name: 'Harpoon Gun', tier: 1, families: ['deepdive'], cost: 25, apCost: 1, spellType: 'tech', animClip: { name: 'Side_Shot', lib: 8, ts: 1.45, trim: [0.3, 2.3], strikeAt: 1.2 },   // spell polish thread 4 (12-03): its own cast move
           element: 'metal', type: 'damage', kind: 'pull', damageType: 'physical', dmg: 120, range: 4, pullDistance: 2,
           desc: 'A barbed harpoon on a line. Deals MEDIUM physical damage to a Single Enemy within 4 and reels it 2 squares toward her.' },
-        { id: 'nrDepthCharge', name: 'Depth Charge', tier: 2, families: ['deepdive'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'tech',
+        { id: 'nrDepthCharge', name: 'Depth Charge', tier: 2, families: ['deepdive'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'tech', animClip: { name: 'Over_Shoulder_Throw', lib: 8, ts: 1.5, trim: [0.9, 3.0], strikeAt: 2.55 },   // spell polish thread 4 (12-03): its own cast move
           element: 'water', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 110, range: 3, aoeRadius: 1,
           statusEffects: [{ id: 'wet', duration: 2 }, { id: 'bends', duration: 1 }],
           desc: 'A charge set to go off deep. Deals MEDIUM water magic damage to All Enemies in a 3x3 within 3, leaves them Wet and gives them the Bends: every square they move costs 5% of their max HP. Cooldown: 2 rounds.' },
-        { id: 'nrPressureWave', name: 'Pressure Wave', tier: 3, families: ['deepdive'], cost: 75, apCost: 1, cooldownRounds: 2, spellType: 'tech',
+        { id: 'nrPressureWave', name: 'Pressure Wave', tier: 3, families: ['deepdive'], cost: 75, apCost: 1, cooldownRounds: 2, spellType: 'tech', animClip: { name: 'Crouch_and_Push_Forward', lib: 13, ts: 1.15, trim: [0.9, 2.5], strikeAt: 2.1, pinXZ: true },   // spell polish thread 4 (12-03): its own cast move
           element: 'water', type: 'damage', kind: 'linePush', damageType: 'magic', dmg: 130, range: 4, lineWidth: 1, pushDistance: 3,
           desc: 'The sea pushes back. Deals MEDIUM water magic damage to All Enemies in a 4-square line and shoves them 3 squares back. Cooldown: 2 rounds.' },
     ],
@@ -13663,21 +13663,21 @@ const RACE_ABILITIES = {
            sentient jellyfish species that lives underwater, the jellyfishes' fighter): Charge 0-3 (`unit.charge`). +1 for every
            claw hit (its physical hits on an enemy), +1 for ending a round in water; each Charge = +15% on its lightning spells.
            Venom Injector Stuns at 2+ Charge; Abyssal Overload spends it all. battle.js "THE COMING RACES". */
-        { id: 'nrPincerClaw', name: 'Pincer Claw', tier: 1, families: ['bioelectric'], cost: 25, apCost: 1, spellType: 'tech',
+        { id: 'nrPincerClaw', name: 'Pincer Claw', tier: 1, families: ['bioelectric'], cost: 25, apCost: 1, spellType: 'tech', animSlot: 'jufClaw', animStrikeMs: 550,   // spell polish thread 4 (12-03): its own cast move
           element: 'metal', type: 'damage', kind: 'pull', damageType: 'physical', dmg: 100, range: 2, pullDistance: 1,
           desc: 'The claw arm shoots out and closes. Deals WEAK physical damage to a Single Enemy within 2 and drags it 1 square toward it. A claw hit: +1 Charge.' },
-        { id: 'nrBioLash', name: 'Bioelectric Lash', tier: 2, families: ['bioelectric'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'anomaly',
+        { id: 'nrBioLash', name: 'Bioelectric Lash', tier: 2, families: ['bioelectric'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'anomaly', animSlot: 'jufLash', animStrikeMs: 600,   // spell polish thread 4 (12-03): its own cast move
           element: 'lightning', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 110, range: 3, chainProfile: [110, 75, 50], chainRadius: 2,
           bonusVsStatus: { status: 'wet', mult: 1.5 },
           desc: 'The bell flashes. Deals MEDIUM lightning damage to a Single Enemy within 3, then jumps to up to 2 more enemies within 2 of the last, weaker each jump. Wet targets take bonus damage. Cooldown: 2 rounds.' },
-        { id: 'nrJetPulse', name: 'Jet Pulse', tier: 2, families: ['bioelectric'], cost: 45, apCost: 1, cooldownRounds: 2, spellType: 'anomaly',
+        { id: 'nrJetPulse', name: 'Jet Pulse', tier: 2, families: ['bioelectric'], cost: 45, apCost: 1, cooldownRounds: 2, spellType: 'anomaly', animSlot: 'jufJet', animStrikeMs: 360,   // spell polish thread 4 (12-03): its own cast move
           element: 'water', type: 'damage', kind: 'dash', damageType: 'physical', dmg: 110, range: 3,
           desc: 'The bell pumps once, hard. Jets up to 3 squares in a line and deals MEDIUM physical damage to the enemy at the end. Cooldown: 2 rounds.' },
-        { id: 'nrVenomInjector', name: 'Venom Injector', tier: 3, families: ['bioelectric'], cost: 70, apCost: 1, cooldownRounds: 2, spellType: 'tech',
+        { id: 'nrVenomInjector', name: 'Venom Injector', tier: 3, families: ['bioelectric'], cost: 70, apCost: 1, cooldownRounds: 2, spellType: 'tech', animSlot: 'jufInject', animStrikeMs: 570,   // spell polish thread 4 (12-03): its own cast move
           element: 'poison', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 125, range: 1, chargeStunAt: 2,
           statusEffects: [{ id: 'poison', duration: 2 }],
           desc: 'The claws close and sting. Deals MEDIUM physical damage to an adjacent enemy and Poisons it for 2 rounds; with 2 or more Charge it is Stunned for 1 round too. Cooldown: 2 rounds.' },
-        { id: 'nrAbyssalOverload', name: 'Abyssal Overload', tier: 4, families: ['bioelectric'], cost: 100, apCost: 1, cooldownRounds: 4, spellType: 'anomaly',
+        { id: 'nrAbyssalOverload', name: 'Abyssal Overload', tier: 4, families: ['bioelectric'], cost: 100, apCost: 1, cooldownRounds: 4, spellType: 'anomaly', animSlot: 'jufOverload', animStrikeMs: 960,   // spell polish thread 4 (12-03): its own cast move
           element: 'lightning', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 140, range: 0, aoeRadius: 2, aoeOriginSelf: true, chargeSpend: 50,
           statusIfTargetHas: { has: 'wet', status: [{ id: 'root', duration: 1 }] },
           desc: 'Everything the bell holds, all at once. Deals HEAVY lightning damage to All Enemies within 2 and spends all its Charge: +50 damage for each. Wet targets are Rooted for 1 round. Cooldown: 4 rounds.' },
@@ -13812,12 +13812,12 @@ const RACE_ABILITIES = {
           kind: 'aoe',
           statusEffects: [{ id: 'stun', duration: 1 }],
           desc: 'Signed, sealed, effective immediately. Every enemy in a 3×3 within 4 tiles is Stunned for a round.' },
-        { id: 'raceBlackBudget', tier: 2, families: ['deepstate'], spellType: 'human', name: 'Black Budget',
+        { id: 'raceBlackBudget', animClip: { name: 'Walking_with_Phone', lib: 10, trim: [0, 1.4], strikeAt: 0.8, pinXZ: true } /* THE HUMANS, GUNS AND TECH POLISH (12-03) */, tier: 2, families: ['deepstate'], spellType: 'human', name: 'Black Budget',
           type: 'buff', cost: 25, range: 3, apCost: 1,
           kind: 'buff',
           statusEffects: [{ id: 'overclock', duration: 2 }],
           desc: 'Money that was never appropriated. Overclocks a Single Ally for 2 rounds: +1 ATK stage and +1 MOV (tech units also +1 RNG).' },
-        { id: 'raceFilibuster', tier: 1, families: ['politics'], spellType: 'human', name: 'Filibuster',
+        { id: 'raceFilibuster', animClip: { name: 'Stand_Talking_Angry', lib: 9, ts: 1.4, trim: [11.5, 13.5], strikeAt: 12.8 } /* THE HUMANS, GUNS AND TECH POLISH (12-03) */, tier: 1, families: ['politics'], spellType: 'human', name: 'Filibuster',
           type: 'utility', cost: 30, range: 3, apCost: 1,
           kind: 'zoneDebuff', aoeRadius: 1, zoneDuration: 2,
           statusEffects: [{ id: 'silence', duration: 1 }],
@@ -14161,9 +14161,9 @@ const RACE_ABILITIES = {
           type: 'damage', tier: 3, element: 'sonic', pullToCenter: true, families: ['stagepresence'], cost: 75, dmg: 110, range: 0, apCost: 1,
           kind: 'aoePull', damageType: 'magic', aoeRadius: 2, aoeOriginSelf: true,
           desc: 'The crowd rushes the stage, and the stage is you. Deals MEDIUM magic damage to every enemy within 2 tiles, drags them 1 tile toward the caster. Charmed targets take it worse.' },
-        _mkBlink('short', { id: 'raceGravityBoots', tier: 2, families: ['alientechnology'], spellType: 'tech', name: 'Gravity Boots',
+        _mkBlink('short', { id: 'raceGravityBoots', animClip: { name: 'Thomas_Flair_to_Jump_Up', lib: 13, trim: [1.1, 2.5], strikeAt: 1.75, pinXZ: true } /* THE HUMANS, GUNS AND TECH POLISH (12-03) */, tier: 2, families: ['alientechnology'], spellType: 'tech', name: 'Gravity Boots',
           desc: 'Activate anti-gravity boots to reposition up to 3 tiles. Far out.' }),
-        { id: 'racePlasmaWhip', tier: 3, lineWidth: 1, families: ['alientechnology'], element: 'fire', spellType: 'tech', name: 'Plasma Whip',
+        { id: 'racePlasmaWhip', animClip: { name: 'Weapon_Combo', lib: 8, ts: 1.3, trim: [0.6, 2.4], strikeAt: 1.97 } /* THE HUMANS, GUNS AND TECH POLISH (12-03) */, tier: 3, lineWidth: 1, families: ['alientechnology'], element: 'fire', spellType: 'tech', name: 'Plasma Whip',
           type: 'damage', cost: 30, dmg: 125, range: 3,
           kind: 'line', damageType: 'physical',
           statusEffects: [{ id: 'burn', duration: 2 }],
@@ -14376,12 +14376,12 @@ const RACE_ABILITIES = {
           kind: 'multiHit', damageType: 'physical',
           hitDamages: [33, 33, 34],
           desc: 'Deals MEDIUM magic damage to a Single Enemy across 3 hits.' },
-        { id: 'raceFlurryOfBlows', tier: 1, families: ['martialarts'], spellType: 'human', element: 'wind', name: 'Flurry of Blows',
+        { id: 'raceFlurryOfBlows', animClip: { name: 'Punch_Combo_1', lib: 13, ts: 0.9, trim: [0.4, 1.6], strikeAt: 0.68 } /* THE HUMANS, GUNS AND TECH POLISH (12-03) */, tier: 1, families: ['martialarts'], spellType: 'human', element: 'wind', name: 'Flurry of Blows',
           type: 'damage', cost: 30, range: 1,
           kind: 'multiHit', damageType: 'physical',
           hitDamages: [25, 25, 25, 25],
           desc: 'Deals MEDIUM physical damage to a Single Enemy across 4 hits.' },
-        { id: 'raceKiCharge', tier: 2, families: ['ki'], spellType: 'human', vfxElement: 'light', name: 'Ki Charge',
+        { id: 'raceKiCharge', animClip: { name: 'Skill_02', lib: 8, strikeAt: 0.5 } /* THE HUMANS, GUNS AND TECH POLISH (12-03) */, tier: 2, families: ['ki'], spellType: 'human', vfxElement: 'light', name: 'Ki Charge',
           type: 'buff', cost: 15, apCost: 1, range: 0,
           kind: 'buff',
           statStageBoost: { atk: 1 },
@@ -14394,7 +14394,7 @@ const RACE_ABILITIES = {
         _mkCharge({ id: 'raceDragonFist', spellType: 'human', element: 'fire', name: 'Dragon Fist',
           tier: 4, bonusVsStatus: { status: 'stun', mult: 1.5 }, families: ['martialarts'], cost: 45, dmg: 180, range: 2,
           desc: 'Deals HEAVY physical damage to a Single Enemy. The caster charges into melee first. Sets flammable ground under the target ablaze. Deals bonus damage to Stunned targets.' }),
-        _mkBlink('long', { id: 'raceInstantTransmission', tier: 3, families: ['ki'], spellType: 'human', vfxElement: 'arcane', name: 'Instant Transmission',
+        _mkBlink('long', { id: 'raceInstantTransmission', animClip: { name: 'Head_Hold_in_Pain', lib: 9, ts: 1.2, trim: [1.7, 3.4], strikeAt: 2.3 } /* THE HUMANS, GUNS AND TECH POLISH (12-03) */, tier: 3, families: ['ki'], spellType: 'human', vfxElement: 'arcane', name: 'Instant Transmission',
           desc: 'Teleports the caster to an unoccupied tile within range.' })
     ],
 
@@ -14567,12 +14567,12 @@ const RACE_ABILITIES = {
           desc: 'Dashes through the battlefield. Applies Stagger. The caster charges into melee first.' }),
         /* §6.1 QB Sneak (Phase 5 wave A, 2026-09-08): the Mist Form archetype —
            teleport 3 + Invisible 1. Twins Blitz at r2. */
-        { id: 'raceQBSneak', tier: 2, families: ['football'], spellType: 'human', element: 'earth', name: 'QB Sneak',
+        { id: 'raceQBSneak', animClip: { name: 'Crouch_and_Push_Forward', lib: 13, ts: 1.15, trim: [0, 1.6], strikeAt: 1.4, pinXZ: true } /* THE HUMANS, GUNS AND TECH POLISH (12-03) */, tier: 2, families: ['football'], spellType: 'human', element: 'earth', name: 'QB Sneak',
           type: 'utility', cost: 20, range: 0, apCost: 1,
           kind: 'escape', teleportDistance: 3,
           statusEffects: [{ id: 'invisible', duration: 1 }],
           desc: 'Drops into a three-point stance and jukes clean out of the pile. Teleport 3 tiles and become Invisible for 1 turn.' },
-        { id: 'raceAudible', tier: 3, teamStatusEffects: [{ id: 'overclock', duration: 1 }], auraRadius: 2, families: ['football'], spellType: 'human', element: 'sonic', name: 'Audible',
+        { id: 'raceAudible', animClip: { name: 'Cheer_with_One_Hand_Up', lib: 13, ts: 1.2, strikeAt: 0.45 } /* THE HUMANS, GUNS AND TECH POLISH (12-03) */, tier: 3, teamStatusEffects: [{ id: 'overclock', duration: 1 }], auraRadius: 2, families: ['football'], spellType: 'human', element: 'sonic', name: 'Audible',
           type: 'buff', cost: 20, apCost: 1, range: 0,
           kind: 'warCry',
           desc: 'Check with me. Every ally within 2 tiles is Overclocked for a round: +1 ATK stage and +1 MOV (tech allies also +1 RNG).' },
