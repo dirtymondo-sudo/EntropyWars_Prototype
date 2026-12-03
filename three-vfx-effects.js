@@ -3907,6 +3907,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     function fire(intent, spellId, params) {
         if (_suppressed()) return;
         if (intent === 'ogact') { try { _ogActFx(spellId, params || {}); } catch (e) { console.warn('[VFX] origami look failed', spellId, e); } return; }
+        if (intent === 'deathlook') { try { _deathLookFx(spellId, params || {}); } catch (e) { console.warn('[VFX] death look failed', spellId, e); } return; }   // ⏳💗 the Hourglass cracks into a sand heap, the Neon Sign Girl sputters out (map.js defeatUnit; relayed)
         if (intent === 'tpact') { try { _tpActFx(spellId, params || {}); } catch (e) { console.warn('[VFX] topiary look failed', spellId, e); } return; }   // 🌿 THE TOPIARY: a look sent by name (battle.js _tpAct; relayed like every fire)
         if (intent === 'gsact') { try { var _gsTR = (typeof ThreeRenderer !== 'undefined') ? ThreeRenderer : null; if (_gsTR && typeof _gsTR.bkAct === 'function' && params && params.uid != null && params.fx === 'weld') _gsTR.bkAct(params.uid, 'weld', 900); } catch (e) {} return; }   // ⛪ THE STAINED GLASS SAINT: she welds back whole at her turn start (battle.js _gsTurnStart; relayed like every fire)
         if (intent === 'nsact') { try { var _nsTR = (typeof ThreeRenderer !== 'undefined' && ThreeRenderer && typeof ThreeRenderer.nsAct === 'function') ? ThreeRenderer : null; var _nsP = params || {}; if (_nsTR && _nsP.uid != null && !(typeof window !== 'undefined' && window.EW_NO_NEON_VFX)) _nsTR.nsAct(_nsP.uid, _nsP.fx || 'shape', _nsP); } catch (e) { console.warn('[VFX] neon look failed', spellId, e); } return; }   // 💗 THE NEON SIGN GIRL: the sign tube bends into the move's shape (battle.js _nsAct; relayed like every fire)
@@ -3944,6 +3945,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             if (intent === 'windup' || intent === 'burst') try { _gooStage(intent, spellId, params); } catch (e) { console.warn('[VFX] goo shape failed', spellId, e); }   // 🫧 THE GOO'S SHAPES: the body pours into the cast
             if (intent === 'windup' || intent === 'burst') try { _hgStage(intent, spellId, params); } catch (e) { console.warn('[VFX] hourglass failed', spellId, e); }   // ⏳ THE HOURGLASS: her own sand on the windup and the hit
             if (intent === 'windup' || intent === 'burst') try { _ckStage(intent, spellId, params); } catch (e) { console.warn('[VFX] claymation failed', spellId, e); }   // 😁 THE CLAYMATION KID + GIRL: their own clay on the windup and the hit
+            if (intent === 'windup' || intent === 'burst') try { _nsStage(intent, spellId, params); } catch (e) { console.warn('[VFX] neon hit failed', spellId, e); }   // 💗 THE NEON SIGN GIRL: the lane / the marquee on the windup, the light's hit + THE SHORT on the burst
+            if (intent === 'windup' || intent === 'burst') try { _tpStage(intent, spellId, params); } catch (e) { console.warn('[VFX] topiary failed', spellId, e); }   // 🌿 THE TOPIARY: snips on the windup, its clippings on the hit
             if (intent === 'burst') try { _acStage(intent, spellId, params); } catch (e) { console.warn('[VFX] actor failed', spellId, e); }   // 🎭 THE ACTOR: each role's look on the hit
             return;
         }
@@ -57299,7 +57302,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     }
     function _brCrackTex() {
         return _pzTex('brCrack', 256, 256, function (g, w, h) {
-            g.strokeStyle = 'rgba(255,255,255,1)'; g.lineCap = 'round';
+            g.lineCap = 'round'; g.lineJoin = 'round';
             for (var i = 0; i < 9; i++) {
                 var a = (i / 9) * Math.PI * 2 + (i % 2) * 0.3, x = w / 2, y = h / 2, L = 60 + (i % 3) * 28;
                 g.lineWidth = 7; g.beginPath(); g.moveTo(x, y);
@@ -78075,8 +78078,241 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             if (_spell3DGeometry[r[1]] && !_spell3DGeometry[r[0]]) _spell3DGeometry[r[0]] = _spell3DGeometry[r[1]];
             if (typeof _F4_OWN !== 'undefined' && _F4_OWN && _F4_OWN[r[1]]) _F4_OWN[r[0]] = 1;
         });
-    /* 💗 THE NEON SIGN GIRL: the sign tube IS the look of these (nsact); Rebend + Blowout keep their lightning hit as well */
-    ['nsNeonHeart', 'nsFlicker', 'nsOpen', 'nsClosed'].forEach(function (id) { SPELL_MAP[id] = { impact: 'ogQuiet_fx', aoe: 'ogQuiet_fx', aura: 'ogQuiet_fx' }; });
+    /* ════ 💗 THE NEON SIGN GIRL'S HITS (2026-12-03, mondo: "she doesnt even have spell fx?"). The tube bending into each move's
+       shape is three-renderer.js THE SIGN TUBE (nsact); what this adds is what the light DOES when it lands, all in neon: the
+       tube's pink, its hot white core, the swimsuit's blue, and every aim mark / ring in her side's colour (own cyan, the other
+       side pink-orange). Flat painted cards, glow sprites and sparks only: no models. Rides fire()'s windup + burst (online.js
+       relays them), and every victim is found on the footprint's own squares (no board scan).
+       Rebend = the lane lights up as a floor tube, buzzing on; on the hit a bar of pink light is left down the lane where she
+       went (an afterimage that flickers out like a dying sign) and glass glints drop off it · Blowout = a casino marquee of
+       bulbs round the 5 x 5, chasing; on the hit every bulb flashes at once, the floor flares pink, the bulbs pop and drop their
+       glass, and she sputters and smokes (the surge burns her out) · OPEN / CLOSED / Rebend / Blowout = every enemy hit
+       shorts out: pink arcs crawl on the body and sparks spray (THE SHORT). Off: window.EW_NO_NEON_HIT_VFX.
+       Notes: champions-combat.md "THE NEON SIGN GIRL". ════ */
+    var _NS_C = { pink: 0xff2a9a, hot: 0xffd6ef, blue: 0x3aa0ff, bulb: 0xfff0d8, smoke: 0x3a3440 };
+    var _NS_HIT = { nsRebend: 1, nsOpen: 1, nsClosed: 1, nsBlowout: 1 };
+    var _nsCastOf = {};
+    function _nsHitOff() { return typeof window !== 'undefined' && !!window.EW_NO_NEON_HIT_VFX; }
+    /* a horizontal neon tube: a hot white line with the glow falling off either side */
+    function _nsTubeTex() {
+        return _pzTex('nsTube', 16, 128, function (g, w, h) {
+            var gr = g.createLinearGradient(0, 0, w, 0);
+            gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.3, 'rgba(255,255,255,0.35)'); gr.addColorStop(0.45, 'rgba(255,255,255,1)');
+            gr.addColorStop(0.55, 'rgba(255,255,255,1)'); gr.addColorStop(0.7, 'rgba(255,255,255,0.35)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+            g.fillStyle = gr; g.fillRect(0, 0, w, h);
+        });
+    }
+    /* a crackling arc: a jagged white line with a soft halo (drawn three ways, picked at random) */
+    function _nsArcTex(k) {
+        return _pzTex('nsArc' + k, 256, 64, function (g, w, h) {
+            var pts = [[4, h / 2]], x = 4;
+            while (x < w - 10) { x += 14 + Math.random() * 22; pts.push([Math.min(w - 4, x), h / 2 + (Math.random() - 0.5) * h * 0.7]); }
+            var line = function (lw, a) { g.strokeStyle = 'rgba(255,255,255,' + a + ')'; g.lineWidth = lw; g.lineJoin = 'miter'; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]); for (var i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]); g.stroke(); };
+            line(12, 0.12); line(6, 0.35); line(2.5, 1);
+        });
+    }
+    /* a square frame line on the floor (the marquee's edge), in its own colour */
+    function _nsFrameTex() {
+        return _pzTex('nsFrame', 256, 256, function (g, w, h) {
+            g.strokeStyle = 'rgba(255,255,255,0.3)'; g.lineWidth = 14; g.strokeRect(12, 12, w - 24, h - 24);
+            g.strokeStyle = 'rgba(255,255,255,1)'; g.lineWidth = 4; g.strokeRect(12, 12, w - 24, h - 24);
+        });
+    }
+    /* THE SHORT: one enemy body shorts out — arcs crawl on it, sparks spray, a ring in her side's colour */
+    function _nsShort(x, y, side, o) {
+        o = o || {};
+        if (!_pzSeen(x, y)) return;
+        var F = _nrvFrame(x, y), ts = F.ts, arcs = [];
+        for (var i = 0; i < (o.big ? 6 : 4); i++) {
+            var s = _pzSpr(i % 2 ? _NS_C.hot : _NS_C.pink, ts * rn(0.6, 0.9), F.g, _nsArcTex(i % 3));
+            s.position.set(rn(-0.18, 0.18) * ts, ts * rn(0.25, 0.85), rn(-0.18, 0.18) * ts); s.material.rotation = rn(-1.4, 1.4);
+            arcs.push({ s: s, d: i * 45, r: s.material.rotation });
+        }
+        if (_canSpawn()) for (var j = 0; j < (o.big ? 16 : 10); j++) {
+            var a = rn(0, 6.283), v = rn(120, 240), sp = _hgAt(x, y, ts * rn(0.35, 0.7));
+            _spawn({ x: sp.x, y: sp.y, z: sp.z, mode: 'billboard', sprite: 'spark', tint: j % 3 ? _NS_C.pink : _NS_C.hot, ml: rn(260, 480), size0: rn(5, 9), size1: 1,
+                vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: rn(40, 200), gravity: 420, drag: 0.9, opacity0: 1, opacity1: 0 });
+        }
+        try { _sigShockRing3D(x, y, { color: side, r0: ts * 0.15, r1: ts * 0.6, ms: 320, opacity: 0.6 }); } catch (e) {}
+        var flash = o.big ? _pzSpr(_NS_C.hot, ts * 0.9, F.g) : null; if (flash) flash.position.y = ts * 0.75;
+        return _sigRunOwned(F.g, o.big ? 760 : 640, function (el) {
+            for (var k = 0; k < arcs.length; k++) {
+                var A = arcs[k], on = el >= A.d && el < A.d + 440 && ((el / 40 | 0) + k) % 3 !== 0;   /* the arcs stutter on and off */
+                A.s.material.opacity = on ? 0.95 * (1 - (el - A.d) / 520) : 0;
+                if (((el / 70) | 0) % 2 === k % 2) A.s.material.rotation = A.r + rn(-0.4, 0.4);
+            }
+            if (flash) flash.material.opacity = 0.55 * _pzEnv(el, 0, 30, 60, 220);   /* the blinding pop: short, the body stays seen */
+        });
+    }
+    /* the enemies on a set of squares, each shorted (a few ms apart) */
+    function _nsShortAll(tiles, C, o) {
+        var n = 0;
+        for (var i = 0; i < tiles.length && n < 8; i++) {
+            var U = _lzUnitAt(tiles[i].x, tiles[i].y);
+            if (!U || (C.player != null && U.player === C.player)) continue;
+            (function (U, d) { _fxDelay(function () { if (!_suppressed()) _nsShort(U.x, U.y, C.side, o); }, d); })(U, (o && o.step || 50) * n);
+            n++;
+        }
+        return n;
+    }
+    function _nsLane(sx, sy, tx, ty) {
+        var dx = Math.sign(tx - sx), dy = Math.sign(ty - sy), n = Math.max(Math.abs(tx - sx), Math.abs(ty - sy)), out = [];
+        for (var k = 1; k <= n; k++) out.push({ x: sx + dx * k, y: sy + dy * k });
+        return out;
+    }
+    function _nsAround(cx, cy, r) { var out = []; for (var dy = -r; dy <= r; dy++) for (var dx = -r; dx <= r; dx++) if (dx || dy) out.push({ x: cx + dx, y: cy + dy }); return out; }
+    /* a glowing rod from A to B at height h in frame F (two crossed cards: it reads from every camera) */
+    function _nsRod(F, A, B, h, width, color, parent) {
+        var dx = B.x - A.x, dz = B.z - A.z, L = Math.max(1, Math.hypot(dx, dz));
+        var hold = new THREE.Group(); hold.position.set((A.x + B.x) / 2 - F.wp.x, h, (A.z + B.z) / 2 - F.wp.z); hold.rotation.y = Math.atan2(dx, dz); (parent || F.g).add(hold);
+        var mat = _pzGlow(color, _nsTubeTex());
+        var flat = _pzMesh(new THREE.PlaneGeometry(width, L), mat, hold, 0, 0, 0); flat.rotation.x = -Math.PI / 2;
+        var tilt = new THREE.Group(); tilt.rotation.z = Math.PI / 2; hold.add(tilt);   /* the same card turned on its edge round the rod's length */
+        var up = _pzMesh(new THREE.PlaneGeometry(width, L), mat, tilt, 0, 0, 0); up.rotation.x = -Math.PI / 2;
+        flat.renderOrder = up.renderOrder = 160;
+        return { hold: hold, mat: mat, L: L };
+    }
+
+    /* ── the windups ── */
+    function _nsWindup(id, p, C) {
+        var sx = p.sx, sy = p.sy, tx = p.tx, ty = p.ty, hold = Math.max(400, Math.min(1800, +p.holdMs || 900));
+        if (id === 'nsRebend') {
+            if (tx == null || (sx === tx && sy === ty) || (!_pzSeen(sx, sy) && !_pzSeen(tx, ty))) return;
+            /* the lane lights up as a tube on the floor, buzzing on in fits like a sign being switched on; the end square ringed */
+            var F = _nrvFrame(sx, sy), ts = F.ts, A = _worldPos(sx, sy), B = _worldPos(tx, ty);
+            var R = _nsRod(F, A, B, ts * 0.05, ts * 0.22, C.side), Rp = _nsRod(F, A, B, ts * 0.06, ts * 0.1, _NS_C.pink);
+            if (_pzSeen(tx, ty)) try { _sigShockRing3D(tx, ty, { color: C.side, r0: ts * 0.55, r1: ts * 0.4, ms: hold, opacity: 0.55 }); } catch (e) {}
+            return _sigRunOwned(F.g, hold + 100, function (el) {
+                var k = _sigClamp01(el / (hold * 0.5)), buzz = (el < hold * 0.5) ? (Math.random() < 0.35 ? 0.15 : 1) : (Math.random() < 0.06 ? 0.5 : 1);
+                R.hold.scale.z = Rp.hold.scale.z = Math.max(0.01, k);
+                R.hold.position.x = (A.x - F.wp.x) + ((B.x - A.x) * k) / 2; R.hold.position.z = (A.z - F.wp.z) + ((B.z - A.z) * k) / 2;
+                Rp.hold.position.x = R.hold.position.x; Rp.hold.position.z = R.hold.position.z;
+                var a = _pzEnv(el, 0, 60, hold - 40, hold + 100) * buzz;
+                R.mat.opacity = 0.45 * a; Rp.mat.opacity = 0.95 * a;
+            });
+        }
+        if (id === 'nsBlowout') {
+            if (!_pzSeen(sx, sy)) return;
+            /* a marquee round the 5 x 5: the frame line in her side's colour, bulbs chasing round it */
+            var F2 = _nrvFrame(sx, sy), t2 = F2.ts, half = t2 * 2.5, bulbs = [], per = 5, i;
+            var fm = _pzGlow(C.side, _nsFrameTex()), frame = _pzMesh(new THREE.PlaneGeometry(half * 2, half * 2), fm, F2.g, 0, t2 * 0.05, 0); frame.rotation.x = -Math.PI / 2;
+            for (var side = 0; side < 4; side++) for (i = 0; i < per * 2; i++) {
+                var f = (i + 0.5) / (per * 2) * 2 - 1, px, pz;
+                if (side === 0) { px = f * half; pz = -half; } else if (side === 1) { px = half; pz = f * half; } else if (side === 2) { px = -f * half; pz = half; } else { px = -half; pz = -f * half; }
+                var b = _pzSpr(bulbs.length % 2 ? _NS_C.pink : _NS_C.bulb, t2 * 0.2, F2.g); b.position.set(px, t2 * 0.12, pz); bulbs.push(b);
+            }
+            C.marquee = { F: F2, bulbs: bulbs, fm: fm, frame: frame };
+            return _sigRunOwned(F2.g, hold + 1400, function (el) {
+                if (C.popT != null) {   /* the hit: every bulb at once, then they pop */
+                    var e2 = performance.now() - C.popT;
+                    for (var q = 0; q < bulbs.length; q++) { bulbs[q].material.opacity = e2 < 260 ? 1 : 0; bulbs[q].scale.setScalar(t2 * (e2 < 260 ? 0.3 : 0.2)); }
+                    fm.opacity = 0.9 * _pzEnv(e2, 0, 20, 160, 520);
+                    return;
+                }
+                if (el > hold + 300) { fm.opacity = 0; for (var z = 0; z < bulbs.length; z++) bulbs[z].material.opacity = 0; return; }
+                var a2 = _pzEnv(el, 0, 120, hold + 100, hold + 300), run = Math.floor(el / 45), lit = Math.min(bulbs.length, Math.floor(bulbs.length * _sigClamp01(el / (hold * 0.6))) + 1);
+                fm.opacity = 0.5 * a2;
+                for (var j = 0; j < bulbs.length; j++) {
+                    var on = j < lit && ((j + run) % 3 !== 0);   /* the chase: they come on round the frame, then run */
+                    bulbs[j].material.opacity = (on ? 0.95 : 0.15) * a2;
+                    bulbs[j].scale.setScalar(t2 * (on ? 0.22 : 0.14));
+                }
+            });
+        }
+    }
+
+    /* ── the hits ── */
+    function _nsBurst(id, p, C) {
+        var tx = p.tx, ty = p.ty;
+        if (id === 'nsRebend') {
+            var sx = C.sx != null ? C.sx : p.sx, sy = C.sy != null ? C.sy : p.sy;
+            if (tx == null || sx == null) return;
+            var lane = _nsLane(sx, sy, tx, ty);
+            _nsShortAll(lane, C, { step: 45 });
+            if (sx === tx && sy === ty) return;
+            var seen = _pzSeen(sx, sy) || _pzSeen(tx, ty); for (var s = 0; !seen && s < lane.length; s++) seen = _pzSeen(lane[s].x, lane[s].y);
+            if (!seen) return;
+            /* the bar of light she leaves down the lane (her afterimage), the head racing ahead, then it buzzes out like a dying sign */
+            var F = _nrvFrame(sx, sy), ts = F.ts, A = _worldPos(sx, sy), B = _worldPos(tx, ty), Ah = ts * 0.55;
+            var glow = _nsRod(F, A, B, Ah, ts * 0.55, _NS_C.pink), core = _nsRod(F, A, B, Ah, ts * 0.16, _NS_C.hot), blue = _nsRod(F, A, B, ts * 0.06, ts * 0.3, _NS_C.blue);
+            var head = _pzSpr(_NS_C.hot, ts * 0.7, F.g); head.position.y = Ah;
+            var L = glow.L, ux = (B.x - A.x) / L, uz = (B.z - A.z) / L, lastS = -99, dead = 0;
+            if (_pzSeen(tx, ty)) try { _sigShockRing3D(tx, ty, { color: C.side, r0: ts * 0.15, r1: ts * 0.7, ms: 340, opacity: 0.7 }); } catch (e) {}
+            return _sigRunOwned(F.g, 1100, function (el) {
+                var k = _sigEaseOutCubic(_sigClamp01(el / 170));
+                [glow, core, blue].forEach(function (R) { R.hold.scale.z = Math.max(0.01, k); R.hold.position.x = (A.x - F.wp.x) + (B.x - A.x) * k / 2; R.hold.position.z = (A.z - F.wp.z) + (B.z - A.z) * k / 2; });
+                head.position.x = (A.x - F.wp.x) + (B.x - A.x) * k; head.position.z = (A.z - F.wp.z) + (B.z - A.z) * k;
+                head.material.opacity = 0.9 * _pzEnv(el, 0, 20, 160, 280);
+                /* the dying sign: steady, then flickers, a last stutter, gone */
+                var f = el < 380 ? 1 : (Math.random() < (el < 800 ? 0.3 : 0.55) ? 0.1 : 0.85 - (el - 380) / 900);
+                var a = _pzEnv(el, 0, 30, 380, 1100) > 0 ? Math.max(0, f) : 0;
+                glow.mat.opacity = 0.45 * a; core.mat.opacity = 0.95 * a; blue.mat.opacity = 0.4 * a;
+                if (el > 600 || el - lastS < 40 || !_canSpawn()) return; lastS = el;
+                /* glass glints dropping off the bar */
+                for (var i = 0; i < 2; i++) { var t = rn(0, Math.min(1, k)), sp = _worldToSpawn({ x: A.x + (B.x - A.x) * t, y: A.y + Ah, z: A.z + (B.z - A.z) * t });
+                    _spawn({ x: sp.x + rn(-4, 4), y: sp.y + rn(-4, 4), z: sp.z, mode: 'billboard', sprite: 'spark', tint: i ? _NS_C.hot : _NS_C.pink, ml: rn(380, 600), size0: rn(4, 7), size1: 1, vz: rn(-20, 40), gravity: 260, opacity0: 1, opacity1: 0 }); }
+            });
+        }
+        if (id === 'nsBlowout') {
+            var cx = C.sx != null ? C.sx : p.sx, cy = C.sy != null ? C.sy : p.sy;
+            if (cx == null) return;
+            _nsShortAll(_nsAround(cx, cy, 2), C, { big: true, step: 30 });
+            var M = C.marquee;
+            if (!_pzSeen(cx, cy)) return;
+            var F2 = _nrvFrame(cx, cy), t2 = F2.ts;
+            if (M) C.popT = performance.now();   /* the marquee's own clock reads this: every bulb at once */
+            _shake('heavy');
+            /* every bulb at once: the floor flares pink over the 5 x 5, a white ring runs out, then the bulbs pop and drop their glass */
+            var floorM = _pzGlow(_NS_C.pink, _sigGlowTex()), floor = _pzMesh(new THREE.PlaneGeometry(t2 * 6.5, t2 * 6.5), floorM, F2.g, 0, t2 * 0.06, 0); floor.rotation.x = -Math.PI / 2;
+            var core2 = _pzSpr(_NS_C.hot, t2 * 1.6, F2.g); core2.position.y = t2 * 0.8;
+            try { _sigShockRing3D(cx, cy, { color: _NS_C.hot, r0: t2 * 0.3, r1: t2 * 2.6, ms: 420, opacity: 0.8 }); } catch (e) {}
+            try { _sigShockRing3D(cx, cy, { color: C.side, r0: t2 * 0.2, r1: t2 * 2.5, ms: 560, opacity: 0.6, height: 3 }); } catch (e) {}
+            if (M && _canSpawn()) _fxDelay(function () {
+                if (_suppressed()) return;
+                for (var b = 0; b < M.bulbs.length; b += 2) { var bp = M.bulbs[b].position, sp = _worldToSpawn({ x: M.F.wp.x + bp.x, y: M.F.wp.y + bp.y, z: M.F.wp.z + bp.z });
+                    for (var g = 0; g < 2; g++) _spawn({ x: sp.x, y: sp.y, z: sp.z, mode: 'billboard', sprite: 'spark', tint: g ? _NS_C.hot : _NS_C.bulb, ml: rn(380, 620), size0: rn(4, 7), size1: 1,
+                        vx: rn(-70, 70), vy: rn(-70, 70), vz: rn(80, 180), gravity: 520, drag: 0.6, opacity0: 1, opacity1: 0 }); }
+            }, 250);
+            /* the surge burns her out: smoke off her and a sputter of sparks, on and off, for a second */
+            var lastP = -99;
+            return _sigRunOwned(F2.g, 1700, function (el) {
+                floorM.opacity = 0.55 * _pzEnv(el, 0, 30, 120, 520);
+                core2.material.opacity = 0.6 * _pzEnv(el, 0, 20, 60, 260);   /* short: the bodies stay seen */
+                if (el < 300 || el - lastP < 90 || !_canSpawn()) return; lastP = el;
+                var sp = _hgAt(cx, cy, t2 * rn(0.5, 0.9), rn(-1, 1) * t2 * 0.12, rn(-1, 1) * t2 * 0.12);
+                _spawn({ x: sp.x, y: sp.y, z: sp.z, mode: 'billboard', sprite: 'dust-puff', tint: _NS_C.smoke, ml: rn(800, 1100), size0: rn(10, 16), size1: rn(30, 44), vz: rn(30, 60), drag: 0.6, opacity0: 0.45, opacity1: 0 });
+                if (Math.random() < 0.6) for (var q = 0; q < 4; q++) { var a = rn(0, 6.283), v = rn(60, 140);
+                    _spawn({ x: sp.x, y: sp.y, z: sp.z, mode: 'billboard', sprite: 'spark', tint: q % 2 ? _NS_C.pink : _NS_C.hot, ml: rn(200, 360), size0: rn(4, 6), size1: 1, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: rn(40, 140), gravity: 420, opacity0: 1, opacity1: 0 }); }
+            });
+        }
+        if (id === 'nsOpen' || id === 'nsClosed') {
+            var ox = C.sx != null ? C.sx : p.sx, oy = C.sy != null ? C.sy : p.sy;
+            if (ox == null) return;
+            /* OPEN pulls them in (they land beside her), CLOSED pushes them out: short every enemy within the reach plus the push */
+            _nsShortAll(_nsAround(ox, oy, 3), C, { step: 40 });
+        }
+    }
+    function _nsStage(intent, spellId, p) {
+        if (!p || typeof spellId !== 'string' || !_NS_HIT[spellId] || _nsHitOff() || _catOff('spells')) return;
+        if (intent === 'windup') {
+            if (p.mark) return;
+            var u = _hgUnit(p.uid, p.sx, p.sy);
+            var C = _nsCastOf[spellId] = { player: u ? u.player : p.owner, sx: p.sx, sy: p.sy };
+            C.side = _tgSideCol({ owner: C.player });
+            if (typeof window !== 'undefined' && window.__nsDbg) console.log('[VFX] neon side', spellId, C.player, C.side.toString(16));
+            _nsWindup(spellId, p, C);
+            return;
+        }
+        if (intent === 'burst' && _pzOnce('ns:' + spellId, 250)) {
+            var C2 = _nsCastOf[spellId];
+            if (!C2) { var u2 = _hgUnit(null, p.sx, p.sy); C2 = { player: u2 ? u2.player : p.owner, sx: p.sx, sy: p.sy }; C2.side = _tgSideCol({ owner: C2.player }); }
+            _nsBurst(spellId, p, C2);
+        }
+    }
+    EFFECTS['nsQuiet_fx'] = _pzDef('nsQuiet', { pzOwn: true });
+    _PZ_SIGS.nsQuiet = function () {};
+    ['nsRebend', 'nsNeonHeart', 'nsFlicker', 'nsOpen', 'nsClosed', 'nsBlowout'].forEach(function (id) { SPELL_MAP[id] = { impact: 'nsQuiet_fx', aoe: 'nsQuiet_fx', aura: 'nsQuiet_fx', bolt: 'nsQuiet_fx', beam: 'nsQuiet_fx' }; });
+    Object.keys(_NS_HIT).forEach(function (id) { _LZ_OWN[id] = 1; });   /* her own short in place of the stock lightning cage + scar */
 
     /* ════ ⏳ THE HOURGLASS (2026-12-03, mondo: "she doesnt even have spell fx?"). Her seven spells are made of her own sand: the
        grains in the form's colour (present gold, past dark gold, future blue, sprites.js HG_SAND), and every ring, clock and aim mark
@@ -78324,15 +78560,73 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         if (intent === 'windup') {
             if (p.mark) return;
             var u = _hgUnit(p.uid, p.sx, p.sy), form = (u && u.hgForm) || _HG_FORM[spellId];
-            var C = _hgCastOf[spellId] = { owner: u ? u.owner : p.owner, sx: p.sx, sy: p.sy, sand: _HG_SANDC[_HG_FORM[spellId]] || _HG_SANDC[form] || 0xd09a38 };
+            var C = _hgCastOf[spellId] = { owner: u ? (u.player != null ? u.player : u.owner) : p.owner, sx: p.sx, sy: p.sy, sand: _HG_SANDC[_HG_FORM[spellId]] || _HG_SANDC[form] || 0xd09a38 };
             C.side = _tgSideCol({ owner: C.owner });
             _hgWindup(spellId, p, C);
             return;
         }
         if (intent === 'burst' && _pzOnce('hg:' + spellId, 250)) {
             var C2 = _hgCastOf[spellId];
-            if (!C2) { var u2 = _hgUnit(null, p.sx, p.sy); C2 = { owner: u2 ? u2.owner : p.owner, sand: _HG_SANDC[_HG_FORM[spellId]] }; C2.side = _tgSideCol({ owner: C2.owner }); }
+            if (!C2) { var u2 = _hgUnit(null, p.sx, p.sy); C2 = { owner: u2 ? (u2.player != null ? u2.player : u2.owner) : p.owner, sand: _HG_SANDC[_HG_FORM[spellId]] }; C2.side = _tgSideCol({ owner: C2.owner }); }
             _hgBurst(spellId, p, C2);
+        }
+    }
+    /* ════ THE GLASS + NEON DEATHS (2026-12-03, polish thread; the Hourglass plan: "death = cracks, sand heap"). Sent by name through
+       fire('deathlook') from map.js defeatUnit (relayed); the body's own part (the slump, the flicker) is three-renderer.js's death tween,
+       run on both sides off the state. Flat sprites and painted floor cards only, no models. ════ */
+    function _hgCrackTex() {
+        return _pzTex('hgCrack', 256, 256, function (g, w, h) {
+            var rnd = function () { return Math.random(); };
+            g.strokeStyle = 'rgba(255,255,255,1)'; g.lineCap = 'round';
+            for (var k = 0; k < 9; k++) {   // jagged lines out from a point a little above the middle (the waist), branching
+                var a = k / 9 * 6.283 + rnd() * 0.5, x = w * 0.5, y = h * 0.46, len = w * (0.22 + rnd() * 0.26);
+                var pts = [[x, y]];
+                for (var j = 1; j <= 5; j++) { var aa = a + (rnd() - 0.5) * 0.8; x += Math.cos(aa) * len / 5; y += Math.sin(aa) * len / 5; pts.push([x, y, j === 3 && rnd() < 0.7 ? aa + 0.9 : null]); }
+                /* a dark edge under a bright line, so the crack reads on white glass and on dark ground alike */
+                [['rgba(30,22,14,0.9)', 10 - k * 0.4], ['rgba(255,255,255,1)', 4.6 - k * 0.2]].forEach(function (st) {
+                    g.strokeStyle = st[0]; g.lineWidth = st[1]; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+                    for (var q = 1; q < pts.length; q++) { g.lineTo(pts[q][0], pts[q][1]); if (pts[q][2] != null) { g.lineTo(pts[q][0] + Math.cos(pts[q][2]) * len * 0.22, pts[q][1] + Math.sin(pts[q][2]) * len * 0.22); g.moveTo(pts[q][0], pts[q][1]); } }
+                    g.stroke(); });
+            }
+        });
+    }
+    function _deathLookFx(id, p) {
+        if (!p || p.tx == null || !_pzSeen(p.tx, p.ty) || _catOff('spells')) return;
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts, tx = p.tx, ty = p.ty;
+        if (id === 'hgDeath') {
+            if (_hgOff()) return;
+            /* the glass cracks over her (0.45 s), bursts in glints, and her sand runs out into a heap that lies, then goes */
+            var sand = _HG_SANDC[p.fx] || _HG_SANDC.present, side = _tgSideCol({ owner: p.owner });
+            var crack = _pzSprN(0xffffff, ts * 1.1, _hgCrackTex(), F.g); crack.position.y = ts * 0.4; crack.renderOrder = 170; crack.material.depthTest = false;
+            var hm = _pzSolid(sand, _hgHeapTex(), { depthWrite: false }), heap = _hgFloorCard(F, null, ts * 1.05, hm); heap.scale.setScalar(0.01); hm.opacity = 0;
+            var burst = false, lp = -99;
+            return _sigRunOwned(F.g, 3700, function (el) {
+                var c = _sigClamp01(el / 500);
+                crack.material.opacity = el < 900 ? (0.35 + 0.65 * c) * (el < 500 && (Math.floor(el / 70) % 3 === 0) ? 0.6 : 1) : Math.max(0, 1 - (el - 900) / 250);
+                crack.scale.setScalar(ts * (0.7 + 0.5 * c));
+                if (!burst && el >= 620) { burst = true;
+                    if (_canSpawn()) for (var i = 0; i < 22; i++) { var a = rn(0, 6.283), v = rn(90, 220);
+                        var sp = _hgAt(tx, ty, ts * rn(0.3, 0.8)); _spawn({ x: sp.x, y: sp.y, z: sp.z, mode: 'billboard', sprite: 'steel-spark', tint: i % 3 ? 0xeaf6ff : side, ml: rn(380, 700), size0: rn(6, 11), size1: 2, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: rn(30, 160), gravity: 380, opacity0: 1, opacity1: 0 }); }
+                    try { _sigShockRing3D(tx, ty, { color: side, r0: ts * 0.15, r1: ts * 0.7, ms: 420, opacity: 0.7 }); } catch (e) {}
+                    _hgPuff(tx, ty, sand, 3, 1.1);
+                }
+                heap.scale.setScalar(Math.max(0.01, _sigEaseOutBack(_sigClamp01((el - 640) / 900))));
+                hm.opacity = 0.92 * _pzEnv(el, 640, 760, 3000, 3700);
+                if (el < 620 || el > 1500 || el - lp < 20) return; lp = el;
+                for (var k = 0; k < 4; k++) _hgGrain(_hgAt(tx, ty, ts * rn(0.35, 0.7), rn(-1, 1) * ts * 0.12, rn(-1, 1) * ts * 0.12), sand, { ml: 520, vz: -rn(160, 240), gravity: 300, size0: rn(8, 13) });
+            });
+        }
+        if (id === 'nsDeath') {
+            /* her tube sputters: sparks on each dropout, a buzz of pink at the last flicker, then a wisp of smoke where the light was */
+            var pink = 0xff4fb8, cut = [0, 160, 330, 520, 640, 820, 1000];
+            for (var q = 0; q < cut.length; q++) (function (q) { _fxDelay(function () { if (_suppressed() || !_canSpawn()) return;
+                for (var i = 0; i < (q === cut.length - 1 ? 14 : 5); i++) { var a = rn(0, 6.283), v = rn(60, 170);
+                    var sp = _hgAt(tx, ty, ts * rn(0.3, 1.0), rn(-1, 1) * ts * 0.12, rn(-1, 1) * ts * 0.12); _spawn({ x: sp.x, y: sp.y, z: sp.z, mode: 'billboard', sprite: i % 2 ? 'spark-pink' : 'spark', tint: i % 2 ? pink : 0xffffff, ml: rn(250, 520), size0: rn(5, 10), size1: 1, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: rn(20, 140), gravity: 420, opacity0: 1, opacity1: 0 }); }
+            }, cut[q]); })(q);
+            _fxDelay(function () { if (_suppressed() || !_canSpawn()) return;
+                for (var i = 0; i < 6; i++) { var sp = _hgAt(tx, ty, ts * rn(0.4, 0.9), rn(-1, 1) * ts * 0.1, rn(-1, 1) * ts * 0.1); _spawn({ x: sp.x, y: sp.y, z: sp.z, mode: 'billboard', sprite: 'smoke-soft', tint: 0x4a4048, ml: rn(1100, 1600), size0: rn(14, 20), size1: rn(40, 60), vz: rn(25, 55), opacity0: 0.45, opacity1: 0 }); }
+            }, 1100);
+            return;
         }
     }
     EFFECTS['hgQuiet_fx'] = _pzDef('hgQuiet', { pzOwn: true });
@@ -78825,6 +79119,331 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         if (p.fx === 'heap') _tpHeapFx(p);
         else if (p.fx === 'burst') _tpLeafBurst(p.tx, p.ty, p);
     }
+
+    /* ════ 🌿 THE TOPIARY'S SPELLS (2026-12-03, mondo: "she doesnt even have spell fx?"; its five spells fell back to the stock nature
+       look). Every spell is made of the hedge itself: cut leaves, twigs, the white-and-red rose's petals, the shears' snips; every ring
+       and aim mark in the caster's side colour (own cyan, the other side pink-orange). Painted cards and sprites drawn here, no models.
+       Rides fire()'s windup + burst (online.js relays both, so the guest sees the same); its rows play no stock burst (tpQuiet_fx). The
+       shape swap's own leaf burst (tpLeafBurst above, on the model swap) stays as it was.
+       Clippings = the shears snip round it, then a spray of cut leaves and twigs fans down the three-wide lane and lies on every square ·
+       Lion Clip = a leaf mane swirls round its head, leaves strew the leap, three leafy claw rakes cross the victim · Swan Clip = leaves
+       and white feathers lift like a wingbeat, strew the glide, and the wings flung wide blow a ring of leaves over the squares beside
+       it · Elephant Clip = the ground thuds under it, the throw bursts leaves off the victim and tears a streak of leaves along the floor
+       out to where the victim lands · Overgrown = the ground cracks under it, thorny roots burst out into all eight squares round it and
+       brambles rise on the free ones (never on a unit: nothing hides a body or its number).
+       Off: window.EW_NO_TOPIARY_VFX (the same switch as its swaps). Notes: champions-combat.md "THE TOPIARY". ════ */
+    var _TP_SPELLS = { tpClippings: 1, tpLionClip: 1, tpSwanClip: 1, tpElephantClip: 1, tpOvergrown: 1 };
+    var _tpCastOf = {};
+    function _tpUnitAt(uid, x, y) {
+        try {
+            if (typeof state === 'undefined' || !state || !state.units) return null;
+            for (var i = 0; i < state.units.length; i++) { var u = state.units[i]; if (u && !u.dead && (uid != null ? u.id === uid : (u.x === x && u.y === y))) return u; }
+        } catch (e) {}
+        return null;
+    }
+    /* the shears' snip: a four-point white glint */
+    function _tpSnipTex() {
+        return _pzTex('tp-snip', 64, 64, function (g, w, h) {
+            var c = w / 2; g.fillStyle = '#ffffff';
+            for (var k = 0; k < 2; k++) { g.save(); g.translate(c, c); g.rotate(k * Math.PI / 4);
+                g.beginPath(); g.moveTo(0, -c + 2); g.lineTo(4, 0); g.lineTo(0, c - 2); g.lineTo(-4, 0); g.closePath(); g.fill();
+                g.beginPath(); g.moveTo(-c + 2, 0); g.lineTo(0, 4); g.lineTo(c - 2, 0); g.lineTo(0, -4); g.closePath(); g.fill(); g.restore(); }
+        });
+    }
+    /* cut leaves and twigs lying on a square (drawn in their own colours) */
+    function _tpLitterTex() {
+        return _pzTex('tp-litter', 128, 128, function (g, w, h) {
+            var cols = ['#3f8a32', '#2f6a28', '#5aa83e', '#7cc050', '#24521e'];
+            for (var i = 0; i < 26; i++) {
+                var a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * w * 0.42, x = w / 2 + Math.cos(a) * r, y = h / 2 + Math.sin(a) * r, s = 5 + Math.random() * 6;
+                g.save(); g.translate(x, y); g.rotate(Math.random() * 6.28);
+                if (i % 6 === 0) { g.strokeStyle = '#6b4a2a'; g.lineWidth = 2; g.beginPath(); g.moveTo(-s * 1.4, 0); g.lineTo(s * 1.4, 0); g.moveTo(0, 0); g.lineTo(s * 0.7, -s * 0.6); g.stroke(); }
+                else { g.fillStyle = cols[i % cols.length]; g.beginPath(); g.moveTo(0, -s); g.quadraticCurveTo(s * 0.8, 0, 0, s); g.quadraticCurveTo(-s * 0.8, 0, 0, -s); g.fill(); }
+                g.restore();
+            }
+        });
+    }
+    /* a leafy claw rake (white, tinted) */
+    function _tpClawTex() {
+        return _pzTex('tp-claw', 64, 256, function (g, w, h) {
+            g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(w / 2, 4); g.quadraticCurveTo(w * 0.82, h * 0.45, w / 2 + 2, h - 4); g.quadraticCurveTo(w * 0.32, h * 0.5, w / 2, 4); g.fill();
+            for (var i = 0; i < 9; i++) { var y = 30 + i * 22, s = 7 + (i % 3) * 2, sd = i % 2 ? 1 : -1;
+                g.beginPath(); g.moveTo(w / 2, y); g.quadraticCurveTo(w / 2 + sd * s * 1.6, y - s, w / 2 + sd * s * 2.2, y + s * 0.4); g.quadraticCurveTo(w / 2 + sd * s, y + s * 0.6, w / 2, y + 4); g.fill(); }
+        });
+    }
+    /* a thorny root seen from above, running from the bottom edge (the middle) to the top (the far square) */
+    function _tpRootTex() {
+        return _pzTex('tp-root', 128, 256, function (g, w, h) {
+            function vine(x0, wid, wob, ph) {
+                g.strokeStyle = '#2a1c0c'; g.lineWidth = wid + 4; g.lineCap = 'round';
+                g.beginPath(); for (var y = h; y >= 10; y -= 8) { var x = x0 + Math.sin(y * wob + ph) * 10 * (1 - y / h * 0.4); if (y === h) g.moveTo(x, y); else g.lineTo(x, y); } g.stroke();
+                g.strokeStyle = '#a07a48'; g.lineWidth = wid;
+                g.beginPath(); for (var y2 = h; y2 >= 10; y2 -= 8) { var x2 = x0 + Math.sin(y2 * wob + ph) * 10 * (1 - y2 / h * 0.4); if (y2 === h) g.moveTo(x2, y2); else g.lineTo(x2, y2); } g.stroke();
+                for (var t = h - 20; t > 20; t -= 18) { var xt = x0 + Math.sin(t * wob + ph) * 10 * (1 - t / h * 0.4), sd = (t / 18) % 2 < 1 ? 1 : -1;
+                    g.fillStyle = '#d8d0b0'; g.beginPath(); g.moveTo(xt + sd * wid * 0.4, t + 4); g.lineTo(xt + sd * (wid + 9), t - 3); g.lineTo(xt + sd * wid * 0.4, t - 4); g.closePath(); g.fill();
+                    if (t % 54 < 18) { g.fillStyle = '#3f8a32'; g.beginPath(); g.ellipse(xt - sd * (wid + 5), t, 6, 3.5, sd * 0.6, 0, 6.29); g.fill(); } }
+            }
+            vine(w * 0.5, 14, 0.05, 0); vine(w * 0.3, 8, 0.07, 1.7); vine(w * 0.7, 8, 0.06, 3.1);
+        });
+    }
+    /* a bramble rising off the ground (its own colours) */
+    function _tpBrambleTex() {
+        return _pzTex('tp-bramble', 128, 256, function (g, w, h) {
+            for (var k = 0; k < 4; k++) {
+                var x0 = w * (0.3 + 0.13 * k), ph = k * 1.9, top = 30 + k * 18;
+                g.strokeStyle = k % 2 ? '#8a6438' : '#a07a48'; g.lineWidth = 8 - k; g.lineCap = 'round';
+                g.beginPath(); for (var y = h; y >= top; y -= 6) { var x = x0 + Math.sin(y * 0.045 + ph) * 16 * (1 - y / h); if (y === h) g.moveTo(x, y); else g.lineTo(x, y); } g.stroke();
+                for (var t = h - 16; t > top; t -= 16) { var xt = x0 + Math.sin(t * 0.045 + ph) * 16 * (1 - t / h), sd = (t / 16) % 2 < 1 ? 1 : -1;
+                    g.fillStyle = '#d8d0b0'; g.beginPath(); g.moveTo(xt, t + 3); g.lineTo(xt + sd * 9, t - 4); g.lineTo(xt, t - 3); g.closePath(); g.fill();
+                    if ((t + k * 7) % 48 < 16) { g.fillStyle = ['#3f8a32', '#2f6a28', '#5aa83e'][k % 3]; g.beginPath(); g.ellipse(xt - sd * 8, t, 8, 4.5, -sd * 0.5, 0, 6.29); g.fill(); } }
+            }
+        });
+    }
+    /* cracks in the ground round the feet */
+    function _tpCrackTex() {
+        return _pzTex('tp-crack', 256, 256, function (g, w, h) {
+            var c = w / 2; g.strokeStyle = 'rgba(30,20,10,0.95)'; g.lineCap = 'round';
+            for (var i = 0; i < 9; i++) { var a = i / 9 * 6.28 + Math.random() * 0.4, x = c, y = c, L = 0;
+                g.lineWidth = 6; g.beginPath(); g.moveTo(x, y);
+                while (L < c * 0.9) { a += (Math.random() - 0.5) * 0.7; x += Math.cos(a) * 12; y += Math.sin(a) * 12; L += 12; g.lineWidth = Math.max(1.5, 6 - L / 22); g.lineTo(x, y); }
+                g.stroke(); }
+        });
+    }
+    function _tpFloor(F, map, sx, sz, mat) {
+        var m = _pzMesh(new THREE.PlaneGeometry(sx, sz), mat || _pzSolid(0xffffff, map, { depthWrite: false, side: THREE.DoubleSide }), F.g, 0, F.ts * 0.035, 0);
+        m.rotation.x = -Math.PI / 2; m.renderOrder = 157; return m;
+    }
+    /* thrown bits: each mk(i) = { x, y, z (start), vx, vy, vz, g (fall), d (delay ms), ms (life), size, spin, land (lie on the floor) } in the frame's world units */
+    function _tpBits(F, n, tex, cols, mk) {
+        var bits = [], ts = F.ts;
+        for (var i = 0; i < n; i++) { var b = mk(i); b.s = _pzSprN(cols[i % cols.length], ts * (b.size || 0.1) * 1.3, tex, F.g); b.r0 = rn(0, 6.28); bits.push(b); }
+        return function (el, vis) {
+            for (var j = 0; j < bits.length; j++) {
+                var B = bits[j], e = el - B.d, t = e / 1000;
+                if (e < 0 || e > B.ms) { B.s.material.opacity = 0; continue; }
+                var y = B.y + B.vy * t - 0.5 * (B.g || 0) * t * t, lie = B.land && y <= ts * 0.04;
+                if (lie) { if (B.tl == null) B.tl = t; y = ts * 0.04; } else B.tl = null;
+                var tm = lie ? B.tl : t;
+                B.s.position.set(B.x + B.vx * tm + (lie ? 0 : Math.sin(t * 9 + B.r0) * ts * 0.03), y, B.z + B.vz * tm);
+                B.s.material.opacity = vis * (1 - Math.pow(e / B.ms, 3));
+                B.s.material.rotation = B.r0 + (lie ? (B.spin || 0) * B.tl : (B.spin || 0) * t);
+            }
+        };
+    }
+    /* the local (frame) offset of a tile from a frame */
+    function _tpOff3(F, x, y) { var w = _worldPos(x, y); return { x: w.x - F.wp.x, y: w.y - F.wp.y, z: w.z - F.wp.z }; }
+    function _tpRing(x, y, col, r0, r1, ms, op, d) {
+        var go = function () { if (_suppressed() || !_pzSeen(x, y)) return; try { _sigShockRing3D(x, y, { color: col, r0: r0, r1: r1, ms: ms, opacity: op }); } catch (e) {} };
+        if (d) _fxDelay(go, d); else go();
+    }
+    /* the snips round the body on every windup: white glints and a cut leaf dropping from each */
+    function _tpSnips(F, hold, n) {
+        var ts = F.ts, snips = [], st = _tpSnipTex(), lt = _tpLeafTex();
+        for (var i = 0; i < n; i++) {
+            var a = rn(0, 6.28), r = ts * rn(0.18, 0.3), hh = ts * rn(0.35, 1.05);
+            snips.push({ s: _pzSprN(0xffffff, ts * 0.16, st, F.g), l: _pzSprN(_TP.leaf[i % 4], ts * 0.08, lt, F.g), x: Math.cos(a) * r, y: hh, z: Math.sin(a) * r, d: (i / n) * hold * 0.85 });
+        }
+        return function (el) {
+            for (var j = 0; j < snips.length; j++) {
+                var S = snips[j], e = el - S.d, k = _pzEnv(e, 0, 40, 70, 200);
+                S.s.position.set(S.x, S.y, S.z); S.s.material.opacity = k; S.s.material.rotation = e * 0.01; S.s.scale.setScalar(ts * (0.08 + 0.1 * k));
+                var t = _sigClamp01(e / 650); S.l.position.set(S.x * (1 + t * 0.5), Math.max(ts * 0.04, S.y - ts * 0.9 * t * t), S.z * (1 + t * 0.5));
+                S.l.material.opacity = e < 0 ? 0 : 0.95 * (1 - t * t); S.l.material.rotation = e * 0.006 + j;
+            }
+        };
+    }
+
+    /* ── the windups ── */
+    function _tpWindup(id, p, C) {
+        var sx = p.sx, sy = p.sy, tx = p.tx, ty = p.ty, hold = Math.max(400, Math.min(1800, +p.holdMs || 900));
+        var seeC = _pzSeen(sx, sy), seeT = tx != null && _pzSeen(tx, ty);
+        if (seeT && id !== 'tpOvergrown' && id !== 'tpClippings' && (tx !== sx || ty !== sy)) _tpRing(tx, ty, C.side, _hgTs0() * 0.55, _hgTs0() * 0.38, hold, 0.5);   // the aim mark
+        if (!seeC) return;
+        var F = _nrvFrame(sx, sy), ts = F.ts, snips = _tpSnips(F, hold, id === 'tpClippings' ? 6 : 3), extra = null;
+        if (id === 'tpClippings' && tx != null) {
+            /* the leaves shiver loose toward the lane */
+            var o = _tpOff3(F, tx, ty), L = Math.max(1, Math.hypot(o.x, o.z)), ux = o.x / L, uz = o.z / L;
+            extra = _tpBits(F, 14, _tpLeafTex(), _TP.leaf, function (i) { var a = rn(0, 6.28), r = ts * 0.25;
+                return { x: Math.cos(a) * r, y: ts * rn(0.3, 1.0), z: Math.sin(a) * r, vx: ux * ts * 0.25, vy: ts * 0.1, vz: uz * ts * 0.25, g: ts * 0.3, d: rn(0, hold * 0.8), ms: 500, size: 0.09, spin: 3 }; });
+        } else if (id === 'tpLionClip') {
+            /* the mane swirls round its head */
+            var mane = [], lt = _tpLeafTex();
+            for (var i = 0; i < 16; i++) mane.push({ s: _pzSprN(_TP.leaf[i % 4], ts * 0.15, lt, F.g), a: i / 16 * 6.28, r: ts * rn(0.32, 0.44), h: ts * rn(0.8, 1.15) });
+            extra = function (el) { var k = _pzEnv(el, 0, 160, hold - 60, hold + 80);
+                for (var j = 0; j < mane.length; j++) { var M = mane[j], a = M.a + el * 0.009; M.s.position.set(Math.cos(a) * M.r * (0.6 + 0.4 * k), M.h, Math.sin(a) * M.r * (0.6 + 0.4 * k)); M.s.material.opacity = 0.95 * k; M.s.material.rotation = a; } };
+        } else if (id === 'tpSwanClip') {
+            /* a wingbeat: leaves and white feathers lift off it */
+            var lift = _tpBits(F, 12, _tpLeafTex(), _TP.leaf, function () { var a = rn(0, 6.28), r = ts * rn(0.25, 0.45);
+                return { x: Math.cos(a) * r, y: ts * 0.2, z: Math.sin(a) * r, vx: Math.cos(a) * ts * 0.4, vy: ts * rn(1.2, 1.8), vz: Math.sin(a) * ts * 0.4, g: ts * 1.2, d: rn(hold * 0.2, hold * 0.9), ms: 700, size: 0.09, spin: 4 }; });
+            var fea = _tpBits(F, 6, _pzFeatherTex(), [0xffffff], function () { var a = rn(0, 6.28), r = ts * rn(0.3, 0.5);
+                return { x: Math.cos(a) * r, y: ts * 0.5, z: Math.sin(a) * r, vx: Math.cos(a) * ts * 0.3, vy: ts * rn(0.6, 1.0), vz: Math.sin(a) * ts * 0.3, g: ts * 0.6, d: rn(hold * 0.3, hold * 0.9), ms: 800, size: 0.12, spin: 2 }; });
+            extra = function (el) { lift(el, 1); fea(el, 0.9); };
+        } else if (id === 'tpElephantClip') {
+            /* the ground thuds under its feet */
+            _fxDelay(function () { if (_suppressed()) return; _shake('light'); _hgPuff(sx, sy, 0x8a7a5a, 4, 1.1); _tpRing(sx, sy, 0x8a7a5a, ts * 0.25, ts * 0.8, 420, 0.45); }, Math.round(hold * 0.45));
+        } else if (id === 'tpOvergrown') {
+            /* the ground cracks under it and the leaves run in to it, thicker and thicker */
+            var cm = _pzSolid(0xffffff, _tpCrackTex(), { depthWrite: false }), crack = _tpFloor(F, null, ts * 1.6, ts * 1.6, cm);
+            var inn = _tpBits(F, 22, _tpLeafTex(), _TP.leaf, function () { var a = rn(0, 6.28), r = ts * rn(0.8, 1.2), T = rn(0.35, 0.5);
+                return { x: Math.cos(a) * r, y: ts * rn(0.2, 1.2), z: Math.sin(a) * r, vx: -Math.cos(a) * r * 0.8 / T, vy: 0, vz: -Math.sin(a) * r * 0.8 / T, g: 0, d: rn(0, hold * 0.8), ms: T * 1000, size: 0.1, spin: 5 }; });
+            _fxDelay(function () { if (!_suppressed()) _shake('light'); }, Math.round(hold * 0.5));
+            extra = function (el) { var k = _sigClamp01(el / hold); crack.scale.setScalar(Math.max(0.05, k)); cm.opacity = 0.85 * _pzEnv(el, 0, 80, hold + 200, hold + 900); inn(el, 1); };
+        }
+        return _sigRunOwned(F.g, hold + 900, function (el) { snips(el); if (extra) extra(el, 1); });
+    }
+
+    /* ── the hits ── */
+    function _tpBurst(id, p, C) {
+        var tx = p.tx, ty = p.ty, sx = C.sx != null ? C.sx : p.sx, sy = C.sy != null ? C.sy : p.sy, side = C.side;
+        if (tx == null) return;
+        var seeT = _pzSeen(tx, ty), seeC = sx != null && _pzSeen(sx, sy), lt = _tpLeafTex();
+        if (id === 'tpClippings') {
+            if (sx == null || (!seeC && !seeT)) return;
+            /* the spray: cut leaves and twigs fan down the lane three wide and three long, and lie where they land */
+            var dxs = Math.sign(tx - sx), dys = Math.sign(ty - sy); if (!dxs && !dys) dys = 1;
+            var px = -dys, py = dxs, tiles = [];
+            for (var k = 1; k <= 3; k++) for (var w = -1; w <= 1; w++) tiles.push({ x: sx + dxs * k + px * w, y: sy + dys * k + py * w, k: k });
+            var F = _nrvFrame(sx, sy), ts = F.ts, H0 = ts * 0.55;
+            var spray = _tpBits(F, 54, lt, _TP.leaf.concat([_TP.rose]), function (i) {
+                var T = tiles[i % tiles.length], o = _tpOff3(F, T.x, T.y), jx = rn(-0.4, 0.4) * ts, jz = rn(-0.4, 0.4) * ts, tt = 0.18 + T.k * 0.09 + rn(0, 0.06), g = ts * 4;
+                return { x: 0, y: H0, z: 0, vx: (o.x + jx) / tt, vy: (o.y + ts * 0.04 - H0 + 0.5 * g * tt * tt) / tt, vz: (o.z + jz) / tt, g: g, d: rn(0, 90), ms: rn(1500, 1900), size: i % 11 === 0 ? 0.08 : rn(0.08, 0.12), spin: rn(-8, 8), land: true };
+            });
+            var twigs = _tpBits(F, 10, null, [0x6b4a2a, 0x7a5a34], function (i) {
+                var T = tiles[(i * 4) % tiles.length], o = _tpOff3(F, T.x, T.y), tt = 0.2 + T.k * 0.09, g = ts * 4;
+                return { x: 0, y: H0, z: 0, vx: o.x / tt, vy: (o.y + ts * 0.04 - H0 + 0.5 * g * tt * tt) / tt, vz: o.z / tt, g: g, d: rn(0, 80), ms: 1400, size: 0.05, spin: 10, land: true };
+            });
+            var litter = [];
+            tiles.forEach(function (T) { if (!_pzSeen(T.x, T.y)) return; var o = _tpOff3(F, T.x, T.y), m = _pzSolid(0xffffff, _tpLitterTex(), { depthWrite: false }), c = _tpFloor(F, null, ts * 0.95, ts * 0.95, m);
+                c.position.set(o.x, o.y + ts * 0.03, o.z); c.rotation.z = rn(0, 6.28); litter.push({ m: m, d: 200 + T.k * 90 });
+                _tpRing(T.x, T.y, side, ts * 0.15, ts * 0.45, 320, 0.45, 180 + T.k * 90); });
+            return _sigRunOwned(F.g, 2100, function (el) {
+                spray(el, 1); twigs(el, 1);
+                for (var q = 0; q < litter.length; q++) litter[q].m.opacity = 0.9 * _pzEnv(el, litter[q].d, litter[q].d + 160, 1300, 2100);
+            });
+        }
+        if (id === 'tpLionClip') {
+            /* leaves strewn along the leap */
+            if (sx != null && (sx !== tx || sy !== ty) && seeC) {
+                var FL = _nrvFrame(sx, sy), oL = _tpOff3(FL, tx, ty), tsL = FL.ts;
+                var strew = _tpBits(FL, 16, lt, _TP.leaf, function (i) { var f = (i + 0.5) / 16;
+                    return { x: oL.x * f + rn(-0.15, 0.15) * tsL, y: tsL * rn(0.4, 0.8), z: oL.z * f + rn(-0.15, 0.15) * tsL, vx: 0, vy: 0, vz: 0, g: tsL * 2.4, d: f * 160, ms: 1300, size: 0.09, spin: 4, land: true }; });
+                _sigRunOwned(FL.g, 1500, function (el) { strew(el, 1); });
+            }
+            if (!seeT) return;
+            /* three leafy claw rakes cross the victim, in front of the body but thin; leaves burst off it */
+            var FT = _nrvFrame(tx, ty), tt = FT.ts, cd = _nbCamDir(FT), face = new THREE.Group(); face.rotation.y = Math.atan2(cd.x, cd.z); face.position.y = tt * 0.6; FT.g.add(face);
+            var claws = [], ct = _tpClawTex();
+            for (var c = 0; c < 3; c++) {
+                var piv = new THREE.Group(); piv.position.set((c - 1) * tt * 0.16, 0, tt * 0.3); piv.rotation.z = -0.55; face.add(piv);
+                var glow = _pzMesh(new THREE.PlaneGeometry(tt * 0.16, tt * 0.95), _pzGlow(side, ct), piv, 0, 0, -0.5);
+                var core = _pzMesh(new THREE.PlaneGeometry(tt * 0.09, tt * 0.85), _pzSolid(_TP.leaf[2], ct, { depthWrite: false, side: THREE.DoubleSide }), piv, 0, 0, 0);
+                claws.push({ piv: piv, g: glow, c: core, d: c * 70 });
+            }
+            _shake('normal');
+            var burst = _tpBits(FT, 22, lt, _TP.leaf.concat([_TP.rose, _TP.red]), function () { var a = rn(0, 6.28), v = tt * rn(0.9, 1.6);
+                return { x: 0, y: tt * 0.6, z: 0, vx: Math.cos(a) * v, vy: tt * rn(0.6, 1.4), vz: Math.sin(a) * v, g: tt * 3, d: rn(60, 160), ms: 1100, size: 0.1, spin: 6, land: true }; });
+            _tpRing(tx, ty, side, tt * 0.2, tt * 0.75, 380, 0.7, 80);
+            return _sigRunOwned(FT.g, 1200, function (el) {
+                for (var j = 0; j < claws.length; j++) { var Cw = claws[j], e = el - Cw.d, k = _sigEaseOutCubic(_sigClamp01(e / 140)), v = _pzEnv(e, 0, 30, 220, 520);
+                    Cw.piv.scale.set(1, Math.max(0.02, k), 1); Cw.g.material.opacity = 0.75 * v; Cw.c.material.opacity = 0.95 * v; }
+                burst(el, 1);
+            });
+        }
+        if (id === 'tpSwanClip') {
+            /* the glide: leaves and white feathers drift down all along it */
+            if (sx != null && (sx !== tx || sy !== ty) && seeC) {
+                var FG = _nrvFrame(sx, sy), oG = _tpOff3(FG, tx, ty), tsG = FG.ts;
+                var drift = _tpBits(FG, 18, lt, _TP.leaf, function (i) { var f = (i + 0.5) / 18;
+                    return { x: oG.x * f, y: tsG * rn(0.8, 1.3), z: oG.z * f, vx: rn(-0.2, 0.2) * tsG, vy: 0, vz: rn(-0.2, 0.2) * tsG, g: tsG * 1.1, d: f * 220, ms: 1500, size: 0.09, spin: 3, land: true }; });
+                var dfe = _tpBits(FG, 7, _pzFeatherTex(), [0xffffff], function (i) { var f = (i + 0.5) / 7;
+                    return { x: oG.x * f, y: tsG * rn(0.9, 1.3), z: oG.z * f, vx: 0, vy: 0, vz: 0, g: tsG * 0.7, d: f * 220, ms: 1600, size: 0.13, spin: 2, land: true }; });
+                _sigRunOwned(FG.g, 1900, function (el) { drift(el, 1); dfe(el, 0.9); });
+            }
+            if (!seeT) return;
+            /* the wings flung wide: a ring of leaves and feathers blows out over the squares beside it, the shove ring in its side colour */
+            var FS = _nrvFrame(tx, ty), ts2 = FS.ts;
+            var fling = _tpBits(FS, 32, lt, _TP.leaf, function (i) { var a = i / 32 * 6.28 + rn(-0.1, 0.1), v = ts2 * rn(1.8, 2.4);
+                return { x: Math.cos(a) * ts2 * 0.25, y: ts2 * rn(0.35, 0.7), z: Math.sin(a) * ts2 * 0.25, vx: Math.cos(a) * v, vy: ts2 * 0.3, vz: Math.sin(a) * v, g: ts2 * 1.6, d: rn(0, 60), ms: 1100, size: 0.1, spin: 6, land: true }; });
+            var ffe = _tpBits(FS, 10, _pzFeatherTex(), [0xffffff], function (i) { var a = i / 10 * 6.28, v = ts2 * rn(1.2, 1.7);
+                return { x: 0, y: ts2 * 0.6, z: 0, vx: Math.cos(a) * v, vy: ts2 * 0.5, vz: Math.sin(a) * v, g: ts2 * 1.0, d: rn(0, 80), ms: 1300, size: 0.14, spin: 2, land: true }; });
+            _shake('normal');
+            _tpRing(tx, ty, side, ts2 * 0.3, ts2 * 1.5, 460, 0.75);
+            _hgPuff(tx, ty, 0xb8c8a0, 4, 1.2);
+            return _sigRunOwned(FS.g, 1500, function (el) { fling(el, 1); ffe(el, 0.95); });
+        }
+        if (id === 'tpElephantClip') {
+            if (!seeT) return;
+            /* the throw: leaves burst off the victim, a streak of torn leaves along the floor out to where it lands */
+            var FE = _nrvFrame(tx, ty), te = FE.ts, ddx = Math.sign(tx - (sx != null ? sx : tx)), ddy = Math.sign(ty - (sy != null ? sy : ty));
+            if (!ddx && !ddy) ddy = 1;
+            var lx = tx + ddx * 2, ly = ty + ddy * 2, oE = _tpOff3(FE, lx, ly), LE = Math.max(1, Math.hypot(oE.x, oE.z));
+            _shake('heavy');
+            _hgPuff(tx, ty, 0x8a7a5a, 5, 1.3);
+            var hold2 = new THREE.Group(); hold2.rotation.y = Math.atan2(oE.x, oE.z); FE.g.add(hold2);
+            var sm = _pzSolid(0xffffff, _tpLitterTex(), { depthWrite: false, side: THREE.DoubleSide });
+            var streak = _pzMesh(new THREE.PlaneGeometry(te * 0.55, LE), sm, hold2, 0, te * 0.04, LE / 2); streak.rotation.x = -Math.PI / 2; streak.renderOrder = 157;
+            var tear = _tpBits(FE, 30, lt, _TP.leaf.concat([_TP.rose]), function (i) { var f = i / 30, a = rn(0, 6.28), v = te * rn(0.6, 1.3);
+                return i < 14 ? { x: 0, y: te * 0.6, z: 0, vx: Math.cos(a) * v, vy: te * rn(1.0, 1.8), vz: Math.sin(a) * v, g: te * 3, d: rn(0, 80), ms: 1300, size: 0.11, spin: 6, land: true }
+                              : { x: oE.x * f, y: te * 0.3, z: oE.z * f, vx: oE.x / LE * te * 0.6, vy: te * 0.6, vz: oE.z / LE * te * 0.6, g: te * 3, d: 100 + f * 300, ms: 1100, size: 0.1, spin: 5, land: true }; });
+            _tpRing(tx, ty, side, te * 0.2, te * 0.9, 420, 0.75);
+            _tpRing(lx, ly, side, te * 0.2, te * 0.6, 380, 0.6, 380);
+            _fxDelay(function () { if (!_suppressed() && _pzSeen(lx, ly)) _hgPuff(lx, ly, 0x8a7a5a, 3, 1.0); }, 380);
+            return _sigRunOwned(FE.g, 1900, function (el) {
+                var head = _sigClamp01(el / 380); streak.scale.y = Math.max(0.01, head); streak.position.z = LE * head / 2;
+                sm.opacity = 0.9 * _pzEnv(el, 0, 60, 1100, 1900); tear(el, 1);
+            });
+        }
+        if (id === 'tpOvergrown') {
+            var cx = sx != null ? sx : tx, cy = sx != null ? sy : ty;
+            if (!_pzSeen(cx, cy)) return;
+            /* thorny roots burst out into all eight squares round it; brambles rise on the free ones; the leaves blow out */
+            var FO = _nrvFrame(cx, cy), to = FO.ts, roots = [], brams = [], rt = _tpRootTex(), bt = _tpBrambleTex();
+            _shake('heavy');
+            for (var ddx2 = -1; ddx2 <= 1; ddx2++) for (var ddy2 = -1; ddy2 <= 1; ddy2++) {
+                if (!ddx2 && !ddy2) continue;
+                var nx = cx + ddx2, ny = cy + ddy2, oo = _tpOff3(FO, nx, ny), Lo = Math.hypot(oo.x, oo.z), hr = new THREE.Group(); hr.rotation.y = Math.atan2(oo.x, oo.z); FO.g.add(hr);
+                var rm = _pzSolid(0xffffff, rt, { depthWrite: false, side: THREE.DoubleSide }), rmesh = _pzMesh(new THREE.PlaneGeometry(to * 0.5, Lo), rm, hr, 0, to * 0.05 + (oo.y > 0 ? oo.y * 0.5 : 0), Lo / 2);
+                rmesh.rotation.x = -Math.PI / 2; rmesh.renderOrder = 157;
+                var dl = (ddx2 && ddy2) ? 70 : 0; roots.push({ m: rmesh, mat: rm, L: Lo, d: dl });
+                _tpRing(nx, ny, side, to * 0.15, to * 0.5, 360, 0.6, 140 + dl);
+                if (!_tpUnitAt(null, nx, ny)) {
+                    var b = _pzSprN(0xffffff, to * 0.6, bt, FO.g); b.center.set(0.5, 0); b.position.set(oo.x, oo.y + to * 0.02, oo.z); b.material.rotation = 0;
+                    brams.push({ s: b, d: 160 + dl + rn(0, 80) });
+                }
+            }
+            var blow = _tpBits(FO, 40, lt, _TP.leaf.concat([_TP.rose, _TP.red]), function () { var a = rn(0, 6.28), v = to * rn(1.0, 2.0);
+                return { x: 0, y: to * rn(0.4, 1.0), z: 0, vx: Math.cos(a) * v, vy: to * rn(0.8, 1.6), vz: Math.sin(a) * v, g: to * 2.6, d: rn(0, 100), ms: 1500, size: 0.11, spin: 6, land: true }; });
+            _tpRing(cx, cy, side, to * 0.3, to * 1.5, 520, 0.7);
+            _hgPuff(cx, cy, 0x6a5a3a, 6, 1.4);
+            return _sigRunOwned(FO.g, 2600, function (el) {
+                for (var j = 0; j < roots.length; j++) { var R = roots[j], k = _sigEaseOutCubic(_sigClamp01((el - R.d) / 260));
+                    R.m.scale.y = Math.max(0.01, k); R.m.position.z = R.L * k / 2; R.mat.opacity = el < R.d ? 0 : 0.97 * _pzEnv(el, R.d, R.d + 40, 1900, 2600); }
+                for (var q = 0; q < brams.length; q++) { var Bm = brams[q], kb = _sigEaseOutBack(_sigClamp01((el - Bm.d) / 300));
+                    Bm.s.scale.set(to * 0.55, to * 0.85 * Math.max(0.01, kb), 1); Bm.s.material.opacity = el < Bm.d ? 0 : _pzEnv(el, Bm.d, Bm.d + 40, 1900, 2600); }
+                blow(el, 1);
+            });
+        }
+    }
+    function _tpStage(intent, spellId, p) {
+        if (!p || typeof spellId !== 'string' || !_TP_SPELLS[spellId] || _tpOff() || _catOff('spells')) return;
+        if (intent === 'windup') {
+            if (p.mark) return;
+            var u = _tpUnitAt(p.uid, p.sx, p.sy), own = u ? (u.player != null ? u.player : u.owner) : p.owner;
+            var C = _tpCastOf[spellId] = { owner: own, sx: p.sx, sy: p.sy, at: performance.now() };
+            C.side = _tgSideCol({ owner: own });
+            _tpWindup(spellId, p, C);
+            return;
+        }
+        if (intent === 'burst' && _pzOnce('tp:' + spellId, 250)) {
+            var C2 = _tpCastOf[spellId];
+            if (!C2 || performance.now() - C2.at > 6000) { var u2 = _tpUnitAt(null, p.sx, p.sy), o2 = u2 ? (u2.player != null ? u2.player : u2.owner) : p.owner; C2 = { owner: o2, sx: p.sx, sy: p.sy }; C2.side = _tgSideCol({ owner: o2 }); }
+            _tpCastOf[spellId] = null;
+            _tpBurst(spellId, p, C2);
+        }
+    }
+    EFFECTS['tpQuiet_fx'] = _pzDef('tpQuiet', { pzOwn: true });
+    _PZ_SIGS.tpQuiet = function () {};
+    Object.keys(_TP_SPELLS).forEach(function (id) { SPELL_MAP[id] = { impact: 'tpQuiet_fx', aoe: 'tpQuiet_fx', aura: 'tpQuiet_fx', bolt: 'tpQuiet_fx', beam: 'tpQuiet_fx' }; });
 
     /* ════ 🎭 THE ACTOR (2026-11-27, mondo: "an actor/actress ... audition look, red carpet look, romeo and juliet, and action stars ...
        transformations for different spells"). Every look rides fire()'s burst (relayed: the guest sees it), drawn in the caster's side
