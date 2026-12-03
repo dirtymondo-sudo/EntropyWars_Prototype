@@ -7691,7 +7691,21 @@ her max HP a crack. THE KIT (the kit is Claude's first pass, waiting for his loo
 round her, 1 crack) / Refraction (light line, Blind) · T3 Stained Shield (200 shield on an ally, 1 crack) / Kaleidoscope (Blind blast) ·
 T4 The Shattered Saint (radius 3, 3 cracks). Finisher "Canonized". Every spell is a BREAKABLE BODIES act (three-renderer.js `_BK_RACES.glass`,
 acts dart / burst / fan / shieldOut / kaleido / shatter / weld): her own glass pieces fly out and weld back; the wings and the halo are
-pieces too. Spell looks reuse existing keys (three-vfx-effects.js aliases).
+pieces too. ~~Spell looks reuse existing keys (three-vfx-effects.js aliases).~~
+- HER OWN LIGHT (2026-12-03, mondo: "wtf she doesnt even have spell fx?"): the borrowed looks are gone; three-vfx-effects.js `_gsStage`
+  (beside the Hourglass's `_hgStage`, on fire()'s windup + burst, relayed) paints LIGHT THROUGH COLOURED GLASS from her own panes (cobalt,
+  gold, white, black lead), canvases drawn once (`_gsDappleTex` the light a few panes throw on the floor, `_gsRoseTex`, `_gsMandalaTex`,
+  `_gsArchTex` + `_gsArchLineTex`, `_gsBeamTex`), chips of glass (`ice-shard` sprite in her colours), white glints; every aim mark / hit ring
+  in her side's colour (`_tgSideCol`: own cyan, enemy pink-orange). No models, no text, only floor cards, thin outlines, beams, particles.
+  Shard Lance: a glint trail follows the feather, chips + coloured light splash at the hit. Rose Window: a gold shaft of light down on her
+  throws a turning rose window over her 3 x 3, chips on every square next to her (more on an enemy's). Refraction: the sun comes down into her,
+  she splits it into cobalt / gold / white beams down the line, each square takes the coloured light in turn, an enemy flashes white (the
+  Blind). Stained Shield: the lancet window's outline stands where her panes stand (between ally and her), its coloured light lies over the
+  ally. Kaleidoscope: two mirrored glass wheels turn against each other on the 3 x 3, spin up and flash. Shattered Saint: she lights up white
+  through every crack, then glass + coloured light fly over the whole area (7 x 7 card), enemy squares ring, the glints come home on the weld.
+  Her turn-start weld (`gsact` fx 'weld') draws glints home too (`_gsWeldFx`). Her rows play no stock burst (`gsQuiet_fx`). Footprints come
+  from the windup's `tiles`. Off: `window.EW_NO_GLASS_SAINT_VFX`. Probe: `FX=1 SLOW=20 node playtest_glass_saint.js` (the page clock 20x slow).
+  Also fixed: the Hourglass read `u.owner` (units carry `player`), so her enemy casts drew own-cyan rings.
 ## THE BALLOON DOG (2026-12-02, the Clown's Big Top; mondo picked "decoy that pops", red, marker face drawn on after)
 - data.js `sigBalloonDog` (Big Top, Tier 2, 50 MP, cooldown 2): a `summonUnit` (`summonDef.key 'balloondog'`, move 4, nip 40, ONE hit).
   `summonDef.decoyTaunt { radius, duration }`: every enemy within 2 of where it lands is Provoked toward the SUMMON (`unit._tauntSummonId`
