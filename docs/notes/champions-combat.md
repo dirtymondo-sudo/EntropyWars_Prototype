@@ -7685,3 +7685,78 @@ pieces too. Spell looks reuse existing keys (three-vfx-effects.js aliases).
   bd_tail, bd_leg_fl/fr/bl/br`. three-renderer.js `_ANIMALS.balloondog` proc 'balloon' (`_bdTick`: float, trot, nip, squeaky wobble) and
   `procSlots` (a clipless animal answering play/has). THE MARKER FACE `_bdFace`/`_bdFaceDraw`: a canvas per dog on a thin curved sheet on
   each side of the snout, 'grin' / 'toothy' (the nip) / 'wince' (hit). Display only.
+
+## THE HOURGLASS (2026-12-03, thread "Design the Hourglass unit")
+mondo picked pitch 11 of the shape-shifting pitches ("make the hourglass fan servicey, like a girl with an hourglass body"), then 12-03: "maybe we
+could use all 3? B is her base form, E is her future form, and D is her past form, similar to how the time cop works"; "kit okay as is and flip
+clearing cooldowns is fine"; home THE DESERT. Plan doc https://claude.ai/artifact/Y2kTUbgVvcbXHf2KigXARz; sources project files hourglass-unit/.
+- Race id `hourglass girl` (NOT `hourglass`: that word is the Keys' status + pickup in code). On screen "The Hourglass". Female only.
+- THREE FORMS = the Time Cop's swap: a row's `hgForm` (present / past / future) -> battle.js UNIT_ANIM_OVERRIDES['hourglass girl'] ->
+  sprites.js HOURGLASS_LOOKS (each form's 128 px Sprite AI sprite) -> RACE_MODELS_3D overrideForms (three Meshy image-to-3d bodies, Meshy's
+  rig: `races/hourglass_girl/female/Meshy_AI_hourglass_<form>_Running.glb`, optimized copies in Assets/opt/). Present = sand siren (B, her
+  base), past = desert girl (D), future = chrome future (E). A fresh life is the present form (map.js resetUnitPowerState drops `_hgTop`).
+- THE SAND RUNS (passive hgSandRuns; battle.js "THE HOURGLASS"): `unit._hgTop` = grains on top (10 when unset). `hgGrains` runs grains
+  down after the cast (_hgAfterCast); _hgCastRow bakes +5% damage a grain at the bottom (Last Grains: x(1 + 10% a grain still on top), then
+  all spent). 0 on top = STATUS hgRunOut, every hg row but Flip greyed ("⌛ Run out: Flip", TargetQuery.spellBlockReason). Flip refills and
+  clears `_spellCooldowns` (its own is stamped after, so it keeps its 4). Sandblast Blinds the first enemy on its line (_hgBlindFirst);
+  Bottom Heavy's hgHeavy (+1 DEF stage) holds her against push/pull (unitResistsDisplace).
+- Kit: T1 Sandblast (present) · T2 Pour (past) | Bottom Heavy (past) | Fast Forward (future) · T3 Flip (present) | Pinch the Waist (future)
+  · T4 Last Grains (present). Finisher "Time's Up" (borrows the petrified set piece). Fire resist, water weak. Pour dropped the plan's sand
+  heap on the square (no sand terrain in the game): it Roots 1 + Slows 2 instead.
+- Post: the Sand Sea in Giza (docs/areas/desert/districts/G.js, `native('hourglass girl', …)`), EW_RACE_BIOMES desert + ancient.
+- NOT YET: the see-through glass + the sand level moving inside her (Meshy painted the glass opaque); her own spell VFX (rows use the
+  earth element's). Probe: playtest_hourglass.js (a copy of playtest_tangram.js; SPELLS=all TIMES=c1600).
+
+## THE TOPIARY (2026-12-03, thread "Build the Topiary unit")
+The plan mondo approved 12-02 ("The Topiary: concepts and kit plan", https://claude.ai/artifact/1WPDASpXpyr72nPzTKyHhg) and his
+picks: the hedge knight with its square base taken off is the rest form, the lion / swan / elephant as drawn, the wild hedge man is
+Overgrown ("i didnt want you to change overgrown"), no pot anywhere, no gender (race 'topiary', its def under male). FIRST PASS
+numbers for the balance lab (hp 1300, atk 150, def 150, spd 90, bruiser, grass, weak to fire, resists water).
+- THE RULE, GROWING BACK (passive `tpGrowingBack`, battle.js "THE TOPIARY"): a turn it ends with no clip grows it a step
+  (`unit._tpGrowth`, max 3, chips `tpGrow1..3`): each step takes 5 % off every hit (`_tpGrowMult` in applyDamageToUnit) and heals
+  3 % of max HP at its turn start (`_tpTurnStart`). A row with `tpClip` spends it all at the cast (`_tpBeginCast` → `unit._tpSpend`):
+  +10 % damage a step on that spell's hits (`_tpSpendMult`), cleared in `_tpAfterCast`. Overgrown spends it, then sets it to 3.
+- THE SHAPES (`tpForm`): UNIT_ANIM_OVERRIDES.topiary.castSprite puts the shape on at the cast (sprites.js TOPIARY_LOOKS → the
+  def's overrideForms, each shape its own rigged model), `_tpAfterCast` adds its status, `_tpTurnEnd` ends it when its NEXT turn ends
+  (status off, roots gone, `_spriteOverride = null` → the knight). tpLion +1 ATK stage, jump +1 (getUnitJumpStat); tpSwan +2 MOV and
+  Levitating (flight; `_tpSwanLev` marks ours), landing shoves each adjacent enemy 1 square for 40 (`_tpSwanShove`); tpElephant +2 DEF
+  stage, -1 MOV, cannot be pushed (unitResistsDisplace); tpOvergrownForm blockMove + thorny roots on every free adjacent square
+  (`state._deployedObjects` rows `tpRootWall`, 60 HP, the Woods' Meshy thornvine via _DEPLOY_3D_BUILDERS).
+- THE KIT (data.js RACE_ABILITIES topiary; tree [[Clippings, Lion Clip], Swan Clip, Elephant Clip, Overgrown]): basic attack is named
+  Hedge Slap; Clippings (T1, three-wide line 3), Lion Clip (T1, chargeToTarget 3, slot tpPounce), Swan Clip (T2, leap-teleport 4, slot
+  tpGlide), Elephant Clip (T3, range 1 push 2, slot tpThrow), Overgrown (T4, self 3x3, Root 1 round).
+- THE LOOKS (three-vfx-effects.js "THE TOPIARY"): `tpLeafBurst` on every shape swap (three-renderer.js `clipFx`, host + guest each off
+  the synced look); fire('tpact') relayed: 'heap' = the death (map.js, after unit:died), 'bestinshow' = the finisher FINISHERS.topiary
+  "Best in Show" (overlay `bestInShow`: the victim's own body double tinted into a hedge statue mid-scream, leaves off the shears, a
+  drawn prize rosette pinned on). Leaves, petals, rosette are flat sprites; no modelled stand-ins. Kill switch window.EW_NO_TOPIARY_VFX.
+- HOME: The Lawn, Looking-Glass Garden (Came A Lot district L, `docs/areas/camelot/districts/L.js`, square 1, 36, west hedge, looking
+  over the board), baked into `site_prebuilt_camelot_ow_garden`.
+- OPEN: balance numbers; the shapes' own spell-cast clips are the bake tool's (Pounce, Glide, Throw); mondo's look.
+## THE NEON SIGN GIRL (2026-12-03, thread "Design the Neon Sign Girl"; mondo picked look 8A, approved the plan: "alright looks good, continue")
+Plan (Claude Doc) "Neon Sign Girl: build and kit plan" https://claude.ai/artifact/TvcKS9UkcLrL5G3SD4BkrB; mock-ups + Meshy box in
+project files `neon-sign-girl/`. Female only, race `'neon sign girl'`. Home: the Strip, outside the Casino (Disaster City E).
+- THE BODY READS FROM EVERY SIDE: 8A is a flat outline, so her outline is drawn OFF A HIDDEN BODY (three-renderer.js THE NEON SIGN
+  GIRL, `def.neon`): `ns_body` / `ns_head` / `ns_hair` draw depth + stencil only; four inverted-hull layers each (the team
+  outline's material: wide glow, glow, pink tube, white core; body + hair unmasked so folds inside the outline show, the head
+  stencil-masked so its face is its own tubes); `ns_tubes` (blue swimsuit, pink face / knees, dark cables) unlit; her team rim
+  widened behind the pink tube, no depth. Layers are `_ew_neonTwin`, NOT `_ew_silhouette` (the walk and the cine gate hide
+  those); they dim with the cloak (`_setEntrySpriteOpacity`) and hide with `cineSetUnitFade`. rig.neonMats rescale + dispose.
+- THE TRAPS (found on the board): (1) she draws in the TRANSPARENT queue at renderOrder 60+ (`NS_RO`), after the ground: drawn
+  first, her depth-only body let the ground skip her pixels and the black clear colour showed through. (2) three-post.js's style mask
+  inks every `_ew_modelSkin` mesh black (THE BOLD UNIT LINE): her parts get `_ew_modelSkin = false`, `_ew_pixelTagged`, layer 7 off.
+  (3) the hull widths are the mock's x1.5-2 (`NS_LAYERS`): the mock's widths vanish at board zoom, x2.5 blobs. (4) r186 numbers a new
+  Mesh's morph keys: the sign copies the loaded mesh's `morphTargetDictionary`. (5) the sign's upright shapes take the camera's whole
+  quaternion (a yaw-only turn reads skewed from the board's top-down camera).
+- THE LIGHT: three-post.js gives her unit lamp her pink (0xff3fae, x1.6), steady (no timer), 0 while she is invisible.
+- THE SIGN TUBE: `neon_sign_tube.glb` = one tube + its glow tube with shape keys (outline = her front outline, arrow, heart, open,
+  closed). A row's `nsShape` (battle.js _nsBeginCast -> VFX3D.fire 'nsact', relayed) hides her body, stands the tube where she
+  stands as her outline facing the camera, bends it into the shape where the shape goes (arrow flat down the lane, heart flat on
+  the zone, OPEN / CLOSED over her, outline grown for Blowout `nsBig`), holds `nsMs`, bends back, lights her up again.
+- KIT (first pass for the balance lab): basic attack = magic default (range 1; the plan's Zap reach 2 not yet: RACE_KITS row
+  is a one-liner if mondo wants it). T1 Rebend (dash 4, 60 lightning a body), T2 Neon Heart (zoneHeal 3x3 within 3, 70 x 2
+  rounds) | Flicker (invisible 1 + ATK +1), T3 OPEN (pull everyone within 3 in by 2, 60) | CLOSED (adjacent 80, push 2, Blind 1),
+  T4 Blowout (within 2, 150, Blind 1, she is Silenced 1). Rule THE GLOW = passive nsTheGlow (`revealInvisibleWithin: 1`; the round-end
+  sweep skips her while she is invisible). Weak water + sonic, resists lightning. Stats 820/230/92/58/98/118, vision 5.
+- FINISHER Sign of the Times (`overlay: 'neonSign'`, the lastCall casino staging): a double of the victim (THE REAL BODIES) is drawn
+  as a pink neon outline of itself, then goes dark (three-renderer.js SIGN OF THE TIMES).
+- Build: `python3 -I bake-neon-girl.py charactercreation <out.glb> --box <box_1.glb> --sign <tube out.glb>` (models-assets.md).

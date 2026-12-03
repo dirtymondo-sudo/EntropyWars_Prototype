@@ -7877,6 +7877,15 @@ html.ew-mobile .pause-card { max-height: calc(100dvh - 16px); }
 .hq-qj-rw { display: flex; align-items: baseline; gap: 10px; margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(184,160,96,0.28); }
 .hq-qj-rw b { font-size: 8px; letter-spacing: 0.24em; color: #b8a060; }
 .hq-qj-rw span { font-size: 11px; letter-spacing: 0.06em; color: #ece7d8; }
+/* THE QUEST LOG (12-02, mock-up v2): the tags, the optional step, the heard-of and botched cards, the two toasts */
+.hq-qj-hd .hq-lamp-chip.hq-qj-turnin { border-color: #ffb020; color: #ffb020; }
+.hq-qj-hd .hq-lamp-chip.hq-qj-heard { border-color: #99aaaa; color: #ccffdd; }
+.hq-qj-hd .hq-lamp-chip.hq-qj-botched { border-color: #ff4646; color: #ff6b6b; }
+.hq-qj.is-heard { border-style: dashed; }
+.hq-qj.is-botched { border-color: rgba(255,70,70,0.5); opacity: 0.8; }
+.hq-qj-stages li.opt i, .hq-qj-stages li.opt span { color: #7fb8ff; }
+#hqPage .hq-toast b.hq-toast-heard { color: #ccffdd; }
+#hqPage .hq-toast b.hq-toast-botched { color: #ff6b6b; }
 
 /* ══ THE MAP REMAKE (2026-11-16): THE ZONE SHEET + THE GROUND WORLD (map.js `_zm*`). The ground is a painted picture; every name,
    door and marker is sized by --zs (user units per screen pixel, set by _zmDetail) so it reads the same at every zoom. Names wear a

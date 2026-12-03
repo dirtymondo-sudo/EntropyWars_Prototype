@@ -398,6 +398,7 @@ const FINISHERS = {
     'interface':      { id: 'fin_interface', name: 'Upload Complete', glyph: '🔌', type: 'tech', sig: 'corruptedSave', built: true, tagline: 'UPLOAD COMPLETE', desc: 'The victim breaks into pixels that run up the wire into the cube. For a moment the cube wears their face. Then it smiles.' },   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) (borrows the corruptedSave staging)
     'artist':         { id: 'fin_artist', name: 'Hung in the Gallery', glyph: '🎨', type: 'human', sig: 'blurryFootage', built: true, tagline: 'OIL ON CANVAS', desc: 'The brushes paint the victim flat, stroke by stroke, into a gilt frame. A small brass plate goes under it. He signs the corner.' },   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) (borrows the blurryFootage staging)
     'tarotdactyl':    { id: 'fin_tarotdactyl', name: 'The Last Card', glyph: '🃏', type: 'anomaly', sig: 'theTower', built: true, tagline: 'XIII', desc: 'One card is left in the fan. It turns over slowly, as tall as a house, and it is Death. The reading is over.' },   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) (borrows the Fortune Teller's card staging)
+    'hourglass girl': { id: 'fin_hourglass_girl', name: "Time's Up", glyph: '⏳', type: 'anomaly', sig: 'petrified', built: true, tagline: 'EVERYONE RUNS OUT', desc: 'She turns the victim into an hourglass of their own, holds it up to the light and lets it run. The last grain drops and the glass slumps into a pile of sand.' },   // 2026-12-03 THE HOURGLASS (borrows the petrified set piece)
     'venus':          { id: 'fin_venus', name: 'Fatal Attraction', glyph: '💋', type: 'divine', sig: 'kissOfDeath', built: true, tagline: 'LOVE HURTS', desc: 'She blows one last kiss. The victim walks into it smiling, and the foam closes over where they stood.' },   // 2026-11-30 VENUS + THE EMPEROR (borrows the kissOfDeath staging; the name is a first pass)
     'emperor':        { id: 'fin_emperor', name: 'Damnatio Memoriae', glyph: '👎', type: 'human', sig: 'byOrderOf', built: true, tagline: 'STRIKE THE NAME FROM THE RECORD', desc: 'By decree the statues come down and the name is chiselled off every stone. The victim was never here.' },   // 2026-11-30 VENUS + THE EMPEROR (borrows the byOrderOf staging; the name is a first pass)
     'rider':          { id: 'fin_rider', name: 'Run Down', glyph: '🦖', type: 'human', sig: 'hitAndRun', built: true, tagline: 'THE PACK EATS FIRST', desc: 'A whoop, a run-up, and the raptor goes straight over the top of them. It comes back for the leftovers.' },   // 2026-11-30 HYPERBOLEA'S BEASTS (borrows the hitAndRun staging; the name is a first pass)
@@ -443,6 +444,8 @@ const FINISHERS = {
     'origami girl':   { id: 'fin_origami_girl', name: 'Seven Folds', glyph: '🕊', type: 'anomaly', sig: 'thousandCuts', built: true, overlay: 'sevenFolds', tagline: 'NOBODY FOLDS EIGHT', desc: 'She folds the victim in half, and again, seven times, down to a square the size of a stamp, and tucks it in her sleeve.' },   // 2026-11-27 THE ORIGAMI GIRL (mondo: "build her spells and vfx and all that") (borrows the thousandCuts staging for the paper cuts; the folding is battle.js _finSevenFolds; the name is a first pass)
     'glass saint':    { id: 'fin_glass_saint', name: 'Canonized', glyph: '⛪', type: 'divine', sig: 'flashFrozen', built: true, tagline: 'NOW IN STAINED GLASS', lines: [['⛪ CANONIZED', '🪟 NOW IN STAINED GLASS']], desc: 'The victim is set in lead and coloured glass like a church window, admired once, and shattered with a fingertip.' },   // 2026-12-03 THE STAINED GLASS SAINT (mondo picked look C, the battle angel with the visor) (borrows the Crystal Guardian's Flash Frozen staging: turned to glass, shattered)
     'tangram':        { id: 'fin_tangram', name: 'Seven Boards of Skill', glyph: '🧩', type: 'anomaly', sig: 'thousandCuts', built: true, overlay: 'sevenBoards', tagline: 'EVERY PIECE IN ITS PLACE', desc: 'Seven bright cuts slice the victim into the seven tans, wearing its own skin; the pieces fall flat and slide together into the solved square on the floor.' },   // 2026-12-02 THE TANGRAM (mondo approved the plan: "Seven Boards of Skill", 七巧板, the Chinese name of the puzzle) (borrows the thousandCuts staging for the cuts; the cutting is three-renderer.js SEVEN BOARDS OF SKILL)
+    'topiary':        { id: 'fin_topiary', name: 'Best in Show', glyph: '🏅', type: 'anomaly', sig: 'thousandCuts', built: true, overlay: 'bestInShow', tagline: 'FIRST PRIZE', desc: 'The shears flash and the victim is clipped into a hedge statue of itself, mid-scream; a prize rosette is pinned on it.' },   // 2026-12-03 THE TOPIARY (the plan mondo approved 12-02) (borrows the thousandCuts staging for the cuts; the statue is three-vfx-effects.js tpact bestinshow)
+    'neon sign girl': { id: 'fin_neon_sign_girl', name: 'Sign of the Times', glyph: '💗', type: 'anomaly', sig: 'lastCall', built: true, overlay: 'neonSign', tagline: 'CLOSED FOR GOOD', desc: 'The casino floor stands up round the victim and every light on it finds them. When the lights come down the victim is only a pink neon outline of itself, buzzing, and then the sign goes dark.' },   // 2026-12-03 THE NEON SIGN GIRL (plan approved 12-03; borrows the lastCall staging, her home is the Strip outside the Casino; the neon outline is three-renderer.js SIGN OF THE TIMES)
     'abomination':    { id: 'fin_abomination', name: 'Too Much Body', glyph: '🫀', type: 'anomaly', sig: 'blurryFootage', built: true, tagline: 'IT HAS MORE ARMS THAN YOU', desc: 'Every arm, every tentacle and every mouth it has comes down on the victim at once, and then it is a little bigger.' },   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name) (borrows the blurryFootage staging)
     'farmer':         { id: 'fin_farmer', name: 'Reap What You Sow', glyph: '🌾', type: 'human', sig: 'gardenVariety', built: true, tagline: 'HARVEST TIME', desc: 'The field comes up all at once round the victim, and the pitchfork comes down with the season.' },   // 2026-11-19 THE COMING RACES (mondo OK'd the kits) (borrows the gardenVariety staging)
     'jellyfish ufo':  { id: 'fin_jellyfish_ufo', name: 'Abyssal Glow', glyph: '🪼', type: 'anomaly', sig: 'theBloom', built: true, tagline: 'LIGHTS IN THE DEEP', desc: 'The bell lights the victim from the inside like the things that live in the dark, brighter and brighter, then everything goes dark.' },   // 2026-11-19 THE COMING RACES (mondo OK'd the kits) (borrows the theBloom staging)
@@ -705,6 +708,7 @@ const RACE_ELEMENT_AFFINITY = {
     'rider': { nature: 'resist', ice: 'weak' },   // 2026-11-30 HYPERBOLEA'S BEASTS: a jungle rider; the raptor is cold-blooded
     'mammoth': { ice: 'resist', fire: 'weak' },   // 2026-11-30 HYPERBOLEA'S BEASTS: the wool; wool burns
     'beast tamer': { nature: 'resist', psychic: 'weak' },   // 2026-11-30 HYPERBOLEA'S BEASTS: raised by the jungle; the beasts follow her mind
+    'hourglass girl': { fire: 'resist', water: 'weak' },   // 2026-12-03 THE HOURGLASS: glass is made in fire; wet sand clumps and stops running
     'venus': { water: 'resist', lightning: 'weak' },   // 2026-11-30 VENUS + THE EMPEROR: born of the sea foam; she stands in water
     'emperor': { poison: 'resist', metal: 'weak' },   // 2026-11-30 VENUS + THE EMPEROR: every dish is tasted first; the knives on the Ides of March
     'barbarian': { ice: 'resist', psychic: 'weak' },   // 2026-11-30 THE BARBARIAN + THE AMAZON: born in the cold of the steppe; a simple mind is an open door
@@ -729,6 +733,8 @@ const RACE_ELEMENT_AFFINITY = {
     'origami girl': { fire: 'weak', water: 'weak' },   // 2026-11-27 THE ORIGAMI GIRL (mondo: "weak to fire and water"): paper burns, paper soaks
     'glass saint': { sonic: 'weak', earth: 'weak', light: 'resist' },   // 2026-12-03 THE STAINED GLASS SAINT (mondo picked look C, the battle angel with the visor): a held note shatters glass, so does a rock; light pours through her
     'tangram': { fire: 'weak' },   // 2026-12-02 THE TANGRAM (plan: wood burns)
+    'topiary': { fire: 'weak', water: 'resist' },   // 2026-12-03 THE TOPIARY (plan: a hedge burns, and drinks the rain)
+    'neon sign girl': { water: 'weak', sonic: 'weak', lightning: 'resist' },   // 2026-12-03 THE NEON SIGN GIRL (plan: water shorts her out, a shout cracks the glass; she runs on current)
     'point guard': { wind: 'resist', ice: 'weak' },   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD: quick on his feet; the cold gets in his knees
     'music producer': { sonic: 'resist', water: 'weak' },   // 2026-11-24 THE MUSIC PRODUCER: he lives in the loud; water and his gear do not mix
     'streamer': { sonic: 'resist', light: 'weak' },   // 2026-11-18 THE STREAMER + E-GIRL (mondo approved the kit): the headset is on; never sees the sun
@@ -3183,6 +3189,10 @@ const RACE_PROFILES = {
         label: 'Tarotdactyl',
         types: ['anomaly']
     },
+    'hourglass girl': {   // 2026-12-03 THE HOURGLASS (mondo picked pitch 11, a fan-service girl with an hourglass body; three forms like the Time Cop)
+        label: 'The Hourglass',
+        types: ['anomaly']
+    },
     'venus': {   // 2026-11-30 VENUS + THE EMPEROR (mondo's pick 21 of the 11-29 concepts: born from the sea on her shell)
         label: 'Venus',
         types: ['divine']
@@ -3315,6 +3325,14 @@ const RACE_PROFILES = {
     },
     'snowman': {   // 2026-11-27 THE SNOWMAN (mondo: "a new character, Snowman ... unique animations for its spells") — a living snowman in parts
         label: 'Snowman',
+        types: ['anomaly']
+    },
+    'topiary': {   // 2026-12-03 THE TOPIARY (the plan mondo approved 12-02; no gender) — a clipped hedge that changes animal
+        label: 'Topiary',
+        types: ['anomaly']
+    },
+    'neon sign girl': {   // 2026-12-03 THE NEON SIGN GIRL (mondo picked look 8A: a woman-shaped neon sign, pink outline, blue swimsuit tubes, a transformer box at her waist) — female only
+        label: 'Neon Sign Girl',
         types: ['anomaly']
     },
     'tangram': {   // 2026-12-02 THE TANGRAM (mondo: "a tangram unit, similar to origami girl"; "some characters dont need a backstory, they are just cool and self explanatory") — seven wooden tans
@@ -4139,6 +4157,11 @@ const PASSIVE_DEFS = {
         id: 'cenHitAndRun', icon: '🏹', name: 'Hit and Run',
         desc: 'Half archer, half horse. Once a turn, the first time it hits an enemy it is Quickened (+1 move) until the end of its next turn, to ride away. On a turn it has moved, its basic shot cannot be dodged.',
     },
+    nsTheGlow: {   // 2026-12-03 THE NEON SIGN GIRL: THE GLOW (the round-end detection sweep, battle.js; not while she is invisible herself)
+        id: 'nsTheGlow', icon: '💗', name: 'The Glow',
+        desc: 'She is the light. At the end of each round, no enemy next to her stays invisible. (Off while she has switched herself off.)',
+        revealInvisibleWithin: 1,
+    },
     chSpirit: {   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD: battle.js THE CHEERLEADER + THE POINT GUARD (_chAfterCast)
         id: 'chSpirit', icon: '📣', name: 'Spirit',
         desc: 'Each of her spells adds 1 Spirit (up to 3). A spell she casts at 3 Spirit is a STUNT: when it lands, she and every ally within 3 heal a SMALL amount and lose 1 debuff, and the Spirit starts over.',
@@ -4146,6 +4169,10 @@ const PASSIVE_DEFS = {
     prDamsel: {   // 2026-11-24 THE PRINCESS: battle.js THE PRINCESS (_prDamselHit, from applyDamageToUnit)
         id: 'prDamsel', icon: '👑', name: 'Damsel in Distress',
         desc: 'The first time each round an enemy hits her, every ally within 3 rushes to her defence: +1 ATK stage.',
+    },
+    hgSandRuns: {   // 2026-12-03 THE HOURGLASS: battle.js THE HOURGLASS (_hgCastRow, _hgAfterCast)
+        id: 'hgSandRuns', icon: '⏳', name: 'The Sand Runs',
+        desc: 'She holds 10 grains. Her spells run grains down from her chest into her hips, and every grain at the bottom makes her spells hit 5% harder (up to +50%). With none left on top she is Run Out: only a basic attack or Flip, which puts every grain back on top and ends her cooldowns.',
     },
     vnAdored: {   // 2026-11-30 VENUS + THE EMPEROR: battle.js VENUS + THE EMPEROR (_veAdoredHit, from applyDamageToUnit)
         id: 'vnAdored', icon: '💋', name: 'Adored',
@@ -4176,6 +4203,10 @@ const PASSIVE_DEFS = {
     mmThickWool: {   // 2026-11-30 HYPERBOLEA'S BEASTS: battle.js HYPERBOLEA'S BEASTS (_mmWoolMult)
         id: 'mmThickWool', icon: '🦣', name: 'Thick Wool',
         desc: 'A coat built for the Ice Age. Takes 20% less physical damage, and cannot be knocked back.',
+    },
+    tpGrowingBack: {   // 2026-12-03 THE TOPIARY: battle.js THE TOPIARY (_tpTurnEnd, _tpGrowMult, _tpTurnStart, _tpBeginCast)
+        id: 'tpGrowingBack', icon: '🌿', name: 'Growing Back',
+        desc: 'Every turn it ends without a clip it grows a step shaggier, up to 3: each step takes 5% off every hit and heals 3% of max HP when its turn starts. The next clip spends it all: +10% damage a step.',
     },
     btBeasts: {   // 2026-11-30 HYPERBOLEA'S BEASTS: battle.js HYPERBOLEA'S BEASTS (the summon's bite + toughness, summonUnit)
         id: 'btBeasts', icon: '🦁', name: 'Raised by Beasts',
@@ -4361,11 +4392,14 @@ const RACE_PASSIVES = {
     'actor':         ['acInCharacter'],   // 2026-11-27 THE ACTOR
     'centaur':       ['cenHitAndRun'],   // 2026-11-24 THE CENTAUR
     'cheerleader':   ['chSpirit'],   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD
+    'neon sign girl': ['nsTheGlow'],   // 2026-12-03 THE NEON SIGN GIRL
     'princess':      ['prDamsel'],   // 2026-11-24 THE PRINCESS
+    'hourglass girl': ['hgSandRuns'],   // 2026-12-03 THE HOURGLASS
     'venus':         ['vnAdored'],   // 2026-11-30 VENUS + THE EMPEROR
     'emperor':       ['emAve'],   // 2026-11-30 VENUS + THE EMPEROR
     'rider':         ['rdMount'],   // 2026-11-30 HYPERBOLEA'S BEASTS
     'mammoth':       ['mmThickWool'],   // 2026-11-30 HYPERBOLEA'S BEASTS
+    'topiary':       ['tpGrowingBack'],   // 2026-12-03 THE TOPIARY
     'beast tamer':   ['btBeasts'],   // 2026-11-30 HYPERBOLEA'S BEASTS
     'barbarian':     ['bbUntamed', 'bbFury'],   // 2026-11-30 THE BARBARIAN + THE AMAZON
     'amazon':        ['amHoldGround'],   // 2026-11-30 THE BARBARIAN + THE AMAZON
@@ -4458,7 +4492,7 @@ const RACE_MERGED = { 'nun': { race: 'priest', gender: 'female' } };
 /* 👁🌑 THE REALM WINDOW: races that SEE a Shadow Realm pair on their own turns (they cannot touch it). A projecting
    spirit both sees and touches (battle.js unitSeesRealm / unitCrossesRealm). */
 const REALM_SIGHT_RACES = ['ghost', 'shadow entity'];
-const AVAILABLE_RACES = ['cherub', 'seraph', 'pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'janus', 'actor', 'octopus girl', 'saturn', 'interface', 'artist', 'tarotdactyl', 'sophia', 'archon', 'ouroboros', 'venus', 'emperor', 'witch', 'sorcerer', 'hydra', 'barbarian', 'amazon', 'rider', 'mammoth', 'beast tamer', 'tangram', 'glass saint'];
+const AVAILABLE_RACES = ['cherub', 'seraph', 'pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'janus', 'actor', 'octopus girl', 'saturn', 'interface', 'artist', 'tarotdactyl', 'sophia', 'archon', 'ouroboros', 'venus', 'emperor', 'witch', 'sorcerer', 'hydra', 'barbarian', 'amazon', 'rider', 'mammoth', 'beast tamer', 'tangram', 'hourglass girl', 'glass saint', 'topiary', 'neon sign girl'];
 /* THE COMING RACES (2026-11-19, mondo: "wire them in the game at least in the relation web, give them sprite ai portraits ... my associate
    [does] their spell and combat plan on another account"): races whose model, sprite and name are in (sprites.js RACE_MODELS_3D,
    RACE_PROFILES) but whose kit is not. They are NOT playable: the Relationship Web lists them (docs/plans/story-web/build/fresh.js).
@@ -4491,6 +4525,7 @@ const RACE_KITS = {
     'artist': { range: 3 },   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass): Brush Flick, a flicked gob of paint
     'tarotdactyl': { range: 3 },   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass): Card Flick, a thrown card
     'beast tamer': { range: 2 },   // 2026-11-30 HYPERBOLEA'S BEASTS: the basic attack is a crack of the whip
+    'hourglass girl': { range: 3 },   // 2026-12-03 THE HOURGLASS: the basic attack is a flick of sand
     'venus': { range: 3 },   // 2026-11-30 VENUS + THE EMPEROR: the basic attack is a blown kiss
     'emperor': { range: 3 },   // 2026-11-30 VENUS + THE EMPEROR: the basic attack is a pointed finger (he never touches anyone)
     'barbarian': { range: 1 },   // 2026-11-30 THE BARBARIAN + THE AMAZON: the greatsword
@@ -4663,6 +4698,7 @@ const RACE_CLASS = {
     'beast tamer': 'specialist',   // 2026-11-30 HYPERBOLEA'S BEASTS: she fights through her animals
     'artist': 'caster',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass): a controller, he sets the scene and then finishes it
     'tarotdactyl': 'support',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass): every card reads two ways
+    'hourglass girl': 'specialist',   // 2026-12-03 THE HOURGLASS: trades her sand for power, then flips for it back
     'venus': 'support',   // 2026-11-30 VENUS + THE EMPEROR: her kiss heals a friend and charms an enemy
     'emperor': 'support',   // 2026-11-30 VENUS + THE EMPEROR: he gives the verdict; the others do the fighting
     'barbarian': 'bruiser',   // 2026-11-30 THE BARBARIAN + THE AMAZON
@@ -4712,6 +4748,8 @@ const RACE_CLASS = {
     'saturn': 'caster',   // 2026-11-28 SATURN (mondo: "a large black cube with saturn's rings and a few moon, with one moon being janus"): it does not come to you
     'snowman': 'tank',   // 2026-11-27 THE SNOWMAN (mondo: "a new character, Snowman ... unique animations for its spells"): it holds a spot and the cold does the rest
     'tangram': 'specialist',   // 2026-12-02 THE TANGRAM (the plan: a mid-range skirmisher who spends his own body as ammunition)
+    'topiary': 'bruiser',   // 2026-12-03 THE TOPIARY (plan: a front-line hedge that changes shape for the job)
+    'neon sign girl': 'specialist',   // 2026-12-03 THE NEON SIGN GIRL (the plan: a mid-range trickster, every move a shape her tube bends into)
     'octopus girl': 'specialist',   // 2026-11-28 THE OCTOPUS GIRL (mondo: "the octopus girl with her tentacles separately moving"): she reels them in and holds them
     'nutcracker': 'bruiser',   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells")
     'abomination': 'bruiser',   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name)
@@ -4786,6 +4824,7 @@ const RACE_TERRAIN_PREFERENCE = {
     'interface': 'urban',   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
     'artist': 'urban',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass)
     'tarotdactyl': 'mountain',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass): the crags (Claude's pick)
+    'hourglass girl': 'desert',   // 2026-12-03 THE HOURGLASS: sand
     'venus': 'water',   // 2026-11-30 VENUS + THE EMPEROR: born of the sea
     'emperor': 'urban',   // 2026-11-30 VENUS + THE EMPEROR
     'barbarian': 'grass',   // 2026-11-30 THE BARBARIAN + THE AMAZON: the Red Steppe
@@ -4830,6 +4869,8 @@ const RACE_TERRAIN_PREFERENCE = {
     'origami girl': 'urban',   // 2026-11-27 THE ORIGAMI GIRL (mondo: "build her spells and vfx and all that"): a first pass, no home invented
     'glass saint': 'urban',   // 2026-12-03 THE STAINED GLASS SAINT (mondo picked look C, the battle angel with the visor): her home is the Vatican's Basilica, indoors
     'tangram': 'urban',   // 2026-12-02 THE TANGRAM: his home is Classroom 7 in the D.U.M.B. (mondo), indoors
+    'topiary': 'grass',   // 2026-12-03 THE TOPIARY: its home is The Lawn in the Looking-Glass Garden
+    'neon sign girl': 'urban',   // 2026-12-03 THE NEON SIGN GIRL: the Strip, outside the Casino (Disaster City's Entertainment district)
     'abomination': 'wasteland',   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name): the rot, the drains, the dark
     'farmer': 'grass',   // 2026-11-19 THE COMING RACES (mondo OK'd the kits): the fields
     'jellyfish ufo': 'deep_water',   // 2026-11-19 THE COMING RACES (mondo OK'd the kits): a sea creature: never drowns (map.js unitIsDeepWaterAdapted)
@@ -5242,6 +5283,7 @@ const RACE_BASE_STATS = {
     'interface':          { hp:  860, mp: 240, atk:  30, def:  75, mdef: 150, int: 185, vision: 4, crt: 15, spd:  90 },   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) — first pass on the caster median: frail, slow, a floating controller
     'artist':             { hp:  900, mp: 220, atk:  35, def:  80, mdef: 125, int: 170, vision: 4, crt: 15, spd: 105 },   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — first pass on the caster median
     'tarotdactyl':        { hp:  980, mp: 200, atk:  60, def:  70, mdef: 130, int: 165, vision: 6, crt: 20, spd: 135 },   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — first pass: a flying support, sees far
+    'hourglass girl':     { hp:  900, mp: 220, atk: 110, def:  65, mdef:  95, int: 120, vision: 4, crt: 18, spd: 120 },   // 2026-12-03 THE HOURGLASS — first pass beside the Origami Girl's line: glass, quick, hits harder as she empties
     'venus':              { hp:  940, mp: 240, atk:  40, def:  75, mdef: 150, int: 165, vision: 4, crt: 15, spd: 110 },   // 2026-11-30 VENUS + THE EMPEROR — first pass on the support median (the Princess's line): frail, quick, a magic support
     'emperor':            { hp: 1250, mp: 210, atk:  45, def: 105, mdef: 125, int: 155, vision: 4, crt: 12, spd:  70 },   // 2026-11-30 VENUS + THE EMPEROR — first pass on the support median: a big slow body that never swings
     'barbarian':          { hp: 1260, mp:   0, atk: 120, def:  95, mdef:  70, int:  20, vision: 3, crt: 22, spd: 110 },   // 2026-11-30 THE BARBARIAN + THE AMAZON — first pass on the Gladiator's line: more HP and ATK, less DEF, NO MP (his blows wait on cooldowns)
@@ -5287,6 +5329,8 @@ const RACE_BASE_STATS = {
     'saturn':             { hp: 1320, mp: 240, atk:  80, def: 118, mdef: 124, int: 150, vision: 4, crt: 10, spd:  78 },   // 2026-11-28 SATURN (mondo: "a large black cube with saturn's rings and a few moon, with one moon being janus") — first pass: a slow, thick caster; Five Moons is 30% of his armour at full HP and none at the end
     'snowman':            { hp: 1180, mp: 150, atk: 118, def: 128, mdef: 102, int:  92, vision: 3, crt: 10, spd:  72 },   // 2026-11-27 THE SNOWMAN (mondo: "a new character, Snowman ... unique animations for its spells") — first pass on the tank median (the Yeti's row, slower: it rolls on a ball)
     'tangram':            { hp:  940, mp: 190, atk: 112, def:  72, mdef:  84, int:  96, vision: 4, crt: 16, spd: 118 },   // 2026-12-02 THE TANGRAM (plan approved 12-02) — a first pass for the balance lab: light, quick, his hits come back to him
+    'topiary':            { hp: 1300, mp: 180, atk: 150, def: 150, mdef: 120, int:  70, vision: 4, crt: 14, spd:  90 },   // 2026-12-03 THE TOPIARY — a first pass for the balance lab: sturdy, slow, the shapes do the rest
+    'neon sign girl':     { hp:  820, mp: 230, atk:  92, def:  58, mdef:  98, int: 118, vision: 5, crt: 14, spd: 124 },   // 2026-12-03 THE NEON SIGN GIRL (plan approved 12-03) — a first pass for the balance lab: glass and current, light and quick, sees far (she is the light)
     'octopus girl':       { hp:  960, mp: 200, atk: 118, def:  92, mdef: 112, int: 120, vision: 3, crt: 16, spd: 100 },   // 2026-11-28 THE OCTOPUS GIRL (mondo: "the octopus girl with her tentacles separately moving") — first pass on the specialist median: a grappler that casts
     'nutcracker':         { hp: 1120, mp: 130, atk: 138, def: 135, mdef:  80, int:  60, vision: 3, crt: 16, spd: 110 },   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells") — first pass on the bruiser median (hard wood)
     'abomination':        { hp: 1250, mp: 150, atk: 144, def: 110, mdef:  90, int:  72, vision: 3, crt: 12, spd:  80 },   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name) — first pass from the plan: slow, heavy, its limbs are its shield; LAB LOOP 11-23 PASS 2: HP 1300→1250, ATK 150→144, M.ATK 90→72 (59.3% over 135 games)
@@ -5491,6 +5535,7 @@ const RACE_PHYSIQUE = {
     'interface':           { h: 4.50, w: 110 },   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit): her body hung on 1.4 m of wire under the server cube
     'artist':              { h: 1.78, w: 64 },   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass)
     'tarotdactyl':         { h: 2.40, w: 35 },   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass): hollow bones, crest and all
+    'hourglass girl':      { h: 1.72, w: 58 },   // 2026-12-03 THE HOURGLASS
     'venus':               { h: 1.74, w: 55 },   // 2026-11-30 VENUS + THE EMPEROR
     'emperor':             { h: 1.72, w: 120 },   // 2026-11-30 VENUS + THE EMPEROR: the plump Caesar
     'barbarian':           { h: 1.90, w: 110 },   // 2026-11-30 THE BARBARIAN + THE AMAZON
@@ -5536,6 +5581,8 @@ const RACE_PHYSIQUE = {
     'saturn':              { h: 3.40, w: 9000 },   // 2026-11-28 SATURN (mondo: "a large black cube with saturn's rings and a few moon, with one moon being janus"): a cube, a disk and five moons
     'snowman':             { h: 2.10, w: 380 },   // 2026-11-27 THE SNOWMAN (mondo: "a new character, Snowman ... unique animations for its spells"): three balls of packed snow and a top hat
     'tangram':             { h: 1.81, w: 38 },   // 2026-12-02 THE TANGRAM: seven plywood tans, 0.8 m a side square, 10 cm thick
+    'topiary':             { h: 1.90, w: 140 },   // 2026-12-03 THE TOPIARY: the hedge knight, box, yew and a rose
+    'neon sign girl':      { h: 1.66, w: 9 },   // 2026-12-03 THE NEON SIGN GIRL: glass tubes round nothing, the box at her waist
     'octopus girl':        { h: 1.75, w: 68 },   // 2026-11-28 THE OCTOPUS GIRL (mondo: "the octopus girl with her tentacles separately moving")
     'nutcracker':          { h: 1.90, w: 60 },   // 2026-11-27 THE MONSTER TRUCK + THE NUTCRACKER (mondo: "wire them up ... their unique race spells"): a man-sized toy soldier, hat included
     'abomination':         { h: 3.10, w: 420 },   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name): the assembled body is 3.1 m from the floor to the top of its head
@@ -12087,6 +12134,46 @@ const RACE_ABILITIES = {
           onAlly: { type: 'buff', kind: 'buff', cleanse: 9, statusEffects: [{ id: 'regen', duration: 3 }] },
           desc: 'XIII. Upright, on an enemy within 4: HEAVY magic damage, and if that leaves it under 20% HP it is finished. Reversed, on an ally: a new beginning, every debuff is cleansed and it gets Regen for 3 rounds. Cooldown: 4 rounds.' },
     ],
+    'hourglass girl': [
+        /* ⏳ THE HOURGLASS (2026-12-03, thread "Design the Hourglass unit"; mondo picked pitch 11, "make the hourglass fan servicey, like a
+           girl with an hourglass body"; the kit he approved 12-03, "kit okay as is and flip clearing cooldowns is fine"). FIRST PASS
+           (numbers for the balance lab). THREE FORMS like the Time Cop (mondo 12-03): `hgForm` = the form a row puts on (present = the
+           sand siren, her base; past = the desert girl; future = chrome future), sprites.js HOURGLASS_LOOKS. Her rule, THE SAND RUNS
+           (passive hgSandRuns, battle.js "THE HOURGLASS"): 10 grains; `hgGrains` = what a row runs down; every grain at the bottom is
+           +5% to the row's damage; 0 on top = Run Out (only a basic attack or Flip). `hgFlip` refills and ends her other cooldowns,
+           `hgLast` spends what is left (+10% a grain). Notes: docs/notes/champions-combat.md "THE HOURGLASS". */
+        { id: 'hgSandblast', name: 'Sandblast', tier: 1, families: ['hourglass'], cost: 25, apCost: 1, spellType: 'anomaly', hgForm: 'present', hgGrains: 1, hgBlindFirst: 1,
+          animClip: { name: 'Charged_Spell_Cast_1', lib: 8, ts: 1.4, trim: [1.0, 3.0], strikeAt: 1.98 },
+          element: 'earth', type: 'damage', kind: 'line', damageType: 'physical', dmg: 70, range: 4, lineWidth: 1,
+          desc: 'Her waist pinches and a jet of sand shoots out of her palm down a line of 4: WEAK physical damage to every enemy on it, and the first one is Blinded for 1 round. Runs 1 grain. PRESENT form.' },
+        { id: 'hgPour', name: 'Pour', tier: 2, families: ['hourglass'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'anomaly', hgForm: 'past', hgGrains: 2,
+          animClip: { name: 'Grip_and_Throw_Down', lib: 8, ts: 1.45, trim: [1.9, 3.9], strikeAt: 3.55 },
+          element: 'earth', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 75, range: 3,
+          statusEffects: [{ id: 'root', duration: 1 }, { id: 'slow', duration: 2 }],
+          desc: 'She tips forward like a turned hourglass and pours a heap of sand over a Single Enemy within 3: WEAK magic damage, Rooted for 1 round and Slowed for 2 (the sand clings). Runs 2 grains. PAST form. Cooldown: 2 rounds.' },
+        { id: 'hgBottomHeavy', name: 'Bottom Heavy', tier: 2, families: ['hourglass'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'anomaly', hgForm: 'past', hgGrains: 3,
+          animClip: { name: 'Step_Hip_Hop_Dance', lib: 10, ts: 1.4, trim: [0.2, 2.2], strikeAt: 1.0 },
+          element: 'earth', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 100, range: 1, pushDistance: 2,
+          selfStatusAfter: [{ id: 'hgHeavy', duration: 2 }],
+          desc: 'All the sand drops into her hips and she hip-checks an enemy next to her: MEDIUM physical damage, knocked back 2 squares. Until her next turn ends she cannot be pushed or pulled and has +1 DEF stage. Runs 3 grains. PAST form. Cooldown: 2 rounds.' },
+        { id: 'hgFastForward', name: 'Fast Forward', tier: 2, families: ['hourglass'], cost: 45, apCost: 1, cooldownRounds: 2, spellType: 'anomaly', hgForm: 'future', hgGrains: 2,
+          animClip: { name: 'Punch_Pose', lib: 9, ts: 1.05, trim: [0.75, 2.2], strikeAt: 1.35 },
+          element: 'earth', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 85, range: 4, chargeToTarget: true,
+          statusEffects: [{ id: 'slow', duration: 1 }],
+          desc: 'She is already where she is going: she reappears beside a Single Enemy up to 4 squares away and strikes. WEAK physical damage, and it is Slowed for 1 round. Runs 2 grains. FUTURE form. Cooldown: 2 rounds.' },
+        { id: 'hgFlip', name: 'Flip', tier: 3, families: ['hourglass'], cost: 40, apCost: 1, cooldownRounds: 4, spellType: 'anomaly', hgForm: 'present', hgFlip: true,
+          animClip: { name: 'Backflip_inplace', lib: 10, ts: 1.5, trim: [0, 2.1], strikeAt: 1.5 },
+          type: 'buff', kind: 'buff', range: 0, statusEffects: [{ id: 'hgFlipped', duration: 1 }],
+          desc: 'She flips over and lands the other way up: every grain is back on top (her damage bonus starts again from 0) and every other cooldown she has ends. PRESENT form. Cooldown: 4 rounds.' },
+        { id: 'hgPinch', name: 'Pinch the Waist', tier: 3, families: ['hourglass'], cost: 60, apCost: 1, cooldownRounds: 3, spellType: 'anomaly', hgForm: 'future', hgGrains: 0,
+          animClip: { name: 'Magic_Genie', lib: 9, ts: 1.3, trim: [3.2, 5.0], strikeAt: 4.4 },
+          type: 'debuff', kind: 'debuff', range: 4, statusEffects: [{ id: 'stun', duration: 1 }],
+          desc: 'She squeezes her waist shut with both hands and the sand stops, and so does time round a Single Enemy within 4: Stunned for 1 round. No grain runs. FUTURE form. Cooldown: 3 rounds.' },
+        { id: 'hgLastGrains', name: 'Last Grains', tier: 4, families: ['hourglass'], cost: 90, apCost: 1, cooldownRounds: 3, spellType: 'anomaly', hgForm: 'present', hgLast: true,
+          animClip: { name: 'Punch_Forward_with_Both_Fists', lib: 8, ts: 1.2, trim: [0.75, 2.3], strikeAt: 1.5 },
+          element: 'earth', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 150, range: 4,
+          desc: 'Every grain she has left runs into her fist: HEAVY physical damage to a Single Enemy within 4, +10% more for each grain still on top, and all of them are spent (she is Run Out until she flips). PRESENT form. Cooldown: 3 rounds.' },
+    ],
     'venus': [
         /* VENUS (2026-11-30, thread "Build Venus and Emperor spells"; mondo's pick 21 of the 11-29 concepts, born from the sea on her
            shell; the kit is Claude's first pass, waiting for his look). A support who never strikes: her kiss heals a friend and
@@ -13313,6 +13400,60 @@ const RACE_ABILITIES = {
         { id: 'gsShatteredSaint', name: 'Shattered Saint', tier: 4, families: ['stainedglass'], cost: 90, apCost: 1, cooldownRounds: 3, spellType: 'divine',
           type: 'damage', kind: 'barrage', damageType: 'physical', dmg: 110, range: 0, aoeOriginSelf: true, aoeRadius: 3, gsCrack: 3,
           desc: 'She comes fully apart and every pane flies at the enemy: MEDIUM physical damage to All Enemies within 3 squares, then she welds back. CRACKED: all three steps until her next turn starts. Cooldown: 3 rounds.' },
+    ],
+    'topiary': [
+        /* 🌿 THE TOPIARY (2026-12-03, the plan mondo approved 12-02, his picks 12-03: the hedge knight at rest, the wild hedge man is
+           Overgrown, no gender). FIRST PASS (numbers for the balance lab). Its rule, GROWING BACK (passive tpGrowingBack, battle.js
+           "THE TOPIARY"): a turn it ends without a clip grows it a step (max 3: 5% off every hit, 3% heal at turn start a step); a
+           `tpClip` row spends it all for +10% damage a step. `tpForm` = the shape it is clipped into (its own rigged model, sprites.js
+           RACE_MODELS_3D topiary overrideForms), held until its next turn ends. Notes: docs/notes/champions-combat.md "THE TOPIARY". */
+        { id: 'tpClippings', name: 'Clippings', tier: 1, families: ['topiary'], cost: 25, apCost: 1, spellType: 'anomaly',
+          element: 'nature', type: 'damage', kind: 'line', damageType: 'physical', dmg: 85, range: 3, lineWidth: 3, tpClip: true,
+          animSlot: 'castMagic', animStrikeMs: 520,
+          desc: 'It shakes itself and a spray of cut leaves and twigs flies off. Deals WEAK physical damage to All Enemies in a three-wide spray 3 squares long. A clip: spends GROWING BACK (+10% a step).' },
+        { id: 'tpLionClip', name: 'Lion Clip', tier: 1, families: ['topiary'], cost: 30, apCost: 1, cooldownRounds: 1, spellType: 'anomaly',
+          element: 'nature', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 100, range: 3, chargeToTarget: true, tpClip: true, tpForm: 'lion',
+          animSlot: 'tpPounce', animStrikeMs: 640,
+          desc: 'Clipped into a lion, it leaps up to 3 squares and pounces on a Single Enemy: MEDIUM physical damage. It holds the lion until its next turn ends: +1 ATK stage and jumps 1 higher. Cooldown: 1 round.' },
+        { id: 'tpSwanClip', name: 'Swan Clip', tier: 2, families: ['topiary'], cost: 45, apCost: 1, cooldownRounds: 2, spellType: 'anomaly',
+          element: 'wind', type: 'utility', kind: 'teleport', range: 4, teleportDistance: 4, leap: true, tpClip: true, tpForm: 'swan',
+          animSlot: 'tpGlide', animStrikeMs: 600,
+          desc: 'Clipped into a swan, it glides to a free square up to 4 away, over water, pits and hazards, and lands with the wings flung wide: every enemy beside it takes 40 and is shoved 1 square. It holds the swan until its next turn ends: +2 MOV and it flies. Cooldown: 2 rounds.' },
+        { id: 'tpElephantClip', name: 'Elephant Clip', tier: 3, families: ['topiary'], cost: 60, apCost: 1, cooldownRounds: 2, spellType: 'anomaly',
+          element: 'nature', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 130, range: 1, pushDistance: 2, tpClip: true, tpForm: 'elephant',
+          animSlot: 'tpThrow', animStrikeMs: 700,
+          desc: 'Clipped into an elephant, it wraps the trunk round an adjacent enemy and throws it: MEDIUM physical damage and 2 squares back. It holds the elephant until its next turn ends: +2 DEF stage, cannot be pushed or pulled, -1 MOV. Cooldown: 2 rounds.' },
+        { id: 'tpOvergrown', name: 'Overgrown', tier: 4, families: ['topiary'], cost: 90, apCost: 1, cooldownRounds: 3, spellType: 'anomaly',
+          element: 'nature', type: 'damage', kind: 'aoe', damageType: 'physical', dmg: 110, range: 0, aoeRadius: 1, aoeOriginSelf: true, tpClip: true, tpForm: 'overgrown',
+          statusEffects: [{ id: 'root', duration: 1 }],
+          animSlot: 'castAOE', animStrikeMs: 700,
+          desc: 'It stops being clipped at all and bursts into a wild hedge: MEDIUM physical damage to All Enemies next to it and they are Rooted for 1 round; thorny roots wall every free square beside it, and GROWING BACK goes straight to 3. It holds the wild shape until its next turn ends and cannot move. Cooldown: 3 rounds.' },
+    ],
+    'neon sign girl': [
+        /* 💗 THE NEON SIGN GIRL (2026-12-03, thread "Design the Neon Sign Girl"; mondo picked look 8A, "alright looks good,
+           continue" to the plan). FIRST PASS (numbers for the balance lab). Her one pink tube bends into each move's shape
+           (`nsShape`: battle.js _nsBeginCast -> VFX3D.fire 'nsact' -> three-renderer.js THE SIGN TUBE; `nsBig` = grown). Her rule
+           THE GLOW (passive nsTheGlow): she is the light, so no enemy next to her stays invisible past the round's end (not while
+           she is invisible herself). Notes: docs/notes/champions-combat.md "THE NEON SIGN GIRL". */
+        { id: 'nsRebend', name: 'Rebend', tier: 1, families: ['neon'], cost: 25, apCost: 1, spellType: 'anomaly',
+          element: 'lightning', type: 'damage', kind: 'dash', damageType: 'magic', dmg: 0, range: 4, dashDamage: 60, nsShape: 'arrow', nsMs: 1100,
+          desc: 'Bends herself into a neon arrow and shoots straight down a lane up to 4 squares: WEAK lightning damage to every enemy on the way, and she stands up again at the end.' },
+        { id: 'nsNeonHeart', name: 'Neon Heart', tier: 2, families: ['neon'], cost: 50, apCost: 1, cooldownRounds: 3, spellType: 'anomaly',
+          element: 'light', type: 'utility', kind: 'zoneHeal', range: 3, aoeRadius: 1, zoneDuration: 2, healPerTurn: 70, nsShape: 'heart', nsMs: 1500,
+          desc: 'Lays a big pink heart on the floor over a 3×3 within 3, for 2 rounds: every ally standing in it heals a MEDIUM amount each round. Cooldown: 3 rounds.' },
+        { id: 'nsFlicker', name: 'Flicker', tier: 2, families: ['neon'], cost: 40, apCost: 1, cooldownRounds: 3, spellType: 'anomaly',
+          element: 'lightning', type: 'buff', kind: 'buff', range: 0, statStageBoost: { atk: 1 }, statusEffects: [{ id: 'invisible', duration: 1 }],
+          desc: 'Switches herself off. Invisible for a round (until she attacks), her light goes out with her, and her next hit comes out of the dark: +1 ATK stage. Cooldown: 3 rounds.' },
+        { id: 'nsOpen', name: 'OPEN', tier: 3, families: ['neon'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'anomaly',
+          element: 'lightning', type: 'damage', kind: 'aoePull', damageType: 'magic', dmg: 60, range: 0, aoeOriginSelf: true, aoeRadius: 3, pullToCenter: true, pullDistance: 2, nsShape: 'open', nsMs: 1400,
+          desc: 'Lights up as OPEN and they all come in. Every enemy within 3 is pulled 2 squares toward her and takes WEAK lightning damage. Cooldown: 2 rounds.' },
+        { id: 'nsClosed', name: 'CLOSED', tier: 3, families: ['neon'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'anomaly',
+          element: 'lightning', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 80, range: 0, aoeOriginSelf: true, aoeRadius: 1, pushDistance: 2, statusEffects: [{ id: 'blind', duration: 1 }], nsShape: 'closed', nsMs: 1400,
+          desc: 'Flashes CLOSED in their faces. WEAK lightning damage to All Enemies next to her, pushes them back 2 squares and Blinds them for 1 round. Cooldown: 2 rounds.' },
+        { id: 'nsBlowout', name: 'Blowout', tier: 4, families: ['neon'], cost: 90, apCost: 1, cooldownRounds: 3, spellType: 'anomaly',
+          element: 'lightning', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 150, range: 0, aoeOriginSelf: true, aoeRadius: 2, statusEffects: [{ id: 'blind', duration: 1 }],
+          selfStatusAfter: [{ id: 'silence', duration: 1 }], nsShape: 'outline', nsBig: true, nsMs: 1300,
+          desc: 'Every bulb at once. HEAVY lightning damage to All Enemies within 2 and Blinds them for 1 round; the surge burns her out: Silenced for 1 round. Cooldown: 3 rounds.' },
     ],
     'tangram': [
         /* 🧩 THE TANGRAM (2026-12-02, mondo: "a tangram unit, similar to origami girl ... seven flat polygons ... put together to form
@@ -17458,6 +17599,48 @@ const STATUS_DEFS = {
             if (typeof forceGroundUnit === 'function') forceGroundUnit(unit, { byLabel: 'as she unfolds' });
         }
     },
+    /* 🌿 THE TOPIARY (2026-12-03): the shapes it is clipped into, held until its next turn ends (battle.js _tpTurnEnd), and the growth
+       of GROWING BACK (unit._tpGrowth; one chip at a time). three-renderer.js draws the shape from unit._spriteOverride (the state sync).
+       dispelProof: a cleanse does not unclip a hedge. */
+    tpLion: {
+        icon: '🦁', glyph: '🦁', short: 'LIO', label: 'Lion Clip', colorText: 'clipped into a lion (+1 jump)',
+        kind: 'buff', category: 'buff', stack: 'replace', dispelProof: true,
+        stageMod: { atk: 1 },
+        iconSrc: createStatusIconDataUri('🦁', '#16261a', '#eaf6e0', '#4c9a3a')
+    },
+    tpSwan: {
+        icon: '🦢', glyph: '🦢', short: 'SWN', label: 'Swan Clip', colorText: 'clipped into a swan',
+        kind: 'buff', category: 'buff', stack: 'replace', dispelProof: true,
+        moveDelta: 2,
+        iconSrc: createStatusIconDataUri('🦢', '#16261a', '#eaf6e0', '#4c9a3a')
+    },
+    tpElephant: {
+        icon: '🐘', glyph: '🐘', short: 'ELE', label: 'Elephant Clip', colorText: 'clipped into an elephant (cannot be pushed or pulled)',
+        kind: 'buff', category: 'buff', stack: 'replace', dispelProof: true,
+        stageMod: { def: 2 }, moveDelta: -1,
+        iconSrc: createStatusIconDataUri('🐘', '#16261a', '#eaf6e0', '#4c9a3a')
+    },
+    tpOvergrownForm: {
+        icon: '🌳', glyph: '🌳', short: 'OVG', label: 'Overgrown', colorText: 'grown wild (cannot move)',
+        kind: 'buff', category: 'buff', stack: 'replace', dispelProof: true,
+        blockMove: true,
+        iconSrc: createStatusIconDataUri('🌳', '#16261a', '#eaf6e0', '#2e6a2a')
+    },
+    tpGrow1: {
+        icon: '🌿', glyph: '🌿', short: 'GR1', label: 'Growing Back 1', colorText: 'grown a step shaggier',
+        kind: 'buff', category: 'buff', stack: 'replace', dispelProof: true,
+        iconSrc: createStatusIconDataUri('🌿', '#16261a', '#eaf6e0', '#6ab84a')
+    },
+    tpGrow2: {
+        icon: '🌿', glyph: '🌿', short: 'GR2', label: 'Growing Back 2', colorText: 'grown two steps shaggier',
+        kind: 'buff', category: 'buff', stack: 'replace', dispelProof: true,
+        iconSrc: createStatusIconDataUri('🌿', '#16261a', '#eaf6e0', '#6ab84a')
+    },
+    tpGrow3: {
+        icon: '🌿', glyph: '🌿', short: 'GR3', label: 'Growing Back 3', colorText: 'grown wild (3 steps)',
+        kind: 'buff', category: 'buff', stack: 'replace', dispelProof: true,
+        iconSrc: createStatusIconDataUri('🌿', '#16261a', '#eaf6e0', '#6ab84a')
+    },
     /* 🧩 THE TANGRAM (2026-12-02): his shapes, held until his next turn ends (battle.js _tgTurnEnd), and Incomplete while a tan is
        out (THE LOOSE TANS). three-renderer.js THE TANGRAM draws the shape from these, so the guest sees it from the state sync.
        dispelProof: a cleanse does not put a puzzle back together. */
@@ -17476,6 +17659,25 @@ const STATUS_DEFS = {
         icon: '🌀', glyph: '🌀', short: 'PIN', label: 'Pinwheel', colorText: 'spinning as the pinwheel',
         kind: 'buff', category: 'buff', stack: 'replace', dispelProof: true,
         iconSrc: createStatusIconDataUri('🌀', '#1e1a14', '#fff4e0', '#e0602a')
+    },
+    /* ⏳ THE HOURGLASS (2026-12-03): Bottom Heavy's low, sand-filled stance (cannot be pushed or pulled: battle.js unitResistsDisplace),
+       the Flip's brief turn, and Run Out (no sand on top: only a basic attack or Flip; battle.js THE HOURGLASS). dispelProof: a cleanse
+       does not move sand. */
+    hgHeavy: {
+        icon: '⏳', glyph: '⏳', short: 'HVY', label: 'Bottom Heavy', colorText: 'all her sand in her hips (cannot be pushed or pulled)',
+        kind: 'buff', category: 'buff', stack: 'replace', dispelProof: true,
+        stageMod: { def: 1 },
+        iconSrc: createStatusIconDataUri('⏳', '#1e1a14', '#fff4e0', '#d8a040')
+    },
+    hgFlipped: {
+        icon: '🔄', glyph: '🔄', short: 'FLP', label: 'Flipped', colorText: 'turned over, the sand running again',
+        kind: 'buff', category: 'buff', stack: 'replace', dispelProof: true,
+        iconSrc: createStatusIconDataUri('🔄', '#1e1a14', '#fff4e0', '#e8c070')
+    },
+    hgRunOut: {
+        icon: '⌛', glyph: '⌛', short: 'OUT', label: 'Run Out', colorText: 'no sand left on top (only a basic attack or Flip)',
+        kind: 'debuff', category: 'status', stack: 'replace', dispelProof: true,
+        iconSrc: createStatusIconDataUri('⌛', '#1e1a14', '#fff4e0', '#8a6a3a')
     },
     tgScattered: {
         icon: '🧩', glyph: '🧩', short: 'SCT', label: 'Dissected', colorText: 'scattered over the board',
@@ -24133,10 +24335,12 @@ const EW_RACE_BIOMES = {
     'interface': ['neon_city', 'clandestine'],   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) — no home given yet (asked mondo): The Internet and The D.U.M.B. look like her
     'artist': ['urban'],   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — no home given (asked mondo): a stand-in
     'tarotdactyl': ['inner_earth', 'ancient'],   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — no home given (asked mondo): the Dinosaur's lands as a stand-in
+    'hourglass girl': ['desert', 'ancient'],   // 2026-12-03 THE HOURGLASS — her home is THE DESERT (mondo 12-03)
     'venus': ['tropical', 'divine'],   // 2026-11-30 VENUS + THE EMPEROR — no home given yet (the board: "Aphrodite or Venus may be added later"); the sea and the gods' places are a stand-in
     'emperor': ['ancient', 'stadium'],   // 2026-11-30 VENUS + THE EMPEROR — no home given yet; the Gladiator's places are a stand-in
     'rider': ['ancient', 'forest'],   // 2026-11-30 HYPERBOLEA'S BEASTS: Hyperbolea (the sword-and-sorcery land; on the surface south of Came A Lot since 11-30, so no longer inner_earth)
     'mammoth': ['ancient', 'polar'],   // 2026-11-30 HYPERBOLEA'S BEASTS (Hyperbolea on the surface since 11-30)
+    'topiary': ['arthurian'],   // 2026-12-03 THE TOPIARY (home: the Looking-Glass Garden, Came A Lot)
     'beast tamer': ['ancient', 'tropical'],   // 2026-11-30 HYPERBOLEA'S BEASTS (Hyperbolea on the surface since 11-30)
     'barbarian': ['ancient'],   // 2026-11-30 THE BARBARIAN + THE AMAZON — Hyperbolea (the land the Flood never reached; on the surface south of Came A Lot since 11-30)
     'amazon': ['ancient'],   // 2026-11-30 THE BARBARIAN + THE AMAZON — Hyperbolea (on the surface since 11-30)
@@ -24154,6 +24358,7 @@ const EW_RACE_BIOMES = {
     'actor': ['urban'],   // 2026-11-27 THE ACTOR — a first pass (the Hollywood Hills are Disaster City's)
     'centaur': ['ancient', 'forest'],   // 2026-11-24 THE CENTAUR — Mount Olympus and its woods (Claude's pick: mondo named no home)
     'cheerleader': ['urban'],   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD — Disaster City University (the DCU Aftershocks)
+    'neon sign girl': ['urban', 'neon_city'],   // 2026-12-03 THE NEON SIGN GIRL — the Strip, outside the Casino
     'princess': ['arthurian'],   // 2026-11-24 THE PRINCESS — Came A Lot
     'leopard girl': ['urban', 'tropical'],   // 2026-11-27 THE NEW RACES 5 — The Strip's stage (the Cats-musical fur), the jungle (Claude's pick)
     'draconian': ['ancient', 'desert'],   // 2026-11-27 THE NEW RACES 5 — Giza (his canon: the Draconians came for Egypt)
@@ -24854,6 +25059,7 @@ const RACE_TREE = {
     'rider':         ['rdPounce', 'rdTailSweep', 'rdRunDown', 'rdPackRoar'],   // 2026-11-30 HYPERBOLEA'S BEASTS: mounted; on foot the same slots hold RIDER_FOOT_SPELLS
     'mammoth':       ['mmTuskToss', 'mmStampede', 'mmTrumpet', 'mmQuake'],   // 2026-11-30 HYPERBOLEA'S BEASTS
     'beast tamer':   ['btCallLion', 'raceWolfPack', 'btSicEm', 'raceElephant'],   // 2026-11-30 HYPERBOLEA'S BEASTS: her lion and Sic 'Em + the handler's wolves and elephant
+    'hourglass girl': ['hgSandblast', ['hgPour', 'hgBottomHeavy', 'hgFastForward'], ['hgFlip', 'hgPinch'], 'hgLastGrains'],   // 2026-12-03 THE HOURGLASS: her seven (mondo: "kit okay as is")
     'venus':         ['vnKiss', 'vnApple', 'vnFoam', 'vnDesire'],   // 2026-11-30 VENUS + THE EMPEROR: her own four
     'emperor':       ['emThumbsDown', 'emThumbsUp', 'emBread', 'emRome'],   // 2026-11-30 VENUS + THE EMPEROR: his own four
     'barbarian':     ['bbCleave', 'bbLeap', 'bbBloodUp', 'bbWhirlwind'],   // 2026-11-30 THE BARBARIAN + THE AMAZON: his own four
@@ -24899,6 +25105,8 @@ const RACE_TREE = {
     'origami girl':  ['ogSwordigami', ['ogKamikaze', 'ogPaperStar'], ['ogPickANumber', 'ogPaperFan'], 'ogThousandCranes'],   // 2026-11-27 THE ORIGAMI GIRL (mondo: "build her spells and vfx and all that"): her own four + two more folds
     'glass saint':   ['gsShardLance', ['gsRoseWindow', 'gsRefraction'], ['gsStainedShield', 'gsKaleidoscope'], 'gsShatteredSaint'],   // 2026-12-03 THE STAINED GLASS SAINT (mondo picked look C, the battle angel with the visor): Origami Girl's layout
     'tangram':       ['tgTanToss', ['tgRocket', 'tgArrowfish'], ['tgSquareOne', 'tgPinwheel'], 'tgDissection'],   // 2026-12-02 THE TANGRAM (mondo approved the plan's kit, Origami Girl's layout)
+    'topiary':       [['tpClippings', 'tpLionClip'], 'tpSwanClip', 'tpElephantClip', 'tpOvergrown'],   // 2026-12-03 THE TOPIARY (the plan's kit, mondo approved 12-02)
+    'neon sign girl': ['nsRebend', ['nsNeonHeart', 'nsFlicker'], ['nsOpen', 'nsClosed'], 'nsBlowout'],   // 2026-12-03 THE NEON SIGN GIRL (mondo approved the plan's kit 12-03)
     'abomination':   ['abGrasp', 'abManyMouths', 'abBoneCage', 'abUnfold'],   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name): its own four
     'farmer':        ['nrPitchforkJab', ['nrSowField', 'nrHayBale'], 'nrGetOffMyLand', 'nrHarvestMoon'],   // 2026-11-19 THE COMING RACES (mondo OK'd the kits)
     'jellyfish ufo': ['nrPincerClaw', ['nrBioLash', 'nrJetPulse'], 'nrVenomInjector', 'nrAbyssalOverload'],   // 2026-11-19 THE COMING RACES (mondo OK'd the kits)
@@ -27275,6 +27483,16 @@ const SPELL_FAMILIES = {
         unique: 'tarotdactyl',
         identity: { who: ['Tarotdactyl', 'Reader', 'Dealer'], adj: ['Upright', 'Reversed', 'Fated'], look: ['a sun on one wing and a moon on the other', 'four cards floating in a fan', 'a painted eye on its crest'], vibe: ['every card reads two ways', 'deals from the air'] }
     },
+    hourglass: {   // 2026-12-03 THE HOURGLASS — the Hourglass's own
+        id: 'hourglass',
+        name: 'The Hourglass',
+        glyph: '⏳',
+        color: '#e8c070',
+        kind: 'signature',
+        desc: 'A girl whose body is an hourglass of glass and running sand: every spell runs the sand lower and hits harder, and when it runs out she flips herself over and starts again. Past, present and future are three forms of her.',
+        unique: 'hourglass girl',
+        identity: { who: ['Hourglass', 'Timekeeper', 'Sand Siren'], adj: ['Glass', 'Running', 'Golden'], look: ['a glass body', 'sand through a narrow waist', 'hair of falling sand'], vibe: ['flips herself over', 'runs out on purpose'] }
+    },
     venus: {   // 2026-11-30 VENUS + THE EMPEROR — Venus's own
         id: 'venus',
         name: 'Venus',
@@ -27614,6 +27832,26 @@ const SPELL_FAMILIES = {
         desc: 'A toy soldier with a jaw for cracking nuts: it clacks, marches, cracks the shell open and dances the suite.',
         unique: 'nutcracker',
         identity: { who: ['Nutcracker', 'Toy Soldier', 'The Captain'], adj: ['Wooden', 'Painted', 'Clacking'], look: ['a tall black shako', 'a red coat with gold frogging', 'a white beard on a jaw that drops'], vibe: ['stands to attention', 'cracks anything'] }
+    },
+    topiary: {   // 2026-12-03 THE TOPIARY (the plan mondo approved 12-02) — the Topiary's own
+        id: 'topiary',
+        name: 'Topiary',
+        glyph: '🌿',
+        color: '#4c9a3a',
+        kind: 'signature',
+        desc: 'A clipped hedge that is clipped again for the job: a lion that pounces, a swan that glides, an elephant that throws, and when the shears stop, a wild hedge that roots everything round it.',
+        unique: 'topiary',
+        identity: { who: ['Topiary', 'Hedge Knight', 'Best in Show'], adj: ['Clipped', 'Evergreen', 'Prize-Winning'], look: ['box and yew clipped into a knight', 'a white rose half painted red', 'a lion, a swan, an elephant'], vibe: ['grows back shaggier every turn', 'always clipped for the job'] }
+    },
+    neon: {   // 2026-12-03 THE NEON SIGN GIRL (plan approved 12-03) — the Neon Sign Girl's own
+        id: 'neon',
+        name: 'Neon',
+        glyph: '💗',
+        color: '#ff3fae',
+        kind: 'signature',
+        desc: 'One pink glass tube in the shape of a woman, bent on the spot into whatever the job needs: an arrow down a lane, a heart on the floor, OPEN, CLOSED, or every bulb at once.',
+        unique: 'neon sign girl',
+        identity: { who: ['Neon Sign Girl', 'Open 24 Hours', 'The Pink Outline'], adj: ['Buzzing', 'Pink', 'Hot-wired'], look: ['a woman drawn in one pink tube', 'a blue swimsuit in glass', 'a humming transformer box at her waist'], vibe: ['never flickers', 'always open'] }
     },
     tangram: {   // 2026-12-02 THE TANGRAM (mondo approved the plan) — the Tangram's own
         id: 'tangram',
@@ -29978,6 +30216,7 @@ const RACE_FAMILIES = {
     'interface': ['interface', 'computerhacking', 'lightning', 'glitch'],   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
     'artist': ['artist', 'trickery', 'stagepresence', 'psychadelic'],   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass)
     'tarotdactyl': ['tarotdactyl', 'fortunetelling', 'astral', 'wind'],   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass)
+    'hourglass girl': ['hourglass', 'temporal', 'desertacclimation'],   // 2026-12-03 THE HOURGLASS
     'venus': ['venus', 'seduction', 'water', 'healingmagic'],   // 2026-11-30 VENUS + THE EMPEROR
     'emperor': ['emperor', 'gladiatorial', 'royalty', 'fire'],   // 2026-11-30 VENUS + THE EMPEROR
     'rider': ['rider', 'apexpredator', 'horsebackriding', 'huntingskills'],   // 2026-11-30 HYPERBOLEA'S BEASTS
@@ -30026,6 +30265,8 @@ const RACE_FAMILIES = {
     'origami girl': ['origami', 'swordsmanship', 'fortunetelling', 'ninjutsu', 'trickery'],   // 2026-11-27 THE ORIGAMI GIRL (mondo: "build her spells and vfx and all that"): paper, a blade, the fortune game, the throwing star, a trick of the hands
     'glass saint': ['stainedglass', 'angelic', 'light', 'holyorders'],   // 2026-12-03 THE STAINED GLASS SAINT (mondo picked look C, the battle angel with the visor): her panes, the host of heaven, the light through a window, the church
     'tangram': ['tangram', 'fractal', 'ninjutsu', 'trickery'],   // 2026-12-02 THE TANGRAM (plan approved 12-02): the tans, the shapes, the shuriken throw, the sleight of hand
+    'topiary': ['topiary', 'nature', 'agriculture', 'beastabilities'],   // 2026-12-03 THE TOPIARY (plan approved 12-02): the shears, the garden, the gardener's year, the animals it is clipped into
+    'neon sign girl': ['neon', 'lightning', 'trickery'],   // 2026-12-03 THE NEON SIGN GIRL (plan approved): the sign tube, the current, the vanishing act
     'abomination': ['abomination', 'nightmares', 'cosmic', 'shadow'],   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name)
     'farmer': ['farming', 'agriculture', 'humangrit', 'teamwork'],   // 2026-11-19 THE COMING RACES (mondo OK'd the kits)
     'jellyfish ufo': ['bioelectric', 'jellyfish', 'lightning', 'deepsea'],   // 2026-11-19 THE COMING RACES (mondo OK'd the kits)
@@ -30679,6 +30920,7 @@ const CAMPAIGN_RACE_PRICES = {
   'rider': 450,   // 2026-11-30 HYPERBOLEA'S BEASTS
   'mammoth': 500,   // 2026-11-30 HYPERBOLEA'S BEASTS
   'beast tamer': 450,   // 2026-11-30 HYPERBOLEA'S BEASTS
+  'hourglass girl': 450,   // 2026-12-03 THE HOURGLASS
   'venus': 500,   // 2026-11-30 VENUS + THE EMPEROR
   'emperor': 450,   // 2026-11-30 VENUS + THE EMPEROR
   'barbarian': 400,   // 2026-11-30 THE BARBARIAN + THE AMAZON
@@ -30724,6 +30966,8 @@ const CAMPAIGN_RACE_PRICES = {
   'origami girl': 400,   // 2026-11-27 THE ORIGAMI GIRL (mondo: "build her spells and vfx and all that")
   'glass saint': 400,   // 2026-12-03 THE STAINED GLASS SAINT (mondo picked look C, the battle angel with the visor)
   'tangram': 400,   // 2026-12-02 THE TANGRAM (plan approved 12-02)
+  'topiary': 400,   // 2026-12-03 THE TOPIARY (plan approved 12-02)
+  'neon sign girl': 400,   // 2026-12-03 THE NEON SIGN GIRL (plan approved 12-03)
   'abomination': 450,   // 2026-11-23 THE ABOMINATION (mondo OK'd the kit + the name)
   'farmer': 350,   // 2026-11-19 THE COMING RACES (mondo OK'd the kits)
   'jellyfish ufo': 400,   // 2026-11-19 THE COMING RACES (mondo OK'd the kits)
@@ -32676,6 +32920,7 @@ const DOOR_TEXT = {
         'deep sea fish': 'The Bermuda Triangle',   // 2026-09-30 — The Deep
         'clown': 'The Carnival',   // 2026-09-30 — the user: the carnival (HQ Room 1893, floor 4; npcSpots there)
         'bunny girl': 'The Strip',   // 2026-09-30 — The Desert
+        'neon sign girl': 'The Strip',   // 2026-12-03 THE NEON SIGN GIRL (outside the Casino)
         'sharkman': 'The Bermuda Triangle',   // 2026-09-30 — The Deep
         'crystal guardian': 'Agartha',   // 2026-09-30 — The Cavern
         'jack o lantern': 'The Haunted House',   // 2026-09-30 — the user: the graveyard (The Estate)
@@ -33898,11 +34143,11 @@ const STORY_QUESTS = [
         accept: { on: 'hq' },   // THE QUEST STATES (12-02): accepted the first time the building is entered (it was `start: 'hq'`); no mention, the job is the job
         giver: 'locke',   // Agent Locke gives the orientation (DOOR_CAST.locke)
         stages: [
-            { id: 'walk',   objective: 'Go to the Training Room (Room 64).', done: { on: 'room', room: 'training' }, mark: { room: 'training' },
+            { id: 'walk',   objective: 'Go to the Training Room.', done: { on: 'room', room: 'training' }, mark: { room: 'training' },
               scene: 'orientation_tv', then: { lesson: 'first_steps' } },   // B plays as the officer walks in; its end starts Tape 1
-            { id: 'tape1',  objective: 'Finish Tape 1 · FIRST STEPS at the Range Console.', done: { on: 'lesson', lesson: 'first_steps', filed: true } },
-            { id: 'tape2',  objective: 'Finish Tape 2 · THE PRESS.', done: { on: 'lesson', lesson: 'the_press' } },
-            { id: 'portal', objective: 'Defeat the two Shadow Entities with the Catgirl.', done: { on: 'fight', fight: 'orientation_portal' } },
+            { id: 'tape1',  objective: 'Finish Tape 1.', done: { on: 'lesson', lesson: 'first_steps', filed: true } },
+            { id: 'tape2',  objective: 'Finish Tape 2.', done: { on: 'lesson', lesson: 'the_press' } },
+            { id: 'portal', objective: 'Defeat the Shadow Entities.', done: { on: 'fight', fight: 'orientation_portal' } },
             { id: 'desk',   objective: 'Escort the Catgirl to the front desk.', done: { on: 'talk', who: 'rhonda' }, mark: { cast: 'rhonda', room: 'central_egress' },
               scene: 'orientation_desk', sceneAt: { x: 1.1, z: 6.5, face: 0 } },   // E plays when the officer speaks to her; the stage ends with it
             { id: 'office', objective: 'Walk to your office.', done: { on: 'room', room: 'office' }, mark: { room: 'office' },
@@ -72247,7 +72492,7 @@ const DOOR_HQ = {
                 {key:'fern',x:33.13,z:59.4,face:109}, {key:'lantern_post',x:24.05,z:59.5,face:270}, {key:'cnd_stick_iron',x:12.47,z:-12.15,y:0.74,floor:true,face:315,noLight:true,noBlock:true}, {key:'cnd_stick_brass',x:36.97,z:-8.65,y:0.88,floor:true,face:196,noLight:true,noBlock:true},
             ],
             agents: [],
-            npcSpots: [{x:61.25,z:-19.25,face:90,race:'gnome',say:'“Through the hoop, then the mirror, then the hoop again. Nobody has finished a game.”'},{x:29.75,z:1.75,face:270,race:'ice queen',say:'“Off with the heading.”'},{x:-50.75,z:12.25,face:300,race:'fairy',say:'“Sit. No, not there. That one is tomorrow’s.”'},{x:-64.75,z:12.25,face:60,race:'catgirl',say:'“We are all mad here. It is on the paperwork.”'},{x:50.75,z:5.25,face:90,race:'chess piece'},{x:82.25,z:15.75,face:270,race:'chess piece'},{x:78.75,z:-1.75,face:240,race:'rabbit'},{x:-12.25,z:5.25,face:250,race:'dreameater'},{x:-12.25,z:8.75,face:60,race:'mushroom girl'}],
+            npcSpots: [{x:61.25,z:-19.25,face:90,race:'gnome',say:'“Through the hoop, then the mirror, then the hoop again. Nobody has finished a game.”'},{x:29.75,z:1.75,face:270,race:'ice queen',say:'“Off with the heading.”'},{x:-50.75,z:12.25,face:300,race:'fairy',say:'“Sit. No, not there. That one is tomorrow’s.”'},{x:-64.75,z:12.25,face:60,race:'catgirl',say:'“We are all mad here. It is on the paperwork.”'},{x:50.75,z:5.25,face:90,race:'chess piece'},{x:82.25,z:15.75,face:270,race:'chess piece'},{x:78.75,z:-1.75,face:240,race:'rabbit'},{x:-12.25,z:5.25,face:250,race:'dreameater'},{x:-12.25,z:8.75,face:60,race:'mushroom girl'},{x:5.25,z:-19.25,face:90,race:'topiary'}],
             onlineSpots: [],
             lines: ['“Which move?” “The first one. E4.”'],
             spawn: { x: 61.25, z: -1.75, face: 270 },
@@ -74414,7 +74659,7 @@ const DOOR_HQ = {
                 {key:'cnd_floor_iron',x:-65.95,z:-19.25,face:0,noLight:true,noBlock:true}, {key:'signpost',x:22.2,z:-77,face:0}, {key:'signpost',x:77,z:50.2,face:90},
             ],
             agents: [],
-            npcSpots: [{x:-26.25,z:64.75,face:300,race:'skeleton'},{x:-15.75,z:5.25,face:180,race:'mummy'},{x:8.75,z:-75.25,face:90,race:'anubis'},{x:68.25,z:-29.75,face:200,race:'skeleton'},{x:-68.25,z:-12.25,face:0,race:'mummy'},{x:-40.25,z:22.75,face:270,race:'anubis'},{x:-61.25,z:5.25,face:180,race:'djinn'},{x:15.75,z:-61.25,face:200,race:'anubis',say:['“She faces east.” “Why?” “That is where the line comes out of the ground.”','“Do not climb her.” “Something is on her head.” “Something is always on her head.”']},{x:50.75,z:-5.25,face:270,race:'annunaki',say:['“We did not build it.” “You are on the stair.” “We built the STAIR. The stair is the easy part.”']},{x:26.25,z:-57.75,face:300,race:'skeleton',say:['“The trench hit a door.” “Whose?” “Mine, apparently. I have the paperwork.”']},{x:68.25,z:-5.25,face:40,race:'conspiracy theorist',say:['“The robbers’ tunnel.” “Robbers of what?” “It was dug INWARD. Ask yourself who was robbing whom.”','“Four faces, three times.” “Three pyramids.” “Three times. Not three pyramids.”']},{x:-8.75,z:29.75,face:270,race:'mummy'},{x:-57.75,z:43.75,face:0,race:'djinn'},{x:-26.25,z:22.75,face:90,race:'pharaoh'},{x:-50.75,z:40.25,face:180,race:'pharaoh'}],
+            npcSpots: [{x:-26.25,z:64.75,face:300,race:'skeleton'},{x:-15.75,z:5.25,face:180,race:'mummy'},{x:8.75,z:-75.25,face:90,race:'anubis'},{x:68.25,z:-29.75,face:200,race:'skeleton'},{x:-68.25,z:-12.25,face:0,race:'mummy'},{x:-40.25,z:22.75,face:270,race:'anubis'},{x:-61.25,z:5.25,face:180,race:'djinn'},{x:15.75,z:-61.25,face:200,race:'anubis',say:['“She faces east.” “Why?” “That is where the line comes out of the ground.”','“Do not climb her.” “Something is on her head.” “Something is always on her head.”']},{x:50.75,z:-5.25,face:270,race:'annunaki',say:['“We did not build it.” “You are on the stair.” “We built the STAIR. The stair is the easy part.”']},{x:26.25,z:-57.75,face:300,race:'skeleton',say:['“The trench hit a door.” “Whose?” “Mine, apparently. I have the paperwork.”']},{x:68.25,z:-5.25,face:40,race:'conspiracy theorist',say:['“The robbers’ tunnel.” “Robbers of what?” “It was dug INWARD. Ask yourself who was robbing whom.”','“Four faces, three times.” “Three pyramids.” “Three times. Not three pyramids.”']},{x:-8.75,z:29.75,face:270,race:'mummy'},{x:-57.75,z:43.75,face:0,race:'djinn'},{x:-26.25,z:22.75,face:90,race:'pharaoh'},{x:-50.75,z:40.25,face:180,race:'pharaoh'},{x:-43.75,z:66.5,face:200,race:'hourglass girl'}],
             onlineSpots: [],
             lines: ['“The top.” “Walk up the north face. Four flights.” “And then?” “Then you are on top. Nobody says what for.”','“The sphinx has a tape on her head.” “How do you get it?” “Not by climbing.”','“The causeway runs to the paws.” “Then where?” “Then under the sand, straight, to the tower.”','“Which pyramid is the ministry’s?” “All three.” “Which one has the treaty?” “The one with the door.”','“It is hot.” “It is always hot.” “Even underground?” “Especially.”'],
             spawn: { x: -61.25, z: -75.25, face: 180 },
@@ -109301,6 +109546,7 @@ const HQ_SPAWN_RULES = {
                 { race: 'eagleman', d: 'F', n: 1, work: 'd:F', patrol: true, beat: 'CHS', homes: ['P09-03-B2'] },
                 /* Entertainment */
                 { race: 'gambler', d: 'E', n: 2, work: 'b:P08-04-B1', homes: ['P10-07-B1', 'P11-06-B2'] },           // the Casino's tables
+                { race: 'neon sign girl', g: 'female', d: 'E', n: 1, work: 'p:P08-04', homes: ['P11-06-B2'] },   // 2026-12-03 THE NEON SIGN GIRL: her post, out front of the Casino on the Strip (the plan)
                 { race: 'magician', d: 'E', n: 2, work: 'b:P09-06-B1', homes: ['P10-07-B1', 'P11-06-B2'] },          // the Cabaret
                 { race: 'mime', g: 'female', d: 'E', n: 1, work: 'p:P08-05', beat: 'B', homes: ['P10-07-B1'] },
                 { race: 'bunny girl', d: 'E', n: 1, work: 'b:P08-04-B1', homes: ['P11-06-B2'] },

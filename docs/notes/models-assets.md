@@ -3085,3 +3085,25 @@ Built: `bake-wing-cut.py c_body_running.glb angel_a.glb c_wc.glb` then `bake-hal
 (sources in project files `glass-saint/`) -> `Assets/characters/races/glass_saint/female/Meshy_AI_glass_saint_v2_Running.glb`.
 v1 (`--up 0.3`) hung the ring only 6 cm over the helmet's top: in a fight the idle's head tilt hid it inside the helmet. Hang a halo
 15-20 cm clear of the head's top (her Head bone is 0.24 m under it). Probe: `playtest_glass_saint.js`.
+Built: `bake-wing-cut.py c_body_running.glb angel_a.glb c_wc.glb` then `bake-halo.py c_wc.glb angel_a.glb c_full2.glb --up 0.3`
+(sources in project files `glass-saint/`) -> `Assets/characters/races/glass_saint/female/Meshy_AI_glass_saint_Running.glb`.
+
+## THE TOPIARY'S BONES (2026-12-03)
+Five Meshy models (project files topiary/; R2 `Assets/characters/races/topiary/male/`, each with its KTX2 copy, RULE #1f):
+- `Meshy_AI_topiary_knight_Running.glb` (the rest form, the knight with no base) and `Meshy_AI_topiary_overgrown_Running.glb`
+  (Overgrown): Meshy's auto-rig (POST /openapi/v1/rigging, the standard 24 joints), played by the shared UAL + MAL library (`_mkUAL`).
+- `topiary_lion.glb`, `topiary_swan.glb`, `topiary_elephant.glb`: rigged IN CODE by `bake-topiary.py` (numpy, no Blender):
+  `python3 -I bake-topiary.py <lion|swan|elephant> <meshy.glb> <out.glb>`. Stands the model on the floor facing +Z at its height,
+  lays its own bones (lion: hips, chest, head, 3 tail, 4 legs x 3; swan: body, tail, 2 neck, head, 2 wings x 2; elephant: hips, chest,
+  head, 3 trunk, 2 ears, tail, 4 legs x 2) as capsules in the raw Meshy frame, weights by distance (1/(d+0.015)^4 x a mask a bone,
+  welded, smoothed 3x, top 4), keys its clips in the script at 30 fps (Idle, Walk, Run, Attack, Cast, Hit, Death + Pounce / Glide /
+  Throw), keeps only the base colour (metallic 0, roughness 1). three-renderer.js procRig `topiaryBody` plays them by slot
+  (`TP_ANIMAL_SLOTS`). Checked frame by frame in Cycles renders before upload.
+- Sprites `topiary[_lion|_swan|_elephant|_overgrown]_px.png` (128 px): Cycles renders of the models, R2 only.
+## THE NEON SIGN GIRL'S BODY (2026-12-03, bake-neon-girl.py)
+`Assets/characters/races/neon_sign_girl/female/neon_sign_girl.glb` (+ `neon_sign_tube.glb`): the MPFB female (charactercreation/mpfb)
+shaped by MakeHuman targets from mpfb_shapes.glb (the creator's sliders x SHAPE_GAIN), kept to the largest welded skin piece (no eyes,
+teeth, lashes), hair `mh_elvs_ashley_may_hair` fitted to her head and rigid on Head, the head split off as `ns_head` (Head weight
+>= 0.5). Tubes are bevelled curves laid on her skin by plane cuts + front/back ray projections, skinned by nearest-vertex weight
+transfer. The Meshy box (project files neon-sign-girl/models/box_1.glb) shrunk to 10.5 cm, textures 256 px, rigid on Spine01 at the
+navel. MPFB bone names = Meshy's, so the shared library moves her. The hair's fringe over her face is cut (faces near the middle, brow to nose height) so the face tubes read. EVERY MATERIAL HAS ITS OWN BASE COLOUR: the optimizer (gltf-transform dedup) merged the identical ones and the tubes drew as the hidden body once. How the game draws it: champions-combat.md "THE NEON SIGN GIRL".

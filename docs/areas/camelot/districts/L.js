@@ -290,7 +290,8 @@ at('bird_cage', gc(4) + 1.3, gc(74) - 1.2, { face: 30 }); at('stone_urn', gc(5) 
   [[6.12, 72.4], [7.88, 73.6], [6.1, 76.3], [7.9, 77.5], [2.12, 71.2], [3.88, 72.7], [4.4, 73.92], [5.3, 76.08], [2.1, 66.4], [7.9, 62.3]].forEach((q, i) => at('woods_glowcap', gx(q[0]), gx(q[1]), { face: i * 47, noLight: true }));
   at('meshy_frog', gx(6.2), gx(75.7), { y: 0.02, face: 200 }); put('sundial', 5, 75, { floor: true }, 'm');   // THE MODEL PASS: the sundial on the south crossing
   /* THE NATIVES whose home this is (no lines: none are written for them) */
-  native('chess piece', 2, 31, 90); native('chess piece', 11, 34, 270); native('rabbit', 10, 29, 240); native('dreameater', 8, 55, 250); native('mushroom girl', 8, 56, 60); }
+  native('chess piece', 2, 31, 90); native('chess piece', 11, 34, 270); native('rabbit', 10, 29, 240); native('dreameater', 8, 55, 250); native('mushroom girl', 8, 56, 60);
+  native('topiary', 1, 36, 90); }   // 🌿 THE TOPIARY (2026-12-03, its home: the plan mondo approved 12-02): the hedge knight stands on The Lawn's west strip against the west hedge, looking over the board; off the walk (x 6..7) and every gateway
 arch.push({ k: 'arch', id: 'cam:l:garden', x: 0, z: 0, rot: 0, y: 0, parts: P }); flushArch();
 }
 /* THE AIR (pass 4; the tool's hook, bake-camelot.js `airZones`): rose petals on the wind over the whole garden; fireflies in the mirror's

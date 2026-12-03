@@ -655,12 +655,15 @@ const RACE_SPRITE_GENDERS = {
   'saturn': 'male',   // 2026-11-28 SATURN (one god; the model def sits under male)
   'snowman': 'male',   // 2026-11-27 THE SNOWMAN (one snowman; the model def sits under male)
   'tangram': 'male',   // 2026-12-02 THE TANGRAM (mondo: male only; the model def sits under male)
+  'topiary': 'male',   // 2026-12-03 THE TOPIARY (mondo: no gender; the model def sits under male)
+  'neon sign girl': 'female',   // 2026-12-03 THE NEON SIGN GIRL (female only)
   'octopus girl': 'female',   // 2026-11-28 THE OCTOPUS GIRL
   'nutcracker': 'male',   // 2026-11-27 THE NEW CHARACTERS
   'leopard girl': 'female',   // 2026-11-27 THE NEW CHARACTERS
   'draconian': 'male',   // 2026-11-27 THE NEW CHARACTERS
   'flower girl': 'female',   // 2026-11-27 THE NEW CHARACTERS
   'origami girl': 'female',   // 2026-11-27 THE ORIGAMI GIRL
+  'hourglass girl': 'female',   // 2026-12-03 THE HOURGLASS (mondo: a girl; three forms, one gender)
   'glass saint': 'female',   // 2026-12-03 THE STAINED GLASS SAINT
   'harpy': 'female',   // 2026-11-28 THE HARPY + THE MOTH QUEEN
   'cherub': 'male',   // 2026-11-28 THE CHERUB + THE SERAPH (divine creatures; one form each, no ♂/♀)
@@ -865,6 +868,8 @@ const _CHARACTER_SPRITES = {
   'saturn': `${_S}/Races/saturn/male/saturn_px.png`,   // 2026-11-28 SATURN — 128x128 sprite (a render of his model)
   'snowman': `${_S}/Races/snowman/male/snowman_px.png`,   // 2026-11-27 THE SNOWMAN — 128x128 pixel sprite (Sprite AI restyle of a render of its model)
   'tangram': `${_S}/Races/tangram/male/tangram_px.png`,   // 2026-12-02 THE TANGRAM — 128x128 sprite (a render of his model, the running man)
+  'topiary': 'https://cdn.entropywars.net/Assets/characters/races/topiary/male/topiary_px.png',   // 2026-12-03 THE TOPIARY — 128x128 sprite (a render of its hedge knight)
+  'neon sign girl': `${_S}/Races/neon_sign_girl/female/neon_sign_girl_px.png`,   // 2026-12-03 THE NEON SIGN GIRL — 128x128 sprite (a render of her model)
   'octopus girl': `${_S}/Races/octopus_girl/female/octopus_girl_px.png`,   // 2026-11-28 THE OCTOPUS GIRL — 128x128 pixel sprite (Sprite AI restyle of a render of her model)
   'nutcracker': `${_S}/Races/nutcracker/male/nutcracker_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)
   'leopard girl': `${_S}/Races/leopard_girl/female/leopard_girl_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)
@@ -909,6 +914,7 @@ const _CHARACTER_SPRITES = {
   'artist': 'https://cdn.entropywars.net/Assets/characters/races/artist/male/artist_px.png',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — 128x128 pixel sprite
   'tarotdactyl': 'https://cdn.entropywars.net/Assets/characters/races/tarotdactyl/male/tarotdactyl_px.png',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — 128x128 pixel sprite
   'venus': 'https://cdn.entropywars.net/Assets/characters/races/venus/female/venus_px.png',   // 2026-11-30 VENUS + THE EMPEROR — 128x128 pixel sprite (Sprite AI restyle of her model's front render)
+  'hourglass girl': 'https://cdn.entropywars.net/Assets/characters/races/hourglass_girl/female/hourglass_present_px.png',   // 2026-12-03 THE HOURGLASS — her present form's 128x128 pixel sprite (Sprite AI restyle); the past + future ones are HOURGLASS_LOOKS
   'emperor': 'https://cdn.entropywars.net/Assets/characters/races/emperor/male/emperor_px.png',   // 2026-11-30 VENUS + THE EMPEROR — 128x128 pixel sprite (Sprite AI restyle of his model's front render)
   'sophia': 'https://cdn.entropywars.net/Assets/characters/races/sophia/radiant/sophia_radiant_px.png',   // 2026-11-30 SOPHIA + THE ARCHON — 128x128 sprite (Sprite AI restyle of its 3D model's front render)
   'archon': 'https://cdn.entropywars.net/Assets/characters/races/archon/warden/archon_warden_px.png',   // 2026-11-30 SOPHIA + THE ARCHON — 128x128 sprite (Sprite AI restyle of its 3D model's front render)
@@ -986,6 +992,25 @@ const TIME_COP_LOOKS = {
   cop:     `${_S}/character_sprites/policeofficer.png`,
   sheriff: `${_S}/character_sprites/sheriff.png`,
   future:  `${_S}/Races/police/timecop_px2.png`,   // 2026-11-17 its own pixel sprite (was the cop's under #future)
+};
+/* ⏳ THE HOURGLASS's three forms (mondo 2026-12-03: "B is her base form, E is her future form, and D is her past form, similar to
+   how the time cop works"). Each value is the _spriteOverride a cast sets (battle.js UNIT_ANIM_OVERRIDES['hourglass girl'], picked by
+   the row's `hgForm`), the key RACE_MODELS_3D['hourglass girl'].female.overrideForms maps to that form's model, and the form's own
+   128x128 pixel sprite if a model fails. */
+const HOURGLASS_LOOKS = {
+  present: 'https://cdn.entropywars.net/Assets/characters/races/hourglass_girl/female/hourglass_present_px.png',
+  past:    'https://cdn.entropywars.net/Assets/characters/races/hourglass_girl/female/hourglass_past_px.png',
+  future:  'https://cdn.entropywars.net/Assets/characters/races/hourglass_girl/female/hourglass_future_px.png',
+};
+
+/* 🌿 THE TOPIARY's shapes (2026-12-03, thread "Build the Topiary unit"). Each value is the _spriteOverride a clip sets (battle.js
+   UNIT_ANIM_OVERRIDES['topiary'], from the row's `tpForm`) and the key RACE_MODELS_3D.topiary.male.overrideForms maps to that shape's
+   model; it is also the 2D sprite if a model fails. The hedge knight (the def itself) is the shape it rests in. */
+const TOPIARY_LOOKS = {
+  lion:      'https://cdn.entropywars.net/Assets/characters/races/topiary/male/topiary_lion_px.png',
+  swan:      'https://cdn.entropywars.net/Assets/characters/races/topiary/male/topiary_swan_px.png',
+  elephant:  'https://cdn.entropywars.net/Assets/characters/races/topiary/male/topiary_elephant_px.png',
+  overgrown: 'https://cdn.entropywars.net/Assets/characters/races/topiary/male/topiary_overgrown_px.png',
 };
 
 const SENTAI_SPRITES = {
@@ -3133,9 +3158,38 @@ const RACE_MODELS_3D = {
      tans: he stands as mondo's running man (side-on in the walking direction) and every move snaps them into another shape (the
      rocket, the fish, the solved square, the pinwheel) or throws them onto the board (THE LOOSE TANS). One GLB of seven exact
      slabs in stained plywood (bake-tangram.py: the outlines in code, Meshy text-to-image painted each board). Front +Z, floor y 0. */
+  /* 💗 THE NEON SIGN GIRL (2026-12-03, mondo picked look 8A): a woman-shaped neon sign. neon_sign_girl.glb (bake-neon-girl.py)
+     = the MPFB female (Meshy bone names: the shared library moves her) + her hair + the swimsuit / face tubes + the Meshy
+     transformer box; `neon: true` = three-renderer.js THE NEON SIGN GIRL draws the body see-through with a pink neon rim. */
+  'neon sign girl': {
+    female: _mkUAL('neon_sign_girl', 'neon_sign_girl', {
+      model: 'https://cdn.entropywars.net/Assets/characters/races/neon_sign_girl/female/neon_sign_girl.glb',
+      neon: true, heightRatio: 0.95, basicAttackKind: 'magic', wristLimit: 30 }),
+  },
   'tangram': {
     male: { model: 'https://cdn.entropywars.net/Assets/characters/races/tangram/male/tangram.glb', clips: {}, procRig: 'tangram', heightRatio: 1.05, yawOffset: 0, basicAttackKind: 'physical',
       moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1 },
+  },
+  /* 🌿 THE TOPIARY (2026-12-03, thread "Build the Topiary unit"; mondo's picks 12-02 + 12-03: the hedge knight rests, its square base
+     cut off; the lion, swan and elephant as drawn; the wild hedge man is Overgrown; the white rose half painted red on every one; no
+     gender). Five Meshy models (image-to-3D of the concepts, project files topiary/). The knight and the Overgrown stand like a person:
+     Meshy's auto-rig + the shared library. The three animals are rigged in code with their own clips (bake-topiary.py; procRig
+     'topiaryBody' plays them by slot, three-renderer.js THE TOPIARY). A clip spell puts its shape on (battle.js THE TOPIARY sets
+     unit._spriteOverride to a TOPIARY_LOOKS url, the swap the Time Cop wears) and every swap bursts in leaf clippings (`clipFx`). */
+  'topiary': {
+    male: (function () {
+      const _tpAnimal = (url, h) => ({ model: url, clips: {}, procRig: 'topiaryBody', heightRatio: h, yawOffset: 0, basicAttackKind: 'claw',
+        clipFx: true, moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1 });
+      const knight = _mkUAL('topiary/male', 'topiary_knight', { model: 'https://cdn.entropywars.net/Assets/characters/races/topiary/male/Meshy_AI_topiary_knight_Running.glb', heightRatio: 1.08, basicAttackKind: 'claw' });
+      const overgrown = _mkUAL('topiary/male', 'topiary_overgrown', { model: 'https://cdn.entropywars.net/Assets/characters/races/topiary/male/Meshy_AI_topiary_overgrown_Running.glb', heightRatio: 1.14, basicAttackKind: 'claw' });
+      knight.clipFx = true; overgrown.clipFx = true;
+      knight.overrideForms = {};
+      knight.overrideForms[TOPIARY_LOOKS.lion] = _tpAnimal('https://cdn.entropywars.net/Assets/characters/races/topiary/male/topiary_lion.glb', 0.82);
+      knight.overrideForms[TOPIARY_LOOKS.swan] = _tpAnimal('https://cdn.entropywars.net/Assets/characters/races/topiary/male/topiary_swan.glb', 1.05);
+      knight.overrideForms[TOPIARY_LOOKS.elephant] = _tpAnimal('https://cdn.entropywars.net/Assets/characters/races/topiary/male/topiary_elephant.glb', 1.42);
+      knight.overrideForms[TOPIARY_LOOKS.overgrown] = overgrown;
+      return knight;
+    })(),
   },
   /* 🥜 THE NUTCRACKER: the Meshy rig + its own jaw, skinned to the added bone ewJaw (child of Head, pivot at the hinge:
      rotation.x > 0 opens it; project files character-concepts/jaw.py). three-renderer.js THE NUTCRACKER'S JAW clacks it (`jawBone`). */
@@ -3512,6 +3566,26 @@ const RACE_MODELS_3D = {
              run: { clip: 'Hand_on_Hip_Gesture', lib: 7 },
              runCharge: { clip: 'Hand_on_Hip_Gesture', lib: 7 },
              castMagic: { clip: 'Wave_One_Hand', lib: 8, ts: 1.1, trim: [0.2, 1.7], strikeAt: 0.85 } } }),
+  },
+  /* ⏳ THE HOURGLASS (2026-12-03, thread "Design the Hourglass unit"; mondo picked pitch 11 and asked for her fan-service: "a girl
+     with an hourglass body"). Three Meshy image-to-3d bodies, each rigged by Meshy, on the shared library: PRESENT = the sand siren
+     (her base, look B), PAST = the desert girl (look D), FUTURE = chrome future (look E). The swap is the Time Cop's: a cast sets
+     unit._spriteOverride to a HOURGLASS_LOOKS url (battle.js UNIT_ANIM_OVERRIDES['hourglass girl'], the row's `hgForm`) and the
+     renderer resolves overrideForms[url]; no revertAfter, the form stays until a spell of another form. Sources: project files
+     hourglass-unit/ (concepts/, models/, model.py). */
+  'hourglass girl': {
+    female: (function () {
+      const opt = (k) => ({ model: 'https://cdn.entropywars.net/Assets/characters/races/hourglass_girl/female/Meshy_AI_hourglass_' + k + '_Running.glb', heightRatio: 0.98, basicAttackKind: 'magic',
+        lib: { castMagic: { clip: 'Charged_Spell_Cast_1', lib: 8, ts: 1.4, trim: [1.0, 3.0], strikeAt: 1.98 } } });
+      const present = _mkUAL('hourglass_girl/female', 'hourglass_present', opt('present'));
+      const past = _mkUAL('hourglass_girl/female', 'hourglass_past', opt('past'));
+      const future = _mkUAL('hourglass_girl/female', 'hourglass_future', opt('future'));
+      present.overrideForms = {};
+      present.overrideForms[HOURGLASS_LOOKS.present] = present;
+      present.overrideForms[HOURGLASS_LOOKS.past] = past;
+      present.overrideForms[HOURGLASS_LOOKS.future] = future;
+      return present;
+    })(),
   },
   'emperor': {
     male: _mkUAL('emperor/male', 'emperor', {
@@ -8378,6 +8452,8 @@ const RACE_SPRITES = {
   'saturn': `${_S}/Races/saturn/male/saturn_px.png`,   // 2026-11-28 SATURN — 128x128 sprite (a render of his model)
   'snowman': `${_S}/Races/snowman/male/snowman_px.png`,   // 2026-11-27 THE SNOWMAN — 128x128 pixel sprite (Sprite AI restyle of a render of its model)
   'tangram': `${_S}/Races/tangram/male/tangram_px.png`,   // 2026-12-02 THE TANGRAM — 128x128 sprite (a render of his model, the running man)
+  'topiary': 'https://cdn.entropywars.net/Assets/characters/races/topiary/male/topiary_px.png',   // 2026-12-03 THE TOPIARY — 128x128 sprite (a render of its hedge knight)
+  'neon sign girl': `${_S}/Races/neon_sign_girl/female/portrait.png`,   // 2026-12-03 THE NEON SIGN GIRL — 128x128 portrait, straight on (a render of her model)
   'octopus girl': `${_S}/Races/octopus_girl/female/octopus_girl_px.png`,   // 2026-11-28 THE OCTOPUS GIRL — 128x128 pixel sprite (Sprite AI restyle of a render of her model)
   'nutcracker': `${_S}/Races/nutcracker/male/nutcracker_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)
   'leopard girl': `${_S}/Races/leopard_girl/female/leopard_girl_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)
@@ -8422,6 +8498,7 @@ const RACE_SPRITES = {
   'artist': 'https://cdn.entropywars.net/Assets/characters/races/artist/male/artist_px.png',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — 128x128 pixel sprite
   'tarotdactyl': 'https://cdn.entropywars.net/Assets/characters/races/tarotdactyl/male/tarotdactyl_px.png',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — 128x128 pixel sprite
   'venus': 'https://cdn.entropywars.net/Assets/characters/races/venus/female/venus_px.png',   // 2026-11-30 VENUS + THE EMPEROR — 128x128 pixel sprite (Sprite AI restyle of her model's front render)
+  'hourglass girl': 'https://cdn.entropywars.net/Assets/characters/races/hourglass_girl/female/hourglass_present_px.png',   // 2026-12-03 THE HOURGLASS — her present form's 128x128 pixel sprite (Sprite AI restyle); the past + future ones are HOURGLASS_LOOKS
   'emperor': 'https://cdn.entropywars.net/Assets/characters/races/emperor/male/emperor_px.png',   // 2026-11-30 VENUS + THE EMPEROR — 128x128 pixel sprite (Sprite AI restyle of his model's front render)
   'sophia': 'https://cdn.entropywars.net/Assets/characters/races/sophia/radiant/sophia_radiant_px.png',   // 2026-11-30 SOPHIA + THE ARCHON — 128x128 sprite (Sprite AI restyle of its 3D model's front render)
   'archon': 'https://cdn.entropywars.net/Assets/characters/races/archon/warden/archon_warden_px.png',   // 2026-11-30 SOPHIA + THE ARCHON — 128x128 sprite (Sprite AI restyle of its 3D model's front render)
