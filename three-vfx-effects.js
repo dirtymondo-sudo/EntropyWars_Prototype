@@ -3945,6 +3945,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             if (intent === 'windup' || intent === 'burst') try { _gooStage(intent, spellId, params); } catch (e) { console.warn('[VFX] goo shape failed', spellId, e); }   // 🫧 THE GOO'S SHAPES: the body pours into the cast
             if (intent === 'windup' || intent === 'burst') try { _hgStage(intent, spellId, params); } catch (e) { console.warn('[VFX] hourglass failed', spellId, e); }   // ⏳ THE HOURGLASS: her own sand on the windup and the hit
             if (intent === 'windup' || intent === 'burst') try { _nsStage(intent, spellId, params); } catch (e) { console.warn('[VFX] neon hit failed', spellId, e); }   // 💗 THE NEON SIGN GIRL: the lane / the marquee on the windup, the light's hit + THE SHORT on the burst
+            if (intent === 'windup' || intent === 'burst') try { _tpStage(intent, spellId, params); } catch (e) { console.warn('[VFX] topiary failed', spellId, e); }   // 🌿 THE TOPIARY: snips on the windup, its clippings on the hit
             if (intent === 'burst') try { _acStage(intent, spellId, params); } catch (e) { console.warn('[VFX] actor failed', spellId, e); }   // 🎭 THE ACTOR: each role's look on the hit
             return;
         }
@@ -78746,6 +78747,331 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         if (p.fx === 'heap') _tpHeapFx(p);
         else if (p.fx === 'burst') _tpLeafBurst(p.tx, p.ty, p);
     }
+
+    /* ════ 🌿 THE TOPIARY'S SPELLS (2026-12-03, mondo: "she doesnt even have spell fx?"; its five spells fell back to the stock nature
+       look). Every spell is made of the hedge itself: cut leaves, twigs, the white-and-red rose's petals, the shears' snips; every ring
+       and aim mark in the caster's side colour (own cyan, the other side pink-orange). Painted cards and sprites drawn here, no models.
+       Rides fire()'s windup + burst (online.js relays both, so the guest sees the same); its rows play no stock burst (tpQuiet_fx). The
+       shape swap's own leaf burst (tpLeafBurst above, on the model swap) stays as it was.
+       Clippings = the shears snip round it, then a spray of cut leaves and twigs fans down the three-wide lane and lies on every square ·
+       Lion Clip = a leaf mane swirls round its head, leaves strew the leap, three leafy claw rakes cross the victim · Swan Clip = leaves
+       and white feathers lift like a wingbeat, strew the glide, and the wings flung wide blow a ring of leaves over the squares beside
+       it · Elephant Clip = the ground thuds under it, the throw bursts leaves off the victim and tears a streak of leaves along the floor
+       out to where the victim lands · Overgrown = the ground cracks under it, thorny roots burst out into all eight squares round it and
+       brambles rise on the free ones (never on a unit: nothing hides a body or its number).
+       Off: window.EW_NO_TOPIARY_VFX (the same switch as its swaps). Notes: champions-combat.md "THE TOPIARY". ════ */
+    var _TP_SPELLS = { tpClippings: 1, tpLionClip: 1, tpSwanClip: 1, tpElephantClip: 1, tpOvergrown: 1 };
+    var _tpCastOf = {};
+    function _tpUnitAt(uid, x, y) {
+        try {
+            if (typeof state === 'undefined' || !state || !state.units) return null;
+            for (var i = 0; i < state.units.length; i++) { var u = state.units[i]; if (u && !u.dead && (uid != null ? u.id === uid : (u.x === x && u.y === y))) return u; }
+        } catch (e) {}
+        return null;
+    }
+    /* the shears' snip: a four-point white glint */
+    function _tpSnipTex() {
+        return _pzTex('tp-snip', 64, 64, function (g, w, h) {
+            var c = w / 2; g.fillStyle = '#ffffff';
+            for (var k = 0; k < 2; k++) { g.save(); g.translate(c, c); g.rotate(k * Math.PI / 4);
+                g.beginPath(); g.moveTo(0, -c + 2); g.lineTo(4, 0); g.lineTo(0, c - 2); g.lineTo(-4, 0); g.closePath(); g.fill();
+                g.beginPath(); g.moveTo(-c + 2, 0); g.lineTo(0, 4); g.lineTo(c - 2, 0); g.lineTo(0, -4); g.closePath(); g.fill(); g.restore(); }
+        });
+    }
+    /* cut leaves and twigs lying on a square (drawn in their own colours) */
+    function _tpLitterTex() {
+        return _pzTex('tp-litter', 128, 128, function (g, w, h) {
+            var cols = ['#3f8a32', '#2f6a28', '#5aa83e', '#7cc050', '#24521e'];
+            for (var i = 0; i < 26; i++) {
+                var a = Math.random() * 6.28, r = Math.sqrt(Math.random()) * w * 0.42, x = w / 2 + Math.cos(a) * r, y = h / 2 + Math.sin(a) * r, s = 5 + Math.random() * 6;
+                g.save(); g.translate(x, y); g.rotate(Math.random() * 6.28);
+                if (i % 6 === 0) { g.strokeStyle = '#6b4a2a'; g.lineWidth = 2; g.beginPath(); g.moveTo(-s * 1.4, 0); g.lineTo(s * 1.4, 0); g.moveTo(0, 0); g.lineTo(s * 0.7, -s * 0.6); g.stroke(); }
+                else { g.fillStyle = cols[i % cols.length]; g.beginPath(); g.moveTo(0, -s); g.quadraticCurveTo(s * 0.8, 0, 0, s); g.quadraticCurveTo(-s * 0.8, 0, 0, -s); g.fill(); }
+                g.restore();
+            }
+        });
+    }
+    /* a leafy claw rake (white, tinted) */
+    function _tpClawTex() {
+        return _pzTex('tp-claw', 64, 256, function (g, w, h) {
+            g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(w / 2, 4); g.quadraticCurveTo(w * 0.82, h * 0.45, w / 2 + 2, h - 4); g.quadraticCurveTo(w * 0.32, h * 0.5, w / 2, 4); g.fill();
+            for (var i = 0; i < 9; i++) { var y = 30 + i * 22, s = 7 + (i % 3) * 2, sd = i % 2 ? 1 : -1;
+                g.beginPath(); g.moveTo(w / 2, y); g.quadraticCurveTo(w / 2 + sd * s * 1.6, y - s, w / 2 + sd * s * 2.2, y + s * 0.4); g.quadraticCurveTo(w / 2 + sd * s, y + s * 0.6, w / 2, y + 4); g.fill(); }
+        });
+    }
+    /* a thorny root seen from above, running from the bottom edge (the middle) to the top (the far square) */
+    function _tpRootTex() {
+        return _pzTex('tp-root', 128, 256, function (g, w, h) {
+            function vine(x0, wid, wob, ph) {
+                g.strokeStyle = '#2a1c0c'; g.lineWidth = wid + 4; g.lineCap = 'round';
+                g.beginPath(); for (var y = h; y >= 10; y -= 8) { var x = x0 + Math.sin(y * wob + ph) * 10 * (1 - y / h * 0.4); if (y === h) g.moveTo(x, y); else g.lineTo(x, y); } g.stroke();
+                g.strokeStyle = '#a07a48'; g.lineWidth = wid;
+                g.beginPath(); for (var y2 = h; y2 >= 10; y2 -= 8) { var x2 = x0 + Math.sin(y2 * wob + ph) * 10 * (1 - y2 / h * 0.4); if (y2 === h) g.moveTo(x2, y2); else g.lineTo(x2, y2); } g.stroke();
+                for (var t = h - 20; t > 20; t -= 18) { var xt = x0 + Math.sin(t * wob + ph) * 10 * (1 - t / h * 0.4), sd = (t / 18) % 2 < 1 ? 1 : -1;
+                    g.fillStyle = '#d8d0b0'; g.beginPath(); g.moveTo(xt + sd * wid * 0.4, t + 4); g.lineTo(xt + sd * (wid + 9), t - 3); g.lineTo(xt + sd * wid * 0.4, t - 4); g.closePath(); g.fill();
+                    if (t % 54 < 18) { g.fillStyle = '#3f8a32'; g.beginPath(); g.ellipse(xt - sd * (wid + 5), t, 6, 3.5, sd * 0.6, 0, 6.29); g.fill(); } }
+            }
+            vine(w * 0.5, 14, 0.05, 0); vine(w * 0.3, 8, 0.07, 1.7); vine(w * 0.7, 8, 0.06, 3.1);
+        });
+    }
+    /* a bramble rising off the ground (its own colours) */
+    function _tpBrambleTex() {
+        return _pzTex('tp-bramble', 128, 256, function (g, w, h) {
+            for (var k = 0; k < 4; k++) {
+                var x0 = w * (0.3 + 0.13 * k), ph = k * 1.9, top = 30 + k * 18;
+                g.strokeStyle = k % 2 ? '#8a6438' : '#a07a48'; g.lineWidth = 8 - k; g.lineCap = 'round';
+                g.beginPath(); for (var y = h; y >= top; y -= 6) { var x = x0 + Math.sin(y * 0.045 + ph) * 16 * (1 - y / h); if (y === h) g.moveTo(x, y); else g.lineTo(x, y); } g.stroke();
+                for (var t = h - 16; t > top; t -= 16) { var xt = x0 + Math.sin(t * 0.045 + ph) * 16 * (1 - t / h), sd = (t / 16) % 2 < 1 ? 1 : -1;
+                    g.fillStyle = '#d8d0b0'; g.beginPath(); g.moveTo(xt, t + 3); g.lineTo(xt + sd * 9, t - 4); g.lineTo(xt, t - 3); g.closePath(); g.fill();
+                    if ((t + k * 7) % 48 < 16) { g.fillStyle = ['#3f8a32', '#2f6a28', '#5aa83e'][k % 3]; g.beginPath(); g.ellipse(xt - sd * 8, t, 8, 4.5, -sd * 0.5, 0, 6.29); g.fill(); } }
+            }
+        });
+    }
+    /* cracks in the ground round the feet */
+    function _tpCrackTex() {
+        return _pzTex('tp-crack', 256, 256, function (g, w, h) {
+            var c = w / 2; g.strokeStyle = 'rgba(30,20,10,0.95)'; g.lineCap = 'round';
+            for (var i = 0; i < 9; i++) { var a = i / 9 * 6.28 + Math.random() * 0.4, x = c, y = c, L = 0;
+                g.lineWidth = 6; g.beginPath(); g.moveTo(x, y);
+                while (L < c * 0.9) { a += (Math.random() - 0.5) * 0.7; x += Math.cos(a) * 12; y += Math.sin(a) * 12; L += 12; g.lineWidth = Math.max(1.5, 6 - L / 22); g.lineTo(x, y); }
+                g.stroke(); }
+        });
+    }
+    function _tpFloor(F, map, sx, sz, mat) {
+        var m = _pzMesh(new THREE.PlaneGeometry(sx, sz), mat || _pzSolid(0xffffff, map, { depthWrite: false, side: THREE.DoubleSide }), F.g, 0, F.ts * 0.035, 0);
+        m.rotation.x = -Math.PI / 2; m.renderOrder = 157; return m;
+    }
+    /* thrown bits: each mk(i) = { x, y, z (start), vx, vy, vz, g (fall), d (delay ms), ms (life), size, spin, land (lie on the floor) } in the frame's world units */
+    function _tpBits(F, n, tex, cols, mk) {
+        var bits = [], ts = F.ts;
+        for (var i = 0; i < n; i++) { var b = mk(i); b.s = _pzSprN(cols[i % cols.length], ts * (b.size || 0.1) * 1.3, tex, F.g); b.r0 = rn(0, 6.28); bits.push(b); }
+        return function (el, vis) {
+            for (var j = 0; j < bits.length; j++) {
+                var B = bits[j], e = el - B.d, t = e / 1000;
+                if (e < 0 || e > B.ms) { B.s.material.opacity = 0; continue; }
+                var y = B.y + B.vy * t - 0.5 * (B.g || 0) * t * t, lie = B.land && y <= ts * 0.04;
+                if (lie) { if (B.tl == null) B.tl = t; y = ts * 0.04; } else B.tl = null;
+                var tm = lie ? B.tl : t;
+                B.s.position.set(B.x + B.vx * tm + (lie ? 0 : Math.sin(t * 9 + B.r0) * ts * 0.03), y, B.z + B.vz * tm);
+                B.s.material.opacity = vis * (1 - Math.pow(e / B.ms, 3));
+                B.s.material.rotation = B.r0 + (lie ? (B.spin || 0) * B.tl : (B.spin || 0) * t);
+            }
+        };
+    }
+    /* the local (frame) offset of a tile from a frame */
+    function _tpOff3(F, x, y) { var w = _worldPos(x, y); return { x: w.x - F.wp.x, y: w.y - F.wp.y, z: w.z - F.wp.z }; }
+    function _tpRing(x, y, col, r0, r1, ms, op, d) {
+        var go = function () { if (_suppressed() || !_pzSeen(x, y)) return; try { _sigShockRing3D(x, y, { color: col, r0: r0, r1: r1, ms: ms, opacity: op }); } catch (e) {} };
+        if (d) _fxDelay(go, d); else go();
+    }
+    /* the snips round the body on every windup: white glints and a cut leaf dropping from each */
+    function _tpSnips(F, hold, n) {
+        var ts = F.ts, snips = [], st = _tpSnipTex(), lt = _tpLeafTex();
+        for (var i = 0; i < n; i++) {
+            var a = rn(0, 6.28), r = ts * rn(0.18, 0.3), hh = ts * rn(0.35, 1.05);
+            snips.push({ s: _pzSprN(0xffffff, ts * 0.16, st, F.g), l: _pzSprN(_TP.leaf[i % 4], ts * 0.08, lt, F.g), x: Math.cos(a) * r, y: hh, z: Math.sin(a) * r, d: (i / n) * hold * 0.85 });
+        }
+        return function (el) {
+            for (var j = 0; j < snips.length; j++) {
+                var S = snips[j], e = el - S.d, k = _pzEnv(e, 0, 40, 70, 200);
+                S.s.position.set(S.x, S.y, S.z); S.s.material.opacity = k; S.s.material.rotation = e * 0.01; S.s.scale.setScalar(ts * (0.08 + 0.1 * k));
+                var t = _sigClamp01(e / 650); S.l.position.set(S.x * (1 + t * 0.5), Math.max(ts * 0.04, S.y - ts * 0.9 * t * t), S.z * (1 + t * 0.5));
+                S.l.material.opacity = e < 0 ? 0 : 0.95 * (1 - t * t); S.l.material.rotation = e * 0.006 + j;
+            }
+        };
+    }
+
+    /* ── the windups ── */
+    function _tpWindup(id, p, C) {
+        var sx = p.sx, sy = p.sy, tx = p.tx, ty = p.ty, hold = Math.max(400, Math.min(1800, +p.holdMs || 900));
+        var seeC = _pzSeen(sx, sy), seeT = tx != null && _pzSeen(tx, ty);
+        if (seeT && id !== 'tpOvergrown' && id !== 'tpClippings' && (tx !== sx || ty !== sy)) _tpRing(tx, ty, C.side, _hgTs0() * 0.55, _hgTs0() * 0.38, hold, 0.5);   // the aim mark
+        if (!seeC) return;
+        var F = _nrvFrame(sx, sy), ts = F.ts, snips = _tpSnips(F, hold, id === 'tpClippings' ? 6 : 3), extra = null;
+        if (id === 'tpClippings' && tx != null) {
+            /* the leaves shiver loose toward the lane */
+            var o = _tpOff3(F, tx, ty), L = Math.max(1, Math.hypot(o.x, o.z)), ux = o.x / L, uz = o.z / L;
+            extra = _tpBits(F, 14, _tpLeafTex(), _TP.leaf, function (i) { var a = rn(0, 6.28), r = ts * 0.25;
+                return { x: Math.cos(a) * r, y: ts * rn(0.3, 1.0), z: Math.sin(a) * r, vx: ux * ts * 0.25, vy: ts * 0.1, vz: uz * ts * 0.25, g: ts * 0.3, d: rn(0, hold * 0.8), ms: 500, size: 0.09, spin: 3 }; });
+        } else if (id === 'tpLionClip') {
+            /* the mane swirls round its head */
+            var mane = [], lt = _tpLeafTex();
+            for (var i = 0; i < 16; i++) mane.push({ s: _pzSprN(_TP.leaf[i % 4], ts * 0.15, lt, F.g), a: i / 16 * 6.28, r: ts * rn(0.32, 0.44), h: ts * rn(0.8, 1.15) });
+            extra = function (el) { var k = _pzEnv(el, 0, 160, hold - 60, hold + 80);
+                for (var j = 0; j < mane.length; j++) { var M = mane[j], a = M.a + el * 0.009; M.s.position.set(Math.cos(a) * M.r * (0.6 + 0.4 * k), M.h, Math.sin(a) * M.r * (0.6 + 0.4 * k)); M.s.material.opacity = 0.95 * k; M.s.material.rotation = a; } };
+        } else if (id === 'tpSwanClip') {
+            /* a wingbeat: leaves and white feathers lift off it */
+            var lift = _tpBits(F, 12, _tpLeafTex(), _TP.leaf, function () { var a = rn(0, 6.28), r = ts * rn(0.25, 0.45);
+                return { x: Math.cos(a) * r, y: ts * 0.2, z: Math.sin(a) * r, vx: Math.cos(a) * ts * 0.4, vy: ts * rn(1.2, 1.8), vz: Math.sin(a) * ts * 0.4, g: ts * 1.2, d: rn(hold * 0.2, hold * 0.9), ms: 700, size: 0.09, spin: 4 }; });
+            var fea = _tpBits(F, 6, _pzFeatherTex(), [0xffffff], function () { var a = rn(0, 6.28), r = ts * rn(0.3, 0.5);
+                return { x: Math.cos(a) * r, y: ts * 0.5, z: Math.sin(a) * r, vx: Math.cos(a) * ts * 0.3, vy: ts * rn(0.6, 1.0), vz: Math.sin(a) * ts * 0.3, g: ts * 0.6, d: rn(hold * 0.3, hold * 0.9), ms: 800, size: 0.12, spin: 2 }; });
+            extra = function (el) { lift(el, 1); fea(el, 0.9); };
+        } else if (id === 'tpElephantClip') {
+            /* the ground thuds under its feet */
+            _fxDelay(function () { if (_suppressed()) return; _shake('light'); _hgPuff(sx, sy, 0x8a7a5a, 4, 1.1); _tpRing(sx, sy, 0x8a7a5a, ts * 0.25, ts * 0.8, 420, 0.45); }, Math.round(hold * 0.45));
+        } else if (id === 'tpOvergrown') {
+            /* the ground cracks under it and the leaves run in to it, thicker and thicker */
+            var cm = _pzSolid(0xffffff, _tpCrackTex(), { depthWrite: false }), crack = _tpFloor(F, null, ts * 1.6, ts * 1.6, cm);
+            var inn = _tpBits(F, 22, _tpLeafTex(), _TP.leaf, function () { var a = rn(0, 6.28), r = ts * rn(0.8, 1.2), T = rn(0.35, 0.5);
+                return { x: Math.cos(a) * r, y: ts * rn(0.2, 1.2), z: Math.sin(a) * r, vx: -Math.cos(a) * r * 0.8 / T, vy: 0, vz: -Math.sin(a) * r * 0.8 / T, g: 0, d: rn(0, hold * 0.8), ms: T * 1000, size: 0.1, spin: 5 }; });
+            _fxDelay(function () { if (!_suppressed()) _shake('light'); }, Math.round(hold * 0.5));
+            extra = function (el) { var k = _sigClamp01(el / hold); crack.scale.setScalar(Math.max(0.05, k)); cm.opacity = 0.85 * _pzEnv(el, 0, 80, hold + 200, hold + 900); inn(el, 1); };
+        }
+        return _sigRunOwned(F.g, hold + 900, function (el) { snips(el); if (extra) extra(el, 1); });
+    }
+
+    /* ── the hits ── */
+    function _tpBurst(id, p, C) {
+        var tx = p.tx, ty = p.ty, sx = C.sx != null ? C.sx : p.sx, sy = C.sy != null ? C.sy : p.sy, side = C.side;
+        if (tx == null) return;
+        var seeT = _pzSeen(tx, ty), seeC = sx != null && _pzSeen(sx, sy), lt = _tpLeafTex();
+        if (id === 'tpClippings') {
+            if (sx == null || (!seeC && !seeT)) return;
+            /* the spray: cut leaves and twigs fan down the lane three wide and three long, and lie where they land */
+            var dxs = Math.sign(tx - sx), dys = Math.sign(ty - sy); if (!dxs && !dys) dys = 1;
+            var px = -dys, py = dxs, tiles = [];
+            for (var k = 1; k <= 3; k++) for (var w = -1; w <= 1; w++) tiles.push({ x: sx + dxs * k + px * w, y: sy + dys * k + py * w, k: k });
+            var F = _nrvFrame(sx, sy), ts = F.ts, H0 = ts * 0.55;
+            var spray = _tpBits(F, 54, lt, _TP.leaf.concat([_TP.rose]), function (i) {
+                var T = tiles[i % tiles.length], o = _tpOff3(F, T.x, T.y), jx = rn(-0.4, 0.4) * ts, jz = rn(-0.4, 0.4) * ts, tt = 0.18 + T.k * 0.09 + rn(0, 0.06), g = ts * 4;
+                return { x: 0, y: H0, z: 0, vx: (o.x + jx) / tt, vy: (o.y + ts * 0.04 - H0 + 0.5 * g * tt * tt) / tt, vz: (o.z + jz) / tt, g: g, d: rn(0, 90), ms: rn(1500, 1900), size: i % 11 === 0 ? 0.08 : rn(0.08, 0.12), spin: rn(-8, 8), land: true };
+            });
+            var twigs = _tpBits(F, 10, null, [0x6b4a2a, 0x7a5a34], function (i) {
+                var T = tiles[(i * 4) % tiles.length], o = _tpOff3(F, T.x, T.y), tt = 0.2 + T.k * 0.09, g = ts * 4;
+                return { x: 0, y: H0, z: 0, vx: o.x / tt, vy: (o.y + ts * 0.04 - H0 + 0.5 * g * tt * tt) / tt, vz: o.z / tt, g: g, d: rn(0, 80), ms: 1400, size: 0.05, spin: 10, land: true };
+            });
+            var litter = [];
+            tiles.forEach(function (T) { if (!_pzSeen(T.x, T.y)) return; var o = _tpOff3(F, T.x, T.y), m = _pzSolid(0xffffff, _tpLitterTex(), { depthWrite: false }), c = _tpFloor(F, null, ts * 0.95, ts * 0.95, m);
+                c.position.set(o.x, o.y + ts * 0.03, o.z); c.rotation.z = rn(0, 6.28); litter.push({ m: m, d: 200 + T.k * 90 });
+                _tpRing(T.x, T.y, side, ts * 0.15, ts * 0.45, 320, 0.45, 180 + T.k * 90); });
+            return _sigRunOwned(F.g, 2100, function (el) {
+                spray(el, 1); twigs(el, 1);
+                for (var q = 0; q < litter.length; q++) litter[q].m.opacity = 0.9 * _pzEnv(el, litter[q].d, litter[q].d + 160, 1300, 2100);
+            });
+        }
+        if (id === 'tpLionClip') {
+            /* leaves strewn along the leap */
+            if (sx != null && (sx !== tx || sy !== ty) && seeC) {
+                var FL = _nrvFrame(sx, sy), oL = _tpOff3(FL, tx, ty), tsL = FL.ts;
+                var strew = _tpBits(FL, 16, lt, _TP.leaf, function (i) { var f = (i + 0.5) / 16;
+                    return { x: oL.x * f + rn(-0.15, 0.15) * tsL, y: tsL * rn(0.4, 0.8), z: oL.z * f + rn(-0.15, 0.15) * tsL, vx: 0, vy: 0, vz: 0, g: tsL * 2.4, d: f * 160, ms: 1300, size: 0.09, spin: 4, land: true }; });
+                _sigRunOwned(FL.g, 1500, function (el) { strew(el, 1); });
+            }
+            if (!seeT) return;
+            /* three leafy claw rakes cross the victim, in front of the body but thin; leaves burst off it */
+            var FT = _nrvFrame(tx, ty), tt = FT.ts, cd = _nbCamDir(FT), face = new THREE.Group(); face.rotation.y = Math.atan2(cd.x, cd.z); face.position.y = tt * 0.6; FT.g.add(face);
+            var claws = [], ct = _tpClawTex();
+            for (var c = 0; c < 3; c++) {
+                var piv = new THREE.Group(); piv.position.set((c - 1) * tt * 0.16, 0, tt * 0.3); piv.rotation.z = -0.55; face.add(piv);
+                var glow = _pzMesh(new THREE.PlaneGeometry(tt * 0.16, tt * 0.95), _pzGlow(side, ct), piv, 0, 0, -0.5);
+                var core = _pzMesh(new THREE.PlaneGeometry(tt * 0.09, tt * 0.85), _pzSolid(_TP.leaf[2], ct, { depthWrite: false, side: THREE.DoubleSide }), piv, 0, 0, 0);
+                claws.push({ piv: piv, g: glow, c: core, d: c * 70 });
+            }
+            _shake('normal');
+            var burst = _tpBits(FT, 22, lt, _TP.leaf.concat([_TP.rose, _TP.red]), function () { var a = rn(0, 6.28), v = tt * rn(0.9, 1.6);
+                return { x: 0, y: tt * 0.6, z: 0, vx: Math.cos(a) * v, vy: tt * rn(0.6, 1.4), vz: Math.sin(a) * v, g: tt * 3, d: rn(60, 160), ms: 1100, size: 0.1, spin: 6, land: true }; });
+            _tpRing(tx, ty, side, tt * 0.2, tt * 0.75, 380, 0.7, 80);
+            return _sigRunOwned(FT.g, 1200, function (el) {
+                for (var j = 0; j < claws.length; j++) { var Cw = claws[j], e = el - Cw.d, k = _sigEaseOutCubic(_sigClamp01(e / 140)), v = _pzEnv(e, 0, 30, 220, 520);
+                    Cw.piv.scale.set(1, Math.max(0.02, k), 1); Cw.g.material.opacity = 0.75 * v; Cw.c.material.opacity = 0.95 * v; }
+                burst(el, 1);
+            });
+        }
+        if (id === 'tpSwanClip') {
+            /* the glide: leaves and white feathers drift down all along it */
+            if (sx != null && (sx !== tx || sy !== ty) && seeC) {
+                var FG = _nrvFrame(sx, sy), oG = _tpOff3(FG, tx, ty), tsG = FG.ts;
+                var drift = _tpBits(FG, 18, lt, _TP.leaf, function (i) { var f = (i + 0.5) / 18;
+                    return { x: oG.x * f, y: tsG * rn(0.8, 1.3), z: oG.z * f, vx: rn(-0.2, 0.2) * tsG, vy: 0, vz: rn(-0.2, 0.2) * tsG, g: tsG * 1.1, d: f * 220, ms: 1500, size: 0.09, spin: 3, land: true }; });
+                var dfe = _tpBits(FG, 7, _pzFeatherTex(), [0xffffff], function (i) { var f = (i + 0.5) / 7;
+                    return { x: oG.x * f, y: tsG * rn(0.9, 1.3), z: oG.z * f, vx: 0, vy: 0, vz: 0, g: tsG * 0.7, d: f * 220, ms: 1600, size: 0.13, spin: 2, land: true }; });
+                _sigRunOwned(FG.g, 1900, function (el) { drift(el, 1); dfe(el, 0.9); });
+            }
+            if (!seeT) return;
+            /* the wings flung wide: a ring of leaves and feathers blows out over the squares beside it, the shove ring in its side colour */
+            var FS = _nrvFrame(tx, ty), ts2 = FS.ts;
+            var fling = _tpBits(FS, 32, lt, _TP.leaf, function (i) { var a = i / 32 * 6.28 + rn(-0.1, 0.1), v = ts2 * rn(1.8, 2.4);
+                return { x: Math.cos(a) * ts2 * 0.25, y: ts2 * rn(0.35, 0.7), z: Math.sin(a) * ts2 * 0.25, vx: Math.cos(a) * v, vy: ts2 * 0.3, vz: Math.sin(a) * v, g: ts2 * 1.6, d: rn(0, 60), ms: 1100, size: 0.1, spin: 6, land: true }; });
+            var ffe = _tpBits(FS, 10, _pzFeatherTex(), [0xffffff], function (i) { var a = i / 10 * 6.28, v = ts2 * rn(1.2, 1.7);
+                return { x: 0, y: ts2 * 0.6, z: 0, vx: Math.cos(a) * v, vy: ts2 * 0.5, vz: Math.sin(a) * v, g: ts2 * 1.0, d: rn(0, 80), ms: 1300, size: 0.14, spin: 2, land: true }; });
+            _shake('normal');
+            _tpRing(tx, ty, side, ts2 * 0.3, ts2 * 1.5, 460, 0.75);
+            _hgPuff(tx, ty, 0xb8c8a0, 4, 1.2);
+            return _sigRunOwned(FS.g, 1500, function (el) { fling(el, 1); ffe(el, 0.95); });
+        }
+        if (id === 'tpElephantClip') {
+            if (!seeT) return;
+            /* the throw: leaves burst off the victim, a streak of torn leaves along the floor out to where it lands */
+            var FE = _nrvFrame(tx, ty), te = FE.ts, ddx = Math.sign(tx - (sx != null ? sx : tx)), ddy = Math.sign(ty - (sy != null ? sy : ty));
+            if (!ddx && !ddy) ddy = 1;
+            var lx = tx + ddx * 2, ly = ty + ddy * 2, oE = _tpOff3(FE, lx, ly), LE = Math.max(1, Math.hypot(oE.x, oE.z));
+            _shake('heavy');
+            _hgPuff(tx, ty, 0x8a7a5a, 5, 1.3);
+            var hold2 = new THREE.Group(); hold2.rotation.y = Math.atan2(oE.x, oE.z); FE.g.add(hold2);
+            var sm = _pzSolid(0xffffff, _tpLitterTex(), { depthWrite: false, side: THREE.DoubleSide });
+            var streak = _pzMesh(new THREE.PlaneGeometry(te * 0.55, LE), sm, hold2, 0, te * 0.04, LE / 2); streak.rotation.x = -Math.PI / 2; streak.renderOrder = 157;
+            var tear = _tpBits(FE, 30, lt, _TP.leaf.concat([_TP.rose]), function (i) { var f = i / 30, a = rn(0, 6.28), v = te * rn(0.6, 1.3);
+                return i < 14 ? { x: 0, y: te * 0.6, z: 0, vx: Math.cos(a) * v, vy: te * rn(1.0, 1.8), vz: Math.sin(a) * v, g: te * 3, d: rn(0, 80), ms: 1300, size: 0.11, spin: 6, land: true }
+                              : { x: oE.x * f, y: te * 0.3, z: oE.z * f, vx: oE.x / LE * te * 0.6, vy: te * 0.6, vz: oE.z / LE * te * 0.6, g: te * 3, d: 100 + f * 300, ms: 1100, size: 0.1, spin: 5, land: true }; });
+            _tpRing(tx, ty, side, te * 0.2, te * 0.9, 420, 0.75);
+            _tpRing(lx, ly, side, te * 0.2, te * 0.6, 380, 0.6, 380);
+            _fxDelay(function () { if (!_suppressed() && _pzSeen(lx, ly)) _hgPuff(lx, ly, 0x8a7a5a, 3, 1.0); }, 380);
+            return _sigRunOwned(FE.g, 1900, function (el) {
+                var head = _sigClamp01(el / 380); streak.scale.y = Math.max(0.01, head); streak.position.z = LE * head / 2;
+                sm.opacity = 0.9 * _pzEnv(el, 0, 60, 1100, 1900); tear(el, 1);
+            });
+        }
+        if (id === 'tpOvergrown') {
+            var cx = sx != null ? sx : tx, cy = sx != null ? sy : ty;
+            if (!_pzSeen(cx, cy)) return;
+            /* thorny roots burst out into all eight squares round it; brambles rise on the free ones; the leaves blow out */
+            var FO = _nrvFrame(cx, cy), to = FO.ts, roots = [], brams = [], rt = _tpRootTex(), bt = _tpBrambleTex();
+            _shake('heavy');
+            for (var ddx2 = -1; ddx2 <= 1; ddx2++) for (var ddy2 = -1; ddy2 <= 1; ddy2++) {
+                if (!ddx2 && !ddy2) continue;
+                var nx = cx + ddx2, ny = cy + ddy2, oo = _tpOff3(FO, nx, ny), Lo = Math.hypot(oo.x, oo.z), hr = new THREE.Group(); hr.rotation.y = Math.atan2(oo.x, oo.z); FO.g.add(hr);
+                var rm = _pzSolid(0xffffff, rt, { depthWrite: false, side: THREE.DoubleSide }), rmesh = _pzMesh(new THREE.PlaneGeometry(to * 0.5, Lo), rm, hr, 0, to * 0.05 + (oo.y > 0 ? oo.y * 0.5 : 0), Lo / 2);
+                rmesh.rotation.x = -Math.PI / 2; rmesh.renderOrder = 157;
+                var dl = (ddx2 && ddy2) ? 70 : 0; roots.push({ m: rmesh, mat: rm, L: Lo, d: dl });
+                _tpRing(nx, ny, side, to * 0.15, to * 0.5, 360, 0.6, 140 + dl);
+                if (!_tpUnitAt(null, nx, ny)) {
+                    var b = _pzSprN(0xffffff, to * 0.6, bt, FO.g); b.center.set(0.5, 0); b.position.set(oo.x, oo.y + to * 0.02, oo.z); b.material.rotation = 0;
+                    brams.push({ s: b, d: 160 + dl + rn(0, 80) });
+                }
+            }
+            var blow = _tpBits(FO, 40, lt, _TP.leaf.concat([_TP.rose, _TP.red]), function () { var a = rn(0, 6.28), v = to * rn(1.0, 2.0);
+                return { x: 0, y: to * rn(0.4, 1.0), z: 0, vx: Math.cos(a) * v, vy: to * rn(0.8, 1.6), vz: Math.sin(a) * v, g: to * 2.6, d: rn(0, 100), ms: 1500, size: 0.11, spin: 6, land: true }; });
+            _tpRing(cx, cy, side, to * 0.3, to * 1.5, 520, 0.7);
+            _hgPuff(cx, cy, 0x6a5a3a, 6, 1.4);
+            return _sigRunOwned(FO.g, 2600, function (el) {
+                for (var j = 0; j < roots.length; j++) { var R = roots[j], k = _sigEaseOutCubic(_sigClamp01((el - R.d) / 260));
+                    R.m.scale.y = Math.max(0.01, k); R.m.position.z = R.L * k / 2; R.mat.opacity = el < R.d ? 0 : 0.97 * _pzEnv(el, R.d, R.d + 40, 1900, 2600); }
+                for (var q = 0; q < brams.length; q++) { var Bm = brams[q], kb = _sigEaseOutBack(_sigClamp01((el - Bm.d) / 300));
+                    Bm.s.scale.set(to * 0.55, to * 0.85 * Math.max(0.01, kb), 1); Bm.s.material.opacity = el < Bm.d ? 0 : _pzEnv(el, Bm.d, Bm.d + 40, 1900, 2600); }
+                blow(el, 1);
+            });
+        }
+    }
+    function _tpStage(intent, spellId, p) {
+        if (!p || typeof spellId !== 'string' || !_TP_SPELLS[spellId] || _tpOff() || _catOff('spells')) return;
+        if (intent === 'windup') {
+            if (p.mark) return;
+            var u = _tpUnitAt(p.uid, p.sx, p.sy), own = u ? (u.player != null ? u.player : u.owner) : p.owner;
+            var C = _tpCastOf[spellId] = { owner: own, sx: p.sx, sy: p.sy, at: performance.now() };
+            C.side = _tgSideCol({ owner: own });
+            _tpWindup(spellId, p, C);
+            return;
+        }
+        if (intent === 'burst' && _pzOnce('tp:' + spellId, 250)) {
+            var C2 = _tpCastOf[spellId];
+            if (!C2 || performance.now() - C2.at > 6000) { var u2 = _tpUnitAt(null, p.sx, p.sy), o2 = u2 ? (u2.player != null ? u2.player : u2.owner) : p.owner; C2 = { owner: o2, sx: p.sx, sy: p.sy }; C2.side = _tgSideCol({ owner: o2 }); }
+            _tpCastOf[spellId] = null;
+            _tpBurst(spellId, p, C2);
+        }
+    }
+    EFFECTS['tpQuiet_fx'] = _pzDef('tpQuiet', { pzOwn: true });
+    _PZ_SIGS.tpQuiet = function () {};
+    Object.keys(_TP_SPELLS).forEach(function (id) { SPELL_MAP[id] = { impact: 'tpQuiet_fx', aoe: 'tpQuiet_fx', aura: 'tpQuiet_fx', bolt: 'tpQuiet_fx', beam: 'tpQuiet_fx' }; });
 
     /* ════ 🎭 THE ACTOR (2026-11-27, mondo: "an actor/actress ... audition look, red carpet look, romeo and juliet, and action stars ...
        transformations for different spells"). Every look rides fire()'s burst (relayed: the guest sees it), drawn in the caster's side

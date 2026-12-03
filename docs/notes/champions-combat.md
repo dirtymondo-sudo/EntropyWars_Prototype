@@ -7771,6 +7771,17 @@ numbers for the balance lab (hp 1300, atk 150, def 150, spd 90, bruiser, grass, 
   the synced look); fire('tpact') relayed: 'heap' = the death (map.js, after unit:died), 'bestinshow' = the finisher FINISHERS.topiary
   "Best in Show" (overlay `bestInShow`: the victim's own body double tinted into a hedge statue mid-scream, leaves off the shears, a
   drawn prize rosette pinned on). Leaves, petals, rosette are flat sprites; no modelled stand-ins. Kill switch window.EW_NO_TOPIARY_VFX.
+- ITS SPELL VFX (12-03, mondo: "she doesnt even have spell fx?"; the five spells fell back to the stock nature look): three-vfx-effects.js
+  "THE TOPIARY'S SPELLS" (`_tpStage`, hooked in fire()'s windup + burst next to `_hgStage`, relayed by online.js; the rows play no stock
+  burst, `tpQuiet_fx`). Every windup = the shears' white snips round the body with a cut leaf dropping from each, the aim ring in the
+  side colour. Clippings = leaves shiver loose toward the lane, then a spray of leaves + twigs fans down all nine squares and lies there
+  (a litter card a square, small side-colour rings). Lion Clip = a leaf mane swirls round its head, leaves strew the leap, three leafy
+  claw rakes (green core, side-colour glow) cross the victim. Swan Clip = leaves + white feathers lift like a wingbeat, drift down along
+  the glide, a ring of leaves blows out from the landing with the shove ring. Elephant Clip = a thud of dust under it, the throw bursts
+  leaves off the victim and tears a streak of leaves along the floor out to the square 2 back, a ring there. Overgrown = the ground
+  cracks under it and the leaves run in, then thorny roots (painted floor cards) burst into all eight squares, brambles rise on the
+  FREE ones only (never in front of a body). All painted cards + sprites, no models. Same kill switch. Probe `playtest_topiary_vfx.js`
+  (`SLOW=20`: the cloud's 1 fps caps each step at 50 ms, so the effects need the slowed clock to be seen at their real moments).
 - HOME: The Lawn, Looking-Glass Garden (Came A Lot district L, `docs/areas/camelot/districts/L.js`, square 1, 36, west hedge, looking
   over the board), baked into `site_prebuilt_camelot_ow_garden`.
 - OPEN: balance numbers; the shapes' own spell-cast clips are the bake tool's (Pounce, Glide, Throw); mondo's look.
