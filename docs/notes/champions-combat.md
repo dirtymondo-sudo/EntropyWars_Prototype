@@ -7817,6 +7817,17 @@ project files `neon-sign-girl/`. Female only, race `'neon sign girl'`. Home: the
 - The CDN was checked first: R2 matched main and the GLB + its opt copy keep the `ns_*` names (not a missing upload).
 - Probe: playtest_neon.js `URLQ='?ew_gpu=webgl2'` (the node renderer, as on WebGPU) + `VARS='js;;js'` (a picture after each snippet).
   Real WebGPU loses its device in the cloud's headless Chromium, so the node renderer was proven on its WebGL 2 backend.
+### THE NEON SIGN GIRL'S HITS (2026-12-03, thread "Give Neon's Rebend and Blowout their own effects"; mondo: "she doesnt even have spell fx?")
+- Before: the tube bent into each shape (THE SIGN TUBE) but nothing happened where the light landed; Rebend + Blowout got only the stock
+  lightning cage + scar (`_lzBurstMark`), OPEN / CLOSED nothing on the bodies. three-vfx-effects.js THE NEON SIGN GIRL'S HITS (`_nsStage`,
+  on fire()'s windup + burst, relayed): Rebend = the lane buzzes on as a floor tube in her side colour (pink core), on the hit a bar of
+  pink light (white core, blue floor line) is left down the lane, the head racing ahead, then it flickers out like a dying sign and drops
+  glass glints · Blowout = a marquee of bulbs round the 5 x 5 (frame line in her side colour) that chase; on the hit every bulb at once,
+  the floor flares pink, white + side rings run out, the bulbs pop their glass, and she smokes and sputters (burnt out) · THE SHORT
+  (`_nsShort`) on every enemy Rebend / OPEN / CLOSED / Blowout hits: stuttering pink arcs on the body, sparks, a side-colour ring; found
+  on the footprint's own squares. Her four lightning rows are in `_LZ_OWN` (no stock cage). Flat cards, glow sprites, sparks only.
+  Off: `window.EW_NO_NEON_HIT_VFX`. Same PR: the Hourglass's side colour read `u.owner` (units carry `.player`): an enemy Hourglass
+  showed cyan; fixed. Probe: playtest_neon.js.
 ## THE CLAYMATION KID + GIRL (2026-12-03, thread "Build the Claymation Kid unit"; mondo: "i want kid a and girl a, they can live in the north pole too. make sure the girl a model doesnt have a stand", and for the finisher "the last 2 with the head growing off their side")
 - ONE RACE `claymation`, male = the Kid (1.2 m, knit hat, scarf), female = the Girl (a clay skater, white hat, braids, teal dress; the
   display stand cut off). Plan doc: https://claude.ai/artifact/LDzaJgFv8icj9xj79o8cbo. Anomaly bruiser, weak to fire, resists water.
