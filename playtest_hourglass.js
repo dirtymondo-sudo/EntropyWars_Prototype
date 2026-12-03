@@ -137,6 +137,47 @@ const CAST = (a) => {
   await page.evaluate(() => { let n = 0, t0 = performance.now(); const f = () => { n++; const t = performance.now(); if (t - t0 >= 1000) { window.__dmFps = Math.round(n * 1000 / (t - t0)); n = 0; t0 = t; } (window.__ewRawRaf || requestAnimationFrame)(f); }; f(); });
   if (process.env.EVAL) { console.log('EVAL', await page.evaluate(process.env.EVAL).catch(e => 'ERR ' + e.message)); }
   const rows = [];
+  /* SHOW=1: THE SAND close up. Her three forms, the glass full / half / empty, a spell's run and a Flip, each drawn once by a
+     close camera of our own (the board's camera stays where it is): the frame loop is parked, the scene drawn straight. */
+  if (process.env.SHOW) {
+    const snap = async (name, opt) => {
+      if (!opt || !opt.again) await page.evaluate(() => { window.__dmWarm = true; }); 
+      const er = await page.evaluate((o) => { try {
+        const c = GAME.state.units.find(u => u.race === 'hourglass girl'), sc = ThreeRenderer._scene, R = ThreeRenderer._renderer, g = sc.getObjectByName('unit_' + c.id);
+        window.__ewHold = true;
+        const sand = g.getObjectByName('ewHgSand'), wp = new THREE.Vector3(), ws = new THREE.Vector3(); sand.updateWorldMatrix(true, false); sand.matrixWorld.decompose(wp, new THREE.Quaternion(), ws);
+        const h = 1.72 * ws.x;   /* her height in the world (the sand's frame is her model's metres) */
+        const f = new THREE.Vector3(0, 0, 1).transformDirection(sand.matrixWorld); f.y = 0; f.normalize();   /* her front */
+        const yaw = Math.atan2(f.x, f.z) + (o.ang || 0) * Math.PI / 180, dir = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
+        const cam = new THREE.PerspectiveCamera(26, innerWidth / innerHeight, h * 0.05, h * 60);
+        const at = wp.clone(); at.y += h * (o.y || 0);
+        cam.position.copy(at).addScaledVector(dir, h * (o.d || 2.4)); cam.position.y += h * 0.12; cam.lookAt(at); cam.layers.mask = o.all ? 0xffffffff : (1 << 7);
+        const q0 = g.quaternion.clone();
+        if (!window.__dmL) { const L1 = new THREE.HemisphereLight(0xffffff, 0x554433, 1.4); L1.layers.set(7); sc.add(L1); window.__dmL = L1; }
+        R.render(sc, cam); g.quaternion.copy(q0); g.updateMatrixWorld(true); return 'ok'; } catch (e) { return 'ERR ' + e.message; }
+      }, opt || {}); if (er !== 'ok') console.log('snap', name, er);
+      await page.screenshot({ path: `${OUT}/${TAG}_${name}.png` });
+      await page.evaluate(() => { if (window.__ewRelease) window.__ewRelease(); else window.__ewHold = false; });
+    };
+    const set = (o) => page.evaluate((o) => { const c = GAME.state.units.find(u => u.race === 'hourglass girl'); if (o.form) { c._spriteOverride = HOURGLASS_LOOKS[o.form]; try { ThreeRenderer.invalidateUnits(); } catch (e) {} } if (o.top != null) c._hgTop = o.top; return [c._hgTop, (c._spriteOverride || '').split('/').pop()]; }, o);
+    for (const form of (process.env.SHOW === '1' ? 'present,past,future' : process.env.SHOW).split(',')) {
+      console.log('form', await set({ form, top: 10 })); await sleep(7000);
+      await snap(form + '_warm'); await sleep(2500);
+      console.log('VCHK', await page.evaluate(() => { try { const c = GAME.state.units.find(u => u.race === 'hourglass girl'), g = ThreeRenderer._scene.getObjectByName('unit_' + c.id), sand = g.getObjectByName('ewHgSand'); let sk = null; g.traverse(o => { if (!sk && o.isSkinnedMesh && o.name !== 'ewHgGlass' && !o._ew_silhouette) sk = o; });
+        const P = sk.geometry.attributes.position, D = window.__ewHgLast.D; const out = [];
+        for (const tgt of [[0, D.neck, 0.15], [0, D.neck, -0.10], [0.13, D.neck, 0], [0, D.neck + 0.2, 0.15]]) { let bi = -1, bd = 1e9; for (let i = 0; i < P.count; i++) { const d = (P.getX(i) - tgt[0]) ** 2 + (P.getY(i) - tgt[1]) ** 2 + (P.getZ(i) - tgt[2]) ** 2; if (d < bd) { bd = d; bi = i; } }
+          const v = new THREE.Vector3(); sk.getVertexPosition(bi, v); v.applyMatrix4(sk.matrixWorld); out.push([P.getX(bi), P.getY(bi), P.getZ(bi)].map(x => +x.toFixed(3)).join(',') + ' -> ' + v.toArray().map(x => +x.toFixed(1)).join(',')); }
+        sand.updateWorldMatrix(true, true); const w = new THREE.Vector3(); sand.getWorldPosition(w); const ax = new THREE.Vector3(0, 1, 0).transformDirection(sand.matrixWorld), fz = new THREE.Vector3(0, 0, 1).transformDirection(sand.matrixWorld);
+        return out.join(' | ') + ' || sand ' + w.toArray().map(x => +x.toFixed(1)) + ' up ' + ax.toArray().map(x => +x.toFixed(2)) + ' fwd ' + fz.toArray().map(x => +x.toFixed(2)); } catch (e) { return 'ERR ' + e.message; } }));
+      await snap(form + '_full'); await snap(form + '_full_side', { ang: 35 }); console.log('HGALL', await page.evaluate(() => JSON.stringify(window.__ewHgAll)));
+      await set({ top: 5 }); await sleep(1300); await snap(form + '_running');
+      await sleep(5000); await snap(form + '_half');
+      await set({ top: 0 }); await sleep(6000); await snap(form + '_empty'); await snap(form + '_empty_back', { ang: 160 });
+      await set({ top: 10 }); await sleep(450); await snap(form + '_flip');
+      await sleep(1500); await snap(form + '_flipped');
+    }
+    await browser.close(); return;
+  }
   const list = SPELLS.slice(); if (process.env.FIN) list.push('FIN'); if (process.env.UNMADE) list.push('UNMADE'); if (process.env.PIECE) list.push('PIECE'); if (process.env.IDLE) list.unshift('IDLE');
   for (const id of list) {
     for (const T of TIMES) {
@@ -157,13 +198,19 @@ const CAST = (a) => {
           setTimeout(() => { const c = GAME.state.units.find(u => u.race === 'hourglass girl'); try { window.__dmLoose = JSON.stringify(c._tgLoose) + ' turn ' + c._tgTurn; _tgTurnEnd(c); _tgTurnEnd(c); window.__dmLoose += ' -> ' + JSON.stringify(c._tgLoose) + ' turn ' + c._tgTurn + ' hp ' + GAME.state.units.filter(u => u.player === 2).map(u => u.hp).join('/'); } catch (e) { window.__dmLoose = 'ERR ' + e.message; } setTimeout(hold, a.val); }, 2600);
           return;
         }
+        if (a.kind === 'z') {   /* 'z2500' = 2500 ms after the cast, the camera close on her (THE SAND: the level, the stream) */
+          setTimeout(() => { const c = GAME.state.units.find(u => u.race === 'hourglass girl'); const fc = () => { try { cineFaceCam(c, { dist: +a.zz || 3, tilt: +a.tl || 14, cut: true, duration: 0 }); } catch (e) { window.__dmFcErr = e.message; } }; fc(); setTimeout(fc, 250); try { const G = window.__ewHgLast; const V = THREE.Vector3; const w = o => { o.updateWorldMatrix(true, false); const p = new V(), q = new THREE.Quaternion(), s = new V(); o.matrixWorld.decompose(p, q, s); return [p.x, p.y, p.z, s.x, s.y, s.z].map(v => +v.toFixed(3)); };
+  let par = [], o = G.outer; while (o) { par.push(o.name || o.type); o = o.parent; }
+  window.__dmHg = JSON.stringify({ outer: w(G.outer), top: w(G.top), sk: w(G.sk), lyr: [G.sk.layers.mask, G.top.layers.mask, G.glass && G.glass.layers.mask], gl: G.glass ? (() => { const m = G.glass.material; return { v: G.glass.visible, par: G.glass.parent && G.glass.parent.name, cw: m.colorWrite, sw: m.stencilWrite, sf: m.stencilFunc, dt: m.depthTest, vis: m.visible, op: m.opacity, side: m.side, map: !!m.map, col: m.color && m.color.getHexString(), ro: G.glass.renderOrder, skm: (() => { const b = G.sk.material; return { t: b.type, sw: b.stencilWrite, sf: b.stencilFunc, tr: b.transparent, cw: b.colorWrite, obc: !!b.onBeforeCompile && String(b.onBeforeCompile).length }; })(), wpos: (() => { G.glass.updateWorldMatrix(true, false); return G.glass.matrixWorld.elements.slice(12, 15).map(v => +v.toFixed(1)); })(), skpos: G.sk.matrixWorld.elements.slice(12, 15).map(v => +v.toFixed(1)) }; })() : null, skIdx: G.sk.geometry.index.count, C: new THREE.Matrix4().multiplyMatrices(G.sk.matrixWorld, G.sk.bindMatrixInverse).elements.map(v => +v.toFixed(3)), mode: G.sk.bindMode, topVis: G.top.visible, lv: G.lv, chain: par.slice(0, 8).join('<') }); } catch (e) { window.__dmHg = 'ERR ' + e.message; } setTimeout(hold, 500); }, Math.max(0, a.val - (performance.now() - a.at)));
+          return;
+        }
         if (a.kind === 'u') {   /* 'u2400' = 2400 ms into the Unmade set piece (its own clock: el) */
           const V = window.ThreeVFXEffects; if (V && !V.__dmWrapped) { V.__dmWrapped = true; const f = V.sigTheHarvest3D; V.sigTheHarvest3D = function () { window.__dmU = { t: performance.now(), o: arguments[4] }; return f.apply(this, arguments); }; }
           const iu = setInterval(() => { const U = window.__dmU; if ((U && U.t > a.at) || performance.now() - a.at > 30000) { clearInterval(iu); setTimeout(hold, Math.max(0, a.val - (U && U.t > a.at ? performance.now() - U.t : 0))); } }, 8);
           return;
         }
         const iv = setInterval(() => { const s = window.__dmxStat && window.__dmxStat(); if ((s && s.hit > a.at) || performance.now() - a.at > 12000) { clearInterval(iv); setTimeout(hold, Math.max(0, a.val - (s && s.hit > a.at ? performance.now() - s.hit : 0))); } }, 8);
-      }, { kind, val, at: r.at });
+      }, { kind, val, at: r.at, zz: process.env.ZZ || '', tl: process.env.TL || '' });
       for (let i = 0; i < 1600; i++) { if (await page.evaluate(() => window.__dmHeld > 0).catch(() => false)) break; await sleep(25); }
       const info = await page.evaluate((at) => ({ doors: (GAME.state.doors || []).length, held: Math.round(window.__dmHeld - at), fps: window.__dmFps, shot: camera._cineShotId, dmx: (window.__dmxStat ? window.__dmxStat() : null), dir: (window.SpellDirector && SpellDirector.log.length ? SpellDirector.log[SpellDirector.log.length - 1].beats : null) }), r.at);
       if (kind === 'u') console.log('unmade clock', await page.evaluate(() => JSON.stringify(window.__dmU && window.__dmU.o)));
@@ -173,7 +220,7 @@ const CAST = (a) => {
       await page.screenshot({ path: `${OUT}/${pic}` });
       await page.evaluate(() => { if (window.__ewRelease) window.__ewRelease(); else window.__ewHold = false; });
       if (kind === 'e') console.log('loose before', await page.evaluate(() => window.__dmLoose), 'after', await page.evaluate(() => JSON.stringify(GAME.state.units.find(u => u.race === 'hourglass girl')._tgLoose)));
-      console.log('HG', await page.evaluate(() => { const c = GAME.state.units.find(u => u.race === 'hourglass girl'); const f = GAME.state.units.filter(u => u.player === 2).slice(0, 3); return JSON.stringify({ top: c._hgTop, look: (c._spriteOverride || '').split('/').pop(), st: Object.keys(c.status || {}).filter(k => c.status[k] > 0), cds: c._spellCooldowns, foes: f.map(u => [u.hp, u.maxHp, Object.keys(u.status || {}).filter(k => u.status[k] > 0).join('+'), u.x, u.y]) }); }));
+      console.log('HGOBJ', await page.evaluate(() => window.__dmHg)); console.log('HG', await page.evaluate(() => { const c = GAME.state.units.find(u => u.race === 'hourglass girl'); const f = GAME.state.units.filter(u => u.player === 2).slice(0, 3); return JSON.stringify({ top: c._hgTop, look: (c._spriteOverride || '').split('/').pop(), st: Object.keys(c.status || {}).filter(k => c.status[k] > 0), cds: c._spellCooldowns, foes: f.map(u => [u.hp, u.maxHp, Object.keys(u.status || {}).filter(k => u.status[k] > 0).join('+'), u.x, u.y]) }); }));
       rows.push({ id, T, ms: r.ms, est: r.impact, hitAfter: info.dmx && info.dmx.hit > r.at ? Math.round(info.dmx.hit - r.at) : null, pic, info }); console.log('SHOT', id, T, 'doors', info.doors, 'est', r.impact, 'hitAfter', rows[rows.length - 1].hitAfter, 'heldAt', info.held, 'fps', info.fps, JSON.stringify(info.dir));
       /* let the cast end before the next one */
       await sleep(process.env.FX ? 2600 : 3200);
