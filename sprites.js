@@ -168,6 +168,7 @@ const EW_ASSET_MOVES = [
   ['Assets/Sprites/Races/draconian/', 'Assets/characters/races/draconian/'],   // 2026-11-27 THE NEW CHARACTERS
   ['Assets/Sprites/Races/flower_girl/', 'Assets/characters/races/flower_girl/'],   // 2026-11-27 THE NEW CHARACTERS
   ['Assets/Sprites/Races/origami_girl/', 'Assets/characters/races/origami_girl/'],   // 2026-11-27 THE ORIGAMI GIRL
+  ['Assets/Sprites/Races/glass_saint/', 'Assets/characters/races/glass_saint/'],   // 2026-12-03 THE STAINED GLASS SAINT
   ['Assets/Sprites/Races/leprechaun/', 'Assets/characters/races/leprechaun/'],   // 2026-11-27 THE NEW CHARACTERS
   ['Assets/Sprites/Races/medic/', 'Assets/characters/races/medic/'],   // 2026-11-27 THE NEW CHARACTERS
   ['Assets/Sprites/Races/actor/', 'Assets/characters/races/actor/'],   // 2026-11-27 THE ACTOR
@@ -660,6 +661,7 @@ const RACE_SPRITE_GENDERS = {
   'draconian': 'male',   // 2026-11-27 THE NEW CHARACTERS
   'flower girl': 'female',   // 2026-11-27 THE NEW CHARACTERS
   'origami girl': 'female',   // 2026-11-27 THE ORIGAMI GIRL
+  'glass saint': 'female',   // 2026-12-03 THE STAINED GLASS SAINT
   'harpy': 'female',   // 2026-11-28 THE HARPY + THE MOTH QUEEN
   'cherub': 'male',   // 2026-11-28 THE CHERUB + THE SERAPH (divine creatures; one form each, no ♂/♀)
   'seraph': 'male',
@@ -869,6 +871,7 @@ const _CHARACTER_SPRITES = {
   'draconian': `${_S}/Races/draconian/male/draconian_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)
   'flower girl': `${_S}/Races/flower_girl/female/flower_girl_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)
   'origami girl': `${_S}/Races/origami_girl/female/origami_girl_px.png`,   // 2026-11-27 THE ORIGAMI GIRL — 128x128 pixel sprite (Sprite AI restyle of a straight-on render of her model)
+  'glass saint': `${_S}/Races/glass_saint/female/glass_saint_px.png`,   // 2026-12-03 THE STAINED GLASS SAINT — 128x128 sprite (a render of her model)
   'harpy': `${_S}/Races/harpy/female/harpy_px.png`,   // 2026-11-28 THE HARPY — 128x128 pixel sprite (Sprite AI restyle of a straight-on render of her model)
   'cherub': `${_S}/Races/cherub/male/cherub_px.png`,   // 2026-11-28 THE CHERUB — 128x128 pixel sprite (Sprite AI restyle of the concept mondo picked)
   'seraph': `${_S}/Races/seraph/male/seraph_px.png`,   // 2026-11-28 THE SERAPH — 128x128 pixel sprite (Sprite AI restyle of the concept mondo picked)
@@ -3165,6 +3168,19 @@ const RACE_MODELS_3D = {
      Claude's concept (project files origami-girl/: concepts/, model.py, models/). Her two paper wings are one separate flat pair
      (origami_wings.glb, built by Claude from the one Meshy wing) worn on her back: `hold2` on Spine02 (`open` = no grip; `hold` is
      kept free: it is the weapon a basic attack leaves from). The sheet she folds into is three-renderer.js THE ORIGAMI. */
+  /* ⛪ THE STAINED GLASS SAINT (2026-12-03, thread "Design the Stained Glass Saint"; mondo: "sleek and badass ... like origami girl
+     but with stained glass, sleek sharp and feminine", then look C, "the original C with the helmet"; asked "are their wings and halos
+     made separate? so they can be animated better"): a Meshy body made WITHOUT wings or halo (project files glass-saint/: concepts/,
+     models/), rigged by Meshy; the wings cut out of the Meshy model of the whole look (bake-wing-cut.py) on ewwing_L/R (THE LOOSE
+     WINGS, beat 'glass'), the halo lifted out of it (bake-halo.py) on ewhalo. THE BREAKABLE BODIES preset 'glass': every pane is a
+     piece, the wings and halo too; her spells throw them (three-vfx-effects.js _BK_SPELL_ACTS). */
+  'glass saint': {
+    female: _mkUAL('glass_saint', 'glass_saint', {
+      model: 'https://cdn.entropywars.net/Assets/characters/races/glass_saint/female/Meshy_AI_glass_saint_Running.glb',
+      breakable: 'glass', sway: { wings: 'glass' },
+      heightRatio: 0.98, basicAttackKind: 'magic',
+    }),
+  },
   'origami girl': {
     female: _mkUAL('origami_girl', 'origami_girl', {
       model: 'https://cdn.entropywars.net/Assets/characters/races/origami_girl/female/Meshy_AI_origami_girl_Running.glb',
@@ -8368,6 +8384,7 @@ const RACE_SPRITES = {
   'draconian': `${_S}/Races/draconian/male/draconian_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)
   'flower girl': `${_S}/Races/flower_girl/female/flower_girl_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)
   'origami girl': `${_S}/Races/origami_girl/female/origami_girl_px.png`,   // 2026-11-27 THE ORIGAMI GIRL — 128x128 pixel sprite (Sprite AI restyle of a straight-on render of her model)
+  'glass saint': `${_S}/Races/glass_saint/female/glass_saint_px.png`,   // 2026-12-03 THE STAINED GLASS SAINT — 128x128 sprite (a render of her model)
   'harpy': `${_S}/Races/harpy/female/harpy_px.png`,   // 2026-11-28 THE HARPY — 128x128 pixel sprite (Sprite AI restyle of a straight-on render of her model)
   'cherub': `${_S}/Races/cherub/male/cherub_px.png`,   // 2026-11-28 THE CHERUB — 128x128 pixel sprite (Sprite AI restyle of the concept mondo picked)
   'seraph': `${_S}/Races/seraph/male/seraph_px.png`,   // 2026-11-28 THE SERAPH — 128x128 pixel sprite (Sprite AI restyle of the concept mondo picked)

@@ -7663,6 +7663,17 @@ one colour a piece, kit as planned, male only. Race 'tangram', class specialist,
   stock burst (ogQuiet_fx): the tans are the effect. Kill switch window.EW_NO_TANGRAM_VFX.
 - Probe: playtest_tangram.js (marks c / h / e: e600 = 600 ms after his turn ends, the tans fly home). Numbers wait the balance lab.
 
+
+## THE STAINED GLASS SAINT (2026-12-03, thread "Design the Stained Glass Saint"; mondo picked look C: "lets go ahead and go with the original C with the helmet")
+Race `glass saint`, female only, label "Stained Glass Saint", divine, specialist, home the Vatican (a post in the Basilica's north aisle,
+`docs/areas/afterlife/districts/B.js`, no lines). Weak sonic + earth, resists light. Plan doc: https://claude.ai/artifact/N4PwPoPUsVCcvMpQUjaccT.
+THE RULE, CRACKS (battle.js "THE STAINED GLASS SAINT"): her spells with `gsCrack` crack her (up to 3, status gsCracked1-3: she takes
++10 % a crack) and every crack adds +15 % to what she deals; at her turn start the cracks WELD (the body's pieces fly back) and heal 4 % of
+her max HP a crack. THE KIT (the kit is Claude's first pass, waiting for his look): T1 Shard Lance (line shot, Bleed) · T2 Rose Window (burst
+round her, 1 crack) / Refraction (light line, Blind) · T3 Stained Shield (200 shield on an ally, 1 crack) / Kaleidoscope (Blind blast) ·
+T4 The Shattered Saint (radius 3, 3 cracks). Finisher "Canonized". Every spell is a BREAKABLE BODIES act (three-renderer.js `_BK_RACES.glass`,
+acts dart / burst / fan / shieldOut / kaleido / shatter / weld): her own glass pieces fly out and weld back; the wings and the halo are
+pieces too. Spell looks reuse existing keys (three-vfx-effects.js aliases).
 ## THE BALLOON DOG (2026-12-02, the Clown's Big Top; mondo picked "decoy that pops", red, marker face drawn on after)
 - data.js `sigBalloonDog` (Big Top, Tier 2, 50 MP, cooldown 2): a `summonUnit` (`summonDef.key 'balloondog'`, move 4, nip 40, ONE hit).
   `summonDef.decoyTaunt { radius, duration }`: every enemy within 2 of where it lands is Provoked toward the SUMMON (`unit._tauntSummonId`
