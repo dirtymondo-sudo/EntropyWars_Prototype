@@ -33830,11 +33830,11 @@ const STORY_QUESTS = [
         accept: { on: 'hq' },   // THE QUEST STATES (12-02): accepted the first time the building is entered (it was `start: 'hq'`); no mention, the job is the job
         giver: 'locke',   // Agent Locke gives the orientation (DOOR_CAST.locke)
         stages: [
-            { id: 'walk',   objective: 'Go to the Training Room (Room 64).', done: { on: 'room', room: 'training' }, mark: { room: 'training' },
+            { id: 'walk',   objective: 'Go to the Training Room.', done: { on: 'room', room: 'training' }, mark: { room: 'training' },
               scene: 'orientation_tv', then: { lesson: 'first_steps' } },   // B plays as the officer walks in; its end starts Tape 1
-            { id: 'tape1',  objective: 'Finish Tape 1 · FIRST STEPS at the Range Console.', done: { on: 'lesson', lesson: 'first_steps', filed: true } },
-            { id: 'tape2',  objective: 'Finish Tape 2 · THE PRESS.', done: { on: 'lesson', lesson: 'the_press' } },
-            { id: 'portal', objective: 'Defeat the two Shadow Entities with the Catgirl.', done: { on: 'fight', fight: 'orientation_portal' } },
+            { id: 'tape1',  objective: 'Finish Tape 1.', done: { on: 'lesson', lesson: 'first_steps', filed: true } },
+            { id: 'tape2',  objective: 'Finish Tape 2.', done: { on: 'lesson', lesson: 'the_press' } },
+            { id: 'portal', objective: 'Defeat the Shadow Entities.', done: { on: 'fight', fight: 'orientation_portal' } },
             { id: 'desk',   objective: 'Escort the Catgirl to the front desk.', done: { on: 'talk', who: 'rhonda' }, mark: { cast: 'rhonda', room: 'central_egress' },
               scene: 'orientation_desk', sceneAt: { x: 1.1, z: 6.5, face: 0 } },   // E plays when the officer speaks to her; the stage ends with it
             { id: 'office', objective: 'Walk to your office.', done: { on: 'room', room: 'office' }, mark: { room: 'office' },
