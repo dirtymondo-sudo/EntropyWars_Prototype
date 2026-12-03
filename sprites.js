@@ -661,6 +661,7 @@ const RACE_SPRITE_GENDERS = {
   'draconian': 'male',   // 2026-11-27 THE NEW CHARACTERS
   'flower girl': 'female',   // 2026-11-27 THE NEW CHARACTERS
   'origami girl': 'female',   // 2026-11-27 THE ORIGAMI GIRL
+  'hourglass girl': 'female',   // 2026-12-03 THE HOURGLASS (mondo: a girl; three forms, one gender)
   'glass saint': 'female',   // 2026-12-03 THE STAINED GLASS SAINT
   'harpy': 'female',   // 2026-11-28 THE HARPY + THE MOTH QUEEN
   'cherub': 'male',   // 2026-11-28 THE CHERUB + THE SERAPH (divine creatures; one form each, no ♂/♀)
@@ -909,6 +910,7 @@ const _CHARACTER_SPRITES = {
   'artist': 'https://cdn.entropywars.net/Assets/characters/races/artist/male/artist_px.png',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — 128x128 pixel sprite
   'tarotdactyl': 'https://cdn.entropywars.net/Assets/characters/races/tarotdactyl/male/tarotdactyl_px.png',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — 128x128 pixel sprite
   'venus': 'https://cdn.entropywars.net/Assets/characters/races/venus/female/venus_px.png',   // 2026-11-30 VENUS + THE EMPEROR — 128x128 pixel sprite (Sprite AI restyle of her model's front render)
+  'hourglass girl': 'https://cdn.entropywars.net/Assets/characters/races/hourglass_girl/female/hourglass_present_px.png',   // 2026-12-03 THE HOURGLASS — her present form's 128x128 pixel sprite (Sprite AI restyle); the past + future ones are HOURGLASS_LOOKS
   'emperor': 'https://cdn.entropywars.net/Assets/characters/races/emperor/male/emperor_px.png',   // 2026-11-30 VENUS + THE EMPEROR — 128x128 pixel sprite (Sprite AI restyle of his model's front render)
   'sophia': 'https://cdn.entropywars.net/Assets/characters/races/sophia/radiant/sophia_radiant_px.png',   // 2026-11-30 SOPHIA + THE ARCHON — 128x128 sprite (Sprite AI restyle of its 3D model's front render)
   'archon': 'https://cdn.entropywars.net/Assets/characters/races/archon/warden/archon_warden_px.png',   // 2026-11-30 SOPHIA + THE ARCHON — 128x128 sprite (Sprite AI restyle of its 3D model's front render)
@@ -986,6 +988,15 @@ const TIME_COP_LOOKS = {
   cop:     `${_S}/character_sprites/policeofficer.png`,
   sheriff: `${_S}/character_sprites/sheriff.png`,
   future:  `${_S}/Races/police/timecop_px2.png`,   // 2026-11-17 its own pixel sprite (was the cop's under #future)
+};
+/* ⏳ THE HOURGLASS's three forms (mondo 2026-12-03: "B is her base form, E is her future form, and D is her past form, similar to
+   how the time cop works"). Each value is the _spriteOverride a cast sets (battle.js UNIT_ANIM_OVERRIDES['hourglass girl'], picked by
+   the row's `hgForm`), the key RACE_MODELS_3D['hourglass girl'].female.overrideForms maps to that form's model, and the form's own
+   128x128 pixel sprite if a model fails. */
+const HOURGLASS_LOOKS = {
+  present: 'https://cdn.entropywars.net/Assets/characters/races/hourglass_girl/female/hourglass_present_px.png',
+  past:    'https://cdn.entropywars.net/Assets/characters/races/hourglass_girl/female/hourglass_past_px.png',
+  future:  'https://cdn.entropywars.net/Assets/characters/races/hourglass_girl/female/hourglass_future_px.png',
 };
 
 const SENTAI_SPRITES = {
@@ -3512,6 +3523,26 @@ const RACE_MODELS_3D = {
              run: { clip: 'Hand_on_Hip_Gesture', lib: 7 },
              runCharge: { clip: 'Hand_on_Hip_Gesture', lib: 7 },
              castMagic: { clip: 'Wave_One_Hand', lib: 8, ts: 1.1, trim: [0.2, 1.7], strikeAt: 0.85 } } }),
+  },
+  /* ⏳ THE HOURGLASS (2026-12-03, thread "Design the Hourglass unit"; mondo picked pitch 11 and asked for her fan-service: "a girl
+     with an hourglass body"). Three Meshy image-to-3d bodies, each rigged by Meshy, on the shared library: PRESENT = the sand siren
+     (her base, look B), PAST = the desert girl (look D), FUTURE = chrome future (look E). The swap is the Time Cop's: a cast sets
+     unit._spriteOverride to a HOURGLASS_LOOKS url (battle.js UNIT_ANIM_OVERRIDES['hourglass girl'], the row's `hgForm`) and the
+     renderer resolves overrideForms[url]; no revertAfter, the form stays until a spell of another form. Sources: project files
+     hourglass-unit/ (concepts/, models/, model.py). */
+  'hourglass girl': {
+    female: (function () {
+      const opt = (k) => ({ model: 'https://cdn.entropywars.net/Assets/characters/races/hourglass_girl/female/Meshy_AI_hourglass_' + k + '_Running.glb', heightRatio: 0.98, basicAttackKind: 'magic',
+        lib: { castMagic: { clip: 'Charged_Spell_Cast_1', lib: 8, ts: 1.4, trim: [1.0, 3.0], strikeAt: 1.98 } } });
+      const present = _mkUAL('hourglass_girl/female', 'hourglass_present', opt('present'));
+      const past = _mkUAL('hourglass_girl/female', 'hourglass_past', opt('past'));
+      const future = _mkUAL('hourglass_girl/female', 'hourglass_future', opt('future'));
+      present.overrideForms = {};
+      present.overrideForms[HOURGLASS_LOOKS.present] = present;
+      present.overrideForms[HOURGLASS_LOOKS.past] = past;
+      present.overrideForms[HOURGLASS_LOOKS.future] = future;
+      return present;
+    })(),
   },
   'emperor': {
     male: _mkUAL('emperor/male', 'emperor', {
@@ -8422,6 +8453,7 @@ const RACE_SPRITES = {
   'artist': 'https://cdn.entropywars.net/Assets/characters/races/artist/male/artist_px.png',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — 128x128 pixel sprite
   'tarotdactyl': 'https://cdn.entropywars.net/Assets/characters/races/tarotdactyl/male/tarotdactyl_px.png',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — 128x128 pixel sprite
   'venus': 'https://cdn.entropywars.net/Assets/characters/races/venus/female/venus_px.png',   // 2026-11-30 VENUS + THE EMPEROR — 128x128 pixel sprite (Sprite AI restyle of her model's front render)
+  'hourglass girl': 'https://cdn.entropywars.net/Assets/characters/races/hourglass_girl/female/hourglass_present_px.png',   // 2026-12-03 THE HOURGLASS — her present form's 128x128 pixel sprite (Sprite AI restyle); the past + future ones are HOURGLASS_LOOKS
   'emperor': 'https://cdn.entropywars.net/Assets/characters/races/emperor/male/emperor_px.png',   // 2026-11-30 VENUS + THE EMPEROR — 128x128 pixel sprite (Sprite AI restyle of his model's front render)
   'sophia': 'https://cdn.entropywars.net/Assets/characters/races/sophia/radiant/sophia_radiant_px.png',   // 2026-11-30 SOPHIA + THE ARCHON — 128x128 sprite (Sprite AI restyle of its 3D model's front render)
   'archon': 'https://cdn.entropywars.net/Assets/characters/races/archon/warden/archon_warden_px.png',   // 2026-11-30 SOPHIA + THE ARCHON — 128x128 sprite (Sprite AI restyle of its 3D model's front render)

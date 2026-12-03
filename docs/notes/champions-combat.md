@@ -7685,3 +7685,24 @@ pieces too. Spell looks reuse existing keys (three-vfx-effects.js aliases).
   bd_tail, bd_leg_fl/fr/bl/br`. three-renderer.js `_ANIMALS.balloondog` proc 'balloon' (`_bdTick`: float, trot, nip, squeaky wobble) and
   `procSlots` (a clipless animal answering play/has). THE MARKER FACE `_bdFace`/`_bdFaceDraw`: a canvas per dog on a thin curved sheet on
   each side of the snout, 'grin' / 'toothy' (the nip) / 'wince' (hit). Display only.
+
+## THE HOURGLASS (2026-12-03, thread "Design the Hourglass unit")
+mondo picked pitch 11 of the shape-shifting pitches ("make the hourglass fan servicey, like a girl with an hourglass body"), then 12-03: "maybe we
+could use all 3? B is her base form, E is her future form, and D is her past form, similar to how the time cop works"; "kit okay as is and flip
+clearing cooldowns is fine"; home THE DESERT. Plan doc https://claude.ai/artifact/Y2kTUbgVvcbXHf2KigXARz; sources project files hourglass-unit/.
+- Race id `hourglass girl` (NOT `hourglass`: that word is the Keys' status + pickup in code). On screen "The Hourglass". Female only.
+- THREE FORMS = the Time Cop's swap: a row's `hgForm` (present / past / future) -> battle.js UNIT_ANIM_OVERRIDES['hourglass girl'] ->
+  sprites.js HOURGLASS_LOOKS (each form's 128 px Sprite AI sprite) -> RACE_MODELS_3D overrideForms (three Meshy image-to-3d bodies, Meshy's
+  rig: `races/hourglass_girl/female/Meshy_AI_hourglass_<form>_Running.glb`, optimized copies in Assets/opt/). Present = sand siren (B, her
+  base), past = desert girl (D), future = chrome future (E). A fresh life is the present form (map.js resetUnitPowerState drops `_hgTop`).
+- THE SAND RUNS (passive hgSandRuns; battle.js "THE HOURGLASS"): `unit._hgTop` = grains on top (10 when unset). `hgGrains` runs grains
+  down after the cast (_hgAfterCast); _hgCastRow bakes +5% damage a grain at the bottom (Last Grains: x(1 + 10% a grain still on top), then
+  all spent). 0 on top = STATUS hgRunOut, every hg row but Flip greyed ("⌛ Run out: Flip", TargetQuery.spellBlockReason). Flip refills and
+  clears `_spellCooldowns` (its own is stamped after, so it keeps its 4). Sandblast Blinds the first enemy on its line (_hgBlindFirst);
+  Bottom Heavy's hgHeavy (+1 DEF stage) holds her against push/pull (unitResistsDisplace).
+- Kit: T1 Sandblast (present) · T2 Pour (past) | Bottom Heavy (past) | Fast Forward (future) · T3 Flip (present) | Pinch the Waist (future)
+  · T4 Last Grains (present). Finisher "Time's Up" (borrows the petrified set piece). Fire resist, water weak. Pour dropped the plan's sand
+  heap on the square (no sand terrain in the game): it Roots 1 + Slows 2 instead.
+- Post: the Sand Sea in Giza (docs/areas/desert/districts/G.js, `native('hourglass girl', …)`), EW_RACE_BIOMES desert + ancient.
+- NOT YET: the see-through glass + the sand level moving inside her (Meshy painted the glass opaque); her own spell VFX (rows use the
+  earth element's). Probe: playtest_hourglass.js (a copy of playtest_tangram.js; SPELLS=all TIMES=c1600).
