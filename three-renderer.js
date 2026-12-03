@@ -103374,11 +103374,16 @@ const ThreeRenderer = (function () {
         var m = rec.m, sk = m.skeleton; if (!sk || !sk.bones) return;
         m.updateWorldMatrix(true, false);
         var bones = sk.bones, inv = sk.boneInverses, tw = rec._tw || (rec._tw = []), j;
-        _shM4a.copy(m.bindMatrix).invert().premultiply(m.matrixWorld);   // Mw * bindMatrix^-1
+        /* where the bind pose stands: the animated rig carries its own scale and place (the Goo's bones stand 30x the mesh's
+           bound size, and its hips ride far off the mesh's origin), so the bind pose is set by the ROOT bone as it stands now:
+           S = rootWorld * rootInverse, read once on the shape's first frame (before any pull) and kept in the mesh's own space,
+           so a turn or a step carries it and the sink never adds up. Each bone's target = S * its bind matrix. */
+        if (!rec._rootS) { var r0 = bones[0]; r0.updateWorldMatrix(true, false); rec._rootS = new THREE.Matrix4().copy(m.matrixWorld).invert().multiply(r0.matrixWorld).multiply(inv[0]); }
+        _shM4a.copy(m.matrixWorld).multiply(rec._rootS);
+        if (rec.sink) { _shM4b.makeTranslation(0, -rec.sink * sc * _shM4a.getMaxScaleOnAxis(), 0); _shM4a.premultiply(_shM4b); }
         for (j = 0; j < bones.length; j++) {
             if (!tw[j]) tw[j] = new THREE.Matrix4();
             tw[j].copy(inv[j]).invert().premultiply(_shM4a);
-            if (rec.sink) { _shM4b.makeTranslation(0, -rec.sink * sc, 0); tw[j].premultiply(_shM4b); }
         }
         for (j = 0; j < bones.length; j++) {
             var bn = bones[j], par = bn.parent, pi = par && par.isBone ? bones.indexOf(par) : -1;
@@ -121867,6 +121872,16 @@ const ThreeRenderer = (function () {
         oriAct: function (uid, what, o) { try { return _oriAct(uid, what, o); } catch (e) { console.warn('[origami] act failed', e); return false; } },
         shapeAct: function (uid, steps, o) { try { return _shAct(uid, steps, o); } catch (e) { console.warn('[shape keys] act failed', e); return false; } },   // 🫧 THE SHAPE KEYS
         shapeHas: function (uid) { try { return _shHas(uid); } catch (e) { return false; } },
+        shapeInfo: function (uid, fn) {   // the probe's read of a unit's shape state (playtest_shapes.js PEEK); fn(mesh, THREE) = a probe's own look
+            try {
+                var e = unitEntries.get(uid), m = _shMesh(e), r = _shU.get(uid); if (!m) return null;
+                if (typeof fn === 'function') return fn(m, THREE);
+                var bx = new THREE.Box3(), v = new THREE.Vector3(), b0 = m.skeleton && m.skeleton.bones[0];
+                m.updateWorldMatrix(true, true); if (b0) b0.getWorldPosition(v);
+                var mp = new THREE.Vector3(); e.model.getWorldPosition(mp);
+                return { vis: m.visible, mvis: e.model.visible, infl: Array.from(m.morphTargetInfluences || []).map(function (x) { return +x.toFixed(2); }), rec: !!r, recW: r ? r.w.map(function (x) { return +x.toFixed(2); }) : null, model: [mp.x, mp.y, mp.z].map(function (x) { return +x.toFixed(2); }), bone0: [v.x, v.y, v.z].map(function (x) { return +x.toFixed(2); }), scale: e.model.scale.x, n: _shUN, mat: m.material && m.material.type };
+            } catch (er) { return 'err ' + er.message; }
+        },
         oriCrane: function (o) { try { return _oriCrane(o); } catch (e) { return null; } },   // a small paper crane for a flock (three-vfx-effects.js)
         /* 🗡 THE PAPER SWORD AS A BLADE (2026-11-27, mondo: "her swordmanship abilities should use the paper sword instead of the normal
            sword model"): her folded sword, finished (the fight's own sheet + look), tip up (+y), flat in x y; the spells' sword effects
