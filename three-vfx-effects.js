@@ -210,7 +210,10 @@ const ThreeVFXEffects = (function () {
         raceStonefall: ['skyfall', 0, null, 1], raceTremorStomp: ['stomp', 0], sharedFissure: ['cleave', 0, null, 1], raceMudslide: ['slump', 0],
         raceSpikeTrap: ['burrow', 0, null, 1], rampart: ['wall', 0, null, 1], raceZigguratProtocol: ['pyramid', 0, null, 1],
         raceRockslide: ['barrage', 0, null, 1], raceAncientMagic: ['orbit', 0], raceSandstoneTomb: ['tomb', 0, null, 1],
-        raceStoneDrop: ['lift', 0, null, 1]
+        raceStoneDrop: ['lift', 0, null, 1],
+        /* ⛪ THE STAINED GLASS SAINT (2026-12-03): her panes (preset 'glass') */
+        gsShardLance: ['dart', 0, null, 1], gsRoseWindow: ['burst', 0], gsRefraction: ['fan', 0], gsStainedShield: ['shieldOut', 0, null, 1],
+        gsKaleidoscope: ['kaleido', 0, null, 1], gsShatteredSaint: ['shatter', 0]
     };
     function _bkWindup(spellId, p) {
         var A = _BK_SPELL_ACTS[spellId];
@@ -3904,6 +3907,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     function fire(intent, spellId, params) {
         if (_suppressed()) return;
         if (intent === 'ogact') { try { _ogActFx(spellId, params || {}); } catch (e) { console.warn('[VFX] origami look failed', spellId, e); } return; }
+        if (intent === 'gsact') { try { var _gsTR = (typeof ThreeRenderer !== 'undefined') ? ThreeRenderer : null; if (_gsTR && typeof _gsTR.bkAct === 'function' && params && params.uid != null && params.fx === 'weld') _gsTR.bkAct(params.uid, 'weld', 900); } catch (e) {} return; }   // ⛪ THE STAINED GLASS SAINT: she welds back whole at her turn start (battle.js _gsTurnStart; relayed like every fire)
         if (intent === 'tgact') { try { _tgActFx(spellId, params || {}); } catch (e) { console.warn('[VFX] tangram look failed', spellId, e); } return; }   // 🧩 THE TANGRAM: a look sent by name (battle.js _tgAct; relayed like every fire)   // 🕊 THE ORIGAMI GIRL: a look sent by name (battle.js _ogAct; relayed like every fire)
         /* Staging beats are resolved from spell DATA, not from SPELL_MAP —
            that's the whole point (a spell with no VFX entry still stages).
@@ -77921,6 +77925,15 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         else if (p.fx === 'blade') _tgBladeFx(p);
     }
     ['tgTanToss', 'tgRocket', 'tgArrowfish', 'tgSquareOne', 'tgPinwheel', 'tgDissection'].forEach(function (id) { SPELL_MAP[id] = { impact: 'ogQuiet_fx', aoe: 'ogQuiet_fx', aura: 'ogQuiet_fx' }; });
+    /* ⛪ THE STAINED GLASS SAINT (2026-12-03): her six spells wear the glass and light looks already built (the shard bolt, the
+       crystal resonance, the last light's beam, the sheltering wings, the prism glint); her own panes move on top of them
+       (_BK_SPELL_ACTS, preset 'glass'). */
+    [['gsShardLance', 'sigShardstorm'], ['gsRoseWindow', 'sigCrystalResonator'], ['gsRefraction', 'sigLastLight'], ['gsStainedShield', 'sigShelteringWings'],
+        ['gsKaleidoscope', 'sigGlint'], ['gsShatteredSaint', 'sigShardstorm']].forEach(function (r) {
+            if (SPELL_MAP[r[1]]) SPELL_MAP[r[0]] = SPELL_MAP[r[1]];
+            if (_spell3DGeometry[r[1]] && !_spell3DGeometry[r[0]]) _spell3DGeometry[r[0]] = _spell3DGeometry[r[1]];
+            if (typeof _F4_OWN !== 'undefined' && _F4_OWN && _F4_OWN[r[1]]) _F4_OWN[r[0]] = 1;
+        });
 
     /* ════ 🎭 THE ACTOR (2026-11-27, mondo: "an actor/actress ... audition look, red carpet look, romeo and juliet, and action stars ...
        transformations for different spells"). Every look rides fire()'s burst (relayed: the guest sees it), drawn in the caster's side

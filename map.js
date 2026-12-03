@@ -5056,9 +5056,13 @@
             return { html: `<b>${c.kind === 'started' ? 'NEW QUEST' : 'QUEST UPDATED'} · ${title}</b><span>${_hqEsc(String(c.objective || '').toUpperCase())}</span>`, ms: 4200 };
         }
         function _questShow(changes, delay) {
-            /* THE QUEST STATES (12-02): a quest heard of (mentioned), botched or unbotched shows nothing yet: their toasts and the
-               journal's MENTIONED / BOTCHED sections wait on mondo's OK of the quest log mock-up */
-            (changes || []).forEach(c => { if (c && (c.kind === 'started' || c.kind === 'updated' || c.kind === 'completed')) _questToastQ.push(_questChangeToast(c)); });
+            /* THE QUEST STATES (12-02, mock-up v2 OK'd): a quest heard of = NEW LEAD, a botched one the player knew = BOTCHED, two words + the title */
+            (changes || []).forEach(c => {
+                if (!c) return;
+                if (c.kind === 'started' || c.kind === 'updated' || c.kind === 'completed') _questToastQ.push(_questChangeToast(c));
+                else if (c.kind === 'mentioned') _questToastQ.push({ html: `<b class="hq-toast-heard">NEW LEAD · ${_hqEsc(String(c.title || '').toUpperCase())}</b><span></span>`, ms: 3800 });
+                else if (c.kind === 'botched' && c.seen) _questToastQ.push({ html: `<b class="hq-toast-botched">BOTCHED · ${_hqEsc(String(c.title || '').toUpperCase())}</b><span></span>`, ms: 4200 });
+            });
             _questTrackerRender();
             if (_questToastQ.length) setTimeout(_questToastPump, Math.max(0, delay | 0));
         }
@@ -5405,15 +5409,21 @@
         function _hqPauseQuestsHtml() {
             let J = null;
             try { J = (typeof window.questJournal === 'function') ? window.questJournal(_hqProfile()) : null; } catch (e) { J = null; }
-            const nA = J ? J.active.length : 0, nC = J ? J.completed.length : 0;
-            let html = `<div class="hq-panel-hd"><b>QUESTS</b><span>${nA} ACTIVE · ${nC} COMPLETE</span></div>`;
-            if (!J || (!nA && !nC)) return html + '<p class="hq-panel-desc">No quests on file.</p>';
+            /* THE QUEST LOG (12-02, mondo OK'd mock-up v2: "yes looks good"): ACTIVE / HEARD OF / BOTCHED / COMPLETE, a quest = its title, one
+               tag and its steps; no summaries, no sub lines (v1 was "super wordy like ai slop") */
+            const L = J ? { active: J.active || [], mentioned: J.mentioned || [], botched: J.botched || [], completed: J.completed || [] } : null;
+            let html = `<div class="hq-panel-hd"><b>QUESTS</b></div>`;
+            if (!L || !(L.active.length + L.mentioned.length + L.botched.length + L.completed.length)) return html + '<p class="hq-panel-desc">No quests.</p>';
             const card = (q) => {
-                const done = q.status === 'completed';
-                let h = `<div class="hq-qj${done ? ' done' : ''}"><div class="hq-qj-hd"><b>${_hqEsc(String(q.title).toUpperCase())}</b><i class="hq-lamp-chip st-${done ? 'stabilized' : 'unstable'}">${done ? 'COMPLETE' : 'ACTIVE'}</i></div>`;
-                h += `<p class="hq-qj-sum">${_hqEsc(q.summary || '')}</p><ul class="hq-qj-stages">`;
-                q.stages.forEach(s => { h += `<li class="${s.done ? 'done' : 'cur'}"><i>${s.done ? '✓' : '▶'}</i><span>${_hqEsc(s.objective)}</span></li>`; });
-                h += '</ul>';
+                const done = q.status === 'completed', sh = q.shown || (done ? 'completed' : 'accepted');
+                const tag = done ? ['COMPLETE', ''] : sh === 'botched' ? ['BOTCHED', 'hq-qj-botched'] : sh === 'mentioned' ? ['HEARD OF', 'hq-qj-heard'] : sh === 'achieved' ? ['TURN IN', 'hq-qj-turnin'] : ['ACTIVE', ''];
+                let h = `<div class="hq-qj${done ? ' done' : ''}${sh === 'botched' ? ' is-botched' : ''}${sh === 'mentioned' ? ' is-heard' : ''}"><div class="hq-qj-hd"><b>${_hqEsc(String(q.title).toUpperCase())}</b><i class="hq-lamp-chip st-${done ? 'stabilized' : 'unstable'} ${tag[1]}">${tag[0]}</i></div>`;
+                const rows = (sh === 'mentioned' || sh === 'botched') ? [] : (q.stages || []);
+                if (rows.length) {
+                    h += '<ul class="hq-qj-stages">';
+                    rows.forEach(s => { const opt = s.optional && !s.done; h += `<li class="${s.done ? 'done' : (opt ? 'opt' : 'cur')}"><i>${s.done ? '✓' : (opt ? '◇' : '▶')}</i><span>${_hqEsc(s.objective)}${opt ? ' (optional)' : ''}</span></li>`; });
+                    h += '</ul>';
+                }
                 /* THE REPLAY (2026-11-13, mondo: "Is there a way for me to replay just the cutscene easily without making a new
                    profile and doing the tutorial all over again?"): a fight stage that is done and opens on a cutscene plays
                    again from here (the scene, then the fight; nothing is filed twice: a finished stage never moves) */
@@ -5437,11 +5447,11 @@
                     });
                     if (bs) h += `<div class="hq-panel-actions hq-qj-replays">${bs}</div>`;
                 } catch (e) {}
-                if (q.reward && q.reward.unit) h += `<div class="hq-qj-rw"><b>REWARD</b><span>${_hqEsc(String(q.reward.unit).toUpperCase())} JOINS THE PARTY${done ? ' · PAID' : ''}</span></div>`;
                 return h + '</div>';
             };
-            if (nA) { html += `<div class="hq-pp-sec"><b>ACTIVE</b><span>THE CURRENT OBJECTIVE IS MARKED ▶</span></div>` + J.active.map(card).join(''); }
-            if (nC) { html += `<div class="hq-pp-sec"><b>COMPLETE</b><span>ON THE RECORD</span></div>` + J.completed.map(card).join(''); }
+            [['ACTIVE', L.active], ['HEARD OF', L.mentioned], ['BOTCHED', L.botched], ['COMPLETE', L.completed]].forEach(([name, list]) => {
+                if (list.length) html += `<div class="hq-pp-sec"><b>${name}</b></div>` + list.map(card).join('');
+            });
             return html;
         }
         /* a quest's own fight: the party-seated launch the marker uses, on the fight's board, the guest beside the party.
