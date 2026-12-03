@@ -398,6 +398,7 @@ const FINISHERS = {
     'interface':      { id: 'fin_interface', name: 'Upload Complete', glyph: '🔌', type: 'tech', sig: 'corruptedSave', built: true, tagline: 'UPLOAD COMPLETE', desc: 'The victim breaks into pixels that run up the wire into the cube. For a moment the cube wears their face. Then it smiles.' },   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) (borrows the corruptedSave staging)
     'artist':         { id: 'fin_artist', name: 'Hung in the Gallery', glyph: '🎨', type: 'human', sig: 'blurryFootage', built: true, tagline: 'OIL ON CANVAS', desc: 'The brushes paint the victim flat, stroke by stroke, into a gilt frame. A small brass plate goes under it. He signs the corner.' },   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) (borrows the blurryFootage staging)
     'tarotdactyl':    { id: 'fin_tarotdactyl', name: 'The Last Card', glyph: '🃏', type: 'anomaly', sig: 'theTower', built: true, tagline: 'XIII', desc: 'One card is left in the fan. It turns over slowly, as tall as a house, and it is Death. The reading is over.' },   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) (borrows the Fortune Teller's card staging)
+    'hourglass girl': { id: 'fin_hourglass_girl', name: "Time's Up", glyph: '⏳', type: 'anomaly', sig: 'petrified', built: true, tagline: 'EVERYONE RUNS OUT', desc: 'She turns the victim into an hourglass of their own, holds it up to the light and lets it run. The last grain drops and the glass slumps into a pile of sand.' },   // 2026-12-03 THE HOURGLASS (borrows the petrified set piece)
     'venus':          { id: 'fin_venus', name: 'Fatal Attraction', glyph: '💋', type: 'divine', sig: 'kissOfDeath', built: true, tagline: 'LOVE HURTS', desc: 'She blows one last kiss. The victim walks into it smiling, and the foam closes over where they stood.' },   // 2026-11-30 VENUS + THE EMPEROR (borrows the kissOfDeath staging; the name is a first pass)
     'emperor':        { id: 'fin_emperor', name: 'Damnatio Memoriae', glyph: '👎', type: 'human', sig: 'byOrderOf', built: true, tagline: 'STRIKE THE NAME FROM THE RECORD', desc: 'By decree the statues come down and the name is chiselled off every stone. The victim was never here.' },   // 2026-11-30 VENUS + THE EMPEROR (borrows the byOrderOf staging; the name is a first pass)
     'rider':          { id: 'fin_rider', name: 'Run Down', glyph: '🦖', type: 'human', sig: 'hitAndRun', built: true, tagline: 'THE PACK EATS FIRST', desc: 'A whoop, a run-up, and the raptor goes straight over the top of them. It comes back for the leftovers.' },   // 2026-11-30 HYPERBOLEA'S BEASTS (borrows the hitAndRun staging; the name is a first pass)
@@ -704,6 +705,7 @@ const RACE_ELEMENT_AFFINITY = {
     'rider': { nature: 'resist', ice: 'weak' },   // 2026-11-30 HYPERBOLEA'S BEASTS: a jungle rider; the raptor is cold-blooded
     'mammoth': { ice: 'resist', fire: 'weak' },   // 2026-11-30 HYPERBOLEA'S BEASTS: the wool; wool burns
     'beast tamer': { nature: 'resist', psychic: 'weak' },   // 2026-11-30 HYPERBOLEA'S BEASTS: raised by the jungle; the beasts follow her mind
+    'hourglass girl': { fire: 'resist', water: 'weak' },   // 2026-12-03 THE HOURGLASS: glass is made in fire; wet sand clumps and stops running
     'venus': { water: 'resist', lightning: 'weak' },   // 2026-11-30 VENUS + THE EMPEROR: born of the sea foam; she stands in water
     'emperor': { poison: 'resist', metal: 'weak' },   // 2026-11-30 VENUS + THE EMPEROR: every dish is tasted first; the knives on the Ides of March
     'barbarian': { ice: 'resist', psychic: 'weak' },   // 2026-11-30 THE BARBARIAN + THE AMAZON: born in the cold of the steppe; a simple mind is an open door
@@ -3181,6 +3183,10 @@ const RACE_PROFILES = {
         label: 'Tarotdactyl',
         types: ['anomaly']
     },
+    'hourglass girl': {   // 2026-12-03 THE HOURGLASS (mondo picked pitch 11, a fan-service girl with an hourglass body; three forms like the Time Cop)
+        label: 'The Hourglass',
+        types: ['anomaly']
+    },
     'venus': {   // 2026-11-30 VENUS + THE EMPEROR (mondo's pick 21 of the 11-29 concepts: born from the sea on her shell)
         label: 'Venus',
         types: ['divine']
@@ -4141,6 +4147,10 @@ const PASSIVE_DEFS = {
         id: 'prDamsel', icon: '👑', name: 'Damsel in Distress',
         desc: 'The first time each round an enemy hits her, every ally within 3 rushes to her defence: +1 ATK stage.',
     },
+    hgSandRuns: {   // 2026-12-03 THE HOURGLASS: battle.js THE HOURGLASS (_hgCastRow, _hgAfterCast)
+        id: 'hgSandRuns', icon: '⏳', name: 'The Sand Runs',
+        desc: 'She holds 10 grains. Her spells run grains down from her chest into her hips, and every grain at the bottom makes her spells hit 5% harder (up to +50%). With none left on top she is Run Out: only a basic attack or Flip, which puts every grain back on top and ends her cooldowns.',
+    },
     vnAdored: {   // 2026-11-30 VENUS + THE EMPEROR: battle.js VENUS + THE EMPEROR (_veAdoredHit, from applyDamageToUnit)
         id: 'vnAdored', icon: '💋', name: 'Adored',
         desc: 'Nobody can bear to hurt her twice. The first time each round an enemy within 2 squares hits her, that enemy is Charmed for 1 round: it cannot move.',
@@ -4356,6 +4366,7 @@ const RACE_PASSIVES = {
     'centaur':       ['cenHitAndRun'],   // 2026-11-24 THE CENTAUR
     'cheerleader':   ['chSpirit'],   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD
     'princess':      ['prDamsel'],   // 2026-11-24 THE PRINCESS
+    'hourglass girl': ['hgSandRuns'],   // 2026-12-03 THE HOURGLASS
     'venus':         ['vnAdored'],   // 2026-11-30 VENUS + THE EMPEROR
     'emperor':       ['emAve'],   // 2026-11-30 VENUS + THE EMPEROR
     'rider':         ['rdMount'],   // 2026-11-30 HYPERBOLEA'S BEASTS
@@ -4452,7 +4463,7 @@ const RACE_MERGED = { 'nun': { race: 'priest', gender: 'female' } };
 /* 👁🌑 THE REALM WINDOW: races that SEE a Shadow Realm pair on their own turns (they cannot touch it). A projecting
    spirit both sees and touches (battle.js unitSeesRealm / unitCrossesRealm). */
 const REALM_SIGHT_RACES = ['ghost', 'shadow entity'];
-const AVAILABLE_RACES = ['cherub', 'seraph', 'pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'janus', 'actor', 'octopus girl', 'saturn', 'interface', 'artist', 'tarotdactyl', 'sophia', 'archon', 'ouroboros', 'venus', 'emperor', 'witch', 'sorcerer', 'hydra', 'barbarian', 'amazon', 'rider', 'mammoth', 'beast tamer', 'tangram'];
+const AVAILABLE_RACES = ['cherub', 'seraph', 'pirate', 'swordfighter', 'knight', 'shaman', 'mad scientist', 'cowboy', 'men in black', 'telepath', 'marksman', 'priest', 'wizard', 'fortune teller', 'giant', 'fairy', 'martian', 'nordic', 'grey', 'bigfoot', 'shadow entity', 'reptilian', 'ai', 'robot', 'android', 'angel', 'seraphim', 'orb of light', 'demon', 'succubus', 'skeleton', 'mech', 'ghost', 'zombie', 'annunaki', 'skinwalker', 'werewolf', 'gargoyle', 'djinn', 'anubis', 'catgirl', 'mantid', 'antperson', 'mothman', 'siren', 'scarecrow', 'glitch', 'machine elves', 'cyclops', 'cyborg', 'demon prince', 'demon princess', 'dreameater', 'fallen angel', 'goatman', 'halfdemon', 'mermaid', 'nephilim', 'vampire', 'voidweaver', 'cosmic wraith', 'superhero', 'general', 'droid', 'antihero', 'conspiracy theorist', 'overlord', 'chosen one', 'politician', 'atlantean', 'dinosaur', 'dragon', 'ghoul', 'gnome', 'kaiju', 'kraken', 'loch ness monster', 'yeti', 'barbarella', 'black goo', 'golem', 'honda civic', 'ice queen', 'juggernaut', 'ki fighter', 'king arthur', 'king kong', 'minotaur', 'necromancer', 'occulus', 'quarterback', 'robinhood', 'santa clause', 'super sentai', 'symbiote', 'valkraye', 'watcher', 'gangster', 'door agent', 'police officer', 'jellyfish', 'cult leader', 'popstar', 'starfish', 'ringmaster', 'bee queen', 'professor', 'deep sea fish', 'clown', 'bunny girl', 'sharkman', 'crystal guardian', 'jack o lantern', 'sidekick', 'mushroom girl', 'tree person', 'sheriff', 'astronaut', 'krampus', 'rabbit', 'luchador', 'firefighter', 'goblin', 'hippie', 'time cop', 'mummy', 'swamp monster', 'undead', 'chef', 'eagleman', 'flesheater', 'mime', 'bligblog', 'unicorn', 'spy', 'chess piece', 'banker', 'sewer gator', 'skater', 'tech ceo', 'magician', 'mole man', 'quetzalcoatl', 'lifeguard', 'delivery boy', 'librarian', 'televangelist', 'influencer', 'referee', 'florida man', 'boltzmann brain', 'wendigo', 'karate frog', 'samurai slug', 'cicada brood', 'haunted doll', 'ninja', 'pope', 'cursed tv', 'virus', 'streamer', 'vtuber', 'pharaoh', 'deep sea diver', 'gambler', 'hacker', 'monk', 'shogun', 'cameraman', 'mechanic', 'janitor', 'trucker', 'gladiator', 'farmer', 'jellyfish ufo', 'bear', 'rat', 'butterfly girl', 'plastic surgeon', 'monarch', 'abomination', 'hollow', 'weatherman', 'cheerleader', 'point guard', 'centaur', 'music producer', 'princess', 'demiurge', 'monster truck', 'nutcracker', 'leopard girl', 'draconian', 'flower girl', 'harpy', 'moth queen', 'leprechaun', 'medic', 'origami girl', 'snowman', 'janus', 'actor', 'octopus girl', 'saturn', 'interface', 'artist', 'tarotdactyl', 'sophia', 'archon', 'ouroboros', 'venus', 'emperor', 'witch', 'sorcerer', 'hydra', 'barbarian', 'amazon', 'rider', 'mammoth', 'beast tamer', 'tangram', 'hourglass girl'];
 /* THE COMING RACES (2026-11-19, mondo: "wire them in the game at least in the relation web, give them sprite ai portraits ... my associate
    [does] their spell and combat plan on another account"): races whose model, sprite and name are in (sprites.js RACE_MODELS_3D,
    RACE_PROFILES) but whose kit is not. They are NOT playable: the Relationship Web lists them (docs/plans/story-web/build/fresh.js).
@@ -4485,6 +4496,7 @@ const RACE_KITS = {
     'artist': { range: 3 },   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass): Brush Flick, a flicked gob of paint
     'tarotdactyl': { range: 3 },   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass): Card Flick, a thrown card
     'beast tamer': { range: 2 },   // 2026-11-30 HYPERBOLEA'S BEASTS: the basic attack is a crack of the whip
+    'hourglass girl': { range: 3 },   // 2026-12-03 THE HOURGLASS: the basic attack is a flick of sand
     'venus': { range: 3 },   // 2026-11-30 VENUS + THE EMPEROR: the basic attack is a blown kiss
     'emperor': { range: 3 },   // 2026-11-30 VENUS + THE EMPEROR: the basic attack is a pointed finger (he never touches anyone)
     'barbarian': { range: 1 },   // 2026-11-30 THE BARBARIAN + THE AMAZON: the greatsword
@@ -4657,6 +4669,7 @@ const RACE_CLASS = {
     'beast tamer': 'specialist',   // 2026-11-30 HYPERBOLEA'S BEASTS: she fights through her animals
     'artist': 'caster',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass): a controller, he sets the scene and then finishes it
     'tarotdactyl': 'support',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass): every card reads two ways
+    'hourglass girl': 'specialist',   // 2026-12-03 THE HOURGLASS: trades her sand for power, then flips for it back
     'venus': 'support',   // 2026-11-30 VENUS + THE EMPEROR: her kiss heals a friend and charms an enemy
     'emperor': 'support',   // 2026-11-30 VENUS + THE EMPEROR: he gives the verdict; the others do the fighting
     'barbarian': 'bruiser',   // 2026-11-30 THE BARBARIAN + THE AMAZON
@@ -4779,6 +4792,7 @@ const RACE_TERRAIN_PREFERENCE = {
     'interface': 'urban',   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
     'artist': 'urban',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass)
     'tarotdactyl': 'mountain',   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass): the crags (Claude's pick)
+    'hourglass girl': 'desert',   // 2026-12-03 THE HOURGLASS: sand
     'venus': 'water',   // 2026-11-30 VENUS + THE EMPEROR: born of the sea
     'emperor': 'urban',   // 2026-11-30 VENUS + THE EMPEROR
     'barbarian': 'grass',   // 2026-11-30 THE BARBARIAN + THE AMAZON: the Red Steppe
@@ -5234,6 +5248,7 @@ const RACE_BASE_STATS = {
     'interface':          { hp:  860, mp: 240, atk:  30, def:  75, mdef: 150, int: 185, vision: 4, crt: 15, spd:  90 },   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) — first pass on the caster median: frail, slow, a floating controller
     'artist':             { hp:  900, mp: 220, atk:  35, def:  80, mdef: 125, int: 170, vision: 4, crt: 15, spd: 105 },   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — first pass on the caster median
     'tarotdactyl':        { hp:  980, mp: 200, atk:  60, def:  70, mdef: 130, int: 165, vision: 6, crt: 20, spd: 135 },   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — first pass: a flying support, sees far
+    'hourglass girl':     { hp:  900, mp: 220, atk: 110, def:  65, mdef:  95, int: 120, vision: 4, crt: 18, spd: 120 },   // 2026-12-03 THE HOURGLASS — first pass beside the Origami Girl's line: glass, quick, hits harder as she empties
     'venus':              { hp:  940, mp: 240, atk:  40, def:  75, mdef: 150, int: 165, vision: 4, crt: 15, spd: 110 },   // 2026-11-30 VENUS + THE EMPEROR — first pass on the support median (the Princess's line): frail, quick, a magic support
     'emperor':            { hp: 1250, mp: 210, atk:  45, def: 105, mdef: 125, int: 155, vision: 4, crt: 12, spd:  70 },   // 2026-11-30 VENUS + THE EMPEROR — first pass on the support median: a big slow body that never swings
     'barbarian':          { hp: 1260, mp:   0, atk: 120, def:  95, mdef:  70, int:  20, vision: 3, crt: 22, spd: 110 },   // 2026-11-30 THE BARBARIAN + THE AMAZON — first pass on the Gladiator's line: more HP and ATK, less DEF, NO MP (his blows wait on cooldowns)
@@ -5482,6 +5497,7 @@ const RACE_PHYSIQUE = {
     'interface':           { h: 4.50, w: 110 },   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit): her body hung on 1.4 m of wire under the server cube
     'artist':              { h: 1.78, w: 64 },   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass)
     'tarotdactyl':         { h: 2.40, w: 35 },   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass): hollow bones, crest and all
+    'hourglass girl':      { h: 1.72, w: 58 },   // 2026-12-03 THE HOURGLASS
     'venus':               { h: 1.74, w: 55 },   // 2026-11-30 VENUS + THE EMPEROR
     'emperor':             { h: 1.72, w: 120 },   // 2026-11-30 VENUS + THE EMPEROR: the plump Caesar
     'barbarian':           { h: 1.90, w: 110 },   // 2026-11-30 THE BARBARIAN + THE AMAZON
@@ -12077,6 +12093,46 @@ const RACE_ABILITIES = {
           onAlly: { type: 'buff', kind: 'buff', cleanse: 9, statusEffects: [{ id: 'regen', duration: 3 }] },
           desc: 'XIII. Upright, on an enemy within 4: HEAVY magic damage, and if that leaves it under 20% HP it is finished. Reversed, on an ally: a new beginning, every debuff is cleansed and it gets Regen for 3 rounds. Cooldown: 4 rounds.' },
     ],
+    'hourglass girl': [
+        /* ⏳ THE HOURGLASS (2026-12-03, thread "Design the Hourglass unit"; mondo picked pitch 11, "make the hourglass fan servicey, like a
+           girl with an hourglass body"; the kit he approved 12-03, "kit okay as is and flip clearing cooldowns is fine"). FIRST PASS
+           (numbers for the balance lab). THREE FORMS like the Time Cop (mondo 12-03): `hgForm` = the form a row puts on (present = the
+           sand siren, her base; past = the desert girl; future = chrome future), sprites.js HOURGLASS_LOOKS. Her rule, THE SAND RUNS
+           (passive hgSandRuns, battle.js "THE HOURGLASS"): 10 grains; `hgGrains` = what a row runs down; every grain at the bottom is
+           +5% to the row's damage; 0 on top = Run Out (only a basic attack or Flip). `hgFlip` refills and ends her other cooldowns,
+           `hgLast` spends what is left (+10% a grain). Notes: docs/notes/champions-combat.md "THE HOURGLASS". */
+        { id: 'hgSandblast', name: 'Sandblast', tier: 1, families: ['hourglass'], cost: 25, apCost: 1, spellType: 'anomaly', hgForm: 'present', hgGrains: 1, hgBlindFirst: 1,
+          animClip: { name: 'Charged_Spell_Cast_1', lib: 8, ts: 1.4, trim: [1.0, 3.0], strikeAt: 1.98 },
+          element: 'earth', type: 'damage', kind: 'line', damageType: 'physical', dmg: 70, range: 4, lineWidth: 1,
+          desc: 'Her waist pinches and a jet of sand shoots out of her palm down a line of 4: WEAK physical damage to every enemy on it, and the first one is Blinded for 1 round. Runs 1 grain. PRESENT form.' },
+        { id: 'hgPour', name: 'Pour', tier: 2, families: ['hourglass'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'anomaly', hgForm: 'past', hgGrains: 2,
+          animClip: { name: 'Grip_and_Throw_Down', lib: 8, ts: 1.45, trim: [1.9, 3.9], strikeAt: 3.55 },
+          element: 'earth', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 75, range: 3,
+          statusEffects: [{ id: 'root', duration: 1 }, { id: 'slow', duration: 2 }],
+          desc: 'She tips forward like a turned hourglass and pours a heap of sand over a Single Enemy within 3: WEAK magic damage, Rooted for 1 round and Slowed for 2 (the sand clings). Runs 2 grains. PAST form. Cooldown: 2 rounds.' },
+        { id: 'hgBottomHeavy', name: 'Bottom Heavy', tier: 2, families: ['hourglass'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'anomaly', hgForm: 'past', hgGrains: 3,
+          animClip: { name: 'Step_Hip_Hop_Dance', lib: 10, ts: 1.4, trim: [0.2, 2.2], strikeAt: 1.0 },
+          element: 'earth', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 100, range: 1, pushDistance: 2,
+          selfStatusAfter: [{ id: 'hgHeavy', duration: 2 }],
+          desc: 'All the sand drops into her hips and she hip-checks an enemy next to her: MEDIUM physical damage, knocked back 2 squares. Until her next turn ends she cannot be pushed or pulled and has +1 DEF stage. Runs 3 grains. PAST form. Cooldown: 2 rounds.' },
+        { id: 'hgFastForward', name: 'Fast Forward', tier: 2, families: ['hourglass'], cost: 45, apCost: 1, cooldownRounds: 2, spellType: 'anomaly', hgForm: 'future', hgGrains: 2,
+          animClip: { name: 'Punch_Pose', lib: 9, ts: 1.05, trim: [0.75, 2.2], strikeAt: 1.35 },
+          element: 'earth', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 85, range: 4, chargeToTarget: true,
+          statusEffects: [{ id: 'slow', duration: 1 }],
+          desc: 'She is already where she is going: she reappears beside a Single Enemy up to 4 squares away and strikes. WEAK physical damage, and it is Slowed for 1 round. Runs 2 grains. FUTURE form. Cooldown: 2 rounds.' },
+        { id: 'hgFlip', name: 'Flip', tier: 3, families: ['hourglass'], cost: 40, apCost: 1, cooldownRounds: 4, spellType: 'anomaly', hgForm: 'present', hgFlip: true,
+          animClip: { name: 'Backflip_inplace', lib: 10, ts: 1.5, trim: [0, 2.1], strikeAt: 1.5 },
+          type: 'buff', kind: 'buff', range: 0, statusEffects: [{ id: 'hgFlipped', duration: 1 }],
+          desc: 'She flips over and lands the other way up: every grain is back on top (her damage bonus starts again from 0) and every other cooldown she has ends. PRESENT form. Cooldown: 4 rounds.' },
+        { id: 'hgPinch', name: 'Pinch the Waist', tier: 3, families: ['hourglass'], cost: 60, apCost: 1, cooldownRounds: 3, spellType: 'anomaly', hgForm: 'future', hgGrains: 0,
+          animClip: { name: 'Magic_Genie', lib: 9, ts: 1.3, trim: [3.2, 5.0], strikeAt: 4.4 },
+          type: 'debuff', kind: 'debuff', range: 4, statusEffects: [{ id: 'stun', duration: 1 }],
+          desc: 'She squeezes her waist shut with both hands and the sand stops, and so does time round a Single Enemy within 4: Stunned for 1 round. No grain runs. FUTURE form. Cooldown: 3 rounds.' },
+        { id: 'hgLastGrains', name: 'Last Grains', tier: 4, families: ['hourglass'], cost: 90, apCost: 1, cooldownRounds: 3, spellType: 'anomaly', hgForm: 'present', hgLast: true,
+          animClip: { name: 'Punch_Forward_with_Both_Fists', lib: 8, ts: 1.2, trim: [0.75, 2.3], strikeAt: 1.5 },
+          element: 'earth', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 150, range: 4,
+          desc: 'Every grain she has left runs into her fist: HEAVY physical damage to a Single Enemy within 4, +10% more for each grain still on top, and all of them are spent (she is Run Out until she flips). PRESENT form. Cooldown: 3 rounds.' },
+    ],
     'venus': [
         /* VENUS (2026-11-30, thread "Build Venus and Emperor spells"; mondo's pick 21 of the 11-29 concepts, born from the sea on her
            shell; the kit is Claude's first pass, waiting for his look). A support who never strikes: her kiss heals a friend and
@@ -17421,6 +17477,25 @@ const STATUS_DEFS = {
         icon: '🌀', glyph: '🌀', short: 'PIN', label: 'Pinwheel', colorText: 'spinning as the pinwheel',
         kind: 'buff', category: 'buff', stack: 'replace', dispelProof: true,
         iconSrc: createStatusIconDataUri('🌀', '#1e1a14', '#fff4e0', '#e0602a')
+    },
+    /* ⏳ THE HOURGLASS (2026-12-03): Bottom Heavy's low, sand-filled stance (cannot be pushed or pulled: battle.js unitResistsDisplace),
+       the Flip's brief turn, and Run Out (no sand on top: only a basic attack or Flip; battle.js THE HOURGLASS). dispelProof: a cleanse
+       does not move sand. */
+    hgHeavy: {
+        icon: '⏳', glyph: '⏳', short: 'HVY', label: 'Bottom Heavy', colorText: 'all her sand in her hips (cannot be pushed or pulled)',
+        kind: 'buff', category: 'buff', stack: 'replace', dispelProof: true,
+        stageMod: { def: 1 },
+        iconSrc: createStatusIconDataUri('⏳', '#1e1a14', '#fff4e0', '#d8a040')
+    },
+    hgFlipped: {
+        icon: '🔄', glyph: '🔄', short: 'FLP', label: 'Flipped', colorText: 'turned over, the sand running again',
+        kind: 'buff', category: 'buff', stack: 'replace', dispelProof: true,
+        iconSrc: createStatusIconDataUri('🔄', '#1e1a14', '#fff4e0', '#e8c070')
+    },
+    hgRunOut: {
+        icon: '⌛', glyph: '⌛', short: 'OUT', label: 'Run Out', colorText: 'no sand left on top (only a basic attack or Flip)',
+        kind: 'debuff', category: 'status', stack: 'replace', dispelProof: true,
+        iconSrc: createStatusIconDataUri('⌛', '#1e1a14', '#fff4e0', '#8a6a3a')
     },
     tgScattered: {
         icon: '🧩', glyph: '🧩', short: 'SCT', label: 'Dissected', colorText: 'scattered over the board',
@@ -24078,6 +24153,7 @@ const EW_RACE_BIOMES = {
     'interface': ['neon_city', 'clandestine'],   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit) — no home given yet (asked mondo): The Internet and The D.U.M.B. look like her
     'artist': ['urban'],   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — no home given (asked mondo): a stand-in
     'tarotdactyl': ['inner_earth', 'ancient'],   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass) — no home given (asked mondo): the Dinosaur's lands as a stand-in
+    'hourglass girl': ['desert', 'ancient'],   // 2026-12-03 THE HOURGLASS — her home is THE DESERT (mondo 12-03)
     'venus': ['tropical', 'divine'],   // 2026-11-30 VENUS + THE EMPEROR — no home given yet (the board: "Aphrodite or Venus may be added later"); the sea and the gods' places are a stand-in
     'emperor': ['ancient', 'stadium'],   // 2026-11-30 VENUS + THE EMPEROR — no home given yet; the Gladiator's places are a stand-in
     'rider': ['ancient', 'forest'],   // 2026-11-30 HYPERBOLEA'S BEASTS: Hyperbolea (the sword-and-sorcery land; on the surface south of Came A Lot since 11-30, so no longer inner_earth)
@@ -24799,6 +24875,7 @@ const RACE_TREE = {
     'rider':         ['rdPounce', 'rdTailSweep', 'rdRunDown', 'rdPackRoar'],   // 2026-11-30 HYPERBOLEA'S BEASTS: mounted; on foot the same slots hold RIDER_FOOT_SPELLS
     'mammoth':       ['mmTuskToss', 'mmStampede', 'mmTrumpet', 'mmQuake'],   // 2026-11-30 HYPERBOLEA'S BEASTS
     'beast tamer':   ['btCallLion', 'raceWolfPack', 'btSicEm', 'raceElephant'],   // 2026-11-30 HYPERBOLEA'S BEASTS: her lion and Sic 'Em + the handler's wolves and elephant
+    'hourglass girl': ['hgSandblast', ['hgPour', 'hgBottomHeavy', 'hgFastForward'], ['hgFlip', 'hgPinch'], 'hgLastGrains'],   // 2026-12-03 THE HOURGLASS: her seven (mondo: "kit okay as is")
     'venus':         ['vnKiss', 'vnApple', 'vnFoam', 'vnDesire'],   // 2026-11-30 VENUS + THE EMPEROR: her own four
     'emperor':       ['emThumbsDown', 'emThumbsUp', 'emBread', 'emRome'],   // 2026-11-30 VENUS + THE EMPEROR: his own four
     'barbarian':     ['bbCleave', 'bbLeap', 'bbBloodUp', 'bbWhirlwind'],   // 2026-11-30 THE BARBARIAN + THE AMAZON: his own four
@@ -27218,6 +27295,16 @@ const SPELL_FAMILIES = {
         desc: 'A pterosaur that reads the cards: each one it deals is read upright on an enemy and reversed on an ally.',
         unique: 'tarotdactyl',
         identity: { who: ['Tarotdactyl', 'Reader', 'Dealer'], adj: ['Upright', 'Reversed', 'Fated'], look: ['a sun on one wing and a moon on the other', 'four cards floating in a fan', 'a painted eye on its crest'], vibe: ['every card reads two ways', 'deals from the air'] }
+    },
+    hourglass: {   // 2026-12-03 THE HOURGLASS — the Hourglass's own
+        id: 'hourglass',
+        name: 'The Hourglass',
+        glyph: '⏳',
+        color: '#e8c070',
+        kind: 'signature',
+        desc: 'A girl whose body is an hourglass of glass and running sand: every spell runs the sand lower and hits harder, and when it runs out she flips herself over and starts again. Past, present and future are three forms of her.',
+        unique: 'hourglass girl',
+        identity: { who: ['Hourglass', 'Timekeeper', 'Sand Siren'], adj: ['Glass', 'Running', 'Golden'], look: ['a glass body', 'sand through a narrow waist', 'hair of falling sand'], vibe: ['flips herself over', 'runs out on purpose'] }
     },
     venus: {   // 2026-11-30 VENUS + THE EMPEROR — Venus's own
         id: 'venus',
@@ -29912,6 +29999,7 @@ const RACE_FAMILIES = {
     'interface': ['interface', 'computerhacking', 'lightning', 'glitch'],   // 2026-11-29 THE INTERFACE (mondo named her + OK'd the kit)
     'artist': ['artist', 'trickery', 'stagepresence', 'psychadelic'],   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass)
     'tarotdactyl': ['tarotdactyl', 'fortunetelling', 'astral', 'wind'],   // 2026-11-30 THE ARTIST + THE TAROTDACTYL (kit plan posted to mondo, first pass)
+    'hourglass girl': ['hourglass', 'temporal', 'desertacclimation'],   // 2026-12-03 THE HOURGLASS
     'venus': ['venus', 'seduction', 'water', 'healingmagic'],   // 2026-11-30 VENUS + THE EMPEROR
     'emperor': ['emperor', 'gladiatorial', 'royalty', 'fire'],   // 2026-11-30 VENUS + THE EMPEROR
     'rider': ['rider', 'apexpredator', 'horsebackriding', 'huntingskills'],   // 2026-11-30 HYPERBOLEA'S BEASTS
@@ -30612,6 +30700,7 @@ const CAMPAIGN_RACE_PRICES = {
   'rider': 450,   // 2026-11-30 HYPERBOLEA'S BEASTS
   'mammoth': 500,   // 2026-11-30 HYPERBOLEA'S BEASTS
   'beast tamer': 450,   // 2026-11-30 HYPERBOLEA'S BEASTS
+  'hourglass girl': 450,   // 2026-12-03 THE HOURGLASS
   'venus': 500,   // 2026-11-30 VENUS + THE EMPEROR
   'emperor': 450,   // 2026-11-30 VENUS + THE EMPEROR
   'barbarian': 400,   // 2026-11-30 THE BARBARIAN + THE AMAZON

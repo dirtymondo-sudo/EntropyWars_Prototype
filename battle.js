@@ -1000,6 +1000,12 @@
         UNIT_ANIM_OVERRIDES['chess piece'] = {
             castSprite: (_unit, spell) => (spell && spell.chessPiece && typeof chessPieceLook === 'function') ? chessPieceLook(spell.chessPiece) : null,
         };
+        /* ⏳ THE HOURGLASS (2026-12-03, mondo: "B is her base form, E is her future form, and D is her past form, similar to how the
+           time cop works"): a row's `hgForm` puts that form on (sprites.js HOURGLASS_LOOKS -> overrideForms); no revertAfter, the form
+           stays until a row of another form. A fresh life is the present form again (map.js resetUnitPowerState). */
+        UNIT_ANIM_OVERRIDES['hourglass girl'] = {
+            castSprite: (_unit, spell) => (spell && spell.hgForm && typeof HOURGLASS_LOOKS !== 'undefined') ? (HOURGLASS_LOOKS[spell.hgForm] || null) : null,
+        };
         /* 🎭 THE ACTOR (2026-11-27 THE ACTOR, mondo: "transformations for different spells ... kinda like the time cop or aliens with their
            spaceships"): a row's `acRole` is the costume. A role spell puts it on as the cast begins (sprites.js actorRoleLook ->
            overrideForms, THE QUICK CHANGE plays on the swap); an Audition row takes it off (the plain sprite url = the def itself).
@@ -10287,7 +10293,8 @@
         }
         function unitResistsDisplace(unit, kind) {                     // immuneDisplace: 'push' | 'pull' | 'terrain' → the passive, or null
             if (unit && (kind === 'push' || kind === 'pull') && unit.status && unit.status.serpentForm > 0) return { icon: '🐍', name: 'Feathered Serpent' };   // 🐍 Quetzalcoatl's serpent holds him
-            if (unit && (kind === 'push' || kind === 'pull') && unit.status && unit.status.tgFish > 0) return { icon: '🐟', name: 'Arrowfish' };   // 🧩 the Tangram's fish holds its line
+            if (unit && (kind === 'push' || kind === 'pull') && unit.status && unit.status.tgFish > 0) return { icon: '🐟', name: 'Arrowfish' };
+            if (unit && (kind === 'push' || kind === 'pull') && unit.status && unit.status.hgHeavy > 0) return { icon: '⏳', name: 'Bottom Heavy' };   // ⏳ the Hourglass's sand holds her down   // 🧩 the Tangram's fish holds its line
             if (!unit || typeof getUnitPassives !== 'function') return null;
             return getUnitPassives(unit).find(p => p && Array.isArray(p.immuneDisplace) && p.immuneDisplace.includes(kind)) || null;
         }
@@ -14793,6 +14800,72 @@
             addLog(`🎭 ${_ctName(unit)} changes into ${_AC_ROLE_NAME[role] || role}.`, undefined, undefined, { actor: unit });
             if (typeof markDirty === 'function') markDirty('board');
         }
+        /* ═══ ⏳ THE HOURGLASS (2026-12-03, thread "Design the Hourglass unit"; mondo picked pitch 11, "a girl with an hourglass body";
+           the kit he approved 12-03: "kit okay as is and flip clearing cooldowns is fine"). THREE FORMS like the Time Cop: a row's
+           `hgForm` puts on that form (UNIT_ANIM_OVERRIDES['hourglass girl'] -> sprites.js HOURGLASS_LOOKS -> overrideForms).
+           THE SAND RUNS (passive hgSandRuns): unit._hgTop = grains still on top (10 when unset; a plain number, rides the state
+           sync). _hgCastRow bakes +5% a grain at the bottom into the cast's damage (Last Grains: +10% more a grain still on top);
+           _hgAfterCast runs the row's `hgGrains` down, Flip refills and ends every other cooldown, Last Grains spends all. With
+           0 on top she is Run Out (STATUS_DEFS hgRunOut; TargetQuery.spellBlockReason greys every row but Flip). Sandblast Blinds
+           the first enemy on its line. Bottom Heavy's stance (hgHeavy) holds her against a push or a pull (unitResistsDisplace).
+           Host-side; the texts go through showFloatingTextForUnit (relayed: RULE #2). Notes: docs/notes/champions-combat.md
+           "THE HOURGLASS". */
+        const HG_GRAINS = 10, HG_PER_GRAIN = 0.05, HG_LAST_PER_GRAIN = 0.10;
+        function _hgIs(u) { return !!u && u.race === 'hourglass girl'; }
+        function _hgTop(u) { return (u && typeof u._hgTop === 'number') ? Math.max(0, Math.min(HG_GRAINS, u._hgTop)) : HG_GRAINS; }
+        function _hgSync(u) {
+            if (!_hgIs(u) || u.dead) return;
+            const out = _hgTop(u) <= 0, has = unitHasStatus(u, 'hgRunOut');
+            if (out && !has) applyStatusPayload(u, { id: 'hgRunOut', duration: 99 }, '', u);
+            else if (!out && has) clearStatus(u, 'hgRunOut');
+            if (typeof markDirty === 'function') markDirty('board');
+        }
+        function _hgCastRow(unit, spell) {
+            if (!_hgIs(unit) || !spell || !/^hg[A-Z]/.test(spell.id || '')) return spell;
+            const top = _hgTop(unit), low = HG_GRAINS - top;
+            let mult = 1 + HG_PER_GRAIN * low;
+            if (spell.hgLast) mult *= 1 + HG_LAST_PER_GRAIN * top;
+            if (mult === 1) return spell;
+            const s = Object.assign({}, spell);
+            for (const k of ['dmg', 'dashDamage']) if (typeof s[k] === 'number' && s[k] > 0) s[k] = Math.round(s[k] * mult);
+            if (Array.isArray(s.hitDamages)) s.hitDamages = s.hitDamages.map(d => Math.round(d * mult));
+            return s;
+        }
+        function _hgBlindFirst(unit, x, y, range) {
+            const sg = v => (v > 0 ? 1 : v < 0 ? -1 : 0), dx = sg(x - unit.x), dy = sg(y - unit.y);
+            if (!dx && !dy) return;
+            for (let i = 1; i <= (range || 4); i++) {
+                const px = unit.x + dx * i, py = unit.y + dy * i;
+                if (!isInside(px, py)) return;
+                let e = null;
+                try { e = unitAt(px, py); } catch (err) { e = null; }
+                if (!e || e.dead || e._dying || !isEnemyUnit(unit, e)) continue;
+                applyStatusPayload(e, { id: 'blind', duration: 1 }, 'Sandblast: ', unit);
+                return;
+            }
+        }
+        function _hgAfterCast(unit, spell, x, y) {
+            if (!_hgIs(unit) || !spell || !/^hg[A-Z]/.test(spell.id || '') || state.phase !== 'battle' || unit.dead || unit._dying) return;
+            const was = _hgTop(unit);
+            if (spell.hgBlindFirst) _hgBlindFirst(unit, x, y, spell.range);
+            if (unit.dead || unit._dying) return;
+            if (spell.hgFlip) {
+                unit._hgTop = HG_GRAINS;
+                const cds = unit._spellCooldowns || {};
+                const ended = Object.keys(cds).filter(k => (cds[k] | 0) > (state.round || 0)).length;
+                unit._spellCooldowns = {};
+                addLog(`⏳ ${_ctName(unit)} flips over: the sand runs from the top again${ended ? `, and ${ended === 1 ? 'a cooldown ends' : ended + ' cooldowns end'}` : ''}.`);
+            } else if (spell.hgLast) {
+                unit._hgTop = 0;
+                if (was > 0) addLog(`⏳ ${_ctName(unit)} spends the last ${was === 1 ? 'grain' : was + ' grains'}.`);
+            } else if (spell.hgGrains > 0) {
+                unit._hgTop = Math.max(0, was - spell.hgGrains);
+            }
+            const now = _hgTop(unit);
+            if (now !== was && !_skipVisuals()) showFloatingTextForUnit(unit, now <= 0 ? '⌛ RUN OUT' : `⏳ ${now}/${HG_GRAINS}`, now <= 0 ? 'debuff' : 'buff', { durationMs: 1200, jitterY: -30 });
+            _hgSync(unit);
+        }
+        window._hgTop = _hgTop;
         /* ═══ 🪐 SATURN (2026-11-28, mondo: "a large black cube with saturn's rings and a few moon, with one moon being janus"; data.js
            RACE_ABILITIES 'saturn'). THE RULE, FIVE MOONS (data.js saMoons): he keeps one moon for every fifth of his HP he still has
            (_saMoons: read from hp / maxHp, so nothing new is stored and the guest has it from the sync), and every moon in orbit
@@ -54067,6 +54140,7 @@
                     if (!(spell.needsWire === true ? _iw.length : _iw.some(e => unitHasStatus(e, 'plugged')))) return spell.needsWire === true ? '🔌 No wire out' : '🔌 No wire in an enemy';
                 }
                 if (spell.viewersMin > 0 && getViewers(unit) < spell.viewersMin) return '🎮 Need ' + spell.viewersMin + ' viewers';   // 🎮 THE VIEWERS
+                if (unit.race === 'hourglass girl' && /^hg[A-Z]/.test(spell.id || '') && !spell.hgFlip && _hgTop(unit) <= 0) return '⌛ Run out: Flip';   // ⏳ THE HOURGLASS
                 if (spell.limbsMin > 0 && getLimbs(unit) < spell.limbsMin) return '🫀 Need ' + spell.limbsMin + ' limbs';   // 🫀 THE ABOMINATION: Unfold
                 if (spell.rewindTape > 0 && !getHostileUnits(unit.player, unit).some(e => e && !e.dead && _tvTapeAmount(e, spell) > 0)) return '📼 Nothing on tape';   // 📺 Rewind: no enemy took a hit last round
                 if (spell.partsCost > 0 && (unit._parts || 0) < spell.partsCost) return '🔩 Need ' + spell.partsCost + ' Parts';
@@ -87802,7 +87876,8 @@
             if (spell && spell.procedure) spell = _psCastRow(unit, spell, x, y, z);
             if (spell && spell.uploadPer > 0) spell = _ifCastRow(unit, spell, x, y, z);   // 🔌 THE INTERFACE: Upload, +30 a wire out
             if (spell && spell.ogFortunes) spell = _ogCastRow(unit, spell);   // 🕊 THE ORIGAMI GIRL: Pick a Number rolls its flap (after the ally / enemy cast is picked)
-            if (spell && spell.acRole && unit && unit.race === 'actor') spell = _acCastRow(unit, spell);   // 🎭 THE ACTOR: In Character (the costume already worn)
+            if (spell && spell.acRole && unit && unit.race === 'actor') spell = _acCastRow(unit, spell);
+            if (spell && unit && unit.race === 'hourglass girl') spell = _hgCastRow(unit, spell);   // ⏳ THE HOURGLASS: the sand at the bottom in the cast's damage   // 🎭 THE ACTOR: In Character (the costume already worn)
             if (spell && spell.bpPick && _mpIs(unit) && state._bpPick != null) unit._mpPickHeld = state._bpPick;   // 🎛 THE MUSIC PRODUCER: the picker's choice rides to finishAction
             /* ☂ THE WEATHERMAN: Cold Front reads the sky, Severe Weather Warning the ground (_wnCastRow) */
             if (spell && (spell.wnSkyRead || spell.wnByGround)) spell = _wnCastRow(unit, spell, x, y);
@@ -88595,6 +88670,7 @@
                 _psAfterCast(unit, spell, x, y, z);   // 💉 THE PLASTIC SURGEON: Work Done, Liposuction's shield
                 _ogAfterCast(unit, spell, x, y, z);   // 🕊 THE ORIGAMI GIRL: THE FOLD (the shape she stays in), the fortune's flap
                 _tgAfterCast(unit, spell, x, y);   // 🧩 THE TANGRAM: the tans it needs come home, the shape it holds, the tans it leaves out
+                _hgAfterCast(unit, spell, x, y);   // ⏳ THE HOURGLASS: the grains run down, Flip turns her over, Sandblast's Blind
                 _acAfterCast(unit, spell);   // 🎭 THE ACTOR: the role's status goes on (In Character)
                 _jnAfterCast(unit, spell);   // 🚪 THE GOD OF DOORS: the face that cast it leads (Two Faces)
                 _wnAfterCast(unit, spell, x, y);   // ☂📺 THE WEATHERMAN + NEWS ANCHOR: The Forecast, the strike, Fake News, The Rundown
