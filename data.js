@@ -8170,7 +8170,7 @@ const SHARED_POISON_SWAMP = {
 };
 
 const SHARED_INFECTIOUS_BITE = {
-    id: 'raceInfectiousBite', tier: 1, element: 'poison', spellType: 'unholy', name: 'Infectious Bite',
+    id: 'raceInfectiousBite', animClip: { name: 'Right_Uppercut_from_Guard', lib: 8, ts: 0.8, strikeAt: 0.55 }, tier: 1, element: 'poison', spellType: 'unholy', name: 'Infectious Bite',
     type: 'damage', cost: 20, dmg: 100, range: 1,
     kind: 'damage', damageType: 'physical',
     statusEffects: [{ id: 'poison', duration: 3 }],
@@ -8638,7 +8638,7 @@ const RACE_ABILITIES = {
         /* §6.18 Infect (Phase 5 wave B, 2026-09-08): the zombie's possess —
            the bite takes the victim for FOUR activations, melee only
            (STATUS_DEFS infected: blockSpells, +1 ATK / +1 SPD stage). */
-        { id: 'raceInfect', tier: 3, cooldownRounds: 3, families: ['zombie'], spellType: 'unholy', element: 'poison', name: 'Infect',
+        { id: 'raceInfect', animClip: { name: 'Step_Forward_and_Push', lib: 9, ts: 1.25, trim: [2.9, 4.6], strikeAt: 4.05, pinXZ: true }, tier: 3, cooldownRounds: 3, families: ['zombie'], spellType: 'unholy', element: 'poison', name: 'Infect',
           type: 'debuff', cost: 30, range: 1, apCost: 1,
           kind: 'possess', activations: 2,
           statusEffects: [{ id: 'infected', duration: 3 }],
@@ -8651,8 +8651,8 @@ const RACE_ABILITIES = {
           type: 'heal', cost: 25, range: 2, apCost: 1,
           kind: 'cannibalize', healPct: 0.35, corpseDelay: 2,
           desc: 'Feeds on a fallen unit\'s remains within 2 tiles: an enemy\'s bones or an ally\'s gravestone. Heals 35% of max HP and, while that unit is still down, delays its respawn by 2 rounds. A grave stays where a unit fell after it respawns, and can be fed on too. The remains are consumed.' },
-        _mkCharge({ id: 'raceZombieRush', tier: 2, families: ['zombie'], spellType: 'unholy', name: 'Zombie Rush', dmg: 130, desc: 'Deals MEDIUM physical damage to a Single Enemy. The caster charges into melee first.' }),
-        { id: 'raceOutbreak', upgradesBlock: ['upWiden'], tier: 3, families: ['zombie'], spellType: 'unholy', element: 'poison', name: 'Outbreak',
+        _mkCharge({ id: 'raceZombieRush', animClip: { name: 'Weapon_Combo', lib: 8, ts: 1.25, trim: [0.5, 2.2], strikeAt: 1.27, pinXZ: true }, tier: 2, families: ['zombie'], spellType: 'unholy', name: 'Zombie Rush', dmg: 130, desc: 'Deals MEDIUM physical damage to a Single Enemy. The caster charges into melee first.' }),
+        { id: 'raceOutbreak', animClip: { name: 'Head_Hold_in_Pain', lib: 9, ts: 1.4, trim: [1.8, 3.7], strikeAt: 3.33 }, upgradesBlock: ['upWiden'], tier: 3, families: ['zombie'], spellType: 'unholy', element: 'poison', name: 'Outbreak',
           type: 'debuff', cost: 55, range: 4, apCost: 1,
           kind: 'zoneDebuff', aoeRadius: 2, zoneDuration: 3,
           zoneCastDamage: 80, damageType: 'physical',   // THE SPELL AUDIT Batch D: the hit on arrival
@@ -8765,16 +8765,16 @@ const RACE_ABILITIES = {
         SHARED_SMOKE_SCREEN,
     ],
     'werewolf': [
-        _mkCharge({ id: 'racePounce', tier: 1, dmg: 100, families: ['beastabilities'], spellType: 'human', element: 'nature', name: 'Pounce', desc: 'Deals MEDIUM physical damage to a Single Enemy. The caster leaps in first.' }),
-        { id: 'raceHowl', tier: 1, auraRadius: 2, families: ['werewolf'], spellType: 'human', element: 'sonic', name: 'Howl',
+        _mkCharge({ id: 'racePounce', animClip: { name: 'Attack', lib: 8, ts: 1.15, trim: [0.3, 1.9], strikeAt: 1.07 }, tier: 1, dmg: 100, families: ['beastabilities'], spellType: 'human', element: 'nature', name: 'Pounce', desc: 'Deals MEDIUM physical damage to a Single Enemy. The caster leaps in first.' }),
+        { id: 'raceHowl', animClip: { name: 'victory', lib: 8, ts: 1.3, trim: [0.9, 2.7], strikeAt: 1.85 }, tier: 1, auraRadius: 2, families: ['werewolf'], spellType: 'human', element: 'sonic', name: 'Howl',
           type: 'buff', cost: 25, range: 0, apCost: 1,
           kind: 'warCry',
           statStageBoost: { atk: 1 },
           desc: 'The pack answers. Every ally within 2 tiles gains +1 ATK stage.' },
-        _mkCharge({ id: 'raceBloodFrenzy', spellType: 'unholy', element: 'blood', name: 'Blood Frenzy',
+        _mkCharge({ id: 'raceBloodFrenzy', animClip: { name: 'Triple_Combo_Attack', lib: 8, ts: 1.4, trim: [0.2, 2.1], strikeAt: 1.5, pinXZ: true }, spellType: 'unholy', element: 'blood', name: 'Blood Frenzy',
           tier: 4, families: ['werewolf'], cost: 45, dmg: 180, apCost: 2, range: 6, autoTargetLowestHp: true,
           desc: 'Deals HEAVY physical damage to a Single Enemy. Automatically strikes the visible enemy with the lowest HP.' }),
-        { id: 'raceBite', tier: 1, families: ['beastabilities'], spellType: 'human', element: 'blood', name: 'Bite',
+        { id: 'raceBite', animClip: { name: 'Crouch_and_Push_Forward', lib: 13, ts: 1.25, trim: [0.8, 2.5], strikeAt: 1.8, pinXZ: true }, tier: 1, families: ['beastabilities'], spellType: 'human', element: 'blood', name: 'Bite',
           type: 'damage', cost: 30, dmg: 100, range: 1,
           kind: 'lifeDrain', damageType: 'physical', drainPct: 0.30,
           desc: 'Deals MEDIUM physical damage to a Single Enemy. Heals the caster for part of the damage dealt.' },
@@ -8882,7 +8882,7 @@ const RACE_ABILITIES = {
         SHARED_POISON_SWAMP
     ],
     'antperson': [
-        { id: 'raceFormicAcid', tier: 1, element: 'poison', spellType: 'alien', name: 'Formic Acid',
+        { id: 'raceFormicAcid', animClip: { name: 'mage_soell_cast_8', lib: 8, ts: 0.95, strikeAt: 1.1 }, tier: 1, element: 'poison', spellType: 'alien', name: 'Formic Acid',
           type: 'damage', cost: 22, dmg: 80, range: 4,
           kind: 'line', damageType: 'magic', lineWidth: 1,
           statStageBoost: { def: -1 },
@@ -8902,7 +8902,7 @@ const RACE_ABILITIES = {
         SHARED_POISON_SWAMP,
         SHARED_INFECTIOUS_BITE,
         /* THE SIGNATURE FAMILY (2026-10-23): The Colony, this race's own. */
-        { id: 'sigFiftyTimes', name: 'Fifty Times Its Weight', tier: 2, families: ['colony'], cost: 50, apCost: 1, spellType: 'anomaly',
+        { id: 'sigFiftyTimes', animClip: { name: 'Over_Shoulder_Throw', lib: 8, ts: 1.25, trim: [2.4, 4.1], strikeAt: 3.47 }, name: 'Fifty Times Its Weight', tier: 2, families: ['colony'], cost: 50, apCost: 1, spellType: 'anomaly',
           element: 'nature', type: 'damage', kind: 'displacement', damageType: 'physical', dmg: 90, range: 1, pushDistance: 3,
           collisionBonus: 60, throwAnyDirection: true, statusEffects: [{ id: 'stagger', duration: 1 }],
           desc: 'Ants lift fifty times their own weight. Picks up an adjacent enemy and throws it 3 tiles whichever way you pick (click the target, then a tile beside it): WEAK physical damage, more if it slams into something, and it is Staggered.' },
@@ -9175,12 +9175,12 @@ const RACE_ABILITIES = {
           desc: 'Deals MEDIUM physical damage to a Single Enemy and stamps the ground flat where they stood. Deals bonus damage to Staggered targets.' },
     ],
     'catgirl': [
-        { id: 'raceNinefoldScratch', upgradesBlock: ['upExtraTarget', 'upBlast'], spellType: 'human', element: 'metal', name: 'Ninefold Scratch',
+        { id: 'raceNinefoldScratch', animClip: { name: 'Punch_Combo_1', lib: 13, ts: 1.4, trim: [0.2, 2.1], strikeAt: 0.55 }, upgradesBlock: ['upExtraTarget', 'upBlast'], spellType: 'human', element: 'metal', name: 'Ninefold Scratch',
           type: 'damage', tier: 4, families: ['feline'], cost: 40, range: 1,
           kind: 'multiHit', damageType: 'physical',
           hitDamages: [46, 46, 46, 46, 46, 46, 46, 46, 46],   // STATS25 PASS 2026-10-29: 40→46 a hit (439 a cast, 0.78× the Tier IV median; Catgirl 39/35%, the lowest spell POWER); BALANCE PASS 2026-10-25 (stats20 lab): 20→30 a hit (229/cast vs A Thousand Stings 412); BALANCE PASS 2026-10-25 (stats22 lab): 30→40 a hit (296 a cast, 0.51× the Tier IV median; Catgirl 29%)
           desc: 'Nine lives, nine scratches. Deals SEVERE physical damage to a Single Enemy across 9 hits.' },
-        { id: 'raceNimbleDodge', tier: 2, families: ['athleticism'], spellType: 'human', element: 'wind', name: 'Nimble Dodge',
+        { id: 'raceNimbleDodge', animClip: { name: 'Quick_Step_and_Spin_Dodge', lib: 8, ts: 0.9, strikeAt: 0.6, pinXZ: true }, tier: 2, families: ['athleticism'], spellType: 'human', element: 'wind', name: 'Nimble Dodge',
           type: 'utility', cost: 20, apCost: 1, range: 0, cooldownRounds: 2,
           kind: 'escape', teleportDistance: 3,
           statusEffects: [{ id: 'invisible', duration: 1 }],
@@ -9190,7 +9190,7 @@ const RACE_ABILITIES = {
           kind: 'barrage', aoeRadius: 2, aoeOriginSelf: true, noDamage: true,
           statStageBoost: { def: -1 },
           desc: 'An adorable, disarming meow. All enemies within 2 tiles have their DEF lowered for 3 rounds. Deals no damage.' },
-        { id: 'raceLoveBite', tier: 1, families: ['seduction'], spellType: 'anomaly', element: 'blood', name: 'Love Bite',
+        { id: 'raceLoveBite', animClip: { name: 'Punch_Combo_3', lib: 13, ts: 1.15, trim: [0.2, 1.8], strikeAt: 0.95 }, tier: 1, families: ['seduction'], spellType: 'anomaly', element: 'blood', name: 'Love Bite',
           type: 'damage', cost: 22, dmg: 100, range: 1,
           kind: 'damage', damageType: 'physical',
           statStageBoost: { def: -1 },
@@ -11103,12 +11103,12 @@ const RACE_ABILITIES = {
           type: 'damage', cost: 25, dmg: 100, range: 1,
           kind: 'lifeDrain', damageType: 'physical', drainPct: 0.40,
           desc: 'Open the vein. The wound will not close. Deals MEDIUM physical damage to a Single Enemy, heals the caster for part of it and leaves the target Grievously Wounded.' },
-        { id: 'raceBatSwarm', tier: 3, families: ['vampiricabilties'], spellType: 'unholy', element: 'blood', name: 'Bat Swarm',
+        { id: 'raceBatSwarm', animClip: { name: 'Cheer_with_One_Hand_Up', lib: 13, ts: 1.2, strikeAt: 0.55 }, tier: 3, families: ['vampiricabilties'], spellType: 'unholy', element: 'blood', name: 'Bat Swarm',
           type: 'damage', cost: 30, dmg: 110, range: 4,
           kind: 'aoe', damageType: 'physical', aoeRadius: 1,
           aoeLifeDrain: 0.3,   // THE SPELL AUDIT Batch D: the area drain (battle.js _applyAoeDamage)
           desc: 'A cloud of teeth. Deals MEDIUM physical damage to All Enemies in a 3×3 within 4 tiles, and the caster heals 30% of all the damage dealt.' },
-        { id: 'raceMistForm', tier: 2, families: ['vampiricabilties'], spellType: 'unholy', element: 'wind', name: 'Mist Form',
+        { id: 'raceMistForm', animClip: { name: 'Rightward_Spin', lib: 10, ts: 1.45, trim: [0.2, 2.2], strikeAt: 0.8 }, tier: 2, families: ['vampiricabilties'], spellType: 'unholy', element: 'wind', name: 'Mist Form',
           type: 'utility', cost: 20, range: 0, apCost: 1,
           kind: 'escape', teleportDistance: 3,
           statusEffects: [{ id: 'invisible', duration: 1 }],
@@ -11116,7 +11116,7 @@ const RACE_ABILITIES = {
         /* §6.29 Thrall Bite (Phase 5 wave B, 2026-09-08): a `possess` that
            BITES first — 80 physical with a 25% drain — then takes the
            victim's next activation if it still stands. */
-        { id: 'raceThrallBite', tier: 3, families: ['vampiricabilties'], spellType: 'unholy', element: 'blood', name: 'Thrall Bite',
+        { id: 'raceThrallBite', animClip: { name: 'Gentlemans_Bow', lib: 8, ts: 1.45, trim: [2.2, 4.2], strikeAt: 3.4 }, tier: 3, families: ['vampiricabilties'], spellType: 'unholy', element: 'blood', name: 'Thrall Bite',
           type: 'damage', cost: 30, dmg: 80, range: 1, apCost: 1,
           kind: 'possess', activations: 1, damageType: 'physical', drainPct: 0.25,
           statusEffects: [{ id: 'possessed', duration: 2 }],
@@ -13718,7 +13718,7 @@ const RACE_ABILITIES = {
            (+1 more for Gnaw on a target already Bleeding), +1 when an enemy within 2 of him goes down. At 5 the rats crown him on
            the spot: the RAT KING (his model, +2 ATK and +1 DEF stage, a 20% heal), and these three turn into the King's three in
            the same slots (RAT_KING_SPELLS below). Stun, Frozen or Feared scatter 2. battle.js "THE RAT KING". */
-        { id: 'nrGnaw', name: 'Gnaw', tier: 1, families: ['ratpack'], cost: 25, apCost: 1, spellType: 'anomaly',
+        { id: 'nrGnaw', animClip: { name: 'Elbow_Strike', lib: 8, ts: 1.15, trim: [0.5, 2.1], strikeAt: 1.23 }, name: 'Gnaw', tier: 1, families: ['ratpack'], cost: 25, apCost: 1, spellType: 'anomaly',
           type: 'damage', kind: 'damage', damageType: 'physical', dmg: 95, range: 1, gnawMischief: 1,
           statusEffects: [{ id: 'bleed', duration: 2 }],
           desc: 'Yellow incisors, again and again. Deals WEAK physical damage to an adjacent enemy and makes it Bleed for 2 rounds. A target already Bleeding gives +1 more Mischief.' },
@@ -13863,14 +13863,14 @@ const RACE_ABILITIES = {
           type: 'damage', cost: 20, dmg: 85, range: 1, apCost: 1,   // strong races check 2026-10-24: was 100, now the tier 1 median
           kind: 'damage', damageType: 'physical', pushDistance: 2,
           desc: 'A spinning tail strike. Deals WEAK physical damage to a Single Enemy. Knocks the target back 2 tiles.' },
-        { id: 'raceApexRoar', tier: 2, families: ['apexpredator'], spellType: 'anomaly', element: 'sonic', name: 'Apex Roar',
+        { id: 'raceApexRoar', animClip: { name: 'Angry_Stomp', lib: 8, ts: 1.4, trim: [0.3, 2.2], strikeAt: 1.05 }, tier: 2, families: ['apexpredator'], spellType: 'anomaly', element: 'sonic', name: 'Apex Roar',
           type: 'buff', cost: 50, apCost: 1, range: 0,
           kind: 'warCry', aoeRadius: 2, auraRadius: 2,
           statStageBoost: { atk: 1 },
           desc: 'Empowers All Allies nearby. Raises ATK by 1 stage.' },
 
         /* Dinosaur capstone since the 2026-08-12 capstone pass (was Primal Roar). */
-        { id: 'raceJurassicJaw', element: 'blood', spellType: 'anomaly', name: 'Jurassic Jaw',
+        { id: 'raceJurassicJaw', animClip: { name: 'Charged_Axe_Chop', lib: 8, ts: 1.4, trim: [3.3, 5.2], strikeAt: 4.45 }, element: 'blood', spellType: 'anomaly', name: 'Jurassic Jaw',
           type: 'damage', tier: 4, families: ['apexpredator'], cost: 55, dmg: 160, range: 1,
           kind: 'damage', damageType: 'physical', ignoreArmor: true,
           bonusVsStatus: { status: 'stagger', mult: 1.5 },
@@ -13928,7 +13928,7 @@ const RACE_ABILITIES = {
         /* CHAMP_REWORK_PLAN §6.23 wave C (2026-09-08): Frenzy ⇄ Ghoulish Bite,
            Fear (feared barrage) ⇄ Corpse Crawl, Carrion Feast demoted to tier
            II beside Poison Swamp, Terror Pounce★ the new capstone. */
-        { id: 'raceFrenzy', tier: 2, families: ['ghoulish'], spellType: 'unholy', vfxElement: 'shadow', name: 'Frenzy',
+        { id: 'raceFrenzy', animClip: { name: 'Double_Combo_Attack', lib: 8, ts: 1.25, trim: [0.1, 1.8], strikeAt: 0.63, pinXZ: true }, tier: 2, families: ['ghoulish'], spellType: 'unholy', vfxElement: 'shadow', name: 'Frenzy',
           type: 'damage', cost: 50, dmg: 110, range: 1,
           kind: 'lifeDrain', damageType: 'physical', drainPct: 0.30,
           statusEffects: [{ id: 'grievous', duration: 2 }],
@@ -13944,12 +13944,12 @@ const RACE_ABILITIES = {
           purgeBuffs: true,
           bonusVsStatus: { status: 'feared', mult: 1.5 },
           desc: 'Run the prey down. Charge up to 3 tiles and deal HEAVY physical damage to a Single Enemy, stripping every buff they carry. Deals bonus damage to Feared targets.' },
-        { id: 'raceGhoulishBite', upgradesBlock: ['upKnockback'], tier: 1, families: ['ghoulish'], element: 'poison', spellType: 'unholy', name: 'Ghoulish Bite',
+        { id: 'raceGhoulishBite', animClip: { name: 'Push_Forward_and_Stop', lib: 13, ts: 1.25, trim: [0.3, 2.0], strikeAt: 1.2, pinXZ: true }, upgradesBlock: ['upKnockback'], tier: 1, families: ['ghoulish'], element: 'poison', spellType: 'unholy', name: 'Ghoulish Bite',
           type: 'damage', cost: 25, dmg: 100, range: 1,
           kind: 'lifeDrain', damageType: 'physical', drainPct: 0.40,
           statusEffects: [{ id: 'poison', duration: 2 }],
           desc: 'Deals MEDIUM physical damage to a Single Enemy. Applies Poison. Heals the caster for part of the damage dealt.' },
-        { id: 'raceCorpseCrawl', tier: 2, families: ['ghoulish'], spellType: 'unholy', name: 'Corpse Crawl',
+        { id: 'raceCorpseCrawl', animClip: { name: 'Male_Bend_Over_Pick_Up', lib: 13, ts: 1.3, trim: [0.5, 2.3], strikeAt: 1.5 }, tier: 2, families: ['ghoulish'], spellType: 'unholy', name: 'Corpse Crawl',
           type: 'utility', cost: 20, apCost: 1, range: 0,
           kind: 'escape', teleportDistance: 3,
           statusEffects: [{ id: 'invisible', duration: 1 }],
@@ -14028,7 +14028,7 @@ const RACE_ABILITIES = {
         SHARED_FISSURE
         /* (SHARED_NUKE removed 2026-07-23 — Thermal Regen made him the
            anti-fire monster, not the nuke platform.) */,
-        { id: 'raceCarToss', name: 'Car Toss', tier: 1, families: ['kaiju'], cost: 25, apCost: 1, spellType: 'unholy',
+        { id: 'raceCarToss', animClip: { name: 'Crouch_Charge_and_Throw', lib: 8, ts: 1.45, trim: [4.0, 6.0], strikeAt: 5.37 }, name: 'Car Toss', tier: 1, families: ['kaiju'], cost: 25, apCost: 1, spellType: 'unholy',
           type: 'damage', kind: 'damage', damageType: 'physical', dmg: 90, range: 4, ignoresLineOfSight: true,
           desc: 'Whatever was parked there. Deals WEAK physical damage to a Single Enemy, over any wall.' },
 
@@ -14405,7 +14405,7 @@ const RACE_ABILITIES = {
     ],
 
     'king kong': [
-        { id: 'raceChestPound', tier: 1, families: ['apeintelligence'], spellType: 'anomaly', name: 'Chest Pound',
+        { id: 'raceChestPound', animClip: { name: 'Chest_Pound_Taunt', lib: 8, ts: 1.45, trim: [1.5, 3.5], strikeAt: 2.2 }, tier: 1, families: ['apeintelligence'], spellType: 'anomaly', name: 'Chest Pound',
           type: 'debuff', cost: 20, range: 0, apCost: 1,
           kind: 'barrage', aoeRadius: 2, aoeOriginSelf: true, noDamage: true,
           statStageBoost: { def: -1 },
@@ -14418,7 +14418,7 @@ const RACE_ABILITIES = {
           terrainDeform: { centerDelta: -1, edgeDelta: 0 },
           bonusVsStatus: { status: 'stagger', mult: 1.5 },
           desc: 'Deals HEAVY physical damage to a Single Enemy. Reshapes the ground on impact. Deals bonus damage to Staggered targets.' },
-        { id: 'raceApeFury', tier: 3, selfDamagePct: 0.1, families: ['apeintelligence'], spellType: 'anomaly', name: 'Go Ape',
+        { id: 'raceApeFury', animClip: { name: 'Side_jumps_in_horse_stance', lib: 10, ts: 1.45, trim: [1.2, 3.2], strikeAt: 1.95 }, tier: 3, selfDamagePct: 0.1, families: ['apeintelligence'], spellType: 'anomaly', name: 'Go Ape',
           type: 'buff', cost: 25, apCost: 1, range: 0,
           kind: 'buff',
           statStageBoost: { atk: 2 },
@@ -14881,7 +14881,7 @@ for (const sp of DOOR_GUN_SPELLS) { sp._doorWheel = true; SPELL_BY_ID[sp.id] = s
    moment the rats crown him (Gnaw → Plague Bite, Scurry → Carried by the Court, Mischief of Rats → Long Live the King) and back when the
    crown falls. Family `ratking` (glyph + colour only; no race lists it). */
 const RAT_KING_SPELLS = [
-    { id: 'nrPlagueBite', name: 'Plague Bite', tier: 1, families: ['ratking'], cost: 30, apCost: 1, spellType: 'anomaly',
+    { id: 'nrPlagueBite', animClip: { name: 'Weapon_Combo_2', lib: 8, ts: 1.15, trim: [0.3, 1.9], strikeAt: 1.1, pinXZ: true }, name: 'Plague Bite', tier: 1, families: ['ratking'], cost: 30, apCost: 1, spellType: 'anomaly',
       element: 'poison', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 120, range: 1,
       statusEffects: [{ id: 'bleed', duration: 2 }, { id: 'poison', duration: 2 }],
       desc: 'A king\'s bite carries the plague. Deals MEDIUM physical damage to an adjacent enemy, makes it Bleed and Poisons it for 2 rounds.' },
