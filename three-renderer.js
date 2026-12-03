@@ -104002,8 +104002,12 @@ const ThreeRenderer = (function () {
             if (H && r.hipS && alive && !ballOn && !r.sau && !(e._ew_onesUntil > now) && !(typeof window !== 'undefined' && window.EW_NO_CLAY_BOIL)) {
                 var b = 0.012;
                 H.scale.set(r.hipS.x * (1 + (Math.random() - 0.5) * b * 2), r.hipS.y * (1 + (Math.random() - 0.5) * b * 2), r.hipS.z * (1 + (Math.random() - 0.5) * b * 2));
+                /* a bone the clip leaves alone keeps what was written: put the last step's turn back first, so the boil never adds up */
+                if (r.hipQb && H.quaternion.equals(r.hipQb)) H.quaternion.copy(r.hipQ);
+                (r.hipQ || (r.hipQ = new THREE.Quaternion())).copy(H.quaternion);
                 _ckQ.setFromAxisAngle(_ckV.set(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).normalize(), (Math.random() - 0.5) * 0.035);
                 H.quaternion.multiply(_ckQ);
+                (r.hipQb || (r.hipQb = new THREE.Quaternion())).copy(H.quaternion);
             }
             if (r.sau && r.sau.obj) _ckSaurusPose(e, r, now);
         } else { for (k = 0; k < I.length && k < r.I.length; k++) I[k] = r.I[k]; }   // between his steps the clay holds still (the influences are a plain array)
@@ -104071,7 +104075,7 @@ const ThreeRenderer = (function () {
     function _ckHandsTick(e, r, now, stepped) {
         if (!r.hands.length || !stepped) return;
         for (var i = r.hands.length - 1; i >= 0; i--) {
-            var h = r.hands[i], t = now - h.t0, H = h.H, y = H * 2.6, x = 0, tilt = 0;
+            var h = r.hands[i], t = (now - h.t0) / ((typeof window !== 'undefined' && window.EW_CK_SLOW) || 1), H = h.H, y = H * 2.6, x = 0, tilt = 0;   // EW_CK_SLOW: a probe's slow look
             var sm = function (a, b) { var q = Math.max(0, Math.min(1, (t - a) / (b - a))); return q * q * (3 - 2 * q); };
             if (h.kind === 'press') { y = H * 2.6 - (H * 2.6 - H * 1.15) * sm(0, 330) - H * 0.55 * sm(330, 560) + H * 2.0 * sm(700, 1100); }
             else if (h.kind === 'death') { y = H * 2.6 - (H * 2.6 - H * 0.75) * sm(0, 420) - H * 0.3 * sm(560, 800) + H * 2.2 * sm(1050, 1500); tilt = 0.5 * sm(420, 560); }
@@ -104114,6 +104118,7 @@ const ThreeRenderer = (function () {
         var r = _ckRec(e, uid); if (!r) return false;
         var now = _animNow();
         if (what === 'press' || what === 'smooth' || what === 'death') { _ckHand(e, r, what); return true; }
+        if (what === 'peek') return { hands: r.hands.map(function (h) { return [h.kind, Math.round(h.g.position.y * 100) / 100, h.g.parent ? 1 : 0]; }), demon: !!(r.demon && r.demon.g), H: _ckH(e), sau: !!(r.sau && r.sau.obj) };   // (a probe's look inside)
         if (what === 'saurus') { r.sauUntil = now + 1800; if (r.sau) r.sau.t0 = now; return true; }
         if (what === 'cheese') {
             var growAt = Math.max(0, +o.growAt || 900), hitAt = Math.max(growAt + 600, +o.hitAt || 3600), ms = Math.max(hitAt + 1500, +o.ms || hitAt + 2200);

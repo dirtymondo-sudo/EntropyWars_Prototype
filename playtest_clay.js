@@ -41,7 +41,7 @@ const CAST = (todo, repeat) => {
   window.__kitTried = window.__kitTried || {};
   if ((repeat || 1) > 1 && window.__kitOnly != null && window.__kitOnly !== unit.id) return { status: 'nothing', race: unit.race, has: [] };   // (REPEAT: the same unit casts again, there and back)
   const rows = (unit.spells || []).filter(s => s && todo.indexOf(s.id) >= 0 && (window.__kitTried[s.id] | 0) < (repeat || 1));
-  const ENEMY = new Set(['damage', 'aoe', 'line', 'lifeDrain', 'debuff', 'multiHit', 'barrage', 'linePush', 'tackle', 'pull']);
+  const ENEMY = new Set(['ricochet', 'damage', 'aoe', 'line', 'lifeDrain', 'debuff', 'multiHit', 'barrage', 'linePush', 'tackle', 'pull']);
   const D = (a, b) => Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y));
   for (const spell of rows) {
     if (!G.canAffordSpell(unit, spell) || (unit.mp || 0) < (spell.cost || 0)) continue;
@@ -146,7 +146,9 @@ const CAST = (todo, repeat) => {
   if (uid == null) { console.log('NO UNIT WITH SHAPE KEYS'); await browser.close(); process.exit(1); }
   const ZOOM = +(process.env.ZOOM || 2.0);
   const shot = async (n) => { await page.screenshot({ path: path.join(OUT, TAG + '_' + n + '.png') }); console.log('shot', n); };
-  const look = async (id, z) => page.evaluate(([i, zz]) => { const u = GAME.state.units.find(x => x.id === i); camera.moveTo({ x: u.x, y: u.y, zoom: (typeof getCloseZoom === 'function' ? getCloseZoom() : 1.4) * zz, duration: 0, _fogAllowed: true }); }, [id, z || ZOOM]);
+  /* the camera held on the unit's face (cineFaceCam, re-applied so the turn camera never pulls back); dist in squares */
+  const DIST = +(process.env.DIST || 2.2), TILT = +(process.env.TILT || 16);
+  const look = async (id, z) => page.evaluate(([i, d, t]) => { clearInterval(window.__ckCam); const go = () => { try { const u = GAME.state.units.find(x => x.id === i); cineFaceCam(u, { dist: d, tilt: t, cut: true, duration: 0 }); } catch (e) {} }; go(); window.__ckCam = setInterval(go, 150); }, [id, DIST * (z ? ZOOM / z : 1), TILT]);
   const st = async (id, k, v) => page.evaluate(([i, kk, vv]) => { const u = GAME.state.units.find(x => x.id === i); u.status = u.status || {}; if (vv) u.status[kk] = vv; else delete u.status[kk]; }, [id, k, v]);
   await look(uid); await sleep(2500); await shot('kid_rest');
   for (const sh of ['mallet', 'snake', 'pancake', 'tall', 'ball', 'lump', 'split']) {
@@ -155,13 +157,17 @@ const CAST = (todo, repeat) => {
   }
   await page.evaluate((i) => ThreeRenderer.shapeAct(i, [{ d: 200, w: {} }], { hold: 0, force: true }), uid); await sleep(800);
   await st(uid, 'ckDent4', 99); await sleep(1500); await shot('kid_dents4'); await st(uid, 'ckDent4', 0);
-  await page.evaluate((i) => ThreeRenderer.ckAct(i, 'press'), uid); await sleep(380); await shot('kid_hand_down'); await sleep(250); await shot('kid_hand_press'); await sleep(900);
+  await page.evaluate(() => { window.EW_CK_SLOW = 4; });
+  await page.evaluate((i) => ThreeRenderer.ckAct(i, 'press'), uid); await sleep(1500); console.log('peek', JSON.stringify(await page.evaluate((i) => ThreeRenderer.ckAct(i, 'peek'), uid))); await shot('kid_hand_down'); await sleep(1000); await shot('kid_hand_press'); await sleep(3000);
+  await page.evaluate((i) => ThreeRenderer.ckAct(i, 'smooth'), uid); await sleep(2600); await shot('kid_hand_smooth'); await sleep(4500);
+  await page.evaluate(() => { window.EW_CK_SLOW = 0; });
   await st(uid, 'ckSaurus', 2); await sleep(3000); await look(uid, ZOOM * 0.6); await sleep(600); await shot('kid_claysaurus'); await st(uid, 'ckSaurus', 0); await sleep(1500);
   await look(uid); await sleep(800);
   const foe = await page.evaluate((i) => { const u = GAME.state.units.find(x => x.id === i); const e = GAME.state.units.filter(x => x.player !== 1 && !x.dead).sort((a, b) => (Math.abs(a.x - u.x) + Math.abs(a.y - u.y)) - (Math.abs(b.x - u.x) + Math.abs(b.y - u.y)))[0]; return e ? { x: e.x, y: e.y } : null; }, uid);
   console.log('cheese', await page.evaluate(([i, f]) => { const u = GAME.state.units.find(x => x.id === i); return window.VFX3D && VFX3D.sigSayCheese3D ? VFX3D.sigSayCheese3D(u.x, u.y, f.x, f.y, { uid: i, growAt: 400, hitAt: 3200, ms: 5200 }) : 'no fn'; }, [uid, foe]));
   for (const [t, n] of [[300, 'cheese_smile'], [1100, 'cheese_grow'], [1100, 'cheese_big'], [500, 'cheese_swallow'], [900, 'cheese_after']]) { await sleep(t); await look(uid, ZOOM * 0.85); await shot(n); }
   if (gid != null) { await look(gid); await sleep(2000); await shot('girl_rest'); await page.evaluate((i) => ThreeRenderer.shapeAct(i, [{ d: 250, w: { mallet: 1 } }], { hold: 60000, force: true }), gid); await sleep(1400); await shot('girl_mallet'); await page.evaluate((i) => ThreeRenderer.shapeAct(i, [{ d: 200, w: {} }], { hold: 0, force: true }), gid); }
+  await page.evaluate(() => clearInterval(window.__ckCam));
   /* the real kit: cast on P1's turns */
   if (todo.length && !process.env.NOCAST) {
     const until = Date.now() + MINUTES * 60000;
