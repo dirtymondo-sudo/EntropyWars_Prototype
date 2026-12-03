@@ -90546,7 +90546,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         return _sigRunOwned(F.g, 1500, function (el) {
             if (can) { can.g.rotation.y = el * 0.03; _ftVis(can, _pzEnv(el, 0, 30, 1100, 1450)); }
             while (n < 46 && n * 22 < el) { var rr = ts * (0.15 + 1.35 * Math.min(1, n / 30)), a = n * 2.4;
-                _buPuff(F, 1, Math.cos(a) * rr * rn(0.3, 1), ts * 0.1, Math.sin(a) * rr * rn(0.3, 1), n % 2 ? 'smoke' : 'smoke-soft', n % 3 ? _BU.smoke : 0xb0acb8, { v: 0.25, ml: 1400, size: 2.1, op: 0.55, up: 0.7, h: 0.5 }); n++; }
+                _buPuff(F, 2, Math.cos(a) * rr * rn(0.3, 1), ts * 0.1, Math.sin(a) * rr * rn(0.3, 1), n % 2 ? 'smoke' : 'smoke-soft', n % 3 ? _BU.smoke : 0x8a8692, { v: 0.25, ml: 1900, size: 2.6, op: 0.9, up: 0.7, h: 0.6 }); n++; }
         });
     };
     /* MIST FORM (windup): the body comes apart into bats and mist: they boil up off him and stream to where he will stand */

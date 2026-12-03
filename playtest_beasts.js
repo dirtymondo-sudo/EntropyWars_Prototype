@@ -78,6 +78,7 @@ const PLAN = {
     const foes = st.units.filter(u => u.player === 2), pal = st.units.find(u => u.player === 1 && u !== pg), put = (u, x, y) => { u.x = x; u.y = y; try { u.z = getHeightAt(x, y); } catch (e) {} };
     st.units.forEach(u => { u.dead = false; u._dying = false; u.maxHp = Math.max(u.maxHp, 9000); u.hp = u.maxHp; u.status = {}; u._stHold = {}; u.mp = u.maxMp = Math.max(u.maxMp || 0, 400); });
     try { (st.deployables || []).length = 0; } catch (e) {}
+    try { if (st._activeZones) st._activeZones.length = 0; } catch (e) {}
     put(pg, P.x, P.y); put(foes[0], P.x + gap, P.y); if (foes[1]) put(foes[1], P.x + gap + 1, P.y); if (pal) { put(pal, P.x + 1, P.y - 2); pal.hp = Math.round(pal.maxHp * 0.6); }
     window.__ftFoe = foes[0].id; window.__ftPal = pal ? pal.id : null;
     let k = 0; st.units.forEach(u => { if (u !== pg && u !== foes[0] && u !== foes[1] && u !== pal) put(u, u.player === 1 ? 0 : GAME.bw() - 1, k++ % 4); });
