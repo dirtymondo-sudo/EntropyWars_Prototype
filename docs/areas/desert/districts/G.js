@@ -241,6 +241,8 @@ exports.ground = ctx => { bind(ctx);
     native('conspiracy theorist', 91, 70, 40, sayOf(O_GIZA, 'conspiracy theorist')); native('mummy', 69, 80, 270); native('djinn', 55, 84, 0);
     /* THE PHARAOH (2026-11-19, the new race: the Pharaoh + Cleopatra, home Giza): one on the Tomb Door path between the braziers, one at the oasis market */
     native('pharaoh', 64, 78, 90); native('pharaoh', 57, 83, 180);
+    /* ⏳ THE HOURGLASS (2026-12-03, mondo picked her home: the Desert): out in the Sand Sea between the dunes, where the sand runs */
+    native('hourglass girl', 59, 90.5, 200);
     /* ════ THE VERTICALITY PASS (2026-11-19, docs/plans/world-polish/WORLD_POLISH_PLAN.md wave 1, the pilot; mondo: "go"). Giza measured 0.1 m of relief a
        plot. The monuments, the causeway, the doors and both road seams keep their level (their rows are drawn at a fixed height); the height goes
        where the ground is free. Every prop stands on the ground under it, so what lay on the sand rides the new ground. ════ */
