@@ -1531,6 +1531,14 @@
   "size": 129376,
   "why": "optimizer kept the original (already compressed in place, or under 5 % gain)"
  },
+ "Assets/world/props/meshy/spells/ew_sp_ankh.glb": {
+  "size": 416384,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
+ "Assets/world/props/meshy/spells/ew_sp_depth_charge.glb": {
+  "size": 497968,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
  "Assets/world/props/misc/arm_band.glb": {
   "size": 144916,
   "why": "already compressed in place"
