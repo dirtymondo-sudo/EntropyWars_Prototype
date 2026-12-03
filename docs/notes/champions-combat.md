@@ -7741,6 +7741,12 @@ project files `neon-sign-girl/`. Female only, race `'neon sign girl'`. Home: the
   stencil-masked so its face is its own tubes); `ns_tubes` (blue swimsuit, pink face / knees, dark cables) unlit; her team rim
   widened behind the pink tube, no depth. Layers are `_ew_neonTwin`, NOT `_ew_silhouette` (the walk and the cine gate hide
   those); they dim with the cloak (`_setEntrySpriteOpacity`) and hide with `cineSetUnitFade`. rig.neonMats rescale + dispose.
+- THE TRAPS (found on the board): (1) she draws in the TRANSPARENT queue at renderOrder 60+ (`NS_RO`), after the ground: drawn
+  first, her depth-only body let the ground skip her pixels and the black clear colour showed through. (2) three-post.js's style mask
+  inks every `_ew_modelSkin` mesh black (THE BOLD UNIT LINE): her parts get `_ew_modelSkin = false`, `_ew_pixelTagged`, layer 7 off.
+  (3) the hull widths are the mock's x1.5-2 (`NS_LAYERS`): the mock's widths vanish at board zoom, x2.5 blobs. (4) r186 numbers a new
+  Mesh's morph keys: the sign copies the loaded mesh's `morphTargetDictionary`. (5) the sign's upright shapes take the camera's whole
+  quaternion (a yaw-only turn reads skewed from the board's top-down camera).
 - THE LIGHT: three-post.js gives her unit lamp her pink (0xff3fae, x1.6), steady (no timer), 0 while she is invisible.
 - THE SIGN TUBE: `neon_sign_tube.glb` = one tube + its glow tube with shape keys (outline = her front outline, arrow, heart, open,
   closed). A row's `nsShape` (battle.js _nsBeginCast -> VFX3D.fire 'nsact', relayed) hides her body, stands the tube where she

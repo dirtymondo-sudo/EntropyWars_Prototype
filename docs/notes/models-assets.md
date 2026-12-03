@@ -3102,4 +3102,4 @@ shaped by MakeHuman targets from mpfb_shapes.glb (the creator's sliders x SHAPE_
 teeth, lashes), hair `mh_elvs_ashley_may_hair` fitted to her head and rigid on Head, the head split off as `ns_head` (Head weight
 >= 0.5). Tubes are bevelled curves laid on her skin by plane cuts + front/back ray projections, skinned by nearest-vertex weight
 transfer. The Meshy box (project files neon-sign-girl/models/box_1.glb) shrunk to 10.5 cm, textures 256 px, rigid on Spine01 at the
-navel. MPFB bone names = Meshy's, so the shared library moves her. How the game draws it: champions-combat.md "THE NEON SIGN GIRL".
+navel. MPFB bone names = Meshy's, so the shared library moves her. The hair's fringe over her face is cut (faces near the middle, brow to nose height) so the face tubes read. EVERY MATERIAL HAS ITS OWN BASE COLOUR: the optimizer (gltf-transform dedup) merged the identical ones and the tubes drew as the hidden body once. How the game draws it: champions-combat.md "THE NEON SIGN GIRL".
