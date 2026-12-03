@@ -656,6 +656,7 @@ const RACE_SPRITE_GENDERS = {
   'snowman': 'male',   // 2026-11-27 THE SNOWMAN (one snowman; the model def sits under male)
   'tangram': 'male',   // 2026-12-02 THE TANGRAM (mondo: male only; the model def sits under male)
   'topiary': 'male',   // 2026-12-03 THE TOPIARY (mondo: no gender; the model def sits under male)
+  'neon sign girl': 'female',   // 2026-12-03 THE NEON SIGN GIRL (female only)
   'octopus girl': 'female',   // 2026-11-28 THE OCTOPUS GIRL
   'nutcracker': 'male',   // 2026-11-27 THE NEW CHARACTERS
   'leopard girl': 'female',   // 2026-11-27 THE NEW CHARACTERS
@@ -868,6 +869,7 @@ const _CHARACTER_SPRITES = {
   'snowman': `${_S}/Races/snowman/male/snowman_px.png`,   // 2026-11-27 THE SNOWMAN — 128x128 pixel sprite (Sprite AI restyle of a render of its model)
   'tangram': `${_S}/Races/tangram/male/tangram_px.png`,   // 2026-12-02 THE TANGRAM — 128x128 sprite (a render of his model, the running man)
   'topiary': 'https://cdn.entropywars.net/Assets/characters/races/topiary/male/topiary_px.png',   // 2026-12-03 THE TOPIARY — 128x128 sprite (a render of its hedge knight)
+  'neon sign girl': `${_S}/Races/neon_sign_girl/female/neon_sign_girl_px.png`,   // 2026-12-03 THE NEON SIGN GIRL — 128x128 sprite (a render of her model)
   'octopus girl': `${_S}/Races/octopus_girl/female/octopus_girl_px.png`,   // 2026-11-28 THE OCTOPUS GIRL — 128x128 pixel sprite (Sprite AI restyle of a render of her model)
   'nutcracker': `${_S}/Races/nutcracker/male/nutcracker_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)
   'leopard girl': `${_S}/Races/leopard_girl/female/leopard_girl_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)
@@ -3156,6 +3158,14 @@ const RACE_MODELS_3D = {
      tans: he stands as mondo's running man (side-on in the walking direction) and every move snaps them into another shape (the
      rocket, the fish, the solved square, the pinwheel) or throws them onto the board (THE LOOSE TANS). One GLB of seven exact
      slabs in stained plywood (bake-tangram.py: the outlines in code, Meshy text-to-image painted each board). Front +Z, floor y 0. */
+  /* 💗 THE NEON SIGN GIRL (2026-12-03, mondo picked look 8A): a woman-shaped neon sign. neon_sign_girl.glb (bake-neon-girl.py)
+     = the MPFB female (Meshy bone names: the shared library moves her) + her hair + the swimsuit / face tubes + the Meshy
+     transformer box; `neon: true` = three-renderer.js THE NEON SIGN GIRL draws the body see-through with a pink neon rim. */
+  'neon sign girl': {
+    female: _mkUAL('neon_sign_girl', 'neon_sign_girl', {
+      model: 'https://cdn.entropywars.net/Assets/characters/races/neon_sign_girl/female/neon_sign_girl.glb',
+      neon: true, heightRatio: 0.95, basicAttackKind: 'magic', wristLimit: 30 }),
+  },
   'tangram': {
     male: { model: 'https://cdn.entropywars.net/Assets/characters/races/tangram/male/tangram.glb', clips: {}, procRig: 'tangram', heightRatio: 1.05, yawOffset: 0, basicAttackKind: 'physical',
       moveTimeScale: 1, castTimeScale: 1, deathTimeScale: 1, hitTimeScale: 1, jumpTimeScale: 1 },
@@ -8443,6 +8453,7 @@ const RACE_SPRITES = {
   'snowman': `${_S}/Races/snowman/male/snowman_px.png`,   // 2026-11-27 THE SNOWMAN — 128x128 pixel sprite (Sprite AI restyle of a render of its model)
   'tangram': `${_S}/Races/tangram/male/tangram_px.png`,   // 2026-12-02 THE TANGRAM — 128x128 sprite (a render of his model, the running man)
   'topiary': 'https://cdn.entropywars.net/Assets/characters/races/topiary/male/topiary_px.png',   // 2026-12-03 THE TOPIARY — 128x128 sprite (a render of its hedge knight)
+  'neon sign girl': `${_S}/Races/neon_sign_girl/female/portrait.png`,   // 2026-12-03 THE NEON SIGN GIRL — 128x128 portrait, straight on (a render of her model)
   'octopus girl': `${_S}/Races/octopus_girl/female/octopus_girl_px.png`,   // 2026-11-28 THE OCTOPUS GIRL — 128x128 pixel sprite (Sprite AI restyle of a render of her model)
   'nutcracker': `${_S}/Races/nutcracker/male/nutcracker_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)
   'leopard girl': `${_S}/Races/leopard_girl/female/leopard_girl_px.png`,   // 2026-11-27 THE NEW CHARACTERS — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept / model render)

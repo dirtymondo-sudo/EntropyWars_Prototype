@@ -26,10 +26,10 @@ Where each model STANDS (which map, room, spell) is MODEL_INDEX.md; this file is
 | mondo's own model | yes | 1 |
 | mondo's own model, texture by Meshy AI (Retexture on his UVs) | yes (mesh) | 2 |
 | Meshy AI | no | 1428 |
-| Meshy AI, reworked by Claude | no | 44 |
+| Meshy AI, reworked by Claude | no | 45 |
 | Claude in Blender | no | 105 |
 | Claude in code (three.js, no file) | no | 113 |
-| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 23 |
+| Built by Claude in code (a bake tool writes the file) | no (pack bark picture) | 24 |
 | Motion capture (real actors), cut into loops by Claude | yes (motion) | 2 |
 | **UNSORTED** (no SOURCES row yet) | ? | 7 |
 
@@ -216,6 +216,7 @@ Every race in the game. "creator look also baked" = a character-creator build of
 | music producer | `Assets/characters/races/music_producer/male/Meshy_AI_music_producer_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API from mondo's own Music Producer image (THE MUSIC PRODUCER, 2026-11-24; project files unit-concepts-20261124b/) |
 | necromancer | `Assets/characters/races/necromancer/male/Meshy_AI_necromancer_m_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API (THE NEW RACES, the men; mondo 2026-11-16) |
 | necromancer (female) | `Assets/characters/races/necromancer/female/Meshy_AI_necromancer_f_v2_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API (THE NEW LOOKS, mondo 2026-11-18 concepts round; wings / halo / cape / trident apart: THE UNIT GEAR; project files unit-concepts-20261118/) |
+| neon sign girl (female) | `Assets/characters/races/neon_sign_girl/female/neon_sign_girl.glb` | Meshy AI, reworked by Claude | THE NEON SIGN GIRL (2026-12-03, mondo picked look 8A and approved the plan): put together by Claude in cloud Blender (bake-neon-girl.py): the MPFB2 / MakeHuman female body (CC0) shaped by MakeHuman's own targets + a MakeHuman community hair (ashley_may, CC-BY, in the creator credits), the game draws both see-through with a pink neon rim; the glass tubes (swimsuit, face, knees, cables) made in the script along her skin, on her bones; the transformer box at her waist a Meshy AI model from Claude's prompt (project files neon-sign-girl/models/box_1.glb) |
 | nephilim | `Assets/characters/races/nephilim/male/Meshy_AI_nephilim_wings2_Character_output.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | ninja | `Assets/characters/races/ninja/male/Meshy_AI_ninja_m_Running.glb` | Meshy AI | Meshy AI rigged character (mondo) |
 | ninja (female) | `Assets/characters/races/ninja/female/Meshy_AI_ninja_f_Running.glb` | Meshy AI | Meshy AI rigged character (mondo) |
@@ -4870,6 +4871,7 @@ Found by scanning the scripts for literal model URLs that no table above lists (
 | Meshy_AI_1990s_sedan_0719015525_texture | `Assets/characters/races/hondacivic/Meshy_AI_1990s_sedan_0719015525_texture.glb` | Meshy AI | Meshy AI (mondo) | three-renderer.js |
 | Meshy_AI_ice_queen_super_Running | `Assets/characters/races/icequeen/Meshy_AI_ice_queen_super_Running.glb` | Meshy AI | Meshy AI rigged character (mondo) | sprites.js |
 | interface_cube | `Assets/characters/races/interface/female/interface_cube.glb` | Meshy AI, reworked by Claude | Meshy AI from mondo's picks of the 11-29 transhumanist concepts (the marionette in bandages = interface_body, Meshy's own rig; the black server cube = interface_cube); hung together in code, every wire and the cube's pixel face made in code (three-renderer.js THE INTERFACE) | three-renderer.js |
+| neon_sign_tube | `Assets/characters/races/neon_sign_girl/female/neon_sign_tube.glb` | Built by Claude in code (a bake tool writes the file) | THE NEON SIGN GIRL's sign tube (2026-12-03): one glass tube made in code by bake-neon-girl.py --sign, with shape keys for her moves (her own front outline traced off the body, arrow, heart, OPEN, CLOSED) and a fatter glow tube on the same keys (three-renderer.js THE SIGN TUBE) | three-renderer.js |
 | Meshy_AI_rat_king_Running | `Assets/characters/races/rat/king/Meshy_AI_rat_king_Running.glb` | Meshy AI | Meshy AI, made + rigged by Claude through the Meshy API from mondo's picked concepts (THE COMING RACES 2, 2026-11-23; the Bear's polar look + the Rat King are form looks; project files char-concepts-20261123/) | sprites.js |
 | Meshy_AI_rider_f_Running | `Assets/characters/races/rider/female/Meshy_AI_rider_f_Running.glb` | Meshy AI | Meshy AI image-to-3d + Meshy's own rig, made by Claude through the Meshy API from mondo's picks of the Hyperbolea beast concepts (2026-11-30: the riders on foot 1 + 3, the Beast Tamer 7), project files hyperbolea-beasts/ | sprites.js |
 | Meshy_AI_rider_m_Running | `Assets/characters/races/rider/male/Meshy_AI_rider_m_Running.glb` | Meshy AI | Meshy AI image-to-3d + Meshy's own rig, made by Claude through the Meshy API from mondo's picks of the Hyperbolea beast concepts (2026-11-30: the riders on foot 1 + 3, the Beast Tamer 7), project files hyperbolea-beasts/ | sprites.js |

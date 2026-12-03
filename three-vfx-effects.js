@@ -3909,6 +3909,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         if (intent === 'ogact') { try { _ogActFx(spellId, params || {}); } catch (e) { console.warn('[VFX] origami look failed', spellId, e); } return; }
         if (intent === 'tpact') { try { _tpActFx(spellId, params || {}); } catch (e) { console.warn('[VFX] topiary look failed', spellId, e); } return; }   // 🌿 THE TOPIARY: a look sent by name (battle.js _tpAct; relayed like every fire)
         if (intent === 'gsact') { try { var _gsTR = (typeof ThreeRenderer !== 'undefined') ? ThreeRenderer : null; if (_gsTR && typeof _gsTR.bkAct === 'function' && params && params.uid != null && params.fx === 'weld') _gsTR.bkAct(params.uid, 'weld', 900); } catch (e) {} return; }   // ⛪ THE STAINED GLASS SAINT: she welds back whole at her turn start (battle.js _gsTurnStart; relayed like every fire)
+        if (intent === 'nsact') { try { var _nsTR = (typeof ThreeRenderer !== 'undefined' && ThreeRenderer && typeof ThreeRenderer.nsAct === 'function') ? ThreeRenderer : null; var _nsP = params || {}; if (_nsTR && _nsP.uid != null && !(typeof window !== 'undefined' && window.EW_NO_NEON_VFX)) _nsTR.nsAct(_nsP.uid, _nsP.fx || 'shape', _nsP); } catch (e) { console.warn('[VFX] neon look failed', spellId, e); } return; }   // 💗 THE NEON SIGN GIRL: the sign tube bends into the move's shape (battle.js _nsAct; relayed like every fire)
         if (intent === 'tgact') { try { _tgActFx(spellId, params || {}); } catch (e) { console.warn('[VFX] tangram look failed', spellId, e); } return; }   // 🧩 THE TANGRAM: a look sent by name (battle.js _tgAct; relayed like every fire)   // 🕊 THE ORIGAMI GIRL: a look sent by name (battle.js _ogAct; relayed like every fire)
         /* Staging beats are resolved from spell DATA, not from SPELL_MAP —
            that's the whole point (a spell with no VFX entry still stages).
@@ -77935,6 +77936,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             if (_spell3DGeometry[r[1]] && !_spell3DGeometry[r[0]]) _spell3DGeometry[r[0]] = _spell3DGeometry[r[1]];
             if (typeof _F4_OWN !== 'undefined' && _F4_OWN && _F4_OWN[r[1]]) _F4_OWN[r[0]] = 1;
         });
+    /* 💗 THE NEON SIGN GIRL: the sign tube IS the look of these (nsact); Rebend + Blowout keep their lightning hit as well */
+    ['nsNeonHeart', 'nsFlicker', 'nsOpen', 'nsClosed'].forEach(function (id) { SPELL_MAP[id] = { impact: 'ogQuiet_fx', aoe: 'ogQuiet_fx', aura: 'ogQuiet_fx' }; });
 
     /* ════ 🌿 THE TOPIARY (2026-12-03, the plan mondo approved 12-02). Every shape is its own rigged model (sprites.js RACE_MODELS_3D
        topiary overrideForms); what this adds is the clippings. THE LEAF BURST (tpLeafBurst, exported): a spray of cut leaves and a few
