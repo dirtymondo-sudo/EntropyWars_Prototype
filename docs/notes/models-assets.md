@@ -3081,6 +3081,10 @@ are CUT out of the whole-look model (look C, `angel_a.glb`) and hung on the rigg
 - `bake-halo.py <body> <source> <out> [--up 0.3]`: the biggest loose island high on the source is the ring; its picture is cropped to the
   ring's own corner of the texture; it hangs on a new bone `ewhalo` under Head. three-renderer.js turns and bobs it; THE BREAKABLE BODIES
   cut it as its own piece (`_BK_RACES.glass.halo`).
+Built: `bake-wing-cut.py c_body_running.glb angel_a.glb c_wc.glb` then `bake-halo.py c_wc.glb angel_a.glb out.glb --up 0.42 --ring 0.26`
+(sources in project files `glass-saint/`) -> `Assets/characters/races/glass_saint/female/Meshy_AI_glass_saint_v2_Running.glb`.
+v1 (`--up 0.3`) hung the ring only 6 cm over the helmet's top: in a fight the idle's head tilt hid it inside the helmet. Hang a halo
+15-20 cm clear of the head's top (her Head bone is 0.24 m under it). Probe: `playtest_glass_saint.js`.
 Built: `bake-wing-cut.py c_body_running.glb angel_a.glb c_wc.glb` then `bake-halo.py c_wc.glb angel_a.glb c_full2.glb --up 0.3`
 (sources in project files `glass-saint/`) -> `Assets/characters/races/glass_saint/female/Meshy_AI_glass_saint_Running.glb`.
 
