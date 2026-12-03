@@ -7735,8 +7735,19 @@ clearing cooldowns is fine"; home THE DESERT. Plan doc https://claude.ai/artifac
   always falls while there is sand on top. Kept per model in a WeakMap (never userData: a clone would copy it). Proof: project files
   hourglass-unit/proof/ (probe `SHOW=1 node playtest_hourglass.js`: her three forms full / running / half / empty / turning, drawn by a
   close camera on her own render layer).
-- NOT YET: her own spell VFX (rows use the earth element's). Probe: playtest_hourglass.js (a copy of playtest_tangram.js; SPELLS=all
-  TIMES=c1600; SHOW=1 = the sand close up).
+- HER SPELL VFX (12-03, mondo: "she doesnt even have spell fx?"): three-vfx-effects.js "THE HOURGLASS" (`_hgStage`, hooked in fire()'s
+  windup + burst beside the Goo's, so online.js's relay draws them for the guest). Her rows map to `hgQuiet_fx` (no stock burst). The
+  grains are the spell's form's sand (present gold 0xd09a38, past 0xc98a2e, future blue 0x3f9fe0); rings, the clock and aim marks
+  are her side's colour (`_tgSideCol`, own cyan / other side pink-orange). Particles, rings and flat canvas cards only (no models).
+  Sandblast: sand gathers in her palm, a jet down the line of 4 with a sand streak and a puff on each square. Pour: sand turns in
+  the air over the victim, a column drops, a heap card grows round the rooted feet. Bottom Heavy: the sand runs down into her hips,
+  the hit bursts sand off the victim + a thud ring at her feet. Fast Forward: she blows away toward the victim as blue sand, a blue
+  streak where she went, the grains gather at the victim. Flip: sand spirals up round her, a ring turns over, sand rains back down.
+  Pinch the Waist: a grain ring closes on the victim, then the grains hang still over a clock on the floor whose hand stops. Last
+  Grains: every grain runs into her fists, one sand ball flies and bursts (heavy shake). Off: `window.EW_NO_HOURGLASS_VFX`. Her
+  finisher Time's Up still borrows the 'petrified' look. Probe: playtest_hourglass.js (a copy of playtest_tangram.js; SPELLS=all
+  TIMES=c1600; SHOW=1 = the sand close up; FX=1 SLOW=20 TIMES=c11000,c23000 = the effects alone, the page's clock 20x slow so the
+  cloud's 1 fps shows them: the particle step is capped at 50 ms a frame, the effect clocks are not).
 
 ## THE TOPIARY (2026-12-03, thread "Build the Topiary unit")
 The plan mondo approved 12-02 ("The Topiary: concepts and kit plan", https://claude.ai/artifact/1WPDASpXpyr72nPzTKyHhg) and his
@@ -7792,6 +7803,20 @@ project files `neon-sign-girl/`. Female only, race `'neon sign girl'`. Home: the
   as a pink neon outline of itself, then goes dark (three-renderer.js SIGN OF THE TIMES).
 - Build: `python3 -I bake-neon-girl.py charactercreation <out.glb> --box <box_1.glb> --sign <tube out.glb>` (models-assets.md).
 
+
+### THE NEON SIGN GIRL'S OUTLINE, SEEN (2026-12-03, thread "Fix Neon Sign Girl's pink outline"; mondo: "im not seeing the pink outline for the neon sign girl")
+- THE STAGE (party builder, forge, creator): EWCharViewer showed her raw GLB (a grey MPFB body, lit tubes). three-renderer.js charViewer
+  now runs `_nsTag` + `_nsWear(m, def, 1 / UNIT_SPRITE_SIZE_RATIO, 1)` on the viewer-owned copies (the stage body is `h` tall, so the
+  same metres); the hidden parts stamp stencil 1 (the stage has no team rim to do it) so her head's inner lines stay masked; the
+  stage renderer asks for a stencil buffer; the stage style (ink) is skipped for her (no mask there).
+- THE NEON TAKES NO INK (board + rooms, both renderers): the Entropy Style's ink read a depth break all over her see-through body
+  (it writes depth so her layers are cut against it) and drew her solid black inside a thin pink rim. `_nsWear` lists her hidden
+  parts (`window._ewNeonMask`, layer 10); three-post.js `_renderPixelMask` draws each one alone in the grass's no-ink colour
+  (green 4/255 = "grass at any depth"), so her pixels take the grade alone: no bands, no line; the room shows through her.
+  Old look, live: `window.EW_INK_ON_NEON = true`. SIGN OF THE TIMES' victim double is listed while it glows.
+- The CDN was checked first: R2 matched main and the GLB + its opt copy keep the `ns_*` names (not a missing upload).
+- Probe: playtest_neon.js `URLQ='?ew_gpu=webgl2'` (the node renderer, as on WebGPU) + `VARS='js;;js'` (a picture after each snippet).
+  Real WebGPU loses its device in the cloud's headless Chromium, so the node renderer was proven on its WebGL 2 backend.
 ## THE CLAYMATION KID + GIRL (2026-12-03, thread "Build the Claymation Kid unit"; mondo: "i want kid a and girl a, they can live in the north pole too. make sure the girl a model doesnt have a stand", and for the finisher "the last 2 with the head growing off their side")
 - ONE RACE `claymation`, male = the Kid (1.2 m, knit hat, scarf), female = the Girl (a clay skater, white hat, braids, teal dress; the
   display stand cut off). Plan doc: https://claude.ai/artifact/LDzaJgFv8icj9xj79o8cbo. Anomaly bruiser, weak to fire, resists water.

@@ -1802,6 +1802,11 @@ const ThreeRenderer = (function () {
     /* (the plan's mock widths x1.5-2: on the board a body is ~30 px tall, and the mock's 1.3 cm tube was one pixel; x2.5 merged into a blob) */
     var NS_LAYERS = [[0xff2a9a, 0.075, 0.08, true], [0xff2a9a, 0.045, 0.20, true], [0xff4fb0, 0.026, 1.0, false], [0xffd6ef, 0.010, 1.0, false]];
     var NS_TUBES = { ns_blue: [0x3fc8ff, 0xbff0ff], ns_pink: [0xff3fae, 0xffd6ef], ns_dark: [0x111114, 0x222228] };
+    /* 💗 THE NEON TAKES NO INK: her hidden parts, for three-post.js's mask pass (_styleNeon; layer 10 = PIX_LAYER_NEON there) */
+    var _nsMaskList = [];
+    try { window._ewNeonMask = _nsMaskList; } catch (e) {}
+    function _nsMaskAdd(n) { try { n.layers.enable(10); } catch (e) {} if (_nsMaskList.indexOf(n) < 0) _nsMaskList.push(n); }
+    function _nsMaskDrop(n) { var i = _nsMaskList.indexOf(n); if (i >= 0) _nsMaskList.splice(i, 1); }
     function _nsTag(m) {
         m.traverse(function (n) {
             if (!n.isMesh) return;
@@ -1845,8 +1850,9 @@ const ThreeRenderer = (function () {
                 return;
             }
             var src = Array.isArray(n.material) ? n.material : [n.material];
-            src.forEach(function (lm) { if (lm) { lm.colorWrite = false; lm.emissiveIntensity = 0; lm.transparent = true; lm.opacity = 1; lm.depthWrite = true; } });
+            src.forEach(function (lm) { if (lm) { lm.colorWrite = false; lm.emissiveIntensity = 0; lm.transparent = true; lm.opacity = 1; lm.depthWrite = true; lm.needsUpdate = true; } });
             n.renderOrder = NS_RO;
+            _nsMaskAdd(n);   // THE NEON TAKES NO INK
             var head = n._ew_ns === 'head';
             NS_LAYERS.forEach(function (L, i) { mats.push(_nsTwin(n, _nsHull(L[0], L[1] * k, L[2], L[3], sk, head ? stRef : 0), NS_RO + 2 + i).material); });
             /* the team rim behind her tube: wider, no depth (so the neon draws over it) */
@@ -1893,18 +1899,19 @@ const ThreeRenderer = (function () {
         }, function (e) { console.warn('[neon] the sign tube did not load', e); _nsSignWait = null; });
     }
     var _nsQ = null, _nsE = null;
-    function _nsCamQuat() {
-        try { var cam = (typeof ThreeCamera !== 'undefined' && ThreeCamera.getCamera) ? ThreeCamera.getCamera() : null; if (cam) { cam.updateMatrixWorld(); return cam.getWorldQuaternion(new THREE.Quaternion()); } } catch (e) {}
+    function _nsCamQuat(e) {
+        try { var cam = _entCam(e); if (cam) { cam.updateMatrixWorld(); return cam.getWorldQuaternion(new THREE.Quaternion()); } } catch (e) {}
         return null;
     }
-    function _nsCamYaw() {
+    function _nsCamYaw(e) {
         try {
-            var cam = (typeof ThreeCamera !== 'undefined' && ThreeCamera.getCamera) ? ThreeCamera.getCamera() : null;
+            var cam = _entCam(e);
             if (cam) { _nsV3 = _nsV3 || new THREE.Vector3(); cam.getWorldDirection(_nsV3); if (Math.abs(_nsV3.x) + Math.abs(_nsV3.z) > 1e-4) return Math.atan2(-_nsV3.x, -_nsV3.z); }
         } catch (e) {}
         return 0;
     }
-    function _nsTileAt(x, y) {
+    function _nsTileAt(x, y, e) {
+        if (e && e._ew_stage) return new THREE.Vector3((+x || 0) * e._ew_ts, 0, (+y || 0) * e._ew_ts);   // 🎬 THE STAGE UNIT: the stage's own squares
         var ts = CONFIG.tileSize || BASE_TILE, top = 0;
         try { top = tileTopY(x, y); } catch (e) {}
         return new THREE.Vector3(x * ts + ts / 2, top, y * ts + ts / 2);
@@ -1912,17 +1919,17 @@ const ThreeRenderer = (function () {
     function _nsAct(uid, what, o) {
         o = o || {};
         if (what === 'signoftimes') return _nsSignOfTimes(uid, o);
-        var e = unitEntries.get(uid);
+        var e = _ue(uid);
         if (!e || !e.group || !e.group.parent) return false;
         _nsSignGet(function (S) { _nsShapeStart(uid, S, o); });
         return true;
     }
     function _nsShapeStart(uid, S, o) {
-        var e = unitEntries.get(uid);
+        var e = _ue(uid);
         if (!e || !e.group || !e.group.parent) return;
         var old = _nsActs.get(uid); if (old) _nsShapeEnd(uid, old);
         if (!e.group.visible) return;   // (hidden from this screen: fog, or she is invisible to an enemy viewer: no sign gives her away)
-        var shape = o.shape || 'outline', ts = CONFIG.tileSize || BASE_TILE;
+        var shape = o.shape || 'outline', ts = _entTs(e);
         var H = ts * UNIT_SPRITE_SIZE_RATIO * ((e.modelDef && e.modelDef.heightRatio) || 1) * (e.group.scale.y || 1), k = H / 1.7;
         var G = new THREE.Group(), P = new THREE.Group();   // G: where + which way; P: the shape's middle on G
         G.name = 'ew_neon_sign'; G._ew_mover = true; G._ew_noBatch = true; G._ew_noInstance = true; G.rotation.order = 'YXZ';
@@ -1944,9 +1951,9 @@ const ThreeRenderer = (function () {
            square to the target, as long as the lane; OPEN / CLOSED stand where she stands, two squares wide; the outline (Blowout)
            stands where she stands, grown */
         var end = { rx: flat ? -Math.PI / 2 : 0, cx: b.cx, cy: b.cy, at: null, s: k, yaw: null };
-        if (shape === 'heart') { end.at = _nsTileAt(o.tx, o.ty); end.s = ts * 2.6 / Math.max(0.05, b.w); }
+        if (shape === 'heart') { end.at = _nsTileAt(o.tx, o.ty, e); end.s = ts * 2.6 / Math.max(0.05, b.w); }
         else if (shape === 'arrow') {
-            var A = _nsTileAt(o.sx != null ? o.sx : o.tx, o.sy != null ? o.sy : o.ty), B = _nsTileAt(o.tx, o.ty);
+            var A = _nsTileAt(o.sx != null ? o.sx : o.tx, o.sy != null ? o.sy : o.ty, e), B = _nsTileAt(o.tx, o.ty, e);
             var dx = B.x - A.x, dz = B.z - A.z, L = Math.max(ts, Math.hypot(dx, dz) + ts * 0.6);
             end.at = A.clone().add(B).multiplyScalar(0.5); end.s = L / Math.max(0.05, b.w); end.yaw = Math.atan2(-dz, dx);
         }
@@ -1962,19 +1969,19 @@ const ThreeRenderer = (function () {
     }
     function _nsSmooth(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
     function _nsShapeStep(uid, rec, dt) {
-        var e = unitEntries.get(uid);
+        var e = _ue(uid);
         rec.t += dt;
         var t = rec.t, D = rec.dur, bend = Math.min(0.32, D * 0.25);
         var f = t < bend ? _nsSmooth(t / bend) : (t > D - bend ? _nsSmooth((D - t) / bend) : 1);   // 0 = her outline, 1 = the shape
         if (t >= D || !e || !e.group) { _nsShapeEnd(uid, rec); return; }
-        var her = e.group.position, yawCam = _nsCamYaw(), E = rec.end;
+        var her = e.group.position, yawCam = _nsCamYaw(e), E = rec.end;
         /* her outline: feet on her square, facing the camera, her own size */
         var at = E.at ? her.clone().lerp(E.at, f) : her.clone();
         if (E.lift) at.y += E.lift * f;
         rec.G.position.copy(at);
         /* upright = facing the camera whole (the board camera looks down steeply: a sign stood straight up read squashed); a flat
            shape (arrow, heart) turns from that onto the floor */
-        var cq = _nsCamQuat();
+        var cq = _nsCamQuat(e);
         if (E.rx) {
             _nsQ = _nsQ || new THREE.Quaternion(); _nsE = _nsE || new THREE.Euler(0, 0, 0, 'YXZ');
             _nsE.set(E.rx, E.yaw != null ? E.yaw : yawCam, 0); _nsQ.setFromEuler(_nsE);
@@ -2006,7 +2013,7 @@ const ThreeRenderer = (function () {
        BODIES) stands in, so the victim's own rig is never changed. */
     function _nsSignOfTimes(uid, o) {
         var d = _unitDouble(uid, {});
-        var e = unitEntries.get(uid);
+        var e = _ue(uid);
         if (!d || !e || !e.group || !e.group.parent) return false;
         var k = (d.height || (CONFIG.tileSize || BASE_TILE)) / 1.7, twins = [];
         var meshes = [];
@@ -2015,6 +2022,7 @@ const ThreeRenderer = (function () {
             var mats = Array.isArray(n.material) ? n.material : [n.material];
             mats.forEach(function (m) { m.colorWrite = false; m.transparent = true; m.opacity = 1; m.depthWrite = true; m.needsUpdate = true; });   // (drawn last: its depth is down before the layers, after the room)
             n.castShadow = false; n.renderOrder = NS_RO;
+            _nsMaskAdd(n);   // THE NEON TAKES NO INK (dropped with the double)
             NS_LAYERS.forEach(function (L, i) {
                 var t = _nsTwin(n, _nsHull(L[0], L[1] * k, L[2], L[3], !!n.isSkinnedMesh, 0), NS_RO + 2 + i);
                 twins.push(t);
@@ -2023,7 +2031,7 @@ const ThreeRenderer = (function () {
         d.group.position.copy(e.group.position);
         e.group.parent.add(d.group);
         d.hideReal(true);
-        _nsFins.push({ uid: uid, d: d, twins: twins, t: 0, dur: Math.max(1.2, (+o.durMs || 1600) / 1000) });
+        _nsFins.push({ uid: uid, d: d, twins: twins, meshes: meshes, t: 0, dur: Math.max(1.2, (+o.durMs || 1600) / 1000) });
         return true;
     }
     var _nsFins = [];
@@ -2035,6 +2043,7 @@ const ThreeRenderer = (function () {
             F.twins.forEach(function (t) { t.material.uniforms.uOpacity.value = (t.material._ew_nsOp || 1) * (1 - out); });
             if (out >= 1) {
                 try { if (F.d.group.parent) F.d.group.parent.remove(F.d.group); } catch (e) {}
+                (F.meshes || []).forEach(_nsMaskDrop);
                 F.twins.forEach(function (t) { try { t.material.dispose(); } catch (e) {} });
                 F.d.mats.forEach(function (m) { try { m.dispose(); } catch (e) {} });
                 _nsFins.splice(i, 1);
@@ -5726,7 +5735,7 @@ const ThreeRenderer = (function () {
         if (unitGroup && typeof state !== 'undefined' && state && state.units) {
             for (i = 0; i < state.units.length; i++) {
                 var u = state.units[i]; if (!u || u.dead || !touched[u.x + ',' + u.y]) continue;
-                var en = unitEntries.get(u.id), g = en && en.group; if (!g || g._ew_riseOff === undefined || g._ew_riseZ !== u.z) continue;   // a body not rebuilt on its new height yet: the rebuild places it
+                var en = _ue(u.id), g = en && en.group; if (!g || g._ew_riseOff === undefined || g._ew_riseZ !== u.z) continue;   // a body not rebuilt on its new height yet: the rebuild places it
                 if (_walkTweens.has(u.id) || _displaceTweens.has(u.id) || _jumpTweens.has(u.id) || _strikeTweens.has(u.id) || _clipTravelTweens.has(u.id) || _deathTweens.has(u.id)) continue;
                 var nOff = _riseSinkAt(u.x, u.y), d = g._ew_riseOff - nOff;
                 if (d) { g.position.y += d; if (g._ew_spriteTopY !== undefined) g._ew_spriteTopY += d; }
@@ -7381,7 +7390,7 @@ const ThreeRenderer = (function () {
        geometry is the board's (flagged shared, never disposed with the effect). */
     function _unitDouble(uid, o) {
         o = o || {};
-        var e = unitEntries.get(uid);
+        var e = _ue(uid);
         if (!e || !e.group) return null;
         var src = e.model || e.sprite;
         if (!src) return null;
@@ -11613,7 +11622,7 @@ const ThreeRenderer = (function () {
             (seen || (seen = {}))[u.id] = 1;
             var n = (off || u.dead || u._dying) ? 0 : Math.max(0, Math.min(5, u.mischief | 0));
             var king = !!(u.appearance && u.appearance.form === 'king');
-            var entry = unitEntries.get(u.id), cur = _ratCourts.get(u.id);
+            var entry = _ue(u.id), cur = _ratCourts.get(u.id);
             if (cur && (!entry || cur.parent !== entry.group || cur.n !== n || cur.king !== king)) { _ratCourtDrop(u.id, cur); cur = null; }
             if (cur || !n || !entry || !entry.group || !_animalReady('rat')) continue;
             var g = _ratCourtBuild(entry, n, king, CONFIG.tileSize || BASE_TILE);
@@ -11698,7 +11707,7 @@ const ThreeRenderer = (function () {
                 (dead = dead || []).push(uid);
                 return;
             }
-            var want = a._want !== false && !disabled && unitEntries.has(uid);
+            var want = a._want !== false && !disabled && _ueHas(uid);
             a._want = false;                           /* re-armed next frame by pass 1 */
             a.fade += (want ? 1 : -1) * dt / (want ? 0.30 : 0.24);
             a.fade = Math.max(0, Math.min(1, a.fade));
@@ -11996,7 +12005,7 @@ const ThreeRenderer = (function () {
         var dead = null;
         if (!_lsAuraWp) _lsAuraWp = new THREE.Vector3();
         _lsAuras.forEach(function (rec, uid) {
-            var want = rec.want && !disabled && !_lsAuraOff() && unitEntries.has(uid) && _lsAuraUnder(rec.host, rec.root);
+            var want = rec.want && !disabled && !_lsAuraOff() && _ueHas(uid) && _lsAuraUnder(rec.host, rec.root);
             rec.want = false;   // re-armed next frame by pass 1
             rec.fade = Math.max(0, Math.min(1, rec.fade + (want ? 1 : -1) * dt / (want ? 0.28 : 0.2)));
             if (rec.fade <= 0 && !want) { _lsAuraDrop(rec); (dead = dead || []).push(uid); return; }
@@ -21771,7 +21780,7 @@ const ThreeRenderer = (function () {
         /* a Masked unit: the porcelain face over its own (a 3D unit only) */
         var want = !u.dead && u.status && u.status.masked > 0 && _hlMaskProto && !(entry.modelDef && entry.modelDef.procRig === 'hollowBody');
         if (want && !entry._ew_hlMask) {
-            var ts = CONFIG.tileSize || BASE_TILE, H = ts * UNIT_SPRITE_SIZE_RATIO * ((entry.modelDef && entry.modelDef.heightRatio) || 1);
+            var ts = _entTs(entry), H = ts * UNIT_SPRITE_SIZE_RATIO * ((entry.modelDef && entry.modelDef.heightRatio) || 1);
             var mk = new THREE.Mesh(_hlMaskProto.geometry, _hlMaskProto.material);
             mk.name = 'ewHlWornMask'; mk.userData.ewGear = true;
             mk.scale.setScalar(H * 0.17 / _hlMaskProto.w);
@@ -23538,7 +23547,7 @@ const ThreeRenderer = (function () {
         }
         /* THE FLAT FIGURE FACES THE LENS (Paper Mario's rule): the seven stand in one plane, so the whole body turns on its
            post (yaw only) to show that plane to the camera, the running man's nose on whichever side he is heading */
-        var body = T.body || (T.body = m.getObjectByName('ewTgBody')), cam = (typeof ThreeCamera !== 'undefined' && ThreeCamera.getCamera) ? ThreeCamera.getCamera() : null;
+        var body = T.body || (T.body = m.getObjectByName('ewTgBody')), cam = _entCam(entry);
         if (body && body.parent && cam && !dying) {
             body.parent.updateWorldMatrix(true, false);
             _tgV.copy(cam.position); body.parent.worldToLocal(_tgV);
@@ -23554,7 +23563,7 @@ const ThreeRenderer = (function () {
         /* THE LOOSE TANS */
         var L = (!dying && u && Array.isArray(u._tgLoose)) ? u._tgLoose : [], have = {}, i, k;
         for (i = 0; i < L.length; i++) if (L[i] && T.nodes[L[i].k]) have[L[i].k] = L[i];
-        var par = entry.group && entry.group.parent, ts = CONFIG.tileSize || BASE_TILE;
+        var par = entry.group && entry.group.parent, ts = _entTs(entry);
         for (k in have) {
             var rec = T.loose[k], at = have[k], n2 = T.nodes[k];
             if (!par) break;
@@ -23608,7 +23617,7 @@ const ThreeRenderer = (function () {
     var _tgCuts = new Map();
     function _tgSevenBoards(uid, o) {
         o = o || {};
-        var e = unitEntries.get(uid); if (!e || !e.group || !e.group.parent || !e.model || _tgCuts.has(uid)) return false;
+        var e = _ue(uid); if (!e || !e.group || !e.group.parent || !e.model || _tgCuts.has(uid)) return false;
         var par = e.group.parent, ts = CONFIG.tileSize || BASE_TILE;
         try { renderer.localClippingEnabled = true; } catch (eR) {}
         var cl = Math.hypot(o.cx || 0, o.cz || 0) || 1, bx = (o.cx || 0) / cl, bz = (o.cz || 1) / cl;   // toward the camera
@@ -23698,7 +23707,7 @@ const ThreeRenderer = (function () {
                 if (sink > 0) p.d.fade(1 - sink);
             });
             var u = _findUnit(uid);
-            if (t > cut + 5.3 || (t > cut + 1.5 && !unitEntries.has(uid)) || (u && !u.dead && !u._dying && t > cut + 2.5)) _tgCutEnd(uid, R);
+            if (t > cut + 5.3 || (t > cut + 1.5 && !_ueHas(uid)) || (u && !u.dead && !u._dying && t > cut + 2.5)) _tgCutEnd(uid, R);
         });
     }
     function _tgCutEnd(uid, R) {
@@ -26222,7 +26231,7 @@ const ThreeRenderer = (function () {
         }
         if (vic && R.cage && R.cageMesh && anim !== 'abCage') {
             R.cage.scale.setScalar(0.0001);
-            var ve = unitEntries.get(vic.id);
+            var ve = _ue(vic.id);
             if (!R.away && ve && ve.group) {
                 var cm = R.cageMesh.clone(), bb = new THREE.Box3().setFromObject(R.cageMesh), sz = new THREE.Vector3(); bb.getSize(sz);
                 var ts = CONFIG.tileSize || BASE_TILE, g = new THREE.Group(); cm.position.set(0, 0, 0); cm.rotation.set(0, 0, 0); cm.scale.set(1, 1, 1);
@@ -29184,17 +29193,58 @@ const ThreeRenderer = (function () {
         return entry._ew_mountSit;
     }
 
+    /* 🎬 THE BODY TICKS (2026-12-03, thread "Show every spell properly in party builder"; mondo: "every single character, their
+       abilities need to display properly when i hover over their spells in the party builder ... Just like in battle"): every
+       race's own body work after the clip (the Interface's wires, the Tangram's shapes, the Shape Keys of the Goo + the Claymation
+       Kid, the Hourglass' sand, the Demiurge's parts, the wings, the living hair, the breakable bodies, the sway ...) in ONE place,
+       run by the board for each unit (_updateUnitModels) AND by the Party Builder's stage for its hero (_cvFrame, the stage entry
+       THE STAGE UNIT below), so a body that moves on the board moves the same on the stage. A is before the creator's skirt pass,
+       B after it (the board's own order). */
+    /* 🎬 THE WORLD TICKS: the moves that live beside a body (a sign tube, a fold, a cut), ticked once a frame by the board, or by the
+       Party Builder's stage while no board runs (_uwtAt: the frame the board last ticked them) */
+    var _uwtAt = 0;
+    function _unitWorldTicks(dt) {
+        _uwtAt = performance.now();
+            if (_sbotFoldN > 0) { try { _sbotFoldTick(dt); } catch (_ft) {} }   // THE FOLD IN A FIGHT (only while a change runs)
+            if (_tgCuts.size) _tgCutStep(dt);   // 🧩 SEVEN BOARDS OF SKILL (the Tangram's finisher: the victim in seven tans)
+            if (_nsActs.size) _nsActStep(dt);   // 💗 THE SIGN TUBE (the Neon Sign Girl's moves; only while one runs)
+            if (_nsFins.length) _nsFinStep(dt);   // 💗 SIGN OF THE TIMES (her finisher)
+            if (_oriUN > 0) _oriFightTick(dt);   // 🕊 THE ORIGAMI IN A FIGHT (only while a unit is in a shape)
+    }
+    function _unitBodyTicksA(entry, uid, dt, now) {
+        if (_ifOn && entry.modelDef && entry.modelDef.procRig === 'interfaceBody') _ifUnitTick(entry, uid, dt, now);   // 🔌 THE INTERFACE: the wires, the swing, the face
+        if (_tdOn && entry.modelDef && entry.modelDef.procRig === 'tarotBody') _tdTick(entry, uid);   // 🃏 THE TAROTDACTYL: a card on cooldown is out of the fan
+        if (_arOn && entry.modelDef && entry.modelDef.procRig === 'artistBody') _arTick(entry, uid);   // 🎨 THE ARTIST: the brushes take their part of the cast
+        if (_hlOn) _hlUnitTick(entry, uid, now);   // 🎭 THE HOLLOW: the masks at home, the mask a Masked unit wears
+        if (entry.modelDef && entry.modelDef.procRig === 'abomination') _abLimbTick(entry, uid, dt);
+        if (entry.modelDef && entry.modelDef.procRig === 'hydra') _hyTick(entry, uid, dt, now);   // 🐍 THE HYDRA: the heads it has, the head that strikes
+        if (entry._ew_oriRace !== false) _oriWatch(entry, uid);   // 🕊 THE ORIGAMI IN A FIGHT: a held shape met from the state alone
+        if (_shUN && _shU.has(uid)) _shTick(entry, uid, dt);   // 🫧 THE SHAPE KEYS: the body poured into the cast's shape (the Black Goo)
+        if (entry.modelDef && entry.modelDef.shapeKeys === 'clay') _ckTick(entry, uid, dt);   // 😁 THE CLAYMATION KID: dents, the ball, the Claysaurus, the Hand, the boil on his twos
+        if (entry.modelDef && entry.modelDef.procRig === 'deepFish') _dfGlowTick(entry, now);   // 🐟 THE DEEP SEA FISH: the lure jellyfish gives light
+        if (entry.modelDef && entry.modelDef.procRig === 'doorGod') _jnTick(entry, uid, dt, now);   // 🚪 THE GOD OF DOORS: the face that leads (heads, leaves, portal)
+        if (entry.modelDef && entry.modelDef.procRig === 'saturnCube') _saTick(entry, uid, dt, now);
+        if (entry.modelDef && entry.modelDef.hgGlass) _hgTick(entry, uid, dt, now);   // ⏳ THE HOURGLASS GIRL: the glass middle, the sand runs by her grains
+        if (entry.modelDef && entry.modelDef.procRig === 'tangram') _tgTick(entry, uid, dt);   // 🧩 THE TANGRAM: the held shape, the loose tans on the board   // 🪐 SATURN: the moons, the disk, the glow, Five Moons
+        if (entry.modelDef && entry.modelDef.procRig === 'brainBody') _bbLidTick(entry);   // 🧠 THE FLOATING BRAIN: the lids draw over the ball
+        if (entry.modelDef && entry.modelDef.jawBone) _jawTick(entry, uid, now);   // 🥜 THE NUTCRACKER'S JAW: clacks after the clip   // 🫀 THE ABOMINATION: the limbs it has, the cage away
+        if (entry.modelDef && entry.modelDef.breakable) _bkTick(entry, uid, now);   // 🦴🪨 THE BREAKABLE BODIES: the pieces after the clip
+    }
+    function _unitBodyTicksB(entry, uid, dt) {
+        if (entry._ew_sway && entry._ew_sway.userData.ewDemi) _demiSlot(entry);   // THE DEMIURGE: the cast's slot poses his parts
+        if (entry._ew_sway && entry._ew_sway.userData.ewGn) _gnSlot(entry);   // THE GNOSTICS: the cast's slot poses their parts
+        if (entry._ew_sway && !entry._ew_bkHold && (entry._ew_sway.userData.ewWings || entry._ew_sway.userData.ewTail)) _wingSlot(entry);   // THE LOOSE WINGS EVERYWHERE: the wings answer the slot (🧜 and the mermaid's tail)
+        if (entry._ew_sway && entry.modelDef && entry.modelDef.sway && entry.modelDef.sway.hair) _hairSlot(entry);   // 🐙 THE LIVING HAIR: the hair answers the slot
+        if (entry._ew_sway && !entry._ew_bkHold) _swayTick(entry._ew_sway, dt, entry.modelDef && entry.modelDef.sway);   // THE SWAY: the cape swings after the clip
+    }
+
     function _updateUnitModels() {
         if (unitEntries.size === 0) { _modelClockPrev = 0; return; }
         if (!_dgWarmed && !window.EW_NO_SHOVEL_DIG) _digShovelWarm();   // THE SHOVEL DIG: the pack's shovel, before anyone digs
         var now = _animNow();
         var dt = _modelClockPrev ? Math.min((now - _modelClockPrev) / 1000, 0.1) : 0.016;
         _modelClockPrev = now;
-        if (_sbotFoldN > 0) { try { _sbotFoldTick(dt); } catch (_ft) {} }   // THE FOLD IN A FIGHT (only while a change runs)
-        if (_tgCuts.size) _tgCutStep(dt);   // 🧩 SEVEN BOARDS OF SKILL (the Tangram's finisher: the victim in seven tans)
-        if (_nsActs.size) _nsActStep(dt);   // 💗 THE SIGN TUBE (the Neon Sign Girl's moves; only while one runs)
-        if (_nsFins.length) _nsFinStep(dt);   // 💗 SIGN OF THE TIMES (her finisher)
-        if (_oriUN > 0) _oriFightTick(dt);   // 🕊 THE ORIGAMI IN A FIGHT (only while a unit is in a shape)
+        _unitWorldTicks(dt);   // 🎬 the moves that live beside the bodies (shared with the Party Builder stage)
         var _fpHideUid = (typeof window !== 'undefined' && window._ewFpHideUid != null)
             ? window._ewFpHideUid : null;
         unitEntries.forEach(function (entry, uid) {
@@ -29362,30 +29412,10 @@ const ThreeRenderer = (function () {
             if (entry._ew_procEye) _procRigEyeTrack(entry._ew_procEye);
             if (_tvStatic) _tvStaticTick();   // 📺 THE CURSED TV: the shared snow moves (throttled, once a frame whoever asks)
             if (_vrCodeTex) _vrCodeTick();   // 🦠 THE VIRUS: the code runs down the tendrils
-            if (_ifOn && entry.modelDef && entry.modelDef.procRig === 'interfaceBody') _ifUnitTick(entry, uid, dt, now);   // 🔌 THE INTERFACE: the wires, the swing, the face
-            if (_tdOn && entry.modelDef && entry.modelDef.procRig === 'tarotBody') _tdTick(entry, uid);   // 🃏 THE TAROTDACTYL: a card on cooldown is out of the fan
-            if (_arOn && entry.modelDef && entry.modelDef.procRig === 'artistBody') _arTick(entry, uid);   // 🎨 THE ARTIST: the brushes take their part of the cast
-            if (_hlOn) _hlUnitTick(entry, uid, now);   // 🎭 THE HOLLOW: the masks at home, the mask a Masked unit wears
-            if (entry.modelDef && entry.modelDef.procRig === 'abomination') _abLimbTick(entry, uid, dt);
-            if (entry.modelDef && entry.modelDef.procRig === 'hydra') _hyTick(entry, uid, dt, now);   // 🐍 THE HYDRA: the heads it has, the head that strikes
-            if (entry._ew_oriRace !== false) _oriWatch(entry, uid);   // 🕊 THE ORIGAMI IN A FIGHT: a held shape met from the state alone
-            if (_shUN && _shU.has(uid)) _shTick(entry, uid, dt);   // 🫧 THE SHAPE KEYS: the body poured into the cast's shape (the Black Goo)
-            if (entry.modelDef && entry.modelDef.shapeKeys === 'clay') _ckTick(entry, uid, dt);   // 😁 THE CLAYMATION KID: dents, the ball, the Claysaurus, the Hand, the boil on his twos
-            if (entry.modelDef && entry.modelDef.procRig === 'deepFish') _dfGlowTick(entry, now);   // 🐟 THE DEEP SEA FISH: the lure jellyfish gives light
-            if (entry.modelDef && entry.modelDef.procRig === 'doorGod') _jnTick(entry, uid, dt, now);   // 🚪 THE GOD OF DOORS: the face that leads (heads, leaves, portal)
-            if (entry.modelDef && entry.modelDef.procRig === 'saturnCube') _saTick(entry, uid, dt, now);
-            if (entry.modelDef && entry.modelDef.hgGlass) _hgTick(entry, uid, dt, now);   // ⏳ THE HOURGLASS GIRL: the glass middle, the sand runs by her grains
-            if (entry.modelDef && entry.modelDef.procRig === 'tangram') _tgTick(entry, uid, dt);   // 🧩 THE TANGRAM: the held shape, the loose tans on the board   // 🪐 SATURN: the moons, the disk, the glow, Five Moons
-            if (entry.modelDef && entry.modelDef.procRig === 'brainBody') _bbLidTick(entry);   // 🧠 THE FLOATING BRAIN: the lids draw over the ball
-            if (entry.modelDef && entry.modelDef.jawBone) _jawTick(entry, uid, now);   // 🥜 THE NUTCRACKER'S JAW: clacks after the clip   // 🫀 THE ABOMINATION: the limbs it has, the cage away
-            if (entry.modelDef && entry.modelDef.breakable) _bkTick(entry, uid, now);   // 🦴🪨 THE BREAKABLE BODIES: the pieces after the clip
+            _unitBodyTicksA(entry, uid, dt, now);   // 🎬 THE BODY TICKS (one door, the board's and the Party Builder stage's: see the function)
             if (entry.appearanceRig) { entry.model.updateMatrixWorld(true); entry.appearanceRig.tick(); }   // rev 9: the skirt against the legs
             var _hsR = _unitModelRigs.get(uid); if (_hsR && _hsR.hairSweep) _hsR.hairSweep();   // THE HAIR EVERYWHERE: the late hair
-            if (entry._ew_sway && entry._ew_sway.userData.ewDemi) _demiSlot(entry);   // THE DEMIURGE: the cast's slot poses his parts
-            if (entry._ew_sway && entry._ew_sway.userData.ewGn) _gnSlot(entry);   // THE GNOSTICS: the cast's slot poses their parts
-            if (entry._ew_sway && !entry._ew_bkHold && (entry._ew_sway.userData.ewWings || entry._ew_sway.userData.ewTail)) _wingSlot(entry);   // THE LOOSE WINGS EVERYWHERE: the wings answer the slot (🧜 and the mermaid's tail)
-            if (entry._ew_sway && entry.modelDef && entry.modelDef.sway && entry.modelDef.sway.hair) _hairSlot(entry);   // 🐙 THE LIVING HAIR: the hair answers the slot
-            if (entry._ew_sway && !entry._ew_bkHold) _swayTick(entry._ew_sway, dt, entry.modelDef && entry.modelDef.sway);   // THE SWAY: the cape swings after the clip
+            _unitBodyTicksB(entry, uid, dt);   // 🎬 THE BODY TICKS, after the clip's own look
             var act = (entry.actions && entry._ew_curAnim) ? entry.actions[entry._ew_curAnim] : null;
             if (act) _modelAnimState.set(uid, { name: entry._ew_curAnim, time: act.time });
         });
@@ -29847,7 +29877,7 @@ const ThreeRenderer = (function () {
     }
     /* The reticle of a live unit entry (null while it has none). */
     function _reticleOfUnit(uid) {
-        var ue = unitEntries.get(uid);
+        var ue = _ue(uid);
         return (ue && ue.reticle) ? ue.reticle : null;
     }
     /* Flip every reticle between the classic team ring and the ring vitals
@@ -29900,7 +29930,7 @@ const ThreeRenderer = (function () {
         // Evict cached model rigs whose unit left the board (died, despawned)
         // — live units just had theirs re-parented by _attachUnitModel.
         _unitModelRigs.forEach(function (rig, uid) {
-            if (!unitEntries.has(uid) && !_decoyEntries.has(uid) && !_crowdEntries.has(uid)) {   // a decoy's rig is evicted by rebuildDeployables · THE CROWD's by _crowdDrop
+            if (!_ueHas(uid) && !_decoyEntries.has(uid) && !_crowdEntries.has(uid)) {   // a decoy's rig is evicted by rebuildDeployables · THE CROWD's by _crowdDrop
                 _disposeModelRig(rig);
                 _unitModelRigs.delete(uid);
                 _modelAnimState.delete(uid);
@@ -30520,7 +30550,7 @@ const ThreeRenderer = (function () {
         var outer = _pd.outer, wrap = _pd.wrap, _sbInner = _pd.statusBadgesHtml;
 
         var css2d = _pmOn() ? _pmMake(outer, wrap) : new THREE.CSS2DObject(outer);   // THE PLATES IN THE WORLD
-        var ue = unitEntries.get(unit.id);
+        var ue = _ue(unit.id);
         var _headY = 0;
         if (ue && ue.group) {
 
@@ -30839,7 +30869,7 @@ const ThreeRenderer = (function () {
                 c.ghost = false;
                 var px = g.position.x, py = g.position.y + c.h * 0.55, pz = g.position.z;
                 for (var k = 0; k < fighters.length && !c.ghost; k++) {
-                    var fe = unitEntries.get(fighters[k].id); if (!fe || !fe.group) continue;
+                    var fe = _ue(fighters[k].id); if (!fe || !fe.group) continue;
                     var ex = fe.group.position.x - cam.position.x, ey = fe.group.position.y + ts * 0.5 - cam.position.y, ez = fe.group.position.z - cam.position.z;
                     var L2 = ex * ex + ey * ey + ez * ez; if (!(L2 > 0)) continue;
                     var t = ((px - cam.position.x) * ex + (py - cam.position.y) * ey + (pz - cam.position.z) * ez) / L2;
@@ -31768,7 +31798,7 @@ const ThreeRenderer = (function () {
 
         _plateObjs.forEach(function(po, uid) {
             if (!po.css2d.visible) return;
-            var ue = unitEntries.get(uid);
+            var ue = _ue(uid);
             if (!ue || !ue.group) return;
             /* Always scale relative to tile size, not sprite width —
                narrow sprites (64×128) must not shrink the plate */
@@ -33626,7 +33656,7 @@ const ThreeRenderer = (function () {
         var _builtFromModel = false;
         try {
             var _uEntry = (typeof unitEntries !== 'undefined' && unitEntries && unitEntries.get)
-                ? unitEntries.get(unit.id) : null;
+                ? _ue(unit.id) : null;
             var _srcWrap = (_uEntry && _uEntry._ew_modelAttached && _uEntry.model) ? _uEntry.model : null;
             if (_srcWrap) {
                 var gclone = _cloneUnitModel(_srcWrap);
@@ -35136,7 +35166,7 @@ const ThreeRenderer = (function () {
         var a = el._tiAnchor;
         if (!a) return;
         var ts = CONFIG.tileSize || BASE_TILE;
-        var ue = a.unitId != null ? unitEntries.get(a.unitId) : null;
+        var ue = a.unitId != null ? _ue(a.unitId) : null;
         var topY = (ue && ue.group && ue.group._ew_spriteTopY) ? ue.group._ew_spriteTopY : tileTopY(a.x, a.y) + ts * 0.6;
         _projVec2.set(a.x * ts + ts / 2, topY, a.y * ts + ts / 2);
         _projVec2.project(cam);
@@ -35185,7 +35215,7 @@ const ThreeRenderer = (function () {
         var placed = [];
         for (var gi = 0; gi < _fcList.length; gi++) {
             g = _fcList[gi];
-            var A = g.a, ue = A.unitId != null ? unitEntries.get(A.unitId) : null;
+            var A = g.a, ue = A.unitId != null ? _ue(A.unitId) : null;
             var topY = (ue && ue.group && ue.group._ew_spriteTopY) ? ue.group._ew_spriteTopY : tileTopY(A.x, A.y) + ts * 0.6;
             _projVec2.set(A.x * ts + ts / 2, topY, A.y * ts + ts / 2);
             _projVec2.project(cam);
@@ -35366,7 +35396,7 @@ const ThreeRenderer = (function () {
             var m = _pressMarks[i];
             var u = _unitById.get(m.id) || (state.units || []).find(function (x) { return x.id === m.id; });
             if (!u || u.dead || u._dying) { m.el.style.visibility = 'hidden'; continue; }
-            var ue = unitEntries.get(u.id);
+            var ue = _ue(u.id);
             var topY = (ue && ue.group && ue.group._ew_spriteTopY != null) ? ue.group._ew_spriteTopY : tileTopY(u.x, u.y) + ts * 0.6;
             _projVec2.set(u.x * ts + ts / 2, topY, u.y * ts + ts / 2);
             _projVec2.project(cam);
@@ -35590,7 +35620,7 @@ const ThreeRenderer = (function () {
         var hpo = _hDecoy ? _hDecoy._ew_decoyPlate : _plateObjs.get(unitId);
         if (hpo && hpo.el) hpo.el.classList.add('tp-hovered');
 
-        var entry = _hDecoy || unitEntries.get(unitId);
+        var entry = _hDecoy || _ue(unitId);
         if (!entry || !entry.group) return;
         var ts = CONFIG.tileSize || BASE_TILE;
         _hoverGlowMesh = new THREE.Mesh(
@@ -35729,7 +35759,7 @@ const ThreeRenderer = (function () {
 
     function _syncSelectionIndicator() {
         var selId = _turnIndicatorUnitId();
-        var ue = selId != null ? unitEntries.get(selId) : null;
+        var ue = selId != null ? _ue(selId) : null;
         var unit = selId != null ? _findUnit(selId) : null;
         if (unit && (unit.dead || unit._dying)) { unit = null; ue = null; }
         var col = (unit && unit.player === _viewerPlayerNum()) ? TURN_COLOR_OWN : TURN_COLOR_ENEMY;
@@ -35857,7 +35887,7 @@ const ThreeRenderer = (function () {
 
     function _syncTurnBeacon() {
         var uid = (state.phase === 'battle') ? (state._blitzActiveUnitId || null) : null;
-        var ue = uid != null ? unitEntries.get(uid) : null;
+        var ue = uid != null ? _ue(uid) : null;
         var unit = uid != null ? _findUnit(uid) : null;
         if (unit && (unit.dead || unit._dying)) { unit = null; ue = null; }
         var col = (unit && unit.player === _viewerPlayerNum()) ? TURN_COLOR_OWN : TURN_COLOR_ENEMY;
@@ -36712,7 +36742,7 @@ const ThreeRenderer = (function () {
         unitEntries.forEach(function (entry, uid) {
             var unit = _unitById.get(uid) || null;
             if (!unit || unit.dead || unit._dying || !_astralIsSpirit(unit) || !unit._astralBodyId) return;
-            var be = unitEntries.get(unit._astralBodyId);
+            var be = _ue(unit._astralBodyId);
             if (!be || !be.group || !entry.group || !entry.group.visible || !be.group.visible) return;
             var hs = _astralEntryHeight(entry), hb = _astralEntryHeight(be), ts = CONFIG.tileSize || BASE_TILE;
             var a = be.group.position, b = entry.group.position;
@@ -37032,7 +37062,7 @@ const ThreeRenderer = (function () {
        hit filter can refuse to fade the ground the subject stands on. */
     function _occUnitPoint(unit) {
         if (!unit) return null;
-        var ue = unitEntries.get(unit.id);
+        var ue = _ue(unit.id);
         if (ue && ue.group) {
             ue.group.getWorldPosition(_occVecA);
             var ts = CONFIG.tileSize || BASE_TILE;
@@ -37630,7 +37660,7 @@ const ThreeRenderer = (function () {
     /* the bodies the hand orbit ghosts: one the lens stands in, one right before the lens on the line to the active unit */
     function _occHandUnits(cam, selUnit, ts) {
         var out = null, eye = cam.position;
-        var sp = selUnit ? unitEntries.get(selUnit.id) : null, hasS = false, Sx = 0, Sy = 0, Sz = 0;
+        var sp = selUnit ? _ue(selUnit.id) : null, hasS = false, Sx = 0, Sy = 0, Sz = 0;
         if (sp && sp.group) { sp.group.getWorldPosition(_occVecA); Sx = _occVecA.x; Sy = _occVecA.y + ts * 0.45; Sz = _occVecA.z; hasS = true; }
         var lx = Sx - eye.x, ly = Sy - eye.y, lz = Sz - eye.z, len = hasS ? Math.sqrt(lx * lx + ly * ly + lz * lz) : 0;
         var reach = Math.min(ts * OCC_HAND_BODY_REACH, len * 0.5);
@@ -37769,7 +37799,7 @@ const ThreeRenderer = (function () {
        else keeps holograms as usual; restored the moment the shot ends. */
     var _cineSilHidden = new Set();
     function _setUnitSilVisible(uid, vis) {
-        var e = unitEntries.get(uid);
+        var e = _ue(uid);
         if (!e || !e.group) return;
         e.group.traverse(function (o) { if (o._ew_silhouette) o.visible = vis; });
     }
@@ -37930,7 +37960,7 @@ const ThreeRenderer = (function () {
         if (_occUnitFaded.size) {
             var doneU = [];
             _occUnitFaded.forEach(function (rec, uid) {
-                var e = unitEntries.get(uid);
+                var e = _ue(uid);
                 var grp = (e && e.group) ? e.group : null;
                 if (grp && rec.group && rec.group !== grp) {
                     /* rebuilt under us: un-ghost the discarded group (its
@@ -38771,7 +38801,7 @@ const ThreeRenderer = (function () {
                     var d = Math.abs(u.x - turret.x) + Math.abs(u.y - turret.y);
                     if (d > turret.range || d > bestD) continue;
                     if (d === bestD && best && u.hp >= best.hp) continue;
-                    var ue = unitEntries.get(u.id);
+                    var ue = _ue(u.id);
                     /* Fog/concealment: never track (and so never reveal) a
                        unit the local viewer can't currently see. */
                     if (!ue || !ue.group || ue.group.visible === false) continue;
@@ -38909,7 +38939,7 @@ const ThreeRenderer = (function () {
                     } else if (typeof _isUnitVisibleToViewer === 'function'
                         && !_isUnitVisibleToViewer(tgt, ds.sourcePlayer)) continue;
                 }
-                var se = unitEntries.get(src.id), te = unitEntries.get(tgt.id);
+                var se = _ue(src.id), te = _ue(tgt.id);
                 if (!se || !se.group || !te || !te.group) continue;
                 /* Fog/concealment: if either end is hidden from the LOCAL viewer,
                    don't draw a beam that would give the hidden unit away. */
@@ -39501,9 +39531,19 @@ const ThreeRenderer = (function () {
     }
 
     var _ewHeadV = null;   // THE SKINWALKER'S FACES: unitHeadPose's scratch vector
+    /* the square a unit's body is drawn on: the board's, or the Party Builder stage's (THE STAGE UNIT) */
+    /* the camera a unit's body is seen through: the board's, or the Party Builder stage's own (THE STAGE UNIT) */
+    function _entCam(e) { return (e && e._ew_cam) || ((typeof ThreeCamera !== 'undefined' && ThreeCamera.getCamera) ? ThreeCamera.getCamera() : null); }
+    function _entTs(e) { return (e && e._ew_ts) || CONFIG.tileSize || BASE_TILE; }
     function _getUnitEntry(unitId) {
-        return unitEntries.get(unitId) || null;
+        return _ue(unitId) || null;
     }
+    /* 🎬 THE STAGE UNIT (2026-12-03): the Party Builder stage's hero answers to its own uid (CV_STAGE_UID) wherever a body act or a
+       tick looks a unit up (_ue / _ueHas in place of unitEntries.get / has), so the board's own acts play on the stage's hero. It is
+       never in unitEntries: no board loop, fog, cull or pick ever sees it. */
+    var CV_STAGE_UID = '__cvStage', _cvActEntry = null, _cvActUnit = null;
+    function _ue(id) { return (id === CV_STAGE_UID) ? (_cvActEntry || undefined) : unitEntries.get(id); }
+    function _ueHas(id) { return (id === CV_STAGE_UID) ? !!_cvActEntry : unitEntries.has(id); }
 
     /* ══════════ THE DEBRIEF — THE PODIUM'S POSES (2026-09-21) ══════════
        The result screen stages the VIEWER'S party on the live board and poses it
@@ -43018,7 +43058,7 @@ const ThreeRenderer = (function () {
            not on the Cyborg the rope was still dragging): a pop over a unit follows that unit's model on screen — the
            body still sliding to the tile the rules already moved it to, a push, a pull, a fall — instead of staying
            where the tile is. Same on host and guest (each reads its own copy of the board). */
-        var fe = unitAtTile ? unitEntries.get(unitAtTile.id) : null;
+        var fe = unitAtTile ? _ue(unitAtTile.id) : null;
         if (tw && fe && fe.group) {
             var gp = fe.group.position, cx = tileX * ts + ts / 2, cz = tileY * ts + ts / 2;
             var atTile = Math.abs(gp.x - cx) < ts * 0.25 && Math.abs(gp.z - cz) < ts * 0.25;
@@ -43365,7 +43405,7 @@ const ThreeRenderer = (function () {
     }
     /* a body's box on the float layer [l, t, r, b], or null (no live model, behind the lens) */
     function _floatBodyBox(uid, cam, viewW, viewH) {
-        var e = unitEntries.get(uid);
+        var e = _ue(uid);
         if (!e || !e.group || !e.group.parent || e.group.visible === false || !_floatProjVec2) return null;
         var p = e.group.position, ts = CONFIG.tileSize || BASE_TILE;
         var h = ts * UNIT_SPRITE_SIZE_RATIO * ((e.modelDef && e.modelDef.heightRatio) || 1);
@@ -43454,7 +43494,7 @@ const ThreeRenderer = (function () {
 
             /* THE POP RIDES ITS BODY: its anchor is where that unit's model is drawn this frame */
             if (tw.follow != null && !pane) {
-                var fen = unitEntries.get(tw.follow);
+                var fen = _ue(tw.follow);
                 if (fen && fen.group && fen.group.parent) {
                     var fgp = fen.group.position;
                     tw.wx = fgp.x + tw.fdx; tw.wz = fgp.z + tw.fdz; tw.startY = fgp.y + tw.fdy;
@@ -44648,6 +44688,7 @@ const ThreeRenderer = (function () {
     }
 
     function _findUnit(uid) {
+        if (uid === CV_STAGE_UID) return _cvActUnit;   // 🎬 THE STAGE UNIT: the Party Builder stage's hero (never in state.units)
         if (!state.units) return null;
         for (var i = 0; i < state.units.length; i++) {
             if (state.units[i].id === uid) return state.units[i];
@@ -63678,7 +63719,7 @@ const ThreeRenderer = (function () {
             if (_realmOutOfView(u)) continue;   // 🌑 the Shadow Realm: only the plane whose turn it is
             var own = u.player === vp;
             if (own ? !L.allies : !L.foes) continue;
-            var en = unitEntries.get(u.id), g = en && en.group;
+            var en = _ue(u.id), g = en && en.group;
             if (!own) {
                 if (g && !g.visible) continue;
                 if (fog && !_realmViewKey() && (!_fogVisibleSet || !_fogVisibleSet.has(u.x + ',' + u.y) || !_unitLosSeen(u, vp))) continue;
@@ -77741,7 +77782,7 @@ const ThreeRenderer = (function () {
         if (typeof THREE === 'undefined') return null;
         var r;
         try {
-            r = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+            r = new THREE.WebGLRenderer({ antialias: true, alpha: true, stencil: true });   // stencil: the Neon Sign Girl's head mask (_nsWear)
         } catch (e) { return null; }
         r.setClearColor(0x000000, 0);
         if (_EW_CS) r.outputColorSpace = THREE.SRGBColorSpace; else r.outputEncoding = THREE.sRGBEncoding;
@@ -77899,6 +77940,7 @@ const ThreeRenderer = (function () {
             _cvOriEnd(_cv); _cv.model = null;
         }
         _cv.bk = null;   // 🪨 THE BREAKABLE BODIES on the stage: the pieces go with the model
+        if (_cv.ent) { try { _cvEntEnd(_cv.ent); } catch (_eE) {} if (_cvActEntry === _cv.ent) { _cvActEntry = null; _cvActUnit = null; } _cv.ent = null; _cv.unit = null; }   // 🎬 THE STAGE UNIT goes with the model
         // Viewer-owned material/texture CLONES (built in the mount traverse
         // when the board had already re-tagged the shared map) ARE ours to
         // dispose — the texture clones hold their own GPU upload. The shared
@@ -77950,7 +77992,7 @@ const ThreeRenderer = (function () {
         if (v.mixer) v.mixer.update(dt);
         if (v.procEye && v.model && v.cam) { try { v.model.updateMatrixWorld(true); _procRigEyeTrack(v.procEye, v.cam); } catch (eE) {} }   // the Ophan's middle eye looks at the stage camera (mondo 11-28: it showed its white back here)
         if (v.appearanceRig && v.model) { v.model.updateMatrixWorld(true); v.appearanceRig.tick(); }   // rev 9: the skirt against the legs
-        if (v.sway && v.model) _swayTick(v.sway, dt, v.swayDef);   // THE SWAY: the cape in the viewer too
+        if (v.sway && v.model && !v.ent) _swayTick(v.sway, dt, v.swayDef);   // THE SWAY: the cape in the viewer too (the stage unit's body ticks swing it: _unitBodyTicksB)
         if (v.yawTween) _cvYawTweenStep(v, dt);          // the preview turn (§5.3)
         if (v.moveTween) _cvMoveTweenStep(v, dt);        // the charge / dash / blink (2026-09-09)
         if (v.ori) { try { _cvOriStep(v, dt); } catch (_eO) { _cvOriEnd(v); } }   // THE ORIGAMI ON THE STAGE
@@ -77960,8 +78002,17 @@ const ThreeRenderer = (function () {
         // the hero (and its shadow blob + sigil) stand at heroX along +X
         v.stage.position.x = v.heroX; v.stage.position.y = v.heroY;
         v.blob.position.x = v.heroX; v.circle.position.x = v.heroX;
-        if (v.bk && v.model) {   // 🪨 THE BREAKABLE BODIES: the pieces after the clip (the rig's own bones, nothing else read)
-            try { v.bk._ew_curAnim = (v.preview && v.preview.name) || ''; v.stage.updateMatrixWorld(true); _bkTick(v.bk, '__cvStage', _cvNow()); } catch (eB) { v.bk = null; }
+        if (v.ent && v.model) {   // 🎬 THE STAGE UNIT: the board's body ticks on the hero (the breakable pieces, the shapes, the wings, the sand ...)
+            _tickAnimClock();   // (the board's anim clock: it only moves while a board renders; two callers just split the same real time)
+            var E = v.ent, nowE = _animNow();
+            E.mixer = v.mixer; E.actions = v.actions; E._ew_sway = v.sway; E._ew_curAnim = (v.preview && v.preview.name) || 'idle';
+            _cvActEntry = E; _cvActUnit = v.unit;
+            try {
+                v.stage.updateMatrixWorld(true);
+                if (performance.now() - _uwtAt > 120) _unitWorldTicks(dt);   // no board ticking them this frame
+                _unitBodyTicksA(E, CV_STAGE_UID, dt, nowE);
+                _unitBodyTicksB(E, CV_STAGE_UID, dt);
+            } catch (eB) { console.warn('[stage] a body tick failed', (v.characterRequest || {}).race, eB); v.bk = null; v.ent = null; _cvActEntry = null; _cvActUnit = null; }   // (a failed tick: the hero stands as a plain model from here on)
         }
         v.circle.rotation.z += dt * 0.05;
         var cy = v.h * 0.52;
@@ -78048,7 +78099,8 @@ const ThreeRenderer = (function () {
         }
         v.cam.lookAt(lx, v.camLy, v.camLz);
         /* THE STYLE ON A STAGE (2026-11-12): the Entropy Style (grade + ink) on the stage's own renderer, as the settings have it */
-        if (!(typeof ThreePost !== 'undefined' && ThreePost.styleDraw && ThreePost.styleDraw(v.renderer, v.scene, v.cam))) v.renderer.render(v.scene, v.cam);
+        /* 💗 THE NEON TAKES NO INK on the stage too: the stage's ink reads her see-through body's depth and blacks her in (no mask here) */
+        if ((v.def && v.def.neon) || !(typeof ThreePost !== 'undefined' && ThreePost.styleDraw && ThreePost.styleDraw(v.renderer, v.scene, v.cam))) v.renderer.render(v.scene, v.cam);
     }
 
     /* THE IDLE POSE (2026-11-01): the creator's idle pick changed on the stage's body. The model stays; the new idle (the
@@ -78109,6 +78161,10 @@ const ThreeRenderer = (function () {
         var def = res.def;
         /* 🎭 THE ACTOR ON THE STAGE (2026-11-27): a role's spell preview dresses the hero in that costume first (opts.acRole) */
         if (opts.acRole && def.overrideForms && typeof actorRoleLook === 'function') { var _acF = def.overrideForms[actorRoleLook(res.gender, opts.acRole === 'audition' ? null : opts.acRole)]; if (_acF) def = _acF; }
+        /* 🎬 THE STAGE'S FORMS (2026-12-03): a cast's look (battle.js ewStageCastLook: the Time Cop's sheriff / cop / future cop, the
+           chess pieces, the Topiary's shapes, the Hourglass' ages, the alien ships, the Sedan's robot) is the def's overrideForms[look],
+           the board's own rule (three-renderer.js _m3dDef: overrideForms[unit._spriteOverride]) */
+        else if (opts.formLook && def.overrideForms && def.overrideForms[opts.formLook]) def = def.overrideForms[opts.formLook];
         // the accent stains the summoning circle
         if (opts.accent) { try { v.circleMat.color.set(opts.accent); } catch (_e) {} }
         var holdId = ((def.hold && def.hold.key) || '') + '|' + ((def.hold2 && def.hold2.key) || '');   // THE WEAPONS IN THE HANDS 11-22: two looks on one body differ by what they hold (pirate -> sheriff kept the cutlass)
@@ -78226,6 +78282,21 @@ const ThreeRenderer = (function () {
             // every unit material to Lambert in _attachUnitModel.
             v.ownedMats = []; v.ownedTex = [];
             hasSkin = _cvOwnBakes(m, v.ownedMats, v.ownedTex);
+            /* 💗 THE NEON SIGN GIRL ON THE STAGE (2026-12-03, mondo: "im not seeing the pink outline for the neon sign girl"): the
+               party builder / forge / creator stage showed her raw GLB, a grey body with lit tubes. She wears the board's neon here
+               too (_nsTag + _nsWear on the viewer-owned copies): the stage body is `h` tall, so ts = 1 / UNIT_SPRITE_SIZE_RATIO
+               gives _nsWear the same metres; stencil ref 1 masks her head's inner lines (the stage renderer keeps a stencil) */
+            if (def.neon) {
+                try {
+                    _nsTag(m); (_nsWear(m, def, 1 / UNIT_SPRITE_SIZE_RATIO, 1) || []).forEach(function (nm) { v.ownedMats.push(nm); });
+                    /* (on the board the unit's own rim stamps her body into the stencil; the stage has no rim, so the hidden body stamps it) */
+                    m.traverse(function (n) {
+                        if (!n.isMesh || n._ew_neonTwin || !n._ew_ns || NS_TUBES[n._ew_ns]) return;
+                        (Array.isArray(n.material) ? n.material : [n.material]).forEach(function (hm) { if (hm) { hm.stencilWrite = true; hm.stencilRef = 1; hm.stencilFunc = THREE.AlwaysStencilFunc; hm.stencilZPass = THREE.ReplaceStencilOp; } });
+                    });
+                }
+                catch (_ne) { console.warn('[3D] viewer neon failed', _ne); }
+            }
             v.sway = (m.userData && m.userData.ewSway === true) ? m : null; v.swayDef = def.sway || null;   // THE SWAY
             v.procEye = null;
             if (entry.procClips) { v.procEye = _procRigAttachEye(m, 'viewer'); hasSkin = true; }   // THE PROCEDURAL RIGS: a mixer for the assembly's clips (the eye: tracked below)
@@ -78250,7 +78321,17 @@ const ThreeRenderer = (function () {
             /* 🪨 THE BREAKABLE BODIES ON THE STAGE (2026-12-01, mondo: "Im not seeing that at all in the party builder when i hover
                over his spells"): a breakable race (the stone Golem, the Skeleton) is cut into its hard pieces here too, the moment a
                spell's act asks for it, and the act plays on the stage hero (EWCharViewer.bkAct from three-vfx-effects.js _bkWindup) */
-            v.bk = (def.breakable && !window.EW_NO_BREAKABLE) ? { model: m, group: wrap, modelDef: def, _ew_curAnim: '' } : null;
+            /* 🎬 THE STAGE UNIT (2026-12-03): the hero as a unit entry (the board's fields, the stage's objects), so the board's own
+               body acts and ticks play on it (_ue(CV_STAGE_UID), _unitBodyTicksA/B in _cvFrame). `_ew_ts` = the square this stage
+               draws (a body's sizes read it in place of the board's CONFIG.tileSize: _entTs). The breakable bodies ride it too. */
+            v.ent = { uid: CV_STAGE_UID, model: wrap, group: v.stage, modelDef: def, mixer: null, actions: null, _ew_curAnim: 'idle',
+                _ew_sway: v.sway, _ew_procEye: v.procEye, _ew_stage: true, _ew_cam: v.cam, _ew_ts: Math.max(0.05, h / Math.max(0.05, def.heightRatio || 1) / (UNIT_SPRITE_SIZE_RATIO || 1)) };
+            _cvActEntry = v.ent;
+            /* its unit: what a tick reads off the state (alive, the statuses a cast left on it: THE STAGE'S HELD LOOKS) */
+            v.unit = { id: CV_STAGE_UID, race: (v.characterRequest && v.characterRequest.race) || null, gender: (v.characterRequest && v.characterRequest.gender) || 'male',
+                status: {}, statusSource: {}, hp: 100, maxHp: 100, mp: 100, maxMp: 100, ap: 1, maxAp: 1, x: 0, y: 0, owner: 1, player: 1, dead: false, _stage: true };
+            _cvActUnit = v.unit;
+            v.bk = (def.breakable && !window.EW_NO_BREAKABLE) ? v.ent : null;
             v.h = h;
             var fh = Math.max(1.02, h * 1.04);
             v.dist0 = (fh / (2 * Math.tan((v.cam.fov * Math.PI / 180) / 2))) * 1.32;
@@ -78846,6 +78927,12 @@ const ThreeRenderer = (function () {
     function _cvNow() { return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now(); }
     /* 🪨 THE BREAKABLE BODIES ON THE STAGE: one act on the stage hero. `target` = a stage tile { tx, ty } (the dummy) or null.
        The body is cut the first time (the same stiff geometry the board makes, cached a file). */
+    /* 🎬 THE STAGE UNIT's end: every act rec keyed to the stage uid lets go (its parts are the hero's, gone with the model) */
+    function _cvEntEnd(E) {
+        try { var r = _shU.get(CV_STAGE_UID); if (r) _shEnd(CV_STAGE_UID, r, E); } catch (e1) {}
+        try { var n = _nsActs.get(CV_STAGE_UID); if (n) _nsShapeEnd(CV_STAGE_UID, n); } catch (e2) {}
+        try { var o = _oriU.get(CV_STAGE_UID); if (o) _oriRecEnd(CV_STAGE_UID, o, E); } catch (e3) {}
+    }
     function _cvBkAct(name, ms, target, opts) {
         var v = _cv;
         if (!v || !v.bk || !v.model || window.EW_NO_BREAKABLE) return false;
@@ -78862,6 +78949,36 @@ const ThreeRenderer = (function () {
         }
         B.act = A;
         return true;
+    }
+    /* the form swap on the stage (the Actor's costumes, THE STAGE'S FORMS): the hero changes body (a puff where it stands), the
+       beat waits for the new model, then plays the spell in it. opts._formBack = the opts to change back to after the beat. */
+    function _cvFormSwap(v, spell, opts, newOpts, puff) {
+        var req = v.characterRequest;
+        _cvBeatCancel(true);
+        _cvSetCharacter(req.race, req.gender, newOpts);
+        var url = v.url, b1 = { id: spell.id, timers: [] }, t0 = Date.now();
+        v.beat = b1;
+        try { if (puff && _cvStageEnter() && VFX3D.stage && VFX3D.stage.fire) VFX3D.stage.fire('burst', puff, { tx: 0, ty: 0, sx: 0, sy: 0 }); } catch (_eq) {}
+        var wait = function () {
+            if (_cv !== v || v.beat !== b1) return;
+            if (v.model && v.url === url) {
+                b1.timers.push(setTimeout(function () {
+                    if (_cv !== v || v.beat !== b1) return;
+                    v.beat = null;
+                    var ms = _cvPreviewSpell(spell, Object.assign({}, opts, { _ac: true, _form: true }));
+                    var back = opts._formBack;
+                    if (back && ms > 0) {   // a revertAfter race goes back to its own body once the beat ends
+                        var bb = v.beat;
+                        setTimeout(function () { if (_cv !== v || (v.beat && v.beat !== bb) || !v.characterRequest) return; var r = v.characterRequest; _cvSetCharacter(r.race, r.gender, Object.assign({}, back)); }, ms + 600);
+                    }
+                }, 450));
+                return;
+            }
+            if (Date.now() - t0 > 8000) { v.beat = null; return; }
+            b1.timers.push(setTimeout(wait, 100));
+        };
+        wait();
+        return 2600;
     }
     function _cvPreviewSpell(spell, opts) {
         var v = _cv;
@@ -78880,20 +78997,33 @@ const ThreeRenderer = (function () {
         /* 🎭 THE ACTOR ON THE STAGE: a role spell changes the costume first (the curtain), then the beat plays in it */
         var _acReq = v.characterRequest;
         if (spell && spell.acRole && !opts._ac && _acReq && _acReq.race === 'actor' && ((_acReq.opts && _acReq.opts.acRole) || 'audition') !== spell.acRole) {
-            _cvBeatCancel(true);
             var _acOpts = Object.assign({}, _acReq.opts || {}, { acRole: spell.acRole });
-            _cvSetCharacter(_acReq.race, _acReq.gender, _acOpts);
-            var _acUrl = v.url, b1 = { id: spell.id, timers: [] }, _acT0 = Date.now();
-            v.beat = b1;
-            try { if (_cvStageEnter() && VFX3D.stage && VFX3D.stage.fire) VFX3D.stage.fire('burst', 'acQuickChange', { tx: 0, ty: 0, sx: 0, sy: 0 }); } catch (_eq) {}
-            var _acWait = function () {
-                if (_cv !== v || v.beat !== b1) return;
-                if (v.model && v.url === _acUrl) { b1.timers.push(setTimeout(function () { if (_cv !== v || v.beat !== b1) return; v.beat = null; _cvPreviewSpell(spell, Object.assign({}, opts, { _ac: true })); }, 450)); return; }
-                if (Date.now() - _acT0 > 8000) { v.beat = null; return; }
-                b1.timers.push(setTimeout(_acWait, 100));
-            };
-            _acWait();
-            return 2600;
+            return _cvFormSwap(v, spell, opts, _acOpts, 'acQuickChange');
+        }
+        /* 🎬 THE STAGE'S FORMS (2026-12-03, mondo: "for units like time cop he needs to change to the sheriff and the cop. Just like in
+           battle"): every race whose cast changes its body on the board (battle.js UNIT_ANIM_OVERRIDES, asked through
+           window.ewStageCastLook) puts the same form on here first, then the beat plays in it. The form stays on (the board's rule: no
+           revertAfter = it stays until a cast of another form); a revertAfter race (the Sentai) goes back after the beat. The form's
+           model loads on the first hover (it is a model of its own, like on the board) and is cached after. */
+        if (spell && !opts._form && _acReq && _acReq.race !== 'actor' && typeof window.ewStageCastLook === 'function') {
+            var _fo = _acReq.opts || {};
+            var _fc = window.ewStageCastLook(_acReq.race, _acReq.gender, _fo.formLook || null, _fo.formStance || null, spell);
+            if (_fc) {
+                var _fRes = _cvResolveDef(_acReq.race, _acReq.gender, _fo.appearance);
+                var _fDef = _fRes && _fRes.def;
+                var _fOk = _fDef && (!_fc.look || (_fDef.overrideForms && _fDef.overrideForms[_fc.look]));
+                if (_fOk) {
+                    var _fOpts = Object.assign({}, _fo, { formLook: _fc.look || null, formStance: _fc.stance || null });
+                    var _fTo = _fc.look ? _fDef.overrideForms[_fc.look] : _fDef;
+                    var _fFrom = (_fo.formLook && _fDef.overrideForms && _fDef.overrideForms[_fo.formLook]) || _fDef;
+                    if (_fTo && _fFrom && _fTo.model === _fFrom.model) {   // the same body (a stance with no model of its own): only the note
+                        _acReq.opts = _fOpts;
+                    } else {
+                        if (_fc.revert) opts = Object.assign({}, opts, { _formBack: _fo });
+                        return _cvFormSwap(v, spell, opts, _fOpts, null);   // (the board swaps the body with no curtain: the Actor's is his own)
+                    }
+                }
+            }
         }
         if (!_cvStageEnter()) return _cvPlaySpell(spell, opts);     // Stage 2 fallback: the animation alone
         _cvBeatCancel(true);
@@ -78922,6 +79052,9 @@ const ThreeRenderer = (function () {
         var farX = Math.max(tx + aoe, plan.casterX, mv ? mv.to : 0) + 0.5;
         var tallH = Math.max(v.h * 1.25, tile * (1.1 + aoe * 0.35) + (mv && mv.arc ? mv.arc * tile : 0));
         v.frameTo = { x0: -0.6 * tile, x1: farX * tile, y1: tallH };
+        /* a long body (a topiary lion, a car, a serpent) turned side-on to cast: the frame holds its whole length (THE STAGE'S FORMS) */
+        if (v.fitBB && v.fitM) { var _fbS = v.fitM.scale.x || 1, _fbL = 0.5 * Math.max(v.fitBB.max.x - v.fitBB.min.x, v.fitBB.max.z - v.fitBB.min.z) * _fbS;
+            if (_fbL > 0.6 * tile) { v.frameTo.x0 = Math.min(v.frameTo.x0, -_fbL - 0.15 * tile); v.frameTo.x1 = Math.max(v.frameTo.x1, farX * tile + _fbL); } }
         var params = function (cx) {
             var sx = cx != null ? cx : 0;
             var p = {
@@ -78930,14 +79063,36 @@ const ThreeRenderer = (function () {
                 aoeRadius: aoe,
                 hitTiles: plan.hitTiles || [{ x: tx, y: ty }], tiles: plan.hitTiles || [{ x: tx, y: ty }],
                 chain: [{ x: sx, y: 0 }, { x: tx, y: ty }], includePrimary: false,
+                uid: CV_STAGE_UID,   // 🎬 THE STAGE UNIT: a body act keyed to the caster (ThreeRenderer.shapeAct / nsAct / tgAct / wingAct ...) finds the hero
             };
             return p;
+        };
+        /* 🎬 THE STAGE'S HELD LOOKS: a new cast ends the last one's held shape (the board's rule), its own go on at the hit and hold a
+           moment past the beat (battle.js ewStageCastStatus) */
+        if (v.unit) { v.unit.status = {}; v.unit.statusSource = {}; }
+        var heldTok = (v.heldTok = (v.heldTok || 0) + 1);
+        /* 🎬 THE STAGE'S CAST ACTS: the race moves battle fires at a cast (battle.js ewStageCastActs), fired here on the hero */
+        var raceActs = (spell && v.unit && typeof window.ewStageCastActs === 'function') ? (window.ewStageCastActs(v.unit.race, spell) || []) : [];
+        var fireActs = function (at, cx) {
+            for (var ai = 0; ai < raceActs.length; ai++) {
+                var A = raceActs[ai]; if (A.at !== at) continue;
+                try { S.fire(A.intent, id, Object.assign({ uid: CV_STAGE_UID, sx: cx || 0, sy: 0, tx: tx, ty: ty, owner: 1 }, A.p)); } catch (_eA) {}
+            }
+        };
+        if (raceActs.length && v.frameTo) { v.frameTo.x0 = Math.min(v.frameTo.x0, -1.4 * tile); v.frameTo.x1 += tile; v.frameTo.y1 = Math.max(v.frameTo.y1, v.h * 1.9); }   // (a sign, a hand from above: the frame pulls out for them)
+        fireActs('cast', 0);
+        var putHeld = function () {
+            if (!v.unit || typeof window.ewStageCastStatus !== 'function' || !spell) return;
+            var hs = window.ewStageCastStatus(v.unit.race, spell) || {};
+            for (var k in hs) v.unit.status[k] = hs[k];
         };
         var fireMapped = function (cx) {
             if (v.ori) _cvOriStrike(v);
             try { if (S.caster) S.caster(cx || 0, 0); } catch (_e) {}
             var base = params(cx);
             S.fire('burst', id, base);
+            putHeld();
+            fireActs('hit', cx);
             var mapped = ['aura', 'impact', 'bolt', 'beam', 'aoe', 'chain', 'descent', 'wall', 'teleport'];
             for (var i = 0; i < mapped.length; i++) {
                 if (!S.hasMapping(id, mapped[i])) continue;
@@ -78952,6 +79107,7 @@ const ThreeRenderer = (function () {
             later(function () { S.fire('finish', id, params(casterX)); }, strikeAt + clipMs);
             later(function () {
                 if (v.ori) _cvOriRelease(v);
+                setTimeout(function () { if (_cv === v && v.heldTok === heldTok && v.unit) { v.unit.status = {}; v.unit.statusSource = {}; } }, 1800);   // the held look lets go
                 v.beat = null;
                 v.frameTo = null;
                 if (v.heroX !== 0) _cvMoveTo(0, 360, { ease: 'out' });
@@ -79314,6 +79470,8 @@ const ThreeRenderer = (function () {
         /* 🪨 THE BREAKABLE BODIES ON THE STAGE: bkAct(act, ms, {tx, ty}, {outMs, group}) — three-vfx-effects.js _bkWindup; bkInfo() for probes */
         bkAct: function (name, ms, target, opts) { try { return _cvBkAct(name, ms, target, opts); } catch (e) { return false; } },
         bkInfo: function () { var B = _cv && _cv.bk && _cv.bk._ew_bk; return B ? { pieces: B.pieces.length, act: B.act ? B.act.name : null, stiff: !!(B.mesh.geometry.userData.ewBkRigid) } : { none: true, def: !!(_cv && _cv.bk) }; },
+        /* (probes) what the stage hero is now: its model, the form it wears (THE STAGE'S FORMS) */
+        stageInfo: function () { var v = _cv, o = (v && v.characterRequest && v.characterRequest.opts) || {}; return v ? { url: v.url ? String(v.url).split('/').pop() : null, look: o.formLook ? String(o.formLook).split('/').pop() : null, stance: o.formStance || null, beat: !!v.beat } : null; },
         stageExit: function () { _cvStageExit(); },
         isStaged: function () { return !!(_cv && _cv.staged); },
         onStageFx: function (fn) { var v = _cv || _cvEnsure(); if (v) v.onStageFx = (typeof fn === 'function') ? fn : null; },
@@ -79407,7 +79565,7 @@ const ThreeRenderer = (function () {
         var glowCol = null;
         /* NO LIGHT BOX (mondo 2026-10-05): no additive floor light pool under each actor; the contact shadow + the PointLight stay */
         (opts.actors || []).forEach(function (uid) {
-            var e = unitEntries.get(uid);
+            var e = _ue(uid);
             if (!e || !e.group) return;
             if (glowCol) {
                 var gl = new THREE.Mesh(
@@ -79439,7 +79597,7 @@ const ThreeRenderer = (function () {
            single cold key straight down (the `abyss` execution lighting). */
         var lights = [];
         if ((opts.actors || []).length) {
-            var eA = unitEntries.get(opts.actors[0]);
+            var eA = _ue(opts.actors[0]);
             if (eA && eA.group) {
                 if (glowCol) {
                     var fill = new THREE.PointLight(glowCol, 1.5, ts * 18, 2);
@@ -79526,7 +79684,7 @@ const ThreeRenderer = (function () {
        matters: forcing it on permanently would re-sort the unit into the
        transparent pass and change how it reads against terrain). */
     function cineSetUnitFade(uid, alpha) {
-        var e = unitEntries.get(uid);
+        var e = _ue(uid);
         if (!e || !e.group) return false;
         var a = Math.max(0, Math.min(1, Number(alpha)));
         e.group.traverse(function (o) {
@@ -79565,7 +79723,7 @@ const ThreeRenderer = (function () {
        per-frame driver skips both the clip switch and mixer.update while
        this is set, so the model holds the exact pose it crashed on. */
     function cineSetUnitAnimPaused(uid, on) {
-        var e = unitEntries.get(uid);
+        var e = _ue(uid);
         if (!e) return false;
         e._ew_animPaused = !!on;
         return true;
@@ -103936,7 +104094,7 @@ const ThreeRenderer = (function () {
         var RB = _sbotRules(), dur = RB.fold || 2;
         _sbotFolds.forEach(function (F, uid) {
             if (!F.on) return;
-            var e = unitEntries.get(uid), u = _findUnit(uid), B = F.g._ew_bot;
+            var e = _ue(uid), u = _findUnit(uid), B = F.g._ew_bot;
             if (!e || !e.group || !e.model || !u || u.dead || !B) { _sbotFoldEnd(uid, F, e); if (!u) _sbotFolds.delete(uid); return; }
             F.t += F.dir * dt / dur;
             if (F.dir > 0 ? F.t >= 1 : F.t <= 0) {
@@ -103969,7 +104127,7 @@ const ThreeRenderer = (function () {
     var _shM4a = new THREE.Matrix4(), _shM4b = new THREE.Matrix4(), _shP = new THREE.Vector3(), _shQ = new THREE.Quaternion(), _shS = new THREE.Vector3();
     function _shOff() { return typeof window !== 'undefined' && !!window.EW_NO_SHAPE_KEYS; }
     var _SH_MARK = { goo: 'puddle', clay: 'pancake' };
-    function _shKind(uid) { var e = unitEntries.get(uid); return (_shMesh(e) && e.modelDef.shapeKeys) || null; }
+    function _shKind(uid) { var e = _ue(uid); return (_shMesh(e) && e.modelDef.shapeKeys) || null; }
     function _shMesh(e) {
         if (!e || !e.model) return null;
         if (e._ew_shMesh !== undefined && (e._ew_shMesh === null || e._ew_shMesh.parent)) return e._ew_shMesh;
@@ -103980,11 +104138,11 @@ const ThreeRenderer = (function () {
         e._ew_shMesh = found; return found;
     }
     function _shEase(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
-    function _shHas(uid) { if (_shOff()) return false; var e = unitEntries.get(uid); return !!_shMesh(e); }
+    function _shHas(uid) { if (_shOff()) return false; var e = _ue(uid); return !!_shMesh(e); }
     function _shAct(uid, steps, o) {
         if (_shOff() || uid == null || !Array.isArray(steps) || !steps.length) return false;
         if (typeof state !== 'undefined' && state && state.devAutoSim) return false;
-        var e = unitEntries.get(uid), m = _shMesh(e); if (!m) return false;
+        var e = _ue(uid), m = _shMesh(e); if (!m) return false;
         o = o || {};
         var n = m.morphTargetInfluences.length, rec = _shU.get(uid);
         if (rec && rec.keep && !o.force) return false;   // the dead stay a puddle
@@ -103992,7 +104150,7 @@ const ThreeRenderer = (function () {
             rec = { uid: uid, m: m, w: new Float32Array(n), from: new Float32Array(n), to: new Float32Array(n), steps: [], t: 0, d: 1,
                 off: [0, 0], offFrom: [0, 0], offTo: [0, 0], sink: 0, sinkFrom: 0, sinkTo: 0, p0: e.model.position.clone(), holdUntil: 0 };
             _shU.set(uid, rec); _shUN = _shU.size;
-            _shU.forEach(function (r, k) { if (!unitEntries.has(k)) _shU.delete(k); }); _shUN = _shU.size;   // a unit gone off the board
+            _shU.forEach(function (r, k) { if (!_ueHas(k)) _shU.delete(k); }); _shUN = _shU.size;   // a unit gone off the board
         }
         rec.steps = steps.slice(); rec.keep = !!o.keep; rec.hold = o.hold != null ? +o.hold : 0; rec.holdUntil = 0;
         _shNext(rec);
@@ -104100,7 +104258,7 @@ const ThreeRenderer = (function () {
         return r;
     }
     /* his height in his own wrap's space (the unit's body scale: ts x the body ratio x heightRatio) */
-    function _ckH(e) { var ts = CONFIG.tileSize || BASE_TILE; return ts * UNIT_SPRITE_SIZE_RATIO * ((e.modelDef && e.modelDef.heightRatio) || 1); }
+    function _ckH(e) { var ts = _entTs(e); return ts * UNIT_SPRITE_SIZE_RATIO * ((e.modelDef && e.modelDef.heightRatio) || 1); }
     function _ckLocal(e, bone, out) { bone.updateWorldMatrix(true, false); bone.getWorldPosition(out); e.model.updateWorldMatrix(true, false); return e.model.worldToLocal(out); }
     /* a part cloned and set to stand `size` tall along its own `axis` (0 x, 1 y, 2 z), its middle at the pivot's origin */
     function _ckPart(root, size, axis) {
@@ -104206,7 +104364,7 @@ const ThreeRenderer = (function () {
             piv.rotation.x = -Math.PI / 2;   // palm down, fingers along -z
             outer.add(piv);
             /* fingers away from the camera: the animator reaches in past the lens */
-            var cam = (typeof ThreeCamera !== 'undefined' && ThreeCamera.getCamera) ? ThreeCamera.getCamera() : null;
+            var cam = _entCam(e);   // (the stage's own camera on the Party Builder stage)
             if (cam) { cam.getWorldPosition(_ckV); e.model.updateWorldMatrix(true, false); e.model.worldToLocal(_ckV); outer.rotation.y = Math.atan2(_ckV.x, _ckV.z); }
             outer.position.set(0, H * 2.6, 0); e.model.add(outer);
             r.hands.push({ g: outer, kind: kind, t0: _animNow(), dur: kind === 'smooth' ? 1700 : kind === 'death' ? 1500 : 1100, H: H, side: o.side || 1 });
@@ -104246,7 +104404,7 @@ const ThreeRenderer = (function () {
         if (t >= D.hitAt + 480 && D.g) { if (D.g.parent) D.g.parent.remove(D.g); D.g = null; var si2 = r.dict.split; if (si2 != null) { r.m.morphTargetInfluences[si2] = 0; r.I[si2] = 0; } _ckHand(e, r, 'smooth'); }
     }
     function _ckMouth(uid) {
-        var e = unitEntries.get(uid), r = e && e._ew_ck, D = r && r.demon; if (!D || !D.g) return null;
+        var e = _ue(uid), r = e && e._ew_ck, D = r && r.demon; if (!D || !D.g) return null;
         D.g.updateWorldMatrix(true, true);
         var out = new THREE.Vector3(0, -0.05, 0.35).multiplyScalar(D.size); D.g.localToWorld(out); return out;
     }
@@ -104254,7 +104412,7 @@ const ThreeRenderer = (function () {
         if (_ckOff() || uid == null) return false;
         if (typeof state !== 'undefined' && state && state.devAutoSim) return false;
         o = o || {};
-        var e = unitEntries.get(uid); if (!e || !e.model) return false;
+        var e = _ue(uid); if (!e || !e.model) return false;
         var r = _ckRec(e, uid); if (!r) return false;
         var now = _animNow();
         if (what === 'press' || what === 'smooth' || what === 'death') { _ckHand(e, r, what); return true; }
@@ -104350,9 +104508,10 @@ const ThreeRenderer = (function () {
     }
     function _oriAct(uid, what, o) {
         if (_oriFightOff() || uid == null) return false;
+        if (uid === CV_STAGE_UID && _cv && _cv.ori) return false;   // the Party Builder stage folds its hero itself (THE ORIGAMI ON THE STAGE)
         if (typeof state !== 'undefined' && state && state.devAutoSim) return false;
         o = o || {};
-        var e = unitEntries.get(uid); if (!e || !e.group) return false;
+        var e = _ue(uid); if (!e || !e.group) return false;
         var now = _animNow(), rec;
         if (_ORI_SHEET[what]) {
             rec = _oriRec(uid);
@@ -104377,7 +104536,7 @@ const ThreeRenderer = (function () {
         var rec = _oriRec(uid); if (rec.wad) return true;
         if (rec.S) { rec.S.dispose(); rec.S = null; } if (rec.C) { rec.C.dispose(); rec.C = null; }
         rec.shape = null; rec.actShape = null; rec.actUntil = 0; rec.dead = true;
-        var ts = CONFIG.tileSize || BASE_TILE, H = ts * UNIT_SPRITE_SIZE_RATIO * ((entry.modelDef && entry.modelDef.heightRatio) || 1);
+        var ts = _entTs(entry), H = ts * UNIT_SPRITE_SIZE_RATIO * ((entry.modelDef && entry.modelDef.heightRatio) || 1);
         var ge = new THREE.PlaneGeometry(H * 0.62, H, 9, 13).toNonIndexed(), p = ge.attributes.position, n = p.count, from = new Float32Array(n * 3), to = new Float32Array(n * 3), dl = new Float32Array(n), col = new Float32Array(n * 3), i, sd = 7 + (String(uid).length * 131);
         var rnd = function () { sd = (sd * 1103515245 + 12345) & 0x7fffffff; return sd / 0x7fffffff; };
         var hsh = function (x, y) { var v = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return v - Math.floor(v); };
@@ -104410,7 +104569,7 @@ const ThreeRenderer = (function () {
     }
     /* one unit's tick, while it is in a shape (or on the way into / out of one) */
     function _oriStep(uid, rec, dt, now) {
-        var e = unitEntries.get(uid), u = _findUnit(uid);
+        var e = _ue(uid), u = _findUnit(uid);
         if (!e || !e.group || !e.model) { _oriRecEnd(uid, rec, e); return; }
         rec.t += dt;
         if (rec.wad) { e.model.visible = false; _oriWadStep(rec, dt); if (rec.wd.t > 9) _oriRecEnd(uid, rec, e); return; }
@@ -104452,7 +104611,7 @@ const ThreeRenderer = (function () {
         }
         if (rec.pop < 1) rec.pop = Math.min(1, rec.pop + dt / 0.14);
         /* where it stands: on her square, at her size, turned the way she faces; each shape's own idle and its blow */
-        var ts = CONFIG.tileSize || BASE_TILE, H = ts * UNIT_SPRITE_SIZE_RATIO * ((e.modelDef && e.modelDef.heightRatio) || 1), LK = _ORI_LOOK[rec.shape] || _ORI_LOOK.sword;
+        var ts = _entTs(e), H = ts * UNIT_SPRITE_SIZE_RATIO * ((e.modelDef && e.modelDef.heightRatio) || 1), LK = _ORI_LOOK[rec.shape] || _ORI_LOOK.sword;
         var G = rec.C && !rec.S.group.visible ? rec.C.group : rec.S.group, sc = H * LK.size * (0.25 + 0.75 * _oriSmooth(rec.pop)), yaw = e.model.rotation.y, y = H * LK.y, rx = 0, rz = 0, sz = 1, sxy = 1;
         var k2 = rec.sk ? (rec.st += dt, rec.st) : -1;
         if (rec.shape === 'sword') {
@@ -104473,7 +104632,7 @@ const ThreeRenderer = (function () {
         G.scale.set(sc * sxy, sc * sxy, sc * sz); G.position.set(e.model.position.x, e.model.position.y + y, e.model.position.z);
         G.rotation.set(rx, yaw, rz, 'YXZ');
     }
-    function _oriFightTick(dt) { var now = _animNow(); _oriU.forEach(function (rec, uid) { try { _oriStep(uid, rec, dt, now); } catch (eO) { console.warn('[origami] a shape failed', eO); _oriRecEnd(uid, rec, unitEntries.get(uid)); } }); }
+    function _oriFightTick(dt) { var now = _animNow(); _oriU.forEach(function (rec, uid) { try { _oriStep(uid, rec, dt, now); } catch (eO) { console.warn('[origami] a shape failed', eO); _oriRecEnd(uid, rec, _ue(uid)); } }); }
     /* a unit that wears a fold status with nobody having folded it here (a guest that joined late, a rebuilt entry): once a unit */
     function _oriWatch(entry, uid) {
         if (entry._ew_oriRace === undefined) { var u0 = _findUnit(uid); if (!u0) return; entry._ew_oriRace = u0.race === 'origami girl'; }
@@ -113884,7 +114043,7 @@ const ThreeRenderer = (function () {
         for (var i = 0; i < us.length; i++) {
             var u = us[i]; if (!u || u.dead) continue;
             if (u.player !== vp && state.fogOfWar && !(_fogVisibleSet && _fogVisibleSet.has(u.x + ',' + u.y))) continue;   // an enemy the viewer cannot see moves nothing
-            var e = unitEntries.get(u.id); if (!e || !e.group) continue;
+            var e = _ue(u.id); if (!e || !e.group) continue;
             e.group.getWorldPosition(v); if (v.y > top) top = v.y;
         }
         if (top === -Infinity) { if (C.y === null) return; top = C.want; }
@@ -122765,7 +122924,7 @@ const ThreeRenderer = (function () {
         ckMouth: function (uid) { try { return _ckMouth(uid); } catch (e) { return null; } },
         shapeInfo: function (uid, fn) {   // the probe's read of a unit's shape state (playtest_shapes.js PEEK); fn(mesh, THREE) = a probe's own look
             try {
-                var e = unitEntries.get(uid), m = _shMesh(e), r = _shU.get(uid); if (!m) return null;
+                var e = _ue(uid), m = _shMesh(e), r = _shU.get(uid); if (!m) return null;
                 if (typeof fn === 'function') return fn(m, THREE);
                 var bx = new THREE.Box3(), v = new THREE.Vector3(), b0 = m.skeleton && m.skeleton.bones[0];
                 m.updateWorldMatrix(true, true); if (b0) b0.getWorldPosition(v);
@@ -123202,7 +123361,7 @@ const ThreeRenderer = (function () {
             if (!cam) return out;
             _plateObjs.forEach(function (po, uid) {
                 if (!po.css2d.visible) return;
-                var ue = unitEntries.get(uid);
+                var ue = _ue(uid);
                 if (!ue || !ue.group || !_pmInScene(ue.group)) return;
                 ue.group.getWorldPosition(_scalePlateVec);
                 var d = _scalePlateVec.distanceTo(cam.position) / ts;
