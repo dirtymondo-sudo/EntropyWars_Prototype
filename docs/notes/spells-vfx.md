@@ -6391,7 +6391,8 @@ fire). Wizard: The Last Page (every page wheels round the target and shuts on it
 violet thread). Beast Tamer: Call the Lion (long grass parts, prints come out), Sic 'Em (a red paw stamped under it, claws both
 sides). Unicorn: Healing Horn. Starfish: Soothe. Bee Queen: Brood (a cell's wax cap bursts). Firefighter: Fireman's Carry (smoke and
 hazard tape at both ends).
-Cast moves (unused clips, one setting a clip): Turned Every Way = Double_Blade_Spin, No Admittance = Block1 (lib 8); Four Faces =
+Cast moves (thread 10 named four of these clips the same morning: a clip has ONE setting, the first row's, so these rows carry
+thread 10's trim and strike, copied word for word): Turned Every Way = Double_Blade_Spin, No Admittance = Block1 (lib 8); Four Faces =
 Punch_Combo_4, East of Eden = golf_drive, Cauldron = kettlebell_swing, Spellsteal = open_door, Sic 'Em =
 Archery_Aim_with_Lateral_Scan (lib 13). The Seraph keeps its own body clips.
 

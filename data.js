@@ -12751,18 +12751,18 @@ const RACE_ABILITIES = {
           element: 'fire', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 100, range: 1,
           statusEffects: [{ id: 'burn', duration: 1 }],
           desc: 'The sword that keeps the way. Deals WEAK physical damage to a Single Enemy beside him and Burns it for 1 round.' },
-        { id: 'chEveryWay', animClip: { name: 'Double_Blade_Spin', lib: 8, ts: 1.2, trim: [0.5, 2.2], strikeAt: 1.4, pinXZ: true },   /* THE LONG TAIL (12-04): its own cast move */ name: 'Turned Every Way', tier: 2, families: ['gatekeeper'], cost: 45, apCost: 1, cooldownRounds: 2, spellType: 'divine',
+        { id: 'chEveryWay', animClip: { name: 'Double_Blade_Spin', lib: 8, ts: 1.3, trim: [0.4, 2.2], strikeAt: 1.26, pinXZ: true },   /* THE LONG TAIL (12-04): its own cast move */ name: 'Turned Every Way', tier: 2, families: ['gatekeeper'], cost: 45, apCost: 1, cooldownRounds: 2, spellType: 'divine',
           element: 'fire', type: 'damage', kind: 'aoe', damageType: 'physical', dmg: 95, range: 0, aoeRadius: 1, aoeOriginSelf: true,
           statusEffects: [{ id: 'burn', duration: 1 }],
           desc: 'The sword goes all the way round him. Deals WEAK physical damage to All Enemies beside him and Burns them for 1 round. Cooldown: 2 rounds.' },
-        { id: 'chNoAdmittance', animClip: { name: 'Block1', lib: 8, ts: 1.2, trim: [0.5, 2.2], strikeAt: 1.23 },   /* THE LONG TAIL (12-04): its own cast move */ name: 'No Admittance', tier: 2, families: ['gatekeeper'], cost: 40, apCost: 1, cooldownRounds: 2, spellType: 'divine',
+        { id: 'chNoAdmittance', animClip: { name: 'Block1', lib: 8, ts: 1.2, trim: [0.6, 2.2], strikeAt: 1.23 },   /* THE LONG TAIL (12-04): its own cast move */ name: 'No Admittance', tier: 2, families: ['gatekeeper'], cost: 40, apCost: 1, cooldownRounds: 2, spellType: 'divine',
           element: 'light', type: 'debuff', kind: 'debuff', noDamage: true, range: 3,
           statusEffects: [{ id: 'taunt', duration: 1 }, { id: 'root', duration: 1 }],
           desc: 'Not on the list. A Single Enemy within 3 is Taunted and Rooted for 1 round. Cooldown: 2 rounds.' },
-        { id: 'chFourFaces', animClip: { name: 'Punch_Combo_4', lib: 13, ts: 1.4, trim: [0.4, 2.4], strikeAt: 0.7, pinXZ: true },   /* THE LONG TAIL (12-04): its own cast move */ name: 'Four Faces', tier: 3, families: ['gatekeeper'], cost: 70, apCost: 1, cooldownRounds: 2, spellType: 'divine',
+        { id: 'chFourFaces', animClip: { name: 'Punch_Combo_4', lib: 13, ts: 1.25, trim: [0.7, 2.4], strikeAt: 1.81, pinXZ: true },   /* THE LONG TAIL (12-04): its own cast move */ name: 'Four Faces', tier: 3, families: ['gatekeeper'], cost: 70, apCost: 1, cooldownRounds: 2, spellType: 'divine',
           type: 'damage', kind: 'multiHit', damageType: 'physical', range: 1, hitDamages: [45, 45, 45, 45],
           desc: 'The man, the lion, the ox and the eagle, one after another. Deals MEDIUM physical damage to a Single Enemy beside him across 4 hits. Cooldown: 2 rounds.' },
-        { id: 'chEastOfEden', animClip: { name: 'golf_drive', lib: 13, ts: 1.2, trim: [0.4, 2.1], strikeAt: 1.2, pinXZ: true },   /* THE LONG TAIL (12-04): its own cast move */ name: 'East of Eden', tier: 4, families: ['gatekeeper'], cost: 95, apCost: 1, cooldownRounds: 3, spellType: 'divine',
+        { id: 'chEastOfEden', animClip: { name: 'golf_drive', lib: 13, ts: 1.3, trim: [0.4, 2.2], strikeAt: 1.25 },   /* THE LONG TAIL (12-04): its own cast move */ name: 'East of Eden', tier: 4, families: ['gatekeeper'], cost: 95, apCost: 1, cooldownRounds: 3, spellType: 'divine',
           element: 'fire', type: 'damage', kind: 'linePush', range: 4, lineWidth: 1, dmg: 150, damageType: 'magic', pushDistance: 3,
           statusEffects: [{ id: 'burn', duration: 2 }],
           desc: 'So he drove out the man. Deals HEAVY magic damage to everything in a line of 4, throws it 3 tiles back and Burns it for 2 rounds. Cooldown: 3 rounds.' },
@@ -14921,13 +14921,13 @@ const RIDER_FOOT_SPELLS = [
       element: 'physical', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 70, range: 4,
       statusEffects: [{ id: 'root', duration: 2 }],
       desc: 'Three stones on a cord, spun and let go. A Single Enemy within 4 takes WEAK physical damage and is Rooted for 2 rounds.' },
-    { id: 'rdQuickStep', name: 'Quick Step', tier: 2, families: ['rider'], cost: 40, apCost: 1, cooldownRounds: 2, spellType: 'human', animClip: { name: 'Roll_Dodge', lib: 8, ts: 1.2, trim: [0.3, 1.83], strikeAt: 1.2, pinXZ: true },   // THE LONG TAIL (12-04): its own cast move
+    { id: 'rdQuickStep', name: 'Quick Step', tier: 2, families: ['rider'], cost: 40, apCost: 1, cooldownRounds: 2, spellType: 'human', animClip: { name: 'Roll_Dodge', lib: 8, ts: 1.3, strikeAt: 1, pinXZ: true },   // THE LONG TAIL (12-04): its own cast move
       type: 'utility', kind: 'escape', range: 0, teleportDistance: 3,
       desc: 'A rider knows how to fall and get up running. Lands up to 3 squares away. Cooldown: 2 rounds.' },
-    { id: 'rdAvenge', name: 'Avenge', tier: 3, families: ['rider'], cost: 60, apCost: 1, spellType: 'human', animClip: { name: 'Lunge_Spin_Kick', lib: 8, ts: 1.15, trim: [0.1, 1.63], strikeAt: 1.3, pinXZ: true },   // THE LONG TAIL (12-04): its own cast move
+    { id: 'rdAvenge', name: 'Avenge', tier: 3, families: ['rider'], cost: 60, apCost: 1, spellType: 'human', animClip: { name: 'Lunge_Spin_Kick', lib: 8, ts: 1.15, strikeAt: 1.19, pinXZ: true },   // THE LONG TAIL (12-04): its own cast move
       element: 'physical', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 130, range: 1, bonusVsStatus: { status: 'marked', mult: 1.5 },
       desc: 'For the raptor. MEDIUM physical damage to an adjacent enemy; the one who killed his mount (Marked) takes half again as much.' },
-    { id: 'rdLastStand', name: 'Last Stand', tier: 4, families: ['rider'], cost: 80, apCost: 1, cooldownRounds: 4, spellType: 'human', animClip: { name: 'Two_Handed_Parry', lib: 8, ts: 1, trim: [0, 1.33], strikeAt: 0.33 },   // THE LONG TAIL (12-04): its own cast move
+    { id: 'rdLastStand', name: 'Last Stand', tier: 4, families: ['rider'], cost: 80, apCost: 1, cooldownRounds: 4, spellType: 'human', animClip: { name: 'Two_Handed_Parry', lib: 8, ts: 1, strikeAt: 0.3 },   // THE LONG TAIL (12-04): its own cast move
       type: 'buff', kind: 'buff', range: 0, statusEffects: [{ id: 'overclock', duration: 2 }, { id: 'indomitable', duration: 1 }],
       desc: 'Nothing left to lose. Overclocked for 2 rounds (+1 ATK stage, +1 MOV) and Indomitable for 1 round: the next killing blow leaves him on 1 HP. Cooldown: 4 rounds.' },
 ];
