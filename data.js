@@ -12312,7 +12312,7 @@ const RACE_ABILITIES = {
           element: 'metal', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 125, range: 5,
           statusEffects: [{ id: 'root', duration: 1 }],
           desc: 'A throwing spear from her back, hard and flat. Deals MEDIUM physical damage to a Single Enemy within 5 and pins it: Rooted for 1 round. Cooldown: 2 rounds.' },
-        { id: 'amCharge', name: 'Charge of the Steppe', tier: 4, families: ['amazon'], cost: 90, apCost: 1, cooldownRounds: 4, spellType: 'human',
+        { id: 'amCharge', name: 'Charge of the Steppe', tier: 4, families: ['amazon'], cost: 90, apCost: 1, cooldownRounds: 4, spellType: 'human', animSlot: 'castShove',   // THE LONG TAIL (12-04): the shoulder shove behind the shield
           type: 'damage', kind: 'tackle', damageType: 'physical', dmg: 150, range: 4, chargeToTarget: true, pushDistance: 2, collisionBonus: 40,
           statusEffects: [{ id: 'stagger', duration: 1 }],
           desc: 'Behind the shield at a dead run. Charges a Single Enemy up to 4 squares away and drives it up to 2 squares along the line: HEAVY physical damage, 40 more if it is crushed into a wall or a body, and Staggers it. Cooldown: 4 rounds.' },
@@ -14917,17 +14917,17 @@ for (const sp of RAT_KING_SPELLS) { sp._race = 'rat'; sp._isRaceAbility = true; 
    pattern): no pool, no kit, no borrow offers them. battle.js _rdDismount puts each into the slot of its mounted row (Pounce → Bolas,
    Tail Sweep → Quick Step, Run Them Down → Avenge, Pack Roar → Last Stand). Family `rider`. */
 const RIDER_FOOT_SPELLS = [
-    { id: 'rdBolas', name: 'Bolas', tier: 1, families: ['rider'], cost: 25, apCost: 1, spellType: 'human',
+    { id: 'rdBolas', name: 'Bolas', tier: 1, families: ['rider'], cost: 25, apCost: 1, spellType: 'human', animClip: { name: 'Over_Shoulder_Throw', lib: 8, ts: 1.25, trim: [2.4, 4.1], strikeAt: 3.47 },   // THE LONG TAIL (12-04): its own cast move
       element: 'physical', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 70, range: 4,
       statusEffects: [{ id: 'root', duration: 2 }],
       desc: 'Three stones on a cord, spun and let go. A Single Enemy within 4 takes WEAK physical damage and is Rooted for 2 rounds.' },
-    { id: 'rdQuickStep', name: 'Quick Step', tier: 2, families: ['rider'], cost: 40, apCost: 1, cooldownRounds: 2, spellType: 'human',
+    { id: 'rdQuickStep', name: 'Quick Step', tier: 2, families: ['rider'], cost: 40, apCost: 1, cooldownRounds: 2, spellType: 'human', animClip: { name: 'Roll_Dodge', lib: 8, ts: 1.3, strikeAt: 1, pinXZ: true },   // THE LONG TAIL (12-04): its own cast move
       type: 'utility', kind: 'escape', range: 0, teleportDistance: 3,
       desc: 'A rider knows how to fall and get up running. Lands up to 3 squares away. Cooldown: 2 rounds.' },
-    { id: 'rdAvenge', name: 'Avenge', tier: 3, families: ['rider'], cost: 60, apCost: 1, spellType: 'human',
+    { id: 'rdAvenge', name: 'Avenge', tier: 3, families: ['rider'], cost: 60, apCost: 1, spellType: 'human', animClip: { name: 'Lunge_Spin_Kick', lib: 8, ts: 1.15, strikeAt: 1.19, pinXZ: true },   // THE LONG TAIL (12-04): its own cast move
       element: 'physical', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 130, range: 1, bonusVsStatus: { status: 'marked', mult: 1.5 },
       desc: 'For the raptor. MEDIUM physical damage to an adjacent enemy; the one who killed his mount (Marked) takes half again as much.' },
-    { id: 'rdLastStand', name: 'Last Stand', tier: 4, families: ['rider'], cost: 80, apCost: 1, cooldownRounds: 4, spellType: 'human',
+    { id: 'rdLastStand', name: 'Last Stand', tier: 4, families: ['rider'], cost: 80, apCost: 1, cooldownRounds: 4, spellType: 'human', animClip: { name: 'Two_Handed_Parry', lib: 8, ts: 1, strikeAt: 0.3 },   // THE LONG TAIL (12-04): its own cast move
       type: 'buff', kind: 'buff', range: 0, statusEffects: [{ id: 'overclock', duration: 2 }, { id: 'indomitable', duration: 1 }],
       desc: 'Nothing left to lose. Overclocked for 2 rounds (+1 ATK stage, +1 MOV) and Indomitable for 1 round: the next killing blow leaves him on 1 HP. Cooldown: 4 rounds.' },
 ];
