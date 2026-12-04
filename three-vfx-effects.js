@@ -92193,6 +92193,922 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     ['nrCaveIn'].forEach(function (id) { if (!SPELL_MAP[id] || !SPELL_MAP[id].aoe) SPELL_MAP[id] = Object.assign({}, SPELL_MAP[id], { aoe: 'b8Quiet_aoe' }); });
     /* ═════════ END THE VFX SWEEP, B8a ═════════ */
 
+    /* ════ 🐺🧛🧟 THE BEASTS AND THE UNDEAD (2026-12-03, spell polish thread 5; mondo: "bring them up to par with the rest of the spells
+       with unique animations and fleshed out vfx ... dont make any code generated sounds"). The weak spells of the Werewolf, the
+       Vampire, the Zombie, the Ghoul, the Catgirl, King Kong, the Dinosaur, the Rat and the Antperson (the Dragon's two breaths and
+       the Kaiju's two were strong on the capture sheet and are left alone): one look a spell, built from MODELS (the moon, the wolf,
+       the crow, the rat and the ants of mondo's animal packs, the fangs, the femur and the ulna, the graveyard pack's tombstones
+       and grave, the wooden coffin and its lid, the meat, the heart, the grenade) and DRAWN sheets (claw rakes, paw prints, the
+       three-toed print, punctures, the kiss, the incisors, the mandibles, the bats, veins, stains, cracks). No bare code shapes, no
+       words, NO SOUND CUES. The travels ride fire()'s windup beat (timed by its holdMs) through _BUG_ON_WINDUP, the hits ride its
+       burst through _CHPG_ON_BURST, the three escapes ride the teleport beat (_ESC_LOOKS): online.js relays all of them, so the
+       guest sees the same (RULE #2). Nothing is drawn on a tile the viewer cannot see (_pzSeen); a prop whose file still streams
+       draws nothing (NO STAND-INS): a race on the board streams its props first (_buWarmBoard). The older shared looks of these
+       rows (the one pair of giant jaws six of them wore, the bracket overlays) are muted (_BU_MUTE). Kill switch
+       window.EW_NO_BU_VFX. Cast clips: data.js `animClip` on 26 rows. Notes: docs/notes/spells-vfx.md "THE BEASTS AND THE UNDEAD". ════ */
+    var _BU = { moon: 0xdfe8ff, redmoon: 0xff4a3a, blood: 0xa81020, gore: 0x7a0a16, fur: 0x6a5846, furDark: 0x3a2e26, bone: 0xe8e2d0, rot: 0x8fbf3a,
+        bile: 0xb8e04a, grave: 0x5a4632, mist: 0xcfd6e6, bat: 0x241620, kiss: 0xff4f8a, acid: 0xc8f03a, jungle: 0x4f9a3a, tooth: 0xf2e3a0,
+        chitin: 0x5a2a1a, rock: 0x7a6a58, white: 0xffffff, smoke: 0x8a8690 };
+    (function () {
+        var A = 'https://cdn.entropywars.net/Assets/', G = 'world/packs/blendervoyage_graveyard/';
+        var P = { buMoon: ['world/props/meshy/Meshy_AI_moon_realistic_0727195427_texture.glb', 'y'], buCoffin: ['world/packs/traps/Coffin_Wood.glb', 'flat'],
+            buLid: ['world/packs/traps/Coffin_Wood_Lid.glb', 'flat'], buTomb1: [G + 'psxg_tombstone_1.glb', 'y'], buTomb2: [G + 'psxg_tombstone_2.glb', 'y'],
+            buTomb3: [G + 'psxg_tombstone_3.glb', 'y'], buGrave: [G + 'psxg_dirt_grave.glb', 'flat'],
+            buMeat: ['world/packs/pizzadoggy_psx_mega_pack/items_and_weapons/meat_1.glb', 'flat'], buHeart: ['world/props/internet_icons/icon_heart.glb', 'y'] };
+        Object.keys(P).forEach(function (k) { if (!_WPN_MODELS[k]) _WPN_MODELS[k] = { url: A + P[k][0], axis: P[k][1], matte: true }; });
+    })();
+    var _BU_RACE_PROPS = { werewolf: ['buMoon', 'fangs'], vampire: ['grenade'], zombie: ['buCoffin', 'buLid', 'buTomb1', 'buTomb2', 'buTomb3', 'buMeat'],
+        ghoul: ['fangs', 'femur', 'ulna', 'buGrave', 'buTomb1', 'buMeat'], catgirl: ['buHeart'], dinosaur: ['fangs'], 'king kong': [], rat: [], antperson: [] };
+    var _BU_RACE_ANIMALS = { werewolf: ['wolf'], 'king kong': ['crow'], rat: ['rat'], antperson: ['ant'] };
+    var _buAsked = {};
+    function _buWarmBoard() {
+        if (typeof state === 'undefined' || !state || !state.units) return;
+        var seen = {};
+        state.units.forEach(function (u) {
+            if (!u || seen[u.race] || !_BU_RACE_PROPS[u.race]) return;
+            seen[u.race] = 1;
+            _BU_RACE_PROPS[u.race].forEach(function (k) { if (!_wpnCache[k]) _wpnDripQueue.unshift(k); });
+            (_BU_RACE_ANIMALS[u.race] || []).forEach(function (k) { if (_buAsked[k]) return; try { if (_animal(k, 10)) _buAsked[k] = 1; } catch (e) {} });   /* the first ask starts the file; asked again until it has landed, then never */
+        });
+    }
+    var _buDrip0 = _wpnDrip;
+    _wpnDrip = function (ms, alive) { var n = _buDrip0(ms, alive); try { _buWarmBoard(); } catch (e) {} return n; };
+    /* dev (the probe): start every prop of the pass, true when all have landed */
+    if (typeof window !== 'undefined') window.EW_BU_WARM = function () {
+        var ok = true;
+        Object.keys(_BU_RACE_PROPS).forEach(function (r) { _BU_RACE_PROPS[r].forEach(function (k) { if (!_wpnReady(k)) ok = false; }); });
+        Object.keys(_BU_RACE_ANIMALS).forEach(function (r) { _BU_RACE_ANIMALS[r].forEach(function (k) { var a = null; try { a = _animal(k, 10); } catch (e) {} if (!a) ok = false; }); });
+        return ok;
+    };
+    function _buOff() { return _catOff('spells') || (typeof window !== 'undefined' && !!window.EW_NO_BU_VFX); }
+    function _buGone(x, y) { return x == null || !_pzSeen(x, y); }
+    function _buH(x, y, ts) { var h = ts * 0.62; try { h = _l4HeadH(x, y, ts); } catch (e) {} return Math.max(ts * 0.3, Math.min(ts * 1.6, h)); }
+    function _buUnitAt(x, y) { try { if (typeof state !== 'undefined' && state.units) for (var i = 0; i < state.units.length; i++) { var u = state.units[i]; if (u && !u.dead && u.x === x && u.y === y) return u; } } catch (e) {} return null; }
+    function _buUnitById(id) { try { if (id != null && typeof state !== 'undefined' && state.units) for (var i = 0; i < state.units.length; i++) { var u = state.units[i]; if (u && u.id === id) return u; } } catch (e) {} return null; }
+    /* the bodies within r squares of (cx, cy): friends of `player` (ally true) or its enemies; never one the viewer cannot see */
+    function _buNear(cx, cy, r, player, ally) {
+        var out = [];
+        try { if (typeof state !== 'undefined' && state.units) state.units.forEach(function (u) {
+            if (!u || u.dead || (u.x === cx && u.y === cy)) return;
+            if (Math.max(Math.abs(u.x - cx), Math.abs(u.y - cy)) > r) return;
+            if (player != null && ((u.player === player) !== !!ally)) return;
+            if (_pzSeen(u.x, u.y)) out.push(u);
+        }); } catch (e) {}
+        return out;
+    }
+    /* tile (x, y) in the frame's own floor coordinates */
+    function _buAt(F, x, y) { var w = _worldPos(x, y); return { x: w.x - F.wp.x, y: w.y - F.wp.y, z: w.z - F.wp.z }; }
+    function _buSpr(F, tex, col, size, x, y, z, add) {
+        var s = _pzSprN(col, size, tex, F.g); s.position.set(x || 0, y || 0, z || 0); if (add) s.material.blending = THREE.AdditiveBlending; return s;
+    }
+
+    /* ── the drawn sheets (white on clear: the material gives the colour) ── */
+    /* n claws raked top to bottom: each a tapering cut, widest in the middle */
+    function _buClawTex(n) {
+        return _pzTex('bu-claw' + n, 192, 256, function (g, w, h) {
+            g.fillStyle = '#ffffff';
+            for (var i = 0; i < n; i++) {
+                var x = w * (0.5 + (i - (n - 1) / 2) * (0.62 / n) * 1.15), bow = (i - (n - 1) / 2) * 9, wd = 17 - Math.abs(i - (n - 1) / 2) * 2;
+                g.beginPath(); g.moveTo(x - 14, 8); g.quadraticCurveTo(x + wd + bow, h * 0.5, x + 12, h - 8); g.quadraticCurveTo(x - wd + bow, h * 0.5, x - 14, 8); g.fill();
+            }
+        });
+    }
+    /* a paw print: the pad and four toes (claws = the wolf's, without = the cat's) */
+    function _buPawTex(claws) {
+        return _pzTex('bu-paw' + (claws ? 1 : 0), 128, 128, function (g, w, h) {
+            g.fillStyle = '#ffffff';
+            g.beginPath(); g.moveTo(w * 0.5, h * 0.48); g.bezierCurveTo(w * 0.86, h * 0.5, w * 0.84, h * 0.92, w * 0.5, h * 0.86); g.bezierCurveTo(w * 0.16, h * 0.92, w * 0.14, h * 0.5, w * 0.5, h * 0.48); g.fill();
+            var t = [[0.2, 0.42, -0.5], [0.39, 0.25, -0.15], [0.61, 0.25, 0.15], [0.8, 0.42, 0.5]];
+            for (var i = 0; i < 4; i++) {
+                g.beginPath(); g.ellipse(w * t[i][0], h * t[i][1], w * 0.085, h * 0.12, t[i][2], 0, 6.29); g.fill();
+                if (claws) { var cx = w * t[i][0] + Math.sin(t[i][2]) * h * 0.16, cy = h * t[i][1] - Math.cos(t[i][2]) * h * 0.16; g.beginPath(); g.moveTo(cx - 4, cy + 5); g.lineTo(cx + Math.sin(t[i][2]) * 14, cy - Math.cos(t[i][2]) * 14); g.lineTo(cx + 4, cy + 5); g.fill(); }
+            }
+        });
+    }
+    /* the three-toed print of something very large */
+    function _buDinoTex() {
+        return _pzTex('bu-dino', 160, 192, function (g, w, h) {
+            g.fillStyle = '#ffffff';
+            g.beginPath(); g.ellipse(w * 0.5, h * 0.74, w * 0.2, h * 0.15, 0, 0, 6.29); g.fill();
+            var a = [-0.5, 0, 0.5];
+            for (var i = 0; i < 3; i++) {
+                g.save(); g.translate(w * 0.5, h * 0.72); g.rotate(a[i]);
+                g.beginPath(); g.moveTo(-13, 0); g.quadraticCurveTo(-16, -h * 0.34, 0, -h * (i === 1 ? 0.66 : 0.56)); g.quadraticCurveTo(16, -h * 0.34, 13, 0); g.fill();
+                g.restore();
+            }
+        });
+    }
+    /* two punctures, each with a run of blood under it */
+    function _buBiteTex() {
+        return _pzTex('bu-bite', 128, 128, function (g, w, h) {
+            for (var i = 0; i < 2; i++) {
+                var x = w * (i ? 0.66 : 0.34);
+                var gr = g.createLinearGradient(0, h * 0.3, 0, h * 0.95); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+                g.fillStyle = gr; g.beginPath(); g.moveTo(x - 5, h * 0.32); g.lineTo(x + 5, h * 0.32); g.lineTo(x + 2, h * (i ? 0.8 : 0.95)); g.lineTo(x - 2, h * (i ? 0.8 : 0.95)); g.fill();
+                g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x, h * 0.3, 11, 0, 6.29); g.fill();
+                g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(x, h * 0.3, 4.5, 0, 6.29); g.fill(); g.globalCompositeOperation = 'source-over';
+            }
+        });
+    }
+    function _buKissTex() {
+        return _pzTex('bu-kiss', 192, 128, function (g, w, h) {
+            g.fillStyle = '#ffffff';
+            g.beginPath(); g.moveTo(w * 0.06, h * 0.5); g.bezierCurveTo(w * 0.22, h * 0.12, w * 0.4, h * 0.08, w * 0.5, h * 0.26); g.bezierCurveTo(w * 0.6, h * 0.08, w * 0.78, h * 0.12, w * 0.94, h * 0.5);
+            g.bezierCurveTo(w * 0.72, h * 0.98, w * 0.28, h * 0.98, w * 0.06, h * 0.5); g.fill();
+            g.globalCompositeOperation = 'destination-out'; g.strokeStyle = '#000'; g.lineWidth = 5;
+            g.beginPath(); g.moveTo(w * 0.1, h * 0.5); g.quadraticCurveTo(w * 0.5, h * 0.62, w * 0.9, h * 0.5); g.stroke();
+            g.lineWidth = 1.5; for (var i = 0; i < 9; i++) { var x = w * (0.2 + i * 0.075); g.beginPath(); g.moveTo(x, h * 0.2); g.lineTo(x + 3, h * 0.86); g.stroke(); }
+        });
+    }
+    /* a crescent of sound, open downward (it travels up the sheet) */
+    function _buArcTex() {
+        return _pzTex('bu-arc', 256, 128, function (g, w, h) {
+            for (var i = 0; i < 3; i++) {
+                g.strokeStyle = 'rgba(255,255,255,' + (0.95 - i * 0.3) + ')'; g.lineWidth = 12 - i * 3; g.lineCap = 'round';
+                g.beginPath(); g.arc(w / 2, h * 1.5, h * (1.36 - i * 0.2), Math.PI * 1.22, Math.PI * 1.78); g.stroke();
+            }
+        });
+    }
+    /* veins climbing from the bottom of the sheet */
+    function _buVeinTex() {
+        return _pzTex('bu-vein', 192, 256, function (g, w, h) {
+            g.strokeStyle = '#ffffff'; g.lineCap = 'round';
+            var seed = 7, R = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+            var grow = function (x, y, a, len, wd, dep) {
+                var x2 = x + Math.sin(a) * len, y2 = y - Math.cos(a) * len;
+                g.lineWidth = wd; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.sin(a + 0.5) * len * 0.5, y - Math.cos(a + 0.5) * len * 0.5, x2, y2); g.stroke();
+                if (dep > 0) { grow(x2, y2, a - 0.25 - R() * 0.5, len * 0.78, wd * 0.7, dep - 1); grow(x2, y2, a + 0.25 + R() * 0.5, len * 0.74, wd * 0.7, dep - 1); }
+            };
+            grow(w * 0.5, h - 4, -0.1, h * 0.26, 9, 4); grow(w * 0.3, h - 4, -0.4, h * 0.2, 6, 3); grow(w * 0.7, h - 4, 0.4, h * 0.2, 6, 3);
+        });
+    }
+    /* a stain on the floor: a ragged pool with drips thrown off it */
+    function _buSplatTex() {
+        return _pzTex('bu-splat', 256, 256, function (g, w, h) {
+            g.fillStyle = '#ffffff';
+            var seed = 11, R = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+            g.beginPath();
+            for (var i = 0; i <= 28; i++) { var a = i / 28 * 6.2832, r = 62 + R() * 34 + (i % 4 === 0 ? 26 : 0); if (i === 0) g.moveTo(w / 2 + Math.cos(a) * r, h / 2 + Math.sin(a) * r); else g.lineTo(w / 2 + Math.cos(a) * r, h / 2 + Math.sin(a) * r); }
+            g.closePath(); g.fill();
+            for (var k = 0; k < 14; k++) { var a2 = R() * 6.2832, r2 = 96 + R() * 24; g.beginPath(); g.arc(w / 2 + Math.cos(a2) * r2, h / 2 + Math.sin(a2) * r2, 3 + R() * 7, 0, 6.29); g.fill(); }
+        });
+    }
+    /* cracks running out of a point */
+    function _buCrackTex() {
+        return _pzTex('bu-crack', 256, 256, function (g, w, h) {
+            g.strokeStyle = '#ffffff'; g.lineCap = 'round';
+            var seed = 5, R = function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+            for (var i = 0; i < 9; i++) {
+                var a = i / 9 * 6.2832 + R() * 0.4, x = w / 2, y = h / 2, wd = 7;
+                for (var s = 0; s < 5; s++) { var l = 16 + R() * 18; a += (R() - 0.5) * 0.9; var x2 = x + Math.cos(a) * l, y2 = y + Math.sin(a) * l; g.lineWidth = wd; g.beginPath(); g.moveTo(x, y); g.lineTo(x2, y2); g.stroke(); x = x2; y = y2; wd *= 0.72; }
+            }
+        });
+    }
+    /* a rat's two incisors, the long way down */
+    function _buIncisorTex() {
+        return _pzTex('bu-incisor', 128, 192, function (g, w, h) {
+            for (var i = 0; i < 2; i++) {
+                var x = w * (i ? 0.52 : 0.14), gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#b9b9b9'); gr.addColorStop(0.5, '#ffffff'); gr.addColorStop(1, '#e8e8e8');
+                g.fillStyle = gr; g.beginPath(); g.moveTo(x, 6); g.lineTo(x + w * 0.34, 6); g.quadraticCurveTo(x + w * 0.36, h * 0.7, x + w * 0.26, h - 8); g.lineTo(x + w * 0.1, h - 8); g.quadraticCurveTo(x - w * 0.02, h * 0.7, x, 6); g.fill();
+            }
+        });
+    }
+    /* one ant mandible: a hooked pincer, its root at the bottom, the hook turned to +x */
+    function _buMandibleTex() {
+        return _pzTex('bu-mandible', 128, 192, function (g, w, h) {
+            g.fillStyle = '#ffffff';
+            g.beginPath(); g.moveTo(w * 0.2, h - 6); g.quadraticCurveTo(w * 0.02, h * 0.4, w * 0.5, h * 0.06); g.quadraticCurveTo(w * 0.86, h * 0.02, w * 0.92, h * 0.22);
+            g.quadraticCurveTo(w * 0.62, h * 0.16, w * 0.46, h * 0.4); g.lineTo(w * 0.6, h * 0.46); g.lineTo(w * 0.44, h * 0.56); g.lineTo(w * 0.56, h * 0.64); g.quadraticCurveTo(w * 0.44, h * 0.8, w * 0.52, h - 6); g.closePath(); g.fill();
+        });
+    }
+    /* half a bat: the wing out to +x, half the body and one ear at the left edge (the hinge) */
+    function _buBatTex() {
+        return _pzTex('bu-bat', 128, 96, function (g, w, h) {
+            g.fillStyle = '#ffffff';
+            g.beginPath(); g.moveTo(0, h * 0.3); g.lineTo(w * 0.1, h * 0.08); g.lineTo(w * 0.16, h * 0.34);
+            g.quadraticCurveTo(w * 0.5, h * 0.02, w * 0.98, h * 0.3);
+            g.quadraticCurveTo(w * 0.86, h * 0.44, w * 0.84, h * 0.7); g.quadraticCurveTo(w * 0.7, h * 0.5, w * 0.6, h * 0.82); g.quadraticCurveTo(w * 0.46, h * 0.56, w * 0.34, h * 0.88);
+            g.quadraticCurveTo(w * 0.24, h * 0.66, w * 0.12, h * 0.8); g.lineTo(0, h * 0.92); g.closePath(); g.fill();
+        });
+    }
+    /* a thin thread, bright in the middle */
+    function _buThreadTex() {
+        return _pzTex('bu-thread', 16, 64, function (g, w, h) { var gr = g.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.5, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+    }
+    /* a gash: a torn lens, darker down its middle */
+    function _buGashTex() {
+        return _pzTex('bu-gash', 192, 96, function (g, w, h) {
+            g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(6, h * 0.5);
+            for (var i = 1; i <= 10; i++) g.lineTo(w * i / 10, h * 0.5 - Math.sin(i / 10 * Math.PI) * h * 0.3 - (i % 2 ? 7 : 0));
+            for (var j = 10; j >= 0; j--) g.lineTo(6 + (w - 12) * j / 10, h * 0.5 + Math.sin(j / 10 * Math.PI) * h * 0.26 + (j % 2 ? 6 : 0));
+            g.closePath(); g.fill();
+            g.fillStyle = 'rgba(0,0,0,0.55)'; g.beginPath(); g.ellipse(w / 2, h / 2, w * 0.36, h * 0.09, 0, 0, 6.29); g.fill();
+        });
+    }
+    function _buLeafTex() {
+        return _pzTex('bu-leaf', 64, 96, function (g, w, h) {
+            g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(w / 2, 4); g.quadraticCurveTo(w - 4, h * 0.4, w / 2, h - 4); g.quadraticCurveTo(4, h * 0.4, w / 2, 4); g.fill();
+            g.globalCompositeOperation = 'destination-out'; g.strokeStyle = 'rgba(0,0,0,0.5)'; g.lineWidth = 2; g.beginPath(); g.moveTo(w / 2, 8); g.lineTo(w / 2, h - 8); g.stroke();
+        });
+    }
+    function _buTuftTex() {
+        return _pzTex('bu-tuft', 48, 64, function (g, w, h) {
+            g.strokeStyle = '#ffffff'; g.lineCap = 'round'; g.lineWidth = 3;
+            for (var i = 0; i < 6; i++) { g.beginPath(); g.moveTo(w / 2, h - 4); g.quadraticCurveTo(w * (0.1 + i * 0.16), h * 0.5, w * (0.02 + i * 0.19), 6 + (i % 2) * 8); g.stroke(); }
+        });
+    }
+
+    /* ── the shared pieces ── */
+    /* a claw rake across the body at (0, y, 0): the sheet sweeps in along its own length in 110 ms, lingers, fades. ang = how it leans */
+    function _buRake(F, n, col, size, y, ang, delay, hot) {
+        var s = _buSpr(F, _buClawTex(n), col, size, 0, y, 0, !!hot); s.material.rotation = ang;
+        var s2 = _buSpr(F, _buClawTex(n), _BU.white, size, 0, y, 0, true); s2.material.rotation = ang;
+        return function (el) {
+            var e = el - delay, k = _sigClamp01(e / 110), dx = -Math.sin(ang), dy = Math.cos(ang), off = (1 - _sigEaseOutCubic(k)) * size * 0.45;
+            s.position.set(dx * off, y + dy * off, 0); s2.position.copy(s.position);
+            s.scale.set(size * 0.75, size * (0.35 + 0.65 * k), 1); s2.scale.copy(s.scale);
+            s.material.opacity = e < 0 ? 0 : 0.95 * _pzEnv(e, 0, 40, 380, 760);
+            s2.material.opacity = e < 0 ? 0 : 0.9 * _pzEnv(e, 0, 30, 90, 240);
+        };
+    }
+    function _buBlood(F, n, y, ang, o) {
+        o = o || {};
+        return _ftBits(F, n, _ftDotTex(), o.cols || [_BU.blood, _BU.gore], { x: o.x || 0, z: o.z || 0, y: y, ang: ang, fan: o.fan != null ? o.fan : 0.8, speed: o.speed || 1.1, up: o.up != null ? o.up : 0.6, size: o.size || 0.045, ms: o.ms || 750, delay: o.delay || 0, spread: 60 });
+    }
+    function _buFur(F, n, y, cols, o) {
+        o = o || {};
+        return _ftBits(F, n, _buTuftTex(), cols || [_BU.fur, _BU.furDark], { y: y, speed: 0.6, up: 0.8, grav: 0.7, size: 0.09, ms: 1000, flut: 0.05, delay: o.delay || 0 });
+    }
+    function _buRocks(F, n, o) {
+        o = o || {};
+        return _ftBits(F, n, _ftRockTex(), [_BU.rock, 0x5a4e42, 0x9a8a76], { x: o.x || 0, z: o.z || 0, y: F.ts * 0.05, speed: o.speed || 0.9, up: o.up || 1.3, grav: 2.2, size: o.size || 0.08, ms: 900, delay: o.delay || 0, jit: o.jit || 0.15 });
+    }
+    function _buPuff(F, n, x, y, z, sprite, tint, o) {
+        o = o || {};
+        var ts = F.ts;
+        for (var i = 0; i < n; i++) { var a = rn(0, 6.283), v = ts * (o.v != null ? o.v : 0.4) * rn(0.4, 1);
+            _pzP(F, x + rn(-1, 1) * ts * (o.r || 0.1), y + rn(0, 1) * ts * (o.h || 0.1), z + rn(-1, 1) * ts * (o.r || 0.1), { sprite: sprite, tint: tint, ml: rn(0.7, 1.2) * (o.ml || 700), size0: ts * rn(0.12, 0.2) * (o.size || 1), size1: ts * rn(0.34, 0.5) * (o.size || 1), vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: rn(10, 50) * (o.up != null ? o.up : 1), drag: 2, opacity0: o.op != null ? o.op : 0.6 }); }
+    }
+    /* a floor sheet that pops in, holds and fades: returns tick(el) */
+    function _buDecal(F, tex, col, size, x, z, o) {
+        o = o || {};
+        var m = _ftFlat(F, tex, col, F.ts * (o.y || 0.03), !!o.add); m.position.x = x || 0; m.position.z = z || 0; m.rotation.z = o.rot != null ? o.rot : rn(0, 6.28);
+        var d = o.delay || 0, inMs = o.inMs || 120, hold = o.hold || 900, out = o.out || 600, op = o.op != null ? o.op : 0.85, grow = o.grow || 0;
+        return function (el) {
+            var e = el - d; if (e < 0) { m.material.opacity = 0; return; }
+            var k = _sigEaseOutCubic(_sigClamp01(e / inMs)), s = size * (0.5 + 0.5 * k) * (1 + grow * _sigClamp01(e / (inMs + hold)));
+            m.scale.set(s, s, 1); m.material.opacity = op * _pzEnv(e, 0, inMs * 0.5, inMs + hold, inMs + hold + out);
+        };
+    }
+    /* THE JAWS of one race: mondo's fangs model and its mirror, hinged at the back, sized and coloured for the biter. `side` = they
+       come in from the caster's side (a wolf's worry) instead of from above and below. Returns { set(open 0..1, fade), g } or null */
+    function _buJaws(F, size, col, yaw, y) {
+        var top = _ftP('fangs', size, null), bot = _ftP('fangs', size, null); if (!top || !bot) return null;
+        var hold = new THREE.Group(); hold.position.y = y; hold.rotation.y = yaw; F.g.add(hold);
+        var hT = new THREE.Group(), hB = new THREE.Group(); hold.add(hT); hold.add(hB);
+        hT.position.z = -size * 0.36; hB.position.z = -size * 0.36;   /* the hinge at the back of the mouth; the front teeth on +Z */
+        top.g.position.z = size * 0.36; bot.g.position.z = size * 0.36; bot.g.scale.y = -1;
+        hT.add(top.g); hB.add(bot.g);
+        [top, bot].forEach(function (B) { B.mats.forEach(function (m) { if (m.color) { m.color.multiplyScalar(1.5); if (col != null) m.color.multiply(new THREE.Color(col)); } m.side = THREE.DoubleSide; }); });
+        return { g: hold, set: function (open, f) { hT.rotation.x = -open * 0.75; hB.rotation.x = open * 0.75; hT.position.y = size * 0.02; hB.position.y = -size * 0.02; _ftVis(top, f); _ftVis(bot, f); } };
+    }
+    /* a bat: two drawn wings on a hinge. flap(t ms), op(f) */
+    function _buBat(parent, size, col) {
+        var g = new THREE.Group(), w = [];
+        for (var i = 0; i < 2; i++) {
+            var piv = new THREE.Group(), geo = new THREE.PlaneGeometry(1, 0.75); geo.translate(0.5, 0, 0);
+            var m = new THREE.Mesh(geo, _pzSolid(col != null ? col : _BU.bat, _buBatTex(), { side: THREE.DoubleSide, depthWrite: false }));
+            m.rotation.x = -Math.PI / 2; m.renderOrder = 159; piv.add(m); piv.scale.set(i ? -size * 0.5 : size * 0.5, size * 0.5, size * 0.5); g.add(piv); w.push({ p: piv, m: m });
+        }
+        g.visible = false; if (parent) parent.add(g);
+        var ph = rn(0, 6.28), sp = rn(0.022, 0.03);
+        return { g: g, flap: function (t) { var a = Math.sin(t * sp + ph) * 0.95; w[0].p.rotation.z = a; w[1].p.rotation.z = -a; },
+            op: function (f) { g.visible = f > 0.02; w[0].m.material.opacity = w[1].m.material.opacity = Math.min(1, f); } };
+    }
+    /* a flock of bats flown by `path(i, el)` -> { x, y, z, f } (f = how visible); each turns to where it is going */
+    function _buBats(F, n, size, path, col) {
+        var bs = []; for (var i = 0; i < n; i++) bs.push({ b: _buBat(F.g, size * rn(0.8, 1.2), col), lx: 0, lz: 0 });
+        return function (el) {
+            for (var j = 0; j < bs.length; j++) {
+                var B = bs[j], P = path(j, el); if (!P || P.f <= 0.02) { B.b.op(0); continue; }
+                B.b.g.position.set(P.x, P.y, P.z); B.b.g.rotation.y = Math.atan2(P.x - B.lx, P.z - B.lz) + Math.PI / 2; B.lx = P.x; B.lz = P.z;
+                B.b.flap(el); B.b.op(P.f);
+            }
+        };
+    }
+    /* flies round a point: small dark dots that never settle */
+    function _buFlies(F, n, x, y, z, r, ms, delay) {
+        var fl = []; for (var i = 0; i < n; i++) { var s = _buSpr(F, _ftDotTex(), 0x14120e, F.ts * 0.035); fl.push({ s: s, a: rn(0, 6.28), b: rn(0, 6.28), sp: rn(0.008, 0.016) * (i % 2 ? 1 : -1), r: r * rn(0.5, 1.1) }); }
+        return function (el) {
+            var f = _pzEnv(el - (delay || 0), 0, 200, ms - 300, ms);
+            for (var j = 0; j < fl.length; j++) { var q = fl[j], a = q.a + el * q.sp; q.s.position.set(x + Math.cos(a) * q.r, y + Math.sin(q.b + el * 0.011) * r * 0.5, z + Math.sin(a * 1.3) * q.r); q.s.material.opacity = 0.9 * f; }
+        };
+    }
+    /* a rigged animal standing in the frame (hidden until shown), or null while its file streams. Its own materials, so it can fade */
+    function _buAnimal(F, key, size, tint, o) {
+        var an = null; try { an = _animal(key, size, { fit: (o && o.fit) || 'length', seed: rn(0, 9) }); } catch (e) { an = null; }
+        if (!an) return null;
+        var mats = [];
+        an.group.traverse(function (n) { if (n.isMesh && n.material) { n.material = [].concat(n.material).map(function (m) { var c = m.clone(); if (tint != null && c.color) { c.color.set(tint); if (c.emissive) c.emissive.set(tint).multiplyScalar(0.45); } mats.push(c); return c; }); if (n.material.length === 1) n.material = n.material[0]; } });
+        var h = new THREE.Group(); h.add(an.group); h.visible = false; F.g.add(h);
+        return { g: h, an: an, op: function (f) { h.visible = f > 0.02; for (var i = 0; i < mats.length; i++) { mats[i].transparent = true; mats[i].opacity = Math.min(1, f); mats[i].depthWrite = f > 0.9; } } };
+    }
+    function _buPlay(A, slot) { try { if (A && A.an && A.an.ctl && A.an.ctl.has && A.an.ctl.has(slot)) A.an.ctl.play(slot, {}); } catch (e) {} }
+
+    var _BU_WIND = {}, _BU_HIT = {}, _BU_MULTI = { raceNinefoldScratch: 1 };
+
+    /* ═══ THE WEREWOLF ═══ */
+    /* POUNCE (windup): his paw prints stamped down the run, one after the other, landing on the hit */
+    _BU_WIND.racePounce = function (sx, sy, p) {
+        if (_buGone(sx, sy) || p.tx == null) return;
+        var F = _nrvFrame(sx, sy), ts = F.ts, d = _ftDir(sx, sy, p.tx, p.ty, F), H = Math.max(300, p.holdMs || 700), C = _psSide(p), n = Math.max(2, Math.round(d.L / ts * 2)), ps = [];
+        for (var i = 0; i < n; i++) { var k = (i + 0.6) / (n + 0.6), sd = (i % 2 ? 1 : -1) * ts * 0.09; var m = _ftFlat(F, _buPawTex(true), i % 2 ? C[0] : _BU.moon, ts * 0.035, true); m.position.set(d.x * d.L * k - d.z * sd, m.position.y, d.z * d.L * k + d.x * sd); _ftAim(m, d); m.scale.set(ts * 0.22, ts * 0.22, 1); ps.push({ m: m, t: H * (0.45 + 0.5 * k) }); }
+        return _sigRunOwned(F.g, H + 900, function (el) { for (var j = 0; j < ps.length; j++) ps[j].m.material.opacity = 0.85 * _pzEnv(el - ps[j].t, 0, 60, 500, 880); });
+    };
+    /* POUNCE (hit): both forepaws rake down across the body, fur and blood, two skidded prints where he landed */
+    _BU_HIT.racePounce = function (p) {
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, h = _buH(p.tx, p.ty, ts), d = _ftDir(p.sx, p.sy, p.tx, p.ty, F), ang = Math.atan2(d.z, d.x);
+        var r1 = _buRake(F, 4, _BU.blood, ts * 0.8, h * 0.62, 0.42, 0), r2 = _buRake(F, 4, _BU.blood, ts * 0.8, h * 0.58, -0.42, 90);
+        var bl = _buBlood(F, 12, h * 0.6, ang, { delay: 60 }), fur = _buFur(F, 7, h * 0.7), pr = [];
+        for (var i = 0; i < 2; i++) { var m = _ftFlat(F, _buPawTex(true), C[0], ts * 0.035, true), sd = (i ? 1 : -1) * ts * 0.13; m.position.set(-d.x * ts * 0.42 - d.z * sd, m.position.y, -d.z * ts * 0.42 + d.x * sd); _ftAim(m, d); pr.push(m); }
+        _ftDust(F, 7, ts * 0.3, 0x8a7a66, { v: 0.7, x: -d.x * ts * 0.4, z: -d.z * ts * 0.4 });
+        try { _sigShake('normal'); } catch (e) {}
+        return _sigRunOwned(F.g, 1300, function (el) {
+            r1(el); r2(el); bl(el); fur(el);
+            for (var j = 0; j < 2; j++) { pr[j].scale.set(ts * 0.24, ts * (0.24 + 0.16 * _sigClamp01(el / 160)), 1); pr[j].material.opacity = 0.8 * _pzEnv(el, 0, 50, 700, 1250); }
+        });
+    };
+    /* the moon hung behind a body, away from the lens: rises, holds, sets. Returns tick(el) */
+    function _buMoonRise(F, size, col, total, yTop) {
+        var M = _ftP('buMoon', size, F.g); if (!M) return function () {};
+        _ftLit(M, 1.7); if (col != null) M.mats.forEach(function (m) { if (m.color) m.color.multiply(new THREE.Color(col)); });
+        var cd = _nbCamDir(F), ts = F.ts, glow = _buSpr(F, _sigGlowTex(), col != null ? col : _BU.moon, size * 2.4, 0, 0, 0, true);
+        return function (el) {
+            var up = _sigEaseOutCubic(_sigClamp01(el / 520)), f = _pzEnv(el, 0, 260, total - 420, total);
+            M.g.position.set(-cd.x * ts * 0.9, yTop * (0.25 + 0.75 * up), -cd.z * ts * 0.9); M.g.rotation.y = el * 0.0002; _ftVis(M, f);
+            glow.position.copy(M.g.position); glow.material.opacity = 0.32 * f;
+        };
+    }
+    /* HOWL (windup): the moon comes up behind him and the howl goes up to it in crescents */
+    _BU_WIND.raceHowl = function (sx, sy, p) {
+        if (_buGone(sx, sy)) return;
+        var F = _nrvFrame(sx, sy), ts = F.ts, h = _buH(sx, sy, ts), H = Math.max(300, p.holdMs || 700), total = H + 1500;
+        var moon = _buMoonRise(F, ts * 0.85, null, total, h + ts * 0.7), arcs = [];
+        for (var i = 0; i < 5; i++) { var s = _buSpr(F, _buArcTex(), _BU.moon, ts * 0.4, 0, h, 0, true); arcs.push({ s: s, t: H * 0.55 + i * 150 }); }
+        return _sigRunOwned(F.g, total, function (el) {
+            moon(el);
+            for (var j = 0; j < arcs.length; j++) { var e = el - arcs[j].t, k = _sigClamp01(e / 700); arcs[j].s.position.y = h + ts * 0.1 + k * ts * 1.0; arcs[j].s.scale.set(ts * (0.3 + 0.75 * k), ts * (0.15 + 0.36 * k), 1); arcs[j].s.material.opacity = e < 0 ? 0 : 0.85 * (1 - k) * Math.min(1, e / 60); }
+        });
+    };
+    /* HOWL (hit): the pack answers: a pale wolf fades in beside every friend it reached, lifts its head and is gone; a print under each */
+    _BU_HIT.raceHowl = function (p) {
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, me = _buUnitById(p.uid) || _buUnitAt(p.tx, p.ty), al = me ? _buNear(p.tx, p.ty, 2, me.player, true) : [], ws = [];
+        al.concat([{ x: p.tx, y: p.ty, self: 1 }]).forEach(function (u, i) {
+            var at = _buAt(F, u.x, u.y), pr = _ftFlat(F, _buPawTex(true), C[0], ts * 0.04, true); pr.position.x = at.x; pr.position.z = at.z; pr.rotation.z = 0;
+            var W = u.self ? null : _buAnimal(F, 'wolf', ts * 0.62, 0xcfe0ff);
+            if (W) { var cd = _nbCamDir(F); W.g.position.set(at.x - cd.z * ts * 0.36, at.y, at.z + cd.x * ts * 0.36); W.g.rotation.y = Math.atan2(cd.x, cd.z) + 0.5; _buPlay(W, 'idle'); }
+            ws.push({ W: W, pr: pr, d: 80 + i * 90 });
+        });
+        _sigShockRing3D(p.tx, p.ty, { color: C[0], r0: ts * 0.3, r1: ts * 2.5, ms: 620 });
+        return _sigRunOwned(F.g, 1900, function (el) {
+            for (var j = 0; j < ws.length; j++) { var e = el - ws[j].d; ws[j].pr.scale.set(ts * 0.5, ts * 0.5, 1); ws[j].pr.material.opacity = 0.75 * _pzEnv(e, 0, 120, 1000, 1600);
+                if (ws[j].W) { ws[j].W.op(0.62 * _pzEnv(e, 0, 260, 1150, 1700)); ws[j].W.g.rotation.x = -0.32 * _pzEnv(e, 200, 520, 1000, 1500); } }
+        });
+    };
+    /* BITE (hit): the wolf's jaws come in from his side, clamp on the shoulder and worry it twice; fur, blood */
+    _BU_HIT.raceBite = function (p) {
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts, h = _buH(p.tx, p.ty, ts), d = _ftDir(p.sx, p.sy, p.tx, p.ty, F), ang = Math.atan2(-d.z, -d.x);
+        var J = _buJaws(F, ts * 0.5, 0xfff0d8, d.yaw, h * 0.72), bl = _buBlood(F, 10, h * 0.7, ang, { delay: 120, speed: 0.8 }), fur = _buFur(F, 6, h * 0.75, null, { delay: 150 });
+        var mark = _buSpr(F, _buBiteTex(), _BU.blood, ts * 0.3, 0, h * 0.72, 0);
+        try { _sigShake('light'); } catch (e) {}
+        return _sigRunOwned(F.g, 1200, function (el) {
+            if (J) { var cl = _sigClamp01(el / 110), open = el < 110 ? 1 - cl : (el > 520 ? _sigClamp01((el - 520) / 160) : 0), wor = el > 110 && el < 520 ? Math.sin((el - 110) * 0.031) * ts * 0.07 : 0;
+                J.g.position.set(-d.x * ts * (0.34 * (1 - cl)) - d.z * wor, h * 0.72, -d.z * ts * (0.34 * (1 - cl)) + d.x * wor); J.set(open, _pzEnv(el, 0, 40, 560, 760)); }
+            mark.material.opacity = 0.9 * _pzEnv(el, 520, 600, 900, 1200); bl(el); fur(el);
+        });
+    };
+    /* FERAL DIVE (hit): both sets of claws straight down out of the air, the floor cracks, stone jumps */
+    _BU_HIT.raceFeralDive = function (p) {
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, h = _buH(p.tx, p.ty, ts);
+        var r1 = _buRake(F, 4, C[0], ts * 1.25, h * 0.75, 0.16, 0, true), r2 = _buRake(F, 4, _BU.blood, ts * 1.25, h * 0.75, -0.16, 40);
+        var cr = _buDecal(F, _buCrackTex(), 0x120c0a, ts * 1.5, 0, 0, { hold: 1100, out: 500, op: 0.9 }), rk = _buRocks(F, 10, { delay: 40 }), bl = _buBlood(F, 12, h * 0.5, null, { fan: 3.2, delay: 50 }), fur = _buFur(F, 6, h * 0.7);
+        _ftDust(F, 10, ts * 0.35, 0x8a7a66, { v: 1.1 }); _sigShockRing3D(p.tx, p.ty, { color: C[0], r0: ts * 0.2, r1: ts * 1.2, ms: 380 });
+        try { _sigShake('hard'); } catch (e) {}
+        return _sigRunOwned(F.g, 1800, function (el) { r1(el); r2(el); cr(el); rk(el); bl(el); fur(el); });
+    };
+    /* BLOOD FRENZY (windup): a red moon behind him, and the scent of the weakest one laid out in drops along the floor */
+    _BU_WIND.raceBloodFrenzy = function (sx, sy, p) {
+        if (_buGone(sx, sy) || p.tx == null) return;
+        var F = _nrvFrame(sx, sy), ts = F.ts, h = _buH(sx, sy, ts), d = _ftDir(sx, sy, p.tx, p.ty, F), H = Math.max(300, p.holdMs || 700), total = H + 900;
+        var moon = _buMoonRise(F, ts * 0.7, _BU.redmoon, total, h + ts * 0.65), n = Math.max(3, Math.round(d.L / ts * 3)), dr = [];
+        for (var i = 0; i < n; i++) { var k = (i + 1) / (n + 1), m = _ftFlat(F, _buSplatTex(), _BU.blood, ts * 0.03, false); m.position.x = d.x * d.L * k + rn(-1, 1) * ts * 0.06; m.position.z = d.z * d.L * k + rn(-1, 1) * ts * 0.06; m.rotation.z = rn(0, 6.28); var s = ts * rn(0.1, 0.17); m.scale.set(s, s, 1); dr.push({ m: m, t: H * 0.25 + H * 0.5 * k }); }
+        return _sigRunOwned(F.g, total, function (el) { moon(el); for (var j = 0; j < dr.length; j++) dr[j].m.material.opacity = 0.9 * _pzEnv(el - dr[j].t, 0, 60, 700, 1100); });
+    };
+    /* BLOOD FRENZY (hit): three rakes, left, right, then straight down the middle; the floor takes the rest */
+    _BU_HIT.raceBloodFrenzy = function (p) {
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts, h = _buH(p.tx, p.ty, ts), d = _ftDir(p.sx, p.sy, p.tx, p.ty, F), ang = Math.atan2(d.z, d.x);
+        var rk = [_buRake(F, 4, _BU.blood, ts * 0.9, h * 0.62, 0.7, 0), _buRake(F, 4, _BU.blood, ts * 0.9, h * 0.6, -0.7, 130), _buRake(F, 3, _BU.redmoon, ts * 1.15, h * 0.6, 0, 270, true)];
+        var bl = [_buBlood(F, 9, h * 0.6, ang + 0.6, {}), _buBlood(F, 9, h * 0.6, ang - 0.6, { delay: 130 }), _buBlood(F, 16, h * 0.6, ang, { delay: 270, speed: 1.5, fan: 1.2 })];
+        var st = _buDecal(F, _buSplatTex(), _BU.gore, ts * 1.1, d.x * ts * 0.25, d.z * ts * 0.25, { delay: 300, hold: 1300, out: 700, op: 0.85 }), fur = _buFur(F, 9, h * 0.7);
+        _fxDelay(function () { try { _sigShake('hard'); } catch (e) {} }, 270);
+        try { _sigShake('light'); } catch (e) {}
+        return _sigRunOwned(F.g, 2400, function (el) { for (var i = 0; i < 3; i++) { rk[i](el); bl[i](el); } st(el); fur(el); });
+    };
+
+    /* ═══ THE VAMPIRE ═══ */
+    /* LIFETAP (hit): two punctures open on the neck and the blood leaves in a thread of drops, across the air and into his mouth */
+    _BU_HIT.raceLifetap = function (p) {
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts, h = _buH(p.tx, p.ty, ts), d = _ftDir(p.tx, p.ty, p.sx, p.sy, F), hc = _buH(p.sx, p.sy, ts);
+        var mark = _buSpr(F, _buBiteTex(), _BU.blood, ts * 0.34, 0, h * 0.82, 0), dr = [];
+        for (var i = 0; i < 18; i++) { var s = _buSpr(F, _ftDotTex(), i % 3 ? _BU.blood : 0xe01830, ts * rn(0.05, 0.09)); dr.push({ s: s, t: 120 + i * 45, w: rn(-1, 1) * ts * 0.05 }); }
+        var sip = _buSpr(F, _sigGlowTex(), _BU.blood, ts * 0.5, d.x * d.L, hc * 0.86, d.z * d.L, true);
+        return _sigRunOwned(F.g, 1700, function (el) {
+            mark.material.opacity = 0.95 * _pzEnv(el, 0, 80, 1100, 1600); mark.scale.setScalar(ts * (0.3 + 0.05 * Math.sin(el * 0.02)));
+            for (var j = 0; j < dr.length; j++) { var e = el - dr[j].t, k = _sigClamp01(e / 520), q = dr[j];
+                q.s.position.set(d.x * d.L * k - d.z * q.w, h * 0.82 + (hc * 0.86 - h * 0.82) * k + Math.sin(k * Math.PI) * ts * 0.22, d.z * d.L * k + d.x * q.w); q.s.material.opacity = (e > 0 && k < 1) ? 0.95 : 0; }
+            sip.material.opacity = 0.5 * _pzEnv(el, 500, 700, 1200, 1600) * (0.7 + 0.3 * Math.sin(el * 0.03));
+        });
+    };
+    /* SMOKE SCREEN (windup): the canister lobbed from the hand, tumbling, down on the middle square as the cast lands */
+    _BU_WIND.sharedSmokeScreen = function (sx, sy, p) {
+        if (_buGone(sx, sy) || p.tx == null) return;
+        var F = _nrvFrame(sx, sy), ts = F.ts, d = _ftDir(sx, sy, p.tx, p.ty, F), H = Math.max(300, p.holdMs || 700), t0 = H * 0.55, bt = _ftBeat(sx, sy, H);
+        var can = _ftP('grenade', ts * 0.16, F.g); if (!can) { _sigDisposeGroup(F.g); return; }
+        _ftLit(can, 1.6);
+        var h0 = _ftBone(p.uid, F, ['RightHand'], { x: 0, y: ts * 0.45, z: 0 });
+        return _sigRunOwned(F.g, H + 60, function (el) {
+            var HH = bt.H(); if (el < t0 || el > HH + 40) { _ftVis(can, 0); return; }
+            var e = _sigClamp01((el - t0) / Math.max(60, HH - t0));
+            can.g.position.set(h0.x + (d.x * d.L - h0.x) * e, h0.y * (1 - e) + ts * 0.06 * e + Math.sin(e * Math.PI) * ts * 0.7, h0.z + (d.z * d.L - h0.z) * e); can.g.rotation.x = el * 0.02; can.g.rotation.z = el * 0.013; _ftVis(can, 1);
+            if (Math.random() < 0.5) _pzP(F, can.g.position.x, can.g.position.y, can.g.position.z, { sprite: 'smoke-soft', tint: _BU.smoke, ml: 380, size0: ts * 0.06, size1: ts * 0.2, vz: 20, opacity0: 0.5 });
+        });
+    };
+    /* SMOKE SCREEN (hit): the canister spins on the floor and the smoke banks out square by square until the 3x3 is full */
+    _BU_HIT.sharedSmokeScreen = function (p) {
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts, can = _ftP('grenade', ts * 0.16, F.g), n = 0;
+        if (can) { _ftLit(can, 1.6); can.g.position.y = ts * 0.06; can.g.rotation.z = Math.PI / 2; }
+        return _sigRunOwned(F.g, 1500, function (el) {
+            if (can) { can.g.rotation.y = el * 0.03; _ftVis(can, _pzEnv(el, 0, 30, 1100, 1450)); }
+            while (n < 46 && n * 22 < el) { var rr = ts * (0.15 + 1.35 * Math.min(1, n / 30)), a = n * 2.4;
+                _buPuff(F, 3, Math.cos(a) * rr * rn(0.3, 1), ts * 0.1, Math.sin(a) * rr * rn(0.3, 1), n % 2 ? 'smoke' : 'smoke-soft', n % 3 === 0 ? 0x2e2c34 : n % 3 === 1 ? 0xeeeef4 : 0x6a6874, { v: 0.25, ml: 2600, size: 2.6, op: 1, up: 0.7, h: 0.7 }); n++; }
+        });
+    };
+    /* MIST FORM (windup): the body comes apart into bats and mist: they boil up off him and stream to where he will stand */
+    _BU_WIND.raceMistForm = function (sx, sy, p) {
+        if (_buGone(sx, sy)) return;
+        var F = _nrvFrame(sx, sy), ts = F.ts, h = _buH(sx, sy, ts), H = Math.max(300, p.holdMs || 700);
+        var ph = []; for (var i = 0; i < 12; i++) ph.push({ a: rn(0, 6.28), r: rn(0.25, 0.7), y: rn(0.3, 1.2), sp: rn(0.004, 0.008) * (i % 2 ? 1 : -1), d: rn(0, 200) });
+        var t0 = H * 0.6, bats = _buBats(F, 12, ts * 0.34, function (i, el) {
+            var q = ph[i], e = el - t0 - q.d; if (e < 0) return null;
+            var k = _sigClamp01(e / 900), a = q.a + e * q.sp, rr = ts * q.r * (0.3 + 1.2 * k), x = Math.cos(a) * rr, z = Math.sin(a) * rr;
+            return { x: x, y: h * q.y + k * ts * 0.9, z: z, f: Math.min(1, e / 80) * (1 - k * k) };
+        }), n = 0;
+        return _sigRunOwned(F.g, t0 + 1200, function (el) {
+            bats(el);
+            while (n < 16 && el > t0 - 150 + n * 30) { _buPuff(F, 1, 0, h * rn(0.1, 0.9), 0, 'smoke-soft', _BU.mist, { v: 0.5, r: 0.14, ml: 800, size: 1.3, op: 0.5 }); n++; }
+        });
+    };
+    /* BAT SWARM (windup): the bats pour out of his cloak and cross to the squares in a stream */
+    _BU_WIND.raceBatSwarm = function (sx, sy, p) {
+        if (_buGone(sx, sy) || p.tx == null) return;
+        var F = _nrvFrame(sx, sy), ts = F.ts, h = _buH(sx, sy, ts), d = _ftDir(sx, sy, p.tx, p.ty, F), H = Math.max(300, p.holdMs || 700), t0 = H * 0.4, bt = _ftBeat(sx, sy, H);
+        var q = []; for (var i = 0; i < 14; i++) q.push({ d: i * (H - t0) * 0.045, w: rn(-1, 1), u: rn(-1, 1), ph: rn(0, 6.28) });
+        var bats = _buBats(F, 14, ts * 0.36, function (i, el) {
+            var HH = bt.H(), e = el - t0 - q[i].d; if (e < 0 || el > HH + 120) return null;
+            var k = _sigClamp01(e / Math.max(120, HH - t0 - q[i].d)), sw = Math.sin(k * Math.PI);
+            return { x: d.x * d.L * k - d.z * q[i].w * ts * 0.3 * sw, y: h * 0.8 + sw * ts * 0.5 + q[i].u * ts * 0.14 * sw + Math.sin(el * 0.02 + q[i].ph) * ts * 0.04, z: d.z * d.L * k + d.x * q[i].w * ts * 0.3 * sw, f: Math.min(1, e / 60) };
+        });
+        return _sigRunOwned(F.g, H + 160, function (el) { bats(el); });
+    };
+    /* BAT SWARM (hit): the cloud wheels over the 3x3, drops on each body in it, and goes home red */
+    _BU_HIT.raceBatSwarm = function (p) {
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, me = _buUnitById(p.uid) || _buUnitAt(p.sx, p.sy), foes = me ? _buNear(p.tx, p.ty, 1, me.player, false) : [], cen = _buUnitAt(p.tx, p.ty);
+        if (cen && me && cen.player !== me.player) foes.push(cen);
+        var home = _ftDir(p.tx, p.ty, p.sx, p.sy, F), q = [], bl = [];
+        for (var i = 0; i < 16; i++) { var f = foes.length ? foes[i % foes.length] : null, at = f ? _buAt(F, f.x, f.y) : { x: 0, y: 0, z: 0 }; q.push({ a: i / 16 * 6.283, r: rn(0.7, 1.35), y: rn(0.9, 1.4), sp: rn(0.006, 0.009), dip: 300 + (i % 4) * 110, at: at, has: !!f }); }
+        foes.forEach(function (f, i) { var at = _buAt(F, f.x, f.y); bl.push(_buBlood(F, 8, _buH(f.x, f.y, ts) * 0.7, null, { x: at.x, z: at.z, fan: 3.2, delay: 330 + i * 60, speed: 0.7 })); });
+        var bats = _buBats(F, 16, ts * 0.36, function (i, el) {
+            var Q = q[i], a = Q.a + el * Q.sp, x = Math.cos(a) * ts * Q.r, z = Math.sin(a) * ts * Q.r, y = ts * Q.y;
+            var dp = Q.has ? _pzEnv(el, Q.dip, Q.dip + 130, Q.dip + 190, Q.dip + 330) : 0; x += (Q.at.x - x) * dp; z += (Q.at.z - z) * dp; y += (ts * 0.45 - y) * dp;
+            var out = _sigClamp01((el - 900) / 600); if (!home.self) { x += (home.x * home.L - x) * out * out; z += (home.z * home.L - z) * out * out; }
+            return { x: x, y: y + out * ts * 0.2, z: z, f: Math.min(1, el / 80) * (1 - _sigClamp01((el - 1300) / 200)) };
+        }, null);
+        var ring = _ftFlat(F, _sigRingTex(), C[0], ts * 0.03, true), red = [];
+        for (var k = 0; k < 6; k++) red.push({ s: _buSpr(F, _ftDotTex(), 0xe01830, ts * 0.07), t: 950 + k * 70 });
+        return _sigRunOwned(F.g, 1700, function (el) {
+            bats(el); for (var j = 0; j < bl.length; j++) bl[j](el);
+            var rs = ts * (1 + 2.1 * _sigEaseOutCubic(_sigClamp01(el / 360))); ring.scale.set(rs, rs, 1); ring.material.opacity = 0.55 * _pzEnv(el, 0, 60, 500, 1000);
+            for (var r = 0; r < red.length; r++) { var e = el - red[r].t, kk = _sigClamp01(e / 500); red[r].s.position.set(home.x * home.L * kk, ts * (0.5 + 0.3 * Math.sin(kk * Math.PI)), home.z * home.L * kk); red[r].s.material.opacity = (!home.self && e > 0 && kk < 1) ? 0.95 : 0; }
+        });
+    };
+    /* THRALL BITE (hit): the punctures, then four red threads go taut from the victim's limbs up to a bat that holds them: his now */
+    _BU_HIT.raceThrallBite = function (p) {
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts, h = _buH(p.tx, p.ty, ts);
+        var mark = _buSpr(F, _buBiteTex(), _BU.blood, ts * 0.34, 0, h * 0.82, 0), bl = _buBlood(F, 6, h * 0.8, null, { fan: 3.2, speed: 0.5 });
+        var top = h + ts * 0.75, bat = _buBat(F.g, ts * 0.5, 0x3a1420), th = [], ends = [[-0.2, 0.55], [0.2, 0.55], [-0.12, 0.98], [0.12, 0.98]];
+        for (var i = 0; i < 4; i++) { var tg = new THREE.Group(), tm = _pzGlow(0xff2a3a, _buThreadTex()); F.g.add(tg); for (var c = 0; c < 2; c++) { var pl = _pzMesh(new THREE.PlaneGeometry(ts * 0.035, 1), tm, tg, 0, 0, 0); pl.rotation.y = c * Math.PI / 2; } th.push({ g: tg, m: tm }); }
+        var cd = _nbCamDir(F), eyes = _buSpr(F, _sigGlowTex(), 0xff2020, ts * 0.22, cd.x * ts * 0.1, h * 0.92, cd.z * ts * 0.1, true);
+        return _sigRunOwned(F.g, 2100, function (el) {
+            mark.material.opacity = 0.95 * _pzEnv(el, 0, 80, 700, 1100); bl(el);
+            var k = _sigEaseOutCubic(_sigClamp01((el - 350) / 380)), f = _pzEnv(el, 350, 520, 1650, 2050), jerk = Math.sin(el * 0.012) * ts * 0.03;
+            bat.g.position.set(0, top + (1 - k) * ts * 0.8 + Math.sin(el * 0.006) * ts * 0.03, 0); bat.g.rotation.y = Math.atan2(cd.x, cd.z); bat.flap(el); bat.op(f);
+            for (var j = 0; j < 4; j++) {
+                var ex = -cd.z * ends[j][0] * ts + (j % 2 ? jerk : -jerk), ez = cd.x * ends[j][0] * ts, ey = h * ends[j][1];
+                _pzSpan(th[j].g, { x: ex, y: ey, z: ez }, { x: 0, y: bat.g.position.y, z: 0 }); th[j].m.opacity = 0.85 * f * k;
+            }
+            eyes.material.opacity = 0.8 * f * (0.6 + 0.4 * Math.sin(el * 0.02));
+        });
+    };
+
+    /* ═══ THE ZOMBIE ═══ */
+    /* ZOMBIE RUSH (hit): a mouthful torn off: meat tumbles away, bile and blood on the floor, the flies find it at once */
+    _BU_HIT.raceZombieRush = function (p) {
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts, h = _buH(p.tx, p.ty, ts), d = _ftDir(p.sx, p.sy, p.tx, p.ty, F), ang = Math.atan2(d.z, d.x);
+        var rk = _buRake(F, 5, _BU.rot, ts * 0.8, h * 0.6, 0.3, 0), bl = _buBlood(F, 12, h * 0.6, ang, {}), bile = _buBlood(F, 8, h * 0.6, ang, { cols: [_BU.bile, _BU.rot], delay: 60, speed: 0.8 });
+        var st = _buDecal(F, _buSplatTex(), 0x5a6a1a, ts * 0.95, d.x * ts * 0.3, d.z * ts * 0.3, { delay: 200, hold: 1200, out: 600, op: 0.8 }), fl = _buFlies(F, 8, 0, h * 0.7, 0, ts * 0.3, 1700, 300), mt = [];
+        for (var i = 0; i < 3; i++) { var M = _ftP('buMeat', ts * 0.2, F.g); if (M) { _ftLit(M, 1.5); mt.push({ M: M, a: ang + rn(-0.8, 0.8), v: rn(0.5, 0.9), r: rn(4, 9) }); } }
+        _ftDust(F, 6, ts * 0.28, 0x6a6a52, { v: 0.6 });
+        try { _sigShake('normal'); } catch (e) {}
+        return _sigRunOwned(F.g, 2000, function (el) {
+            rk(el); bl(el); bile(el); st(el); fl(el);
+            for (var j = 0; j < mt.length; j++) { var q = mt[j], t = el / 1000, y = Math.max(ts * 0.04, h * 0.6 + ts * 1.0 * t - ts * 2.6 * t * t), land = y <= ts * 0.041, tt = land ? Math.min(t, 0.75) : t;
+                q.M.g.position.set(Math.cos(q.a) * q.v * ts * tt * 1.3, y, Math.sin(q.a) * q.v * ts * tt * 1.3); if (!land) { q.M.g.rotation.x = t * q.r; q.M.g.rotation.z = t * q.r * 0.7; } _ftVis(q.M, _pzEnv(el, 0, 40, 1500, 1950)); }
+        });
+    };
+    /* INFECT (hit): the bite goes green: veins climb the body from the feet, boils burst, the flies settle in: one of the horde now */
+    _BU_HIT.raceInfect = function (p) {
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, h = _buH(p.tx, p.ty, ts), cd = _nbCamDir(F);
+        var geo = new THREE.PlaneGeometry(1, 1); geo.translate(0, 0.5, 0);
+        var v = _pzMesh(geo, _pzGlow(_BU.rot, _buVeinTex()), F.g, cd.x * ts * 0.12, 0, cd.z * ts * 0.12); v.rotation.y = Math.atan2(cd.x, cd.z);
+        var v2 = _pzMesh(geo, _pzSolid(0x2a3a12, _buVeinTex(), { side: THREE.DoubleSide, depthWrite: false }), F.g, cd.x * ts * 0.11, 0, cd.z * ts * 0.11); v2.rotation.y = v.rotation.y;
+        var mark = _buSpr(F, _buBiteTex(), _BU.bile, ts * 0.3, 0, h * 0.75, 0), fl = _buFlies(F, 10, 0, h * 0.95, 0, ts * 0.24, 2100, 500), n = 0;
+        var ring = _ftFlat(F, _sigRingTex(), C[0], ts * 0.03, true), bile = _buBlood(F, 8, h * 0.7, null, { cols: [_BU.bile, _BU.rot], fan: 3.2, speed: 0.5 });
+        return _sigRunOwned(F.g, 2300, function (el) {
+            var k = _sigEaseOutCubic(_sigClamp01((el - 120) / 900)), f = _pzEnv(el, 120, 300, 1700, 2250);
+            v.scale.set(ts * 0.62, h * 1.05 * (0.08 + 0.92 * k), 1); v2.scale.copy(v.scale); v.material.opacity = 0.75 * f * (0.75 + 0.25 * Math.sin(el * 0.012)); v2.material.opacity = 0.8 * f;
+            mark.material.opacity = 0.95 * _pzEnv(el, 0, 80, 500, 900); fl(el); bile(el);
+            var rs = ts * (0.5 + 0.7 * _sigClamp01(el / 400)); ring.scale.set(rs, rs, 1); ring.material.opacity = 0.6 * _pzEnv(el, 0, 60, 300, 700);
+            while (n < 7 && el > 350 + n * 190) { _pzP(F, rn(-1, 1) * ts * 0.14, h * rn(0.2, 0.9), rn(-1, 1) * ts * 0.14, { sprite: 'poison-bubble', tint: _BU.bile, ml: 520, size0: ts * 0.05, size1: ts * 0.14, vz: 26, opacity0: 0.9 }); n++; }
+        });
+    };
+    /* OUTBREAK (windup): patient zero comes down in a pine box, end over end */
+    _BU_WIND.raceOutbreak = function (sx, sy, p) {
+        if (p.tx == null || _buGone(p.tx, p.ty)) return;
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts, H = Math.max(300, p.holdMs || 700), t0 = H * 0.35, bt = _ftBeat(sx, sy, H);
+        var box = _ftP('buCoffin', ts * 1.0, F.g), lid = _ftP('buLid', ts * 1.0, F.g); if (!box || !lid) { _sigDisposeGroup(F.g); return; }
+        _ftLit(box, 1.6); _ftLit(lid, 1.6);
+        var sh = _ftFlat(F, _sigGlowTex(), 0x000000, ts * 0.025, false);
+        return _sigRunOwned(F.g, H + 60, function (el) {
+            var HH = bt.H(); if (el < t0 || el > HH + 30) { _ftVis(box, 0); _ftVis(lid, 0); sh.material.opacity = 0; return; }
+            var e = _sigClamp01((el - t0) / Math.max(80, HH - t0)), y = ts * (0.12 + 5.5 * (1 - e * e));
+            box.g.position.y = y; lid.g.position.y = y + ts * 0.12; box.g.rotation.z = lid.g.rotation.z = (1 - e) * 2.2; box.g.rotation.y = lid.g.rotation.y = 0.5; _ftVis(box, Math.min(1, (el - t0) / 80)); _ftVis(lid, Math.min(1, (el - t0) / 80));
+            var ss = ts * (1.6 - 0.8 * e); sh.scale.set(ss, ss, 1); sh.material.opacity = 0.5 * e;
+        });
+    };
+    /* OUTBREAK (hit): the box breaks on the floor, the lid goes spinning, and the rot rolls out over the 5x5: the stain creeps,
+       the stones of the ones who had it first heave up out of the floor */
+    _BU_HIT.raceOutbreak = function (p) {
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, R = p.aoeRadius != null ? p.aoeRadius : 2;
+        var box = _ftP('buCoffin', ts * 1.0, F.g), lid = _ftP('buLid', ts * 1.0, F.g), st = [];
+        if (box) { _ftLit(box, 1.6); box.g.position.y = ts * 0.12; box.g.rotation.y = 0.5; } if (lid) _ftLit(lid, 1.6);
+        var stain = _buDecal(F, _buSplatTex(), 0x4a5a14, ts * (R * 2 + 0.6), 0, 0, { inMs: 700, hold: 1500, out: 900, op: 0.6, grow: 0.12 });
+        var glow = _buDecal(F, _buSplatTex(), _BU.rot, ts * (R * 2 + 0.2), 0, 0, { inMs: 600, hold: 500, out: 900, op: 0.35, add: true, rot: 1.3 });
+        var keys = ['buTomb1', 'buTomb2', 'buTomb3', 'buTomb2'];
+        for (var i = 0; i < 4; i++) { var T = _ftP(keys[i], ts * 0.5, F.g); if (T) { _ftLit(T, 1.5); var a = i * 1.57 + 0.7, r = ts * (R - 0.4); T.g.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); T.g.rotation.y = rn(-0.5, 0.5); T.g.rotation.z = rn(-0.2, 0.2); st.push({ T: T, d: 250 + i * 120 }); } }
+        var fl = _buFlies(F, 14, 0, ts * 0.5, 0, ts * 0.9, 2600, 300), rk = _buRocks(F, 10, { speed: 1.2 }), n = 0;
+        _sigShockRing3D(p.tx, p.ty, { color: C[0], r0: ts * 0.3, r1: ts * (R + 0.5), ms: 700 }); _ftDust(F, 10, ts * 0.4, 0x6a6a52, { v: 1.2 });
+        try { _sigShake('hard'); } catch (e) {}
+        return _sigRunOwned(F.g, 3000, function (el) {
+            if (box) _ftVis(box, _pzEnv(el, 0, 20, 2200, 2800));
+            if (lid) { var t = el / 1000; lid.g.position.set(ts * 0.5 * t, Math.max(ts * 0.06, ts * (0.24 + 2.6 * t - 3.4 * t * t)), ts * 0.7 * Math.min(t, 0.82)); if (lid.g.position.y > ts * 0.07) { lid.g.rotation.x = t * 7; lid.g.rotation.z = t * 3; } _ftVis(lid, _pzEnv(el, 0, 20, 2200, 2800)); }
+            stain(el); glow(el); fl(el); rk(el);
+            for (var j = 0; j < st.length; j++) { var e = el - st[j].d, up = _sigEaseOutBack(_sigClamp01(e / 320)), dn = _sigClamp01((el - 2300) / 500); st[j].T.g.position.y = ts * (-0.3 + 0.52 * up - 0.5 * dn); _ftVis(st[j].T, e > 0 ? 1 - dn : 0); }
+            while (n < 40 && el > n * 26) { var a2 = n * 2.4, rr = ts * (0.3 + (R + 0.3) * Math.min(1, n / 28)) * rn(0.5, 1);
+                _buPuff(F, 1, Math.cos(a2) * rr, ts * 0.08, Math.sin(a2) * rr, 'poison-mist', n % 2 ? _BU.rot : 0x6a8a2a, { v: 0.3, ml: 1300, size: 1.9, op: 0.5, up: 0.6 }); n++; }
+        });
+    };
+
+    /* ═══ THE GHOUL ═══ */
+    /* GHOULISH BITE (hit): grey-green jaws shut on the arm and a long bone comes out with them, end over end, back to the ghoul */
+    _BU_HIT.raceGhoulishBite = function (p) {
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts, h = _buH(p.tx, p.ty, ts), d = _ftDir(p.tx, p.ty, p.sx, p.sy, F), ang = Math.atan2(d.z, d.x);
+        var J = _buJaws(F, ts * 0.46, 0xb8c890, Math.atan2(-d.x, -d.z), h * 0.6), bone = _ftP('femur', ts * 0.34, F.g); if (bone) _ftLit(bone, 1.5);
+        var bl = _buBlood(F, 8, h * 0.6, ang, { delay: 150, speed: 0.8 }), bile = _buBlood(F, 8, h * 0.6, ang, { cols: [_BU.bile, _BU.rot], delay: 150, speed: 0.6 });
+        var mark = _buSpr(F, _buBiteTex(), _BU.bile, ts * 0.3, 0, h * 0.6, 0);
+        try { _sigShake('light'); } catch (e) {}
+        return _sigRunOwned(F.g, 1400, function (el) {
+            if (J) J.set(el < 130 ? 1 - el / 130 : (el > 330 ? _sigClamp01((el - 330) / 150) : 0), _pzEnv(el, 0, 40, 360, 520));
+            if (bone) { var e = el - 300, k = _sigClamp01(e / 620); bone.g.position.set(d.x * d.L * k, h * 0.6 + Math.sin(k * Math.PI) * ts * 0.5, d.z * d.L * k); bone.g.rotation.z = e * 0.016; bone.g.rotation.x = e * 0.009; _ftVis(bone, e > 0 && k < 1 ? Math.min(1, e / 60) : 0); }
+            mark.material.opacity = 0.9 * _pzEnv(el, 330, 400, 900, 1350); bl(el); bile(el);
+        });
+    };
+    /* FRENZY (hit): four tearing swipes from every side, flesh thrown, and the wound left open on the body: it will not close */
+    _BU_HIT.raceFrenzy = function (p) {
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts, h = _buH(p.tx, p.ty, ts), d = _ftDir(p.sx, p.sy, p.tx, p.ty, F), ang = Math.atan2(d.z, d.x), rk = [], bl = [], mt = [];
+        var A = [0.9, -0.6, 0.25, -1.1];
+        for (var i = 0; i < 4; i++) { rk.push(_buRake(F, 3, i % 2 ? _BU.gore : _BU.blood, ts * 0.75, h * (0.5 + 0.08 * i), A[i], i * 95)); bl.push(_buBlood(F, 6, h * 0.6, ang + A[i] * 0.5, { delay: i * 95 })); }
+        for (var k = 0; k < 2; k++) { var M = _ftP('buMeat', ts * 0.17, F.g); if (M) { _ftLit(M, 1.5); mt.push({ M: M, a: ang + (k ? 0.7 : -0.7), r: rn(5, 9), d: 120 + k * 150 }); } }
+        var cd = _nbCamDir(F), gash = _buSpr(F, _buGashTex(), _BU.gore, ts * 0.42, cd.x * ts * 0.1, h * 0.6, cd.z * ts * 0.1); gash.material.rotation = 0.5;
+        try { _sigShake('normal'); } catch (e) {}
+        return _sigRunOwned(F.g, 2200, function (el) {
+            for (var j = 0; j < 4; j++) { rk[j](el); bl[j](el); }
+            for (var m = 0; m < mt.length; m++) { var q = mt[m], t = Math.max(0, el - q.d) / 1000, y = Math.max(ts * 0.04, h * 0.6 + ts * 1.1 * t - ts * 2.6 * t * t), tt = y <= ts * 0.041 ? Math.min(t, 0.8) : t; q.M.g.position.set(Math.cos(q.a) * ts * tt, y, Math.sin(q.a) * ts * tt); q.M.g.rotation.x = tt * q.r; _ftVis(q.M, el > q.d ? _pzEnv(el, q.d, q.d + 40, 1600, 2100) : 0); }
+            gash.scale.set(ts * 0.42, ts * 0.21, 1); gash.material.opacity = 0.95 * _pzEnv(el, 380, 460, 1700, 2150);
+        });
+    };
+
+    /* ═══ THE CATGIRL ═══ */
+    /* LOVE BITE (hit): the kiss lands first, pink on the neck; then the two little holes show through it; hearts go up */
+    _BU_HIT.raceLoveBite = function (p) {
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts, h = _buH(p.tx, p.ty, ts), cd = _nbCamDir(F);
+        var kiss = _buSpr(F, _buKissTex(), _BU.kiss, ts * 0.4, cd.x * ts * 0.1, h * 0.8, cd.z * ts * 0.1), mark = _buSpr(F, _buBiteTex(), _BU.blood, ts * 0.24, cd.x * ts * 0.12, h * 0.78, cd.z * ts * 0.12), hs = [];
+        kiss.material.rotation = -0.25;
+        for (var i = 0; i < 4; i++) { var H = _ftP('buHeart', ts * 0.16, F.g); if (H) { H.mats.forEach(function (m) { if (m.color) m.color.set(_BU.kiss); }); hs.push({ H: H, x: rn(-1, 1) * ts * 0.22, z: rn(-1, 1) * ts * 0.22, d: 260 + i * 130, sp: rn(2, 4) }); } }
+        var bl = _buBlood(F, 5, h * 0.78, null, { fan: 3.2, speed: 0.4, delay: 300 });
+        for (var s = 0; s < 8; s++) _pzP(F, rn(-1, 1) * ts * 0.2, h * rn(0.5, 1), rn(-1, 1) * ts * 0.2, { sprite: 'spark-pink', tint: _BU.kiss, ml: rn(400, 700), size0: ts * 0.07, size1: 1, vz: rn(20, 70), opacity0: 0.95 });
+        return _sigRunOwned(F.g, 1700, function (el) {
+            var k = _sigEaseOutBack(_sigClamp01(el / 170)); kiss.scale.set(ts * 0.42 * k, ts * 0.28 * k, 1); kiss.material.opacity = 0.95 * _pzEnv(el, 0, 40, 1100, 1600);
+            mark.material.opacity = 0.95 * _pzEnv(el, 300, 380, 1100, 1600); bl(el);
+            for (var j = 0; j < hs.length; j++) { var e = el - hs[j].d, u = _sigClamp01(e / 1000); hs[j].H.g.position.set(hs[j].x, h * 0.8 + u * ts * 0.7, hs[j].z); hs[j].H.g.rotation.y = e * 0.001 * hs[j].sp; hs[j].H.g.scale.setScalar(0.6 + 0.4 * Math.min(1, e / 150)); _ftVis(hs[j].H, e > 0 ? Math.min(1, e / 100) * (1 - u * u) : 0); }
+        });
+    };
+    /* NINEFOLD SCRATCH (every hit): one rake a life, each from a new side, a paw lit over the head for each; the ninth is both paws */
+    _BU_HIT.raceNinefoldScratch = function (p) {
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts, h = _buH(p.tx, p.ty, ts), n = _pzCount('bu9:' + p.tx + ',' + p.ty, 900) % 9, last = n === 8;
+        var ang = (n % 2 ? -1 : 1) * (0.35 + (n % 4) * 0.28), col = n % 2 ? 0xffd0e6 : _BU.white;
+        var rk = _buRake(F, last ? 4 : 3, col, ts * (last ? 1.15 : 0.7), h * (0.45 + 0.05 * (n % 5)), last ? 0.5 : ang, 0, true), rk2 = last ? _buRake(F, 4, _BU.kiss, ts * 1.15, h * 0.6, -0.5, 50, true) : null;
+        var bl = _buBlood(F, last ? 14 : 4, h * 0.6, null, { fan: 3.2, speed: last ? 1.3 : 0.6, size: 0.035 }), fur = last ? _buFur(F, 6, h * 0.7, [0xf2d8e0, 0xd8a8b8]) : null, pips = [];
+        for (var i = 0; i <= n; i++) { var s = _buSpr(F, _buPawTex(false), i === n ? _BU.white : _BU.kiss, ts * 0.11, 0, 0, 0, true), a = (i - 4) * 0.2; s.position.set(Math.sin(a) * ts * 0.5, h + ts * 0.22 + Math.cos(a) * ts * 0.14, 0); pips.push(s); }
+        _ftSparks(F, 0, h * 0.6, 0, last ? 10 : 3, 0xffe0ee, ts * 1.2);
+        if (last) { try { _sigShake('normal'); } catch (e) {} }
+        return _sigRunOwned(F.g, last ? 1200 : 520, function (el) {
+            rk(el); if (rk2) rk2(el); bl(el); if (fur) fur(el);
+            for (var j = 0; j < pips.length; j++) pips[j].material.opacity = 0.9 * _pzEnv(el, 0, j === n ? 60 : 1, last ? 700 : 330, last ? 1150 : 500);
+        });
+    };
+
+    /* ═══ KING KONG ═══ */
+    /* CHEST POUND (windup): every beat of his fists on his chest throws a ring off it and shakes the dust off the floor */
+    _BU_WIND.raceChestPound = function (sx, sy, p) {
+        if (_buGone(sx, sy)) return;
+        var C = _psSide(p), F = _nrvFrame(sx, sy), ts = F.ts, h = _buH(sx, sy, ts), H = Math.max(300, p.holdMs || 700), beats = [H - 480, H - 320, H - 160, H], done = 0, rings = [];
+        for (var i = 0; i < 4; i++) rings.push(_buSpr(F, _sigRingTex(), i % 2 ? C[0] : 0xffe0b0, ts * 0.2, 0, h * 0.68, 0, true));
+        return _sigRunOwned(F.g, H + 500, function (el) {
+            if (done < 4 && el >= beats[done]) { _ftDust(F, 6, ts * 0.3, 0x8a7a66, { v: 0.5 + done * 0.2, size: 0.8 }); try { _sigShake(done === 3 ? 'normal' : 'light'); } catch (e) {} done++; }
+            for (var j = 0; j < 4; j++) { var e = el - beats[j], k = _sigClamp01(e / 380), s = ts * (0.25 + (0.9 + j * 0.2) * _sigEaseOutCubic(k)); rings[j].scale.set(s, s, 1); rings[j].material.opacity = e < 0 ? 0 : 0.8 * (1 - k); }
+        });
+    };
+    /* CHEST POUND (hit): the jungle goes quiet: leaves come down, the crows leave, and every enemy in reach shrinks from it */
+    _BU_HIT.raceChestPound = function (p) {
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, me = _buUnitById(p.uid) || _buUnitAt(p.tx, p.ty), foes = me ? _buNear(p.tx, p.ty, 2, me.player, false) : [], ch = [];
+        var lv = _ftBits(F, 22, _buLeafTex(), [_BU.jungle, 0x7ab84a, 0x3a7a2a], { y: ts * 1.5, jit: 1.6, jitY: 0.3, speed: 0.15, up: 0.05, grav: 0.35, size: 0.11, aspect: 0.66, ms: 1900, spread: 500, flut: 0.12 });
+        foes.forEach(function (u, i) { var at = _buAt(F, u.x, u.y), hh = _buH(u.x, u.y, ts); for (var k = 0; k < 2; k++) { var s = _buSpr(F, _pzChevronTex(), C[0], ts * 0.3, at.x, hh, at.z, true); s.material.rotation = Math.PI; ch.push({ s: s, y: at.y + hh + ts * 0.3, d: 150 + i * 60 + k * 140 }); } });
+        _sigShockRing3D(p.tx, p.ty, { color: C[0], r0: ts * 0.3, r1: ts * 2.5, ms: 560 }); _ftDust(F, 12, ts * 0.4, 0x8a7a66, { v: 1.3 });
+        try { _fx3Crows(p.tx, p.ty, 6, 0, 1500, false); } catch (e) {}
+        return _sigRunOwned(F.g, 2000, function (el) {
+            lv(el);
+            for (var j = 0; j < ch.length; j++) { var e = el - ch[j].d, k = _sigClamp01(e / 600); ch[j].s.position.y = ch[j].y - k * ts * 0.28; ch[j].s.material.opacity = e < 0 ? 0 : 0.9 * (1 - k) * Math.min(1, e / 60); }
+        });
+    };
+    /* GO APE (hit): both fists into the floor: it splits under him, stone jumps, he snorts steam, and he bleeds a little for it */
+    _BU_HIT.raceApeFury = function (p) {
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, h = _buH(p.tx, p.ty, ts), cd = _nbCamDir(F);
+        var cr = _buDecal(F, _buCrackTex(), 0x100a08, ts * 1.7, 0, 0, { hold: 1400, out: 600, op: 0.92 }), hot = _buDecal(F, _buCrackTex(), 0xff5a1e, ts * 1.7, 0, 0, { hold: 500, out: 800, op: 0.7, add: true, rot: 0 });
+        var rk = _buRocks(F, 14, { speed: 1.1, up: 1.6 }), bl = _buBlood(F, 6, h * 0.7, null, { fan: 3.2, speed: 0.5 }), n = 0;
+        var eyes = _buSpr(F, _sigGlowTex(), 0xff3018, ts * 0.3, cd.x * ts * 0.12, h * 0.9, cd.z * ts * 0.12, true);
+        _sigShockRing3D(p.tx, p.ty, { color: C[0], r0: ts * 0.2, r1: ts * 1.2, ms: 420 }); _ftDust(F, 10, ts * 0.35, 0x8a7a66, { v: 1.0 });
+        try { _sigShake('hard'); } catch (e) {}
+        return _sigRunOwned(F.g, 2200, function (el) {
+            cr(el); hot(el); rk(el); bl(el);
+            eyes.material.opacity = 0.85 * _pzEnv(el, 100, 300, 1500, 2100) * (0.7 + 0.3 * Math.sin(el * 0.025));
+            while (n < 18 && el > 250 + n * 70) { var sd = n % 2 ? 1 : -1; _pzP(F, cd.x * ts * 0.16 - cd.z * sd * ts * 0.05, h * 0.84, cd.z * ts * 0.16 + cd.x * sd * ts * 0.05, { sprite: 'smoke-soft', tint: 0xf4ece0, ml: 420, size0: ts * 0.05, size1: ts * 0.22, vx: (cd.x - cd.z * sd * 0.7) * ts * 0.7, vy: (cd.z + cd.x * sd * 0.7) * ts * 0.7, vz: -10, drag: 2.2, opacity0: 0.7 }); n++; }
+        });
+    };
+
+    /* ═══ THE DINOSAUR ═══ */
+    /* APEX ROAR (windup): the roar leaves the mouth in widening crescents and the small stones on the floor start to jump */
+    _BU_WIND.raceApexRoar = function (sx, sy, p) {
+        if (_buGone(sx, sy)) return;
+        var C = _psSide(p), F = _nrvFrame(sx, sy), ts = F.ts, h = _buH(sx, sy, ts), H = Math.max(300, p.holdMs || 700), arcs = [], cd = _nbCamDir(F);
+        for (var i = 0; i < 6; i++) { var s = _buSpr(F, _buArcTex(), i % 2 ? C[0] : 0xfff0c8, ts * 0.4, 0, h * 0.9, 0, true); s.material.rotation = (i % 3 - 1) * 0.5; arcs.push({ s: s, t: H * 0.5 + i * 110, a: (i % 3 - 1) * 0.5 }); }
+        var rk = _buRocks(F, 16, { delay: H * 0.55, speed: 0.25, up: 0.7, jit: 1.6, size: 0.05 });
+        return _sigRunOwned(F.g, H + 1200, function (el) {
+            rk(el);
+            for (var j = 0; j < arcs.length; j++) { var q = arcs[j], e = el - q.t, k = _sigClamp01(e / 650); q.s.position.set(-Math.sin(q.a) * k * ts * 1.3 * -cd.z, h * 0.95 + Math.cos(q.a) * k * ts * 1.1, -Math.sin(q.a) * k * ts * 1.3 * cd.x); q.s.scale.set(ts * (0.3 + 1.2 * k), ts * (0.15 + 0.6 * k), 1); q.s.material.opacity = e < 0 ? 0 : 0.85 * (1 - k) * Math.min(1, e / 60); }
+        });
+    };
+    /* APEX ROAR (hit): a three-toed print burns under every friend it reached */
+    _BU_HIT.raceApexRoar = function (p) {
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, me = _buUnitById(p.uid) || _buUnitAt(p.tx, p.ty), al = me ? _buNear(p.tx, p.ty, 2, me.player, true) : [], pr = [];
+        al.concat([{ x: p.tx, y: p.ty }]).forEach(function (u, i) { var at = _buAt(F, u.x, u.y); pr.push(_buDecal(F, _buDinoTex(), C[0], ts * 0.8, at.x, at.z, { delay: 60 + i * 80, hold: 900, out: 600, op: 0.8, add: true, rot: 0, y: 0.04 }));
+            for (var k = 0; k < 5; k++) _pzP(F, at.x + rn(-1, 1) * ts * 0.2, ts * rn(0.1, 0.5), at.z + rn(-1, 1) * ts * 0.2, { sprite: 'ember', tint: C[0], ml: rn(500, 900), size0: ts * 0.05, size1: 1, vz: rn(40, 90), opacity0: 0.9 }); });
+        _sigShockRing3D(p.tx, p.ty, { color: C[0], r0: ts * 0.3, r1: ts * 2.5, ms: 600 }); _ftDust(F, 12, ts * 0.4, 0x8a7a66, { v: 1.2 });
+        try { _sigShake('normal'); } catch (e) {}
+        return _sigRunOwned(F.g, 1800, function (el) { for (var j = 0; j < pr.length; j++) pr[j](el); });
+    };
+    /* JURASSIC JAW (hit): a mouth the size of the square: the top row falls out of the air, the bottom row comes up through the
+       floor, they meet in the body and hold; the floor is broken where they came through */
+    _BU_HIT.raceJurassicJaw = function (p) {
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, h = _buH(p.tx, p.ty, ts), d = _ftDir(p.sx, p.sy, p.tx, p.ty, F);
+        var top = _ftP('fangs', ts * 1.25, F.g), bot = _ftP('fangs', ts * 1.25, F.g);
+        [top, bot].forEach(function (B) { if (B) { B.mats.forEach(function (m) { if (m.color) { m.color.multiplyScalar(1.5); m.color.multiply(new THREE.Color(0xf0dca8)); } m.side = THREE.DoubleSide; }); B.g.rotation.y = d.yaw + Math.PI; } });
+        if (bot) bot.g.scale.y = -1;
+        var cr = _buDecal(F, _buCrackTex(), 0x100a08, ts * 1.8, 0, 0, { hold: 1300, out: 600, op: 0.92 }), rk = _buRocks(F, 14, { speed: 1.2, up: 1.5 });
+        var bl = _buBlood(F, 16, h * 0.5, null, { fan: 3.2, delay: 150, speed: 1.3 }), bl2 = _buBlood(F, 10, h * 0.5, null, { fan: 3.2, delay: 420, speed: 0.8 });
+        _ftDust(F, 10, ts * 0.45, 0x8a7a66, { v: 1.0 });
+        _fxDelay(function () { try { _sigShake('hard'); } catch (e) {} if (!_suppressed()) _sigShockRing3D(p.tx, p.ty, { color: C[0], r0: ts * 0.2, r1: ts * 1.1, ms: 360 }); }, 150);
+        return _sigRunOwned(F.g, 1900, function (el) {
+            var k = _sigClamp01(el / 150), kk = k * k, open = el > 700 ? _sigClamp01((el - 700) / 260) : 0, f = _pzEnv(el, 0, 40, 760, 1000), sh = el > 150 && el < 700 ? Math.sin(el * 0.05) * ts * 0.02 : 0;
+            if (top) { top.g.position.set(sh, h * 0.5 + ts * 0.2 + (1 - kk) * ts * 1.5 + open * ts * 0.5, 0); _ftVis(top, f); }
+            if (bot) { bot.g.position.set(-sh, h * 0.5 - ts * 0.2 - (1 - kk) * ts * 0.9 - open * ts * 0.4, 0); _ftVis(bot, f * (el > 40 ? 1 : 0)); }
+            cr(el); rk(el); bl(el); bl2(el);
+        });
+    };
+    /* STAMPEDE (the run arrives): its prints, pressed into the floor all the way down the run, and the stone it kicked out */
+    function _buStampedePrints(tx, ty, x) {
+        if (_buOff() || !x || x.fromX == null || _buGone(tx, ty)) return;
+        var F = _nrvFrame(x.fromX, x.fromY), ts = F.ts, d = _ftDir(x.fromX, x.fromY, tx, ty, F), n = Math.max(2, Math.round(d.L / ts * 1.6)), pr = [], C = _psSide({ sx: x.fromX, sy: x.fromY, tx: tx, ty: ty });
+        for (var i = 0; i < n; i++) { var k = (i + 0.5) / n, sd = (i % 2 ? 1 : -1) * ts * 0.17; var m = _ftFlat(F, _buDinoTex(), i % 2 ? 0x1a120c : C[0], ts * 0.035, !!(i % 2 === 0)); m.position.x = d.x * d.L * k - d.z * sd; m.position.z = d.z * d.L * k + d.x * sd; _ftAim(m, d); m.scale.set(ts * 0.36, ts * 0.42, 1); pr.push({ m: m, t: k * Math.max(200, n * 90) }); }
+        var rk = _buRocks(F, 10, { x: d.x * d.L * 0.6, z: d.z * d.L * 0.6, jit: 0.5, delay: 120 });
+        return _sigRunOwned(F.g, 2000, function (el) { rk(el); for (var j = 0; j < pr.length; j++) pr[j].m.material.opacity = 0.8 * _pzEnv(el - pr[j].t, 0, 50, 1100, 1700); });
+    }
+
+    /* ═══ THE RAT ═══ */
+    function _buGnaw(F, ts, y, col, size, beats) {
+        var s = _buSpr(F, _buIncisorTex(), col, size, 0, y, 0);
+        return function (el) {
+            var b = Math.floor(el / 95), ph = (el % 95) / 95, on = b < beats;
+            s.position.y = y + (on ? (ph < 0.45 ? ts * 0.11 * (1 - ph / 0.45) : ts * 0.02) : ts * 0.1); s.scale.set(size * 0.62, size, 1);
+            s.material.opacity = 0.97 * _pzEnv(el, 0, 30, beats * 95 + 60, beats * 95 + 260);
+        };
+    }
+    /* GNAW (hit): the yellow incisors chatter on the shin five times, a chip off it each time */
+    _BU_HIT.nrGnaw = function (p) {
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts, h = _buH(p.tx, p.ty, ts), d = _ftDir(p.sx, p.sy, p.tx, p.ty, F), ang = Math.atan2(d.z, d.x);
+        var g = _buGnaw(F, ts, h * 0.34, _BU.tooth, ts * 0.34, 5), ch = [], done = 0;
+        for (var i = 0; i < 5; i++) ch.push(_buBlood(F, 4, h * 0.3, ang, { delay: 45 + i * 95, speed: 0.7, size: 0.035, cols: i % 2 ? [_BU.blood, _BU.gore] : [0xe8d8b8, _BU.blood] }));
+        return _sigRunOwned(F.g, 1200, function (el) { g(el); for (var j = 0; j < 5; j++) ch[j](el); if (done < 5 && el > 45 + done * 95) { done++; _ftSparks(F, 0, h * 0.3, 0, 2, 0xfff0c0, ts * 0.8); } });
+    };
+    /* PLAGUE BITE (hit): one deep bite, and what he carries goes in with it: three rats run a ring round the feet and off, flies, green in the blood */
+    _BU_HIT.nrPlagueBite = function (p) {
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, h = _buH(p.tx, p.ty, ts), d = _ftDir(p.sx, p.sy, p.tx, p.ty, F), ang = Math.atan2(d.z, d.x);
+        var g = _buGnaw(F, ts, h * 0.5, 0xd8e070, ts * 0.46, 1), bl = _buBlood(F, 10, h * 0.5, ang, { delay: 60 }), bile = _buBlood(F, 9, h * 0.5, ang, { cols: [_BU.bile, _BU.rot], delay: 90, speed: 0.8 });
+        var st = _buDecal(F, _buSplatTex(), 0x5a6a1a, ts * 0.8, 0, 0, { delay: 150, hold: 1100, out: 600, op: 0.7 }), fl = _buFlies(F, 9, 0, h * 0.6, 0, ts * 0.3, 1800, 200), rats = [];
+        for (var i = 0; i < 3; i++) { var R = _buAnimal(F, 'rat', ts * 0.3, null); if (R) { _buPlay(R, 'run'); rats.push({ R: R, a: i * 2.09 }); } }
+        var ring = _ftFlat(F, _sigRingTex(), C[0], ts * 0.03, true);
+        try { _sigShake('light'); } catch (e) {}
+        return _sigRunOwned(F.g, 1900, function (el) {
+            g(el); bl(el); bile(el); st(el); fl(el);
+            var rs = ts * (0.5 + 0.6 * _sigClamp01(el / 300)); ring.scale.set(rs, rs, 1); ring.material.opacity = 0.6 * _pzEnv(el, 0, 50, 250, 600);
+            for (var j = 0; j < rats.length; j++) { var q = rats[j], e = el - 150, a = q.a + e * 0.0075, out = _sigClamp01((e - 800) / 600), r = ts * (0.36 + 2.2 * out * out);
+                q.R.g.position.set(Math.cos(a) * r, 0, Math.sin(a) * r); q.R.g.rotation.y = out > 0 ? Math.atan2(Math.cos(a), Math.sin(a)) : Math.atan2(-Math.sin(a), Math.cos(a)); q.R.op(e > 0 ? Math.min(1, e / 100) * (1 - out) : 0); }
+        });
+    };
+
+    /* ═══ THE ANTPERSON ═══ */
+    /* INFECTIOUS BITE (hit): the mandibles shut on the waist, and the nest comes after: ants climb the body in a spiral */
+    _BU_HIT.raceInfectiousBite = function (p) {
+        var F = _nrvFrame(p.tx, p.ty), ts = F.ts, h = _buH(p.tx, p.ty, ts), md = [], ants = [];
+        for (var i = 0; i < 2; i++) { var s = _buSpr(F, _buMandibleTex(), _BU.chitin, ts * 0.5, 0, h * 0.5, 0); md.push(s); }
+        for (var k = 0; k < 9; k++) { var B = null; try { B = _bug('ant', ts * 0.13, { seed: k }); } catch (e) { B = null; } if (B) { F.g.add(B.g); ants.push({ B: B, a: k * 0.7, d: 200 + k * 70 }); } }
+        var ven = _buBlood(F, 9, h * 0.5, null, { cols: [_BU.acid, _BU.rot], fan: 3.2, delay: 130, speed: 0.6 }), bl = _buBlood(F, 5, h * 0.5, null, { fan: 3.2, delay: 130, speed: 0.5 });
+        try { _sigShake('light'); } catch (e) {}
+        return _sigRunOwned(F.g, 1900, function (el) {
+            var cl = _sigEaseOutCubic(_sigClamp01(el / 130)), f = _pzEnv(el, 0, 40, 520, 760);
+            for (var j = 0; j < 2; j++) { var sd = j ? 1 : -1; md[j].position.x = sd * ts * (0.34 - 0.24 * cl); md[j].scale.set(-sd * ts * 0.34, ts * 0.5, 1); md[j].material.rotation = sd * (0.5 - 0.9 * cl) + Math.PI / 2 * 0; md[j].material.opacity = 0.97 * f; }
+            ven(el); bl(el);
+            for (var m = 0; m < ants.length; m++) { var q = ants[m], e = el - q.d, u = _sigClamp01(e / 1300), a = q.a + u * 7; q.B.g.visible = e > 0 && u < 1; q.B.g.position.set(Math.cos(a) * ts * 0.17, h * (0.05 + 0.9 * u), Math.sin(a) * ts * 0.17); q.B.g.rotation.y = -a; q.B.g.rotation.x = -1.2; }
+        });
+    };
+    /* the squares of a line from (sx, sy) toward (tx, ty), n long */
+    function _buLine(sx, sy, tx, ty, n) {
+        var dx = Math.sign(tx - sx), dy = Math.sign(ty - sy), out = [];
+        if (Math.abs(tx - sx) > Math.abs(ty - sy)) dy = 0; else if (Math.abs(ty - sy) > Math.abs(tx - sx)) dx = 0;
+        for (var i = 1; i <= n; i++) out.push({ x: sx + dx * i, y: sy + dy * i });
+        return out;
+    }
+    /* FORMIC ACID (windup): he turns the gaster on them and the acid goes out in a hard yellow jet, the whole line long */
+    _BU_WIND.raceFormicAcid = function (sx, sy, p) {
+        if (_buGone(sx, sy) || p.tx == null) return;
+        var F = _nrvFrame(sx, sy), ts = F.ts, h = _buH(sx, sy, ts), d = _ftDir(sx, sy, p.tx, p.ty, F), H = Math.max(300, p.holdMs || 700), t0 = H * 0.6, L = Math.max(d.L, ts * 4), dr = [];
+        for (var i = 0; i < 34; i++) { var s = _buSpr(F, _ftDotTex(), i % 3 ? _BU.acid : 0xf4ff9a, ts * rn(0.05, 0.1)); dr.push({ s: s, t: t0 + i * 14, w: rn(-1, 1) * ts * 0.07, u: rn(0.75, 1) }); }
+        return _sigRunOwned(F.g, H + 700, function (el) {
+            for (var j = 0; j < dr.length; j++) { var q = dr[j], e = el - q.t, k = _sigClamp01(e / 420); q.s.position.set(d.x * (ts * 0.25 + L * q.u * k) - d.z * q.w * k, h * 0.45 * (1 - k * k) + ts * 0.04 + Math.sin(k * Math.PI) * ts * 0.16, d.z * (ts * 0.25 + L * q.u * k) + d.x * q.w * k); q.s.material.opacity = (e > 0 && k < 1) ? 0.95 : 0; }
+        });
+    };
+    /* FORMIC ACID (hit): every square of the line is left under a sizzling yellow pool, fumes coming off it */
+    _BU_HIT.raceFormicAcid = function (p) {
+        var F = _nrvFrame(p.sx != null ? p.sx : p.tx, p.sy != null ? p.sy : p.ty), ts = F.ts, tiles = (p.tiles && p.tiles.length) ? p.tiles : _buLine(p.sx, p.sy, p.tx, p.ty, 4), pools = [], n = 0, at = [];
+        tiles.forEach(function (t, i) { if (!_pzSeen(t.x, t.y)) return; var a = _buAt(F, t.x, t.y); at.push(a);
+            pools.push(_buDecal(F, _buSplatTex(), 0x8aa018, ts * 0.92, a.x, a.z, { delay: i * 70, hold: 1300, out: 800, op: 0.75, y: 0.03 }));
+            pools.push(_buDecal(F, _buSplatTex(), _BU.acid, ts * 0.7, a.x, a.z, { delay: i * 70 + 40, hold: 700, out: 900, op: 0.5, add: true, y: 0.035 })); });
+        if (!at.length) { _sigDisposeGroup(F.g); return; }
+        return _sigRunOwned(F.g, 2400, function (el) {
+            for (var j = 0; j < pools.length; j++) pools[j](el);
+            while (n < 30 && el > n * 50) { var a = at[n % at.length]; _pzP(F, a.x + rn(-1, 1) * ts * 0.3, ts * 0.05, a.z + rn(-1, 1) * ts * 0.3, { sprite: n % 2 ? 'poison-bubble' : 'poison-mist', tint: _BU.acid, ml: rn(500, 900), size0: ts * 0.06, size1: ts * (n % 2 ? 0.12 : 0.3), vz: rn(20, 60), opacity0: 0.7 }); n++; }
+        });
+    };
+    /* FIFTY TIMES ITS WEIGHT (hit): the workers come up under it in a ring and take the weight with him */
+    _BU_HIT.sigFiftyTimes = function (p) {
+        var C = _psSide(p), F = _nrvFrame(p.tx, p.ty), ts = F.ts, ants = [];
+        for (var k = 0; k < 10; k++) { var B = null; try { B = _bug('ant', ts * 0.16, { seed: k }); } catch (e) { B = null; } if (B) { F.g.add(B.g); ants.push({ B: B, a: k * 0.628 }); } }
+        var ring = _ftFlat(F, _sigRingTex(), C[0], ts * 0.03, true), tr = _pzTrack(p.tx, p.ty, null);
+        _ftDust(F, 8, ts * 0.3, 0x8a7a66, { v: 0.6 });
+        return _sigRunOwned(F.g, 1500, function (el) {
+            var o = tr() || { x: 0, y: 0, z: 0 }, f = _pzEnv(el, 0, 120, 900, 1400), lift = _sigEaseOutCubic(_sigClamp01(el / 300));
+            for (var m = 0; m < ants.length; m++) { var q = ants[m], a = q.a + el * 0.002; q.B.g.visible = f > 0.05; q.B.g.position.set(o.x * 0.9 + Math.cos(a) * ts * 0.24, Math.max(0, o.y) + ts * 0.02 + Math.abs(Math.sin(el * 0.02 + m)) * ts * 0.02 * lift, o.z * 0.9 + Math.sin(a) * ts * 0.24); q.B.g.rotation.y = -a + Math.PI / 2; }
+            var rs = ts * (0.5 + 0.5 * lift); ring.scale.set(rs, rs, 1); ring.material.opacity = 0.6 * _pzEnv(el, 0, 60, 300, 700);
+        });
+    };
+    /* ...and where it comes down: the floor cracks, stone jumps */
+    function _buFiftyLand(tx, ty) {
+        if (_buOff() || _buGone(tx, ty)) return;
+        var F = _nrvFrame(tx, ty), ts = F.ts, cr = _buDecal(F, _buCrackTex(), 0x100a08, ts * 1.4, 0, 0, { hold: 1100, out: 600, op: 0.9 }), rk = _buRocks(F, 10, {});
+        return _sigRunOwned(F.g, 1800, function (el) { cr(el); rk(el); });
+    }
+
+    /* ═══ THE ESCAPES (the teleport beat: _ESC_LOOKS) ═══ */
+    /* CORPSE CRAWL: he goes down into a grave that was not there, the furrow runs under the floor, and he comes up out of another;
+       the old ground gives up a couple of its bones as he passes */
+    var _buOldCrawl = _ESC_LOOKS.raceCorpseCrawl;
+    _ESC_LOOKS.raceCorpseCrawl = { style: 'dive', ms: 1000, hideLanding: true, draw: function (fx, fy, tx, ty, land) {
+        if (_buOff()) return _buOldCrawl.draw(fx, fy, tx, ty, land);
+        _buOldCrawl.draw(fx, fy, tx, ty, land);
+        var F = _nrvFrame(fx, fy), ts = F.ts, d = _ftDir(fx, fy, tx, ty, F), g1 = _ftP('buGrave', ts * 0.95, F.g), g2 = land ? _ftP('buGrave', ts * 0.95, F.g) : null, T = _ftP('buTomb1', ts * 0.46, F.g), bn = [], hump = [];
+        [g1, g2].forEach(function (G) { if (G) { _ftLit(G, 1.7); G.g.rotation.y = d.yaw; } });
+        if (g2) g2.g.position.set(d.x * d.L, 0, d.z * d.L);
+        if (T) { _ftLit(T, 1.5); T.g.position.set(-d.x * ts * 0.42, ts * 0.12, -d.z * ts * 0.42); T.g.rotation.y = d.yaw; }
+        if (land) ['femur', 'ulna'].forEach(function (k, i) { var B = _ftP(k, ts * 0.28, F.g); if (B) { _ftLit(B, 1.5); bn.push({ B: B, sd: i ? 1 : -1, d: 380 + i * 180 }); } });
+        var n = land ? Math.max(2, Math.round(d.L / ts * 2.5)) : 0;
+        for (var i = 0; i < n; i++) { var k = (i + 1) / (n + 1); hump.push({ t: 250 + 450 * k, x: d.x * d.L * k, z: d.z * d.L * k, done: 0 }); }
+        return _sigRunOwned(F.g, 2300, function (el) {
+            var f = _pzEnv(el, 0, 160, 1700, 2250);
+            if (g1) { g1.g.position.y = ts * 0.04 * _sigEaseOutBack(_sigClamp01(el / 200)) + ts * 0.01; _ftVis(g1, f); }
+            if (T) { T.g.rotation.x = -0.25 * _sigClamp01(el / 300); _ftVis(T, f); }
+            if (g2) { var e2 = el - 640; g2.g.position.y = ts * 0.04 * _sigEaseOutBack(_sigClamp01(e2 / 200)) + ts * 0.01; _ftVis(g2, e2 > 0 ? _pzEnv(el, 640, 760, 1700, 2250) : 0); }
+            for (var j = 0; j < hump.length; j++) if (!hump[j].done && el >= hump[j].t) { hump[j].done = 1; _buPuff(F, 3, hump[j].x, ts * 0.02, hump[j].z, 'mud-chunk', 0x5a4632, { v: 0.5, ml: 500, size: 0.5, op: 0.9, up: 2.5 }); _buPuff(F, 2, hump[j].x, ts * 0.02, hump[j].z, 'dust-puff', 0x6a5238, { v: 0.3, ml: 700, size: 1, op: 0.5 }); }
+            for (var b = 0; b < bn.length; b++) { var q = bn[b], t = Math.max(0, el - q.d) / 1000, x0 = d.x * d.L * 0.5, z0 = d.z * d.L * 0.5, y = Math.max(ts * 0.03, ts * (1.7 * t - 3.2 * t * t)), tt = (t > 0.1 && y <= ts * 0.031) ? Math.min(t, 0.53) : t;
+                q.B.g.position.set(x0 - d.z * q.sd * ts * 0.9 * tt, y, z0 + d.x * q.sd * ts * 0.9 * tt); q.B.g.rotation.z = tt * 9; q.B.g.rotation.x = tt * 5; _ftVis(q.B, el > q.d ? _pzEnv(el, q.d, q.d + 40, 1700, 2250) : 0); }
+        });
+    } };
+    /* NIMBLE DODGE: one light spring: her prints dabbed down the way she went, each fading as the next lands */
+    _ESC_LOOKS.raceNimbleDodge = { style: 'swing', ms: 520, hideLanding: true, draw: function (fx, fy, tx, ty, land) {
+        if (_buOff()) return;
+        var F = _nrvFrame(fx, fy), ts = F.ts, d = _ftDir(fx, fy, tx, ty, F), C = _psSide({ sx: fx, sy: fy, tx: tx, ty: ty }), n = land ? Math.max(3, Math.round(d.L / ts * 2.2)) : 1, pr = [];
+        for (var i = 0; i < n; i++) { var k = n > 1 ? i / (n - 1) : 0, sd = (i % 2 ? 1 : -1) * ts * 0.07, m = _ftFlat(F, _buPawTex(false), i % 2 ? C[0] : 0xffd0e6, ts * 0.035, true); m.position.x = d.x * d.L * k - d.z * sd; m.position.z = d.z * d.L * k + d.x * sd; _ftAim(m, d); m.scale.set(ts * 0.17, ts * 0.17, 1); pr.push({ m: m, t: k * 460 }); }
+        _buPuff(F, 5, 0, ts * 0.05, 0, 'dust-puff', 0xf4e8ee, { v: 0.6, ml: 420, size: 0.8, op: 0.5 });
+        for (var s = 0; s < 8; s++) _pzP(F, rn(-1, 1) * ts * 0.15, ts * rn(0.2, 0.7), rn(-1, 1) * ts * 0.15, { sprite: 'spark-pink', tint: 0xffd0e6, ml: rn(300, 600), size0: ts * 0.06, size1: 1, vz: rn(10, 50), opacity0: 0.95 });
+        if (land) _fxDelay(function () { if (!_suppressed() && !_buOff()) { var G = _nrvFrame(tx, ty); _ftDust(G, 6, ts * 0.2, 0xf4e8ee, { v: 0.5, size: 0.7, op: 0.4 }); _sigRunOwned(G.g, 500, function () {}); } }, 500);
+        return _sigRunOwned(F.g, 1500, function (el) { for (var j = 0; j < pr.length; j++) pr[j].m.material.opacity = 0.85 * _pzEnv(el - pr[j].t, 0, 50, 420, 900); });
+    } };
+
+    /* ── the wiring: the travels on the windup, the hits on the burst; the old shared looks of these rows muted ── */
+    var _BU_OLD_BURST = {}, _BU_OLD_WIND = {};
+    Object.keys(_BU_HIT).forEach(function (id) {
+        _BU_OLD_BURST[id] = _CHPG_ON_BURST[id] || null;
+        _CHPG_ON_BURST[id] = function (p) {
+            if (_buOff()) { if (_BU_OLD_BURST[id]) return _BU_OLD_BURST[id](p); return; }
+            if (!p || p.tx == null || _buGone(p.tx, p.ty)) return;
+            if (!_BU_MULTI[id] && !_pzOnce('bu:' + id + '@' + p.sx + ',' + p.sy, 350)) return;
+            _ftBeatHit(p.sx, p.sy);
+            return _BU_HIT[id](p);
+        };
+    });
+    Object.keys(_BU_WIND).forEach(function (id) {
+        _BU_OLD_WIND[id] = _BUG_ON_WINDUP[id] || null;
+        _BUG_ON_WINDUP[id] = function (sx, sy, p) {
+            if (_buOff()) { if (_BU_OLD_WIND[id]) return _BU_OLD_WIND[id](sx, sy, p); return; }
+            return _BU_WIND[id](sx, sy, p || {});
+        };
+    });
+    /* the rows whose older look is replaced outright: its geometry / signature draws nothing while this pass is on, and its mapped
+       element hit goes to the quiet def (the bolts, beams, teleports and drain hops of a row are kept) */
+    var _BU_MUTE = ['racePounce', 'raceHowl', 'raceBite', 'raceFeralDive', 'raceBloodFrenzy', 'raceLifetap', 'raceBatSwarm', 'raceThrallBite', 'raceZombieRush',
+        'raceInfect', 'raceOutbreak', 'raceGhoulishBite', 'raceFrenzy', 'raceLoveBite', 'raceNinefoldScratch', 'raceChestPound', 'raceApeFury', 'raceApexRoar',
+        'raceJurassicJaw', 'nrGnaw', 'nrPlagueBite', 'raceInfectiousBite', 'raceFormicAcid', 'sharedSmokeScreen'];
+    _BU_MUTE.forEach(function (id) {
+        [_spell3DGeometry, _GO_SIG, _GO_LAND].forEach(function (T) {
+            var old = T[id]; if (typeof old !== 'function') return;
+            var w = function () { return _buOff() ? old.apply(this, arguments) : null; };
+            Object.keys(old).forEach(function (k) { w[k] = old[k]; });
+            T[id] = w;
+        });
+        SPELL_MAP[id] = Object.assign({}, SPELL_MAP[id], { impact: 'lmxQuiet_fx', aoe: 'lmxQuiet_fx', aura: 'lmxQuiet_fx' });
+    });
+    /* the two voices (Howl, Apex Roar) have their own sound drawn here: the shared sonic rings and the plain power aura stand down */
+    (function () {
+        var mine = { raceHowl: 1, raceApexRoar: 1, raceChestPound: 1 }, sn = _snStage;
+        _snStage = function (phase, spellId) { if (mine[spellId] && !_buOff()) return; return sn.apply(this, arguments); };
+        ['raceHowl', 'raceApeFury'].forEach(function (id) { try { delete _POWER_AURA_SPELLS[id]; } catch (e) {} });
+    })();
+    /* the Stampede keeps its own hit; the prints are added when the run arrives. Fifty Times keeps its throw; the landing cracks */
+    (function () {
+        var old = _spell3DGeometry['raceApexCharge:dash'];
+        if (typeof old === 'function') _spell3DGeometry['raceApexCharge:dash'] = function (tx, ty, dist, x) { try { _buStampedePrints(tx, ty, x); } catch (e) { console.warn('[VFX] stampede prints failed', e); } return old.apply(this, arguments); };
+        var oldT = _spell3DGeometry['sigFiftyTimes:throw'];
+        if (typeof oldT === 'function') _spell3DGeometry['sigFiftyTimes:throw'] = function (tx, ty) { try { _buFiftyLand(tx, ty); } catch (e) { console.warn('[VFX] fifty landing failed', e); } return oldT.apply(this, arguments); };
+    })();
+    /* ════ end of THE BEASTS AND THE UNDEAD ════ */
     /* ════ 😈🧠👽 THE HELL, MIND AND ALIEN POLISH (2026-12-03, spell polish thread 6; mondo: "bring them up to par with the rest of the
        spells with unique animations and fleshed out vfx ... dont make any code generated sounds"). The Demon, Succubus, Halfdemon,
        Dreameater, Ghost, Machine Elves, Grey, Martian, Occulus, Telepath and Monarch: the spells of theirs that wore the element's
