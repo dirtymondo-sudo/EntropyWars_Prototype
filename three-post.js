@@ -1567,6 +1567,7 @@ const ThreePost = (function () {
             try {
                 for (var mi = 0; mi < mcams.length; mi++) {
                     var mc = mcams[mi].cam, ml = mc.layers.mask;
+                    _renderer._ew_paneBit = panes ? (1 << mi) : 0; _renderer._ew_paneCam = panes ? mc : null;   // THE PANE'S OWN UNITS (three-renderer.js _ssPaneOut)
                     if (panes) {
                         var P0 = mcams[mi];
                         var vx = Math.round(P0.x * w), vy = Math.round(P0.y * h);
@@ -1639,7 +1640,7 @@ const ThreePost = (function () {
                     }
                     mc.layers.mask = ml;
                 }
-            } finally { if (panes) _maskRT.viewport.set(0, 0, w, h); }
+            } finally { _renderer._ew_paneBit = 0; _renderer._ew_paneCam = null; if (panes) _maskRT.viewport.set(0, 0, w, h); }
 
             sc.overrideMaterial = prevOverride;
             cam.layers.mask = prevLayers;
@@ -2221,6 +2222,7 @@ const ThreePost = (function () {
             return true;
         }
         var node = !!r.isWebGPURenderer, pr = r.getPixelRatio();
+        if (node && _ng && _ng.spPanes && !_ng.spPanesBad && !(typeof window !== 'undefined' && window.EW_PANES_ATLAS)) return _renderPanesInPass(list, aim, main);   // THE PANES IN THE FRAME'S OWN PASS
         var ds = r.getDrawingBufferSize(_pnV2 || (_pnV2 = new THREE.Vector2()));
         var W = Math.max(1, ds.x | 0), H = Math.max(1, ds.y | 0);
         var A = _atlasFor(W, H), rt = A.rt;
@@ -2247,10 +2249,11 @@ const ThreePost = (function () {
                 if (aim) aim(i);
                 rt.viewport.set(x0, vy, pw, ph); rt.scissor.set(x0, vy, pw, ph); rt.scissorTest = !node;
                 r.setRenderTarget(rt);
+                r._ew_paneBit = 1 << i; r._ew_paneCam = L.cam;   // THE PANE'S OWN UNITS (three-renderer.js _ssPaneOut)
                 r.render(_scene, L.cam);
             }
         } finally {
-            r._ew_paneRender = false;
+            r._ew_paneRender = false; r._ew_paneBit = 0; r._ew_paneCam = null;
             rt.viewport.set(0, 0, W, H); rt.scissor.set(0, 0, W, H); rt.scissorTest = false;
             r.setRenderTarget(prevRT); r.autoClear = prevAuto;
             if (node && r.setScissorTest) r.setScissorTest(prevSc);
@@ -2269,6 +2272,99 @@ const ThreePost = (function () {
             render(main);
         } finally { _paneMode = null; _camGiveBack(main); }
         return true;
+    }
+
+    /* ══ THE PANES IN THE FRAME'S OWN PASS (2026-12-04, the steady 60 FPS thread, piece 8; mondo: "Some spells are still laggy,
+       especially combos and entropy strikes" + "the game completely freezing"; his own play through the perf beacon: the first
+       Entropy Strike a 4.2 s dip with a 1,287 ms frame, "pane: classic draws" 767 ms; a repeat strike 13.6 ms of game code a
+       frame and 28.5 ms a frame outside it) ══
+       Several panes drew each through ITS OWN camera into the atlas, outside the chain. The renderer keeps what it prepares
+       (a piece's draw record, its pipeline, a room group's recording) per pass and per camera object, so for the panes it
+       prepared the whole room again, the slow way: no recordings (every piece of the room drawn one by one in every pane,
+       every frame) and no late look (each new shader and pipeline built inside the frame: the freeze at the first strike).
+       Now the panes are drawn INSIDE the chain's own scene pass, by the battle's OWN camera wearing each pane's pose in
+       turn, each in its rect of the pass's target: the same pass, the same camera object, the same scene as any battle
+       frame, so the renderer finds everything it already prepared (the recordings replay, nothing is built for a pane),
+       and a new look (the strike's own effect) comes in the late way as in any frame. The chain then runs once over that
+       picture as before; the old picture's quad wrote no depth, so the chain read the far plane under every pixel, and the
+       pass's depth is cleared after the panes to give it the same (the AO, the ink and the sky's rays see what they saw). The single pane (a death, the key) is
+       as before. Old way: window.EW_PANES_ATLAS = true (live). three-renderer.js: `_ew_paneMore` (the frame's ticks run in
+       the first pane only), _ssRenderFrame (the frame's one matrix walk). */
+    function _camPose(main, src) {
+        main.position.copy(src.position); main.quaternion.copy(src.quaternion); main.up.copy(src.up);
+        main.fov = src.fov; main.aspect = src.aspect; main.near = src.near; main.far = src.far; main.zoom = src.zoom;
+        main.updateProjectionMatrix(); main.updateMatrixWorld(true);
+    }
+    /* the chain's own pose while it runs over the panes' picture (as the atlas's quad was seen: fov 90 from the origin) */
+    function _camChainPose(main, W, H) {
+        main.position.set(0, 0, 0); main.quaternion.set(0, 0, 0, 1); main.up.set(0, 1, 0);
+        main.fov = 90; main.aspect = W / H; main.zoom = 1; main.near = _cb.near; main.far = _cb.far;
+        main.updateProjectionMatrix(); main.updateMatrixWorld(true);
+    }
+    function _renderPanesInPass(list, aim, main) {
+        var r = _renderer, pr = r.getPixelRatio();
+        var ds = r.getDrawingBufferSize(_pnV2 || (_pnV2 = new THREE.Vector2()));
+        var W = Math.max(1, ds.x | 0), H = Math.max(1, ds.y | 0);
+        var rects = [], px = [], rowY = {};
+        for (var i = 0; i < list.length; i++) {
+            var L = list[i];
+            var x0 = Math.round(L.x * pr), x1 = Math.min(W, Math.round((L.x + L.w) * pr));
+            var y0 = Math.round(L.y * pr), y1 = Math.min(H, Math.round((L.y + L.h) * pr));
+            var pw = Math.max(1, x1 - x0), ph = Math.max(1, y1 - y0);
+            rects.push({ cam: L.cam, x: x0 / W, y: y0 / H, w: pw / W, h: ph / H });   // (the node renderer's rows run top-down)
+            px.push({ x: x0, y: y0, w: pw, h: ph });
+            rowY[Math.round(y0 / H * 100)] = 1;
+        }
+        var IP = { list: list, aim: aim, main: main, px: px, W: W, H: H, drawn: false };
+        _camBorrow(main, null);
+        try {
+            _camChainPose(main, W, H);
+            _paneMode = { composite: true, scene: null, panes: rects, rows: Object.keys(rowY).length, inPass: IP };
+            render(main);
+        } finally { _paneMode = null; _camGiveBack(main); }
+        if (!IP.drawn && _ng) {   // the pass did not ask for its scene this frame: the old way from the next frame on
+            _ng.spPanesBad = true;
+            console.warn('[ThreePost] the panes were not drawn in the scene pass; back to the atlas');
+        }
+        _paneStat.frames++; _paneStat.panes += list.length;
+        return true;
+    }
+    var _paneStat = { frames: 0, panes: 0, draws: 0 };
+    /* the scene pass's one draw of the scene, taken once: one draw a pane */
+    function _panesDrawInPass(pass, spUb, frame, IP) {
+        var r = frame.renderer, rr = r.render, taken = false;
+        r.render = function (sc, cam) {
+            if (taken || sc !== pass.scene || cam !== IP.main) return rr.apply(this, arguments);
+            taken = true; r.render = rr;
+            var rt = pass.renderTarget, main = IP.main, L = IP.list, PX = IP.px, kx = rt.width / IP.W, ky = rt.height / IP.H;
+            var ac = r.autoClear, st = r.getScissorTest ? r.getScissorTest() : false;
+            try {
+                if (st) r.setScissorTest(false);   // (a node draw's viewport bounds it; the first pane's clear is the whole target's)
+                for (var i = 0; i < L.length; i++) {
+                    if (IP.aim) IP.aim(i);
+                    _camPose(main, L[i].cam);
+                    var q = PX[i], vx = Math.round(q.x * kx), vy = Math.round(q.y * ky), vw = Math.max(1, Math.round(q.w * kx)), vh = Math.max(1, Math.round(q.h * ky));
+                    rt.viewport.set(vx, vy, vw, vh); rt.scissor.set(vx, vy, vw, vh);
+                    r._ew_paneIn = true; r._ew_paneMore = i > 0;   // (three-renderer.js _ewGpuCompat: the frame's ticks and the whole-target clear are the first pane's)
+                    r._ew_paneBit = 1 << i; r._ew_paneCam = main;   // THE PANE'S OWN UNITS (three-renderer.js _ssPaneOut)
+                    if (i > 0) r.autoClear = false;
+                    rr.call(r, sc, main);
+                    _paneStat.draws++;
+                }
+                IP.drawn = true;
+            } finally {
+                r._ew_paneIn = false; r._ew_paneMore = false; r._ew_paneBit = 0; r._ew_paneCam = null; r.autoClear = ac;
+                rt.viewport.set(0, 0, rt.width, rt.height); rt.scissor.set(0, 0, rt.width, rt.height);
+                if (st) r.setScissorTest(true);
+                _camChainPose(main, IP.W, IP.H);
+            }
+            /* the chain's depth, as it was: the old picture's quad wrote no depth, so the chain read the pass's clear value (the
+               far plane) under every pixel. The panes' own depth would be read through the chain's camera, which drew none of
+               them, so it is cleared after them (measured: a depth cleared to the quad's own distance made the grass of a
+               close-up twice as contrasty as the old way's, the chain's dither and ink taking every pixel for a near one) */
+            try { r.clear(false, true, false); } catch (eD) {}
+        };
+        try { return spUb.call(pass, frame); } finally { r.render = rr; }
     }
 
     function _initLighting(scene) {
@@ -3471,6 +3567,15 @@ const ThreePost = (function () {
         spDepth.format = THREE.DepthStencilFormat; spDepth.type = THREE.UnsignedInt248Type;
         P.sp = T.pass(scene, new THREE.PerspectiveCamera(), { stencilBuffer: true, depthTexture: spDepth });
         P.sp.name = 'ew scene';
+        if (typeof P.sp.updateBefore === 'function') {   // THE PANES IN THE FRAME'S OWN PASS: a split-screen frame's scene draw is one draw a pane
+            var spUb = P.sp.updateBefore;
+            P.sp.updateBefore = function (frame) {
+                var IP = _paneMode && _paneMode.inPass;
+                if (!IP || !frame || !frame.renderer) return spUb.call(this, frame);
+                return _panesDrawInPass(this, spUb, frame, IP);
+            };
+            P.spPanes = true;
+        }
         P.sceneTex = P.sp.getTextureNode('output'); P.depthTex = P.sp.getTextureNode('depth');
         // the classic AO (THE BANDS fix kept: every depth read lands on a texel centre), into its own target
         P.aoTex = T.rtt(_ngAoFrag(P), null, null, { resolutionScale: 0.5 });
@@ -4513,12 +4618,13 @@ const ThreePost = (function () {
            affect the voxel maps") — the focus is the battle camera's, the same as a voxel board's */
         /* THE CLOSE-UP LOOK: the panes' picture is not the frame's scene render (three-renderer.js _ewGpuCompat: no light rig
            moved into the quad's scene, no frame ticks — the panes' own draws were the frame) */
-        var _side = !!(_paneMode && _paneMode.composite);
+        var _inPass = !!(_paneMode && _paneMode.inPass);   // THE PANES IN THE FRAME'S OWN PASS: the panes' draws ARE the frame's scene render
+        var _side = !!(_paneMode && _paneMode.composite) && !_inPass;
         try {
             _tmSync();
             if (_side) _renderer._ew_sideRender = true;
             if (_ng) _ngRender(); else if (_pp) _ppRender(); else _composer.render();
-            if (((_fieldLight && _expCtx === 'hq') || _rayLive) && !_side) _aeMeasure(performance.now());   // THE AUTO EXPOSURE: the room's fight reads its frame too (and THE LIGHT RAYS' bar)
+            if (((_fieldLight && _expCtx === 'hq') || _rayLive) && !_side && !_inPass) _aeMeasure(performance.now());   // THE AUTO EXPOSURE: the room's fight reads its frame too (and THE LIGHT RAYS' bar)
         } finally {
             if (_side) _renderer._ew_sideRender = false;
             if (_bandWas !== null) { _dofPassH.material.uniforms['uBand'].value = _bandWas; if (_dofPassV) _dofPassV.material.uniforms['uBand'].value = _bandWas; }
@@ -5352,6 +5458,8 @@ const ThreePost = (function () {
         renderDirect: renderDirect,
         styleDraw: styleDraw,   // THE STYLE ON A STAGE: the Entropy Style on a renderer of its own (the party builder / creator stage)
         renderPanes: renderPanes,
+        paneDebug: function () { return { rt: (_ng && _ng.sp) ? _ng.sp.renderTarget : null, atlas: _atlas ? _atlas.rt : null }; },   // (a probe reads the scene pass's own picture)
+        paneStats: function () { return { frames: _paneStat.frames, panes: _paneStat.panes, draws: _paneStat.draws, inPass: !!(_ng && _ng.spPanes && !_ng.spPanesBad) }; },   // THE PANES IN THE FRAME'S OWN PASS
         warmTarget: warmTarget,   // WEBGPU_PLAN W3: the target the room warm-up compiles into (the node chain's scene pass), else null
         isHdrBloom: isHdrBloom,
         resize: resize,

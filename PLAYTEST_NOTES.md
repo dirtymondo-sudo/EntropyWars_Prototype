@@ -10989,6 +10989,23 @@ The city on the renderer mondo plays on (WebGPU) under a CPU profile, in the clo
 - **`--gpucount` in the spell mode (12-04)**: under each SPELL line and the standing fight, the WebGPU calls A FRAME by kind
   (`enc.beginRenderPass`, `queue.submit`, `pass.drawIndexed`, `pass.executeBundles`, `pass.setBindGroup`, `queue.writeBuffer`
   and the KB written): what the graphics side is asked for in a split screen against a standing frame. It works with `--nodraw`.
+- **`--panes=<2-4>` (12-04, piece 8) = THE SPLIT SCREEN, the old way against the new.** After the spells (use `--spells=moves
+  --only=zzz` for the panes alone) the Entropy Strike's panes are shown by hand (`ThreeRenderer.showSplitscreen`) over the first n
+  units of the side whose turn it is (the other side stands in the fog) and held `--panesecs` (6): atlas, in the pass, atlas, in
+  the pass (`--paneways=pass` = the new way alone, twice). Each hold prints frame JS, the device asks (shader modules,
+  pipelines: the first hold of a way is its first use), every single draw BY RENDER and BY PIECE, the recordings replayed, and
+  `the panes:` (`ThreeRenderer.paneUnits()`, `ThreePost.paneStats()`, the panes' eyes and each unit's skip bits). `--fight
+  --panes=n` does the same in the walked room's fight (undrawn only: the software GPU draws a wood at 7-14 s a frame).
+  - `--shots=<dir>` saves `<label>-panes-<way>-<nth>.png`; `--paneraw` also `<label>-raw-…png`, the scene pass's OWN picture
+    read back before the screen effects. A difference between two ways is in the scene's draw or in the effects: the raw
+    pictures say which (piece 8: the scene was equal, the effects were handed a wrong depth).
+  - `--panewarm=<max secs>`: A DRAWN RUN NEEDS IT. THE LATE LOOK builds about one look a frame and a drawn cloud frame takes
+    3-4 s, so a fresh fight's unit bodies are missing for two to three minutes (in the standing picture too). It waits until
+    the late look has held nothing back over three polls with frames drawn between them.
+  - `--panewhy=<secs>`: `window.EW_LATE_WHY` on from that long before the panes: why the late look held or built each piece
+    (`build waits`, `pipeline waits`, `whole body waits`), with its look's key parts and context, the frames before as the reference.
+  - Compare pictures of the same hold number only, and expect what moves on its own to differ (the ring under the unit whose
+    turn it is pulses, the Cube turns, the wind): measure a region's mean and spread in both, do not eyeball one pair.
 - **The sparring draw is random**: `prebuilt_training` lands on the Training Room (149 pieces, no Cube) or on a site arena (the
   Shasta slopes: 531 pieces, a Cube, a campfire). The status line's "bundles N groups" says which; rerun for the other.
 - **A run that ends in "PAGE CRASHED"** (12-04): the cast list's `catgirl: Sprint` tries every square in one 20 s task and the page

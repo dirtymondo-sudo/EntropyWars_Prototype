@@ -85,67 +85,68 @@ const ThreeRenderer = (function () {
             'EW_HQ_SEAT_WHOLE EW_HQ_SIZE_EVERY_FRAME EW_HQ_SKATE EW_HQ_SKIN_BOUNDS_EXACT EW_HQ_STACK_NO_SPLIT EW_HQ_STAGE_HOLD EW_HQ_STILL_OFF EW_HQ_STRAIGHT_EDGES ' +
             'EW_HQ_STUCK_FULL_LIST EW_HQ_SWAP_NO_BUNMOVE EW_HQ_VARIANT EW_HQ_WALK_GRID_OFF EW_HQ_WATER_STEPS EW_HUD_NO_REST EW_HUD_WAKE_ALL EW_IDLE_POSES ' +
             'EW_INK_ON_GRASS EW_INK_ON_NEON EW_INVERT_LOOK_Y EW_JUICE EW_KEEP_DROPPED_BITMAPS EW_KEEP_LEFT_TREES EW_KEEP_PBR_MAPS EW_KTX2_LIB EW_KTX2_P ' +
-            'EW_LAMP_HALOS EW_LAMP_LIGHT_MAX EW_LAND_NOW EW_LAND_WHOLE EW_LIB_BAKE_ONE EW_LIB_BAKE_WHOLE EW_LIB_CLIPS_PER_BAKE EW_LIB_DEFER_CHAINS EW_LIB_EAGER_MS ' +
-            'EW_LIB_FIGHT_WHOLE EW_LIGHTS_EVERY_PIXEL EW_LOAD_DRAW_ALL EW_LOAD_N8AO EW_LOAD_QUARKS EW_LOD_LAND_RESCAN EW_LOG_SCROLL_ALWAYS EW_LS_AURA_TUNE ' +
-            'EW_LT_WARM EW_MAP_META EW_MAP_PICS EW_MASK_CHUNK_FULL_WALK EW_MASK_FILE_ANY_ADD EW_MASK_FULL_WALK EW_MASK_LIST_OFF EW_MASK_NO_BUNDLES EW_MASK_SCAN_ALL ' +
-            'EW_MEM_MB EW_MENU_BIOME EW_MENU_CINE_SCALE EW_MENU_NO_POST EW_MH_CHEST EW_MH_EYE_PACK EW_MH_FACIAL_HAIR EW_MH_HAIR_MATS EW_MH_LIPS EW_MH_LOOKS ' +
-            'EW_MH_MAKEUP EW_MH_WEAR EW_MH_WEAR_CATS EW_MH_WEAR_MULTI EW_MM_DISPOSE_WORN EW_MM_DROP_ALL_AT_ONCE EW_MM_PARKED_IDLE EW_MM_READ_EVERY_4S ' +
-            'EW_MM_WALK_WHOLE EW_MOBILE EW_MODEL_DIFFUSE EW_MOUTH_REST EW_MPFB_BODIES EW_MPFB_BODY_SLIDERS EW_MPFB_DEFAULT_FACES EW_MPFB_FACE_KEYS ' +
-            'EW_MPFB_FACE_PRESETS EW_MPFB_FACE_SLIDERS EW_N8AO EW_NECKWEAR_STYLES EW_NO_3D_BATS EW_NO_ACTOR_VFX EW_NO_AIR_DEATH EW_NO_ANIMALS EW_NO_ANIM_GATE ' +
-            'EW_NO_AOE_FRAME EW_NO_AP_TALLY EW_NO_ARM_CLEAR EW_NO_AR_BRUSH EW_NO_AR_VFX EW_NO_ASSET_MANIFEST EW_NO_ASSET_MOVES EW_NO_ASSET_STORE ' +
-            'EW_NO_AUTO_EXPOSURE EW_NO_BALL_RETURN EW_NO_BATTLE_CYCLE EW_NO_BIG_READ EW_NO_BITMAPS EW_NO_BOARD_FOG EW_NO_BREAKABLE EW_NO_BUNDLES ' +
-            'EW_NO_BUTTERFLY_VFX EW_NO_BU_VFX EW_NO_BVH EW_NO_CALM_LOOK EW_NO_CAR_PACK EW_NO_CHESS_SET EW_NO_CITY_DOORS EW_NO_CITY_LOOK EW_NO_CLAYMATION ' +
-            'EW_NO_CLAY_BOIL EW_NO_CLAY_VFX EW_NO_CLEAN_READ EW_NO_CLEAR_ANGLE EW_NO_CLEAR_BOARD EW_NO_CLEAR_DROP EW_NO_CLEAR_SHOT EW_NO_CLIFF_CUT EW_NO_CLOSE_VIEW ' +
-            'EW_NO_CLOTH_COLLIDE EW_NO_COBWEB_HANG EW_NO_COMBO_PIECES EW_NO_COVER EW_NO_CROP_FIELDS EW_NO_CROP_VARY EW_NO_CUT EW_NO_CUTSCENES EW_NO_DAPPLE ' +
-            'EW_NO_DEATH_CAM EW_NO_DECOR_GLB EW_NO_DELIVERY_VFX EW_NO_DEMI_DIRECTOR EW_NO_DEMI_VFX EW_NO_DEPTH_FIT EW_NO_DISTRICT_LOOKS EW_NO_DOLL_VFX ' +
-            'EW_NO_DOOR_CLEAR EW_NO_ENTROPY_STYLE EW_NO_FACILITY_SCENERY EW_NO_FIELD_FALLS EW_NO_FIELD_FRAME EW_NO_FIELD_GAP EW_NO_FIELD_MOUND EW_NO_FIELD_PATCH ' +
-            'EW_NO_FIELD_RUNOFF EW_NO_FIELD_SKINS EW_NO_FILTER_LOOK EW_NO_FIT_MEMO EW_NO_FLORA EW_NO_FLORA_COMPOSE EW_NO_FLORA_FIELD EW_NO_FLORA_PROPS ' +
-            'EW_NO_FLORA_SCENES EW_NO_FLORA_STONES EW_NO_FLORA_SWAP EW_NO_FLORA_TREES EW_NO_FLORA_ZONES EW_NO_FLYER_AIM EW_NO_FLYER_PIVOT EW_NO_FOG_SHARE ' +
-            'EW_NO_FOLD EW_NO_FREED_SHEET_HEAL EW_NO_FREEZE EW_NO_FROG_VFX EW_NO_FT_VFX EW_NO_FX_BATCH EW_NO_GEAR_WEAR EW_NO_GLASS_NEON_DEATH EW_NO_GLASS_SAINT_VFX ' +
-            'EW_NO_GLIDE_KEEP EW_NO_GLIDE_RETARGET EW_NO_GN_PARTS EW_NO_GN_VFX EW_NO_GPU_TEXT EW_NO_GRASS_AUTO EW_NO_GRASS_FIELD EW_NO_GRASS_MASS EW_NO_GRASS_PAST ' +
-            'EW_NO_GRASS_SLICE EW_NO_GROUND_RULES EW_NO_GROUP_GUARD EW_NO_GROUP_RUNS EW_NO_GUARD_CARRY EW_NO_GUARD_CUT EW_NO_GUARD_HOLD EW_NO_GUARD_LANDING ' +
-            'EW_NO_HALLOWEEN_PACK EW_NO_HAND_ORBIT EW_NO_HDR_BLOOM EW_NO_HEAD_ROOM EW_NO_HELD_PROPS EW_NO_HELD_WEAPON_FX EW_NO_HELLMIND_VFX EW_NO_HGT_VFX ' +
-            'EW_NO_HIT_SIDE EW_NO_HIT_SIDE_D EW_NO_HL_BACKING EW_NO_HL_GHOST EW_NO_HM_VFX EW_NO_HM_WINGS EW_NO_HORROR_VFX EW_NO_HOURGLASS_VFX EW_NO_HP_TRAIL ' +
-            'EW_NO_HQ_FALLS EW_NO_HQ_GRASS EW_NO_HQ_MINIMAP EW_NO_HY_VFX EW_NO_IF_VFX EW_NO_IF_WIRES EW_NO_IMITATION EW_NO_IMPACT_HOLD EW_NO_INSTRUMENTS ' +
-            'EW_NO_INST_SHARE EW_NO_INTRO EW_NO_JANUS_VFX EW_NO_KEY_CAM EW_NO_KEY_LIGHT EW_NO_KNOCK EW_NO_KTX2 EW_NO_LATE_LOOK EW_NO_LEAVE_SWEEP EW_NO_LENS_AT_CUT ' +
-            'EW_NO_LENS_FLOOR EW_NO_LIBRARIAN_VFX EW_NO_LIGHT_MATCH EW_NO_LIGHT_RIG EW_NO_LITTER EW_NO_LIVE_PORTRAITS EW_NO_LOD EW_NO_LONGTAIL_VFX ' +
-            'EW_NO_LOW_SHEET_CAP EW_NO_LS_OUTLINE_AURA EW_NO_MAP_MOTION EW_NO_MARKS_DEFORM EW_NO_MEM_BUDGET EW_NO_MENU_FADE EW_NO_MENU_SCENE EW_NO_MENU_SWEEP ' +
-            'EW_NO_METRO_PACK EW_NO_MODEL_PORTRAITS EW_NO_MODEL_QUEUE EW_NO_MONARCH_VFX EW_NO_MORPH_KEEP EW_NO_MOVING_SHEETS EW_NO_MTNC_VFX EW_NO_NATURAL_ROCK ' +
-            'EW_NO_NEAREST_GRAD_FIX EW_NO_NEAR_FIRST EW_NO_NEON_HIT_VFX EW_NO_NEON_VFX EW_NO_NINJA_VFX EW_NO_NODE_POST EW_NO_NOISE_WASH EW_NO_NR5_VFX ' +
-            'EW_NO_NUMBER_WAIT EW_NO_OB_VFX EW_NO_OCEAN_PACK EW_NO_OCTO_VFX EW_NO_ONE_AIR EW_NO_ONE_MOVE EW_NO_ONE_WRITE EW_NO_OPEN_CUT EW_NO_OPEN_SKY ' +
-            'EW_NO_OPT_ASSETS EW_NO_ORIGAMI_FIGHT EW_NO_ORIGAMI_VFX EW_NO_OR_VFX EW_NO_OVERHEAD_FADE EW_NO_PACK_PIZZA EW_NO_PAINTED_SKY EW_NO_PANEL_CENTRE ' +
-            'EW_NO_PANEL_LIFT EW_NO_PANEL_SUB_LOWER EW_NO_PARALLAX EW_NO_PARTY_WARM EW_NO_PB_PREVIEW EW_NO_PB_VFX EW_NO_PERF_BEACON EW_NO_PL_CULL EW_NO_PORTALS ' +
-            'EW_NO_PRELOAD_BAKE EW_NO_QUARKS_NODE EW_NO_QUEST_MARK EW_NO_QUIET_COMPILE EW_NO_RACE_LOOKS EW_NO_RAIL_CENTRE EW_NO_RAT_COURT EW_NO_RAT_VFX ' +
-            'EW_NO_REAL_WATER EW_NO_REFIT_WIDEN_ONLY EW_NO_REWARM EW_NO_RIDE_ALONG EW_NO_RIG_CARRY EW_NO_RIG_LANE EW_NO_RIOT_VFX EW_NO_RIOT_VFX_B EW_NO_RIOT_VFX_C ' +
-            'EW_NO_RIOT_VFX_D EW_NO_ROUND EW_NO_ROUND_FRAME EW_NO_ROUND_PAINT_WARP EW_NO_ROUND_PATCH EW_NO_SAFE_TEXTURES EW_NO_SATURN_VFX EW_NO_SCENE_LOOKS ' +
-            'EW_NO_SCORE_POP EW_NO_SEDAN_IDLE EW_NO_SHADER_CACHE EW_NO_SHADER_KEEP EW_NO_SHADOW_HEAL EW_NO_SHAPE_KEYS EW_NO_SHARED_REFS EW_NO_SHARED_SHEETS ' +
-            'EW_NO_SHARED_VFX EW_NO_SHEET_WARM EW_NO_SHIELD_FRAME EW_NO_SHORE_BLEND EW_NO_SHOT_GRAMMAR EW_NO_SHOT_HOLD EW_NO_SHOT_LENS EW_NO_SHOVEL_DIG ' +
-            'EW_NO_SHOWBIZ_VFX EW_NO_SKATER_VFX EW_NO_SKIN_PICK EW_NO_SLUG_VFX EW_NO_SMALL_PROP_CAP EW_NO_SNOWMAN_VFX EW_NO_SOFT_CANVAS EW_NO_SPELL_SKY EW_NO_SSAO ' +
-            'EW_NO_STAGE_STYLE EW_NO_STAIRS_PACK EW_NO_STEADY_BOARD EW_NO_STEADY_CRANE EW_NO_STEEP_CLIFF EW_NO_STOP_MOTION EW_NO_STRADDLE EW_NO_STRAIGHT_SIDE ' +
-            'EW_NO_STRATA_MERGE EW_NO_STREAMER_VFX EW_NO_TANGRAM_VFX EW_NO_TD_FAN EW_NO_TD_VFX EW_NO_TERRAIN_RISE EW_NO_TITLE_WARM EW_NO_TOPIARY_CRUMBLE ' +
-            'EW_NO_TOPIARY_VFX EW_NO_TRADES_VFX EW_NO_TRAPS_PACK EW_NO_TRIP_SHEETS EW_NO_TRUE_DRAPE EW_NO_TV_VFX EW_NO_TWIN_SHARE EW_NO_UFO_HUNT EW_NO_UNIT_INK ' +
-            'EW_NO_UNIT_POP EW_NO_UNIT_RIM EW_NO_VE_VFX EW_NO_VFX_CLEANUP EW_NO_VIRUS_VFX EW_NO_VISTAS EW_NO_VTUBER_VFX EW_NO_WEAPON_SWITCH EW_NO_WEAPON_WARM ' +
-            'EW_NO_WENDIGO_VFX EW_NO_XMAS_PACK EW_NO_ZONE_DECALS EW_NO_ZONE_LOOKS EW_NO_ZONE_STEPS EW_NZ_GROUND EW_NZ_SLOW EW_NZ_WASH EW_OCC_EVERY_FRAME ' +
-            'EW_OCC_NO_KEEP EW_OCC_REFRESH_WHOLE EW_OCEAN_STILL EW_OLD_MAP EW_OLD_POST EW_OLD_ROAD_STRIP EW_OUTER_FRONT EW_OUTER_GROUPS EW_OUTER_STYLES ' +
-            'EW_OUTFIT_STYLES EW_PAGE_ASK_LIVE EW_PANT_HEMS EW_PATTERNS EW_PB_VFX_NO_GEOM EW_PERF_LOW EW_PERF_MODE EW_PLATE_ANIM_MS EW_PLATE_DEPTH_ALL ' +
-            'EW_PLATE_EXACT_SIZE EW_PLATE_GPU_CANVAS EW_PLATE_PAINT_ALL EW_PLATE_PAINT_ALWAYS EW_PLATE_PILE EW_PL_HOLD EW_PL_LOG EW_POP EW_PP_LIB ' +
-            'EW_PRESS_TURN_HOLD_LOCAL EW_PREVIEW EW_PROC_EYES EW_PROC_ONE_MODEL EW_PT_LIVE_COPY EW_PT_LIVE_STEADY EW_QUARKS EW_RACE_BIOMES ' +
-            'EW_RACE_LOOKS_ARE_DEFAULT EW_RAIL_NO_FOLLOW EW_RAYS_ANY_LIGHT EW_REFLECT_ALWAYS EW_REF_TRACE EW_RETIRED_CLOTHES EW_RIG_LIST_EVERY_ADD ' +
-            'EW_RIG_NO_PREGROW EW_RIG_PREGROW_BIG_ONLY EW_RIG_SLOTS_IN_ORDER EW_RIG_WALK_EVERY EW_RIM EW_RISE_MS EW_ROAD_STYLE EW_SAVE_SETUP EW_SC_PROOF_NOW ' +
-            'EW_SC_WARM_IN_PLAY EW_SEDAN_IDLE EW_SEDAN_IDLE_AT EW_SHADOW_CHUNK_ALL EW_SHADOW_KEY_EVERY EW_SHADOW_REACH_LOOSE EW_SHADOW_REACH_OFF EW_SHAPE_EARS ' +
-            'EW_SHAPE_HEADS EW_SHEET_ANY_DENSITY EW_SHEET_REAL_SIZE EW_SHOW_DIAG EW_SH_SHOW EW_SH_WARM EW_SIM_CLOCK_BUDGET_MS EW_SIM_DOM_RENDER_MS EW_SIM_NO_RENDER ' +
-            'EW_SIM_VIRTUAL_CLOCK EW_SLASH_TEX_NEW EW_SOFT_CANVAS EW_SPELL_WEAPON EW_SPSA_HOLD_GATE EW_SPSA_NO_AUTO_GATE EW_SPSA_NO_PROMOTE EW_STYLE_MASK_PROPS ' +
-            'EW_SUN_SMOOTH EW_SUPER_RACES EW_SYNC_PIPES EW_TERRAIN_ALL_SAMPLES EW_TERRAIN_COLORS EW_TERRAIN_LAVA_UNMERGED EW_TEXT_LIB EW_TIMER_WATCH_OFF ' +
-            'EW_TP_CHECK EW_TRAIN_KEYS EW_TURBO_FRAME_MS EW_UNITS_WHOLE EW_WALK_KEEP_UNITS EW_WALK_STYLES EW_WARM_COMPILE EW_WARM_FAKE EW_WARM_FLY_ALL ' +
-            'EW_WARM_NO_RESTART EW_WARM_OWN_CTX EW_WARM_RAW_LAMPS EW_WEAPONS EW_WEAPON_STYLE EW_WEAR_BANDS EW_WEAR_GROUPS EW_WEAR_LAYER_OF EW_WEAR_SHELVES ' +
-            'EW_WEAR_SLOTS EW_WHY_PASS EW_WINGS_STYLES EW_WORLD_MODE EW_WORLD_STAB EW_WPN_TWEAK EW_ZSEP_LAST EW_mapsForRace EW_racesForBiome').split(' ');
+            'EW_LAMP_HALOS EW_LAMP_LIGHT_MAX EW_LAND_NOW EW_LAND_WHOLE EW_LATE_WHY EW_LATE_WHY_ALL EW_LIB_BAKE_ONE EW_LIB_BAKE_WHOLE EW_LIB_CLIPS_PER_BAKE ' +
+            'EW_LIB_DEFER_CHAINS EW_LIB_EAGER_MS EW_LIB_FIGHT_WHOLE EW_LIGHTS_EVERY_PIXEL EW_LOAD_DRAW_ALL EW_LOAD_N8AO EW_LOAD_QUARKS EW_LOD_LAND_RESCAN ' +
+            'EW_LOG_SCROLL_ALWAYS EW_LS_AURA_TUNE EW_LT_WARM EW_MAP_META EW_MAP_PICS EW_MASK_CHUNK_FULL_WALK EW_MASK_FILE_ANY_ADD EW_MASK_FULL_WALK ' +
+            'EW_MASK_LIST_OFF EW_MASK_NO_BUNDLES EW_MASK_SCAN_ALL EW_MEM_MB EW_MENU_BIOME EW_MENU_CINE_SCALE EW_MENU_NO_POST EW_MH_CHEST EW_MH_EYE_PACK ' +
+            'EW_MH_FACIAL_HAIR EW_MH_HAIR_MATS EW_MH_LIPS EW_MH_LOOKS EW_MH_MAKEUP EW_MH_WEAR EW_MH_WEAR_CATS EW_MH_WEAR_MULTI EW_MM_DISPOSE_WORN ' +
+            'EW_MM_DROP_ALL_AT_ONCE EW_MM_PARKED_IDLE EW_MM_READ_EVERY_4S EW_MM_WALK_WHOLE EW_MOBILE EW_MODEL_DIFFUSE EW_MOUTH_REST EW_MPFB_BODIES ' +
+            'EW_MPFB_BODY_SLIDERS EW_MPFB_DEFAULT_FACES EW_MPFB_FACE_KEYS EW_MPFB_FACE_PRESETS EW_MPFB_FACE_SLIDERS EW_N8AO EW_NECKWEAR_STYLES EW_NO_3D_BATS ' +
+            'EW_NO_ACTOR_VFX EW_NO_AIR_DEATH EW_NO_ANIMALS EW_NO_ANIM_GATE EW_NO_AOE_FRAME EW_NO_AP_TALLY EW_NO_ARM_CLEAR EW_NO_AR_BRUSH EW_NO_AR_VFX ' +
+            'EW_NO_ASSET_MANIFEST EW_NO_ASSET_MOVES EW_NO_ASSET_STORE EW_NO_AUTO_EXPOSURE EW_NO_BALL_RETURN EW_NO_BATTLE_CYCLE EW_NO_BIG_READ EW_NO_BITMAPS ' +
+            'EW_NO_BOARD_FOG EW_NO_BREAKABLE EW_NO_BUNDLES EW_NO_BUTTERFLY_VFX EW_NO_BU_VFX EW_NO_BVH EW_NO_CALM_LOOK EW_NO_CAR_PACK EW_NO_CHESS_SET ' +
+            'EW_NO_CITY_DOORS EW_NO_CITY_LOOK EW_NO_CLAYMATION EW_NO_CLAY_BOIL EW_NO_CLAY_VFX EW_NO_CLEAN_READ EW_NO_CLEAR_ANGLE EW_NO_CLEAR_BOARD EW_NO_CLEAR_DROP ' +
+            'EW_NO_CLEAR_SHOT EW_NO_CLIFF_CUT EW_NO_CLOSE_VIEW EW_NO_CLOTH_COLLIDE EW_NO_COBWEB_HANG EW_NO_COMBO_PIECES EW_NO_COVER EW_NO_CROP_FIELDS ' +
+            'EW_NO_CROP_VARY EW_NO_CUT EW_NO_CUTSCENES EW_NO_DAPPLE EW_NO_DEATH_CAM EW_NO_DECOR_GLB EW_NO_DELIVERY_VFX EW_NO_DEMI_DIRECTOR EW_NO_DEMI_VFX ' +
+            'EW_NO_DEPTH_FIT EW_NO_DISTRICT_LOOKS EW_NO_DOLL_VFX EW_NO_DOOR_CLEAR EW_NO_ENTROPY_STYLE EW_NO_FACILITY_SCENERY EW_NO_FIELD_FALLS EW_NO_FIELD_FRAME ' +
+            'EW_NO_FIELD_GAP EW_NO_FIELD_MOUND EW_NO_FIELD_PATCH EW_NO_FIELD_RUNOFF EW_NO_FIELD_SKINS EW_NO_FILTER_LOOK EW_NO_FIT_MEMO EW_NO_FLORA ' +
+            'EW_NO_FLORA_COMPOSE EW_NO_FLORA_FIELD EW_NO_FLORA_PROPS EW_NO_FLORA_SCENES EW_NO_FLORA_STONES EW_NO_FLORA_SWAP EW_NO_FLORA_TREES EW_NO_FLORA_ZONES ' +
+            'EW_NO_FLYER_AIM EW_NO_FLYER_PIVOT EW_NO_FOG_SHARE EW_NO_FOLD EW_NO_FREED_SHEET_HEAL EW_NO_FREEZE EW_NO_FROG_VFX EW_NO_FT_VFX EW_NO_FX_BATCH ' +
+            'EW_NO_GEAR_WEAR EW_NO_GLASS_NEON_DEATH EW_NO_GLASS_SAINT_VFX EW_NO_GLIDE_KEEP EW_NO_GLIDE_RETARGET EW_NO_GN_PARTS EW_NO_GN_VFX EW_NO_GPU_TEXT ' +
+            'EW_NO_GRASS_AUTO EW_NO_GRASS_FIELD EW_NO_GRASS_MASS EW_NO_GRASS_PAST EW_NO_GRASS_SLICE EW_NO_GROUND_RULES EW_NO_GROUP_GUARD EW_NO_GROUP_RUNS ' +
+            'EW_NO_GUARD_CARRY EW_NO_GUARD_CUT EW_NO_GUARD_HOLD EW_NO_GUARD_LANDING EW_NO_HALLOWEEN_PACK EW_NO_HAND_ORBIT EW_NO_HDR_BLOOM EW_NO_HEAD_ROOM ' +
+            'EW_NO_HELD_PROPS EW_NO_HELD_WEAPON_FX EW_NO_HELLMIND_VFX EW_NO_HGT_VFX EW_NO_HIT_SIDE EW_NO_HIT_SIDE_D EW_NO_HL_BACKING EW_NO_HL_GHOST EW_NO_HM_VFX ' +
+            'EW_NO_HM_WINGS EW_NO_HORROR_VFX EW_NO_HOURGLASS_VFX EW_NO_HP_TRAIL EW_NO_HQ_FALLS EW_NO_HQ_GRASS EW_NO_HQ_MINIMAP EW_NO_HY_VFX EW_NO_IF_VFX ' +
+            'EW_NO_IF_WIRES EW_NO_IMITATION EW_NO_IMPACT_HOLD EW_NO_INSTRUMENTS EW_NO_INST_SHARE EW_NO_INTRO EW_NO_JANUS_VFX EW_NO_KEY_CAM EW_NO_KEY_LIGHT ' +
+            'EW_NO_KNOCK EW_NO_KTX2 EW_NO_LATE_LOOK EW_NO_LEAVE_SWEEP EW_NO_LENS_AT_CUT EW_NO_LENS_FLOOR EW_NO_LIBRARIAN_VFX EW_NO_LIGHT_MATCH EW_NO_LIGHT_RIG ' +
+            'EW_NO_LITTER EW_NO_LIVE_PORTRAITS EW_NO_LOD EW_NO_LONGTAIL_VFX EW_NO_LOW_SHEET_CAP EW_NO_LS_OUTLINE_AURA EW_NO_MAP_MOTION EW_NO_MARKS_DEFORM ' +
+            'EW_NO_MEM_BUDGET EW_NO_MENU_FADE EW_NO_MENU_SCENE EW_NO_MENU_SWEEP EW_NO_METRO_PACK EW_NO_MODEL_PORTRAITS EW_NO_MODEL_QUEUE EW_NO_MONARCH_VFX ' +
+            'EW_NO_MORPH_KEEP EW_NO_MOVING_SHEETS EW_NO_MTNC_VFX EW_NO_NATURAL_ROCK EW_NO_NEAREST_GRAD_FIX EW_NO_NEAR_FIRST EW_NO_NEON_HIT_VFX EW_NO_NEON_VFX ' +
+            'EW_NO_NINJA_VFX EW_NO_NODE_POST EW_NO_NOISE_WASH EW_NO_NR5_VFX EW_NO_NUMBER_WAIT EW_NO_OB_VFX EW_NO_OCEAN_PACK EW_NO_OCTO_VFX EW_NO_ONE_AIR ' +
+            'EW_NO_ONE_MOVE EW_NO_ONE_WRITE EW_NO_OPEN_CUT EW_NO_OPEN_SKY EW_NO_OPT_ASSETS EW_NO_ORIGAMI_FIGHT EW_NO_ORIGAMI_VFX EW_NO_OR_VFX EW_NO_OVERHEAD_FADE ' +
+            'EW_NO_PACK_PIZZA EW_NO_PAINTED_SKY EW_NO_PANEL_CENTRE EW_NO_PANEL_LIFT EW_NO_PANEL_SUB_LOWER EW_NO_PARALLAX EW_NO_PARTY_WARM EW_NO_PB_PREVIEW ' +
+            'EW_NO_PB_VFX EW_NO_PERF_BEACON EW_NO_PL_CULL EW_NO_PORTALS EW_NO_PRELOAD_BAKE EW_NO_QUARKS_NODE EW_NO_QUEST_MARK EW_NO_QUIET_COMPILE EW_NO_RACE_LOOKS ' +
+            'EW_NO_RAIL_CENTRE EW_NO_RAT_COURT EW_NO_RAT_VFX EW_NO_REAL_WATER EW_NO_REFIT_WIDEN_ONLY EW_NO_REWARM EW_NO_RIDE_ALONG EW_NO_RIG_CARRY EW_NO_RIG_LANE ' +
+            'EW_NO_RIOT_VFX EW_NO_RIOT_VFX_B EW_NO_RIOT_VFX_C EW_NO_RIOT_VFX_D EW_NO_ROUND EW_NO_ROUND_FRAME EW_NO_ROUND_PAINT_WARP EW_NO_ROUND_PATCH ' +
+            'EW_NO_SAFE_TEXTURES EW_NO_SATURN_VFX EW_NO_SCENE_LOOKS EW_NO_SCORE_POP EW_NO_SEDAN_IDLE EW_NO_SHADER_CACHE EW_NO_SHADER_KEEP EW_NO_SHADOW_HEAL ' +
+            'EW_NO_SHAPE_KEYS EW_NO_SHARED_REFS EW_NO_SHARED_SHEETS EW_NO_SHARED_VFX EW_NO_SHEET_WARM EW_NO_SHIELD_FRAME EW_NO_SHORE_BLEND EW_NO_SHOT_GRAMMAR ' +
+            'EW_NO_SHOT_HOLD EW_NO_SHOT_LENS EW_NO_SHOVEL_DIG EW_NO_SHOWBIZ_VFX EW_NO_SKATER_VFX EW_NO_SKIN_PICK EW_NO_SLUG_VFX EW_NO_SMALL_PROP_CAP ' +
+            'EW_NO_SNOWMAN_VFX EW_NO_SOFT_CANVAS EW_NO_SPELL_SKY EW_NO_SSAO EW_NO_STAGE_STYLE EW_NO_STAIRS_PACK EW_NO_STEADY_BOARD EW_NO_STEADY_CRANE ' +
+            'EW_NO_STEEP_CLIFF EW_NO_STOP_MOTION EW_NO_STRADDLE EW_NO_STRAIGHT_SIDE EW_NO_STRATA_MERGE EW_NO_STREAMER_VFX EW_NO_TANGRAM_VFX EW_NO_TD_FAN ' +
+            'EW_NO_TD_VFX EW_NO_TERRAIN_RISE EW_NO_TITLE_WARM EW_NO_TOPIARY_CRUMBLE EW_NO_TOPIARY_VFX EW_NO_TRADES_VFX EW_NO_TRAPS_PACK EW_NO_TRIP_SHEETS ' +
+            'EW_NO_TRUE_DRAPE EW_NO_TV_VFX EW_NO_TWIN_SHARE EW_NO_UFO_HUNT EW_NO_UNIT_INK EW_NO_UNIT_POP EW_NO_UNIT_RIM EW_NO_VE_VFX EW_NO_VFX_CLEANUP ' +
+            'EW_NO_VIRUS_VFX EW_NO_VISTAS EW_NO_VTUBER_VFX EW_NO_WEAPON_SWITCH EW_NO_WEAPON_WARM EW_NO_WENDIGO_VFX EW_NO_XMAS_PACK EW_NO_ZONE_DECALS ' +
+            'EW_NO_ZONE_LOOKS EW_NO_ZONE_STEPS EW_NZ_GROUND EW_NZ_SLOW EW_NZ_WASH EW_OCC_EVERY_FRAME EW_OCC_NO_KEEP EW_OCC_REFRESH_WHOLE EW_OCEAN_STILL EW_OLD_MAP ' +
+            'EW_OLD_POST EW_OLD_ROAD_STRIP EW_OUTER_FRONT EW_OUTER_GROUPS EW_OUTER_STYLES EW_OUTFIT_STYLES EW_PAGE_ASK_LIVE EW_PANES_ATLAS EW_PANE_ALL_UNITS ' +
+            'EW_PANE_DBG EW_PANT_HEMS EW_PATTERNS EW_PB_VFX_NO_GEOM EW_PERF_LOW EW_PERF_MODE EW_PLATE_ANIM_MS EW_PLATE_DEPTH_ALL EW_PLATE_EXACT_SIZE ' +
+            'EW_PLATE_GPU_CANVAS EW_PLATE_PAINT_ALL EW_PLATE_PAINT_ALWAYS EW_PLATE_PILE EW_PL_HOLD EW_PL_LOG EW_POP EW_PP_LIB EW_PRESS_TURN_HOLD_LOCAL EW_PREVIEW ' +
+            'EW_PROC_EYES EW_PROC_ONE_MODEL EW_PT_LIVE_COPY EW_PT_LIVE_STEADY EW_QUARKS EW_RACE_BIOMES EW_RACE_LOOKS_ARE_DEFAULT EW_RAIL_NO_FOLLOW ' +
+            'EW_RAYS_ANY_LIGHT EW_REFLECT_ALWAYS EW_REF_TRACE EW_RETIRED_CLOTHES EW_RIG_LIST_EVERY_ADD EW_RIG_NO_PREGROW EW_RIG_PREGROW_BIG_ONLY ' +
+            'EW_RIG_SLOTS_IN_ORDER EW_RIG_WALK_EVERY EW_RIM EW_RISE_MS EW_ROAD_STYLE EW_SAVE_SETUP EW_SC_PROOF_NOW EW_SC_WARM_IN_PLAY EW_SEDAN_IDLE ' +
+            'EW_SEDAN_IDLE_AT EW_SHADOW_CHUNK_ALL EW_SHADOW_KEY_EVERY EW_SHADOW_REACH_LOOSE EW_SHADOW_REACH_OFF EW_SHAPE_EARS EW_SHAPE_HEADS EW_SHEET_ANY_DENSITY ' +
+            'EW_SHEET_REAL_SIZE EW_SHOW_DIAG EW_SH_SHOW EW_SH_WARM EW_SIM_CLOCK_BUDGET_MS EW_SIM_DOM_RENDER_MS EW_SIM_NO_RENDER EW_SIM_VIRTUAL_CLOCK ' +
+            'EW_SLASH_TEX_NEW EW_SOFT_CANVAS EW_SPELL_WEAPON EW_SPSA_HOLD_GATE EW_SPSA_NO_AUTO_GATE EW_SPSA_NO_PROMOTE EW_STYLE_MASK_PROPS EW_SUN_SMOOTH ' +
+            'EW_SUPER_RACES EW_SYNC_PIPES EW_TERRAIN_ALL_SAMPLES EW_TERRAIN_COLORS EW_TERRAIN_LAVA_UNMERGED EW_TEXT_LIB EW_TIMER_WATCH_OFF EW_TP_CHECK ' +
+            'EW_TRAIN_KEYS EW_TURBO_FRAME_MS EW_UNITS_WHOLE EW_WALK_KEEP_UNITS EW_WALK_STYLES EW_WARM_COMPILE EW_WARM_FAKE EW_WARM_FLY_ALL EW_WARM_NO_RESTART ' +
+            'EW_WARM_OWN_CTX EW_WARM_RAW_LAMPS EW_WEAPONS EW_WEAPON_STYLE EW_WEAR_BANDS EW_WEAR_GROUPS EW_WEAR_LAYER_OF EW_WEAR_SHELVES EW_WEAR_SLOTS EW_WHY_PASS ' +
+            'EW_WINGS_STYLES EW_WORLD_MODE EW_WORLD_STAB EW_WPN_TWEAK EW_ZSEP_LAST EW_ZW_SPRITES EW_mapsForRace EW_racesForBiome').split(' ');
         for (var i = 0; i < names.length; i++) {
             var k = names[i];
             try { if (k && !(k in window)) Object.defineProperty(window, k, { value: undefined, writable: true, configurable: true, enumerable: false }); } catch (e) {}
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-04 the page is asked once';
+    var _EW_TR_STAMP = '12-04 the panes in the frame';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -39890,14 +39891,16 @@ const ThreeRenderer = (function () {
         var _bbSunAz = (typeof ThreePost !== 'undefined' && ThreePost.getSunAzimuth)
             ? ThreePost.getSunAzimuth() : 0;
 
-        if (objectGroup) { for (var i = 0; i < objectGroup.children.length; i++) { var c = objectGroup.children[i]; if (c._ew_billboard) { c.rotation.y = Math.atan2(cx - c.position.x, cz - c.position.z); } } }
+        var aw = _ssAimWalk;   // THE PANES' ONE WALK: the frame's draws do not walk the scene, so what is turned here is placed here
+        if (objectGroup) { for (var i = 0; i < objectGroup.children.length; i++) { var c = objectGroup.children[i]; if (c._ew_billboard) { c.rotation.y = Math.atan2(cx - c.position.x, cz - c.position.z); if (aw) c.updateMatrixWorld(true); } } }
 
-        if (unitGroup) { for (var j = 0; j < unitGroup.children.length; j++) { var g = unitGroup.children[j]; if (!g.children) continue; for (var k = 0; k < g.children.length; k++) { var ch = g.children[k]; if (ch._ew_facingSprite || ch._ew_facingIndicator) { /* yaw owned by _updateUnitFacing */ } else if (ch._ew_billboard) { ch.rotation.y = Math.atan2(cx - g.position.x, cz - g.position.z); } else if (ch._ew_shadowProxy) { ch.rotation.y = _bbSunAz; } else if (ch._ew_batSwarm && ch.children) { for (var b = 0; b < ch.children.length; b++) { var bat = ch.children[b]; if (bat._ew_billboard) { bat.getWorldPosition(_batWorldVec); bat.rotation.y = Math.atan2(cx - _batWorldVec.x, cz - _batWorldVec.z); } } } } } }
+        if (unitGroup) { for (var j = 0; j < unitGroup.children.length; j++) { var g = unitGroup.children[j]; if (!g.children) continue; for (var k = 0; k < g.children.length; k++) { var ch = g.children[k]; if (ch._ew_facingSprite || ch._ew_facingIndicator) { /* yaw owned by _updateUnitFacing */ } else if (ch._ew_billboard) { ch.rotation.y = Math.atan2(cx - g.position.x, cz - g.position.z); if (aw) ch.updateMatrixWorld(true); } else if (ch._ew_shadowProxy) { ch.rotation.y = _bbSunAz; if (aw) ch.updateMatrixWorld(true); } else if (ch._ew_batSwarm && ch.children) { for (var b = 0; b < ch.children.length; b++) { var bat = ch.children[b]; if (bat._ew_billboard) { bat.getWorldPosition(_batWorldVec); bat.rotation.y = Math.atan2(cx - _batWorldVec.x, cz - _batWorldVec.z); if (aw) bat.updateMatrixWorld(true); } } } } } }
 
-        if (scene) { for (var s = 0; s < scene.children.length; s++) { var sg = scene.children[s]; if (sg.name === 'wardLights' && sg.children) { for (var w = 0; w < sg.children.length; w++) { var wc = sg.children[w]; if (wc._ew_billboard) { wc.rotation.y = Math.atan2(cx - wc.position.x, cz - wc.position.z); } } } } }
+        if (scene) { for (var s = 0; s < scene.children.length; s++) { var sg = scene.children[s]; if (sg.name === 'wardLights' && sg.children) { for (var w = 0; w < sg.children.length; w++) { var wc = sg.children[w]; if (wc._ew_billboard) { wc.rotation.y = Math.atan2(cx - wc.position.x, cz - wc.position.z); if (aw) wc.updateMatrixWorld(true); } } } } }
 
-        for (var _egi = 0; _egi < _ghostGroups.length; _egi++) { var _eg = _ghostGroups[_egi].group; if (_eg && _eg.children) { for (var gi = 0; gi < _eg.children.length; gi++) { var gc = _eg.children[gi]; if (gc._ew_billboard) { gc.rotation.y = Math.atan2(cx - _eg.position.x, cz - _eg.position.z); } } } }
+        for (var _egi = 0; _egi < _ghostGroups.length; _egi++) { var _eg = _ghostGroups[_egi].group; if (_eg && _eg.children) { for (var gi = 0; gi < _eg.children.length; gi++) { var gc = _eg.children[gi]; if (gc._ew_billboard) { gc.rotation.y = Math.atan2(cx - _eg.position.x, cz - _eg.position.z); if (aw) gc.updateMatrixWorld(true); } } } }
     }
+    var _ssAimWalk = false;
 
     /* ═══════════════════════════════════════════════════════════════════
        SPLITSCREEN CINEMATIC RIG — real multi-camera rendering.
@@ -40105,6 +40108,41 @@ const ThreeRenderer = (function () {
         _shadowsDirty = true;   // a shadow pass drawn inside the pane lacked the hidden bodies: the next board frame redraws it
     }
 
+    /* THE PANE'S OWN UNITS (2026-12-04, the steady 60 FPS thread, piece 8; the split-screen probe's draws by piece: a unit's
+       body is never culled by three, its bones carry it out of its box, so each of an Entropy Strike's four panes drew every
+       unit of the fight, 116 draws a pane on the probe, for the one or two it shows). Before the panes are drawn each unit
+       is tested against each pane's view with a wide ball (1.6 tiles, or 1.25 of its height: its wings, its swing, what it
+       holds; on an 8 x 8 board a 3-tile ball left every unit in every pane) and gets a bit a pane it is outside of; a pane's draw and its model mask skip a unit with their bit (the
+       renderer's _ew_paneBit + _ew_paneCam, set by three-post.js a pane). The shadow pass has its own camera and keeps every
+       unit. One pane (a death close-up) is not tested. window.EW_PANE_ALL_UNITS = true → every pane draws every unit. */
+    var _ssFr = null, _ssPM = null, _ssSp = null, _ssPaneOutN = 0;
+    function _ssPaneOut(posed, ts) {
+        _ssPaneOutN = 0;
+        if (!unitGroup) return;
+        if (!_ssFr) { _ssFr = new THREE.Frustum(); _ssPM = new THREE.Matrix4(); _ssSp = new THREE.Sphere(); }
+        var kids = unitGroup.children, i, j, out = 0;
+        for (i = 0; i < kids.length; i++) if (kids[i]._ew_unitId != null) kids[i]._ew_paneOut = 0;
+        if (posed.length < 2 || (typeof window !== 'undefined' && window.EW_PANE_ALL_UNITS)) return;
+        for (j = 0; j < posed.length && j < 30; j++) {
+            var c = posed[j].cam;
+            c.updateMatrixWorld(true);
+            _ssPM.multiplyMatrices(c.projectionMatrix, c.matrixWorldInverse);
+            _ssFr.setFromProjectionMatrix(_ssPM, c.coordinateSystem, c.reversedDepth);
+            for (i = 0; i < kids.length; i++) {
+                var g = kids[i];
+                if (g._ew_unitId == null || g.visible === false) continue;
+                var h = Math.max(ts, (g._ew_spriteTopY || 0) - g.position.y);
+                _ssSp.center.set(g.position.x, g.position.y + h * 0.5, g.position.z); _ssSp.radius = Math.max(ts * 1.6, h * 1.25);
+                if (!_ssFr.intersectsSphere(_ssSp)) { g._ew_paneOut |= (1 << j); out++; }
+            }
+        }
+        _ssPaneOutN = out;
+        if (typeof window !== 'undefined' && window.EW_PANE_DBG) {   // a probe's look at the test: the tile, each pane's eye and aim, each unit's place, height and bits
+            window.EW_PANE_DBG = { ts: ts, panes: posed.map(function (p) { var e = p.cam.position, d = new THREE.Vector3(); p.cam.getWorldDirection(d); return [Math.round(e.x), Math.round(e.y), Math.round(e.z), +d.x.toFixed(2), +d.y.toFixed(2), +d.z.toFixed(2), p.cam.fov, +p.cam.aspect.toFixed(2)]; }),
+                units: kids.filter(function (g) { return g._ew_unitId != null; }).map(function (g) { return [g._ew_unitId, g._ew_paneOut | 0, Math.round(g.position.x), Math.round(g.position.y), Math.round(g.position.z), Math.round((g._ew_spriteTopY || 0) - g.position.y), g.visible !== false ? 1 : 0]; }) };
+        }
+    }
+
     function _ssRenderFrame() {
         var ts = CONFIG.tileSize || BASE_TILE;
         var w = (_parentEl && _parentEl.clientWidth) || canvas.clientWidth || 960;
@@ -40176,9 +40214,28 @@ const ThreeRenderer = (function () {
         }
         var mainCam = (typeof ThreeCamera !== 'undefined' && ThreeCamera.getCamera) ? ThreeCamera.getCamera() : null;
         if (mainCam && mainCam.isPerspectiveCamera && typeof ThreePost !== 'undefined' && ThreePost.renderPanes && ThreePost.isReady() && !(_lens && !_lens.post)) {
+            /* THE PANES' ONE WALK (2026-12-04, the steady 60 FPS thread, piece 8): a split-screen frame made none of a battle
+               frame's preparations, so every draw of it (each pane, each pane's model mask) walked every matrix of the scene
+               again with three's own walk, the fight's frozen room and the walked room's scene included. The walk runs once
+               here, as a battle frame's does (the fight's room stands, the walked room's own still walk), and the frame's draws
+               skip theirs; what a pane turns to its own eye (the billboards) is placed as it is turned (_ssAimWalk).
+               Off: window.EW_BATTLE_MW_EVERY_RENDER = true. */
+            var mwS = !!(scene && scene.matrixWorldAutoUpdate === true && !(typeof window !== 'undefined' && window.EW_BATTLE_MW_EVERY_RENDER));
             try {
-                if (_posed.length) ThreePost.renderPanes(_posed, function (pi) { _aimBillboardsAt(_posed[pi].eye.x, _posed[pi].eye.z); _ssSoloUnit(_posed[pi].solo); }, mainCam);
-            } finally { _ssSoloRestore(); }   // THE CLEAR DEATH SHOT
+                if (mwS) {
+                    try { _fbFreezeTick(performance.now()); } catch (eFb) { try { _fbFreezeRelease(); } catch (eFb2) {} }   // THE FIGHT'S ROOM STANDS
+                    var _mwSs = _lensIn('matrix walk'); try { _hqStillSceneWalk(scene); } finally { _lensOut(_mwSs); }
+                    scene.matrixWorldAutoUpdate = false; _ssAimWalk = true;
+                    if (_fw !== null && _fw.on) { try { _fwWalk(_fw, mainCam); } catch (eFa) {} }   // the walk's scene's own matrices (the room hangs in it)
+                }
+                _ssPaneOut(_posed, ts);   // THE PANE'S OWN UNITS
+                /* (THE PANES IN THE FRAME'S OWN PASS, three-post.js: the panes share the battle's camera object, so the room pieces' cull by that camera is worked out again for each pane's pose) */
+                if (_posed.length) ThreePost.renderPanes(_posed, function (pi) { _ewBun.cullF = -1; _aimBillboardsAt(_posed[pi].eye.x, _posed[pi].eye.z); _ssSoloUnit(_posed[pi].solo); }, mainCam);
+            } finally {
+                _ssAimWalk = false;
+                if (mwS) { scene.matrixWorldAutoUpdate = true; if (_fw !== null) _fw.walked = false; }
+                _ssSoloRestore();   // THE CLEAR DEATH SHOT
+            }
             _bbLastCamX = NaN;   // poison the main-cam billboard cache
             return;
         }
@@ -47160,6 +47217,26 @@ const ThreeRenderer = (function () {
     function _zwGlyphTexture(symbol) {
         var c = document.createElement('canvas'); c.width = c.height = 256;
         var ctx = _zwCtx(c);
+        _zwGlyphPaint(ctx, symbol);
+        var tex = new THREE.CanvasTexture(c);
+        tex.minFilter = THREE.LinearFilter;
+        return tex;
+    }
+    /* THE WHEEL IN SIX DRAWS: the twelve seals on one sheet (4 x 3 cells of 256 px), one picture sent to the GPU, not twelve */
+    function _zwGlyphSheet(symbols) {
+        var c = document.createElement('canvas'); c.width = 1024; c.height = 768;
+        var ctx = _zwCtx(c);
+        for (var i = 0; i < 12; i++) {
+            ctx.save(); ctx.translate((i % 4) * 256, Math.floor(i / 4) * 256);
+            ctx.beginPath(); ctx.rect(0, 0, 256, 256); ctx.clip();
+            _zwGlyphPaint(ctx, symbols[i]);
+            ctx.restore();
+        }
+        var tex = new THREE.CanvasTexture(c);
+        tex.minFilter = THREE.LinearFilter;
+        return tex;
+    }
+    function _zwGlyphPaint(ctx, symbol) {
         ctx.clearRect(0, 0, 256, 256);
         /* gilded glyph: vertical pale-gold → deep-gold gradient with a warm halo */
         var fill = ctx.createLinearGradient(0, 40, 0, 216);
@@ -47186,9 +47263,6 @@ const ThreeRenderer = (function () {
             ctx.arc(128 + Math.cos(ta) * 109, 128 + Math.sin(ta) * 109, 2.4, 0, Math.PI * 2);
             ctx.fill();
         }
-        var tex = new THREE.CanvasTexture(c);
-        tex.minFilter = THREE.LinearFilter;
-        return tex;
     }
 
     function _zwLinkTexture() {
@@ -47251,6 +47325,63 @@ const ThreeRenderer = (function () {
         return { pos: quads, uv: uvs };
     }
 
+    /* THE WHEEL IN SIX DRAWS (2026-12-04, the steady 60 FPS thread, piece 8; the split-screen probe's draws by piece: 79 of a
+       close-up's 220 single draws were the wheel's loose sprites, a draw and a uniform block a star, in every battle, under a
+       roof too, and four times over in an Entropy Strike's panes; the wheel held 221 objects for the frame's matrix walk).
+       The stars with the hub dots, the halos, the twelve seals, the links and the links' glow are each ONE mesh: quads lying
+       on the sky's sphere and facing its middle, where the camera stands (a sprite's face to within the lens's own
+       stretch), each quad's colour and opacity in its corners' colours (the blend is additive and the materials are the
+       link meshes' own kind, so the picture is the same). The tick writes a quad's corners where it wrote a sprite's scale
+       and material; a sign's links and seal are written only when its glow or the day changed. The haze stays a sprite a
+       sign (hidden while it is 0), the rim a line. window.EW_ZW_SPRITES = true before a battle is built → as before. */
+    var _zwOne = null;
+    function _zwQuads(tex, n, order) {
+        var pos = new Float32Array(n * 12), uv = new Float32Array(n * 8), col = new Float32Array(n * 16), idx = new Uint16Array(n * 6);
+        for (var i = 0; i < n; i++) { uv.set([0, 0, 1, 0, 1, 1, 0, 1], i * 8); var b = i * 4; idx.set([b, b + 1, b + 2, b, b + 2, b + 3], i * 6); }
+        var geo = new THREE.BufferGeometry(), pa = new THREE.BufferAttribute(pos, 3), ca = new THREE.BufferAttribute(col, 4), ua = new THREE.BufferAttribute(uv, 2);
+        pa.setUsage(THREE.DynamicDrawUsage); ca.setUsage(THREE.DynamicDrawUsage);
+        geo.setAttribute('position', pa); geo.setAttribute('uv', ua); geo.setAttribute('color', ca); geo.setIndex(new THREE.BufferAttribute(idx, 1));
+        geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1.2);
+        var mat = new THREE.MeshBasicMaterial({ map: tex, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
+        var mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; mesh.renderOrder = order; mesh.raycast = function () {};
+        return { mesh: mesh, pos: pos, col: col, uv: uv, pa: pa, ca: ca, ua: ua, n: n, k: 0, D: new Float32Array(n * 9) };
+    }
+    /* a quad at direction d of the unit sphere: its right = the camera's right when it looks at d, its up = the camera's up */
+    function _zwQuadAt(Q, d, s) {
+        var i = Q.k++, D = Q.D, o = i * 9, h = Math.sqrt(d.x * d.x + d.z * d.z) || 1, rx = -d.z / h, rz = d.x / h;
+        D[o] = d.x; D[o + 1] = d.y; D[o + 2] = d.z; D[o + 3] = rx; D[o + 4] = 0; D[o + 5] = rz;
+        D[o + 6] = -rz * d.y; D[o + 7] = rz * d.x - rx * d.z; D[o + 8] = rx * d.y;
+        if (s) _zwQuadSize(Q, i, s);
+        return i;
+    }
+    function _zwQuadSize(Q, i, s) {
+        var D = Q.D, o = i * 9, p = Q.pos, q = i * 12, h = s * 0.5;
+        var cx = D[o], cy = D[o + 1], cz = D[o + 2], rx = D[o + 3] * h, rz = D[o + 5] * h, ux = D[o + 6] * h, uy = D[o + 7] * h, uz = D[o + 8] * h;
+        p[q] = cx - rx - ux; p[q + 1] = cy - uy; p[q + 2] = cz - rz - uz;
+        p[q + 3] = cx + rx - ux; p[q + 4] = cy - uy; p[q + 5] = cz + rz - uz;
+        p[q + 6] = cx + rx + ux; p[q + 7] = cy + uy; p[q + 8] = cz + rz + uz;
+        p[q + 9] = cx - rx + ux; p[q + 10] = cy + uy; p[q + 11] = cz - rz + uz;
+    }
+    function _zwQuadCol(Q, i, r, g, b, a) { var c = Q.col, o = i * 16; for (var k = 0; k < 4; k++, o += 4) { c[o] = r; c[o + 1] = g; c[o + 2] = b; c[o + 3] = a; } }
+    /* every sign's link quads in one mesh (the old quads as they were built, six corners a link) */
+    function _zwLinks(tex, nLinks, order) {
+        var nv = nLinks * 6, pos = new Float32Array(nv * 3), uv = new Float32Array(nv * 2), col = new Float32Array(nv * 4);
+        var geo = new THREE.BufferGeometry(), ca = new THREE.BufferAttribute(col, 4);
+        ca.setUsage(THREE.DynamicDrawUsage);
+        geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geo.setAttribute('color', ca);
+        geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1.2);
+        var mat = new THREE.MeshBasicMaterial({ map: tex, vertexColors: true, transparent: true, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
+        var mesh = new THREE.Mesh(geo, mat); mesh.frustumCulled = false; mesh.renderOrder = order; mesh.raycast = function () {};
+        return { mesh: mesh, pos: pos, uv: uv, col: col, ca: ca, k: 0 };
+    }
+    function _zwLinksAdd(L, buf) { var v0 = L.k; L.pos.set(buf.pos, v0 * 3); L.uv.set(buf.uv, v0 * 2); L.k += buf.pos.length / 3; return v0; }
+    /* a sign's links: its colour, its opacity, and only the first `shown` links lit (the reveal draws them one by one) */
+    function _zwLinkCol(L, v0, nLinks, shown, c, op) {
+        var a = L.col, o = v0 * 4, nv = nLinks * 6, on = shown * 6;
+        for (var j = 0; j < nv; j++, o += 4) { a[o] = c.r; a[o + 1] = c.g; a[o + 2] = c.b; a[o + 3] = j < on ? op : 0; }
+        L.ca.needsUpdate = true;
+    }
+
     /* Star colour temperatures — real skies aren't monochrome: blue-white giants,
        white main-sequence, warm-white and amber stars, keyed deterministically
        per star so the field looks hand-placed and stays stable across frames. */
@@ -47271,6 +47402,19 @@ const ThreeRenderer = (function () {
 
             _zwGroup = new THREE.Group();
             _zwGroup.frustumCulled = false;
+
+            /* THE WHEEL IN SIX DRAWS: the meshes that hold every sign's stars, halos, seals and links */
+            var Q = null; _zwOne = null;
+            if (!(typeof window !== 'undefined' && window.EW_ZW_SPRITES)) {
+                var nS = 0, nH = 0, nL = 0, syms = [];
+                for (var ci = 0; ci < 12; ci++) {
+                    var kC = ZL[ci] || _ZW_ORDER[ci], dC = _ZW_CONST[kC] || _ZW_CONST[_ZW_ORDER[ci]] || _ZW_CONST.aries;
+                    nS += dC.stars.length + 1; nL += dC.links.length; syms.push(icons[kC] || '✦');
+                    for (var cj = 0; cj < dC.stars.length; cj++) if ((dC.stars[cj][2] || 0.5) >= 0.6) nH++;
+                }
+                Q = _zwOne = { stars: _zwQuads(starTex, nS, -990), halos: _zwQuads(haloTex, nH, -994), seals: _zwQuads(_zwGlyphSheet(syms), 12, -996),
+                               line: _zwLinks(linkTex, nL, -992), glow: _zwLinks(linkTex, nL, -993), sealC: new THREE.Color(0xffd98a), tc: new THREE.Color() };
+            }
 
             /* ── the wheel rim: a faint ring running BELOW the constellations
                   (through the hub dots), so the twelve signs ride on it like
@@ -47327,6 +47471,24 @@ const ThreeRenderer = (function () {
                    the same links — a wide soft glow underlay + a crisp core —
                    so blessed lines bloom like light instead of reading flat. */
                 var lk = def.links;
+                if (Q) {
+                    /* THE WHEEL IN SIX DRAWS: this sign's links, stars, halos, hub dot and seal join the wheel's meshes */
+                    var v0 = _zwLinksAdd(Q.glow, _zwBuildLinkQuads(starDirs, lk, 0.011));
+                    _zwLinksAdd(Q.line, _zwBuildLinkQuads(starDirs, lk, 0.0038));
+                    var recs = [];
+                    for (var sq = 0; sq < starDirs.length; sq++) {
+                        var brQ = def.stars[sq][2] || 0.5, tQ = new THREE.Color(_ZW_STAR_TEMPS[(i * 5 + sq * 3) % _ZW_STAR_TEMPS.length]), bsQ = 0.018 + 0.038 * brQ;
+                        recs.push({ q: _zwQuadAt(Q.stars, starDirs[sq], bsQ), h: brQ >= 0.6 ? _zwQuadAt(Q.halos, starDirs[sq], bsQ * 3.8) : -1,
+                                    bs: bsQ, tw: 0.6 + ((i * 7 + sq * 13) % 10) * 0.22, ph: (i * 2.3 + sq * 1.7) % 6.28,
+                                    dim: _ZW_COL_STAR_DIM.clone().lerp(tQ, 0.55), hot: _ZW_COL_STAR_HOT.clone().lerp(tQ, 0.3) });
+                    }
+                    var dotQ = _zwQuadAt(Q.stars, new THREE.Vector3(Math.sin(a) * rimR, rimY, -Math.cos(a) * rimR), 0.02);
+                    var sealQ = _zwQuadAt(Q.seals, new THREE.Vector3().copy(cd).addScaledVector(up, -_ZW_SPREAD * 0.62).normalize(), 0.15);
+                    var su = (i % 4) / 4, sv = 1 - (Math.floor(i / 4) + 1) / 3, se = 0.5 / 1024;   // its cell of the sheet (the picture's top is v = 1)
+                    Q.seals.uv.set([su + se, sv + se, su + 0.25 - se, sv + se, su + 0.25 - se, sv + 1 / 3 - se, su + se, sv + 1 / 3 - se], sealQ * 8);
+                    _zwSigns.push({ key: signKey, linkCount: lk.length, stars: recs, nebMat: nebMat, neb: neb, act: 0, v0: v0, dotQ: dotQ, sealQ: sealQ, ck: -1 });
+                    continue;
+                }
                 var glowBuf = _zwBuildLinkQuads(starDirs, lk, 0.011);
                 var glowGeo = new THREE.BufferGeometry();
                 glowGeo.setAttribute('position', new THREE.BufferAttribute(glowBuf.pos, 3));
@@ -47420,6 +47582,7 @@ const ThreeRenderer = (function () {
                 });
             }
 
+            if (Q) { _zwGroup.add(Q.glow.mesh); _zwGroup.add(Q.line.mesh); _zwGroup.add(Q.halos.mesh); _zwGroup.add(Q.stars.mesh); _zwGroup.add(Q.seals.mesh); }
             scene.add(_zwGroup);
             _zwInited = true;
             console.log('[ThreeRenderer] zodiac constellation wheel initialized');
@@ -47490,6 +47653,7 @@ const ThreeRenderer = (function () {
         _zwGroup.rotation.y = _zwRot;
 
         var vis = 0.78 + 0.22 * S.night;   // the whole wheel reads a touch softer by day
+        var Q = _zwOne, tc = Q ? Q.tc : null;
         for (var i = 0; i < _zwSigns.length; i++) {
             var sg = _zwSigns[i];
             var target = (i === inSign) ? drawP : (i === outSign ? outAct : 0);
@@ -47497,6 +47661,18 @@ const ThreeRenderer = (function () {
             var a2 = sg.act;
 
             var visLinks = (i === inSign && drawP < 1) ? Math.ceil(drawP * sg.linkCount) : sg.linkCount;
+            if (Q) {
+                /* THE WHEEL IN SIX DRAWS: the links and the seal when the sign's glow, the day or the reveal moved them; the hub dot with the stars */
+                var ck = a2 + vis * 8 + visLinks * 64;
+                if (Math.abs(ck - sg.ck) > 4e-4) {
+                    sg.ck = ck; tc.copy(_ZW_COL_LINE_DIM).lerp(_ZW_COL_LINE_HOT, a2);
+                    _zwLinkCol(Q.line, sg.v0, sg.linkCount, visLinks, tc, (0.08 + 0.92 * a2) * vis);
+                    _zwLinkCol(Q.glow, sg.v0, sg.linkCount, visLinks, tc, (0.03 + 0.42 * a2) * vis);
+                    _zwQuadCol(Q.seals, sg.sealQ, Q.sealC.r, Q.sealC.g, Q.sealC.b, (0.06 + 0.5 * a2) * vis); Q.seals.ca.needsUpdate = true;
+                }
+                tc.copy(_ZW_COL_STAR_DIM).lerp(_ZW_COL_STAR_HOT, a2);
+                _zwQuadCol(Q.stars, sg.dotQ, tc.r, tc.g, tc.b, (0.3 + 0.6 * a2) * vis);
+            } else {
             sg.lineGeo.setDrawRange(0, 6 * visLinks);
             sg.glowGeo.setDrawRange(0, 6 * visLinks);
             sg.lineMat.opacity = (0.08 + 0.92 * a2) * vis;
@@ -47508,6 +47684,7 @@ const ThreeRenderer = (function () {
 
             sg.dotMat.opacity = (0.3 + 0.6 * a2) * vis;
             sg.dotMat.color.copy(_ZW_COL_STAR_DIM).lerp(_ZW_COL_STAR_HOT, a2);
+            }
 
             /* nebula haze breathes gently behind the blessed sign only */
             sg.nebMat.opacity = 0.16 * a2 * vis * (0.82 + 0.18 * Math.sin(tSec * 0.5 + i * 1.9));
@@ -47518,13 +47695,20 @@ const ThreeRenderer = (function () {
                in sequence, gold sweeping along the figure with the lines */
             var nStars = sg.stars.length;
             for (var sj = 0; sj < nStars; sj++) {
-                var sp = sg.stars[sj], ud = sp.userData;
+                var sp = sg.stars[sj], ud = Q ? sp : sp.userData;
                 var ign = (i === inSign && drawP < 1)
                     ? Math.max(0, Math.min(1, (drawP * 1.5 - sj / nStars) * 2.5)) : 1;
                 var sa = a2 * ign;
                 var twv = Math.sin(tSec * ud.tw * 2.2 + ud.ph);
                 var pulse = 1 + (0.05 + 0.13 * sa) * twv;
                 var bs = ud.bs * (1 + 0.55 * sa) * pulse;
+                if (Q) {   // THE WHEEL IN SIX DRAWS: the star's quad (and its halo's), as the sprite's scale, opacity and colour were
+                    tc.copy(ud.dim).lerp(ud.hot, sa);
+                    _zwQuadSize(Q.stars, ud.q, bs);
+                    _zwQuadCol(Q.stars, ud.q, tc.r, tc.g, tc.b, (0.45 + 0.55 * sa) * vis * (0.88 + 0.12 * Math.sin(tSec * ud.tw * 1.4 + ud.ph * 1.9)));
+                    if (ud.h >= 0) { _zwQuadSize(Q.halos, ud.h, bs * 3.8); _zwQuadCol(Q.halos, ud.h, tc.r, tc.g, tc.b, (0.06 + 0.24 * sa) * vis * (0.8 + 0.2 * twv)); }
+                    continue;
+                }
                 sp.scale.set(bs, bs, 1);
                 sp.material.opacity = (0.45 + 0.55 * sa) * vis
                     * (0.88 + 0.12 * Math.sin(tSec * ud.tw * 1.4 + ud.ph * 1.9));
@@ -47537,6 +47721,7 @@ const ThreeRenderer = (function () {
                 }
             }
         }
+        if (Q) { Q.stars.pa.needsUpdate = true; Q.stars.ca.needsUpdate = true; Q.halos.pa.needsUpdate = true; Q.halos.ca.needsUpdate = true; }
         if (_zwRimMat) _zwRimMat.opacity = (0.05 + 0.05 * S.night);
     }
 
@@ -57877,7 +58062,7 @@ const ThreeRenderer = (function () {
         r._projectObject = function (object, camera, groupOrder, renderList, clippingContext) {
             var L = this._ew_maskList;
             if (L !== null && object === this._ew_maskListSc && object.visible !== false) {
-                var cm = camera.layers.mask;
+                var cm = camera.layers.mask, pbL = (this._ew_paneBit && camera === this._ew_paneCam) ? this._ew_paneBit : 0;   // THE PANE'S OWN UNITS
                 for (var i = 0; i < L.length; i++) {
                     var o = L[i];
                     if ((o.layers.mask & cm) === 0) continue;
@@ -57885,6 +58070,7 @@ const ThreeRenderer = (function () {
                     for (var q = o.parent, d = 0; q && d < 64; q = q.parent, d++) {
                         if (q === object) { ok = true; break; }
                         if (q.visible === false) break;
+                        if (pbL !== 0 && (q._ew_paneOut & pbL) !== 0) break;
                         if (!gSet && q.isGroup === true) { go = q.renderOrder; gSet = true; }
                     }
                     if (ok) this._projectObject(o, camera, go, renderList, clippingContext);
@@ -59234,8 +59420,9 @@ const ThreeRenderer = (function () {
             var t0 = 0;
             var wr = _lwRoot(object);   // THE WHOLE BODY: a created body's pieces draw together
             if (N.get(ro).nodeBuilderState === undefined && !NB.has(N.getForRenderCacheKey(ro))) {
-                if (L.n > 0 && L.spent >= 4) { L.held++; _lwGate(wr, true); return; }   // a new build, and the frame has built enough: a frame later
+                if (L.n > 0 && L.spent >= 4) { L.held++; _lwGate(wr, true); if (_ewLwLog !== 0) _ewLateWhy('build waits', object, material, ro); return; }   // a new build, and the frame has built enough: a frame later
                 t0 = performance.now();
+                if (_ewLwLog !== 0) _ewLateWhy('build', object, material, ro);
             }
             var refresh = N.needsRefresh(ro);   // a new look builds here; RenderObjectRefreshType: 0 none, 1 shared, 2 full
             if (t0) { var dt = performance.now() - t0; L.spent += dt; L.n++; L.builds++; L.buildMs += dt; }
@@ -59244,9 +59431,23 @@ const ThreeRenderer = (function () {
             var k = L.sink.length;
             P.getForRender(ro, L.sink);   // a NEW pipeline: made off the frame, and isReady says no till it stands
             for (; k < L.sink.length; k++) { L.pipes++; L.flying++; try { L.sink[k].then(land, land); } catch (e) { L.flying--; } }
-            if (P.isReady(ro)) { if (_lwGate(wr, false)) { this.backend.draw(ro, this.info); if (refresh !== 0) N.updateAfter(ro); } }
-            else { L.held++; _lwGate(wr, true); }
+            if (P.isReady(ro)) { if (_lwGate(wr, false)) { this.backend.draw(ro, this.info); if (refresh !== 0) N.updateAfter(ro); if (_ewLwLog === 2 && object.isSkinnedMesh) _ewLateWhy('drawn', object, material, ro); } else if (_ewLwLog !== 0) _ewLateWhy('whole body waits', object, material, ro); }
+            else { L.held++; _lwGate(wr, true); if (_ewLwLog !== 0) _ewLateWhy('pipeline waits', object, material, ro); }
         };
+    }
+    /* window.EW_LATE_WHY = [] (a probe's switch): every look THE LATE LOOK builds or holds, by what it is: [why, piece, material, lights key, context id, frame] */
+    var _ewLwLog = 0;   // the why-log's switch, read off the window once a frame (the frame's ticks): 0 off, 1 = window.EW_LATE_WHY is a list, 2 = + EW_LATE_WHY_ALL
+    function _ewLateWhy(why, object, material, ro) {
+        var W = window.EW_LATE_WHY; if (!W || !W.push || W.length > 4000) return;
+        var nm = '', q = object; for (var d = 0; q && d < 6 && !nm; d++, q = q.parent) nm = q.name || '';
+        var ln = ro.lightsNode, lk = '', R = renderer;
+        try {
+            var ls = (ln && ln._lights) || [], fg = (R._nodes && R._nodes.getFogNode && ro.scene) ? R._nodes.getFogNode(ro.scene) : null;
+            lk = 'L' + (ln ? ln.getCacheKey(true) : 0) + ':' + ls.length + ':shadowed[' + ls.filter(function (l) { return l.castShadow; }).map(function (l) { return l.id; }).join(',') + ']'
+               + ' S' + (R.shadowMap ? (R.shadowMap.enabled ? 1 : 0) + '/' + R.shadowMap.type : '?') + ' F' + (fg ? fg.getCacheKey() : 0) + ' C' + (R.contextNode ? R.contextNode.id + '.' + R.contextNode.version : '?')
+               + ' R' + (object.receiveShadow ? 1 : 0) + ' I' + ro.initialCacheKey + ' D' + ro.getDynamicCacheKey() + ' M' + ro.getMaterialCacheKey() + ' ro' + ro.id + (R._ew_paneIn ? ' PANE' : ' FRAME');
+        } catch (e) { lk = '? ' + e.message; }
+        W.push([why, (nm || object.type) + (object.isSkinnedMesh ? ' (skinned)' : ''), material.name || material.type, lk, ro.context ? ro.context.id : -1, _ewFrameNo]);
     }
     function _ewLateStats() {
         return { on: !!(renderer && renderer._ew_late), held: _ewLate.held, lateBuilds: _ewLate.builds, buildMs: Math.round(_ewLate.buildMs), asyncPipelines: _ewLate.pipes, compiling: _ewLate.flying, wholeBodies: _lw.bodies, wholeHeld: _lw.held };
@@ -60837,6 +61038,9 @@ const ThreeRenderer = (function () {
                 _ewBun.inRec = 0; this._ew_bunBase = null;
                 try { return po.call(this, object, camera, groupOrder, b0, clippingContext); } finally { _ewBun.inRec = n0; this._ew_bunBase = b0; }
             }
+            /* THE PANE'S OWN UNITS (2026-12-04, the steady 60 FPS thread, piece 8): a unit outside this pane's view is not drawn in it (_ssPaneOut) */
+            var pb = this._ew_paneBit;
+            if (pb && object._ew_unitId != null && camera === this._ew_paneCam && (object._ew_paneOut & pb) !== 0) { _ewBun.paneCull = (_ewBun.paneCull | 0) + 1; return; }
             var R = this._ew_reach;
             if (R && object.visible !== false) {
                 if (object.isMesh === true && object.children.length === 0 && !object.isSkinnedMesh && !object.morphTargetInfluences && !_ewRchLoose()) {   // THE LAMP'S TIGHT REACH
@@ -62854,8 +63058,14 @@ const ThreeRenderer = (function () {
                renders INSIDE the chain's first one, so it neither counts as a level nor is the frame; a side render (the post's
                model mask) is drawn before the frame and is not it either */
             var quad = !!(sc && sc.isQuadMesh), side = !!this._ew_sideRender;
-            var outer = !depth && !shadowPass && !quad && !side;
-            if (outer) { this._ew_shadowFrame = true; var _fsp = _lensIn('render: gpu frees'); try { _ewGpuFreeLater(this); } finally { _lensOut(_fsp); } var _nsp = _lensIn('render: node + rig ticks'); try { _ewNodeTick(); if (!this._ew_noBunTick) _ewRigTick(sc, cam); } finally { _lensOut(_nsp); } if (!this._ew_noBunTick) { var _bsp = _lensIn('bundle check'); try { _ewBunTick(this, sc, cam); } finally { _lensOut(_bsp); } } }   // THE IMPOSSIBLE DOORS' picture: the real camera's check only (_hqImpDraw)
+            /* THE PANES IN THE FRAME'S OWN PASS (three-post.js, 2026-12-04): a split-screen frame draws the scene once a pane inside the
+               chain's scene pass, by the frame's own camera. The first pane's draw is the frame's (the ticks below, the whole
+               target's clear); a further pane (`_ew_paneMore`) is the same frame again in another rect: no ticks, and a colour
+               background rests for it (three clears the WHOLE target to a colour background on every draw, whatever the rect) */
+            var more = !!this._ew_paneMore && !shadowPass && !quad, moreBg = null;
+            if (more && sc && sc.background && sc.background.isColor) { moreBg = sc.background; sc.background = null; }
+            var outer = !depth && !shadowPass && !quad && !side && !more;
+            if (outer) { this._ew_shadowFrame = true; _ewLwLog = window.EW_LATE_WHY ? (window.EW_LATE_WHY_ALL ? 2 : 1) : 0; var _fsp = _lensIn('render: gpu frees'); try { _ewGpuFreeLater(this); } finally { _lensOut(_fsp); } var _nsp = _lensIn('render: node + rig ticks'); try { _ewNodeTick(); if (!this._ew_noBunTick) _ewRigTick(sc, cam); } finally { _lensOut(_nsp); } if (!this._ew_noBunTick) { var _bsp = _lensIn('bundle check'); try { _ewBunTick(this, sc, cam); } finally { _lensOut(_bsp); } } }   // THE IMPOSSIBLE DOORS' picture: the real camera's check only (_hqImpDraw)
             /* THE RENDER BUNDLES (W6): a point light's six cube faces share one camera — they draw the groups the classic
                way, frustum-culled per face, instead of replaying a bundle recorded unculled */
             var unb = shadowPass && cam && cam.isPerspectiveCamera && _ewBun.marked.length ? _ewBun.marked : null;
@@ -62909,6 +63119,7 @@ const ThreeRenderer = (function () {
                 throw eThrown;
             }
             finally {
+                if (moreBg) sc.background = moreBg;
                 if (sunHid) for (var sj = 0; sj < sunHid.length; sj++) sunHid[sj].visible = true;
                 if (sunShown) for (var sk = 0; sk < sunShown.length; sk++) sunShown[sk].visible = false;
                 if (rearm) this._renderObjectFunction = null;
@@ -66586,7 +66797,7 @@ const ThreeRenderer = (function () {
                 if (!_lensOn()) return rs.apply(this, arguments);
                 var pk = _lensPassK;
                 _lensPassK = (sc && sc.isQuadMesh) ? 'post' : (sc && sc.overrideMaterial && sc.overrideMaterial.isShadowPassMaterial) ? ((cam && cam.isPerspectiveCamera) ? 'lamp shadow' : 'sun shadow')   /* THE SHADOW SPLIT: the sun's map and a lamp's cube sides are two rows */
-                    : this._ew_sideRender ? 'mask' : this._ew_paneRender ? 'pane' : (sc && _lensIsMain(sc) && cam !== _lensMainCam(sc)) ? 'mirror/extra' : (sc && _lensIsMain(sc)) ? 'scene' : 'other render';
+                    : this._ew_sideRender ? 'mask' : (this._ew_paneRender || this._ew_paneIn) ? 'pane' : (sc && _lensIsMain(sc) && cam !== _lensMainCam(sc)) ? 'mirror/extra' : (sc && _lensIsMain(sc)) ? 'scene' : 'other render';
                 var sp = _lensIn(_lensPassK + ': setup + lights + sort');
                 try { return rs.apply(this, arguments); } finally { _lensOut(sp); _lensPassK = pk; }
             };
@@ -68195,7 +68406,7 @@ const ThreeRenderer = (function () {
         if (_skyMoon && scene) { scene.remove(_skyMoon); _disposeR(_skyMoon); }
         _skyMoon = _skyMoonInner = null; _skyMoonMats.length = 0; _skyMoonReady = false;
         if (_zwGroup && scene) scene.remove(_zwGroup);
-        _zwGroup = null; _zwRimMat = null; _zwSigns.length = 0; _zwInited = false;
+        _zwGroup = null; _zwRimMat = null; _zwSigns.length = 0; _zwInited = false; _zwOne = null;
         _zwReveal = null; _zwShownIdx = -1; _zwAutoAt = 0;
         if (renderer) { renderer.dispose(); renderer = null; }
         if (canvas && canvas.parentElement) canvas.parentElement.removeChild(canvas);
@@ -113473,8 +113684,8 @@ const ThreeRenderer = (function () {
        found by THE WATCH before the freeze (three looks at every piece, 0.4 s apart: it changed both times) and is a mover
        from the first frozen frame; a piece set down once in the watch, or whose model landed in it, is not; anything that
        starts to move later is found by the sweep, the whole list ten times a second here (summing every piece every frame
-       measured as dear as walking them), and walked from then on. The Entropy Strike's panes draw the scene with three's
-       own walk, as before. Off: window.EW_FIGHT_ROOM_WALKED = true (live), or EW_NO_FREEZE. Counts: ThreeRenderer.fightRoomStill(). */
+       measured as dear as walking them), and walked from then on. A split-screen frame makes the same one walk
+       since piece 8 (_ssRenderFrame: THE PANES' ONE WALK). Off: window.EW_FIGHT_ROOM_WALKED = true (live), or EW_NO_FREEZE. Counts: ThreeRenderer.fightRoomStill(). */
     var _fbFz = null, FB_FZ_AFTER_MS = 1200, FB_FZ_SWEEP_MS = 100;   // (every piece's pose is summed ten times a second; 0 = every frame)
     function _fbFreezeOff() { return _hqFreezeOff() || (typeof window !== 'undefined' && !!window.EW_FIGHT_ROOM_WALKED); }
     function _fbMoverWhy(c) {
@@ -117638,8 +117849,10 @@ const ThreeRenderer = (function () {
         }
         HS.overrideMaterial = sc.overrideMaterial; HS.matrixWorldAutoUpdate = false;
         kids.push(sc); F.inDraw = true;
+        var pc = r._ew_paneCam; if (pc && pc === cam && cam2 !== cam) r._ew_paneCam = cam2;   // THE PANE'S OWN UNITS: the pane's camera is the walk's camera object for this draw
         try { return rr.call(r, HS, cam2); }
         finally {
+            if (pc) r._ew_paneCam = pc;
             F.inDraw = false;
             var ix = kids.lastIndexOf(sc); if (ix >= 0) kids.splice(ix, 1);
             HS.overrideMaterial = om; HS.matrixWorldAutoUpdate = mw;
@@ -124967,6 +125180,7 @@ const ThreeRenderer = (function () {
         isTerrainBatching: function () { return _perfSettings.terrainBatch; },
         /* the merged board, counted: is it asked for and on, how many tiles are folded in, and why each of the rest is not */
         fightRoomStill: function () { return _fbFreezeStats(); },   // THE FIGHT'S ROOM STANDS
+        paneUnits: function () { return { outNow: _ssPaneOutN, skipped: _ewBun.paneCull | 0, wheel: _zwOne ? { stars: _zwOne.stars.k, halos: _zwOne.halos.k, seals: _zwOne.seals.k, linkCorners: _zwOne.line.k, objects: _zwGroup ? _zwGroup.children.length : 0 } : null }; },   // THE PANE'S OWN UNITS + THE WHEEL IN SIX DRAWS
         freeWho: function (reset) { return _ewFreeWhoRead(reset); },   // WHO FREES (window.EW_FREE_WHO)
         bvhWhy: function (start) { return _bvhWhyRead(start); },   // WHICH RAYS WALK A TREE
         dipCounters: function () { return _dipCounters(); },   // what was built and freed so far (THE DIP LOG's counters)

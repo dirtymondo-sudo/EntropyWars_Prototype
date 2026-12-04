@@ -4910,3 +4910,101 @@ What changed:
   · The 109,344 buffers freed in his 44 s of fight are most likely the room he LEFT (Disaster City's buffers, given back 48
     a frame, `_ewGpuFreeLater`): the cap is reached on every frame, which a backlog does and a fight's own churn does not
     (a probe strike lets go about 800 in all). Not measured (it needs a walk out of the city into a fight).
+
+## THE PANES IN THE FRAME'S OWN PASS + THE WHEEL IN SIX DRAWS (2026-12-04, the steady 60 thread, piece 8; mondo: "Some spells are still laggy, especially combos and entropy strikes" + "the game completely freezing for a few moments")
+His own play through THE PERF BEACON (row 6, a fight in the walked subway platform, before piece 7): the first Entropy
+Strike a 4.2 s dip with a 1,287 ms frame, "pane: classic draws" 767 ms of it; a REPEAT strike 13.6 ms of game code a frame
+and 28.5 ms a frame outside it (the graphics side). Both are the split screen (the strike's panes, the combo page, the
+death and key close-ups are one rig, `_ssRenderFrame`).
+
+What a split-screen frame did. Several panes drew each through ITS OWN camera into one big target (the atlas), outside the
+post chain's scene pass; the chain then ran once over that picture. three keeps what it prepares per pass and per camera
+object (a piece's draw record, its pipeline, a room group's recording), so for the panes it prepared the whole room a second
+time, the slow way: no recordings (every piece of the room drawn one by one, in every pane, every frame: 970-1,026 single
+draws a frame on the probe against 196 for a standing frame) and no late look (every new shader and pipeline built inside
+the frame: the freeze at the first strike). On top of that the zodiac wheel in the sky was 221 objects, 196 of them
+sprites with a material each: 79 single draws in every close-up view (316 a four-pane frame), and in every battle frame
+that sees the sky.
+
+What changed:
+- **THE PANES IN THE FRAME'S OWN PASS** (three-post.js `_renderPanesInPass`, `_panesDrawInPass`, `_camPose`,
+  `_camChainPose`; three-renderer.js `_ewGpuCompat`'s `_ew_paneMore` / `_ew_paneIn`): with two panes or more on the node
+  renderer, the panes are drawn INSIDE the chain's own scene pass by the battle's OWN camera wearing each pane's pose in
+  turn, each in its rect of the pass's target (the pass's one `renderer.render` is taken once and becomes one draw a
+  pane). The same pass, camera object and scene as any battle frame: the recordings replay (about 780 a four-pane frame),
+  nothing is built for a pane, and a new look (the strike's own effect) comes in the late way. The first pane clears the
+  whole target and runs the frame's ticks (the node tick, the rig tick, the recordings' check, the shadow); the others draw
+  with no clear and no ticks (`_ew_paneMore`; a colour background is taken off for them, it would clear). The room pieces'
+  cull by camera is worked out again for each pane's pose (`_ewBun.cullF = -1` in the aim call). One pane (a death, the
+  key) is as before (the battle's camera borrowed for the frame). If the pass ever does not ask for its scene, the frame
+  after goes back to the atlas (`spPanesBad`, a console warning).
+- **THE CHAIN'S DEPTH UNDER THE PANES**: the old picture's quad wrote no depth, so the chain (the AO, the ink, the dither,
+  the sky's rays) read the far plane under every pixel. The pass's depth is cleared after the panes to give it the same.
+  FOUND THE HARD WAY: the first build cleared it to the quad's own distance (4 units from the camera) and a close-up's
+  grass came out twice as contrasty as the old way's (the chain took every pixel for a near one). The probe's `--paneraw`
+  (the scene pass's own picture, read back before the chain) showed the scene draw equal in both ways and the chain's
+  input the difference. A difference between the old and new split screen is in the scene draw OR in the chain: read the
+  raw picture first.
+- **THE PANES' ONE WALK** (`_ssRenderFrame`): a split-screen frame made none of a battle frame's preparations, so each of
+  its draws (every pane, every pane's model mask) walked every matrix of the scene with three's own walk. Now one walk a
+  frame as a battle frame's (THE FIGHT'S ROOM STANDS, the walked room's own still walk, `_fwWalk` for a walked fight), the
+  scene's own auto walk off for the frame's draws; what a pane turns to its own eye (the billboards) is placed as it is
+  turned (`_ssAimWalk`, `_aimBillboardsAt`). Off: `window.EW_BATTLE_MW_EVERY_RENDER`.
+- **THE WHEEL IN SIX DRAWS** (`_zwOne`, `_zwQuads`, `_zwQuadAt` / `_zwQuadSize` / `_zwQuadCol`, `_zwLinks`, `_zwGlyphSheet`):
+  the wheel's stars, their halos and the twelve seals are three meshes of quads (corners moved and coloured on the CPU each
+  frame, the quads facing the wheel's centre as the sprites faced the camera from inside it), the constellation lines and
+  their glow two meshes of ribbons, the seals one 4 x 3 sheet: 5 meshes + the rim + 12 haze sprites = 18 objects (221
+  before), 5-6 draws a view (79). A sign's colour is written only when its glow changed. A node material multiplies the
+  vertex colour's alpha in, so a star's fade is its corners' alpha. The old sprites: `window.EW_ZW_SPRITES = true` before
+  the battle starts.
+- **THE PANE'S OWN UNITS** (`_ssPaneOut`, `_ew_paneOut` bits on a unit's group, `renderer._ew_paneBit` / `_ew_paneCam`): each
+  pane skips the units that stand outside its own view (a ball of 1.6 tiles or 1.25 heights round the body against the
+  pane's frustum), in the pane's draw and in its model mask. A unit's pieces draw three times each (body, outline hull,
+  x-ray twin: the sedan bot alone is 54 draws a view), so a unit out of a pane's view is the dear thing to draw there. On
+  the probe's start line (four units a tile apart) it skips 1 unit-pane pair; a spread fight skips most. Off:
+  `window.EW_PANE_ALL_UNITS`.
+- Switches: `window.EW_PANES_ATLAS` (the old split screen, live), `EW_ZW_SPRITES`, `EW_PANE_ALL_UNITS`. Counters:
+  `ThreePost.paneStats()` (frames, panes, draws, `inPass`), `ThreeRenderer.paneUnits()` (units skipped, the wheel's
+  counts). `window.EW_LATE_WHY = []` (+ `EW_LATE_WHY_ALL` for every skinned draw) logs why THE LATE LOOK held or built a
+  piece: `[why, piece, material, key parts, context id, frame]`. `window.EW_PANE_DBG = true` is filled with the panes'
+  eyes and each unit's bits on the next split-screen frame. All of it is viewer-local (RULE #2: each seat draws its own
+  panes; nothing on `state`, nothing relayed).
+- **A DRAWN CLOUD RUN HIDES THE BODIES OF A FRESH FIGHT.** THE LATE LOOK builds about one new look a frame and a drawn frame
+  on the software GPU takes 3-4 s, so a fight's unit bodies come in over two to three minutes there, in a standing frame
+  too. The first pane pictures showed plates and no bodies and looked like a fault of the panes; piece 7's own proof
+  picture has none either. Take no comparison picture before the late look has held nothing back for 12 s: the probe's
+  `--panewarm=<max secs>`. An undrawn run (`--nodraw`) does not show this (a build lands at once).
+- **Measured** (the cloud, WebGPU, the Shasta slopes arena; "old" = the same build with `EW_PANES_ATLAS`, `EW_ZW_SPRITES`,
+  `EW_PANE_ALL_UNITS` on):
+  · A STANDING fight frame (undrawn): 197 -> 80 single draws, 225 -> 116 bind group sets, 146 -> 102 buffer writes a frame;
+    the wheel's sprites were 117 of its draws.
+  · The four-pane split screen held by hand, drawn (`--panes=4 --panewarm`, three runs): its FIRST frame the old way asks for
+    10-14 shader modules and 9-11 pipelines inside the frame, worst frame 1,126 / 1,233 / 1,528 ms; the new way asks for
+    none (two runs) or 4 modules built the late way (one run), worst frame 98 / 142 / 304 ms. A repeat hold: single draws a
+    frame 701 -> 594 (the run with the sedan bot) and 383 -> 268, with 515-780 recordings replayed; frame JS middle
+    66 -> 29 ms in the last run.
+  · The same in a WALKED room's fight (the Fairy Forest clearing, two units, undrawn): first hold 8 shader modules + 13
+    pipelines + 1,590 buffers + 2,348 bind groups -> 0 + 0 + 57 + 114; single draws a frame 1,669 -> 945 with 192
+    recordings replayed; frame JS middle 130 -> 87 ms.
+  · Real actions through the engine, each twice, undrawn, the calls A FRAME averaged over the whole action (`--gpucount`):
+    Entropy Strike human 523-561 -> 260 draws, 594-642 -> 311-314 bind group sets, 375-404 -> 221-223 buffer writes; frame
+    JS middle 51.8 -> 38.6 (first) and 63.6 -> 36.5 ms (repeat), worst frame 182 -> 109 and 116 -> 74 ms; buffers made
+    1,003 -> 577 and 829 -> 530. Entropy Strike unholy 554-557 -> 259 draws; repeat frame JS 37.3 -> 30.4 ms. The combos
+    (Abyssal Pact, Reality Fracture): 251-294 -> 172-188 draws a frame; repeat frame JS 25.9 -> 20.5 and 27.5 -> 19.1 ms;
+    the first combo of a fight 37 shader modules + 32 pipelines and a 778 ms frame -> 14 modules + 11 pipelines (all late)
+    and a 92 ms worst frame. ERRORS [] in every run.
+  · THE PICTURE: the new split screen against the old, drawn on WebGPU after the warm-up, same hold number: mean and
+    spread of brightness equal within 1 % in four regions, both in the scene pass's own picture and after the screen
+    effects (`/mnt/project-files/steady-60/piece8-split-screen-new-webgpu.png` and `…-old-webgpu.png`). What differs
+    between two holds is what moves on its own (the ring under the unit whose turn it is pulses, the Cube turns).
+- **Found, not done** (the next cuts of a strike):
+  · THE STRIKE'S OWN EFFECT IS MADE NEW EVERY STRIKE: 260 new draw records (174 flat meshes, 62 sprites) and 530-870
+    GPU buffers + 460-560 bind groups made, about 25 buffers made and 25 destroyed A FRAME through the action
+    (three-vfx-effects.js `_sigDisposeGroup` frees 57 planes, 17 toruses and 60 materials a strike). Kept meshes would
+    make none.
+  · THE UNHOLY STRIKE RE-RECORDS THE ROOM: 23 recordings re-recorded a frame through the whole action
+    (`createRenderBundleEncoder` 23-24 a frame, old way and new), the human strike none. Not looked into.
+  · A unit's pieces draw three times (body, outline hull, x-ray twin); the sedan bot is 54 draws a view. The plates are
+    repainted about 40 times in a strike (`_pmPaint`, 160 x 176 canvases).
+  · In the walked room's fight a pane still draws 370 of the room's pieces one by one (the walked room keeps most of its
+    pieces out of recordings); a horizontal close-up sees to the room's edge.

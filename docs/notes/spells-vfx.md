@@ -1419,6 +1419,10 @@ the battle camera wherever it had been parked (the attack's shot or the board vi
   see it at SwiftShader's ~1 fps).
 
 ## THE CLOSE-UP LOOK (2026-10-18, token 20261018-closelook-01-cors)
+**12-04, HOW THE PANES ARE DRAWN CHANGED (the look did not):** two panes or more are drawn inside the chain's own scene pass
+by the battle's own camera, and the zodiac wheel is five meshes. See rendering-loading-perf.md "THE PANES IN THE FRAME'S
+OWN PASS + THE WHEEL IN SIX DRAWS" before touching `_ssRenderFrame`, `renderPanes` or `_initZodiacWheel`. A change to what
+the chain reads under the panes (its depth is the far plane, as it was off the old picture's quad) changes their look.
 mondo asked why the death close-up looked crisper. It was the render path: `_ssRenderFrame` drew every pane through
 `ThreePost.renderDirect` (the scene and a bare tone map), so the close-ups had no models' pixelation, no tilt shift, dither,
 colour depth, mood grade, grain, CRT, vignette, AA or AO. On the node renderer they were also tone-mapped where the battle
