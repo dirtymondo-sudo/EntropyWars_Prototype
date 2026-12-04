@@ -94178,6 +94178,539 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     /* TRIGGER WORD and SLEEPER CELL keep the looks they have (the spoken word; a cell the enemy must not see): new cast clip only */
 
     /* ═════════ END THE HELL, MIND AND ALIEN POLISH ═════════ */
+    /* ════ 🗡🦖🦣 THE LONG TAIL (2026-12-04, spell polish thread 9; mondo: "bring them up to par with the rest of the spells with unique
+       animations and fleshed out vfx ... dont make any code generated sounds" + "we have added more units since then"). The races
+       no other spell polish thread holds, a batch at a time. Each weak spell gets a look of its own made of real surfaces (props
+       the model list already had + drawn sheets). HOW IT RIDES (no edit to fire()): one function a spell, started on the cast's
+       WINDUP beat (_BUG_ON_WINDUP; p.holdMs = the estimate of the time to the hit); the BURST beat (_CHPG_ON_BURST) writes the
+       true hit time into the look's beat, so the strike lands on the real hit. Both beats ride fire(), which online.js relays:
+       the guest draws the same (RULE #2). A caster the viewer cannot see is never aimed from. No words, no sound. Kill switch
+       window.EW_NO_LONGTAIL_VFX. Cast clips: data.js rows `THE LONG TAIL (12-04)`. Notes: docs/notes/spells-vfx.md "THE LONG TAIL".
+       BATCH 1 = HYPERBOLEA: the Amazon, the Barbarian, the Rider, the Mammoth (20 spells that had no look at all). ════ */
+    var _LT = { bronze: 0xd9a14a, bronzeHi: 0xffe0a0, steel: 0xd6dde6, blood: 0xb0101c, gore: 0x6a0810, dust: 0xc9b58c, dustDk: 0x9a8560, bone: 0xf0e6cf, ivory: 0xfff3d6,
+                ice: 0xbfe8ff, snow: 0xf4fbff, plume: 0xd8643a, plume2: 0x3aa890, scale: 0x6a8a4a, rage: 0xff3a1e, earth: 0x5a4632, hide: 0x7a5236 };
+    function _ltOff() { return _catOff('spells') || _suppressed() || (typeof window !== 'undefined' && !!window.EW_NO_LONGTAIL_VFX); }
+    var _LT_FILES = {
+        lt_spear: 'world/props/meshy/weapons/amazon_spear.glb', lt_shield: 'world/props/meshy/weapons/amazon_shield.glb', lt_sword: 'world/props/meshy/weapons/greatsword.glb',
+        lt_icicles: 'world/props/meshy/wishlist/icicles.glb',
+    };
+    Object.keys(_LT_FILES).forEach(function (k) { if (!_WPN_MODELS[k]) _WPN_MODELS[k] = { url: 'https://cdn.entropywars.net/Assets/' + _LT_FILES[k], axis: 'y' }; });
+    /* a race on the board streams its props first (a prop still on its way draws nothing: NO STAND-INS) */
+    var _LT_RACE_PROPS = { amazon: ['lt_spear', 'lt_shield'], barbarian: ['lt_sword', 'hx_skull'], rider: ['hx_rock', 'hx_rock2'], mammoth: ['lt_icicles', 'hx_rock', 'hx_rock2'] };
+    var _ltDrip0 = _wpnDrip;
+    _wpnDrip = function (ms, alive) {
+        var n = _ltDrip0(ms, alive);
+        try { if (typeof state !== 'undefined' && state && state.units) { var seen = {}; state.units.forEach(function (u) { if (!u || seen[u.race] || !_LT_RACE_PROPS[u.race]) return; seen[u.race] = 1; _LT_RACE_PROPS[u.race].forEach(function (k) { if (!_wpnCache[k]) _wpnDripQueue.unshift(k); }); }); } } catch (e) {}
+        return n;
+    };
+    if (typeof window !== 'undefined') window.EW_LT_WARM = function () { var ok = true; Object.keys(_LT_RACE_PROPS).forEach(function (r) { _LT_RACE_PROPS[r].forEach(function (k) { if (!_wpnReady(k)) ok = false; }); }); return ok; };
+    /* one look a spell (thread 6's wiring, this block's switch): fn(sx, sy, p, B, V) */
+    function _ltReg(id, fn, o) {
+        o = o || {};
+        var run = function (sx, sy, p, hold) {
+            var seenT = _pzSeen(p.tx, p.ty), seenS = _pzSeen(sx, sy);
+            if (!seenT && !seenS) return;
+            if (!seenT && o.needTarget) return;
+            var blind = !seenS || (sx === p.tx && sy === p.ty), B = _hxBeat(id, sx, sy, hold);
+            fn(blind && !seenS ? p.tx : sx, blind && !seenS ? p.ty : sy, p, B, { blind: blind, self: sx === p.tx && sy === p.ty });
+            return B;
+        };
+        _BUG_ON_WINDUP[id] = function (sx, sy, p) {
+            if (_ltOff() || p.tx == null || !_pzOnce('lt:' + id + '@' + sx + ',' + sy, 600)) return;
+            run(sx, sy, p, Math.max(o.min || 420, Math.min(o.max || 4000, p.holdMs || 900)));
+        };
+        _CHPG_ON_BURST[id] = function (p) {
+            if (_ltOff()) return;
+            var sx = p.sx != null ? p.sx : p.tx, sy = p.sy != null ? p.sy : p.ty, B = _hxBeats[id + '@' + sx + ',' + sy];
+            if (!B && o.moved) { for (var k in _hxBeats) if (k.indexOf(id + '@') === 0 && _hxBeats[k].el() < _hxBeats[k].hold + 2500) B = _hxBeats[k]; }   /* a dash: the caster has left the square the cast began on */
+            if (B && B.el() < B.hold + 2500) { if (B.hit == null) B.hit = B.el(); return; }
+            if (!_pzOnce('lt:' + id + '@' + sx + ',' + sy, 600)) return;
+            var B2 = run(sx, sy, p, o.lone || 160); if (B2) B2.hit = B2.hold;
+        };
+        if (!o.keepMap) _hxQuiet(id, o.keep);
+    }
+    /* WHEN a piece starts: a number = ms from the hit (negative = before it); { w: 0.4 } = at that share of the wind-up */
+    function _ltSince(when, el, e, H) { return (when && when.w != null) ? el - H * when.w : e - (when || 0); }
+    /* the look's loop: every piece is tick(el, e, H); onHit runs once on the hit */
+    function _ltGo(F, B, tail, ticks, onHit, each) {
+        var hit = false;
+        return _sigRunOwned(F.g, B.hold + tail, function (el) {
+            var H = B.H(), e = el - H;
+            if (e >= 0 && !hit) { hit = true; if (onHit) try { onHit(); } catch (x) {} }
+            for (var i = 0; i < ticks.length; i++) ticks[i](el, e, H);
+            if (each) each(el, e, H);
+        });
+    }
+    /* a sheet on the floor that pops in, holds and fades */
+    function _ltDecal(F, tex, col, size, x, z, when, o) {
+        o = o || {};
+        var m = _hxFloor(F, tex, size, size * (o.asp || 1), col, { add: o.add, x: x, z: z, y: o.y, rot: o.rot != null ? o.rot : rn(0, 6.28) });
+        var inMs = o.inMs || 120, hold = o.hold != null ? o.hold : 900, out = o.out || 600, op = o.op != null ? o.op : 0.9, s0 = o.s0 != null ? o.s0 : 0.5;
+        return function (el, e, H) {
+            var t = _ltSince(when, el, e, H); if (t < 0) { m.material.opacity = 0; return; }
+            var k = _sigEaseOutCubic(_sigClamp01(t / inMs)), s = (s0 + (1 - s0) * k) * (1 + (o.grow || 0) * _sigClamp01(t / (inMs + hold)));
+            m.scale.set(s, s, 1); m.material.opacity = op * _pzEnv(t, 0, inMs * 0.5, inMs + hold, inMs + hold + out); if (o.spin) m.rotation.z += o.spin;
+        };
+    }
+    /* a drawn card that stands on the floor, turned to the lens: it rises, holds, sinks */
+    function _ltStand(F, tex, w, h, col, x, y, z, when, o) {
+        o = o || {};
+        var m = _hxCard(F, tex, w, h, col, { foot: 1, add: o.add, order: o.order }); m.position.set(x, y, z);
+        var inMs = o.inMs || 180, hold = o.hold != null ? o.hold : 700, out = o.out || 300;
+        return function (el, e, H) {
+            var t = _ltSince(when, el, e, H); _hxYawCam(m, F); if (o.lean) m.rotation.z = o.lean;
+            if (t < 0) { m.material.opacity = 0; return; }
+            var up = (o.soft ? _sigEaseOutCubic : _sigEaseOutBack)(_sigClamp01(t / inMs)), dn = _sigClamp01((t - inMs - hold) / out);
+            m.scale.set(1 + (o.sway ? Math.sin(el * 0.02 + x) * o.sway : 0), Math.max(0.01, up * (o.sink ? 1 - dn : 1)), 1);
+            m.material.opacity = (o.op != null ? o.op : 0.95) * (o.sink ? Math.min(1, (1 - dn) * 4) : 1 - dn);
+            if (o.toX != null) { var kk = _sigClamp01(t / (inMs + hold + out)); m.position.x = x + (o.toX - x) * kk; m.position.z = z + (o.toZ - z) * kk; }   /* it drifts off as it goes */
+        };
+    }
+    /* a sprite that pops, holds and fades (a mark on a body, a flash, a puff) */
+    function _ltPop(F, tex, col, size, x, y, z, when, o) {
+        o = o || {};
+        var s = _pzSprN(col, size, tex, F.g); s.position.set(x, y, z); if (o.add) s.material.blending = THREE.AdditiveBlending; if (o.rot != null) s.material.rotation = o.rot;
+        var inMs = o.inMs || 110, hold = o.hold != null ? o.hold : 380, out = o.out || 380, s0 = o.s0 != null ? o.s0 : 0.4, asp = o.asp || 1;
+        return function (el, e, H) {
+            var t = _ltSince(when, el, e, H); if (t < 0) { s.material.opacity = 0; return; }
+            var k = (o.back ? _sigEaseOutBack : _sigEaseOutCubic)(_sigClamp01(t / inMs)), sc = size * (s0 + (1 - s0) * k) * (1 + (o.grow || 0) * _sigClamp01(t / (inMs + hold + out)));
+            s.scale.set(sc * asp, sc, 1); s.material.opacity = (o.op != null ? o.op : 0.95) * _pzEnv(t, 0, inMs * 0.4, inMs + hold, inMs + hold + out);
+            if (o.rise) s.position.y = y + o.rise * t / 1000; if (o.spin) s.material.rotation = (o.rot || 0) + o.spin * t / 1000;
+            if (o.toX != null) { var kk = _sigClamp01(t / (inMs + hold + out)); s.position.x = x + (o.toX - x) * kk; s.position.z = z + (o.toZ - z) * kk; }
+        };
+    }
+    /* loose bits thrown out of a point (thread 2's _ftBits on this block's clock) */
+    function _ltSpray(F, n, tex, cols, when, o) { var f = _ftBits(F, n, tex, cols, o); return function (el, e, H) { f(_ltSince(when, el, e, H)); }; }
+    function _ltBlood(F, n, x, y, z, when, ang, o) { o = o || {}; return _ltSpray(F, n, _ftDotTex(), [_LT.blood, _LT.gore], when, { x: x, y: y, z: z, ang: ang, fan: o.fan != null ? o.fan : 0.7, speed: o.speed || 1.1, up: o.up != null ? o.up : 0.6, size: o.size || 0.05, ms: 750, spread: 60 }); }
+    function _ltDust(F, n, x, y, z, when, o) { o = o || {}; return _ltSpray(F, n, _lzPuffTex(), o.cols || [_LT.dust, _LT.dustDk], when, { x: x, y: y + F.ts * 0.08, z: z, ang: o.ang, fan: o.fan, speed: o.speed != null ? o.speed : 0.55, up: o.up != null ? o.up : 0.3, grav: 0.25, size: o.size || 0.34, ms: o.ms || 950, jit: o.jit != null ? o.jit : 0.12, spread: o.spread != null ? o.spread : 140 }); }
+    function _ltRocks(F, n, x, y, z, when, o) { o = o || {}; return _ltSpray(F, n, _ftRockTex(), o.cols || [0x8a7a66, 0x5a4e42, 0xa89880], when, { x: x, y: y + F.ts * 0.05, z: z, speed: o.speed || 0.9, up: o.up || 1.3, grav: 2.2, size: o.size || 0.08, ms: 900, jit: o.jit || 0.15 }); }
+    function _ltFeathers(F, n, x, y, z, when, cols, o) { o = o || {}; return _ltSpray(F, n, _pzFeatherTex(), cols || [_LT.plume, _LT.plume2, 0xf2e2c0], when, { x: x, y: y, z: z, speed: o.speed || 0.7, up: o.up != null ? o.up : 0.9, grav: 0.6, size: o.size || 0.16, aspect: 0.4, ms: 1300, flut: 0.07, jit: 0.1 }); }
+    /* turn a prop's own axis ('x', 'y', '-y', 'z') along a direction */
+    var _ltQ = null;
+    function _ltPoint(obj, ax, dx, dy, dz) {
+        if (!_ltQ) _ltQ = { a: new THREE.Vector3(), b: new THREE.Vector3() };
+        _ltQ.a.set(ax === 'x' ? 1 : 0, ax === 'y' ? 1 : ax === '-y' ? -1 : 0, ax === 'z' ? 1 : 0); _ltQ.b.set(dx, dy, dz).normalize(); obj.quaternion.setFromUnitVectors(_ltQ.a, _ltQ.b);
+    }
+    /* the frame of a cast: F on the target square; A = the caster in it, f = the way the cast runs (caster to target) */
+    function _ltFrame(sx, sy, p) {
+        var F = _nrvFrame(p.tx, p.ty); F.FT = F.ts; F.u = F.ts * _HX_U; F.A = _lmxRel(F, sx, sy);
+        var L = Math.hypot(F.A.x, F.A.z); F.L = L;
+        if (L < 1e-3) { var cd = _nbCamDir(F); F.f = { x: -cd.z, z: cd.x }; } else F.f = { x: -F.A.x / L, z: -F.A.z / L };
+        F.n = { x: -F.f.z, z: F.f.x }; F.Ht = _hxTop(p.tx, p.ty, F.u); F.Hc = _hxTop(sx, sy, F.u);
+        return F;
+    }
+    /* ── this block's own sheets (white where the material colours them) ── */
+    /* a wide cut of a blade, half a ring: thick in the middle, a point at each end */
+    function _ltSwingTex() {
+        return _pzTex('lt-swing', 256, 256, function (g, w, h) {
+            for (var i = 0; i < 48; i++) { var k = i / 47, a = Math.PI * (1.0 + k), t = Math.sin(k * Math.PI); g.strokeStyle = 'rgba(255,255,255,' + (0.25 + 0.75 * t).toFixed(3) + ')'; g.lineWidth = 2 + 30 * t; g.beginPath(); g.arc(w / 2, h / 2, 104 - 13 * t, a - 0.04, a + 0.04); g.stroke(); }
+            for (var j = 0; j < 48; j++) { var k2 = j / 47, a2 = Math.PI * (1.0 + k2), t2 = Math.sin(k2 * Math.PI); g.strokeStyle = 'rgba(255,255,255,' + (0.5 * t2).toFixed(3) + ')'; g.lineWidth = 3; g.beginPath(); g.arc(w / 2, h / 2, 70 - 6 * t2, a2 - 0.04, a2 + 0.04); g.stroke(); }
+        });
+    }
+    /* the raptor's head from the side, jaws wide (it looks right) */
+    function _ltRaptorTex() {
+        return _pzTex('lt-raptor', 256, 224, function (g) {
+            g.fillStyle = '#ffffff'; g.beginPath();
+            g.moveTo(6, 224); g.bezierCurveTo(4, 150, 30, 96, 84, 76); g.bezierCurveTo(116, 52, 160, 46, 196, 60); g.lineTo(250, 84); g.lineTo(206, 104);   /* the neck, the crown, the snout's tip */
+            g.lineTo(150, 112); g.lineTo(132, 128); g.lineTo(168, 150); g.lineTo(232, 176); g.lineTo(184, 186); g.bezierCurveTo(140, 190, 112, 170, 100, 150);   /* the open mouth, the lower jaw */
+            g.bezierCurveTo(90, 180, 84, 200, 86, 224); g.closePath(); g.fill();
+            g.fillStyle = '#ffffff'; for (var i = 0; i < 5; i++) { g.beginPath(); g.moveTo(156 + i * 17, 108 - i * 4); g.lineTo(162 + i * 17, 126 - i * 3); g.lineTo(168 + i * 17, 106 - i * 4); g.fill(); g.beginPath(); g.moveTo(150 + i * 16, 156 + i * 6); g.lineTo(157 + i * 16, 138 + i * 6); g.lineTo(163 + i * 16, 160 + i * 6); g.fill(); }
+            g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.ellipse(150, 78, 11, 7, -0.2, 0, 6.29); g.fill(); g.globalCompositeOperation = 'source-over';
+            g.fillStyle = 'rgba(255,255,255,0.9)'; for (var q = 0; q < 6; q++) { g.beginPath(); g.moveTo(70 + q * 9, 84 - q * 5); g.lineTo(40 + q * 10, 34 - q * 4); g.lineTo(84 + q * 9, 78 - q * 5); g.fill(); }   /* the crest of feathers */
+        });
+    }
+    /* the one great claw of the hind foot: a sickle */
+    function _ltSickleTex() {
+        return _pzTex('lt-sickle', 192, 256, function (g, w, h) {
+            g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(40, 10); g.bezierCurveTo(150, 30, 190, 140, 120, 248); g.bezierCurveTo(150, 150, 110, 70, 30, 44); g.closePath(); g.fill();
+        });
+    }
+    /* a tusk: a long curve to a point (root at the bottom, it curls up and to the right) */
+    function _ltTuskTex() {
+        return _pzTex('lt-tusk', 192, 256, function (g) {
+            var gr = g.createLinearGradient(0, 256, 160, 0); gr.addColorStop(0, '#d9c8a0'); gr.addColorStop(0.5, '#ffffff'); gr.addColorStop(1, '#fff6e0');
+            g.fillStyle = gr; g.beginPath(); g.moveTo(20, 250); g.bezierCurveTo(10, 120, 60, 40, 176, 8); g.bezierCurveTo(100, 70, 84, 150, 74, 250); g.closePath(); g.fill();
+            g.strokeStyle = 'rgba(120,96,60,0.5)'; g.lineWidth = 2; for (var i = 0; i < 4; i++) { g.beginPath(); g.moveTo(24 + i * 3, 230 - i * 34); g.lineTo(70 - i * 2, 226 - i * 34); g.stroke(); }
+        });
+    }
+    /* the print of a very heavy round foot: the pad and four nails */
+    function _ltPadTex() {
+        return _pzTex('lt-pad', 160, 160, function (g) {
+            g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(80, 92, 56, 52, 0, 0, 6.29); g.fill();
+            for (var i = 0; i < 4; i++) { var a = -2.2 + i * 0.44; g.beginPath(); g.ellipse(80 + Math.cos(a) * 62, 92 + Math.sin(a) * 62, 13, 10, a, 0, 6.29); g.fill(); }
+            g.strokeStyle = 'rgba(0,0,0,0.35)'; g.lineWidth = 3; for (var k = 0; k < 5; k++) { g.beginPath(); g.moveTo(40 + k * 18, 70 + (k % 2) * 12); g.quadraticCurveTo(52 + k * 18, 96, 44 + k * 18, 124 - (k % 2) * 10); g.stroke(); }
+        });
+    }
+    /* a rope's strand (tiles along its length) */
+    function _ltCordTex() {
+        var t = _pzTex('lt-cord', 16, 32, function (g, w, h) { g.fillStyle = '#b89a62'; g.fillRect(4, 0, 8, h); g.strokeStyle = '#6a5230'; g.lineWidth = 2; for (var y = -16; y < h + 16; y += 8) { g.beginPath(); g.moveTo(4, y + 8); g.lineTo(12, y); g.stroke(); } });
+        t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+    }
+    /* a bank of thrown-up dust or snow with a ragged top (its foot at the bottom edge) */
+    function _ltBankTex() {
+        return _pzTex('lt-bank', 256, 160, function (g, w, h) {
+            var R = _sigRand(907);
+            for (var i = 0; i < 26; i++) { var x = 14 + R() * 228, r = 20 + R() * 34, y = h - 6 - R() * (h - 60) * Math.sin(x / w * Math.PI), gr = g.createRadialGradient(x, y, 2, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,0.8)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.29); g.fill(); }
+        });
+    }
+
+    /* ──────── 🛡 THE AMAZON: bronze, red plume, steppe dust ──────── */
+    /* SPEAR THRUST: her back foot digs in; on the hit the spear's whole reach flashes down the line, a bronze streak with a white
+       core, and every body on it is opened where it stood */
+    _ltReg('amThrust', function (sx, sy, p, B, V) {
+        var F = _ltFrame(sx, sy, p), FT = F.FT, u = F.u, f = F.f, def = _spellDefFor('amThrust') || {}, tiles = V.blind ? [{ x: p.tx, y: p.ty }] : _hxLineTiles(sx, sy, p.tx, p.ty, def.range || 2);
+        var far = _lmxRel(F, tiles[tiles.length - 1].x, tiles[tiles.length - 1].y), y = F.Hc * 0.66, a = { x: F.A.x + f.x * u * 0.5, y: F.A.y + y, z: F.A.z + f.z * u * 0.5 }, b = { x: far.x + f.x * FT * 0.42, y: far.y + y, z: far.z + f.z * FT * 0.42 };
+        var lance = _hxStrip(F, _ftLanceTex(), _LT.bronzeHi, { add: 1 }), core = _hxStrip(F, _hxBeamTex(), 0xfff6dc, { add: 1, order: 161 }), ticks = [], ang = Math.atan2(f.z, f.x), i;
+        if (!V.blind) ticks.push(_ltDust(F, 5, F.A.x - f.x * u * 0.5, F.A.y, F.A.z - f.z * u * 0.5, { w: 0.55 }, { ang: ang + Math.PI, fan: 0.5 }));
+        for (i = 0; i < tiles.length; i++) {
+            var O = _lmxRel(F, tiles[i].x, tiles[i].y), hy = O.y + _hxTop(tiles[i].x, tiles[i].y, u) * 0.6;
+            if (!_fx5UnitAt(tiles[i].x, tiles[i].y)) continue;
+            ticks.push(_ltPop(F, _buGashTex(), _LT.blood, u * 0.8, O.x, hy, O.z, i * 30, { asp: 2, s0: 0.2, hold: 420, rot: 0.25 }));
+            ticks.push(_ltBlood(F, 9, O.x, hy, O.z, i * 30, ang, { fan: 0.45, speed: 1.5 }));
+            ticks.push(_ltDecal(F, _buSplatTex(), _LT.gore, FT * 0.5, O.x + f.x * FT * 0.3, O.z + f.z * FT * 0.3, 140 + i * 30, { y: O.y / FT + 0.04, hold: 1200, op: 0.75 }));
+        }
+        _ltGo(F, B, 1500, ticks, function () { _shake(3); _sigSparks(p.tx, p.ty, 'steel-spark', 8, { z: F.Ht * 0.6, vxy: 140, tint: _LT.bronzeHi, vz0: 20, vz1: 140 }); _capLight(p.tx, p.ty, _LT.bronze, { i: 1.6, r: 2.2, ms: 260 }); }, function (el, e, H) {
+            var k = _sigEaseOutCubic(_sigClamp01((e + 70) / 90)), op = e < -70 ? 0 : _pzEnv(e, -70, -30, 200, 460), tip = _hxP(a, b, k);
+            lance.userData.set(a, tip, u * 0.6); lance.material.opacity = V.blind ? 0 : op * 0.95; core.userData.set(a, tip, u * 0.1); core.material.opacity = V.blind ? 0 : op;
+        });
+    });
+
+    /* SHIELD WALL: five bronze shields come up out of the ground in an arc before her and lock rim to rim; the ground under them
+       is ringed in bronze while she holds */
+    _ltReg('amShieldWall', function (sx, sy, p, B, V) {
+        var F = _ltFrame(sx, sy, p), FT = F.FT, u = F.u, sh = [], ticks = [], i, face = 0;
+        try { var me = _fx5UnitAt(sx, sy); face = ({ right: 0, left: Math.PI, up: -Math.PI / 2, down: Math.PI / 2 })[me && me.facing] || 0; } catch (e) {}
+        var fw = _lmxRel(F, sx + 1, sy), fl = Math.hypot(fw.x, fw.z) || 1, ex = { x: fw.x / fl, z: fw.z / fl }, ey = _lmxRel(F, sx, sy + 1), el2 = Math.hypot(ey.x, ey.z) || 1; ey = { x: ey.x / el2, z: ey.z / el2 };
+        for (i = 0; i < 5; i++) {
+            var a = face + (i - 2) * 0.5, dx = Math.cos(a) * ex.x + Math.sin(a) * ey.x, dz = Math.cos(a) * ex.z + Math.sin(a) * ey.z, R = _hxProp('lt_shield', u * 0.95, { fit: 'h', foot: 1 });
+            if (!R) continue;
+            R.g.position.set(dx * FT * 0.52, 0, dz * FT * 0.52); R.g.rotation.y = Math.atan2(dx, dz); F.g.add(R.g); sh.push({ R: R, d: Math.abs(i - 2) * 70, x: dx, z: dz });
+        }
+        ticks.push(_ltDecal(F, _svRingTex(), _LT.bronze, FT * 1.25, 0, 0, { w: 0.3 }, { add: 1, hold: 1300, out: 500, s0: 0.3, spin: 0.004 }));
+        ticks.push(_ltDust(F, 8, 0, 0, 0, { w: 0.3 }, { speed: 0.7, jit: 0.3 }));
+        _ltGo(F, B, 1900, ticks, function () { _sigSparks(sx, sy, 'steel-spark', 14, { z: u * 0.6, vxy: 160, tint: _LT.bronzeHi, vz0: 40, vz1: 200 }); _capLight(sx, sy, _LT.bronze, { i: 2.0, r: 2.6, ms: 420 }); _sigShockRing3D(sx, sy, { color: _LT.bronze, r0: u * 0.3, r1: u * 1.5, ms: 380 }); }, function (el, e, H) {
+            for (var j = 0; j < sh.length; j++) {
+                var S = sh[j], t = el - H * 0.3 - S.d, up = _sigEaseOutBack(_sigClamp01(t / 220)), lock = _sigClamp01(e / 90), dn = _sigClamp01((e - 1250) / 400);
+                S.R.g.position.y = -S.R.h * (1 - up) - S.R.h * dn; S.R.g.position.x = S.x * FT * (0.56 - 0.08 * lock); S.R.g.position.z = S.z * FT * (0.56 - 0.08 * lock);
+                S.R.fade(t < 0 ? 0 : 1 - dn);
+            }
+        });
+    });
+
+    /* JAVELIN: a second spear off her back, thrown hard and flat; it goes through and stands quivering in the ground behind the
+       body, which is pinned where it stood */
+    _ltReg('amJavelin', function (sx, sy, p, B, V) {
+        var F = _ltFrame(sx, sy, p), FT = F.FT, u = F.u, f = F.f, len = u * 2.1, S = _hxProp('lt_spear', len, { fit: 'w' }), ticks = [], ang = Math.atan2(f.z, f.x);
+        var a = V.blind ? { x: -f.x * FT * 3, y: F.Ht + u * 1.5, z: -f.z * FT * 3 } : { x: F.A.x, y: F.A.y + F.Hc * 0.95, z: F.A.z }, b = { x: f.x * u * 0.55, y: 0, z: f.z * u * 0.55 };
+        var trail = _hxStrip(F, _ftLanceTex(), _LT.bronzeHi, { add: 1 });
+        if (S) F.g.add(S.g);
+        ticks.push(_ltPop(F, _buGashTex(), _LT.blood, u * 0.7, 0, F.Ht * 0.55, 0, 0, { asp: 2, s0: 0.2, rot: -0.3 }));
+        ticks.push(_ltBlood(F, 8, 0, F.Ht * 0.55, 0, 0, ang, { fan: 0.4, speed: 1.4 }));
+        ticks.push(_ltDecal(F, _buCrackTex(), 0x2a1c10, FT * 0.7, b.x, b.z, 0, { hold: 1500, op: 0.8 }));
+        ticks.push(_ltDecal(F, _svRingTex(), _LT.bronze, FT * 0.95, 0, 0, 60, { add: 1, hold: 900, s0: 1.4, op: 0.7 }));
+        ticks.push(_ltDust(F, 6, b.x, 0, b.z, 0, { speed: 0.5 }));
+        _ltGo(F, B, 1900, ticks, function () { _shake(3); _sigSparks(p.tx, p.ty, 'steel-spark', 6, { z: u * 0.3, vxy: 120, tint: _LT.bronzeHi, vz0: 40, vz1: 160 }); }, function (el, e, H) {
+            var T = Math.min(320, H * 0.6), k = _sigClamp01((e + T) / T), P = _hxP(a, b, k, { arc: u * 0.25 }), dy = (b.y - a.y) + Math.cos(k * Math.PI) * u * 0.25 * Math.PI * 0.4;
+            var q = e < 0 ? 0 : Math.sin(e * 0.045) * 0.16 * Math.exp(-e / 260), fade = e + T < 0 ? 0 : 1 - _sigClamp01((e - 1300) / 400);
+            if (S) {
+                var hx = e < 0 ? f.x * (F.L || FT) : f.x * u + q * F.n.x * u, hz = e < 0 ? f.z * (F.L || FT) : f.z * u + q * F.n.z * u, vy = e < 0 ? dy : -u * 0.75, hl = Math.hypot(hx, vy, hz) || 1;
+                _ltPoint(S.g, 'x', hx, vy, hz); S.g.position.set(P.x - hx / hl * len * 0.42, (e < 0 ? P.y : 0) - vy / hl * len * 0.42, P.z - hz / hl * len * 0.42); S.fade(fade);
+            }
+            var tl = _hxP(a, b, Math.max(0, k - 0.3), { arc: u * 0.25 }); trail.userData.set(tl, P, u * 0.22); trail.material.opacity = (e + T < 0 || e > 120) ? 0 : 0.8;
+        });
+    });
+
+    /* CHARGE OF THE STEPPE: the great shield goes ahead of her down the whole run on a wake of dust; where it lands the body is
+       thrown off a bronze star and the dust rolls on past */
+    _ltReg('amCharge', function (sx, sy, p, B, V) {
+        var F = _ltFrame(sx, sy, p), FT = F.FT, u = F.u, f = F.f, ticks = [], ang = Math.atan2(f.z, f.x), n = Math.max(2, Math.round(F.L / FT) * 2), i;
+        var R = _hxProp('lt_shield', u * 1.5, { fit: 'h' }); if (R) { F.g.add(R.g); R.g.rotation.y = Math.atan2(f.x, f.z); }
+        if (!V.blind) for (i = 0; i < n; i++) { var k = (i + 0.5) / n; ticks.push(_ltDust(F, 3, F.A.x * (1 - k), F.A.y * (1 - k), F.A.z * (1 - k), { w: 0.25 + 0.7 * k }, { ang: ang + Math.PI, fan: 0.9, size: 0.4 })); }
+        ticks.push(_ltPop(F, _svStarTex(), _LT.bronzeHi, u * 2.2, -f.x * u * 0.3, F.Ht * 0.6, -f.z * u * 0.3, 0, { add: 1, s0: 0.2, hold: 90, out: 220, spin: 2 }));
+        ticks.push(_ltStand(F, _ltBankTex(), FT * 1.5, u * 1.3, _LT.dust, f.x * FT * 0.2, 0, f.z * FT * 0.2, 20, { soft: 1, inMs: 260, hold: 300, out: 700, op: 0.8 }));
+        ticks.push(_ltDust(F, 12, 0, 0, 0, 0, { ang: ang, fan: 0.9, speed: 1.3, size: 0.42 }));
+        ticks.push(_ltRocks(F, 8, 0, 0, 0, 0, {}));
+        _ltGo(F, B, 1500, ticks, function () { _shake(7); _capLight(p.tx, p.ty, _LT.bronze, { i: 2.4, r: 3, ms: 320 }); _sigShockRing3D(p.tx, p.ty, { color: _LT.bronzeHi, r0: u * 0.2, r1: u * 1.6, ms: 320 }); _sigSparks(p.tx, p.ty, 'steel-spark', 16, { z: F.Ht * 0.6, vxy: 220, tint: _LT.bronzeHi, vz0: 40, vz1: 240 }); }, function (el, e, H) {
+            if (!R) return;
+            var k = _sigClamp01((el - H * 0.25) / Math.max(1, H * 0.75)); k = k * k;
+            var d = F.L * (1 - k) - u * 0.55; R.g.position.set(-f.x * d, F.A.y * (1 - k) + F.Hc * 0.5, -f.z * d); R.fade(V.blind ? 0 : _pzEnv(el, H * 0.2, H * 0.3, H + 60, H + 260));
+        });
+    }, { moved: 1 });
+
+    /* ──────── ⚔ THE BARBARIAN: steel and red ──────── */
+    /* a greatsword of the look's own, swung on a pivot (the blade's tip is the file's -Y): -> { piv, R } or null */
+    function _ltBlade(F, len) { var R = _hxProp('lt_sword', len, { fit: 'h' }); if (!R) return null; var piv = new THREE.Group(); R.g.position.y = len * 0.5; R.g.rotation.z = Math.PI; piv.add(R.g); F.g.add(piv); return { piv: piv, R: R }; }   /* tip up along the pivot's +Y, the grip at the pivot */
+    /* CLEAVE: one wide cut across the whole 3x3: a steel half-ring swept flat over the floor, every body in it opened, the floor
+       left scored and wet */
+    _ltReg('bbCleave', function (sx, sy, p, B, V) {
+        var F = _ltFrame(sx, sy, p), FT = F.FT, u = F.u, f = F.f, ticks = [], tiles = _hxArea(p.tx, p.ty, 1), yaw = Math.atan2(f.x, f.z), i;
+        var arc = _hxFloor(F, _ltSwingTex(), FT * 3.3, FT * 3.3, _LT.steel, { y: 0.5, rot: 0 }), arc2 = _hxFloor(F, _ltSwingTex(), FT * 3.0, FT * 3.0, _LT.blood, { y: 0.46, rot: 0 });
+        for (i = 0; i < tiles.length; i++) {
+            if (!_fx5UnitAt(tiles[i].x, tiles[i].y) || (tiles[i].x === sx && tiles[i].y === sy)) continue;
+            var O = _lmxRel(F, tiles[i].x, tiles[i].y), hy = O.y + _hxTop(tiles[i].x, tiles[i].y, u) * 0.6;
+            ticks.push(_ltPop(F, _buGashTex(), _LT.blood, u * 0.9, O.x, hy, O.z, 20, { asp: 2, s0: 0.2, hold: 460, rot: rn(-0.3, 0.3) }));
+            ticks.push(_ltBlood(F, 10, O.x, hy, O.z, 20, Math.atan2(F.n.z, F.n.x), { fan: 0.6, speed: 1.5 }));
+            ticks.push(_ltDecal(F, _buSplatTex(), _LT.gore, FT * 0.55, O.x + F.n.x * FT * 0.25, O.z + F.n.z * FT * 0.25, 160, { y: O.y / FT + 0.04, hold: 1300, op: 0.75 }));
+        }
+        ticks.push(_ltDecal(F, _hxGashTex(), 0x1a120c, FT * 2.6, 0, 0, 40, { asp: 0.09, rot: yaw + Math.PI / 2, hold: 1500, op: 0.7 }));
+        _ltGo(F, B, 1700, ticks, function () { _shake(6); _capLight(p.tx, p.ty, _LT.steel, { i: 1.8, r: 3, ms: 240 }); _sigSparks(p.tx, p.ty, 'steel-spark', 12, { z: u * 0.6, vxy: 240, tint: 0xffffff, vz0: 20, vz1: 160 }); }, function (el, e, H) {
+            var k = _sigEaseOutCubic(_sigClamp01((e + 110) / 200)), op = _pzEnv(e, -110, -70, 90, 330);
+            arc.rotation.z = arc2.rotation.z = yaw + Math.PI + (k - 0.5) * 2.4; arc.material.opacity = op; arc2.material.opacity = op * 0.7; arc.scale.setScalar(0.85 + 0.15 * k); arc2.scale.setScalar(0.85 + 0.15 * k);
+        });
+    });
+
+    /* SKULL SPLITTER: the greatsword itself comes down out of the air point first and splits the ground where the body stands;
+       it stays stuck in the crack, humming, while the dust and the stones settle */
+    _ltReg('bbLeap', function (sx, sy, p, B, V) {
+        var F = _ltFrame(sx, sy, p), FT = F.FT, u = F.u, f = F.f, ticks = [], Bl = _ltBlade(F, u * 2.3);
+        var streak = _hxStrip(F, _ftLanceTex(), 0xffffff, { add: 1 }), top = { x: -f.x * u * 1.2, y: F.Ht + u * 4.2, z: -f.z * u * 1.2 }, land = { x: f.x * u * 0.25, y: u * 0.5, z: f.z * u * 0.25 };
+        ticks.push(_ltDecal(F, _buCrackTex(), 0x140c08, FT * 1.5, land.x, land.z, 0, { hold: 1700, op: 0.9, inMs: 90 }));
+        ticks.push(_ltDecal(F, _hxGashTex(), 0x0a0604, FT * 1.9, land.x, land.z, 0, { asp: 0.1, rot: Math.atan2(f.x, f.z), hold: 1700, op: 0.9, inMs: 90, y: 0.05 }));
+        ticks.push(_ltStand(F, _ltBankTex(), FT * 1.4, u * 1.5, _LT.dust, 0, 0, 0, 20, { soft: 1, inMs: 240, hold: 260, out: 700, op: 0.75 }));
+        ticks.push(_ltRocks(F, 14, land.x, 0, land.z, 0, { up: 1.8, speed: 1.2, size: 0.1 }));
+        ticks.push(_ltBlood(F, 12, 0, F.Ht * 0.8, 0, 0, null, { speed: 1.2, up: 1.1 }));
+        ticks.push(_ltPop(F, _buGashTex(), _LT.blood, u * 1.0, 0, F.Ht * 0.75, 0, 0, { asp: 2, s0: 0.2, rot: Math.PI / 2, hold: 420 }));
+        _ltGo(F, B, 2100, ticks, function () { _shake(9); _capLight(p.tx, p.ty, 0xffe8c0, { i: 2.6, r: 3.2, ms: 300 }); _sigShockRing3D(p.tx, p.ty, { color: _LT.dust, r0: u * 0.2, r1: u * 2.0, ms: 420 }); _sigSparks(p.tx, p.ty, 'rock-debris', 8, { z: u * 0.1, vxy: 170, vz0: 120, vz1: 320 }); }, function (el, e, H) {
+            var T = Math.min(260, H * 0.5), k = _sigClamp01((e + T) / T); k = k * k;
+            var P = _hxP(top, land, k), hum = e < 0 ? 0 : Math.sin(e * 0.05) * 0.1 * Math.exp(-e / 300), fade = e + T < 0 ? 0 : 1 - _sigClamp01((e - 1500) / 400);
+            if (Bl) { Bl.piv.position.set(P.x, P.y - (e >= 0 ? u * 0.75 : 0), P.z); Bl.piv.rotation.set(0.12 + hum, Math.atan2(f.x, f.z), hum * 0.6); Bl.R.fade(fade); }
+            streak.userData.set({ x: P.x, y: P.y + u * 3.2, z: P.z }, { x: P.x, y: P.y + u * 0.6, z: P.z }, u * 0.3); streak.material.opacity = (e + T < 0 || e > 90) ? 0 : 0.85;
+        });
+    }, { moved: 1 });
+
+    /* BLOOD UP: he roars: red crescents go up off his mouth, the veins of the ground light red under him, and over every enemy
+       he has called out a skull turns to look at him */
+    _ltReg('bbBloodUp', function (sx, sy, p, B, V) {
+        var F = _ltFrame(sx, sy, p), FT = F.FT, u = F.u, ticks = [], i, foes = [];
+        try { var me = _fx5UnitAt(sx, sy); foes = me ? _buNear(sx, sy, 2, me.player, false) : []; } catch (e) {}
+        for (i = 0; i < 4; i++) ticks.push(_ltPop(F, _buArcTex(), i % 2 ? 0xffb0a0 : _LT.rage, u * 1.6, 0, F.Hc * 0.95 + u * 0.1, 0, { w: 0.35 + i * 0.14 }, { add: 1, asp: 2, s0: 0.3, grow: 1.2, rise: u * 2.2, hold: 120, out: 420 }));
+        ticks.push(_ltDecal(F, _pzVeinTex(), _LT.rage, FT * 1.9, 0, 0, { w: 0.2 }, { add: 1, hold: 1300, out: 600, s0: 0.3, grow: 0.15 }));
+        ticks.push(_ltDecal(F, _buSplatTex(), _LT.gore, FT * 1.2, 0, 0, 0, { hold: 1300, op: 0.6 }));
+        for (i = 0; i < 5; i++) { var a = i * 1.257; ticks.push(_ltStand(F, _hxFlameTex(), u * 0.5, u * rn(1.2, 1.8), i % 2 ? 0xff8a5a : _LT.rage, Math.cos(a) * u * 0.6, 0, Math.sin(a) * u * 0.6, i * 40, { add: 1, soft: 1, inMs: 200, hold: 500, out: 500, sink: 1, sway: 0.12 })); }
+        foes.forEach(function (fo, n) {
+            var O = _lmxRel(F, fo.x, fo.y), h = _hxTop(fo.x, fo.y, u), S = _hxProp('hx_skull', u * 0.5, { color: 0xff5a4a });
+            if (S) { S.g.position.set(O.x, O.y + h + u * 0.55, O.z); S.g.rotation.y = Math.atan2(-O.x, -O.z); F.g.add(S.g); ticks.push(function (el, e) { var t = e - 60 - n * 50; S.fade(t < 0 ? 0 : _pzEnv(t, 0, 120, 900, 1300)); S.g.position.y = O.y + h + u * (0.55 + 0.08 * Math.sin(el * 0.008 + n)); S.g.scale.setScalar(0.6 + 0.4 * _sigEaseOutBack(_sigClamp01(t / 200))); }); }
+            ticks.push(_ltDecal(F, _svRingTex(), _LT.rage, FT * 0.9, O.x, O.z, 60 + n * 50, { add: 1, y: O.y / FT + 0.045, hold: 800, s0: 1.5, op: 0.8 }));
+        });
+        _ltGo(F, B, 1900, ticks, function () { _shake(5); _capLight(sx, sy, _LT.rage, { i: 2.4, r: 3.4, ms: 520 }); _sigShockRing3D(sx, sy, { color: _LT.rage, r0: u * 0.3, r1: FT * 2.4, ms: 520 }); _sigSparks(sx, sy, 'ember', 14, { z: u * 0.4, vxy: 110, tint: _LT.rage, vz0: 80, vz1: 300, gravity: 80 }); });
+    });
+
+    /* RED WHIRLWIND: the greatsword goes all the way round him twice, a real blade on a red wake, and the ring of floor he
+       stands in is flung with what it cut */
+    _ltReg('bbWhirlwind', function (sx, sy, p, B, V) {
+        var F = _ltFrame(sx, sy, p), FT = F.FT, u = F.u, ticks = [], Bl = _ltBlade(F, u * 2.0), i;
+        var wake = _hxFloor(F, _ftSweepTex(), FT * 2.7, FT * 2.7, _LT.rage, { add: 1, y: 0.42, rot: 0 }), wake2 = _hxFloor(F, _ftSweepTex(), FT * 2.5, FT * 2.5, _LT.steel, { y: 0.45, rot: 0 });
+        var tiles = _hxArea(sx, sy, 1);
+        for (i = 0; i < tiles.length; i++) {
+            if ((tiles[i].x === sx && tiles[i].y === sy) || !_fx5UnitAt(tiles[i].x, tiles[i].y)) continue;
+            var O = _lmxRel(F, tiles[i].x, tiles[i].y), hy = O.y + _hxTop(tiles[i].x, tiles[i].y, u) * 0.6, an = Math.atan2(O.z, O.x);
+            ticks.push(_ltPop(F, _buGashTex(), _LT.blood, u * 0.9, O.x, hy, O.z, 0, { asp: 2, s0: 0.2, hold: 300, rot: 0.2 })); ticks.push(_ltPop(F, _buGashTex(), _LT.blood, u * 0.9, O.x, hy - u * 0.2, O.z, 200, { asp: 2, s0: 0.2, hold: 400, rot: -0.3 }));
+            ticks.push(_ltBlood(F, 9, O.x, hy, O.z, 0, an, { fan: 0.6, speed: 1.6 })); ticks.push(_ltBlood(F, 9, O.x, hy, O.z, 200, an, { fan: 0.6, speed: 1.6 }));
+        }
+        ticks.push(_ltDecal(F, _buSplatTex(), _LT.gore, FT * 2.4, 0, 0, 120, { hold: 1300, op: 0.55, s0: 0.4, inMs: 300 }));
+        ticks.push(_ltDust(F, 10, 0, 0, 0, -200, { speed: 1.4, jit: 0.2 }));
+        _ltGo(F, B, 1700, ticks, function () { _shake(6); _capLight(sx, sy, _LT.rage, { i: 2.2, r: 3, ms: 420 }); _sigSparks(sx, sy, 'steel-spark', 14, { z: u * 0.6, vxy: 260, tint: 0xffffff, vz0: 10, vz1: 120 }); }, function (el, e, H) {
+            var T0 = Math.min(360, H * 0.5), t = (e + T0) / (T0 + 240), k = _sigClamp01(t), a = k * Math.PI * 4, op = t < 0 ? 0 : _pzEnv(k, 0, 0.08, 0.85, 1);
+            wake.rotation.z = wake2.rotation.z = a; wake.material.opacity = op * 0.9; wake2.material.opacity = op * 0.8;
+            if (Bl) { Bl.piv.position.set(0, F.Hc * 0.55, 0); Bl.piv.rotation.set(0, -a + Math.PI / 2, 0); Bl.piv.rotateX(Math.PI / 2 - 0.12); Bl.R.g.position.y = u * 1.0 + u * 0.35; Bl.R.fade(op); }
+        });
+    });
+
+    /* ──────── 🦖 THE RIDER: plume orange, jungle green, raptor claw ──────── */
+    /* three-toed prints pressed down a run, one after the other: -> ticks */
+    function _ltPrints(F, a, b, tex, col, size, when0, stepMs, o) {
+        o = o || {};
+        var out = [], L = Math.hypot(b.x - a.x, b.z - a.z), n = Math.max(2, Math.round(L / (F.FT * (o.gap || 0.55)))), dx = (b.x - a.x) / (L || 1), dz = (b.z - a.z) / (L || 1);
+        for (var i = 0; i < n; i++) { var k = (i + 0.5) / n, sd = (i % 2 ? 1 : -1) * F.FT * (o.side != null ? o.side : 0.16); out.push(_ltDecal(F, tex, col, size, a.x + (b.x - a.x) * k - dz * sd, a.z + (b.z - a.z) * k + dx * sd, o.w ? { w: when0 + (o.w - when0) * k } : when0 + i * stepMs, { y: (a.y + (b.y - a.y) * k) / F.FT + 0.035, rot: Math.atan2(-dx, -dz), hold: 1300, out: 600, inMs: 60, op: o.op || 0.8, asp: o.asp || 1.15 })); }
+        return out;
+    }
+    /* POUNCE: the raptor's prints stamp down the run; on the hit the one great claw of each hind foot comes down through the
+       body, two sickles crossing, feathers off the leap */
+    _ltReg('rdPounce', function (sx, sy, p, B, V) {
+        var F = _ltFrame(sx, sy, p), FT = F.FT, u = F.u, f = F.f, ticks = [], ang = Math.atan2(f.z, f.x);
+        if (!V.blind) ticks = ticks.concat(_ltPrints(F, F.A, { x: -f.x * FT * 0.6, y: 0, z: -f.z * FT * 0.6 }, _buDinoTex(), 0x1a120c, FT * 0.3, 0.1, 0, { w: 0.9 }));
+        [-1, 1].forEach(function (sd) {
+            ticks.push(_ltPop(F, _ltSickleTex(), _LT.bone, u * 1.5, F.n.x * sd * u * 0.12, F.Ht * 0.62, F.n.z * sd * u * 0.12, sd < 0 ? -30 : 50, { asp: 0.75 * sd, s0: 0.3, hold: 260, out: 300, rot: sd * 0.5, inMs: 80 }));
+            ticks.push(_ltPop(F, _ltSickleTex(), 0xffffff, u * 1.5, F.n.x * sd * u * 0.12, F.Ht * 0.62, F.n.z * sd * u * 0.12, sd < 0 ? -30 : 50, { add: 1, asp: 0.75 * sd, s0: 0.3, hold: 40, out: 160, rot: sd * 0.5, inMs: 80 }));
+        });
+        ticks.push(_ltBlood(F, 12, 0, F.Ht * 0.6, 0, 20, ang, { fan: 0.9, speed: 1.3 }));
+        ticks.push(_ltFeathers(F, 7, -f.x * u * 0.4, F.Ht + u * 0.4, -f.z * u * 0.4, -60));
+        ticks.push(_ltDecal(F, _buSplatTex(), _LT.gore, FT * 0.6, f.x * FT * 0.2, f.z * FT * 0.2, 150, { hold: 1200, op: 0.7 }));
+        ticks.push(_ltDust(F, 6, -f.x * u * 0.6, 0, -f.z * u * 0.6, -20, {}));
+        _ltGo(F, B, 1700, ticks, function () { _shake(4); _sigSparks(p.tx, p.ty, 'blood-drop', 6, { z: F.Ht * 0.6, vxy: 90, vz0: 20, vz1: 120 }); });
+    }, { moved: 1 });
+
+    /* TAIL SWEEP: the long tail goes all the way round: a feathered half-ring sweeps the floor once, low, and a bank of dust
+       stands up in every square it cleared */
+    _ltReg('rdTailSweep', function (sx, sy, p, B, V) {
+        var F = _ltFrame(sx, sy, p), FT = F.FT, u = F.u, ticks = [], tiles = _hxArea(sx, sy, 1), i;
+        var tail = _hxFloor(F, _ftSweepTex(), FT * 2.9, FT * 2.9, _LT.scale, { y: 0.2, rot: 0 }), tip = _hxFloor(F, _ftSweepTex(), FT * 3.05, FT * 3.05, _LT.plume, { add: 1, y: 0.22, rot: 0 });
+        for (i = 0; i < tiles.length; i++) {
+            if (tiles[i].x === sx && tiles[i].y === sy) continue;
+            var O = _lmxRel(F, tiles[i].x, tiles[i].y), an = Math.atan2(O.z, O.x), d = ((Math.atan2(O.z, O.x) + 6.283) % 6.283) / 6.283 * 220 - 220;
+            ticks.push(_ltStand(F, _ltBankTex(), FT * 0.95, u * 0.9, _LT.dust, O.x, O.y, O.z, d, { soft: 1, inMs: 200, hold: 200, out: 600, op: 0.7 }));
+            if (_fx5UnitAt(tiles[i].x, tiles[i].y)) { ticks.push(_ltPop(F, _svStarTex(), 0xfff0c8, u * 1.1, O.x, O.y + u * 0.45, O.z, 0, { add: 1, s0: 0.2, hold: 60, out: 200, spin: 3 })); ticks.push(_ltDust(F, 5, O.x, O.y, O.z, 0, { ang: an, fan: 0.5, speed: 1.4 })); }
+        }
+        ticks.push(_ltFeathers(F, 9, 0, u * 0.5, 0, -120, null, { speed: 1.3 }));
+        _ltGo(F, B, 1500, ticks, function () { _shake(4); _sigShockRing3D(sx, sy, { color: _LT.dust, r0: u * 0.4, r1: FT * 1.5, ms: 360 }); }, function (el, e, H) {
+            var k = _sigClamp01((e + 220) / 300), a = -k * Math.PI * 2, op = _pzEnv(e, -220, -170, 40, 200);
+            tail.rotation.z = tip.rotation.z = a; tail.material.opacity = op * 0.9; tip.material.opacity = op * 0.8;
+        });
+    });
+
+    /* RUN THEM DOWN: full gallop: deep prints and a rolling wall of dust down the whole line, a stone-throwing hit on every
+       body in the way and the big one at the end */
+    _ltReg('rdRunDown', function (sx, sy, p, B, V) {
+        var F = _ltFrame(sx, sy, p), FT = F.FT, u = F.u, f = F.f, ticks = [], ang = Math.atan2(f.z, f.x), n = Math.max(1, Math.round(F.L / FT)), i;
+        if (!V.blind) {
+            ticks = ticks.concat(_ltPrints(F, F.A, { x: -f.x * FT * 0.5, y: 0, z: -f.z * FT * 0.5 }, _buDinoTex(), 0x1a120c, FT * 0.34, 0.15, 0, { w: 0.95, gap: 0.42 }));
+            for (i = 0; i < n; i++) { var k = i / n, O = { x: F.A.x * (1 - k), y: F.A.y * (1 - k), z: F.A.z * (1 - k) }; ticks.push(_ltStand(F, _ltBankTex(), FT * 1.2, u * 1.2, _LT.dust, O.x, O.y, O.z, { w: 0.2 + 0.75 * k }, { soft: 1, inMs: 220, hold: 160, out: 700, op: 0.7 })); if (i > 0) { var tx = Math.round(sx + (p.tx - sx) * k), ty = Math.round(sy + (p.ty - sy) * k); if (_fx5UnitAt(tx, ty)) { ticks.push(_ltPop(F, _svStarTex(), 0xfff0c8, u * 1.2, O.x, O.y + u * 0.5, O.z, { w: 0.2 + 0.75 * k }, { add: 1, s0: 0.2, hold: 60, out: 200, spin: 3 })); ticks.push(_ltRocks(F, 5, O.x, O.y, O.z, { w: 0.2 + 0.75 * k }, {})); } } }
+        }
+        ticks.push(_ltPop(F, _svStarTex(), 0xfff0c8, u * 2.4, -f.x * u * 0.3, F.Ht * 0.55, -f.z * u * 0.3, 0, { add: 1, s0: 0.2, hold: 90, out: 240, spin: 2 }));
+        ticks.push(_ltDust(F, 14, 0, 0, 0, 0, { ang: ang, fan: 1.0, speed: 1.5, size: 0.44 })); ticks.push(_ltRocks(F, 10, 0, 0, 0, 0, { speed: 1.2 }));
+        ticks.push(_ltFeathers(F, 6, 0, F.Ht, 0, 0)); ticks.push(_ltDecal(F, _buCrackTex(), 0x1a120c, FT * 1.1, 0, 0, 0, { hold: 1300, op: 0.75 }));
+        _ltGo(F, B, 1700, ticks, function () { _shake(8); _capLight(p.tx, p.ty, 0xffe0b0, { i: 2.2, r: 3, ms: 300 }); _sigShockRing3D(p.tx, p.ty, { color: _LT.dust, r0: u * 0.2, r1: u * 1.9, ms: 360 }); });
+    }, { moved: 1 });
+
+    /* PACK ROAR: the scream goes out in crescents, and the pack answers: raptor heads lift out of the ground at the edge of
+       the scream, jaws wide at everything inside it */
+    _ltReg('rdPackRoar', function (sx, sy, p, B, V) {
+        var F = _ltFrame(sx, sy, p), FT = F.FT, u = F.u, ticks = [], i, foes = [];
+        try { var me = _fx5UnitAt(sx, sy); foes = me ? _buNear(sx, sy, 2, me.player, false) : []; } catch (e) {}
+        for (i = 0; i < 5; i++) ticks.push(_ltPop(F, _buArcTex(), i % 2 ? 0xfff0c8 : _LT.plume, u * 1.5, 0, F.Hc + u * 0.1, 0, { w: 0.3 + i * 0.13 }, { add: 1, asp: 2, s0: 0.3, grow: 1.6, rise: u * 2.6, hold: 100, out: 420 }));
+        for (i = 0; i < 6; i++) {
+            var a = i / 6 * 6.283 + 0.5, x = Math.cos(a) * FT * 2.3, z = Math.sin(a) * FT * 2.3, cd = _nbCamDir(F), right = (x * cd.z - z * cd.x) > 0 ? -1 : 1;
+            var m = _hxCard(F, _ltRaptorTex(), u * 1.5 * right, u * 1.3, i % 2 ? _LT.scale : 0x4a6a3a, { foot: 1 }); m.position.set(x, 0, z);
+            (function (m, i) { ticks.push(function (el, e) { var t = e + 160 - i * 40; _hxYawCam(m, F); if (t < 0) { m.material.opacity = 0; return; } var up = _sigEaseOutBack(_sigClamp01(t / 240)), dn = _sigClamp01((t - 900) / 300); m.scale.set(1, Math.max(0.01, up * (1 - dn)), 1); m.material.opacity = 0.95 * Math.min(1, (1 - dn) * 4); m.rotation.z = Math.sin(el * 0.03 + i) * 0.05; }); })(m, i);
+            ticks.push(_ltDust(F, 3, x, 0, z, -160 + i * 40, { speed: 0.4 }));
+        }
+        foes.forEach(function (fo, n) { var O = _lmxRel(F, fo.x, fo.y), h = _hxTop(fo.x, fo.y, u); ticks.push(_ltPop(F, _hxEyesTex(), 0xfff0a0, u * 0.8, O.x, O.y + h + u * 0.4, O.z, 40 + n * 40, { asp: 2.4, s0: 0.3, hold: 700, out: 300, back: 1 })); ticks.push(_ltDecal(F, _svRingTex(), _LT.plume, FT * 0.9, O.x, O.z, 40 + n * 40, { add: 1, y: O.y / FT + 0.045, hold: 700, s0: 1.5, op: 0.7 })); });
+        ticks.push(_ltFeathers(F, 8, 0, F.Hc, 0, 0));
+        _ltGo(F, B, 1700, ticks, function () { _shake(6); _capLight(sx, sy, _LT.plume, { i: 2.0, r: 3.6, ms: 480 }); _sigShockRing3D(sx, sy, { color: _LT.plume, r0: u * 0.4, r1: FT * 2.5, ms: 520 }); });
+    });
+
+    /* BOLAS: three stones on a cord, turning round each other as they fly; they wind twice round the legs and the stones knock
+       together */
+    _ltReg('rdBolas', function (sx, sy, p, B, V) {
+        var F = _ltFrame(sx, sy, p), FT = F.FT, u = F.u, f = F.f, ticks = [], st = [], i;
+        var a = V.blind ? { x: -f.x * FT * 3, y: F.Ht + u * 2, z: -f.z * FT * 3 } : { x: F.A.x, y: F.A.y + F.Hc + u * 0.3, z: F.A.z }, b = { x: 0, y: u * 0.42, z: 0 };
+        for (i = 0; i < 3; i++) { var R = _hxProp(i % 2 ? 'hx_rock' : 'hx_rock2', u * 0.26, { lift: 1.3 }); if (R) F.g.add(R.g); st.push({ R: R, c: _hxStrip(F, _ltCordTex(), 0xffffff, { tile: 2 }) }); }
+        var wrap = _hxBand(F, _ltCordTex(), u * 0.34, u * 0.2, 0xd9c08a, 6); wrap.material.blending = THREE.NormalBlending; wrap.position.set(0, u * 0.4, 0);
+        ticks.push(_ltDust(F, 5, 0, 0, 0, 0, { speed: 0.5 })); ticks.push(_ltDecal(F, _svRingTex(), _LT.dust, FT * 0.85, 0, 0, 40, { hold: 900, s0: 1.5, op: 0.6 }));
+        _ltGo(F, B, 2100, ticks, function () { _sigSparks(p.tx, p.ty, 'rock-debris', 5, { z: u * 0.4, vxy: 90, vz0: 40, vz1: 140 }); _sigSparks(p.tx, p.ty, 'steel-spark', 5, { z: u * 0.4, vxy: 90, tint: 0xfff0c8, vz0: 20, vz1: 100 }); }, function (el, e, H) {
+            var T = Math.min(420, H * 0.7), k = _sigClamp01((e + T) / T), C = _hxP(a, b, k, { arc: u * 0.5 }), spin = el * 0.02, r = u * (e < 0 ? 0.42 : 0.36), fade = e + T < 0 ? 0 : 1 - _sigClamp01((e - 1500) / 400), wind = _sigClamp01(e / 260);
+            for (var j = 0; j < 3; j++) {
+                var S = st[j], an = e < 0 ? spin + j * 2.094 : j * 2.094 + wind * 9, rr = r * (1 - 0.1 * wind), P = { x: C.x + Math.cos(an) * rr, y: C.y + (e < 0 ? Math.sin(an) * rr * 0.35 : -u * 0.12 * wind + j * u * 0.05), z: C.z + Math.sin(an) * rr };
+                if (S.R) { S.R.g.position.set(P.x, P.y, P.z); S.R.g.rotation.y = an; S.R.fade(fade); }
+                S.c.userData.set(C, P, u * 0.05); S.c.material.opacity = e < 0 ? fade : fade * (1 - wind);
+            }
+            wrap.material.opacity = e < 0 ? 0 : fade * wind; wrap.rotation.y = wind * 9; wrap.scale.set(1, 1 + 0.6 * wind, 1);
+        });
+    });
+
+    /* AVENGE: his blow lands with the raptor's: a pale raptor's head comes out of the air beside him and bites as he strikes,
+       and feathers fall where it was */
+    _ltReg('rdAvenge', function (sx, sy, p, B, V) {
+        var F = _ltFrame(sx, sy, p), FT = F.FT, u = F.u, f = F.f, ticks = [], ang = Math.atan2(f.z, f.x), cd = _nbCamDir(F), right = (f.x * cd.z - f.z * cd.x) > 0 ? 1 : -1;
+        var head = _hxCard(F, _ltRaptorTex(), u * 2.0 * right, u * 1.75, 0xbfe8d0, { add: 1 }), y = F.Ht * 0.7;
+        ticks.push(_ltPop(F, _buClawTex(3), _LT.blood, u * 1.3, 0, F.Ht * 0.6, 0, 0, { s0: 0.3, hold: 380, rot: 0.6, asp: 0.75 }));
+        ticks.push(_ltBlood(F, 12, 0, F.Ht * 0.6, 0, 0, ang, { fan: 0.7, speed: 1.4 }));
+        ticks.push(_ltFeathers(F, 10, -f.x * u * 0.8, F.Ht + u * 0.3, -f.z * u * 0.8, 60, [0xbfe8d0, 0xffffff, _LT.plume]));
+        ticks.push(_ltDecal(F, _buSplatTex(), _LT.gore, FT * 0.6, f.x * FT * 0.2, f.z * FT * 0.2, 140, { hold: 1200, op: 0.7 }));
+        _ltGo(F, B, 1600, ticks, function () { _shake(5); _capLight(p.tx, p.ty, 0xbfe8d0, { i: 2.0, r: 2.6, ms: 300 }); _sigSparks(p.tx, p.ty, 'spark', 10, { z: F.Ht * 0.6, vxy: 130, tint: 0xbfe8d0, vz0: 30, vz1: 160 }); }, function (el, e, H) {
+            var T = Math.min(300, H * 0.6), k = _sigEaseOutCubic(_sigClamp01((e + T) / T)), d = u * (1.9 - 1.2 * k);
+            _hxYawCam(head, F); head.position.set(-f.x * d, y + u * 0.3 * (1 - k), -f.z * d); head.rotation.z = right * (0.25 - 0.4 * _sigClamp01(e / 90)); head.material.opacity = V.blind ? 0 : 0.85 * _pzEnv(e, -T, -T + 100, 160, 420);
+        });
+    });
+
+    /* LAST STAND: he drives his heel in: the ground cracks in a ring round him, the feathers he wears stand up off him in a
+       slow spiral, and a line of red light climbs him */
+    _ltReg('rdLastStand', function (sx, sy, p, B, V) {
+        var F = _ltFrame(sx, sy, p), FT = F.FT, u = F.u, ticks = [], i, fs = [];
+        ticks.push(_ltDecal(F, _buCrackTex(), 0x1a120c, FT * 1.5, 0, 0, 0, { hold: 1500, op: 0.85 }));
+        ticks.push(_ltDecal(F, _svRingTex(), _LT.plume, FT * 1.3, 0, 0, { w: 0.2 }, { add: 1, hold: 1500, s0: 0.3, spin: -0.005 }));
+        ticks.push(_ltDecal(F, _pzVeinTex(), _LT.rage, FT * 1.6, 0, 0, 0, { add: 1, hold: 1100, s0: 0.4 }));
+        ticks.push(_ltRocks(F, 8, 0, 0, 0, 0, { up: 1.5 })); ticks.push(_ltDust(F, 8, 0, 0, 0, 0, { speed: 0.9, jit: 0.25 }));
+        for (i = 0; i < 12; i++) { var s = _pzSprN([_LT.plume, _LT.plume2, 0xf2e2c0][i % 3], u * 0.34, _pzFeatherTex(), F.g); s.scale.set(u * 0.14, u * 0.4, 1); fs.push({ s: s, a: i * 0.5236, d: i * 55, r: rn(0.45, 0.7) }); }
+        var pillar = _hxCard(F, _hxBeamTex(), u * 0.9, u * 2.6, _LT.rage, { foot: 1, add: 1 });
+        _ltGo(F, B, 2000, ticks, function () { _shake(5); _capLight(sx, sy, _LT.rage, { i: 2.2, r: 3, ms: 520 }); _sigShockRing3D(sx, sy, { color: _LT.plume, r0: u * 0.3, r1: u * 1.9, ms: 420 }); }, function (el, e, H) {
+            for (var j = 0; j < fs.length; j++) { var Q = fs[j], t = el - H * 0.2 - Q.d, k = _sigClamp01(t / 1500), a = Q.a + t * 0.0035; Q.s.position.set(Math.cos(a) * u * Q.r, u * (0.2 + 2.2 * k), Math.sin(a) * u * Q.r); Q.s.material.rotation = a; Q.s.material.opacity = t < 0 ? 0 : 0.95 * Math.sin(k * Math.PI); }
+            _hxYawCam(pillar, F); pillar.scale.set(1, Math.max(0.01, _sigEaseOutCubic(_sigClamp01(e / 260))), 1); pillar.material.opacity = e < 0 ? 0 : 0.55 * _pzEnv(e, 0, 80, 500, 1100);
+        });
+    });
+
+    /* ──────── 🦣 THE MAMMOTH: ivory, hide brown, old ice ──────── */
+    /* TUSK TOSS: two tusks come up under the body out of the ground, crossing, and the earth that was on them goes up with it */
+    _ltReg('mmTuskToss', function (sx, sy, p, B, V) {
+        var F = _ltFrame(sx, sy, p), FT = F.FT, u = F.u, f = F.f, ticks = [], cd = _nbCamDir(F), right = (f.x * cd.z - f.z * cd.x) > 0 ? 1 : -1;
+        [-1, 1].forEach(function (sd) { ticks.push(_ltStand(F, _ltTuskTex(), u * 1.3 * right, u * 2.1, _LT.ivory, -f.x * u * 0.5 + F.n.x * sd * u * 0.22, 0, -f.z * u * 0.5 + F.n.z * sd * u * 0.22, -90 + (sd > 0 ? 30 : 0), { inMs: 150, hold: 240, out: 260, sink: 1, lean: -right * 0.15 * sd })); });
+        ticks.push(_ltRocks(F, 14, 0, 0, 0, -40, { up: 2.0, speed: 0.9, cols: [_LT.earth, 0x3a2c1c, 0x8a7458], size: 0.1 }));
+        ticks.push(_ltDust(F, 10, 0, 0, 0, -40, { speed: 0.9, up: 0.8 }));
+        ticks.push(_ltDecal(F, _buCrackTex(), 0x1a120c, FT * 1.1, 0, 0, -40, { hold: 1400, op: 0.8 }));
+        ticks.push(_ltPop(F, _svStarTex(), _LT.ivory, u * 2.0, 0, F.Ht * 0.5, 0, 0, { add: 1, s0: 0.2, hold: 70, out: 220, spin: 2 }));
+        _ltGo(F, B, 1600, ticks, function () { _shake(7); _capLight(p.tx, p.ty, _LT.ivory, { i: 2.0, r: 2.8, ms: 300 }); _sigShockRing3D(p.tx, p.ty, { color: _LT.dust, r0: u * 0.2, r1: u * 1.7, ms: 360 }); });
+    });
+
+    /* STAMPEDE: six tonnes down a line: every footfall presses a round print and cracks the square, stones jump, and a bank of
+       dust follows the whole way to the hit */
+    _ltReg('mmStampede', function (sx, sy, p, B, V) {
+        var F = _ltFrame(sx, sy, p), FT = F.FT, u = F.u, f = F.f, ticks = [], ang = Math.atan2(f.z, f.x), n = Math.max(1, Math.round(F.L / FT)), i;
+        if (!V.blind) {
+            ticks = ticks.concat(_ltPrints(F, F.A, { x: -f.x * FT * 0.6, y: 0, z: -f.z * FT * 0.6 }, _ltPadTex(), 0x1a120c, FT * 0.4, 0.15, 0, { w: 0.95, gap: 0.5, side: 0.24, asp: 1 }));
+            for (i = 0; i < n; i++) { var k = i / n, O = { x: F.A.x * (1 - k), y: F.A.y * (1 - k), z: F.A.z * (1 - k) }, w = { w: 0.2 + 0.75 * k }; ticks.push(_ltDecal(F, _buCrackTex(), 0x1a120c, FT * 1.0, O.x, O.z, w, { y: O.y / FT + 0.03, hold: 1300, op: 0.7 })); ticks.push(_ltRocks(F, 5, O.x, O.y, O.z, w, { up: 1.6 })); ticks.push(_ltStand(F, _ltBankTex(), FT * 1.4, u * 1.5, _LT.dust, O.x, O.y, O.z, w, { soft: 1, inMs: 240, hold: 200, out: 800, op: 0.75 })); }
+        }
+        ticks.push(_ltPop(F, _svStarTex(), _LT.ivory, u * 2.8, -f.x * u * 0.3, F.Ht * 0.55, -f.z * u * 0.3, 0, { add: 1, s0: 0.2, hold: 90, out: 240, spin: 2 }));
+        ticks.push(_ltDust(F, 16, 0, 0, 0, 0, { ang: ang, fan: 1.0, speed: 1.6, size: 0.5 })); ticks.push(_ltRocks(F, 14, 0, 0, 0, 0, { speed: 1.4, up: 1.8, size: 0.11 }));
+        ticks.push(_ltDecal(F, _buCrackTex(), 0x140c08, FT * 1.6, 0, 0, 0, { hold: 1500, op: 0.85 }));
+        _ltGo(F, B, 1800, ticks, function () { _shake(10); _capLight(p.tx, p.ty, 0xffe0b0, { i: 2.4, r: 3.4, ms: 320 }); _sigShockRing3D(p.tx, p.ty, { color: _LT.dust, r0: u * 0.3, r1: u * 2.4, ms: 420 }); });
+    }, { moved: 1 });
+
+    /* TRUMPET: the call rolls out of the raised trunk in wide crescents; a wall of dust and blown snow runs out to the edge of
+       it and everything loose on the ground goes with it */
+    _ltReg('mmTrumpet', function (sx, sy, p, B, V) {
+        var F = _ltFrame(sx, sy, p), FT = F.FT, u = F.u, ticks = [], i, foes = [];
+        try { var me = _fx5UnitAt(sx, sy); foes = me ? _buNear(sx, sy, 2, me.player, false) : []; } catch (e) {}
+        for (i = 0; i < 5; i++) ticks.push(_ltPop(F, _buArcTex(), i % 2 ? _LT.snow : _LT.ivory, u * 2.2, 0, F.Hc + u * 0.3, 0, { w: 0.4 + i * 0.12 }, { add: 1, asp: 2, s0: 0.3, grow: 1.8, rise: u * 2.4, hold: 120, out: 460 }));
+        var wall = []; for (i = 0; i < 10; i++) { var a = i / 10 * 6.283, m = _hxCard(F, _ltBankTex(), FT * 1.5, u * 1.2, i % 2 ? _LT.snow : _LT.dust, { foot: 1 }); wall.push({ m: m, a: a }); }
+        ticks.push(_ltDecal(F, _svRingTex(), _LT.snow, FT * 5.0, 0, 0, 0, { add: 1, s0: 0.15, inMs: 420, hold: 60, out: 380, op: 0.7 }));
+        ticks.push(_ltSpray(F, 16, _buLeafTex(), [0x8a6a3a, 0x5a7a3a, 0xc9a040], 0, { y: u * 0.2, speed: 2.4, up: 0.9, grav: 0.5, size: 0.12, ms: 1300, flut: 0.08 }));
+        foes.forEach(function (fo, n) { var O = _lmxRel(F, fo.x, fo.y); ticks.push(_ltDust(F, 5, O.x, O.y, O.z, 120 + n * 30, { ang: Math.atan2(O.z, O.x), fan: 0.5, speed: 1.3 })); ticks.push(_ltPop(F, _svStarTex(), _LT.snow, u * 1.1, O.x, O.y + u * 0.5, O.z, 120 + n * 30, { add: 1, s0: 0.2, hold: 60, out: 200, spin: 3 })); });
+        _ltGo(F, B, 1700, ticks, function () { _shake(7); _capLight(sx, sy, _LT.ivory, { i: 2.0, r: 4, ms: 500 }); }, function (el, e, H) {
+            var k = _sigEaseOutCubic(_sigClamp01(e / 480)), r = FT * (0.5 + 2.1 * k);
+            for (var j = 0; j < wall.length; j++) { var W = wall[j]; W.m.position.set(Math.cos(W.a) * r, 0, Math.sin(W.a) * r); _hxYawCam(W.m, F); W.m.scale.set(0.7 + 0.5 * k, 0.5 + 0.7 * Math.sin(k * Math.PI * 0.9), 1); W.m.material.opacity = e < 0 ? 0 : 0.7 * (1 - _sigClamp01((e - 380) / 420)); }
+        });
+    });
+
+    /* ICE AGE STOMP: both front feet come down: the nine squares crack white, frost runs out along the cracks and a row of
+       icicles stands up out of every square, point first */
+    _ltReg('mmQuake', function (sx, sy, p, B, V) {
+        var F = _ltFrame(sx, sy, p), FT = F.FT, u = F.u, ticks = [], tiles = _hxArea(p.tx, p.ty, 1), ice = [], i;
+        for (i = 0; i < tiles.length; i++) {
+            var O = _lmxRel(F, tiles[i].x, tiles[i].y), d = Math.max(Math.abs(tiles[i].x - p.tx), Math.abs(tiles[i].y - p.ty)) * 90;
+            ticks.push(_ltDecal(F, _buCrackTex(), _LT.snow, FT * 1.25, O.x, O.z, d, { y: O.y / FT + 0.04, hold: 1700, op: 0.95, inMs: 90 }));
+            ticks.push(_ltDecal(F, _hxFrostTex(), _LT.ice, FT * 1.0, O.x, O.z, d + 120, { add: 1, y: O.y / FT + 0.05, hold: 1500, s0: 0.3, inMs: 300, op: 0.7 }));
+            var R = _hxProp('lt_icicles', FT * 0.8, { fit: 'w', lift: 1.2 });
+            if (R) { var piv = new THREE.Group(); piv.position.set(O.x + rn(-0.1, 0.1) * FT, O.y, O.z + rn(-0.1, 0.1) * FT); piv.rotation.y = rn(0, 3.14); R.g.rotation.z = Math.PI; R.g.position.y = R.h * 0.5; piv.add(R.g); F.g.add(piv); ice.push({ piv: piv, R: R, d: d + 40 }); }
+            ticks.push(_ltSpray(F, 5, _ftRockTex(), [_LT.snow, _LT.ice, 0xffffff], d, { x: O.x, z: O.z, y: FT * 0.05, speed: 0.8, up: 1.5, grav: 2.2, size: 0.08, ms: 900, jit: 0.2 }));
+            ticks.push(_ltDust(F, 3, O.x, O.y, O.z, d, { cols: [_LT.snow, 0xdfeeff], speed: 0.5, up: 0.5 }));
+        }
+        ticks.push(_ltDecal(F, _svRingTex(), _LT.ice, FT * 3.4, 0, 0, 0, { add: 1, s0: 0.2, inMs: 300, hold: 80, out: 400, op: 0.8 }));
+        _ltGo(F, B, 2400, ticks, function () { _shake(10); _capLight(p.tx, p.ty, _LT.ice, { i: 2.6, r: 4, ms: 500 }); _sigSparks(p.tx, p.ty, 'spark', 16, { z: u * 0.2, vxy: 220, tint: _LT.ice, vz0: 80, vz1: 320 }); }, function (el, e, H) {
+            for (var j = 0; j < ice.length; j++) { var I = ice[j], t = e - I.d, up = _sigEaseOutBack(_sigClamp01(t / 160)), dn = _sigClamp01((t - 1500) / 400); I.piv.scale.set(1, Math.max(0.01, up), 1); I.R.g.position.y = I.R.h * 0.5 - I.R.h * dn; I.R.fade(t < 0 ? 0 : 1 - dn); }
+        });
+    });
+    /* QUICK STEP (an escape: _ESC_LOOKS, drawn from the teleport beat): he goes down on a shoulder in a kick of dust, a line of
+       scuffs and loose feathers marks the roll, and dust kicks up again where he comes up running */
+    _ESC_LOOKS.rdQuickStep = { style: 'scurry', ms: 520, hideLanding: true, draw: function (fx, fy, tx, ty, land) {
+        if (_ltOff()) return;
+        var F = _ltFrame(fx, fy, { tx: fx, ty: fy }), FT = F.FT, u = F.u, T = _lmxRel(F, tx, ty), L = Math.hypot(T.x, T.z) || 1, dx = T.x / L, dz = T.z / L, ticks = [], B = { hold: 0, H: function () { return 0; } }, n = land ? Math.max(2, Math.round(L / FT * 2)) : 1;
+        ticks.push(_ltDust(F, 8, 0, 0, 0, 0, { ang: Math.atan2(-dz, -dx), fan: 0.9, speed: 0.9 }));
+        for (var i = 0; i < n; i++) { var k = (i + 0.5) / n; ticks.push(_ltDecal(F, _hxGashTex(), 0x2a1c10, FT * 0.5, T.x * k, T.z * k, 60 + k * 420, { asp: 0.22, y: T.y * k / FT + 0.035, rot: Math.atan2(dx, dz) + (i % 2 ? 0.5 : -0.5), hold: 900, op: 0.7 })); ticks.push(_ltDust(F, 2, T.x * k, T.y * k, T.z * k, 60 + k * 420, { speed: 0.3, size: 0.26 })); }
+        ticks.push(_ltFeathers(F, 5, T.x * 0.3, u * 0.6, T.z * 0.3, 120));
+        if (land) { ticks.push(_ltDust(F, 8, T.x, T.y, T.z, 500, { ang: Math.atan2(dz, dx), fan: 0.9, speed: 0.9 })); ticks.push(_ltDecal(F, _svRingTex(), _LT.dust, FT * 0.9, T.x, T.z, 500, { y: T.y / FT + 0.04, s0: 0.3, hold: 200, out: 400, op: 0.6 })); }
+        _ltGo(F, B, 1900, ticks);
+    } };
+    /* ════ end of THE LONG TAIL, batch 1 ════ */
 
     /* ════ 📚🧱 THE SHARED SPELLS AND THE CODE SHAPES (2026-12-04, spell polish thread 8; mondo: "bring them up to par with the rest of the
        spells with unique animations and fleshed out vfx ... dont make any code generated sounds"). Two lists of the Spell Polish
