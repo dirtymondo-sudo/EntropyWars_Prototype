@@ -11017,3 +11017,17 @@ The city on the renderer mondo plays on (WebGPU) under a CPU profile, in the clo
 - A run is 7-9 minutes (4.5 to load). Never two at once (4 cores; the timings smear). The cloud CPU is about 2.5x slower than his
   M1 on the parts both readouts name; the mask scan was the exception that found the Firefox cost (see rendering-loading-perf.md
   "THE STEADY 60, PIECE 1").
+- **A WALK RUN's end (12-04, piece 9)**: `--evalend=<js | @file.js>` reads an expression in the page at the end of a walk run and
+  prints it as `END <label> <json>` (a returned promise is awaited: a diagnostic may sample frames for a minute); `--shotend=<png>`
+  saves the page's picture there (a drawn run). The walk probe holds `w,Shift` by default (`--keys=` = stand still).
+- **THE CITY NO LONGER FITS WHOLE (12-04).** The shell's memory group is 14.3 GB
+  (`/sys/fs/cgroup/memory/process_api/*/claude-code-bash/memory.limit_in_bytes`); the city on the software WebGPU takes about 6 GB in
+  the page and 6 GB in the GPU process, and `--onlyglb='^[a-e]'` was killed twice ("PAGE CRASHED"; Bayside 133,73 too). The run
+  that fits, about 6 minutes (room ready at 205-215 s, settled at 300-310 s):
+  `site_prebuilt_downtown_streets --at=-45,60 --face=0 --secs=30 --settle=90000 --flags=EW_HQ_NO_SURVEY,EW_HQ_NO_ENCOUNTER --post
+  --nodraw --gpucount --onlyglb='^[a-c]' --w=960 --h=600 --top=45 --tree=_hqFrame:2,_hqStillSceneWalk:3`. With only a to c loaded,
+  thousands of prop holders stay empty: the projection's visits and the prop chunk sweep read higher than on a full machine.
+  Wait on the LOG (`until grep -q "^ERRORS\|PROBE FAIL\|CRASHED" <log>; do sleep 5; done`), never on `pgrep -f` of the run's label.
+- **A picture of something in a walked room**: the city cannot be drawn in the cloud (7-14 s a frame). A route room draws: the
+  Badlands Highway `site_ow_r9` has two traffic junctions (`--at=-21,29 --face=0 --keys= --secs=45 --settle=40000 --shotend=…`,
+  about 2.5 minutes a run); `site_ow_dh1` has two more.

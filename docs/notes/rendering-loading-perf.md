@@ -5008,3 +5008,64 @@ What changed:
     repainted about 40 times in a strike (`_pmPaint`, 160 x 176 canvases).
   · In the walked room's fight a pane still draws 370 of the room's pieces one by one (the walked room keeps most of its
     pieces out of recordings); a horizontal close-up sees to the room's edge.
+
+## THE MOVERS AT REST + THE COLLIDERS' OWN THREAD + THE JUNCTION'S OWN RECORDING (2026-12-04, the steady 60 thread, piece 9; mondo: "im fucking tired of getting like 45 fps and then the game randomly dipping to 12 fps")
+Read off his own play first (THE PERF BEACON, rows 10-16, walking Disaster City on Firefox / WebGPU: 35.7-47.2 FPS, 16.7-20.5 ms
+of JS a frame; the matrix walk 3.5-4.9 ms of it, classic draws 2.1-3.0, the dips name `_mcPump` timers), then off the cloud's walk
+profile at Downtown (`--at=-45,60`, 94.6 ms of JS a frame there). What a walked city frame redid:
+- **THE FORCE IS NO TELL** (`_hqInstGroupMW`): three's `Object3D.updateMatrix()` sets `matrixWorldNeedsUpdate` on every call, so
+  three's walk hands `force = true` down from every parent that composes its own matrix, every frame. The instance group read
+  `force` as "the group moved" and composed and multiplied all 448 cells / 1,797 batches every frame (2.4 ms a frame in the
+  cloud). It now goes by its own matrix's sum only. Old rule: `window.EW_HQ_INST_MW_FORCE`.
+- **THE MOVERS AT REST** (`_hqFzUMW`, `_hqChunkTick`; the comment in `_hqFzUMW` is the rule): THE FREEZE walked every "mover"
+  (a piece that MAY move) whole, every frame, moving or not: 1,600 pieces a frame Downtown (135 traffic junctions of 1,402
+  objects, 646 kickable props and the discs under them, 100 dungeon pieces, 46 cars), hidden ones too. Now a hidden mover is
+  not looked at and is walked whole the frame it shows again; a shown one is asked for its pose (`_hqStillSum`, no matrix
+  composed) and walked only on a frame the pose differs; one that moved three frames running is walked unasked for thirty
+  frames. A frozen chunk off the camera is not called, and the frame it comes back only its movers are walked (it used to be
+  walked whole: `F.back`, not `F.stale`). The fight's room freeze (piece 7) runs the same code. Old rule:
+  `window.EW_FZ_MOVERS_ALWAYS` (live). The lens line "Freeze" prints "N walked, N movers at rest, N hidden".
+- **THE JUNCTION'S OWN RECORDING** (`_hqSignalChunk`, `_ewBunTargets`, `_ewBunWalkTop`, the projection wrapper's out branch): a
+  junction's masts and heads were drawn one by one outside every recording (93 of the 258 single draws of the scene pass
+  Downtown: "flag _ew_hqSignal"). Each junction's group (`_ew_bunOwn`, listed in `H.sigGroups`; the bus stop signs use the same
+  function) is now a recording of its own; a colour change is a VALUE change of its lamp materials (`_ewBunMat` hashes
+  `color`), which re-records that junction alone. The glow sprites stay outside it (`_ew_bunOut`). An out piece that is itself
+  a recording goes through the wrapper's own bundle branch (it was handed to three's stock walk, which would have recorded it
+  with culling on). Old way: `window.EW_BUN_NO_SIGNALS`.
+- **THE COLLIDERS' OWN THREAD** (`_mcBuild` = `_mcPlain` + `_mcCore`, `_mcWorker`, `_mcSend`, `_mcWBack`, `_mcWorkerOff`,
+  `_mcCheck`): THE REAL COLLISION + THE SOLID LOOK built every collider on the main thread in `_mcPump` timers, 6 ms a turn:
+  10.2 ms of every frame while walking Downtown, and the timers his dips named. The builder is now two parts: `_mcPlain`
+  (main thread) reads the footprint and hands over plain arrays (positions, indices, a matrix a mesh), `_mcCore` is the old
+  builder unchanged but for reading those arrays (it names nothing outside itself: its own text is the worker's code). Up to
+  `HQ_MC.fly` (2) jobs are in flight, a model's first, then the building nearest the walker; the answer's arrays are
+  transferred, not copied. `_mcLookNow` (an arrival, a door gun's door) still builds here, whole, and takes a job back from
+  the worker if it has it. A worker that fails is given up once (`[MC] the collider thread is off`) and the timers build as
+  before. `ThreeRenderer.hq.dev.mcThread()` = sent / back / built here / dropped / worker ms; `mcCheck(n)` builds n standing
+  looks both ways and compares every number. Old way: `window.EW_MC_MAIN_THREAD` (live).
+- The probe: `--evalend=<js | @file.js>` (an expression read at the end of a walk run, a promise is awaited, printed as
+  `END <label> <json>`), `--shotend=<png>` (the page's picture at the end of a walk run). `ThreeRenderer.hq.dev.bundleBook()`
+  = why the shell's book was re-laid (count / hold / dirty / age).
+- **Measured** (the cloud, WebGPU, walking Downtown undrawn with the lens open, the models named a to c only; before -> after):
+  · JS a frame 94.6 -> 71.4 ms. The collider builder's timers 10.2 -> 0 ms a frame (1,209 colliders built on the thread in
+    20.4 s of its own time, the longest 4.6 s; 7 built here by `_mcLookNow`). Garbage collection 6.9 -> 2.7 ms a frame.
+  · The matrix walk 7.3 -> 4.0 ms a frame (the instance group 2.40 -> 0.20, `_hqFzUMW` 3.59 -> 1.96). The lens: "1601 walked"
+    -> "28 walked, 378 movers at rest, 535 hidden".
+  · Draw calls 318 -> 241 a frame (`drawIndexed` 313.9 -> 214.8); the junctions' single draws 93 -> 9 (the glows).
+  · `mcCheck`: 40 of 40 colliders identical to the last number (54,424 triangles) Downtown, 20 of 20 in Nowhere's town (239
+    built on the thread there, none here). ERRORS [] in every run.
+  · THE PICTURE: a junction on the Badlands Highway (`site_ow_r9`), drawn on WebGPU, the new way against `EW_BUN_NO_SIGNALS`:
+    the junction's crop differs by 0.005 of 255 on average (`/mnt/project-files/steady-60/piece9-junction-new-webgpu.png` and
+    `…-old-webgpu.png`). Its colour changes, counted undrawn over 75 s: 6 changes and 6 re-records
+    a junction, each on screen at most 3 frames after the lamps changed.
+- **Found, not done** (the walked city frame after this piece, the cloud, of 71 ms):
+  · THE PROJECTION WALKS: three visits 9,400 objects a pass, twice a frame (the picture, the sun's shadow): 12.6 ms
+    (`_projectObject` 7.9 ms of its own). 6,150 of the visits are holders under the prop group that draw nothing themselves
+    (in the probe 2,850 are empty because only the models named a to c load; his machine has fewer). A kept list of what can
+    draw would cut both passes.
+  · THE SUN'S SHADOW PASS: 10.5 ms (its projection 5.9, its recordings 3.1, single draws 0.9).
+  · The recordings' check 4.5 ms (the shell alone 1.4: 5,677 of its 15,189 children are on its live list).
+  · `_hqStillSum` over the movers at rest 1.0 ms; the world tick 2.5 (every door and counter each frame, `_hqFindTarget`
+    over doors, counters, people, seats and finds, the traffic 0.8); the walker's `_hqNavGridAt` 1.1; the open lens's own
+    census 3.4 (not there with F3 closed).
+  · The cloud's memory: the shell group is 14.3 GB and the whole city no longer fits with the models named a to e (two runs
+    killed). The run that fits is in PLAYTEST_NOTES.md "THE PERF PROBE".
