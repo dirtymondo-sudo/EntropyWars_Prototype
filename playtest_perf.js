@@ -235,6 +235,11 @@ const run = async () => {
     await page.evaluate(() => window._goToVsCpu()); await sleep(2500);
     console.log('launch', await page.evaluate((id) => { try { const mi = id ? MS_MAP_LIST.findIndex(x => x.modeId === id || x.id === id) : -1; if (mi >= 0) _msSelectedMap = mi; const gi = MS_GAME_MODES.findIndex(x => x.id === 'tdm'); if (gi >= 0) _msSelectedGM = gi; if (typeof window._msConfirm === 'function') { window._msConfirm(); return 'confirm map ' + mi; } } catch (e) { return 'err:' + e.message; } return 'none'; }, MAP));
     await sleep(2500);
+    /* THE ROOM IS READ FIRST (12-04): _msConfirm waits for the arena's room survey (map.js _msArenaGate) and starts again by itself; this
+       probe started the match 2.5 s later whatever the survey said, so about every second run fought on the baked voxel board and not in
+       the room (two different frames: compare the status line's "bundles"). Wait for the arena; `--voxel` asks for the voxel board. */
+    if (flag('voxel', false)) await page.evaluate(() => { window.EW_HQ_NO_ROOM_IN_BATTLE = true; });
+    else { let aw = 'none'; for (let i = 0; i < 90; i++) { aw = await page.evaluate((id) => { try { const a = (typeof window.hqArenaOf === 'function') ? window.hqArenaOf(id) : null; return !a ? 'none' : a.ready ? 'ready' : a.failed ? 'failed' : 'wait'; } catch (e) { return 'err'; } }, MAP); if (aw !== 'wait') break; await sleep(1000); } console.log('arena room ' + aw); await sleep(1500); }
     const START = () => { const st = GAME.state; try { window.applyPartyBuild(false); } catch (e) {} st.teamLockedIn = true; try { window.startMatch(); } catch (e) { return 'err ' + e.message; } return 'started'; };
     console.log('start', await page.evaluate(START));
     { let ok = 0; for (let i = 0; i < 120 && ok < 5; i++) { await sleep(1000); const ph = await page.evaluate(() => GAME.state.phase); if (ph === 'battle') ok++; else { ok = 0; if (i % 10 === 9) { console.log('restart (phase ' + ph + ')'); await page.evaluate(START); } } } }
@@ -333,7 +338,30 @@ const run = async () => {
       console.log('THE FIGHT STANDING STILL: ' + m.n + ' frames · frame JS middle ' + m.mid.toFixed(1) + ' / p95 ' + m.p95.toFixed(1) + ' / worst ' + m.worst.toFixed(0) + ' ms · pictures ' + m.pics + ' · device calls ' + JSON.stringify(m.cnt));
       if (flag('profile', false)) fs.writeFileSync(String(flag('profile', '')).replace(/(\.cpuprofile)?$/, '-idle.cpuprofile'), JSON.stringify(profile));
       analyze(profile, m.n);
+      /* --shots: the standing fight's own picture (the board, the plates at rest) */
+      if (flag('shots', false)) { try { await page.screenshot({ path: String(flag('shots', '')) + '/' + LABEL + '-standing.png' }); } catch (e) { console.log('    (no standing picture: ' + e.message.slice(0, 80) + ')'); } }
       await page.evaluate(() => { const U = window.__ewUp; if (U) { U.clones = {}; U.disp = {}; U.bgs = {}; U.bufs = {}; } });
+      /* --draws  WHAT A STANDING FRAME DRAWS: every draw of 3 s of the standing fight, by pass (its target) and by what the piece
+         belongs to (the two named groups over it), a frame. The steady cost of a fight's frame is its count of single draws. */
+      if (flag('draws', false)) { try { const d = await page.evaluate(async () => { const R = ThreeRenderer.hq.dev.renderer(), B = R.backend, d0 = B.draw, by = {}, pass = {}; let n = 0, frames = 0, on = true;
+          B.draw = function (ro) { try { n++; const o = ro.object, c = ro.context, t = c && c.renderTarget, m = ro.material; let top = '', sec = '', q = o; const chain = []; for (let d = 0; q && d < 40; d++, q = q.parent) chain.push(q);
+              for (let i = chain.length - 2; i >= 0 && !sec; i--) { const nm = chain[i].name || ''; if (!nm) continue; if (!top) top = nm; else sec = nm; }
+              const pk = (c ? 'pass ' + c.id : 'pass ?') + (t ? ' ' + t.width + 'x' + t.height + (t.depthTexture && !(t.texture && t.texture.format !== undefined && t.textures && t.textures.length > 1) && m && m.isShadowPassMaterial ? ' shadow' : '') : ' screen') + (m && m.isShadowPassMaterial ? ' (shadow look)' : '');
+              pass[pk] = (pass[pk] || 0) + 1;
+              /* a piece under no named group is told by its own marks: the `_ew_*` keys on it and on the first marked group over it, and its shape */
+              if (!top) { const marks = (x) => Object.keys(x).filter(kk => kk.indexOf('_ew') === 0 && x[kk] !== undefined && x[kk] !== false && x[kk] !== null).slice(0, 4).join(','); let own = marks(o), up = ''; for (let i = 1; i < chain.length - 1 && !up; i++) up = marks(chain[i]); const g = o.geometry, gp = g && g.attributes && g.attributes.position; top = '?[' + (own || '-') + ' ^' + (up || '-') + ' ' + (g ? g.type.replace('Geometry', '') : '') + (gp ? gp.count : '') + ' d' + (chain.length - 1) + ']'; }
+              const k = pk + ' | ' + String(top || '?').slice(0, top && top.charAt(0) === '?' ? 90 : 22) + ' > ' + String(sec || '-').replace(/[0-9]+/g, '#').slice(0, 22) + ' | ' + (o.isSkinnedMesh ? 'skinned' : o.isInstancedMesh ? 'batch' : o.isSprite ? 'sprite' : o.isPoints ? 'points' : o.isLine ? 'line' : 'mesh') + ' ' + (m ? m.type.replace('Material', '') : '?');
+              by[k] = (by[k] || 0) + 1; } catch (e) {} return d0.apply(this, arguments); };
+          const tick = () => { if (!on) return; frames++; requestAnimationFrame(tick); }; requestAnimationFrame(tick);
+          await new Promise(r => setTimeout(r, 3000)); on = false; B.draw = d0;
+          /* THE BOARD: how the classic board stands (tile roots, how many are folded into the merged board, why the rest are not) */
+          let board = null; try { const sc = ThreeRenderer.hq.dev.scene(), st = (typeof GAME !== 'undefined' && GAME.state) || {}; let roots = 0, hid = 0, vis = 0, merged = 0, meshes = 0, lava = 0, canopy = 0, rise = 0, fluidN = 0; const terr = {};
+              sc.traverse(o => { if (o._ew_mergedTerrain) merged++; if (o._ew_tileX !== undefined && o._ew_colFp !== undefined) { roots++; if (o._ew_mergedHidden) hid++; else { vis++; terr[o._ew_terrain] = (terr[o._ew_terrain] || 0) + 1; if (o._ew_isLava || o._ew_hasLava) lava++; if (o._ew_hasCanopy) canopy++; if (o._ew_riseBaseY !== undefined) rise++; o.traverse(q => { if (q.isMesh) meshes++; }); } } });
+              let fg = null; try { fg = localStorage.getItem('ew_fogGrid'); } catch (e) {}
+              board = { why: ThreeRenderer.terrainMergeStats ? ThreeRenderer.terrainMergeStats() : null, fog: !!st.fogOfWar, fogGridKey: fg, batching: ThreeRenderer.isTerrainBatching ? ThreeRenderer.isTerrainBatching() : null, roots, hid, vis, merged, visMeshes: meshes, lava, canopy, rise, terr }; } catch (e) { board = { err: String(e.message).slice(0, 120) }; }
+          return { n, frames, by, pass, board }; });
+        const f = Math.max(1, d.frames), top = (m, k) => Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, k).map(e => '    ' + (e[1] / f).toFixed(1).padStart(7) + ' a frame  ' + e[0]).join('\n');
+        console.log('WHAT A STANDING FRAME DRAWS: ' + (d.n / f).toFixed(0) + ' single draws a frame over ' + d.frames + ' frames\n  BY PASS\n' + top(d.pass, 14) + '\n  BY PIECE\n' + top(d.by, 60) + '\n  THE BOARD ' + JSON.stringify(d.board)); } catch (e) { console.log('WHAT A STANDING FRAME DRAWS not read: ' + String(e.message).slice(0, 160)); } }
     }
     for (const a of acts) { await one(a, 1); await sleep(800); await one(a, 2); await sleep(800); }
     try { const st = await page.evaluate(() => { const U = window.__ewUp || {}; return { clones: U.clones, disp: U.disp, bgs: U.bgs, bufs: U.bufs }; }); const top = (m, n) => Object.entries(m || {}).sort((a, b) => b[1] - a[1]).slice(0, n).map(e => '    ' + String(e[1]).padStart(5) + 'x  ' + e[0]).join('\n');

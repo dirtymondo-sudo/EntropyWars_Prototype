@@ -6204,6 +6204,19 @@ const ThreeRenderer = (function () {
                                    elevated columns — i.e. to most edited terrain. */
                                 rMats = buildBoxMaterials(rTopTerrain, rSKey);
                             }
+                            /* THE BURIED LIQUID'S TOP IS PLAIN (2026-12-04, the steady 60 FPS thread, piece 6): every forged board
+                               stands on a bed whose lowest block is lava, and a liquid run wears the moving liquid look on its top
+                               face (its own shader). Under the next block nobody sees that face, but one look with its own shader
+                               kept the WHOLE column out of the merged board (ThreeRenderer.terrainMergeStats(): "look:own shader",
+                               64 of 64 tiles), so every voxel board was drawn a face at a time: 36 draws a tile, in the picture and
+                               again in the sun's shadow. A liquid run with a solid block drawn right on top of it wears its own side
+                               look on the hidden top, and the column folds in. Dug open (a crater down to the bed), the column's
+                               fingerprint changes, it is rebuilt, and the open liquid moves again. window.EW_TERRAIN_LAVA_UNMERGED. */
+                            if (rIsFluid && !window.EW_TERRAIN_LAVA_UNMERGED) {
+                                var _rUp = runs[ri + 1];
+                                if (_rUp && _rUp.fromZ === run.toZ + 1 && _rUp.toZ >= _rUp.fromZ && _rUp.terrain && _rUp.terrain.indexOf('void') !== 0
+                                    && !_FLUID_TERRAIN_SET[_rUp.terrain]) { rMats = rMats.slice(); rMats[2] = rMats[0]; }
+                            }
                             var rGeo = _getBoxGeo(ts, rH);
                             var rMesh = new THREE.Mesh(rGeo, rMats);
                             rMesh.position.set(0, rBottomY + rH / 2, 0);
@@ -6586,12 +6599,20 @@ const ThreeRenderer = (function () {
        Lambert (the classic box/stair/landform path) and nothing about it
        animates per-tile. */
     var _MERGE_NEIGHBORS = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
-    function _tileMergeable(root) {
-        if (root._ew_isLava || root._ew_hasLava) return false;
-        if (root._ew_riseBaseY !== undefined) return false;   // THE RISE: a climbing column moves on its own
+    function _tileMergeable(root) { return !_tileMergeWhy(root); }
+    /* why a tile stays out of the merged board ('' = it folds in). ThreeRenderer.terrainMergeStats() counts the answers. */
+    function _tileMergeWhy(root) {
+        /* THE BED'S LAVA IS STILL (2026-12-04, the steady 60 FPS thread, piece 6): every forged board stands on a bed whose lowest block
+           is lava (data.js MF_DELTA_STRATA / the map forge's `strata`), so EVERY column of every voxel board carried `_ew_hasLava`, was
+           refused here, and the whole board was drawn a face at a time: 36 draws a tile (6 runs x 6 faces), in the picture and again in
+           the sun's shadow (measured: 4,608 of the 4,860 draws of a standing frame on an 8 x 8 board). Only a lava tile that IS one
+           mesh pulses (_updateLavaEmissive writes `root.material`; a column is a Group and has none), so a column with lava in it is
+           as still as any other and folds into the board. The old refusal: window.EW_TERRAIN_LAVA_UNMERGED. */
+        if ((root._ew_isLava || root._ew_hasLava) && (root.isMesh || window.EW_TERRAIN_LAVA_UNMERGED)) return 'lava';
+        if (root._ew_riseBaseY !== undefined) return 'rise';   // THE RISE: a climbing column moves on its own
         /* canopy blocks are hidden per-tile by the cutaway — never bake them */
-        if (root._ew_hasCanopy) return false;
-        if (_FLUID_TERRAIN_SET[root._ew_terrain]) return false;
+        if (root._ew_hasCanopy) return 'canopy';
+        if (_FLUID_TERRAIN_SET[root._ew_terrain]) return 'fluid';
         /* Occluder heuristic: keep a tile individual (so the action-cam
            occlusion fade can still fade it) only when it RISES over adjacent
            ground — i.e. a wall / cliff face. Absolute height is meaningless
@@ -6603,34 +6624,35 @@ const ThreeRenderer = (function () {
             var px = root._ew_tileX, py = root._ew_tileY;
             for (var ni = 0; ni < _MERGE_NEIGHBORS.length; ni++) {
                 var nm = tileMeshes.get((px + _MERGE_NEIGHBORS[ni][0]) + ',' + (py + _MERGE_NEIGHBORS[ni][1]));
-                if (nm && h - (nm._ew_height || 0) > 1) return false;
+                if (nm && h - (nm._ew_height || 0) > 1) return 'cliff';
             }
         }
-        var ok = true;
+        var why = '';
         root.traverse(function (o) {
-            if (!ok) return;
+            if (why) return;
             if (o.isMesh) {
-                if (o._ew_occOrig || o._ew_fogOrig) { ok = false; return; }
+                if (o._ew_occOrig || o._ew_fogOrig) { why = o._ew_occOrig ? 'fading' : 'fog'; return; }
                 var g = o.geometry;
-                if (!g || !g.isBufferGeometry || !g.attributes.position) { ok = false; return; }
+                if (!g || !g.isBufferGeometry || !g.attributes.position) { why = 'shape'; return; }
                 var mats = Array.isArray(o.material) ? o.material : [o.material];
                 for (var i = 0; i < mats.length; i++) {
                     var mt = mats[i];
-                    if (!mt || !mt.isMeshLambertMaterial || mt.transparent
-                        || (mt.alphaTest || 0) > 0 || mt.blending !== THREE.NormalBlending
-                        || mt.wireframe || mt.emissiveMap || mt.aoMap || mt.lightMap
-                        /* per-instance onBeforeCompile = custom shader (fluid
-                           waves) — never fold into a shared-material bucket */
-                        || Object.prototype.hasOwnProperty.call(mt, 'onBeforeCompile')) { ok = false; return; }
+                    if (!mt || !mt.isMeshLambertMaterial) { why = 'look:' + (mt ? mt.type : 'none'); return; }
+                    if (mt.transparent) { why = 'look:see-through'; return; }
+                    if ((mt.alphaTest || 0) > 0 || mt.blending !== THREE.NormalBlending || mt.wireframe) { why = 'look:cut'; return; }
+                    if (mt.emissiveMap || mt.aoMap || mt.lightMap) { why = 'look:glow map'; return; }
+                    /* per-instance onBeforeCompile = custom shader (fluid
+                       waves) — never fold into a shared-material bucket */
+                    if (Object.prototype.hasOwnProperty.call(mt, 'onBeforeCompile')) { var hk = mt.onBeforeCompile; why = 'look:own shader (' + ((hk && hk._ew_layer && hk._ew_layer.k) || (mt._ew_wdInjected ? 'haze' : mt._ew_hzFogInjected ? 'horizon fog' : (hk && hk.name) || 'unnamed')) + ')'; return; }
                 }
-            } else if (o.isSprite || o.isPoints || o.isLine) { ok = false; }
+            } else if (o.isSprite || o.isPoints || o.isLine) { why = 'sprite'; }
         });
-        return ok;
+        return why;
     }
 
     function _mergeBucketKey(mt) {
         return (mt.map ? mt.map.uuid : 'flat') + '|' + mt.color.getHex()
-             + '|' + (mt.emissive ? mt.emissive.getHex() : 0)
+             + '|' + (mt.emissive ? mt.emissive.getHex() + '*' + (mt.emissiveIntensity === undefined ? 1 : mt.emissiveIntensity) : 0)   // the glow's strength too: lava built by day and by night are two looks
              + '|' + mt.side + '|' + (mt.vertexColors ? 1 : 0)
              + '|' + (mt.flatShading ? 1 : 0);
     }
@@ -31551,6 +31573,33 @@ const ThreeRenderer = (function () {
        plates (host and guest alike). window.EW_PLATE_ANIM_MS = 40 → the old rate. */
     var PM_ANIM_MS = 100;
     var PM_PAINTS_FRAME = 3, PM_RES_REST_MS = 220, _pmLate = [], _pmWait = 0;   // THE PLATES KEEP THE FRAME (_pmTick)
+    /* ══ THE PLATE PAINTS WHAT CHANGED (2026-12-04, the steady 60 FPS thread, piece 5) ═══════════════════════════════════════
+       Measured on the cloud's spell probe (27 actions fired twice, after piece 4): 9 in 10 of the pictures a cast sends to the
+       GPU were name plates. 324 times a plate made a NEW canvas and a NEW texture (and threw the old one away), because its
+       size in px had changed: the camera's push in swaps every plate from the far card to the full plate and back, and each
+       zoom step is another size. About 500 more times a plate was painted and sent again although nothing about it had
+       changed: a write of the same text or the same class is still a "the DOM changed" note, and so is the plate's own name fit.
+         (1) THE SAME DOM: a plate marked by a DOM note whose markup is letter for letter the markup it was last painted
+             from, with nothing animating, is not read, painted or sent. What a plate's look hangs on outside its own markup
+             bumps _pmEpoch (a class or style on <html> / <body>, a sheet added to <head>, the window's size) or forces the
+             paint (a UI Maker sheet, a font or a picture that landed: _pmDirtyAll).
+         (2) THE SAME PAINTING: the read pass now copies what the paint reads (PM_DRAW_PROPS) off the live styles once, and
+             the copy's own text is the painting's signature. A plate whose signature is the one its canvas already shows is
+             not painted or sent (an animation that moves nothing this plate shows, a class that changes nothing).
+         (3) THE PAINTINGS KEPT: a plate keeps up to PM_POOL of its canvases and textures by size. A size met again (the far
+             card, the full plate, a zoom step) takes its canvas and texture back: no new texture, and when that canvas
+             already shows this very signature, no paint and no upload either, only the sprite's sheet is swapped.
+       ThreeRenderer.libStats().plates counts each. window.EW_PLATE_PAINT_ALWAYS = true → every marked plate is read, painted
+       and sent, a new size is a new canvas and texture (as before). Viewer-local: each seat paints its own plates. */
+    var PM_POOL = 3, PM_POOL_PX = 700000;   // a plate's kept paintings: how many, and their px together (about 2.8 MB)
+    var PM_STEP_W = 32, PM_STEP_H = 16;     // (4) the sheet's size steps, px
+    var _pmEpoch = 1, _pmEpObs = null, _pmStat = { paints: 0, sameDom: 0, sameSig: 0, swaps: 0, fresh: 0, pooled: 0, epoch: 0 };
+    var PM_DRAW_PROPS = ['boxShadow', 'backgroundColor', 'backgroundImage', 'backgroundSize', 'backgroundPosition', 'imageRendering',
+        'borderTopWidth', 'borderRightWidth', 'borderBottomWidth', 'borderLeftWidth', 'borderTopStyle', 'borderRightStyle', 'borderBottomStyle', 'borderLeftStyle',
+        'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor', 'outlineStyle', 'outlineColor', 'outlineWidth', 'outlineOffset',
+        'borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius',
+        'paddingLeft', 'paddingRight', 'fontSize', 'textShadow', 'color'];
+    function _pmPaintAlways() { return typeof window !== 'undefined' && !!window.EW_PLATE_PAINT_ALWAYS; }
     var PM_STACK_GAP = 2;          // screen px between stacked plates
     var _pmList = [], _pmHostEl = null, _pmObs = null, _pmImgs = {}, _pmFontHook = false, _pmGroup = null, _pmRange = null;
     var _PM_I = [1, 0, 0, 1];
@@ -31567,6 +31616,15 @@ const ThreeRenderer = (function () {
         h.style.cssText = 'position:fixed;left:320px;top:320px;width:0;height:0;overflow:visible;opacity:0;pointer-events:none;z-index:-1;';
         _pmHostEl = h;
         if (!_pmObs && typeof MutationObserver !== 'undefined') _pmObs = new MutationObserver(_pmOnMut);
+        if (!_pmEpObs && typeof MutationObserver !== 'undefined') {   // THE PLATE PAINTS WHAT CHANGED (1): what a plate's look hangs on outside its own markup
+            _pmEpObs = new MutationObserver(function () { _pmEpoch++; _pmStat.epoch++; });
+            try {
+                _pmEpObs.observe(document.documentElement, { attributes: true });
+                _pmEpObs.observe(document.body, { attributes: true });
+                if (document.head) _pmEpObs.observe(document.head, { childList: true, subtree: true, characterData: true, attributes: true });
+                window.addEventListener('resize', function () { _pmEpoch++; });
+            } catch (eEp) {}
+        }
         if (!_pmFontHook && document.fonts && document.fonts.addEventListener) {
             _pmFontHook = true;
             document.fonts.addEventListener('loadingdone', _pmDirtyAll);
@@ -31606,6 +31664,7 @@ const ThreeRenderer = (function () {
         pm.dead = true;
         if (pm.outer && pm.outer.parentNode) pm.outer.parentNode.removeChild(pm.outer);
         if (pm.spr.parent) pm.spr.parent.remove(pm.spr);
+        if (pm.pool) { for (var pi = 0; pi < pm.pool.length; pi++) { try { if (pm.pool[pi].tex !== pm.tex) pm.pool[pi].tex.dispose(); } catch (eP) {} } pm.pool = null; }
         if (pm.tex) { pm.tex.dispose(); pm.tex = null; }
         pm.mat.dispose();
         var i = _pmList.indexOf(pm);
@@ -31616,7 +31675,7 @@ const ThreeRenderer = (function () {
         if (_pmGroup && _pmGroup.parent) _pmGroup.parent.remove(_pmGroup);
         _pmGroup = null;
     }
-    function _pmDirtyAll() { for (var i = 0; i < _pmList.length; i++) _pmList[i].dirty = true; }
+    function _pmDirtyAll() { for (var i = 0; i < _pmList.length; i++) { _pmList[i].dirty = true; _pmList[i].force = true; } }   // (force: a sheet, a font or a picture changed, the markup did not)
     function _pmOnMut(recs) {
         for (var i = 0; i < recs.length; i++) {
             var r = recs[i];
@@ -31738,6 +31797,7 @@ const ThreeRenderer = (function () {
     function _pmTick(cam) {
         if (!_pmList.length) { _pmBoxes.length = 0; return; }
         if (_pmObs) { var recs = _pmObs.takeRecords(); if (recs.length) _pmOnMut(recs); }
+        if (_pmEpObs) { try { if (_pmEpObs.takeRecords().length) { _pmEpoch++; _pmStat.epoch++; } } catch (eEp) {} }
         /* a UI Maker sheet changed (hud.js uimSheetBump): the CSS on every plate may have, with no mutation to say so */
         var shV = window._ewUimSheetV || 0;
         if (shV !== _pmSheetV) {
@@ -31763,7 +31823,7 @@ const ThreeRenderer = (function () {
         for (var wi = 0; wi < _pmWas.length && _pmPaintN < PM_PAINTS_FRAME; wi++) {
             var wp = _pmWas[wi];
             if (wp.dead || !wp.dirty || !wp.holder || !(wp.holder._s > 0) || !(gate > 0.001) || !_pmInScene(wp.anchor)) continue;
-            _pmPaintN++; try { _pmPaint(wp, now); } catch (eW) { wp.ok = false; }
+            _pmPaintN++; try { if (_pmPaint(wp, now) === 0) _pmPaintN--; } catch (eW) { wp.ok = false; }   // (a plate skipped unread takes no place in the frame's count)
         }
         for (var i = 0; i < _pmList.length; i++) {
             var pm = _pmList[i], h = pm.holder, spr = pm.spr;
@@ -31788,7 +31848,7 @@ const ThreeRenderer = (function () {
             } else if (pm.resWant) pm.resWant = 0;
             if (!pm.dirty && pm.anim && now - pm.at >= (+window.EW_PLATE_ANIM_MS > 0 ? +window.EW_PLATE_ANIM_MS : PM_ANIM_MS)) pm.dirty = true;
             if (pm.dirty) {
-                if (_pmPaintN < PM_PAINTS_FRAME || window.EW_PLATE_PAINT_ALL || _pmPri(pm.el) > 0) { _pmPaintN++; try { _pmPaint(pm, now); } catch (e) { pm.ok = false; console.warn('[plates] paint failed', e); } }
+                if (_pmPaintN < PM_PAINTS_FRAME || window.EW_PLATE_PAINT_ALL || _pmPri(pm.el) > 0) { _pmPaintN++; try { if (_pmPaint(pm, now) === 0) _pmPaintN--; } catch (e) { pm.ok = false; console.warn('[plates] paint failed', e); } }
                 else { _pmWait++; if (pm.ok) _pmLate.push(pm); else _pmLate.unshift(pm); }
             }
             if (!pm.ok) { spr.visible = false; pm.shown = false; continue; }
@@ -32215,6 +32275,19 @@ const ThreeRenderer = (function () {
                   font: cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily,
                   ls: (cs.letterSpacing && cs.letterSpacing !== 'normal') ? cs.letterSpacing : '0px', texts: [], kids: [],
                   img: (el.tagName === 'IMG' && el.complete && el.naturalWidth) ? el : null };
+        /* THE PLATE PAINTS WHAT CHANGED (2): what the paint reads off this element, copied once, is the painting's signature.
+           A piece that shows nothing (its opacity, or one above it, is 0) is one mark, whatever is inside it. */
+        var S = (P.sig && !P.mute) ? P.sig : null, hid = false;
+        if (S) {
+            if (!(n.alpha > 0.003)) { S.push('h'); P.mute++; hid = true; S = null; }
+            else {
+                var snap = {}, sv;
+                S.push('(', n.alpha.toFixed(3), filt || '', n.cx.toFixed(2), n.cy.toFixed(2), w.toFixed(2), h.toFixed(2), L[0].toFixed(4), L[1].toFixed(4), L[2].toFixed(4), L[3].toFixed(4),
+                    n.paint ? 'p' : '-', n.clip ? 'c' : '-', n.font, n.ls, n.img ? (n.img.currentSrc || n.img.src || 'img') : '');
+                for (var si = 0; si < PM_DRAW_PROPS.length; si++) { sv = cs[PM_DRAW_PROPS[si]]; snap[PM_DRAW_PROPS[si]] = sv; S.push(sv == null ? '' : sv); }
+                n.cs = snap;
+            }
+        }
         if (r.width > 0 && r.height > 0) {
             if (r.left < P.b[0]) P.b[0] = r.left; if (r.top < P.b[1]) P.b[1] = r.top;
             if (r.right > P.b[2]) P.b[2] = r.right; if (r.bottom > P.b[3]) P.b[3] = r.bottom;
@@ -32240,7 +32313,10 @@ const ThreeRenderer = (function () {
             }
         }
         kids.sort(function (a, b) { return (a.key - b.key) || (a.i - b.i); });   // the CSS paint order: the flow, then the positioned, then z-index
+        if (S) { for (var ti = 0; ti < n.texts.length; ti++) { var tq = n.texts[ti]; S.push('t', tq.s, tq.ell ? 'e' : '', tq.cx.toFixed(2), tq.cy.toFixed(2)); } }
         for (var k = 0; k < kids.length; k++) n.kids.push(_pmCollect(kids[k].el, kids[k].cs, L, n.alpha, filt, P, false));
+        if (S) S.push(')');
+        if (hid) P.mute--;
         return n;
     }
     /* THE NAME FITS (playtest 2026-11-05 E4: "JACK-O'-LANTE…", "WEREWO…" on the plates, the label cut by its ellipsis).
@@ -32268,34 +32344,92 @@ const ThreeRenderer = (function () {
         var wantS = (want && want < base - 0.05) ? want + 'px' : '';
         if (nm.style.fontSize !== wantS) { if (wantS) nm._ewBase = base; nm.style.fontSize = wantS; }
     }
+    /* a plate's kept paintings (THE PLATE PAINTS WHAT CHANGED (3)): the one of this size, or null */
+    function _pmPoolTake(pm, pw, ph) {
+        var L = pm.pool;
+        if (!L) return null;
+        for (var i = 0; i < L.length; i++) if (L[i].cv.width === pw && L[i].cv.height === ph) return L[i];
+        return null;
+    }
+    /* a new painting joins; past PM_POOL (or PM_POOL_PX together) the one unused the longest goes, never the one shown */
+    function _pmPoolPut(pm, ent) {
+        var L = pm.pool || (pm.pool = []);
+        L.push(ent);
+        for (var guard = 0; guard < 8; guard++) {
+            var px = 0, old = -1;
+            for (var i = 0; i < L.length; i++) { px += L[i].px; if (L[i] !== ent && (old < 0 || L[i].at < L[old].at)) old = i; }
+            if (old < 0 || (L.length <= PM_POOL && px <= PM_POOL_PX)) break;
+            var gone = L.splice(old, 1)[0];
+            try { gone.tex.dispose(); } catch (e) {}
+        }
+    }
     function _pmPaint(pm, now) {
-        pm.dirty = false; pm.at = now;
+        var force = !!pm.force, always = _pmPaintAlways();
+        pm.dirty = false; pm.force = false; pm.at = now;
         var wrap = pm.el, ws = wrap.isConnected ? getComputedStyle(wrap) : null;
-        if (!ws || ws.display === 'none' || ws.visibility === 'hidden') { pm.ok = false; pm.anim = false; return; }
+        if (!ws || ws.display === 'none' || ws.visibility === 'hidden') { pm.ok = false; pm.anim = false; pm.html = null; return; }
+        /* THE PLATE PAINTS WHAT CHANGED (1): the markup it was last painted from, nothing animating, nothing forced */
+        if (!always && !force && !pm.anim && pm.ok && pm.html != null && pm.htmlRes === pm.res && pm.epoch === _pmEpoch && pm.outer.outerHTML === pm.html) {
+            /* (a class taken off and put back in one go restarts its animation and leaves the same markup: a running animation is a paint) */
+            var an0 = null;
+            try { an0 = pm.outer.getAnimations ? pm.outer.getAnimations({ subtree: true }) : null; } catch (e0) { an0 = null; }
+            if (an0 && !an0.some(function (a) { return a.playState === 'running'; })) { _pmStat.sameDom++; return 0; }
+        }
         try { _pmFitName(wrap); } catch (e) {}
         var o = pm.outer.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
-        var P = { res: pm.res || 2, b: [wr.left, wr.top, wr.right, wr.bottom], ox: 0, oy: 0 };
+        var P = { res: pm.res || 2, b: [wr.left, wr.top, wr.right, wr.bottom], ox: 0, oy: 0, sig: always ? null : [], mute: 0 };
         var root = _pmCollect(wrap, ws, _PM_I, 1, '', P, true);
         var M = PM_MARGIN, ox = P.b[0] - M, oy = P.b[1] - M, cw = (P.b[2] - P.b[0]) + 2 * M, ch = (P.b[3] - P.b[1]) + 2 * M;
         var pw = Math.min(2048, Math.max(2, Math.ceil(cw * P.res))), ph = Math.min(1024, Math.max(2, Math.ceil(ch * P.res)));
         P.res = Math.min(P.res, pw / cw, ph / ch);
+        /* (4) THE SHEET COMES IN STEPS: a plate's box moves by a px or two with its text (an HP number, a status chip), and every
+           such size was a new canvas and a new texture (the second measuring run: 386x90, 388x92, 389x92, 390x92, 391x93 for one
+           plate in one cast). The sheet is cut PM_STEP_W x PM_STEP_H px at a time and the plate is painted in its top left corner;
+           the sprite is the sheet's size, so the painted part stands where it stood. window.EW_PLATE_EXACT_SIZE → the exact box. */
+        if (!always && !window.EW_PLATE_EXACT_SIZE) {
+            var pwS = Math.min(2048, Math.ceil(pw / PM_STEP_W) * PM_STEP_W), phS = Math.min(1024, Math.ceil(ph / PM_STEP_H) * PM_STEP_H);
+            if (pwS > pw) { cw = pwS / P.res; pw = pwS; }
+            if (phS > ph) { ch = phS / P.res; ph = phS; }
+        }
         P.ox = ox; P.oy = oy;
-        var cv = pm.cvs, fresh = !cv || cv.width !== pw || cv.height !== ph;
-        if (fresh) { cv = document.createElement('canvas'); cv.width = pw; cv.height = ph; }
-        /* THE PLATE IS PAINTED IN MEMORY (2026-12-04, the steady 60 FPS thread): each repaint sends the plate's canvas to the GPU.
-           From a canvas the browser keeps on its own GPU side that copy is a read-back first (Firefox: "a slow copy", THE PLATE
-           REPAINT RATE); from a canvas kept in memory it is a plain upload of 0.2 MB. window.EW_PLATE_GPU_CANVAS → as before. */
-        var c = (!window.EW_PLATE_GPU_CANVAS && cv.getContext('2d', { willReadFrequently: true })) || cv.getContext('2d');
-        if (!c) { pm.ok = false; return; }
-        c.setTransform(1, 0, 0, 1, 0, 0);
-        c.clearRect(0, 0, pw, ph);
-        _pmDraw(c, root, P);
+        var sig = always ? null : P.sig.join('\u0001') + '|' + ox.toFixed(2) + ',' + oy.toFixed(2) + ',' + P.res.toFixed(4) + ',' + pw + 'x' + ph;
+        var cv = pm.cvs, fresh = !cv || cv.width !== pw || cv.height !== ph, ent = null, paint = true;
+        if (!always) {
+            if (!fresh) {   // (2) THE SAME PAINTING
+                ent = pm.cur || null;
+                if (!ent) { ent = { cv: cv, tex: pm.tex, sig: null, px: pw * ph, at: now }; _pmPoolPut(pm, ent); }
+                else if (!force && pm.ok && ent.sig === sig) paint = false;
+            }
+            else { ent = _pmPoolTake(pm, pw, ph); if (ent) { cv = ent.cv; if (!force && ent.sig === sig) paint = false; } }   // (3) THE PAINTINGS KEPT
+        }
+        if (fresh && !ent) { cv = document.createElement('canvas'); cv.width = pw; cv.height = ph; }
+        if (paint) {
+            /* THE PLATE IS PAINTED IN MEMORY (2026-12-04, the steady 60 FPS thread): each repaint sends the plate's canvas to the GPU.
+               From a canvas the browser keeps on its own GPU side that copy is a read-back first (Firefox: "a slow copy", THE PLATE
+               REPAINT RATE); from a canvas kept in memory it is a plain upload of 0.2 MB. window.EW_PLATE_GPU_CANVAS → as before. */
+            var c = (!window.EW_PLATE_GPU_CANVAS && cv.getContext('2d', { willReadFrequently: true })) || cv.getContext('2d');
+            if (!c) { pm.ok = false; return; }
+            c.setTransform(1, 0, 0, 1, 0, 0);
+            c.clearRect(0, 0, pw, ph);
+            _pmDraw(c, root, P);
+            _pmStat.paints++;
+        } else _pmStat.sameSig++;
         if (fresh) {
-            var old = pm.tex, tex = new THREE.CanvasTexture(cv);
-            tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter; tex.magFilter = THREE.LinearFilter;
-            pm.cvs = cv; pm.tex = tex; pm.mat.map = tex; pm.mat.needsUpdate = true;
-            if (old) old.dispose();
-        } else pm.tex.needsUpdate = true;
+            if (ent) {   // a size met before: its own canvas and texture, back on the sprite
+                if (paint) ent.tex.needsUpdate = true; else _pmStat.swaps++;
+                _pmStat.pooled++;
+                pm.cvs = cv; pm.tex = ent.tex; pm.mat.map = ent.tex; pm.mat.needsUpdate = true;
+            } else {
+                var old = pm.tex, tex = new THREE.CanvasTexture(cv);
+                tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter; tex.magFilter = THREE.LinearFilter;
+                pm.cvs = cv; pm.tex = tex; pm.mat.map = tex; pm.mat.needsUpdate = true;
+                _pmStat.fresh++;
+                if (always) { if (old) old.dispose(); if (pm.pool) { for (var gi = 0; gi < pm.pool.length; gi++) { try { if (pm.pool[gi].tex !== old) pm.pool[gi].tex.dispose(); } catch (eG) {} } pm.pool = null; } }
+                else { ent = { cv: cv, tex: tex, sig: null, px: pw * ph, at: now }; _pmPoolPut(pm, ent); }
+            }
+        } else if (paint) pm.tex.needsUpdate = true;
+        if (ent) { ent.sig = sig; ent.at = now; }
+        pm.cur = always ? null : ent;
         pm.cw = cw; pm.ch = ch; pm.ax = o.left - ox; pm.ay = o.top - oy;
         pm.box = [wr.left - o.left, wr.top - o.top, wr.right - o.left, wr.bottom - o.top];
         pm.top = Math.min(P.b[1], wr.top) - o.top;   // the highest painted box (css px from the anchor): THE CURSOR CLEARS THE NAME
@@ -32305,6 +32439,9 @@ const ThreeRenderer = (function () {
         var an = null;
         try { an = pm.outer.getAnimations ? pm.outer.getAnimations({ subtree: true }) : null; } catch (e) {}
         pm.anim = an ? an.some(function (a) { return a.playState === 'running'; }) : true;
+        if (always) pm.html = null;
+        else { pm.html = pm.outer.outerHTML; pm.htmlRes = pm.res; pm.epoch = _pmEpoch; }
+        return 1;
     }
 
     /* ── Per-frame plate scaling: match plate width to projected sprite width ── */
@@ -44340,21 +44477,33 @@ const ThreeRenderer = (function () {
         /* the sheet still loading: no spark (a clone flagged for upload with no picture threw in the node renderer and
            froze the frame — THE DRAW GUARD; WebGL drew nothing for it either until the sheet landed) */
         if (!tex.image) return;
-        var frameTex = tex.clone();
-        frameTex.needsUpdate = true;
-
-        frameTex.repeat.set(1 / sheet.cols, 1 / sheet.rows);
-
-        frameTex.offset.set(0, 1 - 1 / sheet.rows);
-
+        /* THE HIT SPARKS ARE KEPT (2026-12-04, the steady 60 FPS thread, piece 5; the cloud's spell probe: 29 texture copies made
+           at hits over 54 actions). Every hit copied the spark sheet (the copy is its own GPU texture: a new texture, an upload
+           and a mip chain, which on WebGPU is a render pass a level, in the hit's own frame), made a new plane and a new
+           material, and the copy was never given back (nothing disposed it). Now a spark that has played out goes to a free list
+           by sheet, whole (plane, material, its copy of the sheet), and the next hit of that sheet takes it: nothing new is made
+           after the first few hits of a session. One unit plane for all; a crit's size is the mesh's scale.
+           window.EW_HIT_FX_NEW = true → a new copy, plane and material at every hit (as before). */
         var sz = isCrit ? HIT_FX_SIZE * 1.35 : HIT_FX_SIZE;
-        var mat = new THREE.MeshBasicMaterial({
-            map: frameTex, transparent: true, alphaTest: 0.05,
-            side: THREE.DoubleSide, depthWrite: false,
-            blending: THREE.AdditiveBlending
-        });
-        var mesh = new THREE.Mesh(new THREE.PlaneGeometry(sz, sz), mat);
-        mesh._ew_billboard = true;
+        var keep = !(typeof window !== 'undefined' && window.EW_HIT_FX_NEW), free = keep ? (_hitFxFree[sheet.url] || (_hitFxFree[sheet.url] = [])) : null, it = null;
+        while (free && free.length && !it) { it = free.pop(); if (it.base !== tex) { try { it.tex.dispose(); it.mesh.material.dispose(); } catch (eF) {} it = null; } }   // (the sheet was read anew: its old copies go)
+        var frameTex, mat, mesh;
+        if (it) { frameTex = it.tex; mesh = it.mesh; mat = mesh.material; mat.opacity = 1; _hitFxStat.reused++; }
+        else {
+            frameTex = tex.clone();
+            frameTex.needsUpdate = true;
+            frameTex.repeat.set(1 / sheet.cols, 1 / sheet.rows);
+            mat = new THREE.MeshBasicMaterial({
+                map: frameTex, transparent: true, alphaTest: 0.05,
+                side: THREE.DoubleSide, depthWrite: false,
+                blending: THREE.AdditiveBlending
+            });
+            mesh = new THREE.Mesh(keep ? (_hitFxGeo || (_hitFxGeo = new THREE.PlaneGeometry(1, 1))) : new THREE.PlaneGeometry(1, 1), mat);
+            mesh._ew_billboard = true;
+            _hitFxStat.made++;
+        }
+        frameTex.offset.set(0, 1 - 1 / sheet.rows);
+        mesh.scale.set(sz, sz, 1);
 
         var jX = (Math.random() - 0.5) * 8;
         var jZ = (Math.random() - 0.5) * 6;
@@ -44377,6 +44526,7 @@ const ThreeRenderer = (function () {
             id: ++_hitFxIdCounter,
             mesh: mesh,
             tex: frameTex,
+            sz: sz, base: tex, url: sheet.url, keep: keep,
             cols: sheet.cols,
             rows: sheet.rows,
             frames: sheet.frames,
@@ -44410,7 +44560,7 @@ const ThreeRenderer = (function () {
             var sc;
             if (t < 0.15) { sc = 0.85 + 0.2 * (t / 0.15); }
             else { sc = 1.0; }
-            tw.mesh.scale.set(sc, sc, 1);
+            tw.mesh.scale.set(sc * tw.sz, sc * tw.sz, 1);
 
             var opacity;
             if (t < 0.50) { opacity = 1; }
@@ -44419,24 +44569,25 @@ const ThreeRenderer = (function () {
             tw.mesh.material.opacity = Math.max(0, opacity);
 
             if (t >= 1) {
-                hitFxGroup.remove(tw.mesh);
-                tw.mesh.geometry.dispose();
-                tw.mesh.material.dispose();
-
+                _hitFxDone(tw);
                 _hitFxTweens.splice(i, 1);
             }
         }
     }
+    /* a spark that played out: off the scene, and kept whole for the next hit of its sheet (THE HIT SPARKS ARE KEPT) */
+    var _hitFxFree = {}, _hitFxGeo = null, _hitFxStat = { made: 0, reused: 0 }, HIT_FX_KEEP = 10;
+    function _hitFxDone(tw) {
+        if (!tw.mesh) return;
+        if (tw.mesh.parent) tw.mesh.parent.remove(tw.mesh);
+        var free = tw.keep ? (_hitFxFree[tw.url] || (_hitFxFree[tw.url] = [])) : null;
+        if (free && free.length < HIT_FX_KEEP) { free.push({ mesh: tw.mesh, tex: tw.tex, base: tw.base }); return; }
+        if (tw.mesh.geometry !== _hitFxGeo) tw.mesh.geometry.dispose();
+        tw.mesh.material.dispose();
+        if (tw.keep && tw.tex) { try { tw.tex.dispose(); } catch (e) {} }
+    }
 
     function _clearHitFxTweens() {
-        for (var i = 0; i < _hitFxTweens.length; i++) {
-            var tw = _hitFxTweens[i];
-            if (tw.mesh) {
-                hitFxGroup.remove(tw.mesh);
-                tw.mesh.geometry.dispose();
-                tw.mesh.material.dispose();
-            }
-        }
+        for (var i = 0; i < _hitFxTweens.length; i++) _hitFxDone(_hitFxTweens[i]);
         _hitFxTweens.length = 0;
     }
 
@@ -67869,6 +68020,7 @@ const ThreeRenderer = (function () {
         if (canvas && canvas.parentElement) canvas.parentElement.removeChild(canvas);
         canvas = null; scene = null;
         terrainGroup = highlightGroup = objectGroup = unitGroup = projectileGroup = floatTextGroup = hitFxGroup = fogGroup = null;
+        try { for (var hk in _hitFxFree) { _hitFxFree[hk].forEach(function (it) { try { it.tex.dispose(); it.mesh.material.dispose(); } catch (e) {} }); } _hitFxFree = {}; if (_hitFxGeo) { _hitFxGeo.dispose(); _hitFxGeo = null; } } catch (eH) {}   // THE HIT SPARKS ARE KEPT: not past the renderer
         _nexusBarGroup = null;
         textureCache.clear(); tileMeshes.clear(); objectMeshes.clear();
         turretMeshes.clear(); deployableMeshes.clear(); unitEntries.clear(); _plateObjs.clear(); _pmDropAll();
@@ -124034,7 +124186,7 @@ const ThreeRenderer = (function () {
         rebuildFog, invalidateUnits,
         rosterStats: function () { var o = {}; for (var k in _unitStand) o[k] = _unitStand[k]; return o; }, rosterSnap: _unitRosterSnap, rosterWhole: function () { rebuildUnits(); },
         /* the clip bakes' counters (playtest_perf.js): clips made / handed back from the model's store, the eager slices, the late line, the party warm, the plates that waited */
-        libStats: function () { return { store: { made: _libStoreStats.made, kept: _libStoreStats.kept }, eager: { slots: _libEQStats.slots, frames: _libEQStats.frames, ms: Math.round(_libEQStats.ms), worst: Math.round(_libEQStats.worst * 10) / 10, waiting: _libEQ.length }, late: { idle: _libDQStats.idle, forced: _libDQStats.forced, held: _libDQStats.held, now: _libDQStats.now, waiting: _libDQ.length }, party: { asked: _pwStats.asked, last: _pwStats.last }, plates: { waited: _pmWait } }; },
+        libStats: function () { return { store: { made: _libStoreStats.made, kept: _libStoreStats.kept }, eager: { slots: _libEQStats.slots, frames: _libEQStats.frames, ms: Math.round(_libEQStats.ms), worst: Math.round(_libEQStats.worst * 10) / 10, waiting: _libEQ.length }, late: { idle: _libDQStats.idle, forced: _libDQStats.forced, held: _libDQStats.held, now: _libDQStats.now, waiting: _libDQ.length }, party: { asked: _pwStats.asked, last: _pwStats.last }, plates: { waited: _pmWait, paints: _pmStat.paints, sameDom: _pmStat.sameDom, sameSig: _pmStat.sameSig, fresh: _pmStat.fresh, pooled: _pmStat.pooled, swaps: _pmStat.swaps, epoch: _pmStat.epoch }, hitFx: { made: _hitFxStat.made, reused: _hitFxStat.reused } }; },
         perfBeacon: function (sendNow) { if (sendNow) _perfBeaconSend(true); return _pb.lastSent || null; },   // THE PERF BEACON: the last line sent (a probe's read; true = close the window now)
    // THE ROSTER STANDS: the counts, a probe's unit-by-unit read, a whole rebuild by name
 
@@ -124526,6 +124678,20 @@ const ThreeRenderer = (function () {
             _rebuildMergedTerrain();
         },
         isTerrainBatching: function () { return _perfSettings.terrainBatch; },
+        /* the merged board, counted: is it asked for and on, how many tiles are folded in, and why each of the rest is not */
+        terrainMergeStats: function () {
+            var why = {}, hid = 0, n = 0;
+            try { tileMeshes.forEach(function (root) { n++; if (root._ew_mergedHidden) { hid++; return; } var w = 'unread'; try { w = _tileMergeWhy(root) || 'could fold'; } catch (e) {} why[w] = (why[w] || 0) + 1; }); } catch (e) {}
+            var wanted = false; try { wanted = _terrainBatchWanted(); } catch (e) {}
+            /* one tile that stays out, piece by piece: each run's looks and whose shader each wears */
+            var sample = null;
+            try { tileMeshes.forEach(function (root) { if (sample || root._ew_mergedHidden || !_tileMergeWhy(root)) return; sample = { at: root._ew_tileX + ',' + root._ew_tileY, runs: [] };
+                root.traverse(function (o) { if (!o.isMesh) return; var ms = Array.isArray(o.material) ? o.material : [o.material], row = [];
+                    for (var i = 0; i < ms.length; i++) { var mt = ms[i], own = !!mt && Object.prototype.hasOwnProperty.call(mt, 'onBeforeCompile'); row.push(!mt ? 'none' : mt.type.replace('Material', '') + (mt.map ? ' sheet' : '') + (mt.emissiveMap ? ' glow-map' : '') + (mt.transparent ? ' see-through' : '') + (own ? ' HOOK[' + String(mt.onBeforeCompile).replace(/\s+/g, ' ').slice(0, 70) + ']' : '') + (mt._ewNode ? ' node:' + mt._ewNode.k : '')); }
+                    sample.runs.push({ y: Math.round(o.position.y), looks: row.filter(function (v, i2, a) { return a.indexOf(v) === i2; }) }); }); }); } catch (e) {}
+            return { wanted: wanted, on: _mergedActive, tiles: n, folded: hid, pieces: _mergedTerrainMeshes.length, out: why, sample: sample,
+                     fog: !!(typeof state !== 'undefined' && state && state.fogOfWar), fogGrid: _fogGridWanted(), phase: (typeof state !== 'undefined' && state) ? state.phase : '' };
+        },
         /* Fog-grid visual toggle — vision info (hidden enemies) is unaffected. */
         setFogGrid: function (on) {
             _perfSettings.fogGrid = !!on;
