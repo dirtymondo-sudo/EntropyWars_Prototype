@@ -6279,3 +6279,11 @@ Metamorphosis (silk bands, a real chrysalis, monarchs).
 **Cast clips** (data.js `animClip`, all unused before, libs 8 to 13): 20 rows tagged `THE HELL, MIND AND ALIEN POLISH (12-03)`.
 None on the shared rows (Low Gravity, Gravity Crush, Shrink Ray: other races cast them), none on the Grey (its body is a saucer, no
 arms) or the Occulus (its own slots). The strike of each is set to the clip's own hit frame from a stick sheet.
+- PROOF (12-04): before / after sheets + the guest sheet + the WebGPU sheet in project files `spell-polish/beasts/`. ONLINE: `GUEST=1` replayed
+  only the relayed beats of Howl, Pounce, Corpse Crawl, Bat Swarm and Smoke Screen: the guest's screen drew the same look as the host's.
+  WEBGPU (headful, `SLOW=0.05`): the moon, the howl's crescents, the rakes and prints and the bats draw; the Jurassic Jaw pictures came
+  after the jaws had gone. That run logged "Destroyed texture 128x128 used in a submit" from the first staging on, before any of these
+  spells was cast (the first WebGPU run, same code, logged none): not traced.
+- SMALL CHANGES ONLY: Bat Swarm, Mist Form and Lifetap already had a look of their own (bats, coffins, a drain thread); they gained a
+  cast clip and details, the picture is close to the old one. Dragon Breath, Dragonfire, Atomic Breath and Car Toss were strong on the
+  capture sheet and were left alone.
