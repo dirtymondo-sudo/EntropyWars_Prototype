@@ -398,9 +398,9 @@ wonky? ... Fix the collision of all objects everywhere in the game."
   `over` decals; a row with `solid: false` is skipped), `_hqBuildTreePits` for the tree pit kerbs. ANY NEW BUILDER THAT DRAWS
   SOMETHING A BODY COULD STAND ON OR BUMP INTO CALLS IT with its meshes; nothing is patched roof by roof.
 - CHEAP: a row's blocker joins `_hq.blockers` at room build with an EMPTY stub collider over its box (the list, `_hqNavStatics` and
-  both nav grids never change later). The real columns are built only when the walker comes within `HQ_MC.lookNear` (140 m) of the
+  both nav grids never change later). The real columns are built only when the walker comes within `HQ_MC.lookNear` (100 m) of the
   box, nearest first, through `_mcPump` at `lookMs` 2 ms a tick (the full 5 ms within `lookRush` 40 m), and dropped past `lookFar`
-  (230 m): `_mcLookSweep` (every 350 ms, only when the walker moved, over `H.mcLooks`: distance tests, no scene walk). `_mcLookNow`
+  (150 m): `_mcLookSweep` (every 350 ms, only when the walker moved, over `H.mcLooks`: distance tests, no scene walk). `_mcLookNow`
   builds the rows round an arrival whole before the load card drops, and after a jump over 25 m (a door gun's door). Spans are
   Int16 centimetres over the collider's base, 3 values a span [bottom, top, top at the column's centre]. Disaster City: 800 rows,
   about 56 standing at a time, 3.7 MB.
@@ -426,12 +426,18 @@ wonky? ... Fix the collision of all objects everywhere in the game."
 - THE ROOFS OF `skin: false` BUILDINGS: a hollow one had no roof drawn (its inside ceiling showed from above, 0.34 m under the walk
   slab): its roof quad is drawn at the slab. data.js `hqTexBuildingRows`: their unseen walls stop at the roof (they stood 0.45 m
   over it: a lip nobody could see).
+- THE POSTS END WHERE THEY ARE DRAWN TO: a street lamp, a sign pole, a tree's trunk and a bridge's pier were discs with `top: null`
+  = as tall as the sky, so a lamp at the kerb refused the body on the roof that overhangs it, eleven metres up (an unseen column).
+  They carry their own height now (`top: gy + lampH / U`, the tree's `h`, the pier's `under`). LEFT AS WALLS ON PURPOSE: the
+  thicket's trees (the room's edge), a stair's cheek walls (`cheek: true`, nobody walks off a 13 m flight), a site's field wall.
+- THE CARS: `_hqMcWants` gives a road vehicle (`cat.vehicle`, not the `true` of a bare flag) its mesh collider: a parked car is its
+  bonnet, roof and boot, not a box; a car being driven has its blocker off (`_ew_pdOff`).
 - THE COLLISION AUDIT: `ThreeRenderer.hq.dev.audit({ x, z, r, step, noLook, diff, list })` drops a ray every `step` m over a square,
   reads the drawn top, and asks the walker's own rules the same spot: `hole` (falls through a drawn top), `noair` (the air over it
   refused with nothing drawn beside), `ghost` (stands on nothing drawn), `thru` (walks through drawn mass), `wall` (open ground
   refused, and by what), `shut` / `rise` (what the building colliders changed). `node find-collision.js <room…>` runs it at a room's
   spawn and where most of its architecture stands and prints the finds. `hq.dev.mcAt(x, z, y)` = the spans under a spot,
-  `hq.dev.mcStat()` = the colliders standing. Run the tool on a room after changing how it is walked or adding a builder.
+  `hq.dev.mcStat()` = the colliders standing. The audit's level rays read BOTH faces (a spot inside a drawn box read as open air), water sheets are no floor. Run the tool on a room after changing how it is walked or adding a builder.
 - MEASURED (Disaster City block at -319.5, -231; llvmpipe probe, real key presses): before 8,116 of 14,400 spots agreed, after
   14,257. On foot: a hip roof, a shed roof (walk up, jump, walk down) and a 55 degree spire, feet within 3 cm of the tiles. Board:
   lands on the shed, pushes up its pitch on the tiles.

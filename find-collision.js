@@ -10,6 +10,7 @@
    drawn there:
 
      hole    a drawn top the body falls through (a roof, a deck, a kerb): the landing is over 0.3 m under it
+             (hole-steep: the same on a face steeper than 44 degrees, a cliff's side: nobody stands there)
      noair   the air over a drawn top is refused (the jump onto it stops dead), with nothing drawn beside it to refuse it
      ghost   a landing with nothing drawn at it (the body stands on air)
      thru    a drawn mass a body's height tall the walker walks through
@@ -20,6 +21,9 @@
    Spots: the room's spawn + the squares where most of its architecture stands (or --at). The whole of Disaster City with every model
    runs the cloud browser out of memory: give it --onlyglb zzzz (no models; a prop then shows as `wall | blocker:<key>`, which is the
    probe's doing, not the game's). --before also audits with the building colliders off (the room as it was).
+   Made for rooms under the sky. A room with floors over floors or a cave's roof (the D.U.M.B., a stacked building) reads its top
+   floor only, and its numbers want a look by hand. A thing whose model the probe did not load (a parapet, a statue) shows as a
+   `ghost` or a `noair` over nothing.
    No test, no CI: a probe a thread runs after it changes how a room is walked. Notes: docs/notes/models-assets.md "THE SOLID LOOK". */
 const fs = require('fs'), path = require('path'), cp = require('child_process');
 const args = process.argv.slice(2), rooms = [], opt = { spots: 4, r: 30, step: 0.5 };
