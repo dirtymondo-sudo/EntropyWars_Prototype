@@ -123456,21 +123456,22 @@ function _mdNoteRoom(id) {
 /* build (or build again) a building's floors from a seed. The room objects are replaced, so the compiled floor plan goes with them;
    the room's version is bumped so a survey already under way is thrown away. Every door shuts again. `upTo` = 1 lays only floor 1
    (the install: the way in needs somewhere to go; the rest is laid when a run starts). */
-function hotelBuild(seed, base, b, upTo) {
+function hotelBuild(seed, base, b, upTo, keep) {
     if (typeof DOOR_HQ === 'undefined' || !DOOR_HQ.rooms) return false;
     b = b || 'hotel'; const H = mdDef(b); if (!H) return false;
     _mdSeed[b] = (seed | 0) || 1; _mdBase[b] = Math.max(1, (base | 0) || _mdBase[b] || 1);
     if (b === 'hotel') { _hotelSeed = _mdSeed[b]; _hotelBase = _mdBase[b]; }
     const pre = H.room(1).replace(/1$/, ''), cs = (upTo | 0) === 1 ? null : mdCaseToday();
-    Object.keys(HQ_SHUT_OPEN).forEach(k => { if (k.indexOf(pre) === 0) delete HQ_SHUT_OPEN[k]; });
+    if (!keep) Object.keys(HQ_SHUT_OPEN).forEach(k => { if (k.indexOf(pre) === 0) delete HQ_SHUT_OPEN[k]; });
     const last = Math.min(H.floors, (upTo | 0) || H.floors);
     for (let f = 1; f <= last; f++) {
         const id = H.room(f);
+        if (keep && DOOR_HQ.rooms[id]) continue;   // (hotelEnsure: the floor you stand on is not laid again under you)
         try { DOOR_HQ.rooms[id] = hotelFloorRoom(f, _mdSeed[b], hotelGuests(H, f), _mdBase[b], H, cs); } catch (e) { console.error('[MD] ' + b + ' floor ' + f, e); }
         _mdNoteRoom(id);
     }
     /* THE TOP: the boss alone */
-    if (last >= H.floors) { const id = H.roof;
+    if (last >= H.floors && !(keep && DOOR_HQ.rooms[H.roof])) { const id = H.roof;
         try { DOOR_HQ.rooms[id] = hotelRoofRoom(_mdSeed[b], _mdBase[b], H); } catch (e) { console.error('[MD] ' + b + ' the top', e); }
         _mdNoteRoom(id); }
     try { if (typeof _hqWorldIdx !== 'undefined') _hqWorldIdx = null; } catch (e) {}
@@ -123491,9 +123492,32 @@ function hotelNewRun(seed, partyLevel, b) {
     const s = (seed | 0) || ((Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) | 0) || 7;
     _mdDropOthers(b);
     hotelBuild(s, partyLevel, b);
+    _mdRunKeep(b);
     _mdRuns[b] = _mdNewRunObj(b); _mdCur = b; _hotelRun = _mdRuns[b];
     if (!mdDef(b).boss) _hotelRun.down[mdDef(b).roof] = true;   // a top with nobody in it (the Archives' bottom: story, left open) is open
     return _hotelRun;
+}
+/* THE FLOORS ARE ALWAYS THERE (2026-12-04, mondo: "why is this door in the game if theres not a room behind it?"). Only floor 1 of a building
+   stands until a run lays the other twenty-nine, and a run was laid only by WALKING IN (hotelBeforeGo). CONTINUE set him down on the floor on
+   file without walking in, so floor 1's stairs had no floor behind them and the door read a line of text. Now: the run's seed is kept
+   (`ew_md_run` { b: [seed, base] }), and hotelEnsure lays every floor of a building that is not whole, from that seed, so the floor on file is
+   the same maze he stood in. `keep` = the floors that stand are left as they are (asked for at a door, while he stands on one). */
+function _mdRunKeep(b) { try { const o = JSON.parse(localStorage.getItem('ew_md_run') || '{}') || {}; o[b] = [_mdSeed[b] | 0, _mdBase[b] | 0]; localStorage.setItem('ew_md_run', JSON.stringify(o)); } catch (e) {} }
+function _mdRunKept(b) { try { const a = (JSON.parse(localStorage.getItem('ew_md_run') || '{}') || {})[b]; return (Array.isArray(a) && (a[0] | 0)) ? { seed: a[0] | 0, base: Math.max(1, a[1] | 0) } : null; } catch (e) { return null; } }
+function hotelEnsure(roomId, partyLevel, keep) {
+    if (typeof DOOR_HQ === 'undefined' || !DOOR_HQ.rooms) return false;
+    const b = mdOfRoom(roomId); if (!b) return false;
+    const H = mdDef(b), R = DOOR_HQ.rooms;
+    let whole = !!R[H.roof]; for (let f = 1; whole && f <= H.floors; f++) if (!R[H.room(f)]) whole = false;
+    if (whole) return false;
+    const kept = keep ? null : _mdRunKept(b);
+    _mdDropOthers(b);
+    hotelBuild(kept ? kept.seed : (_mdSeed[b] || ((Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) | 0) || 7), kept ? kept.base : (keep ? _mdBase[b] : partyLevel), b, 0, !!keep);
+    _mdRunKeep(b);
+    if (!_mdRuns[b] || !keep) _mdRuns[b] = _mdNewRunObj(b);
+    _mdCur = b; _hotelRun = _mdRuns[b];
+    if (!H.boss) _hotelRun.down[H.roof] = true;
+    return true;
 }
 function hotelRunState(b) { const k = b || _mdCur; return _mdRuns[k] || null; }
 function _hotelRunOn(b) { const k = b || _mdCur; if (!_mdRuns[k]) { _mdRuns[k] = _mdNewRunObj(k); if (!mdDef(k).boss) _mdRuns[k].down[mdDef(k).roof] = true; } if (k === _mdCur) _hotelRun = _mdRuns[k]; return _mdRuns[k]; }
@@ -123772,7 +123796,7 @@ function hospitalInstall() {
 hospitalInstall();
 /* HOSPITAL-DOOR-END */
 if (typeof window !== 'undefined') {
-    window.HOTEL_MD = HOTEL_MD; window.MD_BUILDINGS = MD_BUILDINGS; window.mdDef = mdDef; window.mdOfRoom = mdOfRoom; window.hotelMaze = hotelMaze; window.hotelFloorRoom = hotelFloorRoom; window.hotelBuild = hotelBuild; window.hotelNewRun = hotelNewRun;
+    window.HOTEL_MD = HOTEL_MD; window.MD_BUILDINGS = MD_BUILDINGS; window.mdDef = mdDef; window.mdOfRoom = mdOfRoom; window.hotelMaze = hotelMaze; window.hotelFloorRoom = hotelFloorRoom; window.hotelBuild = hotelBuild; window.hotelNewRun = hotelNewRun; window.hotelEnsure = hotelEnsure; window.hotelRunKey = hotelRunKey;
     window.hotelIsFloor = hotelIsFloor; window.hotelBeforeGo = hotelBeforeGo; window.hotelRunState = hotelRunState; window.hotelLootTake = hotelLootTake; window.hotelRest = hotelRest;
     window.hotelSeen = hotelSeen; window.hotelStepDir = hotelStepDir; window.hotelOpen = hotelOpen; window.hotelGateOpen = hotelGateOpen; window.hotelWayOpen = hotelWayOpen;
     window.HQ_SHUT_OPEN = HQ_SHUT_OPEN; window.hotelTopGate = hotelTopGate; window.hotelBossBeaten = hotelBossBeaten;

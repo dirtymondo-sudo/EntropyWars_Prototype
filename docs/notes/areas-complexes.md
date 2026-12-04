@@ -15111,6 +15111,22 @@ buildings, THIRTY floors each, from one table `MD_BUILDINGS` (a building leaves 
   Not done (the side-quests thread's side): Locke's board in HQ, the givers' quest lines, the Act II / III twist cards, the arrest via the capture door,
   the Chapter 5 gate on the D.U.M.B. and the Chapter 7 gate on the First Draft (the game keeps no chapter flag yet).
 
+### THE MYSTERY DUNGEONS, THE FLOORS ARE ALWAYS THERE (2026-12-04, thread "Fix DUMB door with no room behind it")
+mondo 12-04, on floor 1 of the D.U.M.B.: "The interior behind this door (site_prebuilt_md_dumb_f2) arrives in a later phase." ... "why is this
+door in the game if theres not a room behind it?" What it was: only floor 1 of a building stands until a run is laid, and a run was laid only by
+`hotelBeforeGo`, which only `_hqGoRoom` calls (walking in). CONTINUE (`_hqEnter` with the room on file) set him on floor 1 with no run, so the
+stairs' room did not exist and the door card fell to its September catch-all line. Every one of the five buildings had it.
+- data.js `hotelEnsure(roomId, partyLevel, keep)`: a building that is not whole is laid whole. The run's seed + level are kept in
+  `ew_md_run` ({ b: [seed, base] }, written by `hotelNewRun`), so the floor on file is the same maze. `keep` = floors that stand are left alone
+  (`hotelBuild`'s fifth argument): asked for at a door while he stands on a floor.
+- map.js calls it in three places: `_hqSaveRead` (so a deeper floor on file resumes too), `_hqEnter` before the room is looked up, and
+  `_hqDoorDirectAction` before a door's room is looked up. The save carries `md` (the maze's seed, `hotelRunKey`); a spot on file from another
+  maze is dropped and he arrives at the floor's own way in.
+- NO DOOR READS "NOT BUILT": the card's line and its "INTERIOR NOT YET BUILT" button are deleted. A door whose room does not stand
+  (`_hqDoorDead`) reads "Locked." in the dialogue box, like a `locked: true` row, and warns in the console. A door to a retired room walks into
+  the room that stands for it. Rule: never write a door card line that says a room is coming; a door opens or is locked.
+- Checked: every door row in `DOOR_HQ.rooms` whose room is missing = the five floor-1 stairs (before a run) + one door in a retired room.
+
 ### THE MYSTERY DUNGEONS, THE FINISH (2026-11-25, thread "Finish the mystery dungeons", the new account)
 - **NO MADE-UP BOSS NAMES** (mondo 11-25: "Don't make names for the bosses, the units already have names. It's name is the unit/race it is."):
   `floorBoss` rows carry only `race` + `gender`; `_mdBossNames` (data.js, run once after MD_BUILDINGS) writes every `name`, `bossName`,
