@@ -6173,7 +6173,7 @@ const SPELL_LIBRARY = [
     },
     /* (mark1 / Suppressing Fire was CUT 2026-07-26 via the Spell Library.) */
     {
-        id: 'heal1',
+        id: 'heal1', animClip: { name: 'Talk_with_Left_Hand_Raised', lib: 9, ts: 1.45, trim: [0.8, 2.8], strikeAt: 2.1 } /* THE SHARED SPELLS (12-04) */,
         spellType: 'divine',
         vfxElement: 'light',
         name: 'Heal',
@@ -6296,7 +6296,7 @@ const SPELL_LIBRARY = [
         desc: 'Revives a fallen ally. Works once per unit per match.'
     },
     {
-        id: 'protect1',
+        id: 'protect1', animClip: { name: 'Block2', lib: 8, ts: 1.15, strikeAt: 0.9 } /* THE SHARED SPELLS (12-04) */,
         spellType: 'divine',
         vfxElement: 'light',
         name: 'Protect',
@@ -6316,7 +6316,7 @@ const SPELL_LIBRARY = [
         desc: 'Empowers a Single Ally. Applies Protect. Cooldown: 3 rounds.'
     },
     {
-        id: 'healAll',
+        id: 'healAll', animClip: { name: 'Cheer_with_Both_Hands_Up', lib: 9, ts: 1.35, strikeAt: 0.85 } /* THE SHARED SPELLS (12-04) */,
         spellType: 'divine',
         vfxElement: 'light',
         name: 'Heal All',
@@ -6349,7 +6349,7 @@ const SPELL_LIBRARY = [
         desc: 'One bolt, one target. Deals MEDIUM magic damage to a Single Enemy. Wet targets take half again.'
     },
     {
-        id: 'thunderstorm',
+        id: 'thunderstorm', animClip: { name: 'Cheer_with_Both_Hands_Up', lib: 9, ts: 1.35, strikeAt: 0.85 } /* THE SHARED SPELLS (12-04) */,
         spellType: 'anomaly',
         element: 'lightning',
         name: 'Summon Thunderstorm',
@@ -6459,7 +6459,7 @@ const SPELL_LIBRARY = [
     /* 🍎 THE APPLE TREE (2026-11-12, mondo OK'd): a seed that grows into a real tree (battle.js THE APPLE TREE). It rides
        the Healing Seed's kind (every menu / CPU / targeting table already knows it) with `seedType: 'apple'`. */
     {
-        id: 'appleSeed',
+        id: 'appleSeed', animClip: { name: 'Pull_Radish', lib: 10, ts: 1.45, trim: [1.9, 3.9], strikeAt: 3.3 } /* THE SHARED SPELLS (12-04) */,
         spellType: 'human',
         element: 'nature',
         name: 'Apple Seed',
@@ -6713,7 +6713,7 @@ const SPELL_LIBRARY = [
         desc: 'Deploy a turret on an empty tile (1 AP). It paints the nearest enemy within 3 tiles with a targeting laser — the shot lands at the end of every round for MEDIUM physical damage. Max 2 per caster (a 3rd replaces the oldest). Enemies can destroy turrets.'
     },
     {
-        id: 'overclock',
+        id: 'overclock', animClip: { name: 'Half_Squat_with_Thumb_Up', lib: 9, ts: 1.4, trim: [0.5, 2.4], strikeAt: 0.99 } /* THE SHARED SPELLS (12-04) */,
         spellType: 'tech',
         element: 'lightning',
         name: 'Overclock',
@@ -6759,7 +6759,7 @@ const SPELL_LIBRARY = [
        cracked zero-point energy. See RACE_ABILITIES['mad scientist']. */
 
     {
-        id: 'warCry',
+        id: 'warCry', animClip: { name: 'Motivational_Cheer', lib: 9, ts: 1.5, trim: [3.8, 5.9], strikeAt: 4.9 } /* THE SHARED SPELLS (12-04) */,
         spellType: 'human',
         element: 'sonic',
         name: 'Anthem',
@@ -6780,7 +6780,7 @@ const SPELL_LIBRARY = [
            engine (doAttack/doSpell gates + AI target priority): a provoked
            enemy can only aim single-target attacks and spells at the caster
            while the caster is reachable. */
-        id: 'provoke',
+        id: 'provoke', animClip: { name: 'Shouting_Angrily', lib: 8, ts: 1.0, trim: [2.3, 3.7], strikeAt: 2.85 } /* THE SHARED SPELLS (12-04) */,
         spellType: 'human',
         element: 'sonic',
         name: 'Call Out',
@@ -6818,7 +6818,7 @@ const SPELL_LIBRARY = [
         desc: 'Sows dissonance in a Single Enemy: lowers ATK by 2 stages and DEF by 1 stage for 2 turns.'
     },
     {
-        id: 'encore',
+        id: 'encore', animClip: { name: 'jazz_danc', lib: 9, ts: 1.3, trim: [0.4, 2.2], strikeAt: 1.4 } /* THE SHARED SPELLS (12-04) */,
         spellType: 'anomaly',
         element: 'sonic',
         name: 'Encore',
@@ -6904,7 +6904,7 @@ const SPELL_LIBRARY = [
         desc: 'Deals MEDIUM physical damage to All Enemies in an AOE. Applies Slow.'
     },
     {
-        id: 'ironGrip',
+        id: 'ironGrip', animClip: { name: 'Grip_and_Throw_Down', lib: 8, ts: 1.45, trim: [1.9, 3.9], strikeAt: 3.55 } /* THE SHARED SPELLS (12-04) */,
         spellType: 'human',
         name: 'Iron Grip',
         type: 'debuff',
@@ -7178,7 +7178,7 @@ const SPELL_LIBRARY = [
         desc: 'Deploy a 5G radio tower (3 hits to destroy). Its signal scrambles thought — enemies within 4 tiles lose 8 M DEF while it stands. Max 1 per Engineer.'
     },
     {
-        id: 'repair',
+        id: 'repair', animClip: { name: 'Collect_Object', lib: 10, ts: 1.4, trim: [1.0, 3.0], strikeAt: 2.2 } /* THE SHARED SPELLS (12-04) */,
         spellType: 'tech',
         element: 'metal',
         name: 'Repair',
@@ -7396,7 +7396,7 @@ const SPELL_LIBRARY = [
         desc: 'The X-cut that will not close. Deals MEDIUM physical damage to a Single Enemy and leaves it Grievously Wounded: healing is halved.'
     },
     {
-        id: 'swordBeam',
+        id: 'swordBeam', animClip: { name: 'Left_Slash', lib: 8, ts: 1.0, trim: [0.25, 1.6], strikeAt: 0.78 } /* THE SHARED SPELLS (12-04) */,
         spellType: 'human',
         element: 'wind',
         name: 'Sword Beam',
@@ -7442,11 +7442,11 @@ const SPELL_LIBRARY = [
           spellType: 'divine', element: 'earth', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 140,
           range: 4, statusEffects: [{ id: 'root', duration: 2 }],
           desc: 'The sand closes over them, and the sand remembers. Deals HEAVY magic damage to a Single Enemy and Roots them for 2 rounds.' },
-        { id: 'raceHawk', name: 'Hawk', tier: 1, families: ['animalhandling'], cost: 25, apCost: 1, spellType: 'human',
+        { id: 'raceHawk', animClip: { name: 'Call_Gesture', lib: 9, ts: 1.45, trim: [1.2, 3.2], strikeAt: 2.19 } /* THE SHARED SPELLS (12-04) */, name: 'Hawk', tier: 1, families: ['animalhandling'], cost: 25, apCost: 1, spellType: 'human',
           element: 'nature', type: 'utility', kind: 'summonUnit', range: 1, maxActivePerCaster: 1,
           summonDef: { key: 'hawk', name: 'Hawk', move: 6, dmg: 35, hits: 2, reveals: 2 },
           desc: 'Two fingers on the glove. At the end of every round it dives 6 tiles at the nearest enemy for 35; anything hidden within 2 tiles of it is spotted. Two hits to bring it down.' },
-        { id: 'raceWolfPack', name: 'Wolf Pack', tier: 2, families: ['animalhandling'], cost: 50, apCost: 1,
+        { id: 'raceWolfPack', animClip: { name: 'Zombie_Scream', lib: 8, ts: 1.4, trim: [0.3, 2.3], strikeAt: 1.1 } /* THE SHARED SPELLS (12-04) */, name: 'Wolf Pack', tier: 2, families: ['animalhandling'], cost: 50, apCost: 1,
           spellType: 'human', element: 'nature', type: 'utility', kind: 'summonUnit', range: 1, maxActivePerCaster: 2,
           summonDef: { key: 'wolf', name: 'Wolf', move: 4, dmg: 45, hits: 2 },
           desc: 'Never one. At the end of every round each wolf runs 4 tiles at the nearest enemy and bites for 45. Two per handler. Calls a Wolf to an adjacent tile; two hits to put one down.' },
@@ -7454,7 +7454,7 @@ const SPELL_LIBRARY = [
           spellType: 'human', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 150, range: 2,   // STATS25 PASS 2026-10-29: dmg 125→150 (0.82× the Tier III median; Ringmaster 45/33%, 57% of its pool deals no damage)
           statusEffects: [{ id: 'feared', duration: 1 }],
           desc: 'The whip cracks — or the spirit roars — and they run. Deals MEDIUM magic damage to a Single Enemy and Fears them for a round: on its next activation it can only flee.' },
-        { id: 'raceElephant', upgradesBlock: ['upDeploy'], name: 'Elephant', tier: 4, families: ['animalhandling'], cost: 100, apCost: 1,
+        { id: 'raceElephant', animClip: { name: 'Motivational_Cheer', lib: 9, ts: 1.5, trim: [3.8, 5.9], strikeAt: 4.9 } /* THE SHARED SPELLS (12-04) */, upgradesBlock: ['upDeploy'], name: 'Elephant', tier: 4, families: ['animalhandling'], cost: 100, apCost: 1,
           spellType: 'human', element: 'nature', type: 'utility', kind: 'summonUnit', range: 1, maxActivePerCaster: 1,
           summonDef: { key: 'elephant', name: 'Elephant', move: 3, dmg: 110, hits: 6 },
           desc: 'The big top\'s biggest act. Walks 3, hits for 110, takes six hits to put down. One per handler. Calls an Elephant to an adjacent tile; at the end of every round it walks toward the nearest enemy and strikes.' },
@@ -7466,11 +7466,11 @@ const SPELL_LIBRARY = [
           vfxElement: 'arcane', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 190, range: 4,
           statusEffects: [{ id: 'silence', duration: 1 }], bonusVsStatus: { status: 'root', mult: 1.5 },
           desc: 'The silk closes over the mouth first. SEVERE arcane damage; a Rooted target is wrapped tight and takes half again. Silences a Single Enemy for a round.' },
-        { id: 'raceAnnihilation', name: 'Annihilation', tier: 4, families: ['arcane'], cost: 100, apCost: 1,
+        { id: 'raceAnnihilation', animClip: { name: 'Charged_Spell_Cast_1', lib: 8, ts: 1.4, trim: [1.0, 3.0], strikeAt: 1.98 } /* THE SHARED SPELLS (12-04) */, name: 'Annihilation', tier: 4, families: ['arcane'], cost: 100, apCost: 1,
           cooldownRounds: 2, spellType: 'unholy', vfxElement: 'arcane', type: 'damage', kind: 'damage',
           damageType: 'magic', dmg: 180, range: 4, purgeFirst: true,   // THE SPELL AUDIT Batch D: wards off BEFORE the hit
           desc: 'Unmake it. Every ward, every blessing, every stage they stacked — gone — and then HEAVY magic damage to what is left. Strips a Single Enemy\'s buffs, raised stat stages and shield before the hit. Cooldown: 2 rounds.' },
-        { id: 'raceSpiritGuide', name: 'Spirit Guide', tier: 3, families: ['astralprojection'], cost: 75, apCost: 1,
+        { id: 'raceSpiritGuide', animClip: { name: 'Big_Heart_Gesture', lib: 9, ts: 1.5, trim: [0.5, 2.6], strikeAt: 1.4 } /* THE SHARED SPELLS (12-04) */, name: 'Spirit Guide', tier: 3, families: ['astralprojection'], cost: 75, apCost: 1,
           spellType: 'anomaly', element: 'psychic', type: 'utility', kind: 'buff', range: 4, cooldownRounds: 2,
           /* ASTRAL PROJECTION build 4 (2026-11-12): the guide walks an ALLY out of its body (battle.js astralProjectAlly).
              Was Invisible 1 + Levitating 2. */
@@ -7483,7 +7483,7 @@ const SPELL_LIBRARY = [
           astral: { cord: 6, end: 'return' }, cooldownRounds: 3,
           statusEffects: [],
           desc: 'Leave the body behind. It stays asleep where it stands while your spirit steps out up to 6 tiles and stays within 6 of it. Physical hits pass through the spirit and it drifts through walls, but it cannot basic attack and your sleeping body can still be hit: one HP bar for both. When your next turn ends, your spirit returns to your body. Psychic hits deal x1.5 to your spirit, and a Stun or Silence snaps it back. Cooldown: 3 rounds.' },
-        { id: 'raceShakeItOff', name: 'Shake It Off', tier: 2, families: ['athleticism'], cost: 50, apCost: 1,
+        { id: 'raceShakeItOff', animClip: { name: 'Shake_It_Off_Dance', lib: 9, ts: 1.35, trim: [2.0, 3.9], strikeAt: 3.2 } /* THE SHARED SPELLS (12-04) */, name: 'Shake It Off', tier: 2, families: ['athleticism'], cost: 50, apCost: 1,
           cooldownRounds: 2, spellType: 'human', type: 'heal', kind: 'selfHeal', range: 0, selfHealPct: 0.25,
           cleanse: 2,
           desc: 'Walk it off. Restores 25% of the caster\'s max HP and cleanses 2 debuffs. Cooldown: 2 rounds.' },
@@ -7516,14 +7516,14 @@ const SPELL_LIBRARY = [
           element: 'poison', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 100, range: 3,
           statStageBoost: { def: -1 },
           desc: 'It eats the plate first. Deals MEDIUM magic damage to a Single Enemy and lowers its DEF by 1 stage.' },
-        { id: 'raceAntidote', name: 'Antidote', tier: 2, families: ['chemistry'], cost: 50, apCost: 1, spellType: 'tech',
+        { id: 'raceAntidote', animClip: { name: 'Female_Crouch_Pick_Throw_Forward', lib: 10, ts: 1.4, trim: [0.9, 2.8], strikeAt: 2.21 } /* THE SHARED SPELLS (12-04) */, name: 'Antidote', tier: 2, families: ['chemistry'], cost: 50, apCost: 1, spellType: 'tech',
           type: 'heal', kind: 'heal', range: 3, healAmt: 140, cleanse: 2,
           desc: 'Drink it before it stops fizzing. Restores a BIG amount of HP to a Single Ally and cleanses 2 debuffs.' },
         { id: 'raceChainReaction', upgradesBlock: ['upWiden'], name: 'Chain Reaction', tier: 4, families: ['chemistry'], cost: 100, apCost: 1,
           cooldownRounds: 2, spellType: 'tech', element: 'fire', type: 'damage', kind: 'aoe', damageType: 'magic',
           dmg: 140, range: 4, aoeRadius: 2, bonusVsStatus: { status: ['burn', 'poison'], mult: 1.5 },
           desc: 'One spark. The whole table goes. Deals HEAVY magic damage to every enemy in a 5×5 area. Deals bonus damage to targets with Burn or Poison.' },
-        { id: 'raceMilkAndCookies', name: 'Milk and Cookies', tier: 3, families: ['christmasspirit'], cost: 75, apCost: 1,
+        { id: 'raceMilkAndCookies', animClip: { name: 'Female_Crouch_Pick_Up_Place_Side', lib: 10, ts: 1.4, trim: [1.0, 3.0], strikeAt: 2.4 } /* THE SHARED SPELLS (12-04) */, name: 'Milk and Cookies', tier: 3, families: ['christmasspirit'], cost: 75, apCost: 1,
           spellType: 'divine', type: 'heal', kind: 'healAll', range: 0, healAmt: 100, cleanse: 1, auraRadius: 2,
           desc: 'Left out for whoever\'s still standing. Every ally within 2 tiles heals a MEDIUM amount of HP and is cleansed of 1 debuff.' },
         { id: 'raceSystemCrash', name: 'System Crash', tier: 4, families: ['computerhacking'], cost: 100, apCost: 1,
@@ -7564,7 +7564,7 @@ const SPELL_LIBRARY = [
           spellType: 'anomaly', element: 'water', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 170, range: 4,
           bonusVsStatus: { status: 'wet', mult: 1.5 },
           desc: 'The sea turns on one spot. A whirlpool opens under a Single Enemy within 4 and its water closes over it for HEAVY magic damage. Wet targets take it worse. Cooldown: 2 rounds.' },
-        { id: 'raceSurveillance', name: 'Surveillance', tier: 1, families: ['deepstate'], cost: 25, apCost: 1,
+        { id: 'raceSurveillance', animClip: { name: 'Archery_Aim_with_Lateral_Scan', lib: 13, ts: 1.35, trim: [1.0, 2.9], strikeAt: 2.2 } /* THE SHARED SPELLS (12-04) */, name: 'Surveillance', tier: 1, families: ['deepstate'], cost: 25, apCost: 1,
           spellType: 'human', type: 'debuff', kind: 'debuff', range: 6,
           statusEffects: [{ id: 'marked', duration: 2, bonusDamage: 40 }],
           desc: 'We have had a file on you for years. A Single Enemy within 6 tiles is Marked for 2 rounds: they cannot hide, and the next physical hit any ally lands deals +40.' },
@@ -7576,7 +7576,7 @@ const SPELL_LIBRARY = [
           spellType: 'alien', element: 'wind', type: 'damage', kind: 'aoe', range: 4, aoeRadius: 1, dmg: 180,
           damageType: 'magic', statusEffects: [{ id: 'blind', duration: 1 }],
           desc: 'The hot wind that kills. HEAVY magic damage to everything in the square, and nobody sees where it came from. Applies Blind to All Enemies in the 3×3.' },
-        { id: 'raceEmberHeart', name: 'Ember Heart', tier: 2, families: ['dragonabilities'], cost: 50, apCost: 1,
+        { id: 'raceEmberHeart', animClip: { name: 'Chest_Pound_Taunt', lib: 8, ts: 1.4, trim: [2.0, 4.0], strikeAt: 2.6 } /* THE SHARED SPELLS (12-04) */, name: 'Ember Heart', tier: 2, families: ['dragonabilities'], cost: 50, apCost: 1,
           spellType: 'unholy', element: 'fire', type: 'heal', kind: 'heal', range: 0, healPct: 0.2,
           statusEffects: [{ id: 'regen', duration: 2 }],
           desc: 'The furnace inside never goes out. Restores 20% of the caster\'s max HP and gives them Regen for 2 rounds.' },
@@ -7584,7 +7584,7 @@ const SPELL_LIBRARY = [
           spellType: 'unholy', vfxElement: 'shadow', type: 'damage', kind: 'damage', range: 4, dmg: 130,
           damageType: 'magic', purgeBuffs: true, bonusVsStatus: { status: 'burn', mult: 1.5 },
           desc: 'What is left of the halo, thrown like a discus. Deals MEDIUM magic damage and strips every buff the target carries; Burning targets take it worse.' },
-        { id: 'raceCatNap', name: 'Cat Nap', tier: 3, families: ['feline'], cost: 75, apCost: 1, spellType: 'anomaly',
+        { id: 'raceCatNap', animClip: { name: 'Happy_Sway_Standing', lib: 9, ts: 1.4, trim: [0.8, 2.8], strikeAt: 1.8 } /* THE SHARED SPELLS (12-04) */, name: 'Cat Nap', tier: 3, families: ['feline'], cost: 75, apCost: 1, spellType: 'anomaly',
           type: 'heal', kind: 'selfHeal', range: 0, selfHealPct: 0.3, cleanse: 99,
           desc: 'Twenty minutes. Good as new. Restores 30% of the caster\'s max HP and removes every debuff.' },
         { id: 'raceCombust', name: 'Combust', tier: 2, families: ['fire'], cost: 50, apCost: 1, spellType: 'unholy',
@@ -7608,14 +7608,14 @@ const SPELL_LIBRARY = [
           spellType: 'alien', vfxElement: 'arcane', type: 'damage', kind: 'damage', range: 4, dmg: 80,   // LAB LOOP 11-21 PASS 5: 70→80 (Fractal family 44.0% over 720 unit-games, z −3.2; Strange Loop 46%)
           damageType: 'magic', statusEffects: [{ id: 'stun', duration: 1 }],
           desc: 'The pattern closes on itself. They cannot find the way out. Deals WEAK magic damage to a Single Enemy within 4 tiles and Stuns them for a round.' },
-        { id: 'racePleiadianTouch', name: 'Pleiadian Touch', tier: 1, families: ['galacticfederation'], cost: 25, apCost: 1,
+        { id: 'racePleiadianTouch', animClip: { name: 'Magic_Genie', lib: 9, ts: 1.3, trim: [3.2, 5.0], strikeAt: 4.4 } /* THE SHARED SPELLS (12-04) */, name: 'Pleiadian Touch', tier: 1, families: ['galacticfederation'], cost: 25, apCost: 1,
           spellType: 'alien', vfxElement: 'light', type: 'heal', kind: 'heal', range: 3, healAmt: 130, cleanse: 1,
           desc: 'A hand on the shoulder. The wound remembers being whole. Heals an ally a BIG amount and removes one debuff.' },
-        { id: 'raceStackedDeck', name: 'Stacked Deck', tier: 2, families: ['gambling'], cost: 50, apCost: 1,
+        { id: 'raceStackedDeck', animClip: { name: 'Scheming_Hand_Rub', lib: 7, ts: 1.3, trim: [0.5, 2.3], strikeAt: 1.4 } /* THE SHARED SPELLS (12-04) */, name: 'Stacked Deck', tier: 2, families: ['gambling'], cost: 50, apCost: 1,
           spellType: 'anomaly', type: 'debuff', kind: 'debuff', range: 4,
           statusEffects: [{ id: 'marked', duration: 2, bonusDamage: 40 }], statStageBoost: { def: -1 },
           desc: 'You have been reading their tell all night. A Single Enemy within 4 tiles is Marked for 2 rounds (the next physical hit on them deals +40) and loses 1 DEF stage.' },
-        { id: 'raceJackpot', bonusVsStatus: { status: 'stagger', mult: 1.5 }, name: 'Jackpot', tier: 4, families: ['gambling'], cost: 100, apCost: 1, spellType: 'anomaly',
+        { id: 'raceJackpot', animClip: { name: 'Victory_Fist_Pump', lib: 8, ts: 1.0, strikeAt: 0.5 } /* THE SHARED SPELLS (12-04) */, bonusVsStatus: { status: 'stagger', mult: 1.5 }, name: 'Jackpot', tier: 4, families: ['gambling'], cost: 100, apCost: 1, spellType: 'anomaly',
           vfxElement: 'arcane', type: 'damage', kind: 'aoe', range: 3, aoeRadius: 1, dmg: 160, damageType: 'magic',
           desc: 'The machine pays out. All of it. On their heads. Deals HEAVY magic damage to All Enemies in a 3×3. Staggered targets take it worse.' },
         { id: 'raceGiantStride', name: 'Giant Stride', tier: 2, families: ['titan'], cost: 50, apCost: 1, spellType: 'alien',
@@ -7630,7 +7630,7 @@ const SPELL_LIBRARY = [
           type: 'damage', kind: 'pull', range: 3, dmg: 110, damageType: 'physical', pullDistance: 2,
           statusEffects: [{ id: 'root', duration: 1 }],
           desc: 'Hooked on the horns and dragged home. MEDIUM physical damage; they end the turn where the hooves are. Pulls the target 2 tiles toward the caster and Roots it.' },
-        { id: 'raceSaddleUp', name: 'Saddle Up', tier: 2, families: ['horsebackriding'], cost: 50, apCost: 1,
+        { id: 'raceSaddleUp', animClip: { name: 'Hop_with_Arms_Raised', lib: 9, ts: 1.3, trim: [0.4, 2.2], strikeAt: 1.1 } /* THE SHARED SPELLS (12-04) */, name: 'Saddle Up', tier: 2, families: ['horsebackriding'], cost: 50, apCost: 1,
           cooldownRounds: 3, spellType: 'human', type: 'buff', kind: 'buff', range: 0, cleanse: 2,
           statusEffects: [{ id: 'overclock', duration: 2 }],
           mount: true,   // THE HORSES (2026-10-27, looks only): the caster rides one of mondo's horses while the Overclock holds
@@ -7663,11 +7663,11 @@ const SPELL_LIBRARY = [
           cooldownRounds: 2, spellType: 'anomaly', element: 'ice', type: 'damage', kind: 'damage', damageType: 'magic',
           dmg: 170, range: 4, bonusVsStatus: { status: 'frozen', mult: 1.5 },
           desc: 'The ice was always under them. Great crystal spikes tear up round a Single Enemy within 4 and shatter on it for HEAVY magic damage. Frozen targets take it worse. Cooldown: 2 rounds.' },
-        { id: 'raceDoomscroll', name: 'Doomscroll', tier: 1, families: ['internetaddiction'], cost: 25, apCost: 1,
+        { id: 'raceDoomscroll', animClip: { name: 'Phone_Conversation', lib: 13, ts: 1.4, trim: [0.6, 2.6], strikeAt: 1.6 } /* THE SHARED SPELLS (12-04) */, name: 'Doomscroll', tier: 1, families: ['internetaddiction'], cost: 25, apCost: 1,
           spellType: 'human', element: 'psychic', type: 'debuff', kind: 'debuff', range: 4,
           statusEffects: [{ id: 'discord', duration: 2 }],
           desc: 'They read the comments. All of them. A Single Enemy within 4 tiles is Discorded for 2 rounds: ATK down 2 stages and DEF down 1.' },
-        { id: 'raceRabbitHole', name: 'Rabbit Hole', tier: 2, families: ['internetaddiction'], cost: 50, apCost: 1,
+        { id: 'raceRabbitHole', animClip: { name: 'Dive_Down_and_Land', lib: 13, ts: 1.15, strikeAt: 1.0, pinXZ: true } /* THE SHARED SPELLS (12-04) */, name: 'Rabbit Hole', tier: 2, families: ['internetaddiction'], cost: 50, apCost: 1,
           spellType: 'human', type: 'utility', kind: 'teleport', range: 3, teleportDistance: 3,
           desc: 'Three hours later you are somewhere else entirely. Teleports the caster to an unoccupied tile within 3.' },
         { id: 'raceRatiod', name: 'Ratio\'d', tier: 3, families: ['internetaddiction'], cost: 75, apCost: 1,
@@ -7706,10 +7706,10 @@ const SPELL_LIBRARY = [
           spellType: 'tech', type: 'damage', kind: 'aoe', range: 5, dmg: 85, damageType: 'physical', aoeRadius: 2,   // strong races check 2026-10-24: was 150 (1,302 dmg a cast, the most of any spell); BALANCE PASS 2026-10-25 (stats22 lab): dmg 120→105 (1,023 a cast = 1.8× the Tier IV median; Mech); STATS24 PASS 2026-10-29: dmg 105→85 (1.71× the Tier IV median, 3rd run flagged)
           ignoresLineOfSight: true,
           desc: 'Every hardpoint on the frame, at once. Deals MEDIUM physical damage to All Enemies in a 5×5 within 5 tiles. Fires through cover.' },
-        { id: 'raceDeepBreath', name: 'Deep Breath', tier: 1, families: ['meditation'], cost: 25, apCost: 1,
+        { id: 'raceDeepBreath', animClip: { name: 'Long_Breathe_and_Look_Around', lib: 7, ts: 1.35, trim: [0.5, 2.4], strikeAt: 1.6 } /* THE SHARED SPELLS (12-04) */, name: 'Deep Breath', tier: 1, families: ['meditation'], cost: 25, apCost: 1,
           spellType: 'divine', type: 'heal', kind: 'selfHeal', range: 0, healAmt: 100, cleanse: 1,
           desc: 'In through the nose. Restores a MEDIUM amount of HP to the caster and cleanses 1 debuff.' },
-        { id: 'raceMantra', name: 'Mantra', tier: 3, families: ['meditation'], cost: 75, apCost: 1, spellType: 'divine',
+        { id: 'raceMantra', animClip: { name: 'Sit_Cross_Legged_on_Floor', lib: 10, ts: 1.0, trim: [0, 1.4], strikeAt: 0.7 } /* THE SHARED SPELLS (12-04) */, name: 'Mantra', tier: 3, families: ['meditation'], cost: 75, apCost: 1, spellType: 'divine',
           vfxElement: 'light', type: 'buff', kind: 'warCry', range: 0, auraRadius: 2,
           teamStatusEffects: [{ id: 'regen', duration: 3 }], cleanse: 2,
           desc: 'One word, everyone breathing it. Every ally within 2 tiles gains Regen for 3 rounds and is cleansed of 2 debuffs.' },
@@ -7730,7 +7730,7 @@ const SPELL_LIBRARY = [
           spellType: 'anomaly', vfxElement: 'arcane', type: 'damage', kind: 'aoe', range: 4,
           damageType: 'magic', aoeRadius: 1, zoneDuration: 3, zoneTickDamage: 80, zoneTickStatus: [{ id: 'blind', duration: 1 }],   // BALANCE PASS 2026-10-25 (stats21 lab): tick 60→80 (392 a cast, 0.7× the Tier IV median; Rabbit 32%)
           desc: 'Nine of you, and none of them is the door. Lays a 3×3 zone within 4 tiles for 3 rounds: every enemy inside at the end of each round takes WEAK magic damage and is Blinded for a round.' },
-        { id: 'racePremonition', name: 'Premonition', tier: 2, families: ['mothman'], cost: 50, apCost: 1,
+        { id: 'racePremonition', animClip: { name: 'Wake_Up_and_Look_Up', lib: 13, ts: 1.35, trim: [1.2, 3.1], strikeAt: 2.4 } /* THE SHARED SPELLS (12-04) */, name: 'Premonition', tier: 2, families: ['mothman'], cost: 50, apCost: 1,
           spellType: 'anomaly', type: 'buff', kind: 'buff', range: 4, statusEffects: [{ id: 'protect', duration: 1 }],
           statStageBoost: { spd: 1 },
           desc: 'It saw the bridge go. It tells one of you to step back. A Single Ally within 4 tiles gains Protect for a round and +1 SPD stage.' },
@@ -7757,14 +7757,14 @@ const SPELL_LIBRARY = [
           element: 'poison', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 125, range: 4,
           bonusVsStatus: { status: 'poison', mult: 1.5 },
           desc: 'The venom already in them boils over. MEDIUM magic damage to a Single Enemy within 4 tiles. Poisoned targets take it worse.' },
-        { id: 'raceCampaignPromise', name: 'Campaign Promise', tier: 2, families: ['politics'], cost: 50, apCost: 1,
+        { id: 'raceCampaignPromise', animClip: { name: 'Talk_Passionately', lib: 9, ts: 1.45, trim: [1.8, 3.8], strikeAt: 2.8 } /* THE SHARED SPELLS (12-04) */, name: 'Campaign Promise', tier: 2, families: ['politics'], cost: 50, apCost: 1,
           spellType: 'human', type: 'debuff', kind: 'debuff', range: 4, statusEffects: [{ id: 'charm', duration: 1 }],
           desc: 'Look them in the eye and promise everything. A Single Enemy within 4 tiles is Charmed for a round.' },
         { id: 'raceDosed', name: 'Dosed', tier: 1, families: ['psychadelic'], cost: 25, apCost: 1, spellType: 'anomaly',
           element: 'psychic', type: 'damage', kind: 'damage', range: 3, dmg: 105, damageType: 'magic',   // STATS25 PASS 2026-10-29: dmg 90→105 (0.81× the Tier I median; Hippie 31/37%, the lowest POWER; shared with Shaman, Machine Elves, Mushroom Girl, all at or under 50%)
           statusEffects: [{ id: 'slow', duration: 2 }],
           desc: 'Something in the drink. Their feet stop agreeing with them. Deals WEAK magic damage to a Single Enemy and Slows them for 2 rounds.' },
-        { id: 'raceContactHigh', name: 'Contact High', tier: 3, families: ['psychadelic'], cost: 75, apCost: 1,
+        { id: 'raceContactHigh', animClip: { name: 'Bubble_Dance', lib: 10, ts: 1.35, trim: [1.0, 2.9], strikeAt: 2.2 } /* THE SHARED SPELLS (12-04) */, name: 'Contact High', tier: 3, families: ['psychadelic'], cost: 75, apCost: 1,
           spellType: 'anomaly', element: 'psychic', type: 'buff', kind: 'warCry', range: 0, auraRadius: 2,
           statStageBoost: { int: 1, spd: 1 },
           desc: 'Everyone in the tent is on something. Every ally within 2 tiles gains +1 M ATK and +1 SPD stage.' },
@@ -7797,7 +7797,7 @@ const SPELL_LIBRARY = [
           spellType: 'unholy', vfxElement: 'shadow', type: 'damage', kind: 'aoe', range: 4, aoeRadius: 1, dmg: 125,
           damageType: 'magic', bonusVsStatus: { status: 'feared', mult: 1.5 },
           desc: 'The dark eats first what is already running. MEDIUM magic damage to a 3×3; Feared targets take it worse.' },
-        { id: 'raceMeanMug', name: 'Mean Mug', tier: 1, families: ['streetsmarts'], cost: 25, apCost: 1, spellType: 'human',
+        { id: 'raceMeanMug', animClip: { name: 'Neck_Slashing_Gesture', lib: 8, ts: 1.45, trim: [0.8, 2.9], strikeAt: 2.0 } /* THE SHARED SPELLS (12-04) */, name: 'Mean Mug', tier: 1, families: ['streetsmarts'], cost: 25, apCost: 1, spellType: 'human',
           type: 'debuff', kind: 'debuff', range: 3, statusEffects: [{ id: 'discord', duration: 2 }],
           desc: 'Stare them down until they look away. A Single Enemy within 3 tiles is Discorded for 2 rounds.' },
         { id: 'raceTendrilWhip', name: 'Tendril Whip', tier: 1, families: ['symbiosis'], cost: 25, apCost: 1,
@@ -7808,15 +7808,15 @@ const SPELL_LIBRARY = [
           cooldownRounds: 3, spellType: 'human', type: 'buff', kind: 'warCry', range: 0, auraRadius: 2,
           statStageBoost: { atk: 1, def: 1 }, cleanse: 99,
           desc: 'On three. Every ally within 2 tiles gains +1 ATK and +1 DEF stage and is cleansed of every debuff.' },
-        { id: 'raceStutter', name: 'Stutter', tier: 2, families: ['temporal'], cost: 50, apCost: 1, spellType: 'anomaly',
+        { id: 'raceStutter', animClip: { name: 'Dont_You_Dare', lib: 9, ts: 1.4, trim: [0.8, 2.8], strikeAt: 1.64 } /* THE SHARED SPELLS (12-04) */, name: 'Stutter', tier: 2, families: ['temporal'], cost: 50, apCost: 1, spellType: 'anomaly',
           type: 'debuff', kind: 'debuff', range: 4,
           statusEffects: [{ id: 'stagger', duration: 1 }, { id: 'slow', duration: 1 }],
           desc: 'They drop a frame. Staggers a Single Enemy for 1 round and Slows it for 1 round.' },
-        { id: 'raceMisdirection', name: 'Misdirection', tier: 1, families: ['trickery'], cost: 25, apCost: 1,
+        { id: 'raceMisdirection', animClip: { name: 'Personalized_Gesture', lib: 9, ts: 1.15, trim: [0, 1.6], strikeAt: 0.55 } /* THE SHARED SPELLS (12-04) */, name: 'Misdirection', tier: 1, families: ['trickery'], cost: 25, apCost: 1,
           spellType: 'anomaly', type: 'debuff', kind: 'debuff', range: 3,
           statusEffects: [{ id: 'blind', duration: 2 }],   // WEAK RACES 2 (mondo 10-23): 1 -> 2 rounds
           desc: 'Look — over there. Blinds a Single Enemy within 3 for 2 rounds: its attacks miss half the time.' },
-        { id: 'raceSuckerPunch', name: 'Sucker Punch', tier: 1, families: ['trickery'], cost: 25, apCost: 1,
+        { id: 'raceSuckerPunch', animClip: { name: 'Punch_Combo_2', lib: 13, ts: 1.3, trim: [0.2, 2.0], strikeAt: 0.9 } /* THE SHARED SPELLS (12-04) */, name: 'Sucker Punch', tier: 1, families: ['trickery'], cost: 25, apCost: 1,
           spellType: 'anomaly', type: 'damage', kind: 'damage', range: 1, dmg: 100, damageType: 'physical',
           bonusVsStatus: { status: 'blind', mult: 1.5 },
           statusEffects: [{ id: 'broken', duration: 1 }],   // 💔 2026-10-09
@@ -7870,7 +7870,7 @@ const SPELL_LIBRARY = [
           spellType: 'anomaly', element: 'psychic', type: 'utility', kind: 'deployPair', range: 4, maxActivePerCaster: 1,
           pairPicks: true, doorGun: true,
           desc: 'Whatever goes in one comes out the other. Pick two empty tiles within 4: a linked pair of doors opens on them. Anyone who walks onto one, or is knocked, blown or pulled into it, comes out of the other. One pair per agent. Cooldown: 3 rounds.' },
-        { id: 'raceLandOnYourFeet', name: 'Land on Your Feet', tier: 2, families: ['feline'], cost: 50, apCost: 1,
+        { id: 'raceLandOnYourFeet', animClip: { name: 'Backflip_inplace', lib: 10, ts: 1.5, trim: [0, 2.1], strikeAt: 1.5 } /* THE SHARED SPELLS (12-04) */, name: 'Land on Your Feet', tier: 2, families: ['feline'], cost: 50, apCost: 1,
           spellType: 'anomaly', element: 'physical', type: 'utility', kind: 'teleport', range: 3, teleportDistance: 3,
           leap: true, arrivalStageBoost: { def: 1 }, arrivalStageRounds: 1,
           desc: 'Cats do not fall. They arrive. Leap to any free tile within 3, whatever its height, and take no fall damage. +1 DEF stage for 1 round when you land.' },
@@ -7878,7 +7878,7 @@ const SPELL_LIBRARY = [
           cooldownRounds: 2, spellType: 'tech', vfxElement: 'arcane', type: 'damage', kind: 'pulseLattice', range: 0,
           dmg: 80, shatterPrisms: true,
           desc: 'Eight panes. One note. Every prism you have standing bursts: each enemy within 1 tile of a prism takes WEAK magic damage in the current frequency (Infrared: Burn 2; Ultraviolet: DEF down 1 stage; Gamma: Slow 1). Then every one of your prisms is gone. Needs at least 1 prism. Cooldown: 2 rounds.' },
-        { id: 'raceRescueLine', name: 'Rescue Line', tier: 3, families: ['ropework'], cost: 75, apCost: 1,
+        { id: 'raceRescueLine', animClip: { name: 'baseball_pitching', lib: 8, ts: 1.3, trim: [0.9, 2.6], strikeAt: 1.75 } /* THE SHARED SPELLS (12-04) */, name: 'Rescue Line', tier: 3, families: ['ropework'], cost: 75, apCost: 1,
           spellType: 'human', element: 'metal', type: 'utility', kind: 'pull', range: 4, allyOnly: true,
           pullDistance: 3, cleanse: 1,
           desc: 'Grab hold. Haul a Single Ally within 4 up to 3 tiles toward you and cleanse 1 debuff. No damage, no fall.' },
@@ -7887,7 +7887,7 @@ const SPELL_LIBRARY = [
           aoeRadius: 2, noDamage: true, pullToCenter: true, pullDistance: 2,
           statusEffects: [{ id: 'tethered', duration: 1 }],
           desc: 'Bring \'em in. Every enemy within 2 tiles is pulled 2 tiles toward you and Roped for 1 round. No damage of its own (bodies that crash still hurt). Cooldown: 3 rounds.' },
-        { id: 'raceTagIn', name: 'Tag In', tier: 1, families: ['teamwork'], cost: 25, apCost: 1, cooldownRounds: 2,
+        { id: 'raceTagIn', animClip: { name: 'Cheer_with_One_Hand_Up', lib: 13, ts: 1, strikeAt: 0.5 } /* THE SHARED SPELLS (12-04) */, name: 'Tag In', tier: 1, families: ['teamwork'], cost: 25, apCost: 1, cooldownRounds: 2,
           spellType: 'human', element: 'physical', type: 'utility', kind: 'swap', range: 3, allyOnly: true,
           desc: 'Sub in. Sub out. Swap places with a Single Ally within 3. Cooldown: 2 rounds.' },
         { id: 'raceSwipe', name: 'Swipe', tier: 3, families: ['thievery'], cost: 75, apCost: 1,

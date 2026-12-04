@@ -46840,6 +46840,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var shaft = new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.025, ts * 0.025, ts * 0.8, 8), steel); shaft.rotation.x = Math.PI / 2; bar.add(shaft);
         for (var s = -1; s <= 1; s += 2) { var prong = new THREE.Mesh(new THREE.ConeGeometry(ts * 0.02, ts * 0.12, 5), steel); prong.rotation.x = -Math.PI / 2; prong.position.set(s * ts * 0.03, 0, -ts * 0.45); bar.add(prong); }
         var adze = new THREE.Mesh(new THREE.BoxGeometry(ts * 0.05, ts * 0.14, ts * 0.04), steel); adze.position.set(0, ts * 0.06, ts * 0.4); bar.add(adze);
+        (function () { var c = _shIn(bar, 'sh_crowbar', ts * 0.95, { ry: Math.PI / 2, hide: bar.children.slice() }); if (c) _shFollow(steel, c); })(); /* THE CODE SHAPES (12-04) */
         var total = 1000;
         return _sigRunOwned(F.g, total, function (el) {
             var drive = _sigEaseInCubic(_sigClamp01(el / 140)), pry = _sigClamp01((el - 200) / 260);
@@ -61919,6 +61920,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var jaw = _goAdd(head, new THREE.Mesh(new THREE.BoxGeometry(ts * 0.26, ts * 0.06, ts * 0.3), _goM(_GOC.stoneD)), 1); jaw.position.set(0, -ts * 0.15, ts * 0.04); stone.push(jaw);
         for (var h = -1; h <= 1; h += 2) { var horn = _goAdd(head, new THREE.Mesh(new THREE.ConeGeometry(ts * 0.035, ts * 0.16, 6), _goM(_GOC.stoneD)), 1); horn.position.set(h * ts * 0.11, ts * 0.18, -ts * 0.06); horn.rotation.z = -h * 0.5; stone.push(horn); }
         var eyes = [_goGlow(head, _GOC.rain, ts * 0.12, -ts * 0.07, ts * 0.04, ts * 0.17, 0.8), _goGlow(head, _GOC.rain, ts * 0.12, ts * 0.07, ts * 0.04, ts * 0.17, 0.8)];
+        _shIn(head, 'sh_statue', ts * 1.15, { lift: 3.5, y: -ts * 0.35, hide: stone.slice(), ride: stone[0] }); /* THE CODE SHAPES (12-04) */
         /* the stream: a falling sheet of water out of the mouth, then along the lane at shin height */
         var drop = _goAdd(F.g, new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.07, ts * 0.11, ts * 1.0, 10, 1, true), _goA(_GOC.rain)), 0.45);
         drop.position.set(ux * ts * 0.45, ts * 0.7, uz * ts * 0.45);
@@ -62021,6 +62023,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var rr = _goAdd(ret, new THREE.Mesh(new THREE.RingGeometry(ts * 0.36, ts * 0.4, 32), _goA(_GOC.red)), 0.9);
         for (var t = 0; t < 4; t++) { var tk = _goAdd(ret, new THREE.Mesh(new THREE.PlaneGeometry(ts * 0.03, ts * 0.16), _goA(_GOC.red)), 0.9); var a = t * Math.PI / 2; tk.position.set(Math.cos(a) * ts * 0.47, Math.sin(a) * ts * 0.47, 0); tk.rotation.z = a + Math.PI / 2; }
         var marker = _goAdd(F.g, new THREE.Mesh(new THREE.ConeGeometry(ts * 0.1, ts * 0.2, 3), _goA(_GOC.red)), 0.85); marker.rotation.x = Math.PI; marker.position.y = ts * 1.55;
+        _shIn(F.g, 'sh_binoc', ts * 0.42, { lift: 2.2, x: ln.dx, y: ts * 1.05 + ln.dy, z: ln.dz, ry: Math.atan2(-ln.dx, -ln.dz), ride: rr }); /* THE CODE SHAPES (12-04) */
         var total = 1500, parts = _goAll(ret);
         return _sigRunOwned(F.g, total, function (el) {
             var k = _goEnv(el, 120, total, 380);
@@ -62339,6 +62342,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         }
         for (var q = 0; q < 10; q++) { var bl = _goAdd(F.g, new THREE.Mesh(new THREE.BoxGeometry(ts * 0.08, ts * 0.08, ts * 0.08), _goA(q % 3 ? _GOC.cyan : _GOC.mag)), 0.8); bl.position.set(rn(-0.4, 0.4) * ts, rn(0.2, 1.1) * ts, rn(-0.4, 0.4) * ts); blocks.push(bl); }
         var ping = _goWord(F.g, '999ms', '#ff3a5a', ts * 1.45, ts * 0.9, 'monospace');
+        if (!_SH_DEAD) bars.forEach(function (b) { b.material.map = _pzStaticTex(); b.material.needsUpdate = true; }); /* THE CODE SHAPES (12-04) */
         var total = 1100;
         return _sigRunOwned(F.g, total, function (el) {
             var k = _goEnv(el, 60, total, 300), cam = _goCamQuat(null);
@@ -62442,6 +62446,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var haft = _goAdd(g, new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.016, ts * 0.02, ts * 0.42, 6), _goM(0x6a4428)), 1); haft.rotation.x = Math.PI / 2;
         var head = _goAdd(g, new THREE.Mesh(new THREE.BoxGeometry(ts * 0.02, ts * 0.12, ts * 0.1), _goM(0x9aa0a8)), 1); head.position.set(0, ts * 0.06, ts * 0.17);
         var edge = _goAdd(g, new THREE.Mesh(new THREE.BoxGeometry(ts * 0.022, ts * 0.02, ts * 0.11), _goM(0xdfe6ee)), 1); edge.position.set(0, ts * 0.125, ts * 0.17);
+        _shIn(g, 'sh_hatchet', ts * 0.5, { rx: -Math.PI / 2, ry: Math.PI, hide: [haft, head, edge] }); /* THE CODE SHAPES (12-04) */
         return g;
     }
     function _goHatchetThrow(fromX, fromY, toX, toY, o) {
@@ -62642,6 +62647,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var glass = _goAdd(vial, new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.09, ts * 0.09, ts * 0.32, 12, 1, true), _goA(0xd8f0ff)), 0.4);
         var fill = _goAdd(vial, new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.078, ts * 0.078, ts * 0.3, 12), _goA(0x7aff9a)), 0.85); fill.scale.y = 0.01;
         var glow = _goGlow(vial, 0x7aff9a, ts * 0.5, 0, 0, 0, 0.6);
+        _shIn(vial, 'sh_flask', ts * 0.45, { hide: [glass], ride: glass }); /* THE CODE SHAPES (12-04) */
         var total = 1500;
         return _sigRunOwned(F.g, total, function (el) {
             var d = _sigEaseOutCubic(_sigClamp01(el / 220));
@@ -62792,6 +62798,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var pane = new THREE.Group(); pane.position.set(ln.ux * ts * 0.45, ts * 0.75, ln.uz * ts * 0.45); pane.rotation.y = Math.atan2(ln.ux, ln.uz); F.g.add(pane);
         var glass = _goAdd(pane, new THREE.Mesh(new THREE.PlaneGeometry(ts * 0.5, ts * 0.7), _goA(_GOC.mirror)), 0.45);
         var frame = _goAdd(pane, new THREE.Mesh(new THREE.RingGeometry(ts * 0.36, ts * 0.4, 4, 1, Math.PI / 4), _goA(0xaad8ff)), 0.8); frame.scale.set(0.9, 1.25, 1);
+        _shIn(pane, 'sh_mirror', ts * 0.95, { z: -ts * 0.03, hide: [frame], ride: frame }); /* THE CODE SHAPES (12-04) */
         var cracks = [];
         for (var c = 0; c < 6; c++) { var cr = _goAdd(pane, new THREE.Mesh(new THREE.PlaneGeometry(ts * 0.012, ts * 0.32), _goA(0xffffff)), 1); cr.rotation.z = c / 6 * Math.PI * 2 + rn(-0.2, 0.2); cr.position.set(Math.sin(cr.rotation.z) * -ts * 0.13, Math.cos(cr.rotation.z) * ts * 0.13, 1); cr.scale.y = 0.01; cracks.push(cr); }
         var shards = [];
@@ -63041,6 +63048,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             pk.group.position.set(Math.cos(pa) * ts * 0.36, 0, Math.sin(pa) * ts * 0.36); pk.group.rotation.y = rn(0, Math.PI * 2);
             pk.t0 = 260 + pI * 90; pk.set(0); F.g.add(pk.group); patch.push(pk);
         }
+        _shIn(tree, 'sh_tree', ts * 2.0, { fit: 'h', foot: true, hide: [trunk].concat(crown) }); apples.forEach(function (ap) { _shSkin(ap, 'sh_appletree', ts * 0.13, {}); }); /* THE CODE SHAPES (12-04) */
         var tp = _goAll(tree), total = 1900;
         return _sigRunOwned(F.g, total, function (el) {
             var up = _sigEaseOutBack(_sigClamp01(el / 380)), k = 1 - _sigClamp01((el - 1400) / 500);
@@ -63295,6 +63303,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var boiler = _goAdd(eng, new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.3, ts * 0.3, ts * 0.8, 14), _finBasic(0x1a1a20, { opacity: 0 })), 0.55); boiler.rotation.x = Math.PI / 2; boiler.position.set(0, ts * 0.62, -ts * 0.3);
         var stack = _goAdd(eng, new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.08, ts * 0.06, ts * 0.3, 8), _finBasic(0x1a1a20, { opacity: 0 })), 0.55); stack.position.set(0, ts * 1.0, -ts * 0.05);
         var lamp = _goGlow(eng, _GOC.headl, ts * 0.6, 0, ts * 0.65, ts * 0.12, 1);
+        _shIn(eng, 'sh_train', ts * 2.0, { y: ts * 0.42, z: -ts * 0.75, ry: Math.PI / 2, hide: [catcher, boiler, stack], ride: boiler }); /* THE CODE SHAPES (12-04) */
         var total = 1500, runMs = 520, lastS = 0;
         return _sigRunOwned(F.g, total, function (el) {
             var lay = _sigClamp01(el / 260), k = 1 - _sigClamp01((el - 1000) / 500);
@@ -63346,6 +63355,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         for (var g = 0; g < 3; g++) { _goAdd(sc, new THREE.Mesh(new THREE.OctahedronGeometry(ts * 0.022, 0), _goM(gems[g])), 1).position.set(0, ts * (0.18 - g * 0.18), ts * 0.025); }
         _goAdd(sc, new THREE.Mesh(new THREE.BoxGeometry(ts * 0.09, ts * 0.04, ts * 0.05), _goM(_GOC.gold)), 1).position.y = ts * 0.31;
         _goAdd(sc, new THREE.Mesh(new THREE.BoxGeometry(ts * 0.08, ts * 0.05, ts * 0.05), _goM(_GOC.gold)), 1).position.y = -ts * 0.31;
+        _shIn(sc, 'sh_scabbard', ts * 0.72, { rz: Math.PI / 2, lift: 2.4, hide: [sc.children[0]] }); /* THE CODE SHAPES (12-04) */
         var halo = _goGlow(sc, _GOC.gold, ts * 0.8, 0, 0, 0, 0.4);
         var thread = _goAdd(F.g, new THREE.Mesh(new THREE.TorusGeometry(ts * 0.4, ts * 0.01, 4, 40), _goA(_GOC.gold)), 0.8); thread.rotation.x = Math.PI / 2;
         var sp = _goAll(sc), total = 1800, lastD = 0;
@@ -63401,6 +63411,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var guard = _goAdd(piv, new THREE.Mesh(new THREE.BoxGeometry(ts * 0.24, ts * 0.03, ts * 0.03), _goM(_GOC.gold)), 1); guard.position.y = ts * 0.06;
         var glint = _goGlow(piv, 0xffffff, ts * 0.4, 0, ts * 0.9, 0, 1);
         var smear = _goAdd(piv, new THREE.Mesh(new THREE.RingGeometry(ts * 0.45, ts * 0.92, 24, 1, 0, 1.9), _goA(_GOC.gold)), 0.4); smear.rotation.y = Math.PI / 2;
+        _shIn(piv, 'sh_greatsword', ts * 1.05, { y: ts * 0.45, rz: Math.PI, hide: [blade, guard], ride: blade }); /* THE CODE SHAPES (12-04) */
         var total = 1100, struck = false;
         return _sigRunOwned(F.g, total, function (el) {
             var k = _goEnv(el, 80, total, 300), s = _sigEaseInCubic(_sigClamp01((el - 300) / 140));
@@ -63418,6 +63429,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var piv = new THREE.Group(); piv.position.set(ln.ux * ts * 0.4, ts * 0.9, ln.uz * ts * 0.4); piv.rotation.y = Math.atan2(-ln.ux, -ln.uz); F.g.add(piv);
         for (var t = 0; t < 7; t++) { var tw = _goAdd(piv, new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.004, ts * 0.01, ts * 0.7, 4), _goM(t % 2 ? _GOC.birch : 0x8a7a6a)), 1); tw.position.y = -ts * 0.35; tw.rotation.z = (t - 3) * 0.06; tw.rotation.x = (t % 3 - 1) * 0.05; }
         var tie = _goAdd(piv, new THREE.Mesh(new THREE.TorusGeometry(ts * 0.025, ts * 0.01, 4, 10), _goM(0xa01818)), 1); tie.rotation.x = Math.PI / 2; tie.position.y = -ts * 0.08;
+        _shIn(piv, 'sh_broom', ts * 0.8, { y: -ts * 0.35, hide: piv.children.slice() }); /* THE CODE SHAPES (12-04) */
         var bp = _goAll(piv), total = 900, hit = false;
         return _sigRunOwned(F.g, total, function (el) {
             var s = _sigEaseInCubic(_sigClamp01(el / 170)); piv.rotation.x = -1.2 + 2.2 * s;
@@ -63438,6 +63450,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var bells = [];
         for (var b = 0; b < 3; b++) { var bl = _goAdd(F.g, new THREE.Mesh(new THREE.SphereGeometry(ts * 0.035, 8, 6), _goM(_GOC.gold)), 1); bl.userData.t = 0.25 + b * 0.25; bells.push(bl); }
         var cuff = _goAdd(F.g, new THREE.Mesh(new THREE.TorusGeometry(ts * 0.2, ts * 0.03, 6, 20), _goM(_GOC.iron)), 1); cuff.rotation.x = Math.PI / 2; cuff.position.y = ts * 0.55;
+        bells.forEach(function (b) { _shSkin(b, 'sh_bell', ts * 0.2, {}); }); _shSkin(cuff, 'sh_cuffs', ts * 0.55, { rx: -Math.PI / 2 }); /* THE CODE SHAPES (12-04) */
         var total = 1400;
         return _sigRunOwned(F.g, total, function (el) {
             var reach = _sigEaseOutCubic(_sigClamp01(el / 260)), taut = _sigClamp01((el - 260) / 200), k = 1 - _sigClamp01((el - 1000) / 400);
@@ -63812,6 +63825,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         if (_catOff('spells')) return null;
         var from = _goFrom(tx, ty, x), A = _nrvFrame(from.x, from.y), F = _nrvFrame(tx, ty), ts = F.ts, R = r != null ? r : 1;
         var pen = _goAdd(A.g, new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.022, ts * 0.022, ts * 0.22, 8), _goM(0xd8dce4)), 1); pen.position.set(ts * 0.18, ts * 1.15, 0);
+        _shSkin(pen, 'sh_neural', ts * 0.34, { rz: Math.PI / 2 }); /* THE CODE SHAPES (12-04) */
         var tip = _goGlow(A.g, 0xff3030, ts * 0.12, ts * 0.18, ts * 1.27, 0, 1);
         var dome = _goAdd(F.g, new THREE.Mesh(new THREE.SphereGeometry(ts * (R + 0.6), 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), _goA(_GOC.mib)), 0.55);
         var total = 1300, flashAt = 420, flashed = false;
@@ -63938,6 +63952,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             var stem = _goAdd(st, new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.018, ts * 0.034, ts * 0.6, 7), _goM(_GOC.cordy)), 1); stem.position.y = ts * 0.3;
             var club = _goAdd(st, new THREE.Mesh(new THREE.SphereGeometry(ts * 0.05, 10, 8), _goM(0xb0501a)), 1); club.scale.y = 2; club.position.y = ts * 0.64;
             st.userData.t0 = 120 + s * 50; stalks.push(st);
+            _shIn(st, 'sh_mushroom', ts * 0.42, { y: ts * 0.2, hide: [stem, club], ride: stem }); /* THE CODE SHAPES (12-04) */
         }
         for (var t = 0; t < 3; t++) {
             var N = 14, pos = new Float32Array(N * 3), geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
@@ -63967,6 +63982,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         stone.children[1].position.y = ts * 0.42;
         _goAdd(stone, new THREE.Mesh(new THREE.PlaneGeometry(ts * 0.03, ts * 0.18), _goA(_GOC.necro)), 0.9).position.set(0, ts * 0.32, ts * 0.045);
         _goAdd(stone, new THREE.Mesh(new THREE.PlaneGeometry(ts * 0.12, ts * 0.03), _goA(_GOC.necro)), 0.9).position.set(0, ts * 0.36, ts * 0.045);
+        _shIn(stone, 'sh_tomb', ts * 0.66, { fit: 'h', foot: true, hide: stone.children.slice() }); /* THE CODE SHAPES (12-04) */
         var sp = _goAll(stone), total = 1600, lastW = 0;
         return _sigRunOwned(F.g, total, function (el) {
             var up = _sigEaseOutCubic(_sigClamp01(el / 300)), k = 1 - _sigClamp01((el - 1200) / 400);
@@ -64016,6 +64032,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             fg.rotation.x = Math.PI / 2; fg.position.set(-ts * 0.24 + f * ts * 0.16, 0, ts * 0.3 + fl / 2);
         }
         var thumb = _goAdd(hand, new THREE.Mesh(new THREE.CapsuleGeometry(ts * 0.075, ts * 0.24, 4, 10), _goM(0xa06a4a)), 1); thumb.rotation.set(Math.PI / 2, 0, -0.8); thumb.position.set(ts * 0.4, 0, ts * 0.05);
+        _shIn(hand, 'sh_fist', ts * 1.15, { y: ts * 0.3, hide: hand.children.filter(function (m) { return m !== wrist; }) }); /* THE CODE SHAPES (12-04) */
         var hp = _goAll(hand), total = 1200, hit = false;
         return _sigRunOwned(F.g, total, function (el) {
             var d = _sigEaseInCubic(_sigClamp01(el / 220));
@@ -64036,6 +64053,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var haft = _goAdd(hp, new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.015, ts * 0.015, ts * 0.32, 6), _goM(0x5a3a22)), 1); haft.rotation.z = Math.PI / 2; haft.position.x = ts * 0.16;
         var head = _goAdd(hp, new THREE.Mesh(new THREE.BoxGeometry(ts * 0.08, ts * 0.12, ts * 0.08), _goM(0x5a5e66)), 1); head.position.x = ts * 0.32;
         var ring = _goRing(F.g, _GOC.forge, ts * 0.4, ts * 0.46, 3, 0.7, 40);
+        _shIn(anvil, 'sh_anvil', ts * 0.62, { fit: 'h', foot: true, hide: [anvil.children[0], anvil.children[1], horn] }); _shIn(hp, 'sh_hammer', ts * 0.44, { x: ts * 0.18, hide: [haft, head] }); /* THE CODE SHAPES (12-04) */
         var ap = _goAll(anvil), total = 1900, strokes = 0;
         return _sigRunOwned(F.g, total, function (el) {
             var k = _goEnv(el, 150, total, 400), up = _sigEaseOutBack(_sigClamp01(el / 260));
@@ -64215,6 +64233,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var word = _goWord(F.g, 'KNEEL', '#c08aff', ts * 1.9, ts * 1.8, 'Georgia, serif');
         var rings = [];
         for (var q = 0; q < 3; q++) { var rg = _goRing(F.g, _GOC.will, ts * (R + 0.2), ts * (R + 0.32), ts * 1.6, 0.5, 40); rg.userData.t0 = 450 + q * 140; rings.push(rg); }
+        _shIn(crown, 'sh_throne', ts * 1.25, { fit: 'h', foot: true, z: -ts * 0.62, lift: 2.6 }); /* THE CODE SHAPES (12-04) */
         var cp = _goAll(crown), total = 1900, slam = false;
         return _sigRunOwned(F.g, total, function (el) {
             var d = _sigEaseInCubic(_sigClamp01((el - 150) / 300)), k = 1 - _sigClamp01((el - 1450) / 450);
@@ -64232,6 +64251,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         for (var f = 0; f < 4; f++) _goAdd(hand, new THREE.Mesh(new THREE.BoxGeometry(ts * 0.11, ts * 0.1, ts * 0.36), _goA(_GOC.will)), 0.55).position.set(-ts * 0.21 + f * ts * 0.14, 0, ts * 0.42);
         var cracks = [];
         for (var c = 0; c < 8; c++) { var a = c / 8 * Math.PI * 2 + rn(-0.2, 0.2), len = ts * rn(0.5, 0.9), cr = _goAdd(F.g, new THREE.Mesh(new THREE.PlaneGeometry(ts * 0.03, len), _goA(_GOC.iris)), 0.9); cr.rotation.x = -Math.PI / 2; cr.rotation.z = a; cr.position.set(Math.sin(a) * len * -0.5, 3, Math.cos(a) * len * -0.5); cr.scale.y = 0.01; cracks.push(cr); }
+        _shIn(hand, 'sh_fist', ts * 1.1, { color: 0xc8a0ff, op: 0.8, hide: hand.children.slice() }); /* THE CODE SHAPES (12-04) */
         var hp = _goAll(hand), total = 1500, pressAt = 380, pressed = false;
         return _sigRunOwned(F.g, total, function (el) {
             var d = _sigEaseInCubic(_sigClamp01(el / pressAt)), k = 1 - _sigClamp01((el - 1000) / 500);
@@ -88181,6 +88201,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var edge = _goAdd(K, new THREE.Mesh(eg, _goA(0xd8742a)), 0.5);
         var hg = new THREE.CylinderGeometry(ts * 0.05, ts * 0.055, ts * 0.5, 6); hg.rotateX(Math.PI / 2); hg.translate(ts * 0.5, 0, ts * 0.25);
         var handle = _goAdd(K, new THREE.Mesh(hg, _goM(_L3C.wood)), 1);
+        _shIn(K, 'sh_sickle', ts * 1.1, { rx: Math.PI / 2, hide: [blade, edge, handle], ride: blade }); /* THE CODE SHAPES (12-04) */
         var yaw = Math.atan2(S.ux, S.uz), bit = false, lastS = 0, TOTAL = 1150;
         return _sigRunOwned(F.g, TOTAL, function (el) {
             var k = _goEnv(el, 60, TOTAL, 300), sw = _sigEaseOutCubic(_sigClamp01(el / 150));
@@ -88224,6 +88245,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             H.add(hg);
         }
         var fm = _goM(_L3C.earth, 0), furrows = [], fa = new THREE.Vector3(), fb = new THREE.Vector3();
+        _shIn(H, 'sh_horn', ts * 1.1, { y: ts * 0.5, z: -ts * 0.45, hide: horns.slice(), ride: horns[0] }); /* THE CODE SHAPES (12-04) */
         for (var q = -1; q <= 1; q += 2) { var fg = new THREE.BoxGeometry(ts * 0.07, 1, ts * 0.012); var f = new THREE.Mesh(fg, fm); f.renderOrder = 152; F.g.add(f); furrows.push({ m: f, s: q }); }
         var hit = false, lastD = 0, TOTAL = 1500;
         return _sigRunOwned(F.g, TOTAL, function (el) {
@@ -88293,6 +88315,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         if (!_pzSeen(tx, ty)) return null;
         var F = _nrvFrame(tx, ty), ts = F.ts, S = _l3Side(F, tx, ty, x), track = _l3Track(F, tx, ty, x), B = new THREE.Vector3(), E = new THREE.Vector3();
         var hempM = _l3Ink(0xe0b878), loop = _l3Loop(F.g, hempM, ts * 0.04, 18), rope = S.far ? _l3Rope(F.g, hempM, ts * 0.035, 10) : null;
+        if (!_SH_DEAD) { hempM.map = _shRopeTex(); hempM.color.setHex(0xffffff); hempM.needsUpdate = true; } /* THE CODE SHAPES (12-04) */
         var knot = _goAdd(F.g, new THREE.Mesh(new THREE.SphereGeometry(ts * 0.07, 6, 5), _goM(_L3C.hemp)), 1);
         var cinched = false, TOTAL = 1350;
         return _sigRunOwned(F.g, TOTAL, function (el) {
@@ -88377,6 +88400,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var marks = [[S.uz * 0.8 + S.ux * 0.5, -S.ux * 0.8 + S.uz * 0.5], [0, 0], [-S.uz * 0.8 - S.ux * 0.5, S.ux * 0.8 - S.uz * 0.5]], sh = [], all = [];
         for (var i = 0; i < 3; i++) {
             var list = [], g = _l3Shell(ts, list); g.scale.setScalar(1.8); g.rotation.order = 'YXZ'; g.rotation.y = Math.atan2(S.ux, S.uz); g.rotation.x = -0.5; F.g.add(g);
+            _shIn(g, 'sh_shell', ts * 0.5, { rz: Math.PI / 2, hide: list.slice(), ride: list[0] }); /* THE CODE SHAPES (12-04) */
             var core = _pzSpr(_L3C.blast, ts * 1.1, F.g);
             sh.push({ g: g, list: list, core: core, lx: marks[i][0] * ts, lz: marks[i][1] * ts, t: 150 + i * 150, hit: false });
         }
@@ -88707,6 +88731,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         for (var i = 0; i < 6; i++) { var a = i / 6 * Math.PI * 2 + Math.PI / 6, rv = _goAdd(P, new THREE.Mesh(new THREE.SphereGeometry(ts * 0.035, 6, 5), _goM(0x9aa2ac)), 1);
             rivets.push({ m: rv, cx: Math.cos(a), cy: Math.sin(a) }); }
         var sm = _l3Ink(0x241c16), skids = [], fa = new THREE.Vector3(), fb = new THREE.Vector3();
+        _shIn(P, 'sh_shield', ts * 1.0, { hide: [plate, rim].concat(rivets.map(function (q) { return q.m; })), ride: plate }); /* THE CODE SHAPES (12-04) */
         for (var q = -1; q <= 1; q += 2) { var sk = new THREE.Mesh(new THREE.BoxGeometry(ts * 0.05, 1, ts * 0.01), sm); sk.renderOrder = 152; F.g.add(sk); skids.push({ m: sk, s: q }); }
         _shake('normal');
         _goSpray(F, 6, { sprite: 'steel-spark', ly: ts * 0.55, v: 170, vz0: 20, vz1: 160, s0: 6, ml0: 180, ml1: 340 });
@@ -88808,6 +88833,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var horns = [];
         for (var s = -1; s <= 1; s += 2) { var hg = _l3Horn(ts, ts * 0.8, horns); hg.rotation.order = 'YXZ'; hg.rotation.y = -Math.PI / 2 + s * 0.18; hg.position.set(s * ts * 0.2, 0, 0); H.add(hg); }
         var arcM = _goA(_L3C.bone, 0), arcs = [];
+        _shIn(H, 'sh_horn', ts * 1.0, { y: ts * 0.3, hide: horns.slice(), ride: horns[0] }); /* THE CODE SHAPES (12-04) */
         for (var q = -1; q <= 1; q += 2) { var ag = new THREE.TorusGeometry(ts * 0.62, ts * 0.02, 4, 16, Math.PI * 0.55); var am = new THREE.Mesh(ag, arcM); am.rotation.y = Math.PI / 2; am.position.set(q * ts * 0.2, 0, 0); am.renderOrder = 159; H.add(am); arcs.push(am); }
         _shake('normal');
         _goSpray(F, 8, { sprite: 'dust-puff', tint: _L3C.dust, ly: 8, r: ts * 0.15, v: 40, vz0: 160, vz1: 420, s0: 12, s1: 34, ml0: 450, ml1: 800, op: 0.55, g: 60 });
@@ -89219,6 +89245,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     function _l3ToTheMoon3D(tx, ty, r, x) {
         if (!_pzSeen(tx, ty)) return null;
         var F = _nrvFrame(tx, ty), ts = F.ts, fm = _goA(0x6aa8f0, 0), flame = new THREE.Mesh(new THREE.ConeGeometry(ts * 0.2, ts * 1.5, 10, 1, true), fm); flame.position.y = ts * 0.75; flame.renderOrder = 158; F.g.add(flame);
+        _shIn(F.g, 'sh_moon', ts * 1.3, { y: ts * 4.4, x: ts * 0.8, ride: flame }); /* THE CODE SHAPES (12-04) */
         var dm = _goA(0xf0c060, 0), dia = [];
         for (var i = 0; i < 4; i++) { var d = new THREE.Mesh(new THREE.OctahedronGeometry(ts * (0.1 - i * 0.015)), dm); d.position.y = ts * (0.25 + i * 0.3); d.renderOrder = 159; F.g.add(d); dia.push(d); }
         var scorch = new THREE.Mesh(new THREE.RingGeometry(ts * 0.12, ts * 0.55, 28).rotateX(-Math.PI / 2), _l3Ink(0x14100c)); scorch.position.y = 3.5; scorch.renderOrder = 155; F.g.add(scorch);
@@ -94151,6 +94178,1068 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     /* TRIGGER WORD and SLEEPER CELL keep the looks they have (the spoken word; a cell the enemy must not see): new cast clip only */
 
     /* ═════════ END THE HELL, MIND AND ALIEN POLISH ═════════ */
+
+    /* ════ 📚🧱 THE SHARED SPELLS AND THE CODE SHAPES (2026-12-04, spell polish thread 8; mondo: "bring them up to par with the rest of the
+       spells with unique animations and fleshed out vfx ... dont make any code generated sounds"). Two lists of the Spell Polish
+       Audit: the shared library spells that wore the element's default hit, a thin recipe or sprites only, and the looks that were
+       built of bare code shapes (boxes, cones, tori with a flat colour). THE SHARED SPELLS each get a look of their own made of props
+       the model list already had and drawn sheets, started on the cast's WINDUP beat and struck on the BURST beat (thread 6's _hxReg:
+       both beats ride fire(), which online.js relays, so the guest draws the same; RULE #2). THE CODE SHAPES keep their look: the
+       shape is swapped for a model (_shIn, in the look's own function) and a look falls back to its shapes while the file streams.
+       No sound cue, no words on cards, no rule changed. Kill switch window.EW_NO_SHARED_VFX (read once at load: every old look
+       comes back). Cast clips: data.js rows `THE SHARED SPELLS (12-04)`. Notes: docs/notes/spells-vfx.md
+       "THE SHARED SPELLS AND THE CODE SHAPES". ════ */
+    var _SH_DEAD = (typeof window !== 'undefined' && !!window.EW_NO_SHARED_VFX);
+    var _SH = { steel: 0xc8d0dc, iron: 0x6a727c, gold: 0xffd24a, brass: 0xd8a84a, wood: 0x8a5a2c, hemp: 0xe0b878, blood: 0xb0101c, bone: 0xf2ead2,
+                heal: 0x7dffb0, holy: 0xfff0b8, sky: 0x8fd0ff, storm: 0x6a7a9a, bolt: 0xcfe6ff, fire: 0xff7a1e, ember: 0xffb040, leaf: 0x5aa83a, moss: 0x3a6a2a,
+                void: 0x7a3ad8, voidHi: 0xc9a0ff, ink: 0x0a0610, astral: 0x9fd8ff, silver: 0xdfe8f6, rose: 0xff8fc8, red: 0xff3a3a, neon: 0x3affd2, acid: 0x9aff3a,
+                dust: 0xc8b48a, earth: 0x6a4a2c, glass: 0xcfeeff, milk: 0xfffaf0, amber: 0xffb347, cyan: 0x4ae0ff, mag: 0xff3ad8, night: 0x1c1a4a };
+    var _SH_U = 0.55;   /* a body is about half a square: props are measured in bodies (C.ts), floor work in squares (C.sq) */
+    var _SH_FILES = {
+        sh_sickle: 'world/props/meshy/weapons/sickle.glb', sh_horn: 'characters/gear/demiurge/dm_horn.glb', sh_crowbar: 'world/packs/psx_melee/mel_crowbar.glb',
+        sh_statue: 'world/props/meshy/Meshy_AI_demon_statue_0917040101_texture.glb', sh_binoc: 'world/props/misc/binoculars.glb',
+        sh_shell: 'fx/spell_props/Meshy_AI_bullet_realistic_0725070829_texture.glb', sh_hatchet: 'world/packs/aquicor_psx_storage_construction/con_short_axe.glb',
+        sh_flask: 'world/props/misc/potion_flask.glb', sh_mirror: 'world/packs/aquicor_psx_home_interior/home_wall_mirror_01.glb',
+        sh_mirrorbrk: 'world/packs/aquicor_psx_home_interior/home_wall_mirror_brk_02.glb', sh_icicles: 'world/props/meshy/wishlist/icicles.glb',
+        sh_appletree: 'world/props/meshy/ew_plant_apple.glb', sh_tree: 'world/props/meshy/wishlist/olive_tree.glb', sh_syringe: 'world/packs/pizzadoggy_psx_mega_pack/items_and_weapons/syringe_mp_1.glb', sh_shield: 'fx/spell_props/Meshy_AI_shield_1027232025_texture.glb',
+        sh_train: 'world/props/meshy/Meshy_AI_a_subway_train_front_0915195457_texture.glb', sh_scabbard: 'world/props/meshy/katana/katana_scabbard.glb',
+        sh_gauntlet: 'world/props/misc/grapple_gauntlet.glb', sh_sword: 'world/props/meshy/weapons/excalibur.glb', sh_greatsword: 'world/props/meshy/weapons/greatsword.glb',
+        sh_broom: 'world/packs/aquicor_psx_home_interior/home_straw_broom_01.glb', sh_bell: 'world/props/meshy/ships_bell.glb', sh_chain: 'world/packs/traps/Chain_Straight.glb',
+        sh_ring: 'world/props/meshy/boxing_ring.glb', sh_neural: 'world/props/meshy/weapons/deneuralizer.glb', sh_fist: 'fx/spell_props/Meshy_AI_closed_fist_realisti_0725070236_texture.glb',
+        sh_forge: 'world/props/meshy/wishlist/forge.glb', sh_hammer: 'world/packs/psx_melee/mel_sledgehammer.glb', sh_throne: 'world/props/meshy/Meshy_AI_royal_throne_0917035803_texture.glb',
+        sh_tophat: 'world/props/meshy/wishlist/top_hat.glb', sh_mushroom: 'world/props/meshy/Meshy_AI_mushroom_0727200342_texture.glb', sh_lure: 'world/packs/ocean/Anglerfish_Lure_Lit.glb',
+        sh_lyre: 'world/props/meshy/wishlist/lyre.glb', sh_rocket: 'world/props/meshy/rocket_engine.glb', sh_wrench: 'world/packs/psx_melee/mel_monkey_wrench.glb',
+        sh_hawk: 'world/props/meshy/wishlist/hawk.glb', sh_camera: 'world/packs/aquicor_psx_home_interior/home_camera_01.glb', sh_phone: 'world/props/misc/smartphone.glb',
+        sh_lotus: 'world/nature/flora/meshy/lotus.glb', sh_gong: 'world/props/meshy/wishlist/gong.glb', sh_cup: 'world/props/misc/drinking_cup.glb',
+        sh_megaphone: 'world/packs/aquicor_psx_storage_construction/con_plastic_orange_megaphone.glb', sh_bush: 'world/props/meshy/wishlist/leafy_bush.glb',
+        sh_saddle: 'world/props/meshy/wishlist/saddle.glb', sh_podium: 'world/props/meshy/Meshy_AI_church_podium_0917035658_texture.glb', sh_ballot: 'world/props/meshy/ballot_box.glb',
+        sh_banner: 'world/props/meshy_decor/banner.glb', sh_cookies: 'world/props/misc/milk_and_cookies.glb', sh_slot: 'world/props/meshy_decor/slot_machine.glb',
+        sh_hookah: 'world/props/meshy/wishlist/hookah.glb', sh_lifering: 'world/packs/elegantcrow_beach/beach_life_ring.glb', sh_cloud: 'world/props/meshy/Meshy_AI_white_cloud_0917035538_texture.glb',
+        sh_clock: 'world/packs/aquicor_psx_home_interior/home_metal_black_alarm_clock.glb', sh_wcan: 'world/packs/aquicor_psx_home_interior/home_metal_round_watering_can.glb',
+        sh_tentacle: 'world/props/meshy/Meshy_AI_a_kraken_tentacle_0912231121_texture.glb', sh_wand: 'world/props/misc/magic_wand.glb', sh_glove: 'world/props/meshy/boxing_gloves.glb',
+        sh_like: 'world/props/internet_icons/icon_like.glb', sh_pointer: 'world/props/internet_icons/icon_pointer.glb', sh_tv: 'world/packs/aquicor_psx_home_interior/home_tv_01.glb',
+        sh_dish: 'world/props/meshy/Meshy_AI_a_satellite_dish_0912231301_texture.glb', sh_cake: 'world/props/meshy/wedding_cake.glb', sh_eye: 'world/props/meshy_decor/dream_eye.glb',
+        sh_candle: 'fx/spell_props/Meshy_AI_single_lit_candle_realistic_0725065958_texture.glb', sh_pillow: 'world/packs/pizzadoggy_psx_mega_pack/furniture/pillow_mp_1.glb',
+        sh_tomb: 'world/packs/blendervoyage_graveyard/psxg_tombstone_1.glb', sh_moon: 'world/props/meshy/Meshy_AI_moon_realistic_0727195427_texture.glb',
+        sh_anvil: 'world/props/meshy/wishlist/anvil.glb', sh_skull: 'fx/spell_props/Meshy_AI_skull_realistic_0725070330_texture.glb', sh_cuffs: 'world/props/meshy/wishlist/handcuffs.glb'
+    };
+    Object.keys(_SH_FILES).forEach(function (k) { if (!_WPN_MODELS[k]) _WPN_MODELS[k] = { url: 'https://cdn.entropywars.net/Assets/' + _SH_FILES[k], axis: 'y' }; });
+    ['sh_train', 'sh_slot', 'sh_statue', 'sh_throne', 'sh_shield', 'sh_ring'].forEach(function (k) { _WPN_TEX_CAP[k] = 1024; });
+    /* which props a spell's look wears (filled by _shLook / _shNeeds): a unit on the board that knows the spell streams them first */
+    var _SH_SPELL_PROPS = {};
+    function _shNeeds(id, keys) { _SH_SPELL_PROPS[id] = (_SH_SPELL_PROPS[id] || []).concat(keys || []); }
+    function _shWarmBoard() {
+        if (_SH_DEAD || typeof state === 'undefined' || !state || !state.units) return;
+        state.units.forEach(function (u) {
+            if (!u || !u.spells) return;
+            u.spells.forEach(function (s) { (s && _SH_SPELL_PROPS[s.id] || []).forEach(function (k) { if (_WPN_MODELS[k] && !_wpnCache[k] && _wpnDripQueue[0] !== k) _wpnDripQueue.unshift(k); }); });
+        });
+    }
+    var _shDrip0 = _wpnDrip;
+    _wpnDrip = function (ms, alive) { var n = _shDrip0(ms, alive); try { _shWarmBoard(); } catch (e) {} return n; };
+    /* dev (the probe): start every prop of the pass (or of the named spells), true when all have landed */
+    if (typeof window !== 'undefined') window.EW_SH_WARM = function (ids) {
+        var ok = true, keys = ids ? [].concat.apply([], ids.map(function (i) { return _SH_SPELL_PROPS[i] || []; })) : Object.keys(_SH_FILES);
+        keys.forEach(function (k) { if (!_wpnReady(k)) ok = false; });
+        return ok;
+    };
+    function _shOff() { return _SH_DEAD || _catOff('spells') || _suppressed(); }
+
+    /* ── THE CODE SHAPES: a model in the place of a look's shapes ──
+       _shIn(parent, key, size, o) -> a carrier the look fades like one of its own meshes (_goShow / _goAll read its material
+       and userData.op), or null while the file streams (the look keeps its shapes for that cast). o: x y z rx ry rz (the pose in
+       the parent), fit / foot / color / lift (_svProp's), hide: [meshes the model replaces]. */
+    function _shIn(parent, key, size, o) {
+        o = o || {};
+        if (_SH_DEAD || !parent || !_wpnReady(key)) return null;
+        var P = _svProp(key, size, o); if (!P) return null;
+        P.g.position.set(o.x || 0, o.y || 0, o.z || 0); P.g.rotation.order = o.order || 'YXZ'; P.g.rotation.set(o.rx || 0, o.ry || 0, o.rz || 0);
+        if (o.sx || o.sy || o.sz) P.g.scale.set(o.sx || 1, o.sy || 1, o.sz || 1);
+        var mat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0 }), v = 0, ridden = false; mat.visible = false;
+        Object.defineProperty(mat, 'opacity', { get: function () { return v; }, set: function (a) { if (ridden) return; v = a; P.fade(Math.max(0, Math.min(1, a))); } });
+        var c = new THREE.Mesh(_shNoGeo || (_shNoGeo = new THREE.BufferGeometry()), mat); c.userData.op = o.op != null ? o.op : 1; c.userData.prop = P; c.frustumCulled = false;
+        c.add(P.g); parent.add(c);
+        (o.hide || []).forEach(function (m) { if (m) m.visible = false; });
+        if (o.ride && o.ride.material) { var rm = o.ride.material, rv = rm.opacity, rg = 1 / (o.ride.userData.op || 1); Object.defineProperty(rm, 'opacity', { get: function () { return rv; }, set: function (x) { rv = x; P.fade(Math.max(0, Math.min(1, x * rg))); }, configurable: true }); ridden = true; delete c.userData.op; }
+        return c;
+    }
+    var _shNoGeo = null;
+    /* the model INSIDE one of a look's own meshes (it keeps that mesh's moves and its fade; the mesh itself stops drawing) */
+    function _shSkin(mesh, key, size, o) {
+        if (!mesh || !mesh.material) return null;
+        o = o || {}; o.ride = mesh; var c = _shIn(mesh, key, size, o); if (c) mesh.material.visible = false; return c;
+    }
+    /* a look whose shapes ride ONE material it sets by hand (steel.opacity = k): the model follows that material */
+    function _shFollow(mat, carrier) {
+        if (!mat || !carrier) return;
+        var v = mat.opacity, P = carrier.userData.prop;
+        Object.defineProperty(mat, 'opacity', { get: function () { return v; }, set: function (a) { v = a; P.fade(Math.max(0, Math.min(1, a))); }, configurable: true });
+    }
+
+    /* ── THE SHARED SPELLS: one cast, one context ──
+       _shLook(id, build, o): build(C) lays the look's pieces; each piece is a tick fn(el, e, H): el = ms since the cast, H = the ms
+       of the hit, e = el - H. C: F (the frame on the target square), ts (a body), sq (a square), A (the caster in the frame),
+       D (the unit line target -> caster), Ht / Hc (the heads), hand / chest / head / feet (points), V.blind, V.self, p (the beat).
+       o: tail (ms the look lives after the hit), props [keys], and _hxReg's (keep, keepMap, min, max, lone, needTarget). */
+    function _shLook(id, build, o) {
+        o = o || {};
+        if (o.props) _shNeeds(id, o.props);
+        if (_SH_DEAD) return;
+        _hxReg(id, function (sx, sy, p, B, V) {
+            if (_shOff()) return;
+            var F = _nrvFrame(p.tx, p.ty), ts = F.ts * _SH_U, A = _lmxRel(F, sx, sy), ticks = [], hits = [], done = false;
+            var Ht = _hxTop(p.tx, p.ty, ts), Hc = _hxTop(sx, sy, ts), D = _hxDir(A);
+            var C = { id: id, F: F, ts: ts, sq: F.ts, p: p, sx: sx, sy: sy, B: B, V: V, A: A, D: D, Ht: Ht, Hc: Hc, tail: o.tail || 1400,
+                chest: { x: 0, y: Ht * 0.62, z: 0 }, head: { x: 0, y: Ht * 0.92, z: 0 }, feet: { x: 0, y: ts * 0.05, z: 0 }, over: { x: 0, y: Ht + ts * 0.5, z: 0 },
+                hand: V.blind ? { x: 0, y: Ht + ts * 1.6, z: 0 } : { x: A.x - D.x * ts * 0.3, y: A.y + Hc * 0.66, z: A.z - D.z * ts * 0.3 },
+                cchest: V.blind ? { x: 0, y: Ht + ts * 1.6, z: 0 } : { x: A.x, y: A.y + Hc * 0.62, z: A.z }, chead: { x: A.x, y: A.y + Hc * 0.95, z: A.z },
+                on: function (fn) { if (fn) ticks.push(fn); return C; }, hit: function (fn) { hits.push(fn); return C; },
+                /* a point `u` bodies from the target toward the caster, `y` up, `s` bodies to the side */
+                at: function (u, y, s) { return { x: D.x * ts * (u || 0) - D.z * ts * (s || 0), y: y || 0, z: D.z * ts * (u || 0) + D.x * ts * (s || 0) }; },
+                yaw: Math.atan2(D.x, D.z) };
+            build(C);
+            _sigRunOwned(F.g, B.hold + C.tail, function (el) {
+                var H = B.H(), e = el - H, i;
+                for (i = 0; i < ticks.length; i++) ticks[i](el, e, H);
+                if (e >= 0 && !done) { done = true; for (i = 0; i < hits.length; i++) hits[i](); }
+            });
+        }, o);
+    }
+    /* seen from o.t0 (a part of the wait before the hit, default 0) until o.out ms after it */
+    function _shEnv(el, e, H, o) {
+        var t0 = H * (o.t0 || 0), a = _sigClamp01((el - t0) / (o.in || 140));
+        return a * (1 - _sigClamp01((e - (o.out != null ? o.out : 700)) / (o.fade || 320)));
+    }
+    function _shRot(g, o, t) { g.rotation.set((o.rx || 0) + (o.spx || 0) * t, (o.ry || 0) + (o.spy || 0) * t, (o.rz || 0) + (o.spz || 0) * t); }
+    /* a prop with its own motion: anim(g, el, e, H, P) places it and may return its alpha (else the envelope) */
+    function _shProp(C, key, size, o, anim) {
+        o = o || {};
+        var P = _svProp(key, size, o); if (!P) return null;
+        P.g.rotation.order = 'YXZ'; C.F.g.add(P.g);
+        C.on(function (el, e, H) { var a = anim ? anim(P.g, el, e, H, P) : null; P.fade((a == null ? _shEnv(el, e, H, o) : a) * (o.op != null ? o.op : 1)); });
+        return P;
+    }
+    /* thrown: leaves o.from (the caster's hand) at o.t0 of the wait and ARRIVES at o.to (the chest) on the hit; o.bounce = it
+       glances off (x, z, up in bodies a second), else it stays o.out ms */
+    function _shToss(C, key, size, o) {
+        o = o || {};
+        var a = o.from || C.hand, b = o.to || C.chest, t0 = o.t0 != null ? o.t0 : 0.45, ts = C.ts;
+        if (o.ry == null) o.ry = C.yaw + Math.PI;
+        return _shProp(C, key, size, o, function (g, el, e, H) {
+            var s = H * t0, t = _sigClamp01((el - s) / Math.max(1, H - s)), P = _hxP(a, b, o.ease ? t * t : t, { arc: o.arc != null ? o.arc : ts * 0.5 });
+            if (e > 0 && o.bounce) { var q = e / 1000; P.x += (o.bounce.x || 0) * ts * q; P.z += (o.bounce.z || 0) * ts * q; P.y = Math.max(ts * 0.06, b.y + (o.bounce.up != null ? o.bounce.up : 2.2) * ts * q - 5 * ts * q * q); }
+            g.position.set(P.x, P.y, P.z); _shRot(g, o, (e > 0 && !o.bounce) ? H : el);
+            return el < s ? 0 : Math.min(1, (el - s) / 60) * (1 - _sigClamp01((e - (o.out != null ? o.out : 380)) / (o.fade || 260)));
+        });
+    }
+    /* dropped: falls from o.h over o.at and LANDS on the hit, a small squash, stays o.out ms */
+    function _shDrop(C, key, size, o) {
+        o = o || {};
+        var at = o.at || { x: 0, y: 0, z: 0 }, ms = o.ms || 380, h = o.h || C.ts * 5;
+        if (o.foot == null) o.foot = true;
+        return _shProp(C, key, size, o, function (g, el, e, H) {
+            var t = _sigClamp01((e + ms) / ms), sq = e > 0 ? Math.exp(-e / 120) * 0.22 : 0;
+            g.position.set(at.x, at.y + h * (1 - t * t), at.z); g.scale.set(1 + sq * 0.6, 1 - sq, 1 + sq * 0.6); _shRot(g, o, Math.min(el, H));
+            return e < -ms ? 0 : Math.min(1, (e + ms) / 80) * (1 - _sigClamp01((e - (o.out != null ? o.out : 900)) / (o.fade || 320)));
+        });
+    }
+    /* risen: comes up through the floor at o.at between o.t0 and o.t1 of the wait, stands, sinks o.out ms after the hit */
+    function _shRise(C, key, size, o) {
+        o = o || {};
+        var at = o.at || { x: 0, y: 0, z: 0 }, t0 = o.t0 != null ? o.t0 : 0.1, t1 = o.t1 != null ? o.t1 : 0.7;
+        if (o.foot == null) o.foot = true;
+        return _shProp(C, key, size, o, function (g, el, e, H, P) {
+            var k = _sigEaseOutBack(_sigClamp01((el - H * t0) / Math.max(1, H * (t1 - t0)))), dn = _sigClamp01((e - (o.out != null ? o.out : 800)) / (o.fade || 380));
+            g.position.set(at.x, at.y - P.h * (1 - k) - P.h * dn * dn, at.z); _shRot(g, o, el);
+            return el < H * t0 ? 0 : Math.min(1, (el - H * t0) / 90) * (1 - dn);
+        });
+    }
+    /* held: pops in at o.at and stays there (o.bob bodies of float, o.spy a turn), gone o.out ms after the hit */
+    function _shHold(C, key, size, o) {
+        o = o || {};
+        var at = o.at || C.over;
+        return _shProp(C, key, size, o, function (g, el, e, H) {
+            var k = _sigEaseOutBack(_sigClamp01((el - H * (o.t0 || 0)) / (o.in || 220)));
+            g.position.set(at.x, at.y + (o.bob ? Math.sin(el * 0.006) * C.ts * o.bob : 0), at.z); g.scale.setScalar(Math.max(0.001, k)); _shRot(g, o, el);
+        });
+    }
+    /* a drawn card in the air, its face to the lens: anim(m, el, e, H) may place it and return its alpha */
+    function _shCard(C, tex, w, h, color, o, anim) {
+        o = o || {};
+        var m = _hxCard(C.F, tex, w, h, color, o); if (o.at) m.position.set(o.at.x, o.at.y, o.at.z);
+        C.on(function (el, e, H) {
+            if (o.yaw) _hxYawCam(m, C.F); else if (!o.flat) _hxFaceCam(m, C.F);
+            if (o.roll) m.rotateZ(o.roll * el);
+            var a = anim ? anim(m, el, e, H) : null; m.material.opacity = (a == null ? _shEnv(el, e, H, o) : a) * (o.op != null ? o.op : 1);
+        });
+        return m;
+    }
+    /* a sprite (always to the lens): the same contract as _shCard */
+    function _shSpr(C, tex, size, color, o, anim) {
+        o = o || {};
+        var m = _pzSprN(color != null ? color : 0xffffff, size, tex, C.F.g); if (o.add) m.material.blending = THREE.AdditiveBlending; if (o.at) m.position.set(o.at.x, o.at.y, o.at.z);
+        if (o.w) m.scale.set(o.w, o.h || o.w, 1);
+        C.on(function (el, e, H) { var a = anim ? anim(m, el, e, H) : null; m.material.opacity = (a == null ? _shEnv(el, e, H, o) : a) * (o.op != null ? o.op : 1); });
+        return m;
+    }
+    /* a drawn sheet on the floor: o.spin (rad a ms), o.grow (its scale at the cast, 1 on the hit), o.pulse */
+    function _shDecal(C, tex, w, color, o, anim) {
+        o = o || {};
+        var m = _hxFloor(C.F, tex, w, o.h || w, color, o), r0 = m.rotation.z;
+        C.on(function (el, e, H) {
+            if (o.spin) m.rotation.z = r0 + o.spin * el;
+            if (o.grow != null) { var k = _sigEaseOutCubic(_sigClamp01((el - H * (o.t0 || 0)) / Math.max(1, H * (1 - (o.t0 || 0))))); m.scale.setScalar(o.grow + (1 - o.grow) * k); }
+            var a = anim ? anim(m, el, e, H) : null; m.material.opacity = (a == null ? _shEnv(el, e, H, o) : a) * (o.op != null ? o.op : 0.9) * (o.pulse ? 0.75 + 0.25 * Math.sin(el * o.pulse) : 1);
+        });
+        return m;
+    }
+    /* a drawn band from a to b: it GROWS from a and reaches b on the hit (o.t0), holds o.out ms; o.wave = it ripples */
+    function _shBand(C, tex, color, a, b, w, o) {
+        o = o || {};
+        var m = _hxStrip(C.F, tex, color, o), t0 = o.t0 != null ? o.t0 : 0.3;
+        C.on(function (el, e, H) {
+            var s = H * t0, k = o.whole ? 1 : _sigEaseOutCubic(_sigClamp01((el - s) / Math.max(1, H - s))), tip = _hxP(a, b, k, { arc: o.arc || 0 });
+            var from = (o.back && e > 0) ? _hxP(a, b, _sigClamp01(e / o.back), { arc: o.arc || 0 }) : a;
+            m.userData.set(from, tip, w * (o.wave ? 1 + o.wave * Math.sin(el * 0.03) : 1));
+            m.material.opacity = (el < s ? 0 : Math.min(1, (el - s) / 80)) * (1 - _sigClamp01((e - (o.out != null ? o.out : 500)) / (o.fade || 300))) * (o.op != null ? o.op : 1);
+        });
+        return m;
+    }
+    /* sprites thrown up and out ON the hit (o.wait ms after it); o.pre = they start that many ms BEFORE it */
+    function _shSpray(C, tex, n, o) {
+        o = o || {};
+        var f = _hxSpray(C.F, tex, n, o);
+        C.on(function (el, e) { f(e - (o.wait || 0) + (o.pre || 0)); });
+    }
+    /* the hit itself: a ring, a light, sparks, a shake */
+    function _shBurst(C, o) {
+        o = o || {};
+        C.hit(function () {
+            var p = C.p, c = o.color != null ? o.color : 0xffffff;
+            if (o.ring !== false) _sigShockRing3D(p.tx, p.ty, { color: c, r0: C.ts * 0.15, r1: C.ts * (o.r || 1.3), ms: o.ms || 380 });
+            if (o.light !== false) _capLight(p.tx, p.ty, c, { i: o.i || 2.2, r: 3.0, ms: 380 });
+            (o.sparks || []).forEach(function (s) { _sigSparks(p.tx, p.ty, s[0], s[1], Object.assign({ z: C.Ht * 0.7, vxy: 120, vz0: 40, vz1: 200, gravity: 260, tint: c }, s[2] || {})); });
+            if (o.shake) _shake(o.shake);
+        });
+    }
+    /* n things in a ring round a point: place(i, a) -> piece; each gets el and its angle */
+    function _shRingOf(n, fn) { var out = []; for (var i = 0; i < n; i++) out.push(fn(i, i / n * 6.283)); return out; }
+    /* the squares of the spell's area the viewer sees (R squares round the hit) */
+    function _shArea(C, R) { return _hxArea(C.p.tx, C.p.ty, R).filter(function (t) { return _pzSeen(t.x, t.y); }).map(function (t) { var w = _lmxRel(C.F, t.x, t.y); w.tx = t.x; w.ty = t.y; return w; }); }
+    /* the friends (or foes) of the caster within R squares of the hit, as points in the frame */
+    function _shNear(C, R, ally) {
+        var out = [], me = _fx5UnitAt(C.sx, C.sy), pl = me ? me.player : null;
+        try { if (typeof state !== 'undefined' && state.units) state.units.forEach(function (u) {
+            if (!u || u.dead || Math.max(Math.abs(u.x - C.p.tx), Math.abs(u.y - C.p.ty)) > R || !_pzSeen(u.x, u.y)) return;
+            if (pl != null && (u.player === pl) !== !!ally) return;
+            var w = _lmxRel(C.F, u.x, u.y); w.tx = u.x; w.ty = u.y; w.h = _hxTop(u.x, u.y, C.ts); out.push(w);
+        }); } catch (e) {}
+        return out;
+    }
+    /* dev (the probe's prop sheet): a prop stood on a square with its axes drawn (red = +X, blue = +Z, green = up) */
+    if (typeof window !== 'undefined') window.EW_SH_SHOW = function (key, tx, ty, o) {
+        if (!_wpnReady(key)) return null;
+        var F = _nrvFrame(tx, ty), P = _svProp(key, F.ts * 0.9, o || {}); if (!P) return null;
+        P.fade(1); P.g.position.y = F.ts * 0.7; F.g.add(P.g);
+        [[0xff2020, 1, 0, 0], [0x2060ff, 0, 0, 1], [0x20ff40, 0, 1, 0]].forEach(function (a) {
+            var m = new THREE.Mesh(new THREE.BoxGeometry(a[1] ? F.ts * 0.8 : F.ts * 0.02, a[3] ? F.ts * 0.8 : F.ts * 0.02, a[2] ? F.ts * 0.8 : F.ts * 0.02), new THREE.MeshBasicMaterial({ color: a[0] }));
+            m.position.set(a[1] * F.ts * 0.4, F.ts * 0.7 + a[3] * F.ts * 0.4, a[2] * F.ts * 0.4); F.g.add(m);
+        });
+        if (window.__shShown) try { window.__shShown.parent.remove(window.__shShown); } catch (e) {}
+        window.__shShown = F.g; _sigRunOwned(F.g, 2500, function () {});
+        return [P.w, P.h, P.d];
+    };
+
+    /* ── the drawn sheets of this pass (white where the material colours them) ── */
+    function _shGearTex() {
+        return _pzTex('sh-gear', 256, 256, function (g) {
+            g.fillStyle = '#ffffff'; g.beginPath();
+            for (var i = 0; i < 24; i++) { var a = i / 24 * 6.283, r = (i % 2) ? 118 : 96; g.lineTo(128 + Math.cos(a - 0.07) * r, 128 + Math.sin(a - 0.07) * r); g.lineTo(128 + Math.cos(a + 0.07) * r, 128 + Math.sin(a + 0.07) * r); }
+            g.closePath(); g.fill();
+            g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(128, 128, 62, 0, 6.29); g.fill();
+            g.globalCompositeOperation = 'source-over'; g.lineWidth = 14; g.strokeStyle = '#ffffff';
+            for (var k = 0; k < 3; k++) { var b = k * 2.094; g.beginPath(); g.moveTo(128, 128); g.lineTo(128 + Math.cos(b) * 70, 128 + Math.sin(b) * 70); g.stroke(); }
+            g.beginPath(); g.arc(128, 128, 20, 0, 6.29); g.fill();
+        });
+    }
+    function _shDropTex() {
+        return _pzTex('sh-drop', 48, 64, function (g) {
+            var gr = g.createRadialGradient(24, 42, 2, 24, 40, 20); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, 'rgba(255,255,255,0.75)');
+            g.fillStyle = gr; g.beginPath(); g.moveTo(24, 2); g.bezierCurveTo(30, 22, 44, 30, 44, 44); g.arc(24, 44, 20, 0, Math.PI); g.bezierCurveTo(4, 30, 18, 22, 24, 2); g.fill();
+        });
+    }
+    function _shDotTex() { return _pzTex('sh-dot', 16, 16, function (g) { g.fillStyle = '#ffffff'; g.fillRect(2, 2, 12, 12); }); }
+    /* a sprout: two leaves on a stem, its root at the bottom edge */
+    function _shSproutTex() {
+        return _pzTex('sh-sprout', 96, 128, function (g) {
+            g.strokeStyle = '#3f8a2a'; g.lineWidth = 7; g.lineCap = 'round'; g.beginPath(); g.moveTo(48, 128); g.quadraticCurveTo(44, 90, 48, 56); g.stroke();
+            g.fillStyle = '#6cc83a'; g.beginPath(); g.moveTo(48, 60); g.bezierCurveTo(10, 60, 4, 26, 8, 12); g.bezierCurveTo(36, 14, 50, 34, 48, 60); g.fill();
+            g.fillStyle = '#58b030'; g.beginPath(); g.moveTo(48, 60); g.bezierCurveTo(86, 58, 92, 30, 90, 16); g.bezierCurveTo(62, 16, 46, 36, 48, 60); g.fill();
+            g.strokeStyle = 'rgba(40,90,20,0.6)'; g.lineWidth = 2; g.beginPath(); g.moveTo(48, 60); g.lineTo(14, 20); g.moveTo(48, 60); g.lineTo(84, 22); g.stroke();
+        });
+    }
+    function _shMoundTex() {
+        return _pzTex('sh-mound', 128, 128, function (g) {
+            var gr = g.createRadialGradient(64, 64, 6, 64, 64, 60); gr.addColorStop(0, '#7a5230'); gr.addColorStop(0.7, '#5a3a1e'); gr.addColorStop(1, 'rgba(70,44,22,0)');
+            g.fillStyle = gr; g.beginPath(); for (var i = 0; i <= 30; i++) { var a = i / 30 * 6.283, r = 50 + Math.sin(i * 2.3) * 7 + Math.cos(i * 1.1) * 5; g[i ? 'lineTo' : 'moveTo'](64 + Math.cos(a) * r, 64 + Math.sin(a) * r); } g.fill();
+            g.fillStyle = 'rgba(40,24,10,0.7)'; for (var k = 0; k < 14; k++) { g.beginPath(); g.arc(64 + Math.cos(k * 1.7) * (10 + k * 3), 64 + Math.sin(k * 1.7) * (10 + k * 3), 2 + (k % 3), 0, 6.29); g.fill(); }
+        });
+    }
+    function _shHoofTex() {
+        return _pzTex('sh-hoof', 64, 64, function (g) { g.strokeStyle = '#ffffff'; g.lineWidth = 11; g.lineCap = 'round'; g.beginPath(); g.arc(32, 30, 20, Math.PI * 0.82, Math.PI * 2.18); g.stroke(); });
+    }
+    /* a browser window: title bar, three buttons, lines of a page */
+    function _shWindowTex(k) {
+        return _pzTex('sh-win-' + k, 128, 96, function (g) {
+            g.fillStyle = ['#f4f1e8', '#e8f0ff', '#fff0e8', '#eaffea'][k % 4]; g.fillRect(2, 2, 124, 92); g.fillStyle = ['#3a56c8', '#c83a56', '#3a9a56', '#8a3ac8'][k % 4]; g.fillRect(2, 2, 124, 16);
+            g.fillStyle = '#ffffff'; for (var i = 0; i < 3; i++) g.fillRect(96 + i * 10, 6, 7, 7);
+            g.fillStyle = '#9a9488'; for (var y = 28; y < 88; y += 10) g.fillRect(10, y, 60 + ((y * 7 + k * 13) % 50), 4);
+            g.fillStyle = ['#c83a56', '#3a56c8', '#c8963a', '#3a9a56'][k % 4]; g.fillRect(84, 52, 34, 30);
+            g.strokeStyle = '#2a2a30'; g.lineWidth = 2; g.strokeRect(2, 2, 124, 92);
+        });
+    }
+    function _shPauseTex() { return _pzTex('sh-pause', 64, 64, function (g) { g.fillStyle = '#ffffff'; g.fillRect(12, 8, 14, 48); g.fillRect(38, 8, 14, 48); }); }
+    /* a hard stare: two eyes under one heavy brow */
+    function _shGlareTex() {
+        return _pzTex('sh-glare', 256, 112, function (g) {
+            for (var s = 0; s < 2; s++) {
+                var cx = s ? 186 : 70; g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(cx - 48, 60); g.quadraticCurveTo(cx, 34, cx + 48, 60); g.quadraticCurveTo(cx, 96, cx - 48, 60); g.fill();
+                g.fillStyle = '#7a1c12'; g.beginPath(); g.arc(cx + (s ? -6 : 6), 62, 17, 0, 6.29); g.fill(); g.fillStyle = '#05020c'; g.beginPath(); g.arc(cx + (s ? -6 : 6), 62, 8, 0, 6.29); g.fill();
+                g.fillStyle = '#1a0e08'; g.beginPath(); g.moveTo(cx + (s ? -56 : 56), 6); g.lineTo(cx + (s ? 52 : -52), 44); g.lineTo(cx + (s ? 50 : -50), 62); g.lineTo(cx + (s ? -58 : 58), 34); g.closePath(); g.fill();
+            }
+        });
+    }
+    /* a phone's feed: one post (a picture block, two lines, a heart) */
+    function _shPostTex(k) {
+        return _pzTex('sh-post-' + k, 96, 96, function (g) {
+            g.fillStyle = '#f6f6fa'; g.fillRect(0, 0, 96, 96); g.fillStyle = ['#ff5a7a', '#5a8aff', '#ffb03a', '#7ad86a', '#b06aff'][k % 5]; g.fillRect(6, 6, 84, 52);
+            g.fillStyle = '#30303a'; g.fillRect(6, 64, 60 + (k * 9) % 24, 5); g.fillRect(6, 74, 40 + (k * 17) % 30, 5); g.fillStyle = '#ff3a5a'; g.beginPath(); g.arc(80, 82, 6, 0, 6.29); g.fill();
+            g.strokeStyle = '#c8c8d2'; g.lineWidth = 2; g.strokeRect(1, 1, 94, 94);
+        });
+    }
+    /* twisted rope, tiled along a band */
+    function _shRopeTex() {
+        return _pzTex('sh-rope', 32, 32, function (g) {
+            g.fillStyle = '#c9a260'; g.fillRect(8, 0, 16, 32); g.strokeStyle = '#8a6a34'; g.lineWidth = 3;
+            for (var y = -8; y < 40; y += 8) { g.beginPath(); g.moveTo(8, y + 8); g.lineTo(24, y); g.stroke(); }
+            g.fillStyle = 'rgba(255,240,200,0.35)'; g.fillRect(11, 0, 4, 32);
+        });
+    }
+    function _shRoundPrintTex() {
+        return _pzTex('sh-eleprint', 128, 128, function (g) {
+            g.fillStyle = '#ffffff'; g.beginPath(); g.arc(64, 70, 46, 0, 6.29); g.fill();
+            for (var i = 0; i < 4; i++) { g.beginPath(); g.ellipse(26 + i * 25, 18 + Math.abs(i - 1.5) * 6, 10, 8, 0, 0, 6.29); g.fill(); }
+        });
+    }
+    /* a fork of lightning down the sheet */
+    function _shBoltTex() {
+        return _pzTex('sh-bolt', 64, 256, function (g) {
+            var R = _sigRand(7), x = 32; g.strokeStyle = '#ffffff'; g.lineCap = 'round'; g.lineJoin = 'round';
+            for (var pass = 0; pass < 2; pass++) { g.lineWidth = pass ? 4 : 12; g.globalAlpha = pass ? 1 : 0.35; x = 32; var R2 = _sigRand(7); g.beginPath(); g.moveTo(32, 0); for (var y = 20; y <= 256; y += 22) { x = Math.max(10, Math.min(54, x + (R2() - 0.5) * 34)); g.lineTo(x, y); } g.stroke(); }
+            g.globalAlpha = 0.8; g.lineWidth = 3; g.beginPath(); g.moveTo(34, 88); g.lineTo(54, 120); g.lineTo(50, 150); g.stroke();
+        });
+    }
+    function _shStreakTex() { return _pzTex('sh-streak', 8, 64, function (g) { var gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(255,255,255,1)'); g.fillStyle = gr; g.fillRect(2, 0, 4, 64); }); }
+    /* a crescent of swung steel (a sword's wake): bright at the leading edge */
+    function _shCrescentTex() {
+        return _pzTex('sh-crescent', 256, 128, function (g) {
+            var gr = g.createRadialGradient(128, 190, 100, 128, 190, 180); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.55, 'rgba(255,255,255,0.25)'); gr.addColorStop(0.9, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+            g.fillStyle = gr; g.beginPath(); g.arc(128, 190, 182, Math.PI * 1.15, Math.PI * 1.85); g.arc(128, 215, 150, Math.PI * 1.8, Math.PI * 1.2, true); g.closePath(); g.fill();
+        });
+    }
+    /* a photograph: white border, a blurred dark shape walking */
+    function _shPhotoTex() {
+        return _pzTex('sh-photo', 128, 144, function (g) {
+            g.fillStyle = '#f4f0e4'; g.fillRect(0, 0, 128, 144); g.fillStyle = '#5a6a4a'; g.fillRect(8, 8, 112, 104); g.fillStyle = '#3a4a30'; g.fillRect(8, 78, 112, 34);
+            g.fillStyle = 'rgba(20,14,8,0.85)'; g.filter = 'blur(3px)'; g.beginPath(); g.ellipse(64, 40, 10, 12, 0, 0, 6.29); g.fill(); g.beginPath(); g.moveTo(50, 52); g.lineTo(80, 50); g.lineTo(92, 86); g.lineTo(78, 100); g.lineTo(70, 76); g.lineTo(58, 104); g.lineTo(46, 100); g.lineTo(52, 74); g.lineTo(36, 84); g.closePath(); g.fill(); g.filter = 'none';
+        });
+    }
+    /* a five-point rosette / a tick / a thumbs-down are not needed: the internet's icons are models (sh_like) */
+    function _shArrowUpTex() { return _pzTex('sh-arrowup', 64, 96, function (g) { g.fillStyle = '#ffffff'; g.beginPath(); g.moveTo(32, 2); g.lineTo(62, 44); g.lineTo(44, 44); g.lineTo(44, 94); g.lineTo(20, 94); g.lineTo(20, 44); g.lineTo(2, 44); g.closePath(); g.fill(); }); }
+    function _shFootTex() {
+        return _pzTex('sh-foot', 96, 160, function (g) {
+            g.fillStyle = '#ffffff'; g.beginPath(); g.ellipse(48, 100, 30, 52, 0, 0, 6.29); g.fill();
+            for (var i = 0; i < 5; i++) { g.beginPath(); g.ellipse(18 + i * 15, 34 - Math.sin(i / 4 * Math.PI) * 14 + (i === 0 ? 6 : 0), 8 - i * 0.6, 11 - i, 0, 0, 6.29); g.fill(); }
+        });
+    }
+    /* a shard of looking-glass: a bright sliver with a hard edge */
+    function _shShardTex() {
+        return _pzTex('sh-shard', 64, 128, function (g) {
+            var gr = g.createLinearGradient(0, 0, 64, 128); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.5, '#bfe0ff'); gr.addColorStop(1, '#ffffff');
+            g.fillStyle = gr; g.beginPath(); g.moveTo(30, 2); g.lineTo(58, 60); g.lineTo(36, 126); g.lineTo(8, 70); g.closePath(); g.fill();
+            g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 2; g.beginPath(); g.moveTo(30, 2); g.lineTo(36, 126); g.stroke();
+        });
+    }
+    function _shPlusTex() { return _pzTex('sh-plus', 64, 64, function (g) { g.fillStyle = '#ffffff'; g.fillRect(24, 6, 16, 52); g.fillRect(6, 24, 52, 16); }); }
+
+    /* ──────── 📚 THE SHARED SPELLS, part 1: the rows that had no look at all ──────── */
+
+    /* REPAIR: a monkey wrench bites on a bolt at the ally's chest and turns it home; a gear turns on the floor, steel sparks,
+       and the green of mending on the last turn */
+    _shLook('repair', function (C) {
+        var ts = C.ts, at = C.at(0.42, C.Ht * 0.62, 0);
+        _shDecal(C, _shGearTex(), C.sq * 0.92, _SH.steel, { spin: 0.0045, grow: 0.5, out: 500, op: 0.8 });
+        _shDecal(C, _shGearTex(), C.sq * 0.4, _SH.brass, { spin: -0.0105, x: C.sq * 0.42, z: C.sq * 0.3, out: 500, op: 0.85 });
+        _shProp(C, 'sh_wrench', ts * 0.72, { t0: 0.1, out: 260 }, function (g, el, e, H) {
+            var turn = Math.floor(_sigClamp01(el / H) * 3.999), f = (_sigClamp01(el / H) * 4) % 1, a = (turn + _sigEaseOutCubic(Math.min(1, f * 1.6))) * 0.9;
+            g.position.set(at.x, at.y, at.z); g.rotation.set(0, _svYaw(C.F), -0.6 - a);
+        });
+        _shSpray(C, _svStarTex(), 12, { cols: [_SH.heal, 0xffffff, _SH.brass], y: C.Ht * 0.62, out: 0.9, ms: 800 });
+        _shBurst(C, { color: _SH.heal, sparks: [['steel-spark', 12, { tint: _SH.brass }]] });
+    }, { props: ['sh_wrench'], tail: 1000 });
+
+    /* HAWK: the falconer's bird stoops out of the sky in a long curve, flares over the square and lands; feathers come down after it */
+    _shLook('raceHawk', function (C) {
+        var ts = C.ts, from = { x: C.A.x * 0.6 - C.D.z * ts * 3, y: ts * 6, z: C.A.z * 0.6 + C.D.x * ts * 3 }, perch = { x: 0, y: ts * 1.15, z: 0 };
+        _shProp(C, 'sh_hawk', ts * 1.0, { out: 500 }, function (g, el, e, H) {
+            var t = _sigClamp01(el / H), k = t * t * (3 - 2 * t), P = _hxP(from, perch, k, { arc: -ts * 1.4 });
+            g.position.set(P.x, P.y + (e > 0 ? Math.sin(e * 0.02) * ts * 0.04 * Math.exp(-e / 200) : 0), P.z);
+            g.rotation.set(-0.9 * (1 - k) + (t > 0.85 ? 0.5 * (1 - Math.abs(t - 0.92) / 0.08) : 0), Math.atan2(perch.x - from.x, perch.z - from.z), Math.sin(el * 0.01) * 0.12 * (1 - k));
+        });
+        _shCard(C, _pzShadowTex ? _hxSoftTex() : _hxSoftTex(), ts * 1.2, ts * 0.5, 0x000000, { flat: 1, at: { x: 0, y: ts * 0.06, z: 0 }, op: 0.45, out: 500 }, function (m, el, e, H) { m.rotation.x = -Math.PI / 2; m.scale.setScalar(0.3 + 0.7 * _sigClamp01(el / H)); });
+        _shSpray(C, _pzFeatherTex(), 9, { cols: [0x8a6a44, 0xd8c8a8, 0x5a4028], y: ts * 1.3, out: 0.7, up: 0.5, grav: 0.7, ms: 1300, size: 1.5 });
+        _shBurst(C, { color: _SH.dust, ring: false, light: false, sparks: [['dust-puff', 6, { z: 6, vz0: 10, vz1: 60, gravity: 0 }]] });
+    }, { props: ['sh_hawk'], tail: 1500 });
+
+    /* SURVEILLANCE: a camera on nothing swings round over the victim and finds it: a cone of scan light, the cross-hair shuts on
+       the floor, the shutter goes, and its file drops open beside it */
+    _shLook('raceSurveillance', function (C) {
+        var ts = C.ts, cam = C.at(1.1, C.Ht + ts * 1.5, 0.9);
+        _shProp(C, 'sh_camera', ts * 0.6, { t0: 0, out: 900 }, function (g, el, e, H) {
+            var k = _sigEaseOutCubic(_sigClamp01(el / (H * 0.6)));
+            g.position.set(cam.x, cam.y + Math.sin(el * 0.004) * ts * 0.04, cam.z); g.rotation.set(0.5, Math.atan2(-cam.x, -cam.z) + (1 - k) * 2.2, 0);
+        });
+        _shBand(C, _hxConeTex(), _SH.red, cam, { x: 0, y: ts * 0.05, z: 0 }, ts * 1.5, { t0: 0.25, add: 1, op: 0.42, out: 700, wave: 0.06 });
+        _shDecal(C, _svCrossTex(), C.sq * 0.95, _SH.red, { add: 1, grow: 2.2, t0: 0.2, spin: 0.0008, out: 1100 });
+        _shCard(C, _svDossierTex(), ts * 0.8, ts * 1.0, 0xffffff, { at: C.at(-0.2, C.Ht * 0.75, -1.15), out: 1000 }, function (m, el, e) {
+            if (e < 0) return 0; var k = _sigEaseOutBack(_sigClamp01(e / 240)); m.scale.set(1, Math.max(0.02, k), 1); return _pzEnv(e, 0, 60, 1000, 1300);
+        });
+        _shSpr(C, _pzCameraFlashTex(), ts * 2.2, 0xffffff, { add: 1, at: cam }, function (m, el, e) { return e < 0 ? 0 : Math.max(0, 1 - e / 160); });
+        _shBurst(C, { color: _SH.red, ring: false, i: 1.6 });
+    }, { props: ['sh_camera'], tail: 1500 });
+
+    /* PLEIADIAN TOUCH: a hand of pale light comes down onto the shoulder; over it the seven sisters come out one by one and
+       their light runs down the arm into the wound */
+    _shLook('racePleiadianTouch', function (C) {
+        var ts = C.ts, sh = { x: C.D.x * ts * 0.18, y: C.Ht * 0.86, z: C.D.z * ts * 0.18 }, sky = { x: sh.x, y: C.Ht + ts * 2.3, z: sh.z };
+        var seven = [[-0.5, 0.1], [-0.25, 0.3], [0, 0.18], [0.22, 0.34], [0.42, 0.12], [0.1, -0.12], [-0.2, -0.05]];
+        seven.forEach(function (s, i) {
+            _shSpr(C, _svStarTex(), ts * (i === 2 ? 0.42 : 0.3), i % 2 ? _SH.astral : 0xffffff, { add: 1, at: { x: sky.x + s[0] * ts * 1.5, y: sky.y + s[1] * ts * 1.5, z: sky.z } }, function (m, el, e, H) {
+                var on = _sigClamp01((el - H * i * 0.1) / 160); m.material.rotation = el * 0.001 * (i % 2 ? 1 : -1); return on * (0.7 + 0.3 * Math.sin(el * 0.012 + i)) * (1 - _sigClamp01((e - 700) / 400));
+            });
+        });
+        _shBand(C, _hxBeamTex(), _SH.astral, sky, sh, ts * 0.5, { t0: 0.45, add: 1, op: 0.7, out: 500 });
+        _shCard(C, _hxHandTex(), ts * 0.62, ts * 1.24, _SH.astral, { add: 1, out: 600 }, function (m, el, e, H) {
+            var k = _sigEaseOutCubic(_sigClamp01((el - H * 0.35) / Math.max(1, H * 0.65))); m.position.set(sh.x, sh.y + ts * 0.62 + ts * 1.4 * (1 - k), sh.z); m.rotateZ(Math.PI);
+            return el < H * 0.35 ? 0 : null;
+        });
+        _shSpray(C, _svStarTex(), 14, { cols: [_SH.astral, 0xffffff, _SH.heal], y: C.Ht * 0.7, out: 0.6, up: 0.8, grav: 0.6, ms: 1100 });
+        _shBurst(C, { color: _SH.astral, r: 1.1 });
+    }, { tail: 1300 });
+
+    /* DOOMSCROLL: a phone hangs in front of the face and the feed runs up it without end, post after post, each one lighting
+       the face a different colour; the head sinks */
+    _shLook('raceDoomscroll', function (C) {
+        var ts = C.ts, at = C.at(0.55, C.Ht * 0.9, 0), i;
+        _shHold(C, 'sh_phone', ts * 0.7, { at: at, ry: C.yaw + Math.PI, rx: -0.15, t0: 0.05, out: 900, bob: 0.03 });
+        for (i = 0; i < 7; i++) (function (i) {
+            _shCard(C, _shPostTex(i), ts * 0.3, ts * 0.3, 0xffffff, { order: 162 }, function (m, el, e, H) {
+                var per = 420, t = ((el + i * per / 7 * 3) % (per * 3)) / (per * 3), y = at.y - ts * 0.34 + t * ts * 1.5;
+                m.position.set(at.x + C.D.x * ts * 0.06, y, at.z + C.D.z * ts * 0.06); m.scale.setScalar(1 - 0.5 * t);
+                return Math.sin(t * Math.PI) * _shEnv(el, e, H, { t0: 0.15, out: 800 });
+            });
+        })(i);
+        _shSpr(C, _hxSoftTex(), ts * 1.5, 0x5a8aff, { add: 1, at: C.head, op: 0.5, out: 800 }, function (m, el) { m.material.color.setHex([0xff5a7a, 0x5a8aff, 0xffb03a, 0x7ad86a, 0xb06aff][Math.floor(el / 140) % 5]); });
+        _shSpray(C, _hxSoftTex(), 8, { cols: [0x30304a, 0x5a5a7a], y: C.Ht, out: 0.3, up: -0.2, grav: 0.5, ms: 1200, size: 1.6 });
+        _shBurst(C, { color: 0x5a8aff, ring: false, i: 1.4 });
+    }, { props: ['sh_phone'], tail: 1500 });
+
+    /* DEEP BREATH: a lotus opens under the feet; the air comes IN to the chest in slow rings, holds, and goes out on the hit
+       taking the grey with it */
+    _shLook('raceDeepBreath', function (C) {
+        var ts = C.ts, i;
+        _shRise(C, 'sh_lotus', ts * 0.95, { t0: 0, t1: 0.5, out: 700, fit: 'w', spy: 0.0006 });
+        for (i = 0; i < 4; i++) (function (i) {
+            _shCard(C, _svRingTex(), ts * 2, ts * 2, _SH.heal, { add: 1, at: C.chest }, function (m, el, e, H) {
+                if (e < 0) { var t = ((el / (H / 2)) + i / 4) % 1; m.scale.setScalar(1.3 * (1 - t) + 0.1); return 0.7 * Math.sin(t * Math.PI); }
+                var k = _sigClamp01((e - i * 90) / 520); m.scale.setScalar(0.2 + 1.6 * _sigEaseOutCubic(k)); return e < i * 90 ? 0 : 0.8 * (1 - k);
+            });
+        })(i);
+        _shSpray(C, _hxSoftTex(), 10, { cols: [0x6a6a72, 0x8a8a92], y: C.Ht * 0.9, out: 0.9, up: 0.3, grav: 0.2, ms: 1100, size: 1.5 });
+        _shSpray(C, _svStarTex(), 10, { cols: [_SH.heal, 0xffffff], y: C.Ht * 0.6, out: 0.5, up: 0.9, grav: 0.5, ms: 1000 });
+        _shBurst(C, { color: _SH.heal, r: 1.0, i: 1.6 });
+    }, { props: ['sh_lotus'], tail: 1300 });
+
+    /* MEAN MUG: the stare leaves his face as a pair of eyes under one heavy brow, grows as it crosses the floor and stops a
+       hand from the victim's nose; it sweats */
+    _shLook('raceMeanMug', function (C) {
+        var ts = C.ts, from = C.chead, to = C.at(0.5, C.Ht * 0.92, 0);
+        _shCard(C, _shGlareTex(), ts * 1.5, ts * 0.66, 0xffffff, { order: 162 }, function (m, el, e, H) {
+            var k = _sigEaseOutCubic(_sigClamp01(el / H)), P = _hxP(from, to, k), j = e > 0 ? Math.sin(e * 0.08) * ts * 0.02 * Math.exp(-e / 300) : 0;
+            m.position.set(P.x + j, P.y, P.z); m.scale.setScalar(0.35 + 0.9 * k + (e > 0 ? 0.2 * Math.exp(-e / 160) : 0)); return _shEnv(el, e, H, { out: 800 });
+        });
+        _shBand(C, _hxBeamTex(), _SH.red, from, to, ts * 0.16, { t0: 0, add: 1, op: 0.5, out: 300 });
+        _shSpray(C, _shDropTex(), 9, { cols: [0x9fd8ff, 0xffffff], y: C.Ht * 0.95, out: 0.5, up: 0.5, grav: 1.6, ms: 900, size: 0.9, spread: 500 });
+        _shDecal(C, _hxCrackTex(), C.sq * 0.8, 0x2a1a10, { t0: 1, out: 900, op: 0.6 }, function (m, el, e) { return e < 0 ? 0 : null; });
+        _shBurst(C, { color: _SH.red, ring: false, i: 1.2, shake: 'light' });
+    }, { tail: 1300 });
+
+    /* MISDIRECTION: a white-gloved hand pops up beside the victim and points hard the other way; a wand taps, stars burst over
+       there, and a top hat comes down over the eyes */
+    _shLook('raceMisdirection', function (C) {
+        var ts = C.ts, side = C.at(0.1, C.Ht * 0.85, 1.0), away = C.at(-0.6, C.Ht * 1.0, 2.6);
+        _shCard(C, _hxHandTex(), ts * 0.5, ts * 1.0, 0xffffff, { at: side, order: 162, t0: 0.1, out: 500 }, function (m, el) { m.rotateZ(-1.35 + Math.sin(el * 0.02) * 0.08); });
+        _shToss(C, 'sh_wand', ts * 0.7, { from: C.hand, to: away, t0: 0.3, arc: ts * 0.9, spz: 0.02, out: 300 });
+        _shSpr(C, _svStarTex(), ts * 0.9, _SH.gold, { add: 1, at: away }, function (m, el, e) { if (e < 0) return 0; m.scale.setScalar(ts * (0.5 + 1.4 * _sigClamp01(e / 300))); m.material.rotation = e * 0.004; return Math.max(0, 1 - e / 500); });
+        _shDrop(C, 'sh_tophat', ts * 0.75, { at: { x: 0, y: C.Ht * 0.86, z: 0 }, h: ts * 3, ms: 300, out: 900, foot: true });
+        _shSpray(C, _svStarTex(), 10, { cols: [_SH.gold, 0xffffff, _SH.rose], x: away.x, y: away.y, z: away.z, out: 0.8, ms: 800 });
+        _shBurst(C, { color: _SH.gold, ring: false, i: 1.4 });
+    }, { props: ['sh_wand', 'sh_tophat'], tail: 1400 });
+
+    /* SUCKER PUNCH: the glove comes from the side they are not looking at, lands on the jaw on the hit and bounces off; stars
+       go round the head */
+    _shLook('raceSuckerPunch', function (C) {
+        var ts = C.ts, jaw = { x: 0, y: C.Ht * 0.86, z: 0 }, from = C.at(0.9, C.Ht * 0.7, 1.7), i;
+        _shToss(C, 'sh_glove', ts * 0.62, { from: from, to: jaw, t0: 0.62, arc: ts * 0.1, ease: 1, ry: Math.atan2(jaw.x - from.x, jaw.z - from.z), bounce: { x: (from.x - jaw.x) / ts * 1.2, z: (from.z - jaw.z) / ts * 1.2, up: 1.8 }, spx: 0, out: 500 });
+        _shBand(C, _shStreakTex(), 0xffffff, from, jaw, ts * 0.5, { t0: 0.62, add: 1, op: 0.5, out: 60, fade: 160 });
+        for (i = 0; i < 5; i++) (function (i) {
+            _shSpr(C, _svStarTex(), ts * 0.26, i % 2 ? _SH.gold : 0xffffff, { add: 1 }, function (m, el, e) {
+                if (e < 0) return 0; var a = e * 0.008 + i * 1.257; m.position.set(Math.cos(a) * ts * 0.42, C.Ht + ts * 0.18 + Math.sin(a * 2) * ts * 0.04, Math.sin(a) * ts * 0.42); m.material.rotation = e * 0.006; return _pzEnv(e, 40, 140, 900, 1300);
+            });
+        })(i);
+        _shSpr(C, _pzBurstTex ? _pzBurstTex('#ffffff', false) : _svStarTex(), ts * 1.3, _SH.amber, { at: jaw }, function (m, el, e) { if (e < 0) return 0; m.scale.setScalar(ts * (0.6 + 1.2 * _sigClamp01(e / 120))); return Math.max(0, 1 - e / 260); });
+        _shBurst(C, { color: _SH.amber, r: 1.0, sparks: [['blood-drop', 4, { z: C.Ht * 0.85, vxy: 70, tint: null }]], shake: 'normal' });
+    }, { props: ['sh_glove'], tail: 1500 });
+
+    /* TAG IN: two open hands, one from each of them, meet in the air half way and slap; a ring-rope snaps taut between the
+       two squares and each square turns under the feet that leave it */
+    _shLook('raceTagIn', function (C) {
+        var ts = C.ts, mid = { x: C.A.x * 0.5, y: C.A.y * 0.5 + Math.max(C.Ht, C.Hc) + ts * 0.5, z: C.A.z * 0.5 }, a = C.chead, b = C.head;
+        [[a, _SH.sky, 1], [b, _SH.rose, -1]].forEach(function (q) {
+            _shCard(C, _hxHandTex(), ts * 0.4, ts * 0.8, q[1], { order: 162 }, function (m, el, e, H) {
+                var k = _sigClamp01(el / H), P = _hxP(q[0], mid, k * k, { arc: ts * 0.5 }); m.position.set(P.x + q[2] * C.D.x * ts * 0.12 * (1 - k), P.y, P.z + q[2] * C.D.z * ts * 0.12 * (1 - k));
+                m.rotateZ(q[2] * 0.5 * (1 - k)); return _shEnv(el, e, H, { out: 260, fade: 200 });
+            });
+        });
+        _shBand(C, _shRopeTex(), 0xffffff, { x: C.A.x, y: C.A.y + C.Hc * 0.55, z: C.A.z }, { x: 0, y: C.Ht * 0.55, z: 0 }, ts * 0.1, { t0: 0.1, tile: 2, out: 420 });
+        _shDecal(C, _hxArrowTex(), C.sq * 0.5, _SH.rose, { spin: 0.012, out: 500, op: 0.6 });
+        _shDecal(C, _hxArrowTex(), C.sq * 0.5, _SH.sky, { spin: -0.012, x: C.A.x, z: C.A.z, out: 500, op: 0.6 });
+        _shSpr(C, _pzBurstTex ? _pzBurstTex('#ffffff', false) : _svStarTex(), ts * 1.2, 0xffffff, { at: mid }, function (m, el, e) { if (e < 0) return 0; m.scale.setScalar(ts * (0.5 + 1.3 * _sigClamp01(e / 110))); return Math.max(0, 1 - e / 240); });
+        _shSpray(C, _svStarTex(), 12, { cols: [_SH.sky, _SH.rose, 0xffffff], x: mid.x, y: mid.y, z: mid.z, out: 1.0, ms: 700 });
+    }, { tail: 900 });
+
+    /* APPLE SEED: a pip thrown in a high arc; the soil heaps where it lands, a watering can tips over it once, and two leaves
+       stand up out of the heap */
+    _shLook('appleSeed', function (C) {
+        var ts = C.ts, hole = { x: 0, y: ts * 0.06, z: 0 }, can = C.at(0.2, ts * 1.5, 0.75);
+        _shSpr(C, _hxSoftTex(), ts * 0.16, 0x3a2412, { out: 0, fade: 80 }, function (m, el, e, H) { var P = _hxP(C.hand, hole, _sigClamp01(el / H), { arc: ts * 1.6 }); m.position.set(P.x, P.y, P.z); return e > 0 ? 0 : 1; });
+        _shDecal(C, _shMoundTex(), C.sq * 0.62, 0xffffff, { t0: 1, out: 1500, op: 1 }, function (m, el, e) { if (e < 0) return 0; m.scale.setScalar(0.3 + 0.7 * _sigEaseOutBack(_sigClamp01(e / 220))); return _pzEnv(e, 0, 60, 1500, 1900); });
+        _shProp(C, 'sh_wcan', ts * 0.85, { out: 1100 }, function (g, el, e) {
+            if (e < 80) return 0; var k = _sigEaseOutCubic(_sigClamp01((e - 80) / 260)), tip = _pzEnv(e, 300, 520, 820, 1050);
+            g.position.set(can.x, can.y, can.z); g.rotation.set(0, Math.atan2(-can.x, -can.z), 0); g.rotateX(0.75 * tip); g.scale.setScalar(Math.max(0.01, k)); return _pzEnv(e, 80, 200, 1050, 1300);
+        });
+        _shBand(C, _hxBeamTex(), 0x8fd0ff, { x: can.x * 0.55, y: can.y - ts * 0.15, z: can.z * 0.55 }, hole, ts * 0.12, { whole: 1, op: 0.8 }).userData.pour = 1;
+        C.on(function (el, e) { var b = C.F.g.children.filter(function (m) { return m.userData && m.userData.pour; })[0]; if (b) b.material.opacity = 0.8 * _pzEnv(e, 420, 520, 820, 900); });
+        _shCard(C, _shSproutTex(), ts * 0.5, ts * 0.66, 0xffffff, { foot: 1, yaw: 1, at: { x: 0, y: ts * 0.05, z: 0 }, order: 162 }, function (m, el, e) { if (e < 760) return 0; var k = _sigEaseOutBack(_sigClamp01((e - 760) / 360)); m.scale.set(k, k, 1); return _pzEnv(e, 760, 820, 1500, 1900); });
+        C.hit(function () { _sigSparks(C.p.tx, C.p.ty, 'mud-chunk', 8, { z: 6, vxy: 80, vz0: 60, vz1: 180, gravity: 600, tint: _SH.earth }); });
+    }, { props: ['sh_wcan'], tail: 2000 });
+
+    /* WOLF PACK: prints come in over the floor from the dark edge at a run, two lines of them, to the square the wolf stands
+       up on; the howl goes up in crescents */
+    _shLook('raceWolfPack', function (C) {
+        var ts = C.ts, n = 7, i, back = { x: -C.D.x, z: -C.D.z }, yaw = Math.atan2(-back.x, -back.z);
+        for (i = 0; i < n; i++) (function (i) {
+            var d = (n - i) * ts * 0.62, s = i % 2 ? 1 : -1;
+            _shDecal(C, _buPawTex(4), ts * 0.42, 0x1a120c, { x: back.x * d - back.z * s * ts * 0.16, z: back.z * d + back.x * s * ts * 0.16, rot: yaw, op: 0.8 }, function (m, el, e, H) { var t0 = H * i / n; return el < t0 ? 0 : Math.min(1, (el - t0) / 60) * (1 - _sigClamp01((e - 700) / 500)); });
+        })(i);
+        for (i = 0; i < 3; i++) (function (i) {
+            _shCard(C, _buArcTex(), ts * 1.1, ts * 0.5, _SH.silver, { add: 1 }, function (m, el, e) { var t = (e - i * 170) / 700; if (t < 0 || t > 1) return 0; m.position.set(0, ts * (1.4 + 1.5 * t), 0); m.scale.setScalar(0.5 + 1.1 * t); return 0.9 * Math.sin(t * Math.PI); });
+        })(i);
+        _shSpray(C, _buTuftTex(), 8, { cols: [0x6a6a70, 0xa8a8b0, 0x3a3a40], y: ts * 0.6, out: 0.8, up: 0.6, ms: 900, size: 1.3 });
+        _shBurst(C, { color: _SH.silver, ring: false, light: false, sparks: [['dust-puff', 8, { z: 6, vz0: 10, vz1: 70, gravity: 0, tint: _SH.dust }]] });
+    }, { tail: 1400 });
+
+    /* SHAKE IT OFF: he shakes like a wet dog: the wet and the dirt leave him in every direction at once, wobble lines either
+       side, and what was on him lies in spots on the floor */
+    _shLook('raceShakeItOff', function (C) {
+        var ts = C.ts, i;
+        for (i = 0; i < 2; i++) (function (i) {
+            _shCard(C, _hxWaveTex(), ts * 0.5, C.Ht * 0.9, 0xffffff, { at: C.at(0, C.Ht * 0.5, i ? 0.62 : -0.62), op: 0.8 }, function (m, el, e, H) { m.position.y = C.Ht * 0.5 + Math.sin(el * 0.05 + i * 3) * ts * 0.04; m.scale.x = i ? -1 : 1; return _shEnv(el, e, H, { out: 200, fade: 200 }) * (Math.floor(el / 60) % 2 ? 1 : 0.5); });
+        })(i);
+        _shSpray(C, _shDropTex(), 22, { cols: [0x8fd0ff, 0xffffff, 0x6a5a48], y: C.Ht * 0.6, out: 2.0, up: 0.7, grav: 2.0, ms: 800, size: 1.0, pre: 260, spread: 320 });
+        _shSpray(C, _hxSoftTex(), 8, { cols: [0x5a4a38, 0x3a2e22], y: C.Ht * 0.5, out: 1.4, up: 0.4, ms: 700, size: 1.2, pre: 200 });
+        _shDecal(C, _buSplatTex(), C.sq * 1.1, 0x5a4a38, { t0: 1, op: 0.5 }, function (m, el, e) { return e < 0 ? 0 : _pzEnv(e, 0, 200, 900, 1500); });
+        _shSpray(C, _svStarTex(), 8, { cols: [_SH.heal, 0xffffff], y: C.Ht * 0.7, out: 0.5, up: 1.0, grav: 0.5, ms: 900, wait: 120 });
+        _shBurst(C, { color: _SH.heal, r: 1.0, i: 1.5 });
+    }, { tail: 1500 });
+
+    /* ANTIDOTE: the flask is lobbed over, tips above the head and pours: green down through the body, the poison driven out
+       of it in purple beads, bubbles */
+    _shLook('raceAntidote', function (C) {
+        var ts = C.ts, top = { x: 0, y: C.Ht + ts * 0.55, z: 0 };
+        _shProp(C, 'sh_flask', ts * 0.62, { out: 700 }, function (g, el, e, H) {
+            var t = _sigClamp01((el - H * 0.3) / Math.max(1, H * 0.6)), P = _hxP(C.hand, top, t, { arc: ts * 0.9 }), tip = _sigClamp01((el - H * 0.88) / Math.max(1, H * 0.12));
+            g.position.set(P.x, P.y, P.z); g.rotation.set(0, _svYaw(C.F), -t * 6.283 + 2.4 * tip); return el < H * 0.3 ? 0 : null;
+        });
+        _shBand(C, _hxBeamTex(), _SH.acid, top, { x: 0, y: ts * 0.1, z: 0 }, ts * 0.34, { t0: 0.9, add: 1, op: 0.8, out: 500, wave: 0.2 });
+        _shSpray(C, _hxBubbleTex(), 14, { cols: [_SH.acid, _SH.heal, 0xffffff], y: C.Ht * 0.3, out: 0.45, up: 1.1, grav: 0.2, ms: 1200, spread: 500 });
+        _shSpray(C, _hxSoftTex(), 12, { cols: [0x8a2ad0, 0x5a1a8a], y: C.Ht * 0.6, out: 1.3, up: 0.3, grav: 0.4, ms: 800, size: 0.9, wait: 80 });
+        _shDecal(C, _svRingTex(), C.sq * 0.9, _SH.acid, { add: 1, t0: 1 }, function (m, el, e) { if (e < 0) return 0; m.scale.setScalar(0.4 + 0.8 * _sigClamp01(e / 500)); return 0.8 * (1 - _sigClamp01(e / 700)); });
+        _shBurst(C, { color: _SH.acid, ring: false, i: 1.8 });
+    }, { props: ['sh_flask'], tail: 1400 });
+
+    /* EMBER HEART: a heart of coal shows through the chest and beats: each beat blows it brighter, flame licks up the ribs,
+       embers leave on the breath */
+    _shLook('raceEmberHeart', function (C) {
+        var ts = C.ts, at = C.at(0.22, C.Ht * 0.64, 0), i;
+        _shProp(C, 'sv_heart', ts * 0.42, { out: 900, color: 0xff5a1e }, function (g, el, e, H) {
+            var beat = Math.pow(Math.abs(Math.sin(el * 0.0075)), 6); g.position.set(at.x, at.y, at.z); g.rotation.set(0, _svYaw(C.F), 0); g.scale.setScalar(0.85 + 0.35 * beat + (e > 0 ? 0.5 * Math.exp(-e / 200) : 0));
+        });
+        _shSpr(C, _hxSoftTex(), ts * 1.6, _SH.fire, { add: 1, at: at, op: 0.8, out: 900 }, function (m, el) { m.scale.setScalar(ts * (1.0 + 0.8 * Math.pow(Math.abs(Math.sin(el * 0.0075)), 6))); });
+        for (i = 0; i < 5; i++) (function (i) {
+            var a = i / 5 * 6.283;
+            _shCard(C, _hxFlameTex(), ts * 0.42, ts * 0.9, i % 2 ? _SH.fire : _SH.ember, { add: 1, foot: 1, yaw: 1, at: { x: Math.cos(a) * ts * 0.36, y: ts * 0.05, z: Math.sin(a) * ts * 0.36 } }, function (m, el, e, H) {
+                var k = _sigClamp01(el / H); m.scale.set(1 + 0.15 * Math.sin(el * 0.03 + i), (0.3 + 0.9 * k) * (1 + 0.2 * Math.sin(el * 0.021 + i * 2)) + (e > 0 ? 0.6 * Math.exp(-e / 260) : 0), 1); return 0.85 * _shEnv(el, e, H, { t0: i * 0.08, out: 600, fade: 500 });
+            });
+        })(i);
+        _shDecal(C, _hxCrackTex(), C.sq * 0.95, _SH.fire, { add: 1, t0: 0.2, out: 900, pulse: 0.0075 });
+        _shBurst(C, { color: _SH.fire, r: 1.1, sparks: [['ember', 16, { tint: _SH.ember, vz1: 260, gravity: 80 }]] });
+    }, { props: ['sv_heart'], tail: 1500 });
+
+    /* STACKED DECK: five cards leave his sleeve and stand in a fan over the victim, backs out; on the hit they turn as one and
+       every one is the same ace; the pin goes in */
+    _shLook('raceStackedDeck', function (C) {
+        var ts = C.ts, i, mid = { x: 0, y: C.Ht + ts * 0.75, z: 0 }, yaw = _svYaw(C.F);
+        for (i = 0; i < 5; i++) (function (i) {
+            var K = _svPlayCard(C.F, ts * 0.34, 0), off = (i - 2), to = { x: mid.x + Math.cos(yaw) * off * ts * 0.3, y: mid.y - Math.abs(off) * ts * 0.06, z: mid.z - Math.sin(yaw) * off * ts * 0.3 };
+            C.on(function (el, e, H) {
+                var s = H * (0.1 + i * 0.1), t = _sigClamp01((el - s) / Math.max(1, H * 0.45)), P = _hxP(C.hand, to, _sigEaseOutCubic(t), { arc: ts * 0.5 }), flip = _sigEaseOutBack(_sigClamp01((e - i * 40) / 220));
+                K.g.position.set(P.x, P.y, P.z); K.g.rotation.set(0, yaw + Math.PI * (1 - flip) + (1 - t) * 5, -off * 0.16);
+                K.fade(el < s ? 0 : Math.min(1, (el - s) / 60) * (1 - _sigClamp01((e - 800) / 300)));
+            });
+        })(i);
+        _shCard(C, _svPinTex(), ts * 0.5, ts * 0.5, _SH.red, { at: { x: 0, y: C.Ht + ts * 0.2, z: 0 }, order: 163 }, function (m, el, e) { if (e < 120) return 0; var k = _sigClamp01((e - 120) / 140); m.position.y = C.Ht + ts * (0.2 + 0.9 * (1 - k) * (1 - k)); return _pzEnv(e, 120, 180, 900, 1200); });
+        _shDecal(C, _svFeltTex(), C.sq * 0.96, 0xffffff, { t0: 0.3, out: 900, op: 0.75 });
+        _shBurst(C, { color: _SH.red, ring: false, i: 1.4 });
+    }, { tail: 1400 });
+
+    /* SADDLE UP: the saddle is thrown up and comes down on him as he swings into it; hoof prints go round him at a canter and
+       the dust comes up off them */
+    _shLook('raceSaddleUp', function (C) {
+        var ts = C.ts, n = 10, i;
+        _shProp(C, 'sh_saddle', ts * 0.8, { out: 700 }, function (g, el, e, H) {
+            var t = _sigClamp01(el / H), y = C.Ht * 0.5 + Math.sin(t * Math.PI) * ts * 1.5 * (1 - t * 0.1) + (1 - t) * ts * 0.1;
+            g.position.set(C.D.x * ts * 0.3 * (1 - t), Math.max(C.Ht * 0.52, y), C.D.z * ts * 0.3 * (1 - t)); g.rotation.set(t * 6.283, _svYaw(C.F) + 0.6, 0);
+        });
+        for (i = 0; i < n; i++) (function (i) {
+            var a = i / n * 6.283, r = ts * (0.95 + (i % 2) * 0.12);
+            _shDecal(C, _shHoofTex(), ts * 0.3, 0x2a1c10, { x: Math.cos(a) * r, z: Math.sin(a) * r, rot: -a, op: 0.85 }, function (m, el, e, H) { var t0 = H * 0.15 + (H * 0.85) * i / n; return el < t0 ? 0 : Math.min(1, (el - t0) / 50) * (1 - _sigClamp01((e - 500) / 500)); });
+        })(i);
+        C.on(function (el, e, H) { if (e < 0 && _canSpawn() && Math.random() < 0.3) { var a = (el / H) * 6.283; _pzP(C.F, Math.cos(a) * ts, 6, Math.sin(a) * ts, { sprite: 'dust-puff', tint: _SH.dust, ml: 500, size0: 10, size1: 26, vx: rn(-20, 20), vy: rn(-20, 20), vz: rn(10, 40), opacity0: 0.5 }); } });
+        _shSpray(C, _svStarTex(), 8, { cols: [_SH.gold, 0xffffff], y: C.Ht * 0.3, out: 1.0, ms: 700 });
+        _shBurst(C, { color: _SH.amber, r: 1.2, shake: 'light' });
+    }, { props: ['sh_saddle'], tail: 1300 });
+
+    /* PREMONITION: two red eyes open in the air over the friend and a pair of dusty wings folds down round it; the floor under
+       it flashes the shape of what is coming, and the wings take it */
+    _shLook('racePremonition', function (C) {
+        var ts = C.ts, i;
+        _shCard(C, _hxEyesTex(), ts * 1.0, ts * 0.42, 0xff2a1e, { add: 1, at: { x: 0, y: C.Ht + ts * 0.85, z: 0 }, order: 163, out: 900 }, function (m, el, e, H) { m.scale.set(1, Math.max(0.05, _sigEaseOutBack(_sigClamp01(el / 260))) * (Math.floor(el / 700) % 4 === 3 ? 0.2 : 1), 1); });
+        for (i = 0; i < 2; i++) (function (i) {
+            var s = i ? 1 : -1, piv = new THREE.Group(); piv.position.set(0, C.Ht + ts * 0.5, 0); C.F.g.add(piv);
+            var w = _hxCard(C.F, _pzWingTex(), ts * 1.5, ts * 1.9, 0x4a4038, { parent: piv, top: 1 }); w.position.x = s * ts * 0.75; w.scale.x = s;
+            C.on(function (el, e, H) { piv.rotation.y = _svYaw(C.F); var k = _sigEaseOutCubic(_sigClamp01((el - H * 0.35) / Math.max(1, H * 0.65))); w.rotation.y = -s * (1.25 * k) ; w.position.x = s * ts * 0.75 * (1 - 0.45 * k); w.material.opacity = 0.92 * _shEnv(el, e, H, { t0: 0.2, out: 800 }); });
+        })(i);
+        _shDecal(C, _pzHazardTex(), C.sq * 0.95, 0xffffff, { t0: 0.1, out: 100, fade: 200, op: 0.8 }, function (m, el, e, H) { return (Math.floor(el / 130) % 2 ? 0.9 : 0.25) * _shEnv(el, e, H, { t0: 0.1, out: 100, fade: 200 }); });
+        _shSpray(C, _hxSoftTex(), 14, { cols: [0x8a7a68, 0xc8b8a0], y: C.Ht * 0.8, out: 0.9, up: 0.2, grav: 0.3, ms: 1200, size: 0.8 });
+        _shBurst(C, { color: 0xff2a1e, r: 1.1, i: 1.4 });
+    }, { tail: 1400 });
+
+    /* CAMPAIGN PROMISE: a podium comes up in front of him and a ballot box in front of them; he leans on the one, the slips
+       flutter down into the other, and the confetti comes down in three colours */
+    _shLook('raceCampaignPromise', function (C) {
+        var ts = C.ts, box = C.at(0.75, 0, 0), i;
+        if (!C.V.blind) _shRise(C, 'sh_podium', ts * 1.15, { at: { x: C.A.x - C.D.x * ts * 0.7, y: C.A.y, z: C.A.z - C.D.z * ts * 0.7 }, t0: 0, t1: 0.45, ry: C.yaw + Math.PI, out: 800, fit: 'h' });
+        _shRise(C, 'sh_ballot', ts * 0.8, { at: box, t0: 0.15, t1: 0.6, ry: C.yaw, out: 900, fit: 'h' });
+        for (i = 0; i < 6; i++) (function (i) {
+            _shCard(C, _pzPaperTex('#2a3a8a'), ts * 0.24, ts * 0.3, 0xffffff, { order: 162 }, function (m, el, e, H) {
+                var t = ((el - H * 0.4) / 620 - i * 0.3); if (t < 0 || t > 1) return 0; m.position.set(box.x + Math.sin(t * 9 + i) * ts * 0.14, ts * (0.85 + 1.4 * (1 - t)), box.z + Math.cos(t * 7 + i) * ts * 0.1); m.rotateZ(Math.sin(t * 12 + i) * 0.5); return e > 500 ? 0 : 1;
+            });
+        })(i);
+        _shSpray(C, _shDotTex(), 34, { cols: [0xe83a3a, 0xffffff, 0x3a5ae8], y: C.Ht + ts * 1.6, out: 1.3, up: -0.1, grav: 0.55, ms: 1700, size: 0.6, spread: 600 });
+        _shSpray(C, _svHeartTex(), 6, { cols: [_SH.rose, 0xff4a7a], y: C.Ht * 0.9, out: 0.4, up: 0.9, grav: 0.4, ms: 1100, wait: 100 });
+        _shBurst(C, { color: _SH.rose, ring: false, i: 1.4 });
+    }, { props: ['sh_podium', 'sh_ballot'], tail: 1800 });
+
+    /* STUTTER: the victim's picture tears: bars of static cut across the body and slip sideways, a clock over the head ticks
+       the same second twice, and the pause sign holds over it */
+    _shLook('raceStutter', function (C) {
+        var ts = C.ts, i;
+        for (i = 0; i < 6; i++) (function (i) {
+            _shCard(C, _pzStaticTex(), ts * 1.3, ts * 0.13, i % 2 ? _SH.cyan : _SH.mag, { add: 1, order: 163 }, function (m, el, e, H) {
+                var step = Math.floor(el / 70); m.position.set(Math.sin(step * 12.9 + i * 4.1) * ts * 0.22, C.Ht * (0.12 + i * 0.16), 0); return (Math.sin(step * 7.3 + i * 2.1) > -0.3 ? 0.85 : 0) * _shEnv(el, e, H, { t0: 0.3, out: 500, fade: 200 });
+            });
+        })(i);
+        _shProp(C, 'sh_clock', ts * 0.6, { t0: 0.1, out: 900 }, function (g, el, e) {
+            g.position.set(0, C.Ht + ts * 0.7, 0); g.rotation.set(0, _svYaw(C.F), (Math.floor(el / 240) % 2 ? 0.16 : -0.16)); g.scale.setScalar(1 + (e > 0 ? 0.3 * Math.exp(-e / 150) : 0));
+        });
+        _shSpr(C, _shPauseTex(), ts * 0.6, 0xffffff, { at: { x: 0, y: C.Ht * 0.6, z: 0 } }, function (m, el, e) { if (e < 0) return 0; m.position.set(C.D.x * ts * 0.4, C.Ht * 0.6, C.D.z * ts * 0.4); m.scale.setScalar(ts * (0.6 + 0.3 * Math.exp(-e / 120))); return (Math.floor(e / 180) % 2 ? 0.35 : 0.95) * _pzEnv(e, 0, 40, 800, 1000); });
+        _shBurst(C, { color: _SH.cyan, r: 1.0, i: 1.6, sparks: [['spark-blue', 8, {}]] });
+    }, { props: ['sh_clock'], tail: 1200 });
+
+    /* CAT NAP: a pillow, a curl, and Z after Z going up off it; the last one pops and she is up again, stretched, with stars */
+    _shLook('raceCatNap', function (C) {
+        var ts = C.ts, i;
+        _shDrop(C, 'sh_pillow', ts * 1.0, { plain: true, color: 0xe8e0f8, at: { x: -C.D.z * ts * 0.4, y: ts * 0.04, z: C.D.x * ts * 0.4 }, h: ts * 2.4, ms: 99999, out: 300, fit: 'w' });
+        for (i = 0; i < 4; i++) (function (i) {
+            _shSpr(C, _hxZTex(), ts * (0.26 + i * 0.07), _SH.astral, {}, function (m, el, e, H) {
+                var t = ((el / Math.max(400, H)) * 1.6 + i / 4) % 1; m.position.set(Math.sin(t * 5 + i) * ts * 0.2 + ts * 0.25 * t, C.Ht + ts * (0.1 + 1.3 * t), 0); return Math.sin(t * Math.PI) * (e > 0 ? Math.max(0, 1 - e / 160) : 1);
+            });
+        })(i);
+        _shCard(C, _svMoonTex(), ts * 0.7, ts * 0.7, _SH.holy, { add: 1, at: { x: -ts * 0.7, y: C.Ht + ts * 1.5, z: 0 }, t0: 0.05, out: 200, op: 0.9 });
+        _shSpray(C, _svStarTex(), 12, { cols: [_SH.holy, 0xffffff, _SH.heal], y: C.Ht * 0.8, out: 0.9, up: 1.0, ms: 800 });
+        _shSpray(C, _svHeartTex(), 4, { cols: [_SH.rose], y: C.Ht, out: 0.3, up: 0.8, grav: 0.3, ms: 1000, wait: 150 });
+        _shBurst(C, { color: _SH.heal, r: 1.0, i: 1.5 });
+    }, { props: ['sh_pillow'], tail: 1200 });
+
+    /* MANTRA: the gong comes up behind him and is struck on the hit: the one note goes out over the floor as a mandala, and a
+       lotus opens over every friend it reaches */
+    _shLook('raceMantra', function (C) {
+        var ts = C.ts, back = { x: -C.D.z * ts * 0.9, y: 0, z: C.D.x * ts * 0.9 };
+        _shRise(C, 'sh_gong', ts * 1.25, { at: back, t0: 0, t1: 0.5, ry: _svYaw(C.F), out: 900, fit: 'h' });
+        _shDecal(C, _ftMandalaTex(), C.sq * 4.6, _SH.gold, { add: 1, t0: 1, op: 0.8 }, function (m, el, e) { if (e < 0) return 0; m.scale.setScalar(0.15 + 0.85 * _sigEaseOutCubic(_sigClamp01(e / 600))); m.rotation.z += 0.002; return 0.85 * _pzEnv(e, 0, 80, 800, 1500); });
+        [0, 1, 2].forEach(function (i) { _shCard(C, _svRingTex(), ts * 2, ts * 2, _SH.gold, { add: 1, at: { x: back.x, y: ts * 1.0, z: back.z } }, function (m, el, e) { var t = (e - i * 160) / 600; if (t < 0 || t > 1) return 0; m.scale.setScalar(0.3 + 1.5 * t); return 0.8 * (1 - t); }); });
+        _shNear(C, 2, true).forEach(function (u, i) {
+            _shProp(C, 'sh_lotus', ts * 0.6, { fit: 'w' }, function (g, el, e) { if (e < 100 + i * 60) return 0; var k = _sigEaseOutBack(_sigClamp01((e - 100 - i * 60) / 300)); g.position.set(u.x, u.y + u.h + ts * 0.3 + Math.sin(e * 0.005 + i) * ts * 0.04, u.z); g.rotation.y = e * 0.002; g.scale.setScalar(Math.max(0.01, k)); return _pzEnv(e, 100 + i * 60, 200 + i * 60, 1100, 1500); });
+        });
+        _shBurst(C, { color: _SH.gold, r: 2.2, ms: 600, shake: 'soft' });
+    }, { props: ['sh_gong', 'sh_lotus'], tail: 1700 });
+
+    /* CONTACT HIGH: the hookah comes up beside him and breathes: fat coloured smoke rolls out over the tent, mushrooms push up
+       beside the friends it reaches and the floor goes to spirals */
+    _shLook('raceContactHigh', function (C) {
+        var ts = C.ts, side = { x: -C.D.z * ts * 0.75, y: 0, z: C.D.x * ts * 0.75 }, cols = [0xb06aff, 0x6affb0, 0xff8ad8, 0xffd86a], i;
+        _shRise(C, 'sh_hookah', ts * 1.3, { at: side, t0: 0, t1: 0.5, out: 1100, fit: 'h' });
+        for (i = 0; i < 9; i++) (function (i) {
+            var a = i / 9 * 6.283 + 0.4, r = ts * (1.2 + (i % 3) * 0.9);
+            _shSpr(C, _hxCloudTex(), ts * 1.5, cols[i % 4], { op: 0.6 }, function (m, el, e, H) {
+                var t = _sigClamp01((el - H * 0.3 - i * 40) / 1400); if (t <= 0) return 0; var k = _sigEaseOutCubic(t);
+                m.position.set(side.x + (Math.cos(a) * r - side.x) * k, ts * (1.3 + 0.5 * Math.sin(i + el * 0.002)), side.z + (Math.sin(a) * r - side.z) * k); m.scale.set(ts * (0.6 + 1.6 * k), ts * (0.4 + 1.0 * k), 1); return Math.sin(t * Math.PI) * 0.9;
+            });
+        })(i);
+        _shDecal(C, _hxSpiralTex(), C.sq * 4.4, 0xb06aff, { add: 1, spin: 0.0016, t0: 0.4, out: 900, op: 0.4 });
+        _shNear(C, 2, true).forEach(function (u, i) {
+            _shProp(C, 'sh_mushroom', ts * 0.6, { foot: true, fit: 'h' }, function (g, el, e, H, P) { var k = _sigEaseOutBack(_sigClamp01((e - i * 70) / 320)); g.position.set(u.x + ts * 0.5, u.y - P.h * (1 - k), u.z + ts * 0.3); g.rotation.z = Math.sin(e * 0.006 + i) * 0.1; return e < i * 70 ? 0 : _pzEnv(e, i * 70, i * 70 + 80, 1100, 1500); });
+        });
+        _shBurst(C, { color: 0xb06aff, r: 2.0, ms: 600, i: 1.4 });
+    }, { props: ['sh_hookah', 'sh_mushroom'], tail: 1800 });
+
+    /* RESCUE LINE: a life ring on a rope, thrown flat, drops over the friend; the rope comes up taut off the floor and the
+       haul begins */
+    _shLook('raceRescueLine', function (C) {
+        var ts = C.ts, waist = { x: 0, y: C.Ht * 0.5, z: 0 }, ringAt = { x: 0, y: 0, z: 0 };
+        _shProp(C, 'sh_lifering', ts * 1.05, { out: 700 }, function (g, el, e, H) {
+            var t = _sigClamp01((el - H * 0.2) / Math.max(1, H * 0.8)), P = _hxP(C.hand, { x: 0, y: C.Ht + ts * 0.2, z: 0 }, t, { arc: ts * 0.8 }), dn = _sigEaseOutCubic(_sigClamp01(e / 200));
+            ringAt.x = P.x; ringAt.y = e > 0 ? C.Ht + ts * 0.2 - (C.Ht * 0.5 + ts * 0.2) * dn : P.y; ringAt.z = P.z;
+            g.position.set(ringAt.x, ringAt.y, ringAt.z); g.rotation.set(Math.PI / 2 + (1 - t) * 0.5, el * 0.012 * (e > 0 ? 0 : 1), 0); return el < H * 0.2 ? 0 : null;
+        });
+        var rope = _hxStrip(C.F, _shRopeTex(), 0xffffff, { tile: 2 });
+        C.on(function (el, e, H) { var sag = e > 0 ? Math.exp(-e / 120) : 1, mid = _hxP(C.hand, ringAt, 0.5); rope.userData.set(C.hand, { x: ringAt.x, y: ringAt.y - ts * 0.1 * sag, z: ringAt.z }, ts * 0.09); rope.material.opacity = _shEnv(el, e, H, { t0: 0.2, out: 700 }); });
+        _shSpray(C, _shDropTex(), 10, { cols: [0x8fd0ff, 0xffffff], y: C.Ht * 0.5, out: 1.1, up: 0.7, grav: 2.0, ms: 700 });
+        _shBurst(C, { color: _SH.sky, r: 1.0, i: 1.3 });
+    }, { props: ['sh_lifering'], tail: 1100 });
+
+    /* ELEPHANT: the big top's biggest act arrives: round prints stamp in toward the square one after another, each one a
+       shake, the dust stands up and the bunting comes down */
+    _shLook('raceElephant', function (C) {
+        var ts = C.ts, n = 5, i, back = { x: -C.D.x, z: -C.D.z };
+        for (i = 0; i < n; i++) (function (i) {
+            var d = (n - 1 - i) * ts * 0.95, s = i % 2 ? 1 : -1, x = back.x * d - back.z * s * ts * 0.3, z = back.z * d + back.x * s * ts * 0.3, done = false;
+            _shDecal(C, _shRoundPrintTex(), ts * 0.85, 0x2a1c10, { x: x, z: z, rot: Math.atan2(-back.x, -back.z), op: 0.75 }, function (m, el, e, H) {
+                var t0 = H * i / n; if (el >= t0 && !done) { done = true; _shake(i === n - 1 ? 'normal' : 'light'); for (var q = 0; q < 5; q++) _pzP(C.F, x + rn(-20, 20), 6, z + rn(-20, 20), { sprite: 'dust-puff', tint: _SH.dust, ml: 700, size0: 14, size1: 40, vx: rn(-50, 50), vy: rn(-50, 50), vz: rn(20, 70), opacity0: 0.55 }); }
+                return el < t0 ? 0 : Math.min(1, (el - t0) / 40) * (1 - _sigClamp01((e - 800) / 500));
+            });
+        })(i);
+        _shSpray(C, _shDotTex(), 30, { cols: [0xe83a3a, 0xffd24a, 0x3a8ae8, 0xffffff], y: ts * 3.4, out: 1.5, up: -0.1, grav: 0.6, ms: 1700, size: 0.7, spread: 500 });
+        _shBurst(C, { color: _SH.amber, r: 1.6, ms: 500 });
+    }, { tail: 1700 });
+
+    /* ANNIHILATION: every ward on the victim shows as a pane of light, and each one cracks and is pulled off it into a black
+       point over its head; the point shuts, and what comes down is a white-violet column that leaves the floor split */
+    _shLook('raceAnnihilation', function (C) {
+        var ts = C.ts, pt = { x: 0, y: C.Ht + ts * 1.3, z: 0 }, i;
+        for (i = 0; i < 7; i++) (function (i) {
+            var a = i / 7 * 6.283, from = { x: Math.cos(a) * ts * 0.55, y: C.Ht * (0.25 + (i % 3) * 0.28), z: Math.sin(a) * ts * 0.55 };
+            _shCard(C, _hxPaneTex(), ts * 0.5, ts * 0.62, [_SH.holy, _SH.sky, _SH.heal, _SH.rose][i % 4], { add: 1, flat: 1 }, function (m, el, e, H) {
+                var s = H * (0.15 + i * 0.09), t = _sigClamp01((el - s) / Math.max(1, H * 0.3)), P = _hxP(from, pt, t * t); m.position.set(P.x, P.y, P.z); m.rotation.set(t * 3, a + t * 5, t * 2); m.scale.setScalar(1 - 0.85 * t);
+                return el < H * 0.05 ? 0 : (t >= 1 ? 0 : 0.85);
+            });
+        })(i);
+        _shSpr(C, _hxSoftTex(), ts * 0.9, _SH.ink, { at: pt }, function (m, el, e, H) { m.scale.setScalar(ts * (0.3 + 0.9 * _sigClamp01(el / H)) * (e > 0 ? Math.max(0, 1 - e / 90) : 1)); return el < H * 0.1 ? 0 : (e > 90 ? 0 : 1); });
+        _shBand(C, _hxBeamTex(), _SH.voidHi, { x: 0, y: ts * 7, z: 0 }, { x: 0, y: 0, z: 0 }, ts * 1.5, { whole: 1, add: 1, op: 0.95, t0: 1, out: 220, fade: 380 });
+        _shBand(C, _hxBeamTex(), 0xffffff, { x: 0, y: ts * 7, z: 0 }, { x: 0, y: 0, z: 0 }, ts * 0.6, { whole: 1, add: 1, t0: 1, out: 160, fade: 300 });
+        _shDecal(C, _hxCrackTex(), C.sq * 1.25, _SH.voidHi, { add: 1, t0: 1 }, function (m, el, e) { return e < 0 ? 0 : _pzEnv(e, 0, 60, 900, 1500); });
+        _shBurst(C, { color: _SH.voidHi, r: 1.6, i: 2.8, sparks: [['ember', 14, { tint: _SH.voidHi, vz1: 320 }]], shake: 'hard' });
+    }, { tail: 1600 });
+
+    /* ──────── 📚 THE SHARED SPELLS, part 2: the thin rows and the ones the capture sheet showed weak ──────── */
+
+    /* RABBIT HOLE: a hole opens in the floor where he will come out, browser windows stand up out of it one behind the
+       other, each with a redder headline, and the last one shuts on the hit */
+    _shLook('raceRabbitHole', function (C) {
+        var ts = C.ts, i;
+        _shDecal(C, _hxSoftTex(), C.sq * 0.95, 0x000000, { grow: 0.2, out: 500, op: 0.95 });
+        _shDecal(C, _hxSpiralTex(), C.sq * 0.9, 0x6a8aff, { add: 1, spin: -0.006, grow: 0.3, out: 500, op: 0.7 });
+        for (i = 0; i < 5; i++) (function (i) {
+            _shCard(C, _shWindowTex(i), ts * 0.62, ts * 0.46, 0xffffff, { order: 162 }, function (m, el, e, H) {
+                var s = H * (0.1 + i * 0.16), t = _sigClamp01((el - s) / 260), a = i * 1.3;
+                m.position.set(Math.cos(a) * ts * 0.34, ts * (0.1 + (0.5 + i * 0.3) * _sigEaseOutBack(t)), Math.sin(a) * ts * 0.34); m.rotateZ((i % 2 ? 1 : -1) * 0.12);
+                m.scale.setScalar(Math.max(0.01, t) * (e > 0 ? Math.max(0.01, 1 - e / 180) : 1)); return el < s ? 0 : (e > 180 ? 0 : 1);
+            });
+        })(i);
+        _shSpray(C, _shDotTex(), 12, { cols: [0x6a8aff, 0xffffff, 0xff5a5a], y: ts * 0.5, out: 0.9, up: 0.9, ms: 700 });
+        _shBurst(C, { color: 0x6a8aff, r: 1.0, i: 1.5 });
+    }, { tail: 900 });
+
+    /* LAND ON YOUR FEET: a streak comes down the arc of the jump and four paw prints stamp into the square at once; dust
+       curls off them and a cushion sits where she lands */
+    _shLook('raceLandOnYourFeet', function (C) {
+        var ts = C.ts, top = { x: C.A.x * 0.5, y: Math.max(C.Ht, C.Hc) + ts * 2.2, z: C.A.z * 0.5 };
+        _shBand(C, _shStreakTex(), 0xffffff, top, { x: 0, y: ts * 0.1, z: 0 }, ts * 0.5, { t0: 0.5, add: 1, op: 0.6, out: 80, fade: 200 });
+        [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q, i) {
+            _shDecal(C, _buPawTex(4), ts * 0.36, 0x2a1c14, { x: q[0] * ts * 0.24, z: q[1] * ts * 0.26, op: 0.85 }, function (m, el, e) { if (e < i * 25) return 0; m.scale.setScalar(1 + 0.6 * Math.exp(-(e - i * 25) / 90)); return _pzEnv(e, i * 25, i * 25 + 40, 900, 1400); });
+        });
+        _shCard(C, _shArrowUpTex(), ts * 0.4, ts * 0.4, _SH.heal, { add: 1 }, function (m, el, e) { if (e < 150) return 0; var t = (e - 150) / 700; m.position.set(ts * 0.5, C.Ht + ts * (0.1 + 0.5 * t), 0); return t > 1 ? 0 : Math.sin(t * Math.PI); });
+        _shSpray(C, _hxSoftTex(), 10, { cols: [_SH.dust, 0xe8dcc8], y: ts * 0.1, out: 1.3, up: 0.25, grav: 0.1, ms: 700, size: 1.6 });
+        _shBurst(C, { color: _SH.amber, r: 1.1, i: 1.3, sparks: [['dust-puff', 6, { z: 6, vz0: 10, vz1: 50, gravity: 0, tint: _SH.dust }]], shake: 'light' });
+    }, { tail: 1400 });
+
+    /* SPIRIT GUIDE: her hand of light closes on the friend's, a silver cord pays out from the body's middle, and the
+       spirit is drawn up out of the crown of the head as a pale double */
+    _shLook('raceSpiritGuide', function (C) {
+        var ts = C.ts, up = { x: 0, y: C.Ht + ts * 1.5, z: 0 };
+        _shCard(C, _hxHandTex(), ts * 0.5, ts * 1.0, _SH.astral, { add: 1, order: 162 }, function (m, el, e, H) {
+            var k = _sigEaseOutCubic(_sigClamp01(el / H)), P = _hxP(C.hand, C.at(0.3, C.Ht * 0.6, 0), k, { arc: ts * 0.3 }); m.position.set(P.x, P.y, P.z); m.rotateZ(-1.2); return _shEnv(el, e, H, { out: 500 });
+        });
+        _shBand(C, _hxBeamTex(), _SH.silver, C.chest, up, ts * 0.1, { t0: 1, add: 1, op: 0.9, out: 1100, wave: 0.3 });
+        _shSpr(C, _hxSoftTex(), ts * 1.0, _SH.astral, { add: 1 }, function (m, el, e) { if (e < 0) return 0; var k = _sigEaseOutCubic(_sigClamp01(e / 600)); m.position.set(0, C.Ht * 0.6 + (up.y - C.Ht * 0.6) * k, 0); m.scale.set(ts * 0.7, ts * (1.2 + 0.4 * Math.sin(e * 0.01)), 1); return 0.8 * _pzEnv(e, 0, 120, 900, 1300); });
+        _shDecal(C, _ftMandalaTex(), C.sq * 1.0, _SH.astral, { add: 1, spin: 0.002, t0: 0.2, out: 1000, op: 0.6 });
+        _shSpray(C, _svStarTex(), 12, { cols: [_SH.astral, 0xffffff, _SH.silver], y: C.Ht * 0.9, out: 0.4, up: 1.1, grav: 0.2, ms: 1200 });
+        _shBurst(C, { color: _SH.astral, r: 1.1, i: 1.6 });
+    }, { tail: 1400 });
+
+    /* PROTECT: a round shield comes down in front of the friend and locks; panes of ward light close round the body behind it */
+    _shLook('protect1', function (C) {
+        var ts = C.ts, front = C.at(0.5, C.Ht * 0.55, 0), i;
+        _shProp(C, 'sh_shield', ts * 0.95, { out: 900, lift: 2.2 }, function (g, el, e, H) {
+            var k = _sigClamp01(el / H), y = front.y + ts * 2.4 * (1 - k) * (1 - k); g.position.set(front.x, y, front.z); g.rotation.set(0, C.yaw, (1 - k) * 3); g.scale.setScalar(1 + (e > 0 ? 0.25 * Math.exp(-e / 120) : 0));
+        });
+        for (i = 0; i < 6; i++) (function (i) {
+            var a = i / 6 * 6.283;
+            _shCard(C, _hxPaneTex(), ts * 0.5, C.Ht * 0.95, _SH.sky, { add: 1, flat: 1 }, function (m, el, e) { if (e < i * 40) return 0; m.position.set(Math.cos(a) * ts * 0.5, C.Ht * 0.5, Math.sin(a) * ts * 0.5); m.rotation.set(0, -a + Math.PI / 2, 0); return 0.6 * _pzEnv(e, i * 40, i * 40 + 120, 800, 1200); });
+        })(i);
+        _shDecal(C, _svRingTex(), C.sq * 0.95, _SH.sky, { add: 1, t0: 0.2, out: 900, pulse: 0.01 });
+        _shBurst(C, { color: _SH.sky, r: 1.1, sparks: [['steel-spark', 8, { tint: 0xffffff }]] });
+    }, { props: ['sh_shield'], tail: 1300 });
+
+    /* SUMMON THUNDERSTORM: three real clouds roll in over the square and darken, the first bolt comes down through them on
+       the hit and the rain starts */
+    _shLook('thunderstorm', function (C) {
+        var ts = C.ts;
+        [[-1.1, 0.2, 1.5], [0.2, -0.5, 1.9], [1.2, 0.4, 1.4]].forEach(function (q, i) {
+            _shProp(C, 'sh_cloud', ts * q[2], { out: 1500, color: 0x8a90a0 }, function (g, el, e, H) {
+                var k = _sigEaseOutCubic(_sigClamp01(el / (H * 0.9))); g.position.set(q[0] * ts * (1 + 2.5 * (1 - k)), ts * (2.9 + i * 0.2), q[1] * ts + Math.sin(el * 0.001 + i) * ts * 0.1); g.rotation.y = i * 2;
+            });
+        });
+        _shBand(C, _shBoltTex(), 0xffffff, { x: 0, y: ts * 2.9, z: 0 }, { x: 0, y: 0, z: 0 }, ts * 0.9, { whole: 1, add: 1, t0: 1, out: 90, fade: 160 });
+        _shBand(C, _shBoltTex(), _SH.bolt, { x: ts * 0.9, y: ts * 2.9, z: -ts * 0.5 }, { x: ts * 0.5, y: 0, z: -ts * 0.8 }, ts * 0.6, { whole: 1, add: 1, t0: 1, out: 260, fade: 120 }).userData.late = 1;
+        _shSpray(C, _shDropTex(), 40, { cols: [0x8fd0ff, 0xcfe8ff], y: ts * 3.8, out: 2.2, up: -1.2, grav: 3.0, ms: 1100, size: 0.7, spread: 900 });
+        _shDecal(C, _svRingTex(), C.sq * 1.4, _SH.bolt, { add: 1, t0: 1 }, function (m, el, e) { if (e < 0) return 0; m.scale.setScalar(0.3 + 1.2 * _sigClamp01(e / 400)); return 1 - _sigClamp01(e / 500); });
+        _shBurst(C, { color: _SH.bolt, r: 1.6, i: 3.0, sparks: [['spark-blue', 14, {}]], shake: 'normal' });
+    }, { props: ['sh_cloud'], tail: 1800 });
+
+    /* OVERCLOCK: an alarm clock over the friend's head, its hands going round faster and faster; gears turn under the feet
+       and on the hit the bells go and the body runs hot */
+    function _shOverclock(C) {
+        var ts = C.ts;
+        _shProp(C, 'sh_clock', ts * 0.62, { out: 800 }, function (g, el, e, H) {
+            var sh = Math.sin(el * 0.09) * 0.14 * _sigClamp01(el / H); g.position.set(0, C.Ht + ts * 0.7, 0); g.rotation.set(0, _svYaw(C.F), sh + (e > 0 ? Math.sin(e * 0.12) * 0.3 * Math.exp(-e / 300) : 0)); g.scale.setScalar(_sigEaseOutBack(_sigClamp01(el / 200)) * (1 + (e > 0 ? 0.3 * Math.exp(-e / 160) : 0)));
+        });
+        _shDecal(C, _shGearTex(), C.sq * 0.95, _SH.amber, { add: 1, out: 800, op: 0.8 }, function (m, el) { m.rotation.z += 0.004 + 0.02 * _sigClamp01(el / 900); });
+        _shDecal(C, _shGearTex(), C.sq * 0.42, _SH.brass, { x: C.sq * 0.45, z: -C.sq * 0.3, out: 800, op: 0.85 }, function (m, el) { m.rotation.z -= 0.008 + 0.04 * _sigClamp01(el / 900); });
+        [0, 1, 2].forEach(function (i) { _shCard(C, _shArrowUpTex(), ts * 0.34, ts * 0.34, _SH.amber, { add: 1 }, function (m, el, e) { var t = (e - i * 120) / 600; if (t < 0 || t > 1) return 0; m.position.set((i - 1) * ts * 0.4, C.Ht * 0.4 + ts * 0.9 * t, 0); return Math.sin(t * Math.PI); }); });
+        _shBurst(C, { color: _SH.amber, r: 1.1, sparks: [['steel-spark', 10, { tint: _SH.amber }]] });
+    }
+    _shLook('overclock', _shOverclock, { props: ['sh_clock'], tail: 1200 });
+    _shLook('raceOverclock', _shOverclock, { props: ['sh_clock'], tail: 1200 });
+
+    /* CALL OUT: a megaphone at his mouth, and what comes out of it crosses the floor as rings that grow; they break on the
+       victim, which goes red in the face */
+    _shLook('provoke', function (C) {
+        var ts = C.ts, from = C.chead, to = C.head, i;
+        if (!C.V.blind) _shHold(C, 'sh_megaphone', ts * 0.5, { at: { x: from.x + C.D.x * -ts * 0.35, y: from.y, z: from.z + C.D.z * -ts * 0.35 }, ry: C.yaw + Math.PI, t0: 0, out: 300, bob: 0.02 });
+        for (i = 0; i < 4; i++) (function (i) {
+            _shCard(C, _svRingTex(), ts, ts, i % 2 ? _SH.red : _SH.amber, { add: 1 }, function (m, el, e, H) {
+                var t = ((el / Math.max(300, H)) * 1.5 + i / 4) % 1, P = _hxP(from, to, t); m.position.set(P.x, P.y, P.z); m.scale.setScalar(0.25 + 0.9 * t); return (e > 200 ? 0 : 0.85) * Math.sin(t * Math.PI);
+            });
+        })(i);
+        _shSpr(C, _pzBurstTex('#ffffff', true), ts * 0.9, _SH.red, { at: { x: 0, y: C.Ht + ts * 0.45, z: 0 } }, function (m, el, e) { if (e < 0) return 0; m.scale.setScalar(ts * (0.5 + 0.5 * _sigEaseOutBack(_sigClamp01(e / 200)))); return _pzEnv(e, 0, 60, 800, 1100); });
+        _shSpr(C, _hxSoftTex(), ts * 1.0, _SH.red, { add: 1, at: C.head, op: 0.7 }, function (m, el, e) { return e < 0 ? 0 : (0.6 + 0.4 * Math.sin(e * 0.03)) * _pzEnv(e, 0, 100, 800, 1100); });
+        _shBurst(C, { color: _SH.red, r: 1.0, i: 1.5, shake: 'light' });
+    }, { props: ['sh_megaphone'], tail: 1200 });
+
+    /* ENCORE: a spotlight finds the friend, roses land at its feet and the word comes down the light; the house wants more */
+    _shLook('encore', function (C) {
+        var ts = C.ts, i;
+        _shBand(C, _hxConeTex(), 0xfff2c0, { x: -ts * 0.8, y: ts * 6, z: -ts * 0.4 }, { x: 0, y: 0, z: 0 }, ts * 1.7, { t0: 0, add: 1, op: 0.4, out: 900 });
+        _shDecal(C, _hxSoftTex(), C.sq * 1.1, 0xfff2c0, { add: 1, t0: 0.3, out: 900, op: 0.6 });
+        for (i = 0; i < 5; i++) (function (i) {
+            var a = i * 1.257 + 0.3, to = { x: Math.cos(a) * ts * 0.55, y: ts * 0.08, z: Math.sin(a) * ts * 0.55 }, from = { x: to.x * 4 + C.A.x * 0.3, y: ts * 2.2, z: to.z * 4 + C.A.z * 0.3 };
+            _shCard(C, _svHeartTex(), ts * 0.34, ts * 0.34, 0xffffff, { order: 161 }, function (m, el, e, H) { var s = H * (0.3 + i * 0.1), t = _sigClamp01((el - s) / Math.max(1, H * 0.6)), P = _hxP(from, to, t, { arc: ts * 0.6 }); m.position.set(P.x, P.y, P.z); m.rotateZ(t * 7 + i); return el < s ? 0 : 1 - _sigClamp01((e - 800) / 300); });
+        })(i);
+        _shSpray(C, _svStarTex(), 14, { cols: [_SH.gold, 0xffffff, _SH.rose], y: C.Ht * 0.9, out: 0.9, up: 0.9, ms: 900 });
+        _shBurst(C, { color: _SH.gold, r: 1.2, i: 1.8 });
+    }, { tail: 1300 });
+
+    /* IRON GRIP: a fist the size of the victim's chest closes on it from the caster's side; iron cuffs snap shut at the
+       ankles and the floor cracks under the heels */
+    _shLook('ironGrip', function (C) {
+        var ts = C.ts, at = C.at(0.35, C.Ht * 0.6, 0);
+        _shProp(C, 'sh_fist', ts * 0.8, { out: 600, color: 0x9aa2ae }, function (g, el, e, H) {
+            var k = _sigClamp01(el / H), from = C.at(1.6, C.Ht * 0.7, 0), P = _hxP(from, at, k * k); g.position.set(P.x, P.y, P.z); g.rotation.set(0, C.yaw + Math.PI, 0); g.scale.setScalar(1 - (e > 0 ? 0.18 * (1 - Math.exp(-e / 80)) : 0));
+        });
+        _shDrop(C, 'sh_cuffs', ts * 0.8, { at: { x: 0, y: ts * 0.1, z: 0 }, h: ts * 1.2, ms: 160, out: 1000, foot: false, ry: _svYaw(C.F) });
+        _shDecal(C, _hxCrackTex(), C.sq * 0.95, 0x1a1410, { t0: 1, op: 0.8 }, function (m, el, e) { return e < 0 ? 0 : _pzEnv(e, 0, 50, 900, 1400); });
+        _shBurst(C, { color: _SH.steel, r: 1.0, sparks: [['steel-spark', 12, { tint: 0xffffff }], ['blood-drop', 4, { tint: null }]], shake: 'normal' });
+    }, { props: ['sh_fist', 'sh_cuffs'], tail: 1400 });
+
+    /* SWORD BEAM: the blade's own light leaves it as a crescent as tall as a man and runs the whole line; the floor is
+       scored behind it and each one it passes is cut in gold */
+    _shLook('swordBeam', function (C) {
+        var ts = C.ts, a = { x: C.A.x, y: C.Hc * 0.6, z: C.A.z }, far = { x: -C.D.x * ts * 2.2, y: C.Ht * 0.6, z: -C.D.z * ts * 2.2 };
+        if (!C.V.blind) _shProp(C, 'sh_sword', ts * 1.2, { out: 200, color: 0xfff2c0 }, function (g, el, e, H) { var k = _sigClamp01(el / H); g.position.set(C.A.x + C.D.x * -ts * 0.4, C.A.y + C.Hc * (0.7 + 0.5 * (1 - k)), C.A.z + C.D.z * -ts * 0.4); g.rotation.set(0, C.yaw + Math.PI / 2, -1.2 + 2.2 * k * k); });
+        _shCard(C, _shCrescentTex(), ts * 1.1, ts * 1.9, _SH.gold, { add: 1, flat: 1, order: 162 }, function (m, el, e, H) {
+            var s = H * 0.55, t = _sigClamp01((el - s) / Math.max(1, H * 0.45 + 180)), P = _hxP(a, far, t); m.position.set(P.x, P.y, P.z); m.rotation.set(0, C.yaw + Math.PI / 2, 0); m.scale.setScalar(0.7 + 0.6 * t); return el < s ? 0 : (t >= 1 ? 0 : 1);
+        });
+        _shBand(C, _hxBeamTex(), _SH.gold, { x: a.x, y: ts * 0.06, z: a.z }, { x: far.x, y: ts * 0.06, z: far.z }, ts * 0.22, { t0: 0.55, add: 1, op: 0.8, out: 500 });
+        _shSpr(C, _svStarTex(), ts * 1.4, 0xffffff, { add: 1, at: C.chest }, function (m, el, e) { if (e < 0) return 0; m.material.rotation = 0.6; m.scale.set(ts * 2.2, ts * 0.3, 1); return Math.max(0, 1 - e / 220); });
+        _shBurst(C, { color: _SH.gold, r: 1.2, sparks: [['steel-spark', 12, { tint: _SH.gold }]], shake: 'light' });
+    }, { props: ['sh_sword'], tail: 900, keep: ['impact', 'aoe', 'aura', 'bolt', 'beam', 'drainHop'] });
+
+    /* JACKPOT: the machine itself comes down on the middle square, its reels still turning; they stop on three sevens and
+       it pays out over every head in the nine */
+    _shLook('raceJackpot', function (C) {
+        var ts = C.ts;
+        _shDrop(C, 'sh_slot', ts * 1.6, { at: { x: 0, y: C.Ht + ts * 0.1, z: 0 }, h: ts * 5, ms: 320, out: 900, ry: _svYaw(C.F), fit: 'h' });
+        _shDecal(C, _svFeltTex(), C.sq * 3, 0xffffff, { t0: 0.2, out: 900, op: 0.5 });
+        _shArea(C, 1).forEach(function (w, i) {
+            _shSpray(C, _svCoinFaceTex(true), 6, { cols: [_SH.gold, 0xfff2a0], x: w.x, y: ts * 2.6, z: w.z, out: 0.5, up: -0.2, grav: 2.4, ms: 900, size: 0.9, wait: 60 + i * 30 });
+        });
+        _shSpr(C, _pzBurstTex('#ffffff', true), ts * 2, _SH.gold, { at: { x: 0, y: C.Ht + ts * 1.9, z: 0 } }, function (m, el, e) { if (e < 0) return 0; m.scale.setScalar(ts * (1 + 1.2 * _sigEaseOutBack(_sigClamp01(e / 220)))); m.material.rotation = e * 0.002; return _pzEnv(e, 0, 60, 500, 800); });
+        _shBurst(C, { color: _SH.gold, r: 2.4, ms: 500, i: 2.6, sparks: [['steel-spark', 16, { tint: _SH.gold }]], shake: 'hard' });
+    }, { props: ['sh_slot'], tail: 1500, keep: ['impact', 'aoe', 'aura', 'bolt', 'beam', 'drainHop'] });
+
+    /* MILK AND COOKIES: the plate is set down in the middle, a cookie goes up off it to every friend in reach and is eaten
+       in a puff of crumbs; a candle burns beside the plate */
+    _shLook('raceMilkAndCookies', function (C) {
+        var ts = C.ts, plate = C.at(0, 0, 0.7);
+        _shRise(C, 'sh_cookies', ts * 0.9, { at: plate, t0: 0, t1: 0.5, out: 1100, fit: 'w' });
+        _shRise(C, 'sh_candle', ts * 0.42, { at: { x: plate.x + ts * 0.5, y: 0, z: plate.z + ts * 0.2 }, t0: 0.1, t1: 0.6, out: 1100, fit: 'h' });
+        _shNear(C, 2, true).forEach(function (u, i) {
+            var to = { x: u.x, y: u.y + u.h * 0.9, z: u.z };
+            _shSpr(C, _shDotTex(), ts * 0.22, 0xc8873a, {}, function (m, el, e) { var t = _sigClamp01((e + 260 - i * 40) / 260), P = _hxP({ x: plate.x, y: ts * 0.3, z: plate.z }, to, t, { arc: ts * 0.8 }); m.position.set(P.x, P.y, P.z); return (t <= 0 || e > i * 40) ? 0 : 1; });
+            _shSpray(C, _shDotTex(), 6, { cols: [0xc8873a, 0x8a5a2a, 0xffffff], x: to.x, y: to.y, z: to.z, out: 0.5, up: 0.4, grav: 1.4, ms: 600, size: 0.5, wait: i * 40 });
+            _shSpray(C, _svHeartTex(), 3, { cols: [_SH.rose, _SH.heal], x: to.x, y: to.y, z: to.z, out: 0.3, up: 0.9, grav: 0.3, ms: 1000, wait: 100 + i * 40 });
+        });
+        _shBurst(C, { color: _SH.heal, r: 2.0, ms: 600, i: 1.5 });
+    }, { props: ['sh_cookies', 'sh_candle'], tail: 1500, keep: ['impact', 'aoe', 'aura', 'bolt', 'beam', 'drainHop'] });
+
+    /* ANTHEM: the banner goes up behind the singer and the song leaves her as a stave that runs out round the ring, a note
+       landing on every friend in reach */
+    _shLook('warCry', function (C) {
+        var ts = C.ts, back = { x: -C.D.z * ts * 0.8, y: 0, z: C.D.x * ts * 0.8 };
+        _shRise(C, 'sh_banner', ts * 2.0, { at: back, t0: 0, t1: 0.5, out: 1000, fit: 'h', ry: _svYaw(C.F), rz: 0, spz: 0 });
+        _shDecal(C, _svRingTex(), C.sq * 6.4, _SH.gold, { add: 1, t0: 1, op: 0.7 }, function (m, el, e) { if (e < 0) return 0; m.scale.setScalar(0.1 + 0.9 * _sigEaseOutCubic(_sigClamp01(e / 520))); return 0.8 * _pzEnv(e, 0, 60, 500, 1000); });
+        _shNear(C, 3, true).forEach(function (u, i) {
+            _shSpr(C, _mpNoteTex(0), ts * 0.42, i % 2 ? _SH.gold : _SH.rose, {}, function (m, el, e) { var t = _sigClamp01((e - i * 50) / 420), P = _hxP({ x: 0, y: C.Ht, z: 0 }, { x: u.x, y: u.y + u.h + ts * 0.25, z: u.z }, t, { arc: ts * 0.9 }); m.position.set(P.x, P.y + (t >= 1 ? Math.sin(e * 0.01) * ts * 0.05 : 0), P.z); return e < i * 50 ? 0 : _pzEnv(e, i * 50, i * 50 + 60, 1000, 1400); });
+        });
+        _shSpray(C, _svStarTex(), 12, { cols: [_SH.gold, 0xffffff], y: C.Ht, out: 1.2, up: 0.8, ms: 800 });
+        _shBurst(C, { color: _SH.gold, r: 2.6, ms: 520, i: 1.8, shake: 'light' });
+    }, { props: ['sh_banner'], tail: 1500 });
+
+    /* HEAL ALL: a bell is rung over the healer, and where its ring crosses a friend a column of green stands up and closes */
+    _shLook('healAll', function (C) {
+        var ts = C.ts;
+        _shProp(C, 'sh_bell', ts * 0.9, { out: 700, fit: 'h' }, function (g, el, e, H) { g.position.set(0, C.Ht + ts * 1.1, 0); g.rotation.set(0, _svYaw(C.F), Math.sin(el * 0.012) * 0.4 * (e > 0 ? Math.exp(-e / 400) : _sigClamp01(el / H))); g.scale.setScalar(_sigEaseOutBack(_sigClamp01(el / 220))); });
+        [0, 1, 2].forEach(function (i) { _shDecal(C, _svRingTex(), C.sq * 7, _SH.heal, { add: 1, t0: 1, op: 0.7 }, function (m, el, e) { var t = (e - i * 150) / 700; if (t < 0 || t > 1) return 0; m.scale.setScalar(0.05 + 0.95 * t); return 0.8 * (1 - t); }); });
+        _shNear(C, 9, true).forEach(function (u, i) {
+            _shBand(C, _hxBeamTex(), _SH.heal, { x: u.x, y: u.y, z: u.z }, { x: u.x, y: u.y + u.h + ts * 1.2, z: u.z }, ts * 0.7, { t0: 1, add: 1, op: 0.6, out: 600 });
+            _shSpray(C, _svStarTex(), 6, { cols: [_SH.heal, 0xffffff], x: u.x, y: u.y + u.h * 0.5, z: u.z, out: 0.4, up: 1.0, grav: 0.3, ms: 1000, wait: 80 });
+        });
+        _shBurst(C, { color: _SH.heal, r: 2.4, ms: 600, i: 1.8 });
+    }, { props: ['sh_bell'], tail: 1400 });
+
+    /* HEAL: a flask of the green tips over the friend's head and a cross of light stands in the body as it runs down */
+    _shLook('heal1', function (C) {
+        var ts = C.ts, top = { x: 0, y: C.Ht + ts * 0.6, z: 0 };
+        _shProp(C, 'sh_flask', ts * 0.6, { out: 500 }, function (g, el, e, H) { var k = _sigEaseOutBack(_sigClamp01(el / 240)), tip = _sigClamp01((el - H * 0.6) / Math.max(1, H * 0.4)); g.position.set(top.x + ts * 0.25, top.y, top.z); g.rotation.set(0, _svYaw(C.F), 2.2 * tip); g.scale.setScalar(Math.max(0.01, k)); });
+        _shBand(C, _hxBeamTex(), _SH.heal, top, { x: 0, y: ts * 0.1, z: 0 }, ts * 0.5, { t0: 0.7, add: 1, op: 0.75, out: 600, wave: 0.15 });
+        _shCard(C, _shPlusTex(), ts * 0.9, ts * 0.9, _SH.heal, { add: 1, at: C.chest }, function (m, el, e) { if (e < 0) return 0; m.scale.setScalar(0.5 + 0.7 * _sigEaseOutBack(_sigClamp01(e / 260))); return _pzEnv(e, 0, 80, 600, 1000); });
+        _shSpray(C, _svStarTex(), 12, { cols: [_SH.heal, 0xffffff], y: C.Ht * 0.5, out: 0.5, up: 1.0, grav: 0.3, ms: 1100 });
+        _shDecal(C, _svRingTex(), C.sq * 0.95, _SH.heal, { add: 1, t0: 0.3, out: 800, pulse: 0.01 });
+        _shBurst(C, { color: _SH.heal, r: 1.1, i: 1.8 });
+    }, { props: ['sh_flask'], tail: 1300 });
+
+    /* ──────── 📚 THE SHARED SPELLS, part 3: looks laid OVER a row's own (its old pieces stay) ──────── */
+    var _SH_KEEP = ['impact', 'aoe', 'aura', 'bolt', 'beam', 'drainHop'];
+
+    /* CAMOUFLAGE: a bush comes up round him and he goes down into it; leaves settle, two eyes look out */
+    _shLook('camouflage', function (C) {
+        var ts = C.ts;
+        _shRise(C, 'sh_bush', ts * 1.5, { t0: 0.1, t1: 0.8, out: 1100, fit: 'w' });
+        _shCard(C, _hxEyesTex(), ts * 0.5, ts * 0.2, 0xffffff, { at: C.at(0.55, ts * 0.7, 0), order: 163 }, function (m, el, e) { if (e < 200) return 0; return (Math.floor(e / 260) % 3 === 2 ? 0.1 : 1) * _pzEnv(e, 200, 260, 1000, 1200); });
+        _shSpray(C, _buLeafTex(), 14, { cols: [_SH.leaf, _SH.moss, 0x8ab84a], y: ts * 0.9, out: 1.0, up: 0.7, grav: 0.8, ms: 1100, size: 1.1 });
+        _shBurst(C, { color: _SH.leaf, r: 1.0, ring: false, i: 1.2 });
+    }, { props: ['sh_bush'], tail: 1400 });
+
+    /* RATIO'D: thumbs come down on the victim from every side, a dozen of them, turned over; the count over its head runs up */
+    _shLook('raceRatiod', function (C) {
+        var ts = C.ts, i;
+        for (i = 0; i < 7; i++) (function (i) {
+            var a = i / 7 * 6.283 + 0.4, from = { x: Math.cos(a) * ts * 2.4, y: C.Ht + ts * (1.2 + (i % 3) * 0.5), z: Math.sin(a) * ts * 2.4 }, to = { x: Math.cos(a) * ts * 0.35, y: C.Ht * (0.4 + (i % 3) * 0.22), z: Math.sin(a) * ts * 0.35 };
+            _shProp(C, 'sh_like', ts * 0.5, { color: i % 2 ? 0xff5a5a : 0x5a8aff }, function (g, el, e, H) { var s = H * (0.15 + i * 0.1), t = _sigClamp01((el - s) / Math.max(1, H - s + i * 30)), P = _hxP(from, to, t * t); g.position.set(P.x, P.y, P.z); g.rotation.set(0, _svYaw(C.F), Math.PI); return el < s ? 0 : 1 - _sigClamp01((e - 300 - i * 30) / 250); });
+        })(i);
+        _shBurst(C, { color: 0x5a8aff, r: 1.1, i: 1.4, shake: 'light' });
+    }, { props: ['sh_like'], tail: 1000, keep: _SH_KEEP });
+
+    /* EYEWITNESS and OUT OF THE DARK: the one photograph. A flash off an old box camera, and the print of it flutters down blurred */
+    function _shPhoto(C) {
+        var ts = C.ts, cam = C.at(1.3, C.Ht * 0.8, 0.5);
+        _shHold(C, 'sh_camera', ts * 0.55, { at: cam, ry: Math.atan2(-cam.x, -cam.z), t0: 0.2, out: 500, bob: 0.02 });
+        _shSpr(C, _pzCameraFlashTex(), ts * 3, 0xffffff, { add: 1, at: cam }, function (m, el, e) { return e < 0 ? 0 : Math.max(0, 1 - e / 200); });
+        _shCard(C, _shPhotoTex(), ts * 0.6, ts * 0.7, 0xffffff, { order: 163 }, function (m, el, e) { if (e < 120) return 0; var t = _sigClamp01((e - 120) / 1100); m.position.set(Math.sin(t * 9) * ts * 0.25 + C.D.x * ts * 0.6, C.Ht + ts * (0.9 - 0.9 * t), C.D.z * ts * 0.6); m.rotateZ(Math.sin(t * 7) * 0.4); return _pzEnv(e, 120, 200, 1000, 1300); });
+    }
+    _shLook('raceEyewitness', _shPhoto, { props: ['sh_camera'], tail: 1400, keep: _SH_KEEP });
+    _shLook('raceOutOfTheDark', _shPhoto, { props: ['sh_camera'], tail: 1400, keep: _SH_KEEP });
+
+    /* DOSED: a red party cup is handed over, tips, and what was in it goes up their legs in colours */
+    _shLook('raceDosed', function (C) {
+        var ts = C.ts;
+        _shToss(C, 'sh_cup', ts * 0.42, { to: C.at(0.3, C.Ht * 0.8, 0), t0: 0.3, arc: ts * 0.5, ry: 0, spz: 0.004, out: 500 });
+        _shDecal(C, _hxSpiralTex(), C.sq * 0.95, 0xb06aff, { add: 1, spin: 0.01, t0: 1, op: 0.7 }, function (m, el, e) { return e < 0 ? 0 : _pzEnv(e, 0, 120, 900, 1300); });
+        _shSpray(C, _hxBubbleTex(), 12, { cols: [0xb06aff, 0x6affb0, 0xff8ad8], y: C.Ht * 0.3, out: 0.5, up: 1.0, grav: 0.2, ms: 1100 });
+    }, { props: ['sh_cup'], tail: 1300, keep: _SH_KEEP });
+
+    /* ──────── 🧱 THE CODE SHAPES: which models each look's cast warms (the swaps themselves stand in the looks, marked THE CODE SHAPES (12-04)) ──────── */
+    (function () {
+        var N = { raceHarvestHook: ['sh_sickle'], raceHornHook: ['sh_horn'], raceHornToss: ['sh_horn'], raceRocketToss: ['sh_moon'], sigHalligan: ['sh_crowbar'], goRainspout: ['sh_statue'],
+            goDesignateTarget: ['sh_binoc'], raceArtilleryStrike: ['sh_shell'], goHatchetThrow: ['sh_hatchet'], goTissueSample: ['sh_flask'], goMirrorSplinter: ['sh_mirror'],
+            goUpTheAppleTree: ['sh_tree', 'sh_appletree'], raceBodyCheck: ['sh_shield'], goRunaway: ['sh_train'], goScabbard: ['sh_scabbard'], goHonourBlow: ['sh_greatsword'],
+            goBirchSwitch: ['sh_broom'], goKrampusChains: ['sh_bell', 'sh_cuffs'], goNeuralyzer: ['sh_neural'], goCordyceps: ['sh_mushroom'], goGraveWhisper: ['sh_tomb'],
+            goGiantsHand: ['sh_fist'], goAzazelsForge: ['sh_anvil', 'sh_hammer'], goKneel: ['sh_throne'], goCrushingWill: ['sh_fist'] };
+        Object.keys(N).forEach(function (id) { _shNeeds(id, N[id]); });
+    })();
+    /* ════ end of THE SHARED SPELLS AND THE CODE SHAPES ════ */
 
     return {
         _rvCtxNow: function () { return _rvCtx; },   // THE RIOT PASS: three-vfx.js spawn() reads the spawning spell
