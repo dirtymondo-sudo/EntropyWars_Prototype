@@ -87,54 +87,54 @@ const ThreeRenderer = (function () {
             'EW_KTX2_P EW_LAMP_HALOS EW_LAMP_LIGHT_MAX EW_LAND_NOW EW_LIB_BAKE_ONE EW_LIB_BAKE_WHOLE EW_LIGHTS_EVERY_PIXEL EW_LOAD_DRAW_ALL EW_LOAD_N8AO ' +
             'EW_LOAD_QUARKS EW_LOD_LAND_RESCAN EW_LS_AURA_TUNE EW_LT_WARM EW_MAP_META EW_MAP_PICS EW_MASK_CHUNK_FULL_WALK EW_MASK_FILE_ANY_ADD EW_MASK_FULL_WALK ' +
             'EW_MASK_LIST_OFF EW_MASK_NO_BUNDLES EW_MASK_SCAN_ALL EW_MEM_MB EW_MENU_BIOME EW_MENU_CINE_SCALE EW_MENU_NO_POST EW_MH_CHEST EW_MH_EYE_PACK ' +
-            'EW_MH_FACIAL_HAIR EW_MH_HAIR_MATS EW_MH_LIPS EW_MH_LOOKS EW_MH_MAKEUP EW_MH_WEAR EW_MH_WEAR_CATS EW_MH_WEAR_MULTI EW_MM_DROP_ALL_AT_ONCE ' +
-            'EW_MM_READ_EVERY_4S EW_MM_WALK_WHOLE EW_MOBILE EW_MODEL_DIFFUSE EW_MOUTH_REST EW_MPFB_BODIES EW_MPFB_BODY_SLIDERS EW_MPFB_DEFAULT_FACES ' +
-            'EW_MPFB_FACE_KEYS EW_MPFB_FACE_PRESETS EW_MPFB_FACE_SLIDERS EW_N8AO EW_NECKWEAR_STYLES EW_NO_3D_BATS EW_NO_ACTOR_VFX EW_NO_AIR_DEATH EW_NO_ANIMALS ' +
-            'EW_NO_ANIM_GATE EW_NO_AOE_FRAME EW_NO_AP_TALLY EW_NO_ARM_CLEAR EW_NO_AR_BRUSH EW_NO_AR_VFX EW_NO_ASSET_MANIFEST EW_NO_ASSET_MOVES EW_NO_ASSET_STORE ' +
-            'EW_NO_AUTO_EXPOSURE EW_NO_BALL_RETURN EW_NO_BATTLE_CYCLE EW_NO_BIG_READ EW_NO_BITMAPS EW_NO_BOARD_FOG EW_NO_BREAKABLE EW_NO_BUNDLES ' +
-            'EW_NO_BUTTERFLY_VFX EW_NO_BU_VFX EW_NO_BVH EW_NO_CALM_LOOK EW_NO_CAR_PACK EW_NO_CHESS_SET EW_NO_CITY_DOORS EW_NO_CITY_LOOK EW_NO_CLAYMATION ' +
-            'EW_NO_CLAY_BOIL EW_NO_CLAY_VFX EW_NO_CLEAN_READ EW_NO_CLEAR_ANGLE EW_NO_CLEAR_BOARD EW_NO_CLEAR_DROP EW_NO_CLEAR_SHOT EW_NO_CLIFF_CUT EW_NO_CLOSE_VIEW ' +
-            'EW_NO_CLOTH_COLLIDE EW_NO_COBWEB_HANG EW_NO_COMBO_PIECES EW_NO_COVER EW_NO_CROP_FIELDS EW_NO_CROP_VARY EW_NO_CUT EW_NO_CUTSCENES EW_NO_DAPPLE ' +
-            'EW_NO_DEATH_CAM EW_NO_DECOR_GLB EW_NO_DELIVERY_VFX EW_NO_DEMI_DIRECTOR EW_NO_DEMI_VFX EW_NO_DEPTH_FIT EW_NO_DISTRICT_LOOKS EW_NO_DOLL_VFX ' +
-            'EW_NO_DOOR_CLEAR EW_NO_ENTROPY_STYLE EW_NO_FACILITY_SCENERY EW_NO_FIELD_FALLS EW_NO_FIELD_FRAME EW_NO_FIELD_GAP EW_NO_FIELD_MOUND EW_NO_FIELD_PATCH ' +
-            'EW_NO_FIELD_RUNOFF EW_NO_FIELD_SKINS EW_NO_FILTER_LOOK EW_NO_FIT_MEMO EW_NO_FLORA EW_NO_FLORA_COMPOSE EW_NO_FLORA_FIELD EW_NO_FLORA_PROPS ' +
-            'EW_NO_FLORA_SCENES EW_NO_FLORA_STONES EW_NO_FLORA_SWAP EW_NO_FLORA_TREES EW_NO_FLORA_ZONES EW_NO_FLYER_AIM EW_NO_FLYER_PIVOT EW_NO_FOG_SHARE ' +
-            'EW_NO_FOLD EW_NO_FREEZE EW_NO_FROG_VFX EW_NO_FT_VFX EW_NO_FX_BATCH EW_NO_GEAR_WEAR EW_NO_GLASS_NEON_DEATH EW_NO_GLASS_SAINT_VFX EW_NO_GLIDE_KEEP ' +
-            'EW_NO_GLIDE_RETARGET EW_NO_GN_PARTS EW_NO_GN_VFX EW_NO_GPU_TEXT EW_NO_GRASS_AUTO EW_NO_GRASS_FIELD EW_NO_GRASS_MASS EW_NO_GRASS_PAST EW_NO_GRASS_SLICE ' +
-            'EW_NO_GROUND_RULES EW_NO_GROUP_GUARD EW_NO_GROUP_RUNS EW_NO_GUARD_CARRY EW_NO_GUARD_CUT EW_NO_GUARD_HOLD EW_NO_GUARD_LANDING EW_NO_HALLOWEEN_PACK ' +
-            'EW_NO_HAND_ORBIT EW_NO_HDR_BLOOM EW_NO_HEAD_ROOM EW_NO_HELD_PROPS EW_NO_HELD_WEAPON_FX EW_NO_HELLMIND_VFX EW_NO_HGT_VFX EW_NO_HIT_SIDE ' +
-            'EW_NO_HIT_SIDE_D EW_NO_HL_BACKING EW_NO_HL_GHOST EW_NO_HM_VFX EW_NO_HM_WINGS EW_NO_HORROR_VFX EW_NO_HOURGLASS_VFX EW_NO_HP_TRAIL EW_NO_HQ_FALLS ' +
-            'EW_NO_HQ_GRASS EW_NO_HQ_MINIMAP EW_NO_HY_VFX EW_NO_IF_VFX EW_NO_IF_WIRES EW_NO_IMITATION EW_NO_IMPACT_HOLD EW_NO_INSTRUMENTS EW_NO_INST_SHARE ' +
-            'EW_NO_INTRO EW_NO_JANUS_VFX EW_NO_KEY_CAM EW_NO_KEY_LIGHT EW_NO_KNOCK EW_NO_KTX2 EW_NO_LATE_LOOK EW_NO_LEAVE_SWEEP EW_NO_LENS_AT_CUT EW_NO_LENS_FLOOR ' +
-            'EW_NO_LIBRARIAN_VFX EW_NO_LIGHT_MATCH EW_NO_LIGHT_RIG EW_NO_LITTER EW_NO_LIVE_PORTRAITS EW_NO_LOD EW_NO_LONGTAIL_VFX EW_NO_LOW_SHEET_CAP ' +
-            'EW_NO_LS_OUTLINE_AURA EW_NO_MAP_MOTION EW_NO_MARKS_DEFORM EW_NO_MEM_BUDGET EW_NO_MENU_FADE EW_NO_MENU_SCENE EW_NO_MENU_SWEEP EW_NO_METRO_PACK ' +
-            'EW_NO_MODEL_PORTRAITS EW_NO_MODEL_QUEUE EW_NO_MONARCH_VFX EW_NO_MORPH_KEEP EW_NO_MOVING_SHEETS EW_NO_MTNC_VFX EW_NO_NATURAL_ROCK ' +
-            'EW_NO_NEAREST_GRAD_FIX EW_NO_NEAR_FIRST EW_NO_NEON_HIT_VFX EW_NO_NEON_VFX EW_NO_NINJA_VFX EW_NO_NODE_POST EW_NO_NOISE_WASH EW_NO_NR5_VFX ' +
-            'EW_NO_NUMBER_WAIT EW_NO_OB_VFX EW_NO_OCEAN_PACK EW_NO_OCTO_VFX EW_NO_ONE_AIR EW_NO_ONE_MOVE EW_NO_ONE_WRITE EW_NO_OPEN_CUT EW_NO_OPEN_SKY ' +
-            'EW_NO_OPT_ASSETS EW_NO_ORIGAMI_FIGHT EW_NO_ORIGAMI_VFX EW_NO_OR_VFX EW_NO_OVERHEAD_FADE EW_NO_PACK_PIZZA EW_NO_PAINTED_SKY EW_NO_PANEL_CENTRE ' +
-            'EW_NO_PANEL_LIFT EW_NO_PANEL_SUB_LOWER EW_NO_PARALLAX EW_NO_PB_PREVIEW EW_NO_PB_VFX EW_NO_PL_CULL EW_NO_PORTALS EW_NO_QUARKS_NODE EW_NO_QUEST_MARK ' +
-            'EW_NO_QUIET_COMPILE EW_NO_RACE_LOOKS EW_NO_RAIL_CENTRE EW_NO_RAT_COURT EW_NO_RAT_VFX EW_NO_REAL_WATER EW_NO_REFIT_WIDEN_ONLY EW_NO_REWARM ' +
-            'EW_NO_RIDE_ALONG EW_NO_RIG_CARRY EW_NO_RIG_LANE EW_NO_RIOT_VFX EW_NO_RIOT_VFX_B EW_NO_RIOT_VFX_C EW_NO_RIOT_VFX_D EW_NO_ROUND EW_NO_ROUND_FRAME ' +
-            'EW_NO_ROUND_PAINT_WARP EW_NO_ROUND_PATCH EW_NO_SAFE_TEXTURES EW_NO_SATURN_VFX EW_NO_SCENE_LOOKS EW_NO_SCORE_POP EW_NO_SEDAN_IDLE EW_NO_SHADER_CACHE ' +
-            'EW_NO_SHADER_KEEP EW_NO_SHADOW_HEAL EW_NO_SHAPE_KEYS EW_NO_SHARED_REFS EW_NO_SHARED_SHEETS EW_NO_SHEET_WARM EW_NO_SHIELD_FRAME EW_NO_SHORE_BLEND ' +
-            'EW_NO_SHOT_GRAMMAR EW_NO_SHOT_HOLD EW_NO_SHOT_LENS EW_NO_SHOVEL_DIG EW_NO_SHOWBIZ_VFX EW_NO_SKATER_VFX EW_NO_SKIN_PICK EW_NO_SLUG_VFX ' +
-            'EW_NO_SMALL_PROP_CAP EW_NO_SNOWMAN_VFX EW_NO_SOFT_CANVAS EW_NO_SPELL_SKY EW_NO_SSAO EW_NO_STAGE_STYLE EW_NO_STAIRS_PACK EW_NO_STEADY_BOARD ' +
-            'EW_NO_STEADY_CRANE EW_NO_STEEP_CLIFF EW_NO_STOP_MOTION EW_NO_STRADDLE EW_NO_STRAIGHT_SIDE EW_NO_STRATA_MERGE EW_NO_STREAMER_VFX EW_NO_TANGRAM_VFX ' +
-            'EW_NO_TD_FAN EW_NO_TD_VFX EW_NO_TERRAIN_RISE EW_NO_TITLE_WARM EW_NO_TOPIARY_CRUMBLE EW_NO_TOPIARY_VFX EW_NO_TRADES_VFX EW_NO_TRAPS_PACK ' +
-            'EW_NO_TRIP_SHEETS EW_NO_TRUE_DRAPE EW_NO_TV_VFX EW_NO_TWIN_SHARE EW_NO_UFO_HUNT EW_NO_UNIT_INK EW_NO_UNIT_POP EW_NO_UNIT_RIM EW_NO_VE_VFX ' +
-            'EW_NO_VFX_CLEANUP EW_NO_VIRUS_VFX EW_NO_VISTAS EW_NO_VTUBER_VFX EW_NO_WEAPON_SWITCH EW_NO_WEAPON_WARM EW_NO_WENDIGO_VFX EW_NO_XMAS_PACK ' +
-            'EW_NO_ZONE_DECALS EW_NO_ZONE_LOOKS EW_NO_ZONE_STEPS EW_NZ_GROUND EW_NZ_SLOW EW_NZ_WASH EW_OCC_NO_KEEP EW_OCEAN_STILL EW_OLD_MAP EW_OLD_POST ' +
-            'EW_OLD_ROAD_STRIP EW_OUTER_FRONT EW_OUTER_GROUPS EW_OUTER_STYLES EW_OUTFIT_STYLES EW_PANT_HEMS EW_PATTERNS EW_PB_VFX_NO_GEOM EW_PERF_LOW EW_PERF_MODE ' +
-            'EW_PLATE_ANIM_MS EW_PLATE_DEPTH_ALL EW_PLATE_PILE EW_PL_HOLD EW_PL_LOG EW_POP EW_PP_LIB EW_PRESS_TURN_HOLD_LOCAL EW_PREVIEW EW_PROC_EYES ' +
+            'EW_MH_FACIAL_HAIR EW_MH_HAIR_MATS EW_MH_LIPS EW_MH_LOOKS EW_MH_MAKEUP EW_MH_WEAR EW_MH_WEAR_CATS EW_MH_WEAR_MULTI EW_MM_DISPOSE_WORN ' +
+            'EW_MM_DROP_ALL_AT_ONCE EW_MM_READ_EVERY_4S EW_MM_WALK_WHOLE EW_MOBILE EW_MODEL_DIFFUSE EW_MOUTH_REST EW_MPFB_BODIES EW_MPFB_BODY_SLIDERS ' +
+            'EW_MPFB_DEFAULT_FACES EW_MPFB_FACE_KEYS EW_MPFB_FACE_PRESETS EW_MPFB_FACE_SLIDERS EW_N8AO EW_NECKWEAR_STYLES EW_NO_3D_BATS EW_NO_ACTOR_VFX ' +
+            'EW_NO_AIR_DEATH EW_NO_ANIMALS EW_NO_ANIM_GATE EW_NO_AOE_FRAME EW_NO_AP_TALLY EW_NO_ARM_CLEAR EW_NO_AR_BRUSH EW_NO_AR_VFX EW_NO_ASSET_MANIFEST ' +
+            'EW_NO_ASSET_MOVES EW_NO_ASSET_STORE EW_NO_AUTO_EXPOSURE EW_NO_BALL_RETURN EW_NO_BATTLE_CYCLE EW_NO_BIG_READ EW_NO_BITMAPS EW_NO_BOARD_FOG ' +
+            'EW_NO_BREAKABLE EW_NO_BUNDLES EW_NO_BUTTERFLY_VFX EW_NO_BU_VFX EW_NO_BVH EW_NO_CALM_LOOK EW_NO_CAR_PACK EW_NO_CHESS_SET EW_NO_CITY_DOORS ' +
+            'EW_NO_CITY_LOOK EW_NO_CLAYMATION EW_NO_CLAY_BOIL EW_NO_CLAY_VFX EW_NO_CLEAN_READ EW_NO_CLEAR_ANGLE EW_NO_CLEAR_BOARD EW_NO_CLEAR_DROP EW_NO_CLEAR_SHOT ' +
+            'EW_NO_CLIFF_CUT EW_NO_CLOSE_VIEW EW_NO_CLOTH_COLLIDE EW_NO_COBWEB_HANG EW_NO_COMBO_PIECES EW_NO_COVER EW_NO_CROP_FIELDS EW_NO_CROP_VARY EW_NO_CUT ' +
+            'EW_NO_CUTSCENES EW_NO_DAPPLE EW_NO_DEATH_CAM EW_NO_DECOR_GLB EW_NO_DELIVERY_VFX EW_NO_DEMI_DIRECTOR EW_NO_DEMI_VFX EW_NO_DEPTH_FIT ' +
+            'EW_NO_DISTRICT_LOOKS EW_NO_DOLL_VFX EW_NO_DOOR_CLEAR EW_NO_ENTROPY_STYLE EW_NO_FACILITY_SCENERY EW_NO_FIELD_FALLS EW_NO_FIELD_FRAME EW_NO_FIELD_GAP ' +
+            'EW_NO_FIELD_MOUND EW_NO_FIELD_PATCH EW_NO_FIELD_RUNOFF EW_NO_FIELD_SKINS EW_NO_FILTER_LOOK EW_NO_FIT_MEMO EW_NO_FLORA EW_NO_FLORA_COMPOSE ' +
+            'EW_NO_FLORA_FIELD EW_NO_FLORA_PROPS EW_NO_FLORA_SCENES EW_NO_FLORA_STONES EW_NO_FLORA_SWAP EW_NO_FLORA_TREES EW_NO_FLORA_ZONES EW_NO_FLYER_AIM ' +
+            'EW_NO_FLYER_PIVOT EW_NO_FOG_SHARE EW_NO_FOLD EW_NO_FREED_SHEET_HEAL EW_NO_FREEZE EW_NO_FROG_VFX EW_NO_FT_VFX EW_NO_FX_BATCH EW_NO_GEAR_WEAR ' +
+            'EW_NO_GLASS_NEON_DEATH EW_NO_GLASS_SAINT_VFX EW_NO_GLIDE_KEEP EW_NO_GLIDE_RETARGET EW_NO_GN_PARTS EW_NO_GN_VFX EW_NO_GPU_TEXT EW_NO_GRASS_AUTO ' +
+            'EW_NO_GRASS_FIELD EW_NO_GRASS_MASS EW_NO_GRASS_PAST EW_NO_GRASS_SLICE EW_NO_GROUND_RULES EW_NO_GROUP_GUARD EW_NO_GROUP_RUNS EW_NO_GUARD_CARRY ' +
+            'EW_NO_GUARD_CUT EW_NO_GUARD_HOLD EW_NO_GUARD_LANDING EW_NO_HALLOWEEN_PACK EW_NO_HAND_ORBIT EW_NO_HDR_BLOOM EW_NO_HEAD_ROOM EW_NO_HELD_PROPS ' +
+            'EW_NO_HELD_WEAPON_FX EW_NO_HELLMIND_VFX EW_NO_HGT_VFX EW_NO_HIT_SIDE EW_NO_HIT_SIDE_D EW_NO_HL_BACKING EW_NO_HL_GHOST EW_NO_HM_VFX EW_NO_HM_WINGS ' +
+            'EW_NO_HORROR_VFX EW_NO_HOURGLASS_VFX EW_NO_HP_TRAIL EW_NO_HQ_FALLS EW_NO_HQ_GRASS EW_NO_HQ_MINIMAP EW_NO_HY_VFX EW_NO_IF_VFX EW_NO_IF_WIRES ' +
+            'EW_NO_IMITATION EW_NO_IMPACT_HOLD EW_NO_INSTRUMENTS EW_NO_INST_SHARE EW_NO_INTRO EW_NO_JANUS_VFX EW_NO_KEY_CAM EW_NO_KEY_LIGHT EW_NO_KNOCK EW_NO_KTX2 ' +
+            'EW_NO_LATE_LOOK EW_NO_LEAVE_SWEEP EW_NO_LENS_AT_CUT EW_NO_LENS_FLOOR EW_NO_LIBRARIAN_VFX EW_NO_LIGHT_MATCH EW_NO_LIGHT_RIG EW_NO_LITTER ' +
+            'EW_NO_LIVE_PORTRAITS EW_NO_LOD EW_NO_LONGTAIL_VFX EW_NO_LOW_SHEET_CAP EW_NO_LS_OUTLINE_AURA EW_NO_MAP_MOTION EW_NO_MARKS_DEFORM EW_NO_MEM_BUDGET ' +
+            'EW_NO_MENU_FADE EW_NO_MENU_SCENE EW_NO_MENU_SWEEP EW_NO_METRO_PACK EW_NO_MODEL_PORTRAITS EW_NO_MODEL_QUEUE EW_NO_MONARCH_VFX EW_NO_MORPH_KEEP ' +
+            'EW_NO_MOVING_SHEETS EW_NO_MTNC_VFX EW_NO_NATURAL_ROCK EW_NO_NEAREST_GRAD_FIX EW_NO_NEAR_FIRST EW_NO_NEON_HIT_VFX EW_NO_NEON_VFX EW_NO_NINJA_VFX ' +
+            'EW_NO_NODE_POST EW_NO_NOISE_WASH EW_NO_NR5_VFX EW_NO_NUMBER_WAIT EW_NO_OB_VFX EW_NO_OCEAN_PACK EW_NO_OCTO_VFX EW_NO_ONE_AIR EW_NO_ONE_MOVE ' +
+            'EW_NO_ONE_WRITE EW_NO_OPEN_CUT EW_NO_OPEN_SKY EW_NO_OPT_ASSETS EW_NO_ORIGAMI_FIGHT EW_NO_ORIGAMI_VFX EW_NO_OR_VFX EW_NO_OVERHEAD_FADE EW_NO_PACK_PIZZA ' +
+            'EW_NO_PAINTED_SKY EW_NO_PANEL_CENTRE EW_NO_PANEL_LIFT EW_NO_PANEL_SUB_LOWER EW_NO_PARALLAX EW_NO_PB_PREVIEW EW_NO_PB_VFX EW_NO_PL_CULL EW_NO_PORTALS ' +
+            'EW_NO_QUARKS_NODE EW_NO_QUEST_MARK EW_NO_QUIET_COMPILE EW_NO_RACE_LOOKS EW_NO_RAIL_CENTRE EW_NO_RAT_COURT EW_NO_RAT_VFX EW_NO_REAL_WATER ' +
+            'EW_NO_REFIT_WIDEN_ONLY EW_NO_REWARM EW_NO_RIDE_ALONG EW_NO_RIG_CARRY EW_NO_RIG_LANE EW_NO_RIOT_VFX EW_NO_RIOT_VFX_B EW_NO_RIOT_VFX_C EW_NO_RIOT_VFX_D ' +
+            'EW_NO_ROUND EW_NO_ROUND_FRAME EW_NO_ROUND_PAINT_WARP EW_NO_ROUND_PATCH EW_NO_SAFE_TEXTURES EW_NO_SATURN_VFX EW_NO_SCENE_LOOKS EW_NO_SCORE_POP ' +
+            'EW_NO_SEDAN_IDLE EW_NO_SHADER_CACHE EW_NO_SHADER_KEEP EW_NO_SHADOW_HEAL EW_NO_SHAPE_KEYS EW_NO_SHARED_REFS EW_NO_SHARED_SHEETS EW_NO_SHARED_VFX ' +
+            'EW_NO_SHEET_WARM EW_NO_SHIELD_FRAME EW_NO_SHORE_BLEND EW_NO_SHOT_GRAMMAR EW_NO_SHOT_HOLD EW_NO_SHOT_LENS EW_NO_SHOVEL_DIG EW_NO_SHOWBIZ_VFX ' +
+            'EW_NO_SKATER_VFX EW_NO_SKIN_PICK EW_NO_SLUG_VFX EW_NO_SMALL_PROP_CAP EW_NO_SNOWMAN_VFX EW_NO_SOFT_CANVAS EW_NO_SPELL_SKY EW_NO_SSAO EW_NO_STAGE_STYLE ' +
+            'EW_NO_STAIRS_PACK EW_NO_STEADY_BOARD EW_NO_STEADY_CRANE EW_NO_STEEP_CLIFF EW_NO_STOP_MOTION EW_NO_STRADDLE EW_NO_STRAIGHT_SIDE EW_NO_STRATA_MERGE ' +
+            'EW_NO_STREAMER_VFX EW_NO_TANGRAM_VFX EW_NO_TD_FAN EW_NO_TD_VFX EW_NO_TERRAIN_RISE EW_NO_TITLE_WARM EW_NO_TOPIARY_CRUMBLE EW_NO_TOPIARY_VFX ' +
+            'EW_NO_TRADES_VFX EW_NO_TRAPS_PACK EW_NO_TRIP_SHEETS EW_NO_TRUE_DRAPE EW_NO_TV_VFX EW_NO_TWIN_SHARE EW_NO_UFO_HUNT EW_NO_UNIT_INK EW_NO_UNIT_POP ' +
+            'EW_NO_UNIT_RIM EW_NO_VE_VFX EW_NO_VFX_CLEANUP EW_NO_VIRUS_VFX EW_NO_VISTAS EW_NO_VTUBER_VFX EW_NO_WEAPON_SWITCH EW_NO_WEAPON_WARM EW_NO_WENDIGO_VFX ' +
+            'EW_NO_XMAS_PACK EW_NO_ZONE_DECALS EW_NO_ZONE_LOOKS EW_NO_ZONE_STEPS EW_NZ_GROUND EW_NZ_SLOW EW_NZ_WASH EW_OCC_NO_KEEP EW_OCEAN_STILL EW_OLD_MAP ' +
+            'EW_OLD_POST EW_OLD_ROAD_STRIP EW_OUTER_FRONT EW_OUTER_GROUPS EW_OUTER_STYLES EW_OUTFIT_STYLES EW_PANT_HEMS EW_PATTERNS EW_PB_VFX_NO_GEOM EW_PERF_LOW ' +
+            'EW_PERF_MODE EW_PLATE_ANIM_MS EW_PLATE_DEPTH_ALL EW_PLATE_PILE EW_PL_HOLD EW_PL_LOG EW_POP EW_PP_LIB EW_PRESS_TURN_HOLD_LOCAL EW_PREVIEW EW_PROC_EYES ' +
             'EW_PROC_ONE_MODEL EW_PT_LIVE_COPY EW_PT_LIVE_STEADY EW_QUARKS EW_RACE_BIOMES EW_RACE_LOOKS_ARE_DEFAULT EW_RAIL_NO_FOLLOW EW_RAYS_ANY_LIGHT ' +
             'EW_REFLECT_ALWAYS EW_REF_TRACE EW_RETIRED_CLOTHES EW_RIG_LIST_EVERY_ADD EW_RIG_NO_PREGROW EW_RIG_PREGROW_BIG_ONLY EW_RIG_SLOTS_IN_ORDER ' +
             'EW_RIG_WALK_EVERY EW_RIM EW_RISE_MS EW_ROAD_STYLE EW_SAVE_SETUP EW_SC_WARM_IN_PLAY EW_SEDAN_IDLE EW_SEDAN_IDLE_AT EW_SHADOW_CHUNK_ALL ' +
             'EW_SHADOW_KEY_EVERY EW_SHADOW_REACH_LOOSE EW_SHADOW_REACH_OFF EW_SHAPE_EARS EW_SHAPE_HEADS EW_SHEET_ANY_DENSITY EW_SHEET_REAL_SIZE EW_SHOW_DIAG ' +
-            'EW_SIM_CLOCK_BUDGET_MS EW_SIM_DOM_RENDER_MS EW_SIM_NO_RENDER EW_SIM_VIRTUAL_CLOCK EW_SOFT_CANVAS EW_SPELL_WEAPON EW_SPSA_HOLD_GATE ' +
-            'EW_SPSA_NO_AUTO_GATE EW_SPSA_NO_PROMOTE EW_STYLE_MASK_PROPS EW_SUN_SMOOTH EW_SUPER_RACES EW_SYNC_PIPES EW_TERRAIN_ALL_SAMPLES EW_TERRAIN_COLORS ' +
-            'EW_TEXT_LIB EW_TIMER_WATCH_OFF EW_TRAIN_KEYS EW_TURBO_FRAME_MS EW_WALK_KEEP_UNITS EW_WALK_STYLES EW_WARM_COMPILE EW_WARM_FAKE EW_WARM_FLY_ALL ' +
-            'EW_WARM_NO_RESTART EW_WARM_OWN_CTX EW_WARM_RAW_LAMPS EW_WEAPONS EW_WEAPON_STYLE EW_WEAR_BANDS EW_WEAR_GROUPS EW_WEAR_LAYER_OF EW_WEAR_SHELVES ' +
-            'EW_WEAR_SLOTS EW_WHY_PASS EW_WINGS_STYLES EW_WORLD_MODE EW_WORLD_STAB EW_WPN_TWEAK EW_ZSEP_LAST EW_mapsForRace EW_racesForBiome').split(' ');
+            'EW_SH_SHOW EW_SH_WARM EW_SIM_CLOCK_BUDGET_MS EW_SIM_DOM_RENDER_MS EW_SIM_NO_RENDER EW_SIM_VIRTUAL_CLOCK EW_SOFT_CANVAS EW_SPELL_WEAPON ' +
+            'EW_SPSA_HOLD_GATE EW_SPSA_NO_AUTO_GATE EW_SPSA_NO_PROMOTE EW_STYLE_MASK_PROPS EW_SUN_SMOOTH EW_SUPER_RACES EW_SYNC_PIPES EW_TERRAIN_ALL_SAMPLES ' +
+            'EW_TERRAIN_COLORS EW_TEXT_LIB EW_TIMER_WATCH_OFF EW_TRAIN_KEYS EW_TURBO_FRAME_MS EW_WALK_KEEP_UNITS EW_WALK_STYLES EW_WARM_COMPILE EW_WARM_FAKE ' +
+            'EW_WARM_FLY_ALL EW_WARM_NO_RESTART EW_WARM_OWN_CTX EW_WARM_RAW_LAMPS EW_WEAPONS EW_WEAPON_STYLE EW_WEAR_BANDS EW_WEAR_GROUPS EW_WEAR_LAYER_OF ' +
+            'EW_WEAR_SHELVES EW_WEAR_SLOTS EW_WHY_PASS EW_WINGS_STYLES EW_WORLD_MODE EW_WORLD_STAB EW_WPN_TWEAK EW_ZSEP_LAST EW_mapsForRace EW_racesForBiome').split(' ');
         for (var i = 0; i < names.length; i++) {
             var k = names[i];
             try { if (k && !(k in window)) Object.defineProperty(window, k, { value: undefined, writable: true, configurable: true, enumerable: false }); } catch (e) {}
@@ -49198,6 +49198,24 @@ const ThreeRenderer = (function () {
             try { im.close(); _mmBmpClosed++; _mmBmpClosedB += b; } catch (x) {}
         }
     }
+    /* THE WORN LOOKS STAY (2026-12-04, mondo's black battle on WebGPU: "Texture with '' label has been destroyed" in Queue::submit,
+       after "[MEM] 1418 of 700 MB, dropping 48 idle file(s)"). A file counts as idle when nothing drawn holds its SHAPES, but a
+       drawn thing can still wear its LOOK: a static batch draws the file's material on a merged shape of its own, a copy keeps the
+       file's sheets. Dropping the file disposed those looks and sheets under it; the classic renderer simply uploads a disposed
+       sheet again, the node renderer kept drawing the freed GPU copy (see THE FREED SHEET HEAL) and every frame's submit was
+       refused: a black screen. A drop now leaves every material the last worn walk saw on a drawn thing, and every sheet such a
+       material (or a drawn thing directly) wears, alone; the rest of the file goes as before. Off: window.EW_MM_DISPOSE_WORN. */
+    function _mmKeepWorn(mats, texs) {
+        var W = _mmWornRef;
+        if (!W || (typeof window !== 'undefined' && window.EW_MM_DISPOSE_WORN)) return { mats: mats, texs: texs };
+        var keep = new Set();
+        for (var i = 0; i < mats.length; i++) { var m = mats[i]; if (!m || !W.has(m)) continue; keep.add(m); for (var k in m) { var t = m[k]; if (t && t.isTexture) keep.add(t); } }
+        for (var j = 0; j < texs.length; j++) if (W.has(texs[j])) keep.add(texs[j]);
+        if (!keep.size) return { mats: mats, texs: texs };
+        _mmWornKept += keep.size;
+        return { mats: mats.filter(function (x) { return !keep.has(x); }), texs: texs.filter(function (x) { return !keep.has(x); }) };
+    }
+    var _mmWornKept = 0;
     function _mmEvict(url) {
         var e = _miscModelCache[url]; if (!e || !e.root) return 0;
         var geos = [], mats = [], texs = [];
@@ -49212,6 +49230,7 @@ const ThreeRenderer = (function () {
             _hqPropTintCache.forEach(function (tm, tk) { if (tk.indexOf(m.uuid + '|') === 0) { _hqPropTintCache.delete(tk); if (mats.indexOf(tm) < 0) mats.push(tm); } });   // THE CROPS VARY: its tinted twins
         });
         mats.forEach(function (m) { for (var k in m) { var t = m[k]; if (t && t.isTexture && texs.indexOf(t) < 0) texs.push(t); } });
+        var KW = _mmKeepWorn(mats, texs); mats = KW.mats; texs = KW.texs;   // THE WORN LOOKS STAY
         texs.forEach(function (t) { var dm = _cutoutDepthMats.get(t); if (dm) { _cutoutDepthMats.delete(t); try { dm.dispose(); } catch (x) {} } try { t.dispose(); } catch (x) {} });
         _mmCloseBitmaps(texs, mats);   // THE BITMAPS GO WITH THE FILE
         geos.forEach(function (g) { try { g.dispose(); } catch (x) {} });
@@ -49228,7 +49247,7 @@ const ThreeRenderer = (function () {
         for (var u in _miscModelCache) { var e = _miscModelCache[u]; if (!e.root || e._ewPiece) continue; if (e.bytes == null) e.bytes = _mmBytes(e.root, {}); mb += e.bytes; n++; }
         for (var r in _unitGlbCache) { var ue = _unitGlbCache[r]; if (!ue || !ue.root) continue; if (ue._ew_mmBytes == null) ue._ew_mmBytes = _mmBytes(ue.root, seen); rb += ue._ew_mmBytes; rn++; }
         return { misc: { n: n, mb: +(mb / 1048576).toFixed(1) }, rigs: { n: rn, mb: +(rb / 1048576).toFixed(1) }, budget: _mmBudgetMB(),
-                 evicted: _mmEvicted, freedMB: +(_mmFreed / 1048576).toFixed(1), off: _mmOff(), undrawn: _hqPbrDropped, smallCapped: _hqSmallCapped, bmpClosed: _mmBmpClosed, bmpKept: _mmBmpKept, unlinked: _hqUnlinked, scrubbed: _hqScrubbed, bmpClosedMB: +(_mmBmpClosedB / 1048576).toFixed(1) };
+                 evicted: _mmEvicted, freedMB: +(_mmFreed / 1048576).toFixed(1), off: _mmOff(), undrawn: _hqPbrDropped, smallCapped: _hqSmallCapped, bmpClosed: _mmBmpClosed, bmpKept: _mmBmpKept, wornKept: _mmWornKept, unlinked: _hqUnlinked, scrubbed: _hqScrubbed, bmpClosedMB: +(_mmBmpClosedB / 1048576).toFixed(1) };
     }
     /* THE HOLDERS (2026-11-15, mondo: "Crashed inside the door main hall/lobby"; his readout: MEM 1726/700 MB in the Foyer, 2047/700
        in the Main Hall, Firefox M1 WebGPU). The readout said how much, never WHAT: nothing could be checked from a console paste.
@@ -49423,6 +49442,7 @@ const ThreeRenderer = (function () {
             ms.forEach(function (m) { if (m && mats.indexOf(m) < 0) mats.push(m); });
         });
         mats.forEach(function (m) { for (var k in m) { var t = m[k]; if (t && t.isTexture && texs.indexOf(t) < 0) texs.push(t); } });
+        var KW = _mmKeepWorn(mats, texs); mats = KW.mats; texs = KW.texs;   // THE WORN LOOKS STAY
         texs.forEach(function (t) { try { t.dispose(); } catch (x) {} });
         _mmCloseBitmaps(texs, mats);   // THE BITMAPS GO WITH THE FILE
         geos.forEach(function (g) { try { g.dispose(); } catch (x) {} });
@@ -56865,6 +56885,8 @@ const ThreeRenderer = (function () {
                 return ut.apply(this, arguments);
             };
         }
+        /* (THE FREED SHEET HEAL's last resort reads it) a GPU copy that was really destroyed says so */
+        try { if (typeof GPUTexture !== 'undefined' && !GPUTexture.prototype._ewDeadMark) { var gd0 = GPUTexture.prototype.destroy; Object.defineProperty(GPUTexture.prototype, '_ewDeadMark', { value: true }); GPUTexture.prototype.destroy = function () { this._ew_dead = true; return gd0.apply(this, arguments); }; } } catch (eG) {}
         var tu = B && B.isWebGPUBackend && B.textureUtils;
         if (tu && !tu._ewLate && typeof tu.destroyTexture === 'function') {
             tu._ewLate = true;
@@ -56878,7 +56900,7 @@ const ThreeRenderer = (function () {
                 } catch (e) {}
             };
             tu.destroyTexture = function (texture, isDefaultTexture) {
-                try { if (texture && /Shadow/.test(texture.name || '')) _ewShHealFreed(texture); } catch (eH) {}   // THE SHADOW HEAL
+                try { if (texture && isDefaultTexture !== true) _ewShHealFreed(texture); } catch (eH) {}   // THE SHADOW HEAL, and THE FREED SHEET HEAL for every sheet
                 try {
                     var td = B.get(texture);
                     if (td.texture !== undefined && isDefaultTexture !== true && texture.isExternalTexture !== true && td.externalTexture !== true) later(td.texture);
@@ -57227,9 +57249,19 @@ const ThreeRenderer = (function () {
        refused those draws and the pass with them. Now a freed shadow map is stamped, and the next bindings update of any piece
        that samples it resets those bindings, drops the group's cached GPU groups and runs the full update once, so it binds the
        new map. Only pieces that read a freed shadow map pay, once per free. Off: window.EW_NO_SHADOW_HEAL. */
-    var _ewShHeal = { gen: 0, frees: 0, healed: 0, warned: false };
+    /* THE FREED SHEET HEAL (2026-12-04, mondo's black battle on WebGPU: "Texture with '' label has been destroyed" in Queue::submit,
+       every frame after it). The same hole as a shadow map's, for ANY sheet: a sheet disposed while a drawn piece still samples it
+       (the memory budget dropping a file whose look a static batch or a copy still wore; a spell's sheet let go before its mesh)
+       is uploaded again by three only on that piece's FULL bindings update. A piece in a still room or a recorded group gets the
+       shared update only, so its old bind group, naming the freed GPU copy, was drawn on: the GPU refused the whole submit and
+       the screen stayed black. Every freed sheet is stamped now, not only the shadow maps, and the heal below rebinds whatever
+       samples it on its next update. Measured (playtest_freedtex.js): sheets freed under a fight's recorded groups, before:
+       GPU errors every frame and a black board; after: none. Off: window.EW_NO_FREED_SHEET_HEAL (the shadow maps still heal). */
+    var _ewShHeal = { gen: 0, frees: 0, healed: 0, warned: false, sheetFrees: 0, allAt: 0, allWhen: 0, allN: 0 };
     function _ewShHealFreed(t) {
         if (typeof window !== 'undefined' && window.EW_NO_SHADOW_HEAL) return;
+        var shadow = /Shadow/.test(t.name || '');
+        if (!shadow) { if (typeof window !== 'undefined' && window.EW_NO_FREED_SHEET_HEAL) return; t._ew_shFree = ++_ewShHeal.gen; _ewShHeal.sheetFrees++; return; }
         t._ew_shFree = ++_ewShHeal.gen; _ewShHeal.frees++;
         if (!_ewShHeal.warned) {
             _ewShHeal.warned = true;
@@ -57251,7 +57283,10 @@ const ThreeRenderer = (function () {
                 for (var k = 0; k < bs.length; k++) {
                     var b = bs[k]; if (!b || !b.isSampledTexture) continue;
                     var t = (b.textureNode && b.textureNode.value) || b._texture;
-                    if (t && t._ew_shFree > since) { b.reset(); gh = true; }
+                    if (_ewShHeal.allAt > since && t && t.isTexture && typeof t.dispose === 'function') {   // THE FREED SHEET HEAL's last resort: a sheet whose GPU copy is gone is let go, so the rebind uploads it again
+                        try { var tdd = B.get(t); if (tdd && tdd.texture && tdd.texture._ew_dead) { t.dispose(); _ewShHeal.reup = (_ewShHeal.reup | 0) + 1; } } catch (eD) {}
+                    }
+                    if ((t && t._ew_shFree > since) || _ewShHeal.allAt > since) { b.reset(); gh = true; }   // (allAt: THE FREED SHEET HEAL's last resort, every sheet rebinds once)
                 }
                 if (gh) { hit = true; try { var bd = B.get(g); bd.groups = undefined; bd.versions = undefined; } catch (e) {} }
             }
@@ -57266,6 +57301,18 @@ const ThreeRenderer = (function () {
             if (_ewShHeal.gen !== 0 && ro && ro._ew_shg !== _ewShHeal.gen && heal(ro)) return ufr.call(this, ro);   // the full one, once
             return usr.apply(this, arguments);
         };
+        /* THE FREED SHEET HEAL at the draw (2026-12-04): a piece three draws with no bindings update at all (nothing about it
+           changed this frame: refresh "none") never reached the two above and kept its old bind group, measured in
+           playtest_freedtex.js (MeshLambertMaterial pieces of the board, drawn thousands of times on a freed sheet). The draw
+           itself now asks once per stamp: a piece that samples a freed sheet gets its full update before it is drawn. */
+        var dr = B.draw;
+        if (typeof dr === 'function' && !B._ewShDraw) {
+            B._ewShDraw = true;
+            B.draw = function (ro) {
+                if (_ewShHeal.gen !== 0 && ro && ro._ew_shg !== _ewShHeal.gen && heal(ro)) { try { ufr.call(BN, ro); } catch (e) {} }
+                return dr.apply(this, arguments);
+            };
+        }
     }
     /* THE LOOK NAMED (2026-11-25): three's shader warnings ("'dFdx' is not supported in the vertex stage", "Vertex attribute
        skinIndex not found on geometry") name no material or object. While a look builds, the piece is remembered, and the first
@@ -62257,6 +62304,19 @@ const ThreeRenderer = (function () {
                        never reached the screen. Every recorded group is taken again before it next draws, so the next frame does; a
                        third such error within 10 s turns the recordings off for this page (the room draws piece by piece, as with
                        ?ew_bundles=0) rather than freeze the picture. The full line goes to the console (the crash trail keeps it). */
+                    /* THE FREED SHEET HEAL's last resort (2026-12-04): a sheet the GPU calls destroyed is still bound somewhere the stamps
+                       did not reach. Every piece rebinds its sheets once on its next update and every recorded group records again, at
+                       most once in 3 s, so the next frames reach the screen instead of a black board for the rest of the fight. */
+                    try {
+                        if (/destroyed/i.test(em) && /texture/i.test(em) && !(typeof window !== 'undefined' && window.EW_NO_FREED_SHEET_HEAL)) {
+                            var nA = performance.now();
+                            if (!(_ewShHeal.allWhen > nA - 3000)) {
+                                _ewShHeal.allWhen = nA; _ewShHeal.allAt = ++_ewShHeal.gen; _ewShHeal.allN = (_ewShHeal.allN | 0) + 1;
+                                for (var mA = 0; mA < _ewBun.marked.length; mA++) _ewBun.marked[mA]._ew_bunFree = true;
+                                if (_ewShHeal.allN <= 3) console.warn('[ThreeRenderer] a destroyed sheet was drawn: every piece rebinds its sheets once (' + em.replace(/\s+/g, ' ').slice(0, 200) + ')');
+                            }
+                        }
+                    } catch (eA) {}
                     try {
                         if (/execute_bundle|bundle/i.test(em)) {
                             for (var mi = 0; mi < _ewBun.marked.length; mi++) _ewBun.marked[mi]._ew_bunFree = true;
@@ -123440,6 +123500,8 @@ const ThreeRenderer = (function () {
            'res:0' (game) | 'res:1' | 'res:1.5' | 'res:native'. snapshot() = the last half-second's numbers; text() = Copy's text. */
         /* WEBGPU_PLAN W0: which renderer draws the board (?ewdiag=1 and the F3 lens print it) */
         gpuStatus: function () { return _ewGpuStatus(); },
+        bundleGroups: function () { return _ewBun.marked.slice(); },   // the recorded groups (playtest_freedtex.js: THE FREED SHEET HEAL's probe)
+        freedSheets: function () { return { stamped: _ewShHeal.sheetFrees | 0, shadowFrees: _ewShHeal.frees | 0, healed: _ewShHeal.healed | 0, rebindAll: _ewShHeal.allN | 0, reuploaded: _ewShHeal.reup | 0, wornKept: _mmWornKept }; },
         sheetWarm: function () { return { uploaded: _ewSheet.n, ms: Math.round(_ewSheet.ms), scans: _ewSheet.scans, done: _ewSheet.done }; },   // THE SHEET WARM (node renderer)
         /* WEBGPU_PLAN W4 (console): rebuild the node renderer as after a lost device (the lost-device path, by hand) */
         gpuRebuild: function () { return (_ewGpu && renderer && renderer.isWebGPURenderer) ? _ewGpuRebuild(renderer) : 'not on the node renderer'; },

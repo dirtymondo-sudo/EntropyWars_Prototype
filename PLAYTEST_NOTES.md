@@ -10903,6 +10903,14 @@ Notes: docs/notes/spells-vfx.md "THE HAND ORBIT".
 it stands the caster and three foes on a flat spot, casts each spell and holds the page at each mark (`cN` after the cast, `hN` after the real hit).
 Use `prebuilt_holosim` to iterate (4-6 fps here; the Stadium is 1 fps). Never park a unit on a NaN square: its body never comes back.
 
+## THE FREED SHEET PROBE (2026-12-04) — playtest_freedtex.js
+A VS CPU board on WebGPU (`EW_PROBE_HEADFUL=1 EW_PROBE_GL=webgpu GPU=webgpu xvfb-run -a node playtest_freedtex.js`; headless WebGPU
+throws "Instance dropped in popErrorScope" and counts nothing). MODE=raw destroys drawn sheets' GPU copies (the positive control:
+the GPU error count must grow, then stop with THE FREED SHEET HEAL); MODE=dispose disposes them the way the memory budget does;
+MODE=sweep lets the budget's own sweep run in the fight (FLAGS=EW_MEM_MB=60). It prints `ThreeRenderer.gpuStatus()`'s GPU error
+count, `ThreeRenderer.freedSheets()` and DEAD: the draws that still bind a destroyed GPU copy. playtest_handover.js now honours
+EW_PROBE_HEADFUL (a field fight on WebGPU in the cloud). Notes: rendering-loading-perf.md "THE FREED SHEET HEAL".
+
 ## THE PERF PROBE (2026-12-04) — playtest_perf.js
 The city on the renderer mondo plays on (WebGPU) under a CPU profile, in the cloud. Launch (headful under xvfb: headless WebGPU dies):
 `EW_PROBE_HEADFUL=1 EW_PROBE_GL=webgpu xvfb-run -a node playtest_perf.js site_prebuilt_downtown_streets --at=-357,150 --face=180 --secs=30 --settle=120000 --flags=EW_HQ_NO_SURVEY,EW_HQ_NO_ENCOUNTER --post --nodraw --gpucount --onlyglb='^[a-e]' --w=960 --h=600 --tree=_hqFrame:2,_hqGrassTick:4 --label=<name> --profile=<file.cpuprofile>`
