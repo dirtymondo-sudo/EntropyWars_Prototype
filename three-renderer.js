@@ -88,9 +88,9 @@ const ThreeRenderer = (function () {
             'EW_LIGHTS_EVERY_PIXEL EW_LOAD_DRAW_ALL EW_LOAD_N8AO EW_LOAD_QUARKS EW_LOD_LAND_RESCAN EW_LS_AURA_TUNE EW_LT_WARM EW_MAP_META EW_MAP_PICS ' +
             'EW_MASK_CHUNK_FULL_WALK EW_MASK_FILE_ANY_ADD EW_MASK_FULL_WALK EW_MASK_LIST_OFF EW_MASK_NO_BUNDLES EW_MASK_SCAN_ALL EW_MEM_MB EW_MENU_BIOME ' +
             'EW_MENU_CINE_SCALE EW_MENU_NO_POST EW_MH_CHEST EW_MH_EYE_PACK EW_MH_FACIAL_HAIR EW_MH_HAIR_MATS EW_MH_LIPS EW_MH_LOOKS EW_MH_MAKEUP EW_MH_WEAR ' +
-            'EW_MH_WEAR_CATS EW_MH_WEAR_MULTI EW_MM_DISPOSE_WORN EW_MM_DROP_ALL_AT_ONCE EW_MM_READ_EVERY_4S EW_MM_WALK_WHOLE EW_MOBILE EW_MODEL_DIFFUSE ' +
-            'EW_MOUTH_REST EW_MPFB_BODIES EW_MPFB_BODY_SLIDERS EW_MPFB_DEFAULT_FACES EW_MPFB_FACE_KEYS EW_MPFB_FACE_PRESETS EW_MPFB_FACE_SLIDERS EW_N8AO ' +
-            'EW_NECKWEAR_STYLES EW_NO_3D_BATS EW_NO_ACTOR_VFX EW_NO_AIR_DEATH EW_NO_ANIMALS EW_NO_ANIM_GATE EW_NO_AOE_FRAME EW_NO_AP_TALLY EW_NO_ARM_CLEAR ' +
+            'EW_MH_WEAR_CATS EW_MH_WEAR_MULTI EW_MM_DISPOSE_WORN EW_MM_DROP_ALL_AT_ONCE EW_MM_PARKED_IDLE EW_MM_READ_EVERY_4S EW_MM_WALK_WHOLE EW_MOBILE ' +
+            'EW_MODEL_DIFFUSE EW_MOUTH_REST EW_MPFB_BODIES EW_MPFB_BODY_SLIDERS EW_MPFB_DEFAULT_FACES EW_MPFB_FACE_KEYS EW_MPFB_FACE_PRESETS EW_MPFB_FACE_SLIDERS ' +
+            'EW_N8AO EW_NECKWEAR_STYLES EW_NO_3D_BATS EW_NO_ACTOR_VFX EW_NO_AIR_DEATH EW_NO_ANIMALS EW_NO_ANIM_GATE EW_NO_AOE_FRAME EW_NO_AP_TALLY EW_NO_ARM_CLEAR ' +
             'EW_NO_AR_BRUSH EW_NO_AR_VFX EW_NO_ASSET_MANIFEST EW_NO_ASSET_MOVES EW_NO_ASSET_STORE EW_NO_AUTO_EXPOSURE EW_NO_BALL_RETURN EW_NO_BATTLE_CYCLE ' +
             'EW_NO_BIG_READ EW_NO_BITMAPS EW_NO_BOARD_FOG EW_NO_BREAKABLE EW_NO_BUNDLES EW_NO_BUTTERFLY_VFX EW_NO_BU_VFX EW_NO_BVH EW_NO_CALM_LOOK EW_NO_CAR_PACK ' +
             'EW_NO_CHESS_SET EW_NO_CITY_DOORS EW_NO_CITY_LOOK EW_NO_CLAYMATION EW_NO_CLAY_BOIL EW_NO_CLAY_VFX EW_NO_CLEAN_READ EW_NO_CLEAR_ANGLE EW_NO_CLEAR_BOARD ' +
@@ -142,7 +142,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-04 mask arrivals + grass slices';
+    var _EW_TR_STAMP = '12-04 the parked room is in use';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -49121,11 +49121,30 @@ const ThreeRenderer = (function () {
         try { if (typeof _pt !== 'undefined' && _pt && _pt.scene) roots.push(_pt.scene); } catch (e) {}
         return roots;
     }
+    /* THE PARKED ROOM IS IN USE (2026-12-04, the steady 60 thread; mondo: "im fucking tired of the game completely freezing for a few
+       moments when i enter a battle from exploration mode", "randomly dipping to 12 fps" in a fight). A fight on the walk PARKS the
+       room (no _hq) and draws it where it stands (THE FIGHT IN THE WALKED ROOM); a building's door parks the city behind it. Every
+       reader of "what is drawn" started from _hq and the fight's own scene, so to the budget a parked room was a room nobody wears:
+       THE MENU SWEEP (12-02: every 20 s whenever no room is up, and a city is always over the budget) threw away the GPU copy of
+       every sheet of the room the fight was drawing, and its model files after them. Measured in the cloud (playtest_perf.js
+       --fight, Hero Plaza): 5 s into EVERY fight and every 20 s after, 403 sheets uploaded again and 11,000 bind groups made
+       again (a frozen screen each time), the files' pictures closed under the room (a sheet that cannot be uploaded again).
+       The parked room's scene (and its stage's parts) is now a root of every such read. */
+    function _mmParkRoots(H, roots) {
+        try {
+            var PK = (typeof _hqParked !== 'undefined') ? _hqParked : null, PH = PK && PK.H;
+            if (!PH || PH === H || (typeof window !== 'undefined' && window.EW_MM_PARKED_IDLE)) return roots;
+            if (PH.scene) roots.push(PH.scene);
+            if (PH.stage && PH.stage.parts) for (var id in PH.stage.parts) { var P = PH.stage.parts[id].P; if (P && P.partRoot) roots.push(P.partRoot); }
+        } catch (e) {}
+        return roots;
+    }
     /* the geometries every drawn thing holds (a LOD level counts as its full mesh) */
     function _mmLive(H) {
         var live = new Set(), roots = [];   // (a Set of geometries, 2026-11-18: was an object keyed by 18,000 uuid strings, 21 ms a sweep)
         if (H && H.scene) roots.push(H.scene);
         if (H && H.stage) for (var id in H.stage.parts) { var P = H.stage.parts[id].P; if (P && P.partRoot) roots.push(P.partRoot); }
+        _mmParkRoots(H, roots);   // THE PARKED ROOM IS IN USE
         if (scene) roots.push(scene);
         if (_menu && _menu.scene) roots.push(_menu.scene);
         var ho = _hqRoomHandover; if (ho) [ho.shellGroup, ho.doorGroup, ho.propGroup, ho.sky && ho.sky.group, ho.sky && ho.sky.landmarks].forEach(function (g) { if (g) roots.push(g); });
@@ -49154,6 +49173,7 @@ const ThreeRenderer = (function () {
             if (_menu && _menu.scene) roots.push(_menu.scene);
             var ho = _hqRoomHandover; if (ho) [ho.shellGroup, ho.doorGroup, ho.propGroup, ho.sky && ho.sky.group, ho.sky && ho.sky.landmarks].forEach(function (g) { if (g) roots.push(g); });
             _mmViewerRoots(roots);
+            _mmParkRoots(H, roots);   // THE PARKED ROOM IS IN USE
             var live = new Set(); live.worn = new Set();
             W = _mmLW = { stk: roots.slice(), live: live, Q: W && W.Q, H: H };
             if (!W.Q) W.Q = _ewDeskQueue();
@@ -49359,14 +49379,18 @@ const ThreeRenderer = (function () {
         while (st.length) { var o = st.pop(), g = o.geometry; if (g && live.has(g._ew_lodBase || g)) return true; var ch = o.children; for (var i = 0; i < ch.length; i++) st.push(ch[i]); }
         return false;
     }
+    var _mmDrained = false;
     function _mmDrain() {
         var n = 0;
         while (_mmQueue.length && n < 2) {
             var q = _mmQueue.shift(), k = q.k;
             if (k.slice(0, 2) === 'r|') { var ue = _unitGlbCache[k.slice(2)]; if (!ue || (ue.at || 0) !== q.at) continue; _mmRigEvict(k.slice(2)); }
             else { var e = _miscModelCache[k]; if (!e || (e.at || 0) !== q.at || e.loading) continue; _mmEvict(k); }
-            n++; _objectsDirty = true;
+            n++; _mmDrained = true;
         }
+        /* (12-04: the board's objects are read again ONCE, when the last drop of a sweep is done; it was once a drop, and since THE
+           PARKED ROOM IS IN USE the drops run in a fight's frames too: 12 frames of rebuildObjects for 24 files) */
+        if (_mmDrained && !_mmQueue.length) { _mmDrained = false; _objectsDirty = true; }
     }
     function _mmTick(H, now) {
         if (_mmQueue.length) { var tq = _lensOn() ? performance.now() : 0; _mmDrain(); _lensSub('memory: drops', tq); }
@@ -49465,6 +49489,7 @@ const ThreeRenderer = (function () {
         setInterval(function () {
             try {
                 if (window.EW_NO_MENU_SWEEP || _mmOff() || _hq) return;
+                if (_hqParked && _hqParked.H && !window.EW_MM_PARKED_IDLE) return;   // THE PARKED ROOM IS IN USE: a fight on the walk runs the walk's own budget (_mmTick, sliced), from its frame
                 if (typeof state !== 'undefined' && state && state.devAutoSim) return;
                 var now = performance.now();
                 if (now - _mmMenuAt < 20000) return;
@@ -49494,6 +49519,8 @@ const ThreeRenderer = (function () {
         if (_menu && _menu.scene) roots.push(_menu.scene);
         _rigCarry.forEach(function (c) { if (c.rig && c.rig.inner) roots.push(c.rig.inner); });
         _mmViewerRoots(roots);
+        if (_hq && _hq.scene) roots.push(_hq.scene);
+        _mmParkRoots(_hq, roots);   // THE PARKED ROOM IS IN USE: the room a fight draws wears its sheets
         roots.forEach(function (R) { R.traverse(function (o) {
             var ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
             for (var i = 0; i < ms.length; i++) { var m = ms[i]; if (!m) continue; for (var k in m) { var t = m[k]; if (t && t.isTexture) used.add(t); } if (m.uniforms) for (var u in m.uniforms) { var v = m.uniforms[u] && m.uniforms[u].value; if (v && v.isTexture) used.add(v); } }
@@ -66346,6 +66373,7 @@ const ThreeRenderer = (function () {
         }
 
         if (state.devAutoSim && !_hq) { _mmMenuAt = _frameNow; try { _labSweep(_frameNow); } catch (e) { if (!_mmWarned) { _mmWarned = true; console.warn('[ThreeRenderer] the lab sweep failed', e); } } }   // THE LAB SWEEP
+        else if (!_hq && _hqParked && _hqParked.H && !window.EW_MM_PARKED_IDLE) { _mmMenuAt = _frameNow; try { _mmTick(_hqParked.H, _frameNow); } catch (e) { if (!_mmWarned) { _mmWarned = true; console.warn('[ThreeRenderer] the budget tick failed in a fight', e); } } }   // THE PARKED ROOM IS IN USE: the walk's own budget (the worn walk 2 ms a frame, the drops two a frame), the room's files worn
 
         /* §4.1 terrain batching follows fog/editor/setting flips live. */
         if (_terrainBatchWanted() !== _mergedActive) _rebuildMergedTerrain();

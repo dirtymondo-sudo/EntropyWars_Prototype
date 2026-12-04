@@ -4552,3 +4552,30 @@ first piece is the two things his own readout named and one it could not see. Wh
   3.1, bundle check 2.7, chunks 2.4, world 1.9. The F3 lens's own census reads the whole scene once a second while it is open
   (88K objects; about 5 ms a frame of the cloud's time, not counted in its CPU line). And his dip list's "outside our JS 70 ms"
   every 6.2 s is Firefox's cycle collector (no JS of ours in the gap): not touched by this piece.
+
+## THE PARKED ROOM IS IN USE (2026-12-04, the steady 60 thread, piece 2; mondo: "im fucking tired of the game completely freezing for a few moments when i enter a battle from exploration mode" + "randomly dipping to 12 fps" in battle)
+The fight-start probe (`playtest_perf.js --fight --fight2`, Hero Plaza, WebGPU, two fights in a row) logs every picture sent to the GPU
+with where it came from, every bind group and every texture `dispose()` with its stack.
+- **Found**: in EVERY fight on the walk, 3 to 5 s after the strike and every 20 s after, **about 400 sheets were uploaded again and
+  10,000 bind groups made again** (first fight: 413 uploads, 22,245 bind groups in 40 s; second fight the same: not a first-fight cost).
+  403 of the 413 sheets had been disposed a moment before, by `_labTexRelease` < `_labSweep` < THE MENU SWEEP's timer (12-02).
+- **Why**: a fight on the walk PARKS the room (`_hq` is null, `_hqParked.H` holds it) and draws it where it stands (THE FIGHT IN THE
+  WALKED ROOM). THE MENU SWEEP runs "whenever no room is up" every 20 s when over the budget (a city always is), and every reader of
+  "what is drawn" (`_labTexRelease`, `_mmLive`, `_mmLiveSliced`) started from `_hq` and the fight's own small scene: the room the
+  fight was drawing counted as worn by nobody. Its sheets' GPU copies were thrown away (three then drops every bind group that
+  names them, and uploads and binds them all again at the next draw: a frozen screen), its model files were evicted (`_mmEvict`,
+  the GPU buffers made again: 2,096 buffers in a fight) and their pictures closed under the room (`_mmCloseBitmaps`: a sheet that
+  can never be uploaded again). The same hole stood under THE PARKED CITY (a building's door): the city's files were idle to
+  the small room's budget tick.
+- **Fix** (three-renderer.js `_mmParkRoots`): the parked room's scene (and its stage's parts) is a root of every such read. A fight
+  on the walk no longer runs the whole-scene MENU SWEEP at all: its frame runs the walk's own budget tick for the parked room
+  (`_mmTick`: the worn walk 2 ms a frame, the drops two a frame), so a long fight still gives back what nothing wears.
+  Off: `window.EW_MM_PARKED_IDLE`.
+- **Measured** (cloud, same spot, same probe): first fight **413 -> 25 pictures uploaded** (the 25 are the fight's own: the units'
+  plates and model sheets), **22,245 -> 1,244 bind groups**, 2,096 -> 1,273 buffers; second fight 404 -> 21 pictures,
+  21,538 -> 483 bind groups, 440 -> 486 buffers, no shader builds; no burst at 5 s or 25 s in either. Longest frame gap of the
+  first fight 7.3 s -> 1.8 s on the cloud's software GPU (what is left there is the plates' canvases, slow on that GPU only).
+- **The rule for later code**: "what is drawn" is `_hq`, the fight's scene AND `_hqParked.H.scene`. A reader that forgets the
+  parked room frees what a fight is drawing.
+- Also learned: three's WebGPU backend uploads every `Texture.clone()` as its own GPU copy (no sharing by source, unlike WebGL):
+  a clone costs a full upload and its memory. Not changed here.
