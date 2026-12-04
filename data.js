@@ -8194,7 +8194,7 @@ const SHARED_WING_ATTACK = {
    Smites were consolidated into this single shared spell (priest / angel /
    nephilim). */
 const SHARED_SMITE = {
-    id: 'raceSmite', tier: 1, unholyBonus: 40, spellType: 'divine', vfxElement: 'light', name: 'Smite',
+    id: 'raceSmite', animClip: { name: 'Cheer_with_One_Hand_Up', lib: 13, ts: 1, strikeAt: 0.5 },   /* THE STRONG SPELLS' CASTS (12-04): one hand up calls it down */ tier: 1, unholyBonus: 40, spellType: 'divine', vfxElement: 'light', name: 'Smite',
     type: 'damage', cost: 25, dmg: 100, range: 4,
     kind: 'damage', damageType: 'magic',
     desc: 'Deals MEDIUM magic damage to a Single Enemy, and bonus damage to Unholy targets.'
@@ -8477,11 +8477,11 @@ const RACE_ABILITIES = {
           desc: 'Deals HEAVY magic damage to a Single Enemy. Deals bonus damage to Unholy and Anomaly targets. Breaks it for 1 round (its passives are off; a passive flyer falls). The full weight of heaven, delivered.' },
         SHARED_WING_ATTACK,
         /* THE SIGNATURE FAMILY (2026-10-23): Heavenly Host, this race's own. */
-        { id: 'sigShelteringWings', name: 'Sheltering Wings', tier: 2, families: ['heavenlyhost'], cost: 50, apCost: 1, cooldownRounds: 3,
+        { id: 'sigShelteringWings', animClip: { name: 'Block2', lib: 8, ts: 1.15, strikeAt: 0.45 },   /* THE STRONG SPELLS' CASTS (12-04): arms up over them */ name: 'Sheltering Wings', tier: 2, families: ['heavenlyhost'], cost: 50, apCost: 1, cooldownRounds: 3,
           spellType: 'divine', vfxElement: 'light', type: 'buff', kind: 'warCry', range: 0, auraRadius: 1,
           teamStatusEffects: [{ id: 'protect', duration: 2 }],
           desc: 'Under my wings. Every ally beside the angel gains Protect for 2 rounds: the next attack on them is blocked completely. Cooldown: 3 rounds.' },
-        { id: 'sigLastTrumpet', name: 'The Last Trumpet', tier: 4, families: ['heavenlyhost'], cost: 100, apCost: 1, cooldownRounds: 2,
+        { id: 'sigLastTrumpet', animClip: { name: 'Stand_and_Drink', lib: 9, ts: 1.45, trim: [3, 5], strikeAt: 4.2 },   /* THE STRONG SPELLS' CASTS (12-04): hand to the mouth, head back: the trumpet */ name: 'The Last Trumpet', tier: 4, families: ['heavenlyhost'], cost: 100, apCost: 1, cooldownRounds: 2,
           spellType: 'divine', vfxElement: 'light', element: 'sonic', type: 'damage', kind: 'cross', range: 0, aoeOriginSelf: true,
           crossRadius: 3, damageType: 'magic', dmg: 135, unholyBonus: 60,   // STATS28 PASS 2026-10-29: dmg 160→135 (1.68× the Tier IV median a cast; Angel 63%)
           desc: 'The last call. Deals MEDIUM magic damage to All Enemies in a cross 3 tiles out from the angel, and more to Unholy targets. Cooldown: 2 rounds.' },
@@ -8677,11 +8677,11 @@ const RACE_ABILITIES = {
         SHARED_SUMMON_SANDSTORM,
         SHARED_FISSURE,
         /* THE SIGNATURE FAMILY (2026-10-23): The Duat, this race's own. */
-        { id: 'sigMummify', name: 'Mummify', tier: 2, families: ['duat'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'unholy',
+        { id: 'sigMummify', animClip: { name: 'Rightward_Spin', lib: 10, ts: 1.45, trim: [0.2, 2.2], strikeAt: 0.8 },   /* THE STRONG SPELLS' CASTS (12-04): turns, winding the wrappings */ name: 'Mummify', tier: 2, families: ['duat'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'unholy',
           vfxElement: 'shadow', type: 'debuff', kind: 'debuff', range: 3,
           statusEffects: [{ id: 'root', duration: 2 }, { id: 'silence', duration: 1 }],
           desc: 'Wrapped for the long sleep while still awake. A Single Enemy within 3 tiles is Rooted for 2 rounds and Silenced for 1. No damage. Cooldown: 2 rounds.' },
-        { id: 'sigAmmit', name: 'Ammit Devours', tier: 4, families: ['duat'], cost: 100, apCost: 1, cooldownRounds: 2, spellType: 'unholy',
+        { id: 'sigAmmit', animClip: { name: 'Call_Gesture', lib: 9, ts: 1.45, trim: [1.2, 3.2], strikeAt: 2.19 },   /* THE STRONG SPELLS' CASTS (12-04): calls Ammit */ name: 'Ammit Devours', tier: 4, families: ['duat'], cost: 100, apCost: 1, cooldownRounds: 2, spellType: 'unholy',
           vfxElement: 'shadow', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 135, range: 3, executeBelowPct: 0.25, executeAfterHit: true,   // STATS32 PASS 2026-10-30: dmg 165→135 (2.38× the Tier IV median a cast in STATS32, 1.71× in STATS31; Anubis 64%)
           bonusVsStatus: { status: ['root', 'silence'], mult: 1.5 },
           desc: 'The heart was heavier than the feather. Deals MEDIUM magic damage to a Single Enemy, and Ammit eats it outright if the hit leaves it under 25% HP. Rooted or Silenced targets take it worse. Cooldown: 2 rounds.' },
@@ -8754,11 +8754,11 @@ const RACE_ABILITIES = {
     ],
     'shadow entity': [
         /* SHADOW PEOPLE (the P-Z signature families, mondo 2026-10-23): the Hat Man Fears, the corner of the eye pays it off. */
-        { id: 'pzHatMan', name: 'The Hat Man', tier: 2, families: ['shadowpeople'], cost: 50, apCost: 1, cooldownRounds: 2,
+        { id: 'pzHatMan', animClip: { name: 'Gentlemans_Bow', lib: 8, ts: 1.5, trim: [1.4, 4.6], strikeAt: 3.3 },   /* THE STRONG SPELLS' CASTS (12-04): tips his hat */ name: 'The Hat Man', tier: 2, families: ['shadowpeople'], cost: 50, apCost: 1, cooldownRounds: 2,
           spellType: 'anomaly', vfxElement: 'shadow', type: 'debuff', kind: 'debuff', range: 4,
           statusEffects: [{ id: 'feared', duration: 1 }],
           desc: 'He is standing at the foot of the bed. A Single Enemy within 4 is Feared for a round. Cooldown: 2 rounds.' },
-        { id: 'pzCornerOfYourEye', name: 'Corner of Your Eye', tier: 3, families: ['shadowpeople'], cost: 75, apCost: 1,
+        { id: 'pzCornerOfYourEye', animClip: { name: 'Dodge_and_Counter', lib: 8, ts: 1.25, trim: [3.9, 5.6], strikeAt: 4.9, pinXZ: true },   /* THE STRONG SPELLS' CASTS (12-04): slips aside, then lunges */ name: 'Corner of Your Eye', tier: 3, families: ['shadowpeople'], cost: 75, apCost: 1,
           spellType: 'anomaly', vfxElement: 'shadow', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 135, range: 4, chargeToTarget: true,
           bonusVsStatus: { status: 'feared', mult: 1.5 },
           desc: 'You turned too late. Rushes a Single Enemy within 4 for MEDIUM physical damage. Deals bonus damage to Feared targets.' },
@@ -8766,7 +8766,7 @@ const RACE_ABILITIES = {
           type: 'buff', cost: 50, apCost: 1, range: 0,
           kind: 'buff', statusEffects: [{ id: 'invisible', duration: 2 }],
           desc: 'Empowers the caster. Applies Invisible. Cooldown: 2 rounds.' },
-        { id: 'raceShadowBind', tier: 1, vfxElement: 'shadow', families: ['shadow'], spellType: 'anomaly', name: 'Shadow Crush',
+        { id: 'raceShadowBind', animClip: { name: 'Crouch_Pull_and_Throw', lib: 8, ts: 1.45, trim: [2.3, 4.3], strikeAt: 3.5 },   /* THE STRONG SPELLS' CASTS (12-04): drags the shadow down on them */ tier: 1, vfxElement: 'shadow', families: ['shadow'], spellType: 'anomaly', name: 'Shadow Crush',
           type: 'damage', cost: 25, dmg: 100, range: 3, apCost: 1,
           kind: 'damage', damageType: 'magic', vfxWeight: 'standard',
           statusEffects: [{ id: 'slow', duration: 2 }],
@@ -9345,11 +9345,11 @@ const RACE_ABILITIES = {
     ],
     'shaman': [
         /* SPIRIT ANIMALS (the P-Z signature families, mondo 2026-10-23): the spirit animal's bite Haunts, the ancestors pay it off. */
-        { id: 'pzSpiritAnimal', name: 'Spirit Animal', tier: 2, families: ['spiritanimals'], cost: 50, apCost: 1,
+        { id: 'pzSpiritAnimal', animClip: { name: 'Bass_Beats', lib: 10, ts: 1.4, trim: [3.3, 5.3], strikeAt: 4.1 },   /* THE STRONG SPELLS' CASTS (12-04): beats the drum */ name: 'Spirit Animal', tier: 2, families: ['spiritanimals'], cost: 50, apCost: 1,
           spellType: 'anomaly', element: 'nature', type: 'utility', kind: 'summonUnit', range: 1, maxActivePerCaster: 1,
           summonDef: { key: 'wolf', name: 'Spirit Animal', move: 4, dmg: 45, hits: 2, hitStatus: { id: 'haunted', duration: 2 } },
           desc: 'The drum calls it out of the smoke. Calls a Spirit Animal to an adjacent tile: at the end of every round it runs 4 tiles at the nearest enemy and bites for 45, Haunting it for 2 rounds. Two hits to put it down. One per shaman.' },
-        { id: 'pzCallTheAncestors', name: 'Call the Ancestors', tier: 4, families: ['spiritanimals'], cost: 100, apCost: 1, cooldownRounds: 2,
+        { id: 'pzCallTheAncestors', animClip: { name: 'Arm_Circle_Shuffle', lib: 10, ts: 1.4, trim: [3.6, 5.6], strikeAt: 4.39 },   /* THE STRONG SPELLS' CASTS (12-04): dances the circle */ name: 'Call the Ancestors', tier: 4, families: ['spiritanimals'], cost: 100, apCost: 1, cooldownRounds: 2,
           spellType: 'anomaly', element: 'psychic', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 160, range: 4, aoeRadius: 1,
           bonusVsStatus: { status: 'haunted', mult: 1.5 },
           desc: 'Every grandmother at once. Deals HEAVY magic damage to All Enemies in a 3×3 within 4. Deals bonus damage to Haunted targets. Cooldown: 2 rounds.' },
@@ -9361,13 +9361,13 @@ const RACE_ABILITIES = {
           astral: { cord: 4, end: 'follow' }, cooldownRounds: 2,
           statusEffects: [],
           desc: 'Step out of your body. It stays asleep where it stands while your spirit walks up to 4 tiles and stays within 4 of it. Physical hits pass through the spirit and it drifts through walls, but it cannot basic attack and your sleeping body can still be hit: one HP bar for both. When your next turn ends, your body is pulled to your spirit. Psychic hits deal x1.5 to your spirit, and a Stun or Silence snaps it back to your body. Cooldown: 2 rounds.' },
-        { id: 'raceHerbalRemedy', tier: 1, spellType: 'human', element: 'nature', name: 'Herbal Remedy',
+        { id: 'raceHerbalRemedy', animClip: { name: 'Female_Crouch_Pick_Up_Place_Side', lib: 10, ts: 1.4, trim: [1, 3], strikeAt: 2.4 },   /* THE STRONG SPELLS' CASTS (12-04): picks the herb and hands it over */ tier: 1, spellType: 'human', element: 'nature', name: 'Herbal Remedy',
           type: 'heal', cost: 25, range: 3, apCost: 1,
           kind: 'heal', healAmt: 160, cleanse: 2,
           desc: 'Restores a BIG amount of HP to a Single Ally and cleanses 2 debuffs.' },
         /* Demoted from capstone 2026-08-12 (Bad Trip is the capstone now) —
            single-stat per §2.1, the heal+cleanse stays its identity. */
-        { id: 'raceAyahuascaRetreat', tier: 3, families: ['psychadelic'], spellType: 'anomaly', element: 'nature', name: 'Ayahuasca Retreat',
+        { id: 'raceAyahuascaRetreat', animClip: { name: 'Sit_Cross_Legged_on_Floor', lib: 10, ts: 1, trim: [0, 1.4], strikeAt: 0.7 },   /* THE STRONG SPELLS' CASTS (12-04): sits down cross-legged */ tier: 3, families: ['psychadelic'], spellType: 'anomaly', element: 'nature', name: 'Ayahuasca Retreat',
           type: 'buff', cost: 35, apCost: 2, range: 0,
           kind: 'buff',
           selfHealPct: 0.50, cleanse: 99,
@@ -9620,15 +9620,15 @@ const RACE_ABILITIES = {
     ],
     'priest': [
         /* HOLY ORDERS (the P-Z signature families, mondo 2026-10-23): holy water Soaks, the last rites pay it off. */
-        { id: 'pzHolyWater', name: 'Holy Water', tier: 1, families: ['holyorders'], cost: 25, apCost: 1,
+        { id: 'pzHolyWater', animClip: { name: 'Wave_One_Hand', lib: 8, ts: 1.1, trim: [0.2, 1.7], strikeAt: 0.85 },   /* THE STRONG SPELLS' CASTS (12-04): flicks the water at them */ name: 'Holy Water', tier: 1, families: ['holyorders'], cost: 25, apCost: 1,
           spellType: 'divine', element: 'water', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 100, range: 3, unholyBonus: 40,   // STATS25 PASS 2026-10-29: dmg 80→100 (Priest 38/17%)
           statusEffects: [{ id: 'wet', duration: 2 }],
           desc: 'The power of Christ compels you. Deals WEAK magic damage to a Single Enemy within 3, more to Unholy and Anomaly targets, and leaves them Wet for 2 rounds.' },
-        { id: 'pzLastRites', name: 'Last Rites', tier: 4, families: ['holyorders'], cost: 100, apCost: 1, cooldownRounds: 2,
+        { id: 'pzLastRites', animClip: { name: 'Talk_with_Left_Hand_Raised', lib: 9, ts: 1.45, trim: [0.8, 2.8], strikeAt: 2.1 },   /* THE STRONG SPELLS' CASTS (12-04): one hand raised over them */ name: 'Last Rites', tier: 4, families: ['holyorders'], cost: 100, apCost: 1, cooldownRounds: 2,
           spellType: 'divine', vfxElement: 'light', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 160, range: 2, unholyBonus: 60,
           bonusVsStatus: { status: 'wet', mult: 1.5 },
           desc: 'Go in peace. Deals HEAVY magic damage to a Single Enemy within 2, more to Unholy and Anomaly targets. Deals bonus damage to Wet targets. Cooldown: 2 rounds.' },
-        { id: 'raceDivineLight', tier: 1, families: ['angelic'], spellType: 'divine', vfxElement: 'light', name: 'Divine Light',
+        { id: 'raceDivineLight', animClip: { name: 'Cheer_with_Both_Hands_Up', lib: 9, ts: 1.35, strikeAt: 0.85 },   /* THE STRONG SPELLS' CASTS (12-04): both arms to heaven */ tier: 1, families: ['angelic'], spellType: 'divine', vfxElement: 'light', name: 'Divine Light',
           type: 'heal', cost: 25, range: 3, apCost: 1,
           kind: 'heal', healAmt: 140,
           healAdjacentDamage: 70, damageType: 'magic',   // THE SPELL AUDIT Batch D: the light burns what stands beside the ally
@@ -9653,15 +9653,15 @@ const RACE_ABILITIES = {
            §6.20 Phase 6 (2026-09-08): the sister of mercy. Purify is the `cleanseArea` kind; Prayer gives the `shield` status row a
            caster. (Her Smite was this same SHARED_SMITE, listed once.) */
         /* UNIQUE FAMILY (2026-10-23, mondo: "each race needs at least one spell family unique to itself"): Convent. */
-        { id: 'goRulerSmack', name: 'Ruler Smack', tier: 1, families: ['nun'], cost: 25, apCost: 1, spellType: 'divine',
+        { id: 'goRulerSmack', animClip: { name: 'Left_Slash', lib: 8, ts: 1, trim: [0.25, 1.6], strikeAt: 0.78 },   /* THE STRONG SPELLS' CASTS (12-04): across the knuckles */ name: 'Ruler Smack', tier: 1, families: ['nun'], cost: 25, apCost: 1, spellType: 'divine',
           element: 'nature', type: 'damage', kind: 'damage', range: 1, dmg: 80, damageType: 'physical',
           statusEffects: [{ id: 'stagger', duration: 1 }],
           desc: 'Across the knuckles. Deals WEAK physical damage to a Single Enemy beside you and Staggers them.' },
-        { id: 'goVowOfSilence', name: 'Vow of Silence', tier: 2, families: ['nun'], cost: 50, apCost: 1, cooldownRounds: 2,
+        { id: 'goVowOfSilence', animClip: { name: 'Finger_Wag_No', lib: 8, ts: 2.5 },   /* THE STRONG SPELLS' CASTS (12-04): one finger up */ name: 'Vow of Silence', tier: 2, families: ['nun'], cost: 50, apCost: 1, cooldownRounds: 2,
           spellType: 'divine', vfxElement: 'light', type: 'debuff', kind: 'debuff', range: 4,
           statusEffects: [{ id: 'silence', duration: 1 }],
           desc: 'Not one more word. A Single Enemy within 4 is Silenced for 1 round. Cooldown: 2 rounds.' },
-        { id: 'goPenance', name: 'Penance', tier: 3, families: ['nun'], cost: 75, apCost: 1, spellType: 'divine',
+        { id: 'goPenance', animClip: { name: 'Dont_You_Dare', lib: 9, ts: 1.4, trim: [0.8, 2.8], strikeAt: 1.64 },   /* THE STRONG SPELLS' CASTS (12-04): points them out */ name: 'Penance', tier: 3, families: ['nun'], cost: 75, apCost: 1, spellType: 'divine',
           vfxElement: 'light', type: 'damage', kind: 'damage', range: 3, dmg: 150, damageType: 'magic',   // STATS25 PASS 2026-10-29: dmg 130→150 (Priest 38/17%: 59% of its pool scores nothing in Arena)
           bonusVsStatus: { status: 'stagger', mult: 1.5 },
           desc: 'Three Hail Marys will not cover this. Deals MEDIUM magic damage to a Single Enemy within 3. Deals bonus damage to Staggered targets.' },
@@ -9882,11 +9882,11 @@ const RACE_ABILITIES = {
           summonDef: { key: 'cultist', name: 'Cult Member', move: 3, dmg: 55, hits: 2 },
           desc: 'The candles are lit and one of the family answers. A cult member steps out of the dark onto an adjacent tile: at the end of every round it walks 3 tiles toward the nearest enemy and strikes for 55. Two hits to put it down. Two members per leader.' },
         /* THE SIGNATURE FAMILY (2026-10-23): Messiah Complex, this race's own. */
-        { id: 'sigSermon', name: 'The Sermon', tier: 2, families: ['messiah'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'unholy',
+        { id: 'sigSermon', animClip: { name: 'Talk_Passionately', lib: 9, ts: 1.45, trim: [1.8, 3.8], strikeAt: 2.8 },   /* THE STRONG SPELLS' CASTS (12-04): preaches */ name: 'The Sermon', tier: 2, families: ['messiah'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'unholy',
           element: 'psychic', type: 'debuff', kind: 'barrage', range: 0, aoeRadius: 2, aoeOriginSelf: true, noDamage: true,
           statusEffects: [{ id: 'charm', duration: 2 }],
           desc: 'He only has to talk. Every enemy within 2 tiles is Charmed for 2 rounds: it cannot move. No damage. Cooldown: 2 rounds.' },
-        { id: 'sigAscensionDay', name: 'Ascension Day', tier: 4, families: ['messiah'], cost: 100, apCost: 1, cooldownRounds: 2,
+        { id: 'sigAscensionDay', animClip: { name: 'Motivational_Cheer', lib: 9, ts: 1.5, trim: [3.8, 5.9], strikeAt: 4.9 },   /* THE STRONG SPELLS' CASTS (12-04): arms up to the comet */ name: 'Ascension Day', tier: 4, families: ['messiah'], cost: 100, apCost: 1, cooldownRounds: 2,
           spellType: 'unholy', element: 'psychic', vfxElement: 'light', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 160,
           range: 4, aoeRadius: 1, bonusVsStatus: { status: 'charm', mult: 1.5 },
           desc: 'The comet is here. Everyone is going. Deals HEAVY magic damage to All Enemies in a 3×3 within 4 tiles. Charmed targets take it worse. Cooldown: 2 rounds.' },
@@ -10095,15 +10095,15 @@ const RACE_ABILITIES = {
        hits ×1.5 vs it and applies nothing. Existing kinds, statuses and riders only. */
     'mummy': [
         /* THE SIGNATURE FAMILY: Mummy's Curse, this race's own. */
-        { id: 'mmLinenBind', name: 'Linen Bind', tier: 1, families: ['mummy'], cost: 25, apCost: 1, spellType: 'unholy',
+        { id: 'mmLinenBind', animClip: { name: 'Crouch_Charge_and_Throw', lib: 8, ts: 1.3, trim: [0.3, 2.2], strikeAt: 1.4 },   /* THE STRONG SPELLS' CASTS (12-04): flings the wrappings out */ name: 'Linen Bind', tier: 1, families: ['mummy'], cost: 25, apCost: 1, spellType: 'unholy',
           type: 'damage', kind: 'damage', range: 3, dmg: 70, damageType: 'magic',
           statusEffects: [{ id: 'root', duration: 1 }],
           desc: 'The wrappings unwind and lash out. Deals WEAK magic damage to a Single Enemy within 3 and Roots them for a round.' },
-        { id: 'mmTombCurse', name: 'Curse of the Tomb', tier: 2, families: ['mummy'], cost: 50, apCost: 1, cooldownRounds: 3,
+        { id: 'mmTombCurse', animClip: { name: 'Mummy_Stagger', lib: 7, ts: 1.4, trim: [2.9, 4.8], strikeAt: 3.87 },   /* THE STRONG SPELLS' CASTS (12-04): arms out, the mummy's walk */ name: 'Curse of the Tomb', tier: 2, families: ['mummy'], cost: 50, apCost: 1, cooldownRounds: 3,
           spellType: 'unholy', vfxElement: 'shadow', type: 'debuff', kind: 'aoe', range: 4, aoeRadius: 1,
           noDamage: true, statusEffects: [{ id: 'hexed', duration: 2 }],
           desc: 'Whoever opened the tomb. Every enemy in a 3x3 within 4 tiles is Hexed for 2 rounds. Cooldown: 3 rounds.' },
-        { id: 'mmEmbalm', name: 'Embalm', tier: 3, families: ['mummy'], cost: 75, apCost: 1, spellType: 'unholy',
+        { id: 'mmEmbalm', animClip: { name: 'Collect_Object', lib: 10, ts: 1.4, trim: [1, 3], strikeAt: 2.2 },   /* THE STRONG SPELLS' CASTS (12-04): wraps and seals */ name: 'Embalm', tier: 3, families: ['mummy'], cost: 75, apCost: 1, spellType: 'unholy',
           type: 'damage', kind: 'damage', range: 2, dmg: 135, damageType: 'magic',
           bonusVsStatus: { status: 'root', mult: 1.5 },
           desc: 'Wrapped, salted and sealed. Deals MEDIUM magic damage to a Single Enemy within 2. Rooted targets take it worse.' },
@@ -10365,11 +10365,11 @@ const RACE_ABILITIES = {
     ],
     'professor': [
         /* ACADEMIA (the P-Z signature families, mondo 2026-10-23): Debunked Breaks every passive, the final exam pays it off. */
-        { id: 'pzDebunked', name: 'Debunked', tier: 2, families: ['academia'], cost: 50, apCost: 1, cooldownRounds: 2,
+        { id: 'pzDebunked', animClip: { name: 'Shrug', lib: 8, ts: 1.2, trim: [0.2, 1.9], strikeAt: 0.9 },   /* THE STRONG SPELLS' CASTS (12-04): shrugs it off */ name: 'Debunked', tier: 2, families: ['academia'], cost: 50, apCost: 1, cooldownRounds: 2,
           spellType: 'human', element: 'psychic', type: 'debuff', kind: 'debuff', range: 5,
           statusEffects: [{ id: 'broken', duration: 2 }],
           desc: 'Peer-reviewed and found wanting. A Single Enemy within 5 is Broken for 2 rounds: every passive it has is switched off. Cooldown: 2 rounds.' },
-        { id: 'pzFinalExam', name: 'Final Exam', tier: 3, families: ['academia'], cost: 75, apCost: 1,
+        { id: 'pzFinalExam', animClip: { name: 'Talk_with_Left_Hand_on_Hip', lib: 13, ts: 1.5, trim: [0.9, 3.3], strikeAt: 1.9 },   /* THE STRONG SPELLS' CASTS (12-04): lectures */ name: 'Final Exam', tier: 3, families: ['academia'], cost: 75, apCost: 1,
           spellType: 'human', element: 'psychic', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 135, range: 4,
           bonusVsStatus: { status: 'broken', mult: 1.5 },
           desc: 'Pencils down. Deals MEDIUM magic damage to a Single Enemy within 4. Deals bonus damage to Broken targets.' },
@@ -10439,11 +10439,11 @@ const RACE_ABILITIES = {
     ],
     'wizard': [
         /* HIGH WIZARDRY (the P-Z signature families, mondo 2026-10-23): the counterspell Silences, magic missile pays it off. */
-        { id: 'pzCounterspell', name: 'Counterspell', tier: 2, families: ['highwizardry'], cost: 50, apCost: 1, cooldownRounds: 2,
+        { id: 'pzCounterspell', animClip: { name: 'Finger_Wag_No', lib: 8, ts: 2.5 },   /* THE STRONG SPELLS' CASTS (12-04): not today */ name: 'Counterspell', tier: 2, families: ['highwizardry'], cost: 50, apCost: 1, cooldownRounds: 2,
           spellType: 'human', vfxElement: 'arcane', type: 'debuff', kind: 'debuff', range: 5,
           statusEffects: [{ id: 'silence', duration: 1 }],
           desc: 'Not today. A Single Enemy within 5 is Silenced for a round. Cooldown: 2 rounds.' },
-        { id: 'pzMagicMissile', name: 'Magic Missile', tier: 3, families: ['highwizardry'], cost: 75, apCost: 1,
+        { id: 'pzMagicMissile', animClip: { name: 'Punch_Combo_1', lib: 13, ts: 1.4, trim: [0.2, 2.1], strikeAt: 0.55 },   /* THE STRONG SPELLS' CASTS (12-04): jab, jab, jab: the darts */ name: 'Magic Missile', tier: 3, families: ['highwizardry'], cost: 75, apCost: 1,
           spellType: 'human', vfxElement: 'arcane', type: 'damage', kind: 'multiHit', damageType: 'magic', range: 5,
           hitDamages: [40, 40, 40, 40, 40],   // WEAK RACES 2 (mondo 10-23): 5x27 -> 5x40, armour comes off every dart
           bonusVsStatus: { status: 'silence', mult: 1.5 },
@@ -10451,7 +10451,7 @@ const RACE_ABILITIES = {
         /* 2026-07-17 shape pass: was the 16th identical 3×3 nuke. Now the
            wizard paints an X-shaped sigil — diagonal arms 3 tiles each way,
            the user-requested "X, 3 tiles in each direction". */
-        { id: 'raceArcaneBlast', tier: 1, spellType: 'unholy', vfxElement: 'arcane', name: 'Arcane Sigil',
+        { id: 'raceArcaneBlast', animClip: { name: 'Magic_Genie', lib: 9, ts: 1.3, trim: [3.2, 5], strikeAt: 4.4 },   /* THE STRONG SPELLS' CASTS (12-04): draws the sigil */ tier: 1, spellType: 'unholy', vfxElement: 'arcane', name: 'Arcane Sigil',
           type: 'damage', cost: 38, dmg: 80, range: 4,
           kind: 'cross', diagonal: true, crossRadius: 2, damageType: 'magic',
           desc: 'Deals WEAK magic damage to All Enemies in an X-shaped AOE.' },
@@ -10978,7 +10978,7 @@ const RACE_ABILITIES = {
           desc: 'It eats the dream while they are still in it. Deals HEAVY magic damage to a Single Enemy within 3 tiles and heals the dreameater for half of it. Stunned targets take it worse. Cooldown: 2 rounds.' },
     ],
     'fallen angel': [
-        { id: 'raceFallenGrace', upgradesBlock: ['upWiden'], tier: 1, families: ['fallenangel'], spellType: 'divine', name: 'Fallen Grace',
+        { id: 'raceFallenGrace', animClip: { name: 'Zombie_Scream', lib: 8, ts: 1.4, trim: [0.3, 2.3], strikeAt: 1.1 },   /* THE STRONG SPELLS' CASTS (12-04): screams at the sky */ upgradesBlock: ['upWiden'], tier: 1, families: ['fallenangel'], spellType: 'divine', name: 'Fallen Grace',
           type: 'damage', cost: 35, dmg: 80, range: 4,
           kind: 'cross', damageType: 'magic', crossRadius: 1,
           statusEffects: [{ id: 'burn', duration: 1 }],
@@ -10998,11 +10998,11 @@ const RACE_ABILITIES = {
         SHARED_SUMMON_BLOOD_RAIN,
         SHARED_WING_ATTACK,
         /* THE SIGNATURE FAMILY (2026-10-23): Morning Star, this race's own. */
-        { id: 'sigForsaken', name: 'Forsaken', tier: 2, families: ['morningstar'], cost: 50, apCost: 1, spellType: 'unholy',
+        { id: 'sigForsaken', animClip: { name: 'Neck_Slashing_Gesture', lib: 8, ts: 1.45, trim: [0.8, 2.9], strikeAt: 2 },   /* THE STRONG SPELLS' CASTS (12-04): a thumb across the throat */ name: 'Forsaken', tier: 2, families: ['morningstar'], cost: 50, apCost: 1, spellType: 'unholy',
           vfxElement: 'shadow', type: 'debuff', kind: 'debuff', range: 4, statusEffects: [{ id: 'grievous', duration: 2 }],
           statStageBoost: { mdef: -1 },
           desc: 'Heaven will not mend you either. A Single Enemy within 4 tiles takes a Grievous Wound for 2 rounds (healing halved) and loses 1 M.DEF stage.' },
-        { id: 'sigMorningStar', name: 'Morning Star', tier: 4, families: ['morningstar'], cost: 100, apCost: 1, cooldownRounds: 2,
+        { id: 'sigMorningStar', animClip: { name: 'Jump_and_Slam_Back_Down', lib: 8, ts: 1.45, trim: [0.1, 2.1], strikeAt: 1.2 },   /* THE STRONG SPELLS' CASTS (12-04): falls like the star */ name: 'Morning Star', tier: 4, families: ['morningstar'], cost: 100, apCost: 1, cooldownRounds: 2,
           spellType: 'unholy', element: 'fire', vfxElement: 'light', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 150, range: 5,   // STATS28 PASS 2026-10-29: dmg 170→150 (1.32× the Tier IV median; Fallen Angel 58%)
           aoeRadius: 1, groundsFlyers: true, bonusVsStatus: { status: 'grievous', mult: 1.5 },
           desc: 'How you are fallen from heaven, O morning star. Deals HEAVY magic damage to All Enemies in a 3×3 within 5 tiles and knocks flyers out of the sky. Targets with a Grievous Wound take it worse. Cooldown: 2 rounds.' },
@@ -11090,15 +11090,15 @@ const RACE_ABILITIES = {
     ],
     'nephilim': [
         /* UNIQUE FAMILY (2026-10-23, mondo: "each race needs at least one spell family unique to itself"): Watchers' Blood. */
-        { id: 'goGiantsHand', name: 'Giant\'s Hand', tier: 1, families: ['nephilim'], cost: 25, apCost: 1, spellType: 'divine',
+        { id: 'goGiantsHand', animClip: { name: 'Left_Hook_from_Guard', lib: 8, ts: 0.8, strikeAt: 0.33 },   /* THE STRONG SPELLS' CASTS (12-04): a swat of the big hand */ name: 'Giant\'s Hand', tier: 1, families: ['nephilim'], cost: 25, apCost: 1, spellType: 'divine',
           element: 'blood', type: 'damage', kind: 'damage', range: 1, dmg: 85, damageType: 'physical',
           statusEffects: [{ id: 'bleed', duration: 2 }],
           desc: 'A hand too big for a man\'s arm. Deals WEAK physical damage to a Single Enemy beside you and makes them Bleed for 2 rounds.' },
-        { id: 'goAzazelsForge', name: 'Azazel\'s Forge', tier: 2, families: ['nephilim'], cost: 50, apCost: 1,
+        { id: 'goAzazelsForge', animClip: { name: 'Heavy_Hammer_Swing', lib: 4, ts: 1.3, strikeAt: 1.5 },   /* THE STRONG SPELLS' CASTS (12-04): hammers at the forge */ name: 'Azazel\'s Forge', tier: 2, families: ['nephilim'], cost: 50, apCost: 1,
           cooldownRounds: 2, spellType: 'divine', element: 'metal', type: 'buff', kind: 'warCry', range: 0, auraRadius: 2,
           statStageBoost: { atk: 1, def: 1 },
           desc: 'The forbidden art the Watchers taught: swords and shields. Every ally within 2 tiles gains +1 ATK and +1 DEF stage. Cooldown: 2 rounds.' },
-        { id: 'goDevourMankind', name: 'Devour Mankind', tier: 3, families: ['nephilim'], cost: 75, apCost: 1,
+        { id: 'goDevourMankind', animClip: { name: 'Crouch_and_Push_Forward', lib: 13, ts: 1.4, trim: [1, 3], strikeAt: 2.2 },   /* THE STRONG SPELLS' CASTS (12-04): lunges in with the mouth */ name: 'Devour Mankind', tier: 3, families: ['nephilim'], cost: 75, apCost: 1,
           spellType: 'unholy', element: 'blood', type: 'damage', kind: 'lifeDrain', range: 1, dmg: 130, damageType: 'physical',
           drainPct: 0.5, bonusVsStatus: { status: 'bleed', mult: 1.5 },
           desc: 'When the harvests ran out, they turned on the people. Deals MEDIUM physical damage to a Single Enemy beside you and heals for half of it. Deals bonus damage to Bleeding targets.' },
@@ -11107,7 +11107,7 @@ const RACE_ABILITIES = {
           kind: 'aoeShield', aoeRadius: 1, shieldHp: 160,
           desc: 'Grants a damage-absorbing shield to All Allies in an AOE.' },
         SHARED_SMITE,
-        { id: 'raceWrathOfTheWatchers', upgradesBlock: ['upWiden'], spellType: 'divine', name: 'Wrath of the Watchers',
+        { id: 'raceWrathOfTheWatchers', animClip: { name: 'Shouting_Angrily', lib: 8, ts: 1, trim: [2.3, 3.7], strikeAt: 2.85 },   /* THE STRONG SPELLS' CASTS (12-04): roars it down */ upgradesBlock: ['upWiden'], spellType: 'divine', name: 'Wrath of the Watchers',
           type: 'damage', tier: 4, families: ['fallenangel'], cost: 60, dmg: 160, range: 4,
           kind: 'cross', damageType: 'magic', crossRadius: 2,
           bonusVsStatus: { status: 'burn', mult: 1.5 },
@@ -11190,11 +11190,11 @@ const RACE_ABILITIES = {
         SHARED_BLACK_HOLE,
         SHARED_NEBULA,
         /* THE SIGNATURE FAMILY (2026-10-23): Last Light, this race's own. */
-        { id: 'sigWitherStarlight', name: 'Wither Starlight', tier: 2, families: ['heatdeath'], cost: 50, apCost: 1, spellType: 'alien',
+        { id: 'sigWitherStarlight', animClip: { name: 'Personalized_Gesture', lib: 9, ts: 1.15, trim: [0, 1.6], strikeAt: 0.55 },   /* THE STRONG SPELLS' CASTS (12-04): snuffs a star with two fingers */ name: 'Wither Starlight', tier: 2, families: ['heatdeath'], cost: 50, apCost: 1, spellType: 'alien',
           vfxElement: 'shadow', type: 'debuff', kind: 'debuff', range: 6, statusEffects: [{ id: 'haunted', duration: 2 }],
           statStageBoost: { def: -1 },
           desc: 'The stars over them go out one by one. A Single Enemy within 6 tiles is Haunted for 2 rounds (magic damage every round) and loses 1 DEF stage.' },
-        { id: 'sigLastLight', name: 'Last Light', tier: 4, families: ['heatdeath'], cost: 100, apCost: 1, cooldownRounds: 2,
+        { id: 'sigLastLight', animClip: { name: 'Punch_Forward_with_Both_Fists', lib: 8, ts: 1.2, trim: [0.75, 2.3], strikeAt: 1.5 },   /* THE STRONG SPELLS' CASTS (12-04): both hands thrust the light out */ name: 'Last Light', tier: 4, families: ['heatdeath'], cost: 100, apCost: 1, cooldownRounds: 2,
           spellType: 'alien', vfxElement: 'light', type: 'damage', kind: 'line', damageType: 'magic', dmg: 165, range: 6, lineWidth: 1,
           beamZigzag: true, bonusVsStatus: { status: 'haunted', mult: 1.5 },
           desc: 'The very last light in the universe, spent on you. Deals HEAVY magic damage to All Enemies in a 6-tile line, high or low, flyers included. Haunted targets take it worse. Cooldown: 2 rounds.' },
@@ -11354,11 +11354,11 @@ const RACE_ABILITIES = {
     ],
     'overlord': [
         /* UNIQUE FAMILY (2026-10-23, mondo: "each race needs at least one spell family unique to itself"): Dark Lord. */
-        { id: 'goKneel', name: 'KNEEL', tier: 2, families: ['overlord'], cost: 50, apCost: 1, cooldownRounds: 3,
+        { id: 'goKneel', animClip: { name: 'Dont_You_Dare', lib: 9, ts: 1.4, trim: [0.8, 2.8], strikeAt: 1.64 },   /* THE STRONG SPELLS' CASTS (12-04): points at the floor */ name: 'KNEEL', tier: 2, families: ['overlord'], cost: 50, apCost: 1, cooldownRounds: 3,
           spellType: 'unholy', vfxElement: 'shadow', type: 'debuff', kind: 'barrage', range: 0, aoeRadius: 1,
           aoeOriginSelf: true, noDamage: true, statusEffects: [{ id: 'feared', duration: 1 }],
           desc: 'One word from the throne. Every enemy within 1 tile is Feared for a round. Cooldown: 3 rounds.' },
-        { id: 'goCrushingWill', name: 'Crushing Will', tier: 4, families: ['overlord'], cost: 100, apCost: 1,
+        { id: 'goCrushingWill', animClip: { name: 'Scheming_Hand_Rub', lib: 7, ts: 1.3, trim: [0.5, 2.3], strikeAt: 1.4 },   /* THE STRONG SPELLS' CASTS (12-04): closes his hands, slowly */ name: 'Crushing Will', tier: 4, families: ['overlord'], cost: 100, apCost: 1,
           cooldownRounds: 2, spellType: 'unholy', element: 'psychic', type: 'damage', kind: 'damage', range: 4, dmg: 165,
           damageType: 'magic', bonusVsStatus: { status: 'feared', mult: 1.5 },
           desc: 'The Overlord does not need to touch them. Deals HEAVY magic damage to a Single Enemy within 4. Deals bonus damage to Feared targets. Cooldown: 2 rounds.' },
@@ -11419,15 +11419,15 @@ const RACE_ABILITIES = {
         /* THE BANKER PASS (2026-11-16, mondo: "unique fun strategic playstyles, but still balanced"): `noSelf` (the bank never
            lends to itself: a self-loan paid itself back, a free 30% heal every turn), range 4 → 3 (the T1 heals' reach), and a
            loan taken while one is open ADDS to it (STATUS_DEFS debt onApply): rolling a loan used to wipe the old debt. */
-        { id: 'nrLineOfCredit', name: 'Line of Credit', tier: 1, families: ['highfinance'], cost: 25, apCost: 1, spellType: 'human',
+        { id: 'nrLineOfCredit', animClip: { name: 'Agree_Gesture', lib: 8, ts: 1.6, trim: [1.6, 4.2], strikeAt: 2.4 },   /* THE STRONG SPELLS' CASTS (12-04): nods the deal through */ name: 'Line of Credit', tier: 1, families: ['highfinance'], cost: 25, apCost: 1, spellType: 'human',
           type: 'heal', kind: 'heal', range: 3, healPct: 0.3, noSelf: true,
           statusEffects: [{ id: 'debt', duration: 2, debtPct: 0.36 }],
           desc: 'Lends another ally 30% of their max HP now. In 2 rounds the loan comes due: they pay back 36% of their max HP (never below 1 HP) and you heal that much. A second loan before then adds to the debt. If they go down first, you take the loss.' },
-        { id: 'nrShortSell', name: 'Short Sell', tier: 2, families: ['highfinance'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'human',
+        { id: 'nrShortSell', animClip: { name: 'Phone_Conversation', lib: 13, ts: 1.4, trim: [0.6, 2.6], strikeAt: 1.6 },   /* THE STRONG SPELLS' CASTS (12-04): phones the broker */ name: 'Short Sell', tier: 2, families: ['highfinance'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'human',
           type: 'debuff', kind: 'debuff', range: 5,
           statusEffects: [{ id: 'shorted', duration: 2 }],
           desc: 'Bets against a Single Enemy within 5 for 2 rounds. If it goes down while Shorted, you restore 75 MP and heal 20% of your max HP. Cooldown: 2 rounds.' },
-        { id: 'nrForeclose', name: 'Foreclose', tier: 3, families: ['highfinance'], cost: 75, apCost: 1, spellType: 'human',
+        { id: 'nrForeclose', animClip: { name: 'Neck_Slashing_Gesture', lib: 8, ts: 1.45, trim: [0.8, 2.9], strikeAt: 2 },   /* THE STRONG SPELLS' CASTS (12-04): a thumb across the throat */ name: 'Foreclose', tier: 3, families: ['highfinance'], cost: 75, apCost: 1, spellType: 'human',
           type: 'damage', kind: 'damage', damageType: 'magic', dmg: 150, range: 4,
           bonusVsStatus: { status: 'shorted', mult: 1.5 },
           desc: 'Calls in the note. Deals MEDIUM magic damage to a Single Enemy within 4. Deals bonus damage to Shorted targets.' },
@@ -11474,13 +11474,13 @@ const RACE_ABILITIES = {
     'tech ceo': [
         /* THE TAKEOVER (2026-11-16, the new races; mondo added the Tech CEO): the one race that owns the board's objects. The three
            casts ride the `cleanseArea` tile kind with a flag each (`acquire`, `disrupt`, `layoffs`); rules: battle.js _ceoCast. */
-        { id: 'nrAcquisition', name: 'Acquisition', tier: 1, families: ['disruption'], cost: 25, apCost: 1, cooldownRounds: 1, spellType: 'human',
+        { id: 'nrAcquisition', animClip: { name: 'Collect_Object', lib: 10, ts: 1.4, trim: [1, 3], strikeAt: 2.2 },   /* THE STRONG SPELLS' CASTS (12-04): picks it up */ name: 'Acquisition', tier: 1, families: ['disruption'], cost: 25, apCost: 1, cooldownRounds: 1, spellType: 'human',
           type: 'utility', kind: 'cleanseArea', range: 4, aoeRadius: 0, acquire: true,
           desc: 'Buys out the competition. Every enemy summon, deployed object, trap, bomb, mirror, ward or rune on a square within 4 that your team can see now works for your team (a hidden trap has to be found first). Cooldown: 1 round.' },
-        { id: 'nrLayoffs', name: 'Layoffs', tier: 2, families: ['disruption'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'human',
+        { id: 'nrLayoffs', animClip: { name: 'Shrug', lib: 8, ts: 1.2, trim: [0.2, 1.9], strikeAt: 0.9 },   /* THE STRONG SPELLS' CASTS (12-04): shrugs */ name: 'Layoffs', tier: 2, families: ['disruption'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'human',
           type: 'utility', kind: 'cleanseArea', range: 0, aoeRadius: 0, layoffs: true,
           desc: 'Restructures. Scraps every summon and object you own on the board: +50 MP for each one and +1 INT stage. Cooldown: 2 rounds.' },
-        { id: 'nrDisrupt', name: 'Disrupt', tier: 3, families: ['disruption'], cost: 75, apCost: 1, cooldownRounds: 2, spellType: 'human',
+        { id: 'nrDisrupt', animClip: { name: 'Talk_with_Hands_Open', lib: 9, ts: 1.5, trim: [0, 2.2], strikeAt: 0.9 },   /* THE STRONG SPELLS' CASTS (12-04): the keynote */ name: 'Disrupt', tier: 3, families: ['disruption'], cost: 75, apCost: 1, cooldownRounds: 2, spellType: 'human',
           type: 'utility', kind: 'cleanseArea', range: 4, aoeRadius: 1, disrupt: true,
           desc: 'Moves fast and breaks their things. Every enemy zone over a 3×3 within 4 changes hands and works for your team, and every square of terrain the enemy made there breaks back to the ground it was. Cooldown: 2 rounds.' },
     ],
@@ -11488,15 +11488,15 @@ const RACE_ABILITIES = {
         /* THE HIDDEN TRICK (2026-11-16, the new races; mondo added the Magician): one trick set face down at a time, in a fixed
            order (Doves → Vanishing Act → Switcheroo → Doves…); his own side sees which, the other side only "Trick Set".
            Rules: data.js STATUS_DEFS trickSet + battle.js _magicianDoves / _magicianVanish / _magicianSwitcheroo. */
-        { id: 'nrSleightOfHand', name: 'Sleight of Hand', tier: 1, families: ['stagemagic'], cost: 25, apCost: 1, spellType: 'human',
+        { id: 'nrSleightOfHand', animClip: { name: 'Scheming_Hand_Rub', lib: 7, ts: 1.3, trim: [0.5, 2.3], strikeAt: 1.4 },   /* THE STRONG SPELLS' CASTS (12-04): palms the trick */ name: 'Sleight of Hand', tier: 1, families: ['stagemagic'], cost: 25, apCost: 1, spellType: 'human',
           type: 'buff', kind: 'buff', range: 0,
           statusEffects: [{ id: 'trickSet', duration: 3 }],
           desc: 'Sets a trick face down for 3 rounds; the enemy sees a trick is set, never which. The tricks come in turn: DOVES (the next enemy spell aimed at one of your team bursts into doves), VANISHING ACT (the next enemy that steps beside the Magician finds him gone, up to 4 squares away), SWITCHEROO (the next enemy hit on an ally lands on a box; the ally and the Magician trade places).' },
-        { id: 'nrPickACard', name: 'Pick a Card', tier: 2, families: ['stagemagic'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'human',
+        { id: 'nrPickACard', animClip: { name: 'Talk_with_Left_Hand_Raised', lib: 9, ts: 1.45, trim: [0.8, 2.8], strikeAt: 2.1 },   /* THE STRONG SPELLS' CASTS (12-04): holds the deck up */ name: 'Pick a Card', tier: 2, families: ['stagemagic'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'human',
           type: 'debuff', kind: 'debuff', range: 4,
           statusEffects: [{ id: 'pickedCard', duration: 2 }],
           desc: 'Any card. Marks a Single Enemy within 4 for 2 rounds: every spell it casts costs 40 more MP. Cooldown: 2 rounds.' },
-        { id: 'nrSawInHalf', name: 'Saw in Half', tier: 3, families: ['stagemagic'], cost: 75, apCost: 1, spellType: 'human',
+        { id: 'nrSawInHalf', animClip: { name: 'Weapon_Combo', lib: 8, ts: 1.25, trim: [0.5, 2.2], strikeAt: 1.27, pinXZ: true },   /* THE STRONG SPELLS' CASTS (12-04): saws back and forth */ name: 'Saw in Half', tier: 3, families: ['stagemagic'], cost: 75, apCost: 1, spellType: 'human',
           type: 'damage', kind: 'damage', damageType: 'magic', dmg: 160, range: 1,
           statusEffects: [{ id: 'broken', duration: 2 }],
           desc: 'The classic, without the trick. Deals HEAVY magic damage to a Single Enemy beside the Magician and leaves it Broken (its passives off) for 2 rounds.' },
@@ -11568,21 +11568,21 @@ const RACE_ABILITIES = {
     ],
     'librarian': [
         /* THE RENEWAL: the one race that casts its allies' spells. Overdue renews the last spell a teammate cast this match (battle.js state._lastAllySpell, written where every cast is recorded). THE LOADED BOOK (the Librarian pass, 2026-11-17): her Overdue row takes the borrowed spell's whole shape and doSpell casts it under its own id (battle.js _overdueLoad / _overdueCastRow). (2026-11-17 THE NEW RACES 2, mondo's picks.) */
-        { id: 'nrShush', name: 'Shush', tier: 1, families: ['library'], cost: 25, apCost: 1, cooldownRounds: 2, spellType: 'human',   /* cooldown 2 (the Librarian pass 2026-11-17): every pure silence is cd 2 (Shhh!, Vow of Silence, Counterspell); at 0 a 25 MP Shush kept one foe silenced for good */
+        { id: 'nrShush', animClip: { name: 'Finger_Wag_No', lib: 8, ts: 2.5 },   /* THE STRONG SPELLS' CASTS (12-04): one finger up */ name: 'Shush', tier: 1, families: ['library'], cost: 25, apCost: 1, cooldownRounds: 2, spellType: 'human',   /* cooldown 2 (the Librarian pass 2026-11-17): every pure silence is cd 2 (Shhh!, Vow of Silence, Counterspell); at 0 a 25 MP Shush kept one foe silenced for good */
           element: 'psychic', type: 'debuff', kind: 'debuff', range: 4,
           statusEffects: [{ id: 'silence', duration: 1 }],
           desc: 'One finger to the lips. Silences a Single Enemy within 4 for 1 round. Cooldown: 2 rounds.' },
         { id: 'nrOverdue', name: 'Overdue', tier: 2, families: ['library'], cost: 50, apCost: 1, cooldownRounds: 3, spellType: 'human',
           type: 'utility', kind: 'utility', range: 4,
           desc: 'Renews the last spell a teammate cast this match and casts it herself, the whole spell: its range, its area, its statuses and its look. Costs that spell\'s MP (at least 50). Nothing to renew until a teammate casts. Cooldown: 3 rounds.' },
-        { id: 'nrLateFee', name: 'Late Fee', tier: 3, families: ['library'], cost: 75, apCost: 1, spellType: 'human',
+        { id: 'nrLateFee', animClip: { name: 'Checkout_Gesture', lib: 9, ts: 1.45, trim: [1.8, 3.8], strikeAt: 2.94 },   /* THE STRONG SPELLS' CASTS (12-04): pay up */ name: 'Late Fee', tier: 3, families: ['library'], cost: 75, apCost: 1, spellType: 'human',
           element: 'psychic', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 140, range: 4,
           bonusVsStatus: { status: 'silence', mult: 1.5 },
           desc: 'The fine is steep. Deals MEDIUM magic damage to a Single Enemy within 4. Deals bonus damage to Silenced targets.' },
     ],
     'televangelist': [
         /* THE TITHE: the one race that skims other heals. Collection Plate (status `tithe`): 15% of every heal that lands within 3 of him, either team, is taken off and goes in his plate (unit._plate); Miracle heals the plate on top of its own (battle.js applyHealingToUnit + spellHealAmountFor). (2026-11-17 THE NEW RACES 2, mondo's picks.) */
-        { id: 'nrLayingOnHands', name: 'Laying On of Hands', tier: 1, families: ['prosperity'], cost: 25, apCost: 1, spellType: 'divine',
+        { id: 'nrLayingOnHands', animClip: { name: 'Step_Forward_and_Push', lib: 9, ts: 1.25, trim: [2.9, 4.6], strikeAt: 4.05, pinXZ: true },   /* THE STRONG SPELLS' CASTS (12-04): a palm on the forehead and a shove */ name: 'Laying On of Hands', tier: 1, families: ['prosperity'], cost: 25, apCost: 1, spellType: 'divine',
           element: 'light', type: 'heal', kind: 'heal', range: 1, healPct: 0.3,
           desc: 'A palm on the forehead. Heals a Single Ally beside him for 30% of their max HP.' },
         { id: 'nrCollectionPlate', name: 'Collection Plate', tier: 2, families: ['prosperity'], cost: 50, apCost: 1, cooldownRounds: 3, spellType: 'divine',
@@ -11902,14 +11902,14 @@ const RACE_ABILITIES = {
            (battle.js _popeSummonCount: state.turrets pets, zombies, turrets; never plants).
            POPEMOBILE: a dash that only moves, in a straight line (`straightLine`, spellAimProblem), and a glass shield (`selfShieldAfter`) that
            comes off when his next turn starts (unit._popeGlass, _popeGlassEnds). EXCOMMUNICATION = Annihilation's purgeFirst at T2. */
-        { id: 'nrThoughtsAndPrayers', name: 'Thoughts and Prayers', tier: 1, families: ['papacy'], cost: 25, apCost: 1, spellType: 'divine',
+        { id: 'nrThoughtsAndPrayers', animClip: { name: 'Formal_Bow', lib: 8, ts: 1.4, trim: [1.4, 3.4], strikeAt: 2.6 },   /* THE STRONG SPELLS' CASTS (12-04): bows his head */ name: 'Thoughts and Prayers', tier: 1, families: ['papacy'], cost: 25, apCost: 1, spellType: 'divine',
           element: 'light', type: 'heal', kind: 'heal', range: 3, healPct: 0.1,
           statusEffects: [{ id: 'regen', duration: 2 }],
           desc: 'Our thoughts and prayers are with them. Heals a Single Ally within 3 for 10% of its max HP and gives it Regen for 2 rounds.' },
         { id: 'nrPopemobile', name: 'Popemobile', tier: 2, families: ['papacy'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'divine',
           type: 'utility', kind: 'dash', damageType: 'physical', dmg: 0, range: 4, straightLine: true, selfShieldAfter: 150,
           desc: 'Behind the bulletproof glass. Drives up to 4 squares in a straight line to an empty square, and the glass stays up as a 150 HP shield until his next turn starts. Cooldown: 2 rounds.' },
-        { id: 'nrExcommunication', name: 'Excommunication', tier: 2, families: ['papacy'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'divine',
+        { id: 'nrExcommunication', animClip: { name: 'Stand_Talking_Angry', lib: 9, ts: 1.4, trim: [11.5, 13.5], strikeAt: 12.8 },   /* THE STRONG SPELLS' CASTS (12-04): reads them out of the church */ name: 'Excommunication', tier: 2, families: ['papacy'], cost: 50, apCost: 1, cooldownRounds: 2, spellType: 'divine',
           element: 'light', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 100, range: 4, purgeFirst: true,
           desc: 'Cast out of the church. Strips every buff, raised stat stage and shield from a Single Enemy within 4, then deals MEDIUM magic damage to what is left. Cooldown: 2 rounds.' },
         { id: 'nrCelibacy', name: 'Celibacy', tier: 3, families: ['papacy'], cost: 75, apCost: 1, cooldownRounds: 3, spellType: 'divine',
@@ -14469,11 +14469,11 @@ const RACE_ABILITIES = {
 
     'necromancer': [
         /* UNIQUE FAMILY (2026-10-23, mondo: "each race needs at least one spell family unique to itself"): Soul Harvest. */
-        { id: 'goGraveWhisper', name: 'Grave Whisper', tier: 1, families: ['necromancer'], cost: 25, apCost: 1,
+        { id: 'goGraveWhisper', animClip: { name: 'Phone_Call_Gesture', lib: 9, ts: 1.45, trim: [1.2, 3.2], strikeAt: 2.2 },   /* THE STRONG SPELLS' CASTS (12-04): a hand to the ear */ name: 'Grave Whisper', tier: 1, families: ['necromancer'], cost: 25, apCost: 1,
           spellType: 'unholy', vfxElement: 'shadow', type: 'damage', kind: 'damage', range: 4, dmg: 80, damageType: 'magic',
           statusEffects: [{ id: 'haunted', duration: 3 }],
           desc: 'A name whispered at a grave, and something follows them home. Deals WEAK magic damage to a Single Enemy within 4 and Haunts them for 3 rounds.' },
-        { id: 'goSoulHarvest', name: 'The Reaping', tier: 3, families: ['necromancer'], cost: 75, apCost: 1,
+        { id: 'goSoulHarvest', animClip: { name: 'Reaping_Swing', lib: 8, ts: 1.6, trim: [1.6, 4.4], strikeAt: 3.2 },   /* THE STRONG SPELLS' CASTS (12-04): the reaper's swing */ name: 'The Reaping', tier: 3, families: ['necromancer'], cost: 75, apCost: 1,
           spellType: 'unholy', vfxElement: 'shadow', type: 'damage', kind: 'aoe', range: 4, aoeRadius: 1, dmg: 120,
           damageType: 'magic', aoeLifeDrain: 0.3, bonusVsStatus: { status: 'haunted', mult: 1.5 },
           desc: 'Every soul in the square comes loose. Deals MEDIUM magic damage to All Enemies in a 3x3 within 4 tiles; the necromancer heals 30% of all the damage dealt. Deals bonus damage to Haunted targets.' },
@@ -14487,7 +14487,7 @@ const RACE_ABILITIES = {
           kind: 'aoe', damageType: 'magic', aoeRadius: 1,
           statStageBoost: { def: -1 },
           desc: 'Deals MEDIUM magic damage to All Enemies in an AOE. Lowers DEF by 1 stage.' },
-        { id: 'raceRigormortis', tier: 2, families: ['necromancy'], spellType: 'unholy', name: 'Rigormortis',
+        { id: 'raceRigormortis', animClip: { name: 'Arise', lib: 9, ts: 1.3, strikeAt: 1.55 },   /* THE STRONG SPELLS' CASTS (12-04): raises both hands */ tier: 2, families: ['necromancy'], spellType: 'unholy', name: 'Rigormortis',
           type: 'damage', cost: 25, range: 4, dmg: 80,
           kind: 'aoe', damageType: 'magic', aoeRadius: 1,
           statusEffects: [{ id: 'root', duration: 2 }],
@@ -14497,7 +14497,7 @@ const RACE_ABILITIES = {
           kind: 'buff',
           statStageBoost: { atk: 2 },
           desc: 'Sign here. Raises the caster\'s ATK by 2 stages. Costs 25% of max HP (never fatal).' },
-        { id: 'racePlaguefield', tier: 2, families: ['necromancy'], spellType: 'unholy', name: 'Plaguefield',
+        { id: 'racePlaguefield', animClip: { name: 'Pull_Radish', lib: 10, ts: 1.45, trim: [1.9, 3.9], strikeAt: 3.3 },   /* THE STRONG SPELLS' CASTS (12-04): pulls the rot up out of the ground */ tier: 2, families: ['necromancy'], spellType: 'unholy', name: 'Plaguefield',
           type: 'utility', cost: 30, range: 4, apCost: 1,
           kind: 'terrainCreate', terrainType: 'plague_flesh', squareFlood: true, aoeRadius: 1, permanentTerrain: true,
           desc: 'Corrupt a 3x3 area into a PERMANENT mass of plague-ridden flesh. Anyone (except the necromancer) who ends their turn standing on it is poisoned.' },
