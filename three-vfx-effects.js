@@ -95196,7 +95196,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     /* CAMOUFLAGE: a bush comes up round him and he goes down into it; leaves settle, two eyes look out */
     _shLook('camouflage', function (C) {
         var ts = C.ts;
-        _shRise(C, 'sh_bush', ts * 1.5, { t0: 0.1, t1: 0.8, out: 1100, fit: 'w' });
+        _shRise(C, 'sh_bush', ts * 1.5, { t0: 0.1, t1: 0.8, out: 1100, fit: 'w', lift: 2.2 });
         _shCard(C, _hxEyesTex(), ts * 0.5, ts * 0.2, 0xffffff, { at: C.at(0.55, ts * 0.7, 0), order: 163 }, function (m, el, e) { if (e < 200) return 0; return (Math.floor(e / 260) % 3 === 2 ? 0.1 : 1) * _pzEnv(e, 200, 260, 1000, 1200); });
         _shSpray(C, _buLeafTex(), 14, { cols: [_SH.leaf, _SH.moss, 0x8ab84a], y: ts * 0.9, out: 1.0, up: 0.7, grav: 0.8, ms: 1100, size: 1.1 });
         _shBurst(C, { color: _SH.leaf, r: 1.0, ring: false, i: 1.2 });
