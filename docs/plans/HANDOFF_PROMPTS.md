@@ -96,6 +96,41 @@ create. UI: text cut-off is top priority, back red / confirm green, PS1 black pa
 of truth = Relationship Web + Story planner. Any UI/HUD/VFX/camera/map DESIGN = plan + mock-up first, build only after
 his explicit OK.
 
+### BLENDER IN THE CLOUD (how this project uses it; you have never needed it yet)
+There is no Blender app anywhere and nothing runs on mondo's computer. Blender runs **headless inside your own cloud
+container** as the Python module `bpy`, driven by the repo's `bake-*.py` scripts (about 30 of them, e.g.
+`bake-pack-pieces.py`, `bake-wing-cut.py`, `bake-rig-fix.py`, `bake-shapes.py`, `bake-meshy.py`). You never open a window.
+
+1. **Install (once per container, ~1-2 min):** `pip install bpy==5.2.3` (add what a script's header lists, often
+   `pillow numpy scipy`). bpy needs **Python 3.13** (the cloud image has it: `python3 --version`). Check:
+   `python3 -c "import bpy; print(bpy.app.version_string)"`. The container is wiped when the session ends, so expect to
+   reinstall in a new chat.
+2. **Run a script:** `python3 -I bake-<tool>.py <args>`. Each script's header comment says its arguments and which
+   notes section explains it (the CLAUDE.md TOOLING list has one line each). Old headers that say
+   `blender -b -P <script> -- <args>` work the same as `python3 -I <script> <args>`.
+3. **Inputs + outputs:** download the source GLB / .blend from R2 (`curl` from cdn.entropywars.net;
+   uploaded packs sit under R2 bucket `dirtymondo`), write the result to a scratch folder, then upload with `node sync-zip.js --put <file> <R2 key>` and make its
+   optimized copy (`node find-unoptimized.js --fix --keys <key>`, RULE #1f). Keep big working files out of the repo.
+4. **Checking the result:** (a) read the GLB's JSON chunk with a short node script (node names, bones, skin present,
+   triangle counts) as PLAYTEST_NOTES.md "Rigged 3D unit models" shows; (b) render a still: bpy can render the scene
+   to a PNG headless (set `scene.render.engine = 'BLENDER_WORKBENCH'` or EEVEE, `bpy.ops.render.render(write_still=True)`),
+   then look at the PNG yourself; (c) for anything visual, the final proof is the game itself through `probe-fast.js`
+   (RULE #1c), never only the Blender render.
+
+**Typical jobs here and the tool that already does each (reuse, don't write a new script if one fits):**
+- **Cut a door into a pack building** (mondo: "just cutting out a rectangle of the building where the door is"):
+  `bake-pack-pieces.py` `holes` -> `<model>_open.glb`, wired as data.js HQ_PACK_BUILDINGS `open`. Notes:
+  areas-complexes.md "THE CUT DOORS" + "THE DOOR FINDER".
+- **Fix a Meshy model's edges or rig:** shoulders/joints `bake-rig-fix.py`; spring bones (capes, hair, tails, wings)
+  `bake-sway.py`, `bake-tail.py`, `bake-wings.py`, `bake-writhe.py`; cutting wings or parts off a whole Meshy model
+  `bake-wing-cut.py`, `bake-winged.py`; shape keys `bake-shapes.py`. When a Meshy source is fused or jagged in a way an
+  edge fix can't clean, mondo's rule is to **regenerate it in Meshy**, not hack the mesh. Notes: models-assets.md
+  (search the tool's name).
+- **Turn an asset pack (.blend / .fbx) into game GLBs:** the `bake-*-pack.py` family, art unchanged. Never rebake or
+  repaint his textures.
+- **Characters (MPFB2 bodies, clothes, faces):** `bake-mpfb.py`, `bake-outfit.py`, `bake-face.py`, `bake-clothes.py`;
+  read docs/notes/character-models-plan.md first.
+
 ### Delivery (unchanged, restated because it is the step most often missed)
 Every change: commit on your branch, `git fetch origin main && git merge origin/main` (conflicts: keep BOTH sides),
 PR, merge to main, then `node sync-zip.js --upload` and bump the `?v=` token in index.html whenever an R2 file changed
