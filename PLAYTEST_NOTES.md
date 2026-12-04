@@ -10924,6 +10924,11 @@ The city on the renderer mondo plays on (WebGPU) under a CPU profile, in the clo
 - `--grassab='x,z;x,z'`: the grass field grown in slices and whole at each spot, every cell summed: THE SAME FIELD or DIFFERENT.
 - `--fight[=race] --fightsecs=40`: a strike 3.5 m ahead under the profile: every frame gap over 50 ms with its time after the strike,
   when the battle phase began, when the dissolve was gone, the profile of those seconds, the dip log. No `EW_HQ_NO_ENCOUNTER` then.
+- `--fight2` = BACK to the room and a second strike (what every fight costs, not only the first). A fight run prints UPLOADS (every
+  picture sent to the GPU: which sheet, first time or again, and WHERE IT CAME FROM: made new / a clone / disposed before), BIND
+  GROUPS by second after the strike, the stacks of every texture dispose, bind group and buffer, BUILDS (`--flags=EW_BUILD_COUNT`).
+  Add `EW_HQ_NO_RESIDENTS` to the flags: the units' models always load (`/characters/`), and with every resident's model too the
+  cloud browser runs out of memory. `--alloc` (a walk run) = what a frame allocates, by function.
 - A run is 7-9 minutes (4.5 to load). Never two at once (4 cores; the timings smear). The cloud CPU is about 2.5x slower than his
   M1 on the parts both readouts name; the mask scan was the exception that found the Firefox cost (see rendering-loading-perf.md
   "THE STEADY 60, PIECE 1").
