@@ -29881,7 +29881,7 @@ const ThreeRenderer = (function () {
             group._ew_spriteW = ts;
 
             spriteMesh = swarm.children.length > 0 ? swarm.children[0] : null;
-            _m3dDef = null;
+            _m3dDef = null; _m3dPending = false;   // (12-04: a bat swarm whose body's GLB was still on its way kept _m3dPending and threw on _m3dDef.model below: the fight's start died, a black board)
         } else if (_m3dReady || _m3dPending) {
             // Model attaches synchronously from cache in _attachUnitModel below (or when its GLB lands).
             group._ew_spriteW = ts * 0.7;
@@ -30140,7 +30140,7 @@ const ThreeRenderer = (function () {
         group._ew_topOff = group._ew_spriteTopY - surfY;   // THE HEAD LINE KEEPS THE BODY'S HEIGHT (_unitTopOff)
 
         var entryObj = { group: group, sprite: spriteMesh, silhouette: silhouetteMesh, outlines: outlineMeshes, reticle: reticle };
-        if (_m3dPending) entryObj._ew_pendUrl = _m3dDef.model;   // ONLY THE WAITING UNIT IS REBUILT (_unitsModelLanded)
+        if (_m3dPending && _m3dDef) entryObj._ew_pendUrl = _m3dDef.model;   // ONLY THE WAITING UNIT IS REBUILT (_unitsModelLanded)
         if (_m3dDef) _attachUnitModel(entryObj, unit, _m3dDef, ts);
         return entryObj;
     }
