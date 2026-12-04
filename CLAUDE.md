@@ -7,7 +7,7 @@ socket.io) is only matchmaking/relay; ALL gameplay logic is client-side in
 
 ## NEW HERE? (a second developer / another Claude account, 2026-11-15)
 **A FRESH ACCOUNT TAKING OVER (11-25): start with `docs/plans/PROJECT_HANDOFF.md`** (the one-file handoff: game, rules,
-shipping, access to set up, open work, the owner project's instructions verbatim). Then read `docs/notes/onboarding.md` (access you need, how to work beside the owner's threads, what does not travel to
+shipping, access to set up, open work, the owner project's instructions verbatim), then the "SINCE 11-25" section at the top of `docs/plans/HANDOFF_PROMPTS.md` (12-04: what shipped since, what waits his look). Then read `docs/notes/onboarding.md` (access you need, how to work beside the owner's threads, what does not travel to
 another account) and `docs/notes/owner-rules.md` (mondo's standing rules: what he wants and never wants; they bind
 every account). The owner project's memory as of 11-25 is frozen in `docs/project-memory/` (`INDEX.md` first). New
 lasting facts go in the matching docs/notes file in the same PR, never only in one account's memory.
