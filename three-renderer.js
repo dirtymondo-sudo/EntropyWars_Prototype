@@ -27,62 +27,121 @@ const ThreeRenderer = (function () {
        each time), and this file's kill-switches (`window.EW_...`, nearly always unset) are read in per-object loops. Every flag name
        this file and three-post.js read is given a place on `window` here (value undefined, hidden from key listings), so the same
        read is a plain cached one. A flag already set (an init script, the console) is left alone; setting one later works as before.
-       The list: `grep -oh "window\.EW_[A-Z0-9_]*" three-renderer.js three-post.js | sort -u`; a name missing from it only reads slowly. */
+       THE LIST IS KEPT BY A TOOL (2026-12-04): `node list-flags.js` rewrites it from EVERY script index.html loads (it held 373 names
+       by hand, of this file and three-post.js alone, while the game read 817: data.js's per-tuft rules, the VFX's per-particle
+       ones, the battle and the AI were never in it). Run it in a PR that adds a flag; `--check` lists what is missing. A name
+       missing from it only reads slowly. */
     (function () {
         if (typeof window === 'undefined') return;
         var names = (
-            'EW_ANIM_LIB_STANDARD_POSE EW_ANIM_LIB_URLS EW_AO_AT_ZERO EW_ARCH_BARE EW_ASYNC_NODE_BUILD EW_BARE_PANES EW_BATTLE_MW_EVERY_RENDER EW_BOARD_FOG_MS ' +
-            'EW_BUN_ADD_ALL EW_BUN_CHECK_EVERY EW_BUN_DRY EW_BUN_FIELD_CHECK_EVERY EW_BUN_FIRSTS_EACH EW_BUN_FULL_REFRESH EW_BUN_HASH_MATRICES EW_BUN_HELD_EVERY ' +
-            'EW_BUN_HELD_NO_SHARED EW_BUN_INST_NO_REST EW_BUN_NO_OUT EW_BUN_OUT_HIDE_HASH EW_BUN_OUT_RETURN_ALWAYS EW_BUN_QUIET_LOOP EW_BUN_REST_AT_5 ' +
-            'EW_BUN_TURN_20 EW_BUN_WAKE_ALL EW_PT_LIVE_STEADY EW_PT_LIVE_COPY EW_BUN_LAMPS_ONE EW_BUN_TARGETS_EVERY EW_BONES_WALK_ALL EW_BVH_LIB EW_CALM EW_CALM_LIQUIDS EW_CANOPY_CUT_BAND EW_CANOPY_CUT_RADIUS EW_CC_DEBUG_CUTS EW_CC_DEBUG_UNLIT ' +
-            'EW_CC_NO_DETAILS EW_CC_NO_HEMS EW_CLOTH_COLLIDE EW_CSS2D_ALWAYS EW_CSS_PLATES EW_CUBE_NO_ANIM EW_CV_LIT_BAKES EW_DEATH_CAM_ALL_UNITS EW_DESK_OFF ' +
-            'EW_DIP_OFF EW_NO_ANIM_GATE EW_DISABLE_3D_UNITS EW_DISABLE_ANIM_LIB EW_DISABLE_BOOT_FIT EW_DISABLE_CANOPY_CUTAWAY EW_DISABLE_CLOTH_COLLIDE EW_DISABLE_COAT_FIT ' +
-            'EW_DISABLE_FACE_IDLE EW_DISABLE_GRASS_WIND EW_DISABLE_GRAVESTONES EW_DISABLE_JIGGLE EW_DISABLE_POWER_AURA EW_DISABLE_RIPPLE EW_DISABLE_SHADOW_GATING ' +
-            'EW_DISABLE_SKY_MOON_3D EW_DISABLE_SPELL_GRADE EW_DISABLE_SWAY EW_DISABLE_TERRAIN_MERGE EW_DISABLE_TILE_GLOW EW_DISABLE_WEAPON_GLB EW_FADE_OWN_SHADOW ' +
-            'EW_FC_PILE EW_FIELD_DISPOSE_ALL EW_FIELD_KEY_HIGH EW_FIELD_LAMPS_ALL EW_FIELD_NO_BATCH EW_FIELD_NO_INSTANCE EW_FREE_ALL_AT_ONCE EW_GGRASS EW_GHOST_OLD ' +
-            'EW_GPU_MADE EW_GPU_MODE EW_GPU_WEAKMAPS EW_GPU_WHY EW_GRASS_WIND_T EW_HAIR_STYLES EW_HALF_BLOCK EW_HERO_ALL_SIDES EW_HERO_NO_NEAR ' +
-            'EW_HERO_RIGID_EVERY_FRAME EW_HERO_SHADOW_EVERY_FRAME EW_HERO_SHADOW_UNSEEN EW_HIT_READ EW_HQ_AREA_OLD_CAP EW_HQ_BACK_NO_HOLD EW_HQ_BACK_OLD ' +
-            'EW_HQ_BATCH_CHECK_FAST EW_HQ_BATCH_CHECK_NOCAP EW_HQ_BATCH_CHECK_WHOLE EW_HQ_BATCH_FIRST_SLOW EW_HQ_BATCH_RESCAN_ALWAYS EW_HQ_BATCH_SCAN_WHOLE ' +
-            'EW_HQ_BATCH_SLICE_MS EW_HQ_CHAR_MW_ALL EW_HQ_CHUNK_MEASURE_ALL EW_HQ_CHUNK_MW_ALWAYS EW_HQ_CHUNK_POLL_2S EW_HQ_DEBUG EW_HQ_DRAW_DEAD_STRIP ' +
-            'EW_HQ_FINDS_ALL EW_HQ_FLIP_LEAVES EW_HQ_FLOOR_FULL_LIST EW_HQ_GRASS EW_HQ_GRASS_NO_CULL EW_HQ_GRASS_NO_RINGS EW_HQ_INST_FULL_SCAN EW_HQ_INST_LEFT_ALL EW_HQ_INST_MW_ALL EW_HQ_INST_RESCAN_COUNT ' +
-            'EW_HQ_INST_SYNC_EVERY EW_HQ_INST_SYNC_HIDDEN EW_HQ_LADDER_OWN_LIST EW_HQ_LOS_FULL_LIST EW_HQ_MOTTO EW_HQ_MW_EVERY_RENDER EW_HQ_NAV_GRID_OFF ' +
-            'EW_HQ_NO_BARE_STACK EW_HQ_NO_BATCH EW_HQ_NO_CANOPY EW_HQ_NO_CHAR_CULL EW_HQ_NO_CHUNK_CULL EW_HQ_NO_CITY_BACKDROP EW_HQ_NO_CITY_MARKS EW_HQ_NO_CLEAR ' +
-            'EW_HQ_NO_CLIMB EW_HQ_NO_CROWD_CAP EW_HQ_NO_DISSOLVE EW_HQ_NO_DOOR_CHUNKS EW_HQ_NO_EDGE_LAND EW_HQ_NO_FIELD_DEFORM EW_HQ_NO_FIELD_STRATA ' +
-            'EW_HQ_NO_FIELD_WARM EW_HQ_NO_FINDS EW_HQ_NO_GLOW_BATCH EW_HQ_NO_GROUND_MERGE EW_HQ_NO_GROUND_ZONES EW_HQ_NO_GUN_LIGHT EW_HQ_NO_HALL_LIGHTS ' +
-            'EW_HQ_NO_INSTANCE EW_HQ_NO_LEY_VEINS EW_HQ_NO_LIT_KEY EW_HQ_NO_LOOSE EW_HQ_NO_MESH_COLLISION EW_HQ_NO_MOTION_BLUR EW_HQ_NO_MOVERS EW_HQ_NO_ONE_PAINT ' +
-            'EW_HQ_NO_PARK EW_HQ_NO_POST EW_HQ_NO_PROPS EW_HQ_NO_PROP_BATCH EW_HQ_NO_PROP_CHUNKS EW_HQ_NO_REAL_LAND EW_HQ_NO_RESIDENTS EW_HQ_NO_ROAD_MARKS ' +
-            'EW_HQ_NO_ROAD_TILES EW_HQ_NO_ROOM_IN_BATTLE EW_HQ_NO_ROUNDS EW_HQ_NO_SEA_FX EW_HQ_NO_SETTLE EW_HQ_NO_SHELL_CELLS EW_HQ_NO_SHELL_SINGLES ' +
-            'EW_HQ_NO_SIGNALS EW_HQ_NO_SKATE EW_HQ_NO_STACK EW_HQ_NO_STAGE EW_HQ_NO_SWIM EW_HQ_NO_TEX_BUILDINGS EW_HQ_NO_TILES EW_HQ_NO_TRAFFIC ' +
-            'EW_HQ_NO_TRUE_GROUND EW_HQ_NO_WORKS_LEAVES EW_HQ_NO_WORLD_EDGES EW_HQ_NO_ZSEP EW_HQ_ONLINE EW_HQ_PARK_STAGE EW_HQ_PC_LAMPS_OUT EW_HQ_PC_RETRY_ALL ' +
-            'EW_HQ_PC_SWEEP_ALL EW_HQ_RES_SPAWN_ALL EW_HQ_ROAD_TILES EW_HQ_SEAT_WHOLE EW_HQ_SIZE_EVERY_FRAME EW_HQ_SKATE EW_HQ_SKIN_BOUNDS_EXACT ' +
-            'EW_HQ_STACK_NO_SPLIT EW_HQ_NO_COVER EW_GPU_WEAKMAPS EW_HQ_STILL_OFF EW_HQ_STRAIGHT_EDGES EW_HQ_STUCK_FULL_LIST EW_HQ_WALK_GRID_OFF EW_HQ_WATER_STEPS ' +
-            'EW_INK_ON_GRASS EW_JUICE EW_KEEP_PBR_MAPS EW_KTX2_LIB EW_KTX2_P EW_LAMP_LIGHT_MAX EW_LIB_BAKE_ONE EW_LIB_BAKE_WHOLE EW_LIGHTS_EVERY_PIXEL EW_LOAD_N8AO ' +
-            'EW_LOD_LAND_RESCAN EW_LS_AURA_TUNE EW_MAP_META EW_MASK_CHUNK_FULL_WALK EW_MASK_FILE_ANY_ADD EW_MASK_FULL_WALK EW_MASK_LIST_OFF EW_MASK_NO_BUNDLES EW_MEM_MB ' +
-            'EW_MENU_BIOME EW_MENU_CINE_SCALE EW_MENU_NO_POST EW_MM_DROP_ALL_AT_ONCE EW_MM_READ_EVERY_4S EW_MM_WALK_WHOLE EW_MOBILE EW_MODEL_DIFFUSE EW_MOUTH_REST ' +
-            'EW_N8AO EW_NO_3D_BATS EW_NO_AIR_DEATH EW_NO_ANIMALS EW_NO_ARM_CLEAR EW_NO_ASSET_MANIFEST EW_NO_ASSET_STORE EW_NO_AUTO_EXPOSURE EW_NO_BATTLE_CYCLE ' +
-            'EW_NO_BITMAPS EW_NO_BOARD_FOG EW_NO_BUNDLES EW_NO_BVH EW_NO_CALM_LOOK EW_NO_CAR_PACK EW_NO_CHESS_SET EW_NO_CITY_DOORS EW_NO_CLIFF_CUT ' +
-            'EW_NO_CLOTH_COLLIDE EW_NO_DECOR_GLB EW_NO_DISTRICT_LOOKS EW_NO_ENTROPY_STYLE EW_NO_FACILITY_SCENERY EW_NO_FIELD_FALLS EW_NO_FIELD_GAP ' +
-            'EW_NO_FIELD_MOUND EW_NO_FIELD_PATCH EW_NO_FIELD_RUNOFF EW_NO_FIELD_SKINS EW_NO_FIT_MEMO EW_NO_FOG_SHARE EW_NO_GEAR_WEAR EW_NO_GPU_TEXT ' +
-            'EW_NO_GRASS_FIELD EW_NO_GROUP_RUNS EW_NO_HALLOWEEN_PACK EW_NO_HDR_BLOOM EW_NO_HIT_SIDE EW_NO_HL_BACKING EW_NO_HL_GHOST EW_NO_HQ_FALLS EW_NO_HQ_GRASS ' +
-            'EW_NO_INST_SHARE EW_NO_KEY_LIGHT EW_NO_KNOCK EW_NO_KTX2 EW_NO_LATE_LOOK EW_NO_LEAVE_SWEEP EW_NO_LIGHT_MATCH EW_NO_LIGHT_RIG EW_NO_LIVE_PORTRAITS ' +
-            'EW_NO_LOD EW_NO_LS_OUTLINE_AURA EW_NO_MAP_MOTION EW_NO_MARKS_DEFORM EW_NO_MEM_BUDGET EW_NO_MENU_FADE EW_NO_MENU_SCENE EW_NO_METRO_PACK ' +
-            'EW_NO_MODEL_PORTRAITS EW_NO_MODEL_QUEUE EW_NO_MOVING_SHEETS EW_NO_NATURAL_ROCK EW_NO_NEAREST_GRAD_FIX EW_NO_NEAR_FIRST EW_NO_NODE_POST ' +
-            'EW_NO_OCEAN_PACK EW_NO_ONE_WRITE EW_NO_OPT_ASSETS EW_NO_OVERHEAD_FADE EW_OCC_NO_KEEP EW_NO_PAINTED_SKY EW_NO_PARALLAX EW_NO_PB_VFX EW_NO_PORTALS EW_NO_QUIET_COMPILE ' +
-            'EW_NO_RIDE_ALONG EW_NO_RIG_CARRY EW_NO_RIG_LANE EW_NO_RIOT_VFX EW_NO_RIOT_VFX_C EW_NO_RIOT_VFX_D EW_NO_ROUND EW_NO_SCENE_LOOKS EW_NO_SHADER_CACHE ' +
-            'EW_NO_SHADER_KEEP EW_NO_SHEET_WARM EW_NO_SHORE_BLEND EW_NO_SHOVEL_DIG EW_NO_SKIN_PICK EW_NO_SMALL_PROP_CAP EW_NO_SSAO EW_NO_STAGE_STYLE ' +
-            'EW_NO_STAIRS_PACK EW_NO_STEEP_CLIFF EW_NO_STOP_MOTION EW_NO_STRADDLE EW_NO_STRATA_MERGE EW_NO_TERRAIN_RISE EW_NO_TITLE_WARM EW_NO_TRAPS_PACK ' +
-            'EW_NO_TRUE_DRAPE EW_NO_TWIN_SHARE EW_NO_UNIT_INK EW_NO_UNIT_POP EW_NO_UNIT_RIM EW_NO_VFX_CLEANUP EW_NO_XMAS_PACK EW_NO_ZONE_DECALS EW_NO_ZONE_STEPS ' +
-            'EW_OCEAN_STILL EW_OLD_POST EW_PERF_LOW EW_PLATE_ANIM_MS EW_PLATE_DEPTH_ALL EW_PLATE_PILE EW_POP EW_PP_LIB EW_PROC_EYES EW_PROC_ONE_MODEL ' +
-            'EW_RAYS_ANY_LIGHT EW_RIG_LIST_EVERY_ADD EW_RIG_NO_PREGROW EW_RIG_WALK_EVERY EW_RIM EW_RISE_MS EW_SC_WARM_IN_PLAY EW_SHADOW_CHUNK_ALL ' +
-            'EW_SHADOW_REACH_LOOSE EW_SHADOW_REACH_OFF EW_SHADOW_KEY_EVERY EW_GEO_KEY_FULL EW_SHEET_ANY_DENSITY EW_SHEET_REAL_SIZE EW_SIM_NO_RENDER EW_STYLE_MASK_PROPS EW_SUN_SMOOTH EW_TERRAIN_ALL_SAMPLES ' +
-            'EW_TERRAIN_COLORS EW_TEXT_LIB EW_TIMER_WATCH_OFF EW_TURBO_FRAME_MS EW_WALK_KEEP_UNITS EW_WORLD_MODE EW_WORLD_STAB EW_ZSEP_LAST').split(' ');
+            'EW_AIR EW_AI_DEBUG EW_AI_DIFFICULTY EW_AI_NO_CAPTURE EW_AI_NO_CLIMB EW_AI_NO_CLOCKS EW_AI_NO_COMBO_WAIT EW_AI_NO_COUNTER_READ EW_AI_NO_FULL_TARGETS ' +
+            'EW_AI_NO_GUN_DOORS EW_AI_NO_HIGH_GROUND EW_AI_NO_KEY_SENSE EW_AI_NO_LOOT EW_AI_NO_MOBILE_THREAT EW_AI_NO_MOBILITY EW_AI_NO_OVERWATCH_READ ' +
+            'EW_AI_NO_PUSH_FORECAST EW_AI_NO_SEARCHMAP EW_AI_NO_SPELL_ZONES EW_AI_NO_STATUS_COMBOS EW_AI_NO_STIMS EW_AI_NO_TACTICS EW_AI_NO_TELEPORT_ANY ' +
+            'EW_AI_NO_TELEPORT_PULL EW_AI_NO_THREAT_LOS EW_AI_NO_TRAP_LASTAP EW_AI_NO_TRAP_PLAN EW_AI_NO_WALK_SUPPORT EW_AI_NO_WAY_OUT EW_AI_NO_WAY_OUT_SAFETY ' +
+            'EW_AI_OLD_CLEANSE EW_AI_OLD_GUARD EW_AI_OLD_HAZARD EW_AI_OLD_TERRAIN EW_AI_OLD_THREAT EW_AI_OLD_WEATHER EW_AI_VERSION EW_ANIM_LIB_STANDARD_POSE ' +
+            'EW_ANIM_LIB_URLS EW_AO_AT_ZERO EW_APPEARANCE_COLORS EW_APPEARANCE_ENUMS EW_APPEARANCE_LAYERS EW_APPEARANCE_LIMITS EW_ARCH_BARE EW_ASSET_MOVE_HITS ' +
+            'EW_ASSET_MOVE_LOG EW_ASYNC_NODE_BUILD EW_BAL_AUTO_EXPORT EW_BARE_PANES EW_BATTLE_MW_EVERY_RENDER EW_BEAT_SAMPLES EW_BELT_STYLES EW_BOARD_FOG_MS ' +
+            'EW_BONES_WALK_ALL EW_BOOT_TOPS EW_BOTTOM_STYLES EW_BUILD_COUNT EW_BUILD_STACKS EW_BUN_ADD_ALL EW_BUN_CHECK_EVERY EW_BUN_CUT_HASH EW_BUN_DRY ' +
+            'EW_BUN_FIELD_CHECK_EVERY EW_BUN_FIRSTS_AUDIT EW_BUN_FIRSTS_BY_SHADER EW_BUN_FIRSTS_DUMP EW_BUN_FIRSTS_EACH EW_BUN_FREE_AT_TICK EW_BUN_FULL_REFRESH ' +
+            'EW_BUN_FW_BY_TURN EW_BUN_HASH_MATRICES EW_BUN_HELD_EVERY EW_BUN_HELD_NO_SHARED EW_BUN_INST_NO_REST EW_BUN_LAMPS_ONE EW_BUN_NO_OUT EW_BUN_OUT_HIDE_HASH ' +
+            'EW_BUN_OUT_RETURN_ALWAYS EW_BUN_QUIET_LOOP EW_BUN_REST_5S EW_BUN_REST_AT_5 EW_BUN_TARGETS_EVERY EW_BUN_TURN_20 EW_BUN_WAKE_ALL EW_BU_WARM EW_BVH_LIB ' +
+            'EW_CALM EW_CALM_LIQUIDS EW_CAM_STEP_CAP EW_CANOPY_CUT_BAND EW_CANOPY_CUT_RADIUS EW_CAPE_STYLES EW_CC_DEBUG_CUTS EW_CC_DEBUG_UNLIT EW_CC_NO_DETAILS ' +
+            'EW_CC_NO_HEMS EW_CHAIN_LEG EW_CHARGE_CHASE_HOLD EW_CINE_SKY_TILT EW_CK_SLOW EW_CLASSIC_PANEL EW_CLOTH_COLLIDE EW_CREATOR_HIDDEN EW_CREATOR_LOOK_RACES ' +
+            'EW_CREATOR_NAMES EW_CREDITS EW_CSS2D_ALWAYS EW_CSS2D_WALK EW_CSS_PLATES EW_CUBE_MAX_HP EW_CUBE_NO_ANIM EW_CUT_M EW_CUT_NO_WEAR ' +
+            'EW_CUT_WEAR_ONLY_COVERED EW_CV_LIT_BAKES EW_DEATH_CAM_ALL_UNITS EW_DEATH_CAM_CUT EW_DESK_OFF EW_DIP_FIGHT_SKIP EW_DIP_OFF EW_DISABLE_3D_UNITS ' +
+            'EW_DISABLE_AMBIENCE EW_DISABLE_ANIM_LIB EW_DISABLE_BOOT_FIT EW_DISABLE_CANOPY_CUTAWAY EW_DISABLE_CAPSTONE_DIRECTOR EW_DISABLE_CAPSTONE_SIGS ' +
+            'EW_DISABLE_CAST EW_DISABLE_CAST_LOOKS EW_DISABLE_CINE_FAMILIES EW_DISABLE_CINE_FX EW_DISABLE_CLOTH_COLLIDE EW_DISABLE_COAT_FIT ' +
+            'EW_DISABLE_COMBO_DIRECTOR EW_DISABLE_COMBO_WORLD EW_DISABLE_CRAFT EW_DISABLE_CRT EW_DISABLE_DOOR_IDENT EW_DISABLE_EARTH_PASS EW_DISABLE_FACE_IDLE ' +
+            'EW_DISABLE_FIT_TEXT EW_DISABLE_FX1 EW_DISABLE_FX4 EW_DISABLE_FX_LIGHTS EW_DISABLE_GRASS_WIND EW_DISABLE_GRAVESTONES EW_DISABLE_HQ ' +
+            'EW_DISABLE_INTRO_CINE EW_DISABLE_JIGGLE EW_DISABLE_JUICE EW_DISABLE_OWN_LOOKS_L1 EW_DISABLE_OWN_LOOKS_L5 EW_DISABLE_PANEL_ANIMS EW_DISABLE_POWER_AURA ' +
+            'EW_DISABLE_RACE_LOOKS EW_DISABLE_RIPPLE EW_DISABLE_SHADOW_GATING EW_DISABLE_SKY_MOON_3D EW_DISABLE_SPELL_DIRECTOR EW_DISABLE_SPELL_GRADE ' +
+            'EW_DISABLE_SPELL_STAGING EW_DISABLE_STATUS_FX EW_DISABLE_SWAY EW_DISABLE_TERRAIN_MERGE EW_DISABLE_TILE_GLOW EW_DISABLE_VOID_STAGE ' +
+            'EW_DISABLE_WEAPON_GLB EW_DISABLE_WINDUP_DRIFT EW_EDITOR_URL EW_ELEM_KNOW_ALL EW_ENABLE_DOOR_ROOM_TONE EW_ENC_NO_DASH_IN EW_EXACT_NO_INDEX EW_FABRICS ' +
+            'EW_FACE_RESET_KEYS EW_FADE_OWN_SHADOW EW_FC_PILE EW_FEET_STYLES EW_FIELD_DISPOSE_ALL EW_FIELD_KEY_HIGH EW_FIELD_LAMPS_ALL EW_FIELD_NO_BATCH ' +
+            'EW_FIELD_NO_INSTANCE EW_FIGHT_COPIES EW_FIN_TEXT EW_FIT_MODE EW_FIT_SCALE EW_FREEZE_ALL EW_FREE_ALL_AT_ONCE EW_FT_WARM EW_FW_DISSOLVE ' +
+            'EW_FW_FADE_IN_REC EW_FW_HOLDER_LAST EW_FW_LAMP_PULSE EW_FW_LATE_WAIT EW_FW_OWN_SCENE EW_GEO_KEY_FULL EW_GG3 EW_GGRASS EW_GHOST_OLD EW_GLASSES_STYLES ' +
+            'EW_GLOVE_STYLES EW_GO_NO_WAYOUT EW_GPU_ADAPTER EW_GPU_MADE EW_GPU_MODE EW_GPU_PICK EW_GPU_PICK_NEXT EW_GPU_WEAKMAPS EW_GPU_WHY EW_GRASS_SHADOW ' +
+            'EW_GRASS_WIND_T EW_GROUND_RULES EW_GUN_SCALE EW_HAIR_STYLES EW_HALF_BLOCK EW_HELD_T EW_HERO_ALL_SIDES EW_HERO_NO_NEAR EW_HERO_RIGID_EVERY_FRAME ' +
+            'EW_HERO_SHADOW_EVERY_FRAME EW_HERO_SHADOW_UNSEEN EW_HERO_WIND_EVERY_FRAME EW_HG_WARM EW_HIT_READ EW_HQ_ALL_DOORS EW_HQ_AREA_OLD_CAP EW_HQ_AVATAR ' +
+            'EW_HQ_BACK_NO_HOLD EW_HQ_BACK_OLD EW_HQ_BATCH_CHECK_FAST EW_HQ_BATCH_CHECK_NOCAP EW_HQ_BATCH_CHECK_WHOLE EW_HQ_BATCH_FIRST_SLOW ' +
+            'EW_HQ_BATCH_RESCAN_ALWAYS EW_HQ_BATCH_SCAN_WHOLE EW_HQ_BATCH_SLICE_MS EW_HQ_CHAR_MW_ALL EW_HQ_CHUNK_MEASURE_ALL EW_HQ_CHUNK_MW_ALWAYS ' +
+            'EW_HQ_CHUNK_POLL_2S EW_HQ_DATA_URL EW_HQ_DEBUG EW_HQ_DEV EW_HQ_DRAW_DEAD_STRIP EW_HQ_FIELD_WINDOW EW_HQ_FINDS_ALL EW_HQ_FLIP_LEAVES ' +
+            'EW_HQ_FLOOR_FULL_LIST EW_HQ_GRASS EW_HQ_GRASS_NO_CULL EW_HQ_GRASS_NO_RINGS EW_HQ_GRASS_WHOLE_CELL EW_HQ_HARD_EDGE_SHEETS EW_HQ_IMP_BACK_SHOW ' +
+            'EW_HQ_IMP_EVERY_FRAME EW_HQ_IMP_WHOLE_SCENE EW_HQ_INST_FULL_SCAN EW_HQ_INST_LEFT_ALL EW_HQ_INST_MW_ALL EW_HQ_INST_MW_EACH EW_HQ_INST_RESCAN_COUNT ' +
+            'EW_HQ_INST_SWAP_DROP EW_HQ_INST_SYNC_EVERY EW_HQ_INST_SYNC_HIDDEN EW_HQ_LADDER_OWN_LIST EW_HQ_LAMP_WALK EW_HQ_LAND_FREE EW_HQ_LOS_FULL_LIST ' +
+            'EW_HQ_MAP_ALL EW_HQ_MOTTO EW_HQ_MW_EVERY_RENDER EW_HQ_NAV_GRID_OFF EW_HQ_NO_BARE_STACK EW_HQ_NO_BATCH EW_HQ_NO_BELT EW_HQ_NO_CANOPY EW_HQ_NO_CHAR_CULL ' +
+            'EW_HQ_NO_CHUNK_CULL EW_HQ_NO_CITY_BACKDROP EW_HQ_NO_CITY_MARKS EW_HQ_NO_CLEAR EW_HQ_NO_CLIMB EW_HQ_NO_COVER EW_HQ_NO_CROWD_CAP EW_HQ_NO_DISSOLVE ' +
+            'EW_HQ_NO_DOOR_CHUNKS EW_HQ_NO_EDGE_LAND EW_HQ_NO_ENCOUNTER EW_HQ_NO_FIELD_DEFORM EW_HQ_NO_FIELD_STRATA EW_HQ_NO_FIELD_WARM EW_HQ_NO_FINDS ' +
+            'EW_HQ_NO_FLAG_WAVE EW_HQ_NO_FOYER EW_HQ_NO_GLOW_BATCH EW_HQ_NO_GROUND_MERGE EW_HQ_NO_GROUND_ZONES EW_HQ_NO_GUN_LIGHT EW_HQ_NO_HALL_LIGHTS ' +
+            'EW_HQ_NO_IMPOSSIBLE EW_HQ_NO_INSTANCE EW_HQ_NO_INTAKE EW_HQ_NO_LEY_VEINS EW_HQ_NO_LIT_KEY EW_HQ_NO_LOOSE EW_HQ_NO_MATTE EW_HQ_NO_MESH_COLLISION ' +
+            'EW_HQ_NO_MOTION_BLUR EW_HQ_NO_MOVERS EW_HQ_NO_ONE_PAINT EW_HQ_NO_PARK EW_HQ_NO_PARK_DOOR EW_HQ_NO_POST EW_HQ_NO_PROPS EW_HQ_NO_PROP_BATCH ' +
+            'EW_HQ_NO_PROP_CHUNKS EW_HQ_NO_REAL_LAND EW_HQ_NO_RESIDENTS EW_HQ_NO_RESUME EW_HQ_NO_ROAD_MARKS EW_HQ_NO_ROAD_TILES EW_HQ_NO_ROOFS ' +
+            'EW_HQ_NO_ROOM_HANDOVER EW_HQ_NO_ROOM_IN_BATTLE EW_HQ_NO_ROOM_SKY EW_HQ_NO_ROUNDS EW_HQ_NO_SEAM_ROADS EW_HQ_NO_SEA_EDGE EW_HQ_NO_SEA_FX EW_HQ_NO_SETTLE ' +
+            'EW_HQ_NO_SHELL_CELLS EW_HQ_NO_SHELL_SINGLES EW_HQ_NO_SIGNALS EW_HQ_NO_SIGN_STACK EW_HQ_NO_SKATE EW_HQ_NO_STACK EW_HQ_NO_STAGE EW_HQ_NO_STATIC_SHADOW ' +
+            'EW_HQ_NO_SURVEY EW_HQ_NO_SURVEY_WARM EW_HQ_NO_SWIM EW_HQ_NO_TEX_BUILDINGS EW_HQ_NO_TILES EW_HQ_NO_TRAFFIC EW_HQ_NO_TRUE_GROUND EW_HQ_NO_VENDING ' +
+            'EW_HQ_NO_WORKS_LEAVES EW_HQ_NO_WORLD_EDGES EW_HQ_NO_ZONE_FLAGS EW_HQ_NO_ZSEP EW_HQ_OLD_DOORWAYS EW_HQ_OLD_EDGE_GROUND EW_HQ_OLD_FALLS EW_HQ_OLD_NAMES ' +
+            'EW_HQ_OLD_WALKERS EW_HQ_ONLINE EW_HQ_PARK_STAGE EW_HQ_PC_LAMPS_OUT EW_HQ_PC_RETRY_ALL EW_HQ_PC_SWEEP_ALL EW_HQ_PORTAL EW_HQ_RES_SPAWN_ALL ' +
+            'EW_HQ_ROAD_TILES EW_HQ_SCENE_CLIPS EW_HQ_SEAT_WHOLE EW_HQ_SIZE_EVERY_FRAME EW_HQ_SKATE EW_HQ_SKIN_BOUNDS_EXACT EW_HQ_STACK_NO_SPLIT EW_HQ_STAGE_HOLD ' +
+            'EW_HQ_STILL_OFF EW_HQ_STRAIGHT_EDGES EW_HQ_STUCK_FULL_LIST EW_HQ_SWAP_NO_BUNMOVE EW_HQ_VARIANT EW_HQ_WALK_GRID_OFF EW_HQ_WATER_STEPS EW_HUD_NO_REST ' +
+            'EW_IDLE_POSES EW_INK_ON_GRASS EW_INK_ON_NEON EW_INVERT_LOOK_Y EW_JUICE EW_KEEP_DROPPED_BITMAPS EW_KEEP_LEFT_TREES EW_KEEP_PBR_MAPS EW_KTX2_LIB ' +
+            'EW_KTX2_P EW_LAMP_HALOS EW_LAMP_LIGHT_MAX EW_LAND_NOW EW_LIB_BAKE_ONE EW_LIB_BAKE_WHOLE EW_LIGHTS_EVERY_PIXEL EW_LOAD_DRAW_ALL EW_LOAD_N8AO ' +
+            'EW_LOAD_QUARKS EW_LOD_LAND_RESCAN EW_LS_AURA_TUNE EW_LT_WARM EW_MAP_META EW_MAP_PICS EW_MASK_CHUNK_FULL_WALK EW_MASK_FILE_ANY_ADD EW_MASK_FULL_WALK ' +
+            'EW_MASK_LIST_OFF EW_MASK_NO_BUNDLES EW_MASK_SCAN_ALL EW_MEM_MB EW_MENU_BIOME EW_MENU_CINE_SCALE EW_MENU_NO_POST EW_MH_CHEST EW_MH_EYE_PACK ' +
+            'EW_MH_FACIAL_HAIR EW_MH_HAIR_MATS EW_MH_LIPS EW_MH_LOOKS EW_MH_MAKEUP EW_MH_WEAR EW_MH_WEAR_CATS EW_MH_WEAR_MULTI EW_MM_DISPOSE_WORN ' +
+            'EW_MM_DROP_ALL_AT_ONCE EW_MM_READ_EVERY_4S EW_MM_WALK_WHOLE EW_MOBILE EW_MODEL_DIFFUSE EW_MOUTH_REST EW_MPFB_BODIES EW_MPFB_BODY_SLIDERS ' +
+            'EW_MPFB_DEFAULT_FACES EW_MPFB_FACE_KEYS EW_MPFB_FACE_PRESETS EW_MPFB_FACE_SLIDERS EW_N8AO EW_NECKWEAR_STYLES EW_NO_3D_BATS EW_NO_ACTOR_VFX ' +
+            'EW_NO_AIR_DEATH EW_NO_ANIMALS EW_NO_ANIM_GATE EW_NO_AOE_FRAME EW_NO_AP_TALLY EW_NO_ARM_CLEAR EW_NO_AR_BRUSH EW_NO_AR_VFX EW_NO_ASSET_MANIFEST ' +
+            'EW_NO_ASSET_MOVES EW_NO_ASSET_STORE EW_NO_AUTO_EXPOSURE EW_NO_BALL_RETURN EW_NO_BATTLE_CYCLE EW_NO_BIG_READ EW_NO_BITMAPS EW_NO_BOARD_FOG ' +
+            'EW_NO_BREAKABLE EW_NO_BUNDLES EW_NO_BUTTERFLY_VFX EW_NO_BU_VFX EW_NO_BVH EW_NO_CALM_LOOK EW_NO_CAR_PACK EW_NO_CHESS_SET EW_NO_CITY_DOORS ' +
+            'EW_NO_CITY_LOOK EW_NO_CLAYMATION EW_NO_CLAY_BOIL EW_NO_CLAY_VFX EW_NO_CLEAN_READ EW_NO_CLEAR_ANGLE EW_NO_CLEAR_BOARD EW_NO_CLEAR_DROP EW_NO_CLEAR_SHOT ' +
+            'EW_NO_CLIFF_CUT EW_NO_CLOSE_VIEW EW_NO_CLOTH_COLLIDE EW_NO_COBWEB_HANG EW_NO_COMBO_PIECES EW_NO_COVER EW_NO_CROP_FIELDS EW_NO_CROP_VARY EW_NO_CUT ' +
+            'EW_NO_CUTSCENES EW_NO_DAPPLE EW_NO_DEATH_CAM EW_NO_DECOR_GLB EW_NO_DELIVERY_VFX EW_NO_DEMI_DIRECTOR EW_NO_DEMI_VFX EW_NO_DEPTH_FIT ' +
+            'EW_NO_DISTRICT_LOOKS EW_NO_DOLL_VFX EW_NO_DOOR_CLEAR EW_NO_ENTROPY_STYLE EW_NO_FACILITY_SCENERY EW_NO_FIELD_FALLS EW_NO_FIELD_FRAME EW_NO_FIELD_GAP ' +
+            'EW_NO_FIELD_MOUND EW_NO_FIELD_PATCH EW_NO_FIELD_RUNOFF EW_NO_FIELD_SKINS EW_NO_FILTER_LOOK EW_NO_FIT_MEMO EW_NO_FLORA EW_NO_FLORA_COMPOSE ' +
+            'EW_NO_FLORA_FIELD EW_NO_FLORA_PROPS EW_NO_FLORA_SCENES EW_NO_FLORA_STONES EW_NO_FLORA_SWAP EW_NO_FLORA_TREES EW_NO_FLORA_ZONES EW_NO_FLYER_AIM ' +
+            'EW_NO_FLYER_PIVOT EW_NO_FOG_SHARE EW_NO_FOLD EW_NO_FREED_SHEET_HEAL EW_NO_FREEZE EW_NO_FROG_VFX EW_NO_FT_VFX EW_NO_FX_BATCH EW_NO_GEAR_WEAR ' +
+            'EW_NO_GLASS_NEON_DEATH EW_NO_GLASS_SAINT_VFX EW_NO_GLIDE_KEEP EW_NO_GLIDE_RETARGET EW_NO_GN_PARTS EW_NO_GN_VFX EW_NO_GPU_TEXT EW_NO_GRASS_AUTO ' +
+            'EW_NO_GRASS_FIELD EW_NO_GRASS_MASS EW_NO_GRASS_PAST EW_NO_GRASS_SLICE EW_NO_GROUND_RULES EW_NO_GROUP_GUARD EW_NO_GROUP_RUNS EW_NO_GUARD_CARRY ' +
+            'EW_NO_GUARD_CUT EW_NO_GUARD_HOLD EW_NO_GUARD_LANDING EW_NO_HALLOWEEN_PACK EW_NO_HAND_ORBIT EW_NO_HDR_BLOOM EW_NO_HEAD_ROOM EW_NO_HELD_PROPS ' +
+            'EW_NO_HELD_WEAPON_FX EW_NO_HELLMIND_VFX EW_NO_HGT_VFX EW_NO_HIT_SIDE EW_NO_HIT_SIDE_D EW_NO_HL_BACKING EW_NO_HL_GHOST EW_NO_HM_VFX EW_NO_HM_WINGS ' +
+            'EW_NO_HORROR_VFX EW_NO_HOURGLASS_VFX EW_NO_HP_TRAIL EW_NO_HQ_FALLS EW_NO_HQ_GRASS EW_NO_HQ_MINIMAP EW_NO_HY_VFX EW_NO_IF_VFX EW_NO_IF_WIRES ' +
+            'EW_NO_IMITATION EW_NO_IMPACT_HOLD EW_NO_INSTRUMENTS EW_NO_INST_SHARE EW_NO_INTRO EW_NO_JANUS_VFX EW_NO_KEY_CAM EW_NO_KEY_LIGHT EW_NO_KNOCK EW_NO_KTX2 ' +
+            'EW_NO_LATE_LOOK EW_NO_LEAVE_SWEEP EW_NO_LENS_AT_CUT EW_NO_LENS_FLOOR EW_NO_LIBRARIAN_VFX EW_NO_LIGHT_MATCH EW_NO_LIGHT_RIG EW_NO_LITTER ' +
+            'EW_NO_LIVE_PORTRAITS EW_NO_LOD EW_NO_LONGTAIL_VFX EW_NO_LOW_SHEET_CAP EW_NO_LS_OUTLINE_AURA EW_NO_MAP_MOTION EW_NO_MARKS_DEFORM EW_NO_MEM_BUDGET ' +
+            'EW_NO_MENU_FADE EW_NO_MENU_SCENE EW_NO_MENU_SWEEP EW_NO_METRO_PACK EW_NO_MODEL_PORTRAITS EW_NO_MODEL_QUEUE EW_NO_MONARCH_VFX EW_NO_MORPH_KEEP ' +
+            'EW_NO_MOVING_SHEETS EW_NO_MTNC_VFX EW_NO_NATURAL_ROCK EW_NO_NEAREST_GRAD_FIX EW_NO_NEAR_FIRST EW_NO_NEON_HIT_VFX EW_NO_NEON_VFX EW_NO_NINJA_VFX ' +
+            'EW_NO_NODE_POST EW_NO_NOISE_WASH EW_NO_NR5_VFX EW_NO_NUMBER_WAIT EW_NO_OB_VFX EW_NO_OCEAN_PACK EW_NO_OCTO_VFX EW_NO_ONE_AIR EW_NO_ONE_MOVE ' +
+            'EW_NO_ONE_WRITE EW_NO_OPEN_CUT EW_NO_OPEN_SKY EW_NO_OPT_ASSETS EW_NO_ORIGAMI_FIGHT EW_NO_ORIGAMI_VFX EW_NO_OR_VFX EW_NO_OVERHEAD_FADE EW_NO_PACK_PIZZA ' +
+            'EW_NO_PAINTED_SKY EW_NO_PANEL_CENTRE EW_NO_PANEL_LIFT EW_NO_PANEL_SUB_LOWER EW_NO_PARALLAX EW_NO_PB_PREVIEW EW_NO_PB_VFX EW_NO_PL_CULL EW_NO_PORTALS ' +
+            'EW_NO_QUARKS_NODE EW_NO_QUEST_MARK EW_NO_QUIET_COMPILE EW_NO_RACE_LOOKS EW_NO_RAIL_CENTRE EW_NO_RAT_COURT EW_NO_RAT_VFX EW_NO_REAL_WATER ' +
+            'EW_NO_REFIT_WIDEN_ONLY EW_NO_REWARM EW_NO_RIDE_ALONG EW_NO_RIG_CARRY EW_NO_RIG_LANE EW_NO_RIOT_VFX EW_NO_RIOT_VFX_B EW_NO_RIOT_VFX_C EW_NO_RIOT_VFX_D ' +
+            'EW_NO_ROUND EW_NO_ROUND_FRAME EW_NO_ROUND_PAINT_WARP EW_NO_ROUND_PATCH EW_NO_SAFE_TEXTURES EW_NO_SATURN_VFX EW_NO_SCENE_LOOKS EW_NO_SCORE_POP ' +
+            'EW_NO_SEDAN_IDLE EW_NO_SHADER_CACHE EW_NO_SHADER_KEEP EW_NO_SHADOW_HEAL EW_NO_SHAPE_KEYS EW_NO_SHARED_REFS EW_NO_SHARED_SHEETS EW_NO_SHARED_VFX ' +
+            'EW_NO_SHEET_WARM EW_NO_SHIELD_FRAME EW_NO_SHORE_BLEND EW_NO_SHOT_GRAMMAR EW_NO_SHOT_HOLD EW_NO_SHOT_LENS EW_NO_SHOVEL_DIG EW_NO_SHOWBIZ_VFX ' +
+            'EW_NO_SKATER_VFX EW_NO_SKIN_PICK EW_NO_SLUG_VFX EW_NO_SMALL_PROP_CAP EW_NO_SNOWMAN_VFX EW_NO_SOFT_CANVAS EW_NO_SPELL_SKY EW_NO_SSAO EW_NO_STAGE_STYLE ' +
+            'EW_NO_STAIRS_PACK EW_NO_STEADY_BOARD EW_NO_STEADY_CRANE EW_NO_STEEP_CLIFF EW_NO_STOP_MOTION EW_NO_STRADDLE EW_NO_STRAIGHT_SIDE EW_NO_STRATA_MERGE ' +
+            'EW_NO_STREAMER_VFX EW_NO_TANGRAM_VFX EW_NO_TD_FAN EW_NO_TD_VFX EW_NO_TERRAIN_RISE EW_NO_TITLE_WARM EW_NO_TOPIARY_CRUMBLE EW_NO_TOPIARY_VFX ' +
+            'EW_NO_TRADES_VFX EW_NO_TRAPS_PACK EW_NO_TRIP_SHEETS EW_NO_TRUE_DRAPE EW_NO_TV_VFX EW_NO_TWIN_SHARE EW_NO_UFO_HUNT EW_NO_UNIT_INK EW_NO_UNIT_POP ' +
+            'EW_NO_UNIT_RIM EW_NO_VE_VFX EW_NO_VFX_CLEANUP EW_NO_VIRUS_VFX EW_NO_VISTAS EW_NO_VTUBER_VFX EW_NO_WEAPON_SWITCH EW_NO_WEAPON_WARM EW_NO_WENDIGO_VFX ' +
+            'EW_NO_XMAS_PACK EW_NO_ZONE_DECALS EW_NO_ZONE_LOOKS EW_NO_ZONE_STEPS EW_NZ_GROUND EW_NZ_SLOW EW_NZ_WASH EW_OCC_NO_KEEP EW_OCEAN_STILL EW_OLD_MAP ' +
+            'EW_OLD_POST EW_OLD_ROAD_STRIP EW_OUTER_FRONT EW_OUTER_GROUPS EW_OUTER_STYLES EW_OUTFIT_STYLES EW_PANT_HEMS EW_PATTERNS EW_PB_VFX_NO_GEOM EW_PERF_LOW ' +
+            'EW_PERF_MODE EW_PLATE_ANIM_MS EW_PLATE_DEPTH_ALL EW_PLATE_PILE EW_PL_HOLD EW_PL_LOG EW_POP EW_PP_LIB EW_PRESS_TURN_HOLD_LOCAL EW_PREVIEW EW_PROC_EYES ' +
+            'EW_PROC_ONE_MODEL EW_PT_LIVE_COPY EW_PT_LIVE_STEADY EW_QUARKS EW_RACE_BIOMES EW_RACE_LOOKS_ARE_DEFAULT EW_RAIL_NO_FOLLOW EW_RAYS_ANY_LIGHT ' +
+            'EW_REFLECT_ALWAYS EW_REF_TRACE EW_RETIRED_CLOTHES EW_RIG_LIST_EVERY_ADD EW_RIG_NO_PREGROW EW_RIG_PREGROW_BIG_ONLY EW_RIG_SLOTS_IN_ORDER ' +
+            'EW_RIG_WALK_EVERY EW_RIM EW_RISE_MS EW_ROAD_STYLE EW_SAVE_SETUP EW_SC_WARM_IN_PLAY EW_SEDAN_IDLE EW_SEDAN_IDLE_AT EW_SHADOW_CHUNK_ALL ' +
+            'EW_SHADOW_KEY_EVERY EW_SHADOW_REACH_LOOSE EW_SHADOW_REACH_OFF EW_SHAPE_EARS EW_SHAPE_HEADS EW_SHEET_ANY_DENSITY EW_SHEET_REAL_SIZE EW_SHOW_DIAG ' +
+            'EW_SH_SHOW EW_SH_WARM EW_SIM_CLOCK_BUDGET_MS EW_SIM_DOM_RENDER_MS EW_SIM_NO_RENDER EW_SIM_VIRTUAL_CLOCK EW_SOFT_CANVAS EW_SPELL_WEAPON ' +
+            'EW_SPSA_HOLD_GATE EW_SPSA_NO_AUTO_GATE EW_SPSA_NO_PROMOTE EW_STYLE_MASK_PROPS EW_SUN_SMOOTH EW_SUPER_RACES EW_SYNC_PIPES EW_TERRAIN_ALL_SAMPLES ' +
+            'EW_TERRAIN_COLORS EW_TEXT_LIB EW_TIMER_WATCH_OFF EW_TRAIN_KEYS EW_TURBO_FRAME_MS EW_WALK_KEEP_UNITS EW_WALK_STYLES EW_WARM_COMPILE EW_WARM_FAKE ' +
+            'EW_WARM_FLY_ALL EW_WARM_NO_RESTART EW_WARM_OWN_CTX EW_WARM_RAW_LAMPS EW_WEAPONS EW_WEAPON_STYLE EW_WEAR_BANDS EW_WEAR_GROUPS EW_WEAR_LAYER_OF ' +
+            'EW_WEAR_SHELVES EW_WEAR_SLOTS EW_WHY_PASS EW_WINGS_STYLES EW_WORLD_MODE EW_WORLD_STAB EW_WPN_TWEAK EW_ZSEP_LAST EW_mapsForRace EW_racesForBiome').split(' ');
         for (var i = 0; i < names.length; i++) {
             var k = names[i];
             try { if (k && !(k in window)) Object.defineProperty(window, k, { value: undefined, writable: true, configurable: true, enumerable: false }); } catch (e) {}
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '11-26 training way out';
+    var _EW_TR_STAMP = '12-04 mask arrivals + grass slices';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -9749,7 +9808,7 @@ const ThreeRenderer = (function () {
                 { to: 240, band: 70, lead: 16, pad: 20, cell: 10, tall: 1.5, spread: 4, thick: 24, blades: [0, 6], pts: [0, 1, 6] }],
         low: { perSquare: 10, rings: [{ to: 12, band: 4, pad: 3, blades: [0, 1, 2, 3, 4, 5, 6], pts: [0, 1, 4, 5, 6] }, { to: 38, band: 11, lead: 5, pad: 5, cell: 2, tall: 1.08, spread: 1.2, thick: 2.6, blades: [0, 3, 6], pts: [0, 1, 4, 5, 6] }] },
         old: { radiusM: 28, low: 16 },
-        buildMs: 3, fillMs: 8, riseS: 0.9, riseWaitMs: 2500, jumpM: 30 };
+        buildMs: 1.5, lateMs: 3, fillMs: 6,   /* (12-04 THE CELL IN SLICES: real limits; 3 / 8 before, with one whole cell a frame on top) */ riseS: 0.9, riseWaitMs: 2500, jumpM: 30 };
     try { window.EW_HQ_GRASS = HQ_GRASS; window.EW_GG3 = _GG3; HQ_GRASS.flush = function () { _ggPalCache = {}; _hqGrassDrop(); }; } catch (e) {}   // flush = retune live (a probe): the walked room's field is dropped and grows again with the values as they stand
     var _hqGG = null;
     function _hqGrassDrop() {
@@ -9838,7 +9897,7 @@ const ThreeRenderer = (function () {
     function _grNearBucket(info, room) {
         var G = GROUND_RULES, B = new Map(), bm = G.bucketM, add = function (x, z, r) {
             if (!isFinite(x) || !isFinite(z)) return;
-            var k = Math.floor(x / bm) + ',' + Math.floor(z / bm), a = B.get(k); if (!a) B.set(k, a = []); a.push(x, z, Math.min(3, r || 0.3));
+            var k = _grKey(Math.floor(x / bm), Math.floor(z / bm)), a = B.get(k); if (!a) B.set(k, a = []); a.push(x, z, Math.min(3, r || 0.3));
         };
         try { (info.trees || []).forEach(function (t) { if (t) add(t.x, t.z, (t.r || 0.35)); }); } catch (e) {}
         try { (info.scatter || []).forEach(function (t) { if (t && !t.sea) add(t.x, t.z, (t.r || 0.4)); }); } catch (e) {}
@@ -9877,7 +9936,7 @@ const ThreeRenderer = (function () {
     var _grLightO = { r: 1, g: 1, b: 1 };
     function _grTreeBucket(info) {
         var B = new Map(), bm = 8; B._bm = bm;
-        try { (info.trees || []).forEach(function (t) { if (!t || !isFinite(t.x) || !isFinite(t.z)) return; var k = Math.floor(t.x / bm) + ',' + Math.floor(t.z / bm), a = B.get(k); if (!a) B.set(k, a = []); a.push(t.x, t.z, Math.min(1.5, t.r || 0.35)); }); } catch (e) {}
+        try { (info.trees || []).forEach(function (t) { if (!t || !isFinite(t.x) || !isFinite(t.z)) return; var k = _grKey(Math.floor(t.x / bm), Math.floor(t.z / bm)), a = B.get(k); if (!a) B.set(k, a = []); a.push(t.x, t.z, Math.min(1.5, t.r || 0.35)); }); } catch (e) {}
         return B;
     }
     function _grMarks(room) {
@@ -9893,15 +9952,18 @@ const ThreeRenderer = (function () {
         return out;
     }
     /* how near (m, past the thing's own radius) the nearest standing thing is, up to `max` */
-    function _grNearD(B, x, z, max) {
+    /* (12-04 THE CELL IN SLICES: a bucket's key is a number, was a string made nine times a read, three reads a tuft) */
+    function _grKey(gx, gz) { return (gx + 32768) * 65536 + (gz + 32768); }
+    function _grNearRaw(B, x, z) {
         if (!B || !B.size) return Infinity;
         var bm = B._bm || GROUND_RULES.bucketM, gx = Math.floor(x / bm), gz = Math.floor(z / bm), best = Infinity;
         for (var dz = -1; dz <= 1; dz++) for (var dx = -1; dx <= 1; dx++) {
-            var a = B.get((gx + dx) + ',' + (gz + dz)); if (!a) continue;
+            var a = B.get(_grKey(gx + dx, gz + dz)); if (!a) continue;
             for (var i = 0; i < a.length; i += 3) { var d = Math.hypot(a[i] - x, a[i + 1] - z) - a[i + 2]; if (d < best) best = d; }
         }
-        return best > max ? Infinity : best;
+        return best;
     }
+    function _grNearD(B, x, z, max) { var best = _grNearRaw(B, x, z); return best > max ? Infinity : best; }
     /* G1-G3 at a spot: { keep 0..1, h ×, t brightness ×, lean angle (or -1), lush 0..1, dry 0..1 } (o is reused: no garbage per tuft) */
     function _grAt(x, z, o, bias, cvK) {
         var G = GROUND_RULES, C = G.clumpM, gx = Math.floor(x / C), gz = Math.floor(z / C), f1 = Infinity, f2 = Infinity, hid = 0;
@@ -9969,15 +10031,74 @@ const ThreeRenderer = (function () {
         if (P.length && P[0].length > 2) { C = new Float32Array(P.length); for (var k = 0; k < P.length; k++) { var c = P[k][0]; for (var j = 0; j < P.length; j++) if (j !== k && P[j][2] === P[k][2] && Math.abs(P[j][1] - P[k][1]) < 1e-6) { c = (P[j][0] + P[k][0]) / 2; break; } C[k] = c; } }
         sh.C = C; return sh;
     }
-    function _hqGrassCell(S, R, cx, cz) {
+    /* ══ THE CELL IN SLICES (2026-12-04, the steady 60 FPS thread; mondo's Disaster City F3: "tick: grass field 5.7 ms" a frame, 108 ms in
+       one frame, "tick: grass field in 10 dips (4168 ms)") ══
+       A cell was built whole inside one frame, however long it took, and at least one cell every frame the field was behind: 676
+       tufts, and for EACH tuft a walk of every building of the room (S.boxes: the whole city's), of every fluid (a river = every
+       point of its line) and of every path whose box the tuft stood in (the Highway's box is the city: every point of its line).
+       Now: (1) a cell is a JOB (J): it is built a row of tufts at a time and hands the frame back when the tick's time is up
+       (tEnd), to go on where it stopped next frame; a job is one cell's, in the field's one scratch (S.job). (2) When a job
+       starts, the room's lists are cut to the cell ONCE: the buildings whose own reach touches it (J.bx), the paths' SEGMENTS
+       that lie within a path's width + the ground rule's reach of it (J.pth: the same nearest distance for every tuft the rules
+       read it for; a further path reads Infinity, as "not near" always did), the fluids whose water can reach it (J.fl).
+       The tufts are the same tufts: the same seed, the same order, the same rules. Old, live: window.EW_HQ_GRASS_WHOLE_CELL. */
+    function _hqGrassSegD(x, z, sg) {   // the nearest of a cell's kept segments (data.js _hqTSegDist's own arithmetic, no object a segment)
+        var best = Infinity;
+        for (var q = 0; q < sg.length; q += 4) {
+            var x0 = sg[q], z0 = sg[q + 1], dx = sg[q + 2] - x0, dz = sg[q + 3] - z0, L2 = dx * dx + dz * dz;
+            var t = L2 > 1e-9 ? ((x - x0) * dx + (z - z0) * dz) / L2 : 0; t = t < 0 ? 0 : t > 1 ? 1 : t;
+            var d = Math.hypot(x - (x0 + dx * t), z - (z0 + dz * t)); if (d < best) best = d;
+        }
+        return best;
+    }
+    function _hqGrassCellLists(S, J, x0, z0, cm) {
+        var GR = GROUND_RULES, x1 = x0 + cm, z1 = z0 + cm, eM = (S.gr ? GR.edgeM : 0), i, k;
+        var out = function (ax0, az0, ax1, az1, m) { return ax1 + m < x0 || ax0 - m > x1 || az1 + m < z0 || az0 - m > z1; };   // a box (grown by m) clear of the cell
+        /* the buildings: the turned rectangle, grown by the edge rule's reach, lies inside a circle of that radius round its middle */
+        var bx = [];
+        for (i = 0; i < S.boxes.length; i++) { var B = S.boxes[i], rB = Math.hypot(B[2] + eM, B[3] + eM); if (!out(B[0], B[1], B[0], B[1], rB + 0.01)) bx.push(B); }
+        J.bx = bx;
+        /* the paths: a path whose grown box (the tuft's own 3 m test) misses the cell is never read; of the others, the segments within
+           half the width + the reach the rules read (on the path: 0.15 m; beside it: GROUND_RULES.path.m) */
+        var pth = [], reach = Math.max(0.15, (S.gr && GR.path) ? GR.path.m : 0) + 0.5;
+        for (i = 0; i < S.paths.length; i++) {
+            var PP = S.paths[i]; if (out(PP.x0, PP.z0, PP.x1, PP.z1, 3)) continue;
+            var pts = PP.pts, sg = [], m = PP.w / 2 + reach;
+            for (k = 0; k + 1 < pts.length; k++) { var a0 = pts[k], a1 = pts[k + 1]; if (!out(Math.min(a0[0], a1[0]), Math.min(a0[1], a1[1]), Math.max(a0[0], a1[0]), Math.max(a0[1], a1[1]), m)) sg.push(a0[0], a0[1], a1[0], a1[1]); }
+            pth.push({ x0: PP.x0, x1: PP.x1, z0: PP.z0, z1: PP.z1, w: PP.w, sg: sg });
+        }
+        J.pth = pth;
+        /* the fluids whose water can reach a tuft of the cell (or one of the wet rule's four looks beside it); one of an unknown shape is kept */
+        var FLs = S.info.fluids || [], fl = [], wm = (S.gr ? (GR.wetM || 0) : 0) + 0.5;
+        for (i = 0; i < FLs.length; i++) {
+            var f = FLs[i], keep = true;
+            try {
+                if (f.gq) { var g = f.gq, Q = g.Q, Rr = (g.R || 0) + 1; keep = !out(g.ox + (g.i0 - Rr) * Q, g.oz + (g.j0 - Rr) * Q, g.ox + (g.i0 + g.w + Rr) * Q, g.oz + (g.j0 + g.h + Rr) * Q, wm); }
+                else if (f.kind === 'pool') { var rx = f.r || f.w / 2 || 1, rz = f.rz || f.r || f.d / 2 || rx, rr = Math.max(rx, rz); keep = !(isFinite(rr) && isFinite(f.x) && isFinite(f.z)) || !out(f.x, f.z, f.x, f.z, rr + wm); }
+                else if (f.pts && f.pts.length) {
+                    var bb = f._ewGrassBB;
+                    if (!bb || bb.n !== f.pts.length || bb.p !== f.pts) { var a = Infinity, b2 = -Infinity, c = Infinity, d = -Infinity; for (k = 0; k < f.pts.length; k++) { var q = f.pts[k]; if (q[0] < a) a = q[0]; if (q[0] > b2) b2 = q[0]; if (q[1] < c) c = q[1]; if (q[1] > d) d = q[1]; } bb = { n: f.pts.length, p: f.pts, x0: a, x1: b2, z0: c, z1: d }; try { Object.defineProperty(f, '_ewGrassBB', { value: bb, enumerable: false, configurable: true, writable: true }); } catch (eB) {} }
+                    keep = !(isFinite(bb.x0) && isFinite(f.w)) || !out(bb.x0, bb.z0, bb.x1, bb.z1, f.w / 2 + wm);
+                }
+            } catch (eF) { keep = true; }
+            if (keep) fl.push(f);
+        }
+        J.fl = fl;
+    }
+    function _hqGrassCell(S, R, cx, cz, J, tEnd) {
         var info = S.info, U = S.U, C = GGRASS, cm = R.cellM, ts = 3.5 * U, n = S.n, x0 = cx * cm, z0 = cz * cm, none = { mesh: null, cx: cx, cz: cz };
         var eM = S.edgeF ? HQ_GRASS.pastM : 0;   // THE GRASS RUNS ON PAST THE LINE (11-27)
         if (x0 + cm < info.x0 - eM || z0 + cm < info.z0 - eM || x0 > info.x0 + (info.nx - 1) * info.res + eM || z0 > info.z0 + (info.nz - 1) * info.res + eM) return none;   // wholly off the room's ground
         var seed = ((((cx + 4096) * 73856093) ^ ((cz + 4096) * 19349663)) + R.i * 0x2545F491) & 0x7FFFFFFF | 1;
         var rnd = function () { seed = (seed * 1103515245 + 12345) & 0x7FFFFFFF; return ((seed >> 8) & 0xFFFF) / 0xFFFF; };
         var SC = S.scratch, pos = SC.pos, col = SC.col, gg = SC.gg, gs = SC.gs, P = R.shape.P, T = R.shape.T, PL = P.length, TL = T.length, PT = info.paint, kw = S.windK;
-        var v = 0, nB = 0, yLo = Infinity, yHi = -Infinity;
-        for (var j = 0; j < n; j++) for (var i = 0; i < n; i++) {
+        var v = 0, nB = 0, yLo = Infinity, yHi = -Infinity, j0 = 0;
+        if (J) {   // THE CELL IN SLICES: a job goes on where it stopped; a new one cuts the room's lists to the cell first
+            if (J.on) { seed = J.seed; v = J.v; nB = J.nB; yLo = J.yLo; yHi = J.yHi; j0 = J.j; }
+            else _hqGrassCellLists(S, J, x0, z0, cm);
+        }
+        var BXS = J ? J.bx : S.boxes, PTH = J ? J.pth : null, FLS = J ? J.fl : undefined, slices = !!(J && tEnd), SEA = !!(info.sea && !info.sea.under), SEAY = SEA ? info.sea.y - 0.05 : 0;
+        for (var j = j0; j < n; j++) { for (var i = 0; i < n; i++) {
             var xm = x0 + (i + rnd()) / n * cm, zm = z0 + (j + rnd()) / n * cm;
             var r0 = rnd(), r1 = rnd(), r2 = rnd(), r4 = rnd(), r5 = rnd();
             var ni = Math.round((xm - info.x0) / info.res), nj = Math.round((zm - info.z0) / info.res);
@@ -10000,12 +10121,17 @@ const ThreeRenderer = (function () {
             if (pal === undefined) pal = S.pals[sheet] = _ggPalette(sheet) || null;
             if (!pal) continue;
             var GRo = S.gr, GR = GROUND_RULES, edgeK = 1, gO = null;
-            var inB = false, nearB = false; for (var b = 0; b < S.boxes.length; b++) { var B = S.boxes[b], dx = xm - B[0], dz = zm - B[1], lx0 = Math.abs(dx * B[4] + dz * B[5]), lz0 = Math.abs(-dx * B[5] + dz * B[4]); if (lx0 < B[2] && lz0 < B[3]) { inB = true; break; } if (GRo && lx0 < B[2] + GR.edgeM && lz0 < B[3] + GR.edgeM) nearB = true; }
+            var inB = false, nearB = false; for (var b = 0; b < BXS.length; b++) { var B = BXS[b], dx = xm - B[0], dz = zm - B[1], lx0 = Math.abs(dx * B[4] + dz * B[5]), lz0 = Math.abs(-dx * B[5] + dz * B[4]); if (lx0 < B[2] && lz0 < B[3]) { inB = true; break; } if (GRo && lx0 < B[2] + GR.edgeM && lz0 < B[3] + GR.edgeM) nearB = true; }
             if (inB) continue;
-            if (!EP && hqTerrainFluidAt(info, xm, zm)) continue;
-            if (!EP && hqTerrainSlope(info, xm, zm) > HQ_GRASS.steep) continue;
+            var gH = NaN;   // the ground's height here, when the sea's test already read it (the tuft's foot reads the same spot)
+            if (!EP) {
+                if (FLS && FLS.length === 0) { if (SEA) { gH = hqTerrainHeight(info, xm, zm); if (gH < SEAY) continue; } }   // no fluid can reach this cell: hqTerrainFluidAt's own last line (the sea), nothing else
+                else if (hqTerrainFluidAt(info, xm, zm, FLS)) continue;
+                if (hqTerrainSlope(info, xm, zm) > HQ_GRASS.steep) continue;
+            }
             var pathE = Infinity;   // G13: how far past the nearest path's edge (m)
-            if (S.paths.length) { var onP = false; for (var pq = 0; pq < S.paths.length; pq++) { var PP = S.paths[pq]; if (xm > PP.x0 - 3 && xm < PP.x1 + 3 && zm > PP.z0 - 3 && zm < PP.z1 + 3) { var pe = _hqTPolyDist(xm, zm, PP.pts).d - PP.w / 2; if (pe < 0.15) { onP = true; break; } if (pe < pathE) pathE = pe; } } if (onP) continue; }   // never on a path (the flora field's rule)
+            if (PTH) { var onP = false; for (var pq = 0; pq < PTH.length; pq++) { var PP = PTH[pq]; if (xm > PP.x0 - 3 && xm < PP.x1 + 3 && zm > PP.z0 - 3 && zm < PP.z1 + 3) { var pe = _hqGrassSegD(xm, zm, PP.sg) - PP.w / 2; if (pe < 0.15) { onP = true; break; } if (pe < pathE) pathE = pe; } } if (onP) continue; }   // never on a path (the flora field's rule); THE CELL IN SLICES: the cell's own segments
+            else if (S.paths.length) { var onP0 = false; for (var pq0 = 0; pq0 < S.paths.length; pq0++) { var PP0 = S.paths[pq0]; if (xm > PP0.x0 - 3 && xm < PP0.x1 + 3 && zm > PP0.z0 - 3 && zm < PP0.z1 + 3) { var pe0 = _hqTPolyDist(xm, zm, PP0.pts).d - PP0.w / 2; if (pe0 < 0.15) { onP0 = true; break; } if (pe0 < pathE) pathE = pe0; } } if (onP0) continue; }
             var cK = 1, cD = 0, cCv = 1;
             if (S.rid && typeof zoneFloraAt === 'function') {   // the climate's grass: its height (a mown city lawn, the fairy wood's low sward) and its dry share (ZONE_FLORA climates grassH / grassDry)
                 var ck7 = Math.floor(xm / 7) + ',' + Math.floor(zm / 7), CL = S.clim[ck7]; if (CL === undefined) { try { CL = S.clim[ck7] = zoneFloraAt(S.rid, xm, zm) || null; } catch (e7) { CL = S.clim[ck7] = null; } }
@@ -10021,7 +10147,7 @@ const ThreeRenderer = (function () {
                     if (eHit) { bias += CA.edgeBias * Math.min(1, eHit / 2); shadeK = Math.max(shadeK, 0.5 * Math.min(1, eHit / 2)); sunK = 0; }
                 }
                 if (onMass) { bias += CA.edgeBias; shadeK = Math.max(shadeK, 0.7); sunK = 0; }
-                var ndB = _grNearD(GRo.near, xm, zm, 2); if (ndB < 2) bias += CA.nearBias * (1 - Math.max(0, ndB) / 2);   // a stump, a log, a rock: the grass gathers at its foot
+                var ndRaw = _grNearRaw(GRo.near, xm, zm), ndB = ndRaw > 2 ? Infinity : ndRaw; if (ndB < 2) bias += CA.nearBias * (1 - Math.max(0, ndB) / 2);   // a stump, a log, a rock: the grass gathers at its foot (one read of the standing things a tuft: ndG below is the same nearest, cut at its own reach)
                 if (pathE < GR.path.m) { pathK = 1 - Math.max(0, pathE) / GR.path.m; bias += GR.path.bias * pathK; }
                 if (GRo.marks) for (var mq = 0; mq < GRo.marks.length; mq++) { var MK = GRo.marks[mq], md = Math.hypot(xm - MK[0], zm - MK[1]); if (md < MK[2]) { var mk = 1 - md / MK[2]; bias += GR.mark.bias * Math.min(1, mk * 1.6); } }
                 gO = _grAt(xm, zm, GRo.o, bias * cCv, cCv);
@@ -10030,13 +10156,13 @@ const ThreeRenderer = (function () {
                 if (PT) for (var e4 = 0; e4 < 4 && !trod; e4++) { var ex = xm + (e4 === 0 ? tr : e4 === 1 ? -tr : 0), ez = zm + (e4 === 2 ? tr : e4 === 3 ? -tr : 0), ei = Math.round((ex - info.x0) / info.res), ej = Math.round((ez - info.z0) / info.res);
                     if (ei < 1 || ej < 1 || ei >= info.nx - 1 || ej >= info.nz - 1) continue; var es = PT.P[ej * info.nx + ei] ? PT.pal[PT.P[ej * info.nx + ei] - 1] : info.floor, ep = S.pals[es]; if (ep === undefined) ep = S.pals[es] = _ggPalette(es) || null; if (!ep) trod = true; }
                 if (trod) { if (r5 > GR.trod[1]) continue; edgeK = GR.trod[0]; }
-                var ndG = _grNearD(GRo.near, xm, zm, GR.edgeM);
+                var ndG = ndRaw > GR.edgeM ? Infinity : ndRaw;
                 if (ndG < -0.1) continue;   // inside a standing thing's own footprint (a trunk, a rock, a boardwalk prop): no blade through it
                 if (trod) {}
                 else if (nearB || ndG < GR.edgeM) edgeK = GR.edgeTall;
-                else if (info.fluids && info.fluids.length && (hqTerrainFluidAt(info, xm + GR.wetM, zm) || hqTerrainFluidAt(info, xm - GR.wetM, zm) || hqTerrainFluidAt(info, xm, zm + GR.wetM) || hqTerrainFluidAt(info, xm, zm - GR.wetM))) edgeK = GR.wetTall;
+                else if (info.fluids && info.fluids.length && (hqTerrainFluidAt(info, xm + GR.wetM, zm, FLS) || hqTerrainFluidAt(info, xm - GR.wetM, zm, FLS) || hqTerrainFluidAt(info, xm, zm + GR.wetM, FLS) || hqTerrainFluidAt(info, xm, zm - GR.wetM, FLS))) edgeK = GR.wetTall;
             }
-            var wx = xm * U, wz = zm * U, gy = (EP ? EP.y : hqTerrainHeight(info, xm, zm)) * U;
+            var wx = xm * U, wz = zm * U, gy = (EP ? EP.y : (gH === gH ? gH : hqTerrainHeight(info, xm, zm))) * U;
             var clump = _ewValHash(xm / (3.5 * 0.55) + 11.3, zm / (3.5 * 0.55) + 4.7), patch = _ewValHash(xm / (3.5 * C.patchM) + 3.1, zm / (3.5 * C.patchM) + 8.9);
             var pt = Math.min(1, Math.max(0, (patch - 0.3) / 0.4)); pt = pt * pt * (3 - 2 * pt);
             var h = ts * HQ_GRASS.height * R.tall * (C.hMin + (C.hMax - C.hMin) * (0.25 + 0.75 * clump) * (0.55 + 0.45 * r1));
@@ -10080,6 +10206,8 @@ const ThreeRenderer = (function () {
             }
             if (gy < yLo) yLo = gy; if (gy > yHi) yHi = gy;
             nB++;
+        }
+            if (slices && j + 1 < n && performance.now() > tEnd) { J.on = true; J.j = j + 1; J.seed = seed; J.v = v; J.nB = nB; J.yLo = yLo; J.yHi = yHi; return null; }   // the frame's time is up: on from the next row
         }
         if (!nB) return none;
         var geo = new THREE.BufferGeometry(), nor = new Float32Array(v * 3); for (var q = 1; q < nor.length; q += 3) nor[q] = 1;
@@ -10182,16 +10310,29 @@ const ThreeRenderer = (function () {
             per.push(live); cells += live;
         }
         want.sort(function (a, b) { return a[0] - b[0]; });
-        var tb = performance.now(), budget = S.t0 ? G0.buildMs : G0.fillMs, w = 0;
-        for (; w < want.length && (w < 1 || performance.now() - tb < budget); w++) {
-            var W = want[w], made = null;
-            try { made = _hqGrassCell(S, W[1], W[2], W[3]); } catch (e) { made = { mesh: null, cx: W[2], cz: W[3] }; if (!S._warned) { S._warned = true; console.warn('[HQ] the grass field', e); } }
+        /* THE CELL IN SLICES (2026-12-04): the tick's time is a real limit now. buildMs a frame while the walker moves; lateMs when the
+           field is behind (the nearest missing cell already lies inside its ring's seen reach: a car outran the build); fillMs for the
+           first fill and after a jump (the field is still down: it rises when the fill is done). A cell that runs out of time is
+           gone on with next frame (S.job), before any other cell; a job whose cell the walker has left behind is dropped. */
+        var tb = performance.now(), w = 0, whole = false, JB = S.job; try { whole = !!window.EW_HQ_GRASS_WHOLE_CELL; } catch (eW) {}
+        if (JB) {
+            var jw = -1; for (var wq = 0; wq < want.length; wq++) if (want[wq][1] === JB.R && want[wq][2] === JB.cx && want[wq][3] === JB.cz) { jw = wq; break; }
+            if (jw < 0 || whole) S.job = JB = null; else if (jw > 0) want.unshift(want.splice(jw, 1)[0]);
+        }
+        var late = want.length > 0 && want[0][0] < want[0][1].to;
+        var budget = whole ? (S.t0 ? 3 : 8) : (S.t0 ? (late ? G0.lateMs : G0.buildMs) : G0.fillMs), tEnd = tb + budget, slicesN = 0;
+        for (; w < want.length && (w < 1 || performance.now() < tEnd); w++) {
+            var W = want[w], made = null, J = null;
+            if (!whole) J = (S.job && S.job.R === W[1] && S.job.cx === W[2] && S.job.cz === W[3]) ? S.job : (S.job = { R: W[1], cx: W[2], cz: W[3], on: false });
+            try { made = _hqGrassCell(S, W[1], W[2], W[3], J, whole ? 0 : tEnd); } catch (e) { made = { mesh: null, cx: W[2], cz: W[3] }; if (!S._warned) { S._warned = true; console.warn('[HQ] the grass field', e); } }
+            if (made === null) { slicesN = 1; break; }   // the time ran out inside the cell: its rows so far wait in the scratch
+            S.job = null;
             W[1].cells.set(W[2] + ',' + W[3], made);
             if (made.mesh) { cells++; per[W[1].i]++; tufts += made.blades; tris += made.tris; }
         }
         S.busy = w < want.length;
         if (!S.t0 && (!S.busy || now - S.born > G0.riseWaitMs)) { S.t0 = now; S.fillMs = Math.round(now - S.born); }
-        try { window._ewHqGrass = { cells: cells, tufts: tufts, tris: tris, rings: per, level: _ggLevel, fillMs: S.fillMs || 0, lastBuildMs: +(performance.now() - tb).toFixed(1), built: w, spentMs: Math.round(S.spent = (S.spent || 0) + (performance.now() - tb)) }; } catch (e) {}
+        try { window._ewHqGrass = { cells: cells, tufts: tufts, tris: tris, rings: per, level: _ggLevel, fillMs: S.fillMs || 0, lastBuildMs: +(performance.now() - tb).toFixed(1), built: w, spentMs: Math.round(S.spent = (S.spent || 0) + (performance.now() - tb)), worstMs: +(S.worst = Math.max(S.worst || 0, performance.now() - tb)).toFixed(1), builtAll: (S.builtAll = (S.builtAll || 0) + w), waiting: want.length - w, late: late, slices: (S.slices = (S.slices || 0) + slicesN) }; } catch (e) {}
     }
     /* ──────────────────────────────────────────────────────────────────────
        THE FLORA FIELD (2026-11-20, mondo: "a foliage pass on every single zone ... accurate to that zone's climate"; data.js ZONE_FLORA).
@@ -65152,11 +65293,23 @@ const ThreeRenderer = (function () {
         if (dt < 2000) return W.last;
         var rows = [];
         for (var k in W.by) { var r = W.by[k], ps = r[0] * 1000 / dt; if (ps >= 1000) rows.push([k, ps, r[1] * 1000 / dt, r[2]]); }
+        /* the mask's own scan (three-post.js, a recursion of its own: this alarm's traverse hook never saw it; 2026-12-04) */
+        var mk = '';
+        try {
+            var MS = (typeof ThreePost !== 'undefined' && ThreePost.maskScanStats) ? ThreePost.maskScanStats() : null;
+            if (MS) {
+                var M0 = W.mask || MS; W.mask = MS;
+                var fN = MS.fullNodes - M0.fullNodes, fC = MS.full - M0.full;
+                if (fN * 1000 / dt >= 1000) rows.push(["the mask's whole read (three-post.js _scanPixelMaskTargets)", fN * 1000 / dt, fC * 1000 / dt, fN / Math.max(1, fC)]);
+                mk = ' · the mask read ' + fC + ' whole scenes (' + (MS.fullMs - M0.fullMs).toFixed(1) + ' ms), ' + (MS.arrivals - M0.arrivals) + ' arrivals (' + (MS.arrivalNodes - M0.arrivalNodes) + ' objects) and swept ' + (MS.sweepNodes - M0.sweepNodes) + ' objects in ' + (dt / 1000).toFixed(1) + ' s' + (MS.desk ? '' : ' (no desk: the old way)');
+            }
+        } catch (eMk) {}
         rows.sort(function (a, b) { return b[1] - a[1]; });
         var fmt = function (v) { return v >= 1000 ? (v / 1000).toFixed(v >= 10000 ? 0 : 1) + 'K' : String(Math.round(v)); };
         W.last = rows.length
             ? 'Scene walks (objects read a second · walks a second · biggest; !! = over 20K a second): ' + rows.slice(0, 8).map(function (t) { return (t[1] >= 20000 ? '!! ' : '') + t[0] + ' ' + fmt(t[1]) + '/s · ' + (t[2] >= 10 ? Math.round(t[2]) : t[2].toFixed(1)) + '/s · ' + fmt(t[3]); }).join(' | ')
             : 'Scene walks: none over 1K objects a second';
+        W.last += mk;
         W.by = {}; W.t0 = now;
         return W.last;
     }
@@ -123414,6 +123567,8 @@ const ThreeRenderer = (function () {
             return o;
         },
         oneWrite: function () { return { calls: _ewOneWrite.calls, saved: _ewOneWrite.saved }; },
+        /* THE FRONT DESK for the other files (three-post.js: the mask reads what joined, never the room) */
+        desk: { queue: function () { return _ewDeskQueue(); }, take: function (Q) { return _ewDeskTake(Q); } },
         perfLens: {
             toggle: function (on) { _lensToggle(on); },
             isOpen: function () { return !!_lens; },
