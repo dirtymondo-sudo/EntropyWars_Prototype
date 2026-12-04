@@ -12368,7 +12368,7 @@ const RACE_ABILITIES = {
           element: 'nature', type: 'utility', kind: 'summonUnit', range: 1, maxActivePerCaster: 1,
           summonDef: { key: 'lion', name: 'Lion', move: 4, dmg: 70, hits: 3, hitStatus: { id: 'bleed', duration: 1 } },
           desc: 'Two fingers in the mouth and the lion comes out of the grass to an adjacent square. At the end of every round it runs 4 squares at the nearest enemy and mauls it (Bleed for 1 round). Three hits to put it down. One at a time.' },
-        { id: 'btSicEm', animClip: { name: 'Archery_Aim_with_Lateral_Scan', lib: 13, ts: 1, trim: [3.4, 4.8], strikeAt: 4.2 },   /* THE LONG TAIL (12-04): its own cast move */ name: "Sic 'Em", tier: 3, families: ['beasttamer'], cost: 75, apCost: 1, cooldownRounds: 2, spellType: 'human',
+        { id: 'btSicEm', animClip: { name: 'Archery_Aim_with_Lateral_Scan', lib: 13, ts: 1.35, trim: [1.0, 2.9], strikeAt: 2.2 },   /* THE LONG TAIL (12-04): its own cast move */ name: "Sic 'Em", tier: 3, families: ['beasttamer'], cost: 75, apCost: 1, cooldownRounds: 2, spellType: 'human',
           element: 'nature', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 80, range: 4, btSicEm: 6,
           statusEffects: [{ id: 'marked', duration: 1, bonusDamage: 25 }],
           desc: "She points. A Single Enemy within 4 takes WEAK physical damage and is Marked for 1 round, and every beast of hers within 6 of it bites it at once. Cooldown: 2 rounds." },

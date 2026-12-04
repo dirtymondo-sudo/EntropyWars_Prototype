@@ -6337,6 +6337,7 @@ Archery_Aim_with_Lateral_Scan (lib 13). The Seraph keeps its own body clips.
 
 **The probe.** `playtest_longtail.js` (playtest_beasts.js with a plan a spell): `RACE="a,b" ACTS="race:spellId,…" PLAN='{"spell":["self"|"foe"|"pal"|"tile", gap, tileDx]}'
 MARKS=auto STEP=200 TAG=x node playtest_longtail.js`; `GUEST=1` replays only the relayed beats; it prints a `BEATS` line a spell.
+Speed (12-04): viewport 960x540 (`VIEW_W` / `VIEW_H`) and THE FRAME DIVIDER (`FRAMEDIV`, default 3) = 1 to 2 minutes a spell; two browsers at once at most (a third is killed for memory); never edit a game script while a probe is loading its page (CODE MISMATCH); a checkout over 60 min behind main serves the STALE page and the probe dies at `_goToVsCpu`: merge main first. The friend stands a square north-east (in range 2); a heal needs `["pal", gap]` in PLAN.
 A probe takes its scripts from ITS OWN folder, so an honest "before" is the probe run from a second worktree of the unchanged commit
 with its own server (`git worktree add ../ew_before HEAD`, `PORT=3001`). Two browsers at once is this container's limit (a third is
 killed for memory). Sheets before and after: project files `spell-polish/longtail/`.
