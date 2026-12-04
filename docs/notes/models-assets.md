@@ -441,6 +441,15 @@ wonky? ... Fix the collision of all objects everywhere in the game."
 - MEASURED (Disaster City block at -319.5, -231; llvmpipe probe, real key presses): before 8,116 of 14,400 spots agreed, after
   14,257. On foot: a hip roof, a shed roof (walk up, jump, walk down) and a 55 degree spire, feet within 3 cm of the tiles. Board:
   lands on the shed, pushes up its pitch on the tiles.
+- THE OTHER ZONES (`find-collision.js`, 14,400 spots a square, before -> after): Camelot's village 10,963 -> 14,189 and 11,968 ->
+  14,094, Katana Island 8,565 -> 14,096 and 10,930 -> 14,324, the Ski Lodge 11,749 -> 14,267, the Internet 12,757 -> 14,398, the
+  North Pole 12,590 -> 14,366, Area 51's town 10,698 -> 14,396, Disaster City (five squares, 72,000 spots) 49,203 -> 70,327.
+  The leftovers were read one by one: a porch's post, a market stall's counter and legs (solid now, by right), a parapet or a
+  statue whose model the probe did not load, a cliff's side, a wader in the sea. The board on WebGPU (headful probe) lands on the
+  same shed roof and sits on its tiles: the colliders are built from the geometry, whatever draws it.
+- SEEN, NOT DONE: the Internet's tiles draw a rim half a metre past their walked floor (a jump onto the rim falls into the void);
+  the low kerb at a water's edge (0.42 m, Camelot's moat, the city's canal) is walked through; the far-side face of a one-sided
+  roof quad is solid from the side it is not drawn on.
 - NOT DONE: a pitch over about 46 degrees holds a body that lands on it but cannot be walked up (it is a wall to the disc); nobody
   slides down it. Props whose catalogue row says `mesh: false`, or that never blocked and are under 0.8 m, keep their footprint.
 - SWITCHES (console, read once a second): `EW_HQ_NO_SOLID_LOOK` (no building colliders, set before the room), `EW_HQ_MC_FLAT` (the
