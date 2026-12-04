@@ -123,7 +123,9 @@ const T00 = Date.now(), lap = (s) => console.log('T+' + Math.round((Date.now() -
     await page.clock.runFor(50);
     /* a clean picture: the match HUD (scoreboard, turn column, command rig, log, minimap) is hidden for the take; the spell's own
        letterbox + name, the strike's panes and banners, the plates and the hit numbers stay */
-    await page.evaluate(() => { let st = document.getElementById('rec-hide'); if (!st) { st = document.createElement('style'); st.id = 'rec-hide'; document.head.appendChild(st); } st.textContent = '#reactHudLayer > * { visibility: hidden !important; }'; });
+    await page.evaluate(() => { let st = document.getElementById('rec-hide'); if (!st) { st = document.createElement('style'); st.id = 'rec-hide'; document.head.appendChild(st); } st.textContent = '#reactHudLayer > *, #ewCombatLog, #ewMinimap, #battleMinimap, #battleSubtitleText, .ew-ap-press, .ew-reserves-box, #ew-spell-descbar, .rec-hid { visibility: hidden !important; }';
+      /* the combat log's own box (found by its title: it fades out under a spell's camera, a few frames too late) */
+      [...document.querySelectorAll('span,div')].filter(e => e.childElementCount === 0 && /^COMBAT LOG$/.test(e.textContent.trim())).forEach(e => { let q = e; for (let i = 0; i < 12 && q && q !== document.body; i++, q = q.parentElement) { const cs = getComputedStyle(q); if (cs.position === 'fixed' || cs.position === 'absolute') { q.classList.add('rec-hid'); break; } } }); });
     await page.evaluate(CSS_SYNC, 0);
     const fired = await page.evaluate(FIRE, [A.kind, A.arg]).catch(e => 'threw ' + e.message);
     lap('TAKE ' + a0 + ': ' + fired);
@@ -138,7 +140,7 @@ const T00 = Date.now(), lap = (s) => console.log('T+' + Math.round((Date.now() -
       if (done != null && (f - done) * 1000 / FPS >= TAIL) { f++; break; }
       if (f % 60 === 59) lap('  ' + a0 + ' frame ' + (f + 1) + ' (' + ((Date.now() - tf0) / (f + 1) / 1000).toFixed(2) + ' s a frame)');
     }
-    await page.evaluate(CSS_FREE); await page.evaluate(() => { const st = document.getElementById('rec-hide'); if (st) st.textContent = ''; }); await page.clock.resume();
+    await page.evaluate(CSS_FREE); await page.evaluate(() => { const st = document.getElementById('rec-hide'); if (st) st.textContent = ''; document.querySelectorAll('.rec-hid').forEach(e => e.classList.remove('rec-hid')); }); await page.clock.resume();
     const mp4 = path.join(OUT, TAG + '_' + A.name + '.mp4');
     try { cp.execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-framerate', String(FPS), '-i', path.join(dir, 'f%05d.jpg'), '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', mp4]); } catch (e) { console.log('ffmpeg failed', String(e.message).slice(0, 200)); }
     lap('CLIP ' + mp4 + ' ' + f + ' frames = ' + (f / FPS).toFixed(2) + ' s' + (done == null ? ' (CAPPED, the action ran past ' + MAXS + ' s)' : ''));
