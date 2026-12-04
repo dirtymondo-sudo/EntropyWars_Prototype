@@ -11085,6 +11085,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
        texture (hot edge, streaked trail), a lagging echo ribbon behind it,
        a white glint riding the leading tip, and spark flecks thrown off
        the cut. Same signature as v1 — every call site upgrades free. */
+    var _sigSmearFree = [];   // THE SLASH'S COPY IS KEPT
     function _sigCrescentSlash3D(tx, ty, opts) {
         opts = opts || {};
         if (_vcOn() && _vcNearWhite(opts.color)) opts = Object.assign({}, opts, { color: _vcCol(opts.color) });   /* THE VFX CLEANUP */
@@ -11108,13 +11109,23 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var geo = _sigSlashRibbonGeo(R, size * 0.16, span, 26);
         var mat = _sigMat(opts.color, { map: smearTex });
         /* per-mesh texture transform needs its own texture instance; the
-           material's dispose (called by _sigRun teardown) reclaims it */
-        mat.map = smearTex.clone();
-        mat.map.needsUpdate = true;
+           material's dispose (called by _sigRun teardown) reclaims it.
+           THE SLASH'S COPY IS KEPT (2026-12-04, the steady 60 FPS thread, piece 5): a copy of the smear is its own GPU texture
+           (a new texture, an upload and a mip chain at every cut, in the cut's own frame). A cut that has played out gives its
+           copy to a free list and the next cut takes it. window.EW_SLASH_TEX_NEW = true → a new copy at every cut (as before). */
+        var _smKeep = !(typeof window !== 'undefined' && window.EW_SLASH_TEX_NEW), _smTex = null;
+        while (_smKeep && _sigSmearFree.length && !_smTex) { _smTex = _sigSmearFree.pop(); if (_smTex._ewBase !== smearTex) { try { _smTex.dispose(); } catch (eS) {} _smTex = null; } }
+        if (_smTex) { _smTex.offset.set(0, 0); _smTex.repeat.set(1, 1); }
+        else { _smTex = smearTex.clone(); _smTex._ewBase = smearTex; _smTex.needsUpdate = true; }
+        mat.map = _smTex;
         mat.map.wrapS = THREE.ClampToEdgeWrapping;
         var _matDispose = mat.dispose.bind(mat);
         mat.dispose = function () {
-            if (mat.map && mat.map !== smearTex) mat.map.dispose();
+            var mm = mat.map;
+            if (mm && mm !== smearTex) {
+                if (_smKeep && mm === _smTex && _sigSmearFree.length < 8 && _sigSmearFree.indexOf(mm) < 0) _sigSmearFree.push(mm);
+                else if (_sigSmearFree.indexOf(mm) < 0) mm.dispose();
+            }
             _matDispose();
         };
         var mesh = new THREE.Mesh(geo, mat);
