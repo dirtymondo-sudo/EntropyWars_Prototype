@@ -85351,7 +85351,7 @@ const ThreeRenderer = (function () {
                     if (typeof hqTerrainSolidAt === 'function' && hqTerrainSolidAt(info, px, pz, 0)) return;
                     var pier = new THREE.Mesh(new THREE.CylinderGeometry(0.22 * U, 0.26 * U, under * U, 10), sideMat);
                     pier.position.set(px * U, (gy + under / 2) * U + 0.3, pz * U); pier.renderOrder = 1; G.add(pier);
-                    _hq.blockers.push({ obj: pier, y: gy, top: null, rad: 0.3, pier: true });
+                    _hq.blockers.push({ obj: pier, y: gy, top: gy + under, rad: 0.3, pier: true });   // THE SOLID LOOK (12-04): a post ends where it is drawn to (a topless disc refused the deck and every roof over it)
                 });
             }
         });
@@ -86687,7 +86687,7 @@ const ThreeRenderer = (function () {
             var h = t.h || (tall ? 5.0 + rng() * 1.2 : dead ? 2.3 : 2.6 + rng() * 0.6);
             if (!_HQ_SHIP_TREES[t.kind]) plantTree(t.kind, h, t.x, t.z, t.y * U, t.face);   // THE GALLEON: a mast / the capstan / the helm is the ship's own (_hqBuildGalleon), still a blocker
             var blk = new THREE.Object3D(); blk.position.set(t.x * U, t.y * U, t.z * U); G.add(blk);
-            _hq.blockers.push({ obj: blk, y: t.y, top: null, rad: t.r || 0.38, tree: true });
+            _hq.blockers.push({ obj: blk, y: t.y, top: t.y + h, rad: t.r || 0.38, tree: true });   // THE SOLID LOOK (12-04): a trunk is as tall as its tree, not as the sky (the thicket's trees stay a wall: they are the room's edge)
         };
         for (var ti = 0; ti < info.trees.length; ti++) { treeOne(info.trees[ti]); if ((ti & 7) === 7 && _hqSliceDue()) yield; }
         /* THE THICKET (2026-09-17): the forest growing on the plan's solid — every tree a blocker (the bank is jumped onto; the trees hold the walker off the interior) */
@@ -89875,7 +89875,7 @@ const ThreeRenderer = (function () {
             var backP = new THREE.Mesh(new THREE.PlaneGeometry(pw * 0.96 * U, pw * ar * 0.96 * U), poleMat); backP.position.set(0, (h + 0.05) * U, 0.035 * U); backP.rotation.y = Math.PI; grp.add(backP);   // a grey back: a plate is read from its face only
             G.add(grp);
             var blk = new THREE.Object3D(); blk.position.set(x * U, gy * U, z * U); G.add(blk);
-            _hq.blockers.push({ obj: blk, y: gy, top: null, rad: 0.16, sign: true });
+            _hq.blockers.push({ obj: blk, y: gy, top: gy + h + 0.3 + pw * ar / 2, rad: 0.16, sign: true });   // THE SOLID LOOK (12-04): the pole ends at its plate
         };
         madeSigns.slice(0, 40).forEach(function (sg) { placePlate(sg.plate, sg.x, sg.z, sg.yaw, R.signH, 0.62); });
         deadEnds.forEach(function (de) {
@@ -90233,7 +90233,7 @@ const ThreeRenderer = (function () {
                     });
                 }
                 var blkL = new THREE.Object3D(); blkL.position.set(lp.x * U, gyL * U, lp.z * U); G.add(blkL);
-                _hq.blockers.push({ obj: blkL, y: gyL, top: null, rad: 0.22, lamp: true });
+                _hq.blockers.push({ obj: blkL, y: gyL, top: gyL + lampH / U, rad: 0.22, lamp: true });   // THE SOLID LOOK (12-04): a lamp post is 3.6 m tall (its topless disc refused the body on a roof that overhangs it)
             });
             Object.keys(flags).forEach(function (d) {
                 var fl = flags[d], lk = fl.lk, bg = new THREE.BufferGeometry();
@@ -90260,7 +90260,7 @@ const ThreeRenderer = (function () {
                     lamp.position.set(px * U, gy * U + 0.3, pz * U); lamp.rotation.y = Math.atan2(-dz * side, dx * side) + Math.PI / 2; G.add(lamp);
                     if (_ewLampHalos()) { var glow = _hzGlowSprite(0.9 * U, col, 0.32, 0.0, 0.0, 0.0); glow.position.set(px * U, (gy + 3.1) * U, pz * U); G.add(glow); }   // THE LAMPS LOSE THE HALO
                     var blk = new THREE.Object3D(); blk.position.set(px * U, gy * U, pz * U); G.add(blk);
-                    _hq.blockers.push({ obj: blk, y: gy, top: null, rad: 0.22, lamp: true });
+                    _hq.blockers.push({ obj: blk, y: gy, top: gy + lampH / U, rad: 0.22, lamp: true });
                     made++;
                 }
                 acc = (s - L);
@@ -99972,7 +99972,7 @@ const ThreeRenderer = (function () {
        a span inside the body's disc that rises past a step and starts under the head is a wall; a jump lands on a span top; the
        airborne body never enters a span. Built a few ms a frame off a queue, cached per model + fit (every copy of a model shares
        one), the catalogue footprint standing in until it lands. Catalogue `mesh: false` keeps a prop on its footprint. ═════════ */
-    var HQ_MC = { cell: 0.25, maxCells: 90000, step: 0.15, gap: 0.3, head: 1.75, shoulder: 1.3, headR: 0.14, budgetMs: 5, maxTris: 400000, minSpan: 0.8, minH: 0.3, topTol: 0.4, slopeTol: 0.04, nbr: 0.75, lookNear: 140, lookFar: 230, lookMs: 2, lookRush: 40, tile: 60, tileMax: 72 };
+    var HQ_MC = { cell: 0.25, maxCells: 90000, step: 0.15, gap: 0.3, head: 1.75, shoulder: 1.3, headR: 0.14, budgetMs: 5, maxTris: 400000, minSpan: 0.8, minH: 0.3, topTol: 0.4, slopeTol: 0.04, nbr: 0.75, lookNear: 100, lookFar: 150, lookMs: 2, lookRush: 40, tile: 60, tileMax: 72 };
     var _mcCache = {}, _mcJobs = [], _mcTimer = 0, _mcL = { x: 0, z: 0 }, _mcStat = { n: 0, bytes: 0, look: 0, lookBytes: 0 };
     /* a material a body can stand on / bump into: never a glow, a beam, a see-through sheet, a sprite */
     function _mcSolidMat(m) {
@@ -100691,6 +100691,7 @@ const ThreeRenderer = (function () {
         H.scene.traverse(function (m) {
             if (!m.isMesh || m.isSkinnedMesh || m.isSprite || !m.geometry || !m.geometry.attributes || !m.geometry.attributes.position) return;
             var m0 = Array.isArray(m.material) ? m.material[0] : m.material; if (!m0 || m0.visible === false || m0.blending === THREE.AdditiveBlending || (m0.transparent && m0.opacity < 0.15)) return;
+            if (m._ew_hqSea || m._ew_hqWater) return;   // (a sheet of water is no floor and no wall: the sea's bed is)
             m._ew_auSolid = _mcSolidMat(m.material);   // (a see-through sheet, a chain-link fence: seen, so it counts as a drawn mass, never as a floor)
             for (var p = m; p; p = p.parent) { if (p.visible === false && !p._ew_mcKeep) return; if (p === (pl.entry && pl.entry.group)) return; }
             try { box.setFromObject(m); } catch (e) { return; }
@@ -100709,8 +100710,14 @@ const ThreeRenderer = (function () {
         var side = function (x, z, hs, far) {
             var CL = [], seenC = {};
             for (var a = -1; a <= 1; a++) for (var b = -1; b <= 1; b++) { var kc = Math.floor((x + a * far) / cs) + ',' + Math.floor((z + b * far) / cs); if (seenC[kc]) continue; seenC[kc] = 1; var cl = cells.get(kc); if (cl) for (var ci = 0; ci < cl.length; ci++) if (CL.indexOf(cl[ci]) < 0) CL.push(cl[ci]); }
-            for (var h = 0; h < hs.length; h++) for (var d = 0; d < 8; d++) { org.set(x * U, hs[h] * U, z * U); sdir.set(D8[d][0], 0, D8[d][1]); rc.set(org, sdir); rc.far = far * U; try { if (rc.intersectObjects(CL, false).length) return true; } catch (e) {} }
-            return false;
+            /* (a face turned away is not met by a ray: a spot inside a drawn box, or behind a wall drawn from one side, read as open air.
+               The level rays read both faces: every one-sided material of the near meshes is two-sided for the length of the ask) */
+            var sw = [], hit = false;
+            for (var mi = 0; mi < CL.length; mi++) { var mm = CL[mi].material, ml = Array.isArray(mm) ? mm : [mm]; for (var mj = 0; mj < ml.length; mj++) if (ml[mj] && ml[mj].side !== THREE.DoubleSide && sw.indexOf(ml[mj]) < 0) sw.push(ml[mj]); }
+            for (var s1 = 0; s1 < sw.length; s1++) { sw[s1]._ew_auSide = sw[s1].side; sw[s1].side = THREE.DoubleSide; }
+            for (var h = 0; h < hs.length && !hit; h++) for (var d = 0; d < 8 && !hit; d++) { org.set(x * U, hs[h] * U, z * U); sdir.set(D8[d][0], 0, D8[d][1]); rc.set(org, sdir); rc.far = far * U; try { if (rc.intersectObjects(CL, false).length) hit = true; } catch (e) {} }
+            for (var s2 = 0; s2 < sw.length; s2++) { sw[s2].side = sw[s2]._ew_auSide; delete sw[s2]._ew_auSide; }
+            return hit;
         };
         var landAt = function (x, z, feet) { var l = null, b = null; try { l = _hqLandY(x, z, feet); } catch (e) {} if (l === undefined || (l !== null && l > feet + 0.01)) l = null; if (l === null && T) l = hqTerrainHeight(T, x, z); try { b = _hqBlockerFloor(x, z, feet); } catch (e) {} if (b !== null && (l === null || b > l)) l = b; return l; };
         for (var j = 0; j < n; j++) for (var i = 0; i < n; i++) {
@@ -100740,7 +100747,7 @@ const ThreeRenderer = (function () {
             var L1 = landAt(x, z, tp + 0.4), bad = false;
             if (o.list) (out.list || (out.list = [])).push([+x.toFixed(2), +z.toFixed(2), +tp.toFixed(2), L1 === null ? null : +L1.toFixed(2), own, air]);   // o.list: every sample's drawn top and the landing on it
             if (tup < 0.72) out.steep = (out.steep || 0) + 1;   // (a pitch over 44 degrees: nobody stands there, but nobody falls through it either)
-            if (!air) { if (tp > base + 0.5) { if (side(x, z, [tp + 0.8, tp + 1.3, tp + 1.7], 0.62)) out.beside = (out.beside || 0) + 1; else { add(tup < 0.72 ? 'noair-steep' : 'noair', own, x, z, tp, tp - base); bad = true; } rc.set(org, dir); } }
+            if (!air) { if (tp > base + 0.5) { if (side(x, z, tup > 0.95 ? [tp + 0.3, tp + 0.66, tp + 0.8, tp + 1.3, tp + 1.7] : [tp + 0.8, tp + 1.3, tp + 1.7], 0.62)) out.beside = (out.beside || 0) + 1; else { add(tup < 0.72 ? 'noair-steep' : 'noair', own, x, z, tp, tp - base); bad = true; } rc.set(org, dir); } }
             else if (L1 === null || L1 === -Infinity || L1 < tp - 0.3) { add('hole', own, x, z, tp, tp - (L1 === null || L1 === -Infinity ? base : L1)); bad = true; }
             else { var L2 = landAt(x, z, tp + 5); if (L2 !== null && L2 > tp + 0.3 && L2 < tp + 4.9) { var seen = false; for (var q2 = 0; q2 < ys.length; q2++) if (Math.abs(ys[q2] - L2) < 0.35) seen = true; if (!seen && !side(x, z, [L2 - 0.08, L2 - 0.4], 0.5)) { add('ghost', own, x, z, L2, L2 - tp); bad = true; } } }
             if (occ[k] && s0 !== null && s0 !== undefined && isFinite(s0) && tp - s0 > 0.7) {
@@ -100754,7 +100761,7 @@ const ThreeRenderer = (function () {
                 if (sOld !== null && sOld !== undefined && Math.abs(sOld - s0) > 0.3) add('rise', own, x, z, s0, s0 - sOld);
             } else if (o.diff && (s0 === null || s0 === undefined)) {
                 var wasL2 = _mcLookOff, sOld2 = null; _mcLookOff = true; try { sOld2 = _hqSurface(x, z, null, false); } catch (e) {} finally { _mcLookOff = wasL2; }
-                if (sOld2 !== null && sOld2 !== undefined) { if (side(x, z, [sOld2 + 0.75, sOld2 + 1.3, sOld2 + 1.7], 0.62)) out.closed = (out.closed || 0) + 1; else { var lowS = Infinity; for (var q3 = 0; q3 < ys.length; q3++) if (ys[q3] > sOld2 + 0.35 && ys[q3] < lowS) lowS = ys[q3]; if (lowS - sOld2 < 1.9) out.closed = (out.closed || 0) + 1; else add('shut', own, x, z, sOld2, tp - sOld2); } }
+                if (sOld2 !== null && sOld2 !== undefined) { if (side(x, z, [sOld2 + 0.3, sOld2 + 0.66, sOld2 + 1.3, sOld2 + 1.7], 0.62)) out.closed = (out.closed || 0) + 1; else { var lowS = Infinity; for (var q3 = 0; q3 < ys.length; q3++) if (ys[q3] > sOld2 + 0.35 && ys[q3] < lowS) lowS = ys[q3]; if (lowS - sOld2 < 1.9) out.closed = (out.closed || 0) + 1; else add('shut', own, x, z, sOld2, tp - sOld2); } }
             }
             if (!bad) out.ok++;
         }
