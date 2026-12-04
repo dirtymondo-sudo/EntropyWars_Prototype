@@ -10976,6 +10976,27 @@ The city on the renderer mondo plays on (WebGPU) under a CPU profile, in the clo
   over every profile, who calls a function, and where the time under a function goes, each about 15 lines of node over
   `nodes` / `samples` / `timeDeltas` (skip sample 0). The shares that matter in a room fight on 12-04: see rendering-loading-perf.md
   "THE BOARD IN ONE PIECE", Found, not done.
+- **The page's own work (12-04, piece 7)**, printed at a spell run's end: THE PAGE BY BRANCH (the page's elements by branch of 400+:
+  a battle page is 11,360 elements, 9,873 of them the hidden main menu and party builder), THE PAGE'S OWN WORK (layouts, style
+  recalcs and their ms over all the actions, from CDP `Performance.getMetrics`: divide by THE RESTING HUD's frames for a
+  rate; the baseline was 1.7 layouts and 4 style passes a frame), THE RESTING HUD (`window._ewHudRest()`: frames measured,
+  frames skipped, wakes by kind), WHAT KEEPS THE HUD AWAKE (every DOM write, transition and animation by element, counted by
+  the OLD churn rule: it shows what a rule would let through), THE FIGHT'S ROOM (`ThreeRenderer.fightRoomStill()`), THE PAGE
+  ASKS (`pageAsks()`), BUILT AND FREED (THE DIP LOG's counters + the JS heap), WHO FREES (with `--flags=EW_FREE_WHO`), WHICH
+  RAYS WALK A TREE (`bvhWhy()`). `--draws` adds THE MATRIX WALK BY GROUP. Each SPELL line carries the JS heap.
+  THE FREEZE SAID = the freeze's own console lines (what the fight's room holds still, what it saw moving, by prop key).
+  `--flags=EW_TP_CHECK` adds THE CUBE PLATE'S KEPT BOX (the kept box against the page's own, px off).
+- **`--gpucount` in the spell mode (12-04)**: under each SPELL line and the standing fight, the WebGPU calls A FRAME by kind
+  (`enc.beginRenderPass`, `queue.submit`, `pass.drawIndexed`, `pass.executeBundles`, `pass.setBindGroup`, `queue.writeBuffer`
+  and the KB written): what the graphics side is asked for in a split screen against a standing frame. It works with `--nodraw`.
+- **The sparring draw is random**: `prebuilt_training` lands on the Training Room (149 pieces, no Cube) or on a site arena (the
+  Shasta slopes: 531 pieces, a Cube, a campfire). The status line's "bundles N groups" says which; rerun for the other.
+- **A run that ends in "PAGE CRASHED"** (12-04): the cast list's `catgirl: Sprint` tries every square in one 20 s task and the page
+  died there once. Leave the casts out (`--spells=moves,combos,strikes`) when the run is about frames, not about a kit.
+- **Scratch tools kept in the thread's scratchpad, rewritten in minutes when needed**: `incl.js <prefix> fn1,fn2` (whole ms of named
+  functions over every profile), `natives.js <prefix>` (the page-measuring natives and who called each), `tree.js <file|prefix>
+  <fn> [depth] [minPct]` (the time under a function as a tree). To compare two runs, link the profiles both have under two
+  new prefixes and run the same tool on each.
 - A run is 7-9 minutes (4.5 to load). Never two at once (4 cores; the timings smear). The cloud CPU is about 2.5x slower than his
   M1 on the parts both readouts name; the mask scan was the exception that found the Firefox cost (see rendering-loading-perf.md
   "THE STEADY 60, PIECE 1").

@@ -1630,7 +1630,7 @@ function _metaFitUnderBars(meta, plate) {
   const r = plate.getBoundingClientRect();
   const top0 = r.top - cur * k, bot0 = r.bottom - cur * k;
   let need = 0;
-  const bars = document.querySelectorAll('.ew-scoreboard .ew-score-side, .ew-scoreboard .ew-score-plate');
+  const bars = _hudDoc().querySelectorAll('.ew-scoreboard .ew-score-side, .ew-scoreboard .ew-score-plate');
   for (let i = 0; i < bars.length; i++) {
     const el = bars[i];
     if (!el.getClientRects().length) continue;
@@ -1655,12 +1655,6 @@ function MatchMeta({ st }) {
       })
     : '☀ Clear';
   const metaRef = useRef(null), plateRef = useRef(null);
-  React.useLayoutEffect(() => { _metaFitUnderBars(metaRef.current, plateRef.current); });
-  useEffect(() => {
-    const f = () => _metaFitUnderBars(metaRef.current, plateRef.current);
-    window.addEventListener('resize', f);
-    return () => window.removeEventListener('resize', f);
-  }, []);
 
   const zodiac = st.activeZodiac || 'aries';
   const zodiacIcon = typeof ZODIAC_ICONS !== 'undefined' ? (ZODIAC_ICONS[zodiac] || '✦') : '✦';
@@ -1675,6 +1669,27 @@ function MatchMeta({ st }) {
 
   // the battlefield's name (same source as the loading-screen title)
   const mapName = (typeof window._lsMapTitle === 'function') ? window._lsMapTitle() : null;
+
+  /* THE FIT ONLY WHEN SOMETHING IT READS CHANGED (2026-12-04, the steady 60, piece 7): this measure ran after EVERY render of the
+     HUD (a thousand times in a minute of spells: each HP step renders), a forced page layout each. It runs now when the pill's
+     own words change, when the window or the UI Maker changes, and when the scoreboard or the pill changes size (a
+     ResizeObserver). As before: window.EW_HUD_WAKE_ALL = true. */
+  const fitKey = (typeof window !== 'undefined' && window.EW_HUD_WAKE_ALL) ? {} : weather.map(w => w && w.type).join(',') + '|' + zodiac + '|' + (zodiacBlessed ? 1 : 0) + '|' + matchNum + '|' + p1Score + '|' + p2Score + '|' + (mapName || '')
+    + '|' + (typeof window !== 'undefined' ? (window._ewUimGen || 0) + '|' + window.innerWidth + 'x' + window.innerHeight : '');
+  React.useLayoutEffect(() => { _metaFitUnderBars(metaRef.current, plateRef.current); }, [fitKey]);
+  useEffect(() => {
+    let raf = 0;
+    const f = () => { raf = 0; _metaFitUnderBars(metaRef.current, plateRef.current); };
+    const soon = () => { if (!raf) raf = requestAnimationFrame(f); };
+    window.addEventListener('resize', f);
+    let ro = null;
+    if (typeof ResizeObserver === 'function') {
+      ro = new ResizeObserver(soon);
+      try { if (plateRef.current) ro.observe(plateRef.current); _hudDoc().querySelectorAll('.ew-scoreboard, .ew-scoreboard .ew-score-side, .ew-scoreboard .ew-score-plate').forEach(el => ro.observe(el)); } catch (e) {}
+    }
+    const t = setTimeout(soon, 600);   // (the bars that mount after the pill)
+    return () => { window.removeEventListener('resize', f); if (ro) ro.disconnect(); if (raf) cancelAnimationFrame(raf); clearTimeout(t); };
+  }, []);
 
   return h('div', { className: 'ew-matchmeta', ref: metaRef, style: {
     position: 'absolute', top: 12, right: 12,
@@ -2227,13 +2242,40 @@ function _hudWake(why, ms) {
   if (t > _hudRest.awakeTill) _hudRest.awakeTill = t;
   _hudRest.wakes[why] = (_hudRest.wakes[why] || 0) + 1;
 }
+/* THE HUD RESTS THROUGH A SPELL (2026-12-04, the steady 60 FPS thread, piece 7). Measured on the cloud's spell probe: the HUD
+   measured itself on 1,301 of 1,328 frames of 62 actions, because something on the page is written on every frame of a
+   spell and none of it moves a menu: the name plates' hidden copy (#ewPlateMirror, the heir of #css2dOverlay, which this list
+   still named), the board stage's camera transform, the floating numbers' canvases, the cinematic grade and the shot's
+   chrome, the HP bars' fills and trails, the portrait arcs, the clock's hands, the AP icons' own pulses, and the old 2D
+   panels the 3D battle hides (their labels are rewritten every render). They are churn now. A transition of a property
+   that moves no box (a fade, a colour, a glow: HUD_STILL_PROPS) no longer wakes the HUD either: what reads a fade (the
+   world text under the combat log, three-renderer.js _wmMenuRects) reads it at the resting rate. And every query of the
+   loop is asked of the HUD's own root (#reactHudRoot, about 550 elements), not of the whole page (11,000: the main menu
+   and the party builder stay in the page, hidden, through a battle). As before: window.EW_HUD_WAKE_ALL = true (live). */
+const HUD_CHURN = '#css2dOverlay, #ewPlateMirror, #boardStage, #floatTextOverlay, .ewPerfLens, .ew-qp-cone, #ewFpsCounter, .hrlg-sec, .hrlg-min, .hrlg-hour, #gameTimer, .ew-sb-time'
+  + ', .cine-grade, .acam-chrome, .battle-vignette, #ambientParticleCanvas, .ew-pp-svg, .ew-pp-bars, .tp-bars, .ew-ap-ico, .ew-clog-hp'
+  + ', #controlPanel, #unitActionPanelWrap, #battleInfoPanel, #sidebarPanel, #setupPanel, #scorePanel, .battle-top-scoreboard';   // (the last seven: display none in a battle, styles-base.css .app.battle-mode)
+const HUD_STILL_PROPS = { opacity: 1, visibility: 1, color: 1, 'background-color': 1, 'border-color': 1, 'border-top-color': 1, 'border-right-color': 1, 'border-bottom-color': 1, 'border-left-color': 1,
+  'outline-color': 1, 'box-shadow': 1, 'text-shadow': 1, filter: 1, 'backdrop-filter': 1, '-webkit-backdrop-filter': 1, fill: 1, stroke: 1, 'fill-opacity': 1, 'stroke-opacity': 1,
+  'stroke-dashoffset': 1, 'stroke-dasharray': 1, 'text-decoration-color': 1, 'caret-color': 1, 'background-position': 1, 'background-position-x': 1, 'background-position-y': 1 };
+function _hudWakeAll() { return typeof window !== 'undefined' && !!window.EW_HUD_WAKE_ALL; }
 function _hudRestChurn(n) {   // a node inside a layer that is rewritten on its own clock and moves no box (the 3D plates, the perf overlay, the dial's second hand, the match timer's digits)
   if (!n) return true;
   if (n.nodeType !== 1) n = n.parentNode;
   if (!n || n.nodeType !== 1) return true;
-  if (n._ewRestChurn === undefined) n._ewRestChurn = !!(n.closest && n.closest('#css2dOverlay, .ewPerfLens, .ew-qp-cone, #ewFpsCounter, .hrlg-sec, #gameTimer, .ew-sb-time'));
+  if (n._ewRestChurn === undefined) n._ewRestChurn = !!(n.closest && n.closest(HUD_CHURN));
+  if (n._ewRestChurn && _hudWakeAll()) return !!(n.closest && n.closest('#css2dOverlay, .ewPerfLens, .ew-qp-cone, #ewFpsCounter, .hrlg-sec, #gameTimer, .ew-sb-time'));
   return n._ewRestChurn;
 }
+/* the HUD's own root: what the loop's queries are asked of (the whole page while the UI Maker is open: its preview is a second HUD) */
+let _hudRootEl = null;
+function _hudDoc() {
+  if (typeof document === 'undefined') return null;
+  if (_hudWakeAll() || document.documentElement.className.indexOf('uim-') >= 0) return document;
+  if (!_hudRootEl || !_hudRootEl.isConnected) _hudRootEl = document.getElementById('reactHudRoot');
+  return _hudRootEl || document;
+}
+if (typeof window !== 'undefined') window._ewHudDoc = _hudDoc;
 function _hudRestArm() {
   if (_hudRest.armed || typeof window === 'undefined' || typeof document === 'undefined') return;
   _hudRest.armed = true;
@@ -2251,9 +2293,11 @@ function _hudRestArm() {
     } catch (x) {}
     return Math.min(8000, ms) + HUD_REST_AFTER_MS;
   };
-  ['transitionrun', 'transitionstart'].forEach(ev => window.addEventListener(ev, (e) => { if (!_hudRestChurn(e.target)) _hudWake('transition', _runLen(e, 't')); }, opt));
+  const _still = (e) => !!(e && e.propertyName && HUD_STILL_PROPS[e.propertyName] === 1 && !_hudWakeAll());   // a fade, a colour, a glow: no box moves
+  ['transitionrun', 'transitionstart'].forEach(ev => window.addEventListener(ev, (e) => { if (!_hudRestChurn(e.target) && !_still(e)) _hudWake('transition', _runLen(e, 't')); }, opt));
   window.addEventListener('animationstart', (e) => { if (!_hudRestChurn(e.target)) _hudWake('animation', _runLen(e, 'a')); }, opt);
-  ['transitionend', 'transitioncancel', 'animationend', 'animationcancel'].forEach(ev => window.addEventListener(ev, (e) => { if (!_hudRestChurn(e.target)) _hudWake('transition'); }, opt));
+  ['transitionend', 'transitioncancel'].forEach(ev => window.addEventListener(ev, (e) => { if (!_hudRestChurn(e.target) && !_still(e)) _hudWake('transition'); }, opt));
+  ['animationend', 'animationcancel'].forEach(ev => window.addEventListener(ev, (e) => { if (!_hudRestChurn(e.target)) _hudWake('transition'); }, opt));
   if (typeof MutationObserver === 'function' && document.body) {
     _hudRest.obs = new MutationObserver((recs) => {
       for (let i = 0; i < recs.length; i++) if (!_hudRestChurn(recs[i].target)) { _hudWake('dom'); return; }
@@ -2304,24 +2348,24 @@ function QuickCone() {
       const svg = ref.current; if (!svg) return;
       const L = window._ewQpCone || {};
       if (ro) {
-        const els = [document.querySelector('.hrlg-panels'), document.querySelector('.hrlg-side')];
+        const els = [_hudDoc().querySelector('.hrlg-panels'), _hudDoc().querySelector('.hrlg-side')];
         if (els[0] !== watched[0] || els[1] !== watched[1]) { ro.disconnect(); watched = els; els.forEach(el => { if (el) ro.observe(el); }); }
       }
       _qpPinRoom(L);
       /* THE TILE INFO PANEL: its card keeps clear of the screen's edge like the unit card; its tabs ride the card that is up */
-      const _tcd = document.querySelector('.hrlg-panel.quick.on > .hrlg-tcard');
+      const _tcd = _hudDoc().querySelector('.hrlg-panel.quick.on > .hrlg-tcard');
       if (_tcd) _qpKeepClear(_tcd, L);
-      const _tts = document.querySelector('.hrlg-panel.quick.on > .hrlg-ttabs');
+      const _tts = _hudDoc().querySelector('.hrlg-panel.quick.on > .hrlg-ttabs');
       if (_tts) _ttabsPin(_tts);
       if (typeof state === 'undefined' || !state || (state._enemyActionTargetId == null && _tcPeekId == null)) { hide(svg); return; }
-      let head = document.querySelector('.hrlg-panel.quick.on > .hrlg-thead.qp'), deckCard = false;
+      let head = _hudDoc().querySelector('.hrlg-panel.quick.on > .hrlg-thead.qp'), deckCard = false;
       /* THE ONE BATTLE PANEL: its unit card in the right bay, when its zoom cone is on (UI Maker: Battle panel) */
-      if (!head && _ewDeckCfg().on && _ewDeckCfg().cone) { head = document.querySelector('.hrlg-rig.ewd .ewd-ucard[data-uid]:not(.self)'); deckCard = !!head; }
+      if (!head && _ewDeckCfg().on && _ewDeckCfg().cone) { head = _hudDoc().querySelector('.hrlg-rig.ewd .ewd-ucard[data-uid]:not(.self)'); deckCard = !!head; }
       if (!head) { hide(svg); return; }
       if (!deckCard) _qpKeepClear(head, L);
       const uid = head.getAttribute('data-uid');
       let icon = null;
-      for (const el of document.querySelectorAll('.ew-turn-col .ew-tc-icon[data-uid]')) { if (el.getAttribute('data-uid') === uid) { icon = el; break; } }
+      for (const el of _hudDoc().querySelectorAll('.ew-turn-col .ew-tc-icon[data-uid]')) { if (el.getAttribute('data-uid') === uid) { icon = el; break; } }
       if (L.off || !icon) { hide(svg); return; }
       /* where it ends (UI Maker: Zoom cone > Ends at, mondo 2026-10-18: "Let me change where the zoom cone is attached or
          anchored to"): the portrait's / the card's / the name's near edge, or a corner point of the portrait / card */
@@ -2375,12 +2419,12 @@ function QuickCone() {
    nudge it). Written on <html>: --ew-qp-room (+ the UI Maker's gap, where the card sits) and --ew-qp-menu. */
 function _qpPinRoom(L) {
   const de = document.documentElement;
-  const panels = document.querySelector('.hrlg-panels'), root = panels && panels.querySelector(':scope > .hrlg-panel.root');
+  const panels = _hudDoc().querySelector('.hrlg-panels'), root = panels && panels.querySelector(':scope > .hrlg-panel.root');
   if (!root || !root.offsetHeight) return;   // no root menu up: keep the last room
   const pr = panels.getBoundingClientRect(), k = panels.offsetHeight > 0 && pr.height > 0 ? pr.height / panels.offsetHeight : 1;
   let room = root.offsetHeight;
   if (L.align !== 'left') {
-    const side = document.querySelector('.hrlg-side');
+    const side = _hudDoc().querySelector('.hrlg-side');
     const sr = side && side.getBoundingClientRect();
     if (sr && sr.height > 0 && sr.right <= pr.left + 40) room = Math.max(room, (pr.bottom - sr.top) / k);
   }
@@ -2422,7 +2466,7 @@ function _subDodge() {
        an attack list), and every row on its own — a grown / slanted row reaches past its list's box */
     const _band = (o) => o.width > 1 && o.height > 1 && o.top < r.bottom + 4 && o.bottom > r.top - 4;
     const _push = (o) => { if (_band(o)) obs.push(o); };
-    document.querySelectorAll('.hrlg-panels > .hrlg-panel:not(.root), .hrlg-panels > .hrlg-panel.root.bg').forEach(p => {
+    _hudDoc().querySelectorAll('.hrlg-panels > .hrlg-panel:not(.root), .hrlg-panels > .hrlg-panel.root.bg').forEach(p => {
       for (const c of p.children) {
         if (c.classList.contains('qp')) continue;   // the unit info card is not a menu
         _push(c.getBoundingClientRect());
@@ -2473,7 +2517,7 @@ function _listDescDodge() {
   const editing = document.documentElement.classList.contains('uim-live');
   const on = !!(bar && bar.classList.contains('show') && !editing);
   const br = on ? bar.getBoundingClientRect() : null;
-  document.querySelectorAll('.hrlg-panels .hrlg-list').forEach(l => {
+  _hudDoc().querySelectorAll('.hrlg-panels .hrlg-list').forEach(l => {
     let cur = +(l.dataset.ewDescLift || 0);
     if (cur && !l.style.getPropertyValue('margin-bottom')) { cur = 0; delete l.dataset.ewDescLift; }   // a re-render wiped it
     const panel = l.closest('.hrlg-panel') || l;
@@ -2519,9 +2563,9 @@ function _listDescDodge() {
    behind it; overlapping = the chip slides right on its line until it clears that panel (never off the screen's right
    edge), clear = it slides home. Off while the UI Maker's Layout view is up, so the chip sits where it is placed. */
 function _backChipDodge() {
-  const panels = document.querySelector('.hrlg-panels');
+  const panels = _hudDoc().querySelector('.hrlg-panels');
   const chip = panels && panels.querySelector(':scope > .hrlg-panel.on:not(.quick) > .hrlg-backchip');
-  document.querySelectorAll('.hrlg-panels .hrlg-backchip[data-ew-dodge]').forEach(c => {
+  _hudDoc().querySelectorAll('.hrlg-panels .hrlg-backchip[data-ew-dodge]').forEach(c => {
     if (c !== chip) { c.style.removeProperty('margin-left'); delete c.dataset.ewDodge; }
   });
   if (!chip) return;
@@ -2554,7 +2598,7 @@ function _backChipDodge() {
 /* the top HUD a rising command panel stops under: the scoreboard and the AP press icons, where they share its columns */
 function _listCeiling(pr) {
   let top = 8;
-  document.querySelectorAll('.ew-scoreboard, .ew-ap-press:not(.off), .ew-matchmeta').forEach(el => {
+  _hudDoc().querySelectorAll('.ew-scoreboard, .ew-ap-press:not(.off), .ew-matchmeta').forEach(el => {
     const q = el.getBoundingClientRect();
     if (q.width > 1 && q.height > 1 && q.left < pr.right && q.right > pr.left && q.bottom < innerHeight / 2) top = Math.max(top, Math.ceil(q.bottom + 8));
   });
@@ -2593,7 +2637,7 @@ function _listFit(l, panel, editing, br, cur) {
   else { l.style.removeProperty('margin-bottom'); delete l.dataset.ewDescLift; }
 }
 function _listRoom() {
-  const lists = document.querySelectorAll('.hrlg-panels .hrlg-list');
+  const lists = _hudDoc().querySelectorAll('.hrlg-panels .hrlg-list');
   if (!lists.length) return;
   const cs0 = getComputedStyle(lists[0]), rd = Math.PI / 180;
   const g = Math.max(1, parseFloat(cs0.getPropertyValue('--uim-sel-grow')) || 1);
@@ -2645,7 +2689,7 @@ function _qpKeepClear(head, L) {
   /* the left limit: the screen edge, or the turn order column when the card is level with it (a wide card would slide
      under its icons) */
   let minL = 8;
-  const tc = document.querySelector('.ew-turn-col'), tcr = tc && tc.getBoundingClientRect();
+  const tc = _hudDoc().querySelector('.ew-turn-col'), tcr = tc && tc.getBoundingClientRect();
   if (tcr && tcr.width && tcr.right < right - 100 && tcr.top < r.bottom && tcr.bottom > r.top) minL = Math.max(minL, tcr.right + 6);
   const nShift = left < minL ? Math.round(minL - left) : 0;
   if (nShift !== shift) { head._ewShift = nShift; head.style.marginRight = nShift ? (7 - nShift) + 'px' : ''; }
