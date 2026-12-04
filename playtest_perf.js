@@ -9,6 +9,8 @@
 //        [--tree=_hqFrame,renderScene[:depth]] (the profile under a function, by child)
 //        [--alloc] [--grassab=x,z;x,z] (the grass field grown in slices and whole at each spot: the same field? each build's time)
 //        [--fight[=race]] [--fightsecs=12] [--fight2] (a strike under the profile: how long the page stood still, and on what)
+//        [--spells[=combos,strikes,casts]] [--map=prebuilt_training] [--only=<name regex>] (THE SPELLS: every dual tech, Entropy Strike and
+//                   the party's own spells fired twice in a VS CPU match; a line an action + what its worst frames were made of)
 //   EW_PROBE_GL=webgpu (probe-fast.js) runs WebGPU on SwiftShader: the picture is black, the numbers are real JS.
 // The cloud's frame RATE says nothing (a software GPU); read ms of JS a frame and counts. See PLAYTEST_NOTES "THE PERF PROBE".
 const fs = require('fs'), path = require('path');
@@ -64,6 +66,24 @@ const GPU_COUNT = () => {
   ['GPUDevice', 'GPUQueue', 'GPUCommandEncoder', 'GPURenderPassEncoder', 'GPURenderBundleEncoder', 'GPUComputePassEncoder', 'GPUBuffer', 'GPUTexture'].forEach((n) => { if (window[n]) wrap(window[n].prototype, n.replace(/^GPU/, '')); });
 };
 
+/* the JS of every frame + every long task (an init script: before the game takes requestAnimationFrame) */
+const RAF_TIME = () => {
+  const raf = window.requestAnimationFrame.bind(window), B = window.__ewBusy = [];
+  window.requestAnimationFrame = function (cb) { return raf(function (t) { const t0 = performance.now(); try { return cb(t); } finally { B.push(t, t0, performance.now() - t0); if (B.length > 600000) B.splice(0, 300000); } }); };
+  try { const L = window.__ewLong = []; new PerformanceObserver((l) => { l.getEntries().forEach((e) => { L.push(e.startTime, e.duration); }); }).observe({ entryTypes: ['longtask'] }); } catch (e) {}
+};
+/* a profile's busy stretches over minMs, longest first: what each was made of (self time by function) */
+function busySegs(P, minMs, top, max) {
+  const byId = new Map(); P.nodes.forEach(n => byId.set(n.id, n));
+  const nm = (n) => (n.callFrame.functionName || '(anon)') + ' ' + (n.callFrame.url || '').split('/').pop().split('?')[0].replace(/\.js$/, '') + ':' + (n.callFrame.lineNumber + 1);
+  let t = 0, cur = null; const segs = [];
+  for (let i = 0; i < P.samples.length; i++) { const dt = P.timeDeltas[i] || 0; t += dt; const n = byId.get(P.samples[i]);
+    if (n.callFrame.functionName === '(idle)') { if (cur && dt > 300) { segs.push(cur); cur = null; } continue; }
+    if (!cur) cur = { t0: t, ms: 0, self: new Map() }; cur.ms += dt / 1000; const k = nm(n); cur.self.set(k, (cur.self.get(k) || 0) + dt / 1000); }
+  if (cur) segs.push(cur);
+  return segs.filter(s => s.ms >= minMs).sort((a, b) => b.ms - a.ms).slice(0, max).map(s => '      @' + (s.t0 / 1e6).toFixed(2) + ' s  ' + s.ms.toFixed(0) + ' ms: ' + [...s.self.entries()].sort((a, b) => b[1] - a[1]).slice(0, top).map(e => e[0] + ' ' + e[1].toFixed(0)).join(' | ')).join('\n');
+}
+
 function analyze(profile, frames) {
   const nodes = new Map(); profile.nodes.forEach(n => nodes.set(n.id, n));
   const parent = new Map(); profile.nodes.forEach(n => (n.children || []).forEach(c => parent.set(c, n.id)));
@@ -116,12 +136,156 @@ const run = async () => {
   if (flag('flags', '')) await page.addInitScript((fl) => { fl.split(',').forEach(k => { if (k) window[k] = true; }); }, String(flag('flags', '')));
   if (flag('nodraw', false)) await page.addInitScript(GPU_NODRAW);
   if (flag('gpucount', false)) await page.addInitScript(GPU_COUNT);
+  if (flag('spells', false)) await page.addInitScript(RAF_TIME);
   page.on('pageerror', e => errs.push(String(e && e.message || e).slice(0, 300)));
   page.on('console', m => { const t = m.text(); if (process.env.EW_LIVE_LOG && /\[HQ\]|\[EW/.test(t)) console.log('LIVE', t.slice(0, 300)); if (/\[HQ\] PROBE|device was lost|GPU device/i.test(t)) logs.push(t.slice(0, 400)); });
-  await page.goto('http://localhost:3000/?hq&nomenu3d&ew_gpu=' + GPU, { waitUntil: 'commit', timeout: 60000 });
+  /* THE UPLOAD LOG: every picture the GPU is sent from here on (which sheet, its size, first time or again, how long) and every
+     pipeline made; a strike prints what its seconds asked for */
+  const upInstall = () => page.evaluate(() => { try {
+    if (window.__ewUp && !window.__ewUp.err) return;
+    const R = ThreeRenderer.hq.dev.renderer(), B = R.backend, U = window.__ewUp = { rows: [], pipes: [] };
+    const desc = (tx) => { try { const im = tx.image, src = (im && typeof im.src === 'string') ? (im.src.slice(0, 5) === 'data:' ? 'data-url' : im.src.split('?')[0].split('/').slice(-2).join('/')) : '';
+      const kind = !im ? 'none' : (im instanceof HTMLCanvasElement) ? 'canvas' : (typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap) ? 'bitmap' : (im instanceof HTMLImageElement) ? 'img' : im.data ? 'data' : 'other';
+      return (tx.name ? '"' + String(tx.name).slice(0, 40) + '" ' : '') + (src ? src.slice(-50) + ' ' : '') + (im && im.width ? im.width + 'x' + im.height + ' ' : '') + kind + (tx.isCompressedTexture ? ' compressed' : '') + (tx.generateMipmaps ? ' +mips' : '') + (tx.isRenderTargetTexture ? ' RT' : ''); } catch (e) { return '?'; } };
+    ['updateTexture', 'generateMipmaps', 'createTexture'].forEach((k) => { const f = B[k]; if (typeof f !== 'function') return;
+      B[k] = function (tx) { let again = null; try { const td = R._textures && R._textures.get(tx); again = !!(td && td.initialized === true); } catch (e) {}
+        const t0 = performance.now(); try { return f.apply(this, arguments); } finally { U.rows.push([t0, performance.now() - t0, k, again, tx && tx.uuid, tx && tx.version, desc(tx), tx ? (tx.__ewDi ? 'disposed before' : tx.__ewCl ? 'a clone' : 'made new') : '?', (tx && tx.__ewNU) || '']); } }; });
+    const sig = (skip, n) => String(new Error().stack).split('\n').slice(skip, skip + n).map(l => l.trim().replace(/^at /, '').replace(/\(?https?:\/\/[^)\s]*\/([^\/)?\s]+?)(\?[^:)\s]*)?:(\d+):\d+\)?/, '$1:$3')).join(' < ');
+    U.clones = {}; U.disp = {}; U.bgs = {}; U.bufs = {};
+    const TP = THREE.Texture.prototype, c0 = TP.clone, d0 = TP.dispose;
+    TP.clone = function () { const t = c0.apply(this, arguments); try { const g = sig(3, 7); t.__ewCl = g; U.clones[g] = (U.clones[g] || 0) + 1; } catch (e) {} return t; };
+    TP.dispose = function () { try { const g = sig(3, 7); this.__ewDi = g; U.disp[g] = (U.disp[g] || 0) + 1; } catch (e) {} return d0.apply(this, arguments); };
+    try { const nd = Object.getOwnPropertyDescriptor(TP, 'needsUpdate'); if (nd && nd.set) Object.defineProperty(TP, 'needsUpdate', { configurable: true, set: function (v) { if (v === true) { try { const im = this.image; if (im && typeof HTMLCanvasElement !== 'undefined' && im instanceof HTMLCanvasElement) this.__ewNU = sig(3, 6); } catch (e) {} } nd.set.call(this, v); } }); } catch (e) {}   // who asked for a canvas's upload
+    const D = B.device; ['createRenderPipeline', 'createRenderPipelineAsync', 'createShaderModule', 'createBindGroup', 'createBuffer', 'createTexture'].forEach((k) => { const f = D[k]; if (typeof f !== 'function') return; U[k] = 0;
+      D[k] = function () { U[k]++; U.pipes.push([performance.now(), k]); if ((k === 'createBindGroup' && U[k] % 40 === 0) || (k === 'createBuffer' && U[k] % 8 === 0)) { try { const g = sig(3, 9), M = k === 'createBuffer' ? U.bufs : U.bgs; M[g] = (M[g] || 0) + 1; } catch (e) {} } return f.apply(this, arguments); }; });
+  } catch (e) { window.__ewUp = { err: String(e.message) }; } });
+  const upLog = async (label, at) => { try { const r = await page.evaluate((at) => { const U = window.__ewUp; if (!U || U.err) return { err: U && U.err }; const rows = U.rows.filter(x => x[0] >= at), pipes = U.pipes.filter(x => x[0] >= at); const cnt = {}; pipes.forEach(x => cnt[x[1]] = (cnt[x[1]] || 0) + 1); const out = { rows, cnt, pipesT: pipes.map(x => [x[0] - at, x[1]]), clones: U.clones, disp: U.disp, bgs: U.bgs, bufs: U.bufs }; U.clones = {}; U.disp = {}; U.bgs = {}; U.bufs = {}; return out; }, at);
+    if (r.err) { console.log('UPLOADS ' + label + ' failed ' + r.err); return; }
+    const by = {}; r.rows.forEach((x) => { const k = x[2] + (x[3] ? ' AGAIN' : ' first'); const e = by[k] || (by[k] = [0, 0]); e[0]++; e[1] += x[1]; });
+    console.log('UPLOADS ' + label + ': ' + Object.entries(by).map(([k, e]) => k + ' ' + e[0] + 'x ' + e[1].toFixed(0) + ' ms').join(' · ') + ' · device calls ' + JSON.stringify(r.cnt));
+    const tex = {}; r.rows.forEach((x) => { const k = x[6] + (x[3] ? ' AGAIN' : ''); const e = tex[k] || (tex[k] = [0, 0, x[0] - at]); e[0]++; e[1] += x[1]; });
+    console.log(Object.entries(tex).sort((a, b) => b[1][1] - a[1][1]).slice(0, 40).map(([k, e]) => '  ' + e[1].toFixed(0).padStart(6) + ' ms  ' + e[0] + 'x  +' + Math.round(e[2]) + ' ms  ' + k).join('\n'));
+    const org = {}; r.rows.forEach((x) => { if (x[2] !== 'updateTexture') return; const e = org[x[7]] || (org[x[7]] = [0, 0]); e[0]++; e[1] += x[1]; });
+    console.log('  WHERE THE SHEETS CAME FROM: ' + Object.entries(org).map(([k, e]) => k + ' ' + e[0] + 'x ' + e[1].toFixed(0) + ' ms').join(' · '));
+    const perSec = {}; r.pipesT.forEach((x) => { if (x[1] !== 'createBindGroup') return; const k = Math.floor(x[0] / 1000); perSec[k] = (perSec[k] || 0) + 1; });
+    console.log('  BIND GROUPS by second after the strike: ' + Object.keys(perSec).sort((a, b) => a - b).map(k => k + 's:' + perSec[k]).join(' '));
+    const top = (m, n) => Object.entries(m || {}).sort((a, b) => b[1] - a[1]).slice(0, n).map(e => '    ' + String(e[1]).padStart(5) + 'x  ' + e[0]).join('\n');
+    console.log('  TEXTURE CLONES since the last print (by stack):\n' + top(r.clones, 8) + '\n  TEXTURE DISPOSES (by stack):\n' + top(r.disp, 8) + '\n  BIND GROUP stacks (1 in 40):\n' + top(r.bgs, 8) + '\n  BUFFER stacks (1 in 8):\n' + top(r.bufs, 6));
+  } catch (e) { console.log('UPLOADS ' + label + ' failed ' + String(e.message).slice(0, 200)); } };
+  await page.goto('http://localhost:3000/?' + (flag('spells', false) && !flag('fight', false) ? '' : 'hq&') + 'nomenu3d&ew_gpu=' + GPU, { waitUntil: 'commit', timeout: 60000 });
   const t0 = Date.now(); let ok = false;
   while (Date.now() - t0 < 120000) { try { const st = await page.evaluate(() => [document.readyState, typeof window._hqEnter, typeof ThreeRenderer !== 'undefined' && !!ThreeRenderer.hq]); if (st[1] === 'function' && st[2]) { ok = true; break; } } catch (e) {} await sleep(800); }
   if (!ok) { console.log('page never ready', errs.slice(0, 5)); await browser.close(); process.exit(1); }
+  /* --spells[=combos,strikes,casts]  THE SPELLS: a VS CPU match (--map, the flat Training Room) on the node renderer. Every dual tech
+     (data.js COMBO_REGISTRY), every Entropy Strike type and every spell the party's own units carry is fired TWICE through the real
+     engine call (the first use, then again), each under its own CPU profile. A line an action: its frames, the JS a frame took
+     (middle / worst), every task over 50 ms, what it asked the GPU for (shader builds by name with --flags=EW_BUILD_COUNT, pictures,
+     bind groups, buffers, pipelines), then what its busy stretches over 40 ms were made of. --only=<regex> on the action's name. */
+  if (flag('spells', false) && !flag('fight', false)) {
+    const MAP = String(flag('map', 'prebuilt_training')), WANT = flag('spells', true) === true ? 'combos,strikes,casts' : String(flag('spells', '')), ONLY = flag('only', '') ? new RegExp(String(flag('only', '')), 'i') : null;
+    await page.evaluate(() => { window.EW_DISABLE_INTRO_CINE = true; try { localStorage.setItem('ew_cinematicActionCam', '1'); } catch (e) {} });
+    for (let i = 0; i < 120; i++) { if (await page.evaluate(() => typeof window._goToVsCpu === 'function' && !!window.GAME).catch(() => false)) break; await sleep(1000); }
+    await sleep(4000);
+    await page.evaluate(() => window._goToVsCpu()); await sleep(2500);
+    console.log('launch', await page.evaluate((id) => { try { const mi = id ? MS_MAP_LIST.findIndex(x => x.modeId === id || x.id === id) : -1; if (mi >= 0) _msSelectedMap = mi; const gi = MS_GAME_MODES.findIndex(x => x.id === 'tdm'); if (gi >= 0) _msSelectedGM = gi; if (typeof window._msConfirm === 'function') { window._msConfirm(); return 'confirm map ' + mi; } } catch (e) { return 'err:' + e.message; } return 'none'; }, MAP));
+    await sleep(2500);
+    const START = () => { const st = GAME.state; try { window.applyPartyBuild(false); } catch (e) {} st.teamLockedIn = true; try { window.startMatch(); } catch (e) { return 'err ' + e.message; } return 'started'; };
+    console.log('start', await page.evaluate(START));
+    { let ok = 0; for (let i = 0; i < 120 && ok < 5; i++) { await sleep(1000); const ph = await page.evaluate(() => GAME.state.phase); if (ph === 'battle') ok++; else { ok = 0; if (i % 10 === 9) { console.log('restart (phase ' + ph + ')'); await page.evaluate(START); } } } }
+    await page.evaluate(() => { window.GAME.state.controllers = { 1: 'local', 2: 'local' }; });
+    const LOADING = () => { const vis = e => e && e.offsetParent && getComputedStyle(e).opacity > 0.1; return [...document.querySelectorAll('.ls-status, .ls-hint')].some(vis) || [...document.querySelectorAll('div,span')].some(e => e.childElementCount === 0 && /TAP TO SKIP/.test(e.textContent) && vis(e)); };
+    for (let i = 0; i < 480; i++) { if (!(await page.evaluate(LOADING).catch(() => true))) break; if (i % 30 === 0) console.log('loading…'); await sleep(1000); }
+    await sleep(Number(flag('settle', 20000)));
+    lap('match on; status ' + JSON.stringify(await page.evaluate(() => { try { return ThreeRenderer.gpuStatus ? ThreeRenderer.gpuStatus() : null; } catch (e) { return String(e); } })).slice(0, 200));
+    await upInstall();
+    console.log('spot', await page.evaluate(() => {
+      const bw = GAME.bw(), bh = GAME.bh(); let best = null, bs = 1e9;
+      for (let y = 2; y < bh - 2; y++) for (let x = 4; x < bw - 2; x++) {
+        let hs = [], bad = 0;
+        for (let dy = -2; dy <= 2; dy++) for (let dx = -3; dx <= 2; dx++) { const X = x + dx, Y = y + dy; if (!GAME.isInside(X, Y)) { bad += 5; continue; } hs.push(getHeightAt(X, Y) || 0); try { if (getObjectAt(X, Y)) bad += 2; if (typeof isWaterTile === 'function' && isWaterTile(X, Y)) bad += 3; } catch (e) {} }
+        const s = (Math.max(...hs) - Math.min(...hs)) * 4 + bad + Math.hypot(x - bw / 2, y - bh / 2) * 0.3;
+        if (s < bs) { bs = s; best = { x, y }; }
+      }
+      if (!best) best = { x: bw >> 1, y: bh >> 1 };
+      best.far = { x: 0, y: 0 }; window.__cbSpot = best; return JSON.stringify([bw, bh, best, bs]);
+    }));
+    /* the list */
+    const LIST = await page.evaluate((want) => { const out = [], st = GAME.state, W = want.split(',');
+      if (W.indexOf('combos') >= 0) Object.values(window.COMBO_REGISTRY || COMBO_REGISTRY).forEach(c => out.push({ kind: 'combo', name: c.name }));
+      if (W.indexOf('strikes') >= 0) (typeof ENTROPY_STRIKE_TYPE_ORDER !== 'undefined' ? ENTROPY_STRIKE_TYPE_ORDER : ['human']).forEach(t => out.push({ kind: 'strike', name: 'Entropy Strike ' + t, type: t }));
+      if (W.indexOf('casts') >= 0) st.units.filter(u => u.player === 1).forEach((u) => { (u.spells || []).forEach((sp, i) => { if (sp && sp.name) out.push({ kind: 'cast', name: (u.race || u.name || 'unit') + ': ' + sp.name, uid: u.id, slot: i }); }); });
+      return out; }, WANT);
+    const acts = LIST.filter(a => !ONLY || ONLY.test(a.name));
+    console.log('SPELLS: ' + acts.length + ' actions (' + ['combo', 'strike', 'cast'].map(k => acts.filter(a => a.kind === k).length + ' ' + k).join(', ') + '), each twice');
+    const FIRE = (a) => {
+      const st = GAME.state, p1 = st.units.filter(u => u.player === 1), foe = st.units.find(u => u.player === 2); if (p1.length < 2 || !foe) return { err: 'units' };
+      st.controllers = { 1: 'local', 2: 'local' };
+      st.units.forEach(u => { u.dead = false; u._dying = false; u.maxHp = Math.max(u.maxHp, 9000); u.hp = u.maxHp; u.status = []; u.statuses && (u.statuses.length = 0); u._lastComboRound = -99; u._spellCooldowns = {}; u._spellsUsedThisTurn = {}; });
+      const P = window.__cbSpot, put = (u, x, y) => { u.x = x; u.y = y; try { u.z = getHeightAt(x, y); } catch (e) {} };
+      let A = p1[0], B = p1[1];
+      if (a.kind === 'cast') { A = st.units.find(u => u.id === a.uid) || A; B = p1.find(u => u !== A); }
+      put(foe, P.x, P.y); put(A, P.x - 2, P.y); put(B, P.x - 2, P.y + 1);
+      { let k = 0; st.units.forEach(u => { if (u !== A && u !== B && u !== foe) put(u, P.far.x + (u.player === 1 ? 0 : 1), P.far.y + (k++ % 3)); }); }
+      A.ap = 9; B.ap = 9; A.movesLeft = 9; A.hasMoved = false; A.hasAttacked = false; st._blitzActiveUnitId = A.id; st.aiThinking = false; st.currentPlayer = 1; st._actionExecuting = false; st.winner = null;
+      try { setUnitFacing(A, 1, 0); setUnitFacing(B, 1, -1); } catch (e) {}
+      try { ThreeRenderer.invalidateUnits(); GAME.markDirty(); GAME.renderIfDirty && GAME.renderIfDirty(); } catch (e) {}
+      const b = window.EW_BUILD_COUNT; window.__ewBC0 = (b && b !== true) ? Object.assign({}, b) : {};
+      const t0 = performance.now(); let r = 0;
+      try {
+        if (a.kind === 'combo') { const R = window.COMBO_REGISTRY || COMBO_REGISTRY, key = Object.keys(R).find(k => R[k].name === a.name); if (!key) return { err: 'no combo' }; const tt = key.split('|'); A.__ty = A.__ty || A.types; B.__ty = B.__ty || B.types; A.types = [tt[0]]; B.types = [tt[1]]; r = GAME.doComboAttack(A, B, foe.x, foe.y, foe.z); }
+        else if (a.kind === 'strike') { if (A.__ty) A.types = A.__ty; if (B.__ty) B.types = B.__ty; st.entropyGauge = st.entropyGauge || {}; st.entropyGauge[1] = window.ENTROPY_GAUGE_MAX || 100; r = window.doEntropyStrike(A, a.type); }
+        else { if (A.__ty) A.types = A.__ty; const sp = A.spells[a.slot]; st.actionMode = 'spell'; st.selectedTool = sp.name; const self = !!sp.aoeOriginSelf || !(sp.range > 0), order = self ? [A, foe, B] : (sp.type === 'heal' || sp.type === 'buff') ? [B, A, foe] : [foe, B, A];
+          for (const t of order) { A.ap = 9; r = GAME.doSpell(A, t.x, t.y, t.z); if (r) break; st.actionMode = 'spell'; st.selectedTool = sp.name; } }
+      } catch (e) { return { err: 'threw ' + e.message }; }
+      return { r: r === true ? 1 : (r || 0), at: t0 };
+    };
+    const one = async (a, nth) => {
+      const cdp = await context.newCDPSession(page); await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 250 }); await cdp.send('Profiler.start');
+      const r = await page.evaluate(FIRE, a);
+      if (r.err || !r.r) { await cdp.send('Profiler.stop'); await cdp.detach(); console.log('SPELL ' + a.name + ' #' + nth + ': NOT FIRED ' + JSON.stringify(r)); return; }
+      await sleep(1500);
+      for (let i = 0; i < 80; i++) { if (await page.evaluate(() => { try { return camera._cineShotId == null && !GAME.state._actionExecuting; } catch (e) { return !GAME.state._actionExecuting; } }).catch(() => true)) break; await sleep(250); }
+      await sleep(1200);
+      const { profile } = await cdp.send('Profiler.stop'); await cdp.detach();
+      const m = await page.evaluate((at) => { const B = window.__ewBusy || [], L = window.__ewLong || [], fr = new Map(); let end = performance.now();
+        for (let i = B.length - 3; i >= 0; i -= 3) { if (B[i + 1] < at) break; fr.set(B[i], (fr.get(B[i]) || 0) + B[i + 2]); }
+        const js = [...fr.values()].sort((x, y) => x - y), long = []; for (let i = 0; i < L.length; i += 2) if (L[i] + L[i + 1] >= at) long.push([Math.round(L[i] - at), Math.round(L[i + 1])]);
+        const U = window.__ewUp || {}, rows = (U.rows || []).filter(x => x[0] >= at && x[2] === 'updateTexture'), cnt = {}; (U.pipes || []).forEach((x) => { if (x[0] >= at) cnt[x[1]] = (cnt[x[1]] || 0) + 1; });
+        const tex = {}; rows.forEach((x) => { const k = x[6] + (x[3] ? ' AGAIN' : '') + ' (' + x[7] + ')'; const e = tex[k] || (tex[k] = [0, 0]); e[0]++; e[1] += x[1]; });
+        const b = window.EW_BUILD_COUNT, z = window.__ewBC0 || {}, builds = []; if (b && b !== true) for (const k in b) { const d = (b[k] | 0) - (z[k] | 0); if (d > 0) builds.push([k, d]); } builds.sort((x, y) => y[1] - x[1]);
+        const who = {}; rows.forEach((x) => { if (!x[8]) return; const k = x[6].replace(/ canvas.*$/, '') + (x[3] ? ' AGAIN' : '') + ' by ' + x[8]; who[k] = (who[k] || 0) + 1; });
+        return { secs: (end - at) / 1000, n: js.length, mid: js.length ? js[js.length >> 1] : 0, p95: js.length ? js[Math.floor(js.length * 0.95)] : 0, worst: js.length ? js[js.length - 1] : 0, over33: js.filter(v => v > 33).length, long, pics: rows.length, picMs: rows.reduce((s0, x) => s0 + x[1], 0), tex: Object.entries(tex).sort((x, y) => y[1][1] - x[1][1]).slice(0, 6).map(e => e[1][0] + 'x ' + e[0]), cnt, builds, who: Object.entries(who).sort((x, y) => y[1] - x[1]).slice(0, 9).map(e => e[1] + 'x ' + e[0]) }; }, r.at);
+      const nb = m.builds.reduce((s0, x) => s0 + x[1], 0);
+      console.log('SPELL ' + a.name + ' #' + nth + ': ' + m.secs.toFixed(1) + ' s, ' + m.n + ' frames · frame JS middle ' + m.mid.toFixed(1) + ' / p95 ' + m.p95.toFixed(1) + ' / worst ' + m.worst.toFixed(0) + ' ms · ' + m.over33 + ' frames over 33 ms · long tasks ' + (m.long.length ? m.long.map(l => '+' + l[0] + ':' + l[1]).join(' ') : 'none') +
+        '\n    GPU asks: ' + nb + ' shader builds · ' + m.pics + ' pictures (' + m.picMs.toFixed(0) + ' ms) · ' + JSON.stringify(m.cnt) +
+        (nb ? '\n    builds: ' + m.builds.slice(0, 10).map(x => x[1] + 'x ' + x[0]).join(' | ') : '') + (m.pics ? '\n    pictures: ' + m.tex.join(' | ') : ''));
+      if (m.who.length && (nth === 2 || flag('who', false))) console.log('    canvases, by who asked:\n      ' + m.who.join('\n      '));
+      const sg = busySegs(profile, Number(flag('segmin', 40)), 7, 4); if (sg) console.log(sg);
+      if (flag('profile', false)) fs.writeFileSync(String(flag('profile', '')).replace(/(\.cpuprofile)?$/, '-' + a.name.replace(/[^A-Za-z0-9]+/g, '_') + '-' + nth + '.cpuprofile'), JSON.stringify(profile));      /* --unitscheck  THE ROSTER STANDS, checked: the roster as it stands after the action against the same roster rebuilt whole */
+      if (flag('unitscheck', false)) { try { const d = await page.evaluate(async () => { const raf = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+          await raf(); const A = ThreeRenderer.rosterSnap(); ThreeRenderer.rosterWhole(); await raf(); await raf(); const B = ThreeRenderer.rosterSnap(); const diff = [];
+          const ids = new Set([...Object.keys(A), ...Object.keys(B)]); ids.forEach((id) => { const a = A[id], b = B[id]; if (!a || !b) { diff.push(id + ': ' + (a ? 'only in the kept roster' : 'only in the whole rebuild')); return; } for (const k in b) if (String(a[k]) !== String(b[k])) diff.push(id + ' ' + k + ': kept "' + a[k] + '" whole "' + b[k] + '"'); });
+          return { n: ids.size, diff, st: ThreeRenderer.rosterStats() }; });
+        console.log('    ROSTER CHECK: ' + (d.diff.length ? d.diff.length + ' DIFFERENCES\n      ' + d.diff.slice(0, 12).join('\n      ') : 'the kept roster equals a whole rebuild (' + d.n + ' units)') + ' · ' + JSON.stringify(d.st)); } catch (e) { console.log('    ROSTER CHECK failed ' + String(e.message).slice(0, 200)); } }
+    };
+    { /* THE FIGHT STANDING STILL: what a frame of the match costs with nothing cast */
+      const cdp = await context.newCDPSession(page); await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 250 });
+      const at = await page.evaluate(() => performance.now()); await cdp.send('Profiler.start'); await sleep(Number(flag('idle', 8)) * 1000);
+      const { profile } = await cdp.send('Profiler.stop'); await cdp.detach();
+      const m = await page.evaluate((at) => { const B = window.__ewBusy || [], fr = new Map(); for (let i = B.length - 3; i >= 0; i -= 3) { if (B[i + 1] < at) break; fr.set(B[i], (fr.get(B[i]) || 0) + B[i + 2]); } const js = [...fr.values()].sort((x, y) => x - y); const cnt = {}; ((window.__ewUp || {}).pipes || []).forEach((x) => { if (x[0] >= at) cnt[x[1]] = (cnt[x[1]] || 0) + 1; }); return { n: js.length, mid: js.length ? js[js.length >> 1] : 0, p95: js.length ? js[Math.floor(js.length * 0.95)] : 0, worst: js.length ? js[js.length - 1] : 0, cnt, pics: ((window.__ewUp || {}).rows || []).filter(x => x[0] >= at && x[2] === 'updateTexture').length }; }, at);
+      console.log('THE FIGHT STANDING STILL: ' + m.n + ' frames · frame JS middle ' + m.mid.toFixed(1) + ' / p95 ' + m.p95.toFixed(1) + ' / worst ' + m.worst.toFixed(0) + ' ms · pictures ' + m.pics + ' · device calls ' + JSON.stringify(m.cnt));
+      if (flag('profile', false)) fs.writeFileSync(String(flag('profile', '')).replace(/(\.cpuprofile)?$/, '-idle.cpuprofile'), JSON.stringify(profile));
+      analyze(profile, m.n);
+      await page.evaluate(() => { const U = window.__ewUp; if (U) { U.clones = {}; U.disp = {}; U.bgs = {}; U.bufs = {}; } });
+    }
+    for (const a of acts) { await one(a, 1); await sleep(800); await one(a, 2); await sleep(800); }
+    try { const st = await page.evaluate(() => { const U = window.__ewUp || {}; return { clones: U.clones, disp: U.disp, bgs: U.bgs, bufs: U.bufs }; }); const top = (m, n) => Object.entries(m || {}).sort((a, b) => b[1] - a[1]).slice(0, n).map(e => '    ' + String(e[1]).padStart(5) + 'x  ' + e[0]).join('\n');
+      console.log('OVER ALL THE ACTIONS\n  TEXTURE CLONES (by stack):\n' + top(st.clones, 8) + '\n  TEXTURE DISPOSES (by stack):\n' + top(st.disp, 8) + '\n  BIND GROUP stacks (1 in 40):\n' + top(st.bgs, 12) + '\n  BUFFER stacks (1 in 8):\n' + top(st.bufs, 12)); } catch (e) {}
+    try { console.log('ROSTER ' + JSON.stringify(await page.evaluate(() => ThreeRenderer.rosterStats ? ThreeRenderer.rosterStats() : null))); } catch (e) {}
+    console.log('SPELLS DONE'); console.log('ERRORS', JSON.stringify(errs.slice(0, 8))); console.log('LOGS', JSON.stringify(logs.slice(0, 20)));
+    await browser.close();
+    return;
+  }
   await page.evaluate((post) => { window.EW_HQ_NO_POST = !post; window.EW_HQ_DEBUG = true; window.EW_DISABLE_CAST = true; window.EW_HQ_VARIANT = 'none'; }, !!flag('post', false));
   if (flag('pre', false)) await page.evaluate((js) => { try { eval(js); } catch (e) { console.log('[HQ] PROBE pre failed ' + e.message); } }, String(flag('pre', '')));
   await page.evaluate((room) => { window._hqEnter({ from: 'play', room }); }, room);
@@ -171,37 +335,7 @@ const run = async () => {
      after BACK (what a fight costs once its looks are built). */
   if (flag('fight', false)) {
     const race = flag('fight', true) === true ? 'dinosaur' : String(flag('fight', 'dinosaur')), FS = Number(flag('fightsecs', 12));
-    /* THE UPLOAD LOG: every picture the GPU is sent from here on (which sheet, its size, first time or again, how long) and every
-       pipeline made; a strike prints what its seconds asked for */
-    await page.evaluate(() => { try {
-      const R = ThreeRenderer.hq.dev.renderer(), B = R.backend, U = window.__ewUp = { rows: [], pipes: [] };
-      const desc = (tx) => { try { const im = tx.image, src = (im && typeof im.src === 'string') ? (im.src.slice(0, 5) === 'data:' ? 'data-url' : im.src.split('?')[0].split('/').slice(-2).join('/')) : '';
-        const kind = !im ? 'none' : (im instanceof HTMLCanvasElement) ? 'canvas' : (typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap) ? 'bitmap' : (im instanceof HTMLImageElement) ? 'img' : im.data ? 'data' : 'other';
-        return (tx.name ? '"' + String(tx.name).slice(0, 40) + '" ' : '') + (src ? src.slice(-50) + ' ' : '') + (im && im.width ? im.width + 'x' + im.height + ' ' : '') + kind + (tx.isCompressedTexture ? ' compressed' : '') + (tx.generateMipmaps ? ' +mips' : '') + (tx.isRenderTargetTexture ? ' RT' : ''); } catch (e) { return '?'; } };
-      ['updateTexture', 'generateMipmaps', 'createTexture'].forEach((k) => { const f = B[k]; if (typeof f !== 'function') return;
-        B[k] = function (tx) { let again = null; try { const td = R._textures && R._textures.get(tx); again = !!(td && td.initialized === true); } catch (e) {}
-          const t0 = performance.now(); try { return f.apply(this, arguments); } finally { U.rows.push([t0, performance.now() - t0, k, again, tx && tx.uuid, tx && tx.version, desc(tx), tx ? (tx.__ewDi ? 'disposed before' : tx.__ewCl ? 'a clone' : 'made new') : '?']); } }; });
-      const sig = (skip, n) => String(new Error().stack).split('\n').slice(skip, skip + n).map(l => l.trim().replace(/^at /, '').replace(/\(?https?:\/\/[^)\s]*\/([^\/)?\s]+?)(\?[^:)\s]*)?:(\d+):\d+\)?/, '$1:$3')).join(' < ');
-      U.clones = {}; U.disp = {}; U.bgs = {}; U.bufs = {};
-      const TP = THREE.Texture.prototype, c0 = TP.clone, d0 = TP.dispose;
-      TP.clone = function () { const t = c0.apply(this, arguments); try { const g = sig(3, 7); t.__ewCl = g; U.clones[g] = (U.clones[g] || 0) + 1; } catch (e) {} return t; };
-      TP.dispose = function () { try { const g = sig(3, 7); this.__ewDi = g; U.disp[g] = (U.disp[g] || 0) + 1; } catch (e) {} return d0.apply(this, arguments); };
-      const D = B.device; ['createRenderPipeline', 'createRenderPipelineAsync', 'createShaderModule', 'createBindGroup', 'createBuffer', 'createTexture'].forEach((k) => { const f = D[k]; if (typeof f !== 'function') return; U[k] = 0;
-        D[k] = function () { U[k]++; U.pipes.push([performance.now(), k]); if ((k === 'createBindGroup' && U[k] % 40 === 0) || (k === 'createBuffer' && U[k] % 8 === 0)) { try { const g = sig(3, 9), M = k === 'createBuffer' ? U.bufs : U.bgs; M[g] = (M[g] || 0) + 1; } catch (e) {} } return f.apply(this, arguments); }; });
-    } catch (e) { window.__ewUp = { err: String(e.message) }; } });
-    const upLog = async (label, at) => { try { const r = await page.evaluate((at) => { const U = window.__ewUp; if (!U || U.err) return { err: U && U.err }; const rows = U.rows.filter(x => x[0] >= at), pipes = U.pipes.filter(x => x[0] >= at); const cnt = {}; pipes.forEach(x => cnt[x[1]] = (cnt[x[1]] || 0) + 1); const out = { rows, cnt, pipesT: pipes.map(x => [x[0] - at, x[1]]), clones: U.clones, disp: U.disp, bgs: U.bgs, bufs: U.bufs }; U.clones = {}; U.disp = {}; U.bgs = {}; U.bufs = {}; return out; }, at);
-      if (r.err) { console.log('UPLOADS ' + label + ' failed ' + r.err); return; }
-      const by = {}; r.rows.forEach((x) => { const k = x[2] + (x[3] ? ' AGAIN' : ' first'); const e = by[k] || (by[k] = [0, 0]); e[0]++; e[1] += x[1]; });
-      console.log('UPLOADS ' + label + ': ' + Object.entries(by).map(([k, e]) => k + ' ' + e[0] + 'x ' + e[1].toFixed(0) + ' ms').join(' · ') + ' · device calls ' + JSON.stringify(r.cnt));
-      const tex = {}; r.rows.forEach((x) => { const k = x[6] + (x[3] ? ' AGAIN' : ''); const e = tex[k] || (tex[k] = [0, 0, x[0] - at]); e[0]++; e[1] += x[1]; });
-      console.log(Object.entries(tex).sort((a, b) => b[1][1] - a[1][1]).slice(0, 40).map(([k, e]) => '  ' + e[1].toFixed(0).padStart(6) + ' ms  ' + e[0] + 'x  +' + Math.round(e[2]) + ' ms  ' + k).join('\n'));
-      const org = {}; r.rows.forEach((x) => { if (x[2] !== 'updateTexture') return; const e = org[x[7]] || (org[x[7]] = [0, 0]); e[0]++; e[1] += x[1]; });
-      console.log('  WHERE THE SHEETS CAME FROM: ' + Object.entries(org).map(([k, e]) => k + ' ' + e[0] + 'x ' + e[1].toFixed(0) + ' ms').join(' · '));
-      const perSec = {}; r.pipesT.forEach((x) => { if (x[1] !== 'createBindGroup') return; const k = Math.floor(x[0] / 1000); perSec[k] = (perSec[k] || 0) + 1; });
-      console.log('  BIND GROUPS by second after the strike: ' + Object.keys(perSec).sort((a, b) => a - b).map(k => k + 's:' + perSec[k]).join(' '));
-      const top = (m, n) => Object.entries(m || {}).sort((a, b) => b[1] - a[1]).slice(0, n).map(e => '    ' + String(e[1]).padStart(5) + 'x  ' + e[0]).join('\n');
-      console.log('  TEXTURE CLONES since the last print (by stack):\n' + top(r.clones, 8) + '\n  TEXTURE DISPOSES (by stack):\n' + top(r.disp, 8) + '\n  BIND GROUP stacks (1 in 40):\n' + top(r.bgs, 8) + '\n  BUFFER stacks (1 in 8):\n' + top(r.bufs, 6));
-    } catch (e) { console.log('UPLOADS ' + label + ' failed ' + String(e.message).slice(0, 200)); } };
+    await upInstall();
     const strike = async (label) => {
       await page.evaluate(() => { window.__ewF = { gaps: [], at: 0, battle: 0, clear: 0, last: 0 }; const F = window.__ewF; const f = (t) => { const n = performance.now(); if (F.last) F.gaps.push([n, n - F.last]); F.last = n;
         try { if (F.at && !F.battle && typeof GAME !== 'undefined' && GAME.state && GAME.state.phase === 'battle') F.battle = n; if (F.at && F.battle && !F.clear && !document.querySelector('.hq-dissolve')) F.clear = n; } catch (e) {}

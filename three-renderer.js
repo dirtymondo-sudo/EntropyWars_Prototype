@@ -29612,6 +29612,23 @@ const ThreeRenderer = (function () {
         });
     }
 
+    /* The tile UNDER the current unit: a white glowing outline, near-
+       empty body — the default "this is who's acting" marker. Rides
+       the unit group so walks/knockbacks carry it automatically. */
+    function _unitSelTileMake(ts) {
+        var _selSegs = RING_DRAPE_SEGS;   // THE RING STAYS ON ITS OWN FLOOR: a grid (see _retSegs)
+        var _selCov = _hlCover(0.96);   // THE TILES TOUCH
+        var selTile = _hlFit(new THREE.Mesh(
+            new THREE.PlaneGeometry(ts * _selCov, ts * _selCov, _selSegs, _selSegs),
+            _makeHlMaterial(0xffffff, 0.9, 1.5, 0, { fill: 0.05 }, 'acting')
+        ), 0.96, _selCov, true);
+        selTile.rotation.x = -Math.PI / 2;
+        selTile.position.y = SELECTED_RING_OFFSET - 0.15;
+        selTile.renderOrder = RING_RENDER_ORDER;   // THE RINGS ABOVE: over the highlights
+        selTile.raycast = function () {};
+        selTile._ew_selTile = true;
+        return selTile;
+    }
     function _buildUnitEntry(unit) {
         var ts = CONFIG.tileSize || BASE_TILE;
         var surfY = unitSurfaceY(unit);
@@ -29866,20 +29883,7 @@ const ThreeRenderer = (function () {
         group.add(facingGroup);
 
         if (state.selectedUnitId === unit.id) {
-            /* The tile UNDER the current unit: a white glowing outline, near-
-               empty body — the default "this is who's acting" marker. Rides
-               the unit group so walks/knockbacks carry it automatically. */
-            var _selSegs = RING_DRAPE_SEGS;   // THE RING STAYS ON ITS OWN FLOOR: a grid (see _retSegs)
-            var _selCov = _hlCover(0.96);   // THE TILES TOUCH
-            var selTile = _hlFit(new THREE.Mesh(
-                new THREE.PlaneGeometry(ts * _selCov, ts * _selCov, _selSegs, _selSegs),
-                _makeHlMaterial(0xffffff, 0.9, 1.5, 0, { fill: 0.05 }, 'acting')
-            ), 0.96, _selCov, true);
-            selTile.rotation.x = -Math.PI / 2;
-            selTile.position.y = SELECTED_RING_OFFSET - 0.15;
-            selTile.renderOrder = RING_RENDER_ORDER;   // THE RINGS ABOVE: over the highlights
-            selTile.raycast = function () {};
-            selTile._ew_selTile = true;
+            var selTile = _unitSelTileMake(ts);
             group.add(selTile);
             group._ew_selTile = selTile;
         }
@@ -30083,6 +30087,153 @@ const ThreeRenderer = (function () {
         });
     }
 
+    // Evict cached model rigs whose unit left the board (died, despawned)
+    // — live units just had theirs re-parented by _attachUnitModel.
+    function _unitRigsEvict() {
+        _unitModelRigs.forEach(function (rig, uid) {
+            if (!_ueHas(uid) && !_decoyEntries.has(uid) && !_crowdEntries.has(uid)) {   // a decoy's rig is evicted by rebuildDeployables · THE CROWD's by _crowdDrop
+                _disposeModelRig(rig);
+                _unitModelRigs.delete(uid);
+                _modelAnimState.delete(uid);
+            }
+        });
+    }
+    /* ══ THE ROSTER STANDS (2026-12-04, the steady 60 FPS thread; mondo: "Some spells are still laggy, especially combos and entropy
+       strikes ... im fucking tired of being in battle and not being able to tell what the fuck just happened because the fps
+       dropped") ══════════════════════════════════════════════════════════════════════════════════════════════════════════════
+       A structural change of ONE unit (a step to another square, a knock-back, a new selection, a form) tore down and rebuilt
+       EVERY unit: its wrapper, ring, pick pillar, twins, its name plate (new DOM, a new canvas, a new GPU texture and its
+       upload) and every unit lamp. Measured (cloud, WebGPU, every dual tech fired twice on the Training Room, 8 units,
+       playtest_perf.js --spells): three whole rebuilds a combo; 40-55 pictures sent to the GPU, 150-480 bind groups and 140-320
+       buffers made, each combo, every time, nearly all of it for bodies nothing had happened to.
+       Now every unit carries the signature it was built from (_unitOwnSig: the terms the whole-roster serial hashes, one unit
+       at a time, plus what its entry and its plate read when built: its ground, its level, its types, its side as the viewer
+       sees it). A structural change then
+         · rebuilds only the units whose signature moved, and drops the ones that left the board;
+         · a unit whose ONLY change is being selected / no longer selected keeps everything and gains / loses its white tile;
+         · every other unit keeps its wrapper, ring, plate and the plate's picture, and its plate takes the frame's stats the way
+           a stats-only change patches it (_patchPlateStats).
+       The whole rebuild still runs when anything asks for it by name (invalidateUnits: a model landed, a look setting, a new
+       match), when a term every unit is built from moved (_unitGlobalSig: the tile size, the name tag mode, the viewer's seat,
+       the plate style, the remade looks, a true-ground field), and under window.EW_UNITS_WHOLE (the old way, for an A/B).
+       ThreeRenderer.rosterStats() counts both; probe: playtest_perf.js --spells --unitscheck (after every action the kept
+       roster is compared with a whole rebuild's, unit by unit). Online: each seat builds its own roster from the synced state;
+       nothing relayed, no game state. */
+    var _unitSig = new Map(), _unitSigG = null, _unitStand = { whole: 0, part: 0, built: 0, kept: 0, sel: 0, dropped: 0 };
+    function _unitGlobalSig() {
+        return (CONFIG.tileSize || BASE_TILE) + '|' + (state.nametagMode || 'name') + '|' + ((typeof remadeLooksOn === 'function' && remadeLooksOn()) ? 1 : 0) + '|' + _viewerPlayerNum() + '|' + (_rtMode ? 1 : 0) + '|' +
+            _plateStyleClass() + '|' + (_fieldGroundLive() ? 1 : 0) + '|' + (_storyFightLit() ? 1 : 0) + '|' + (_pmOn() ? 1 : 0) + '|' + (_plateLook.rings ? 1 : 0);
+    }
+    function _unitOwnSig(u) {
+        var h = 19;
+        /* (the per-unit terms of _computeUnitStructuralSerial, in its order) */
+        if (!_rtMode) { h = _hashInt(h, u.x); h = _hashInt(h, u.y); h = _hashInt(h, u.z || 0); }
+        h = _hashInt(h, u.player);
+        if (u.race === 'vampire') h = _hashInt(h, _isVampireBatForm(u) ? 2 : 1);
+        if (u._spriteOverride) h = _hashStr(h, u._spriteOverride);
+        if (u._spriteFlipX) h = _hashInt(h, 5);
+        if (u.status && u.status.filtered > 0 && u._filterRace) h = _hashStr(h, 'flt:' + u._filterRace + ':' + (u._filterGender || '') + ':' + _viewerPlayerNum());
+        if (u.race === 'werewolf') h = _hashStr(h, (typeof getCurrentCyclePhase === 'function') ? getCurrentCyclePhase() : 'night');
+        if (u.race === 'ice queen' && typeof ewSuperOnBoard === 'function' && ewSuperOnBoard()) h = _hashInt(h, 37);
+        if (u.race === 'rat' && u.appearance && u.appearance.form === 'king') h = _hashInt(h, 43);
+        if (u.race === 'rider' && u.appearance && u.appearance.form === 'foot') h = _hashInt(h, 47);
+        if (u.status && u.status.submerged > 0) h = _hashInt(h, 31);
+        /* what the entry and the plate read when built, beyond the serial's own terms (a whole rebuild refreshed these on every
+           unit whenever ANY unit moved; a kept unit must be rebuilt when its own change) */
+        var s = h + '|', e = unitEntries.get(u.id);
+        try { s += Math.round(unitSurfaceY(u) * 50) + '|' + Math.round(_getSubmersionDepth(u) * 1000) + '|' + ((_rise.n && !(typeof isUnitAirborne === 'function' && isUnitAirborne(u))) ? Math.round(_riseSinkAt(u.x, u.y) * 50) : 0) + '|'; } catch (e1) { s += '?|'; }
+        try { if (!_fieldGroundLive()) { var sk = _hlSkinTopY(u.x, u.y); s += (sk === null ? 'n' : Math.round(sk * 50)) + '|'; } } catch (e2) { s += '?|'; }   // THE SKIN LINE: a sheet laid over its square
+        s += (u.maxHp | 0) + '|' + (u.maxMp | 0) + '|' + (u.types ? u.types.join(',') : '') + '|' + (u.name || '') + '|' + (u.race || '') + '|' + (u.gender || '') + '|' + (u.cls || '') + '|' +
+            ((typeof getUnitLevel === 'function') ? getUnitLevel(u) : 1) + '|' + (_isAllyPlayer(u.player) ? 1 : 0) + '|' + (u._hpTrailKey != null ? u._hpTrailKey : '') + '|';
+        if (e && !e.model) s += (u.ap <= 0 ? 'x' : '') + '|';   // a flat sprite's spent grey is set when built (a model's is kept each frame)
+        if (u.appearance) { try { s += _apSerial(u.appearance); } catch (e3) {} }
+        return s;
+    }
+    /* one unit's entry and plate off the board (the whole rebuild's _clearGroup + _clearPlates, for one) → where its group stood */
+    function _unitDropOne(id) {
+        var e = unitEntries.get(id), at = -1;
+        if (e && e.group) { at = unitGroup.children.indexOf(e.group); if (e.group.parent) e.group.parent.remove(e.group); _disposeR(e.group); }
+        var po = _plateObjs.get(id);
+        if (po && po.css2d && po.css2d.parent) po.css2d.parent.remove(po.css2d);
+        /* what hung on that group goes with it (the whole rebuild clears these for every unit) */
+        if (_hoveredUnitId === id) { _hoverGlowMesh = null; _hoveredUnitId = null; }
+        if (_selChevronUnitId === id) { _selChevronMesh = null; _selChevronUnitId = null; _selChevronColor = null; }
+        if (_turnBeaconUnitId === id) { _turnBeaconGroup = null; _turnBeaconUnitId = null; _turnBeaconColor = null; }
+        if (_lastActivePlateId === id) _lastActivePlateId = null;
+        return at;
+    }
+    /* a probe's read of the roster as it stands, a row a unit: where its group is, its rings, its white tile, its model, its plate's
+       classes, words and bar widths. The same read after a whole rebuild must give the same rows (playtest_perf.js --unitscheck). */
+    function _unitRosterSnap() {
+        var out = {}, r2 = function (v) { return Math.round((+v || 0) * 100) / 100; };
+        unitEntries.forEach(function (e, id) {
+            var g = e.group, po = _plateObjs.get(id), fi = null, row = {};
+            for (var i = 0; i < g.children.length; i++) if (g.children[i]._ew_facingIndicator) { fi = g.children[i]; break; }
+            row.pos = [r2(g.position.x), r2(g.position.y), r2(g.position.z)].join(',');
+            row.top = r2(g._ew_spriteTopY); row.sink = r2(g._ew_subSink); row.rise = r2(g._ew_riseOff);
+            row.ringY = fi ? r2(fi.position.y) : null;
+            row.sel = g._ew_selTile ? r2(g._ew_selTile.position.y) : null;
+            row.model = e.modelDef ? String(e.modelDef.model || '').split('/').pop() : (e.sprite ? 'sprite' : 'none');
+            row.inBoard = g.parent === unitGroup; row.vis = !!g.visible;
+            if (po && po.el) {
+                var cl = []; for (var c = 0; c < po.el.classList.length; c++) cl.push(po.el.classList[c]); cl.sort();
+                var refs = _plateRefs(po);
+                row.plate = cl.join(' ') + ' | ' + String(po.el.textContent || '').replace(/\s+/g, ' ').trim() + ' | hp ' + (refs.hpFill ? refs.hpFill.style.width : '-') + ' mp ' + (refs.mpFill ? refs.mpFill.style.width : '-') + ' | head ' + r2(po._headY) + (po.css2d && po.css2d.parent === g ? '' : ' OFF ITS GROUP');
+            } else row.plate = 'NO PLATE';
+            out[id] = row;
+        });
+        return out;
+    }
+    /* → true: the roster is up to date (only what changed was rebuilt); false: the caller rebuilds it whole */
+    function _rebuildUnitsPart() {
+        if (window.EW_UNITS_WHOLE || !unitGroup || !state.units || _unitSigG === null) return false;
+        if (_unitGlobalSig() !== _unitSigG) return false;
+        if (state._simulPlan && state._simulPhase === 'plan') return false;   // a Simul plan draws its unit at the origin square (the whole rebuild's swap)
+        var ts = CONFIG.tileSize || BASE_TILE, i, u, live = new Map(), gone = [], todo = [], selFlip = [];
+        for (i = 0; i < state.units.length; i++) { u = state.units[i]; if (u.dead || u._dying) continue; if (live.has(u.id)) return false; live.set(u.id, u); }
+        unitEntries.forEach(function (e0, id) { if (!live.has(id)) gone.push(id); });
+        for (i = 0; i < state.units.length; i++) {
+            u = state.units[i]; if (u.dead || u._dying) continue;
+            var was = _unitSig.get(u.id), core = _unitOwnSig(u), sel = state.selectedUnitId === u.id, ent = unitEntries.get(u.id);
+            if (!was || !ent || !ent.group || ent.group.parent !== unitGroup || was.core !== core || !_plateObjs.has(u.id)) todo.push([u, core, sel]);
+            else if (was.sel !== sel) selFlip.push([u, ent, sel]);
+        }
+        var added = false;
+        for (i = 0; i < gone.length; i++) { _unitDropOne(gone[i]); unitEntries.delete(gone[i]); _plateObjs.delete(gone[i]); _unitSig.delete(gone[i]); _unitStand.dropped++; }
+        for (i = 0; i < todo.length; i++) {
+            u = todo[i][0];
+            var had = unitEntries.has(u.id), at = _unitDropOne(u.id);
+            if (!had) added = true;
+            var entry = _buildUnitEntry(u);
+            unitGroup.add(entry.group);
+            if (at >= 0) { var ch = unitGroup.children, ci = ch.indexOf(entry.group); if (ci >= 0 && ci !== at && at < ch.length) { ch.splice(ci, 1); ch.splice(at, 0, entry.group); } }   // where its old group stood
+            unitEntries.set(u.id, entry);
+            _createPlate(u);
+            _unitSig.set(u.id, { core: _unitOwnSig(u), sel: todo[i][2] });   // (read again: a flat sprite's spent grey is in the signature once its entry stands)
+            _unitStand.built++;
+        }
+        for (i = 0; i < selFlip.length; i++) {
+            var su = selFlip[i][0], g = selFlip[i][1].group, on = selFlip[i][2];
+            if (g._ew_selTile) { var st0 = g._ew_selTile; if (st0.parent) st0.parent.remove(st0); _disposeR(st0); g._ew_selTile = null; }
+            if (on) {
+                var st1 = _unitSelTileMake(ts);
+                if (!_fieldGroundLive()) { try { var lift = _hlSkinLift(su.x, su.y, g.position.y + SELECTED_RING_OFFSET - 0.15); if (lift > 0) st1.position.y += lift; } catch (eL) {} }   // THE SKIN LINE, as the build lays it
+                g.add(st1); g._ew_selTile = st1;
+            }
+            g._ew_ringKey = '';   // the field's drape lays the rings again (_fieldRingsTick)
+            _unitSig.get(su.id).sel = on;
+            _unitStand.sel++;
+        }
+        _unitStand.part++; _unitStand.kept += live.size - todo.length;
+        _rebuildUnitMap();
+        _unitRigsEvict();
+        _bbLastCamX = NaN;
+        if (added && ThreePost && ThreePost.rebuildUnitLights) ThreePost.rebuildUnitLights(_storyFightLit() ? [] : state.units, unitSurfaceY, ts);   // a new body needs its lamp (a lamp follows its unit each frame)
+        _patchPlateStats();   // the kept plates take this frame's stats (it also takes the stats serial)
+        _lastUnitSerial = _computeUnitSerial();
+        return true;
+    }
+
     function rebuildUnits() {
         if (!unitGroup) return;
 
@@ -30117,16 +30268,14 @@ const ThreeRenderer = (function () {
         _lastUnitSerial = _computeUnitSerial();
         _lastStructuralSerial = _computeUnitStructuralSerial();
         _rebuildUnitMap();
+        /* THE ROSTER STANDS: what each unit was built from (a later structural change rebuilds only the units whose own moved) */
+        _unitSig.clear(); _unitSigG = null; _unitStand.whole++;
+        try {
+            for (var si = 0; si < state.units.length; si++) { var su = state.units[si]; if (su.dead || su._dying || !unitEntries.has(su.id)) continue; _unitSig.set(su.id, { core: _unitOwnSig(su), sel: state.selectedUnitId === su.id }); }
+            _unitSigG = _unitGlobalSig();
+        } catch (eSig) { _unitSig.clear(); _unitSigG = null; }
 
-        // Evict cached model rigs whose unit left the board (died, despawned)
-        // — live units just had theirs re-parented by _attachUnitModel.
-        _unitModelRigs.forEach(function (rig, uid) {
-            if (!_ueHas(uid) && !_decoyEntries.has(uid) && !_crowdEntries.has(uid)) {   // a decoy's rig is evicted by rebuildDeployables · THE CROWD's by _crowdDrop
-                _disposeModelRig(rig);
-                _unitModelRigs.delete(uid);
-                _modelAnimState.delete(uid);
-            }
-        });
+        _unitRigsEvict();
 
         _bbLastCamX = NaN;
 
@@ -66465,8 +66614,10 @@ const ThreeRenderer = (function () {
             } else {
                 var sSer = _computeUnitStructuralSerial();
                 if (sSer !== _lastStructuralSerial) {
-                    // Structural change (position, sprite, player, selection) — full rebuild
-                    rebuildUnits();
+                    // Structural change (position, sprite, player, selection) — only the units it touched (THE ROSTER STANDS), else the full rebuild
+                    var _partOk = false;
+                    if (_lastStructuralSerial !== '') { try { _partOk = _rebuildUnitsPart(); } catch (ePart) { _partOk = false; try { console.warn('[ThreeRenderer] the roster is rebuilt whole', ePart); } catch (eW) {} } }
+                    if (!_partOk) rebuildUnits();
                     _lastStructuralSerial = sSer;
                     _objDirty = true;
                     _shadowsDirty = true;
@@ -123131,6 +123282,7 @@ const ThreeRenderer = (function () {
         setGrassField, getGrassField,   // THE GRASS FIELD
         rebuildTerrain, rebuildObjects, rebuildTurrets, rebuildNexusWalls, rebuildSanctuaryWalls, rebuildUnits, rebuildHighlights,
         rebuildFog, invalidateUnits,
+        rosterStats: function () { var o = {}; for (var k in _unitStand) o[k] = _unitStand[k]; return o; }, rosterSnap: _unitRosterSnap, rosterWhole: function () { rebuildUnits(); },   // THE ROSTER STANDS: the counts, a probe's unit-by-unit read, a whole rebuild by name
 
         charViewer,
 
