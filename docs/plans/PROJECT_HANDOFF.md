@@ -215,6 +215,8 @@ should say `"success": true`.
 
 ## 7. Where the work stands (2026-11-25)
 
+**Newer: `docs/plans/HANDOFF_PROMPTS.md` "SINCE 11-25" (12-04) lists what shipped after this and what waits his look.**
+
 Over 90 PRs merged 11-21 -> 11-25. Recent strands:
 
 **Running or waiting on mondo right now**

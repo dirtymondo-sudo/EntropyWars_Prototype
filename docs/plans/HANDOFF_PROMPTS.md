@@ -1,4 +1,4 @@
-# HAND-OFF PROMPTS — open work, updated 2026-11-15 22:15 UTC
+# HAND-OFF PROMPTS — open work, updated 2026-11-15 22:15 UTC (+ "SINCE 11-25" update, 2026-12-04)
 
 One prompt per piece of open work. Paste one prompt into a NEW chat on the other account. Each prompt stands alone.
 
@@ -12,12 +12,96 @@ Paste this block at the top of every prompt (it is the same for all of them):
 ```
 You are working on Entropy Wars in the repo dirtymondo-sudo/EntropyWars_Prototype.
 First: git fetch origin main && git merge origin/main. Then read CLAUDE.md, docs/notes/onboarding.md,
-docs/notes/owner-rules.md and docs/notes/claims.md, and follow them exactly (delivery workflow, no tests, no browser
-runs unless I ask, mondo's rules, the board). You are pre-approved to commit, push, open a PR, merge it to main and
+docs/notes/owner-rules.md and docs/notes/claims.md, and follow them exactly (delivery workflow, no tests, browser runs only
+for visual changes (RULE #1c), mondo's rules, the board). You are pre-approved to commit, push, open a PR, merge it to main and
 run node sync-zip.js --upload in the same turn as each change. Paths under /mnt/project-files in the notes do not
 exist for you; the plan files you need are in docs/plans/. Do not build anything the notes mark as waiting for
 mondo's OK: ask me instead. Take this work's row on the board (side: second) in your first PR.
 ```
+
+---
+
+## SINCE 11-25 — read this first (update written 2026-12-04)
+
+`docs/plans/PROJECT_HANDOFF.md` (11-25) is still the base: game, rules, shipping, access. Nothing about access or the
+delivery workflow changed since. This section only adds what happened after it. `docs/project-memory/` was refreshed
+on 12-04 (`INDEX.md` = the owner's memory index as of today; 55 notes written 11-26 to 12-03 sit beside the older ones).
+
+### What shipped 11-25 -> 12-04 (about 330 PRs, #2577-#2904)
+- **Story systems:** story spell learning (captives teach a family, #2579-#2582); mystery dungeons (#2577-#2580);
+  QUEST STATES, five forward-only states + botched, `bake-quests.js` planner bake (#2870); the QUEST LOG
+  (Active / Heard of / Botched / Complete + NEW LEAD / BOTCHED toasts, #2883); Relationship Web flow boards (#2742-#2744,
+  #2842-#2843).
+- **DOOR HQ 2.0** (11-26, #2595-#2647): rebuilt Lobby, Cafeteria, Training Room, Door Store (Otto, pawn shop), Garage,
+  Ring, Works, Penthouse, H-Wing, sixties refit, no invisible walls, crossing glitches fixed. `find-doorways.js` = THE
+  DOORWAY CHECK (nothing and nobody in a doorway). Janus's room under H-Wing (#2850, #2856 = a PvP map).
+- **Battle camera + readability:** THE CLOSE VIEW, THE CLEAR SHOT, THE CLEAN READ, THE BIG READ, THE HAND ORBIT, THE CUT
+  (covered rooms cut one storey over the fighters), THE DEPTH FIT (#2646-#2704).
+- **Seamless exploration -> battle:** the fight start builds nothing new (#2816, #2833). Fights keep the walked room.
+- **Combos + finishers:** all 21 COMBO ATTACKS got set pieces (#2872; a spell pass now includes combos). FINISHERS
+  "show it, don't say it" (#2873-#2878): captions off (only the Sedan's NO WITNESSES stays), slanted letterbox bars with
+  the name bottom-left.
+- **Spell polish passes:** five threads gave ~150 spells their own looks, props and Meshy cast clips (#2745-#2757,
+  #2901-#2904; clip library `MAL9_Sniper.glb`). Water spells look like water (#2854); earth spikes are real rocks (#2846).
+- **New units** (all playable unless noted): Demiurge (two forms, cataclysms), Monster Truck, Nutcracker, Leopard Girl,
+  Draconian, Flower Girl, Leprechaun, Medic, Martian Girl, Sedan Bot (car <-> robot), Origami Girl, Snowman, Occulus,
+  Actor/Actress, Harpy, Moth Queen, Succubus remake, Mermaid v2, Octopus Girl + Kraken, Voidweaver, jellyfish units,
+  deep sea fish, Janus (Stalker), Saturn (boss), Cherub + Seraph, The Interface, Sophia + Archon, Ouroboros, Venus +
+  Emperor, Artist + Tarotdactyl, the Wizard split (Wizard, Witch + Warlock, Sorcerer + Sorceress), Pit Hydra (boss),
+  Barbarian + Amazon, Hyperbolea's beasts, Golem + Skeleton rebuilt in parts.
+- **The shape-shifters (12-02/03):** Tangram (#2879), Black Goo (#2888), Claymation Kid + Girl (#2889, #2899), Hourglass
+  three forms + sand inside her (#2885, #2890, #2894, #2897), Topiary (#2884, #2898), Stained Glass Saint (#2882,
+  #2900), Neon Sign Girl (#2886, #2891, #2896), Clown's Balloon Dog summon (#2881); polish #2895.
+- **Party builder:** every spell hover plays as in battle, forms and held looks included (#2892); loadout layout
+  (#2753); team room camera fixes.
+- **World:** Disaster City THE SPREAD (districts apart, Highway through the city, #2703), the Harbour joined into the
+  city's room (#2709), traffic lights, manholes into the Sewers, bus rides, subway stairs, THE CLEAR WALK
+  (`find-cramped.js`), doors off the steps (`find-step-doors.js`); Hyperbolea (sword-and-sorcery land, now on the
+  surface south of Came A Lot's Forest, #2818-#2835); North Hole + South Hole down to Hollow Earth (#2839-#2841); the
+  Black Cube / DMT realm on Saturn (#2697, #2702); Katana + Volcano Island one room (#2815); THE KRAKEN WATER (no unseen
+  walls in the seas, #2811-#2814); Haunted House rebuilt walk-in (#2807); New Haven Hospital + interiors (#2859-#2866);
+  THE VISTAS far mountains from real elevation data (#2762-#2765); foliage passes (grass, rock line, far clumps).
+- **Pack props placed across the game:** medieval hut, PSX western interior + desert, melee, Florida beach, military
+  vehicles, storage + construction, PSX home interior, Japanese school, PSX candles (the ring of candles is GONE, never
+  bring it back). Bake tools for each are listed in CLAUDE.md TOOLING.
+- **Perf + memory:** GPU-compressed texture copies + the main-menu leak (#2871); D.U.M.B. WebGPU crash (#2869); Bayside
+  2 FPS loop (#2847); no light breathes on a timer (#2763); every new GLB gets its optimized copy (RULE #1f,
+  `find-unoptimized.js`, #2759).
+
+### Still waiting on mondo's look (do not rework these unless he says what to change)
+The shape-shifters (Goo, Claymation, Hourglass, Topiary, Saint, Neon), party-builder hover (#2892), quest log (#2883),
+finisher batches 1/3/4, the combo set pieces, Hyperbolea, North/South Hole, New Haven interiors + hospital, Haunted
+House rebuild, Janus's room, the Resurrection statue, Sophia/Archon/Ouroboros/Venus/Emperor, the cube landscapes, the
+vistas, the CT garage. Older waits are in `docs/project-memory/INDEX.md` ("Open / waits his look") and
+`PROJECT_HANDOFF.md` §7. The FREEZE PLAN for every zone (`freeze-plan-20261123.md`) still waits his OK: do not start it.
+
+### Rules added or sharpened since 11-25 (the rest are in PROJECT_HANDOFF.md §2 + owner-rules.md, still binding)
+- **Finishers: show it, don't say it.** No caption text (only the Sedan's NO WITNESSES). And **no code-made 3D models**
+  in finishers ("not trying to replace text slop with 3d slop"): particles, light, camera, or R2 pack props only.
+- **No road to nowhere (11-30):** roads only where they lead to a zone or a gate; no dead-end trails.
+- **Combos are part of every spell pass** (the 21 COMBO ATTACKS, `playtest_combos.js`).
+- **Every new model gets its optimized copy** in the same PR (RULE #1f in CLAUDE.md).
+- **Reuse pack props, never code-built stand-ins** (real pack TVs, clocks, mirrors replaced code boxes, #2867).
+- **Female units attractive (fan service)**; no weapons in outfits; each new unit has its own combat style.
+- **Project storage is nearly full** (~9.7 of 10 GB on the owner's side). On your side keep big files on R2, not in
+  project files.
+
+### The hard rules, one more time (most-broken ones)
+Never delete content he didn't name (fix a broken setting, don't remove it). Never invent rules, characters or lore:
+search the notes, then ask. Fix a thing everywhere it shows (creator, board, HQ, team room, party builder, editor).
+Reuse R2 assets and existing props (search `MODEL_LIST.md` first); never rebake or repaint his textures. Never Chrome
+for him (Mac M1, Firefox, WebGPU). Bloom off, fog ON. Every door opens; no crevices or drops with no way back; highways
+follow the raised Badlands standard. Stable 60 FPS, no whole-scene scans in anything that repeats, dispose what you
+create. UI: text cut-off is top priority, back red / confirm green, PS1 black panels with a white outline. Story source
+of truth = Relationship Web + Story planner. Any UI/HUD/VFX/camera/map DESIGN = plan + mock-up first, build only after
+his explicit OK.
+
+### Delivery (unchanged, restated because it is the step most often missed)
+Every change: commit on your branch, `git fetch origin main && git merge origin/main` (conflicts: keep BOTH sides),
+PR, merge to main, then `node sync-zip.js --upload` and bump the `?v=` token in index.html whenever an R2 file changed
+(RULE #1 / #1b). If the upload is refused, the fallback is the CUMULATIVE SYNC ZIP: every R2 file that differs from
+origin/main, all inside ONE top folder named like the zip (`ENTROPY_WARS_SYNC_<UTC yyyymmdd-hhmm>/`), never `zip -j`;
+list each file with sha256[:8] and say "upload only the newest sync zip". A docs-only change needs no upload.
 
 ---
 
