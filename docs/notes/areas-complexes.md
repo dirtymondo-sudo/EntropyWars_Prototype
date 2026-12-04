@@ -15111,6 +15111,22 @@ buildings, THIRTY floors each, from one table `MD_BUILDINGS` (a building leaves 
   Not done (the side-quests thread's side): Locke's board in HQ, the givers' quest lines, the Act II / III twist cards, the arrest via the capture door,
   the Chapter 5 gate on the D.U.M.B. and the Chapter 7 gate on the First Draft (the game keeps no chapter flag yet).
 
+### THE MYSTERY DUNGEONS, THE FLOORS ARE ALWAYS THERE (2026-12-04, thread "Fix DUMB door with no room behind it")
+mondo 12-04, on floor 1 of the D.U.M.B.: "The interior behind this door (site_prebuilt_md_dumb_f2) arrives in a later phase." ... "why is this
+door in the game if theres not a room behind it?" What it was: only floor 1 of a building stands until a run is laid, and a run was laid only by
+`hotelBeforeGo`, which only `_hqGoRoom` calls (walking in). CONTINUE (`_hqEnter` with the room on file) set him on floor 1 with no run, so the
+stairs' room did not exist and the door card fell to its September catch-all line. Every one of the five buildings had it.
+- data.js `hotelEnsure(roomId, partyLevel, keep)`: a building that is not whole is laid whole. The run's seed + level are kept in
+  `ew_md_run` ({ b: [seed, base] }, written by `hotelNewRun`), so the floor on file is the same maze. `keep` = floors that stand are left alone
+  (`hotelBuild`'s fifth argument): asked for at a door while he stands on a floor.
+- map.js calls it in three places: `_hqSaveRead` (so a deeper floor on file resumes too), `_hqEnter` before the room is looked up, and
+  `_hqDoorDirectAction` before a door's room is looked up. The save carries `md` (the maze's seed, `hotelRunKey`); a spot on file from another
+  maze is dropped and he arrives at the floor's own way in.
+- NO DOOR READS "NOT BUILT": the card's line and its "INTERIOR NOT YET BUILT" button are deleted. A door whose room does not stand
+  (`_hqDoorDead`) reads "Locked." in the dialogue box, like a `locked: true` row, and warns in the console. A door to a retired room walks into
+  the room that stands for it. Rule: never write a door card line that says a room is coming; a door opens or is locked.
+- Checked: every door row in `DOOR_HQ.rooms` whose room is missing = the five floor-1 stairs (before a run) + one door in a retired room.
+
 ### THE MYSTERY DUNGEONS, THE FINISH (2026-11-25, thread "Finish the mystery dungeons", the new account)
 - **NO MADE-UP BOSS NAMES** (mondo 11-25: "Don't make names for the bosses, the units already have names. It's name is the unit/race it is."):
   `floorBoss` rows carry only `race` + `gender`; `_mdBossNames` (data.js, run once after MD_BUILDINGS) writes every `name`, `bossName`,
@@ -16562,3 +16578,17 @@ would be appropriate, there some stuff for the players office too which is still
   interiors thread; the Woods and the Haunted House are mondo's own.
 - **New Haven (12-02, after its own PR #2865):** only the OLDER rooms of `docs/disaster-city/districts/U.js` (library, café, research lab, psych lab, secret-society hall, museum, porter's lodge, faculty bedrooms, dorm) got home pieces in their FILL squares: a table clock, a floor lamp + map globe at the reading chairs, wall clocks (café, psych lab, lodge), radios (café till, study desks), desk phones, coat racks, a grandfather clock by the trophy case, bedside alarm clocks, dorm guitars. The REAL rooms (lecture, observatory, bookshop, annex, workshop, newsstand, gatehouse, pavilion) and the hospital's clinic are as their threads built them; FILL words they share (`recep`, `wait`, `case`, `shelf`…) were not touched.
 - **The code-built screens out (12-02, mondo: "u dont want code generated shitty looking bullshit when we have real assets"):** four procs in three-renderer.js now build from pack models through `_hqCatGlb` (the code pieces stay only if a pack row is missing): `monitor_stack` = twelve `home_tv_07` CRTs stacked 3 x 4, each room feed drawn on its own set's glass (Room 24/7, New Haven's labs + secret hall, the D.U.M.B., every zone that places it); `dream_screen` = the big flat `home_tv_08` with the dream feed on its glass; `world_clocks` = real wall clocks over the city labels; `barber_mirror` = `home_wall_mirror_06`. Still code, no real model in the bucket: `server_rack` (the 42U rack with its LEDs). New Haven's guard post monitors belong to the New Haven thread.
+
+## THE GATE CLASSROOM (2026-12-04, mondo: "This is how my GATE classroom was sort of setup as a kid"; then "make the room smaller/cozier", "ship it")
+CLASSROOM 7 in the D.U.M.B. (`docs/areas/dumb/districts/R.js` `classroom()`) is laid out from his drawing (`/mnt/project-files/gate-classroom/layout.png`),
+turned a quarter so his door wall is the hall's. The class is 3 x 4 squares (u 2..5, v 3..7 of the room frame; 10.5 x 14 m; it was 5 x 6 and he
+found it too big), the school hall takes the rest as an L round it. His LEFT wall = north: THE PC STATION under the one-way mirror (three
+`home_pc_02` + `home_pc_monitor_02` on two `school_pc_table`, three `jsch_chair` LOOKING AT the screens: face 0; he sent the first cut back for
+chairs turned the wrong way). His TOP wall = east: six `gate_cupboard`, things on top, six posters, the alphabet cards over them. His BOTTOM wall =
+west, the FRONT: `projector_sheet` with the transparency's words in a square of light, `overhead_projector` on `decor_av_cart` before it, the
+teacher's desk in the north-west corner. His RIGHT wall = south: the ONE door (u 3.5), the cubbies. His bottom right: two `gate_games_shelf` and the
+reading rug (the Tangram's home). Twelve `jsch_desk_set` in three rows of four look west. No blackboard and no TV cart any more (no wall left; the
+card lesson is on the sheet). KIT LESSONS: `R.sign`'s `ry` -90 looks EAST (the kit's comment says the opposite); the Home Interior pack's PCs
+front is -Z (face 180 looks south); a prop on a wall's line (a table against the mirror's sill) needs `floor: true, noSeat: true` or it stands on
+the wall's top. PROOF: WebGL pictures in `/mnt/project-files/gate-classroom/proof2/`; the cloud's WebGPU drew only part of this room (the old
+desks missing too), so WebGPU waits mondo's own look. Props: models-assets.md "THE GATE CLASSROOM PROPS".

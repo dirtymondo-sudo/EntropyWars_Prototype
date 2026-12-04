@@ -6287,3 +6287,78 @@ arms) or the Occulus (its own slots). The strike of each is set to the clip's ow
 - SMALL CHANGES ONLY: Bat Swarm, Mist Form and Lifetap already had a look of their own (bats, coffins, a drain thread); they gained a
   cast clip and details, the picture is close to the old one. Dragon Breath, Dragonfire, Atomic Breath and Car Toss were strong on the
   capture sheet and were left alone.
+
+## THE STRONG SPELLS' CASTS (2026-12-04, spell polish thread 10 "Give strong spells their own cast clips"; plan: Claude Doc "Spell Polish Audit and Plan")
+mondo: "okay do the last 3 batches" + "also we have added more units since then, check the project handoff in the repo".
+Cast clips ONLY: no look, no rule, no number changes. A spell whose look is strong or ok but whose cast was one of the seven stock casts
+gets its own cast as DATA on its data.js row (`animClip` or `animVerb`); every such row carries the comment `THE STRONG SPELLS' CASTS (12-04)`.
+- THE SCOPE (audit rerun on 12-04's code, so the units added since 11-28 are in): 1334 rows, 665 on a stock cast, 509 of those with a
+  strong / ok look. Left out: the races threads 1-7 polished, the seven 2D-only races, bodies with no biped rig (no library clips),
+  held-weapon spells whose weapon cast fits (the gun rows). In scope: 376 rows. Shipped in batches of 40-60 rows a PR.
+- NO NEW CLIPS WERE BOUGHT (0 Meshy credits). Of the downloaded clips no spell used, about 45 read as a cast on the stick sheets; the
+  rest of the scope reuses clips other spells already wear (same settings, the first row's settings rule) or a verb.
+- NOT USABLE as casts (looked at on the stick sheets, do not try again): Leg_Sweep (weak), Draw_and_Shoot_from_Back, Listening_Gesture,
+  Archery_Shot_2 (a T-pose), kettlebell_swing, open_door, Wake_Up_and_Look_Up, Backflip_and_Rise, BeHit_FlyUp_inplace,
+  Angry_To_Tantrum_Sit, Indoor_Play, Indoor_Swing, All_Night_Dance, Headache_Relief, Climb_Up_Rope.
+- THE PROBE: `playtest_casts.js` (repo-only): `RACE=race/gender,… ACTS=race:spellId,… TAG=x OUT=dir node playtest_casts.js`, four races a
+  run. For every cast it prints `CLIP <spell> OK|SHORT|MISSING` (did the row's own clip play, for how long), `SNAP` (the cast kind as it
+  rides the state snapshot to the online guest, RULE #2) and writes a two-picture strip (half way, the strike). It steps the paused clock
+  with `page.clock.fastForward(100)` (about 13 s a cast; `runFor` drew every frame: 3 min a cast). WebGPU: `EW_PROBE_HEADFUL=1
+  EW_PROBE_GL=webgpu QUERY='?ew_gpu=webgpu' SLOW=0.1 xvfb-run -a node playtest_casts.js`.
+- THE GUEST: nothing new to relay. battle.js `triggerCastAnim` writes the kind string to `state._castAnimKind[unit.id]`, the snapshot
+  carries it, the guest resolves the same slot from its own data.js. The probe's SNAP line shows the string after a JSON round trip.
+- DROPPED AFTER THE PROOF (stay on their stock cast): Submerge (the cast never fires in the training room), Kickflip (the skater's body
+  is not on screen during the flip), the Pirate's Grapple (a move spell: the run cuts the clip after 0.3 s).
+
+### Batch 1 (49 rows): wrestlers, mimes, police, cooks, singers, flyers, leapers
+NEW CLIP SETTINGS (first use here; a later row naming the clip must repeat them):
+| clip | lib | ts | trim (s) | strikeAt | pinXZ |
+|---|---|---|---|---|---|
+| Lunge_Spin_Kick | 8 | 1.15 | whole | 1.19 | yes |
+| Double_kick_forward | 8 | 1.2 | 0.5-2.1 | 1.3 | yes |
+| Flying_Fist_Kick | 8 | 1.3 | 0.9-2.7 | 1.94 | yes |
+| Double_Blade_Spin | 8 | 1.3 | 0.4-2.2 | 1.26 | yes |
+| Block1 | 8 | 1.2 | 0.6-2.2 | 1.23 |  |
+| Two_Handed_Parry | 8 | 1 | whole | 0.3 |  |
+| Roll_Dodge | 8 | 1.3 | whole | 1 | yes |
+| Electrocution_Reaction | 8 | 1.3 | 1.5-3.3 | 2.2 |  |
+| FunnyDancing_02 | 9 | 1.4 | 5.5-7.4 | 6.23 |  |
+| Boom_Dance | 9 | 1.3 | 3.2-5 | 4.09 |  |
+| jazz_danc | 9 | 1.3 | 0.5-2.3 | 1.41 | yes |
+| Jumping_Head_Scissor_Takedown | 9 | 1.4 | 0.3-2.2 | 1.65 | yes |
+| Shake_It_Off_Dance | 9 | 1.4 | 2.5-4.4 | 3.4 |  |
+| OMG_Groove | 9 | 1.4 | 10.5-12.4 | 11.3 |  |
+| Forward_Roll_and_Fire | 10 | 1.45 | 0.5-2.5 | 2.1 | yes |
+| Bubble_Dance | 10 | 1.4 | 2.6-4.5 | 3.41 |  |
+| Gesture_with_Hand_on_Gun | 11 | 1.4 | 0.6-2.5 | 2.02 |  |
+| Punch_Combo_2 | 13 | 1.1 | 2.3-3.8 | 3.11 | yes |
+| Punch_Combo_4 | 13 | 1.25 | 0.7-2.4 | 1.81 | yes |
+| Boxing_Guard_Step_Knee_Strike | 13 | 1.2 | 0.1-1.7 | 0.92 |  |
+| Step_in_High_Kick | 13 | 1 | whole | 0.65 |  |
+| Backflip_and_Hooks | 13 | 1.3 | 3.2-5 | 4.09 | yes |
+| Handstand_Flip | 13 | 1.4 | 0.5-2.5 | 1.77 | yes |
+| Wall_Flip | 13 | 1.25 | 0.2-1.9 | 1.1 | yes |
+| golf_drive | 13 | 1.3 | 0.4-2.2 | 1.25 |  |
+| Swing_on_Rope_to_Ground | 13 | 1.4 | 1-2.9 | 2.3 | yes |
+| Cardio_Dance | 13 | 1.4 | 1.5-3.4 | 2.49 |  |
+| Denim_Pop_Dance | 13 | 1.3 | 2.9-4.7 | 3.75 |  |
+| Pop_Dance_LSA2 | 13 | 1.3 | 6.2-8 | 7.29 |  |
+| Sword_Judgment | 4 | 1.4 | 0.3-2.2 | 1.39 | yes |
+| Heavy_Hammer_Swing | 4 | 1.3 | whole | 1.5 |  |
+| Shield_Push_Left | 4 | 1.3 | 0.4-2.2 | 1.3 |  |
+| Punch_Combo_5 | 3 | 1.3 | 0.6-2.4 | 1.54 |  |
+THE ROWS, by clip: Over_Shoulder_Throw: goSuplex; Jumping_Head_Scissor_Takedown: goPiledriver; Push_Forward_and_Stop: nrInvisibleBox; Finger_Wag_No: nrShhh; Punch_Combo_4: nrSilentTreatment; Female_Crouch_Pick_Throw_Forward: goPocketSand; Punch_Combo_5: goDogpile; Wave_for_Help: pzOverHere; Punch_Combo_2: pzDynamicDuo; Gesture_with_Hand_on_Gun: pzFreezePolice, sigShowdown; Grip_and_Throw_Down: pzFelonyTakedown; Heavy_Hammer_Swing: nrHotPan, sigHalligan; Stand_and_Drink: nrTasteTest; Jazz_Hands_inplace: nrFlambe; golf_drive: lpShillelagh; jazz_danc: lpRainbowRoad; Pop_Dance_LSA2: pzPaparazziFlash; Denim_Pop_Dance: pzChartTopper; Boom_Dance: racePopMicDrop; OMG_Groove: sigLastDance; Bubble_Dance: raceDarkLullaby; FunnyDancing_02: bbGibberish; Cardio_Dance: nrInservice; Kneel_on_One_Knee_and_Stand: nrCPR; Torch_Look_Around: nrOnDuty; Lunge_Spin_Kick: nrTailSweep, dcTailSweep; Roll_Dodge: nrDeathRoll; Shield_Push_Left: goShoulderThrough; Show_Both_Arm_Muscles: goCantStopMe; Boxing_Guard_Step_Knee_Strike: sigInterrogation; Forward_Roll_and_Fire: spyLipstickPistol; Sword_Judgment: raceCrusade; Double_Blade_Spin: nrRoninsWake; Two_Handed_Parry: nrSaltProof; Electrocution_Reaction: goNuclearPulse; Shake_It_Off_Dance: nrHurricaneParty; Flying_Fist_Kick: acStuntDouble; Step_in_High_Kick: hpSnatch; Double_kick_forward: nrStoopDive; Backflip_and_Hooks: goRaptorialStrike; Handstand_Flip: raceVault; Wall_Flip: goCathedralPerch; Swing_on_Rope_to_Ground: raceWebSwing; Cheer_with_One_Hand_Up: nrCard; Block1: nrTimeout; Angry_Ground_Stomp: goUnderfoot.
+
+### Batch 2 (57 rows): priests, angels, the undead, wizards, the office
+NEW CLIP SETTINGS (first use here):
+| clip | lib | ts | trim (s) | strikeAt | pinXZ |
+|---|---|---|---|---|---|
+| Dodge_and_Counter | 8 | 1.25 | 3.9-5.6 | 4.9 | yes |
+| Block2 | 8 | 1.15 | whole | 0.45 |  |
+| Mummy_Stagger | 7 | 1.4 | 2.9-4.8 | 3.87 |  |
+DROPPED AFTER THE PROOF (the clip did not play, or a move cut it short; they stay on the stock cast): raceSacrifice, raceWingsOfMercy, sigKneel, nrOverdue.
+THE ROWS, by clip: Wave_One_Hand: pzHolyWater; Talk_with_Left_Hand_Raised: pzLastRites, nrPickACard; Cheer_with_Both_Hands_Up: raceDivineLight; Left_Slash: goRulerSmack; Finger_Wag_No: goVowOfSilence, pzCounterspell, nrShush; Dont_You_Dare: goPenance, goKneel; Bass_Beats: pzSpiritAnimal; Arm_Circle_Shuffle: pzCallTheAncestors; Female_Crouch_Pick_Up_Place_Side: raceHerbalRemedy; Sit_Cross_Legged_on_Floor: raceAyahuascaRetreat; Cheer_with_One_Hand_Up: raceSmite; Left_Hook_from_Guard: goGiantsHand; Heavy_Hammer_Swing: goAzazelsForge; Crouch_and_Push_Forward: goDevourMankind; Shouting_Angrily: raceWrathOfTheWatchers; Block2: sigShelteringWings; Stand_and_Drink: sigLastTrumpet; Zombie_Scream: raceFallenGrace; Neck_Slashing_Gesture: sigForsaken, nrForeclose; Jump_and_Slam_Back_Down: sigMorningStar; Talk_Passionately: sigSermon; Motivational_Cheer: sigAscensionDay; Formal_Bow: nrThoughtsAndPrayers; Stand_Talking_Angry: nrExcommunication; Step_Forward_and_Push: nrLayingOnHands; Rightward_Spin: sigMummify; Call_Gesture: sigAmmit; Crouch_Charge_and_Throw: mmLinenBind; Mummy_Stagger: mmTombCurse; Collect_Object: mmEmbalm, nrAcquisition; Phone_Call_Gesture: goGraveWhisper; Reaping_Swing: goSoulHarvest; Arise: raceRigormortis; Pull_Radish: racePlaguefield; Gentlemans_Bow: pzHatMan; Dodge_and_Counter: pzCornerOfYourEye; Crouch_Pull_and_Throw: raceShadowBind; Personalized_Gesture: sigWitherStarlight; Punch_Forward_with_Both_Fists: sigLastLight; Scheming_Hand_Rub: goCrushingWill, nrSleightOfHand; Punch_Combo_1: pzMagicMissile; Magic_Genie: raceArcaneBlast; Shrug: pzDebunked, nrLayoffs; Talk_with_Left_Hand_on_Hip: pzFinalExam; Checkout_Gesture: nrLateFee; Agree_Gesture: nrLineOfCredit; Phone_Conversation: nrShortSell; Talk_with_Hands_Open: nrDisrupt; Weapon_Combo: nrSawInHalf.
+
+### Batch 3 (67 rows): the shared library spells
+NOT GIVEN A CAST (the clip did not play, a move cut it short, or the row is an old many-line row; they stay on the stock cast): guardSlash, revive1, thunder1, pollinate, wateringCan, lullaby, poisonDart.
+THE ROWS, by clip: the verb `roar`: raceScreech, raceScareOff; Zombie_Scream: raceSonicBoom, raceSpout, raceVenomSpit; the verb `hook`: raceCrackTheWhip, raceThornlash; Rightward_Spin: raceCocoon, raceEyeOfTheStorm; the verb `jab`: raceNeedleWork, racePressurePoint; Neck_Slashing_Gesture: raceHemorrhage; the verb `drain`: raceExsanguinate; Triple_Combo_Attack: raceEightfoldLash; baseball_pitching: raceAcidFlask; Personalized_Gesture: raceChainReaction; Angry_Ground_Stomp: raceSystemCrash; Push_Forward_and_Stop: raceWaterJet; Arm_Circle_Shuffle: raceMaelstrom; Kneel_on_One_Knee_and_Stand: raceQuicksand; the verb `push`: raceSimoom; Crouch_Charge_and_Throw: raceBrokenHalo, raceVineWhip; Skill_02: raceCombust; Relax_arms_then_strike_battle_pose: raceInferno; the verb `psychic`: raceStrangeLoop, raceMindBlank; the verb `lantern`: raceBlueBeam; Crouch_and_Push_Forward: raceHornHook; the verb `thrust`: raceLance; Left_Jab_from_Guard: raceShatter; the verb `skyward`: raceHailstorm, raceTornado; the verb `rise`: raceGlacierBreak, raceLunarRegeneration; Shield_Push_Left: raceShieldBash; Punch_Pose: raceStaticShock; Wave_for_Help: raceChainLightning; Cheer_with_Both_Hands_Up: raceTempest; Mirror_Viewing: raceHallOfMirrors; Dont_You_Dare: raceHarbinger; Talk_with_Hands_Open: raceMiasma; the verb `curse`: raceVenomBurst, raceEvilEye; Female_Crouch_Pick_Up_Place_Side: raceHogtie; Left_Slash: raceTendrilWhip, raceCrosswind; Motivational_Cheer: raceEverybodyUp; Double_Combo_Attack: raceVivisection; Step_Forward_and_Push: raceGale; Arise: raceUpdraft; Crouch_Pull_and_Throw: raceGrab, raceRustle; Joyful_Dance_with_Hand_Sway: raceRejuvenation; Female_Crouch_Pick_Throw_Forward: raceBumperCrop; Call_Gesture: raceRoundUp; Collect_Object: raceSwipe; Male_Bend_Over_Pick_Up: raceSnowFort; the verb `slash`: raceOpenVein; the verb `kinetic`: raceArterialSpray; the verb `touch`: raceConduction; Kick_a_Soccer_Ball: raceBallLightning; Cheer_with_One_Hand_Up: raceBoltFromTheBlue; Pull_Radish: raceOvergrowth; Jump_and_Slam_Back_Down: raceWrathOfTheWild; Wave_One_Hand: raceSquall; the verb `cheer`: raceTailwind.
