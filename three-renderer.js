@@ -113,16 +113,16 @@ const ThreeRenderer = (function () {
             'EW_NO_NEON_VFX EW_NO_NINJA_VFX EW_NO_NODE_POST EW_NO_NOISE_WASH EW_NO_NR5_VFX EW_NO_NUMBER_WAIT EW_NO_OB_VFX EW_NO_OCEAN_PACK EW_NO_OCTO_VFX ' +
             'EW_NO_ONE_AIR EW_NO_ONE_MOVE EW_NO_ONE_WRITE EW_NO_OPEN_CUT EW_NO_OPEN_SKY EW_NO_OPT_ASSETS EW_NO_ORIGAMI_FIGHT EW_NO_ORIGAMI_VFX EW_NO_OR_VFX ' +
             'EW_NO_OVERHEAD_FADE EW_NO_PACK_PIZZA EW_NO_PAINTED_SKY EW_NO_PANEL_CENTRE EW_NO_PANEL_LIFT EW_NO_PANEL_SUB_LOWER EW_NO_PARALLAX EW_NO_PB_PREVIEW ' +
-            'EW_NO_PB_VFX EW_NO_PL_CULL EW_NO_PORTALS EW_NO_QUARKS_NODE EW_NO_QUEST_MARK EW_NO_QUIET_COMPILE EW_NO_RACE_LOOKS EW_NO_RAIL_CENTRE EW_NO_RAT_COURT ' +
-            'EW_NO_RAT_VFX EW_NO_REAL_WATER EW_NO_REFIT_WIDEN_ONLY EW_NO_REWARM EW_NO_RIDE_ALONG EW_NO_RIG_CARRY EW_NO_RIG_LANE EW_NO_RIOT_VFX EW_NO_RIOT_VFX_B ' +
-            'EW_NO_RIOT_VFX_C EW_NO_RIOT_VFX_D EW_NO_ROUND EW_NO_ROUND_FRAME EW_NO_ROUND_PAINT_WARP EW_NO_ROUND_PATCH EW_NO_SAFE_TEXTURES EW_NO_SATURN_VFX ' +
-            'EW_NO_SCENE_LOOKS EW_NO_SCORE_POP EW_NO_SEDAN_IDLE EW_NO_SHADER_CACHE EW_NO_SHADER_KEEP EW_NO_SHADOW_HEAL EW_NO_SHAPE_KEYS EW_NO_SHARED_REFS ' +
-            'EW_NO_SHARED_SHEETS EW_NO_SHARED_VFX EW_NO_SHEET_WARM EW_NO_SHIELD_FRAME EW_NO_SHORE_BLEND EW_NO_SHOT_GRAMMAR EW_NO_SHOT_HOLD EW_NO_SHOT_LENS ' +
-            'EW_NO_SHOVEL_DIG EW_NO_SHOWBIZ_VFX EW_NO_SKATER_VFX EW_NO_SKIN_PICK EW_NO_SLUG_VFX EW_NO_SMALL_PROP_CAP EW_NO_SNOWMAN_VFX EW_NO_SOFT_CANVAS ' +
-            'EW_NO_SPELL_SKY EW_NO_SSAO EW_NO_STAGE_STYLE EW_NO_STAIRS_PACK EW_NO_STEADY_BOARD EW_NO_STEADY_CRANE EW_NO_STEEP_CLIFF EW_NO_STOP_MOTION ' +
-            'EW_NO_STRADDLE EW_NO_STRAIGHT_SIDE EW_NO_STRATA_MERGE EW_NO_STREAMER_VFX EW_NO_TANGRAM_VFX EW_NO_TD_FAN EW_NO_TD_VFX EW_NO_TERRAIN_RISE ' +
-            'EW_NO_TITLE_WARM EW_NO_TOPIARY_CRUMBLE EW_NO_TOPIARY_VFX EW_NO_TRADES_VFX EW_NO_TRAPS_PACK EW_NO_TRIP_SHEETS EW_NO_TRUE_DRAPE EW_NO_TV_VFX ' +
-            'EW_NO_TWIN_SHARE EW_NO_UFO_HUNT EW_NO_UNIT_INK EW_NO_UNIT_POP EW_NO_UNIT_RIM EW_NO_VE_VFX EW_NO_VFX_CLEANUP EW_NO_VIRUS_VFX EW_NO_VISTAS ' +
+            'EW_NO_PB_VFX EW_NO_PERF_BEACON EW_NO_PL_CULL EW_NO_PORTALS EW_NO_QUARKS_NODE EW_NO_QUEST_MARK EW_NO_QUIET_COMPILE EW_NO_RACE_LOOKS EW_NO_RAIL_CENTRE ' +
+            'EW_NO_RAT_COURT EW_NO_RAT_VFX EW_NO_REAL_WATER EW_NO_REFIT_WIDEN_ONLY EW_NO_REWARM EW_NO_RIDE_ALONG EW_NO_RIG_CARRY EW_NO_RIG_LANE EW_NO_RIOT_VFX ' +
+            'EW_NO_RIOT_VFX_B EW_NO_RIOT_VFX_C EW_NO_RIOT_VFX_D EW_NO_ROUND EW_NO_ROUND_FRAME EW_NO_ROUND_PAINT_WARP EW_NO_ROUND_PATCH EW_NO_SAFE_TEXTURES ' +
+            'EW_NO_SATURN_VFX EW_NO_SCENE_LOOKS EW_NO_SCORE_POP EW_NO_SEDAN_IDLE EW_NO_SHADER_CACHE EW_NO_SHADER_KEEP EW_NO_SHADOW_HEAL EW_NO_SHAPE_KEYS ' +
+            'EW_NO_SHARED_REFS EW_NO_SHARED_SHEETS EW_NO_SHARED_VFX EW_NO_SHEET_WARM EW_NO_SHIELD_FRAME EW_NO_SHORE_BLEND EW_NO_SHOT_GRAMMAR EW_NO_SHOT_HOLD ' +
+            'EW_NO_SHOT_LENS EW_NO_SHOVEL_DIG EW_NO_SHOWBIZ_VFX EW_NO_SKATER_VFX EW_NO_SKIN_PICK EW_NO_SLUG_VFX EW_NO_SMALL_PROP_CAP EW_NO_SNOWMAN_VFX ' +
+            'EW_NO_SOFT_CANVAS EW_NO_SPELL_SKY EW_NO_SSAO EW_NO_STAGE_STYLE EW_NO_STAIRS_PACK EW_NO_STEADY_BOARD EW_NO_STEADY_CRANE EW_NO_STEEP_CLIFF ' +
+            'EW_NO_STOP_MOTION EW_NO_STRADDLE EW_NO_STRAIGHT_SIDE EW_NO_STRATA_MERGE EW_NO_STREAMER_VFX EW_NO_TANGRAM_VFX EW_NO_TD_FAN EW_NO_TD_VFX ' +
+            'EW_NO_TERRAIN_RISE EW_NO_TITLE_WARM EW_NO_TOPIARY_CRUMBLE EW_NO_TOPIARY_VFX EW_NO_TRADES_VFX EW_NO_TRAPS_PACK EW_NO_TRIP_SHEETS EW_NO_TRUE_DRAPE ' +
+            'EW_NO_TV_VFX EW_NO_TWIN_SHARE EW_NO_UFO_HUNT EW_NO_UNIT_INK EW_NO_UNIT_POP EW_NO_UNIT_RIM EW_NO_VE_VFX EW_NO_VFX_CLEANUP EW_NO_VIRUS_VFX EW_NO_VISTAS ' +
             'EW_NO_VTUBER_VFX EW_NO_WEAPON_SWITCH EW_NO_WEAPON_WARM EW_NO_WENDIGO_VFX EW_NO_XMAS_PACK EW_NO_ZONE_DECALS EW_NO_ZONE_LOOKS EW_NO_ZONE_STEPS ' +
             'EW_NZ_GROUND EW_NZ_SLOW EW_NZ_WASH EW_OCC_NO_KEEP EW_OCEAN_STILL EW_OLD_MAP EW_OLD_POST EW_OLD_ROAD_STRIP EW_OUTER_FRONT EW_OUTER_GROUPS ' +
             'EW_OUTER_STYLES EW_OUTFIT_STYLES EW_PANT_HEMS EW_PATTERNS EW_PB_VFX_NO_GEOM EW_PERF_LOW EW_PERF_MODE EW_PLATE_ANIM_MS EW_PLATE_DEPTH_ALL EW_PLATE_PILE ' +
@@ -132,7 +132,7 @@ const ThreeRenderer = (function () {
             'EW_SEDAN_IDLE EW_SEDAN_IDLE_AT EW_SHADOW_CHUNK_ALL EW_SHADOW_KEY_EVERY EW_SHADOW_REACH_LOOSE EW_SHADOW_REACH_OFF EW_SHAPE_EARS EW_SHAPE_HEADS ' +
             'EW_SHEET_ANY_DENSITY EW_SHEET_REAL_SIZE EW_SHOW_DIAG EW_SH_SHOW EW_SH_WARM EW_SIM_CLOCK_BUDGET_MS EW_SIM_DOM_RENDER_MS EW_SIM_NO_RENDER ' +
             'EW_SIM_VIRTUAL_CLOCK EW_SOFT_CANVAS EW_SPELL_WEAPON EW_SPSA_HOLD_GATE EW_SPSA_NO_AUTO_GATE EW_SPSA_NO_PROMOTE EW_STYLE_MASK_PROPS EW_SUN_SMOOTH ' +
-            'EW_SUPER_RACES EW_SYNC_PIPES EW_TERRAIN_ALL_SAMPLES EW_TERRAIN_COLORS EW_TEXT_LIB EW_TIMER_WATCH_OFF EW_TRAIN_KEYS EW_TURBO_FRAME_MS ' +
+            'EW_SUPER_RACES EW_SYNC_PIPES EW_TERRAIN_ALL_SAMPLES EW_TERRAIN_COLORS EW_TEXT_LIB EW_TIMER_WATCH_OFF EW_TRAIN_KEYS EW_TURBO_FRAME_MS EW_UNITS_WHOLE ' +
             'EW_WALK_KEEP_UNITS EW_WALK_STYLES EW_WARM_COMPILE EW_WARM_FAKE EW_WARM_FLY_ALL EW_WARM_NO_RESTART EW_WARM_OWN_CTX EW_WARM_RAW_LAMPS EW_WEAPONS ' +
             'EW_WEAPON_STYLE EW_WEAR_BANDS EW_WEAR_GROUPS EW_WEAR_LAYER_OF EW_WEAR_SHELVES EW_WEAR_SLOTS EW_WHY_PASS EW_WINGS_STYLES EW_WORLD_MODE EW_WORLD_STAB ' +
             'EW_WPN_TWEAK EW_ZSEP_LAST EW_mapsForRace EW_racesForBiome').split(' ');
@@ -142,7 +142,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-04 the parked room is in use';
+    var _EW_TR_STAMP = '12-04 the roster stands';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -29936,10 +29936,18 @@ const ThreeRenderer = (function () {
            frame straight from unit state, so it survives rebuilds and needs
            no teardown hook (the old head-torch flame this replaced did). */
 
+        group._ew_topOff = group._ew_spriteTopY - surfY;   // THE HEAD LINE KEEPS THE BODY'S HEIGHT (_unitTopOff)
+
         var entryObj = { group: group, sprite: spriteMesh, silhouette: silhouetteMesh, outlines: outlineMeshes, reticle: reticle };
         if (_m3dDef) _attachUnitModel(entryObj, unit, _m3dDef, ts);
         return entryObj;
     }
+    /* THE HEAD LINE KEEPS THE BODY'S HEIGHT (2026-12-04, found by the roster check): the head line (_ew_spriteTopY: where the
+       plate, the chevron and the turn beacon hang) is built at the model's own height (heightRatio: a Bigfoot stands taller
+       than a Catgirl), but every walk, jump, shove, lunge, hop and bob wrote it back at the plain body height, so a tall
+       body's plate dropped onto its face for the move and a short body's plate jumped up, until the next rebuild of the
+       roster put it back. Those writers now add the offset the build measured (a flat sprite's and the bat swarm's too). */
+    function _unitTopOff(g) { return (g && g._ew_topOff !== undefined) ? g._ew_topOff : (CONFIG.tileSize || BASE_TILE) * UNIT_SPRITE_SIZE_RATIO + 4; }
 
     /* ── RING VITALS — the meters on the team reticle ───────────────────
        Per-frame from _updateUnitFacing (which already holds the camera, the
@@ -30146,7 +30154,7 @@ const ThreeRenderer = (function () {
         try { if (!_fieldGroundLive()) { var sk = _hlSkinTopY(u.x, u.y); s += (sk === null ? 'n' : Math.round(sk * 50)) + '|'; } } catch (e2) { s += '?|'; }   // THE SKIN LINE: a sheet laid over its square
         s += (u.maxHp | 0) + '|' + (u.maxMp | 0) + '|' + (u.types ? u.types.join(',') : '') + '|' + (u.name || '') + '|' + (u.race || '') + '|' + (u.gender || '') + '|' + (u.cls || '') + '|' +
             ((typeof getUnitLevel === 'function') ? getUnitLevel(u) : 1) + '|' + (_isAllyPlayer(u.player) ? 1 : 0) + '|' + (u._hpTrailKey != null ? u._hpTrailKey : '') + '|';
-        if (e && !e.model) s += (u.ap <= 0 ? 'x' : '') + '|';   // a flat sprite's spent grey is set when built (a model's is kept each frame)
+        if (u.equipment) s += (u.equipment.accessory1 || '') + ',' + (u.equipment.accessory2 || '') + '|';   // THE GEAR ON THE BODY (_unitGearSync, on a kept rig's attach)
         if (u.appearance) { try { s += _apSerial(u.appearance); } catch (e3) {} }
         return s;
     }
@@ -30196,10 +30204,12 @@ const ThreeRenderer = (function () {
         for (i = 0; i < state.units.length; i++) {
             u = state.units[i]; if (u.dead || u._dying) continue;
             var was = _unitSig.get(u.id), core = _unitOwnSig(u), sel = state.selectedUnitId === u.id, ent = unitEntries.get(u.id);
-            if (!was || !ent || !ent.group || ent.group.parent !== unitGroup || was.core !== core || !_plateObjs.has(u.id)) todo.push([u, core, sel]);
+            /* (a unit drawn as a flat sprite or a bat swarm is rebuilt every time, as before: its build reads its sheet's size, the
+               sun and its spent grey, and there are few of them) */
+            if (!was || !ent || !ent.group || ent.group.parent !== unitGroup || !ent.modelDef || was.core !== core || !_plateObjs.has(u.id)) todo.push([u, core, sel]);
             else if (was.sel !== sel) selFlip.push([u, ent, sel]);
         }
-        var added = false;
+        var added = false, fresh = {};
         for (i = 0; i < gone.length; i++) { _unitDropOne(gone[i]); unitEntries.delete(gone[i]); _plateObjs.delete(gone[i]); _unitSig.delete(gone[i]); _unitStand.dropped++; }
         for (i = 0; i < todo.length; i++) {
             u = todo[i][0];
@@ -30210,9 +30220,24 @@ const ThreeRenderer = (function () {
             if (at >= 0) { var ch = unitGroup.children, ci = ch.indexOf(entry.group); if (ci >= 0 && ci !== at && at < ch.length) { ch.splice(ci, 1); ch.splice(at, 0, entry.group); } }   // where its old group stood
             unitEntries.set(u.id, entry);
             _createPlate(u);
-            _unitSig.set(u.id, { core: _unitOwnSig(u), sel: todo[i][2] });   // (read again: a flat sprite's spent grey is in the signature once its entry stands)
+            _unitSig.set(u.id, { core: _unitOwnSig(u), sel: todo[i][2] });
+            fresh[u.id] = 1;
             _unitStand.built++;
         }
+        /* A KEPT BODY STANDS AS BUILT: the whole rebuild set every wrapper on its square and its head line (the plate's and the
+           chevron's anchor) at the model's own height; the end of a walk, a jump, a shove or a lunge writes that line at the
+           plain body height (no heightRatio), so a body that ended on the square it began on (an attacker back from its lunge)
+           kept a plate half a head too low or too high until the next whole rebuild. Seated again here, as the build seats it. */
+        live.forEach(function (ku, kid) {
+            if (fresh[kid]) return;
+            var ke = unitEntries.get(kid), kg = ke && ke.group; if (!kg || !ke.modelDef) return;
+            var sy = unitSurfaceY(ku), sink = _getSubmersionDepth(ku) * ts;
+            kg.position.set(ku.x * ts + ts / 2, sy - sink, ku.y * ts + ts / 2);
+            kg._ew_subSink = sink;
+            kg._ew_riseOff = (_rise.n && !(typeof isUnitAirborne === 'function' && isUnitAirborne(ku))) ? _riseSinkAt(ku.x, ku.y) : 0;
+            kg._ew_riseZ = ku.z;
+            kg._ew_spriteTopY = sy + _unitTopOff(kg);
+        });
         for (i = 0; i < selFlip.length; i++) {
             var su = selFlip[i][0], g = selFlip[i][1].group, on = selFlip[i][2];
             if (g._ew_selTile) { var st0 = g._ew_selTile; if (st0.parent) st0.parent.remove(st0); _disposeR(st0); g._ew_selTile = null; }
@@ -38987,7 +39012,7 @@ const ThreeRenderer = (function () {
                 if (g._ew_bobActive) {
                     var sinkG = _getSubmersionDepth(unit) * ((CONFIG.tileSize || BASE_TILE) * UNIT_SPRITE_SIZE_RATIO);
                     g.position.y = unitSurfaceY(unit) - sinkG;
-                    g._ew_spriteTopY = unitSurfaceY(unit) + (CONFIG.tileSize || BASE_TILE) * UNIT_SPRITE_SIZE_RATIO + 4;
+                    g._ew_spriteTopY = unitSurfaceY(unit) + _unitTopOff(g);
                     g._ew_bobActive = false;
                     _shadowMotion = true;
                 }
@@ -39001,7 +39026,7 @@ const ThreeRenderer = (function () {
             var bob = Math.sin(now * FLY_BOB_SPEED * Math.PI * 2 + phase) * FLY_BOB_AMP;
             var baseY = unitSurfaceY(unit);
             g.position.y = baseY + bob;
-            g._ew_spriteTopY = baseY + bob + (CONFIG.tileSize || BASE_TILE) * UNIT_SPRITE_SIZE_RATIO + 4;
+            g._ew_spriteTopY = baseY + bob + _unitTopOff(g);
             g._ew_bobActive = true;
             _shadowMotion = true;   // the unit's shadow proxy bobs with it (§4.2)
         }
@@ -40146,7 +40171,7 @@ const ThreeRenderer = (function () {
                 _updateSubmersionClip(ue, to.x, to.y, toY, ts);
                 var sink = ue.group._ew_subSink || 0;
                 ue.group.position.set(wx, wy - sink, wz);
-                ue.group._ew_spriteTopY = wy + (ts * UNIT_SPRITE_SIZE_RATIO) + 4;
+                ue.group._ew_spriteTopY = wy + _unitTopOff(ue.group);
             }
 
             if (gt >= 1) {
@@ -40157,7 +40182,7 @@ const ThreeRenderer = (function () {
                         : _tileSurfaceY(final.x, final.y, final.z);
                     var fSink = ue.group._ew_subSink || 0;
                     ue.group.position.set(final.x * ts + ts / 2, fy - fSink, final.y * ts + ts / 2);
-                    ue.group._ew_spriteTopY = fy + (ts * UNIT_SPRITE_SIZE_RATIO) + 4;
+                    ue.group._ew_spriteTopY = fy + _unitTopOff(ue.group);
                 }
                 toRemove.push(uid);
                 if (tw.onDone) tw.onDone();
@@ -41277,7 +41302,7 @@ const ThreeRenderer = (function () {
                 var sink = ue.group._ew_subSink || 0;
                 if (esc) { wy += esc.dy; tw._air = esc.air && t < 1; }
                 ue.group.position.set(wx, wy - sink, wz);
-                ue.group._ew_spriteTopY = wy + (ts * UNIT_SPRITE_SIZE_RATIO) + 4;
+                ue.group._ew_spriteTopY = wy + _unitTopOff(ue.group);
             }
             if (t >= 1) {
                 if (ue && ue._ew_sprinting) {
@@ -41384,7 +41409,7 @@ const ThreeRenderer = (function () {
                 }
                 ue.group.visible = _jpVisible;
                 ue.group.position.set(wx, wy, wz);
-                ue.group._ew_spriteTopY = wy + (ts * UNIT_SPRITE_SIZE_RATIO) + 4;
+                ue.group._ew_spriteTopY = wy + _unitTopOff(ue.group);
 
                 var spriteMesh = ue.sprite;
                 if (spriteMesh) {
@@ -41528,7 +41553,7 @@ const ThreeRenderer = (function () {
             var ue = _getUnitEntry(uid);
             if (ue && ue.group) {
                 ue.group.position.set(wx, wy, wz);
-                ue.group._ew_spriteTopY = wy + (ts * UNIT_SPRITE_SIZE_RATIO) + 4;
+                ue.group._ew_spriteTopY = wy + _unitTopOff(ue.group);
 
                 var spriteMesh = ue.sprite;
                 if (spriteMesh) {
@@ -41683,7 +41708,7 @@ const ThreeRenderer = (function () {
             var wz = (tw.fromY + (tw.toY - tw.fromY) * p) * ts + ts / 2;
             var wy = tw.fromSY + (tw.toSY - tw.fromSY) * p;
             ue.group.position.set(wx, wy, wz);
-            ue.group._ew_spriteTopY = wy + (ts * UNIT_SPRITE_SIZE_RATIO) + 4;
+            ue.group._ew_spriteTopY = wy + _unitTopOff(ue.group);
             if (tw.oneWay && !tw.landed && p > 0.97) {
                 tw.landed = true;
                 if (ue.group.visible) _spawnGroundPuff(Math.round(tw.toX), Math.round(tw.toY), 6, { vxy: 150 });
@@ -41691,7 +41716,7 @@ const ThreeRenderer = (function () {
             if (done) {
                 var rest = _unitRestPos(unit);
                 ue.group.position.set(rest.x, rest.y, rest.z);
-                ue.group._ew_spriteTopY = rest.y + (ts * UNIT_SPRITE_SIZE_RATIO) + 4;
+                ue.group._ew_spriteTopY = rest.y + _unitTopOff(ue.group);
                 ue._ew_landAt = now;
                 toRemove.push(uid);
             }
@@ -41777,7 +41802,7 @@ const ThreeRenderer = (function () {
                 for (var i = 0; i < re.group.children.length; i++) if (re.group.children[i]._ew_facingIndicator) re.group.children[i].visible = true;
                 if (!keepPos && ru && !ru.dead) {
                     var rest = _unitRestPos(ru);
-                    if (rest) { re.group.position.set(rest.x, rest.y, rest.z); re.group._ew_spriteTopY = rest.y + ((CONFIG.tileSize || BASE_TILE) * UNIT_SPRITE_SIZE_RATIO) + 4; }
+                    if (rest) { re.group.position.set(rest.x, rest.y, rest.z); re.group._ew_spriteTopY = rest.y + _unitTopOff(re.group); }
                 }
                 if (ru && state.fogOfWar && _fogVisibleSet && typeof getViewerPlayer === 'function' && ru.player !== getViewerPlayer()) re.group.visible = _fogVisibleSet.has(ru.x + ',' + ru.y);
             }
@@ -41905,7 +41930,7 @@ const ThreeRenderer = (function () {
                         var rest = unitRef ? _unitRestPos(unitRef) : null;
                         if (rest) {
                             ue.group.position.set(rest.x, rest.y, rest.z);
-                            ue.group._ew_spriteTopY = rest.y + (ts * UNIT_SPRITE_SIZE_RATIO) + 4;
+                            ue.group._ew_spriteTopY = rest.y + _unitTopOff(ue.group);
                         }
                         if (ue.group.visible) _spawnGroundPuff(hold.fromX, hold.fromY, 6, { vxy: 120 });
                     }
@@ -41935,7 +41960,7 @@ const ThreeRenderer = (function () {
 
             if (ue && ue.group) {
                 ue.group.position.set(wx, wy, wz);
-                ue.group._ew_spriteTopY = wy + (ts * UNIT_SPRITE_SIZE_RATIO) + 4;
+                ue.group._ew_spriteTopY = wy + _unitTopOff(ue.group);
             }
         }
         for (var r = 0; r < toRemove.length; r++) _carryHolds.delete(toRemove[r]);
@@ -42119,7 +42144,7 @@ const ThreeRenderer = (function () {
                     if (ue && ue.group && unitRef) {
                         // _unitRestPos already accounts for submersion sink
                         ue.group.position.set(rest.x, rest.y, rest.z);
-                        ue.group._ew_spriteTopY = rest.y + (ts * UNIT_SPRITE_SIZE_RATIO) + 4;
+                        ue.group._ew_spriteTopY = rest.y + _unitTopOff(ue.group);
                     }
                     toRemove.push(uid);
                     continue;
@@ -42128,7 +42153,7 @@ const ThreeRenderer = (function () {
 
             if (ue && ue.group) {
                 ue.group.position.set(wx, wy, wz);
-                ue.group._ew_spriteTopY = wy + (ts * UNIT_SPRITE_SIZE_RATIO) + 4;
+                ue.group._ew_spriteTopY = wy + _unitTopOff(ue.group);
             }
             /* Spin the whole body around the vertical axis while airborne
                (facing writes go to _ew_facingSprite children, never the outer
@@ -42245,7 +42270,7 @@ const ThreeRenderer = (function () {
         g.position.y = f.y0 + (f.y1 - f.y0) * k * k;
         g.position.x = f.x0 + f.dx * kO;
         g.position.z = f.z0 + f.dz * kO;
-        g._ew_spriteTopY = g.position.y + (CONFIG.tileSize || BASE_TILE) * UNIT_SPRITE_SIZE_RATIO + 4;
+        g._ew_spriteTopY = g.position.y + _unitTopOff(g);
         _shadowMotion = true;
         if (k < 1) return;
         f.landed = true;
@@ -45274,7 +45299,7 @@ const ThreeRenderer = (function () {
         var sy = _tileSurfaceY(tX, tY, null);
         var sink = entry.group._ew_subSink || 0;
         entry.group.position.set(fr.fx * ts + ts / 2, sy - sink + yJump, fr.fy * ts + ts / 2);
-        entry.group._ew_spriteTopY = sy + (ts * UNIT_SPRITE_SIZE_RATIO) + 4;
+        entry.group._ew_spriteTopY = sy + _unitTopOff(entry.group);
 
         /* Facing: route the heading through unit.facing and let the stock
            gameplay-facing pass (_updateUnitFacing) turn the model. The old
@@ -45337,7 +45362,7 @@ const ThreeRenderer = (function () {
             var sy = _tileSurfaceY(tX, tY, null);
             var sink = entry.group._ew_subSink || 0;
             entry.group.position.set(rt.fx * ts + ts / 2, sy - sink + (rt.jumpY || 0), rt.fy * ts + ts / 2);
-            entry.group._ew_spriteTopY = sy + (ts * UNIT_SPRITE_SIZE_RATIO) + 4;
+            entry.group._ew_spriteTopY = sy + _unitTopOff(entry.group);
             /* facing lives on unit.facing (written by the engine) — the outer
                group must stay unrotated (see the walker's moonwalk note) */
             if (entry.group.rotation.y) entry.group.rotation.y = 0;
@@ -65650,6 +65675,7 @@ const ThreeRenderer = (function () {
         } else if (D.st) { D.st.calm = true; if (t0 - D.st.lastAt > 1500) _dipClose(D, now); }
         D.prev = { cpu: now - t0, parts: F ? F.parts : null, sub: F ? F.sub : null, c: _dipCounters(), bn: D.fb };
         D.lastT0 = t0;
+        if (!loadNow) { try { _perfBeaconFrame(t0, now - t0, F); } catch (ePb) {} }   // THE PERF BEACON
     }
     /* THE STEADINESS, THE RHYTHM, THE CAUSES (2026-11-23, mondo: "60 fps is useless if there are still moments where it drops
        consistently. Anything you can add to the f3 loadout that would help nail those issues down?"). Read when the text is made:
@@ -65712,6 +65738,97 @@ const ThreeRenderer = (function () {
             L.push('  ' + st.at + 'Z' + (prevSt && prevSt.t ? ' (+' + ((st.t - prevSt.t) / 1000).toFixed(1) + ' s)' : '') + ' · ' + ((st.len != null ? st.len : st.lastAt - st.t) / 1000).toFixed(1) + ' s · ' + st.minFps + ' FPS · ' + Math.round(st.worst) + ' ms · ' + st.frames + ' frames, JS ' + Math.round(st.js) + ' ms · at ' + st.where + (st.whereEnd && st.whereEnd !== st.where ? ' → ' + st.whereEnd : '') + (open ? ' (still going)' : '') + (st.fight ? ' · FIGHT START' + (st.lay != null ? ' (its scene was laid in ' + st.lay + ' ms, outside the frames)' : '') : '') + (st.wJs != null ? ' · worst frame: JS ' + Math.round(st.wJs) + ' ms' + (st.wTop ? ' (' + st.wTop + ')' : '') + (st.wTm >= 1 ? ', timers ' + Math.round(st.wTm) + ' ms' : '') + (st.wLd >= 1 ? ', model landings ' + Math.round(st.wLd) + ' ms' : '') + (st.wOut >= 5 ? ', outside our JS ' + Math.round(st.wOut) + ' ms' : '') : '') + gapS + (st.bn ? ' · built: ' + (function () { var t = []; for (var k in st.bn) t.push([k, st.bn[k]]); t.sort(function (a, b) { return b[1] - a[1]; }); return t.slice(0, st.fight ? 24 : 6).map(function (x) { return (x[1] > 1 ? x[1] + 'x ' : '') + x[0]; }).join(' | ') + (t.length > (st.fight ? 24 : 6) ? ' | +' + (t.length - (st.fight ? 24 : 6)) + ' kinds' : ''); })() : '') + (st.loadF ? ' · LOADING (' + (st.loadF >= st.frames ? 'all' : st.loadF + ' of ' + st.frames) + ' frames under the load card)' : '') + ' · ' + (tp || 'no parts timed') + ' · ' + (hap.length ? hap.join(', ') : 'nothing loaded or rebuilt'));
         });
         return L;
+    }
+    /* ══ THE PERF BEACON (2026-12-04, the steady 60 FPS thread; mondo: "im fucking tired of sending you f3 readings") ══════════
+       The game reports its own frame numbers, by itself. THE DIP LOG above already times every walked and fought frame's named
+       parts and keeps every frame gap; once a minute of play (and when the play changes between the walk and a fight, and when
+       the tab is hidden or closed) the page posts one small line of that to its own server (`/api/perf`, server.js; kept 14 days
+       in the D1 table `perf_beacons`): how long the window was and how many frames it drew, the middle / 1 % / 0.1 % frame, how
+       many frames went over 25 / 33 / 50 / 100 ms, the mean JS of a frame and its costliest named parts (ms a frame), the dips
+       that closed in the window (the same rows as "Dips this session"), what was built in it (shader builds, pipelines,
+       re-records, objects added, models loaded), the roster's rebuild counts, the room and the square (THE WHERE LINE), and the
+       machine in a few words (browser family + major version, OS family, WebGPU or WebGL, canvas size, pixel ratio, CPU core
+       count). NOTHING ABOUT THE PLAYER: no account, no name, no saved id (the `sid` is a random word made for this page load
+       and thrown away with it), and the server stores no address. Costs: a loop over the frame's ~20 part names a frame, one
+       sort of a minute's gaps a minute. Off: window.EW_NO_PERF_BEACON (or ?nobeacon in the address). Read it: docs/notes/
+       rendering-loading-perf.md "THE PERF BEACON" has the queries. Online: a seat reports its own frames; nothing relayed. */
+    var PERF_BEACON_MS = 60000;
+    var _pb = { sid: '', seq: 0, t0: 0, frames: 0, cpu: 0, worstCpu: 0, parts: {}, dipN: 0, c0: null, mode: '', hooked: false, off: null, env: null, ros0: null };
+    function _perfBeaconOff() {
+        var B = _pb;
+        if (B.off === null) { try { B.off = !navigator.sendBeacon || !/^https?:$/.test(location.protocol) || /[?&]nobeacon\b/.test(location.search); } catch (e) { B.off = true; } }
+        return B.off || !!window.EW_NO_PERF_BEACON;
+    }
+    function _perfBeaconEnv() {
+        var B = _pb; if (B.env) return B.env;
+        var ua = '', os = '', br = '';
+        try {
+            ua = String(navigator.userAgent || '');
+            os = /Android/.test(ua) ? 'Android' : /iPhone|iPad|iPod/.test(ua) ? 'iOS' : /Mac OS X|Macintosh/.test(ua) ? 'Mac' : /Windows/.test(ua) ? 'Windows' : /CrOS/.test(ua) ? 'ChromeOS' : /Linux/.test(ua) ? 'Linux' : 'other';
+            var m = /(Firefox|Edg|OPR|Chrome|Version)\/(\d+)/.exec(ua);
+            br = m ? ((m[1] === 'Version' ? 'Safari' : m[1] === 'Edg' ? 'Edge' : m[1] === 'OPR' ? 'Opera' : m[1]) + ' ' + m[2]) : 'other';
+        } catch (e) {}
+        return (B.env = { br: br, os: os, cores: (typeof navigator !== 'undefined' && navigator.hardwareConcurrency) | 0 });
+    }
+    /* each walked / fought frame (from _dipEnd): the frame's JS and its named parts join the window */
+    function _perfBeaconFrame(t0, cpu, F) {
+        var B = _pb, mode = _hq ? 'walk' : 'battle';
+        if (B.t0 && mode !== B.mode) _perfBeaconSend(true);   // the walk and the fight are told apart
+        if (!B.t0) { B.t0 = t0; B.mode = mode; B.c0 = _dipCounters(); B.dipN = _dip.n; B.frames = 0; B.cpu = 0; B.worstCpu = 0; B.parts = {}; B.ros0 = { whole: _unitStand.whole, part: _unitStand.part, built: _unitStand.built, kept: _unitStand.kept }; }
+        B.frames++; B.cpu += cpu; if (cpu > B.worstCpu) B.worstCpu = cpu;
+        var M = F && F.parts, S = F && F.sub, k;
+        if (M) for (k in M) B.parts[k] = (B.parts[k] || 0) + M[k];
+        if (S) for (k in S) B.parts['> ' + k] = (B.parts['> ' + k] || 0) + S[k];
+        if (!B.hooked) {
+            B.hooked = true;
+            try {
+                window.addEventListener('pagehide', function () { _perfBeaconSend(true); });
+                document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') _perfBeaconSend(true); });
+            } catch (e) {}
+        }
+        if (t0 - B.t0 >= PERF_BEACON_MS) _perfBeaconSend(false);
+    }
+    /* early = the window ends before its minute (the play changed, the tab went away): sent when it holds 8 s of play or more */
+    function _perfBeaconSend(early) {
+        var B = _pb, D = _dip; if (!B.t0) return;
+        var t0 = B.t0, secs = (performance.now() - t0) / 1000;
+        B.t0 = 0;
+        if (_perfBeaconOff() || B.frames < 30 || secs < (early ? 8 : 30)) return;
+        var out = null;
+        try {
+            var FR = D.fr, iv = [];
+            if (FR) for (var i = 0; i < FR.n; i++) { var j = (FR.i - 1 - i) & 8191; if (FR.t[j] < t0) break; iv.push(FR.iv[j]); }
+            iv.sort(function (a, b) { return a - b; });
+            var n = iv.length, r1 = function (v) { return Math.round(v * 10) / 10; };
+            var q = function (f) { return n ? r1(iv[Math.min(n - 1, Math.floor(n * f))]) : 0; };
+            var over = function (ms) { var c = 0; for (var o = n - 1; o >= 0 && iv[o] > ms; o--) c++; return c; };
+            var parts = []; for (var pk in B.parts) { var pv = B.parts[pk] / B.frames; if (pv >= 0.05) parts.push([pk, Math.round(pv * 100) / 100]); }
+            parts.sort(function (a, b) { return b[1] - a[1]; });
+            var c1 = _dipCounters(), c0 = B.c0 || c1, newDips = Math.max(0, D.n - B.dipN);
+            var dipRow = function (st) {
+                var top = st.top; if (!top) { top = []; for (var tk in st.parts) top.push([tk, st.parts[tk]]); top.sort(function (x, y) { return y[1] - x[1]; }); top = top.slice(0, 4); }   // (a dip still open: its parts so far)
+                return { at: st.at, len: Math.round(st.len != null ? st.len : st.lastAt - st.t), fps: st.minFps, worst: Math.round(st.worst || 0), frames: st.frames, js: Math.round(st.js || 0), gap: Math.round(st.gap || 0), tm: Math.round(st.tm || 0), out: Math.round(st.out || 0),
+                    top: top.map(function (x) { return [String(x[0]).slice(0, 60), Math.round(x[1])]; }), d: st.d || null, where: String(st.where || '').slice(0, 80), fight: st.fight ? 1 : 0, tmN: String(st.tmN || '').slice(0, 60), open: st.d ? 0 : 1 };
+            };
+            var dips = newDips ? D.log.slice(-Math.min(6, newDips, D.log.length)).map(dipRow) : [];
+            if (D.st && D.st.frames) dips.push(dipRow(D.st));   // the dip the window ends in (a minute that never left 30 FPS is one long open dip)
+            var cv = renderer && renderer.domElement, online = false;
+            try { online = typeof window.isOnlineMatch === 'function' && !!window.isOnlineMatch(); } catch (eO) {}
+            out = {
+                v: 1, sid: B.sid || (B.sid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4)), seq: B.seq++, tr: _EW_TR_STAMP, mode: B.mode + (online ? ' online' : ''), early: early ? 1 : 0,
+                room: String(D.room || (typeof _hqParked !== 'undefined' && _hqParked && _hqParked.H && _hqParked.H.opts && _hqParked.H.opts.room) || '').slice(0, 80), where: _ewWhereText().slice(0, 300),
+                env: _perfBeaconEnv(), gpu: (renderer && renderer.isWebGPURenderer) ? 'webgpu' : 'webgl', cv: cv ? [cv.width | 0, cv.height | 0] : null, dpr: r1(window.devicePixelRatio || 1),
+                units: (B.mode === 'battle' && typeof unitEntries !== 'undefined' && unitEntries) ? unitEntries.size : 0,
+                secs: Math.round(secs), frames: B.frames, fps: r1(B.frames / secs), mid: q(0.5), p99: q(0.99), p999: q(0.999), worst: n ? Math.round(iv[n - 1]) : 0,
+                o25: over(25), o33: over(33), o50: over(50), o100: over(100),
+                cpu: Math.round(B.cpu / B.frames * 100) / 100, cpuWorst: Math.round(B.worstCpu), parts: parts.slice(0, 18),
+                dipN: newDips, dips: dips,
+                cnt: { rec: c1.rec - c0.rec, ep: c1.ep - c0.ep, pb: c1.pb - c0.pb, pp: c1.pp - c0.pp, fr: c1.fr - c0.fr, add: c1.add - c0.add, ld: c1.ld - c0.ld },
+                ros: B.ros0 ? { whole: _unitStand.whole - B.ros0.whole, part: _unitStand.part - B.ros0.part, built: _unitStand.built - B.ros0.built, kept: _unitStand.kept - B.ros0.kept } : null
+            };
+        } catch (e) { out = null; }
+        if (!out) return;
+        try { var body = JSON.stringify(out); if (body.length < 11000) navigator.sendBeacon('/api/perf', body); _pb.lastSent = out; } catch (e2) {}
     }
     var _lens = null;
     var _LENS_KINDS = ['chars', 'props', 'terrain', 'fog', 'env', 'fx', 'other'];
@@ -123687,7 +123804,9 @@ const ThreeRenderer = (function () {
         setGrassField, getGrassField,   // THE GRASS FIELD
         rebuildTerrain, rebuildObjects, rebuildTurrets, rebuildNexusWalls, rebuildSanctuaryWalls, rebuildUnits, rebuildHighlights,
         rebuildFog, invalidateUnits,
-        rosterStats: function () { var o = {}; for (var k in _unitStand) o[k] = _unitStand[k]; return o; }, rosterSnap: _unitRosterSnap, rosterWhole: function () { rebuildUnits(); },   // THE ROSTER STANDS: the counts, a probe's unit-by-unit read, a whole rebuild by name
+        rosterStats: function () { var o = {}; for (var k in _unitStand) o[k] = _unitStand[k]; return o; }, rosterSnap: _unitRosterSnap, rosterWhole: function () { rebuildUnits(); },
+        perfBeacon: function (sendNow) { if (sendNow) _perfBeaconSend(true); return _pb.lastSent || null; },   // THE PERF BEACON: the last line sent (a probe's read; true = close the window now)
+   // THE ROSTER STANDS: the counts, a probe's unit-by-unit read, a whole rebuild by name
 
         charViewer,
 

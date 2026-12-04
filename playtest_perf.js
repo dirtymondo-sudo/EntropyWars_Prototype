@@ -138,6 +138,7 @@ const run = async () => {
   if (flag('gpucount', false)) await page.addInitScript(GPU_COUNT);
   if (flag('spells', false)) await page.addInitScript(RAF_TIME);
   page.on('pageerror', e => errs.push(String(e && e.message || e).slice(0, 300)));
+  const perfPosts = []; page.on('request', (rq) => { try { if (rq.url().indexOf('/api/perf') >= 0) perfPosts.push(String(rq.postData() || '')); } catch (e) {} });   // THE PERF BEACON's own posts
   page.on('console', m => { const t = m.text(); if (process.env.EW_LIVE_LOG && /\[HQ\]|\[EW/.test(t)) console.log('LIVE', t.slice(0, 300)); if (/\[HQ\] PROBE|device was lost|GPU device/i.test(t)) logs.push(t.slice(0, 400)); });
   /* THE UPLOAD LOG: every picture the GPU is sent from here on (which sheet, its size, first time or again, how long) and every
      pipeline made; a strike prints what its seconds asked for */
@@ -156,6 +157,26 @@ const run = async () => {
     TP.clone = function () { const t = c0.apply(this, arguments); try { const g = sig(3, 7); t.__ewCl = g; U.clones[g] = (U.clones[g] || 0) + 1; } catch (e) {} return t; };
     TP.dispose = function () { try { const g = sig(3, 7); this.__ewDi = g; U.disp[g] = (U.disp[g] || 0) + 1; } catch (e) {} return d0.apply(this, arguments); };
     try { const nd = Object.getOwnPropertyDescriptor(TP, 'needsUpdate'); if (nd && nd.set) Object.defineProperty(TP, 'needsUpdate', { configurable: true, set: function (v) { if (v === true) { try { const im = this.image; if (im && typeof HTMLCanvasElement !== 'undefined' && im instanceof HTMLCanvasElement) this.__ewNU = sig(3, 6); } catch (e) {} } nd.set.call(this, v); } }); } catch (e) {}   // who asked for a canvas's upload
+    /* every shader build: which pass (context), camera, scene and target it was for, and whether its keys were met before */
+    try { const dbg = R.debug, nb0 = dbg.onNodeBuilderCreated; U.nb = []; U.seen = { mk: new Set(), dk: new Set(), pair: new Set(), ctx: new Set() };
+      dbg.onNodeBuilderCreated = function (b, ro) { try { const o = ro.object, m = ro.material, c = ro.context, t = c && c.renderTarget, cam = ro.camera; let nm = ''; for (let q = o, d = 0; q && d < 5 && !nm; d++, q = q.parent) nm = q.name || '';
+          const mk = ro.getMaterialCacheKey(), dk = ro.getDynamicCacheKey(), S = U.seen, cid = c ? c.id : -1;
+          const why = S.pair.has(mk + '/' + dk) ? 'SAME KEYS AGAIN' : (!S.ctx.has(cid) ? 'new pass' : (!S.mk.has(mk) ? 'new material key' : '') + (!S.dk.has(dk) ? ' new scene/lights key' : '')) || 'new pair';
+          /* a NEW material key on a look that was surely met before (the same spell, cast again): which of the key's parts moved?
+             three's own key, part by part (RenderObject.getMaterialCacheKey), against the nearest key seen for that material type */
+          let dif = '';
+          try { if (why.indexOf('new material key') >= 0) { const P = [], put = (k, v) => P.push([k, String(v)]);
+              try { const ck = String(m.customProgramCacheKey()); let h = 0; for (let i = 0; i < ck.length; i++) h = (h * 31 + ck.charCodeAt(i)) | 0; put('custom', ck.length + ':' + h); } catch (e) {}
+              const keys = Object.keys(m); for (let pr = Object.getPrototypeOf(m); pr; pr = Object.getPrototypeOf(pr)) { const ds = Object.getOwnPropertyDescriptors(pr); for (const k in ds) if (ds[k] && typeof ds[k].get === 'function') keys.push(k); }
+              for (const pk of keys) { if (/^(is[A-Z]|_)|^(visible|version|uuid|name|opacity|userData)$/.test(pk)) continue; const v = m[pk]; let vk; if (v !== null) { const t = typeof v; if (t === 'number') vk = pk === 'side' ? String(v) : (v !== 0 ? '1' : '0'); else if (t === 'object') { vk = '{'; if (v && v.isTexture) vk += [v.mapping, v.magFilter, v.minFilter, v.wrapS, v.wrapT, v.wrapR].join('.'); vk += '}'; } else vk = String(v).slice(0, 60); } else vk = 'null'; put(pk, vk); }
+              put('clip', ro.clippingContextCacheKey); if (o.geometry) put('geometry', ro.getGeometryCacheKey()); if (o.skeleton) put('bones', o.skeleton.bones.length); if (o.isInstancedMesh || o.count > 1) put('instance uuid', 'a new one each mesh'); put('pass', cid); put('receiveShadow', o.receiveShadow);
+              const seen = (S.parts || (S.parts = {}))[m.type] || (S.parts[m.type] = []); let best = null, bestN = 1e9;
+              for (const Q of seen) { const A = new Map(Q), B2 = new Map(P); let nd = 0; const d = []; new Set([...A.keys(), ...B2.keys()]).forEach((k) => { if (A.get(k) !== B2.get(k)) { nd++; if (d.length < 5) d.push(k + ' ' + (A.has(k) ? A.get(k) : '(none)') + ' -> ' + (B2.has(k) ? B2.get(k) : '(none)')); } }); if (nd < bestN) { bestN = nd; best = d; } }
+              dif = !seen.length ? 'first of its type' : bestN === 0 ? 'EVERY PART EQUAL to a seen one (the order of the parts moved?)' : bestN + ' parts off the nearest seen: ' + best.join(' · ');
+              if (seen.length < 400) seen.push(P); } } catch (e) { dif = 'parts not read: ' + String(e.message).slice(0, 60); }
+          S.mk.add(mk); S.dk.add(dk); S.pair.add(mk + '/' + dk); S.ctx.add(cid);
+          U.nb.push([performance.now(), m.type.replace('Material', '') + (m.name ? ' "' + String(m.name).slice(0, 14) + '"' : '') + (m.transparent ? ' see-through' : '') + ' on ' + (o.isSkinnedMesh ? 'skinned ' : o.isInstancedMesh ? 'batch ' : o.isSprite ? 'sprite ' : '') + String(nm || o.type).slice(0, 20), 'pass ' + cid + ' cam ' + (cam ? cam.id + (cam.name ? ' ' + String(cam.name).slice(0, 12) : '') : '?') + ' scene ' + (ro.scene ? String(ro.scene.name || ro.scene.id).slice(0, 12) : '?') + ' target ' + (t ? t.width + 'x' + t.height + '#' + (t.texture && t.texture.id) : 'screen'), why + (dif ? ' (' + dif + ')' : '')]); } catch (e) {}
+        if (nb0) return nb0.apply(this, arguments); }; } catch (e) {}
     const D = B.device; ['createRenderPipeline', 'createRenderPipelineAsync', 'createShaderModule', 'createBindGroup', 'createBuffer', 'createTexture'].forEach((k) => { const f = D[k]; if (typeof f !== 'function') return; U[k] = 0;
       D[k] = function () { U[k]++; U.pipes.push([performance.now(), k]); if ((k === 'createBindGroup' && U[k] % 40 === 0) || (k === 'createBuffer' && U[k] % 8 === 0)) { try { const g = sig(3, 9), M = k === 'createBuffer' ? U.bufs : U.bgs; M[g] = (M[g] || 0) + 1; } catch (e) {} } return f.apply(this, arguments); }; });
   } catch (e) { window.__ewUp = { err: String(e.message) }; } });
@@ -211,12 +232,13 @@ const run = async () => {
     }));
     /* the list */
     const LIST = await page.evaluate((want) => { const out = [], st = GAME.state, W = want.split(',');
+      if (W.indexOf('moves') >= 0) { out.push({ kind: 'move', name: 'Walk a square north', dx: 0, dy: -1 }); out.push({ kind: 'move', name: 'Walk a square west', dx: -1, dy: 0 }); }
       if (W.indexOf('combos') >= 0) Object.values(window.COMBO_REGISTRY || COMBO_REGISTRY).forEach(c => out.push({ kind: 'combo', name: c.name }));
       if (W.indexOf('strikes') >= 0) (typeof ENTROPY_STRIKE_TYPE_ORDER !== 'undefined' ? ENTROPY_STRIKE_TYPE_ORDER : ['human']).forEach(t => out.push({ kind: 'strike', name: 'Entropy Strike ' + t, type: t }));
       if (W.indexOf('casts') >= 0) st.units.filter(u => u.player === 1).forEach((u) => { (u.spells || []).forEach((sp, i) => { if (sp && sp.name) out.push({ kind: 'cast', name: (u.race || u.name || 'unit') + ': ' + sp.name, uid: u.id, slot: i }); }); });
       return out; }, WANT);
     const acts = LIST.filter(a => !ONLY || ONLY.test(a.name));
-    console.log('SPELLS: ' + acts.length + ' actions (' + ['combo', 'strike', 'cast'].map(k => acts.filter(a => a.kind === k).length + ' ' + k).join(', ') + '), each twice');
+    console.log('SPELLS: ' + acts.length + ' actions (' + ['move', 'combo', 'strike', 'cast'].map(k => acts.filter(a => a.kind === k).length + ' ' + k).join(', ') + '), each twice');
     const FIRE = (a) => {
       const st = GAME.state, p1 = st.units.filter(u => u.player === 1), foe = st.units.find(u => u.player === 2); if (p1.length < 2 || !foe) return { err: 'units' };
       st.controllers = { 1: 'local', 2: 'local' };
@@ -228,11 +250,12 @@ const run = async () => {
       { let k = 0; st.units.forEach(u => { if (u !== A && u !== B && u !== foe) put(u, P.far.x + (u.player === 1 ? 0 : 1), P.far.y + (k++ % 3)); }); }
       A.ap = 9; B.ap = 9; A.movesLeft = 9; A.hasMoved = false; A.hasAttacked = false; st._blitzActiveUnitId = A.id; st.aiThinking = false; st.currentPlayer = 1; st._actionExecuting = false; st.winner = null;
       try { setUnitFacing(A, 1, 0); setUnitFacing(B, 1, -1); } catch (e) {}
-      try { ThreeRenderer.invalidateUnits(); GAME.markDirty(); GAME.renderIfDirty && GAME.renderIfDirty(); } catch (e) {}
+      try { if (window.__ewFireWhole) ThreeRenderer.invalidateUnits(); GAME.markDirty(); GAME.renderIfDirty && GAME.renderIfDirty(); } catch (e) {}   // (the set-up moves the units: the roster rebuilds what moved, as a walk would)
       const b = window.EW_BUILD_COUNT; window.__ewBC0 = (b && b !== true) ? Object.assign({}, b) : {};
       const t0 = performance.now(); let r = 0;
       try {
-        if (a.kind === 'combo') { const R = window.COMBO_REGISTRY || COMBO_REGISTRY, key = Object.keys(R).find(k => R[k].name === a.name); if (!key) return { err: 'no combo' }; const tt = key.split('|'); A.__ty = A.__ty || A.types; B.__ty = B.__ty || B.types; A.types = [tt[0]]; B.types = [tt[1]]; r = GAME.doComboAttack(A, B, foe.x, foe.y, foe.z); }
+        if (a.kind === 'move') { if (A.__ty) A.types = A.__ty; st.selectedUnitId = A.id; st.actionMode = 'move'; const X = A.x + a.dx, Y = A.y + a.dy; r = GAME.doMove(A, X, Y, getHeightAt(X, Y)); if (r === undefined) r = 1; }
+        else if (a.kind === 'combo') { const R = window.COMBO_REGISTRY || COMBO_REGISTRY, key = Object.keys(R).find(k => R[k].name === a.name); if (!key) return { err: 'no combo' }; const tt = key.split('|'); A.__ty = A.__ty || A.types; B.__ty = B.__ty || B.types; A.types = [tt[0]]; B.types = [tt[1]]; r = GAME.doComboAttack(A, B, foe.x, foe.y, foe.z); }
         else if (a.kind === 'strike') { if (A.__ty) A.types = A.__ty; if (B.__ty) B.types = B.__ty; st.entropyGauge = st.entropyGauge || {}; st.entropyGauge[1] = window.ENTROPY_GAUGE_MAX || 100; r = window.doEntropyStrike(A, a.type); }
         else { if (A.__ty) A.types = A.__ty; const sp = A.spells[a.slot]; st.actionMode = 'spell'; st.selectedTool = sp.name; const self = !!sp.aoeOriginSelf || !(sp.range > 0), order = self ? [A, foe, B] : (sp.type === 'heal' || sp.type === 'buff') ? [B, A, foe] : [foe, B, A];
           for (const t of order) { A.ap = 9; r = GAME.doSpell(A, t.x, t.y, t.z); if (r) break; st.actionMode = 'spell'; st.selectedTool = sp.name; } }
@@ -253,20 +276,25 @@ const run = async () => {
         const U = window.__ewUp || {}, rows = (U.rows || []).filter(x => x[0] >= at && x[2] === 'updateTexture'), cnt = {}; (U.pipes || []).forEach((x) => { if (x[0] >= at) cnt[x[1]] = (cnt[x[1]] || 0) + 1; });
         const tex = {}; rows.forEach((x) => { const k = x[6] + (x[3] ? ' AGAIN' : '') + ' (' + x[7] + ')'; const e = tex[k] || (tex[k] = [0, 0]); e[0]++; e[1] += x[1]; });
         const b = window.EW_BUILD_COUNT, z = window.__ewBC0 || {}, builds = []; if (b && b !== true) for (const k in b) { const d = (b[k] | 0) - (z[k] | 0); if (d > 0) builds.push([k, d]); } builds.sort((x, y) => y[1] - x[1]);
+        const nbs = {}; (U.nb || []).forEach((x) => { if (x[0] < at) return; const k = x[3] + ' · ' + x[2] + ' · ' + x[1]; nbs[k] = (nbs[k] || 0) + 1; });
         const who = {}; rows.forEach((x) => { if (!x[8]) return; const k = x[6].replace(/ canvas.*$/, '') + (x[3] ? ' AGAIN' : '') + ' by ' + x[8]; who[k] = (who[k] || 0) + 1; });
-        return { secs: (end - at) / 1000, n: js.length, mid: js.length ? js[js.length >> 1] : 0, p95: js.length ? js[Math.floor(js.length * 0.95)] : 0, worst: js.length ? js[js.length - 1] : 0, over33: js.filter(v => v > 33).length, long, pics: rows.length, picMs: rows.reduce((s0, x) => s0 + x[1], 0), tex: Object.entries(tex).sort((x, y) => y[1][1] - x[1][1]).slice(0, 6).map(e => e[1][0] + 'x ' + e[0]), cnt, builds, who: Object.entries(who).sort((x, y) => y[1] - x[1]).slice(0, 9).map(e => e[1] + 'x ' + e[0]) }; }, r.at);
+        return { secs: (end - at) / 1000, n: js.length, mid: js.length ? js[js.length >> 1] : 0, p95: js.length ? js[Math.floor(js.length * 0.95)] : 0, worst: js.length ? js[js.length - 1] : 0, over33: js.filter(v => v > 33).length, long, pics: rows.length, picMs: rows.reduce((s0, x) => s0 + x[1], 0), tex: Object.entries(tex).sort((x, y) => y[1][1] - x[1][1]).slice(0, 6).map(e => e[1][0] + 'x ' + e[0]), cnt, builds, nbs: Object.entries(nbs).sort((x, y) => y[1] - x[1]).slice(0, 14).map(e => e[1] + 'x ' + e[0]), who: Object.entries(who).sort((x, y) => y[1] - x[1]).slice(0, 9).map(e => e[1] + 'x ' + e[0]) }; }, r.at);
       const nb = m.builds.reduce((s0, x) => s0 + x[1], 0);
       console.log('SPELL ' + a.name + ' #' + nth + ': ' + m.secs.toFixed(1) + ' s, ' + m.n + ' frames · frame JS middle ' + m.mid.toFixed(1) + ' / p95 ' + m.p95.toFixed(1) + ' / worst ' + m.worst.toFixed(0) + ' ms · ' + m.over33 + ' frames over 33 ms · long tasks ' + (m.long.length ? m.long.map(l => '+' + l[0] + ':' + l[1]).join(' ') : 'none') +
         '\n    GPU asks: ' + nb + ' shader builds · ' + m.pics + ' pictures (' + m.picMs.toFixed(0) + ' ms) · ' + JSON.stringify(m.cnt) +
         (nb ? '\n    builds: ' + m.builds.slice(0, 10).map(x => x[1] + 'x ' + x[0]).join(' | ') : '') + (m.pics ? '\n    pictures: ' + m.tex.join(' | ') : ''));
+      if (m.nbs.length && (nth === 2 || flag('who', false))) console.log('    shader builds, by pass:\n      ' + m.nbs.join('\n      '));
       if (m.who.length && (nth === 2 || flag('who', false))) console.log('    canvases, by who asked:\n      ' + m.who.join('\n      '));
       const sg = busySegs(profile, Number(flag('segmin', 40)), 7, 4); if (sg) console.log(sg);
       if (flag('profile', false)) fs.writeFileSync(String(flag('profile', '')).replace(/(\.cpuprofile)?$/, '-' + a.name.replace(/[^A-Za-z0-9]+/g, '_') + '-' + nth + '.cpuprofile'), JSON.stringify(profile));      /* --unitscheck  THE ROSTER STANDS, checked: the roster as it stands after the action against the same roster rebuilt whole */
       if (flag('unitscheck', false)) { try { const d = await page.evaluate(async () => { const raf = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-          await raf(); const A = ThreeRenderer.rosterSnap(); ThreeRenderer.rosterWhole(); await raf(); await raf(); const B = ThreeRenderer.rosterSnap(); const diff = [];
-          const ids = new Set([...Object.keys(A), ...Object.keys(B)]); ids.forEach((id) => { const a = A[id], b = B[id]; if (!a || !b) { diff.push(id + ': ' + (a ? 'only in the kept roster' : 'only in the whole rebuild')); return; } for (const k in b) if (String(a[k]) !== String(b[k])) diff.push(id + ' ' + k + ': kept "' + a[k] + '" whole "' + b[k] + '"'); });
-          return { n: ids.size, diff, st: ThreeRenderer.rosterStats() }; });
-        console.log('    ROSTER CHECK: ' + (d.diff.length ? d.diff.length + ' DIFFERENCES\n      ' + d.diff.slice(0, 12).join('\n      ') : 'the kept roster equals a whole rebuild (' + d.n + ' units)') + ' · ' + JSON.stringify(d.st)); } catch (e) { console.log('    ROSTER CHECK failed ' + String(e.message).slice(0, 200)); } }
+          const turn = () => { const st = GAME.state; return [st._blitzActiveUnitId, st.selectedUnitId, st._actionExecuting ? 1 : 0, st.units.map(u => [u.id, u.x, u.y, u.z, u.hp, u.mp, u.ap, u.dead ? 1 : 0, u._dying ? 1 : 0, Object.keys(u.status || {}).filter(k => u.status[k]).join('+')].join(':')).join('|')].join('#'); };
+          let diff = [], n = 0, tries = 0, far = 0;
+          for (; tries < 4; tries++) { await raf(); const t0 = turn(), A = ThreeRenderer.rosterSnap(); ThreeRenderer.rosterWhole(); await raf(); await raf(); const B = ThreeRenderer.rosterSnap(); if (turn() !== t0) { await new Promise(r => setTimeout(r, 700)); continue; }   // (the match moved on between the two reads: read again)
+            diff = []; const ids = new Set([...Object.keys(A), ...Object.keys(B)]); n = ids.size; ids.forEach((id) => { const a = A[id], b = B[id]; if (!a || !b) { diff.push(id + ': ' + (a ? 'only in the kept roster' : 'only in the whole rebuild')); return; } for (const k in b) if (String(a[k]) !== String(b[k])) { if (k === 'plate' && String(a[k]).replace(/tp-(far|shot) /g, '') === String(b[k]).replace(/tp-(far|shot) /g, '')) { far++; continue; }   /* (two classes follow the camera and the spell shot, set every frame from the live state: the small plate (tp-far, which holds on 10 % nearer than it comes on, so a kept plate remembers which side it came from) and the hit body's bars-only plate (tp-shot); a shot that ends between the two reads moves both) */
+              diff.push(id + ' ' + k + ': kept "' + a[k] + '" whole "' + b[k] + '"'); } }); break; }
+          return { n, diff, tries, far, st: ThreeRenderer.rosterStats() }; });
+        console.log('    ROSTER CHECK: ' + (d.tries >= 4 ? 'NOT READ (the match never stood still)' : d.diff.length ? d.diff.length + ' DIFFERENCES\n      ' + d.diff.slice(0, 12).join('\n      ') : 'the kept roster equals a whole rebuild (' + d.n + ' units' + (d.far ? ', ' + d.far + ' plates apart only by the camera / the shot' : '') + ')') + ' · ' + JSON.stringify(d.st)); } catch (e) { console.log('    ROSTER CHECK failed ' + String(e.message).slice(0, 200)); } }
     };
     { /* THE FIGHT STANDING STILL: what a frame of the match costs with nothing cast */
       const cdp = await context.newCDPSession(page); await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 250 });
@@ -282,6 +310,8 @@ const run = async () => {
     try { const st = await page.evaluate(() => { const U = window.__ewUp || {}; return { clones: U.clones, disp: U.disp, bgs: U.bgs, bufs: U.bufs }; }); const top = (m, n) => Object.entries(m || {}).sort((a, b) => b[1] - a[1]).slice(0, n).map(e => '    ' + String(e[1]).padStart(5) + 'x  ' + e[0]).join('\n');
       console.log('OVER ALL THE ACTIONS\n  TEXTURE CLONES (by stack):\n' + top(st.clones, 8) + '\n  TEXTURE DISPOSES (by stack):\n' + top(st.disp, 8) + '\n  BIND GROUP stacks (1 in 40):\n' + top(st.bgs, 12) + '\n  BUFFER stacks (1 in 8):\n' + top(st.bufs, 12)); } catch (e) {}
     try { console.log('ROSTER ' + JSON.stringify(await page.evaluate(() => ThreeRenderer.rosterStats ? ThreeRenderer.rosterStats() : null))); } catch (e) {}
+    try { const pb = await page.evaluate(() => (typeof ThreeRenderer !== 'undefined' && ThreeRenderer.perfBeacon) ? ThreeRenderer.perfBeacon(true) : null); await sleep(400);
+      console.log('PERF BEACON: ' + perfPosts.length + ' lines posted to /api/perf' + (perfPosts.length ? ', sizes ' + perfPosts.map(x => x.length).join(' ') : '') + '\n  the last: ' + (pb ? JSON.stringify(pb).slice(0, 3000) : 'none')); } catch (e) { console.log('PERF BEACON not read ' + e.message); }
     console.log('SPELLS DONE'); console.log('ERRORS', JSON.stringify(errs.slice(0, 8))); console.log('LOGS', JSON.stringify(logs.slice(0, 20)));
     await browser.close();
     return;

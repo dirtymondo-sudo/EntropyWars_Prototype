@@ -94187,8 +94187,12 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
        the guest draws the same (RULE #2). A caster the viewer cannot see is never aimed from. No words, no sound. Kill switch
        window.EW_NO_LONGTAIL_VFX. Cast clips: data.js rows `THE LONG TAIL (12-04)`. Notes: docs/notes/spells-vfx.md "THE LONG TAIL".
        BATCH 1 = HYPERBOLEA: the Amazon, the Barbarian, the Rider, the Mammoth (20 spells that had no look at all). ════ */
-    var _LT = { bronze: 0xd9a14a, bronzeHi: 0xffe0a0, steel: 0xd6dde6, blood: 0xb0101c, gore: 0x6a0810, dust: 0xc9b58c, dustDk: 0x9a8560, bone: 0xf0e6cf, ivory: 0xfff3d6,
-                ice: 0xbfe8ff, snow: 0xf4fbff, plume: 0xd8643a, plume2: 0x3aa890, scale: 0x6a8a4a, rage: 0xff3a1e, earth: 0x5a4632, hide: 0x7a5236 };
+    /* (12-04, the steady 60 FPS thread) these colours were `var _LT = {…}`: the same name as the lightning module's getter at the top
+       of this file (`function _LT()`), in the same scope, so from the moment this line ran `_LT` was this table and every one of
+       the 27 `_LT()` calls (each sky bolt, chain bolt and arc in the game) threw "_LT is not a function" and ended its spell's
+       look there. The colours now hang ON that function: `_LT()` is the lightning module again and `_LT.dust` still reads. */
+    Object.assign(_LT, { bronze: 0xd9a14a, bronzeHi: 0xffe0a0, steel: 0xd6dde6, blood: 0xb0101c, gore: 0x6a0810, dust: 0xc9b58c, dustDk: 0x9a8560, bone: 0xf0e6cf, ivory: 0xfff3d6,
+                ice: 0xbfe8ff, snow: 0xf4fbff, plume: 0xd8643a, plume2: 0x3aa890, scale: 0x6a8a4a, rage: 0xff3a1e, earth: 0x5a4632, hide: 0x7a5236 });
     function _ltOff() { return _catOff('spells') || _suppressed() || (typeof window !== 'undefined' && !!window.EW_NO_LONGTAIL_VFX); }
     var _LT_FILES = {
         lt_spear: 'world/props/meshy/weapons/amazon_spear.glb', lt_shield: 'world/props/meshy/weapons/amazon_shield.glb', lt_sword: 'world/props/meshy/weapons/greatsword.glb',
