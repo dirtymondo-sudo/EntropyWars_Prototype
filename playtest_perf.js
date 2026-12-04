@@ -180,16 +180,27 @@ const run = async () => {
         return (tx.name ? '"' + String(tx.name).slice(0, 40) + '" ' : '') + (src ? src.slice(-50) + ' ' : '') + (im && im.width ? im.width + 'x' + im.height + ' ' : '') + kind + (tx.isCompressedTexture ? ' compressed' : '') + (tx.generateMipmaps ? ' +mips' : '') + (tx.isRenderTargetTexture ? ' RT' : ''); } catch (e) { return '?'; } };
       ['updateTexture', 'generateMipmaps', 'createTexture'].forEach((k) => { const f = B[k]; if (typeof f !== 'function') return;
         B[k] = function (tx) { let again = null; try { const td = R._textures && R._textures.get(tx); again = !!(td && td.initialized === true); } catch (e) {}
-          const t0 = performance.now(); try { return f.apply(this, arguments); } finally { U.rows.push([t0, performance.now() - t0, k, again, tx && tx.uuid, tx && tx.version, desc(tx)]); } }; });
+          const t0 = performance.now(); try { return f.apply(this, arguments); } finally { U.rows.push([t0, performance.now() - t0, k, again, tx && tx.uuid, tx && tx.version, desc(tx), tx ? (tx.__ewDi ? 'disposed before' : tx.__ewCl ? 'a clone' : 'made new') : '?']); } }; });
+      const sig = (skip, n) => String(new Error().stack).split('\n').slice(skip, skip + n).map(l => l.trim().replace(/^at /, '').replace(/\(?https?:\/\/[^)\s]*\/([^\/)?\s]+?)(\?[^:)\s]*)?:(\d+):\d+\)?/, '$1:$3')).join(' < ');
+      U.clones = {}; U.disp = {}; U.bgs = {}; U.bufs = {};
+      const TP = THREE.Texture.prototype, c0 = TP.clone, d0 = TP.dispose;
+      TP.clone = function () { const t = c0.apply(this, arguments); try { const g = sig(3, 7); t.__ewCl = g; U.clones[g] = (U.clones[g] || 0) + 1; } catch (e) {} return t; };
+      TP.dispose = function () { try { const g = sig(3, 7); this.__ewDi = g; U.disp[g] = (U.disp[g] || 0) + 1; } catch (e) {} return d0.apply(this, arguments); };
       const D = B.device; ['createRenderPipeline', 'createRenderPipelineAsync', 'createShaderModule', 'createBindGroup', 'createBuffer', 'createTexture'].forEach((k) => { const f = D[k]; if (typeof f !== 'function') return; U[k] = 0;
-        D[k] = function () { U[k]++; U.pipes.push([performance.now(), k]); return f.apply(this, arguments); }; });
+        D[k] = function () { U[k]++; U.pipes.push([performance.now(), k]); if ((k === 'createBindGroup' && U[k] % 40 === 0) || (k === 'createBuffer' && U[k] % 8 === 0)) { try { const g = sig(3, 9), M = k === 'createBuffer' ? U.bufs : U.bgs; M[g] = (M[g] || 0) + 1; } catch (e) {} } return f.apply(this, arguments); }; });
     } catch (e) { window.__ewUp = { err: String(e.message) }; } });
-    const upLog = async (label, at) => { try { const r = await page.evaluate((at) => { const U = window.__ewUp; if (!U || U.err) return { err: U && U.err }; const rows = U.rows.filter(x => x[0] >= at), pipes = U.pipes.filter(x => x[0] >= at); const cnt = {}; pipes.forEach(x => cnt[x[1]] = (cnt[x[1]] || 0) + 1); return { rows, cnt }; }, at);
+    const upLog = async (label, at) => { try { const r = await page.evaluate((at) => { const U = window.__ewUp; if (!U || U.err) return { err: U && U.err }; const rows = U.rows.filter(x => x[0] >= at), pipes = U.pipes.filter(x => x[0] >= at); const cnt = {}; pipes.forEach(x => cnt[x[1]] = (cnt[x[1]] || 0) + 1); const out = { rows, cnt, pipesT: pipes.map(x => [x[0] - at, x[1]]), clones: U.clones, disp: U.disp, bgs: U.bgs, bufs: U.bufs }; U.clones = {}; U.disp = {}; U.bgs = {}; U.bufs = {}; return out; }, at);
       if (r.err) { console.log('UPLOADS ' + label + ' failed ' + r.err); return; }
       const by = {}; r.rows.forEach((x) => { const k = x[2] + (x[3] ? ' AGAIN' : ' first'); const e = by[k] || (by[k] = [0, 0]); e[0]++; e[1] += x[1]; });
       console.log('UPLOADS ' + label + ': ' + Object.entries(by).map(([k, e]) => k + ' ' + e[0] + 'x ' + e[1].toFixed(0) + ' ms').join(' · ') + ' · device calls ' + JSON.stringify(r.cnt));
       const tex = {}; r.rows.forEach((x) => { const k = x[6] + (x[3] ? ' AGAIN' : ''); const e = tex[k] || (tex[k] = [0, 0, x[0] - at]); e[0]++; e[1] += x[1]; });
-      console.log(Object.entries(tex).sort((a, b) => b[1][1] - a[1][1]).slice(0, 70).map(([k, e]) => '  ' + e[1].toFixed(0).padStart(6) + ' ms  ' + e[0] + 'x  +' + Math.round(e[2]) + ' ms  ' + k).join('\n'));
+      console.log(Object.entries(tex).sort((a, b) => b[1][1] - a[1][1]).slice(0, 40).map(([k, e]) => '  ' + e[1].toFixed(0).padStart(6) + ' ms  ' + e[0] + 'x  +' + Math.round(e[2]) + ' ms  ' + k).join('\n'));
+      const org = {}; r.rows.forEach((x) => { if (x[2] !== 'updateTexture') return; const e = org[x[7]] || (org[x[7]] = [0, 0]); e[0]++; e[1] += x[1]; });
+      console.log('  WHERE THE SHEETS CAME FROM: ' + Object.entries(org).map(([k, e]) => k + ' ' + e[0] + 'x ' + e[1].toFixed(0) + ' ms').join(' · '));
+      const perSec = {}; r.pipesT.forEach((x) => { if (x[1] !== 'createBindGroup') return; const k = Math.floor(x[0] / 1000); perSec[k] = (perSec[k] || 0) + 1; });
+      console.log('  BIND GROUPS by second after the strike: ' + Object.keys(perSec).sort((a, b) => a - b).map(k => k + 's:' + perSec[k]).join(' '));
+      const top = (m, n) => Object.entries(m || {}).sort((a, b) => b[1] - a[1]).slice(0, n).map(e => '    ' + String(e[1]).padStart(5) + 'x  ' + e[0]).join('\n');
+      console.log('  TEXTURE CLONES since the last print (by stack):\n' + top(r.clones, 8) + '\n  TEXTURE DISPOSES (by stack):\n' + top(r.disp, 8) + '\n  BIND GROUP stacks (1 in 40):\n' + top(r.bgs, 8) + '\n  BUFFER stacks (1 in 8):\n' + top(r.bufs, 6));
     } catch (e) { console.log('UPLOADS ' + label + ' failed ' + String(e.message).slice(0, 200)); } };
     const strike = async (label) => {
       await page.evaluate(() => { window.__ewF = { gaps: [], at: 0, battle: 0, clear: 0, last: 0 }; const F = window.__ewF; const f = (t) => { const n = performance.now(); if (F.last) F.gaps.push([n, n - F.last]); F.last = n;
