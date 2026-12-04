@@ -6303,7 +6303,7 @@ the guest sees the same look. `moved: 1` = a dash: the burst arrives from the sq
 that spell. `fn(sx, sy, p, B, V)`; `V.blind` = the caster is in fog (draw only what stands at the target). The kit: `_ltFrame` (the
 group at the target + `FT` a square, `u` a body, `A` the caster, `f` / `n` the line and its side), `_ltGo(F, B, tail, ticks, onHit, each)`
 (every piece is `tick(el, e, H)`; `e` = ms since the hit), `_ltDecal` / `_ltStand` / `_ltPop` / `_ltSpray` (+ `_ltBlood`, `_ltDust`,
-`_ltRocks`, `_ltFeathers`, `_ltFlames`, `_ltPrints`), each with a `when` = ms from the hit or `{ w: share of the wind-up }`.
+`_ltRocks`, `_ltFeathers`, `_ltPrints`), each with a `when` = ms from the hit or `{ w: share of the wind-up }`.
 Props are real files hung on `_WPN_MODELS` (`_LT_FILES`: the Amazon's spear and shield, the greatsword, the icicles) and warmed by
 race (`_LT_RACE_PROPS`, `window.EW_LT_WARM`). Measured: the spear lies along X, tip at +X; the greatsword along Y, tip at -Y; the
 icicles' tips at -Y (flipped for ground spikes).
@@ -6318,22 +6318,6 @@ with the blow), Last Stand (crack ring, feather spiral, red pillar). Mammoth: Tu
 prints, cracks), Trumpet (a wall of blown snow), Quake (white cracks, real icicles up a square).
 Cast moves: Charge of the Steppe = slot `castShove`; Bolas = Over_Shoulder_Throw, Quick Step = Roll_Dodge, Avenge = Lunge_Spin_Kick,
 Last Stand = Two_Handed_Parry (lib 8). The Mammoth and the mounted Rider keep their own body clips.
-
-**Batch 2, the gate, the witch's kitchen and the helpers (21 spells).** Cherub: Flaming Sword (a burning arc + flame up the body),
-Turned Every Way (a wheel of fire, each of the eight squares left burning as it passes), No Admittance (two real swords come down
-crossed and stand burning, a gold ring shut round the feet), Four Faces (man, lion, ox, eagle: a gold face a blow, `_ltFaceTex`),
-East of Eden (fire down the whole line, one long burn scar). Seraph: Unclean Lips (the live coal laid on the mouth, a brand left),
-With Twain He Covered (two wings of light close over it), The Posts of the Door (two stone posts stand up and shake), Purged (the coal
-comes down, the dark burns off upward), The Burning One (a face of fire opens over the nine squares). Witch: Familiar (soot and black
-feathers), Cauldron (her real pot drops in and boils over a green pool), Hocus Pocus (a band of script tightens three times, green
-fire). Wizard: The Last Page (every page wheels round the target and shuts on it), Spellsteal (a lit page pulled out of the head on a
-violet thread). Beast Tamer: Call the Lion (long grass parts, prints come out), Sic 'Em (a red paw stamped under it, claws both
-sides). Unicorn: Healing Horn. Starfish: Soothe. Bee Queen: Brood (a cell's wax cap bursts). Firefighter: Fireman's Carry (smoke and
-hazard tape at both ends).
-Cast moves (thread 10 named four of these clips the same morning: a clip has ONE setting, the first row's, so these rows carry
-thread 10's trim and strike, copied word for word): Turned Every Way = Double_Blade_Spin, No Admittance = Block1 (lib 8); Four Faces =
-Punch_Combo_4, East of Eden = golf_drive, Cauldron = kettlebell_swing, Spellsteal = open_door, Sic 'Em =
-Archery_Aim_with_Lateral_Scan (lib 13). The Seraph keeps its own body clips.
 
 **The probe.** `playtest_longtail.js` (playtest_beasts.js with a plan a spell): `RACE="a,b" ACTS="race:spellId,…" PLAN='{"spell":["self"|"foe"|"pal"|"tile", gap, tileDx]}'
 MARKS=auto STEP=200 TAG=x node playtest_longtail.js`; `GUEST=1` replays only the relayed beats; it prints a `BEATS` line a spell.
