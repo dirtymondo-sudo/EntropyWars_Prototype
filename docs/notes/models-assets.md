@@ -3140,3 +3140,13 @@ teeth, lashes), hair `mh_elvs_ashley_may_hair` fitted to her head and rigid on H
 >= 0.5). Tubes are bevelled curves laid on her skin by plane cuts + front/back ray projections, skinned by nearest-vertex weight
 transfer. The Meshy box (project files neon-sign-girl/models/box_1.glb) shrunk to 10.5 cm, textures 256 px, rigid on Spine01 at the
 navel. MPFB bone names = Meshy's, so the shared library moves her. The hair's fringe over her face is cut (faces near the middle, brow to nose height) so the face tubes read. EVERY MATERIAL HAS ITS OWN BASE COLOUR: the optimizer (gltf-transform dedup) merged the identical ones and the tubes drew as the hidden body once. How the game draws it: champions-combat.md "THE NEON SIGN GIRL".
+
+## THE GATE CLASSROOM PROPS (2026-12-04, mondo: "use meshy to make the overhead projector and anything else that we dont have")
+Twelve files in `Assets/world/props/meshy/classroom/`, catalogue group `Meshy props · the GATE classroom` (data.js, beside `library_ladder`).
+Six Meshy models (concept nano-banana-pro -> image-to-3D, `/mnt/project-files/gate-classroom/gen.py concept|model <key>`):
+`overhead_projector` (0.68 m, the head throws at +Z), `gate_cupboard` (waist-high, 1.64 x 0.47 m, open side +Z), `gate_games_shelf`
+(1.25 m high), `board_game_stack` (0.32 m; at 1,200 triangles Meshy gave loose shards, 4,000 holds), `school_pc_table` (1.9 x 0.76 m),
+`projector_sheet` (a tacked bed sheet, 3.0 x 2.3 m, a flat wall piece). Six posters `gate_poster_hang|solar|read|map|pyramid|think`:
+a Meshy text-to-image print (`gen.py poster <key>`; ask for "the flat 2D print file, not a photo of a poster" or it comes back as a
+photographed object) on a 0.6 x 0.8 m board written by `mkposter.py <png> <glb>` (plain Python, face +Z; the catalogue stands them 1 m high).
+Optimized copies: the six models KTX2 + meshopt, the posters kept as they are (OPTIMIZE_KEPT.json). The room: areas-complexes.md "THE GATE CLASSROOM".

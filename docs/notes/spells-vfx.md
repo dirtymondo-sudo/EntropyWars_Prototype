@@ -6288,6 +6288,59 @@ arms) or the Occulus (its own slots). The strike of each is set to the clip's ow
   cast clip and details, the picture is close to the old one. Dragon Breath, Dragonfire, Atomic Breath and Car Toss were strong on the
   capture sheet and were left alone.
 
+## THE LONG TAIL (2026-12-04, spell polish thread 9 "the long tail"; plan: Claude Doc "Spell Polish Audit and Plan")
+
+Every race with one or two below-par spells that no other polish thread holds, and the units added after the audit sheet was made
+(mondo 12-04: "we have added more units since then"). The audit was run again on the day's code (161 weak rows in 80 races); the
+shape-shifters with their own wiring (Black Goo, Claymation, Glass Saint, Hourglass Girl, Neon Sign Girl, Tangram, Topiary) and the
+seven 2D-only races are left out. Code: three-vfx-effects.js block "🗡🦖🦣 THE LONG TAIL" (after THE HELL, MIND AND ALIEN POLISH, before
+the module's `return {`), one named sub-block a batch. Kill switch `window.EW_NO_LONGTAIL_VFX`. No sound was added (mondo: no
+code-generated sounds). No rule or number changed. No Meshy order: every prop was already in MODEL_LIST.md.
+
+**How a look rides.** `_ltReg(id, fn, opts)` is thread 6's `_hxReg` under this block's own switch: ONE function a spell, started on the
+WINDUP beat (`_BUG_ON_WINDUP`), told the true hit by the BURST beat (`_CHPG_ON_BURST`); both ride `fire()`, which online.js relays, so
+the guest sees the same look. `moved: 1` = a dash: the burst arrives from the square the caster ran to, so it takes any live beat of
+that spell. `fn(sx, sy, p, B, V)`; `V.blind` = the caster is in fog (draw only what stands at the target). The kit: `_ltFrame` (the
+group at the target + `FT` a square, `u` a body, `A` the caster, `f` / `n` the line and its side), `_ltGo(F, B, tail, ticks, onHit, each)`
+(every piece is `tick(el, e, H)`; `e` = ms since the hit), `_ltDecal` / `_ltStand` / `_ltPop` / `_ltSpray` (+ `_ltBlood`, `_ltDust`,
+`_ltRocks`, `_ltFeathers`, `_ltFlames`, `_ltPrints`), each with a `when` = ms from the hit or `{ w: share of the wind-up }`.
+Props are real files hung on `_WPN_MODELS` (`_LT_FILES`: the Amazon's spear and shield, the greatsword, the icicles) and warmed by
+race (`_LT_RACE_PROPS`, `window.EW_LT_WARM`). Measured: the spear lies along X, tip at +X; the greatsword along Y, tip at -Y; the
+icicles' tips at -Y (flipped for ground spikes).
+
+**Batch 1, Hyperbolea (20 spells).** Amazon: Spear Thrust (bronze streak down the line, a gash a square), Shield Wall (five real
+shields rise in an arc), Javelin (the real spear thrown, left quivering in the floor), Charge of the Steppe (the shield ahead on a dust
+wake). Barbarian: Cleave (a steel half-ring over the 3x3), Leap (the greatsword falls point first and stays stuck in a crack), Blood Up
+(red crescents, veins, skulls over the provoked), Whirlwind (the real blade orbits twice). Rider: Pounce (prints + two sickle claws),
+Tail Sweep, Run Down (prints and dust banks, a hit a body passed), Pack Roar (six raptor heads at the edge), and the four ON-FOOT rows:
+Bolas (three rocks on cords, a band shut on the legs), Quick Step (an escape look, `_ESC_LOOKS`), Avenge (a pale raptor head bites
+with the blow), Last Stand (crack ring, feather spiral, red pillar). Mammoth: Tusk Toss (two tusks up under the body), Stampede (round
+prints, cracks), Trumpet (a wall of blown snow), Quake (white cracks, real icicles up a square).
+Cast moves: Charge of the Steppe = slot `castShove`; Bolas = Over_Shoulder_Throw, Quick Step = Roll_Dodge, Avenge = Lunge_Spin_Kick,
+Last Stand = Two_Handed_Parry (lib 8). The Mammoth and the mounted Rider keep their own body clips.
+
+**Batch 2, the gate, the witch's kitchen and the helpers (21 spells).** Cherub: Flaming Sword (a burning arc + flame up the body),
+Turned Every Way (a wheel of fire, each of the eight squares left burning as it passes), No Admittance (two real swords come down
+crossed and stand burning, a gold ring shut round the feet), Four Faces (man, lion, ox, eagle: a gold face a blow, `_ltFaceTex`),
+East of Eden (fire down the whole line, one long burn scar). Seraph: Unclean Lips (the live coal laid on the mouth, a brand left),
+With Twain He Covered (two wings of light close over it), The Posts of the Door (two stone posts stand up and shake), Purged (the coal
+comes down, the dark burns off upward), The Burning One (a face of fire opens over the nine squares). Witch: Familiar (soot and black
+feathers), Cauldron (her real pot drops in and boils over a green pool), Hocus Pocus (a band of script tightens three times, green
+fire). Wizard: The Last Page (every page wheels round the target and shuts on it), Spellsteal (a lit page pulled out of the head on a
+violet thread). Beast Tamer: Call the Lion (long grass parts, prints come out), Sic 'Em (a red paw stamped under it, claws both
+sides). Unicorn: Healing Horn. Starfish: Soothe. Bee Queen: Brood (a cell's wax cap bursts). Firefighter: Fireman's Carry (smoke and
+hazard tape at both ends).
+Cast moves (thread 10 named four of these clips the same morning: a clip has ONE setting, the first row's, so these rows carry
+thread 10's trim and strike, copied word for word): Turned Every Way = Double_Blade_Spin, No Admittance = Block1 (lib 8); Four Faces =
+Punch_Combo_4, East of Eden = golf_drive, Cauldron = kettlebell_swing, Spellsteal = open_door, Sic 'Em =
+Archery_Aim_with_Lateral_Scan (lib 13). The Seraph keeps its own body clips.
+
+**The probe.** `playtest_longtail.js` (playtest_beasts.js with a plan a spell): `RACE="a,b" ACTS="race:spellId,…" PLAN='{"spell":["self"|"foe"|"pal"|"tile", gap, tileDx]}'
+MARKS=auto STEP=200 TAG=x node playtest_longtail.js`; `GUEST=1` replays only the relayed beats; it prints a `BEATS` line a spell.
+A probe takes its scripts from ITS OWN folder, so an honest "before" is the probe run from a second worktree of the unchanged commit
+with its own server (`git worktree add ../ew_before HEAD`, `PORT=3001`). Two browsers at once is this container's limit (a third is
+killed for memory). Sheets before and after: project files `spell-polish/longtail/`.
+
 ## THE STRONG SPELLS' CASTS (2026-12-04, spell polish thread 10 "Give strong spells their own cast clips"; plan: Claude Doc "Spell Polish Audit and Plan")
 mondo: "okay do the last 3 batches" + "also we have added more units since then, check the project handoff in the repo".
 Cast clips ONLY: no look, no rule, no number changes. A spell whose look is strong or ok but whose cast was one of the seven stock casts
@@ -6349,55 +6402,16 @@ NEW CLIP SETTINGS (first use here; a later row naming the clip must repeat them)
 | Punch_Combo_5 | 3 | 1.3 | 0.6-2.4 | 1.54 |  |
 THE ROWS, by clip: Over_Shoulder_Throw: goSuplex; Jumping_Head_Scissor_Takedown: goPiledriver; Push_Forward_and_Stop: nrInvisibleBox; Finger_Wag_No: nrShhh; Punch_Combo_4: nrSilentTreatment; Female_Crouch_Pick_Throw_Forward: goPocketSand; Punch_Combo_5: goDogpile; Wave_for_Help: pzOverHere; Punch_Combo_2: pzDynamicDuo; Gesture_with_Hand_on_Gun: pzFreezePolice, sigShowdown; Grip_and_Throw_Down: pzFelonyTakedown; Heavy_Hammer_Swing: nrHotPan, sigHalligan; Stand_and_Drink: nrTasteTest; Jazz_Hands_inplace: nrFlambe; golf_drive: lpShillelagh; jazz_danc: lpRainbowRoad; Pop_Dance_LSA2: pzPaparazziFlash; Denim_Pop_Dance: pzChartTopper; Boom_Dance: racePopMicDrop; OMG_Groove: sigLastDance; Bubble_Dance: raceDarkLullaby; FunnyDancing_02: bbGibberish; Cardio_Dance: nrInservice; Kneel_on_One_Knee_and_Stand: nrCPR; Torch_Look_Around: nrOnDuty; Lunge_Spin_Kick: nrTailSweep, dcTailSweep; Roll_Dodge: nrDeathRoll; Shield_Push_Left: goShoulderThrough; Show_Both_Arm_Muscles: goCantStopMe; Boxing_Guard_Step_Knee_Strike: sigInterrogation; Forward_Roll_and_Fire: spyLipstickPistol; Sword_Judgment: raceCrusade; Double_Blade_Spin: nrRoninsWake; Two_Handed_Parry: nrSaltProof; Electrocution_Reaction: goNuclearPulse; Shake_It_Off_Dance: nrHurricaneParty; Flying_Fist_Kick: acStuntDouble; Step_in_High_Kick: hpSnatch; Double_kick_forward: nrStoopDive; Backflip_and_Hooks: goRaptorialStrike; Handstand_Flip: raceVault; Wall_Flip: goCathedralPerch; Swing_on_Rope_to_Ground: raceWebSwing; Cheer_with_One_Hand_Up: nrCard; Block1: nrTimeout; Angry_Ground_Stomp: goUnderfoot.
 
-## THE LONG TAIL (2026-12-04, spell polish thread 9 "the long tail"; plan: Claude Doc "Spell Polish Audit and Plan")
+### Batch 2 (57 rows): priests, angels, the undead, wizards, the office
+NEW CLIP SETTINGS (first use here):
+| clip | lib | ts | trim (s) | strikeAt | pinXZ |
+|---|---|---|---|---|---|
+| Dodge_and_Counter | 8 | 1.25 | 3.9-5.6 | 4.9 | yes |
+| Block2 | 8 | 1.15 | whole | 0.45 |  |
+| Mummy_Stagger | 7 | 1.4 | 2.9-4.8 | 3.87 |  |
+DROPPED AFTER THE PROOF (the clip did not play, or a move cut it short; they stay on the stock cast): raceSacrifice, raceWingsOfMercy, sigKneel, nrOverdue.
+THE ROWS, by clip: Wave_One_Hand: pzHolyWater; Talk_with_Left_Hand_Raised: pzLastRites, nrPickACard; Cheer_with_Both_Hands_Up: raceDivineLight; Left_Slash: goRulerSmack; Finger_Wag_No: goVowOfSilence, pzCounterspell, nrShush; Dont_You_Dare: goPenance, goKneel; Bass_Beats: pzSpiritAnimal; Arm_Circle_Shuffle: pzCallTheAncestors; Female_Crouch_Pick_Up_Place_Side: raceHerbalRemedy; Sit_Cross_Legged_on_Floor: raceAyahuascaRetreat; Cheer_with_One_Hand_Up: raceSmite; Left_Hook_from_Guard: goGiantsHand; Heavy_Hammer_Swing: goAzazelsForge; Crouch_and_Push_Forward: goDevourMankind; Shouting_Angrily: raceWrathOfTheWatchers; Block2: sigShelteringWings; Stand_and_Drink: sigLastTrumpet; Zombie_Scream: raceFallenGrace; Neck_Slashing_Gesture: sigForsaken, nrForeclose; Jump_and_Slam_Back_Down: sigMorningStar; Talk_Passionately: sigSermon; Motivational_Cheer: sigAscensionDay; Formal_Bow: nrThoughtsAndPrayers; Stand_Talking_Angry: nrExcommunication; Step_Forward_and_Push: nrLayingOnHands; Rightward_Spin: sigMummify; Call_Gesture: sigAmmit; Crouch_Charge_and_Throw: mmLinenBind; Mummy_Stagger: mmTombCurse; Collect_Object: mmEmbalm, nrAcquisition; Phone_Call_Gesture: goGraveWhisper; Reaping_Swing: goSoulHarvest; Arise: raceRigormortis; Pull_Radish: racePlaguefield; Gentlemans_Bow: pzHatMan; Dodge_and_Counter: pzCornerOfYourEye; Crouch_Pull_and_Throw: raceShadowBind; Personalized_Gesture: sigWitherStarlight; Punch_Forward_with_Both_Fists: sigLastLight; Scheming_Hand_Rub: goCrushingWill, nrSleightOfHand; Punch_Combo_1: pzMagicMissile; Magic_Genie: raceArcaneBlast; Shrug: pzDebunked, nrLayoffs; Talk_with_Left_Hand_on_Hip: pzFinalExam; Checkout_Gesture: nrLateFee; Agree_Gesture: nrLineOfCredit; Phone_Conversation: nrShortSell; Talk_with_Hands_Open: nrDisrupt; Weapon_Combo: nrSawInHalf.
 
-Every race with one or two below-par spells that no other polish thread holds, and the units added after the audit sheet was made
-(mondo 12-04: "we have added more units since then"). The audit was run again on the day's code (161 weak rows in 80 races); the
-shape-shifters with their own wiring (Black Goo, Claymation, Glass Saint, Hourglass Girl, Neon Sign Girl, Tangram, Topiary) and the
-seven 2D-only races are left out. Code: three-vfx-effects.js block "🗡🦖🦣 THE LONG TAIL" (after THE HELL, MIND AND ALIEN POLISH, before
-the module's `return {`), one named sub-block a batch. Kill switch `window.EW_NO_LONGTAIL_VFX`. No sound was added (mondo: no
-code-generated sounds). No rule or number changed. No Meshy order: every prop was already in MODEL_LIST.md.
-
-**How a look rides.** `_ltReg(id, fn, opts)` is thread 6's `_hxReg` under this block's own switch: ONE function a spell, started on the
-WINDUP beat (`_BUG_ON_WINDUP`), told the true hit by the BURST beat (`_CHPG_ON_BURST`); both ride `fire()`, which online.js relays, so
-the guest sees the same look. `moved: 1` = a dash: the burst arrives from the square the caster ran to, so it takes any live beat of
-that spell. `fn(sx, sy, p, B, V)`; `V.blind` = the caster is in fog (draw only what stands at the target). The kit: `_ltFrame` (the
-group at the target + `FT` a square, `u` a body, `A` the caster, `f` / `n` the line and its side), `_ltGo(F, B, tail, ticks, onHit, each)`
-(every piece is `tick(el, e, H)`; `e` = ms since the hit), `_ltDecal` / `_ltStand` / `_ltPop` / `_ltSpray` (+ `_ltBlood`, `_ltDust`,
-`_ltRocks`, `_ltFeathers`, `_ltFlames`, `_ltPrints`), each with a `when` = ms from the hit or `{ w: share of the wind-up }`.
-Props are real files hung on `_WPN_MODELS` (`_LT_FILES`: the Amazon's spear and shield, the greatsword, the icicles) and warmed by
-race (`_LT_RACE_PROPS`, `window.EW_LT_WARM`). Measured: the spear lies along X, tip at +X; the greatsword along Y, tip at -Y; the
-icicles' tips at -Y (flipped for ground spikes).
-
-**Batch 1, Hyperbolea (20 spells).** Amazon: Spear Thrust (bronze streak down the line, a gash a square), Shield Wall (five real
-shields rise in an arc), Javelin (the real spear thrown, left quivering in the floor), Charge of the Steppe (the shield ahead on a dust
-wake). Barbarian: Cleave (a steel half-ring over the 3x3), Leap (the greatsword falls point first and stays stuck in a crack), Blood Up
-(red crescents, veins, skulls over the provoked), Whirlwind (the real blade orbits twice). Rider: Pounce (prints + two sickle claws),
-Tail Sweep, Run Down (prints and dust banks, a hit a body passed), Pack Roar (six raptor heads at the edge), and the four ON-FOOT rows:
-Bolas (three rocks on cords, a band shut on the legs), Quick Step (an escape look, `_ESC_LOOKS`), Avenge (a pale raptor head bites
-with the blow), Last Stand (crack ring, feather spiral, red pillar). Mammoth: Tusk Toss (two tusks up under the body), Stampede (round
-prints, cracks), Trumpet (a wall of blown snow), Quake (white cracks, real icicles up a square).
-Cast moves: Charge of the Steppe = slot `castShove`; Bolas = Over_Shoulder_Throw, Quick Step = Roll_Dodge, Avenge = Lunge_Spin_Kick,
-Last Stand = Two_Handed_Parry (lib 8). The Mammoth and the mounted Rider keep their own body clips.
-
-**Batch 2, the gate, the witch's kitchen and the helpers (21 spells).** Cherub: Flaming Sword (a burning arc + flame up the body),
-Turned Every Way (a wheel of fire, each of the eight squares left burning as it passes), No Admittance (two real swords come down
-crossed and stand burning, a gold ring shut round the feet), Four Faces (man, lion, ox, eagle: a gold face a blow, `_ltFaceTex`),
-East of Eden (fire down the whole line, one long burn scar). Seraph: Unclean Lips (the live coal laid on the mouth, a brand left),
-With Twain He Covered (two wings of light close over it), The Posts of the Door (two stone posts stand up and shake), Purged (the coal
-comes down, the dark burns off upward), The Burning One (a face of fire opens over the nine squares). Witch: Familiar (soot and black
-feathers), Cauldron (her real pot drops in and boils over a green pool), Hocus Pocus (a band of script tightens three times, green
-fire). Wizard: The Last Page (every page wheels round the target and shuts on it), Spellsteal (a lit page pulled out of the head on a
-violet thread). Beast Tamer: Call the Lion (long grass parts, prints come out), Sic 'Em (a red paw stamped under it, claws both
-sides). Unicorn: Healing Horn. Starfish: Soothe. Bee Queen: Brood (a cell's wax cap bursts). Firefighter: Fireman's Carry (smoke and
-hazard tape at both ends).
-Cast moves (thread 10 named four of these clips the same morning: a clip has ONE setting, the first row's, so these rows carry
-thread 10's trim and strike, copied word for word): Turned Every Way = Double_Blade_Spin, No Admittance = Block1 (lib 8); Four Faces =
-Punch_Combo_4, East of Eden = golf_drive, Cauldron = kettlebell_swing, Spellsteal = open_door, Sic 'Em =
-Archery_Aim_with_Lateral_Scan (lib 13). The Seraph keeps its own body clips.
-
-**The probe.** `playtest_longtail.js` (playtest_beasts.js with a plan a spell): `RACE="a,b" ACTS="race:spellId,…" PLAN='{"spell":["self"|"foe"|"pal"|"tile", gap, tileDx]}'
-MARKS=auto STEP=200 TAG=x node playtest_longtail.js`; `GUEST=1` replays only the relayed beats; it prints a `BEATS` line a spell.
-A probe takes its scripts from ITS OWN folder, so an honest "before" is the probe run from a second worktree of the unchanged commit
-with its own server (`git worktree add ../ew_before HEAD`, `PORT=3001`). Two browsers at once is this container's limit (a third is
-killed for memory). Sheets before and after: project files `spell-polish/longtail/`.
+### Batch 3 (67 rows): the shared library spells
+NOT GIVEN A CAST (the clip did not play, a move cut it short, or the row is an old many-line row; they stay on the stock cast): guardSlash, revive1, thunder1, pollinate, wateringCan, lullaby, poisonDart.
+THE ROWS, by clip: the verb `roar`: raceScreech, raceScareOff; Zombie_Scream: raceSonicBoom, raceSpout, raceVenomSpit; the verb `hook`: raceCrackTheWhip, raceThornlash; Rightward_Spin: raceCocoon, raceEyeOfTheStorm; the verb `jab`: raceNeedleWork, racePressurePoint; Neck_Slashing_Gesture: raceHemorrhage; the verb `drain`: raceExsanguinate; Triple_Combo_Attack: raceEightfoldLash; baseball_pitching: raceAcidFlask; Personalized_Gesture: raceChainReaction; Angry_Ground_Stomp: raceSystemCrash; Push_Forward_and_Stop: raceWaterJet; Arm_Circle_Shuffle: raceMaelstrom; Kneel_on_One_Knee_and_Stand: raceQuicksand; the verb `push`: raceSimoom; Crouch_Charge_and_Throw: raceBrokenHalo, raceVineWhip; Skill_02: raceCombust; Relax_arms_then_strike_battle_pose: raceInferno; the verb `psychic`: raceStrangeLoop, raceMindBlank; the verb `lantern`: raceBlueBeam; Crouch_and_Push_Forward: raceHornHook; the verb `thrust`: raceLance; Left_Jab_from_Guard: raceShatter; the verb `skyward`: raceHailstorm, raceTornado; the verb `rise`: raceGlacierBreak, raceLunarRegeneration; Shield_Push_Left: raceShieldBash; Punch_Pose: raceStaticShock; Wave_for_Help: raceChainLightning; Cheer_with_Both_Hands_Up: raceTempest; Mirror_Viewing: raceHallOfMirrors; Dont_You_Dare: raceHarbinger; Talk_with_Hands_Open: raceMiasma; the verb `curse`: raceVenomBurst, raceEvilEye; Female_Crouch_Pick_Up_Place_Side: raceHogtie; Left_Slash: raceTendrilWhip, raceCrosswind; Motivational_Cheer: raceEverybodyUp; Double_Combo_Attack: raceVivisection; Step_Forward_and_Push: raceGale; Arise: raceUpdraft; Crouch_Pull_and_Throw: raceGrab, raceRustle; Joyful_Dance_with_Hand_Sway: raceRejuvenation; Female_Crouch_Pick_Throw_Forward: raceBumperCrop; Call_Gesture: raceRoundUp; Collect_Object: raceSwipe; Male_Bend_Over_Pick_Up: raceSnowFort; the verb `slash`: raceOpenVein; the verb `kinetic`: raceArterialSpray; the verb `touch`: raceConduction; Kick_a_Soccer_Ball: raceBallLightning; Cheer_with_One_Hand_Up: raceBoltFromTheBlue; Pull_Radish: raceOvergrowth; Jump_and_Slam_Back_Down: raceWrathOfTheWild; Wave_One_Hand: raceSquall; the verb `cheer`: raceTailwind.
