@@ -7349,7 +7349,6 @@
                         + (checks ? `<div class="hq-row-checks">${checks}</div>` : '') + '</div>';
                 });
                 html += '</div>';
-                if (unbuilt > 0) html += `<p class="hq-panel-note">${unbuilt} THRESHOLD${unbuilt === 1 ? '' : 'S'} IN THIS BAY NOT YET BUILT — a site’s door is built by Otto once the site is STABILIZED (every win condition filed from inside it). Find the site in the field: the seams, the roads, the hubs.</p>`;
                 if (st === 'sealed') html += '<p class="hq-panel-note">SEALED — this bay opens with a story chapter. The planks stay up.</p>';
                 else if (st === 'clearance') html += `<p class="hq-panel-note">${_hqGateText(d, cl, profile)}</p>`;
                 else html += '<p class="hq-panel-note">CROSS ▸ Δ = Arena, 4v4 on the site’s 8×8 board, the CPU fielding the entities on file for it. DEEP = the full map. Each ☐ is a win condition still to be filed for the threshold; all three turn it green.</p>';
@@ -8623,7 +8622,7 @@
         }
         function _zmWhyNot(T) {
             if (!T) return 'THIS PLOT IS NOT ON THE MAP TABLE';
-            if (!_hqRoomExists(T.room)) return 'THIS PLACE IS NOT BUILT YET';
+            if (!_hqRoomExists(T.room)) return 'LOCKED';
             if (_hqRetiredTo(T.room)) return 'THIS ROOM WAS REBUILT · THE MAP PICTURE IS OLD';
             if (T.room !== _hqCurRoom && !_hqMapCharted(T.room)) return 'UNCHARTED · WALK A DOOR TO IT FIRST';
             if (typeof ThreeRenderer === 'undefined' || !ThreeRenderer.hq || typeof ThreeRenderer.hq.goSpot !== 'function') return 'THE WALK IS NOT RUNNING';
