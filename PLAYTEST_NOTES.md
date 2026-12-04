@@ -10902,3 +10902,11 @@ Notes: docs/notes/spells-vfx.md "THE HAND ORBIT".
 `MAP=<id> SPELLS=all|id,id TIMES=c1400,h150,h700 TAG=<name> [W=800 H=450] node playtest_demiurge.js`: a real VS CPU match with both Demiurge forms on P1;
 it stands the caster and three foes on a flat spot, casts each spell and holds the page at each mark (`cN` after the cast, `hN` after the real hit).
 Use `prebuilt_holosim` to iterate (4-6 fps here; the Stadium is 1 fps). Never park a unit on a NaN square: its body never comes back.
+
+## THE FREED SHEET PROBE (2026-12-04) — playtest_freedtex.js
+A VS CPU board on WebGPU (`EW_PROBE_HEADFUL=1 EW_PROBE_GL=webgpu GPU=webgpu xvfb-run -a node playtest_freedtex.js`; headless WebGPU
+throws "Instance dropped in popErrorScope" and counts nothing). MODE=raw destroys drawn sheets' GPU copies (the positive control:
+the GPU error count must grow, then stop with THE FREED SHEET HEAL); MODE=dispose disposes them the way the memory budget does;
+MODE=sweep lets the budget's own sweep run in the fight (FLAGS=EW_MEM_MB=60). It prints `ThreeRenderer.gpuStatus()`'s GPU error
+count, `ThreeRenderer.freedSheets()` and DEAD: the draws that still bind a destroyed GPU copy. playtest_handover.js now honours
+EW_PROBE_HEADFUL (a field fight on WebGPU in the cloud). Notes: rendering-loading-perf.md "THE FREED SHEET HEAL".
