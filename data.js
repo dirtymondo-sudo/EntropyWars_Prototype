@@ -99881,7 +99881,7 @@ function hqTexBuildingRows(f) {
     /* THE PACK BUILDINGS (2026-11-03): a pack model's height is its own at the footprint's width (its roof slab, its parapet), never the storeys */
     const PK = hqTexbPack(f), H = PK ? PK.roof * w / PK.w : st * R.texStorey;
     const P = (lx, lz) => [_hqR4(f.x + lx * c - lz * s), _hqR4(f.z + lx * s + lz * c)];
-    const hw = w / 2 - t / 2, hd = d / 2 - t / 2, top = PK ? y0 + PK.h * w / PK.w : y0 + H + R.texParapet, of = rel ? f : null;
+    const hw = w / 2 - t / 2, hd = d / 2 - t / 2, top = PK ? y0 + PK.h * w / PK.w : y0 + H + (f.skin === false ? 0.02 : R.texParapet), of = rel ? f : null;   // THE SOLID LOOK (2026-12-04): a `skin: false` row draws no parapet of its own (its look's is solid by its own triangles), so its unseen walls stop at the roof: they stood 0.45 m over it, a lip nobody could see round every such roof
     const C = [P(-hw, -hd), P(hw, -hd), P(hw, hd), P(-hw, hd)], out = [];
     const gw = (a, b, lift) => { const r = { k: 'wall', x0: a[0], z0: a[1], x1: b[0], z1: b[1], t, y: top, ghost: true, rail: false, texb: f.id || true, texbOf: of }; if (lift) r.lift = lift; out.push(r); };
     const D = f.hollow && !hqTexbPrism(f) && !hqTexbPackShut(f) ? hqTexbDoor(f) : null;   // a prism building stays solid (its sprite faces have no doorway to cut); a pack building too
