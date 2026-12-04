@@ -6335,6 +6335,34 @@ thread 10's trim and strike, copied word for word): Turned Every Way = Double_Bl
 Punch_Combo_4, East of Eden = golf_drive, Cauldron = kettlebell_swing, Spellsteal = open_door, Sic 'Em =
 Archery_Aim_with_Lateral_Scan (lib 13). The Seraph keeps its own body clips.
 
+**Batch 3, the blessings, the shields and the plain buffs of the older races (20 spells).** Each rode a shared aura (a gold glow, a
+blue ring: the same for a priest as for a pirate). Djinn: Wish Granted (lamp smoke round the ally, three stars over the head, one goes
+off). Fairy: Sparkle (gold dust shaken over the ally, left twinkling round the feet). Gargoyle: Stoneform (grey courses close up the
+body, a crack ring). Juggernaut: Thick Hide (three dark plates from the ground up). Fortune Teller: Seance (pale hands come up in a
+ring, blue candle flames). Mermaid: Tidal Blessing (a sleeve of water climbs the ally and breaks over the head). Nephilim: Holy Bulwark
+(pillars of gold light round the nine squares, a shield mark a square). Nordic: Light Shield (the seven sisters, a pale lattice drawn
+down). Orb of Light: Luminous Shield (red, green and blue rings settle on every ally's square). Pirate: Yo Ho (a rum-gold wave across
+the deck). Priest: Blessing (a gold cross drawn stroke by stroke), Prayer (two hands of light laid together, gold bars shut under
+them), Absolution (water thrown in three casts, the dark comes off in flakes, white feathers). Seraphim: Rapture (a shaft of light,
+rings and feathers go UP). Shadow Entity: Phase Shift (the dark draws in, the eyes go last). Superhero: Invulnerable (a gold star
+breaks on the chest, bands of the colours). Robin Hood: Steal from the Rich (coins run from the victim to him), Piercing Arrow (one
+green-fletched streak the whole line). Santa: White Christmas (a squall of snow over the nine squares). Virus: Self-Replicate (one
+ring pinched into two, the copy pulled across on a thread).
+`F.Ht` is the square's top, well over a short body's head: a thing meant to stand AT the head goes at `h * 0.8`, not `h + u * x`
+(the cross, the hands and the seven stars first drew a body's height too high).
+Written, captured and DROPPED because the look already there was as good or better: Siege Mode (Mech: braces + hazard corners),
+Red Eyes (Mothman: two red orbs), Heat Death (Cosmic Wraith: the dome + hazard floor), Summon Sandstorm (a shared row with a twister).
+
+**Batch 4, what the before sheets of the older tail showed (4 spells).** Artist: Self-Portrait (the unveiling: a gilt frame flashes
+round the picture, the red cloth drops, flashbulbs). Flower Girl: Hay Fever (a yellow pollen cloud rolls over the 3x3 and settles on
+every body). Fairy: Fairy Dust (a glittering ring three squares wide, every friend in it drawn up in a spiral of stars). Haunted Doll:
+Play With Me (musical chairs: a ring of notes round both squares stops dead at the swap).
+**What the capture sheet decided for the rest.** The audit's 161 weak rows overcount: it reads the row's main look and misses looks
+that ride a sub-beat (`:dash`, `:swap`, the L4 / L5 wires). Captured before any work, these already had a look of their own and were
+LEFT: No Mercy, Shackle, Cup of Forgetting, Lunar Lander, Tsunami, Balloon Dog, Phase Walk, Whistle, Plasma Cannon, Infernal Waltz,
+Gore Charge, the Hydra's three, Brutal Slam, Sedative, Agent Vanish, Porch Light, Resonance Pulse, Prism Burst, Pick a Number,
+Infernal Decree, Anchor. So: capture first, build only what the sheet shows weak.
+
 **The probe.** `playtest_longtail.js` (playtest_beasts.js with a plan a spell): `RACE="a,b" ACTS="race:spellId,…" PLAN='{"spell":["self"|"foe"|"pal"|"tile", gap, tileDx]}'
 MARKS=auto STEP=200 TAG=x node playtest_longtail.js`; `GUEST=1` replays only the relayed beats; it prints a `BEATS` line a spell.
 Speed (12-04): viewport 960x540 (`VIEW_W` / `VIEW_H`) and THE FRAME DIVIDER (`FRAMEDIV`, default 3) = 1 to 2 minutes a spell; two browsers at once at most (a third is killed for memory); never edit a game script while a probe is loading its page (CODE MISMATCH); a checkout over 60 min behind main serves the STALE page and the probe dies at `_goToVsCpu`: merge main first. The friend stands a square north-east (in range 2); a heal needs `["pal", gap]` in PLAN.
