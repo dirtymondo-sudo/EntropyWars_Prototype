@@ -49057,6 +49057,24 @@ const ThreeRenderer = (function () {
             try { im.close(); _mmBmpClosed++; _mmBmpClosedB += b; } catch (x) {}
         }
     }
+    /* THE WORN LOOKS STAY (2026-12-04, mondo's black battle on WebGPU: "Texture with '' label has been destroyed" in Queue::submit,
+       after "[MEM] 1418 of 700 MB, dropping 48 idle file(s)"). A file counts as idle when nothing drawn holds its SHAPES, but a
+       drawn thing can still wear its LOOK: a static batch draws the file's material on a merged shape of its own, a copy keeps the
+       file's sheets. Dropping the file disposed those looks and sheets under it; the classic renderer simply uploads a disposed
+       sheet again, the node renderer kept drawing the freed GPU copy (see THE FREED SHEET HEAL) and every frame's submit was
+       refused: a black screen. A drop now leaves every material the last worn walk saw on a drawn thing, and every sheet such a
+       material (or a drawn thing directly) wears, alone; the rest of the file goes as before. Off: window.EW_MM_DISPOSE_WORN. */
+    function _mmKeepWorn(mats, texs) {
+        var W = _mmWornRef;
+        if (!W || (typeof window !== 'undefined' && window.EW_MM_DISPOSE_WORN)) return { mats: mats, texs: texs };
+        var keep = new Set();
+        for (var i = 0; i < mats.length; i++) { var m = mats[i]; if (!m || !W.has(m)) continue; keep.add(m); for (var k in m) { var t = m[k]; if (t && t.isTexture) keep.add(t); } }
+        for (var j = 0; j < texs.length; j++) if (W.has(texs[j])) keep.add(texs[j]);
+        if (!keep.size) return { mats: mats, texs: texs };
+        _mmWornKept += keep.size;
+        return { mats: mats.filter(function (x) { return !keep.has(x); }), texs: texs.filter(function (x) { return !keep.has(x); }) };
+    }
+    var _mmWornKept = 0;
     function _mmEvict(url) {
         var e = _miscModelCache[url]; if (!e || !e.root) return 0;
         var geos = [], mats = [], texs = [];
@@ -49071,6 +49089,7 @@ const ThreeRenderer = (function () {
             _hqPropTintCache.forEach(function (tm, tk) { if (tk.indexOf(m.uuid + '|') === 0) { _hqPropTintCache.delete(tk); if (mats.indexOf(tm) < 0) mats.push(tm); } });   // THE CROPS VARY: its tinted twins
         });
         mats.forEach(function (m) { for (var k in m) { var t = m[k]; if (t && t.isTexture && texs.indexOf(t) < 0) texs.push(t); } });
+        var KW = _mmKeepWorn(mats, texs); mats = KW.mats; texs = KW.texs;   // THE WORN LOOKS STAY
         texs.forEach(function (t) { var dm = _cutoutDepthMats.get(t); if (dm) { _cutoutDepthMats.delete(t); try { dm.dispose(); } catch (x) {} } try { t.dispose(); } catch (x) {} });
         _mmCloseBitmaps(texs, mats);   // THE BITMAPS GO WITH THE FILE
         geos.forEach(function (g) { try { g.dispose(); } catch (x) {} });
@@ -49087,7 +49106,7 @@ const ThreeRenderer = (function () {
         for (var u in _miscModelCache) { var e = _miscModelCache[u]; if (!e.root || e._ewPiece) continue; if (e.bytes == null) e.bytes = _mmBytes(e.root, {}); mb += e.bytes; n++; }
         for (var r in _unitGlbCache) { var ue = _unitGlbCache[r]; if (!ue || !ue.root) continue; if (ue._ew_mmBytes == null) ue._ew_mmBytes = _mmBytes(ue.root, seen); rb += ue._ew_mmBytes; rn++; }
         return { misc: { n: n, mb: +(mb / 1048576).toFixed(1) }, rigs: { n: rn, mb: +(rb / 1048576).toFixed(1) }, budget: _mmBudgetMB(),
-                 evicted: _mmEvicted, freedMB: +(_mmFreed / 1048576).toFixed(1), off: _mmOff(), undrawn: _hqPbrDropped, smallCapped: _hqSmallCapped, bmpClosed: _mmBmpClosed, bmpKept: _mmBmpKept, unlinked: _hqUnlinked, scrubbed: _hqScrubbed, bmpClosedMB: +(_mmBmpClosedB / 1048576).toFixed(1) };
+                 evicted: _mmEvicted, freedMB: +(_mmFreed / 1048576).toFixed(1), off: _mmOff(), undrawn: _hqPbrDropped, smallCapped: _hqSmallCapped, bmpClosed: _mmBmpClosed, bmpKept: _mmBmpKept, wornKept: _mmWornKept, unlinked: _hqUnlinked, scrubbed: _hqScrubbed, bmpClosedMB: +(_mmBmpClosedB / 1048576).toFixed(1) };
     }
     /* THE HOLDERS (2026-11-15, mondo: "Crashed inside the door main hall/lobby"; his readout: MEM 1726/700 MB in the Foyer, 2047/700
        in the Main Hall, Firefox M1 WebGPU). The readout said how much, never WHAT: nothing could be checked from a console paste.
@@ -49282,6 +49301,7 @@ const ThreeRenderer = (function () {
             ms.forEach(function (m) { if (m && mats.indexOf(m) < 0) mats.push(m); });
         });
         mats.forEach(function (m) { for (var k in m) { var t = m[k]; if (t && t.isTexture && texs.indexOf(t) < 0) texs.push(t); } });
+        var KW = _mmKeepWorn(mats, texs); mats = KW.mats; texs = KW.texs;   // THE WORN LOOKS STAY
         texs.forEach(function (t) { try { t.dispose(); } catch (x) {} });
         _mmCloseBitmaps(texs, mats);   // THE BITMAPS GO WITH THE FILE
         geos.forEach(function (g) { try { g.dispose(); } catch (x) {} });
@@ -56724,6 +56744,8 @@ const ThreeRenderer = (function () {
                 return ut.apply(this, arguments);
             };
         }
+        /* (THE FREED SHEET HEAL's last resort reads it) a GPU copy that was really destroyed says so */
+        try { if (typeof GPUTexture !== 'undefined' && !GPUTexture.prototype._ewDeadMark) { var gd0 = GPUTexture.prototype.destroy; Object.defineProperty(GPUTexture.prototype, '_ewDeadMark', { value: true }); GPUTexture.prototype.destroy = function () { this._ew_dead = true; return gd0.apply(this, arguments); }; } } catch (eG) {}
         var tu = B && B.isWebGPUBackend && B.textureUtils;
         if (tu && !tu._ewLate && typeof tu.destroyTexture === 'function') {
             tu._ewLate = true;
@@ -56737,7 +56759,7 @@ const ThreeRenderer = (function () {
                 } catch (e) {}
             };
             tu.destroyTexture = function (texture, isDefaultTexture) {
-                try { if (texture && /Shadow/.test(texture.name || '')) _ewShHealFreed(texture); } catch (eH) {}   // THE SHADOW HEAL
+                try { if (texture && isDefaultTexture !== true) _ewShHealFreed(texture); } catch (eH) {}   // THE SHADOW HEAL, and THE FREED SHEET HEAL for every sheet
                 try {
                     var td = B.get(texture);
                     if (td.texture !== undefined && isDefaultTexture !== true && texture.isExternalTexture !== true && td.externalTexture !== true) later(td.texture);
@@ -57086,9 +57108,19 @@ const ThreeRenderer = (function () {
        refused those draws and the pass with them. Now a freed shadow map is stamped, and the next bindings update of any piece
        that samples it resets those bindings, drops the group's cached GPU groups and runs the full update once, so it binds the
        new map. Only pieces that read a freed shadow map pay, once per free. Off: window.EW_NO_SHADOW_HEAL. */
-    var _ewShHeal = { gen: 0, frees: 0, healed: 0, warned: false };
+    /* THE FREED SHEET HEAL (2026-12-04, mondo's black battle on WebGPU: "Texture with '' label has been destroyed" in Queue::submit,
+       every frame after it). The same hole as a shadow map's, for ANY sheet: a sheet disposed while a drawn piece still samples it
+       (the memory budget dropping a file whose look a static batch or a copy still wore; a spell's sheet let go before its mesh)
+       is uploaded again by three only on that piece's FULL bindings update. A piece in a still room or a recorded group gets the
+       shared update only, so its old bind group, naming the freed GPU copy, was drawn on: the GPU refused the whole submit and
+       the screen stayed black. Every freed sheet is stamped now, not only the shadow maps, and the heal below rebinds whatever
+       samples it on its next update. Measured (playtest_freedtex.js): sheets freed under a fight's recorded groups, before:
+       GPU errors every frame and a black board; after: none. Off: window.EW_NO_FREED_SHEET_HEAL (the shadow maps still heal). */
+    var _ewShHeal = { gen: 0, frees: 0, healed: 0, warned: false, sheetFrees: 0, allAt: 0, allWhen: 0, allN: 0 };
     function _ewShHealFreed(t) {
         if (typeof window !== 'undefined' && window.EW_NO_SHADOW_HEAL) return;
+        var shadow = /Shadow/.test(t.name || '');
+        if (!shadow) { if (typeof window !== 'undefined' && window.EW_NO_FREED_SHEET_HEAL) return; t._ew_shFree = ++_ewShHeal.gen; _ewShHeal.sheetFrees++; return; }
         t._ew_shFree = ++_ewShHeal.gen; _ewShHeal.frees++;
         if (!_ewShHeal.warned) {
             _ewShHeal.warned = true;
@@ -57110,7 +57142,10 @@ const ThreeRenderer = (function () {
                 for (var k = 0; k < bs.length; k++) {
                     var b = bs[k]; if (!b || !b.isSampledTexture) continue;
                     var t = (b.textureNode && b.textureNode.value) || b._texture;
-                    if (t && t._ew_shFree > since) { b.reset(); gh = true; }
+                    if (_ewShHeal.allAt > since && t && t.isTexture && typeof t.dispose === 'function') {   // THE FREED SHEET HEAL's last resort: a sheet whose GPU copy is gone is let go, so the rebind uploads it again
+                        try { var tdd = B.get(t); if (tdd && tdd.texture && tdd.texture._ew_dead) { t.dispose(); _ewShHeal.reup = (_ewShHeal.reup | 0) + 1; } } catch (eD) {}
+                    }
+                    if ((t && t._ew_shFree > since) || _ewShHeal.allAt > since) { b.reset(); gh = true; }   // (allAt: THE FREED SHEET HEAL's last resort, every sheet rebinds once)
                 }
                 if (gh) { hit = true; try { var bd = B.get(g); bd.groups = undefined; bd.versions = undefined; } catch (e) {} }
             }
@@ -57125,6 +57160,18 @@ const ThreeRenderer = (function () {
             if (_ewShHeal.gen !== 0 && ro && ro._ew_shg !== _ewShHeal.gen && heal(ro)) return ufr.call(this, ro);   // the full one, once
             return usr.apply(this, arguments);
         };
+        /* THE FREED SHEET HEAL at the draw (2026-12-04): a piece three draws with no bindings update at all (nothing about it
+           changed this frame: refresh "none") never reached the two above and kept its old bind group, measured in
+           playtest_freedtex.js (MeshLambertMaterial pieces of the board, drawn thousands of times on a freed sheet). The draw
+           itself now asks once per stamp: a piece that samples a freed sheet gets its full update before it is drawn. */
+        var dr = B.draw;
+        if (typeof dr === 'function' && !B._ewShDraw) {
+            B._ewShDraw = true;
+            B.draw = function (ro) {
+                if (_ewShHeal.gen !== 0 && ro && ro._ew_shg !== _ewShHeal.gen && heal(ro)) { try { ufr.call(BN, ro); } catch (e) {} }
+                return dr.apply(this, arguments);
+            };
+        }
     }
     /* THE LOOK NAMED (2026-11-25): three's shader warnings ("'dFdx' is not supported in the vertex stage", "Vertex attribute
        skinIndex not found on geometry") name no material or object. While a look builds, the piece is remembered, and the first
@@ -62116,6 +62163,19 @@ const ThreeRenderer = (function () {
                        never reached the screen. Every recorded group is taken again before it next draws, so the next frame does; a
                        third such error within 10 s turns the recordings off for this page (the room draws piece by piece, as with
                        ?ew_bundles=0) rather than freeze the picture. The full line goes to the console (the crash trail keeps it). */
+                    /* THE FREED SHEET HEAL's last resort (2026-12-04): a sheet the GPU calls destroyed is still bound somewhere the stamps
+                       did not reach. Every piece rebinds its sheets once on its next update and every recorded group records again, at
+                       most once in 3 s, so the next frames reach the screen instead of a black board for the rest of the fight. */
+                    try {
+                        if (/destroyed/i.test(em) && /texture/i.test(em) && !(typeof window !== 'undefined' && window.EW_NO_FREED_SHEET_HEAL)) {
+                            var nA = performance.now();
+                            if (!(_ewShHeal.allWhen > nA - 3000)) {
+                                _ewShHeal.allWhen = nA; _ewShHeal.allAt = ++_ewShHeal.gen; _ewShHeal.allN = (_ewShHeal.allN | 0) + 1;
+                                for (var mA = 0; mA < _ewBun.marked.length; mA++) _ewBun.marked[mA]._ew_bunFree = true;
+                                if (_ewShHeal.allN <= 3) console.warn('[ThreeRenderer] a destroyed sheet was drawn: every piece rebinds its sheets once (' + em.replace(/\s+/g, ' ').slice(0, 200) + ')');
+                            }
+                        }
+                    } catch (eA) {}
                     try {
                         if (/execute_bundle|bundle/i.test(em)) {
                             for (var mi = 0; mi < _ewBun.marked.length; mi++) _ewBun.marked[mi]._ew_bunFree = true;
@@ -123685,6 +123745,8 @@ const ThreeRenderer = (function () {
            'res:0' (game) | 'res:1' | 'res:1.5' | 'res:native'. snapshot() = the last half-second's numbers; text() = Copy's text. */
         /* WEBGPU_PLAN W0: which renderer draws the board (?ewdiag=1 and the F3 lens print it) */
         gpuStatus: function () { return _ewGpuStatus(); },
+        bundleGroups: function () { return _ewBun.marked.slice(); },   // the recorded groups (playtest_freedtex.js: THE FREED SHEET HEAL's probe)
+        freedSheets: function () { return { stamped: _ewShHeal.sheetFrees | 0, shadowFrees: _ewShHeal.frees | 0, healed: _ewShHeal.healed | 0, rebindAll: _ewShHeal.allN | 0, reuploaded: _ewShHeal.reup | 0, wornKept: _mmWornKept }; },
         sheetWarm: function () { return { uploaded: _ewSheet.n, ms: Math.round(_ewSheet.ms), scans: _ewSheet.scans, done: _ewSheet.done }; },   // THE SHEET WARM (node renderer)
         /* WEBGPU_PLAN W4 (console): rebuild the node renderer as after a lost device (the lost-device path, by hand) */
         gpuRebuild: function () { return (_ewGpu && renderer && renderer.isWebGPURenderer) ? _ewGpuRebuild(renderer) : 'not on the node renderer'; },

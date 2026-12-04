@@ -129,7 +129,7 @@ const PLAN = {
   for (const act0 of ACTS) {
     const act = act0.includes(':') ? act0.split(':')[1] : act0;
     if (act0.includes(':')) await page.evaluate((r) => { window.__ftRace = r; }, act0.split(':')[0]);
-    const sp0 = await page.evaluate((a) => { const s = SPELL_BY_ID[a]; return s ? { range: s.range || 0, name: s.name, type: s.type, self: !!s.aoeOriginSelf || !(s.range > 0), clip: s.animClip || null } : null; }, act);
+    const sp0 = await page.evaluate((a) => { const s = SPELL_BY_ID[a]; return s ? { range: s.range || 0, name: s.name, type: s.type, self: !!s.aoeOriginSelf || !(s.range > 0), clip: s.animClip || null, verb: s.animVerb || null } : null; }, act);
     if (!sp0) { console.log('no spell', act); continue; }
     const gap = Math.max(1, Math.min(3, sp0.range || 1));
     const order = sp0.self ? ['self', 'foe', 'pal'] : (sp0.type === 'heal' || sp0.type === 'buff') ? ['pal', 'self', 'foe'] : ['foe', 'pal', 'self'];
@@ -168,6 +168,9 @@ const PLAN = {
       else if (got && strikeT == null && tr.length) { /* the clip ended before its strike frame */ break; }
     }
     if (!files.length) await pic('0none'); else if (files.length < 2 && strikeT == null) await pic('2end');
+    if (!want && sp0.verb) { /* a verb row: the kind string must be the verb and the body must leave its idle */
+      const moved = Object.keys(seen).filter(k => k !== 'idle' && k !== 'run' && k !== 'walk'); const okv = String(snap).indexOf(sp0.verb) === 0 && moved.length;
+      console.log('CLIP', act, (okv ? 'OK ' : 'MISSING ') + 'verb:' + sp0.verb, 'seen=' + JSON.stringify(seen)); sum.push([act0, okv ? 'OK' : 'MISSING', 'verb:' + sp0.verb, null, snap, r]); try { await page.clock.runFor(100); } catch (e) {} for (let i = 0; i < 14; i++) { try { await page.clock.fastForward(250); } catch (e) {} } continue; }
     console.log('CLIP', act, got ? (strikeT != null ? 'OK ' : 'SHORT ') + want + ' strike@' + strikeT + 'ms first=' + first + ' last=' + tr[tr.length - 1] : 'MISSING want=' + want, 'seen=' + JSON.stringify(seen));
     sum.push([act0, got ? (strikeT != null ? 'OK' : 'SHORT') : 'MISSING', want, strikeT, snap, r]);
     for (let i = 0; i < 14; i++) { try { await (SLOW ? page.clock.runFor(250) : page.clock.fastForward(250)); } catch (e) {} }
