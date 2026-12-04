@@ -150,6 +150,7 @@ const run = async () => {
       return (tx.name ? '"' + String(tx.name).slice(0, 40) + '" ' : '') + (src ? src.slice(-50) + ' ' : '') + (im && im.width ? im.width + 'x' + im.height + ' ' : '') + kind + (tx.isCompressedTexture ? ' compressed' : '') + (tx.generateMipmaps ? ' +mips' : '') + (tx.isRenderTargetTexture ? ' RT' : ''); } catch (e) { return '?'; } };
     ['updateTexture', 'generateMipmaps', 'createTexture'].forEach((k) => { const f = B[k]; if (typeof f !== 'function') return;
       B[k] = function (tx) { let again = null; try { const td = R._textures && R._textures.get(tx); again = !!(td && td.initialized === true); } catch (e) {}
+        try { if (tx && tx.uuid && k === 'updateTexture') (U.tex || (U.tex = {}))[tx.uuid] = tx; } catch (e) {}
         const t0 = performance.now(); try { return f.apply(this, arguments); } finally { U.rows.push([t0, performance.now() - t0, k, again, tx && tx.uuid, tx && tx.version, desc(tx), tx ? (tx.__ewDi ? 'disposed before' : tx.__ewCl ? 'a clone' : 'made new') : '?', (tx && tx.__ewNU) || '']); } }; });
     const sig = (skip, n) => String(new Error().stack).split('\n').slice(skip, skip + n).map(l => l.trim().replace(/^at /, '').replace(/\(?https?:\/\/[^)\s]*\/([^\/)?\s]+?)(\?[^:)\s]*)?:(\d+):\d+\)?/, '$1:$3')).join(' < ');
     U.clones = {}; U.disp = {}; U.bgs = {}; U.bufs = {};
@@ -177,10 +178,16 @@ const run = async () => {
           S.mk.add(mk); S.dk.add(dk); S.pair.add(mk + '/' + dk); S.ctx.add(cid);
           U.nb.push([performance.now(), m.type.replace('Material', '') + (m.name ? ' "' + String(m.name).slice(0, 14) + '"' : '') + (m.transparent ? ' see-through' : '') + ' on ' + (o.isSkinnedMesh ? 'skinned ' : o.isInstancedMesh ? 'batch ' : o.isSprite ? 'sprite ' : '') + String(nm || o.type).slice(0, 20), 'pass ' + cid + ' cam ' + (cam ? cam.id + (cam.name ? ' ' + String(cam.name).slice(0, 12) : '') : '?') + ' scene ' + (ro.scene ? String(ro.scene.name || ro.scene.id).slice(0, 12) : '?') + ' target ' + (t ? t.width + 'x' + t.height + '#' + (t.texture && t.texture.id) : 'screen'), why + (dif ? ' (' + dif + ')' : '')]); } catch (e) {}
         if (nb0) return nb0.apply(this, arguments); }; } catch (e) {}
+    /* every NEW draw record three makes (RenderObjects.createRenderObject): is the piece the walked room's or the fight's own, in which pass */
+    try { const RO = R._objects, cr0 = RO.createRenderObject; U.ros = [];
+      RO.createRenderObject = function (nodes, geos, rend, object, material, scene, camera, lightsNode, renderContext, clip, passId) {
+        try { let room = 0, nm = ''; for (let q = object, d = 0; q && d < 60; d++, q = q.parent) { if (q._ew_fwRoot) room = 1; if (!nm && q.name) nm = q.name; }
+          U.ros.push([performance.now(), room, String(nm || object.type).slice(0, 22), (renderContext ? renderContext.id : -1) + '/' + String(passId || 'default') + ' depth ' + rend._callDepth + ' cam ' + (camera ? camera.id : '?') + ' lights ' + (lightsNode ? lightsNode.id : '?') + ' scene ' + (scene ? scene.id : '?'), material ? material.type.replace('Material', '') : '?']); } catch (e) {}
+        return cr0.apply(this, arguments); }; } catch (e) { U.rosErr = String(e.message); }
     const D = B.device; ['createRenderPipeline', 'createRenderPipelineAsync', 'createShaderModule', 'createBindGroup', 'createBuffer', 'createTexture'].forEach((k) => { const f = D[k]; if (typeof f !== 'function') return; U[k] = 0;
       D[k] = function () { U[k]++; U.pipes.push([performance.now(), k]); if ((k === 'createBindGroup' && U[k] % 40 === 0) || (k === 'createBuffer' && U[k] % 8 === 0)) { try { const g = sig(3, 9), M = k === 'createBuffer' ? U.bufs : U.bgs; M[g] = (M[g] || 0) + 1; } catch (e) {} } return f.apply(this, arguments); }; });
   } catch (e) { window.__ewUp = { err: String(e.message) }; } });
-  const upLog = async (label, at) => { try { const r = await page.evaluate((at) => { const U = window.__ewUp; if (!U || U.err) return { err: U && U.err }; const rows = U.rows.filter(x => x[0] >= at), pipes = U.pipes.filter(x => x[0] >= at); const cnt = {}; pipes.forEach(x => cnt[x[1]] = (cnt[x[1]] || 0) + 1); const out = { rows, cnt, pipesT: pipes.map(x => [x[0] - at, x[1]]), clones: U.clones, disp: U.disp, bgs: U.bgs, bufs: U.bufs }; U.clones = {}; U.disp = {}; U.bgs = {}; U.bufs = {}; return out; }, at);
+  const upLog = async (label, at) => { try { const r = await page.evaluate((at) => { const U = window.__ewUp; if (!U || U.err) return { err: U && U.err }; const rows = U.rows.filter(x => x[0] >= at), pipes = U.pipes.filter(x => x[0] >= at); const cnt = {}; pipes.forEach(x => cnt[x[1]] = (cnt[x[1]] || 0) + 1); const out = { rows, cnt, pipesT: pipes.map(x => [x[0] - at, x[1]]), clones: U.clones, disp: U.disp, bgs: U.bgs, bufs: U.bufs, ros: (U.ros || []).filter(x => x[0] >= at).map(x => [Math.round(x[0] - at), x[1], x[2], x[3], x[4]]), rosErr: U.rosErr || '' }; U.clones = {}; U.disp = {}; U.bgs = {}; U.bufs = {}; return out; }, at);
     if (r.err) { console.log('UPLOADS ' + label + ' failed ' + r.err); return; }
     const by = {}; r.rows.forEach((x) => { const k = x[2] + (x[3] ? ' AGAIN' : ' first'); const e = by[k] || (by[k] = [0, 0]); e[0]++; e[1] += x[1]; });
     console.log('UPLOADS ' + label + ': ' + Object.entries(by).map(([k, e]) => k + ' ' + e[0] + 'x ' + e[1].toFixed(0) + ' ms').join(' · ') + ' · device calls ' + JSON.stringify(r.cnt));
@@ -188,6 +195,24 @@ const run = async () => {
     console.log(Object.entries(tex).sort((a, b) => b[1][1] - a[1][1]).slice(0, 40).map(([k, e]) => '  ' + e[1].toFixed(0).padStart(6) + ' ms  ' + e[0] + 'x  +' + Math.round(e[2]) + ' ms  ' + k).join('\n'));
     const org = {}; r.rows.forEach((x) => { if (x[2] !== 'updateTexture') return; const e = org[x[7]] || (org[x[7]] = [0, 0]); e[0]++; e[1] += x[1]; });
     console.log('  WHERE THE SHEETS CAME FROM: ' + Object.entries(org).map(([k, e]) => k + ' ' + e[0] + 'x ' + e[1].toFixed(0) + ' ms').join(' · '));
+    /* the canvas pictures sent for the first time: what draws each (both scenes read once), and the pictures themselves as files */
+    try { const who = await page.evaluate((at) => { const U = window.__ewUp, T = U.tex || {}, want = {}; U.rows.forEach((x) => { if (x[0] >= at && x[2] === 'updateTexture' && !x[3] && /canvas/.test(x[6]) && T[x[4]]) want[x[4]] = x[6]; });
+        const use = {}, pic = {}; const scs = []; try { scs.push(ThreeRenderer.hq.dev.scene()); scs.push(ThreeRenderer.hq.dev.hqScene()); } catch (e) {}
+        scs.forEach((sc) => { if (!sc) return; sc.traverse((o) => { const ms = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : []; ms.forEach((m) => { ['map', 'alphaMap', 'emissiveMap'].forEach((k) => { const t = m && m[k]; if (!t || !want[t.uuid]) return;
+          let path = ''; for (let q = o, d = 0; q && d < 5; d++, q = q.parent) path += (path ? ' < ' : '') + (q.name || q.type); const key = want[t.uuid] + ' | ' + o.type + ' ' + m.type.replace('Material', '') + ' order ' + o.renderOrder + ' | ' + path; use[key] = (use[key] || 0) + 1;
+          if (Object.keys(pic).length < 8 && !pic[t.uuid]) { try { pic[t.uuid] = t.image.toDataURL('image/png'); } catch (e) {} } }); }); }); });
+        return { use, pic, n: Object.keys(want).length }; }, at);
+      console.log('  WHAT DRAWS THE NEW CANVAS PICTURES (' + who.n + ' pictures):\n' + Object.entries(who.use).sort((a, b) => b[1] - a[1]).slice(0, 24).map(e => '    ' + String(e[1]).padStart(4) + 'x  ' + e[0]).join('\n'));
+      let pi = 0; for (const u in who.pic) { try { const fp = require('path').join(process.env.EW_PROBE_PICS || require('os').tmpdir(), 'ewpic-' + label + '-' + (pi++) + '.png'); fs.writeFileSync(fp, Buffer.from(who.pic[u].split(',')[1], 'base64')); console.log('    picture saved: ' + fp); } catch (e) {} }
+    } catch (e) { console.log('  the new canvas pictures were not read: ' + String(e.message).slice(0, 120)); }
+    if (r.rosErr) console.log('  NEW DRAW RECORDS not read: ' + r.rosErr);
+    else { const ro = r.ros || [], room = ro.filter(x => x[1]).length, grp = (rows, f) => { const m = {}; rows.forEach((x) => { const k = f(x); m[k] = (m[k] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+      console.log('  NEW DRAW RECORDS: ' + ro.length + ' (the walked room\'s pieces ' + room + ', the fight\'s own ' + (ro.length - room) + ') · by second: ' + grp(ro, x => Math.floor(x[0] / 1000) + 's').sort((a, b) => parseInt(a[0]) - parseInt(b[0])).map(e => e[0] + ':' + e[1]).join(' '));
+      console.log('    by pass:\n' + grp(ro, x => (x[1] ? 'ROOM ' : 'own  ') + x[3]).slice(0, 14).map(e => '      ' + String(e[1]).padStart(5) + 'x  ' + e[0]).join('\n'));
+      console.log('    the room\'s, by piece: ' + grp(ro.filter(x => x[1]), x => x[2] + ' (' + x[4] + ')').slice(0, 14).map(e => e[1] + 'x ' + e[0]).join(' · '));
+      console.log('    the fight\'s own, by piece: ' + grp(ro.filter(x => !x[1]), x => x[2] + ' (' + x[4] + ')').slice(0, 22).map(e => e[1] + 'x ' + e[0]).join(' · ')); }
+    const asked = {}; r.rows.forEach((x) => { if (x[2] !== 'updateTexture' || !x[8]) return; asked[x[8]] = (asked[x[8]] || 0) + 1; });
+    if (Object.keys(asked).length) console.log('  WHO ASKED FOR A CANVAS UPLOAD:\n' + Object.entries(asked).sort((a, b) => b[1] - a[1]).slice(0, 8).map(e => '    ' + String(e[1]).padStart(5) + 'x  ' + e[0]).join('\n'));
     const perSec = {}; r.pipesT.forEach((x) => { if (x[1] !== 'createBindGroup') return; const k = Math.floor(x[0] / 1000); perSec[k] = (perSec[k] || 0) + 1; });
     console.log('  BIND GROUPS by second after the strike: ' + Object.keys(perSec).sort((a, b) => a - b).map(k => k + 's:' + perSec[k]).join(' '));
     const top = (m, n) => Object.entries(m || {}).sort((a, b) => b[1] - a[1]).slice(0, n).map(e => '    ' + String(e[1]).padStart(5) + 'x  ' + e[0]).join('\n');
@@ -266,8 +291,12 @@ const run = async () => {
       const cdp = await context.newCDPSession(page); await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 250 }); await cdp.send('Profiler.start');
       const r = await page.evaluate(FIRE, a);
       if (r.err || !r.r) { await cdp.send('Profiler.stop'); await cdp.detach(); console.log('SPELL ' + a.name + ' #' + nth + ': NOT FIRED ' + JSON.stringify(r)); return; }
-      await sleep(1500);
-      for (let i = 0; i < 80; i++) { if (await page.evaluate(() => { try { return camera._cineShotId == null && !GAME.state._actionExecuting; } catch (e) { return !GAME.state._actionExecuting; } }).catch(() => true)) break; await sleep(250); }
+      /* --shots=<dir>  pictures of the action as drawn (a run WITHOUT --nodraw): one 1.5 s in, one every second after, one at its end.
+         They are what proves a change to the plates or the hit numbers on the renderer mondo plays on (RULE #1c). */
+      const SH = flag('shots', false) ? String(flag('shots', '')) : '', shot = async (tag) => { if (!SH || (nth !== 1 && !flag('shots2', false))) return; try { await page.screenshot({ path: SH + '/' + LABEL + '-' + a.name.replace(/[^A-Za-z0-9]+/g, '_') + '-' + nth + '-' + tag + '.png' }); } catch (e) { console.log('    (no picture: ' + e.message.slice(0, 80) + ')'); } };
+      await sleep(1500); await shot('a');
+      for (let i = 0; i < 80; i++) { if (await page.evaluate(() => { try { return camera._cineShotId == null && !GAME.state._actionExecuting; } catch (e) { return !GAME.state._actionExecuting; } }).catch(() => true)) break; await sleep(250); if (i % 4 === 3 && i < 20) await shot('b' + ((i + 1) >> 2)); }
+      await shot('z');
       await sleep(1200);
       const { profile } = await cdp.send('Profiler.stop'); await cdp.detach();
       const m = await page.evaluate((at) => { const B = window.__ewBusy || [], L = window.__ewLong || [], fr = new Map(); let end = performance.now();
@@ -310,6 +339,7 @@ const run = async () => {
     try { const st = await page.evaluate(() => { const U = window.__ewUp || {}; return { clones: U.clones, disp: U.disp, bgs: U.bgs, bufs: U.bufs }; }); const top = (m, n) => Object.entries(m || {}).sort((a, b) => b[1] - a[1]).slice(0, n).map(e => '    ' + String(e[1]).padStart(5) + 'x  ' + e[0]).join('\n');
       console.log('OVER ALL THE ACTIONS\n  TEXTURE CLONES (by stack):\n' + top(st.clones, 8) + '\n  TEXTURE DISPOSES (by stack):\n' + top(st.disp, 8) + '\n  BIND GROUP stacks (1 in 40):\n' + top(st.bgs, 12) + '\n  BUFFER stacks (1 in 8):\n' + top(st.bufs, 12)); } catch (e) {}
     try { console.log('ROSTER ' + JSON.stringify(await page.evaluate(() => ThreeRenderer.rosterStats ? ThreeRenderer.rosterStats() : null))); } catch (e) {}
+    try { console.log('CLIPS ' + JSON.stringify(await page.evaluate(() => ThreeRenderer.libStats ? ThreeRenderer.libStats() : null))); } catch (e) {}
     try { const pb = await page.evaluate(() => (typeof ThreeRenderer !== 'undefined' && ThreeRenderer.perfBeacon) ? ThreeRenderer.perfBeacon(true) : null); await sleep(400);
       console.log('PERF BEACON: ' + perfPosts.length + ' lines posted to /api/perf' + (perfPosts.length ? ', sizes ' + perfPosts.map(x => x.length).join(' ') : '') + '\n  the last: ' + (pb ? JSON.stringify(pb).slice(0, 3000) : 'none')); } catch (e) { console.log('PERF BEACON not read ' + e.message); }
     console.log('SPELLS DONE'); console.log('ERRORS', JSON.stringify(errs.slice(0, 8))); console.log('LOGS', JSON.stringify(logs.slice(0, 20)));
@@ -388,6 +418,8 @@ const run = async () => {
       analyze(profile, 1);
       if (flag('tree', false)) String(flag('tree', '')).split(',').filter(Boolean).forEach((t) => { const [fn, d] = t.split(':'); tree(profile, 1, fn, Number(d) || 2); });
       await upLog(label, F.at);
+      try { console.log('RUNNING CSS ANIMATIONS ' + label + ': ' + JSON.stringify(await page.evaluate(() => { const m = {}; (document.getAnimations ? document.getAnimations() : []).forEach((a) => { if (a.playState !== 'running') return; const t = a.effect && a.effect.target, k = (a.animationName || a.transitionProperty || '?') + ' on ' + (t ? (t.tagName + '.' + String(t.className && t.className.baseVal != null ? t.className.baseVal : t.className).slice(0, 60)) : '?') + (t && t.closest && t.closest('.three-plate, .tp-wrap, [class*=plate]') ? ' [IN A PLATE: ' + String(t.closest('.three-plate, .tp-wrap, [class*=plate]').className).slice(0, 50) + ']' : ''); m[k] = (m[k] || 0) + 1; }); return m; }))); } catch (e) {}
+      try { console.log('CLIPS ' + label + ' ' + JSON.stringify(await page.evaluate(() => ThreeRenderer.libStats ? ThreeRenderer.libStats() : null)) + ' · ROSTER ' + JSON.stringify(await page.evaluate(() => ThreeRenderer.rosterStats ? ThreeRenderer.rosterStats() : null))); } catch (e) {}
       try { const bc = await page.evaluate(() => { const b = window.EW_BUILD_COUNT, z = window.__ewBC0 || {}; if (!b || b === true) return null; const rows = []; for (const k in b) { const d = (b[k] | 0) - (z[k] | 0); if (d > 0) rows.push([k, d]); } rows.sort((x, y) => y[1] - x[1]); return { rows, pass: (window.EW_WHY_PASS || []).slice(0, 14) }; });
         if (bc) { let n = 0; bc.rows.forEach(r => n += r[1]); console.log('BUILDS ' + label + ': ' + n + ' shader builds of ' + bc.rows.length + ' kinds\n' + bc.rows.slice(0, 45).map(r => '  ' + String(r[1]).padStart(4) + 'x  ' + r[0]).join('\n') + '\n  WHY PASS:\n    ' + bc.pass.join('\n    ')); } } catch (e) {}
       await maskCheck(page, 'fight ' + label);

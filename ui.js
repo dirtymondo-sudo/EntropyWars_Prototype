@@ -6440,6 +6440,11 @@
         }
 
         let _logRenderedCount = 0;
+        /* THE LOG SCROLLS WHEN IT GREW (2026-12-04, the steady 60 FPS thread): every render() read the log's scrollHeight to pin it to
+           its last line, lines added or not. That read makes the browser lay the whole page out on the spot, and a fight
+           renders several times an action (three times in the frame a fight from the walk begins on: 19 ms of it on the cloud's
+           profile). The log is pinned when lines were drawn; a log that was hidden then is pinned on the first render it has a height. */
+        let _logScrollDue = true;
 
         function renderLog() {
             const lines = state.logEntries || [];
@@ -6463,6 +6468,7 @@
                     return `<div class="chat-line" style="opacity:${opacity}">${formatCombatLogLine(_logMsg(entry))}</div>`;
                 }).join('');
                 _logRenderedCount = totalToRender;
+                _logScrollDue = true;
             } else if (totalToRender > alreadyRendered) {
 
                 const newLines = recent.slice(alreadyRendered);
@@ -6477,8 +6483,9 @@
                 }
                 logEl.appendChild(frag);
                 _logRenderedCount = totalToRender;
+                _logScrollDue = true;
             }
-            logEl.scrollTop = logEl.scrollHeight;
+            if (_logScrollDue || (typeof window !== 'undefined' && window.EW_LOG_SCROLL_ALWAYS)) { const _lsh = logEl.scrollHeight; logEl.scrollTop = _lsh; if (_lsh > 0) _logScrollDue = false; }
 
             renderFloatCombatLog();
 
