@@ -4485,3 +4485,25 @@ map GO; the session before, `3386/700 MB (431 files)` in the menu and Select You
   D.U.M.B. probe: `mirrors 554 ms` a frame (llvmpipe) and every slow frame after a GO led by it. Now drawn only when one of its surfaces
   is in view within `HQ_LIGHT_RULES.reflect.reach` (40 m). Off: `EW_REFLECT_ALWAYS`.
 - The budget stays 700 MB: it is the line where idle files start to go, not a cap on what a room may wear.
+
+## THE FREED SHEET HEAL + THE WORN LOOKS STAY (2026-12-04, mondo: "battle stopped working, screen went black" on WebGPU)
+His crash trail: in the D.U.M.B.'s dungeon floor `[MEM] 1418 of 700 MB, dropping 48 idle file(s)`, the fight started (no room up, so
+THE MENU SWEEP runs every 20 s during it), and 22 s in `GPUValidationError: Texture with '' label has been destroyed` in Queue::submit;
+from then on every frame's submit was refused (a black board). An unlabeled texture = a GLB / sheet picture, not a shadow map.
+- **The hole** (three 0.186.1, node renderer): a sheet disposed while a drawn piece still samples it is uploaded again only on that
+  piece's FULL bindings update. A piece that is drawn with refresh "shared" or "none" (nothing about it changed; most of a board)
+  keeps its old GPU bind group, which names the freed GPU copy. The classic renderer just uploads the sheet again, so this was never
+  seen there. THE SHADOW HEAL (11-25) closed it for shadow maps only.
+- **THE FREED SHEET HEAL** (three-renderer.js `_ewShHealFreed` / `_ewShHealSetup`): every freed sheet is stamped now, and the heal
+  also runs at the draw (`backend.draw`), because the measured offenders (MeshLambertMaterial pieces of the board) never reached the
+  bindings updates the shadow heal hooks. Last resort: a GPU error naming a destroyed texture makes every piece rebind its sheets
+  once (a sheet whose GPU copy is really gone, `GPUTexture._ew_dead`, is let go so the rebind uploads it again) and every recorded
+  group record again, at most once in 3 s. Off: `window.EW_NO_FREED_SHEET_HEAL`. Counts: `ThreeRenderer.freedSheets()`.
+- **THE WORN LOOKS STAY** (`_mmKeepWorn`, in `_mmEvict` + `_mmRigEvict`): a file is idle when nothing drawn holds its SHAPES, but a
+  static batch or a copy can still wear its LOOK; a drop now leaves every material the worn walk saw on a drawn thing, and its
+  sheets, alone. Off: `window.EW_MM_DISPOSE_WORN`.
+- **Proof** (`playtest_freedtex.js`, WebGPU headful in the cloud, a VS CPU board): GPU copies of 9 drawn sheets destroyed by hand
+  (MODE=raw, the positive control). Before: GPU errors every frame, 8 after 10 s and still climbing. After: 2 errors, then none
+  (the next frames reach the screen; 5 sheets uploaded again). A field fight in `site_prebuilt_md_dumb_f1` with the budget squeezed
+  to 60 MB (the sweep dropping files mid-fight, his setting): no GPU errors either way, the exact trigger of his error was not
+  hit in the cloud, so the fix covers the whole class (any freed sheet, any path) rather than one caller.
