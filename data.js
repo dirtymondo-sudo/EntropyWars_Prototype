@@ -8046,7 +8046,7 @@ const STRUCTURE_TEMPLATES = {
 };
 
 const SHARED_FLASH_FREEZE = {
-    id: 'sharedFlashFreeze', missesFlyers: true, tier: 2, spellType: 'anomaly', element: 'ice', name: 'Flash Freeze',
+    id: 'sharedFlashFreeze', animClip: { name: 'Kneel_on_One_Knee_and_Stand', lib: 10, ts: 1.4, trim: [0, 2], strikeAt: 1.38 },   /* THE STRONG SPELLS' CASTS (12-04): a hand to the floor and the ice runs out */ missesFlyers: true, tier: 2, spellType: 'anomaly', element: 'ice', name: 'Flash Freeze',
     type: 'damage', cost: 25, dmg: 105, range: 4, apCost: 1,
     kind: 'terrainCreate', terrainType: 'ice', tileCount: 3, orientable: true,
     damageType: 'magic',
@@ -8488,7 +8488,7 @@ const RACE_ABILITIES = {
     ],
     'gargoyle': [
         /* UNIQUE FAMILY (2026-10-23, mondo: "each race needs at least one spell family unique to itself"): Cathedral Watch. */
-        { id: 'goRainspout', name: 'Rainspout', tier: 1, families: ['gargoyle'], cost: 25, apCost: 1, spellType: 'divine',
+        { id: 'goRainspout', animClip: { name: 'Zombie_Scream', lib: 8, ts: 1.4, trim: [0.3, 2.3], strikeAt: 1.1 },   /* THE STRONG SPELLS' CASTS (12-04): the spout opens its mouth */ name: 'Rainspout', tier: 1, families: ['gargoyle'], cost: 25, apCost: 1, spellType: 'divine',
           element: 'water', type: 'damage', kind: 'line', range: 4, lineWidth: 1, dmg: 85, damageType: 'magic',
           statusEffects: [{ id: 'wet', duration: 2 }],
           desc: 'The cathedral spout was carved to vomit rain on the street. Deals WEAK magic damage to All Enemies in a line and leaves them Wet for 2 rounds.' },
@@ -8496,7 +8496,7 @@ const RACE_ABILITIES = {
           cooldownRounds: 2, spellType: 'divine', element: 'wind', type: 'utility', kind: 'teleport', range: 4,
           teleportDistance: 4, leap: true, arrivalStageBoost: { def: 1, mdef: 1 }, arrivalStageRounds: 2,
           desc: 'Up to the highest ledge. Leap to any free tile within 4, whatever its height, with no fall damage. +1 DEF and +1 M.DEF stage for 2 rounds on landing. Cooldown: 2 rounds.' },
-        { id: 'goGrotesqueDive', name: 'Grotesque Dive', tier: 3, families: ['gargoyle'], cost: 75, apCost: 1,
+        { id: 'goGrotesqueDive', animClip: { name: 'Jump_and_Slam_Back_Down', lib: 8, ts: 1.45, trim: [0.1, 2.1], strikeAt: 1.2 },   /* THE STRONG SPELLS' CASTS (12-04): comes down like stone */ name: 'Grotesque Dive', tier: 3, families: ['gargoyle'], cost: 75, apCost: 1,
           spellType: 'divine', element: 'earth', type: 'damage', kind: 'leapStrike', range: 3, dmg: 125,
           damageType: 'physical', dmgPerLevel: 25, bonusVsStatus: { status: 'wet', mult: 1.5 },
           desc: 'Wings shut, a ton of carved stone off the roof. From higher ground, leaps down onto a Single Enemy below you within 3 for MEDIUM physical damage, more for every level it drops. Deals bonus damage to Wet targets.' },
@@ -8811,7 +8811,7 @@ const RACE_ABILITIES = {
           kind: 'aoe', damageType: 'magic', aoeRadius: 1,
           statusEffects: [{ id: 'blind', duration: 1 }],
           desc: 'Deals MEDIUM magic damage to All Enemies in a 3×3 and Blinds them in a white-out of glitter.' },
-        { id: 'raceGlitterburst', tier: 1, families: ['fae'], spellType: 'anomaly', vfxElement: 'light', name: 'Glitterburst',
+        { id: 'raceGlitterburst', animClip: { name: 'Jazz_Hands_inplace', lib: 9, ts: 1.3, trim: [0.2, 2], strikeAt: 1.49 },   /* THE STRONG SPELLS' CASTS (12-04): glitter from both hands */ tier: 1, families: ['fae'], spellType: 'anomaly', vfxElement: 'light', name: 'Glitterburst',
           type: 'damage', cost: 25, dmg: 70, range: 3,   // BALANCE PASS 2026-10-06: DMG 80→70 (lab: 412 a cast, 1.6 targets)
           kind: 'aoe', damageType: 'magic', aoeRadius: 1,
           statStageBoost: { def: -1 },
@@ -8819,7 +8819,7 @@ const RACE_ABILITIES = {
         /* Pixie Dust Trail is now a PASSIVE (battle.js): the fairy sheds
            glowing dust on tiles she moves across; allies who step on a mote
            collect it for HP+MP. No spell slot needed. */
-        { id: 'raceTrickRoom', tier: 3, families: ['trickery'], spellType: 'anomaly', vfxElement: 'arcane', name: 'Trick Room',
+        { id: 'raceTrickRoom', animClip: { name: 'Rightward_Spin', lib: 10, ts: 1.45, trim: [0.2, 2.2], strikeAt: 0.8 },   /* THE STRONG SPELLS' CASTS (12-04): spins the room round */ tier: 3, families: ['trickery'], spellType: 'anomaly', vfxElement: 'arcane', name: 'Trick Room',
           type: 'utility', cost: 30, range: 0, apCost: 2,
           kind: 'trickRoom', trickRoomDuration: 3,
           desc: 'Warp the flow of time for 3 rounds. Turn order is reversed — the slowest units act first and the fastest act last.' },
@@ -8827,29 +8827,29 @@ const RACE_ABILITIES = {
         /* 2026-08-12: reworked from a heal zone into the fairy's damage
            capstone — a ring-shaped blast (aoeShape 'ring': only the 16
            perimeter tiles of the 5×5, the inside is spared). */
-        { id: 'raceFaeRing', upgradesBlock: ['upWiden'], spellType: 'anomaly', element: 'nature', name: 'Fae Ring',
+        { id: 'raceFaeRing', animClip: { name: 'Arm_Circle_Shuffle', lib: 10, ts: 1.4, trim: [3.6, 5.6], strikeAt: 4.39 },   /* THE STRONG SPELLS' CASTS (12-04): dances the ring */ upgradesBlock: ['upWiden'], spellType: 'anomaly', element: 'nature', name: 'Fae Ring',
           type: 'damage', cost: 55, dmg: 160, range: 4, apCost: 2, tier: 4,
           bonusVsStatus: { status: 'blind', mult: 1.5 },
           families: ['fae'],
           kind: 'aoe', aoeShape: 'ring', aoeRadius: 2, damageType: 'magic',
           desc: 'A ring of toadstools erupts. Deals HEAVY magic damage to All Enemies standing on the ring (the rim of a 5×5 — the center is spared). Never step inside a fairy ring; never stand on one either.' },
         /* THE SIGNATURE FAMILY (2026-10-23): Pixie Tricks, this race's own. */
-        { id: 'sigPixiePrank', name: 'Pixie Prank', tier: 1, families: ['pixie'], cost: 25, apCost: 1, cooldownRounds: 2,
+        { id: 'sigPixiePrank', animClip: { name: 'Skill_02', lib: 8, ts: 1, strikeAt: 0.47 },   /* THE STRONG SPELLS' CASTS (12-04): a tap of the wand */ name: 'Pixie Prank', tier: 1, families: ['pixie'], cost: 25, apCost: 1, cooldownRounds: 2,
           spellType: 'anomaly', vfxElement: 'light', type: 'debuff', kind: 'debuff', range: 4,
           statusEffects: [{ id: 'minimize', duration: 2 }],
           desc: 'A tap of the wand and they are pocket-sized. A Single Enemy within 4 tiles is Minimized for 2 rounds: −2 ATK stages, and it dodges basic attacks 25% of the time. Cooldown: 2 rounds.' },
-        { id: 'sigFireflySwarm', name: 'Firefly Swarm', tier: 3, families: ['pixie'], cost: 75, apCost: 1, spellType: 'anomaly',
+        { id: 'sigFireflySwarm', animClip: { name: 'Talk_with_Hands_Open', lib: 9, ts: 1.5, trim: [0, 2.2], strikeAt: 0.9 },   /* THE STRONG SPELLS' CASTS (12-04): opens the jar */ name: 'Firefly Swarm', tier: 3, families: ['pixie'], cost: 75, apCost: 1, spellType: 'anomaly',
           vfxElement: 'light', element: 'lightning', type: 'damage', kind: 'splitBeam', damageType: 'magic', dmg: 120, range: 4,
           splitCount: 3, splitDmg: 60, splitRadius: 2, bonusVsStatus: { status: 'minimize', mult: 1.5 },
           desc: 'Out of the jar. Deals MEDIUM magic damage to a Single Enemy within 4 tiles; the swarm splits and seeks up to 3 more enemies within 2 tiles for half. Minimized targets take it worse.' },
     ],
     'reptilian': [
         /* REPTOID BIOLOGY (the P-Z signature families, mondo 2026-10-23): the tongue drags and Poisons, the unmasking pays it off. */
-        { id: 'pzTongueLash', name: 'Tongue Lash', tier: 1, families: ['reptoid'], cost: 25, apCost: 1,
+        { id: 'pzTongueLash', animClip: { name: 'Zombie_Scream', lib: 8, ts: 1.4, trim: [0.3, 2.3], strikeAt: 1.1 },   /* THE STRONG SPELLS' CASTS (12-04): the mouth opens and the tongue goes */ name: 'Tongue Lash', tier: 1, families: ['reptoid'], cost: 25, apCost: 1,
           spellType: 'anomaly', element: 'poison', type: 'damage', kind: 'pull', damageType: 'physical', dmg: 95, range: 4, pullDistance: 3,   // STATS28 PASS 2026-10-29: dmg 80→95 (0.68× the Tier I median; Reptilian 42%)
           statusEffects: [{ id: 'poison', duration: 2 }],
           desc: 'Faster than the eye. Deals WEAK physical damage to a Single Enemy within 4, drags it up to 3 tiles toward you and Poisons it for 2 rounds.' },
-        { id: 'pzUnmasked', name: 'Unmasked', tier: 4, families: ['reptoid'], cost: 100, apCost: 1, cooldownRounds: 2,
+        { id: 'pzUnmasked', animClip: { name: 'Head_Hold_in_Pain', lib: 9, ts: 1.4, trim: [1.8, 3.7], strikeAt: 3.33 },   /* THE STRONG SPELLS' CASTS (12-04): hands to the face: it comes off */ name: 'Unmasked', tier: 4, families: ['reptoid'], cost: 100, apCost: 1, cooldownRounds: 2,
           spellType: 'anomaly', element: 'poison', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 160, range: 1, sneakBonus: true,
           bonusVsStatus: { status: 'poison', mult: 1.5 },
           desc: 'The human face comes off. Deals HEAVY physical damage to an adjacent enemy, more while you are invisible. Deals bonus damage to Poisoned targets. Cooldown: 2 rounds.' },
@@ -8868,7 +8868,7 @@ const RACE_ABILITIES = {
           spellType: 'anomaly', element: 'psychic', type: 'damage', kind: 'pull', damageType: 'magic', dmg: 60, range: 4, pullDistance: 3,
           statusEffects: [{ id: 'hexed', duration: 2 }],
           desc: 'It sounds just like someone you love. Deals WEAK magic damage to a Single Enemy within 4, draws it up to 3 tiles toward you and Hexes it for 2 rounds.' },
-        { id: 'pzWearYourSkin', name: 'Wear Your Skin', tier: 4, families: ['wearingskins'], cost: 100, apCost: 1, cooldownRounds: 2,
+        { id: 'pzWearYourSkin', animClip: { name: 'Crouch_Pull_and_Throw', lib: 8, ts: 1.45, trim: [2.3, 4.3], strikeAt: 3.5 },   /* THE STRONG SPELLS' CASTS (12-04): takes hold and pulls */ name: 'Wear Your Skin', tier: 4, families: ['wearingskins'], cost: 100, apCost: 1, cooldownRounds: 2,
           spellType: 'anomaly', element: 'blood', type: 'damage', kind: 'lifeDrain', damageType: 'magic', dmg: 160, range: 1, drainPct: 0.6,
           bonusVsStatus: { status: 'hexed', mult: 1.5 },
           desc: 'Now it has your face. Deals HEAVY magic damage to an adjacent enemy and heals you for part of it. Deals bonus damage to Hexed targets. Cooldown: 2 rounds.' },
@@ -8926,7 +8926,7 @@ const RACE_ABILITIES = {
           kind: 'pull', damageType: 'physical',
           pullDistance: 4, pullThroughHazards: true,
           desc: 'Deals WEAK physical damage to a Single Enemy. Pulls the target toward the caster.' },
-        { id: 'raceStuffedDouble', tier: 2, families: ['scarecrow'], spellType: 'unholy', name: 'Stuffed Double',
+        { id: 'raceStuffedDouble', animClip: { name: 'Female_Crouch_Pick_Up_Place_Side', lib: 10, ts: 1.4, trim: [1, 3], strikeAt: 2.4 },   /* THE STRONG SPELLS' CASTS (12-04): sets the double down beside him */ tier: 2, families: ['scarecrow'], spellType: 'unholy', name: 'Stuffed Double',
           type: 'utility', cost: 15, range: 1, apCost: 1,
           kind: 'deployObject', objectHp: 1, blocksMovement: true,
           drawsRangedAttack: true, drawsMeleeAttack: true, maxActivePerCaster: 1,
@@ -8967,27 +8967,27 @@ const RACE_ABILITIES = {
           kind: 'damage', damageType: 'physical',
           bonusVsStatus: { status: 'stagger', mult: 1.5 },
           desc: 'Deals HEAVY physical damage to a Single Enemy. The photo would have been blurry anyway. Deals bonus damage to Staggered targets.' },
-        { id: 'raceEntanglingRoots', name: 'Entangling Roots', tier: 3, families: ['nature'], cost: 75, apCost: 1,
+        { id: 'raceEntanglingRoots', animClip: { name: 'Pull_Radish', lib: 10, ts: 1.45, trim: [1.9, 3.9], strikeAt: 3.3 },   /* THE STRONG SPELLS' CASTS (12-04): pulls the roots up */ name: 'Entangling Roots', tier: 3, families: ['nature'], cost: 75, apCost: 1,
           spellType: 'anomaly', element: 'nature', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 125,
           range: 4, aoeRadius: 1, statusEffects: [{ id: 'root', duration: 1 }],
           desc: 'The ground remembers what it grew. Deals MEDIUM magic damage to All Enemies in a 3×3 and Roots them for a round.' },
         /* THE SIGNATURE FAMILY (2026-10-23): Elusive, this race's own. */
-        { id: 'sigBlurryPhoto', name: 'Blurry Photo', tier: 2, families: ['elusive'], cost: 50, apCost: 1, cooldownRounds: 3,
+        { id: 'sigBlurryPhoto', animClip: { name: 'Stand_Dodge_1', lib: 8, ts: 1, strikeAt: 0.6, pinXZ: true },   /* THE STRONG SPELLS' CASTS (12-04): ducks out of the shot */ name: 'Blurry Photo', tier: 2, families: ['elusive'], cost: 50, apCost: 1, cooldownRounds: 3,
           spellType: 'anomaly', element: 'nature', type: 'buff', kind: 'buff', range: 0, statusEffects: [{ id: 'invisible', duration: 2 }],
           timedStatBonus: { move: 1, rounds: 2 },
           desc: 'Nobody has ever got a clear shot. The caster turns Invisible for 2 rounds (until it attacks) and gains +1 MOV for 2 rounds. Cooldown: 3 rounds.' },
-        { id: 'sigFromTheTreeline', name: 'From the Treeline', tier: 4, families: ['elusive'], cost: 100, apCost: 1, cooldownRounds: 2,
+        { id: 'sigFromTheTreeline', animVerb: 'smash',   /* THE STRONG SPELLS' CASTS (12-04): the overhead two-hand smash */ name: 'From the Treeline', tier: 4, families: ['elusive'], cost: 100, apCost: 1, cooldownRounds: 2,
           spellType: 'anomaly', element: 'nature', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 165, range: 4,
           chargeToTarget: true, sneakBonus: true, bonusVsStatus: { status: ['feared', 'blind'], mult: 1.5 },
           desc: 'You only see it once. Charges a Single Enemy up to 4 tiles away for HEAVY physical damage, harder still while Bigfoot is Invisible. Feared or Blinded targets take it worse. Cooldown: 2 rounds.' },
     ],
     'siren': [
         /* SIREN'S CALL (the P-Z signature families, mondo 2026-10-23): the lure Charms, the rocks pay it off. */
-        { id: 'pzLureOfTheDeep', name: 'Lure of the Deep', tier: 2, families: ['sirencall'], cost: 50, apCost: 1, cooldownRounds: 2,
+        { id: 'pzLureOfTheDeep', animClip: { name: 'Call_Gesture', lib: 9, ts: 1.45, trim: [1.2, 3.2], strikeAt: 2.19 },   /* THE STRONG SPELLS' CASTS (12-04): beckons them in */ name: 'Lure of the Deep', tier: 2, families: ['sirencall'], cost: 50, apCost: 1, cooldownRounds: 2,
           spellType: 'unholy', element: 'sonic', type: 'damage', kind: 'aoe', damageType: 'magic', dmg: 60, range: 4, aoeRadius: 1,
           statusEffects: [{ id: 'charm', duration: 1 }],
           desc: 'The whole crew turns the wheel. Deals WEAK magic damage to All Enemies in a 3×3 within 4 and Charms them for a round. Cooldown: 2 rounds.' },
-        { id: 'pzDashedOnTheRocks', name: 'Dashed on the Rocks', tier: 4, families: ['sirencall'], cost: 100, apCost: 1, cooldownRounds: 2,
+        { id: 'pzDashedOnTheRocks', animClip: { name: 'Grip_and_Throw_Down', lib: 8, ts: 1.45, trim: [1.9, 3.9], strikeAt: 3.55 },   /* THE STRONG SPELLS' CASTS (12-04): throws them down on the rocks */ name: 'Dashed on the Rocks', tier: 4, families: ['sirencall'], cost: 100, apCost: 1, cooldownRounds: 2,
           spellType: 'unholy', element: 'water', type: 'damage', kind: 'damage', damageType: 'magic', dmg: 160, range: 4,
           bonusVsStatus: { status: 'charm', mult: 1.5 },
           desc: 'The song stops; the rocks do not. Deals HEAVY magic damage to a Single Enemy within 4. Deals bonus damage to Charmed targets. Cooldown: 2 rounds.' },
@@ -9025,7 +9025,7 @@ const RACE_ABILITIES = {
           kind: 'buff',
           statusEffects: [{ id: 'siegeMode', duration: 2 }],   // THE SPELL AUDIT Batch D: the lock-down (STATUS_DEFS siegeMode). Strong races check 2026-10-24: 3 -> 2 rounds, like the Sniper's Bipod (the status is shared, so its +2 RNG stays)
           desc: 'Anchors down. Everything in range is a target. For 2 rounds the caster gains +1 ATK stage and +2 RNG, and loses 2 MOV.' },
-        { id: 'raceEject', tier: 3, cleanse: 99, selfHealPct: 0.2, families: ['mecha'], spellType: 'tech', name: 'Eject!',
+        { id: 'raceEject', animClip: { name: 'Backflip_inplace', lib: 10, ts: 1.5, trim: [0, 2.1], strikeAt: 1.5 },   /* THE STRONG SPELLS' CASTS (12-04): punches out backwards */ tier: 3, cleanse: 99, selfHealPct: 0.2, families: ['mecha'], spellType: 'tech', name: 'Eject!',
           type: 'utility', cost: 15, range: 0, apCost: 1,
           kind: 'escape', teleportDistance: 3,
           desc: 'Punch out. The pilot escapes up to 3 tiles, sheds every debuff and the frame restores 20% of max HP.' },
@@ -9097,11 +9097,11 @@ const RACE_ABILITIES = {
        barrage) + new Hydraulic Crush — the robot fights like a Warrior now. */
     'robot': [
         /* COMBAT PROTOCOLS (the P-Z signature families, mondo 2026-10-23): the magnet hauls and Stuns, the compactor pays it off. */
-        { id: 'pzElectromagnet', name: 'Electromagnet', tier: 2, families: ['combatprotocols'], cost: 50, apCost: 1, cooldownRounds: 2,
+        { id: 'pzElectromagnet', animVerb: 'reap',   /* THE STRONG SPELLS' CASTS (12-04): stoops and yanks them in */ name: 'Electromagnet', tier: 2, families: ['combatprotocols'], cost: 50, apCost: 1, cooldownRounds: 2,
           spellType: 'tech', element: 'metal', type: 'damage', kind: 'pull', damageType: 'physical', dmg: 80, range: 4, pullDistance: 3,
           statusEffects: [{ id: 'stun', duration: 1 }],
           desc: 'Polarity reversed. Deals WEAK physical damage to a Single Enemy within 4, hauls it up to 3 tiles toward you and Stuns it for a round. Cooldown: 2 rounds.' },
-        { id: 'pzCompactor', name: 'Compactor', tier: 4, families: ['combatprotocols'], cost: 100, apCost: 1, cooldownRounds: 2,
+        { id: 'pzCompactor', animClip: { name: 'Punch_Forward_with_Both_Fists', lib: 8, ts: 1.2, trim: [0.75, 2.3], strikeAt: 1.5 },   /* THE STRONG SPELLS' CASTS (12-04): both hands close on them */ name: 'Compactor', tier: 4, families: ['combatprotocols'], cost: 100, apCost: 1, cooldownRounds: 2,
           spellType: 'tech', element: 'metal', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 160, range: 1, ignoreArmor: true,
           bonusVsStatus: { status: 'stun', mult: 1.5 },
           desc: 'Scrap mode. Deals HEAVY physical damage to an adjacent enemy. Ignores DEF. Deals bonus damage to Stunned targets. Cooldown: 2 rounds.' },
@@ -9110,7 +9110,7 @@ const RACE_ABILITIES = {
         /* Robot capstone since the 2026-08-12 capstone pass (empBurst moved to
            the android/droid capstone slot only; robot borrows overclock for
            its ring 2 instead). */
-        { id: 'raceChassisSlam', bonusVsStatus: { status: 'slow', mult: 1.5 }, upgradesBlock: ['upWiden'], spellType: 'tech', element: 'metal', name: 'Kill Mode',
+        { id: 'raceChassisSlam', animClip: { name: 'Relax_arms_then_strike_battle_pose', lib: 9, ts: 1.45, trim: [0.2, 2.2], strikeAt: 1.82 },   /* THE STRONG SPELLS' CASTS (12-04): arms drop, then weapons free */ bonusVsStatus: { status: 'slow', mult: 1.5 }, upgradesBlock: ['upWiden'], spellType: 'tech', element: 'metal', name: 'Kill Mode',
           type: 'damage', tier: 3, cooldownRounds: 2, families: ['robot'], cost: 75, dmg: 110, range: 0, apCost: 1,
           kind: 'aoe', damageType: 'physical', aoeRadius: 2, aoeOriginSelf: true,
           desc: 'Weapons free. Deals MEDIUM physical damage to All Enemies around the caster (AOE). Slowed targets take it worse.' },
@@ -9250,7 +9250,7 @@ const RACE_ABILITIES = {
 
     ],
     'pirate': [
-        { id: 'raceCannonball', spellType: 'tech', element: 'fire', name: 'Cannonball',
+        { id: 'raceCannonball', animClip: { name: 'Dont_You_Dare', lib: 9, ts: 1.4, trim: [0.8, 2.8], strikeAt: 1.64 },   /* THE STRONG SPELLS' CASTS (12-04): points: fire */ spellType: 'tech', element: 'fire', name: 'Cannonball',
           type: 'damage', tier: 4, families: ['piracy'], cost: 60, dmg: 160, range: 5,
           kind: 'aoe', damageType: 'physical', aoeRadius: 1,
           statusEffects: [{ id: 'burn', duration: 1 }],
@@ -9293,7 +9293,7 @@ const RACE_ABILITIES = {
           spellType: 'human', element: 'metal', type: 'damage', kind: 'dash', damageType: 'physical', dmg: 0, range: 4, dashDamage: 80,
           statusEffects: [{ id: 'bleed', duration: 2 }],
           desc: 'Drawn, cut, sheathed. Dashes up to 4 tiles in a line; every enemy on the path takes WEAK physical damage and Bleeds for 2 rounds.' },
-        { id: 'pzThousandCuts', name: 'Thousand Cuts', tier: 4, families: ['swordsaint'], cost: 100, apCost: 1, cooldownRounds: 2,
+        { id: 'pzThousandCuts', animClip: { name: 'Triple_Combo_Attack', lib: 8, ts: 1.4, trim: [0.2, 2.1], strikeAt: 1.5, pinXZ: true },   /* THE STRONG SPELLS' CASTS (12-04): cut after cut */ name: 'Thousand Cuts', tier: 4, families: ['swordsaint'], cost: 100, apCost: 1, cooldownRounds: 2,
           spellType: 'human', element: 'metal', type: 'damage', kind: 'multiHit', damageType: 'physical', range: 1,
           hitDamages: [28, 28, 28, 28, 28, 28],
           bonusVsStatus: { status: 'bleed', mult: 1.5 },
@@ -9321,7 +9321,7 @@ const RACE_ABILITIES = {
           apCost: 1, cooldownRounds: 2, spellType: 'human', type: 'debuff', kind: 'debuff', range: 4,
           statusEffects: [{ id: 'taunt', duration: 1 }],
           desc: 'A challenge, in front of everyone. A Single Enemy within 4 is Provoked for a round. Cooldown: 2 rounds.' },
-        { id: 'goHonourBlow', name: 'Honour Blow', tier: 3, families: ['knighterrant'], cost: 75, apCost: 1,
+        { id: 'goHonourBlow', animVerb: 'heavySlash',   /* THE STRONG SPELLS' CASTS (12-04): the great blade: leap and cleave */ name: 'Honour Blow', tier: 3, families: ['knighterrant'], cost: 75, apCost: 1,
           spellType: 'human', element: 'metal', type: 'damage', kind: 'damage', range: 1, dmg: 135, damageType: 'physical',
           bonusVsStatus: { status: 'taunt', mult: 1.5 },
           desc: 'You accepted. Deals MEDIUM physical damage to a Single Enemy beside you. Deals bonus damage to Provoked targets.' },
@@ -9471,7 +9471,7 @@ const RACE_ABILITIES = {
           kind: 'barrage', damageType: 'physical', aoeRadius: 1,
           projectileOverride: 'proj-bullet',
           desc: 'Six shots from the hip. Deals WEAK physical damage to every enemy next to you.' },
-        { id: 'raceLasso', tier: 1, families: ['ropework'], spellType: 'human', element: 'metal', name: 'Lasso',
+        { id: 'raceLasso', animClip: { name: 'Jump_Rope', lib: 10, ts: 1.4, trim: [6.5, 8.4], strikeAt: 6.86 },   /* THE STRONG SPELLS' CASTS (12-04): swings the loop */ tier: 1, families: ['ropework'], spellType: 'human', element: 'metal', name: 'Lasso',
           type: 'utility', cost: 15, apCost: 1, range: 3,
           kind: 'pull', pullDistance: 2,
           groundsFlyers: true,
@@ -9511,11 +9511,11 @@ const RACE_ABILITIES = {
     ],
     'men in black': [
         /* UNIQUE FAMILY (2026-10-23, mondo: "each race needs at least one spell family unique to itself"): Neuralyzer. */
-        { id: 'goNeuralyzer', name: 'Neuralyzer', tier: 2, families: ['meninblack'], cost: 50, apCost: 1, cooldownRounds: 3,
+        { id: 'goNeuralyzer', animClip: { name: 'Cheer_with_One_Hand_Up', lib: 13, ts: 1, strikeAt: 0.5 },   /* THE STRONG SPELLS' CASTS (12-04): holds it up: look right here */ name: 'Neuralyzer', tier: 2, families: ['meninblack'], cost: 50, apCost: 1, cooldownRounds: 3,
           spellType: 'tech', vfxElement: 'light', type: 'debuff', kind: 'aoe', range: 2, aoeRadius: 1, noDamage: true,
           statusEffects: [{ id: 'blind', duration: 1 }, { id: 'stagger', duration: 1 }],
           desc: 'Look right here. Flash. Every enemy in a 3x3 within 2 tiles is Blinded and Staggered for a round. Cooldown: 3 rounds.' },
-        { id: 'goNoisyCricket', name: 'Noisy Cricket', tier: 3, families: ['meninblack'], cost: 75, apCost: 1,
+        { id: 'goNoisyCricket', animClip: { name: 'Side_Shot', lib: 8, ts: 1.45, trim: [0.3, 2.3], strikeAt: 1.2 },   /* THE STRONG SPELLS' CASTS (12-04): the little gun, side on */ name: 'Noisy Cricket', tier: 3, families: ['meninblack'], cost: 75, apCost: 1,
           spellType: 'tech', element: 'lightning', type: 'damage', kind: 'damage', range: 4, dmg: 155, damageType: 'magic',   // STATS25 PASS 2026-10-29: dmg 135→155 (Men in Black 36/34%: its one damage signature; the HP 600 buff did not move it)
           pushDistance: 3, bonusVsStatus: { status: 'blind', mult: 1.5 },
           desc: 'The smallest gun in the building. Deals MEDIUM magic damage to a Single Enemy within 4 and knocks them back 3 tiles. Deals bonus damage to Blinded targets.' },
@@ -9542,7 +9542,7 @@ const RACE_ABILITIES = {
           spellType: 'human', vfxElement: 'poison', type: 'debuff', kind: 'debuff', range: 1,
           statusEffects: [{ id: 'stun', duration: 1 }],
           desc: 'She hands over a drink with a smile. Stuns a Single Enemy beside you for a round. Cooldown: 3 rounds.' },
-        { id: 'spyGarroteWatch', name: 'Garrote Watch', tier: 3, families: ['spy'], cost: 75, apCost: 1, spellType: 'human',
+        { id: 'spyGarroteWatch', animClip: { name: 'Crouch_Pull_and_Throw', lib: 8, ts: 1.45, trim: [2.3, 4.3], strikeAt: 3.5 },   /* THE STRONG SPELLS' CASTS (12-04): the wire pulled tight */ name: 'Garrote Watch', tier: 3, families: ['spy'], cost: 75, apCost: 1, spellType: 'human',
           element: 'metal', type: 'damage', kind: 'damage', range: 1, dmg: 150, damageType: 'physical',
           bonusVsStatus: { status: ['bleed', 'stun'], mult: 1.5 },
           desc: 'The wire from her wristwatch. Deals HEAVY physical damage to a Single Enemy beside you. Deals bonus damage to Bleeding or Stunned targets.' },
@@ -9749,7 +9749,7 @@ const RACE_ABILITIES = {
     'time cop': [],   // 2026-10-24 — no rows of its own: the kit is RACE_TREE + its families
     'bligblog': [
         /* THE SIGNATURE FAMILY: Take Me to Your Leader, this race's own (2026-10-29). His RACE_TREE rungs stay as they were. */
-        { id: 'bbGoopRay', name: 'Goop Ray', tier: 1, families: ['bligblog'], cost: 25, apCost: 1, spellType: 'alien',
+        { id: 'bbGoopRay', animClip: { name: 'Side_Shot', lib: 8, ts: 1.45, trim: [0.3, 2.3], strikeAt: 1.2 },   /* THE STRONG SPELLS' CASTS (12-04): the toy ray gun */ name: 'Goop Ray', tier: 1, families: ['bligblog'], cost: 25, apCost: 1, spellType: 'alien',
           element: 'water', type: 'damage', kind: 'damage', range: 4, dmg: 70, damageType: 'magic',
           statusEffects: [{ id: 'slow', duration: 2 }],
           desc: 'A toy ray gun goes splat. Deals WEAK magic damage to a Single Enemy within 4 and Slows them for 2 rounds.' },
@@ -9757,7 +9757,7 @@ const RACE_ABILITIES = {
           spellType: 'alien', vfxElement: 'sonic', type: 'debuff', kind: 'aoe', range: 3, aoeRadius: 1,
           noDamage: true, statusEffects: [{ id: 'discord', duration: 2 }],
           desc: 'Blig. Blog. Bliggity blog. Every enemy in a 3x3 within 3 tiles gets Discord for 2 rounds. Cooldown: 3 rounds.' },
-        { id: 'bbZapZapZap', name: 'Zap Zap Zap', tier: 3, families: ['bligblog'], cost: 75, apCost: 1, spellType: 'alien',
+        { id: 'bbZapZapZap', animClip: { name: 'Punch_Combo_1', lib: 13, ts: 1.4, trim: [0.2, 2.1], strikeAt: 0.55 },   /* THE STRONG SPELLS' CASTS (12-04): zap, zap, zap */ name: 'Zap Zap Zap', tier: 3, families: ['bligblog'], cost: 75, apCost: 1, spellType: 'alien',
           element: 'lightning', type: 'damage', kind: 'damage', range: 3, dmg: 135, damageType: 'magic',
           bonusVsStatus: { status: ['slow', 'discord'], mult: 1.5 },
           desc: 'Three quick zaps from the ray gun, the last one on purpose. Deals MEDIUM magic damage to a Single Enemy within 3. Deals bonus damage to Slowed or Discorded targets.' },
@@ -9805,7 +9805,7 @@ const RACE_ABILITIES = {
           kind: 'damage', damageType: 'physical',
           statusEffects: [{ id: 'stagger', duration: 1 }],
           desc: 'The baton comes off the belt. Deals WEAK physical damage to an adjacent enemy and Staggers them.' },
-        { id: 'racePoliceTaser', upgradesBlock: ['upBlast'], tier: 2, families: ['policetraining'], spellType: 'human', element: 'lightning', name: 'Taser',
+        { id: 'racePoliceTaser', animClip: { name: 'Side_Shot', lib: 8, ts: 1.45, trim: [0.3, 2.3], strikeAt: 1.2 },   /* THE STRONG SPELLS' CASTS (12-04): aims the taser */ upgradesBlock: ['upBlast'], tier: 2, families: ['policetraining'], spellType: 'human', element: 'lightning', name: 'Taser',
           type: 'damage', cost: 30, dmg: 70, range: 3, apCost: 1, cooldownRounds: 2,
           kind: 'damage', damageType: 'magic',
           statusEffects: [{ id: 'stun', duration: 1 }],
@@ -9934,7 +9934,7 @@ const RACE_ABILITIES = {
        rungs (RACE_TREE) are picked from them. */
     'astronaut': [
         /* THE SIGNATURE FAMILY (2026-10-23): Mission Control, this race's own. */
-        { id: 'sigTetherLine', name: 'Tether Line', tier: 1, families: ['missioncontrol'], cost: 25, apCost: 1, spellType: 'tech',
+        { id: 'sigTetherLine', animClip: { name: 'Crouch_Charge_and_Throw', lib: 8, ts: 1.3, trim: [0.3, 2.2], strikeAt: 1.4 },   /* THE STRONG SPELLS' CASTS (12-04): throws the line */ name: 'Tether Line', tier: 1, families: ['missioncontrol'], cost: 25, apCost: 1, spellType: 'tech',
           element: 'metal', type: 'damage', kind: 'pull', damageType: 'physical', dmg: 120, range: 4, pullDistance: 2,   // BALANCE PASS 2026-10-25 (stats20 lab): dmg 60→100 (pulls barely scratched); STATS28 PASS 2026-10-29: dmg 100→120 (0.68× the Tier I median; Astronaut 39%)
           statusEffects: [{ id: 'tethered', duration: 1 }],
           desc: 'Clip on, reel in. Deals MEDIUM physical damage to a Single Enemy within 4 tiles, pulls it 2 tiles toward you and keeps it Roped for a round: it is dragged behind you when you move.' },
@@ -9953,7 +9953,7 @@ const RACE_ABILITIES = {
           element: 'metal', type: 'damage', kind: 'dash', damageType: 'physical', dmg: 0, range: 4, dashDamage: 80,
           statusEffects: [{ id: 'stagger', duration: 1 }],
           desc: 'The lander sets down, the Astronaut steps onto the porch and lights the descent engine. Hops up to 4 tiles in a line; every enemy under the burn takes WEAK physical damage and is Staggered for a round.' },
-        { id: 'sigSpaceDebris', name: 'Space Debris', tier: 3, families: ['missioncontrol'], cost: 75, apCost: 1, spellType: 'tech',
+        { id: 'sigSpaceDebris', animVerb: 'skyward',   /* THE STRONG SPELLS' CASTS (12-04): arms to the sky, then driven down */ name: 'Space Debris', tier: 3, families: ['missioncontrol'], cost: 75, apCost: 1, spellType: 'tech',
           element: 'metal', type: 'damage', kind: 'aoe', damageType: 'physical', dmg: 125, range: 5, aoeRadius: 1,
           bonusVsStatus: { status: 'stagger', mult: 1.5 },
           desc: 'Everything that broke off up there comes down at once: torn hull plates trailing their wires, and a dead satellite. Deals MEDIUM physical damage to All Enemies in a 3×3 within 5 tiles. Staggered targets take it worse.' },
@@ -9964,15 +9964,15 @@ const RACE_ABILITIES = {
     ],
     'krampus': [
         /* UNIQUE FAMILY (2026-10-23, mondo: "each race needs at least one spell family unique to itself"): Krampusnacht. */
-        { id: 'goBirchSwitch', name: 'Birch Switch', tier: 1, families: ['krampus'], cost: 25, apCost: 1, spellType: 'unholy',
+        { id: 'goBirchSwitch', animVerb: 'hook',   /* THE STRONG SPELLS' CASTS (12-04): the birch comes over the top */ name: 'Birch Switch', tier: 1, families: ['krampus'], cost: 25, apCost: 1, spellType: 'unholy',
           element: 'nature', type: 'damage', kind: 'damage', range: 1, dmg: 75, damageType: 'physical',   // STATS28 PASS 2026-10-29: dmg 85→75 (1.29× the Tier I median; Krampus 63%)
           statusEffects: [{ id: 'bleed', duration: 2 }],
           desc: 'A bundle of birch for the naughty. Deals WEAK physical damage to a Single Enemy beside you and makes them Bleed for 2 rounds.' },
-        { id: 'goKrampusChains', name: 'Krampus Chains', tier: 2, families: ['krampus'], cost: 50, apCost: 1,
+        { id: 'goKrampusChains', animClip: { name: 'Crouch_Pull_and_Throw', lib: 8, ts: 1.45, trim: [2.3, 4.3], strikeAt: 3.5 },   /* THE STRONG SPELLS' CASTS (12-04): hauls the chain in */ name: 'Krampus Chains', tier: 2, families: ['krampus'], cost: 50, apCost: 1,
           spellType: 'unholy', element: 'metal', type: 'utility', kind: 'pull', range: 3, pullDistance: 2,
           statusEffects: [{ id: 'tethered', duration: 2 }],
           desc: 'The bells and chains rattle in the street. Drags a Single Enemy within 3 two tiles toward you and Ropes them in chain for 2 rounds.' },
-        { id: 'goIntoTheSack', name: 'Into the Sack', tier: 4, families: ['krampus'], cost: 100, apCost: 1, cooldownRounds: 3,
+        { id: 'goIntoTheSack', animClip: { name: 'Over_Shoulder_Throw', lib: 8, ts: 1.25, trim: [2.4, 4.1], strikeAt: 3.47 },   /* THE STRONG SPELLS' CASTS (12-04): over the shoulder and away */ name: 'Into the Sack', tier: 4, families: ['krampus'], cost: 100, apCost: 1, cooldownRounds: 3,
           spellType: 'unholy', vfxElement: 'shadow', type: 'debuff', kind: 'shadowRealm', range: 1,
           statusEffects: [{ id: 'shadowRealm', duration: 2 }],
           desc: 'In the basket, over the shoulder, and away. Krampus and a Single Enemy beside you vanish into the Shadow Realm together for 2 rounds, out of reach of everyone else. Cooldown: 3 rounds.' },
@@ -9999,7 +9999,7 @@ const RACE_ABILITIES = {
     ],
     'firefighter': [
         /* THE SIGNATURE FAMILY (2026-10-23): Fire Rescue, this race's own. */
-        { id: 'sigFireHose', name: 'Fire Hose', tier: 2, families: ['firerescue'], cost: 50, apCost: 1, spellType: 'human',
+        { id: 'sigFireHose', animClip: { name: 'Push_Forward_and_Stop', lib: 13, ts: 1.3, trim: [0, 1.9], strikeAt: 0.9 },   /* THE STRONG SPELLS' CASTS (12-04): braces and pushes the hose out */ name: 'Fire Hose', tier: 2, families: ['firerescue'], cost: 50, apCost: 1, spellType: 'human',
           element: 'water', type: 'damage', kind: 'linePush', damageType: 'magic', dmg: 80, range: 4, lineWidth: 1, pushDistance: 3,
           statusEffects: [{ id: 'wet', duration: 2 }],
           desc: 'Full pressure down the hall. Deals WEAK magic damage to All Enemies in a line, pushes them 3 tiles and leaves them Wet for 2 rounds.' },
@@ -10024,7 +10024,7 @@ const RACE_ABILITIES = {
     ],
     'hippie': [
         /* UNIQUE FAMILY (2026-10-23, mondo: "each race needs at least one spell family unique to itself"): Flower Power. */
-        { id: 'goFlowerInTheBarrel', name: 'Flower in the Barrel', tier: 1, families: ['hippie'], cost: 25, apCost: 1,
+        { id: 'goFlowerInTheBarrel', animVerb: 'touch',   /* THE STRONG SPELLS' CASTS (12-04): reaches out and puts the daisy in */ name: 'Flower in the Barrel', tier: 1, families: ['hippie'], cost: 25, apCost: 1,
           spellType: 'divine', vfxElement: 'nature', type: 'debuff', kind: 'debuff', range: 3, statStageBoost: { atk: -2 },
           desc: 'A daisy in the muzzle. A Single Enemy within 3 loses 2 ATK stages.' },
         { id: 'goMakeLoveNotWar', name: 'Make Love Not War', tier: 2, families: ['hippie'], cost: 50, apCost: 1,
@@ -10054,7 +10054,7 @@ const RACE_ABILITIES = {
           element: 'wind', type: 'damage', kind: 'damage', range: 1, dmg: 100, damageType: 'physical',   // STATS25 PASS 2026-10-29: dmg 85→100 (Eagleman 44/35%)
           statusEffects: [{ id: 'bleed', duration: 2 }],
           desc: 'Both hands, all talons. Deals WEAK physical damage to a Single Enemy beside you and makes them Bleed for 2 rounds.' },
-        { id: 'nrEagleEye', name: 'Eagle Eye', tier: 2, families: ['eagleman'], cost: 50, apCost: 1, cooldownRounds: 2,
+        { id: 'nrEagleEye', animClip: { name: 'Torch_Look_Around', lib: 10, ts: 1.4, trim: [2, 4], strikeAt: 3 },   /* THE STRONG SPELLS' CASTS (12-04): scans from above */ name: 'Eagle Eye', tier: 2, families: ['eagleman'], cost: 50, apCost: 1, cooldownRounds: 2,
           spellType: 'anomaly', vfxElement: 'wind', type: 'debuff', kind: 'debuff', range: 6,
           statusEffects: [{ id: 'marked', duration: 2, bonusDamage: 40 }],
           desc: 'Picked out from a mile up. Marks a Single Enemy within 6 for 2 rounds. Cooldown: 2 rounds.' },
@@ -10068,11 +10068,11 @@ const RACE_ABILITIES = {
           element: 'blood', type: 'damage', kind: 'damage', range: 2, dmg: 70, damageType: 'physical',
           statusEffects: [{ id: 'root', duration: 1 }],
           desc: 'The tendrils under its ribs reach out. Deals WEAK physical damage to a Single Enemy within 2 and Roots them for a round.' },
-        { id: 'nrGnash', name: 'Gnash', tier: 2, families: ['flesheater'], cost: 50, apCost: 1, spellType: 'anomaly',
+        { id: 'nrGnash', animClip: { name: 'Crouch_and_Push_Forward', lib: 13, ts: 1.4, trim: [1, 3], strikeAt: 2.2 },   /* THE STRONG SPELLS' CASTS (12-04): lunges in with the mouth */ name: 'Gnash', tier: 2, families: ['flesheater'], cost: 50, apCost: 1, spellType: 'anomaly',
           element: 'blood', type: 'damage', kind: 'lifeDrain', range: 1, dmg: 80, damageType: 'physical', drainPct: 0.5,
           statusEffects: [{ id: 'grievous', duration: 2 }],
           desc: 'A mouthful. Deals WEAK physical damage to a Single Enemy beside you, heals for half of it and leaves a Grievous Wound for 2 rounds.' },
-        { id: 'nrEatenAlive', name: 'Eaten Alive', tier: 4, families: ['flesheater'], cost: 100, apCost: 1, cooldownRounds: 2,
+        { id: 'nrEatenAlive', animClip: { name: 'Zombie_Scream', lib: 8, ts: 1.4, trim: [0.3, 2.3], strikeAt: 1.1 },   /* THE STRONG SPELLS' CASTS (12-04): the whole mouth opens */ name: 'Eaten Alive', tier: 4, families: ['flesheater'], cost: 100, apCost: 1, cooldownRounds: 2,
           spellType: 'anomaly', element: 'blood', type: 'damage', kind: 'lifeDrain', range: 1, dmg: 160, damageType: 'physical',
           drainPct: 1, bonusVsStatus: { status: ['root', 'grievous'], mult: 1.5 },
           desc: 'The whole mouth opens. Deals HEAVY physical damage to a Single Enemy beside you and heals for all of it, up to your full HP. Deals bonus damage to Rooted or Grievously Wounded targets. Cooldown: 2 rounds.' },
@@ -10110,15 +10110,15 @@ const RACE_ABILITIES = {
     ],
     'swamp monster': [
         /* THE SIGNATURE FAMILY: From the Bog, this race's own. */
-        { id: 'smMuckGrab', name: 'Muck Grab', tier: 1, families: ['swampmonster'], cost: 25, apCost: 1, spellType: 'anomaly',
+        { id: 'smMuckGrab', animClip: { name: 'Male_Bend_Over_Pick_Up', lib: 13, ts: 1.5, trim: [0.7, 2.7], strikeAt: 1.5 },   /* THE STRONG SPELLS' CASTS (12-04): a long hand down at the ankle */ name: 'Muck Grab', tier: 1, families: ['swampmonster'], cost: 25, apCost: 1, spellType: 'anomaly',
           element: 'water', type: 'damage', kind: 'damage', range: 1, dmg: 80, damageType: 'physical',
           statusEffects: [{ id: 'slow', duration: 2 }],
           desc: 'A long, wet hand closes on the ankle. Deals WEAK physical damage to an adjacent enemy and Slows them for 2 rounds.' },
-        { id: 'smSwampGas', name: 'Swamp Gas', tier: 2, families: ['swampmonster'], cost: 50, apCost: 1, cooldownRounds: 2,
+        { id: 'smSwampGas', animClip: { name: 'Talk_with_Hands_Open', lib: 9, ts: 1.5, trim: [0, 2.2], strikeAt: 0.9 },   /* THE STRONG SPELLS' CASTS (12-04): the bog breathes out */ name: 'Swamp Gas', tier: 2, families: ['swampmonster'], cost: 50, apCost: 1, cooldownRounds: 2,
           spellType: 'anomaly', element: 'poison', type: 'damage', kind: 'aoe', range: 3, aoeRadius: 1, dmg: 60, damageType: 'magic',
           statusEffects: [{ id: 'poison', duration: 2 }],
           desc: 'The bog lets out a breath. Deals WEAK magic damage to every enemy in a 3x3 within 3 tiles and Poisons them for 2 rounds. Cooldown: 2 rounds.' },
-        { id: 'smIntoTheBog', name: 'Into the Bog', tier: 3, families: ['swampmonster'], cost: 75, apCost: 1, spellType: 'anomaly',
+        { id: 'smIntoTheBog', animClip: { name: 'Grip_and_Throw_Down', lib: 8, ts: 1.45, trim: [1.9, 3.9], strikeAt: 3.55 },   /* THE STRONG SPELLS' CASTS (12-04): drags them down */ name: 'Into the Bog', tier: 3, families: ['swampmonster'], cost: 75, apCost: 1, spellType: 'anomaly',
           element: 'water', type: 'damage', kind: 'damage', range: 1, dmg: 135, damageType: 'physical',
           bonusVsStatus: { status: 'slow', mult: 1.5 },
           desc: 'Down into the black water. Deals MEDIUM physical damage to an adjacent enemy. Slowed targets take it worse.' },
@@ -10129,11 +10129,11 @@ const RACE_ABILITIES = {
           element: 'blood', type: 'damage', kind: 'damage', range: 1, dmg: 80, damageType: 'physical',
           statusEffects: [{ id: 'bleed', duration: 2 }],
           desc: 'Long, filthy nails. Deals WEAK physical damage to an adjacent enemy and makes them Bleed for 2 rounds.' },
-        { id: 'udDeathRattle', name: 'Death Rattle', tier: 2, families: ['undead'], cost: 50, apCost: 1, cooldownRounds: 3,
+        { id: 'udDeathRattle', animClip: { name: 'Zombie_Scream', lib: 8, ts: 1.4, trim: [0.3, 2.3], strikeAt: 1.1 },   /* THE STRONG SPELLS' CASTS (12-04): the last breath, let out */ name: 'Death Rattle', tier: 2, families: ['undead'], cost: 50, apCost: 1, cooldownRounds: 3,
           spellType: 'unholy', vfxElement: 'shadow', type: 'debuff', kind: 'aoe', range: 4, aoeRadius: 1,
           noDamage: true, statusEffects: [{ id: 'feared', duration: 1 }],
           desc: 'The last breath it ever took, let out again. Every enemy in a 3x3 within 4 tiles is Feared for a round. Cooldown: 3 rounds.' },
-        { id: 'udGraveGrip', name: 'Grave Grip', tier: 3, families: ['undead'], cost: 75, apCost: 1, spellType: 'unholy',
+        { id: 'udGraveGrip', animClip: { name: 'Crouch_Pull_and_Throw', lib: 8, ts: 1.45, trim: [2.3, 4.3], strikeAt: 3.5 },   /* THE STRONG SPELLS' CASTS (12-04): takes hold and does not let go */ name: 'Grave Grip', tier: 3, families: ['undead'], cost: 75, apCost: 1, spellType: 'unholy',
           element: 'blood', type: 'damage', kind: 'damage', range: 1, dmg: 135, damageType: 'physical',
           bonusVsStatus: { status: 'bleed', mult: 1.5 },
           desc: 'It does not let go. Deals MEDIUM physical damage to an adjacent enemy. Bleeding targets take it worse.' },
@@ -10158,10 +10158,10 @@ const RACE_ABILITIES = {
        rungs (RACE_TREE) are picked from them. */
     'clown': [
         /* THE SIGNATURE FAMILY (2026-10-23): Big Top, this race's own. */
-        { id: 'sigPieInTheFace', name: 'Pie in the Face', tier: 1, families: ['bigtop'], cost: 25, apCost: 1, spellType: 'human',
+        { id: 'sigPieInTheFace', animClip: { name: 'baseball_pitching', lib: 8, ts: 1.3, trim: [0.9, 2.6], strikeAt: 1.75 },   /* THE STRONG SPELLS' CASTS (12-04): throws the pie */ name: 'Pie in the Face', tier: 1, families: ['bigtop'], cost: 25, apCost: 1, spellType: 'human',
           type: 'damage', kind: 'damage', damageType: 'physical', dmg: 125, range: 3, statusEffects: [{ id: 'blind', duration: 1 }],   // BALANCE PASS 2026-10-25 (stats21 lab): dmg 70→100 (183 a cast, 0.55× the Tier I median; Clown 36%); STATS25 PASS 2026-10-29: dmg 100→125 (221 a cast, 0.66× the Tier I median; Clown 34/35%, the least damage of any race)
           desc: 'Banana cream, right in the eyes. Deals MEDIUM physical damage to a Single Enemy within 3 tiles and Blinds it for a round.' },
-        { id: 'sigJackInTheBox', name: 'Jack-in-the-Box', tier: 3, families: ['bigtop'], cost: 75, apCost: 1, spellType: 'human',
+        { id: 'sigJackInTheBox', animClip: { name: 'Female_Crouch_Pick_Up_Place_Side', lib: 10, ts: 1.4, trim: [1, 3], strikeAt: 2.4 },   /* THE STRONG SPELLS' CASTS (12-04): sets the box down */ name: 'Jack-in-the-Box', tier: 3, families: ['bigtop'], cost: 75, apCost: 1, spellType: 'human',
           element: 'metal', type: 'utility', kind: 'deployObject', range: 3, objectHp: 20, blastRadius: 1, blastDmg: 125,
           detonateOnStep: true, maxActivePerCaster: 2,
           // mondo 2026-11-01 ("yes they should match too"): like the Tesla Coil — an enemy can step on the box (it never blocked
@@ -10205,11 +10205,11 @@ const RACE_ABILITIES = {
 ],
     'sharkman': [
         /* SHARK ATTACK (the P-Z signature families, mondo 2026-10-23): first blood Bleeds, the feeding frenzy pays it off. */
-        { id: 'pzBloodInTheWater', name: 'Blood in the Water', tier: 1, families: ['sharkattack'], cost: 25, apCost: 1,
+        { id: 'pzBloodInTheWater', animClip: { name: 'Crouch_and_Push_Forward', lib: 13, ts: 1.4, trim: [1, 3], strikeAt: 2.2 },   /* THE STRONG SPELLS' CASTS (12-04): one bite */ name: 'Blood in the Water', tier: 1, families: ['sharkattack'], cost: 25, apCost: 1,
           spellType: 'anomaly', element: 'blood', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 90, range: 1,
           statusEffects: [{ id: 'bleed', duration: 3 }],
           desc: 'One bite to find out. Deals WEAK physical damage to an adjacent enemy and it Bleeds for 3 rounds.' },
-        { id: 'pzFeedingFrenzy', name: 'Feeding Frenzy', tier: 4, families: ['sharkattack'], cost: 100, apCost: 1, cooldownRounds: 2,
+        { id: 'pzFeedingFrenzy', animClip: { name: 'Punch_Combo_3', lib: 13, ts: 1.15, trim: [0.2, 1.8], strikeAt: 0.95 },   /* THE STRONG SPELLS' CASTS (12-04): the frenzy */ name: 'Feeding Frenzy', tier: 4, families: ['sharkattack'], cost: 100, apCost: 1, cooldownRounds: 2,
           spellType: 'anomaly', element: 'blood', type: 'damage', kind: 'damage', damageType: 'physical', dmg: 160, range: 4, chargeToTarget: true,
           onKillHealPct: 0.25,
           bonusVsStatus: { status: 'bleed', mult: 1.5 },
@@ -14308,22 +14308,22 @@ const RACE_ABILITIES = {
 
     'ice queen': [
         /* UNIQUE FAMILY (2026-10-23, mondo: "each race needs at least one spell family unique to itself"): Snow Queen. */
-        { id: 'goMirrorSplinter', name: 'Mirror Splinter', tier: 2, families: ['icequeen'], cost: 50, apCost: 1,
+        { id: 'goMirrorSplinter', animClip: { name: 'Personalized_Gesture', lib: 9, ts: 1.15, trim: [0, 1.6], strikeAt: 0.55 },   /* THE STRONG SPELLS' CASTS (12-04): flicks the splinter */ name: 'Mirror Splinter', tier: 2, families: ['icequeen'], cost: 50, apCost: 1,
           cooldownRounds: 2, spellType: 'anomaly', element: 'ice', type: 'debuff', kind: 'debuff', range: 4,
           statusEffects: [{ id: 'charm', duration: 1 }],
           desc: 'A splinter of the devil\'s mirror, in the eye and in the heart. A Single Enemy within 4 is Charmed for a round. Cooldown: 2 rounds.' },
-        { id: 'goSnowQueensKiss', name: 'Snow Queen\'s Kiss', tier: 4, families: ['icequeen'], cost: 100, apCost: 1,
+        { id: 'goSnowQueensKiss', animClip: { name: 'Love_You_Pop_Dance', lib: 9, ts: 1.3, trim: [1.4, 3.2], strikeAt: 2.73 },   /* THE STRONG SPELLS' CASTS (12-04): blows the kiss */ name: 'Snow Queen\'s Kiss', tier: 4, families: ['icequeen'], cost: 100, apCost: 1,
           cooldownRounds: 2, spellType: 'anomaly', element: 'ice', type: 'damage', kind: 'damage', range: 1, dmg: 165,
           damageType: 'magic', bonusVsStatus: { status: 'frozen', mult: 1.5 },
           desc: 'The third kiss is the last. Deals HEAVY magic damage to a Single Enemy beside you. Deals bonus damage to Frozen targets. Cooldown: 2 rounds.' },
-        { id: 'raceIceSpear', tier: 1, element: 'ice', spellType: 'anomaly', name: 'Ice Spear',
+        { id: 'raceIceSpear', animVerb: 'hurl',   /* THE STRONG SPELLS' CASTS (12-04): gathered overhead and thrown */ tier: 1, element: 'ice', spellType: 'anomaly', name: 'Ice Spear',
           type: 'damage', cost: 25, dmg: 100, range: 4,
           kind: 'damage', damageType: 'magic',
           statusEffects: [{ id: 'slow', duration: 2 }],
           desc: 'Deals MEDIUM magic damage to a Single Enemy. Applies Slow.' },
         /* 2026-07-17 shape pass: Diamond Dust now falls in a literal DIAMOND
            (Manhattan radius 2, 13 tiles) instead of another 3×3. */
-        { id: 'raceDiamondDust', tier: 3, element: 'ice', spellType: 'divine', name: 'Diamond Dust',
+        { id: 'raceDiamondDust', animClip: { name: 'Jazz_Hands_inplace', lib: 9, ts: 1.3, trim: [0.2, 2], strikeAt: 1.49 },   /* THE STRONG SPELLS' CASTS (12-04): scatters the dust from both hands */ tier: 3, element: 'ice', spellType: 'divine', name: 'Diamond Dust',
           type: 'damage', cost: 35, dmg: 125, range: 4, apCost: 1,
           kind: 'cross', diamond: true, crossRadius: 2, damageType: 'magic',
           statusEffects: [{ id: 'slow', duration: 2 }],
@@ -14331,7 +14331,7 @@ const RACE_ABILITIES = {
           desc: 'Deals MEDIUM magic damage to All Enemies in a diamond-shaped AOE. Applies Slow. Leaves ice behind.' },
         SHARED_FLASH_FREEZE,
         SHARED_SUMMON_BLIZZARD,
-        { id: 'raceAbsoluteZero', spellType: 'anomaly', element: 'ice', name: 'Absolute Zero',
+        { id: 'raceAbsoluteZero', animClip: { name: 'Charged_Spell_Cast_1', lib: 8, ts: 1.4, trim: [1, 3], strikeAt: 1.98 },   /* THE STRONG SPELLS' CASTS (12-04): the long charge */ spellType: 'anomaly', element: 'ice', name: 'Absolute Zero',
           type: 'damage', tier: 4, cost: 40, dmg: 180, range: 3, apCost: 2, cooldownRounds: 2,
           kind: 'damage', damageType: 'magic',
           statusEffects: [{ id: 'frozen', duration: 2 }],
