@@ -385,6 +385,61 @@ not have roofs?"
   Cyberpunk's seven STACKS + the billboard roof, Downtown's rooftop / east yards / warehouse roofs, the Strip's marquee, motel,
   centre, laundry roofs. Decks with car ramps (parking deck, valet deck, skyway) and fire-escape landings stay field tiers.
 
+## THE SOLID LOOK (2026-12-04, thread "Fix collision on roofs and objects everywhere")
+mondo: "there are so many roofs in disaster city where i am skateboarding and jump on to them and fall straight through them. its
+pretty much any roof that isnt flat ... this is for the entire game everywhere. Why are the hitboxes and collision just so off and
+wonky? ... Fix the collision of all objects everywhere in the game."
+- THE CAUSE: an `arch` row (THE ARCHITECTURE: a building's look in code, 2,793 rows in 72 rooms: 62,000 boxes, 11,000 cylinders,
+  8,000 quads, 2,400 domes, 1,500 roofs) was DRAWN ONLY. The walker read the flat box beside it (the texbuilding's unseen walls and
+  roof slab), so a jump onto a gable, a hip, a shed, a barrel roof or a dome came down through the tiles onto the slab hidden inside,
+  or onto the street where no slab lay under. Measured on one 60 m block of Disaster City (14,400 spots): 5,798 fell through.
+- THE RULE: WHAT IS DRAWN SOLID IS SOLID. three-renderer.js `_mcForMeshes(meshes, H, id)` hands a code-built look to THE REAL
+  COLLISION's own builder (`_mcBuild`: its triangles, 0.25 m columns of spans). `_hqBuildArchRows` calls it once a row (never the
+  `over` decals; a row with `solid: false` is skipped), `_hqBuildTreePits` for the tree pit kerbs. ANY NEW BUILDER THAT DRAWS
+  SOMETHING A BODY COULD STAND ON OR BUMP INTO CALLS IT with its meshes; nothing is patched roof by roof.
+- CHEAP: a row's blocker joins `_hq.blockers` at room build with an EMPTY stub collider over its box (the list, `_hqNavStatics` and
+  both nav grids never change later). The real columns are built only when the walker comes within `HQ_MC.lookNear` (140 m) of the
+  box, nearest first, through `_mcPump` at `lookMs` 2 ms a tick (the full 5 ms within `lookRush` 40 m), and dropped past `lookFar`
+  (230 m): `_mcLookSweep` (every 350 ms, only when the walker moved, over `H.mcLooks`: distance tests, no scene walk). `_mcLookNow`
+  builds the rows round an arrival whole before the load card drops, and after a jump over 25 m (a door gun's door). Spans are
+  Int16 centimetres over the collider's base, 3 values a span [bottom, top, top at the column's centre]. Disaster City: 800 rows,
+  about 56 standing at a time, 3.7 MB.
+- THE TILES: a row wider than 72 m (56 rows: a town's roofs in one row, Camelot palace's whole inside, the ski mountain's ledges)
+  is cut into 60 m tiles, each its own blocker and collider at the fine column (it used to grow its columns to fit: a doorway shut).
+  Only tiles a triangle reaches and that lie inside the room (a far ground drawn for the view is nobody's floor).
+- THE BIG TRIANGLE: `_mcBuild` read a triangle at 240 steps an edge at most, so one over 36 m (a long wall, a hall's floor) left
+  columns unread. It is cut in four until each piece is under that; a column whose centre a triangle covers always gets its height.
+- THE EXACT TOP + THE SLOPE UNDER THE FEET: a column kept its highest sample, so a pitch was 0.25 m stairs with the feet up to a
+  step over the tiles. A span keeps the triangle's exact height at the column's centre, and `_mcSurf` carries it along the slope
+  its neighbours show (`_mcGrad`: both sides agree = a plane; a ridge or a kerb agrees with nobody and stays level). Walked roofs
+  read within 1 to 3 cm of the drawn tiles. Also true of every prop's collider (ramps, hulls, car roofs).
+- THE ROUND FOOT (`_mcAirSolid`, `_mcLowSolid`): the airborne body met a mesh with its whole disc from the feet up, so the air over
+  any pitch was refused: a jump onto a roof stopped dead at the eave, the board read a slope as a wall. In the air the body is its
+  full disc from a step over the feet, and under that only its centre against the slope's own surface.
+- THE TOUCH-DOWN (`_hqAirTouchDown`, walker + board): an airborne move refused by a surface under the body's centre within a step
+  of the feet is a landing there, not a wall (a pitch flown into from the side).
+- THE FEET UNDER THE BODY (`_hqTickWalkerIn`): the ground step took the height of its look-ahead point; it asks the height at the
+  body's own spot after the move.
+- THE BOARD: `_hqRideGroundAt` asks the floor AT the feet when the free query answers another layer (the deck tilts on a roof);
+  THE FAKIE DESCENT: `R.gradeBack` is read along the TRAVEL (a rider rolling backwards down a pitch was "climbing" by its heading, so
+  THE LIP launched it every step: the board hopped down a slope a hand over it, never landed).
+- THE ROOFS OF `skin: false` BUILDINGS: a hollow one had no roof drawn (its inside ceiling showed from above, 0.34 m under the walk
+  slab): its roof quad is drawn at the slab. data.js `hqTexBuildingRows`: their unseen walls stop at the roof (they stood 0.45 m
+  over it: a lip nobody could see).
+- THE COLLISION AUDIT: `ThreeRenderer.hq.dev.audit({ x, z, r, step, noLook, diff, list })` drops a ray every `step` m over a square,
+  reads the drawn top, and asks the walker's own rules the same spot: `hole` (falls through a drawn top), `noair` (the air over it
+  refused with nothing drawn beside), `ghost` (stands on nothing drawn), `thru` (walks through drawn mass), `wall` (open ground
+  refused, and by what), `shut` / `rise` (what the building colliders changed). `node find-collision.js <room…>` runs it at a room's
+  spawn and where most of its architecture stands and prints the finds. `hq.dev.mcAt(x, z, y)` = the spans under a spot,
+  `hq.dev.mcStat()` = the colliders standing. Run the tool on a room after changing how it is walked or adding a builder.
+- MEASURED (Disaster City block at -319.5, -231; llvmpipe probe, real key presses): before 8,116 of 14,400 spots agreed, after
+  14,257. On foot: a hip roof, a shed roof (walk up, jump, walk down) and a 55 degree spire, feet within 3 cm of the tiles. Board:
+  lands on the shed, pushes up its pitch on the tiles.
+- NOT DONE: a pitch over about 46 degrees holds a body that lands on it but cannot be walked up (it is a wall to the disc); nobody
+  slides down it. Props whose catalogue row says `mesh: false`, or that never blocked and are under 0.8 m, keep their footprint.
+- SWITCHES (console, read once a second): `EW_HQ_NO_SOLID_LOOK` (no building colliders, set before the room), `EW_HQ_MC_FLAT` (the
+  old stepped tops), `EW_HQ_FEET_AHEAD` (the old ground step).
+
 ## THE JOINED FLIGHTS (2026-10-06, mondo: "almost every stairs or ramp in the game has gaps on the sides / not connected at the edges. exploration and battle maps")
 - Cause: three-renderer.js `_hqBuildTerrain` cut the field away round every stair flight (the floating steps' rule: cell centres
   within w/2 + 0.8 m, from half a cell before the foot) and round every escalator, but the wedge under a flight is only its own width
