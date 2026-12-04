@@ -3,7 +3,7 @@
 //   the game's own perf lens text, the profile's top functions (self + whole), the WebGPU calls a frame by kind
 //   (what Firefox pays an IPC message for), and the frame gaps (middle, p95, worst).
 //   node playtest_perf.js <room> [--at=x,z] [--face=deg] [--secs=20] [--keys=w,Shift] [--gpu=webgpu|webgl2|webgl]
-//        [--flags=EW_A,EW_B] [--pre=<js>] [--eval=<js run after the teleport>] [--post] [--gpucount] [--top=40]
+//        [--flags=EW_A,EW_B] [--pre=<js>] [--eval=<js run after the teleport>] [--evalend=<js | @file.js: read at the end, printed as JSON>] [--shotend=<png>: the page's picture at the end] [--post] [--gpucount] [--top=40]
 //        [--profile=<file.cpuprofile>] [--label=<name>] [--turn=<px of mouse a second>] [--onlyglb=<regex>]
 //        [--nodraw] (the pass draws nothing, the JS all runs: the way to a settled profile on a software GPU)
 //        [--gpucanvas] (canvases go to the GPU Chromium's way; default: as bytes, the way mondo's Firefox sends them)
@@ -628,6 +628,9 @@ const run = async () => {
   const where = await page.evaluate(() => { try { const g = ThreeRenderer.hq.dev.playerGroup && ThreeRenderer.hq.dev.playerGroup(); return [ThreeRenderer.hq.room(), g ? +(g.position.x / 73).toFixed(1) : null, g ? +(g.position.z / 73).toFixed(1) : null]; } catch (e) { return String(e); } });
   console.log('WHERE ' + JSON.stringify(where));
   console.log('LENS ' + LABEL + '\n' + await page.evaluate(() => { try { return ThreeRenderer.perfLens.text(); } catch (e) { return 'lens failed ' + e.message; } }));
+  if (flag('shotend', false)) { try { await page.screenshot({ path: String(flag('shotend', '')) }); console.log('SHOT ' + String(flag('shotend', ''))); } catch (e) { console.log('SHOT failed ' + e.message.slice(0, 120)); } }   // --shotend=<png>: the page's picture at the end of a walk run (a drawn run, no --nodraw)
+  if (flag('evalend', false)) { const ej = String(flag('evalend', '')), js = ej.startsWith('@') ? fs.readFileSync(ej.slice(1), 'utf8') : ej;   // --evalend=<js | @file.js>: an expression read at the end of the run, printed as JSON
+    try { console.log('END ' + LABEL + ' ' + JSON.stringify(await page.evaluate((src) => { try { return (0, eval)(src); } catch (e) { return 'evalend failed ' + e.message; } }, js))); } catch (e) { console.log('END failed ' + e.message); } }
   console.log('ERRORS', JSON.stringify(errs.slice(0, 8))); console.log('LOGS', JSON.stringify(logs.slice(0, 20)));
   await browser.close();
 };

@@ -454,6 +454,12 @@ wonky? ... Fix the collision of all objects everywhere in the game."
   slides down it. Props whose catalogue row says `mesh: false`, or that never blocked and are under 0.8 m, keep their footprint.
 - SWITCHES (console, read once a second): `EW_HQ_NO_SOLID_LOOK` (no building colliders, set before the room), `EW_HQ_MC_FLAT` (the
   old stepped tops), `EW_HQ_FEET_AHEAD` (the old ground step).
+- THE COLLIDERS' OWN THREAD (12-04, the steady 60 thread, piece 9): every collider of both systems is built in a worker, not in
+  `_mcPump`'s timers (10 ms of every frame while walking Disaster City). `_mcBuild` = `_mcPlain` (main thread: the footprint, plain
+  arrays) + `_mcCore` (the builder, the worker's own code: it must name nothing outside itself; a change to the builder is made
+  there and nowhere else). `_mcLookNow` still builds here. Check a change with `ThreeRenderer.hq.dev.mcCheck(40)` (both ways,
+  every number compared) and `mcThread()`. Old way: `window.EW_MC_MAIN_THREAD`. Notes: rendering-loading-perf.md "THE COLLIDERS'
+  OWN THREAD".
 
 ## THE JOINED FLIGHTS (2026-10-06, mondo: "almost every stairs or ramp in the game has gaps on the sides / not connected at the edges. exploration and battle maps")
 - Cause: three-renderer.js `_hqBuildTerrain` cut the field away round every stair flight (the floating steps' rule: cell centres
