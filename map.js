@@ -1686,9 +1686,10 @@
             try {
                 const slot = _hqSaveSlot(); if (slot === null) return null;
                 const sv = JSON.parse(localStorage.getItem(_HQ_SAVE_KEY + slot) || 'null');
+                if (sv && typeof sv.room === 'string') { try { if (typeof window.hotelEnsure === 'function') window.hotelEnsure(sv.room, 0); } catch (e) {} }   // THE FLOORS ARE ALWAYS THERE (data.js hotelEnsure, 12-04): a mystery dungeon's floor on file is laid again, from the run's own seed
                 if (!sv || typeof sv.room !== 'string' || !_hqRoomExists(sv.room) || _HQ_SAVE_SKIP[sv.room]) return null;
                 if (!isFinite(+sv.x) || !isFinite(+sv.z)) return null;
-                return { room: sv.room, x: +sv.x, z: +sv.z, y: isFinite(+sv.y) ? +sv.y : 0, face: isFinite(+sv.face) ? +sv.face : 0, t: +sv.t || 0 };
+                return { room: sv.room, x: +sv.x, z: +sv.z, y: isFinite(+sv.y) ? +sv.y : 0, face: isFinite(+sv.face) ? +sv.face : 0, t: +sv.t || 0, md: sv.md | 0 };
             } catch (e) { return null; }
         }
         function _hqSaveClear() { try { const slot = _hqSaveSlot(); if (slot !== null) localStorage.removeItem(_HQ_SAVE_KEY + slot); } catch (e) {} _hqSaveLast = null; }
@@ -1704,6 +1705,7 @@
                 const slot = _hqSaveSlot(); if (slot === null) return false;
                 const r3 = v => Math.round(v * 1000) / 1000;
                 const sv = { v: 1, room: ps.room, x: r3(ps.x), z: r3(ps.z), y: r3(isFinite(ps.y) ? ps.y : 0), face: Math.round(ps.face * 10) / 10, t: Date.now() };
+                try { const mk = (typeof window.hotelRunKey === 'function') ? window.hotelRunKey(ps.room) : null; if (mk) sv.md = mk; } catch (e) {}   // a mystery dungeon's floor: which maze this spot is a spot of
                 localStorage.setItem(_HQ_SAVE_KEY + slot, JSON.stringify(sv));
                 _hqSaveLast = sv;
                 return true;
@@ -2180,7 +2182,9 @@
             /* THE RETIRED ROOMS (2026-11-15, data.js DOOR_HQ.retired): a room a rebuilt area replaced is never entered again, whatever asked
                for it (CONTINUE's room on file, the map, a return from a match): the room that stands for it now, at its own spawn */
             { const _rt = _hqRetiredTo(roomId); if (_rt) { if (_hqLastRoom === roomId) _hqLastRoom = _rt; roomId = _rt; opts.at = null; _resume = null; } }
+            try { if (typeof window.hotelEnsure === 'function') window.hotelEnsure(roomId, 0); } catch (e) { console.warn('[HOTEL] the floors', e); }   // THE FLOORS ARE ALWAYS THERE (12-04): however he arrives on a mystery dungeon's floor, the floors past its stairs stand
             if (!_hqRoomExists(roomId)) roomId = 'central_egress';
+            try { if (_resume && roomId === _resume.room && typeof window.hotelRunKey === 'function') { const mk = window.hotelRunKey(roomId); if (mk && mk !== _resume.md) _resume = null; } } catch (e) {}   // (a spot on file from another maze of the same floor is no spot: he arrives at the floor's own way in)
             if (_resume && roomId === _resume.room) opts.at = { x: _resume.x, z: _resume.z, y: _resume.y, face: _resume.face };   // THE SAVE: where the officer stood
             _hqCurRoom = roomId;
             /* THE QUESTS (2026-11-12): the walk entered a room — a quest that starts in the building starts, a stage that
@@ -7372,7 +7376,7 @@
                 if (act.fn) html += `<button class="hq-btn hq-btn-primary" ${locked ? 'disabled' : ''} data-fn="${_hqEsc(act.fn)}">ENTER ▸ ${_hqEsc(_HQ_FN_LABELS[act.fn] || act.fn)}</button>`;
                 else if (act.room && _hqRoomExists(act.room)) html += `<button class="hq-btn hq-btn-primary" ${locked ? 'disabled' : ''} data-room="${_hqEsc(act.room)}" data-at="${_hqEsc(act.at || '')}">${locked ? (st === 'sealed' ? 'SEALED' : _hqGateLabel(d, cl, profile)) : 'GO THROUGH' + (PL.known ? ' ▸ ' + _hqEsc(PL.label) : '')}</button>`;
                 else if (act.pd) html += `<button class="hq-btn hq-btn-primary" ${locked ? 'disabled' : ''} data-pdgo="${_hqEsc(act.pd)}" data-pdroom="${_hqEsc((act.back && act.back.room) || '')}" data-pdat="${_hqEsc((act.back && act.back.at) || '')}">GO THROUGH${PL.known ? ' ▸ ' + _hqEsc(PL.label) : ''}</button>`;   // A DOOR INTO A DUNGEON
-                else if (act.room) html += `<button class="hq-btn hq-btn-primary" disabled>${locked ? _hqGateLabel(d, cl, profile) : 'INTERIOR NOT YET BUILT'}</button>`;
+                else if (act.room && locked) html += `<button class="hq-btn hq-btn-primary" disabled>${_hqGateLabel(d, cl, profile)}</button>`;
                 [d.alt, d.alt2].forEach(a => {
                     if (a && a.fn) html += `<button class="hq-btn" ${locked ? 'disabled' : ''} data-fn="${_hqEsc(a.fn)}">${_hqEsc(a.label)}</button>`;
                     else if (a && a.room && _hqRoomExists(a.room)) html += `<button class="hq-btn" ${locked ? 'disabled' : ''} data-room="${_hqEsc(a.room)}" data-at="${_hqEsc(a.at || '')}">${_hqEsc(a.label)}</button>`;   // Records → Room 360 (2026-09-11)
@@ -7392,7 +7396,6 @@
                     }
                 }
                 if (d.rankDoor) html += '<p class="hq-panel-note">Your office door is your rank. A promotion replaces it (DOORMAT → DOORSTOP → KNOCKER → KEYHOLDER → GATEKEEPER → THE DOORMAN).</p>';
-                if (act.room && !locked && !_hqRoomExists(act.room)) html += `<p class="hq-panel-note">The interior behind this door (${_hqEsc(act.room)}) arrives in a later phase.</p>`;
             }
             return html;
         }
@@ -10036,7 +10039,9 @@
                 const c = (typeof window.hqShipResolve === 'function') ? window.hqShipResolve(_hqProfile()) : null;
                 return (c && c.room && _hqRoomExists(c.room)) ? { room: c.room, at: c.at || null, link: c.link || null } : null;
             }
+            if (act.room && !_hqRoomExists(act.room)) { try { if (typeof window.hotelEnsure === 'function') window.hotelEnsure(act.room, 0, true); } catch (e) {} }   // THE FLOORS ARE ALWAYS THERE (12-04): a mystery dungeon's stairs never stand before a floor that is not laid
             if (act.room && _hqRoomExists(act.room)) return { room: act.room, at: act.at || null };
+            if (act.room && _hqRetiredTo(act.room)) return { room: act.room, at: act.at || null };   // (a door to a rebuilt room: _hqGoRoom walks it into the room that stands for it)
             if (act.sector) {
                 const bayId = (typeof window.hqBayId === 'function') ? window.hqBayId(act.sector) : ('bay_' + act.sector);
                 if (_hqRoomExists(bayId)) return { room: bayId, at: act.at || _hqBayEntry(act.sector) };   // a ring door lands at the far cap (plan 5.4a)
@@ -10171,21 +10176,32 @@
             const act = _hqDoorDirectAction(t);
             if (act) window._hqDoAction(act, t);
         }
+        /* a door with nothing behind it: its only way is a room, and no room of that name stands (nor one that stands for it) */
+        function _hqDoorDead(d) {
+            const a = d && d.action; if (!a || !a.room || a.fn || a.pd || a.mission || a.sector || a.ship || d.alt || d.alt2 || d.subway || d.lift) return false;
+            if (_hqRoomExists(a.room) || _hqRetiredTo(a.room)) return false;
+            try { const ent = (typeof window.hqSiteEntry === 'function') ? window.hqSiteEntry(a.room, a.at) : null; if (ent && ent.room && _hqRoomExists(ent.room)) return false; } catch (e) {}
+            return true;
+        }
         function _hqOpenPanel(t) {
             if (!t) return;
             const panel = _hqEl('hqPanel'), body = _hqEl('hqPanelBody');
             if (!panel || !body) return;
             _hqPanelTarget = t;
             let html = '';
-            if (t.kind === 'door' && t.door && t.door.locked) html = '';
+            /* NO DOOR READS "NOT BUILT" (2026-12-04, mondo: "why is this door in the game if theres not a room behind it?"): a door whose room does
+               not stand is a locked door, one line, like any other; it never opens a card about itself */
+            const _dead = !!(t.kind === 'door' && t.door && !t.door.locked && _hqDoorDead(t.door));
+            if (_dead) { try { console.warn('[HQ] a door with no room behind it', _hqCurRoom, t.door.id, t.door.action && t.door.action.room); } catch (e) {} }
+            if (t.kind === 'door' && t.door && (t.door.locked || _dead)) html = '';
             else if (t.kind === 'door') html = _hqDoorPanelHtml(t);
             else if (t.kind === 'counter') html = _hqCounterPanelHtml(t);
             else if (t.kind === 'notice') html = _hqNoticePanelHtml(t);
             else html = _hqNpcPanelHtml(t);
             /* THE LOCKED DOOR (2026-11-26, mondo: H-Wing is end game, its doors from DOOR HQ are locked but the bottom-most one): a door row's
                `locked: true` reads one line in THE DIALOGUE BOX, nothing else */
-            if (t.kind === 'door' && t.door && t.door.locked) html = window.EWDlg.html({ who: '', line: 'Locked.', band: 'data-close="1"' });
-            const say = !(t.kind === 'door' || t.kind === 'counter' || t.kind === 'notice') || _hqHealDlg(t) || !!(t.kind === 'door' && t.door && t.door.locked);   // the healing machine asks in THE DIALOGUE BOX
+            if (t.kind === 'door' && t.door && (t.door.locked || _dead)) html = window.EWDlg.html({ who: '', line: 'Locked.', band: 'data-close="1"' });
+            const say = !(t.kind === 'door' || t.kind === 'counter' || t.kind === 'notice') || _hqHealDlg(t) || !!(t.kind === 'door' && t.door && (t.door.locked || _dead));   // the healing machine asks in THE DIALOGUE BOX
             /* THE DIALOGUE BOX (mondo 11-18: "delete all of that bullshit"): a person's box has no hint line under it */
             body.innerHTML = say ? html : html + '<p class="hq-panel-foot">ESC · RIGHT CLICK · CLOSE</p>';
             _hqPanelAt = performance.now();
