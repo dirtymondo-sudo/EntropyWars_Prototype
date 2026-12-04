@@ -722,6 +722,34 @@ app.post('/api/seat-hold', httpRateLimit('seat-hold', 30, 12), express.text({ ty
     res.json(holdSeat(room, code, role));
 });
 
+/* THE PERF BEACON (2026-12-04, the steady 60 FPS thread; mondo: "im fucking tired of sending you f3 readings"). The page posts
+   its own frame numbers once a minute of play (three-renderer.js THE PERF BEACON says what is in a line): no account, no name,
+   and no address is stored here. One row a line in D1 `perf_beacons` (migrations/007_perf_beacons.sql), rows older than 14 days
+   and rows beyond the newest 8,000 are trimmed now and then. Nothing reads it but a developer's query. */
+const PERF_KEEP_DAYS = 14, PERF_KEEP_ROWS = 8000;
+let _perfSeen = 0;
+app.post('/api/perf', httpRateLimit('perf', 8, 6), express.text({ type: 'text/plain', limit: '12kb' }), (req, res) => {
+    res.status(204).end();   // the page waits for nothing
+    let b = req.body;
+    if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = null; } }
+    if (!b || typeof b !== 'object' || b.v !== 1 || !d1.isConfigured()) return;
+    const str = (v, n) => (typeof v === 'string' ? v : '').slice(0, n);
+    const num = (v) => (typeof v === 'number' && isFinite(v) ? v : 0);
+    let body = '';
+    try { body = JSON.stringify(b); } catch (e) { return; }
+    if (body.length > 12000) return;
+    const env = b.env && typeof b.env === 'object' ? b.env : {};
+    const cv = Array.isArray(b.cv) ? num(b.cv[0]) + 'x' + num(b.cv[1]) : '';
+    ensureMigrations().then(() => d1.execute(
+        'INSERT INTO perf_beacons (sid, seq, mode, room, gpu, browser, os, canvas, secs, frames, fps, mid_ms, p99_ms, worst_ms, cpu_ms, dips, body) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+        [str(b.sid, 24), num(b.seq) | 0, str(b.mode, 24), str(b.room, 80), str(b.gpu, 12), str(env.br, 24), str(env.os, 16), cv,
+            num(b.secs), num(b.frames) | 0, num(b.fps), num(b.mid), num(b.p99), num(b.worst), num(b.cpu), num(b.dipN) | 0, body]
+    )).then(() => {
+        if (++_perfSeen % 50 !== 1) return null;
+        return d1.execute("DELETE FROM perf_beacons WHERE at < datetime('now', ?) OR id <= (SELECT MAX(id) FROM perf_beacons) - ?", ['-' + PERF_KEEP_DAYS + ' days', PERF_KEEP_ROWS]);
+    }).catch((e) => { if (_perfSeen < 3) console.warn('[perf beacon]', e && e.message); });
+});
+
 function generateCode() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
     let code = '';

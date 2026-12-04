@@ -10931,6 +10931,15 @@ The city on the renderer mondo plays on (WebGPU) under a CPU profile, in the clo
   GROUPS by second after the strike, the stacks of every texture dispose, bind group and buffer, BUILDS (`--flags=EW_BUILD_COUNT`).
   Add `EW_HQ_NO_RESIDENTS` to the flags: the units' models always load (`/characters/`), and with every resident's model too the
   cloud browser runs out of memory. `--alloc` (a walk run) = what a frame allocates, by function.
+- `--spells[=moves,combos,strikes,casts] [--only=<regex>] [--unitscheck] [--idle=4]` (12-04): no walk; a VS CPU TDM match on the
+  Training Room (`--map=prebuilt_training`), then every action fired TWICE through the engine's own call (`GAME.doMove`,
+  `GAME.doComboAttack`, `window.doEntropyStrike` with a full gauge, `GAME.doSpell` for every spell the P1 units carry), each under
+  its own profile: frames, frame JS, long tasks, GPU asks (shader builds, pictures, device calls), `builds:` (the game's own
+  names), `shader builds, by pass:` (pass, camera, scene, target; SAME KEYS AGAIN = three built a look whose keys it had built
+  before; a NEW key names which of the key's parts moved against the nearest look seen), `canvases, by who asked:`, the busy
+  stretches. `--unitscheck` = THE ROSTER STANDS' check after every action (the kept roster against a whole rebuild, unit by
+  unit). It ends with THE PERF BEACON's last line and how many were posted. "NOT FIRED" = the engine refused that cast from
+  where the units stood (range, cost): not an error. About 9 minutes for everything, 4 for `--only='Abyssal|human'`.
 - A run is 7-9 minutes (4.5 to load). Never two at once (4 cores; the timings smear). The cloud CPU is about 2.5x slower than his
   M1 on the parts both readouts name; the mask scan was the exception that found the Firefox cost (see rendering-loading-perf.md
   "THE STEADY 60, PIECE 1").
