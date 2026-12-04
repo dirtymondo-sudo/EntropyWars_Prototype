@@ -1303,7 +1303,7 @@ const ThreePost = (function () {
     // material.skinning to match the mesh type or the shader reads attributes the
     // geometry doesn't have.
     var PIX_LAYER_SKIN = 7, PIX_LAYER_STATIC = 8;
-    var PIX_SCAN_MS = 1500;     // a flag set after the add (every add re-scans at once, _pixHookAdd); was 400: a whole-scene walk 2.5x a second (2026-11-14)
+    var PIX_SCAN_MS = 1500;     // a flag set after the add: THE SLOW SWEEP's round, at most one this often (12-04; was a whole-scene walk this often, and one at every add)
     var _maskRT = null, _maskMatSkin = null, _maskMatStatic = null;
     var _maskW = 0, _maskH = 0, _maskScanAt = 0, _maskVec = null, _maskClearCol = null;
     var _maskCamS = null;   // THE MASK'S OWN BUNDLES: the static pass's camera
@@ -1333,42 +1333,174 @@ const ThreePost = (function () {
        style's own mask draws that layer in place of every prop. The Pixelate "models" scope still draws them all.
        Old mask back, live: window.EW_STYLE_MASK_PROPS = true. */
     var PIX_LAYER_UNIT = 9;
-    function _scanPixelMaskTargets(sc) {
-        sc = sc || _scene;   // the walk's own scene (renderScene) when the bold unit line asks for its bodies
-        if (!sc) return;
-        var units = 0;
+    /* ══ THE MASK READS ARRIVALS (2026-12-04, the steady 60 FPS thread; mondo's Disaster City F3: "rest of the frame 22.2 ms" of a
+       47.8 ms frame, in no tick and in no render) ══
+       The scan below read EVERY object of the scene on every frame anything had been added anywhere (_pixAddN), and once more
+       every PIX_SCAN_MS. A city room holds 60,000+ meshes and something joins it on most frames of a walk (a grass cell, a
+       streamed prop plot, a LOD swap, a resident, a footstep) and on every frame of a spell (each spark is an add), so the
+       whole room was read about once a frame, outside the render and outside every tick mark: the lens's unnamed "rest".
+       Now (RULE #1e):
+         · THE FRONT DESK (three-renderer.js _ewDeskQueue) hands over only what joined since the last mask. Each arrival is
+           filed under its own scene and read with its subtree alone, under the unit rule and the lists' rule of the full
+           scan (_pixNode is the one copy of both). A body that joins a group standing there already turns the group (and the
+           model's root above it) unit at once and their other pieces are read again.
+         · a flag set AFTER the add (the timed scan's job) is found by THE SLOW SWEEP: the same read, a slice a frame
+           (PIX_SWEEP_MS of it), a round at most every PIX_SCAN_MS; a round's end drops the listed pieces that left.
+         · the whole read is kept for a scene's first mask, a desk that overflowed (a room being built) or sat unread.
+       The old way, live: window.EW_MASK_SCAN_ALL = true. */
+    var _PIX_BS = 1 << PIX_LAYER_SKIN, _PIX_BU = 1 << PIX_LAYER_UNIT;
+    var PIX_SWEEP_MS = 0.15, PIX_SWEEP_MAX = 4096, PIX_PEND_CAP = 2048;
+    var _pixDeskQ = null, _pixOverN = 1, _pixStampN = 0, _pixLastSc = null;
+    var _pixStat = { full: 0, fullNodes: 0, fullMs: 0, arrivals: 0, arrivalNodes: 0, sweepNodes: 0, rounds: 0, frames: 0 };
+    /* one object of the scan. fl: 1 = under a unit, 2 = under a listed skinned piece, 4 = under a listed unit piece; returns its children's fl.
+       C: { LS, LU, units, dedupe (the lists are kept ones: no piece twice), marks (model roots newly turned unit, or null) } */
+    function _pixNode(n, fl, C) {
+        var ch = n.children, i;
+        if (n.isBone || n._ew_pixUnit || (C.dry && C.dryUnit.has(n))) fl |= 1;
+        else if (!n.isScene && ch.length <= 24) {
+            for (i = 0; i < ch.length; i++) {
+                var c = ch[i];
+                if (c.isSkinnedMesh && c._ew_modelSkin && !c._ew_silhouette) {
+                    var gp = n.parent;   // the model's root: its rigid parts beside the armature
+                    if (C.dry) { C.missMark++; fl |= 1; if (gp && !gp.isScene && gp.children.length <= 24 && !gp._ew_pixUnit) C.dryUnit.add(gp); break; }   // (a probe's check: nothing is written)
+                    n._ew_pixUnit = true; fl |= 1;
+                    if (gp && !gp.isScene && gp.children.length <= 24 && !gp._ew_pixUnit) { gp._ew_pixUnit = true; if (C.marks) C.marks.push(gp); }
+                    break;
+                }
+            }
+        }
+        // Silhouette/x-ray twins share the model's geometry but are a UI
+        // read-through, not the model itself — never mask them.
+        if (n.isMesh && !n._ew_silhouette && (n._ew_modelSkin || n._ew_pixelate)) {
+            if (C.dry) { if (!n._ew_pixelTagged) C.miss++; if ((fl & 1) !== 0 && !n.isSkinnedMesh) { if (!n._ew_pixUnitTagged) C.missUnit++; C.units++; } }
+            else {
+            if (!n._ew_pixelTagged) { n._ew_pixelTagged = true; n.layers.enable(n.isSkinnedMesh ? PIX_LAYER_SKIN : PIX_LAYER_STATIC); _pixMkDirty(n); }
+            if ((fl & 1) !== 0 && !n.isSkinnedMesh) { if (!n._ew_pixUnitTagged) { n._ew_pixUnitTagged = true; n.layers.enable(PIX_LAYER_UNIT); _pixMkDirty(n); } C.units++; }
+            }
+        }
         /* THE MASK'S LISTS (2026-11-20, mondo picked "draw the character outline pass from a kept list of bodies"): what stands on the
-           skinned layer and on the unit layer is written down here (this scan already reads every object), so the mask's two
+           skinned layer and on the unit layer is written down here (this scan already reads the object), so the mask's two
            renders can start from these few dozen pieces in place of walking the scene for them (three-renderer.js
            _ewMaskListSetup). By the layer bits themselves, so a clone that kept its layers is in; a piece under a listed one is
            reached through it and not listed again. */
-        var LS = [], LU = [], BS = 1 << PIX_LAYER_SKIN, BU = 1 << PIX_LAYER_UNIT;
-        (function walk(n, inUnit, inS, inU) {
-            var ch = n.children, i;
-            if (n.isBone || n._ew_pixUnit) inUnit = true;
-            else if (!n.isScene && ch.length <= 24) {
-                for (i = 0; i < ch.length; i++) {
-                    var c = ch[i];
-                    if (c.isSkinnedMesh && c._ew_modelSkin && !c._ew_silhouette) {
-                        n._ew_pixUnit = true; inUnit = true;
-                        var gp = n.parent; if (gp && !gp.isScene && gp.children.length <= 24) gp._ew_pixUnit = true;   // the model's root: its rigid parts beside the armature
-                        break;
-                    }
-                }
-            }
-            // Silhouette/x-ray twins share the model's geometry but are a UI
-            // read-through, not the model itself — never mask them.
-            if (n.isMesh && !n._ew_silhouette && (n._ew_modelSkin || n._ew_pixelate)) {
-                if (!n._ew_pixelTagged) { n._ew_pixelTagged = true; n.layers.enable(n.isSkinnedMesh ? PIX_LAYER_SKIN : PIX_LAYER_STATIC); _pixMkDirty(n); }
-                if (inUnit && !n.isSkinnedMesh) { if (!n._ew_pixUnitTagged) { n._ew_pixUnitTagged = true; n.layers.enable(PIX_LAYER_UNIT); _pixMkDirty(n); } units++; }
-            }
-            var lm = n.layers.mask;
-            if (!inS && (lm & BS) !== 0 && !n.isScene) { LS.push(n); inS = true; }
-            if (!inU && (lm & BU) !== 0 && !n.isScene) { LU.push(n); inU = true; }
-            for (i = 0; i < ch.length; i++) walk(ch[i], inUnit, inS, inU);
-        })(sc, false, false, false);
-        sc._ew_pixUnitN = units; sc._ew_pixSkinL = LS; sc._ew_pixUnitL = LU;
+        var lm = n.layers.mask;
+        if ((fl & 2) === 0 && (lm & _PIX_BS) !== 0 && !n.isScene) { if (!C.dedupe || C.LS.indexOf(n) < 0) C.LS.push(n); fl |= 2; }
+        if ((fl & 4) === 0 && (lm & _PIX_BU) !== 0 && !n.isScene) { if (!C.dedupe || C.LU.indexOf(n) < 0) C.LU.push(n); fl |= 4; }
+        return fl;
     }
+    /* what the parents of n say (the fl its own read starts from), or -1: n is not in sc (or stands under a piece this pass already read) */
+    function _pixAbove(n, sc, stamp) {
+        var fl = 0;
+        for (var q = n.parent, d = 0; q && d < 64; q = q.parent, d++) {
+            if (q === sc) return fl;
+            if (stamp && q._ew_pixSeen === stamp) return -1;
+            if (q.isBone || q._ew_pixUnit) fl |= 1;
+            var lm = q.layers.mask; if ((lm & _PIX_BS) !== 0) fl |= 2; if ((lm & _PIX_BU) !== 0) fl |= 4;
+        }
+        return -1;
+    }
+    /* the model roots a read turned unit: their other pieces (read as plain props a moment ago) once more */
+    function _pixMarks(sc, C, walk) {
+        for (var k = 0; k < C.marks.length && k < 256; k++) { var m = C.marks[k], f = _pixAbove(m, sc, 0); if (f >= 0) walk(m, f); }
+        C.marks.length = 0;
+    }
+    function _scanPixelMaskTargets(sc) {
+        sc = sc || _scene;   // the walk's own scene (renderScene) when the bold unit line asks for its bodies
+        if (!sc) return;
+        var t0 = performance.now();
+        var C = { LS: [], LU: [], units: 0, dedupe: false, marks: [] }, nodes = 0;
+        var walk = function (n, fl) { nodes++; fl = _pixNode(n, fl, C); var ch = n.children; for (var i = 0; i < ch.length; i++) walk(ch[i], fl); };
+        walk(sc, 0);
+        if (C.marks.length) { C.dedupe = true; _pixMarks(sc, C, walk); }
+        sc._ew_pixUnitN = C.units; sc._ew_pixSkinL = C.LS; sc._ew_pixUnitL = C.LU;
+        _pixStat.full++; _pixStat.fullNodes += nodes; _pixStat.fullMs += performance.now() - t0;
+    }
+    /* the arrivals of one scene, each with its subtree alone (newest first: the root that joined last is usually the top one) */
+    function _pixScanArrivals(sc, pend) {
+        var C = { LS: sc._ew_pixSkinL, LU: sc._ew_pixUnitL, units: 0, dedupe: true, marks: [] }, stamp = ++_pixStampN, seen = 0;
+        var walk = function (n, fl) { n._ew_pixSeen = stamp; seen++; fl = _pixNode(n, fl, C); var ch = n.children; for (var i = 0; i < ch.length; i++) walk(ch[i], fl); };
+        for (var i = pend.length - 1; i >= 0; i--) {
+            var x = pend[i]; if (!x || x._ew_pixSeen === stamp) continue;
+            var st = x, p = x.parent;
+            if (p && !p.isScene && x.isSkinnedMesh && x._ew_modelSkin && !x._ew_silhouette && p.children.length <= 24) st = p;   // a body joined its group: the group's own read applies the unit rule
+            var fl = _pixAbove(st, sc, stamp); if (fl < 0) continue;
+            walk(st, fl);
+        }
+        if (C.marks.length) _pixMarks(sc, C, walk);
+        if (C.units) { sc._ew_pixUnitN = (sc._ew_pixUnitN | 0) + C.units; sc._ew_pixArrU = (sc._ew_pixArrU | 0) + C.units; }
+        _pixStat.arrivals += pend.length; _pixStat.arrivalNodes += seen;
+    }
+    /* THE SLOW SWEEP: the full read's own work, a slice a frame */
+    function _pixSweepStep(sc, now) {
+        var S = sc._ew_pixSweep;
+        if (!S) {
+            if (now - (sc._ew_pixSweepAt || 0) < PIX_SCAN_MS) return;
+            sc._ew_pixSweepAt = now;
+            S = sc._ew_pixSweep = { st: [sc], fl: [0], C: { LS: null, LU: null, units: 0, dedupe: true, marks: null }, arr0: sc._ew_pixArrU | 0 };
+        }
+        var st = S.st, sf = S.fl, C = S.C, n = 0, t0 = performance.now();
+        var bud = PIX_SWEEP_MS * Math.min(4, Math.max(1, (now - (S.at || now)) / 16.7)); S.at = now;   // a slow frame gets a longer slice: a round's length in seconds stays about the same
+        C.LS = sc._ew_pixSkinL; C.LU = sc._ew_pixUnitL;
+        while (st.length) {
+            var o = st.pop(), fl = _pixNode(o, sf.pop(), C), ch = o.children;
+            for (var i = ch.length - 1; i >= 0; i--) { st.push(ch[i]); sf.push(fl); }
+            if ((++n & 63) === 0 && (n >= PIX_SWEEP_MAX || performance.now() - t0 > bud)) break;
+        }
+        _pixStat.sweepNodes += n;
+        if (st.length) return;
+        /* the round is done: the count is this round's (plus what arrived during it), and the pieces that left the scene leave the lists */
+        sc._ew_pixSweep = null; _pixStat.rounds++;
+        sc._ew_pixUnitN = C.units + Math.max(0, (sc._ew_pixArrU | 0) - S.arr0);
+        [sc._ew_pixSkinL, sc._ew_pixUnitL].forEach(function (L) { if (!L) return; for (var k = L.length - 1; k >= 0; k--) if (_pixAbove(L[k], sc, 0) < 0) L.splice(k, 1); });
+    }
+    /* what the mask needs read this frame (called once a mask, before its renders) */
+    function _pixScanFor(sc, now) {
+        var D = null;
+        _pixLastSc = sc;
+        if (!(typeof window !== 'undefined' && window.EW_MASK_SCAN_ALL)) { try { D = (typeof ThreeRenderer !== 'undefined' && ThreeRenderer.desk) || null; } catch (e) { D = null; } }
+        _pixStat.frames++;
+        if (!D) {   // no desk (or the old way asked for): every add re-scans, as before
+            _pixHookAdd();
+            if (_pixScanN !== _pixAddN || now - _maskScanAt > PIX_SCAN_MS) { _maskScanAt = now; _pixScanN = _pixAddN; _scanPixelMaskTargets(sc); }
+            _pixDeskQ = null; sc._ew_pixOverN = 0;
+            return;
+        }
+        if (!_pixDeskQ) _pixDeskQ = D.queue();
+        var T = D.take(_pixDeskQ), L = T.list;
+        if (T.over) _pixOverN++;
+        else for (var i = 0; i < L.length; i++) {
+            var x = L[i], r = x, d = 0;
+            if (!x || !x.isObject3D) continue;
+            while (r.parent && d++ < 64) r = r.parent;
+            if (!r.isScene) continue;   // not in a scene yet: the add that hangs it in one is an arrival of its own
+            var P = r._ew_pixPend || (r._ew_pixPend = []);
+            if (P.length >= PIX_PEND_CAP) { r._ew_pixPend = null; r._ew_pixOverN = 0; }   // (a scene nobody masks, or a room being built: its next mask reads it whole)
+            else P.push(x);
+        }
+        if (sc._ew_pixOverN !== _pixOverN || !sc._ew_pixSkinL || !_maskScanAt) {
+            sc._ew_pixOverN = _pixOverN; sc._ew_pixPend = null; sc._ew_pixSweep = null; sc._ew_pixSweepAt = now; sc._ew_pixArrU = 0; _maskScanAt = now;
+            _scanPixelMaskTargets(sc);
+            return;
+        }
+        var pend = sc._ew_pixPend;
+        if (pend && pend.length) { sc._ew_pixPend = null; _pixScanArrivals(sc, pend); }
+        _pixSweepStep(sc, now);
+    }
+    /* a probe's check (nothing is written): what a whole read of sc would find against what the kept lists and tags hold now.
+       All zeros and equal lists = the arrivals' read left nothing behind. */
+    function _pixScanCheck(sc) {
+        sc = sc || _pixLastSc || _scene; if (!sc) return null;   // (no scene named: the one the mask was last drawn for)
+        var C = { LS: [], LU: [], units: 0, dedupe: false, marks: null, dry: true, dryUnit: new Set(), miss: 0, missUnit: 0, missMark: 0 }, nodes = 0;
+        var walk = function (n, fl) { nodes++; fl = _pixNode(n, fl, C); var ch = n.children; for (var i = 0; i < ch.length; i++) walk(ch[i], fl); };
+        walk(sc, 0);
+        var cmp = function (full, kept) {
+            var live = (kept || []).filter(function (x) { return _pixAbove(x, sc, 0) >= 0; }), a = 0, b = 0;
+            full.forEach(function (x) { if (live.indexOf(x) < 0) a++; }); live.forEach(function (x) { if (full.indexOf(x) < 0) b++; });
+            return { whole: full.length, kept: live.length, onlyWhole: a, onlyKept: b };
+        };
+        return { nodes: nodes, notTagged: C.miss, notUnitTagged: C.missUnit, unitGroupsNotMarked: C.missMark, skin: cmp(C.LS, sc._ew_pixSkinL), unit: cmp(C.LU, sc._ew_pixUnitL), unitN: [C.units, sc._ew_pixUnitN | 0], desk: !!_pixDeskQ };
+    }
+    function _pixScanStats() { return { full: _pixStat.full, fullNodes: _pixStat.fullNodes, fullMs: _pixStat.fullMs, arrivals: _pixStat.arrivals, arrivalNodes: _pixStat.arrivalNodes, sweepNodes: _pixStat.sweepNodes, rounds: _pixStat.rounds, frames: _pixStat.frames, desk: !!_pixDeskQ }; }
 
     // Renders the mask for this frame. Returns true when tMask is usable.
     // Deliberately has NO terrain in it: an occluder pass would cost a second
@@ -1386,8 +1518,7 @@ const ThreePost = (function () {
         if (!_renderer || !sc || !cam || typeof THREE === 'undefined') return false;
         try {
             var now = performance.now();
-            _pixHookAdd();
-            if (_pixScanN !== _pixAddN || now - _maskScanAt > PIX_SCAN_MS) { _maskScanAt = now; _pixScanN = _pixAddN; _scanPixelMaskTargets(sc); }
+            _pixScanFor(sc, now);   // THE MASK READS ARRIVALS
 
             if (!_maskVec) _maskVec = new THREE.Vector2();
             _renderer.getDrawingBufferSize(_maskVec);
@@ -5244,6 +5375,7 @@ const ThreePost = (function () {
         setStyleLayer: setStyleLayer,
         getStyle: getStyle,
         getRenderScale: getRenderScale,
+        maskScanStats: _pixScanStats, maskScanCheck: _pixScanCheck,   // THE MASK READS ARRIVALS: whole reads, arrivals read, the slow sweep (the perf lens)
         syncLighting: syncLighting,
         setShadowFrame: setShadowFrame,
         isLightingEasing: isLightingEasing,

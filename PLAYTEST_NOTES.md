@@ -10910,3 +10910,20 @@ the GPU error count must grow, then stop with THE FREED SHEET HEAL); MODE=dispos
 MODE=sweep lets the budget's own sweep run in the fight (FLAGS=EW_MEM_MB=60). It prints `ThreeRenderer.gpuStatus()`'s GPU error
 count, `ThreeRenderer.freedSheets()` and DEAD: the draws that still bind a destroyed GPU copy. playtest_handover.js now honours
 EW_PROBE_HEADFUL (a field fight on WebGPU in the cloud). Notes: rendering-loading-perf.md "THE FREED SHEET HEAL".
+
+## THE PERF PROBE (2026-12-04) — playtest_perf.js
+The city on the renderer mondo plays on (WebGPU) under a CPU profile, in the cloud. Launch (headful under xvfb: headless WebGPU dies):
+`EW_PROBE_HEADFUL=1 EW_PROBE_GL=webgpu xvfb-run -a node playtest_perf.js site_prebuilt_downtown_streets --at=-357,150 --face=180 --secs=30 --settle=120000 --flags=EW_HQ_NO_SURVEY,EW_HQ_NO_ENCOUNTER --post --nodraw --gpucount --onlyglb='^[a-e]' --w=960 --h=600 --tree=_hqFrame:2,_hqGrassTick:4 --label=<name> --profile=<file.cpuprofile>`
+- `--nodraw` is the point: the render pass draws nothing (draw calls and bundle replays return at once), all JS runs. Without it the
+  software GPU takes 4 s a frame, the room never settles and the profile is all warm-up. The picture is black; read ms and counts.
+- `--onlyglb=<regex>`: the whole city with every model runs the cloud browser out of memory; `'^[a-e]'` = 50K of its 62K meshes.
+- `--settle=120000`: the warm (looks, pipelines, the static batch) goes on for about two minutes after the room is ready.
+- `--at=x,z` is METRES (the lens's "square" x 3.5): his "square -102,53" = `--at=-357,185`. `--eval="ThreeRenderer.hq.skate(true)"` = fast feet.
+- It prints: FRAMES (gaps), PROFILE + TOP SELF + TOP WHOLE (ms a frame), TREE (the profile under a function, by child), WEBGPU CALLS
+  a frame by kind, MASK CHECK (a dry whole read against the mask's kept lists: all zeros = good), the lens's own text.
+- `--grassab='x,z;x,z'`: the grass field grown in slices and whole at each spot, every cell summed: THE SAME FIELD or DIFFERENT.
+- `--fight[=race] --fightsecs=40`: a strike 3.5 m ahead under the profile: every frame gap over 50 ms with its time after the strike,
+  when the battle phase began, when the dissolve was gone, the profile of those seconds, the dip log. No `EW_HQ_NO_ENCOUNTER` then.
+- A run is 7-9 minutes (4.5 to load). Never two at once (4 cores; the timings smear). The cloud CPU is about 2.5x slower than his
+  M1 on the parts both readouts name; the mask scan was the exception that found the Firefox cost (see rendering-loading-perf.md
+  "THE STEADY 60, PIECE 1").
