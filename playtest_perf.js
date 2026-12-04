@@ -7,7 +7,7 @@
 //        [--profile=<file.cpuprofile>] [--label=<name>] [--turn=<px of mouse a second>] [--onlyglb=<regex>]
 //        [--nodraw] (the pass draws nothing, the JS all runs: the way to a settled profile on a software GPU)
 //        [--tree=_hqFrame,renderScene[:depth]] (the profile under a function, by child)
-//        [--grassab=x,z;x,z] (the grass field grown in slices and whole at each spot: the same field? each build's time)
+//        [--alloc] [--grassab=x,z;x,z] (the grass field grown in slices and whole at each spot: the same field? each build's time)
 //        [--fight[=race]] [--fightsecs=12] [--fight2] (a strike under the profile: how long the page stood still, and on what)
 //   EW_PROBE_GL=webgpu (probe-fast.js) runs WebGPU on SwiftShader: the picture is black, the numbers are real JS.
 // The cloud's frame RATE says nothing (a software GPU); read ms of JS a frame and counts. See PLAYTEST_NOTES "THE PERF PROBE".
@@ -197,6 +197,7 @@ const run = async () => {
         if (!F.stop) requestAnimationFrame(f); }; requestAnimationFrame(f); });
       const cdp = await context.newCDPSession(page); await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 250 });
       await sleep(2500);
+      await page.evaluate(() => { const b = window.EW_BUILD_COUNT; window.__ewBC0 = (b && b !== true) ? Object.assign({}, b) : {}; window.EW_WHY_PASS = []; });   // (--flags=EW_BUILD_COUNT: what the fight builds, by name)
       await cdp.send('Profiler.start');
       const fired = await page.evaluate((race) => { try { const g = ThreeRenderer.hq.dev.playerGroup().position, x = g.x / 73, z = g.z / 73 + 3.5, y = g.y / 73; window.__ewF.at = performance.now(); window._hqEncounterFire({ target: { kind: 'npc', id: 'probe-1', race, x, z, y }, x, z, y, gesture: 'attack' }); return 'fired'; } catch (e) { return 'ERR ' + e.message; } }, race);
       await sleep(FS * 1000);
@@ -212,6 +213,8 @@ const run = async () => {
       analyze(profile, 1);
       if (flag('tree', false)) String(flag('tree', '')).split(',').filter(Boolean).forEach((t) => { const [fn, d] = t.split(':'); tree(profile, 1, fn, Number(d) || 2); });
       await upLog(label, F.at);
+      try { const bc = await page.evaluate(() => { const b = window.EW_BUILD_COUNT, z = window.__ewBC0 || {}; if (!b || b === true) return null; const rows = []; for (const k in b) { const d = (b[k] | 0) - (z[k] | 0); if (d > 0) rows.push([k, d]); } rows.sort((x, y) => y[1] - x[1]); return { rows, pass: (window.EW_WHY_PASS || []).slice(0, 14) }; });
+        if (bc) { let n = 0; bc.rows.forEach(r => n += r[1]); console.log('BUILDS ' + label + ': ' + n + ' shader builds of ' + bc.rows.length + ' kinds\n' + bc.rows.slice(0, 45).map(r => '  ' + String(r[1]).padStart(4) + 'x  ' + r[0]).join('\n') + '\n  WHY PASS:\n    ' + bc.pass.join('\n    ')); } } catch (e) {}
       await maskCheck(page, 'fight ' + label);
       try { console.log('DIP LOG ' + label + '\n' + (await page.evaluate(() => { const t = ThreeRenderer.perfLens.text() || ''; const i = t.indexOf('Dips this session'); return i >= 0 ? t.slice(i, i + 2600) : t.slice(0, 600); }))); } catch (e) {}
     };
@@ -233,11 +236,14 @@ const run = async () => {
   await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 250 });
   await page.mouse.move(640, 400);
   await cdp.send('Profiler.start');
+  const ALLOC = flag('alloc', false);   // --alloc: what the frame ALLOCATES, by function (the garbage a collector must later clear: a hitch every few seconds)
+  if (ALLOC) { await cdp.send('HeapProfiler.enable'); await cdp.send('HeapProfiler.startSampling', { samplingInterval: 8192, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true }); }
   const tP = Date.now();
   for (const k of KEYS) await page.keyboard.down(k);
   const turn = Number(flag('turn', 0)); let mx = 640;
   while (Date.now() - tP < SECS * 1000) { await sleep(500); if (turn) { mx += turn / 2; await page.mouse.move(mx, 400); } }
   for (const k of KEYS) await page.keyboard.up(k);
+  const heap = ALLOC ? (await cdp.send('HeapProfiler.stopSampling')).profile : null;
   const { profile } = await cdp.send('Profiler.stop');
   const gaps = await page.evaluate(() => window.__ewGaps.slice());
   lap('profiled ' + SECS + ' s');
@@ -248,6 +254,11 @@ const run = async () => {
   if (flag('tree', false)) String(flag('tree', '')).split(',').filter(Boolean).forEach((t) => { const [fn, d] = t.split(':'); tree(profile, gaps.length, fn, Number(d) || 2); });
   if (flag('gpucount', false)) { const gc = await page.evaluate(() => [window.__ewGpuCalls, window.__ewGpuBytes]); const f = Math.max(1, gaps.length); const rows = Object.entries(gc[0] || {}).sort((a, b) => b[1] - a[1]); let tot = 0; rows.forEach(r => tot += r[1]);
     console.log('WEBGPU CALLS a frame (' + (tot / f).toFixed(0) + ' in all, ' + (gc[1] / f / 1024).toFixed(1) + ' KB written):\n' + rows.slice(0, 40).map(r => '  ' + (r[1] / f).toFixed(1).padStart(8) + '  ' + r[0]).join('\n')); }
+  if (heap) { const f = Math.max(1, gaps.length), self = new Map(), whole = new Map(); let tot = 0;
+    const nm = (n) => (n.callFrame.functionName || '(anon)') + ' ' + String(n.callFrame.url || '').split('/').pop().split('?')[0] + ':' + (n.callFrame.lineNumber + 1);
+    (function walk(n, stack) { const k = nm(n), st = stack.indexOf(k) < 0 ? stack.concat(k) : stack; if (n.selfSize) { tot += n.selfSize; self.set(k, (self.get(k) || 0) + n.selfSize); st.forEach((q) => whole.set(q, (whole.get(q) || 0) + n.selfSize)); } (n.children || []).forEach((c) => walk(c, st)); })(heap.head, []);
+    const rows = (m, n) => [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, n).map(e => '  ' + (e[1] / f / 1024).toFixed(2).padStart(8) + ' KB  ' + e[0]).join('\n');
+    console.log('ALLOC ' + LABEL + ': ' + (tot / f / 1024).toFixed(1) + ' KB a frame (' + (tot / SECS / 1048576).toFixed(2) + ' MB a second), by the function that allocates:\n' + rows(self, 45) + '\nALLOC WHOLE (with what it calls):\n' + rows(whole, 45)); }
   await maskCheck(page, 'walk');
   const where = await page.evaluate(() => { try { const g = ThreeRenderer.hq.dev.playerGroup && ThreeRenderer.hq.dev.playerGroup(); return [ThreeRenderer.hq.room(), g ? +(g.position.x / 73).toFixed(1) : null, g ? +(g.position.z / 73).toFixed(1) : null]; } catch (e) { return String(e); } });
   console.log('WHERE ' + JSON.stringify(where));
