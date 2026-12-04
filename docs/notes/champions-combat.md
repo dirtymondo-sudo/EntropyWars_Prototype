@@ -7736,6 +7736,11 @@ clearing cooldowns is fine"; home THE DESERT. Plan doc https://claude.ai/artifac
   · T4 Last Grains (present). Finisher "Time's Up" (borrows the petrified set piece). Fire resist, water weak. Pour dropped the plan's sand
   heap on the square (no sand terrain in the game): it Roots 1 + Slows 2 instead.
 - Post: the Sand Sea in Giza (docs/areas/desert/districts/G.js, `native('hourglass girl', …)`), EW_RACE_BIOMES desert + ancient.
+- THE SAND IS OFF (12-04, mondo: "make the hourglass girl look the way she did before, adding the actual hourglass did not work, the
+  cuts are all jagged"): sprites.js drops `hgGlass` from her three forms, so she wears her Meshy bodies as before PR #2890 (no glass cut
+  out, no sand bulbs). The renderer code below stays asleep (runs only for a def with `hgGlass`; the values to bring it back are in the
+  sprites.js comment). A cleaner try needs a real glass cut (Blender, along her waist, not a UV mask's pixel edge). Spell VFX + death
+  never used it and stay.
 - THE SAND (12-03, mondo: "make the sand actually fall and fill up and stuff" / "saturn uses an hourglass already"): three-renderer.js
   "THE HOURGLASS GIRL'S SAND" (`_hgTick`, from the unit loop for a def with `hgGlass`, sprites.js `HG_SAND` per form). THE GLASS: a 512 px
   mask over the model's own UVs (`races/hourglass_girl/female/hourglass_<form>_glass.png`, white = glass; baked by project files

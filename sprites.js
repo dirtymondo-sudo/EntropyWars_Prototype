@@ -3595,16 +3595,14 @@ const RACE_MODELS_3D = {
   'hourglass girl': {
     female: (function () {
       const opt = (k) => ({ model: 'https://cdn.entropywars.net/Assets/characters/races/hourglass_girl/female/Meshy_AI_hourglass_' + k + '_Running.glb', heightRatio: 0.98, basicAttackKind: 'magic',
-        lib: { castMagic: { clip: 'Charged_Spell_Cast_1', lib: 8, ts: 1.4, trim: [1.0, 3.0], strikeAt: 1.98 } },
-        /* THE SAND (12-03, mondo: "make the sand actually fall and fill up"): her glass middle + Saturn's sand inside it
-           (three-renderer.js THE HOURGLASS GIRL'S SAND). mask = which of the body's triangles are glass (baked by project files
-           hourglass-unit/glassmask.py); neck = her waist, top / bot = a bulb's [height, half width, half depth, forward] in metres */
-        hgGlass: Object.assign({ mask: 'https://cdn.entropywars.net/Assets/characters/races/hourglass_girl/female/hourglass_' + k + '_glass.png' }, HG_SAND[k]) });
-      const HG_SAND = {
-        present: { neck: 1.12, top: [0.21, 0.125, 0.12, 0.02], bot: [0.18, 0.165, 0.115, 0.02], sand: 0xd09a38 },
-        past:    { neck: 1.03, top: [0.21, 0.09, 0.09, 0.04], bot: [0.16, 0.11, 0.10, 0.03], sand: 0xc98a2e },
-        future:  { neck: 1.14, top: [0.19, 0.115, 0.1, 0.01], bot: [0.21, 0.165, 0.115, -0.01], sand: 0x3f9fe0, tint: 0xdff4ff },
-      };
+        lib: { castMagic: { clip: 'Charged_Spell_Cast_1', lib: 8, ts: 1.4, trim: [1.0, 3.0], strikeAt: 1.98 } } });
+      /* THE SAND IS OFF (12-04, mondo: "make the hourglass girl look the way she did before, adding the actual hourglass did not work,
+         the cuts are all jagged"): her Meshy bodies stand as they were before PR #2890, no `hgGlass` (the glass cut by a UV mask came
+         out jagged). three-renderer.js THE HOURGLASS GIRL'S SAND stays, asleep: it runs only for a def with `hgGlass`. To bring it
+         back: hgGlass: Object.assign({ mask: '<R2 folder>/hourglass_' + k + '_glass.png' }, HG_SAND[k]) with HG_SAND = present
+         { neck: 1.12, top: [0.21, 0.125, 0.12, 0.02], bot: [0.18, 0.165, 0.115, 0.02], sand: 0xd09a38 }, past { neck: 1.03,
+         top: [0.21, 0.09, 0.09, 0.04], bot: [0.16, 0.11, 0.10, 0.03], sand: 0xc98a2e }, future { neck: 1.14, top: [0.19, 0.115,
+         0.1, 0.01], bot: [0.21, 0.165, 0.115, -0.01], sand: 0x3f9fe0, tint: 0xdff4ff }. Her spell VFX + her death do not need it. */
       const present = _mkUAL('hourglass_girl/female', 'hourglass_present', opt('present'));
       const past = _mkUAL('hourglass_girl/female', 'hourglass_past', opt('past'));
       const future = _mkUAL('hourglass_girl/female', 'hourglass_future', opt('future'));
