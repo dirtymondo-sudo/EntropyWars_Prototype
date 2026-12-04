@@ -85,6 +85,65 @@ function busySegs(P, minMs, top, max) {
   return segs.filter(s => s.ms >= minMs).sort((a, b) => b.ms - a.ms).slice(0, max).map(s => '      @' + (s.t0 / 1e6).toFixed(2) + ' s  ' + s.ms.toFixed(0) + ' ms: ' + [...s.self.entries()].sort((a, b) => b[1] - a[1]).slice(0, top).map(e => e[0] + ' ' + e[1].toFixed(0)).join(' | ')).join('\n');
 }
 
+/* THE SPLIT SCREEN, the old way against the new (--panes): see the --spells block; --fight --panes shows it in the walked room's fight too */
+const panesPhase = async (page, context, gpuSnap, gpuLine) => {
+    const nP = Math.max(2, Math.min(4, Number(flag('panes', 4)) || 4)), secs = Number(flag('panesecs', 6));
+    const pn = { atlas: 0, 'in the pass': 0 };
+    /* --panewarm=<max secs>: a DRAWN cloud frame takes seconds and THE LATE LOOK builds a look a frame, so the bodies of a fresh
+       fight come in over minutes there (in the standing picture too). Wait until it has held nothing back for 12 s before the panes. */
+    if (flag('panewarm', false)) { const max = Number(flag('panewarm', 240)) || 240, t0w = Date.now(); let last = -1, same = 0, lateW = null, lastFr = 0;
+      while (Date.now() - t0w < max * 1000) { lateW = await page.evaluate(() => { try { const c = ThreeRenderer.shaderCache && ThreeRenderer.shaderCache(); return c && c.late ? { held: c.late.held, builds: c.late.lateBuilds, compiling: c.late.compiling, whole: c.late.wholeHeld, fr: ((window.__ewBusy || []).length / 3) | 0 } : null; } catch (e) { return null; } });
+        if (!lateW) break; const sig = lateW.held + lateW.whole; if (sig === last && !lateW.compiling) { if (lateW.fr - lastFr >= 2 && ++same >= 3) break; } else same = 0;   /* (a poll counts only when two frames or more were drawn since the last: a frame can take 10 s there) */
+        if (lateW.fr - lastFr >= 2 || sig !== last) lastFr = lateW.fr; last = sig; await sleep(4000); }
+      console.log('THE WARM-UP BEFORE THE PANES: ' + ((Date.now() - t0w) / 1000).toFixed(0) + ' s, the late look ' + JSON.stringify(lateW)); }
+    for (const wayFull of (flag('paneways') === 'pass' ? ['in the pass', 'in the pass'] : ['atlas', 'in the pass', 'atlas', 'in the pass'])) {   /* --paneways=pass = the new way alone, twice */
+      const way = wayFull;
+      pn[wayFull] = pn[wayFull] || 0; const nth2 = ++pn[wayFull];
+      const cdp2 = await context.newCDPSession(page); await cdp2.send('Profiler.enable'); await cdp2.send('Profiler.setSamplingInterval', { interval: 250 });
+      /* (the late look's why-log starts a little before the panes, so the frames before them are in it as the reference: --panewhy) */
+      if (flag('panewhy', false)) { await page.evaluate(() => { window.EW_LATE_WHY = []; window.EW_LATE_WHY_ALL = true; }); await sleep(Number(flag('panewhy', 4)) * 1000 || 4000); }
+      const g0 = await gpuSnap();
+      const at2 = await page.evaluate(([n, atlas]) => { window.EW_PANES_ATLAS = !!atlas; const all = GAME.state.units.filter(u => !u.dead), actU = all.find(u => u.id === GAME.state._blitzActiveUnitId), mine = actU ? actU.player : 1, ids = all.filter(u => u.player === mine).concat(all.filter(u => u.player !== mine)).slice(0, n).map(u => u.id);   /* the side whose turn it is first (the other side stands in the fog), then the other side's when it has fewer than n */
+        /* every single draw of the hold, by the render it is in (a pane, the mask, a shadow) and by what the piece belongs to; the recordings replayed */
+        try { const R = ThreeRenderer.hq.dev.renderer(), B = R.backend, D = window.__pd = { d0: B.draw, a0: B.addBundle, B, by: {}, pass: {}, n: 0, bun: 0, frames: 0, on: true, spr: [], sprP: new Set() };
+          B.draw = function (ro) { try { D.n++; const o = ro.object, m = ro.material, c = ro.context, t = c && c.renderTarget; let top = '', q = o; for (let d = 0; q && d < 40; d++, q = q.parent) { if (q._ew_unitId != null) { top = 'a unit'; break; } if (q.name && q.parent && q.parent.isScene) top = q.name; }
+              const kind = (m && m.isShadowPassMaterial) ? 'shadow' : R._ew_paneIn ? 'pane (in the pass)' : R._ew_paneRender ? 'pane (atlas)' : R._ew_sideRender ? 'mask / side' : 'other';
+              const pk = kind + (t ? ' ' + t.width + 'x' + t.height : ' screen'); D.pass[pk] = (D.pass[pk] || 0) + 1;
+              let who = String(top || o.name || o.type); if (!top && !o.name) { const ch = []; for (let q2 = o.parent, d2 = 0; q2 && d2 < 5; d2++, q2 = q2.parent) ch.push(q2.name || q2.type); who = o.type + ' < ' + ch.join(' < ') + ((o.isSprite && m && m.map) ? ' [' + (m.map.name || (m.map.image && (m.map.image.width + 'x' + m.map.image.height)) || '') + (m.sizeAttenuation === false ? ' px' : '') + ']' : ''); } else if (top === 'a unit') { let nm = ''; for (let q3 = o, d3 = 0; q3 && d3 < 6 && !nm; d3++, q3 = q3.parent) nm = q3.name || ''; who = 'a unit: ' + (nm || o.type); }
+              if (o.isSprite && !top && !o.name && D.spr.length < 4 && o.parent && !D.sprP.has(o.parent)) { D.sprP.add(o.parent); const sc0 = R._ew_probeScene || (function () { let q9 = o; while (q9.parent) q9 = q9.parent; return q9; })(), ui = sc0.children.findIndex(c => c.children.some(x => x._ew_unitId != null));
+                D.spr.push({ groupAt: sc0.children.indexOf(o.parent) - ui, unitGroupAt: ui, inGroup: o.parent.children.length, sprites: o.parent.children.filter(x => x.isSprite).length, own: Object.keys(o).filter(x => /^_ew/.test(x)), ud: JSON.stringify(o.userData).slice(0, 160), scale: [o.scale.x, o.scale.y].map(v => +v.toFixed(2)), ro: o.renderOrder, culled: o.frustumCulled, map: m && m.map ? ((m.map.image && (m.map.image.src || m.map.image.currentSrc || (m.map.image.width + 'x' + m.map.image.height))) || '').slice(-80) : '', mat: { blend: m.blending, dt: m.depthTest, op: +m.opacity.toFixed(2), att: m.sizeAttenuation, col: m.color && m.color.getHexString() }, pos: [o.position.x, o.position.y, o.position.z].map(v => +v.toFixed(1)), pOwn: Object.keys(o.parent).filter(x => /^_ew/.test(x)) }); }
+              const k = kind + ' | ' + who.replace(/[0-9]+/g, '#').slice(0, 70) + ' | ' + (o.isSkinnedMesh ? 'skinned' : o.isInstancedMesh ? 'batch' : o.isSprite ? 'sprite' : o.isPoints ? 'points' : o.isLine ? 'line' : 'mesh') + ' ' + (m ? m.type.replace('Material', '') : '?'); D.by[k] = (D.by[k] || 0) + 1; } catch (e) {} return D.d0.apply(this, arguments); };
+          if (typeof B.addBundle === 'function') B.addBundle = function () { D.bun++; return D.a0.apply(this, arguments); };
+          const tick = () => { if (!D.on) return; D.frames++; requestAnimationFrame(tick); }; requestAnimationFrame(tick); } catch (e) { window.__pd = null; }
+        if (!window.EW_LATE_WHY_ALL) window.EW_LATE_WHY = []; window.EW_PANE_DBG = true;
+        const at = performance.now(); ThreeRenderer.showSplitscreen(ids, { durationMs: 600000 }); return at; }, [nP, way === 'atlas']);
+      await cdp2.send('Profiler.start'); await sleep(secs * 1000);
+      if (flag('shots', false)) { try { await page.screenshot({ path: String(flag('shots', '')) + '/' + LABEL + '-panes-' + wayFull.replace(/[ +]/g, '_') + '-' + nth2 + '.png' }); } catch (e) { console.log('    (no pane picture: ' + e.message.slice(0, 80) + ')'); } }
+      /* --paneraw: the scene pass's own picture too, before the chain (is a difference in the scene's draw or in the chain?) */
+      if (flag('shots', false) && flag('paneraw', false)) { try { const url = await page.evaluate(async () => { const R = ThreeRenderer.hq.dev.renderer(), rt = ThreePost.paneDebug().rt; if (!rt) return null; const w = rt.width, h = rt.height, buf = await R.readRenderTargetPixelsAsync(rt, 0, 0, w, h);
+            const u16 = new Uint16Array(buf.buffer, buf.byteOffset, buf.byteLength >> 1), stride = Math.ceil(w * 8 / 256) * 256 / 2, cv = document.createElement('canvas'); cv.width = w; cv.height = h; const cx = cv.getContext('2d'), im = cx.createImageData(w, h), d = im.data;
+            const hf = (v) => { const s = (v & 0x8000) ? -1 : 1, e = (v >> 10) & 31, f = v & 1023; return e === 0 ? s * f * 5.9604644775390625e-8 : e === 31 ? (f ? 0 : s * 65504) : s * Math.pow(2, e - 15) * (1 + f / 1024); };
+            for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const o = y * stride + x * 4, q = (y * w + x) * 4; for (let k = 0; k < 3; k++) d[q + k] = Math.max(0, Math.min(255, Math.round(255 * Math.pow(Math.max(0, hf(u16[o + k])), 1 / 2.2)))); d[q + 3] = 255; }
+            cx.putImageData(im, 0, 0); return cv.toDataURL('image/png'); });
+          if (url) fs.writeFileSync(String(flag('shots', '')) + '/' + LABEL + '-raw-' + wayFull.replace(/[ +]/g, '_') + '-' + nth2 + '.png', Buffer.from(url.split(',')[1], 'base64')); } catch (e) { console.log('    (no raw picture: ' + e.message.slice(0, 120) + ')'); } }
+      const { profile: prof2 } = await cdp2.send('Profiler.stop'); await cdp2.detach(); const g1 = await gpuSnap();
+      const m2 = await page.evaluate((at) => { const B = window.__ewBusy || [], fr = new Map(); for (let i = B.length - 3; i >= 0; i -= 3) { if (B[i + 1] < at) break; fr.set(B[i], (fr.get(B[i]) || 0) + B[i + 2]); } const js = [...fr.values()].sort((x, y) => x - y); const cnt = {}; ((window.__ewUp || {}).pipes || []).forEach((x) => { if (x[0] >= at) cnt[x[1]] = (cnt[x[1]] || 0) + 1; });
+        let bun = null; try { const b = ThreeRenderer.bundles ? ThreeRenderer.bundles() : null; bun = b ? { groups: b.groups, recs: b.recs, replayed: b.replayed } : null; } catch (e) {}
+        ThreeRenderer.hideSplitscreen(); window.EW_PANES_ATLAS = false;
+        let lw = null; try { const W = window.EW_LATE_WHY || [], m9 = {}; W.forEach(x => { const k = window.EW_LATE_WHY_ALL ? (x[0] + ' | ' + x[1] + ' | ' + x[2] + ' | ' + x[3] + ' | ctx ' + x[4]) : (x[0] + ' | ' + String(x[1]).replace(/[0-9]+/g, '#') + ' | ' + String(x[2]).replace(/[0-9]+/g, '#') + ' | ' + String(x[3]).replace(/ I.*$/, '') + ' | ctx ' + x[4]); m9[k] = (m9[k] || 0) + 1; }); lw = { n: W.length, frames: new Set(W.map(x => x[5])).size, rows: window.EW_LATE_WHY_ALL ? Object.entries(m9).filter(e => /skinned/.test(e[0])).slice(0, 60) : Object.entries(m9).sort((x, y) => y[1] - x[1]).slice(0, 40) }; window.EW_LATE_WHY = null; window.EW_LATE_WHY_ALL = false; } catch (e) {}
+        let pu = null; try { pu = { u: ThreeRenderer.paneUnits && ThreeRenderer.paneUnits(), p: ThreePost.paneStats && ThreePost.paneStats(), dbg: window.EW_PANE_DBG === true ? null : window.EW_PANE_DBG }; window.EW_PANE_DBG = false; } catch (e) {}
+        let pd = null; try { const D = window.__pd; if (D) { D.on = false; D.B.draw = D.d0; if (D.a0) D.B.addBundle = D.a0; pd = { n: D.n, bun: D.bun, frames: D.frames, by: D.by, pass: D.pass, spr: D.spr }; window.__pd = null; } } catch (e) {}
+        return { pd, pu, lw, n: js.length, mid: js.length ? js[js.length >> 1] : 0, p95: js.length ? js[Math.floor(js.length * 0.95)] : 0, worst: js.length ? js[js.length - 1] : 0, cnt, bun }; }, at2);
+      console.log('THE SPLIT SCREEN, ' + nP + ' panes, ' + wayFull + ' #' + nth2 + ': ' + m2.n + ' frames · frame JS middle ' + m2.mid.toFixed(1) + ' / p95 ' + m2.p95.toFixed(1) + ' / worst ' + m2.worst.toFixed(0) + ' ms · device asks ' + JSON.stringify(m2.cnt) + (m2.bun ? ' · bundles ' + JSON.stringify(m2.bun) : '') + gpuLine(g0, g1, m2.n));
+      if (m2.pd) { const f2 = Math.max(1, m2.pd.frames), top2 = (mm, k) => Object.entries(mm).sort((x, y) => y[1] - x[1]).slice(0, k).map(e => '      ' + (e[1] / f2).toFixed(1).padStart(7) + ' a frame  ' + e[0]).join('\n');
+        console.log('    single draws ' + (m2.pd.n / f2).toFixed(0) + ' a frame, recordings replayed ' + (m2.pd.bun / f2).toFixed(0) + ' a frame (' + m2.pd.frames + ' frames)\n    BY RENDER\n' + top2(m2.pd.pass, 10) + '\n    BY PIECE\n' + top2(m2.pd.by, way === 'in the pass' ? 60 : 12)); }
+      if (m2.pu) console.log('    the panes: ' + JSON.stringify(m2.pu));
+      if (m2.lw && m2.lw.n) console.log('    THE LATE LOOK built or held ' + m2.lw.n + ' times in ' + m2.lw.frames + ' frames:\n' + m2.lw.rows.map(r => '      ' + String(r[1]).padStart(5) + 'x  ' + r[0]).join('\n'));
+      if (m2.pd && m2.pd.spr && m2.pd.spr.length) console.log('    LOOSE SPRITES (a sample a group): ' + JSON.stringify(m2.pd.spr));
+      analyze(prof2, m2.n);
+      await sleep(1500);
+    }
+};
 function analyze(profile, frames) {
   const nodes = new Map(); profile.nodes.forEach(n => nodes.set(n.id, n));
   const parent = new Map(); profile.nodes.forEach(n => (n.children || []).forEach(c => parent.set(c, n.id)));
@@ -141,7 +200,7 @@ const run = async () => {
   if (!flag('gpucanvas', false)) await page.addInitScript(() => { window.EW_SOFT_CANVAS = true; });
   if (flag('nodraw', false)) await page.addInitScript(GPU_NODRAW);
   if (flag('gpucount', false)) await page.addInitScript(GPU_COUNT);
-  if (flag('spells', false)) await page.addInitScript(RAF_TIME);
+  if (flag('spells', false) || (flag('fight', false) && flag('panes', false))) await page.addInitScript(RAF_TIME);
   page.on('pageerror', e => errs.push(String(e && e.message || e).slice(0, 300)));
   const perfPosts = []; page.on('request', (rq) => { try { if (rq.url().indexOf('/api/perf') >= 0) perfPosts.push(String(rq.postData() || '')); } catch (e) {} });   // THE PERF BEACON's own posts
   const freezeLog = [];   // (THE FREEZE's own console lines: what was frozen, every mover found late)
@@ -363,6 +422,13 @@ const run = async () => {
       analyze(profile, m.n);
       /* --shots: the standing fight's own picture (the board, the plates at rest) */
       if (flag('shots', false)) { try { await page.screenshot({ path: String(flag('shots', '')) + '/' + LABEL + '-standing.png' }); } catch (e) { console.log('    (no standing picture: ' + e.message.slice(0, 80) + ')'); } }
+      /* --panes=<n>  THE SPLIT SCREEN, the old way against the new in one match (the steady 60 thread, piece 8): the combo's and the
+         Entropy Strike's panes are shown by hand over the first n of P1's units (2 to 4) and held for --panesecs (6) seconds,
+         first drawn the old way (window.EW_PANES_ATLAS: each pane its own camera into the atlas), then the new (in the chain's
+         own scene pass, by the battle's camera), each twice (#1 = the first time that way is ever drawn: what it builds; #2 = a
+         repeat). Per run: the frame's JS, the device asks, the WebGPU calls a frame (--gpucount), the top functions; with
+         --shots a picture of each, which must show the same thing. */
+      if (flag('panes', false)) await panesPhase(page, context, gpuSnap, gpuLine);
       await page.evaluate(() => { const U = window.__ewUp; if (U) { U.clones = {}; U.disp = {}; U.bgs = {}; U.bufs = {}; } });
       /* --draws  WHAT A STANDING FRAME DRAWS: every draw of 3 s of the standing fight, by pass (its target) and by what the piece
          belongs to (the two named groups over it), a frame. The steady cost of a fight's frame is its count of single draws. */
@@ -516,6 +582,8 @@ const run = async () => {
       try { console.log('DIP LOG ' + label + '\n' + (await page.evaluate(() => { const t = ThreeRenderer.perfLens.text() || ''; const i = t.indexOf('Dips this session'); return i >= 0 ? t.slice(i, i + 2600) : t.slice(0, 600); }))); } catch (e) {}
     };
     await strike('first');
+    /* --fight --panes=<n>: the split screen in the WALKED room's fight (mondo's fights), both ways, with pictures (--shots) */
+    if (flag('panes', false)) { if (flag('shots', false)) { try { await page.screenshot({ path: String(flag('shots', '')) + '/' + LABEL + '-fight.png' }); } catch (e) {} } await panesPhase(page, context, async () => null, () => ''); }
     if (flag('fight2', false)) {
       console.log('BACK ' + JSON.stringify(await page.evaluate(() => { try { const st = GAME.state; st.units.forEach((u) => { if (String(u.id).indexOf('2-') === 0) { u.hp = 0; u.dead = true; } }); if (typeof checkWin === 'function') checkWin(); return st.phase; } catch (e) { return 'ERR ' + e.message; } })));
       await sleep(9000);
