@@ -65,76 +65,77 @@ const ThreeRenderer = (function () {
             'EW_HERO_SHADOW_EVERY_FRAME EW_HERO_SHADOW_UNSEEN EW_HERO_WIND_EVERY_FRAME EW_HG_WARM EW_HIT_READ EW_HQ_ALL_DOORS EW_HQ_AREA_OLD_CAP EW_HQ_AVATAR ' +
             'EW_HQ_BACK_NO_HOLD EW_HQ_BACK_OLD EW_HQ_BATCH_CHECK_FAST EW_HQ_BATCH_CHECK_NOCAP EW_HQ_BATCH_CHECK_WHOLE EW_HQ_BATCH_FIRST_SLOW ' +
             'EW_HQ_BATCH_RESCAN_ALWAYS EW_HQ_BATCH_SCAN_WHOLE EW_HQ_BATCH_SLICE_MS EW_HQ_CHAR_MW_ALL EW_HQ_CHUNK_MEASURE_ALL EW_HQ_CHUNK_MW_ALWAYS ' +
-            'EW_HQ_CHUNK_POLL_2S EW_HQ_DATA_URL EW_HQ_DEBUG EW_HQ_DEV EW_HQ_DRAW_DEAD_STRIP EW_HQ_FIELD_WINDOW EW_HQ_FINDS_ALL EW_HQ_FLIP_LEAVES ' +
+            'EW_HQ_CHUNK_POLL_2S EW_HQ_DATA_URL EW_HQ_DEBUG EW_HQ_DEV EW_HQ_DRAW_DEAD_STRIP EW_HQ_FEET_AHEAD EW_HQ_FIELD_WINDOW EW_HQ_FINDS_ALL EW_HQ_FLIP_LEAVES ' +
             'EW_HQ_FLOOR_FULL_LIST EW_HQ_GRASS EW_HQ_GRASS_NO_CULL EW_HQ_GRASS_NO_RINGS EW_HQ_GRASS_WHOLE_CELL EW_HQ_HARD_EDGE_SHEETS EW_HQ_IMP_BACK_SHOW ' +
             'EW_HQ_IMP_EVERY_FRAME EW_HQ_IMP_WHOLE_SCENE EW_HQ_INST_FULL_SCAN EW_HQ_INST_LEFT_ALL EW_HQ_INST_MW_ALL EW_HQ_INST_MW_EACH EW_HQ_INST_RESCAN_COUNT ' +
             'EW_HQ_INST_SWAP_DROP EW_HQ_INST_SYNC_EVERY EW_HQ_INST_SYNC_HIDDEN EW_HQ_LADDER_OWN_LIST EW_HQ_LAMP_WALK EW_HQ_LAND_FREE EW_HQ_LOS_FULL_LIST ' +
-            'EW_HQ_MAP_ALL EW_HQ_MOTTO EW_HQ_MW_EVERY_RENDER EW_HQ_NAV_GRID_OFF EW_HQ_NO_BARE_STACK EW_HQ_NO_BATCH EW_HQ_NO_BELT EW_HQ_NO_CANOPY EW_HQ_NO_CHAR_CULL ' +
-            'EW_HQ_NO_CHUNK_CULL EW_HQ_NO_CITY_BACKDROP EW_HQ_NO_CITY_MARKS EW_HQ_NO_CLEAR EW_HQ_NO_CLIMB EW_HQ_NO_COVER EW_HQ_NO_CROWD_CAP EW_HQ_NO_DISSOLVE ' +
-            'EW_HQ_NO_DOOR_CHUNKS EW_HQ_NO_EDGE_LAND EW_HQ_NO_ENCOUNTER EW_HQ_NO_FIELD_DEFORM EW_HQ_NO_FIELD_STRATA EW_HQ_NO_FIELD_WARM EW_HQ_NO_FINDS ' +
-            'EW_HQ_NO_FLAG_WAVE EW_HQ_NO_FOYER EW_HQ_NO_GLOW_BATCH EW_HQ_NO_GROUND_MERGE EW_HQ_NO_GROUND_ZONES EW_HQ_NO_GUN_LIGHT EW_HQ_NO_HALL_LIGHTS ' +
-            'EW_HQ_NO_IMPOSSIBLE EW_HQ_NO_INSTANCE EW_HQ_NO_INTAKE EW_HQ_NO_LEY_VEINS EW_HQ_NO_LIT_KEY EW_HQ_NO_LOOSE EW_HQ_NO_MATTE EW_HQ_NO_MESH_COLLISION ' +
-            'EW_HQ_NO_MOTION_BLUR EW_HQ_NO_MOVERS EW_HQ_NO_ONE_PAINT EW_HQ_NO_PARK EW_HQ_NO_PARK_DOOR EW_HQ_NO_POST EW_HQ_NO_PROPS EW_HQ_NO_PROP_BATCH ' +
-            'EW_HQ_NO_PROP_CHUNKS EW_HQ_NO_REAL_LAND EW_HQ_NO_RESIDENTS EW_HQ_NO_RESUME EW_HQ_NO_ROAD_MARKS EW_HQ_NO_ROAD_TILES EW_HQ_NO_ROOFS ' +
+            'EW_HQ_MAP_ALL EW_HQ_MC_FLAT EW_HQ_MOTTO EW_HQ_MW_EVERY_RENDER EW_HQ_NAV_GRID_OFF EW_HQ_NO_BARE_STACK EW_HQ_NO_BATCH EW_HQ_NO_BELT EW_HQ_NO_CANOPY ' +
+            'EW_HQ_NO_CHAR_CULL EW_HQ_NO_CHUNK_CULL EW_HQ_NO_CITY_BACKDROP EW_HQ_NO_CITY_MARKS EW_HQ_NO_CLEAR EW_HQ_NO_CLIMB EW_HQ_NO_COVER EW_HQ_NO_CROWD_CAP ' +
+            'EW_HQ_NO_DISSOLVE EW_HQ_NO_DOOR_CHUNKS EW_HQ_NO_EDGE_LAND EW_HQ_NO_ENCOUNTER EW_HQ_NO_FIELD_DEFORM EW_HQ_NO_FIELD_STRATA EW_HQ_NO_FIELD_WARM ' +
+            'EW_HQ_NO_FINDS EW_HQ_NO_FLAG_WAVE EW_HQ_NO_FOYER EW_HQ_NO_GLOW_BATCH EW_HQ_NO_GROUND_MERGE EW_HQ_NO_GROUND_ZONES EW_HQ_NO_GUN_LIGHT ' +
+            'EW_HQ_NO_HALL_LIGHTS EW_HQ_NO_IMPOSSIBLE EW_HQ_NO_INSTANCE EW_HQ_NO_INTAKE EW_HQ_NO_LEY_VEINS EW_HQ_NO_LIT_KEY EW_HQ_NO_LOOSE EW_HQ_NO_MATTE ' +
+            'EW_HQ_NO_MESH_COLLISION EW_HQ_NO_MOTION_BLUR EW_HQ_NO_MOVERS EW_HQ_NO_ONE_PAINT EW_HQ_NO_PARK EW_HQ_NO_PARK_DOOR EW_HQ_NO_POST EW_HQ_NO_PROPS ' +
+            'EW_HQ_NO_PROP_BATCH EW_HQ_NO_PROP_CHUNKS EW_HQ_NO_REAL_LAND EW_HQ_NO_RESIDENTS EW_HQ_NO_RESUME EW_HQ_NO_ROAD_MARKS EW_HQ_NO_ROAD_TILES EW_HQ_NO_ROOFS ' +
             'EW_HQ_NO_ROOM_HANDOVER EW_HQ_NO_ROOM_IN_BATTLE EW_HQ_NO_ROOM_SKY EW_HQ_NO_ROUNDS EW_HQ_NO_SEAM_ROADS EW_HQ_NO_SEA_EDGE EW_HQ_NO_SEA_FX EW_HQ_NO_SETTLE ' +
-            'EW_HQ_NO_SHELL_CELLS EW_HQ_NO_SHELL_SINGLES EW_HQ_NO_SIGNALS EW_HQ_NO_SIGN_STACK EW_HQ_NO_SKATE EW_HQ_NO_STACK EW_HQ_NO_STAGE EW_HQ_NO_STATIC_SHADOW ' +
-            'EW_HQ_NO_SURVEY EW_HQ_NO_SURVEY_WARM EW_HQ_NO_SWIM EW_HQ_NO_TEX_BUILDINGS EW_HQ_NO_TILES EW_HQ_NO_TRAFFIC EW_HQ_NO_TRUE_GROUND EW_HQ_NO_VENDING ' +
-            'EW_HQ_NO_WORKS_LEAVES EW_HQ_NO_WORLD_EDGES EW_HQ_NO_ZONE_FLAGS EW_HQ_NO_ZSEP EW_HQ_OLD_DOORWAYS EW_HQ_OLD_EDGE_GROUND EW_HQ_OLD_FALLS EW_HQ_OLD_NAMES ' +
-            'EW_HQ_OLD_WALKERS EW_HQ_ONLINE EW_HQ_PARK_STAGE EW_HQ_PC_LAMPS_OUT EW_HQ_PC_RETRY_ALL EW_HQ_PC_SWEEP_ALL EW_HQ_PORTAL EW_HQ_RES_SPAWN_ALL ' +
-            'EW_HQ_ROAD_TILES EW_HQ_SCENE_CLIPS EW_HQ_SEAT_WHOLE EW_HQ_SIZE_EVERY_FRAME EW_HQ_SKATE EW_HQ_SKIN_BOUNDS_EXACT EW_HQ_STACK_NO_SPLIT EW_HQ_STAGE_HOLD ' +
-            'EW_HQ_STILL_OFF EW_HQ_STRAIGHT_EDGES EW_HQ_STUCK_FULL_LIST EW_HQ_SWAP_NO_BUNMOVE EW_HQ_VARIANT EW_HQ_WALK_GRID_OFF EW_HQ_WATER_STEPS EW_HUD_NO_REST ' +
-            'EW_IDLE_POSES EW_INK_ON_GRASS EW_INK_ON_NEON EW_INVERT_LOOK_Y EW_JUICE EW_KEEP_DROPPED_BITMAPS EW_KEEP_LEFT_TREES EW_KEEP_PBR_MAPS EW_KTX2_LIB ' +
-            'EW_KTX2_P EW_LAMP_HALOS EW_LAMP_LIGHT_MAX EW_LAND_NOW EW_LIB_BAKE_ONE EW_LIB_BAKE_WHOLE EW_LIGHTS_EVERY_PIXEL EW_LOAD_DRAW_ALL EW_LOAD_N8AO ' +
-            'EW_LOAD_QUARKS EW_LOD_LAND_RESCAN EW_LS_AURA_TUNE EW_LT_WARM EW_MAP_META EW_MAP_PICS EW_MASK_CHUNK_FULL_WALK EW_MASK_FILE_ANY_ADD EW_MASK_FULL_WALK ' +
-            'EW_MASK_LIST_OFF EW_MASK_NO_BUNDLES EW_MASK_SCAN_ALL EW_MEM_MB EW_MENU_BIOME EW_MENU_CINE_SCALE EW_MENU_NO_POST EW_MH_CHEST EW_MH_EYE_PACK ' +
-            'EW_MH_FACIAL_HAIR EW_MH_HAIR_MATS EW_MH_LIPS EW_MH_LOOKS EW_MH_MAKEUP EW_MH_WEAR EW_MH_WEAR_CATS EW_MH_WEAR_MULTI EW_MM_DISPOSE_WORN ' +
-            'EW_MM_DROP_ALL_AT_ONCE EW_MM_PARKED_IDLE EW_MM_READ_EVERY_4S EW_MM_WALK_WHOLE EW_MOBILE EW_MODEL_DIFFUSE EW_MOUTH_REST EW_MPFB_BODIES ' +
-            'EW_MPFB_BODY_SLIDERS EW_MPFB_DEFAULT_FACES EW_MPFB_FACE_KEYS EW_MPFB_FACE_PRESETS EW_MPFB_FACE_SLIDERS EW_N8AO EW_NECKWEAR_STYLES EW_NO_3D_BATS ' +
-            'EW_NO_ACTOR_VFX EW_NO_AIR_DEATH EW_NO_ANIMALS EW_NO_ANIM_GATE EW_NO_AOE_FRAME EW_NO_AP_TALLY EW_NO_ARM_CLEAR EW_NO_AR_BRUSH EW_NO_AR_VFX ' +
-            'EW_NO_ASSET_MANIFEST EW_NO_ASSET_MOVES EW_NO_ASSET_STORE EW_NO_AUTO_EXPOSURE EW_NO_BALL_RETURN EW_NO_BATTLE_CYCLE EW_NO_BIG_READ EW_NO_BITMAPS ' +
-            'EW_NO_BOARD_FOG EW_NO_BREAKABLE EW_NO_BUNDLES EW_NO_BUTTERFLY_VFX EW_NO_BU_VFX EW_NO_BVH EW_NO_CALM_LOOK EW_NO_CAR_PACK EW_NO_CHESS_SET ' +
-            'EW_NO_CITY_DOORS EW_NO_CITY_LOOK EW_NO_CLAYMATION EW_NO_CLAY_BOIL EW_NO_CLAY_VFX EW_NO_CLEAN_READ EW_NO_CLEAR_ANGLE EW_NO_CLEAR_BOARD EW_NO_CLEAR_DROP ' +
-            'EW_NO_CLEAR_SHOT EW_NO_CLIFF_CUT EW_NO_CLOSE_VIEW EW_NO_CLOTH_COLLIDE EW_NO_COBWEB_HANG EW_NO_COMBO_PIECES EW_NO_COVER EW_NO_CROP_FIELDS ' +
-            'EW_NO_CROP_VARY EW_NO_CUT EW_NO_CUTSCENES EW_NO_DAPPLE EW_NO_DEATH_CAM EW_NO_DECOR_GLB EW_NO_DELIVERY_VFX EW_NO_DEMI_DIRECTOR EW_NO_DEMI_VFX ' +
-            'EW_NO_DEPTH_FIT EW_NO_DISTRICT_LOOKS EW_NO_DOLL_VFX EW_NO_DOOR_CLEAR EW_NO_ENTROPY_STYLE EW_NO_FACILITY_SCENERY EW_NO_FIELD_FALLS EW_NO_FIELD_FRAME ' +
-            'EW_NO_FIELD_GAP EW_NO_FIELD_MOUND EW_NO_FIELD_PATCH EW_NO_FIELD_RUNOFF EW_NO_FIELD_SKINS EW_NO_FILTER_LOOK EW_NO_FIT_MEMO EW_NO_FLORA ' +
-            'EW_NO_FLORA_COMPOSE EW_NO_FLORA_FIELD EW_NO_FLORA_PROPS EW_NO_FLORA_SCENES EW_NO_FLORA_STONES EW_NO_FLORA_SWAP EW_NO_FLORA_TREES EW_NO_FLORA_ZONES ' +
-            'EW_NO_FLYER_AIM EW_NO_FLYER_PIVOT EW_NO_FOG_SHARE EW_NO_FOLD EW_NO_FREED_SHEET_HEAL EW_NO_FREEZE EW_NO_FROG_VFX EW_NO_FT_VFX EW_NO_FX_BATCH ' +
-            'EW_NO_GEAR_WEAR EW_NO_GLASS_NEON_DEATH EW_NO_GLASS_SAINT_VFX EW_NO_GLIDE_KEEP EW_NO_GLIDE_RETARGET EW_NO_GN_PARTS EW_NO_GN_VFX EW_NO_GPU_TEXT ' +
-            'EW_NO_GRASS_AUTO EW_NO_GRASS_FIELD EW_NO_GRASS_MASS EW_NO_GRASS_PAST EW_NO_GRASS_SLICE EW_NO_GROUND_RULES EW_NO_GROUP_GUARD EW_NO_GROUP_RUNS ' +
-            'EW_NO_GUARD_CARRY EW_NO_GUARD_CUT EW_NO_GUARD_HOLD EW_NO_GUARD_LANDING EW_NO_HALLOWEEN_PACK EW_NO_HAND_ORBIT EW_NO_HDR_BLOOM EW_NO_HEAD_ROOM ' +
-            'EW_NO_HELD_PROPS EW_NO_HELD_WEAPON_FX EW_NO_HELLMIND_VFX EW_NO_HGT_VFX EW_NO_HIT_SIDE EW_NO_HIT_SIDE_D EW_NO_HL_BACKING EW_NO_HL_GHOST EW_NO_HM_VFX ' +
-            'EW_NO_HM_WINGS EW_NO_HORROR_VFX EW_NO_HOURGLASS_VFX EW_NO_HP_TRAIL EW_NO_HQ_FALLS EW_NO_HQ_GRASS EW_NO_HQ_MINIMAP EW_NO_HY_VFX EW_NO_IF_VFX ' +
-            'EW_NO_IF_WIRES EW_NO_IMITATION EW_NO_IMPACT_HOLD EW_NO_INSTRUMENTS EW_NO_INST_SHARE EW_NO_INTRO EW_NO_JANUS_VFX EW_NO_KEY_CAM EW_NO_KEY_LIGHT ' +
-            'EW_NO_KNOCK EW_NO_KTX2 EW_NO_LATE_LOOK EW_NO_LEAVE_SWEEP EW_NO_LENS_AT_CUT EW_NO_LENS_FLOOR EW_NO_LIBRARIAN_VFX EW_NO_LIGHT_MATCH EW_NO_LIGHT_RIG ' +
-            'EW_NO_LITTER EW_NO_LIVE_PORTRAITS EW_NO_LOD EW_NO_LONGTAIL_VFX EW_NO_LOW_SHEET_CAP EW_NO_LS_OUTLINE_AURA EW_NO_MAP_MOTION EW_NO_MARKS_DEFORM ' +
-            'EW_NO_MEM_BUDGET EW_NO_MENU_FADE EW_NO_MENU_SCENE EW_NO_MENU_SWEEP EW_NO_METRO_PACK EW_NO_MODEL_PORTRAITS EW_NO_MODEL_QUEUE EW_NO_MONARCH_VFX ' +
-            'EW_NO_MORPH_KEEP EW_NO_MOVING_SHEETS EW_NO_MTNC_VFX EW_NO_NATURAL_ROCK EW_NO_NEAREST_GRAD_FIX EW_NO_NEAR_FIRST EW_NO_NEON_HIT_VFX EW_NO_NEON_VFX ' +
-            'EW_NO_NINJA_VFX EW_NO_NODE_POST EW_NO_NOISE_WASH EW_NO_NR5_VFX EW_NO_NUMBER_WAIT EW_NO_OB_VFX EW_NO_OCEAN_PACK EW_NO_OCTO_VFX EW_NO_ONE_AIR ' +
-            'EW_NO_ONE_MOVE EW_NO_ONE_WRITE EW_NO_OPEN_CUT EW_NO_OPEN_SKY EW_NO_OPT_ASSETS EW_NO_ORIGAMI_FIGHT EW_NO_ORIGAMI_VFX EW_NO_OR_VFX EW_NO_OVERHEAD_FADE ' +
-            'EW_NO_PACK_PIZZA EW_NO_PAINTED_SKY EW_NO_PANEL_CENTRE EW_NO_PANEL_LIFT EW_NO_PANEL_SUB_LOWER EW_NO_PARALLAX EW_NO_PB_PREVIEW EW_NO_PB_VFX ' +
-            'EW_NO_PL_CULL EW_NO_PORTALS EW_NO_QUARKS_NODE EW_NO_QUEST_MARK EW_NO_QUIET_COMPILE EW_NO_RACE_LOOKS EW_NO_RAIL_CENTRE EW_NO_RAT_COURT EW_NO_RAT_VFX ' +
-            'EW_NO_REAL_WATER EW_NO_REFIT_WIDEN_ONLY EW_NO_REWARM EW_NO_RIDE_ALONG EW_NO_RIG_CARRY EW_NO_RIG_LANE EW_NO_RIOT_VFX EW_NO_RIOT_VFX_B EW_NO_RIOT_VFX_C ' +
-            'EW_NO_RIOT_VFX_D EW_NO_ROUND EW_NO_ROUND_FRAME EW_NO_ROUND_PAINT_WARP EW_NO_ROUND_PATCH EW_NO_SAFE_TEXTURES EW_NO_SATURN_VFX EW_NO_SCENE_LOOKS ' +
-            'EW_NO_SCORE_POP EW_NO_SEDAN_IDLE EW_NO_SHADER_CACHE EW_NO_SHADER_KEEP EW_NO_SHADOW_HEAL EW_NO_SHAPE_KEYS EW_NO_SHARED_REFS EW_NO_SHARED_SHEETS ' +
-            'EW_NO_SHARED_VFX EW_NO_SHEET_WARM EW_NO_SHIELD_FRAME EW_NO_SHORE_BLEND EW_NO_SHOT_GRAMMAR EW_NO_SHOT_HOLD EW_NO_SHOT_LENS EW_NO_SHOVEL_DIG ' +
-            'EW_NO_SHOWBIZ_VFX EW_NO_SKATER_VFX EW_NO_SKIN_PICK EW_NO_SLUG_VFX EW_NO_SMALL_PROP_CAP EW_NO_SNOWMAN_VFX EW_NO_SOFT_CANVAS EW_NO_SPELL_SKY EW_NO_SSAO ' +
-            'EW_NO_STAGE_STYLE EW_NO_STAIRS_PACK EW_NO_STEADY_BOARD EW_NO_STEADY_CRANE EW_NO_STEEP_CLIFF EW_NO_STOP_MOTION EW_NO_STRADDLE EW_NO_STRAIGHT_SIDE ' +
-            'EW_NO_STRATA_MERGE EW_NO_STREAMER_VFX EW_NO_TANGRAM_VFX EW_NO_TD_FAN EW_NO_TD_VFX EW_NO_TERRAIN_RISE EW_NO_TITLE_WARM EW_NO_TOPIARY_CRUMBLE ' +
-            'EW_NO_TOPIARY_VFX EW_NO_TRADES_VFX EW_NO_TRAPS_PACK EW_NO_TRIP_SHEETS EW_NO_TRUE_DRAPE EW_NO_TV_VFX EW_NO_TWIN_SHARE EW_NO_UFO_HUNT EW_NO_UNIT_INK ' +
-            'EW_NO_UNIT_POP EW_NO_UNIT_RIM EW_NO_VE_VFX EW_NO_VFX_CLEANUP EW_NO_VIRUS_VFX EW_NO_VISTAS EW_NO_VTUBER_VFX EW_NO_WEAPON_SWITCH EW_NO_WEAPON_WARM ' +
-            'EW_NO_WENDIGO_VFX EW_NO_XMAS_PACK EW_NO_ZONE_DECALS EW_NO_ZONE_LOOKS EW_NO_ZONE_STEPS EW_NZ_GROUND EW_NZ_SLOW EW_NZ_WASH EW_OCC_NO_KEEP EW_OCEAN_STILL ' +
-            'EW_OLD_MAP EW_OLD_POST EW_OLD_ROAD_STRIP EW_OUTER_FRONT EW_OUTER_GROUPS EW_OUTER_STYLES EW_OUTFIT_STYLES EW_PANT_HEMS EW_PATTERNS EW_PB_VFX_NO_GEOM ' +
-            'EW_PERF_LOW EW_PERF_MODE EW_PLATE_ANIM_MS EW_PLATE_DEPTH_ALL EW_PLATE_PILE EW_PL_HOLD EW_PL_LOG EW_POP EW_PP_LIB EW_PRESS_TURN_HOLD_LOCAL EW_PREVIEW ' +
-            'EW_PROC_EYES EW_PROC_ONE_MODEL EW_PT_LIVE_COPY EW_PT_LIVE_STEADY EW_QUARKS EW_RACE_BIOMES EW_RACE_LOOKS_ARE_DEFAULT EW_RAIL_NO_FOLLOW ' +
-            'EW_RAYS_ANY_LIGHT EW_REFLECT_ALWAYS EW_REF_TRACE EW_RETIRED_CLOTHES EW_RIG_LIST_EVERY_ADD EW_RIG_NO_PREGROW EW_RIG_PREGROW_BIG_ONLY ' +
-            'EW_RIG_SLOTS_IN_ORDER EW_RIG_WALK_EVERY EW_RIM EW_RISE_MS EW_ROAD_STYLE EW_SAVE_SETUP EW_SC_WARM_IN_PLAY EW_SEDAN_IDLE EW_SEDAN_IDLE_AT ' +
-            'EW_SHADOW_CHUNK_ALL EW_SHADOW_KEY_EVERY EW_SHADOW_REACH_LOOSE EW_SHADOW_REACH_OFF EW_SHAPE_EARS EW_SHAPE_HEADS EW_SHEET_ANY_DENSITY EW_SHEET_REAL_SIZE ' +
-            'EW_SHOW_DIAG EW_SH_SHOW EW_SH_WARM EW_SIM_CLOCK_BUDGET_MS EW_SIM_DOM_RENDER_MS EW_SIM_NO_RENDER EW_SIM_VIRTUAL_CLOCK EW_SOFT_CANVAS EW_SPELL_WEAPON ' +
-            'EW_SPSA_HOLD_GATE EW_SPSA_NO_AUTO_GATE EW_SPSA_NO_PROMOTE EW_STYLE_MASK_PROPS EW_SUN_SMOOTH EW_SUPER_RACES EW_SYNC_PIPES EW_TERRAIN_ALL_SAMPLES ' +
-            'EW_TERRAIN_COLORS EW_TEXT_LIB EW_TIMER_WATCH_OFF EW_TRAIN_KEYS EW_TURBO_FRAME_MS EW_WALK_KEEP_UNITS EW_WALK_STYLES EW_WARM_COMPILE EW_WARM_FAKE ' +
-            'EW_WARM_FLY_ALL EW_WARM_NO_RESTART EW_WARM_OWN_CTX EW_WARM_RAW_LAMPS EW_WEAPONS EW_WEAPON_STYLE EW_WEAR_BANDS EW_WEAR_GROUPS EW_WEAR_LAYER_OF ' +
-            'EW_WEAR_SHELVES EW_WEAR_SLOTS EW_WHY_PASS EW_WINGS_STYLES EW_WORLD_MODE EW_WORLD_STAB EW_WPN_TWEAK EW_ZSEP_LAST EW_mapsForRace EW_racesForBiome').split(' ');
+            'EW_HQ_NO_SHELL_CELLS EW_HQ_NO_SHELL_SINGLES EW_HQ_NO_SIGNALS EW_HQ_NO_SIGN_STACK EW_HQ_NO_SKATE EW_HQ_NO_SOLID_LOOK EW_HQ_NO_STACK EW_HQ_NO_STAGE ' +
+            'EW_HQ_NO_STATIC_SHADOW EW_HQ_NO_SURVEY EW_HQ_NO_SURVEY_WARM EW_HQ_NO_SWIM EW_HQ_NO_TEX_BUILDINGS EW_HQ_NO_TILES EW_HQ_NO_TRAFFIC EW_HQ_NO_TRUE_GROUND ' +
+            'EW_HQ_NO_VENDING EW_HQ_NO_WORKS_LEAVES EW_HQ_NO_WORLD_EDGES EW_HQ_NO_ZONE_FLAGS EW_HQ_NO_ZSEP EW_HQ_OLD_DOORWAYS EW_HQ_OLD_EDGE_GROUND EW_HQ_OLD_FALLS ' +
+            'EW_HQ_OLD_NAMES EW_HQ_OLD_WALKERS EW_HQ_ONLINE EW_HQ_PARK_STAGE EW_HQ_PC_LAMPS_OUT EW_HQ_PC_RETRY_ALL EW_HQ_PC_SWEEP_ALL EW_HQ_PORTAL ' +
+            'EW_HQ_RES_SPAWN_ALL EW_HQ_ROAD_TILES EW_HQ_SCENE_CLIPS EW_HQ_SEAT_WHOLE EW_HQ_SIZE_EVERY_FRAME EW_HQ_SKATE EW_HQ_SKIN_BOUNDS_EXACT ' +
+            'EW_HQ_STACK_NO_SPLIT EW_HQ_STAGE_HOLD EW_HQ_STILL_OFF EW_HQ_STRAIGHT_EDGES EW_HQ_STUCK_FULL_LIST EW_HQ_SWAP_NO_BUNMOVE EW_HQ_VARIANT ' +
+            'EW_HQ_WALK_GRID_OFF EW_HQ_WATER_STEPS EW_HUD_NO_REST EW_IDLE_POSES EW_INK_ON_GRASS EW_INK_ON_NEON EW_INVERT_LOOK_Y EW_JUICE EW_KEEP_DROPPED_BITMAPS ' +
+            'EW_KEEP_LEFT_TREES EW_KEEP_PBR_MAPS EW_KTX2_LIB EW_KTX2_P EW_LAMP_HALOS EW_LAMP_LIGHT_MAX EW_LAND_NOW EW_LIB_BAKE_ONE EW_LIB_BAKE_WHOLE ' +
+            'EW_LIGHTS_EVERY_PIXEL EW_LOAD_DRAW_ALL EW_LOAD_N8AO EW_LOAD_QUARKS EW_LOD_LAND_RESCAN EW_LS_AURA_TUNE EW_LT_WARM EW_MAP_META EW_MAP_PICS ' +
+            'EW_MASK_CHUNK_FULL_WALK EW_MASK_FILE_ANY_ADD EW_MASK_FULL_WALK EW_MASK_LIST_OFF EW_MASK_NO_BUNDLES EW_MASK_SCAN_ALL EW_MEM_MB EW_MENU_BIOME ' +
+            'EW_MENU_CINE_SCALE EW_MENU_NO_POST EW_MH_CHEST EW_MH_EYE_PACK EW_MH_FACIAL_HAIR EW_MH_HAIR_MATS EW_MH_LIPS EW_MH_LOOKS EW_MH_MAKEUP EW_MH_WEAR ' +
+            'EW_MH_WEAR_CATS EW_MH_WEAR_MULTI EW_MM_DISPOSE_WORN EW_MM_DROP_ALL_AT_ONCE EW_MM_PARKED_IDLE EW_MM_READ_EVERY_4S EW_MM_WALK_WHOLE EW_MOBILE ' +
+            'EW_MODEL_DIFFUSE EW_MOUTH_REST EW_MPFB_BODIES EW_MPFB_BODY_SLIDERS EW_MPFB_DEFAULT_FACES EW_MPFB_FACE_KEYS EW_MPFB_FACE_PRESETS EW_MPFB_FACE_SLIDERS ' +
+            'EW_N8AO EW_NECKWEAR_STYLES EW_NO_3D_BATS EW_NO_ACTOR_VFX EW_NO_AIR_DEATH EW_NO_ANIMALS EW_NO_ANIM_GATE EW_NO_AOE_FRAME EW_NO_AP_TALLY EW_NO_ARM_CLEAR ' +
+            'EW_NO_AR_BRUSH EW_NO_AR_VFX EW_NO_ASSET_MANIFEST EW_NO_ASSET_MOVES EW_NO_ASSET_STORE EW_NO_AUTO_EXPOSURE EW_NO_BALL_RETURN EW_NO_BATTLE_CYCLE ' +
+            'EW_NO_BIG_READ EW_NO_BITMAPS EW_NO_BOARD_FOG EW_NO_BREAKABLE EW_NO_BUNDLES EW_NO_BUTTERFLY_VFX EW_NO_BU_VFX EW_NO_BVH EW_NO_CALM_LOOK EW_NO_CAR_PACK ' +
+            'EW_NO_CHESS_SET EW_NO_CITY_DOORS EW_NO_CITY_LOOK EW_NO_CLAYMATION EW_NO_CLAY_BOIL EW_NO_CLAY_VFX EW_NO_CLEAN_READ EW_NO_CLEAR_ANGLE EW_NO_CLEAR_BOARD ' +
+            'EW_NO_CLEAR_DROP EW_NO_CLEAR_SHOT EW_NO_CLIFF_CUT EW_NO_CLOSE_VIEW EW_NO_CLOTH_COLLIDE EW_NO_COBWEB_HANG EW_NO_COMBO_PIECES EW_NO_COVER ' +
+            'EW_NO_CROP_FIELDS EW_NO_CROP_VARY EW_NO_CUT EW_NO_CUTSCENES EW_NO_DAPPLE EW_NO_DEATH_CAM EW_NO_DECOR_GLB EW_NO_DELIVERY_VFX EW_NO_DEMI_DIRECTOR ' +
+            'EW_NO_DEMI_VFX EW_NO_DEPTH_FIT EW_NO_DISTRICT_LOOKS EW_NO_DOLL_VFX EW_NO_DOOR_CLEAR EW_NO_ENTROPY_STYLE EW_NO_FACILITY_SCENERY EW_NO_FIELD_FALLS ' +
+            'EW_NO_FIELD_FRAME EW_NO_FIELD_GAP EW_NO_FIELD_MOUND EW_NO_FIELD_PATCH EW_NO_FIELD_RUNOFF EW_NO_FIELD_SKINS EW_NO_FILTER_LOOK EW_NO_FIT_MEMO ' +
+            'EW_NO_FLORA EW_NO_FLORA_COMPOSE EW_NO_FLORA_FIELD EW_NO_FLORA_PROPS EW_NO_FLORA_SCENES EW_NO_FLORA_STONES EW_NO_FLORA_SWAP EW_NO_FLORA_TREES ' +
+            'EW_NO_FLORA_ZONES EW_NO_FLYER_AIM EW_NO_FLYER_PIVOT EW_NO_FOG_SHARE EW_NO_FOLD EW_NO_FREED_SHEET_HEAL EW_NO_FREEZE EW_NO_FROG_VFX EW_NO_FT_VFX ' +
+            'EW_NO_FX_BATCH EW_NO_GEAR_WEAR EW_NO_GLASS_NEON_DEATH EW_NO_GLASS_SAINT_VFX EW_NO_GLIDE_KEEP EW_NO_GLIDE_RETARGET EW_NO_GN_PARTS EW_NO_GN_VFX ' +
+            'EW_NO_GPU_TEXT EW_NO_GRASS_AUTO EW_NO_GRASS_FIELD EW_NO_GRASS_MASS EW_NO_GRASS_PAST EW_NO_GRASS_SLICE EW_NO_GROUND_RULES EW_NO_GROUP_GUARD ' +
+            'EW_NO_GROUP_RUNS EW_NO_GUARD_CARRY EW_NO_GUARD_CUT EW_NO_GUARD_HOLD EW_NO_GUARD_LANDING EW_NO_HALLOWEEN_PACK EW_NO_HAND_ORBIT EW_NO_HDR_BLOOM ' +
+            'EW_NO_HEAD_ROOM EW_NO_HELD_PROPS EW_NO_HELD_WEAPON_FX EW_NO_HELLMIND_VFX EW_NO_HGT_VFX EW_NO_HIT_SIDE EW_NO_HIT_SIDE_D EW_NO_HL_BACKING EW_NO_HL_GHOST ' +
+            'EW_NO_HM_VFX EW_NO_HM_WINGS EW_NO_HORROR_VFX EW_NO_HOURGLASS_VFX EW_NO_HP_TRAIL EW_NO_HQ_FALLS EW_NO_HQ_GRASS EW_NO_HQ_MINIMAP EW_NO_HY_VFX ' +
+            'EW_NO_IF_VFX EW_NO_IF_WIRES EW_NO_IMITATION EW_NO_IMPACT_HOLD EW_NO_INSTRUMENTS EW_NO_INST_SHARE EW_NO_INTRO EW_NO_JANUS_VFX EW_NO_KEY_CAM ' +
+            'EW_NO_KEY_LIGHT EW_NO_KNOCK EW_NO_KTX2 EW_NO_LATE_LOOK EW_NO_LEAVE_SWEEP EW_NO_LENS_AT_CUT EW_NO_LENS_FLOOR EW_NO_LIBRARIAN_VFX EW_NO_LIGHT_MATCH ' +
+            'EW_NO_LIGHT_RIG EW_NO_LITTER EW_NO_LIVE_PORTRAITS EW_NO_LOD EW_NO_LONGTAIL_VFX EW_NO_LOW_SHEET_CAP EW_NO_LS_OUTLINE_AURA EW_NO_MAP_MOTION ' +
+            'EW_NO_MARKS_DEFORM EW_NO_MEM_BUDGET EW_NO_MENU_FADE EW_NO_MENU_SCENE EW_NO_MENU_SWEEP EW_NO_METRO_PACK EW_NO_MODEL_PORTRAITS EW_NO_MODEL_QUEUE ' +
+            'EW_NO_MONARCH_VFX EW_NO_MORPH_KEEP EW_NO_MOVING_SHEETS EW_NO_MTNC_VFX EW_NO_NATURAL_ROCK EW_NO_NEAREST_GRAD_FIX EW_NO_NEAR_FIRST EW_NO_NEON_HIT_VFX ' +
+            'EW_NO_NEON_VFX EW_NO_NINJA_VFX EW_NO_NODE_POST EW_NO_NOISE_WASH EW_NO_NR5_VFX EW_NO_NUMBER_WAIT EW_NO_OB_VFX EW_NO_OCEAN_PACK EW_NO_OCTO_VFX ' +
+            'EW_NO_ONE_AIR EW_NO_ONE_MOVE EW_NO_ONE_WRITE EW_NO_OPEN_CUT EW_NO_OPEN_SKY EW_NO_OPT_ASSETS EW_NO_ORIGAMI_FIGHT EW_NO_ORIGAMI_VFX EW_NO_OR_VFX ' +
+            'EW_NO_OVERHEAD_FADE EW_NO_PACK_PIZZA EW_NO_PAINTED_SKY EW_NO_PANEL_CENTRE EW_NO_PANEL_LIFT EW_NO_PANEL_SUB_LOWER EW_NO_PARALLAX EW_NO_PB_PREVIEW ' +
+            'EW_NO_PB_VFX EW_NO_PL_CULL EW_NO_PORTALS EW_NO_QUARKS_NODE EW_NO_QUEST_MARK EW_NO_QUIET_COMPILE EW_NO_RACE_LOOKS EW_NO_RAIL_CENTRE EW_NO_RAT_COURT ' +
+            'EW_NO_RAT_VFX EW_NO_REAL_WATER EW_NO_REFIT_WIDEN_ONLY EW_NO_REWARM EW_NO_RIDE_ALONG EW_NO_RIG_CARRY EW_NO_RIG_LANE EW_NO_RIOT_VFX EW_NO_RIOT_VFX_B ' +
+            'EW_NO_RIOT_VFX_C EW_NO_RIOT_VFX_D EW_NO_ROUND EW_NO_ROUND_FRAME EW_NO_ROUND_PAINT_WARP EW_NO_ROUND_PATCH EW_NO_SAFE_TEXTURES EW_NO_SATURN_VFX ' +
+            'EW_NO_SCENE_LOOKS EW_NO_SCORE_POP EW_NO_SEDAN_IDLE EW_NO_SHADER_CACHE EW_NO_SHADER_KEEP EW_NO_SHADOW_HEAL EW_NO_SHAPE_KEYS EW_NO_SHARED_REFS ' +
+            'EW_NO_SHARED_SHEETS EW_NO_SHARED_VFX EW_NO_SHEET_WARM EW_NO_SHIELD_FRAME EW_NO_SHORE_BLEND EW_NO_SHOT_GRAMMAR EW_NO_SHOT_HOLD EW_NO_SHOT_LENS ' +
+            'EW_NO_SHOVEL_DIG EW_NO_SHOWBIZ_VFX EW_NO_SKATER_VFX EW_NO_SKIN_PICK EW_NO_SLUG_VFX EW_NO_SMALL_PROP_CAP EW_NO_SNOWMAN_VFX EW_NO_SOFT_CANVAS ' +
+            'EW_NO_SPELL_SKY EW_NO_SSAO EW_NO_STAGE_STYLE EW_NO_STAIRS_PACK EW_NO_STEADY_BOARD EW_NO_STEADY_CRANE EW_NO_STEEP_CLIFF EW_NO_STOP_MOTION ' +
+            'EW_NO_STRADDLE EW_NO_STRAIGHT_SIDE EW_NO_STRATA_MERGE EW_NO_STREAMER_VFX EW_NO_TANGRAM_VFX EW_NO_TD_FAN EW_NO_TD_VFX EW_NO_TERRAIN_RISE ' +
+            'EW_NO_TITLE_WARM EW_NO_TOPIARY_CRUMBLE EW_NO_TOPIARY_VFX EW_NO_TRADES_VFX EW_NO_TRAPS_PACK EW_NO_TRIP_SHEETS EW_NO_TRUE_DRAPE EW_NO_TV_VFX ' +
+            'EW_NO_TWIN_SHARE EW_NO_UFO_HUNT EW_NO_UNIT_INK EW_NO_UNIT_POP EW_NO_UNIT_RIM EW_NO_VE_VFX EW_NO_VFX_CLEANUP EW_NO_VIRUS_VFX EW_NO_VISTAS ' +
+            'EW_NO_VTUBER_VFX EW_NO_WEAPON_SWITCH EW_NO_WEAPON_WARM EW_NO_WENDIGO_VFX EW_NO_XMAS_PACK EW_NO_ZONE_DECALS EW_NO_ZONE_LOOKS EW_NO_ZONE_STEPS ' +
+            'EW_NZ_GROUND EW_NZ_SLOW EW_NZ_WASH EW_OCC_NO_KEEP EW_OCEAN_STILL EW_OLD_MAP EW_OLD_POST EW_OLD_ROAD_STRIP EW_OUTER_FRONT EW_OUTER_GROUPS ' +
+            'EW_OUTER_STYLES EW_OUTFIT_STYLES EW_PANT_HEMS EW_PATTERNS EW_PB_VFX_NO_GEOM EW_PERF_LOW EW_PERF_MODE EW_PLATE_ANIM_MS EW_PLATE_DEPTH_ALL EW_PLATE_PILE ' +
+            'EW_PL_HOLD EW_PL_LOG EW_POP EW_PP_LIB EW_PRESS_TURN_HOLD_LOCAL EW_PREVIEW EW_PROC_EYES EW_PROC_ONE_MODEL EW_PT_LIVE_COPY EW_PT_LIVE_STEADY EW_QUARKS ' +
+            'EW_RACE_BIOMES EW_RACE_LOOKS_ARE_DEFAULT EW_RAIL_NO_FOLLOW EW_RAYS_ANY_LIGHT EW_REFLECT_ALWAYS EW_REF_TRACE EW_RETIRED_CLOTHES EW_RIG_LIST_EVERY_ADD ' +
+            'EW_RIG_NO_PREGROW EW_RIG_PREGROW_BIG_ONLY EW_RIG_SLOTS_IN_ORDER EW_RIG_WALK_EVERY EW_RIM EW_RISE_MS EW_ROAD_STYLE EW_SAVE_SETUP EW_SC_WARM_IN_PLAY ' +
+            'EW_SEDAN_IDLE EW_SEDAN_IDLE_AT EW_SHADOW_CHUNK_ALL EW_SHADOW_KEY_EVERY EW_SHADOW_REACH_LOOSE EW_SHADOW_REACH_OFF EW_SHAPE_EARS EW_SHAPE_HEADS ' +
+            'EW_SHEET_ANY_DENSITY EW_SHEET_REAL_SIZE EW_SHOW_DIAG EW_SH_SHOW EW_SH_WARM EW_SIM_CLOCK_BUDGET_MS EW_SIM_DOM_RENDER_MS EW_SIM_NO_RENDER ' +
+            'EW_SIM_VIRTUAL_CLOCK EW_SOFT_CANVAS EW_SPELL_WEAPON EW_SPSA_HOLD_GATE EW_SPSA_NO_AUTO_GATE EW_SPSA_NO_PROMOTE EW_STYLE_MASK_PROPS EW_SUN_SMOOTH ' +
+            'EW_SUPER_RACES EW_SYNC_PIPES EW_TERRAIN_ALL_SAMPLES EW_TERRAIN_COLORS EW_TEXT_LIB EW_TIMER_WATCH_OFF EW_TRAIN_KEYS EW_TURBO_FRAME_MS ' +
+            'EW_WALK_KEEP_UNITS EW_WALK_STYLES EW_WARM_COMPILE EW_WARM_FAKE EW_WARM_FLY_ALL EW_WARM_NO_RESTART EW_WARM_OWN_CTX EW_WARM_RAW_LAMPS EW_WEAPONS ' +
+            'EW_WEAPON_STYLE EW_WEAR_BANDS EW_WEAR_GROUPS EW_WEAR_LAYER_OF EW_WEAR_SHELVES EW_WEAR_SLOTS EW_WHY_PASS EW_WINGS_STYLES EW_WORLD_MODE EW_WORLD_STAB ' +
+            'EW_WPN_TWEAK EW_ZSEP_LAST EW_mapsForRace EW_racesForBiome').split(' ');
         for (var i = 0; i < names.length; i++) {
             var k = names[i];
             try { if (k && !(k in window)) Object.defineProperty(window, k, { value: undefined, writable: true, configurable: true, enumerable: false }); } catch (e) {}
@@ -85683,7 +85684,7 @@ const ThreeRenderer = (function () {
                     if (typeof hqTerrainSolidAt === 'function' && hqTerrainSolidAt(info, px, pz, 0)) return;
                     var pier = new THREE.Mesh(new THREE.CylinderGeometry(0.22 * U, 0.26 * U, under * U, 10), sideMat);
                     pier.position.set(px * U, (gy + under / 2) * U + 0.3, pz * U); pier.renderOrder = 1; G.add(pier);
-                    _hq.blockers.push({ obj: pier, y: gy, top: null, rad: 0.3, pier: true });
+                    _hq.blockers.push({ obj: pier, y: gy, top: gy + under, rad: 0.3, pier: true });   // THE SOLID LOOK (12-04): a post ends where it is drawn to (a topless disc refused the deck and every roof over it)
                 });
             }
         });
@@ -87019,7 +87020,7 @@ const ThreeRenderer = (function () {
             var h = t.h || (tall ? 5.0 + rng() * 1.2 : dead ? 2.3 : 2.6 + rng() * 0.6);
             if (!_HQ_SHIP_TREES[t.kind]) plantTree(t.kind, h, t.x, t.z, t.y * U, t.face);   // THE GALLEON: a mast / the capstan / the helm is the ship's own (_hqBuildGalleon), still a blocker
             var blk = new THREE.Object3D(); blk.position.set(t.x * U, t.y * U, t.z * U); G.add(blk);
-            _hq.blockers.push({ obj: blk, y: t.y, top: null, rad: t.r || 0.38, tree: true });
+            _hq.blockers.push({ obj: blk, y: t.y, top: t.y + h, rad: t.r || 0.38, tree: true });   // THE SOLID LOOK (12-04): a trunk is as tall as its tree, not as the sky (the thicket's trees stay a wall: they are the room's edge)
         };
         for (var ti = 0; ti < info.trees.length; ti++) { treeOne(info.trees[ti]); if ((ti & 7) === 7 && _hqSliceDue()) yield; }
         /* THE THICKET (2026-09-17): the forest growing on the plan's solid — every tree a blocker (the bank is jumped onto; the trees hold the walker off the interior) */
@@ -87378,7 +87379,9 @@ const ThreeRenderer = (function () {
            from above — every textured building (the editor's BUILDING, a share of every city's lots) stood open-topped. Wound
            anticlockwise from above now (the walls were always right). */
         var rk = P.roof || 'urban:ConcreteUnderTiles1', ph2 = HQ_TEXB.parapet, t = 0.22;
-        if (!lot.noSkin || lot.flat) batch.add(rk, null, hol ? 'ceil' : 'wall', [W(-hw, H + 0.02, hd), W(hw, H + 0.02, hd), W(hw, H + 0.02, -hd), W(-hw, H + 0.02, -hd)], [[0, 2 * hd / C], [2 * hw / C, 2 * hd / C], [2 * hw / C, 0], [0, 0]]);   // a hollow building's roof goes with HIDE ROOFS (C)
+        /* (THE SOLID LOOK, 2026-12-04: a hollow `skin: false` building had NO roof drawn: what showed from above was its inside ceiling, 0.34 m
+           under the slab the walker stands on. Its roof is drawn where it is walked.) */
+        if (!lot.noSkin || lot.flat || hol) batch.add(rk, null, hol ? 'ceil' : 'wall', [W(-hw, H + 0.02, hd), W(hw, H + 0.02, hd), W(hw, H + 0.02, -hd), W(-hw, H + 0.02, -hd)], [[0, 2 * hd / C], [2 * hw / C, 2 * hd / C], [2 * hw / C, 0], [0, 0]]);   // a hollow building's roof goes with HIDE ROOFS (C)
         if (hol) _hqTexInside(lot, batch, W, faces, hol, H, hw, hd);
         if (lot.flat || lot.noSkin) return { H: H, plan: P };
         [[-hw, -hd, hw, -hd], [hw, -hd, hw, hd], [hw, hd, -hw, hd], [-hw, hd, -hw, -hd]].forEach(function (e) {
@@ -88453,6 +88456,7 @@ const ThreeRenderer = (function () {
             try {
                 row = _hqArchFlagsOut(row, G, U);   // THE ZONE FLAGS: the city flag's sheet waves
                 var GG = _hqArchGeometry(_hqArchDoorClear(row, doorGrid), HQ_TEXB.cell);   // THE CLEAR DOORWAYS
+                var solid = [];
                 Object.keys(GG).forEach(function (id) {
                     var b = GG[id]; if (!b.n) return;
                     var pos = new Float32Array(b.pos.length);
@@ -88465,7 +88469,9 @@ const ThreeRenderer = (function () {
                     m.castShadow = !!(row.cast && b.kind !== 'clear' && b.kind !== 'over' && b.kind !== 'glass'); m._ew_hqTexBuilding = true; m._ew_hqArch = row.id || true; m.name = 'hq_arch';
                     if (b.roof) { m._ew_hqPart = 'ceil'; m._ew_hqRoof = true; }
                     G.add(m); made++;
+                    if (b.kind !== 'over' && row.solid !== false) solid.push(m);   // (a cut-out decal lies on its wall; `solid: false` on a row = a look nobody can reach)
                 });
+                if (solid.length) _mcForMeshes(solid, _hq, 'arch:' + (row.id || ''));   // THE SOLID LOOK: the row's own triangles are its collision
             } catch (e) { console.warn('[HQ] an architecture row failed', row && row.id, e); }
         });
         return made;
@@ -89986,6 +89992,7 @@ const ThreeRenderer = (function () {
         g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
         var tex = _hzTex(_hqRoadTexKey('kerb')), mat = new THREE.MeshPhongMaterial({ map: tex || null, color: 0xc8c6c0, shininess: 4, side: THREE.DoubleSide }); mat.emissive = new THREE.Color(0x1a1a1a);
         var m = new THREE.Mesh(g, mat); m.castShadow = false; m.receiveShadow = true; m._ew_hqTreePits = true; G.add(m);
+        _mcForMeshes([m], _hq, 'pits');   // THE SOLID LOOK: the kerb is stepped on and over (the feet sank a foot into it)
     }
     function _hqBuildRoadMarkings(room, info, G, TM) {
         var plan = info.genPlan; if (!plan || !plan.streets || !plan.streets.length) return;
@@ -90201,7 +90208,7 @@ const ThreeRenderer = (function () {
             var backP = new THREE.Mesh(new THREE.PlaneGeometry(pw * 0.96 * U, pw * ar * 0.96 * U), poleMat); backP.position.set(0, (h + 0.05) * U, 0.035 * U); backP.rotation.y = Math.PI; grp.add(backP);   // a grey back: a plate is read from its face only
             G.add(grp);
             var blk = new THREE.Object3D(); blk.position.set(x * U, gy * U, z * U); G.add(blk);
-            _hq.blockers.push({ obj: blk, y: gy, top: null, rad: 0.16, sign: true });
+            _hq.blockers.push({ obj: blk, y: gy, top: gy + h + 0.3 + pw * ar / 2, rad: 0.16, sign: true });   // THE SOLID LOOK (12-04): the pole ends at its plate
         };
         madeSigns.slice(0, 40).forEach(function (sg) { placePlate(sg.plate, sg.x, sg.z, sg.yaw, R.signH, 0.62); });
         deadEnds.forEach(function (de) {
@@ -90559,7 +90566,7 @@ const ThreeRenderer = (function () {
                     });
                 }
                 var blkL = new THREE.Object3D(); blkL.position.set(lp.x * U, gyL * U, lp.z * U); G.add(blkL);
-                _hq.blockers.push({ obj: blkL, y: gyL, top: null, rad: 0.22, lamp: true });
+                _hq.blockers.push({ obj: blkL, y: gyL, top: gyL + lampH / U, rad: 0.22, lamp: true });   // THE SOLID LOOK (12-04): a lamp post is 3.6 m tall (its topless disc refused the body on a roof that overhangs it)
             });
             Object.keys(flags).forEach(function (d) {
                 var fl = flags[d], lk = fl.lk, bg = new THREE.BufferGeometry();
@@ -90586,7 +90593,7 @@ const ThreeRenderer = (function () {
                     lamp.position.set(px * U, gy * U + 0.3, pz * U); lamp.rotation.y = Math.atan2(-dz * side, dx * side) + Math.PI / 2; G.add(lamp);
                     if (_ewLampHalos()) { var glow = _hzGlowSprite(0.9 * U, col, 0.32, 0.0, 0.0, 0.0); glow.position.set(px * U, (gy + 3.1) * U, pz * U); G.add(glow); }   // THE LAMPS LOSE THE HALO
                     var blk = new THREE.Object3D(); blk.position.set(px * U, gy * U, pz * U); G.add(blk);
-                    _hq.blockers.push({ obj: blk, y: gy, top: null, rad: 0.22, lamp: true });
+                    _hq.blockers.push({ obj: blk, y: gy, top: gy + lampH / U, rad: 0.22, lamp: true });
                     made++;
                 }
                 acc = (s - L);
@@ -97228,7 +97235,7 @@ const ThreeRenderer = (function () {
        a boarded vehicle, the scatter's plants, or a catalogue row wearing `mesh: false` */
     var _HQ_MC_SOFT = /grass|flower|fern|weed|vine|moss|leaf|leaves|ivy|cobweb|puddle|rug|carpet|decal|shadow|glow|beam|smoke|fog|cloud|curtain|banner|flag|rope|chain|cable|wire|bush|shrub|reed|mushroom|petal|cattail|lily|kelp|coral|seaweed/i;
     function _hqMcWants(p, cat, blk, onWall, onCeil, flip, kick, tabletop, mount) {
-        if (onWall || onCeil || flip || kick || tabletop || mount || cat.lay || cat.mesh === false || p.mesh === false || cat.rail || cat.ramp || cat.vehicle || cat.leaf || cat.float || cat.hover) return false;
+        if (onWall || onCeil || flip || kick || tabletop || mount || cat.lay || cat.mesh === false || p.mesh === false || cat.rail || cat.ramp || (cat.vehicle && cat.vehicle !== true) || cat.leaf || cat.float || cat.hover) return false;   // (THE SOLID LOOK, 2026-12-04: a road vehicle wears its own shape: its box stood a hand over the hood and the boot, and a jump onto a car landed on air. A boat, a craft keeps its footprint. Driven, its blocker is off: `_ew_pdOff`)
         if (blk) return true;
         if (p.y > 0.5 || p.scatter) return false;   // a hung piece; the compiler's scatter (plants, litter, a prefab's dressing)
         return !_HQ_MC_SOFT.test(String(p.key || ''));
@@ -100298,8 +100305,8 @@ const ThreeRenderer = (function () {
        a span inside the body's disc that rises past a step and starts under the head is a wall; a jump lands on a span top; the
        airborne body never enters a span. Built a few ms a frame off a queue, cached per model + fit (every copy of a model shares
        one), the catalogue footprint standing in until it lands. Catalogue `mesh: false` keeps a prop on its footprint. ═════════ */
-    var HQ_MC = { cell: 0.25, maxCells: 90000, step: 0.15, gap: 0.3, head: 1.75, shoulder: 1.3, headR: 0.14, budgetMs: 5, maxTris: 400000, minSpan: 0.8, minH: 0.3 };
-    var _mcCache = {}, _mcJobs = [], _mcTimer = 0, _mcL = { x: 0, z: 0 };
+    var HQ_MC = { cell: 0.25, maxCells: 90000, step: 0.15, gap: 0.3, head: 1.75, shoulder: 1.3, headR: 0.14, budgetMs: 5, maxTris: 400000, minSpan: 0.8, minH: 0.3, topTol: 0.4, slopeTol: 0.04, nbr: 0.75, lookNear: 100, lookFar: 150, lookMs: 2, lookRush: 40, tile: 60, tileMax: 72 };
+    var _mcCache = {}, _mcJobs = [], _mcTimer = 0, _mcL = { x: 0, z: 0 }, _mcStat = { n: 0, bytes: 0, look: 0, lookBytes: 0 };
     /* a material a body can stand on / bump into: never a glow, a beam, a see-through sheet, a sprite */
     function _mcSolidMat(m) {
         if (Array.isArray(m)) { for (var i = 0; i < m.length; i++) if (_mcSolidMat(m[i])) return true; return false; }
@@ -100349,10 +100356,13 @@ const ThreeRenderer = (function () {
         }
         if (!n || !isFinite(mnx)) { out.fail = 'no triangles'; return; }
         if (n > S.maxTris) { out.fail = 'too many triangles (' + Math.round(n) + ')'; return; }
+        /* THE TILES (THE SOLID LOOK): a row wider than one collider's fine grid is built tile by tile; `out.clip` is this tile's part of the plan */
+        if (out.clip) { var CP = out.clip; if (CP.x0 > mnx) mnx = CP.x0; if (CP.x1 < mxx) mxx = CP.x1; if (CP.z0 > mnz) mnz = CP.z0; if (CP.z1 < mxz) mxz = CP.z1; if (!(mxx > mnx) || !(mxz > mnz)) { out.fail = 'nothing in the tile'; return; } }
         var c = S.cell, w = mxx - mnx, d = mxz - mnz;
         if ((w / c + 2) * (d / c + 2) > S.maxCells) c = Math.sqrt((w + 2 * c) * (d + 2 * c) / S.maxCells) * 1.02;
         var x0 = mnx - c * 0.5, z0 = mnz - c * 0.5, nx = Math.ceil((mxx - x0) / c) + 1, nz = Math.ceil((mxz - z0) / c) + 1, N = nx * nz;
-        var cells = new Array(N), step = Math.max(S.step, c * 0.6), T = [0, 0, 0, 0, 0, 0, 0, 0, 0], mny = Infinity, mxy = -Infinity, work = 0;
+        var cells = new Array(N), ctr = new Array(N), step = Math.max(S.step, c * 0.6), T = [0, 0, 0, 0, 0, 0, 0, 0, 0], mny = Infinity, mxy = -Infinity, work = 0;
+        var gx1 = x0 + nx * c, gz1 = z0 + nz * c, maxL = 240 * step, STK = new Float64Array(9 * 4 * 14);
         for (var sj = 0; sj < snap.length; sj++) {
             var E2 = snap[sj], pos = E2.g.attributes.position, idx = E2.g.index, cnt = idx ? idx.count : pos.count;
             for (var rr = 0; rr < mats[sj].length; rr++) {
@@ -100362,26 +100372,62 @@ const ThreeRenderer = (function () {
                         var vi = idx ? idx.getX(t + q) : t + q;
                         v.set(pos.getX(vi), pos.getY(vi), pos.getZ(vi)).applyMatrix4(MI);
                         T[q * 3] = v.x * inv; T[q * 3 + 1] = v.y * inv; T[q * 3 + 2] = v.z * inv;
-                        if (T[q * 3 + 1] < mny) mny = T[q * 3 + 1]; if (T[q * 3 + 1] > mxy) mxy = T[q * 3 + 1];
                     }
-                    var ax = T[0], ay = T[1], az = T[2], ex = T[3] - ax, ey = T[4] - ay, ez = T[5] - az, fx = T[6] - ax, fy = T[7] - ay, fz = T[8] - az;
-                    var Lm = Math.max(Math.sqrt(ex * ex + ey * ey + ez * ez), Math.sqrt(fx * fx + fy * fy + fz * fz), Math.sqrt((fx - ex) * (fx - ex) + (fy - ey) * (fy - ey) + (fz - ez) * (fz - ez)));
-                    var ns = Math.min(240, Math.max(1, Math.ceil(Lm / step)));
-                    for (var i = 0; i <= ns; i++) {
-                        var u = i / ns;
-                        work += ns - i + 1;
-                        if (work > 3000) { work = 0; if (performance.now() - tBudget > S.budgetMs) { yield; tBudget = performance.now(); } }
-                        for (var j = 0; j <= ns - i; j++) {
-                            var ww = j / ns, sx = ax + ex * u + fx * ww, sz = az + ez * u + fz * ww;
-                            var ci = Math.floor((sx - x0) / c), cj = Math.floor((sz - z0) / c);
-                            if (ci < 0 || cj < 0 || ci >= nx || cj >= nz) continue;
-                            var ki = cj * nx + ci, A = cells[ki], yq = Math.round((ay + ey * u + fy * ww) * 20) / 20;
-                            if (!A) cells[ki] = [yq]; else if (A[A.length - 1] !== yq) A.push(yq);
+                    /* THE BIG TRIANGLE (THE SOLID LOOK, 2026-12-04): a triangle was read at 240 steps an edge at most, so one over 36 m long (a
+                       long wall's face, a hall's floor, a far ground) left columns unread, more the longer it was. It is cut in four until each
+                       piece is under that length; a piece wholly outside the grid (a tile's, the row's) is dropped unread. */
+                    var sp = 0; for (var q9 = 0; q9 < 9; q9++) STK[sp++] = T[q9];
+                    while (sp > 0) {
+                        sp -= 9;
+                        var ax = STK[sp], ay = STK[sp + 1], az = STK[sp + 2], bxv = STK[sp + 3], byv = STK[sp + 4], bzv = STK[sp + 5], cxv = STK[sp + 6], cyv = STK[sp + 7], czv = STK[sp + 8];
+                        var bx0 = Math.min(ax, bxv, cxv), bx1 = Math.max(ax, bxv, cxv), bz0 = Math.min(az, bzv, czv), bz1 = Math.max(az, bzv, czv);
+                        if (bx1 < x0 || bx0 > gx1 || bz1 < z0 || bz0 > gz1) continue;
+                        var ex = bxv - ax, ey = byv - ay, ez = bzv - az, fx = cxv - ax, fy = cyv - ay, fz = czv - az;
+                        var Lm = Math.max(Math.sqrt(ex * ex + ey * ey + ez * ez), Math.sqrt(fx * fx + fy * fy + fz * fz), Math.sqrt((fx - ex) * (fx - ex) + (fy - ey) * (fy - ey) + (fz - ez) * (fz - ez)));
+                        if (Lm > maxL && sp + 36 <= STK.length) {
+                            var abx = (ax + bxv) / 2, aby = (ay + byv) / 2, abz = (az + bzv) / 2, bcx = (bxv + cxv) / 2, bcy = (byv + cyv) / 2, bcz = (bzv + czv) / 2, cax = (cxv + ax) / 2, cay = (cyv + ay) / 2, caz = (czv + az) / 2;
+                            STK[sp++] = ax; STK[sp++] = ay; STK[sp++] = az; STK[sp++] = abx; STK[sp++] = aby; STK[sp++] = abz; STK[sp++] = cax; STK[sp++] = cay; STK[sp++] = caz;
+                            STK[sp++] = abx; STK[sp++] = aby; STK[sp++] = abz; STK[sp++] = bxv; STK[sp++] = byv; STK[sp++] = bzv; STK[sp++] = bcx; STK[sp++] = bcy; STK[sp++] = bcz;
+                            STK[sp++] = cax; STK[sp++] = cay; STK[sp++] = caz; STK[sp++] = bcx; STK[sp++] = bcy; STK[sp++] = bcz; STK[sp++] = cxv; STK[sp++] = cyv; STK[sp++] = czv;
+                            STK[sp++] = abx; STK[sp++] = aby; STK[sp++] = abz; STK[sp++] = bcx; STK[sp++] = bcy; STK[sp++] = bcz; STK[sp++] = cax; STK[sp++] = cay; STK[sp++] = caz;
+                            continue;
+                        }
+                        /* THE EXACT TOP (THE SOLID LOOK, 2026-12-04): where the triangle passes over a column's CENTRE, its own height there is kept
+                           exactly (the plane's, no sampling, no rounding): the height a sloped surface is stood on (_mcSurf) */
+                        var den = ex * fz - fx * ez;
+                        if (den > 1e-5 || den < -1e-5) {
+                            var ci0 = Math.max(0, Math.ceil((bx0 - x0) / c - 0.5)), ci1 = Math.min(nx - 1, Math.floor((bx1 - x0) / c - 0.5)), cj0 = Math.max(0, Math.ceil((bz0 - z0) / c - 0.5)), cj1 = Math.min(nz - 1, Math.floor((bz1 - z0) / c - 0.5));
+                            for (var cj2 = cj0; cj2 <= cj1; cj2++) {
+                                var pz = z0 + (cj2 + 0.5) * c - az;
+                                for (var ci2 = ci0; ci2 <= ci1; ci2++) {
+                                    var px = x0 + (ci2 + 0.5) * c - ax, uu = (px * fz - fx * pz) / den, vv = (ex * pz - px * ez) / den;
+                                    if (uu < -1e-4 || vv < -1e-4 || uu + vv > 1.0001) continue;
+                                    var kc = cj2 * nx + ci2, CA = ctr[kc], hC = ay + ey * uu + fy * vv; if (!CA) ctr[kc] = [hC]; else CA.push(hC);
+                                    var AC = cells[kc], yC = Math.round(hC * 20) / 20; if (!AC) cells[kc] = [yC]; else if (AC[AC.length - 1] !== yC) AC.push(yC);   // (the column's span has it too, whatever the sampling below reaches)
+                                    if (hC < mny) mny = hC; if (hC > mxy) mxy = hC;
+                                }
+                                work += ci1 - ci0 + 1;
+                            }
+                        }
+                        var ns = Math.min(240, Math.max(1, Math.ceil(Lm / step)));
+                        for (var i = 0; i <= ns; i++) {
+                            var u = i / ns;
+                            work += ns - i + 1;
+                            if (work > 3000) { work = 0; if (performance.now() - tBudget > (out.ms || S.budgetMs)) { yield; tBudget = performance.now(); } }
+                            for (var j = 0; j <= ns - i; j++) {
+                                var ww = j / ns, sx = ax + ex * u + fx * ww, sz = az + ez * u + fz * ww;
+                                var ci = Math.floor((sx - x0) / c), cj = Math.floor((sz - z0) / c);
+                                if (ci < 0 || cj < 0 || ci >= nx || cj >= nz) continue;
+                                var ki = cj * nx + ci, A = cells[ki], yq = Math.round((ay + ey * u + fy * ww) * 20) / 20;
+                                if (!A) cells[ki] = [yq]; else if (A[A.length - 1] !== yq) A.push(yq);
+                                if (yq < mny) mny = yq; if (yq > mxy) mxy = yq;
+                            }
                         }
                     }
                 }
             }
         }
+        if (!isFinite(mny)) { out.fail = 'nothing in the grid'; return; }
         /* the spans: every column's heights sorted, merged where the gap is under `gap` */
         var off = new Int32Array(N + 1), spans = [];
         for (var kk = 0; kk < N; kk++) {
@@ -100389,29 +100435,63 @@ const ThreeRenderer = (function () {
             var B = cells[kk]; if (!B) continue;
             if (B.length > 1) { if (B.length > 24) B = Float32Array.from(B).sort(); else B.sort(function (p, q2) { return p - q2; }); }
             work += B.length + 8;
-            var lo = B[0], hi = B[0];
-            for (var m = 1; m < B.length; m++) { if (B[m] - hi > S.gap) { spans.push(lo - 0.02, hi); lo = B[m]; } hi = B[m]; }
-            spans.push(lo - 0.02, hi);
+            var lo = B[0], hi = B[0], s0n = spans.length;
+            for (var m = 1; m < B.length; m++) { if (B[m] - hi > S.gap) { spans.push(lo - 0.02, hi, hi); lo = B[m]; } hi = B[m]; }
+            spans.push(lo - 0.02, hi, hi);
+            /* a span's third value: the exact height of its top surface at the column's centre (the highest centre height in the span, when it is
+               the span's own top: within `topTol` of it; a parapet's edge over a roof keeps the parapet's top) */
+            var CB = ctr[kk];
+            if (CB) { for (var sq = s0n; sq < spans.length; sq += 3) { var hc = -Infinity; for (var cq = 0; cq < CB.length; cq++) { var cv = CB[cq]; if (cv > hc && cv >= spans[sq] - 0.03 && cv <= spans[sq + 1] + 0.08) hc = cv; } if (hc > spans[sq + 1] - S.topTol) { spans[sq + 2] = hc; if (hc > spans[sq + 1]) spans[sq + 1] = hc; } } ctr[kk] = null; }
             cells[kk] = null;
-            if (work > 6000) { work = 0; if (performance.now() - tBudget > S.budgetMs) { yield; tBudget = performance.now(); } }
+            if (work > 6000) { work = 0; if (performance.now() - tBudget > (out.ms || S.budgetMs)) { yield; tBudget = performance.now(); } }
         }
         off[N] = spans.length;
-        out.mc = { c: c, x0: x0, z0: z0, nx: nx, nz: nz, off: off, iv: new Float32Array(spans), ymin: mny, ymax: mxy, bx0: mnx, bx1: mxx, bz0: mnz, bz1: mxz, tris: Math.round(n) };
+        /* the spans as whole centimetres over the collider's own base `yb` (Int16: half the memory of floats; 327 m of height a collider) */
+        var yb = Math.floor(mny) - 1, iv16 = new Int16Array(spans.length);
+        for (var sv = 0; sv < spans.length; sv++) { var cmv = Math.round((spans[sv] - yb) * 100); iv16[sv] = cmv > 32767 ? 32767 : cmv < -32768 ? -32768 : cmv; }
+        out.mc = { c: c, x0: x0, z0: z0, nx: nx, nz: nz, off: off, iv: iv16, yb: yb, ymin: mny, ymax: mxy, bx0: mnx, bx1: mxx, bz0: mnz, bz1: mxz, tris: Math.round(n) };
     }
     /* the queue: one job per model + fit; every blocker waiting on it gets the collider when it lands */
     function _mcPump() {
         _mcTimer = 0;
-        var t0 = performance.now();
-        while (_mcJobs.length && performance.now() - t0 < HQ_MC.budgetMs) {
+        var t0 = performance.now(), lim = HQ_MC.budgetMs;
+        while (_mcJobs.length && performance.now() - t0 < lim) {
+            /* THE SOLID LOOK: a job in hand is finished; then a prop's (small, shared by its copies); then the building nearest the walker.
+               A building's job takes `lookMs` a tick (the frame rate is the walker's), the full budget when it stands within `lookRush` m */
+            var ji = 0, pw = _hq && _hq.player;
+            if (!_mcJobs[0].on && _mcJobs[0].at) { var bd = Infinity; for (var jq = 0; jq < _mcJobs.length; jq++) { var Jq = _mcJobs[jq]; if (!Jq.at) { ji = jq; break; } var dq = pw ? Math.hypot(Jq.at[0] - pw.x, Jq.at[1] - pw.z) - (Jq.rad || 0) : jq; if (dq < bd) { bd = dq; ji = jq; } } }
+            if (ji) { var Jm = _mcJobs.splice(ji, 1)[0]; _mcJobs.unshift(Jm); }
             var J = _mcJobs[0], r;
-            try { r = J.it.next(); } catch (e) { console.warn('[HQ] a mesh collider failed', J.key.slice(0, 40), e); r = { done: true }; J.out.fail = 'error'; }
+            if (J.at && !J.on && (J.wait[0].H.gone || (J.look && J.look.st !== 1))) { _mcJobs.shift(); continue; }   // (its room was left before its turn came)
+            if (J.at) { lim = (pw && Math.hypot(J.at[0] - pw.x, J.at[1] - pw.z) - (J.rad || 0) < HQ_MC.lookRush) ? HQ_MC.budgetMs : HQ_MC.lookMs; J.out.ms = lim; if (performance.now() - t0 >= lim) break; }
+            J.on = true;
+            try { r = J.it.next(); } catch (e) { console.warn('[HQ] a mesh collider failed', String(J.key || J.id).slice(0, 40), e); r = { done: true }; J.out.fail = 'error'; }
             if (!r.done) continue;
             _mcJobs.shift();
-            _mcCache[J.key] = J.out.mc || null;
-            if (typeof window !== 'undefined' && window.EW_HQ_DEBUG) console.log('[HQ] mesh collider', J.out.mc ? (J.out.mc.tris + ' tris → ' + J.out.mc.nx + '×' + J.out.mc.nz + ' columns') : J.out.fail);
-            for (var w = 0; w < J.wait.length; w++) _mcAttach(J.wait[w], J.out.mc || null);
+            _mcJobDone(J);
         }
         if (_mcJobs.length) _mcTimer = setTimeout(_mcPump, 16);
+    }
+    function _mcJobDone(J) {
+        if (J.key) _mcCache[J.key] = J.out.mc || null;
+        if (J.out.mc) { _mcStat.n++; _mcStat.bytes += J.out.mc.iv.byteLength + J.out.mc.off.byteLength; }
+        if (J.look) { var Lk = J.look; if (J.out.mc && !Lk.H.gone) { Lk.st = 2; Lk.bytes = J.out.mc.iv.byteLength + J.out.mc.off.byteLength; _mcStat.look++; _mcStat.lookBytes += Lk.bytes; } else Lk.st = 3; }
+        if (typeof window !== 'undefined' && window.EW_HQ_DEBUG && !J.look) console.log('[HQ] mesh collider', J.out.mc ? (J.out.mc.tris + ' tris → ' + J.out.mc.nx + '×' + J.out.mc.nz + ' columns') : J.out.fail);
+        for (var w = 0; w < J.wait.length; w++) _mcAttach(J.wait[w], J.out.mc || null);
+    }
+    /* the rows within `r` m of the walker get their colliders NOW, whole (under the load card; after a jump across the room: a door gun's
+       door, a fast travel), so nobody ever stands on a roof before it is solid */
+    function _mcLookNow(H, r) {
+        if (!H || !H.mcLooks || !H.player) return 0;
+        H.mcLookAt = 0; _mcLookSweep(H);
+        var px = H.player.x, pz = H.player.z, n = 0;
+        for (var i = _mcJobs.length - 1; i >= 0; i--) {
+            var J = _mcJobs[i]; if (!J.look || J.look.H !== H || J.look.st !== 1 || Math.hypot(J.at[0] - px, J.at[1] - pz) - (J.rad || 0) > r) continue;
+            _mcJobs.splice(i, 1); J.out.ms = 1e9; J.on = true;
+            try { var rr; do { rr = J.it.next(); } while (!rr.done); } catch (e) { J.out.fail = 'error'; J.out.mc = null; }
+            _mcJobDone(J); n++;
+        }
+        return n;
     }
     /* hand a placed group (`grp`, the prop; `root`, its model under it) a collider: `blk` = its catalogue blocker (null = none yet),
        `o.H` the room record it stands in, `o.need` = it must reach minSpan × minH (a prop that never blocked: a sign is no wall) */
@@ -100426,8 +100506,91 @@ const ThreeRenderer = (function () {
         _mcJobs.push({ key: key, out: out, it: _mcBuild(snap, rootM, _hqUnits(), out), wait: [waiter] });
         if (!_mcTimer) _mcTimer = setTimeout(_mcPump, 0);
     }
+    /* ══ THE SOLID LOOK (2026-12-04, mondo: "there are so many roofs in disaster city where i ... jump on to them and fall straight through
+       them. its pretty much any roof that isnt flat ... Fix the collision of all objects everywhere") ════════════════════════════════════
+       THE REAL COLLISION gave every placed MODEL a collider from its own triangles. A building's LOOK built in code never had one: an
+       architecture row (a city building's pitched roof, dome, awning, porch, tower cap, colonnade: 666 roofs and 324 domes in Disaster
+       City alone) was "drawn only", and the walker read the flat box beside it, so a jump onto a gable came down through the tiles onto
+       the slab hidden inside it, or onto the street where no slab lay under. One rule now: WHAT IS DRAWN SOLID IS SOLID. The meshes a
+       row is drawn with go through the same builder as a model's (their triangles, 0.25 m columns of spans, the exact top), as one
+       blocker a row, in the room's own frame, nearest the walker first, never cached (a row is built once a room). The walker, the board,
+       the jump, the landing and the airborne body read it as they read a model. Off: window.EW_HQ_NO_SOLID_LOOK. */
+    function _mcForMeshes(meshes, H, id) {
+        if (typeof window !== 'undefined' && (window.EW_HQ_NO_MESH_COLLISION || window.EW_HQ_NO_SOLID_LOOK)) return;
+        if (!meshes || !meshes.length || !H || !H.blockers) return;
+        var U = _hqUnits(), snap = [], bx = new THREE.Box3(), all = new THREE.Box3();
+        for (var i = 0; i < meshes.length; i++) {
+            var m = meshes[i], g = m.geometry; if (!g || !g.attributes || !g.attributes.position) continue;
+            if (!g.boundingBox) g.computeBoundingBox();
+            m.updateMatrix(); bx.copy(g.boundingBox).applyMatrix4(m.matrix); all.union(bx);
+            snap.push({ g: g, m: m.matrix.clone(), im: null });
+        }
+        if (!snap.length || !isFinite(all.min.x)) return;
+        var yLo = all.min.y / U, yHi = all.max.y / U;
+        /* one blocker over a box of the plan (room metres). It joins the room's list NOW, with an empty collider over its box (no column: it
+           stops and carries nobody), so the list never changes length when the real one lands: a later join made the people's static list
+           and both nav grids be laid again, once a row.
+           NEAR THE WALKER ONLY: a city's 800 rows were 89 MB of columns and 4 minutes of a probe's frames when all were built at the door. A
+           collider is built when the walker comes within `lookNear` m of its box (nearest first) and let go past `lookFar` m
+           (_mcLookSweep): a few dozen stand at a time. st: 0 = not built, 1 = queued, 2 = standing, 3 = failed. */
+        var add = function (x0, x1, z0, z1, tile) {
+            var cx = (x0 + x1) / 2 * U, cz = (z0 + z1) / 2 * U, hx = (x1 - x0) / 2, hz = (z1 - z0) / 2, obj = new THREE.Object3D();
+            obj.position.set(cx, 0, cz); obj._ew_mcLook = id || true;
+            var blk = { obj: obj, y: yLo, rad: Math.max(hx, hz), look: id || true, top: yHi, mc: { c: 1, x0: -hx, z0: -hz, nx: 0, nz: 0, off: new Int32Array(1), iv: new Int16Array(0), yb: 0, ymin: yLo, ymax: yHi, bx0: -hx, bx1: hx, bz0: -hz, bz1: hz, tris: 0, empty: true } };
+            H.blockers.push(blk);
+            (H.mcLooks || (H.mcLooks = [])).push({ H: H, id: id, blk: blk, stub: blk.mc, snap: snap, cx: cx, cz: cz, at: [cx / U, cz / U], rad: Math.hypot(hx, hz), y: yLo, st: 0, bytes: 0, clip: tile ? { x0: -hx, x1: hx, z0: -hz, z1: hz } : null });
+        };
+        var X0 = all.min.x / U, X1 = all.max.x / U, Z0 = all.min.z / U, Z1 = all.max.z / U, TS = HQ_MC.tile;
+        if (X1 - X0 <= HQ_MC.tileMax && Z1 - Z0 <= HQ_MC.tileMax) { add(X0, X1, Z0, Z1, false); return; }
+        /* THE TILES: a row wider than one collider's fine grid (a town's roofs in one row, a palace's whole inside, a hall's floor: 56 rows
+           of the game) had its columns grown to fit, up to metres wide: a doorway shut, a wall a body's width fatter. It is cut into tiles
+           of `tile` m, each its own blocker and its own collider at the fine column, built when the walker nears THAT tile. Only the tiles
+           a triangle of the row reaches, and only inside the room (a far ground drawn for the view out is nobody's floor). */
+        var nxT = Math.ceil((X1 - X0) / TS), nzT = Math.ceil((Z1 - Z0) / TS), mark = new Uint8Array(nxT * nzT), v = new THREE.Vector3();
+        for (var si = 0; si < snap.length; si++) {
+            var pos = snap[si].g.attributes.position, idx = snap[si].g.index, cnt = idx ? idx.count : pos.count, M = snap[si].m;
+            for (var t = 0; t + 2 < cnt; t += 3) {
+                var ax0 = Infinity, ax1 = -Infinity, az0 = Infinity, az1 = -Infinity;
+                for (var q = 0; q < 3; q++) { var vi = idx ? idx.getX(t + q) : t + q; v.set(pos.getX(vi), pos.getY(vi), pos.getZ(vi)).applyMatrix4(M); var vx = v.x / U, vz = v.z / U; if (vx < ax0) ax0 = vx; if (vx > ax1) ax1 = vx; if (vz < az0) az0 = vz; if (vz > az1) az1 = vz; }
+                var i0 = Math.max(0, Math.floor((ax0 - X0) / TS)), i1 = Math.min(nxT - 1, Math.floor((ax1 - X0) / TS)), j0 = Math.max(0, Math.floor((az0 - Z0) / TS)), j1 = Math.min(nzT - 1, Math.floor((az1 - Z0) / TS));
+                for (var tj = j0; tj <= j1; tj++) for (var ti = i0; ti <= i1; ti++) mark[tj * nxT + ti] = 1;
+            }
+        }
+        var T = H.terrain || null, outside = (T && typeof _hqTOutside === 'function') ? function (x, z) { try { return !!_hqTOutside(T, x, z); } catch (e) { return false; } } : null;
+        for (var kj = 0; kj < nzT; kj++) for (var ki = 0; ki < nxT; ki++) {
+            if (!mark[kj * nxT + ki]) continue;
+            var a0 = X0 + ki * TS, a1 = Math.min(X1, a0 + TS), b0 = Z0 + kj * TS, b1 = Math.min(Z1, b0 + TS);
+            if (outside && outside(a0, b0) && outside(a1, b0) && outside(a0, b1) && outside(a1, b1) && outside((a0 + a1) / 2, (b0 + b1) / 2)) continue;
+            add(a0, a1, b0, b1, true);
+        }
+    }
+    /* the probe switches of this block, read once a second (a `window.EW_*` read on every step of the walker is a slow one) */
+    var _mcSw = { at: 0, flat: false, feetAhead: false };
+    function _mcLookSweep(H) {
+        var now = performance.now();
+        if (now - _mcSw.at > 1000) { _mcSw.at = now; if (typeof window !== 'undefined') { _mcSw.flat = !!window.EW_HQ_MC_FLAT; _mcSw.feetAhead = !!window.EW_HQ_FEET_AHEAD; } }
+        var Ls = H && H.mcLooks; if (!Ls || !Ls.length || !H.player) return;
+        var px = H.player.x, pz = H.player.z;
+        /* a jump across the room (a door gun's door, a fast travel, a save's spot): the rows where the walker now stands are built whole, at once */
+        if (H.mcLookP && Math.hypot(px - H.mcLookP[0], pz - H.mcLookP[1]) > 25 && H.mcLookAt && !(H.vehicle && H.vehicle.on)) { H.mcLookP = [px, pz]; _mcLookNow(H, 12); return; }   // (a fast craft is no jump: its rows come off the queue)
+        if (now - (H.mcLookAt || 0) < 350) return;
+        if (H.mcLookP && H.mcLookAt && H.mcLookP[0] === px && H.mcLookP[1] === pz) { H.mcLookAt = now; return; }   // (standing still: the rows near are the rows near)
+        H.mcLookAt = now; H.mcLookP = [px, pz];
+        var near = HQ_MC.lookNear, far = HQ_MC.lookFar, U = _hqUnits(), any = false;
+        for (var i = 0; i < Ls.length; i++) {
+            var L = Ls[i], d = Math.hypot(L.at[0] - px, L.at[1] - pz) - L.rad;
+            if (L.st === 0 && d < near) {
+                var out = L.clip ? { clip: L.clip } : {}; L.st = 1; any = true;
+                _mcJobs.push({ key: null, id: L.id, out: out, it: _mcBuild(L.snap, new THREE.Matrix4().makeTranslation(-L.cx, 0, -L.cz), U, out), wait: [{ grp: L.blk.obj, blk: L.blk, H: H, y: L.y, need: false }], at: L.at, rad: L.rad, look: L });
+            } else if (d > far && (L.st === 2 || L.st === 1)) {
+                if (L.st === 2) { L.blk.mc = L.stub; _mcStat.look--; _mcStat.lookBytes -= L.bytes; L.bytes = 0; }
+                L.st = 0;   // (a queued job not yet begun is dropped by the pump; one in hand lands and is let go on the next sweep)
+            }
+        }
+        if (any && !_mcTimer) _mcTimer = setTimeout(_mcPump, 0);
+    }
     function _mcAttach(W, mc) {
-        if (!mc || !W.H || !W.H.blockers) return;
+        if (!mc || !W.H || !W.H.blockers || W.H.gone) return;
         if (W.need && (Math.max(mc.bx1 - mc.bx0, mc.bz1 - mc.bz0) < HQ_MC.minSpan || mc.ymax - Math.max(0, mc.ymin) < HQ_MC.minH)) return;
         var U = _hqUnits(), b = W.blk;
         if (!b) { b = { obj: W.grp, y: W.y, rad: Math.max(mc.bx1 - mc.bx0, mc.bz1 - mc.bz0) / 2 }; W.H.blockers.push(b); }
@@ -100453,22 +100616,24 @@ const ThreeRenderer = (function () {
         if (yw) { var c = Math.cos(yw), s = Math.sin(yw); _mcL.x = dx * c - dz * s; _mcL.z = dx * s + dz * c; } else { _mcL.x = dx; _mcL.z = dz; }
         return _mcL;
     }
+    var _mcLookOff = false;   // (a probe's switch, hq.dev.audit({ noLook: true }): the room as it was before THE SOLID LOOK)
     function _mcNear(b, x, z, pad) {
+        if (_mcLookOff && b.look) return false;
         var M = b.mc, L = _mcLoc(b, x, z);
         return L.x >= M.bx0 - pad && L.x <= M.bx1 + pad && L.z >= M.bz0 - pad && L.z <= M.bz1 + pad;
     }
     /* does any span in the columns within `pad` of (x, z) overlap the band [lo, hi] (room metres)? */
     function _mcSolid(b, x, z, lo, hi, pad) {
         var M = b.mc, L = _mcLoc(b, x, z), lx = L.x, lz = L.z;
-        if (lx < M.bx0 - pad || lx > M.bx1 + pad || lz < M.bz0 - pad || lz > M.bz1 + pad) return false;
-        var oy = b.obj.position.y / _hqUnits(), l = lo - oy, h = hi - oy, c = M.c, off = M.off, iv = M.iv, rr = Math.max(0, pad - 0.06);
+        if (lx < M.bx0 - pad || lx > M.bx1 + pad || lz < M.bz0 - pad || lz > M.bz1 + pad || (_mcLookOff && b.look)) return false;
+        var oy = b.obj.position.y / _hqUnits() + M.yb, l = (lo - oy) * 100, h = (hi - oy) * 100, c = M.c, off = M.off, iv = M.iv, rr = Math.max(0, pad - 0.06);   // (the spans are centimetres over the collider's base)
         var i0 = Math.max(0, Math.floor((lx - pad - M.x0) / c)), i1 = Math.min(M.nx - 1, Math.floor((lx + pad - M.x0) / c)), j0 = Math.max(0, Math.floor((lz - pad - M.z0) / c)), j1 = Math.min(M.nz - 1, Math.floor((lz + pad - M.z0) / c));
         for (var j = j0; j <= j1; j++) {
             var cz0 = M.z0 + j * c, qz = lz < cz0 ? cz0 : lz > cz0 + c ? cz0 + c : lz;
             for (var i = i0; i <= i1; i++) {
                 var k = j * M.nx + i; if (off[k] === off[k + 1]) continue;
                 if (pad > 0) { var cx0 = M.x0 + i * c, qx = lx < cx0 ? cx0 : lx > cx0 + c ? cx0 + c : lx; if ((qx - lx) * (qx - lx) + (qz - lz) * (qz - lz) > rr * rr) continue; }
-                for (var q = off[k]; q < off[k + 1]; q += 2) if (iv[q + 1] > l && iv[q] < h) return true;
+                for (var q = off[k]; q < off[k + 1]; q += 3) if (iv[q + 1] > l && iv[q] < h) return true;
             }
         }
         return false;
@@ -100484,21 +100649,74 @@ const ThreeRenderer = (function () {
         if (lo < sh) { if (_mcSolid(b, x, z, lo, sh, HQ_BODY_R)) return true; lo = sh; }
         return _mcSolid(b, x, z, lo, feet + HQ_MC.head, HQ_MC.headR);
     }
+    /* THE ROUND FOOT (THE SOLID LOOK, 2026-12-04): the airborne body met a mesh with its whole disc from the feet up, so over any pitched
+       surface (a roof, a ramp's model, a hull) the columns a hand's width uphill stood "inside" it and the air there was refused: a jump
+       onto a roof stopped dead at its eave, and the board read the slope as a wall (a wallride, or the roll scrubbed to nothing). The body
+       in the air is now what it is on foot (_mcFeet): its full disc from a step over the feet, and under that only its centre, so it
+       comes down a slope's line to the tiles and only a real rise stops it. */
+    function _mcAirSolid(b, x, z, y) {
+        if (_mcLowSolid(b, x, z, y + 0.05, y + HQ_STEP_TOL)) return true;
+        return _mcBodySolid(b, x, z, y + HQ_STEP_TOL, y);
+    }
+    /* the band a step over the feet, under the body's centre (the stand pad): a span is in it when its SURFACE here is (the slope's own
+       height at this spot, _mcSurf), not its column's highest corner, which on a pitch stands up to a column's rise over the feet */
+    function _mcLowSolid(b, x, z, lo, hi) {
+        var M = b.mc, L = _mcLoc(b, x, z), lx = L.x, lz = L.z, pad = HQ_BLK_STAND_PAD;
+        if (lx < M.bx0 - pad || lx > M.bx1 + pad || lz < M.bz0 - pad || lz > M.bz1 + pad || (_mcLookOff && b.look)) return false;
+        var oy = b.obj.position.y / _hqUnits() + M.yb, l = (lo - oy) * 100, h = (hi - oy) * 100, c = M.c, off = M.off, iv = M.iv, rr = pad - 0.06;
+        var i0 = Math.max(0, Math.floor((lx - pad - M.x0) / c)), i1 = Math.min(M.nx - 1, Math.floor((lx + pad - M.x0) / c)), j0 = Math.max(0, Math.floor((lz - pad - M.z0) / c)), j1 = Math.min(M.nz - 1, Math.floor((lz + pad - M.z0) / c));
+        for (var j = j0; j <= j1; j++) {
+            var cz0 = M.z0 + j * c, qz = lz < cz0 ? cz0 : lz > cz0 + c ? cz0 + c : lz;
+            for (var i = i0; i <= i1; i++) {
+                var k = j * M.nx + i; if (off[k] === off[k + 1]) continue;
+                var cx0 = M.x0 + i * c, qx = lx < cx0 ? cx0 : lx > cx0 + c ? cx0 + c : lx; if ((qx - lx) * (qx - lx) + (qz - lz) * (qz - lz) > rr * rr) continue;
+                for (var q = off[k]; q < off[k + 1]; q += 3) if (iv[q + 1] > l && iv[q] < h && _mcSurf(M, i, j, q, lx, lz) > l) return true;
+            }
+        }
+        return false;
+    }
     /* the highest span top under the body's centre at or under `under` (room metres) whose column leaves the head clear — null for none */
     function _mcTopUnder(b, x, z, under, over) {
         var M = b.mc, L = _mcLoc(b, x, z), lx = L.x, lz = L.z, P = HQ_BLK_STAND_PAD;
-        if (lx < M.bx0 - P || lx > M.bx1 + P || lz < M.bz0 - P || lz > M.bz1 + P) return null;
-        var oy = b.obj.position.y / _hqUnits(), u = under - oy, ov = (over == null ? -1e9 : over - oy), c = M.c, off = M.off, iv = M.iv, best = null, hd = HQ_MC.head;
+        if (lx < M.bx0 - P || lx > M.bx1 + P || lz < M.bz0 - P || lz > M.bz1 + P || (_mcLookOff && b.look)) return null;
+        var oy = b.obj.position.y / _hqUnits() + M.yb, u = (under - oy) * 100, ov = (over == null ? -1e9 : (over - oy) * 100), c = M.c, off = M.off, iv = M.iv, best = null, hd = HQ_MC.head * 100;   // (centimetres over the collider's base)
+        var flat = _mcSw.flat;   // (window.EW_HQ_MC_FLAT, the old read: a column's highest sample, in 0.25 m steps on a slope)
         var i0 = Math.max(0, Math.floor((lx - P - M.x0) / c)), i1 = Math.min(M.nx - 1, Math.floor((lx + P - M.x0) / c)), j0 = Math.max(0, Math.floor((lz - P - M.z0) / c)), j1 = Math.min(M.nz - 1, Math.floor((lz + P - M.z0) / c));
         for (var j = j0; j <= j1; j++) for (var i = i0; i <= i1; i++) {
             var k = j * M.nx + i, e = off[k + 1];
-            for (var q = off[k]; q < e; q += 2) {
-                var top = iv[q + 1]; if (top > u || top <= ov || (best !== null && top <= best)) continue;
-                if (q + 2 < e && iv[q + 2] < top + hd) continue;   // the next span over it is under the head: no standing here
+            for (var q = off[k]; q < e; q += 3) {
+                var top = flat ? iv[q + 1] : _mcSurf(M, i, j, q, lx, lz); if (top > u || top <= ov || (best !== null && top <= best)) continue;
+                if (q + 3 < e && iv[q + 3] < top + hd) continue;   // the next span over it is under the head: no standing here
                 best = top;
             }
         }
-        return best === null ? null : best + oy;
+        return best === null ? null : best * 0.01 + oy;
+    }
+    /* THE SLOPE UNDER THE FEET (THE SOLID LOOK, 2026-12-04, mondo: "pretty much any roof that isnt flat"): a column kept ONE top, its highest
+       sample, so a pitched roof read as 0.25 m stairs with the feet up to a step over the tiles. A span now keeps the exact height of its
+       top surface at the column's centre (_mcBuild), and the surface at (lx, lz) is that height carried along the slope its neighbours
+       show: the difference to the column either side, where both sides agree (a plane; a ridge, a kerb or a step's edge agrees with
+       nobody and stays level), or the two columns on the one side an eave has. Exact on a flat or a pitched plane, eased on a flight. */
+    function _mcNbr(M, i, j, t) {
+        if (i < 0 || j < 0 || i >= M.nx || j >= M.nz) return NaN;
+        var k = j * M.nx + i, iv = M.iv, e = M.off[k + 1], best = NaN, bd = HQ_MC.nbr * 100;
+        for (var q = M.off[k]; q < e; q += 3) { var d = iv[q + 2] - t; if (d < 0) d = -d; if (d < bd) { bd = d; best = iv[q + 2]; } }
+        return best;
+    }
+    function _mcGrad(M, i, j, t, di, dj) {
+        var tol = HQ_MC.slopeTol * 100, tp = _mcNbr(M, i + di, j + dj, t), tm = _mcNbr(M, i - di, j - dj, t);
+        if (tp === tp && tm === tm) { var a = tp - t, b = t - tm, d = a - b; return (d <= tol && d >= -tol) ? (a + b) / 2 : 0; }
+        if (tp === tp) { var t2 = _mcNbr(M, i + 2 * di, j + 2 * dj, tp); if (t2 === t2) { var d2 = (t2 - tp) - (tp - t); if (d2 <= tol && d2 >= -tol) return tp - t; } return 0; }
+        if (tm === tm) { var t3 = _mcNbr(M, i - 2 * di, j - 2 * dj, tm); if (t3 === t3) { var d3 = (tm - t3) - (t - tm); if (d3 <= tol && d3 >= -tol) return t - tm; } }
+        return 0;
+    }
+    function _mcSurf(M, i, j, q, lx, lz) {
+        var iv = M.iv, hc = iv[q + 2], gx = _mcGrad(M, i, j, hc, 1, 0), gz = _mcGrad(M, i, j, hc, 0, 1);
+        if (!gx && !gz) return hc;
+        var fx = (lx - M.x0) / M.c - i - 0.5, fz = (lz - M.z0) / M.c - j - 0.5;   // (how far from the column's centre, in columns: a neighbour asked from the stand pad reaches just past its edge)
+        if (fx > 0.75) fx = 0.75; else if (fx < -0.75) fx = -0.75; if (fz > 0.75) fz = 0.75; else if (fz < -0.75) fz = -0.75;
+        var s = hc + gx * fx + gz * fz;
+        return s < iv[q] ? iv[q] : s;
     }
     /* the walker's feet at (x, z) with this mesh: the ground `y` from the room, `curY` the feet before the move (null = a free
        query: the feet at the ground) → the new feet, or null (a wall) */
@@ -100606,7 +100824,7 @@ const ThreeRenderer = (function () {
         var hits = _hqBlockersUnder(x, z);
         for (var i = 0; i < hits.length; i++) {
             var b = hits[i];
-            if (b.mc) { if (_mcBodySolid(b, x, z, y + 0.05, y)) return false; continue; }   // THE REAL COLLISION: only the model's own spans
+            if (b.mc) { if (_mcAirSolid(b, x, z, y)) return false; continue; }   // THE REAL COLLISION: only the model's own spans
             if (b.y != null && b.y > y + 1.2) continue;
             if (y < _hqBlkTop(b) - 0.05) return false;
         }
@@ -100769,6 +100987,141 @@ const ThreeRenderer = (function () {
         return false;
     }
 
+    /* ══ THE COLLISION AUDIT (2026-12-04, mondo: "why are the hitboxes and collision just so off and wonky ... fix the collision of all objects
+       everywhere") ══ a dev tool (ThreeRenderer.hq.dev.audit): what is DRAWN against what the WALKER is told, sample by sample, so a zone is
+       swept, not guessed at. Over a square round (o.x, o.z) (default: the walker), every `step` m, a ray falls through the room's own solid
+       meshes (the look) and the walker's own rules are asked at the same spot (the feel):
+         hole   a drawn surface the falling body does not land on (it comes down `depth` m under it: a roof you fall through)
+         noair  a drawn surface the airborne body may not even be over (the air there is refused: an unseen mass)
+         ghost  the body lands on nothing drawn (an unseen floor over the drawn one)
+         thru   a drawn mass at body height where the walker walks (a thing walked through)
+         wall   open drawn ground where the walker is refused with nothing drawn within reach (an unseen wall), with the rule that refused
+         shut / rise  (o.diff) a spot THE SOLID LOOK shut to the walker, a free floor it raised
+       Each grouped by the mesh's owner (an architecture row, a prop's key, a mesh's name) with a count and three places. A whole read of the
+       scene: a tool run by hand, never by the game. */
+    function _hqAuditOwner(m, propOf) {
+        if (m._ew_hqArch) return 'arch' + (m._ew_hqRoof ? ':roof' : '');
+        var names = [];
+        for (var p = m; p && p !== _hq.scene; p = p.parent) {
+            var k = propOf.get(p); if (k) return 'prop:' + k;
+            if (p._ew_hqCar) return 'car';
+            if (p.name && names.length < 3 && names[names.length - 1] !== p.name) names.push(p.name);
+        }
+        /* (no name: the tags its builder left on it and on what holds it, and its sheet, say whose it is) */
+        var tags = [];
+        for (var p2 = m, dp = 0; p2 && p2 !== _hq.scene && dp < 3; p2 = p2.parent, dp++) for (var kk in p2) if (kk.indexOf('_ew_') === 0 && kk !== '_ew_auSolid' && kk !== '_ew_hqPart' && p2[kk] && typeof p2[kk] !== 'object' && typeof p2[kk] !== 'function' && tags.indexOf(kk.slice(4)) < 0 && tags.length < 4) tags.push(kk.slice(4));
+        var m0 = Array.isArray(m.material) ? m.material[0] : m.material, sheet = m0 && (m0._ew_key || m0.name || (m0.map && m0.map.name)) || '';
+        return 'mesh:' + (names.join('<') || m.type) + (m._ew_hqPart ? '[' + m._ew_hqPart + ']' : '') + (tags.length ? '{' + tags.join(',') + '}' : '') + (sheet ? '(' + String(sheet).slice(0, 28) + ')' : '');
+    }
+    function _hqAudit(o) {
+        o = o || {};
+        if (o.noLook) { _mcLookOff = true; try { return _hqAudit(Object.assign({}, o, { noLook: false })); } finally { _mcLookOff = false; } }
+        var H = _hq; if (!H || !H.player || !H.scene) return null;
+        var U = _hqUnits(), pl = H.player, R = o.r || 30, st = o.step || 0.5, cx = (o.x != null) ? o.x : pl.x, cz = (o.z != null) ? o.z : pl.z, T = H.terrain || null;
+        var x0 = cx - R, z0 = cz - R, n = Math.max(1, Math.round(2 * R / st)), cs = 8, cells = new Map(), box = new THREE.Box3(), propOf = new Map(), nMesh = 0;
+        (H.props || []).forEach(function (q) { if (q && q.grp) propOf.set(q.grp, q.key); });
+        H.scene.updateMatrixWorld(true);
+        H.scene.traverse(function (m) {
+            if (!m.isMesh || m.isSkinnedMesh || m.isSprite || !m.geometry || !m.geometry.attributes || !m.geometry.attributes.position) return;
+            var m0 = Array.isArray(m.material) ? m.material[0] : m.material; if (!m0 || m0.visible === false || m0.blending === THREE.AdditiveBlending || (m0.transparent && m0.opacity < 0.15)) return;
+            m._ew_auSolid = !(m._ew_hqSea || m._ew_hqWater) && !(m._ew_hqRoof && !m._ew_hqTexBuilding) && _mcSolidMat(m.material);   // (a sheet of water and a room's own ceiling are seen, never a floor to fall onto: the bed and the room's floor under them are)   // (a see-through sheet, a chain-link fence: seen, so it counts as a drawn mass, never as a floor)
+            for (var p = m; p; p = p.parent) { if (p.visible === false && !p._ew_mcKeep) return; if (p === (pl.entry && pl.entry.group)) return; }
+            try { box.setFromObject(m); } catch (e) { return; }
+            if (!isFinite(box.min.x) || (box.max.x - box.min.x) / U > 1500) return;   // (a sky, a horizon: not the room's)
+            var a0 = box.min.x / U, a1 = box.max.x / U, b0 = box.min.z / U, b1 = box.max.z / U;
+            if (a1 < x0 || a0 > x0 + 2 * R || b1 < z0 || b0 > z0 + 2 * R) return;
+            nMesh++;
+            for (var i = Math.floor(Math.max(a0, x0) / cs); i <= Math.floor(Math.min(a1, x0 + 2 * R) / cs); i++) for (var j = Math.floor(Math.max(b0, z0) / cs); j <= Math.floor(Math.min(b1, z0 + 2 * R) / cs); j++) { var key = i + ',' + j, L = cells.get(key); if (!L) cells.set(key, L = []); L.push(m); }
+        });
+        var rc = new THREE.Raycaster(), dir = new THREE.Vector3(0, -1, 0), org = new THREE.Vector3(), nm = new THREE.Matrix3(), nv = new THREE.Vector3();
+        var top = new Float32Array(n * n).fill(NaN), occ = new Uint8Array(n * n), refused = [], out = { room: H.roomId || (H.room && H.room.id) || null, at: [cx, cz], r: R, step: st, meshes: nMesh, samples: 0, ok: 0, groups: {} };
+        var add = function (cls, own, x, z, y, extra) { var k = cls + ' | ' + own, g = out.groups[k]; if (!g) g = out.groups[k] = { n: 0, max: 0, at: [] }; g.n++; if (extra > g.max) g.max = +extra.toFixed(2); if (g.at.length < 3 && (!g.at.length || Math.hypot(g.at[g.at.length - 1][0] - x, g.at[g.at.length - 1][2] - z) > 4)) g.at.push([+x.toFixed(1), +y.toFixed(1), +z.toFixed(1)]); };
+        /* is anything drawn within `far` m of (x, z) at one of the heights `hs` (level rays, eight ways)? A body beside a wall, under an
+           eave's edge or at a parapet's foot is refused by right, and a falling ray never meets what stands dead upright. */
+        var D8 = [], sdir = new THREE.Vector3(); for (var d8 = 0; d8 < 16; d8++) D8.push([Math.cos(d8 * Math.PI / 8), Math.sin(d8 * Math.PI / 8)]);   // (sixteen ways: a porch's 18 cm post slipped between eight)
+        var side = function (x, z, hs, far) {
+            var CL = [], seenC = {};
+            for (var a = -1; a <= 1; a++) for (var b = -1; b <= 1; b++) { var kc = Math.floor((x + a * far) / cs) + ',' + Math.floor((z + b * far) / cs); if (seenC[kc]) continue; seenC[kc] = 1; var cl = cells.get(kc); if (cl) for (var ci = 0; ci < cl.length; ci++) if (CL.indexOf(cl[ci]) < 0) CL.push(cl[ci]); }
+            /* (a face turned away is not met by a ray: a spot inside a drawn box, or behind a wall drawn from one side, read as open air.
+               The level rays read both faces: every one-sided material of the near meshes is two-sided for the length of the ask) */
+            var sw = [], hit = false;
+            for (var mi = 0; mi < CL.length; mi++) { var mm = CL[mi].material, ml = Array.isArray(mm) ? mm : [mm]; for (var mj = 0; mj < ml.length; mj++) if (ml[mj] && ml[mj].side !== THREE.DoubleSide && sw.indexOf(ml[mj]) < 0) sw.push(ml[mj]); }
+            for (var s1 = 0; s1 < sw.length; s1++) { sw[s1]._ew_auSide = sw[s1].side; sw[s1].side = THREE.DoubleSide; }
+            for (var h = 0; h < hs.length && !hit; h++) for (var d = 0; d < D8.length && !hit; d++) { org.set(x * U, hs[h] * U, z * U); sdir.set(D8[d][0], 0, D8[d][1]); rc.set(org, sdir); rc.far = far * U; try { if (rc.intersectObjects(CL, false).length) hit = true; } catch (e) {} }
+            for (var s2 = 0; s2 < sw.length; s2++) { sw[s2].side = sw[s2]._ew_auSide; delete sw[s2]._ew_auSide; }
+            return hit;
+        };
+        var landAt = function (x, z, feet) { var l = null, b = null; try { l = _hqLandY(x, z, feet); } catch (e) {} if (l === undefined || (l !== null && l > feet + 0.01)) l = null; if (l === null && T) l = hqTerrainHeight(T, x, z); try { b = _hqBlockerFloor(x, z, feet); } catch (e) {} if (b !== null && (l === null || b > l)) l = b; return l; };
+        for (var j = 0; j < n; j++) for (var i = 0; i < n; i++) {
+            var x = x0 + (i + 0.5) * st, z = z0 + (j + 0.5) * st, C = cells.get(Math.floor(x / cs) + ',' + Math.floor(z / cs)); if (!C) continue;
+            var g0 = T ? _hqTerrainGround(x, z) : 0; if (g0 == null || !isFinite(g0)) g0 = 0;
+            org.set(x * U, (g0 + 160) * U, z * U); rc.set(org, dir); rc.far = 400 * U;
+            var hits; try { hits = rc.intersectObjects(C, false); } catch (e) { continue; }
+            if (!hits.length) continue;
+            var tp = null, tm = null, ys = [], tup = 1;
+            for (var h = 0; h < hits.length; h++) {
+                var hh = hits[h], y = hh.point.y / U; ys.push(y);
+                if (tp !== null || !hh.face || !hh.object._ew_auSolid) continue;
+                nm.getNormalMatrix(hh.object.matrixWorld); nv.copy(hh.face.normal).applyMatrix3(nm).normalize();
+                var mat = Array.isArray(hh.object.material) ? hh.object.material[hh.face.materialIndex || 0] : hh.object.material, up = (mat && mat.side === THREE.DoubleSide) ? Math.abs(nv.y) : nv.y;
+                if (up > 0.2) { tp = y; tm = hh.object; tup = up; }
+            }
+            if (tp === null) continue;
+            out.samples++; var k = j * n + i; top[k] = tp;
+            var own = _hqAuditOwner(tm, propOf);
+            /* the look's mass at body height over the walker's free floor here */
+            var s0 = null; try { s0 = _hqSurface(x, z, null, false); } catch (e) {}
+            var base = (s0 !== null && s0 !== undefined && isFinite(s0)) ? s0 : g0, low = Infinity;
+            for (var q = 0; q < ys.length; q++) if (ys[q] > base + 0.35 && ys[q] < low) low = ys[q];
+            if (low - base < 1.6 || (tp > base + 0.7 && tp - base < 1.9)) occ[k] = 1;
+            /* the fall onto the drawn top */
+            var air = true; try { air = _hqAirOK(x, z, tp + 0.12); } catch (e) {}
+            var L1 = landAt(x, z, tp + 0.4), bad = false;
+            if (o.list) (out.list || (out.list = [])).push([+x.toFixed(2), +z.toFixed(2), +tp.toFixed(2), L1 === null ? null : +L1.toFixed(2), own, air]);   // o.list: every sample's drawn top and the landing on it
+            if (tup < 0.72) out.steep = (out.steep || 0) + 1;   // (a pitch over 44 degrees: nobody stands there, but nobody falls through it either)
+            if (!air) { if (tp > base + 0.5) { if (side(x, z, tup > 0.95 ? [tp + 0.3, tp + 0.66, tp + 0.8, tp + 1.3, tp + 1.7] : [tp + 0.8, tp + 1.3, tp + 1.7], 0.62)) out.beside = (out.beside || 0) + 1; else { add(tup < 0.72 ? 'noair-steep' : 'noair', own, x, z, tp, tp - base); bad = true; } rc.set(org, dir); } }
+            else if (L1 === null || L1 === -Infinity || L1 < tp - 0.3) { add(tup < 0.72 ? 'hole-steep' : 'hole', own, x, z, tp, tp - (L1 === null || L1 === -Infinity ? base : L1)); bad = true; }
+            else { var L2 = landAt(x, z, tp + 5); if (L2 !== null && L2 > tp + 0.3 && L2 < tp + 4.9) { var seen = false; for (var q2 = 0; q2 < ys.length; q2++) if (Math.abs(ys[q2] - L2) < 0.35) seen = true; if (seen || (T && typeof hqTerrainFluidAt === 'function' && hqTerrainFluidAt(T, x, z))) { /* (drawn, or the water's own floor: a wader stands in the sea's sheet) */ } else if (!side(x, z, [L2 - 0.08, L2 - 0.4], 0.5)) { add('ghost', own, x, z, L2, L2 - tp); bad = true; } } }
+            if (occ[k] && s0 !== null && s0 !== undefined && isFinite(s0) && tp - s0 > 0.7) {
+                var st1 = null; try { st1 = _hqSurface(x, z, s0, false); } catch (e) {}
+                if (st1 !== null && st1 !== undefined && Math.abs(st1 - s0) < 0.3) { add('thru', own, x, z, s0, tp - s0); bad = true; }
+            }
+            if (!occ[k] && Math.abs(tp - g0) < 0.3) { var sg = null; try { sg = _hqSurface(x, z, g0, false); } catch (e) {} if (sg === null) refused.push(k); }
+            /* o.diff: where THE SOLID LOOK changed the walk on the free floor (a spot it shut = `shut`, a floor it raised = `rise`) */
+            if (o.diff && s0 !== null && s0 !== undefined && isFinite(s0)) {
+                var wasL = _mcLookOff, sOld = null; _mcLookOff = true; try { sOld = _hqSurface(x, z, null, false); } catch (e) {} finally { _mcLookOff = wasL; }
+                if (sOld !== null && sOld !== undefined && Math.abs(sOld - s0) > 0.3) add('rise', own, x, z, s0, s0 - sOld);
+            } else if (o.diff && (s0 === null || s0 === undefined)) {
+                var wasL2 = _mcLookOff, sOld2 = null; _mcLookOff = true; try { sOld2 = _hqSurface(x, z, null, false); } catch (e) {} finally { _mcLookOff = wasL2; }
+                if (sOld2 !== null && sOld2 !== undefined) { if (side(x, z, [sOld2 + 0.3, sOld2 + 0.66, sOld2 + 1.3, sOld2 + 1.7], 0.62)) out.closed = (out.closed || 0) + 1; else { var lowS = Infinity; for (var q3 = 0; q3 < ys.length; q3++) if (ys[q3] > sOld2 + 0.35 && ys[q3] < lowS) lowS = ys[q3]; if (lowS - sOld2 < 1.9) out.closed = (out.closed || 0) + 1; else add('shut', own, x, z, sOld2, tp - sOld2); } }
+            }
+            if (!bad) out.ok++;
+        }
+        /* an unseen wall: refused on open ground with nothing drawn within a body's reach */
+        var rad = Math.ceil(0.8 / st);
+        refused.forEach(function (k) {
+            var i = k % n, j = (k - i) / n, near = false;
+            for (var dj = -rad; dj <= rad && !near; dj++) for (var di = -rad; di <= rad; di++) { var a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= n || b >= n) continue; if (occ[b * n + a] || (isFinite(top[b * n + a]) && Math.abs(top[b * n + a] - top[k]) > 0.7)) { near = true; break; } }
+            if (near) return;
+            var x = x0 + (i + 0.5) * st, z = z0 + (j + 0.5) * st, g = top[k], why = 'blocker';
+            /* (a panel standing dead upright is never met by a falling ray: four level rays at shin and chest height find it) */
+            var CL = [], seenC = {}; [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(function (q) { var kc = Math.floor((x + q[0] * 0.9) / cs) + ',' + Math.floor((z + q[1] * 0.9) / cs); if (seenC[kc]) return; seenC[kc] = 1; var cl = cells.get(kc); if (cl) for (var ci = 0; ci < cl.length; ci++) if (CL.indexOf(cl[ci]) < 0) CL.push(cl[ci]); });
+            var side = false, D4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+            for (var hh2 = 0; hh2 < 2 && !side; hh2++) for (var d4 = 0; d4 < 4 && !side; d4++) { org.set(x * U, (g + (hh2 ? 1.2 : 0.4)) * U, z * U); dir.set(D4[d4][0], 0, D4[d4][1]); rc.set(org, dir); rc.far = 0.9 * U; try { if (rc.intersectObjects(CL, false).length) side = true; } catch (e) {} }
+            dir.set(0, -1, 0);
+            if (side) return;
+            var bare = null; try { bare = _hqSurface(x, z, g, true); } catch (e) {}
+            if (bare === null) {
+                why = 'room';
+                if (T) { try {
+                    if (_hqTOutside(T, x, z)) why = 'outside'; else if (hqTerrainSolidAt(T, x, z, 0)) why = 'solid';
+                    else { var w = hqTerrainWallAt(T, x, z, T.rules.bodyR, g, g + T.rules.headroom), f = hqTerrainFluidAt(T, x, z); why = w ? ('wallrow' + (w.ghost ? ':ghost' : w.plan ? ':plan' : '') + (w.id ? ':' + w.id : '')) : (f && g < f.y - 0.05) ? ('fluid:' + f.key) : (hqTerrainSlope(T, x, z) > T.rules.maxSlope) ? 'slope' : 'terrain'; }
+                } catch (e) { why = 'terrain?'; } }
+            } else { try { var keys = []; _hqBlockersUnder(x, z).forEach(function (b) { var kk = propOf.get(b.obj) || b.way || b.kind || (b.npc ? 'npc' : b.mc ? 'mesh' : b.rect ? 'rect' : 'disc'); if (keys.indexOf(kk) < 0) keys.push(kk); }); if (keys.length) why = 'blocker:' + keys.join('+'); } catch (e) {} }
+            add('wall', why, x, z, g, 0);
+        });
+        return out;
+    }
     /* ── interaction targets ───────────────────────────────────────────── */
     function _hqFindTarget() {
         var pl = _hq.player; if (!pl) return null;
@@ -102844,6 +103197,10 @@ const ThreeRenderer = (function () {
     function _hqRideGroundAt(pl, x, z) {
         var y = null;
         try { y = _hqSurface(x, z, null, false); } catch (e) { y = null; }
+        /* THE SOLID LOOK (2026-12-04): a free query answers the LOWEST floor, so up on a roof (a model's, a building's) it found the street,
+           or the wall under the eave, and the deck rode every pitched roof as if it were level. With no answer near the feet, the ask is
+           made AT the feet (the layer the rider is on, a step up or a drop down). */
+        if (y === null || y === undefined || y > pl.y + 1.0 || y < pl.y - 0.9) { try { y = _hqSurface(x, z, pl.y, false); } catch (e2) { y = null; } }
         if (y === null || y === undefined) return null;
         if (y > pl.y + 1.0 || y < pl.y - 0.9) return null;
         return y;
@@ -103198,7 +103555,7 @@ const ThreeRenderer = (function () {
                transition too steep for the speed turns the board round and rolls it back down FACING DOWN (THPS's turnaround), never a
                stall on the wall; a descent may run a little over maxV */
             var G = _hqRideGrade(pl, R, S.slopeProbe || 0.6), gr = G.centre, steep = Math.abs(gr) > 0.02;
-            R.grade = gr; R.gradeBack = G.back;
+            R.grade = gr; R.gradeBack = (R.v >= 0) ? G.back : -G.ahead;   // (behind the feet along the TRAVEL: THE FAKIE DESCENT below)
             if (steep) {
                 var sT = gr / Math.sqrt(1 + gr * gr), vBefore = R.v;
                 R.v -= (S.slopeG != null ? S.slopeG : 3) * sT * dt;
@@ -103318,7 +103675,8 @@ const ThreeRenderer = (function () {
             var okx = _hqAirOK(nx, pl.z, pl.y), ax0 = pl.x, az0 = pl.z;
             if (okx) pl.x = nx; if (_hqAirOK(pl.x, nz, pl.y)) pl.z = nz;
             var sgA = R.v < 0 ? -1 : 1, wantA = Math.abs(R.v) * dt;
-            if (noCtl || !_hqRideWallTouch(pl, R, S, k, Math.hypot(pl.x - ax0, pl.z - az0), wantA))   // THE WALLS (2026-11-20): a wallride / a wall plant first
+            if ((pl.x !== nx || pl.z !== nz) && _hqAirTouchDown(pl, nx, nz)) { /* THE SOLID LOOK: a slope met in the air (a roof's pitch, a bank) is ground come up to the wheels: the landing below takes it, the roll is kept */ }
+            else if (noCtl || !_hqRideWallTouch(pl, R, S, k, Math.hypot(pl.x - ax0, pl.z - az0), wantA))   // THE WALLS (2026-11-20): a wallride / a wall plant first
                 _hqRideSlide(R, S, sgA, wantA, pl.x - ax0, pl.z - az0, false);   // a wall in the air: a stop, never a bail (rev 3)
             _hqRideGravity(pl, R, dt, S, false);
         } else if (R.v !== 0) {
@@ -103410,6 +103768,23 @@ const ThreeRenderer = (function () {
         var dip = 0.035 * k, left = dip; H.cam.pitch -= dip;
         H.tickers.push(function (dt) { if (left <= 0) return; var step = Math.min(left, dip * (dt * 1000) / 260); H.cam.pitch += step; left -= step; });
     }
+    /* THE TOUCH-DOWN ON A SLOPE (THE SOLID LOOK, 2026-12-04): the airborne body's move to (nx, nz) was refused. If what refused it is a
+       surface under the body's centre there, no more than a step over the feet, on a body not rising fast, and the body fits standing on
+       it, that is not a wall: it is the ground come up (a roof's pitch flown into, a bank, a kerb's top). The body is set on it at
+       (nx, nz), still airborne, so the frame's own landing takes it with everything a landing does. → true when it was set down. */
+    function _hqAirTouchDown(pl, nx, nz) {
+        if (!pl.air || pl.vy > 2.5) return false;
+        var s = null, f = null;
+        try { s = _hqLandY(nx, nz, pl.y + HQ_STEP_TOL); } catch (e) { s = null; }
+        try { f = _hqBlockerFloor(nx, nz, pl.y + HQ_STEP_TOL); } catch (e2) { f = null; }
+        if (s === undefined || (s !== null && s > pl.y + HQ_STEP_TOL + 0.05)) s = null;
+        if (f !== null && (s === null || f > s)) s = f;
+        if (s === null || !isFinite(s) || s < pl.y - 0.05 || s - pl.y > HQ_STEP_TOL) return false;
+        var ok = false; try { ok = _hqAirOK(nx, nz, s + 0.02); } catch (e3) { ok = false; }
+        if (!ok) return false;
+        pl.x = nx; pl.z = nz; pl.y = s + 0.005; if (pl.vy > 0) pl.vy = 0;
+        return true;
+    }
     /* a step down at speed: a drop is air (the walker's rule); a climb is taken */
     function _hqRideSetY(pl, R, y, S) {
         if (pl.air) return;   // rev 8: the x step launched — the z step keeps its hands off
@@ -103470,7 +103845,11 @@ const ThreeRenderer = (function () {
                        a flat landing keeps the roll exactly */
                     pl.y = ny;
                     var LG = _hqRideGrade(pl, R, S.slopeProbe || 0.6), lg = LG.centre;
-                    if (Math.abs(lg) > 0.05) { var ls = lg / Math.sqrt(1 + lg * lg), lc = 1 / Math.sqrt(1 + lg * lg); R.v = R.v * lc + vyLand * ls; R.grade = lg; R.gradeBack = LG.back; }
+                    if (Math.abs(lg) > 0.05) { var ls = lg / Math.sqrt(1 + lg * lg), lc = 1 / Math.sqrt(1 + lg * lg); R.v = R.v * lc + vyLand * ls; R.grade = lg; R.gradeBack = (R.v >= 0) ? LG.back : -LG.ahead; }
+                    /* THE FAKIE DESCENT (THE SOLID LOOK, 2026-12-04): THE LIP read "was climbing" off the grade behind the feet along the HEADING. A
+                       rider rolling BACKWARDS down a pitch (a landing on a roof or a bank facing up it) has the climb behind the heading and the
+                       descent under the travel, so every step down was a lip: a kick launch a step, the board hopping down the slope a hand over
+                       it, never landed. The grade behind is read along the travel now (the rollback's own rule). */
                     var fell = R.airY0 - ny;
                     var offAxis = Math.abs(((R.spinAcc % Math.PI) + Math.PI) % Math.PI); offAxis = Math.min(offAxis, Math.PI - offAxis);
                     /* THE LATE LANDING (rev 3): a rotation ≥ landGrace done is snapped complete; a queued trick never started is dropped */
@@ -109306,6 +109685,7 @@ const ThreeRenderer = (function () {
     function _hqTickWalker(dt) {
         _hqWalkGridOn = true;
         try { _hqTickWalkerIn(dt); } finally { _hqWalkGridOn = false; }
+        if (_hq && _hq.mcLooks) _mcLookSweep(_hq);   // THE SOLID LOOK: the buildings near the walker get their colliders, the far ones let theirs go
     }
     function _hqTickWalkerIn(dt) {
         var H = _hq, pl = H.player; if (!pl) return;
@@ -109349,12 +109729,14 @@ const ThreeRenderer = (function () {
                 /* airborne: hard walls and furniture SIDES — no step limits */
                 if (_hqAirOK(nx, pl.z, pl.y)) pl.x = nx;
                 if (_hqAirOK(pl.x, nz, pl.y)) pl.z = nz;
+                if (pl.x !== nx || pl.z !== nz) _hqAirTouchDown(pl, nx, nz);   // THE SOLID LOOK: a slope met in the air is landed on, not a wall
             } else {
                 /* axis-separated slide with a body-radius look-ahead. Wedged
                    in a footprint (a prop measured taller after you got there,
                    an NPC): blockers are ignored for this move so you can walk
                    out — the escape hatch only opens when the spot is invalid. */
                 var skipB = _hqSurface(pl.x, pl.z, pl.y, false) === null;
+                if (_mcSw.feetAhead) {   // window.EW_HQ_FEET_AHEAD   // (the old read: the feet take the height of the look-ahead point)
                 var y1 = _hqSurface(nx + Math.sign(mx) * HQ_BODY_R * 0.6, pl.z, pl.y, skipB);
                 if (y1 !== null) { pl.x = nx; _hqWalkerSetY(pl, y1); }
                 var y2 = _hqSurface(pl.x, nz + Math.sign(mz) * HQ_BODY_R * 0.6, pl.y, skipB);
@@ -109363,6 +109745,23 @@ const ThreeRenderer = (function () {
                     /* try the exact point (thin gaps like a stair mouth) */
                     var y3 = _hqSurface(nx, nz, pl.y, skipB);
                     if (y3 !== null) { pl.x = nx; pl.z = nz; _hqWalkerSetY(pl, y3); }
+                }
+                } else {
+                /* THE FEET UNDER THE BODY (THE SOLID LOOK, 2026-12-04): the look-ahead (0.2 m before the body) decides whether the step may be
+                   taken, as ever. It also used to GIVE the feet their height, so on any slope the walker stood at the height of the ground a
+                   hand ahead: over the surface going up, sunk into it going down (0.2 m into a 45 degree roof), up on a kerb before reaching
+                   it, in the air a hand before a ledge's end. The height is now asked where the body IS, from the feet it had. */
+                var yw0 = pl.y, yA = null, went = false;
+                var y1 = _hqSurface(nx + Math.sign(mx) * HQ_BODY_R * 0.6, pl.z, yw0, skipB);
+                if (y1 !== null) { pl.x = nx; yA = y1; went = true; }
+                var y2 = _hqSurface(pl.x, nz + Math.sign(mz) * HQ_BODY_R * 0.6, yw0, skipB);
+                if (y2 !== null) { pl.z = nz; yA = y2; went = true; }
+                if (y1 === null && y2 === null) {
+                    /* try the exact point (thin gaps like a stair mouth) */
+                    var y3 = _hqSurface(nx, nz, yw0, skipB);
+                    if (y3 !== null) { pl.x = nx; pl.z = nz; yA = y3; went = true; }
+                }
+                if (went) { var yH = _hqSurface(pl.x, pl.z, yw0, skipB); _hqWalkerSetY(pl, yH !== null ? yH : yA); }
                 }
             }
             pl.targetYaw = Math.atan2(mx, mz);
@@ -113330,6 +113729,7 @@ const ThreeRenderer = (function () {
                     if (!q || mtSeen.has(q) || !q.isMeshPhongMaterial || q.transparent) return; mtSeen.add(q); q.specular.setHex(0); q.shininess = 0; }); });
             }
         } catch (eMT) {}
+        try { if (H === _hq && H.mcLooks) _mcLookNow(H, HQ_MC.lookRush); } catch (eML) { console.warn('[HQ] the near colliders under the card failed', eML); }   // THE SOLID LOOK: the buildings round the arrival are solid before the card drops
         H.landed = true;
         H.ready = true;
         _hqRebuildAt = performance.now();   // the room's arrival (2026-09-25): a lock the browser drops as the room settles is never the walker's ESC
@@ -121163,6 +121563,7 @@ const ThreeRenderer = (function () {
         }
         _hqUnbindInput();
         _hq = null;
+        if (!park) H.gone = true;   // THE SOLID LOOK: its colliders still waiting are not built (_mcPump)
         if (!park) {
         try { _hqLodReset(H); } catch (e) {}   // THE LOD LEVELS: every mesh on its full geometry before the hand-over (the battle's camera is close)
         try { _hqInstDrop(H); } catch (e) {}   // THE INSTANCE PASS: the originals draw again before the hand-over / the disposal
@@ -122100,6 +122501,10 @@ const ThreeRenderer = (function () {
             /* THE ROUND WORLDS, as a probe reads them (2026-11-17) */
             plBend: function (x, y, z) { return _ewPlBendJS(x, y, z); }, plFy: function () { return _ewPl.bFy; }, plBattle: function () { return !!_ewPl.battleOn; }, plSpace: function () { var B = _ewPl.bSpace, ch = [], r = B && B.SG; while (r && ch.length < 20) { ch.push((r.name || r.type) + (r === scene ? '=SCENE' : '')); r = r.parent; } return B ? { SG: !!B.SG, ST: !!B.ST, fly: B.fly.length, chain: ch } : null; }, plPick: function (cx, cy) { var h = ThreeCamera.screenToTile(cx, cy, canvas, terrainGroup, objectGroup); return h ? [h.tileX, h.tileY] : null; }, plCanvas: function () { return canvas; },   // THE FIGHT ON A BALL, for a probe
             round: function () { return { live: _ewPl.live, nodes: !!_ewPl.u, ctx: !!_ewPl.ctx, gpu: _ewGpu, anchor: _ewPl.anchor, face: _hq && _hq._plFace, round: _ewPlRound(), U: JSON.parse(JSON.stringify(_EW_PLU)) }; },
+            audit: function (o) { return _hqAudit(o); },
+            mcAt: function (x, z, y) { if (!_hq) return null; var U = _hqUnits(), out = []; _hqBlockersUnder(x, z).forEach(function (b) { if (!b.mc) { out.push({ id: b.id || b.way || b.kind || '', top: _hqBlkTop(b), y: b.y }); return; } var M = b.mc, L = _mcLoc(b, x, z), i = Math.floor((L.x - M.x0) / M.c), j = Math.floor((L.z - M.z0) / M.c), sp = [], oy = b.obj.position.y / U + M.yb; if (i >= 0 && j >= 0 && i < M.nx && j < M.nz) { var k = j * M.nx + i; for (var q = M.off[k]; q < M.off[k + 1]; q += 3) sp.push([+(M.iv[q] * 0.01 + oy).toFixed(2), +(M.iv[q + 1] * 0.01 + oy).toFixed(2), +(M.iv[q + 2] * 0.01 + oy).toFixed(2), +(_mcSurf(M, i, j, q, L.x, L.z) * 0.01 + oy).toFixed(2), _mcGrad(M, i, j, M.iv[q + 2], 1, 0), _mcGrad(M, i, j, M.iv[q + 2], 0, 1)]); } out.push({ id: b.id || '', look: !!b.look, empty: !!M.empty, spans: sp, air: y != null ? !_mcAirSolid(b, x, z, y) : undefined, top: y != null ? _mcTopUnder(b, x, z, y + 0.05, null) : undefined }); }); return out; },   // the colliders under a spot, span by span (a probe's read)
+            airOK: function (x, z, y) { if (!_hq) return null; try { return _hqAirOK(x, z, y); } catch (e) { return 'ERR ' + e.message; } },
+            mcStat: function () { var Ls = (_hq && _hq.mcLooks) || [], st = [0, 0, 0, 0]; Ls.forEach(function (L) { st[L.st]++; }); return Object.assign({ jobs: _mcJobs.length, blockers: _hq ? _hq.blockers.length : 0, looks: Ls.length, lookSt: st }, _mcStat); },   // the mesh colliders built this session (THE SOLID LOOK's: look / lookBytes)   // THE COLLISION AUDIT (2026-12-04): what is drawn against what the walker is told
             rideRaw: function () { return _hq ? { R: _hq.ride, pl: _hq.player, cam: _hq.cam, shell: _hq.room.shell, keys: _hq.keys } : null; },   // a probe's handle on the live rider (2026-11-20: the grinds, the walls)
             teleport: function (o) {
                 if (!_hq || !_hq.player) return false;
