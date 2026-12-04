@@ -10828,6 +10828,8 @@ numbers, not the clock. In the space room the Bridge's stick has you ABOARD at t
 `dev.ship({ x, y, z, yaw, camYaw, pitch })` with `yaw = PI - camYaw`.
 **A NEW FONT DRAWS AS PLAIN SANS IN A PROBE (2026-11-20):** playtest_city.js caches CDN answers in `shots/.cdn-cache/` by URL WITHOUT the query, so every Google font sheet is one file, `fonts.googleapis.com_css2`: after you add a family to an index.html font link the probe still serves the old sheet and the new face never loads. Delete that file before the run. (Seen on the Western Town: Sancreek + Ewert in Arial while Rye, in the old sheet, was right.)
 **STAND ON THE GROUND + A SIGN'S CANVAS (2026-11-20, the branding pass):** a playtest_city.js view takes `"ground": true`: the walker stands on the terrain at x, z (`y` = metres over it), so a raised city street needs no hand-found y (y 0 in Disaster City is under the streets: sea and undersides). `face` 0 looks north (-z), 180 south; a positive `pitch` looks up. `ThreeRenderer.hq.dev.signTex('txt:WORDS|fg|bg|aspect||font')` draws any sign without a room (its `.image` is the canvas): ten signs on a blank page take 20 s, a city run takes 8 min. A sign seen in a plain sans in a probe = its font sheet was late (fixed 11-20: the sign waits and redraws).
+**A VIEW CAN ANSWER WITH DATA (2026-12-04, find-collision.js):** a view with `"dump": "<expression>"` writes the expression's value (a promise is awaited) to `shots/city/<room>_<view>.json`; `"noshot": true` skips its picture. The board stays mounted between views (`_hqRideMem.on`): mount with an eval that reads `ThreeRenderer.hq.dev.rideRaw().R.on` first, a blind `b` key press takes the rider OFF in the second view. NEVER EDIT A GAME SCRIPT WHILE A PROBE RUNS (even `node list-flags.js`): the page re-reads its scripts, sees the changed file and covers every later picture with the red CODE MISMATCH screen (the numbers still come from the copy it loaded).
+
 **THE FAST PROBE (2026-11-16, read this first; it replaces tip 2 and RULE 3 below).** Every harness now launches through
 `probe-fast.js` (`require('./probe-fast.js').launch(chromium, {...})`); a probe you write yourself must do the same. What it does:
 (1) runs Chromium on Mesa llvmpipe under its own Xvfb, 2-4x the frame rate of SwiftShader (`EW_PROBE_GL=swiftshader` = the old
@@ -10910,3 +10912,25 @@ the GPU error count must grow, then stop with THE FREED SHEET HEAL); MODE=dispos
 MODE=sweep lets the budget's own sweep run in the fight (FLAGS=EW_MEM_MB=60). It prints `ThreeRenderer.gpuStatus()`'s GPU error
 count, `ThreeRenderer.freedSheets()` and DEAD: the draws that still bind a destroyed GPU copy. playtest_handover.js now honours
 EW_PROBE_HEADFUL (a field fight on WebGPU in the cloud). Notes: rendering-loading-perf.md "THE FREED SHEET HEAL".
+
+## THE PERF PROBE (2026-12-04) — playtest_perf.js
+The city on the renderer mondo plays on (WebGPU) under a CPU profile, in the cloud. Launch (headful under xvfb: headless WebGPU dies):
+`EW_PROBE_HEADFUL=1 EW_PROBE_GL=webgpu xvfb-run -a node playtest_perf.js site_prebuilt_downtown_streets --at=-357,150 --face=180 --secs=30 --settle=120000 --flags=EW_HQ_NO_SURVEY,EW_HQ_NO_ENCOUNTER --post --nodraw --gpucount --onlyglb='^[a-e]' --w=960 --h=600 --tree=_hqFrame:2,_hqGrassTick:4 --label=<name> --profile=<file.cpuprofile>`
+- `--nodraw` is the point: the render pass draws nothing (draw calls and bundle replays return at once), all JS runs. Without it the
+  software GPU takes 4 s a frame, the room never settles and the profile is all warm-up. The picture is black; read ms and counts.
+- `--onlyglb=<regex>`: the whole city with every model runs the cloud browser out of memory; `'^[a-e]'` = 50K of its 62K meshes.
+- `--settle=120000`: the warm (looks, pipelines, the static batch) goes on for about two minutes after the room is ready.
+- `--at=x,z` is METRES (the lens's "square" x 3.5): his "square -102,53" = `--at=-357,185`. `--eval="ThreeRenderer.hq.skate(true)"` = fast feet.
+- It prints: FRAMES (gaps), PROFILE + TOP SELF + TOP WHOLE (ms a frame), TREE (the profile under a function, by child), WEBGPU CALLS
+  a frame by kind, MASK CHECK (a dry whole read against the mask's kept lists: all zeros = good), the lens's own text.
+- `--grassab='x,z;x,z'`: the grass field grown in slices and whole at each spot, every cell summed: THE SAME FIELD or DIFFERENT.
+- `--fight[=race] --fightsecs=40`: a strike 3.5 m ahead under the profile: every frame gap over 50 ms with its time after the strike,
+  when the battle phase began, when the dissolve was gone, the profile of those seconds, the dip log. No `EW_HQ_NO_ENCOUNTER` then.
+- `--fight2` = BACK to the room and a second strike (what every fight costs, not only the first). A fight run prints UPLOADS (every
+  picture sent to the GPU: which sheet, first time or again, and WHERE IT CAME FROM: made new / a clone / disposed before), BIND
+  GROUPS by second after the strike, the stacks of every texture dispose, bind group and buffer, BUILDS (`--flags=EW_BUILD_COUNT`).
+  Add `EW_HQ_NO_RESIDENTS` to the flags: the units' models always load (`/characters/`), and with every resident's model too the
+  cloud browser runs out of memory. `--alloc` (a walk run) = what a frame allocates, by function.
+- A run is 7-9 minutes (4.5 to load). Never two at once (4 cores; the timings smear). The cloud CPU is about 2.5x slower than his
+  M1 on the parts both readouts name; the mask scan was the exception that found the Firefox cost (see rendering-loading-perf.md
+  "THE STEADY 60, PIECE 1").

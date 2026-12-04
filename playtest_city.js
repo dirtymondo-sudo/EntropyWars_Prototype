@@ -104,6 +104,10 @@ const run = async () => {
         if (s.shot) { const fs1 = path.join(OUT, room + '_' + nm + '_' + si + '.png'); await page.screenshot({ path: fs1, timeout: 180000 }); console.log('SHOT', fs1); } }
       for (const s of (D.steps || [])) for (const k of (s.down || [])) { try { await page.keyboard.up(k); } catch (e) {} }
       lap('drive ' + nm); continue; }
+    /* "dump": "<js expression>" on a view (2026-12-04, the collision audit): its whole answer is written to <room>_<name>.json (a PROBE log line is cut short);
+       "noshot": true = no picture for this view */
+    if (v.dump) { let r = null; try { r = await page.evaluate((js) => { try { return eval(js); } catch (e) { return 'ERR ' + e.message; } }, v.dump); } catch (e) { r = 'gone ' + String(e && e.message).slice(0, 120); } const fj = path.join(OUT, room + '_' + (v.name || 'v') + '.json'); fs.writeFileSync(fj, JSON.stringify(r, null, 1)); console.log('DUMP', fj); lap('dump ' + (v.name || 'v')); }
+    if (v.noshot) continue;
     const f = path.join(OUT, room + '_' + (v.name || 'v') + '.png'); await page.screenshot({ path: f, timeout: 180000 }); lap('shot ' + (v.name || 'v')); console.log('SHOT', f, 'room=' + await page.evaluate(() => (window._hqCurRoom || (ThreeRenderer.hq.dev.room && ThreeRenderer.hq.dev.room()) || '?')));
   }
   console.log('COUNTERS', JSON.stringify(cnt)); console.log('ERRORS', JSON.stringify(errs.slice(0, 8))); console.log('LOGS', JSON.stringify(logs.slice(0, 30))); console.log('PROBES', JSON.stringify(logs.filter(t => /PROBE|diner/i.test(t)).slice(0, 12)));

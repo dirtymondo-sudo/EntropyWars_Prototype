@@ -99881,7 +99881,7 @@ function hqTexBuildingRows(f) {
     /* THE PACK BUILDINGS (2026-11-03): a pack model's height is its own at the footprint's width (its roof slab, its parapet), never the storeys */
     const PK = hqTexbPack(f), H = PK ? PK.roof * w / PK.w : st * R.texStorey;
     const P = (lx, lz) => [_hqR4(f.x + lx * c - lz * s), _hqR4(f.z + lx * s + lz * c)];
-    const hw = w / 2 - t / 2, hd = d / 2 - t / 2, top = PK ? y0 + PK.h * w / PK.w : y0 + H + R.texParapet, of = rel ? f : null;
+    const hw = w / 2 - t / 2, hd = d / 2 - t / 2, top = PK ? y0 + PK.h * w / PK.w : y0 + H + (f.skin === false ? 0.02 : R.texParapet), of = rel ? f : null;   // THE SOLID LOOK (2026-12-04): a `skin: false` row draws no parapet of its own (its look's is solid by its own triangles), so its unseen walls stop at the roof: they stood 0.45 m over it, a lip nobody could see round every such roof
     const C = [P(-hw, -hd), P(hw, -hd), P(hw, hd), P(-hw, hd)], out = [];
     const gw = (a, b, lift) => { const r = { k: 'wall', x0: a[0], z0: a[1], x1: b[0], z1: b[1], t, y: top, ghost: true, rail: false, texb: f.id || true, texbOf: of }; if (lift) r.lift = lift; out.push(r); };
     const D = f.hollow && !hqTexbPrism(f) && !hqTexbPackShut(f) ? hqTexbDoor(f) : null;   // a prism building stays solid (its sprite faces have no doorway to cut); a pack building too
@@ -107533,8 +107533,42 @@ function _hqTExactList(builts, decks, blds) {
     return out.length ? out : null;
 }
 /* the highest exact surface over (x, z) when it stands above the field's `h` → { h, e } (e = the piece, null = the field's own) */
+/* THE EXACT INDEX (2026-12-04, the steady 60 FPS thread; mondo's Disaster City F3: "tick: grass field 5.7 ms" a frame): every height
+   read walked the room's whole exact list (the city: 131 building tiers, flights and decks), and one tuft of grass asks seven
+   heights (its slope is five), a walker's step a dozen. The list is written once (hqTerrainInfo), so its pieces are bucketed once
+   by their own boxes on an 8 m grid, and a read tests only the pieces whose box covers its cell. The same pieces in the same
+   order, so the same answer (checked: 200,000 reads over the city, none differ). A list of 16 or fewer is walked as before.
+   Off: window.EW_EXACT_NO_INDEX (read when a room's list is first asked, never per read). */
+function _hqTExactIndex(E) {
+    let ix = null;
+    if (E.length > 16 && !(typeof window !== 'undefined' && window.EW_EXACT_NO_INDEX)) {
+        let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity, ok = true;
+        for (let k = 0; k < E.length; k++) {
+            const e = E[k];
+            if (!(e.bx0 <= e.bx1) || !(e.bz0 <= e.bz1) || !isFinite(e.bx0) || !isFinite(e.bx1) || !isFinite(e.bz0) || !isFinite(e.bz1)) { ok = false; break; }
+            if (e.bx0 < x0) x0 = e.bx0; if (e.bx1 > x1) x1 = e.bx1; if (e.bz0 < z0) z0 = e.bz0; if (e.bz1 > z1) z1 = e.bz1;
+        }
+        const cell = 8, nx = ok ? Math.floor((x1 - x0) / cell) + 1 : 0, nz = ok ? Math.floor((z1 - z0) / cell) + 1 : 0;
+        if (ok && nx > 0 && nz > 0 && nx * nz <= 400000) {
+            const cells = new Array(nx * nz); let refs = 0;
+            for (let k = 0; k < E.length && refs <= 4000000; k++) {
+                const e = E[k], i0 = Math.floor((e.bx0 - x0) / cell), i1 = Math.floor((e.bx1 - x0) / cell), j0 = Math.floor((e.bz0 - z0) / cell), j1 = Math.floor((e.bz1 - z0) / cell);
+                for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const c = j * nx + i; (cells[c] || (cells[c] = [])).push(e); refs++; }
+            }
+            if (refs <= 4000000) ix = { x0, z0, x1, z1, cell, nx, nz, cells };
+        }
+    }
+    Object.defineProperty(E, '_ewIx', { value: ix, enumerable: false, configurable: true, writable: true });
+    return ix;
+}
 function _hqTExactTop(info, x, z, h) {
-    const E = info.exact; let best = null;
+    let E = info.exact, best = null, ix = E._ewIx;
+    if (ix === undefined) ix = _hqTExactIndex(E);
+    if (ix) {
+        if (!(x >= ix.x0 && x <= ix.x1 && z >= ix.z0 && z <= ix.z1)) return { h, e: null };   // (a NaN read lands here too)
+        E = ix.cells[Math.floor((z - ix.z0) / ix.cell) * ix.nx + Math.floor((x - ix.x0) / ix.cell)];
+        if (!E) return { h, e: null };
+    }
     for (let k = 0; k < E.length; k++) {
         const e = E[k]; if (x < e.bx0 || x > e.bx1 || z < e.bz0 || z > e.bz1) continue;
         if (e.kind === 'box') { if (_hqTRectIn(x, z, e) > 0 && e.y > h - 0.02) { h = Math.max(h, e.y); best = e; } continue; }
@@ -107553,8 +107587,10 @@ function hqTerrainSlope(info, x, z) {
     const dz = (hqTerrainHeight(info, x, z + e) - hqTerrainHeight(info, x, z - e)) / (2 * e);
     return Math.hypot(dx, dz);
 }
-function hqTerrainFluidAt(info, x, z) {
-    for (const f of info.fluids) {
+/* list (2026-12-04, the grass field's cells): the fluids to read in place of the room's every one (a cell hands the few whose water can reach
+   it: a river's every point was walked for every tuft of the city). The sea and the answer's shape are the same. */
+function hqTerrainFluidAt(info, x, z, list) {
+    for (const f of (list || info.fluids)) {
         let inF = false;
         if (f.gq) inF = hqFluidGridDin(f.gq, x, z) >= 0;   // THE SQUARE WATER
         else if (f.kind === 'pool') inF = _hqTEllipse(x, z, f) <= 1;

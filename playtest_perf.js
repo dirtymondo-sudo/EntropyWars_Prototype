@@ -1,0 +1,280 @@
+// playtest_perf.js — THE PERF PROBE (2026-12-04, the steady 60 FPS thread). Repo-only dev tooling.
+// A walked room on the renderer mondo plays on (WebGPU), a real key held for N seconds under a CPU profile, then:
+//   the game's own perf lens text, the profile's top functions (self + whole), the WebGPU calls a frame by kind
+//   (what Firefox pays an IPC message for), and the frame gaps (middle, p95, worst).
+//   node playtest_perf.js <room> [--at=x,z] [--face=deg] [--secs=20] [--keys=w,Shift] [--gpu=webgpu|webgl2|webgl]
+//        [--flags=EW_A,EW_B] [--pre=<js>] [--eval=<js run after the teleport>] [--post] [--gpucount] [--top=40]
+//        [--profile=<file.cpuprofile>] [--label=<name>] [--turn=<px of mouse a second>] [--onlyglb=<regex>]
+//        [--nodraw] (the pass draws nothing, the JS all runs: the way to a settled profile on a software GPU)
+//        [--tree=_hqFrame,renderScene[:depth]] (the profile under a function, by child)
+//        [--alloc] [--grassab=x,z;x,z] (the grass field grown in slices and whole at each spot: the same field? each build's time)
+//        [--fight[=race]] [--fightsecs=12] [--fight2] (a strike under the profile: how long the page stood still, and on what)
+//   EW_PROBE_GL=webgpu (probe-fast.js) runs WebGPU on SwiftShader: the picture is black, the numbers are real JS.
+// The cloud's frame RATE says nothing (a software GPU); read ms of JS a frame and counts. See PLAYTEST_NOTES "THE PERF PROBE".
+const fs = require('fs'), path = require('path');
+const REPO = __dirname;
+const { chromium } = require(path.join(REPO, 'node_modules/playwright'));
+const fast = require('./probe-fast.js');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const T0 = Date.now(), lap = (l) => console.log('TIME ' + ((Date.now() - T0) / 1000).toFixed(1) + ' s  ' + l);
+const NPM_MIRROR = [
+  [/\/three\.js\/r128\/three\.min\.js$/, 'three/build/three.min.js'], [/\/three@0\.128\.0\/(examples\/js\/.+)$/, 'three/$1'],
+  [/\/socket\.io\.min\.js$/, 'socket.io/client-dist/socket.io.min.js'], [/\/react\.production\.min\.js$/, 'react/umd/react.production.min.js'],
+  [/\/react-dom\.production\.min\.js$/, 'react-dom/umd/react-dom.production.min.js'], [/\/THREE\.MeshLine\.js$/, 'three.meshline/src/THREE.MeshLine.js'],
+];
+const CT = { '.js': 'application/javascript', '.css': 'text/css' };
+const args = process.argv.slice(2).filter(a => !a.startsWith('--')), flags = process.argv.slice(2).filter(a => a.startsWith('--'));
+const flag = (k, d) => { const f = flags.find(x => x === '--' + k || x.startsWith('--' + k + '=')); if (!f) return d; const i = f.indexOf('='); return i < 0 ? true : f.slice(i + 1); };
+const room = args[0] || 'site_prebuilt_downtown_streets';
+const SECS = Number(flag('secs', 20)), TOP = Number(flag('top', 40)), GPU = String(flag('gpu', 'webgpu'));
+const AT = String(flag('at', '')).split(',').map(Number), KEYS = String(flag('keys', 'w,Shift')).split(',').filter(Boolean);
+const LABEL = String(flag('label', 'run'));
+const ONLY_GLB = flag('onlyglb', '') ? new RegExp(String(flag('onlyglb', '')), 'i') : null;
+
+/* --nodraw: the render pass draws nothing (its draw calls and its bundle replays return at once), every line of JS still runs.
+   A software GPU takes seconds to draw the city (6.8M triangles a frame), so its frames never settle and the profile is all
+   warm-up; with the pass empty the page runs at the speed of its own JS, which is the thing a profile is read for. */
+/* MASK CHECK: what a whole read of the scene would find against what the mask's kept lists hold (three-post.js maskScanCheck; all zeros = nothing left behind) */
+const maskCheck = async (page, label) => { try { console.log('MASK CHECK ' + label + ' ' + JSON.stringify(await page.evaluate(() => { const out = {}; try { const a = ThreeRenderer.hq.dev.hqScene && ThreeRenderer.hq.dev.hqScene(); if (a) out.walk = ThreePost.maskScanCheck(a); } catch (e) { out.walk = 'ERR ' + e.message; } try { const b = ThreeRenderer.hq.dev.scene && ThreeRenderer.hq.dev.scene(); if (b) out.battle = ThreePost.maskScanCheck(b); } catch (e) { out.battle = 'ERR ' + e.message; } try { out.last = ThreePost.maskScanCheck(); } catch (e) { out.last = 'ERR ' + e.message; } out.stats = ThreePost.maskScanStats(); return out; }))); } catch (e) { console.log('MASK CHECK ' + label + ' failed ' + String(e.message).slice(0, 200)); } };
+/* --tree: the profile under one function, by child (merged over every place the function appears) */
+function tree(P, frames, fn, depth) {
+  const byId = new Map(); P.nodes.forEach(n => byId.set(n.id, n));
+  const self = new Map(); for (let i = 0; i < P.samples.length; i++) self.set(P.samples[i], (self.get(P.samples[i]) || 0) + P.timeDeltas[i] / 1000);
+  const whole = new Map(); const calc = (n) => { let w = self.get(n.id) || 0; (n.children || []).forEach(c => { w += calc(byId.get(c)); }); whole.set(n.id, w); return w; }; calc(P.nodes[0]);
+  const nm = (n) => (n.callFrame.functionName || '(anon)') + ' ' + (n.callFrame.url || '').split('/').pop().split('?')[0] + ':' + (n.callFrame.lineNumber + 1);
+  const f = Math.max(1, frames), min = Number(flag('treemin', 0.15));
+  const hits = P.nodes.filter(n => (n.callFrame.functionName || '(anon)') === fn);
+  console.log('TREE ' + fn + ': ' + (hits.reduce((s, n) => s + whole.get(n.id), 0) / f).toFixed(2) + ' ms/frame');
+  const merge = (nodes, d, ind) => { const m = new Map(); let ss = 0;
+    nodes.forEach(n => { ss += self.get(n.id) || 0; (n.children || []).forEach(c => { const cn = byId.get(c), k = nm(cn), e = m.get(k) || { w: 0, nodes: [] }; e.w += whole.get(c); e.nodes.push(cn); m.set(k, e); }); });
+    if (ss / f >= min) console.log(ind + (ss / f).toFixed(2).padStart(9) + '  (self)');
+    [...m.entries()].sort((a, b) => b[1].w - a[1].w).forEach(([k, e]) => { if (e.w / f < min) return; console.log(ind + (e.w / f).toFixed(2).padStart(9) + '  ' + k); if (d > 1) merge(e.nodes, d - 1, ind + '    '); }); };
+  merge(hits, depth, '  ');
+}
+const GPU_NODRAW = () => {
+  const P = window.GPURenderPassEncoder && window.GPURenderPassEncoder.prototype; if (!P) return;
+  ['draw', 'drawIndexed', 'drawIndirect', 'drawIndexedIndirect', 'executeBundles'].forEach((k) => { if (typeof P[k] === 'function') P[k] = function () {}; });
+  window.__ewNoDraw = true;
+};
+/* the WebGPU calls, counted by kind (an init script: before three makes its device) */
+const GPU_COUNT = () => {
+  const C = window.__ewGpuCalls = {}; window.__ewGpuBytes = 0;
+  const wrap = (proto, cls) => { if (!proto) return; Object.getOwnPropertyNames(proto).forEach((k) => { let d; try { d = Object.getOwnPropertyDescriptor(proto, k); } catch (e) { return; } if (!d || typeof d.value !== 'function' || k === 'constructor') return; const f = d.value, nm = cls + '.' + k;
+    proto[k] = function () { C[nm] = (C[nm] || 0) + 1; if (k === 'writeBuffer') { const a = arguments[2], n = arguments[4]; window.__ewGpuBytes += (n != null ? n * (a && a.BYTES_PER_ELEMENT || 1) : (a && a.byteLength) || 0); } return f.apply(this, arguments); }; }); };
+  ['GPUDevice', 'GPUQueue', 'GPUCommandEncoder', 'GPURenderPassEncoder', 'GPURenderBundleEncoder', 'GPUComputePassEncoder', 'GPUBuffer', 'GPUTexture'].forEach((n) => { if (window[n]) wrap(window[n].prototype, n.replace(/^GPU/, '')); });
+};
+
+function analyze(profile, frames) {
+  const nodes = new Map(); profile.nodes.forEach(n => nodes.set(n.id, n));
+  const parent = new Map(); profile.nodes.forEach(n => (n.children || []).forEach(c => parent.set(c, n.id)));
+  const self = new Map(); let total = 0;
+  const dts = profile.timeDeltas || [];
+  profile.samples.forEach((id, i) => { const dt = (dts[i] || 0) / 1000; self.set(id, (self.get(id) || 0) + dt); total += dt; });
+  const key = (n) => { const cf = n.callFrame, u = (cf.url || '').split('/').pop().split('?')[0]; return (cf.functionName || '(anon)') + ' ' + u + ':' + (cf.lineNumber + 1); };
+  const bySelf = new Map(), byIncl = new Map();
+  let idle = 0, gc = 0, program = 0;
+  self.forEach((ms, id) => {
+    const n = nodes.get(id), fn = n.callFrame.functionName;
+    if (fn === '(idle)') { idle += ms; return; } if (fn === '(garbage collector)') gc += ms; if (fn === '(program)') program += ms;
+    const k = key(n); bySelf.set(k, (bySelf.get(k) || 0) + ms);
+    const seen = new Set(); for (let q = id; q != null; q = parent.get(q)) { const kk = key(nodes.get(q)); if (seen.has(kk)) continue; seen.add(kk); byIncl.set(kk, (byIncl.get(kk) || 0) + ms); }
+  });
+  const f = Math.max(1, frames), row = (a) => a.map(([k, ms]) => '  ' + (ms / f).toFixed(2).padStart(7) + ' ms/frame  ' + (100 * ms / (total - idle)).toFixed(1).padStart(5) + ' %  ' + k).join('\n');
+  const top = (m, n) => [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, n);
+  console.log('PROFILE ' + LABEL + ': ' + total.toFixed(0) + ' ms sampled, idle ' + idle.toFixed(0) + ', busy ' + (total - idle).toFixed(0) + ' (' + ((total - idle) / f).toFixed(1) + ' ms a frame over ' + frames + ' frames), GC ' + (gc / f).toFixed(2) + ' ms/frame, (program) ' + (program / f).toFixed(2) + ' ms/frame');
+  console.log('TOP SELF (' + TOP + ')\n' + row(top(bySelf, TOP)));
+  console.log('TOP WHOLE (' + (TOP + 30) + ')\n' + row(top(byIncl, TOP + 30)));
+}
+
+const run = async () => {
+  const proxy = process.env.HTTPS_PROXY || process.env.https_proxy || null;
+  const browser = await fast.launch(chromium, { headless: !process.env.EW_PROBE_HEADFUL, executablePath: fast.EXE, proxy: proxy ? { server: proxy, bypass: 'localhost,127.0.0.1' } : undefined, args: ['--no-sandbox', '--disable-dev-shm-usage', '--ignore-certificate-errors'] });
+  const context = await browser.newContext({ ignoreHTTPSErrors: true, viewport: { width: Number(flag('w', 1280)), height: Number(flag('h', 800)) }, deviceScaleFactor: Number(flag('dpr', 1)) });
+  const CACHE = process.env.EW_CDN_CACHE || path.join(REPO, 'shots/.cdn-cache'); fs.mkdirSync(CACHE, { recursive: true });
+  await context.route('**/*', async (route) => {
+    const url = route.request().url(); let u; try { u = new URL(url); } catch (e) { return route.continue(); }
+    if (u.hostname === 'localhost' || u.hostname === '127.0.0.1') return route.continue();
+    const base = path.basename(u.pathname), ext = path.extname(base).toLowerCase();
+    if (ONLY_GLB && ext === '.glb' && !ONLY_GLB.test(base) && !/\/characters\//i.test(u.pathname)) return route.fulfill({ status: 404, body: '' });   // --onlyglb=<regex>: the whole city with every model runs the cloud browser out of memory (characters always load: a fight needs its units)
+    for (const [re, target] of NPM_MIRROR) { const m = re.exec(u.pathname); if (m) { const abs = path.join(REPO, 'node_modules', target.replace(/\$(\d)/g, (_, i) => m[Number(i)])); if (fs.existsSync(abs)) return route.fulfill({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(abs) }); } }
+    if (base === 'ASSET_MANIFEST.json' && fs.existsSync(path.join(REPO, base))) return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(path.join(REPO, base)) });
+    if ((ext === '.js' || ext === '.css') && fs.existsSync(path.join(REPO, base))) return route.fulfill({ status: 200, contentType: CT[ext], body: fs.readFileSync(path.join(REPO, base)) });
+    if (/\/terrain\/urban\//.test(u.pathname) && ext === '.png') { const b2 = decodeURIComponent(base); for (const c of [path.join(REPO, 'textures', b2), path.join(REPO, b2)]) if (fs.existsSync(c)) return route.fulfill({ status: 200, contentType: 'image/png', body: fs.readFileSync(c) }); }
+    if (/^https?:/.test(url)) {
+      const key = (u.hostname + u.pathname).replace(/[^a-zA-Z0-9._-]/g, '_'), cf = path.join(CACHE, key), cm = cf + '.meta';
+      if (fs.existsSync(cf) && fs.existsSync(cm)) return route.fulfill({ status: 200, contentType: fs.readFileSync(cm, 'utf8'), headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(cf) });
+      try {
+        const resp = await route.fetch(); const body = await resp.body(); const ctype = resp.headers()['content-type'] || 'application/octet-stream';
+        if (resp.status() === 200 && body.length) { try { fs.writeFileSync(cf, body); fs.writeFileSync(cm, ctype); } catch (e) {} }
+        return route.fulfill({ status: resp.status(), contentType: ctype, headers: { 'access-control-allow-origin': '*' }, body });
+      } catch (e) { return route.fulfill({ status: 404, body: '' }); }
+    }
+    return route.continue();
+  });
+  const page = await context.newPage(); const errs = [], logs = [];
+  page.on('crash', () => { console.log('PAGE CRASHED — last logs:', JSON.stringify(logs.slice(-6))); });
+  if (flag('flags', '')) await page.addInitScript((fl) => { fl.split(',').forEach(k => { if (k) window[k] = true; }); }, String(flag('flags', '')));
+  if (flag('nodraw', false)) await page.addInitScript(GPU_NODRAW);
+  if (flag('gpucount', false)) await page.addInitScript(GPU_COUNT);
+  page.on('pageerror', e => errs.push(String(e && e.message || e).slice(0, 300)));
+  page.on('console', m => { const t = m.text(); if (process.env.EW_LIVE_LOG && /\[HQ\]|\[EW/.test(t)) console.log('LIVE', t.slice(0, 300)); if (/\[HQ\] PROBE|device was lost|GPU device/i.test(t)) logs.push(t.slice(0, 400)); });
+  await page.goto('http://localhost:3000/?hq&nomenu3d&ew_gpu=' + GPU, { waitUntil: 'commit', timeout: 60000 });
+  const t0 = Date.now(); let ok = false;
+  while (Date.now() - t0 < 120000) { try { const st = await page.evaluate(() => [document.readyState, typeof window._hqEnter, typeof ThreeRenderer !== 'undefined' && !!ThreeRenderer.hq]); if (st[1] === 'function' && st[2]) { ok = true; break; } } catch (e) {} await sleep(800); }
+  if (!ok) { console.log('page never ready', errs.slice(0, 5)); await browser.close(); process.exit(1); }
+  await page.evaluate((post) => { window.EW_HQ_NO_POST = !post; window.EW_HQ_DEBUG = true; window.EW_DISABLE_CAST = true; window.EW_HQ_VARIANT = 'none'; }, !!flag('post', false));
+  if (flag('pre', false)) await page.evaluate((js) => { try { eval(js); } catch (e) { console.log('[HQ] PROBE pre failed ' + e.message); } }, String(flag('pre', '')));
+  await page.evaluate((room) => { window._hqEnter({ from: 'play', room }); }, room);
+  lap('entering ' + room);
+  const rdy = await fast.roomReady(page, { timeout: Number(flag('wait', 420000)) });
+  if (!rdy.ok) console.log('ROOM NOT READY');
+  lap('room ready');
+  await page.evaluate(() => { for (const id of ['hqLoad', 'hqPrompt', 'hqStrip', 'hqToast']) { const h = document.getElementById(id); if (h) h.style.display = 'none'; } });
+  if (AT.length >= 2 && isFinite(AT[0])) await page.evaluate((v) => { try { if (window._hqPauseDrop) window._hqPauseDrop(); if (window._hqResume) window._hqResume(); } catch (e) {} ThreeRenderer.hq.dev.teleport(v); }, { x: AT[0], z: AT[1], ground: true, y: 0.1, face: Number(flag('face', 180)), pitch: -0.18, fp: false, dist: 4.2 });
+  if (flag('eval', false)) await page.evaluate((js) => { try { eval(js); } catch (e) { console.log('[HQ] PROBE eval failed ' + e.message); } }, String(flag('eval', '')));
+  await page.evaluate(() => { try { ThreeRenderer.perfLens.toggle(true); const el = document.getElementById('ewPerfLens'); if (el) el.style.display = 'none'; } catch (e) {} });
+  await fast.settle(page, Number(flag('settle', 6000)));
+  lap('settled; status ' + JSON.stringify(await page.evaluate(() => { try { return ThreeRenderer.gpuStatus ? ThreeRenderer.gpuStatus() : null; } catch (e) { return String(e); } })).slice(0, 300));
+  /* --grassab=x,z;x,z;…  THE GRASS, SLICED AGAINST WHOLE: at each spot the field is grown twice (the cell in slices, then
+     window.EW_HQ_GRASS_WHOLE_CELL = the old whole-cell build) and every cell's corners and colours are summed: the two fields must be
+     the same field. Prints each build's time and its longest tick. */
+  if (flag('grassab', false)) {
+    const spots = String(flag('grassab', '')).split(';').map(t => t.split(',').map(Number)).filter(v => v.length >= 2 && isFinite(v[0]));
+    const grow = async (whole) => {
+      await page.evaluate((w) => { window.EW_HQ_GRASS_WHOLE_CELL = !!w; window._ewHqGrass = null; window.EW_HQ_GRASS.flush(); }, whole);
+      let calm = 0, st = null; const t0 = Date.now();
+      while (Date.now() - t0 < 180000 && calm < 4) { await sleep(700); st = await page.evaluate(() => window._ewHqGrass); calm = (st && st.cells > 0 && st.waiting === 0) ? calm + 1 : 0; }
+      const sum = await page.evaluate(() => { const out = {}; let n = 0; let root = ThreeRenderer.hq.dev.playerGroup(); while (root && root.parent) root = root.parent;
+        (root || { traverse() {} }).traverse((o) => { if (!o.isMesh || o.name !== 'ew_hq_grass') return; n++; const g = o.geometry, bs = g.boundingSphere, P = g.attributes.position.array, C = g.attributes.color.array, A = g.attributes.aGg.array; let sp = 0, sc2 = 0, sa = 0;
+          for (let i = 0; i < P.length; i++) sp += P[i] * ((i % 7) + 1); for (let i = 0; i < C.length; i++) sc2 += C[i] * ((i % 5) + 1); for (let i = 0; i < A.length; i++) sa += A[i] * ((i % 3) + 1);
+          out[bs.center.x.toFixed(2) + ',' + bs.center.z.toFixed(2) + ',' + bs.radius.toFixed(3) + ',' + P.length] = [sp, sc2, sa]; });
+        return { n, out }; });
+      return { st, sum, secs: (Date.now() - t0) / 1000 };
+    };
+    for (const sp of spots) {
+      await page.evaluate((v) => { ThreeRenderer.hq.dev.teleport(v); }, { x: sp[0], z: sp[1], ground: true, y: 0.1, face: 0, pitch: -0.18, fp: false, dist: 4.2 });
+      await sleep(3000);
+      const A = await grow(false), B = await grow(true);
+      const ka = Object.keys(A.sum.out), kb = Object.keys(B.sum.out); let diff = 0, miss = 0;
+      ka.forEach((k) => { const b = B.sum.out[k]; if (!b) { miss++; return; } const a = A.sum.out[k]; if (a[0] !== b[0] || a[1] !== b[1] || a[2] !== b[2]) diff++; });
+      kb.forEach((k) => { if (!A.sum.out[k]) miss++; });
+      const row = (r) => r.st ? (r.st.cells + ' cells, ' + r.st.tufts + ' tufts, ' + r.st.tris + ' tris, built in ' + r.st.spentMs + ' ms of ticks (' + r.secs.toFixed(1) + ' s), longest tick ' + r.st.worstMs + ' ms' + (r.st.slices != null ? ', ' + r.st.slices + ' cells cut by the clock' : '')) : 'no field';
+      console.log('GRASS A/B at ' + sp.join(',') + ': ' + ((diff || miss || !ka.length) ? 'DIFFERENT (' + diff + ' cells differ, ' + miss + ' missing on a side)' : 'THE SAME FIELD (' + ka.length + ' cells, every corner and colour)') + '\n  sliced: ' + row(A) + '\n  whole:  ' + row(B));
+    }
+    await page.evaluate(() => { window.EW_HQ_GRASS_WHOLE_CELL = false; window.EW_HQ_GRASS.flush(); });
+    if (AT.length >= 2 && isFinite(AT[0])) await page.evaluate((v) => { ThreeRenderer.hq.dev.teleport(v); }, { x: AT[0], z: AT[1], ground: true, y: 0.1, face: Number(flag('face', 180)), pitch: -0.18, fp: false, dist: 4.2 });
+    await sleep(8000);
+  }
+  /* --fight[=race]  THE FIGHT'S START: a strike 3.5 m in front of the walker under a CPU profile. Prints how long the page stood still
+     (every frame gap over 50 ms with its time after the strike), when the battle's phase began and when the dissolve was gone, then the
+     profile of those seconds (TOP + --tree). --fightsecs=N (12) the seconds recorded after the strike; --fight2 = a second strike
+     after BACK (what a fight costs once its looks are built). */
+  if (flag('fight', false)) {
+    const race = flag('fight', true) === true ? 'dinosaur' : String(flag('fight', 'dinosaur')), FS = Number(flag('fightsecs', 12));
+    /* THE UPLOAD LOG: every picture the GPU is sent from here on (which sheet, its size, first time or again, how long) and every
+       pipeline made; a strike prints what its seconds asked for */
+    await page.evaluate(() => { try {
+      const R = ThreeRenderer.hq.dev.renderer(), B = R.backend, U = window.__ewUp = { rows: [], pipes: [] };
+      const desc = (tx) => { try { const im = tx.image, src = (im && typeof im.src === 'string') ? (im.src.slice(0, 5) === 'data:' ? 'data-url' : im.src.split('?')[0].split('/').slice(-2).join('/')) : '';
+        const kind = !im ? 'none' : (im instanceof HTMLCanvasElement) ? 'canvas' : (typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap) ? 'bitmap' : (im instanceof HTMLImageElement) ? 'img' : im.data ? 'data' : 'other';
+        return (tx.name ? '"' + String(tx.name).slice(0, 40) + '" ' : '') + (src ? src.slice(-50) + ' ' : '') + (im && im.width ? im.width + 'x' + im.height + ' ' : '') + kind + (tx.isCompressedTexture ? ' compressed' : '') + (tx.generateMipmaps ? ' +mips' : '') + (tx.isRenderTargetTexture ? ' RT' : ''); } catch (e) { return '?'; } };
+      ['updateTexture', 'generateMipmaps', 'createTexture'].forEach((k) => { const f = B[k]; if (typeof f !== 'function') return;
+        B[k] = function (tx) { let again = null; try { const td = R._textures && R._textures.get(tx); again = !!(td && td.initialized === true); } catch (e) {}
+          const t0 = performance.now(); try { return f.apply(this, arguments); } finally { U.rows.push([t0, performance.now() - t0, k, again, tx && tx.uuid, tx && tx.version, desc(tx), tx ? (tx.__ewDi ? 'disposed before' : tx.__ewCl ? 'a clone' : 'made new') : '?']); } }; });
+      const sig = (skip, n) => String(new Error().stack).split('\n').slice(skip, skip + n).map(l => l.trim().replace(/^at /, '').replace(/\(?https?:\/\/[^)\s]*\/([^\/)?\s]+?)(\?[^:)\s]*)?:(\d+):\d+\)?/, '$1:$3')).join(' < ');
+      U.clones = {}; U.disp = {}; U.bgs = {}; U.bufs = {};
+      const TP = THREE.Texture.prototype, c0 = TP.clone, d0 = TP.dispose;
+      TP.clone = function () { const t = c0.apply(this, arguments); try { const g = sig(3, 7); t.__ewCl = g; U.clones[g] = (U.clones[g] || 0) + 1; } catch (e) {} return t; };
+      TP.dispose = function () { try { const g = sig(3, 7); this.__ewDi = g; U.disp[g] = (U.disp[g] || 0) + 1; } catch (e) {} return d0.apply(this, arguments); };
+      const D = B.device; ['createRenderPipeline', 'createRenderPipelineAsync', 'createShaderModule', 'createBindGroup', 'createBuffer', 'createTexture'].forEach((k) => { const f = D[k]; if (typeof f !== 'function') return; U[k] = 0;
+        D[k] = function () { U[k]++; U.pipes.push([performance.now(), k]); if ((k === 'createBindGroup' && U[k] % 40 === 0) || (k === 'createBuffer' && U[k] % 8 === 0)) { try { const g = sig(3, 9), M = k === 'createBuffer' ? U.bufs : U.bgs; M[g] = (M[g] || 0) + 1; } catch (e) {} } return f.apply(this, arguments); }; });
+    } catch (e) { window.__ewUp = { err: String(e.message) }; } });
+    const upLog = async (label, at) => { try { const r = await page.evaluate((at) => { const U = window.__ewUp; if (!U || U.err) return { err: U && U.err }; const rows = U.rows.filter(x => x[0] >= at), pipes = U.pipes.filter(x => x[0] >= at); const cnt = {}; pipes.forEach(x => cnt[x[1]] = (cnt[x[1]] || 0) + 1); const out = { rows, cnt, pipesT: pipes.map(x => [x[0] - at, x[1]]), clones: U.clones, disp: U.disp, bgs: U.bgs, bufs: U.bufs }; U.clones = {}; U.disp = {}; U.bgs = {}; U.bufs = {}; return out; }, at);
+      if (r.err) { console.log('UPLOADS ' + label + ' failed ' + r.err); return; }
+      const by = {}; r.rows.forEach((x) => { const k = x[2] + (x[3] ? ' AGAIN' : ' first'); const e = by[k] || (by[k] = [0, 0]); e[0]++; e[1] += x[1]; });
+      console.log('UPLOADS ' + label + ': ' + Object.entries(by).map(([k, e]) => k + ' ' + e[0] + 'x ' + e[1].toFixed(0) + ' ms').join(' · ') + ' · device calls ' + JSON.stringify(r.cnt));
+      const tex = {}; r.rows.forEach((x) => { const k = x[6] + (x[3] ? ' AGAIN' : ''); const e = tex[k] || (tex[k] = [0, 0, x[0] - at]); e[0]++; e[1] += x[1]; });
+      console.log(Object.entries(tex).sort((a, b) => b[1][1] - a[1][1]).slice(0, 40).map(([k, e]) => '  ' + e[1].toFixed(0).padStart(6) + ' ms  ' + e[0] + 'x  +' + Math.round(e[2]) + ' ms  ' + k).join('\n'));
+      const org = {}; r.rows.forEach((x) => { if (x[2] !== 'updateTexture') return; const e = org[x[7]] || (org[x[7]] = [0, 0]); e[0]++; e[1] += x[1]; });
+      console.log('  WHERE THE SHEETS CAME FROM: ' + Object.entries(org).map(([k, e]) => k + ' ' + e[0] + 'x ' + e[1].toFixed(0) + ' ms').join(' · '));
+      const perSec = {}; r.pipesT.forEach((x) => { if (x[1] !== 'createBindGroup') return; const k = Math.floor(x[0] / 1000); perSec[k] = (perSec[k] || 0) + 1; });
+      console.log('  BIND GROUPS by second after the strike: ' + Object.keys(perSec).sort((a, b) => a - b).map(k => k + 's:' + perSec[k]).join(' '));
+      const top = (m, n) => Object.entries(m || {}).sort((a, b) => b[1] - a[1]).slice(0, n).map(e => '    ' + String(e[1]).padStart(5) + 'x  ' + e[0]).join('\n');
+      console.log('  TEXTURE CLONES since the last print (by stack):\n' + top(r.clones, 8) + '\n  TEXTURE DISPOSES (by stack):\n' + top(r.disp, 8) + '\n  BIND GROUP stacks (1 in 40):\n' + top(r.bgs, 8) + '\n  BUFFER stacks (1 in 8):\n' + top(r.bufs, 6));
+    } catch (e) { console.log('UPLOADS ' + label + ' failed ' + String(e.message).slice(0, 200)); } };
+    const strike = async (label) => {
+      await page.evaluate(() => { window.__ewF = { gaps: [], at: 0, battle: 0, clear: 0, last: 0 }; const F = window.__ewF; const f = (t) => { const n = performance.now(); if (F.last) F.gaps.push([n, n - F.last]); F.last = n;
+        try { if (F.at && !F.battle && typeof GAME !== 'undefined' && GAME.state && GAME.state.phase === 'battle') F.battle = n; if (F.at && F.battle && !F.clear && !document.querySelector('.hq-dissolve')) F.clear = n; } catch (e) {}
+        if (!F.stop) requestAnimationFrame(f); }; requestAnimationFrame(f); });
+      const cdp = await context.newCDPSession(page); await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 250 });
+      await sleep(2500);
+      await page.evaluate(() => { const b = window.EW_BUILD_COUNT; window.__ewBC0 = (b && b !== true) ? Object.assign({}, b) : {}; window.EW_WHY_PASS = []; });   // (--flags=EW_BUILD_COUNT: what the fight builds, by name)
+      await cdp.send('Profiler.start');
+      const fired = await page.evaluate((race) => { try { const g = ThreeRenderer.hq.dev.playerGroup().position, x = g.x / 73, z = g.z / 73 + 3.5, y = g.y / 73; window.__ewF.at = performance.now(); window._hqEncounterFire({ target: { kind: 'npc', id: 'probe-1', race, x, z, y }, x, z, y, gesture: 'attack' }); return 'fired'; } catch (e) { return 'ERR ' + e.message; } }, race);
+      await sleep(FS * 1000);
+      const { profile } = await cdp.send('Profiler.stop'); await cdp.detach();
+      const F = await page.evaluate(() => { const F = window.__ewF; F.stop = true; return { at: F.at, battle: F.battle, clear: F.clear, gaps: F.gaps, phase: (typeof GAME !== 'undefined' && GAME.state) ? GAME.state.phase : null }; });
+      const after = F.gaps.filter(g => g[0] > F.at), before = F.gaps.filter(g => g[0] <= F.at).map(g => g[1]).sort((a, b) => a - b);
+      const long = after.filter(g => g[1] >= 50).map(g => '+' + Math.round(g[0] - g[1] - F.at) + ' ms: ' + Math.round(g[1]) + ' ms');
+      const stood = after.filter(g => g[1] >= 50).reduce((s0, g) => s0 + g[1], 0), worst = after.reduce((m, g) => Math.max(m, g[1]), 0);
+      console.log('FIGHT ' + label + ' (' + race + ', ' + fired + '): battle phase +' + (F.battle ? Math.round(F.battle - F.at) : '?') + ' ms · dissolve gone +' + (F.clear ? Math.round(F.clear - F.at) : '?') + ' ms · phase now ' + F.phase +
+        '\n  the walk before it: middle gap ' + (before.length ? before[before.length >> 1].toFixed(1) : '?') + ' ms · after the strike: ' + after.length + ' frames in ' + FS + ' s, longest gap ' + Math.round(worst) + ' ms, ' + Math.round(stood) + ' ms in gaps over 50 ms' +
+        '\n  gaps over 50 ms (time after the strike: length): ' + (long.join(' | ') || 'none'));
+      if (flag('profile', false)) fs.writeFileSync(String(flag('profile', '')).replace(/(\.cpuprofile)?$/, '-' + label + '.cpuprofile'), JSON.stringify(profile));
+      analyze(profile, 1);
+      if (flag('tree', false)) String(flag('tree', '')).split(',').filter(Boolean).forEach((t) => { const [fn, d] = t.split(':'); tree(profile, 1, fn, Number(d) || 2); });
+      await upLog(label, F.at);
+      try { const bc = await page.evaluate(() => { const b = window.EW_BUILD_COUNT, z = window.__ewBC0 || {}; if (!b || b === true) return null; const rows = []; for (const k in b) { const d = (b[k] | 0) - (z[k] | 0); if (d > 0) rows.push([k, d]); } rows.sort((x, y) => y[1] - x[1]); return { rows, pass: (window.EW_WHY_PASS || []).slice(0, 14) }; });
+        if (bc) { let n = 0; bc.rows.forEach(r => n += r[1]); console.log('BUILDS ' + label + ': ' + n + ' shader builds of ' + bc.rows.length + ' kinds\n' + bc.rows.slice(0, 45).map(r => '  ' + String(r[1]).padStart(4) + 'x  ' + r[0]).join('\n') + '\n  WHY PASS:\n    ' + bc.pass.join('\n    ')); } } catch (e) {}
+      await maskCheck(page, 'fight ' + label);
+      try { console.log('DIP LOG ' + label + '\n' + (await page.evaluate(() => { const t = ThreeRenderer.perfLens.text() || ''; const i = t.indexOf('Dips this session'); return i >= 0 ? t.slice(i, i + 2600) : t.slice(0, 600); }))); } catch (e) {}
+    };
+    await strike('first');
+    if (flag('fight2', false)) {
+      console.log('BACK ' + JSON.stringify(await page.evaluate(() => { try { const st = GAME.state; st.units.forEach((u) => { if (String(u.id).indexOf('2-') === 0) { u.hp = 0; u.dead = true; } }); if (typeof checkWin === 'function') checkWin(); return st.phase; } catch (e) { return 'ERR ' + e.message; } })));
+      await sleep(9000);
+      console.log('BACK2 ' + JSON.stringify(await page.evaluate(() => { try { const b = [...document.querySelectorAll('button')].filter(x => /BACK TO|CONTINUE|RETURN/i.test(x.textContent || '') && x.offsetParent); if (b[0]) { b[0].click(); return (b[0].textContent || '').trim().slice(0, 40); } return 'no button: ' + [...document.querySelectorAll('button')].filter(x => x.offsetParent).map(x => (x.textContent || '').trim().slice(0, 18)).slice(0, 12).join(' / '); } catch (e) { return 'ERR ' + e.message; } })));
+      await fast.roomReady(page, { timeout: 240000 }); await sleep(15000);
+      await strike('second');
+    }
+    console.log('ERRORS', JSON.stringify(errs.slice(0, 8))); console.log('LOGS', JSON.stringify(logs.slice(0, 20)));
+    await browser.close();
+    return;
+  }
+  /* frame gaps: a rAF chain of our own beside the game's */
+  await page.evaluate(() => { window.__ewGaps = []; let last = 0; const f = (t) => { if (last) window.__ewGaps.push(t - last); last = t; (window.__ewRawRaf || requestAnimationFrame)(f); }; (window.__ewRawRaf || requestAnimationFrame)(f); if (window.__ewGpuCalls) { for (const k in window.__ewGpuCalls) delete window.__ewGpuCalls[k]; window.__ewGpuBytes = 0; } });
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 250 });
+  await page.mouse.move(640, 400);
+  await cdp.send('Profiler.start');
+  const ALLOC = flag('alloc', false);   // --alloc: what the frame ALLOCATES, by function (the garbage a collector must later clear: a hitch every few seconds)
+  if (ALLOC) { await cdp.send('HeapProfiler.enable'); await cdp.send('HeapProfiler.startSampling', { samplingInterval: 8192, includeObjectsCollectedByMajorGC: true, includeObjectsCollectedByMinorGC: true }); }
+  const tP = Date.now();
+  for (const k of KEYS) await page.keyboard.down(k);
+  const turn = Number(flag('turn', 0)); let mx = 640;
+  while (Date.now() - tP < SECS * 1000) { await sleep(500); if (turn) { mx += turn / 2; await page.mouse.move(mx, 400); } }
+  for (const k of KEYS) await page.keyboard.up(k);
+  const heap = ALLOC ? (await cdp.send('HeapProfiler.stopSampling')).profile : null;
+  const { profile } = await cdp.send('Profiler.stop');
+  const gaps = await page.evaluate(() => window.__ewGaps.slice());
+  lap('profiled ' + SECS + ' s');
+  if (flag('profile', false)) fs.writeFileSync(String(flag('profile', '')), JSON.stringify(profile));
+  const gs = gaps.slice().sort((a, b) => a - b), q = (p) => gs.length ? gs[Math.min(gs.length - 1, Math.floor(p * gs.length))] : 0;
+  console.log('FRAMES ' + LABEL + ': ' + gaps.length + ' in ' + SECS + ' s · gap middle ' + q(0.5).toFixed(1) + ' ms · p95 ' + q(0.95).toFixed(1) + ' · p99 ' + q(0.99).toFixed(1) + ' · worst ' + (gs[gs.length - 1] || 0).toFixed(1));
+  analyze(profile, gaps.length);
+  if (flag('tree', false)) String(flag('tree', '')).split(',').filter(Boolean).forEach((t) => { const [fn, d] = t.split(':'); tree(profile, gaps.length, fn, Number(d) || 2); });
+  if (flag('gpucount', false)) { const gc = await page.evaluate(() => [window.__ewGpuCalls, window.__ewGpuBytes]); const f = Math.max(1, gaps.length); const rows = Object.entries(gc[0] || {}).sort((a, b) => b[1] - a[1]); let tot = 0; rows.forEach(r => tot += r[1]);
+    console.log('WEBGPU CALLS a frame (' + (tot / f).toFixed(0) + ' in all, ' + (gc[1] / f / 1024).toFixed(1) + ' KB written):\n' + rows.slice(0, 40).map(r => '  ' + (r[1] / f).toFixed(1).padStart(8) + '  ' + r[0]).join('\n')); }
+  if (heap) { const f = Math.max(1, gaps.length), self = new Map(), whole = new Map(); let tot = 0;
+    const nm = (n) => (n.callFrame.functionName || '(anon)') + ' ' + String(n.callFrame.url || '').split('/').pop().split('?')[0] + ':' + (n.callFrame.lineNumber + 1);
+    (function walk(n, stack) { const k = nm(n), st = stack.indexOf(k) < 0 ? stack.concat(k) : stack; if (n.selfSize) { tot += n.selfSize; self.set(k, (self.get(k) || 0) + n.selfSize); st.forEach((q) => whole.set(q, (whole.get(q) || 0) + n.selfSize)); } (n.children || []).forEach((c) => walk(c, st)); })(heap.head, []);
+    const rows = (m, n) => [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, n).map(e => '  ' + (e[1] / f / 1024).toFixed(2).padStart(8) + ' KB  ' + e[0]).join('\n');
+    console.log('ALLOC ' + LABEL + ': ' + (tot / f / 1024).toFixed(1) + ' KB a frame (' + (tot / SECS / 1048576).toFixed(2) + ' MB a second), by the function that allocates:\n' + rows(self, 45) + '\nALLOC WHOLE (with what it calls):\n' + rows(whole, 45)); }
+  await maskCheck(page, 'walk');
+  const where = await page.evaluate(() => { try { const g = ThreeRenderer.hq.dev.playerGroup && ThreeRenderer.hq.dev.playerGroup(); return [ThreeRenderer.hq.room(), g ? +(g.position.x / 73).toFixed(1) : null, g ? +(g.position.z / 73).toFixed(1) : null]; } catch (e) { return String(e); } });
+  console.log('WHERE ' + JSON.stringify(where));
+  console.log('LENS ' + LABEL + '\n' + await page.evaluate(() => { try { return ThreeRenderer.perfLens.text(); } catch (e) { return 'lens failed ' + e.message; } }));
+  console.log('ERRORS', JSON.stringify(errs.slice(0, 8))); console.log('LOGS', JSON.stringify(logs.slice(0, 20)));
+  await browser.close();
+};
+(async () => { try { await run(); } catch (e) { console.error('PROBE FAIL', String(e && e.stack || e).slice(0, 600)); process.exit(1); } })();

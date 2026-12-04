@@ -4507,3 +4507,75 @@ from then on every frame's submit was refused (a black board). An unlabeled text
   (the next frames reach the screen; 5 sheets uploaded again). A field fight in `site_prebuilt_md_dumb_f1` with the budget squeezed
   to 60 MB (the sweep dropping files mid-fight, his setting): no GPU errors either way, the exact trigger of his error was not
   hit in the cloud, so the fix covers the whole class (any freed sheet, any path) rather than one caller.
+
+## THE STEADY 60, PIECE 1 (2026-12-04, mondo's Disaster City F3: 17.7 FPS, CPU 47.8 ms, "rest of the frame 22.2", "tick: grass field 5.7", 108 ms in one frame)
+His words: "this fps is unacceptable ... get the game to 60 fps everywhere ... im fucking tired of sending you f3 readings". The thread's
+first piece is the two things his own readout named and one it could not see. What is still open is at the end.
+- **THE PERF PROBE (`playtest_perf.js`, PLAYTEST_NOTES "THE PERF PROBE")**: the city on WebGPU in the cloud under a CPU profile. Two
+  things made the cloud useless before: the software GPU needs seconds to draw 6.8M triangles (0.2 FPS, so the room never left its
+  warm-up and every profile was first-time work), and the page died without all its memory. `--nodraw` empties the render pass (its
+  draws and bundle replays return at once; every line of JS still runs), `--onlyglb='^[a-e]'` loads a fifth of the models
+  (50,000 scene meshes of his 62,000), `--settle=120000` waits out the warm. The numbers are JS ms a frame on a cloud CPU about
+  2.5x slower than his M1; a part's SHARE and its before/after are what to read.
+- **THE MASK READS ARRIVALS (three-post.js `_pixScanFor`)**: the outline mask's scan read EVERY object of the scene on every frame
+  anything had been added anywhere (one add = a grass cell, a streamed prop, a resident, a spark), and once more every 1.5 s. It is a
+  recursion of its own inside `renderScene`: outside the render, outside every tick mark, and invisible to the lens's scan alarm
+  (which hooks `traverse`): the "rest of the frame". Now it reads only what joined (THE FRONT DESK, exported as `ThreeRenderer.desk`),
+  each arrival with its subtree, under the same unit rule and list rule (`_pixNode` is the one copy); a flag set after the add is
+  found by THE SLOW SWEEP (0.15 ms of the same read a frame, a round at most every 1.5 s); a scene's first mask, an overflowed or
+  unread desk read it whole as before. Probe, the lens's own line: **rest of the frame 8.7 ms -> 2.7 ms** (plaza -> highway;
+  2.0 in the woodland), `_styleMaskFor` 5.67 -> 1.95 ms a frame, the scan itself 3.7 -> 0.19. On Firefox the same scan is far
+  dearer (every `_ew_*` read on an object that lacks it is a miss): his 22.2 against the cloud's 8.7, when every other part of
+  his frame is 2.5x CHEAPER than the cloud's. The lens's "Scene walks" line now ends with "the mask read N whole scenes (ms),
+  A arrivals (objects) and swept S objects". `ThreePost.maskScanCheck(scene)` = a probe's dry whole read against the kept lists
+  (all zeros = nothing left behind). Old way: `EW_MASK_SCAN_ALL`.
+- **THE FLAGS ARE THERE, BY A TOOL (`node list-flags.js`)**: the 11-19 list at the top of three-renderer.js (a `window.EW_*` flag
+  that does not exist is a slow read on Firefox) was kept by hand for two files: 373 names. The game's scripts read **821**: data.js's
+  per-tuft rules (`EW_NO_FLORA_ZONES`), the grass's (`EW_NO_DAPPLE`, a read a tuft), the VFX's per-particle ones, the battle, the AI.
+  The tool rewrites the list from every script index.html loads; `--check` lists what is missing. Run it in any PR that adds a flag.
+- **THE CELL IN SLICES (three-renderer.js `_hqGrassCell`, `_hqGrassTick`)**: a grass cell (676 tufts) was built whole in one frame,
+  at least one a frame while the field was behind, and each TUFT walked every building of the city, every point of every fluid's
+  line and of every path whose box it stood in (the Highway's box is the city). Now a cell is a job built a row at a time against
+  the tick's real time limit (`HQ_GRASS.buildMs` 1.5, `lateMs` 3 when the nearest missing cell is already in sight, `fillMs` 6 for
+  the first fill and after a jump), and the room's lists are cut to the cell once when its job starts (buildings, path SEGMENTS,
+  fluids). Also: one read of the standing things a tuft (was two), number keys for the ground rules' buckets (`_grKey`; were strings
+  made 27 times a tuft), the sea's height read reused for the tuft's foot. `--grassab` grows the field both ways at a spot and sums
+  every cell's corners and colours: **THE SAME FIELD** at Woodland Parkway (146 cells, 29,345 tufts), the Highway and Bayside.
+  Woodland Parkway, his spot: build time 926 -> 484 ms, **longest grass tick 271 -> 6.7 ms**; skating it, "tick: grass field"
+  10.8 -> 3.6 ms a frame at the cloud's 7 FPS (3 = the late limit; at 60 FPS the same ground is 1.5). Old: `EW_HQ_GRASS_WHOLE_CELL`.
+- **THE EXACT INDEX (data.js `_hqTExactTop`)**: every height read walked the room's whole exact list (the city: 131 tiers, flights,
+  decks); a tuft asks seven heights, a step a dozen. The list is bucketed once on an 8 m grid by its pieces' own boxes: the same
+  pieces in the same order (200,000 reads over the city, none differ; 210 -> 139 ms). Off: `EW_EXACT_NO_INDEX`.
+- `hqTerrainFluidAt(info, x, z, list)`: an optional list of fluids to read in place of the room's every one.
+- **WHAT THE PROBE SAYS IS LEFT in the city walk** (cloud ms a frame, settled, woodland): matrix walk 7.5 (the instance groups 3.5
+  of it), sun shadow projection walk 7.0 + its bundle replays 5.5, scene projection walk 5.2, static batch scan 3.2, bundle replays
+  3.1, bundle check 2.7, chunks 2.4, world 1.9. The F3 lens's own census reads the whole scene once a second while it is open
+  (88K objects; about 5 ms a frame of the cloud's time, not counted in its CPU line). And his dip list's "outside our JS 70 ms"
+  every 6.2 s is Firefox's cycle collector (no JS of ours in the gap): not touched by this piece.
+
+## THE PARKED ROOM IS IN USE (2026-12-04, the steady 60 thread, piece 2; mondo: "im fucking tired of the game completely freezing for a few moments when i enter a battle from exploration mode" + "randomly dipping to 12 fps" in battle)
+The fight-start probe (`playtest_perf.js --fight --fight2`, Hero Plaza, WebGPU, two fights in a row) logs every picture sent to the GPU
+with where it came from, every bind group and every texture `dispose()` with its stack.
+- **Found**: in EVERY fight on the walk, 3 to 5 s after the strike and every 20 s after, **about 400 sheets were uploaded again and
+  10,000 bind groups made again** (first fight: 413 uploads, 22,245 bind groups in 40 s; second fight the same: not a first-fight cost).
+  403 of the 413 sheets had been disposed a moment before, by `_labTexRelease` < `_labSweep` < THE MENU SWEEP's timer (12-02).
+- **Why**: a fight on the walk PARKS the room (`_hq` is null, `_hqParked.H` holds it) and draws it where it stands (THE FIGHT IN THE
+  WALKED ROOM). THE MENU SWEEP runs "whenever no room is up" every 20 s when over the budget (a city always is), and every reader of
+  "what is drawn" (`_labTexRelease`, `_mmLive`, `_mmLiveSliced`) started from `_hq` and the fight's own small scene: the room the
+  fight was drawing counted as worn by nobody. Its sheets' GPU copies were thrown away (three then drops every bind group that
+  names them, and uploads and binds them all again at the next draw: a frozen screen), its model files were evicted (`_mmEvict`,
+  the GPU buffers made again: 2,096 buffers in a fight) and their pictures closed under the room (`_mmCloseBitmaps`: a sheet that
+  can never be uploaded again). The same hole stood under THE PARKED CITY (a building's door): the city's files were idle to
+  the small room's budget tick.
+- **Fix** (three-renderer.js `_mmParkRoots`): the parked room's scene (and its stage's parts) is a root of every such read. A fight
+  on the walk no longer runs the whole-scene MENU SWEEP at all: its frame runs the walk's own budget tick for the parked room
+  (`_mmTick`: the worn walk 2 ms a frame, the drops two a frame), so a long fight still gives back what nothing wears.
+  Off: `window.EW_MM_PARKED_IDLE`.
+- **Measured** (cloud, same spot, same probe): first fight **413 -> 25 pictures uploaded** (the 25 are the fight's own: the units'
+  plates and model sheets), **22,245 -> 1,244 bind groups**, 2,096 -> 1,273 buffers; second fight 404 -> 21 pictures,
+  21,538 -> 483 bind groups, 440 -> 486 buffers, no shader builds; no burst at 5 s or 25 s in either. Longest frame gap of the
+  first fight 7.3 s -> 1.8 s on the cloud's software GPU (what is left there is the plates' canvases, slow on that GPU only).
+- **The rule for later code**: "what is drawn" is `_hq`, the fight's scene AND `_hqParked.H.scene`. A reader that forgets the
+  parked room frees what a fight is drawing.
+- Also learned: three's WebGPU backend uploads every `Texture.clone()` as its own GPU copy (no sharing by source, unlike WebGL):
+  a clone costs a full upload and its memory. Not changed here.
