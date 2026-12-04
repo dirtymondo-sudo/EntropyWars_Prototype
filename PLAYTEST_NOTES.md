@@ -10940,6 +10940,17 @@ The city on the renderer mondo plays on (WebGPU) under a CPU profile, in the clo
   stretches. `--unitscheck` = THE ROSTER STANDS' check after every action (the kept roster against a whole rebuild, unit by
   unit). It ends with THE PERF BEACON's last line and how many were posted. "NOT FIRED" = the engine refused that cast from
   where the units stood (range, cost): not an error. About 9 minutes for everything, 4 for `--only='Abyssal|human'`.
+- A fight run also prints (12-04, piece 4): NEW DRAW RECORDS (every draw record three made after the strike: the walked room's
+  pieces or the fight's own, by second, by pass = context id / pass / call depth / camera / lights / scene, by piece), WHO ASKED
+  FOR A CANVAS UPLOAD (the stack that made each new CanvasTexture), WHAT DRAWS THE NEW CANVAS PICTURES (which sprite or mesh
+  wears each new canvas picture, with up to 8 of them saved as PNGs to `EW_PROBE_PICS=<dir>`: look at them, they name the
+  feature), RUNNING CSS ANIMATIONS (what still animates in the DOM, plates marked), and CLIPS (`ThreeRenderer.libStats()`: the
+  clip store, the eager slices, the late line, the party warm, the plates that waited) + ROSTER.
+- `--shots=<dir>` (spell mode, a run WITHOUT `--nodraw`): a picture 1.5 s into each action, one a second after, one at its end
+  (`<label>-<action>-<nth>-a|b1..|z.png`; first firing only, `--shots2` = both). The proof for a change to plates or hit numbers.
+- Reading two runs against each other: the profiles are saved by `--profile`; a few lines of node over a `.cpuprofile` give the
+  time under one function, its runs, or the stacks above it inside a window (sum `timeDeltas` over the samples whose chain holds
+  the function). Frame gaps on the software GPU are 50-900 ms whatever the JS does: compare JS ms and counts, not gaps.
 - A run is 7-9 minutes (4.5 to load). Never two at once (4 cores; the timings smear). The cloud CPU is about 2.5x slower than his
   M1 on the parts both readouts name; the mask scan was the exception that found the Firefox cost (see rendering-loading-perf.md
   "THE STEADY 60, PIECE 1").

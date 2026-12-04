@@ -62,8 +62,8 @@ const ThreeRenderer = (function () {
             'EW_FW_FADE_IN_REC EW_FW_HOLDER_LAST EW_FW_LAMP_PULSE EW_FW_LATE_WAIT EW_FW_OWN_SCENE EW_GEO_KEY_FULL EW_GG3 EW_GGRASS EW_GHOST_OLD EW_GLASSES_STYLES ' +
             'EW_GLOVE_STYLES EW_GO_NO_WAYOUT EW_GPU_ADAPTER EW_GPU_MADE EW_GPU_MODE EW_GPU_PICK EW_GPU_PICK_NEXT EW_GPU_WEAKMAPS EW_GPU_WHY EW_GRASS_SHADOW ' +
             'EW_GRASS_WIND_T EW_GROUND_RULES EW_GUN_SCALE EW_HAIR_STYLES EW_HALF_BLOCK EW_HELD_T EW_HERO_ALL_SIDES EW_HERO_NO_NEAR EW_HERO_RIGID_EVERY_FRAME ' +
-            'EW_HERO_SHADOW_EVERY_FRAME EW_HERO_SHADOW_UNSEEN EW_HERO_WIND_EVERY_FRAME EW_HG_WARM EW_HIT_READ EW_HQ_ALL_DOORS EW_HQ_AREA_OLD_CAP EW_HQ_AVATAR ' +
-            'EW_HQ_BACK_NO_HOLD EW_HQ_BACK_OLD EW_HQ_BATCH_CHECK_FAST EW_HQ_BATCH_CHECK_NOCAP EW_HQ_BATCH_CHECK_WHOLE EW_HQ_BATCH_FIRST_SLOW ' +
+            'EW_HERO_SHADOW_EVERY_FRAME EW_HERO_SHADOW_UNSEEN EW_HERO_WIND_EVERY_FRAME EW_HG_WARM EW_HIT_READ EW_HIT_READ_GPU EW_HQ_ALL_DOORS EW_HQ_AREA_OLD_CAP ' +
+            'EW_HQ_AVATAR EW_HQ_BACK_NO_HOLD EW_HQ_BACK_OLD EW_HQ_BATCH_CHECK_FAST EW_HQ_BATCH_CHECK_NOCAP EW_HQ_BATCH_CHECK_WHOLE EW_HQ_BATCH_FIRST_SLOW ' +
             'EW_HQ_BATCH_RESCAN_ALWAYS EW_HQ_BATCH_SCAN_WHOLE EW_HQ_BATCH_SLICE_MS EW_HQ_CHAR_MW_ALL EW_HQ_CHUNK_MEASURE_ALL EW_HQ_CHUNK_MW_ALWAYS ' +
             'EW_HQ_CHUNK_POLL_2S EW_HQ_DATA_URL EW_HQ_DEBUG EW_HQ_DEV EW_HQ_DRAW_DEAD_STRIP EW_HQ_FEET_AHEAD EW_HQ_FIELD_WINDOW EW_HQ_FINDS_ALL EW_HQ_FLIP_LEAVES ' +
             'EW_HQ_FLOOR_FULL_LIST EW_HQ_GRASS EW_HQ_GRASS_NO_CULL EW_HQ_GRASS_NO_RINGS EW_HQ_GRASS_WHOLE_CELL EW_HQ_HARD_EDGE_SHEETS EW_HQ_IMP_BACK_SHOW ' +
@@ -84,65 +84,67 @@ const ThreeRenderer = (function () {
             'EW_HQ_RES_SPAWN_ALL EW_HQ_ROAD_TILES EW_HQ_SCENE_CLIPS EW_HQ_SEAT_WHOLE EW_HQ_SIZE_EVERY_FRAME EW_HQ_SKATE EW_HQ_SKIN_BOUNDS_EXACT ' +
             'EW_HQ_STACK_NO_SPLIT EW_HQ_STAGE_HOLD EW_HQ_STILL_OFF EW_HQ_STRAIGHT_EDGES EW_HQ_STUCK_FULL_LIST EW_HQ_SWAP_NO_BUNMOVE EW_HQ_VARIANT ' +
             'EW_HQ_WALK_GRID_OFF EW_HQ_WATER_STEPS EW_HUD_NO_REST EW_IDLE_POSES EW_INK_ON_GRASS EW_INK_ON_NEON EW_INVERT_LOOK_Y EW_JUICE EW_KEEP_DROPPED_BITMAPS ' +
-            'EW_KEEP_LEFT_TREES EW_KEEP_PBR_MAPS EW_KTX2_LIB EW_KTX2_P EW_LAMP_HALOS EW_LAMP_LIGHT_MAX EW_LAND_NOW EW_LIB_BAKE_ONE EW_LIB_BAKE_WHOLE ' +
-            'EW_LIGHTS_EVERY_PIXEL EW_LOAD_DRAW_ALL EW_LOAD_N8AO EW_LOAD_QUARKS EW_LOD_LAND_RESCAN EW_LS_AURA_TUNE EW_LT_WARM EW_MAP_META EW_MAP_PICS ' +
-            'EW_MASK_CHUNK_FULL_WALK EW_MASK_FILE_ANY_ADD EW_MASK_FULL_WALK EW_MASK_LIST_OFF EW_MASK_NO_BUNDLES EW_MASK_SCAN_ALL EW_MEM_MB EW_MENU_BIOME ' +
-            'EW_MENU_CINE_SCALE EW_MENU_NO_POST EW_MH_CHEST EW_MH_EYE_PACK EW_MH_FACIAL_HAIR EW_MH_HAIR_MATS EW_MH_LIPS EW_MH_LOOKS EW_MH_MAKEUP EW_MH_WEAR ' +
-            'EW_MH_WEAR_CATS EW_MH_WEAR_MULTI EW_MM_DISPOSE_WORN EW_MM_DROP_ALL_AT_ONCE EW_MM_PARKED_IDLE EW_MM_READ_EVERY_4S EW_MM_WALK_WHOLE EW_MOBILE ' +
-            'EW_MODEL_DIFFUSE EW_MOUTH_REST EW_MPFB_BODIES EW_MPFB_BODY_SLIDERS EW_MPFB_DEFAULT_FACES EW_MPFB_FACE_KEYS EW_MPFB_FACE_PRESETS EW_MPFB_FACE_SLIDERS ' +
-            'EW_N8AO EW_NECKWEAR_STYLES EW_NO_3D_BATS EW_NO_ACTOR_VFX EW_NO_AIR_DEATH EW_NO_ANIMALS EW_NO_ANIM_GATE EW_NO_AOE_FRAME EW_NO_AP_TALLY EW_NO_ARM_CLEAR ' +
-            'EW_NO_AR_BRUSH EW_NO_AR_VFX EW_NO_ASSET_MANIFEST EW_NO_ASSET_MOVES EW_NO_ASSET_STORE EW_NO_AUTO_EXPOSURE EW_NO_BALL_RETURN EW_NO_BATTLE_CYCLE ' +
-            'EW_NO_BIG_READ EW_NO_BITMAPS EW_NO_BOARD_FOG EW_NO_BREAKABLE EW_NO_BUNDLES EW_NO_BUTTERFLY_VFX EW_NO_BU_VFX EW_NO_BVH EW_NO_CALM_LOOK EW_NO_CAR_PACK ' +
-            'EW_NO_CHESS_SET EW_NO_CITY_DOORS EW_NO_CITY_LOOK EW_NO_CLAYMATION EW_NO_CLAY_BOIL EW_NO_CLAY_VFX EW_NO_CLEAN_READ EW_NO_CLEAR_ANGLE EW_NO_CLEAR_BOARD ' +
-            'EW_NO_CLEAR_DROP EW_NO_CLEAR_SHOT EW_NO_CLIFF_CUT EW_NO_CLOSE_VIEW EW_NO_CLOTH_COLLIDE EW_NO_COBWEB_HANG EW_NO_COMBO_PIECES EW_NO_COVER ' +
-            'EW_NO_CROP_FIELDS EW_NO_CROP_VARY EW_NO_CUT EW_NO_CUTSCENES EW_NO_DAPPLE EW_NO_DEATH_CAM EW_NO_DECOR_GLB EW_NO_DELIVERY_VFX EW_NO_DEMI_DIRECTOR ' +
-            'EW_NO_DEMI_VFX EW_NO_DEPTH_FIT EW_NO_DISTRICT_LOOKS EW_NO_DOLL_VFX EW_NO_DOOR_CLEAR EW_NO_ENTROPY_STYLE EW_NO_FACILITY_SCENERY EW_NO_FIELD_FALLS ' +
-            'EW_NO_FIELD_FRAME EW_NO_FIELD_GAP EW_NO_FIELD_MOUND EW_NO_FIELD_PATCH EW_NO_FIELD_RUNOFF EW_NO_FIELD_SKINS EW_NO_FILTER_LOOK EW_NO_FIT_MEMO ' +
-            'EW_NO_FLORA EW_NO_FLORA_COMPOSE EW_NO_FLORA_FIELD EW_NO_FLORA_PROPS EW_NO_FLORA_SCENES EW_NO_FLORA_STONES EW_NO_FLORA_SWAP EW_NO_FLORA_TREES ' +
-            'EW_NO_FLORA_ZONES EW_NO_FLYER_AIM EW_NO_FLYER_PIVOT EW_NO_FOG_SHARE EW_NO_FOLD EW_NO_FREED_SHEET_HEAL EW_NO_FREEZE EW_NO_FROG_VFX EW_NO_FT_VFX ' +
-            'EW_NO_FX_BATCH EW_NO_GEAR_WEAR EW_NO_GLASS_NEON_DEATH EW_NO_GLASS_SAINT_VFX EW_NO_GLIDE_KEEP EW_NO_GLIDE_RETARGET EW_NO_GN_PARTS EW_NO_GN_VFX ' +
-            'EW_NO_GPU_TEXT EW_NO_GRASS_AUTO EW_NO_GRASS_FIELD EW_NO_GRASS_MASS EW_NO_GRASS_PAST EW_NO_GRASS_SLICE EW_NO_GROUND_RULES EW_NO_GROUP_GUARD ' +
-            'EW_NO_GROUP_RUNS EW_NO_GUARD_CARRY EW_NO_GUARD_CUT EW_NO_GUARD_HOLD EW_NO_GUARD_LANDING EW_NO_HALLOWEEN_PACK EW_NO_HAND_ORBIT EW_NO_HDR_BLOOM ' +
-            'EW_NO_HEAD_ROOM EW_NO_HELD_PROPS EW_NO_HELD_WEAPON_FX EW_NO_HELLMIND_VFX EW_NO_HGT_VFX EW_NO_HIT_SIDE EW_NO_HIT_SIDE_D EW_NO_HL_BACKING EW_NO_HL_GHOST ' +
-            'EW_NO_HM_VFX EW_NO_HM_WINGS EW_NO_HORROR_VFX EW_NO_HOURGLASS_VFX EW_NO_HP_TRAIL EW_NO_HQ_FALLS EW_NO_HQ_GRASS EW_NO_HQ_MINIMAP EW_NO_HY_VFX ' +
-            'EW_NO_IF_VFX EW_NO_IF_WIRES EW_NO_IMITATION EW_NO_IMPACT_HOLD EW_NO_INSTRUMENTS EW_NO_INST_SHARE EW_NO_INTRO EW_NO_JANUS_VFX EW_NO_KEY_CAM ' +
-            'EW_NO_KEY_LIGHT EW_NO_KNOCK EW_NO_KTX2 EW_NO_LATE_LOOK EW_NO_LEAVE_SWEEP EW_NO_LENS_AT_CUT EW_NO_LENS_FLOOR EW_NO_LIBRARIAN_VFX EW_NO_LIGHT_MATCH ' +
-            'EW_NO_LIGHT_RIG EW_NO_LITTER EW_NO_LIVE_PORTRAITS EW_NO_LOD EW_NO_LONGTAIL_VFX EW_NO_LOW_SHEET_CAP EW_NO_LS_OUTLINE_AURA EW_NO_MAP_MOTION ' +
-            'EW_NO_MARKS_DEFORM EW_NO_MEM_BUDGET EW_NO_MENU_FADE EW_NO_MENU_SCENE EW_NO_MENU_SWEEP EW_NO_METRO_PACK EW_NO_MODEL_PORTRAITS EW_NO_MODEL_QUEUE ' +
-            'EW_NO_MONARCH_VFX EW_NO_MORPH_KEEP EW_NO_MOVING_SHEETS EW_NO_MTNC_VFX EW_NO_NATURAL_ROCK EW_NO_NEAREST_GRAD_FIX EW_NO_NEAR_FIRST EW_NO_NEON_HIT_VFX ' +
-            'EW_NO_NEON_VFX EW_NO_NINJA_VFX EW_NO_NODE_POST EW_NO_NOISE_WASH EW_NO_NR5_VFX EW_NO_NUMBER_WAIT EW_NO_OB_VFX EW_NO_OCEAN_PACK EW_NO_OCTO_VFX ' +
-            'EW_NO_ONE_AIR EW_NO_ONE_MOVE EW_NO_ONE_WRITE EW_NO_OPEN_CUT EW_NO_OPEN_SKY EW_NO_OPT_ASSETS EW_NO_ORIGAMI_FIGHT EW_NO_ORIGAMI_VFX EW_NO_OR_VFX ' +
-            'EW_NO_OVERHEAD_FADE EW_NO_PACK_PIZZA EW_NO_PAINTED_SKY EW_NO_PANEL_CENTRE EW_NO_PANEL_LIFT EW_NO_PANEL_SUB_LOWER EW_NO_PARALLAX EW_NO_PB_PREVIEW ' +
-            'EW_NO_PB_VFX EW_NO_PERF_BEACON EW_NO_PL_CULL EW_NO_PORTALS EW_NO_QUARKS_NODE EW_NO_QUEST_MARK EW_NO_QUIET_COMPILE EW_NO_RACE_LOOKS EW_NO_RAIL_CENTRE ' +
-            'EW_NO_RAT_COURT EW_NO_RAT_VFX EW_NO_REAL_WATER EW_NO_REFIT_WIDEN_ONLY EW_NO_REWARM EW_NO_RIDE_ALONG EW_NO_RIG_CARRY EW_NO_RIG_LANE EW_NO_RIOT_VFX ' +
-            'EW_NO_RIOT_VFX_B EW_NO_RIOT_VFX_C EW_NO_RIOT_VFX_D EW_NO_ROUND EW_NO_ROUND_FRAME EW_NO_ROUND_PAINT_WARP EW_NO_ROUND_PATCH EW_NO_SAFE_TEXTURES ' +
-            'EW_NO_SATURN_VFX EW_NO_SCENE_LOOKS EW_NO_SCORE_POP EW_NO_SEDAN_IDLE EW_NO_SHADER_CACHE EW_NO_SHADER_KEEP EW_NO_SHADOW_HEAL EW_NO_SHAPE_KEYS ' +
-            'EW_NO_SHARED_REFS EW_NO_SHARED_SHEETS EW_NO_SHARED_VFX EW_NO_SHEET_WARM EW_NO_SHIELD_FRAME EW_NO_SHORE_BLEND EW_NO_SHOT_GRAMMAR EW_NO_SHOT_HOLD ' +
-            'EW_NO_SHOT_LENS EW_NO_SHOVEL_DIG EW_NO_SHOWBIZ_VFX EW_NO_SKATER_VFX EW_NO_SKIN_PICK EW_NO_SLUG_VFX EW_NO_SMALL_PROP_CAP EW_NO_SNOWMAN_VFX ' +
-            'EW_NO_SOFT_CANVAS EW_NO_SPELL_SKY EW_NO_SSAO EW_NO_STAGE_STYLE EW_NO_STAIRS_PACK EW_NO_STEADY_BOARD EW_NO_STEADY_CRANE EW_NO_STEEP_CLIFF ' +
-            'EW_NO_STOP_MOTION EW_NO_STRADDLE EW_NO_STRAIGHT_SIDE EW_NO_STRATA_MERGE EW_NO_STREAMER_VFX EW_NO_TANGRAM_VFX EW_NO_TD_FAN EW_NO_TD_VFX ' +
-            'EW_NO_TERRAIN_RISE EW_NO_TITLE_WARM EW_NO_TOPIARY_CRUMBLE EW_NO_TOPIARY_VFX EW_NO_TRADES_VFX EW_NO_TRAPS_PACK EW_NO_TRIP_SHEETS EW_NO_TRUE_DRAPE ' +
-            'EW_NO_TV_VFX EW_NO_TWIN_SHARE EW_NO_UFO_HUNT EW_NO_UNIT_INK EW_NO_UNIT_POP EW_NO_UNIT_RIM EW_NO_VE_VFX EW_NO_VFX_CLEANUP EW_NO_VIRUS_VFX EW_NO_VISTAS ' +
-            'EW_NO_VTUBER_VFX EW_NO_WEAPON_SWITCH EW_NO_WEAPON_WARM EW_NO_WENDIGO_VFX EW_NO_XMAS_PACK EW_NO_ZONE_DECALS EW_NO_ZONE_LOOKS EW_NO_ZONE_STEPS ' +
-            'EW_NZ_GROUND EW_NZ_SLOW EW_NZ_WASH EW_OCC_NO_KEEP EW_OCEAN_STILL EW_OLD_MAP EW_OLD_POST EW_OLD_ROAD_STRIP EW_OUTER_FRONT EW_OUTER_GROUPS ' +
-            'EW_OUTER_STYLES EW_OUTFIT_STYLES EW_PANT_HEMS EW_PATTERNS EW_PB_VFX_NO_GEOM EW_PERF_LOW EW_PERF_MODE EW_PLATE_ANIM_MS EW_PLATE_DEPTH_ALL EW_PLATE_PILE ' +
-            'EW_PL_HOLD EW_PL_LOG EW_POP EW_PP_LIB EW_PRESS_TURN_HOLD_LOCAL EW_PREVIEW EW_PROC_EYES EW_PROC_ONE_MODEL EW_PT_LIVE_COPY EW_PT_LIVE_STEADY EW_QUARKS ' +
-            'EW_RACE_BIOMES EW_RACE_LOOKS_ARE_DEFAULT EW_RAIL_NO_FOLLOW EW_RAYS_ANY_LIGHT EW_REFLECT_ALWAYS EW_REF_TRACE EW_RETIRED_CLOTHES EW_RIG_LIST_EVERY_ADD ' +
-            'EW_RIG_NO_PREGROW EW_RIG_PREGROW_BIG_ONLY EW_RIG_SLOTS_IN_ORDER EW_RIG_WALK_EVERY EW_RIM EW_RISE_MS EW_ROAD_STYLE EW_SAVE_SETUP EW_SC_WARM_IN_PLAY ' +
-            'EW_SEDAN_IDLE EW_SEDAN_IDLE_AT EW_SHADOW_CHUNK_ALL EW_SHADOW_KEY_EVERY EW_SHADOW_REACH_LOOSE EW_SHADOW_REACH_OFF EW_SHAPE_EARS EW_SHAPE_HEADS ' +
-            'EW_SHEET_ANY_DENSITY EW_SHEET_REAL_SIZE EW_SHOW_DIAG EW_SH_SHOW EW_SH_WARM EW_SIM_CLOCK_BUDGET_MS EW_SIM_DOM_RENDER_MS EW_SIM_NO_RENDER ' +
-            'EW_SIM_VIRTUAL_CLOCK EW_SOFT_CANVAS EW_SPELL_WEAPON EW_SPSA_HOLD_GATE EW_SPSA_NO_AUTO_GATE EW_SPSA_NO_PROMOTE EW_STYLE_MASK_PROPS EW_SUN_SMOOTH ' +
-            'EW_SUPER_RACES EW_SYNC_PIPES EW_TERRAIN_ALL_SAMPLES EW_TERRAIN_COLORS EW_TEXT_LIB EW_TIMER_WATCH_OFF EW_TRAIN_KEYS EW_TURBO_FRAME_MS EW_UNITS_WHOLE ' +
-            'EW_WALK_KEEP_UNITS EW_WALK_STYLES EW_WARM_COMPILE EW_WARM_FAKE EW_WARM_FLY_ALL EW_WARM_NO_RESTART EW_WARM_OWN_CTX EW_WARM_RAW_LAMPS EW_WEAPONS ' +
-            'EW_WEAPON_STYLE EW_WEAR_BANDS EW_WEAR_GROUPS EW_WEAR_LAYER_OF EW_WEAR_SHELVES EW_WEAR_SLOTS EW_WHY_PASS EW_WINGS_STYLES EW_WORLD_MODE EW_WORLD_STAB ' +
-            'EW_WPN_TWEAK EW_ZSEP_LAST EW_mapsForRace EW_racesForBiome').split(' ');
+            'EW_KEEP_LEFT_TREES EW_KEEP_PBR_MAPS EW_KTX2_LIB EW_KTX2_P EW_LAMP_HALOS EW_LAMP_LIGHT_MAX EW_LAND_NOW EW_LAND_WHOLE EW_LIB_BAKE_ONE EW_LIB_BAKE_WHOLE ' +
+            'EW_LIB_CLIPS_PER_BAKE EW_LIB_DEFER_CHAINS EW_LIB_EAGER_MS EW_LIB_FIGHT_WHOLE EW_LIGHTS_EVERY_PIXEL EW_LOAD_DRAW_ALL EW_LOAD_N8AO EW_LOAD_QUARKS ' +
+            'EW_LOD_LAND_RESCAN EW_LOG_SCROLL_ALWAYS EW_LS_AURA_TUNE EW_LT_WARM EW_MAP_META EW_MAP_PICS EW_MASK_CHUNK_FULL_WALK EW_MASK_FILE_ANY_ADD ' +
+            'EW_MASK_FULL_WALK EW_MASK_LIST_OFF EW_MASK_NO_BUNDLES EW_MASK_SCAN_ALL EW_MEM_MB EW_MENU_BIOME EW_MENU_CINE_SCALE EW_MENU_NO_POST EW_MH_CHEST ' +
+            'EW_MH_EYE_PACK EW_MH_FACIAL_HAIR EW_MH_HAIR_MATS EW_MH_LIPS EW_MH_LOOKS EW_MH_MAKEUP EW_MH_WEAR EW_MH_WEAR_CATS EW_MH_WEAR_MULTI EW_MM_DISPOSE_WORN ' +
+            'EW_MM_DROP_ALL_AT_ONCE EW_MM_PARKED_IDLE EW_MM_READ_EVERY_4S EW_MM_WALK_WHOLE EW_MOBILE EW_MODEL_DIFFUSE EW_MOUTH_REST EW_MPFB_BODIES ' +
+            'EW_MPFB_BODY_SLIDERS EW_MPFB_DEFAULT_FACES EW_MPFB_FACE_KEYS EW_MPFB_FACE_PRESETS EW_MPFB_FACE_SLIDERS EW_N8AO EW_NECKWEAR_STYLES EW_NO_3D_BATS ' +
+            'EW_NO_ACTOR_VFX EW_NO_AIR_DEATH EW_NO_ANIMALS EW_NO_ANIM_GATE EW_NO_AOE_FRAME EW_NO_AP_TALLY EW_NO_ARM_CLEAR EW_NO_AR_BRUSH EW_NO_AR_VFX ' +
+            'EW_NO_ASSET_MANIFEST EW_NO_ASSET_MOVES EW_NO_ASSET_STORE EW_NO_AUTO_EXPOSURE EW_NO_BALL_RETURN EW_NO_BATTLE_CYCLE EW_NO_BIG_READ EW_NO_BITMAPS ' +
+            'EW_NO_BOARD_FOG EW_NO_BREAKABLE EW_NO_BUNDLES EW_NO_BUTTERFLY_VFX EW_NO_BU_VFX EW_NO_BVH EW_NO_CALM_LOOK EW_NO_CAR_PACK EW_NO_CHESS_SET ' +
+            'EW_NO_CITY_DOORS EW_NO_CITY_LOOK EW_NO_CLAYMATION EW_NO_CLAY_BOIL EW_NO_CLAY_VFX EW_NO_CLEAN_READ EW_NO_CLEAR_ANGLE EW_NO_CLEAR_BOARD EW_NO_CLEAR_DROP ' +
+            'EW_NO_CLEAR_SHOT EW_NO_CLIFF_CUT EW_NO_CLOSE_VIEW EW_NO_CLOTH_COLLIDE EW_NO_COBWEB_HANG EW_NO_COMBO_PIECES EW_NO_COVER EW_NO_CROP_FIELDS ' +
+            'EW_NO_CROP_VARY EW_NO_CUT EW_NO_CUTSCENES EW_NO_DAPPLE EW_NO_DEATH_CAM EW_NO_DECOR_GLB EW_NO_DELIVERY_VFX EW_NO_DEMI_DIRECTOR EW_NO_DEMI_VFX ' +
+            'EW_NO_DEPTH_FIT EW_NO_DISTRICT_LOOKS EW_NO_DOLL_VFX EW_NO_DOOR_CLEAR EW_NO_ENTROPY_STYLE EW_NO_FACILITY_SCENERY EW_NO_FIELD_FALLS EW_NO_FIELD_FRAME ' +
+            'EW_NO_FIELD_GAP EW_NO_FIELD_MOUND EW_NO_FIELD_PATCH EW_NO_FIELD_RUNOFF EW_NO_FIELD_SKINS EW_NO_FILTER_LOOK EW_NO_FIT_MEMO EW_NO_FLORA ' +
+            'EW_NO_FLORA_COMPOSE EW_NO_FLORA_FIELD EW_NO_FLORA_PROPS EW_NO_FLORA_SCENES EW_NO_FLORA_STONES EW_NO_FLORA_SWAP EW_NO_FLORA_TREES EW_NO_FLORA_ZONES ' +
+            'EW_NO_FLYER_AIM EW_NO_FLYER_PIVOT EW_NO_FOG_SHARE EW_NO_FOLD EW_NO_FREED_SHEET_HEAL EW_NO_FREEZE EW_NO_FROG_VFX EW_NO_FT_VFX EW_NO_FX_BATCH ' +
+            'EW_NO_GEAR_WEAR EW_NO_GLASS_NEON_DEATH EW_NO_GLASS_SAINT_VFX EW_NO_GLIDE_KEEP EW_NO_GLIDE_RETARGET EW_NO_GN_PARTS EW_NO_GN_VFX EW_NO_GPU_TEXT ' +
+            'EW_NO_GRASS_AUTO EW_NO_GRASS_FIELD EW_NO_GRASS_MASS EW_NO_GRASS_PAST EW_NO_GRASS_SLICE EW_NO_GROUND_RULES EW_NO_GROUP_GUARD EW_NO_GROUP_RUNS ' +
+            'EW_NO_GUARD_CARRY EW_NO_GUARD_CUT EW_NO_GUARD_HOLD EW_NO_GUARD_LANDING EW_NO_HALLOWEEN_PACK EW_NO_HAND_ORBIT EW_NO_HDR_BLOOM EW_NO_HEAD_ROOM ' +
+            'EW_NO_HELD_PROPS EW_NO_HELD_WEAPON_FX EW_NO_HELLMIND_VFX EW_NO_HGT_VFX EW_NO_HIT_SIDE EW_NO_HIT_SIDE_D EW_NO_HL_BACKING EW_NO_HL_GHOST EW_NO_HM_VFX ' +
+            'EW_NO_HM_WINGS EW_NO_HORROR_VFX EW_NO_HOURGLASS_VFX EW_NO_HP_TRAIL EW_NO_HQ_FALLS EW_NO_HQ_GRASS EW_NO_HQ_MINIMAP EW_NO_HY_VFX EW_NO_IF_VFX ' +
+            'EW_NO_IF_WIRES EW_NO_IMITATION EW_NO_IMPACT_HOLD EW_NO_INSTRUMENTS EW_NO_INST_SHARE EW_NO_INTRO EW_NO_JANUS_VFX EW_NO_KEY_CAM EW_NO_KEY_LIGHT ' +
+            'EW_NO_KNOCK EW_NO_KTX2 EW_NO_LATE_LOOK EW_NO_LEAVE_SWEEP EW_NO_LENS_AT_CUT EW_NO_LENS_FLOOR EW_NO_LIBRARIAN_VFX EW_NO_LIGHT_MATCH EW_NO_LIGHT_RIG ' +
+            'EW_NO_LITTER EW_NO_LIVE_PORTRAITS EW_NO_LOD EW_NO_LONGTAIL_VFX EW_NO_LOW_SHEET_CAP EW_NO_LS_OUTLINE_AURA EW_NO_MAP_MOTION EW_NO_MARKS_DEFORM ' +
+            'EW_NO_MEM_BUDGET EW_NO_MENU_FADE EW_NO_MENU_SCENE EW_NO_MENU_SWEEP EW_NO_METRO_PACK EW_NO_MODEL_PORTRAITS EW_NO_MODEL_QUEUE EW_NO_MONARCH_VFX ' +
+            'EW_NO_MORPH_KEEP EW_NO_MOVING_SHEETS EW_NO_MTNC_VFX EW_NO_NATURAL_ROCK EW_NO_NEAREST_GRAD_FIX EW_NO_NEAR_FIRST EW_NO_NEON_HIT_VFX EW_NO_NEON_VFX ' +
+            'EW_NO_NINJA_VFX EW_NO_NODE_POST EW_NO_NOISE_WASH EW_NO_NR5_VFX EW_NO_NUMBER_WAIT EW_NO_OB_VFX EW_NO_OCEAN_PACK EW_NO_OCTO_VFX EW_NO_ONE_AIR ' +
+            'EW_NO_ONE_MOVE EW_NO_ONE_WRITE EW_NO_OPEN_CUT EW_NO_OPEN_SKY EW_NO_OPT_ASSETS EW_NO_ORIGAMI_FIGHT EW_NO_ORIGAMI_VFX EW_NO_OR_VFX EW_NO_OVERHEAD_FADE ' +
+            'EW_NO_PACK_PIZZA EW_NO_PAINTED_SKY EW_NO_PANEL_CENTRE EW_NO_PANEL_LIFT EW_NO_PANEL_SUB_LOWER EW_NO_PARALLAX EW_NO_PARTY_WARM EW_NO_PB_PREVIEW ' +
+            'EW_NO_PB_VFX EW_NO_PERF_BEACON EW_NO_PL_CULL EW_NO_PORTALS EW_NO_PRELOAD_BAKE EW_NO_QUARKS_NODE EW_NO_QUEST_MARK EW_NO_QUIET_COMPILE EW_NO_RACE_LOOKS ' +
+            'EW_NO_RAIL_CENTRE EW_NO_RAT_COURT EW_NO_RAT_VFX EW_NO_REAL_WATER EW_NO_REFIT_WIDEN_ONLY EW_NO_REWARM EW_NO_RIDE_ALONG EW_NO_RIG_CARRY EW_NO_RIG_LANE ' +
+            'EW_NO_RIOT_VFX EW_NO_RIOT_VFX_B EW_NO_RIOT_VFX_C EW_NO_RIOT_VFX_D EW_NO_ROUND EW_NO_ROUND_FRAME EW_NO_ROUND_PAINT_WARP EW_NO_ROUND_PATCH ' +
+            'EW_NO_SAFE_TEXTURES EW_NO_SATURN_VFX EW_NO_SCENE_LOOKS EW_NO_SCORE_POP EW_NO_SEDAN_IDLE EW_NO_SHADER_CACHE EW_NO_SHADER_KEEP EW_NO_SHADOW_HEAL ' +
+            'EW_NO_SHAPE_KEYS EW_NO_SHARED_REFS EW_NO_SHARED_SHEETS EW_NO_SHARED_VFX EW_NO_SHEET_WARM EW_NO_SHIELD_FRAME EW_NO_SHORE_BLEND EW_NO_SHOT_GRAMMAR ' +
+            'EW_NO_SHOT_HOLD EW_NO_SHOT_LENS EW_NO_SHOVEL_DIG EW_NO_SHOWBIZ_VFX EW_NO_SKATER_VFX EW_NO_SKIN_PICK EW_NO_SLUG_VFX EW_NO_SMALL_PROP_CAP ' +
+            'EW_NO_SNOWMAN_VFX EW_NO_SOFT_CANVAS EW_NO_SPELL_SKY EW_NO_SSAO EW_NO_STAGE_STYLE EW_NO_STAIRS_PACK EW_NO_STEADY_BOARD EW_NO_STEADY_CRANE ' +
+            'EW_NO_STEEP_CLIFF EW_NO_STOP_MOTION EW_NO_STRADDLE EW_NO_STRAIGHT_SIDE EW_NO_STRATA_MERGE EW_NO_STREAMER_VFX EW_NO_TANGRAM_VFX EW_NO_TD_FAN ' +
+            'EW_NO_TD_VFX EW_NO_TERRAIN_RISE EW_NO_TITLE_WARM EW_NO_TOPIARY_CRUMBLE EW_NO_TOPIARY_VFX EW_NO_TRADES_VFX EW_NO_TRAPS_PACK EW_NO_TRIP_SHEETS ' +
+            'EW_NO_TRUE_DRAPE EW_NO_TV_VFX EW_NO_TWIN_SHARE EW_NO_UFO_HUNT EW_NO_UNIT_INK EW_NO_UNIT_POP EW_NO_UNIT_RIM EW_NO_VE_VFX EW_NO_VFX_CLEANUP ' +
+            'EW_NO_VIRUS_VFX EW_NO_VISTAS EW_NO_VTUBER_VFX EW_NO_WEAPON_SWITCH EW_NO_WEAPON_WARM EW_NO_WENDIGO_VFX EW_NO_XMAS_PACK EW_NO_ZONE_DECALS ' +
+            'EW_NO_ZONE_LOOKS EW_NO_ZONE_STEPS EW_NZ_GROUND EW_NZ_SLOW EW_NZ_WASH EW_OCC_NO_KEEP EW_OCEAN_STILL EW_OLD_MAP EW_OLD_POST EW_OLD_ROAD_STRIP ' +
+            'EW_OUTER_FRONT EW_OUTER_GROUPS EW_OUTER_STYLES EW_OUTFIT_STYLES EW_PANT_HEMS EW_PATTERNS EW_PB_VFX_NO_GEOM EW_PERF_LOW EW_PERF_MODE EW_PLATE_ANIM_MS ' +
+            'EW_PLATE_DEPTH_ALL EW_PLATE_GPU_CANVAS EW_PLATE_PAINT_ALL EW_PLATE_PILE EW_PL_HOLD EW_PL_LOG EW_POP EW_PP_LIB EW_PRESS_TURN_HOLD_LOCAL EW_PREVIEW ' +
+            'EW_PROC_EYES EW_PROC_ONE_MODEL EW_PT_LIVE_COPY EW_PT_LIVE_STEADY EW_QUARKS EW_RACE_BIOMES EW_RACE_LOOKS_ARE_DEFAULT EW_RAIL_NO_FOLLOW ' +
+            'EW_RAYS_ANY_LIGHT EW_REFLECT_ALWAYS EW_REF_TRACE EW_RETIRED_CLOTHES EW_RIG_LIST_EVERY_ADD EW_RIG_NO_PREGROW EW_RIG_PREGROW_BIG_ONLY ' +
+            'EW_RIG_SLOTS_IN_ORDER EW_RIG_WALK_EVERY EW_RIM EW_RISE_MS EW_ROAD_STYLE EW_SAVE_SETUP EW_SC_WARM_IN_PLAY EW_SEDAN_IDLE EW_SEDAN_IDLE_AT ' +
+            'EW_SHADOW_CHUNK_ALL EW_SHADOW_KEY_EVERY EW_SHADOW_REACH_LOOSE EW_SHADOW_REACH_OFF EW_SHAPE_EARS EW_SHAPE_HEADS EW_SHEET_ANY_DENSITY EW_SHEET_REAL_SIZE ' +
+            'EW_SHOW_DIAG EW_SH_SHOW EW_SH_WARM EW_SIM_CLOCK_BUDGET_MS EW_SIM_DOM_RENDER_MS EW_SIM_NO_RENDER EW_SIM_VIRTUAL_CLOCK EW_SOFT_CANVAS EW_SPELL_WEAPON ' +
+            'EW_SPSA_HOLD_GATE EW_SPSA_NO_AUTO_GATE EW_SPSA_NO_PROMOTE EW_STYLE_MASK_PROPS EW_SUN_SMOOTH EW_SUPER_RACES EW_SYNC_PIPES EW_TERRAIN_ALL_SAMPLES ' +
+            'EW_TERRAIN_COLORS EW_TEXT_LIB EW_TIMER_WATCH_OFF EW_TRAIN_KEYS EW_TURBO_FRAME_MS EW_UNITS_WHOLE EW_WALK_KEEP_UNITS EW_WALK_STYLES EW_WARM_COMPILE ' +
+            'EW_WARM_FAKE EW_WARM_FLY_ALL EW_WARM_NO_RESTART EW_WARM_OWN_CTX EW_WARM_RAW_LAMPS EW_WEAPONS EW_WEAPON_STYLE EW_WEAR_BANDS EW_WEAR_GROUPS ' +
+            'EW_WEAR_LAYER_OF EW_WEAR_SHELVES EW_WEAR_SLOTS EW_WHY_PASS EW_WINGS_STYLES EW_WORLD_MODE EW_WORLD_STAB EW_WPN_TWEAK EW_ZSEP_LAST EW_mapsForRace ' +
+            'EW_racesForBiome').split(' ');
         for (var i = 0; i < names.length; i++) {
             var k = names[i];
             try { if (k && !(k in window)) Object.defineProperty(window, k, { value: undefined, writable: true, configurable: true, enumerable: false }); } catch (e) {}
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-04 the roster stands';
+    var _EW_TR_STAMP = '12-04 the clips baked once';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -27146,7 +27148,7 @@ const ThreeRenderer = (function () {
                     for (var i = 0; i < cbs.length; i++) { try { cbs[i](e); } catch (_ex) {} }
                     _flushGlbDoneCbs(e);
                     rec.settle(true);
-                    invalidateUnits();   // swap placeholders for the model on the next frame
+                    _unitsModelLanded(url);   // swap placeholders for the model on the next frame (only the units that waited for this file)
                 };
                 /* THE UNICORN: a builder's `deps` (the parts it puts on the body) land first; a part that fails is null */
                 if (_pr && _pr.deps && _pr.deps.length) _procRigDeps(_pr.deps, _land); else _land(null);
@@ -27202,7 +27204,42 @@ const ThreeRenderer = (function () {
        onProgress(done, total) fires once up front with (0, total) and again
        after each file settles. Already-cached files are excluded up front, so
        a rematch with the same roster resolves immediately with total 0. */
-    function preloadUnitModels(units, onProgress) {
+    /* THE CLIPS ARE ON BEFORE THE BOARD (2026-12-04, the steady 60 FPS thread): the loader brought every party's model file in
+       under the loading card, and the first frame of the match then made every clip of every one of them (the freeze as the
+       card lifts). The same call now makes the clips too before it says done (opts.hurry: a bigger slice a frame, the card
+       is up; the walk's fights call it without: nothing waits there and the slices stay small). */
+    var _libHurryN = 0;
+    function preloadUnitModels(units, onProgress, opts) {
+        var p = _preloadUnitModels0(units, onProgress), hurry = !!(opts && opts.hurry);
+        if (typeof window !== 'undefined' && (window.EW_DISABLE_3D_UNITS || window.EW_NO_PRELOAD_BAKE)) return p;
+        return p.then(function (r) {
+            return new Promise(function (resolve) {
+                var defs = [], seenD = {}, done = false;
+                (units || []).forEach(function (u) {
+                    if (!u || u.dead) return;
+                    var d = null; try { d = (typeof getRace3DModel === 'function') ? getRace3DModel(u.race, u.gender || 'male', u.appearance) : null; } catch (e) { d = null; }
+                    if (!d || !d.model || !_animLibActive(d)) return;
+                    var e = _unitGlbCache[d.model]; if (!e || !e.root || e.procClips) return;
+                    var k = d.model + '|' + _libBakeKey(d); if (seenD[k]) return; seenD[k] = true;
+                    if (e._libBakedMap && e._libBakedMap[_libBakeKey(d)]) return;
+                    defs.push([d, e]);
+                });
+                var fin = function () { if (done) return; done = true; if (hurry) _libHurryN = Math.max(0, _libHurryN - 1); resolve(r); };
+                if (!defs.length) { resolve(r); return; }
+                if (hurry) _libHurryN++;
+                setTimeout(fin, 12000);   // never the card's hostage
+                /* a model at a time, a task each: where no frame is being drawn the bake is whole, and the card's bar must still move */
+                var next = function () {
+                    if (done) return;
+                    var de = defs.shift(); if (!de) { fin(); return; }
+                    var went = false, go = function () { if (went) return; went = true; setTimeout(next, 0); };
+                    try { _animLibBakeForModel(de[0], de[1], go); } catch (e2) { go(); }
+                };
+                next();
+            });
+        });
+    }
+    function _preloadUnitModels0(units, onProgress) {
         // Include appearance assets in the same opt-out as their base model.
         if (typeof window !== 'undefined' && window.EW_DISABLE_3D_UNITS) {
             if (onProgress) onProgress(0, 0);
@@ -27745,20 +27782,33 @@ const ThreeRenderer = (function () {
        slot marked `defer` (sprites.js UAL_SLOTS — the spell verbs), which bake
        one per idle tick after the match is up. opts.ctx carries the per-lib
        retarget setup between those calls. */
+    /* THE CLIPS BAKED ONCE (2026-12-04, the steady 60 FPS thread). A baked clip belongs to its MODEL, not to the def that asked:
+       it is made of the model's skeleton, the library clip, the slot row's own options (pin, trim, travel, turn, the joined
+       clips: all in its key) and three things of the def (its library list, its pose rule, its hands). Yet every def kept its
+       own: the same race walked as a resident (one slot more: the bed's pose), stood as a native and fought as a unit baked
+       every clip of the model three times, the third time in the fight's first frame; a late spell verb that names the clip
+       an eager slot already baked made it again. Now the model keeps every clip it has baked, by those three things + the
+       clip's key, and the per-library retarget set-up beside them: a second def's bake on the same model makes only the clips
+       it adds. Off: window.EW_LIB_CLIPS_PER_BAKE (a store a bake, as before). */
+    function _libStoreKey(def) {
+        return _libUrls(def).join('|') + (_libStandardPose(def) ? '|std' : '|keep') + ((def && def.palmTwist) ? '|pt' : '') + ((def && def.wristLimit > 0) ? '|w' + def.wristLimit : '');
+    }
+    var _libStoreStats = { made: 0, kept: 0 };
     function _libBakeClips(libEntries, modelEntry, def, opts) {
         var standardPose = _libStandardPose(def);
         var wristLim = (def && def.wristLimit > 0) ? def.wristLimit * Math.PI / 180 : 0;
         var only = (opts && opts.only) || null;
-        var ctxByLib = (opts && opts.ctx) || {};   // lib index -> { src, setup }, built on demand
+        var _once = !!modelEntry && !(typeof window !== 'undefined' && window.EW_LIB_CLIPS_PER_BAKE), _sk = _once ? _libStoreKey(def) : '';
+        var ctxByLib = _once ? ((modelEntry._libCtxStore || (modelEntry._libCtxStore = {}))[_sk] || (modelEntry._libCtxStore[_sk] = {})) : ((opts && opts.ctx) || {});   // lib index -> { src, setup }, built on demand
         function libCtx(idx) {
-            if (ctxByLib[idx]) return ctxByLib[idx];
             var le = libEntries[idx];
+            if (ctxByLib[idx] && (!_once || ctxByLib[idx].le === le)) return ctxByLib[idx];
             if (!le || !le.root) return null;
             var src = _libEnsureSrc(le);
-            return (ctxByLib[idx] = { src: src, setup: _libRetargetSetup(src, modelEntry, standardPose, !!(def && def.palmTwist)) });
+            return (ctxByLib[idx] = { src: src, le: le, setup: _libRetargetSetup(src, modelEntry, standardPose, !!(def && def.palmTwist)) });
         }
         var pv = new THREE.Vector3(), qv = new THREE.Quaternion(), sv = new THREE.Vector3();
-        var bakedByClip = (opts && opts.byClip) || {}, out = {}, missing = [];
+        var bakedByClip = _once ? ((modelEntry._libClipStore || (modelEntry._libClipStore = {}))[_sk] || (modelEntry._libClipStore[_sk] = {})) : ((opts && opts.byClip) || {}), out = {}, missing = [];
         var cen = _cenByRoot && modelEntry && modelEntry.root ? _cenByRoot.get(modelEntry.root) : null;   // 🐎 THE CENTAUR: the horse under the rider   // (opts.byClip: THE BAKE IN SLICES shares one clip between its slots across calls)
         Object.keys(def.libClips).forEach(function (slot) {
             var ref = def.libClips[slot];
@@ -27806,7 +27856,8 @@ const ThreeRenderer = (function () {
             if (ballRef) key += ':ball' + (ballRef.hold || '') + (ballRef.beats || 1) + '@' + (ballRef.top || 0);
             if (cen) key += '|cen:' + _cenGroupOf(cen, slot) + (/^idle./.test(slot) ? '2' : '');   // 🐎 the horse's part is the slot's
             var supSide = _LIB_SUPPORT_HAND[clipName] || null;   // THE SUPPORT HAND (a two-handed clip's off hand re-reaches the gun hand)
-            if (bakedByClip[key]) { out[slot] = bakedByClip[key]; return; }
+            if (bakedByClip[key]) { out[slot] = bakedByClip[key]; _libStoreStats.kept++; return; }
+            _libStoreStats.made++;
             var ctx = libCtx(libIdx);
             if (!ctx) { missing.push(clipName + ' (lib ' + libIdx + ' unavailable)'); return; }
             var src = ctx.src, setup = ctx.setup;
@@ -28006,32 +28057,92 @@ const ThreeRenderer = (function () {
        one (modelEntry._libDeferCbs). Until a verb lands its chain falls back
        to the old slot (three-renderer.js _castChainFor), so a cast in the
        first seconds plays the old clip, never nothing. */
+    /* THE LATE BAKES WAIT THEIR TURN (2026-12-04, the steady 60 FPS thread). Every model ran its own chain of idle callbacks with a
+       400 ms deadline: in a room that never has idle time (the city on his machine, any fight in it) each chain's deadline
+       came up together, so eight models' verbs baked back to back in one frame every half second, for minutes, in the middle
+       of spells. Now there is ONE line for every model's late verbs:
+         · the browser's idle time bakes them (as many as the idle stretch holds); a page with no idle time bakes ONE every
+           1.5 s, never a run of them;
+         · nothing bakes while an action is on screen (_libBusy: a cast, a hit, a death and the seconds after it);
+         · a model that joins during a fight goes to the head of the line (its unit is on the board);
+         · a cast never waits for the line: its own verb bakes at the cast's start if the line has not reached it
+           (_castChainWarm), so the right clip plays the first time.
+       Old way (a chain a model): window.EW_LIB_DEFER_CHAINS. */
+    var _libDQ = [], _libDQArmed = false, _libBusyUntil = 0, _libDQStats = { idle: 0, forced: 0, held: 0, now: 0 };
+    function _libBusy(ms) { var t = performance.now() + Math.min(8000, Math.max(0, +ms || 0)) + 1200; if (t > _libBusyUntil) _libBusyUntil = t; }
+    /* A LATE CLIP GOES TO ITS OWN DEF (2026-12-04): a model keeps one bake a def side by side (a resident's, a unit's), but a late
+       clip was written into whichever bake was the model's LAST one and told to that bake's listeners only, and the first def's
+       line of late verbs stopped for good once a second def had baked. Each late clip is now written into the map of the def
+       that asked, the model keeps ONE listener list for its whole life, and every listener is told which def the clip is for
+       (a rig takes it when its own def names that slot the same way). */
+    function _libBakeKey(def) {
+        return _libUrls(def).join('|') + (_libStandardPose(def) ? '|std' : '|keep') + '|' + Object.keys((def && def.libClips) || {}).filter(function (k) { return k.indexOf('clip:') !== 0; }).length;   // THE LOOK: a 'clip:' slot bakes on demand (_libBakeSlotNow), never forces a re-bake
+    }
+    function _libMapFor(modelEntry, def) {
+        var BM = modelEntry._libBakedMap, k = _libBakeKey(def);
+        return (BM && BM[k]) || modelEntry._libBaked || null;
+    }
+    function _libSameSlot(a, b, slot) {
+        if (a === b) return true;
+        try { var ra = a && a.libClips && a.libClips[slot], rb = b && b.libClips && b.libClips[slot]; return !!ra && !!rb && _libStoreKey(a) === _libStoreKey(b) && JSON.stringify(ra) === JSON.stringify(rb); } catch (e) { return false; }
+    }
+    function _libDeferTell(modelEntry, slot, clip, def) {
+        var map = def ? _libMapFor(modelEntry, def) : modelEntry._libBaked;
+        if (map) map[slot] = clip;
+        var cbs = modelEntry._libDeferCbs || [];
+        for (var i = cbs.length - 1; i >= 0; i--) {
+            var keep = false;
+            try { keep = cbs[i](slot, clip, def || null) !== false; } catch (_e) {}
+            if (!keep) cbs.splice(i, 1);
+        }
+    }
     function _libBakeDeferred(entries, modelEntry, def, bakeKey) {
         var lc = def.libClips || {};
         var queue = Object.keys(lc).filter(function (k) { return lc[k] && typeof lc[k] === 'object' && lc[k].defer; });
         if (!queue.length) return;
         var ctx = {};
-        function tick() {
-            if (modelEntry._libBakedFrom !== bakeKey || !modelEntry._libBaked) return;   // a newer bake owns the model (and its listener list)
+        /* one slot of this model; → true while it has more */
+        function one() {
+            var map = (modelEntry._libBakedMap && modelEntry._libBakedMap[bakeKey]) || (modelEntry._libBakedFrom === bakeKey ? modelEntry._libBaked : null);
+            if (!map || !modelEntry.root) return false;   // the bake is gone (the model was let go)
             var slot = queue.shift();
+            while (slot && map[slot]) slot = queue.shift();   // (a cast baked it meanwhile)
+            if (!slot) return false;
             var clip = null;
             try { clip = _libBakeClips(entries, modelEntry, def, { only: slot, ctx: ctx })[slot] || null; }
             catch (ex) { console.warn('[ThreeRenderer] deferred bake failed for', slot, ex && ex.message); }
-            if (clip) {
-                modelEntry._libBaked[slot] = clip;
-                var cbs = modelEntry._libDeferCbs || [];
-                for (var i = cbs.length - 1; i >= 0; i--) {
-                    var keep = false;
-                    try { keep = cbs[i](slot, clip) !== false; } catch (_e) {}
-                    if (!keep) cbs.splice(i, 1);
-                }
-            }
-            if (queue.length) _libDeferNext(tick);
+            if (clip) _libDeferTell(modelEntry, slot, clip, def);
             /* the list stays open after the queue drains (THE LOOK): a raw clip
                picked on a spell row bakes on demand later (_libBakeSlotNow) and
                reaches every live rig the same way */
+            return queue.length > 0;
         }
-        _libDeferNext(tick);
+        if (typeof window !== 'undefined' && window.EW_LIB_DEFER_CHAINS) { var tick = function () { if (one()) _libDeferNext(tick); }; _libDeferNext(tick); return; }
+        if (active && !_hqParkedWalkDrawn()) _libDQ.unshift(one); else _libDQ.push(one);
+        _libDeferArm();
+    }
+    /* (a frame in the last second, not in the last quarter: the cloud's fight probe drew the fight's first frames 300-900 ms apart,
+       so the test read "no frame is drawn" exactly when the frames were slow, and the bake went whole into the slowest of them) */
+    var LIB_DRAWN_MS = 1000;
+    function _hqParkedWalkDrawn() { var Hs = _hq; return !!(Hs && Hs.ready && Hs.lastMs && performance.now() - Hs.lastMs < LIB_DRAWN_MS); }
+    function _libDeferArm() {
+        if (_libDQArmed || !_libDQ.length) return;
+        _libDQArmed = true;
+        if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') window.requestIdleCallback(_libDeferPump, { timeout: 1500 });
+        else setTimeout(_libDeferPump, 150);
+    }
+    function _libDeferPump(dl) {
+        _libDQArmed = false;
+        if (!_libDQ.length) return;
+        if (performance.now() < _libBusyUntil) { _libDQStats.held++; _libDeferArm(); return; }
+        var idle = !!(dl && typeof dl.timeRemaining === 'function' && dl.didTimeout === false), n = 0, guard = 0;
+        do {
+            var more = false, made0 = _libStoreStats.made;
+            try { more = _libDQ[0]() === true; } catch (e) {}
+            if (!more) _libDQ.shift();
+            if (_libStoreStats.made !== made0) { n++; if (idle) _libDQStats.idle++; else _libDQStats.forced++; }   // (a verb the model already holds from another slot costs nothing: on to the next)
+        } while (_libDQ.length && ++guard < 400 && (n === 0 || (idle && n < 12 && dl.timeRemaining() > 4)));
+        _libDeferArm();
     }
     function _libDeferNext(fn) {
         if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') window.requestIdleCallback(fn, { timeout: 400 });
@@ -28061,7 +28172,8 @@ const ThreeRenderer = (function () {
         cb = (typeof cb === 'function') ? cb : function () {};
         try {
             if (!modelEntry || !modelEntry.root || !def || typeof slot !== 'string' || !slot) { cb(null); return; }
-            if (modelEntry._libBaked && modelEntry._libBaked[slot]) { cb(modelEntry._libBaked[slot]); return; }
+            var map0 = _libMapFor(modelEntry, def);
+            if (map0 && map0[slot]) { cb(map0[slot]); return; }
             if (!_animLibActive(def)) { cb(null); return; }
             var urls = _libUrls(def);
             if (!urls.length) { cb(null); return; }
@@ -28070,7 +28182,8 @@ const ThreeRenderer = (function () {
                 if (done) return;
                 done = true;
                 try {
-                    if (modelEntry._libBaked && modelEntry._libBaked[slot]) { cb(modelEntry._libBaked[slot]); return; }
+                    var map1 = _libMapFor(modelEntry, def);
+                    if (map1 && map1[slot]) { cb(map1[slot]); return; }
                     var entries = urls.map(function (u) { return _unitGlbCache[u]; });
                     if (!def.libClips) def.libClips = {};
                     if (!def.libClips[slot]) {
@@ -28085,15 +28198,7 @@ const ThreeRenderer = (function () {
                     }
                     var out = _libBakeClips(entries, modelEntry, def, { only: slot });
                     var clip = (out && out[slot]) || null;
-                    if (clip && modelEntry._libBaked) {
-                        modelEntry._libBaked[slot] = clip;
-                        var cbs = modelEntry._libDeferCbs || [];
-                        for (var k = cbs.length - 1; k >= 0; k--) {
-                            var keep = false;
-                            try { keep = cbs[k](slot, clip) !== false; } catch (_e) {}
-                            if (!keep) cbs.splice(k, 1);
-                        }
-                    }
+                    if (clip && _libMapFor(modelEntry, def)) _libDeferTell(modelEntry, slot, clip, def);   // A LATE CLIP GOES TO ITS OWN DEF
                     cb(clip);
                 } catch (ex) {
                     console.warn('[ThreeRenderer] on-demand bake failed for', slot, ex && ex.message);
@@ -28120,7 +28225,24 @@ const ThreeRenderer = (function () {
         (ue._ew_clipWarm = ue._ew_clipWarm || {})[slot] = true;
         var me = _unitGlbCache[ue._ew_def.model];
         if (!me) return;
+        _libDQStats.now++;
         _libBakeSlotNow(me, ue._ew_def, slot, function () {});   // the rig's _libOnDeferred listener wires it
+    }
+    /* THE CAST'S OWN VERB, NOW (2026-12-04; see THE LATE BAKES WAIT THEIR TURN): the first slot of the chain that the def names
+       and the rig has not wired yet bakes at the cast's start (one clip, 2-6 ms once a model; the libraries are resident, so it is
+       on the rig before the clip is asked for). Before, a cast in the first minutes of a fight played the chain's old stand-in
+       clip whenever the line of late bakes had not reached its verb. */
+    function _castChainWarm(uid, chain) {
+        var ue = _getUnitEntry(uid);
+        if (!ue || !ue.actions || !ue._ew_libBaked || !ue._ew_def || !chain) return;
+        var lc = ue._ew_def.libClips || {};
+        for (var i = 0; i < chain.length; i++) {
+            var s = chain[i];
+            if (ue.actions[s]) return;                                   // wired: it plays
+            if (!lc[s] && s.indexOf('clip:') !== 0) continue;            // the def has no such slot: the chain's next
+            _castClipWarm(uid, s);
+            if (ue.actions[s]) return;
+        }
     }
     /* every animation library's clip list (the spell editor's clip picker):
        returns what is resident now; cb(list) once every library has loaded or
@@ -28183,9 +28305,60 @@ const ThreeRenderer = (function () {
         }
         _animLibBakeForModel0(def, modelEntry, cb);
     }
+    /* THE PARTY IS READY BEFORE THE FIGHT (2026-12-04, the steady 60 FPS thread). Only the officer walks: the rest of the party's
+       bodies were first asked for in the fight's first frame, where each model's file was read and every one of its clips made
+       (the cloud's profile of a walk's fight: 155-340 ms of clip bakes inside the first frames). While the walk is drawn the
+       party on the profile is read every three seconds (a plain read of the record, no scan of anything); when a member's
+       race, gender or look is new, that member's battle body is fetched and its clips are made in the walk's small slices, a
+       model at a time. The fight then finds them made. Off: window.EW_NO_PARTY_WARM. */
+    var _pwAt = 0, _pwSeen = {}, _pwKeep = {}, _pwStats = { asked: 0, last: '' };
+    function _hqPartyWarm() {
+        if (typeof window === 'undefined' || window.EW_NO_PARTY_WARM || window.EW_DISABLE_3D_UNITS || typeof getRace3DModel !== 'function') return;
+        var prof = null; try { prof = (window.ProfileSystem && window.ProfileSystem.getActiveProfile()) || null; } catch (e) { prof = null; }
+        var rec = prof && prof.door && prof.door.hq && prof.door.hq.party, ms = (rec && Array.isArray(rec.members)) ? rec.members : null;
+        if (!ms) return;
+        var keep = {}, todo = null;
+        for (var i = 0; i < ms.length && i < 12; i++) {
+            var mt = ms[i] && ms[i].meta; if (!mt || !mt.race) continue;
+            var key = mt.race + '/' + (mt.gender || 'male') + '/' + (mt.appearance ? JSON.stringify(mt.appearance) : '');
+            var rec0 = _pwSeen[key];
+            if (!rec0) {
+                var def = null; try { def = getRace3DModel(mt.race, mt.gender || 'male', mt.appearance || null); } catch (e) { def = null; }
+                rec0 = _pwSeen[key] = { def: (def && def.model) ? def : null, race: mt.race, asked: false };
+            }
+            if (!rec0.def) continue;
+            keep[rec0.def.model] = 1;   // the memory budget never gives the party's bodies back (_mmRosterUrls)
+            var ce = _unitGlbCache[rec0.def.model];
+            if (!todo && (!rec0.asked || !ce)) todo = rec0;   // (a model a sweep dropped all the same is made ready again)
+        }
+        _pwKeep = keep;
+        if (!todo || _libEQ.length > 1) return;   // one member a pass (the next in three seconds), the walk's own bodies first
+        todo.asked = true; _pwStats.asked++; _pwStats.last = todo.race;
+        var d = todo.def;
+        _loadUnitGLB(d.model, function (e) { try { if (e && e.root && !e.procClips && _animLibActive(d)) _animLibBakeForModel(d, e, function () {}); } catch (e2) {} });
+    }
+    /* the eager bakes in flight, one budget a frame (see THE BAKE IN SLICES, EVERYWHERE A FRAME IS DRAWN) */
+    var _libEQ = [], _libEQOn = false, LIB_EAGER_MS = 4, _libEQStats = { slots: 0, frames: 0, ms: 0, worst: 0 };
+    function _libEagerPush(job) {
+        _libEQ.push(job);
+        if (_libEQ.length === 1 && !_libEQOn) _libEagerPump();   // the first slot now (as the old slices did), the rest a frame at a time
+    }
+    function _libEagerPump() {
+        _libEQOn = false;
+        var t0 = performance.now(), n = 0, ms = (+window.EW_LIB_EAGER_MS > 0) ? +window.EW_LIB_EAGER_MS : (_libHurryN > 0 ? 14 : LIB_EAGER_MS), cap = _libHurryN > 0 ? 40 : 8;
+        while (_libEQ.length) {
+            var more = false, made0 = _libStoreStats.made;
+            try { more = _libEQ[0]() === true; } catch (e) {}
+            if (!more) _libEQ.shift();
+            if (_libStoreStats.made !== made0) n++;   // (a clip the model already holds costs nothing: a whole model of them settles at once)
+            if (performance.now() - t0 >= ms || n >= cap) break;   // (a count too: Firefox's clock steps in whole ms)
+        }
+        var dt = performance.now() - t0; _libEQStats.slots += n; _libEQStats.frames++; _libEQStats.ms += dt; if (dt > _libEQStats.worst) _libEQStats.worst = dt;
+        if (_libEQ.length && !_libEQOn) { _libEQOn = true; requestAnimationFrame(_libEagerPump); }
+    }
     function _animLibBakeForModel0(def, modelEntry, cb) {
         var urls = _libUrls(def);
-        var bakeKey = urls.join('|') + (_libStandardPose(def) ? '|std' : '|keep') + '|' + Object.keys(def.libClips || {}).filter(function (k) { return k.indexOf('clip:') !== 0; }).length;   // THE LOOK: a 'clip:' slot bakes on demand (_libBakeSlotNow), never forces a re-bake
+        var bakeKey = _libBakeKey(def);
         if (modelEntry._libBakedFrom === bakeKey) { cb(modelEntry._libBaked); return; }
         /* THE BAKES KEPT SIDE BY SIDE (2026-11-19, spikes thread: mondo's F3 "residents: new body 48 ms" with one body a frame): a model held
            ONE bake, keyed by its slot count. A city resident's def carries one slot more (the bed's sleep pose) than a native of the same
@@ -28230,26 +28403,31 @@ const ThreeRenderer = (function () {
                one clip shared by the slots that name it), about LIB_SLICE_MS a frame, and the body is handed its clips when the
                last slot is done: it steps into the street some frames later in place of stopping the game. Anywhere else
                (a fight, the menus, the forge) the bake is whole and at once, as before. Off: window.EW_LIB_BAKE_WHOLE. */
-            var Hs = _hq, sliced = !!(Hs && Hs.ready && Hs.lastMs && performance.now() - Hs.lastMs < 250 && def && def.libClips && typeof requestAnimationFrame === 'function' && !window.EW_LIB_BAKE_WHOLE);
+            /* THE BAKE IN SLICES, EVERYWHERE A FRAME IS DRAWN (2026-12-04, the steady 60 FPS thread: the fight's first frame baked
+               every clip of every model new to it, 150-340 ms in one frame in the cloud's profile, his "49-231 ms a model"). The
+               slices now run in a fight too (a transform's new form, a summon, a party the walk had no time to make ready: the
+               body steps in some frames later, the game goes on), and ALL the models in flight share ONE budget a frame
+               (_libEagerPump: a model at a time, first come first served; before, each model took its own 3 ms of the same
+               frame). Off in a fight: window.EW_LIB_FIGHT_WHOLE. */
+            var walkLive = _hqParkedWalkDrawn(), fightLive = !walkLive && active && _lastVfxTime && performance.now() - _lastVfxTime < LIB_DRAWN_MS && !window.EW_LIB_FIGHT_WHOLE;
+            var sliced = !!((walkLive || fightLive) && def && def.libClips && typeof requestAnimationFrame === 'function' && !window.EW_LIB_BAKE_WHOLE);
             if (sliced) {
                 var lcS = def.libClips, qS = Object.keys(lcS).filter(function (k) { var rf = lcS[k]; return !(rf && typeof rf === 'object' && rf.defer); });
                 var ctxS = {}, byS = {}, outS = {}, failS = false;
-                var stepS = function () {
-                    var t0 = performance.now(), n = 0;
-                    while (qS.length && !failS) {
+                /* one slot; → true while this model has more */
+                _libEagerPush(function () {
+                    if (qS.length && !failS) {
                         var slot = qS.shift();
                         try { var one = _libBakeClips(entries, modelEntry, def, { only: slot, ctx: ctxS, byClip: byS })[slot]; if (one) outS[slot] = one; }
                         catch (ex) { failS = true; console.warn('[ThreeRenderer] animation-library retarget failed — using per-character clips:', ex && ex.message); }
-                        n++;
-                        if (performance.now() - t0 >= LIB_SLICE_MS || n >= 6) break;   // (a count too: Firefox's clock steps in whole ms)
                     }
-                    if (qS.length && !failS) { requestAnimationFrame(stepS); return; }
+                    if (qS.length && !failS) return true;
                     var res = (!failS && Object.keys(outS).length) ? outS : null;
-                    if (res) modelEntry._libDeferCbs = [];
+                    if (res && !modelEntry._libDeferCbs) modelEntry._libDeferCbs = [];
                     settle(res);
                     if (res) _libBakeDeferred(entries, modelEntry, def, bakeKey);
-                };
-                stepS();
+                    return false;
+                });
                 return;
             }
             try {
@@ -28259,11 +28437,10 @@ const ThreeRenderer = (function () {
             } catch (ex) {
                 console.warn('[ThreeRenderer] animation-library retarget failed — using per-character clips:', ex && ex.message);
             }
-            if (baked) modelEntry._libDeferCbs = [];   // opened BEFORE settle, so the settling rigs can listen
+            if (baked && !modelEntry._libDeferCbs) modelEntry._libDeferCbs = [];   // opened BEFORE settle, so the settling rigs can listen (one list for the model's life: A LATE CLIP GOES TO ITS OWN DEF)
             settle(baked);
             if (baked) _libBakeDeferred(entries, modelEntry, def, bakeKey);
         }
-        var LIB_SLICE_MS = 3;
         urls.forEach(function (url) {
             _loadUnitGLB(url, function () {});
             var le = _unitGlbCache[url];
@@ -28875,8 +29052,9 @@ const ThreeRenderer = (function () {
                             (def.libTimeScales && def.libTimeScales[name]) || 1);
                     });
                     _animOpen();   // THE MOVING REVEAL: every slot is on
-                    _libOnDeferred(res, function (name, clip) {   // THE BODY: the spell verbs, as they bake
+                    _libOnDeferred(res, function (name, clip, forDef) {   // THE BODY: the spell verbs, as they bake
                         if (entry.mixer !== mixer) return false;
+                        if (forDef && !_libSameSlot(forDef, def, name)) return true;   // A LATE CLIP GOES TO ITS OWN DEF: another def's clip on this model
                         if (!entry.actions[name]) _wireSlot(name, clip, (def.libTimeScales && def.libTimeScales[name]) || 1);
                         return true;
                     }, function () { return entry.mixer === mixer; });   // THE LOOK: the list outlives the deferred queue — this prunes a gone rig
@@ -29103,6 +29281,7 @@ const ThreeRenderer = (function () {
             if (name.indexOf('hit') !== 0) _knockEnd(ue, uid);
         }
         ue._ew_oneShot = { name: name, until: _animNow() + ms };
+        _libBusy(ms);   // THE LATE BAKES WAIT THEIR TURN: nothing bakes behind a cast, a strike, a flinch
         var _shRig = _unitModelRigs.get(uid);
         if (_shRig) _shRig.shotEntry = ue;   // a rebuild that keeps this rig carries the one-shot (see _attachUnitModel)
         _playUnitModelAnim(ue, name, true);
@@ -29939,6 +30118,7 @@ const ThreeRenderer = (function () {
         group._ew_topOff = group._ew_spriteTopY - surfY;   // THE HEAD LINE KEEPS THE BODY'S HEIGHT (_unitTopOff)
 
         var entryObj = { group: group, sprite: spriteMesh, silhouette: silhouetteMesh, outlines: outlineMeshes, reticle: reticle };
+        if (_m3dPending) entryObj._ew_pendUrl = _m3dDef.model;   // ONLY THE WAITING UNIT IS REBUILT (_unitsModelLanded)
         if (_m3dDef) _attachUnitModel(entryObj, unit, _m3dDef, ts);
         return entryObj;
     }
@@ -30206,7 +30386,7 @@ const ThreeRenderer = (function () {
             var was = _unitSig.get(u.id), core = _unitOwnSig(u), sel = state.selectedUnitId === u.id, ent = unitEntries.get(u.id);
             /* (a unit drawn as a flat sprite or a bat swarm is rebuilt every time, as before: its build reads its sheet's size, the
                sun and its spent grey, and there are few of them) */
-            if (!was || !ent || !ent.group || ent.group.parent !== unitGroup || !ent.modelDef || was.core !== core || !_plateObjs.has(u.id)) todo.push([u, core, sel]);
+            if (!was || !ent || !ent.group || ent.group.parent !== unitGroup || !ent.modelDef || was.core !== core || !_plateObjs.has(u.id) || (_unitLand !== null && ent._ew_pendUrl && _unitLand[ent._ew_pendUrl])) todo.push([u, core, sel]);
             else if (was.sel !== sel) selFlip.push([u, ent, sel]);
         }
         var added = false, fresh = {};
@@ -31370,6 +31550,7 @@ const ThreeRenderer = (function () {
        plate's canvas to the GPU, a slow copy on Firefox. A DOM change still repaints at once. Each viewer paints its own
        plates (host and guest alike). window.EW_PLATE_ANIM_MS = 40 → the old rate. */
     var PM_ANIM_MS = 100;
+    var PM_PAINTS_FRAME = 3, PM_RES_REST_MS = 220, _pmLate = [], _pmWait = 0;   // THE PLATES KEEP THE FRAME (_pmTick)
     var PM_STACK_GAP = 2;          // screen px between stacked plates
     var _pmList = [], _pmHostEl = null, _pmObs = null, _pmImgs = {}, _pmFontHook = false, _pmGroup = null, _pmRange = null;
     var _PM_I = [1, 0, 0, 1];
@@ -31577,6 +31758,13 @@ const ThreeRenderer = (function () {
         var V = _pmV || (_pmV = new THREE.Vector3());
         var items = [];
         _pmBoxes.length = 0;
+        /* THE PLATES KEEP THE FRAME: the plates that waited last frame are first in line this frame (the unpainted before the repaints) */
+        var _pmPaintN = 0, _pmWas = _pmLate; _pmLate = [];
+        for (var wi = 0; wi < _pmWas.length && _pmPaintN < PM_PAINTS_FRAME; wi++) {
+            var wp = _pmWas[wi];
+            if (wp.dead || !wp.dirty || !wp.holder || !(wp.holder._s > 0) || !(gate > 0.001) || !_pmInScene(wp.anchor)) continue;
+            _pmPaintN++; try { _pmPaint(wp, now); } catch (eW) { wp.ok = false; }
+        }
         for (var i = 0; i < _pmList.length; i++) {
             var pm = _pmList[i], h = pm.holder, spr = pm.spr;
             var on = gate > 0.001 && !!h && h._s > 0 && _pmInScene(pm.anchor);
@@ -31586,9 +31774,23 @@ const ThreeRenderer = (function () {
             var side = _plateIsSide(h), tf = side ? 'translate(0px, -50%)' : 'translateX(-50%)';
             if (pm.tf !== tf) { pm.tf = tf; pm.el.style.transform = tf; pm.dirty = true; }
             var res = Math.max(2, Math.min(4, Math.ceil(h._s * pr * 2) / 2));   // never under 2× the CSS px: the sprite's own sampling stays crisp
-            if (res !== pm.res) { pm.res = res; pm.dirty = true; }
+            /* THE PLATES KEEP THE FRAME (2026-12-04, the steady 60 FPS thread; the cloud's fight probe: 24 plates painted and sent
+               to the GPU in the fight's first frame, and every plate again each time a camera move crossed a half step of zoom):
+                 · a plate's sharper (or coarser) painting waits until the zoom has rested PM_RES_REST_MS on the new step: a
+                   spell camera's push in and back out repaints nothing, the sprite scales the painting it has meanwhile;
+                 · at most PM_PAINTS_FRAME plates are painted a frame. The acting and the aimed plate never wait; a plate
+                   with no painting yet goes before a repaint; the rest keep the painting they have one more frame.
+               window.EW_PLATE_PAINT_ALL = true → every dirty plate every frame, the zoom's repaint at once. */
+            if (res !== pm.res) {
+                if (!pm.ok || !pm.res || window.EW_PLATE_PAINT_ALL) { pm.res = res; pm.dirty = true; pm.resWant = 0; }
+                else if (pm.resWant !== res) { pm.resWant = res; pm.resAt = now; }
+                else if (now - pm.resAt >= PM_RES_REST_MS) { pm.res = res; pm.dirty = true; pm.resWant = 0; }
+            } else if (pm.resWant) pm.resWant = 0;
             if (!pm.dirty && pm.anim && now - pm.at >= (+window.EW_PLATE_ANIM_MS > 0 ? +window.EW_PLATE_ANIM_MS : PM_ANIM_MS)) pm.dirty = true;
-            if (pm.dirty) { try { _pmPaint(pm, now); } catch (e) { pm.ok = false; console.warn('[plates] paint failed', e); } }
+            if (pm.dirty) {
+                if (_pmPaintN < PM_PAINTS_FRAME || window.EW_PLATE_PAINT_ALL || _pmPri(pm.el) > 0) { _pmPaintN++; try { _pmPaint(pm, now); } catch (e) { pm.ok = false; console.warn('[plates] paint failed', e); } }
+                else { _pmWait++; if (pm.ok) _pmLate.push(pm); else _pmLate.unshift(pm); }
+            }
             if (!pm.ok) { spr.visible = false; pm.shown = false; continue; }
             pm.anchor.getWorldPosition(pm.wp);
             V.copy(pm.wp).project(cam);
@@ -32080,7 +32282,10 @@ const ThreeRenderer = (function () {
         P.ox = ox; P.oy = oy;
         var cv = pm.cvs, fresh = !cv || cv.width !== pw || cv.height !== ph;
         if (fresh) { cv = document.createElement('canvas'); cv.width = pw; cv.height = ph; }
-        var c = cv.getContext('2d');
+        /* THE PLATE IS PAINTED IN MEMORY (2026-12-04, the steady 60 FPS thread): each repaint sends the plate's canvas to the GPU.
+           From a canvas the browser keeps on its own GPU side that copy is a read-back first (Firefox: "a slow copy", THE PLATE
+           REPAINT RATE); from a canvas kept in memory it is a plain upload of 0.2 MB. window.EW_PLATE_GPU_CANVAS → as before. */
+        var c = (!window.EW_PLATE_GPU_CANVAS && cv.getContext('2d', { willReadFrequently: true })) || cv.getContext('2d');
         if (!c) { pm.ok = false; return; }
         c.setTransform(1, 0, 0, 1, 0, 0);
         c.clearRect(0, 0, pw, ph);
@@ -43260,7 +43465,10 @@ const ThreeRenderer = (function () {
         var fontStr = fontWeight + ' ' + fontSize + 'px ' + fontFamily;
 
         var c = document.createElement('canvas');
-        var ctx = c.getContext('2d');
+        /* THE NUMBER IS PAINTED IN MEMORY (2026-12-04; battle.js _hitReadDress3D reads this canvas back for the hit's tint and edge):
+           a canvas kept in memory, where a read-back is a copy and not a wait for the GPU. window.EW_HIT_READ_GPU → as before. */
+        var _cpuCv = !(typeof window !== 'undefined' && window.EW_HIT_READ_GPU);
+        var ctx = (_cpuCv && c.getContext('2d', { willReadFrequently: true })) || c.getContext('2d');
         ctx.font = fontStr;
         if ('letterSpacing' in ctx) ctx.letterSpacing = letterSpacing + 'px';
         var metrics = ctx.measureText(raw);
@@ -44247,7 +44455,7 @@ const ThreeRenderer = (function () {
                     // sprite units keep the lunge + attack sheet fallback.
                     var _ak = state._attackAnimKind ? state._attackAnimKind[uid] : null;
                     var _atkChain = _attackChainFor(_ak);   // shared table — see _castChainFor
-                    if (_ak === 'slash') { try { _castClipWarm(uid, _atkChain[0]); } catch (_we) {} }   // THE WEAPON IN THE BASIC ATTACK: the cut is a late-baked verb, bake it for this swing
+                    try { _castChainWarm(uid, _atkChain); } catch (_we) {}   // THE WEAPON IN THE BASIC ATTACK: the cut is a late-baked verb, bake it for this swing (THE CAST'S OWN VERB, NOW: every attack's)
                     var _atkModel = _maybeStartModelAnim(uid, _atkChain, 0, (state._attackAnimSkip && state._attackAnimSkip[uid]) || 0);
                     if (_atkModel && _ak === 'dig') _digStart(uid);   // THE SHOVEL DIG
                     if (_atkModel && _ak === 'arrow') _bowNockStart(uid, _atkChain, 0);   // THE BOW SHOT: the arrow on the string until it flies
@@ -44294,7 +44502,7 @@ const ThreeRenderer = (function () {
                         }
                     } catch (_wse) {}
                     var _castChain = _castChainFor(_ck);   // shared table (the builder preview uses it too)
-                    if (_castChain[0] && _castChain[0].indexOf('clip:') === 0) _castClipWarm(uid, _castChain[0]);   // THE LOOK: a raw clip pick bakes on demand
+                    try { _castChainWarm(uid, _castChain); } catch (_cw) {}   // THE LOOK: a raw clip pick bakes on demand · THE CAST'S OWN VERB, NOW: so does a late verb
                     _bowNockStart(uid, _castChain, 260);   // (the shot effect takes the arrow when it looses)
                     if (!_maybeStartModelAnim(uid, _castChain)
                         && !_maybeStartSpriteAnim(uid, _dmg ? 'attack' : 'spell')) {
@@ -46578,13 +46786,18 @@ const ThreeRenderer = (function () {
         return 0;
     }
 
+    /* THE SKY'S PICTURES ARE PAINTED IN MEMORY (2026-12-04, the steady 60 FPS thread; the fight probe's "what draws the new canvas
+       pictures": the 16 of a session's first fight are the zodiac wheel's, a star, a halo, a haze, a thread and twelve 256 px
+       seals). Each is painted once and sent to the GPU once; from a canvas kept in memory that is a plain upload, from a canvas
+       the browser keeps on its GPU side it is a read-back first (Firefox). window.EW_HIT_READ_GPU → as before. */
+    function _zwCtx(c) { return (!window.EW_HIT_READ_GPU && c.getContext('2d', { willReadFrequently: true })) || c.getContext('2d'); }
     function _zwStarTexture() {
         /* AAA star sprite: hot core + tiered bloom + 4 long cardinal diffraction
            spikes + 4 short diagonal ones, so each star reads like a cinematic
            lens-flared point of light instead of a flat blob. Drawn white; the
            per-star material colour supplies the temperature tint. */
         var c = document.createElement('canvas'); c.width = c.height = 128;
-        var ctx = c.getContext('2d');
+        var ctx = _zwCtx(c);
         var g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
         g.addColorStop(0, 'rgba(255,255,255,1)');
         g.addColorStop(0.07, 'rgba(255,255,255,0.95)');
@@ -46623,7 +46836,7 @@ const ThreeRenderer = (function () {
         /* pure soft bloom disc (no spikes) — layered UNDER bright stars for a
            bloom-lit atmosphere the additive star sprite alone can't give */
         var c = document.createElement('canvas'); c.width = c.height = 64;
-        var ctx = c.getContext('2d');
+        var ctx = _zwCtx(c);
         var g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
         g.addColorStop(0, 'rgba(255,255,255,0.5)');
         g.addColorStop(0.35, 'rgba(255,255,255,0.22)');
@@ -46640,7 +46853,7 @@ const ThreeRenderer = (function () {
            a handful of overlapping wisps inside a feathered mask, drawn white
            and tinted by the material colour */
         var c = document.createElement('canvas'); c.width = c.height = 128;
-        var ctx = c.getContext('2d');
+        var ctx = _zwCtx(c);
         var blobs = [
             [64, 60, 46, 0.30], [42, 74, 30, 0.26], [88, 52, 28, 0.24],
             [56, 40, 24, 0.2], [80, 82, 26, 0.22], [36, 48, 18, 0.16]
@@ -46668,7 +46881,7 @@ const ThreeRenderer = (function () {
 
     function _zwGlyphTexture(symbol) {
         var c = document.createElement('canvas'); c.width = c.height = 256;
-        var ctx = c.getContext('2d');
+        var ctx = _zwCtx(c);
         ctx.clearRect(0, 0, 256, 256);
         /* gilded glyph: vertical pale-gold → deep-gold gradient with a warm halo */
         var fill = ctx.createLinearGradient(0, 40, 0, 216);
@@ -46707,7 +46920,7 @@ const ThreeRenderer = (function () {
            quads render as flat solid rectangles — the "toddler drew it with
            blocks" look. Drawn white; material colour supplies the tint. */
         var c = document.createElement('canvas'); c.width = 128; c.height = 32;
-        var ctx = c.getContext('2d');
+        var ctx = _zwCtx(c);
         var g = ctx.createLinearGradient(0, 0, 0, 32);
         g.addColorStop(0, 'rgba(255,255,255,0)');
         g.addColorStop(0.3, 'rgba(255,255,255,0.18)');
@@ -49675,6 +49888,7 @@ const ThreeRenderer = (function () {
     }
     /* the model files this match's roster wears (every unit, alive or dead: an Arena respawn must not wait on a reload) */
     function _mmRosterUrls(keep) {
+        for (var _pk in _pwKeep) keep[_pk] = 1;   // THE PARTY IS READY BEFORE THE FIGHT: its bodies are named even between fights
         (typeof state !== 'undefined' && state && state.units || []).forEach(function (u) {
             var def = null;
             try { def = (typeof getRace3DModel === 'function') ? getRace3DModel(u.race, u.gender || 'male', u.appearance) : null; } catch (e) {}
@@ -66736,6 +66950,7 @@ const ThreeRenderer = (function () {
                     var _partOk = false;
                     if (_lastStructuralSerial !== '') { try { _partOk = _rebuildUnitsPart(); } catch (ePart) { _partOk = false; try { console.warn('[ThreeRenderer] the roster is rebuilt whole', ePart); } catch (eW) {} } }
                     if (!_partOk) rebuildUnits();
+                    _unitLand = null;
                     _lastStructuralSerial = sSer;
                     _objDirty = true;
                     _shadowsDirty = true;
@@ -67724,6 +67939,18 @@ const ThreeRenderer = (function () {
     }
 
     function invalidateUnits() { _lastUnitSerial = ''; _lastStructuralSerial = ''; }
+    /* ONLY THE WAITING UNIT IS REBUILT (2026-12-04, the steady 60 FPS thread): a model file that lands in a fight rebuilt the whole
+       roster on the next frame (the cloud's profile of a fight's first half second: six whole rebuilds, one a landing). The
+       units that were built while this file was on its way are noted; the roster's next pass rebuilds those alone (THE ROSTER
+       STANDS). Where the roster cannot be kept (its first build, window.EW_UNITS_WHOLE) it is whole, as before. */
+    var _unitLand = null;
+    function _unitsModelLanded(url) {
+        if (window.EW_UNITS_WHOLE || window.EW_LAND_WHOLE || _lastStructuralSerial === '' || _unitSigG === null) { invalidateUnits(); return; }
+        var any = false; unitEntries.forEach(function (e0) { if (e0 && e0._ew_pendUrl === url) any = true; });
+        if (!any) return;   // nobody on the board waited for it (a body made ready ahead, a resident's)
+        (_unitLand || (_unitLand = {}))[url] = 1;
+        _lastUnitSerial = ''; _lastStructuralSerial = '~';   // a pass of the roster, not a whole rebuild ('' is the whole one)
+    }
 
     // Called when a new match begins (the renderer stays active across matches and
     // is never disposed). Drops the previous match's leftover animation tweens and
@@ -112245,6 +112472,7 @@ const ThreeRenderer = (function () {
         _hqClockMsLast = now;
         H.lastMs = now;
         try { _hqMmUpdate(H, now); } catch (eMm) {}   // THE EXPLORATION MINIMAP (its own 50 ms pace)
+        if (H.ready && now - _pwAt > 3000) { _pwAt = now; try { _hqPartyWarm(); } catch (ePw) {} }   // THE PARTY IS READY BEFORE THE FIGHT
         /* resize to the host */
         var host = H.host;
         /* THE SIZE BY OBSERVER (2026-11-19, mondo's Firefox profile: "get Element.clientWidth 0.67 ms a frame", each read forcing the
@@ -123805,6 +124033,8 @@ const ThreeRenderer = (function () {
         rebuildTerrain, rebuildObjects, rebuildTurrets, rebuildNexusWalls, rebuildSanctuaryWalls, rebuildUnits, rebuildHighlights,
         rebuildFog, invalidateUnits,
         rosterStats: function () { var o = {}; for (var k in _unitStand) o[k] = _unitStand[k]; return o; }, rosterSnap: _unitRosterSnap, rosterWhole: function () { rebuildUnits(); },
+        /* the clip bakes' counters (playtest_perf.js): clips made / handed back from the model's store, the eager slices, the late line, the party warm, the plates that waited */
+        libStats: function () { return { store: { made: _libStoreStats.made, kept: _libStoreStats.kept }, eager: { slots: _libEQStats.slots, frames: _libEQStats.frames, ms: Math.round(_libEQStats.ms), worst: Math.round(_libEQStats.worst * 10) / 10, waiting: _libEQ.length }, late: { idle: _libDQStats.idle, forced: _libDQStats.forced, held: _libDQStats.held, now: _libDQStats.now, waiting: _libDQ.length }, party: { asked: _pwStats.asked, last: _pwStats.last }, plates: { waited: _pmWait } }; },
         perfBeacon: function (sendNow) { if (sendNow) _perfBeaconSend(true); return _pb.lastSent || null; },   // THE PERF BEACON: the last line sent (a probe's read; true = close the window now)
    // THE ROSTER STANDS: the counts, a probe's unit-by-unit read, a whole rebuild by name
 
@@ -123983,8 +124213,8 @@ const ThreeRenderer = (function () {
         /* THE STRIKE FRAME (2026-09-09): played-ms into the clip the unit's
            cast / attack chain would play at which the hit lands; -1 = no
            rigged library clip (sprite, Meshy fallback, unknown kind). */
-        castStrikeMs: function (uid, kind) { return _unitAnimStrikeMs(uid, _castChainFor(kind)); },
-        attackStrikeMs: function (uid, kind) { var ch = _attackChainFor(kind); if (kind === 'slash') { try { _castClipWarm(uid, ch[0]); } catch (_we) {} } return _unitAnimStrikeMs(uid, ch); },
+        castStrikeMs: function (uid, kind) { var cc = _castChainFor(kind); try { _castChainWarm(uid, cc); } catch (_we) {} return _unitAnimStrikeMs(uid, cc); },   // (the strike time is the clip's that will play)
+        attackStrikeMs: function (uid, kind) { var ch = _attackChainFor(kind); try { _castChainWarm(uid, ch); } catch (_we) {} return _unitAnimStrikeMs(uid, ch); },
         /* THE LOOK (2026-09-26): the spell editor reads the chain a kind resolves
            to ("drain → castDrain") and every library's clip list. */
         castChainFor: function (kind) { return _castChainFor(kind); },

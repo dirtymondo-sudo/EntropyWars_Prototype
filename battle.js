@@ -21135,10 +21135,17 @@
            outline's outer dark part (drawn over the number; the thin black line against the digits stays, so the
            colour never touches the fill). lineW = the stock pop's outline width (three-renderer.js stamps
            canvas._ewLineW; 0 = the Floating text look draws no line: the rim alone). */
+        /* THE NUMBER IS PAINTED IN MEMORY (2026-12-04, the steady 60 FPS thread): every damage number is read back twice (the
+           element tint, this edge) and stamped about 25 times between small canvases. On canvases the browser keeps on the
+           GPU each read-back is a wait for the GPU in the middle of the hit's own frame (the cloud's profile: 812 ms of one
+           Entropy Strike's eight seconds), and a strike or a combo lands many numbers at once. Every canvas of the number's
+           chain (the pop itself: three-renderer.js _buildFloatTextCanvas, and the ones here) now asks for a canvas kept in
+           memory (`willReadFrequently`), where a read-back is a copy. window.EW_HIT_READ_GPU = true → as before. */
+        function _hitReadCtx(cv) { return (typeof window !== 'undefined' && window.EW_HIT_READ_GPU) ? cv.getContext('2d') : (cv.getContext('2d', { willReadFrequently: true }) || cv.getContext('2d')); }
         function _hitReadSideEdge(snap, w, h, lineW, rgb) {
             const sil = document.createElement('canvas'); sil.width = w; sil.height = h;
-            const sc = sil.getContext('2d');
-            const src = snap.getContext('2d').getImageData(0, 0, w, h).data, out = sc.createImageData(w, h), o = out.data;
+            const sc = _hitReadCtx(sil);
+            const src = _hitReadCtx(snap).getImageData(0, 0, w, h).data, out = sc.createImageData(w, h), o = out.data;
             for (let i = 0; i < src.length; i += 4) {
                 const a = src[i + 3];
                 if (a < 186) continue;
@@ -21147,18 +21154,18 @@
             sc.putImageData(out, 0, 0);
             const d = Math.max(2, Math.round((lineW > 0 ? lineW : h * 0.04) * 0.6)), k = lineW > 0 ? Math.max(1, lineW * 0.62) : 0;
             const rim = document.createElement('canvas'); rim.width = w + 2 * d; rim.height = h + 2 * d;
-            const rc = rim.getContext('2d');
+            const rc = _hitReadCtx(rim);
             for (let j = 0; j < 12; j++) { const an = j * Math.PI / 6; rc.drawImage(sil, d + Math.cos(an) * d, d + Math.sin(an) * d); }
             rc.drawImage(sil, d, d);
             let band = null;
             if (k > 0) {
                 const er = document.createElement('canvas'); er.width = w; er.height = h;
-                const ec = er.getContext('2d');
+                const ec = _hitReadCtx(er);
                 ec.drawImage(sil, 0, 0);
                 ec.globalCompositeOperation = 'destination-in';
                 for (let j = 0; j < 8; j++) { const an = j * Math.PI / 4; ec.drawImage(sil, Math.cos(an) * k, Math.sin(an) * k); }
                 band = document.createElement('canvas'); band.width = w; band.height = h;
-                const bc = band.getContext('2d');
+                const bc = _hitReadCtx(band);
                 bc.drawImage(sil, 0, 0);
                 bc.globalCompositeOperation = 'destination-out';
                 bc.drawImage(er, 0, 0);
@@ -21173,7 +21180,7 @@
                 if (!(w > 0 && h > 0)) return;
                 const snap = document.createElement('canvas');
                 snap.width = w; snap.height = h;
-                const sx = snap.getContext('2d');
+                const sx = _hitReadCtx(snap);   // THE NUMBER IS PAINTED IN MEMORY
                 sx.drawImage(c, 0, 0);
                 // Re-tint by LUMINANCE: the stock fire gradient's light→dark
                 // ramp becomes the same ramp in the type's hue; the dark
@@ -21234,7 +21241,7 @@
                 const padX = padL, padY = padT;
                 const W = w + padL + padR, H = h + padT + padB;
                 c.width = W; c.height = H;                              // (clears it)
-                const ctx = c.getContext('2d');
+                const ctx = _hitReadCtx(c);   // (the pop's own context: the first getContext's kind stands)
                 if (hr.killGlow) {
                     // The afterglow: the number painted once through a wide
                     // soft shadow in its own colour, then crisp on top.
@@ -65625,7 +65632,7 @@
             if (typeof ThreeRenderer !== 'undefined' && ThreeRenderer
                 && typeof ThreeRenderer.preloadUnitModels === 'function') {
                 warmers.push(ThreeRenderer.preloadUnitModels(state.units,
-                    (done, total) => { prog.model = [done, total]; }));
+                    (done, total) => { prog.model = [done, total]; }, { hurry: !_encMatch }));   // THE CLIPS ARE ON BEFORE THE BOARD: the card waits for the clips too (the walk's fight waits for nothing)
             }
 
             // The battle track chosen in startMatch (§3.2).
