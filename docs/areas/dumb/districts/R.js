@@ -286,7 +286,8 @@ function classroom(ctx) {
     wall('u', 3, 2, 5, CLS, { h: 0.9 }); R.pane('u', 3, 2, 5, { y0: 0.9, h: 1.8, tint: 0xb8c4cc, frame: 0x8a7a5a }); wall('u', 3, 2, 5, CLS, { y0: 2.7, h: 0.8, walk: false });
     wall('u', 3, 5, 6, BOOTHW, { doors: [[5.5, 'leaf_office']] });
     wall('v', 5, 3, 9, CLS);
-    wall('u', 9, 0, 5, CLS, { doors: [[3.5, 'leaf_office']] });   // ONE door (mondo's GATE room, 12-04: the door on the wall across from the PCs)
+    wall('u', 7, 2, 5, CLS, { doors: [[3.5, 'leaf_office']] });   // ONE door (mondo's GATE room, 12-04: the door on the wall across from the PCs)
+    wall('v', 2, 3, 7, CLS);   // SMALLER + COSIER (mondo 12-04): the class is 3 x 4 squares (u 2..5, v 3..7), the school hall takes the rest, an L round it
     wall('u', 9, 5, 6, CLS, { doors: [[5.5, 'leaf_security']] });
     wall('u', 12, 5, 6, CLS, { doors: [[5.5, 'leaf_office', 1]] });
     R.ceil(0, 0, 6, 12, H, FIB, 0xf2ecdc, { gain: 1.9 });
@@ -298,49 +299,45 @@ function classroom(ctx) {
     skin(1, 2.94, 2 * C, 0.04, 0, H, BOOTHW.key, 0x4a5058); skin(3.5, 2.94, 3 * C, 0.04, 0, 0.9, BOOTHW.key, 0x4a5058); skin(3.5, 2.94, 3 * C, 0.04, 2.7, H - 2.7, BOOTHW.key, 0x4a5058);   // the booth's side of the mirror wall
     skin(5.98, 10.5, 0.04, 3 * C, 0, H, U('PlasterWallPainted1a'), 0xeadfbe); skin(5.97, 10.5, 0.05, 3 * C, 0, 1.0, WOOD, 0x8a6a48);      // the hall, east
     skin(2.5, 11.98, 5 * C, 0.04, 0, H, U('PlasterWallPainted1a'), 0xeadfbe); skin(2.5, 11.97, 5 * C, 0.05, 0, 1.0, WOOD, 0x8a6a48);      // the hall, south
-    for (const [u, v, w, d] of [[2.5, 3.08, 5 * C, 0.05], [2.5, 8.92, 5 * C, 0.05], [4.92, 6, 0.05, 6 * C]]) skin(u, v, w, d, 0, 1.0, WOOD, 0x8a6a48);   // the classroom's dado
+    for (const [u, v, w, d] of [[2.5, 3.08, 5 * C, 0.05], [3.5, 6.92, 3 * C, 0.05], [3.5, 7.08, 3 * C, 0.05], [4.92, 6, 0.05, 6 * C], [2.08, 5, 0.05, 4 * C], [1.92, 5, 0.05, 4 * C]]) skin(u, v, w, d, 0, 1.0, WOOD, 0x8a6a48);   // the classroom's dado
     /* ── CLASSROOM 7 = MONDO'S GATE CLASSROOM (2026-12-04, his drawing `/mnt/project-files/gate-classroom/layout.png`, turned a quarter so his
        door wall is the hall's: his LEFT wall = north (the PC station under the mirror), his TOP wall = east (the waist-high cupboards, the
        posters over them), his BOTTOM wall = west (the white sheet, the FRONT of the class), his RIGHT wall = south (the one door). The pupils
-       look WEST at the sheet; the board stays on the north wall behind the teacher's desk. ── */
-    /* THE BOARD: slate in a wood frame, the lesson chalked on it; the alphabet over it in cards */
-    R.dec('jsch_board_blank', 1, 3.07, 0, { y: 1.0, floor: true, noSeat: true });   // (a pack wall piece is not stepped out of the kit's wall: stand it proud of it; floor + noSeat: else it stands on the wall's top)
-    R.sign('WHAT CARD AM I THINKING OF?', 1.12, 3.16, 1.75, 3.3, 0.3, 0, '#eef0e6', '', 'dot');
-    R.sign('CIRCLE  CROSS  WAVES  SQUARE  STAR', 1.12, 3.16, 1.35, 3.5, 0.26, 0, '#dfe6d8', '', 'dot');
+       look WEST at the sheet. Round 2 (his word: "make the room smaller/cozier"): 10.5 x 14 m, u 2..5 by v 3..7; no blackboard (his drawing
+       has none: the lesson is on the transparency). ── */
+    R.hung('jsch_intercom', 2.4, 3.07, 0, 2.95);
     'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').forEach((ch, i) => { const cols = ['#d84a3a', '#3a7ad8', '#e0a830', '#3aa860', '#9a4ad0'];
-        R.sign(ch, 0.12 + i * 0.185, 3.1, 2.95, 0.42, 0.42, 0, '#ffffff', cols[i % 5], 'bungee'); });
-    R.dec('jsch_pointer', 0.2, 3.25, 20); R.hung('jsch_intercom', 4.6, 3.07, 0, 2.95);
-    /* THE TEACHER'S DESK, bottom left of his drawing: the north-west corner, the teacher's back to the board */
-    R.dec('tanker_desk', 0.85, 4.0, 0); R.dec('computer_chair_grey', 0.85, 3.62, 0);
-    R.dec(RECORDER, 0.62, 4.0, 10, { y: y1 });   // THE TAPE RECORDER (mondo 12-01: "put the tape recorder in the classroom"): every lesson is taped
-    R.dec('clipboard_flat', 0.95, 3.97, 350, { y: y1 }); R.dec('desk_lamp', 1.0, 4.05, 200, { y: y1 }); R.dec('psx_book_mp_3', 0.75, 4.08, 30, { y: y1 });
-    /* THE PC STATION, his left wall: three beige computers on two lab tables under the mirror, a chair at each */
-    for (const u of [3.33, 3.87]) R.dec('school_pc_table', u, 3.17, 0, { floor: true, noSeat: true });
-    [3.24, 3.6, 3.96].forEach((u, i) => { R.dec('home_pc_02', u, 3.14, 180, { y: 0.76, floor: true, noSeat: true }); R.dec('home_pc_monitor_02', u, 3.14, 180, { y: 0.98, floor: true, noSeat: true });
-        R.dec('home_pc_keyboard_01', u - 0.01, 3.235, 180, { y: 0.76, floor: true, noSeat: true }); R.dec('home_pc_mouse', u + 0.08, 3.235, 180, { y: 0.76, floor: true, noSeat: true }); R.dec('jsch_chair', u, 3.42, [175, 180, 190][i]); });
+        R.sign(ch, 4.9, 3.2 + i * 0.145, 2.95, 0.42, 0.42, 90, '#ffffff', cols[i % 5], 'bungee'); });
+    /* THE TEACHER'S DESK, bottom left of his drawing: the north-west corner, by the sheet */
+    R.dec('tanker_desk', 2.75, 3.95, 0); R.dec('computer_chair_grey', 2.75, 3.58, 0); R.dec('jsch_pointer', 2.2, 3.3, 20); R.dec('bird_cage', 2.3, 3.45, 200);
+    R.dec(RECORDER, 2.55, 3.95, 10, { y: y1 });   // THE TAPE RECORDER (mondo 12-01: "put the tape recorder in the classroom"): every lesson is taped
+    R.dec('clipboard_flat', 2.85, 3.92, 350, { y: y1 }); R.dec('desk_lamp', 2.9, 4.0, 200, { y: y1 }); R.dec('psx_book_mp_3', 2.68, 4.03, 30, { y: y1 });
+    /* THE PC STATION, his left wall: three beige computers on two lab tables under the mirror, a chair at each (the sitter looks at the screen) */
+    for (const u of [3.75, 4.29]) R.dec('school_pc_table', u, 3.17, 0, { floor: true, noSeat: true });
+    [3.66, 4.02, 4.38].forEach((u, i) => { R.dec('home_pc_02', u, 3.14, 180, { y: 0.76, floor: true, noSeat: true }); R.dec('home_pc_monitor_02', u, 3.14, 180, { y: 0.98, floor: true, noSeat: true });
+        R.dec('home_pc_keyboard_01', u - 0.01, 3.235, 180, { y: 0.76, floor: true, noSeat: true }); R.dec('home_pc_mouse', u + 0.08, 3.235, 180, { y: 0.76, floor: true, noSeat: true }); R.dec('jsch_chair', u, 3.45, [355, 0, 10][i]); });
     /* THE OVERHEAD PROJECTOR on its cart in the middle, and THE WHITE SHEET tacked to the front wall, today's transparency thrown on it */
-    R.dec('decor_av_cart', 1.3, 5.65, 270); R.dec('overhead_projector', 1.3, 5.65, 270, { y: 1.1 });
-    R.dec('projector_sheet', 0.04, 5.65, 90, { y: 0.95, floor: true, noSeat: true });
-    R.box(0.064, 5.65, 1.05, 0.01, 1.75, 2.1, null, 0xfff4d6, { glow: 0.55 });   // the lamp's square of light on the sheet, the transparency's words in it
-    R.sign('WHAT IS IN THE BOX?', 0.07, 5.65, 2.2, 1.7, 0.34, -90, '#3a3a44', '', 'dot');
-    R.sign('DRAW WHAT YOU SEE', 0.07, 5.65, 1.55, 1.3, 0.22, -90, '#4a4a56', '', 'dot');
-    /* THE CUPBOARDS, his top wall: seven waist-high ones along the east wall, books and games in them, things on top, the posters over them */
-    for (let i = 0; i < 7; i++) R.dec('gate_cupboard', 4.85, 4.5 + i * 0.5, 270);
-    R.dec('board_game_stack', 4.85, 4.45, 250, { y: 0.95 }); R.dec('home_map_globe_base', 4.85, 5.0, 250, { y: 0.95 }); R.dec('chess_set_game', 4.84, 5.55, 270, { y: 0.95 });
-    R.dec('psx_book_mp_3', 4.86, 6.0, 20, { y: 0.95 }); R.dec('psx_open_book_mp_1', 4.84, 6.2, 260, { y: 0.95 }); R.dec('board_game_stack', 4.85, 6.65, 290, { y: 0.95 }); R.dec('psx_toy_brick_1_1', 4.84, 7.1, 40, { y: 0.95 }); R.dec('psx_toy_brick_1_3', 4.87, 7.2, 10, { y: 0.95 });
-    ['hang', 'solar', 'read', 'map', 'pyramid', 'think'].forEach((k, i) => R.dec('gate_poster_' + k, 4.915, 4.6 + i * 0.56, 270, { y: 1.5, floor: true, noSeat: true }));
-    /* the pupils (he left them to us): twelve desks in three rows of four, looking at the sheet, the projector before them */
-    for (const u of [2.2, 3.1, 4.0]) for (const v of [4.7, 5.55, 6.4, 7.25]) R.dec(PUPIL, u, v, 270);
-    for (const [u, v, f] of [[2.15, 4.7, 280], [3.05, 5.55, 260], [2.15, 6.4, 270], [3.95, 7.25, 290], [3.05, 7.25, 270]]) R.dec('jsch_notebook', u, v, f, { y: 0.7 });
+    R.dec('decor_av_cart', 2.8, 5.2, 270); R.dec('overhead_projector', 2.8, 5.2, 270, { y: 1.1 });
+    R.dec('projector_sheet', 2.12, 5.2, 90, { y: 0.95, floor: true, noSeat: true });
+    R.box(2.144, 5.2, 1.05, 0.01, 1.75, 2.1, null, 0xfff4d6, { glow: 0.55 });   // the lamp's square of light on the sheet, the transparency's words in it
+    R.sign('WHAT CARD AM I THINKING OF?', 2.15, 5.2, 2.25, 1.9, 0.26, -90, '#3a3a44', '', 'dot');
+    R.sign('CIRCLE  CROSS  WAVES  SQUARE  STAR', 2.15, 5.2, 1.6, 1.9, 0.2, -90, '#4a4a56', '', 'dot');
+    /* THE CUPBOARDS, his top wall: six waist-high ones along the east wall, books and games in them, things on top, the posters over them */
+    for (let i = 0; i < 6; i++) R.dec('gate_cupboard', 4.85, 4.0 + i * 0.5, 270);
+    R.dec('board_game_stack', 4.85, 3.95, 250, { y: 0.95 }); R.dec('home_map_globe_base', 4.85, 4.5, 250, { y: 0.95 }); R.dec('chess_set_game', 4.84, 5.0, 270, { y: 0.95 });
+    R.dec('psx_book_mp_3', 4.86, 5.4, 20, { y: 0.95 }); R.dec('psx_open_book_mp_1', 4.84, 5.6, 260, { y: 0.95 }); R.dec('board_game_stack', 4.85, 6.05, 290, { y: 0.95 }); R.dec('psx_toy_brick_1_1', 4.84, 6.45, 40, { y: 0.95 }); R.dec('psx_toy_brick_1_3', 4.87, 6.55, 10, { y: 0.95 });
+    ['hang', 'solar', 'read', 'map', 'pyramid', 'think'].forEach((k, i) => R.dec('gate_poster_' + k, 4.915, 4.0 + i * 0.5, 270, { y: 1.5, floor: true, noSeat: true }));
+    /* the pupils (he left them to us): twelve desks in three rows of four, close together, looking at the sheet, the projector before them */
+    for (const u of [3.4, 3.9, 4.4]) for (const v of [4.3, 4.9, 5.5, 6.1]) R.dec(PUPIL, u, v, 270);
+    for (const [u, v, f] of [[3.35, 4.3, 280], [3.85, 4.9, 260], [3.35, 5.5, 270], [4.35, 6.1, 290], [3.85, 6.1, 270]]) R.dec('jsch_notebook', u, v, f, { y: 0.7 });
     /* BOOKS OR BOARD GAMES, his bottom right: the games shelves in the south-west corner, the reading rug before them, the class's tall cabinet */
-    R.dec('gate_games_shelf', 0.12, 8.6, 90); R.dec('gate_games_shelf', 0.12, 8.22, 90); R.dec('board_game_stack', 0.12, 8.6, 100, { y: 1.25 });
-    R.dec('jsch_cabinet', 0.12, 7.4, 90);
-    R.dec('rug_round', 1.15, 8.2); R.dec('psx_toy_brick_1', 1.5, 8.4, 20); R.dec('psx_toy_brick_1_2', 1.6, 8.05, 70); R.dec('psx_open_book_mp_1', 0.95, 8.45, 200);
-    /* the south wall: the cubbies with the bags, the notice board, the clock; the TV cart for the films and the class pet by the door */
-    R.dec('jsch_cubby', 2.3, 8.82, 180); R.dec('jsch_bag', 1.95, 8.6, 160); R.dec('jsch_bag', 2.7, 8.65, 200);
-    R.hung('jsch_clock', 3.5, 8.95, 180, 2.85); R.hung('notice_board', 1.3, 8.97, 180, 1.5);
-    R.B('psx_tv_table_1', 4, 8, 270); R.dec('tube_tv', 4.5, 8.5, 270, { y: 0.55 }); R.dec('bird_cage', 4.5, 7.95, 200);
-    R.sign('GOLD STARS', 0.04, 4.45, 2.0, 1.4, 0.3, -90, '#ffffff', '#3a7ad8', 'bungee');
+    R.dec('gate_games_shelf', 2.2, 6.72, 90); R.dec('gate_games_shelf', 2.2, 6.36, 90); R.dec('board_game_stack', 2.2, 6.72, 100, { y: 1.25 });
+    R.dec('jsch_cabinet', 2.2, 5.95, 90);
+    R.dec('rug_round', 2.85, 6.45); R.dec('psx_toy_brick_1', 3.05, 6.7, 20); R.dec('psx_toy_brick_1_2', 2.95, 6.25, 70); R.dec('psx_open_book_mp_1', 2.7, 6.65, 200);
+    /* the south wall: the cubbies with the bags, the clock over the door */
+    R.dec('jsch_cubby', 4.35, 6.82, 180); R.dec('jsch_bag', 4.1, 6.62, 160); R.dec('jsch_bag', 4.55, 6.66, 200);
+    R.hung('jsch_clock', 3.5, 6.95, 180, 2.85);
+    R.sign('GOLD STARS', 2.09, 3.6, 2.0, 1.4, 0.3, -90, '#ffffff', '#3a7ad8', 'bungee');
     /* ── THE BOOTH: dim, the long desk at the glass, the camera on its tripod, a file on every pupil ── */
     R.B('tanker_desk', 3, 2, 180); R.B('tanker_desk', 2, 2, 180); R.dec('computer_chair_grey', 2.5, 1.55, 0); R.dec('computer_chair_grey', 3.6, 1.55, 0);
     R.dec('clipboard_flat', 2.4, 2.45, 10, { y: y1 }); R.dec('manila_folders', 3.2, 2.5, 350, { y: y1 }); R.dec('reel_to_reel', 3.75, 2.55, 0, { y: y1 }); R.dec('desk_lamp', 2.1, 2.6, 0, { y: y1 });
@@ -349,25 +346,26 @@ function classroom(ctx) {
     /* ── THE STAFF PASSAGE + THE SCHOOL HALL ── */
     R.dec('mop_bucket', 5.5, 4.2, 0); R.hung('fire_extinguisher', 5.05, 7.5, 90, 1.0);
     for (let i = 0; i < 9; i++) R.dec('locker', 0.4 + i * 0.42, 11.75, 180);
-    R.dec('drinking_fountain', 4.4, 11.75, 180); R.dec('metro_bench', 0.3, 10.5, 90); R.hung('notice_board', 2.5, 9.05, 0, 1.5); R.dec('trash_bin', 4.8, 9.4);
+    R.dec('drinking_fountain', 4.4, 11.75, 180); R.dec('metro_bench', 0.3, 10.5, 90); R.hung('notice_board', 2.6, 7.05, 0, 1.5); R.dec('trash_bin', 4.7, 7.4);
+    R.hung('notice_board', 1, 3.05, 0, 1.5); R.dec('metro_bench', 0.3, 5, 90); R.dec('potted_plant', 1.7, 3.4);   // the hall's arm west of the class
     R.hung('wall_clock', 5.5, 9.05, 0, 2.85); R.dec('potted_plant', 5.6, 11.6);
     /* the plates */
-    R.sign('CLASSROOM 7', 2.5, 9.06, 2.75, 2.2, 0.36, 0, '#ffffff', '#2a4a7a', 'bungee'); R.label('STAFF ONLY', 5.5, 9.05, 0, 1.3); R.label('OBSERVATION', 5.5, 3.05, 0, 1.5);
+    R.sign('CLASSROOM 7', 3.5, 7.06, 2.75, 2.2, 0.36, 0, '#ffffff', '#2a4a7a', 'bungee'); R.label('STAFF ONLY', 5.5, 9.05, 0, 1.3); R.label('OBSERVATION', 5.5, 3.05, 0, 1.5);
     /* the lamps (drawn: the base's ten real lights are taken): the class and the hall bright, the booth two, warm and low, so the glass
        reads as a mirror from the bright side */
-    for (const q of [[1.2, 4.5], [3.5, 4.5], [1.2, 7], [3.5, 7], [1.5, 10.5], [4, 10.5], [5.5, 6]]) R.lamp(q[0], q[1], H - 0.02);
+    for (const q of [[2.9, 4.2], [4.2, 4.2], [2.9, 5.9], [4.2, 5.9], [1, 5], [1, 8.5], [3.5, 8.5], [1.5, 10.5], [4, 10.5], [5.5, 6]]) R.lamp(q[0], q[1], H - 0.02);
     for (const q of [[1.5, 1.2], [4, 1.2]]) R.lamp(q[0], q[1], H - 0.02, 0x8a7050);
     /* the people: five, a small room (the Professor teaches; the twins; one man behind the glass; the class's tangram set) */
-    R.who('professor', 1.75, 5.1, 90, ['“Again. Which card?” “The star.” “Good. And which card am I going to hold up next?”', '“Eyes on the board, not on the mirror. There is nothing in the mirror.”']);
-    R.who('telepath', 2.65, 5.12, 270, ['“He says it is a normal school.” “Normal schools have windows.”', '“They are writing it down again.” “Writing what?” “Whatever you just thought.”']); ctx.npc[ctx.npc.length - 1].gender = 'male';
-    R.who('telepath', 2.65, 5.97, 270, ['“Do not look at the mirror.” “Why?” “It looks back. Four of them, today.”', '“It is not a test. It is never a test.”']); ctx.npc[ctx.npc.length - 1].gender = 'female';
+    R.who('professor', 3.0, 4.6, 90, ['“Again. Which card?” “The star.” “Good. And which card am I going to hold up next?”', '“Eyes on the sheet, not on the mirror. There is nothing in the mirror.”']);
+    R.who('telepath', 3.65, 4.6, 270, ['“He says it is a normal school.” “Normal schools have windows.”', '“They are writing it down again.” “Writing what?” “Whatever you just thought.”']); ctx.npc[ctx.npc.length - 1].gender = 'male';
+    R.who('telepath', 3.65, 5.2, 270, ['“Do not look at the mirror.” “Why?” “It looks back. Four of them, today.”', '“It is not a test. It is never a test.”']); ctx.npc[ctx.npc.length - 1].gender = 'female';
     R.who('men in black', 3.1, 1.6, 0, ['“Subject A guessed nine of ten.” “And B?” “B guessed what A would guess.”', '“You are not on the list.” “Which list?” “Exactly.”']);
     /* 🧩 THE TANGRAM (2026-12-02, mondo: "Want his home to be inside the DUMB class room (i remember playing with these things when i was
        in the gate program)"): the class's own tangram set, stood up in the reading corner by the toy bricks. No lines (mondo: "some
        characters dont need a backstory, they are just cool and self explanatory"). */
-    R.who('tangram', 0.9, 7.85, 90);
+    R.who('tangram', 2.75, 6.1, 90);
     R.done();
-    for (let u = 0; u < 5; u++) for (let v = 3; v < 9; v++) ctx.paint('P02-01', 6 + u, v, 7 + u, v + 1, U('TileLinoleum1a'));
+    for (let u = 2; u < 5; u++) for (let v = 3; v < 7; v++) ctx.paint('P02-01', 6 + u, v, 7 + u, v + 1, U('TileLinoleum1a'));
     for (let u = 0; u < 6; u++) for (let v = 0; v < 3; v++) ctx.paint('P02-01', 6 + u, v, 7 + u, v + 1, U('RubberNonSlip3a'));
     /* ── THE WAY DOWN to the back lobby (P02-02, u = x − 35 + 0 · one square wide): Cards A's east side is closed by it ── */
     const P = ctx.room('P02-02', 11, 0, 1, 5, 'classpass');
