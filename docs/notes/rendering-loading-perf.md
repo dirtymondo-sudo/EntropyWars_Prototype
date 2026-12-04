@@ -4801,3 +4801,112 @@ pass and by piece):
   after its first build: in the middle of a spell; his F3 named it "slowest timers: 4x _ewScCheck", 16-17 ms each); three's
   `needsRefresh` on every classic draw 6 %; the Entropy Strike's panes 12 %; first-time shader builds 7 %. A multi-part unit
   (the Civic) is 62 + 36 + 36 draws; 27-37 sprites, sanctuaryWalls 20, spawnZoneOverlays 16 a frame.
+
+## THE PAGE IS ASKED ONCE + THE FIGHT'S ROOM STANDS (2026-12-04, the steady 60 thread, piece 7; mondo: "im fucking tired of getting like 45 fps and then the game randomly dipping to 12 fps" + "Some spells are still laggy")
+What every frame of a room fight redid, read off the spell probe (WebGPU, the cloud, 17 actions fired twice): the page was laid
+out 1.7 times and its styles worked out 4 times A FRAME, because a dozen places wrote to the page and then asked it a size
+(`getBoundingClientRect`, `getClientRects`, `clientWidth`, `getComputedStyle`) in the same frame; THE RESTING HUD never rested
+(1,301 frames measured, 27 skipped: the name plates, the perf lens, the clock and every colour fade woke it); the menu code
+searched the whole page (11,360 elements in a battle: the hidden main menu and party builder are 9,873 of them) several times
+a frame; THE FREEZE left the battle's own room out, so its 2,346 pieces were composed and multiplied every frame; THE PROOF
+(the shader check of each new look) ran in a timer 400 ms after the look was first drawn, in the middle of the spell.
+
+What changed:
+- **THE PAGE IS ASKED ONCE** (three-renderer.js `_pbxSync`, `_wmMenuRects`, `_pmGate`, `_updateTowerCubes`, `_ewFrameNo`): the
+  canvas parent's size and place are kept (a ResizeObserver + resize / scroll / fullscreen mark them old; a 500 ms / 250 ms
+  net re-reads) and every per-frame reader takes the kept box (the frame's resize check, the float text, the plates' scale,
+  the plate painter, the Cube plates). The menu boxes are measured once a drawn frame (they were asked twice, 3 ms apart, so
+  each ask laid the page out again). The plate painter's "is the overlay shown" answer is kept until the viewport's or the
+  overlay's class or style changes (then read every frame for 1.2 s). A Cube plate's box is kept against the place the
+  label pass WROTE for it (the px pair in its holder's `style.transform`, `_tpRe`: a string read, no layout), re-read every
+  200 ms or when its HP changes. Two tries before that were wrong and the check caught both: a projection of the anchor by
+  this frame's camera (the page shows the plate where LAST frame's label pass put it, and a shot's camera is posed after
+  the Cube plates run: 233 of 1,120 frames over 24 px off on the cloud's slow frames), then the same against last frame's
+  projection (47 of 981). `window.EW_TP_CHECK` fills `window.__ewTpCheck`: the kept box against the page's own, px off.
+  A status badge's class and text are written only when they differ.
+- **THE HUD RESTS THROUGH A SPELL** (hud.js `HUD_CHURN`, `HUD_STILL_PROPS`, `_hudDoc`): what changes every frame and moves no
+  menu (the 3D name plates and their mirror, the board stage, the float text, the perf lens, the clocks, the cinema grade,
+  the old 2D panels that are hidden in a battle) no longer wakes the HUD's measure loop, and a transition of a property that
+  moves no box (a colour, an opacity, a shadow, a filter) does not either. The menu code asks its lists of `#reactHudRoot`
+  (557 elements), not of the whole page (`window._ewHudDoc()`; the whole page while a UI Maker sheet is on). The match plate's
+  fit under the bars runs when what it shows changed (and on a size change of the plate or the scoreboard), not after every
+  render.
+- **THE PROOF WAITS ITS TURN** (`_ewScArm`, `_ewScCheck`): the check of a new look waits for the action on screen to end
+  (`_libBusyUntil`, the same gate as the late verbs) and runs in the page's idle time, one build at least a call.
+- **THE UNIT CARD'S PORTRAIT AT HALF RATE IN AN ACTION** (`_cvFrame`): the card's own 3D viewer draws every other frame while a
+  cast or a strike is on screen; its host's size is kept, not asked every frame.
+- **THE SPHERES IN SLICES** (`_occFieldRefresh`): the occlusion's bounding spheres are re-measured 40 roots a call, round
+  robin, not all of them in one frame every 2 s; in a shot the blocker set is worked out every other frame (and at once on a
+  new shot).
+- **THE FIGHT'S ROOM STANDS** (`_fbFreezeTick`, `_fbFz`, `_fbMoverWhy`, `_fbFreezeRelease`, `_fbFreezeStale`): 1.2 s after a
+  room fight starts its room group is frozen the way a walked room is (THE FREEZE): inside the frame's one matrix walk only
+  its movers are walked (a rig, a morph, points, an LOD, a flagged piece, on the holder or the piece in it), a holder
+  something landed under, and the whole group once when it moves or its count changes. Nothing is marked out of its recording
+  (`noOut`). THE SINK's props say so (`_fbFreezeStale`: the whole group is walked once and its sums taken again). What turns
+  by itself (the Shasta slopes' campfire) is found by THE WATCH before the freeze: every piece is looked at three times, 0.4 s
+  apart (its pose summed, its parts counted, `_fbCount`), and a piece that changed BOTH times with the same parts is a mover
+  from the first frozen frame. A piece that changed once (set down, its ground dug) or whose parts changed (its model landed
+  in it) is not one: the first frozen frame walks the whole room, so it stands right. (Two looks were not enough: the drawn
+  WebGPU run on the Shasta slopes marked 373 of the 531 pieces as movers, all trees whose parts changed once in the watch;
+  with three looks and the parts count the same run walks 1, the campfire, and the console line says "372 with new
+  parts".) What starts
+  to move later is found by the sweep, the whole list ten times a second (`FB_FZ_SWEEP_MS` 100; `[FREEZE] the fight's room:
+  "<prop key>" at … started to move` in the console), and walked from then on. Summing every piece EVERY frame was tried and
+  measured as dear as walking them (0.74 + 0.83 ms a frame on the cloud for 2,346 objects). Released when the battle ends or
+  the room goes. This is the COPIED room (a VS CPU or PvP arena cut out of its site); a fight in the walked room (the story's
+  fights) keeps the walk's own FREEZE.
+- Switches: `window.EW_HUD_WAKE_ALL`, `EW_PAGE_ASK_LIVE`, `EW_SC_PROOF_NOW`, `EW_CV_EVERY_FRAME`, `EW_OCC_REFRESH_WHOLE`,
+  `EW_OCC_EVERY_FRAME`, `EW_FIGHT_ROOM_WALKED` (each = as before). Counters: `ThreeRenderer.fightRoomStill()`,
+  `ThreeRenderer.pageAsks()`, `ThreeRenderer.shaderCache().proofWaits`, `window._ewHudRest()`. All of it is viewer-local
+  (RULE #2: each seat measures its own page and walks its own scene; nothing on `state`).
+- **THE TREE COMES BACK** (`_bvhTree`): found by the second run. A shape that changed twice under its raycast tree was refused
+  a tree FOR GOOD; a fight's room is still being laid when its first sight lines are cast, so in one run of two the room's
+  28,000-triangle water sheet lost its tree in the first second and every ray of the fight walked all its triangles (the
+  sight lines 43 -> 98 ms of a standing frame's JS). Now a changed shape is HELD: no new tree until its signature has stood
+  still for 0.5 s (1, 2, 4, 8 s each time again). `ThreeRenderer.bvhWhy(true)` starts a tally, `bvhWhy()` reads it: every
+  mesh a ray reached, by the path it took (the tree, small, held, no tree yet, shape not fit) and the triangles walked plain.
+- **Measured** (the cloud, WebGPU, `--nodraw`, the same 19 actions before and after): busy JS 38.7 s -> 32.5 s. By name:
+  the menu boxes (`_wmMenuRects`) 1,664 -> 81 ms, the HUD's `tick` 1,832 -> 629, the Cube plates 1,257 -> 1, the match plate's
+  fit 431 -> 0, THE PROOF 958 -> 136, the card's portrait 872 -> 508, the matrix walk 1,356 -> 453 (the frozen room 90 of it:
+  531 holders, 1 mover found late), the spheres 341 -> 137. The page-measuring calls over the same 12 actions: 2,079 ->
+  1,197 ms. A standing fight frame's JS, middle: 26.0 -> 21.3 ms. Repeat casts, middle frame: Abyssal Pact 32.7 -> 27.5,
+  Reality Fracture 36.0 -> 27.1, the unholy Entropy Strike 48.5 -> 38.3, Cryptid Vanish 39.0 -> 25.5 ms; their frames over
+  33 ms: 19 -> 15, 25 -> 16, 27 -> 19, 16 -> 4. The roster check equal after every action, ERRORS [].
+  The last checks on the final build: the Cube plate's kept box 0 px off the page's own over 979 frames (two moves, a combo,
+  four Entropy Strikes); the Shasta slopes' room stands with 531 pieces and 1 walked (the campfire, seen by THE WATCH; the
+  same in the undrawn and in the drawn run), the Training Room with 149 and 11; nothing started to move after the freeze in
+  either. The WebGPU calls A FRAME on the Shasta
+  slopes (`--gpucount`): a standing fight 191 `drawIndexed`, 219 `setBindGroup`, 127 `writeBuffer`, 15 passes; an Entropy
+  Strike 540-640, 620-720, 350-450 (1.0-1.4 MB) and 20-22 passes.
+- **Not done by this piece** (measured, still there): the page is still laid out 1.8 times a frame: the reads that are left
+  each force one (battle.js `_ewFloatSafeRect` and `_menuFreeArea` and `_cineMaskLayer`, ui.js `_clogFit`, hud.js `onHit` and
+  the footer's font fit; together 1.5 % of a spell's JS). The HUD still measures most frames of a spell (a real HUD change
+  wakes it for 700 ms; wakes a frame: DOM 1.7 -> 1.0, transitions 2.4 -> 0.6). On the cloud's page THE PROOF never finds
+  idle time (26 forced, one build each, 3 s apart; 8 held behind an action).
+- **WHAT MONDO'S OWN PLAY SENT** (THE PERF BEACON's first rows, 12-04 19:09-19:15 UTC, Firefox 161, Mac 14 cores, WebGPU,
+  3456 x 1812, the build before this piece): standing in Disaster City 50 FPS, JS 12.0 ms a frame, gap 20 ms, no dips ·
+  riding the Highway to Hero Plaza 26 FPS, JS 26.5 ms, "scene: classic draws" 8.4 ms a frame, 21,699 re-records and 271
+  shader builds in the minute, a 1.1 s frame, `_ewScCheck` the top timer of two dips · the city's first 55 s one dip at about
+  10 FPS (matrix walk 11.6 s, ripples + wind + gate 5.3 s, static batch 4.5 s, 492 shader builds, 16,491 objects added) · a
+  fight in the walked room (the subway platform): middle gap 16 ms, 49 FPS over the fight, the first Entropy Strike a 4.2 s
+  dip with a 1,287 ms frame ("pane: classic draws" 767 ms, 10 shader builds, 1.8 s outside our JS), the second a 2.1 s dip
+  at 24 FPS, one 412 ms frame with 23 ms of JS and one shader build (a new pipeline stalls Firefox outside JS), and 109,344
+  GPU buffers freed in 44 s (the 48-a-frame cap reached on every frame; `window.EW_FREE_WHO = true` +
+  `ThreeRenderer.freeWho()` tally frees by caller).
+- **Open for the next piece (the Entropy Strike)**, read the same day:
+  · A REPEAT strike asks the GPU for about 800-1,100 new buffers and as many bind groups on the probe (a combo 130-200, a
+    walk 30), although the pane cameras are kept since 10-07. The probe's new lists say what they are: 447 new draw records
+    (335 of them the MAIN pass's: the strike's own effect, 186 `MeshBasic` pieces, 109 sprites, 92 meshes; about 100 the
+    panes'), and 826 buffers let go at its end, 407 uniform and 329 vertex, nearly all by three-vfx-effects.js
+    `_sigDisposeGroup` (57 `PlaneGeometry`, 17 `TorusGeometry`, 60 `MeshBasicMaterial`, each made new by every strike and
+    thrown away after it) and `_cleanup3D` (sprite materials).
+  · mondo's second strike (the beacon's row 6, the walked subway platform): 33 frames in 2.1 s, JS 13.6 ms a frame, and
+    28.5 ms a frame OUTSIDE the game's JS (`out` 942 ms; a standing fight frame there is 16 ms in all). The strike is held
+    by the graphics side on his machine, not by the game's code. What is different in a strike's frame on that side: every
+    pane draws the whole walked room the classic way (`_ew_paneRender`: no recordings, one draw call a piece a pane), each
+    pane is a render pass of its own into the full-size atlas, the model mask runs a pane. Which of the three it is cannot
+    be measured here (no Firefox, no Metal): the probe's spell mode now counts the WebGPU calls A FRAME (`--gpucount`:
+    passes begun, submits, draws, bundles run, bind group sets, buffer writes), a standing frame against a strike's.
+  · The 109,344 buffers freed in his 44 s of fight are most likely the room he LEFT (Disaster City's buffers, given back 48
+    a frame, `_ewGpuFreeLater`): the cap is reached on every frame, which a backlog does and a fight's own churn does not
+    (a probe strike lets go about 800 in all). Not measured (it needs a walk out of the city into a fight).

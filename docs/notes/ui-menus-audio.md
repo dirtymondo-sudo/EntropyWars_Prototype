@@ -3314,3 +3314,11 @@ lines (`.hq-zm-ulink`) for ways that are not a shared wall. No ghost boxes of th
 and what a new underground room must add: docs/notes/world-layout.md "THE CONNECTED UNDERGROUND + THE POLAR HOLES". Probe: enter a small
 room, `window._hqOpenDirectory()`, click `[data-mapmode=world]` then `[data-zmlayer=under]` (playtest_city.js hides the pause panel after a
 view's settle: take the picture from a copy without that line).
+
+## THE HUD RESTS THROUGH A SPELL (2026-12-04, the steady 60 thread, piece 7)
+hud.js: the menu code asks its lists of `#reactHudRoot` (`_hudDoc()` / `window._ewHudDoc()`; the whole page while a UI Maker
+sheet is on), what changes every frame and moves no menu no longer wakes the measure loop (`HUD_CHURN`, `HUD_STILL_PROPS`),
+and the match plate's fit under the bars runs when what it shows changed (`MatchMeta` `fitKey` + a ResizeObserver), not after
+every render. As before: `window.EW_HUD_WAKE_ALL = true`. A NEW HUD piece that the menus must dodge has to live inside
+`#reactHudRoot`, or be asked by its own id (the combat log is). The whole account: rendering-loading-perf.md "THE PAGE IS
+ASKED ONCE + THE FIGHT'S ROOM STANDS".
