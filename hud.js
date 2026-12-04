@@ -6500,8 +6500,7 @@ function _hrlgEntropyBlades(unit, st) {
         _objectCard: true,
         name: (fin.glyph || '☠') + ' ' + String(fin.name || 'FINISHER').toUpperCase(),
         _hpLine: 'FINISHER · ' + String(fin.type).toUpperCase() + ' TYPE · ONE TARGET · 1 AP · ENDS TURN · drains the gauge',
-        desc: (fin.desc || '') + (fc ? '<br><b>~' + fc.dmg + ' on ' + (typeof unitDisplayName === 'function' ? unitDisplayName(best.target) : 'the best target') + (fc.kill ? ' — a KILL' : '') + '</b>' : '')
-          + (fin.sig ? '' : '<br><i>Typed execution — this race\'s own finisher is designed, not yet built.</i>'),
+        desc: (fin.desc || '') + (fc ? '<br><b>~' + fc.dmg + ' on ' + (typeof unitDisplayName === 'function' ? unitDisplayName(best.target) : 'the best target') + (fc.kill ? ' — a KILL' : '') + '</b>' : ''),
       };
       blades.unshift({
         id: 'fin:pick', endsTurn: true, cost: 1,

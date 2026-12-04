@@ -9574,7 +9574,7 @@
                 ? `<span class="shop-card-tag owned">✓ OWNED</span>`
                 : (_shopBuyable(race)
                     ? `<span class="shop-card-tag price">💰 ${price}</span>`
-                    : (_shopLockReason(race) === 'defeat' ? `<span class="shop-card-tag soon">🔒 DEFEAT ONE FIRST</span>` : _shopLockReason(race) === 'demo' ? `<span class="shop-card-tag soon">🔒 NOT IN THE DEMO</span>` : `<span class="shop-card-tag soon">🔒 3D MODEL SOON</span>`));
+                    : (_shopLockReason(race) === 'defeat' ? `<span class="shop-card-tag soon">🔒 DEFEAT ONE FIRST</span>` : _shopLockReason(race) === 'demo' ? `<span class="shop-card-tag soon">🔒 LOCKED</span>` : `<span class="shop-card-tag soon">🔒 LOCKED</span>`));
             const featuredRibbon = opts.featured ? `<div class="shop-ribbon">FEATURED</div>` : '';
             return `<div class="shop-card${selected}${lockedCls}" onclick="window._shopSelect('${race.replace(/'/g, "\\'")}')">
                 ${featuredRibbon}
@@ -9651,7 +9651,7 @@
                 ? '<div class="cdx-hero-price owned">✓ OWNED</div>'
                 : (_shopBuyable(race)
                     ? `<div class="cdx-hero-price">💰 ${price}</div>`
-                    : (_shopLockReason(race) === 'defeat' ? '<div class="cdx-hero-price soon">🔒 DEFEAT ONE FIRST</div>' : _shopLockReason(race) === 'demo' ? '<div class="cdx-hero-price soon">🔒 NOT IN THE DEMO</div>' : '<div class="cdx-hero-price soon">🔒 COMING SOON</div>'));
+                    : (_shopLockReason(race) === 'defeat' ? '<div class="cdx-hero-price soon">🔒 DEFEAT ONE FIRST</div>' : _shopLockReason(race) === 'demo' ? '<div class="cdx-hero-price soon">🔒 LOCKED</div>' : '<div class="cdx-hero-price soon">🔒 LOCKED</div>'));
             // Full preview-before-buy: the shop never hides what you are buying.
             return `
                 ${_codexHeroHtml(race, { priceTag })}
