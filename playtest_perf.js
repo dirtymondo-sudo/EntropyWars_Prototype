@@ -6,6 +6,7 @@
 //        [--flags=EW_A,EW_B] [--pre=<js>] [--eval=<js run after the teleport>] [--post] [--gpucount] [--top=40]
 //        [--profile=<file.cpuprofile>] [--label=<name>] [--turn=<px of mouse a second>] [--onlyglb=<regex>]
 //        [--nodraw] (the pass draws nothing, the JS all runs: the way to a settled profile on a software GPU)
+//        [--gpucanvas] (canvases go to the GPU Chromium's way; default: as bytes, the way mondo's Firefox sends them)
 //        [--tree=_hqFrame,renderScene[:depth]] (the profile under a function, by child)
 //        [--alloc] [--grassab=x,z;x,z] (the grass field grown in slices and whole at each spot: the same field? each build's time)
 //        [--fight[=race]] [--fightsecs=12] [--fight2] (a strike under the profile: how long the page stood still, and on what)
@@ -134,6 +135,10 @@ const run = async () => {
   const page = await context.newPage(); const errs = [], logs = [];
   page.on('crash', () => { console.log('PAGE CRASHED — last logs:', JSON.stringify(logs.slice(-6))); });
   if (flag('flags', '')) await page.addInitScript((fl) => { fl.split(',').forEach(k => { if (k) window[k] = true; }); }, String(flag('flags', '')));
+  /* MONDO'S OWN UPLOAD PATH (2026-12-04): on his Firefox a canvas goes to the GPU as bytes (three-renderer.js THE SOFT CANVASES, 0.17 ms each on
+     his F3); this Chromium sent it with copyExternalImageToTexture, which waits for the software GPU: a quarter of a spell run's busy time
+     (12-15 s of 55) was that wait, a cost his machine does not have. The probe now asks for his path. --gpucanvas = Chromium's own. */
+  if (!flag('gpucanvas', false)) await page.addInitScript(() => { window.EW_SOFT_CANVAS = true; });
   if (flag('nodraw', false)) await page.addInitScript(GPU_NODRAW);
   if (flag('gpucount', false)) await page.addInitScript(GPU_COUNT);
   if (flag('spells', false)) await page.addInitScript(RAF_TIME);

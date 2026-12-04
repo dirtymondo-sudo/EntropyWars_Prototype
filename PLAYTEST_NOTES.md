@@ -10951,6 +10951,31 @@ The city on the renderer mondo plays on (WebGPU) under a CPU profile, in the clo
 - Reading two runs against each other: the profiles are saved by `--profile`; a few lines of node over a `.cpuprofile` give the
   time under one function, its runs, or the stacks above it inside a window (sum `timeDeltas` over the samples whose chain holds
   the function). Frame gaps on the software GPU are 50-900 ms whatever the JS does: compare JS ms and counts, not gaps.
+- `--draws` (spell mode, 12-04 piece 6): WHAT A STANDING FRAME DRAWS, every single draw of 3 s of the standing fight BY PASS (the
+  context and its target; the sun's shadow is named) and BY PIECE (the two named groups over it; a piece under no named group is
+  told by its `_ew_*` marks, its shape and its depth). Then THE BOARD: `ThreeRenderer.terrainMergeStats()` = is the merged board
+  asked for and on, how many tiles are folded in, WHY each of the rest is not, and one such tile run by run with each look and
+  whose shader it wears. A standing frame's cost is its count of single draws: 213 in a room fight, 4,860 on a voxel board before
+  piece 6, 235 after.
+- **A spell run is a ROOM fight or a VOXEL fight, and they are two different frames.** `_msConfirm` waits for the arena's room survey
+  (map.js `_msArenaGate`); the probe used to start the match 2.5 s later whatever the survey said, so about every second run fought
+  on the baked voxel board (no "bundles" in the status line, a shadow pass every frame, twice the frame time). It now waits for the
+  arena ("arena room ready"); `--voxel` asks for the voxel board (`EW_HQ_NO_ROOM_IN_BATTLE`). Never compare a run with "bundles N
+  groups" in its `match on; status` line against one without. `--map=<id>` must be a row of the match select list, else the first
+  map plays (Mount Shasta).
+- `--shots` also saves `<label>-standing.png`, the standing fight after the idle stretch.
+- **Two things that are the probe's, not the game's**: (1) the first sample of every CPU profile carries the profiler's start as one
+  "(program)" block (500-850 ms in an action's profile, 2.3 s in a fight's): it is not in the long-task list and is not game time;
+  (2) `--unitscheck` rebuilds every plate after each action (`rosterWhole`), so "made new" plate pictures on the next action are
+  the check's.
+- **The probe sends canvases mondo's way (12-04).** His Firefox sends a canvas to the GPU as bytes (THE SOFT CANVASES, 0.17 ms each);
+  this Chromium used `copyExternalImageToTexture`, which waits for the software GPU: 12-15 s of a 55 s spell run was that wait, a
+  cost his machine does not have. The probe now sets `window.EW_SOFT_CANVAS`; `--gpucanvas` = Chromium's own way. Runs made before
+  this (sp1-sp10) carry that wait in their picture and long-task times: compare only runs made the same way.
+- **Scratch tools for a spell run's profiles** (one `<label>-<action>.cpuprofile` an action): sum them. Whole and self time by function
+  over every profile, who calls a function, and where the time under a function goes, each about 15 lines of node over
+  `nodes` / `samples` / `timeDeltas` (skip sample 0). The shares that matter in a room fight on 12-04: see rendering-loading-perf.md
+  "THE BOARD IN ONE PIECE", Found, not done.
 - A run is 7-9 minutes (4.5 to load). Never two at once (4 cores; the timings smear). The cloud CPU is about 2.5x slower than his
   M1 on the parts both readouts name; the mask scan was the exception that found the Firefox cost (see rendering-loading-perf.md
   "THE STEADY 60, PIECE 1").

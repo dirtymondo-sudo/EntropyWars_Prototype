@@ -4714,3 +4714,90 @@ What changed (three-renderer.js unless named):
   shadow pass under the fight's camera, 108 in the scene pass) with their 1,200 bind groups and buffers; a plate whose size in
   px changes makes a new canvas and texture (12 in a 20 s fight); an enemy model that no resident wears is given back by the
   memory budget between fights and read again at the next.
+
+## THE PLATE PAINTS WHAT CHANGED + THE BOARD IN ONE PIECE (2026-12-04, the steady 60 thread, pieces 5 and 6; mondo: "Some spells are still laggy, especially combos and entropy strikes" + "im fucking tired of getting like 45 fps")
+What a REPEAT cast still made new after piece 4, read off the spell probe (27 actions fired twice, the cloud, WebGPU): about 9 in 10
+of the pictures a cast sends to the GPU were NAME PLATES, not effects. 324 times in that run a plate made a new canvas and a new
+texture and threw the old ones away, because its size in px had changed (the far card and the full plate swap at every camera
+push; a plate's box moves a px or two with its HP number); about 500 more times a plate was painted and sent although nothing
+it shows had changed (a write of the same text or class is still a DOM note). The only real per-cast effect copies were a
+texture clone at every hit spark (never disposed: a leak) and one at every crescent slash.
+
+What changed (three-renderer.js `_pmPaint` unless named):
+- **(1) THE SAME DOM**: a plate marked dirty whose markup is letter for letter what it was last painted from, at the same
+  resolution, with no animation running, is not read, painted or sent. What a plate's look hangs on outside its own markup
+  bumps `_pmEpoch` (attributes of `<html>` / `<body>`, anything in `<head>`, the window's size: `_pmEpObs`) or forces the paint
+  (`_pmDirtyAll` → `pm.force`: a UI Maker sheet, a font or a picture that landed). A class taken off and put back in one go
+  (a restarted animation, the same markup) still paints: the skip asks `getAnimations` first.
+- **(2) THE SAME PAINTING**: `_pmCollect` copies what the paint reads off the live styles once (`PM_DRAW_PROPS`; `n.cs` is the
+  copy, `_pmDraw` reads only it) and that copy's text, with the boxes and the texts, is the painting's signature. A plate whose
+  signature is the one its canvas already shows is not painted or sent. A piece whose opacity is 0 is one mark, whatever is
+  inside it. A NEW style read in `_pmDraw` must be added to `PM_DRAW_PROPS`, or the signature will not see it change.
+- **(3) THE PAINTINGS KEPT** (`_pmPoolTake` / `_pmPoolPut`, `PM_POOL` 3 a plate, `PM_POOL_PX`): a plate keeps its canvases and
+  textures by size. A size met again takes them back: no new texture, and when that canvas already shows this signature, no
+  paint and no upload, only the sprite's sheet is swapped.
+- **(4) THE SHEET COMES IN STEPS** (`PM_STEP_W` 32, `PM_STEP_H` 16): the canvas is cut in steps and the plate painted in its top
+  left corner; the sprite is the sheet's size, so the painted part stands where it stood. A box that moves by a px is the
+  same canvas and texture.
+- A plate skipped unread takes no place in the 3-paints-a-frame count (`_pmPaint` returns 0).
+- **THE HIT SPARKS ARE KEPT** (`startHitEffect`, `_hitFxFree`, `_hitFxDone`, `HIT_FX_KEEP` 10 a sheet): a finished spark (mesh,
+  material, its copy of the sheet) waits for the next hit on that sheet; one shared unit plane, sized by `mesh.scale`. Before,
+  every hit cloned the sheet's texture and nothing disposed the clone.
+- **THE SLASH'S COPY IS KEPT** (three-vfx-effects.js `_sigCrescentSlash3D`, `_sigSmearFree`, 8): the smear's texture copy goes
+  back to a free list when its material is disposed.
+- Switches: `window.EW_PLATE_PAINT_ALWAYS` (every marked plate read, painted, sent; a new size a new canvas and texture),
+  `EW_PLATE_EXACT_SIZE`, `EW_HIT_FX_NEW`, `EW_SLASH_TEX_NEW`. Counters: `ThreeRenderer.libStats().plates`
+  (`paints, sameDom, sameSig, fresh, pooled, swaps, epoch`) and `.hitFx` (`made, reused`). Viewer-local (RULE #2: each seat
+  paints its own plates and sparks; nothing on `state`).
+- **Measured** (the cloud, WebGPU, a ROOM fight, 31 actions fired twice, the canvases sent the way his Firefox sends them (see
+  below); the same build with the four switches set = before): plate paints 1,504 → 601 (436-519 marks skipped unread, 259-275
+  read and found the same painting); plates made new 575 → 350 (what is left is the probe's own roster rebuild after each
+  action); pictures sent in the 27 compared actions 792 → 474, on the 13 repeat casts 332 → 177; the plate tick's JS 2,428 →
+  1,554 ms (`_pmPaint` 982 → 720, the read of the canvas 1,813 → 1,230 ms); hit sparks made 32 → 5 (27 reused); garbage
+  collector 2,824 → 2,068 ms. The run's whole busy time did not move (45.5 s both): the plates were 5 % of it. ERRORS [].
+  Pictures of the plates, the HP bars, the hit numbers and the blood as drawn on WebGPU were looked at.
+- **THE CLOUD SENT ITS CANVASES THE SLOW WAY (found here, and it bent every picture time measured before it)**: on Firefox a
+  canvas goes to the GPU as bytes (THE SOFT CANVASES, 11-22: `getImageData` + `writeTexture`, 0.17 ms each on his F3). The
+  cloud's Chromium sent it with `copyExternalImageToTexture`, which waits for the software GPU: 12-15 s of a 55 s spell run
+  was that wait, a cost his machine does not have, and piece 4's "picture uploads 79.0 s → 12.2 s" was mostly that wait
+  moving, not a gain on his machine (its clips, late verbs, party warm and paint rate are real). playtest_perf.js now sets
+  `window.EW_SOFT_CANVAS` (his path; `--gpucanvas` = Chromium's own). Compare only runs made the same way.
+
+**THE BOARD IN ONE PIECE (piece 6)**, what a standing fight DRAWS (the probe's new `--draws`: every draw of a standing frame by
+pass and by piece):
+- A fight on a VOXEL board (a room's survey failed, a clash stage, an editor map, a `· voxel` row; a room fight has no tile
+  columns) drew 4,860 single pieces a frame on the 8 x 8 Training Room board, 4,608 of them the board itself: every one of the
+  64 columns as 6 runs x 6 faces, in the picture and again in the sun's shadow. THE MERGED TERRAIN (§4.1,
+  `_rebuildMergedTerrain`, one mesh a look) had been OFF on every forged board, for two reasons:
+  · (a) `_tileMergeWhy` (was `_tileMergeable`) refused any column with lava in it, and every forged map's bed starts with
+    lava (data.js `MF_DELTA_STRATA`, the map forge's `strata`): so every column of every board. Only a lava tile that IS one
+    mesh pulses (`_updateLavaEmissive` writes `root.material`); a column is a Group and never did. Now only the single-mesh
+    lava tile stays out.
+  · (b) the bed's lava run wore the liquid's moving top face (`buildFluidBoxMaterials`: its own shader), although that face is
+    buried under the next run. A buried liquid run now wears its side look on top (`rebuildTerrain`, THE BURIED LIQUID'S TOP
+    IS PLAIN). The top of an OPEN liquid (air or another liquid over it) is as it was.
+  · `_mergeBucketKey` tells two glow strengths apart (lava built by day and by night are two looks).
+- `ThreeRenderer.terrainMergeStats()` = `{ wanted, on, tiles, folded, pieces, out: { reason: count }, sample, fog, fogGrid }`:
+  why each column that did not fold stayed out, with one such column's runs and looks. Read it first when a board draws
+  thousands of pieces. The probe prints it as THE BOARD under `--draws`.
+- Switches: `window.EW_TERRAIN_LAVA_UNMERGED` ((a) and (b) as before), `EW_DISABLE_TERRAIN_MERGE` (the old one: no merge).
+- What still keeps a column out, by design: a cliff (it rises over a neighbour by more than one step: the occlusion fade
+  fades it alone), a canopy, an open liquid tile, THE RISE's climbing columns, a tile in a fade; and the WHOLE merge under fog
+  of war with the fog GRID on (`_terrainBatchWanted`; the grid is off by default since 10-07, so his fogged fights fold).
+- **Measured** (the cloud, WebGPU, the 8 x 8 Training Room voxel board, standing): single draws a frame 4,860 → 235 (the board
+  4,608 → 12: 6 merged pieces, in the picture and in the shadow); the standing frame's JS, middle, 45-55 → 16.5 ms. A ROOM
+  fight (the usual arena) draws 213 singles a frame at 25.4 ms JS on the cloud. Before and after pictures on WebGPU: the same
+  board. ERRORS [].
+- **A SPELL RUN IS A ROOM FIGHT OR A VOXEL FIGHT** (the probe's lesson): `_msConfirm` waits for the arena's room survey; the
+  probe started the match 2.5 s later whatever it said, so about every second run fought on the baked voxel board and the
+  rest in the room, and two such runs do not compare. The probe now waits for the arena (`arena room ready|failed|none`);
+  `--voxel` asks for the voxel board. PLAYTEST_NOTES.md "THE PERF PROBE".
+- **Found, not done** (a room fight's frame during spells, the same run, shares of its 44 s of busy JS; the next piece):
+  the HUD measuring itself every frame: `_wmMenuRects` 4.5 % (asked twice a frame, by the Nexus counter and by the plates,
+  each a forced layout), hud.js `tick` 4.7 % (`_subDodge`, `_backChipDodge`, `querySelector` every frame), `_cvFrame` 2.5 %
+  (the unit card's 3D viewer: its own renderer, a `clientWidth` read and two renders a frame); the fight's whole room placed
+  again every frame (`sc.updateMatrixWorld` 6.4 %: THE FREEZE is not for the battle's room); the outline mask pass 5.5 %; the
+  action camera's occlusion rays 3.4 %; `_ewScCheck` 2.9 % (THE PROOF builds each new look a second time in a timer 400 ms
+  after its first build: in the middle of a spell; his F3 named it "slowest timers: 4x _ewScCheck", 16-17 ms each); three's
+  `needsRefresh` on every classic draw 6 %; the Entropy Strike's panes 12 %; first-time shader builds 7 %. A multi-part unit
+  (the Civic) is 62 + 36 + 36 draws; 27-37 sprites, sanctuaryWalls 20, spawnZoneOverlays 16 a frame.
