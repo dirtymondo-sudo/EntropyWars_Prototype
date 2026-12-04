@@ -4579,3 +4579,65 @@ with where it came from, every bind group and every texture `dispose()` with its
   parked room frees what a fight is drawing.
 - Also learned: three's WebGPU backend uploads every `Texture.clone()` as its own GPU copy (no sharing by source, unlike WebGL):
   a clone costs a full upload and its memory. Not changed here.
+
+## THE ROSTER STANDS (2026-12-04, the steady 60 thread, piece 3; mondo: "Some spells are still laggy, especially combos and entropy strikes ... not being able to tell what the fuck just happened because the fps dropped")
+The spell probe (`playtest_perf.js --spells`, PLAYTEST_NOTES.md "THE PERF PROBE") fires every dual tech, every Entropy Strike and
+every spell the party carries TWICE through the engine's own calls on the Training Room (8 units, WebGPU) and counts what each
+cast asks the GPU for.
+- **Found**: every combo, every time (not only the first), sent 37-59 pictures to the GPU, made 150-480 bind groups and 140-320
+  buffers; an Entropy Strike 800-1,600 of each. 23-26 of the pictures were NAME PLATES, new canvases and new GPU textures, for
+  units nothing had happened to.
+- **Why**: `rebuildUnits()` tore down and rebuilt EVERY unit (wrapper, ring, pick pillar, plate DOM + canvas + texture, every
+  unit lamp) whenever the roster's structural serial moved, and that serial holds every unit's square and `state.selectedUnitId`:
+  one step, one shove, one new selection = the whole roster again. A combo does that three times.
+- **Fix** (three-renderer.js THE ROSTER STANDS, `_rebuildUnitsPart`): each unit carries the signature it was built from
+  (`_unitOwnSig`: its own terms of the serial + what its entry and plate read when built). A structural change rebuilds only
+  the units whose signature moved; a unit whose only change is the selection gains or loses its white tile (`_unitSelTileMake`);
+  the rest keep everything and take the frame's stats (`_patchPlateStats`). The whole rebuild still runs on `invalidateUnits()`
+  (a model landed, a look setting, a new match), when a term every unit is built from moved (`_unitGlobalSig`), in a Simul plan,
+  and under `window.EW_UNITS_WHOLE` (the old way, for an A/B). A unit drawn as a flat sprite or a bat swarm is rebuilt every
+  time, as before. `ThreeRenderer.rosterStats()` counts both paths.
+- **Checked** (`--unitscheck`): after each of 30 actions (walks, three combos, four Entropy Strikes, eleven spells, each twice) the
+  kept roster is read unit by unit (place, head line, rings, white tile, model, plate classes, words and bar widths), then
+  rebuilt whole and read again: equal every time. Two classes are told apart from a difference because the frame sets them
+  from the camera and the shot (`tp-far`, `tp-shot`).
+- **Measured** (cloud, second cast of each, before -> after): Reality Fracture 49 -> 25 pictures, 38 -> 24 new textures, frames
+  over 33 ms 46 of 47 -> 23 of 40, middle frame JS 54.6 -> 36.3 ms; Abyssal Pact 46 -> 39 pictures, 37 -> 27 slow frames;
+  Holy Ordnance 37 -> 29 pictures, 37 -> 23 slow frames, 272 -> 192 bind groups. In 30 actions: 45 part rebuilds built 36 units
+  and kept 324.
+- **THE HEAD LINE KEEPS THE BODY'S HEIGHT** (found by that check): the head line (`_ew_spriteTopY`: where the plate, the chevron
+  and the turn beacon hang) is built at the model's own height (`heightRatio`), but 17 writers (the end of every walk, jump,
+  shove, lunge, hop and bob) wrote it back at the plain body height, so a tall body's plate dropped (Bigfoot: 51 units) and a
+  short body's rose until the next rebuild. The writers now add the offset the build measured (`_unitTopOff`).
+- **What a cast still asks for** (the next piece): the plates repaint when the shot camera swaps them between the small and the
+  full plate (a new canvas size = a new texture each way), 2-12 shader builds on a SECOND cast (half of them the shader
+  cache's own proof build of a look met in play: the same keys built again 250 ms later), and an Entropy Strike's panes
+  (700-900 bind groups and buffers a strike).
+- **THE LIGHTNING GETTER** (found by the same probe, live since the morning's long-tail spell PR): `var _LT = { bronze: … }`
+  (the long tail's colours) stood in the same scope as `function _LT()` (the lightning module's getter) in three-vfx-effects.js,
+  so all 27 `_LT()` calls threw "_LT is not a function" and each sky bolt, chain bolt and arc ended its spell's look there.
+  The colours now hang on the function (`Object.assign(_LT, {…})`). A name at that file's top level is taken: grep before
+  declaring one.
+
+## THE PERF BEACON (2026-12-04, the steady 60 thread; mondo: "im fucking tired of sending you f3 readings")
+The game reports its own frame numbers, so nobody has to send an F3.
+- **What**: three-renderer.js THE PERF BEACON rides THE DIP LOG (which already times every walked and fought frame's named parts
+  and keeps every frame gap). Once a minute of play, when the play changes between the walk and a fight, and when the tab is
+  hidden or closed (a window of 8 s or more), the page posts ONE line to its own server: `POST /api/perf` (text/plain,
+  `navigator.sendBeacon`; server.js). The server stores it in D1 `perf_beacons` (migrations/007_perf_beacons.sql), 14 days, the
+  newest 8,000 rows.
+- **In a line**: window length, frames, FPS, the middle / 1 % / 0.1 % frame gap, frames over 25 / 33 / 50 / 100 ms, the worst gap,
+  the mean and worst JS of a frame, the 18 costliest named parts (ms a frame), the dips that closed in the window (the rows of
+  "Dips this session": length, lowest FPS, worst gap, JS / timers / unexplained split, top parts, shader builds, pipelines,
+  re-records, where), what was built (shader builds, pipelines, objects added, models loaded), the roster's rebuild counts, the
+  room and THE WHERE LINE, `mode` (`walk`, `battle`, `battle online`), the renderer stamp, and the machine in a few words
+  (browser family + major version, OS family, WebGPU or WebGL, canvas size, pixel ratio, core count).
+- **Not in a line**: no account, no name, no saved id (`sid` is a random word made for one page load), no address is stored.
+- **Off**: `window.EW_NO_PERF_BEACON = true`, or `?nobeacon` in the address. A local server without D1 drops the line (204).
+  `ThreeRenderer.perfBeacon()` = the last line sent; `perfBeacon(true)` closes the window now.
+- **Read it** (the Cloudflare D1 query tool; database `entropy-wars`):
+  `SELECT id, at, mode, room, browser, os, gpu, canvas, secs, frames, fps, mid_ms, p99_ms, worst_ms, cpu_ms, dips FROM perf_beacons ORDER BY id DESC LIMIT 40;`
+  one line's parts and dips: `SELECT body FROM perf_beacons WHERE id = ?;` · a session: `WHERE sid = ? ORDER BY seq` ·
+  the worst minutes: `WHERE at > datetime('now','-1 day') ORDER BY p99_ms DESC LIMIT 20` ·
+  parts over many lines: `SELECT json_extract(body,'$.parts') …`.
+- **The rule**: before asking mondo for a reading, read the table. A new counter worth having goes in the line (keep it under 11 KB).
