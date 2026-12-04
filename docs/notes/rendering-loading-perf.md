@@ -4641,3 +4641,76 @@ The game reports its own frame numbers, so nobody has to send an F3.
   the worst minutes: `WHERE at > datetime('now','-1 day') ORDER BY p99_ms DESC LIMIT 20` ·
   parts over many lines: `SELECT json_extract(body,'$.parts') …`.
 - **The rule**: before asking mondo for a reading, read the table. A new counter worth having goes in the line (keep it under 11 KB).
+
+## THE CLIPS BAKED ONCE + THE PLATES KEEP THE FRAME (2026-12-04, the steady 60 thread, piece 4; mondo: "im fucking tired of the game completely freezing for a few moments when i enter a battle from exploration mode" + "not being able to tell what the fuck just happened because the fps dropped")
+What a fight's start and its first minutes were made of, measured with the fight probe (`playtest_perf.js --fight --fight2`, the
+Clearing, the cloud: about 2.5x slower than his M1; counts are exact, ms are the cloud's):
+- **The clip bakes.** A unit model's animation clips are retargeted ("baked") onto its own skeleton. The first body of a model
+  baked ALL its eager clips in the frame it was built on (his own F3: 49-231 ms a model; the probe: 155 ms inside `activate`),
+  and its 49 late spell verbs then baked for minutes on a chain of idle callbacks a model, each with a 400 ms deadline: in a
+  page with no idle time every chain's deadline came up together (clusters of 3-8 bakes back to back every half second, in
+  the middle of spells; 50 runs in the 23 s after a strike).
+- **The plates.** 24 name plates painted and sent to the GPU in a fight's first frame; one 383x122 plate sent again 49 times
+  in the 20 s of the second fight (its canvas was repainted each time the camera crossed a half step of zoom); every paint
+  from a canvas the browser keeps on its GPU side (Firefox: a read-back before the upload).
+- **The hit numbers.** Each damage number did two `getImageData` and about 25 `drawImage` on fresh GPU-side canvases.
+
+What changed (three-renderer.js unless named):
+- **THE CLIPS BAKED ONCE** (`_libBakeClips`, `_libStoreKey`): a baked clip belongs to its MODEL (`modelEntry._libClipStore` /
+  `_libCtxStore`, keyed by the libraries + pose mode), not to the def that asked. A second def on the same model (a resident's,
+  a unit's, a posed agent's) bakes only the clips it adds. Off: `window.EW_LIB_CLIPS_PER_BAKE`.
+- **THE BAKE IN SLICES, EVERYWHERE A FRAME IS DRAWN** (`_libEagerPush` / `_libEagerPump`): the slices that ran only in the walk
+  run in a fight too, and all the models in flight share ONE budget a frame (4 ms; 14 ms under a loading card, `_libHurryN`).
+  "A frame is drawn" = one in the last second (`LIB_DRAWN_MS`; a quarter second read "no" exactly when frames were slow).
+  The body stays hidden until its clips are on (THE MOVING REVEAL), as before. Off in a fight: `window.EW_LIB_FIGHT_WHOLE`;
+  budget: `window.EW_LIB_EAGER_MS`.
+- **THE LATE BAKES WAIT THEIR TURN** (`_libBakeDeferred`, `_libDQ`, `_libDeferPump`, `_libBusy`): ONE line for every model's late
+  verbs. Idle time bakes them; a page with no idle time bakes ONE every 1.5 s; nothing bakes while an action plays or in the
+  1.2 s after it (`_libBusy`, set where a one-shot model clip starts); a model that joins in a fight goes to the head. Old way:
+  `window.EW_LIB_DEFER_CHAINS`.
+- **THE CAST'S OWN VERB, NOW** (`_castChainWarm`): a cast or a basic attack bakes the first verb of its chain that the def names
+  and the rig lacks, at its start (one clip), so the right clip plays the first time and never the chain's stand-in.
+- **A LATE CLIP GOES TO ITS OWN DEF** (`_libBakeKey`, `_libMapFor`, `_libDeferTell`, `_libSameSlot`): a late clip was written
+  into whichever bake was the model's last one, and a second def's bake replaced the model's listener list (the first def's late
+  verbs then never reached its rigs). One listener list a model for its life; each listener is told the def.
+- **THE CLIPS ARE ON BEFORE THE BOARD** (`preloadUnitModels(units, onProgress, { hurry })`; battle.js passes `hurry` for a match
+  with a loading card): the loader makes the clips too before it says done, a model a task. Off: `window.EW_NO_PRELOAD_BAKE`.
+- **THE PARTY IS READY BEFORE THE FIGHT** (`_hqPartyWarm`, the walk's frame, every 3 s): reads the profile's party record (a
+  plain read, no scan), and for a member whose race / gender / look is new fetches that battle body and bakes its clips in the
+  walk's slices, a member a pass. `_pwKeep` names those files to THE MEMORY BUDGET (`_mmRosterUrls`), which gave the party's
+  bodies back between fights in any room over the budget (the city, always), so every fight read and baked them again.
+  Off: `window.EW_NO_PARTY_WARM`.
+- **ONLY THE WAITING UNIT IS REBUILT** (`_unitsModelLanded`, `_ew_pendUrl`): a model file landing rebuilt the whole roster; now
+  only the units that were built waiting for that file (through `_rebuildUnitsPart`). Whole: `window.EW_LAND_WHOLE`.
+- **THE PLATES KEEP THE FRAME** (`_pmTick`): at most 3 plates painted a frame (`PM_PAINTS_FRAME`; the acting and the aimed
+  plate never wait, an unpainted plate goes before a repaint); a plate's sharper painting waits until the zoom has rested 220 ms
+  on the new step (`PM_RES_REST_MS`). Off: `window.EW_PLATE_PAINT_ALL`.
+- **PAINTED IN MEMORY**: the plates (`_pmPaint`), the hit numbers (`_buildFloatTextCanvas`, battle.js `_hitReadCtx` for
+  `_hitReadSideEdge` / `_hitReadDress3D`) and the zodiac wheel's 16 pictures (`_zwCtx`) are drawn on canvases kept in memory
+  (`willReadFrequently`): an upload is a plain copy, a read-back never waits for the GPU. Off: `window.EW_PLATE_GPU_CANVAS`,
+  `window.EW_HIT_READ_GPU`.
+- data.js: `_hqFieldTreeAt` built the room's tree list anew for every sample of every square of a field (30 ms of the frame a
+  fight begins on, in a wood): kept in `_hqFieldTreeLists` until the trees change. `universalPassiveIds()` read every spell row
+  for each unit of a launch: kept for the task, dropped by every spell edit (`_uniPassiveMemo`).
+- ui.js **THE LOG SCROLLS WHEN IT GREW** (`renderLog`, `_logScrollDue`): every `render()` read the combat log's `scrollHeight`
+  to pin it to its last line, lines added or not: a forced layout of the whole page each render. Now only when lines were
+  drawn (a log that was hidden then is pinned on the first render it has a height). Old way: `window.EW_LOG_SCROLL_ALWAYS`.
+- **Measured** (the cloud, WebGPU on a software GPU; a canvas copy to the GPU is slow there the way Firefox's read-back is, so
+  the picture times fall further than they will on a real GPU; read the direction and the counts):
+  · the fight probe, the Clearing, first fight: clip bake time inside `activate` 193 → 45 ms; `_libBakeClips` over the 20 s of
+    the fight 349 → 108 ms. Second fight: 122 → 25 ms, the 49 re-uploads of one plate → 0.
+  · the spell probe, 27 actions fired twice in both builds (`perf_sp5` → `perf_sp8`): time in long tasks (over 50 ms) 111.8 s →
+    29.8 s; on the 13 repeat casts 52.6 s → 9.1 s; picture uploads 79.0 s → 12.2 s for the same count (724 → 762); the middle
+    action's p95 frame 616 → 120 ms, its worst frame 815 → 277 ms. A repeat Transform: p95 630 → 36 ms, no long task.
+    THE ROSTER STANDS' check after every action: equal, 62 of 62. ERRORS [].
+  · the counters after that run: 614 clips made, 462 of them in 89 sliced frames under the loading card (worst slice 26 ms on
+    the cloud), 146 late verbs baked one at a time, 60 times the line was held behind an action, 9 verbs baked at their cast.
+- **Read the counters**: `ThreeRenderer.libStats()` = `store` (clips made / handed back), `eager` (slots, frames, ms, worst
+  slice), `late` (idle, forced, held behind an action, `now` = baked at a cast's start, waiting), `party`, `plates.waited`.
+- **Found, not done** (the next pieces): a fight's start still runs in one frame `_hqEncounterStart` (`_msConfirm` + the field's
+  build: 110-160 ms on the cloud) with three whole redraws of the log and `_metaFitUnderBars` (hud: a layout read after every
+  render of the match pill, three in a 20 s fight); THE STILL TORCH's caster list is read off the whole scene when a fight joins or leaves
+  (`_hqHeroGate`, `G.xs !== XS`), and its near-list check is about 5 ms a frame on the cloud in a fight beside a lamp; a fight's first frames make about 690 new draw records (440 the room's: 316 in the lamp's
+  shadow pass under the fight's camera, 108 in the scene pass) with their 1,200 bind groups and buffers; a plate whose size in
+  px changes makes a new canvas and texture (12 in a 20 s fight); an enemy model that no resident wears is given back by the
+  memory budget between fights and read again at the next.

@@ -26120,8 +26120,16 @@ function passiveRowCount(ids) {
     return n;
 }
 /* every row of a UNIVERSAL family (SPELL_FAMILIES[f].universal — the GEAR family), in SPELL_BY_ID order */
+let _uniPassiveMemo = null;   // THE GEAR LIST, ONCE A TASK: it was read off every spell row for each unit of a launch (16 ms of a fight's first frame on the cloud's profile); kept until this task ends, dropped by every spell edit (the apply steps)
 function universalPassiveIds() {
     if (typeof SPELL_BY_ID === 'undefined') return [];
+    if (_uniPassiveMemo) return _uniPassiveMemo.slice();
+    const _out = _universalPassiveIds0();
+    _uniPassiveMemo = _out;
+    try { Promise.resolve().then(() => { _uniPassiveMemo = null; }); } catch (e) { _uniPassiveMemo = null; }
+    return _out.slice();
+}
+function _universalPassiveIds0() {
     const uni = Object.keys(SPELL_FAMILIES).filter(f => SPELL_FAMILIES[f] && SPELL_FAMILIES[f].universal);
     if (!uni.length) return [];
     const out = [];
@@ -31941,10 +31949,12 @@ window.EWSpellMods = (function () {
     }
 
     function apply() {
+        _uniPassiveMemo = null;
         capturePristine();
         restoreAll();
         const live = !!(doc && doc.enabled) && !_online();
         if (live) applyDoc();
+        _uniPassiveMemo = null;
         // Restamp tree-position costs LAST: learnset replacements change ring
         // positions, and a disabled/emptied doc must fall back to the boot
         // pricing. Costs the doc pins explicitly (cost / manaCostOverride
@@ -32721,9 +32731,11 @@ window.EWRaceMods = (function () {
         try { return typeof isOnlineMatch === 'function' && !!isOnlineMatch(); } catch (e) { return false; }
     }
     function apply() {
+        _uniPassiveMemo = null;
         capturePristine();
         restoreAll();
         if (doc && doc.enabled && !_online()) applyDoc();
+        _uniPassiveMemo = null;
     }
     function setOnline(on) { const was = suspended; suspended = !!on; if (was !== suspended) apply(); return suspended; }
 
@@ -115373,9 +115385,22 @@ function _hqFieldRoofSamples(ti, src) {
     for (let sj = 0; sj < sub; sj++) for (let si = 0; si < sub; si++) pts.push([src.x + ((si + 0.5) / sub - 0.5) * C, src.z + ((sj + 0.5) / sub - 0.5) * C]);
     return pts;
 }
+/* THE TREE LIST IS MADE ONCE (2026-12-04, the steady 60 FPS thread): this ran for every sample of every square of a field and built
+   the room's tree list anew each time (a filter and a concat over every tree: 30 ms of the frame a fight from the walk begins on,
+   in a wood, on the cloud's profile). The list is kept beside the room's terrain until its trees, its thicket or the chess
+   garden's position change. */
+const _hqFieldTreeLists = new WeakMap();
+function _hqFieldTreeList(info) {
+    const tr = info.trees || null, th = info.thicket || null, n = (tr ? tr.length : 0) + (th ? th.length : 0), cur = HQ_LG_CHESS.cur | 0;
+    const m = _hqFieldTreeLists.get(info);
+    if (m && m.tr === tr && m.th === th && m.n === n && m.cur === cur) return m.list;
+    const list = (tr || []).filter(hqLgChessOn).concat(th || []);
+    _hqFieldTreeLists.set(info, { tr, th, n, cur, list });
+    return list;
+}
 function _hqFieldTreeAt(info, x, z) {
     const R = info.rules || HQ_TERRAIN_RULES, pad = HQ_FIELD_RULES.terrain.treePad || 0;
-    for (const t of (info.trees || []).filter(hqLgChessOn).concat(info.thicket || [])) { const r = (t.r || R.treeR) + pad; if (Math.abs(t.x - x) < r && Math.abs(t.z - z) < r && Math.hypot(t.x - x, t.z - z) < r) return true; }
+    for (const t of _hqFieldTreeList(info)) { const r = (t.r || R.treeR) + pad; if (Math.abs(t.x - x) < r && Math.abs(t.z - z) < r && Math.hypot(t.x - x, t.z - z) < r) return true; }
     return false;
 }
 /* the city lot (info.lots row) holding the most of these sample points, with the count */
@@ -124373,7 +124398,7 @@ window.EWDataMods = (function () {
         if (suspended) return true;
         try { return typeof isOnlineMatch === 'function' && !!isOnlineMatch(); } catch (e) { return false; }
     }
-    function apply() { restoreAll(); if (doc && doc.enabled && !_online()) applyDoc(); }
+    function apply() { _uniPassiveMemo = null; restoreAll(); if (doc && doc.enabled && !_online()) applyDoc(); _uniPassiveMemo = null; }
     function setOnline(on) { const was = suspended; suspended = !!on; if (was !== suspended) apply(); return suspended; }
 
     /* ONE WRITE. A path under an edited ancestor (a field of a new item) folds into that ancestor's stored value; a path
