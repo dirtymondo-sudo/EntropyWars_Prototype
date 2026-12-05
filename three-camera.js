@@ -1795,7 +1795,14 @@ const ThreeCamera = (function () {
                         !(o.ey >= minEye) ? 'low' : (o.ey < _eyeFloorWorld(o.ex, o.ez) + ts * 0.3) ? 'floor' : (_csBx && _csEyeIn(o.ex, o.ey, o.ez)) ? 'box' : '']);
                     /* the lens may not stand under the lowest lens, in the ground, in a prop or in a body */
                     if (!(o.ey >= minEye) || !Number.isFinite(o.ex + o.ey + o.ez)) continue;
-                    if (o.ey < _eyeFloorWorld(o.ex, o.ez) + ts * 0.3) continue;
+                    /* THE BACKED-OFF LENS (Descending Wrath: the victim in a pit, every close pose under the rim): a pose
+                       in the ground backs off along its own gaze (which rises) until it clears, up to 3x as far; the
+                       size it loses is paid below like any frame smaller than asked */
+                    if (o.ey < _eyeFloorWorld(o.ex, o.ez) + ts * 0.3) {
+                        const D0 = o.D;
+                        for (let k = 1.3; k <= 3.01 && o.ey < _eyeFloorWorld(o.ex, o.ez) + ts * 0.3; k *= 1.3) _ssPose(yaw0 + dYaw, tilt, S, tv, th, o, D0 * k);
+                        if (o.ey < _eyeFloorWorld(o.ex, o.ez) + ts * 0.3 || !Number.isFinite(o.ex + o.ey + o.ez)) continue;
+                    }
                     if (_csBx && _csEyeIn(o.ex, o.ey, o.ez)) continue;
                     let inBody = false;
                     for (let k = 0; k < bodies.length && !inBody; k++) {
