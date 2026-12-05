@@ -74311,7 +74311,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         for (var b = 0; b < 5; b++) { var ba = b / 5 * Math.PI * 2; var bl = _pzMesh(new THREE.CircleGeometry(ts * 0.11, 14), bulbM, lamp, Math.cos(ba) * ts * 0.3, -ts * 0.085, Math.sin(ba) * ts * 0.3); bl.rotation.x = Math.PI / 2; }
         var arm = _pzMesh(new THREE.CylinderGeometry(ts * 0.03, ts * 0.03, 1, 6), houseM, F.g);
         var spot = null, tgt = null;
-        try { spot = new THREE.SpotLight(0xfff2dc, 0, R * 3.2, 0.62, 0.55, 1.2); tgt = new THREE.Object3D(); F.g.add(tgt); spot.target = tgt; lamp.add(spot); } catch (e) { spot = null; }
+        try { spot = new THREE.SpotLight(0xfff2dc, 0, R * 3.2, 0.62, 0.55, 1.2); spot._ew_keepLight = true; tgt = new THREE.Object3D(); F.g.add(tgt); spot.target = tgt; lamp.add(spot); } catch (e) { spot = null; }
         var pool = _bkFloor(F, _sigGlowTex(), R * 2.1, R * 2.1, 0xfff2dc, true);
         /* the marker sweep over the 5×5, the scalpel glints */
         var sweeps = [];
@@ -74693,7 +74693,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             pools.push(_bkFloor(F, _sigGlowTex(), R * 0.9, R * 0.9, i === 1 ? C[1] : C[0], true)); pools[i].position.x = px; pools[i].position.z = pz;
         }
         var spot = null;
-        try { spot = new THREE.PointLight(0xfff2dc, 0, R * 3, 1.5); spot.position.set(0, LH * 0.6, 0); F.g.add(spot); } catch (e) { spot = null; }
+        try { spot = new THREE.PointLight(0xfff2dc, 0, R * 3, 1.5); spot._ew_keepLight = true; spot.position.set(0, LH * 0.6, 0); F.g.add(spot); } catch (e) { spot = null; }
         var micG = new THREE.Group(); F.g.add(micG);
         var mic = _npInst('mic', ts * 0.5); if (mic) micG.add(mic.group);
         var live = _pzSprN(0xffffff, ts, _wnLiveTex(), F.g); live.scale.set(ts * 0.8, ts * 0.32, 1); live.material.color.setHex(C[0]);
