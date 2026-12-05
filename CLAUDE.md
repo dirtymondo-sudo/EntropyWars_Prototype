@@ -251,6 +251,8 @@ look at the pictures yourself, fix what is wrong, and show him the proof picture
 A change that is not visual (rules, data, numbers, tooling, docs) still gets only `node --check <file>`: browser runs burn a
 lot of his tokens, so no full "play a match" playtest unless he asks for one ("playtest <mode>"). Keep runs few and aimed:
 one probe run with several views beats many runs. Probe tips: PLAYTEST_NOTES.md "THE CITY PROBE".
+**WebGPU proof (mondo plays Firefox/Mac/WebGPU):** `EW_PROBE_GL=firefox` (his browser, WebGPU on lavapipe) or `EW_PROBE_GL=webgpu`
+(Chromium, headless) + `?ew_gpu=webgpu` draw real WebGPU pictures (12-05); probe `playtest_webgpu.js`; PLAYTEST_NOTES.md "THE WEBGPU RECIPE".
 **Every probe launches through `probe-fast.js`** (11-16: llvmpipe, held screenshot, `roomReady`, the checkout's scripts): never
 `chromium.launch` directly, never a fixed `--wait=150000`; read "THE FAST PROBE" there before writing a probe.
 
