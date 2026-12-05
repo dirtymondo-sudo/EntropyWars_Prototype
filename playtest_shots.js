@@ -505,7 +505,9 @@ const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h
     }
     const take = async (side) => {
     const sfx = side ? '_' + side : '', tOut = side === 'old' ? outOld : out, tk0 = Date.now();
-    if (side) await page.evaluate((old) => { window.EW_NO_SHOT_SOLVER = old; window.EW_NO_TALL_FINE = old; }, side === 'old');   // (the old side also reads a wide piece by its box, as it did)
+    /* ABFLAG=<window flag> (the camera lift audit, 12-05): the old side is that one switch on (EW_SCENERY_FLOOR), the solver stays on both sides */
+    if (side && process.env.ABFLAG) await page.evaluate(([f, old]) => { window[f] = old; }, [process.env.ABFLAG, side === 'old']);
+    else if (side) await page.evaluate((old) => { window.EW_NO_SHOT_SOLVER = old; window.EW_NO_TALL_FINE = old; }, side === 'old');   // (the old side also reads a wide piece by its box, as it did)   // (the old side also reads a wide piece by its box, as it did)
     st0 = await page.evaluate(STAGE, stArg);
     await run(900);   // the bodies stand in their idles where they were put, the lens is home
     let vdir = null;

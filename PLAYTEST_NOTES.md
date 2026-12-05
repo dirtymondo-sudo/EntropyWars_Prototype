@@ -11116,6 +11116,7 @@ casts. Design notes: docs/notes/spells-vfx.md "THE SHOT SOLVER".
   stopwatch line · `DRAW=1 PICS=1` = pictures with the measured boxes · `VIDEO=1 VW=854 VH=480` = an MP4 a cast.
   `node playtest_shots_report.js <files>` = the summary + the worst; `--ab <old files> <new files>` = cast by cast; `--md` /
   `--csv` = the table. A line with `rows` is scored again when read: a scoring change needs no new run.
+- **`ABFLAG=<window flag>`** (12-05): the paired run's old side is that one switch on instead of the solver off (`ABFLAG=EW_SCENERY_FLOOR`).
 - **`AB=1` = THE PAIRED RUN, the only fair comparison.** Each act is cast three times in the SAME page and match: a rehearsal
   (its files load), then the old camera (`<TAG>_old.jsonl`), then the solver (`<TAG>_new.jsonl`). Two separate runs do NOT
   compare: every page load deals other teams and props, and a cold cast times differently from a warm one. Half of the first

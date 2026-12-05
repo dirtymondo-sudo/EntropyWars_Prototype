@@ -1358,11 +1358,11 @@ the building, we just show inside the building"; "i dont want god damn holograms
   the sight-line fade, THE CLEAR SHOT's blocker boxes and the shot solver (three-camera.js reads both through ThreeRenderer.shotBlockers /
   tallSceneryTopAt) treated what the box had cut as solid. Inside the box a point reads the cut's height now. Old rule: `EW_CUT_BOX_UNREAD`.
 - THE INDOOR CUT (`_cutIndoor`, `_cutLateTick`, `_cutIndoorProps`): in a walked-room fight where EVERY live unit stands inside the SAME hollow
-  building (THE PROP CHUNKS' footprints), the cut arms as a box over that building (+ CUT_IN_PAD 1 m) and LOW: CUT_IN_M (1.0 m) over the highest
-  feet: roof, ceiling, floors above and the walls down to knee height go; the city round it keeps its roofs. Asked on the first battle frames
+  building (THE PROP CHUNKS' footprints), the cut arms as a box over that building (+ CUT_IN_PAD 4 m, so the eaves over the walls go too) at
+  the one CUT_M height (THE FIXED CUT below): roof, ceiling, floors above and the walls over 2 m go; the city round it keeps its roofs. Asked on the first battle frames
   (the units are seated then). Placed props inside the box are never given the planes (one look is shared by every copy of a model), the ones on a
   floor above the fighters are hidden for the fight. A room that wears the cut from its build (houses of floors) keeps CUT_M over the box (its
-  furniture already wears the planes). Off: `EW_NO_INDOOR_CUT`; height `EW_CUT_IN_M`. Drawing only, each viewer's own: nothing relayed.
+  furniture already wears the planes). Off: `EW_NO_INDOOR_CUT`. Drawing only, each viewer's own: nothing relayed.
 - Proof (cloud WebGL): /mnt/project-files/indoor-fight/. Cloud WebGPU fight pictures are black with and without the change (the probe says so).
 - NOT done here: the opening view / turn start choosing a heading with no wall (three-camera.js; the shot solver thread took it).
 
@@ -1389,3 +1389,41 @@ the resting heading (`getTurnStartCamYaw`), wherever that put the lens: behind a
 - Probe: `playtest_handover.js <room> --openshot=<ms> [--turnshots=n]` (the opening picture + each turn frame, `EW_PROBE_EVAL2`
   read there) and `--repl=<dir>` (holds the fight open, runs `<dir>/in-N.js`, shot-N.png). The probe now parks the mouse in the
   middle of the page: at 0,0 it is an EDGE PAN, `state._userPanning` held true the whole fight and the camera drifted.
+## THE FIXED CUT + THE FLOOR, NOT THE ROOF (2026-12-05, mondo)
+mondo after the indoor cut: "the walls are changing heights inside the building ... why would they need to recalculate???", "should be the
+same everywhere in the game, stop using different rules for sewers", "the tile highlights are showing on the roof instead of on the floor",
+"the blood is drawing on the roofs too".
+- THE FIXED CUT (three-renderer.js `_cutTick`, `C.fixed`): the cut height is read ONCE when the fight starts (the viewer's own fighters'
+  highest feet + `CUT_M`) and never moves again: no easing, no following a unit that climbs, falls or walks. ONE rule for every cut: the
+  Sewers / D.U.M.B. / every room with no sky, the box under a bridge, the box over a building. `CUT_M` = 2.0 m (was 3.5 m; the indoor box had
+  its own 1.0 m `CUT_IN_M`, gone): a shop's ceiling hangs at 2.9 m, so 3 m left it standing over the far half of the shop (measured: a
+  ray down at board (11, 8) met the ceiling at 747 px, the cut at 750). Height override still `EW_CUT_M`.
+- THE INDOOR BOX reaches CUT_IN_PAD 4 m past the walls (was 1 m): the back eave over the wall stood uncut outside the box.
+- THE FLOOR, NOT THE ROOF (`_fieldDeckGone`): a two-floor cell (a deck over walked ground: every shop's hidden roof slab, a bridge) whose
+  deck is above the cut answers its FLOOR to everything laid on "the ground" with no floor named: tileTopY (`_fieldGroundTop`: blood, scorch,
+  spell ground hits, pads, deployables, the cursor), the drape sampler with no refY (the move tiles), `_fieldSurfaceY` with no z and no refY.
+  A body with an engine z still stands where the engine says. Old rule: `EW_DECK_DECALS_ON_ROOF`. Dev read: `ThreeRenderer.hq.dev.groundTop(x, y)`.
+- Proof (cloud WebGL, shop at -299,-217): cut 713 px before, after an attack and after a spell (never moved); move tiles and blood on the
+  checker floor; /mnt/project-files/indoor-fight/fixed-cut/. Probe evals: PLAYTEST_NOTES.md "THE INDOOR FIGHT PROBE".
+
+## THE WINDOWED BLOCKERS (2026-12-05, mondo: "why the fuck can hills not fade???"; merged scenery stood solid in front of the fighters)
+- The fade ghosts one piece at a time, so whatever a fight cannot pull apart never faded: the fight's own merge (`hq_field_batch`),
+  a walked room's merged square that draws a big piece, the instance pass's copies (a ring of trees is ONE InstancedMesh), the
+  textured buildings, the big GLBs (OCC_FIELD_TRI_MAX), the backdrops, the ground cover holders (`hq_cover`).
+- Now (three-renderer.js `_winTick`, called after each blocker recompute in `_updateActionCamOcclusion`): those meshes stay merged and
+  swap to THE GROUND WINDOW's windowed copy of their own look (`_gwWinMat`, cached per look; the hills thread's shader): per fragment,
+  what stands IN FRONT of a fighter's body on the lens's line to it is cut away with a dithered edge, nothing else. The ground itself
+  (`_ew_hqTerrain`, `_ew_hqGround`, `_ew_hqOuter`, strata, roads) is THE GROUND WINDOW's own, not listed here.
+- The list is made where the fight's room is read anyway (`_occFieldBuild`'s big roots, `_fwPiece`'s big pieces or their square's
+  merged mesh, `_fwJob`'s instance batches, the walk's `H.inst.group` and `H.cover.cells`, the fight's merge and instance pass as
+  their holders grow): no room walk. Each recompute tests the unwindowed ones' world spheres against the lens-to-fighter lines
+  (fighters the viewer can see, at most 8); a crossing mesh swaps once and keeps the windowed look until the fight ends (`_winEnd`
+  from `_occFieldDrop`, `_fwLeave`, a new `_occFieldBuild`). One swap a mesh a fight: a recording re-records once, not as the camera turns.
+- Off: `window.EW_NO_MERGED_WINDOW = true` (thrown in a fight it gives every look back). Readouts: `ThreeRenderer.hq.dev.win()`
+  (candidates, windowed, tests), `winCross(maxSquares)`, `winBlock()` (real rays: merged meshes do not ray-test, so it reads nothing on most).
+- Probe: `playtest_handover.js <room> --fight=8000 --stop --steps=<file.json>` (new flag: a list of { eval, wait, shot } after the
+  fight's picture, an A/B in one page). The camera's `tilt` is from straight down (28 = nearly overhead, 80 = low).
+- Cloud, classic: Woods Clearing, tilt 28 yaw 0, a tree crown buried both fighters (holograms only); with the window it opens round
+  both bodies (`/mnt/project-files/merged-window/`). 54 meshes windowed of ~900 listed. Disaster City at the spawn: 62 windowed of ~1,680,
+  0 errors. WebGPU in the cloud: DEVICE LOST on SwiftShader (no picture); the swap ran with no errors.
+
