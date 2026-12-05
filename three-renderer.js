@@ -31623,11 +31623,7 @@ const ThreeRenderer = (function () {
                         if (rv && rv._ew_reticle) _updateRingVitals(rv, body, g, cam, ch.rotation.y, dt);
                     }
                 } else if (ch._ew_silhouette && cam) {
-                    var syaw = Math.atan2(cam.position.x - g.position.x, cam.position.z - g.position.z);
-                    var silOff = (g._ew_spriteW || ts) * 0.5 + silDepth + ts * 0.02;
-                    ch.rotation.y = syaw;
-                    ch.position.x = Math.sin(syaw) * silOff;
-                    ch.position.z = Math.cos(syaw) * silOff;
+                    _silAlongSight(ch, g, cam, (g._ew_spriteW || ts) * 0.5 + silDepth + ts * 0.02);
                 }
             }
             _ringLookApply(g, owner || body, rLook, rScale);   // a ring shown only on the acting unit shows on its copy too
@@ -40858,17 +40854,31 @@ const ThreeRenderer = (function () {
                     // Face the camera and sit in front of the unit's entire
                     // slab (half sprite width covers the worst case: the slab
                     // edge-on to the camera).
-                    var syaw = Math.atan2(cam.position.x - g.position.x, cam.position.z - g.position.z);
-                    var silOff = (g._ew_spriteW || ts) * 0.5 + silDepth + ts * 0.02;
-                    ch.rotation.y = syaw;
-                    ch.position.x = Math.sin(syaw) * silOff;
-                    ch.position.z = Math.cos(syaw) * silOff;
+                    _silAlongSight(ch, g, cam, (g._ew_spriteW || ts) * 0.5 + silDepth + ts * 0.02);
                 }
             }
             _fieldRingsTick(g);   // THE RINGS ABOVE: the reticle + the selected tile draped on the field's ground
         }
     }
 
+    /* THE GHOST ON THE BODY (2026-12-05, the shop hologram): a sprite's x-ray twin is pushed camera-ward of the slab so the slab never
+       hides it. It was pushed LEVEL toward the lens, so under a looking-down lens it slid down the screen off the body (half a body
+       lower at the usual pitch): a second, ghost figure under the player. Now it moves along the line from the card's middle to the lens,
+       so on screen it lies over the body it shows. Old level push: window.EW_SIL_LEVEL. */
+    var _silV = null;
+    function _silAlongSight(ch, g, cam, off) {
+        var syaw = Math.atan2(cam.position.x - g.position.x, cam.position.z - g.position.z);
+        ch.rotation.y = syaw;
+        var by = (ch._ew_silBaseY != null) ? ch._ew_silBaseY : (ch._ew_silBaseY = ch.position.y);
+        if (typeof window !== 'undefined' && window.EW_SIL_LEVEL) { ch.position.set(Math.sin(syaw) * off, by, Math.cos(syaw) * off); return; }
+        var v = _silV || (_silV = new THREE.Vector3());
+        g.updateMatrixWorld();
+        v.set(0, by, 0).applyMatrix4(g.matrixWorld);   // the card's middle in the world
+        v.subVectors(cam.position, v);
+        var L = v.length(); if (!(L > 1e-6)) return;
+        var sx = g.matrixWorld.elements, kx = Math.hypot(sx[0], sx[1], sx[2]) || 1, ky = Math.hypot(sx[4], sx[5], sx[6]) || 1, kz = Math.hypot(sx[8], sx[9], sx[10]) || 1;
+        ch.position.set(v.x / L * off / kx, by + v.y / L * off / ky, v.z / L * off / kz);
+    }
     /* THE RING LOOK per unit: who wears one (Show) and the plane's size (a big ring / pointer grows it) */
     function _ringLookApply(g, unit, L, k) {
         for (var i = 0; i < g.children.length; i++) {
@@ -117265,7 +117275,28 @@ const ThreeRenderer = (function () {
     function _cutWearSet(box) {
         var P = _EW_CUT_PL; if (P === null) return;
         P[0].constant = 1e9;
+        P[1].normal.set(-1, 0, 0); P[2].normal.set(1, 0, 0); P[3].normal.set(0, 0, -1); P[4].normal.set(0, 0, 1); P[1]._ew_slantY = null;   // (THE SLANTED CUT sets them again)
         P[1].constant = box ? box[0] : -1e9; P[2].constant = box ? -box[1] : -1e9; P[3].constant = box ? box[2] : -1e9; P[4].constant = box ? -box[3] : -1e9;
+    }
+    /* ══ THE SLANTED CUT (2026-12-05, mondo: the player in a Disaster City shop drawn as a full hologram with nothing in front) ══
+       A box cut took everything over the cut height INSIDE the box only. The lens looks in at a slant, so a roof standing just past
+       the box (the shop's own eave past CUT_IN_PAD, the next building's roof) still stood between the lens and a fighter near the
+       box's edge: the body was hidden behind it and drawn as its x-ray hologram. The box's four walls now lean OUT as they rise: at
+       h over the cut height the box is k·h wider on every side (k = CUT_SLANT, about a 54° lean, the battle lens's usual pitch and
+       more), so whatever stands over the cut on the slant from any heading is cut too, and nothing far round the fight is touched
+       until it is tall. Set once, when the cut's fixed height is read (THE FIXED CUT: nothing moves it afterwards). The same rule for
+       every box cut (a building, under a deck). Old upright box: window.EW_CUT_SLANT = 0. */
+    var CUT_SLANT = 1.4;
+    function _cutSlantK() { var w = (typeof window !== 'undefined') ? window.EW_CUT_SLANT : undefined; return (w != null && +w >= 0) ? +w : CUT_SLANT; }
+    /* planes [top, x0, x1, z0, z1] (a point is cut where every plane is negative) leaned for box [x0, x1, z0, z1] at cut height y */
+    function _cutSlantSet(P, box, y) {
+        if (!P || P.length < 5 || !box || y == null) return;
+        var k = _cutSlantK(), L = Math.sqrt(1 + k * k);
+        P[1].normal.set(-1, -k, 0).divideScalar(L); P[1].constant = (box[0] + k * y) / L;
+        P[2].normal.set(1, -k, 0).divideScalar(L); P[2].constant = (-box[1] + k * y) / L;
+        P[3].normal.set(0, -k, -1).divideScalar(L); P[3].constant = (box[2] + k * y) / L;
+        P[4].normal.set(0, -k, 1).divideScalar(L); P[4].constant = (-box[3] + k * y) / L;
+        P[1]._ew_slantY = y;
     }
     function _cutWearRoom(H) {
         try {
@@ -117333,17 +117364,32 @@ const ThreeRenderer = (function () {
         if (o.isInstancedMesh && !o.boundingSphere) return true;   // the copies stand wherever their own matrices put them
         if (!_cutPS) { _cutPS = new THREE.Sphere(); _cutPB = new THREE.Box3(); }
         var S = _cutPS.copy(bs).applyMatrix4(o.matrixWorld), B = C.box, r = S.radius, c = S.center;
-        if (c.x + r < B[0] || c.x - r > B[1] || c.z + r < B[2] || c.z - r > B[3]) return false;
         var floor = (_fw && _fw.jobBox) ? _fw.jobBox.y + 1 * C.s : -Infinity;
+        /* THE SLANTED CUT: a piece past the box is dressed when its top reaches the leaning wall (from the fight's floor, generous) */
+        var kS = _cutSlantK(), lean = function (top) { return (kS > 0 && floor > -Infinity) ? Math.max(0, top - floor) * kS : 0; };
+        var e = lean(c.y + r);
+        if (c.x + r < B[0] - e || c.x - r > B[1] + e || c.z + r < B[2] - e || c.z - r > B[3] + e) return false;
         var bb = (o.isInstancedMesh && o.boundingBox) ? o.boundingBox : g.boundingBox;
         if (bb && !bb.isEmpty()) {
-            var W = _cutPB.copy(bb).applyMatrix4(o.matrixWorld);
-            return !(W.max.x < B[0] || W.min.x > B[1] || W.max.z < B[2] || W.min.z > B[3] || W.max.y < floor);
+            var W = _cutPB.copy(bb).applyMatrix4(o.matrixWorld), e2 = lean(W.max.y);
+            return !(W.max.x < B[0] - e2 || W.min.x > B[1] + e2 || W.max.z < B[2] - e2 || W.min.z > B[3] + e2 || W.max.y < floor);
         }
         return c.y + r >= floor;
     }
+    /* a placed prop of the walked room standing wholly past the upright box (its look is shared with every copy, some of them in the
+       fight's own room): left alone; the fade takes one in the way. The prop list is read once per cut (a list, not a scene walk). */
+    function _cutPropOut(C, o) {
+        if (!C.box || !(_cutSlantK() > 0)) return false;
+        if (!C.propSet) { C.propSet = new Set(); var H = C.H || (_fw && _fw.H); if (H && H.props) for (var i = 0; i < H.props.length; i++) if (H.props[i] && H.props[i].grp) C.propSet.add(H.props[i].grp); }
+        if (!C.propSet.has(o)) return false;
+        if (!_cutPB) { _cutPS = new THREE.Sphere(); _cutPB = new THREE.Box3(); }
+        try { _cutPB.setFromObject(o); } catch (e) { return false; }
+        var B = C.box, W = _cutPB;
+        return !W.isEmpty() && (W.max.x < B[0] || W.min.x > B[1] || W.max.z < B[2] || W.min.z > B[3]);
+    }
     function _cutProgWalk(C, o, skip) {
         if (o === skip || (C.keep && C.keep.has(o))) return;   // THE INDOOR CUT: the furniture is not cut
+        if (_cutPropOut(C, o)) return;   // THE SLANTED CUT reaches the room's walls and roofs past the box, never a placed prop's shared look
         var m = o.material;
         if (m && (o.isMesh || o.isInstancedMesh || o.isPoints || o.isLine) && _cutProgIn(C, o)) {
             C.progSeen = (C.progSeen | 0) + 1;
@@ -117530,7 +117576,10 @@ const ThreeRenderer = (function () {
         if (!_cut.box) return _cut.y;
         if (typeof window !== 'undefined' && window.EW_CUT_BOX_UNREAD) return Infinity;
         var b = _cut.box;
-        return (x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3]) ? _cut.y : Infinity;
+        if (x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3]) return _cut.y;
+        var k = (_cut.planes && _cut.planes[1] && _cut.planes[1]._ew_slantY === _cut.y) ? _cutSlantK() : 0;   // THE SLANTED CUT: higher the farther out
+        if (!(k > 0)) return Infinity;
+        return _cut.y + Math.max(b[0] - x, x - b[1], b[2] - z, z - b[3]) / k;
     }
     function _cutHides(p) { return (typeof p === 'number') ? p > _cutTop() : p.y > _cutTopAt(p.x, p.z); }
     /* the camera's blockers (flat [x0, x1, y0, y1, z0, z1, isTree, …]) as the cut leaves them: a box over the cut is gone, one through it ends at it */
@@ -117576,6 +117625,10 @@ const ThreeRenderer = (function () {
         }
         C.y = C.fixed;
         C.plane.constant = C.y;
+        if (C.box && C.planes && C.planes.length >= 5 && C.planes[1]._ew_slantY !== C.y) {   // THE SLANTED CUT (once; again only if the planes were rest)
+            _cutSlantSet(C.planes, C.box, C.y);
+            if (renderer && renderer.isWebGPURenderer && _fw && _fw.H) { try { var sT = _ewBunTargets(_fw.H); for (var si = 0; si < sT.length; si++) sT[si]._ew_bunDirty = true; } catch (eS) {} }
+        }
         /* WebGPU: a static render bundle replays its draws without asking the plane again; a moved cut records them anew */
         if (!C.wear && renderer && renderer.isWebGPURenderer && _fw && _fw.H && (C.bunY == null || Math.abs(C.y - C.bunY) > 0.5) && now - (C.bunAt || 0) > 250) {
             C.bunY = C.y; C.bunAt = now;
