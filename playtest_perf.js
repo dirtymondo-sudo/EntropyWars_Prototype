@@ -612,7 +612,7 @@ const run = async () => {
      (an old-way flag) against the new way in ONE page, the same room and spot. */
   if (!flag('fight', false) && flag('walksteps', false) && ST) { const steps = require(path.resolve(String(flag('walksteps', ''))));
     for (const st of steps) { let ans; try { ans = await page.evaluate((src) => { try { return (0, eval)(src); } catch (e) { return 'step failed ' + e.message; } }, st.js); } catch (e) { ans = 'ERR ' + e.message; }
-      console.log('WALK STEP ' + st.label + ' ' + JSON.stringify(ans)); if (st.nosteady) continue; await sleep(1500); await steady(st.label, !st.full); } }
+      console.log('WALK STEP ' + st.label + ' ' + JSON.stringify(ans)); if (st.nosteady) continue; await sleep(st.wait || 1500); await steady(st.label, !st.full); } }
   /* --fight[=race]  THE FIGHT'S START: a strike 3.5 m in front of the walker under a CPU profile. Prints how long the page stood still
      (every frame gap over 50 ms with its time after the strike), when the battle's phase began and when the dissolve was gone, then the
      profile of those seconds (TOP + --tree). --fightsecs=N (12) the seconds recorded after the strike; --fight2 = a second strike

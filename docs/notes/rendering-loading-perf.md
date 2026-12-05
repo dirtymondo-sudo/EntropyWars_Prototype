@@ -5585,3 +5585,21 @@ counted), `bn` recorded groups replayed, `shS` sun shadow renders, `shL` lamp sh
 to six a frame). Counted in the draw hook (`r.renderObject`), `r._renderBundle` and the render wrapper's shadow test.
 
 Found, not done: what the Grove fight asks of his GPU (read his next rows' `gq`).
+
+## THE GROUND COVER RECORDED (2026-12-05, the steady 60 thread, piece 18)
+mondo: "if the city is already at around 50 fps ... why are other areas getting worse fps? ... every place is going to be different. just fix all of it".
+- His Woods / Bohemian Grove rows (beacon `gq.dc`, piece 17) read ~320-345 draws a frame with ~98 bundle replays: most draws were
+  classic, one by one. The probe's list of loose draws under `hq_part`: 177 grass cells (`ew_hq_grass`), 50 leaf litter
+  (`ew_hq_litter`), 49 small-plant cells (`ew_hq_flora`), 15 stone cells (`ew_hq_stones`). Every outdoor room grows these
+  (the city's parks and verges too), and none of them was in a recording.
+- Now: three-renderer.js `_hqCoverAdd` puts each cell into a holder group a 28 m square (`hq_cover`, `H.cover.cells`), registered as a
+  chunk (`_hqChunkReg`, far = never: the cells' own rings decide distance; the holder is culled whole off the camera) and listed in
+  `_ewBunTargets` as 'ground cover' (a recording of its own). A holder re-records only when a cell joins or leaves it (the rim of the
+  field as the walker moves; the cell builds in slices still add one whole cell). `_hqCoverRemove` takes a cell out and drops an empty holder.
+- The materials are opaque / alpha-tested (litter: polygon offset) and the grass wind, ring fade and camera face are uniforms, which
+  a replayed recording reads fresh: nothing the check hashes moves while the walker stands.
+- Old way: `window.EW_COVER_LOOSE` (read when a cell is made). Dev: `ThreeRenderer.hq.dev.cover()` (holders, cells),
+  `ThreeRenderer.hq.dev.coverFlush()` (drop the grass and plants, they grow again under the switch as it stands).
+- Probe: `playtest_perf.js --walksteps` steps take `wait: <ms>` now (the regrow before a measure).
+- Cloud, Bohemian Grove standing, one page (old way, new way, old, new; 20 s regrow each): classic draws a frame 167 -> 87-93, WebGPU calls a frame 1,253 -> 773, "scene: classic draws" 6.0 -> 2.4 ms, frame JS 31.8 -> 26.9 ms.
+- Found, not done: the crop fields' cells (`_hqCropCell`) are still loose; the one-of-a-kind props of the Woods; occlusion small-mesh rays in fights.

@@ -44,7 +44,7 @@ const ThreeRenderer = (function () {
             'EW_BOARD_FOG_MS EW_BONES_WALK_ALL EW_BOOT_TOPS EW_BOTTOM_STYLES EW_BUILD_COUNT EW_BUILD_STACKS EW_BUN_ADD_ALL EW_BUN_CHECK_EVERY EW_BUN_COLD_EVERY ' +
             'EW_BUN_CUT_HASH EW_BUN_DRY EW_BUN_FIELD_CHECK_EVERY EW_BUN_FIRSTS_AUDIT EW_BUN_FIRSTS_BY_SHADER EW_BUN_FIRSTS_DUMP EW_BUN_FIRSTS_EACH ' +
             'EW_BUN_FREE_AT_TICK EW_BUN_FULL_REFRESH EW_BUN_FW_BY_TURN EW_BUN_HASH_MATRICES EW_BUN_HELD_EVERY EW_BUN_HELD_NO_SHARED EW_BUN_HIDE_RELEASE ' +
-            'EW_BUN_INST_EVERY EW_BUN_INST_NO_REST EW_BUN_LAMPS_ONE EW_BUN_NO_OUT EW_BUN_NO_SIGNALS EW_BUN_OUT_HIDE_HASH EW_BUN_OUT_RETURN_ALWAYS EW_BUN_QUIET_LOOP ' +
+            'EW_BUN_INST_EVERY EW_COVER_LOOSE EW_BUN_INST_NO_REST EW_BUN_LAMPS_ONE EW_BUN_NO_OUT EW_BUN_NO_SIGNALS EW_BUN_OUT_HIDE_HASH EW_BUN_OUT_RETURN_ALWAYS EW_BUN_QUIET_LOOP ' +
             'EW_BUN_REST_5S EW_BUN_REST_AT_5 EW_BUN_TARGETS_EVERY EW_BUN_TURN_20 EW_BUN_WAKE_ALL EW_BU_WARM EW_BVH_LIB EW_CALM EW_CALM_LIQUIDS EW_CAM_STEP_CAP ' +
             'EW_CANOPY_CUT_BAND EW_CANOPY_CUT_RADIUS EW_CAPE_STYLES EW_CC_DEBUG_CUTS EW_CC_DEBUG_UNLIT EW_CC_NO_DETAILS EW_CC_NO_HEMS EW_CHAIN_LEG ' +
             'EW_CHARGE_CHASE_HOLD EW_CINE_SKY_TILT EW_CK_SLOW EW_CLASSIC_PANEL EW_CLOTH_COLLIDE EW_CREATOR_HIDDEN EW_CREATOR_LOOK_RACES EW_CREATOR_NAMES EW_CREDITS ' +
@@ -150,7 +150,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-05 the draws in the beacon';
+    var _EW_TR_STAMP = '12-05 the ground cover recorded';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -9934,10 +9934,32 @@ const ThreeRenderer = (function () {
         buildMs: 1.5, lateMs: 3, fillMs: 6,   /* (12-04 THE CELL IN SLICES: real limits; 3 / 8 before, with one whole cell a frame on top) */ riseS: 0.9, riseWaitMs: 2500, jumpM: 30 };
     try { window.EW_HQ_GRASS = HQ_GRASS; window.EW_GG3 = _GG3; HQ_GRASS.flush = function () { _ggPalCache = {}; _hqGrassDrop(); }; } catch (e) {}   // flush = retune live (a probe): the walked room's field is dropped and grows again with the values as they stand
     var _hqGG = null;
+    /* THE GROUND COVER RECORDED (2026-12-05, the steady 60 thread, piece 18; mondo: "if the city is already at around 50 fps ... why are other
+       areas in the game getting worse fps? ... every place is going to be different. just fix all of it"). The walked room's ground cover
+       (the grass cells, the small plants, the leaf litter, the stones) was added loose to the room's part, so three drew it piece by piece
+       every frame outside every recording: in Bohemian Grove 177 grass cells, 50 litter, 49 plant and 15 stone cells, ~290 classic draws
+       a frame, in every outdoor room (the city's parks too). The cells now go into holders a 28 m square (`hq_cover`): each holder is a
+       chunk (culled whole off the camera, THE CHUNKS) and a recording of its own (THE BUNDLES), re-recorded only when a cell joins or
+       leaves it, at the rim of the field as the walker moves. Old way: window.EW_COVER_LOOSE */
+    var _HQ_COVER_M = 28;
+    function _hqCoverAdd(H, parent, mesh, xM, zM) {
+        var loose = false; try { loose = !!window.EW_COVER_LOOSE; } catch (e) {}
+        if (!H || loose || !H.scene) { parent.add(mesh); return; }
+        var C = H.cover; if (!C) C = H.cover = { cells: {} };
+        var key = Math.floor(xM / _HQ_COVER_M) + ',' + Math.floor(zM / _HQ_COVER_M), g = C.cells[key];
+        if (g && g.parent !== parent) { if (g.parent) g.parent.remove(g); g = null; }
+        if (!g) { g = C.cells[key] = new THREE.Group(); g.name = 'hq_cover'; g._ew_cover = key; parent.add(g); _hqChunkReg(H, g, 1e9); }
+        g.add(mesh);
+    }
+    function _hqCoverRemove(m) {
+        var g = m && m.parent; if (!g) return;
+        g.remove(m);
+        if (g._ew_cover && !g.children.length) { if (g.parent) g.parent.remove(g); var C = _hq && _hq.cover; if (C && C.cells[g._ew_cover] === g) delete C.cells[g._ew_cover]; }
+    }
     function _hqGrassDrop() {
         var S = _hqGG; _hqGG = null; if (!S) return;
         S.rings.forEach(function (R) {
-            R.cells.forEach(function (c) { if (c && c.mesh) { if (c.mesh.parent) c.mesh.parent.remove(c.mesh); try { c.mesh.geometry.dispose(); } catch (e) {} } });
+            R.cells.forEach(function (c) { if (c && c.mesh) { _hqCoverRemove(c.mesh); try { c.mesh.geometry.dispose(); } catch (e) {} } });
             try { R.mat.dispose(); } catch (e) {}
         });
         try { if (S.press) S.press.dispose(); } catch (e) {}
@@ -10344,7 +10366,7 @@ const ThreeRenderer = (function () {
         var mesh = new THREE.Mesh(geo, R.mat), noCull = false; try { noCull = !!window.EW_HQ_GRASS_NO_CULL; } catch (e2) {}
         mesh.frustumCulled = !noCull; mesh.name = 'ew_hq_grass'; mesh._ew_ggrass = true; mesh.renderOrder = C.order; mesh.receiveShadow = C.shadow !== false || !!window.EW_GRASS_SHADOW;
         mesh.raycast = function () {};   // THE GRASS IS NEVER RAY-TESTED (the walk's field too)
-        S.parent.add(mesh);
+        _hqCoverAdd(S.H, S.parent, mesh, x0 + cm / 2, z0 + cm / 2);   // THE GROUND COVER RECORDED
         return { mesh: mesh, blades: nB, tris: nB * TL / 3, cx: cx, cz: cz };
     }
     /* THE CHAIN INSIDES (2026-11-23): the walk-in rows data.js lays inside a catalogue building (a pizzeria, a gas store) are not in the room's own
@@ -10427,7 +10449,7 @@ const ThreeRenderer = (function () {
             }
             R.cells.forEach(function (c, key) {
                 var d = Math.hypot(Math.max(c.cx * cm, Math.min(px, c.cx * cm + cm)) - px, Math.max(c.cz * cm, Math.min(pz, c.cz * cm + cm)) - pz);
-                if (d > R.reach + cm * 0.5) { if (c.mesh) { if (c.mesh.parent) c.mesh.parent.remove(c.mesh); try { c.mesh.geometry.dispose(); } catch (e) {} } R.cells.delete(key); }
+                if (d > R.reach + cm * 0.5) { if (c.mesh) { _hqCoverRemove(c.mesh); try { c.mesh.geometry.dispose(); } catch (e) {} } R.cells.delete(key); }
                 else if (c.mesh) { live++; tufts += c.blades; tris += c.tris; }
             });
             per.push(live); cells += live;
@@ -10476,7 +10498,7 @@ const ThreeRenderer = (function () {
     }
     function _hqFloraCellDrop(c) {
         if (!c) return;
-        [c.mesh, c.stones, c.litter, c.crops].forEach(function (m) { if (m) { if (m.parent) m.parent.remove(m); try { m.geometry.dispose(); } catch (e) {} } });
+        [c.mesh, c.stones, c.litter, c.crops].forEach(function (m) { if (m) { _hqCoverRemove(m); try { m.geometry.dispose(); } catch (e) {} } });
     }
     /* THE GROUND RULES, the flora field's share (flora.md section 0): G6 THE STONES = pebbles and small stones of the kit's four rocks, cut to ankle
        height, walked through, in clusters, more on rough / dry / dirt ground; G5 `near` = a layer that grows by standing things (ferns, bushes at
@@ -10731,7 +10753,7 @@ const ThreeRenderer = (function () {
             sg.setAttribute('position', new THREE.BufferAttribute(SS.pos.slice(0, SS.v * 3), 3)); sg.setAttribute('normal', new THREE.BufferAttribute(SS.nor.slice(0, SS.v * 3), 3)); sg.setAttribute('uv', new THREE.BufferAttribute(SS.uv.slice(0, SS.v * 2), 2));
             sg.setIndex(new THREE.BufferAttribute(new Uint16Array(SS.ix.subarray(0, SS.i)), 1)); sg.computeBoundingSphere();
             stones = new THREE.Mesh(sg, S.stoneMat); stones.name = 'ew_hq_stones'; stones._ew_flora = true; stones.receiveShadow = true; stones.castShadow = false; stones.raycast = function () {};
-            S.parent.add(stones);
+            _hqCoverAdd(S.H, S.parent, stones, x0 + cm / 2, z0 + cm / 2);
         }
         var litter = null;
         if (LS && LS.v && LS.mat) {   // G19: one merged mesh a cell on the litter sheet, dropped with the cell
@@ -10740,7 +10762,7 @@ const ThreeRenderer = (function () {
             lg.setAttribute('uv', new THREE.BufferAttribute(LS.uv.slice(0, LS.v * 2), 2)); lg.setAttribute('uv1', new THREE.BufferAttribute(LS.uv1.slice(0, LS.v * 2), 2)); lg.setAttribute('color', new THREE.BufferAttribute(LS.col.slice(0, LS.v * 3), 3));
             lg.setIndex(new THREE.BufferAttribute(new Uint16Array(LS.ix.subarray(0, LS.i)), 1)); lg.computeBoundingSphere();
             litter = new THREE.Mesh(lg, LS.mat); litter.name = 'ew_hq_litter'; litter._ew_flora = true; litter.receiveShadow = true; litter.castShadow = false; litter.raycast = function () {}; litter.renderOrder = -1;
-            S.parent.add(litter);
+            _hqCoverAdd(S.H, S.parent, litter, x0 + cm / 2, z0 + cm / 2);
         }
         var crops = null; if (S.crops) { try { crops = _hqCropCell(S, x0, z0, cm); } catch (eC) { crops = null; if (!S._cropWarned) { S._cropWarned = true; console.warn('[HQ] the crop fields', eC); } } }   // THE CROP FIELDS
         var cropT = crops ? crops._ew_cropN * 8 : 0;
@@ -10752,7 +10774,7 @@ const ThreeRenderer = (function () {
         geo.setIndex(new THREE.BufferAttribute((v > 65535) ? idx.slice(0, ii) : new Uint16Array(idx.subarray(0, ii)), 1));
         geo.boundingSphere = new THREE.Sphere(new THREE.Vector3((x0 + cm / 2) * U, (yLo + yHi) / 2 * U, (z0 + cm / 2) * U), Math.hypot(cm * 0.7072 + 1.5, (yHi - yLo) / 2) * U);
         var mesh = new THREE.Mesh(geo, S.mat); mesh.name = 'ew_hq_flora'; mesh._ew_flora = true; mesh.receiveShadow = true; mesh.castShadow = false;
-        S.parent.add(mesh);
+        _hqCoverAdd(S.H, S.parent, mesh, x0 + cm / 2, z0 + cm / 2);
         return { mesh: mesh, stones: stones, litter: litter, crops: crops, cx: cx, cz: cz, n: made, tris: ii / 3 + (stones ? SS.i / 3 : 0) + (litter ? LS.i / 3 : 0) + cropT };
     }
     var _hqStoneMat = null;
@@ -61441,6 +61463,7 @@ const ThreeRenderer = (function () {
         if (st && st.parts) for (var id in st.parts) { var E = st.parts[id]; if (E && E.attached && E.P) { var PN = NM.parts[id] || (NM.parts[id] = [id + ' shell', id + ' props', id + ' doors']); add(E.P.shellGroup, PN[0]); add(E.P.propGroup, PN[1]); add(E.P.doorGroup, PN[2]); } }
         if (H.inst && H.inst.cells) { for (var ic in H.inst.cells) add(H.inst.cells[ic], 'instance pass'); }   // THE CHUNKS: a cell of the pass, a bundle of its own
         else if (H.inst && H.inst.group) add(H.inst.group, 'instance pass');
+        if (H.cover) { for (var cvk in H.cover.cells) add(H.cover.cells[cvk], 'ground cover'); }   // THE GROUND COVER RECORDED: a holder of grass / plant / litter / stone cells, a bundle of its own
         return out;
     }
     /* THE FIELD BUNDLES (W5a round 5, 2026-10-04): the battle's room (_hqBuildRoomInBattle: the facility group's holders, one
@@ -124687,6 +124710,8 @@ const ThreeRenderer = (function () {
             cut: function () { var H = _hq || (_fw && _fw.H) || (_hqParked && _hqParked.H) || null; return { armed: !!_cut, wear: !!(_cut && _cut.wear), prog: !!(_cut && _cut.prog), seen: _cut ? (_cut.progSeen | 0) : 0, box: _cut ? _cut.box : null, y: _cut ? _cut.y : null, mats: _cut ? _cut.mats.size : 0, room: H ? H.cutWear : null, roomN: H ? (H.cutWearN | 0) : 0, worn: _cutWearN, planes: _EW_CUT_PL ? _EW_CUT_PL.map(function (p) { return p.constant; }) : null }; },   // THE CUT IS WORN FROM THE DOOR (dev)
             fw: function () { var F = _fw, K = { builds: _ewKeep.builds | 0, pipes: _ewKeep.pipes | 0, reused: _ewKeep.reused | 0, recs: (_ewBun && _ewBun.recs) | 0, kept: (_ewBun && _ewBun.fwKept) | 0, why: Object.assign({}, _ewBun.why), lampWhy: _ewBun.lampWhy || null, stale: _ewBun.staleLights | 0, frees: _ewBun.frees | 0, drawErr: _ewGpuInfo.drawErr || null,  spikes: (_ewBun.spikes || []).slice(-3), epoch: _ewBun.epoch, last: (_ewKeep.last || []).slice(-6), rig: _ewRigG ? { grows: _ewRigG.grows, n: _ewRigG.n, p: _ewRigG.k.p.length, d: _ewRigG.k.d.length, ds: _ewRigG.k.ds.length, srcP: _ewRigG.src.p.length } : null }; if (!F) return { on: false, parked: !!_hqParked, stats: _fieldRoomStats, keep: K }; var L = F.H.ckList || [], out = 0; for (var i = 0; i < L.length; i++) if (L[i]._ew_ckOut) out++; return { on: F.on, kids: F.HS.children.map(function (c) { return (c.name || c.type) + (c.visible ? '' : ' (off)') + (c.children.length ? ' [' + c.children.length + ']' : ''); }).slice(0, 40), camAs: !!F.camSave, seeded: F.seeded, sh: !!F.shSave, roots: F.roots.length, big: F.bigN | 0, floors: F.floors.length, props: F.props.length, cuts: F.cuts.length, cutN: F.cutN, hid: F.hid.length, ceil: F.ceil.length, walls: Object.keys(F.walls).join(''), job: F.job ? 'running' : ('done in ' + Math.round(F.jobMs || 0) + ' ms'), chunks: L.length, chunksOut: out, sunHid: _ewSunStat.hid | 0, lights: F.lights ? F.lights.length : null, s: F.s, faded: _occFaded.size, keep: K }; },   // THE FIGHT IN THE WALKED ROOM
             bundleBook: function () { return _ewBun.relay ? Object.assign({}, _ewBun.relay) : null; },
+            coverFlush: function () { _hqGrassDrop(); _hqFloraDrop(); var C = _hq && _hq.cover, n = 0; if (C) for (var k in C.cells) n++; return n; },   // THE GROUND COVER RECORDED: the grass and the small plants grow again under the switch as it stands (EW_COVER_LOOSE)
+            cover: function () { var C = _hq && _hq.cover, h = 0, m = 0; if (C) for (var k in C.cells) { h++; m += C.cells[k].children.length; } return { holders: h, cells: m }; },
             mcThread: function () { return _mcThreadStats(); }, mcCheck: function (n) { return _mcCheck(n || 12); },
             freeze: function () { return _hqFreezeStats(); }, seatCheck: function (all) { return _hqSeatCheck(all); },
             walkCensus: function (all, battle) { return _ewWalkCensus(all, battle); },   // THE WALK'S OWN LIST (dev: who a pass visits)
