@@ -6521,6 +6521,15 @@ again. Each fixed one complaint; none of them COMPOSED the frame. Measured on th
    **The wide cast**: a cast beat that stood far back on purpose (the caster under half its floor: a party buff, a link, a
    spell over the whole board) keeps its width: the bodies the beat's frame held become must bodies, fitted as close as holds
    them all; with none the caster reads at the beat's own size, never under a tenth of the screen.
+   **The near target** (`SS_NEAR_TILES` 3.2): a cast at a body within 3.2 squares that the beat's own frame holds (a blow, a
+   grab, a short charge, a step behind it) is a PAIR frame from the wind-up on. The blow often lands before the director's hit
+   beat (the lens was still on the caster alone: Shadow Infiltration, Rook, Queen), and the cut to the hit is one cut less. The
+   pair once framed stays the frame while the caster closes in (up to 6 squares).
+   **The aimed square**: a cast at an EMPTY square (a summon, a thing set down, a door opened there, a dash to it; found from
+   `_cineAimCtx` when no body is hit and none stands there) gives the brief a stand-in body on that square (`sq`, a square wide
+   and 0.9 tall, id `sq:x,y`). Through the cast it is an `extra` (in the frame while that costs little); at the hit beat, with
+   no body hit, it is what the frame is about. Before, the lens stayed tight on the caster and the familiar / the beacon came
+   up outside the picture.
 2. **The poses**: 24 headings (15 degrees) x 6 pitches round the director's own heading and pitch (144; pitch kept 36..87
    degrees, 0 = straight down). For each one the bodies are FITTED in closed form: the lens stands where every must body sits
    in its window with head room for its number, the body the frame is about in the middle band and as tall as the beat asked
@@ -6529,7 +6538,11 @@ again. Each fixed one complaint; none of them COMPOSED the frame. Measured on th
    farthest first. `also` and `extra` bodies come in one by one, nearest first, while the frame gets at most 1.25x wider
    (1.45x for a pair shot).
 3. **The score, on the live board**: cheap terms first (how far from the director's angle, smaller than asked, a body left out,
-   another body standing big in the frame or cut by its edge, the wrong side of the caster -> target line, a jump cut), then
+   another body standing big in the frame or cut by its edge, the wrong side of the caster -> target line, a jump cut; a body
+   of the frame that LOOMS at the lens, over 1.7x the main body's size and over half the screen; the lens ON THE LINE through
+   two bodies of the frame, within `SS_ONLINE_DEG` 28 degrees of it and flat: straight behind a charge one body covers the
+   other the moment either moves, so a three-quarter or profile view wins; a body the frame is not about right at the lens, a
+   shoulder across the corner of the picture), then
    REAL sight lines for the 28 cheapest poses (five points a body against the ground and walls, the props and deployed things,
    every other drawn body; a tree counts a third: its crown fades). A body still hidden from all of those gets 60 more poses,
    then the lens from 40 and 52 degrees higher (a body in a pit). The cheapest pose is the shot. One solve is about 1 ms (cloud).
@@ -6539,6 +6552,13 @@ again. Each fixed one complaint; none of them COMPOSED the frame. Measured on th
    past its window, gently (0.22 s) once back inside; the push-in lets go while a body is followed, and the camera's own
    smoothing does not add a second lag (`SSV.fast`). A body another body has hidden for half a second (checked every 0.25 s,
    the frame at least 0.6 s old) is solved for again.
+   **The follow and the ground**: the slide never takes the lens INTO a rise (the lens floor's last word threw it over the top
+   and back down in four frames, a jolt). Over a low rise (up to `SS_CRANE_TILES` 0.7 squares over its own height) the lens
+   goes up first, as high as the way there asks, crosses and comes down behind it (`h.lift`: up in 0.07 s, down in 0.35 s; the
+   look point stays, so the gaze tips down). Over anything higher the slide WAITS on its side; a body that stays out of the
+   frame 0.35 s is solved for again (`why: 'ground'`) and the fresh frame lands as a cut where the shot grammar allows one,
+   else the held frame stays and is tried again 0.3 s later. An EASED move (bodies changed, no cut allowed yet) whose straight
+   path dips into a rise also waits for its cut, up to 0.6 s.
 5. **Bodies that change with no cut**: the frame stays when it shows them. Else it is solved again and lands as a cut where the
    shot grammar allows one (`camera._guardMayCut`). Within 0.18 s of a cut the new frame is that SAME cut set again (`settle`:
    the number pops a few frames after the cut; not counted as a cut). Under 0.5 s from a cut the frame waits for the half second.
@@ -6551,14 +6571,31 @@ again. Each fixed one complaint; none of them COMPOSED the frame. Measured on th
 8. **What is still in the way fades**: three-renderer.js `_updateActionCamOcclusion` adds `ThreeCamera.shotSolverSubjects()` to
    the bodies whose sight lines fade props.
 
+**THE REAL TOP** (three-renderer.js `_tallFineBuild` / `_tallFineTop`, read by `tallSceneryTopAt`): the lens floor took a
+tall room piece as solid to its roof over its WHOLE BOX (THE TALL SCENERY). Right for a tower; wrong for a wide piece that is
+not a box. In Shasta's slopes the snow mound the board is cut from is one piece 9 squares across: its box stood 2 squares over
+fighters on its flat skirt, every low pose was refused as "inside the ground" (158 of 168) and the solver stood down for the
+whole room: one far top-down frame, main body 6 % of the screen. Now a piece 2.5 squares wide or more is read by its real top a
+half square: its triangles are laid once on a grid over its box (each cell keeps the highest thing that touches it, by the
+triangle's own plane so a ramp is not its top end everywhere; a cell nothing touches is open), the first time a lens asks about
+a point inside the box, and kept on the piece (`_ew_tallFine`). Never higher than the box. A skinned or batched piece, one over
+150,000 triangles, and trees keep their box; at most 4 ms of grids are laid in a tenth of a second (a lens that asks sooner
+reads the box). It serves every lens floor (the old spell camera too). Kill switch `window.EW_NO_TALL_FINE = true`; probe
+`ThreeRenderer.tallFineStats()` (grids built, boxes kept, ms). Measured in that room, 10 poor casts: main body 6 % -> 29 % of the
+screen, score 86.3 -> 91.3.
+
 While the solver holds a frame THE CLEAR ANGLE, the sight-line crane, THE FRAME GUARD's slide and THE BIG READ do not run
 (`SSV.own` in `sync`). It stands down (the old path runs) for: the hand-held camera, the seed ease, a beat that looks past the
 horizon (`rawTilt > 92`, a sky watch), no live guard, outside a battle. `clearAngleState()` answers for the solver too, so
 battle.js `_returnCut`, `_cineOpenBeat` and `_cineLensYaw` read the solved heading.
 
 **Kill switch**: `window.EW_NO_SHOT_SOLVER = true` = the camera as it was. **Probe**: `ThreeCamera.shotSolverState()` (mode
-hold / ease / follow / carry / fade, the last solve); `window.EW_SS_DEBUG = true` logs every solve with every pose tried to
-`window.__ssLog`, and `ThreeCamera.shotSolverBench(n)` runs the last one n times for a stopwatch.
+hold / ease / follow / carry / fade, the last solve); `window.EW_SS_DEBUG = true` logs every solve to `window.__ssLog` with
+every pose tried (`poses`: why each was refused, `low` / `floor` / `box`) and the ten cheapest with what each cost (`top`:
+turn, pitch, distance, bodies left out, loom, size, cost before and after its sight lines), and
+`ThreeCamera.shotSolverBench(n)` runs the last one n times for a stopwatch. A room where the solver finds NO pose
+(`none: true`, every pose `floor`) is a lens-floor problem, not a solver one: `TALLDBG=1 node playtest_shots.js` prints what
+the floor reads round the staging spot and which room pieces' boxes cover it.
 
 **Online (RULE #2)**: camera only, each viewer's own. Host and guest arm the same guard from the same relayed shot and solve
 their own lens; the hit bodies come off the numbers both sides draw and each side's own `state.units` HP. Nothing new is relayed.

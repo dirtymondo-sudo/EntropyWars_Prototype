@@ -41111,6 +41111,17 @@
                 }
                 if (G.aimId != null) { const b = body(G.aimId, 'h'); if (b) { b.aim = true; hits.push(b); } }
             }
+            /* a cast at an EMPTY square (a summon, a thing set down, a door opened there, a dash to it): the square is a
+               subject too. Through the cast it is in the frame while that costs little; at the hit beat, with no body hit,
+               it is what the frame is about (the solver gives it a standing body's size) */
+            let aimSq = null;
+            if (caster && G.aimId == null && !hits.some(b => b.id !== G.casterId)) {
+                const A = _cineAimCtx, ts = CONFIG.tileSize || BASE_TILE;
+                if (A && A.casterId === G.casterId && performance.now() - A.at < 15000 && Number.isFinite(A.x) && Number.isFinite(A.y)) {
+                    const ax = Math.round(A.x) * ts + ts / 2, az = Math.round(A.y) * ts + ts / 2, d = Math.hypot(ax - caster.x, az - caster.z);
+                    if (d > ts * 0.75 && d < ts * 7) aimSq = { id: 'sq:' + Math.round(A.x) + ',' + Math.round(A.y), x: ax, z: az, foot: null, top: null, r: ts * 0.3, role: 'a', sq: true, extra: true };
+                }
+            }
             const must = [], also = [];
             if (ph === 'cast') { if (caster) must.push(caster); for (const b of hits) also.push(b); }
             else if (ph === 'hit') {
@@ -41122,6 +41133,7 @@
                 if (caster && !mover) also.push(caster);
             } else if (all) { if (caster) must.push(caster); for (const b of hits) (b.extra ? also : must).push(b); }
             else { if (caster) also.push(caster); for (const b of hits) also.push(b); }   // the travel: the beat's own subject
+            if (aimSq) { if ((ph === 'hit' || all) && !must.some(b => b.role === 'h')) { aimSq.extra = false; must.push(aimSq); } else also.push(aimSq); }
             /* none of the bodies the shot was armed with is left to show: the splash's bodies are the frame's */
             if ((ph === 'hit' || all) && !must.some(b => b.role === 'h') && also.some(b => b.extra)) {
                 for (let i = 0; i < also.length;) { if (also[i].extra) { also[i].extra = false; must.push(also[i]); also.splice(i, 1); } else i++; }

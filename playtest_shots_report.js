@@ -22,7 +22,15 @@ const TS = 128;   // a square in world units (CONFIG.tileSize at the battle's sc
 const med = (a) => { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y); return s[s.length >> 1]; };
 const mean = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
 
-function score(rows, hits) {
+/* the spells that pick their own victim (data.js `autoTargetLowestHp`, read from the real data) */
+let _ownAim = null;
+function ownAim() {
+  if (_ownAim) return _ownAim;
+  _ownAim = new Set(['raceBloodFrenzy']);
+  try { const vm = require('vm'), sb = require(require('path').join(__dirname, 'load-data.js')).loadGameData(); const L = vm.runInContext('SPELL_LIBRARY', sb); for (const sp of L) if (sp && sp.autoTargetLowestHp) _ownAim.add(sp.id); } catch (e) {}
+  return _ownAim;
+}
+function score(rows, hits, spellId) {
   const out = { score: 0, flags: [] };
   if (!rows || !rows.length) { out.flags.push('NO_ROWS'); return out; }
   hits = hits || {};
@@ -50,9 +58,13 @@ function score(rows, hits) {
   for (const id of ids) { if (hits[id] != null) firstHitT = Math.min(firstHitT, hits[id]); }
   let wSum = 0, seenSum = 0, impSum = 0, impW = 0, outSum = 0, blkSum = 0, unitBlk = 0, worldBlk = 0;
   let main = null;
+  /* (a spell that picks its own victim, "strikes the enemy with the lowest HP", hurt another body than the one the cast
+     was aimed at: the aimed-at body is no part of that cast) */
+  const hurtIds = [...ids].filter(id => hits[id] != null);
   for (const id of ids) {
     let win;
     let th = hits[id];
+    if (th == null && hurtIds.length && ownAim().has(spellId) && rows.some(r => { const s = sub(r, id); return s && s.r === 't'; })) continue;
     /* damage the rules deal the moment the cast is committed (a trap sprung under a body, an instant curse), its picture
        still to come: the body is measured over the director's own hit beat, the cast is flagged EARLY_HIT */
     if (th != null && th <= 150) { const r0 = rows.find(r => r.t >= th); if (r0 && r0.shot && r0.ph === 'cast' && live.some(r => r.ph === 'hit' && sub(r, id))) { th = null; out.early = true; } }
@@ -147,7 +159,7 @@ const args = process.argv.slice(2);
 const opt = (k) => { const i = args.indexOf(k); if (i < 0) return null; const v = args[i + 1]; args.splice(i, 2); return v; };
 const WORST = +(opt('--worst') || 40), MD = opt('--md'), CSV = opt('--csv'), FLAG = opt('--flag');
 const AB = args.indexOf('--ab') >= 0; if (AB) args.splice(args.indexOf('--ab'), 1);
-const read = (list) => { const out = []; for (const f of list.split(',')) { if (!fs.existsSync(f)) { console.log('missing ' + f); continue; } for (const l of fs.readFileSync(f, 'utf8').split('\n')) { if (!l.trim()) continue; try { const j = JSON.parse(l); if (j && j.rows) { Object.assign(j, score(j.rows, j.hits)); delete j.rows; } if (j && j.key && !j.skip && j.score != null) out.push(j); } catch (e) {} } }
+const read = (list) => { const out = []; for (const f of list.split(',')) { if (!fs.existsSync(f)) { console.log('missing ' + f); continue; } for (const l of fs.readFileSync(f, 'utf8').split('\n')) { if (!l.trim()) continue; try { const j = JSON.parse(l); if (j && j.rows) { Object.assign(j, score(j.rows, j.hits, j.id)); delete j.rows; } if (j && j.key && !j.skip && j.score != null) out.push(j); } catch (e) {} } }
   /* (a cast a run holds twice, the page died after the old take and the pair was cast again: the last one counts) */
   const last = new Map(); for (const j of out) last.set(j.key + '|' + (j.map || '') + '|' + (j.spot || ''), j); return [...last.values()]; };
 const summary = (rows, label) => {
@@ -159,7 +171,7 @@ const summary = (rows, label) => {
   console.log('  cuts a cast ' + mean(rows.map(r => r.cuts)).toFixed(2) + ' · lens turn off the cuts ' + mean(rows.map(r => r.turn)).toFixed(1) + ' deg a cast · slide ' + mean(rows.map(r => r.move)).toFixed(2) + ' squares a cast');
   console.log('  flags: ' + Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a]).map(k => k + ' ' + cnt[k]).join(' · '));
 };
-const fmt = (r) => String(r.score).padStart(3) + '  ' + (r.race + ':' + r.id).padEnd(40) + ' ' + String(r.name || '').slice(0, 24).padEnd(24) + ' ' + (r.map || '').replace(/^prebuilt_|_delta$/g, '').slice(0, 12).padEnd(12) + ' hit ' + (r.hitSeen == null ? ' - ' : String(Math.round(r.hitSeen * 100)).padStart(3)) + ' cast ' + (r.castSeen == null ? ' - ' : String(Math.round(r.castSeen * 100)).padStart(3)) + ' h ' + (r.mainH == null ? ' - ' : String(Math.round(r.mainH * 100)).padStart(3)) + ' cuts ' + r.cuts + ' ' + (r.flags || []).join(' ');
+const fmt = (r) => String(r.score).padStart(3) + '  ' + (r.race + ':' + r.id).padEnd(40) + ' ' + String(r.name || '').slice(0, 24).padEnd(24) + ' ' + (r.room ? r.room.replace(/^site_prebuilt_/, '') : (r.map || '').replace(/^prebuilt_|_delta$/g, '') + (r.board ? ' ' + r.board : '')).slice(0, 12).padEnd(12) + ' hit ' + (r.hitSeen == null ? ' - ' : String(Math.round(r.hitSeen * 100)).padStart(3)) + ' cast ' + (r.castSeen == null ? ' - ' : String(Math.round(r.castSeen * 100)).padStart(3)) + ' h ' + (r.mainH == null ? ' - ' : String(Math.round(r.mainH * 100)).padStart(3)) + ' cuts ' + r.cuts + ' ' + (r.flags || []).join(' ');
 if (!AB) {
   let rows = read(args.join(','));
   if (FLAG) rows = rows.filter(r => (r.flags || []).includes(FLAG));

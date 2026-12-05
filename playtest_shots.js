@@ -386,8 +386,25 @@ const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h
     }
     window.__scSpots = out; return JSON.stringify(out) + ' of ' + bw + 'x' + bh + ', ' + (B ? B.length / 7 : 0) + ' blocker boxes';
   }));
+  /* TALLDBG=1: what the lens floor reads round the staging spot (ground, solid ground, tall scenery with and without trees), then stop */
+  if (process.env.TALLDBG) { console.log('TALL ' + await page.evaluate((spot) => { const P = window.__scSpots[spot] || window.__scSpots.open, ts = CONFIG.tileSize, out = [];
+      for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2], [1.5, 1.5], [-1.5, -1.5], [3, 0], [0, 3]]) { const wx = (P.x + 0.5 + dx) * ts, wz = (P.y + 0.5 + dy) * ts; let a = null, b = null, g = null, sg = null;
+        try { a = ThreeRenderer.tallSceneryTopAt(wx, wz, false); } catch (e) { a = 'x'; } try { b = ThreeRenderer.tallSceneryTopAt(wx, wz, true); } catch (e) { b = 'x'; }
+        try { g = getHeightAt(Math.floor(wx / ts), Math.floor(wz / ts)); } catch (e) {} try { sg = window._camSolidGroundPx ? window._camSolidGroundPx(Math.floor(wx / ts), Math.floor(wz / ts)) / ts : null; } catch (e) {}
+        out.push([dx, dy, 'h', g, 'solid', sg == null ? null : +sg.toFixed(2), 'tall', Number.isFinite(a) ? +(a / ts).toFixed(2) : a, 'noTrees', Number.isFinite(b) ? +(b / ts).toFixed(2) : b].join(' ')); }
+      /* …and the room pieces whose box holds the spot (the pieces THE TALL SCENERY reads: the near group's children) */
+      try { const sc = ThreeRenderer.hq.dev.scene(); let near = null; sc.traverse(o => { if (!near && o._ew_hzNearRoot && o.children.length > 3) near = o; });
+        const wx = (P.x + 0.5) * ts, wz = (P.y + 0.5) * ts, b = new THREE.Box3();
+        if (near) for (const c of near.children) { if (!c || c.visible === false) continue; try { b.setFromObject(c); } catch (e) { continue; } if (b.isEmpty()) continue;
+          const w = (b.max.x - b.min.x) / ts, d = (b.max.z - b.min.z) / ts; if (wx < b.min.x || wx > b.max.x || wz < b.min.z || wz > b.max.z) continue;
+          let tri = 0, nm = []; c.traverse(m => { if (m.isMesh && m.geometry) { tri += ((m.geometry.index ? m.geometry.index.count : (m.geometry.attributes.position || { count: 0 }).count) / 3) | 0; if (nm.length < 4 && m.name) nm.push(m.name); } });
+          out.push('piece ' + (c.name || '?') + ' w ' + w.toFixed(1) + ' d ' + d.toFixed(1) + ' y ' + (b.min.y / ts).toFixed(2) + '..' + (b.max.y / ts).toFixed(2) + ' tri ' + tri + ' kids ' + c.children.length + ' [' + nm.join(',') + ']' + (c.userData && c.userData.key ? ' key ' + c.userData.key : '') + (c._ew_key ? ' k ' + c._ew_key : '')); }
+        out.push('near ' + (near ? near.name + ' kids ' + near.children.length : 'none')); out.push('real tops ' + JSON.stringify(ThreeRenderer.tallFineStats ? ThreeRenderer.tallFineStats() : null)); } catch (e) { out.push('pieces failed ' + e.message); }
+      return JSON.stringify(P) + ' board ' + GAME.bw() + 'x' + GAME.bh() + '\n  ' + out.join('\n  '); }, SPOT)); await browser.close(); process.exit(0); }
   /* the same board on both sides of a comparison: BOARD=8x8 stops a run that was dealt another cut of the room */
-  { const dims = await page.evaluate(() => GAME.bw() + 'x' + GAME.bh()); console.log('board ' + dims); if (process.env.BOARD && dims !== process.env.BOARD) { console.log('not the ' + process.env.BOARD + ' board: stopping, run again'); await browser.close(); process.exit(3); } }
+  /* (the Training Room's list entry is sometimes dealt another room, a 12x12 cut of Shasta's slopes: every line says which) */
+  const DEAL = await page.evaluate(() => { let room = ''; try { ThreeRenderer.hq.dev.scene().traverse(o => { if (!room && o._ew_hzNearRoot && o.children.length > 3 && /^hqRoom:/.test(o.name || '')) room = o.name.slice(7); }); } catch (e) {} return { board: GAME.bw() + 'x' + GAME.bh(), room: room }; });
+  { const dims = DEAL.board; console.log('board ' + dims + ' room ' + (DEAL.room || '-')); if (process.env.BOARD && dims !== process.env.BOARD) { console.log('not the ' + process.env.BOARD + ' board: stopping, run again'); await browser.close(); process.exit(3); } }
   /* THE STAGE: the caster at the spot, the foes in a knot `gap` squares off in direction dir (0 E, 1 S, 2 W, 3 N; a square
      that is taken or off the board is skipped), the friends behind the caster; full health, no statuses, no cooldowns */
   const STAGE = ([race, gender, gap, dir, lead, spot]) => { const st = GAME.state, P = window.__scSpots[spot] || window.__scSpots.open;
@@ -488,7 +505,7 @@ const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h
     }
     const take = async (side) => {
     const sfx = side ? '_' + side : '', tOut = side === 'old' ? outOld : out, tk0 = Date.now();
-    if (side) await page.evaluate((old) => { window.EW_NO_SHOT_SOLVER = old; }, side === 'old');
+    if (side) await page.evaluate((old) => { window.EW_NO_SHOT_SOLVER = old; window.EW_NO_TALL_FINE = old; }, side === 'old');   // (the old side also reads a wide piece by its box, as it did)
     st0 = await page.evaluate(STAGE, stArg);
     await run(900);   // the bodies stand in their idles where they were put, the lens is home
     let vdir = null;
@@ -518,7 +535,7 @@ const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h
     if (FLAGS.includes('EW_SS_DEBUG')) { try { const lg = await page.evaluate(() => { const l = window.__ssLog || []; window.__ssLog = []; return l; }); fs.writeFileSync(path.join(OUT, TAG + sfx + '_' + A.id + '_ss.json'), JSON.stringify(lg));
       /* …and the cast's last solve run 40 times, timed from outside the page (its own clock stands still) */
       const b0 = Date.now(); const nb = await page.evaluate(() => ThreeCamera.shotSolverBench ? ThreeCamera.shotSolverBench(40) : 0); if (nb) lap('  one solve ' + ((Date.now() - b0) / nb).toFixed(2) + ' ms (' + (lg.length ? lg[lg.length - 1].rayed : '?') + ' poses rayed)'); } catch (e) {} }
-    const line = Object.assign({ key: A.key, id: A.id, race: A.race, name: sp.name, kind: sp.kind, type: sp.type, tier: sp.tier, map: MAPQ, spot: SPOT, fired, gap, dir: stArg[3], lead: stArg[4], ms: Math.round((f + 1) * 1000 / 60), capped, soup: soup.tris, hits: res.hits, by: res.by, director: res.dir, solver: res.solver }, require(path.join(REPO, 'playtest_shots_report.js')).score(res.rows, res.hits));
+    const line = Object.assign({ key: A.key, id: A.id, race: A.race, name: sp.name, kind: sp.kind, type: sp.type, tier: sp.tier, map: MAPQ, board: DEAL.board, room: DEAL.room, spot: SPOT, fired, gap, dir: stArg[3], lead: stArg[4], ms: Math.round((f + 1) * 1000 / 60), capped, soup: soup.tris, hits: res.hits, by: res.by, director: res.dir, solver: res.solver }, require(path.join(REPO, 'playtest_shots_report.js')).score(res.rows, res.hits, A.id));
     if (KEEPROWS) line.rows = res.rows;
     if (VIDEO) {
       await page.evaluate(CSS_FREE).catch(() => {});
@@ -541,6 +558,7 @@ const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h
   await new Promise(r => out.end(r));
   if (outOld) await new Promise(r => outOld.end(r));
   console.log('ERRORS', errs.length, JSON.stringify(errs.slice(0, 8)));
+  try { console.log('REAL TOPS ' + await page.evaluate(() => JSON.stringify(ThreeRenderer.tallFineStats ? ThreeRenderer.tallFineStats() : null))); } catch (e) {}
   await browser.close();
   if (planned) process.exit(5);
 })().catch(e => { console.error('FATAL', e); process.exit(1); });

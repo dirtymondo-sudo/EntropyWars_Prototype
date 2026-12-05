@@ -11130,15 +11130,40 @@ casts. Design notes: docs/notes/spells-vfx.md "THE SHOT SOLVER".
 - **Only two browsers fit** (a page is 4.5-6 GB; a third is killed: "Target crashed"). A page grows with every race it loads:
   the tool stops itself after 42 races (exit 5) and is run again; it goes on where it stopped. Wrap it in a retry loop
   (`until env … node playtest_shots.js; do sleep 3; done`). An act the page died on twice is skipped (`<TAG>.crash`).
-- **`BOARD=8x8`.** The Training Room is sometimes dealt as a 12x12 cut with other props: both sides of a comparison must use the
-  same board, so the tool exits 3 on another one and the loop tries again.
+- **`BOARD=8x8`.** `MAP=prebuilt_training` is dealt one of TWO rooms, a page at a time: the Training Room itself (8x8, flat,
+  no props) or a 12x12 cut of Shasta's slopes (a terrain room: the snow mound, a rise two squares high beside the staging
+  spot). Each line says which (`board`, `room`), and the report prints the room. Good for a paired run (a flat room AND a
+  terrain room in one list); for a debug run that must be one of them, `BOARD=8x8` / `BOARD=12x12` exits 3 on the other and a
+  loop tries again (a wrong deal costs a page load, about 2 minutes).
+- **THE BOARD AS IT WAS DEALT.** A spell that builds (Rampart: `terrainCreate` + `terrainDeform`), digs, summons or turns a
+  body's side leaves the next casts ANOTHER board: foes stood elsewhere, casts refused (a third of one slot's run), bodies
+  standing inside a raised block. Every stage now starts from the first one's board: all `state.board*` keys + the deform /
+  mound / timer state, the unit list and every unit's side, then `rebuildTerrain` + `rebuildObjects`. The `soup` count in each
+  line (triangles near the action) is the pollution detector: it must stay the same along a page. A jump of about +42,000
+  after a deform is NOT pollution: the room's floor pieces are cut again (`_ew_fieldDeformed`), still flat.
+  `SOUPDIFF=1` prints which meshes' triangle counts changed against the page's first soup.
+- **`TALLDBG=1`** (prints, then stops): what the lens floor reads round the staging spot (ground level, solid ground, tall
+  scenery with and without trees), the room pieces whose box covers the spot (size, height span, triangles) and
+  `ThreeRenderer.tallFineStats()`. The tool for "the solver finds no pose in this room" (spells-vfx.md "THE REAL TOP").
+- **A spell that picks its own victim** (`autoTargetLowestHp`: Blood Frenzy) hurts another body than the one the cast was
+  aimed at. The report leaves the aimed-at body out of that cast's hit score (it read "hit seen 33 %" for a frame that showed
+  the real victim whole). The flag is read from data.js through load-data.js.
+- **A carried body** (the ally Suplex and Fifty Times Its Weight throw): while it is carried, `getUnitWorldPos` puts it far
+  outside the picture with both cameras (screen x -8, y -7 in half-frames). Not looked into (is the body drawn in the
+  thrower's hands by another object?): read those two casts' "out of frame" with that in mind, on film, before trusting it.
+- **A third browser for a debug cast** fits in memory beside two scoring ones only while they are young, and halves their
+  speed while it loads. Ten paired debug casts with `FLAGS=EW_SS_DEBUG` = about 8 minutes.
 - **The Training Room's "open" spot is not flat**: two squares east of the middle are 2.2 squares lower. A body standing there
   can only be seen from above. Good: that is a real board.
 - **A cold cast is not a warm one.** The first cast of a spell loads its effects in real time while the page clock stands
   still, so its numbers can pop a few steps later than on a second cast (Gimme a D-C-U! scored 77 cold, 100 warm). Compare runs
   made the same way; `VIDEO=1` rehearses each cast once first.
 - **Reading a bad cast**: `FLAGS=EW_SS_DEBUG LIST=<race:spell>` and read `<TAG>_<spell>_ss.json`: each solve's bodies (id, role,
-  x, z, foot, height, radius, in squares), its key (`|id` must, `|+id` a splash body), and every pose tried
-  `[yaw, pitch, fit depth, drop limit, bodies dropped, depth, why refused]`.
+  x, z, foot, height, radius, in squares), its key (`|id` must, `|+id` a splash body), every pose tried
+  `[yaw, pitch, fit depth, drop limit, bodies dropped, depth, why refused]` and the ten cheapest (`top`)
+  `[turn, pitch, depth, depth asked, dropped, soft left out, loom, size, cost, cost with its sight lines, hidden]`. A cost
+  near 4 with nothing dropped is the 180 degree rule (the other side of the caster -> target line); 5 a body dropped.
+  `/tmp`-style one-liners used in the 12-05 thread: the rows of a cast where something changes (`r.t`, phase, solver mode,
+  eye, gaze, each body's `in` / `h` / `vis`) read straight off the line's `rows`.
 - `ThreeCamera` is a top-level const in the page, not `window.ThreeCamera` (`typeof ThreeCamera !== 'undefined'`).
 - `performance.now()` stands still inside a task on the paused clock: time page code from Node (`shotSolverBench`).
