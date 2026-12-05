@@ -394,6 +394,7 @@ const run = async () => {
       await shot('z');
       await sleep(1200);
       const { profile } = await cdp.send('Profiler.stop'); await cdp.detach();
+      if (flag('profile', false)) { try { fs.writeFileSync(String(flag('profile', '')) + '-' + String(a.name).replace(/[^a-z0-9]+/gi, '_') + '-' + nth + '.cpuprofile', JSON.stringify(profile)); } catch (e) {} }   // --profile=<prefix>: each action's profile (prof-read.js)
       const m = await page.evaluate((at) => { const B = window.__ewBusy || [], L = window.__ewLong || [], fr = new Map(); let end = performance.now();
         for (let i = B.length - 3; i >= 0; i -= 3) { if (B[i + 1] < at) break; fr.set(B[i], (fr.get(B[i]) || 0) + B[i + 2]); }
         const js = [...fr.values()].sort((x, y) => x - y), long = []; for (let i = 0; i < L.length; i += 2) if (L[i] + L[i + 1] >= at) long.push([Math.round(L[i] - at), Math.round(L[i + 1])]);
