@@ -6687,3 +6687,22 @@ was a flat card: not brought back. Checked and NOT lost: Bite, Ghoulish Bite, Ju
 Outbreak, Go Ape, Smoke Screen, Formic Acid (old look was shared rings / dust / a different idea). The other polish passes (threads
 4, 6-10) keep the jaws/claw pieces: Demonic Claw's new look is a claw hand. Lesson: a polish pass that replaces a look keeps the
 signature piece (jaws of a bite, claws of a scratch) and adds to it.
+
+## THE GROUND WINDOW (2026-12-05, thread "Make hills fade in battle"; three-renderer.js `_gwInject` / `_gwTick` / `_ewNodeGw`)
+mondo: "why the fuck can hills not fade???" (THE HAND ORBIT's known limit: a rise between the lens and a unit hid its legs, hologram
+showed). The ground cannot fade as a piece (one merged field mesh), so its own shader opens a WINDOW: per fragment, the ray from the
+lens is tested against every seen fighter's upright body (feet to top, radius 0.42 x height, at least 0.32 squares); a fragment IN
+FRONT of a body on that ray is discarded with a dithered edge. Ground at a fighter's own feet (inside 1.5 radii of its upright line)
+opens only where it rises over the feet; farther ground opens at any height (a lens below a fighter, looking up a slope).
+- Shared uniforms (uGwOn, uGwEye, uGwU[8] = x, z, feetY, topY) filled once a frame by `_gwTick` from the occlusion tick: up to 8
+  fighters, the active one first, fog-gated (`_occSubjectViewerVisible`). Off outside a battle. Viewer-local: nothing to relay.
+- Worn by `_hqTerrainMat` (the field, its painted sheets, roads drawn as the field, the merged batches that share the look), the field
+  strata / mound looks and their patch-fade clones. `_gwWinMat(src)` = a cached windowed clone (the merged-scenery thread swaps it on
+  merged / instanced pieces crossing a sight line, PR #2955; its `_ew_occSrc` keeps WebGPU shadows whole).
+- WebGPU: `_ewNodeDress` reads the layer `{ k: 'gwin' }`, `_ewNodeGw` discards in setupDiffuseColor (render-group uniforms: bundles follow).
+- Kill switch `window.EW_NO_GROUND_WINDOW = true` (live). Readout `ThreeRenderer.groundWindow()`; `ThreeRenderer.gwTickNow(cam)` fills it
+  for a frame drawn by hand; `window.EW_GW_EXTRA = [[x, z, feetY, topY]]` adds a probe body.
+- Probe: playtest_handover.js `--gw` (+ `--gwhide=<tilt> --gwzoom=<notches> --gwforce --gwstage`). Learned: the hand camera rides 0.3
+  squares over the ground (`_handOrbitLift`), so on Shasta it never sat low enough for a rise to hide the active unit; `--gwforce`
+  (a body set under the ground) shows the window opening; WebGPU draws the windowed field (no plain fallback). On the Shasta lodge
+  board a unit on row 0 stood 3.6 m over the drawn ground (seating, not looked into).
