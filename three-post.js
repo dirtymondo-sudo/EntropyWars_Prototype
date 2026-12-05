@@ -112,7 +112,13 @@ const ThreePost = (function () {
     function _aeEnabled() { return AE_ON && _expCtx === 'hq' && !(typeof window !== 'undefined' && (window.EW_NO_AUTO_EXPOSURE || window.EW_PERF_LOW)) && _polishGet('autoExposure', true) !== false; }
     function _aeMeasure(now) {
         if (!(_aeEnabled() || _rayLive) || !_composer || !_renderer) return;   // (THE LIGHT RAYS read the same measurement: _raysAim)
-        if (now - _ae.last < AE_INTERVAL_MS) return; _ae.last = now;
+        /* THE SLOWER READ ON WEBGPU (2026-12-05, the steady 60 thread, piece 19; mondo's beacon rows in Disaster City: one frame of 50-80 ms
+           every 6.0 s exactly, standing still, with only 12-15 ms of it the game's own JS. 6 s is Firefox's cycle-collector delay
+           (dom/base/CCGCScheduler.h kCCDelay): its sweep of the page's browser objects. Each read here made a GPU buffer, a copy,
+           a map and a promise, 4.5 times a second. On the node renderer it reads every 600 ms: the gain eases over ~1.2 s,
+           so a read a little later is never seen. Old rate: window.EW_AE_READ_FAST */
+        var aeEvery = (_ng && !(typeof window !== 'undefined' && window.EW_AE_READ_FAST)) ? 600 : AE_INTERVAL_MS;
+        if (now - _ae.last < aeEvery) return; _ae.last = now;
         if (_ng) { _ngAeMeasure(); return; }   // WEBGPU_PLAN W3: the node renderer reads back asynchronously
         var src = _pp ? (_pp.lastIn && _pp.lastIn.texture) : (_composer.readBuffer && _composer.readBuffer.texture); if (!src) return;
         if (!_ae.rt) {
@@ -1561,7 +1567,11 @@ const ThreePost = (function () {
             _renderer._ew_sideRender = true;   // WEBGPU_PLAN W3: not the frame's scene render (three-renderer.js _ewGpuCompat)
             if (_renderer.shadowMap) _renderer.shadowMap.needsUpdate = false;
             _renderer.setClearColor(0x000000, 1);
-            _renderer.clear(true, true, false);
+            /* THE MASK'S CLEAR IN ITS FIRST DRAW (piece 19): on the node renderer a clear() is a pass of its own (a command encoder, a
+               pass, a command buffer, each a browser object Firefox's 6 s sweep walks); one pane = the first draw clears as it begins.
+               Old way: window.EW_MASK_OWN_CLEAR */
+            var maskFirstClears = !panes && _renderer.isWebGPURenderer && !(typeof window !== 'undefined' && window.EW_MASK_OWN_CLEAR);
+            if (!maskFirstClears) _renderer.clear(true, true, false);
 
             var mcams = panes ? panes : [{ cam: cam }];
             try {
@@ -1578,7 +1588,8 @@ const ThreePost = (function () {
                     sc.overrideMaterial = _maskMatSkin;
                     var listOn = !(typeof window !== 'undefined' && window.EW_MASK_LIST_OFF);
                     _renderer._ew_maskList = (listOn && sc._ew_pixSkinL) || null; _renderer._ew_maskListSc = sc;   // THE MASK'S LISTS
-                    try { _renderer.render(sc, mc); } finally { _renderer._ew_maskList = null; }
+                    if (maskFirstClears && mi === 0) _renderer.autoClear = true;
+                    try { _renderer.render(sc, mc); } finally { _renderer._ew_maskList = null; _renderer.autoClear = false; }
 
                     /* THE MASK'S OWN BUNDLES (2026-11-14, mondo's Disaster City: 1958 of the frame's 3748 draws were this pass — every
                        static model mesh one draw, a side render drawing every bundled group the classic way): on the node renderer
