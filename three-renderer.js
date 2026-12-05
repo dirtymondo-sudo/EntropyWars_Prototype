@@ -124957,7 +124957,10 @@ const ThreeRenderer = (function () {
                 var R = _hqSeaRules().car || {}, V = { rec: b, x: b.x, z: b.z, y: b.y, yaw: b.yaw }, out = { key: b.key, x: +b.x.toFixed(1), z: +b.z.toFixed(1), y: +b.y.toFixed(2), yaw: +b.yaw.toFixed(2) };
                 [1, -1].forEach(function (dir) { var d = 0, why = [];
                     for (; d < 60; d += 0.5) { why.length = 0; if (_hqCarHits(V, R, b.x + Math.sin(b.yaw) * dir * (d + 0.5), b.z + Math.cos(b.yaw) * dir * (d + 0.5), b.yaw, b.y, why) > 0) break; }
-                    out[dir > 0 ? 'ahead' : 'back'] = d; out[dir > 0 ? 'aheadWhy' : 'backWhy'] = why.slice(0, 3); });
+                    out[dir > 0 ? 'ahead' : 'back'] = d; out[dir > 0 ? 'aheadWhy' : 'backWhy'] = why.slice(0, 3);
+                    if (at && dir > 0 && d < 60) { var sx = b.x + Math.sin(b.yaw) * (d + 2.5), sz = b.z + Math.cos(b.yaw) * (d + 2.5), seen = [];   // (THE TRUNK, 12-05: what stands where it stopped)
+                        (_hq.props || []).forEach(function (q) { if (q && q.grp && Math.hypot(q.grp.position.x / _hqUnits() - sx, q.grp.position.z / _hqUnits() - sz) < 3.5) seen.push(q.key + '@' + (q.grp.position.x / _hqUnits()).toFixed(1) + ',' + (q.grp.position.z / _hqUnits()).toFixed(1)); });
+                        out.stopNear = seen.slice(0, 8); out.stopFloor = [_hqSurface(sx, sz, b.y + 0.5, true), _hqSurface(sx, sz, b.y + 0.5)]; } });
                 var w0 = []; out.here = _hqCarHits(V, R, b.x, b.z, b.yaw, b.y, w0); out.hereWhy = w0.slice(0, 4);
                 return out;
             },
