@@ -12,6 +12,7 @@
 //        [--fight[=race]] [--fightsecs=12] [--fight2] (a strike under the profile: how long the page stood still, and on what)
 //        [--fightsteady=<secs>] (with --fight: a frame of the walk against a frame of each fight, standing, nothing happening)
 //        [--fightsteps=<file.js>] (with --fightsteady: steps in the first fight, each measured: what the fight costs outside the game's JS)
+//        (a step = { label, js, nosteady, wait: <ms after the js>, shot: <png path> }; without --fightsteady the steps only answer, wait and take their picture)
 //        [--walksteps=<file.js> --steady=<secs>] (the walk mode: steps evaluated and each measured standing: an old-way flag against the new way in one page)
 //        [--spells[=combos,strikes,casts]] [--map=prebuilt_training] [--only=<name regex>] [--idle=8] [--idlewait=0] (THE SPELLS: every dual tech, Entropy Strike and
 //                   the party's own spells fired twice in a VS CPU match; a line an action + what its worst frames were made of)
@@ -201,6 +202,12 @@ const run = async () => {
      his F3); this Chromium sent it with copyExternalImageToTexture, which waits for the software GPU: a quarter of a spell run's busy time
      (12-15 s of 55) was that wait, a cost his machine does not have. The probe now asks for his path. --gpucanvas = Chromium's own. */
   if (!flag('gpucanvas', false)) await page.addInitScript(() => { window.EW_SOFT_CANVAS = true; });
+  /* --lsload=<file.json> / --lsdump=<file.json>[:key,key]  A SECOND VISIT: the page's localStorage is written to a file at the run's end (all of it, or the
+     keys named) and set from a file before the game boots, so a run can start with what an earlier run kept (the shader cache's recipes: `ew_shaderCache_v1`). */
+  if (flag('lsload', false)) { const kv = JSON.parse(fs.readFileSync(String(flag('lsload', '')), 'utf8')); await page.addInitScript((kv) => { try { for (const k in kv) localStorage.setItem(k, kv[k]); } catch (e) {} }, kv); console.log('[PROBE] localStorage set from ' + flag('lsload', '') + ': ' + Object.keys(kv).map(k => k + ' ' + String(kv[k]).length + ' B').join(', ')); }
+  const lsDump = async () => { if (!flag('lsdump', false)) return; try { const [file, keys] = String(flag('lsdump', '')).split(':'); const want = keys ? keys.split(',') : null;
+      const kv = await page.evaluate((want) => { try { window.dispatchEvent(new Event('pagehide')); } catch (e) {} const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!want || want.indexOf(k) >= 0) o[k] = localStorage.getItem(k); } return o; }, want);
+      fs.writeFileSync(file, JSON.stringify(kv)); console.log('[PROBE] localStorage written to ' + file + ': ' + Object.keys(kv).map(k => k + ' ' + String(kv[k]).length + ' B').join(', ')); } catch (e) { console.log('[PROBE] --lsdump failed ' + e.message); } };
   if (flag('nodraw', false)) await page.addInitScript(GPU_NODRAW);
   if (flag('gpucount', false)) await page.addInitScript(GPU_COUNT);
   if (flag('spells', false) || flag('steady', false) || (flag('fight', false) && (flag('panes', false) || flag('fightsteady', false)))) await page.addInitScript(RAF_TIME);
@@ -250,12 +257,14 @@ const run = async () => {
     try { const RO = R._objects, cr0 = RO.createRenderObject; U.ros = [];
       RO.createRenderObject = function (nodes, geos, rend, object, material, scene, camera, lightsNode, renderContext, clip, passId) {
         try { let room = 0, nm = ''; for (let q = object, d = 0; q && d < 60; d++, q = q.parent) { if (q._ew_fwRoot) room = 1; if (!nm && q.name) nm = q.name; }
-          U.ros.push([performance.now(), room, String(nm || object.type).slice(0, 22), (renderContext ? renderContext.id : -1) + '/' + String(passId || 'default') + ' depth ' + rend._callDepth + ' cam ' + (camera ? camera.id : '?') + ' lights ' + (lightsNode ? lightsNode.id : '?') + ' scene ' + (scene ? scene.id : '?'), material ? material.type.replace('Material', '') : '?']); } catch (e) {}
+          U.ros.push([performance.now(), room, String(nm || object.type).slice(0, 22), (renderContext ? renderContext.id : -1) + '/' + String(passId || 'default') + ' depth ' + rend._callDepth + ' cam ' + (camera ? camera.id : '?') + ' lights ' + (lightsNode ? lightsNode.id : '?') + ' scene ' + (scene ? scene.id : '?'), material ? material.type.replace('Material', '') : '?',
+            /* what the piece had BEFORE the strike (U.snap: every draw record alive then, by piece): made after it, never drawn, or drawn in which passes */
+            !U.snap ? '' : object.id > U.idAt ? 'made after the strike' : U.snap.has(object.id) ? 'had ' + [...U.snap.get(object.id)].sort().join(' + ') : 'stood there, never drawn']); } catch (e) {}
         return cr0.apply(this, arguments); }; } catch (e) { U.rosErr = String(e.message); }
     const D = B.device; ['createRenderPipeline', 'createRenderPipelineAsync', 'createShaderModule', 'createBindGroup', 'createBuffer', 'createTexture'].forEach((k) => { const f = D[k]; if (typeof f !== 'function') return; U[k] = 0;
       D[k] = function () { U[k]++; U.pipes.push([performance.now(), k]); if ((k === 'createBindGroup' && U[k] % 40 === 0) || (k === 'createBuffer' && U[k] % 8 === 0)) { try { const g = sig(3, 9), M = k === 'createBuffer' ? U.bufs : U.bgs; M[g] = (M[g] || 0) + 1; } catch (e) {} } return f.apply(this, arguments); }; });
   } catch (e) { window.__ewUp = { err: String(e.message) }; } });
-  const upLog = async (label, at) => { try { const r = await page.evaluate((at) => { const U = window.__ewUp; if (!U || U.err) return { err: U && U.err }; const rows = U.rows.filter(x => x[0] >= at), pipes = U.pipes.filter(x => x[0] >= at); const cnt = {}; pipes.forEach(x => cnt[x[1]] = (cnt[x[1]] || 0) + 1); const out = { rows, cnt, pipesT: pipes.map(x => [x[0] - at, x[1]]), clones: U.clones, disp: U.disp, bgs: U.bgs, bufs: U.bufs, ros: (U.ros || []).filter(x => x[0] >= at).map(x => [Math.round(x[0] - at), x[1], x[2], x[3], x[4]]), rosErr: U.rosErr || '' }; U.clones = {}; U.disp = {}; U.bgs = {}; U.bufs = {}; return out; }, at);
+  const upLog = async (label, at) => { try { const r = await page.evaluate((at) => { const U = window.__ewUp; if (!U || U.err) return { err: U && U.err }; const rows = U.rows.filter(x => x[0] >= at), pipes = U.pipes.filter(x => x[0] >= at); const cnt = {}; pipes.forEach(x => cnt[x[1]] = (cnt[x[1]] || 0) + 1); const out = { rows, cnt, pipesT: pipes.map(x => [x[0] - at, x[1]]), clones: U.clones, disp: U.disp, bgs: U.bgs, bufs: U.bufs, ros: (U.ros || []).filter(x => x[0] >= at).map(x => [Math.round(x[0] - at), x[1], x[2], x[3], x[4], x[5] || '']), rosErr: U.rosErr || '', ctxs: (() => { try { const C = ThreeRenderer.hq.dev.renderer()._renderContexts._renderContexts; return Object.keys(C).map(k => C[k].id + ' = ' + k); } catch (e) { return ['not read: ' + e.message]; } })() }; U.clones = {}; U.disp = {}; U.bgs = {}; U.bufs = {}; return out; }, at);
     if (r.err) { console.log('UPLOADS ' + label + ' failed ' + r.err); return; }
     const by = {}; r.rows.forEach((x) => { const k = x[2] + (x[3] ? ' AGAIN' : ' first'); const e = by[k] || (by[k] = [0, 0]); e[0]++; e[1] += x[1]; });
     console.log('UPLOADS ' + label + ': ' + Object.entries(by).map(([k, e]) => k + ' ' + e[0] + 'x ' + e[1].toFixed(0) + ' ms').join(' · ') + ' · device calls ' + JSON.stringify(r.cnt));
@@ -278,7 +287,12 @@ const run = async () => {
       console.log('  NEW DRAW RECORDS: ' + ro.length + ' (the walked room\'s pieces ' + room + ', the fight\'s own ' + (ro.length - room) + ') · by second: ' + grp(ro, x => Math.floor(x[0] / 1000) + 's').sort((a, b) => parseInt(a[0]) - parseInt(b[0])).map(e => e[0] + ':' + e[1]).join(' '));
       console.log('    by pass:\n' + grp(ro, x => (x[1] ? 'ROOM ' : 'own  ') + x[3]).slice(0, 14).map(e => '      ' + String(e[1]).padStart(5) + 'x  ' + e[0]).join('\n'));
       console.log('    the room\'s, by piece: ' + grp(ro.filter(x => x[1]), x => x[2] + ' (' + x[4] + ')').slice(0, 14).map(e => e[1] + 'x ' + e[0]).join(' · '));
-      console.log('    the fight\'s own, by piece: ' + grp(ro.filter(x => !x[1]), x => x[2] + ' (' + x[4] + ')').slice(0, 22).map(e => e[1] + 'x ' + e[0]).join(' · ')); }
+      console.log('    the fight\'s own, by piece: ' + grp(ro.filter(x => !x[1]), x => x[2] + ' (' + x[4] + ')').slice(0, 22).map(e => e[1] + 'x ' + e[0]).join(' · '));
+      /* WHAT THE PIECE HAD BEFORE: a room piece that "had" a record in a pass of the same kind (another depth) was prepared twice; one "never drawn" was out of every camera until the fight */
+      console.log('    the room\'s, by what the piece had before the strike -> the pass of its new record:\n' + grp(ro.filter(x => x[1]), x => x[5] + '  ->  ' + String(x[3]).replace(/ cam .*$/, '')).slice(0, 16).map(e => '      ' + String(e[1]).padStart(5) + 'x  ' + e[0]).join('\n'));
+      console.log('    the room\'s never drawn or made after, by piece: ' + grp(ro.filter(x => x[1] && !/^had /.test(x[5])), x => x[2] + ' (' + x[4] + ') ' + x[5].split(' ')[0]).slice(0, 16).map(e => e[1] + 'x ' + e[0]).join(' · '));
+      console.log('    THE PASSES (id = target\'s kind - mrt - call depth): ' + (r.ctxs || []).join(' | ')); }
+    try { console.log('  SHADER CACHE ' + label + ': ' + JSON.stringify(await page.evaluate(() => { const c = ThreeRenderer.shaderCache(); return { on: c.on, recipes: c.recipes, noted: c.noted, fwNoted: c.fwNoted, proven: c.proven, again: c.again, proofWaits: c.proofWaits, warmed: c.warmed, failed: c.failed, left: c.left, warmMs: c.warmMs, refused: c.refused, late: c.late }; }))); } catch (e) {}
     const asked = {}; r.rows.forEach((x) => { if (x[2] !== 'updateTexture' || !x[8]) return; asked[x[8]] = (asked[x[8]] || 0) + 1; });
     if (Object.keys(asked).length) console.log('  WHO ASKED FOR A CANVAS UPLOAD:\n' + Object.entries(asked).sort((a, b) => b[1] - a[1]).slice(0, 8).map(e => '    ' + String(e[1]).padStart(5) + 'x  ' + e[0]).join('\n'));
     const perSec = {}; r.pipesT.forEach((x) => { if (x[1] !== 'createBindGroup') return; const k = Math.floor(x[0] / 1000); perSec[k] = (perSec[k] || 0) + 1; });
@@ -613,6 +627,8 @@ const run = async () => {
       await sleep(2500);
       await page.evaluate(() => { const b = window.EW_BUILD_COUNT; window.__ewBC0 = (b && b !== true) ? Object.assign({}, b) : {}; window.EW_WHY_PASS = []; });   // (--flags=EW_BUILD_COUNT: what the fight builds, by name)
       await cdp.send('Profiler.start');
+      await page.evaluate(() => { try { const U = window.__ewUp, R = ThreeRenderer.hq.dev.renderer(); if (!U || U.err) return; const M = U.snap = new Map(); U.idAt = new THREE.Object3D().id;
+        for (const ro of R._objects._renderObjects) { const o = ro.object; if (!o) continue; let s0 = M.get(o.id); if (!s0) M.set(o.id, s0 = new Set()); s0.add(String(ro.context ? ro.context.id : -1)); } } catch (e) {} });   // (every draw record alive before the strike, by piece: the passes it was prepared for)
       const fired = await page.evaluate((race) => { try { const g = ThreeRenderer.hq.dev.playerGroup().position, x = g.x / 73, z = g.z / 73 + 3.5, y = g.y / 73; window.__ewF.at = performance.now(); window._hqEncounterFire({ target: { kind: 'npc', id: 'probe-1', race, x, z, y }, x, z, y, gesture: 'attack' }); return 'fired'; } catch (e) { return 'ERR ' + e.message; } }, race);
       await sleep(FS * 1000);
       const { profile } = await cdp.send('Profiler.stop'); await cdp.detach();
@@ -639,9 +655,12 @@ const run = async () => {
     if (ST) await steady('fight1');
     /* --fightsteps=<file.js> (module.exports = [{ label, js, nosteady }]): in the first fight, each step's js is evaluated (its answer printed), then N steady
        seconds are measured under its label (brief: the frames, the JS, the main thread's share). What the fight costs OUTSIDE the game's JS, one thing switched off a step. */
-    if (ST && flag('fightsteps', false)) { const steps = require(path.resolve(String(flag('fightsteps', ''))));
+    if (flag('fightsteps', false)) { const steps = require(path.resolve(String(flag('fightsteps', ''))));   // (without --fightsteady: the steps' answers, waits and pictures only)
       for (const st of steps) { let ans; try { ans = await page.evaluate((src) => { try { return (0, eval)(src); } catch (e) { return 'step failed ' + e.message; } }, st.js); } catch (e) { ans = 'ERR ' + e.message; }
-        console.log('FIGHT STEP ' + st.label + ' ' + JSON.stringify(ans)); if (st.nosteady) continue; await sleep(1500); await steady(st.label, true); } }
+        console.log('FIGHT STEP ' + st.label + ' ' + JSON.stringify(ans));
+        if (st.wait) await sleep(st.wait);
+        if (st.shot) { try { await page.screenshot({ path: String(st.shot) }); console.log('FIGHT STEP SHOT ' + st.shot); } catch (e) { console.log('FIGHT STEP SHOT failed ' + e.message.slice(0, 120)); } }
+        if (st.nosteady || !ST) continue; await sleep(1500); await steady(st.label, true); } }
     /* --fight --panes=<n>: the split screen in the WALKED room's fight (mondo's fights), both ways, with pictures (--shots) */
     if (flag('panes', false)) { if (flag('shots', false)) { try { await page.screenshot({ path: String(flag('shots', '')) + '/' + LABEL + '-fight.png' }); } catch (e) {} } await panesPhase(page, context, async () => null, () => ''); }
     if (flag('fight2', false)) {
@@ -655,6 +674,7 @@ const run = async () => {
     if (flag('shotend', false)) { try { await page.screenshot({ path: String(flag('shotend', '')) }); console.log('SHOT ' + String(flag('shotend', ''))); } catch (e) { console.log('SHOT failed ' + e.message.slice(0, 120)); } }   // --shotend / --evalend in the fight mode too
     if (flag('evalend', false)) { const ej = String(flag('evalend', '')), js = ej.startsWith('@') ? fs.readFileSync(ej.slice(1), 'utf8') : ej;
       try { console.log('END ' + LABEL + ' ' + JSON.stringify(await page.evaluate((src) => { try { return (0, eval)(src); } catch (e) { return 'evalend failed ' + e.message; } }, js))); } catch (e) { console.log('END failed ' + e.message); } }
+    await lsDump();
     console.log('ERRORS', JSON.stringify(errs.slice(0, 8))); console.log('LOGS', JSON.stringify(logs.slice(0, 20)));
     await browser.close();
     return;

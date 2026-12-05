@@ -5498,3 +5498,33 @@ frame's JS, never the gap.
   recordings' replays 7 to 12, the matrix walk 6 to 8, the mask's setup 3.4, the recordings' check 2.7 to 3.6, the
   scene's walk 2.5, the sun's shadow about 4. `_hqHeroGate` itself reads 1,038 near casters a frame (1.5).
 - THE GRASS FIELD'S ORDER AT EVERY CAMERA CUT (piece 11's note) is still the next cut of a strike.
+
+## THE WALKED FIGHT'S START: THE SUN'S CHUNKS + ITS LOOKS KEPT + THE TREE CHECK BY SQUARE + THE OWNED READ ONCE (2026-12-05, the steady 60 thread, piece 14; mondo: "im fucking tired of the game completely freezing for a few moments when i enter a battle from exploration mode")
+Measured in the cloud (Chromium, software WebGPU, the Woods Clearing, `--fight=dinosaur --fight2`, undrawn).
+1. THE SUN'S OWN CHUNKS IN THE WALKED ROOM'S FIGHT (three-renderer.js render wrap): such a fight draws the walk's scene
+   while the walk is parked (`_hq` null), so the sun's chunk rule never ran: the sun's shadow drew every chunk the fight's
+   camera sees, and the fight's first frames prepared those pieces for the shadow pass for the first time. The test now
+   runs with the sun's box taken into the room's frame (`_fw.M`); it only HIDES there (a chunk outside the box cannot land
+   in the map). Old way `window.EW_FW_SUN_CHUNK_ALL`. Readout `ThreeRenderer.hq.dev.fw().sunHid` (24 to 74 of 221).
+   Room pieces prepared anew at a first fight: 309 -> 51 (the sun's pass 286 -> 19).
+2. THE WALKED FIGHT'S LOOKS ARE THE WALK'S (`_ewScTagOf` tag 'f' -> noted as 'w', `_ewSC.fwNoted`): the fight's own new
+   looks now go into the shader cache and are warmed under the walk's card at the next visit. Old way `EW_SC_NO_FW`.
+   The proofs of those looks wait six seconds from the fight's first frame. A second visit's first fight (kept looks
+   loaded, `--lsload`): shader builds 27 -> 18, shader modules 20 -> 6, pipelines made in the frame 10 -> 3, async
+   pipelines 17 -> 7; warmed 114.
+3. THE TREES BY SQUARE (data.js `_hqFieldTreeGrid` / `_hqFieldTreeAt`): the board's tree check read every tree for every
+   square; now a 4 m grid. 47 ms -> 3 ms of the fight's first frame. Old way `EW_FIELD_TREES_SCAN`.
+4. THE OWNED READ ASKS THE STORE ONCE (data.js `_ownedProfileRead`): a write counter on the profile keys; while it stands
+   no localStorage read. ownedRaceForSlot 20 to 23 -> 5 to 13 ms. Old way `EW_OWNED_READ_EVERY`.
+5. THE DIP'S SENDS: the lens' dips and the beacon's dips now carry `cb` (GPU buffers made), `bg` (bind groups), `tx`
+   (pictures sent), `kb` (KB written).
+- `_hqEncounterStart` (the frame the fight begins on): 151 to 167 -> 58 to 105 ms. The longest stall of the start
+  1.3 s -> 0.7 s (cloud). ERRORS [] in every run. No drawn shadow picture was finished (stopped at his word mid-run).
+- Probe: `--lsdump=<file>[:keys]` / `--lsload=<file>` (a two-visit test), the "had before the strike" readout per new
+  draw record, fight steps with `wait` + `shot`; prof-read.js `win` + `tasks` (a profile's FIRST delta is a ~2 s start
+  offset: add it to window times).
+
+**Found, not done:** the fight's first frame when warm (recordings re-recorded ~97 ms, `_hqFzUMW` + `_fwWalk` matrices
+~58, `_buildHorizonScenery` ~35, mask file 26-62, the first hover raycast against a new BVH ~60, cloud); a lit node build
+~100-150 ms per new lit look; the renderLog layout read ~20 ms; 65 room pieces "never drawn" before (grass field cells
+out of the walk's view) still prepared at a fight.

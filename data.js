@@ -18539,15 +18539,36 @@ function unitRosterScope() {
 // THE OWNED READ (2026-10-25, the seamless pass): a fight's launch asks isUnitOwned for every seat and race (the party repair, the
 // roster scope), and each call parsed the whole stored profile again (~250 ms of the sandbox's strike hitch) — the parse is kept
 // while the stored text is the same text. Read-only: isUnitOwned never writes the profile it reads.
-let _ownedProfMemo = { raw: null, prof: null };
+// THE OWNED READ ASKS THE STORE ONCE (2026-12-05, the steady 60 thread, piece 14): the kept parse still read the active slot and
+// the whole stored profile out of localStorage on EVERY call to compare the text, and a fight's launch calls it for every race
+// of every seat (a few thousand reads in the frame the fight begins on: 20 to 23 ms of it on the cloud's profile). Every write
+// of a profile key in this page (setItem / removeItem / clear) and every write another tab reports now moves a counter, and
+// while the counter stands the kept profile is returned with no read at all. Old way: window.EW_OWNED_READ_EVERY.
+let _ownedProfMemo = { raw: null, prof: null, rev: -1 };
+let _ownedRev = 0, _ownedRevOn = false;
+(function () {
+  try {
+    if (typeof window === 'undefined' || typeof Storage === 'undefined' || !Storage.prototype) return;
+    const SP = Storage.prototype, mine = (k) => { const s = String(k); return s.lastIndexOf('ew-profile-', 0) === 0 || s === 'ew-active-profile'; };
+    const si = SP.setItem, ri = SP.removeItem, cl = SP.clear;
+    if (typeof si !== 'function' || typeof ri !== 'function' || typeof cl !== 'function') return;
+    SP.setItem = function (k) { if (mine(k)) _ownedRev++; return si.apply(this, arguments); };
+    SP.removeItem = function (k) { if (mine(k)) _ownedRev++; return ri.apply(this, arguments); };
+    SP.clear = function () { _ownedRev++; return cl.apply(this, arguments); };
+    window.addEventListener('storage', function () { _ownedRev++; });
+    _ownedRevOn = true;
+  } catch (e) { _ownedRevOn = false; }
+})();
 function _ownedProfileRead() {
   const PS = (typeof window !== 'undefined') ? window.ProfileSystem : null;
   if (!PS || typeof PS.getActiveProfile !== 'function') return null;
+  if (_ownedRevOn && _ownedProfMemo.prof && _ownedProfMemo.rev === _ownedRev && _ownedProfMemo.ps === PS && !window.EW_OWNED_READ_EVERY) return _ownedProfMemo.prof;
   let raw = null;
+  const rev = _ownedRev;
   try { const i = (typeof PS.getActiveProfileIndex === 'function') ? PS.getActiveProfileIndex() : null; raw = (i === null || i === undefined) ? null : localStorage.getItem('ew-profile-' + i); } catch (e) { raw = null; }
-  if (raw !== null && raw === _ownedProfMemo.raw && _ownedProfMemo.prof) return _ownedProfMemo.prof;
+  if (raw !== null && raw === _ownedProfMemo.raw && _ownedProfMemo.prof) { _ownedProfMemo.rev = rev; _ownedProfMemo.ps = PS; return _ownedProfMemo.prof; }
   const prof = PS.getActiveProfile() || {};
-  _ownedProfMemo = { raw: raw, prof: raw !== null ? prof : null };
+  _ownedProfMemo = { raw: raw, prof: raw !== null ? prof : null, rev: _ownedRev === rev ? rev : -1, ps: PS };   // (a read that itself wrote the profile, a first-time blob, is read again)
   return prof;
 }
 function isUnitOwned(raceKey) {
@@ -115398,9 +115419,41 @@ function _hqFieldTreeList(info) {
     _hqFieldTreeLists.set(info, { tr, th, n, cur, list });
     return list;
 }
+/* THE TREES BY SQUARE (2026-12-05, the steady 60 thread, piece 14): the question "does a tree stand here" walked the room's WHOLE
+   tree list for every sample of every square of a field (a wood has a few thousand trees and a field asks a few thousand times:
+   42 to 72 ms of the frame a fight from the walk begins on, in the Woods Clearing, on the cloud's profile). The kept list
+   carries a grid (4 m squares, each tree in every square its own reach touches), so a question reads the few trees of one
+   square. The answer is the old loop's, tree for tree: a point within a tree's reach lies in a square that tree is filed
+   under. A tree whose reach is not a finite number keeps the old walk. Old way: window.EW_FIELD_TREES_SCAN. */
+const _HQ_FIELD_TREE_CELL = 4;
+function _hqFieldTreeGrid(info, list, treeR, pad) {
+    const m = _hqFieldTreeLists.get(info);
+    if (!m || m.list !== list) return null;
+    if (m.grid && m.gridR === treeR && m.gridPad === pad) return m.grid;
+    const S = _HQ_FIELD_TREE_CELL, cells = new Map(), loose = [];
+    for (const t of list) {
+        const r = (t.r || treeR) + pad;
+        if (!(r > 0)) continue;   // (a reach of nothing or NaN never held a point)
+        const x0 = Math.floor((t.x - r) / S), x1 = Math.floor((t.x + r) / S), z0 = Math.floor((t.z - r) / S), z1 = Math.floor((t.z + r) / S);
+        if (!isFinite(x0) || !isFinite(x1) || !isFinite(z0) || !isFinite(z1) || Math.abs(x0) > 30000 || Math.abs(x1) > 30000 || Math.abs(z0) > 30000 || Math.abs(z1) > 30000 || (x1 - x0 + 1) * (z1 - z0 + 1) > 1024) { loose.push(t); continue; }
+        for (let iz = z0; iz <= z1; iz++) for (let ix = x0; ix <= x1; ix++) { const k = (ix + 32768) * 65536 + (iz + 32768); const c = cells.get(k); if (c) c.push(t); else cells.set(k, [t]); }
+    }
+    m.grid = { cells, loose }; m.gridR = treeR; m.gridPad = pad;
+    return m.grid;
+}
 function _hqFieldTreeAt(info, x, z) {
-    const R = info.rules || HQ_TERRAIN_RULES, pad = HQ_FIELD_RULES.terrain.treePad || 0;
-    for (const t of _hqFieldTreeList(info)) { const r = (t.r || R.treeR) + pad; if (Math.abs(t.x - x) < r && Math.abs(t.z - z) < r && Math.hypot(t.x - x, t.z - z) < r) return true; }
+    const R = info.rules || HQ_TERRAIN_RULES, pad = HQ_FIELD_RULES.terrain.treePad || 0, list = _hqFieldTreeList(info);
+    const G = (typeof window !== 'undefined' && window.EW_FIELD_TREES_SCAN) ? null : _hqFieldTreeGrid(info, list, R.treeR, pad);
+    if (G && isFinite(x) && isFinite(z)) {
+        const S = _HQ_FIELD_TREE_CELL, ix = Math.floor(x / S), iz = Math.floor(z / S);
+        if (Math.abs(ix) <= 30000 && Math.abs(iz) <= 30000) {
+            const c = G.cells.get((ix + 32768) * 65536 + (iz + 32768));
+            if (c) for (const t of c) { const r = (t.r || R.treeR) + pad; if (Math.abs(t.x - x) < r && Math.abs(t.z - z) < r && Math.hypot(t.x - x, t.z - z) < r) return true; }
+            for (const t of G.loose) { const r = (t.r || R.treeR) + pad; if (Math.abs(t.x - x) < r && Math.abs(t.z - z) < r && Math.hypot(t.x - x, t.z - z) < r) return true; }
+            return false;
+        }
+    }
+    for (const t of list) { const r = (t.r || R.treeR) + pad; if (Math.abs(t.x - x) < r && Math.abs(t.z - z) < r && Math.hypot(t.x - x, t.z - z) < r) return true; }
     return false;
 }
 /* the city lot (info.lots row) holding the most of these sample points, with the count */
