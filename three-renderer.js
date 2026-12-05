@@ -38966,6 +38966,8 @@ const ThreeRenderer = (function () {
        body on that ray, and above that fighter's feet, is discarded, with a dithered edge. So the window is exactly the pixels
        of ground that hide a body (plus a margin): ground beside, under or behind a fighter never opens, a flat board never
        opens, and the window follows the camera and the fighters with nothing to pick or swap.
+       (12-05 fix: a lens BELOW a fighter, looking up a slope, meets ground lower than its feet: ground more than 1.5 radii from the
+       body's upright line opens at any height; only the ground at its own feet must rise over them to open.)
        - ONE shared uniform set (uGwOn, uGwEye, uGwU[8] = x, z, feetY, topY), written once a frame by _gwTick (from the
          occlusion tick): up to 8 fighters, the active one first, then the nearest to the lens; fog-gated like the fade
          (_occSubjectViewerVisible: an unseen enemy opens nothing). Off outside a battle.
@@ -38997,7 +38999,7 @@ const ThreeRenderer = (function () {
         '    float y = uGwEye.y + n.y * s;\n' +
         '    float vin = smoothstep(u.z - rb * 0.55, u.z - rb * 0.2, y) * (1.0 - smoothstep(u.w + rb * 0.15, u.w + rb * 0.45, y));\n' +
         '    float e = 1.0 - smoothstep(rb * 0.72, rb, hd);\n' +
-        '    if (L < s - rb * 0.5 && P.y > u.z + hg * 0.04) cut = max(cut, e * vin);\n' +
+        '    if (L < s - rb * 0.5 && (P.y > u.z + hg * 0.04 || length(P.xz - u.xy) > rb * 1.5)) cut = max(cut, e * vin);\n' +
         '  }\n' +
         '  return cut;\n' +
         '}\n';
@@ -39061,7 +39063,7 @@ const ThreeRenderer = (function () {
                 var y = eye.y.add(n.y.mul(s));
                 var vin = T.smoothstep(u.z.sub(rb.mul(0.55)), u.z.sub(rb.mul(0.2)), y).mul(T.smoothstep(u.w.add(rb.mul(0.15)), u.w.add(rb.mul(0.45)), y).oneMinus());
                 var e = T.smoothstep(rb.mul(0.72), rb, hd).oneMinus();
-                var ok = u.w.greaterThan(u.z).and(L.lessThan(s.sub(rb.mul(0.5)))).and(P.y.greaterThan(u.z.add(hg.mul(0.04))));
+                var ok = u.w.greaterThan(u.z).and(L.lessThan(s.sub(rb.mul(0.5)))).and(P.y.greaterThan(u.z.add(hg.mul(0.04))).or(T.length(P.xz.sub(u.xy)).greaterThan(rb.mul(1.5))));
                 cut = T.max(cut, ok.select(e.mul(vin), T.float(0)));
             }
             var sc = T.screenCoordinate.xy, ign = T.fract(T.fract(T.dot(sc, T.vec2(0.06711056, 0.00583715))).mul(52.9829189));
@@ -39093,6 +39095,8 @@ const ThreeRenderer = (function () {
             var dx = _gwV.x - eye.x, dz = _gwV.z - eye.z;
             _gwSort.push({ id: un.id, x: _gwV.x, z: _gwV.z, f: _gwV.y, t: top, k: (un.id === act ? -1e12 : 0) + dx * dx + dz * dz });
         }
+        var X = (typeof window !== 'undefined') ? window.EW_GW_EXTRA : null;   // a probe's own bodies [[x, z, feetY, topY], …] (world), after the fighters
+        if (X && X.length) for (var xi = 0; xi < X.length; xi++) _gwSort.push({ id: 'probe' + xi, x: +X[xi][0], z: +X[xi][1], f: +X[xi][2], t: +X[xi][3], k: 1e15 });
         _gwSort.sort(function (a, b) { return a.k - b.k; });
         var arr = U.uGwU.value, n = Math.min(_GW_N, _gwSort.length), ids = [];
         for (var j = 0; j < _GW_N; j++) {
@@ -126819,6 +126823,7 @@ const ThreeRenderer = (function () {
         roomGroundAt: function (wx, wz) { return _roomGroundAt(wx, wz); },
         groundWindow: function () { var U = _gwUni(); return { on: U.uGwOn.value, n: _gwLast.n, ids: _gwLast.ids.slice(), eye: U.uGwEye.value.toArray(), units: U.uGwU.value.slice(0, _gwLast.n).map(function (v) { return v.toArray(); }), err: _gwLast.err || null }; },
         gwInject: function (m) { return _gwInject(m); },
+        gwTickNow: function (cam) { _gwTick(cam || ThreeCamera.getCamera(), true); return ThreeRenderer.groundWindow(); },   // a probe that draws a frame by hand (its own lens) fills the window first
         gwWinMat: function (m) { return _gwWinMat(m); },
         /* THE CLOSE VIEW (2026-11-26, see three-camera.js): noTrees leaves the trees out. A tree's box is its whole crown, a
            tower several squares wide over squares units stand on, and THE TREE FADE already opens a tree on a sight line. */
