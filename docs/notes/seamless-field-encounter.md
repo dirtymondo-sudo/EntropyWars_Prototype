@@ -1427,3 +1427,18 @@ same everywhere in the game, stop using different rules for sewers", "the tile h
   both bodies (`/mnt/project-files/merged-window/`). 54 meshes windowed of ~900 listed. Disaster City at the spawn: 62 windowed of ~1,680,
   0 errors. WebGPU in the cloud: DEVICE LOST on SwiftShader (no picture); the swap ran with no errors.
 
+
+## THE SLANTED CUT + THE GHOST ON THE BODY (2026-12-05, thread "Never open a fight facing a wall", mondo: the player in a shop drawn as a hologram)
+- Cause found in the Disaster City shop at yaw 330: nothing at the player's square, but the BOX cut (THE INDOOR CUT, also THE CUT UNDER A
+  DECK) cut only straight up. A roof 15 px past the box (the shop's eave beyond CUT_IN_PAD, 6.5 m up) stood on the lens's slant over the
+  player, so the whole body was its x-ray hologram. Proof: /mnt/project-files/shop-hologram/ (before_yaw330, after_yaw330/150/60).
+- THE SLANTED CUT (three-renderer.js `_cutSlantSet`, `CUT_SLANT` 1.4): when THE FIXED CUT's height is read, the box's four side planes
+  lean out as they rise (h over the cut -> k*h wider each side). One rule for every box cut, any heading; set once, never moves.
+  `_cutTopAt` reads the lean (fade / camera / solver agree), `_cutProgIn` dresses pieces the lean reaches; a placed prop wholly past the
+  upright box is never dressed (`_cutPropOut`: its look is shared with copies in the fight's room). Old box: `window.EW_CUT_SLANT = 0`.
+- THE GHOST ON THE BODY (`_silAlongSight`): a sprite unit's x-ray twin was pushed LEVEL toward the lens, so under a looking-down lens it
+  slid half a body down the screen (a second ghost figure under the fighter). It now moves along the card-to-lens line and lies on the
+  body. Old push: `window.EW_SIL_LEVEL`.
+- Probe: REPL (`playtest_handover.js ... --repl=<dir>`); a CPU raycast that skips the room must walk `ThreeRenderer.hq.dev.fwHolder()`'s
+  scene (the walked room is not in `hq.dev.scene()`), call `THREE.Mesh.prototype.raycast` directly (room pieces have no-op raycast),
+  and remember the ray ignores clip planes: check hits against `hq.dev.cut()`.
