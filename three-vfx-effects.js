@@ -92862,11 +92862,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     /* ═══ THE CATGIRL ═══ */
     /* LOVE BITE (hit): the kiss lands first, pink on the neck; then the two little holes show through it; hearts go up */
     _BU_HIT.raceLoveBite = function (p) {
-        /* LOVE BITE KEEPS ITS JAWS (12-05, mondo: "why does love bite not have the jaw/teeth biting down anymore???"): this pass
-           muted the row's old look, and the pink jaws went with it. They snap shut on the hit again (snap ~195 ms); the kiss, the
-           two holes and the hearts follow the snap */
-        try { _sigJawsBite3D(p.tx, p.ty, { scale: 0.6, glowColor: 0xff77bb, gumTint: 0xbb4477, toothTint: 0xffffff, hideTint: 0x77364a,
-            circleColor: 0xcc5599, sparkSprite: 'spark-pink', flashPeak: 0.08, clenchMs: 180, vcQuiet: true }); } catch (e) { console.warn('[VFX] love bite jaws failed', e); }
+        /* the pink 3D jaws snap first (THE SIGNATURES KEPT, below); the kiss, the two holes and the hearts follow the snap (~200 ms)
+           (mondo 12-05: "the lips can stay i just want the fucking jaws back") */
         var F = _nrvFrame(p.tx, p.ty), ts = F.ts, h = _buH(p.tx, p.ty, ts), cd = _nbCamDir(F);
         var kiss = _buSpr(F, _buKissTex(), _BU.kiss, ts * 0.4, cd.x * ts * 0.1, h * 0.8, cd.z * ts * 0.1), mark = _buSpr(F, _buBiteTex(), _BU.blood, ts * 0.24, cd.x * ts * 0.12, h * 0.78, cd.z * ts * 0.12), hs = [];
         kiss.material.rotation = -0.25;
@@ -93109,6 +93106,20 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         return _sigRunOwned(F.g, 1500, function (el) { for (var j = 0; j < pr.length; j++) pr[j].m.material.opacity = 0.85 * _pzEnv(el - pr[j].t, 0, 50, 420, 900); });
     } };
 
+    /* ── THE SIGNATURES KEPT (12-05, mondo: "why does love bite not have the jaw/teeth biting down anymore???"; then: every row this
+       pass muted, not one by one). The mute below switched off each row's OLD look whole, and with it the piece a spell was known by:
+       the jaws (mondo's fangs model, _sigJawsBite3D) on seven bites, the swinging claws of Ninefold Scratch. Those pieces play again on the hit, beside the new look (the new look stays whole). Rows whose old look was only
+       shared rings / dust, or whose new look already has the same piece (Bite, Ghoulish Bite, Jurassic Jaw keep their fangs;
+       Lifetap, Frenzy, Chest Pound, Thrall Bite, Bat Swarm draw the same thing anew; Apex Roar's old maw was a flat drawn card) are not
+       on the list. The new looks stay whole (the lips, incisors and mandibles too): the 3D piece is ADDED. ── */
+    var _BU_OLD_GEO = {};
+    function _buOldGeo(id) { return function (p) { var g = _BU_OLD_GEO[id]; if (typeof g === 'function') g(p.tx, p.ty, undefined, p); }; }
+    var _BU_SIGS = {
+        racePounce: _buOldGeo('racePounce'), raceFeralDive: _buOldGeo('raceFeralDive'), raceBloodFrenzy: _buOldGeo('raceBloodFrenzy'),
+        raceInfectiousBite: _buOldGeo('raceInfectiousBite'), raceLoveBite: _buOldGeo('raceLoveBite'), nrGnaw: _buOldGeo('nrGnaw'), nrPlagueBite: _buOldGeo('nrPlagueBite'),
+        /* one swing of the pink claws a life (the old look swung all three at once, the row now hits nine times) */
+        raceNinefoldScratch: function (p) { _sigClawCombo3D(p.tx, p.ty, { swipes: 1, glowColor: 0xff88cc, clawTint: 0xffc8e8, clawTex: 'spectral', sparkSprite: 'spark-pink', swipeMs: 60, markMs: 300, vcQuiet: true }); },
+    };
     /* ── the wiring: the travels on the windup, the hits on the burst; the old shared looks of these rows muted ── */
     var _BU_OLD_BURST = {}, _BU_OLD_WIND = {};
     Object.keys(_BU_HIT).forEach(function (id) {
@@ -93118,6 +93129,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             if (!p || p.tx == null || _buGone(p.tx, p.ty)) return;
             if (!_BU_MULTI[id] && !_pzOnce('bu:' + id + '@' + p.sx + ',' + p.sy, 350)) return;
             _ftBeatHit(p.sx, p.sy);
+            if (_BU_SIGS[id]) { try { _BU_SIGS[id](p); } catch (e) { console.warn('[VFX] kept signature failed', id, e); } }
             return _BU_HIT[id](p);
         };
     });
@@ -93134,6 +93146,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         'raceInfect', 'raceOutbreak', 'raceGhoulishBite', 'raceFrenzy', 'raceLoveBite', 'raceNinefoldScratch', 'raceChestPound', 'raceApeFury', 'raceApexRoar',
         'raceJurassicJaw', 'nrGnaw', 'nrPlagueBite', 'raceInfectiousBite', 'raceFormicAcid', 'sharedSmokeScreen'];
     _BU_MUTE.forEach(function (id) {
+        _BU_OLD_GEO[id] = _spell3DGeometry[id] || null;
         [_spell3DGeometry, _GO_SIG, _GO_LAND].forEach(function (T) {
             var old = T[id]; if (typeof old !== 'function') return;
             var w = function () { return _buOff() ? old.apply(this, arguments) : null; };
