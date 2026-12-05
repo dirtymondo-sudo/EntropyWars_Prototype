@@ -99018,7 +99018,16 @@ const ThreeRenderer = (function () {
                     if (blk && !cat.lay) blk.top = y + (bb.max.y - bb.min.y) * s / U;
                     /* THE TRUNK (2026-12-05): the disc is the trunk the model draws, read in the prop's own frame (a trunk off the origin
                        widens it by its offset); never wider than the catalogue's footprint */
-                    if (blk && trunkP) { try { grp.updateMatrixWorld(true); var gw = new THREE.Vector3().setFromMatrixPosition(grp.matrixWorld), tk = _ewTrunkOf(g, new THREE.Matrix4().makeTranslation(-gw.x, -gw.y, -gw.z)); if (tk) blk.rad = Math.max(0.1, Math.min(Math.max(cat.foot * fs, 0.3), (Math.hypot(tk.cx, tk.cz) + tk.r) / U + 0.03)); } catch (eTk) {} }
+                    if (blk && trunkP) { try {
+                        grp.updateMatrixWorld(true);
+                        var tk = _ewTrunkOf(g, new THREE.Matrix4().copy(grp.matrixWorld).invert()), gsc = new THREE.Vector3(); grp.getWorldScale(gsc);
+                        if (tk) {
+                            /* the model is set down on its trunk: the row's spot is where the trunk meets the ground (a leaning palm's
+                               box, its crown, stood over the spot and its foot a metre and a half off it, over the road) */
+                            if (Math.hypot(tk.cx, tk.cz) * gsc.x / U > 0.05) { g.position.x -= tk.cx; g.position.z -= tk.cz; g.updateMatrixWorld(true); }
+                            blk.rad = Math.max(0.1, Math.min(Math.max(cat.foot * fs, 0.3), tk.r * gsc.x / U + 0.03));
+                        }
+                    } catch (eTk) {} }
                     if (_hq) { _hq.dirty = true; _hqSeatLater(); }
                     /* THE REAL COLLISION (2026-10-06): the model's own triangles replace the footprint (or give a prop that had none its floors and walls) */
                     if (Hrec && _hqMcWants(p, cat, blk, onWall, onCeil, flip, kick, tabletop, mount)) _mcFor(grp, g, blk, { H: Hrec, y: y, need: !blk });
