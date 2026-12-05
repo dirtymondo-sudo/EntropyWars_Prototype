@@ -453,7 +453,9 @@ wonky? ... Fix the collision of all objects everywhere in the game."
   collider, a disc the trunk's width (never wider than its `foot`, no `rect`); a tree row's disc is the trunk the model draws (its `r`
   is now the most it may be), and `_nrTree` plants the model ON its trunk (was its box's middle: a leaning palm's crown). The thicket
   (the room's edge) stays a wall. Probe: `hq.dev.trunks({ near: [x, z], r, keys })` = every tree, its disc, and how far out the floor
-  is refused; `hq.dev.carRun(id, { x, z, yaw })` = how far a car rolls from any spot. Measured on Disaster City's beach: …
+  is refused; `hq.dev.carRun(id, { x, z, yaw })` = how far a car rolls from any spot. Measured in Disaster City (12-05, cloud probe): 1,250
+  trees, every one a trunk of 0.1 to 0.5 m (the big street palms' discs were 1.3 to 1.6 m round their crown's middle, now 0.3 m round
+  their foot); a taxi along a palm column on the beach (x 259) rolled 31 m and stopped at 1.7 m beside the trunks, now 60 m at 1.3 m.
 - THE COLLISION AUDIT: `ThreeRenderer.hq.dev.audit({ x, z, r, step, noLook, diff, list })` drops a ray every `step` m over a square,
   reads the drawn top, and asks the walker's own rules the same spot: `hole` (falls through a drawn top), `noair` (the air over it
   refused with nothing drawn beside), `ghost` (stands on nothing drawn), `thru` (walks through drawn mass), `wall` (open ground
