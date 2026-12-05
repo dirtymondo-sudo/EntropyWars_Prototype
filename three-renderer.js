@@ -53838,7 +53838,7 @@ const ThreeRenderer = (function () {
        palm wore its whole model as its collider (THE SOLID LOOK), so fronds drooping to a man's height stopped a car two metres out, and
        a tree row's disc was its crown's width (0.6 to 1.3 m on a trunk a hand wide). This reads the trunk off the model: the points in
        four thin bands low on the tree (6 to 30 % of its height, over any mound at its foot), each band's middle and the reach that holds
-       nine in ten of its points; the narrowest band is the trunk. `root`'s meshes are read in the frame of the matrix `inv` (the root's
+       nine in ten of its points; the trunk stands where the lowest band's middle is, as wide as the narrowest band's reach from there. `root`'s meshes are read in the frame of the matrix `inv` (the root's
        own, or a group's). → { cx, cz, r } in that frame's units, or null (nothing low enough: a squat plant keeps its footprint). */
     var _ewTrunkV = null, _ewTrunkM = null;
     function _ewTrunkOf(root, inv) {
@@ -53857,7 +53857,7 @@ const ThreeRenderer = (function () {
             }
         }
         var H = y1 - y0; if (!(H > 0)) return null;
-        var best = null;
+        var best = null, low = null;
         for (var b = 0; b < 4; b++) {
             var lo = y0 + H * (0.06 + b * 0.06), hi = lo + H * 0.06, sx = 0, sz = 0, n = 0;
             for (var j = 0; j < pts.length; j += 3) if (pts[j + 1] >= lo && pts[j + 1] < hi) { sx += pts[j]; sz += pts[j + 2]; n++; }
@@ -53866,7 +53866,9 @@ const ThreeRenderer = (function () {
             for (var j2 = 0; j2 < pts.length; j2 += 3) if (pts[j2 + 1] >= lo && pts[j2 + 1] < hi) d.push(Math.hypot(pts[j2] - cx, pts[j2 + 2] - cz));
             d.sort(function (p, q) { return p - q; });
             var r = d[Math.min(d.length - 1, Math.floor(d.length * 0.9))];
-            if (!best || r < best.r) best = { cx: cx, cz: cz, r: r, h: H };
+            if (!low) low = { cx: cx, cz: cz };   // the lowest band's middle: where the trunk meets the ground (a leaning palm's leans off it)
+            var rr = Math.hypot(cx - low.cx, cz - low.cz) + r;   // this band's reach from there
+            if (!best || rr < best.r) best = { cx: low.cx, cz: low.cz, r: rr, h: H };
         }
         return best;
     }
@@ -124875,9 +124877,9 @@ const ThreeRenderer = (function () {
             trunks: function (o) {
                 o = o || {}; if (!_hq) return null;
                 var U = _hqUnits(), out = [], nx = o.near ? o.near[0] : null, nz = o.near ? o.near[1] : null, R = o.r || 60, re = o.keys ? new RegExp(o.keys, 'i') : null;
-                var rows = [];
-                (_hq.blockers || []).forEach(function (b) { if (!b || !b.obj || !b.obj.position) return; var key = b.tree ? ((_hq.props || []).filter(function (q) { return q.grp === b.obj; }).map(function (q) { return q.key; })[0] || 'tree row') : null; if (!key) { var pr = (_hq.props || []).filter(function (q) { return q.grp === b.obj; })[0]; if (pr && _hqTrunkCat(pr.key, _hqData().catalogue[pr.key])) key = pr.key; } if (key) rows.push({ b: b, key: key }); });
-                (_hq.props || []).forEach(function (q) { var c = _hqData().catalogue[q.key]; if (!c || !_HQ_TRUNK_KEY.test(q.key) || rows.some(function (r) { return r.b.obj === q.grp; })) return; var m = (_hq.blockers || []).filter(function (b) { return b.obj === q.grp; })[0]; if (m) rows.push({ b: m, key: q.key }); });
+                var rows = [], byGrp = new Map(), CAT = _hqData().catalogue;
+                (_hq.props || []).forEach(function (q) { if (q && q.grp) byGrp.set(q.grp, q.key); });
+                (_hq.blockers || []).forEach(function (b) { if (!b || !b.obj || !b.obj.position) return; var pk = byGrp.get(b.obj), key = null; if (pk) { if (_HQ_TRUNK_KEY.test(pk) || _hqTrunkCat(pk, CAT[pk])) key = pk; } else if (b.tree) key = 'tree row'; if (key) rows.push({ b: b, key: key }); });
                 rows.forEach(function (rw) {
                     var b = rw.b, x = b.obj.position.x / U, z = b.obj.position.z / U;
                     if (nx != null && Math.hypot(x - nx, z - nz) > R) return;
@@ -124940,8 +124942,9 @@ const ThreeRenderer = (function () {
             },
             playerGroup: function () { return (_hq && _hq.player && _hq.player.entry) ? _hq.player.entry.group : null; },
             /* THE CAR (2026-11-22), for a probe: carRun(id) = how many metres the parked car could roll straight ahead / back and what stops it */
-            carRun: function (id) {
+            carRun: function (id, at) {
                 var b = _hqVehicleFind(id); if (!b || b.kind !== 'car') return null;
+                if (at) { var gy = at.y != null ? +at.y : _hqSurface(+at.x, +at.z, at.from != null ? +at.from : 3, true); b = Object.assign({}, b, { x: +at.x, z: +at.z, yaw: at.yaw != null ? +at.yaw : b.yaw, y: gy == null ? b.y : gy }); }   // (THE TRUNK, 12-05: the run from any spot, the car's floor read there)
                 var R = _hqSeaRules().car || {}, V = { rec: b, x: b.x, z: b.z, y: b.y, yaw: b.yaw }, out = { key: b.key, x: +b.x.toFixed(1), z: +b.z.toFixed(1), y: +b.y.toFixed(2), yaw: +b.yaw.toFixed(2) };
                 [1, -1].forEach(function (dir) { var d = 0, why = [];
                     for (; d < 60; d += 0.5) { why.length = 0; if (_hqCarHits(V, R, b.x + Math.sin(b.yaw) * dir * (d + 0.5), b.z + Math.cos(b.yaw) * dir * (d + 0.5), b.yaw, b.y, why) > 0) break; }
