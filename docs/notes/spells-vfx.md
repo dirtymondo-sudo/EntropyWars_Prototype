@@ -6674,9 +6674,16 @@ Check: the paired shot check with `ABFLAG=EW_SCENERY_FLOOR` (PvP arena cuts, `SP
 Shasta slope cut (the tool's `MAP` deal), so the walked-room story fights were not measured: the cloud's walked-room fight probe
 (`playtest_perf.js --fight`) stayed in `setup` on 12-05 afternoon in three rooms (and Disaster City's full room crashes the
 page), so that is open.
-### LOVE BITE KEEPS ITS JAWS (2026-12-05)
-mondo: "why does love bite not have the jaw/teeth biting down anymore???" THE BEASTS AND THE UNDEAD (PR #2904) put `raceLoveBite` in
-`_BU_MUTE`, which muted its old geometry (`_sigJawsBite3D`, the pink fangs model) and set its impact to the pzOwn quiet def (a pzOwn
-def returns before `_geom3D` runs, so un-muting the table alone does nothing). Fix: `_BU_HIT.raceLoveBite` calls `_sigJawsBite3D`
-itself on the hit (same opts as before); the kiss, the two holes and the hearts now start after the snap (~200 ms). Lesson: when a
-polish pass replaces a row's look, keep the signature piece mondo knows the spell by (the jaws of a bite), and add to it.
+### LOVE BITE KEEPS ITS JAWS + THE SIGNATURES KEPT (2026-12-05)
+mondo: "why does love bite not have the jaw/teeth biting down anymore???" THE BEASTS AND THE UNDEAD (PR #2904) put 24 rows in
+`_BU_MUTE`, which switched off each row's whole old look (geometry, `_GO_SIG`, and the impact/aura set to the pzOwn quiet def: a pzOwn
+def returns before `_geom3D` runs, so un-muting a table alone does nothing). The piece a spell was known by went with it.
+`_BU_SIGS` (three-vfx-effects.js, just above the wiring) plays it again on the hit beside the new look: the old jaws geometry
+(kept in `_BU_OLD_GEO` before the mute) for Pounce, Feral Dive, Blood Frenzy (claws + jaws), Infectious Bite, Love Bite, Gnaw,
+Plague Bite; one swing of the pink 3D claws a life on Ninefold Scratch. The new looks stay whole, the 3D piece is ADDED (mondo: "the lips can stay i just want the fucking jaws back"); Love Bite's
+lips/holes/hearts start after the snap. Apex Roar's old maw
+was a flat card: not brought back. Checked and NOT lost: Bite, Ghoulish Bite, Jurassic Jaw
+(new look has the fangs), Lifetap, Frenzy, Chest Pound, Thrall Bite, Bat Swarm (same piece drawn anew), Howl, Zombie Rush, Infect,
+Outbreak, Go Ape, Smoke Screen, Formic Acid (old look was shared rings / dust / a different idea). The other polish passes (threads
+4, 6-10) keep the jaws/claw pieces: Demonic Claw's new look is a claw hand. Lesson: a polish pass that replaces a look keeps the
+signature piece (jaws of a bite, claws of a scratch) and adds to it.
