@@ -7918,3 +7918,12 @@ THE HOURGLASS + NEON DEATHS (same day, second PR): both used to fall over like a
 - Neon Sign Girl: `fire('deathlook', 'nsDeath')` = sparks (white + pink) at each dropout and a wisp of smoke at 1.1 s; three-renderer.js
   `tw.nsSputter` blinks her whole group on and off at the cut times 0/160/330/520/640/820/1000 ms, then she stays dark (no fall).
 Kill switch for both body moves: `EW_NO_GLASS_NEON_DEATH`. Probe: `FX=deathlook:hgDeath`. No modelled props: flat sprites and the unit's own body.
+
+## STRIKE MODE DELETED (2026-12-05, mondo: "delete it")
+The real-time deathmatch (first to N kills, over-the-shoulder shooter camera) had been out of the game for months (no
+MULTIPLAYER_MODES row) but its code stayed. Gone now: battle.js ShooterControls + StrikeEngine (~2,900 lines), state.js
+`_isStrikeRT` / `_isShooterMode`, every `_isStrikeRT()` / `_shooterCamOwns()` gate (battle.js, map.js, ui.js), the gamepad hand-off
+`_shooterPadFrame`, three-renderer.js's real-time unit driver (`_rt*`, `ThreeRenderer.strikeRT`), the shoulder rig's boom collision
+in three-camera.js (`cam._tpsCollide`: the dolly-in at walls), and the `.strike-*` HUD CSS. The probes' clip call is now
+`ThreeRenderer.playUnitAnim(uid, slots)`. NOT touched: Entropy Strikes, the field strike that starts a fight, `_strikeTweens`
+(the basic attack lunge), the sniper POV first-person eye (`cam._fpEye`), `hubFreeRoam`. Older notes that name Strike Mode are history.

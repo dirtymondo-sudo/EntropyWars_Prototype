@@ -66,7 +66,7 @@ const CAST = (a) => {
     const V = window.ThreeVFXEffects, c = caster, t = foes[0], id = spellId;
     try { cineFaceCam(a.look === 'caster' ? c : t, { dist: a.dist || 5, tilt: a.tilt || 66, cut: true, duration: 0 }); } catch (e) {}
     const at = performance.now(), tiles = []; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) tiles.push({ x: c.x + dx, y: c.y + dy });
-    try { if (sp.animSlot) ThreeRenderer.strikeRT.playAnim(c.id, [sp.animSlot]); } catch (e) {}
+    try { if (sp.animSlot) ThreeRenderer.playUnitAnim(c.id, [sp.animSlot]); } catch (e) {}
     /* ⛪ HER OWN LIGHT (2026-12-03): the windup, then the hit after the hold, as battle fires them (FX=1 SLOW=20) */
     if (/^gs/.test(id)) {
       const self = !!sp.aoeOriginSelf, shield = id === 'gsStainedShield';
