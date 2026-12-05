@@ -742,9 +742,9 @@
             100% { scale: 1 1; filter: none; }
         }
         /* the plate's (and the Strike HUD's) nnn/nnn rides inside its bar: it un-grows so the text never stretches */
-        [data-ew-drain="hold"] > .tp-bar-num, [data-ew-drain="hold"] > .strike-bar-txt { animation: ewHpNumHit 0.18s ease-out both; }
-        [data-ew-drain="drain"] > .tp-bar-num, [data-ew-drain="drain"] > .strike-bar-txt { animation: ewHpNumPulse 0.2s ease-in-out infinite alternate; }
-        [data-ew-drain="linger"] > .tp-bar-num, [data-ew-drain="linger"] > .strike-bar-txt { animation: ewHpNumBack 0.45s ease-in-out both; }
+        [data-ew-drain="hold"] > .tp-bar-num { animation: ewHpNumHit 0.18s ease-out both; }
+        [data-ew-drain="drain"] > .tp-bar-num { animation: ewHpNumPulse 0.2s ease-in-out infinite alternate; }
+        [data-ew-drain="linger"] > .tp-bar-num { animation: ewHpNumBack 0.45s ease-in-out both; }
         @keyframes ewHpNumHit {
             0% { scale: 1 1; }
             100% { scale: 0.985 0.769; }

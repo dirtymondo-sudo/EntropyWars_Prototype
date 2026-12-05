@@ -19500,11 +19500,7 @@
                 // Deaths land in slow motion: ~half a second at 40% speed while
                 // the knock-down/spin plays, then time snaps back. Killing hits
                 // skip the impact freeze so the two effects never fight.
-                /* Strike Mode real-time: no global slow-mo — with everyone
-                   fighting at once it would stutter the whole match every
-                   few seconds. Turn-based keeps the dramatic beat. */
-                if (window.ThreeAnim.slowMo && !(typeof _skipVisuals === 'function' && _skipVisuals())
-                    && !(typeof window._isStrikeRT === 'function' && window._isStrikeRT())) {
+                if (window.ThreeAnim.slowMo && !(typeof _skipVisuals === 'function' && _skipVisuals())) {
                     window.ThreeAnim.slowMo(0.4, 550);
                 }
                 /* THE DEATH CLOSE-UP (battle.js playDeathCloseup): a live camera on the falling body; deaths that
@@ -19527,10 +19523,6 @@
                 addLog(unit.player === 1
                     ? `💀 ${unitDisplayName(unit)} has fallen! They won't return until the run ends.`
                     : `💀 ${unitDisplayName(unit)} is defeated!`);
-            } else if (typeof window._isStrikeRT === 'function' && window._isStrikeRT()) {
-                /* Strike Mode: StrikeEngine respawns on a real-time clock,
-                   not rounds — it logs its own countdown. */
-                addLog(`💀 ${_ctName(unit)} is down!`);
             } else if (typeof _isReservesMatch === 'function' && _isReservesMatch()) {
                 /* RESERVES rule 2: the ladder still runs; a reserve may take
                    the seat when it opens (battle.js _reserveQueueSeat). */

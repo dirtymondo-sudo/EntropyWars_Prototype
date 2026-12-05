@@ -16949,11 +16949,7 @@ const ThreeRenderer = (function () {
         for (var i = 0; i < state.units.length; i++) {
             var u = state.units[i]; if (u.dead) continue;
             h = _hashVal(h, u.id);
-            /* Strike real-time: tile positions change continuously (the RT
-               driver owns the group transforms) — hashing them would trigger
-               a full rebuild on every crossing of every bot. Deaths/respawns
-               still rebuild via the alive-set membership above. */
-            if (!_rtMode) { h = _hashInt(h, u.x); h = _hashInt(h, u.y); h = _hashInt(h, u.z || 0); }
+            h = _hashInt(h, u.x); h = _hashInt(h, u.y); h = _hashInt(h, u.z || 0);
             h = _hashInt(h, u.player);
             if (u.race === 'vampire') h = _hashInt(h, _isVampireBatForm(u) ? 2 : 1);
             if (u._spriteOverride) h = _hashStr(h, u._spriteOverride);
@@ -29767,9 +29763,9 @@ const ThreeRenderer = (function () {
             ? window._ewFpHideUid : null;
         unitEntries.forEach(function (entry, uid) {
             /* ── First-person view: the camera sits in this unit's head, so its
-               own model (and name plate) must not render. ShooterControls owns
-               window._ewFpHideUid per frame; restore the moment it changes so
-               death cams / view toggles / respawns get the model back. ── */
+               own model (and name plate) must not render. The sniper POV sets
+               window._ewFpHideUid; restore the moment it changes so the
+               model comes back. ── */
             if (entry.group) {
                 if (_fpHideUid === uid) {
                     if (entry.group.visible) entry.group.visible = false;
@@ -29836,11 +29832,6 @@ const ThreeRenderer = (function () {
                     else if (_strikeTweens.has(uid)) leanTarget = 0.15;
                     else if (_walkTweens.has(uid)) leanTarget = 0.09;
                     else if (_freeRoam && uid === _freeRoam.uid && _freeRoam.moving) leanTarget = _freeRoam.running ? 0.17 : 0.08;
-                    else if (_rtMode && _rtUnits.has(uid)) {
-                        var _rtE = _rtUnits.get(uid);
-                        if (_rtE.want === 'run') leanTarget = 0.17;
-                        else if (_rtE.want === 'walk') leanTarget = 0.08;
-                    }
                 }
                 var _knLean = (_knockRecs.size && !_deathTweens.has(uid) && !_inSaddle) ? _knockLean(uid, now) : null;
                 if (_knLean != null) leanTarget = _knLean;   // THE KNOCK: the pull pitches forward, the fall's clip does its own
@@ -29889,7 +29880,6 @@ const ThreeRenderer = (function () {
                rebuilt or late-attaching rig kneels too) */
             else if (window._ewGaveUpIds && window._ewGaveUpIds.has(uid) && _kneelReady(entry, uid)) want = 'defKneel';
             else if (_freeRoam && uid === _freeRoam.uid) want = _freeRoam.want || 'idle';   // hub free-roam owns this unit's clip
-            else if (_rtMode && _rtUnits.has(uid)) want = _rtUnits.get(uid).want || 'idle'; // Strike real-time driver owns it
             else if (_jumpTweens.has(uid)) want = 'jump';   // falls back walk→idle
             else if (_dodgeTweens.has(uid)) want = 'dodge'; // evade roll (lib) → idle
             // THE LEAP (2026-09-14): a charge vaulting a ledge / a strike leap
@@ -30457,13 +30447,13 @@ const ThreeRenderer = (function () {
        nothing relayed, no game state. */
     var _unitSig = new Map(), _unitSigG = null, _unitStand = { whole: 0, part: 0, built: 0, kept: 0, sel: 0, dropped: 0 };
     function _unitGlobalSig() {
-        return (CONFIG.tileSize || BASE_TILE) + '|' + (state.nametagMode || 'name') + '|' + ((typeof remadeLooksOn === 'function' && remadeLooksOn()) ? 1 : 0) + '|' + _viewerPlayerNum() + '|' + (_rtMode ? 1 : 0) + '|' +
+        return (CONFIG.tileSize || BASE_TILE) + '|' + (state.nametagMode || 'name') + '|' + ((typeof remadeLooksOn === 'function' && remadeLooksOn()) ? 1 : 0) + '|' + _viewerPlayerNum() + '|' +
             _plateStyleClass() + '|' + (_fieldGroundLive() ? 1 : 0) + '|' + (_storyFightLit() ? 1 : 0) + '|' + (_pmOn() ? 1 : 0) + '|' + (_plateLook.rings ? 1 : 0);
     }
     function _unitOwnSig(u) {
         var h = 19;
         /* (the per-unit terms of _computeUnitStructuralSerial, in its order) */
-        if (!_rtMode) { h = _hashInt(h, u.x); h = _hashInt(h, u.y); h = _hashInt(h, u.z || 0); }
+        h = _hashInt(h, u.x); h = _hashInt(h, u.y); h = _hashInt(h, u.z || 0);
         h = _hashInt(h, u.player);
         if (u.race === 'vampire') h = _hashInt(h, _isVampireBatForm(u) ? 2 : 1);
         if (u._spriteOverride) h = _hashStr(h, u._spriteOverride);
@@ -39149,12 +39139,9 @@ const ThreeRenderer = (function () {
            a unit hidden by something the fade genuinely can't reach still falls
            back to its hologram instead of vanishing. */
         /* THE FADE RULES (2026-10-14): outside a shot only off-grid scenery fades, so an on-grid tree / wall in front
-           of the active unit stays solid and the unit MUST keep its hologram — the gate only hides it in a shot (and
-           in Strike Mode's shoulder rig, which still fades whatever is in the way). */
-        var strikeRig = !!(inBattle && !cineActive && state.thirdPersonCamera && typeof camera !== 'undefined' && camera && camera._tpsCollide);
+           of the active unit stays solid and the unit MUST keep its hologram — the gate only hides it in a shot. */
         _updateCineSilhouetteGate(
-            cineActive ? camera._cineShotUnitId
-                       : ((strikeRig && selUnit && _occFaded.size > 0) ? selUnit.id : null),
+            cineActive ? camera._cineShotUnitId : null,
             (cineActive && camera._cineShotTarget && camera._cineShotTarget.id != null)
                 ? camera._cineShotTarget.id : null
         );
@@ -39186,7 +39173,7 @@ const ThreeRenderer = (function () {
         }
 
         /* THE HAND ORBIT'S FADE (see _occHandEye): outside a shot, the active unit's sight lines open on-grid pieces too */
-        var handAny = !!(inBattle && !cineActive && !strikeRig && !(typeof window !== 'undefined' && window.EW_NO_HAND_ORBIT));
+        var handAny = !!(inBattle && !cineActive && !(typeof window !== 'undefined' && window.EW_NO_HAND_ORBIT));
         var active = cineActive || !!selUnit || !!focalTile
             || !!(inBattle && _facilityNearGroup && _facilityNearGroup.parent)   // facility boards: the grid is always a subject
             || !!(inBattle && _nearOccGroup && _nearOccGroup.parent)             // near settings too (THE FADE RULES)
@@ -39213,7 +39200,7 @@ const ThreeRenderer = (function () {
                 _occCineShot = csId;
             } else _occCineShot = null;
             if (cineDue || _occWant === null || (!cineActive && (now - _occWantTime) >= OCC_RECOMPUTE_DT)) {
-                want = _occComputeBlockers(cam, cineActive, selUnit, focalTile, cineActive || strikeRig, handAny);
+                want = _occComputeBlockers(cam, cineActive, selUnit, focalTile, cineActive, handAny);
                 _occWant = want;
                 if (inBattle) { try { _winTick(cam); } catch (eWin) { if (!_winWarned) { _winWarned = true; console.warn('[ThreeRenderer] THE WINDOWED BLOCKERS failed', eWin); } } }   // the merged pieces in front of a fighter
                 _occWantTime = now;
@@ -46164,7 +46151,7 @@ const ThreeRenderer = (function () {
 
     /* opts (all optional — the hub passes none):
        - noKeys:      don't install kb listeners; input arrives via setPadInput
-                      (battle roam: ShooterControls owns the keyboard)
+                      (a caller that owns the keyboard)
        - noJump:      disable the cosmetic space-hop
        - tileAllowed: (tx,ty)=>bool extra collision gate — battle roam fences
                       the walk to the unit's reachable move tiles
@@ -46360,55 +46347,9 @@ const ThreeRenderer = (function () {
         try { if (typeof window._mdFreeRoamCam === 'function') window._mdFreeRoamCam(fr.fx, fr.fy); } catch (e) {}
     }
 
-    /* ── Strike Mode REAL-TIME unit driver ───────────────────────────────
-       battle.js's StrikeEngine drives EVERY unit continuously (bots included)
-       — this is the renderer half. Each driven unit has a float tile position
-       applied to its wrapper group every frame (same math as the free-roam
-       walker), plus a locomotion clip request consumed by _updateUnitModels.
-       While _rtMode is on the structural serial ignores x/y/z (positions are
-       per-frame data, not structure), so tile crossings stop churning full
-       rebuilds; deaths/respawns still rebuild because the alive set changes. */
-    var _rtMode = false;
-    var _rtUnits = new Map();   // uid -> { fx, fy, want, run, jumpY }
-    function _rtSetMode(on) {
-        _rtMode = !!on;
-        if (!on) _rtUnits.clear();
-    }
-    function _rtDrive(uid, fx, fy, want, run, jumpY) {
-        var rt = _rtUnits.get(uid);
-        if (!rt) { rt = {}; _rtUnits.set(uid, rt); }
-        rt.fx = fx; rt.fy = fy;
-        rt.want = want || 'idle';
-        rt.run = !!run;
-        rt.jumpY = jumpY || 0;
-    }
-    function _rtRelease(uid) { _rtUnits.delete(uid); }
-    function _rtTick() {
-        if (!_rtMode || _rtUnits.size === 0) return;
-        var ts = CONFIG.tileSize || BASE_TILE;
-        _rtUnits.forEach(function (rt, uid) {
-            var entry = _getUnitEntry(uid);
-            if (!entry || !entry.group) return;   // model loading / unit rebuilt away this frame
-            var tX = Math.round(rt.fx), tY = Math.round(rt.fy);
-            var sy = _tileSurfaceY(tX, tY, null);
-            var sink = entry.group._ew_subSink || 0;
-            entry.group.position.set(rt.fx * ts + ts / 2, sy - sink + (rt.jumpY || 0), rt.fy * ts + ts / 2);
-            entry.group._ew_spriteTopY = sy + _unitTopOff(entry.group);
-            /* facing lives on unit.facing (written by the engine) — the outer
-               group must stay unrotated (see the walker's moonwalk note) */
-            if (entry.group.rotation.y) entry.group.rotation.y = 0;
-            if (entry.actions && entry.actions.walk) {
-                var _rBase = entry.actions.walk._ew_ts0
-                    || ((entry.modelDef && entry.modelDef.moveTimeScale) || 1);
-                entry.actions.walk.timeScale = _rBase * (rt.run ? 1.75 : 1);
-            }
-        });
-    }
-
     function _updateAnimations() {
         _tickAnimClock();
         _freeRoamTick();
-        _rtTick();
         _syncCombatAnims();
         _updateWalkTweens();
         _introUpdateDoors();
@@ -68403,12 +68344,7 @@ const ThreeRenderer = (function () {
         var uSer = _computeUnitSerial();
         if (uSer !== _lastUnitSerial) {
 
-            /* Strike real-time: the player's walker (_freeRoam) is active for
-               essentially the whole match — it must NOT hold off structural
-               rebuilds (deaths/respawns need them), and the snap it guards
-               against is invisible anyway because _rtTick/_freeRoamTick
-               reapply float positions on the very next frame. */
-            if (_walkTweens.size > 0 || _jumpTweens.size > 0 || _displaceTweens.size > 0 || _deathTweens.size > 0 || _strikeTweens.size > 0 || _clipTravelTweens.size > 0 || (_freeRoam && !_rtMode)) {
+            if (_walkTweens.size > 0 || _jumpTweens.size > 0 || _displaceTweens.size > 0 || _deathTweens.size > 0 || _strikeTweens.size > 0 || _clipTravelTweens.size > 0 || _freeRoam) {
                 /* Structural rebuilds must wait for tweens to settle (a rebuild
                    would snap positions), but plate stats are DOM-only — patch
                    them live so damage still drains the HP bar mid-animation.
@@ -103700,9 +103636,9 @@ const ThreeRenderer = (function () {
         H.onContext = function (e) { e.preventDefault(); };
         /* NOTE (2026-09-05 rev 5): the mouse deltas are used raw on purpose.
            The "180° snap while walking" was never a mouse artifact to filter
-           — battle.js's Strike Mode module read every lock on the shared
+           — an old battle-mode module (since deleted) read every lock on the shared
            canvas as its own and released the HQ's lock one frame after each
-           grab (see its pointerlockchange handler); the WASD re-grab every
+           grab; the WASD re-grab every
            1.5 s turned that into lock/unlock churn whose cursor warps landed
            here as one huge hover-look delta. Do not reintroduce delta gates:
            they also swallow real fast flicks. */
@@ -103772,9 +103708,7 @@ const ThreeRenderer = (function () {
     /* the pointer lock's arrival, observed: a lock that lands on the canvas
        while the walk is PAUSED (a panel, the terminal, settings) or after
        the building is GONE (a launch) is the tail of an earlier request —
-       give the cursor back so the UI on top can be clicked. Strike Mode
-       (battle.js) owns its own locks: it is never live inside the 2.5 s
-       stale window after a leave, and never while _hq exists. */
+       give the cursor back so the UI on top can be clicked. */
     var _hqLockStaleAt = 0;
     var _hqEscAt = -1e9, _hqEscHeld = false;   // ESC CLOSES, IT NEVER LOOPS: the last ESCAPE the page saw, and whether it is still down
     var _hqInteractHoldUntil = 0;              // E is deaf until then (the E / click that closed a dialogue box)
@@ -126766,24 +126700,15 @@ const ThreeRenderer = (function () {
             setPadInput: _freeRoamSetPad,
             inputAllowed: _freeRoamInputAllowed,
             clearInput: _freeRoamClearInput,
-            /* external jump channel (Strike Mode runs the walker with noKeys,
-               so battle.js forwards its own SPACE handling through this) */
+            /* external jump channel (for a walker started with noKeys) */
             setJump: function (on) { if (_freeRoam) _freeRoam.keys.space = !!on && _freeRoamInputAllowed(); },
             pos: function () { return _freeRoam ? { x: _freeRoam.fx, y: _freeRoam.fy } : null; },
             uid: function () { return _freeRoam ? _freeRoam.uid : null; },
         },
 
-        /* Strike Mode REAL-TIME unit driver (battle.js StrikeEngine): float
-           tile positions + locomotion clips for every simultaneously-moving
-           unit (the bots — the player rides hubFreeRoam). playAnim fires the
-           one-shot cast/attack/hit clips with the stock fallback chains. */
-        strikeRT: {
-            setMode: _rtSetMode,
-            drive: _rtDrive,
-            release: _rtRelease,
-            active: function () { return _rtMode; },
-            playAnim: function (uid, slots) { return _maybeStartModelAnim(uid, slots); },
-        },
+        /* Fire a unit's one-shot cast/attack/hit clip with the stock fallback
+           chains (the spell probes use it to play a spell's own clip). */
+        playUnitAnim: function (uid, slots) { return _maybeStartModelAnim(uid, slots); },
 
         /* THE DEBRIEF (2026-09-21): the result screen's stage — bake the pose table onto a
            rig on demand, HOLD a loop (the dance, the kneel), fire a one-shot at its full
@@ -126796,7 +126721,7 @@ const ThreeRenderer = (function () {
             play: function (uid, slots, maxMs) { return _maybeStartModelAnim(uid, slots, maxMs || 6000); },
         },
 
-        /* Third-person shooter controls (battle.js ShooterControls layer) */
+        /* Screen picks (third-person / free-roam controls) */
         pickAtScreen,
         hoverAtScreen,
         flipStackFloor,
@@ -126815,8 +126740,8 @@ const ThreeRenderer = (function () {
                 lib: !!e._ew_libBaked, travel: ct ? (ct.curve ? 'clip' : (ct.fbStart ? 'fallback' : 'waiting')) : null };
         },
         /* World-space rendered height of a unit's model (same target height
-           the GLB is scaled to) — Strike Mode anchors its shoulder camera to
-           this so short and tall characters get identical framing. */
+           the GLB is scaled to) — a shoulder camera anchors to this so short
+           and tall characters get identical framing. */
         getUnitVisualHeight: function (uid) {
             var ts = CONFIG.tileSize || BASE_TILE;
             var e = _getUnitEntry(uid);
