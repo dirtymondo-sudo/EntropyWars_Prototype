@@ -5610,6 +5610,7 @@ all read `tl` 0.2-1.6 ms with 0-2 frames late: the main thread is FREE for the r
 waiting on Firefox's GPU process / the Mac's GPU, not JS. Cutting JS alone does not raise his FPS where that wait is the limit.
 - `gw` [mean ms, asked, worst]: from a frame's end to the queue's `onSubmittedWorkDone` (one question open at a time). Firefox
   can't use timestamp queries (they kill its device), this works there. gw near or above (mid - cpu) = GPU side bound.
+- `pc` [post chain set, passes, pixel ratio drawn].
 - `hero` [frames, held, drawn, moving, changed, drift, sides drawn, last reason]: the hero lamp (bonfire, torch) over the window
   (the Grove walk drew 3.7 lamp cube sides a frame standing still).
 Found, not done: read `gw` in his next rows; if GPU bound, the levers are pixels (Render Scale; his canvas is 3456 x 1812, the full
