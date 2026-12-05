@@ -37944,7 +37944,8 @@ const ThreeRenderer = (function () {
     }
     /* every fade recompute in a field fight: the merged pieces on a lens-to-fighter line put on their windowed look */
     function _winTick(cam) {
-        if (_winOff() || typeof _gwWinMat !== 'function' || !cam || !state || !state.units) return;
+        if (_winOff()) { _winUndo(); return; }   // (the switch thrown in a fight: every look back, the list kept)
+        if (typeof _gwWinMat !== 'function' || !cam || !state || !state.units) return;
         var F = _occField; if (!F) return;
         /* what joined since the room was read: the fight's merge, the instance pass (their holders' children only) */
         var IH = _fieldInstH;
@@ -37975,6 +37976,16 @@ const ThreeRenderer = (function () {
             keep.push(rec);
         }
         W.cands = keep; W.at = performance.now();
+    }
+    /* every windowed look back, the meshes listed again (the switch) */
+    function _winUndo() {
+        var W = _win; if (!W || !W.swapped.length) return;
+        for (var i = W.swapped.length - 1; i >= 0; i--) {
+            var s = W.swapped[i];
+            try { s.o.material = s.m; for (var q = s.o.parent; q; q = q.parent) { if (q._ew_bun || q._ew_fz) q._ew_bunDirty = true; if (q._ew_fwRoot) break; } } catch (e) {}
+            if (!W.set.has(s.o)) { W.set.add(s.o); W.cands.push({ o: s.o, c: null, r: 0 }); }
+        }
+        W.swapped = [];
     }
     /* the fight is over (or a new one starts): every look back */
     function _winEnd() {
