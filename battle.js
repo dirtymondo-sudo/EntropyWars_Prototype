@@ -21948,11 +21948,175 @@
             const _behindUnit = (typeof TPS_BETWEEN_ACTIONS !== 'undefined' && TPS_BETWEEN_ACTIONS)
                 && (state.cinematicActionCam
                     || (typeof isFollowCamMode === 'function' && isFollowCamMode()));
-            if (!_behindUnit || !unit) return fallbackYaw;
+            if (!_behindUnit || !unit) return _clearTurnYaw(unit, fallbackYaw);
             const f = getUnitFacing(unit);
-            if (!f || (!f.dx && !f.dy)) return fallbackYaw;
-            return Math.atan2(-f.dx, -f.dy) * (180 / Math.PI);
+            if (!f || (!f.dx && !f.dy)) return _clearTurnYaw(unit, fallbackYaw);
+            return _clearTurnYaw(unit, Math.atan2(-f.dx, -f.dy) * (180 / Math.PI));
         }
+
+        /* ══ THE CLEAR OPENING (2026-12-05) ══ mondo: "i dont wanna be fucking staring at a solid wall that takes up the
+           entire screen ever during battle. especially not as the view that starts the battle". A fight opened on the
+           walker's own heading (THE ARRIVAL) and every turn started on the resting heading, wherever the lens landed: in a
+           shop the lens stood behind the counter wall, in a wood behind a trunk, in a tight room in the wall. Now the
+           opening frame and each turn's frame are checked before the camera goes: sight lines from the lens to the bodies
+           the frame is about (two points a body) and nine points spread over the picture (a wall in front of the lens
+           covers them all); if any of that is covered the heading turns round the same focal to the nearest one that
+           sees it all (THE HAND ORBIT's rule holds: the pitch and the distance stay the player's own; only the opening
+           may also look a little steeper). Every degree turned costs a little, so a clear view never moves. Nothing
+           turns while a hand drags or orbits the camera. Host and guest each check their own picture (the camera is
+           local). Kill switch: window.EW_NO_CLEAR_OPENING = true. Probe: window.__clearOpening (the last check). */
+        const CLEAR_OPEN = { yawStep: 15, turnW: 0.4, tiltW: 0.25, keep: 0.06, frameW: 1.2, budgetMs: 45 };
+        function _clearOpenOn() {
+            return !window.EW_NO_CLEAR_OPENING && !state.cameraDisabled && state.phase === 'battle'
+                && typeof ThreeRenderer !== 'undefined' && ThreeRenderer.isActive && ThreeRenderer.isActive() && typeof ThreeRenderer.lensSight === 'function'
+                && typeof ThreeCamera !== 'undefined' && ThreeCamera.getBaseDist;
+        }
+        /* a body's two sight points (world px): its waist and its shoulders, on its drawn feet */
+        const _clearOpenPos = [0, 0, 0];
+        function _clearOpenBodyPts(u) {
+            const ts = CONFIG.tileSize || BASE_TILE;
+            const wx = u.x * ts + ts / 2, wz = u.y * ts + ts / 2;
+            let feet = NaN;
+            try {
+                if (ThreeRenderer.getUnitWorldPos && ThreeRenderer.getUnitWorldPos(u.id, _clearOpenPos)
+                    && Math.hypot(_clearOpenPos[0] - wx, _clearOpenPos[2] - wz) < ts * 0.75) feet = +_clearOpenPos[1];
+            } catch (e) { feet = NaN; }
+            if (!Number.isFinite(feet)) feet = camera._naturalElevAt(u.x, u.y) - ts * 0.55;
+            let h = 0;
+            try { h = ThreeRenderer.getUnitVisualHeight ? (+ThreeRenderer.getUnitVisualHeight(u.id) || 0) : 0; } catch (e) { h = 0; }
+            if (!(h > 0)) h = ts * 0.8;
+            return [wx, feet + h * 0.2, wz, wx, feet + h * 0.5, wz, wx, feet + h * 0.85, wz];
+        }
+        const CLEAR_OPEN_PTS = 3;   // sight points a body
+        /* what one heading costs: 0 = every body seen and the picture open; the turn from the asked heading added */
+        function _clearOpenCost(F, subs, yaw, tilt, dist, tanV, tanH, stopAt) {
+            if (!(stopAt >= 0)) stopAt = Infinity;
+            const ts = CONFIG.tileSize || BASE_TILE, D2R = Math.PI / 180;
+            const t = tilt * D2R, y = yaw * D2R, sT = Math.sin(t), cT = Math.cos(t), sY = Math.sin(y), cY = Math.cos(y);
+            const dx = -sT * sY, dy = -cT, dz = -sT * cY;
+            const ex = F.x - dist * dx, ez = F.z - dist * dz;
+            let ey = F.y - dist * dy;
+            /* the hand orbit's two floors: the focal's own footing and the room's drawn ground past the board */
+            const etx = Math.floor(ex / ts), etz = Math.floor(ez / ts);
+            let offG = -Infinity;
+            if (etx < 0 || etz < 0 || etx >= bw() || etz >= bh()) { try { const g = ThreeRenderer.roomGroundAt ? ThreeRenderer.roomGroundAt(ex, ez) : NaN; if (Number.isFinite(g)) offG = g; } catch (e) {} }
+            ey = Math.max(ey, F.ground + ts * 0.3, offG + ts * 0.3);
+            /* the lens inside a hill (the ground never fades): the whole picture is the hill */
+            let inHill = false;
+            if (etx >= 0 && etz >= 0 && etx < bw() && etz < bh() && typeof window._camSolidGroundPx === 'function') {
+                try { const g = window._camSolidGroundPx(etx, etz); if (Number.isFinite(g) && g > ey + ts * 0.05) inHill = true; } catch (e) {}
+            }
+            if (inHill) return { cost: CLEAR_OPEN.frameW + subs.reduce((a, b) => a + b.w, 0), ex, ey, ez, frame: 1, bodies: subs.map(() => 1) };
+            const pts = [];
+            for (const b of subs) pts.push(...b.pts);
+            /* the lens's height drifts with the rig (the drawn focal rides the field's own footing, a quarter square under the
+               controller's in a walked room, and eases): each line is read from three lenses, a tenth of a square over to
+               four tenths under, and the worst counts, so a line that only grazes a beam is no clear view */
+            const v = ThreeRenderer.lensSight(ex, ey - ts * 0.15, ez, pts);
+            if (!v) return null;
+            for (const dy of [-0.4, 0.1]) {
+                const v2 = ThreeRenderer.lensSight(ex, ey + ts * dy, ez, pts);
+                if (v2) for (let q = 0; q < v.length; q++) if (v2[q] > v[q]) v[q] = v2[q];
+            }
+            let cost = 0, k = 0;
+            const bodies = [];
+            for (const b of subs) { let hid = 0; for (let q = 0; q < CLEAR_OPEN_PTS; q++) hid += v[k++]; hid /= CLEAR_OPEN_PTS; bodies.push(+hid.toFixed(2)); cost += b.w * hid * hid; }
+            /* the bodies alone already cost more than the best heading so far: the picture's lines are not walked */
+            if (cost >= stopAt) return { cost, ex, ey, ez, frame: null, bodies };
+            const rx = cY, rz = -sY, ux = -cT * sY, uy = sT, uz = -cT * cY, fp = [];
+            for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+                const ox = i * dist * tanH * 0.7, oy = j * dist * tanV * 0.6;
+                /* the line through that point of the picture, stopped short of where it meets the board's ground (the floor
+                   the picture should show there is no wall) */
+                let px = F.x + rx * ox + ux * oy - ex, py = F.y + uy * oy - ey, pz = F.z + rz * ox + uz * oy - ez;
+                const L = Math.hypot(px, py, pz) || 1; px /= L; py /= L; pz /= L;
+                let reach = L;
+                if (py < -1e-3) reach = Math.min(reach, (F.ground - ey) / py);
+                reach *= 0.85;
+                fp.push(ex + px * reach, ey + py * reach, ez + pz * reach);
+            }
+            const vf = ThreeRenderer.lensSight(ex, ey, ez, fp) || [];
+            let fr = 0; for (let q = 0; q < vf.length; q++) fr += vf[q];
+            fr /= 9;
+            cost += CLEAR_OPEN.frameW * fr * fr;   // (squared: a wall at the side of a tight room is no wall over the picture)
+            return { cost, ex, ey, ez, frame: +fr.toFixed(2), bodies };
+        }
+        /* the heading (and, with `tilts`, the pitch) nearest the asked one whose frame sees its bodies; `subs` = [{ u, w }] */
+        function _clearOpenPick(focal, yaw0, tilt0, zoom, subs, tilts, why) {
+            /* (the opening's snap happens whatever the mouse does: a cursor resting on the screen's edge is an edge pan, and
+               that left the fight's first view unchecked) */
+            if (!_clearOpenOn() || (why !== 'opening' && (state._userPanning || state._userOrbiting))) {
+                (window.__clearOpenLog = window.__clearOpenLog || []).push({ why: why + ' off', yaw0: Math.round(yaw0), here: { cost: -1, frame: -1, bodies: [] }, off: [!!window.EW_NO_CLEAR_OPENING, state.phase, !!(typeof ThreeRenderer !== 'undefined' && ThreeRenderer.isActive && ThreeRenderer.isActive()), !!state._userPanning, !!state._userOrbiting].join(',') });
+                if (window.__clearOpenLog.length > 20) window.__clearOpenLog.shift();
+                return null;
+            }
+            const t0 = performance.now(), ts = CONFIG.tileSize || BASE_TILE;
+            const bd = ThreeCamera.getBaseDist(), dist = bd / Math.max(0.05, zoom || 1);
+            if (!(dist > 0)) return null;
+            const fov = (ThreeCamera.getFOV ? ThreeCamera.getFOV() : 45) * Math.PI / 360, tanV = Math.tan(fov);
+            const tanH = tanV * Math.max(1, (window.innerWidth || 16) / Math.max(1, window.innerHeight || 9));
+            const fx = Math.round(focal.x), fy = Math.round(focal.y);
+            const ground = (typeof window._camGroundPx === 'function') ? (+window._camGroundPx(fx, fy) || 0) : 0;
+            const F = { x: focal.x * ts + ts / 2, z: focal.y * ts + ts / 2, y: camera._naturalElevAt(focal.x, focal.y), ground };
+            if (!(F.y > ground)) F.y = ground + ts * 0.55;
+
+            const S = [];
+            for (const s of subs) { if (s && s.u && !s.u.dead) S.push({ id: s.u.id, w: s.w, pts: _clearOpenBodyPts(s.u) }); }
+            const here = _clearOpenCost(F, S, yaw0, tilt0, dist, tanV, tanH);
+            if (!here) return null;
+            const rec = { why, at: Math.round(performance.now()), yaw0: Math.round(yaw0), tilt0: Math.round(tilt0), here: { cost: +here.cost.toFixed(2), frame: here.frame, bodies: here.bodies }, tried: 1 };
+            window.__clearOpening = rec;
+            (window.__clearOpenLog = window.__clearOpenLog || []).push(rec); if (window.__clearOpenLog.length > 20) window.__clearOpenLog.shift();
+            if (here.cost <= CLEAR_OPEN.keep) { rec.kept = true; rec.ms = +(performance.now() - t0).toFixed(1); return null; }
+            /* the candidates, cheapest turn first: a pick can stop once nothing left can beat it */
+            const cands = [];
+            const TL = (tilts && tilts.length) ? tilts : [0];
+            for (const dt of TL) {
+                const tilt = Math.max(30, Math.min(REST_TILT_MAX, tilt0 + dt));
+                for (let d = 0; d <= 180; d += CLEAR_OPEN.yawStep) {
+                    for (const sg of (d === 0 || d === 180) ? [1] : [1, -1]) {
+                        if (d === 0 && dt === 0) continue;
+                        cands.push({ yaw: yaw0 + sg * d, tilt, pre: CLEAR_OPEN.turnW * (d / 180) * 2 + CLEAR_OPEN.tiltW * Math.abs(tilt - tilt0) / 12 });
+                    }
+                }
+            }
+            cands.sort((a, b) => a.pre - b.pre);
+            let best = { yaw: yaw0, tilt: tilt0, total: here.cost, q: here };
+            for (const c of cands) {
+                if (c.pre >= best.total) break;
+                if (performance.now() - t0 > CLEAR_OPEN.budgetMs) { rec.budget = true; break; }
+                const q = _clearOpenCost(F, S, c.yaw, c.tilt, dist, tanV, tanH, best.total - c.pre);
+                rec.tried++;
+                if (!q) continue;
+                const total = q.cost + c.pre;
+                if (total < best.total - 1e-3) best = { yaw: c.yaw, tilt: c.tilt, total, q };
+            }
+            rec.ms = +(performance.now() - t0).toFixed(1);
+            rec.pick = { yaw: Math.round(((best.yaw % 360) + 360) % 360), tilt: Math.round(best.tilt), cost: +best.q.cost.toFixed(2), frame: best.q.frame, bodies: best.q.bodies };
+            if (best.yaw === yaw0 && best.tilt === tilt0) return null;
+            return { yaw: ((best.yaw % 360) + 360) % 360, tilt: best.tilt };
+        }
+        /* a turn's frame: the unit, and the nearest foe the viewer sees within 6 squares */
+        function _clearTurnYaw(unit, yaw) {
+            try {
+                if (!unit || !Number.isFinite(yaw) || !_clearOpenOn()) return yaw;
+                const tilt = Math.min(camera._restTilt ?? DEFAULT_BOARD_TILT, REST_TILT_MAX);
+                const zoom = Math.min(getRestZoom(), getTurnFrameZoomCap(unit));
+                const subs = [{ u: unit, w: 3 }];
+                let foe = null, fd = 7;
+                for (const e of (state.units || [])) {
+                    if (!e || e.dead || e._benched || !sidesHostile(e.player, unit.player)) continue;
+                    const d = Math.max(Math.abs(e.x - unit.x), Math.abs(e.y - unit.y));
+                    if (d >= fd) continue;
+                    if (typeof _isTileVisibleToViewer === 'function' && !_isTileVisibleToViewer(e.x, e.y)) continue;
+                    fd = d; foe = e;
+                }
+                if (foe) subs.push({ u: foe, w: 0.8 });
+                const p = _clearOpenPick({ x: unit.x, y: unit.y }, yaw, tilt, zoom, subs, null, 'turn ' + unit.id);
+                return p ? p.yaw : yaw;
+            } catch (e) { console.warn('[CAM] the clear opening failed — the turn keeps its heading', e); return yaw; }
+        }
+        window._clearOpenPick = _clearOpenPick; window._clearTurnYaw = _clearTurnYaw;
 
         function getAttackArc(attacker, defender) {
             if (!attacker || !defender) return 'front';
@@ -67140,6 +67304,15 @@
                 const fr = hqEncounterArrival(eye, { x: lead.x, y: lead.y }, _qP ? { x: _qP.x, y: _qP.y } : (foe ? { x: foe.x, y: foe.y } : null), { fallbackYaw: camera._restYaw, tilt: A.tilt, lead: _qP ? 0.8 : A.lead });
                 if (!fr) return false;
                 const zoom = Math.max(0.15, Math.min(10.0, getTurnFramingZoom() * A.zoomMult));
+                /* THE CLEAR OPENING: the walker's heading only while it sees the lead and the foe (and the picture is no wall) */
+                try {
+                    const subs = [{ u: lead, w: 3 }];
+                    if (foe) subs.push({ u: foe, w: 2 });
+                    let n = 0;
+                    for (const u of (state.units || [])) { if (n >= 4 || !u || u.dead || u._benched || u === lead || u === foe || sidesHostile(u.player, viewer)) continue; subs.push({ u, w: 0.4 }); n++; }
+                    const pk = _clearOpenPick({ x: fr.x, y: fr.y }, fr.yaw, fr.tilt, zoom, subs, [0, -10, -20], 'opening');
+                    if (pk) { fr.yaw = pk.yaw; fr.tilt = pk.tilt; }
+                } catch (eC) { console.warn('[CAM] the clear opening failed — the arrival keeps the walker\'s heading', eC); }
                 camera._tpsHold = false;
                 camera._preCineView = null; camera._cineShotId = null;
                 camera.snap({ x: fr.x, y: fr.y, zoom: zoom, tilt: fr.tilt, yaw: fr.yaw });
