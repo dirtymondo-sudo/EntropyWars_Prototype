@@ -5388,3 +5388,113 @@ software GPU: a native call's time there is not the page's work (PLAYTEST_NOTES 
   garbage is not looked into. `_ewScCheck` built a look in the frame (102 ms) 58 s into a standing fight.
 - A 1.3 s stall in native code 15 s after a match starts, both ways (the software GPU's pipeline builds, by the look of
   it): the cloud only, or his "freeze for a few moments"? The beacon's dips of his next fight will say.
+
+## THE TORCH AT REST: THE SIX SIDES, ONE WALK + THE PAINTED LOOKS ARE STILL + THE COPIES IN THE WIND + THE SMALL BODIES (2026-12-05, the steady 60 thread, piece 13; mondo: "im fucking tired of getting like 45 fps and then the game randomly dipping to 12 fps")
+His own rows say where his frames go: his fights hold 16 ms a frame (rows 6 to 8), his walk in a big zone 20 to 26 ms
+with 16.7 to 20.5 ms of the game's JS (rows 10 to 16). So this piece measured a WALKED zone frame against a fight frame
+in the same room, side by side (`playtest_perf.js site_prebuilt_fairy_forest_ow_clearing --fight=dinosaur --fight2
+--fightsteady=12`, the cloud, WebGPU, undrawn, standing): the walk 68.9 ms of JS a frame, 5,934 WebGPU calls, 27.8
+render passes; the fight 51 to 55 ms, 2,639 to 2,978 calls, 14.8 passes. The 13 passes more are a torch: its shadow
+(THE STILL TORCH, a six-sided map) was 20.3 ms of the walk's frame (`P.renderShadow` in the profile; the lens' lines
+"lamp shadow: projection walk" 9.6 and "classic draws" 5.4, and the gate) and the fight draws none.
+1. THE TORCH NEVER RESTED. `heroShadow()`: drawn on 676 of 676 standing frames, all six sides, `why` "a mover in
+   reach". Two pieces counted as moving that do not move:
+   - THE SHEET STACK'S LOOK. `_heroLiveMat` called every look tagged for the node renderer live unless it was the
+     terrain's or the flowing water's. THE SHEET STACK (2026-11-15) is such a tag (`node:stack`) on every merged square
+     of a big room on WebGPU, and the calm lava and water another (`calmfluid`). They only paint. So since 11-15, on
+     WebGPU, every torch, brazier, campfire, hearth, forge, pyre, candelabra or lava lamp (data.js HQ_LIGHT_RULES
+     `shadows.hero.keys`) beside a merged square drew its six sides on every frame, in every big room.
+   - THE COPIES THE WIND SWAYS. THE WIND AT THE LAMP's branch asks `rad < 1e8`; a batch of copies has no one place
+     (`rad` 1e9), so an instanced batch of swaying plants fell through to "a free mover".
+   - A RABBIT. With those two fixed and the walker 18 m off, the torch still drew a side on every frame, "a body
+     moved": a rabbit sitting in the torch's reach (0.22 m over its bones), breathing. (A blue butterfly by the flame
+     drew two more sides in the cloud: it is a rigid piece, THE SLOW PIECES already pace it at 100 ms, and at 100 ms
+     every cloud frame is due.)
+   (The readout named the LAST mover the loop met, a wind batch, and the first fix went there and changed nothing:
+   the two free movers were ground squares. The readout now names the first FREE mover, the first wind piece and the
+   first body that moved, apart. "A body moved" at the spawn was never the walker: he stands outside that torch's reach.)
+2. EACH SIDE WALKED THE ROOM BY ITSELF. three draws the six sides as six renders, each with its own walk of the scene:
+   six times through the game's projection wrapper (the reach tests, the walk's own lists) for one lamp. What a side's
+   walk hands to three does not depend on the side: the reach is the lamp's, and three's own test (visible, layers, the
+   side's frustum) is what tells the sides apart.
+
+**What changed** (three-renderer.js):
+- **THE PAINTED LOOKS ARE STILL** (`_heroLiveMat`): a look tagged `stack` or `calmfluid` is not live: none of its points
+  moves, so no shadow of it does. The looks that move their points stay live (`wind`, `grass`, `kelp`, `flag`, `ggrass`,
+  a `positionNode`, a shader material). Old rule: `window.EW_HERO_PAINT_LIVE = true`.
+- **THE WIND AT THE LAMP, THE COPIES TOO** (`_hqHeroGate`): an instanced batch whose look is the wind's alone is the
+  wind's: the map follows it at the wind's pace (`HERO_WIND_MS`, 10 a second), not every frame. It was already measured
+  copy by copy against the reach (`_ewRchInstOut`). Old rule: the existing `EW_HERO_WIND_EVERY_FRAME`. A probe's knob:
+  `window.EW_HERO_PACE_MS = <ms>` sets the wind's and the slow pieces' pace (the cloud's frames come 140 to 160 ms
+  apart, so at 100 ms every frame there is due; 1000 there is one frame in seven, as 100 is one in six at his 60 FPS).
+- **THE SMALL BODIES AT THE SLOW PIECES' PACE** (`_hqHeroGate`, `HERO_SMALL_M` 0.35, `HERO_SMALL_HOP_M` 0.1): a body
+  whose bones all stand within 0.35 m of each other (a rabbit, a rat, a small bird) and that has not left its place asks
+  for its sides ten times a second like a rigid mover (THE SLOW PIECES, 2026-11-15), not on every frame. Once its first
+  bone is 0.1 m from where the map last drew it (a hop, a run) it is a body like any other and the map follows it that
+  frame. A person or a beast always does. Measured over the BONES: the first build measured the rest shape and read the
+  walker himself as small (his shape is 0.1 m across, his armature scales it); the drawn check caught it (`small` 1 in
+  the Ritual Room). Old rule: `window.EW_HERO_SMALL_EVERY_FRAME = true`.
+- **THE SIX SIDES, ONE WALK** (`_heroSix`, the projection wrapper `r._projectObject`, `_heroSidesHook`): inside one
+  lamp's `renderShadow` the first side drawn walks the scene as before and writes down every piece it hands to three
+  (a mesh, line, points, sprite or light, with its group order). Each later side hands three that list: three runs its
+  own test a piece (so each side keeps exactly its own frustum's pieces) with the piece's children put aside, they are
+  on the list themselves. The list lives for that one `renderShadow` call: nothing moves between two sides of one
+  frame. It is REFUSED (that lamp walks six times, as before; counted) when the first walk meets a recorded group still
+  marked, a clipping group, another render list or clipping context, or a later side's lamp place, reach, scene or
+  layers differ. THE MOVING SIDES (a part of the six) record on the first side they draw. Old way:
+  `window.EW_HERO_SIX_WALKS = true`.
+- `ThreeRenderer.hq.dev.heroShadow()`: `mover` = the first FREE mover (was: the last piece of either kind), `moverWind`
+  = the first piece the wind sways, `drifter` = the first body or rigid piece that moved (`drifterM` its bones' span in metres),
+  `smallOne` / `smallM` = the first small body, `hops` = small bodies that left their place,
+  `free` / `wind` / `small` = how many of each stand in reach, `six` = `{ walks, replays, pieces, refused, last, ok }`.
+- The probe: `--fightsteady=<secs>` (a frame of the walk against a frame of each fight, standing: the frame's JS, what
+  the main thread did with the rest, the WebGPU calls, the lens), `--fightsteps=<file.js>` (steps in the first fight,
+  each measured), `--walksteps=<file.js> --steady=<secs>` (the same in a walk: an old-way flag against the new way in
+  one page). PLAYTEST_NOTES "THE PERF PROBE".
+
+**Measured** (the cloud, WebGPU, the Woods Clearing, standing, undrawn; one page, the old ways switched back by flag):
+- THE TORCH: before, drawn on 676 of 676 standing frames, six sides and six walks each. After, with the paces set as
+  his 60 FPS meets them (`EW_HERO_PACE_MS = 1000` in the cloud: one frame in seven due): held on 61 of 75, 66 of 77,
+  63 of 74 and 50 of 59 frames (`why` "held (slow pieces)"), each drawn frame one walk and five lists. `six.refused`
+  0 in every run (2,800 walks, 13,000 replays; 367 to 370 pieces a side in the Clearing, 186 in the Ritual Room).
+- THE FRAME'S JS at the spawn, the torch in view: all old 80.9 and 83.4 ms a frame (the lamp's walk 15.4, its draws
+  7.3) -> 51.4 to 58.2 in four samples of two runs (no lamp line among the top nine). 13 m off, the torch in view:
+  70.6 (14.1 + 7.1) -> 49.7 and 52.5.
+- THE SMALL BODIES alone (the same page, the rest new): with `EW_HERO_SMALL_EVERY_FRAME` the rabbit draws one side on
+  58 of 58 frames (a walk each), the frame 67.5 ms; paced: held 50 of 59, 60.7 ms. The rabbit's own bones moved by
+  hand (the probe): 0.25 m a frame = drawn on 15 of 16 frames, its one side each (`hops` 15, "a body moved"); sitting or
+  shuffled 0.03 m a frame = held on 13 and 14 of 16.
+- With every frame due (the cloud's own frame rate, the paces at 100 ms): 70.6 -> 64.7 off the spawn, 71.9 and 78.1
+  -> 55.5 and 59.1 at the spawn in two earlier runs: the lamp's walk 13.4 -> 3.6 to 4.7 ms a frame (one walk and five
+  lists against six walks), its draws 6.7 -> 3.9 to 5.3.
+- THE SIX SIDES alone (a run of the build before the other three): six walks 69.6 ms, one walk 59.1; the lamp's walk
+  12.4 -> 4.1.
+- THE PICTURES (the Ritual Room, a brazier's map, drawn on WebGPU, the probe's `--steps` with
+  `EW_HERO_SHADOW_EVERY_FRAME` so every frame draws all six sides; `/mnt/project-files/steady-60/`):
+  `piece13-ritual-one-walk-webgpu.png` (one walk and five lists) against `piece13-ritual-six-walks-webgpu.png` (the same
+  page a moment later with `EW_HERO_SIX_WALKS`): mean difference 0.38 of 255 and 0.35 % of the pixels, less than two
+  frames the same way differ (0.46, 0.41 %): the flames, the dust, the walker's outline. The floor under the walker with
+  his shadow: 0.60 against 0.55. `piece13-ritual-both-brightened.png` = the two side by side, brightened (the room is
+  dark). The gate's own way in the same room right after: "a body moved" on every frame, the walker (1.6 m over his
+  bones: not small), one side of six drawn a frame.
+- ERRORS [] in every run.
+
+**Found, not his problem: THE FIGHT HUD IN THE CLOUD.** In the cloud a fight's frames come 256 to 261 ms apart with 51
+to 55 ms of JS: the rest is the software compositor drawing the HUD's top strip (hud.js `Scoreboard`: filtered wings,
+a masked canvas redrawn every frame with a blur; hidden alone the gap falls 263 -> 163 ms; animations paused, the
+canvases stubbed, filters and masks off, each alone: nothing). His own fights hold a middle frame of 16 ms with it on
+(rows 6 to 8), so it is the cloud's screen, not his. Nothing changed in the HUD. For a fight in the cloud compare the
+frame's JS, never the gap.
+
+**Found, not done:**
+- THE LAMP'S WALK WHEN ONLY A BODY BREATHES: with a person inside a torch's reach his idle redraws the sides he
+  touches on every frame, and each such frame still walks the room once for the lamp (about 3.5 ms in the cloud's
+  Clearing) before its draws. The list could be kept ACROSS frames while the gate's signature holds (no caster joined,
+  left, hid or changed): then a breathing body costs its sides' draws alone. Not measured: no run stood a person in
+  a torch's reach in a big room.
+- THE WIND'S SIX SIDES COME AS ONE BURST: every 100 ms one frame draws all six. One side a frame in turn would even
+  the frames (and walk six times again unless the list is kept across frames, above).
+- The Clearing's walked frame after this piece (the cloud, of 50 to 58 ms): the scene's classic draws 10 to 13, its
+  recordings' replays 7 to 12, the matrix walk 6 to 8, the mask's setup 3.4, the recordings' check 2.7 to 3.6, the
+  scene's walk 2.5, the sun's shadow about 4. `_hqHeroGate` itself reads 1,038 near casters a frame (1.5).
+- THE GRASS FIELD'S ORDER AT EVERY CAMERA CUT (piece 11's note) is still the next cut of a strike.
