@@ -11085,6 +11085,11 @@ The city on the renderer mondo plays on (WebGPU) under a CPU profile, in the clo
   start before the probe's (`FIGHT first (…, ERR Cannot read properties of null (reading 'position'))` with `phase now
   battle`: the walker was parked already; the fight is real, the line is the probe's). The fight mode's end takes
   `--shotend` and prints `--evalend` too.
+  THE SUBWAY'S FIGHT IS A COPY FIGHT (12-05, piece 12): its room is built again in the fight's scene (`NEW DRAW RECORDS:
+  … the walked room's pieces 0`, the fight's own `hq_wall_s`, `hq_inst`), `ThreeRenderer.hq.dev.fw().on` stays false. For
+  THE FIGHT IN THE WALKED ROOM (`_fw*`: what his zone fights are) use the Woods Clearing: `site_prebuilt_fairy_forest_ow_
+  clearing --settle=60000 --flags=EW_HQ_NO_SURVEY,EW_HQ_NO_RESIDENTS --post --nodraw --fight=dinosaur --fightsecs=20
+  --fight2` (ready in 104 s, about 5 minutes in all; `the walked room's pieces` is not 0 there).
 - **A WALK RUN'S END IN STEPS, EACH WITH ITS PICTURE** (12-05): `--steps=<file.js> --stepdir=<dir>`: the file is cut at
   lines `// ---`, each part is evaluated (a Promise is awaited: wait frames in it), printed as `STEP <i>`, and the page's
   picture is saved as `<dir>/<label>-step<i>.png`. THE STRETCH CHECK is one: a walked room drawn on WebGPU, every second
@@ -11167,3 +11172,50 @@ casts. Design notes: docs/notes/spells-vfx.md "THE SHOT SOLVER".
   eye, gaze, each body's `in` / `h` / `vis`) read straight off the line's `rows`.
 - `ThreeCamera` is a top-level const in the page, not `window.ThreeCamera` (`typeof ThreeCamera !== 'undefined'`).
 - `performance.now()` stands still inside a task on the paused clock: time page code from Node (`shotSolverBench`).
+
+  be the first, and `uboStats().stretch` = [stretches sent, whole indexes sent]. A subway fight cuts nothing (`stretch:
+  [0, 0]`: a copy fight, see above): the cut runs only in a walked-room fight with something between the camera and a unit.
+- **THE PROFILE READER** (12-05, piece 12): `node prof-read.js incl|self|runs|callers <file.cpuprofile> …` (repo root; its
+  header has the arguments). `incl` = inclusive ms a frame by function, true under recursion (a render inside a render);
+  `self <frames> <fn>` = where the time under one function really is, by file and function; `runs <leaf>` = how long
+  single calls of a native function took; `callers` = who calls it. A merged call tree lies under recursion: use `incl`.
+- **A NATIVE CALL'S TIME IN THE CLOUD CAN BE WAITING** (12-05): the cloud's city is bound by its software GPU. One run
+  showed `writeBuffer` 11.2 ms a frame (single calls of 20 to 90 ms: `prof-read.js runs <file> writeBuffer`) and
+  `setPipeline` 3.0; the next run of the same build had 0.25 ms in it. The same build family made 389, 308, 311 and 299
+  frames in 30 s. Compare the JS of named functions between runs (`incl`), never a native call's time or the frame count.
+  The lens's "Frame JS" line is its last half second: one GC in it and every part reads a third higher.
+- **THE CLOUD'S FRAMES COME 100 TO 250 ms APART**: anything throttled by TIME (a 120 ms cache, a timer, React) runs in a
+  larger share of its frames than on his machine. Read such a part a second, not a frame.
+- **`--idlewait=<s>`** (spell mode): the standing sample starts that long after the match is on (the first seconds hold the
+  grass growing in and the first plates). `--only=zzzz --idle=70 --idlewait=14` = a standing fight of 70 s.
+- **THE SWEEP IN A MATCH, FORCED**: `--pre=window.EW_MEM_MB=50` (a budget always crossed) makes THE MENU SWEEP drop idle
+  files every 20 s; `ThreeRenderer.rebuildStats()` at `--evalend` lists which re-read ran when (`sweep@73.8, soft@73.9`
+  the new way; `sweep, hard, grass` with `window.EW_SWEEP_REBUILDS_ALL`, a 539 ms frame).
+- **THE WALK'S CENSUS** (12-05): `ThreeRenderer.hq.dev.walkCensus(all, battle)` walks the walk's scene (or, `battle`, the
+  fight's) as a pass does and counts who is visited (`all` = as if no list were kept); `wrong` must be 0 and `drawables`,
+  `lights`, `recorded` equal both ways. `ThreeRenderer.walkStats()` = lists made, visits left out; `tailStats()` = THE
+  FRAME'S TAIL. A sampler from `--pre` (a `setInterval` pushing the census of both scenes into an array, read at
+  `--evalend`) follows a fight in a walked room through its two moves (`_fwMove`, the way home).
+- **A WALK FRAME AGAINST A FIGHT FRAME** (12-05, piece 13): `--fight=<race> --fight2 --fightsteady=<secs>` profiles
+  the same room standing in the walk, in the first fight and in the second, nothing happening, and prints a line each
+  (`STEADY walk|fight1|fight2: … frame JS middle / mean / p95`), what the main thread did with the rest of the frame
+  (idle, native, collector, long frames), the WebGPU calls a frame (with `--gpucount`) and the lens. `--fightsteps=<file.js>`
+  (`module.exports = [{ label, js, nosteady }]`) runs steps in the first fight, each answer printed (`FIGHT STEP`) and
+  each measured. `--walksteps=<file.js> --steady=<secs>` is the same in a walk run (`WALK STEP`): an old-way flag
+  against the new way IN ONE PAGE, which is the only fair way in the cloud (two runs of one build differ by 10 %, two
+  steps of one page by as much: read a step against its neighbours and run the new way first and last).
+- **A FIGHT'S FRAME GAP IN THE CLOUD IS THE HUD** (12-05): the software compositor takes 100 ms a frame for the fight
+  HUD's top strip (hud.js `Scoreboard`), so a fight's frames come 256 ms apart with 51 ms of JS. His own fights hold
+  16 ms. For a fight in the cloud read the frame's JS, never the gap or the frame count.
+- **THE LENS' REPLAY LINES HOLD THE SHADOWS** (12-05): "replay: the refreshes / a group, all of it" times the first
+  refresh of the pass, and three draws the lamp's and the sun's shadow maps from inside it: read the lamp and the sun
+  off their own lines ("lamp shadow: …", "sun shadow: …") and take them from the replay line.
+- **THE TORCH'S OWN READOUT** (12-05): `ThreeRenderer.hq.dev.heroShadow()`: `why` (held / off the camera / a mover in
+  reach / the wind in reach / a body moved …), `mover` = the first FREE mover with its looks, `moverWind`, `free`,
+  `wind`, `sides`, `six` (THE SIX SIDES, ONE WALK: walks, replays, pieces, `refused` must stay 0), `drifter` = the first
+  body or rigid piece that moved, `smallOne` = the first small body (a rabbit), `hops`. A torch that draws on every
+  frame with no person near it is a bug: `mover` or `drifter` names the piece. The paces (the wind, the slow pieces:
+  100 ms) are always due in the cloud, whose frames come 140 ms apart: `window.EW_HERO_PACE_MS = 1000` gives the cloud
+  his 60 FPS' one frame in six. Rooms with a torch that draw in the cloud in
+  two minutes: the Ritual Room (`ritual`, a brazier). `window.EW_HERO_SHADOW_EVERY_FRAME = true` makes every frame
+  draw all six sides (through the one walk): the way to a picture of the new way against `EW_HERO_SIX_WALKS`.
