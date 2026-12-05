@@ -1469,7 +1469,7 @@ const ThreeCamera = (function () {
     /* the windows a point must sit in, as shares of the half screen: [left, right, bottom, top] */
     const SS_W_HIT = [-0.80, 0.80, -0.68, 0.54];   // a hit body, shins to the top of its HP bar (the number rises over it)
     const SS_W_CAST = [-0.80, 0.80, -0.76, 0.66];  // the caster, waist to crown (a close-up crops the legs on purpose)
-    const SS_W_HIT_P = [-0.52, 0.52, -0.68, 0.54], SS_W_CAST_P = [-0.52, 0.52, -0.76, 0.66];   // …the body the frame is about: the middle band
+    const SS_W_HIT_P = [-0.52, 0.52, -0.68, 0.54], SS_W_CAST_P = [-0.52, 0.52, -0.80, 0.84];   // …the body the frame is about: the middle band
     const SS_W_PT = [-0.86, 0.86, -0.72, 0.62];    // a landing
     const SS_W_PIV = [-0.86, 0.86, -0.66, 0.66];   // the point a frame about no body looks at
     const SS_OUT = 1.16;                           // the held frame's outer window: a body past it is followed
@@ -1659,7 +1659,11 @@ const ThreeCamera = (function () {
         };
         const addBody = (b) => {
             const h = b.top - b.foot, cst = b.role === 'c';
-            const lo = b.foot + h * (cst ? 0.42 : 0.08), hi = cst ? b.foot + h * 1.12 : b.top + S.head;
+            /* THE CENTRED CASTER (mondo 12-05: "the caster is too low on the screen and there is empty unutilized space above
+               them"): the caster the frame is about is fitted whole, feet to just over the crown, in a window centred on the
+               screen, so it stands in the middle. Before, only waist to crown was fitted and the legs hung low */
+            const whole = cst && b === S.prim;
+            const lo = b.foot + h * (whole ? 0.02 : cst ? 0.42 : 0.08), hi = whole ? b.foot + h * 1.08 : cst ? b.foot + h * 1.12 : b.top + S.head;
             const R = b.r * (cst ? 0.6 : 0.85), W = b === S.prim ? (cst ? SS_W_CAST_P : SS_W_HIT_P) : (cst ? SS_W_CAST : SS_W_HIT);
             const ox = B.rx * R, oz = B.rz * R;
             addPt(b.x - ox, lo, b.z - oz, W); addPt(b.x + ox, lo, b.z + oz, W);
@@ -1791,7 +1795,14 @@ const ThreeCamera = (function () {
                         !(o.ey >= minEye) ? 'low' : (o.ey < _eyeFloorWorld(o.ex, o.ez) + ts * 0.3) ? 'floor' : (_csBx && _csEyeIn(o.ex, o.ey, o.ez)) ? 'box' : '']);
                     /* the lens may not stand under the lowest lens, in the ground, in a prop or in a body */
                     if (!(o.ey >= minEye) || !Number.isFinite(o.ex + o.ey + o.ez)) continue;
-                    if (o.ey < _eyeFloorWorld(o.ex, o.ez) + ts * 0.3) continue;
+                    /* THE BACKED-OFF LENS (Descending Wrath: the victim in a pit, every close pose under the rim): a pose
+                       in the ground backs off along its own gaze (which rises) until it clears, up to 3x as far; the
+                       size it loses is paid below like any frame smaller than asked */
+                    if (o.ey < _eyeFloorWorld(o.ex, o.ez) + ts * 0.3) {
+                        const D0 = o.D;
+                        for (let k = 1.3; k <= 3.01 && o.ey < _eyeFloorWorld(o.ex, o.ez) + ts * 0.3; k *= 1.3) _ssPose(yaw0 + dYaw, tilt, S, tv, th, o, D0 * k);
+                        if (o.ey < _eyeFloorWorld(o.ex, o.ez) + ts * 0.3 || !Number.isFinite(o.ex + o.ey + o.ez)) continue;
+                    }
                     if (_csBx && _csEyeIn(o.ex, o.ey, o.ez)) continue;
                     let inBody = false;
                     for (let k = 0; k < bodies.length && !inBody; k++) {
