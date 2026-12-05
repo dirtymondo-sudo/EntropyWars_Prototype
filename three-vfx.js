@@ -3058,6 +3058,7 @@ const ThreeVFX = (function () {
             var L = new THREE.PointLight(0xffffff, 0, 1, 2);
             L.position.set(0, -99999, 0);
             L.castShadow = false;
+            L._ew_keepLight = true;   // THE LAMPS OFF keeps the spells' flashes
             if (_scene) _scene.add(L);
             _fxLights.push({ light: L, gen: 0, t: 0, ms: 0, attack: 0, peak: 0, busy: false });
         }

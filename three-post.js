@@ -2616,7 +2616,7 @@ const ThreePost = (function () {
 
             var pl = new THREE.PointLight(lightColor, lightIntensity, WARD_LIGHT_DISTANCE, WARD_LIGHT_DECAY);
             pl.position.set(worldX, worldY, worldZ);
-            pl._ew_wardLight = true;
+            pl._ew_wardLight = true; pl._ew_keepLight = true;   // a ward's light is the spell's (THE LAMPS OFF keeps it)
             _wardLightGroup.add(pl);
 
             // Light only — no glow plane here. The old untextured additive quad
@@ -2928,6 +2928,7 @@ const ThreePost = (function () {
             var surfY = (u.dead || u._dying) ? 0 : unitSurfaceYFn(u);
             var pl = new THREE.PointLight(u.race === 'neon sign girl' ? NEON_SIGN_LIGHT_COLOR : UNIT_LIGHT_COLOR, baseIntensity, UNIT_LIGHT_DISTANCE, UNIT_LIGHT_DECAY);   // 💗 THE NEON SIGN GIRL: her lamp is her own pink
             pl.position.set(u.x * ts + ts / 2, surfY + UNIT_LIGHT_HEIGHT, u.y * ts + ts / 2);
+            if (u.race === 'neon sign girl') pl._ew_keepLight = true;   // THE LAMPS OFF: her pink is her look; every other unit's lamp goes
             _unitLightGroup.add(pl);
             _unitLights.push({ light: pl, unit: u, unitId: u.id });
         }
