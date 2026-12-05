@@ -54189,6 +54189,45 @@ const ThreeRenderer = (function () {
     /* THE PERF PASS (2026-10-01): the HQ's tree materials, one per (model, leaf file, tint, wind) — every tree used to build its own
        pair, so no two trees could ever batch. Shared (_ew_shared): _disposeR keeps them for the next room. */
     var _nrTreeMats = {};
+    /* THE TRUNK (2026-12-05, mondo: "why are the palm trees stopping me from driving when im not even fucking touching them"): a tree
+       collides as its TRUNK, for the walker and every vehicle, everywhere. Its crown, its fronds, its boughs are drawn, never solid: a
+       palm wore its whole model as its collider (THE SOLID LOOK), so fronds drooping to a man's height stopped a car two metres out, and
+       a tree row's disc was its crown's width (0.6 to 1.3 m on a trunk a hand wide). This reads the trunk off the model: the points in
+       four thin bands low on the tree (6 to 30 % of its height, over any mound at its foot), each band's middle and the reach that holds
+       nine in ten of its points; the trunk stands where the lowest band's middle is, as wide as the narrowest band's reach from there. `root`'s meshes are read in the frame of the matrix `inv` (the root's
+       own, or a group's). → { cx, cz, r } in that frame's units, or null (nothing low enough: a squat plant keeps its footprint). */
+    var _ewTrunkV = null, _ewTrunkM = null;
+    function _ewTrunkOf(root, inv) {
+        if (!root || typeof THREE === 'undefined') return null;
+        if (!_ewTrunkV) { _ewTrunkV = new THREE.Vector3(); _ewTrunkM = new THREE.Matrix4(); }
+        var pts = [], meshes = [], total = 0;
+        root.updateMatrixWorld(true);
+        root.traverse(function (n) { if (n.isMesh && !n.isSprite && n.visible !== false && n.geometry && n.geometry.attributes && n.geometry.attributes.position) { meshes.push(n); total += n.geometry.attributes.position.count; } });
+        if (!total) return null;
+        var stride = Math.max(1, Math.ceil(total / 24000)), y0 = Infinity, y1 = -Infinity;
+        for (var i = 0; i < meshes.length; i++) {
+            var P = meshes[i].geometry.attributes.position; _ewTrunkM.multiplyMatrices(inv, meshes[i].matrixWorld);
+            for (var k = 0; k < P.count; k += stride) {
+                _ewTrunkV.set(P.getX(k), P.getY(k), P.getZ(k)).applyMatrix4(_ewTrunkM);
+                pts.push(_ewTrunkV.x, _ewTrunkV.y, _ewTrunkV.z); if (_ewTrunkV.y < y0) y0 = _ewTrunkV.y; if (_ewTrunkV.y > y1) y1 = _ewTrunkV.y;
+            }
+        }
+        var H = y1 - y0; if (!(H > 0)) return null;
+        var best = null, low = null;
+        for (var b = 0; b < 4; b++) {
+            var lo = y0 + H * (0.06 + b * 0.06), hi = lo + H * 0.06, sx = 0, sz = 0, n = 0;
+            for (var j = 0; j < pts.length; j += 3) if (pts[j + 1] >= lo && pts[j + 1] < hi) { sx += pts[j]; sz += pts[j + 2]; n++; }
+            if (n < 6) continue;
+            var cx = sx / n, cz = sz / n, d = [];
+            for (var j2 = 0; j2 < pts.length; j2 += 3) if (pts[j2 + 1] >= lo && pts[j2 + 1] < hi) d.push(Math.hypot(pts[j2] - cx, pts[j2 + 2] - cz));
+            d.sort(function (p, q) { return p - q; });
+            var r = d[Math.min(d.length - 1, Math.floor(d.length * 0.9))];
+            if (!low) low = { cx: cx, cz: cz };   // the lowest band's middle: where the trunk meets the ground (a leaning palm's leans off it)
+            var rr = Math.hypot(cx - low.cx, cz - low.cz) + r;   // this band's reach from there
+            if (!best || rr < best.r) best = { cx: low.cx, cz: low.cz, r: rr, h: H };
+        }
+        return best;
+    }
     function _nrTree(K, kind, o) {
         o = o || {};
         var ts = K.ts, g = new THREE.Group(), name = _FOLIAGE_MODEL_FOR_KEY[kind] || 'Tree_1';
@@ -54225,11 +54264,17 @@ const ThreeRenderer = (function () {
             /* THE OFF-CENTRE MODEL (2026-11-16, the Snowy Pass: a snow pine stood inside the Warming Hut, 30 m from its own trunk): the model is centred on its box and
                then turned, and a turn is about the model's own origin, so a piece whose mesh does not sit on its origin (every Christmas pack tree, cut out of one scene)
                swung away from the spot by up to twice that offset. The centring offset is turned with it now; a model on its origin is where it always was. */
-            var _try = K.rng() * Math.PI * 2, _tcx = (bb.min.x + bb.max.x) * 0.5 * s, _tcz = (bb.min.z + bb.max.z) * 0.5 * s, _tco = Math.cos(_try), _tsi = Math.sin(_try);
+            /* THE TRUNK (2026-12-05): the tree stands on its trunk, not on its box's middle (a leaning palm's box is its crown's): the
+               spot, the blocker's disc, is where the trunk meets the ground */
+            if (src._ew_trunk === undefined) { try { src.updateMatrixWorld(true); src._ew_trunk = _ewTrunkOf(src, new THREE.Matrix4()); } catch (eT) { src._ew_trunk = null; } }   // (identity: the frame its box was read in)
+            var TR = src._ew_trunk, _tcxU = TR ? TR.cx : (bb.min.x + bb.max.x) * 0.5, _tczU = TR ? TR.cz : (bb.min.z + bb.max.z) * 0.5;
+            var _try = K.rng() * Math.PI * 2, _tcx = _tcxU * s, _tcz = _tczU * s, _tco = Math.cos(_try), _tsi = Math.sin(_try);
             model.position.set(-(_tcx * _tco + _tcz * _tsi), -bb.min.y * s, _tcx * _tsi - _tcz * _tco);
             model.rotation.y = _try;
             _nrInjectWorld(K, model);   // a world-rim tree (K._wdFog) joins the haze + the dissolve
             g.add(model); _objectsLanded = true;
+            g._ew_trunkR = TR ? TR.r * s : null;   // the trunk's reach, in the kit's units (an HQ blocker reads it: plantTree)
+            if (g._ew_onTrunk) { try { g._ew_onTrunk(g._ew_trunkR); } catch (eO) {} }
         };
         var src = _loadFoliageModel(name);
         if (src && src._ew_bbox) fill(src);
@@ -88834,9 +88879,13 @@ const ThreeRenderer = (function () {
             }
             var tall = t.kind === 'tree_4', dead = _foliageDead(t.kind);
             var h = t.h || (tall ? 5.0 + rng() * 1.2 : dead ? 2.3 : 2.6 + rng() * 0.6);
-            if (!_HQ_SHIP_TREES[t.kind]) plantTree(t.kind, h, t.x, t.z, t.y * U, t.face);   // THE GALLEON: a mast / the capstan / the helm is the ship's own (_hqBuildGalleon), still a blocker
+            var tg = _HQ_SHIP_TREES[t.kind] ? null : plantTree(t.kind, h, t.x, t.z, t.y * U, t.face);   // THE GALLEON: a mast / the capstan / the helm is the ship's own (_hqBuildGalleon), still a blocker
             var blk = new THREE.Object3D(); blk.position.set(t.x * U, t.y * U, t.z * U); G.add(blk);
-            _hq.blockers.push({ obj: blk, y: t.y, top: t.y + h, rad: t.r || 0.38, tree: true });   // THE SOLID LOOK (12-04): a trunk is as tall as its tree, not as the sky (the thicket's trees stay a wall: they are the room's edge)
+            /* THE TRUNK (2026-12-05): the disc is the trunk the model draws (its crown is never solid), read when the model lands; until
+               then no wider than half a metre. A row's `r` is the most it may be (a mast, a ship's piece keeps its own) */
+            var rMax = t.r || 0.38, trow = { obj: blk, y: t.y, top: t.y + h, rad: tg ? Math.min(rMax, 0.5) : rMax, tree: true };
+            _hq.blockers.push(trow);   // THE SOLID LOOK (12-04): a trunk is as tall as its tree, not as the sky (the thicket's trees stay a wall: they are the room's edge)
+            if (tg) { var onT = function (r) { if (r > 0 && isFinite(r)) trow.rad = Math.max(0.12, Math.min(Math.max(rMax, 0.38), r / U + 0.04)); }; if (tg._ew_trunkR != null) onT(tg._ew_trunkR); else tg._ew_onTrunk = onT; }
         };
         for (var ti = 0; ti < info.trees.length; ti++) { treeOne(info.trees[ti]); if ((ti & 7) === 7 && _hqSliceDue()) yield; }
         /* THE THICKET (2026-09-17): the forest growing on the plan's solid — every tree a blocker (the bank is jumped onto; the trees hold the walker off the interior) */
@@ -99200,7 +99249,21 @@ const ThreeRenderer = (function () {
        building); never a wall / ceiling / flipped / kicked / tabletop piece, a laid rug, a skate ramp or rail (their own surfaces),
        a boarded vehicle, the scatter's plants, or a catalogue row wearing `mesh: false` */
     var _HQ_MC_SOFT = /grass|flower|fern|weed|vine|moss|leaf|leaves|ivy|cobweb|puddle|rug|carpet|decal|shadow|glow|beam|smoke|fog|cloud|curtain|banner|flag|rope|chain|cable|wire|bush|shrub|reed|mushroom|petal|cattail|lily|kelp|coral|seaweed/i;
+    /* THE TRUNK (2026-12-05): a catalogue tree, palm, cactus or tall plant stood upright is solid as its trunk only (_ewTrunkOf), never as
+       its model: no mesh collider, a disc the width of the trunk. A lying log, a stump, a bush, a potted plant, a squat plant under 2 m
+       keep what they had. `trunk: true | false` on the catalogue row decides it by hand. */
+    var _HQ_TRUNK_KEY = /tree|palm|cact|saguaro|bamboo|banana|cypress|olive|yucca|joshua|pine|birch|oak|willow|redwood|sequoia|baobab|mangrove|fir_|_fir/i;
+    var _HQ_TRUNK_NOT = /fallen|stump|log|trellis|row|bed|rock|fire|hydrant|signal|planter|potted|pot_|office|reed|tumble|sunflower|corn|house|hut|swing|sign|deco|ornament|lamp|light|bench|stand|shop|cart|_dead_1|_dead_3/i;
+    function _hqTrunkCat(key, cat) {
+        if (!cat) return false;
+        if (cat.trunk != null) return !!cat.trunk;
+        if (cat.vehicle || cat.lay || cat.rail || cat.ramp || cat.proc) return false;
+        key = String(key || '');
+        if (!_HQ_TRUNK_KEY.test(key) || _HQ_TRUNK_NOT.test(key)) return false;
+        return (cat.h || 0) >= 2;
+    }
     function _hqMcWants(p, cat, blk, onWall, onCeil, flip, kick, tabletop, mount) {
+        if (_hqTrunkCat(p.key, cat)) return false;   // THE TRUNK: a tree is its trunk (the disc), never its crown
         if (onWall || onCeil || flip || kick || tabletop || mount || cat.lay || cat.mesh === false || p.mesh === false || cat.rail || cat.ramp || (cat.vehicle && cat.vehicle !== true) || cat.leaf || cat.float || cat.hover) return false;   // (THE SOLID LOOK, 2026-12-04: a road vehicle wears its own shape: its box stood a hand over the hood and the boot, and a jump onto a car landed on air. A boat, a craft keeps its footprint. Driven, its blocker is off: `_ew_pdOff`)
         if (blk) return true;
         if (p.y > 0.5 || p.scatter) return false;   // a hung piece; the compiler's scatter (plants, litter, a prefab's dressing)
@@ -99387,7 +99450,8 @@ const ThreeRenderer = (function () {
                low enough, and its side is solid in the air (no more jumping
                into a cabinet and walking out through the wall of props) */
             var blk = null;
-            if (!flip && cat.foot > 0 && !kick && !p.noBlock && (cat.block || (!mount && !onCeil && !(p.y > 0.5)))) { blk = { obj: grp, rad: cat.foot * fs, y: y0 + (p.y || 0), top: y + (cat.h || 1) * fs, rect: (p.rect === false || !cat.rect) ? undefined : (fs === 1 ? cat.rect : { hw: cat.rect.hw * fs, hd: cat.rect.hd * fs }), yaw: grp.rotation.y }; _hq.blockers.push(blk); }
+            var trunkP = _hqTrunkCat(p.key, cat) && !onWall && !onCeil && !flip;   // THE TRUNK (2026-12-05)
+            if (!flip && cat.foot > 0 && !kick && !p.noBlock && (cat.block || (!mount && !onCeil && !(p.y > 0.5)))) { blk = { obj: grp, rad: trunkP ? Math.min(cat.foot * fs, 0.5) : cat.foot * fs, y: y0 + (p.y || 0), top: y + (cat.h || 1) * fs, rect: (trunkP || p.rect === false || !cat.rect) ? undefined : (fs === 1 ? cat.rect : { hw: cat.rect.hw * fs, hd: cat.rect.hd * fs }), yaw: grp.rotation.y, tree: trunkP || undefined }; _hq.blockers.push(blk); }
             /* THE OCEAN PACK (2026-10-27): the row's clip (`anim`) and its swim (`swim`: { r, v, bob } metres — the row's own beats the
                catalogue's, `swim: false` holds it still); the catalogue `turn` doubles as the nose for the swim's heading */
             var swimM = (p.swim === false) ? null : (p.swim || cat.swim || null);
@@ -99426,6 +99490,18 @@ const ThreeRenderer = (function () {
                     if (flip) grp.position.y = y * U - ((cat.ceil || p.ceil) ? 0 : 0.01 * U);
                     /* the real top: the fitted height (a laid rug is thin-axis up, and has no disc anyway) */
                     if (blk && !cat.lay) blk.top = y + (bb.max.y - bb.min.y) * s / U;
+                    /* THE TRUNK (2026-12-05): the disc is the trunk the model draws, read in the prop's own frame (a trunk off the origin
+                       widens it by its offset); never wider than the catalogue's footprint */
+                    if (blk && trunkP) { try {
+                        grp.updateMatrixWorld(true);
+                        var tk = _ewTrunkOf(g, new THREE.Matrix4().copy(grp.matrixWorld).invert()), gsc = new THREE.Vector3(); grp.getWorldScale(gsc);
+                        if (tk) {
+                            /* the model is set down on its trunk: the row's spot is where the trunk meets the ground (a leaning palm's
+                               box, its crown, stood over the spot and its foot a metre and a half off it, over the road) */
+                            if (Math.hypot(tk.cx, tk.cz) * gsc.x / U > 0.05) { g.position.x -= tk.cx; g.position.z -= tk.cz; g.updateMatrixWorld(true); }
+                            blk.rad = Math.max(0.1, Math.min(Math.max(cat.foot * fs, 0.3), tk.r * gsc.x / U + 0.03));
+                        }
+                    } catch (eTk) {} }
                     if (_hq) { _hq.dirty = true; _hqSeatLater(); }
                     /* THE REAL COLLISION (2026-10-06): the model's own triangles replace the footprint (or give a prop that had none its floors and walls) */
                     if (Hrec && _hqMcWants(p, cat, blk, onWall, onCeil, flip, kick, tabletop, mount)) _mcFor(grp, g, blk, { H: Hrec, y: y, need: !blk });
@@ -125324,6 +125400,30 @@ const ThreeRenderer = (function () {
             plBend: function (x, y, z) { return _ewPlBendJS(x, y, z); }, plFy: function () { return _ewPl.bFy; }, plBattle: function () { return !!_ewPl.battleOn; }, plSpace: function () { var B = _ewPl.bSpace, ch = [], r = B && B.SG; while (r && ch.length < 20) { ch.push((r.name || r.type) + (r === scene ? '=SCENE' : '')); r = r.parent; } return B ? { SG: !!B.SG, ST: !!B.ST, fly: B.fly.length, chain: ch } : null; }, plPick: function (cx, cy) { var h = ThreeCamera.screenToTile(cx, cy, canvas, terrainGroup, objectGroup); return h ? [h.tileX, h.tileY] : null; }, plCanvas: function () { return canvas; },   // THE FIGHT ON A BALL, for a probe
             round: function () { return { live: _ewPl.live, nodes: !!_ewPl.u, ctx: !!_ewPl.ctx, gpu: _ewGpu, anchor: _ewPl.anchor, face: _hq && _hq._plFace, round: _ewPlRound(), U: JSON.parse(JSON.stringify(_EW_PLU)) }; },
             audit: function (o) { return _hqAudit(o); },
+            /* THE TRUNK (2026-12-05), for a probe: trunks({ near: [x, z], r: 60, keys: /palm/ }) = every tree near the spot (a tree row, a catalogue
+               tree), its disc, and how far out from its spot the walker's floor is refused (`solid`, the widest of 12 rays, 0.1 m steps out to 4 m;
+               the body's own 0.34 m is in it). solid - rad over 0.5 = something but the trunk stops a body there (`why`). */
+            trunks: function (o) {
+                o = o || {}; if (!_hq) return null;
+                var U = _hqUnits(), out = [], nx = o.near ? o.near[0] : null, nz = o.near ? o.near[1] : null, R = o.r || 60, re = o.keys ? new RegExp(o.keys, 'i') : null;
+                var rows = [], byGrp = new Map(), CAT = _hqData().catalogue;
+                (_hq.props || []).forEach(function (q) { if (q && q.grp) byGrp.set(q.grp, q.key); });
+                (_hq.blockers || []).forEach(function (b) { if (!b || !b.obj || !b.obj.position) return; var pk = byGrp.get(b.obj), key = null; if (pk) { if (_HQ_TRUNK_KEY.test(pk) || _hqTrunkCat(pk, CAT[pk])) key = pk; } else if (b.tree) key = 'tree row'; if (key) rows.push({ b: b, key: key }); });
+                rows.forEach(function (rw) {
+                    var b = rw.b, x = b.obj.position.x / U, z = b.obj.position.z / U;
+                    if (nx != null && Math.hypot(x - nx, z - nz) > R) return;
+                    if (re && !re.test(rw.key)) return;
+                    var g0 = _hqSurface(x + 4, z, b.y != null ? b.y + 1 : 1, true); if (g0 == null) g0 = b.y || 0;
+                    var solid = 0, why = null;
+                    for (var a = 0; a < 12; a++) {
+                        var ca = Math.cos(a * Math.PI / 6), sa = Math.sin(a * Math.PI / 6), d = 4;
+                        for (; d > 0; d -= 0.1) { var px = x + ca * d, pz = z + sa * d, gf = _hqSurface(px, pz, g0, true), gy = _hqSurface(px, pz, gf == null ? g0 : gf); if (gf != null && (gy === null || gy - gf > 0.3)) break; }
+                        if (d > solid) { solid = d; why = _hqBlockersUnder(x + ca * d, z + sa * d).map(function (q) { return (q === b ? 'self' : (q.mc ? 'mesh ' : q.tree ? 'tree ' : 'disc ') + (q.obj && (q.obj._ew_key || q.obj.name) || '') + (q.rad != null ? ' r' + (+q.rad).toFixed(2) : '')); }).slice(0, 4); }
+                    }
+                    out.push({ key: rw.key, x: +x.toFixed(1), z: +z.toFixed(1), rad: b.rect ? 'rect' : +(b.rad || 0).toFixed(2), mc: !!b.mc, solid: +solid.toFixed(1), why: why });
+                });
+                return out;
+            },
             mcAt: function (x, z, y) { if (!_hq) return null; var U = _hqUnits(), out = []; _hqBlockersUnder(x, z).forEach(function (b) { if (!b.mc) { out.push({ id: b.id || b.way || b.kind || '', top: _hqBlkTop(b), y: b.y }); return; } var M = b.mc, L = _mcLoc(b, x, z), i = Math.floor((L.x - M.x0) / M.c), j = Math.floor((L.z - M.z0) / M.c), sp = [], oy = b.obj.position.y / U + M.yb; if (i >= 0 && j >= 0 && i < M.nx && j < M.nz) { var k = j * M.nx + i; for (var q = M.off[k]; q < M.off[k + 1]; q += 3) sp.push([+(M.iv[q] * 0.01 + oy).toFixed(2), +(M.iv[q + 1] * 0.01 + oy).toFixed(2), +(M.iv[q + 2] * 0.01 + oy).toFixed(2), +(_mcSurf(M, i, j, q, L.x, L.z) * 0.01 + oy).toFixed(2), _mcGrad(M, i, j, M.iv[q + 2], 1, 0), _mcGrad(M, i, j, M.iv[q + 2], 0, 1)]); } out.push({ id: b.id || '', look: !!b.look, empty: !!M.empty, spans: sp, air: y != null ? !_mcAirSolid(b, x, z, y) : undefined, top: y != null ? _mcTopUnder(b, x, z, y + 0.05, null) : undefined }); }); return out; },   // the colliders under a spot, span by span (a probe's read)
             airOK: function (x, z, y) { if (!_hq) return null; try { return _hqAirOK(x, z, y); } catch (e) { return 'ERR ' + e.message; } },
             mcStat: function () { var Ls = (_hq && _hq.mcLooks) || [], st = [0, 0, 0, 0]; Ls.forEach(function (L) { st[L.st]++; }); return Object.assign({ jobs: _mcJobs.length, blockers: _hq ? _hq.blockers.length : 0, looks: Ls.length, lookSt: st }, _mcStat); },   // the mesh colliders built this session (THE SOLID LOOK's: look / lookBytes)   // THE COLLISION AUDIT (2026-12-04): what is drawn against what the walker is told
@@ -125371,12 +125471,16 @@ const ThreeRenderer = (function () {
             },
             playerGroup: function () { return (_hq && _hq.player && _hq.player.entry) ? _hq.player.entry.group : null; },
             /* THE CAR (2026-11-22), for a probe: carRun(id) = how many metres the parked car could roll straight ahead / back and what stops it */
-            carRun: function (id) {
+            carRun: function (id, at) {
                 var b = _hqVehicleFind(id); if (!b || b.kind !== 'car') return null;
+                if (at) { var gy = at.y != null ? +at.y : _hqSurface(+at.x, +at.z, at.from != null ? +at.from : 3, true); b = Object.assign({}, b, { x: +at.x, z: +at.z, yaw: at.yaw != null ? +at.yaw : b.yaw, y: gy == null ? b.y : gy }); }   // (THE TRUNK, 12-05: the run from any spot, the car's floor read there)
                 var R = _hqSeaRules().car || {}, V = { rec: b, x: b.x, z: b.z, y: b.y, yaw: b.yaw }, out = { key: b.key, x: +b.x.toFixed(1), z: +b.z.toFixed(1), y: +b.y.toFixed(2), yaw: +b.yaw.toFixed(2) };
                 [1, -1].forEach(function (dir) { var d = 0, why = [];
                     for (; d < 60; d += 0.5) { why.length = 0; if (_hqCarHits(V, R, b.x + Math.sin(b.yaw) * dir * (d + 0.5), b.z + Math.cos(b.yaw) * dir * (d + 0.5), b.yaw, b.y, why) > 0) break; }
-                    out[dir > 0 ? 'ahead' : 'back'] = d; out[dir > 0 ? 'aheadWhy' : 'backWhy'] = why.slice(0, 3); });
+                    out[dir > 0 ? 'ahead' : 'back'] = d; out[dir > 0 ? 'aheadWhy' : 'backWhy'] = why.slice(0, 3);
+                    if (at && dir > 0 && d < 60) { var sx = b.x + Math.sin(b.yaw) * (d + 2.5), sz = b.z + Math.cos(b.yaw) * (d + 2.5), seen = [];   // (THE TRUNK, 12-05: what stands where it stopped)
+                        (_hq.props || []).forEach(function (q) { if (q && q.grp && Math.hypot(q.grp.position.x / _hqUnits() - sx, q.grp.position.z / _hqUnits() - sz) < 3.5) seen.push(q.key + '@' + (q.grp.position.x / _hqUnits()).toFixed(1) + ',' + (q.grp.position.z / _hqUnits()).toFixed(1)); });
+                        out.stopNear = seen.slice(0, 8); out.stopFloor = [_hqSurface(sx, sz, b.y + 0.5, true), _hqSurface(sx, sz, b.y + 0.5)]; } });
                 var w0 = []; out.here = _hqCarHits(V, R, b.x, b.z, b.yaw, b.y, w0); out.hereWhy = w0.slice(0, 4);
                 return out;
             },

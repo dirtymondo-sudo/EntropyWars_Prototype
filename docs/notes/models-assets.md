@@ -442,6 +442,20 @@ wonky? ... Fix the collision of all objects everywhere in the game."
   thicket's trees (the room's edge), a stair's cheek walls (`cheek: true`, nobody walks off a 13 m flight), a site's field wall.
 - THE CARS: `_hqMcWants` gives a road vehicle (`cat.vehicle`, not the `true` of a bare flag) its mesh collider: a parked car is its
   bonnet, roof and boot, not a box; a car being driven has its blocker off (`_ew_pdOff`).
+- THE TRUNK (2026-12-05, mondo: "why are the palm trees stopping me from driving when im not even fucking touching them"): A TREE IS
+  SOLID AS ITS TRUNK ONLY, for the walker, the board and every vehicle, everywhere. Two holes made palms stop a car metres out: a
+  catalogue tree (`palm_tree`, `fl_palm_christmas`, the cacti, `olive_tree`, `willow_tree` …) wore its WHOLE model as its mesh
+  collider (THE SOLID LOOK), so fronds and boughs that hang under a body's height (1.75 m) were walls; and a tree ROW's disc was its
+  `r` (0.6 to 1.3 m, the crown's spread) round a trunk a hand wide. Now (three-renderer.js): `_ewTrunkOf(root, inv)` reads the trunk off
+  the drawn model (four thin bands at 6 to 30 % of its height; it stands at the lowest band's middle, as wide as the narrowest band's
+  reach from there, so a leaning palm's foot is the trunk); `_hqTrunkCat(key, cat)` names a catalogue tree (a tree word in the key, not
+  a fallen log / stump / pot / planter / bush, 2 m or taller; `trunk: true | false` on a catalogue row decides by hand): NO mesh
+  collider, a disc the trunk's width (never wider than its `foot`, no `rect`); a tree row's disc is the trunk the model draws (its `r`
+  is now the most it may be), and `_nrTree` plants the model ON its trunk (was its box's middle: a leaning palm's crown). The thicket
+  (the room's edge) stays a wall. Probe: `hq.dev.trunks({ near: [x, z], r, keys })` = every tree, its disc, and how far out the floor
+  is refused; `hq.dev.carRun(id, { x, z, yaw })` = how far a car rolls from any spot. Measured in Disaster City (12-05, cloud probe): 1,250
+  trees, every one a trunk of 0.1 to 0.5 m (the big street palms' discs were 1.3 to 1.6 m round their crown's middle, now 0.3 m round
+  their foot); a taxi along a palm column on the beach (x 259) rolled 31 m and stopped at 1.7 m beside the trunks, now 60 m at 1.3 m.
 - THE COLLISION AUDIT: `ThreeRenderer.hq.dev.audit({ x, z, r, step, noLook, diff, list })` drops a ray every `step` m over a square,
   reads the drawn top, and asks the walker's own rules the same spot: `hole` (falls through a drawn top), `noair` (the air over it
   refused with nothing drawn beside), `ghost` (stands on nothing drawn), `thru` (walks through drawn mass), `wall` (open ground
