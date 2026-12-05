@@ -1442,3 +1442,12 @@ same everywhere in the game, stop using different rules for sewers", "the tile h
 - Probe: REPL (`playtest_handover.js ... --repl=<dir>`); a CPU raycast that skips the room must walk `ThreeRenderer.hq.dev.fwHolder()`'s
   scene (the walked room is not in `hq.dev.scene()`), call `THREE.Mesh.prototype.raycast` directly (room pieces have no-op raycast),
   and remember the ray ignores clip planes: check hits against `hq.dev.cut()`.
+
+## THE BOARD WITH NO GROUND (2026-12-05)
+Seen on the Shasta ski mountain: a fighter stood 3.6 m over the drawn slope. The walker had been set down (a probe's `--at`) 40 m
+outside the room's walked ground, in the trees' wall at its west edge, so `hqFieldFrame` cut a 24 x 24 board with no IN square at all
+(`field.seats` all '0'); `_encounterPlaceSeats` found no seat and both sides kept the old spawn rows (row 0 / row 23), on top of the
+hidden rock columns. Fix (data.js `hqFieldFrame`, third arg `_moved`): a terrain board with no seat square is laid again ONCE round the
+nearest walked square of the room's lattice (console: "the fight's board had no ground under the walker"). Scan: 235 rooms x 5 real
+walkable spots = 1,175 frames, none without ground before the fix, so only a walker off the walked ground (a teleport, a landing in a
+solid wall) meets it. Probe eval: feet = drawn ground after the fix (606 / 608 px).

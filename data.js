@@ -116217,7 +116217,7 @@ function hqRoundPieceFor(roomId, walker, feet, Lt, MX) {
     }
     return best;
 }
-function hqFieldFrame(roomId, feet) {
+function hqFieldFrame(roomId, feet, _moved) {
     const sq = hqFieldSquareFor(roomId);   // 2× EVERYWHERE: the lattice of the square this room fights on
     const Lt = hqFieldLattice(roomId, true, sq); if (!Lt || !Array.isArray(feet) || !feet.length || !feet[0]) return null;
     const FR = HQ_FIELD_RULES, C = Lt.C, MX = Math.max(1, FR.max | 0), MN = Math.max(1, FR.min | 0);
@@ -116261,6 +116261,25 @@ function hqFieldFrame(roomId, feet) {
         }
     }
     const R = hqFieldRaster(roomId, ax.o, az.o, ax.n, az.n, { feet: true, cell: sq }); if (!R) return null;
+    /* THE BOARD WITH NO GROUND (2026-12-05, a fighter stood 3.6 m over Shasta's slope): a walker set down outside the room's walked
+       ground (a teleport, a probe's spot, a landing in the trees' wall) framed a board with no square to stand on; the seating then
+       failed and both sides took the old spawn rows, on top of the hidden rock columns, in the air. The frame is laid again round the
+       nearest walked square of the room (once), so the fight always has ground under it. */
+    if (!_moved && Lt.kind === 'terrain' && !pfr && Lt.info && Array.isArray(Lt.info.cells) && !R.cells.some(row => row.some(c => c && c.in && !c.hazard && c.seat !== false))) {
+        const gx0 = Math.floor(pts[0].x), gy0 = Math.floor(pts[0].y), TC = Lt.info.cells;
+        let best = null;
+        for (let r = 1; r <= Math.max(Lt.w, Lt.h) && !best; r++) {
+            for (let gy = gy0 - r; gy <= gy0 + r; gy++) for (let gx = gx0 - r; gx <= gx0 + r; gx++) {
+                if (Math.max(Math.abs(gx - gx0), Math.abs(gy - gy0)) !== r) continue;
+                const c = TC[gy] && TC[gy][gx];
+                if (!c || !c.in || c.seat === false) continue;
+                const d = Math.hypot(gx - gx0, gy - gy0);
+                if (!best || d < best.d) best = { d, x: Lt.x0 + (gx + 0.5) * C, z: Lt.z0 + (gy + 0.5) * C };
+            }
+        }
+        if (best) { try { console.warn('[HQ] the fight\'s board had no ground under the walker: framed round the nearest walked square', best.d.toFixed(1), 'squares off'); } catch (e) {}
+                    return hqFieldFrame(roomId, [{ x: best.x, z: best.z }], true); }
+    }
     const W = R.W, H = R.H;
     const cl = (v, n) => Math.max(0, Math.min(n - 1, v));
     const cellOf = (p) => {
