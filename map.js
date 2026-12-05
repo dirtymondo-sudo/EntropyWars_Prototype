@@ -3560,10 +3560,9 @@
             const po = _hqPausePortrait(m, u);
             html += `<div class="hq-lo-stage" data-lo-stage="${_hqEsc(m.id)}"><div class="hq-lo-fallback${po && po.kind === 'sprite' ? ' sprite' : ''}"${po ? ` style="background-image:url('${po.url}')"` : ''}></div>${v.down ? '<i class="hq-pp-downstamp">DOWN</i>' : ''}</div>`;
             /* right: THE KIT, or the tier rack while ✎ EDIT is open */
-            html += `<div class="hq-lo-kit">`;
+            html += `<div class="hq-lo-kit${P.circuit === m.id ? ' rk-open' : ''}">`;
             if (P.circuit === m.id) {
-                html += `<div class="hq-lo-sec"><b>ABILITIES</b><button class="hq-btn hq-btn-xs on" data-party-act="circuit:${_hqEsc(m.id)}">◂ DONE</button></div>`;
-                html += _hqPauseCircuitHtml(m);
+                html += _hqPauseCircuitHtml(m);   // THE LOADOUT RACK (12-05): its own head carries ✓ DONE
             } else {
                 let spells = u && Array.isArray(u.spells) ? u.spells.filter(Boolean) : [];
                 if (!spells.length) {
@@ -3736,147 +3735,234 @@
             }
             return `<span class="hq-circ-aoe" title="${_hqEsc(shape.label)}" style="grid-template-columns:repeat(${cols}, 6px)">${cells.map(c => `<i${c ? ` class="${c}"` : ''}></i>`).join('')}</span>`;
         }
-        /* the race's FINISHER at the top of the rack (the most powerful first, the basic attack last) — read-only here */
-        function _hqPauseFinisherHtml(m) {
+        /* ══ THE LOADOUT RACK (mondo 2026-12-05: "near infinite scroll ... so wordy ... make this an actual functional spell /
+           equipment loadout fit for a AAA JRPG"; his OK on mock-up v1). ✎ EDIT turns the kit column into one window:
+           - THE HEAD, one line: the SP pips · SLOTS · DEFAULTS / RANDOM / CLEAR (red) · ✓ DONE (green). No rule notes.
+           - LEFT, what is ON: the slots in pick order (a click selects, ✕ takes it off), ALWAYS READY (the finisher, the basic
+             attack), PASSIVES and EQUIPMENT (the held gear) that are on.
+           - RIGHT, what can go on: one TAB a family (or a tier, the FAMILY | TIER switch), + PASSIVES, GEAR, LEARN, BORROW;
+             the tab's spells one line each (tier · name · state · SP). A click equips / takes off; an unlearned rung of the
+             family sits under the known ones (LEARN ▸ while a pick waits, else why it is shut).
+           - THE DETAIL, fixed at the foot: the row under the cursor, else the selected one (chips, numbers, the description,
+             and for an equipped spell its ⚙ upgrades as toggles). Then one line: LEARNED n OF m · NEXT PICK AT LEVEL x.
+           A name is never cut: _hqRkFit shrinks a name that does not fit (once a render, never a timer).
+           _hqPause.rkTab = the open tab, _hqPause.rkSel = the selected key. Viewer-local like every rack write (RULE #2). ══ */
+        function _hqRkFinisher(m) {
             const race = (m && m.meta && m.meta.race) || null;
-            let fin = null;
-            try { fin = race && typeof window.getFinisherDefForRace === 'function' ? window.getFinisherDefForRace(race, []) : null; } catch (e) { fin = null; }
-            if (!fin) return '';
-            const t = String(fin.type || 'anomaly').toLowerCase();
-            const tc = _HQ_TYPE_COLORS[t] || '#aaa';
-            return `<div class="hq-circ-fin" style="--cc:${tc}" title="${_hqEsc((fin.name || '') + ' — ' + (fin.tagline || ''))}"><i class="hq-circ-disc">${_hqEsc(fin.glyph || '☠')}</i><b>☠ FINISHER · ${_hqEsc(fin.name || '')}</b>`
-                + `<span><i class="hq-pp-type" style="--tc:${tc}">${_hqEsc(t.toUpperCase())}</i> ${_hqEsc(fin.tagline || '')}</span><em>FULL GAUGE + 1 AP</em></div>`;
+            try { return race && typeof window.getFinisherDefForRace === 'function' ? window.getFinisherDefForRace(race, []) : null; } catch (e) { return null; }
         }
-        function _hqPauseCircuitNodeHtml(m, row, C) {
-            /* one ability of a tier row: category disc + name + type chip / meta + the verdict */
-            const id = row.id, st = row.st, cost = row.cost;
-            const upOn = (C && C.ups && C.ups[id]) || [];   // THE UPGRADES (Phase 5): an upgraded spell reads its derived numbers + ⚙n
-            const sp = (upOn.length && typeof resolveSpellDef === 'function') ? resolveSpellDef(row.sp, upOn) : row.sp;
-            const cat = (sp && sp.kind === 'passive') ? { g: sp.icon || '◈', c: '#d9d2b8' } : sp ? (_HQ_CAT[sp.type] || _HQ_CAT.utility) : { g: '·', c: '#8a8270' };
+        function _hqRkCat(sp) { return (sp && sp.kind === 'passive') ? { g: sp.icon || '◈', c: '#d9d2b8' } : sp ? (_HQ_CAT[sp.type] || _HQ_CAT.utility) : { g: '·', c: '#8a8270' }; }
+        function _hqRkTier(id) { try { const t = (typeof spellTierOf === 'function') ? spellTierOf(id) : 0; return (typeof SPELL_TIER_NUMERALS !== 'undefined' && SPELL_TIER_NUMERALS[t]) || ''; } catch (e) { return ''; } }
+        /* one detail card (a <template> a row swaps in on hover) */
+        function _hqRkDetailHtml(m, C, key, o) {
+            const mid = _hqEsc(m.id);
+            if (key === 'fin') {
+                const fin = o.fin; const t = String(fin.type || 'anomaly').toLowerCase(); const tc = _HQ_TYPE_COLORS[t] || '#aaa';
+                return `<div class="rk-dmain"><h3><i class="rk-disc" style="--cc:${tc}">${_hqEsc(fin.glyph || '☠')}</i><b class="rk-nm">${_hqEsc(fin.name || '')}</b><i class="hq-pp-type" style="--tc:${tc}">${_hqEsc(t.toUpperCase())}</i></h3>`
+                    + `<div class="rk-dstats"><span>FINISHER</span><span>FULL GAUGE <b>+ 1 AP</b></span></div><p class="rk-ddesc">${_hqEsc(fin.tagline || '')}</p></div>`;
+            }
+            if (key === 'root') return `<div class="rk-dmain"><h3><i class="rk-disc" style="--cc:#e6e9f2">⚔</i><b class="rk-nm">Basic Attack</b></h3><div class="rk-dstats"><span>ALWAYS EQUIPPED</span><span>NO SLOT · NO SP</span></div></div>`;
+            const row = o.row || {};
+            const upOn = (C.ups && C.ups[key]) || [];
+            const base = row.sp || ((typeof getSpellById === 'function') ? getSpellById(key) : null);
+            const sp = (upOn.length && base && typeof resolveSpellDef === 'function') ? resolveSpellDef(base, upOn) : base;
+            if (!sp) return '';
+            const cat = _hqRkCat(sp);
             const aoe = _hqAoeTilesHtml(sp);
-            const verdict = st === 'equipped' ? ('✓ EQUIPPED' + (upOn.length ? ' · ⚙' + upOn.length : '')) : st === 'ok' ? `+${cost} SP` : st === 'slots' ? 'NO SLOT' : st === 'sp' ? `NEEDS ${cost} SP` : st === 'sealed' ? 'SEALED' : '';
             const src = _HQ_CIRC_SRC[row.source] || '';
-            const title = `${sp ? (sp.name || id) : id} — ${_HQ_CIRC_ST_NOTE[st] || ''}${sp ? ' — ' + _hqPauseSpellDesc(sp) : ''}`;
-            return `<button type="button" class="hq-circ-node st-${st}${src ? ' borrowed' : ''}" data-party-act="node:${_hqEsc(m.id)}:${_hqEsc(id)}"${st === 'sealed' ? ' disabled' : ''} title="${_hqEsc(title)}" style="--cc:${cat.c}">`
-                + `<i class="hq-circ-disc">${cat.g}</i>`
-                + `<b>${_hqEsc(sp ? (sp.name || id) : id)}</b>`
-                + `<span class="hq-circ-badges">${_hqSpellBadgesHtml(sp)}${src ? `<i class="hq-circ-src">${_hqEsc(src)}</i>` : ''}</span>`
-                + `<span class="hq-circ-meta">${_hqEsc(aoe ? _hqPauseSpellMeta(sp).replace(/ · AOE \d+/, '') : _hqPauseSpellMeta(sp))}</span>`
-                + `<em>${_hqEsc(verdict)}</em>${aoe}</button>`;
-        }
-        /* ══ STORY SPELL LEARNING (mondo 2026-11-25 — the plan's mock-up 1): THE SPELL PICK. The unit's families side by side,
-           lowest tier on top; a rung is KNOWN (green), OPEN (can be learned now — a click spends one pick) or LOCKED (the tier
-           below first, or its level). Never a forget / replace button: a learned spell stays learned (data.js hqLearnInfo /
-           hqPartyLearnSpell). Viewer-local like every rack write (RULE #2: the party is local). ══ */
-        function _hqPauseLearnHtml(m, I) {
-            if (!I) return '';
-            const P = _hqPause;
-            const open = !!I.picks || (P && P.learnOpen === m.id);
-            const head = I.picks
-                ? `<b class="due">${I.picks} SPELL${I.picks === 1 ? '' : 'S'} TO LEARN</b>`
-                : `<b>LEARNED ${I.knownCount} OF ${I.total}</b>`;
-            const sub = I.left <= 0 ? 'EVERY SPELL LEARNED' : (I.nextAt ? `NEXT PICK AT LEVEL ${I.nextAt}` : '');
-            let html = `<div class="hq-learn${I.picks ? ' due' : ''}"><div class="hq-learn-bar">${head}<span>KNOWS ${I.knownCount} OF ${I.total}${sub ? ' · ' + sub : ''}</span>`
-                + (I.picks ? '' : `<button class="hq-btn hq-btn-xs" data-party-act="learnview:${_hqEsc(m.id)}">${open ? '◂ HIDE' : 'ALL SPELLS ▸'}</button>`) + `</div>`;
-            if (!open) return html + `</div>`;
-            if (I.picks) html += `<p class="hq-learn-note">PICK ONE · CLIMB EACH FAMILY LOWEST TIER FIRST · TIER III OPENS AT LEVEL 16, TIER IV AT 32 · NOTHING IS EVER FORGOTTEN</p>`;
-            html += `<div class="hq-learn-grid">`;
-            I.families.forEach(F => {
-                html += `<div class="hq-learn-fam" style="--fam:${_hqEsc(F.color)}"><div class="hq-learn-famhead"><b>${_hqEsc(F.glyph)} ${_hqEsc(String(F.name).toUpperCase())}</b><i>${F.known} / ${F.rows.length}</i></div>`;
-                if (!F.own) html += `<div class="hq-learn-taught">TAUGHT${F.from ? ' BY ' + _hqEsc(String(F.from).toUpperCase()) : ''}</div>`;
-                F.rows.forEach(x => {
-                    const sp = x.sp || {};
-                    const can = x.st === 'open' && I.picks > 0;
-                    const tag = x.st === 'known' ? '✓' : x.st === 'locked' ? (x.why || 'LOCKED') : (I.picks ? 'LEARN ▸' : 'NEXT PICK');
-                    const title = `${sp.name || x.id} — TIER ${x.numeral}${sp.kind === 'passive' ? ' · PASSIVE' : ''} — ${_hqPauseSpellDesc(sp)}`;
-                    html += `<button type="button" class="hq-learn-rung st-${x.st}${can ? ' can' : ''}" data-party-act="learn:${_hqEsc(m.id)}:${_hqEsc(x.id)}"${can ? '' : ' disabled'} title="${_hqEsc(title)}">`
-                        + `<b>${_hqEsc(sp.name || x.id)}${sp.kind === 'passive' ? ' ◈' : ''}</b><i>${_hqEsc(x.numeral)}</i><em>${_hqEsc(tag)}</em></button>`;
+            const meta = _hqPauseSpellMeta(sp);
+            const tier = _hqRkTier(key);
+            const stats = (meta ? meta.split(' · ') : []).map(s => { const mm = /^(.*?)\s*(\S+)$/.exec(s); return mm && /\d/.test(mm[2]) ? (/MP$/.test(s) ? `<span>MP <b>${_hqEsc(s.replace(/ MP$/, ''))}</b></span>` : `<span>${_hqEsc(mm[1])} <b>${_hqEsc(mm[2])}</b></span>`) : `<span><b>${_hqEsc(s)}</b></span>`; });
+            if (sp.apCost != null) stats.splice(1, 0, `<span>AP <b>${sp.apCost | 0}</b></span>`);
+            if (tier) stats.push(`<span>TIER <b>${_hqEsc(tier)}</b></span>`);
+            const st = row.st;
+            const verdict = st === 'slots' ? 'NO SLOT FREE' : st === 'sp' ? `NEEDS ${row.cost} SP` : st === 'sealed' ? 'SEALED IN THIS MODE' : st === 'locked' ? (o.why || 'LOCKED') : '';
+            let html = `<div class="rk-dmain"><h3><i class="rk-disc" style="--cc:${cat.c}">${cat.g}</i><b class="rk-nm">${_hqEsc(sp.name || key)}</b>${_hqSpellBadgesHtml(sp)}${src ? `<i class="hq-circ-src">${_hqEsc(src)}</i>` : ''}</h3>`
+                + `<div class="rk-dstats">${stats.join('')}${aoe}${verdict ? `<em class="bad">${_hqEsc(verdict)}</em>` : ''}</div>`
+                + `<p class="rk-ddesc">${_hqEsc(_hqPauseSpellDesc(sp))}</p></div>`;
+            const E = (C.upgrades || []).find(x => x.id === key);
+            if (E) {
+                html += `<div class="rk-dups"><div class="rk-cap"><span>⚙ UPGRADES</span><span>${E.on.length} / ${C.upMax || 2}</span></div>`;
+                E.rows.forEach(u => {
+                    const on = u.st === 'on', ok = u.st === 'ok', r = u.row || {};
+                    html += `<button type="button" class="rk-up${on ? ' on' : ok ? '' : ' no'}" data-party-act="upg:${mid}:${_hqEsc(E.id)}:${_hqEsc(u.id)}"${on || ok ? '' : ' disabled'} title="${_hqEsc((r.desc || '') + (u.note ? ' — ' + u.note : ''))}"><b class="rk-nm">${on ? '✓' : '+'} ${_hqEsc(r.name || u.id)}</b><em>${u.cost} SP</em></button>`;
                 });
                 html += `</div>`;
-            });
-            html += `</div></div>`;
+            }
             return html;
         }
         function _hqPauseCircuitHtml(m) {
             const C = (typeof window.hqPartyTreeCircuit === 'function') ? window.hqPartyTreeCircuit(m) : null;
-            if (!C) return `<div class="hq-circ"><p class="hq-panel-note">This vessel has no spells to pick — its abilities are fixed.</p><div class="hq-panel-actions"><button class="hq-btn hq-btn-sm" data-party-act="circuit:${_hqEsc(m.id)}">◂ DONE</button></div></div>`;
-            const P = _hqPause;
+            const mid = _hqEsc(m.id);
+            if (!C) return `<div class="rk"><div class="rk-hd"><b class="rk-title">ABILITIES</b><span class="rk-tools"><button class="hq-btn hq-btn-sm rk-done" data-party-act="circuit:${mid}">✓ DONE</button></span></div><p class="rk-none">THIS UNIT'S ABILITIES ARE FIXED</p></div>`;
+            const P = _hqPause || {};
+            const I = C.learn || null;
             const spMax = C.spMax || 16, spUsed = C.spUsed || 0;
-            let html = `<div class="hq-circ">`;
-            html += `<div class="hq-circ-bar"><b>SPELLS</b><span class="hq-circ-sp" title="Spell Points: Tier I–IV costs 1–4">${Array.from({ length: spMax }, (_, i) => `<i${i < spUsed ? ' class="on"' : ''}></i>`).join('')}</span><span class="hq-circ-count">SP ${spUsed} / ${spMax}</span><span class="hq-circ-count">${C.used} / ${C.cap} SLOTS</span>`
-                + `<span class="hq-circ-tools"><button class="hq-btn hq-btn-xs" data-party-act="spelldef:${_hqEsc(m.id)}" title="The race's default kit, trimmed to the budget">DEFAULTS</button><button class="hq-btn hq-btn-xs" data-party-act="spellrnd:${_hqEsc(m.id)}">RANDOM</button><button class="hq-btn hq-btn-xs danger" data-party-act="spellclr:${_hqEsc(m.id)}"${C.used ? '' : ' disabled'}>CLEAR</button><button class="hq-btn hq-btn-sm" data-party-act="circuit:${_hqEsc(m.id)}">◂ DONE</button></span></div>`;
-            html += C.learn
-                ? `<p class="hq-circ-note">EQUIP WHAT THIS UNIT KNOWS · TIER I–IV COSTS 1–4 SP · ${C.cap} SLOTS · ${spMax} SP AT LEVEL ${C.learn.lvl} · PASSIVES / GEAR: +1 / +2 IN ⚙ UPGRADES</p>`
-                : `<p class="hq-circ-note">ANY ABILITY, ANY TIER · TIER I–IV COSTS 1–4 SP · ${C.cap} SLOTS · ${spMax} SP · PASSIVES / GEAR: NO CAP, +1 / +2 IN ⚙ UPGRADES${C.borrows ? ' · ADAPTABLE: BORROWS ANY OTHER RACE\'S ABILITY' : ''}</p>`;
-            if (C.learn) html += _hqPauseLearnHtml(m, C.learn);
-            if (C.unplaced.length) html += `<p class="hq-circ-note bad">${C.unplaced.length} ABILIT${C.unplaced.length === 1 ? 'Y' : 'IES'} ON THE RECORD NO LONGER FIT THIS UNIT (${_hqEsc(C.unplaced.join(', '))}) — THEY ARE DROPPED AT THE NEXT WRITE</p>`;
-            html += _hqPauseFinisherHtml(m);
-            /* THE RACK BY FAMILY (SPELL_LIBRARY_PLAN.md §9 row 7, Phase 7): the FOLD — a row per family (the default; C.families,
-               the race's families first) or a row per tier; the choice is the forge's own (localStorage 'ew_rack_group') */
             const fold = _hqRackFold();
-            html += `<div class="hq-circ-fold"><span>FOLD</span>${[['family', 'BY FAMILY'], ['tier', 'BY TIER']].map(([k, l]) => `<button type="button" class="hq-btn hq-btn-xs${fold === k ? ' on' : ''}" data-party-act="fold:${_hqEsc(m.id)}:${k}" aria-pressed="${fold === k}">${l}</button>`).join('')}</div>`;
-            html += `<div class="hq-circ-tiers">`;
-            if (fold === 'family' && C.families) {
-                C.families.forEach(G => {
-                    html += `<div class="hq-circ-tier-row hq-circ-fam${G.own ? ' own' : ''}" style="--fam:${_hqEsc(G.color)}"><div class="hq-circ-head" title="${_hqEsc(G.name + (G.desc ? ' — ' + G.desc : ''))}"><b>${_hqEsc(G.glyph)} ${_hqEsc(String(G.name).toUpperCase())}</b><i>${G.rows.filter(r => r.st === 'equipped').length ? G.rows.filter(r => r.st === 'equipped').length + ' ON' : ''}</i></div><div class="hq-circ-row-nodes">`;
-                    G.rows.forEach(row => { html += _hqPauseCircuitNodeHtml(m, row, C); });
-                    html += `</div></div>`;
-                });
-                if (C.borrowAll) html += `<div class="hq-circ-tier-row hq-circ-fam"><div class="hq-circ-head"><b>＋ BORROW</b><i>ANY TIER</i></div><div class="hq-circ-row-nodes"><button type="button" class="hq-circ-borrow${P && P.socket === C.borrowAll.key ? ' on' : ''}" data-party-act="node:${_hqEsc(m.id)}:${C.borrowAll.key}"${C.borrowAll.count ? '' : ' disabled'} title="Borrow from any other race's family, family by family">＋ BORROW · ${C.borrowAll.count}</button></div></div>`;
-            } else C.tiers.forEach(T => {
-                html += `<div class="hq-circ-tier-row t${T.tier}"><div class="hq-circ-head"><b>TIER ${_hqEsc(T.numeral)}</b><i>${T.cost} SP</i></div><div class="hq-circ-row-nodes">`;
-                T.rows.forEach(row => { html += _hqPauseCircuitNodeHtml(m, row, C); });
-                if (T.borrow) html += `<button type="button" class="hq-circ-borrow${P && P.socket === T.borrow ? ' on' : ''}" data-party-act="node:${_hqEsc(m.id)}:${_hqEsc(T.borrow)}"${T.borrowCount ? '' : ' disabled'} title="Borrow any other race's ability of Tier ${_hqEsc(T.numeral)}">＋ BORROW · ${T.borrowCount}</button>`;
-                if (!T.rows.length && !T.borrow) html += `<span class="hq-circ-none">NOTHING AT THIS TIER</span>`;
-                html += `</div></div>`;
+            /* every row by id: the rack's own rows, then the unlearned rungs */
+            const rowOf = {};
+            (C.families || []).forEach(G => G.rows.forEach(r => { rowOf[r.id] = r; }));
+            C.tiers.forEach(T => T.rows.forEach(r => { if (!rowOf[r.id]) rowOf[r.id] = r; }));
+            ((C.passives && C.passives.rows) || []).forEach(r => { rowOf[r.id] = r; });
+            const isGear = (r) => _hqLoGearOf(r);
+            const pasRows = ((C.passives && C.passives.rows) || []).filter(r => !isGear(r));
+            const gearRows = ((C.passives && C.passives.rows) || []).filter(isGear);
+            const eq = C.equipped || [];
+            const eqSpells = eq.filter(id => { const r = rowOf[id]; const sp = r ? r.sp : null; return !(sp && sp.kind === 'passive'); });
+            const eqPas = pasRows.filter(r => r.st === 'equipped');
+            const eqGear = gearRows.filter(r => r.st === 'equipped');
+            /* THE TABS */
+            const tabs = [];
+            if (fold === 'family') {
+                const seen = new Set();
+                (C.families || []).forEach(G => { seen.add(G.fam || ''); tabs.push({ key: 'fam~' + (G.fam || ''), glyph: G.glyph, name: G.name, color: G.color, fam: G.fam, rows: G.rows }); });
+                if (I) I.families.forEach(F => { if (!seen.has(F.fam || '')) { seen.add(F.fam || ''); tabs.push({ key: 'fam~' + (F.fam || ''), glyph: F.glyph, name: F.name, color: F.color, fam: F.fam, rows: [] }); } });
+                if (C.borrowAll) tabs.push({ key: 'borrow', glyph: '＋', name: 'Borrow', borrow: C.borrowAll.key, count: C.borrowAll.count });
+            } else {
+                C.tiers.slice().reverse().forEach(T => { if (T.rows.length || T.borrow) tabs.push({ key: 'tier~' + T.tier, glyph: '', name: 'Tier ' + T.numeral, tier: T, rows: T.rows }); });
+            }
+            if (pasRows.length) tabs.push({ key: 'pas', glyph: '◈', name: 'Passives', rows: pasRows });
+            if (gearRows.length) tabs.push({ key: 'gear', glyph: '⚙', name: 'Gear', rows: gearRows });
+            if (I) tabs.push({ key: 'learn', glyph: '✦', name: 'Learn', learn: true });
+            let tabKey = P.rkTab;
+            if (!tabs.some(t => t.key === tabKey)) tabKey = (I && I.picks) ? 'learn' : (tabs[0] ? tabs[0].key : '');
+            if (P.socket) tabKey = (fold === 'family' && C.borrowAll) ? 'borrow' : tabKey;
+            const tab = tabs.find(t => t.key === tabKey) || null;
+            /* the selected key + the detail templates */
+            const fin = _hqRkFinisher(m);
+            const tpl = {};
+            const addTpl = (key, o) => { if (!tpl[key]) tpl[key] = _hqRkDetailHtml(m, C, key, o || {}); };
+            let sel = P.rkSel;
+            if (!(sel && (rowOf[sel] || sel === 'fin' || sel === 'root'))) sel = eqSpells[0] || (fin ? 'fin' : 'root');
+            /* THE HEAD */
+            let html = `<div class="rk">`;
+            html += `<div class="rk-hd"><b class="rk-title">ABILITIES</b>`
+                + `<span class="rk-sp" title="Spell Points">${Array.from({ length: spMax }, (_, i) => `<i${i < spUsed ? ' class="on"' : ''}></i>`).join('')}</span>`
+                + `<span class="rk-num"><small>SP</small>${spUsed}/${spMax}</span><span class="rk-num"><small>SLOTS</small>${C.used}/${C.cap}</span>`
+                + `<span class="rk-tools"><button class="hq-btn hq-btn-xs" data-party-act="spelldef:${mid}">DEFAULTS</button><button class="hq-btn hq-btn-xs" data-party-act="spellrnd:${mid}">RANDOM</button><button class="hq-btn hq-btn-xs danger" data-party-act="spellclr:${mid}"${C.used ? '' : ' disabled'}>CLEAR</button><button class="hq-btn hq-btn-sm rk-done" data-party-act="circuit:${mid}">✓ DONE</button></span></div>`;
+            if (C.unplaced.length) html += `<p class="rk-warn">NO LONGER FITS, DROPPED ON THE NEXT CHANGE: ${_hqEsc(C.unplaced.map(id => { const s = (typeof getSpellById === 'function') ? getSpellById(id) : null; return s ? s.name : id; }).join(', '))}</p>`;
+            html += `<div class="rk-body">`;
+            /* LEFT: what is on */
+            const fixRow = (key, glyph, color, name, tag, xAct) => `<div class="rk-fix${sel === key ? ' sel' : ''}" role="button" tabindex="0" data-rk-key="${_hqEsc(key)}" data-party-act="rksel:${mid}:${_hqEsc(key)}" style="--cc:${color}"><i class="rk-disc">${glyph}</i><b class="rk-nm">${_hqEsc(name)}</b><em>${tag}</em>${xAct ? `<button type="button" class="rk-x" data-party-act="${xAct}" title="Take off">✕</button>` : ''}</div>`;
+            html += `<div class="rk-eq"><div class="rk-cap"><span>EQUIPPED</span></div>`;
+            eqSpells.forEach((id, i) => {
+                const r = rowOf[id] || { id, sp: (typeof getSpellById === 'function') ? getSpellById(id) : null, st: 'equipped', cost: 0 };
+                const sp = r.sp; const cat = _hqRkCat(sp);
+                const upN = (C.ups && C.ups[id]) ? C.ups[id].length : 0;
+                const upSp = (upN && typeof spellUpgradesSpOf === 'function') ? spellUpgradesSpOf(C.ups, id) : 0;
+                addTpl(id, { row: r });
+                html += `<div class="rk-slot${sel === id ? ' sel' : ''}" role="button" tabindex="0" data-rk-key="${_hqEsc(id)}" data-party-act="rksel:${mid}:${_hqEsc(id)}" style="--cc:${cat.c}"><i class="rk-n">${i + 1}</i><i class="rk-disc">${cat.g}</i><b class="rk-nm">${_hqEsc(sp ? (sp.name || id) : id)}</b><em>${(r.cost || 0) + upSp} SP${upN ? ' ⚙' + upN : ''}</em><button type="button" class="rk-x" data-party-act="node:${mid}:${_hqEsc(id)}" title="Take off">✕</button></div>`;
             });
-            /* ◈ THE PASSIVES (SPELL_LIBRARY_PLAN.md Phase 4): passive / gear rows under the tiers — a slot + their tier's SP each, no cap (2026-10-06) */
-            if (C.passives && C.passives.rows.length) {
-                html += `<div class="hq-circ-tier-row tpas"><div class="hq-circ-head"><b>◈ PASSIVES</b><i>${C.passives.used} EQUIPPED</i></div><div class="hq-circ-row-nodes">`;
-                C.passives.rows.forEach(row => { html += _hqPauseCircuitNodeHtml(m, row, C); });
-                html += `</div></div>`;
+            for (let i = 0; i < Math.max(0, C.cap - C.used); i++) html += `<div class="rk-slot empty"><i class="rk-n">${eqSpells.length + i + 1}</i><i></i><b>EMPTY</b></div>`;
+            html += `<div class="rk-cap"><span>ALWAYS READY</span></div>`;
+            if (fin) { const t = String(fin.type || 'anomaly').toLowerCase(); addTpl('fin', { fin }); html += fixRow('fin', _hqEsc(fin.glyph || '☠'), _HQ_TYPE_COLORS[t] || '#aaa', fin.name || '', 'FINISHER'); }
+            addTpl('root', {}); html += fixRow('root', '⚔', '#e6e9f2', 'Basic Attack', 'FREE');
+            if (eqPas.length) {
+                html += `<div class="rk-cap"><span>PASSIVES</span><span>${eqPas.length}</span></div>`;
+                eqPas.forEach(r => { const sp = r.sp || {}; addTpl(r.id, { row: r }); html += fixRow(r.id, _hqEsc(sp.icon || '◈'), '#d9d2b8', sp.name || r.id, r.cost + ' SP', `node:${mid}:${_hqEsc(r.id)}`); });
             }
-            /* ⚙ THE UPGRADES (SPELL_LIBRARY_PLAN.md §6.3, Phase 5): each equipped spell that takes upgrades, its allowed upgrades as
-               toggles (own SP price each, at most 2 per spell, one of a kind per group); the line shows the upgraded numbers */
-            if (C.upgrades && C.upgrades.length) {
-                html += `<div class="hq-circ-ups"><div class="hq-circ-head"><b>⚙ UPGRADES</b><i>AT MOST ${C.upMax || 2} PER SPELL · EACH ITS OWN SP</i></div>`;
-                C.upgrades.forEach(E => {
-                    const d = E.derived || E.sp;
-                    html += `<div class="hq-circ-uprow"><div class="hq-circ-upname"><b>${_hqEsc((E.sp && E.sp.name) || E.id)}</b><span>${_hqEsc(_hqPauseSpellMeta(d))}${E.on.length ? ` · ⚙ ${E.on.length} / ${C.upMax || 2} · +${E.upSp} SP` : ''}</span></div><div class="hq-circ-upbtns">`;
-                    E.rows.forEach(u => {
-                        const on = u.st === 'on', ok = u.st === 'ok', row = u.row || {};
-                        html += `<button type="button" class="hq-circ-up${on ? ' on' : ok ? '' : ' no'}" data-party-act="upg:${_hqEsc(m.id)}:${_hqEsc(E.id)}:${_hqEsc(u.id)}"${on || ok ? '' : ' disabled'} title="${_hqEsc((row.desc || '') + ' — ' + (u.note || ''))}"><i>${_hqEsc(row.glyph || '⚙')}</i><b>${_hqEsc(row.name || u.id)}</b><em>${on ? '✓ ' : '+'}${u.cost} SP</em></button>`;
-                    });
-                    html += `</div></div>`;
-                });
-                html += `</div>`;
-            }
-            html += `</div><div class="hq-circ-root"><i>⚔</i><b>BASIC ATTACK</b><span>ALWAYS EQUIPPED · FREE</span></div>`;
-            /* THE BORROW PICKER (the Adaptable passive's ＋ BORROW): every other race's ability of that tier, a search, a row per ability */
-            if (C.borrows && P && P.socket) {
+            html += `<div class="rk-cap"><span>EQUIPMENT</span><span>${eqGear.length} HELD</span></div>`;
+            if (!eqGear.length) html += `<div class="rk-slot empty"><i></i><i></i><b>NONE</b></div>`;
+            eqGear.forEach(r => { const sp = r.sp || {}; addTpl(r.id, { row: r }); html += fixRow(r.id, _hqEsc(sp.icon || '◈'), '#c8b07a', sp.name || r.id, r.cost + ' SP', `node:${mid}:${_hqEsc(r.id)}`); });
+            html += `</div>`;
+            /* RIGHT: the tabs + the open tab's list */
+            html += `<div class="rk-side"><div class="rk-tabs">`;
+            tabs.forEach(t => {
+                const on = t.rows ? t.rows.filter(r => r.st === 'equipped').length : 0;
+                const cnt = t.learn ? (I.picks ? I.picks + ' TO LEARN' : '') : t.borrow ? String(t.count) : (t.rows && t.rows.length ? on + '/' + t.rows.length : '');
+                html += `<button type="button" class="rk-tab${t.key === tabKey ? ' on' : ''}${t.learn && I.picks ? ' due' : ''}" data-party-act="rktab:${mid}:${_hqEsc(t.key)}" style="--fam:${_hqEsc(t.color || '#e8e4d8')}">${t.glyph ? `<span class="rk-tg">${_hqEsc(t.glyph)}</span>` : ''}<span>${_hqEsc(t.name)}</span>${cnt ? `<i>${_hqEsc(cnt)}</i>` : ''}</button>`;
+            });
+            html += `<span class="rk-fold">${[['family', 'FAMILY'], ['tier', 'TIER']].map(([k, l]) => `<button type="button" class="${fold === k ? 'on' : ''}" data-party-act="fold:${mid}:${k}" aria-pressed="${fold === k}">${l}</button>`).join('')}</span></div>`;
+            html += `<div class="rk-list">`;
+            const listRow = (r, o) => {
+                o = o || {};
+                const sp = r.sp || {};
+                const cat = o.locked ? { g: '·', c: '#555' } : _hqRkCat(sp);
+                const st = o.lst || r.st;
+                const stTx = st === 'equipped' ? '✓ ON' : st === 'ok' ? '' : st === 'slots' ? 'NO SLOT' : st === 'sp' ? 'NEEDS ' + r.cost + ' SP' : st === 'sealed' ? 'SEALED' : st === 'open' ? (I && I.picks ? 'LEARN ▸' : 'NEXT PICK') : st === 'locked' ? (o.why || 'LOCKED') : '';
+                const act = st === 'open' ? `learn:${mid}:${_hqEsc(r.id)}` : `node:${mid}:${_hqEsc(r.id)}`;
+                const can = st === 'open' ? !!(I && I.picks) : !(st === 'sealed' || st === 'locked');
+                addTpl(r.id, { row: r, why: o.why });
+                const cost = r.cost != null ? r.cost : ((typeof spellSpCost === 'function') ? spellSpCost(r.id) : '');
+                return `<button type="button" class="rk-row st-${st}" data-rk-key="${_hqEsc(r.id)}" data-party-act="${act}"${can ? '' : ' disabled'} style="--cc:${cat.c}"><i class="rk-tier">${_hqEsc(_hqRkTier(r.id))}</i><i class="rk-disc">${cat.g}</i><b class="rk-nm">${_hqEsc(sp.name || r.id)}</b><span class="rk-st">${_hqEsc(stTx)}</span><em>${cost} SP</em></button>`;
+            };
+            if (P.socket && C.borrows) {
+                /* THE BORROW PICKER, in the list: every other race's ability (of that tier), a search, a row each */
                 const key = P.socket;
-                const t = parseInt(String(key).replace(/^B/, ''), 10) || 0;   // 0 = every tier (the rack by family)
-                const numeral = (typeof SPELL_TIER_NUMERALS !== 'undefined' && SPELL_TIER_NUMERALS[t]) || String(t);
+                const t = parseInt(String(key).replace(/^B/, ''), 10) || 0;
                 const pool = (typeof window.hqPartySocketPool === 'function') ? window.hqPartySocketPool(m, key) : [];
                 const q = String(P.sockQ || '').trim().toLowerCase();
                 const rows = q ? pool.filter(x => ((x.sp.name || '') + ' ' + (x.sp.desc || '') + ' ' + (x.sp.school || '') + ' ' + (x.sp.type || '') + ' ' + (x.sp.spellType || '') + ' ' + (x.famName || '')).toLowerCase().includes(q)) : pool;
-                html += `<div class="hq-circ-picker"><div class="hq-circ-bar"><b>BORROW · ${t ? 'TIER ' + _hqEsc(numeral) + ' · ANY OTHER RACE' : 'BY FAMILY · ANY OTHER RACE\'S FAMILY'}</b><span class="hq-circ-count">${t ? t + ' SP' : '1–4 SP'} · ${rows.length} / ${pool.length}</span><input type="search" class="hq-circ-search" data-circ-search="1" placeholder="SEARCH THE POOL" value="${_hqEsc(P.sockQ || '')}" autocomplete="off"><span class="hq-circ-tools"><button class="hq-btn hq-btn-sm" data-party-act="sockclose">✕ CLOSE</button></span></div>`;
-                if (!pool.length) html += `<p class="hq-panel-note">Nothing to borrow at this tier.</p>`;
-                else if (!rows.length) html += `<p class="hq-panel-note">Nothing matches.</p>`;
-                else {
-                    html += `<div class="hq-circ-pool">`;
-                    let lastFam = null;   // THE BORROW PICKER BY FAMILY (Phase 7): a header per family
-                    rows.forEach(x => {
-                        if (x.fam !== lastFam) { lastFam = x.fam; html += `<div class="hq-circ-famhead" style="--fam:${_hqEsc(x.famColor || '#8a8270')}"><b>${_hqEsc(x.famGlyph || '◇')}</b> ${_hqEsc(String(x.famName || 'Unsorted').toUpperCase())}</div>`; }
-                        const sp = x.sp; const cat = _HQ_CAT[sp.type] || _HQ_CAT.utility; const tc = _HQ_TYPE_COLORS[sp.spellType] || '#aaa';
-                        html += `<button type="button" class="hq-circ-row${x.equipped ? ' on' : ''}" data-party-act="sock:${_hqEsc(m.id)}:${_hqEsc(key)}:${_hqEsc(x.id)}"${x.equipped ? ' disabled' : ''} style="--cc:${cat.c}"><i class="hq-circ-disc">${cat.g}</i><b>${_hqEsc(sp.name || x.id)}</b><span>${_hqTypeShown(sp) ? `<i class="hq-pp-type" style="--tc:${tc}">${_hqEsc(String(sp.spellType).toUpperCase())}</i> ` : ''}<i class="hq-circ-tier">${t ? '' : _hqEsc(x.tier) + ' · '}RACE</i> ${_hqEsc(_hqPauseSpellMeta(sp))}</span><p>${_hqEsc(_hqPauseSpellDesc(sp))}</p><em>${x.equipped ? 'EQUIPPED' : 'BORROW ▸'}</em></button>`;
+                html += `<div class="rk-pick"><input type="search" class="hq-circ-search" data-circ-search="1" placeholder="SEARCH" value="${_hqEsc(P.sockQ || '')}" autocomplete="off"><i>${rows.length} / ${pool.length}</i><button class="hq-btn hq-btn-xs" data-party-act="sockclose">✕ CLOSE</button></div>`;
+                if (!rows.length) html += `<p class="rk-none">${pool.length ? 'NOTHING MATCHES' : 'NOTHING TO BORROW'}</p>`;
+                let lastFam = null;
+                rows.forEach(x => {
+                    if (x.fam !== lastFam) { lastFam = x.fam; html += `<div class="rk-famhead" style="--fam:${_hqEsc(x.famColor || '#8a8270')}">${_hqEsc(x.famGlyph || '◇')} ${_hqEsc(String(x.famName || 'Unsorted').toUpperCase())}</div>`; }
+                    const sp = x.sp; const cat = _hqRkCat(sp);
+                    addTpl(x.id, { row: { id: x.id, sp, st: x.equipped ? 'equipped' : 'ok', source: 'borrowRace', cost: (typeof spellSpCost === 'function') ? spellSpCost(x.id) : t } });
+                    html += `<button type="button" class="rk-row st-${x.equipped ? 'equipped' : 'ok'}" data-rk-key="${_hqEsc(x.id)}" data-party-act="sock:${mid}:${_hqEsc(key)}:${_hqEsc(x.id)}"${x.equipped ? ' disabled' : ''} style="--cc:${cat.c}"><i class="rk-tier">${_hqEsc(_hqRkTier(x.id))}</i><i class="rk-disc">${cat.g}</i><b class="rk-nm">${_hqEsc(sp.name || x.id)}</b><span class="rk-st">${x.equipped ? '✓ ON' : 'BORROW ▸'}</span><em>${(typeof spellSpCost === 'function') ? spellSpCost(x.id) : t} SP</em></button>`;
+                });
+            } else if (tab && tab.learn) {
+                /* LEARN: every family side by side, lowest tier on top (STORY SPELL LEARNING, 2026-11-25) */
+                html += `<div class="rk-learn">`;
+                I.families.forEach(F => {
+                    html += `<div class="rk-lfam" style="--fam:${_hqEsc(F.color)}"><div class="rk-lhead"><b class="rk-nm">${_hqEsc(F.glyph)} ${_hqEsc(F.name)}</b><i>${F.known}/${F.rows.length}</i></div>`;
+                    F.rows.forEach(x => {
+                        const can = x.st === 'open' && I.picks > 0;
+                        const tag = x.st === 'known' ? '✓' : x.st === 'locked' ? (x.why || 'LOCKED') : (I.picks ? 'LEARN ▸' : 'NEXT PICK');
+                        addTpl(x.id, { row: rowOf[x.id] || { id: x.id, sp: x.sp, st: x.st === 'known' ? 'ok' : x.st, cost: (typeof spellSpCost === 'function') ? spellSpCost(x.id) : x.tier }, why: x.why });
+                        html += `<button type="button" class="rk-rung st-${x.st}${can ? ' can' : ''}" data-rk-key="${_hqEsc(x.id)}" data-party-act="learn:${mid}:${_hqEsc(x.id)}"${can ? '' : ' disabled'}><i class="rk-tier">${_hqEsc(x.numeral)}</i><b class="rk-nm">${_hqEsc((x.sp && x.sp.name) || x.id)}</b><em>${_hqEsc(tag)}</em></button>`;
                     });
                     html += `</div>`;
-                }
+                });
                 html += `</div>`;
+            } else if (tab && tab.key === 'borrow') {
+                html += `<button type="button" class="rk-row st-ok" data-party-act="node:${mid}:${_hqEsc(tab.borrow)}"${tab.count ? '' : ' disabled'} style="--cc:#e8e4d8"><i class="rk-tier"></i><i class="rk-disc">＋</i><b class="rk-nm">Browse other families</b><span class="rk-st">${tab.count} SPELLS</span><em></em></button>`;
+            } else if (tab) {
+                tab.rows.forEach(r => { html += listRow(r); });
+                /* the family's rungs not learned yet, under the known ones */
+                if (tab.fam !== undefined && I) {
+                    const F = I.families.find(x => (x.fam || '') === (tab.fam || ''));
+                    if (F) F.rows.filter(x => x.st !== 'known' && !rowOf[x.id]).forEach(x => { html += listRow({ id: x.id, sp: x.sp, st: x.st, cost: (typeof spellSpCost === 'function') ? spellSpCost(x.id) : x.tier }, { lst: x.st, why: x.why, locked: x.st === 'locked' }); });
+                }
+                if (tab.tier && tab.tier.borrow) html += `<button type="button" class="rk-row st-ok" data-party-act="node:${mid}:${_hqEsc(tab.tier.borrow)}"${tab.tier.borrowCount ? '' : ' disabled'} style="--cc:#e8e4d8"><i class="rk-tier"></i><i class="rk-disc">＋</i><b class="rk-nm">Borrow</b><span class="rk-st">${tab.tier.borrowCount} SPELLS</span><em>${tab.tier.cost} SP</em></button>`;
+                if (!tab.rows.length && !(tab.fam !== undefined && I)) html += `<p class="rk-none">NOTHING HERE</p>`;
             }
+            html += `</div></div></div>`;
+            /* THE DETAIL + the learning line */
+            addTpl(sel, sel === 'fin' ? { fin } : { row: rowOf[sel] });
+            html += `<div class="rk-det" data-rk-sel="${_hqEsc(sel)}">${tpl[sel] || ''}</div>`;
+            if (I) html += `<div class="rk-foot"><span>LEARNED ${I.knownCount} OF ${I.total}${I.left <= 0 ? ' · EVERY SPELL LEARNED' : I.picks ? ` · <em>${I.picks} TO LEARN</em>` : (I.nextAt ? ' · NEXT PICK AT LEVEL ' + I.nextAt : '')}</span></div>`;
+            html += `<div class="rk-tpls" hidden>${Object.keys(tpl).map(k => `<template data-rk-tpl="${_hqEsc(k)}">${tpl[k]}</template>`).join('')}</div>`;
             html += `</div>`;
             return html;
+        }
+        /* THE DETAIL ON HOVER: a row's template into the detail box; off the rows, the selected one comes back */
+        function _hqRkShow(key) {
+            const det = document.querySelector('#hqPause .rk-det'); if (!det) return;
+            const k = key || det.getAttribute('data-rk-sel');
+            if (det.getAttribute('data-rk-on') === k) return;
+            let t = null;
+            document.querySelectorAll('#hqPause template[data-rk-tpl]').forEach(x => { if (x.getAttribute('data-rk-tpl') === k) t = x; });
+            if (!t) return;
+            det.innerHTML = t.innerHTML; det.setAttribute('data-rk-on', k);
+            _hqRkFit(det);
+        }
+        document.addEventListener('mouseover', (e) => {
+            if (!_hqPause || !e.target || !e.target.closest) return;
+            const rk = e.target.closest('#hqPause .rk'); if (!rk) return;
+            if (e.target.closest('.rk-det')) return;   // the detail keeps what it shows while the cursor is on it (its upgrades)
+            const r = e.target.closest('[data-rk-key]');
+            _hqRkShow(r ? r.getAttribute('data-rk-key') : null);
+        });
+        /* A NAME IS NEVER CUT: shrink a name that does not fit its box (once a render) */
+        function _hqRkFit(root) {
+            const els = (root || document).querySelectorAll('#hqPause .rk-nm');
+            els.forEach(el => {
+                el.style.fontSize = '';
+                let fs = parseFloat(getComputedStyle(el).fontSize) || 16; let n = 0;
+                while (el.scrollWidth > el.clientWidth + 1 && fs > 9 && n++ < 14) { fs -= 1; el.style.fontSize = fs + 'px'; }
+            });
         }
         /* the tier rack's actions (data-party-act): circuit (open / close) · node (an ability id toggles; B1–B4 = BORROW) · sock · sockclose · spelldef / spellrnd / spellclr — the write, the line, the sound */
         function _hqPartyCircuitAct(verb, a, b, c) {
@@ -3892,6 +3978,7 @@
             if (verb === 'sockclose') { P.socket = null; P.sockQ = ''; sfx('uiCursorMove'); return true; }
             if (verb === 'fold') { _hqRackFoldSet(b); P.socket = null; P.sockQ = ''; sfx('uiCursorMove'); return true; }   // THE RACK BY FAMILY (Phase 7)
             if (verb === 'node') {
+                if (b && !/^B[0-4]$/.test(b)) P.rkSel = b;   // THE LOADOUT RACK: the clicked spell fills the detail
                 const r = _hqPartyTx(p => window.hqPartyTreeClick(p, a, b, null));
                 if (r && !r.ok && r.reason === 'socket') { P.socket = (P.socket === b) ? null : b; P.sockQ = ''; sfx('uiCursorMove'); return true; }   // ＋ BORROW toggles the picker
                 land(r, r && r.kind === 'unequip' ? 'UNEQUIPPED' : 'EQUIPPED');
@@ -3909,6 +3996,8 @@
             if (verb === 'upg') { const r = _hqPartyTx(p => window.hqPartyUpgradeClick(p, a, b, c)); land(r, '⚙'); return true; }   // ⚙ THE UPGRADES (Phase 5)
             if (verb === 'learn') { const r = _hqPartyTx(p => window.hqPartyLearnSpell(p, a, b)); land(r, 'LEARNED'); if (r && r.ok) sfx('levelUp'); return true; }   // STORY SPELL LEARNING (2026-11-25)
             if (verb === 'learnview') { P.learnOpen = (P.learnOpen === a) ? null : a; sfx('uiCursorMove'); return true; }
+            if (verb === 'rktab') { P.rkTab = b || null; P.socket = null; P.sockQ = ''; P.rkListTop = 0; sfx('uiCursorMove'); return true; }   // THE LOADOUT RACK (12-05): a tab
+            if (verb === 'rksel') { P.rkSel = b || null; sfx('uiCursorMove'); return true; }   // THE LOADOUT RACK: the detail's spell
             return false;
         }
         /* the PARTY sheet's actions (data-party-act): enlist · relieve · swap / swapto · cast / castto · item / itemto · cancel */
@@ -3920,7 +4009,7 @@
             const units = rec ? _hqPauseUnits(rec) : {};
             const nameOf = id => { const m = rec.members.find(x => x.id === id); return m ? _hqEsc(_hqMemberName(m)) : ''; };
             const say = (h, bad) => _hqPauseSay(h, bad);
-            if (verb === 'circuit' || verb === 'node' || verb === 'fold' || verb === 'sock' || verb === 'sockclose' || verb === 'spelldef' || verb === 'spellrnd' || verb === 'spellclr' || verb === 'upg' || verb === 'learn' || verb === 'learnview') { _hqPartyCircuitAct(verb, a, b, String(act).split(':')[3] || null); }   // THE CIRCUIT IN THE FIELD (2026-09-21)
+            if (verb === 'circuit' || verb === 'node' || verb === 'fold' || verb === 'sock' || verb === 'sockclose' || verb === 'spelldef' || verb === 'spellrnd' || verb === 'spellclr' || verb === 'upg' || verb === 'learn' || verb === 'learnview' || verb === 'rktab' || verb === 'rksel') { _hqPartyCircuitAct(verb, a, b, String(act).split(':')[3] || null); }   // THE CIRCUIT IN THE FIELD (2026-09-21)
             else if (verb === 'cancel') { P.arm = null; }
             else if (verb === 'capkeep' || verb === 'capteach') {   // STORY SPELL LEARNING step 4 (2026-11-25): THE CAPTIVES
                 const r = _hqPartyTx(p => {
@@ -4152,6 +4241,7 @@
             if (body) {
                 const keep = P.keepScroll ? body.scrollTop : 0; P.keepScroll = false;   // THE CIRCUIT IN THE FIELD: a click on a node re-renders the sheet where it stood
                 const kitEl = body.querySelector('.hq-lo-kit'); const keepKit = kitEl ? kitEl.scrollTop : 0;   // THE LOADOUT: its kit column scrolls on its own
+                const rkList = body.querySelector('.rk-list'); const keepRk = rkList ? rkList.scrollTop : 0;   // THE LOADOUT RACK: its list keeps its place
                 body.scrollTop = 0;
                 body.setAttribute('data-view', P.cmd + (P.member != null ? '-member' : ''));
                 if (P.cmd === 'party') body.innerHTML = safe(() => (P.member != null) ? _hqPauseMemberHtml(P.member) : _hqPausePartyHtml(), 'party');
@@ -4168,7 +4258,7 @@
                 /* THE LOADOUT (mondo 11-26): the member sheet takes the whole screen; its stage holds the live model */
                 const lo = !!body.querySelector('.hq-lo');
                 const root = _hqEl('hqPause'); if (root) root.classList.toggle('hq-loadout', lo);
-                if (lo) { const k2 = body.querySelector('.hq-lo-kit'); if (k2 && keepKit) k2.scrollTop = keepKit; _hqLoMount(); }
+                if (lo) { const k2 = body.querySelector('.hq-lo-kit'); if (k2 && keepKit) k2.scrollTop = keepKit; const r2 = body.querySelector('.rk-list'); if (r2 && keepRk && P.rkListTop !== 0) r2.scrollTop = keepRk; P.rkListTop = null; if (body.querySelector('.rk')) _hqRkFit(body); _hqLoMount(); }
                 else _hqLoUnmount();
             }
             if (foot && P.cmd === 'party' && P.member != null) foot.innerHTML = `<span>← → MEMBER</span><span>DRAG TO TURN</span><span>BACKSPACE ROSTER</span><span>ESC BACK</span>`;

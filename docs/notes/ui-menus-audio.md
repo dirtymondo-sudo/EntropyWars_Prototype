@@ -3322,3 +3322,17 @@ and the match plate's fit under the bars runs when what it shows changed (`Match
 every render. As before: `window.EW_HUD_WAKE_ALL = true`. A NEW HUD piece that the menus must dodge has to live inside
 `#reactHudRoot`, or be asked by its own id (the combat log is). The whole account: rendering-loading-perf.md "THE PAGE IS
 ASKED ONCE + THE FIGHT'S ROOM STANDS".
+
+## THE LOADOUT RACK (mondo 2026-12-05, PR "spell loadout redesign")
+mondo on the story party screen's ✎ EDIT abilities panel: "near infinite scroll ... so wordy ... my eyes cant even tell what to
+focus on ... make this an actual functional spell/equipment loadout fit for a AAA JRPG". Mock-up v1 approved ("yeah thats better").
+map.js `_hqPauseCircuitHtml` is now one window (CSS styles-base.css `.rk*`):
+- HEAD one line: SP pips, SP n/m, SLOTS n/m, DEFAULTS / RANDOM / CLEAR (red) / ✓ DONE (green, `!important` so a UI Maker skin keeps it green). No rule notes.
+- LEFT = what is ON: numbered slots (click selects for the detail, ✕ takes off), ALWAYS READY (finisher, basic attack), PASSIVES on, EQUIPMENT (held gear).
+- RIGHT = tabs: a family each (FAMILY fold) or a tier each (TIER fold, the same `ew_rack_group` the forge uses) + Passives, Gear, Learn,
+  Borrow (Adaptable). A family tab lists its unlearned rungs under the known ones (LEARN ▸ / NEXT PICK / why shut). The borrow picker opens in the list.
+- DETAIL fixed at the foot: hover a row = its `<template data-rk-tpl>` swaps in (no re-render); off the rows = the selected one (`_hqPause.rkSel`).
+  An equipped spell's ⚙ upgrades toggle there. Then one line LEARNED n OF m · NEXT PICK AT LEVEL x.
+- A name is never cut: `_hqRkFit` shrinks a name's font until it fits (once a render, no timer).
+Every old function kept (equip/unequip, SP, slots, finisher, fold, defaults/random/clear, learn, upgrades, borrow, gear). The Party Builder's
+own rack (party-builder.js SpellTierPanel) is unchanged. Probe: playtest_city.js cafeteria with a drive that enlists a Mime and clicks ✎ EDIT.
