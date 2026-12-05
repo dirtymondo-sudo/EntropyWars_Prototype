@@ -5645,3 +5645,10 @@ His city fight 18:51-19:01 (rows 104-115, page vb67): the recorded groups went O
 [GPU errors this page, recordings off, first error, last error]. Read it on any row with `bn` 0 in a fight.
 AO test (his own, 19:05): AO off 46 FPS / 21 ms vs AO on 40-41 / 24 ms in the same city walk = the GPU work is the cap (not a fixed
 Firefox copy); the scene pass (15-19 ms GPU) is next. The lamp skip of piece 22 must come back Firefox-safe (uniform branch only).
+
+## THE LAMP CAP (2026-12-05, piece 24, a test switch)
+mondo: "can we just turn off all lamps? ... is a main light in the sky not enough?" Every pixel works out every point slot of THE ONE
+RIG (32 in a walk room, lit or dark); his scene pass is 15-19 ms of GPU. `?lamps=N` in the address (kept in localStorage `ew_lamps`;
+`?lamps=all` clears it) = N point slots, given to the N lamps nearest the camera (lit before dark); `?lamps=0` = sun + sky only.
+Read once at page load (the slot count is in every shader). No shader code changed. Beacon `lc` = [cap or -1, point slots, lamps given].
+Real lights the rig never carries (shadow-casting points, spots) still draw.
