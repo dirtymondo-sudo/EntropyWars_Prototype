@@ -5196,3 +5196,104 @@ Found, not done:
 - The wall keypad that seats on an arch 25 cm under its typed height (`psx_keypad_1`, a wall piece that is asked as a
   tabletop).
 - His own entry: the beacon's `load` (rows above id 16) after his next walk into the city.
+
+## THE VALUES IN ONE BUFFER + THE HIDDEN GROUP KEEPS ITS RECORDING (2026-12-05, the steady 60 thread, piece 11; mondo: "Some spells are still laggy, especially combos and entropy strikes ... not being able to tell what the fuck just happened because the fps dropped")
+His own second strike of a fight, read off THE PERF BEACON before piece 8 (row 6): 13.6 ms of the game's JS a frame and
+28.5 ms a frame OUTSIDE it. The cloud cannot time that outside part (a software GPU in the page's own process), so this
+piece counted what the page asks of the browser's GPU side A FRAME (`playtest_perf.js --spells=strikes --gpucount`, the
+Shasta slopes arena, WebGPU): Firefox pays for each ask in its GPU process (a message, and for a buffer write a staging
+buffer made there).
+1. THE SENDS. A standing fight frame made 97 to 127 buffer writes (`queue.writeBuffer`), an Entropy Strike's frame 242 to
+   347, and about 260 of a strike's were ONE PIECE'S OWN VALUES each (its place, colour, opacity: 80 to 270 bytes). three
+   gives every drawn piece, in every pass, GPU buffers of its own for those values and sends each one by itself; a plain
+   value buffer (an array a shader reads, 1.5 to 3.7 KB) was sent again on every pass, 3 to 5 times a frame, unchanged.
+   A strike's effect is made of new pieces, so the same frame made 19 to 31 GPU buffers, destroyed 18 to 29 and made 17
+   to 25 bind groups (722 to 932 buffers let go a strike).
+2. THE ROOM RECORDED AGAIN AT THE HIT. A strike's void hides the whole room for its shot (`cineVoidEnter`: the world's
+   holder goes `visible = false`). The recordings' check RELEASED every hidden group, so the frame the room came back
+   (the blow lands) every group in view was marked anew and recorded again for the picture's camera and for the sun's:
+   270 groups a strike, about 500 recordings in the frames right after the void, 17 to 18 a frame averaged over the whole
+   action. Found with a `version` setter trap on the groups (the probe's `--pre`), which named the tick's first-marking
+   line, then a trap on `isBundleGroup` that named the release and the hidden holder (`horizonScenery`, by
+   `cineVoidEnter`). Piece 8's note "THE UNHOLY STRIKE RE-RECORDS THE ROOM, not looked into" was this.
+3. A fade in a walked room's fight (`_fwCut` / `_fwUncut`) changed a few hundred entries of a merged square's index and
+   sent the whole index again.
+
+**What changed** (three-renderer.js):
+- **THE VALUES IN ONE BUFFER** (`_ewGpuUboSlab`, `_ewUboAlloc`, `_ewUboFlush`, `_ewUboFrame`): every piece's value buffer
+  is a SLOT in a few big GPU buffers (slabs of 1 MB, slots of the device's uniform alignment, 256 bytes). A bind group
+  names the slab with the slot's offset and size (the game's wrap of `device.createBindGroup`). A value update is written
+  into the page's own copy of the slab AND ONLY IF IT DIFFERS from what the copy holds; right before each `queue.submit`
+  the changed pages (1 KB) of each slab go to the GPU as a few runs (runs join over 16 clean pages: a call costs more
+  than 16 KB copied). The GPU holds at every submit exactly what it held the old way: a `writeBuffer` issued before a
+  submit is in the buffer when that submit runs, both ways. A new piece takes a slot (no `createBuffer`), a freed one
+  gives it back at the next frame's start (no `destroy`, no late free), a slot met again is zeroed first (a new GPU buffer
+  is zeros). A buffer over 16 KB or not made of 4-byte words keeps its own GPU buffer (none met: `raw` 0). A recording
+  that still names a freed slot reads another piece's values for the frames until it is made again; the old way that was
+  a destroyed buffer and a refused pass. Old way: `window.EW_NO_UBO_SLAB = true` or `?ew_ubo=own` (before the renderer
+  is made). Counters: `ThreeRenderer.uboStats()` (`slabs`, `live`, `made`, `reuse`, `raw`, `upd`, `same`, `writes`, `kb`,
+  `flushes`, and `gq`: every `writeBuffer`, KB, `submit` and `createBuffer` of the page, counted both ways).
+- **THE HIDDEN GROUP KEEPS ITS RECORDING** (`_ewBunTick`): a group that is only HIDDEN (itself or a holder above it, still
+  in the scene) stays marked and keeps its recording. three does not walk into a hidden holder, so it is neither drawn
+  nor asked anything while away; it is woken (`_ew_bunDirty`), so its first shown frame checks it in full and records it
+  again only if something in it did change (a piece gone, a look freed: `_ew_bunFree`, other lamps). A group no longer in
+  the scene at all is released as before. The same rule keeps a parked room's recordings behind a fight. Old rule:
+  `window.EW_BUN_HIDE_RELEASE`.
+- **ONLY THE STRETCH THAT CHANGED** (`_ewAttrStretch`, `_fwCut`, `_fwUncut`): the cut names its stretch of the index
+  (three's update range) and only that is sent; a 2-byte index's stretch is widened to even ends (`writeBuffer` wants
+  4-byte steps); after anyone else's `needsUpdate` the whole array goes once. Old way: `window.EW_ATTR_WHOLE`.
+- **THE SENDS IN THE BEACON** (`_perfBeaconGq`): each window posts `gq` = a frame's buffer writes, KB written, submits,
+  GPU buffers made, the slab's runs, value updates and slots handed out (`slab` 0 = the old way). Read it beside `cpu`
+  and the frame's middle: it is the count his GPU process pays for.
+- The probe: the spell mode runs `--pre=<js>` and prints `--evalend=<js | @file>`; a walk run ends in `--steps=<file.js>`
+  (each step evaluated, a picture each); `ThreeRenderer.hq.dev.attrStretch` (PLAYTEST_NOTES "THE PERF PROBE").
+
+**Measured** (the cloud, WebGPU, the Shasta slopes arena, Entropy Strike human + unholy, each twice, undrawn; "old" = the
+same build with `EW_NO_UBO_SLAB`, and before the hidden rule):
+- A STANDING fight frame (the run's 300 frames outside an action): 96.6 -> 23.6 buffer writes a frame (the 4 s standing
+  sample: 71 -> 11), 6.5 -> 2.0 GPU buffers made.
+- A STRIKE'S frame (115 frames of four strikes): 274.4 -> 72.2 buffer writes a frame (by strike 242 to 302 -> 43 to 82),
+  GPU buffers made 31.0 -> 20.2. KB written 984 -> 1,103: the grass field's index is 850 KB a frame of it either way
+  (below), and the slab sends 316 KB a frame where the single writes sent 24 (whole pages, joined runs).
+- The slab in that fight: one slab, 1,450 to 1,600 slots live, 2,650 handed out over the run, 1,041 of them a freed slot
+  met again; a strike's frame takes 217 value updates (21 of them unchanged, sent nowhere) and sends 17.6 runs in 8.6 of
+  its 20 submits. `raw` 0 in every run.
+- The recordings made in a strike's frames: 18.0 -> 4.1 a frame; groups marked anew 9.2 -> 0 a frame (1,060 -> 0 over
+  the four strikes).
+- THE ROOM HIDDEN AND SHOWN, scripted and drawn on WebGPU (the Training Room, 149 groups: `cineVoidEnter`, 5 frames,
+  `cineVoidExit`, 6 frames): old way the marked groups go 149 -> 0 -> 149 and 153 recordings are made at the exit; new
+  way 149 -> 149 -> 149 and none. The same drawn minute made 5,129 buffer writes and 1,656 GPU buffers the old way, 880
+  and 757 the new.
+- The cloud's JS a frame did not move (a strike's middle 34 to 51 ms both ways, by the units in the fight: the probe's
+  roster is random a run). What this piece cuts is paid in the browser's GPU process, which the cloud does not have.
+- THE PICTURES (drawn on WebGPU, `/mnt/project-files/steady-60/`): `piece11-strike-human-webgpu.png` (the split screen),
+  `piece11-strike-unholy-webgpu.png`, `piece11-after-strike-webgpu.png` (the room back, the numbers, the blood),
+  `piece11-room-after-hidden-new-webgpu.png` against `…-old-webgpu.png` (the Training Room after the scripted void, both
+  whole), `piece11-cafeteria-webgpu.png` against piece 10's picture of the same room from the same spot (the old value
+  buffers): mean difference 0.56 of 255, the four quarters' brightness and spread equal within 0.2 %, 0.4 % of the
+  pixels differ (the walker's pose).
+- THE STRETCH, by hand and drawn on WebGPU (the cafeteria walked: 163 merged squares, 893 pieces, 281 KB of index; the
+  probe's `--steps`): every second piece of every square cut out of its index, a quarter more on a later frame, then all
+  752 put back: 1,341 stretches sent, 163 whole indexes (each square's first cut), the cut pieces gone from the picture
+  and every one back at the end (`piece11-stretch-cut-webgpu.png`, `piece11-stretch-back-webgpu.png`). TWO FIGHTS IN
+  THE SUBWAY (undrawn, counted) cut nothing (`stretch` [0, 0]: the walker stood in the open), so a real fight's own cut
+  was not met in a run; the function it calls was, with the same arguments. The merged squares met had 4-byte indexes:
+  the 2-byte widening ran in no run.
+- ERRORS [] in every run.
+
+**Found, not done** (the next cuts of a strike, measured in the same runs):
+- THE GRASS FIELD'S ORDER AT EVERY CAMERA TURN: the board's field draws its tufts far to near (they write no depth) and
+  sorts them again when the camera has turned 10 degrees: the whole index, 5.7 MB in the Shasta arena, sent again 4 times
+  a strike (every cut of the shot) and at every 10 degrees of a turn by hand. Kept orders by direction (one index a
+  22.5 degree bucket, made at its first use, the last few kept) would send each once a fight.
+- A MANY-PART UNIT IS 80 TO 160 DRAWS A FRAME: the seraphim's 36 loose meshes each draw as body, outline hull and x-ray
+  twin: 79 of a standing frame's 165 draws, 162 of a strike frame's 490. Its loose parts joined into one skinned mesh a
+  look (each part wholly weighted to the bone it hangs on) would be 3 to 9.
+- THE STRIKE'S OWN PIECES: about 50 flat planes a frame, each its own draw and its own geometry buffers made new
+  (19 to 20 `createBuffer` a frame left, with the lightning's MeshLine bolts), and 41 instanced attribute writes a frame
+  from the effect batches (each attribute its own buffer).
+- The JS of a strike in the cloud did not move with this piece (51 and 34 to 40 ms a frame middle, old and new): it is
+  the draws. `getImageData` for the plates' canvases is 16 % of a strike's JS, `_occComputeBlockers` 10 %.
+- At a fight's start the room's groups are recorded about 2,100 times over (pieces landing change a group's list,
+  the lamps arriving re-record every group): under the card, not looked into.
+- His own numbers: the beacon's `gq` and the frame's middle in rows above id 16, after his next fight.

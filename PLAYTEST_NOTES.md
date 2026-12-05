@@ -11061,3 +11061,34 @@ The city on the renderer mondo plays on (WebGPU) under a CPU profile, in the clo
   is the old way, not a broken switch (`ThreeRenderer.bundles()`: the instance pass's `cold` count still rising).
   The live code in a probe that goes straight into a room has no menu frame, so its warm-up never learns its pass and its
   pipelines are made in the frame: its picture is whole and its entry is not what a player's is.
+- **THE SENDS, COUNTED** (12-05, piece 11): `ThreeRenderer.uboStats()` = THE VALUES IN ONE BUFFER's counters and `gq`, every
+  `queue.writeBuffer`, KB, `submit` and `createBuffer` of the page (counted both ways; `recs` / `marked` / `hidKept` = the
+  recordings). Old way in the same build: `--flags=EW_NO_UBO_SLAB` (and `EW_BUN_HIDE_RELEASE`, `EW_ATTR_WHOLE`). A hook a
+  `--pre` script sets on `GPUQueue.prototype` AFTER the renderer is made sees none of the game's sends (the game's own
+  wraps sit on the queue object and call what they captured): sample `uboStats()` a frame, or use `--gpucount` (set at
+  page start). The spell mode now runs `--pre=<js>`, prints `--evalend=<js | @file>` (a Promise is awaited) and takes
+  `--shotend=<png>` after it; `--only=zzzz` = no action at all (a standing fight for a scripted step).
+- **WHO RECORDS AGAIN, BY A TRAP** (12-05): the recordings' `why` counts did not explain 18 recordings made a frame in a
+  strike. What did: `Object.defineProperty(group, 'version' | 'isBundleGroup' | 'visible', { set })` from the `--pre`
+  script on each group met in `renderer._renderBundle`, keeping `new Error().stack` per setter call, split by
+  `GAME.state._actionExecuting`. `version` named the tick's first-marking line, `isBundleGroup` the release and the
+  hidden holder above the group, `visible` on that holder named `cineVoidEnter`. Three 5-minute runs.
+- **THE ROSTER OF A PROBE MATCH IS RANDOM** (12-05): two runs of the same line have other units, and a many-part unit
+  (the seraphim: 36 meshes, each drawn three times) moves a standing frame from 60 to 170 single draws. Compare two runs
+  by what does not hang on the roster, or read the draws by piece (a `backend.draw` hook) before comparing draw counts.
+  Without `--map` the arena is Shasta or the Training Room by the run. A DRAWN Shasta strike is 7 frames in 20 s on the
+  software GPU: a step that lasts a second (the void) falls between two frames; script it (`ThreeRenderer.cineVoidEnter
+  ({ color: 0x18101c, actors: [] })`, wait frames, `cineVoidExit()`) and take `--shotend`.
+- **A FIGHT RUN NEEDS A ZONE ROOM** (12-05): a DOOR HQ room (`cafeteria`) has no fights, so `--fight` never leaves phase
+  "setup" there; and `EW_HQ_NO_ENCOUNTER` in `--flags` stops the probe's own fight too. A zone room that fights:
+  `site_prebuilt_downtown_subway` (7 minutes to its first frame in the cloud, undrawn). There the room's own encounter can
+  start before the probe's (`FIGHT first (…, ERR Cannot read properties of null (reading 'position'))` with `phase now
+  battle`: the walker was parked already; the fight is real, the line is the probe's). The fight mode's end takes
+  `--shotend` and prints `--evalend` too.
+- **A WALK RUN'S END IN STEPS, EACH WITH ITS PICTURE** (12-05): `--steps=<file.js> --stepdir=<dir>`: the file is cut at
+  lines `// ---`, each part is evaluated (a Promise is awaited: wait frames in it), printed as `STEP <i>`, and the page's
+  picture is saved as `<dir>/<label>-step<i>.png`. THE STRETCH CHECK is one: a walked room drawn on WebGPU, every second
+  piece of every merged square cut out of its index by hand (`ThreeRenderer.hq.dev.attrStretch(index, i0, n)`, the group
+  above woken with `_ew_bunDirty`, as `_fwCut` does), then more on a later frame, then all put back; the last picture must
+  be the first, and `uboStats().stretch` = [stretches sent, whole indexes sent]. A subway fight with the walker in the
+  open cuts nothing (`stretch: [0, 0]`): do not wait for a fight to exercise the cut.

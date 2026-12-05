@@ -40,34 +40,34 @@ const ThreeRenderer = (function () {
             'EW_AI_NO_TELEPORT_PULL EW_AI_NO_THREAT_LOS EW_AI_NO_TRAP_LASTAP EW_AI_NO_TRAP_PLAN EW_AI_NO_WALK_SUPPORT EW_AI_NO_WAY_OUT EW_AI_NO_WAY_OUT_SAFETY ' +
             'EW_AI_OLD_CLEANSE EW_AI_OLD_GUARD EW_AI_OLD_HAZARD EW_AI_OLD_TERRAIN EW_AI_OLD_THREAT EW_AI_OLD_WEATHER EW_AI_VERSION EW_ANIM_LIB_STANDARD_POSE ' +
             'EW_ANIM_LIB_URLS EW_AO_AT_ZERO EW_APPEARANCE_COLORS EW_APPEARANCE_ENUMS EW_APPEARANCE_LAYERS EW_APPEARANCE_LIMITS EW_ARCH_BARE EW_ASSET_MOVE_HITS ' +
-            'EW_ASSET_MOVE_LOG EW_ASYNC_NODE_BUILD EW_BAL_AUTO_EXPORT EW_BARE_PANES EW_BATTLE_MW_EVERY_RENDER EW_BEAT_SAMPLES EW_BELT_STYLES EW_BOARD_FOG_MS ' +
-            'EW_BONES_WALK_ALL EW_BOOT_TOPS EW_BOTTOM_STYLES EW_BUILD_COUNT EW_BUILD_STACKS EW_BUN_ADD_ALL EW_BUN_CHECK_EVERY EW_BUN_COLD_EVERY EW_BUN_CUT_HASH ' +
-            'EW_BUN_DRY EW_BUN_FIELD_CHECK_EVERY EW_BUN_FIRSTS_AUDIT EW_BUN_FIRSTS_BY_SHADER EW_BUN_FIRSTS_DUMP EW_BUN_FIRSTS_EACH EW_BUN_FREE_AT_TICK ' +
-            'EW_BUN_FULL_REFRESH EW_BUN_FW_BY_TURN EW_BUN_HASH_MATRICES EW_BUN_HELD_EVERY EW_BUN_HELD_NO_SHARED EW_BUN_INST_NO_REST EW_BUN_LAMPS_ONE EW_BUN_NO_OUT ' +
-            'EW_BUN_NO_SIGNALS EW_BUN_OUT_HIDE_HASH EW_BUN_OUT_RETURN_ALWAYS EW_BUN_QUIET_LOOP EW_BUN_REST_5S EW_BUN_REST_AT_5 EW_BUN_TARGETS_EVERY EW_BUN_TURN_20 ' +
-            'EW_BUN_WAKE_ALL EW_BU_WARM EW_BVH_LIB EW_CALM EW_CALM_LIQUIDS EW_CAM_STEP_CAP EW_CANOPY_CUT_BAND EW_CANOPY_CUT_RADIUS EW_CAPE_STYLES EW_CC_DEBUG_CUTS ' +
-            'EW_CC_DEBUG_UNLIT EW_CC_NO_DETAILS EW_CC_NO_HEMS EW_CHAIN_LEG EW_CHARGE_CHASE_HOLD EW_CINE_SKY_TILT EW_CK_SLOW EW_CLASSIC_PANEL EW_CLOTH_COLLIDE ' +
-            'EW_CREATOR_HIDDEN EW_CREATOR_LOOK_RACES EW_CREATOR_NAMES EW_CREDITS EW_CSS2D_ALWAYS EW_CSS2D_WALK EW_CSS_PLATES EW_CUBE_MAX_HP EW_CUBE_NO_ANIM ' +
-            'EW_CUT_M EW_CUT_NO_WEAR EW_CUT_WEAR_ONLY_COVERED EW_CV_EVERY_FRAME EW_CV_LIT_BAKES EW_DEATH_CAM_ALL_UNITS EW_DEATH_CAM_CUT EW_DESK_OFF ' +
-            'EW_DIP_FIGHT_SKIP EW_DIP_OFF EW_DISABLE_3D_UNITS EW_DISABLE_AMBIENCE EW_DISABLE_ANIM_LIB EW_DISABLE_BOOT_FIT EW_DISABLE_CANOPY_CUTAWAY ' +
-            'EW_DISABLE_CAPSTONE_DIRECTOR EW_DISABLE_CAPSTONE_SIGS EW_DISABLE_CAST EW_DISABLE_CAST_LOOKS EW_DISABLE_CINE_FAMILIES EW_DISABLE_CINE_FX ' +
-            'EW_DISABLE_CLOTH_COLLIDE EW_DISABLE_COAT_FIT EW_DISABLE_COMBO_DIRECTOR EW_DISABLE_COMBO_WORLD EW_DISABLE_CRAFT EW_DISABLE_CRT EW_DISABLE_DOOR_IDENT ' +
-            'EW_DISABLE_EARTH_PASS EW_DISABLE_FACE_IDLE EW_DISABLE_FIT_TEXT EW_DISABLE_FX1 EW_DISABLE_FX4 EW_DISABLE_FX_LIGHTS EW_DISABLE_GRASS_WIND ' +
-            'EW_DISABLE_GRAVESTONES EW_DISABLE_HQ EW_DISABLE_INTRO_CINE EW_DISABLE_JIGGLE EW_DISABLE_JUICE EW_DISABLE_OWN_LOOKS_L1 EW_DISABLE_OWN_LOOKS_L5 ' +
-            'EW_DISABLE_PANEL_ANIMS EW_DISABLE_POWER_AURA EW_DISABLE_RACE_LOOKS EW_DISABLE_RIPPLE EW_DISABLE_SHADOW_GATING EW_DISABLE_SKY_MOON_3D ' +
-            'EW_DISABLE_SPELL_DIRECTOR EW_DISABLE_SPELL_GRADE EW_DISABLE_SPELL_STAGING EW_DISABLE_STATUS_FX EW_DISABLE_SWAY EW_DISABLE_TERRAIN_MERGE ' +
-            'EW_DISABLE_TILE_GLOW EW_DISABLE_VOID_STAGE EW_DISABLE_WEAPON_GLB EW_DISABLE_WINDUP_DRIFT EW_EDITOR_URL EW_ELEM_KNOW_ALL EW_ENABLE_DOOR_ROOM_TONE ' +
-            'EW_ENC_NO_DASH_IN EW_EXACT_NO_INDEX EW_FABRICS EW_FACE_RESET_KEYS EW_FADE_OWN_SHADOW EW_FC_PILE EW_FEET_STYLES EW_FIELD_DISPOSE_ALL EW_FIELD_KEY_HIGH ' +
-            'EW_FIELD_LAMPS_ALL EW_FIELD_NO_BATCH EW_FIELD_NO_INSTANCE EW_FIGHT_COPIES EW_FIGHT_ROOM_WALKED EW_FIN_TEXT EW_FIT_MODE EW_FIT_SCALE EW_FREEZE_ALL ' +
-            'EW_FREE_ALL_AT_ONCE EW_FREE_WHO EW_FT_WARM EW_FW_DISSOLVE EW_FW_FADE_IN_REC EW_FW_HOLDER_LAST EW_FW_LAMP_PULSE EW_FW_LATE_WAIT EW_FW_OWN_SCENE ' +
-            'EW_FZ_COUNT_WHOLE EW_FZ_LATE EW_FZ_MOVERS_ALWAYS EW_FZ_ONE_STRIKE EW_GEO_KEY_FULL EW_GG3 EW_GGRASS EW_GHOST_OLD EW_GLASSES_STYLES EW_GLOVE_STYLES ' +
-            'EW_GO_NO_WAYOUT EW_GPU_ADAPTER EW_GPU_MADE EW_GPU_MODE EW_GPU_PICK EW_GPU_PICK_NEXT EW_GPU_WEAKMAPS EW_GPU_WHY EW_GRASS_SHADOW EW_GRASS_WIND_T ' +
-            'EW_GROUND_RULES EW_GUN_SCALE EW_HAIR_STYLES EW_HALF_BLOCK EW_HELD_T EW_HERO_ALL_SIDES EW_HERO_NO_NEAR EW_HERO_RIGID_EVERY_FRAME ' +
-            'EW_HERO_SHADOW_EVERY_FRAME EW_HERO_SHADOW_UNSEEN EW_HERO_WIND_EVERY_FRAME EW_HG_WARM EW_HIT_FX_NEW EW_HIT_READ EW_HIT_READ_GPU EW_HQ_ALL_DOORS ' +
-            'EW_HQ_AREA_OLD_CAP EW_HQ_AVATAR EW_HQ_BACK_NO_HOLD EW_HQ_BACK_OLD EW_HQ_BATCH_CHECK_FAST EW_HQ_BATCH_CHECK_NOCAP EW_HQ_BATCH_CHECK_WHOLE ' +
-            'EW_HQ_BATCH_FIRST_SLOW EW_HQ_BATCH_RESCAN_ALWAYS EW_HQ_BATCH_SCAN_WHOLE EW_HQ_BATCH_SLICE_MS EW_HQ_CHAR_MW_ALL EW_HQ_CHUNK_MEASURE_ALL ' +
-            'EW_HQ_CHUNK_MW_ALWAYS EW_HQ_CHUNK_POLL_2S EW_HQ_DATA_URL EW_HQ_DEBUG EW_HQ_DEV EW_HQ_DRAW_DEAD_STRIP EW_HQ_FEET_AHEAD EW_HQ_FIELD_WINDOW ' +
-            'EW_HQ_FINDS_ALL EW_HQ_FLIP_LEAVES EW_HQ_FLOOR_FULL_LIST EW_HQ_GRASS EW_HQ_GRASS_NO_CULL EW_HQ_GRASS_NO_RINGS EW_HQ_GRASS_WHOLE_CELL ' +
+            'EW_ASSET_MOVE_LOG EW_ASYNC_NODE_BUILD EW_ATTR_WHOLE EW_BAL_AUTO_EXPORT EW_BARE_PANES EW_BATTLE_MW_EVERY_RENDER EW_BEAT_SAMPLES EW_BELT_STYLES ' +
+            'EW_BOARD_FOG_MS EW_BONES_WALK_ALL EW_BOOT_TOPS EW_BOTTOM_STYLES EW_BUILD_COUNT EW_BUILD_STACKS EW_BUN_ADD_ALL EW_BUN_CHECK_EVERY EW_BUN_COLD_EVERY ' +
+            'EW_BUN_CUT_HASH EW_BUN_DRY EW_BUN_FIELD_CHECK_EVERY EW_BUN_FIRSTS_AUDIT EW_BUN_FIRSTS_BY_SHADER EW_BUN_FIRSTS_DUMP EW_BUN_FIRSTS_EACH ' +
+            'EW_BUN_FREE_AT_TICK EW_BUN_FULL_REFRESH EW_BUN_FW_BY_TURN EW_BUN_HASH_MATRICES EW_BUN_HELD_EVERY EW_BUN_HELD_NO_SHARED EW_BUN_HIDE_RELEASE ' +
+            'EW_BUN_INST_NO_REST EW_BUN_LAMPS_ONE EW_BUN_NO_OUT EW_BUN_NO_SIGNALS EW_BUN_OUT_HIDE_HASH EW_BUN_OUT_RETURN_ALWAYS EW_BUN_QUIET_LOOP EW_BUN_REST_5S ' +
+            'EW_BUN_REST_AT_5 EW_BUN_TARGETS_EVERY EW_BUN_TURN_20 EW_BUN_WAKE_ALL EW_BU_WARM EW_BVH_LIB EW_CALM EW_CALM_LIQUIDS EW_CAM_STEP_CAP EW_CANOPY_CUT_BAND ' +
+            'EW_CANOPY_CUT_RADIUS EW_CAPE_STYLES EW_CC_DEBUG_CUTS EW_CC_DEBUG_UNLIT EW_CC_NO_DETAILS EW_CC_NO_HEMS EW_CHAIN_LEG EW_CHARGE_CHASE_HOLD ' +
+            'EW_CINE_SKY_TILT EW_CK_SLOW EW_CLASSIC_PANEL EW_CLOTH_COLLIDE EW_CREATOR_HIDDEN EW_CREATOR_LOOK_RACES EW_CREATOR_NAMES EW_CREDITS EW_CSS2D_ALWAYS ' +
+            'EW_CSS2D_WALK EW_CSS_PLATES EW_CUBE_MAX_HP EW_CUBE_NO_ANIM EW_CUT_M EW_CUT_NO_WEAR EW_CUT_WEAR_ONLY_COVERED EW_CV_EVERY_FRAME EW_CV_LIT_BAKES ' +
+            'EW_DEATH_CAM_ALL_UNITS EW_DEATH_CAM_CUT EW_DESK_OFF EW_DIP_FIGHT_SKIP EW_DIP_OFF EW_DISABLE_3D_UNITS EW_DISABLE_AMBIENCE EW_DISABLE_ANIM_LIB ' +
+            'EW_DISABLE_BOOT_FIT EW_DISABLE_CANOPY_CUTAWAY EW_DISABLE_CAPSTONE_DIRECTOR EW_DISABLE_CAPSTONE_SIGS EW_DISABLE_CAST EW_DISABLE_CAST_LOOKS ' +
+            'EW_DISABLE_CINE_FAMILIES EW_DISABLE_CINE_FX EW_DISABLE_CLOTH_COLLIDE EW_DISABLE_COAT_FIT EW_DISABLE_COMBO_DIRECTOR EW_DISABLE_COMBO_WORLD ' +
+            'EW_DISABLE_CRAFT EW_DISABLE_CRT EW_DISABLE_DOOR_IDENT EW_DISABLE_EARTH_PASS EW_DISABLE_FACE_IDLE EW_DISABLE_FIT_TEXT EW_DISABLE_FX1 EW_DISABLE_FX4 ' +
+            'EW_DISABLE_FX_LIGHTS EW_DISABLE_GRASS_WIND EW_DISABLE_GRAVESTONES EW_DISABLE_HQ EW_DISABLE_INTRO_CINE EW_DISABLE_JIGGLE EW_DISABLE_JUICE ' +
+            'EW_DISABLE_OWN_LOOKS_L1 EW_DISABLE_OWN_LOOKS_L5 EW_DISABLE_PANEL_ANIMS EW_DISABLE_POWER_AURA EW_DISABLE_RACE_LOOKS EW_DISABLE_RIPPLE ' +
+            'EW_DISABLE_SHADOW_GATING EW_DISABLE_SKY_MOON_3D EW_DISABLE_SPELL_DIRECTOR EW_DISABLE_SPELL_GRADE EW_DISABLE_SPELL_STAGING EW_DISABLE_STATUS_FX ' +
+            'EW_DISABLE_SWAY EW_DISABLE_TERRAIN_MERGE EW_DISABLE_TILE_GLOW EW_DISABLE_VOID_STAGE EW_DISABLE_WEAPON_GLB EW_DISABLE_WINDUP_DRIFT EW_EDITOR_URL ' +
+            'EW_ELEM_KNOW_ALL EW_ENABLE_DOOR_ROOM_TONE EW_ENC_NO_DASH_IN EW_EXACT_NO_INDEX EW_FABRICS EW_FACE_RESET_KEYS EW_FADE_OWN_SHADOW EW_FC_PILE ' +
+            'EW_FEET_STYLES EW_FIELD_DISPOSE_ALL EW_FIELD_KEY_HIGH EW_FIELD_LAMPS_ALL EW_FIELD_NO_BATCH EW_FIELD_NO_INSTANCE EW_FIGHT_COPIES EW_FIGHT_ROOM_WALKED ' +
+            'EW_FIN_TEXT EW_FIT_MODE EW_FIT_SCALE EW_FREEZE_ALL EW_FREE_ALL_AT_ONCE EW_FREE_WHO EW_FT_WARM EW_FW_DISSOLVE EW_FW_FADE_IN_REC EW_FW_HOLDER_LAST ' +
+            'EW_FW_LAMP_PULSE EW_FW_LATE_WAIT EW_FW_OWN_SCENE EW_FZ_COUNT_WHOLE EW_FZ_LATE EW_FZ_MOVERS_ALWAYS EW_FZ_ONE_STRIKE EW_GEO_KEY_FULL EW_GG3 EW_GGRASS ' +
+            'EW_GHOST_OLD EW_GLASSES_STYLES EW_GLOVE_STYLES EW_GO_NO_WAYOUT EW_GPU_ADAPTER EW_GPU_MADE EW_GPU_MODE EW_GPU_PICK EW_GPU_PICK_NEXT EW_GPU_WEAKMAPS ' +
+            'EW_GPU_WHY EW_GRASS_SHADOW EW_GRASS_WIND_T EW_GROUND_RULES EW_GUN_SCALE EW_HAIR_STYLES EW_HALF_BLOCK EW_HELD_T EW_HERO_ALL_SIDES EW_HERO_NO_NEAR ' +
+            'EW_HERO_RIGID_EVERY_FRAME EW_HERO_SHADOW_EVERY_FRAME EW_HERO_SHADOW_UNSEEN EW_HERO_WIND_EVERY_FRAME EW_HG_WARM EW_HIT_FX_NEW EW_HIT_READ ' +
+            'EW_HIT_READ_GPU EW_HQ_ALL_DOORS EW_HQ_AREA_OLD_CAP EW_HQ_AVATAR EW_HQ_BACK_NO_HOLD EW_HQ_BACK_OLD EW_HQ_BATCH_CHECK_FAST EW_HQ_BATCH_CHECK_NOCAP ' +
+            'EW_HQ_BATCH_CHECK_WHOLE EW_HQ_BATCH_FIRST_SLOW EW_HQ_BATCH_RESCAN_ALWAYS EW_HQ_BATCH_SCAN_WHOLE EW_HQ_BATCH_SLICE_MS EW_HQ_CHAR_MW_ALL ' +
+            'EW_HQ_CHUNK_MEASURE_ALL EW_HQ_CHUNK_MW_ALWAYS EW_HQ_CHUNK_POLL_2S EW_HQ_DATA_URL EW_HQ_DEBUG EW_HQ_DEV EW_HQ_DRAW_DEAD_STRIP EW_HQ_FEET_AHEAD ' +
+            'EW_HQ_FIELD_WINDOW EW_HQ_FINDS_ALL EW_HQ_FLIP_LEAVES EW_HQ_FLOOR_FULL_LIST EW_HQ_GRASS EW_HQ_GRASS_NO_CULL EW_HQ_GRASS_NO_RINGS EW_HQ_GRASS_WHOLE_CELL ' +
             'EW_HQ_HARD_EDGE_SHEETS EW_HQ_IMP_BACK_SHOW EW_HQ_IMP_EVERY_FRAME EW_HQ_IMP_WHOLE_SCENE EW_HQ_INST_FULL_SCAN EW_HQ_INST_LEFT_ALL EW_HQ_INST_MW_ALL ' +
             'EW_HQ_INST_MW_EACH EW_HQ_INST_MW_FORCE EW_HQ_INST_RESCAN_COUNT EW_HQ_INST_SWAP_DROP EW_HQ_INST_SYNC_EVERY EW_HQ_INST_SYNC_HIDDEN EW_HQ_LADDER_OWN_LIST ' +
             'EW_HQ_LAMP_WALK EW_HQ_LAND_FREE EW_HQ_LOS_FULL_LIST EW_HQ_MAP_ALL EW_HQ_MC_FLAT EW_HQ_MOTTO EW_HQ_MW_EVERY_RENDER EW_HQ_NAV_GRID_OFF ' +
@@ -126,29 +126,29 @@ const ThreeRenderer = (function () {
             'EW_NO_SNOWMAN_VFX EW_NO_SOFT_CANVAS EW_NO_SPELL_SKY EW_NO_SSAO EW_NO_STAGE_STYLE EW_NO_STAIRS_PACK EW_NO_STEADY_BOARD EW_NO_STEADY_CRANE ' +
             'EW_NO_STEEP_CLIFF EW_NO_STOP_MOTION EW_NO_STRADDLE EW_NO_STRAIGHT_SIDE EW_NO_STRATA_MERGE EW_NO_STREAMER_VFX EW_NO_TANGRAM_VFX EW_NO_TD_FAN ' +
             'EW_NO_TD_VFX EW_NO_TERRAIN_RISE EW_NO_TITLE_WARM EW_NO_TOPIARY_CRUMBLE EW_NO_TOPIARY_VFX EW_NO_TRADES_VFX EW_NO_TRAPS_PACK EW_NO_TRIP_SHEETS ' +
-            'EW_NO_TRUE_DRAPE EW_NO_TV_VFX EW_NO_TWIN_SHARE EW_NO_UFO_HUNT EW_NO_UNIT_INK EW_NO_UNIT_POP EW_NO_UNIT_RIM EW_NO_VE_VFX EW_NO_VFX_CLEANUP ' +
-            'EW_NO_VIRUS_VFX EW_NO_VISTAS EW_NO_VTUBER_VFX EW_NO_WEAPON_SWITCH EW_NO_WEAPON_WARM EW_NO_WENDIGO_VFX EW_NO_XMAS_PACK EW_NO_ZONE_DECALS ' +
-            'EW_NO_ZONE_LOOKS EW_NO_ZONE_STEPS EW_NZ_GROUND EW_NZ_SLOW EW_NZ_WASH EW_OCC_EVERY_FRAME EW_OCC_NO_KEEP EW_OCC_REFRESH_WHOLE EW_OCEAN_STILL EW_OLD_MAP ' +
-            'EW_OLD_POST EW_OLD_ROAD_STRIP EW_OUTER_FRONT EW_OUTER_GROUPS EW_OUTER_STYLES EW_OUTFIT_STYLES EW_PAGE_ASK_LIVE EW_PANES_ATLAS EW_PANE_ALL_UNITS ' +
-            'EW_PANE_DBG EW_PANT_HEMS EW_PATTERNS EW_PB_VFX_NO_GEOM EW_PERF_LOW EW_PERF_MODE EW_PLATE_ANIM_MS EW_PLATE_DEPTH_ALL EW_PLATE_EXACT_SIZE ' +
-            'EW_PLATE_GPU_CANVAS EW_PLATE_PAINT_ALL EW_PLATE_PAINT_ALWAYS EW_PLATE_PILE EW_PL_HOLD EW_PL_LOG EW_POP EW_PP_LIB EW_PRESS_TURN_HOLD_LOCAL EW_PREVIEW ' +
-            'EW_PROC_EYES EW_PROC_ONE_MODEL EW_PT_LIVE_COPY EW_PT_LIVE_STEADY EW_QUARKS EW_RACE_BIOMES EW_RACE_LOOKS_ARE_DEFAULT EW_RAIL_NO_FOLLOW ' +
-            'EW_RAYS_ANY_LIGHT EW_REFLECT_ALWAYS EW_REF_TRACE EW_RETIRED_CLOTHES EW_RIG_LIST_EVERY_ADD EW_RIG_NO_PREGROW EW_RIG_PREGROW_BIG_ONLY ' +
-            'EW_RIG_SLOTS_IN_ORDER EW_RIG_WALK_EVERY EW_RIM EW_RISE_MS EW_ROAD_STYLE EW_SAVE_SETUP EW_SC_PROOF_NOW EW_SC_WARM_IN_PLAY EW_SEDAN_IDLE ' +
-            'EW_SEDAN_IDLE_AT EW_SHADOW_CHUNK_ALL EW_SHADOW_KEY_EVERY EW_SHADOW_REACH_LOOSE EW_SHADOW_REACH_OFF EW_SHAPE_EARS EW_SHAPE_HEADS EW_SHEET_ANY_DENSITY ' +
-            'EW_SHEET_REAL_SIZE EW_SHOW_DIAG EW_SH_SHOW EW_SH_WARM EW_SIM_CLOCK_BUDGET_MS EW_SIM_DOM_RENDER_MS EW_SIM_NO_RENDER EW_SIM_VIRTUAL_CLOCK ' +
-            'EW_SLASH_TEX_NEW EW_SOFT_CANVAS EW_SPELL_WEAPON EW_SPSA_HOLD_GATE EW_SPSA_NO_AUTO_GATE EW_SPSA_NO_PROMOTE EW_STYLE_MASK_PROPS EW_SUN_SMOOTH ' +
-            'EW_SUPER_RACES EW_SYNC_PIPES EW_TERRAIN_ALL_SAMPLES EW_TERRAIN_COLORS EW_TERRAIN_LAVA_UNMERGED EW_TEXT_LIB EW_TIMER_WATCH_OFF EW_TP_CHECK ' +
-            'EW_TRAIN_KEYS EW_TURBO_FRAME_MS EW_UNITS_WHOLE EW_WALK_KEEP_UNITS EW_WALK_STYLES EW_WARM_COMPILE EW_WARM_FAKE EW_WARM_FLY_ALL EW_WARM_NO_RESTART ' +
-            'EW_WARM_OWN_CTX EW_WARM_RAW_LAMPS EW_WEAPONS EW_WEAPON_STYLE EW_WEAR_BANDS EW_WEAR_GROUPS EW_WEAR_LAYER_OF EW_WEAR_SHELVES EW_WEAR_SLOTS EW_WHY_PASS ' +
-            'EW_WINGS_STYLES EW_WORLD_MODE EW_WORLD_STAB EW_WPN_TWEAK EW_ZSEP_LAST EW_ZW_SPRITES EW_mapsForRace EW_racesForBiome').split(' ');
+            'EW_NO_TRUE_DRAPE EW_NO_TV_VFX EW_NO_TWIN_SHARE EW_NO_UBO_SLAB EW_NO_UFO_HUNT EW_NO_UNIT_INK EW_NO_UNIT_POP EW_NO_UNIT_RIM EW_NO_VE_VFX ' +
+            'EW_NO_VFX_CLEANUP EW_NO_VIRUS_VFX EW_NO_VISTAS EW_NO_VTUBER_VFX EW_NO_WEAPON_SWITCH EW_NO_WEAPON_WARM EW_NO_WENDIGO_VFX EW_NO_XMAS_PACK ' +
+            'EW_NO_ZONE_DECALS EW_NO_ZONE_LOOKS EW_NO_ZONE_STEPS EW_NZ_GROUND EW_NZ_SLOW EW_NZ_WASH EW_OCC_EVERY_FRAME EW_OCC_NO_KEEP EW_OCC_REFRESH_WHOLE ' +
+            'EW_OCEAN_STILL EW_OLD_MAP EW_OLD_POST EW_OLD_ROAD_STRIP EW_OUTER_FRONT EW_OUTER_GROUPS EW_OUTER_STYLES EW_OUTFIT_STYLES EW_PAGE_ASK_LIVE ' +
+            'EW_PANES_ATLAS EW_PANE_ALL_UNITS EW_PANE_DBG EW_PANT_HEMS EW_PATTERNS EW_PB_VFX_NO_GEOM EW_PERF_LOW EW_PERF_MODE EW_PLATE_ANIM_MS EW_PLATE_DEPTH_ALL ' +
+            'EW_PLATE_EXACT_SIZE EW_PLATE_GPU_CANVAS EW_PLATE_PAINT_ALL EW_PLATE_PAINT_ALWAYS EW_PLATE_PILE EW_PL_HOLD EW_PL_LOG EW_POP EW_PP_LIB ' +
+            'EW_PRESS_TURN_HOLD_LOCAL EW_PREVIEW EW_PROC_EYES EW_PROC_ONE_MODEL EW_PT_LIVE_COPY EW_PT_LIVE_STEADY EW_QUARKS EW_RACE_BIOMES ' +
+            'EW_RACE_LOOKS_ARE_DEFAULT EW_RAIL_NO_FOLLOW EW_RAYS_ANY_LIGHT EW_REFLECT_ALWAYS EW_REF_TRACE EW_RETIRED_CLOTHES EW_RIG_LIST_EVERY_ADD ' +
+            'EW_RIG_NO_PREGROW EW_RIG_PREGROW_BIG_ONLY EW_RIG_SLOTS_IN_ORDER EW_RIG_WALK_EVERY EW_RIM EW_RISE_MS EW_ROAD_STYLE EW_SAVE_SETUP EW_SC_PROOF_NOW ' +
+            'EW_SC_WARM_IN_PLAY EW_SEDAN_IDLE EW_SEDAN_IDLE_AT EW_SHADOW_CHUNK_ALL EW_SHADOW_KEY_EVERY EW_SHADOW_REACH_LOOSE EW_SHADOW_REACH_OFF EW_SHAPE_EARS ' +
+            'EW_SHAPE_HEADS EW_SHEET_ANY_DENSITY EW_SHEET_REAL_SIZE EW_SHOW_DIAG EW_SH_SHOW EW_SH_WARM EW_SIM_CLOCK_BUDGET_MS EW_SIM_DOM_RENDER_MS EW_SIM_NO_RENDER ' +
+            'EW_SIM_VIRTUAL_CLOCK EW_SLASH_TEX_NEW EW_SOFT_CANVAS EW_SPELL_WEAPON EW_SPSA_HOLD_GATE EW_SPSA_NO_AUTO_GATE EW_SPSA_NO_PROMOTE EW_STYLE_MASK_PROPS ' +
+            'EW_SUN_SMOOTH EW_SUPER_RACES EW_SYNC_PIPES EW_TERRAIN_ALL_SAMPLES EW_TERRAIN_COLORS EW_TERRAIN_LAVA_UNMERGED EW_TEXT_LIB EW_TIMER_WATCH_OFF ' +
+            'EW_TP_CHECK EW_TRAIN_KEYS EW_TURBO_FRAME_MS EW_UNITS_WHOLE EW_WALK_KEEP_UNITS EW_WALK_STYLES EW_WARM_COMPILE EW_WARM_FAKE EW_WARM_FLY_ALL ' +
+            'EW_WARM_NO_RESTART EW_WARM_OWN_CTX EW_WARM_RAW_LAMPS EW_WEAPONS EW_WEAPON_STYLE EW_WEAR_BANDS EW_WEAR_GROUPS EW_WEAR_LAYER_OF EW_WEAR_SHELVES ' +
+            'EW_WEAR_SLOTS EW_WHY_PASS EW_WINGS_STYLES EW_WORLD_MODE EW_WORLD_STAB EW_WPN_TWEAK EW_ZSEP_LAST EW_ZW_SPRITES EW_mapsForRace EW_racesForBiome').split(' ');
         for (var i = 0; i < names.length; i++) {
             var k = names[i];
             try { if (k && !(k in window)) Object.defineProperty(window, k, { value: undefined, writable: true, configurable: true, enumerable: false }); } catch (e) {}
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-05 the room stands from its first frame';
+    var _EW_TR_STAMP = '12-05 the values in one buffer';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -57898,7 +57898,7 @@ const ThreeRenderer = (function () {
             B.destroyUniformBuffer = function (ub) {
                 _ewBunFreed(ub);   // THE RENDER BUNDLES: the groups whose recording holds this buffer re-record
                 var d = this.has(ub) ? this.get(ub) : null;
-                if (d && d.buffer) { (r._ew_freeLater || (r._ew_freeLater = [])).push(d.buffer); _ewFreeWho('uniform'); }
+                if (d && d.buffer) { if (d.buffer._ewSlab !== undefined) d.buffer.destroy(); else { (r._ew_freeLater || (r._ew_freeLater = [])).push(d.buffer); _ewFreeWho('uniform'); } }   // (a slot of THE VALUES IN ONE BUFFER goes back at the next frame's start)
                 this.delete(ub);
             };
         }
@@ -58098,6 +58098,130 @@ const ThreeRenderer = (function () {
             if (!(hi > lo)) return raw.apply(this, arguments);
             B.device.queue.writeBuffer(buf, lo * 4, A, lo, hi - lo);
             _ewOneWrite.calls++; _ewOneWrite.saved += R.length - 1;
+        };
+    }
+    /* THE VALUES IN ONE BUFFER (2026-12-05, the steady 60 thread, piece 11; mondo: "Some spells are still laggy, especially combos and
+       entropy strikes ... not being able to tell what the fuck just happened because the fps dropped"). Counted on the probe, the
+       calls into the browser's GPU side A FRAME: a standing fight frame sends 120 small buffer writes, an Entropy Strike's 320, and
+       about 260 of those are one piece's own values each (its place, its colour, its opacity: 80 to 270 bytes). three gives every
+       drawn piece, in every pass, GPU buffers of its own for those values and sends each one by itself (`queue.writeBuffer`), and
+       a plain value buffer (an array a shader reads) is sent again on every pass whether it changed or not. Every send is a
+       message to the browser's GPU process and a staging buffer made there (Firefox / wgpu makes one per write); every new piece
+       (a strike's effect: 400 of them) is a `createBuffer` and later a `destroy`. On mondo's Mac the second strike of a fight took
+       13.6 ms of game code a frame and 28.5 ms a frame OUTSIDE it.
+       Here the values of all pieces live in a few big GPU buffers (slabs of 1 MB, cut in slots of the device's uniform alignment,
+       256 bytes). A piece's value buffer is a slot: its bind group names the slab with the slot's offset and size. A change is
+       written into the page's own copy of the slab, AND ONLY IF IT DIFFERS from what the copy holds (so a value sent again
+       unchanged, pass after pass, costs a compare and nothing else); right before each `queue.submit` the changed pages of each
+       slab go to the GPU as a few runs (pages of 1 KB; runs join over a gap of up to 16 clean pages: a call costs more than 16 KB copied). The GPU holds at every
+       submit exactly what it held before: every write issued before a submit is in the buffer when that submit runs, in both
+       ways. A new piece takes a slot (no createBuffer), a freed one gives it back at the next frame's start (no destroy), and a
+       slot met again is cleared first (a new GPU buffer is zeros). A buffer over 16 KB, or one not made of 4-byte words, keeps
+       its own GPU buffer, as do the ones made before this ran. Old way: window.EW_NO_UBO_SLAB = true (or ?ew_ubo=own) before
+       the renderer is made. Counters: ThreeRenderer.uboStats(). Viewer-local (RULE #2: each seat sends its own values). */
+    var EW_UBO_SLAB_BYTES = 1048576, EW_UBO_PAGE = 1024, EW_UBO_GAP = 16, EW_UBO_ITEM_MAX = 16384;
+    var _ewUbo = null;
+    var _ewGq = { wb: 0, kb: 0, sub: 0, cb: 0, str: 0, strW: 0 };   // every queue.writeBuffer / submit and device.createBuffer of the page (the beacon's `gq`: a frame's sends)
+    function _ewUboProxyDestroy() { if (this.dead) return; this.dead = true; this._ewU.freeQ.push(this); }
+    function _ewUboSlabNew(U) {
+        var gpu = U.dev.createBuffer({ label: 'ew_ubo_slab_' + U.slabs.length, size: EW_UBO_SLAB_BYTES, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+        var ab = new ArrayBuffer(EW_UBO_SLAB_BYTES);
+        var s = { gpu: gpu, size: EW_UBO_SLAB_BYTES, u32: new Uint32Array(ab), u8: new Uint8Array(ab), top: 0, units: Math.floor(EW_UBO_SLAB_BYTES / U.align), pg: new Uint8Array(EW_UBO_SLAB_BYTES / EW_UBO_PAGE), pLo: 1e9, pHi: -1, live: 0 };
+        U.slabs.push(s); U.cur = s;
+        return s;
+    }
+    function _ewUboMark(U, s, b0, b1) {   // bytes [b0, b1) of the slab changed
+        var p0 = (b0 / EW_UBO_PAGE) | 0, p1 = ((b1 - 1) / EW_UBO_PAGE) | 0, pg = s.pg;
+        for (var p = p0; p <= p1; p++) pg[p] = 1;
+        if (p0 < s.pLo) s.pLo = p0; if (p1 > s.pHi) s.pHi = p1;
+        U.dirty = true;
+    }
+    function _ewUboAlloc(U, n) {
+        var units = Math.ceil(n / U.align), fl = U.free[units], s, off;
+        if (fl !== undefined && fl.length > 0) {
+            var f = fl.pop(); s = f.s; off = f.off;
+            s.u32.fill(0, off >> 2, (off + units * U.align) >> 2);   // (a new GPU buffer is zeros: so is a slot met again)
+            _ewUboMark(U, s, off, off + units * U.align);
+            U.reuse++;
+        } else {
+            s = U.cur; if (s === null || s.top + units > s.units) s = _ewUboSlabNew(U);
+            off = s.top * U.align; s.top += units;
+        }
+        s.live++; U.live++; U.made++;
+        return { _ewSlab: s, _ewU: U, off: off, size: n, units: units, dead: false, destroy: _ewUboProxyDestroy };
+    }
+    /* the slots let go since the last frame go back on the shelf (the frame's start: no pass that drew them is still open) */
+    function _ewUboFrame(r) {
+        var U = r && r.backend && r.backend._ewUbo; if (!U || !U.freeQ.length) return;
+        var q = U.freeQ;
+        for (var i = 0; i < q.length; i++) { var pb = q[i], s = pb._ewSlab; s.live--; U.live--; (U.free[pb.units] || (U.free[pb.units] = [])).push({ s: s, off: pb.off }); }
+        q.length = 0;
+    }
+    function _ewUboFlush(U) {
+        var S = U.slabs, q = U.queue;
+        for (var i = 0; i < S.length; i++) {
+            var s = S[i], hi = s.pHi; if (hi < s.pLo) continue;
+            var pg = s.pg, p = s.pLo;
+            while (p <= hi) {
+                if (pg[p] === 0) { p++; continue; }
+                var a = p, e = p, gap = 0; pg[p] = 0; p++;
+                while (p <= hi && gap <= EW_UBO_GAP) { if (pg[p] !== 0) { pg[p] = 0; e = p; gap = 0; } else gap++; p++; }
+                p = e + 1;
+                var bo = a * EW_UBO_PAGE, bn = (e + 1) * EW_UBO_PAGE - bo;
+                U.qWrite.call(q, s.gpu, bo, s.u8, bo, bn);
+                U.writes++; U.bytes += bn; _ewGq.wb++; _ewGq.kb += bn / 1024;
+            }
+            s.pLo = 1e9; s.pHi = -1;
+        }
+        U.dirty = false; U.flushes++;
+    }
+    function _ewGpuUboSlab(r) {
+        var B = r && r.backend, bu = B && B.isWebGPUBackend && B.bindingUtils, dev = B && B.device, q = dev && dev.queue;
+        if (!bu || !q || B._ewUbo !== undefined || typeof B.createUniformBuffer !== 'function' || typeof bu.updateBinding !== 'function' || typeof GPUBufferUsage === 'undefined') return;
+        /* the page's sends, counted (the perf beacon's `gq`): own properties over the prototype's calls */
+        var qWrite = q.writeBuffer, qSubmit = q.submit, dCreate = dev.createBuffer, dBind = dev.createBindGroup;
+        var off = false; try { off = !!window.EW_NO_UBO_SLAB || /[?&]ew_ubo=own\b/.test(location.search); } catch (e) {}
+        var U = B._ewUbo = off ? null : { dev: dev, queue: q, qWrite: qWrite, align: Math.max(256, (dev.limits && dev.limits.minUniformBufferOffsetAlignment) | 0), slabs: [], cur: null, free: {}, freeQ: [], dirty: false,
+            live: 0, made: 0, reuse: 0, raw: 0, upd: 0, same: 0, writes: 0, bytes: 0, flushes: 0 };
+        _ewUbo = U;
+        q.writeBuffer = function (buf, bo, data, dOff, size) { _ewGq.wb++; try { _ewGq.kb += (size !== undefined ? size * ((data && data.BYTES_PER_ELEMENT) || 1) : ((data && data.byteLength) | 0)) / 1024; } catch (e) {} return qWrite.apply(this, arguments); };
+        dev.createBuffer = function () { _ewGq.cb++; return dCreate.apply(this, arguments); };
+        if (!U) { q.submit = function () { _ewGq.sub++; return qSubmit.apply(this, arguments); }; return; }
+        if (EW_UBO_SLAB_BYTES % U.align !== 0 || U.align > 4096) { B._ewUbo = null; _ewUbo = null; q.submit = function () { _ewGq.sub++; return qSubmit.apply(this, arguments); }; return; }
+        q.submit = function () { _ewGq.sub++; if (U.dirty) _ewUboFlush(U); return qSubmit.apply(this, arguments); };
+        /* a bind group that names a slot names the slab, the slot's offset and its size */
+        dev.createBindGroup = function (desc) {
+            var es = desc && desc.entries;
+            if (es) for (var i = 0; i < es.length; i++) { var rs = es[i].resource, pb = rs && rs.buffer; if (pb && pb._ewSlab !== undefined) es[i].resource = { buffer: pb._ewSlab.gpu, offset: pb.off, size: pb.size }; }
+            return dBind.call(this, desc);
+        };
+        var cub = B.createUniformBuffer;
+        B.createUniformBuffer = function (ub) {
+            var d = this.get(ub);
+            if (d.buffer === undefined) {
+                var n = 0, A = null; try { n = ub.byteLength | 0; A = ub.buffer; } catch (e) { n = 0; }
+                if (n > 0 && n <= EW_UBO_ITEM_MAX && (n & 3) === 0 && A && ArrayBuffer.isView(A) && (A.byteLength & 3) === 0 && (A.byteOffset & 3) === 0) { d.buffer = _ewUboAlloc(U, n); return; }
+                U.raw++;
+            }
+            return cub.apply(this, arguments);
+        };
+        var rawUB = bu.updateBinding;
+        bu.updateBinding = function (binding) {
+            var d = B.get(binding), pb = d && d.buffer;
+            if (!pb || pb._ewSlab === undefined) return rawUB.apply(this, arguments);
+            var A = binding.buffer; if (!A) return;
+            var src = d._ewU32;
+            if (d._ewSrc !== A) { d._ewSrc = A; src = d._ewU32 = new Uint32Array(A.buffer, A.byteOffset, A.byteLength >> 2); }
+            var s = pb._ewSlab, dst = s.u32, o = pb.off >> 2, n = Math.min(src.length, pb.size >> 2), lo = 0, hi = n, R = binding.updateRanges;
+            if (R && R.length > 0 && A.BYTES_PER_ELEMENT === 4) {
+                lo = n; hi = 0;
+                for (var i = 0; i < R.length; i++) { var s0 = R[i].start, e0 = s0 + R[i].count; if (s0 < lo) lo = s0; if (e0 > hi) hi = e0; }
+                if (lo < 0) lo = 0; if (hi > n) hi = n;
+            }
+            var c0 = -1, c1 = -1;
+            for (var k = lo; k < hi; k++) { var v = src[k]; if (dst[o + k] !== v) { dst[o + k] = v; if (c0 < 0) c0 = k; c1 = k; } }
+            U.upd++;
+            if (c0 >= 0) _ewUboMark(U, s, pb.off + c0 * 4, pb.off + c1 * 4 + 4); else U.same++;
         };
     }
     /* THE TEAM OUTLINES (2026-10-14, mondo: the red / blue outlines "dont perfectly follow the perimeter of the model like
@@ -61444,8 +61568,23 @@ const ThreeRenderer = (function () {
             if (st.until > now) { if (g.isBundleGroup) _ewBunRelease(g); continue; }
             /* W5a: a group the frame does not draw (hidden, or a parked room under a hidden parent) is neither checked nor
                bundled — the walk over it was the check's whole cost when the HQ sat hidden behind a battle */
-            var shown = true; for (var q = g; q; q = q.parent) { if (q.visible === false) { shown = false; break; } if (q === sc) break; if (!q.parent) shown = false; }
-            if (!shown) { if (g.isBundleGroup) _ewBunRelease(g); continue; }
+            /* THE HIDDEN GROUP KEEPS ITS RECORDING (2026-12-05, the steady 60 thread, piece 11; mondo: "Some spells are still laggy, especially
+               combos and entropy strikes ... not being able to tell what the fuck just happened because the fps dropped"). An Entropy
+               Strike's void hides the whole room for the length of its shot (cineVoidEnter: the world's holder goes `visible = false`)
+               and shows it again when the blow lands. A hidden group was RELEASED here, so the frame the room came back every group
+               in view was marked anew and recorded again, for the picture's camera and for the sun's: counted on the probe in the
+               Shasta arena, 270 groups a strike, about 500 recordings made in the frames right after the void, the moment the hit
+               is shown. Nothing in the room changed meanwhile. A group that is only HIDDEN (itself or a holder above it, still in
+               the scene) now stays marked and keeps its recording: three does not walk into a hidden holder, so it is neither
+               drawn nor asked anything while it is away, and it is woken (`_ew_bunDirty`), so its first shown frame checks it in
+               full and records it again only if something in it did change (a piece gone, a look freed, other lamps). A group that
+               is no longer in the scene at all is released as before. Old rule: window.EW_BUN_HIDE_RELEASE. */
+            var shown = true, inSc = false; for (var q = g; q; q = q.parent) { if (q.visible === false) shown = false; if (q === sc) { inSc = true; break; } }
+            if (!inSc) shown = false;
+            if (!shown) {
+                if (g.isBundleGroup) { if (inSc && !(typeof window !== 'undefined' && window.EW_BUN_HIDE_RELEASE)) { g._ew_bunDirty = true; _ewBun.hidKept = (_ewBun.hidKept | 0) + 1; } else _ewBunRelease(g); }
+                continue;
+            }
             /* THE QUIET GROUPS (2026-11-14, Disaster City: "check 7.25 ms/frame" on mondo's Mac, 6,400 meshes hashed every frame):
                a recorded group whose signature has not moved for QUIET checks is checked every third frame (its turn by its place
                in the list), and at once on a frame where anything joined the scene (Object3D.add), a resource it holds was freed,
@@ -63086,7 +63225,7 @@ const ThreeRenderer = (function () {
             var more = !!this._ew_paneMore && !shadowPass && !quad, moreBg = null;
             if (more && sc && sc.background && sc.background.isColor) { moreBg = sc.background; sc.background = null; }
             var outer = !depth && !shadowPass && !quad && !side && !more;
-            if (outer) { this._ew_shadowFrame = true; _ewLwLog = window.EW_LATE_WHY ? (window.EW_LATE_WHY_ALL ? 2 : 1) : 0; var _fsp = _lensIn('render: gpu frees'); try { _ewGpuFreeLater(this); } finally { _lensOut(_fsp); } var _nsp = _lensIn('render: node + rig ticks'); try { _ewNodeTick(); if (!this._ew_noBunTick) _ewRigTick(sc, cam); } finally { _lensOut(_nsp); } if (!this._ew_noBunTick) { var _bsp = _lensIn('bundle check'); try { _ewBunTick(this, sc, cam); } finally { _lensOut(_bsp); } } }   // THE IMPOSSIBLE DOORS' picture: the real camera's check only (_hqImpDraw)
+            if (outer) { this._ew_shadowFrame = true; _ewLwLog = window.EW_LATE_WHY ? (window.EW_LATE_WHY_ALL ? 2 : 1) : 0; var _fsp = _lensIn('render: gpu frees'); try { _ewUboFrame(this); _ewGpuFreeLater(this); } finally { _lensOut(_fsp); } var _nsp = _lensIn('render: node + rig ticks'); try { _ewNodeTick(); if (!this._ew_noBunTick) _ewRigTick(sc, cam); } finally { _lensOut(_nsp); } if (!this._ew_noBunTick) { var _bsp = _lensIn('bundle check'); try { _ewBunTick(this, sc, cam); } finally { _lensOut(_bsp); } } }   // THE IMPOSSIBLE DOORS' picture: the real camera's check only (_hqImpDraw)
             /* THE RENDER BUNDLES (W6): a point light's six cube faces share one camera — they draw the groups the classic
                way, frustum-culled per face, instead of replaying a bundle recorded unculled */
             var unb = shadowPass && cam && cam.isPerspectiveCamera && _ewBun.marked.length ? _ewBun.marked : null;
@@ -63266,6 +63405,7 @@ const ThreeRenderer = (function () {
             try { _ewGpuSafeTextures(r); } catch (e) {}
             try { _ewGpuNearestGrad(r); } catch (e) {}
             _ewGpuOneWrite(r);
+            try { _ewGpuUboSlab(r); } catch (e) { console.warn('[ThreeRenderer] node renderer: every piece keeps its own value buffer', e); }   // THE VALUES IN ONE BUFFER
             _ewGpuInterleaveFix(r);
             try { _ewKeepSetup(r); } catch (e) { console.warn('[ThreeRenderer] node renderer: the kept shaders failed', e); }
             try { _ewScSetup(r); } catch (e) { console.warn('[ThreeRenderer] node renderer: the shader cache failed', e); }
@@ -66528,7 +66668,7 @@ const ThreeRenderer = (function () {
        sort of a minute's gaps a minute. Off: window.EW_NO_PERF_BEACON (or ?nobeacon in the address). Read it: docs/notes/
        rendering-loading-perf.md "THE PERF BEACON" has the queries. Online: a seat reports its own frames; nothing relayed. */
     var PERF_BEACON_MS = 60000;
-    var _pb = { sid: '', seq: 0, t0: 0, frames: 0, cpu: 0, worstCpu: 0, parts: {}, dipN: 0, c0: null, mode: '', hooked: false, off: null, env: null, ros0: null };
+    var _pb = { sid: '', seq: 0, t0: 0, frames: 0, cpu: 0, worstCpu: 0, parts: {}, dipN: 0, c0: null, mode: '', hooked: false, off: null, env: null, ros0: null, g0: null };
     function _perfBeaconOff() {
         var B = _pb;
         if (B.off === null) { try { B.off = !navigator.sendBeacon || !/^https?:$/.test(location.protocol) || /[?&]nobeacon\b/.test(location.search); } catch (e) { B.off = true; } }
@@ -66549,7 +66689,7 @@ const ThreeRenderer = (function () {
     function _perfBeaconFrame(t0, cpu, F) {
         var B = _pb, mode = _hq ? 'walk' : 'battle';
         if (B.t0 && mode !== B.mode) _perfBeaconSend(true);   // the walk and the fight are told apart
-        if (!B.t0) { B.t0 = t0; B.mode = mode; B.c0 = _dipCounters(); B.dipN = _dip.n; B.frames = 0; B.cpu = 0; B.worstCpu = 0; B.parts = {}; B.ros0 = { whole: _unitStand.whole, part: _unitStand.part, built: _unitStand.built, kept: _unitStand.kept }; }
+        if (!B.t0) { B.t0 = t0; B.mode = mode; B.c0 = _dipCounters(); B.dipN = _dip.n; B.frames = 0; B.cpu = 0; B.worstCpu = 0; B.parts = {}; B.ros0 = { whole: _unitStand.whole, part: _unitStand.part, built: _unitStand.built, kept: _unitStand.kept }; B.g0 = _perfBeaconGq(); }
         B.frames++; B.cpu += cpu; if (cpu > B.worstCpu) B.worstCpu = cpu;
         var M = F && F.parts, S = F && F.sub, k;
         if (M) for (k in M) B.parts[k] = (B.parts[k] || 0) + M[k];
@@ -66582,6 +66722,11 @@ const ThreeRenderer = (function () {
         } catch (e) { o = null; }
         return o;
     }
+    /* THE SENDS IN THE BEACON (2026-12-05, piece 11): the calls into the browser's GPU side over the window, A FRAME: buffer writes
+       (`queue.writeBuffer`), KB written, submits (one a pass), GPU buffers made, and of THE VALUES IN ONE BUFFER the runs it sent,
+       the value updates it took and the slots it handed out (`slab` 0 = the old way). His Firefox pays for each call in its GPU
+       process, outside the game's JS: read `gq` beside `cpu` and the frame's middle. */
+    function _perfBeaconGq() { var U = _ewUbo; return [_ewGq.wb, _ewGq.kb, _ewGq.sub, _ewGq.cb, U ? U.writes : 0, U ? U.upd : 0, U ? U.made : 0]; }
     /* early = the window ends before its minute (the play changed, the tab went away): sent when it holds 8 s of play or more */
     function _perfBeaconSend(early) {
         var B = _pb, D = _dip; if (!B.t0) return;
@@ -66621,6 +66766,7 @@ const ThreeRenderer = (function () {
                 ros: B.ros0 ? { whole: _unitStand.whole - B.ros0.whole, part: _unitStand.part - B.ros0.part, built: _unitStand.built - B.ros0.built, kept: _unitStand.kept - B.ros0.kept } : null
             };
             var ld = _perfBeaconLoad(t0); if (ld) out.load = ld;
+            if (B.g0) { var g1 = _perfBeaconGq(), gF = B.frames, gd = function (gi) { return Math.round((g1[gi] - B.g0[gi]) / gF * 10) / 10; }; out.gq = { wb: gd(0), kb: gd(1), sub: gd(2), cb: gd(3), runs: gd(4), upd: gd(5), made: gd(6), slab: _ewUbo ? _ewUbo.slabs.length : 0 }; }
         } catch (e) { out = null; }
         if (!out) return;
         try { var body = JSON.stringify(out); if (body.length < 11000) navigator.sendBeacon('/api/perf', body); _pb.lastSent = out; } catch (e2) {}
@@ -118230,6 +118376,27 @@ const ThreeRenderer = (function () {
         _fieldCeilRegister(c, R, F.ts);
     }
     /* CUT: a piece the static batch holds leaves its merged mesh (its triangles collapse there) and draws itself. → true when it does */
+    /* ONLY THE STRETCH THAT CHANGED (2026-12-05, the steady 60 thread, piece 11): a piece cut out of its merged square (a wall faded
+       for the camera in a fight in the walked room) changes a few hundred entries of the square's index, and `needsUpdate` alone
+       sends the whole index to the GPU again, at every fade, in and out. The stretch is named (three's update range) and only it
+       is sent. `queue.writeBuffer` wants 4-byte steps, so a 2-byte index's stretch is widened to even ends. Only when the last
+       change of this attribute was a stretch of ours too: after anyone else's `needsUpdate` the whole array goes once, as before.
+       Old way: window.EW_ATTR_WHOLE. */
+    function _ewAttrStretch(a, start, count) {
+        var mine = false;
+        try {
+            var arr = a.array, bpe = arr.BYTES_PER_ELEMENT, n = arr.length, s0 = start | 0, e0 = (start + count) | 0;
+            var can = typeof a.addUpdateRange === 'function' && !(typeof window !== 'undefined' && window.EW_ATTR_WHOLE) && (bpe === 4 || bpe === 2);
+            var ok = can && a._ew_strV === a.version && e0 > s0 && s0 >= 0 && e0 <= n;
+            if (ok && bpe === 2) { s0 &= ~1; e0 = (e0 + 1) & ~1; if (e0 > n) ok = false; }
+            if (ok) { a.addUpdateRange(s0, e0 - s0); mine = true; _ewGq.str++; }
+            else {   _ewGq.strW++;   // the whole array, said as one stretch (so a stretch added later in the same frame joins it and replaces nothing)
+                if (typeof a.clearUpdateRanges === 'function') a.clearUpdateRanges();
+                if (can && ((n * bpe) & 3) === 0 && n > 0) { a.addUpdateRange(0, n); mine = true; }
+            }
+        } catch (e) { mine = false; try { a.clearUpdateRanges(); } catch (e2) {} }
+        a.needsUpdate = true; a._ew_strV = mine ? a.version : -1;
+    }
     function _fwCut(o) {
         var F = _fw, rec = o && o._ew_bRec; if (!F || !rec || !rec.live || o._ew_fwCutE) return false;
         var E = { o: o, rec: rec, c: null, save: null, out: o._ew_bunOut };
@@ -118240,7 +118407,7 @@ const ThreeRenderer = (function () {
             if (!c || c.i0 === undefined || !(c.iN > 0) || !idx) return false;   // (a joined glow has no range: it stays in its square)
             var a = idx.array, z = a[c.i0]; E.c = c; E.save = a.slice(c.i0, c.i0 + c.iN);
             for (var k = c.i0, k1 = c.i0 + c.iN; k < k1; k++) a[k] = z;
-            idx.needsUpdate = true;
+            _ewAttrStretch(idx, c.i0, c.iN);
         }
         var v = o._ew_bv; delete o.visible; o.visible = v; o._ew_bRec = null; _hqBatchHoldN++; _hqBatchParOff(o);
         o._ew_bunOut = true; o._ew_fwCutE = E;
@@ -118273,7 +118440,7 @@ const ThreeRenderer = (function () {
         var rec = E.rec;
         if (!rec.live || !rec.mesh || o._ew_bRec) return;   // the batch was handed back meanwhile: the piece is its own already
         if (rec.single) rec.mesh.visible = true;
-        else { var idx = rec.mesh.geometry.index; idx.array.set(E.save, E.c.i0); idx.needsUpdate = true; }
+        else { var idx = rec.mesh.geometry.index; idx.array.set(E.save, E.c.i0); _ewAttrStretch(idx, E.c.i0, E.c.iN); }
         o._ew_bv = o.visible; o._ew_bRec = rec; _hqBatchHoldN++;
         Object.defineProperty(o, 'visible', { configurable: true, enumerable: true, get: _hqBatchVisGet, set: _hqBatchVisSet });
         _hqBatchParOn(o);
@@ -123936,6 +124103,7 @@ const ThreeRenderer = (function () {
             bundleBook: function () { return _ewBun.relay ? Object.assign({}, _ewBun.relay) : null; },
             mcThread: function () { return _mcThreadStats(); }, mcCheck: function (n) { return _mcCheck(n || 12); },
             freeze: function () { return _hqFreezeStats(); }, seatCheck: function (all) { return _hqSeatCheck(all); },
+            attrStretch: function (a, i0, n) { _ewAttrStretch(a, i0, n); },   // ONLY THE STRETCH THAT CHANGED (dev: the probe's stretch check, PLAYTEST_NOTES "THE PERF PROBE")
             /* the load's own times (ms from the entry): when the files were in, when the card dropped, and the settle's steps */
             loadStats: function () { var H = _hq; if (!H) return null; var S = H.settle; return { room: H.opts && H.opts.room, landedMs: H.landedAt ? Math.round(H.landedAt - H.t0) : null, readyMs: H.readyAt ? Math.round(H.readyAt - H.t0) : null, steps: S ? S.steps.slice() : [], warms: S ? S.warms : 0, why: S ? S.why : '', cap: H.capWhy || '', fly: [_ewLate.flying | 0, S && S.warm ? (S.warm.flying | 0) : -1, S && S.warm ? (S.warm.flyWaits | 0) : -1], held: H._heldN | 0, big: (function () { try { return _hqMergeFirst(H); } catch (e) { return null; } })(), walk: !!(H.opts && H.opts.walk), batch: H.batch ? H.batch.phase : '', batchP: H.batchP ? H.batchP.phase : '', batLive: [H.batch && H.batch.livedAt ? Math.round(H.batch.livedAt - H.t0) : 0, H.batchP && H.batchP.livedAt ? Math.round(H.batchP.livedAt - H.t0) : 0], beacon: _perfBeaconLoad(0) }; }, doors: function () { return _hq ? _hq.doors : null; }, cityDoors: function () { return _hq ? _hq.cityDoors : null; }, freezeRelease: function () { _hqFzRelease('asked'); },   // THE FREEZE
             still: function () { return _hqStillStats(); }, stillWalk: function (dtMs) { if (!_hq) return null; var t0 = performance.now(); _hqStillSceneWalk(_hq.scene); return { ms: +(performance.now() - t0).toFixed(2), last: _hqStLast }; }, stillWake: function (o) { _hqStillWake(o); },
@@ -125638,6 +125806,7 @@ const ThreeRenderer = (function () {
             return o;
         },
         oneWrite: function () { return { calls: _ewOneWrite.calls, saved: _ewOneWrite.saved }; },
+        uboStats: function () { var U = _ewUbo; return { on: !!U, slabs: U ? U.slabs.length : 0, live: U ? U.live : 0, made: U ? U.made : 0, reuse: U ? U.reuse : 0, raw: U ? U.raw : 0, upd: U ? U.upd : 0, same: U ? U.same : 0, writes: U ? U.writes : 0, kb: U ? Math.round(U.bytes / 1024) : 0, flushes: U ? U.flushes : 0, gq: { wb: _ewGq.wb, kb: Math.round(_ewGq.kb), sub: _ewGq.sub, cb: _ewGq.cb }, stretch: [_ewGq.str, _ewGq.strW], hidKept: _ewBun.hidKept | 0, recs: _ewBun.recs | 0, marked: _ewBun.marked.length }; },
         /* THE FRONT DESK for the other files (three-post.js: the mask reads what joined, never the room) */
         desk: { queue: function () { return _ewDeskQueue(); }, take: function (Q) { return _ewDeskTake(Q); } },
         perfLens: {
