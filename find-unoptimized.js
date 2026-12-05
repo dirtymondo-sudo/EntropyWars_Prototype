@@ -64,10 +64,10 @@ const GPU = flag('--gpu');
 const JOBS = Math.max(1, parseInt(val('--jobs', '3'), 10) || 3);
 const ONLY = (() => { const i = args.indexOf('--keys'); if (i < 0) return null; const o = []; for (let j = i + 1; j < args.length && !args[j].startsWith('--'); j++) o.push(args[j]); return o; })();
 
-function listBucket() {
+function listBucket(prefix) {
     const out = []; let cursor = '';
     for (let page = 0; page < 200; page++) {
-        const url = LIST_API + '?per_page=1000' + (cursor ? '&cursor=' + encodeURIComponent(cursor) : '');
+        const url = LIST_API + '?per_page=1000' + (prefix ? '&prefix=' + encodeURIComponent(prefix) : '') + (cursor ? '&cursor=' + encodeURIComponent(cursor) : '');
         const r = JSON.parse(execFileSync('curl', ['-sS', '--max-time', '120', url], { maxBuffer: 1 << 28 }).toString());
         if (!r.success) throw new Error('bucket listing refused: ' + JSON.stringify(r.errors || r).slice(0, 300));
         for (const o of r.result) out.push({ key: o.key, size: o.size, at: o.last_modified || '' });
@@ -94,7 +94,8 @@ function gap() {
     const man = readJson(MAN_FILE, null);
     if (!man || !man.files) throw new Error('no ASSET_MANIFEST.json at the repo root');
     const kept = readJson(KEPT_FILE, {});
-    const objs = listBucket(), keys = new Set(objs.map(o => o.key));
+    /* --keys: list only their folders (a whole-bucket listing can stop short of a file uploaded minutes ago; 12-05) */
+    const objs = ONLY ? [...new Set(ONLY.map(k => k.replace(/[^/]*$/, '')))].flatMap(d => listBucket(d)) : listBucket(), keys = new Set(objs.map(o => o.key));
     const text = gameText();
     const rows = [];
     for (const o of objs) {
