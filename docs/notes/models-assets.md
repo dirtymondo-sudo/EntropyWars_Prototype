@@ -393,6 +393,7 @@ width + a body either side, 2.2 m in and 2.2 m out. A floor prop reaching into i
 with catalogue `block` / `rect` / `vehicle` stays drawn but blocks nothing (`_hq.laneSoft`). Kickables are left alone (they block
 nothing). data.js HQ_KICKABLE gained `garbage_bag`, `garbage_bags`, `metal_trash_can`: knocked aside anywhere, never a wall.
 Bisect: `window.EW_HQ_NO_DOOR_LANE = true`. A new prop pass needs no door check of its own: the lane wins at build.
+PASS 2 (same day): the pack buildings' own door leaves (a walk-in's `doorsOnly` row: HQ_WALK_IN_PROPS `leaves`, the yard gate, a second front door) join the lane grid (`_hqLaneGrid`); their front doors were already hollow texbuilding rows. A link door's clear square (a zone exit, `_hqInDoorSquare`) clears props the same way.
 
 ## THE SOLID LOOK (2026-12-04, thread "Fix collision on roofs and objects everywhere")
 mondo: "there are so many roofs in disaster city where i am skateboarding and jump on to them and fall straight through them. its
