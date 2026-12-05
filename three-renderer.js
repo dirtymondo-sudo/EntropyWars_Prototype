@@ -152,7 +152,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-05 the gpu errors told';
+    var _EW_TR_STAMP = '12-05 the lamp cap';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -58930,6 +58930,33 @@ const ThreeRenderer = (function () {
     var HQ_RIG_PREGROW_P = 32;   // THE RIG GROWN AT THE DOOR (_ewRigTick); 32 = the Main Hall + the foyer lit whole (HQ_STAGE_RULES.lampsRound), every walk room since 11-25
     var _EW_RIG_STEP = 4, _EW_RIG_MAX = 64, _ewRigV = null, _ewRigV2 = null, _ewRigM = null, _ewRigG = null;
     var _EW_RIG_KINDS = ['a', 'h', 'ds', 'd', 'p'], _EW_RIG_SEED = { a: 1, h: 1, ds: 1, d: 2, p: 8 }, _EW_RIG_KMAX = { a: 4, h: 4, ds: 4, d: 8, p: _EW_RIG_MAX };
+    /* THE LAMP CAP (2026-12-05, mondo: "can we just turn off all lamps? ... is a main light in the sky not enough?"). Every pixel works
+       out every slot of the point rig (32 in a walk room, lit or dark): his scene pass is 15-19 ms of GPU a frame at 3456x1812. A test
+       switch, read once at page load (a slot count builds into every shader): `?lamps=N` in the address (or localStorage ew_lamps)
+       = the rig has N point slots and gives them to the N lamps nearest the camera (a lit one before a dark one). `?lamps=0` = no
+       lamps, sun and sky only. Nothing set = every lamp as before. No shader code changes: a room with N lamps draws the same. */
+    var _ewLampCap = (function () {
+        try {
+            var m = /[?&]lamps=(\d+)/.exec(location.search), v = m ? m[1] : null;
+            if (m) { try { localStorage.setItem('ew_lamps', v); } catch (eS) {} }
+            else if (/[?&]lamps=all\b/.test(location.search)) { try { localStorage.removeItem('ew_lamps'); } catch (eS) {} }
+            else { try { v = localStorage.getItem('ew_lamps'); } catch (eS) {} }
+            if (v == null || v === '') return null;
+            var n = Math.max(0, Math.min(_EW_RIG_MAX, parseInt(v, 10) | 0));
+            return n;
+        } catch (e) { return null; }
+    })();
+    if (_ewLampCap != null) { _EW_RIG_SEED.p = Math.min(_EW_RIG_SEED.p, _ewLampCap); HQ_RIG_PREGROW_P = Math.min(HQ_RIG_PREGROW_P, _ewLampCap); }
+    var _ewLampCamV = null;
+    function _ewLampCapPick(R, cam) {
+        var S = R.src.p, N = _ewLampCap; if (S.length <= N) return;
+        if (N === 0) { S.length = 0; return; }
+        var cv = _ewLampCamV || (_ewLampCamV = new THREE.Vector3()), lv = _ewRigV2 || (_ewRigV2 = new THREE.Vector3());
+        cam.getWorldPosition(cv);
+        for (var i = 0; i < S.length; i++) { var s = S[i]; s.getWorldPosition(lv); s._ew_capD = lv.distanceToSquared(cv) + (s.intensity > 0 ? 0 : 1e12); }
+        S.sort(function (a, b) { return a._ew_capD - b._ew_capD; });
+        S.length = N;
+    }
     function _ewRigOff() {
         try { return !!window.EW_NO_LIGHT_RIG || /[?&]ew_lightrig=0\b/.test(location.search); } catch (e) { return false; }
     }
@@ -59081,6 +59108,7 @@ const ThreeRenderer = (function () {
         for (i = 0; i < _EW_RIG_KINDS.length; i++) R.src[_EW_RIG_KINDS[i]].length = 0;
         R.real.length = 0;
         _ewRigRead(sc, R, cam.layers.mask);   // THE KEPT LIGHT LIST (was a walk of the whole scene every frame)
+        if (_ewLampCap != null) _ewLampCapPick(R, cam);   // THE LAMP CAP: the N nearest lamps
         /* the point lamps grow in steps of 4, the rest one at a time — never shrink (a scene's shaders build once) */
         var grew = false;
         for (i = 0; i < _EW_RIG_KINDS.length; i++) {
@@ -59094,6 +59122,7 @@ const ThreeRenderer = (function () {
             if (k === 'p' && n < HQ_RIG_PREGROW_P && _hq && sc === _hq.scene && !(typeof window !== 'undefined' && window.EW_RIG_NO_PREGROW)) { var bigR = !!(typeof window !== 'undefined' && window.EW_RIG_PREGROW_BIG_ONLY) ? false : true; if (!bigR) { try { bigR = _hqChunkBig(_hq); } catch (eB) {} } if (bigR) n = HQ_RIG_PREGROW_P; }   // THE WARM THAT MISSED (11-25): every walk room, not only the big ones
             if (n > L.length) {
                 var want = (k === 'p') ? Math.min(_EW_RIG_MAX, Math.ceil(n / _EW_RIG_STEP) * _EW_RIG_STEP) : n;
+                if (k === 'p' && _ewLampCap != null) want = Math.min(want, _ewLampCap);
                 while (L.length < want) _ewRigLamp(R, k);
                 grew = true;
             }
@@ -67548,7 +67577,7 @@ const ThreeRenderer = (function () {
             };
             var ld = _perfBeaconLoad(t0); if (ld) out.load = ld;
             if (B.tl0 && _pbTail.ch) { var tlN = _pbTail.n - B.tl0[1]; out.tl = [tlN ? Math.round((_pbTail.sum - B.tl0[0]) / tlN * 100) / 100 : 0, tlN, _pbTail.late - B.tl0[2], Math.round(_pbTail.worst * 10) / 10]; }   // THE FRAME'S TAIL
-            try { var PC = (typeof ThreePost !== 'undefined' && ThreePost.getPostChain) ? ThreePost.getPostChain() : null; out.pc = [PC ? String(PC.effectsA || '').slice(0, 40) : '', PC ? (PC.passes | 0) : 0, renderer && renderer.getPixelRatio ? Math.round(renderer.getPixelRatio() * 100) / 100 : 0]; } catch (ePc) {}   // THE POST CHAIN (piece 19): its set (aa|ao|bloom dof style frame), passes, the pixel ratio drawn
+            try { var PC = (typeof ThreePost !== 'undefined' && ThreePost.getPostChain) ? ThreePost.getPostChain() : null; out.pc = [PC ? String(PC.effectsA || '').slice(0, 40) : '', PC ? (PC.passes | 0) : 0, renderer && renderer.getPixelRatio ? Math.round(renderer.getPixelRatio() * 100) / 100 : 0]; out.lc = [_ewLampCap == null ? -1 : _ewLampCap, _ewRigG ? _ewRigG.k.p.length : 0, _ewRigG ? _ewRigG.src.p.length : 0]; } catch (ePc) {}   // THE POST CHAIN (piece 19): its set (aa|ao|bloom dof style frame), passes, the pixel ratio drawn
             /* THE GPU ERRORS IN THE BEACON (2026-12-05, piece 23; his city fight 18:51: the recordings went off for the page, 560 loose
                draws a frame, JS 15 -> 29.5 ms, and no row said why): `ge` = [errors this page, recordings off (1), the first, the last] */
             if (_ewGpuInfo.errN || _ewBun.offErr) out.ge = [_ewGpuInfo.errN | 0, _ewBun.offErr ? 1 : 0, String(_ewGpuInfo.firstError || '').slice(0, 220), String(_ewGpuInfo.lastError || '').slice(0, 220)];
