@@ -5528,3 +5528,26 @@ Measured in the cloud (Chromium, software WebGPU, the Woods Clearing, `--fight=d
 ~58, `_buildHorizonScenery` ~35, mask file 26-62, the first hover raycast against a new BVH ~60, cloud); a lit node build
 ~100-150 ms per new lit look; the renderLog layout read ~20 ms; 65 room pieces "never drawn" before (grass field cells
 out of the walk's view) still prepared at a fight.
+
+## THE GRASS ORDERS KEPT BY HEADING + THE ROOM CARRIED ONTO THE BOARD (2026-12-05, the steady 60 thread, piece 15; mondo: "Some spells are still laggy, especially combos and entropy strikes" + "freezing ... when i enter a battle")
+1. THE ORDERS KEPT BY DIRECTION (three-renderer.js `_ggFace`, `_ggOrd`, `_ggOrdFree`): the board's grass field draws far
+   to near and re-sorted + re-sent its WHOLE index at every 10 degrees of turn, so every camera cut of a strike sent it
+   again. The view is now snapped to 16 headings (22.5 degrees apart, at most 11.25 off: the old rule allowed 10); each
+   heading's order is its own index attribute, sorted and sent once; a cut back to a known heading swaps the index (no
+   send). Four kept, the oldest's array reused and its GPU buffer freed (three's `renderer._attributes.delete`); all freed
+   when the field's geometry is disposed. The field mesh is `_ew_bunOut` (never from a recording: its index changes).
+   Old way `window.EW_GG_ONE_ORDER`. Readout `window._ewGgOrd` {sorted, reused, freed}.
+   Measured (cloud, the Shasta slopes arena, 10 Entropy Strikes, 13,846 tufts): 10 headings sorted, 11 cuts reused one;
+   KB written a strike frame 380 to 513 (piece 11's run: 984 to 1,103, of it 850 the field). ERRORS [].
+2. THE ROOM CARRIED ONTO THE BOARD (`_fwCarryAll`, `_hqFzCarry`): laying the walked room under its holder at a fight's
+   start walked every piece with three's own walk (every local matrix composed again), and the next frame found every
+   frozen group moved and walked it whole again. Now each piece's world matrix is its parent's times its kept local one
+   (movers, flagged pieces, bodies and bones walked as before) and each frozen group notes where it now stands. Old way
+   `window.EW_FZ_MOVE_RECOMPOSE`. Checked over the whole room in the fight (every shown piece's world matrix against a
+   fresh compose): 112 off new, 140 off old, all animated bones and critters between walks. Cloud JS of the entry walk
+   plus the fight's first walks 146 -> 127 and 165 -> 152 ms (small, runs vary by 20).
+No picture: a draw-order change within the old tolerance and a matrix change checked by number.
+
+**Found, not done:** the fight's first frame when warm still has the instance pass sync (`_hqInstSync` + `_hqInstShown`,
+~90 ms over the first 5 s, cloud), the mask file (26-62), the first hover ray building its hit trees (~45), the lit node
+build per new look (~100 to 150).

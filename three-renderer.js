@@ -61,32 +61,32 @@ const ThreeRenderer = (function () {
             'EW_FEET_STYLES EW_FIELD_DISPOSE_ALL EW_FIELD_KEY_HIGH EW_FIELD_LAMPS_ALL EW_FIELD_NO_BATCH EW_FIELD_NO_INSTANCE EW_FIELD_TREES_SCAN EW_FIGHT_COPIES ' +
             'EW_FIGHT_ROOM_WALKED EW_FIN_TEXT EW_FIT_MODE EW_FIT_SCALE EW_FREEZE_ALL EW_FREE_ALL_AT_ONCE EW_FREE_WHO EW_FT_WARM EW_FW_DISSOLVE EW_FW_FADE_IN_REC ' +
             'EW_FW_HOLDER_LAST EW_FW_LAMP_PULSE EW_FW_LATE_WAIT EW_FW_OWN_SCENE EW_FW_SUN_CHUNK_ALL EW_FZ_COUNT_WHOLE EW_FZ_LATE EW_FZ_MOVERS_ALWAYS ' +
-            'EW_FZ_ONE_STRIKE EW_GEO_KEY_FULL EW_GG3 EW_GGRASS EW_GHOST_OLD EW_GLASSES_STYLES EW_GLOVE_STYLES EW_GO_NO_WAYOUT EW_GPU_ADAPTER EW_GPU_MADE ' +
-            'EW_GPU_MODE EW_GPU_PICK EW_GPU_PICK_NEXT EW_GPU_WEAKMAPS EW_GPU_WHY EW_GRASS_SHADOW EW_GRASS_WIND_T EW_GROUND_RULES EW_GUN_SCALE EW_HAIR_STYLES ' +
-            'EW_HALF_BLOCK EW_HELD_T EW_HERO_ALL_SIDES EW_HERO_NO_NEAR EW_HERO_PACE_MS EW_HERO_PAINT_LIVE EW_HERO_RIGID_EVERY_FRAME EW_HERO_SHADOW_EVERY_FRAME ' +
-            'EW_HERO_SHADOW_UNSEEN EW_HERO_SIX_WALKS EW_HERO_SMALL_EVERY_FRAME EW_HERO_WIND_EVERY_FRAME EW_HG_WARM EW_HIT_FX_NEW EW_HIT_READ EW_HIT_READ_GPU ' +
-            'EW_HQ_ALL_DOORS EW_HQ_AREA_OLD_CAP EW_HQ_AVATAR EW_HQ_BACK_NO_HOLD EW_HQ_BACK_OLD EW_HQ_BATCH_CHECK_FAST EW_HQ_BATCH_CHECK_NOCAP ' +
-            'EW_HQ_BATCH_CHECK_WHOLE EW_HQ_BATCH_FIRST_SLOW EW_HQ_BATCH_RESCAN_ALWAYS EW_HQ_BATCH_SCAN_WHOLE EW_HQ_BATCH_SLICE_MS EW_HQ_CHAR_MW_ALL ' +
-            'EW_HQ_CHUNK_MEASURE_ALL EW_HQ_CHUNK_MW_ALWAYS EW_HQ_CHUNK_POLL_2S EW_HQ_DATA_URL EW_HQ_DEBUG EW_HQ_DEV EW_HQ_DRAW_DEAD_STRIP EW_HQ_FEET_AHEAD ' +
-            'EW_HQ_FIELD_WINDOW EW_HQ_FINDS_ALL EW_HQ_FLIP_LEAVES EW_HQ_FLOOR_FULL_LIST EW_HQ_GRASS EW_HQ_GRASS_NO_CULL EW_HQ_GRASS_NO_RINGS EW_HQ_GRASS_WHOLE_CELL ' +
-            'EW_HQ_HARD_EDGE_SHEETS EW_HQ_IMP_BACK_SHOW EW_HQ_IMP_EVERY_FRAME EW_HQ_IMP_WHOLE_SCENE EW_HQ_INST_FULL_SCAN EW_HQ_INST_LEFT_ALL EW_HQ_INST_MW_ALL ' +
-            'EW_HQ_INST_MW_EACH EW_HQ_INST_MW_FORCE EW_HQ_INST_RESCAN_COUNT EW_HQ_INST_SWAP_DROP EW_HQ_INST_SYNC_EVERY EW_HQ_INST_SYNC_HIDDEN EW_HQ_LADDER_OWN_LIST ' +
-            'EW_HQ_LAMP_WALK EW_HQ_LAND_FREE EW_HQ_LOS_FULL_LIST EW_HQ_MAP_ALL EW_HQ_MC_FLAT EW_HQ_MOTTO EW_HQ_MW_EVERY_RENDER EW_HQ_NAV_GRID_OFF ' +
-            'EW_HQ_NO_BARE_STACK EW_HQ_NO_BATCH EW_HQ_NO_BELT EW_HQ_NO_CANOPY EW_HQ_NO_CHAR_CULL EW_HQ_NO_CHUNK_CULL EW_HQ_NO_CITY_BACKDROP EW_HQ_NO_CITY_MARKS ' +
-            'EW_HQ_NO_CLEAR EW_HQ_NO_CLIMB EW_HQ_NO_COVER EW_HQ_NO_CROWD_CAP EW_HQ_NO_DISSOLVE EW_HQ_NO_DOOR_CHUNKS EW_HQ_NO_EDGE_LAND EW_HQ_NO_ENCOUNTER ' +
-            'EW_HQ_NO_FIELD_DEFORM EW_HQ_NO_FIELD_STRATA EW_HQ_NO_FIELD_WARM EW_HQ_NO_FINDS EW_HQ_NO_FLAG_WAVE EW_HQ_NO_FOYER EW_HQ_NO_GLOW_BATCH ' +
-            'EW_HQ_NO_GROUND_MERGE EW_HQ_NO_GROUND_ZONES EW_HQ_NO_GUN_LIGHT EW_HQ_NO_HALL_LIGHTS EW_HQ_NO_IMPOSSIBLE EW_HQ_NO_INSTANCE EW_HQ_NO_INTAKE ' +
-            'EW_HQ_NO_LEY_VEINS EW_HQ_NO_LIT_KEY EW_HQ_NO_LOOSE EW_HQ_NO_MATTE EW_HQ_NO_MESH_COLLISION EW_HQ_NO_MOTION_BLUR EW_HQ_NO_MOVERS EW_HQ_NO_ONE_PAINT ' +
-            'EW_HQ_NO_PARK EW_HQ_NO_PARK_DOOR EW_HQ_NO_POST EW_HQ_NO_PROPS EW_HQ_NO_PROP_BATCH EW_HQ_NO_PROP_CHUNKS EW_HQ_NO_REAL_LAND EW_HQ_NO_RESIDENTS ' +
-            'EW_HQ_NO_RESUME EW_HQ_NO_ROAD_MARKS EW_HQ_NO_ROAD_TILES EW_HQ_NO_ROOFS EW_HQ_NO_ROOM_HANDOVER EW_HQ_NO_ROOM_IN_BATTLE EW_HQ_NO_ROOM_SKY ' +
-            'EW_HQ_NO_ROUNDS EW_HQ_NO_SEAM_ROADS EW_HQ_NO_SEA_EDGE EW_HQ_NO_SEA_FX EW_HQ_NO_SETTLE EW_HQ_NO_SHELL_CELLS EW_HQ_NO_SHELL_SINGLES EW_HQ_NO_SIGNALS ' +
-            'EW_HQ_NO_SIGN_STACK EW_HQ_NO_SKATE EW_HQ_NO_SOLID_LOOK EW_HQ_NO_STACK EW_HQ_NO_STAGE EW_HQ_NO_STATIC_SHADOW EW_HQ_NO_SURVEY EW_HQ_NO_SURVEY_WARM ' +
-            'EW_HQ_NO_SWIM EW_HQ_NO_TEX_BUILDINGS EW_HQ_NO_TILES EW_HQ_NO_TRAFFIC EW_HQ_NO_TRUE_GROUND EW_HQ_NO_VENDING EW_HQ_NO_WORKS_LEAVES EW_HQ_NO_WORLD_EDGES ' +
-            'EW_HQ_NO_ZONE_FLAGS EW_HQ_NO_ZSEP EW_HQ_OLD_DOORWAYS EW_HQ_OLD_EDGE_GROUND EW_HQ_OLD_FALLS EW_HQ_OLD_NAMES EW_HQ_OLD_WALKERS EW_HQ_ONLINE ' +
-            'EW_HQ_PARK_STAGE EW_HQ_PC_LAMPS_OUT EW_HQ_PC_RETRY_ALL EW_HQ_PC_SWEEP_ALL EW_HQ_PORTAL EW_HQ_RES_SPAWN_ALL EW_HQ_ROAD_TILES EW_HQ_SCENE_CLIPS ' +
-            'EW_HQ_SEAT_GRID_NEW EW_HQ_SEAT_ON_ANY EW_HQ_SEAT_WHOLE EW_HQ_SETTLE_CAP_OLD EW_HQ_SIZE_EVERY_FRAME EW_HQ_SKATE EW_HQ_SKIN_BOUNDS_EXACT ' +
-            'EW_HQ_STACK_NO_SPLIT EW_HQ_STAGE_HOLD EW_HQ_STILL_OFF EW_HQ_STRAIGHT_EDGES EW_HQ_STUCK_FULL_LIST EW_HQ_SWAP_NO_BUNMOVE EW_HQ_VARIANT ' +
-            'EW_HQ_WALK_BLINK_ALL EW_HQ_WALK_GRID_OFF EW_HQ_WATER_STEPS EW_HUD_NO_REST EW_HUD_WAKE_ALL EW_IDLE_POSES EW_INK_ON_GRASS EW_INK_ON_NEON ' +
+            'EW_FZ_MOVE_RECOMPOSE EW_FZ_ONE_STRIKE EW_GEO_KEY_FULL EW_GG3 EW_GGRASS EW_GG_ONE_ORDER EW_GHOST_OLD EW_GLASSES_STYLES EW_GLOVE_STYLES EW_GO_NO_WAYOUT ' +
+            'EW_GPU_ADAPTER EW_GPU_MADE EW_GPU_MODE EW_GPU_PICK EW_GPU_PICK_NEXT EW_GPU_WEAKMAPS EW_GPU_WHY EW_GRASS_SHADOW EW_GRASS_WIND_T EW_GROUND_RULES ' +
+            'EW_GUN_SCALE EW_HAIR_STYLES EW_HALF_BLOCK EW_HELD_T EW_HERO_ALL_SIDES EW_HERO_NO_NEAR EW_HERO_PACE_MS EW_HERO_PAINT_LIVE EW_HERO_RIGID_EVERY_FRAME ' +
+            'EW_HERO_SHADOW_EVERY_FRAME EW_HERO_SHADOW_UNSEEN EW_HERO_SIX_WALKS EW_HERO_SMALL_EVERY_FRAME EW_HERO_WIND_EVERY_FRAME EW_HG_WARM EW_HIT_FX_NEW ' +
+            'EW_HIT_READ EW_HIT_READ_GPU EW_HQ_ALL_DOORS EW_HQ_AREA_OLD_CAP EW_HQ_AVATAR EW_HQ_BACK_NO_HOLD EW_HQ_BACK_OLD EW_HQ_BATCH_CHECK_FAST ' +
+            'EW_HQ_BATCH_CHECK_NOCAP EW_HQ_BATCH_CHECK_WHOLE EW_HQ_BATCH_FIRST_SLOW EW_HQ_BATCH_RESCAN_ALWAYS EW_HQ_BATCH_SCAN_WHOLE EW_HQ_BATCH_SLICE_MS ' +
+            'EW_HQ_CHAR_MW_ALL EW_HQ_CHUNK_MEASURE_ALL EW_HQ_CHUNK_MW_ALWAYS EW_HQ_CHUNK_POLL_2S EW_HQ_DATA_URL EW_HQ_DEBUG EW_HQ_DEV EW_HQ_DRAW_DEAD_STRIP ' +
+            'EW_HQ_FEET_AHEAD EW_HQ_FIELD_WINDOW EW_HQ_FINDS_ALL EW_HQ_FLIP_LEAVES EW_HQ_FLOOR_FULL_LIST EW_HQ_GRASS EW_HQ_GRASS_NO_CULL EW_HQ_GRASS_NO_RINGS ' +
+            'EW_HQ_GRASS_WHOLE_CELL EW_HQ_HARD_EDGE_SHEETS EW_HQ_IMP_BACK_SHOW EW_HQ_IMP_EVERY_FRAME EW_HQ_IMP_WHOLE_SCENE EW_HQ_INST_FULL_SCAN EW_HQ_INST_LEFT_ALL ' +
+            'EW_HQ_INST_MW_ALL EW_HQ_INST_MW_EACH EW_HQ_INST_MW_FORCE EW_HQ_INST_RESCAN_COUNT EW_HQ_INST_SWAP_DROP EW_HQ_INST_SYNC_EVERY EW_HQ_INST_SYNC_HIDDEN ' +
+            'EW_HQ_LADDER_OWN_LIST EW_HQ_LAMP_WALK EW_HQ_LAND_FREE EW_HQ_LOS_FULL_LIST EW_HQ_MAP_ALL EW_HQ_MC_FLAT EW_HQ_MOTTO EW_HQ_MW_EVERY_RENDER ' +
+            'EW_HQ_NAV_GRID_OFF EW_HQ_NO_BARE_STACK EW_HQ_NO_BATCH EW_HQ_NO_BELT EW_HQ_NO_CANOPY EW_HQ_NO_CHAR_CULL EW_HQ_NO_CHUNK_CULL EW_HQ_NO_CITY_BACKDROP ' +
+            'EW_HQ_NO_CITY_MARKS EW_HQ_NO_CLEAR EW_HQ_NO_CLIMB EW_HQ_NO_COVER EW_HQ_NO_CROWD_CAP EW_HQ_NO_DISSOLVE EW_HQ_NO_DOOR_CHUNKS EW_HQ_NO_EDGE_LAND ' +
+            'EW_HQ_NO_ENCOUNTER EW_HQ_NO_FIELD_DEFORM EW_HQ_NO_FIELD_STRATA EW_HQ_NO_FIELD_WARM EW_HQ_NO_FINDS EW_HQ_NO_FLAG_WAVE EW_HQ_NO_FOYER ' +
+            'EW_HQ_NO_GLOW_BATCH EW_HQ_NO_GROUND_MERGE EW_HQ_NO_GROUND_ZONES EW_HQ_NO_GUN_LIGHT EW_HQ_NO_HALL_LIGHTS EW_HQ_NO_IMPOSSIBLE EW_HQ_NO_INSTANCE ' +
+            'EW_HQ_NO_INTAKE EW_HQ_NO_LEY_VEINS EW_HQ_NO_LIT_KEY EW_HQ_NO_LOOSE EW_HQ_NO_MATTE EW_HQ_NO_MESH_COLLISION EW_HQ_NO_MOTION_BLUR EW_HQ_NO_MOVERS ' +
+            'EW_HQ_NO_ONE_PAINT EW_HQ_NO_PARK EW_HQ_NO_PARK_DOOR EW_HQ_NO_POST EW_HQ_NO_PROPS EW_HQ_NO_PROP_BATCH EW_HQ_NO_PROP_CHUNKS EW_HQ_NO_REAL_LAND ' +
+            'EW_HQ_NO_RESIDENTS EW_HQ_NO_RESUME EW_HQ_NO_ROAD_MARKS EW_HQ_NO_ROAD_TILES EW_HQ_NO_ROOFS EW_HQ_NO_ROOM_HANDOVER EW_HQ_NO_ROOM_IN_BATTLE ' +
+            'EW_HQ_NO_ROOM_SKY EW_HQ_NO_ROUNDS EW_HQ_NO_SEAM_ROADS EW_HQ_NO_SEA_EDGE EW_HQ_NO_SEA_FX EW_HQ_NO_SETTLE EW_HQ_NO_SHELL_CELLS EW_HQ_NO_SHELL_SINGLES ' +
+            'EW_HQ_NO_SIGNALS EW_HQ_NO_SIGN_STACK EW_HQ_NO_SKATE EW_HQ_NO_SOLID_LOOK EW_HQ_NO_STACK EW_HQ_NO_STAGE EW_HQ_NO_STATIC_SHADOW EW_HQ_NO_SURVEY ' +
+            'EW_HQ_NO_SURVEY_WARM EW_HQ_NO_SWIM EW_HQ_NO_TEX_BUILDINGS EW_HQ_NO_TILES EW_HQ_NO_TRAFFIC EW_HQ_NO_TRUE_GROUND EW_HQ_NO_VENDING EW_HQ_NO_WORKS_LEAVES ' +
+            'EW_HQ_NO_WORLD_EDGES EW_HQ_NO_ZONE_FLAGS EW_HQ_NO_ZSEP EW_HQ_OLD_DOORWAYS EW_HQ_OLD_EDGE_GROUND EW_HQ_OLD_FALLS EW_HQ_OLD_NAMES EW_HQ_OLD_WALKERS ' +
+            'EW_HQ_ONLINE EW_HQ_PARK_STAGE EW_HQ_PC_LAMPS_OUT EW_HQ_PC_RETRY_ALL EW_HQ_PC_SWEEP_ALL EW_HQ_PORTAL EW_HQ_RES_SPAWN_ALL EW_HQ_ROAD_TILES ' +
+            'EW_HQ_SCENE_CLIPS EW_HQ_SEAT_GRID_NEW EW_HQ_SEAT_ON_ANY EW_HQ_SEAT_WHOLE EW_HQ_SETTLE_CAP_OLD EW_HQ_SIZE_EVERY_FRAME EW_HQ_SKATE ' +
+            'EW_HQ_SKIN_BOUNDS_EXACT EW_HQ_STACK_NO_SPLIT EW_HQ_STAGE_HOLD EW_HQ_STILL_OFF EW_HQ_STRAIGHT_EDGES EW_HQ_STUCK_FULL_LIST EW_HQ_SWAP_NO_BUNMOVE ' +
+            'EW_HQ_VARIANT EW_HQ_WALK_BLINK_ALL EW_HQ_WALK_GRID_OFF EW_HQ_WATER_STEPS EW_HUD_NO_REST EW_HUD_WAKE_ALL EW_IDLE_POSES EW_INK_ON_GRASS EW_INK_ON_NEON ' +
             'EW_INVERT_LOOK_Y EW_JUICE EW_KEEP_DROPPED_BITMAPS EW_KEEP_LEFT_TREES EW_KEEP_PBR_MAPS EW_KTX2_LIB EW_KTX2_P EW_LAMP_HALOS EW_LAMP_LIGHT_MAX ' +
             'EW_LAND_NOW EW_LAND_WHOLE EW_LATE_WHY EW_LATE_WHY_ALL EW_LIB_BAKE_ONE EW_LIB_BAKE_WHOLE EW_LIB_CLIPS_PER_BAKE EW_LIB_DEFER_CHAINS EW_LIB_EAGER_MS ' +
             'EW_LIB_FIGHT_WHOLE EW_LIGHTS_EVERY_PIXEL EW_LOAD_DRAW_ALL EW_LOAD_DRAW_MERGING EW_LOAD_N8AO EW_LOAD_QUARKS EW_LOD_LAND_RESCAN EW_LOG_SCROLL_ALWAYS ' +
@@ -150,7 +150,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-05 the walked fight start';
+    var _EW_TR_STAMP = '12-05 the orders kept';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -9773,7 +9773,7 @@ const ThreeRenderer = (function () {
         var G = { press: pr.tex, data: pr.data, W: W, H: H, n: C.pressN, inv: [1 / (W * ts), 1 / (H * ts)], sig: '', blades: nB, roots: roots, ia: ia, sortDir: null };
         if (job) { G.fade = { f: { value: new THREE.Vector4(0, 0, 0, 1) }, d: { value: new THREE.Vector4(-2, -1, 1e20, 2e20) } }; G.growT0 = performance.now(); }   // it rises from the ground over a third of a second (never a pop)
         var mesh = new THREE.Mesh(geo, _ggMat(G));
-        mesh.frustumCulled = false; mesh.name = 'ew_grass_field'; mesh._ew_ggrass = true; mesh.renderOrder = C.order;
+        mesh.frustumCulled = false; mesh.name = 'ew_grass_field'; mesh._ew_ggrass = true; mesh.renderOrder = C.order; mesh._ew_bunOut = true;   /* (THE ORDERS KEPT BY DIRECTION: its index is swapped, so it is never drawn from a recording) */
         /* THE GRASS IS NEVER RAY-TESTED (2026-11-22, mondo's Fairy Forest fight at 6.3 FPS: "Pick (raycasts) 177/s · 881 ms/s", 144 ms of
            every frame outside the render). A pick or a wall-fade ray that crossed the field's sphere (nearly every one: the field
            is the board) tested the field's ~73,000 triangles one by one, ~5 ms a ray. The tree that would speed it up is dropped
@@ -9824,17 +9824,51 @@ const ThreeRenderer = (function () {
         _ggV.set(-e[8], -e[9], -e[10]).transformDirection(_ggM);   // the view direction
         var fl = Math.hypot(_ggV.x, _ggV.z); if (fl < 1e-4) return;
         var dx = _ggV.x / fl, dz = _ggV.z / fl;
-        if (G.sortDir && (G.sortDir[0] * dx + G.sortDir[1] * dz) > 0.985) return;
-        G.sortDir = [dx, dz];
+        /* THE ORDERS KEPT BY DIRECTION (2026-12-05, the steady 60 thread, piece 15; mondo: "Some spells are still laggy, especially
+           combos and entropy strikes"): every camera cut of a strike turns the view more than 10 degrees, and each turn sorted the
+           field again and sent its WHOLE index to the GPU (5.7 MB in the Shasta arena, four times a strike, and again at every
+           10 degrees of a turn by hand). The view direction is now snapped to one of 16 headings (22.5 degrees apart: never more
+           than 11.25 off, as the old 10-degree rule allowed) and each heading's order is its own index, sorted and sent ONCE; a
+           cut back to a heading met before only names that index again. The last four are kept (their GPU buffers freed when
+           pushed out or when the field goes). Old way: window.EW_GG_ONE_ORDER. */
+        var oneOrd = typeof window !== 'undefined' && !!window.EW_GG_ONE_ORDER, hb = -1;
+        if (!oneOrd) {
+            hb = Math.round(Math.atan2(dz, dx) / (Math.PI / 8)) & 15;
+            if (G.sortB === hb) return;
+            var KO = G.ords || (G.ords = []);
+            for (var oi = 0; oi < KO.length; oi++) if (KO[oi].b === hb) {
+                var kept = KO.splice(oi, 1)[0]; KO.push(kept);
+                G.sortB = hb; G.sortDir = null; G.ia = kept.attr.array; G.mesh.geometry.setIndex(kept.attr); _ggOrd.reused++;
+                return;
+            }
+            dx = Math.cos(hb * Math.PI / 8); dz = Math.sin(hb * Math.PI / 8);
+        } else {
+            if (G.sortDir && (G.sortDir[0] * dx + G.sortDir[1] * dz) > 0.985) return;
+            G.sortDir = [dx, dz]; G.sortB = -1;
+        }
         var R = G.roots, nB = G.blades, B = 2048, cnt = new Uint32Array(B + 1), key = new Uint16Array(nB), lo = Infinity, hi = -Infinity, i, k;
         for (i = 0; i < nB; i++) { k = R[i * 2] * dx + R[i * 2 + 1] * dz; if (k < lo) lo = k; if (k > hi) hi = k; }
         var sc = (B - 1) / ((hi - lo) || 1);
         for (i = 0; i < nB; i++) { k = (B - 1) - Math.floor((R[i * 2] * dx + R[i * 2 + 1] * dz - lo) * sc); key[i] = k; cnt[k + 1]++; }   // far first
         for (i = 0; i < B; i++) cnt[i + 1] += cnt[i];
         var ia = G.ia, T = (_GG_SHAPES[GGRASS.shape] || _GG_SHAPES.crown).T;
+        var geoG = G.mesh.geometry, attr = null;
+        if (!oneOrd) {
+            var KO2 = G.ords;
+            if (!KO2.length && geoG.index && geoG.index.array === G.ia && !G.iaUsed) attr = geoG.index;   // the field's first index is the first heading's
+            else if (KO2.length >= 4) { var old = KO2.shift(); _ggOrdFree(old.attr); attr = new THREE.BufferAttribute(old.attr.array, 1); }   // the oldest heading's array is reused, its GPU buffer freed
+            else attr = new THREE.BufferAttribute(new Uint32Array(G.ia.length), 1);
+            ia = attr.array; G.iaUsed = true;
+        }
         var TL = T.length, PL = (_GG_SHAPES[GGRASS.shape] || _GG_SHAPES.crown).P.length; for (i = 0; i < nB; i++) { var o = cnt[key[i]]++ * TL, b = i * PL; for (k = 0; k < TL; k++) ia[o + k] = b + T[k]; }
-        G.mesh.geometry.index.needsUpdate = true;
+        if (oneOrd) { geoG.index.needsUpdate = true; return; }
+        G.ords.push({ b: hb, attr: attr }); G.sortB = hb; G.ia = ia; _ggOrd.sorted++;
+        if (geoG.index === attr) attr.needsUpdate = true; else geoG.setIndex(attr);
+        if (!G.ordHook) { G.ordHook = true; geoG.addEventListener('dispose', function () { var L = G.ords || []; for (var q = 0; q < L.length; q++) if (L[q].attr !== geoG.index) _ggOrdFree(L[q].attr); G.ords = []; }); }
     }
+    var _ggOrd = { sorted: 0, reused: 0, freed: 0 };   // THE ORDERS KEPT BY DIRECTION: headings sorted (and sent), headings named again, GPU buffers let go
+    function _ggOrdFree(attr) { try { if (renderer && renderer._attributes && typeof renderer._attributes.delete === 'function' && renderer._attributes.has(attr)) { renderer._attributes.delete(attr); _ggOrd.freed++; } } catch (e) {} }
+    try { window._ewGgOrd = _ggOrd; } catch (e) {}
     /* the press map, once a frame: every standing unit's feet (rebuilt only when a body moved) */
     function _ggTick() {
         _ggJobTick();   // THE GRASS GROWS IN: the first field of a room fight, a few milliseconds a frame
@@ -114345,7 +114379,7 @@ const ThreeRenderer = (function () {
     var _hqStWalk = false, _hqStNow = 0;
     var _hqStS = { groups: 0, out: 0, full: 0, tops: 0, fresh: 0, movers: 0, swept: 0, ms: 0 }, _hqStLast = null, _hqStMs = 0;
     var HQ_FZ_WAKE_MS = 600;   // a woken piece (a swinging door) is walked this long after its last wake
-    var HQ_FZ_FAST_MS = 1000, _hqFzFastTo = 0, _hqFzCountWhole = false, _hqFzOneStrike = false;   // THE FREEZE FROM THE FIRST FRAME: the fast sweep's round, and until when; the old rules' switches (read once a walk)
+    var HQ_FZ_FAST_MS = 1000, _hqFzFastTo = 0, _hqFzCountWhole = false, _hqFzOneStrike = false, _hqFzRecompose = false;   // THE FREEZE FROM THE FIRST FRAME: the fast sweep's round, and until when; the old rules' switches (read once a walk)
     function _hqFzLate() { return typeof window !== 'undefined' && !!window.EW_FZ_LATE; }   // the old rule: the freeze waits for the room to be ready, then watches 8 s
     /* a still piece that code has just placed anew (a tabletop seated on its table, a late stand): its matrices now, the recordings
        that hold it made again once, the batch's watchdog asked for a round. It stays a still piece (never call this every frame:
@@ -114551,6 +114585,12 @@ const ThreeRenderer = (function () {
         if (F.known.size > ch.length) F.known.forEach(function (k) { if (k.parent !== g) { F.known.delete(k); F.sum.delete(k); if (F.mv.delete(k)) F.mvA = null; } });
         F.n = ch.length;
     }
+    function _hqFzCarry(o) {   // THE STILL PIECES ARE CARRIED: the parent's world matrix times the kept local one, down the tree
+        if (o.matrixWorldAutoUpdate === true) o.matrixWorld.multiplyMatrices(o.parent.matrixWorld, o.matrix);
+        o.matrixWorldNeedsUpdate = false;
+        var ch = o.children;
+        for (var i = 0; i < ch.length; i++) { var c = ch[i]; if (c._ew_fz || c.matrixWorldNeedsUpdate || c.isSkinnedMesh || c.isBone) c.updateMatrixWorld(true); else _hqFzCarry(c); }
+    }
     function _hqFzUMW(force) {
         var F = this._ew_fz, P = THREE.Object3D.prototype.updateMatrixWorld;
         if (!_hqStWalk || !F) return P.call(this, force);
@@ -114580,7 +114620,14 @@ const ThreeRenderer = (function () {
             var FW = F.fw || (F.fw = {}), fk = own !== F.own ? 'moved' : F.stale ? 'stale' : 'count'; FW[fk] = (FW[fk] | 0) + 1; F.addN = 0;
             F.own = own; F.stale = false;
             if (n !== F.n) _hqFzRecount(this, F);
-            for (i = 0; i < n; i++) ch[i].updateMatrixWorld(true);
+            /* THE STILL PIECES ARE CARRIED (2026-12-05, the steady 60 thread, piece 15; mondo: "the game completely freezing for a
+               few moments when i enter a battle from exploration mode"): when only the group itself MOVED (the walked room laid on
+               the board under its holder at a fight's start, and taken back after), its still pieces did not change: each one's
+               world matrix is the group's times its own kept local matrix. The whole walk composed every local matrix again from
+               place, turn and size (the cloud, the Woods Clearing: 41 ms of `updateMatrix` in the fight's first frames). A mover,
+               a frozen group inside and a piece flagged changed are walked whole as before. Old way: window.EW_FZ_MOVE_RECOMPOSE. */
+            if (fk === 'moved' && !_hqFzRecompose) { for (i = 0; i < n; i++) { c = ch[i]; if (F.mv.has(c) || c._ew_fz || c.matrixWorldNeedsUpdate) c.updateMatrixWorld(true); else _hqFzCarry(c); } }
+            else for (i = 0; i < n; i++) ch[i].updateMatrixWorld(true);
             if (F.noOut) { for (i = 0; i < n; i++) { c = ch[i]; if (!F.mv.has(c)) F.sum.set(c, _hqStillSum(c)); } }   // (THE FIGHT'S ROOM STANDS: what the fight moved by hand, THE SINK, is placed here and is not a mover for it)
             F.fresh.clear();
             if (S) { S.full++; S.walked += n; }
@@ -114819,7 +114866,7 @@ const ThreeRenderer = (function () {
         var S = _hqStS; S.hid = 0; S.groups = S.out = S.full = S.tops = S.fresh = S.movers = S.swept = 0;
         _hqFzStat = _hqFzN > 0 ? { groups: 0, out: 0, full: 0, walked: 0, swept: 0, rest: 0, hid: 0 } : null;   // THE FREEZE's counts for this walk
         var t0 = performance.now();
-        _hqInstMwEach = typeof window !== 'undefined' && !!window.EW_HQ_INST_MW_EACH; _hqInstMwForce = typeof window !== 'undefined' && !!window.EW_HQ_INST_MW_FORCE; _hqFzRest = !(typeof window !== 'undefined' && window.EW_FZ_MOVERS_ALWAYS); _hqFzCountWhole = typeof window !== 'undefined' && !!window.EW_FZ_COUNT_WHOLE; _hqFzOneStrike = typeof window !== 'undefined' && !!window.EW_FZ_ONE_STRIKE;   // the walk's flags, read once (not per group: a window lookup is slow on Firefox)
+        _hqInstMwEach = typeof window !== 'undefined' && !!window.EW_HQ_INST_MW_EACH; _hqInstMwForce = typeof window !== 'undefined' && !!window.EW_HQ_INST_MW_FORCE; _hqFzRest = !(typeof window !== 'undefined' && window.EW_FZ_MOVERS_ALWAYS); _hqFzCountWhole = typeof window !== 'undefined' && !!window.EW_FZ_COUNT_WHOLE; _hqFzOneStrike = typeof window !== 'undefined' && !!window.EW_FZ_ONE_STRIKE; _hqFzRecompose = typeof window !== 'undefined' && !!window.EW_FZ_MOVE_RECOMPOSE;   // the walk's flags, read once (not per group: a window lookup is slow on Firefox)
         _hqStNow = t0; _hqStWalk = true;
         try {
             /* THE WALK'S SPLIT (lens open only, 2026-11-18): the scene's own step of three's walk, then each top child timed by its
@@ -118625,6 +118672,24 @@ const ThreeRenderer = (function () {
         list.push({ o: o, p: p, i: i });
         return true;
     }
+    /* THE ROOM IS CARRIED ONTO THE BOARD (2026-12-05, the steady 60 thread, piece 15): laying the walked room under its holder
+       walked every piece with three's own walk, which composes every local matrix again from place, turn and size (the cloud,
+       the Woods Clearing: 35 to 55 ms of the fight's first frame), and the next frame's walk found every frozen group moved
+       and walked it whole again. Nothing in the room changed but the holder: each piece's world matrix is its parent's times
+       its kept local one. A frozen group's movers, a piece flagged changed, a body and its bones are walked as before, and a
+       frozen group notes where it now stands so the next frame does not walk it again. Old way: window.EW_FZ_MOVE_RECOMPOSE. */
+    function _hqFzOwnOf(o) { var e = o.matrixWorld.elements; return e[12] + e[13] * 1.618 + e[14] * 2.414 + e[0] * 3.3 + e[5] * 5.7 + e[10] * 7.1 + e[1] * 11.3 + e[2] * 13.7 + e[6] * 17.9; }
+    function _fwCarryAll(o) {
+        var F = o._ew_fz, ch = o.children;
+        for (var i = 0; i < ch.length; i++) {
+            var c = ch[i];
+            if ((F && F.mv.has(c)) || c.matrixWorldNeedsUpdate || c.isSkinnedMesh || c.isBone) { THREE.Object3D.prototype.updateMatrixWorld.call(c, true); continue; }
+            if (c.matrixWorldAutoUpdate === true) c.matrixWorld.multiplyMatrices(o.matrixWorld, c.matrix);
+            c.matrixWorldNeedsUpdate = false;
+            _fwCarryAll(c);
+        }
+        if (F && !F.stale && F.n === ch.length) F.own = _hqFzOwnOf(o);
+    }
     function _fwEnter(P, R, M, ts, HR) {
         var H = P.H, U = _hqUnits(), C = R.T.C, s = (ts / C) / U, now = performance.now();
         var holder = new THREE.Group(); holder.name = 'hq_walked'; holder._ew_fwRoot = true; holder._ew_hzNearRoot = true; holder.applyMatrix4(M); holder.updateMatrix();
@@ -118661,7 +118726,8 @@ const ThreeRenderer = (function () {
         /* every world matrix under the holder, once (an off-camera chunk keeps its matrices by hand: it is walked here too) */
         var L = H.ckList || [], offs = [];
         for (var i = 0; i < L.length; i++) { var g = L[i]; if (g.matrixWorldAutoUpdate === false) { g.matrixWorldAutoUpdate = true; offs.push(g); } }
-        holder.updateMatrixWorld(true);
+        if (typeof window !== 'undefined' && window.EW_FZ_MOVE_RECOMPOSE) holder.updateMatrixWorld(true);
+        else { holder.updateMatrix(); holder.matrixWorld.multiplyMatrices(holder.parent.matrixWorld, holder.matrix); holder.matrixWorldNeedsUpdate = false; _fwCarryAll(holder); }
         for (i = 0; i < offs.length; i++) offs[i].matrixWorldAutoUpdate = false;
         /* the room's box round the board (the board fog's edge): the chunks' spheres now, the near pieces as they are measured */
         var v = new THREE.Vector3();
