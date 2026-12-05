@@ -6585,7 +6585,6 @@
             const dialog = state.uiDialog;
             if (dialog) {
                 _mdHeldMoveKeys.clear();
-                if (window.ShooterControls) window.ShooterControls.suspendInput();
                 if (typeof ThreeRenderer !== 'undefined' && ThreeRenderer.hubFreeRoam && ThreeRenderer.hubFreeRoam.clearInput) ThreeRenderer.hubFreeRoam.clearInput();
             }
             /* onclick is (re)assigned per dialog type below; onchange is only
@@ -7310,7 +7309,6 @@
             if (!_gamePaused) _pauseReturnFocus = document.activeElement;
             _gamePaused = true;
             _mdHeldMoveKeys.clear();
-            if (window.ShooterControls) window.ShooterControls.suspendInput();
             if (typeof ThreeRenderer !== 'undefined' && ThreeRenderer.hubFreeRoam && ThreeRenderer.hubFreeRoam.clearInput) ThreeRenderer.hubFreeRoam.clearInput();
 
             if (_cinematicEl) {
@@ -14676,9 +14674,7 @@
             }
 
             // Menus own Tab while open; leave native focus navigation intact.
-            /* P = pause (Phase 8, 2026-09-14): Strike Mode locks the pointer to aim and the
-               browser eats ESC to release it — the page never sees that key. P is the
-               keyboard's way to the pause menu from the aim (and closes it again). */
+            /* P = pause (2026-09-14): the keyboard's other way to the pause menu (and closes it again). */
             if ((e.key === 'p' || e.key === 'P') && !e.ctrlKey && !e.metaKey && !e.altKey && !state.uiDialog
                 && state.phase === 'battle' && !state.winner
                 && !(e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.isContentEditable))) {
@@ -18692,15 +18688,6 @@
         function _isWasdActive() { return _wasdOrigin !== null; }
         window._isWasdActive = _isWasdActive;
         window._getWasdOrigin = () => _wasdOrigin;
-        /* ShooterControls (battle.js) drives the same provisional-move
-           machinery from its continuous free-roam walker: it inits the rings,
-           fences the walk to them, and lets the stock commit paths bill AP.
-           NOTE: plain reference, NEVER a wrapper that calls the bare name —
-           _initWasdState is a top-level (global) declaration, so a wrapper
-           assigned onto window._initWasdState replaces that very binding and
-           calls itself forever ("too much recursion", 2026-07-09). */
-        window._initWasdState = _initWasdState;
-        window._wasdRingSets = () => ({ r1: _wasdMoveTiles1, r2: _wasdMoveTiles2 });
 
         function _initWasdState(unit) {
             _wasdOrigin = { x: unit.x, y: unit.y };
@@ -18714,9 +18701,7 @@
             for (const t of ring1) _wasdMoveTiles1.add(posKey(t.x, t.y));
 
             /* Ring 2 is retired: a provisional WASD walk is fenced to the ONE
-               1-AP move ring — a second move is its own deliberate action.
-               The empty set keeps the _wasdRingSets() API shape for
-               ShooterControls (battle.js). */
+               1-AP move ring — a second move is its own deliberate action. */
             _wasdMoveTiles2 = new Set();
         }
 
@@ -18971,7 +18956,7 @@
                 const cursorUnit = unitAt(nx, ny);
                 if (cursorUnit && !cursorUnit.dead) focusUnitPanel(cursorUnit.id, null, 'hover');
                 else focusUnitPanel(unit.id, null, 'hover');
-                if (!state.cameraDisabled && !(window._shooterCamOwns && window._shooterCamOwns())) {
+                if (!state.cameraDisabled) {
                     const userZoom = getUserZoomScale();
                     const zoom = (typeof isUserZoomEngaged === 'function' && isUserZoomEngaged()) ? userZoom : getDefaultZoom();
                     focusBoardCameraOnTiles([{ x: nx, y: ny }], { zoom, holdMs: 99999, persist: true, transitionMs: 150 });

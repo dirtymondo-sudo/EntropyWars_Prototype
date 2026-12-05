@@ -16949,11 +16949,7 @@ const ThreeRenderer = (function () {
         for (var i = 0; i < state.units.length; i++) {
             var u = state.units[i]; if (u.dead) continue;
             h = _hashVal(h, u.id);
-            /* Strike real-time: tile positions change continuously (the RT
-               driver owns the group transforms) — hashing them would trigger
-               a full rebuild on every crossing of every bot. Deaths/respawns
-               still rebuild via the alive-set membership above. */
-            if (!_rtMode) { h = _hashInt(h, u.x); h = _hashInt(h, u.y); h = _hashInt(h, u.z || 0); }
+            h = _hashInt(h, u.x); h = _hashInt(h, u.y); h = _hashInt(h, u.z || 0);
             h = _hashInt(h, u.player);
             if (u.race === 'vampire') h = _hashInt(h, _isVampireBatForm(u) ? 2 : 1);
             if (u._spriteOverride) h = _hashStr(h, u._spriteOverride);
@@ -29767,9 +29763,9 @@ const ThreeRenderer = (function () {
             ? window._ewFpHideUid : null;
         unitEntries.forEach(function (entry, uid) {
             /* ── First-person view: the camera sits in this unit's head, so its
-               own model (and name plate) must not render. ShooterControls owns
-               window._ewFpHideUid per frame; restore the moment it changes so
-               death cams / view toggles / respawns get the model back. ── */
+               own model (and name plate) must not render. The sniper POV sets
+               window._ewFpHideUid; restore the moment it changes so the
+               model comes back. ── */
             if (entry.group) {
                 if (_fpHideUid === uid) {
                     if (entry.group.visible) entry.group.visible = false;
@@ -29836,11 +29832,6 @@ const ThreeRenderer = (function () {
                     else if (_strikeTweens.has(uid)) leanTarget = 0.15;
                     else if (_walkTweens.has(uid)) leanTarget = 0.09;
                     else if (_freeRoam && uid === _freeRoam.uid && _freeRoam.moving) leanTarget = _freeRoam.running ? 0.17 : 0.08;
-                    else if (_rtMode && _rtUnits.has(uid)) {
-                        var _rtE = _rtUnits.get(uid);
-                        if (_rtE.want === 'run') leanTarget = 0.17;
-                        else if (_rtE.want === 'walk') leanTarget = 0.08;
-                    }
                 }
                 var _knLean = (_knockRecs.size && !_deathTweens.has(uid) && !_inSaddle) ? _knockLean(uid, now) : null;
                 if (_knLean != null) leanTarget = _knLean;   // THE KNOCK: the pull pitches forward, the fall's clip does its own
@@ -29889,7 +29880,6 @@ const ThreeRenderer = (function () {
                rebuilt or late-attaching rig kneels too) */
             else if (window._ewGaveUpIds && window._ewGaveUpIds.has(uid) && _kneelReady(entry, uid)) want = 'defKneel';
             else if (_freeRoam && uid === _freeRoam.uid) want = _freeRoam.want || 'idle';   // hub free-roam owns this unit's clip
-            else if (_rtMode && _rtUnits.has(uid)) want = _rtUnits.get(uid).want || 'idle'; // Strike real-time driver owns it
             else if (_jumpTweens.has(uid)) want = 'jump';   // falls back walk→idle
             else if (_dodgeTweens.has(uid)) want = 'dodge'; // evade roll (lib) → idle
             // THE LEAP (2026-09-14): a charge vaulting a ledge / a strike leap
@@ -30457,13 +30447,13 @@ const ThreeRenderer = (function () {
        nothing relayed, no game state. */
     var _unitSig = new Map(), _unitSigG = null, _unitStand = { whole: 0, part: 0, built: 0, kept: 0, sel: 0, dropped: 0 };
     function _unitGlobalSig() {
-        return (CONFIG.tileSize || BASE_TILE) + '|' + (state.nametagMode || 'name') + '|' + ((typeof remadeLooksOn === 'function' && remadeLooksOn()) ? 1 : 0) + '|' + _viewerPlayerNum() + '|' + (_rtMode ? 1 : 0) + '|' +
+        return (CONFIG.tileSize || BASE_TILE) + '|' + (state.nametagMode || 'name') + '|' + ((typeof remadeLooksOn === 'function' && remadeLooksOn()) ? 1 : 0) + '|' + _viewerPlayerNum() + '|' +
             _plateStyleClass() + '|' + (_fieldGroundLive() ? 1 : 0) + '|' + (_storyFightLit() ? 1 : 0) + '|' + (_pmOn() ? 1 : 0) + '|' + (_plateLook.rings ? 1 : 0);
     }
     function _unitOwnSig(u) {
         var h = 19;
         /* (the per-unit terms of _computeUnitStructuralSerial, in its order) */
-        if (!_rtMode) { h = _hashInt(h, u.x); h = _hashInt(h, u.y); h = _hashInt(h, u.z || 0); }
+        h = _hashInt(h, u.x); h = _hashInt(h, u.y); h = _hashInt(h, u.z || 0);
         h = _hashInt(h, u.player);
         if (u.race === 'vampire') h = _hashInt(h, _isVampireBatForm(u) ? 2 : 1);
         if (u._spriteOverride) h = _hashStr(h, u._spriteOverride);
@@ -31633,11 +31623,7 @@ const ThreeRenderer = (function () {
                         if (rv && rv._ew_reticle) _updateRingVitals(rv, body, g, cam, ch.rotation.y, dt);
                     }
                 } else if (ch._ew_silhouette && cam) {
-                    var syaw = Math.atan2(cam.position.x - g.position.x, cam.position.z - g.position.z);
-                    var silOff = (g._ew_spriteW || ts) * 0.5 + silDepth + ts * 0.02;
-                    ch.rotation.y = syaw;
-                    ch.position.x = Math.sin(syaw) * silOff;
-                    ch.position.z = Math.cos(syaw) * silOff;
+                    _silAlongSight(ch, g, cam, (g._ew_spriteW || ts) * 0.5 + silDepth + ts * 0.02);
                 }
             }
             _ringLookApply(g, owner || body, rLook, rScale);   // a ring shown only on the acting unit shows on its copy too
@@ -39153,12 +39139,9 @@ const ThreeRenderer = (function () {
            a unit hidden by something the fade genuinely can't reach still falls
            back to its hologram instead of vanishing. */
         /* THE FADE RULES (2026-10-14): outside a shot only off-grid scenery fades, so an on-grid tree / wall in front
-           of the active unit stays solid and the unit MUST keep its hologram — the gate only hides it in a shot (and
-           in Strike Mode's shoulder rig, which still fades whatever is in the way). */
-        var strikeRig = !!(inBattle && !cineActive && state.thirdPersonCamera && typeof camera !== 'undefined' && camera && camera._tpsCollide);
+           of the active unit stays solid and the unit MUST keep its hologram — the gate only hides it in a shot. */
         _updateCineSilhouetteGate(
-            cineActive ? camera._cineShotUnitId
-                       : ((strikeRig && selUnit && _occFaded.size > 0) ? selUnit.id : null),
+            cineActive ? camera._cineShotUnitId : null,
             (cineActive && camera._cineShotTarget && camera._cineShotTarget.id != null)
                 ? camera._cineShotTarget.id : null
         );
@@ -39190,7 +39173,7 @@ const ThreeRenderer = (function () {
         }
 
         /* THE HAND ORBIT'S FADE (see _occHandEye): outside a shot, the active unit's sight lines open on-grid pieces too */
-        var handAny = !!(inBattle && !cineActive && !strikeRig && !(typeof window !== 'undefined' && window.EW_NO_HAND_ORBIT));
+        var handAny = !!(inBattle && !cineActive && !(typeof window !== 'undefined' && window.EW_NO_HAND_ORBIT));
         var active = cineActive || !!selUnit || !!focalTile
             || !!(inBattle && _facilityNearGroup && _facilityNearGroup.parent)   // facility boards: the grid is always a subject
             || !!(inBattle && _nearOccGroup && _nearOccGroup.parent)             // near settings too (THE FADE RULES)
@@ -39217,7 +39200,7 @@ const ThreeRenderer = (function () {
                 _occCineShot = csId;
             } else _occCineShot = null;
             if (cineDue || _occWant === null || (!cineActive && (now - _occWantTime) >= OCC_RECOMPUTE_DT)) {
-                want = _occComputeBlockers(cam, cineActive, selUnit, focalTile, cineActive || strikeRig, handAny);
+                want = _occComputeBlockers(cam, cineActive, selUnit, focalTile, cineActive, handAny);
                 _occWant = want;
                 if (inBattle) { try { _winTick(cam); } catch (eWin) { if (!_winWarned) { _winWarned = true; console.warn('[ThreeRenderer] THE WINDOWED BLOCKERS failed', eWin); } } }   // the merged pieces in front of a fighter
                 _occWantTime = now;
@@ -40871,17 +40854,31 @@ const ThreeRenderer = (function () {
                     // Face the camera and sit in front of the unit's entire
                     // slab (half sprite width covers the worst case: the slab
                     // edge-on to the camera).
-                    var syaw = Math.atan2(cam.position.x - g.position.x, cam.position.z - g.position.z);
-                    var silOff = (g._ew_spriteW || ts) * 0.5 + silDepth + ts * 0.02;
-                    ch.rotation.y = syaw;
-                    ch.position.x = Math.sin(syaw) * silOff;
-                    ch.position.z = Math.cos(syaw) * silOff;
+                    _silAlongSight(ch, g, cam, (g._ew_spriteW || ts) * 0.5 + silDepth + ts * 0.02);
                 }
             }
             _fieldRingsTick(g);   // THE RINGS ABOVE: the reticle + the selected tile draped on the field's ground
         }
     }
 
+    /* THE GHOST ON THE BODY (2026-12-05, the shop hologram): a sprite's x-ray twin is pushed camera-ward of the slab so the slab never
+       hides it. It was pushed LEVEL toward the lens, so under a looking-down lens it slid down the screen off the body (half a body
+       lower at the usual pitch): a second, ghost figure under the player. Now it moves along the line from the card's middle to the lens,
+       so on screen it lies over the body it shows. Old level push: window.EW_SIL_LEVEL. */
+    var _silV = null;
+    function _silAlongSight(ch, g, cam, off) {
+        var syaw = Math.atan2(cam.position.x - g.position.x, cam.position.z - g.position.z);
+        ch.rotation.y = syaw;
+        var by = (ch._ew_silBaseY != null) ? ch._ew_silBaseY : (ch._ew_silBaseY = ch.position.y);
+        if (typeof window !== 'undefined' && window.EW_SIL_LEVEL) { ch.position.set(Math.sin(syaw) * off, by, Math.cos(syaw) * off); return; }
+        var v = _silV || (_silV = new THREE.Vector3());
+        g.updateMatrixWorld();
+        v.set(0, by, 0).applyMatrix4(g.matrixWorld);   // the card's middle in the world
+        v.subVectors(cam.position, v);
+        var L = v.length(); if (!(L > 1e-6)) return;
+        var sx = g.matrixWorld.elements, kx = Math.hypot(sx[0], sx[1], sx[2]) || 1, ky = Math.hypot(sx[4], sx[5], sx[6]) || 1, kz = Math.hypot(sx[8], sx[9], sx[10]) || 1;
+        ch.position.set(v.x / L * off / kx, by + v.y / L * off / ky, v.z / L * off / kz);
+    }
     /* THE RING LOOK per unit: who wears one (Show) and the plane's size (a big ring / pointer grows it) */
     function _ringLookApply(g, unit, L, k) {
         for (var i = 0; i < g.children.length; i++) {
@@ -46154,7 +46151,7 @@ const ThreeRenderer = (function () {
 
     /* opts (all optional — the hub passes none):
        - noKeys:      don't install kb listeners; input arrives via setPadInput
-                      (battle roam: ShooterControls owns the keyboard)
+                      (a caller that owns the keyboard)
        - noJump:      disable the cosmetic space-hop
        - tileAllowed: (tx,ty)=>bool extra collision gate — battle roam fences
                       the walk to the unit's reachable move tiles
@@ -46350,55 +46347,9 @@ const ThreeRenderer = (function () {
         try { if (typeof window._mdFreeRoamCam === 'function') window._mdFreeRoamCam(fr.fx, fr.fy); } catch (e) {}
     }
 
-    /* ── Strike Mode REAL-TIME unit driver ───────────────────────────────
-       battle.js's StrikeEngine drives EVERY unit continuously (bots included)
-       — this is the renderer half. Each driven unit has a float tile position
-       applied to its wrapper group every frame (same math as the free-roam
-       walker), plus a locomotion clip request consumed by _updateUnitModels.
-       While _rtMode is on the structural serial ignores x/y/z (positions are
-       per-frame data, not structure), so tile crossings stop churning full
-       rebuilds; deaths/respawns still rebuild because the alive set changes. */
-    var _rtMode = false;
-    var _rtUnits = new Map();   // uid -> { fx, fy, want, run, jumpY }
-    function _rtSetMode(on) {
-        _rtMode = !!on;
-        if (!on) _rtUnits.clear();
-    }
-    function _rtDrive(uid, fx, fy, want, run, jumpY) {
-        var rt = _rtUnits.get(uid);
-        if (!rt) { rt = {}; _rtUnits.set(uid, rt); }
-        rt.fx = fx; rt.fy = fy;
-        rt.want = want || 'idle';
-        rt.run = !!run;
-        rt.jumpY = jumpY || 0;
-    }
-    function _rtRelease(uid) { _rtUnits.delete(uid); }
-    function _rtTick() {
-        if (!_rtMode || _rtUnits.size === 0) return;
-        var ts = CONFIG.tileSize || BASE_TILE;
-        _rtUnits.forEach(function (rt, uid) {
-            var entry = _getUnitEntry(uid);
-            if (!entry || !entry.group) return;   // model loading / unit rebuilt away this frame
-            var tX = Math.round(rt.fx), tY = Math.round(rt.fy);
-            var sy = _tileSurfaceY(tX, tY, null);
-            var sink = entry.group._ew_subSink || 0;
-            entry.group.position.set(rt.fx * ts + ts / 2, sy - sink + (rt.jumpY || 0), rt.fy * ts + ts / 2);
-            entry.group._ew_spriteTopY = sy + _unitTopOff(entry.group);
-            /* facing lives on unit.facing (written by the engine) — the outer
-               group must stay unrotated (see the walker's moonwalk note) */
-            if (entry.group.rotation.y) entry.group.rotation.y = 0;
-            if (entry.actions && entry.actions.walk) {
-                var _rBase = entry.actions.walk._ew_ts0
-                    || ((entry.modelDef && entry.modelDef.moveTimeScale) || 1);
-                entry.actions.walk.timeScale = _rBase * (rt.run ? 1.75 : 1);
-            }
-        });
-    }
-
     function _updateAnimations() {
         _tickAnimClock();
         _freeRoamTick();
-        _rtTick();
         _syncCombatAnims();
         _updateWalkTweens();
         _introUpdateDoors();
@@ -68426,12 +68377,7 @@ const ThreeRenderer = (function () {
         var uSer = _computeUnitSerial();
         if (uSer !== _lastUnitSerial) {
 
-            /* Strike real-time: the player's walker (_freeRoam) is active for
-               essentially the whole match — it must NOT hold off structural
-               rebuilds (deaths/respawns need them), and the snap it guards
-               against is invisible anyway because _rtTick/_freeRoamTick
-               reapply float positions on the very next frame. */
-            if (_walkTweens.size > 0 || _jumpTweens.size > 0 || _displaceTweens.size > 0 || _deathTweens.size > 0 || _strikeTweens.size > 0 || _clipTravelTweens.size > 0 || (_freeRoam && !_rtMode)) {
+            if (_walkTweens.size > 0 || _jumpTweens.size > 0 || _displaceTweens.size > 0 || _deathTweens.size > 0 || _strikeTweens.size > 0 || _clipTravelTweens.size > 0 || _freeRoam) {
                 /* Structural rebuilds must wait for tweens to settle (a rebuild
                    would snap positions), but plate stats are DOM-only — patch
                    them live so damage still drains the HP bar mid-animation.
@@ -103723,9 +103669,9 @@ const ThreeRenderer = (function () {
         H.onContext = function (e) { e.preventDefault(); };
         /* NOTE (2026-09-05 rev 5): the mouse deltas are used raw on purpose.
            The "180° snap while walking" was never a mouse artifact to filter
-           — battle.js's Strike Mode module read every lock on the shared
+           — an old battle-mode module (since deleted) read every lock on the shared
            canvas as its own and released the HQ's lock one frame after each
-           grab (see its pointerlockchange handler); the WASD re-grab every
+           grab; the WASD re-grab every
            1.5 s turned that into lock/unlock churn whose cursor warps landed
            here as one huge hover-look delta. Do not reintroduce delta gates:
            they also swallow real fast flicks. */
@@ -103795,9 +103741,7 @@ const ThreeRenderer = (function () {
     /* the pointer lock's arrival, observed: a lock that lands on the canvas
        while the walk is PAUSED (a panel, the terminal, settings) or after
        the building is GONE (a launch) is the tail of an earlier request —
-       give the cursor back so the UI on top can be clicked. Strike Mode
-       (battle.js) owns its own locks: it is never live inside the 2.5 s
-       stale window after a leave, and never while _hq exists. */
+       give the cursor back so the UI on top can be clicked. */
     var _hqLockStaleAt = 0;
     var _hqEscAt = -1e9, _hqEscHeld = false;   // ESC CLOSES, IT NEVER LOOPS: the last ESCAPE the page saw, and whether it is still down
     var _hqInteractHoldUntil = 0;              // E is deaf until then (the E / click that closed a dialogue box)
@@ -117364,7 +117308,28 @@ const ThreeRenderer = (function () {
     function _cutWearSet(box) {
         var P = _EW_CUT_PL; if (P === null) return;
         P[0].constant = 1e9;
+        P[1].normal.set(-1, 0, 0); P[2].normal.set(1, 0, 0); P[3].normal.set(0, 0, -1); P[4].normal.set(0, 0, 1); P[1]._ew_slantY = null;   // (THE SLANTED CUT sets them again)
         P[1].constant = box ? box[0] : -1e9; P[2].constant = box ? -box[1] : -1e9; P[3].constant = box ? box[2] : -1e9; P[4].constant = box ? -box[3] : -1e9;
+    }
+    /* ══ THE SLANTED CUT (2026-12-05, mondo: the player in a Disaster City shop drawn as a full hologram with nothing in front) ══
+       A box cut took everything over the cut height INSIDE the box only. The lens looks in at a slant, so a roof standing just past
+       the box (the shop's own eave past CUT_IN_PAD, the next building's roof) still stood between the lens and a fighter near the
+       box's edge: the body was hidden behind it and drawn as its x-ray hologram. The box's four walls now lean OUT as they rise: at
+       h over the cut height the box is k·h wider on every side (k = CUT_SLANT, about a 54° lean, the battle lens's usual pitch and
+       more), so whatever stands over the cut on the slant from any heading is cut too, and nothing far round the fight is touched
+       until it is tall. Set once, when the cut's fixed height is read (THE FIXED CUT: nothing moves it afterwards). The same rule for
+       every box cut (a building, under a deck). Old upright box: window.EW_CUT_SLANT = 0. */
+    var CUT_SLANT = 1.4;
+    function _cutSlantK() { var w = (typeof window !== 'undefined') ? window.EW_CUT_SLANT : undefined; return (w != null && +w >= 0) ? +w : CUT_SLANT; }
+    /* planes [top, x0, x1, z0, z1] (a point is cut where every plane is negative) leaned for box [x0, x1, z0, z1] at cut height y */
+    function _cutSlantSet(P, box, y) {
+        if (!P || P.length < 5 || !box || y == null) return;
+        var k = _cutSlantK(), L = Math.sqrt(1 + k * k);
+        P[1].normal.set(-1, -k, 0).divideScalar(L); P[1].constant = (box[0] + k * y) / L;
+        P[2].normal.set(1, -k, 0).divideScalar(L); P[2].constant = (-box[1] + k * y) / L;
+        P[3].normal.set(0, -k, -1).divideScalar(L); P[3].constant = (box[2] + k * y) / L;
+        P[4].normal.set(0, -k, 1).divideScalar(L); P[4].constant = (-box[3] + k * y) / L;
+        P[1]._ew_slantY = y;
     }
     function _cutWearRoom(H) {
         try {
@@ -117432,17 +117397,32 @@ const ThreeRenderer = (function () {
         if (o.isInstancedMesh && !o.boundingSphere) return true;   // the copies stand wherever their own matrices put them
         if (!_cutPS) { _cutPS = new THREE.Sphere(); _cutPB = new THREE.Box3(); }
         var S = _cutPS.copy(bs).applyMatrix4(o.matrixWorld), B = C.box, r = S.radius, c = S.center;
-        if (c.x + r < B[0] || c.x - r > B[1] || c.z + r < B[2] || c.z - r > B[3]) return false;
         var floor = (_fw && _fw.jobBox) ? _fw.jobBox.y + 1 * C.s : -Infinity;
+        /* THE SLANTED CUT: a piece past the box is dressed when its top reaches the leaning wall (from the fight's floor, generous) */
+        var kS = _cutSlantK(), lean = function (top) { return (kS > 0 && floor > -Infinity) ? Math.max(0, top - floor) * kS : 0; };
+        var e = lean(c.y + r);
+        if (c.x + r < B[0] - e || c.x - r > B[1] + e || c.z + r < B[2] - e || c.z - r > B[3] + e) return false;
         var bb = (o.isInstancedMesh && o.boundingBox) ? o.boundingBox : g.boundingBox;
         if (bb && !bb.isEmpty()) {
-            var W = _cutPB.copy(bb).applyMatrix4(o.matrixWorld);
-            return !(W.max.x < B[0] || W.min.x > B[1] || W.max.z < B[2] || W.min.z > B[3] || W.max.y < floor);
+            var W = _cutPB.copy(bb).applyMatrix4(o.matrixWorld), e2 = lean(W.max.y);
+            return !(W.max.x < B[0] - e2 || W.min.x > B[1] + e2 || W.max.z < B[2] - e2 || W.min.z > B[3] + e2 || W.max.y < floor);
         }
         return c.y + r >= floor;
     }
+    /* a placed prop of the walked room standing wholly past the upright box (its look is shared with every copy, some of them in the
+       fight's own room): left alone; the fade takes one in the way. The prop list is read once per cut (a list, not a scene walk). */
+    function _cutPropOut(C, o) {
+        if (!C.box || !(_cutSlantK() > 0)) return false;
+        if (!C.propSet) { C.propSet = new Set(); var H = C.H || (_fw && _fw.H); if (H && H.props) for (var i = 0; i < H.props.length; i++) if (H.props[i] && H.props[i].grp) C.propSet.add(H.props[i].grp); }
+        if (!C.propSet.has(o)) return false;
+        if (!_cutPB) { _cutPS = new THREE.Sphere(); _cutPB = new THREE.Box3(); }
+        try { _cutPB.setFromObject(o); } catch (e) { return false; }
+        var B = C.box, W = _cutPB;
+        return !W.isEmpty() && (W.max.x < B[0] || W.min.x > B[1] || W.max.z < B[2] || W.min.z > B[3]);
+    }
     function _cutProgWalk(C, o, skip) {
         if (o === skip || (C.keep && C.keep.has(o))) return;   // THE INDOOR CUT: the furniture is not cut
+        if (_cutPropOut(C, o)) return;   // THE SLANTED CUT reaches the room's walls and roofs past the box, never a placed prop's shared look
         var m = o.material;
         if (m && (o.isMesh || o.isInstancedMesh || o.isPoints || o.isLine) && _cutProgIn(C, o)) {
             C.progSeen = (C.progSeen | 0) + 1;
@@ -117629,7 +117609,10 @@ const ThreeRenderer = (function () {
         if (!_cut.box) return _cut.y;
         if (typeof window !== 'undefined' && window.EW_CUT_BOX_UNREAD) return Infinity;
         var b = _cut.box;
-        return (x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3]) ? _cut.y : Infinity;
+        if (x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3]) return _cut.y;
+        var k = (_cut.planes && _cut.planes[1] && _cut.planes[1]._ew_slantY === _cut.y) ? _cutSlantK() : 0;   // THE SLANTED CUT: higher the farther out
+        if (!(k > 0)) return Infinity;
+        return _cut.y + Math.max(b[0] - x, x - b[1], b[2] - z, z - b[3]) / k;
     }
     function _cutHides(p) { return (typeof p === 'number') ? p > _cutTop() : p.y > _cutTopAt(p.x, p.z); }
     /* the camera's blockers (flat [x0, x1, y0, y1, z0, z1, isTree, …]) as the cut leaves them: a box over the cut is gone, one through it ends at it */
@@ -117675,6 +117658,10 @@ const ThreeRenderer = (function () {
         }
         C.y = C.fixed;
         C.plane.constant = C.y;
+        if (C.box && C.planes && C.planes.length >= 5 && C.planes[1]._ew_slantY !== C.y) {   // THE SLANTED CUT (once; again only if the planes were rest)
+            _cutSlantSet(C.planes, C.box, C.y);
+            if (renderer && renderer.isWebGPURenderer && _fw && _fw.H) { try { var sT = _ewBunTargets(_fw.H); for (var si = 0; si < sT.length; si++) sT[si]._ew_bunDirty = true; } catch (eS) {} }
+        }
         /* WebGPU: a static render bundle replays its draws without asking the plane again; a moved cut records them anew */
         if (!C.wear && renderer && renderer.isWebGPURenderer && _fw && _fw.H && (C.bunY == null || Math.abs(C.y - C.bunY) > 0.5) && now - (C.bunAt || 0) > 250) {
             C.bunY = C.y; C.bunAt = now;
@@ -126746,24 +126733,15 @@ const ThreeRenderer = (function () {
             setPadInput: _freeRoamSetPad,
             inputAllowed: _freeRoamInputAllowed,
             clearInput: _freeRoamClearInput,
-            /* external jump channel (Strike Mode runs the walker with noKeys,
-               so battle.js forwards its own SPACE handling through this) */
+            /* external jump channel (for a walker started with noKeys) */
             setJump: function (on) { if (_freeRoam) _freeRoam.keys.space = !!on && _freeRoamInputAllowed(); },
             pos: function () { return _freeRoam ? { x: _freeRoam.fx, y: _freeRoam.fy } : null; },
             uid: function () { return _freeRoam ? _freeRoam.uid : null; },
         },
 
-        /* Strike Mode REAL-TIME unit driver (battle.js StrikeEngine): float
-           tile positions + locomotion clips for every simultaneously-moving
-           unit (the bots — the player rides hubFreeRoam). playAnim fires the
-           one-shot cast/attack/hit clips with the stock fallback chains. */
-        strikeRT: {
-            setMode: _rtSetMode,
-            drive: _rtDrive,
-            release: _rtRelease,
-            active: function () { return _rtMode; },
-            playAnim: function (uid, slots) { return _maybeStartModelAnim(uid, slots); },
-        },
+        /* Fire a unit's one-shot cast/attack/hit clip with the stock fallback
+           chains (the spell probes use it to play a spell's own clip). */
+        playUnitAnim: function (uid, slots) { return _maybeStartModelAnim(uid, slots); },
 
         /* THE DEBRIEF (2026-09-21): the result screen's stage — bake the pose table onto a
            rig on demand, HOLD a loop (the dance, the kneel), fire a one-shot at its full
@@ -126776,7 +126754,7 @@ const ThreeRenderer = (function () {
             play: function (uid, slots, maxMs) { return _maybeStartModelAnim(uid, slots, maxMs || 6000); },
         },
 
-        /* Third-person shooter controls (battle.js ShooterControls layer) */
+        /* Screen picks (third-person / free-roam controls) */
         pickAtScreen,
         hoverAtScreen,
         flipStackFloor,
@@ -126795,8 +126773,8 @@ const ThreeRenderer = (function () {
                 lib: !!e._ew_libBaked, travel: ct ? (ct.curve ? 'clip' : (ct.fbStart ? 'fallback' : 'waiting')) : null };
         },
         /* World-space rendered height of a unit's model (same target height
-           the GLB is scaled to) — Strike Mode anchors its shoulder camera to
-           this so short and tall characters get identical framing. */
+           the GLB is scaled to) — a shoulder camera anchors to this so short
+           and tall characters get identical framing. */
         getUnitVisualHeight: function (uid) {
             var ts = CONFIG.tileSize || BASE_TILE;
             var e = _getUnitEntry(uid);
