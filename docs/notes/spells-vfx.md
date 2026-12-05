@@ -5755,6 +5755,8 @@ touched).
 - KNOWN LIMITS: the ground cannot fade, so a rise between the lens and the unit hides its legs (the hologram shows them) until
   the hand turns or lifts; a field fight's merged pieces (ground, textured buildings, instanced batches) are never raycast and
   never fade.
+  (12-05: no longer so. The merged pieces wear THE GROUND WINDOW's see-through look where they stand in front of a fighter:
+  docs/notes/seamless-field-encounter.md "THE WINDOWED BLOCKERS".)
 - Kill switch: `window.EW_NO_HAND_ORBIT = true` (the old crane, close view, body lift, footprint and fade rules come back).
   Probe: `ThreeCamera.handOrbitState()`; playtest_handcam.js (PLAYTEST_NOTES "THE HAND CAMERA PROBE").
 - MEASURED, the same unit on the same square, old rig (`FLAGS=EW_NO_HAND_ORBIT`) against new, through a full turn at one zoom

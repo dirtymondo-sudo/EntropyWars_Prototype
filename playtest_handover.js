@@ -130,6 +130,37 @@ const run = async () => {
     return { lights: L.length, lightList: L.slice(0, 30), exposure: r.toneMappingExposure, toneMapping: r.toneMapping, fog: sc.fog ? [sc.fog.density, sc.fog.color.getHexString()] : null, bg: sc.background && sc.background.getHexString ? sc.background.getHexString() : String(sc.background && sc.background.type), field: (typeof ThreePost !== 'undefined' && ThreePost.getFieldLight) ? ThreePost.getFieldLight() : null }; })()`)));
   if (process.env.EW_PROBE_EVAL) console.log('EVAL-FIGHT', JSON.stringify(await ev(fs.readFileSync(process.env.EW_PROBE_EVAL, 'utf8'))));   // EW_PROBE_EVAL=<file.js>: run in the page on the walk and in the fight (a like-for-like readout)
   await shot('3_fight');
+  /* --steps=<file.json> (2026-12-05, THE WINDOWED BLOCKERS): after the fight's picture, a list of { eval: <js, may return a promise>, wait: <ms>, shot: <name> } in order (an A/B in one page) */
+  if (flag('steps', false)) { const ST = JSON.parse(fs.readFileSync(String(flag('steps', '')), 'utf8')); for (const st of ST) { if (st.eval) console.log('STEP', st.name || '', JSON.stringify(await ev(st.eval))); if (st.wait) await sleep(st.wait); if (st.shot) await shot(st.shot); } }
+  /* --gw (2026-12-05, THE GROUND WINDOW): turn the fight's camera round P1's lead (12 headings x the --gwtilts) and find where the
+     room's GROUND hides its body (real rays against the terrain field only); at the worst pose, a picture with the window and one
+     with window.EW_NO_GROUND_WINDOW (the old look: the hologram). --gwtilts=60,72,80 */
+  if (flag('gw', false)) {
+    const tilts = String(flag('gwtilts', '62,72,80')).split(',').map(Number);
+    await ev(`(function(){ window.__gwP = { rc: new THREE.Raycaster(), meshes: null }; return 1; })()`);
+    const meas = () => ev(`(function(){ var P = window.__gwP, sc = ThreeRenderer.hq.dev.scene(); var cam = ThreeCamera.getCamera(); if (!sc || !cam) return null;
+      if (!P.meshes) { P.meshes = []; sc.traverse(function (o) { if (!o.isMesh) return; var m = o.material; if (Array.isArray(m)) m = m[0]; if (m && m._ew_gw) P.meshes.push(o); }); }
+      var u = GAME.state.units.filter(function (x) { return String(x.id).indexOf('1-') === 0 && !x.dead; })[0]; if (!u) return null;
+      var a = [0, 0, 0]; if (!ThreeRenderer.getUnitWorldPos(u.id, a)) return null; var h = ThreeRenderer.getUnitVisualHeight(u.id) || 100;
+      var e = new THREE.Vector3(); cam.getWorldPosition(e); var hit = 0, n = 0;
+      [0.1, 0.3, 0.5, 0.7, 0.9].forEach(function (f) { var t = new THREE.Vector3(a[0], a[1] + h * f, a[2]); var d = t.clone().sub(e); var L = d.length(); d.normalize(); P.rc.set(e, d); P.rc.near = 1; P.rc.far = L - 20; n++; var hs = P.rc.intersectObjects(P.meshes, false); if (hs.length) hit++; });
+      return { hid: hit / n, terrainMeshes: P.meshes.length, tilt: camera.tilt, yaw: camera.yaw, gw: ThreeRenderer.groundWindow() };
+    })()`);
+    const pose = (t, y) => ev(`(function(){ camera.tilt = camera._tt = ${t}; camera.yaw = camera._tyaw = ${y}; return 1; })()`);
+    let best = null; const rows = [];
+    for (const t of tilts) for (let y = 0; y < 360; y += 30) {
+      await pose(t, y); await sleep(1200); const m = await meas(); rows.push([t, y, m && m.hid]);
+      if (m && (!best || m.hid > best.hid)) best = Object.assign({ t, y }, m);
+    }
+    console.log('GW-SWEEP', JSON.stringify(rows)); console.log('GW-BEST', JSON.stringify(best));
+    if (best && best.hid > 0) {
+      await pose(best.t, best.y); await sleep(2500); await fast.settle(page, 0, 6);
+      await shot('gw_1_window_on'); console.log('GW-ON', JSON.stringify(await meas()));
+      await ev(`(window.EW_NO_GROUND_WINDOW = true, 1)`); await sleep(1500); await fast.settle(page, 0, 6);
+      await shot('gw_2_window_off'); console.log('GW-OFF', JSON.stringify(await ev(`ThreeRenderer.groundWindow()`)));
+      await ev(`(window.EW_NO_GROUND_WINDOW = false, 1)`);
+    }
+  }
   if (process.env.EW_PROBE_EVAL2) { console.log('EVAL-FIGHT2', JSON.stringify(await ev(fs.readFileSync(process.env.EW_PROBE_EVAL2, 'utf8')))); await shot('3b_fight_after_eval2'); }   // EW_PROBE_EVAL2=<file.js>: a second readout after the first picture (it may act: arm Move, then read)
   if (flag('stop', false)) { console.log('HQLOGS', JSON.stringify(logs.filter(l => /\[HQ\]|HQ→battle/i.test(l)).slice(-30))); console.log('ERRORS', JSON.stringify(errs.slice(0, 12))); await browser.close(); return; }   // --stop: end after the fight's picture (no win, no way back)
   /* --flip: the round turns (day <-> night) in the fight, a picture once the light has eased (THE FIGHT IN THE WALKED ROOM, 2026-11-22) */

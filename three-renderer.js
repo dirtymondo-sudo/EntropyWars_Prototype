@@ -37839,11 +37839,11 @@ const ThreeRenderer = (function () {
         _occFieldBox.getCenter(rec.c); rec.r = _occFieldBox.getSize(_occFieldV).length() * 0.5;
     }
     function _occFieldBuild(group, mPx, HR) {
-        _occField = null;
+        _occField = null; _winEnd();
         if (!group || typeof THREE === 'undefined') return null;
         var roots = [], skipped = 0;
         group.children.forEach(function (c) {
-            if (_occFieldBig(c)) { c.traverse(function (o) { if (o.isMesh) o._ew_occSkip = true; }); skipped++; return; }
+            if (_occFieldBig(c)) { c.traverse(function (o) { if (o.isMesh) { o._ew_occSkip = true; _winAdd(o); } }); skipped++; return; }   // THE WINDOWED BLOCKERS: listed
             roots.push({ o: c, c: new THREE.Vector3(), r: 0 }); c._ew_noBatch = true;   // THE FIELD MERGE: a piece the fade may ghost is never merged
         });
         group.children.forEach(function (c) { if (c._ew_occWall != null || c.name === 'hq_ceil' || c.name === 'hq_sky') c._ew_noBatch = true; });   // a wall side and the ceiling fade whole
@@ -37891,7 +37891,151 @@ const ThreeRenderer = (function () {
         return out;
     }
     function _occFieldStat(F, ms) { F.ms += (ms - F.ms) * 0.2; F.n++; }
-    function _occFieldDrop() { _occField = null; }
+    function _occFieldDrop() { _occField = null; _winEnd(); }
+
+    /* ══ THE WINDOWED BLOCKERS (2026-12-05, mondo: "why the fuck can hills not fade???"; battle-hand-orbit's known limit: "a field
+       fight's merged pieces are never raycast and never fade") ══
+       What a fight cannot ghost piece by piece stood solid in front of the fighters: the merged batches (the fight's own merge
+       `hq_field_batch`, a walked room's merged square holding a big piece), the instance pass's copies (a ring of trees is ONE
+       InstancedMesh), the textured buildings, the big GLBs (40,000+ triangles), the backdrops and the ground cover holders.
+       They stay merged now (the frame keeps every draw it saved) and instead wear THE GROUND WINDOW's look (`_gwWinMat`, a
+       windowed copy of the same look, cached per look): per fragment, whatever stands IN FRONT of a fighter's body on the lens's
+       line to it is cut away with a dithered edge, and nothing else. So a hill, a house, a tree crown or a hedge opens exactly where
+       a body is behind it, from any angle, in the walk-in fight and the copied one, host and guest alike (drawn from the camera
+       and the units the viewer sees: nothing relayed).
+       Which meshes: listed when the fight's room is read (the fade's own list skips them: `_occFieldBuild`, `_fwPiece`), plus
+       the instance pass, the fight's merge and the cover holders: no room walk, ever. Each fade recompute tests the not-yet-windowed
+       ones' world spheres against the lens-to-fighter lines; one that crosses swaps to its windowed look and KEEPS it until the
+       fight ends (the cut is exact, so a windowed look hides nothing it should not, and no recording churns as the camera turns).
+       The fight's end gives every look back. Off: window.EW_NO_MERGED_WINDOW = true. Readout: ThreeRenderer.hq.dev.win(). */
+    var _win = null, _winWarned = false;   // { cands: [{ o, c, r }], set: Set(mesh), swapped: [{ o, m }], fb: n, ib: n, tests, at }
+    function _winOff() { return typeof window !== 'undefined' && !!window.EW_NO_MERGED_WINDOW; }
+    function _winGround(o) { return !!(o._ew_hqTerrain || o._ew_hqGround || o._ew_hqOuter || o._ew_fieldStrata || o._ew_hqRoad || o._ew_hqRoadMark); }   // the ground: THE GROUND WINDOW's own (flat road paint hides nobody)
+    function _winAdd(o) {
+        if (!o || !o.isMesh || !o.material || o.isSprite || _winGround(o)) return;
+        var W = _win || (_win = { cands: [], set: new Set(), swapped: [], fb: 0, ib: 0, tests: 0, swaps: 0, at: 0 });
+        if (W.set.has(o)) return;
+        W.set.add(o); W.cands.push({ o: o, c: null, r: 0 });
+    }
+    function _winAddTree(root) { if (root) root.traverse(function (o) { if (o.isMesh) _winAdd(o); }); }
+    /* the look a mesh wears through the window (a glow, a sprite or a see-through haze is never in the way) */
+    function _winMatOf(m) {
+        if (!m || m.isSpriteMaterial || m.isShaderMaterial || m.blending === THREE.AdditiveBlending || (m.transparent && m.opacity < 0.5)) return m;
+        var w = null; try { w = (typeof _gwWinMat === 'function') ? _gwWinMat(m) : null; } catch (e) { w = null; }
+        return w || m;
+    }
+    function _winSwap(W, o) {
+        var m = o.material, nm;
+        if (Array.isArray(m)) { var ch = false; nm = m.map(function (x) { var y = _winMatOf(x); if (y !== x) ch = true; return y; }); if (!ch) return false; }
+        else { nm = _winMatOf(m); if (nm === m) return false; }
+        W.swapped.push({ o: o, m: m }); o.material = nm; W.swaps++;
+        for (var q = o.parent; q; q = q.parent) { if (q._ew_bun || q._ew_fz) q._ew_bunDirty = true; if (q._ew_fwRoot) break; }   // its recording takes the new look
+        return true;
+    }
+    /* the world sphere of a candidate, once (the fight's room stands still) */
+    function _winSphere(rec) {
+        var o = rec.o, s = null;
+        try {
+            if (o.isInstancedMesh) { if (!o.boundingSphere) o.computeBoundingSphere(); s = o.boundingSphere; }
+            else { var g = o.geometry; if (!g) return false; if (!g.boundingSphere) g.computeBoundingSphere(); s = g.boundingSphere; }
+        } catch (e) { s = null; }
+        if (!s || !isFinite(s.radius) || s.radius <= 0) { rec.r = -1; return false; }
+        rec.c = s.center.clone().applyMatrix4(o.matrixWorld); rec.r = s.radius * o.matrixWorld.getMaxScaleOnAxis();
+        return true;
+    }
+    /* every fade recompute in a field fight: the merged pieces on a lens-to-fighter line put on their windowed look */
+    function _winTick(cam) {
+        if (_winOff()) { _winUndo(); return; }   // (the switch thrown in a fight: every look back, the list kept)
+        if (typeof _gwWinMat !== 'function' || !cam || !state || !state.units) return;
+        var F = _occField; if (!F) return;
+        /* what joined since the room was read: the fight's merge, the instance pass (their holders' children only) */
+        var IH = _fieldInstH;
+        if (IH && IH._fbHost && IH._fbHost.children.length !== (_win ? _win.fb : 0)) { _winAddTree(IH._fbHost); if (_win) _win.fb = IH._fbHost.children.length; }
+        if (IH && IH.inst && IH.inst.group && IH.inst.group.children.length !== (_win ? _win.ib : 0)) { _winAddTree(IH.inst.group); if (_win) _win.ib = IH.inst.group.children.length; }
+        var W = _win; if (!W || !W.cands.length) return;
+        var ts = CONFIG.tileSize || BASE_TILE, eye = cam.position, P = [], i, j;
+        for (i = 0; i < state.units.length && P.length < 8; i++) {
+            var u = state.units[i]; if (!u || u.dead || !_occSubjectViewerVisible(u)) continue;
+            var up = _occUnitPoint(u); if (up) P.push(up.P);
+        }
+        if (!P.length) return;
+        var pad = ts * 1.1, keep = [];
+        for (i = 0; i < W.cands.length; i++) {
+            var rec = W.cands[i], o = rec.o;
+            if (!o.parent) continue;   // (a merge handed back: gone from the list)
+            if (rec.r === 0 && !_winSphere(rec)) { if (rec.r < 0) continue; }
+            var hit = false;
+            for (j = 0; j < P.length && !hit; j++) {
+                var dx = P[j].x - eye.x, dy = P[j].y - eye.y, dz = P[j].z - eye.z, L2 = dx * dx + dy * dy + dz * dz;
+                var cx = rec.c.x - eye.x, cy = rec.c.y - eye.y, cz = rec.c.z - eye.z;
+                var t = L2 > 0 ? (cx * dx + cy * dy + cz * dz) / L2 : 0; if (t < 0) t = 0; else if (t > 1) t = 1;
+                var qx = cx - dx * t, qy = cy - dy * t, qz = cz - dz * t, rr = rec.r + pad;
+                hit = (qx * qx + qy * qy + qz * qz) <= rr * rr;
+            }
+            W.tests += P.length;
+            if (hit && _winSwap(W, o)) { W.set.delete(o); W.swapped[W.swapped.length - 1].rec = rec; continue; }   // windowed for the rest of the fight
+            keep.push(rec);
+        }
+        W.cands = keep; W.at = performance.now();
+    }
+    /* every windowed look back, the meshes listed again (the switch) */
+    function _winUndo() {
+        var W = _win; if (!W || !W.swapped.length) return;
+        for (var i = W.swapped.length - 1; i >= 0; i--) {
+            var s = W.swapped[i];
+            try { s.o.material = s.m; for (var q = s.o.parent; q; q = q.parent) { if (q._ew_bun || q._ew_fz) q._ew_bunDirty = true; if (q._ew_fwRoot) break; } } catch (e) {}
+            if (!W.set.has(s.o)) { W.set.add(s.o); W.cands.push({ o: s.o, c: null, r: 0 }); }
+        }
+        W.swapped = [];
+    }
+    /* the fight is over (or a new one starts): every look back */
+    function _winEnd() {
+        var W = _win; _win = null; if (!W) return;
+        for (var i = W.swapped.length - 1; i >= 0; i--) {
+            var s = W.swapped[i];
+            try { s.o.material = s.m; for (var q = s.o.parent; q; q = q.parent) { if (q._ew_bun || q._ew_fz) q._ew_bunDirty = true; if (q._ew_fwRoot) break; } } catch (e) {}
+        }
+    }
+    /* (probe) what merged piece stands on the lens's line to each unit the viewer sees: real rays against the listed and the windowed meshes */
+    function _winBlock() {
+        var cam = (typeof ThreeCamera !== 'undefined') ? ThreeCamera.getCamera() : null, W = _win, out = [];
+        if (!cam || !W || !state || !state.units) return out;
+        var ms = W.cands.map(function (r) { return r.o; }).concat(W.swapped.map(function (s) { return s.o; })).filter(function (o) { return o.parent && o.visible !== false; });
+        var rc = new THREE.Raycaster(), d = new THREE.Vector3();
+        for (var i = 0; i < state.units.length; i++) {
+            var u = state.units[i]; if (!u || u.dead || !_occSubjectViewerVisible(u)) continue;
+            var up = _occUnitPoint(u); if (!up) continue;
+            var e0 = cam.getWorldPosition(new THREE.Vector3());
+            d.subVectors(up.P, e0); var L = d.length(); d.multiplyScalar(1 / L);
+            rc.set(e0, d); rc.near = 0; rc.far = L - (CONFIG.tileSize || BASE_TILE) * 0.5;
+            var h = null; try { h = rc.intersectObjects(ms, false)[0]; } catch (e) { h = null; }
+            out.push({ id: u.id, blocked: !!h, by: h ? (h.object.name || h.object.type) + (h.object.isInstancedMesh ? '#inst' : '') : null, at: h ? +(h.distance / L).toFixed(2) : null,
+                       windowed: h ? (typeof _gwWinMat === 'function' && W.swapped.some(function (s) { return s.o === h.object; })) : null });
+        }
+        return out;
+    }
+    /* (probe) the listed / windowed meshes (spheres under maxR squares) whose sphere stands on the lens's line to a seen unit, by name */
+    function _winCross(maxR) {
+        var cam = (typeof ThreeCamera !== 'undefined') ? ThreeCamera.getCamera() : null, W = _win, out = [];
+        if (!cam || !W || !state || !state.units) return out;
+        var ts = CONFIG.tileSize || BASE_TILE, e = cam.getWorldPosition(new THREE.Vector3()), lim = (maxR || 12) * ts;
+        var recs = W.cands.concat(W.swapped.map(function (s) { return s.rec; }).filter(Boolean));
+        for (var i = 0; i < state.units.length; i++) {
+            var u = state.units[i]; if (!u || u.dead || !_occSubjectViewerVisible(u)) continue;
+            var up = _occUnitPoint(u); if (!up) continue;
+            var P = up.P, dx = P.x - e.x, dy = P.y - e.y, dz = P.z - e.z, L2 = dx * dx + dy * dy + dz * dz, names = [];
+            for (var k = 0; k < recs.length; k++) {
+                var r = recs[k]; if (r.r === 0) _winSphere(r); if (!(r.r > 0) || r.r > lim) continue;
+                var cx = r.c.x - e.x, cy = r.c.y - e.y, cz = r.c.z - e.z, t = (cx * dx + cy * dy + cz * dz) / L2;
+                if (t < 0.05 || t > 0.9) continue;
+                var qx = cx - dx * t, qy = cy - dy * t, qz = cz - dz * t;
+                if (qx * qx + qy * qy + qz * qz <= r.r * r.r * 0.36) names.push((r.o.name || r.o.type) + (r.o.isInstancedMesh ? '#i' : '') + ':' + Math.round(r.r / ts));
+            }
+            out.push({ id: u.id, n: names.length, names: names.slice(0, 6) });
+        }
+        return out;
+    }
+    function _winStat() { var W = _win; return W ? { candidates: W.cands.length, windowed: W.swapped.length, tests: W.tests } : { candidates: 0, windowed: 0, tests: 0 }; }
 
     function _occInit() {
         if (_occRaycaster) return;
@@ -38719,12 +38863,159 @@ const ThreeRenderer = (function () {
         if (b != null && b !== a && !_cineSilHidden.has(b)) { _setUnitSilVisible(b, false); _cineSilHidden.add(b); }
     }
 
+    /* ══ THE GROUND WINDOW (2026-12-05, mondo: "why the fuck can hills not fade???") ═══════════════════════════════════════
+       THE HAND ORBIT fades every piece on the sight line to the active unit, but the ground is one merged field mesh: it could
+       not fade, so a rise of ground between the lens and a fighter hid its legs and only its hologram showed. Now the ground's
+       own shader opens a WINDOW: per fragment, the ray from the lens through that fragment is tested against every seen
+       fighter's upright body (a capsule: its feet to its top, a radius from its height). A fragment that lies IN FRONT of a
+       body on that ray, and above that fighter's feet, is discarded, with a dithered edge. So the window is exactly the pixels
+       of ground that hide a body (plus a margin): ground beside, under or behind a fighter never opens, a flat board never
+       opens, and the window follows the camera and the fighters with nothing to pick or swap.
+       - ONE shared uniform set (uGwOn, uGwEye, uGwU[8] = x, z, feetY, topY), written once a frame by _gwTick (from the
+         occlusion tick): up to 8 fighters, the active one first, then the nearest to the lens; fog-gated like the fade
+         (_occSubjectViewerVisible: an unseen enemy opens nothing). Off outside a battle.
+       - _gwInject(mat): adds the window to a material in place (idempotent). Classic: a hook layer { k: 'gwin' } over the
+         material's own hook, the program key extended. WebGPU: _ewNodeDress reads the layer, _ewNodeGw discards the same
+         fragments (the uniforms are render-group refs, so a recorded bundle follows them). _gwWinMat(src) = a cached windowed
+         clone of a material, for a caller that swaps looks. Worn by: every terrain-field look (_hqTerrainMat: the field, its
+         painted sheets, the roads drawn as the field draws them).
+       Kill switch: window.EW_NO_GROUND_WINDOW = true (live). Readout: ThreeRenderer.groundWindow(). */
+    var _GW_N = 8;
+    var _gwU = null, _gwLast = { on: 0, n: 0, ids: [] };
+    function _gwUni() {
+        if (_gwU) return _gwU;
+        var arr = [];
+        for (var i = 0; i < _GW_N; i++) arr.push(new THREE.Vector4(0, 0, 0, -1));   // top < feet: an empty slot
+        _gwU = { uGwOn: { value: 0 }, uGwEye: { value: new THREE.Vector3() }, uGwU: { value: arr }, uGwPad: { value: 0.5 } };
+        _gwU._each = arr.map(function (v) { return { value: v }; });   // the node renderer's refs, one per slot (the same vectors)
+        return _gwU;
+    }
+    var _GW_GLSL_FN =
+        'float gwIgn(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }\n' +
+        'float gwCutAt(vec3 P){\n' +
+        '  vec3 d = P - uGwEye; float L = length(d); vec3 n = d / max(L, 1e-4); float h2 = dot(n.xz, n.xz); float cut = 0.0;\n' +
+        '  for (int i = 0; i < ' + _GW_N + '; i++) {\n' +
+        '    vec4 u = uGwU[i]; if (u.w <= u.z) continue;\n' +
+        '    float s = h2 > 1e-5 ? dot(u.xy - uGwEye.xz, n.xz) / h2 : 0.0;\n' +
+        '    float hd = length(uGwEye.xz + n.xz * s - u.xy);\n' +
+        '    float hg = u.w - u.z; float rb = max(hg * 0.42, uGwPad);\n' +
+        '    float y = uGwEye.y + n.y * s;\n' +
+        '    float vin = smoothstep(u.z - rb * 0.55, u.z - rb * 0.2, y) * (1.0 - smoothstep(u.w + rb * 0.15, u.w + rb * 0.45, y));\n' +
+        '    float e = 1.0 - smoothstep(rb * 0.72, rb, hd);\n' +
+        '    if (L < s - rb * 0.5 && P.y > u.z + hg * 0.04) cut = max(cut, e * vin);\n' +
+        '  }\n' +
+        '  return cut;\n' +
+        '}\n';
+    function _gwHook(shader) {
+        var U = _gwUni();
+        shader.uniforms.uGwOn = U.uGwOn; shader.uniforms.uGwEye = U.uGwEye; shader.uniforms.uGwU = U.uGwU; shader.uniforms.uGwPad = U.uGwPad;
+        var vs = shader.vertexShader, fs = shader.fragmentShader;
+        if (fs.indexOf('gwCutAt') >= 0) return;   // worn once
+        if (vs.indexOf('#include <project_vertex>') < 0 || fs.indexOf('#include <clipping_planes_fragment>') < 0) return;
+        shader.vertexShader = vs
+            .replace('#include <common>', '#include <common>\nvarying vec3 vGwP;')
+            .replace('#include <project_vertex>', '#include <project_vertex>\n  { vec4 gwP = vec4(transformed, 1.0);\n#ifdef USE_BATCHING\n  gwP = batchingMatrix * gwP;\n#endif\n#ifdef USE_INSTANCING\n  gwP = instanceMatrix * gwP;\n#endif\n  vGwP = (modelMatrix * gwP).xyz; }');
+        shader.fragmentShader = fs
+            .replace('#include <common>', '#include <common>\nvarying vec3 vGwP;\nuniform float uGwOn; uniform vec3 uGwEye; uniform vec4 uGwU[' + _GW_N + ']; uniform float uGwPad;\n' + _GW_GLSL_FN)
+            .replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\n  if (uGwOn > 0.5) { float gwC = gwCutAt(vGwP); if (gwC > 0.0 && gwC > gwIgn(gl_FragCoord.xy)) discard; }');
+    }
+    function _gwInject(mat) {
+        if (!mat || mat._ew_gw || !mat.isMaterial) return mat;
+        if (mat.isShaderMaterial || mat.isRawShaderMaterial || mat.isNodeMaterial) return mat;   // only the built-in lit / unlit looks
+        mat._ew_gw = true;
+        var prev = Object.prototype.hasOwnProperty.call(mat, 'onBeforeCompile') ? mat.onBeforeCompile : null;
+        for (var h = prev; h; h = h._ew_base) if (h._ew_layer && h._ew_layer.k === 'gwin') return mat;   // a copy that kept the hook already wears it
+        var pk = Object.prototype.hasOwnProperty.call(mat, 'customProgramCacheKey') ? mat.customProgramCacheKey : null;
+        mat.onBeforeCompile = function (shader, r) { if (prev) prev.call(this, shader, r); _gwHook(shader); };
+        mat.onBeforeCompile._ew_base = prev; mat.onBeforeCompile._ew_layer = { k: 'gwin' };
+        /* the program key: the look's own key (or its own hook's text) + the window, so two windowed looks with different hooks never share a program */
+        mat.customProgramCacheKey = function () { return (pk ? pk.call(this) : (prev ? prev.toString() : '')) + '|gwin1'; };
+        mat.ewGw = 'gw1';   // the node renderer's cache key reads every plain property: a windowed look gets its own node build
+        mat.needsUpdate = true;
+        return mat;
+    }
+    var _gwClones = new WeakMap();
+    function _gwWinMat(src) {
+        if (!src || !src.isMaterial) return src;
+        if (src._ew_gw) return src;
+        var c = _gwClones.get(src);
+        if (c) return c;
+        c = src.clone();
+        if (Object.prototype.hasOwnProperty.call(src, 'onBeforeCompile')) c.onBeforeCompile = src.onBeforeCompile;   // (three's copy drops the hook)
+        if (Object.prototype.hasOwnProperty.call(src, 'customProgramCacheKey')) c.customProgramCacheKey = src.customProgramCacheKey;
+        if (src._ewNode) _ewNodeTag(c, src._ewNode);
+        c._ew_occSrc = src;   // the shadow pass draws the source look (no window in a shadow), as a fading look's clone does
+        _gwInject(c);
+        _gwClones.set(src, c);
+        return c;
+    }
+    /* the node renderer's twin (see _ewNodeDress): the same fragments discarded, before the look's colour is worked */
+    function _ewNodeGw(nm) {
+        var T = _ewNodeU.T, U = _gwUni(), R = _ewNodeRef;
+        var on = R(U.uGwOn), eye = R(U.uGwEye), pad = R(U.uGwPad), S = U._each.map(function (o) { return R(o); });
+        var base = nm.setupDiffuseColor;
+        nm.setupDiffuseColor = function (builder) {
+            base.call(this, builder);
+            var P = T.positionWorld, d = P.sub(eye), L = T.length(d), n = d.div(T.max(L, 1e-4)), nxz = n.xz, h2 = T.dot(nxz, nxz);
+            var cut = T.float(0);
+            for (var i = 0; i < S.length; i++) {
+                var u = S[i];
+                var s = h2.greaterThan(1e-5).select(T.dot(u.xy.sub(eye.xz), nxz).div(T.max(h2, 1e-5)), T.float(0));
+                var hd = T.length(eye.xz.add(nxz.mul(s)).sub(u.xy));
+                var hg = u.w.sub(u.z), rb = T.max(hg.mul(0.42), pad);
+                var y = eye.y.add(n.y.mul(s));
+                var vin = T.smoothstep(u.z.sub(rb.mul(0.55)), u.z.sub(rb.mul(0.2)), y).mul(T.smoothstep(u.w.add(rb.mul(0.15)), u.w.add(rb.mul(0.45)), y).oneMinus());
+                var e = T.smoothstep(rb.mul(0.72), rb, hd).oneMinus();
+                var ok = u.w.greaterThan(u.z).and(L.lessThan(s.sub(rb.mul(0.5)))).and(P.y.greaterThan(u.z.add(hg.mul(0.04))));
+                cut = T.max(cut, ok.select(e.mul(vin), T.float(0)));
+            }
+            var sc = T.screenCoordinate.xy, ign = T.fract(T.fract(T.dot(sc, T.vec2(0.06711056, 0.00583715))).mul(52.9829189));
+            T.Discard(on.greaterThan(0.5).and(cut.greaterThan(0)).and(cut.greaterThan(ign)));
+        };
+    }
+    var _gwSort = [];
+    function _gwTick(cam, inBattle) {
+        var U = _gwUni();
+        var off = !inBattle || !cam || (typeof window !== 'undefined' && window.EW_NO_GROUND_WINDOW) || typeof state === 'undefined' || !state || !state.units;
+        if (off) { if (U.uGwOn.value !== 0) { U.uGwOn.value = 0; _gwLast.on = 0; _gwLast.n = 0; _gwLast.ids = []; } return; }
+        var ts = CONFIG.tileSize || BASE_TILE;
+        if (!_gwV) _gwV = new THREE.Vector3();
+        cam.getWorldPosition(U.uGwEye.value);
+        U.uGwPad.value = ts * 0.32;
+        var eye = U.uGwEye.value, act = state.selectedUnitId != null ? state.selectedUnitId : state._blitzActiveUnitId;
+        _gwSort.length = 0;
+        for (var i = 0; i < state.units.length; i++) {
+            var un = state.units[i];
+            if (!un || un.dead) continue;
+            var ue = _ue(un.id);
+            if (!ue || !ue.group || ue.group.visible === false || !ue.group.parent) continue;
+            if (!_occSubjectViewerVisible(un)) continue;
+            ue.group.getWorldPosition(_gwV);
+            if (!isFinite(_gwV.x + _gwV.y + _gwV.z)) continue;
+            var hr = (ue.modelDef && ue.modelDef.heightRatio) || 1;
+            var top = (ue.group._ew_spriteTopY != null) ? ue.group._ew_spriteTopY : (_gwV.y + ts * UNIT_SPRITE_SIZE_RATIO * hr);
+            if (!(top > _gwV.y)) top = _gwV.y + ts * 0.9;
+            var dx = _gwV.x - eye.x, dz = _gwV.z - eye.z;
+            _gwSort.push({ id: un.id, x: _gwV.x, z: _gwV.z, f: _gwV.y, t: top, k: (un.id === act ? -1e12 : 0) + dx * dx + dz * dz });
+        }
+        _gwSort.sort(function (a, b) { return a.k - b.k; });
+        var arr = U.uGwU.value, n = Math.min(_GW_N, _gwSort.length), ids = [];
+        for (var j = 0; j < _GW_N; j++) {
+            if (j < n) { var e = _gwSort[j]; arr[j].set(e.x, e.z, e.f, e.t); ids.push(e.id); }
+            else arr[j].set(0, 0, 0, -1);
+        }
+        U.uGwOn.value = n > 0 ? 1 : 0;
+        _gwLast.on = U.uGwOn.value; _gwLast.n = n; _gwLast.ids = ids;
+    }
+    var _gwV = null;
+
     function _updateActionCamOcclusion() {
         var cam = (typeof ThreeCamera !== 'undefined') ? ThreeCamera.getCamera() : null;
         var inBattle = !!(cam && typeof state !== 'undefined' && state.phase === 'battle'
             && typeof THREE !== 'undefined');
         var cineActive = !!(inBattle && typeof camera !== 'undefined' && camera
             && camera._cineShotId != null && state.cinematicActionCam);
+        try { _gwTick(cam, inBattle); } catch (e) { if (!_gwLast.err) { _gwLast.err = String(e); console.warn('[ThreeRenderer] the ground window', e); } }   // THE GROUND WINDOW
 
         // Outside of a cinematic shot, keep the currently-selected unit (the one
         // whose turn it is) visible while the player drags the camera around by
@@ -38819,6 +39110,7 @@ const ThreeRenderer = (function () {
             if (cineDue || _occWant === null || (!cineActive && (now - _occWantTime) >= OCC_RECOMPUTE_DT)) {
                 want = _occComputeBlockers(cam, cineActive, selUnit, focalTile, cineActive || strikeRig, handAny);
                 _occWant = want;
+                if (inBattle) { try { _winTick(cam); } catch (eWin) { if (!_winWarned) { _winWarned = true; console.warn('[ThreeRenderer] THE WINDOWED BLOCKERS failed', eWin); } } }   // the merged pieces in front of a fighter
                 _occWantTime = now;
             } else {
                 want = _occWant;
@@ -60594,6 +60886,8 @@ const ThreeRenderer = (function () {
                     return c;
                 })();
             };
+        } else if (L.k === 'gwin') {
+            _ewNodeGw(nm);   // THE GROUND WINDOW
         } else if (L.k === 'dissolve') {
             var U = _wdEnsureUni(), R = _ewNodeRef, own = L.own, fbm = _ewNodeFbm();
             var wc = R(U.uWdC), stab = R(U.uWdStab), keep = R(U.uWdKeep), tile = R(U.uWdTile), glow = R(U.uWdGlow), time = R(U.uWdTime), famt = R(U.uWdFogAmt);
@@ -84846,6 +85140,7 @@ const ThreeRenderer = (function () {
         };
         m.customProgramCacheKey = function () { return 'hqTerrainTri4' + (palTex.length ? 'P' + palTex.length + 'n' + palNt.join('') : '') + (steepCliff ? 'S' : '') + (natC ? 'N' : ''); };
         _ewNodeTag(m, { k: 'terrain', cliff: cliffTex, path: pathTex, TM: (info._TM || 1), pal: palTex, cliffK: 1 / look.cliffZoom, tFloor: look.floor, tCliff: look.cliff, tPath: look.path, ntF: ntF, ntP: ntP, ntC: ntC, steep: steepCliff, palNt: palNt, natC: natC });   // WEBGPU W1: the same sheets for the node renderer
+        _gwInject(m);   // THE GROUND WINDOW: a rise between the lens and a fighter opens over its body
         return m;
     }
     /* THE SAME ROAD (2026-11-24, mondo: "Its the same road, it should blend in seamlessly"): a material that draws `key` EXACTLY as this room's field
@@ -117744,7 +118039,7 @@ const ThreeRenderer = (function () {
         var matOf = function (key) {
             _fieldStrataMats = _fieldStrataMats || {};
             var mk = key + _ewSandPart(key);   // THE CALM LOOK: the calm sheet (and the place) caches apart
-            if (!_fieldStrataMats[mk]) { var m = new THREE.MeshLambertMaterial({ map: _hzTex(key) || null, color: 0xffffff }); m.emissive = new THREE.Color(0x111111); m._ew_shared = true; _fieldStrataMats[mk] = m; }
+            if (!_fieldStrataMats[mk]) { var m = new THREE.MeshLambertMaterial({ map: _hzTex(key) || null, color: 0xffffff }); m.emissive = new THREE.Color(0x111111); m._ew_shared = true; _gwInject(m); _fieldStrataMats[mk] = m; }   // THE GROUND WINDOW: a raised cell is ground too
             return _fieldStrataMats[mk];
         };
         var dirt = matOf(sideKey || bed.floor), dirtFade = _fieldPatchFadeMat(dirt, 'mound|' + (sideKey || bed.floor)) || dirt;
@@ -118277,6 +118572,7 @@ const ThreeRenderer = (function () {
         f.vertexColors = true; f.transparent = true; f.depthWrite = false;
         f.polygonOffset = true; f.polygonOffsetFactor = -2; f.polygonOffsetUnits = -2;
         if (mat._ewNode) _ewNodeTag(f, mat._ewNode);
+        if (mat._ew_gw) _gwInject(f);   // THE GROUND WINDOW (three's copy drops the hook)
         f._ew_shared = true;
         _fieldPatchFadeMats[mk] = f;
         return f;
@@ -118450,7 +118746,7 @@ const ThreeRenderer = (function () {
         var matOf = function (key) {
             _fieldStrataMats = _fieldStrataMats || {};
             var mk = key + _ewSandPart(key);   // THE CALM LOOK: the calm sheet (and the place) caches apart
-            if (!_fieldStrataMats[mk]) { var m = new THREE.MeshLambertMaterial({ map: _hzTex(key) || null, color: 0xffffff }); m.emissive = new THREE.Color(0x111111); m._ew_shared = true; _fieldStrataMats[mk] = m; }
+            if (!_fieldStrataMats[mk]) { var m = new THREE.MeshLambertMaterial({ map: _hzTex(key) || null, color: 0xffffff }); m.emissive = new THREE.Color(0x111111); m._ew_shared = true; _gwInject(m); _fieldStrataMats[mk] = m; }   // THE GROUND WINDOW: a raised cell is ground too
             return _fieldStrataMats[mk];
         };
         /* THE EARTHWORK (2026-10-07, mondo: a raised wall "should use a texture that makes sense"): a RAISED cell a spell
@@ -119004,7 +119300,9 @@ const ThreeRenderer = (function () {
         else if (H.propGroup) for (i = 0; i < H.propGroup.children.length; i++) if (H.propGroup.children[i]._ew_pChunk) cont(H.propGroup.children[i]);
         F.job = { conts: conts, ci: 0, pi: 0, R: R, HR: HR, keep: Math.max(HR.keepFarM || 48, HR.keepM || 28) * (ts / C), bw: R.T.W * ts, bh: R.T.H * ts, box: new THREE.Box3(), v: new THREE.Vector3(), key: R.T.W + 'x' + R.T.H + '@' + ts, n: 0, ms: 0 };
         /* the fade's list: filled by the job */
-        _occField = { group: _facilityNearGroup, roots: F.roots, skipped: 0, mPx: ts / C, blockerPx: ((HR && HR.blockerM > 0) ? HR.blockerM : 2.5) * (ts / C), refreshMs: Infinity, at: now, rays: 0, tests: 0, ms: 0, n: 0, fw: true };
+        _winEnd(); _occField = { group: _facilityNearGroup, roots: F.roots, skipped: 0, mPx: ts / C, blockerPx: ((HR && HR.blockerM > 0) ? HR.blockerM : 2.5) * (ts / C), refreshMs: Infinity, at: now, rays: 0, tests: 0, ms: 0, n: 0, fw: true };
+        /* THE WINDOWED BLOCKERS: the walk's instance pass and its ground cover holders (their own lists, no room walk) */
+        try { if (H.inst && H.inst.group) _winAddTree(H.inst.group); if (H.cover && H.cover.cells) for (var ck in H.cover.cells) _winAddTree(H.cover.cells[ck]); } catch (eWin) {}
         try { _fwJob(8); } catch (eJ) { console.warn('[HQ→battle] the walked room\'s pieces could not be read', eJ); }
         return F;
     }
@@ -119022,6 +119320,7 @@ const ThreeRenderer = (function () {
             for (; J.pi < ch.length; J.pi++) {
                 if ((J.n++ & 15) === 0 && performance.now() - t0 > budgetMs) { J.ms += performance.now() - t0; return; }
                 var c = ch[J.pi];
+                if (c && c._ew_hqInst) _winAddTree(c);   // THE WINDOWED BLOCKERS: a batch of copies
                 if (!c || c._ew_fwCont || c._ew_hqBatch || c._ew_hqInst || c.isLight || c._ew_sCell || c._ew_pChunk) continue;
                 _fwPiece(F, J, c);
             }
@@ -119065,7 +119364,7 @@ const ThreeRenderer = (function () {
         });
         if (plates) for (var pi = 0; pi < plates.length; pi++) { var pl = plates[pi]; if (!pl._ew_bRec && !pl._ew_bAnc && pl.visible !== false && !pl.isCSS2DObject) { pl.visible = false; F.hid.push(pl); } }
         if (part === 'ceil') { try { _fwCeil(F, c, J.R); } catch (eC) { console.warn('[HQ→battle] the walked ceiling could not be taken for the fade', eC); } return; }
-        if (big) { c.traverse(function (o) { if (o.isMesh) o._ew_occSkip = true; }); F.bigN = (F.bigN | 0) + 1; return; }
+        if (big) { c.traverse(function (o) { if (o.isMesh) { o._ew_occSkip = true; _winAdd(o._ew_bRec && o._ew_bRec.live && o._ew_bRec.mesh ? o._ew_bRec.mesh : o); } }); F.bigN = (F.bigN | 0) + 1; return; }   // THE WINDOWED BLOCKERS: it (or the merged square that draws it) is listed
         /* a root of the fade */
         var rr = { o: c, c: new THREE.Vector3(), r: 0, box: b.clone(), fw: true };
         if (!b.isEmpty()) { b.getCenter(rr.c); rr.r = b.getSize(v).length() * 0.5; } else c.getWorldPosition(rr.c);
@@ -124782,6 +125081,7 @@ const ThreeRenderer = (function () {
            the screenshot probe drives the cast placement with these. Not
            used by the game. */
         dev: {
+            win: function () { return _winStat(); }, winBlock: function () { return _winBlock(); }, winCross: function (r) { return _winCross(r); },   // THE WINDOWED BLOCKERS: candidates left, windowed, sphere tests
             /* a unit's render entry (probes: is the body shown, where, what scale) */
             unitEntry: function (uid) { return unitEntries.get(uid) || null; },
             /* THE TRIP SHEETS: the live sheets, what one redraw of each costs (ms, the mean of n), a sheet's picture as a PNG data URL (the stills) */
@@ -126379,6 +126679,9 @@ const ThreeRenderer = (function () {
            -Infinity when the battle stands in no terrain room. ThreeCamera reads it past the board's edge, where the grid has
            no columns, so a lens behind the near row never sits inside a hillside of the room. */
         roomGroundAt: function (wx, wz) { return _roomGroundAt(wx, wz); },
+        groundWindow: function () { var U = _gwUni(); return { on: U.uGwOn.value, n: _gwLast.n, ids: _gwLast.ids.slice(), eye: U.uGwEye.value.toArray(), units: U.uGwU.value.slice(0, _gwLast.n).map(function (v) { return v.toArray(); }), err: _gwLast.err || null }; },
+        gwInject: function (m) { return _gwInject(m); },
+        gwWinMat: function (m) { return _gwWinMat(m); },
         /* THE CLOSE VIEW (2026-11-26, see three-camera.js): noTrees leaves the trees out. A tree's box is its whole crown, a
            tower several squares wide over squares units stand on, and THE TREE FADE already opens a tree on a sight line. */
         /* THE CLEAR SHOT: flat [x0, x1, y0, y1, z0, z1, isTree, …] world px (see _shotBlockers) */

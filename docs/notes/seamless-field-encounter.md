@@ -1382,3 +1382,25 @@ same everywhere in the game, stop using different rules for sewers", "the tile h
   A body with an engine z still stands where the engine says. Old rule: `EW_DECK_DECALS_ON_ROOF`. Dev read: `ThreeRenderer.hq.dev.groundTop(x, y)`.
 - Proof (cloud WebGL, shop at -299,-217): cut 713 px before, after an attack and after a spell (never moved); move tiles and blood on the
   checker floor; /mnt/project-files/indoor-fight/fixed-cut/. Probe evals: PLAYTEST_NOTES.md "THE INDOOR FIGHT PROBE".
+
+## THE WINDOWED BLOCKERS (2026-12-05, mondo: "why the fuck can hills not fade???"; merged scenery stood solid in front of the fighters)
+- The fade ghosts one piece at a time, so whatever a fight cannot pull apart never faded: the fight's own merge (`hq_field_batch`),
+  a walked room's merged square that draws a big piece, the instance pass's copies (a ring of trees is ONE InstancedMesh), the
+  textured buildings, the big GLBs (OCC_FIELD_TRI_MAX), the backdrops, the ground cover holders (`hq_cover`).
+- Now (three-renderer.js `_winTick`, called after each blocker recompute in `_updateActionCamOcclusion`): those meshes stay merged and
+  swap to THE GROUND WINDOW's windowed copy of their own look (`_gwWinMat`, cached per look; the hills thread's shader): per fragment,
+  what stands IN FRONT of a fighter's body on the lens's line to it is cut away with a dithered edge, nothing else. The ground itself
+  (`_ew_hqTerrain`, `_ew_hqGround`, `_ew_hqOuter`, strata, roads) is THE GROUND WINDOW's own, not listed here.
+- The list is made where the fight's room is read anyway (`_occFieldBuild`'s big roots, `_fwPiece`'s big pieces or their square's
+  merged mesh, `_fwJob`'s instance batches, the walk's `H.inst.group` and `H.cover.cells`, the fight's merge and instance pass as
+  their holders grow): no room walk. Each recompute tests the unwindowed ones' world spheres against the lens-to-fighter lines
+  (fighters the viewer can see, at most 8); a crossing mesh swaps once and keeps the windowed look until the fight ends (`_winEnd`
+  from `_occFieldDrop`, `_fwLeave`, a new `_occFieldBuild`). One swap a mesh a fight: a recording re-records once, not as the camera turns.
+- Off: `window.EW_NO_MERGED_WINDOW = true` (thrown in a fight it gives every look back). Readouts: `ThreeRenderer.hq.dev.win()`
+  (candidates, windowed, tests), `winCross(maxSquares)`, `winBlock()` (real rays: merged meshes do not ray-test, so it reads nothing on most).
+- Probe: `playtest_handover.js <room> --fight=8000 --stop --steps=<file.json>` (new flag: a list of { eval, wait, shot } after the
+  fight's picture, an A/B in one page). The camera's `tilt` is from straight down (28 = nearly overhead, 80 = low).
+- Cloud, classic: Woods Clearing, tilt 28 yaw 0, a tree crown buried both fighters (holograms only); with the window it opens round
+  both bodies (`/mnt/project-files/merged-window/`). 54 meshes windowed of ~900 listed. Disaster City at the spawn: 62 windowed of ~1,680,
+  0 errors. WebGPU in the cloud: DEVICE LOST on SwiftShader (no picture); the swap ran with no errors.
+
