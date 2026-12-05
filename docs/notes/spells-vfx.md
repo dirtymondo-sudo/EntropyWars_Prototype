@@ -6636,3 +6636,39 @@ solver itself already solved among the trees (they fade), then the footprint flo
   in `site_prebuilt_fairy_forest_ow_ritual` (draws in about 4 minutes; the Clearing needs `--nodraw`).
 - Found, not done: the shipped setup (index.html SHIPPED-KEYS) has `ew_cinematicActionCam: "0"`, so a new player starts with
   the Action Cam OFF (no spell shots at all), against owner-rules "The action camera is ON by default". mondo's own is on.
+
+### THE SCENERY IS NO FLOOR (2026-12-05, the camera lift audit)
+mondo, after THE SHOT UNDER THE CROWNS: "why was that ever a thing ... any other retarded stuff like that in the game i should
+know about???" An audit of every battle camera rule that moves the lens to dodge something instead of letting it fade.
+What lifted the lens, before this:
+- THE TALL SCENERY as a lens FLOOR (three-camera.js `_solidGroundYWorld` read `tallSceneryTopAt`): every house, shop, rock,
+  statue, column prop and tree round the board was a solid tower to its roof for THE LENS FOOTPRINT (the last word on every
+  drawn frame that is not the plain hand orbit, glides home included), the spell shots' sight-line crane (THE STEADY CRANE),
+  the frame guard's ring, and the shot solver's floor test (a pose "in the floor" was pushed back up to 3x its distance).
+  The crowns fix took the trees out for spell shots only. Now NO tall piece is a lens floor in battle; the floors read the
+  ground only (the board's columns, the room's drawn ground). Picking an angle still reads them: THE CLEAR ANGLE's cost and the
+  shot solver's sight-line cost call `_solidGroundYWorld(x, z, true)`, so a clear view is still preferred; it is just never
+  bought by lifting the lens.
+- THE CLEAR BOARD crane (up to 6 squares) + THE CLOSE VIEW dolly + THE STEADY BOARD body lift on HELD ACTION FRAMES: the hand
+  orbit (11-27) only covered the board rig with no shot id, so a basic attack's held frame (Action Cam off: every new player,
+  see "found, not done" above), a detonation or a menu two-shot still craned over a wall. They are the plain orbit now
+  (`handOrbit` no longer needs `_cineShotId == null`). THE CLEAR DROP already solved its fits for an uncraned lens.
+- The fade that replaces them (three-renderer.js): `_occHandEye` (what the lens stands in: board objects, field pieces) now
+  also runs in spell shots (with the caster as the unit whose footing never fades), and `_occEyeInTall` (new) fades any piece
+  of THE TALL SCENERY's list whose real top is over the lens, outside and inside shots. No room walk: the list is the one the
+  floors read.
+- Kill switch: `window.EW_SCENERY_FLOOR = true` (the tall pieces lift the lens again, the held frames crane, no new eye fade).
+What is left that still moves a lens, on purpose or owned elsewhere:
+- The GROUND: the board's own columns and the room's drawn ground (a hill) still lift the lens (they cannot fade): the hills
+  fade thread (12-05) owns that.
+- Strike Mode's shoulder rig (`_tpsCollide`) dollies in front of a wall, like every third-person shooter; the WALKING camera
+  (three-renderer.js `_hqCamBlocked`) pulls the boom in at room walls and doorways. Not battle; not changed.
+- Authored cinematic cranes (`cineCrane` in spell scripts, the intro's map-name crane), the Move / Jump / Build overhead (his
+  11-26 choice), turn-start framing.
+- THE FADE RULES (10-14, his rule): outside a shot, on-grid pieces in front of units OTHER than the active one stay solid and
+  those units show as holograms.
+Check: the paired shot check with `ABFLAG=EW_SCENERY_FLOOR` (PvP arena cuts, `SPOT=clutter`, 7 casts each): Bohemian Grove 7 of
+7 the same, Downtown 6 the same, 1 worse (Tail Whip 92 to 87, a hit body partly behind a faded piece). Both deals landed on the
+Shasta slope cut (the tool's `MAP` deal), so the walked-room story fights were not measured: the cloud's walked-room fight probe
+(`playtest_perf.js --fight`) stayed in `setup` on 12-05 afternoon in three rooms (and Disaster City's full room crashes the
+page), so that is open.
