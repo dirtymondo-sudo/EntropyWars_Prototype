@@ -35556,6 +35556,10 @@ function hqGridironMarks(o) {
     /* midfield */
     out.push({ k: 'ring', x: 0, z: 0, r: 4.2, w: 0.35, color: W, a: 0.9 });
     if (o.logo) out.push({ k: 'text', x: 0, z: 0, text: o.logo, size: o.logoSize || 3.2, rot: 0, color: o.logoColor || W });
+    /* THE BARE PITCH (2026-12-05, mondo: "please get rid of the grass blades on the football field"): the field, its border and an
+       apron round it (`apron` m, default one square: to the stands' fascia in Disaster City's stadium) grow no grass blade and no small
+       plant (three-renderer.js _hqBareBoxes); the ground's own sheet, the mown bands and the chalk stay. The painter draws nothing for it. */
+    { const ap = (o.apron != null) ? o.apron : 3.5; out.push({ k: 'bare', x: 0, z: 0, w: 2 * (hw + bw + ap), d: 2 * (end + bw + ap) }); }
     /* `at: { x, z, rot }` (2026-11-15, Disaster City's stadium): the same field laid anywhere in a room, turned `rot` degrees
        clockwise about its centre spot (90 = the long axis east–west, the north end zone at the east end) */
     if (o.at) {
@@ -35564,7 +35568,7 @@ function hqGridironMarks(o) {
         out.forEach(m => {
             if (m.k === 'line') { const a = P(m.x0, m.z0), b = P(m.x1, m.z1); m.x0 = a[0]; m.z0 = a[1]; m.x1 = b[0]; m.z1 = b[1]; return; }
             const p = P(m.x, m.z); m.x = p[0]; m.z = p[1];
-            if (m.k === 'rect' || m.k === 'text') m.rot = (m.rot || 0) + (o.at.rot || 0);
+            if (m.k === 'rect' || m.k === 'text' || m.k === 'bare') m.rot = (m.rot || 0) + (o.at.rot || 0);
         });
     }
     return out;
