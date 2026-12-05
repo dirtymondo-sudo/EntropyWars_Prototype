@@ -37840,13 +37840,13 @@ const ThreeRenderer = (function () {
     function _occFieldBuild(group, mPx, HR) {
         _occField = null;
         if (!group || typeof THREE === 'undefined') return null;
-        var roots = [], skipped = 0;
+        var roots = [], skipped = 0, big = [];
         group.children.forEach(function (c) {
-            if (_occFieldBig(c)) { c.traverse(function (o) { if (o.isMesh) o._ew_occSkip = true; }); skipped++; return; }
+            if (_occFieldBig(c)) { c.traverse(function (o) { if (o.isMesh) o._ew_occSkip = true; }); skipped++; big.push(c); return; }
             roots.push({ o: c, c: new THREE.Vector3(), r: 0 }); c._ew_noBatch = true;   // THE FIELD MERGE: a piece the fade may ghost is never merged
         });
         group.children.forEach(function (c) { if (c._ew_occWall != null || c.name === 'hq_ceil' || c.name === 'hq_sky') c._ew_noBatch = true; });   // a wall side and the ceiling fade whole
-        var F = { group: group, roots: roots, skipped: skipped, mPx: mPx, blockerPx: ((HR && HR.blockerM > 0) ? HR.blockerM : 2.5) * mPx,
+        var F = { group: group, roots: roots, skipped: skipped, big: big, mPx: mPx, blockerPx: ((HR && HR.blockerM > 0) ? HR.blockerM : 2.5) * mPx,
                   refreshMs: ((HR && HR.occRefreshS > 0) ? HR.occRefreshS : 2) * 1000, at: 0, rays: 0, tests: 0, ms: 0, n: 0 };
         roots.forEach(_occFieldMeasure); F.at = performance.now();
         _occField = F;
@@ -37890,6 +37890,88 @@ const ThreeRenderer = (function () {
         return out;
     }
     function _occFieldStat(F, ms) { F.ms += (ms - F.ms) * 0.2; F.n++; }
+    /* ══ THE CLEAR OPENING (2026-12-05) ══ mondo: "i dont wanna be staring at a solid wall that takes up the entire screen ever
+       during battle. especially not as the view that starts the battle". battle.js picks the heading a fight opens on and a
+       turn starts on by these sight lines: from a lens (ex, ey, ez) to each point of `pts` (flat x, y, z, …), what stands on
+       the line: 0 clear, LENS_SIGHT_TREE a tree (its crown fades), 1 anything else drawn (a wall, a building, a hill, a prop,
+       faded or not: a ghosted wall is still a wall over the picture). The bodies never count (their holograms show). The
+       room's pieces are read like the fade reads them (the pieces near the line, never the room whole: RULE #1e), plus the
+       few big ones the fade never touches (the ground, a textured building, the merged squares' hosts). Asked once at a
+       fight's start and once a turn, never a frame. Returns an array of the same length as the points, or null. */
+    var LENS_SIGHT_TREE = 0.35;
+    var _lsEye = null, _lsDir = null;
+    function _lensSightHidden(o, p) {
+        for (var q = o; q; q = q.parent) if (q.visible === false) return true;
+        var m = o.material; if (Array.isArray(m)) m = m[0];
+        if (!m) return false;
+        if (m.visible === false || m.colorWrite === false || (m.transparent && m.opacity < 0.5)) return true;
+        /* what a cut's planes took is not drawn (THE CUT, THE INDOOR CUT: its kept furniture wears no planes and still counts) */
+        var P = m.clippingPlanes;
+        if (P && P.length) {
+            var all = true, any = false;
+            for (var i = 0; i < P.length; i++) { if (P[i].distanceToPoint(p) < 0) any = true; else all = false; }
+            if (m.clipIntersection ? all : any) return true;
+        }
+        return false;
+    }
+    function _lensSight(ex, ey, ez, pts) {
+        if (typeof THREE === 'undefined' || !pts || !pts.length) return null;
+        _occInit();
+        if (!_lsEye) { _lsEye = new THREE.Vector3(); _lsDir = new THREE.Vector3(); }
+        var ts = CONFIG.tileSize || BASE_TILE;
+        var fieldSet = (_occField && (_occField.fw || _fieldGroundLive())) ? _occField : null;
+        var groups = [];
+        if (terrainGroup) groups.push(terrainGroup);
+        if (objectGroup) groups.push(objectGroup);
+        if (wallGroup) groups.push(wallGroup);
+        if (_nearOccGroup && _nearOccGroup.parent) groups.push(_nearOccGroup);
+        if (!fieldSet && _facilityNearGroup && _facilityNearGroup.parent) groups.push(_facilityNearGroup);
+        /* the big pieces as spheres (measured once a fight: the room stands still), so a line only reads the ones near it */
+        var big = null;
+        if (fieldSet && fieldSet.big && fieldSet.big.length) {
+            if (!fieldSet.bigRecs || fieldSet.bigRecs.n !== fieldSet.big.length) {
+                var bl = [];
+                for (var bi = 0; bi < fieldSet.big.length; bi++) { var br = { o: fieldSet.big[bi], c: new THREE.Vector3(), r: 0 }; _occFieldMeasure(br); if (br.r > 0) bl.push(br); }
+                bl.n = fieldSet.big.length; fieldSet.bigRecs = bl;
+            }
+            big = fieldSet.bigRecs;
+        }
+        try { if (typeof ThreeCamera !== 'undefined' && ThreeCamera.getCamera) _occRaycaster.camera = ThreeCamera.getCamera(); } catch (e) {}
+        _lsEye.set(ex, ey, ez);
+        var out = [];
+        for (var i = 0; i + 2 < pts.length; i += 3) {
+            _lsDir.set(pts[i] - ex, pts[i + 1] - ey, pts[i + 2] - ez);
+            var dist = _lsDir.length();
+            if (!(dist > ts * 0.6)) { out.push(0); continue; }
+            _lsDir.multiplyScalar(1 / dist);
+            _occRaycaster.set(_lsEye, _lsDir);
+            _occRaycaster.near = 0;
+            _occRaycaster.far = dist - ts * 0.25;   // the body itself is its own business
+            var cand = fieldSet ? _occFieldCandidates(fieldSet, _lsEye, _lsDir, _occRaycaster.far, groups) : groups;
+            if (big) {
+                if (cand === groups) cand = groups.slice();
+                for (var bj = 0; bj < big.length; bj++) {
+                    var rec = big[bj], cx = rec.c.x - ex, cy = rec.c.y - ey, cz = rec.c.z - ez;
+                    var tt = cx * _lsDir.x + cy * _lsDir.y + cz * _lsDir.z; if (tt < 0) tt = 0; else if (tt > _occRaycaster.far) tt = _occRaycaster.far;
+                    var qx = cx - _lsDir.x * tt, qy = cy - _lsDir.y * tt, qz = cz - _lsDir.z * tt;
+                    if (qx * qx + qy * qy + qz * qz <= rec.r * rec.r) cand.push(rec.o);
+                }
+            }
+            var hits;
+            try { hits = _occRaycaster.intersectObjects(cand, true); } catch (e) { hits = []; }
+            var v = 0;
+            for (var h = 0; h < hits.length; h++) {
+                var o = hits[h].object;
+                if (!o || o.isSprite || o.isPoints || o.isLine || o.isSkinnedMesh) continue;
+                if (_lensSightHidden(o, hits[h].point)) continue;
+                var r = _occRootOf(o);
+                if (r && _occIsTreeRoot(r)) { if (v < LENS_SIGHT_TREE) v = LENS_SIGHT_TREE; continue; }
+                v = 1; break;
+            }
+            out.push(v);
+        }
+        return out;
+    }
     function _occFieldDrop() { _occField = null; }
 
     function _occInit() {
@@ -118898,7 +118980,7 @@ const ThreeRenderer = (function () {
         else if (H.propGroup) for (i = 0; i < H.propGroup.children.length; i++) if (H.propGroup.children[i]._ew_pChunk) cont(H.propGroup.children[i]);
         F.job = { conts: conts, ci: 0, pi: 0, R: R, HR: HR, keep: Math.max(HR.keepFarM || 48, HR.keepM || 28) * (ts / C), bw: R.T.W * ts, bh: R.T.H * ts, box: new THREE.Box3(), v: new THREE.Vector3(), key: R.T.W + 'x' + R.T.H + '@' + ts, n: 0, ms: 0 };
         /* the fade's list: filled by the job */
-        _occField = { group: _facilityNearGroup, roots: F.roots, skipped: 0, mPx: ts / C, blockerPx: ((HR && HR.blockerM > 0) ? HR.blockerM : 2.5) * (ts / C), refreshMs: Infinity, at: now, rays: 0, tests: 0, ms: 0, n: 0, fw: true };
+        _occField = { group: _facilityNearGroup, roots: F.roots, big: (F.big = F.big || []), skipped: 0, mPx: ts / C, blockerPx: ((HR && HR.blockerM > 0) ? HR.blockerM : 2.5) * (ts / C), refreshMs: Infinity, at: now, rays: 0, tests: 0, ms: 0, n: 0, fw: true };
         try { _fwJob(8); } catch (eJ) { console.warn('[HQ→battle] the walked room\'s pieces could not be read', eJ); }
         return F;
     }
@@ -118959,7 +119041,7 @@ const ThreeRenderer = (function () {
         });
         if (plates) for (var pi = 0; pi < plates.length; pi++) { var pl = plates[pi]; if (!pl._ew_bRec && !pl._ew_bAnc && pl.visible !== false && !pl.isCSS2DObject) { pl.visible = false; F.hid.push(pl); } }
         if (part === 'ceil') { try { _fwCeil(F, c, J.R); } catch (eC) { console.warn('[HQ→battle] the walked ceiling could not be taken for the fade', eC); } return; }
-        if (big) { c.traverse(function (o) { if (o.isMesh) o._ew_occSkip = true; }); F.bigN = (F.bigN | 0) + 1; return; }
+        if (big) { c.traverse(function (o) { if (o.isMesh) o._ew_occSkip = true; }); F.bigN = (F.bigN | 0) + 1; (F.big || (F.big = [])).push(c); return; }   // (F.big: THE CLEAR OPENING's sight lines read them)
         /* a root of the fade */
         var rr = { o: c, c: new THREE.Vector3(), r: 0, box: b.clone(), fw: true };
         if (!b.isEmpty()) { b.getCenter(rr.c); rr.r = b.getSize(v).length() * 0.5; } else c.getWorldPosition(rr.c);
@@ -126276,6 +126358,8 @@ const ThreeRenderer = (function () {
            tower several squares wide over squares units stand on, and THE TREE FADE already opens a tree on a sight line. */
         /* THE CLEAR SHOT: flat [x0, x1, y0, y1, z0, z1, isTree, …] world px (see _shotBlockers) */
         shotBlockers: function () { try { return _cutBoxes(_shotBlockers()); } catch (e) { return null; } },
+        /* THE CLEAR OPENING (battle.js): what stands on each sight line from a lens, 0 / tree / 1 (see _lensSight) */
+        lensSight: function (ex, ey, ez, pts) { try { return _lensSight(ex, ey, ez, pts); } catch (e) { return null; } },
         tallSceneryTopAt: function (wx, wz, noTrees) {
             var C = _tallSceneryGet();
             if (!C) return -Infinity;

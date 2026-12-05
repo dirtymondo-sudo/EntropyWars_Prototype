@@ -1365,3 +1365,27 @@ the building, we just show inside the building"; "i dont want god damn holograms
   furniture already wears the planes). Off: `EW_NO_INDOOR_CUT`; height `EW_CUT_IN_M`. Drawing only, each viewer's own: nothing relayed.
 - Proof (cloud WebGL): /mnt/project-files/indoor-fight/. Cloud WebGPU fight pictures are black with and without the change (the probe says so).
 - NOT done here: the opening view / turn start choosing a heading with no wall (three-camera.js; the shot solver thread took it).
+
+## THE CLEAR OPENING (2026-12-05, thread "Never open a fight facing a wall")
+mondo: "i dont wanna be fucking staring at a solid wall that takes up the entire screen ever during battle. especially not as the
+view that starts the battle". The fight opened on the walker's own heading (THE ARRIVAL, `_encArrivalFrame`) and every turn started on
+the resting heading (`getTurnStartCamYaw`), wherever that put the lens: behind a pergola post, a trunk, a counter, a wall.
+- battle.js `_clearOpenPick(focal, yaw, tilt, zoom, subs, tilts, why)`: before the camera goes, sight lines from the lens the board rig
+  would stand at (focal, `baseDist / zoom`, the hand orbit's two floors) to each body the frame is about (waist + shoulders on its DRAWN
+  feet: `getUnitWorldPos`, `getUnitVisualHeight`) and nine lines through the picture (each stopped short of the board's ground, so the
+  floor is no wall). Cost = body hidden² x weight + 1.2 x picture covered² + the turn (0.4 per 90 degrees) + a steeper pitch (opening
+  only). A clear view (cost <= 0.06) never moves; else headings every 15 degrees, cheapest turn first, stop when nothing left can win;
+  45 ms budget. A lens inside a hill (ground never fades) = everything covered.
+- The opening: lead (3), foe (2), up to four allies (0.4), may also look 10 / 20 degrees steeper. A turn start: the unit (3) + the
+  nearest foe the viewer SEES within 6 squares (0.8; fog never leaks). Turn starts change the heading only (the pitch stays his).
+- three-renderer.js `ThreeRenderer.lensSight(ex, ey, ez, pts)` (`_lensSight`): one raycast a point against the board's groups, or in a
+  field fight the fade's pieces near the line (`_occFieldCandidates`) plus the big pieces the fade never touches (`F.big`, as
+  spheres, near the line only), never the room whole (RULE #1e). 0 clear, 0.35 a tree, 1 anything drawn. What a cut's planes took
+  (THE CUT, THE INDOOR CUT: material clipping planes, `clipIntersection` honoured) and hidden / see-through pieces do not count; bodies
+  never count. Warm: about 1 ms a heading on the cloud's llvmpipe.
+- Nothing turns while a hand drags or orbits (`state._userPanning` / `_userOrbiting`). Camera is local: host and guest each check
+  their own picture (RULE #2: nothing to relay).
+- Kill switch `window.EW_NO_CLEAR_OPENING = true`. Probe: `window.__clearOpening` (the last check), `window.__clearOpenLog` (last 20).
+- Probe: `playtest_handover.js <room> --openshot=<ms> [--turnshots=n]` (the opening picture + each turn frame, `EW_PROBE_EVAL2`
+  read there) and `--repl=<dir>` (holds the fight open, runs `<dir>/in-N.js`, shot-N.png). The probe now parks the mouse in the
+  middle of the page: at 0,0 it is an EDGE PAN, `state._userPanning` held true the whole fight and the camera drifted.

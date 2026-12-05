@@ -68,6 +68,7 @@ const run = async () => {
   await page.evaluate((room) => { window._hqEnter({ from: 'play', room }); }, room);
   /* THE WAIT (2026-11-16): no fixed sleep. The probe goes on the moment the room's load gate is ready and the network is
      quiet; --wait is now the LONGEST it waits (default 240 s), --sleep=<ms> adds a fixed pause after it (the old way). */
+  try { await page.mouse.move(Number(flag('w', 1280)) / 2, Number(flag('h', 800)) / 2); } catch (e) {}   // (the mouse at 0,0 is an edge pan: state._userPanning held true for the whole fight)
   lap('entering ' + room);
   const rdy = await fast.roomReady(page, { timeout: Math.max(WAIT, 240000) });
   if (!rdy.ok) console.log('ROOM NOT READY — the pictures below may show a half-loaded room');
@@ -117,8 +118,31 @@ const run = async () => {
   // the strike
   console.log('STRIKE', JSON.stringify(await ev(`(function(){ var g = ThreeRenderer.hq.dev.playerGroup().position; var x = g.x / 73, z = g.z / 73 + 3.5, y = g.y / 73; window._hqEncounterFire({ target: { kind: 'npc', id: 'probe-1', race: '${RACE}', x: x, z: z, y: y }, x: x, z: z, y: y, gesture: 'attack' }); return 1; })()`)));
   let t1 = Date.now();
-  while (Date.now() - t1 < 180000) { const s2 = await stat(); if (s2 && s2.phase === 'battle') break; await sleep(1500); }
+  while (Date.now() - t1 < 180000) { try { await page.mouse.move(Number(flag('w', 1280)) / 2 + (Date.now() % 7), Number(flag('h', 800)) / 2); } catch (e) {} const s2 = await stat(); if (s2 && s2.phase === 'battle') break; await sleep(1500); }
   lap('battle phase'); if (flag('early', false)) { await shot('3_fight_first'); console.log('EARLY', JSON.stringify(await ev(`({ dissolve: !!document.querySelector('.hq-dissolve'), late: (function () { try { return ThreeRenderer.shaderCache().late; } catch (e) { return String(e.message); } })() })`))); }   // --early: a picture the moment the fight's phase begins (is a held snapshot over it?)
+  /* --openshot=<ms> (2026-12-05, THE CLEAR OPENING): a picture of the view the fight opens on, <ms> after the battle phase, with
+     EW_PROBE_EVAL2=<file.js> run there (a wall-cover read); --turnshots=<n>: then each of P1's first n units' turn-start frame */
+  if (flag('openshot', false)) {
+    await sleep(Number(flag('openshot', 4000))); await fast.settle(page, 0, 4); await shot('3a_open');
+    if (process.env.EW_PROBE_EVAL2) console.log('EVAL-OPEN', JSON.stringify(await ev(fs.readFileSync(process.env.EW_PROBE_EVAL2, 'utf8'))));
+    for (let k = 0; k < Number(flag('turnshots', 0)); k++) {
+      console.log('TURN', k, JSON.stringify(await ev(`(function(){ var us = GAME.state.units.filter(function (x) { return !x.dead && x.player === 1; }); var u = us[${k}]; if (!u) return null; window._ewTurnStartCamera(u); return u.id + '@' + u.x + ',' + u.y; })()`)));
+      await sleep(2500); await fast.settle(page, 0, 4); await shot('3b_turn' + k);
+      if (process.env.EW_PROBE_EVAL2) console.log('EVAL-TURN', k, JSON.stringify(await ev(fs.readFileSync(process.env.EW_PROBE_EVAL2, 'utf8'))));
+    }
+  }
+  /* --repl=<dir> (2026-12-05): hold the fight open; each <dir>/in-N.js is run in the page (its result to out-N.json) and a
+     picture shot-N.png taken, until <dir>/stop exists or 40 minutes pass */
+  if (flag('repl', false)) {
+    const R = String(flag('repl', '/tmp/repl')); fs.mkdirSync(R, { recursive: true }); const tR = Date.now(); let nR = 0;
+    console.log('REPL ready ' + R);
+    while (Date.now() - tR < 2400000 && !fs.existsSync(path.join(R, 'stop'))) {
+      const f = path.join(R, 'in-' + nR + '.js');
+      if (fs.existsSync(f)) { await sleep(300); const out = await ev(fs.readFileSync(f, 'utf8')); fs.writeFileSync(path.join(R, 'out-' + nR + '.json'), JSON.stringify(out, null, 0)); try { await sleep(1500); await page.screenshot({ path: path.join(R, 'shot-' + nR + '.png') }); } catch (e) {} fs.writeFileSync(path.join(R, 'done-' + nR), '1'); nR++; }
+      else await sleep(700);
+    }
+    await browser.close(); return;
+  }
   await sleep(Number(flag('fight', 12000)));
   if (fcdp) { try { const { profile } = await fcdp.send('Profiler.stop'); profPrint(profile, 'FIGHT PROFILE', true); await fcdp.detach(); } catch (e) { console.log('fight profile failed', String(e.message).slice(0, 200)); } }
   /* the fight's camera onto P1's unit (the encounter's seed pose can leave a slow probe's camera short of the board) */
