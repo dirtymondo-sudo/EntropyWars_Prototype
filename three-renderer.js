@@ -150,7 +150,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-05 the copies in the book';
+    var _EW_TR_STAMP = '12-05 the draws in the beacon';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -61082,6 +61082,7 @@ const ThreeRenderer = (function () {
         };
         var rb = r._renderBundle;
         if (rb) r._renderBundle = function (bundle) {
+            _ewGq.bn = (_ewGq.bn | 0) + 1;   // THE DRAWS IN THE BEACON: recorded groups replayed, all passes
             var rgT = (_lens && _lens.cur) ? performance.now() : 0;
             /* THE GROUP GUARD (2026-11-22, the circus's black screen): a throw while a recorded group replays or records is outside
                every draw, so it left three's render() mid-frame and nothing reached the canvas. Now that one group sits the frame
@@ -63414,6 +63415,7 @@ const ThreeRenderer = (function () {
         r.render = function (sc, cam) {
             if (!this.initialized) return;
             var shadowPass = !!(sc && sc.overrideMaterial && sc.overrideMaterial.isShadowPassMaterial);
+            if (shadowPass) { if (cam && cam.isPerspectiveCamera) _ewGq.shL = (_ewGq.shL | 0) + 1; else _ewGq.shS = (_ewGq.shS | 0) + 1; }   // THE DRAWS IN THE BEACON: a lamp's cube side / the sun's map
             if (!(sc && sc.isQuadMesh)) _ewPlRenderSwitch(this, sc);   // THE ROUND WORLDS (2026-11-17): the walk's scene of a room with round worlds draws bent
             /* WEBGPU_PLAN W3: a QuadMesh is a full-screen pass (the post chain, a node's own target, a blur) — the frame's scene
                renders INSIDE the chain's first one, so it neither counts as a level nor is the frame; a side render (the post's
@@ -63530,6 +63532,7 @@ const ThreeRenderer = (function () {
            guest alike). window.EW_FADE_OWN_SHADOW = true → each clone builds its own again. */
         var rawRO = r.renderObject;
         if (typeof rawRO === 'function') r.renderObject = function (object, sc, cam, geometry, material, group, lightsNode, clippingContext, passId) {
+            _ewGq.dc = (_ewGq.dc | 0) + 1;   // THE DRAWS IN THE BEACON (piece 17): every draw three is asked for, all passes
             /* THE WARMED TWIN (2026-11-12, mondo OK'd chasing the foyer's one `Material "ShaderMaterial" is not compatible` line):
                the room warm-up's renderer.compile is compileAsync here, and compileAsync calls renderObject straight, past the
                draw hook below, so a warmed ShaderMaterial (the foyer's dust motes, atmos:dust) reached three's node builder
@@ -66967,7 +66970,10 @@ const ThreeRenderer = (function () {
        (`queue.writeBuffer`), KB written, submits (one a pass), GPU buffers made, and of THE VALUES IN ONE BUFFER the runs it sent,
        the value updates it took and the slots it handed out (`slab` 0 = the old way). His Firefox pays for each call in its GPU
        process, outside the game's JS: read `gq` beside `cpu` and the frame's middle. */
-    function _perfBeaconGq() { var U = _ewUbo; return [_ewGq.wb, _ewGq.kb, _ewGq.sub, _ewGq.cb, U ? U.writes : 0, U ? U.upd : 0, U ? U.made : 0]; }
+    /* THE DRAWS IN THE BEACON (2026-12-05, the steady 60 thread, piece 17; mondo's fight in Bohemian Grove: 41 ms a frame with 12 ms of
+       game JS, the rest waiting): what the frame asks of the GPU, a frame: `dc` draws three was asked for (all passes, the recorded
+       groups' pieces not counted), `bn` recorded groups replayed, `shS` sun shadow renders, `shL` lamp shadow cube sides drawn. */
+    function _perfBeaconGq() { var U = _ewUbo; return [_ewGq.wb, _ewGq.kb, _ewGq.sub, _ewGq.cb, U ? U.writes : 0, U ? U.upd : 0, U ? U.made : 0, _ewGq.dc | 0, _ewGq.bn | 0, _ewGq.shS | 0, _ewGq.shL | 0]; }
     /* early = the window ends before its minute (the play changed, the tab went away): sent when it holds 8 s of play or more */
     function _perfBeaconSend(early) {
         var B = _pb, D = _dip; if (!B.t0) return;
@@ -67008,7 +67014,7 @@ const ThreeRenderer = (function () {
             };
             var ld = _perfBeaconLoad(t0); if (ld) out.load = ld;
             if (B.tl0 && _pbTail.ch) { var tlN = _pbTail.n - B.tl0[1]; out.tl = [tlN ? Math.round((_pbTail.sum - B.tl0[0]) / tlN * 100) / 100 : 0, tlN, _pbTail.late - B.tl0[2], Math.round(_pbTail.worst * 10) / 10]; }   // THE FRAME'S TAIL
-            if (B.g0) { var g1 = _perfBeaconGq(), gF = B.frames, gd = function (gi) { return Math.round((g1[gi] - B.g0[gi]) / gF * 10) / 10; }; out.gq = { wb: gd(0), kb: gd(1), sub: gd(2), cb: gd(3), runs: gd(4), upd: gd(5), made: gd(6), slab: _ewUbo ? _ewUbo.slabs.length : 0 }; }
+            if (B.g0) { var g1 = _perfBeaconGq(), gF = B.frames, gd = function (gi) { return Math.round((g1[gi] - B.g0[gi]) / gF * 10) / 10; }; out.gq = { wb: gd(0), kb: gd(1), sub: gd(2), cb: gd(3), runs: gd(4), upd: gd(5), made: gd(6), slab: _ewUbo ? _ewUbo.slabs.length : 0, dc: gd(7), bn: gd(8), shS: gd(9), shL: gd(10) }; }
         } catch (e) { out = null; }
         if (!out) return;
         try { var body = JSON.stringify(out); if (body.length < 11000) navigator.sendBeacon('/api/perf', body); _pb.lastSent = out; } catch (e2) {}
