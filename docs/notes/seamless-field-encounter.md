@@ -1366,6 +1366,29 @@ the building, we just show inside the building"; "i dont want god damn holograms
 - Proof (cloud WebGL): /mnt/project-files/indoor-fight/. Cloud WebGPU fight pictures are black with and without the change (the probe says so).
 - NOT done here: the opening view / turn start choosing a heading with no wall (three-camera.js; the shot solver thread took it).
 
+## THE CLEAR OPENING (2026-12-05, thread "Never open a fight facing a wall")
+mondo: "i dont wanna be fucking staring at a solid wall that takes up the entire screen ever during battle. especially not as the
+view that starts the battle". The fight opened on the walker's own heading (THE ARRIVAL, `_encArrivalFrame`) and every turn started on
+the resting heading (`getTurnStartCamYaw`), wherever that put the lens: behind a pergola post, a trunk, a counter, a wall.
+- battle.js `_clearOpenPick(focal, yaw, tilt, zoom, subs, tilts, why)`: before the camera goes, sight lines from the lens the board rig
+  would stand at (focal, `baseDist / zoom`, the hand orbit's two floors) to each body the frame is about (waist + shoulders on its DRAWN
+  feet: `getUnitWorldPos`, `getUnitVisualHeight`) and nine lines through the picture (each stopped short of the board's ground, so the
+  floor is no wall). Cost = body hidden² x weight + 1.2 x picture covered² + the turn (0.4 per 90 degrees) + a steeper pitch (opening
+  only). A clear view (cost <= 0.06) never moves; else headings every 15 degrees, cheapest turn first, stop when nothing left can win;
+  45 ms budget. A lens inside a hill (ground never fades) = everything covered.
+- The opening: lead (3), foe (2), up to four allies (0.4), may also look 10 / 20 degrees steeper. A turn start: the unit (3) + the
+  nearest foe the viewer SEES within 6 squares (0.8; fog never leaks). Turn starts change the heading only (the pitch stays his).
+- three-renderer.js `ThreeRenderer.lensSight(ex, ey, ez, pts)` (`_lensSight`): one raycast a point against the board's groups, or in a
+  field fight the fade's pieces near the line (`_occFieldCandidates`) plus the big pieces the fade never touches (`F.big`, as
+  spheres, near the line only), never the room whole (RULE #1e). 0 clear, 0.35 a tree, 1 anything drawn. What a cut's planes took
+  (THE CUT, THE INDOOR CUT: material clipping planes, `clipIntersection` honoured) and hidden / see-through pieces do not count; bodies
+  never count. Warm: about 1 ms a heading on the cloud's llvmpipe.
+- Nothing turns while a hand drags or orbits (`state._userPanning` / `_userOrbiting`). Camera is local: host and guest each check
+  their own picture (RULE #2: nothing to relay).
+- Kill switch `window.EW_NO_CLEAR_OPENING = true`. Probe: `window.__clearOpening` (the last check), `window.__clearOpenLog` (last 20).
+- Probe: `playtest_handover.js <room> --openshot=<ms> [--turnshots=n]` (the opening picture + each turn frame, `EW_PROBE_EVAL2`
+  read there) and `--repl=<dir>` (holds the fight open, runs `<dir>/in-N.js`, shot-N.png). The probe now parks the mouse in the
+  middle of the page: at 0,0 it is an EDGE PAN, `state._userPanning` held true the whole fight and the camera drifted.
 ## THE FIXED CUT + THE FLOOR, NOT THE ROOF (2026-12-05, mondo)
 mondo after the indoor cut: "the walls are changing heights inside the building ... why would they need to recalculate???", "should be the
 same everywhere in the game, stop using different rules for sewers", "the tile highlights are showing on the roof instead of on the floor",
@@ -1382,3 +1405,40 @@ same everywhere in the game, stop using different rules for sewers", "the tile h
   A body with an engine z still stands where the engine says. Old rule: `EW_DECK_DECALS_ON_ROOF`. Dev read: `ThreeRenderer.hq.dev.groundTop(x, y)`.
 - Proof (cloud WebGL, shop at -299,-217): cut 713 px before, after an attack and after a spell (never moved); move tiles and blood on the
   checker floor; /mnt/project-files/indoor-fight/fixed-cut/. Probe evals: PLAYTEST_NOTES.md "THE INDOOR FIGHT PROBE".
+
+## THE WINDOWED BLOCKERS (2026-12-05, mondo: "why the fuck can hills not fade???"; merged scenery stood solid in front of the fighters)
+- The fade ghosts one piece at a time, so whatever a fight cannot pull apart never faded: the fight's own merge (`hq_field_batch`),
+  a walked room's merged square that draws a big piece, the instance pass's copies (a ring of trees is ONE InstancedMesh), the
+  textured buildings, the big GLBs (OCC_FIELD_TRI_MAX), the backdrops, the ground cover holders (`hq_cover`).
+- Now (three-renderer.js `_winTick`, called after each blocker recompute in `_updateActionCamOcclusion`): those meshes stay merged and
+  swap to THE GROUND WINDOW's windowed copy of their own look (`_gwWinMat`, cached per look; the hills thread's shader): per fragment,
+  what stands IN FRONT of a fighter's body on the lens's line to it is cut away with a dithered edge, nothing else. The ground itself
+  (`_ew_hqTerrain`, `_ew_hqGround`, `_ew_hqOuter`, strata, roads) is THE GROUND WINDOW's own, not listed here.
+- The list is made where the fight's room is read anyway (`_occFieldBuild`'s big roots, `_fwPiece`'s big pieces or their square's
+  merged mesh, `_fwJob`'s instance batches, the walk's `H.inst.group` and `H.cover.cells`, the fight's merge and instance pass as
+  their holders grow): no room walk. Each recompute tests the unwindowed ones' world spheres against the lens-to-fighter lines
+  (fighters the viewer can see, at most 8); a crossing mesh swaps once and keeps the windowed look until the fight ends (`_winEnd`
+  from `_occFieldDrop`, `_fwLeave`, a new `_occFieldBuild`). One swap a mesh a fight: a recording re-records once, not as the camera turns.
+- Off: `window.EW_NO_MERGED_WINDOW = true` (thrown in a fight it gives every look back). Readouts: `ThreeRenderer.hq.dev.win()`
+  (candidates, windowed, tests), `winCross(maxSquares)`, `winBlock()` (real rays: merged meshes do not ray-test, so it reads nothing on most).
+- Probe: `playtest_handover.js <room> --fight=8000 --stop --steps=<file.json>` (new flag: a list of { eval, wait, shot } after the
+  fight's picture, an A/B in one page). The camera's `tilt` is from straight down (28 = nearly overhead, 80 = low).
+- Cloud, classic: Woods Clearing, tilt 28 yaw 0, a tree crown buried both fighters (holograms only); with the window it opens round
+  both bodies (`/mnt/project-files/merged-window/`). 54 meshes windowed of ~900 listed. Disaster City at the spawn: 62 windowed of ~1,680,
+  0 errors. WebGPU in the cloud: DEVICE LOST on SwiftShader (no picture); the swap ran with no errors.
+
+
+## THE SLANTED CUT + THE GHOST ON THE BODY (2026-12-05, thread "Never open a fight facing a wall", mondo: the player in a shop drawn as a hologram)
+- Cause found in the Disaster City shop at yaw 330: nothing at the player's square, but the BOX cut (THE INDOOR CUT, also THE CUT UNDER A
+  DECK) cut only straight up. A roof 15 px past the box (the shop's eave beyond CUT_IN_PAD, 6.5 m up) stood on the lens's slant over the
+  player, so the whole body was its x-ray hologram. Proof: /mnt/project-files/shop-hologram/ (before_yaw330, after_yaw330/150/60).
+- THE SLANTED CUT (three-renderer.js `_cutSlantSet`, `CUT_SLANT` 1.4): when THE FIXED CUT's height is read, the box's four side planes
+  lean out as they rise (h over the cut -> k*h wider each side). One rule for every box cut, any heading; set once, never moves.
+  `_cutTopAt` reads the lean (fade / camera / solver agree), `_cutProgIn` dresses pieces the lean reaches; a placed prop wholly past the
+  upright box is never dressed (`_cutPropOut`: its look is shared with copies in the fight's room). Old box: `window.EW_CUT_SLANT = 0`.
+- THE GHOST ON THE BODY (`_silAlongSight`): a sprite unit's x-ray twin was pushed LEVEL toward the lens, so under a looking-down lens it
+  slid half a body down the screen (a second ghost figure under the fighter). It now moves along the card-to-lens line and lies on the
+  body. Old push: `window.EW_SIL_LEVEL`.
+- Probe: REPL (`playtest_handover.js ... --repl=<dir>`); a CPU raycast that skips the room must walk `ThreeRenderer.hq.dev.fwHolder()`'s
+  scene (the walked room is not in `hq.dev.scene()`), call `THREE.Mesh.prototype.raycast` directly (room pieces have no-op raycast),
+  and remember the ray ignores clip planes: check hits against `hq.dev.cut()`.

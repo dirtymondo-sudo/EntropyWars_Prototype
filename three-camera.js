@@ -240,7 +240,7 @@ const ThreeCamera = (function () {
        Kill switch: window.EW_NO_SHOT_UNDER_CROWNS = true. */
     function _shotUnderCrowns() {
         if (typeof window !== 'undefined' && window.EW_NO_SHOT_UNDER_CROWNS) return false;
-        return typeof camera !== 'undefined' && !!camera && !!camera._cineTps && !camera._tpsCollide && !camera._fpEye;
+        return typeof camera !== 'undefined' && !!camera && !!camera._cineTps && !camera._fpEye;
     }
     /* THE ROOM'S GROUND (2026-11-07, mondo on Mount Shasta Arena: "grass is completely covering the screen"): past the board's
        edge the grid has no column (the lookups stretch the edge square out), but an arena cut from a terrain room stands in that
@@ -252,14 +252,28 @@ const ThreeCamera = (function () {
         if (!(W > 0 && H > 0) || (wx >= 0 && wz >= 0 && wx < W * tileSize && wz < H * tileSize)) return -Infinity;
         try { const g = ThreeRenderer.roomGroundAt(wx, wz); return Number.isFinite(g) ? g : -Infinity; } catch (e) { return -Infinity; }
     }
-    function _solidGroundYWorld(wx, wz) {
+    /* ══ THE SCENERY IS NO FLOOR (2026-12-05, mondo after THE SHOT UNDER THE CROWNS: "any other retarded stuff like that in
+       the game i should know about???") ══ The audit of every rule that moved the battle lens to dodge something: the tall
+       pieces of a room (THE TALL SCENERY: a house, a shop, a rock, a statue, a column prop, a tree) were read as solid
+       towers to their roofs by every lens FLOOR, so the spell shots' footprint, their sight-line crane, the frame guard's
+       ring, the shot solver's floor test (which pushed its lens back up to three times its distance to get out of one) and
+       the glide home all LIFTED the lens over a building beside the fight instead of letting it fade. THE SHOT UNDER THE
+       CROWNS took the trees out of that for spell shots only; now no tall piece is a lens floor anywhere in battle: the
+       lens stands where the shot put it and what it stands in, or looks through, fades (three-renderer.js THE HAND ORBIT'S
+       FADE, which now also runs in shots). The floors keep the GROUND only (the board's own columns and the room's drawn
+       ground, which cannot fade). Choosing a view is not lifting one: the costs that score how clear a pose is (THE CLEAR
+       ANGLE, the shot solver's sight lines) still read the tall pieces (withTall), so a clear angle is still preferred.
+       Kill switch: window.EW_SCENERY_FLOOR = true (the tall pieces lift the lens again, as before). */
+    function _sceneryFloorOn() { return typeof window !== 'undefined' && !!window.EW_SCENERY_FLOOR; }
+    function _solidGroundYWorld(wx, wz, withTall) {
+        const tall = (withTall || _sceneryFloorOn()) ? _tallTopWorld(wx, wz) : -Infinity;
         if (typeof window !== 'undefined' && typeof window._camSolidGroundPx === 'function') {
             try {
                 const g = window._camSolidGroundPx(Math.floor(wx / tileSize), Math.floor(wz / tileSize));
-                if (Number.isFinite(g)) return Math.max(0, g, _tallTopWorld(wx, wz), _roomGroundOffWorld(wx, wz));
+                if (Number.isFinite(g)) return Math.max(0, g, tall, _roomGroundOffWorld(wx, wz));
             } catch (e) {}
         }
-        return Math.max(_groundYWorld(wx, wz), _tallTopWorld(wx, wz), _roomGroundOffWorld(wx, wz));
+        return Math.max(_groundYWorld(wx, wz), tall, _roomGroundOffWorld(wx, wz));
     }
     /* ══ THE LENS FOOTPRINT (2026-11-07) ══
        The Deathtrap camera thread: a turn-ending cast parked the close-up on a victim standing in a 2-level pit (the
@@ -396,7 +410,7 @@ const ThreeCamera = (function () {
        the ground its unit stands on), and the room's drawn GROUND (a hillside is no object: nothing can fade it, so the
        lens rides over it; read as a soft patch, so a ledge is a ramp, never a step). On a board of columns the room's
        ground counts only past the board's edge, eased in over a square (a column the lens is inside fades).
-       Spell shots, Strike Mode and the first-person eye keep their own rules. Kill switch: window.EW_NO_HAND_ORBIT = true
+       Spell shots and the first-person eye keep their own rules. Kill switch: window.EW_NO_HAND_ORBIT = true
        (the old crane, close view, body lift and footprint come back). Probe: ThreeCamera.handOrbitState(). */
     const HAND_FLOOR_CLEAR_TILES = 0.3;   // the lens this far over the room's ground
     const HAND_FLOOR_SOFT_TILES = 0.7;    // the patch of ground read round the lens (a ledge becomes a ramp this wide)
@@ -1037,7 +1051,7 @@ const ThreeCamera = (function () {
     /* THE GUARD'S HAND-OFF: the frame a carried correction belongs to — the cinematic rig on one subject, aimed where
        the controller is headed (its target zoom / pitch / heading: a new move on the same body is another frame) */
     function _fgCarryKey(cam) {
-        if (!cam || !cam._cineTps || cam._tpsCollide || cam._fpEye) return null;
+        if (!cam || !cam._cineTps || cam._fpEye) return null;
         const s = cam._tpsSubject;
         const r = (v, k) => Number.isFinite(v) ? Math.round(v * k) : 'x';
         return (s ? r(s.x, 4) + ',' + r(s.y, 4) : 'tps') + '|' + r(cam._tz, 100) + '|' + r(cam._tt, 1) + '|' + r(cam._tyaw, 1);
@@ -1249,7 +1263,7 @@ const ThreeCamera = (function () {
                         if (_clearShotOn() && Math.max(_tallTopWorld(sx, sz), _roomGroundOffWorld(sx, sz)) + ts * 0.15 > sy) { cost += 0.8 * s.w; break; }
                         continue;
                     }
-                    if (_solidGroundYWorld(sx, sz) + ts * 0.15 > sy) { cost += 0.8 * s.w; break; }
+                    if (_solidGroundYWorld(sx, sz, true) + ts * 0.15 > sy) { cost += 0.8 * s.w; break; }
                 }
             }
             /* THE CLEAR SHOT: the body at three heights against the blocker boxes */
@@ -1756,7 +1770,7 @@ const ThreeCamera = (function () {
             if ((1 - u) * horiz < ts * 0.5) break;   // the body's own square stands under it
             const sx = ex + dx * u, sy = ey + dy * u, sz = ez + dz * u;
             const g = (W > 0 && H > 0 && (sx < 0 || sz < 0 || sx >= W * ts || sz >= H * ts))
-                ? Math.max(_tallTopWorld(sx, sz), _roomGroundOffWorld(sx, sz)) : _solidGroundYWorld(sx, sz);
+                ? Math.max(_tallTopWorld(sx, sz), _roomGroundOffWorld(sx, sz)) : _solidGroundYWorld(sx, sz, true);
             if (g + ts * 0.1 > sy) return 1;
         }
         return worst;
@@ -1973,7 +1987,7 @@ const ThreeCamera = (function () {
     function _ssCarry(cam, nowS, cutNow, handHeld) {
         const h = _ss;
         if (!h) { _ssMode = 'off'; return null; }
-        if (cutNow || handHeld || !_shotSolverOn() || cam._tpsCollide || cam._fpEye || typeof state === 'undefined' || !state || state.phase !== 'battle') { _ss = null; _ssMode = 'off'; return null; }
+        if (cutNow || handHeld || !_shotSolverOn() || cam._fpEye || typeof state === 'undefined' || !state || state.phase !== 'battle') { _ss = null; _ssMode = 'off'; return null; }
         const key = _ssDirKey(cam);
         if (!h.carry) h.carry = { key: key, t0: null, at: nowS };
         if (h.carry.t0 == null && (key !== h.carry.key || nowS - h.carry.at > 3)) h.carry.t0 = nowS;
@@ -2310,7 +2324,7 @@ const ThreeCamera = (function () {
         /* THE BODY FRAME (2026-10-14, battle.js _cineSizeK): a cinematic
            shot's boom grows / shrinks with the anchored unit's height, so a
            tall or a short body fills the frame like a standard one. */
-        const sizeK = (cam._cineTps && !cam._tpsCollide && cam._tpsSizeK > 0) ? cam._tpsSizeK : 1;
+        const sizeK = (cam._cineTps && cam._tpsSizeK > 0) ? cam._tpsSizeK : 1;
         const dist = baseDist / Math.max(cam.zoom, 0.05) * sizeK;
         let tiltRad = cam.tilt * DEG2RAD;   // THE CLEAR SHOT may raise the lens (below)
         let yawRad  = cam.yaw  * DEG2RAD;   // THE CLEAR ANGLE may turn it (below)
@@ -2352,8 +2366,7 @@ const ThreeCamera = (function () {
         /* ══ UNIFIED ORBIT RIG ══
            ONE behaviour for every camera mode.
 
-           • Third-person (Strike Mode free-roam via cam._tpsCollide, and the
-             cinematic/turn shots via cam._cineTps): pivot at the SUBJECT's
+           • Third-person (the cinematic/turn shots via cam._cineTps): pivot at the SUBJECT's
              shoulder — ground under the character (cam._tpsSubject) plus the
              model's real rendered shoulder lift (cam._tpsHeadLift) — so a
              fairy and a bigfoot get the same frame. Gaze rides ALONG the view
@@ -2372,10 +2385,8 @@ const ThreeCamera = (function () {
            Terrain between the camera and the subject is NOT dodged: the boom
            passes straight through hills and walls (the renderer's occlusion
            fade ghosts whatever the eye looks through), and the only hard
-           limit is a FLAT FLOOR at the subject's own footing (see below).
-           Strike Mode's player-driven rig alone keeps a physical boom
-           collision (dolly in front of the blocker). */
-        const isTps = !!(cam._tpsCollide || cam._cineTps);
+           limit is a FLAT FLOOR at the subject's own footing (see below). */
+        const isTps = !!cam._cineTps;
         let pivX = focalX, pivY = focalY, pivZ = focalZ;
         /* Ground under the third-person subject — also the flat floor the
            TPS eye may never sink below (see FLAT FLOOR). */
@@ -2389,7 +2400,7 @@ const ThreeCamera = (function () {
             pivY = pivGroundY + headLift;
         }
 
-        /* ══ FIRST-PERSON EYE (Strike Mode) ══
+        /* ══ FIRST-PERSON EYE (the sniper POV) ══
            cam._fpEye puts the eye AT the TPS pivot (the character's head) and
            aims straight along the view direction — no boom, no boom collision,
            no shoulder offset. The character's own model is hidden by the
@@ -2478,7 +2489,7 @@ const ThreeCamera = (function () {
            the body it is about — the caster through the cast, the hit bodies from the cut on */
         let caP = null, dA = 0;
         let SSV = null;   // THE SHOT SOLVER's frame for this sync (see _ssFrame)
-        if (cam._cineTps && !cam._tpsCollide && !handHeld && !headTurn) {
+        if (cam._cineTps && !handHeld && !headTurn) {
             const tz = Number.isFinite(cam._tz) ? cam._tz : cam.zoom;
             const P = {
                 px: (Number.isFinite(cam._tx) ? cam._tx : cam.x) * ts + ts / 2,
@@ -2523,40 +2534,9 @@ const ThreeCamera = (function () {
         }
         const clear = isTps ? ts * 0.45 : ts * 0.35;
 
-        /* Boom collision — Strike Mode's player-driven third-person rig ONLY
-           (cam._tpsCollide). Response = DOLLY IN, exactly like every standard
-           third-person shooter: pull the camera in along the boom so it sits
-           IN FRONT of the first blocker, in clear air, still looking at the
-           character. Partial blockers the spread rays catch are additionally
-           made see-through by three-renderer's occlusion fade. */
-        /* CINEMATIC shots (cam._cineTps without Strike Mode's per-frame
-           controller) deliberately SKIP boom collision: the renderer's
-           occlusion fade already makes any terrain/prop between the camera
-           and the two shot subjects see-through, so a wall right behind a
-           subject should be clipped THROUGH (and faded), not dodged — the
-           dolly-in response here slammed those shots into a super-closeup
-           whenever the caster or victim stood against a wall/cliff. */
-        const skipBoomCollide = !!(cam._cineTps && !cam._tpsCollide);
-        if (isTps && !skipBoomCollide) {
-            const STEPS = 12;
-            let f = 1;
-            for (let i = 1; i <= STEPS; i++) {
-                const tt = i / STEPS;
-                const px = pivX + (eyeX - pivX) * tt;
-                const py = pivY + (eyeY - pivY) * tt;
-                const pz = pivZ + (eyeZ - pivZ) * tt;
-                if (py < _groundYWorld(px, pz) + clear) { f = (i - 1) / STEPS; break; }
-            }
-            // never inside the character model itself (~⅓ tile), otherwise
-            // hug whatever clear air exists in front of the wall
-            const fMin = Math.min(1, (ts * 0.35) / Math.max(dist, 1));
-            if (f < fMin) f = fMin;
-            if (f < 1) {
-                eyeX = pivX + (eyeX - pivX) * f;
-                eyeY = pivY + (eyeY - pivY) * f;
-                eyeZ = pivZ + (eyeZ - pivZ) * f;
-            }
-        }
+        /* No boom collision: the renderer's occlusion fade makes any terrain/prop
+           between the camera and the subject see-through, so a wall right behind a
+           subject is clipped THROUGH (and faded), never dodged with a dolly-in. */
 
         /* ══ FLAT FLOOR (2026-09-02) ══
            The floor the eye may never sink below is a PLANE at the SUBJECT's
@@ -2579,8 +2559,7 @@ const ThreeCamera = (function () {
         let floorY = floorBase + clear;
         if (eyeY < floorY) eyeY = floorY;
         /* THE SIGHT LINE (2026-10-14, see _sightLineFloor): cinematic TPS
-           shots only — Strike Mode keeps its boom collision, the first-person
-           eye returned above. The aim then runs THROUGH the pivot (below),
+           shots only — the first-person eye returned above. The aim then runs THROUGH the pivot (below),
            so a craned lens keeps the subject where the shot put it. The
            frame guard inherits the raised floor, so its slide can't sink
            the eye back into the ground. */
@@ -2595,7 +2574,7 @@ const ThreeCamera = (function () {
            body the frame guard holds (the caster, each victim), not only the
            pivot's. */
         let sightRaised = false;
-        if (cam._cineTps && !cam._tpsCollide && !(SSV && SSV.own)) {
+        if (cam._cineTps && !(SSV && SSV.own)) {
             const sightY = pivGroundY + Math.max(ts * 0.3, (pivY - pivGroundY) * 0.6);
             const minEye = pivGroundY + ts * CINE_MIN_EYE_TILES * _camBodyK();
             let gp = null;
@@ -2653,7 +2632,12 @@ const ThreeCamera = (function () {
            (above) and the occlusion fade; a look past the horizon keeps its head turn. Kill switch: EW_NO_CLEAR_BOARD. */
         /* THE HAND ORBIT (2026-11-27, see _handOrbitOn): outside a spell shot the board rig is a plain orbit. No crane, no
            dolly, no body lift: what is in the way fades, and the lens only rides over the room's own ground. */
-        const handOrbit = !isTps && cam._cineShotId == null && _handOrbitOn();
+        /* THE SCENERY IS NO FLOOR (2026-12-05 audit): a HELD ACTION FRAME on the board rig (a basic attack's frame with the
+           Action Cam off, a detonation, a menu two-shot) was not the hand orbit, so THE CLEAR BOARD craned it up to six
+           squares over a wall or a house and THE CLOSE VIEW dollied it in; every frame fit (THE CLEAR DROP, the tile pick)
+           already solves for a lens that is not craned. It is a plain orbit now too: what is in the way fades.
+           EW_SCENERY_FLOOR brings the old crane back for those frames. */
+        const handOrbit = !isTps && (cam._cineShotId == null || !_sceneryFloorOn()) && _handOrbitOn();
         if (handOrbit) {
             _cvLast = null; if (_sb) _sbReset();
             const hl = _handOrbitLift(eyeX, eyeY, eyeZ);
@@ -2859,7 +2843,7 @@ const ThreeCamera = (function () {
             targetLookX = g[3]; targetLookY = g[4]; targetLookZ = g[5];
             /* the guard's slide / dolly-back moved the eye sideways or
                back: never let it land inside the ground there */
-            if (cam._cineTps && !cam._tpsCollide) {
+            if (cam._cineTps) {
                 const gy = _steadyCraneOn() && !handHeld ? _eyeFloorWorld(targetPosX, targetPosZ, LENS_HARD_FOOT_TILES) + tileSize * LENS_FLOOR_CLEAR_TILES
                     : _eyeFloorWorld(targetPosX, targetPosZ) + clear;
                 if (targetPosY < gy) { targetLookY += gy - targetPosY; targetPosY = gy; }
@@ -2968,12 +2952,12 @@ const ThreeCamera = (function () {
            actually drawn never sits inside the ground under its footprint (a glide from a pit close-up back to the board
            view used to cut through the rim, and a parked close-up could sink into it). The gaze point stays, so the
            subject keeps its place and the shot only grows a little steeper. The battle board only (other screens have no
-           board columns), never the first-person eye or Strike Mode's own boom collision. Kill switch:
+           board columns), never the first-person eye. Kill switch:
            window.EW_NO_LENS_FLOOR = true. */
         /* THE HAND ORBIT: the board rig's own lens is not lifted over the squares under it (they fade); a glide or a swoop
            still coming home from a shot keeps the last word until it lands */
         const _hoFree = handOrbit && !seeded && !_seedFrom && !(now < _seedUntil);
-        if (!_hoFree && !cam._fpEye && !cam._tpsCollide && typeof state !== 'undefined' && state && state.phase === 'battle'
+        if (!_hoFree && !cam._fpEye && typeof state !== 'undefined' && state && state.phase === 'battle'
             && !(typeof window !== 'undefined' && window.EW_NO_LENS_FLOOR)) {
             const hard = cam._cineTps && !handHeld && _steadyCraneOn();   // THE STEADY CRANE: the shot's ring is the crane's
             /* THE CLOSE VIEW: its lens stands under a crown, not on top of it; so does a spell shot's (THE SHOT UNDER THE

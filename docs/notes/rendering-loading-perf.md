@@ -5615,3 +5615,26 @@ waiting on Firefox's GPU process / the Mac's GPU, not JS. Cutting JS alone does 
   (the Grove walk drew 3.7 lamp cube sides a frame standing still).
 Found, not done: read `gw` in his next rows; if GPU bound, the levers are pixels (Render Scale; his canvas is 3456 x 1812, the full
 Retina size), the lamp's cube sides and the draw count, not JS.
+
+## THE AO'S OWN DEPTH (2026-12-05, piece 21)
+His first `gp` rows (93-95, city walk + fight, full res 3456 x 1812, chain `smaa|gtao|-DSF`, 8-10 passes): `post > GTAONode.AO`
+3.3-12.6 ms and `scene > output` 9-14 ms a timed frame were the top GPU passes (gw 49-91 ms). Note: Firefox answers
+onSubmittedWorkDone in batches, so a pass that reads 0 finished in the same answer as the one before; read the big ones.
+three-post.js `_ngAoDepth`: one small pass writes the depth at the AO's half size (r = nearest of the 2 x 2 full depths, g = it as
+a distance); GTAO reads r (its 24+ taps + normals no longer walk the 6.3 M texel depth), `_ngAoMix` reads g for its 16 neighbour
+taps (no per-tap distance maths), its centre still the full depth. Cloud WebGPU cafeteria: draws, same look. Old way
+`window.EW_AO_FULL_DEPTH = true` (the chain rebuilds, key `:fd`).
+
+## THE DARK LAMPS COST NOTHING + THE LAMP'S REACH (2026-12-05, piece 22)
+His `gp` rows: `scene > output` 8-14 ms of the GPU side a frame at 3456 x 1812. three writes every light of THE ONE RIG into every
+walk shader one after another, and each pixel ran the light model's maths (GGX on Standard) for all of them: cloud cafeteria = 44
+rig point lamps, 38-39 LIT at once, most far from any given pixel (zero past their range) yet fully paid. three-renderer.js
+`_ewDarkLampSkip` (installed in `_ewGpuCompat`, patches `LightsNode.prototype.setupDirectLight`): each lamp without a shadow map
+draws behind `If(light here > 0)`: on Phong / Lambert / Standard (no texture, no slope in their lamp maths, normal + colours set
+before the lamps) the test is the lamp's colour x fall-off AT THE PIXEL; on any other model the lamp's colour uniform only (dark
+spares). Same picture (cloud WebGPU cafeteria, new vs old diff mean 0.27/255 = the dust motes), no WGSL errors on Chromium/Tint.
+Counts: `THREE_GPU.LightsNode.prototype._ewDarkN / _ewReachN / _ewDarkFall`. Old way: `EW_DARK_LAMPS_PAY` (before load);
+reach off alone `EW_LAMP_REACH_ALL`. Shaders build once more on the first load after it.
+Found, not done (from the old thread, 12-05): his city dips every 6.0 s exactly = Firefox's cycle collector after each GC;
+its unmerged commit 4308677 (branch claude/project-thread-x5w5bc: AE readback every 600 ms on WebGPU, mask clear folded) has
+no picture check yet.

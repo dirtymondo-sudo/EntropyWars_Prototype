@@ -502,40 +502,11 @@
         }
         window._clashSpellAllowed = _clashSpellAllowed;
 
-        /* Third-person "shooter controls" experiment — the flag on the
-           MULTIPLAYER_MODES entry drives battle.js's ShooterControls layer
-           (follow camera, pointer-lock mouse look, spell hotkeys, reticle). */
-        function _isShooterMode() {
-            return typeof activeMultiplayerMode !== 'undefined'
-                && !!(MULTIPLAYER_MODES[activeMultiplayerMode] && MULTIPLAYER_MODES[activeMultiplayerMode].isShooter);
-        }
-        window._isShooterMode = _isShooterMode;
-
-        /* Strike Mode is FULLY REAL-TIME (no blitz turns at all): battle.js's
-           StrikeEngine runs the match loop, the turn engine early-returns, and
-           every turn-based system (AP, rounds, end-of-round ticks) is replaced
-           by real-time equivalents. Everything real-time gates on THIS flag so
-           the turn-based game stays 100% intact. */
-        function _isStrikeRT() {
-            if (typeof activeMultiplayerMode === 'undefined') return false;
-            const m = MULTIPLAYER_MODES[activeMultiplayerMode];
-            if (!m || !m.isRealtime) return false;
-            /* ONLINE matches fall back to the turn-based control scheme:
-               the real-time sim runs locally with no netcode sync — two
-               clients would desync instantly. VS CPU / hotseat only. */
-            try {
-                const c = state.controllers || {};
-                for (const k in c) { if (c[k] === 'remote') return false; }
-            } catch (e) {}
-            return true;
-        }
-        window._isStrikeRT = _isStrikeRT;
-
         /* Simul mode (simultaneous WeGo turns): battle.js's SimulEngine owns
            the plan→resolve loop, the blitz driver early-returns, and the
            single-active-unit invariant (_blitzActiveUnitId) is suspended
            during planning. Everything simultaneous gates on THIS flag so the
-           sequential blitz game stays 100% intact. Like Strike Mode, ONLINE
+           sequential blitz game stays 100% intact. ONLINE
            matches fall back to the standard turn-based scheme — the planning/
            resolution loop has no netcode yet. VS CPU only for now. */
         function _isSimulMode() {
@@ -6406,7 +6377,7 @@
                that direction. Screen-space step converted through the same
                yaw/tilt math as the right-drag pan, so it always moves the
                way the cursor points regardless of orbit. Only a FREE camera
-               edge-pans: hand drags, pointer lock (Strike Mode), cinematic
+               edge-pans: hand drags, cinematic
                shots and camera tweens all take priority, and the cursor has
                to be over the battlefield itself — hugging the edge of a HUD
                panel must not drift the camera underneath it. While active it
@@ -7448,19 +7419,6 @@
                 }
 
                 const ctx = _context();
-
-                /* Third-person shooter layer (battle.js ShooterControls): while
-                   it owns the camera it reads the pad itself — sticks steer the
-                   look/walk, buttons fire/cancel/end-turn. Everything below
-                   would double-drive the camera and board cursor, so hand the
-                   whole frame over. Dialogs/pause (domnav/dialog ctx) keep the
-                   stock focus-nav handling. */
-                if ((ctx === 'menu' || ctx === 'aim' || ctx === 'free')
-                    && typeof window._shooterPadFrame === 'function'
-                    && window._shooterPadFrame(gp, dt, now, pressed, prevPressed, ctx)) {
-                    prevPressed = pressed;
-                    return;
-                }
 
                 /* camera first — the sticks stay live in every battle context
                    except while the drum owns the left stick (menu nav). */

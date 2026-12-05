@@ -69,7 +69,7 @@ const CAST = (a) => {
     const V = window.ThreeVFXEffects, c = caster, t = foes[0], id = spellId;
     try { cineFaceCam(a.look === 'caster' ? c : t, { dist: a.dist || 5, tilt: a.tilt || 66, cut: true, duration: 0 }); } catch (e) {}
     const at = performance.now(), tiles = []; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) tiles.push({ x: c.x + dx, y: c.y + dy });
-    try { if (sp.animSlot) ThreeRenderer.strikeRT.playAnim(c.id, [sp.animSlot]); } catch (e) {}
+    try { if (sp.animSlot) ThreeRenderer.playUnitAnim(c.id, [sp.animSlot]); } catch (e) {}
     if (/^ck/.test(id)) { try { camera.moveTo({ x: (c.x + t.x) / 2, y: c.y, zoom: (typeof getCloseZoom === 'function' ? getCloseZoom() : 1.4) * (a.dist || 1.2), duration: 0, _fogAllowed: true }); } catch (e) {}
       const self = id === 'ckSquash' || id === 'ckResculpt', q = { sx: c.x, sy: c.y, tx: self ? c.x : t.x, ty: self ? c.y : t.y, uid: c.id, holdMs: 900, owner: c.player }; V.fire('windup', id, q);
       if (id === 'ckBallUp') { setTimeout(() => V.fire('bolt', id, { fromX: c.x, fromY: c.y, toX: t.x, toY: t.y, flyMs: 380 }), 520); setTimeout(() => V.fire('ckact', id, { uid: c.id, fx: 'bounce', sx: t.x, sy: t.y, tx: foes[1].x, ty: foes[1].y, owner: c.player }), 1300); }

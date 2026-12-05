@@ -13794,7 +13794,6 @@
         function _playKeyCloseup(x, y) {
             try {
                 if (window.EW_NO_KEY_CAM || state.phase !== 'battle' || _skipVisuals() || state.cameraDisabled) return;
-                if (typeof window._isStrikeRT === 'function' && window._isStrikeRT()) return;
                 if (!window.ThreeSplitscreen || !ThreeSplitscreen.isAvailable()) return;
                 if (ThreeSplitscreen.isActive() && ThreeSplitscreen.owner() !== 'key') return;   // a death / combo shot has the screen
                 if (_deathCamLive()) return;
@@ -13889,7 +13888,6 @@
            it still lands at the end of the round. */
         function _statusLandsAfterTurn(u) {
             if (!u || state.phase !== 'battle' || state._blitzActiveUnitId == null) return false;
-            if (typeof window._isStrikeRT === 'function' && window._isStrikeRT()) return false;
             return state._blitzActiveUnitId === u.id || unitFinished(u) || !!u._skippedTurn || u._turnRound === state.round;
         }
         function _markStatusFresh(u, key) {
@@ -13913,7 +13911,6 @@
         const _STATUS_HOLD_SKIP = new Set(['stagger', 'possessed', 'infected', 'statUp', 'statDown', 'climbing', 'exited', 'captured', 'sealed', 'radioactive', 'programmed']);   // 🦋 programmed: its own hold (_monProgramHold)   // ☢ radioactive counts stacks, not rounds
         function _statusHoldsOn() {
             if (state.phase !== 'battle' || state._blitzActiveUnitId == null) return false;
-            if (typeof window._isStrikeRT === 'function' && window._isStrikeRT()) return false;
             if (typeof _isSimulMode === 'function' && _isSimulMode()) return false;
             if (typeof _mdLockstepActive === 'function' && _mdLockstepActive()) return false;
             return true;
@@ -21948,11 +21945,175 @@
             const _behindUnit = (typeof TPS_BETWEEN_ACTIONS !== 'undefined' && TPS_BETWEEN_ACTIONS)
                 && (state.cinematicActionCam
                     || (typeof isFollowCamMode === 'function' && isFollowCamMode()));
-            if (!_behindUnit || !unit) return fallbackYaw;
+            if (!_behindUnit || !unit) return _clearTurnYaw(unit, fallbackYaw);
             const f = getUnitFacing(unit);
-            if (!f || (!f.dx && !f.dy)) return fallbackYaw;
-            return Math.atan2(-f.dx, -f.dy) * (180 / Math.PI);
+            if (!f || (!f.dx && !f.dy)) return _clearTurnYaw(unit, fallbackYaw);
+            return _clearTurnYaw(unit, Math.atan2(-f.dx, -f.dy) * (180 / Math.PI));
         }
+
+        /* ══ THE CLEAR OPENING (2026-12-05) ══ mondo: "i dont wanna be fucking staring at a solid wall that takes up the
+           entire screen ever during battle. especially not as the view that starts the battle". A fight opened on the
+           walker's own heading (THE ARRIVAL) and every turn started on the resting heading, wherever the lens landed: in a
+           shop the lens stood behind the counter wall, in a wood behind a trunk, in a tight room in the wall. Now the
+           opening frame and each turn's frame are checked before the camera goes: sight lines from the lens to the bodies
+           the frame is about (two points a body) and nine points spread over the picture (a wall in front of the lens
+           covers them all); if any of that is covered the heading turns round the same focal to the nearest one that
+           sees it all (THE HAND ORBIT's rule holds: the pitch and the distance stay the player's own; only the opening
+           may also look a little steeper). Every degree turned costs a little, so a clear view never moves. Nothing
+           turns while a hand drags or orbits the camera. Host and guest each check their own picture (the camera is
+           local). Kill switch: window.EW_NO_CLEAR_OPENING = true. Probe: window.__clearOpening (the last check). */
+        const CLEAR_OPEN = { yawStep: 15, turnW: 0.4, tiltW: 0.25, keep: 0.06, frameW: 1.2, budgetMs: 45 };
+        function _clearOpenOn() {
+            return !window.EW_NO_CLEAR_OPENING && !state.cameraDisabled && state.phase === 'battle'
+                && typeof ThreeRenderer !== 'undefined' && ThreeRenderer.isActive && ThreeRenderer.isActive() && typeof ThreeRenderer.lensSight === 'function'
+                && typeof ThreeCamera !== 'undefined' && ThreeCamera.getBaseDist;
+        }
+        /* a body's two sight points (world px): its waist and its shoulders, on its drawn feet */
+        const _clearOpenPos = [0, 0, 0];
+        function _clearOpenBodyPts(u) {
+            const ts = CONFIG.tileSize || BASE_TILE;
+            const wx = u.x * ts + ts / 2, wz = u.y * ts + ts / 2;
+            let feet = NaN;
+            try {
+                if (ThreeRenderer.getUnitWorldPos && ThreeRenderer.getUnitWorldPos(u.id, _clearOpenPos)
+                    && Math.hypot(_clearOpenPos[0] - wx, _clearOpenPos[2] - wz) < ts * 0.75) feet = +_clearOpenPos[1];
+            } catch (e) { feet = NaN; }
+            if (!Number.isFinite(feet)) feet = camera._naturalElevAt(u.x, u.y) - ts * 0.55;
+            let h = 0;
+            try { h = ThreeRenderer.getUnitVisualHeight ? (+ThreeRenderer.getUnitVisualHeight(u.id) || 0) : 0; } catch (e) { h = 0; }
+            if (!(h > 0)) h = ts * 0.8;
+            return [wx, feet + h * 0.2, wz, wx, feet + h * 0.5, wz, wx, feet + h * 0.85, wz];
+        }
+        const CLEAR_OPEN_PTS = 3;   // sight points a body
+        /* what one heading costs: 0 = every body seen and the picture open; the turn from the asked heading added */
+        function _clearOpenCost(F, subs, yaw, tilt, dist, tanV, tanH, stopAt) {
+            if (!(stopAt >= 0)) stopAt = Infinity;
+            const ts = CONFIG.tileSize || BASE_TILE, D2R = Math.PI / 180;
+            const t = tilt * D2R, y = yaw * D2R, sT = Math.sin(t), cT = Math.cos(t), sY = Math.sin(y), cY = Math.cos(y);
+            const dx = -sT * sY, dy = -cT, dz = -sT * cY;
+            const ex = F.x - dist * dx, ez = F.z - dist * dz;
+            let ey = F.y - dist * dy;
+            /* the hand orbit's two floors: the focal's own footing and the room's drawn ground past the board */
+            const etx = Math.floor(ex / ts), etz = Math.floor(ez / ts);
+            let offG = -Infinity;
+            if (etx < 0 || etz < 0 || etx >= bw() || etz >= bh()) { try { const g = ThreeRenderer.roomGroundAt ? ThreeRenderer.roomGroundAt(ex, ez) : NaN; if (Number.isFinite(g)) offG = g; } catch (e) {} }
+            ey = Math.max(ey, F.ground + ts * 0.3, offG + ts * 0.3);
+            /* the lens inside a hill (the ground never fades): the whole picture is the hill */
+            let inHill = false;
+            if (etx >= 0 && etz >= 0 && etx < bw() && etz < bh() && typeof window._camSolidGroundPx === 'function') {
+                try { const g = window._camSolidGroundPx(etx, etz); if (Number.isFinite(g) && g > ey + ts * 0.05) inHill = true; } catch (e) {}
+            }
+            if (inHill) return { cost: CLEAR_OPEN.frameW + subs.reduce((a, b) => a + b.w, 0), ex, ey, ez, frame: 1, bodies: subs.map(() => 1) };
+            const pts = [];
+            for (const b of subs) pts.push(...b.pts);
+            /* the lens's height drifts with the rig (the drawn focal rides the field's own footing, a quarter square under the
+               controller's in a walked room, and eases): each line is read from three lenses, a tenth of a square over to
+               four tenths under, and the worst counts, so a line that only grazes a beam is no clear view */
+            const v = ThreeRenderer.lensSight(ex, ey - ts * 0.15, ez, pts);
+            if (!v) return null;
+            for (const dy of [-0.4, 0.1]) {
+                const v2 = ThreeRenderer.lensSight(ex, ey + ts * dy, ez, pts);
+                if (v2) for (let q = 0; q < v.length; q++) if (v2[q] > v[q]) v[q] = v2[q];
+            }
+            let cost = 0, k = 0;
+            const bodies = [];
+            for (const b of subs) { let hid = 0; for (let q = 0; q < CLEAR_OPEN_PTS; q++) hid += v[k++]; hid /= CLEAR_OPEN_PTS; bodies.push(+hid.toFixed(2)); cost += b.w * hid * hid; }
+            /* the bodies alone already cost more than the best heading so far: the picture's lines are not walked */
+            if (cost >= stopAt) return { cost, ex, ey, ez, frame: null, bodies };
+            const rx = cY, rz = -sY, ux = -cT * sY, uy = sT, uz = -cT * cY, fp = [];
+            for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
+                const ox = i * dist * tanH * 0.7, oy = j * dist * tanV * 0.6;
+                /* the line through that point of the picture, stopped short of where it meets the board's ground (the floor
+                   the picture should show there is no wall) */
+                let px = F.x + rx * ox + ux * oy - ex, py = F.y + uy * oy - ey, pz = F.z + rz * ox + uz * oy - ez;
+                const L = Math.hypot(px, py, pz) || 1; px /= L; py /= L; pz /= L;
+                let reach = L;
+                if (py < -1e-3) reach = Math.min(reach, (F.ground - ey) / py);
+                reach *= 0.85;
+                fp.push(ex + px * reach, ey + py * reach, ez + pz * reach);
+            }
+            const vf = ThreeRenderer.lensSight(ex, ey, ez, fp) || [];
+            let fr = 0; for (let q = 0; q < vf.length; q++) fr += vf[q];
+            fr /= 9;
+            cost += CLEAR_OPEN.frameW * fr * fr;   // (squared: a wall at the side of a tight room is no wall over the picture)
+            return { cost, ex, ey, ez, frame: +fr.toFixed(2), bodies };
+        }
+        /* the heading (and, with `tilts`, the pitch) nearest the asked one whose frame sees its bodies; `subs` = [{ u, w }] */
+        function _clearOpenPick(focal, yaw0, tilt0, zoom, subs, tilts, why) {
+            /* (the opening's snap happens whatever the mouse does: a cursor resting on the screen's edge is an edge pan, and
+               that left the fight's first view unchecked) */
+            if (!_clearOpenOn() || (why !== 'opening' && (state._userPanning || state._userOrbiting))) {
+                (window.__clearOpenLog = window.__clearOpenLog || []).push({ why: why + ' off', yaw0: Math.round(yaw0), here: { cost: -1, frame: -1, bodies: [] }, off: [!!window.EW_NO_CLEAR_OPENING, state.phase, !!(typeof ThreeRenderer !== 'undefined' && ThreeRenderer.isActive && ThreeRenderer.isActive()), !!state._userPanning, !!state._userOrbiting].join(',') });
+                if (window.__clearOpenLog.length > 20) window.__clearOpenLog.shift();
+                return null;
+            }
+            const t0 = performance.now(), ts = CONFIG.tileSize || BASE_TILE;
+            const bd = ThreeCamera.getBaseDist(), dist = bd / Math.max(0.05, zoom || 1);
+            if (!(dist > 0)) return null;
+            const fov = (ThreeCamera.getFOV ? ThreeCamera.getFOV() : 45) * Math.PI / 360, tanV = Math.tan(fov);
+            const tanH = tanV * Math.max(1, (window.innerWidth || 16) / Math.max(1, window.innerHeight || 9));
+            const fx = Math.round(focal.x), fy = Math.round(focal.y);
+            const ground = (typeof window._camGroundPx === 'function') ? (+window._camGroundPx(fx, fy) || 0) : 0;
+            const F = { x: focal.x * ts + ts / 2, z: focal.y * ts + ts / 2, y: camera._naturalElevAt(focal.x, focal.y), ground };
+            if (!(F.y > ground)) F.y = ground + ts * 0.55;
+
+            const S = [];
+            for (const s of subs) { if (s && s.u && !s.u.dead) S.push({ id: s.u.id, w: s.w, pts: _clearOpenBodyPts(s.u) }); }
+            const here = _clearOpenCost(F, S, yaw0, tilt0, dist, tanV, tanH);
+            if (!here) return null;
+            const rec = { why, at: Math.round(performance.now()), yaw0: Math.round(yaw0), tilt0: Math.round(tilt0), here: { cost: +here.cost.toFixed(2), frame: here.frame, bodies: here.bodies }, tried: 1 };
+            window.__clearOpening = rec;
+            (window.__clearOpenLog = window.__clearOpenLog || []).push(rec); if (window.__clearOpenLog.length > 20) window.__clearOpenLog.shift();
+            if (here.cost <= CLEAR_OPEN.keep) { rec.kept = true; rec.ms = +(performance.now() - t0).toFixed(1); return null; }
+            /* the candidates, cheapest turn first: a pick can stop once nothing left can beat it */
+            const cands = [];
+            const TL = (tilts && tilts.length) ? tilts : [0];
+            for (const dt of TL) {
+                const tilt = Math.max(30, Math.min(REST_TILT_MAX, tilt0 + dt));
+                for (let d = 0; d <= 180; d += CLEAR_OPEN.yawStep) {
+                    for (const sg of (d === 0 || d === 180) ? [1] : [1, -1]) {
+                        if (d === 0 && dt === 0) continue;
+                        cands.push({ yaw: yaw0 + sg * d, tilt, pre: CLEAR_OPEN.turnW * (d / 180) * 2 + CLEAR_OPEN.tiltW * Math.abs(tilt - tilt0) / 12 });
+                    }
+                }
+            }
+            cands.sort((a, b) => a.pre - b.pre);
+            let best = { yaw: yaw0, tilt: tilt0, total: here.cost, q: here };
+            for (const c of cands) {
+                if (c.pre >= best.total) break;
+                if (performance.now() - t0 > CLEAR_OPEN.budgetMs) { rec.budget = true; break; }
+                const q = _clearOpenCost(F, S, c.yaw, c.tilt, dist, tanV, tanH, best.total - c.pre);
+                rec.tried++;
+                if (!q) continue;
+                const total = q.cost + c.pre;
+                if (total < best.total - 1e-3) best = { yaw: c.yaw, tilt: c.tilt, total, q };
+            }
+            rec.ms = +(performance.now() - t0).toFixed(1);
+            rec.pick = { yaw: Math.round(((best.yaw % 360) + 360) % 360), tilt: Math.round(best.tilt), cost: +best.q.cost.toFixed(2), frame: best.q.frame, bodies: best.q.bodies };
+            if (best.yaw === yaw0 && best.tilt === tilt0) return null;
+            return { yaw: ((best.yaw % 360) + 360) % 360, tilt: best.tilt };
+        }
+        /* a turn's frame: the unit, and the nearest foe the viewer sees within 6 squares */
+        function _clearTurnYaw(unit, yaw) {
+            try {
+                if (!unit || !Number.isFinite(yaw) || !_clearOpenOn()) return yaw;
+                const tilt = Math.min(camera._restTilt ?? DEFAULT_BOARD_TILT, REST_TILT_MAX);
+                const zoom = Math.min(getRestZoom(), getTurnFrameZoomCap(unit));
+                const subs = [{ u: unit, w: 3 }];
+                let foe = null, fd = 7;
+                for (const e of (state.units || [])) {
+                    if (!e || e.dead || e._benched || !sidesHostile(e.player, unit.player)) continue;
+                    const d = Math.max(Math.abs(e.x - unit.x), Math.abs(e.y - unit.y));
+                    if (d >= fd) continue;
+                    if (typeof _isTileVisibleToViewer === 'function' && !_isTileVisibleToViewer(e.x, e.y)) continue;
+                    fd = d; foe = e;
+                }
+                if (foe) subs.push({ u: foe, w: 0.8 });
+                const p = _clearOpenPick({ x: unit.x, y: unit.y }, yaw, tilt, zoom, subs, null, 'turn ' + unit.id);
+                return p ? p.yaw : yaw;
+            } catch (e) { console.warn('[CAM] the clear opening failed — the turn keeps its heading', e); return yaw; }
+        }
+        window._clearOpenPick = _clearOpenPick; window._clearTurnYaw = _clearTurnYaw;
 
         function getAttackArc(attacker, defender) {
             if (!attacker || !defender) return 'front';
@@ -22648,7 +22809,6 @@
         function _dcEligible(unit) {
             if (window.EW_NO_DEATH_CAM || !unit) return false;
             if (state.phase !== 'battle' || _skipVisuals() || state.cameraDisabled) return false;
-            if (typeof window._isStrikeRT === 'function' && window._isStrikeRT()) return false;
             if (!window.ThreeSplitscreen || !ThreeSplitscreen.isAvailable()) return false;
             if (Date.now() < _dcFinisherUntil) return false;
             try { if (typeof isCinematicPresent === 'function' && isCinematicPresent()) return false; } catch (err) {}
@@ -33260,9 +33420,7 @@
                 /* Auto-release the cine TPS rig the moment no cinematic shot
                    owns the camera AND no contextual hold wants it — every
                    restore/reset/interrupt path clears _cineShotId, so none of
-                   them needs to know the rig exists. (_tpsSubject is left
-                   alone when Strike Mode's per-frame controller owns it via
-                   _tpsCollide.) */
+                   them needs to know the rig exists. */
                 /* THE HELD FRAME (2026-11-09, recorded with the Action Cam on): a shot that ENDED while its last slow
                    drift was still turning (or whose held frame got a wheel notch) lost the rig on the very next
                    frame, with the pose still the shot's: the board rig read "pitch 84, zoom 4.5" as a ground-level
@@ -33280,7 +33438,7 @@
                     if (!_heldFrame) {
                     this._cineTps = false;
                     this._cineLiveGen = -1;
-                    if (!this._tpsCollide) this._tpsSubject = null;
+                    this._tpsSubject = null;
                     /* A sniper POV that ended with its shot hands the eye,
                        the hidden model and the FOV back (cineSniperPov). */
                     if (this._cineFpOwned) { try { _cineFpRelease(); } catch (e) {} }
@@ -33868,7 +34026,7 @@
                 if (typeof window !== 'undefined' && window.EW_NO_SHOT_LENS) return false;
                 if (state.phase !== 'battle' || state._fullMapOverview) return false;
                 const pre = this._preCineView;
-                const rig = !!(this._cineTps && !this._tpsHold && !this._tpsCollide);
+                const rig = !!(this._cineTps && !this._tpsHold);
                 if (!pre && !rig && this._cineShotId == null) return false;
                 const tilt = pre ? Math.min(pre.tilt, REST_TILT_MAX) : this._restTilt;
                 const yaw = pre ? pre.yaw : this._restYaw;
@@ -34766,7 +34924,6 @@
                    host's round advance (_setRoundAdvance) and rides the snapshot, so the guest gets the same rule. */
                 if (state._eorLive && state._blitzActiveUnitId == null) return true;
                 const _rt = (typeof window._isSimulMode === 'function' && window._isSimulMode())
-                    || (typeof window._isStrikeRT === 'function' && window._isStrikeRT())
                     || (typeof _mdLockstepActive === 'function' && _mdLockstepActive());
                 if (!_rt) {
                     const bu = state._blitzActiveUnitId != null ? unitFromId(state._blitzActiveUnitId) : null;
@@ -35382,7 +35539,6 @@
         const CONFIRM_FRAME_MIN_HALF = 1.5;   // the range fit never frames tighter than ±3 tiles: the CONFIRM step ±1.5
         function _frameQuickAoeConfirm(unit, spell, x, y, fromId) {
             if (!unit || !spell || !Number.isFinite(x) || !Number.isFinite(y)) return false;
-            if (typeof window._shooterCamOwns === 'function' && window._shooterCamOwns()) return false;
             const tgt = fromId != null ? (state.units || []).find(u => u.id === fromId && !u.dead) : null;
             if (!_fogCamAllSeen(unit, ...(tgt ? [tgt] : []))) return false;
             const hAt = (tx, ty) => (typeof getHeightAt === 'function') ? (getHeightAt(tx, ty) || 0) : 0;
@@ -35399,7 +35555,6 @@
         }
         function _frameQuickAoePlace(unit, spell) {
             if (!unit || !spell) return false;
-            if (typeof window._shooterCamOwns === 'function' && window._shooterCamOwns()) return false;
             if (!_fogCamAllSeen(unit)) return false;
             _frameSpellTilePick(unit, _tilePickTiles(unit, 'spell', spell), spell.range || 3);
             return true;
@@ -35691,2879 +35846,6 @@
         window.getFollowCamTilt = getFollowCamTilt;
         window.getFollowCamZoom = getFollowCamZoom;
         window.getFollowCamYaw = getFollowCamYaw;
-
-        /* ═══════════════════════════════════════════════════════════════════
-           SHOOTER CONTROLS — experimental third-person control layer
-           ═══════════════════════════════════════════════════════════════════
-           Active in the 'shooter' game mode (MULTIPLAYER_MODES.shooter,
-           isShooter flag) and in the Mystery Dungeon hub free-roam. The design
-           goal: drive the EXISTING battle engine (WASD provisional stepping in
-           ui.js, setTool/clickTile targeting, blitz turns) through modern
-           third-person controls, so nothing about the rules changes — only how
-           the player physically plays:
-
-           - Camera: behind-the-unit orbit rig driven per-frame through
-             camera.snap() (fast-smoothing path). Mouse look via Pointer Lock
-             (click the board to grab, ESC releases). Right stick on a pad.
-           - Movement: CONTINUOUS, like the Guild Hub — the renderer's
-             free-roam walker drives the model in float coordinates with real
-             walk/run clips, camera-relative to the mouse-look yaw. The
-             turn-based economy is preserved by FENCING the walk to the unit's
-             reachable move tiles (ui.js _initWasdState ring 1 — one move
-             action) and letting the stock provisional-move commit bill 1 AP
-             for wherever the player stopped when they cast / attack / end.
-           - Aiming: a fixed reticle above screen centre; every frame it runs
-             the renderer's real hover pipeline (range/AoE previews track it),
-             and LMB runs the real click pipeline at the reticle. 1-9 arm
-             spells (auto-committing any provisional walk — ui.js wrappers),
-             LMB with no spell armed is basic attack, RMB/Q cancels aim.
-           - Turn flow: untouched. AP drains through the stock actions and the
-             engine auto-advances; during AI turns the layer releases the
-             camera so the stock framing shows the enemy acting.
-           While it owns the camera every competing writer must yield — they
-           check window._shooterCamOwns() (ui.js focus pans, EWPad camera,
-           _mdFreeRoamCam) or are cancelled by the per-frame snap (tweens). */
-        const ShooterControls = (function () {
-            const LOOK_SENS = 0.16;            // deg of yaw per px of mouse travel
-            const PAD_LOOK_DEG = 175;          // deg/sec at full right-stick
-            /* PITCH is stored relative to the horizon: 0 = dead level,
-               negative = aiming down at the ground, positive = craning up at
-               the sky. The engine's tilt convention (three-camera.js: 0 =
-               straight down, 90 = level, >90 = up) is derived as
-               tilt = 90 + pitch at the single point the camera is driven, so
-               a sign error has exactly one place to hide. Standard mapping:
-               mouse up = look up (window.EW_INVERT_LOOK_Y = true flips it). */
-            const PITCH_MIN = -62, PITCH_MAX = 55, PITCH_DEFAULT = -14;
-            const AIM_Y_FRAC = 0.50;           // reticle: dead centre, exactly on the aim ray
-            const ZOOM_STEP = 1.08, ZMULT_MIN = 0.6, ZMULT_MAX = 1.9;
-            /* Camera boom length in TILES — a FIXED world distance, so the
-               shot frames a character identically on every map. (The old
-               getDefaultZoom()-derived distance scaled with board size: big
-               map = far camera, small map = close camera.) */
-            const DIST_TILES = 4.2;
-            /* Over-the-shoulder: the orbit focal is pushed to screen-right so
-               the character rides left-of-centre and the reticle has a clear
-               lane, like every modern third-person shooter. */
-            const SHOULDER_TILES = 0.55;
-
-            let yaw = 0, pitch = PITCH_DEFAULT, zoomMult = 1.0;
-            let locked = false;
-            let _strikeLockReleasedAt = 0;   /* Phase 8 (2026-09-14): when WE let the lock go (mode end, pause) — a loss outside that window is the player's ESC, which the browser eats */
-            let heldDirs = {};                 // kb w/a/s/d currently held
-            let runHeld = false;               // shift
-            let padVec = null;                 // left stick {x, y}
-            let roamOn = false;                // battle free-roam walker running
-            let aimDropT = 0;                  // throttle for move-cancels-aim
-            let holdUntil = 0;                 // entry tween grace — skip per-frame snaps
-            let lastOwn = false, lastUnitId = null;
-            let lastPickT = 0, lastPick = null;
-            let suppressClickUntil = 0;        // swallow the click that grabbed pointer lock
-            let selSlot = 0;                   // hotbar cursor: 0 = basic attack, 1..n = abilities
-            let reticleEl = null, hintEl = null, barEl = null, previewEl = null, barKey = '';
-            let fireHeld = false;              // RT: LMB held → auto-fire when ready
-            let adsHeld = false;               // RT: RMB held → aim-down-sights
-            let scoreHeld = false;             // RT: Tab held → scoreboard
-            let prevFov = 0;                   // FOV to restore when the mode releases
-            let _padRtPrev = false;            // RT: pad right-trigger edge detect
-
-            function _clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
-
-            /* ── Strike Mode real-time gate: the full shooter game (no turns).
-               Everything below that forks on _rt() leaves the turn-based
-               control scheme byte-identical when this is false. ── */
-            function _rt() {
-                return typeof window._isStrikeRT === 'function' && window._isStrikeRT();
-            }
-
-            /* ── Player settings: mouse sensitivity / invert / FOV / keybinds.
-               Persisted in localStorage; the Settings→Controls UI (ui.js)
-               writes through window.StrikeControlsConfig. Binds use e.code
-               (layout-independent) plus 'Mouse0/1/2/3/4' for mouse buttons. ── */
-            const STRIKE_OPTS_KEY = 'ew_strikeOpts';
-            const STRIKE_BINDS_KEY = 'ew_strikeBinds';
-            /* viewMode: 'first' (default — FPS eye camera, own model hidden)
-               or 'third' (the classic over-the-shoulder TPS boom). Toggled
-               live with the 'view' bind (V) or in Settings → Controls. */
-            const STRIKE_DEFAULT_OPTS = { sens: 0.16, adsSensMult: 0.6, invertY: false, fov: 55, viewMode: 'first' };
-            const STRIKE_DEFAULT_BINDS = {
-                forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD',
-                sprint: 'ShiftLeft', jump: 'Space', view: 'KeyV',
-                fire: 'Mouse0', aim: 'Mouse2', scoreboard: 'Tab',
-                slot1: 'Digit1', slot2: 'Digit2', slot3: 'Digit3', slot4: 'Digit4',
-                slot5: 'Digit5', slot6: 'Digit6', slot7: 'Digit7', slot8: 'Digit8', slot9: 'Digit9',
-            };
-            const STRIKE_BIND_LABELS = {
-                forward: 'Move Forward', back: 'Move Back', left: 'Strafe Left', right: 'Strafe Right',
-                sprint: 'Sprint', jump: 'Jump', view: 'Toggle 1st/3rd Person',
-                fire: 'Fire / Cast', aim: 'Aim (ADS)', scoreboard: 'Scoreboard',
-                slot1: 'Ability 1', slot2: 'Ability 2', slot3: 'Ability 3', slot4: 'Ability 4',
-                slot5: 'Ability 5', slot6: 'Ability 6', slot7: 'Ability 7', slot8: 'Ability 8', slot9: 'Ability 9',
-            };
-            let _strikeOpts = null, _strikeBinds = null;
-            function _loadStrikeCfg() {
-                if (!_strikeOpts) {
-                    try { _strikeOpts = Object.assign({}, STRIKE_DEFAULT_OPTS, JSON.parse(localStorage.getItem(STRIKE_OPTS_KEY) || '{}')); }
-                    catch (e) { _strikeOpts = Object.assign({}, STRIKE_DEFAULT_OPTS); }
-                }
-                if (!_strikeBinds) {
-                    try { _strikeBinds = Object.assign({}, STRIKE_DEFAULT_BINDS, JSON.parse(localStorage.getItem(STRIKE_BINDS_KEY) || '{}')); }
-                    catch (e) { _strikeBinds = Object.assign({}, STRIKE_DEFAULT_BINDS); }
-                }
-            }
-            function _sOpt(k) { _loadStrikeCfg(); return _strikeOpts[k]; }
-            function _sBind(k) { _loadStrikeCfg(); return _strikeBinds[k]; }
-            /* first-person active? (RT only — the turn-based scheme keeps TPS) */
-            function _fpWanted() { return _rt() && _sOpt('viewMode') !== 'third'; }
-            function _toggleViewMode() {
-                const next = _sOpt('viewMode') === 'third' ? 'first' : 'third';
-                window.StrikeControlsConfig.setOpt('viewMode', next);
-                try { if (typeof window._ewToast === 'function') window._ewToast(next === 'first' ? 'FIRST-PERSON VIEW' : 'THIRD-PERSON VIEW', 1000); } catch (e) {}
-                try { window._ewControlsRerender && window._ewControlsRerender(); } catch (e) {}
-            }
-            /* action id for a KeyboardEvent.code / 'MouseN' string, or null */
-            function _bindAction(code) {
-                _loadStrikeCfg();
-                for (const a in _strikeBinds) { if (_strikeBinds[a] === code) return a; }
-                return null;
-            }
-            window.StrikeControlsConfig = {
-                labels: STRIKE_BIND_LABELS,
-                defaults: { opts: STRIKE_DEFAULT_OPTS, binds: STRIKE_DEFAULT_BINDS },
-                getOpts() { _loadStrikeCfg(); return Object.assign({}, _strikeOpts); },
-                setOpt(k, v) {
-                    _loadStrikeCfg();
-                    _strikeOpts[k] = v;
-                    try { localStorage.setItem(STRIKE_OPTS_KEY, JSON.stringify(_strikeOpts)); } catch (e) {}
-                    if (k === 'fov' && _owns() && _rt()) { try { ThreeCamera.setFOV(v); } catch (e) {} }
-                },
-                getBinds() { _loadStrikeCfg(); return Object.assign({}, _strikeBinds); },
-                setBind(action, code) {
-                    _loadStrikeCfg();
-                    /* steal the code from any action already using it */
-                    for (const a in _strikeBinds) { if (_strikeBinds[a] === code && a !== action) _strikeBinds[a] = ''; }
-                    _strikeBinds[action] = code;
-                    try { localStorage.setItem(STRIKE_BINDS_KEY, JSON.stringify(_strikeBinds)); } catch (e) {}
-                },
-                resetBinds() {
-                    _strikeBinds = Object.assign({}, STRIKE_DEFAULT_BINDS);
-                    try { localStorage.setItem(STRIKE_BINDS_KEY, JSON.stringify(_strikeBinds)); } catch (e) {}
-                },
-                resetOpts() {
-                    _strikeOpts = Object.assign({}, STRIKE_DEFAULT_OPTS);
-                    try { localStorage.setItem(STRIKE_OPTS_KEY, JSON.stringify(_strikeOpts)); } catch (e) {}
-                },
-                /* pretty label for a bind code shown on the buttons */
-                glyph(code) {
-                    if (!code) return '—';
-                    if (code === 'Mouse0') return 'LMB';
-                    if (code === 'Mouse1') return 'MMB';
-                    if (code === 'Mouse2') return 'RMB';
-                    if (code.indexOf('Mouse') === 0) return 'M' + code.slice(5);
-                    return code.replace(/^Key/, '').replace(/^Digit/, '').replace(/^Arrow/, '')
-                        .replace('ShiftLeft', 'L-SHIFT').replace('ShiftRight', 'R-SHIFT')
-                        .replace('ControlLeft', 'L-CTRL').replace('ControlRight', 'R-CTRL')
-                        .replace('AltLeft', 'L-ALT').replace('AltRight', 'R-ALT')
-                        .toUpperCase();
-                },
-            };
-
-            function _battleActive() {
-                if (state.phase !== 'battle' || state.winner) return false;
-                if (typeof window._isShooterMode !== 'function' || !window._isShooterMode()) return false;
-                /* the TPS rig is meaningless without the 3D renderer — hand
-                   the stock camera back rather than snapping a diorama board
-                   around a walker that can't exist */
-                try {
-                    return typeof ThreeRenderer !== 'undefined' && ThreeRenderer.isActive && ThreeRenderer.isActive();
-                } catch (e) { return false; }
-            }
-            function _hubActive() {
-                /* the GUILD HUB roam specifically — the battle roam also runs
-                   through hubFreeRoam, so gate on the dungeon-hub state or the
-                   ownership/stop logic can never tell the two apart */
-                try {
-                    return typeof window._isDungeonMode === 'function' && window._isDungeonMode()
-                        && state._mdPhase === 'hub'
-                        && typeof ThreeRenderer !== 'undefined' && ThreeRenderer.hubFreeRoam
-                        && ThreeRenderer.hubFreeRoam.active();
-                } catch (e) { return false; }
-            }
-            function _enabled() { return _battleActive() || _hubActive(); }
-
-            function _localUnit() {
-                if (!_battleActive()) return null;
-                if (_rt()) {
-                    /* real-time: YOUR character is always the live unit — no
-                       blitz turn to wait for. Dead → null (respawn cam). */
-                    const pu = (typeof StrikeEngine !== 'undefined' && StrikeEngine.playerUnit)
-                        ? StrikeEngine.playerUnit() : null;
-                    return (pu && !pu.dead && !pu._dying) ? pu : null;
-                }
-                const id = state._blitzActiveUnitId;
-                if (id == null) return null;
-                const u = state.units.find(un => un.id === id && !un.dead);
-                if (!u) return null;
-                if (state.controllers?.[u.player] !== CTRL.LOCAL) return null;
-                if (state.autoPlayers?.[u.player]) return null;
-                return u;
-            }
-
-            function _owns() {
-                if (state.cameraDisabled || state._fullMapOverview) return false;
-                if (_hubActive()) return true;
-                /* real-time: own the camera for the WHOLE match — including
-                   while dead (the respawn overlay counts down over the
-                   corpse-cam; stock framing never takes over mid-match) */
-                if (_rt() && _battleActive()) return true;
-                return !!_localUnit();
-            }
-            window._shooterCamOwns = _owns;
-
-            function _inputAllowed(target) {
-                return !(window._NET && window._NET.online && (window._NET._recovering || window._NET._recoveryFailed)) && _owns() && typeof ThreeRenderer !== 'undefined'
-                    && ThreeRenderer.hubFreeRoam.inputAllowed(target);
-            }
-            function _clearInput(releaseLock) {
-                heldDirs = {}; runHeld = false; padVec = null;
-                fireHeld = false; adsHeld = false; _padRtPrev = false;
-                suppressClickUntil = 0;
-                _rtJump(false);
-                try { ThreeRenderer.hubFreeRoam.clearInput(); } catch (e) {}
-                if (scoreHeld) {
-                    scoreHeld = false;
-                    try { if (typeof StrikeEngine !== 'undefined' && StrikeEngine.showScoreboard) StrikeEngine.showScoreboard(false); } catch (e) {}
-                }
-                if (releaseLock && locked) {
-                    locked = false;
-                    _strikeLockReleasedAt = performance.now();
-                    if (document.pointerLockElement === _canvas()) {
-                        try { document.exitPointerLock(); } catch (e) {}
-                    }
-                }
-            }
-            function _acceptInput(target) {
-                if (_inputAllowed(target)) return true;
-                _clearInput(true);
-                return false;
-            }
-
-            function _canvas() {
-                try {
-                    return (typeof ThreeRenderer !== 'undefined' && ThreeRenderer.getCanvas)
-                        ? ThreeRenderer.getCanvas() : null;
-                } catch (e) { return null; }
-            }
-            function _aimClient() {
-                const c = _canvas();
-                if (!c) return null;
-                const r = c.getBoundingClientRect();
-                if (!r.width || !r.height) return null;
-                return { x: r.left + r.width / 2, y: r.top + r.height * AIM_Y_FRAC };
-            }
-            /* the reticle is live under pointer lock OR when a pad is driving
-               (pad players never lock the pointer) */
-            function _aimActive() {
-                return locked || (window.EWInput && window.EWInput.device === 'pad');
-            }
-
-            function _zoom() {
-                /* ThreeCamera's orbit distance is baseDist/zoom — invert that
-                   so the boom is always DIST_TILES of world, map-independent.
-                   ADS pulls the boom in for an over-the-shoulder tight aim. */
-                const ts = CONFIG.tileSize || BASE_TILE;
-                const base = (typeof ThreeCamera !== 'undefined' && ThreeCamera.getBaseDist)
-                    ? ThreeCamera.getBaseDist() : 800;
-                /* ADS boom pull-in is a THIRD-person affordance; first person
-                   zooms with FOV instead (see the _frame FOV block). */
-                const dist = DIST_TILES * (adsHeld && _rt() && !_fpWanted() ? 0.62 : 1);
-                return _clamp(base * zoomMult / (ts * dist), 0.15, 10.0);
-            }
-            /* board-space over-the-shoulder focal for a subject at t {x,y} */
-            function _shoulderFocal(t) {
-                const psi = yaw * Math.PI / 180;
-                const rX = Math.cos(psi), rY = -Math.sin(psi);   // screen-right on the board
-                const k = SHOULDER_TILES / Math.max(0.5, zoomMult);
-                return { x: t.x + rX * k, y: t.y + rY * k };
-            }
-            /* Shoulder height of the CURRENT model, in world units — measured
-               from the renderer's real rendered height so a fairy and a
-               bigfoot get the exact same over-the-shoulder framing (short
-               model = lower pivot = lower camera, same angle + distance). */
-            let _liftUnitId = null, _liftVal = 0;
-            function _headLift(u) {
-                const ts = CONFIG.tileSize || BASE_TILE;
-                const id = u ? u.id : null;
-                if (id !== _liftUnitId || !_liftVal) {
-                    _liftUnitId = id;
-                    let h = ts * 0.95;
-                    try {
-                        if (id != null && typeof ThreeRenderer !== 'undefined' && ThreeRenderer.getUnitVisualHeight) {
-                            h = ThreeRenderer.getUnitVisualHeight(id) || h;
-                        }
-                    } catch (e) {}
-                    _liftVal = h * 0.8;
-                }
-                return _liftVal;
-            }
-            /* the unit under the camera — the battle walker's unit, or the
-               hub roamer */
-            function _camUnit() {
-                const u = _localUnit();
-                if (u) return u;
-                /* real-time death cam: anchor on the corpse until respawn */
-                if (_rt() && typeof StrikeEngine !== 'undefined' && StrikeEngine.playerUnit) {
-                    const pu = StrikeEngine.playerUnit();
-                    if (pu) return pu;
-                }
-                try {
-                    const uid = ThreeRenderer.hubFreeRoam.uid && ThreeRenderer.hubFreeRoam.uid();
-                    if (uid != null) return (state.units || []).find(x => x.id === uid) || null;
-                } catch (e) {}
-                return null;
-            }
-            function _camTarget() {
-                /* while ANY free-roam walker runs (hub or battle) the camera
-                   follows the smooth float position, not the tile snap */
-                try {
-                    if (typeof ThreeRenderer !== 'undefined' && ThreeRenderer.hubFreeRoam.active()) {
-                        const p = ThreeRenderer.hubFreeRoam.pos && ThreeRenderer.hubFreeRoam.pos();
-                        if (p) return { x: p.x, y: p.y };
-                    }
-                } catch (e) {}
-                if (_hubActive()) {
-                    const p = state._freeRoamPos;
-                    return p ? { x: p.x, y: p.y } : null;
-                }
-                const u = _localUnit();
-                if (u) return { x: u.x, y: u.y };
-                /* real-time death cam: hold on where the player fell */
-                if (_rt() && typeof StrikeEngine !== 'undefined' && StrikeEngine.playerUnit) {
-                    const pu = StrikeEngine.playerUnit();
-                    if (pu) return { x: pu._dyingX != null ? pu._dyingX : pu.x, y: pu._dyingY != null ? pu._dyingY : pu.y };
-                }
-                return null;
-            }
-
-            /* ── ownership transitions ── */
-            function _enterShot(unit) {
-                const t = _camTarget();
-                if (!t) return;
-                yaw = (unit && typeof getFollowCamYaw === 'function')
-                    ? getFollowCamYaw(unit, camera.yaw) : camera.yaw;
-                pitch = _clamp(pitch || PITCH_DEFAULT, PITCH_MIN, PITCH_MAX);
-                camera._tpsSubject = { x: t.x, y: t.y };
-                camera._tpsHeadLift = _headLift(unit || _camUnit());
-                const f = _shoulderFocal(t);
-                camera.moveTo({
-                    x: f.x, y: f.y, zoom: _zoom(), tilt: 90 + pitch, yaw: yaw,
-                    duration: 420, easing: 'easeInOut',
-                    _allowZoomChange: true, _bypassCap: true
-                });
-                holdUntil = performance.now() + 440;
-            }
-            function _onOwnChange(own) {
-                if (own) {
-                    /* an interrupted right-stick orbit can leave the hand-pan
-                       flag set — it would freeze the focal height under us */
-                    state._userPanning = false;
-                    /* stand down the legacy board camera: right-drag pan and
-                       middle-drag orbit (state.js) gate on this flag */
-                    state.thirdPersonCamera = true;
-                    if (typeof camera !== 'undefined' && camera) camera._tpsCollide = true;
-                    selSlot = 0;
-                    /* Strike real-time: apply the player's FOV setting for the
-                       whole match; remember the stock FOV to hand back. */
-                    if (_rt()) {
-                        try {
-                            if (typeof ThreeCamera !== 'undefined' && ThreeCamera.getFOV) {
-                                if (!prevFov) prevFov = ThreeCamera.getFOV();
-                                ThreeCamera.setFOV(_sOpt('fov') || 55);
-                            }
-                        } catch (e) {}
-                    }
-                    _enterShot(_localUnit());
-                } else {
-                    _clearInput(true);
-                    if (prevFov) {
-                        try { if (typeof ThreeCamera !== 'undefined' && ThreeCamera.setFOV) ThreeCamera.setFOV(prevFov); } catch (e) {}
-                        prevFov = 0;
-                    }
-                    state.thirdPersonCamera = false;
-                    if (!_hubActive()) _stopRoam();
-                    /* hand the stock camera back exactly as we found it */
-                    window._ewFpHideUid = null;
-                    if (typeof camera !== 'undefined' && camera) {
-                        camera._tpsCollide = false;
-                        camera._tpsSubject = null;
-                        camera._fpEye = false;
-                    }
-                    try { if (typeof ThreeRenderer !== 'undefined' && ThreeRenderer.setUnderfootTile) ThreeRenderer.setUnderfootTile(-1, -1); } catch (e) {}
-                }
-            }
-
-            /* ── pointer lock ── */
-            function _requestLock() {
-                if (!_acceptInput()) return;
-                const c = _canvas();
-                if (c && c.requestPointerLock) { try { c.requestPointerLock(); } catch (e) {} }
-            }
-            document.addEventListener('pointerlockchange', () => {
-                /* OWN the lock only while this mode is live. The canvas is the
-                   renderer's shared element and the D.O.O.R. HQ walker locks
-                   the very same canvas for its mouse-look: reading any lock on
-                   it as ours made _frame's stale-lock release below kill the
-                   HQ's lock one frame after every grab, and the capture-phase
-                   mousemove swallow ate its aim — the lock/unlock churn (and
-                   the cursor warps it causes) was the HQ camera's 180° snap
-                   while walking (2026-09-05). */
-                const el = document.pointerLockElement;
-                const wasLocked = locked;
-                locked = !!el && el === _canvas() && _enabled();
-                if (!locked) _clearInput(false);
-                else if (!_inputAllowed()) _clearInput(true);
-                _refreshHud(true);
-                /* THE PAUSE (Phase 8, 2026-09-14): while the pointer is locked the browser
-                   consumes ESC to release it and the page never sees the key — so the
-                   pause menu could not be opened from the aim without a click the
-                   frozen cursor could not make. A lock we did not release ourselves
-                   (no mode end, no pause, within 1.5 s) is that ESC: open the pause menu. */
-                if (wasLocked && !locked && _enabled() && _owns() && performance.now() - _strikeLockReleasedAt > 1500
-                    && state.phase === 'battle' && !state.winner && !state.uiDialog && typeof window.togglePauseMenu === 'function') {
-                    setTimeout(() => { try { if (state.phase === 'battle' && !state.winner && !state.uiDialog) window.togglePauseMenu(); } catch (e) {} }, 0);
-                }
-            });
-
-            /* While locked, the OS cursor is frozen — swallow the raw pointer
-               stream in the CAPTURE phase so the renderer's hover/click
-               handlers never act on stale coordinates. */
-            window.addEventListener('mousemove', (e) => {
-                if (!_acceptInput(e.target) || !locked) return;
-                e.stopImmediatePropagation();
-                if (!_owns()) return;
-                /* sensitivity: player-tunable (Settings → Controls → Strike
-                   Mode); ADS drags slower for precise aim. */
-                const sens = (_sOpt('sens') || LOOK_SENS) * (adsHeld ? (_sOpt('adsSensMult') || 0.6) : 1);
-                /* mouse-right must turn the view RIGHT. In this engine a larger
-                   yaw rotates the gaze counter-clockwise (left), so mouse-right
-                   DECREASES yaw — the old `+=` was the inverted feel. */
-                yaw -= e.movementX * sens;
-                /* standard vertical: mouse up = look up (movementY is negative
-                   moving up, so subtracting raises pitch). Settings invert (or
-                   legacy EW_INVERT_LOOK_Y) flips it for flight-style players. */
-                const inv = (_sOpt('invertY') || window.EW_INVERT_LOOK_Y) ? -1 : 1;
-                pitch = _clamp(pitch - inv * e.movementY * sens, PITCH_MIN, PITCH_MAX);
-            }, true);
-
-            window.addEventListener('mousedown', (e) => {
-                if (!_acceptInput(e.target) || !_enabled()) return;
-                const c = _canvas();
-                if (!c) return;
-                if (!locked) {
-                    /* first click on the board = take control, nothing else */
-                    if (e.target === c && _owns()) {
-                        e.preventDefault(); e.stopImmediatePropagation();
-                        suppressClickUntil = performance.now() + 400;
-                        _requestLock();
-                    }
-                    return;
-                }
-                e.preventDefault(); e.stopImmediatePropagation();
-                if (_rt()) {
-                    /* rebindable mouse buttons: default LMB fire (held =
-                       auto-fire), RMB aim-down-sights */
-                    const act = _bindAction('Mouse' + e.button);
-                    if (act === 'fire') { fireHeld = true; _fire(); }
-                    else if (act === 'aim') { adsHeld = true; }
-                    else if (act && act.indexOf('slot') === 0) { _selectSlotRT(parseInt(act.slice(4), 10)); }
-                    else if (act === 'jump') { _rtJump(true); }
-                    else if (act === 'view') { _toggleViewMode(); }
-                    return;
-                }
-                if (e.button === 0) _fire();
-                else if (e.button === 2) _cancelAim();
-            }, true);
-            window.addEventListener('mouseup', (e) => {
-                const act = _bindAction('Mouse' + e.button);
-                if (act === 'fire') fireHeld = false;
-                else if (act === 'aim') adsHeld = false;
-                else if (act === 'jump') _rtJump(false);
-            }, true);
-            window.addEventListener('click', (e) => {
-                if (!_acceptInput(e.target)) return;
-                if (locked || performance.now() < suppressClickUntil) {
-                    if (_enabled()) { e.preventDefault(); e.stopImmediatePropagation(); }
-                }
-            }, true);
-            window.addEventListener('contextmenu', (e) => {
-                if (!_acceptInput(e.target)) return;
-                if (locked && _enabled()) { e.preventDefault(); e.stopImmediatePropagation(); }
-            }, true);
-            window.addEventListener('wheel', (e) => {
-                if (!_acceptInput(e.target) || !locked) return;
-                e.preventDefault(); e.stopImmediatePropagation();
-                /* Minecraft rules: the wheel scrolls the hotbar. Zoom (a
-                   much rarer need at a fixed TPS boom) moved to Ctrl+wheel
-                   and the pad triggers. */
-                if (e.ctrlKey || e.metaKey) {
-                    zoomMult = _clamp(zoomMult * (e.deltaY > 0 ? 1 / ZOOM_STEP : ZOOM_STEP), ZMULT_MIN, ZMULT_MAX);
-                    return;
-                }
-                if (_battleActive()) _scrollSelect(e.deltaY > 0 ? 1 : -1);
-            }, { capture: true, passive: false });
-
-            /* ── keyboard: held-dir tracking + spell hotkeys (battle only; the
-               hub free-roam has its own continuous key listeners) ── */
-            const DIR_ALIAS = { w: 'w', a: 'a', s: 's', d: 'd', arrowup: 'w', arrowleft: 'a', arrowdown: 's', arrowright: 'd' };
-            function _typing(e) {
-                const t = e.target?.tagName;
-                return t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT' || e.target?.isContentEditable;
-            }
-            /* RT jump channel (shared by keyboard + a rebound mouse button).
-               NOT gated on roamOn — setJump no-ops safely without a walker,
-               and the old gate ate the press whenever the roamOn flag went
-               stale (dash restart, respawn frame), leaving SPACE dead. */
-            function _rtJump(on) {
-                try {
-                    if (typeof ThreeRenderer !== 'undefined' && ThreeRenderer.hubFreeRoam.setJump) {
-                        ThreeRenderer.hubFreeRoam.setJump(!!on);
-                    }
-                } catch (er) {}
-            }
-            /* RT: which movement direction (if any) a KeyboardEvent maps to,
-               honouring the player's rebinds. Arrows always work as fallback. */
-            function _rtDirFor(e) {
-                const code = e.code || '';
-                if (code === _sBind('forward') || code === 'ArrowUp') return 'w';
-                if (code === _sBind('back') || code === 'ArrowDown') return 's';
-                if (code === _sBind('left') || code === 'ArrowLeft') return 'a';
-                if (code === _sBind('right') || code === 'ArrowRight') return 'd';
-                return null;
-            }
-
-            window.addEventListener('keydown', (e) => {
-                if (!_acceptInput(e.target) || !_battleActive()) return;
-                if (_rt()) {
-                    /* ── REAL-TIME key layout (all rebindable) ──
-                       move / sprint / jump / abilities / scoreboard. No end
-                       turn, no aim-cancel — those concepts don't exist here. */
-                    const code = e.code || '';
-                    const dk2 = _rtDirFor(e);
-                    if (dk2) { e.preventDefault(); e.stopImmediatePropagation(); heldDirs[dk2] = true; return; }
-                    if (code === _sBind('sprint') || e.key === 'Shift') { runHeld = true; return; }
-                    if (code === _sBind('jump')) {
-                        e.preventDefault(); e.stopImmediatePropagation();
-                        _rtJump(true);
-                        return;
-                    }
-                    if (code === _sBind('scoreboard')) {
-                        e.preventDefault(); e.stopImmediatePropagation();
-                        if (!scoreHeld) {
-                            scoreHeld = true;
-                            try { if (typeof StrikeEngine !== 'undefined' && StrikeEngine.showScoreboard) StrikeEngine.showScoreboard(true); } catch (er) {}
-                        }
-                        return;
-                    }
-                    const act = _bindAction(code);
-                    if (act && act.indexOf('slot') === 0 && !e.ctrlKey && !e.metaKey && !e.altKey) {
-                        e.preventDefault(); e.stopImmediatePropagation();
-                        _selectSlotRT(parseInt(act.slice(4), 10));
-                        return;
-                    }
-                    if (act === 'view') {
-                        e.preventDefault(); e.stopImmediatePropagation();
-                        if (!e.repeat) _toggleViewMode();
-                        return;
-                    }
-                    if (act === 'fire') { e.preventDefault(); e.stopImmediatePropagation(); fireHeld = true; _fire(); return; }
-                    if (act === 'aim') { e.preventDefault(); e.stopImmediatePropagation(); adsHeld = true; return; }
-                    return;   // everything else (ESC etc.) passes through to the stock handlers
-                }
-                const k = (e.key || '').toLowerCase();
-                const dk = DIR_ALIAS[k];
-                if (dk) {
-                    /* swallow the raw event so ui.js's tile-step handler never
-                       sees it — the held set feeds the continuous walker */
-                    e.preventDefault(); e.stopImmediatePropagation();
-                    heldDirs[dk] = true;
-                    return;
-                }
-                if (k === 'shift') { runHeld = true; return; }   // no swallow — nothing else uses it in battle
-                if (k === ' ' || k === 'spacebar') {
-                    /* SPACE = JUMP. Swallow it hard — ui.js binds bare SPACE
-                       to end-turn, which is the last thing a jump should do. */
-                    e.preventDefault(); e.stopImmediatePropagation();
-                    try {
-                        if (roamOn && typeof ThreeRenderer !== 'undefined' && ThreeRenderer.hubFreeRoam.setJump) {
-                            ThreeRenderer.hubFreeRoam.setJump(true);
-                        }
-                    } catch (er) {}
-                    return;
-                }
-                if (k === 'enter') {
-                    /* end turn moved here from SPACE (double-press confirm
-                       still handled by _ewRequestEndTurn) */
-                    e.preventDefault(); e.stopImmediatePropagation();
-                    _stopRoam();
-                    if (typeof window._ewRequestEndTurn === 'function') window._ewRequestEndTurn();
-                    return;
-                }
-                if (/^[1-9]$/.test(k) && !e.ctrlKey && !e.metaKey && !e.altKey) {
-                    e.preventDefault(); e.stopImmediatePropagation();
-                    _hotkeySpell(parseInt(k, 10) - 1);
-                    return;
-                }
-                if (k === 'q') { _cancelAim(); }
-            }, true);
-            window.addEventListener('keyup', (e) => {
-                if (_rt()) {
-                    const code = e.code || '';
-                    const dk2 = _rtDirFor(e);
-                    if (dk2) heldDirs[dk2] = false;
-                    if (code === _sBind('sprint') || e.key === 'Shift') runHeld = false;
-                    if (code === _sBind('jump')) _rtJump(false);
-                    if (code === _sBind('scoreboard') && scoreHeld) {
-                        scoreHeld = false;
-                        try { if (typeof StrikeEngine !== 'undefined' && StrikeEngine.showScoreboard) StrikeEngine.showScoreboard(false); } catch (er) {}
-                    }
-                    const act = _bindAction(code);
-                    if (act === 'fire') fireHeld = false;
-                    if (act === 'aim') adsHeld = false;
-                    return;
-                }
-                const k = (e.key || '').toLowerCase();
-                const dk = DIR_ALIAS[k];
-                if (dk) heldDirs[dk] = false;
-                if (k === 'shift') runHeld = false;
-                if (k === ' ' || k === 'spacebar') {
-                    try {
-                        if (typeof ThreeRenderer !== 'undefined' && ThreeRenderer.hubFreeRoam.setJump) {
-                            ThreeRenderer.hubFreeRoam.setJump(false);
-                        }
-                    } catch (er) {}
-                }
-            }, true);
-            window.addEventListener('blur', () => _clearInput(true));
-            window.addEventListener('gamepaddisconnected', () => _clearInput(false));
-            document.addEventListener('visibilitychange', () => { if (document.hidden) _clearInput(true); });
-            document.addEventListener('focusin', (e) => { if (!_inputAllowed(e.target)) _clearInput(true); }, true);
-
-            /* ── abilities ── */
-            function _abilityList(u) {
-                return [...(u.spells || []), ...(u._raceAbilities || [])];
-            }
-            function _spellUsable(u, sp) {
-                if (typeof canAffordSpell === 'function' && !canAffordSpell(u, sp)) return false;
-                if ((typeof getSpellMpCostFor === 'function'
-                    ? getSpellMpCostFor(u, sp) : (sp.cost || 0)) > (u.mp || 0)) return false;
-                return true;
-            }
-            /* Can this spell actually FIRE from the tile the player stands on
-               right now? (AP/MP/cooldown are _spellUsable's job — this is the
-               range/target half of "grey it out if it can't be cast from
-               here".) unit.x/y is the provisional walk position, so the
-               answer tracks the player as they run around. */
-            function _castableFromHere(u, sp) {
-                try {
-                    if (typeof isSpellSelfCast === 'function' && isSpellSelfCast(sp)) return true;
-                    if (typeof isSpellTileTargeted === 'function' && isSpellTileTargeted(sp)) {
-                        return typeof getSpellRangeTiles !== 'function'
-                            || getSpellRangeTiles(u, sp).length > 0;
-                    }
-                    if (typeof _getSpellValidTargets === 'function') {
-                        return _getSpellValidTargets(u, sp).length > 0;
-                    }
-                } catch (e) {}
-                return true;
-            }
-            /* ── Minecraft-style hotbar cursor ──
-               Slot 0 is the basic attack ("bare hands"); slots 1..n are the
-               abilities. The wheel / pad shoulders scroll the cursor across
-               EVERY slot (greyed ones included, so the preview can say WHY
-               they're dead); landing on a castable spell arms it, landing on
-               a dead one just previews it and drops any armed aim. */
-            function _curSlot(u) {
-                if (state.actionMode === 'spell' && state.selectedTool) {
-                    const i = _abilityList(u).findIndex(s => s.name === state.selectedTool);
-                    if (i >= 0) return i + 1;
-                }
-                return selSlot;
-            }
-            function _selectSlot(u, slot) {
-                selSlot = slot;
-                if (slot > 0) {
-                    const sp = _abilityList(u)[slot - 1];
-                    if (sp && _spellUsable(u, sp) && _castableFromHere(u, sp)) {
-                        if (!(state.actionMode === 'spell' && state.selectedTool === sp.name)) {
-                            _stopRoam();                 // plant feet on the current tile
-                            setTool('spell', sp.name);   // ui.js wrapper commits the walked distance (AP billed here)
-                        }
-                        _refreshHud(true);
-                        return;
-                    }
-                }
-                _cancelAim();                            // fists, or a dead slot: nothing armed
-                _refreshHud(true);
-            }
-            /* RT: hotbar selection is a pure weapon switch — nothing arms, no
-               tools, no AP. LMB fires whatever is held. */
-            function _selectSlotRT(slot) {
-                const u = _localUnit();
-                if (!u) return;
-                const n = _abilityList(u).length + 1;
-                if (slot < 0 || slot >= n) { if (typeof playErrorSfx === 'function') playErrorSfx(); return; }
-                selSlot = slot;
-                try { playSfx('uiCursorMove', { volume: 0.5 }); } catch (e) {}
-                _refreshHud(true);
-            }
-            function _scrollSelect(dir) {
-                const u = _localUnit();
-                if (!u || (!_rt() && state._actionExecuting)) return;
-                const n = _abilityList(u).length + 1;
-                const next = ((_curSlot(u) + dir) % n + n) % n;
-                if (_rt()) { _selectSlotRT(next); return; }
-                _selectSlot(u, next);
-            }
-            function _hotkeySpell(idx) {
-                const u = _localUnit();
-                if (!u || state._actionExecuting) return;
-                const sp = _abilityList(u)[idx];
-                if (!sp) { if (typeof playErrorSfx === 'function') playErrorSfx(); return; }
-                if (state.actionMode === 'spell' && state.selectedTool === sp.name) {
-                    _cancelAim(); _refreshHud(true); return;   // same key toggles off
-                }
-                selSlot = idx + 1;
-                if (!_spellUsable(u, sp)) {
-                    if (typeof playErrorSfx === 'function') playErrorSfx();
-                    if (typeof window._ewToast === 'function') window._ewToast('CANNOT CAST ' + String(sp.name || '').toUpperCase(), 1100);
-                    _refreshHud(true);
-                    return;
-                }
-                if (!_castableFromHere(u, sp)) {
-                    if (typeof playErrorSfx === 'function') playErrorSfx();
-                    if (typeof window._ewToast === 'function') window._ewToast('NO TARGET IN RANGE — MOVE CLOSER', 1300);
-                    _cancelAim();
-                    _refreshHud(true);
-                    return;
-                }
-                _stopRoam();                 // plant feet on the current tile
-                setTool('spell', sp.name);   // ui.js wrapper commits the walked distance (AP billed here)
-                _refreshHud(true);
-            }
-
-            function _cancelAim() {
-                /* aim modes only — cancelling 'move' would roll the walk back
-                   to the turn-start tile (still reachable via ESC if wanted) */
-                if (state.actionMode && state.actionMode !== 'move') { handleBackAction(); _refreshHud(true); }
-            }
-
-            function _fire() {
-                if (!_acceptInput()) return;
-                const u = _localUnit();
-                if (!u || (!_rt() && state._actionExecuting)) return;
-                const aim = _aimClient();
-                if (!aim || typeof ThreeRenderer === 'undefined') return;
-                if (_rt()) {
-                    /* REAL-TIME: LMB fires the held hotbar slot at the reticle
-                       — basic attack (slot 0) or an ability. StrikeEngine
-                       owns cooldowns, targeting and resolution. */
-                    try {
-                        if (typeof StrikeEngine !== 'undefined' && StrikeEngine.playerFire) {
-                            StrikeEngine.playerFire(selSlot, aim);
-                        }
-                    } catch (e) {}
-                    return;
-                }
-                /* THE SELF-CAST CONFIRM: an armed self-cast aims at the caster, never the reticle — LMB is its confirm */
-                const _scPt = state.pendingTarget;
-                if (state.actionMode === 'spell' && _scPt && _scPt.selfCast) {
-                    selectTargetFromMenu(_scPt.x, _scPt.y, _scPt.z);
-                    return;
-                }
-                if (state.actionMode === 'spell' || state.actionMode === 'attack') {
-                    /* the reticle IS the mouse: run the exact click pipeline */
-                    if (ThreeRenderer.clickAtScreen) ThreeRenderer.clickAtScreen(aim.x, aim.y);
-                    return;
-                }
-                /* the HELD hotbar slot is a spell (walking dropped its aim) —
-                   Minecraft rules: LMB uses the held item. Re-arm it; if the
-                   unit never left its tile the commit is a free no-op so the
-                   same click casts, otherwise the AP spend resolves first and
-                   the next click fires. */
-                if (selSlot > 0) {
-                    const spSel = _abilityList(u)[selSlot - 1];
-                    if (spSel && _spellUsable(u, spSel) && _castableFromHere(u, spSel)) {
-                        const orgS = (typeof window._getWasdOrigin === 'function') ? window._getWasdOrigin() : null;
-                        const movedS = !!(orgS && (orgS.x !== u.x || orgS.y !== u.y));
-                        _stopRoam();
-                        setTool('spell', spSel.name);
-                        const _rePt = state.pendingTarget;
-                        if (!movedS && state.actionMode === 'spell' && _rePt && _rePt.selfCast) {
-                            selectTargetFromMenu(_rePt.x, _rePt.y, _rePt.z);
-                        } else if (!movedS && state.actionMode === 'spell' && ThreeRenderer.clickAtScreen) {
-                            ThreeRenderer.clickAtScreen(aim.x, aim.y);
-                        }
-                    } else {
-                        if (typeof playErrorSfx === 'function') playErrorSfx();
-                        _refreshHud(true);   // preview explains why the slot is dead
-                    }
-                    return;
-                }
-                /* no tool armed → basic attack. Arming attack mode first both
-                   commits the walked distance (ui.js wrapper → _commitWasdMove
-                   bills the AP) and paints the attack range. If the unit never
-                   left its tile the commit is a free no-op, so fire in the
-                   same click; after a real walk the AP spend resolves first
-                   and the next click fires. */
-                const org = (typeof window._getWasdOrigin === 'function') ? window._getWasdOrigin() : null;
-                const hadMoved = !!(org && (org.x !== u.x || org.y !== u.y));
-                _stopRoam();
-                setActionMode('attack');
-                if (!hadMoved && state.actionMode === 'attack' && ThreeRenderer.clickAtScreen) {
-                    ThreeRenderer.clickAtScreen(aim.x, aim.y);
-                }
-            }
-
-            /* ── continuous movement: the hub free-roam walker, fenced to the
-               unit's reachable move tiles. The unit walks in float coords with
-               real walk/run clips; every tile crossing updates unit.x/y as a
-               PROVISIONAL move (exactly what ui.js's tile-stepper did), and the
-               stock _commitWasdMove bills 1 AP for wherever the player
-               actually stands when they cast, attack or end the turn. ── */
-            function _roamActive() {
-                try {
-                    return roamOn && typeof ThreeRenderer !== 'undefined'
-                        && ThreeRenderer.hubFreeRoam.active();
-                } catch (e) { return false; }
-            }
-            function _inputVec() {
-                let ix = (heldDirs.d ? 1 : 0) - (heldDirs.a ? 1 : 0);
-                let iy = (heldDirs.s ? 1 : 0) - (heldDirs.w ? 1 : 0);
-                if (!ix && !iy && padVec) { ix = padVec.x; iy = padVec.y; }
-                return { ix: _clamp(ix, -1, 1), iy: _clamp(iy, -1, 1) };
-            }
-            /* RT: the walker runs for the whole life — the WHOLE map is open
-               (unitCanTraverse still walls off chasms/towers), no move rings,
-               no provisional-move commits, no AP. Tile crossings write unit.x/y
-               directly (that IS the unit's position in real time). */
-            function _startRoamRT(u) {
-                if (typeof ThreeRenderer === 'undefined' || !ThreeRenderer.isActive || !ThreeRenderer.isActive()) return;
-                ThreeRenderer.hubFreeRoam.start(u.id, {
-                    noKeys: true,               // ShooterControls owns the keyboard
-                    onTile: (u2) => {
-                        try { if (typeof StrikeEngine !== 'undefined' && StrikeEngine.onPlayerTile) StrikeEngine.onPlayerTile(u2); } catch (e) {}
-                        if (typeof scheduleBoardRender === 'function') scheduleBoardRender();
-                    },
-                });
-                roamOn = true;
-                if (typeof scheduleBoardRender === 'function') scheduleBoardRender();
-            }
-            function _roamFrameRT(now) {
-                if (!_acceptInput()) return;
-                const u = _localUnit();
-                if (!u) { if (roamOn) _stopRoam(); return; }
-                const stunned = typeof unitHasStatus === 'function'
-                    && (unitHasStatus(u, 'stun') || unitHasStatus(u, 'root'));
-                if (state.uiDialog || stunned
-                    || (typeof isCinematicActive === 'function' && isCinematicActive())) {
-                    if (roamOn) _stopRoam();
-                    return;
-                }
-                if (!_roamActive()) { roamOn = false; _startRoamRT(u); return; }
-                const v = _inputVec();
-                try {
-                    ThreeRenderer.hubFreeRoam.setPadInput(v.ix, v.iy,
-                        runHeld || (padVec && Math.hypot(padVec.x, padVec.y) > 0.92));
-                } catch (e) {}
-            }
-            function _startRoam(u) {
-                if (typeof ThreeRenderer === 'undefined' || !ThreeRenderer.isActive || !ThreeRenderer.isActive()) return;
-                if (typeof window._initWasdState !== 'function' || typeof posKey !== 'function') return;
-                if (!state.actionMode) {
-                    /* mirror ui.js's first-WASD-press setup so the move rings
-                       paint and the commit machinery is armed */
-                    state.actionMode = 'move';
-                    state.actionMenuView = 'root';
-                    state.selectedTool = null;
-                    state.pendingTarget = null;
-                }
-                if (state.actionMode !== 'move') return;
-                window._initWasdState(u);
-                const sets = (typeof window._wasdRingSets === 'function') ? window._wasdRingSets() : null;
-                const allowed = new Set([posKey(u.x, u.y)]);
-                if (sets && sets.r1) sets.r1.forEach(k => allowed.add(k));
-                if (sets && sets.r2) sets.r2.forEach(k => allowed.add(k));
-                ThreeRenderer.hubFreeRoam.start(u.id, {
-                    noKeys: true,               // ShooterControls owns the keyboard (SPACE → setJump)
-                    parkAtUnit: true,           // never let a stop write unit.x/y
-                    tileAllowed: (tx, ty) => allowed.has(posKey(tx, ty)),
-                    onTile: (u2) => {
-                        /* stock rule: stepping onto an enemy bomb or a warp
-                           rune commits the move on the spot (detonation/warp
-                           resolve inside _commitWasdMove) */
-                        try {
-                            const bomb = state.bombs && state.bombs.some(b => b.x === u2.x && b.y === u2.y && b.owner !== u2.player);
-                            const rune = state.warpRunes && state.warpRunes.some(r => r.x === u2.x && r.y === u2.y);
-                            if ((bomb || rune) && typeof window._commitWasdMove === 'function') window._commitWasdMove(u2);
-                        } catch (e) {}
-                        if (typeof scheduleBoardRender === 'function') scheduleBoardRender();
-                    },
-                });
-                roamOn = true;
-                if (typeof scheduleBoardRender === 'function') scheduleBoardRender();
-            }
-            function _stopRoam() {
-                if (!roamOn) return;
-                roamOn = false;
-                try {
-                    if (typeof ThreeRenderer !== 'undefined' && ThreeRenderer.hubFreeRoam.active()) {
-                        ThreeRenderer.hubFreeRoam.stop();
-                    }
-                } catch (e) {}
-            }
-            function _roamFrame(now) {
-                if (!_acceptInput()) return;
-                if (_rt()) { _roamFrameRT(now); return; }
-                const u = _localUnit();
-                const busy = !u || state._actionExecuting || state.uiDialog
-                    || state._walkAnimActive
-                    || (typeof isCinematicActive === 'function' && isCinematicActive());
-                const wasdLive = typeof window._isWasdActive === 'function' && window._isWasdActive();
-                const v = _inputVec();
-                const moving = Math.abs(v.ix) > 0.01 || Math.abs(v.iy) > 0.01;
-
-                /* movement input while aiming drops the aim — the walk resumes
-                   the next frame. Fastest possible aim→move transition. */
-                if (!busy && moving && state.actionMode && state.actionMode !== 'move'
-                    && now - aimDropT > 220) {
-                    aimDropT = now;
-                    handleBackAction();
-                }
-
-                if (_roamActive()) {
-                    /* the commit machinery fired (spell armed / attack / end
-                       turn) or the engine got busy — plant feet immediately */
-                    if (busy || !wasdLive || state.actionMode !== 'move') { _stopRoam(); return; }
-                    try {
-                        ThreeRenderer.hubFreeRoam.setPadInput(v.ix, v.iy,
-                            runHeld || (padVec && Math.hypot(padVec.x, padVec.y) > 0.92));
-                    } catch (e) {}
-                    return;
-                }
-                /* (re)start walking whenever the unit is free and has moves
-                   left — this is what makes cast→move seamless: the instant an
-                   action resolves the walker comes back */
-                if (!busy && !wasdLive && typeof canUnitMove === 'function' && canUnitMove(u)
-                    && (!state.actionMode || state.actionMode === 'move')) {
-                    _startRoam(u);
-                }
-            }
-
-            /* ── HUD: reticle, take-control hint, spell hotbar ── */
-            function _mkEl(id, css) {
-                let el = document.getElementById(id);
-                if (el) return el;
-                el = document.createElement('div');
-                el.id = id;
-                el.style.cssText = css;
-                document.body.appendChild(el);
-                return el;
-            }
-            function _ensureHud() {
-                if (!reticleEl) {
-                    reticleEl = _mkEl('shooterReticle',
-                        'position:fixed;width:26px;height:26px;margin:-13px 0 0 -13px;z-index:3600;' +
-                        'pointer-events:none;display:none;');
-                    reticleEl.innerHTML =
-                        '<svg viewBox="0 0 26 26" width="26" height="26">' +
-                        '<circle cx="13" cy="13" r="9" fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.85"/>' +
-                        '<circle cx="13" cy="13" r="1.8" fill="currentColor"/>' +
-                        '<line x1="13" y1="0" x2="13" y2="6" stroke="currentColor" stroke-width="1.6"/>' +
-                        '<line x1="13" y1="20" x2="13" y2="26" stroke="currentColor" stroke-width="1.6"/>' +
-                        '<line x1="0" y1="13" x2="6" y2="13" stroke="currentColor" stroke-width="1.6"/>' +
-                        '<line x1="20" y1="13" x2="26" y2="13" stroke="currentColor" stroke-width="1.6"/></svg>';
-                    reticleEl.style.color = '#e8ecff';
-                    reticleEl.style.filter = 'drop-shadow(0 1px 2px rgba(0,0,0,0.9))';
-                }
-                if (!hintEl) {
-                    hintEl = _mkEl('shooterHint',
-                        'position:fixed;left:50%;bottom:26%;transform:translateX(-50%);z-index:3600;' +
-                        'font-family:DotGothic16,monospace;font-size:14px;letter-spacing:0.16em;text-align:center;' +
-                        'color:#e8ecff;background:rgba(8,10,18,0.82);border:1px solid rgba(140,160,220,0.45);' +
-                        'padding:8px 16px;pointer-events:none;display:none;white-space:nowrap;' +
-                        'clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);' +
-                        'text-shadow:0 1px 3px rgba(0,0,0,0.9);');
-                }
-                if (!barEl) {
-                    barEl = _mkEl('shooterBar',
-                        'position:fixed;left:50%;bottom:17%;transform:translateX(-50%);z-index:3600;' +
-                        'display:none;gap:6px;font-family:DotGothic16,monospace;');
-                }
-                if (!previewEl) {
-                    previewEl = _mkEl('shooterPreview',
-                        'position:fixed;left:50%;bottom:calc(17% + 76px);transform:translateX(-50%);z-index:3600;' +
-                        'font-family:DotGothic16,monospace;font-size:12px;letter-spacing:0.1em;text-align:center;' +
-                        'color:#e8ecff;background:rgba(8,10,18,0.85);border:1px solid rgba(140,160,220,0.45);' +
-                        'padding:6px 14px;pointer-events:none;display:none;white-space:nowrap;' +
-                        'clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px);' +
-                        'text-shadow:0 1px 3px rgba(0,0,0,0.9);');
-                }
-            }
-            function _refreshHud(force) {
-                _ensureHud();
-                const own = _owns();
-                const inBattle = _battleActive();
-                const u = _localUnit();
-
-                /* reticle rides the aim point */
-                const aim = _aimActive() && own ? _aimClient() : null;
-                if (aim) {
-                    reticleEl.style.display = 'block';
-                    reticleEl.style.left = aim.x + 'px';
-                    reticleEl.style.top = aim.y + 'px';
-                    const aiming = inBattle && (state.actionMode === 'spell' || state.actionMode === 'attack');
-                    let tint = aiming ? '#7fd4ff' : '#e8ecff';
-                    const pk = lastPick;
-                    if (inBattle && u && pk && pk.unitId != null) {
-                        const t = state.units.find(x => x.id === pk.unitId && !x.dead);
-                        if (t) tint = sidesAllied(t.player, u.player) ? '#8effa9' : '#ff6a6a';
-                    }
-                    reticleEl.style.color = tint;
-                } else {
-                    reticleEl.style.display = 'none';
-                }
-
-                /* take-control hint (kb+mouse only — a pad needs no lock) */
-                if (_enabled() && !_aimActive() && own) {
-                    const msg = inBattle
-                        ? (_rt()
-                            ? '🎯 CLICK TO TAKE CONTROL<br><span style="opacity:0.75;font-size:11px">WASD RUN · SHIFT SPRINT · SPACE JUMP · MOUSE AIM · LMB FIRE · RMB AIM · V VIEW · WHEEL/1-9 ABILITIES · TAB SCORES · ESC RELEASES</span>'
-                            : '🎯 CLICK THE BOARD TO TAKE CONTROL<br><span style="opacity:0.75;font-size:11px">WASD RUN · MOUSE LOOK · SPACE JUMP · SCROLL/1-9 SPELLS · LMB ATTACK/CAST · RMB CANCEL · ENTER END TURN · ESC RELEASES</span>')
-                        : '🎯 CLICK TO TAKE CONTROL — WASD WALK · MOUSE LOOK · SHIFT RUN · SPACE HOP';
-                    if (hintEl._ewMsg !== msg) { hintEl._ewMsg = msg; hintEl.innerHTML = msg; }
-                    hintEl.style.display = 'block';
-                } else {
-                    hintEl.style.display = 'none';
-                }
-
-                /* ── REAL-TIME hotbar: slot 0 = basic attack, then the
-                   abilities. Greyed = on cooldown / not enough MP, with a
-                   radial cooldown sweep. Selection is a pure weapon switch. ── */
-                if (inBattle && u && _rt()) {
-                    const list = _abilityList(u);
-                    const cur = _clamp(selSlot, 0, list.length);
-                    const eng = (typeof StrikeEngine !== 'undefined') ? StrikeEngine : null;
-                    const slotInfo = (i) => (eng && eng.slotState) ? eng.slotState(u, i) : { ready: true, cdFrac: 0, cdLeft: 0, reason: '' };
-                    let key = [u.id, u.hp, u.mp, cur, _aimActive() ? 1 : 0];
-                    const infos = [];
-                    for (let i = 0; i <= list.length; i++) {
-                        const inf = slotInfo(i);
-                        infos.push(inf);
-                        key.push(inf.ready ? 1 : 0, Math.ceil((inf.cdLeft || 0) / 100));
-                    }
-                    key = key.join('|');
-                    if (force || key !== barKey) {
-                        barKey = key;
-                        barEl.style.display = 'flex';
-                        barEl.innerHTML = '';
-                        let previewHtml = '';
-                        const mkSlotRT = (i, sel, inf, inner, onPick) => {
-                            const slot = document.createElement('div');
-                            const usable = inf.ready;
-                            slot.style.cssText =
-                                'position:relative;overflow:hidden;min-width:64px;padding:5px 8px;text-align:center;cursor:pointer;pointer-events:auto;' +
-                                'font-size:11px;letter-spacing:0.08em;color:' + (usable ? '#e8ecff' : 'rgba(160,168,196,0.55)') + ';' +
-                                'background:rgba(8,10,18,' + (sel ? '0.95' : '0.78') + ');' +
-                                'border:1px solid ' + (sel ? '#7fd4ff' : usable ? 'rgba(140,160,220,0.45)' : 'rgba(140,160,220,0.18)') + ';' +
-                                (sel ? 'box-shadow:0 0 10px rgba(127,212,255,0.4);transform:translateY(-4px);' : '') +
-                                (usable ? '' : 'filter:grayscale(0.8);') +
-                                'clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);';
-                            slot.innerHTML = inner;
-                            /* radial cooldown sweep — drains clockwise as the
-                               ability comes back up */
-                            if (!usable && inf.cdFrac > 0) {
-                                const sweep = document.createElement('div');
-                                sweep.style.cssText =
-                                    'position:absolute;inset:0;pointer-events:none;' +
-                                    'background:conic-gradient(rgba(10,14,26,0.85) ' + Math.round(inf.cdFrac * 360) + 'deg, transparent 0deg);';
-                                slot.appendChild(sweep);
-                                const cdTxt = document.createElement('div');
-                                cdTxt.textContent = (inf.cdLeft / 1000).toFixed(inf.cdLeft >= 10000 ? 0 : 1);
-                                cdTxt.style.cssText =
-                                    'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;' +
-                                    'pointer-events:none;font-size:15px;color:#aee6ff;text-shadow:0 1px 3px #000;';
-                                slot.appendChild(cdTxt);
-                            }
-                            slot.addEventListener('mousedown', (ev) => { ev.stopPropagation(); ev.preventDefault(); onPick(); });
-                            barEl.appendChild(slot);
-                        };
-                        {
-                            const sel = cur === 0;
-                            mkSlotRT(0, sel, infos[0],
-                                '<div style="font-size:14px">⚔</div>' +
-                                '<div style="white-space:nowrap;max-width:86px">ATTACK</div>' +
-                                '<div style="opacity:0.7;font-size:10px">LMB</div>',
-                                () => _selectSlotRT(0));
-                            if (sel) previewHtml = '⚔ BASIC ATTACK — hold LMB to keep firing';
-                        }
-                        list.forEach((sp, i) => {
-                            const inf = infos[i + 1];
-                            const sel = cur === i + 1;
-                            mkSlotRT(i + 1, sel, inf,
-                                '<div style="font-size:14px">' + (sp.icon || '✦') + ' <span style="opacity:0.7">' + (i < 9 ? (i + 1) : '') + '</span></div>' +
-                                '<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:86px">' + (sp.name || '?') + '</div>' +
-                                '<div style="opacity:0.7;font-size:10px">' + (sp.cost ? sp.cost + 'MP' : 'FREE') + '</div>',
-                                () => _selectSlotRT(i + 1));
-                            if (sel) {
-                                const bits = [(sp.icon || '✦') + ' ' + String(sp.name || '?').toUpperCase(),
-                                    sp.cost ? sp.cost + ' MP' : '',
-                                    sp.range ? 'RANGE ' + sp.range : ''].filter(Boolean);
-                                let status = '';
-                                if (!inf.ready && inf.reason === 'mp') status = '<span style="color:#7fb0ff"> — NOT ENOUGH MANA</span>';
-                                else if (!inf.ready && inf.cdLeft > 0) status = '<span style="color:#ffb36a"> — RECHARGING ' + (inf.cdLeft / 1000).toFixed(1) + 's</span>';
-                                else if (!inf.ready && inf.reason === 'silence') status = '<span style="color:#ff8a8a"> — SILENCED</span>';
-                                previewHtml = bits.join(' · ') + status;
-                            }
-                        });
-                        if (previewHtml && _aimActive()) {
-                            previewEl.innerHTML = previewHtml;
-                            previewEl.style.display = 'block';
-                        } else {
-                            previewEl.style.display = 'none';
-                        }
-                    }
-                }
-                /* spell hotbar (battle only) — slot 0 = basic attack, then the
-                   abilities. Greyed = unaffordable OR nothing in range from the
-                   tile the player is standing on right now. */
-                else if (inBattle && u) {
-                    const list = _abilityList(u);
-                    const cur = _curSlot(u);
-                    const key = [u.id, u.ap, u.mp, u.x, u.y, cur, state.actionMode, state.selectedTool,
-                        _aimActive() ? 1 : 0,
-                        list.map(s => (s.name || '') + ':' + (s._cooldownLeft || s.cooldownLeft || 0)).join(',')].join('|');
-                    if (force || key !== barKey) {
-                        barKey = key;
-                        barEl.style.display = 'flex';
-                        barEl.innerHTML = '';
-                        let previewHtml = '';
-                        const mkSlot = (i, sel, usable, inner, onPick) => {
-                            const slot = document.createElement('div');
-                            slot.style.cssText =
-                                'min-width:64px;padding:5px 8px;text-align:center;cursor:pointer;pointer-events:auto;' +
-                                'font-size:11px;letter-spacing:0.08em;color:' + (usable ? '#e8ecff' : 'rgba(160,168,196,0.45)') + ';' +
-                                'background:rgba(8,10,18,' + (sel ? '0.95' : '0.78') + ');' +
-                                'border:1px solid ' + (sel ? '#7fd4ff' : usable ? 'rgba(140,160,220,0.45)' : 'rgba(140,160,220,0.18)') + ';' +
-                                (sel ? 'box-shadow:0 0 10px rgba(127,212,255,0.4);transform:translateY(-4px);' : '') +
-                                (usable ? '' : 'filter:grayscale(1);opacity:0.68;') +
-                                'clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);';
-                            slot.innerHTML = inner;
-                            slot.addEventListener('mousedown', (ev) => { ev.stopPropagation(); ev.preventDefault(); onPick(); });
-                            barEl.appendChild(slot);
-                        };
-                        /* slot 0 — basic attack */
-                        {
-                            const sel = cur === 0;
-                            mkSlot(0, sel, true,
-                                '<div style="font-size:14px">⚔</div>' +
-                                '<div style="white-space:nowrap;max-width:86px">ATTACK</div>' +
-                                '<div style="opacity:0.7;font-size:10px">LMB</div>',
-                                () => _selectSlot(u, 0));
-                            if (sel) previewHtml = '⚔ BASIC ATTACK — aim with the reticle, LMB to strike';
-                        }
-                        list.forEach((sp, i) => {
-                            const affordable = _spellUsable(u, sp);
-                            const inRange = affordable && _castableFromHere(u, sp);
-                            const usable = affordable && inRange;
-                            const sel = cur === i + 1;
-                            const apCost = (typeof getSpellApCost === 'function') ? getSpellApCost(sp) : 1;
-                            mkSlot(i + 1, sel, usable,
-                                '<div style="font-size:14px">' + (sp.icon || '✦') + ' <span style="opacity:0.7">' + (i < 9 ? (i + 1) : '') + '</span></div>' +
-                                '<div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:86px">' + (sp.name || '?') + '</div>' +
-                                '<div style="opacity:0.7;font-size:10px">' + apCost + 'AP' + (sp.cost ? ' ' + sp.cost + 'MP' : '') + '</div>',
-                                () => _hotkeySpell(i));
-                            if (sel) {
-                                const bits = [(sp.icon || '✦') + ' ' + String(sp.name || '?').toUpperCase(),
-                                    apCost + ' AP' + (sp.cost ? ' · ' + sp.cost + ' MP' : ''),
-                                    sp.range ? 'RANGE ' + sp.range : ''].filter(Boolean);
-                                let status = '';
-                                if (!affordable) status = '<span style="color:#ff8a8a"> — CANNOT CAST (AP/MP/COOLDOWN)</span>';
-                                else if (!inRange) status = '<span style="color:#ffb36a"> — NOTHING IN RANGE FROM HERE, MOVE CLOSER</span>';
-                                previewHtml = bits.join(' · ') + status;
-                            }
-                        });
-                        if (previewHtml && _aimActive()) {
-                            previewEl.innerHTML = previewHtml;
-                            previewEl.style.display = 'block';
-                        } else {
-                            previewEl.style.display = 'none';
-                        }
-                    }
-                } else {
-                    if (barEl.style.display !== 'none') { barEl.style.display = 'none'; barKey = ''; }
-                    previewEl.style.display = 'none';
-                }
-            }
-
-            /* ── per-frame driver ── */
-            function _frame() {
-                requestAnimationFrame(_frame);
-                const now = performance.now();
-                const own = _owns();
-                if (!_inputAllowed()) _clearInput(true);
-                if (own !== lastOwn) { _onOwnChange(own); lastOwn = own; }
-
-                /* release OUR stale pointer lock when the mode ends (`locked`
-                   is only ever true for a lock this mode took — never the HQ's) */
-                if (locked && !_enabled()) { _strikeLockReleasedAt = performance.now(); try { document.exitPointerLock(); } catch (e) {} }
-
-                const u = _localUnit();
-                const uid = u ? u.id : null;
-                if (own && uid != null && lastUnitId != null && uid !== lastUnitId) _enterShot(u);
-                if (uid != null || !own) lastUnitId = uid;
-
-                _refreshHud(false);
-                if (!own) {
-                    if (roamOn && !_hubActive()) _stopRoam();
-                    return;
-                }
-
-                if (_battleActive()) _roamFrame(now);
-
-                /* camera — over-the-shoulder focal, per-frame. The pivot is
-                   anchored to the walker's own ground + THIS model's shoulder
-                   height (see ThreeCamera's _tpsCollide rig), so every
-                   character gets the same shot regardless of size/terrain.
-
-                   FIRST PERSON (Strike RT default): same pivot, but the eye
-                   sits AT the head (ThreeCamera cam._fpEye), the shoulder
-                   offset is dropped so the reticle is dead-centre, the own
-                   model+plate are hidden (window._ewFpHideUid → renderer),
-                   and ADS narrows the FOV instead of pulling a boom in.
-                   Death → the corpse cam falls back to third person so the
-                   player sees their own body. */
-                const fpLive = _fpWanted() && !!u;
-                window._ewFpHideUid = fpLive ? u.id : null;
-                if (typeof camera !== 'undefined' && camera) camera._fpEye = fpLive;
-                if (_rt()) {
-                    try {
-                        if (typeof ThreeCamera !== 'undefined' && ThreeCamera.setFOV) {
-                            const baseFov = _sOpt('fov') || 55;
-                            ThreeCamera.setFOV(fpLive && adsHeld ? Math.max(28, baseFov * 0.68) : baseFov);
-                        }
-                    } catch (e) {}
-                }
-                if (now >= holdUntil) {
-                    const t = _camTarget();
-                    if (t && typeof camera !== 'undefined' && camera) {
-                        camera._tpsSubject = { x: t.x, y: t.y };
-                        if (fpLive) {
-                            /* eye height: just under the model's crown */
-                            camera._tpsHeadLift = _headLift(_camUnit()) * 1.13;
-                            camera.snap({ x: t.x, y: t.y, tilt: 90 + pitch, yaw: yaw, zoom: _zoom() });
-                        } else {
-                            camera._tpsHeadLift = _headLift(_camUnit());
-                            const f = _shoulderFocal(t);
-                            camera.snap({ x: f.x, y: f.y, tilt: 90 + pitch, yaw: yaw, zoom: _zoom() });
-                        }
-                    }
-                }
-
-                /* reticle hover + pick (pointer locked, or pad driving).
-                   Real-time skips the hover pipeline entirely — no tile
-                   range/AoE previews in a shooter; the pick alone drives the
-                   reticle tint and StrikeEngine's aim resolution. */
-                if (_inputAllowed() && _aimActive() && typeof ThreeRenderer !== 'undefined') {
-                    const aim = _aimClient();
-                    if (aim) {
-                        if (!_rt() && ThreeRenderer.hoverAtScreen && _battleActive()
-                            && !state._actionExecuting && !state._walkAnimActive) {
-                            ThreeRenderer.hoverAtScreen(aim.x, aim.y);
-                        }
-                        if (now - lastPickT > (_rt() ? 60 : 120)) {
-                            lastPickT = now;
-                            lastPick = ThreeRenderer.pickAtScreen ? ThreeRenderer.pickAtScreen(aim.x, aim.y) : null;
-                        }
-                    }
-                }
-
-                /* underfoot tile marker — tracks the WALKER's live tile */
-                try {
-                    if (typeof ThreeRenderer !== 'undefined' && ThreeRenderer.setUnderfootTile) {
-                        const rp = ThreeRenderer.hubFreeRoam.active()
-                            ? ThreeRenderer.hubFreeRoam.pos() : null;
-                        if (rp) ThreeRenderer.setUnderfootTile(Math.round(rp.x), Math.round(rp.y));
-                        else if (u) ThreeRenderer.setUnderfootTile(u.x, u.y);
-                    }
-                } catch (e) {}
-            }
-            requestAnimationFrame(_frame);
-
-            /* ── gamepad: called by EWPad's loop INSTEAD of its stock battle
-               handling whenever this layer owns the camera. Natural TPS layout:
-               left stick walk, right stick look, A fire, B cancel, X end turn,
-               triggers zoom, L/R cycle spells, +/start pause. ── */
-            window._shooterPadFrame = function (gp, dt, now, pressed, prevPressed, ctx) {
-                if (!_acceptInput()) return false;
-                // Pause owns the entire sample, even if another button is held.
-                const pauseIndex = (window.EWPad && EWPad.getBinding) ? EWPad.getBinding('pause') : -1;
-                if (pauseIndex >= 0 && pressed[pauseIndex] && !prevPressed[pauseIndex]
-                    && typeof togglePauseMenu === 'function') {
-                    togglePauseMenu();
-                    _clearInput(true);
-                    return true;
-                }
-                const opts = (window.EWPad && EWPad.getOpts) ? EWPad.getOpts()
-                    : { deadzone: 0.18, sensitivity: 1, invertX: false, invertY: false };
-                const curve = (v) => {
-                    const a = Math.abs(v);
-                    if (a < opts.deadzone) return 0;
-                    return Math.sign(v) * Math.pow((a - opts.deadzone) / (1 - opts.deadzone), 1.5);
-                };
-                /* right stick look */
-                const rx = curve((opts.invertX ? -1 : 1) * (gp.axes[2] ?? 0));
-                const ry = curve((opts.invertY ? -1 : 1) * (gp.axes[3] ?? 0));
-                /* match the mouse: stick-right turns the view right (yaw down),
-                   stick-down looks down (pitch down; EWPad invertY flips it) */
-                yaw -= rx * PAD_LOOK_DEG * (opts.sensitivity || 1) * dt;
-                pitch = _clamp(pitch - ry * 110 * (opts.sensitivity || 1) * dt, PITCH_MIN, PITCH_MAX);
-
-                /* left stick move */
-                const lx = curve(gp.axes[0] ?? 0);
-                const ly = curve(gp.axes[1] ?? 0);
-                if (_hubActive()) {
-                    try {
-                        if (typeof ThreeRenderer !== 'undefined' && ThreeRenderer.hubFreeRoam.setPadInput) {
-                            ThreeRenderer.hubFreeRoam.setPadInput(lx, ly, Math.hypot(lx, ly) > 0.92);
-                        }
-                    } catch (e) {}
-                } else {
-                    /* analog vector straight into the battle walker */
-                    padVec = (lx || ly) ? { x: lx, y: ly } : null;
-                }
-
-                const bind = (id) => (window.EWPad && EWPad.getBinding) ? EWPad.getBinding(id) : -1;
-                const just = (id) => { const i = bind(id); return i >= 0 && !!pressed[i] && !prevPressed[i]; };
-                const val = (id) => { const i = bind(id); const b = i >= 0 ? gp.buttons[i] : null; return b ? (b.value || (b.pressed ? 1 : 0)) : 0; };
-
-                const held = (id) => { const i = bind(id); return i >= 0 && !!pressed[i]; };
-
-                if (just('confirm')) _fire();
-                if (_rt()) {
-                    /* modern TPS pad layout: RT (zoomIn trigger) = fire, held
-                       = auto-fire; LT (zoomOut trigger) = aim-down-sights;
-                       A also fires; B (cancel) = jump; X (endTurn) holds the
-                       scoreboard. Camera zoom stays on Ctrl+wheel / kb only. */
-                    const rtHeld = val('zoomIn') > 0.45;
-                    if (rtHeld && !_padRtPrev) _fire();
-                    _padRtPrev = rtHeld;
-                    fireHeld = rtHeld || held('confirm');
-                    adsHeld = val('zoomOut') > 0.45;
-                    _rtJump(held('cancel'));
-                    const sb = held('endTurn');
-                    if (sb !== scoreHeld) {
-                        scoreHeld = sb;
-                        try { if (typeof StrikeEngine !== 'undefined' && StrikeEngine.showScoreboard) StrikeEngine.showScoreboard(sb); } catch (e) {}
-                    }
-                } else {
-                    if (just('cancel')) _cancelAim();
-                    if (just('endTurn') && typeof window._ewRequestEndTurn === 'function') window._ewRequestEndTurn();
-                }
-                if (!_rt() && just('overview') && typeof showFullMapOverview === 'function') showFullMapOverview();
-                if (just('targetPrev')) _scrollSelect(-1);
-                if (just('targetNext')) _scrollSelect(1);
-
-                if (!_rt()) {
-                    const zi = val('zoomIn'), zo = val('zoomOut');
-                    if (zi > 0.05 || zo > 0.05) {
-                        zoomMult = _clamp(zoomMult * (1 + (zi - zo) * 1.4 * dt), ZMULT_MIN, ZMULT_MAX);
-                    }
-                }
-                return true;
-            };
-
-            return {
-                owns: _owns,
-                suspendInput() { _clearInput(true); },
-                isLocked() { return locked; },
-                setSensitivity(mult) { /* superseded by StrikeControlsConfig */ },
-                /* ── StrikeEngine bridge (real-time mode) ── */
-                rtInput() {
-                    const inputLive = _acceptInput();
-                    return {
-                        fireHeld: fireHeld,
-                        adsHeld: adsHeld,
-                        selSlot: selSlot,
-                        aim: _aimClient(),
-                        aimActive: inputLive && _aimActive(),
-                        pick: inputLive ? lastPick : null,
-                        yaw: yaw,
-                        pitch: pitch,
-                        locked: locked,
-                    };
-                },
-                /* re-frame the camera behind the player (used on respawn) */
-                reenter() { _clearInput(false); const u = _localUnit(); if (u) _enterShot(u); },
-                refreshHud() { _refreshHud(true); },
-            };
-        })();
-        window.ShooterControls = ShooterControls;
-
-        /* ═══════════════════════════════════════════════════════════════════
-           STRIKE ENGINE — the real-time match loop for Strike Mode.
-
-           No turns, no AP. Everyone (the player + every bot on both teams)
-           moves and acts simultaneously. Spells become cooldown abilities
-           AUTO-CONVERTED from their turn-based definitions (SPELL_LIBRARY is
-           read live — any spell added to the main game gets a real-time
-           equivalent for free). Rounds become clocks: zodiac rotation,
-           celestial events and weather run on a 30s "ambience pulse"; status
-           DoTs and durations tick on their own timers; kills score through
-           the stock applyDamageToUnit → defeatUnit → processKillStreak
-           pipeline so streaks / bounties / achievements all still work.
-
-           Gates: everything runs only while _isStrikeRT() && phase 'battle'.
-           The turn-based game never touches any of this. ═══ */
-        const StrikeEngine = (function () {
-            /* ── pacing knobs ── */
-            const GCD_MS = 450;                 // global cooldown between casts
-            const RESPAWN_BASE_MS = 6000;       // first death
-            const RESPAWN_PER_DEATH_MS = 1500;  // + per extra death
-            const RESPAWN_MAX_MS = 14000;
-            const MP_REGEN_FRAC = 0.014;        // of maxMp per second
-            const HP_REGEN_FRAC = 0.04;         // of maxHp per second, out of combat
-            const HP_REGEN_DELAY_MS = 8000;     // "out of combat" = unhit this long
-            const DOT_TICK_MS = 3000;           // burn/poison damage cadence
-            const DUR_TICK_MS = 8000;           // one "round" of status durations
-            const AMBIENCE_MS = 30000;          // one "round" of zodiac/sky/weather clocks
-            const TURRET_MS = 3500;             // deployed turret fire rate
-            const BOLT_SPEED = 12;              // spell projectile, tiles/sec
-            const ATK_SPEED = 17;               // basic-attack projectile, tiles/sec
-            const AIM_ASSIST_PX = 56;           // reticle soft-lock radius
-            const AUTOFIRE_MS = 140;            // held-LMB retrigger cadence
-
-            let started = false;
-            let playerUid = null;
-            let raf = 0, lastT = 0;
-            let endsAt = 0, pausedAt = 0;
-            let nextAmb = 0, nextDot = 0, nextDur = 0, nextTurretScan = 0, nextHudT = 0, nextAutoFire = 0;
-            let scoreLimit = 25;
-            let bots = new Map();          // uid -> bot brain
-            let pendingFx = [];            // scheduled impacts [{at, fn}]
-            let zones = [];                // field hazards / traps
-            let deadTimers = new Map();    // uid -> respawnAt (ms)
-            let hud = null;                // DOM refs
-            let sbVisible = false;
-            let denyAt = 0;
-            let _busHandler = null;
-
-            let _rtPauseStarted = null, _rtPausedMs = 0;
-            function _now() {
-                const raw = performance.now();
-                if (_paused()) {
-                    if (_rtPauseStarted === null) _rtPauseStarted = raw;
-                    return _rtPauseStarted - _rtPausedMs;
-                }
-                if (_rtPauseStarted !== null) {
-                    _rtPausedMs += raw - _rtPauseStarted;
-                    _rtPauseStarted = null;
-                }
-                return raw - _rtPausedMs;
-            }
-            function _units() { return state.units || []; }
-            function _alive(u) { return !!u && !u.dead && !u._dying; }
-            function _findU(id) { return _units().find(x => x.id === id) || null; }
-            function playerUnit() { return playerUid != null ? _findU(playerUid) : null; }
-            function _enemiesOf(u) { return _units().filter(x => _alive(x) && sidesHostile(x.player, u.player)); }
-
-            /* float position: the player rides the free-roam walker, bots ride
-               their brain's fx/fy, everyone else sits on their tile */
-            function _posOf(u) {
-                if (u.id === playerUid) {
-                    try {
-                        if (ThreeRenderer.hubFreeRoam.active() && ThreeRenderer.hubFreeRoam.uid() === u.id) {
-                            const p = ThreeRenderer.hubFreeRoam.pos();
-                            if (p) return { fx: p.x, fy: p.y };
-                        }
-                    } catch (e) {}
-                }
-                const b = bots.get(u.id);
-                if (b) return { fx: b.fx, fy: b.fy };
-                return { fx: u.x, fy: u.y };
-            }
-            function _dist(a, b) {
-                const pa = _posOf(a), pb = _posOf(b);
-                return Math.hypot(pa.fx - pb.fx, pa.fy - pb.fy);
-            }
-            function _los(a, b) {
-                try {
-                    if (typeof isRangeBlockedByTerrain !== 'function') return true;
-                    return !isRangeBlockedByTerrain(Math.round(a.x), Math.round(a.y), Math.round(b.x), Math.round(b.y), a.z || 0, b.z || 0);
-                } catch (e) { return true; }
-            }
-            function _tileOpen(u, tx, ty) {
-                try {
-                    if (typeof isInside === 'function' && !isInside(tx, ty)) return false;
-                    if (typeof unitCanTraverse === 'function') {
-                        const z = (state.boardHeights && state.boardHeights[ty]) ? (state.boardHeights[ty][tx] || 0) : 0;
-                        return !!unitCanTraverse(u, tx, ty, z);
-                    }
-                } catch (e) {}
-                return true;
-            }
-
-            /* ═══ SPELL → REAL-TIME ABILITY CONVERTER ═══
-               Reads the live spell object (data.js SPELL_LIBRARY entries are
-               cloned onto units), classifies its `kind` into a real-time
-               category and derives a cooldown from its turn-based costs.
-               Future spells fall through the category map by kind/type and
-               work automatically; `strikeCooldownSec` on a spell overrides
-               the derived cooldown if hand-tuning is ever wanted. */
-            const _descCache = new Map();
-            function _desc(sp) {
-                if (!sp) return null;
-                const key = sp.id || sp.name;
-                let d = _descCache.get(key);
-                if (d) return d;
-                const kind = sp.kind || 'damage';
-                const type = sp.type || 'damage';
-                let cat;
-                if (kind === 'heal' || kind === 'seedHeal') cat = 'heal';
-                else if (kind === 'healAll') cat = 'healAll';
-                else if (kind === 'manaRestoreAll') cat = 'manaAll';
-                else if (kind === 'revive') cat = 'revive';
-                /* rallyPull / raiseDead are turn-model spells (corpse tiles /
-                   board-wide repositioning don't exist in real-time) — give
-                   them their own cat so the exec switch politely refuses. */
-                else if (kind === 'rallyPull' || kind === 'raiseDead' || kind === 'summonUnit'
-                    || kind === 'possess' || kind === 'link' || kind === 'transfer' || kind === 'shadowRealm' || kind === 'cannibalize'
-                    || kind === 'door' || kind === 'doorBreach' || kind === 'doorDelivery' || kind === 'doorSlam' || kind === 'projectorSwap'
-                    || kind === 'doorExit' || kind === 'doorTrap'
-                    || kind === 'steal') cat = kind;
-                else if (kind === 'cleanse' || kind === 'cleanseArea') cat = 'cleanse';
-                else if (kind === 'encore') cat = 'encore';
-                else if (kind === 'shield' || kind === 'aoeShield' || kind === 'buff' || kind === 'warCry' || type === 'buff') cat = 'buff';
-                else if (kind === 'dash' || kind === 'displacement' || kind === 'teleport' || kind === 'chargeToTarget' || kind === 'grapple' || kind === 'leapStrike' || kind === 'tackle') cat = 'dash';
-                else if (kind === 'deployTurret') cat = 'turret';
-                else if (kind === 'aoe' || kind === 'bomb' || kind === 'line' || kind === 'linePush' || kind === 'cross'
-                    || kind === 'barrage' || kind === 'terrainCreate' || kind === 'summonWeather' || kind === 'placeTrap'
-                    || kind === 'warpRune' || kind === 'buildStructure' || kind === 'seedPoison'
-                    || kind === 'leechSeed') cat = 'ground';
-                else if ((type === 'debuff' || kind === 'debuff') && !sp.dmg) cat = 'debuff';
-                else if (type === 'utility' && !sp.dmg && !sp.heal) cat = 'selfUtility';
-                else cat = 'bolt';   // damage / multiHit / ricochet / lifeDrain / anything hostile
-
-                const apc = (typeof getSpellApCost === 'function') ? getSpellApCost(sp) : (sp.apCost || 2);
-                const power = Math.max(sp.dmg || 0, sp.heal || 0, sp.shield || 0, 60);
-                const cdMs = sp.strikeCooldownSec ? Math.round(sp.strikeCooldownSec * 1000)
-                    : (sp.cooldownRounds ? sp.cooldownRounds * 10000
-                        : Math.round(Math.min(28, Math.max(1.6, 1.2 + apc * 2.2 + (sp.cost || 0) * 0.05 + power * 0.016)) * 1000));
-                d = {
-                    sp, cat, kind,
-                    cdMs,
-                    mp: sp.cost || 0,
-                    range: Math.max(1, sp.range || 3),
-                    radius: (_spellMaskOf(sp) ? _spellAoeReach(sp, 0) : 0) || sp.aoeRadius || sp.blastRadius
-                        || (kind === 'summonWeather' ? 2 : 0)
-                        || (kind === 'healAll' || kind === 'manaRestoreAll' || kind === 'warCry' || kind === 'aoeShield' ? 3 : 0)
-                        || (kind === 'terrainCreate' ? 1 : 0),
-                    dmg: sp.dmg || 0,
-                    heal: sp.heal || 0,
-                    shield: sp.shield || 0,
-                    statuses: (sp.statusEffects && sp.statusEffects.length) ? sp.statusEffects : null,
-                    statStage: sp.statStageBoost || null,
-                    zone: (kind === 'terrainCreate' || kind === 'summonWeather' || kind === 'seedPoison' || kind === 'leechSeed' || kind === 'buildStructure'),
-                    trap: (kind === 'placeTrap' || kind === 'warpRune' || kind === 'bomb'),
-                    dashDist: sp.displaceDistance || sp.teleportDistance || 3,
-                    blink: (kind === 'teleport'),
-                };
-                _descCache.set(key, d);
-                return d;
-            }
-            function _abilities(u) { return [...(u.spells || []), ...(u._raceAbilities || [])]; }
-            function _castSlots(sp) {
-                const k = sp.kind || '';
-                if (k === 'deployTurret' || k === 'placeTrap' || k === 'bomb' || k === 'warpRune') return ['castTrap', 'castSupport', 'cast'];
-                if (k === 'seedPoison' || k === 'leechSeed' || k === 'seedHeal') return ['castPlant', 'castSupport', 'cast'];
-                if (sp.damageType === 'physical') return ['castRanged', 'castMelee', 'cast'];
-                if (k === 'heal' || k === 'healAll' || k === 'revive') return ['castHeal', 'castSupport', 'cast'];
-                if (sp.type === 'buff' || k === 'cleanse' || k === 'encore') return ['castSupport', 'castMagic', 'cast'];
-                if (k === 'aoe' || k === 'summonWeather' || k === 'barrage') return ['castAOE', 'castMagic', 'cast'];
-                return ['castMagic', 'cast'];
-            }
-            function _spellPower(u, sp) {
-                let p = u.spellPower || 0;
-                try { if (typeof getSpellStatBonus === 'function') p += (getSpellStatBonus(u, sp) || 0); } catch (e) {}
-                try { if (typeof getHourglassPower === 'function') p += (getHourglassPower(u) || 0); } catch (e) {}
-                try { if (typeof unitPassiveSum === 'function') p += (unitPassiveSum(u, 'spellPower') || 0); } catch (e) {}   // Arcane Surge's rider (THE JOBS REMOVAL 2026-09-27: was getJobPassiveSpellBonus)
-                return p;
-            }
-
-            /* ── cooldown / readiness bookkeeping ── */
-            function _cdKey(sp) { return sp.id || sp.name; }
-            function _slotReadyRaw(u, sp, d, now) {
-                const at = (u._rtCd || {})[_cdKey(sp)] || 0;
-                const cdLeft = Math.max(0, at - now);
-                if (cdLeft > 0) return { ready: false, cdFrac: Math.min(1, cdLeft / d.cdMs), cdLeft, reason: 'cd' };
-                if ((u.mp || 0) < d.mp) return { ready: false, cdFrac: 0, cdLeft: 0, reason: 'mp' };
-                if (typeof unitHasStatus === 'function' && sp.damageType !== 'physical'
-                    && unitSpellsBlocked(u)) return { ready: false, cdFrac: 0, cdLeft: 0, reason: 'silence' };
-                return { ready: true, cdFrac: 0, cdLeft: 0, reason: '' };
-            }
-            function slotState(u, i) {
-                const now = _now();
-                if (!u) return { ready: false, cdFrac: 0, cdLeft: 0, reason: '' };
-                if (i === 0) {
-                    const cdLeft = Math.max(0, (u._rtAtkAt || 0) - now);
-                    const total = u._rtAtkCdMs || 1000;
-                    return { ready: cdLeft <= 0 && _alive(u), cdFrac: Math.min(1, cdLeft / total), cdLeft, reason: '' };
-                }
-                const sp = _abilities(u)[i - 1];
-                if (!sp) return { ready: false, cdFrac: 0, cdLeft: 0, reason: '' };
-                return _slotReadyRaw(u, sp, _desc(sp), now);
-            }
-
-            /* ── damage plumbing: everything routes through the stock
-               applyDamageToUnit so the type chart / zodiac / armor / shields /
-               kill-credit pipeline stays identical to the main game ── */
-            function _dmg(tgt, amount, label, opts) {
-                if (!_alive(tgt)) return;
-                tgt._rtHurtAt = _now();
-                try { applyDamageToUnit(tgt, amount, label, opts || {}); } catch (e) {}
-                if (opts && opts.sourceUnit && opts.sourceUnit.id === playerUid) _hitmarker();
-            }
-            function _hitmarker() {
-                const r = document.getElementById('shooterReticle');
-                if (!r) return;
-                r.classList.remove('strike-hitmark');
-                void r.offsetWidth;   // restart the CSS animation
-                r.classList.add('strike-hitmark');
-            }
-
-            /* ── VFX helpers (all guarded — visuals must never break the sim).
-               Every helper checks the spell's BESPOKE SPELL_MAP intent first
-               (the same three-vfx-effects pipeline the turn-based game fires:
-               signature cannon/gun rigs, aurora curtains, sky descents, aura
-               bursts…) and only falls back to the themed generic when the
-               spell has no authored mapping — so Strike Mode keeps each
-               spell's real look instead of everything reading as gunfire. ── */
-            function _vfxMap(sp, intent) {
-                try {
-                    return typeof ThreeVFXEffects !== 'undefined' && ThreeVFXEffects.hasMapping
-                        && ThreeVFXEffects.fire && ThreeVFXEffects.hasMapping(sp.id, intent);
-                } catch (e) { return false; }
-            }
-            function _projVfx(sp, from, to, ms, fromU, toU) {
-                const fz = (fromU && fromU.z) || 0, tz = (toU && toU.z) || 0;
-                try {
-                    if (_vfxMap(sp, 'bolt')) {
-                        ThreeVFXEffects.fire('bolt', sp.id, { fromX: from.fx, fromY: from.fy, toX: to.fx, toY: to.fy });
-                        return;
-                    }
-                } catch (e) {}
-                try {
-                    if (typeof ThreeVFXEffects !== 'undefined' && ThreeVFXEffects.projectile) {
-                        ThreeVFXEffects.projectile(from.fx, from.fy, to.fx, to.fy, sp.spellType, sp.id, sp.name, fz, tz, ms);
-                        return;
-                    }
-                } catch (e) {}
-                try {
-                    if (window.ThreeAnim && ThreeAnim.projectile) {
-                        ThreeAnim.projectile(from.fx, from.fy, to.fx, to.fy,
-                            sp.projectileOverride || (sp.damageType === 'physical' ? 'proj-knife' : 'proj-fire'), ms, fz, tz);
-                    }
-                } catch (e) {}
-            }
-            /* volumetric laser for the line/beam spell family */
-            function _beamVfx(sp, from, to, fromU, toU) {
-                try {
-                    if (typeof ThreeVFXEffects !== 'undefined' && ThreeVFXEffects.beam) {
-                        ThreeVFXEffects.beam(from.fx, from.fy, to.fx, to.fy, sp.spellType, sp.id, sp.name,
-                            (fromU && fromU.z) || 0, (toU && toU.z) || 0);
-                        return true;
-                    }
-                } catch (e) {}
-                return false;
-            }
-            function _impactVfx(sp, tx, ty, z) {
-                try {
-                    if (_vfxMap(sp, 'impact')) {
-                        ThreeVFXEffects.fire('impact', sp.id, { tx: tx, ty: ty });
-                        return;
-                    }
-                } catch (e) {}
-                try { if (window.ThreeAnim && ThreeAnim.hitEffect) ThreeAnim.hitEffect(Math.round(tx), Math.round(ty)); } catch (e) {}
-            }
-            function _aoeVfx(sp, gx, gy, z) {
-                const tx = Math.round(gx), ty = Math.round(gy);
-                try {
-                    if (_vfxMap(sp, 'aoe')) {
-                        ThreeVFXEffects.fire('aoe', sp.id, { tx: tx, ty: ty, aoeRadius: _spellMaskOf(sp) ? _spellAoeReach(sp, 1) : sp.aoeRadius, aoeMask: _spellMaskOf(sp) || undefined });
-                        return;
-                    }
-                } catch (e) {}
-                try {
-                    /* signature 3D apparitions with no intent mapping (orbs,
-                       visions, gas clouds) still deserve their geometry */
-                    if (typeof ThreeVFXEffects !== 'undefined' && ThreeVFXEffects.fireGeometry
-                        && ThreeVFXEffects.fireGeometry(sp.id, tx, ty, _spellMaskOf(sp) ? _spellAoeReach(sp, 1) : sp.aoeRadius)) {
-                        return;
-                    }
-                } catch (e) {}
-                try {
-                    if (typeof ThreeVFXEffects !== 'undefined' && ThreeVFXEffects.aoe) {
-                        ThreeVFXEffects.aoe(gx, gy, sp.spellType, sp.id, sp.name, z || 0);
-                        return;
-                    }
-                } catch (e) {}
-                _impactVfx(sp, gx, gy, z);
-            }
-            /* ally-facing casts: bespoke aura > generic heal/buff burst */
-            function _supportVfx(sp, d, target) {
-                const tx = Math.round(target.x), ty = Math.round(target.y);
-                try {
-                    if (_vfxMap(sp, 'aura')) {
-                        ThreeVFXEffects.fire('aura', sp.id, { tx: tx, ty: ty });
-                        return;
-                    }
-                } catch (e) {}
-                try {
-                    if (typeof ThreeVFXEffects !== 'undefined') {
-                        if ((d && (d.cat === 'heal' || d.cat === 'healAll')) && ThreeVFXEffects.fireHeal) { ThreeVFXEffects.fireHeal(tx, ty); return; }
-                        if ((d && d.cat === 'manaAll') && ThreeVFXEffects.fireMana) { ThreeVFXEffects.fireMana(tx, ty); return; }
-                        if (ThreeVFXEffects.fireBuff) { ThreeVFXEffects.fireBuff(tx, ty); return; }
-                    }
-                } catch (e) {}
-                _impactVfx(sp, target.x, target.y, target.z);
-            }
-            function _castFx(u, sp) {
-                try { ThreeRenderer.strikeRT.playAnim(u.id, _castSlots(sp)); } catch (e) {}
-                try { playSfx(spellLaunchSfx(sp), { volume: 0.75 }); } catch (e) {}
-            }
-
-            /* ═══ CASTING ═══ */
-            function _tryCast(u, sp, aim) {
-                const now = _now();
-                const d = _desc(sp);
-                if (!d) return { ok: false, why: 'bad' };
-                if (now < (u._rtGcdAt || 0)) return { ok: false, why: 'gcd' };
-                const rr = _slotReadyRaw(u, sp, d, now);
-                if (!rr.ready) return { ok: false, why: rr.reason };
-                const pos = _posOf(u);
-
-                /* resolve the target by category */
-                let exec = null;
-                if (d.cat === 'bolt' || (d.cat === 'debuff' && aim.enemy)) {
-                    const tgt = aim.enemy;
-                    if (!tgt) return { ok: false, why: 'target' };
-                    if (_dist(u, tgt) > d.range + 0.9) return { ok: false, why: 'range' };
-                    if (!_los(u, tgt)) return { ok: false, why: 'los' };
-                    exec = () => _launchBolt(u, sp, d, tgt);
-                } else if (d.cat === 'debuff') {
-                    return { ok: false, why: 'target' };
-                } else if (d.cat === 'heal') {
-                    const tgt = (aim.ally && _dist(u, aim.ally) <= d.range + 0.9) ? aim.ally : u;
-                    exec = () => _healUnit(u, sp, d, tgt);
-                } else if (d.cat === 'healAll' || d.cat === 'manaAll') {
-                    exec = () => _burstAllies(u, sp, d);
-                } else if (d.cat === 'buff') {
-                    const tgt = (aim.ally && _dist(u, aim.ally) <= d.range + 0.9) ? aim.ally : u;
-                    exec = () => _buffUnit(u, sp, d, tgt);
-                } else if (d.cat === 'cleanse') {
-                    const tgt = (aim.ally && _dist(u, aim.ally) <= d.range + 0.9) ? aim.ally : u;
-                    exec = () => _cleanseUnit(u, sp, tgt);
-                } else if (d.cat === 'encore') {
-                    exec = () => _encoreSelf(u, sp);
-                } else if (d.cat === 'revive') {
-                    if (!_units().some(x => sidesAllied(x.player, u.player) && x.dead && deadTimers.has(x.id))) return { ok: false, why: 'target' };
-                    exec = () => _reviveAllies(u, sp);
-                } else if (d.cat === 'dash') {
-                    exec = () => _doDash(u, sp, d, aim);
-                } else if (d.cat === 'turret' || d.cat === 'ground') {
-                    /* clamp the aimed ground point into range */
-                    let gx = aim.ground.x, gy = aim.ground.y;
-                    const dx = gx - pos.fx, dy = gy - pos.fy;
-                    const gd = Math.hypot(dx, dy);
-                    if (gd > d.range) { gx = pos.fx + dx / gd * d.range; gy = pos.fy + dy / gd * d.range; }
-                    if (d.cat === 'turret') exec = () => _placeTurret(u, sp, gx, gy);
-                    else exec = () => _launchGround(u, sp, d, gx, gy);
-                } else if (d.cat === 'selfUtility') {
-                    exec = () => _selfUtility(u, sp, d);
-                } else {
-                    return { ok: false, why: 'bad' };
-                }
-
-                /* commit: MP, cooldown, GCD, cast presentation */
-                u.mp = Math.max(0, (u.mp || 0) - d.mp);
-                if (!u._rtCd) u._rtCd = {};
-                u._rtCd[_cdKey(sp)] = now + d.cdMs;
-                u._rtGcdAt = now + GCD_MS;
-                _castFx(u, sp);
-                try { exec(); } catch (e) {}
-                if (u.id === playerUid) { try { ShooterControls.refreshHud(); } catch (e) {} }
-                return { ok: true };
-            }
-
-            function _launchBolt(caster, sp, d, target) {
-                const from = _posOf(caster), to = _posOf(target);
-                const ms = Math.max(130, _dist(caster, target) / BOLT_SPEED * 1000);
-                _projVfx(sp, from, to, ms, caster, target);
-                const tid = target.id, cid = caster.id;
-                pendingFx.push({
-                    at: _now() + ms,
-                    fn: () => {
-                        const tgt = _findU(tid), c = _findU(cid);
-                        if (!_alive(tgt) || !c) return;
-                        _spellHit(c, sp, d, tgt);
-                    },
-                });
-            }
-            function _spellHit(caster, sp, d, target) {
-                if (d.dmg) {
-                    const dmg = computeSpellBase(d, _spellPower(caster, sp));
-                    _dmg(target, dmg, sp.name, {
-                        sourceUnit: caster,
-                        damageType: sp.damageType || 'magic',
-                        spellType: sp.spellType,
-                        statusEffects: d.statuses || undefined,
-                    });
-                } else if (d.statuses) {
-                    try { if (typeof applyStatusEffects === 'function') applyStatusEffects(target, d.statuses, sp.name, caster); } catch (e) {}
-                    target._rtHurtAt = _now();
-                }
-                if (d.statStage) {
-                    try { if (typeof applyStatStageBoost === 'function') applyStatStageBoost(target, d.statStage, sp.name, caster); } catch (e) {}
-                }
-                if (!d.dmg && (d.statuses || d.statStage) && !_vfxMap(sp, 'impact')) {
-                    /* pure debuff with no authored impact — purple hex burst */
-                    try { if (typeof ThreeVFXEffects !== 'undefined' && ThreeVFXEffects.fireDebuff) { ThreeVFXEffects.fireDebuff(Math.round(target.x), Math.round(target.y)); return; } } catch (e) {}
-                }
-                _impactVfx(sp, target.x, target.y, target.z);
-            }
-            function _launchGround(caster, sp, d, gx, gy) {
-                const from = _posOf(caster);
-                const cid = caster.id;
-                /* SKY-DESCENT spells (meteor, aurora ray, bullet rain…): fire
-                   the authored telegraph→descent cinematic on the target area
-                   and land the damage when the descent actually hits — the
-                   real spell, not a lobbed tracer. */
-                if (_vfxMap(sp, 'descent')) {
-                    let ms = 1400;
-                    try {
-                        ms = (ThreeVFXEffects.getDescentTelegraphMs ? ThreeVFXEffects.getDescentTelegraphMs(sp.id) : 700)
-                            + (ThreeVFXEffects.getDescentDescentMs ? ThreeVFXEffects.getDescentDescentMs(sp.id) : 700);
-                    } catch (e) {}
-                    try { ThreeVFXEffects.fire('descent', sp.id, { tx: Math.round(gx), ty: Math.round(gy), aoeRadius: _spellMaskOf(sp) ? _spellAoeReach(sp, 1) : sp.aoeRadius, aoeMask: _spellMaskOf(sp) || undefined }); } catch (e) {}
-                    pendingFx.push({
-                        at: _now() + ms,
-                        fn: () => { const c = _findU(cid); if (c) _groundImpact(c, sp, d, gx, gy, true); },
-                    });
-                    return;
-                }
-                /* beam/line family: an instant volumetric lance, not a lob */
-                const isBeam = (sp.kind === 'line' || sp.kind === 'linePush' || sp.kind === 'cross');
-                if (isBeam && _beamVfx(sp, from, { fx: gx, fy: gy }, caster, null)) {
-                    pendingFx.push({
-                        at: _now() + 140,
-                        fn: () => { const c = _findU(cid); if (c) _groundImpact(c, sp, d, gx, gy); },
-                    });
-                    return;
-                }
-                const ms = Math.max(160, Math.hypot(gx - from.fx, gy - from.fy) / BOLT_SPEED * 1000);
-                _projVfx(sp, from, { fx: gx, fy: gy }, ms, caster, null);
-                pendingFx.push({
-                    at: _now() + ms,
-                    fn: () => { const c = _findU(cid); if (c) _groundImpact(c, sp, d, gx, gy); },
-                });
-            }
-            function _groundImpact(caster, sp, d, gx, gy, vfxDone) {
-                const z = (typeof getHeightAt === 'function') ? getHeightAt(Math.round(gx), Math.round(gy)) : 0;
-                /* the descent pipeline already drew its own per-tile impacts */
-                if (!vfxDone) _aoeVfx(sp, gx, gy, z);
-                try { playSfx(d.dmg >= 120 ? 'explosion' : 'spellDamage', { volume: 0.7 }); } catch (e) {}
-                if (d.dmg || d.statuses) {
-                    const radius = Math.max(0.8, (d.radius || 0) + 0.6);
-                    for (const t of _units()) {
-                        if (!_alive(t) || sidesAllied(t.player, caster.player)) continue;
-                        const tp = _posOf(t);
-                        if (Math.hypot(tp.fx - gx, tp.fy - gy) > radius) continue;
-                        if (d.dmg) {
-                            const dmg = computeSpellBase(d, _spellPower(caster, sp), { floor: 24 });
-                            _dmg(t, dmg, sp.name, {
-                                sourceUnit: caster, damageType: sp.damageType || 'magic',
-                                spellType: sp.spellType, statusEffects: d.statuses || undefined,
-                            });
-                        } else if (d.statuses) {
-                            try { if (typeof applyStatusEffects === 'function') applyStatusEffects(t, d.statuses, sp.name, caster); } catch (e) {}
-                        }
-                    }
-                }
-                if (d.trap) {
-                    zones.push({
-                        trap: true, x: gx, y: gy, r: 0.9, until: _now() + 45000, armAt: _now() + 900,
-                        dmg: Math.max(60, d.dmg || 120), statuses: d.statuses,
-                        owner: caster.id, player: caster.player, sp: sp,
-                    });
-                } else if (d.zone) {
-                    zones.push({
-                        x: gx, y: gy, r: Math.max(1, d.radius || 1), until: _now() + 12000,
-                        next: _now() + 900, every: 1200,
-                        dmg: Math.max(14, Math.round((d.dmg || 40) * 0.35)), statuses: d.statuses,
-                        owner: caster.id, player: caster.player, sp: sp,
-                    });
-                }
-            }
-            function _healUnit(caster, sp, d, target) {
-                let amount = d.heal + Math.floor(_spellPower(caster, sp) * 0.6) + (caster.healBonus || 0);
-                if (sp.lowHpBonus && target.hp < target.maxHp * 0.4) amount += sp.lowHpBonus;
-                try { applyHealingToUnit(target, amount, caster); } catch (e) {}
-                if (d.statuses) { try { if (typeof applyStatusEffects === 'function') applyStatusEffects(target, d.statuses, sp.name, caster); } catch (e) {} }
-                try { playSfx('healRegen', { volume: 0.7 }); } catch (e) {}
-                _supportVfx(sp, d, target);
-            }
-            function _burstAllies(caster, sp, d) {
-                const radius = Math.max(2, d.radius || 3);
-                const cp = _posOf(caster);
-                for (const a of _units()) {
-                    if (!_alive(a) || sidesHostile(a.player, caster.player)) continue;
-                    const ap2 = _posOf(a);
-                    if (Math.hypot(ap2.fx - cp.fx, ap2.fy - cp.fy) > radius + 0.4) continue;
-                    if (d.cat === 'manaAll' || sp.kind === 'manaRestoreAll') {
-                        a.mp = Math.min(a.maxMp || 0, (a.mp || 0) + Math.max(20, Math.round((a.maxMp || 0) * 0.3)));
-                        try { showFloatingTextForUnit(a, '+MP', 'mana', { durationMs: 900 }); } catch (e) {}
-                    } else {
-                        _healUnit(caster, sp, d, a);
-                    }
-                }
-                try { playSfx('buff', { volume: 0.7 }); } catch (e) {}
-            }
-            function _buffUnit(caster, sp, d, target) {
-                if (d.shield) {
-                    // Level 100: flat shield values scale with the recipient's level.
-                    const _shield = (typeof levelScale === 'function') ? Math.round(d.shield * levelScale(getUnitLevel(target))) : d.shield;
-                    const cap = Math.max(_shield, Math.floor((target.maxHp || 0) * (sp.shieldCapPct || 0.5)));
-                    target.shield = Math.min((target.shield || 0) + _shield, cap);
-                    try { showFloatingTextForUnit(target, '🛡 +' + _shield, 'protect-block', { durationMs: 1000 }); } catch (e) {}
-                }
-                if (d.statuses) { try { if (typeof applyStatusEffects === 'function') applyStatusEffects(target, d.statuses, sp.name, caster); } catch (e) {} }
-                if (d.statStage) { try { if (typeof applyStatStageBoost === 'function') applyStatStageBoost(target, d.statStage, sp.name, caster); } catch (e) {} }
-                if (sp.kind === 'warCry' || sp.kind === 'aoeShield') {
-                    /* radius versions splash the same payload on nearby allies */
-                    const cp = _posOf(caster);
-                    for (const a of _units()) {
-                        if (!_alive(a) || sidesHostile(a.player, caster.player) || a.id === target.id) continue;
-                        const ap2 = _posOf(a);
-                        if (Math.hypot(ap2.fx - cp.fx, ap2.fy - cp.fy) > (d.radius || 3) + 0.4) continue;
-                        if (d.shield) { const _sh = (typeof levelScale === 'function') ? Math.round(d.shield * levelScale(getUnitLevel(a))) : d.shield; a.shield = Math.min((a.shield || 0) + _sh, Math.max(_sh, Math.floor((a.maxHp || 0) * (sp.shieldCapPct || 0.5)))); }
-                        if (d.statuses) { try { if (typeof applyStatusEffects === 'function') applyStatusEffects(a, d.statuses, sp.name, caster); } catch (e) {} }
-                        if (d.statStage) { try { if (typeof applyStatStageBoost === 'function') applyStatStageBoost(a, d.statStage, sp.name, caster); } catch (e) {} }
-                    }
-                }
-                try { playSfx('buff', { volume: 0.7 }); } catch (e) {}
-                _supportVfx(sp, d, target);
-            }
-            function _cleanseUnit(caster, sp, target) {
-                try {
-                    if (target.status && typeof STATUS_DEFS !== 'undefined') {
-                        let _rtCleansed = 0;
-                        for (const k of Object.keys(target.status)) {
-                            /* clearStatus, not a raw delete: a control / link debuff's onRemove (Possessed, Infected, Soul-Bound,
-                               Roped, Feared, Broken) must run, or its effect outlives its badge (badge audit 11-07) */
-                            if (STATUS_DEFS[k] && STATUS_DEFS[k].kind === 'debuff') { if (getStatusValue(target, k) > 0) _rtCleansed++; clearStatus(target, k); }
-                        }
-                        /* parity with the turn-based cleanse: count removals */
-                        if (_rtCleansed > 0 && caster) caster._matchCleanses = (caster._matchCleanses || 0) + _rtCleansed;
-                    }
-                } catch (e) {}
-                try { playSfx('healRegen', { volume: 0.7 }); } catch (e) {}
-                try { showFloatingTextForUnit(target, 'CLEANSED', 'heal', { durationMs: 1000 }); } catch (e) {}
-                _supportVfx(sp, null, target);
-            }
-            function _encoreSelf(u, sp) {
-                /* Encore in real time: rewind 40% of every OTHER cooldown */
-                const now = _now();
-                if (u._rtCd) {
-                    for (const k of Object.keys(u._rtCd)) {
-                        if (k === _cdKey(sp)) continue;
-                        const left = u._rtCd[k] - now;
-                        if (left > 0) u._rtCd[k] = now + left * 0.6;
-                    }
-                }
-                u._rtAtkAt = 0;
-                try { playSfx('buff', { volume: 0.7 }); } catch (e) {}
-                try { showFloatingTextForUnit(u, '⏪ ENCORE', 'buff', { durationMs: 1100 }); } catch (e) {}
-            }
-            function _reviveAllies(caster, sp) {
-                /* real-time revive: massively shorten dead allies' respawns */
-                const now = _now();
-                let n = 0;
-                deadTimers.forEach((at, uid) => {
-                    const u = _findU(uid);
-                    if (!u || sidesHostile(u.player, caster.player)) return;
-                    deadTimers.set(uid, Math.min(at, now + 1200));
-                    n++;
-                });
-                if (n) {
-                    addLog(`✨ ${_ctName(caster)} calls fallen allies back to the fight!`);
-                    try { playSfx('levelUp', { volume: 0.8 }); } catch (e) {}
-                }
-            }
-            function _selfUtility(u, sp, d) {
-                if (d.statuses) { try { if (typeof applyStatusEffects === 'function') applyStatusEffects(u, d.statuses, sp.name, u); } catch (e) {} }
-                else {
-                    /* generic utility fallback: brief scanner (awareness) pulse */
-                    try { if (typeof applyStatusEffects === 'function') applyStatusEffects(u, [{ id: 'scanner', duration: 2 }], sp.name, u); } catch (e) {}
-                }
-                try { playSfx('buff', { volume: 0.6 }); } catch (e) {}
-            }
-            function _placeTurret(caster, sp, gx, gy) {
-                if (!state.turrets) state.turrets = [];
-                const tx = Math.round(gx), ty = Math.round(gy);
-                const mine = state.turrets.filter(t => t.casterUnitId === caster.id && t.spellId === sp.id && !t.summon && !t.zombie);   // the cap is per spell (A3)
-                const cap = sp.maxActivePerCaster || 2;
-                while (mine.length >= cap) { const old = mine.shift(); state.turrets.splice(state.turrets.indexOf(old), 1); }
-                state.turrets.push({
-                    x: tx, y: ty,
-                    z: (typeof getHeightAt === 'function') ? getHeightAt(tx, ty) : 0,
-                    owner: caster.player, casterUnitId: caster.id,
-                    hp: sp.turretHp || 150, maxHp: sp.turretHp || 150,
-                    // Tinker (passive row, the `turretRangeBonus` hook — was the Engineer job, THE JOBS REMOVAL 2026-09-27): turrets reach +1 tile.
-                    dmg: sp.turretDmg || 40, range: (sp.turretRange || 4) + (unitPassiveSum(caster, 'turretRangeBonus') || 0),
-                    spellId: sp.id, hitsToKill: sp.hitsToKill,
-                    spellType: sp.spellType || null,   // the shot is the row's type (THE TYPE BADGE RULE, data.js spellTypeMatters)
-                });
-                try { playSfx('turret', { volume: 0.7 }); } catch (e) {}
-                if (typeof scheduleBoardRender === 'function') scheduleBoardRender();
-            }
-            function _doDash(u, sp, d, aim) {
-                const pos = _posOf(u);
-                const dir = aim.dir || { x: 0, y: 1 };
-                const maxDist = Math.min(d.blink ? d.dashDist + 1 : d.dashDist, 7);
-                let fx = pos.fx, fy = pos.fy, moved = 0;
-                const step = 0.25;
-                while (moved < maxDist) {
-                    const nx = fx + dir.x * step, ny = fy + dir.y * step;
-                    if (!_tileOpen(u, Math.round(nx), Math.round(ny))) break;
-                    fx = nx; fy = ny; moved += step;
-                }
-                const tX = Math.round(fx), tY = Math.round(fy);
-                u.x = tX; u.y = tY;
-                try { u.z = (typeof getHeightAt === 'function') ? getHeightAt(tX, tY) : u.z; } catch (e) {}
-                const b = bots.get(u.id);
-                if (b) { b.fx = fx; b.fy = fy; }
-                if (u.id === playerUid) {
-                    /* restart the walker on the landing tile */
-                    try { if (ThreeRenderer.hubFreeRoam.active()) ThreeRenderer.hubFreeRoam.stop(); } catch (e) {}
-                }
-                try { playSfx('teleport', { volume: 0.7 }); } catch (e) {}
-                /* bespoke teleport portals > generic dash burst > impact */
-                let dashVfxDone = false;
-                try {
-                    if (_vfxMap(sp, 'teleport')) {
-                        ThreeVFXEffects.fire('teleport', sp.id, {
-                            fromX: Math.round(pos.fx), fromY: Math.round(pos.fy), toX: tX, toY: tY,
-                        });
-                        dashVfxDone = true;
-                    } else if (d.blink && typeof ThreeVFXEffects !== 'undefined' && ThreeVFXEffects.fireTeleportLegacy) {
-                        ThreeVFXEffects.fireTeleportLegacy(Math.round(pos.fx), Math.round(pos.fy), tX, tY);
-                        dashVfxDone = true;
-                    } else if (typeof ThreeVFXEffects !== 'undefined' && ThreeVFXEffects.fireDash) {
-                        ThreeVFXEffects.fireDash(Math.round(pos.fx), Math.round(pos.fy), tX, tY);
-                    }
-                } catch (e) {}
-                if (!dashVfxDone) _impactVfx(sp, tX, tY, u.z);
-                if (d.dmg && aim.enemy && _alive(aim.enemy) && _dist(u, aim.enemy) <= 1.8) {
-                    _spellHit(u, sp, d, aim.enemy);   // charge/leap spells hit on arrival
-                }
-            }
-
-            /* ═══ BASIC ATTACKS ═══ */
-            function _atkCdMs(u) { return Math.max(700, 1600 - (u.spd || 0) * 0.9); }
-            function _basicAttack(att, tgt, willHit, aimGround) {
-                const now = _now();
-                const cd = _atkCdMs(att);
-                att._rtAtkAt = now + cd;
-                att._rtAtkCdMs = cd;
-                const rng = Math.max(1, (typeof getEffectiveRange === 'function') ? getEffectiveRange(att) : (att.range || 1));
-                const melee = rng <= 1.5;
-                try {
-                    ThreeRenderer.strikeRT.playAnim(att.id, melee
-                        ? ['castMelee', 'castPunch', 'cast'] : ['castRanged', 'castArrow', 'cast']);
-                } catch (e) {}
-                try { playSfx(melee ? 'physicalAttack' : 'gun', { volume: 0.6 }); } catch (e) {}
-                if (melee) {
-                    if (tgt && willHit && _alive(tgt)) _hitBasic(att, tgt);
-                    return;
-                }
-                const from = _posOf(att);
-                const to = tgt ? _posOf(tgt) : (aimGround ? { fx: aimGround.x, fy: aimGround.y } : null);
-                if (!to) return;
-                const ms = Math.max(90, Math.hypot(to.fx - from.fx, to.fy - from.fy) / ATK_SPEED * 1000);
-                try {
-                    if (window.ThreeAnim && ThreeAnim.projectile) {
-                        ThreeAnim.projectile(from.fx, from.fy, to.fx + (willHit ? 0 : 0.7), to.fy + (willHit ? 0 : 0.5),
-                            'proj-bullet', ms, att.z || 0, (tgt && tgt.z) || 0);
-                    }
-                } catch (e) {}
-                if (tgt && willHit) {
-                    const tid = tgt.id, aid = att.id;
-                    pendingFx.push({
-                        at: now + ms,
-                        fn: () => { const t2 = _findU(tid), a2 = _findU(aid); if (_alive(t2) && a2) _hitBasic(a2, t2); },
-                    });
-                }
-            }
-            function _hitBasic(att, tgt) {
-                let dmg = Math.max(BASIC_ATTACK_MIN_RAW, Math.floor(pwrAtk(att) * BASIC_ATTACK_COEF) + randInt(2 * SPELL_DMG_VARIANCE + 1) - SPELL_DMG_VARIANCE);
-                // Brute Force ×1.2 / Warpath ×1.15 (passive rows, the `basicDmgMult` hook, they multiply — were the Raider /
-                // Warrior jobs; THE JOBS REMOVAL 2026-09-27): basic attacks land harder.
-                const _bdm = unitPassiveMult(att, 'basicDmgMult') || 1;
-                if (_bdm !== 1) dmg = Math.floor(dmg * _bdm);
-                let isCrit = false;
-                try {
-                    if (typeof rollCrit === 'function' && rollCrit(att) && !unitCritWarded(tgt)) {   // Batch D: Foresight wards the crit
-                        isCrit = true;
-                        dmg = Math.floor(dmg * ((typeof getCritMultiplier === 'function') ? getCritMultiplier(att) : 1.8));
-                        /* parity with the turn-based crit path: count it */
-                        att._matchCrits = (att._matchCrits || 0) + 1;
-                        if (att._matchCrits >= 3) checkAchievement('critMaster', att);
-                    }
-                } catch (e) {}
-                _dmg(tgt, dmg, 'Attack', { sourceUnit: att, damageType: 'physical', isCrit, basicAttack: true });
-            }
-
-            /* ═══ PLAYER INPUT RESOLUTION ═══ */
-            function _playerAim(u) {
-                const inp = (window.ShooterControls && ShooterControls.rtInput) ? ShooterControls.rtInput() : null;
-                const pick = inp && inp.pick;
-                const pos = _posOf(u);
-                let fwd = { x: 0, y: 1 };
-                try {
-                    const cam = ThreeCamera.getCamera();
-                    const dir = new THREE.Vector3();
-                    cam.getWorldDirection(dir);
-                    const len = Math.hypot(dir.x, dir.z);
-                    if (len > 0.001) fwd = { x: dir.x / len, y: dir.z / len };
-                } catch (e) {}
-                let enemy = null, ally = null;
-                if (pick && pick.unitId != null) {
-                    const t = _findU(pick.unitId);
-                    if (_alive(t)) {
-                        if (sidesHostile(t.player, u.player)) enemy = t;
-                        else if (t.id !== u.id) ally = t;
-                    }
-                }
-                if (!enemy || !ally) {
-                    const soft = _softPick(u, inp && inp.aim);
-                    if (!enemy) enemy = soft.enemy;
-                    if (!ally) ally = soft.ally;
-                }
-                const ground = (pick && pick.tileX != null && pick.tileX >= 0)
-                    ? { x: pick.tileX, y: pick.tileY }
-                    : { x: pos.fx + fwd.x * 6, y: pos.fy + fwd.y * 6 };
-                return { enemy, ally, ground, dir: fwd, pos };
-            }
-            function _softPick(u, aim) {
-                const out = { enemy: null, ally: null };
-                if (!aim || typeof ThreeRenderer === 'undefined' || !ThreeRenderer.worldToScreen) return out;
-                let rect = null;
-                try { const c = ThreeRenderer.getCanvas(); rect = c && c.getBoundingClientRect(); } catch (e) {}
-                if (!rect) return out;
-                const ts = CONFIG.tileSize || BASE_TILE;
-                let bestE = AIM_ASSIST_PX + 1, bestA = AIM_ASSIST_PX + 1;
-                for (const t of _units()) {
-                    if (!_alive(t) || t.id === u.id) continue;
-                    let s = null;
-                    try { s = ThreeRenderer.worldToScreen(t.x, t.y, ts * 0.55); } catch (e) { continue; }
-                    if (!s) continue;
-                    const dpx = Math.hypot((rect.left + s.x) - aim.x, (rect.top + s.y) - aim.y);
-                    if (sidesHostile(t.player, u.player)) { if (dpx < bestE) { bestE = dpx; out.enemy = t; } }
-                    else if (dpx < bestA) { bestA = dpx; out.ally = t; }
-                }
-                return out;
-            }
-            function playerFire(slot, aimClient) {
-                if (!started) return;
-                const u = playerUnit();
-                if (!_alive(u)) return;
-                if (typeof unitHasStatus === 'function' && unitHasStatus(u, 'stun')) return;
-                const aim = _playerAim(u);
-                const now = _now();
-                if (slot === 0) {
-                    if (now < (u._rtAtkAt || 0)) return;
-                    const rng = Math.max(1, (typeof getEffectiveRange === 'function') ? getEffectiveRange(u) : (u.range || 1));
-                    let tgt = aim.enemy;
-                    if (tgt && (_dist(u, tgt) > rng + 0.9 || !_los(u, tgt))) tgt = null;
-                    const pos = _posOf(u);
-                    const groundAt = { x: pos.fx + aim.dir.x * rng, y: pos.fy + aim.dir.y * rng };
-                    _basicAttack(u, tgt, !!tgt, groundAt);
-                    return;
-                }
-                const sp = _abilities(u)[slot - 1];
-                if (!sp) return;
-                const r = _tryCast(u, sp, aim);
-                if (!r.ok) _deny(r.why, sp);
-            }
-            function _deny(why, sp) {
-                const now = _now();
-                if (why === 'gcd' || now - denyAt < 700) return;
-                denyAt = now;
-                try { playErrorSfx(); } catch (e) {}
-                const msg = why === 'cd' ? 'RECHARGING'
-                    : why === 'mp' ? 'NOT ENOUGH MANA'
-                    : why === 'silence' ? 'SILENCED'
-                    : why === 'range' ? 'OUT OF RANGE'
-                    : why === 'los' ? 'NO LINE OF SIGHT'
-                    : why === 'target' ? 'NO TARGET — AIM AT AN ENEMY'
-                    : 'CANNOT CAST';
-                try { if (typeof window._ewToast === 'function') window._ewToast(msg + (sp ? ' — ' + String(sp.name || '').toUpperCase() : ''), 1100); } catch (e) {}
-            }
-
-            /* ═══ BOTS — every non-player unit on BOTH teams ═══ */
-            function _mkBot(u) {
-                return {
-                    uid: u.id, fx: u.x, fy: u.y,
-                    thinkAt: _now() + 400 + Math.random() * 800,
-                    castAt: _now() + 1200 + Math.random() * 1500,
-                    strafe: Math.random() < 0.5 ? 1 : -1,
-                    strafeAt: 0,
-                    target: null, desired: 3,
-                    retreatUntil: 0, wp: null,
-                };
-            }
-            function _botThink(b, u, now) {
-                let best = null, bestScore = -1e9;
-                for (const e of _enemiesOf(u)) {
-                    const dse = _dist(u, e);
-                    if (dse > 15) continue;
-                    let sc = 20 - dse;
-                    sc += (1 - e.hp / Math.max(1, e.maxHp)) * 8;
-                    if (e.id === playerUid) sc += 2;
-                    if (!_los(u, e)) sc -= 9;
-                    if (typeof isUnitConcealedFrom === 'function') {
-                        try { if (isUnitConcealedFrom(e, u)) sc -= 14; } catch (er) {}
-                    }
-                    if (sc > bestScore) { bestScore = sc; best = e; }
-                }
-                b.target = best ? best.id : null;
-                const rng = Math.max(1, (typeof getEffectiveRange === 'function') ? getEffectiveRange(u) : (u.range || 1));
-                /* ranged units keep a firing band; melee units close in */
-                b.desired = rng <= 1.5 ? 1.1 : Math.max(2, Math.min(rng * 0.85, 5.5));
-                if (u.hp < u.maxHp * 0.25 && Math.random() < 0.55) b.retreatUntil = now + 2600;
-            }
-            function _botSupportPick(u) {
-                /* wounded ally in range of any ready heal? */
-                let woundedBest = null;
-                for (const sp of _abilities(u)) {
-                    const d = _desc(sp);
-                    if (!d || (d.cat !== 'heal' && d.cat !== 'healAll')) continue;
-                    if (!_slotReadyRaw(u, sp, d, _now()).ready) continue;
-                    for (const a of _units()) {
-                        if (!_alive(a) || sidesHostile(a.player, u.player)) continue;
-                        if (a.hp > a.maxHp * 0.55) continue;
-                        if (_dist(u, a) > (d.cat === 'healAll' ? (d.radius || 3) : d.range) + 0.5) continue;
-                        if (!woundedBest || a.hp / a.maxHp < woundedBest.a.hp / woundedBest.a.maxHp) woundedBest = { sp, a, d };
-                    }
-                }
-                return woundedBest;
-            }
-            function _botCombat(b, u, tgt, now) {
-                const dist = _dist(u, tgt);
-                if (now >= b.castAt) {
-                    b.castAt = now + 900 + Math.random() * 1100;
-                    /* healer duty first */
-                    const heal = _botSupportPick(u);
-                    if (heal) {
-                        _tryCast(u, heal.sp, { enemy: null, ally: heal.a, ground: { x: heal.a.x, y: heal.a.y }, dir: { x: 0, y: 1 }, pos: _posOf(u) });
-                        return;
-                    }
-                    /* best ready offensive ability that reaches */
-                    let pick = null, pickScore = -1;
-                    for (const sp of _abilities(u)) {
-                        const d = _desc(sp);
-                        if (!d) continue;
-                        if (!_slotReadyRaw(u, sp, d, now).ready) continue;
-                        let sc = -1;
-                        if ((d.cat === 'bolt' || d.cat === 'debuff') && dist <= d.range + 0.5 && _los(u, tgt)) sc = (d.dmg || 40) + 25;
-                        else if (d.cat === 'ground' && dist <= d.range + (d.radius || 0) + 0.5) sc = (d.dmg || 30) * (1 + (d.radius || 0) * 0.4);
-                        else if (d.cat === 'buff' && u.hp < u.maxHp * 0.6 && d.shield) sc = 50;
-                        else if (d.cat === 'dash' && dist > b.desired + 2 && !d.blink) sc = 8;
-                        if (sc > pickScore) { pickScore = sc; pick = sp; }
-                    }
-                    if (pick) {
-                        const tp = _posOf(tgt);
-                        const dirx = tp.fx - b.fx, diry = tp.fy - b.fy;
-                        const dl = Math.hypot(dirx, diry) || 1;
-                        _tryCast(u, pick, {
-                            enemy: tgt, ally: u, ground: { x: tp.fx, y: tp.fy },
-                            dir: { x: dirx / dl, y: diry / dl }, pos: _posOf(u),
-                        });
-                        return;
-                    }
-                }
-                /* basic attack between casts */
-                const rng = Math.max(1, (typeof getEffectiveRange === 'function') ? getEffectiveRange(u) : (u.range || 1));
-                if (now >= (u._rtAtkAt || 0) && dist <= rng + 0.6 && _los(u, tgt)) {
-                    const acc = 0.72 + Math.min(0.2, (u.vision || 0) * 0.02);
-                    _basicAttack(u, tgt, Math.random() <= acc, null);
-                }
-            }
-            function _randWaypoint(u) {
-                const bwv = (typeof bw === 'function') ? bw() : 12, bhv = (typeof bh === 'function') ? bh() : 12;
-                for (let i = 0; i < 12; i++) {
-                    const tx = randInt(bwv), ty = randInt(bhv);
-                    if (_tileOpen(u, tx, ty)) return { x: tx, y: ty };
-                }
-                return { x: u.x, y: u.y };
-            }
-            function _botFrame(b, dt, now) {
-                const u = _findU(b.uid);
-                if (!_alive(u)) return;
-                if (typeof unitHasStatus === 'function' && (unitHasStatus(u, 'stun') || unitHasStatus(u, 'root'))) {
-                    try { ThreeRenderer.strikeRT.drive(b.uid, b.fx, b.fy, 'idle', false); } catch (e) {}
-                    return;
-                }
-                if (now >= b.thinkAt) { _botThink(b, u, now); b.thinkAt = now + 380 + Math.random() * 340; }
-                const tgt = b.target != null ? _findU(b.target) : null;
-                let vx = 0, vy = 0, run = false;
-                if (tgt && _alive(tgt)) {
-                    const tp = _posOf(tgt);
-                    const dx = tp.fx - b.fx, dy = tp.fy - b.fy;
-                    const dist = Math.hypot(dx, dy) || 0.001;
-                    const ux = dx / dist, uy = dy / dist;
-                    if (b.retreatUntil > now) {
-                        vx = -ux; vy = -uy; run = true;
-                    } else {
-                        if (dist > b.desired + 0.4) { vx = ux; vy = uy; run = dist > b.desired + 3; }
-                        else if (dist < b.desired - 0.7) { vx = -ux; vy = -uy; }
-                        if (now >= b.strafeAt) { b.strafe = -b.strafe; b.strafeAt = now + 1400 + Math.random() * 1800; }
-                        vx += -uy * 0.55 * b.strafe;
-                        vy += ux * 0.55 * b.strafe;
-                    }
-                    u.facing = { dx: ux, dy: uy };
-                } else {
-                    if (!b.wp || Math.hypot(b.wp.x - b.fx, b.wp.y - b.fy) < 1.1) b.wp = _randWaypoint(u);
-                    const dx = b.wp.x - b.fx, dy = b.wp.y - b.fy;
-                    const dl = Math.hypot(dx, dy) || 1;
-                    vx = dx / dl; vy = dy / dl; run = true;
-                    if (vx || vy) u.facing = { dx: vx / (Math.hypot(vx, vy) || 1), dy: vy / (Math.hypot(vx, vy) || 1) };
-                }
-                /* ally separation so packs don't stack on one tile */
-                for (const a of _units()) {
-                    if (a.id === u.id || !_alive(a) || sidesHostile(a.player, u.player)) continue;
-                    const ap2 = _posOf(a);
-                    const sx = b.fx - ap2.fx, sy = b.fy - ap2.fy;
-                    const sd = Math.hypot(sx, sy);
-                    if (sd > 0.01 && sd < 0.85) { vx += (sx / sd) * 0.6; vy += (sy / sd) * 0.6; }
-                }
-                const vl = Math.hypot(vx, vy);
-                const moving = vl > 0.05;
-                if (moving) {
-                    vx /= vl; vy /= vl;
-                    const spd = (2.3 + (u.move || 3) * 0.12) * (run ? 1.7 : 1);
-                    const pad = 0.32;
-                    const nx = b.fx + vx * spd * dt;
-                    const ny = b.fy + vy * spd * dt;
-                    if (_tileOpen(u, Math.round(nx + Math.sign(vx) * pad), Math.round(b.fy))) b.fx = nx;
-                    if (_tileOpen(u, Math.round(b.fx), Math.round(ny + Math.sign(vy) * pad))) b.fy = ny;
-                }
-                /* commit integer tile to game state (LoS / plates / targeting) */
-                const tX = Math.round(b.fx), tY = Math.round(b.fy);
-                if (u.x !== tX || u.y !== tY) {
-                    u.x = tX; u.y = tY;
-                    try { u.z = (state.boardHeights && state.boardHeights[tY]) ? (state.boardHeights[tY][tX] || 0) : u.z; } catch (e) {}
-                }
-                try { ThreeRenderer.strikeRT.drive(b.uid, b.fx, b.fy, moving ? (run ? 'run' : 'walk') : 'idle', run); } catch (e) {}
-                if (tgt && _alive(tgt)) _botCombat(b, u, tgt, now);
-            }
-
-            /* ═══ RESPAWNS ═══ */
-            function _spawnTile(u) {
-                const zonesFor = (state.spawnZones && state.spawnZones[u.player]) || [];
-                const candidates = zonesFor.concat((typeof SPAWNS !== 'undefined' && SPAWNS[u.player]) ? SPAWNS[u.player] : []);
-                for (const t of candidates) {
-                    if (!t) continue;
-                    if (!_tileOpen(u, t.x, t.y)) continue;
-                    const occupied = _units().some(x => _alive(x) && x.id !== u.id && Math.round(x.x) === t.x && Math.round(x.y) === t.y);
-                    if (!occupied) return { x: t.x, y: t.y };
-                }
-                if (candidates.length && candidates[0]) return { x: candidates[0].x, y: candidates[0].y };
-                return _randWaypoint(u);
-            }
-            function _respawn(uid) {
-                deadTimers.delete(uid);
-                const u = _findU(uid);
-                if (!u || !started) return;
-                if (!u.dead && !u._dying) return;
-                u.dead = false; u._dying = false;
-                u.hp = u.maxHp; u.mp = u.maxMp; u.shield = 0;
-                u.status = { spawnGuard: 1 };
-                if (typeof restoreUnitPassives === 'function') restoreUnitPassives(u);   // 💔 a respawn wipe skips onRemove
-                delete u.statStageMods;   // fresh life — no carried stat stages
-                u._staggerApDebt = 0;   // and no stagger debt owed by the last life (Cube playtest 2026-10-23)
-                /* fresh life → drop Last Stand / kill-streak so the respawn
-                   doesn't wear the crimson or golden aura (see map.js) */
-                if (typeof resetUnitPowerState === 'function') resetUnitPowerState(u);
-                u.ap = (typeof getUnitMaxAP === 'function') ? getUnitMaxAP(u) : 3;
-                u._rtCd = {}; u._rtAtkAt = 0; u._rtGcdAt = 0; u._rtHurtAt = 0;
-                u._respawnIn = null;
-                const t = _spawnTile(u);
-                u.x = t.x; u.y = t.y;
-                try { u.z = (typeof getHeightAt === 'function') ? getHeightAt(t.x, t.y) : 0; } catch (e) {}
-                if (u.id === playerUid) {
-                    try { ShooterControls.reenter(); } catch (e) {}
-                    if (hud && hud.respawn) hud.respawn.style.display = 'none';
-                } else {
-                    const b = bots.get(uid) || _mkBot(u);
-                    b.fx = u.x; b.fy = u.y; b.target = null; b.wp = null;
-                    bots.set(uid, b);
-                }
-                try { playSfx('teleport', { volume: 0.6 }); } catch (e) {}
-                if (typeof scheduleBoardRender === 'function') scheduleBoardRender();
-            }
-
-            /* ═══ AMBIENCE PULSE — zodiac / celestial / weather on a clock ═══ */
-            function _ambPulse() {
-                const zPrev = state.activeZodiac;
-                const sPrev = state.skyEvent ? (state.skyEvent.id || state.skyEvent.type) : null;
-                state.round = (state.round || 1) + 1;
-                try { if (typeof tickSkyEvent === 'function') tickSkyEvent(); } catch (e) {}
-                try { if (typeof checkZodiacRotation === 'function') checkZodiacRotation(); } catch (e) {}
-                try { if (typeof checkNewSkyEvent === 'function') checkNewSkyEvent(); } catch (e) {}
-                try { if (typeof tickWeather === 'function') tickWeather(); } catch (e) {}
-                try { if (typeof spawnWeather === 'function') spawnWeather(); } catch (e) {}
-                try { if (typeof tickBurningTiles === 'function') tickBurningTiles(); } catch (e) {}
-                try { if (typeof tickWetUnits === 'function') tickWetUnits(); } catch (e) {}
-                /* the EOR announcer never runs in real time — surface changes
-                   with combat banners instead, and drop queued announcements */
-                if (state.activeZodiac !== zPrev) {
-                    const icon = (typeof ZODIAC_ICONS !== 'undefined' && ZODIAC_ICONS[state.activeZodiac]) || '✦';
-                    const _resDesc = (typeof getZodiacResonanceDesc === 'function') ? getZodiacResonanceDesc() : '';
-                    try { showCombatBanner(icon + ' ZODIAC: ' + String(state.activeZodiac).toUpperCase(), String(state.activeZodiac) + ' units: ' + ((typeof zodiacSkySummary === 'function' && zodiacSkySummary(state.activeZodiac)) || 'no change') + (_resDesc ? ' · ' + _resDesc : ''), 'neutral'); } catch (e) {}
-                    try { playSfx('newRound', { volume: 0.6 }); } catch (e) {}
-                }
-                const sNow = state.skyEvent ? (state.skyEvent.id || state.skyEvent.type) : null;
-                if (sNow && sNow !== sPrev) {
-                    try { showCombatBanner('🌌 ' + String(state.skyEvent.label || sNow).toUpperCase(), 'A celestial event warps the battlefield!', 'neutral'); } catch (e) {}
-                }
-                state.announcementQueue = [];
-            }
-
-            /* ═══ STATUS TICKS (real-time DoT + duration decay) ═══ */
-            function _dotTick() {
-                if (typeof STATUS_DEFS === 'undefined') return;
-                for (const u of _units()) {
-                    if (!_alive(u) || !u.status) continue;
-                    for (const k of Object.keys(u.status)) {
-                        const def = STATUS_DEFS[k];
-                        if (!def || !def.dot) continue;
-                        /* half the per-round DoT, ~2.6× per "round" cadence →
-                           slightly hotter than turn-based, feels right live */
-                        _dmg(u, Math.max(6, Math.round(def.dot * 0.5)), def.label || k, { damageType: 'dot', ignoreArmor: true, scaleByTargetLevel: true });
-                    }
-                }
-            }
-
-            /* ═══ HUD ═══ */
-            function _mkDiv(id, cls, parent) {
-                let el = document.getElementById(id);
-                if (!el) {
-                    el = document.createElement('div');
-                    el.id = id;
-                    (parent || document.body).appendChild(el);
-                }
-                el.className = cls || '';
-                return el;
-            }
-            function _buildHud() {
-                hud = {};
-                hud.top = _mkDiv('strikeTop', 'strike-top');
-                hud.top.innerHTML =
-                    '<div class="strike-score strike-score-p1"><span class="strike-score-num" id="strikeScoreP1">0</span></div>' +
-                    '<div class="strike-clock"><div id="strikeTimer">8:00</div><div class="strike-clock-sub" id="strikeClockSub">FIRST TO 25</div></div>' +
-                    '<div class="strike-score strike-score-p2"><span class="strike-score-num" id="strikeScoreP2">0</span></div>';
-                hud.scoreP1 = document.getElementById('strikeScoreP1');
-                hud.scoreP2 = document.getElementById('strikeScoreP2');
-                hud.timer = document.getElementById('strikeTimer');
-                hud.clockSub = document.getElementById('strikeClockSub');
-                hud.vitals = _mkDiv('strikeVitals', 'strike-vitals');
-                hud.vitals.innerHTML =
-                    '<div class="strike-vitals-name" id="strikeVName"></div>' +
-                    '<div class="strike-bar strike-bar-hp"><div class="strike-bar-fill" id="strikeHpFill"></div><div class="ew-hp-trail" id="strikeHpTrail"></div><div class="strike-bar-shield" id="strikeShieldFill"></div><span class="strike-bar-txt" id="strikeHpTxt"></span></div>' +
-                    '<div class="strike-bar strike-bar-mp"><div class="strike-bar-fill" id="strikeMpFill"></div><span class="strike-bar-txt" id="strikeMpTxt"></span></div>';
-                hud.vName = document.getElementById('strikeVName');
-                hud.hpFill = document.getElementById('strikeHpFill');
-                hud.shieldFill = document.getElementById('strikeShieldFill');
-                hud.hpTrail = document.getElementById('strikeHpTrail');   // THE DAMAGE TRAIL (ui.js _hpTrailTick paints it)
-                hud.hpTxt = document.getElementById('strikeHpTxt');
-                hud.mpFill = document.getElementById('strikeMpFill');
-                hud.mpTxt = document.getElementById('strikeMpTxt');
-                hud.feed = _mkDiv('strikeKillfeed', 'strike-killfeed');
-                hud.feed.innerHTML = '';
-                hud.respawn = _mkDiv('strikeRespawn', 'strike-respawn');
-                hud.respawn.style.display = 'none';
-                hud.sb = _mkDiv('strikeScoreboard', 'strike-scoreboard');
-                hud.sb.style.display = 'none';
-            }
-            function _teardownHud() {
-                for (const id of ['strikeTop', 'strikeVitals', 'strikeKillfeed', 'strikeRespawn', 'strikeScoreboard']) {
-                    const el = document.getElementById(id);
-                    if (el && el.parentNode) el.parentNode.removeChild(el);
-                }
-                hud = null;
-            }
-            function _feedPush(killer, victim) {
-                if (!hud || !hud.feed) return;
-                const row = document.createElement('div');
-                row.className = 'strike-feed-row';
-                const kName = killer ? unitDisplayName(killer) : '☠';
-                const kTeam = killer ? (killer.player === 1 ? 'p1' : 'p2') : '';
-                const vTeam = victim.player === 1 ? 'p1' : 'p2';
-                row.innerHTML = (killer ? '<span class="strike-feed-' + kTeam + '">' + kName + '</span> ⚔ ' : '☠ ')
-                    + '<span class="strike-feed-' + vTeam + '">' + unitDisplayName(victim) + '</span>';
-                hud.feed.prepend(row);
-                while (hud.feed.children.length > 6) hud.feed.removeChild(hud.feed.lastChild);
-                setTimeout(() => { try { if (row.parentNode) row.parentNode.removeChild(row); } catch (e) {} }, 5200);
-            }
-            function showScoreboard(on) {
-                sbVisible = !!on;
-                if (!hud || !hud.sb) return;
-                hud.sb.style.display = on ? 'block' : 'none';
-                if (on) _renderScoreboard();
-            }
-            function _renderScoreboard() {
-                if (!hud || !hud.sb) return;
-                const mk = state.matchKills || { 1: 0, 2: 0 };
-                const row = (u) => {
-                    const me = u.id === playerUid ? ' strike-sb-me' : '';
-                    return '<div class="strike-sb-row' + me + '"><span>' + unitDisplayName(u) + (u.dead || u._dying ? ' 💀' : '') + '</span>'
-                        + '<span>' + (u._matchKills || 0) + ' / ' + (u._matchDeaths || 0) + '</span></div>';
-                };
-                const team = (p) =>
-                    '<div class="strike-sb-team strike-sb-' + (p === 1 ? 'p1' : 'p2') + '">'
-                    + '<div class="strike-sb-head"><span>' + (p === 1 ? '🔵 YOUR TEAM' : '🔴 ENEMY TEAM') + '</span><span>' + (mk[p] || 0) + '</span></div>'
-                    + _units().filter(x => x.player === p).map(row).join('') + '</div>';
-                hud.sb.innerHTML = '<div class="strike-sb-title">SCOREBOARD — K / D</div>' + team(1) + team(2);
-            }
-            function _fmtClock(ms) {
-                const s = Math.max(0, Math.ceil(ms / 1000));
-                return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
-            }
-            function _hudTick(now) {
-                if (!hud) return;
-                const mk = state.matchKills || { 1: 0, 2: 0 };
-                if (hud.scoreP1) hud.scoreP1.textContent = mk[1] || 0;
-                if (hud.scoreP2) hud.scoreP2.textContent = mk[2] || 0;
-                if (hud.timer) hud.timer.textContent = state.suddenDeathActive ? '∞' : _fmtClock(endsAt - now);
-                if (hud.clockSub) {
-                    hud.clockSub.textContent = state.suddenDeathActive ? 'SUDDEN DEATH — NEXT KILL WINS'
-                        : 'FIRST TO ' + scoreLimit + (state.activeZodiac ? ' · ' + ((typeof ZODIAC_ICONS !== 'undefined' && ZODIAC_ICONS[state.activeZodiac]) || '') + ' ' + String(state.activeZodiac).toUpperCase() : '');
-                }
-                const u = playerUnit();
-                if (u && hud.hpFill) {
-                    hud.vName.textContent = unitDisplayName(u);
-                    const hpF = Math.max(0, Math.min(1, (u.hp || 0) / Math.max(1, u.maxHp)));
-                    hud.hpFill.style.width = (hpF * 100).toFixed(1) + '%';
-                    if (hud.hpTrail && hud.hpTrail.getAttribute('data-hp-trail') !== String(u.id)) hud.hpTrail.setAttribute('data-hp-trail', String(u.id));
-                    hud.hpFill.style.background = hpF > 0.5 ? '' : (hpF > 0.25 ? '#c9a23f' : '#b0413e');
-                    hud.shieldFill.style.width = Math.min(100, ((u.shield || 0) / Math.max(1, u.maxHp)) * 100).toFixed(1) + '%';
-                    hud.hpTxt.textContent = Math.max(0, Math.round(u.hp)) + ' / ' + u.maxHp + ((u.shield || 0) > 0 ? '  (+' + Math.round(u.shield) + ')' : '');
-                    hud.mpFill.style.width = (Math.max(0, Math.min(1, (u.mp || 0) / Math.max(1, u.maxMp))) * 100).toFixed(1) + '%';
-                    hud.mpTxt.textContent = Math.round(u.mp || 0) + ' / ' + (u.maxMp || 0);
-                }
-                /* respawn overlay */
-                if (u && (u.dead || u._dying) && deadTimers.has(u.id)) {
-                    const left = Math.max(0, deadTimers.get(u.id) - now);
-                    hud.respawn.style.display = 'flex';
-                    hud.respawn.innerHTML = '<div class="strike-respawn-inner">💀 YOU ARE DOWN<br><span class="strike-respawn-t">RESPAWN IN ' + (left / 1000).toFixed(1) + 's</span></div>';
-                } else if (hud.respawn.style.display !== 'none' && u && _alive(u)) {
-                    hud.respawn.style.display = 'none';
-                }
-                if (sbVisible) _renderScoreboard();
-                try { ShooterControls.refreshHud(); } catch (e) {}
-            }
-
-            /* ═══ MATCH CLOCK / WIN ═══ */
-            function _checkEnd(now) {
-                if (state.winner != null) return;
-                const mk = state.matchKills || { 1: 0, 2: 0 };
-                if (!state.suddenDeathActive) {
-                    if ((mk[1] || 0) >= scoreLimit || (mk[2] || 0) >= scoreLimit) {
-                        state.winner = (mk[1] || 0) >= scoreLimit ? 1 : 2;
-                        state._winCondition = 'most_kills';
-                        try { checkWin(); } catch (e) {}
-                        return;
-                    }
-                    if (now >= endsAt) {
-                        if ((mk[1] || 0) !== (mk[2] || 0)) {
-                            state.winner = (mk[1] || 0) > (mk[2] || 0) ? 1 : 2;
-                            state._winCondition = 'most_kills';
-                            try { checkWin(); } catch (e) {}
-                        } else {
-                            state.suddenDeathActive = true;
-                            try { showCombatBanner('⚡ SUDDEN DEATH!', 'Next kill wins the match!', 'neutral'); } catch (e) {}
-                            try { playSfx('levelUp'); } catch (e) {}
-                            addLog('⚡ TIME! Scores tied — SUDDEN DEATH, next kill wins!');
-                        }
-                    }
-                }
-            }
-
-            /* ═══ MAIN LOOP ═══ */
-            function _paused() {
-                const ov = document.getElementById('pauseOverlay');
-                return !!(window._NET && window._NET.online && (window._NET._recovering || window._NET._recoveryFailed)) || !!(ov && ov.classList.contains('active')) || !!state.uiDialog;
-            }
-            function _loop() {
-                if (!started) return;
-                raf = requestAnimationFrame(_loop);
-                const now = _now();
-                const dt = lastT ? Math.min(0.05, (now - lastT) / 1000) : 0.016;
-                lastT = now;
-                if (state.phase !== 'battle' || state.winner != null) {
-                    if (state.winner != null) { stop(); }
-                    else if (state.phase !== 'battle') { stop(); }
-                    return;
-                }
-                if (_paused()) {
-                    /* freeze the sim; keep the match clock honest */
-                    if (!pausedAt) pausedAt = now;
-                    return;
-                }
-                if (pausedAt) pausedAt = 0; // _now() already excludes paused time for every timer.
-
-                /* scheduled impacts */
-                for (let i = pendingFx.length - 1; i >= 0; i--) {
-                    if (now >= pendingFx[i].at) {
-                        const f = pendingFx[i];
-                        pendingFx.splice(i, 1);
-                        try { f.fn(); } catch (e) {}
-                    }
-                }
-                /* bots */
-                bots.forEach(b => { try { _botFrame(b, dt, now); } catch (e) {} });
-                /* player held-fire auto-repeat */
-                try {
-                    const inp = ShooterControls.rtInput();
-                    if (inp && inp.fireHeld && inp.locked !== false && now >= nextAutoFire) {
-                        nextAutoFire = now + AUTOFIRE_MS;
-                        playerFire(inp.selSlot, inp.aim);
-                    }
-                } catch (e) {}
-                /* zones & traps */
-                for (let i = zones.length - 1; i >= 0; i--) {
-                    const z = zones[i];
-                    if (now >= z.until) { zones.splice(i, 1); continue; }
-                    if (z.trap) {
-                        if (now < (z.armAt || 0)) continue;
-                        const vic = _units().find(x => {
-                            if (!_alive(x) || sidesAllied(x.player, z.player)) return false;
-                            const xp = _posOf(x);
-                            return Math.hypot(xp.fx - z.x, xp.fy - z.y) <= z.r;
-                        });
-                        if (vic) {
-                            zones.splice(i, 1);
-                            _aoeVfx(z.sp, z.x, z.y, vic.z);
-                            try { playSfx('explosion', { volume: 0.75 }); } catch (e) {}
-                            _dmg(vic, z.dmg, (z.sp && z.sp.name) || 'Trap', {
-                                sourceUnit: _findU(z.owner) || undefined,
-                                damageType: (z.sp && z.sp.damageType) || 'physical',
-                                spellType: z.sp && z.sp.spellType,
-                                statusEffects: z.statuses || undefined,
-                            });
-                        }
-                        continue;
-                    }
-                    if (now >= z.next) {
-                        z.next = now + z.every;
-                        for (const x of _units()) {
-                            if (!_alive(x) || sidesAllied(x.player, z.player)) continue;
-                            const xp = _posOf(x);
-                            if (Math.hypot(xp.fx - z.x, xp.fy - z.y) <= z.r + 0.4) {
-                                _dmg(x, z.dmg, (z.sp && z.sp.name) || 'Hazard', {
-                                    sourceUnit: _findU(z.owner) || undefined,
-                                    damageType: (z.sp && z.sp.damageType) || 'magic',
-                                    spellType: z.sp && z.sp.spellType,
-                                    statusEffects: z.statuses || undefined,
-                                });
-                            }
-                        }
-                    }
-                }
-                /* deployed turrets fire on their own clock */
-                if (now >= nextTurretScan) {
-                    nextTurretScan = now + 700;
-                    for (const t of (state.turrets || [])) {
-                        if ((t._rtNext || 0) > now) continue;
-                        let best = null, bestD = 1e9;
-                        for (const x of _units()) {
-                            /* zombies are mindless — the NEAREST unit of EITHER side */
-                            if (!_alive(x) || (!t.zombie && sidesAllied(x.player, t.owner))) continue;
-                            const dd = Math.hypot(x.x - t.x, x.y - t.y);
-                            if (dd < bestD && (t.zombie || t.summon || (dd <= (t.range || 4) && turretHasShotAt(t, x)))) { bestD = dd; best = x; }
-                        }
-                        if (!best) continue;
-                        if (t.zombie || t.summon) {
-                            /* shamble one tile toward prey; maul only when adjacent */
-                            if (bestD > 1.5) {
-                                const sx = Math.sign(best.x - t.x), sy = Math.sign(best.y - t.y);
-                                const cand = Math.abs(best.x - t.x) >= Math.abs(best.y - t.y)
-                                    ? [{ x: t.x + sx, y: t.y }, { x: t.x, y: t.y + sy }]
-                                    : [{ x: t.x, y: t.y + sy }, { x: t.x + sx, y: t.y }];
-                                for (const c of cand) {
-                                    if (!isInside(c.x, c.y)) continue;
-                                    if (typeof isTerrainPassable === 'function' && !isTerrainPassable(c.x, c.y)) continue;
-                                    if (typeof isTowerTile === 'function' && isTowerTile(c.x, c.y)) continue;
-                                    if (_units().some(uu => _alive(uu) && Math.round(uu.x) === c.x && Math.round(uu.y) === c.y)) continue;
-                                    if ((state.turrets || []).some(t2 => t2 !== t && t2.hp > 0 && t2.x === c.x && t2.y === c.y)) continue;
-                                    t.x = c.x; t.y = c.y;
-                                    break;
-                                }
-                                t._rtNext = now + Math.round(TURRET_MS * 0.6);
-                                scheduleBoardRender();
-                                continue;
-                            }
-                            t._rtNext = now + TURRET_MS;
-                            try { playSfx('basicAttack', { volume: 0.6 }); } catch (e) {}
-                            const ztid = best.id, zdmg = t.dmg || 60;
-                            pendingFx.push({
-                                at: now + 160,
-                                fn: () => {
-                                    const tt = _findU(ztid);
-                                    if (_alive(tt)) _dmg(tt, zdmg, 'Zombie', { damageType: 'physical' });
-                                },
-                            });
-                            continue;
-                        }
-                        t._rtNext = now + TURRET_MS;
-                        try { if (window.ThreeAnim && ThreeAnim.projectile) ThreeAnim.projectile(t.x, t.y, best.x, best.y, 'proj-bullet', 240, t.z || 0, best.z || 0); } catch (e) {}
-                        try { playSfx('turret', { volume: 0.45 }); } catch (e) {}
-                        const tid = best.id, dmgT = t.dmg || 40, ownerId = t.casterUnitId, typeT = t.spellType || null;
-                        pendingFx.push({
-                            at: now + 240,
-                            fn: () => {
-                                const tt = _findU(tid);
-                                if (_alive(tt)) _dmg(tt, dmgT, 'Turret', { sourceUnit: _findU(ownerId) || undefined, damageType: 'physical', spellType: typeT });
-                            },
-                        });
-                    }
-                }
-                /* respawns */
-                deadTimers.forEach((at, uid) => { if (now >= at) _respawn(uid); });
-                /* regen: mana always trickles; health recovers out of combat.
-                   AP is meaningless in real time but the renderer greys models
-                   at 0 AP and stray legacy paths can zero it — keep it topped. */
-                for (const u of _units()) {
-                    if (!_alive(u)) continue;
-                    if ((u.ap || 0) <= 0) u.ap = (typeof getUnitMaxAP === 'function') ? getUnitMaxAP(u) : 3;
-                    if ((u.mp || 0) < (u.maxMp || 0)) {
-                        u._rtMpAcc = (u._rtMpAcc || 0) + (u.maxMp || 0) * MP_REGEN_FRAC * dt;
-                        if (u._rtMpAcc >= 1) { const g = Math.floor(u._rtMpAcc); u._rtMpAcc -= g; u.mp = Math.min(u.maxMp, (u.mp || 0) + g); }
-                    }
-                    if ((u.hp || 0) < (u.maxHp || 0) && now - (u._rtHurtAt || 0) > HP_REGEN_DELAY_MS) {
-                        u._rtHpAcc = (u._rtHpAcc || 0) + (u.maxHp || 0) * HP_REGEN_FRAC * dt;
-                        if (u._rtHpAcc >= 1) { const g2 = Math.floor(u._rtHpAcc); u._rtHpAcc -= g2; u.hp = Math.min(u.maxHp, (u.hp || 0) + g2); }
-                    }
-                }
-                /* status DoTs + duration decay + ambience clocks */
-                if (now >= nextDot) { nextDot = now + DOT_TICK_MS; try { _dotTick(); } catch (e) {} }
-                if (now >= nextDur) {
-                    nextDur = now + DUR_TICK_MS;
-                    try { if (typeof _tickAllStatusDurations === 'function') _tickAllStatusDurations(); } catch (e) {}
-                }
-                if (now >= nextAmb) { nextAmb = now + AMBIENCE_MS; try { _ambPulse(); } catch (e) {} }
-                /* score/time win */
-                _checkEnd(now);
-                /* HUD */
-                if (now >= nextHudT) { nextHudT = now + 120; try { _hudTick(now); } catch (e) {} }
-            }
-
-            /* ═══ LIFECYCLE ═══ */
-            function start() {
-                if (started) return;
-                if (state.phase !== 'battle' || state.winner) return;
-                if (typeof ThreeRenderer === 'undefined' || !ThreeRenderer.isActive || !ThreeRenderer.isActive()) {
-                    /* the 3D renderer auto-activates within ~250ms of battle
-                       phase — retry until it's up (the mode needs it) */
-                    setTimeout(() => {
-                        if (!started && state.phase === 'battle' && typeof window._isStrikeRT === 'function' && window._isStrikeRT()) start();
-                    }, 300);
-                    return;
-                }
-                started = true;
-                const viewer = (typeof getViewerPlayer === 'function' && getViewerPlayer()) || 1;
-                const pu = _units().find(u => u.player === viewer && !u.dead && !u._isBoss) || _units()[0];
-                playerUid = pu ? pu.id : null;
-                /* legacy readers (HUD panels, plates, camera helpers) treat the
-                   blitz-active unit as "your unit" — point them at the player
-                   for the whole match. maybeAdvanceTurn never runs to clear it. */
-                state._blitzActiveUnitId = playerUid;
-                state.activePlayer = viewer;
-                state.aiThinking = false;
-                const mp = getActiveMultiplayerMode();
-                scoreLimit = mp.scoreLimit || 25;
-                const now = _now();
-                endsAt = now + (mp.timeLimitSec || 480) * 1000;
-                nextAmb = now + AMBIENCE_MS;
-                nextDot = now + DOT_TICK_MS;
-                nextDur = now + DUR_TICK_MS;
-                nextTurretScan = now; nextHudT = now; nextAutoFire = now;
-                pausedAt = 0;
-                pendingFx = []; zones = []; deadTimers.clear(); bots.clear();
-                _descCache.clear();
-                for (const u of _units()) {
-                    u.ap = (typeof getUnitMaxAP === 'function') ? getUnitMaxAP(u) : 3;
-                    u._rtCd = {}; u._rtGcdAt = 0; u._rtAtkAt = 0; u._rtHurtAt = 0;
-                    u._rtHpAcc = 0; u._rtMpAcc = 0;
-                    if (u.id !== playerUid && !u.dead) bots.set(u.id, _mkBot(u));
-                }
-                try { ThreeRenderer.strikeRT.setMode(true); } catch (e) {}
-                _buildHud();
-                if (window.RenderBus) {
-                    _busHandler = (ev) => {
-                        if (!started || !ev || !ev.unit) return;
-                        const u = ev.unit;
-                        try { ThreeRenderer.strikeRT.release(u.id); } catch (e) {}
-                        const deaths = u._deathCount || 1;
-                        deadTimers.set(u.id, _now() + Math.min(RESPAWN_MAX_MS, RESPAWN_BASE_MS + (deaths - 1) * RESPAWN_PER_DEATH_MS));
-                        _feedPush(ev.killer || null, u);
-                    };
-                    RenderBus.on('unit:died', _busHandler);
-                }
-                try {
-                    showCombatBanner('🎯 STRIKE MODE', 'First to ' + scoreLimit + ' kills · '
-                        + Math.round((mp.timeLimitSec || 480) / 60) + ' minute clock · abilities on cooldown — good hunting!', 'neutral');
-                } catch (e) {}
-                addLog('🎯 STRIKE MODE — real-time deathmatch. First to ' + scoreLimit
-                    + ' kills, or best score when the clock runs out.');
-                /* frame the camera behind the player now that the unit exists
-                   (ownership flipped before playerUid was known) */
-                setTimeout(() => { try { if (started) ShooterControls.reenter(); } catch (e) {} }, 60);
-                lastT = 0;
-                raf = requestAnimationFrame(_loop);
-            }
-            function stop() {
-                if (!started) return;
-                started = false;
-                if (raf) { cancelAnimationFrame(raf); raf = 0; }
-                bots.clear(); pendingFx = []; zones = []; deadTimers.clear();
-                try { ThreeRenderer.strikeRT.setMode(false); } catch (e) {}
-                if (_busHandler && window.RenderBus) { RenderBus.off('unit:died', _busHandler); _busHandler = null; }
-                _teardownHud();
-                sbVisible = false;
-            }
-
-            return {
-                ensureStarted: start,
-                stop,
-                isActive: () => started,
-                playerUnit,
-                playerFire,
-                slotState,
-                showScoreboard,
-                onPlayerTile(u2) { /* reserved: trap/zone checks run in the loop */ },
-            };
-        })();
-        window.StrikeEngine = StrikeEngine;
 
         // Pull back to a high, near-top-down tactical view of the WHOLE
         // battlefield for the end-of-round resolution beats (status ticks,
@@ -39072,9 +36354,9 @@
             };
         }
 
-        /* ── TPS cine rig: the Strike Mode camera, reused for action shots ──
+        /* ── TPS cine rig: the third-person camera for action shots ──
            Engaging camera._cineTps routes ThreeCamera.sync through the true
-           third-person rig Strike Mode proved out: pivot at the subject's
+           third-person rig: pivot at the subject's
            REAL shoulder height (per-model), a fixed terrain-colliding boom,
            and a gaze aimed ALONG the view direction — so a shot that cranes
            past the horizon genuinely shows the sky instead of freezing at eye
@@ -39297,21 +36579,18 @@
         const TPS_TURN_TILT = 78;   // resting over-the-shoulder pitch (12° below horizon)
         /* Over-the-shoulder offset for the turn shot, in tiles: the orbit
            focal is pushed to screen-RIGHT so the character rides left-of-
-           centre instead of dead-centre — the same offset Strike Mode's rig
-           uses (its SHOULDER_TILES), i.e. the standard modern-TPS frame. */
+           centre instead of dead-centre, the standard modern-TPS frame. */
         const TPS_SHOULDER_TILES = 0.55;
         function _tpsUnitShot(unit, opts = {}) {
             if (!unit || state.cameraDisabled || state.phase !== 'battle') return false;
             if (!_fogCamAllSeen(unit)) return true;   // hidden opponent: no shot, no fallback pan
-            if (typeof window._shooterCamOwns === 'function' && window._shooterCamOwns()) return true;
             // Between-action TPS retired: returning false hands every caller
             // to its tactical fallback (turn activation, soft-reset, …).
             if (!TPS_BETWEEN_ACTIONS) return false;
             if (!_cineTpsAnchor(unit, unit)) return false;
             camera._tpsHold = true;
             const yaw = opts.yaw ?? getFollowCamYaw(unit, camera.yaw);
-            // screen-right on the board for this yaw (matches ShooterControls'
-            // _shoulderFocal): the pivot height still rides the SUBJECT's own
+            // screen-right on the board for this yaw: the pivot height still rides the SUBJECT's own
             // tile via _tpsSubject, so the shoulder push is purely lateral.
             const _psi = yaw * Math.PI / 180;
             camera.moveTo({
@@ -39344,7 +36623,6 @@
             _shotRecPick = { uid: unit.id, tid: (tgt.id != null && tgt.player != null) ? tgt.id : null, x: tgt.x, y: tgt.y };
             if (state.cameraDisabled || state.phase !== 'battle') return false;
             if (!_fogCamAllSeen(unit, tgt)) return true;   // hidden opponent: no shot, no fallback pan
-            if (typeof window._shooterCamOwns === 'function' && window._shooterCamOwns()) return true;
             // Between-action TPS retired: browsing/cycling targets keeps the
             // TACTICAL view — just pan so both the caster and the candidate
             // target sit in frame (zoom/tilt untouched, no over-the-shoulder).
@@ -40955,7 +38233,6 @@
            travel of a shot with no known victim); the first is the one the shot is about and weighs most */
         function _cineGuardSubjects(G) {
             if (!_cineGuardLive(G)) return null;
-            if (typeof window._shooterCamOwns === 'function' && window._shooterCamOwns()) return null;
             /* THE DODGE READS (2026-11-03): a mover the shot follows to its landing (keepCaster) stays a subject after the cut,
                so the clear angle swings the lens off a wall beside the landing instead of craning over the roof */
             const ids = G.phase === 'cast' ? [G.casterId]
@@ -40996,7 +38273,6 @@
         }
         function _cineGuardPoints(G) {
             if (!_cineGuardLive(G)) { _cineGuardEnd(G); return null; }
-            if (typeof window._shooterCamOwns === 'function' && window._shooterCamOwns()) return null;
             const pts = [];
             const add = (id, asCaster, primary) => {
                 if (id == null) return;
@@ -41070,7 +38346,6 @@
         const _cineShotLandTmp = [];
         function _cineGuardShot(G) {
             if (!_cineGuardLive(G)) return null;
-            if (typeof window._shooterCamOwns === 'function' && window._shooterCamOwns()) return null;
             const units = state.units || [];
             const body = (id, role) => {
                 if (id == null) return null;
@@ -43062,15 +40337,13 @@
 
         /* ═══════════════════════════════════════════════════════════════════
            THE SNIPER POV (2026-09-13) — first person. The eye sits IN the
-           shooter's head (ThreeCamera's cam._fpEye branch — Strike Mode's
-           rig, borrowed for one beat), the model is hidden (the renderer
+           shooter's head (ThreeCamera's cam._fpEye branch), the model is hidden (the renderer
            reads window._ewFpHideUid per frame), the gaze is aimed down the
            line at the target with the slope followed, and the lens ZOOMS —
            there is no boom in first person, so zoom is the FOV narrowing
            over `zoomMs` (the dolly-zoom's own FOV base/restore is shared).
            Every release path drops it: the sequence's own cut-away,
-           camera._apply's cine-rig auto-release, _cineReleaseAllFx. Never
-           fires when Strike Mode owns the camera. Returns false (the caller
+           camera._apply's cine-rig auto-release, _cineReleaseAllFx. Returns false (the caller
            keeps its stock shot) without the 3D rig.
            ═══════════════════════════════════════════════════════════════════ */
         let _cineFovRaf = null;
@@ -43101,7 +40374,6 @@
         }
         function cineSniperPov(caster, target, opts = {}) {
             if (!caster || !target || caster.id == null) return false;
-            if (typeof window._shooterCamOwns === 'function' && window._shooterCamOwns()) return false;
             const c = (state.units || []).find(u => u.id === caster.id);
             if (!c || c.dead || c._dying) return false;
             const ts = CONFIG.tileSize || BASE_TILE;
@@ -43178,7 +40450,7 @@
             if (!camera._cineFpOwned) return;
             camera._cineFpOwned = false;
             camera._fpEye = false;
-            if (window._ewFpHideUid != null && !(typeof window._shooterCamOwns === 'function' && window._shooterCamOwns())) {
+            if (window._ewFpHideUid != null) {
                 window._ewFpHideUid = null;
             }
             if (_cineFovRaf) { cancelAnimationFrame(_cineFovRaf); _cineFovRaf = null; }
@@ -46152,7 +43424,6 @@
         function followUnitFall(unit, opts = {}) {
             if (!unit || state.phase !== 'battle' || state.winner) return;
             if (state.cameraDisabled || _skipVisuals()) return;
-            if (typeof window._isStrikeRT === 'function' && window._isStrikeRT()) return;
             if (!_shouldCameraFollowUnit(unit)) return;
             const ms = Math.max(actionMs(260), opts.duration ?? actionMs(520));
             if (_cineRetargetShot({ x: unit.x, y: unit.y }, unit, { duration: ms })) return;
@@ -61855,8 +59126,6 @@
             try {
                 state._freeRoamPos = { x: fx, y: fy };
                 if (typeof camera === 'undefined' || !camera) return;
-                /* The ShooterControls layer follows with its own mouse-look rig. */
-                if (typeof window._shooterCamOwns === 'function' && window._shooterCamOwns()) return;
                 /* snap(), NOT a bare x/y write: the bare write left the focal
                    height (_computedElevZ, refreshed only inside _apply) and the
                    smoothing rig frozen at their hub-entry values, so the 3D eye
@@ -67140,6 +64409,15 @@
                 const fr = hqEncounterArrival(eye, { x: lead.x, y: lead.y }, _qP ? { x: _qP.x, y: _qP.y } : (foe ? { x: foe.x, y: foe.y } : null), { fallbackYaw: camera._restYaw, tilt: A.tilt, lead: _qP ? 0.8 : A.lead });
                 if (!fr) return false;
                 const zoom = Math.max(0.15, Math.min(10.0, getTurnFramingZoom() * A.zoomMult));
+                /* THE CLEAR OPENING: the walker's heading only while it sees the lead and the foe (and the picture is no wall) */
+                try {
+                    const subs = [{ u: lead, w: 3 }];
+                    if (foe) subs.push({ u: foe, w: 2 });
+                    let n = 0;
+                    for (const u of (state.units || [])) { if (n >= 4 || !u || u.dead || u._benched || u === lead || u === foe || sidesHostile(u.player, viewer)) continue; subs.push({ u, w: 0.4 }); n++; }
+                    const pk = _clearOpenPick({ x: fr.x, y: fr.y }, fr.yaw, fr.tilt, zoom, subs, [0, -10, -20], 'opening');
+                    if (pk) { fr.yaw = pk.yaw; fr.tilt = pk.tilt; }
+                } catch (eC) { console.warn('[CAM] the clear opening failed — the arrival keeps the walker\'s heading', eC); }
                 camera._tpsHold = false;
                 camera._preCineView = null; camera._cineShotId = null;
                 camera.snap({ x: fr.x, y: fr.y, zoom: zoom, tilt: fr.tilt, yaw: fr.yaw });
@@ -68799,8 +66077,7 @@
            - Press-turn AP refunds are disabled (applyPressTurn caps at 0 in
              simul); every WEAK/CRIT vents into the Entropy Gauge instead.
            - VS-CPU/local only: _isSimulMode() is false when any controller is
-             'remote', so online matches fall back to standard blitz (like
-             Strike Mode). No new relay/serialize plumbing needed (RULE #2 by
+             'remote', so online matches fall back to standard blitz. No new relay/serialize plumbing needed (RULE #2 by
              exclusion).                                                    */
         const SimulEngine = (() => {
 
@@ -69868,15 +67145,6 @@
         function maybeAdvanceTurn() {
             if (window._ewDeferRecovery && window._ewDeferRecovery('advance', () => maybeAdvanceTurn())) return;
 
-            /* ── STRIKE MODE (real-time): there ARE no turns. The StrikeEngine
-               runs the whole match (movement, cooldowns, bots, respawns,
-               ambience clocks) — the blitz engine must never advance. The
-               round-banner boot path lands here once at match start; hand off
-               to the engine and bail. ── */
-            if (typeof window._isStrikeRT === 'function' && window._isStrikeRT() && state.phase === 'battle') {
-                if (typeof StrikeEngine !== 'undefined' && StrikeEngine.ensureStarted) StrikeEngine.ensureStarted();
-                return;
-            }
 
             /* ── SIMUL MODE: while a plan/resolve turn is in flight the
                SimulEngine owns the loop — swallow every stray advance
@@ -70492,7 +67760,6 @@
                     || window._NET.connected === false)) return reset();
                 const mode = getActiveGameMode();
                 if (!mode || !mode.blitzMode) return reset();
-                if (typeof window._isStrikeRT === 'function' && window._isStrikeRT()) return reset();
                 if (typeof window._isSimulMode === 'function' && window._isSimulMode()) return reset();
                 if (typeof _mdLockstepActive === 'function' && _mdLockstepActive()) return reset();
                 if (state._spellLabMode) return reset();
@@ -71046,9 +68313,6 @@
         }
 
         function maybeTriggerComputerTurn() {
-            /* Strike Mode real-time: bots are driven by StrikeEngine every
-               frame — the turn-based AI must never fire. */
-            if (typeof window._isStrikeRT === 'function' && window._isStrikeRT()) return;
             /* Simul mode: the CPU never takes a blitz activation — its side is
                planned by SimulEngine._buildAiPlanFor and executed by the
                resolution pass. aiTakeTurn must never fire. */
@@ -75940,7 +73204,6 @@
             // the viewer's own hand only: never a CPU / auto seat, never the other seat's pick
             if (unit.player !== getViewerPlayer() || state.autoPlayers?.[unit.player]
                 || sideController(unit.player) === CTRL.AI) return;
-            if (typeof window._shooterCamOwns === 'function' && window._shooterCamOwns()) return;
             if (!_fogCamAllSeen(unit)) return;
             /* THE CLICKABLE PICK (forced-movement playtest 2026-11-07 C2): a pick whose clicks land ANYWHERE in the frame (a
                teleport's landing, a sky throw's landing) is framed in the board left clear of the menus, never under them; a
@@ -75983,24 +73246,18 @@
             state._quickAoeFrom = null;
             clearAoePreview();
 
-            /* Strike Mode's TPS rig owns the camera per-frame — a competing
-               range-framing pan here would just fight it for one stuttery
-               frame every time a spell is armed. */
-            const _scOwns = typeof window._shooterCamOwns === 'function' && window._shooterCamOwns();
             if (mode === 'spell' && unit) {
-                if (!_scOwns) {
-                    const spell = (unit.spells || []).find(s => s.name === toolName) || (unit._raceAbilities || []).find(s => s.name === toolName);
-                    const _tileAim = spell && ((!isSpellSelfCast(spell)
-                        && (isSpellTileTargeted(spell) || spell.orientable)) || spell.kind === 'escape');   // THE ESCAPE PICK: a board read
-                    if (_tileAim && _fogCamAllSeen(unit)) {
-                        // Free-aim tile picking is a BOARD read → tactical
-                        // overhead, zoomed to fit the spell's range rings.
-                        _frameSpellTilePick(unit, _tilePickTiles(unit, 'spell', spell), spell?.range || 3);
-                    }
-                    /* unit-target spells: the caster→target TPS shot fires
-                       below, once the first valid target is known */
+                const spell = (unit.spells || []).find(s => s.name === toolName) || (unit._raceAbilities || []).find(s => s.name === toolName);
+                const _tileAim = spell && ((!isSpellSelfCast(spell)
+                    && (isSpellTileTargeted(spell) || spell.orientable)) || spell.kind === 'escape');   // THE ESCAPE PICK: a board read
+                if (_tileAim && _fogCamAllSeen(unit)) {
+                    // Free-aim tile picking is a BOARD read → tactical
+                    // overhead, zoomed to fit the spell's range rings.
+                    _frameSpellTilePick(unit, _tilePickTiles(unit, 'spell', spell), spell?.range || 3);
                 }
-            } else if (!_scOwns) {
+                /* unit-target spells: the caster→target TPS shot fires
+                   below, once the first valid target is known */
+            } else {
                 _softResetCameraToUnit(unit);
             }
 
@@ -76130,7 +73387,7 @@
                                the same board read to take in the picked target too. */
                             const _pk = targets[0];
                             const _pkTiles = _tilePickTiles(unit, 'spell', spell);
-                            if (!_scOwns && !state.cameraDisabled && _fogCamAllSeen(unit, _pk.unit || _pk)
+                            if (!state.cameraDisabled && _fogCamAllSeen(unit, _pk.unit || _pk)
                                 && !_pkTiles.some(t => t.x === _pk.x && t.y === _pk.y)) {
                                 const _pkAll = _pkTiles.concat([{ x: _pk.x, y: _pk.y }]);
                                 const _pkFr = _tilePickFrame(unit, _pkAll);
@@ -96303,8 +93560,7 @@
                 if (state.towers[1].hp <= 0 || state.towers[2].hp <= 0) return true;
             }
 
-            if ((wcs.includes('wipeout') || wcs.includes('most_kills'))
-                && !(typeof window._isStrikeRT === 'function' && window._isStrikeRT())) {
+            if (wcs.includes('wipeout') || wcs.includes('most_kills')) {
                 if (_isFFA()) {
                     if (state.units.filter(u => !u.dead && !u._dying).length <= 1) return true;
                 } else if (_wipeoutWinner() != null) return true;   // THE ONE SIDE QUESTION: any number of sides
@@ -96344,11 +93600,7 @@
             const mpMode = getActiveMultiplayerMode();
             const wcs = mpMode.winConditions || [];
 
-            /* Strike Mode real-time: respawns are seconds away — a momentary
-               team-wipe must NOT end the match. StrikeEngine owns the win
-               conditions (score limit + real-time clock). */
-            const _strikeRTWin = typeof window._isStrikeRT === 'function' && window._isStrikeRT();
-            if ((wcs.includes('wipeout') || wcs.includes('most_kills')) && !_strikeRTWin) {
+            if (wcs.includes('wipeout') || wcs.includes('most_kills')) {
                 if (_isFFA()) {
 
                     const alive = state.units.filter(u => !u.dead && !u._dying);
