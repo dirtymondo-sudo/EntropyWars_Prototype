@@ -11095,6 +11095,84 @@ The city on the renderer mondo plays on (WebGPU) under a CPU profile, in the clo
   picture is saved as `<dir>/<label>-step<i>.png`. THE STRETCH CHECK is one: a walked room drawn on WebGPU, every second
   piece of every merged square cut out of its index by hand (`ThreeRenderer.hq.dev.attrStretch(index, i0, n)`, the group
   above woken with `_ew_bunDirty`, as `_fwCut` does), then more on a later frame, then all put back; the last picture must
+  be the first, and `uboStats().stretch` = [stretches sent, whole indexes sent]. A subway fight with the walker in the
+  open cuts nothing (`stretch: [0, 0]`): do not wait for a fight to exercise the cut.
+
+
+## THE SHOT CHECK (2026-12-05) — playtest_shots.js + playtest_shots_report.js
+What it is for: a number for "is the spell well framed" for EVERY spell, old camera against new, without anyone watching 1,269
+casts. Design notes: docs/notes/spells-vfx.md "THE SHOT SOLVER".
+- **What a run does.** A real VS CPU match (`MAP=prebuilt_training` and so on), the page clock paused and stepped one 60th of a
+  second at a time, the GPU draw off (`window.EW_PROBE_NO_DRAW`, three-renderer.js). For each act the caster's race is swapped
+  in, the bodies are stood by a hash of the spell id (gap 1-4, one of four directions, pals and foes round them), the spell is
+  cast through `GAME.doSpell`, and every step the page measures the frame the lens would draw: each subject's box on screen
+  (six points along the camera's right vector), how much of it is inside the letterbox, how tall it stands, how much of it the
+  lens SEES (rays against every triangle near the action + the other bodies), the lens (cuts, moves, the side of the caster ->
+  target line), the guard's phase and the solver's mode. One JSON line a cast with all its samples (`rows`).
+- **The commands.**
+  `MAP=prebuilt_training SPOT=open BOARD=8x8 TAG=train_new RSHARD=0/2 node playtest_shots.js` (half the races, all their spells)
+  `FLAGS=EW_NO_SHOT_SOLVER` = the old camera · `LIST=knight:raceRustle,yeti:racePermafrost` = named casts · `DONE=a.jsonl,b.jsonl`
+  = leave out casts those files hold · `FLAGS=EW_SS_DEBUG` = every solve of each cast to `shots/check/<TAG>_<spell>_ss.json` + a
+  stopwatch line · `DRAW=1 PICS=1` = pictures with the measured boxes · `VIDEO=1 VW=854 VH=480` = an MP4 a cast.
+  `node playtest_shots_report.js <files>` = the summary + the worst; `--ab <old files> <new files>` = cast by cast; `--md` /
+  `--csv` = the table. A line with `rows` is scored again when read: a scoring change needs no new run.
+- **`AB=1` = THE PAIRED RUN, the only fair comparison.** Each act is cast three times in the SAME page and match: a rehearsal
+  (its files load), then the old camera (`<TAG>_old.jsonl`), then the solver (`<TAG>_new.jsonl`). Two separate runs do NOT
+  compare: every page load deals other teams and props, and a cold cast times differently from a warm one. Half of the first
+  16 "regressions" between two separate runs were that noise (Tongue Lash 62 against 93 for the same camera).
+  `MAP=prebuilt_training SPOT=open TAG=full_a AB=1 RSHARD=0/2 node playtest_shots.js`, then
+  `node playtest_shots_report.js --ab shots/check/full_a_old.jsonl,… shots/check/full_a_new.jsonl,…`. A paired run needs no
+  `BOARD=` pin (both takes stand on the same board).
+- **Pseudo acts**: `LIST=knight:@attack` (a basic attack, `GAME.doAttack`), `LIST=human:@strike:human` (an Entropy Strike).
+- **What it costs (a 4 CPU / 16 GB cloud shell).** One browser alone: a cast about 3 s, a paired act (three casts) 8 to 9 s,
+  a new race about 4 s more (the tool waits on the caster's body only; waiting on every unit always ran into its 19 s
+  timeout). Two browsers at once: 11 to 13 s a paired act each. So all 1,268 acts paired on one board = about 2 h 20 min on
+  two browsers. Order by race: `RSHARD=i/n` (every n-th race with all its spells), never `SHARD` (every n-th act).
+- **A long run on a frozen copy.** The page loads the checkout's scripts, and the tool reloads the page every 42 races: an
+  edit to a game file in the middle of a run mixes two versions. `git worktree add --detach /tmp/ew_run HEAD`, copy the
+  changed files over, link `node_modules`, start a second server there (`EW_ALLOW_STALE=1 PORT=3001 node server.js`) and run
+  `/tmp/ew_run/playtest_shots.js` with `PORT=3001 OUT=<the checkout>/shots/check`. The checkout stays free to edit.
+- **Only two browsers fit** (a page is 4.5-6 GB; a third is killed: "Target crashed"). A page grows with every race it loads:
+  the tool stops itself after 42 races (exit 5) and is run again; it goes on where it stopped. Wrap it in a retry loop
+  (`until env … node playtest_shots.js; do sleep 3; done`). An act the page died on twice is skipped (`<TAG>.crash`).
+- **`BOARD=8x8`.** `MAP=prebuilt_training` is dealt one of TWO rooms, a page at a time: the Training Room itself (8x8, flat,
+  no props) or a 12x12 cut of Shasta's slopes (a terrain room: the snow mound, a rise two squares high beside the staging
+  spot). Each line says which (`board`, `room`), and the report prints the room. Good for a paired run (a flat room AND a
+  terrain room in one list); for a debug run that must be one of them, `BOARD=8x8` / `BOARD=12x12` exits 3 on the other and a
+  loop tries again (a wrong deal costs a page load, about 2 minutes).
+- **THE BOARD AS IT WAS DEALT.** A spell that builds (Rampart: `terrainCreate` + `terrainDeform`), digs, summons or turns a
+  body's side leaves the next casts ANOTHER board: foes stood elsewhere, casts refused (a third of one slot's run), bodies
+  standing inside a raised block. Every stage now starts from the first one's board: all `state.board*` keys + the deform /
+  mound / timer state, the unit list and every unit's side, then `rebuildTerrain` + `rebuildObjects`. The `soup` count in each
+  line (triangles near the action) is the pollution detector: it must stay the same along a page. A jump of about +42,000
+  after a deform is NOT pollution: the room's floor pieces are cut again (`_ew_fieldDeformed`), still flat.
+  `SOUPDIFF=1` prints which meshes' triangle counts changed against the page's first soup.
+- **`TALLDBG=1`** (prints, then stops): what the lens floor reads round the staging spot (ground level, solid ground, tall
+  scenery with and without trees), the room pieces whose box covers the spot (size, height span, triangles) and
+  `ThreeRenderer.tallFineStats()`. The tool for "the solver finds no pose in this room" (spells-vfx.md "THE REAL TOP").
+- **A spell that picks its own victim** (`autoTargetLowestHp`: Blood Frenzy) hurts another body than the one the cast was
+  aimed at. The report leaves the aimed-at body out of that cast's hit score (it read "hit seen 33 %" for a frame that showed
+  the real victim whole). The flag is read from data.js through load-data.js.
+- **A carried body** (the ally Suplex and Fifty Times Its Weight throw): while it is carried, `getUnitWorldPos` puts it far
+  outside the picture with both cameras (screen x -8, y -7 in half-frames). Not looked into (is the body drawn in the
+  thrower's hands by another object?): read those two casts' "out of frame" with that in mind, on film, before trusting it.
+- **A third browser for a debug cast** fits in memory beside two scoring ones only while they are young, and halves their
+  speed while it loads. Ten paired debug casts with `FLAGS=EW_SS_DEBUG` = about 8 minutes.
+- **The Training Room's "open" spot is not flat**: two squares east of the middle are 2.2 squares lower. A body standing there
+  can only be seen from above. Good: that is a real board.
+- **A cold cast is not a warm one.** The first cast of a spell loads its effects in real time while the page clock stands
+  still, so its numbers can pop a few steps later than on a second cast (Gimme a D-C-U! scored 77 cold, 100 warm). Compare runs
+  made the same way; `VIDEO=1` rehearses each cast once first.
+- **Reading a bad cast**: `FLAGS=EW_SS_DEBUG LIST=<race:spell>` and read `<TAG>_<spell>_ss.json`: each solve's bodies (id, role,
+  x, z, foot, height, radius, in squares), its key (`|id` must, `|+id` a splash body), every pose tried
+  `[yaw, pitch, fit depth, drop limit, bodies dropped, depth, why refused]` and the ten cheapest (`top`)
+  `[turn, pitch, depth, depth asked, dropped, soft left out, loom, size, cost, cost with its sight lines, hidden]`. A cost
+  near 4 with nothing dropped is the 180 degree rule (the other side of the caster -> target line); 5 a body dropped.
+  `/tmp`-style one-liners used in the 12-05 thread: the rows of a cast where something changes (`r.t`, phase, solver mode,
+  eye, gaze, each body's `in` / `h` / `vis`) read straight off the line's `rows`.
+- `ThreeCamera` is a top-level const in the page, not `window.ThreeCamera` (`typeof ThreeCamera !== 'undefined'`).
+- `performance.now()` stands still inside a task on the paused clock: time page code from Node (`shotSolverBench`).
+
   be the first, and `uboStats().stretch` = [stretches sent, whole indexes sent]. A subway fight cuts nothing (`stretch:
   [0, 0]`: a copy fight, see above): the cut runs only in a walked-room fight with something between the camera and a unit.
 - **THE PROFILE READER** (12-05, piece 12): `node prof-read.js incl|self|runs|callers <file.cpuprofile> …` (repo root; its

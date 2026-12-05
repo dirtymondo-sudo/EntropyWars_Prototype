@@ -6495,3 +6495,124 @@ three-vfx-effects.js is one scope. `function _LT()` at its top is the lightning 
 bolt and arc). The long tail's colour table was declared `var _LT = {…}` 94,000 lines below: from then on `_LT` was the table
 and every `_LT()` threw, ending that spell's look. The colours now hang on the function (`Object.assign(_LT, {…})`), so both
 read. Before declaring a top-level name in that file, grep it (`grep -n "function _NAME\|var _NAME" three-vfx-effects.js`).
+
+## THE SHOT SOLVER (2026-12-05, thread "Fix spell camera framing with a shot solver")
+mondo 12-05: "Some of these the action is not well framed at all. Really gotta fix the shitty camera angles and cuts and framing.
+How can we ensure the best view of the spell no matter who it hits or how many people or what is on the board? Like the camera
+needs to avoid things that would block the view of the action, but that is going to change game to game and round to round ...
+The game just feels so wonky because of the camera angles." He picked the plan: a framing solver + a scored check, proof by
+before / after videos, a kill switch.
+
+**What it was.** A spell shot was a director's pose (a heading, a pitch, a boom round a tile) corrected by four stacked layers:
+THE CLEAR ANGLE turned it, the sight-line crane lifted it, THE FRAME GUARD slid it and backed it off, THE BIG READ pushed it in
+again. Each fixed one complaint; none of them COMPOSED the frame. Measured on the old camera (THE SHOT CHECK below): every spell cast for real, paired with the solver in the same match (764 pairs, Training Room + Shasta slopes): mean score 89.8, 50 % of casts clean, the hit body seen in 89.5 % of hit frames, the main body 23 % of the screen height, the lens drifting 7.9 degrees a cast off its cuts.
+
+**What it is now** (three-camera.js, the block before `sync`: `_ssFrame` / `_ssSolve` / `_ssPose` / `_ssCarry`; battle.js
+`_cineGuardShot` = the frame guard's `shot()` brief). At every cut of a spell shot, and when the bodies the frame is about change:
+1. **The brief** (battle.js): `must` = the bodies the frame has to show (the caster through the cast; from the hit on the hit
+   bodies, the first = the one it is about; a mover the shot follows to its landing goes first; a director's two-actor reverse
+   cut sets `G.pair` and is about the VICTIM), `also` = the other party, `extra` = a body a splash reached that the shot was not
+   armed with, each hit body's landing, the caster -> target line, how many bodies the shot was armed with. A cast with no hit
+   body (a grapple to a foe, a link to an ally: no number pops) takes the unit on the square the cast was committed at
+   (`_cineAimCtx`, set in doSpell, cleared when the cast is over; `G.aimId`) as its hit body.
+   **The director's own subject**: in the cast phase, when the beat points at a body that is not the caster and the caster
+   stands over 1.2 squares from the beat's pivot (a ghost coming up behind its victim, the target before the hit), that body is
+   the frame's (`own`), and it stays the frame's until the next cut.
+   **The wide cast**: a cast beat that stood far back on purpose (the caster under half its floor: a party buff, a link, a
+   spell over the whole board) keeps its width: the bodies the beat's frame held become must bodies, fitted as close as holds
+   them all; with none the caster reads at the beat's own size, never under a tenth of the screen.
+   **The near target** (`SS_NEAR_TILES` 3.2): a cast at a body within 3.2 squares that the beat's own frame holds (a blow, a
+   grab, a short charge, a step behind it) is a PAIR frame from the wind-up on. The blow often lands before the director's hit
+   beat (the lens was still on the caster alone: Shadow Infiltration, Rook, Queen), and the cut to the hit is one cut less. The
+   pair once framed stays the frame while the caster closes in (up to 6 squares).
+   **The aimed square**: a cast at an EMPTY square (a summon, a thing set down, a door opened there, a dash to it; found from
+   `_cineAimCtx` when no body is hit and none stands there) gives the brief a stand-in body on that square (`sq`, a square wide
+   and 0.9 tall, id `sq:x,y`). Through the cast it is an `extra` (in the frame while that costs little); at the hit beat, with
+   no body hit, it is what the frame is about. Before, the lens stayed tight on the caster and the familiar / the beacon came
+   up outside the picture.
+2. **The poses**: 24 headings (15 degrees) x 6 pitches round the director's own heading and pitch (144; pitch kept 36..87
+   degrees, 0 = straight down). For each one the bodies are FITTED in closed form: the lens stands where every must body sits
+   in its window with head room for its number, the body the frame is about in the middle band and as tall as the beat asked
+   inside a floor and a ceiling (lone caster 44..88 % of the screen height, lone victim 34..46, two bodies 27..44, three 21..40,
+   more 17..36). A body so far off that the group would read under 20 / 14 / 10 % (2 / 3 / 4+ bodies) is left where it falls,
+   farthest first. `also` and `extra` bodies come in one by one, nearest first, while the frame gets at most 1.25x wider
+   (1.45x for a pair shot).
+3. **The score, on the live board**: cheap terms first (how far from the director's angle, smaller than asked, a body left out,
+   another body standing big in the frame or cut by its edge, the wrong side of the caster -> target line, a jump cut; a body
+   of the frame that LOOMS at the lens, over 1.7x the main body's size and over half the screen; the lens ON THE LINE through
+   two bodies of the frame, within `SS_ONLINE_DEG` 28 degrees of it and flat: straight behind a charge one body covers the
+   other the moment either moves, so a three-quarter or profile view wins; a body the frame is not about right at the lens, a
+   shoulder across the corner of the picture), then
+   REAL sight lines for the 28 cheapest poses (five points a body against the ground and walls, the props and deployed things,
+   every other drawn body; a tree counts a third: its crown fades). A body still hidden from all of those gets 60 more poses,
+   then the lens from 40 and 52 degrees higher (a body in a pit). The cheapest pose is the shot. One solve is about 1 ms (cloud).
+4. **The hold**: the lens and its gaze are fixed in the world until the next cut. A director's drift / orbit / re-angle inside a
+   beat does nothing; its push-in is a short dolly along the gaze (0.85..1.25, never past the fit); a frame about a point rides
+   the director's pan (a flight); a body that leaves the outer window is followed on the same angle: fast (0.09 s) while it is
+   past its window, gently (0.22 s) once back inside; the push-in lets go while a body is followed, and the camera's own
+   smoothing does not add a second lag (`SSV.fast`). A body another body has hidden for half a second (checked every 0.25 s,
+   the frame at least 0.6 s old) is solved for again.
+   **The follow and the ground**: the slide never takes the lens INTO a rise (the lens floor's last word threw it over the top
+   and back down in four frames, a jolt). Over a low rise (up to `SS_CRANE_TILES` 0.7 squares over its own height) the lens
+   goes up first, as high as the way there asks, crosses and comes down behind it (`h.lift`: up in 0.07 s, down in 0.35 s; the
+   look point stays, so the gaze tips down). Over anything higher the slide WAITS on its side; a body that stays out of the
+   frame 0.35 s is solved for again (`why: 'ground'`) and the fresh frame lands as a cut where the shot grammar allows one,
+   else the held frame stays and is tried again 0.3 s later. An EASED move (bodies changed, no cut allowed yet) whose straight
+   path dips into a rise also waits for its cut, up to 0.6 s.
+5. **Bodies that change with no cut**: the frame stays when it shows them. Else it is solved again and lands as a cut where the
+   shot grammar allows one (`camera._guardMayCut`). Within 0.18 s of a cut the new frame is that SAME cut set again (`settle`:
+   the number pops a few frames after the cut; not counted as a cut). Under 0.5 s from a cut the frame waits for the half second.
+   With the shot's end too near to cut, the held angle slides and eases.
+6. **The wave**: the guard keeps every body's HP as it is armed (`G.hp0`); the first number of a wave brings every body hurt
+   since then into the frame at once (one cut, not one a number).
+7. **After the shot** the last frame is carried until the rig moves, then eases out over 0.6 s (a cut home drops it). A number
+   that pops in that time (a self-cast's wave landing as the shot ends: `_cineGuardLateHit` -> `ThreeCamera.shotSolverLate`)
+   brings the hurt bodies in: a cut when the last cut is half a second old, the same cut set again within 0.18 s.
+8. **What is still in the way fades**: three-renderer.js `_updateActionCamOcclusion` adds `ThreeCamera.shotSolverSubjects()` to
+   the bodies whose sight lines fade props.
+
+**THE REAL TOP** (three-renderer.js `_tallFineBuild` / `_tallFineTop`, read by `tallSceneryTopAt`): the lens floor took a
+tall room piece as solid to its roof over its WHOLE BOX (THE TALL SCENERY). Right for a tower; wrong for a wide piece that is
+not a box. In Shasta's slopes the snow mound the board is cut from is one piece 9 squares across: its box stood 2 squares over
+fighters on its flat skirt, every low pose was refused as "inside the ground" (158 of 168) and the solver stood down for the
+whole room: one far top-down frame, main body 6 % of the screen. Now a piece 2.5 squares wide or more is read by its real top a
+half square: its triangles are laid once on a grid over its box (each cell keeps the highest thing that touches it, by the
+triangle's own plane so a ramp is not its top end everywhere; a cell nothing touches is open), the first time a lens asks about
+a point inside the box, and kept on the piece (`_ew_tallFine`). Never higher than the box. A skinned or batched piece, one over
+150,000 triangles, and trees keep their box; at most 4 ms of grids are laid in a tenth of a second (a lens that asks sooner
+reads the box). It serves every lens floor (the old spell camera too). Kill switch `window.EW_NO_TALL_FINE = true`; probe
+`ThreeRenderer.tallFineStats()` (grids built, boxes kept, ms). Measured in that room, 10 poor casts: main body 6 % -> 29 % of the
+screen, score 86.3 -> 91.3.
+
+While the solver holds a frame THE CLEAR ANGLE, the sight-line crane, THE FRAME GUARD's slide and THE BIG READ do not run
+(`SSV.own` in `sync`). It stands down (the old path runs) for: the hand-held camera, the seed ease, a beat that looks past the
+horizon (`rawTilt > 92`, a sky watch), no live guard, outside a battle. `clearAngleState()` answers for the solver too, so
+battle.js `_returnCut`, `_cineOpenBeat` and `_cineLensYaw` read the solved heading.
+
+**Kill switch**: `window.EW_NO_SHOT_SOLVER = true` = the camera as it was. **Probe**: `ThreeCamera.shotSolverState()` (mode
+hold / ease / follow / carry / fade, the last solve); `window.EW_SS_DEBUG = true` logs every solve to `window.__ssLog` with
+every pose tried (`poses`: why each was refused, `low` / `floor` / `box`) and the ten cheapest with what each cost (`top`:
+turn, pitch, distance, bodies left out, loom, size, cost before and after its sight lines), and
+`ThreeCamera.shotSolverBench(n)` runs the last one n times for a stopwatch. A room where the solver finds NO pose
+(`none: true`, every pose `floor`) is a lens-floor problem, not a solver one: `TALLDBG=1 node playtest_shots.js` prints what
+the floor reads round the staging spot and which room pieces' boxes cover it.
+
+**Online (RULE #2)**: camera only, each viewer's own. Host and guest arm the same guard from the same relayed shot and solve
+their own lens; the hit bodies come off the numbers both sides draw and each side's own `state.units` HP. Nothing new is relayed.
+A body the viewer cannot see is never in the brief (`_cineActorVisible`).
+
+**Measured** (THE SHOT CHECK, every spell cast for real, score 0..100 a cast): first full paired pass (the build of 05:00, 764 pairs): mean 89.8 -> 96.3, clean 50 % -> 79 %, hit seen 89.5 % -> 96.6 %, main body 23 % -> 33 % of the screen, lens drift 7.9 -> 0.4 degrees a cast; 384 casts better, 53 worse, 327 the same. The worse ones were fixed (THE REAL TOP, the near target, off the line, the follow's crane, the aimed square). Final build, first 57 pairs in Downtown + Fairy Forest: 89.2 -> 96.6, clean 25 % -> 75 %, main body 14 % -> 33 %; 43 better, 2 worse (Mortar Salvo and Dread Aura there; both 99 / 100 when cast again). Still worse than the old camera: Fifty Times Its Weight and Suplex (thrown allies; the check measures a carried body far off the picture, unproven), Descending Wrath stays poor with both (a sky watch, the solver stands down).
+
+**Found, not done**:
+- A big effect (a wall of fire, a summoned prop) is not a blocker for the sight lines; only bodies, props, deployed things and
+  the ground are.
+- Damage the rules deal the moment the cast is committed (a trap placed under a body: Deathtrap, Jack-in-the-Box, Trapdoor)
+  pops before the picture shows it. That is the spell's own timing, not the lens (the check flags it EARLY_HIT).
+- A room's shell walls are not in THE CLEAR SHOT's boxes: in a walled room the lens can still pick a spot a wall covers; the
+  overhead fade and THE CUT hide most of it.
+- The first-person aim shot (Take Aim) and other rigs that own the lens (`_fpEye`, the shooter camera) are not solved.
+
+**THE SHOT CHECK** (repo-only): `playtest_shots.js` + `playtest_shots_report.js`. How to run it, what it costs and its lessons:
+PLAYTEST_NOTES.md "THE SHOT CHECK".
+
+**THE THREE PROPS (12-05, mondo said yes to the short list):** three Meshy models (text-to-3d preview + refine, `Assets/world/props/meshy/spells/sp_*.glb`, optimized copies in `Assets/opt/`; job script and tasks in project files `spell-polish/shared/meshy/`): `sh_pie` = a cream pie in its tin (Pie in the Face: the flying pie `_PZ_SIGS.f4Pie` and the splat `_afPie3D`), `sh_glove` = a knight's plate gauntlet (Throw Down the Gauntlet: `_goGauntlet`, thrown and lying), `sh_shears` = ONE garden-shears half (blade at -X, handle at +X, pivot near -0.2 of its length) hung on each of `_goShears3D`'s two halves, the second mirrored (`sz: -1`), so the pair still snips. The first shears try came out a letter opener; the remake asks for "a BROAD flat steel blade ... joined at a round bolted pivot plate". `find-unoptimized.js --keys` takes keys SPACE-separated and now lists only their folders (the whole-bucket listing stopped short of a file uploaded minutes before). `list-models.js` reads `_SH_FILES`.
