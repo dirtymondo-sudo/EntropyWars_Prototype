@@ -111935,8 +111935,20 @@ function hqPlacesExpand() {
         rep.gone = pool.length - taken.size - stays.length;
         R.npcSpots = keep.concat(stays, out);
         R.placed = true;
-        const races = Array.from(new Set(out.filter(s => s.race).map(s => s.race).concat(Object.keys(keepRaces))));
-        if (out.length && races.length && typeof HQ_AREA_ENCOUNTERS !== 'undefined') HQ_AREA_ENCOUNTERS[roomId] = Object.assign({}, HQ_AREA_ENCOUNTERS[roomId] || {}, { list: races.map(r => ({ race: r, w: 5 })), spots: false });
+        /* THE BOARD'S TABLE (2026-12-05, mondo: "why is there a knight on the beach??"): the room's walk-in table is EVERY row's race, written
+           whatever the rows did. It was written only when a row stood someone new, so a room whose rows are all `keep` (Disaster City, the
+           Lodge's chamber) or whose rows found no ground kept its old shipped table: the city still drew walkers and let travellers in from
+           the 10-31 list (a Knight, a Nephilim, a Time Cop, a Door Agent, a General ...), which the board took out (PLACES.md section 4).
+           Disaster City's side of the board is its residents too, weighted by how many of each live there. */
+        const cnt = {};
+        rows.forEach(q => { if (q.race && (typeof AVAILABLE_RACES === 'undefined' || AVAILABLE_RACES.indexOf(q.race) >= 0)) cnt[q.race] = Math.max(cnt[q.race] || 0, 5); });
+        out.forEach(s => { if (s.race && !cnt[s.race]) cnt[s.race] = 5; });
+        if (typeof HQ_CITY_RESIDENTS !== 'undefined' && HQ_CITY_RESIDENTS && roomId === HQ_CITY_RESIDENTS.room) {
+            const n = {}; (HQ_CITY_RESIDENTS.list || []).forEach(p => { if (p && p.race) n[p.race] = (n[p.race] || 0) + 1; });
+            Object.keys(n).forEach(r => { cnt[r] = (cnt[r] || 0) + n[r]; });
+        }
+        const races = Object.keys(cnt);
+        if (races.length && typeof HQ_AREA_ENCOUNTERS !== 'undefined') HQ_AREA_ENCOUNTERS[roomId] = Object.assign({}, HQ_AREA_ENCOUNTERS[roomId] || {}, { list: races.map(r => ({ race: r, w: cnt[r] })), spots: false });
     });
     hqPlacesExpand.report = report;
     return made;

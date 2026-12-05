@@ -5603,3 +5603,15 @@ mondo: "if the city is already at around 50 fps ... why are other areas getting 
 - Probe: `playtest_perf.js --walksteps` steps take `wait: <ms>` now (the regrow before a measure).
 - Cloud, Bohemian Grove standing, one page (old way, new way, old, new; 20 s regrow each): classic draws a frame 167 -> 87-93, WebGPU calls a frame 1,253 -> 773, "scene: classic draws" 6.0 -> 2.4 ms, frame JS 31.8 -> 26.9 ms.
 - Found, not done: the crop fields' cells (`_hqCropCell`) are still loose; the one-of-a-kind props of the Woods; occlusion small-mesh rays in fights.
+
+## THE GPU'S SIDE IN THE BEACON + THE LAMP'S REASONS (2026-12-05, the steady 60 thread, piece 19)
+His rows 55-73 (Grove walk 36 FPS: frame 27-28 ms, JS 13.5; city fight 45 FPS: frame 22, JS 14.5; city walk 49 FPS: frame 20, JS 13.4)
+all read `tl` 0.2-1.6 ms with 0-2 frames late: the main thread is FREE for the rest of each frame. The missing 7-14 ms is the page
+waiting on Firefox's GPU process / the Mac's GPU, not JS. Cutting JS alone does not raise his FPS where that wait is the limit.
+- `gw` [mean ms, asked, worst]: from a frame's end to the queue's `onSubmittedWorkDone` (one question open at a time). Firefox
+  can't use timestamp queries (they kill its device), this works there. gw near or above (mid - cpu) = GPU side bound.
+- `pc` [post chain set, passes, pixel ratio drawn].
+- `hero` [frames, held, drawn, moving, changed, drift, sides drawn, last reason]: the hero lamp (bonfire, torch) over the window
+  (the Grove walk drew 3.7 lamp cube sides a frame standing still).
+Found, not done: read `gw` in his next rows; if GPU bound, the levers are pixels (Render Scale; his canvas is 3456 x 1812, the full
+Retina size), the lamp's cube sides and the draw count, not JS.
