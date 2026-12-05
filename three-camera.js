@@ -231,7 +231,16 @@ const ThreeCamera = (function () {
     let _tallNoTrees = false;   // THE CLOSE VIEW: a tree is no tower for a close lens (its box is its whole crown; the tree fade opens it)
     function _tallTopWorld(wx, wz) {
         if (typeof ThreeRenderer === 'undefined' || typeof ThreeRenderer.tallSceneryTopAt !== 'function') return -Infinity;
-        try { return ThreeRenderer.tallSceneryTopAt(wx, wz, _tallNoTrees); } catch (e) { return -Infinity; }
+        try { return ThreeRenderer.tallSceneryTopAt(wx, wz, _tallNoTrees || _shotUnderCrowns()); } catch (e) { return -Infinity; }
+    }
+    /* THE SHOT UNDER THE CROWNS (2026-12-05, mondo: "in story mode ... everything is a top down view", Love Bite in the
+       Bohemian Grove): while a spell shot plays, a tree is no tower for ANY rule that lifts its lens (the crane's sight
+       lines, the lens footprint, the guard's ring): every tree round the shot fades (THE HAND ORBIT's rule: blockers fade,
+       the lens does not move). In a wood every pose cleared the crowns, a 66 to 71 degree look down from over the wood.
+       Kill switch: window.EW_NO_SHOT_UNDER_CROWNS = true. */
+    function _shotUnderCrowns() {
+        if (typeof window !== 'undefined' && window.EW_NO_SHOT_UNDER_CROWNS) return false;
+        return typeof camera !== 'undefined' && !!camera && !!camera._cineTps && !camera._tpsCollide && !camera._fpEye;
     }
     /* THE ROOM'S GROUND (2026-11-07, mondo on Mount Shasta Arena: "grass is completely covering the screen"): past the board's
        edge the grid has no column (the lookups stretch the edge square out), but an arena cut from a terrain room stands in that
@@ -1485,6 +1494,7 @@ const ThreeCamera = (function () {
     let _ssLast = null;      // probe: the last solve
     let _ssSideMem = null;   // the side of the caster -> target line this cast is shot from { c, side, at }
     let _ssMode = 'off';
+    let _ssOff = null;   // why the solver last stood down (shotSolverState().off, a probe's readout)
     const _ssStats = { solves: 0, cuts: 0, eases: 0, slides: 0, ms: 0, maxMs: 0, rayed: 0 };
     function _shotSolverOn() { return !(typeof window !== 'undefined' && window.EW_NO_SHOT_SOLVER); }
     const _ssNormDeg = (a) => ((a % 360) + 540) % 360 - 180;
@@ -2051,8 +2061,13 @@ const ThreeCamera = (function () {
     function _ssFrame(cam, P, nowS, handHeld) {
         const cutNow = !_initialized || _snapFrame === _caFrameNo;
         if (!_shotSolverOn() || handHeld || !threeCamera || typeof state === 'undefined' || !state || state.phase !== 'battle'
-            || _seedFrom || nowS < _seedUntil) { _ss = null; _ssMode = 'off'; return null; }
+            || _seedFrom || nowS < _seedUntil) {
+            _ssOff = !_shotSolverOn() ? 'switch' : handHeld ? 'hand' : (!state || state.phase !== 'battle') ? 'phase' : _seedFrom ? 'seed' : nowS < _seedUntil ? 'seedClock' : 'cam';
+            _ss = null; _ssMode = 'off'; return null;
+        }
+        _ssOff = cam._cineShotId == null ? 'noShot' : (P.rawTilt > 92) ? 'tilt' : null;
         const B = (cam._cineShotId != null && !(P.rawTilt > 92)) ? _ssBrief(cam) : null;
+        if (!B && !_ssOff) _ssOff = 'noBrief';
         if (!B) return _ssCarry(cam, nowS, cutNow, handHeld);
         const ts = tileSize;
         const tv = Math.tan((threeCamera.fov || FOV) * DEG2RAD / 2), th = tv * (threeCamera.aspect || (16 / 9));
@@ -2242,7 +2257,7 @@ const ThreeCamera = (function () {
     }
     function shotSolverState() {
         const h = _ss;
-        return { on: _shotSolverOn(), mode: _ssMode, why: h ? h.why : null, shot: h ? h.seq : null, ids: h && h.ids ? h.ids.slice() : null,
+        return { on: _shotSolverOn(), mode: _ssMode, off: _ssOff, eye: h && h.eye ? h.eye.map(v => Math.round(v)) : null, why: h ? h.why : null, shot: h ? h.seq : null, ids: h && h.ids ? h.ids.slice() : null,
             yaw: h ? Math.round(h.yaw / DEG2RAD) : null, tilt: h ? Math.round(h.tilt / DEG2RAD) : null, D: h ? +(h.D / tileSize).toFixed(2) : null, k: h ? +(h.k || 1).toFixed(2) : null,
             last: _ssLast, solves: _ssStats.solves, cuts: _ssStats.cuts, eases: _ssStats.eases, slides: _ssStats.slides,
             ms: _ssStats.solves ? +(_ssStats.ms / _ssStats.solves).toFixed(2) : 0, maxMs: +_ssStats.maxMs.toFixed(1), rayed: _ssStats.rayed };
@@ -2961,7 +2976,9 @@ const ThreeCamera = (function () {
         if (!_hoFree && !cam._fpEye && !cam._tpsCollide && typeof state !== 'undefined' && state && state.phase === 'battle'
             && !(typeof window !== 'undefined' && window.EW_NO_LENS_FLOOR)) {
             const hard = cam._cineTps && !handHeld && _steadyCraneOn();   // THE STEADY CRANE: the shot's ring is the crane's
-            _tallNoTrees = _cvLast != null;   // THE CLOSE VIEW: its lens stands under a crown, not on top of it
+            /* THE CLOSE VIEW: its lens stands under a crown, not on top of it; so does a spell shot's (THE SHOT UNDER THE
+               CROWNS, _shotUnderCrowns), and the shot solver's frame while it fades home */
+            _tallNoTrees = _cvLast != null || (!(typeof window !== 'undefined' && window.EW_NO_SHOT_UNDER_CROWNS) && !!(SSV && SSV.p));
             const lf = _eyeFloorWorld(_smoothPosX, _smoothPosZ, hard ? LENS_HARD_FOOT_TILES : undefined) + tileSize * LENS_FLOOR_CLEAR_TILES;
             _tallNoTrees = false;
             if (Number.isFinite(lf) && _smoothPosY < lf) { _smoothPosY = lf; _lensFloorHits++; }
