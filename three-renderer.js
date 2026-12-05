@@ -37984,6 +37984,23 @@ const ThreeRenderer = (function () {
             try { s.o.material = s.m; for (var q = s.o.parent; q; q = q.parent) { if (q._ew_bun || q._ew_fz) q._ew_bunDirty = true; if (q._ew_fwRoot) break; } } catch (e) {}
         }
     }
+    /* (probe) what merged piece stands on the lens's line to each unit the viewer sees: real rays against the listed and the windowed meshes */
+    function _winBlock() {
+        var cam = (typeof ThreeCamera !== 'undefined') ? ThreeCamera.getCamera() : null, W = _win, out = [];
+        if (!cam || !W || !state || !state.units) return out;
+        var ms = W.cands.map(function (r) { return r.o; }).concat(W.swapped.map(function (s) { return s.o; })).filter(function (o) { return o.parent && o.visible !== false; });
+        var rc = new THREE.Raycaster(), d = new THREE.Vector3();
+        for (var i = 0; i < state.units.length; i++) {
+            var u = state.units[i]; if (!u || u.dead || !_occSubjectViewerVisible(u)) continue;
+            var up = _occUnitPoint(u); if (!up) continue;
+            d.subVectors(up.P, cam.position); var L = d.length(); d.multiplyScalar(1 / L);
+            rc.set(cam.position, d); rc.near = 0; rc.far = L - (CONFIG.tileSize || BASE_TILE) * 0.5;
+            var h = null; try { h = rc.intersectObjects(ms, false)[0]; } catch (e) { h = null; }
+            out.push({ id: u.id, blocked: !!h, by: h ? (h.object.name || h.object.type) + (h.object.isInstancedMesh ? '#inst' : '') : null, at: h ? +(h.distance / L).toFixed(2) : null,
+                       windowed: h ? (typeof _gwWinMat === 'function' && W.swapped.some(function (s) { return s.o === h.object; })) : null });
+        }
+        return out;
+    }
     function _winStat() { var W = _win; return W ? { candidates: W.cands.length, windowed: W.swapped.length, tests: W.tests } : { candidates: 0, windowed: 0, tests: 0 }; }
 
     function _occInit() {
@@ -124774,7 +124791,7 @@ const ThreeRenderer = (function () {
            the screenshot probe drives the cast placement with these. Not
            used by the game. */
         dev: {
-            win: function () { return _winStat(); },   // THE WINDOWED BLOCKERS: candidates left, windowed, sphere tests
+            win: function () { return _winStat(); }, winBlock: function () { return _winBlock(); },   // THE WINDOWED BLOCKERS: candidates left, windowed, sphere tests
             /* a unit's render entry (probes: is the body shown, where, what scale) */
             unitEntry: function (uid) { return unitEntries.get(uid) || null; },
             /* THE TRIP SHEETS: the live sheets, what one redraw of each costs (ms, the mean of n), a sheet's picture as a PNG data URL (the stills) */
