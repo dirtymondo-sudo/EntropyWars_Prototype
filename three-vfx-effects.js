@@ -46868,6 +46868,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var pie = new THREE.Group(); F.g.add(pie);
         var tin = _afSolid(new THREE.CylinderGeometry(ts * 0.2, ts * 0.16, ts * 0.06, 18), 0xd8a050); pie.add(tin);
         var cream = _afSolid(new THREE.SphereGeometry(ts * 0.19, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), _AF.cream); cream.position.y = ts * 0.03; pie.add(cream);
+        _shIn(pie, 'sh_pie', ts * 0.44, { y: ts * 0.06, hide: [tin, cream], ride: tin }); /* THE THREE PROPS (12-05) */
         /* FX-4: the pie lands on the FRONT of the face (it stood through the body as a tall white oval) */
         var face = new THREE.Vector3(ln.ux * ts * 0.3, ts * 0.85, ln.uz * ts * 0.3), start = new THREE.Vector3(ln.ux * ts * 0.9, ts * 0.95, ln.uz * ts * 0.9);
         var drips = [];
@@ -62437,6 +62438,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             var blade = _goAdd(h, new THREE.Mesh(new THREE.BoxGeometry(ts * 0.05, ts * 0.012, ts * 0.75), _goM(_GOC.steel)), 1); blade.position.z = ts * 0.37;
             var edge = _goAdd(h, new THREE.Mesh(new THREE.BoxGeometry(ts * 0.012, ts * 0.014, ts * 0.75), _goA(0xffffff)), 0.6); edge.position.set(s * ts * 0.025, 0, ts * 0.37);
             var handle = _goAdd(h, new THREE.Mesh(new THREE.BoxGeometry(ts * 0.06, ts * 0.04, ts * 0.32), _goM(0x2a7a3a)), 1); handle.position.z = -ts * 0.16;
+            _shIn(h, 'sh_shears', ts * 1.1, { ry: Math.PI / 2, y: s * ts * 0.012, z: -ts * 0.11, sz: s, hide: [blade, edge, handle] }); /* THE THREE PROPS (12-05) */
             h.userData.s = s; halves.push(h);
         }
         var total = 900, snipped = false;
@@ -63389,6 +63391,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         _goAdd(g, new THREE.Mesh(new THREE.BoxGeometry(ts * 0.13, ts * 0.04, ts * 0.14), _goM(_GOC.steel)), 1);
         for (var f = 0; f < 4; f++) _goAdd(g, new THREE.Mesh(new THREE.BoxGeometry(ts * 0.025, ts * 0.03, ts * 0.09), _goM(0xaab0bc)), 1).position.set(-ts * 0.045 + f * ts * 0.03, 0, ts * 0.11);
         var cuff = _goAdd(g, new THREE.Mesh(new THREE.CylinderGeometry(ts * 0.06, ts * 0.075, ts * 0.12, 8, 1, true), _finBasic(_GOC.steel, { opacity: 0, side: THREE.DoubleSide })), 1); cuff.rotation.x = Math.PI / 2; cuff.position.z = -ts * 0.12;
+        _shIn(g, 'sh_glove', ts * 0.44, { y: ts * 0.04, hide: g.children.slice() }); /* THE THREE PROPS (12-05) */
         return g;
     }
     /* THROW DOWN THE GAUNTLET: the glove flies at their feet, rings on the stone, the duelling ring closes round them */
@@ -84510,6 +84513,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         var ts = _cfg().tileSize || 128, pie = new THREE.Group();
         var tin = _afSolid(new THREE.CylinderGeometry(ts * 0.2, ts * 0.16, ts * 0.06, 18), 0xd8a050); pie.add(tin);
         var cream = _afSolid(new THREE.SphereGeometry(ts * 0.19, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), _AF.cream); cream.position.y = ts * 0.03; pie.add(cream);
+        _shIn(pie, 'sh_pie', ts * 0.44, { y: ts * 0.06, hide: [tin, cream], ride: tin }); /* THE THREE PROPS (12-05) */
         var ms = p.flyMs > 0 ? p.flyMs : 300, seen = _pzSeen(fx, fy);
         _pzFly(fx, fy, tx, ty, pie, { ms: Math.max(140, ms - 130), arc: 0.22, h0: ts * 0.8, h1: ts * 0.9, hideOnLand: true, face: false,
             spin: function (el, o, t) { o.rotation.set(0.35, el * 0.012, 0); tin.material.opacity = cream.material.opacity = (seen || t > 0.35) ? 1 : 0; },
@@ -95558,6 +95562,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         sh_hawk: 'world/props/meshy/wishlist/hawk.glb', sh_camera: 'world/packs/aquicor_psx_home_interior/home_camera_01.glb', sh_phone: 'world/props/misc/smartphone.glb',
         sh_lotus: 'world/nature/flora/meshy/lotus.glb', sh_gong: 'world/props/meshy/wishlist/gong.glb', sh_cup: 'world/props/misc/drinking_cup.glb',
         sh_megaphone: 'world/packs/aquicor_psx_storage_construction/con_plastic_orange_megaphone.glb', sh_bush: 'world/props/meshy/wishlist/leafy_bush.glb',
+        sh_pie: 'world/props/meshy/spells/sp_cream_pie.glb', sh_glove: 'world/props/meshy/spells/sp_knight_gauntlet.glb', sh_shears: 'world/props/meshy/spells/sp_shears_half.glb', /* THE THREE PROPS (12-05) */
         sh_saddle: 'world/props/meshy/wishlist/saddle.glb', sh_podium: 'world/props/meshy/Meshy_AI_church_podium_0917035658_texture.glb', sh_ballot: 'world/props/meshy/ballot_box.glb',
         sh_banner: 'world/props/meshy_decor/banner.glb', sh_cookies: 'world/props/misc/milk_and_cookies.glb', sh_slot: 'world/props/meshy_decor/slot_machine.glb',
         sh_hookah: 'world/props/meshy/wishlist/hookah.glb', sh_lifering: 'world/packs/elegantcrow_beach/beach_life_ring.glb', sh_cloud: 'world/props/meshy/Meshy_AI_white_cloud_0917035538_texture.glb',
@@ -96582,7 +96587,8 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             goDesignateTarget: ['sh_binoc'], raceArtilleryStrike: ['sh_shell'], goHatchetThrow: ['sh_hatchet'], goTissueSample: ['sh_flask'], goMirrorSplinter: ['sh_mirror'],
             goUpTheAppleTree: ['sh_tree', 'sh_appletree'], raceBodyCheck: ['sh_shield'], goRunaway: ['sh_train'], goScabbard: ['sh_scabbard'], goHonourBlow: ['sh_greatsword'],
             goBirchSwitch: ['sh_broom'], goKrampusChains: ['sh_bell', 'sh_cuffs'], goNeuralyzer: ['sh_neural'], goCordyceps: ['sh_mushroom'], goGraveWhisper: ['sh_tomb'],
-            goGiantsHand: ['sh_fist'], goAzazelsForge: ['sh_anvil', 'sh_hammer'], goKneel: ['sh_throne'], goCrushingWill: ['sh_fist'] };
+            goGiantsHand: ['sh_fist'], goAzazelsForge: ['sh_anvil', 'sh_hammer'], goKneel: ['sh_throne'], goCrushingWill: ['sh_fist'],
+            sigPieInTheFace: ['sh_pie'], goThrowDownTheGauntlet: ['sh_glove'], goGardenShears: ['sh_shears'] }; /* THE THREE PROPS (12-05) */
         Object.keys(N).forEach(function (id) { _shNeeds(id, N[id]); });
     })();
     /* ════ end of THE SHARED SPELLS AND THE CODE SHAPES ════ */
