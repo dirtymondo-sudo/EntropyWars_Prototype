@@ -63837,7 +63837,7 @@ const ThreeRenderer = (function () {
        A lit lamp draws exactly as before; a lamp with a shadow map is never wrapped (its colour carries the shadow). The walk rooms keep 40-odd lamps LIT at once (cloud cafeteria: 39 of 44 rig lamps), so THE LAMP'S REACH below does most of the work. Reach off alone: window.EW_LAMP_REACH_ALL. The shaders
        build once more on the first load. Old way: window.EW_DARK_LAMPS_PAY = true before the page loads. */
     function _ewDarkLampSkip(G) {
-        if (typeof window !== 'undefined' && window.EW_DARK_LAMPS_PAY) return;
+        if (typeof window === 'undefined' || !window.EW_DARK_LAMPS_SKIP) return;   // OFF (12-05 19:00 UTC: his main menu went black after the reload that brought it; proved on Chromium only). On for a test: EW_DARK_LAMPS_SKIP = true before load
         var LN = G && G.LightsNode && G.LightsNode.prototype, TSL = G && (G.TSL || G), IF = TSL && TSL.If, DOT = TSL && TSL.dot;
         if (!LN || LN._ewDarkSkip || typeof LN.setupDirectLight !== 'function' || typeof IF !== 'function' || typeof DOT !== 'function') return;
         LN._ewDarkSkip = true;
