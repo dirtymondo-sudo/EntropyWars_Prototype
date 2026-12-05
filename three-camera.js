@@ -1407,7 +1407,838 @@ const ThreeCamera = (function () {
         _caShot = cam._cineShotId;
         return _caDelta;
     }
-    function clearAngleState() { return _caLast ? Object.assign({ delta: Math.round(_caDelta * 57.3), tilt: Math.round(_caDeltaT * 57.3) }, _caLast) : null; }
+    function clearAngleState() {
+        /* THE SHOT SOLVER holds the frame: its turn off the rig's own heading, told the way the clear angle's was (battle.js
+           THE CLEAN RETURN / THE CLEAN OPEN measure the drawn heading with it) */
+        if (_ss && _ss.cam && _ssMode !== 'off' && _ssMode !== 'fade') {
+            const yd = _ss.yaw / DEG2RAD, c = _ss.cam;
+            return { solver: true, id: _ss.seq, about: true, cut: true, n: _ss.ids ? _ss.ids.length : 0, cost: _ssLast && _ssLast.cost != null ? _ssLast.cost : 0,
+                delta: Math.round(_ssNormDeg(yd - (c.yaw || 0))), want: Math.round(_ssNormDeg(yd - (Number.isFinite(c._tyaw) ? c._tyaw : (c.yaw || 0)))),
+                tilt: Math.round(_ss.tilt / DEG2RAD - (c.tilt || 0)) };
+        }
+        return _caLast ? Object.assign({ delta: Math.round(_caDelta * 57.3), tilt: Math.round(_caDeltaT * 57.3) }, _caLast) : null;
+    }
+
+    /* ══ THE SHOT SOLVER (2026-12-05) ══
+       mondo: "Some of these the action is not well framed at all. Really gotta fix the shitty camera angles and cuts and
+       framing. How can we ensure the best view of the spell no matter who it hits or how many people or what is on the
+       board? Like the camera needs to avoid things that would block the view of the action, but that is going to change
+       game to game and round to round". Until now a spell shot was a director's pose (a heading, a pitch, a boom round a
+       tile) corrected by four layers stacked on each other: THE CLEAR ANGLE turned it, the crane lifted it, THE FRAME
+       GUARD slid it and backed it off, THE BIG READ pushed it in again. Each fixed one complaint and none of them COMPOSED
+       the frame: a body ended at the frame's edge, small, behind a prop, or the lens crossed the action's line between two
+       beats. Now, at every cut of a spell shot (and when the bodies the frame is about change), the lens is SOLVED:
+       · battle.js (the frame guard's shot()) says what the frame is about right now: the bodies it MUST show (the caster
+         through the cast, the hit bodies from the hit on; the first is the one it is about), the other party, where a
+         flung body lands, every drawn body, the caster -> target line.
+       · SS_YAW_STEP round the action x SS_TILTS pitches (144 poses) are tried, counted from the director's own heading
+         and pitch. For each one the bodies are FITTED: the lens stands where every body it must show is inside the
+         letterbox with head room for its number, the one it is about as tall as the beat asked (never under a floor: a
+         lone victim 34 % of the screen, two bodies 27 %, …), the group in the middle. A body so far off that the group
+         would read too small (_ssLoDrop) is left where it falls; the other party, and a body a splash reached that the
+         shot was not armed with (extra), come in one by one, nearest first, while the frame keeps its size.
+       · each pose is scored on the LIVE board: real sight lines from the lens to five points of each body against the
+         ground and the walls (the height field, off the board the room's own ground and towers), the props and deployed
+         things (THE CLEAR SHOT's boxes) and every other drawn body; then how far it is from the director's angle, a body
+         smaller than asked, a body left out, crossing the caster -> target line the cast's first shot stood on, and a cut
+         that would land on nearly the frame it leaves (a jump cut). The best one is the shot. A body still hidden from
+         every pose walked (it stands in a pit, behind a wall) gets the rest of the poses, then the lens from higher up.
+       · then the shot HOLDS: the lens and its gaze are fixed in the world. A director's drift, orbit or re-angle in the
+         middle of a beat does nothing; its push-in is a short dolly along the gaze; a body that leaves the frame (a
+         knock back past its forecast, a dash) is followed on the same angle (a slide, never a turn); bodies that change
+         with no cut keep the frame when it already shows them, else the frame is solved again and lands as a cut where the
+         shot grammar allows one (camera._guardMayCut). Bodies that come in within 0.18 s of a cut set that same cut's
+         frame again (the number pops a few frames after the cut: settle); under half a second from a cut the frame waits
+         for the half second; with the shot's end too near for a cut the held angle slides.
+       · after the shot the frame carries on until the rig moves (the glide home eases out of it; a cut home drops it).
+         A number that pops on a body in that time (a self-cast's wave that lands as the shot ends) brings that body, and
+         every body hurt since the shot was armed, into the frame (shotSolverLate).
+       What still stands in the way of a body fades (three-renderer.js reads shotSolverSubjects()). The solver replaces THE
+       CLEAR ANGLE, the sight-line crane, THE FRAME GUARD's slide and THE BIG READ while it holds a frame; a frame about
+       nothing it knows (a sky watch past the horizon, no guard) keeps the old path. Camera only, each viewer's own: host and
+       guest solve their own lens on the same relayed shot (RULE #2; nothing new is relayed).
+       Kill switch: window.EW_NO_SHOT_SOLVER = true (the camera as it was). Probe: ThreeCamera.shotSolverState().
+       The check that scores it: playtest_shots.js (docs/notes/spells-vfx.md "THE SHOT SOLVER"). */
+    const SS_YAW_STEP = 15;                        // degrees between the headings tried
+    const SS_TILTS = [0, -5, -10, -18, -28, 8];    // degrees off the beat's own pitch (negative = the lens higher)
+    const SS_TILTS_LOW = [0, -5, -10, 8, 16, 26], SS_TILTS_HIGH = [0, -5, -10, -18, -28, -38];
+    const SS_TILT_MIN = 36, SS_TILT_MAX = 87;      // the lens's pitch (0 = straight down, 90 = level)
+    const SS_TILTS_UP = [-40, -52];                // …a body still hidden from all of those: the lens higher yet
+    const SS_RAY_MORE = 60;                        // …and how many more poses' sight lines that walks
+    const SS_RAY_TOP = 28;                         // sight lines are walked for the best N poses by the cheap terms
+    /* the windows a point must sit in, as shares of the half screen: [left, right, bottom, top] */
+    const SS_W_HIT = [-0.80, 0.80, -0.68, 0.54];   // a hit body, shins to the top of its HP bar (the number rises over it)
+    const SS_W_CAST = [-0.80, 0.80, -0.76, 0.66];  // the caster, waist to crown (a close-up crops the legs on purpose)
+    const SS_W_HIT_P = [-0.52, 0.52, -0.68, 0.54], SS_W_CAST_P = [-0.52, 0.52, -0.76, 0.66];   // …the body the frame is about: the middle band
+    const SS_W_PT = [-0.86, 0.86, -0.72, 0.62];    // a landing
+    const SS_W_PIV = [-0.86, 0.86, -0.66, 0.66];   // the point a frame about no body looks at
+    const SS_OUT = 1.16;                           // the held frame's outer window: a body past it is followed
+    const SS_EASE_S = 0.4, SS_CARRY_FADE_S = 0.6, SS_FOLLOW_S = 0.22, SS_FOLLOW_FAST_S = 0.09;
+    const SS_CRANE_TILES = 0.7;  // the follow's crane: the highest it lifts the lens over a rise on its way (more: it waits, then cuts)
+    const SS_ONLINE_DEG = 28;    // a lens within this of the line through two bodies of the frame pays for it
+    const SS_NEAR_TILES = 3.2;   // THE NEAR TARGET: how far off a cast's target still makes the wind-up a pair frame
+    const SS_N = 160;
+    const _ssA = new Float64Array(SS_N), _ssB = new Float64Array(SS_N), _ssC = new Float64Array(SS_N);
+    const _ssX0 = new Float64Array(SS_N), _ssX1 = new Float64Array(SS_N), _ssY0 = new Float64Array(SS_N), _ssY1 = new Float64Array(SS_N);
+    const _ssSl = [0, 0];
+    let _ss = null;          // the held frame
+    let _ssLast = null;      // probe: the last solve
+    let _ssSideMem = null;   // the side of the caster -> target line this cast is shot from { c, side, at }
+    let _ssMode = 'off';
+    const _ssStats = { solves: 0, cuts: 0, eases: 0, slides: 0, ms: 0, maxMs: 0, rayed: 0 };
+    function _shotSolverOn() { return !(typeof window !== 'undefined' && window.EW_NO_SHOT_SOLVER); }
+    const _ssNormDeg = (a) => ((a % 360) + 540) % 360 - 180;
+    const _ssClampTilt = (t) => Math.max(SS_TILT_MIN * DEG2RAD, Math.min(SS_TILT_MAX * DEG2RAD, t));
+    /* the smallest a lone body may stand (its whole height as a share of the screen's), and the tallest */
+    function _ssLo(n, role) { return n <= 1 ? (role === 'c' ? 0.44 : 0.34) : n === 2 ? 0.27 : n === 3 ? 0.21 : 0.17; }
+    /* …and the size under which one more body is left out of the fit (a group reads smaller than a pair; counted with the
+       body upright on the screen, so a steep beat does not throw bodies out) */
+    function _ssLoDrop(n) { return n <= 2 ? 0.20 : n === 3 ? 0.14 : 0.10; }
+    function _ssHi(n, role) { return n <= 1 ? (role === 'c' ? 0.88 : 0.46) : n === 2 ? 0.44 : n === 3 ? 0.40 : 0.36; }
+    function _ssBrief(cam) {
+        const g = cam._frameGuard;
+        if (!g || typeof g.shot !== 'function') return null;
+        let b = null;
+        try { b = g.shot(); } catch (e) { b = null; }
+        return (b && b.cine) ? b : null;
+    }
+    /* what the frame is about: the bodies it must show (hard, the first = the one it is about), the other party when the
+       beat's own frame holds it (soft), the point it looks at when it is about no body */
+    function _ssSubjects(B, P, tv, th) {
+        const ts = tileSize;
+        let must = B.must || [], also = B.also || [];
+        const pts = [];
+        const nearP = (b) => Math.hypot(b.x - P.px, b.z - P.pz);
+        /* (a square the cast was aimed at, no body on it: it stands in for one, a square wide and nearly one tall) */
+        for (let i = 0; i < must.length + also.length; i++) { const b = i < must.length ? must[i] : also[i - must.length]; if (b.sq && b.foot == null) { b.foot = _groundYWorld(b.x, b.z); b.top = b.foot + ts * 0.9; } }
+        let own = false;
+        if (B.phase === 'cast' || !must.length) {
+            /* the beat looks somewhere else (the target before the hit, the flight, a sky piece, the victim a ghost comes up
+               behind): its own subject is the frame's. That is the body it points at when that is not the caster and the
+               caster stands over a square off; with no body there and the caster far off, the point itself */
+            let dC = Infinity, rC = 0;
+            for (let i = 0; i < must.length; i++) { const d = nearP(must[i]); if (d < dC) { dC = d; rC = must[i].r; } }
+            let best = null, bd = ts * 1.3;
+            const all = must.concat(also);
+            for (let i = 0; i < all.length; i++) { const d = nearP(all[i]); if (d < bd) { bd = d; best = all[i]; } }
+            if (!must.length || (best && must.indexOf(best) < 0 && dC > ts * 1.2) || (!best && dC > ts * 2.5 + rC)) {
+                own = true;
+                also = all.filter(q => q !== best);
+                must = best ? [best] : [];
+                if (!best) pts.push([P.lx, P.ly, P.lz]);
+            }
+        }
+        const prim = must[0] || null;
+        /* the beat's own frame: which of the other party stands in it, how tall it shows the body the frame is about */
+        const sT = Math.sin(P.tilt), cT = Math.cos(P.tilt);
+        const d0x = -sT * Math.sin(P.yaw), d0y = -cT, d0z = -sT * Math.cos(P.yaw);
+        const B0 = _fgBasis(d0x, d0y, d0z, P.yaw);
+        const e0x = P.px - d0x * P.dist, e0y = P.py - d0y * P.dist, e0z = P.pz - d0z * P.dist;
+        const prj = (b, k) => {
+            const vx = b.x - e0x, vy = (b.foot + b.top) / 2 - e0y, vz = b.z - e0z;
+            const z = vx * d0x + vy * d0y + vz * d0z;
+            if (z < ts * 0.3) return 0;
+            const x = (vx * B0.rx + vz * B0.rz) / z, y = (vx * B0.ux + vy * B0.uy + vz * B0.uz) / z;
+            return (Math.abs(x) < th * k && Math.abs(y) < tv * k) ? z : 0;
+        };
+        /* …the soft bodies: a body a splash reached (extra) wherever it stands, the other party when the beat's frame holds
+           it; nearest the body the frame is about first */
+        let soft = [];
+        for (let i = 0; i < also.length; i++) if (also[i].extra || prj(also[i], 0.8)) soft.push(also[i]);
+        if (prim && soft.length > 1) soft.sort((a, b) => Math.hypot(a.x - prim.x, a.z - prim.z) - Math.hypot(b.x - prim.x, b.z - prim.z));
+        if (soft.length > 4) soft = soft.slice(0, 4);
+        /* the hard bodies, nearest the one the frame is about first (the farthest is the first left out) */
+        let hard = must;
+        if (prim && must.length > 2) hard = [prim].concat(must.slice(1).sort((a, b) => Math.hypot(a.x - prim.x, a.z - prim.z) - Math.hypot(b.x - prim.x, b.z - prim.z)));
+        if (hard.length > 6) hard = hard.slice(0, 6);
+        /* THE NEAR TARGET: a cast at a body within SS_NEAR_TILES (a blow, a grab, a short charge, a step behind it) whose
+           beat's own frame holds both: the pair is the frame from the wind-up on. The blow often lands before the
+           director's hit beat (the lens was still on the caster alone), and the cut to the hit is one cut less */
+        if (B.phase === 'cast' && !own && prim && prim.role === 'c' && hard.length === 1) {
+            const hk = (_ss && typeof _ss.key === 'string') ? _ss.key : '';
+            let nb = null, nd = Infinity;
+            for (let i = 0; i < soft.length; i++) {
+                const b = soft[i];
+                if (b.extra || b.role !== 'h') continue;
+                const d = Math.hypot(b.x - prim.x, b.z - prim.z);
+                /* (a charge closes on its target: the pair once framed stays the frame, and a target a little past reach
+                   does not come in halfway through the run) */
+                if (d < nd && d < ts * (hk === '|' + prim.id + '|' + b.id ? 6 : SS_NEAR_TILES)) { nd = d; nb = b; }
+            }
+            if (nb) { hard = [prim, nb]; soft = soft.filter(b => b !== nb); }
+        }
+        const S = { hard: hard, soft: soft, pts: pts, prim: prim, own: own, dist: P.dist, casterId: B.casterId, line: null, spread: 0, phase: B.phase };
+        S.armed = B.armed || 0;
+        S.softK = B.pair ? 1.45 : 1.25;   // how much size the other party may cost (the two-actor reverse cut asked for both)
+        S.primId = prim ? prim.id : null;
+        S.role = prim ? prim.role : null;
+        S.org = prim ? [prim.x, (prim.foot + prim.top) / 2, prim.z] : [P.lx, P.ly, P.lz];
+        S.ext = prim ? Math.max(prim.top - prim.foot, prim.r * 1.6) : 0;
+        S.extStd = Math.max(S.ext, ts * _camBodyK());   // a standard body: what a group's floor is counted in
+        let mf = prim ? prim.foot : _groundYWorld(P.lx, P.lz);
+        for (let i = 0; i < hard.length; i++) { if (hard[i].foot < mf) mf = hard[i].foot; S.spread = Math.max(S.spread, Math.hypot(hard[i].x - S.org[0], hard[i].z - S.org[2])); }
+        S.minFoot = mf;
+        S.head = ts * 0.35 * _camBodyK();   // the HP bar's ride over the crown
+        let lo = _ssLo(hard.length, S.role), hi = _ssHi(hard.length, S.role);
+        let want = lo + (hi - lo) * 0.35;
+        S.loDrop = 0;
+        if (prim) {
+            const z = prj(prim, 1.15);
+            const raw = z ? S.ext * Math.max(B0.uy, 0.45) / (2 * tv * z) : 0;
+            if (z) want = Math.max(lo, Math.min(hi, raw));
+            /* THE WIDE CAST: the beat stood far back from the caster on purpose (a party buff, a link to an ally, a spell
+               over the whole board). The bodies its frame held are the frame's own, fitted as close as holds them all;
+               with none, the frame keeps the beat's width (never under a tenth of the screen for the caster) */
+            if (z && B.phase === 'cast' && !own && raw < lo * 0.5) {
+                const held = soft.filter(b => !b.extra).slice(0, 3);
+                if (held.length) {
+                    hard = hard.concat(held); S.hard = hard;
+                    soft = soft.filter(b => held.indexOf(b) < 0); S.soft = soft;
+                    for (let i = 0; i < hard.length; i++) { if (hard[i].foot < S.minFoot) S.minFoot = hard[i].foot; S.spread = Math.max(S.spread, Math.hypot(hard[i].x - S.org[0], hard[i].z - S.org[2])); }
+                    lo = _ssLo(hard.length, S.role); hi = _ssHi(hard.length, S.role);
+                    want = lo; S.loDrop = Math.max(0.05, raw * 1.2); S.wide = 2;
+                } else { want = Math.max(0.10, raw); S.wide = 1; }
+            }
+        }
+        S.lo = lo; S.hi = hi;
+        S.want = want;
+        let key = (own ? 'o' : '') + (prim ? '' : 'p');
+        for (let i = 0; i < hard.length; i++) key += '|' + hard[i].id;
+        for (let i = 0; i < soft.length; i++) if (soft[i].extra) key += '|+' + soft[i].id;
+        S.key = key;
+        if (B.line && B.line.len > ts * 0.6) S.line = B.line;
+        return S;
+    }
+    /* the nearest the lens may stand along the gaze for every listed point to sit in its window (the points are in the
+       gaze's own axes: A right, B up, C ahead of the origin; a window edge is linear in the depth, so each pair of points
+       gives one bound) */
+    function _ssFitD(n, zNear) {
+        let D = -Infinity;
+        for (let i = 0; i < n; i++) {
+            const d0 = zNear - _ssC[i];
+            if (d0 > D) D = d0;
+            const li = _ssX0[i] * _ssC[i] - _ssA[i], mi = _ssY0[i] * _ssC[i] - _ssB[i];
+            for (let j = 0; j < n; j++) {
+                const dx = (li - _ssX1[j] * _ssC[j] + _ssA[j]) / (_ssX1[j] - _ssX0[i]);
+                if (dx > D) D = dx;
+                const dy = (mi - _ssY1[j] * _ssC[j] + _ssB[j]) / (_ssY1[j] - _ssY0[i]);
+                if (dy > D) D = dy;
+            }
+        }
+        return D;
+    }
+    /* …and at depth D the slide that puts the group in the middle of what the windows leave */
+    function _ssSlide(n, D, out) {
+        let lo = -Infinity, hi = Infinity, lo2 = -Infinity, hi2 = Infinity;
+        for (let i = 0; i < n; i++) {
+            const z = _ssC[i] + D;
+            const a = _ssX0[i] * z - _ssA[i], b = _ssX1[i] * z - _ssA[i];
+            if (a > lo) lo = a;
+            if (b < hi) hi = b;
+            const c = _ssY0[i] * z - _ssB[i], d = _ssY1[i] * z - _ssB[i];
+            if (c > lo2) lo2 = c;
+            if (d < hi2) hi2 = d;
+        }
+        out[0] = n ? (lo + hi) / 2 : 0; out[1] = n ? (lo2 + hi2) / 2 : 0;
+    }
+    /* the pose for one heading + pitch: where the lens stands so the frame holds its subjects. minD = never nearer (the
+       follow keeps its size). Writes o: { ex, ey, ez, dx, dy, dz, rx, rz, D, Dwant, hardN, drop, softOut, kMin, yaw, tilt } */
+    function _ssPose(yaw, tilt, S, tv, th, o, minD) {
+        const ts = tileSize;
+        const sT = Math.sin(tilt), cT = Math.cos(tilt);
+        const dx = -sT * Math.sin(yaw), dy = -cT, dz = -sT * Math.cos(yaw);
+        const B = _fgBasis(dx, dy, dz, yaw);
+        const O = S.org;
+        let n = 0;
+        const addPt = (x, y, z, W) => {
+            if (n >= SS_N) return;
+            const vx = x - O[0], vy = y - O[1], vz = z - O[2];
+            _ssA[n] = vx * B.rx + vz * B.rz; _ssB[n] = vx * B.ux + vy * B.uy + vz * B.uz; _ssC[n] = vx * dx + vy * dy + vz * dz;
+            _ssX0[n] = W[0] * th; _ssX1[n] = W[1] * th; _ssY0[n] = W[2] * tv; _ssY1[n] = W[3] * tv;
+            n++;
+        };
+        const addBody = (b) => {
+            const h = b.top - b.foot, cst = b.role === 'c';
+            const lo = b.foot + h * (cst ? 0.42 : 0.08), hi = cst ? b.foot + h * 1.12 : b.top + S.head;
+            const R = b.r * (cst ? 0.6 : 0.85), W = b === S.prim ? (cst ? SS_W_CAST_P : SS_W_HIT_P) : (cst ? SS_W_CAST : SS_W_HIT);
+            const ox = B.rx * R, oz = B.rz * R;
+            addPt(b.x - ox, lo, b.z - oz, W); addPt(b.x + ox, lo, b.z + oz, W);
+            addPt(b.x - ox, hi, b.z - oz, W); addPt(b.x + ox, hi, b.z + oz, W);
+            if (b.land) { addPt(b.land[0], b.land[1], b.land[2], SS_W_PT); addPt(b.land[0], b.land[3], b.land[2], SS_W_PT); }
+        };
+        const zNear = ts * 0.55;
+        const uy = Math.max(B.uy, 0.45);
+        const Dfor = (frac) => S.ext * uy / (2 * tv * frac);   // the depth at which the body the frame is about stands `frac` of the screen tall
+        let hardN = S.hard.length, Dfit, drop = 0;
+        for (;;) {
+            n = 0;
+            for (let i = 0; i < hardN; i++) addBody(S.hard[i]);
+            for (let i = 0; i < S.pts.length; i++) addPt(S.pts[i][0], S.pts[i][1], S.pts[i][2], SS_W_PIV);
+            Dfit = n ? _ssFitD(n, zNear) : zNear;
+            const lim = S.prim ? S.extStd / (2 * tv * (S.loDrop > 0 ? Math.min(S.loDrop, _ssLoDrop(hardN)) : _ssLoDrop(hardN))) : 0;
+            if (!drop) { o.Dfit0 = Dfit; o.lim0 = lim; }
+            /* too many bodies to read at once: the farthest one sits where it falls */
+            if (S.prim && hardN > 1 && Dfit > lim) { hardN--; drop++; continue; }
+            break;
+        }
+        const Dwant = S.prim ? Dfor(S.want) : S.dist;
+        let D = Math.max(Dfit, Dwant, minD || 0), softOut = 0, softN = 0;
+        /* the other party / the bodies a splash reached, nearest first: each stays in while the frame keeps its size */
+        for (let i = 0; i < S.soft.length; i++) {
+            const n0 = n;
+            addBody(S.soft[i]);
+            const Ds = _ssFitD(n, zNear);
+            if (Ds <= Math.max(Dwant * S.softK, Dfit)) { D = Math.max(D, Ds); softN++; }
+            else { n = n0; softOut = S.soft.length - i; break; }
+        }
+        _ssSlide(n, D, _ssSl);
+        const sx = _ssSl[0], sy = _ssSl[1];
+        o.ex = O[0] - B.rx * sx - B.ux * sy - dx * D;
+        o.ey = O[1] - B.uy * sy - dy * D;
+        o.ez = O[2] - B.rz * sx - B.uz * sy - dz * D;
+        o.dx = dx; o.dy = dy; o.dz = dz; o.rx = B.rx; o.rz = B.rz; o.ux = B.ux; o.uy = B.uy; o.uz = B.uz;
+        o.D = D; o.Dwant = Dwant; o.hardN = hardN; o.drop = drop; o.softOut = softOut; o.softN = softN;
+        o.kMin = D > 1 ? Math.max(Dfit, zNear, S.prim ? Dfor(S.hi) : 0) / D : 1;
+        /* a body in the fit that stands nearer the lens than the one the frame is about: how tall it reads (a thrower right
+           at the lens with its victims far behind it filled the screen), and how far the push-in may go before it grows */
+        let loom = 0, zmin = D;
+        if (S.prim) {
+            const tall = (b) => { const zc = Math.max(zNear * 0.5, (b.x - O[0]) * dx + ((b.foot + b.top) / 2 - O[1]) * dy + (b.z - O[2]) * dz + D); if (zc < zmin) zmin = zc; return (b.top - b.foot) * uy / (2 * tv * zc); };
+            for (let i = 1; i < hardN; i++) loom = Math.max(loom, tall(S.hard[i]));
+            for (let i = 0; i < softN; i++) loom = Math.max(loom, tall(S.soft[i]));
+            if (D > 1) o.kMin = Math.max(o.kMin, 1 - 0.15 * zmin / D);
+        }
+        o.loom = loom; o.size = S.prim ? S.ext * uy / (2 * tv * D) : 0;
+        o.yaw = yaw; o.tilt = tilt;
+        return o;
+    }
+    /* what stands on the line from the lens to a body point: 0 clear, 1 the ground / a wall / a prop, 0.7 another body,
+       0.35 a tree (its crown opens: the tree fade) */
+    function _ssRay(ex, ey, ez, px, py, pz, selfId, bodies) {
+        const ts = tileSize;
+        const dx = px - ex, dy = py - ey, dz = pz - ez, l2 = dx * dx + dz * dz, horiz = Math.sqrt(l2);
+        let worst = 0;
+        if (bodies && l2 > 1) {
+            for (let i = 0; i < bodies.length; i++) {
+                const b = bodies[i];
+                if (b.id === selfId) continue;
+                const t = ((b.x - ex) * dx + (b.z - ez) * dz) / l2;
+                if (t <= 0.03 || t >= 0.96) continue;
+                const qx = ex + dx * t - b.x, qz = ez + dz * t - b.z, rr = b.r * 0.8;
+                if (qx * qx + qz * qz > rr * rr) continue;
+                const y = ey + dy * t, h = b.top - b.foot;
+                if (y > b.foot + h * 0.04 && y < b.top - h * 0.04) { worst = 0.7; break; }
+            }
+        }
+        if (_csBx) {
+            const h = _csLine(ex, ey, ez, px, py, pz, ts * 0.45);
+            if (h >= 1) return 1;
+            if (h > 0 && worst < 0.35) worst = 0.35;
+        }
+        const n = Math.min(48, Math.max(4, Math.ceil(horiz / (ts / 3))));
+        const W = (typeof bw === 'function') ? bw() : 0, H = (typeof bh === 'function') ? bh() : 0;
+        for (let i = 1; i < n; i++) {
+            const u = i / n;
+            if ((1 - u) * horiz < ts * 0.5) break;   // the body's own square stands under it
+            const sx = ex + dx * u, sy = ey + dy * u, sz = ez + dz * u;
+            const g = (W > 0 && H > 0 && (sx < 0 || sz < 0 || sx >= W * ts || sz >= H * ts))
+                ? Math.max(_tallTopWorld(sx, sz), _roomGroundOffWorld(sx, sz)) : _solidGroundYWorld(sx, sz);
+            if (g + ts * 0.1 > sy) return 1;
+        }
+        return worst;
+    }
+    /* how much of a body the lens does NOT see (0..1): five sight lines */
+    const _SS_VP_HIT = [0, 0.2, 0, 0.5, 0, 0.85, -0.55, 0.5, 0.55, 0.5], _SS_VP_CAST = [0, 0.5, 0, 0.7, 0, 0.9, -0.4, 0.7, 0.4, 0.7];
+    function _ssVis(ex, ey, ez, rx, rz, b, bodies) {
+        const V = b.role === 'c' ? _SS_VP_CAST : _SS_VP_HIT, h = b.top - b.foot;
+        let s = 0;
+        for (let k = 0; k < 10; k += 2) s += _ssRay(ex, ey, ez, b.x + rx * b.r * V[k], b.foot + h * V[k + 1], b.z + rz * b.r * V[k], b.id, bodies);
+        return s / 5;
+    }
+    /* the best pose for these subjects, or null (no spot the lens may stand on: the beat's own frame stays) */
+    function _ssSolve(P, S, bodies, held, atCut, tv, th, nowS) {
+        const t0 = performance.now(), ts = tileSize;
+        /* the heading and pitch the poses are counted from: the beat's own at a cut, the held frame's in the middle of one */
+        const mid = !atCut && !!held;
+        const yaw0 = mid ? held.yaw : P.yaw, tilt0 = _ssClampTilt(mid ? held.tilt : P.tilt);
+        _csBoxes(S.org[0], S.org[2], Math.max(P.dist, ts * 4) + S.spread + ts * 4);
+        const minEye = S.minFoot + ts * CINE_MIN_EYE_TILES * _camBodyK() * 0.9;
+        const L = S.line;
+        let mem = (L && _ssSideMem && _ssSideMem.c === S.casterId && nowS - _ssSideMem.at < 8) ? _ssSideMem.side : 0;
+        /* the cast's first shot: the side the player's own view stood on (the board view the cut leaves) counts, lighter */
+        let memW = 4;
+        if (L && !mem && _initialized !== undefined && Number.isFinite(_smoothPosX + _smoothPosZ)) {
+            const v0 = ((_smoothPosX - L.ax) * L.lz - (_smoothPosZ - L.az) * L.lx) / L.len;
+            mem = v0 > ts * 0.35 ? 1 : v0 < -ts * 0.35 ? -1 : 0; memW = 1.5;
+        }
+        const o = {}, seen = [];
+        const dbg = (typeof window !== 'undefined' && window.EW_SS_DEBUG) ? [] : null;   // probe: every pose tried
+        const dbgTop = [];   // probe: the cheapest poses with what each cost
+        let nPoses = 0, rayed = 0, best = null;
+        /* every heading at these pitches: the poses the lens may stand on, with what they cost before a sight line is walked */
+        const gen = (tilts) => {
+            const cands = [];
+            for (let ti = 0; ti < tilts.length; ti++) {
+                const tilt = _ssClampTilt(tilt0 + tilts[ti] * DEG2RAD);
+                let dup = false;
+                for (let k = 0; k < seen.length; k++) if (Math.abs(seen[k] - tilt) < 0.5 * DEG2RAD) dup = true;
+                if (dup) continue;
+                seen.push(tilt);
+                for (let yi = 0; yi < 360 / SS_YAW_STEP; yi++) {
+                    const dYaw = _ssNormDeg(yi * SS_YAW_STEP) * DEG2RAD;
+                    _ssPose(yaw0 + dYaw, tilt, S, tv, th, o, 0);
+                    if (dbg) dbg.push([Math.round(_ssNormDeg(yi * SS_YAW_STEP)), Math.round(tilt / DEG2RAD), +(o.Dfit0 / ts).toFixed(2), +(o.lim0 / ts).toFixed(2), o.drop, +(o.D / ts).toFixed(2),
+                        !(o.ey >= minEye) ? 'low' : (o.ey < _eyeFloorWorld(o.ex, o.ez) + ts * 0.3) ? 'floor' : (_csBx && _csEyeIn(o.ex, o.ey, o.ez)) ? 'box' : '']);
+                    /* the lens may not stand under the lowest lens, in the ground, in a prop or in a body */
+                    if (!(o.ey >= minEye) || !Number.isFinite(o.ex + o.ey + o.ez)) continue;
+                    if (o.ey < _eyeFloorWorld(o.ex, o.ez) + ts * 0.3) continue;
+                    if (_csBx && _csEyeIn(o.ex, o.ey, o.ez)) continue;
+                    let inBody = false;
+                    for (let k = 0; k < bodies.length && !inBody; k++) {
+                        const b = bodies[k];
+                        if (o.ey > b.foot - ts * 0.1 && o.ey < b.top + ts * 0.15 && Math.hypot(o.ex - b.x, o.ez - b.z) < b.r + ts * 0.25) inBody = true;
+                    }
+                    if (inBody) continue;
+                    let c = Math.abs(dYaw) / Math.PI * 2.5 + Math.abs(tilt - tilt0) / (30 * DEG2RAD) * 1.2;
+                    if (o.D > o.Dwant) c += 4 * Math.log2(o.D / o.Dwant);   // smaller than the beat asked
+                    c += o.drop * 5 + o.softOut * 0.6;
+                    { const lim = Math.max(0.5, o.size * 1.7); if (o.loom > lim) c += 3 + 8 * (o.loom - lim); }   // another body of the frame looms at the lens
+                    /* the lens on the line through two bodies of the frame (straight behind a charge, a blow): one stands
+                       in front of the other the moment either moves. A profile or a three-quarter view costs nothing; a
+                       steep lens sees over the near one */
+                    if (S.prim && o.hardN + o.softN > 1) {
+                        const sT2 = 1 - o.dy * o.dy, gl = Math.hypot(o.dx, o.dz) || 1;
+                        let on = 0;
+                        for (let i = 1; i < o.hardN + o.softN; i++) {
+                            const b = i < o.hardN ? S.hard[i] : S.soft[i - o.hardN];
+                            const lx = b.x - S.prim.x, lz = b.z - S.prim.z, ll = Math.hypot(lx, lz);
+                            if (ll < ts * 0.5) continue;
+                            const a = Math.acos(Math.min(1, Math.abs(o.dx * lx + o.dz * lz) / (gl * ll))) / DEG2RAD;
+                            if (a < SS_ONLINE_DEG) on = Math.max(on, (i < o.hardN ? 2 : 1) * (1 - a / SS_ONLINE_DEG));
+                        }
+                        c += on * sT2;
+                    }
+                    let side = 0;
+                    if (L) {
+                        const v = ((o.ex - L.ax) * L.lz - (o.ez - L.az) * L.lx) / L.len;
+                        side = v > ts * 0.35 ? 1 : v < -ts * 0.35 ? -1 : 0;
+                        if (mem && side && side !== mem) c += memW;   // the 180 degree rule
+                    }
+                    /* a body the frame is not about, standing big in it or cut by its edge */
+                    for (let k = 0; k < bodies.length; k++) {
+                        const b = bodies[k];
+                        let inFit = false;
+                        for (let i = 0; i < o.hardN && !inFit; i++) if (S.hard[i].id === b.id) inFit = true;
+                        for (let i = 0; i < o.softN && !inFit; i++) if (S.soft[i].id === b.id) inFit = true;
+                        if (inFit) continue;
+                        const vx = b.x - o.ex, vz = b.z - o.ez, vy0 = b.foot - o.ey, vy1 = b.top - o.ey;
+                        const zc = vx * o.dx + ((vy0 + vy1) / 2) * o.dy + vz * o.dz;
+                        if (zc < ts * 0.15) continue;
+                        const xc = (vx * o.rx + vz * o.rz) / zc / th, hw = b.r / zc / th;
+                        const ya = (vx * o.ux + vy0 * o.uy + vz * o.uz) / zc / tv, yb = (vx * o.ux + vy1 * o.uy + vz * o.uz) / zc / tv;
+                        const ix = Math.min(1, xc + hw) - Math.max(-1, xc - hw), iy = Math.min(0.82, Math.max(ya, yb)) - Math.max(-0.82, Math.min(ya, yb));
+                        if (ix <= 0 || iy <= 0) continue;
+                        const share = ix * iy / 3.28;
+                        c += 7 * share + ((xc - hw < -1 || xc + hw > 1) && share > 0.01 ? 0.4 : 0);
+                        if (zc < ts * 1.3 && share > 0.002) c += 1.5;   // …right at the lens: a shoulder across the corner of the picture
+                    }
+                    /* a cut onto nearly the frame it leaves is a jump cut: the same frame (no cut at all) or a clear change */
+                    if (atCut && held && held.prim != null && held.prim === S.primId) {
+                        const dy = Math.abs(_ssNormDeg((o.yaw - held.yaw) / DEG2RAD)), dt = Math.abs(o.tilt - held.tilt) / DEG2RAD, dr = o.D / Math.max(1, held.D);
+                        if (dy < 22 && dt < 9 && dr > 0.8 && dr < 1.25 && !(dy < 4 && dt < 3 && dr > 0.93 && dr < 1.07)) c += 2;
+                    }
+                    cands.push({ c: c, t: 0, ex: o.ex, ey: o.ey, ez: o.ez, dx: o.dx, dy: o.dy, dz: o.dz, rx: o.rx, rz: o.rz, D: o.D, Dwant: o.Dwant,
+                        hardN: o.hardN, drop: o.drop, softOut: o.softOut, softN: o.softN, kMin: o.kMin, yaw: o.yaw, tilt: o.tilt, side: side, dYaw: dYaw, vis: 0,
+                        why: dbg ? [Math.round(dYaw / DEG2RAD), Math.round(tilt / DEG2RAD), +(o.D / ts).toFixed(2), +(o.Dwant / ts).toFixed(2), o.drop, o.softOut, +(o.loom || 0).toFixed(2), +(o.size || 0).toFixed(2), +c.toFixed(2)] : undefined });
+                }
+            }
+            nPoses += cands.length;
+            cands.sort((a, b) => a.c - b.c);
+            if (dbg) for (let k = 0; k < cands.length && k < 10; k++) dbgTop.push(cands[k]);
+            return cands;
+        };
+        /* the sight lines of the cheapest poses, cheapest first, until nothing cheaper is left (a pose's rays only add) */
+        const ray = (cands, top) => {
+            for (let k = 0; k < cands.length && k < top; k++) {
+                const q = cands[k];
+                if (best && q.c >= best.t) break;
+                let rc = 0, worst = 0;
+                for (let i = 0; i < q.hardN; i++) {
+                    const v = _ssVis(q.ex, q.ey, q.ez, q.rx, q.rz, S.hard[i], bodies);
+                    rc += (i ? 9 : 14) * v * v;
+                    if (v > worst) worst = v;
+                }
+                for (let i = 0; i < q.softN; i++) { const v = _ssVis(q.ex, q.ey, q.ez, q.rx, q.rz, S.soft[i], bodies); rc += 3 * v * v; }
+                for (let i = 0; i < S.pts.length; i++) { const v = _ssRay(q.ex, q.ey, q.ez, S.pts[i][0], S.pts[i][1], S.pts[i][2], null, bodies); rc += 8 * v * v; if (v > worst) worst = v; }
+                q.t = q.c + rc; q.vis = worst; rayed++;
+                if (!best || q.t < best.t) best = q;
+            }
+        };
+        _tallNoTrees = true;
+        try {
+            /* a beat at the steepest pitch has no higher lens to try: it tries flatter ones (and the other way round) */
+            const tilts = tilt0 < (SS_TILT_MIN + 12) * DEG2RAD ? SS_TILTS_LOW : tilt0 > (SS_TILT_MAX - 6) * DEG2RAD ? SS_TILTS_HIGH : SS_TILTS;
+            const first = gen(tilts);
+            ray(first, SS_RAY_TOP);
+            /* a body still hidden from every pose walked (it stands in a pit, behind a wall, in a crowd): the rest of the
+               poses, then the lens from higher up */
+            let wide = 0;
+            if (best && best.vis >= 0.5 && first.length > SS_RAY_TOP) { wide = 1; ray(first.slice(SS_RAY_TOP), SS_RAY_MORE); }
+            if ((!best || best.vis >= 0.5) && tilt0 > (SS_TILT_MIN + 12) * DEG2RAD) { wide = 2; ray(gen(SS_TILTS_UP), SS_RAY_MORE); }
+            const ms = performance.now() - t0;
+            _ssStats.solves++; _ssStats.ms += ms; _ssStats.rayed += rayed;
+            if (ms > _ssStats.maxMs) _ssStats.maxMs = ms;
+            if (best && L && (best.side || mem)) _ssSideMem = { c: S.casterId, side: best.side || mem, at: nowS };
+            else if (_ssSideMem && _ssSideMem.c === S.casterId) _ssSideMem.at = nowS;
+            _ssLast = best ? { n: nPoses, rayed: rayed, wide: wide, cost: +best.t.toFixed(2), cheap: +best.c.toFixed(2), blocked: +best.vis.toFixed(2),
+                dYaw: Math.round(_ssNormDeg((best.yaw - P.yaw) / DEG2RAD)), dTilt: Math.round((best.tilt - P.tilt) / DEG2RAD), size: S.prim ? +(S.want * best.Dwant / best.D).toFixed(2) : null,
+                want: +S.want.toFixed(2), hard: S.hard.length, drop: best.drop, soft: best.softN, side: best.side, mem: mem, phase: S.phase, own: S.own, cut: !!atCut, ms: +ms.toFixed(1) }
+                : { n: 0, rayed: 0, none: true, phase: S.phase, ms: +ms.toFixed(1) };
+            if (dbg) {
+                _ssLast.S = { ext: +(S.ext / ts).toFixed(2), extStd: +(S.extStd / ts).toFixed(2), lo: S.lo, hi: S.hi, want: +S.want.toFixed(2), key: S.key, minEye: +(minEye / ts).toFixed(2), yaw0: Math.round(yaw0 / DEG2RAD), tilt0: Math.round(tilt0 / DEG2RAD),
+                    hard: S.hard.map(b => [b.id, b.role, +(b.x / ts).toFixed(2), +(b.z / ts).toFixed(2), +(b.foot / ts).toFixed(2), +((b.top - b.foot) / ts).toFixed(2), +(b.r / ts).toFixed(2)]), soft: S.soft.map(b => b.id) };
+                _ssLast.poses = dbg;
+                _ssLast.top = dbgTop.map(q => q.why.concat([+q.t.toFixed(2), +q.vis.toFixed(2)]));   // [dYaw, tilt, D, Dwant, drop, softOut, loom, size, cheap cost, cost with its sight lines (0 = not walked), hidden]
+                (window.__ssLog = window.__ssLog || []).push(_ssLast);
+                _ssBenchArgs = [Object.assign({}, P), S, bodies, held, atCut, tv, th, nowS];
+            }
+            return best;
+        } finally { _tallNoTrees = false; _csBx = null; }
+    }
+    /* does the held frame show these subjects? (every hard point inside the windows grown by k) */
+    function _ssInFrame(h, S, tv, th, k, minSize, only, extras) {
+        const B = _fgBasis(h.d[0], h.d[1], h.d[2], h.yaw);
+        const dx = h.d[0], dy = h.d[1], dz = h.d[2];
+        const push = (1 - (h.k > 0 ? h.k : 1)) * h.D;   // the lens as it stands, the director's push-in counted
+        const ex = h.eye[0] + dx * push, ey = h.eye[1] + dy * push, ez = h.eye[2] + dz * push;
+        if (minSize > 0 && S.prim) {
+            const zc = (S.org[0] - ex) * dx + (S.org[1] - ey) * dy + (S.org[2] - ez) * dz;
+            if (!(zc > 0) || S.ext * Math.max(B.uy, 0.45) / (2 * tv * zc) < minSize) return false;
+        }
+        const out = (x, y, z, W) => {
+            const vx = x - ex, vy = y - ey, vz = z - ez, zc = vx * dx + vy * dy + vz * dz;
+            if (zc < tileSize * 0.3) return true;
+            const sx = (vx * B.rx + vz * B.rz) / zc / th, sy = (vx * B.ux + vy * B.uy + vz * B.uz) / zc / tv;
+            return sx < Math.max(-0.97, W[0] * k) || sx > Math.min(0.97, W[1] * k) || sy < Math.max(-0.8, W[2] * k) || sy > Math.min(0.8, W[3] * k);
+        };
+        for (let i = 0; i < S.hard.length; i++) {
+            const b = S.hard[i], hh = b.top - b.foot, cst = b.role === 'c', W = cst ? SS_W_CAST : SS_W_HIT;
+            if (only && only.indexOf(b.id) < 0) continue;
+            if (out(b.x, b.foot + hh * (cst ? 0.5 : 0.15), b.z, W) || out(b.x, b.foot + hh * (cst ? 1.05 : 1), b.z, W)) return false;
+        }
+        for (let i = 0; i < S.pts.length; i++) if (out(S.pts[i][0], S.pts[i][1], S.pts[i][2], SS_W_PIV)) return false;
+        /* a body a splash reached that the frame does not hold yet: one more solve may take it in */
+        if (extras) for (let i = 0; i < S.soft.length; i++) {
+            const b = S.soft[i];
+            if (!b.extra || (h.tried && h.tried.indexOf(b.id) >= 0)) continue;
+            const hh = b.top - b.foot;
+            if (out(b.x, b.foot + hh * 0.15, b.z, SS_W_HIT) || out(b.x, b.foot + hh, b.z, SS_W_HIT)) return false;
+        }
+        return true;
+    }
+    /* the frame the rig is headed for (a new move on it = the held frame is let go) */
+    function _ssDirKey(cam) {
+        const r = (v, k) => Number.isFinite(v) ? Math.round(v * k) : 'x';
+        const s = cam._cineTps ? cam._tpsSubject : null;
+        return (s ? 't' + r(s.x, 4) + ',' + r(s.y, 4) : 'b' + r(cam._tx, 4) + ',' + r(cam._ty, 4)) + '|' + r(cam._tz, 100) + '|' + r(cam._tt, 1) + '|' + r(cam._tyaw, 1);
+    }
+    function _ssOut(h, k) {
+        const b = (k - 1) * h.D;
+        const ex = h.eye[0] - h.d[0] * b, ey = h.eye[1] - h.d[1] * b, ez = h.eye[2] - h.d[2] * b, a = h.D * k;
+        return [ex, ey, ez, ex + h.d[0] * a, ey + h.d[1] * a, ez + h.d[2] * a];
+    }
+    /* no frame of the solver's own this sync (the shot is over, its guard ran out, a sky watch): the held frame carries on
+       while the rig stays where it is, eases out into the rig's own frame once it moves, and a cut drops it */
+    function _ssCarry(cam, nowS, cutNow, handHeld) {
+        const h = _ss;
+        if (!h) { _ssMode = 'off'; return null; }
+        if (cutNow || handHeld || !_shotSolverOn() || cam._tpsCollide || cam._fpEye || typeof state === 'undefined' || !state || state.phase !== 'battle') { _ss = null; _ssMode = 'off'; return null; }
+        const key = _ssDirKey(cam);
+        if (!h.carry) h.carry = { key: key, t0: null, at: nowS };
+        if (h.carry.t0 == null && (key !== h.carry.key || nowS - h.carry.at > 3)) h.carry.t0 = nowS;
+        /* (a frame cut to a moment ago is not cut away from: the late body waits for the half second, or lands with the cut
+           while it is still settling) */
+        if (h.lateNew && h.carry.t0 == null && !(nowS - (h.cutAt || 0) > 0.18 && nowS - (h.cutAt || 0) < 0.5)) { h.lateNew = false; try { _ssCarryLate(cam, h, nowS); } catch (e) {} }
+        let p = _ssOut(h, h.k || 1);
+        if (h.lift > 0) p[1] += h.lift;   // (the follow's crane stays where the shot left it)
+        if (h.ease) {
+            const u = (nowS - h.ease.t0) / h.ease.dur;
+            if (u >= 1) h.ease = null;
+            else { const w = _seedEaseK(u), a = h.ease.p; p = [a[0] + (p[0] - a[0]) * w, a[1] + (p[1] - a[1]) * w, a[2] + (p[2] - a[2]) * w, a[3] + (p[3] - a[3]) * w, a[4] + (p[4] - a[4]) * w, a[5] + (p[5] - a[5]) * w]; }
+        }
+        if (h.carry.t0 == null) { _ssMode = 'carry'; return { own: true, p: p }; }
+        const u = (nowS - h.carry.t0) / SS_CARRY_FADE_S;
+        if (u >= 1) { _ss = null; _ssMode = 'off'; return null; }
+        _ssMode = 'fade';
+        return { own: false, fade: 1 - _seedEaseK(u), p: p };
+    }
+    /* a number popped on a body once the shot was over, its last frame still up (the wave of a self-cast that lands as the
+       shot ends, a late splash): the frame takes the body in — a cut when the last one is half a second old, else the
+       held angle slid and backed off (battle.js _cineGuardLateHit hands the body over) */
+    function shotSolverLate(getBody, bodiesFn) {
+        const h = _ss;
+        if (!h || _ssMode !== 'carry' || !h.carry || h.carry.t0 != null || typeof getBody !== 'function') return false;
+        let b = null;
+        try { b = getBody(); } catch (e) { b = null; }
+        if (!b || b.id == null || b.id === h.casterId || (h.ids && h.ids.indexOf(b.id) >= 0)) return false;
+        if (!h.late) h.late = [];
+        if (h.late.length >= 5) return false;
+        for (let i = 0; i < h.late.length; i++) if (h.late[i].id === b.id) return false;
+        h.late.push(b); h.lateNew = true; h.bodiesFn = bodiesFn || null;
+        return true;
+    }
+    function _ssCarryLate(cam, h, nowS) {
+        const ts = tileSize;
+        const tv = Math.tan((threeCamera.fov || FOV) * DEG2RAD / 2), th = tv * (threeCamera.aspect || (16 / 9));
+        let bodies = null;
+        try { bodies = typeof h.bodiesFn === 'function' ? h.bodiesFn() : null; } catch (e) { bodies = null; }
+        if (!bodies || !bodies.length) bodies = h.late.slice();
+        /* the bodies the frame holds stay its own; a late body joins them when the shot was armed with none (a self-cast's
+           wave: every body it reaches is the hit), else it comes in only while the frame keeps its size (a splash) */
+        const was = h.ids0 || (h.ids0 = (h.ids || []).slice());
+        const open = !h.armed || was.every(id => id === h.casterId);
+        const mk = (b, role, extra) => ({ id: b.id, x: b.x, z: b.z, foot: b.foot, top: b.top, r: b.r, role: role, extra: !!extra });
+        const lateIds = h.late.map(b => b.id);
+        const must = [], also = [];
+        for (let k = 0; k < bodies.length; k++) {
+            const b = bodies[k];
+            if (lateIds.indexOf(b.id) >= 0 || was.indexOf(b.id) < 0) continue;
+            const q = mk(b, b.id === h.casterId ? 'c' : 'h', false);
+            if (b.id === h.prim) must.unshift(q); else must.push(q);
+        }
+        for (let i = 0; i < h.late.length; i++) {
+            let b = h.late[i];
+            for (let k = 0; k < bodies.length; k++) if (bodies[k].id === b.id) { b = bodies[k]; break; }
+            (open ? must : also).push(mk(b, 'h', !open));
+        }
+        if (!must.length) return;
+        const k0 = h.k || 1, D0 = h.D * k0;
+        const gx = h.eye[0] + h.d[0] * h.D, gy = h.eye[1] + h.d[1] * h.D, gz = h.eye[2] + h.d[2] * h.D;
+        const P = { yaw: h.yaw, tilt: h.tilt, dist: D0, px: gx, py: gy, pz: gz, lx: gx, ly: gy, lz: gz };
+        const S = _ssSubjects({ phase: 'hit', must: must, also: also, casterId: h.casterId, pair: true, line: null }, P, tv, th);
+        if (!S.prim) return;
+        if (_ssInFrame(h, S, tv, th, 1.0, 0, null, true)) { for (let i = 0; i < lateIds.length; i++) if (h.ids.indexOf(lateIds[i]) < 0) h.ids.push(lateIds[i]); return; }
+        const settle = nowS - (h.cutAt || 0) <= 0.18, cutOk = settle || nowS - (h.cutAt || 0) >= 0.5;
+        let q = _ssSolve(P, S, bodies, h, cutOk, tv, th, nowS), slid = false;
+        if (!cutOk || !q) {
+            const o = _ssPose(h.yaw, h.tilt, S, tv, th, {}, 0);
+            if (!Number.isFinite(o.ex + o.ey + o.ez)) return;
+            q = o; slid = true;
+        }
+        if (slid) { h.ease = { p: [_smoothPosX, _smoothPosY, _smoothPosZ, _smoothLookX, _smoothLookY, _smoothLookZ], t0: nowS, dur: 0.5 }; _ssStats.slides++; }
+        else { h.ease = null; if (!settle) h.cutAt = nowS; if (_initialized) _initialized = false; _ssStats.cuts++; }
+        h.eye = [q.ex, q.ey, q.ez]; h.eye0 = h.eye.slice(); h.d = [q.dx, q.dy, q.dz]; h.yaw = q.yaw; h.tilt = q.tilt; h.D = q.D; h.kMin = q.kMin;
+        h.k = 1; h.kS = 1; h.piv0 = null; h.prim = S.primId; h.why = slid ? 'late-slide' : 'late';
+        h.ids = S.hard.slice(0, q.hardN).map(b => b.id);
+        for (let i = 0; i < (q.softN || 0); i++) h.ids.push(S.soft[i].id);
+        h.tried = lateIds.slice();
+        h.carry.at = nowS;   // the new frame gets its own time on the screen
+    }
+    /* THE SHOT SOLVER's frame for this sync: null = the beat's own frame (the old corrections run), { own: true, p } = the
+       solver's frame (eye + gaze point), { fade, p } = its last frame easing out. P = the beat's target pose (+ lx / ly /
+       lz its live pivot, live = its live boom) */
+    function _ssFrame(cam, P, nowS, handHeld) {
+        const cutNow = !_initialized || _snapFrame === _caFrameNo;
+        if (!_shotSolverOn() || handHeld || !threeCamera || typeof state === 'undefined' || !state || state.phase !== 'battle'
+            || _seedFrom || nowS < _seedUntil) { _ss = null; _ssMode = 'off'; return null; }
+        const B = (cam._cineShotId != null && !(P.rawTilt > 92)) ? _ssBrief(cam) : null;
+        if (!B) return _ssCarry(cam, nowS, cutNow, handHeld);
+        const ts = tileSize;
+        const tv = Math.tan((threeCamera.fov || FOV) * DEG2RAD / 2), th = tv * (threeCamera.aspect || (16 / 9));
+        const S = _ssSubjects(B, P, tv, th);
+        let h = _ss;
+        if (h && h.carry) h.carry = null;
+        const pkey = _ssDirKey(cam);
+        let why = null;
+        if (!h || h.seq !== cam._cineShotId) why = 'shot';
+        else if (cutNow) { if (!(h.solvedFrame === _caFrameNo && h.key === S.key && h.pkey === pkey)) why = 'cut'; }
+        else if (h.key !== S.key) {
+            /* the bodies changed with no cut (the hit landed, one more body was hit): the frame stays when it shows them */
+            if (h.deferKey === S.key && nowS < h.deferUntil) { /* …or until the frame it was just cut to has had its half second */ }
+            else if (S.prim && _ssInFrame(h, S, tv, th, 1.04, S.lo * 0.8, null, true)) { h.key = S.key; h.prim = S.primId; h.ids = S.hard.map(b => b.id); for (let i = 0; i < S.soft.length; i++) if (S.soft[i].extra) h.ids.push(S.soft[i].id); }
+            else why = 'subjects';
+        }
+        const dt = h && h.t ? Math.min(_stepCap(), Math.max(0.001, nowS - h.t)) : 0.016;
+        let needLift = 0;   // the follow's crane: how far over its own height the lens must stand this frame
+        let bodies = null;
+        const getBodies = () => {
+            if (bodies) return bodies;
+            try { bodies = (typeof cam._frameGuard.bodies === 'function') ? cam._frameGuard.bodies() : null; } catch (e) { bodies = null; }
+            if (!bodies) bodies = S.hard.concat(S.soft);
+            return bodies;
+        };
+        if (!why && h && S.prim && nowS - h.visAt > 0.25) {
+            /* a body that walked / was put in front of the one the frame is about, for good: solved again */
+            h.visAt = nowS;
+            _csBoxes(S.org[0], S.org[2], h.D + ts * 4);
+            _tallNoTrees = true;
+            let v = 0;
+            try { v = _ssVis(h.eye[0], h.eye[1], h.eye[2], Math.cos(h.yaw), -Math.sin(h.yaw), S.prim, getBodies()); } catch (e) { v = 0; }
+            _tallNoTrees = false; _csBx = null;
+            h.visBad = v >= 0.8 ? (h.visBad || 0) + 1 : 0;
+            if (h.visBad >= 2 && nowS - h.at > 0.6) why = 'blocked';
+        }
+        /* a body the follow could not go after (a rise stood in the slide's way) and that stayed out of the frame: a fresh
+           frame, as a cut where the shot grammar allows one (else the held frame stays, and is tried again) */
+        if (!why && h && nowS - h.at > 0.5 && nowS - (h.groundTry || 0) > 0.3 && h.stuckAt && nowS - h.stuckAt > 0.35) why = 'ground';
+        if (why) {
+            /* a second solve of a frame nothing was drawn of (the guard armed right after the cut, a number in the cut's own
+               task) is the same cut: it leaves the frame the first one left */
+            const prev = (h && h.solvedFrame === _caFrameNo && cutNow) ? h.prev : h;
+            const atCut = cutNow || !prev || why === 'ground';
+            const q = _ssSolve(P, S, getBodies(), prev, atCut, tv, th, nowS);
+            if (!q && why === 'ground') { h.groundTry = nowS; h.stuckAt = 0; why = null; }
+            else if (!q) { _ss = null; _ssMode = 'off'; return null; }
+          if (q) {
+            const nh = { seq: cam._cineShotId, key: S.key, prim: S.primId, eye: [q.ex, q.ey, q.ez], d: [q.dx, q.dy, q.dz], yaw: q.yaw, tilt: q.tilt, D: q.D, kMin: q.kMin,
+                dist0: P.dist, pkey: pkey, at: nowS, visAt: nowS, visBad: 0, followUntil: 0, ease: null, carry: null, k: 1, t: nowS, why: why, solvedFrame: _caFrameNo,
+                piv0: S.prim ? null : [P.lx, P.ly, P.lz], eye0: [q.ex, q.ey, q.ez],
+                prev: prev ? { yaw: prev.yaw, tilt: prev.tilt, D: prev.D, prim: prev.prim, eye: prev.eye.slice(), d: prev.d.slice(), cutAt: prev.cutAt || 0 } : null };
+            nh.ids = S.hard.slice(0, q.hardN).map(b => b.id);
+            for (let i = 0; i < (q.softN || 0); i++) nh.ids.push(S.soft[i].id);
+            nh.tried = S.soft.filter(b => b.extra).map(b => b.id);   // a splash body this solve left out is not solved for again
+            nh.casterId = S.casterId; nh.armed = S.armed; nh.cutAt = cutNow ? nowS : (prev && prev.cutAt) || 0;
+            let keepHeld = false;
+            if (!cutNow) {
+                /* in the middle of a beat: a big change lands as a cut where the shot grammar allows one, else the held angle
+                   slides to the new bodies; a small one eases */
+                const sq = Math.hypot(q.ex - _smoothPosX, q.ey - _smoothPosY, q.ez - _smoothPosZ) / ts;
+                let gx = _smoothLookX - _smoothPosX, gy = _smoothLookY - _smoothPosY, gz = _smoothLookZ - _smoothPosZ;
+                const gl = Math.hypot(gx, gy, gz) || 1;
+                const ang = Math.acos(Math.max(-1, Math.min(1, (gx * q.dx + gy * q.dy + gz * q.dz) / gl))) / DEG2RAD;
+                if (sq > 0.35 || ang > 3) {
+                    const big = sq > 1.6 || ang > 22;
+                    let cut = false;
+                    const since = nowS - ((prev && prev.cutAt) || 0);
+                    /* (a move whose straight path dips into a rise is a cut too, where one is allowed: never an ease through a hill) */
+                    let dips = false;
+                    if (sq > 0.6) {
+                        _tallNoTrees = true;
+                        try { for (let u = 0.25; u < 1 && !dips; u += 0.25) { const mx = _smoothPosX + (q.ex - _smoothPosX) * u, my = _smoothPosY + (q.ey - _smoothPosY) * u, mz = _smoothPosZ + (q.ez - _smoothPosZ) * u; if (my < _eyeFloorWorld(mx, mz) + ts * 0.2) dips = true; } } catch (e) { dips = false; }
+                        _tallNoTrees = false;
+                    }
+                    if (big || dips || why === 'ground') { try { cut = typeof cam._guardMayCut === 'function' && !!cam._guardMayCut(sq, true); } catch (e) { cut = false; } }
+                    if (why === 'ground' && !cut) keepHeld = true;
+                    if (cut) { _ssStats.cuts++; if (since > 0.18) nh.cutAt = nowS; }
+                    else if (keepHeld) { /* (no cut allowed here: the held frame's follow carries on) */ }
+                    else if (h && ((big && since < 0.5 && h.deferKey !== S.key) || (dips && (!h.dipAt || nowS - h.dipAt < 0.6)))) {
+                        /* no cut so soon after the last one: the frame holds, and is solved again when it may cut (a way
+                           through a rise waits a little longer for its cut before it is eased after all) */
+                        if (big && since < 0.5 && h.deferKey !== S.key) { h.deferKey = S.key; h.deferUntil = ((prev && prev.cutAt) || 0) + 0.52; }
+                        else { if (!h.dipAt) h.dipAt = nowS; h.deferKey = S.key; h.deferUntil = nowS + 0.2; if (h.stuckAt) h.stuckAt = nowS - 0.15; }
+                        h.t = nowS;
+                        const kW = Math.max(Math.max(0.85, Math.min(1, h.kMin)), Math.min(1.25, (P.live > 0 && h.dist0 > 0) ? P.live / h.dist0 : 1));
+                        h.k = h.kS == null ? kW : h.kS + (kW - h.kS) * (1 - Math.exp(-dt / 0.12)); h.kS = h.k;
+                        _ssMode = 'hold';
+                        { const hp = _ssOut(h, h.k); if (h.lift > 0) hp[1] += h.lift; return { own: true, p: hp }; }
+                    }
+                    else {
+                        if (big && prev && ang > 22 && why !== 'ground') {
+                            /* no cut here: the held angle, slid and backed off to the new bodies */
+                            const o = _ssPose(prev.yaw, prev.tilt, S, tv, th, {}, 0);
+                            if (Number.isFinite(o.ex + o.ey + o.ez)) {
+                                nh.eye = [o.ex, o.ey, o.ez]; nh.eye0 = nh.eye.slice(); nh.d = [o.dx, o.dy, o.dz]; nh.yaw = o.yaw; nh.tilt = o.tilt; nh.D = o.D; nh.kMin = o.kMin; nh.why = why + '-slide';
+                                _ssStats.slides++;
+                            }
+                        }
+                        nh.ease = { p: [_smoothPosX, _smoothPosY, _smoothPosZ, _smoothLookX, _smoothLookY, _smoothLookZ], t0: nowS, dur: big ? 0.5 : SS_EASE_S };
+                        _ssStats.eases++;
+                    }
+                }
+                else if (why === 'ground') keepHeld = true;   // (the fresh frame is the held one: nothing to cut to)
+            } else if (_initialized) _initialized = false;   // lands with the cut (nothing was drawn since it)
+            if (keepHeld) { h.groundTry = nowS; h.stuckAt = 0; }
+            else _ss = h = nh;
+          }
+        } else {
+            /* the held frame. A frame about a point rides with it (the director's pan: the flight, a follow); a body past the
+               frame's edge is followed on the same angle */
+            needLift = 0;
+            if (h.piv0) {
+                h.eye[0] = h.eye0[0] + (P.lx - h.piv0[0]); h.eye[1] = h.eye0[1] + (P.ly - h.piv0[1]); h.eye[2] = h.eye0[2] + (P.lz - h.piv0[2]);
+            } else if (S.prim) {
+                if (!_ssInFrame(h, S, tv, th, SS_OUT, 0, h.ids)) h.followUntil = nowS + 0.5;
+                if (nowS < h.followUntil) {
+                    const o = _ssPose(h.yaw, h.tilt, S, tv, th, {}, h.D);
+                    if (Number.isFinite(o.ex + o.ey + o.ez)) {
+                        /* a body past its window (a throw, a blink: it would ride the screen's edge) is caught up with fast;
+                           back inside, the lens settles gently */
+                        const lost = !_ssInFrame(h, S, tv, th, 1, 0, h.ids);
+                        const k = 1 - Math.exp(-dt / (lost ? SS_FOLLOW_FAST_S : SS_FOLLOW_S));
+                        /* the slide never takes the lens into a rise (the lens floor would throw it over the top and back
+                           down, a jolt): the lens goes UP first, as high as the way there asks (the gaze stays on the
+                           frame's own point), crosses, and comes down behind it. A slide that waits too long with the
+                           body out of the frame is solved for again (above) */
+                        const nx = h.eye[0] + (o.ex - h.eye[0]) * k, ny = h.eye[1] + (o.ey - h.eye[1]) * k, nz = h.eye[2] + (o.ez - h.eye[2]) * k;
+                        const clr = ts * 0.3;
+                        let under = false;
+                        _tallNoTrees = true;
+                        try {
+                            const fl = _eyeFloorWorld(nx, nz) + clr;
+                            let need = Math.max(0, fl - ny);
+                            /* …and what stands on the way there: the lens is up before it gets to it */
+                            for (let u = 0.34; u < 1.01; u += 0.33) need = Math.max(need, _eyeFloorWorld(nx + (o.ex - nx) * u, nz + (o.ez - nz) * u) + clr - (ny + (o.ey - ny) * u));
+                            /* (a low rise only: over a hill or a house the slide waits, it does not crane into the sky) */
+                            if (need > ts * SS_CRANE_TILES) { under = true; needLift = h.lift || 0; }
+                            else { needLift = need; under = ny + (h.lift || 0) < fl - ts * 0.05; }
+                        } catch (e) { under = false; needLift = 0; }
+                        _tallNoTrees = false;
+                        if (under) { if (lost && !h.stuckAt) h.stuckAt = nowS; if (!lost) h.stuckAt = 0; _ssStats.stuck = (_ssStats.stuck || 0) + 1; }
+                        else {
+                        h.stuckAt = 0;
+                        h.eye[0] = nx; h.eye[1] = ny; h.eye[2] = nz;
+                        h.D += (o.D - h.D) * k; h.kMin = Math.max(h.kMin, o.kMin);
+                        }
+                        if (window.EW_SS_DEBUG && window.__ssLog && window.__ssLog.length < 400) window.__ssLog.push({ follow: 1, t: +nowS.toFixed(3), lost: lost, k: +k.toFixed(2), o: [Math.round(o.ex), Math.round(o.ey), Math.round(o.ez), Math.round(o.D)], e: h.eye.map(Math.round), D: Math.round(h.D), hardN: o.hardN, drop: o.drop, prim: [Math.round(S.prim.x), Math.round(S.prim.foot), Math.round(S.prim.z)], hard: S.hard.map(b => b.id) });
+                    }
+                }
+            }
+        }
+        h.t = nowS;
+        /* the director's push-in: a short dolly along the held gaze, never past the fit */
+        let kWant = Math.max(Math.max(0.85, Math.min(1, h.kMin)), Math.min(1.25, (P.live > 0 && h.dist0 > 0) ? P.live / h.dist0 : 1));
+        if (nowS < h.followUntil && kWant < 1) kWant = 1;   // a body is leaving the frame: the push-in lets go (it was fitted to where the bodies stood)
+        h.k = h.kS == null ? kWant : h.kS + (kWant - h.kS) * (1 - Math.exp(-dt / 0.12));
+        h.kS = h.k;
+        let p = _ssOut(h, h.k);
+        /* the follow's crane (up fast, down slowly; the look point stays, so the gaze tips down over the rise) */
+        if (needLift > 0 || h.lift > 0) {
+            const L0 = h.lift || 0;
+            h.lift = L0 + (needLift - L0) * (1 - Math.exp(-dt / (needLift > L0 ? 0.07 : 0.35)));
+            if (h.lift < 0.5 && needLift <= 0) h.lift = 0;
+            p[1] += h.lift;
+        }
+        if (h.ease) {
+            const u = (nowS - h.ease.t0) / h.ease.dur;
+            if (u >= 1) h.ease = null;
+            else { const w = _seedEaseK(u), a = h.ease.p; p = [a[0] + (p[0] - a[0]) * w, a[1] + (p[1] - a[1]) * w, a[2] + (p[2] - a[2]) * w, a[3] + (p[3] - a[3]) * w, a[4] + (p[4] - a[4]) * w, a[5] + (p[5] - a[5]) * w]; }
+        }
+        h.cam = cam;
+        _ssMode = h.ease ? 'ease' : (nowS < h.followUntil ? 'follow' : 'hold');
+        return { own: true, p: p, fast: !h.ease && nowS < h.followUntil + 0.25 };
+    }
+    /* probe (EW_SS_DEBUG): the last solve run n times over, for a stopwatch outside the page's own clock */
+    let _ssBenchArgs = null;
+    function shotSolverBench(n) {
+        const a = _ssBenchArgs;
+        if (!a) return 0;
+        const dbg = window.EW_SS_DEBUG, mem = _ssSideMem, last = _ssLast, st = Object.assign({}, _ssStats);
+        window.EW_SS_DEBUG = false;
+        let k = 0;
+        try { for (; k < n; k++) _ssSolve(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]); } catch (e) {}
+        window.EW_SS_DEBUG = dbg; _ssSideMem = mem; _ssLast = last; Object.assign(_ssStats, st);
+        return k;
+    }
+    function shotSolverState() {
+        const h = _ss;
+        return { on: _shotSolverOn(), mode: _ssMode, why: h ? h.why : null, shot: h ? h.seq : null, ids: h && h.ids ? h.ids.slice() : null,
+            yaw: h ? Math.round(h.yaw / DEG2RAD) : null, tilt: h ? Math.round(h.tilt / DEG2RAD) : null, D: h ? +(h.D / tileSize).toFixed(2) : null, k: h ? +(h.k || 1).toFixed(2) : null,
+            last: _ssLast, solves: _ssStats.solves, cuts: _ssStats.cuts, eases: _ssStats.eases, slides: _ssStats.slides,
+            ms: _ssStats.solves ? +(_ssStats.ms / _ssStats.solves).toFixed(2) : 0, maxMs: +_ssStats.maxMs.toFixed(1), rayed: _ssStats.rayed };
+    }
+    /* the bodies the held frame is about (three-renderer.js: what stands between the lens and them fades) */
+    function shotSolverSubjects() { return (_ss && _ss.ids && _ssMode !== 'off') ? _ss.ids : null; }
+
 
     function sync(cam) {
         if (!threeCamera) return;
@@ -1620,6 +2451,7 @@ const ThreeCamera = (function () {
         /* THE CLEAR ANGLE (2026-10-29, see _clearAngle): a guarded spell shot turns round its pivot to an angle that sees
            the body it is about — the caster through the cast, the hit bodies from the cut on */
         let caP = null, dA = 0;
+        let SSV = null;   // THE SHOT SOLVER's frame for this sync (see _ssFrame)
         if (cam._cineTps && !cam._tpsCollide && !handHeld && !headTurn) {
             const tz = Number.isFinite(cam._tz) ? cam._tz : cam.zoom;
             const P = {
@@ -1631,9 +2463,18 @@ const ThreeCamera = (function () {
                 dist: baseDist / Math.max(tz, 0.05) * sizeK
             };
             caP = P;
-            dA = _clearAngle(cam, P, performance.now() / 1000);
-        } else if (_caHold && !handHeld) dA = _caHoldStep(cam, performance.now() / 1000);   // a finished shot's angle eases home
-        else if (_caSig || _caHold) _caReset();
+            /* THE SHOT SOLVER: the frame is solved whole; while it holds one, the clear angle, the crane and the guard's
+               slide stand down */
+            P.lx = pivX; P.ly = pivY; P.lz = pivZ; P.live = dist; P.rawTilt = Number.isFinite(cam._tt) ? cam._tt : cam.tilt;
+            SSV = _ssFrame(cam, P, performance.now() / 1000, handHeld);
+            if (SSV && SSV.own) { if (_caSig || _caHold || _caDelta || _caDeltaT) _caReset(); }
+            else dA = _clearAngle(cam, P, performance.now() / 1000);
+        } else {
+            if (_ss) SSV = _ssCarry(cam, performance.now() / 1000, !_initialized || _snapFrame === _caFrameNo, handHeld);
+            if (SSV && SSV.own) { if (_caSig || _caHold) _caReset(); }
+            else if (_caHold && !handHeld) dA = _caHoldStep(cam, performance.now() / 1000);   // a finished shot's angle eases home
+            else if (_caSig || _caHold) _caReset();
+        }
         const dT = (caP || _caHold) ? _caDeltaT : 0;   // THE CLEAR SHOT: the pitch picked with the heading
         if (dA || dT) {
             yawRad += dA;
@@ -1728,7 +2569,7 @@ const ThreeCamera = (function () {
            body the frame guard holds (the caster, each victim), not only the
            pivot's. */
         let sightRaised = false;
-        if (cam._cineTps && !cam._tpsCollide) {
+        if (cam._cineTps && !cam._tpsCollide && !(SSV && SSV.own)) {
             const sightY = pivGroundY + Math.max(ts * 0.3, (pivY - pivGroundY) * 0.6);
             const minEye = pivGroundY + ts * CINE_MIN_EYE_TILES * _camBodyK();
             let gp = null;
@@ -1967,7 +2808,8 @@ const ThreeCamera = (function () {
            all is left untouched, so every shot keeps its look and only a shot
            that would have lost a body is fixed. */
         let _fgOut = null;
-        if (cam._frameGuard && !handHeld) {
+        if (SSV && SSV.own) { _frameGuardLast = null; _fgSteps.length = 0; _fgCarry = null; _fgCarryLast = null; }   // THE SHOT SOLVER composed the frame
+        else if (cam._frameGuard && !handHeld) {
             _fgOut = _frameGuardSolve(cam, targetPosX, targetPosY, targetPosZ,
                 targetLookX, targetLookY, targetLookZ, floorY);
             /* a frame the guard found already framed carries nothing on */
@@ -1995,6 +2837,21 @@ const ThreeCamera = (function () {
                 const gy = _steadyCraneOn() && !handHeld ? _eyeFloorWorld(targetPosX, targetPosZ, LENS_HARD_FOOT_TILES) + tileSize * LENS_FLOOR_CLEAR_TILES
                     : _eyeFloorWorld(targetPosX, targetPosZ) + clear;
                 if (targetPosY < gy) { targetLookY += gy - targetPosY; targetPosY = gy; }
+            }
+        }
+
+        /* THE SHOT SOLVER: its frame is the frame (held in the world: no drift), or its last frame eases out into the rig's */
+        if (SSV && SSV.p && Number.isFinite(SSV.p[0] + SSV.p[1] + SSV.p[2] + SSV.p[3] + SSV.p[4] + SSV.p[5])) {
+            const g = SSV.p;
+            if (SSV.own) {
+                targetPosX = g[0]; targetPosY = g[1]; targetPosZ = g[2];
+                targetLookX = g[3]; targetLookY = g[4]; targetLookZ = g[5];
+                threeCamera.up.set(0, 1, 0);   // (never a straight-down gaze: SS_TILT_MIN)
+            } else if (SSV.fade > 0) {
+                const w = SSV.fade;
+                targetPosX += (g[0] - targetPosX) * w; targetPosY += (g[1] - targetPosY) * w; targetPosZ += (g[2] - targetPosZ) * w;
+                targetLookX += (g[3] - targetLookX) * w; targetLookY += (g[4] - targetLookY) * w; targetLookZ += (g[5] - targetLookZ) * w;
+                threeCamera.up.set(threeCamera.up.x * (1 - w), threeCamera.up.y * (1 - w) + w, threeCamera.up.z * (1 - w));
             }
         }
 
@@ -2068,8 +2925,9 @@ const ThreeCamera = (function () {
             if (u >= 1) { _seedFrom = null; _seedCrane = null; }
             else _seedLevelUp();
         } else if (!seeded) {
-            const st = (now < _seedUntil) ? _seedSt : (_smoothOverride > 0 ? SMOOTH_TIME_FAST : SMOOTH_TIME);
+            let st = (now < _seedUntil) ? _seedSt : (_smoothOverride > 0 ? SMOOTH_TIME_FAST : SMOOTH_TIME);
             if (_smoothOverride > 0) _smoothOverride--;
+            if (SSV && SSV.own && SSV.fast && st > 0.03) st = 0.03;   // THE SHOT SOLVER is following a body: its own ease is the ease (no second lag on top)
 
             _smoothPosX  = _damp(_smoothPosX,  targetPosX, st, dt);
             _smoothPosY  = _damp(_smoothPosY,  targetPosY, st, dt);
@@ -2447,6 +3305,10 @@ const ThreeCamera = (function () {
         carryFrame,
         clearAngleState,
         clearShotState,
+        shotSolverState,
+        shotSolverSubjects,
+        shotSolverLate,
+        shotSolverBench,
         lensFloorHits: function () { return _lensFloorHits; },
         seedPose,
         seedState,

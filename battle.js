@@ -21487,7 +21487,7 @@
             if (!opts._sgWaited && _shotGNumberWaits(x, y, textValue, kind, opts)) return;
             /* THE FRAME GUARD: a number on a unit during a live spell shot →
                that unit stays in frame for the rest of the shot. */
-            if (_cineGuard) _cineGuardNoteHit(x, y, kind, opts);
+            if (_cineGuard) _cineGuardNoteHit(x, y, kind, opts); else _cineGuardLateHit(x, y, kind, opts);
             /* THE SHOT GRAMMAR: the camera holds on that body while its number is read */
             _shotGNoteRead(x, y, kind, opts);
 
@@ -33780,14 +33780,19 @@
                square (the hit landing while the lens held the travel, a body coming into the shot) — it lands as a CUT on
                the same angle when the shot grammar allows one here (half a second from the last cut and from the shot's
                end), and that counts as the shot's cut; otherwise it eases in. EW_NO_GUARD_CUT = always ease. */
-            _guardMayCut(sq) {
+            /* THE SHOT SOLVER (2026-12-05): settle = the hit's bodies came in a few frames after the director's cut (the
+               number pops a moment after the cut): the frame of that SAME cut is set again on them, no second cut counted */
+            _guardMayCut(sq, settle) {
                 if (window.EW_NO_GUARD_CUT || this._cineShotId == null || !_shotGrammarLive()) return false;
                 const now = performance.now(), gap = actionMs(SHOT_GRAMMAR_MIN_CUT_MS);
-                if (_shotG.lastCutAt > 0 && now - _shotG.lastCutAt < gap) return false;
-                const endAt = _shotGEndAt();
-                if (endAt > 0 && now + gap > endAt) return false;
-                _shotG.lastCutAt = now; _shotG.cuts++;
-                _shotGLog('guard cut ' + (+sq || 0).toFixed(2) + ' sq');
+                const settling = !!settle && _shotG.lastCutAt > 0 && now - _shotG.lastCutAt < actionMs(180);
+                if (!settling) {
+                    if (_shotG.lastCutAt > 0 && now - _shotG.lastCutAt < gap) return false;
+                    const endAt = _shotGEndAt();
+                    if (endAt > 0 && now + gap > endAt) return false;
+                    _shotG.lastCutAt = now; _shotG.cuts++;
+                }
+                _shotGLog((settling ? 'cut settles ' : 'guard cut ') + (+sq || 0).toFixed(2) + ' sq');
                 if (typeof ThreeCamera !== 'undefined' && ThreeCamera.snapImmediate) ThreeCamera.snapImmediate({ guard: true });
                 return true;
             },
@@ -41057,6 +41062,91 @@
             pts.push([wx, gy + h * 0.12, wz]);
             pts.push([wx, gy + h + ts * 0.35 * _bk, wz, CINE_GUARD_HEAD_ROOM]);
         }
+        /* THE SHOT SOLVER (2026-12-05, three-camera.js _ssFrame): what the frame is about RIGHT NOW, for the lens to solve:
+           must = the bodies it has to show (the caster through the cast, the hit bodies from the hit on; the first is the one
+           it is about), also = the other party (kept in when it costs no size), each hit body's landing (land: x, low y, z,
+           high y), line = the caster -> target line (the side of it the cast is shot from is kept). null = no live shot.
+           Viewer-local like the guard itself: a body the viewer cannot see is never listed (fog). */
+        const _cineShotLandTmp = [];
+        function _cineGuardShot(G) {
+            if (!_cineGuardLive(G)) return null;
+            if (typeof window._shooterCamOwns === 'function' && window._shooterCamOwns()) return null;
+            const units = state.units || [];
+            const body = (id, role) => {
+                if (id == null) return null;
+                const u = units.find(x => x.id === id);
+                if (!u || !_cineActorVisible(u)) return null;
+                const b = _cineGuardBody(u);
+                if (b) b.role = role;
+                return b;
+            };
+            const ph = G.phase, all = ph === 'all';
+            const caster = body(G.casterId, 'c');
+            const hits = [];
+            const ids = [...G.hit];
+            if (G.armed && G.armed.size) ids.sort((a, b) => (G.armed.has(b) ? 1 : 0) - (G.armed.has(a) ? 1 : 0));   // the bodies the shot was armed with first
+            for (const id of ids) {
+                if (hits.length >= 6) break;
+                const b = body(id, 'h');
+                if (!b) continue;
+                if (G.armed && G.armed.size && !G.armed.has(id)) b.extra = true;   // a body a splash reached: in the frame while that costs little
+                if ((ph === 'hit' || all) && !window.EW_NO_GUARD_LANDING) {
+                    _cineShotLandTmp.length = 0;
+                    _cineGuardLandingPts(G, id, _cineShotLandTmp);
+                    if (_cineShotLandTmp.length >= 2) b.land = [_cineShotLandTmp[0][0], _cineShotLandTmp[0][1], _cineShotLandTmp[0][2], _cineShotLandTmp[1][1]];
+                }
+                hits.push(b);
+            }
+            /* a cast aimed at a body the rig named by its square only (a grapple to a foe, a link to an ally): that body is
+               the hit's when nothing else is */
+            if (!hits.some(b => b.id !== G.casterId)) {
+                if (G.aimId === undefined) {
+                    /* found once a shot: the unit on the square the cast was committed at (a self cast's rig names the caster),
+                       else the unit on the rig's own target square */
+                    G.aimId = null;
+                    const A = _cineAimCtx, tt = camera._cineShotTarget;
+                    const at = (x, y) => { const u = (Number.isFinite(x) && Number.isFinite(y)) ? unitAt(Math.round(x), Math.round(y)) : null; return (u && u.id !== G.casterId && !u.dead) ? u.id : null; };
+                    if (A && A.casterId === G.casterId && performance.now() - A.at < 15000) G.aimId = at(A.x, A.y);
+                    if (G.aimId == null && tt) G.aimId = (tt.id != null && tt.id !== G.casterId) ? tt.id : at(tt.x, tt.y);
+                }
+                if (G.aimId != null) { const b = body(G.aimId, 'h'); if (b) { b.aim = true; hits.push(b); } }
+            }
+            /* a cast at an EMPTY square (a summon, a thing set down, a door opened there, a dash to it): the square is a
+               subject too. Through the cast it is in the frame while that costs little; at the hit beat, with no body hit,
+               it is what the frame is about (the solver gives it a standing body's size) */
+            let aimSq = null;
+            if (caster && G.aimId == null && !hits.some(b => b.id !== G.casterId)) {
+                const A = _cineAimCtx, ts = CONFIG.tileSize || BASE_TILE;
+                if (A && A.casterId === G.casterId && performance.now() - A.at < 15000 && Number.isFinite(A.x) && Number.isFinite(A.y)) {
+                    const ax = Math.round(A.x) * ts + ts / 2, az = Math.round(A.y) * ts + ts / 2, d = Math.hypot(ax - caster.x, az - caster.z);
+                    if (d > ts * 0.75 && d < ts * 7) aimSq = { id: 'sq:' + Math.round(A.x) + ',' + Math.round(A.y), x: ax, z: az, foot: null, top: null, r: ts * 0.3, role: 'a', sq: true, extra: true };
+                }
+            }
+            const must = [], also = [];
+            if (ph === 'cast') { if (caster) must.push(caster); for (const b of hits) also.push(b); }
+            else if (ph === 'hit') {
+                /* a mover the shot follows to its landing is the frame's own body; the two-actor reverse cut (pair) is about
+                   the victim, the caster behind it kept in while that costs little */
+                const mover = !!(caster && G.keepCaster && !G.pair);
+                if (mover) must.push(caster);
+                for (const b of hits) (b.extra ? also : must).push(b);
+                if (caster && !mover) also.push(caster);
+            } else if (all) { if (caster) must.push(caster); for (const b of hits) (b.extra ? also : must).push(b); }
+            else { if (caster) also.push(caster); for (const b of hits) also.push(b); }   // the travel: the beat's own subject
+            if (aimSq) { if ((ph === 'hit' || all) && !must.some(b => b.role === 'h')) { aimSq.extra = false; must.push(aimSq); } else also.push(aimSq); }
+            /* none of the bodies the shot was armed with is left to show: the splash's bodies are the frame's */
+            if ((ph === 'hit' || all) && !must.some(b => b.role === 'h') && also.some(b => b.extra)) {
+                for (let i = 0; i < also.length;) { if (also[i].extra) { also[i].extra = false; must.push(also[i]); also.splice(i, 1); } else i++; }
+            }
+            let line = null;
+            if (caster) {
+                const ts = CONFIG.tileSize || BASE_TILE;
+                const t = hits[0] || null, tt = camera._cineShotTarget;
+                const bx = t ? t.x : (tt && Number.isFinite(tt.x) ? tt.x * ts + ts / 2 : null), bz = t ? t.z : (tt && Number.isFinite(tt.y) ? tt.y * ts + ts / 2 : null);
+                if (bx != null && bz != null) { const lx = bx - caster.x, lz = bz - caster.z; line = { ax: caster.x, az: caster.z, lx, lz, len: Math.hypot(lx, lz) }; }
+            }
+            return { seq: G.seq, cine: G.cine, phase: ph, must, also, line, casterId: G.casterId, pair: !!G.pair, armed: G.armed ? G.armed.size : 0 };
+        }
         /* o: { seq, cine (false = the tactical pan, keyed to the board camera
            sequence), caster, victimIds, castUntilMs (the caster is guarded
            until here), hitFromMs (the victims from here), totalMs, keepCaster,
@@ -41076,11 +41166,16 @@
                that pops mid-shot keeps its body in frame but never makes it the frame's subject (a party shield's first
                ally number used to pull the self-cast hero shot two squares back to centre that ally) */
             G.armed = new Set(G.hit);
+            /* THE SHOT SOLVER (2026-12-05): every body's HP as the shot is armed. A wave's numbers pop a few frames apart;
+               the first one brings every body the wave hurt into the frame at once (one cut, not one a number) */
+            G.hp0 = new Map();
+            for (const u of (state.units || [])) if (u && !u.dead && u.id != null && Number.isFinite(u.hp)) G.hp0.set(u.id, u.hp);
+            _cineGuardHp0 = { hp: G.hp0, casterId, at: performance.now() };
             /* THE LANDING IN THE HIT FRAME: the cast's forecast landings (a push, a pull, a hurl) */
             const _cc = _cineCastCtx;
             G.moves = (_cc && _cc.moves && _cc.moves.length && _cc.casterId === casterId && performance.now() - _cc.at < 6000)
                 ? new Map(_cc.moves.map(m => [m.id, m])) : null;
-            G.api = { points: () => _cineGuardPoints(G), subjects: () => _cineGuardSubjects(G), bodies: _cineGuardBodies,
+            G.api = { points: () => _cineGuardPoints(G), subjects: () => _cineGuardSubjects(G), bodies: _cineGuardBodies, shot: () => _cineGuardShot(G),
                 big: (pts) => (G.big && pts && G.big.i1 < pts.length) ? { i0: G.big.i0, i1: G.big.i1, f: G.big.f, keep: G.big.keep.slice() } : null };
             if (!o.all) {
                 const castUntil = Math.max(0, o.castUntilMs || 0);
@@ -41098,18 +41193,51 @@
             if (G.cine && _shotG.cutThisTask && camera._cineShotId === o.seq && _shotGrammarLive() && typeof camera._apply === 'function') camera._apply();
             return G;
         }
+        /* THE SHOT SOLVER (2026-12-05): a number on a body once the shot is over, its last frame still held (the wave of a
+           self-cast that lands as the shot ends, a late splash): the held frame takes that body in (three-camera.js
+           shotSolverLate, which asks for the body only while it holds such a frame). Viewer-local, like the guard: a body
+           the viewer cannot see is never handed over. */
+        let _cineGuardHp0 = null;
+        /* the bodies hurt since the shot was armed (their numbers may not have popped yet) */
+        function _cineGuardHurtIds(hp0, casterId, out) {
+            if (!hp0) return out;
+            for (const u of (state.units || [])) {
+                if (!u || u.id == null || u.id === casterId) continue;
+                const h0 = hp0.get(u.id);
+                if (h0 != null && Number.isFinite(u.hp) && u.hp < h0 - 0.5) out.push(u.id);
+            }
+            return out;
+        }
+        function _cineGuardLateHit(x, y, kind, opts) {
+            if (typeof ThreeCamera === 'undefined' || typeof ThreeCamera.shotSolverLate !== 'function') return;
+            if (state.phase !== 'battle' || state.cameraDisabled) return;
+            if (!((opts && opts._dmgAmt > 0) || _CINE_GUARD_HIT_KINDS.has(kind))) return;
+            try {
+                const hand = (u) => ThreeCamera.shotSolverLate(() => {
+                    if (!u || !_cineActorVisible(u)) return null;
+                    const b = _cineGuardBody(u);
+                    if (b) b.role = 'h';
+                    return b;
+                }, _cineGuardBodies);
+                const u0 = (typeof unitAt === 'function') ? unitAt(x, y) : null;
+                if (!u0 || !hand(u0)) return;
+                const m = _cineGuardHp0;
+                if (m && performance.now() - m.at < 12000) for (const id of _cineGuardHurtIds(m.hp, m.casterId, [])) { if (id !== u0.id) hand((state.units || []).find(q => q.id === id)); }
+            } catch (e) {}
+        }
         /* A number popped on a unit during the live shot: that unit was hit,
            so it is in frame from now on — a splash, a chain, a ricochet, the
            friendly fire nobody aimed at (called from the floating-text layer,
            which the guest also runs off the host's relayed numbers). */
         function _cineGuardNoteHit(x, y, kind, opts) {
             const G = _cineGuard;
-            if (!G || !_cineGuardLive(G)) return;
+            if (!G || !_cineGuardLive(G)) { _cineGuardLateHit(x, y, kind, opts); return; }
             if (!((opts && opts._dmgAmt > 0) || _CINE_GUARD_HIT_KINDS.has(kind))) return;
             const u = (typeof unitAt === 'function') ? unitAt(x, y) : null;
             if (!u || u.id === G.casterId) return;
             const fresh = !G.hit.has(u.id) || (G.phase !== 'all' && G.phase !== 'hit');
             G.hit.add(u.id);
+            if (fresh && G.hp0 && G.cine && !window.EW_NO_SHOT_SOLVER) for (const id of _cineGuardHurtIds(G.hp0, G.casterId, [])) G.hit.add(id);
             if (G.phase !== 'all') G.phase = 'hit';
             /* THE CUT'S OWN FRAME (three-camera.js): a number in the same task as the shot's cut (nothing drawn since) re-syncs,
                so the cut is drawn already framing this body instead of sliding to it a frame later */
@@ -41435,7 +41563,7 @@
                             && typeof CINE_SEQUENCES !== 'undefined'
                             && CINE_SEQUENCES[shotOpts.spellId]) return;
                         // both actors stay on screen the whole exchange — the guard holds the caster too
-                        if (_cineGuard && _cineGuard.seq === sequenceId) _cineGuard.keepCaster = true;
+                        if (_cineGuard && _cineGuard.seq === sequenceId) { _cineGuard.keepCaster = true; _cineGuard.pair = true; }
                         _cineBeatMove({
                             x: tx - dirx * 0.18, y: ty - diry * 0.18,
                             zoom: _castZoom * 1.12,
@@ -41472,7 +41600,7 @@
                             camera._tpsHeadLift = Math.max(ts * 0.3,
                                 (camera._tpsHeadLift || ts * 0.8) + (casterPx - tgtPx) * _lean);
                         }
-                        if (_cineGuard && _cineGuard.seq === sequenceId) _cineGuard.keepCaster = true;
+                        if (_cineGuard && _cineGuard.seq === sequenceId) { _cineGuard.keepCaster = true; _cineGuard.pair = true; }
                     }
                     // Pair fit includes the pair's ELEVATION gap (vertical
                     // span) as well as the horizontal one — a caster firing
@@ -87836,6 +87964,7 @@
         // Set by doSpell at cast commit; read by _spellFocusCamera so bare
         // call sites still get the spell's name/pacing. Host-local cosmetics.
         let _focusCamSpellCtx = null;
+        let _cineAimCtx = null;   // the last committed cast: { casterId, x, y, at } (THE SHOT SOLVER's aimed-at body)
 
         /* Heal-flavored cast detector for the support/self camera rigs: these
            get the FULL cinematic treatment (letterbox bars, hard-cut two-shot,
@@ -89006,6 +89135,7 @@
                name (chrome title) and id (weight pacing) without editing
                every call site. Cleared in finishAction. */
             _focusCamSpellCtx = { spellName: spell.name, spellId: spell.id };
+            _cineAimCtx = { casterId: unit.id, x: x, y: y, at: performance.now() };   // THE SHOT SOLVER: the square the cast is aimed at
 
             /* ♟ THE CHESS PIECE: the piece spell makes it that piece — its moves from here are that piece's */
             if (spell.chessPiece && unitIsChessPiece(unit)) unit._chessPiece = spell.chessPiece;
@@ -89150,6 +89280,7 @@
                 if (_focusCamSpellCtx && _focusCamSpellCtx.spellId === spell.id) {
                     _focusCamSpellCtx = null;
                 }
+                if (_cineAimCtx && _cineAimCtx.casterId === unit.id) _cineAimCtx = null;   // the cast is over: a later move's shot is not aimed at its square
 
                 // Balance Lab: flush the cast telemetry (damage/kills landed
                 // during resolution via the applyDamageToUnit hooks).

@@ -38294,6 +38294,19 @@ const ThreeRenderer = (function () {
                 if (tp) subs.push(tp);
                 if (tgt.id != null) subjectIds.add(tgt.id);
             }
+            /* THE SHOT SOLVER (three-camera.js): every body its frame is about (each hit body, not only the shot's one
+               target) is a subject of the fade, so what the solved lens could not get round opens */
+            var ssIds = null;
+            try { ssIds = (typeof ThreeCamera !== 'undefined' && ThreeCamera.shotSolverSubjects) ? ThreeCamera.shotSolverSubjects() : null; } catch (e) { ssIds = null; }
+            if (ssIds) {
+                for (var si2 = 0; si2 < ssIds.length && subs.length < 8; si2++) {
+                    if (subjectIds.has(ssIds[si2])) continue;
+                    var su2 = _unitById.get(ssIds[si2]);
+                    if (!su2 || su2.dead) continue;
+                    var sp2 = _occUnitPoint(su2);
+                    if (sp2) { subs.push(sp2); subjectIds.add(su2.id); }
+                }
+            }
             /* Opening cinematic: keep the WHOLE framed team clear — one ray
                bundle per unit (introCineSetFocus publishes the current beat's
                subjects; capped so a big roster can't explode the raycast). */
@@ -67753,6 +67766,9 @@ const ThreeRenderer = (function () {
             }
         }
 
+        /* THE SHOT CHECK (playtest_shots.js, 2026-12-05): every frame's bookkeeping (the camera, the fades, the bodies), no GPU
+           pass: the probe measures the frame the lens would draw. Probe-only: nothing sets it in the game. */
+        if (window.EW_PROBE_NO_DRAW) _simNoDraw = true;
         if (state.devAutoSim && !_hq) { _mmMenuAt = _frameNow; try { _labSweep(_frameNow); } catch (e) { if (!_mmWarned) { _mmWarned = true; console.warn('[ThreeRenderer] the lab sweep failed', e); } } }   // THE LAB SWEEP
         else if (!_hq && _hqParked && _hqParked.H && !window.EW_MM_PARKED_IDLE) { _mmMenuAt = _frameNow; try { _mmTick(_hqParked.H, _frameNow); } catch (e) { if (!_mmWarned) { _mmWarned = true; console.warn('[ThreeRenderer] the budget tick failed in a fight', e); } } }   // THE PARKED ROOM IS IN USE: the walk's own budget (the worn walk 2 ms a frame, the drops two a frame), the room's files worn
 
@@ -115810,20 +115826,20 @@ const ThreeRenderer = (function () {
     var TALL_OFF_TILES = 4;   // THE ROOM'S GROUND: props this many squares past the board's edge count as tall scenery too
     function _tallSceneryRead(F, born, now) {
         var ts = CONFIG.tileSize || BASE_TILE, W = bw(), H = bh();
-        var out = { group: F, born: born, at: now, boxes: [], all: [] };
+        var out = { group: F, born: born, at: now, boxes: [], all: [], objs: [], wide: [] };
         var elev = (typeof window._getElevationPx === 'function') ? window._getElevationPx : null;
         var heights = (typeof state !== 'undefined' && state.boardHeights) || null;
         if (!elev || !heights || !(W > 0 && H > 0)) return out;
         var b = new THREE.Box3(), ch = F.children, fwR = (_fw && _fw.on) ? _fw.roots : null, nCh = ch.length, nAll = nCh + (fwR ? fwR.length : 0);
         if (fwR && _fw.job) out.at = now - 4000;   // (the walked room's pieces are still being measured: read again soon)
         for (var i = 0; i < nAll; i++) {
-            var isTree = 0;
-            if (i >= nCh) { var fr = fwR[i - nCh]; if (fr.o._ew_hqWall || fr.box.isEmpty()) continue; b.copy(fr.box); isTree = _occIsTreeRoot(fr.o) ? 1 : 0; }   // THE FIGHT IN THE WALKED ROOM: the room's own pieces, by the boxes already measured
+            var isTree = 0, src = null;
+            if (i >= nCh) { var fr = fwR[i - nCh]; if (fr.o._ew_hqWall || fr.box.isEmpty()) continue; b.copy(fr.box); isTree = _occIsTreeRoot(fr.o) ? 1 : 0; src = fr.o; }   // THE FIGHT IN THE WALKED ROOM: the room's own pieces, by the boxes already measured
             else {
             var c = ch[i];
             if (!c || c.visible === false || /^hq_(wall|ceil)/.test(c.name || '')) continue;
             try { c.updateMatrixWorld(true); b.setFromObject(c); } catch (e) { continue; }
-            isTree = _occIsTreeRoot(c) ? 1 : 0;
+            isTree = _occIsTreeRoot(c) ? 1 : 0; src = c;
             }
             if (b.isEmpty()) continue;
             var w = (b.max.x - b.min.x) / ts, d = (b.max.z - b.min.z) / ts;
@@ -115847,8 +115863,111 @@ const ThreeRenderer = (function () {
             if (b.max.y < colPx + ts * 1.5) continue;           // no taller than the column it stands on
             if (b.min.y > colPx + ts * 1.0) continue;           // floats (an awning, a bridge, a sign)
             out.boxes.push(b.min.x, b.max.x, b.min.z, b.max.z, b.max.y, isTree);   // (6 a box; isTree: THE CLOSE VIEW)
+            out.objs.push(src); out.wide.push((!isTree && (w >= TALL_FINE_MIN_TILES || d >= TALL_FINE_MIN_TILES)) ? 1 : 0);   // THE REAL TOP
         }
         return out;
+    }
+    /* ══ THE REAL TOP (2026-12-05, the shot solver) ══
+       A tall piece was solid to its roof over its WHOLE BOX. Right for a tower; wrong for a wide piece that is not a box:
+       a snow mound nine squares across (Shasta's slopes: its box stood two squares over the fighters on its flat skirt, so
+       every low lens "stood inside a hill" and the spell camera was left one far top-down frame), an arch, an L-shaped
+       house and its yard, a ring of stones. A piece TALL_FINE_MIN_TILES wide or more is read by its real top a half
+       square: its triangles are laid once on a grid over its box (each cell keeps the highest thing that touches it; a
+       cell nothing touches is open), the first time a lens asks about a point inside the box, and kept on the piece.
+       Never higher than the box, so a lens that was allowed stays allowed. A piece of too many triangles, a skinned or a
+       batched one keeps its box. At most TALL_FINE_MS of grids are laid in a tenth of a second (a lens that asks sooner
+       reads the box). Kill switch: window.EW_NO_TALL_FINE = true. */
+    var TALL_FINE_MIN_TILES = 2.5, TALL_FINE_MAX_TRIS = 150000, TALL_FINE_MS = 4;
+    var _tallFineBud = { at: -1e9, ms: 0 }, _tallFineStats = { built: 0, kept: 0, ms: 0 };
+    /* a triangle and a square (centre cx, cz, half side h) touch, seen from above (the triangle's three edge axes; the
+       caller has already walked only the cells of the triangle's own box) */
+    function _tallFineTouch(ax, az, bx, bz, cx3, cz3, cx, cz, h) {
+        var nx, nz, s, p, r;
+        nx = -(bz - az); nz = bx - ax; s = nx * (cx3 - ax) + nz * (cz3 - az); p = nx * (cx - ax) + nz * (cz - az); r = h * (Math.abs(nx) + Math.abs(nz));
+        if (p + r < Math.min(0, s) || p - r > Math.max(0, s)) return false;
+        nx = -(cz3 - bz); nz = cx3 - bx; s = nx * (ax - bx) + nz * (az - bz); p = nx * (cx - bx) + nz * (cz - bz); r = h * (Math.abs(nx) + Math.abs(nz));
+        if (p + r < Math.min(0, s) || p - r > Math.max(0, s)) return false;
+        nx = -(az - cz3); nz = ax - cx3; s = nx * (bx - cx3) + nz * (bz - cz3); p = nx * (cx - cx3) + nz * (cz - cz3); r = h * (Math.abs(nx) + Math.abs(nz));
+        if (p + r < Math.min(0, s) || p - r > Math.max(0, s)) return false;
+        return true;
+    }
+    function _tallFineBuild(o, x0, x1, z0, z1) {
+        var ts = CONFIG.tileSize || BASE_TILE, cell = ts * 0.5, half = cell / 2;
+        var nx = Math.max(1, Math.ceil((x1 - x0) / cell - 1e-6)), nz = Math.max(1, Math.ceil((z1 - z0) / cell - 1e-6));
+        var F = { x0: x0, x1: x1, z0: z0, z1: z1, cell: cell, nx: nx, nz: nz, top: null };
+        if (nx * nz > 1600) return F;
+        var meshes = [], tris = 0, bad = false;
+        o.traverse(function (m) {
+            if (bad || !m.isMesh || m.visible === false || !m.geometry || !m.geometry.attributes || !m.geometry.attributes.position) return;
+            if (m.material && m.material.visible === false) return;
+            if (m.isSkinnedMesh || m.isBatchedMesh) { bad = true; return; }
+            var g = m.geometry, n = ((g.index ? g.index.count : g.attributes.position.count) / 3) | 0;
+            tris += n * (m.isInstancedMesh ? Math.max(1, m.count | 0) : 1);
+            meshes.push(m);
+        });
+        if (bad || !meshes.length || tris > TALL_FINE_MAX_TRIS) return F;
+        var top = new Float32Array(nx * nz); top.fill(-Infinity);
+        var M = new THREE.Matrix4(), IM = new THREE.Matrix4(), W = null;
+        for (var mi = 0; mi < meshes.length; mi++) {
+            var m = meshes[mi], g = m.geometry, pos = g.attributes.position, idx = g.index, nv = pos.count;
+            var dr = g.drawRange || { start: 0, count: Infinity }, total = idx ? idx.count : nv;
+            var t0 = Math.max(0, dr.start | 0), t1 = Math.min(total, dr.count === Infinity ? total : t0 + dr.count);
+            if (!W || W.length < nv * 3) W = new Float32Array(nv * 3);
+            var nInst = m.isInstancedMesh ? Math.max(1, m.count | 0) : 1;
+            for (var ii = 0; ii < nInst; ii++) {
+                if (m.isInstancedMesh) { m.getMatrixAt(ii, IM); M.multiplyMatrices(m.matrixWorld, IM); } else M.copy(m.matrixWorld);
+                var e = M.elements;
+                for (var v = 0; v < nv; v++) {
+                    var px = pos.getX(v), py = pos.getY(v), pz = pos.getZ(v);
+                    W[v * 3] = e[0] * px + e[4] * py + e[8] * pz + e[12]; W[v * 3 + 1] = e[1] * px + e[5] * py + e[9] * pz + e[13]; W[v * 3 + 2] = e[2] * px + e[6] * py + e[10] * pz + e[14];
+                }
+                for (var t = t0; t + 2 < t1; t += 3) {
+                    var ia = (idx ? idx.getX(t) : t) * 3, ib = (idx ? idx.getX(t + 1) : t + 1) * 3, ic = (idx ? idx.getX(t + 2) : t + 2) * 3;
+                    var ax = W[ia], ay = W[ia + 1], az = W[ia + 2], bx = W[ib], by = W[ib + 1], bz = W[ib + 2], cx = W[ic], cy = W[ic + 1], cz = W[ic + 2];
+                    var mnx = Math.min(ax, bx, cx), mxx = Math.max(ax, bx, cx), mnz = Math.min(az, bz, cz), mxz = Math.max(az, bz, cz);
+                    if (!(mxx >= x0 && mnx <= x1 && mxz >= z0 && mnz <= z1)) continue;
+                    var i0 = Math.max(0, Math.floor((mnx - x0) / cell)), i1 = Math.min(nx - 1, Math.floor((mxx - x0) / cell));
+                    var j0 = Math.max(0, Math.floor((mnz - z0) / cell)), j1 = Math.min(nz - 1, Math.floor((mxz - z0) / cell));
+                    var mny = Math.min(ay, by, cy), mxy = Math.max(ay, by, cy);
+                    if (i0 === i1 && j0 === j1) { var q0 = j0 * nx + i0; if (mxy > top[q0]) top[q0] = mxy; continue; }
+                    /* a triangle over several cells: its own plane's height at each (a ramp is not its top end everywhere) */
+                    var ux = bx - ax, uy = by - ay, uz = bz - az, vx = cx - ax, vy = cy - ay, vz = cz - az, det = ux * vz - uz * vx;
+                    var sloped = Math.abs(det) > 1e-6, gx = 0, gz = 0;
+                    if (sloped) { gx = (uy * vz - uz * vy) / det; gz = (ux * vy - uy * vx) / det; }
+                    for (var j = j0; j <= j1; j++) for (var i = i0; i <= i1; i++) {
+                        var ccx = x0 + (i + 0.5) * cell, ccz = z0 + (j + 0.5) * cell;
+                        if (!_tallFineTouch(ax, az, bx, bz, cx, cz, ccx, ccz, half)) continue;
+                        var h = mxy;
+                        if (sloped) { var yc = ay + gx * (ccx - ax) + gz * (ccz - az) + (Math.abs(gx) + Math.abs(gz)) * half; if (yc < h) h = yc < mny ? mny : yc; }
+                        var q = j * nx + i;
+                        if (h > top[q]) top[q] = h;
+                    }
+                }
+            }
+        }
+        F.top = top;
+        return F;
+    }
+    /* the real top of wide box i of the read at a point inside it; Infinity = no grid (the box's own top stands) */
+    function _tallFineTop(C, i, wx, wz) {
+        var o = C.objs[i / 6], B = C.boxes;
+        if (!o || (typeof window !== 'undefined' && window.EW_NO_TALL_FINE)) return Infinity;
+        var F = o._ew_tallFine;
+        if (!F || F.x0 !== B[i] || F.x1 !== B[i + 1] || F.z0 !== B[i + 2] || F.z1 !== B[i + 3]) {
+            var now = performance.now();
+            if (now - _tallFineBud.at > 100 || now < _tallFineBud.at) { _tallFineBud.at = now; _tallFineBud.ms = 0; }
+            if (_tallFineBud.ms > TALL_FINE_MS) return Infinity;
+            try { F = _tallFineBuild(o, B[i], B[i + 1], B[i + 2], B[i + 3]); } catch (e) { F = { x0: B[i], x1: B[i + 1], z0: B[i + 2], z1: B[i + 3], top: null }; }
+            o._ew_tallFine = F;
+            var took = performance.now() - now;
+            _tallFineBud.ms += took; _tallFineStats.ms += took;
+            if (F.top) _tallFineStats.built++; else _tallFineStats.kept++;
+        }
+        if (!F.top) return Infinity;
+        var ix = Math.floor((wx - F.x0) / F.cell), iz = Math.floor((wz - F.z0) / F.cell);
+        if (ix < 0) ix = 0; else if (ix >= F.nx) ix = F.nx - 1;
+        if (iz < 0) iz = 0; else if (iz >= F.nz) iz = F.nz - 1;
+        return F.top[iz * F.nx + ix];
     }
     /* THE FIGHT'S PATCH OF THE BALL: in a fight on a round world the room is hung this many metres EAST of where the board's flat frame
        has it, so nothing of the room lies in the board's own flat frame: the bend then knows the board's things (bent by the patch) from
@@ -125937,10 +126056,15 @@ const ThreeRenderer = (function () {
             var top = -Infinity, B = C.boxes;
             for (var i = 0; i < B.length; i += 6) {
                 if (noTrees && B[i + 5]) continue;
-                if (wx >= B[i] && wx <= B[i + 1] && wz >= B[i + 2] && wz <= B[i + 3] && B[i + 4] > top) top = B[i + 4];
+                if (wx >= B[i] && wx <= B[i + 1] && wz >= B[i + 2] && wz <= B[i + 3] && B[i + 4] > top) {
+                    var t = B[i + 4];
+                    if (C.wide[i / 6]) { var f = _tallFineTop(C, i, wx, wz); if (f < t) t = f; }   // THE REAL TOP: a wide piece by its own shape
+                    if (t > top) top = t;
+                }
             }
             return Math.min(top, _cutTop());   // THE CUT: what stands over the cut is not drawn
         },
+        tallFineStats: function () { return { built: _tallFineStats.built, kept: _tallFineStats.kept, ms: +_tallFineStats.ms.toFixed(2) }; },
         /* a standing body's height in world units (heightRatio 1 = 1.75 m): THE CUTSCENES measure their shots in bodies */
         bodyUnit: function () { return (CONFIG.tileSize || BASE_TILE) * UNIT_SPRITE_SIZE_RATIO; },
         /* THE SKINWALKER'S FACES (2026-11-24): where a unit's head is this frame, for a face worn over it. World positions of its
