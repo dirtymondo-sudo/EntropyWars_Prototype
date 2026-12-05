@@ -11219,3 +11219,10 @@ casts. Design notes: docs/notes/spells-vfx.md "THE SHOT SOLVER".
   his 60 FPS' one frame in six. Rooms with a torch that draw in the cloud in
   two minutes: the Ritual Room (`ritual`, a brazier). `window.EW_HERO_SHADOW_EVERY_FRAME = true` makes every frame
   draw all six sides (through the one walk): the way to a picture of the new way against `EW_HERO_SIX_WALKS`.
+
+## THE INDOOR FIGHT PROBE (2026-12-05) — playtest_handover.js
+`node playtest_handover.js site_prebuilt_downtown_streets --at=-299,-217 --ground --fight=15000 --stop --wait=900000 --race=ghoul '--onlyglb=UAL|MAL|ghoul|mpfb|ewm|ewb|ew_face|creator|human|anomaly|face|hair|cloth|shoe|eye'`
+(+ `EW_PROBE_EVAL=<file>` for a readout). New flags: `--ground` (the walker stands on the ground at --at, not at level 0: the city is 10-25 m up),
+`--stop` (end after the fight's picture), `--onlyglb=<regex>` (the whole city with every model crashes the cloud browser), `--face=<deg>`. A room
+mesh in a walked-room fight is under `ThreeRenderer.hq.dev.fwHolder()`, not the battle scene. Shops' insides: find-doors.js JSON `openRows`.
+About 4 minutes a run once shots/.cdn-cache is warm. A 503 / "page never ready" = stale checkout: merge main.
