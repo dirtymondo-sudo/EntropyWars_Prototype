@@ -152,7 +152,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-05 the dark lamps skipped';
+    var _EW_TR_STAMP = '12-05 the gpu errors told';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -64112,6 +64112,7 @@ const ThreeRenderer = (function () {
                 if (dev && dev.addEventListener) dev.addEventListener('uncapturederror', function (ev) {
                     _ewGpuInfo.errors = (_ewGpuInfo.errors || 0) + 1;
                     var em = String(ev && ev.error && ev.error.message || ev);
+                    _ewGpuInfo.errN = (_ewGpuInfo.errN | 0) + 1; _ewGpuInfo.lastError = em.replace(/\s+/g, ' ').replace(/Validation Error Caused by: /g, '').slice(0, 220);   // THE GPU ERRORS IN THE BEACON (piece 23)
                     if (!_ewGpuInfo.firstError) _ewGpuInfo.firstError = em.replace(/\s+/g, ' ').replace(/Validation Error Caused by: /g, '').slice(0, 160);
                     /* THE FRAME THAT WAS THROWN AWAY HEALS (2026-11-24): a GPU error naming a recorded group (execute_bundle) means a frame
                        never reached the screen. Every recorded group is taken again before it next draws, so the next frame does; a
@@ -67548,6 +67549,9 @@ const ThreeRenderer = (function () {
             var ld = _perfBeaconLoad(t0); if (ld) out.load = ld;
             if (B.tl0 && _pbTail.ch) { var tlN = _pbTail.n - B.tl0[1]; out.tl = [tlN ? Math.round((_pbTail.sum - B.tl0[0]) / tlN * 100) / 100 : 0, tlN, _pbTail.late - B.tl0[2], Math.round(_pbTail.worst * 10) / 10]; }   // THE FRAME'S TAIL
             try { var PC = (typeof ThreePost !== 'undefined' && ThreePost.getPostChain) ? ThreePost.getPostChain() : null; out.pc = [PC ? String(PC.effectsA || '').slice(0, 40) : '', PC ? (PC.passes | 0) : 0, renderer && renderer.getPixelRatio ? Math.round(renderer.getPixelRatio() * 100) / 100 : 0]; } catch (ePc) {}   // THE POST CHAIN (piece 19): its set (aa|ao|bloom dof style frame), passes, the pixel ratio drawn
+            /* THE GPU ERRORS IN THE BEACON (2026-12-05, piece 23; his city fight 18:51: the recordings went off for the page, 560 loose
+               draws a frame, JS 15 -> 29.5 ms, and no row said why): `ge` = [errors this page, recordings off (1), the first, the last] */
+            if (_ewGpuInfo.errN || _ewBun.offErr) out.ge = [_ewGpuInfo.errN | 0, _ewBun.offErr ? 1 : 0, String(_ewGpuInfo.firstError || '').slice(0, 220), String(_ewGpuInfo.lastError || '').slice(0, 220)];
             if (_gp.frames > 0) { var gpF = _gp.frames, gpL = []; for (var gk in _gp.acc) gpL.push([gk, Math.round(_gp.acc[gk] / gpF * 100) / 100, Math.round(_gp.n[gk] / gpF * 10) / 10]); gpL.sort(function (a, b) { return b[1] - a[1]; }); out.gp = [gpF].concat(gpL.slice(0, 14)); }   // THE GPU'S SIDE BY PASS
             if (B.gw0) { var gwN = _pbGpu.n - B.gw0[1]; if (gwN) out.gw = [Math.round((_pbGpu.sum - B.gw0[0]) / gwN * 10) / 10, gwN, Math.round(_pbGpu.worst)]; }   // THE GPU'S SIDE
             /* THE LAMP'S REASONS (piece 19): over the window, the hero lamp's frames, held, drawn, and why it drew (moving / changed / drift), its sides drawn, the last reason */
