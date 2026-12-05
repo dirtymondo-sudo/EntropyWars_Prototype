@@ -6636,3 +6636,10 @@ solver itself already solved among the trees (they fade), then the footprint flo
   in `site_prebuilt_fairy_forest_ow_ritual` (draws in about 4 minutes; the Clearing needs `--nodraw`).
 - Found, not done: the shipped setup (index.html SHIPPED-KEYS) has `ew_cinematicActionCam: "0"`, so a new player starts with
   the Action Cam OFF (no spell shots at all), against owner-rules "The action camera is ON by default". mondo's own is on.
+
+### LOVE BITE KEEPS ITS JAWS (2026-12-05)
+mondo: "why does love bite not have the jaw/teeth biting down anymore???" THE BEASTS AND THE UNDEAD (PR #2904) put `raceLoveBite` in
+`_BU_MUTE`, which muted its old geometry (`_sigJawsBite3D`, the pink fangs model) and set its impact to the pzOwn quiet def (a pzOwn
+def returns before `_geom3D` runs, so un-muting the table alone does nothing). Fix: `_BU_HIT.raceLoveBite` calls `_sigJawsBite3D`
+itself on the hit (same opts as before); the kiss, the two holes and the hearts now start after the snap (~200 ms). Lesson: when a
+polish pass replaces a row's look, keep the signature piece mondo knows the spell by (the jaws of a bite), and add to it.
