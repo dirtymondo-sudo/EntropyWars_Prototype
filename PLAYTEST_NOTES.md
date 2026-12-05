@@ -11031,6 +11031,68 @@ The city on the renderer mondo plays on (WebGPU) under a CPU profile, in the clo
 - **A picture of something in a walked room**: the city cannot be drawn in the cloud (7-14 s a frame). A route room draws: the
   Badlands Highway `site_ow_r9` has two traffic junctions (`--at=-21,29 --face=0 --keys= --secs=45 --settle=40000 --shotend=…`,
   about 2.5 minutes a run); `site_ow_dh1` has two more.
+- **AN ENTRY RUN (12-05, piece 10)**: `--loadprofile[=<file>]` puts a CPU profile on the load itself, from the entry to the card's
+  drop, and prints `THE LOAD <label>: N s from the entry to the card's drop, N frames` with `ThreeRenderer.hq.dev.loadStats()`
+  (landed / ready ms, the settle's steps, which cap dropped the card, frames held without a draw, when the merges went live),
+  then the profile and `--tree` over it. Use `--settle=0 --keys=` with it; the walk's own profile follows.
+  **RUN IT WITH `EW_PROBE_DRAW_LOAD=1`.** Without it `probe-fast.js` makes `renderer.render` a no-op until the card drops (a load
+  on the software GPU is faster that way), and then no frame ever teaches the warm-up its pass: the warm-up compiles the room
+  for a pass no frame draws in (`ctxLog`: "compileAsync < _hqWarmRun", context 0), and the first minute after the card is every
+  look built again ("[pass+material key]", 320 shader builds, 12,000 recordings made again in the city). That minute is the
+  probe's, not the game's: the game draws under its card. A settled profile (`--settle=90000`) is past it either way.
+  The city by an entry run, about 7 minutes: `EW_PROBE_DRAW_LOAD=1 … site_prebuilt_downtown_streets --keys= --secs=60 --settle=0
+  --flags=EW_HQ_NO_SURVEY,EW_HQ_NO_ENCOUNTER,EW_BUILD_COUNT --post --nodraw --gpucount --onlyglb='^[a-c]' --loadprofile=<file>
+  --evalend=@<diag.js>`. `EW_BUILD_COUNT` fills `window.EW_WHY_PASS` (which pass a rebuilt look moved from and to);
+  `ThreeRenderer.hq.dev.ctxLog()` = every render context made, with the stack that made it.
+- **A STALE CHECKOUT ENDS A RUN AS "page never ready []"** (12-05): the thread's own PR merged an hour ago is enough
+  (`node fresh-check.js`: "1 PR behind"). `git fetch origin main && git merge origin/main`, run again.
+- **THE SEAT CHECK** (12-05): `ThreeRenderer.hq.dev.seatCheck(true)` = what the old whole seat pass would move now, with `why`
+  (what it stands on by both grids) and `ys` (every tabletop's height). Two runs, the new pass and `EW_HQ_SEAT_GRID_NEW`, are
+  compared by `ys`. One piece in "would move" in BOTH runs is the old pass's own (the cafeteria's `solo_cup`, 0.006).
+  Rooms with tabletops that load fast: `cafeteria` (24), `office`, `factory`. In the city the two ways differ in the book
+  piles only (the old pass never came to rest on them: THE LOWER NEVER STANDS ON THE HIGHER, rendering-loading-perf.md).
+- **A WALK THROUGH A DOOR, by the probe** (12-05): the probe's entry is a card entry. His own entries are walks through a door
+  (map.js passes `walk: true`): `"--pre=(function(){var e=ThreeRenderer.hq.enter;ThreeRenderer.hq.enter=function(o){o.walk=true;return e.apply(this,arguments);};})()"`.
+  `loadStats().walk` says it took; `batLive` against `readyMs` says whether the room was merged under its cover.
+- **A DRAWN ROOM'S LOOKS COMPILE FOR 40 s A ROUND ON THE SOFTWARE GPU** (12-05): the cafeteria drawn with `EW_PROBE_DRAW_LOAD=1` is
+  ready 145 to 150 s after the entry, 85 of them the settle's warm-up and its looks (a real GPU: a second or two). A drawn
+  entry run measures the picture, not the time. With the old-way switches the card drops on the gate's cap with the looks
+  still compiling and the instanced furniture (tables, chairs, the clock) is missing from `--shotend` for 85 s more: that
+  is the old way, not a broken switch (`ThreeRenderer.bundles()`: the instance pass's `cold` count still rising).
+  The live code in a probe that goes straight into a room has no menu frame, so its warm-up never learns its pass and its
+  pipelines are made in the frame: its picture is whole and its entry is not what a player's is.
+- **THE SENDS, COUNTED** (12-05, piece 11): `ThreeRenderer.uboStats()` = THE VALUES IN ONE BUFFER's counters and `gq`, every
+  `queue.writeBuffer`, KB, `submit` and `createBuffer` of the page (counted both ways; `recs` / `marked` / `hidKept` = the
+  recordings). Old way in the same build: `--flags=EW_NO_UBO_SLAB` (and `EW_BUN_HIDE_RELEASE`, `EW_ATTR_WHOLE`). A hook a
+  `--pre` script sets on `GPUQueue.prototype` AFTER the renderer is made sees none of the game's sends (the game's own
+  wraps sit on the queue object and call what they captured): sample `uboStats()` a frame, or use `--gpucount` (set at
+  page start). The spell mode now runs `--pre=<js>`, prints `--evalend=<js | @file>` (a Promise is awaited) and takes
+  `--shotend=<png>` after it; `--only=zzzz` = no action at all (a standing fight for a scripted step).
+- **WHO RECORDS AGAIN, BY A TRAP** (12-05): the recordings' `why` counts did not explain 18 recordings made a frame in a
+  strike. What did: `Object.defineProperty(group, 'version' | 'isBundleGroup' | 'visible', { set })` from the `--pre`
+  script on each group met in `renderer._renderBundle`, keeping `new Error().stack` per setter call, split by
+  `GAME.state._actionExecuting`. `version` named the tick's first-marking line, `isBundleGroup` the release and the
+  hidden holder above the group, `visible` on that holder named `cineVoidEnter`. Three 5-minute runs.
+- **THE ROSTER OF A PROBE MATCH IS RANDOM** (12-05): two runs of the same line have other units, and a many-part unit
+  (the seraphim: 36 meshes, each drawn three times) moves a standing frame from 60 to 170 single draws. Compare two runs
+  by what does not hang on the roster, or read the draws by piece (a `backend.draw` hook) before comparing draw counts.
+  Without `--map` the arena is Shasta or the Training Room by the run. A DRAWN Shasta strike is 7 frames in 20 s on the
+  software GPU: a step that lasts a second (the void) falls between two frames; script it (`ThreeRenderer.cineVoidEnter
+  ({ color: 0x18101c, actors: [] })`, wait frames, `cineVoidExit()`) and take `--shotend`.
+- **A FIGHT RUN NEEDS A ZONE ROOM** (12-05): a DOOR HQ room (`cafeteria`) has no fights, so `--fight` never leaves phase
+  "setup" there; and `EW_HQ_NO_ENCOUNTER` in `--flags` stops the probe's own fight too. A zone room that fights:
+  `site_prebuilt_downtown_subway` (7 minutes to its first frame in the cloud, undrawn). There the room's own encounter can
+  start before the probe's (`FIGHT first (…, ERR Cannot read properties of null (reading 'position'))` with `phase now
+  battle`: the walker was parked already; the fight is real, the line is the probe's). The fight mode's end takes
+  `--shotend` and prints `--evalend` too.
+- **A WALK RUN'S END IN STEPS, EACH WITH ITS PICTURE** (12-05): `--steps=<file.js> --stepdir=<dir>`: the file is cut at
+  lines `// ---`, each part is evaluated (a Promise is awaited: wait frames in it), printed as `STEP <i>`, and the page's
+  picture is saved as `<dir>/<label>-step<i>.png`. THE STRETCH CHECK is one: a walked room drawn on WebGPU, every second
+  piece of every merged square cut out of its index by hand (`ThreeRenderer.hq.dev.attrStretch(index, i0, n)`, the group
+  above woken with `_ew_bunDirty`, as `_fwCut` does), then more on a later frame, then all put back; the last picture must
+  be the first, and `uboStats().stretch` = [stretches sent, whole indexes sent]. A subway fight with the walker in the
+  open cuts nothing (`stretch: [0, 0]`): do not wait for a fight to exercise the cut.
+
 
 ## THE SHOT CHECK (2026-12-05) — playtest_shots.js + playtest_shots_report.js
 What it is for: a number for "is the spell well framed" for EVERY spell, old camera against new, without anyone watching 1,269

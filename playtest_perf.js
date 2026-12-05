@@ -3,7 +3,7 @@
 //   the game's own perf lens text, the profile's top functions (self + whole), the WebGPU calls a frame by kind
 //   (what Firefox pays an IPC message for), and the frame gaps (middle, p95, worst).
 //   node playtest_perf.js <room> [--at=x,z] [--face=deg] [--secs=20] [--keys=w,Shift] [--gpu=webgpu|webgl2|webgl]
-//        [--flags=EW_A,EW_B] [--pre=<js>] [--eval=<js run after the teleport>] [--evalend=<js | @file.js: read at the end, printed as JSON>] [--shotend=<png>: the page's picture at the end] [--post] [--gpucount] [--top=40]
+//        [--flags=EW_A,EW_B] [--pre=<js>] [--eval=<js run after the teleport>] [--evalend=<js | @file.js: read at the end, printed as JSON>] [--shotend=<png>: the page's picture at the end] [--loadprofile[=<file>]: the load's own profile, entry to the card's drop] [--post] [--gpucount] [--top=40]
 //        [--profile=<file.cpuprofile>] [--label=<name>] [--turn=<px of mouse a second>] [--onlyglb=<regex>]
 //        [--nodraw] (the pass draws nothing, the JS all runs: the way to a settled profile on a software GPU)
 //        [--gpucanvas] (canvases go to the GPU Chromium's way; default: as bytes, the way mondo's Firefox sends them)
@@ -297,6 +297,7 @@ const run = async () => {
     await page.evaluate(() => { window.EW_DISABLE_INTRO_CINE = true; try { localStorage.setItem('ew_cinematicActionCam', '1'); } catch (e) {} });
     for (let i = 0; i < 120; i++) { if (await page.evaluate(() => typeof window._goToVsCpu === 'function' && !!window.GAME).catch(() => false)) break; await sleep(1000); }
     await sleep(4000);
+    if (flag('pre', false)) await page.evaluate((js) => { try { eval(js); } catch (e) { console.log('[HQ] PROBE pre failed ' + e.message); } }, String(flag('pre', '')));   // --pre in the spell mode too (a sampler set before the match)
     await page.evaluate(() => window._goToVsCpu()); await sleep(2500);
     console.log('launch', await page.evaluate((id) => { try { const mi = id ? MS_MAP_LIST.findIndex(x => x.modeId === id || x.id === id) : -1; if (mi >= 0) _msSelectedMap = mi; const gi = MS_GAME_MODES.findIndex(x => x.id === 'tdm'); if (gi >= 0) _msSelectedGM = gi; if (typeof window._msConfirm === 'function') { window._msConfirm(); return 'confirm map ' + mi; } } catch (e) { return 'err:' + e.message; } return 'none'; }, MAP));
     await sleep(2500);
@@ -498,17 +499,30 @@ const run = async () => {
     try { console.log('CLIPS ' + JSON.stringify(await page.evaluate(() => ThreeRenderer.libStats ? ThreeRenderer.libStats() : null))); } catch (e) {}
     try { const pb = await page.evaluate(() => (typeof ThreeRenderer !== 'undefined' && ThreeRenderer.perfBeacon) ? ThreeRenderer.perfBeacon(true) : null); await sleep(400);
       console.log('PERF BEACON: ' + perfPosts.length + ' lines posted to /api/perf' + (perfPosts.length ? ', sizes ' + perfPosts.map(x => x.length).join(' ') : '') + '\n  the last: ' + (pb ? JSON.stringify(pb).slice(0, 3000) : 'none')); } catch (e) { console.log('PERF BEACON not read ' + e.message); }
+    if (flag('evalend', false)) { const ej = String(flag('evalend', '')), js = ej.startsWith('@') ? fs.readFileSync(ej.slice(1), 'utf8') : ej;   // --evalend in the spell mode too
+      try { console.log('END ' + LABEL + ' ' + JSON.stringify(await page.evaluate((src) => { try { return (0, eval)(src); } catch (e) { return 'evalend failed ' + e.message; } }, js))); } catch (e) { console.log('END failed ' + e.message); } }
+    if (flag('shotend', false)) { try { await page.screenshot({ path: String(flag('shotend', '')) }); console.log('SHOT ' + String(flag('shotend', ''))); } catch (e) { console.log('SHOT failed ' + e.message.slice(0, 120)); } }   // --shotend in the spell mode too (after --evalend: the picture a scripted step left)
     console.log('SPELLS DONE'); console.log('ERRORS', JSON.stringify(errs.slice(0, 8))); console.log('LOGS', JSON.stringify(logs.slice(0, 20)));
     await browser.close();
     return;
   }
   await page.evaluate((post) => { window.EW_HQ_NO_POST = !post; window.EW_HQ_DEBUG = true; window.EW_DISABLE_CAST = true; window.EW_HQ_VARIANT = 'none'; }, !!flag('post', false));
   if (flag('pre', false)) await page.evaluate((js) => { try { eval(js); } catch (e) { console.log('[HQ] PROBE pre failed ' + e.message); } }, String(flag('pre', '')));
+  /* --loadprofile[=<file>]: THE LOAD's own profile, from the entry to the card's drop (the walk's profile starts after it) */
+  let cdpL = null;
+  if (flag('loadprofile', false)) { await page.evaluate(() => { window.__ewLoadF = 0; const f = () => { window.__ewLoadF++; (window.__ewRawRaf || requestAnimationFrame)(f); }; (window.__ewRawRaf || requestAnimationFrame)(f); });
+    cdpL = await context.newCDPSession(page); await cdpL.send('Profiler.enable'); await cdpL.send('Profiler.setSamplingInterval', { interval: 500 }); await cdpL.send('Profiler.start'); }
+  const tEnter = Date.now();
   await page.evaluate((room) => { window._hqEnter({ from: 'play', room }); }, room);
   lap('entering ' + room);
   const rdy = await fast.roomReady(page, { timeout: Number(flag('wait', 420000)) });
   if (!rdy.ok) console.log('ROOM NOT READY');
   lap('room ready');
+  if (cdpL) { const { profile: profL } = await cdpL.send('Profiler.stop'); await cdpL.detach(); const nF = await page.evaluate(() => window.__ewLoadF | 0);
+    const lf = flag('loadprofile', ''); if (typeof lf === 'string' && lf.length > 1) fs.writeFileSync(lf, JSON.stringify(profL));
+    console.log('THE LOAD ' + LABEL + ': ' + ((Date.now() - tEnter) / 1000).toFixed(1) + ' s from the entry to the card\'s drop, ' + nF + ' frames · ' + JSON.stringify(await page.evaluate(() => { try { return [ThreeRenderer.hq.dev.loadStats(), ThreeRenderer.hq.dev.freeze(), ThreeRenderer.hq.dev.seatCheck()]; } catch (e) { return String(e); } })).slice(0, 2600));
+    analyze(profL, nF);
+    if (flag('tree', false)) String(flag('tree', '')).split(',').filter(Boolean).forEach((t) => { const [fn, d] = t.split(':'); tree(profL, nF, fn, Number(d) || 2); }); }
   await page.evaluate(() => { for (const id of ['hqLoad', 'hqPrompt', 'hqStrip', 'hqToast']) { const h = document.getElementById(id); if (h) h.style.display = 'none'; } });
   if (AT.length >= 2 && isFinite(AT[0])) await page.evaluate((v) => { try { if (window._hqPauseDrop) window._hqPauseDrop(); if (window._hqResume) window._hqResume(); } catch (e) {} ThreeRenderer.hq.dev.teleport(v); }, { x: AT[0], z: AT[1], ground: true, y: 0.1, face: Number(flag('face', 180)), pitch: -0.18, fp: false, dist: 4.2 });
   if (flag('eval', false)) await page.evaluate((js) => { try { eval(js); } catch (e) { console.log('[HQ] PROBE eval failed ' + e.message); } }, String(flag('eval', '')));
@@ -591,6 +605,9 @@ const run = async () => {
       await fast.roomReady(page, { timeout: 240000 }); await sleep(15000);
       await strike('second');
     }
+    if (flag('shotend', false)) { try { await page.screenshot({ path: String(flag('shotend', '')) }); console.log('SHOT ' + String(flag('shotend', ''))); } catch (e) { console.log('SHOT failed ' + e.message.slice(0, 120)); } }   // --shotend / --evalend in the fight mode too
+    if (flag('evalend', false)) { const ej = String(flag('evalend', '')), js = ej.startsWith('@') ? fs.readFileSync(ej.slice(1), 'utf8') : ej;
+      try { console.log('END ' + LABEL + ' ' + JSON.stringify(await page.evaluate((src) => { try { return (0, eval)(src); } catch (e) { return 'evalend failed ' + e.message; } }, js))); } catch (e) { console.log('END failed ' + e.message); } }
     console.log('ERRORS', JSON.stringify(errs.slice(0, 8))); console.log('LOGS', JSON.stringify(logs.slice(0, 20)));
     await browser.close();
     return;
@@ -628,6 +645,11 @@ const run = async () => {
   const where = await page.evaluate(() => { try { const g = ThreeRenderer.hq.dev.playerGroup && ThreeRenderer.hq.dev.playerGroup(); return [ThreeRenderer.hq.room(), g ? +(g.position.x / 73).toFixed(1) : null, g ? +(g.position.z / 73).toFixed(1) : null]; } catch (e) { return String(e); } });
   console.log('WHERE ' + JSON.stringify(where));
   console.log('LENS ' + LABEL + '\n' + await page.evaluate(() => { try { return ThreeRenderer.perfLens.text(); } catch (e) { return 'lens failed ' + e.message; } }));
+  if (flag('steps', false)) {   // --steps=<file.js>: a walk run's end in steps. The file is cut at lines "// ---"; each part is evaluated (a Promise is awaited), printed as STEP <i>, and the page's picture is saved as <stepdir>/<label>-step<i>.png (--stepdir=<dir>, default the working directory)
+    const parts = fs.readFileSync(String(flag('steps', '')).replace(/^@/, ''), 'utf8').split(/^\/\/ ?---.*$/m), sdir = String(flag('stepdir', '.'));
+    for (let si = 0; si < parts.length; si++) { if (!parts[si].trim()) continue;
+      try { console.log('STEP ' + si + ' ' + JSON.stringify(await page.evaluate((src) => { try { return (0, eval)(src); } catch (e) { return 'step failed ' + e.message; } }, parts[si]))); } catch (e) { console.log('STEP ' + si + ' failed ' + e.message.slice(0, 200)); }
+      await page.waitForTimeout(1200); try { await page.screenshot({ path: path.join(sdir, LABEL + '-step' + si + '.png') }); } catch (e) { console.log('STEP ' + si + ' picture failed ' + e.message.slice(0, 120)); } } }
   if (flag('shotend', false)) { try { await page.screenshot({ path: String(flag('shotend', '')) }); console.log('SHOT ' + String(flag('shotend', ''))); } catch (e) { console.log('SHOT failed ' + e.message.slice(0, 120)); } }   // --shotend=<png>: the page's picture at the end of a walk run (a drawn run, no --nodraw)
   if (flag('evalend', false)) { const ej = String(flag('evalend', '')), js = ej.startsWith('@') ? fs.readFileSync(ej.slice(1), 'utf8') : ej;   // --evalend=<js | @file.js>: an expression read at the end of the run, printed as JSON
     try { console.log('END ' + LABEL + ' ' + JSON.stringify(await page.evaluate((src) => { try { return (0, eval)(src); } catch (e) { return 'evalend failed ' + e.message; } }, js))); } catch (e) { console.log('END failed ' + e.message); } }

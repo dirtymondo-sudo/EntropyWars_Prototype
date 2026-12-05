@@ -5069,3 +5069,231 @@ profile at Downtown (`--at=-45,60`, 94.6 ms of JS a frame there). What a walked 
     census 3.4 (not there with F3 closed).
   · The cloud's memory: the shell group is 14.3 GB and the whole city no longer fits with the models named a to e (two runs
     killed). The run that fits is in PLAYTEST_NOTES.md "THE PERF PROBE".
+
+## THE ROOM STANDS STILL FROM ITS FIRST FRAME + THE BIG ROOM IS MERGED UNDER ITS COVER (2026-12-05, the steady 60 thread, piece 10; mondo: "im fucking tired of getting like 45 fps and then the game randomly dipping to 12 fps" + "the game completely freezing for a few moments")
+His own entry into Disaster City, read off THE PERF BEACON (row 9, Firefox / Mac / WebGPU, walking in through the subway door):
+100 s at 5 to 8 FPS. The slow frames' JS, 61 s of one 79 s dip: the matrix walk 20.9 s, "scene: classic draws" 12.6 s, "sun
+shadow: classic draws" 6.6 s, the static batch 4.4 s, and 10 s of timers, the slowest named `_hqSeatTimer`. Five causes, each
+found again in the cloud profile of the load (`playtest_perf.js --loadprofile`):
+1. THE FREEZE armed 8 s after the card dropped, so every frame of a load walked every matrix of the room, and once armed a
+   count that changed (a model landed, a merge went live) walked its whole group again.
+2. A WALK THROUGH A DOOR kept its blink whatever stood behind the door: the cover lifted when the files were in and the looks
+   warm, and the static batch merged the city in the open room, 30,000 loose pieces drawn one by one in two passes meanwhile.
+3. Under the card, from the moment the files were in, every frame drew the whole room again while the passes and the warm-up
+   were still working on it.
+4. The seat pass (what stands on a table is set down on it) filed every mesh of the room into a new grid and cast a ray for
+   every tabletop after every model that landed: 1,342 tabletops and 38,652 meshes in the city, 0.7 to 1.1 s a run in the cloud.
+5. The settle's cap counted from the settle's first tick: in a room whose warm-up takes longer than 30 s the card dropped the
+   moment the warm-up ended, its looks still compiling and not one quiet frame counted.
+
+What changed:
+- **THE FREEZE FROM THE FIRST FRAME** (three-renderer.js `_hqFreezeTick`, `_hqFreezeWanted`, `_hqFzLate`): every group of the
+  room is frozen the frame the room's record is made, under the card too (it was `watchMs` after READY). While the room loads
+  and for `watchMs` after it is ready the late sweep runs FAST (the whole list every `HQ_FZ_FAST_MS` = 1 s, not every 12 s),
+  so a piece the loaders move after it joined is seen within a second. The console says once what it holds:
+  `[FREEZE] <room> frozen from its first frame: N groups, N still pieces, N movers, N placed once, N found moving late`.
+  While it loads the list of groups is asked every 30th frame (770 groups in the city: 0.19 ms a frame asked every frame).
+  Old rule: `window.EW_FZ_LATE` (set before the entry).
+- **THE COUNT IS NO MOVE** (`_hqFzUMW`, `_hqStillAdded`): a frozen group whose child count changed walked ALL of it once. Now
+  only the children it has not seen are walked (`fw.joined`, `fw.counts`), a piece hung on the group itself is counted by the
+  add hook (`fz.addN`: a leave and a join in one frame kept the count equal), and a mover that left its group is dropped from
+  the lists (it marked the group stale: a whole walk). Old rule: `window.EW_FZ_COUNT_WHOLE`.
+- **THE SECOND STRIKE** (`_hqFzUMW`'s late sweep, `_hqFzMovedOnce`): a still piece the sweep finds moved ONCE is placed (its
+  matrices, its sum, the recordings above it made again: a frozen group's recording does not hash matrices, so
+  `_ew_bunFree`), not made a mover for the rest of the visit; found moved again within three sweeps it is a mover, as before.
+  A load places hundreds of pieces after they joined (a model's fit, a seat): they were all movers for good.
+  Old rule: `window.EW_FZ_ONE_STRIKE`.
+- **THE BIG ROOM IS MERGED UNDER ITS COVER** (`_hqMergeFirst`, `_hqSettled`): on a walk through a door a room that is BIG (a
+  chunked terrain room, `_hqChunkBig`, or `HQ_MERGE_FIRST_N` = 1,200 top pieces in its shell and props) waits for its first
+  merge under the cover, as a card entry always did. A hallway keeps its blink (map.js turns a blink that lasts into the
+  card by itself, `HQ_WALK_BLINK_MS`). Old rule: `window.EW_HQ_WALK_BLINK_ALL`.
+- **NOTHING IS DRAWN WHILE THE ROOM SETTLES** (`_hqFrame`'s card hold, `H._cardHeld`, `HQ_CARD_HELD_SLICE_MS`): THE CARD HOLD
+  (one draw a second while the files land) now lasts while the settle has work of its own (its step is 'files', 'props',
+  'warm' or 'shaders'); every frame draws again for the settle's last step, the quiet frames it counts. A slow draw now
+  waits 9x its own time (it was 3x: a quarter of a load was draws of a room nobody sees). While no frame is drawn the static
+  batch and the warm-up take 60 ms a frame (24). The warm-up asks for a draw when it does not know its pass yet, and a page
+  that went straight into a room hangs the pass note at that room's first frame (`_ewCtxHook`).
+  Old rule: `window.EW_LOAD_DRAW_MERGING`.
+- **THE SEAT GRID KEPT + THE SEAT PASS IN SLICES** (`_hqSeatKept`, `_hqSeatFileTree`, `_hqSeatCells`, `_hqSeatOne`,
+  `_hqSeatTabletops`, `_hqSeatBusy`, `_hqSeatMoved`): the grid of what a tabletop can stand on is kept for the visit. A run
+  files what joined since the last one (THE FRONT DESK; a desk that lost count reads the room once and files only what is not
+  filed), and casts a ray only for the tabletops over a 4 m cell something was filed in or a seated piece moved in. A
+  tabletop whose own model landed is asked by name where it stands NOW (the loader sets a wall piece by its model's depth),
+  and a piece THE FREEZE's sweep finds moved after it was filed is filed again where it stands and what stands there asked
+  again. A merged mesh is not filed (`hq_batch` / `hq_inst` answer no ray, their pieces do), so a merge that goes live asks
+  nobody: that alone was a 0.85 to 1.1 s stop the moment the city's merge went live. A seated tabletop gets its matrices and
+  its recordings at once (`_hqFzMovedOnce`), and what stands on it is asked again. A run stops after 6 ms (40 under the card)
+  and hands the rest, lowest first, to the next run 50 ms (4) later; the card does not drop while a run is owed.
+  The check: `ThreeRenderer.hq.dev.seatCheck()` = what the OLD whole pass would move now and why (what each grid stands the
+  piece on); `seatCheck(true)` adds every tabletop's height (`ys`): two runs, old way and new, are compared by those.
+  Old way: `window.EW_HQ_SEAT_GRID_NEW` (a new grid and every tabletop, each run); `EW_HQ_SEAT_WHOLE` still = no grid.
+- **THE LOWER NEVER STANDS ON THE HIGHER** (`_hqSeatOne`): a tabletop took ANY surface within 0.3 m of its typed height,
+  another tabletop's too. A pile of books (each typed a step above the one under it, all over one spot: `districts/U.js`
+  `books`) stood on itself: the bottom book climbs onto the top of the one above, that one onto the bottom one, a book's
+  thickness a run. The old pass ran once a model that landed and stopped where the load stopped (the city's old way ends
+  with 16 books it would still move); the kept grid asks again what a seated piece moved and ran the piles to the 0.3 m
+  limit, 25 cm in the air (found by comparing the two ways' `ys`). A tabletop now stands on another tabletop only when
+  that one is typed LOWER: the author's order, one answer however many runs. Old rule: `window.EW_HQ_SEAT_ON_ANY`.
+- **THE CAP IS NO CLOCK ON A ROOM THAT MOVES** (`_hqGateTick`, `_hqSettled`: `S.capAt`, `S.busyAt`): the settle's cap (30 s and
+  300 frames) no longer drops the card on a 'props' or 'shaders' step that moved in the last 8 s (`HQ_SETTLE_MOVE_MS`: the
+  merge's own counts, the seat's rays, a look that landed; a step that begins has moved), and gives the quiet check 3 s and
+  45 frames after the settle's last work (`HQ_SETTLE_QUIET_MS`, `_FRAMES`). A step that stands still for 8 s is a stuck one
+  and is dropped as before; the gate's own cap (75 s with no progress) stands over all of it.
+  Old rule: `window.EW_HQ_SETTLE_CAP_OLD`.
+- **THE COLD RECORDING WAITS FOR ITS OWN PIPELINE** (`_ewBunTick`, `_ew_bunWait`): a recording that left a piece out because its
+  pipeline was still compiling was made again every frame until the pipeline stood. It keeps the pipelines it waits for and
+  is made again when one of them stands or failed, or after 2 s. A piece left out for the frame's build budget records
+  again the next frame, as before. Old rule: `window.EW_BUN_COLD_EVERY`.
+- **THE LOAD IN THE BEACON** (`_perfBeaconLoad`): a window that holds a room's entry sends `load`: `landed` / `ready` (ms from
+  the entry), `walk`, `cap` (which cap dropped the card, '' = none), `steps` (the settle's), `bat` (when the shell's and the
+  props' first merge went live), `held` (frames the card held without a draw), `fz` (from the first frame, placed once, found
+  late, groups), `seat` (runs, whole reads, ms, longest run), `mc` (colliders sent, built here, the thread's ms, its
+  longest), `cold` (recordings made again, waits for a pipeline). Read it in `perf_beacons.body` after his next entry.
+  `ThreeRenderer.hq.dev.loadStats()` = the same, live.
+Measured (the cloud: Chromium on a software GPU, WebGPU, about 2.5x slower than his Mac; Disaster City entered at Downtown,
+counts only, the models named a to c; an entry run is launched with `EW_PROBE_DRAW_LOAD=1`, PLAYTEST_NOTES.md), old way
+(every switch above set) against new:
+- CARD ENTRY, from the entry to the card's drop: 253.0 s -> 176.7 s. Files in at 128.8 -> 105.1 s; the first merge live
+  (shell / props) at 206.6 / 212.6 -> 125.3 / 126.3 s. The old way's card is dropped by the settle's cap with 46 looks
+  still compiling; the new one drops by itself (`cap: ''`).
+  The load's own profile, `_hqFrame` 159.8 -> 78.2 s: draws 85.6 -> 25.5, the matrix walk 31.6 -> 6.4, the static batch
+  15.7 -> 15.1, the gate (the warm-up) 12.8 -> 18.0 (it has the frames the draws had). Busy a frame of the load 205.0 ->
+  116.1 ms. Recordings made again for a cold pipeline 8,872 -> 944.
+- A WALK THROUGH A DOOR (his own entry; the probe's `--pre` sets `walk: true` on the entry): the old way lifts the cover at
+  215.9 s with the city unmerged, the first merge live 14 to 18 s AFTER it (224.6 / 227.9 s) in the open room (undrawn in
+  the cloud; drawn on his machine those are the 100 s at 5 to 8 FPS). The new way merges at 126.3 / 127.1 s under the cover
+  and lifts it at 180.8 s, by itself. `_hqFrame` in the load 130.4 -> 86.2 s (draws 74.7 -> 31.6, the matrix walk
+  22.2 -> 5.7).
+- The freeze: armed from the first frame, 770 groups, 23,000 still pieces, 1,740 movers, 17 pieces placed once, 16 found
+  moving late.
+- The seat pass: 0.7 to 1.1 s a run -> 129 to 178 runs, 3.1 to 5.4 s in all, the longest 71 to 121 ms (under the card:
+  40 ms of rays and a filing).
+- The seat's result, every tabletop's height, old way against new: the cafeteria's 24 identical. The city's 1,342
+  identical but for the book piles: the old way ends with 14 to 16 books it would still move, the new one with the piles at
+  their typed heights and nothing to move but one wall keypad both ways leave 12 mm off (its model's depth moves it after
+  its last ask; old).
+- The 60 s after the drop: 52.6 to 59.9 ms of JS a frame new, 54.5 old: the standing frame is not this piece.
+- A small room DRAWN on WebGPU (the cafeteria, 111 instanced batches, 24 tabletops), three runs each way: the new way's card
+  drops by itself 145 to 150 s after the entry (once at the gate's cap, 207 s, before the stuck-step fix below) and the
+  picture is whole every time. The old way's card is dropped by the gate's cap at 183 to 189 s with the looks still
+  compiling, and for 85 s more the picture has no tables, no chairs and no clock (the instance pass's recording leaves
+  them out until their pipelines stand; in one run the walker's body too, THE WHOLE BODY's gate). On the software GPU a
+  look compiles for tens of seconds while every frame draws; on a real GPU the same thing is a second of pop-in. The
+  table items stand at the same 24 heights both ways.
+- A slip of this piece found by that run and fixed in it: the cap's "quiet check" clause was true on every tick of a
+  'props' or 'shaders' step, so a step that stood still held the card until the gate's 75 s. A stuck step is now dropped
+  8 s after its last move, as written above.
+- ERRORS [] in every run.
+
+Found, not done:
+- The walked city frame after the cover: `_ngRender` is 26.6 of `_hqFrame`'s 41 ms in the cloud (projection walks, the
+  sun's pass, the recordings' check, the classic draws: piece 9's list). The next piece.
+- Draws under the card are still 25 to 32 s of the cloud's load: 44 draws of the unmerged city at 0.7 s each, kept for
+  the warm-up's pass and the quiet check. A warm-up that learns its pass from one small draw would save most of them.
+- The static batch is 15 s of the load: `_hqStackPrep` 6.3 s (the sheet stack) and `_hqBatchBuild` 6.7 s.
+- The gate's cap (75 s with no progress) does not count a look that lands as progress: a room whose looks take longer
+  than that to compile (the cloud's software GPU in a drawn room: 40 s a round) is dropped with them still compiling.
+- The wall keypad that seats on an arch 25 cm under its typed height (`psx_keypad_1`, a wall piece that is asked as a
+  tabletop).
+- His own entry: the beacon's `load` (rows above id 16) after his next walk into the city.
+
+## THE VALUES IN ONE BUFFER + THE HIDDEN GROUP KEEPS ITS RECORDING (2026-12-05, the steady 60 thread, piece 11; mondo: "Some spells are still laggy, especially combos and entropy strikes ... not being able to tell what the fuck just happened because the fps dropped")
+His own second strike of a fight, read off THE PERF BEACON before piece 8 (row 6): 13.6 ms of the game's JS a frame and
+28.5 ms a frame OUTSIDE it. The cloud cannot time that outside part (a software GPU in the page's own process), so this
+piece counted what the page asks of the browser's GPU side A FRAME (`playtest_perf.js --spells=strikes --gpucount`, the
+Shasta slopes arena, WebGPU): Firefox pays for each ask in its GPU process (a message, and for a buffer write a staging
+buffer made there).
+1. THE SENDS. A standing fight frame made 97 to 127 buffer writes (`queue.writeBuffer`), an Entropy Strike's frame 242 to
+   347, and about 260 of a strike's were ONE PIECE'S OWN VALUES each (its place, colour, opacity: 80 to 270 bytes). three
+   gives every drawn piece, in every pass, GPU buffers of its own for those values and sends each one by itself; a plain
+   value buffer (an array a shader reads, 1.5 to 3.7 KB) was sent again on every pass, 3 to 5 times a frame, unchanged.
+   A strike's effect is made of new pieces, so the same frame made 19 to 31 GPU buffers, destroyed 18 to 29 and made 17
+   to 25 bind groups (722 to 932 buffers let go a strike).
+2. THE ROOM RECORDED AGAIN AT THE HIT. A strike's void hides the whole room for its shot (`cineVoidEnter`: the world's
+   holder goes `visible = false`). The recordings' check RELEASED every hidden group, so the frame the room came back
+   (the blow lands) every group in view was marked anew and recorded again for the picture's camera and for the sun's:
+   270 groups a strike, about 500 recordings in the frames right after the void, 17 to 18 a frame averaged over the whole
+   action. Found with a `version` setter trap on the groups (the probe's `--pre`), which named the tick's first-marking
+   line, then a trap on `isBundleGroup` that named the release and the hidden holder (`horizonScenery`, by
+   `cineVoidEnter`). Piece 8's note "THE UNHOLY STRIKE RE-RECORDS THE ROOM, not looked into" was this.
+3. A fade in a walked room's fight (`_fwCut` / `_fwUncut`) changed a few hundred entries of a merged square's index and
+   sent the whole index again.
+
+**What changed** (three-renderer.js):
+- **THE VALUES IN ONE BUFFER** (`_ewGpuUboSlab`, `_ewUboAlloc`, `_ewUboFlush`, `_ewUboFrame`): every piece's value buffer
+  is a SLOT in a few big GPU buffers (slabs of 1 MB, slots of the device's uniform alignment, 256 bytes). A bind group
+  names the slab with the slot's offset and size (the game's wrap of `device.createBindGroup`). A value update is written
+  into the page's own copy of the slab AND ONLY IF IT DIFFERS from what the copy holds; right before each `queue.submit`
+  the changed pages (1 KB) of each slab go to the GPU as a few runs (runs join over 16 clean pages: a call costs more
+  than 16 KB copied). The GPU holds at every submit exactly what it held the old way: a `writeBuffer` issued before a
+  submit is in the buffer when that submit runs, both ways. A new piece takes a slot (no `createBuffer`), a freed one
+  gives it back at the next frame's start (no `destroy`, no late free), a slot met again is zeroed first (a new GPU buffer
+  is zeros). A buffer over 16 KB or not made of 4-byte words keeps its own GPU buffer (none met: `raw` 0). A recording
+  that still names a freed slot reads another piece's values for the frames until it is made again; the old way that was
+  a destroyed buffer and a refused pass. Old way: `window.EW_NO_UBO_SLAB = true` or `?ew_ubo=own` (before the renderer
+  is made). Counters: `ThreeRenderer.uboStats()` (`slabs`, `live`, `made`, `reuse`, `raw`, `upd`, `same`, `writes`, `kb`,
+  `flushes`, and `gq`: every `writeBuffer`, KB, `submit` and `createBuffer` of the page, counted both ways).
+- **THE HIDDEN GROUP KEEPS ITS RECORDING** (`_ewBunTick`): a group that is only HIDDEN (itself or a holder above it, still
+  in the scene) stays marked and keeps its recording. three does not walk into a hidden holder, so it is neither drawn
+  nor asked anything while away; it is woken (`_ew_bunDirty`), so its first shown frame checks it in full and records it
+  again only if something in it did change (a piece gone, a look freed: `_ew_bunFree`, other lamps). A group no longer in
+  the scene at all is released as before. The same rule keeps a parked room's recordings behind a fight. Old rule:
+  `window.EW_BUN_HIDE_RELEASE`.
+- **ONLY THE STRETCH THAT CHANGED** (`_ewAttrStretch`, `_fwCut`, `_fwUncut`): the cut names its stretch of the index
+  (three's update range) and only that is sent; a 2-byte index's stretch is widened to even ends (`writeBuffer` wants
+  4-byte steps); after anyone else's `needsUpdate` the whole array goes once. Old way: `window.EW_ATTR_WHOLE`.
+- **THE SENDS IN THE BEACON** (`_perfBeaconGq`): each window posts `gq` = a frame's buffer writes, KB written, submits,
+  GPU buffers made, the slab's runs, value updates and slots handed out (`slab` 0 = the old way). Read it beside `cpu`
+  and the frame's middle: it is the count his GPU process pays for.
+- The probe: the spell mode runs `--pre=<js>` and prints `--evalend=<js | @file>`; a walk run ends in `--steps=<file.js>`
+  (each step evaluated, a picture each); `ThreeRenderer.hq.dev.attrStretch` (PLAYTEST_NOTES "THE PERF PROBE").
+
+**Measured** (the cloud, WebGPU, the Shasta slopes arena, Entropy Strike human + unholy, each twice, undrawn; "old" = the
+same build with `EW_NO_UBO_SLAB`, and before the hidden rule):
+- A STANDING fight frame (the run's 300 frames outside an action): 96.6 -> 23.6 buffer writes a frame (the 4 s standing
+  sample: 71 -> 11), 6.5 -> 2.0 GPU buffers made.
+- A STRIKE'S frame (115 frames of four strikes): 274.4 -> 72.2 buffer writes a frame (by strike 242 to 302 -> 43 to 82),
+  GPU buffers made 31.0 -> 20.2. KB written 984 -> 1,103: the grass field's index is 850 KB a frame of it either way
+  (below), and the slab sends 316 KB a frame where the single writes sent 24 (whole pages, joined runs).
+- The slab in that fight: one slab, 1,450 to 1,600 slots live, 2,650 handed out over the run, 1,041 of them a freed slot
+  met again; a strike's frame takes 217 value updates (21 of them unchanged, sent nowhere) and sends 17.6 runs in 8.6 of
+  its 20 submits. `raw` 0 in every run.
+- The recordings made in a strike's frames: 18.0 -> 4.1 a frame; groups marked anew 9.2 -> 0 a frame (1,060 -> 0 over
+  the four strikes).
+- THE ROOM HIDDEN AND SHOWN, scripted and drawn on WebGPU (the Training Room, 149 groups: `cineVoidEnter`, 5 frames,
+  `cineVoidExit`, 6 frames): old way the marked groups go 149 -> 0 -> 149 and 153 recordings are made at the exit; new
+  way 149 -> 149 -> 149 and none. The same drawn minute made 5,129 buffer writes and 1,656 GPU buffers the old way, 880
+  and 757 the new.
+- The cloud's JS a frame did not move (a strike's middle 34 to 51 ms both ways, by the units in the fight: the probe's
+  roster is random a run). What this piece cuts is paid in the browser's GPU process, which the cloud does not have.
+- THE PICTURES (drawn on WebGPU, `/mnt/project-files/steady-60/`): `piece11-strike-human-webgpu.png` (the split screen),
+  `piece11-strike-unholy-webgpu.png`, `piece11-after-strike-webgpu.png` (the room back, the numbers, the blood),
+  `piece11-room-after-hidden-new-webgpu.png` against `…-old-webgpu.png` (the Training Room after the scripted void, both
+  whole), `piece11-cafeteria-webgpu.png` against piece 10's picture of the same room from the same spot (the old value
+  buffers): mean difference 0.56 of 255, the four quarters' brightness and spread equal within 0.2 %, 0.4 % of the
+  pixels differ (the walker's pose).
+- THE STRETCH, by hand and drawn on WebGPU (the cafeteria walked: 163 merged squares, 893 pieces, 281 KB of index; the
+  probe's `--steps`): every second piece of every square cut out of its index, a quarter more on a later frame, then all
+  752 put back: 1,341 stretches sent, 163 whole indexes (each square's first cut), the cut pieces gone from the picture
+  and every one back at the end (`piece11-stretch-cut-webgpu.png`, `piece11-stretch-back-webgpu.png`). TWO FIGHTS IN
+  THE SUBWAY (undrawn, counted) cut nothing (`stretch` [0, 0]: the walker stood in the open), so a real fight's own cut
+  was not met in a run; the function it calls was, with the same arguments. The merged squares met had 4-byte indexes:
+  the 2-byte widening ran in no run.
+- ERRORS [] in every run.
+
+**Found, not done** (the next cuts of a strike, measured in the same runs):
+- THE GRASS FIELD'S ORDER AT EVERY CAMERA TURN: the board's field draws its tufts far to near (they write no depth) and
+  sorts them again when the camera has turned 10 degrees: the whole index, 5.7 MB in the Shasta arena, sent again 4 times
+  a strike (every cut of the shot) and at every 10 degrees of a turn by hand. Kept orders by direction (one index a
+  22.5 degree bucket, made at its first use, the last few kept) would send each once a fight.
+- A MANY-PART UNIT IS 80 TO 160 DRAWS A FRAME: the seraphim's 36 loose meshes each draw as body, outline hull and x-ray
+  twin: 79 of a standing frame's 165 draws, 162 of a strike frame's 490. Its loose parts joined into one skinned mesh a
+  look (each part wholly weighted to the bone it hangs on) would be 3 to 9.
+- THE STRIKE'S OWN PIECES: about 50 flat planes a frame, each its own draw and its own geometry buffers made new
+  (19 to 20 `createBuffer` a frame left, with the lightning's MeshLine bolts), and 41 instanced attribute writes a frame
+  from the effect batches (each attribute its own buffer).
+- The JS of a strike in the cloud did not move with this piece (51 and 34 to 40 ms a frame middle, old and new): it is
+  the draws. `getImageData` for the plates' canvases is 16 % of a strike's JS, `_occComputeBlockers` 10 %.
+- At a fight's start the room's groups are recorded about 2,100 times over (pieces landing change a group's list,
+  the lamps arriving re-record every group): under the card, not looked into.
+- His own numbers: the beacon's `gq` and the frame's middle in rows above id 16, after his next fight.
