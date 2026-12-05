@@ -41099,7 +41099,8 @@
             }
             /* a cast aimed at a body the rig named by its square only (a grapple to a foe, a link to an ally): that body is
                the hit's when nothing else is */
-            if (!hits.some(b => b.id !== G.casterId)) {
+            const noHit = !hits.some(b => b.id !== G.casterId);
+            if (noHit || ((ph === 'hit' || all) && G.aimFriend !== false)) {
                 if (G.aimId === undefined) {
                     /* found once a shot: the unit on the square the cast was committed at (a self cast's rig names the caster),
                        else the unit on the rig's own target square */
@@ -41109,7 +41110,17 @@
                     if (A && A.casterId === G.casterId && performance.now() - A.at < 15000) G.aimId = at(A.x, A.y);
                     if (G.aimId == null && tt) G.aimId = (tt.id != null && tt.id !== G.casterId) ? tt.id : at(tt.x, tt.y);
                 }
-                if (G.aimId != null) { const b = body(G.aimId, 'h'); if (b) { b.aim = true; hits.push(b); } }
+                if (noHit) { if (G.aimId != null) { const b = body(G.aimId, 'h'); if (b) { b.aim = true; hits.push(b); } } }
+                else {
+                    /* THE THROWN ALLY (mondo 12-05, Fifty Times Its Weight / Suplex): a cast at an ALLY that hurts foes (the
+                       ally is thrown at them) keeps the ally in the hit frame, first: it is what flies and lands. Before, the
+                       hit frame held only the hurt foe and the ally left the picture */
+                    if (G.aimFriend === undefined) {
+                        const c = units.find(x => x.id === G.casterId), a = G.aimId != null ? units.find(x => x.id === G.aimId) : null;
+                        G.aimFriend = !!(c && a && a.player === c.player && a.id !== c.id);
+                    }
+                    if (G.aimFriend && !hits.some(b => b.id === G.aimId)) { const b = body(G.aimId, 'h'); if (b) { b.aim = true; hits.unshift(b); } }
+                }
             }
             /* a cast at an EMPTY square (a summon, a thing set down, a door opened there, a dash to it): the square is a
                subject too. Through the cast it is in the frame while that costs little; at the hit beat, with no body hit,
