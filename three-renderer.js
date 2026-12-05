@@ -138,17 +138,18 @@ const ThreeRenderer = (function () {
             'EW_SC_WARM_IN_PLAY EW_SEDAN_IDLE EW_SEDAN_IDLE_AT EW_SHADOW_CHUNK_ALL EW_SHADOW_KEY_EVERY EW_SHADOW_REACH_LOOSE EW_SHADOW_REACH_OFF EW_SHAPE_EARS ' +
             'EW_SHAPE_HEADS EW_SHEET_ANY_DENSITY EW_SHEET_REAL_SIZE EW_SHOW_DIAG EW_SH_SHOW EW_SH_WARM EW_SIM_CLOCK_BUDGET_MS EW_SIM_DOM_RENDER_MS EW_SIM_NO_RENDER ' +
             'EW_SIM_VIRTUAL_CLOCK EW_SLASH_TEX_NEW EW_SOFT_CANVAS EW_SPELL_WEAPON EW_SPSA_HOLD_GATE EW_SPSA_NO_AUTO_GATE EW_SPSA_NO_PROMOTE EW_STYLE_MASK_PROPS ' +
-            'EW_SUN_SMOOTH EW_SUPER_RACES EW_SYNC_PIPES EW_TERRAIN_ALL_SAMPLES EW_TERRAIN_COLORS EW_TERRAIN_LAVA_UNMERGED EW_TEXT_LIB EW_TIMER_WATCH_OFF ' +
-            'EW_TP_CHECK EW_TRAIN_KEYS EW_TURBO_FRAME_MS EW_UNITS_WHOLE EW_WALK_KEEP_UNITS EW_WALK_STYLES EW_WARM_COMPILE EW_WARM_FAKE EW_WARM_FLY_ALL ' +
-            'EW_WARM_NO_RESTART EW_WARM_OWN_CTX EW_WARM_RAW_LAMPS EW_WEAPONS EW_WEAPON_STYLE EW_WEAR_BANDS EW_WEAR_GROUPS EW_WEAR_LAYER_OF EW_WEAR_SHELVES ' +
-            'EW_WEAR_SLOTS EW_WHY_PASS EW_WINGS_STYLES EW_WORLD_MODE EW_WORLD_STAB EW_WPN_TWEAK EW_ZSEP_LAST EW_ZW_SPRITES EW_mapsForRace EW_racesForBiome').split(' ');
+            'EW_SUN_SMOOTH EW_SUPER_RACES EW_SWEEP_REBUILDS_ALL EW_SYNC_PIPES EW_TERRAIN_ALL_SAMPLES EW_TERRAIN_COLORS EW_TERRAIN_LAVA_UNMERGED EW_TEXT_LIB ' +
+            'EW_TIMER_WATCH_OFF EW_TP_CHECK EW_TRAIN_KEYS EW_TURBO_FRAME_MS EW_UNITS_WHOLE EW_WALK_ALL_HOLDERS EW_WALK_KEEP_UNITS EW_WALK_STYLES EW_WARM_COMPILE ' +
+            'EW_WARM_FAKE EW_WARM_FLY_ALL EW_WARM_NO_RESTART EW_WARM_OWN_CTX EW_WARM_RAW_LAMPS EW_WEAPONS EW_WEAPON_STYLE EW_WEAR_BANDS EW_WEAR_GROUPS ' +
+            'EW_WEAR_LAYER_OF EW_WEAR_SHELVES EW_WEAR_SLOTS EW_WHY_PASS EW_WINGS_STYLES EW_WORLD_MODE EW_WORLD_STAB EW_WPN_TWEAK EW_ZSEP_LAST EW_ZW_SPRITES ' +
+            'EW_mapsForRace EW_racesForBiome').split(' ');
         for (var i = 0; i < names.length; i++) {
             var k = names[i];
             try { if (k && !(k in window)) Object.defineProperty(window, k, { value: undefined, writable: true, configurable: true, enumerable: false }); } catch (e) {}
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-05 the values in one buffer';
+    var _EW_TR_STAMP = '12-05 the kept walk list';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -12470,8 +12471,11 @@ const ThreeRenderer = (function () {
         }
         mesh.geometry.dispose();
     }
+    var _rbStat = { hard: 0, soft: 0, deco: 0, log: [] };
+    function _rbNote(k) { var L = _rbStat.log; L.push(k + '@' + (performance.now() / 1000).toFixed(1)); if (L.length > 24) L.shift(); }   // (the last 24: which re-read ran when, for a probe)   // how often the board's objects were built again whole / as a landing, and its decorations (ThreeRenderer.rebuildStats(), a probe's read)
     function rebuildTerrainDecorations() {
         if (!objectGroup) return;
+        _rbStat.deco++; _rbNote('grass');
         /* Clear old decorations */
         if (_terrainDecoGroup) {
             objectGroup.remove(_terrainDecoGroup);
@@ -12809,7 +12813,7 @@ const ThreeRenderer = (function () {
 
     function rebuildObjects(soft) {
         if (!objectGroup) return;
-        soft = soft === true;   // THE LANDING REBUILDS ONLY THE OBJECTS: true = only files landed since the last run
+        soft = soft === true; if (soft) _rbStat.soft++; else _rbStat.hard++; _rbNote(soft ? 'soft' : 'hard');   // THE LANDING REBUILDS ONLY THE OBJECTS: true = only files landed since the last run
         /* THE VANISHING DEPLOYABLES (2026-09-15): this pass used to strip EVERY
            child of objectGroup but the turrets — the wards, mirrors, doors,
            seeds, bombs, decoys and gates too — while deployableMeshes kept
@@ -50198,6 +50202,19 @@ const ThreeRenderer = (function () {
             list.push({ url: 'r|' + r, at: ue.at || 0, bytes: ue._ew_mmBytes || 0, loading: !!ue.loading, failed: !!ue.failed, one: !!keep[r] || r.indexOf('/characters/creator/') >= 0, x: false, live: hit });
         }
     }
+    /* THE SWEEP KEEPS THE BOARD'S GRASS AND ITS UNITS (2026-12-05, the steady 60 thread, piece 12; a strike's profile: a frame of
+       348 ms at its end, 141 of them the board's whole grass field grown again). Every sweep that dropped a file marked the
+       board's objects dirty, and a dirty board is built again WHOLE: every object, every unit stood again, the terrain
+       decorations and the grass field (the field alone: 140 ms in the cloud on the Shasta arena, its 5.7 MB sent again). In a
+       match off the walk THE MENU SWEEP runs every 20 s while the sum is over the budget, in a fight on the walk the walk's
+       own budget every 16 to 26 s: a freeze every time one found a file to drop. A drop takes only files nothing drawn
+       wears, so nothing on the board changed: the objects are read again the way a LANDED file reads them (rebuildObjects
+       (true): the units and the decorations stay). Old way: window.EW_SWEEP_REBUILDS_ALL. */
+    function _mmObjectsReread() {
+        if (typeof window !== 'undefined' && window.EW_SWEEP_REBUILDS_ALL) _objectsDirty = true; else _objectsLanded = true;
+        _mmRereadN++; _rbNote('sweep');
+    }
+    var _mmRereadN = 0;
     /* THE ROOM GIVES ITS FILES BACK WHEN YOU LEAVE (2026-11-15, mondo: "crashed going into camelot from the woods clearing"; the
        session before it held 5.5 GB of Disaster City). The budget only ran while a room stood ready, so between rooms nothing was
        dropped: the city's files were still held while the Woods loaded, and the Woods' while Camelot loaded. When a room is left
@@ -50218,7 +50235,7 @@ const ThreeRenderer = (function () {
         var go = _mmPick(list, Date.now(), 0, tot - cap * 0.5, 100000), before = _mmFreed;
         _mmWornRef = live.worn || null;   // THE BITMAPS GO WITH THE FILE: what is still worn keeps its pictures   // down to half the budget: the next room loads on top of what is kept
         go.forEach(function (k) { if (k.slice(0, 2) === 'r|') _mmRigEvict(k.slice(2)); else _mmEvict(k); });
-        if (go.length) { _objectsDirty = true; try { console.log('[ThreeRenderer] THE MEMORY BUDGET: left the room over the budget, ' + go.length + ' file(s) nothing wears dropped (' + ((_mmFreed - before) / 1048576).toFixed(0) + ' MB)'); } catch (x) {} }
+        if (go.length) { _mmObjectsReread(); try { console.log('[ThreeRenderer] THE MEMORY BUDGET: left the room over the budget, ' + go.length + ' file(s) nothing wears dropped (' + ((_mmFreed - before) / 1048576).toFixed(0) + ' MB)'); } catch (x) {} }
         return go.length;
     }
     /* THE DROPS SPREAD (2026-11-18, spikes thread: mondo's F3 "tick: memory budget 91 ms" and 36 ms frames): a sweep that found files to drop
@@ -50242,7 +50259,7 @@ const ThreeRenderer = (function () {
         }
         /* (12-04: the board's objects are read again ONCE, when the last drop of a sweep is done; it was once a drop, and since THE
            PARKED ROOM IS IN USE the drops run in a fight's frames too: 12 frames of rebuildObjects for 24 files) */
-        if (_mmDrained && !_mmQueue.length) { _mmDrained = false; _objectsDirty = true; }
+        if (_mmDrained && !_mmQueue.length) { _mmDrained = false; _mmObjectsReread(); }   // THE SWEEP KEEPS THE BOARD'S GRASS AND ITS UNITS
     }
     function _mmTick(H, now) {
         if (_mmQueue.length) { var tq = _lensOn() ? performance.now() : 0; _mmDrain(); _lensSub('memory: drops', tq); }
@@ -50297,7 +50314,7 @@ const ThreeRenderer = (function () {
             return;
         }
         go.forEach(function (k) { if (k.slice(0, 2) === 'r|') { _mmRigEvict(k.slice(2)); rigN++; } else _mmEvict(k); });
-        if (go.length) { _objectsDirty = true; try { console.log('[ThreeRenderer] THE MEMORY BUDGET: ' + go.length + ' idle model(s) dropped (' + (_mmFreed / 1048576).toFixed(1) + ' MB so far)'); } catch (x) {} }
+        if (go.length) { _mmObjectsReread(); try { console.log('[ThreeRenderer] THE MEMORY BUDGET: ' + go.length + ' idle model(s) dropped (' + (_mmFreed / 1048576).toFixed(1) + ' MB so far)'); } catch (x) {} }
     }
     /* ══ THE LAB SWEEP (2026-10-30, mondo: "the balance lab and ai training is always freezing and crashing ... I want to run it
        and leave it") ══ The budget above only ran in the walk, and the unit models (_unitGlbCache) were never dropped at all. A lab
@@ -50415,7 +50432,7 @@ const ThreeRenderer = (function () {
         var go = _mmPick(list, t, LAB_IDLE_MS, tot - cap * MM_FLOOR, LAB_MAX);
         _mmWornRef = live.worn || null;   // THE BITMAPS GO WITH THE FILE: what a drawn thing still wears keeps its pictures (was the last walk's set)
         go.forEach(function (k) { if (k.charAt(0) === 'm') _mmEvict(k.slice(2)); else _mmRigEvict(k.slice(2)); });
-        if (go.length) { _objectsDirty = true; try { console.log('[ThreeRenderer] ' + (menu ? 'THE MENU SWEEP: ' : 'THE LAB SWEEP: ') + go.length + ' idle model(s) dropped (' + (_mmFreed / 1048576).toFixed(1) + ' MB so far)'); } catch (x) {} }
+        if (go.length) { _mmObjectsReread(); try { console.log('[ThreeRenderer] ' + (menu ? 'THE MENU SWEEP: ' : 'THE LAB SWEEP: ') + go.length + ' idle model(s) dropped (' + (_mmFreed / 1048576).toFixed(1) + ' MB so far)'); } catch (x) {} }
     }
     /* the readout's line: MEM <misc + rigs> / <budget> MB */
     function _mmLine() {
@@ -61131,6 +61148,42 @@ const ThreeRenderer = (function () {
             }
             return (g._ew_mkIdx = { n: ch.length, at: now, an: an, ep: mkEpoch, list: list, ms: ms });
         }
+        /* THE WALK'S OWN LIST (2026-12-05, the steady 60 thread, piece 12; mondo walking Disaster City at 39 FPS: "There is no reason
+           the game should ever dip below 60fps"). Every pass of the picture and of the sun's shadow walked 9,400 objects of the city
+           to find the few hundred that draw: 6,150 of them are HOLDERS THAT HOLD NOTHING THAT DRAWS (a prop's holder whose pieces
+           went to a chunk, to the instance pass or were never loaded), each a visit through four functions, twice a frame. In the
+           cloud the two walks were 11.7 ms of the city's 45 ms of frame code.
+           A plain holder with over 32 children keeps a LIST OF ITS CHILDREN WHOSE SUBTREE HOLDS ANYTHING a pass could want (a mesh,
+           a line, points, a sprite, a light, a LOD, a recorded group, a clipping group, a chunk) and the walk visits only those, in
+           their order, with the render order three would have handed them. A child's answer (`_ew_wfB`: nothing in it) is kept
+           on the child and only ADDING can change it: the add hook (_ewAddCount) clears it on every holder above the place
+           something lands and marks the lists above it; the two places that hang a piece without `add` (the fight in a walked
+           room: _fwMove and the way home) call _ewWfTouch. A list is made again when its holder's children changed (count, the
+           array itself) or it was marked: one read a child, the answers kept. A listed child that is hidden is not handed on
+           either (three leaves it at its first line). Old way: window.EW_WALK_ALL_HOLDERS. The audit: ThreeRenderer.hq.dev.
+           walkCensus() (`wrong` = a kept answer that is no longer true: 0). */
+        function wfBare(o) {
+            if (o.isMesh === true || o.isLine === true || o.isPoints === true || o.isSprite === true || o.isLight === true || o.isLOD === true || o.isBundleGroup === true || o.isClippingGroup === true || o._ew_bun != null || o._ew_ckFar != null) return false;
+            var ch = o.children;
+            for (var i = 0; i < ch.length; i++) if (!wfBare(ch[i])) return false;
+            return true;
+        }
+        function walkFile(g) {
+            var I = g._ew_wf, ch = g.children;
+            if (I !== undefined && I.ch === ch && I.n === ch.length && g._ew_wfDirty !== true) return I;
+            var list = (I !== undefined && I.it === 0) ? I.list : [];   // (a list being walked right now is left as it is)
+            list.length = 0;
+            for (var i = 0; i < ch.length; i++) {
+                var c = ch[i], b = c._ew_wfB;
+                if (b === undefined) b = c._ew_wfB = wfBare(c);
+                if (b !== true) list.push(c);
+            }
+            if (I === undefined) I = g._ew_wf = { ch: ch, n: ch.length, list: list, it: 0 };
+            else { I.ch = ch; I.n = ch.length; I.list = list; }
+            g._ew_wfDirty = false;
+            _ewWf.made++;
+            return I;
+        }
         /* THE BARE BONES (2026-11-19, mondo's second Firefox profile: three's `_projectObject` + this wrapper ~2.5 ms a frame over the
            mask, shadow and scene passes, "Walk visits: scene 3.0K, sun shadow 3.0K, mask 5.0K"): every pass walks each bone of every
            visible body, though a bone draws nothing. A bone whose subtree holds only bones and plain Object3Ds (no held gear, hat,
@@ -61205,6 +61258,15 @@ const ThreeRenderer = (function () {
                     _ewBun.maskShort = (_ewBun.maskShort | 0) + (object.children.length - ML.length);
                     return;
                 }
+            }
+            /* THE WALK'S OWN LIST: a big plain holder hands on only the children that hold something a pass could want */
+            if (object.children.length > 32 && object.visible !== false && (object.isGroup === true || object.type === 'Object3D' || object.isScene === true) && object.isBundleGroup !== true && object.isClippingGroup !== true && !(this._ew_maskList != null && object === this._ew_maskListSc) && !window.EW_WALK_ALL_HOLDERS) {
+                var WF = walkFile(object), WL = WF.list;
+                var wgo = (object.isGroup === true && object.layers.test(camera.layers)) ? object.renderOrder : groupOrder;
+                WF.it++;
+                try { for (var wq = 0; wq < WL.length; wq++) { var wc = WL[wq]; if (wc.visible !== false) this._projectObject(wc, camera, wgo, renderList, clippingContext); } } finally { WF.it--; }   // (a hidden child: every step of the walk leaves it at once, so it is not handed on; no parent test: a warm-up's stand-in list holds pieces that hang elsewhere, _ewRigWarmKids)
+                _ewWf.skip += WF.n - WL.length;
+                return;
             }
             if (object.isBundleGroup === true) {
                 /* a side render (the post's model mask: two layer passes into one target, one camera) would replay the first
@@ -66590,7 +66652,7 @@ const ThreeRenderer = (function () {
         } else if (D.st) { D.st.calm = true; if (t0 - D.st.lastAt > 1500) _dipClose(D, now); }
         D.prev = { cpu: now - t0, parts: F ? F.parts : null, sub: F ? F.sub : null, c: _dipCounters(), bn: D.fb };
         D.lastT0 = t0;
-        if (!loadNow) { try { _perfBeaconFrame(t0, now - t0, F); } catch (ePb) {} }   // THE PERF BEACON
+        if (!loadNow) { try { _perfBeaconFrame(t0, now - t0, F); if (!_perfBeaconOff()) _pbTailPing(performance.now()); } catch (ePb) {} }   // THE PERF BEACON (+ THE FRAME'S TAIL)
     }
     /* THE STEADINESS, THE RHYTHM, THE CAUSES (2026-11-23, mondo: "60 fps is useless if there are still moments where it drops
        consistently. Anything you can add to the f3 loadout that would help nail those issues down?"). Read when the text is made:
@@ -66689,7 +66751,7 @@ const ThreeRenderer = (function () {
     function _perfBeaconFrame(t0, cpu, F) {
         var B = _pb, mode = _hq ? 'walk' : 'battle';
         if (B.t0 && mode !== B.mode) _perfBeaconSend(true);   // the walk and the fight are told apart
-        if (!B.t0) { B.t0 = t0; B.mode = mode; B.c0 = _dipCounters(); B.dipN = _dip.n; B.frames = 0; B.cpu = 0; B.worstCpu = 0; B.parts = {}; B.ros0 = { whole: _unitStand.whole, part: _unitStand.part, built: _unitStand.built, kept: _unitStand.kept }; B.g0 = _perfBeaconGq(); }
+        if (!B.t0) { B.t0 = t0; B.mode = mode; B.c0 = _dipCounters(); B.dipN = _dip.n; B.frames = 0; B.cpu = 0; B.worstCpu = 0; B.parts = {}; B.ros0 = { whole: _unitStand.whole, part: _unitStand.part, built: _unitStand.built, kept: _unitStand.kept }; B.g0 = _perfBeaconGq(); B.tl0 = [_pbTail.sum, _pbTail.n, _pbTail.late]; _pbTail.worst = 0; }
         B.frames++; B.cpu += cpu; if (cpu > B.worstCpu) B.worstCpu = cpu;
         var M = F && F.parts, S = F && F.sub, k;
         if (M) for (k in M) B.parts[k] = (B.parts[k] || 0) + M[k];
@@ -66721,6 +66783,28 @@ const ThreeRenderer = (function () {
             if (H.ready && H.batch && H.batch.livedAt && (!H.batchP || H.batchP.livedAt || H.batchP.phase === 'off')) H._pbLoadDone = true;
         } catch (e) { o = null; }
         return o;
+    }
+    /* THE FRAME'S TAIL IN THE BEACON (2026-12-05, the steady 60 thread, piece 12). His rows read: a frame comes every (the game's JS +
+       about 7.5 ms), walking or fighting, and nothing in the page said what the 7.5 ms are. At each frame's end the page posts
+       itself a message (a MessageChannel: the next free moment of the main thread). When it comes back BEFORE the next frame
+       ends, the time since the frame's end is the frame's TAIL: what the main thread still did for that frame after the game's
+       JS (the browser's own style, layout and paint of the HUD, its hand-over of the frame's GPU calls). When the next frame
+       ends first, the frame is counted LATE: the main thread found no free moment between two frames (it is the limit, not
+       the GPU and not the screen). `tl` in each window: [mean tail ms, tails timed, frames late, worst tail ms]. Read it beside
+       `cpu` and `mid`: mid = cpu + tail + waiting. One message a frame. Off with the beacon. */
+    var _pbTail = { ch: null, pend: false, stale: false, endAt: 0, sum: 0, n: 0, late: 0, worst: 0 };
+    function _pbTailBack() {
+        var T = _pbTail, st = T.stale; T.pend = false; T.stale = false;
+        if (st) return;
+        var d = performance.now() - T.endAt; T.sum += d; T.n++; if (d > T.worst) T.worst = d;
+    }
+    function _pbTailPing(endAt) {
+        var T = _pbTail;
+        if (T.ch === null) { try { T.ch = new MessageChannel(); T.ch.port1.onmessage = _pbTailBack; } catch (e) { T.ch = false; } }
+        if (!T.ch) return;
+        if (T.pend) { T.late++; T.stale = true; return; }   // the last frame's message has not come back: no free moment between the two
+        T.pend = true; T.endAt = endAt;
+        T.ch.port2.postMessage(0);
     }
     /* THE SENDS IN THE BEACON (2026-12-05, piece 11): the calls into the browser's GPU side over the window, A FRAME: buffer writes
        (`queue.writeBuffer`), KB written, submits (one a pass), GPU buffers made, and of THE VALUES IN ONE BUFFER the runs it sent,
@@ -66766,6 +66850,7 @@ const ThreeRenderer = (function () {
                 ros: B.ros0 ? { whole: _unitStand.whole - B.ros0.whole, part: _unitStand.part - B.ros0.part, built: _unitStand.built - B.ros0.built, kept: _unitStand.kept - B.ros0.kept } : null
             };
             var ld = _perfBeaconLoad(t0); if (ld) out.load = ld;
+            if (B.tl0 && _pbTail.ch) { var tlN = _pbTail.n - B.tl0[1]; out.tl = [tlN ? Math.round((_pbTail.sum - B.tl0[0]) / tlN * 100) / 100 : 0, tlN, _pbTail.late - B.tl0[2], Math.round(_pbTail.worst * 10) / 10]; }   // THE FRAME'S TAIL
             if (B.g0) { var g1 = _perfBeaconGq(), gF = B.frames, gd = function (gi) { return Math.round((g1[gi] - B.g0[gi]) / gF * 10) / 10; }; out.gq = { wb: gd(0), kb: gd(1), sub: gd(2), cb: gd(3), runs: gd(4), upd: gd(5), made: gd(6), slab: _ewUbo ? _ewUbo.slabs.length : 0 }; }
         } catch (e) { out = null; }
         if (!out) return;
@@ -114015,6 +114100,43 @@ const ThreeRenderer = (function () {
        the instance pass is dropped as it always was. Off: window.EW_HQ_NO_CHUNK_CULL (every group drawn). */
     /* every Object3D.add, counted (one increment): THE STILL CHUNKS re-walk an out chunk's matrices only on a frame something joined */
     var _ewAddN = 0;
+    /* THE WALK'S OWN LIST (the projection wrapper, _ewBunWrap's neighbour): its counts, and the call for a piece hung WITHOUT `add` */
+    var _ewWf = { made: 0, skip: 0 };
+    function _ewWfTouch(o) { for (var q = o, d = 0; q && d < 256; q = q.parent, d++) { if (q._ew_wfB === true) q._ew_wfB = undefined; if (q._ew_wf !== undefined) q._ew_wfDirty = true; } }
+    /* THE WALK'S CENSUS (dev, the probe: ThreeRenderer.hq.dev.walkCensus()): who a pass of the picture visits in the walked room, by
+       kind and by the holders they hang under (three levels of names); `all` = as if no list were kept. One whole read, by hand only. */
+    function _ewWalkCensus(all, battle) {
+        var H = _hq || ((_fw !== null && _fw.on) ? _fw.H : null), sc = battle ? scene : (H && H.scene); if (!sc) return null;   // (`battle` = the fight's own scene)
+        var out = { visits: 0, hidden: 0, batchHidden: 0, bareHolders: 0, holders: 0, drawables: 0, bones: 0, bonesSkipped: 0, lights: 0, recorded: 0, listSkipped: 0, hiddenSkipped: 0, lists: 0, wrong: 0, by: null }, by = {};
+        function bare(o) { if (o.isMesh || o.isLine || o.isPoints || o.isSprite || o.isLight || o.isLOD || o.isBundleGroup || o.isClippingGroup || o._ew_bun != null || o._ew_ckFar != null) return false; for (var i = 0; i < o.children.length; i++) if (!bare(o.children[i])) return false; return true; }
+        _hqBatchDraw++;
+        try {
+            (function w(o, path, dep) {
+                if (o.isBone === true && o._ew_bbV === true && o._ew_bbN === _ewAddN) { out.bonesSkipped++; return; }
+                out.visits++;
+                var B = by[path] || (by[path] = { at: path, visits: 0, hidden: 0, bare: 0, draw: 0 });
+                B.visits++;
+                if (o.visible === false) { out.hidden++; B.hidden++; if (o._ew_bRec) out.batchHidden++; return; }
+                if (o.isBundleGroup === true) { out.recorded++; return; }
+                if (o.isMesh || o.isLine || o.isPoints || o.isSprite) { out.drawables++; B.draw++; }
+                else if (o.isBone) out.bones++;
+                else if (o.isLight) out.lights++;
+                else { out.holders++; if (bare(o)) { out.bareHolders++; B.bare++; } }
+                var ch = o.children, np = dep < 3 ? path + '/' + (o.name || o.type) : path;
+                /* as the walk does: a big plain holder leaves out the children whose kept answer says nothing in them draws; `wrong` = a kept answer that is no longer true (must be 0) */
+                var big = !all && ch.length > 32 && (o.isGroup === true || o.type === 'Object3D' || o.isScene === true) && o.isClippingGroup !== true && !window.EW_WALK_ALL_HOLDERS, sk0 = out.listSkipped;
+                for (var i = 0; i < ch.length; i++) {
+                    var c = ch[i];
+                    if (big && c._ew_wfB === true) { out.listSkipped++; if (!bare(c)) out.wrong++; continue; }
+                    if (big && c.visible === false) { out.hiddenSkipped++; continue; }
+                    w(c, np, dep + 1);
+                }
+                if (out.listSkipped > sk0) out.lists++;
+            })(sc, '', 0);
+        } finally { _hqBatchDraw--; }
+        out.by = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.visits - a.visits; }).slice(0, 24);
+        return out;
+    }
     function _ewAddCount() {
         if (typeof THREE !== 'undefined' && THREE.Object3D && !THREE.Object3D.prototype._ew_addHookR) {
             var P = THREE.Object3D.prototype, add = P.add;
@@ -114024,6 +114146,7 @@ const ThreeRenderer = (function () {
                 /* THE ADD'S OWN GROUP (2026-11-15): the bundle group this lands under (and the one it leaves) is checked this
                    frame; the others keep their quiet turn (was: any add anywhere had every group of the city checked) */
                 for (var q = this, d = 0; q && d < 32; q = q.parent, d++) if (q._ew_bun) q._ew_bunDirty = true;
+                for (q = this, d = 0; q && d < 256; q = q.parent, d++) { if (q._ew_wfB === true) q._ew_wfB = undefined; if (q._ew_wf !== undefined) q._ew_wfDirty = true; }   // THE WALK'S OWN LIST: what lands here may draw
                 if (x && x.parent && x.parent !== this) for (q = x.parent, d = 0; q && d < 32; q = q.parent, d++) if (q._ew_bun) q._ew_bunDirty = true;
                 if (_ewDeskQs.length) for (var da = 0; da < arguments.length; da++) _ewDeskIn(arguments[da]);   // THE FRONT DESK
                 return add.apply(this, arguments);
@@ -118238,6 +118361,7 @@ const ThreeRenderer = (function () {
         if (!o || !o.parent) return false;
         var p = o.parent, i = p.children.indexOf(o); if (i < 0) return false;
         p.children.splice(i, 1); to.children.push(o); o.parent = to;
+        _ewWfTouch(to); _ewWfTouch(p);   // THE WALK'S OWN LIST: no add ran
         list.push({ o: o, p: p, i: i });
         return true;
     }
@@ -118252,6 +118376,7 @@ const ThreeRenderer = (function () {
         var HS = H.scene; holder.parent = HS;
         var hAt = (typeof window !== 'undefined' && window.EW_FW_HOLDER_LAST) ? -1 : HS.children.indexOf(H.partRoot);
         if (hAt >= 0) HS.children.splice(hAt, 0, holder); else HS.children.push(holder);   // in the walk's own scene (no add: nothing 'arrived')
+        _ewWfTouch(HS);
         var F = _fw = { on: true, H: H, P: P, R: R, HS: HS, off: [], lit: [], seeded: false, inDraw: false, walked: false, camSave: null, shSave: null, holder: holder, sky: null, M: M.clone(), inv: M.clone().invert(), s: s, ts: ts, moved: [], hid: [], cuts: [], ceil: [], geos: [], lights: null,
                         roots: [], floors: [], props: [], walls: {}, box: new THREE.Box3(), job: null, at: now, cutN: 0, rootN: 0, cam: null, frM: new THREE.Matrix4(), fr: new THREE.Frustum(), sph: new THREE.Sphere(), W: new THREE.Matrix4() };
         try { _fwEp++; var bT = _ewBunTargets(H); for (var bi = 0; bi < bT.length; bi++) bT[bi]._ew_bunDirty = true; } catch (eB) {}
@@ -118682,7 +118807,7 @@ const ThreeRenderer = (function () {
         /* home, in the order they left (the last out is the first back) */
         for (i = F.moved.length - 1; i >= 0; i--) {
             var mv = F.moved[i], o = mv.o, cp = o.parent;
-            try { if (cp) { var ix = cp.children.indexOf(o); if (ix >= 0) cp.children.splice(ix, 1); } mv.p.children.splice(Math.min(mv.i, mv.p.children.length), 0, o); o.parent = mv.p; } catch (e) { console.warn('[HQ] a piece of the walked room could not go home', e); }
+            try { if (cp) { var ix = cp.children.indexOf(o); if (ix >= 0) cp.children.splice(ix, 1); } mv.p.children.splice(Math.min(mv.i, mv.p.children.length), 0, o); o.parent = mv.p; _ewWfTouch(mv.p); if (cp) _ewWfTouch(cp); } catch (e) { console.warn('[HQ] a piece of the walked room could not go home', e); }
         }
         try { _fwEp++; var bT = _ewBunTargets(H); for (var bi = 0; bi < bT.length; bi++) bT[bi]._ew_bunDirty = true; } catch (eB) {}
         try { _fwCamBack(F); } catch (e) { console.warn('[HQ] the walk\'s camera could not be given back', e); }
@@ -124103,6 +124228,7 @@ const ThreeRenderer = (function () {
             bundleBook: function () { return _ewBun.relay ? Object.assign({}, _ewBun.relay) : null; },
             mcThread: function () { return _mcThreadStats(); }, mcCheck: function (n) { return _mcCheck(n || 12); },
             freeze: function () { return _hqFreezeStats(); }, seatCheck: function (all) { return _hqSeatCheck(all); },
+            walkCensus: function (all, battle) { return _ewWalkCensus(all, battle); },   // THE WALK'S OWN LIST (dev: who a pass visits)
             attrStretch: function (a, i0, n) { _ewAttrStretch(a, i0, n); },   // ONLY THE STRETCH THAT CHANGED (dev: the probe's stretch check, PLAYTEST_NOTES "THE PERF PROBE")
             /* the load's own times (ms from the entry): when the files were in, when the card dropped, and the settle's steps */
             loadStats: function () { var H = _hq; if (!H) return null; var S = H.settle; return { room: H.opts && H.opts.room, landedMs: H.landedAt ? Math.round(H.landedAt - H.t0) : null, readyMs: H.readyAt ? Math.round(H.readyAt - H.t0) : null, steps: S ? S.steps.slice() : [], warms: S ? S.warms : 0, why: S ? S.why : '', cap: H.capWhy || '', fly: [_ewLate.flying | 0, S && S.warm ? (S.warm.flying | 0) : -1, S && S.warm ? (S.warm.flyWaits | 0) : -1], held: H._heldN | 0, big: (function () { try { return _hqMergeFirst(H); } catch (e) { return null; } })(), walk: !!(H.opts && H.opts.walk), batch: H.batch ? H.batch.phase : '', batchP: H.batchP ? H.batchP.phase : '', batLive: [H.batch && H.batch.livedAt ? Math.round(H.batch.livedAt - H.t0) : 0, H.batchP && H.batchP.livedAt ? Math.round(H.batchP.livedAt - H.t0) : 0], beacon: _perfBeaconLoad(0) }; }, doors: function () { return _hq ? _hq.doors : null; }, cityDoors: function () { return _hq ? _hq.cityDoors : null; }, freezeRelease: function () { _hqFzRelease('asked'); },   // THE FREEZE
@@ -125837,6 +125963,9 @@ const ThreeRenderer = (function () {
         paneUnits: function () { return { outNow: _ssPaneOutN, skipped: _ewBun.paneCull | 0, wheel: _zwOne ? { stars: _zwOne.stars.k, halos: _zwOne.halos.k, seals: _zwOne.seals.k, linkCorners: _zwOne.line.k, objects: _zwGroup ? _zwGroup.children.length : 0 } : null }; },   // THE PANE'S OWN UNITS + THE WHEEL IN SIX DRAWS
         freeWho: function (reset) { return _ewFreeWhoRead(reset); },   // WHO FREES (window.EW_FREE_WHO)
         bvhWhy: function (start) { return _bvhWhyRead(start); },   // WHICH RAYS WALK A TREE
+        walkStats: function () { return { made: _ewWf.made, skip: _ewWf.skip }; },   // THE WALK'S OWN LIST: lists made, visits left out (a probe's read)
+        tailStats: function () { var T = _pbTail; return { mean: T.n ? Math.round(T.sum / T.n * 100) / 100 : 0, n: T.n, late: T.late, worst: Math.round(T.worst * 10) / 10 }; },   // THE FRAME'S TAIL (a probe's read)
+        rebuildStats: function () { return { hard: _rbStat.hard, soft: _rbStat.soft, deco: _rbStat.deco, sweeps: _mmRereadN, log: _rbStat.log.slice() }; },   // THE SWEEP KEEPS THE BOARD'S GRASS AND ITS UNITS (a probe's read)
         dipCounters: function () { return _dipCounters(); },   // what was built and freed so far (THE DIP LOG's counters)
         pageAsks: function () { return { frame: _ewFrameNo, box: { w: _pbx.w, h: _pbx.h, l: _pbx.l, t: _pbx.t }, gate: _pmGateC.v, proof: { queued: _ewSC.q.length, held: _ewScHeld, idle: _ewScIdleN, forced: _ewScForcedN } }; },   // THE PAGE IS ASKED ONCE
         terrainMergeStats: function () {

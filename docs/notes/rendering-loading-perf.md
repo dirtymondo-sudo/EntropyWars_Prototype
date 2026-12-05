@@ -5276,8 +5276,10 @@ same build with `EW_NO_UBO_SLAB`, and before the hidden rule):
   probe's `--steps`): every second piece of every square cut out of its index, a quarter more on a later frame, then all
   752 put back: 1,341 stretches sent, 163 whole indexes (each square's first cut), the cut pieces gone from the picture
   and every one back at the end (`piece11-stretch-cut-webgpu.png`, `piece11-stretch-back-webgpu.png`). TWO FIGHTS IN
-  THE SUBWAY (undrawn, counted) cut nothing (`stretch` [0, 0]: the walker stood in the open), so a real fight's own cut
-  was not met in a run; the function it calls was, with the same arguments. The merged squares met had 4-byte indexes:
+  THE SUBWAY (undrawn, counted) cut nothing (`stretch` [0, 0]), so a real fight's own cut was not met in a run; the
+  function it calls was, with the same arguments. (CORRECTED 12-05, piece 12: not because "the walker stood in the
+  open", as this note first said. The subway's fight is a COPY fight, `_fw` is never on there, so `_fwCut` cannot run
+  in it. A walked-room fight in the cloud: the Woods Clearing, PLAYTEST_NOTES "A FIGHT RUN NEEDS A ZONE ROOM".) The merged squares met had 4-byte indexes:
   the 2-byte widening ran in no run.
 - ERRORS [] in every run.
 
@@ -5297,3 +5299,92 @@ same build with `EW_NO_UBO_SLAB`, and before the hidden rule):
 - At a fight's start the room's groups are recorded about 2,100 times over (pieces landing change a group's list,
   the lamps arriving re-record every group): under the card, not looked into.
 - His own numbers: the beacon's `gq` and the frame's middle in rows above id 16, after his next fight.
+
+## THE SWEEP KEEPS THE BOARD + THE WALK'S OWN LIST + THE FRAME'S TAIL (2026-12-05, the steady 60 thread, piece 12; mondo: "im fucking tired of getting like 45 fps and then the game randomly dipping to 12 fps")
+Three things, each found in a profile of the build piece 11 shipped (the cloud, WebGPU, `playtest_perf.js`).
+1. THE CLEAN-UP REBUILT THE BOARD. A repeat Entropy Strike's profile ended in one frame of 348 ms. It was not the strike:
+   THE MENU SWEEP (every 20 s in a match off the walk, while the models' sum is over the memory budget) had dropped a few
+   idle files and marked the board's objects dirty, and a dirty board is built again WHOLE: every object, every unit stood
+   again, the terrain decorations and the grass field (`rebuildObjects()` -> `rebuildTerrainDecorations` -> `_ggBuild`).
+   The walk's own budget (`_mmTick` / `_mmDrain`, `_mmLeaveSweep`) and the lab's sweep did the same. A drop takes only
+   files nothing drawn wears, so nothing on the board had changed.
+2. THE WALKS OVER HOLDERS THAT HOLD NOTHING. In the walked city three's walk for the picture and its walk for the sun's
+   shadow each visited 9,400 objects to find the 570 that draw and the 480 recorded groups: 5,660 of the visits were
+   holders with nothing in them that draws (a prop's holder whose pieces went to a chunk, to the instance pass, or whose
+   model is not loaded), and 1,690 were hidden (a chunk off the camera). Each visit runs four functions (the lens's
+   count, the recordings' wrapper, the mask's list, three's own).
+3. NOTHING SAID WHAT THE 7.5 ms ARE. His rows read: a frame comes every (the game's JS + about 7.5 ms), walking and
+   fighting, on a screen that could show more. The page timed its own JS and nothing after it.
+Also checked, nothing changed: THE VALUES IN ONE BUFFER (piece 11) in the city. One run showed `queue.writeBuffer` at
+11.2 ms a frame (40 calls) and `setPipeline` at 3.0; `prof-read.js runs` showed single calls of 20 to 90 ms: the page
+WAITING for the software GPU, not working. The next run of the same build had 0.25 ms a frame in it, and the old way
+(`EW_NO_UBO_SLAB`) shows the same wait as idle time between frames (12.4 of 32 s). The cloud's city is bound by its
+software GPU: a native call's time there is not the page's work (PLAYTEST_NOTES "THE PERF PROBE").
+
+**What changed** (three-renderer.js):
+- **THE SWEEP KEEPS THE BOARD'S GRASS AND ITS UNITS** (`_mmObjectsReread`): the four sweeps (`_mmLeaveSweep`, `_mmDrain`,
+  `_mmTick`'s at-once path, `_labSweep`) ask for the re-read a LANDED file gets (`_objectsLanded` -> `rebuildObjects
+  (true)`: the objects are read again, the units, the decorations and the grass stay). Old way: `window.
+  EW_SWEEP_REBUILDS_ALL`. `ThreeRenderer.rebuildStats()` = { hard, soft, deco, sweeps, log: which re-read ran when }.
+- **THE WALK'S OWN LIST** (the projection wrapper: `wfBare`, `walkFile`; `_ewWfTouch`; the add hook in `_ewAddCount`): a
+  plain holder (a Group, an Object3D, a scene; not a recorded group, not a clipping group) with over 32 children keeps
+  a list of its children whose subtree holds ANYTHING A PASS COULD WANT: a mesh, a line, points, a sprite, a light, a
+  LOD, a recorded group or one marked for recording, a clipping group, a chunk. Every pass walks that list, in the
+  children's order, with the render order three would have handed on, and does not hand on a listed child that is
+  hidden (three leaves it at its first line). A child's answer "nothing in it" (`_ew_wfB`) is kept on the child. Only
+  ADDING can make it wrong, so the add hook clears the answer on every holder above the place something lands and marks
+  the lists above; the places that hang a piece WITHOUT `add` call `_ewWfTouch` (the fight in a walked room: `_fwMove`,
+  the way home, the holder set into the scene). A list is made again when its holder's children changed (their count,
+  the array itself: a warm-up's stand-in list) or it was marked: one read a child. No parent test in the loop (the
+  warm-up's stand-in children hang elsewhere: `_ewRigWarmKids`). The mask's own short walk and its unit list come first
+  and are untouched. Old way: `window.EW_WALK_ALL_HOLDERS`. Counters: `ThreeRenderer.walkStats()`; THE AUDIT:
+  `ThreeRenderer.hq.dev.walkCensus(all, battle)` walks as a pass does and counts visits, hidden, holders, bare holders,
+  drawables, lights, recorded groups, what the lists left out, and `wrong` = a kept answer that is no longer true (0).
+- **THE FRAME'S TAIL IN THE BEACON** (`_pbTailPing`, `_pbTailBack`): at each frame's end the page posts itself a message
+  (a MessageChannel: the main thread's next free moment). Back before the next frame's end = the frame's TAIL, the time
+  the main thread still spent on that frame after the game's JS (the browser's style, layout and paint of the HUD, its
+  hand-over of the frame's GPU calls). The next frame ending first = LATE: the main thread had no free moment between
+  two frames (it is the limit, not the GPU and not the screen). Each window posts `tl` = [mean tail ms, tails timed,
+  frames late, worst tail ms]; mid = cpu + tail + waiting. `ThreeRenderer.tailStats()`.
+- Tools: `prof-read.js` (new, repo root: a .cpuprofile read four ways: `incl`, `self` under a function, `runs` = how
+  long single calls took, `callers`); the probe's `--idlewait=<s>`.
+
+**Measured** (the cloud, WebGPU, undrawn unless said; ERRORS [] in every run):
+- THE SWEEP, a standing fight on the Shasta slopes arena, 70 s, the budget forced low (`--pre=window.EW_MEM_MB=50`) so
+  the sweep drops files: it ran twice in both runs. OLD WAY (`EW_SWEEP_REBUILDS_ALL`): `sweep@73.9, hard@73.9,
+  grass@73.9`; that frame is 539 ms of work (the grass field 229, then every recording and the pixel mask made again
+  179 + 129), worst frame JS of the run 494 ms. NEW: `sweep@73.8, soft@73.9`; no rebuild in the profile at all (under
+  one sample), the sweep itself 13 ms, worst frame JS of the run 121 ms (a garbage collection). Frame JS middle 17.7 and
+  17.8 ms both ways.
+- THE WALK'S LIST, Disaster City walked (models a to c, the same spot, 30 s profiled after the settle): visits a pass
+  9.4K -> 2.5K (the census: 8,878 -> 1,908; bare holders 5,660 -> 104, hidden 1,686 -> 272); drawables 568 = 568,
+  lights 42 = 42, recorded groups 479 = 479, `wrong` 0. The two walks 11.57 -> 5.86 ms a frame, the sun's shadow pass
+  9.56 -> 6.49, the frame's code (`_hqFrame`) 49.47 -> 42.61 ms a frame (14 % less). 2,850 of the bare holders are the
+  probe's own (only the models a to c load), so his share is smaller: his row 16 had the two walks at 2.1 of 18.7 ms.
+- A FIGHT IN THE WALKED ROOM (the Woods Clearing: the walk, a fight, the way back, a second fight; the census of both
+  scenes with and without the lists every 3 s, 70 samples; `ThreeRenderer.hq.dev.fw().on` true in the fights): drawables,
+  lights and recorded groups EQUAL in every sample (the walk's scene in a fight 328 to 404 drawables, 68 to 98 recorded
+  groups, 41 lights; walking 504 to 554, 81 to 106, 42; the fight's own scene 128 to 141), `wrong` 0 in every sample.
+  This is the path that hangs the room's pieces without `add` (`_fwMove`, the way home).
+- The subway's fights (run first for this) are COPY fights (`fw().on` false): the same count there, 70 samples, equal too.
+- THE TAIL in the cloud: the walked city 4.5 ms mean, 3 frames late of 984; a standing fight 6.4 to 6.8 ms mean and
+  200 of 445 frames late (the cloud's fight frames come faster than its software GPU takes them). His Mac's `tl`
+  arrives with his next rows.
+- THE PICTURES (the cafeteria walked, drawn on WebGPU, the probe's `--steps`; `/mnt/project-files/steady-60/`):
+  `piece12-cafeteria-list-webgpu.png` (the kept list) against `piece12-cafeteria-oldway-webgpu.png` (the same page a
+  moment later with `EW_WALK_ALL_HOLDERS`): mean difference 0.65 of 255 and 0.66 % of the pixels, less than two frames
+  the same way differ (0.76, 0.78 %: the walker's and the cook's pose). The census at each step: the same drawables,
+  lights (77) and recorded groups (31) both ways, `wrong` 0. (A small room: its lists skip 3 holders a pass; the city's
+  count is above.) A later frame of the same run is lit 3 of 255 brighter over the whole serving line, both ways' frames
+  against it alike: the room's flickering tube, not the walk.
+
+**Found, not done** (the walked city frame after this piece, the cloud, of 42.6 ms of `_hqFrame`):
+- THE SUN'S SHADOW PASS 6.5 ms: its walk 2.5, its recordings' replays 2.4, 40 calls. It is drawn every frame.
+- THE RECORDINGS' CHECK 3.7 ms (`_ewBunTick`: about 200 of the 601 groups walked a frame), the still walk 3.6 (`_hqStill
+  SceneWalk`), the world tick 2.3, the prop chunk sweep 1.2, the chunk tick 1.3, the pixel mask 2.9.
+- THE CLASSIC DRAWS 172 a frame in the scene pass: 61 small props "one of a kind" or "own geometry" (8K triangles), 42 of
+  the people, 24 terrain (9 signals, 8 see-through, 6 cars).
+- A GARBAGE COLLECTION OF 266 ms in a standing fight (one in 70 s, the cloud; heap 2.2 GB in the city): what makes the
+  garbage is not looked into. `_ewScCheck` built a look in the frame (102 ms) 58 s into a standing fight.
+- A 1.3 s stall in native code 15 s after a match starts, both ways (the software GPU's pipeline builds, by the look of
+  it): the cloud only, or his "freeze for a few moments"? The beacon's dips of his next fight will say.
