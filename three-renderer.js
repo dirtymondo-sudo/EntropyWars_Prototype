@@ -37838,11 +37838,11 @@ const ThreeRenderer = (function () {
         _occFieldBox.getCenter(rec.c); rec.r = _occFieldBox.getSize(_occFieldV).length() * 0.5;
     }
     function _occFieldBuild(group, mPx, HR) {
-        _occField = null;
+        _occField = null; _winEnd();
         if (!group || typeof THREE === 'undefined') return null;
         var roots = [], skipped = 0;
         group.children.forEach(function (c) {
-            if (_occFieldBig(c)) { c.traverse(function (o) { if (o.isMesh) o._ew_occSkip = true; }); skipped++; return; }
+            if (_occFieldBig(c)) { c.traverse(function (o) { if (o.isMesh) { o._ew_occSkip = true; _winAdd(o); } }); skipped++; return; }   // THE WINDOWED BLOCKERS: listed
             roots.push({ o: c, c: new THREE.Vector3(), r: 0 }); c._ew_noBatch = true;   // THE FIELD MERGE: a piece the fade may ghost is never merged
         });
         group.children.forEach(function (c) { if (c._ew_occWall != null || c.name === 'hq_ceil' || c.name === 'hq_sky') c._ew_noBatch = true; });   // a wall side and the ceiling fade whole
@@ -37890,7 +37890,101 @@ const ThreeRenderer = (function () {
         return out;
     }
     function _occFieldStat(F, ms) { F.ms += (ms - F.ms) * 0.2; F.n++; }
-    function _occFieldDrop() { _occField = null; }
+    function _occFieldDrop() { _occField = null; _winEnd(); }
+
+    /* ══ THE WINDOWED BLOCKERS (2026-12-05, mondo: "why the fuck can hills not fade???"; battle-hand-orbit's known limit: "a field
+       fight's merged pieces are never raycast and never fade") ══
+       What a fight cannot ghost piece by piece stood solid in front of the fighters: the merged batches (the fight's own merge
+       `hq_field_batch`, a walked room's merged square holding a big piece), the instance pass's copies (a ring of trees is ONE
+       InstancedMesh), the textured buildings, the big GLBs (40,000+ triangles), the backdrops and the ground cover holders.
+       They stay merged now (the frame keeps every draw it saved) and instead wear THE GROUND WINDOW's look (`_gwWinMat`, a
+       windowed copy of the same look, cached per look): per fragment, whatever stands IN FRONT of a fighter's body on the lens's
+       line to it is cut away with a dithered edge, and nothing else. So a hill, a house, a tree crown or a hedge opens exactly where
+       a body is behind it, from any angle, in the walk-in fight and the copied one, host and guest alike (drawn from the camera
+       and the units the viewer sees: nothing relayed).
+       Which meshes: listed when the fight's room is read (the fade's own list skips them: `_occFieldBuild`, `_fwPiece`), plus
+       the instance pass, the fight's merge and the cover holders: no room walk, ever. Each fade recompute tests the not-yet-windowed
+       ones' world spheres against the lens-to-fighter lines; one that crosses swaps to its windowed look and KEEPS it until the
+       fight ends (the cut is exact, so a windowed look hides nothing it should not, and no recording churns as the camera turns).
+       The fight's end gives every look back. Off: window.EW_NO_MERGED_WINDOW = true. Readout: ThreeRenderer.hq.dev.win(). */
+    var _win = null, _winWarned = false;   // { cands: [{ o, c, r }], set: Set(mesh), swapped: [{ o, m }], fb: n, ib: n, tests, at }
+    function _winOff() { return typeof window !== 'undefined' && !!window.EW_NO_MERGED_WINDOW; }
+    function _winGround(o) { return !!(o._ew_hqTerrain || o._ew_hqGround || o._ew_hqOuter || o._ew_fieldStrata || o._ew_hqRoad || o._ew_hqRoadMark); }   // the ground: THE GROUND WINDOW's own (flat road paint hides nobody)
+    function _winAdd(o) {
+        if (!o || !o.isMesh || !o.material || o.isSprite || _winGround(o)) return;
+        var W = _win || (_win = { cands: [], set: new Set(), swapped: [], fb: 0, ib: 0, tests: 0, swaps: 0, at: 0 });
+        if (W.set.has(o)) return;
+        W.set.add(o); W.cands.push({ o: o, c: null, r: 0 });
+    }
+    function _winAddTree(root) { if (root) root.traverse(function (o) { if (o.isMesh) _winAdd(o); }); }
+    /* the look a mesh wears through the window (a glow, a sprite or a see-through haze is never in the way) */
+    function _winMatOf(m) {
+        if (!m || m.isSpriteMaterial || m.isShaderMaterial || m.blending === THREE.AdditiveBlending || (m.transparent && m.opacity < 0.5)) return m;
+        var w = null; try { w = (typeof _gwWinMat === 'function') ? _gwWinMat(m) : null; } catch (e) { w = null; }
+        return w || m;
+    }
+    function _winSwap(W, o) {
+        var m = o.material, nm;
+        if (Array.isArray(m)) { var ch = false; nm = m.map(function (x) { var y = _winMatOf(x); if (y !== x) ch = true; return y; }); if (!ch) return false; }
+        else { nm = _winMatOf(m); if (nm === m) return false; }
+        W.swapped.push({ o: o, m: m }); o.material = nm; W.swaps++;
+        for (var q = o.parent; q; q = q.parent) { if (q._ew_bun || q._ew_fz) q._ew_bunDirty = true; if (q._ew_fwRoot) break; }   // its recording takes the new look
+        return true;
+    }
+    /* the world sphere of a candidate, once (the fight's room stands still) */
+    function _winSphere(rec) {
+        var o = rec.o, s = null;
+        try {
+            if (o.isInstancedMesh) { if (!o.boundingSphere) o.computeBoundingSphere(); s = o.boundingSphere; }
+            else { var g = o.geometry; if (!g) return false; if (!g.boundingSphere) g.computeBoundingSphere(); s = g.boundingSphere; }
+        } catch (e) { s = null; }
+        if (!s || !isFinite(s.radius) || s.radius <= 0) { rec.r = -1; return false; }
+        rec.c = s.center.clone().applyMatrix4(o.matrixWorld); rec.r = s.radius * o.matrixWorld.getMaxScaleOnAxis();
+        return true;
+    }
+    /* every fade recompute in a field fight: the merged pieces on a lens-to-fighter line put on their windowed look */
+    function _winTick(cam) {
+        if (_winOff() || typeof _gwWinMat !== 'function' || !cam || !state || !state.units) return;
+        var F = _occField; if (!F) return;
+        /* what joined since the room was read: the fight's merge, the instance pass (their holders' children only) */
+        var IH = _fieldInstH;
+        if (IH && IH._fbHost && IH._fbHost.children.length !== (_win ? _win.fb : 0)) { _winAddTree(IH._fbHost); if (_win) _win.fb = IH._fbHost.children.length; }
+        if (IH && IH.inst && IH.inst.group && IH.inst.group.children.length !== (_win ? _win.ib : 0)) { _winAddTree(IH.inst.group); if (_win) _win.ib = IH.inst.group.children.length; }
+        var W = _win; if (!W || !W.cands.length) return;
+        var ts = CONFIG.tileSize || BASE_TILE, eye = cam.position, P = [], i, j;
+        for (i = 0; i < state.units.length && P.length < 8; i++) {
+            var u = state.units[i]; if (!u || u.dead || !_occSubjectViewerVisible(u)) continue;
+            var up = _occUnitPoint(u); if (up) P.push(up.P);
+        }
+        if (!P.length) return;
+        var pad = ts * 1.1, keep = [];
+        for (i = 0; i < W.cands.length; i++) {
+            var rec = W.cands[i], o = rec.o;
+            if (!o.parent) continue;   // (a merge handed back: gone from the list)
+            if (rec.r === 0 && !_winSphere(rec)) { if (rec.r < 0) continue; }
+            var hit = false;
+            for (j = 0; j < P.length && !hit; j++) {
+                var dx = P[j].x - eye.x, dy = P[j].y - eye.y, dz = P[j].z - eye.z, L2 = dx * dx + dy * dy + dz * dz;
+                var cx = rec.c.x - eye.x, cy = rec.c.y - eye.y, cz = rec.c.z - eye.z;
+                var t = L2 > 0 ? (cx * dx + cy * dy + cz * dz) / L2 : 0; if (t < 0) t = 0; else if (t > 1) t = 1;
+                var qx = cx - dx * t, qy = cy - dy * t, qz = cz - dz * t, rr = rec.r + pad;
+                hit = (qx * qx + qy * qy + qz * qz) <= rr * rr;
+            }
+            W.tests += P.length;
+            if (hit && _winSwap(W, o)) { W.set.delete(o); continue; }   // windowed for the rest of the fight
+            keep.push(rec);
+        }
+        W.cands = keep; W.at = performance.now();
+    }
+    /* the fight is over (or a new one starts): every look back */
+    function _winEnd() {
+        var W = _win; _win = null; if (!W) return;
+        for (var i = W.swapped.length - 1; i >= 0; i--) {
+            var s = W.swapped[i];
+            try { s.o.material = s.m; for (var q = s.o.parent; q; q = q.parent) { if (q._ew_bun || q._ew_fz) q._ew_bunDirty = true; if (q._ew_fwRoot) break; } } catch (e) {}
+        }
+    }
+    function _winStat() { var W = _win; return W ? { candidates: W.cands.length, windowed: W.swapped.length, tests: W.tests } : { candidates: 0, windowed: 0, tests: 0 }; }
 
     function _occInit() {
         if (_occRaycaster) return;
@@ -38818,6 +38912,7 @@ const ThreeRenderer = (function () {
             if (cineDue || _occWant === null || (!cineActive && (now - _occWantTime) >= OCC_RECOMPUTE_DT)) {
                 want = _occComputeBlockers(cam, cineActive, selUnit, focalTile, cineActive || strikeRig, handAny);
                 _occWant = want;
+                if (inBattle) { try { _winTick(cam); } catch (eWin) { if (!_winWarned) { _winWarned = true; console.warn('[ThreeRenderer] THE WINDOWED BLOCKERS failed', eWin); } } }   // the merged pieces in front of a fighter
                 _occWantTime = now;
             } else {
                 want = _occWant;
@@ -118898,7 +118993,9 @@ const ThreeRenderer = (function () {
         else if (H.propGroup) for (i = 0; i < H.propGroup.children.length; i++) if (H.propGroup.children[i]._ew_pChunk) cont(H.propGroup.children[i]);
         F.job = { conts: conts, ci: 0, pi: 0, R: R, HR: HR, keep: Math.max(HR.keepFarM || 48, HR.keepM || 28) * (ts / C), bw: R.T.W * ts, bh: R.T.H * ts, box: new THREE.Box3(), v: new THREE.Vector3(), key: R.T.W + 'x' + R.T.H + '@' + ts, n: 0, ms: 0 };
         /* the fade's list: filled by the job */
-        _occField = { group: _facilityNearGroup, roots: F.roots, skipped: 0, mPx: ts / C, blockerPx: ((HR && HR.blockerM > 0) ? HR.blockerM : 2.5) * (ts / C), refreshMs: Infinity, at: now, rays: 0, tests: 0, ms: 0, n: 0, fw: true };
+        _winEnd(); _occField = { group: _facilityNearGroup, roots: F.roots, skipped: 0, mPx: ts / C, blockerPx: ((HR && HR.blockerM > 0) ? HR.blockerM : 2.5) * (ts / C), refreshMs: Infinity, at: now, rays: 0, tests: 0, ms: 0, n: 0, fw: true };
+        /* THE WINDOWED BLOCKERS: the walk's instance pass and its ground cover holders (their own lists, no room walk) */
+        try { if (H.inst && H.inst.group) _winAddTree(H.inst.group); if (H.cover && H.cover.cells) for (var ck in H.cover.cells) _winAddTree(H.cover.cells[ck]); } catch (eWin) {}
         try { _fwJob(8); } catch (eJ) { console.warn('[HQ→battle] the walked room\'s pieces could not be read', eJ); }
         return F;
     }
@@ -118916,6 +119013,7 @@ const ThreeRenderer = (function () {
             for (; J.pi < ch.length; J.pi++) {
                 if ((J.n++ & 15) === 0 && performance.now() - t0 > budgetMs) { J.ms += performance.now() - t0; return; }
                 var c = ch[J.pi];
+                if (c && c._ew_hqInst) _winAddTree(c);   // THE WINDOWED BLOCKERS: a batch of copies
                 if (!c || c._ew_fwCont || c._ew_hqBatch || c._ew_hqInst || c.isLight || c._ew_sCell || c._ew_pChunk) continue;
                 _fwPiece(F, J, c);
             }
@@ -118959,7 +119057,7 @@ const ThreeRenderer = (function () {
         });
         if (plates) for (var pi = 0; pi < plates.length; pi++) { var pl = plates[pi]; if (!pl._ew_bRec && !pl._ew_bAnc && pl.visible !== false && !pl.isCSS2DObject) { pl.visible = false; F.hid.push(pl); } }
         if (part === 'ceil') { try { _fwCeil(F, c, J.R); } catch (eC) { console.warn('[HQ→battle] the walked ceiling could not be taken for the fade', eC); } return; }
-        if (big) { c.traverse(function (o) { if (o.isMesh) o._ew_occSkip = true; }); F.bigN = (F.bigN | 0) + 1; return; }
+        if (big) { c.traverse(function (o) { if (o.isMesh) { o._ew_occSkip = true; _winAdd(o._ew_bRec && o._ew_bRec.live && o._ew_bRec.mesh ? o._ew_bRec.mesh : o); } }); F.bigN = (F.bigN | 0) + 1; return; }   // THE WINDOWED BLOCKERS: it (or the merged square that draws it) is listed
         /* a root of the fade */
         var rr = { o: c, c: new THREE.Vector3(), r: 0, box: b.clone(), fw: true };
         if (!b.isEmpty()) { b.getCenter(rr.c); rr.r = b.getSize(v).length() * 0.5; } else c.getWorldPosition(rr.c);
@@ -124676,6 +124774,7 @@ const ThreeRenderer = (function () {
            the screenshot probe drives the cast placement with these. Not
            used by the game. */
         dev: {
+            win: function () { return _winStat(); },   // THE WINDOWED BLOCKERS: candidates left, windowed, sphere tests
             /* a unit's render entry (probes: is the body shown, where, what scale) */
             unitEntry: function (uid) { return unitEntries.get(uid) || null; },
             /* THE TRIP SHEETS: the live sheets, what one redraw of each costs (ms, the mean of n), a sheet's picture as a PNG data URL (the stills) */
