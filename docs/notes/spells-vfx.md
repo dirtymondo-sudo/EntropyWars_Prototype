@@ -6512,7 +6512,15 @@ again. Each fixed one complaint; none of them COMPOSED the frame. Measured on th
 1. **The brief** (battle.js): `must` = the bodies the frame has to show (the caster through the cast; from the hit on the hit
    bodies, the first = the one it is about; a mover the shot follows to its landing goes first; a director's two-actor reverse
    cut sets `G.pair` and is about the VICTIM), `also` = the other party, `extra` = a body a splash reached that the shot was not
-   armed with, each hit body's landing, the caster -> target line, how many bodies the shot was armed with.
+   armed with, each hit body's landing, the caster -> target line, how many bodies the shot was armed with. A cast with no hit
+   body (a grapple to a foe, a link to an ally: no number pops) takes the unit on the square the cast was committed at
+   (`_cineAimCtx`, set in doSpell, cleared when the cast is over; `G.aimId`) as its hit body.
+   **The director's own subject**: in the cast phase, when the beat points at a body that is not the caster and the caster
+   stands over 1.2 squares from the beat's pivot (a ghost coming up behind its victim, the target before the hit), that body is
+   the frame's (`own`), and it stays the frame's until the next cut.
+   **The wide cast**: a cast beat that stood far back on purpose (the caster under half its floor: a party buff, a link, a
+   spell over the whole board) keeps its width: the bodies the beat's frame held become must bodies, fitted as close as holds
+   them all; with none the caster reads at the beat's own size, never under a tenth of the screen.
 2. **The poses**: 24 headings (15 degrees) x 6 pitches round the director's own heading and pitch (144; pitch kept 36..87
    degrees, 0 = straight down). For each one the bodies are FITTED in closed form: the lens stands where every must body sits
    in its window with head room for its number, the body the frame is about in the middle band and as tall as the beat asked
@@ -6527,7 +6535,10 @@ again. Each fixed one complaint; none of them COMPOSED the frame. Measured on th
    then the lens from 40 and 52 degrees higher (a body in a pit). The cheapest pose is the shot. One solve is about 1 ms (cloud).
 4. **The hold**: the lens and its gaze are fixed in the world until the next cut. A director's drift / orbit / re-angle inside a
    beat does nothing; its push-in is a short dolly along the gaze (0.85..1.25, never past the fit); a frame about a point rides
-   the director's pan (a flight); a body that leaves the outer window is followed on the same angle.
+   the director's pan (a flight); a body that leaves the outer window is followed on the same angle: fast (0.09 s) while it is
+   past its window, gently (0.22 s) once back inside; the push-in lets go while a body is followed, and the camera's own
+   smoothing does not add a second lag (`SSV.fast`). A body another body has hidden for half a second (checked every 0.25 s,
+   the frame at least 0.6 s old) is solved for again.
 5. **Bodies that change with no cut**: the frame stays when it shows them. Else it is solved again and lands as a cut where the
    shot grammar allows one (`camera._guardMayCut`). Within 0.18 s of a cut the new frame is that SAME cut set again (`settle`:
    the number pops a few frames after the cut; not counted as a cut). Under 0.5 s from a cut the frame waits for the half second.

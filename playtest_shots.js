@@ -106,6 +106,19 @@ const PAGE_INIT = () => {
     S.soup = { T, O, meshes, cells, big, gx0, gz0, gw, cs, n, stamp: new Uint32Array(n), sid: 1, cx, cz, R, at: performance.now(), ms: Math.round(performance.now() - t0), seen, skippedBig, inst };
     return { tris: n, meshes: meshes.length, seen, skippedBig, inst, big: big.length, ms: S.soup.ms };
   };
+  /* SOUPDIFF=1: whose triangles the soup holds (a name path a mesh), for "what did that spell leave on the board" */
+  S.soupWho = () => { const s = S.soup, cnt = new Map(); for (let i = 0; i < s.n; i++) cnt.set(s.O[i], (cnt.get(s.O[i]) || 0) + 1);
+    const pathOf = (o) => { const p = []; for (let q = o, k = 0; q && k < 6; q = q.parent, k++) p.push(q.name || q.type); return p.join('<'); };
+    const by = new Map(); for (const [mi, c] of cnt) { const k = pathOf(s.meshes[mi]); by.set(k, (by.get(k) || 0) + c); }
+    return [...by].sort((a, b) => b[1] - a[1]).slice(0, 60); };
+  /* SOUPDIFF=1: the meshes this soup holds that the page's first soup did not (where each stands, its look, its marks) */
+  S.soupNew = () => { const s = S.soup, cnt = new Map(), ts = TS(), bx = new THREE.Box3(); for (let i = 0; i < s.n; i++) { const o = s.meshes[s.O[i]]; cnt.set(o, (cnt.get(o) || 0) + 1); }
+    const info = (o) => { const g = o.geometry; return { idx: g.index ? g.index.count : -1, pos: g.attributes.position.count, dr: g.drawRange ? [g.drawRange.start, g.drawRange.count] : null, geo: g.uuid.slice(0, 6), inst: o.isInstancedMesh ? o.count : -1 }; };
+    if (!S.soup0) { S.soup0 = new Map(); for (const [o, c] of cnt) S.soup0.set(o.uuid, Object.assign({ c }, info(o))); return []; }
+    const out = []; for (const [o, c] of cnt) { const was = S.soup0.get(o.uuid); if (was && Math.abs(c - was.c) < 100) continue; if (!was && c < 100) continue; try { bx.setFromObject(o); } catch (e) {}
+      const m = Array.isArray(o.material) ? o.material[0] : o.material; const fl = (q) => Object.keys(q).filter(k => k.indexOf('_ew') === 0).slice(0, 10).join(',');
+      out.push({ tris: c, was: was ? was : null, now: info(o), box: [bx.min.x, bx.max.x, bx.min.y, bx.max.y, bx.min.z, bx.max.z].map(v => +(v / ts).toFixed(1)), mat: m ? (m.name || m.type) : '', flags: fl(o), pflags: o.parent ? (o.parent.name + ':' + fl(o.parent)) : '' }); }
+    return out.sort((a, b) => b.tris - a.tris).slice(0, 8); };
   /* is the hit at (hx, hy, hz) on mesh o really drawn solid there? 1 solid, 0.5 faded, 0 not there (clipped, hidden) */
   const P3 = new THREE.Vector3();
   const solidAt = (o, hx, hy, hz) => {
@@ -379,6 +392,16 @@ const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h
      that is taken or off the board is skipped), the friends behind the caster; full health, no statuses, no cooldowns */
   const STAGE = ([race, gender, gap, dir, lead, spot]) => { const st = GAME.state, P = window.__scSpots[spot] || window.__scSpots.open;
     const put = (u, x, y) => { u.x = x; u.y = y; try { u.z = getHeightAt(x, y); } catch (e) {} };
+    /* THE BOARD AS IT WAS DEALT: a spell that builds (a rampart, a wall), digs, summons or turns a body's side leaves the
+       next cast another board (foes stood elsewhere, the cast refused: a third of one run's casts). Each stage starts
+       from the first one's board, units and sides */
+    { const BK = Object.keys(st).filter(k => /^board[A-Z]/.test(k) || /^(deformedTiles|moundTiles|liquidSprings|terrainTimers|terrainTints)$/.test(k));
+      if (!window.__scBoard0) { const b0 = window.__scBoard0 = { ids: new Map(), keys: BK, v: {} }; for (const k of BK) { try { b0.v[k] = JSON.stringify(st[k]); } catch (e) { b0.v[k] = undefined; } } st.units.forEach(u => b0.ids.set(u.id, u.player)); }
+      else { const b0 = window.__scBoard0; const ch = [];
+        for (const k of b0.keys) { if (b0.v[k] === undefined) continue; let now; try { now = JSON.stringify(st[k]); } catch (e) { continue; } if (now !== b0.v[k]) { st[k] = JSON.parse(b0.v[k]); ch.push(k); } }
+        for (let i = st.units.length - 1; i >= 0; i--) { const u = st.units[i]; if (!b0.ids.has(u.id)) { st.units.splice(i, 1); ch.push('unit-'); } else if (u.player !== b0.ids.get(u.id)) { u.player = b0.ids.get(u.id); ch.push('side'); } }
+        if (ch.length) { window.__scBoardFix = (window.__scBoardFix || []); if (window.__scBoardFix.length < 200) window.__scBoardFix.push(ch.join(','));
+          try { ThreeRenderer.rebuildTerrain && ThreeRenderer.rebuildTerrain(); } catch (e) {} try { ThreeRenderer.rebuildObjects && ThreeRenderer.rebuildObjects(); } catch (e) {} } } }
     const mine = st.units.filter(u => u.player === 1), foes = st.units.filter(u => u.player === 2);
     const pg = mine[0]; if (!pg) return { err: 'no caster' };
     let swapped = false;
@@ -471,6 +494,8 @@ const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h
     let vdir = null;
     if (VIDEO) { vdir = path.join(OUT, TAG + sfx + '_frames', A.id); fs.rmSync(vdir, { recursive: true, force: true }); fs.mkdirSync(vdir, { recursive: true }); await page.evaluate(HIDE_HUD); }
     const soup = await page.evaluate(([cx, cz]) => window.__sc.begin(cx, cz), [st0.cx, st0.cz]);
+    if (process.env.SOUPDIFF) { const who = await page.evaluate(() => [window.__sc.soupWho(), window.__scBoardFix || []]); { const nm = await page.evaluate(() => window.__sc.soupNew()); if (nm.length) console.log('  changed meshes: ' + nm.map(b => b.tris + ' tris (was ' + JSON.stringify(b.was) + ' now ' + JSON.stringify(b.now) + ') box ' + b.box.join(',') + ' mat ' + b.mat + ' [' + b.flags + '] parent ' + b.pflags).join('\n       ')); }
+      if (!global.__soup0) global.__soup0 = new Map(who[0]); else { const d = who[0].filter(([k, c]) => c > (global.__soup0.get(k) || 0) + 150).map(([k, c]) => k + ' +' + (c - (global.__soup0.get(k) || 0))); console.log('  soup ' + soup.tris + (d.length ? ' NEW: ' + d.slice(0, 6).join(' | ') : ' clean') + ' · restores: ' + who[1].slice(-3).join(' ; ')); } }
     const fired = await page.evaluate(FIRE, [A.id]).catch(e => 'threw ' + e.message);
     if (!/^spell /.test(fired) || /refused|no spell/.test(fired)) { tOut.write(JSON.stringify({ key: A.key, id: A.id, race: A.race, name: sp.name, skip: fired }) + '\n'); if (side === 'old') out.write(JSON.stringify({ key: A.key, id: A.id, race: A.race, name: sp.name, skip: fired }) + '\n'); lap('SKIP ' + A.key + ': ' + fired); return 'skip'; }
     /* two frames a step (one round trip for both): the frame just run is f; a sample every step, the rays every other */

@@ -1678,6 +1678,16 @@ const ThreeCamera = (function () {
         o.dx = dx; o.dy = dy; o.dz = dz; o.rx = B.rx; o.rz = B.rz; o.ux = B.ux; o.uy = B.uy; o.uz = B.uz;
         o.D = D; o.Dwant = Dwant; o.hardN = hardN; o.drop = drop; o.softOut = softOut; o.softN = softN;
         o.kMin = D > 1 ? Math.max(Dfit, zNear, S.prim ? Dfor(S.hi) : 0) / D : 1;
+        /* a body in the fit that stands nearer the lens than the one the frame is about: how tall it reads (a thrower right
+           at the lens with its victims far behind it filled the screen), and how far the push-in may go before it grows */
+        let loom = 0, zmin = D;
+        if (S.prim) {
+            const tall = (b) => { const zc = Math.max(zNear * 0.5, (b.x - O[0]) * dx + ((b.foot + b.top) / 2 - O[1]) * dy + (b.z - O[2]) * dz + D); if (zc < zmin) zmin = zc; return (b.top - b.foot) * uy / (2 * tv * zc); };
+            for (let i = 1; i < hardN; i++) loom = Math.max(loom, tall(S.hard[i]));
+            for (let i = 0; i < softN; i++) loom = Math.max(loom, tall(S.soft[i]));
+            if (D > 1) o.kMin = Math.max(o.kMin, 1 - 0.15 * zmin / D);
+        }
+        o.loom = loom; o.size = S.prim ? S.ext * uy / (2 * tv * D) : 0;
         o.yaw = yaw; o.tilt = tilt;
         return o;
     }
@@ -1770,6 +1780,7 @@ const ThreeCamera = (function () {
                     let c = Math.abs(dYaw) / Math.PI * 2.5 + Math.abs(tilt - tilt0) / (30 * DEG2RAD) * 1.2;
                     if (o.D > o.Dwant) c += 4 * Math.log2(o.D / o.Dwant);   // smaller than the beat asked
                     c += o.drop * 5 + o.softOut * 0.6;
+                    { const lim = Math.max(0.5, o.size * 1.7); if (o.loom > lim) c += 3 + 8 * (o.loom - lim); }   // another body of the frame looms at the lens
                     let side = 0;
                     if (L) {
                         const v = ((o.ex - L.ax) * L.lz - (o.ez - L.az) * L.lx) / L.len;

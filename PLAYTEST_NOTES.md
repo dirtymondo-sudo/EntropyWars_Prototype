@@ -11111,9 +11111,22 @@ casts. Design notes: docs/notes/spells-vfx.md "THE SHOT SOLVER".
   stopwatch line · `DRAW=1 PICS=1` = pictures with the measured boxes · `VIDEO=1 VW=854 VH=480` = an MP4 a cast.
   `node playtest_shots_report.js <files>` = the summary + the worst; `--ab <old files> <new files>` = cast by cast; `--md` /
   `--csv` = the table. A line with `rows` is scored again when read: a scoring change needs no new run.
-- **What it costs (a 4 CPU / 16 GB cloud shell).** A cast is about 3 s; the FIRST cast of a race about 18 s (its model and
-  clips load in real time). So order by race: `RSHARD=i/n` (every n-th race with all its spells), never `SHARD` (every n-th
-  act = a new race nearly every cast, 5 times slower). All 1,269 acts on one board = about 100 minutes in one browser.
+- **`AB=1` = THE PAIRED RUN, the only fair comparison.** Each act is cast three times in the SAME page and match: a rehearsal
+  (its files load), then the old camera (`<TAG>_old.jsonl`), then the solver (`<TAG>_new.jsonl`). Two separate runs do NOT
+  compare: every page load deals other teams and props, and a cold cast times differently from a warm one. Half of the first
+  16 "regressions" between two separate runs were that noise (Tongue Lash 62 against 93 for the same camera).
+  `MAP=prebuilt_training SPOT=open TAG=full_a AB=1 RSHARD=0/2 node playtest_shots.js`, then
+  `node playtest_shots_report.js --ab shots/check/full_a_old.jsonl,… shots/check/full_a_new.jsonl,…`. A paired run needs no
+  `BOARD=` pin (both takes stand on the same board).
+- **Pseudo acts**: `LIST=knight:@attack` (a basic attack, `GAME.doAttack`), `LIST=human:@strike:human` (an Entropy Strike).
+- **What it costs (a 4 CPU / 16 GB cloud shell).** One browser alone: a cast about 3 s, a paired act (three casts) 8 to 9 s,
+  a new race about 4 s more (the tool waits on the caster's body only; waiting on every unit always ran into its 19 s
+  timeout). Two browsers at once: 11 to 13 s a paired act each. So all 1,268 acts paired on one board = about 2 h 20 min on
+  two browsers. Order by race: `RSHARD=i/n` (every n-th race with all its spells), never `SHARD` (every n-th act).
+- **A long run on a frozen copy.** The page loads the checkout's scripts, and the tool reloads the page every 42 races: an
+  edit to a game file in the middle of a run mixes two versions. `git worktree add --detach /tmp/ew_run HEAD`, copy the
+  changed files over, link `node_modules`, start a second server there (`EW_ALLOW_STALE=1 PORT=3001 node server.js`) and run
+  `/tmp/ew_run/playtest_shots.js` with `PORT=3001 OUT=<the checkout>/shots/check`. The checkout stays free to edit.
 - **Only two browsers fit** (a page is 4.5-6 GB; a third is killed: "Target crashed"). A page grows with every race it loads:
   the tool stops itself after 42 races (exit 5) and is run again; it goes on where it stopped. Wrap it in a retry loop
   (`until env … node playtest_shots.js; do sleep 3; done`). An act the page died on twice is skipped (`<TAG>.crash`).
