@@ -63,11 +63,12 @@ const ThreeRenderer = (function () {
             'EW_FW_LAMP_PULSE EW_FW_LATE_WAIT EW_FW_OWN_SCENE EW_FZ_COUNT_WHOLE EW_FZ_LATE EW_FZ_MOVERS_ALWAYS EW_FZ_ONE_STRIKE EW_GEO_KEY_FULL EW_GG3 EW_GGRASS ' +
             'EW_GHOST_OLD EW_GLASSES_STYLES EW_GLOVE_STYLES EW_GO_NO_WAYOUT EW_GPU_ADAPTER EW_GPU_MADE EW_GPU_MODE EW_GPU_PICK EW_GPU_PICK_NEXT EW_GPU_WEAKMAPS ' +
             'EW_GPU_WHY EW_GRASS_SHADOW EW_GRASS_WIND_T EW_GROUND_RULES EW_GUN_SCALE EW_HAIR_STYLES EW_HALF_BLOCK EW_HELD_T EW_HERO_ALL_SIDES EW_HERO_NO_NEAR ' +
-            'EW_HERO_RIGID_EVERY_FRAME EW_HERO_SHADOW_EVERY_FRAME EW_HERO_SHADOW_UNSEEN EW_HERO_WIND_EVERY_FRAME EW_HG_WARM EW_HIT_FX_NEW EW_HIT_READ ' +
-            'EW_HIT_READ_GPU EW_HQ_ALL_DOORS EW_HQ_AREA_OLD_CAP EW_HQ_AVATAR EW_HQ_BACK_NO_HOLD EW_HQ_BACK_OLD EW_HQ_BATCH_CHECK_FAST EW_HQ_BATCH_CHECK_NOCAP ' +
-            'EW_HQ_BATCH_CHECK_WHOLE EW_HQ_BATCH_FIRST_SLOW EW_HQ_BATCH_RESCAN_ALWAYS EW_HQ_BATCH_SCAN_WHOLE EW_HQ_BATCH_SLICE_MS EW_HQ_CHAR_MW_ALL ' +
-            'EW_HQ_CHUNK_MEASURE_ALL EW_HQ_CHUNK_MW_ALWAYS EW_HQ_CHUNK_POLL_2S EW_HQ_DATA_URL EW_HQ_DEBUG EW_HQ_DEV EW_HQ_DRAW_DEAD_STRIP EW_HQ_FEET_AHEAD ' +
-            'EW_HQ_FIELD_WINDOW EW_HQ_FINDS_ALL EW_HQ_FLIP_LEAVES EW_HQ_FLOOR_FULL_LIST EW_HQ_GRASS EW_HQ_GRASS_NO_CULL EW_HQ_GRASS_NO_RINGS EW_HQ_GRASS_WHOLE_CELL ' +
+            'EW_HERO_PACE_MS EW_HERO_PAINT_LIVE EW_HERO_RIGID_EVERY_FRAME EW_HERO_SHADOW_EVERY_FRAME EW_HERO_SHADOW_UNSEEN EW_HERO_SIX_WALKS ' +
+            'EW_HERO_SMALL_EVERY_FRAME EW_HERO_WIND_EVERY_FRAME EW_HG_WARM EW_HIT_FX_NEW EW_HIT_READ EW_HIT_READ_GPU EW_HQ_ALL_DOORS ' +
+            'EW_HQ_AREA_OLD_CAP EW_HQ_AVATAR EW_HQ_BACK_NO_HOLD EW_HQ_BACK_OLD EW_HQ_BATCH_CHECK_FAST EW_HQ_BATCH_CHECK_NOCAP EW_HQ_BATCH_CHECK_WHOLE ' +
+            'EW_HQ_BATCH_FIRST_SLOW EW_HQ_BATCH_RESCAN_ALWAYS EW_HQ_BATCH_SCAN_WHOLE EW_HQ_BATCH_SLICE_MS EW_HQ_CHAR_MW_ALL EW_HQ_CHUNK_MEASURE_ALL ' +
+            'EW_HQ_CHUNK_MW_ALWAYS EW_HQ_CHUNK_POLL_2S EW_HQ_DATA_URL EW_HQ_DEBUG EW_HQ_DEV EW_HQ_DRAW_DEAD_STRIP EW_HQ_FEET_AHEAD EW_HQ_FIELD_WINDOW ' +
+            'EW_HQ_FINDS_ALL EW_HQ_FLIP_LEAVES EW_HQ_FLOOR_FULL_LIST EW_HQ_GRASS EW_HQ_GRASS_NO_CULL EW_HQ_GRASS_NO_RINGS EW_HQ_GRASS_WHOLE_CELL ' +
             'EW_HQ_HARD_EDGE_SHEETS EW_HQ_IMP_BACK_SHOW EW_HQ_IMP_EVERY_FRAME EW_HQ_IMP_WHOLE_SCENE EW_HQ_INST_FULL_SCAN EW_HQ_INST_LEFT_ALL EW_HQ_INST_MW_ALL ' +
             'EW_HQ_INST_MW_EACH EW_HQ_INST_MW_FORCE EW_HQ_INST_RESCAN_COUNT EW_HQ_INST_SWAP_DROP EW_HQ_INST_SYNC_EVERY EW_HQ_INST_SYNC_HIDDEN EW_HQ_LADDER_OWN_LIST ' +
             'EW_HQ_LAMP_WALK EW_HQ_LAND_FREE EW_HQ_LOS_FULL_LIST EW_HQ_MAP_ALL EW_HQ_MC_FLAT EW_HQ_MOTTO EW_HQ_MW_EVERY_RENDER EW_HQ_NAV_GRID_OFF ' +
@@ -138,17 +139,18 @@ const ThreeRenderer = (function () {
             'EW_SC_WARM_IN_PLAY EW_SEDAN_IDLE EW_SEDAN_IDLE_AT EW_SHADOW_CHUNK_ALL EW_SHADOW_KEY_EVERY EW_SHADOW_REACH_LOOSE EW_SHADOW_REACH_OFF EW_SHAPE_EARS ' +
             'EW_SHAPE_HEADS EW_SHEET_ANY_DENSITY EW_SHEET_REAL_SIZE EW_SHOW_DIAG EW_SH_SHOW EW_SH_WARM EW_SIM_CLOCK_BUDGET_MS EW_SIM_DOM_RENDER_MS EW_SIM_NO_RENDER ' +
             'EW_SIM_VIRTUAL_CLOCK EW_SLASH_TEX_NEW EW_SOFT_CANVAS EW_SPELL_WEAPON EW_SPSA_HOLD_GATE EW_SPSA_NO_AUTO_GATE EW_SPSA_NO_PROMOTE EW_STYLE_MASK_PROPS ' +
-            'EW_SUN_SMOOTH EW_SUPER_RACES EW_SYNC_PIPES EW_TERRAIN_ALL_SAMPLES EW_TERRAIN_COLORS EW_TERRAIN_LAVA_UNMERGED EW_TEXT_LIB EW_TIMER_WATCH_OFF ' +
-            'EW_TP_CHECK EW_TRAIN_KEYS EW_TURBO_FRAME_MS EW_UNITS_WHOLE EW_WALK_KEEP_UNITS EW_WALK_STYLES EW_WARM_COMPILE EW_WARM_FAKE EW_WARM_FLY_ALL ' +
-            'EW_WARM_NO_RESTART EW_WARM_OWN_CTX EW_WARM_RAW_LAMPS EW_WEAPONS EW_WEAPON_STYLE EW_WEAR_BANDS EW_WEAR_GROUPS EW_WEAR_LAYER_OF EW_WEAR_SHELVES ' +
-            'EW_WEAR_SLOTS EW_WHY_PASS EW_WINGS_STYLES EW_WORLD_MODE EW_WORLD_STAB EW_WPN_TWEAK EW_ZSEP_LAST EW_ZW_SPRITES EW_mapsForRace EW_racesForBiome').split(' ');
+            'EW_SUN_SMOOTH EW_SUPER_RACES EW_SWEEP_REBUILDS_ALL EW_SYNC_PIPES EW_TERRAIN_ALL_SAMPLES EW_TERRAIN_COLORS EW_TERRAIN_LAVA_UNMERGED EW_TEXT_LIB ' +
+            'EW_TIMER_WATCH_OFF EW_TP_CHECK EW_TRAIN_KEYS EW_TURBO_FRAME_MS EW_UNITS_WHOLE EW_WALK_ALL_HOLDERS EW_WALK_KEEP_UNITS EW_WALK_STYLES EW_WARM_COMPILE ' +
+            'EW_WARM_FAKE EW_WARM_FLY_ALL EW_WARM_NO_RESTART EW_WARM_OWN_CTX EW_WARM_RAW_LAMPS EW_WEAPONS EW_WEAPON_STYLE EW_WEAR_BANDS EW_WEAR_GROUPS ' +
+            'EW_WEAR_LAYER_OF EW_WEAR_SHELVES EW_WEAR_SLOTS EW_WHY_PASS EW_WINGS_STYLES EW_WORLD_MODE EW_WORLD_STAB EW_WPN_TWEAK EW_ZSEP_LAST EW_ZW_SPRITES ' +
+            'EW_mapsForRace EW_racesForBiome').split(' ');
         for (var i = 0; i < names.length; i++) {
             var k = names[i];
             try { if (k && !(k in window)) Object.defineProperty(window, k, { value: undefined, writable: true, configurable: true, enumerable: false }); } catch (e) {}
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-05 the values in one buffer';
+    var _EW_TR_STAMP = '12-05 the torch at rest';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -12470,8 +12472,11 @@ const ThreeRenderer = (function () {
         }
         mesh.geometry.dispose();
     }
+    var _rbStat = { hard: 0, soft: 0, deco: 0, log: [] };
+    function _rbNote(k) { var L = _rbStat.log; L.push(k + '@' + (performance.now() / 1000).toFixed(1)); if (L.length > 24) L.shift(); }   // (the last 24: which re-read ran when, for a probe)   // how often the board's objects were built again whole / as a landing, and its decorations (ThreeRenderer.rebuildStats(), a probe's read)
     function rebuildTerrainDecorations() {
         if (!objectGroup) return;
+        _rbStat.deco++; _rbNote('grass');
         /* Clear old decorations */
         if (_terrainDecoGroup) {
             objectGroup.remove(_terrainDecoGroup);
@@ -12809,7 +12814,7 @@ const ThreeRenderer = (function () {
 
     function rebuildObjects(soft) {
         if (!objectGroup) return;
-        soft = soft === true;   // THE LANDING REBUILDS ONLY THE OBJECTS: true = only files landed since the last run
+        soft = soft === true; if (soft) _rbStat.soft++; else _rbStat.hard++; _rbNote(soft ? 'soft' : 'hard');   // THE LANDING REBUILDS ONLY THE OBJECTS: true = only files landed since the last run
         /* THE VANISHING DEPLOYABLES (2026-09-15): this pass used to strip EVERY
            child of objectGroup but the turrets — the wards, mirrors, doors,
            seeds, bombs, decoys and gates too — while deployableMeshes kept
@@ -50211,6 +50216,19 @@ const ThreeRenderer = (function () {
             list.push({ url: 'r|' + r, at: ue.at || 0, bytes: ue._ew_mmBytes || 0, loading: !!ue.loading, failed: !!ue.failed, one: !!keep[r] || r.indexOf('/characters/creator/') >= 0, x: false, live: hit });
         }
     }
+    /* THE SWEEP KEEPS THE BOARD'S GRASS AND ITS UNITS (2026-12-05, the steady 60 thread, piece 12; a strike's profile: a frame of
+       348 ms at its end, 141 of them the board's whole grass field grown again). Every sweep that dropped a file marked the
+       board's objects dirty, and a dirty board is built again WHOLE: every object, every unit stood again, the terrain
+       decorations and the grass field (the field alone: 140 ms in the cloud on the Shasta arena, its 5.7 MB sent again). In a
+       match off the walk THE MENU SWEEP runs every 20 s while the sum is over the budget, in a fight on the walk the walk's
+       own budget every 16 to 26 s: a freeze every time one found a file to drop. A drop takes only files nothing drawn
+       wears, so nothing on the board changed: the objects are read again the way a LANDED file reads them (rebuildObjects
+       (true): the units and the decorations stay). Old way: window.EW_SWEEP_REBUILDS_ALL. */
+    function _mmObjectsReread() {
+        if (typeof window !== 'undefined' && window.EW_SWEEP_REBUILDS_ALL) _objectsDirty = true; else _objectsLanded = true;
+        _mmRereadN++; _rbNote('sweep');
+    }
+    var _mmRereadN = 0;
     /* THE ROOM GIVES ITS FILES BACK WHEN YOU LEAVE (2026-11-15, mondo: "crashed going into camelot from the woods clearing"; the
        session before it held 5.5 GB of Disaster City). The budget only ran while a room stood ready, so between rooms nothing was
        dropped: the city's files were still held while the Woods loaded, and the Woods' while Camelot loaded. When a room is left
@@ -50231,7 +50249,7 @@ const ThreeRenderer = (function () {
         var go = _mmPick(list, Date.now(), 0, tot - cap * 0.5, 100000), before = _mmFreed;
         _mmWornRef = live.worn || null;   // THE BITMAPS GO WITH THE FILE: what is still worn keeps its pictures   // down to half the budget: the next room loads on top of what is kept
         go.forEach(function (k) { if (k.slice(0, 2) === 'r|') _mmRigEvict(k.slice(2)); else _mmEvict(k); });
-        if (go.length) { _objectsDirty = true; try { console.log('[ThreeRenderer] THE MEMORY BUDGET: left the room over the budget, ' + go.length + ' file(s) nothing wears dropped (' + ((_mmFreed - before) / 1048576).toFixed(0) + ' MB)'); } catch (x) {} }
+        if (go.length) { _mmObjectsReread(); try { console.log('[ThreeRenderer] THE MEMORY BUDGET: left the room over the budget, ' + go.length + ' file(s) nothing wears dropped (' + ((_mmFreed - before) / 1048576).toFixed(0) + ' MB)'); } catch (x) {} }
         return go.length;
     }
     /* THE DROPS SPREAD (2026-11-18, spikes thread: mondo's F3 "tick: memory budget 91 ms" and 36 ms frames): a sweep that found files to drop
@@ -50255,7 +50273,7 @@ const ThreeRenderer = (function () {
         }
         /* (12-04: the board's objects are read again ONCE, when the last drop of a sweep is done; it was once a drop, and since THE
            PARKED ROOM IS IN USE the drops run in a fight's frames too: 12 frames of rebuildObjects for 24 files) */
-        if (_mmDrained && !_mmQueue.length) { _mmDrained = false; _objectsDirty = true; }
+        if (_mmDrained && !_mmQueue.length) { _mmDrained = false; _mmObjectsReread(); }   // THE SWEEP KEEPS THE BOARD'S GRASS AND ITS UNITS
     }
     function _mmTick(H, now) {
         if (_mmQueue.length) { var tq = _lensOn() ? performance.now() : 0; _mmDrain(); _lensSub('memory: drops', tq); }
@@ -50310,7 +50328,7 @@ const ThreeRenderer = (function () {
             return;
         }
         go.forEach(function (k) { if (k.slice(0, 2) === 'r|') { _mmRigEvict(k.slice(2)); rigN++; } else _mmEvict(k); });
-        if (go.length) { _objectsDirty = true; try { console.log('[ThreeRenderer] THE MEMORY BUDGET: ' + go.length + ' idle model(s) dropped (' + (_mmFreed / 1048576).toFixed(1) + ' MB so far)'); } catch (x) {} }
+        if (go.length) { _mmObjectsReread(); try { console.log('[ThreeRenderer] THE MEMORY BUDGET: ' + go.length + ' idle model(s) dropped (' + (_mmFreed / 1048576).toFixed(1) + ' MB so far)'); } catch (x) {} }
     }
     /* ══ THE LAB SWEEP (2026-10-30, mondo: "the balance lab and ai training is always freezing and crashing ... I want to run it
        and leave it") ══ The budget above only ran in the walk, and the unit models (_unitGlbCache) were never dropped at all. A lab
@@ -50428,7 +50446,7 @@ const ThreeRenderer = (function () {
         var go = _mmPick(list, t, LAB_IDLE_MS, tot - cap * MM_FLOOR, LAB_MAX);
         _mmWornRef = live.worn || null;   // THE BITMAPS GO WITH THE FILE: what a drawn thing still wears keeps its pictures (was the last walk's set)
         go.forEach(function (k) { if (k.charAt(0) === 'm') _mmEvict(k.slice(2)); else _mmRigEvict(k.slice(2)); });
-        if (go.length) { _objectsDirty = true; try { console.log('[ThreeRenderer] ' + (menu ? 'THE MENU SWEEP: ' : 'THE LAB SWEEP: ') + go.length + ' idle model(s) dropped (' + (_mmFreed / 1048576).toFixed(1) + ' MB so far)'); } catch (x) {} }
+        if (go.length) { _mmObjectsReread(); try { console.log('[ThreeRenderer] ' + (menu ? 'THE MENU SWEEP: ' : 'THE LAB SWEEP: ') + go.length + ' idle model(s) dropped (' + (_mmFreed / 1048576).toFixed(1) + ' MB so far)'); } catch (x) {} }
     }
     /* the readout's line: MEM <misc + rigs> / <budget> MB */
     function _mmLine() {
@@ -61094,6 +61112,7 @@ const ThreeRenderer = (function () {
                 cam.updateMatrixWorld();
                 var ce = cam.matrixWorld.elements;
                 this._ew_reach = { x: ce[12], y: ce[13], z: ce[14], far: cam.far };
+                var sxT = this._ew_six; if (sxT != null) sxT.top = true;   // THE SIX SIDES, ONE WALK: this render's first projection call is the scene itself
             }
             try { return rReach.apply(this, arguments); } finally { this._ew_reach = prev; }
         };
@@ -61144,6 +61163,42 @@ const ThreeRenderer = (function () {
             }
             return (g._ew_mkIdx = { n: ch.length, at: now, an: an, ep: mkEpoch, list: list, ms: ms });
         }
+        /* THE WALK'S OWN LIST (2026-12-05, the steady 60 thread, piece 12; mondo walking Disaster City at 39 FPS: "There is no reason
+           the game should ever dip below 60fps"). Every pass of the picture and of the sun's shadow walked 9,400 objects of the city
+           to find the few hundred that draw: 6,150 of them are HOLDERS THAT HOLD NOTHING THAT DRAWS (a prop's holder whose pieces
+           went to a chunk, to the instance pass or were never loaded), each a visit through four functions, twice a frame. In the
+           cloud the two walks were 11.7 ms of the city's 45 ms of frame code.
+           A plain holder with over 32 children keeps a LIST OF ITS CHILDREN WHOSE SUBTREE HOLDS ANYTHING a pass could want (a mesh,
+           a line, points, a sprite, a light, a LOD, a recorded group, a clipping group, a chunk) and the walk visits only those, in
+           their order, with the render order three would have handed them. A child's answer (`_ew_wfB`: nothing in it) is kept
+           on the child and only ADDING can change it: the add hook (_ewAddCount) clears it on every holder above the place
+           something lands and marks the lists above it; the two places that hang a piece without `add` (the fight in a walked
+           room: _fwMove and the way home) call _ewWfTouch. A list is made again when its holder's children changed (count, the
+           array itself) or it was marked: one read a child, the answers kept. A listed child that is hidden is not handed on
+           either (three leaves it at its first line). Old way: window.EW_WALK_ALL_HOLDERS. The audit: ThreeRenderer.hq.dev.
+           walkCensus() (`wrong` = a kept answer that is no longer true: 0). */
+        function wfBare(o) {
+            if (o.isMesh === true || o.isLine === true || o.isPoints === true || o.isSprite === true || o.isLight === true || o.isLOD === true || o.isBundleGroup === true || o.isClippingGroup === true || o._ew_bun != null || o._ew_ckFar != null) return false;
+            var ch = o.children;
+            for (var i = 0; i < ch.length; i++) if (!wfBare(ch[i])) return false;
+            return true;
+        }
+        function walkFile(g) {
+            var I = g._ew_wf, ch = g.children;
+            if (I !== undefined && I.ch === ch && I.n === ch.length && g._ew_wfDirty !== true) return I;
+            var list = (I !== undefined && I.it === 0) ? I.list : [];   // (a list being walked right now is left as it is)
+            list.length = 0;
+            for (var i = 0; i < ch.length; i++) {
+                var c = ch[i], b = c._ew_wfB;
+                if (b === undefined) b = c._ew_wfB = wfBare(c);
+                if (b !== true) list.push(c);
+            }
+            if (I === undefined) I = g._ew_wf = { ch: ch, n: ch.length, list: list, it: 0 };
+            else { I.ch = ch; I.n = ch.length; I.list = list; }
+            g._ew_wfDirty = false;
+            _ewWf.made++;
+            return I;
+        }
         /* THE BARE BONES (2026-11-19, mondo's second Firefox profile: three's `_projectObject` + this wrapper ~2.5 ms a frame over the
            mask, shadow and scene passes, "Walk visits: scene 3.0K, sun shadow 3.0K, mask 5.0K"): every pass walks each bone of every
            visible body, though a bone draws nothing. A bone whose subtree holds only bones and plain Object3Ds (no held gear, hat,
@@ -61183,6 +61238,43 @@ const ThreeRenderer = (function () {
             var pb = this._ew_paneBit;
             if (pb && object._ew_unitId != null && camera === this._ew_paneCam && (object._ew_paneOut & pb) !== 0) { _ewBun.paneCull = (_ewBun.paneCull | 0) + 1; return; }
             var R = this._ew_reach;
+            /* THE SIX SIDES, ONE WALK (2026-12-05, the steady 60 thread, piece 13; walking the Woods Clearing in the cloud: "lamp shadow:
+               projection walk 9.6 ms" of a 69 ms frame, a torch's map). A point lamp's six sides are six renders of the same scene from
+               the same place, and each walked the whole room to find the few pieces in its reach. What a side's walk visits does not
+               depend on where the side LOOKS (the reach is a sphere round the lamp, the layers are the same; only three's own
+               frustum test of each piece does): so the lamp's first drawn side walks the room and writes down every piece it handed
+               to three (a mesh, a line, points, a sprite, a light, with its render order), and the other sides hand three that
+               list, piece by piece (three tests each against the side's own frustum as it always did; a piece that has children
+               is handed over alone, its children are on the list themselves). The list lives for one lamp's six sides of one
+               frame (PointShadowNode.renderShadow, _heroSidesHook). It is refused, and every side walks, when a piece was reached
+               through a clipping group or a recorded group, or the lamp's place, reach, scene or layers differ between sides.
+               Old way: window.EW_HERO_SIX_WALKS. Counts: ThreeRenderer.hq.dev.heroShadow().six. */
+            if (R) {
+                var SX = this._ew_six;
+                if (SX != null && SX.top === true) {
+                    SX.top = false;
+                    if (SX.ok === true && object.isScene === true) {
+                        if (SX.state === 2) {
+                            if (SX.sc === object && SX.x === R.x && SX.y === R.y && SX.z === R.z && SX.far === R.far && SX.lm === camera.layers.mask) {
+                                var sxO = SX.objs, sxG = SX.gos, sxN = SX.n;
+                                for (var sxi = 0; sxi < sxN; sxi++) {
+                                    var sxo = sxO[sxi], sxc = sxo.children;
+                                    if (sxc.length === 0) po.call(this, sxo, camera, sxG[sxi], renderList, clippingContext);
+                                    else { sxo.children = _heroSixNone; try { po.call(this, sxo, camera, sxG[sxi], renderList, clippingContext); } finally { sxo.children = sxc; } }
+                                }
+                                _heroSixStat.replays++; _heroSixStat.pieces += sxN;
+                                return;
+                            }
+                            SX.ok = false; _heroSixStat.refused++;
+                        } else if (SX.state === 0) {
+                            SX.state = 1; SX.sc = object; SX.x = R.x; SX.y = R.y; SX.z = R.z; SX.far = R.far; SX.lm = camera.layers.mask; SX.rl = renderList; SX.root = clippingContext; SX.n = 0;
+                            _heroSixStat.walks++;
+                            try { return this._projectObject(object, camera, groupOrder, renderList, clippingContext); }
+                            finally { SX.state = 2; if (SX.ok !== true) _heroSixStat.refused++; }
+                        }
+                    } else if (SX.ok === true) { SX.ok = false; _heroSixStat.refused++; }
+                }
+            }
             if (R && object.visible !== false) {
                 if (object.isMesh === true && object.children.length === 0 && !object.isSkinnedMesh && !object.morphTargetInfluences && !_ewRchLoose()) {   // THE LAMP'S TIGHT REACH
                     if (object.isInstancedMesh ? _ewRchInstOut(object, R.x, R.y, R.z, R.far) : _ewRchBoxOut(object, R.x, R.y, R.z, R.far)) return;
@@ -61219,7 +61311,17 @@ const ThreeRenderer = (function () {
                     return;
                 }
             }
+            /* THE WALK'S OWN LIST: a big plain holder hands on only the children that hold something a pass could want */
+            if (object.children.length > 32 && object.visible !== false && (object.isGroup === true || object.type === 'Object3D' || object.isScene === true) && object.isBundleGroup !== true && object.isClippingGroup !== true && !(this._ew_maskList != null && object === this._ew_maskListSc) && !window.EW_WALK_ALL_HOLDERS) {
+                var WF = walkFile(object), WL = WF.list;
+                var wgo = (object.isGroup === true && object.layers.test(camera.layers)) ? object.renderOrder : groupOrder;
+                WF.it++;
+                try { for (var wq = 0; wq < WL.length; wq++) { var wc = WL[wq]; if (wc.visible !== false) this._projectObject(wc, camera, wgo, renderList, clippingContext); } } finally { WF.it--; }   // (a hidden child: every step of the walk leaves it at once, so it is not handed on; no parent test: a warm-up's stand-in list holds pieces that hang elsewhere, _ewRigWarmKids)
+                _ewWf.skip += WF.n - WL.length;
+                return;
+            }
             if (object.isBundleGroup === true) {
+                if (R) { var sxB = this._ew_six; if (sxB != null && sxB.state === 1) sxB.ok = false; }   // THE SIX SIDES, ONE WALK: a recording is not a piece on the list
                 /* a side render (the post's model mask: two layer passes into one target, one camera) would replay the first
                    pass's recording in the second — it draws the group the classic way */
                 /* THE SPLIT PANES (2026-10-16, mondo: "the entropy strike will show the same unit in the split screen instead of the
@@ -61238,7 +61340,16 @@ const ThreeRenderer = (function () {
                 if (replayB) _ewBunOutsDraw(this, object, outsB, camera, renderList, clippingContext);
                 return;
             }
-            if (_ewBun.inRec > 0 && object.frustumCulled === true) { object.frustumCulled = false; try { return po.call(this, object, camera, groupOrder, renderList, clippingContext); } finally { object.frustumCulled = true; } }
+            if (_ewBun.inRec > 0 && object.frustumCulled === true) { if (R) { var sxI = this._ew_six; if (sxI != null && sxI.state === 1) sxI.ok = false; } object.frustumCulled = false; try { return po.call(this, object, camera, groupOrder, renderList, clippingContext); } finally { object.frustumCulled = true; } }
+            if (R) {   // THE SIX SIDES, ONE WALK: the first side writes down what it hands to three
+                var sxW = this._ew_six;
+                if (sxW != null && sxW.state === 1) {
+                    if (object.isMesh === true || object.isLine === true || object.isPoints === true || object.isSprite === true || object.isLight === true) {
+                        if (renderList !== sxW.rl || clippingContext !== sxW.root) sxW.ok = false;
+                        else { var sxn = sxW.n++; sxW.objs[sxn] = object; sxW.gos[sxn] = groupOrder; }
+                    }
+                }
+            }
             return po.call(this, object, camera, groupOrder, renderList, clippingContext);
         };
         return true;
@@ -66603,7 +66714,7 @@ const ThreeRenderer = (function () {
         } else if (D.st) { D.st.calm = true; if (t0 - D.st.lastAt > 1500) _dipClose(D, now); }
         D.prev = { cpu: now - t0, parts: F ? F.parts : null, sub: F ? F.sub : null, c: _dipCounters(), bn: D.fb };
         D.lastT0 = t0;
-        if (!loadNow) { try { _perfBeaconFrame(t0, now - t0, F); } catch (ePb) {} }   // THE PERF BEACON
+        if (!loadNow) { try { _perfBeaconFrame(t0, now - t0, F); if (!_perfBeaconOff()) _pbTailPing(performance.now()); } catch (ePb) {} }   // THE PERF BEACON (+ THE FRAME'S TAIL)
     }
     /* THE STEADINESS, THE RHYTHM, THE CAUSES (2026-11-23, mondo: "60 fps is useless if there are still moments where it drops
        consistently. Anything you can add to the f3 loadout that would help nail those issues down?"). Read when the text is made:
@@ -66702,7 +66813,7 @@ const ThreeRenderer = (function () {
     function _perfBeaconFrame(t0, cpu, F) {
         var B = _pb, mode = _hq ? 'walk' : 'battle';
         if (B.t0 && mode !== B.mode) _perfBeaconSend(true);   // the walk and the fight are told apart
-        if (!B.t0) { B.t0 = t0; B.mode = mode; B.c0 = _dipCounters(); B.dipN = _dip.n; B.frames = 0; B.cpu = 0; B.worstCpu = 0; B.parts = {}; B.ros0 = { whole: _unitStand.whole, part: _unitStand.part, built: _unitStand.built, kept: _unitStand.kept }; B.g0 = _perfBeaconGq(); }
+        if (!B.t0) { B.t0 = t0; B.mode = mode; B.c0 = _dipCounters(); B.dipN = _dip.n; B.frames = 0; B.cpu = 0; B.worstCpu = 0; B.parts = {}; B.ros0 = { whole: _unitStand.whole, part: _unitStand.part, built: _unitStand.built, kept: _unitStand.kept }; B.g0 = _perfBeaconGq(); B.tl0 = [_pbTail.sum, _pbTail.n, _pbTail.late]; _pbTail.worst = 0; }
         B.frames++; B.cpu += cpu; if (cpu > B.worstCpu) B.worstCpu = cpu;
         var M = F && F.parts, S = F && F.sub, k;
         if (M) for (k in M) B.parts[k] = (B.parts[k] || 0) + M[k];
@@ -66734,6 +66845,28 @@ const ThreeRenderer = (function () {
             if (H.ready && H.batch && H.batch.livedAt && (!H.batchP || H.batchP.livedAt || H.batchP.phase === 'off')) H._pbLoadDone = true;
         } catch (e) { o = null; }
         return o;
+    }
+    /* THE FRAME'S TAIL IN THE BEACON (2026-12-05, the steady 60 thread, piece 12). His rows read: a frame comes every (the game's JS +
+       about 7.5 ms), walking or fighting, and nothing in the page said what the 7.5 ms are. At each frame's end the page posts
+       itself a message (a MessageChannel: the next free moment of the main thread). When it comes back BEFORE the next frame
+       ends, the time since the frame's end is the frame's TAIL: what the main thread still did for that frame after the game's
+       JS (the browser's own style, layout and paint of the HUD, its hand-over of the frame's GPU calls). When the next frame
+       ends first, the frame is counted LATE: the main thread found no free moment between two frames (it is the limit, not
+       the GPU and not the screen). `tl` in each window: [mean tail ms, tails timed, frames late, worst tail ms]. Read it beside
+       `cpu` and `mid`: mid = cpu + tail + waiting. One message a frame. Off with the beacon. */
+    var _pbTail = { ch: null, pend: false, stale: false, endAt: 0, sum: 0, n: 0, late: 0, worst: 0 };
+    function _pbTailBack() {
+        var T = _pbTail, st = T.stale; T.pend = false; T.stale = false;
+        if (st) return;
+        var d = performance.now() - T.endAt; T.sum += d; T.n++; if (d > T.worst) T.worst = d;
+    }
+    function _pbTailPing(endAt) {
+        var T = _pbTail;
+        if (T.ch === null) { try { T.ch = new MessageChannel(); T.ch.port1.onmessage = _pbTailBack; } catch (e) { T.ch = false; } }
+        if (!T.ch) return;
+        if (T.pend) { T.late++; T.stale = true; return; }   // the last frame's message has not come back: no free moment between the two
+        T.pend = true; T.endAt = endAt;
+        T.ch.port2.postMessage(0);
     }
     /* THE SENDS IN THE BEACON (2026-12-05, piece 11): the calls into the browser's GPU side over the window, A FRAME: buffer writes
        (`queue.writeBuffer`), KB written, submits (one a pass), GPU buffers made, and of THE VALUES IN ONE BUFFER the runs it sent,
@@ -66779,6 +66912,7 @@ const ThreeRenderer = (function () {
                 ros: B.ros0 ? { whole: _unitStand.whole - B.ros0.whole, part: _unitStand.part - B.ros0.part, built: _unitStand.built - B.ros0.built, kept: _unitStand.kept - B.ros0.kept } : null
             };
             var ld = _perfBeaconLoad(t0); if (ld) out.load = ld;
+            if (B.tl0 && _pbTail.ch) { var tlN = _pbTail.n - B.tl0[1]; out.tl = [tlN ? Math.round((_pbTail.sum - B.tl0[0]) / tlN * 100) / 100 : 0, tlN, _pbTail.late - B.tl0[2], Math.round(_pbTail.worst * 10) / 10]; }   // THE FRAME'S TAIL
             if (B.g0) { var g1 = _perfBeaconGq(), gF = B.frames, gd = function (gi) { return Math.round((g1[gi] - B.g0[gi]) / gF * 10) / 10; }; out.gq = { wb: gd(0), kb: gd(1), sub: gd(2), cb: gd(3), runs: gd(4), upd: gd(5), made: gd(6), slab: _ewUbo ? _ewUbo.slabs.length : 0 }; }
         } catch (e) { out = null; }
         if (!out) return;
@@ -112361,6 +112495,11 @@ const ThreeRenderer = (function () {
     var HERO_LIST_FULL_MS = 20000, HERO_STILL_MS = 1500, HERO_REFRESH_MS = 3000, HERO_LIST_MS = 100, HERO_TEXEL = 0.25, HERO_FLESH_M = 0.35, HERO_RIGID_MS = 100, HERO_NEAR_MS = 500, HERO_NEAR_M = 6;
     var _heroF64 = new Float64Array(1), _heroU32 = new Uint32Array(_heroF64.buffer);
     var _heroStat = { frames: 0, held: 0, drawn: 0, moving: 0, changed: 0, drift: 0, inReach: 0, casters: 0, why: '', sides: 63, sidesDrawn: 0, sidesSkipped: 0 };
+    /* THE SIX SIDES, ONE WALK (the projection wrapper, _ewGpuBundles): one lamp's list for the six sides of one frame */
+    var _heroSix = { state: 0, top: false, ok: true, n: 0, objs: [], gos: [], sc: null, rl: null, root: null, x: 0, y: 0, z: 0, far: 0, lm: 0 }, _heroSixNone = [];
+    var _heroSixStat = { walks: 0, replays: 0, pieces: 0, refused: 0 };
+    function _heroSixOff() { return typeof window !== 'undefined' && !!window.EW_HERO_SIX_WALKS; }
+    function _heroSixDrop() { var S = _heroSix; if (S.objs.length === 0 && S.sc === null) return; S.objs.length = 0; S.gos.length = 0; S.n = 0; S.sc = null; S.rl = null; S.root = null; S.state = 0; }
     var _heroBodies = [];
     function _heroMix(h, f) { _heroF64[0] = f; h = Math.imul(h ^ _heroU32[0], 16777619); return Math.imul(h ^ _heroU32[1], 16777619); }
     /* THE LAMP'S TIGHT REACH (2026-11-15, mondo's F3 in Disaster City: "shadow 564 calls, 943K tris" beside a bedside lamp that
@@ -112410,6 +112549,8 @@ const ThreeRenderer = (function () {
            than that shows), not every frame; a body that moves between two of those redraws only its own sides, as before.
        Old rule: window.EW_HERO_WIND_EVERY_FRAME = true. */
     var HERO_WIND_MS = 100;
+    function _heroWindMs() { var w = (typeof window !== 'undefined') ? +window.EW_HERO_PACE_MS : 0; return w > 0 ? w : HERO_WIND_MS; }   // (a probe's knob, EW_HERO_PACE_MS: the pace of the wind and of the slow pieces at the lamp, ms. The cloud's frames come 140 ms apart, so at 100 ms every frame there is due)
+    function _heroRigidMs() { var w = (typeof window !== 'undefined') ? +window.EW_HERO_PACE_MS : 0; return w > 0 ? w : HERO_RIGID_MS; }
     function _heroWindOff() { return typeof window !== 'undefined' && !!window.EW_HERO_WIND_EVERY_FRAME; }
     function _heroWindMat(m) {
         if (Array.isArray(m)) { for (var i = 0; i < m.length; i++) if (_heroLiveMat(m[i]) && !_heroWindMat(m[i])) return false; return true; }
@@ -112435,7 +112576,15 @@ const ThreeRenderer = (function () {
     function _heroLiveMat(m) {
         if (Array.isArray(m)) { for (var i = 0; i < m.length; i++) if (_heroLiveMat(m[i])) return true; return false; }
         if (!m) return false;
-        return !!(m.isShaderMaterial || m._ew_wind || m.positionNode || (m._ewNode && m._ewNode.k !== 'terrain' && m._ewNode.k !== 'fluid'));   // a water sheet's ripples move no lamp shadow anyone can see (2026-11-15: the city's water table, 2.4 m under a bedside lamp, kept its map redrawing every frame)
+        /* THE PAINTED LOOKS ARE STILL (2026-12-05, the steady 60 thread, piece 13; the Woods Clearing on WebGPU: a torch drew its six
+           sides on 676 of 676 standing frames, the "mover" two merged squares of the ground wearing THE SHEET STACK's look): a look
+           tagged for the node renderer counted as live unless it was the terrain's or the flowing water's, so THE SHEET STACK
+           (2026-11-15: the look of every merged square of a big room on WebGPU) and the calm lava and water kept every torch beside
+           them drawing for good. Those looks only paint (a texel by layer, a glow): no point of theirs moves, so no shadow does.
+           The looks that do move their points (wind, grass, kelp, flag, the grass field) stay live. Old rule: EW_HERO_PAINT_LIVE. */
+        var nk = m._ewNode ? m._ewNode.k : null;
+        if (nk === 'stack' || nk === 'calmfluid') { if (typeof window === 'undefined' || !window.EW_HERO_PAINT_LIVE) nk = null; }
+        return !!(m.isShaderMaterial || m._ew_wind || m.positionNode || (nk && nk !== 'terrain' && nk !== 'fluid'));   // a water sheet's ripples move no lamp shadow anyone can see (2026-11-15: the city's water table, 2.4 m under a bedside lamp, kept its map redrawing every frame)
     }
     /* has this matrix carried what hangs on it (within `extW` world units of its origin) past `tol` since `snap[j..]`? */
     function _heroMatMoved(e, snap, j, tol, extW) {
@@ -112486,7 +112635,7 @@ const ThreeRenderer = (function () {
        redraws when the list of casters changed, a live material is in reach, the lamp moved, on the refresh, and at least every
        HERO_FULL_MS. The gate hands the sides to the frame's draw (L._ew_heroFaces, read once by the PointShadowNode wrapper).
        Off: window.EW_HERO_ALL_SIDES = true. Counts: ThreeRenderer.hq.dev.heroShadow().sides. */
-    var HERO_FULL_MS = 4000, HERO_SIDE_PAD_M = 0.3;
+    var HERO_FULL_MS = 4000, HERO_SIDE_PAD_M = 0.3, HERO_SMALL_M = 0.35, HERO_SMALL_HOP_M = 0.1;
     var _heroMoved = [], _heroMovedR = [];
     /* the cube sides (bit 0 +X, 1 -X, 2 +Y, 3 -Y, 4 +Z, 5 -Z) whose pyramid a sphere `r` wide at (x, y, z) from the lamp touches */
     function _heroSideBits(x, y, z, r) {
@@ -112530,23 +112679,30 @@ const ThreeRenderer = (function () {
         P.renderShadow = function (frame) {
             var L = this.light, want = L ? L._ew_heroFaces : null, R = frame && frame.renderer;
             if (L) L._ew_heroFaces = null;   // read once: a draw the gate did not prepare redraws every side
-            if (want == null || want === 63 || !R || _heroSidesOff() || R.coordinateSystem !== THREE.WebGPUCoordinateSystem) return rs0.apply(this, arguments);
-            /* three's side order on WebGPU: +X, -X, -Y, +Y, +Z, -Z */
-            var bitOf = [1, 2, 8, 4, 16, 32], face = -1, sm = this.shadowMap;
-            var srt = R.setRenderTarget, clr = R.clear, rnd = R.render, ownS = Object.prototype.hasOwnProperty.call(R, 'setRenderTarget'), ownC = Object.prototype.hasOwnProperty.call(R, 'clear'), ownR = Object.prototype.hasOwnProperty.call(R, 'render');
-            R.setRenderTarget = function (t, f) { face = (t === sm) ? (f | 0) : -1; return srt.apply(this, arguments); };
-            R.clear = function () { if (face >= 0 && !(want & bitOf[face])) return; return clr.apply(this, arguments); };
-            R.render = function () { if (face >= 0 && !(want & bitOf[face])) { _heroStat.sidesSkipped++; return; } if (face >= 0) _heroStat.sidesDrawn++; return rnd.apply(this, arguments); };
-            try { return rs0.apply(this, arguments); }
-            finally {
-                if (ownS) R.setRenderTarget = srt; else delete R.setRenderTarget;
-                if (ownC) R.clear = clr; else delete R.clear;
-                if (ownR) R.render = rnd; else delete R.render;
-            }
+            /* THE SIX SIDES, ONE WALK: this lamp's sides share one list of what the first drawn side's walk handed to three */
+            var SX = (R && R._ew_six == null && !_heroSixOff()) ? _heroSix : null;
+            if (SX !== null) { SX.state = 0; SX.top = false; SX.ok = true; SX.n = 0; R._ew_six = SX; try { return _heroSidesDraw(this, rs0, arguments, L, want, R); } finally { R._ew_six = null; SX.top = false; } }
+            return _heroSidesDraw(this, rs0, arguments, L, want, R);
         };
         P._ew_sidesHook = true;
     }
+    function _heroSidesDraw(self, rs0, args, L, want, R) {
+        if (want == null || want === 63 || !R || _heroSidesOff() || R.coordinateSystem !== THREE.WebGPUCoordinateSystem) return rs0.apply(self, args);
+        /* three's side order on WebGPU: +X, -X, -Y, +Y, +Z, -Z */
+        var bitOf = [1, 2, 8, 4, 16, 32], face = -1, sm = self.shadowMap;
+        var srt = R.setRenderTarget, clr = R.clear, rnd = R.render, ownS = Object.prototype.hasOwnProperty.call(R, 'setRenderTarget'), ownC = Object.prototype.hasOwnProperty.call(R, 'clear'), ownR = Object.prototype.hasOwnProperty.call(R, 'render');
+        R.setRenderTarget = function (t, f) { face = (t === sm) ? (f | 0) : -1; return srt.apply(this, arguments); };
+        R.clear = function () { if (face >= 0 && !(want & bitOf[face])) return; return clr.apply(this, arguments); };
+        R.render = function () { if (face >= 0 && !(want & bitOf[face])) { _heroStat.sidesSkipped++; return; } if (face >= 0) _heroStat.sidesDrawn++; return rnd.apply(this, arguments); };
+        try { return rs0.apply(self, args); }
+        finally {
+            if (ownS) R.setRenderTarget = srt; else delete R.setRenderTarget;
+            if (ownC) R.clear = clr; else delete R.clear;
+            if (ownR) R.render = rnd; else delete R.render;
+        }
+    }
     function _hqHeroRelease(L) {
+        _heroSixDrop();   // (the list of a lamp that draws no more holds no piece)
         if (!L) return;
         L._ew_heroFaces = null;
         if (L._ew_heroHold) L._ew_heroHold = false;
@@ -112628,8 +112784,8 @@ const ThreeRenderer = (function () {
             }
             G.near = nearL; G.nearOf = G.list; G.nearAt = now; G.nx = lx; G.ny = ly; G.nz = lz; G.nr = reach;
         }
-        G.mover = null;
-        var movW = false, h = 2166136261 | 0, moving = false, drift = false, driftSk = false, n = 0, list2 = window.EW_HERO_NO_NEAR ? G.list : G.near, bodies = _heroBodies; bodies.length = 0;
+        G.mover = null; G.moverW = null; G.drifter = null; G.smallOne = null;   // (the dev readout: the first free mover, the first piece the wind sways, the first body or rigid piece that moved, the first small body)
+        var nFree = 0, nWind = 0, nSmall = 0, nHop = 0, movW = false, h = 2166136261 | 0, moving = false, drift = false, driftSk = false, n = 0, list2 = window.EW_HERO_NO_NEAR ? G.list : G.near, bodies = _heroBodies; bodies.length = 0;
         var sidesOn = !!L.isPointLight && !_heroSidesOff(), sides = 0, sidesR = 0, moved = _heroMoved, movedR = _heroMovedR, sidePad = HERO_SIDE_PAD_M * U; moved.length = 0; movedR.length = 0;   // THE MOVING SIDES
         h = _heroMix(h, lx); h = _heroMix(h, ly); h = _heroMix(h, lz); h = _heroMix(h, reach); h = _heroMix(h, mapW);
         for (var i = 0; i < list2.length; i++) {
@@ -112648,33 +112804,63 @@ const ThreeRenderer = (function () {
             if (!shown || !q) continue;
             if (o.isSkinnedMesh && o.skeleton && o.skeleton.bones && o.skeleton.bones.length) {
                 /* the body's nearest bone to the light: out of reach = not this map's; else its texel there is the measure */
-                var bn = o.skeleton.bones, near2 = Infinity;
-                for (var b = 0; b < bn.length; b++) { var be = bn[b].matrixWorld.elements, bx = be[12] - lx, by = be[13] - ly, bz = be[14] - lz, d2 = bx * bx + by * by + bz * bz; if (d2 < near2) near2 = d2; }
+                var bn = o.skeleton.bones, near2 = Infinity, x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+                for (var b = 0; b < bn.length; b++) { var be = bn[b].matrixWorld.elements, bx = be[12] - lx, by = be[13] - ly, bz = be[14] - lz, d2 = bx * bx + by * by + bz * bz; if (d2 < near2) near2 = d2;
+                    if (bx < x0) x0 = bx; if (bx > x1) x1 = bx; if (by < y0) y0 = by; if (by > y1) y1 = by; if (bz < z0) z0 = bz; if (bz > z1) z1 = bz; }
+                var span = Math.max(x1 - x0, y1 - y0, z1 - z0);   // how far apart its bones stand (a body's rest shape says nothing: the bones scale it)
                 var nearD = Math.sqrt(near2) - fleshW;
                 if (nearD > reach) continue;
                 n++;
                 h = Math.imul(h ^ o.id, 16777619); h = Math.imul(h ^ g2.id, 16777619);
                 if (o.morphTargetInfluences) for (var mi = 0; mi < o.morphTargetInfluences.length; mi++) h = _heroMix(h, o.morphTargetInfluences[mi]);
-                if (_heroLiveMat(o.material)) { moving = true; G.mover = o; continue; }
+                if (_heroLiveMat(o.material)) { moving = true; nFree++; if (G.mover === null) G.mover = o; continue; }
                 bodies.push(o);
-                if ((sidesOn || !driftSk) && _heroBodyMoved(o, HERO_TEXEL * texelPer * Math.max(nearD, nearW, 0.05 * U), fleshW)) { drift = true; driftSk = true; if (sidesOn) { sides |= _heroBodySides(o, lx, ly, lz, fleshW, sidePad); moved.push(o); } }
+                /* THE SMALL BODIES AT THE SLOW PIECES' PACE (2026-12-05, the steady 60 thread, piece 13; the Woods Clearing: with the
+                   walker far off, the torch still drew a side on every frame, "a body moved": a rabbit sitting in its reach,
+                   0.22 m over its bones, breathing): a body whose bones all stand within HERO_SMALL_M of each other (a rabbit, a
+                   rat, a small bird) and that has not left its place asks for its sides ten times a second like a rigid mover
+                   (THE SLOW PIECES), not on every frame. Once it has gone HERO_SMALL_HOP_M from where the map last drew it (a
+                   hop, a run) it is a body like any other and the map follows it that frame. A person or a beast always does.
+                   (Measured over the bones: the walker's own rest shape reads 0.1 m across, his armature scales it.)
+                   Old rule: window.EW_HERO_SMALL_EVERY_FRAME. */
+                o._ew_heroSpan = span;
+                if (span < HERO_SMALL_M * U && bn.length > 1 && !window.EW_HERO_SMALL_EVERY_FRAME) {
+                    nSmall++; if (G.smallOne === null) G.smallOne = o;
+                    if ((sidesOn || !drift) && _heroBodyMoved(o, HERO_TEXEL * texelPer * Math.max(nearD, nearW, 0.05 * U), fleshW)) {
+                        drift = true; if (G.drifter === null) G.drifter = o;
+                        var sn = o._ew_heroSnap, hop = !sn || sn.length !== bn.length * 12;
+                        if (!hop) { var b0 = bn[0].matrixWorld.elements, tx = b0[12] - sn[9], ty = b0[13] - sn[10], tz = b0[14] - sn[11], hl = HERO_SMALL_HOP_M * U; hop = !(tx * tx + ty * ty + tz * tz <= hl * hl); }
+                        if (hop) { driftSk = true; nHop++; if (sidesOn) { sides |= _heroBodySides(o, lx, ly, lz, fleshW, sidePad); moved.push(o); } }
+                        else if (sidesOn) { sidesR |= _heroBodySides(o, lx, ly, lz, fleshW, sidePad); movedR.push(o); }
+                    }
+                    continue;
+                }
+                if ((sidesOn || !driftSk) && _heroBodyMoved(o, HERO_TEXEL * texelPer * Math.max(nearD, nearW, 0.05 * U), fleshW)) { drift = true; driftSk = true; if (G.drifter === null) G.drifter = o; if (sidesOn) { sides |= _heroBodySides(o, lx, ly, lz, fleshW, sidePad); moved.push(o); } }
                 continue;
             }
             if (rad < 1e8 && _heroLiveMat(o.material)) {
                 /* THE WIND AT THE LAMP: a piece the wind sways (not one a shader moves freely) */
                 var wOnly = _heroWindMat(o.material);
                 if (wOnly && !_heroWindOff() && _heroVertOut(o, lx, ly, lz, reach)) continue;   // its box touches the reach, none of its leaves do
-                n++; G.mover = o;
-                if (wOnly && !_heroWindOff()) movW = true; else moving = true;
+                n++;
+                if (wOnly && !_heroWindOff()) { movW = true; nWind++; if (G.moverW === null) G.moverW = o; } else { moving = true; nFree++; if (G.mover === null) G.mover = o; }
                 continue;
             }
             n++;
-            if (_heroLiveMat(o.material)) { moving = true; G.mover = o; continue; }
+            if (_heroLiveMat(o.material)) {
+                /* THE WIND AT THE LAMP, THE COPIES TOO (2026-12-05, the steady 60 thread, piece 13; the Woods Clearing: "a mover in reach" on
+                   676 of 676 frames, all six sides each, the mover an instanced batch of swaying plants): a batch of COPIES the wind
+                   sways came here as a free mover (its sphere is not one place, so the wind's branch above passed it by) and the
+                   map redrew every frame for good wherever a planted room has a torch. It has already been measured copy by copy
+                   against the reach (_ewRchInstOut above): it is the wind's, at the wind's pace. Old rule: EW_HERO_WIND_EVERY_FRAME. */
+                if (o.isInstancedMesh === true && !_heroWindOff() && _heroWindMat(o.material)) { movW = true; nWind++; if (G.moverW === null) G.moverW = o; continue; }
+                moving = true; nFree++; if (G.mover === null) G.mover = o; continue;
+            }
             h = Math.imul(h ^ o.id, 16777619); h = Math.imul(h ^ g2.id, 16777619);
             if (o.morphTargetInfluences) for (var mj = 0; mj < o.morphTargetInfluences.length; mj++) h = _heroMix(h, o.morphTargetInfluences[mj]);
             if (rad < 1e8) {
                 bodies.push(o);
-                if ((sidesOn || !drift) && _heroBodyMoved(o, HERO_TEXEL * texelPer * Math.max(Math.sqrt(dx * dx + dy * dy + dz * dz) - rad, nearW, 0.05 * U), rad + Math.sqrt((wx - e[12]) * (wx - e[12]) + (wy - e[13]) * (wy - e[13]) + (wz - e[14]) * (wz - e[14])))) { drift = true; if (sidesOn) { sidesR |= _heroBodySides(o, lx, ly, lz, rad, sidePad); movedR.push(o); } }   // a rigid piece: its sides at the slow pieces' pace (below)
+                if ((sidesOn || !drift) && _heroBodyMoved(o, HERO_TEXEL * texelPer * Math.max(Math.sqrt(dx * dx + dy * dy + dz * dz) - rad, nearW, 0.05 * U), rad + Math.sqrt((wx - e[12]) * (wx - e[12]) + (wy - e[13]) * (wy - e[13]) + (wz - e[14]) * (wz - e[14])))) { drift = true; if (G.drifter === null) G.drifter = o; if (sidesOn) { sidesR |= _heroBodySides(o, lx, ly, lz, rad, sidePad); movedR.push(o); } }   // a rigid piece: its sides at the slow pieces' pace (below)
                 continue;
             }
             for (var k = 0; k < 16; k++) h = _heroMix(h, e[k]);   // an instanced list: its own matrix exactly
@@ -112682,19 +112868,20 @@ const ThreeRenderer = (function () {
         }
         var changed = h !== G.sig;
         if (changed) { G.sig = h; G.since = now; }
-        var windDue = movW && (now - (G.windAt || -1e9)) >= HERO_WIND_MS;
+        G.nFree = nFree; G.nWind = nWind; G.nSmall = nSmall; if (nHop) _heroStat.hops = (_heroStat.hops | 0) + nHop;
+        var windDue = movW && (now - (G.windAt || -1e9)) >= _heroWindMs();
         var hold = !moving && !drift && !changed && !windDue && (now - G.since) >= HERO_STILL_MS && (now - G.drawnAt) < HERO_REFRESH_MS;
         /* THE SLOW PIECES (2026-11-15, Disaster City: a bedside lava lamp's wax blobs, the only movers in its reach, redrew its
            six sides every frame): when the only thing that moved is a rigid piece (no body on bones, no live material, no piece
            joined or left) the map redraws at most every HERO_RIGID_MS (10 a second). Off: window.EW_HERO_RIGID_EVERY_FRAME. */
-        var slow = !hold && drift && !driftSk && !moving && !changed && (now - G.since) >= HERO_STILL_MS && (now - G.drawnAt) < HERO_RIGID_MS && !window.EW_HERO_RIGID_EVERY_FRAME;
+        var slow = !hold && drift && !driftSk && !moving && !changed && (now - G.since) >= HERO_STILL_MS && (now - G.drawnAt) < _heroRigidMs() && !window.EW_HERO_RIGID_EVERY_FRAME;
         if (slow) hold = true;
         /* the map draws this frame (the walk's pulse is up): this is where each body stands in it */
         var pulse = !renderer || !renderer.shadowMap || renderer.shadowMap.autoUpdate !== false || !!renderer.shadowMap.needsUpdate;
         /* THE MOVING SIDES: only a body's drift asked, and every side was drawn not long ago = the sides the moved bodies touch */
         /* a rigid mover (a lava lamp's wax, a swinging door) asks for its sides at THE SLOW PIECES' pace, a body on bones every frame:
            beside a lava lamp the wax (inside the lamp: every side) redraws ten times a second, the breathing body's sides each frame */
-        var rigidDue = sidesR !== 0 && ((now - (G.rigidAt || -1e9)) >= HERO_RIGID_MS || !!window.EW_HERO_RIGID_EVERY_FRAME);
+        var rigidDue = sidesR !== 0 && ((now - (G.rigidAt || -1e9)) >= _heroRigidMs() || !!window.EW_HERO_RIGID_EVERY_FRAME);
         if (rigidDue) sides |= sidesR;
         var part = sidesOn && !hold && drift && !moving && !changed && (now - G.since) >= HERO_STILL_MS && (now - (G.fullAt || -1e9)) < HERO_FULL_MS && sides !== 63 && sides !== 0 && !windDue;
         if (!hold && pulse) {
@@ -114031,6 +114218,43 @@ const ThreeRenderer = (function () {
        the instance pass is dropped as it always was. Off: window.EW_HQ_NO_CHUNK_CULL (every group drawn). */
     /* every Object3D.add, counted (one increment): THE STILL CHUNKS re-walk an out chunk's matrices only on a frame something joined */
     var _ewAddN = 0;
+    /* THE WALK'S OWN LIST (the projection wrapper, _ewBunWrap's neighbour): its counts, and the call for a piece hung WITHOUT `add` */
+    var _ewWf = { made: 0, skip: 0 };
+    function _ewWfTouch(o) { for (var q = o, d = 0; q && d < 256; q = q.parent, d++) { if (q._ew_wfB === true) q._ew_wfB = undefined; if (q._ew_wf !== undefined) q._ew_wfDirty = true; } }
+    /* THE WALK'S CENSUS (dev, the probe: ThreeRenderer.hq.dev.walkCensus()): who a pass of the picture visits in the walked room, by
+       kind and by the holders they hang under (three levels of names); `all` = as if no list were kept. One whole read, by hand only. */
+    function _ewWalkCensus(all, battle) {
+        var H = _hq || ((_fw !== null && _fw.on) ? _fw.H : null), sc = battle ? scene : (H && H.scene); if (!sc) return null;   // (`battle` = the fight's own scene)
+        var out = { visits: 0, hidden: 0, batchHidden: 0, bareHolders: 0, holders: 0, drawables: 0, bones: 0, bonesSkipped: 0, lights: 0, recorded: 0, listSkipped: 0, hiddenSkipped: 0, lists: 0, wrong: 0, by: null }, by = {};
+        function bare(o) { if (o.isMesh || o.isLine || o.isPoints || o.isSprite || o.isLight || o.isLOD || o.isBundleGroup || o.isClippingGroup || o._ew_bun != null || o._ew_ckFar != null) return false; for (var i = 0; i < o.children.length; i++) if (!bare(o.children[i])) return false; return true; }
+        _hqBatchDraw++;
+        try {
+            (function w(o, path, dep) {
+                if (o.isBone === true && o._ew_bbV === true && o._ew_bbN === _ewAddN) { out.bonesSkipped++; return; }
+                out.visits++;
+                var B = by[path] || (by[path] = { at: path, visits: 0, hidden: 0, bare: 0, draw: 0 });
+                B.visits++;
+                if (o.visible === false) { out.hidden++; B.hidden++; if (o._ew_bRec) out.batchHidden++; return; }
+                if (o.isBundleGroup === true) { out.recorded++; return; }
+                if (o.isMesh || o.isLine || o.isPoints || o.isSprite) { out.drawables++; B.draw++; }
+                else if (o.isBone) out.bones++;
+                else if (o.isLight) out.lights++;
+                else { out.holders++; if (bare(o)) { out.bareHolders++; B.bare++; } }
+                var ch = o.children, np = dep < 3 ? path + '/' + (o.name || o.type) : path;
+                /* as the walk does: a big plain holder leaves out the children whose kept answer says nothing in them draws; `wrong` = a kept answer that is no longer true (must be 0) */
+                var big = !all && ch.length > 32 && (o.isGroup === true || o.type === 'Object3D' || o.isScene === true) && o.isClippingGroup !== true && !window.EW_WALK_ALL_HOLDERS, sk0 = out.listSkipped;
+                for (var i = 0; i < ch.length; i++) {
+                    var c = ch[i];
+                    if (big && c._ew_wfB === true) { out.listSkipped++; if (!bare(c)) out.wrong++; continue; }
+                    if (big && c.visible === false) { out.hiddenSkipped++; continue; }
+                    w(c, np, dep + 1);
+                }
+                if (out.listSkipped > sk0) out.lists++;
+            })(sc, '', 0);
+        } finally { _hqBatchDraw--; }
+        out.by = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b.visits - a.visits; }).slice(0, 24);
+        return out;
+    }
     function _ewAddCount() {
         if (typeof THREE !== 'undefined' && THREE.Object3D && !THREE.Object3D.prototype._ew_addHookR) {
             var P = THREE.Object3D.prototype, add = P.add;
@@ -114040,6 +114264,7 @@ const ThreeRenderer = (function () {
                 /* THE ADD'S OWN GROUP (2026-11-15): the bundle group this lands under (and the one it leaves) is checked this
                    frame; the others keep their quiet turn (was: any add anywhere had every group of the city checked) */
                 for (var q = this, d = 0; q && d < 32; q = q.parent, d++) if (q._ew_bun) q._ew_bunDirty = true;
+                for (q = this, d = 0; q && d < 256; q = q.parent, d++) { if (q._ew_wfB === true) q._ew_wfB = undefined; if (q._ew_wf !== undefined) q._ew_wfDirty = true; }   // THE WALK'S OWN LIST: what lands here may draw
                 if (x && x.parent && x.parent !== this) for (q = x.parent, d = 0; q && d < 32; q = q.parent, d++) if (q._ew_bun) q._ew_bunDirty = true;
                 if (_ewDeskQs.length) for (var da = 0; da < arguments.length; da++) _ewDeskIn(arguments[da]);   // THE FRONT DESK
                 return add.apply(this, arguments);
@@ -118357,6 +118582,7 @@ const ThreeRenderer = (function () {
         if (!o || !o.parent) return false;
         var p = o.parent, i = p.children.indexOf(o); if (i < 0) return false;
         p.children.splice(i, 1); to.children.push(o); o.parent = to;
+        _ewWfTouch(to); _ewWfTouch(p);   // THE WALK'S OWN LIST: no add ran
         list.push({ o: o, p: p, i: i });
         return true;
     }
@@ -118371,6 +118597,7 @@ const ThreeRenderer = (function () {
         var HS = H.scene; holder.parent = HS;
         var hAt = (typeof window !== 'undefined' && window.EW_FW_HOLDER_LAST) ? -1 : HS.children.indexOf(H.partRoot);
         if (hAt >= 0) HS.children.splice(hAt, 0, holder); else HS.children.push(holder);   // in the walk's own scene (no add: nothing 'arrived')
+        _ewWfTouch(HS);
         var F = _fw = { on: true, H: H, P: P, R: R, HS: HS, off: [], lit: [], seeded: false, inDraw: false, walked: false, camSave: null, shSave: null, holder: holder, sky: null, M: M.clone(), inv: M.clone().invert(), s: s, ts: ts, moved: [], hid: [], cuts: [], ceil: [], geos: [], lights: null,
                         roots: [], floors: [], props: [], walls: {}, box: new THREE.Box3(), job: null, at: now, cutN: 0, rootN: 0, cam: null, frM: new THREE.Matrix4(), fr: new THREE.Frustum(), sph: new THREE.Sphere(), W: new THREE.Matrix4() };
         try { _fwEp++; var bT = _ewBunTargets(H); for (var bi = 0; bi < bT.length; bi++) bT[bi]._ew_bunDirty = true; } catch (eB) {}
@@ -118801,7 +119028,7 @@ const ThreeRenderer = (function () {
         /* home, in the order they left (the last out is the first back) */
         for (i = F.moved.length - 1; i >= 0; i--) {
             var mv = F.moved[i], o = mv.o, cp = o.parent;
-            try { if (cp) { var ix = cp.children.indexOf(o); if (ix >= 0) cp.children.splice(ix, 1); } mv.p.children.splice(Math.min(mv.i, mv.p.children.length), 0, o); o.parent = mv.p; } catch (e) { console.warn('[HQ] a piece of the walked room could not go home', e); }
+            try { if (cp) { var ix = cp.children.indexOf(o); if (ix >= 0) cp.children.splice(ix, 1); } mv.p.children.splice(Math.min(mv.i, mv.p.children.length), 0, o); o.parent = mv.p; _ewWfTouch(mv.p); if (cp) _ewWfTouch(cp); } catch (e) { console.warn('[HQ] a piece of the walked room could not go home', e); }
         }
         try { _fwEp++; var bT = _ewBunTargets(H); for (var bi = 0; bi < bT.length; bi++) bT[bi]._ew_bunDirty = true; } catch (eB) {}
         try { _fwCamBack(F); } catch (e) { console.warn('[HQ] the walk\'s camera could not be given back', e); }
@@ -124222,13 +124449,16 @@ const ThreeRenderer = (function () {
             bundleBook: function () { return _ewBun.relay ? Object.assign({}, _ewBun.relay) : null; },
             mcThread: function () { return _mcThreadStats(); }, mcCheck: function (n) { return _mcCheck(n || 12); },
             freeze: function () { return _hqFreezeStats(); }, seatCheck: function (all) { return _hqSeatCheck(all); },
+            walkCensus: function (all, battle) { return _ewWalkCensus(all, battle); },   // THE WALK'S OWN LIST (dev: who a pass visits)
             attrStretch: function (a, i0, n) { _ewAttrStretch(a, i0, n); },   // ONLY THE STRETCH THAT CHANGED (dev: the probe's stretch check, PLAYTEST_NOTES "THE PERF PROBE")
             /* the load's own times (ms from the entry): when the files were in, when the card dropped, and the settle's steps */
             loadStats: function () { var H = _hq; if (!H) return null; var S = H.settle; return { room: H.opts && H.opts.room, landedMs: H.landedAt ? Math.round(H.landedAt - H.t0) : null, readyMs: H.readyAt ? Math.round(H.readyAt - H.t0) : null, steps: S ? S.steps.slice() : [], warms: S ? S.warms : 0, why: S ? S.why : '', cap: H.capWhy || '', fly: [_ewLate.flying | 0, S && S.warm ? (S.warm.flying | 0) : -1, S && S.warm ? (S.warm.flyWaits | 0) : -1], held: H._heldN | 0, big: (function () { try { return _hqMergeFirst(H); } catch (e) { return null; } })(), walk: !!(H.opts && H.opts.walk), batch: H.batch ? H.batch.phase : '', batchP: H.batchP ? H.batchP.phase : '', batLive: [H.batch && H.batch.livedAt ? Math.round(H.batch.livedAt - H.t0) : 0, H.batchP && H.batchP.livedAt ? Math.round(H.batchP.livedAt - H.t0) : 0], beacon: _perfBeaconLoad(0) }; }, doors: function () { return _hq ? _hq.doors : null; }, cityDoors: function () { return _hq ? _hq.cityDoors : null; }, freezeRelease: function () { _hqFzRelease('asked'); },   // THE FREEZE
             still: function () { return _hqStillStats(); }, stillWalk: function (dtMs) { if (!_hq) return null; var t0 = performance.now(); _hqStillSceneWalk(_hq.scene); return { ms: +(performance.now() - t0).toFixed(2), last: _hqStLast }; }, stillWake: function (o) { _hqStillWake(o); },
             ctxLog: function () { try { return renderer._renderContexts._ew_log || null; } catch (e) { return null; } },
-            heroShadow: function () { var HH = _hq || (_fw && _fw.H) || null, L = HH && HH.heroLit, mv = L && L._ew_gate && L._ew_gate.mover, mm = mv && (Array.isArray(mv.material) ? mv.material[0] : mv.material);
-                return Object.assign({ light: !!(L && L.isLight), hold: !!(L && L._ew_heroHold), mover: mv ? ((mv.name || mv.type) + ' < ' + ((mv.parent && mv.parent.name) || '') + ' < ' + ((mv.parent && mv.parent.parent && mv.parent.parent.name) || '') + ' · ' + (mm ? ((mm.name || mm.type) + (mm._ew_wind ? ' wind' : '') + (mm.isShaderMaterial ? ' shader' : '') + (mm.positionNode ? ' positionNode' : '') + (mm._ewNode ? ' node:' + mm._ewNode.k : '')) : '')) : null }, _heroStat); },
+            heroShadow: function () { var HH = _hq || (_fw && _fw.H) || null, L = HH && HH.heroLit, GG = L && L._ew_gate;
+                var say = function (mv) { if (!mv) return null; var ms = Array.isArray(mv.material) ? mv.material : [mv.material];
+                    return (mv.name || mv.type) + (mv.isInstancedMesh ? ' (copies)' : '') + (mv.isSkinnedMesh ? ' (bones)' : '') + ' < ' + ((mv.parent && mv.parent.name) || '') + ' < ' + ((mv.parent && mv.parent.parent && mv.parent.parent.name) || '') + ' · ' + ms.map(function (mm) { return mm ? ((mm.name || mm.type) + (mm._ew_wind ? ' wind' : '') + (mm.isShaderMaterial ? ' shader' : '') + (mm.positionNode ? ' positionNode' : '') + (mm._ewNode ? ' node:' + mm._ewNode.k : '')) : 'none'; }).join(' + '); };
+                return Object.assign({ light: !!(L && L.isLight), hold: !!(L && L._ew_heroHold), mover: say(GG && GG.mover), moverWind: say(GG && GG.moverW), drifter: say(GG && GG.drifter), smallOne: say(GG && GG.smallOne), free: GG ? (GG.nFree | 0) : 0, wind: GG ? (GG.nWind | 0) : 0, small: GG ? (GG.nSmall | 0) : 0, smallM: (GG && GG.smallOne && GG.smallOne._ew_heroSpan != null) ? +(GG.smallOne._ew_heroSpan / _hqUnits()).toFixed(2) : null, drifterM: (GG && GG.drifter && GG.drifter._ew_heroSpan != null) ? +(GG.drifter._ew_heroSpan / _hqUnits()).toFixed(2) : null, six: { walks: _heroSixStat.walks, replays: _heroSixStat.replays, pieces: _heroSixStat.pieces, refused: _heroSixStat.refused, last: _heroSix.n, ok: _heroSix.ok } }, _heroStat); },
             /* the building's own scene (the walkthrough probes, 2026-09-11) */
             hqScene: function () { return _hq ? _hq.scene : null; },
             stack: function () { return { off: _hqStackOff(), arrays: _hqStk.arrays.map(function (t) { return t.name + (t._ew_dead ? ' (dead)' : ''); }), sheets: _hqStk.sheets, skipped: _hqStk.skipped, fills: _hqStk.fills }; },   // THE SHEET STACK
@@ -125961,6 +126191,9 @@ const ThreeRenderer = (function () {
         paneUnits: function () { return { outNow: _ssPaneOutN, skipped: _ewBun.paneCull | 0, wheel: _zwOne ? { stars: _zwOne.stars.k, halos: _zwOne.halos.k, seals: _zwOne.seals.k, linkCorners: _zwOne.line.k, objects: _zwGroup ? _zwGroup.children.length : 0 } : null }; },   // THE PANE'S OWN UNITS + THE WHEEL IN SIX DRAWS
         freeWho: function (reset) { return _ewFreeWhoRead(reset); },   // WHO FREES (window.EW_FREE_WHO)
         bvhWhy: function (start) { return _bvhWhyRead(start); },   // WHICH RAYS WALK A TREE
+        walkStats: function () { return { made: _ewWf.made, skip: _ewWf.skip }; },   // THE WALK'S OWN LIST: lists made, visits left out (a probe's read)
+        tailStats: function () { var T = _pbTail; return { mean: T.n ? Math.round(T.sum / T.n * 100) / 100 : 0, n: T.n, late: T.late, worst: Math.round(T.worst * 10) / 10 }; },   // THE FRAME'S TAIL (a probe's read)
+        rebuildStats: function () { return { hard: _rbStat.hard, soft: _rbStat.soft, deco: _rbStat.deco, sweeps: _mmRereadN, log: _rbStat.log.slice() }; },   // THE SWEEP KEEPS THE BOARD'S GRASS AND ITS UNITS (a probe's read)
         dipCounters: function () { return _dipCounters(); },   // what was built and freed so far (THE DIP LOG's counters)
         pageAsks: function () { return { frame: _ewFrameNo, box: { w: _pbx.w, h: _pbx.h, l: _pbx.l, t: _pbx.t }, gate: _pmGateC.v, proof: { queued: _ewSC.q.length, held: _ewScHeld, idle: _ewScIdleN, forced: _ewScForcedN } }; },   // THE PAGE IS ASKED ONCE
         terrainMergeStats: function () {
