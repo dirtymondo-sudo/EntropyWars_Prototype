@@ -10,6 +10,9 @@
 //        [--tree=_hqFrame,renderScene[:depth]] (the profile under a function, by child)
 //        [--alloc] [--grassab=x,z;x,z] (the grass field grown in slices and whole at each spot: the same field? each build's time)
 //        [--fight[=race]] [--fightsecs=12] [--fight2] (a strike under the profile: how long the page stood still, and on what)
+//        [--fightsteady=<secs>] (with --fight: a frame of the walk against a frame of each fight, standing, nothing happening)
+//        [--fightsteps=<file.js>] (with --fightsteady: steps in the first fight, each measured: what the fight costs outside the game's JS)
+//        [--walksteps=<file.js> --steady=<secs>] (the walk mode: steps evaluated and each measured standing: an old-way flag against the new way in one page)
 //        [--spells[=combos,strikes,casts]] [--map=prebuilt_training] [--only=<name regex>] [--idle=8] [--idlewait=0] (THE SPELLS: every dual tech, Entropy Strike and
 //                   the party's own spells fired twice in a VS CPU match; a line an action + what its worst frames were made of)
 //   EW_PROBE_GL=webgpu (probe-fast.js) runs WebGPU on SwiftShader: the picture is black, the numbers are real JS.
@@ -200,7 +203,7 @@ const run = async () => {
   if (!flag('gpucanvas', false)) await page.addInitScript(() => { window.EW_SOFT_CANVAS = true; });
   if (flag('nodraw', false)) await page.addInitScript(GPU_NODRAW);
   if (flag('gpucount', false)) await page.addInitScript(GPU_COUNT);
-  if (flag('spells', false) || (flag('fight', false) && flag('panes', false))) await page.addInitScript(RAF_TIME);
+  if (flag('spells', false) || flag('steady', false) || (flag('fight', false) && (flag('panes', false) || flag('fightsteady', false)))) await page.addInitScript(RAF_TIME);
   page.on('pageerror', e => errs.push(String(e && e.message || e).slice(0, 300)));
   const perfPosts = []; page.on('request', (rq) => { try { if (rq.url().indexOf('/api/perf') >= 0) perfPosts.push(String(rq.postData() || '')); } catch (e) {} });   // THE PERF BEACON's own posts
   const freezeLog = [];   // (THE FREEZE's own console lines: what was frozen, every mover found late)
@@ -560,6 +563,41 @@ const run = async () => {
     if (AT.length >= 2 && isFinite(AT[0])) await page.evaluate((v) => { ThreeRenderer.hq.dev.teleport(v); }, { x: AT[0], z: AT[1], ground: true, y: 0.1, face: Number(flag('face', 180)), pitch: -0.18, fp: false, dist: 4.2 });
     await sleep(8000);
   }
+  /* --fightsteady=<secs>: A FRAME OF THE WALK AGAINST A FRAME OF THE FIGHT, the same room, the same spot, nothing happening: a profile
+     of N seconds standing in the walked room before the strike ('walk'), and of N seconds of each fight after its start's
+     seconds ('fight1', 'fight2'). A line each: the frames, the gap, the JS a frame (middle, mean), the WebGPU calls a frame
+     (--gpucount), the lens' own parts, then the profile's top (saved as <profile>-<label>.cpuprofile). */
+  const ST = Number(flag('fightsteady', 0)) || Number(flag('steady', 0));
+  const steady = async (label, brief) => {
+    const cdp = await context.newCDPSession(page); await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 250 });
+    await page.evaluate(() => { if (!window.__ewLoaf) { window.__ewLoaf = []; try { new PerformanceObserver((l) => { l.getEntries().forEach((e) => { window.__ewLoaf.push([e.startTime, e.duration, e.renderStart, e.styleAndLayoutStart]); }); }).observe({ type: 'long-animation-frame' }); } catch (e) {} }
+      const S = window.__ewSt = { t0: performance.now(), gaps: [], stop: false, gpu: window.__ewGpuCalls ? Object.assign({}, window.__ewGpuCalls) : null, bytes: window.__ewGpuBytes || 0 }; let last = 0;
+      const f = () => { const n = performance.now(); if (last) S.gaps.push(n - last); last = n; if (!S.stop) requestAnimationFrame(f); }; requestAnimationFrame(f); });
+    await cdp.send('Profiler.start'); await sleep(ST * 1000);
+    const { profile } = await cdp.send('Profiler.stop'); await cdp.detach();
+    const R = await page.evaluate(() => { const S = window.__ewSt; S.stop = true; const g = window.__ewGpuCalls, d = {}; if (g && S.gpu) for (const k in g) { const v = g[k] - (S.gpu[k] || 0); if (v) d[k] = v; }
+      const B = window.__ewBusy || [], by = new Map(); for (let i = 0; i < B.length; i += 3) if (B[i + 1] >= S.t0) by.set(B[i], (by.get(B[i]) || 0) + B[i + 2]);
+      let lens = ''; try { lens = ThreeRenderer.perfLens.text() || ''; } catch (e) {}
+      const LF = (window.__ewLoaf || []).filter(e => e[0] >= S.t0), lm = (f) => LF.length ? LF.reduce((a, e) => a + f(e), 0) / LF.length : 0;
+      return { loaf: [LF.length, lm(e => e[1]), lm(e => e[2] ? e[2] - e[0] : e[1]), lm(e => (e[2] && e[3]) ? e[3] - e[2] : 0), lm(e => e[3] ? e[0] + e[1] - e[3] : 0)], gaps: S.gaps, js: [...by.values()], gpu: d, bytes: (window.__ewGpuBytes || 0) - S.bytes, lens: lens.slice(0, 2600), phase: (typeof GAME !== 'undefined' && GAME.state) ? GAME.state.phase : null, fw: (() => { try { return ThreeRenderer.hq.dev.fw().on; } catch (e) { return null; } })() }; });
+    const srt = (a) => a.slice().sort((x, y) => x - y), g = srt(R.gaps), j = srt(R.js), n = Math.max(1, R.gaps.length), mean = (a) => a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0;
+    console.log('STEADY ' + label + ' (phase ' + R.phase + ', the walked room\'s own fight ' + R.fw + '): ' + R.gaps.length + ' frames in ' + ST + ' s · gap middle ' + (g[g.length >> 1] || 0).toFixed(1) + ' ms · frame JS middle ' + (j[j.length >> 1] || 0).toFixed(1) + ' / mean ' + mean(j).toFixed(1) + ' / p95 ' + (j[Math.floor(j.length * 0.95)] || 0).toFixed(1) + ' ms');
+    { const ids = (nm) => new Set(profile.nodes.filter(q => q.callFrame.functionName === nm).map(q => q.id)), I = ids('(idle)'), Pg = ids('(program)'), Gc = ids('(garbage collector)'); let ti = 0, tp = 0, tg = 0, tt = 0;
+      for (let i = 0; i < profile.samples.length; i++) { const d = (profile.timeDeltas[i] || 0) / 1000, q = profile.samples[i]; tt += d; if (I.has(q)) ti += d; else if (Pg.has(q)) tp += d; else if (Gc.has(q)) tg += d; }
+      console.log('  THE MAIN THREAD a frame: idle ' + (ti / n).toFixed(1) + ' ms · native (program) ' + (tp / n).toFixed(1) + ' · collector ' + (tg / n).toFixed(1) + ' · the rest (JS) ' + ((tt - ti - tp - tg) / n).toFixed(1) + ' · LONG FRAMES (the browser\'s own count) ' + R.loaf[0] + ': ' + R.loaf[1].toFixed(1) + ' ms each = before the frame ' + R.loaf[2].toFixed(1) + ' + the frame\'s callbacks ' + R.loaf[3].toFixed(1) + ' + style, layout, paint ' + R.loaf[4].toFixed(1)); }
+    if (brief) { const fl = R.lens.split('\n'), fi = fl.findIndex(l => /Frame JS/.test(l)); if (fi >= 0) console.log('  ' + fl.slice(fi, fi + 2).map(l => l.trim().slice(0, 900)).join('\n    ')); return; }
+    const rows = Object.entries(R.gpu).sort((a, b) => b[1] - a[1]); let tot = 0; rows.forEach(r => tot += r[1]);
+    if (rows.length) console.log('  WEBGPU CALLS a frame (' + (tot / n).toFixed(0) + ' in all, ' + (R.bytes / n / 1024).toFixed(1) + ' KB written): ' + rows.slice(0, 22).map(r => r[0].replace(/^RenderPassEncoder\./, 'pass.').replace(/^RenderBundleEncoder\./, 'bundle.') + ' ' + (r[1] / n).toFixed(1)).join(' · '));
+    console.log('  LENS ' + label + ':\n' + R.lens.split('\n').map(l => '    ' + l.slice(0, 700)).join('\n'));
+    if (flag('profile', false)) fs.writeFileSync(String(flag('profile', '')).replace(/(\.cpuprofile)?$/, '-' + label + '.cpuprofile'), JSON.stringify(profile));
+    analyze(profile, n);
+  };
+  /* --walksteps=<file.js> --steady=<secs> (the walk mode; module.exports = [{ label, js, nosteady }]): each step's js is evaluated (its answer
+     printed), then N standing seconds are measured under its label: the frames, the JS a frame, the lens' parts. A switch read live
+     (an old-way flag) against the new way in ONE page, the same room and spot. */
+  if (!flag('fight', false) && flag('walksteps', false) && ST) { const steps = require(path.resolve(String(flag('walksteps', ''))));
+    for (const st of steps) { let ans; try { ans = await page.evaluate((src) => { try { return (0, eval)(src); } catch (e) { return 'step failed ' + e.message; } }, st.js); } catch (e) { ans = 'ERR ' + e.message; }
+      console.log('WALK STEP ' + st.label + ' ' + JSON.stringify(ans)); if (st.nosteady) continue; await sleep(1500); await steady(st.label, !st.full); } }
   /* --fight[=race]  THE FIGHT'S START: a strike 3.5 m in front of the walker under a CPU profile. Prints how long the page stood still
      (every frame gap over 50 ms with its time after the strike), when the battle's phase began and when the dissolve was gone, then the
      profile of those seconds (TOP + --tree). --fightsecs=N (12) the seconds recorded after the strike; --fight2 = a second strike
@@ -596,7 +634,14 @@ const run = async () => {
       await maskCheck(page, 'fight ' + label);
       try { console.log('DIP LOG ' + label + '\n' + (await page.evaluate(() => { const t = ThreeRenderer.perfLens.text() || ''; const i = t.indexOf('Dips this session'); return i >= 0 ? t.slice(i, i + 2600) : t.slice(0, 600); }))); } catch (e) {}
     };
+    if (ST) await steady('walk');
     await strike('first');
+    if (ST) await steady('fight1');
+    /* --fightsteps=<file.js> (module.exports = [{ label, js, nosteady }]): in the first fight, each step's js is evaluated (its answer printed), then N steady
+       seconds are measured under its label (brief: the frames, the JS, the main thread's share). What the fight costs OUTSIDE the game's JS, one thing switched off a step. */
+    if (ST && flag('fightsteps', false)) { const steps = require(path.resolve(String(flag('fightsteps', ''))));
+      for (const st of steps) { let ans; try { ans = await page.evaluate((src) => { try { return (0, eval)(src); } catch (e) { return 'step failed ' + e.message; } }, st.js); } catch (e) { ans = 'ERR ' + e.message; }
+        console.log('FIGHT STEP ' + st.label + ' ' + JSON.stringify(ans)); if (st.nosteady) continue; await sleep(1500); await steady(st.label, true); } }
     /* --fight --panes=<n>: the split screen in the WALKED room's fight (mondo's fights), both ways, with pictures (--shots) */
     if (flag('panes', false)) { if (flag('shots', false)) { try { await page.screenshot({ path: String(flag('shots', '')) + '/' + LABEL + '-fight.png' }); } catch (e) {} } await panesPhase(page, context, async () => null, () => ''); }
     if (flag('fight2', false)) {
@@ -605,6 +650,7 @@ const run = async () => {
       console.log('BACK2 ' + JSON.stringify(await page.evaluate(() => { try { const b = [...document.querySelectorAll('button')].filter(x => /BACK TO|CONTINUE|RETURN/i.test(x.textContent || '') && x.offsetParent); if (b[0]) { b[0].click(); return (b[0].textContent || '').trim().slice(0, 40); } return 'no button: ' + [...document.querySelectorAll('button')].filter(x => x.offsetParent).map(x => (x.textContent || '').trim().slice(0, 18)).slice(0, 12).join(' / '); } catch (e) { return 'ERR ' + e.message; } })));
       await fast.roomReady(page, { timeout: 240000 }); await sleep(15000);
       await strike('second');
+      if (ST) await steady('fight2');
     }
     if (flag('shotend', false)) { try { await page.screenshot({ path: String(flag('shotend', '')) }); console.log('SHOT ' + String(flag('shotend', ''))); } catch (e) { console.log('SHOT failed ' + e.message.slice(0, 120)); } }   // --shotend / --evalend in the fight mode too
     if (flag('evalend', false)) { const ej = String(flag('evalend', '')), js = ej.startsWith('@') ? fs.readFileSync(ej.slice(1), 'utf8') : ej;

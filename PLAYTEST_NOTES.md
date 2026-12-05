@@ -11118,3 +11118,26 @@ The city on the renderer mondo plays on (WebGPU) under a CPU profile, in the clo
   `lights`, `recorded` equal both ways. `ThreeRenderer.walkStats()` = lists made, visits left out; `tailStats()` = THE
   FRAME'S TAIL. A sampler from `--pre` (a `setInterval` pushing the census of both scenes into an array, read at
   `--evalend`) follows a fight in a walked room through its two moves (`_fwMove`, the way home).
+- **A WALK FRAME AGAINST A FIGHT FRAME** (12-05, piece 13): `--fight=<race> --fight2 --fightsteady=<secs>` profiles
+  the same room standing in the walk, in the first fight and in the second, nothing happening, and prints a line each
+  (`STEADY walk|fight1|fight2: … frame JS middle / mean / p95`), what the main thread did with the rest of the frame
+  (idle, native, collector, long frames), the WebGPU calls a frame (with `--gpucount`) and the lens. `--fightsteps=<file.js>`
+  (`module.exports = [{ label, js, nosteady }]`) runs steps in the first fight, each answer printed (`FIGHT STEP`) and
+  each measured. `--walksteps=<file.js> --steady=<secs>` is the same in a walk run (`WALK STEP`): an old-way flag
+  against the new way IN ONE PAGE, which is the only fair way in the cloud (two runs of one build differ by 10 %, two
+  steps of one page by as much: read a step against its neighbours and run the new way first and last).
+- **A FIGHT'S FRAME GAP IN THE CLOUD IS THE HUD** (12-05): the software compositor takes 100 ms a frame for the fight
+  HUD's top strip (hud.js `Scoreboard`), so a fight's frames come 256 ms apart with 51 ms of JS. His own fights hold
+  16 ms. For a fight in the cloud read the frame's JS, never the gap or the frame count.
+- **THE LENS' REPLAY LINES HOLD THE SHADOWS** (12-05): "replay: the refreshes / a group, all of it" times the first
+  refresh of the pass, and three draws the lamp's and the sun's shadow maps from inside it: read the lamp and the sun
+  off their own lines ("lamp shadow: …", "sun shadow: …") and take them from the replay line.
+- **THE TORCH'S OWN READOUT** (12-05): `ThreeRenderer.hq.dev.heroShadow()`: `why` (held / off the camera / a mover in
+  reach / the wind in reach / a body moved …), `mover` = the first FREE mover with its looks, `moverWind`, `free`,
+  `wind`, `sides`, `six` (THE SIX SIDES, ONE WALK: walks, replays, pieces, `refused` must stay 0), `drifter` = the first
+  body or rigid piece that moved, `smallOne` = the first small body (a rabbit), `hops`. A torch that draws on every
+  frame with no person near it is a bug: `mover` or `drifter` names the piece. The paces (the wind, the slow pieces:
+  100 ms) are always due in the cloud, whose frames come 140 ms apart: `window.EW_HERO_PACE_MS = 1000` gives the cloud
+  his 60 FPS' one frame in six. Rooms with a torch that draw in the cloud in
+  two minutes: the Ritual Room (`ritual`, a brazier). `window.EW_HERO_SHADOW_EVERY_FRAME = true` makes every frame
+  draw all six sides (through the one walk): the way to a picture of the new way against `EW_HERO_SIX_WALKS`.
