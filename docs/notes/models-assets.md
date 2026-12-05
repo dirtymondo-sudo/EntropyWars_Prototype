@@ -385,6 +385,15 @@ not have roofs?"
   Cyberpunk's seven STACKS + the billboard roof, Downtown's rooftop / east yards / warehouse roofs, the Strip's marquee, motel,
   centre, laundry roofs. Decks with car ramps (parking deck, valet deck, skyway) and fire-escape landings stay field tiers.
 
+## THE DOOR LANE (2026-12-05, thread "Unblock doors trapped by props")
+mondo was trapped inside a Disaster City building: a garbage bag stood in the doorway and every floor prop with a `foot` blocks.
+A rule in three-renderer.js `_hqPlaceProps` (`_hqPropInDoorLane`, table `HQ_DOOR_LANE`): every walk-in doorway of a terrain room
+(a hollow texbuilding's door + its `gaps`, read through `_hqArchDoorGrid`, cached on the terrain record) keeps a lane the doorway's
+width + a body either side, 2.2 m in and 2.2 m out. A floor prop reaching into it is NOT placed (`_hq.laneDropped` lists them); one
+with catalogue `block` / `rect` / `vehicle` stays drawn but blocks nothing (`_hq.laneSoft`). Kickables are left alone (they block
+nothing). data.js HQ_KICKABLE gained `garbage_bag`, `garbage_bags`, `metal_trash_can`: knocked aside anywhere, never a wall.
+Bisect: `window.EW_HQ_NO_DOOR_LANE = true`. A new prop pass needs no door check of its own: the lane wins at build.
+
 ## THE SOLID LOOK (2026-12-04, thread "Fix collision on roofs and objects everywhere")
 mondo: "there are so many roofs in disaster city where i am skateboarding and jump on to them and fall straight through them. its
 pretty much any roof that isnt flat ... this is for the entire game everywhere. Why are the hitboxes and collision just so off and
