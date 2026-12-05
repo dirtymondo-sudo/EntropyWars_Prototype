@@ -252,14 +252,28 @@ const ThreeCamera = (function () {
         if (!(W > 0 && H > 0) || (wx >= 0 && wz >= 0 && wx < W * tileSize && wz < H * tileSize)) return -Infinity;
         try { const g = ThreeRenderer.roomGroundAt(wx, wz); return Number.isFinite(g) ? g : -Infinity; } catch (e) { return -Infinity; }
     }
-    function _solidGroundYWorld(wx, wz) {
+    /* ══ THE SCENERY IS NO FLOOR (2026-12-05, mondo after THE SHOT UNDER THE CROWNS: "any other retarded stuff like that in
+       the game i should know about???") ══ The audit of every rule that moved the battle lens to dodge something: the tall
+       pieces of a room (THE TALL SCENERY: a house, a shop, a rock, a statue, a column prop, a tree) were read as solid
+       towers to their roofs by every lens FLOOR, so the spell shots' footprint, their sight-line crane, the frame guard's
+       ring, the shot solver's floor test (which pushed its lens back up to three times its distance to get out of one) and
+       the glide home all LIFTED the lens over a building beside the fight instead of letting it fade. THE SHOT UNDER THE
+       CROWNS took the trees out of that for spell shots only; now no tall piece is a lens floor anywhere in battle: the
+       lens stands where the shot put it and what it stands in, or looks through, fades (three-renderer.js THE HAND ORBIT'S
+       FADE, which now also runs in shots). The floors keep the GROUND only (the board's own columns and the room's drawn
+       ground, which cannot fade). Choosing a view is not lifting one: the costs that score how clear a pose is (THE CLEAR
+       ANGLE, the shot solver's sight lines) still read the tall pieces (withTall), so a clear angle is still preferred.
+       Kill switch: window.EW_SCENERY_FLOOR = true (the tall pieces lift the lens again, as before). */
+    function _sceneryFloorOn() { return typeof window !== 'undefined' && !!window.EW_SCENERY_FLOOR; }
+    function _solidGroundYWorld(wx, wz, withTall) {
+        const tall = (withTall || _sceneryFloorOn()) ? _tallTopWorld(wx, wz) : -Infinity;
         if (typeof window !== 'undefined' && typeof window._camSolidGroundPx === 'function') {
             try {
                 const g = window._camSolidGroundPx(Math.floor(wx / tileSize), Math.floor(wz / tileSize));
-                if (Number.isFinite(g)) return Math.max(0, g, _tallTopWorld(wx, wz), _roomGroundOffWorld(wx, wz));
+                if (Number.isFinite(g)) return Math.max(0, g, tall, _roomGroundOffWorld(wx, wz));
             } catch (e) {}
         }
-        return Math.max(_groundYWorld(wx, wz), _tallTopWorld(wx, wz), _roomGroundOffWorld(wx, wz));
+        return Math.max(_groundYWorld(wx, wz), tall, _roomGroundOffWorld(wx, wz));
     }
     /* ══ THE LENS FOOTPRINT (2026-11-07) ══
        The Deathtrap camera thread: a turn-ending cast parked the close-up on a victim standing in a 2-level pit (the
@@ -1249,7 +1263,7 @@ const ThreeCamera = (function () {
                         if (_clearShotOn() && Math.max(_tallTopWorld(sx, sz), _roomGroundOffWorld(sx, sz)) + ts * 0.15 > sy) { cost += 0.8 * s.w; break; }
                         continue;
                     }
-                    if (_solidGroundYWorld(sx, sz) + ts * 0.15 > sy) { cost += 0.8 * s.w; break; }
+                    if (_solidGroundYWorld(sx, sz, true) + ts * 0.15 > sy) { cost += 0.8 * s.w; break; }
                 }
             }
             /* THE CLEAR SHOT: the body at three heights against the blocker boxes */
@@ -1756,7 +1770,7 @@ const ThreeCamera = (function () {
             if ((1 - u) * horiz < ts * 0.5) break;   // the body's own square stands under it
             const sx = ex + dx * u, sy = ey + dy * u, sz = ez + dz * u;
             const g = (W > 0 && H > 0 && (sx < 0 || sz < 0 || sx >= W * ts || sz >= H * ts))
-                ? Math.max(_tallTopWorld(sx, sz), _roomGroundOffWorld(sx, sz)) : _solidGroundYWorld(sx, sz);
+                ? Math.max(_tallTopWorld(sx, sz), _roomGroundOffWorld(sx, sz)) : _solidGroundYWorld(sx, sz, true);
             if (g + ts * 0.1 > sy) return 1;
         }
         return worst;
@@ -2653,7 +2667,12 @@ const ThreeCamera = (function () {
            (above) and the occlusion fade; a look past the horizon keeps its head turn. Kill switch: EW_NO_CLEAR_BOARD. */
         /* THE HAND ORBIT (2026-11-27, see _handOrbitOn): outside a spell shot the board rig is a plain orbit. No crane, no
            dolly, no body lift: what is in the way fades, and the lens only rides over the room's own ground. */
-        const handOrbit = !isTps && cam._cineShotId == null && _handOrbitOn();
+        /* THE SCENERY IS NO FLOOR (2026-12-05 audit): a HELD ACTION FRAME on the board rig (a basic attack's frame with the
+           Action Cam off, a detonation, a menu two-shot) was not the hand orbit, so THE CLEAR BOARD craned it up to six
+           squares over a wall or a house and THE CLOSE VIEW dollied it in; every frame fit (THE CLEAR DROP, the tile pick)
+           already solves for a lens that is not craned. It is a plain orbit now too: what is in the way fades.
+           EW_SCENERY_FLOOR brings the old crane back for those frames. */
+        const handOrbit = !isTps && (cam._cineShotId == null || !_sceneryFloorOn()) && _handOrbitOn();
         if (handOrbit) {
             _cvLast = null; if (_sb) _sbReset();
             const hl = _handOrbitLift(eyeX, eyeY, eyeZ);
