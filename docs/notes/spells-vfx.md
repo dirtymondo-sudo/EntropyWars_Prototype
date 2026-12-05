@@ -6616,3 +6616,23 @@ A body the viewer cannot see is never in the brief (`_cineActorVisible`).
 PLAYTEST_NOTES.md "THE SHOT CHECK".
 
 **THE THREE PROPS (12-05, mondo said yes to the short list):** three Meshy models (text-to-3d preview + refine, `Assets/world/props/meshy/spells/sp_*.glb`, optimized copies in `Assets/opt/`; job script and tasks in project files `spell-polish/shared/meshy/`): `sh_pie` = a cream pie in its tin (Pie in the Face: the flying pie `_PZ_SIGS.f4Pie` and the splat `_afPie3D`), `sh_glove` = a knight's plate gauntlet (Throw Down the Gauntlet: `_goGauntlet`, thrown and lying), `sh_shears` = ONE garden-shears half (blade at -X, handle at +X, pivot near -0.2 of its length) hung on each of `_goShears3D`'s two halves, the second mirrored (`sz: -1`), so the pair still snips. The first shears try came out a letter opener; the remake asks for "a BROAD flat steel blade ... joined at a round bolted pivot plate". `find-unoptimized.js --keys` takes keys SPACE-separated and now lists only their folders (the whole-bucket listing stopped short of a file uploaded minutes before). `list-models.js` reads `_SH_FILES`.
+
+### THE SHOT UNDER THE CROWNS (2026-12-05, same thread)
+mondo: "how come in battle in story mode, it feels like everything is a top down view ... like love bite is completely a
+top down view". His beacons put him in a Bohemian Grove fight (`site_prebuilt_fairy_forest_ow_ritual`). Measured there
+(walked-room fight probe, casts in one page): the spell shot asked for a pitch of about 14 degrees down, but every rule that
+lifts a lens (THE STEADY CRANE's sight lines, THE LENS FOOTPRINT, the guard's ring) read tree crowns as towers
+(`tallSceneryTopAt(.., noTrees=false)`), so in a wood the lens rose over the canopy: 66 to 71 degrees down, a map view. The
+solver itself already solved among the trees (they fade), then the footprint floor yanked its lens up too.
+- Fix (three-camera.js `_shotUnderCrowns`, read in `_tallTopWorld`): while a spell shot plays (`camera._cineTps`, not
+  Strike Mode / first person) a tree is no tower for any lens rule; trees round the shot fade (THE HAND ORBIT's rule). The
+  footprint floor also skips trees while the solver's frame fades home. Every mode (story, VS CPU, PvP), each viewer's own.
+- Result, same casts, same page: Judgment Beam 71 to 14 degrees down, Love Bite 66 to 6-14. Proof:
+  /mnt/project-files/shot-solver/grove_before_after.jpg. Kill switch: `window.EW_NO_SHOT_UNDER_CROWNS = true`.
+- Not a story-only bug: any room with trees round the board (PvP arenas cut from wooded rooms too). The flat Training Room
+  the shot check uses has no trees, so it never showed.
+- Readouts added: `ThreeCamera.shotSolverState().off` (why the solver stood down: switch, hand, phase, seed, seedClock,
+  noShot, tilt, noBrief) and `.eye` (the held frame's lens). Probe: playtest_perf.js `--fight=dinosaur --fightsteps=<file>`
+  in `site_prebuilt_fairy_forest_ow_ritual` (draws in about 4 minutes; the Clearing needs `--nodraw`).
+- Found, not done: the shipped setup (index.html SHIPPED-KEYS) has `ew_cinematicActionCam: "0"`, so a new player starts with
+  the Action Cam OFF (no spell shots at all), against owner-rules "The action camera is ON by default". mondo's own is on.
