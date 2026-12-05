@@ -19139,11 +19139,32 @@
             const zones = window.hqEncounterZones(seats);
             if (!zones) return null;
             const index = new Map();
+            /* THE SEAT UNDER A ROOF (2026-12-05, data.js hqFieldBuild): a seat with a floor over it (a shop's roof slab, a deck) starts the
+               body on the floor the WALKER stood on: the lead's floor is the one nearer the walker's feet (room metres: `lows` = the ground,
+               `tops` = the deck), every other body takes the floor nearest its lead's. nearestWalkableZ with no wish took the TOP floor
+               (the roof). One-floor squares keep the old rule. */
+            const FE = (() => { try { const rr = (typeof window._ewEncounterRoom === 'function') ? window._ewEncounterRoom() : null; const fe = (rr && rr.fieldId && typeof PREBUILT_MAPS !== 'undefined' && PREBUILT_MAPS) ? PREBUILT_MAPS[rr.fieldId] : null; return (fe && fe.field && Array.isArray(fe.field.lowLevels)) ? fe.field : null; } catch (e) { return null; } })();
+            const lowAt = (x, y) => { const r = FE && FE.lowLevels[y]; const l = r ? r[x] : null; return (l === null || l === undefined) ? null : l; };
+            const wY = (() => { try { const w = window._hqEncounterRun && window._hqEncounterRun.walker; return (w && isFinite(+w.y)) ? +w.y : null; } catch (e) { return null; } })();
+            const leadZ = {};
             [[1, u1], [2, u2]].forEach(([p, us]) => {
                 us.forEach((unit, i) => {
                     const c = seats[p][i]; if (!c) return;
                     unit.x = c.x; unit.y = c.y;
-                    if (typeof nearestWalkableZ === 'function') unit.z = nearestWalkableZ(c.x, c.y);
+                    if (typeof nearestWalkableZ === 'function') {
+                        const low = (typeof window !== 'undefined' && window.EW_SEAT_NO_DECK) ? null : lowAt(c.x, c.y);
+                        let want = null;
+                        if (low !== null) {
+                            want = low;
+                            if (i === 0 && wY !== null) {   // the lead: the floor nearer the walker's feet
+                                const lr = FE.lows[c.y], tr = FE.tops[c.y], lm = lr ? lr[c.x] : null, tm = tr ? tr[c.x] : null;
+                                if (lm !== null && tm !== null && Math.abs(wY - tm) < Math.abs(wY - lm)) want = null;
+                            }
+                            else if (i > 0 && leadZ[p] !== undefined) want = leadZ[p];
+                        }
+                        unit.z = (want === null) ? nearestWalkableZ(c.x, c.y) : nearestWalkableZ(c.x, c.y, want);
+                        if (i === 0) leadZ[p] = unit.z;
+                    }
                     index.set(unit.id, i);
                 });
             });

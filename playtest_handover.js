@@ -22,6 +22,7 @@ const args = process.argv.slice(2).filter(a => !a.startsWith('--')), flags = pro
 const flag = (k, d) => { const f = flags.find(x => x === '--' + k || x.startsWith('--' + k + '=')); if (!f) return d; const i = f.indexOf('='); return i < 0 ? true : f.slice(i + 1); };   // (2026-11-27: the value keeps its own '=' signs, as in playtest_city.js: a --pre script has them)
 const room = args[0] || 'site_prebuilt_downtown_streets'; const views = JSON.parse(args[1] || '[]'); const noGltf = !!flag('nogltf', false); const WAIT = Number(flag('wait', 22000));
 const RACE = String(flag('race', 'dinosaur'));
+const ONLY_GLB = flag('onlyglb', '') ? new RegExp(String(flag('onlyglb', '')), 'i') : null;
 const EXE = fast.EXE;
 const run = async () => {
   const proxy = process.env.HTTPS_PROXY || process.env.https_proxy || null;
@@ -35,6 +36,7 @@ const run = async () => {
     const base = path.basename(u.pathname), ext = path.extname(base).toLowerCase();
     if (process.env.EW_ROUTE_LOG && new RegExp(process.env.EW_ROUTE_LOG).test(url)) console.log('ROUTE', Date.now() % 10000000, url.slice(0, 200));
     for (const [re, target] of NPM_MIRROR) { const m = re.exec(u.pathname); if (m) { const abs = path.join(REPO, 'node_modules', target.replace(/\$(\d)/g, (_, i) => m[Number(i)])); if (fs.existsSync(abs)) { cnt.mirror++; return route.fulfill({ status: 200, contentType: 'application/javascript', body: fs.readFileSync(abs) }); } } }
+    if (ONLY_GLB && ext === '.glb' && !ONLY_GLB.test(base)) return route.fulfill({ status: 404, body: '' });   // --onlyglb=<regex>: only these models load (the whole city with every model runs the cloud browser out of memory)
     if ((ext === '.js' || ext === '.css') && fs.existsSync(path.join(REPO, base))) { cnt.local++; return route.fulfill({ status: 200, contentType: CT[ext], body: fs.readFileSync(path.join(REPO, base)) }); }
     if (/\/terrain\/urban\//.test(u.pathname) && ext === '.png') { const b2 = decodeURIComponent(base); for (const c of [path.join(REPO, 'textures', b2), path.join(REPO, b2)]) if (fs.existsSync(c)) { cnt.urban++; return route.fulfill({ status: 200, contentType: 'image/png', body: fs.readFileSync(c) }); } }
     /* the CDN through the egress proxy: fetched here and re-served WITH a CORS header (the proxy strips it and WebGL then
@@ -88,7 +90,7 @@ const run = async () => {
     var cv = document.querySelector('canvas'); 
     return { player: pg ? [pg.position.x / 73, pg.position.y / 73, pg.position.z / 73, pg.visible, pg.children.length] : null, camInScene: !!cam, dbg: dbg, overlays: ov, canvases: [].slice.call(document.querySelectorAll('canvas')).map(function (c) { var cs = getComputedStyle(c); return (c.id || c.className) + ' ' + c.width + 'x' + c.height + ' ' + cs.display + ' o' + cs.opacity + ' p:' + (c.parentNode && (c.parentNode.id || c.parentNode.className)); }) }; })()`);
   /* --at=x,z[,y]: stand the walker there first (a fight on a named square, e.g. a trail plot of a route room); --race=<unit>: who is struck (default dinosaur) */
-  if (flag('at', false)) { const q = String(flag('at', '')).split(',').map(Number); await ev(`ThreeRenderer.hq.dev.teleport({ x: ${q[0]}, z: ${q[1]}, y: ${q[2] || 0}, face: 180, fp: false, dist: 6, pitch: -0.25 }), 1`); }
+  if (flag('at', false)) { const q = String(flag('at', '')).split(',').map(Number); await ev(`ThreeRenderer.hq.dev.teleport({ x: ${q[0]}, z: ${q[1]}, y: ${q[2] || 0}, ground: ${!!flag('ground', false)}, face: ${Number(flag('face', 180))}, fp: false, dist: 6, pitch: -0.25 }), 1`); }
   if (flag('hour', false)) { console.log('HOUR', JSON.stringify(await ev(`(hqClockSet(${Number(flag('hour', 9))}), window._hqClockHour())`))); await sleep(1500); }   // --hour=<0..24>: the exploration clock (a fight at night, at dusk)
   await fast.settle(page, 0, 6);
   console.log('WALK', JSON.stringify(await stat()));
@@ -128,6 +130,7 @@ const run = async () => {
     return { lights: L.length, lightList: L.slice(0, 30), exposure: r.toneMappingExposure, toneMapping: r.toneMapping, fog: sc.fog ? [sc.fog.density, sc.fog.color.getHexString()] : null, bg: sc.background && sc.background.getHexString ? sc.background.getHexString() : String(sc.background && sc.background.type), field: (typeof ThreePost !== 'undefined' && ThreePost.getFieldLight) ? ThreePost.getFieldLight() : null }; })()`)));
   if (process.env.EW_PROBE_EVAL) console.log('EVAL-FIGHT', JSON.stringify(await ev(fs.readFileSync(process.env.EW_PROBE_EVAL, 'utf8'))));   // EW_PROBE_EVAL=<file.js>: run in the page on the walk and in the fight (a like-for-like readout)
   await shot('3_fight');
+  if (flag('stop', false)) { console.log('HQLOGS', JSON.stringify(logs.filter(l => /\[HQ\]|HQ→battle/i.test(l)).slice(-30))); console.log('ERRORS', JSON.stringify(errs.slice(0, 12))); await browser.close(); return; }   // --stop: end after the fight's picture (no win, no way back)
   /* --flip: the round turns (day <-> night) in the fight, a picture once the light has eased (THE FIGHT IN THE WALKED ROOM, 2026-11-22) */
   if (flag('flip', false)) { console.log('FLIP', JSON.stringify(await ev(`(function(){ var a = getCurrentCyclePhase(); GAME.state.round = (GAME.state.round | 0) + 1; return a + ' -> ' + getCurrentCyclePhase(); })()`))); await sleep(Number(flag('flip', 1)) > 1 ? Number(flag('flip', 1)) : 9000); await fast.settle(page, 0, 6); await shot('3_fight_flipped'); try { console.log('FW-FLIP', JSON.stringify(await ev(`ThreeRenderer.hq.dev.fw()`)).slice(0, 900)); } catch (e) {} }
   /* --movelead=dx,dy (2026-11-23, THE END SPOT): P1's lead steps dx, dy squares on the board before the win, so the way back can be

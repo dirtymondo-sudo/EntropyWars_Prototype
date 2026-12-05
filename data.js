@@ -116409,7 +116409,11 @@ function hqFieldBuild(roomId, ox, oz, opts) {
                     sheets: R.cells.map(row => row.map(c => (c.in && !c.rock && c.fluid && c.src && c.src.sheet != null && isFinite(+c.src.sheet) && +c.src.sheet > ((+c.top) || 0)) ? Math.round(+c.src.sheet * 1000) / 1000 : null)),
                     /* THE STAND RULE (EXPLORATION_BATTLES_PLAN §2 rule 2): the raster's own seats — '1' a cell a body may start on (IN, not a
                        hazard, not a cover); map.js _encounterPlaceSeats reads only this (never the respawn rule) */
-                    seats: R.cells.map(row => row.map(c => (c.in && !c.rock && !c.hazard && c.seat !== false && !c.deck) ? '1' : '0').join('')),
+                    /* THE SEAT UNDER A ROOF (2026-12-05, mondo's fight inside a Disaster City shop): every hollow building's roof slab is a deck over
+                       each of its floor squares, so `!c.deck` left no seat indoors and the lead was moved to the nearest open square (10 m out, on
+                       the street). A square under a deck with a body's headroom (2 m) is a seat; map.js _encounterPlaceSeats stands the body on
+                       the floor the walker stood on (`lowLevels` = the ground under the deck). Old rule: window.EW_SEAT_NO_DECK. */
+                    seats: R.cells.map(row => row.map(c => (c.in && !c.rock && !c.hazard && c.seat !== false && (!c.deck || (!(typeof window !== 'undefined' && window.EW_SEAT_NO_DECK) && (+c.deck.top) - (+c.top || 0) >= 2))) ? '1' : '0').join('')),
                     /* THE STRATA (delivery 6): every cell's engine LEVEL at the build (= M.h above) — the renderer draws a column only where state.boardHeights has moved off it */
                     levels: R.cells.map(row => row.map(c => B + (c.deck ? c.deck.tile : c.tile))),
                     cells: R.cells.map(row => row.map(c => (c.rock ? '#' : c.hazard ? '!' : c.in ? String(Math.max(0, Math.min(9, c.tile + 1))) : '?')).join('')),

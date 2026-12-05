@@ -38442,7 +38442,7 @@ const ThreeRenderer = (function () {
                        fades — its closed back lies right under every tile, so the
                        jittered rays below a subject's feet hit it from any angle */
                     if (hits[hi].object._ew_occSkip) continue;
-                    if (_cutHides(hits[hi].point.y)) continue;   // THE CUT: what the cut took covers nothing
+                    if (_cutHides(hits[hi].point)) continue;   // THE CUT: what the cut took covers nothing
                     var r = _occRootOf(hits[hi].object);
                     if (!r || roots.has(r)) continue;
                     /* a near setting's piece always takes the off-grid test (its oceans / backdrops / aprons never fade, shot or not) */
@@ -67820,6 +67820,7 @@ const ThreeRenderer = (function () {
 
         _updateEnvironment();
         _fieldGroundTick();   // THE SEAMLESS FIELD rev 3: the room's ceiling fades as the eye rises through it
+        _cutLateTick();       // THE INDOOR CUT: asked once the fight's units are seated
         _cutTick();           // THE CUT: a covered room is cut one storey over the fighters' heads
         _fieldCycleTick();    // THE BATTLE'S DAY AND NIGHT: an outdoor room's fight eases to the round's half
         _bfogTick();          // THE BOARD FOG: the fog is measured from the board's rim, the dome's band hugs the horizon
@@ -116824,7 +116825,7 @@ const ThreeRenderer = (function () {
         return c.y + r >= floor;
     }
     function _cutProgWalk(C, o, skip) {
-        if (o === skip) return;
+        if (o === skip || (C.keep && C.keep.has(o))) return;   // THE INDOOR CUT: the furniture is not cut
         var m = o.material;
         if (m && (o.isMesh || o.isInstancedMesh || o.isPoints || o.isLine) && _cutProgIn(C, o)) {
             C.progSeen = (C.progSeen | 0) + 1;
@@ -116853,9 +116854,83 @@ const ThreeRenderer = (function () {
         } catch (e) {}
         return null;
     }
-    function _cutArm(root, R, ts) {
+    /* ══ THE INDOOR CUT (2026-12-05, mondo in a fight inside a Disaster City shop: "the camera goes to outside the building and all of
+       the units are drawn as holograms ... if everyone involved in the fight is inside the building, we just show inside the
+       building") ══
+       A shop's roof is a hidden deck (no visible bridge), so THE CUT UNDER A DECK never armed there unless a highway bridge happened to
+       cross the board: the roof and the ceiling stood over every fighter, the battle lens (outside the building, at its orbit) saw only
+       them, and every body was its x-ray hologram. Now, when EVERY live unit of the fight stands inside the SAME hollow building of the
+       walked room (its walls' footprint, THE PROP CHUNKS' list), the cut arms as a box over that building only (its footprint +
+       CUT_IN_PAD metres for the walls, the sills and the awnings) and LOW: CUT_IN_M (1.0 m) over the highest feet, so the roof, the
+       ceiling, the floors above and the walls down to knee height are gone and the room reads like a doll's house from any heading;
+       the city round it keeps its roofs. The furniture standing on the fight's floor is never cut (a shelf stays a shelf); what stands
+       on a floor above is. Asked once the fight's units are seated (the first battle frames). Each viewer's own drawing: nothing
+       relayed (RULE #2). Off: window.EW_NO_INDOOR_CUT; height: window.EW_CUT_IN_M (metres over the highest feet). */
+    var CUT_IN_M = 1.0, CUT_IN_PAD = 1.0;
+    function _cutIndoorOff() { return typeof window !== 'undefined' && !!window.EW_NO_INDOOR_CUT; }
+    /* → { box: [x0, x1, z0, z1] world px, id } when every live unit stands inside one hollow building of the walked room, else null */
+    function _cutIndoor(R, ts) {
+        try {
+            if (_cutIndoorOff() || !_fw || !_fw.H || !_fw.holder || !R || !R.T || typeof state === 'undefined' || !state || !state.units) return null;
+            var H = _fw.H, T = R.T, C = T.C, bid = null, n = 0;
+            for (var i = 0; i < state.units.length; i++) {
+                var u = state.units[i]; if (!u || u.dead || u._benched) continue;
+                var id = _hqPropChunkRoomAt(H, T.x0 + (u.x + 0.5) * C, T.z0 + (u.y + 0.5) * C);
+                if (id === null || (bid !== null && id !== bid)) return null;
+                bid = id; n++;
+            }
+            if (!n || bid === null) return null;
+            var L = _hqPropChunkRooms(H), B = null;
+            for (var k = 0; k < L.length; k++) if (L[k].id === bid) { B = L[k]; break; }
+            if (!B) return null;
+            var U = _hqUnits(), Mw = _fw.holder.matrixWorld, v = new THREE.Vector3(), PR = _hqPropChunkRules();
+            var hw = B.hw + PR.inset + CUT_IN_PAD, hd = B.hd + PR.inset + CUT_IN_PAD, x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+            _fw.holder.updateMatrixWorld();
+            [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (q) {
+                var lx = q[0] * hw, lz = q[1] * hd;   // the footprint's corner (the inverse of _hqPropChunkRoomAt's turn)
+                v.set((B.x + lx * B.c + lz * B.s) * U, 0, (B.z - lx * B.s + lz * B.c) * U).applyMatrix4(Mw);
+                if (v.x < x0) x0 = v.x; if (v.x > x1) x1 = v.x; if (v.z < z0) z0 = v.z; if (v.z > z1) z1 = v.z;
+            });
+            return { box: [x0, x1, z0, z1], id: bid };
+        } catch (e) { return null; }
+    }
+    /* THE INDOOR CUT's furniture: the walked room's placed props inside the box are never given the planes (a look is shared by every
+       copy of a model, so cutting the chair upstairs would cut the chair beside the fighters); the ones standing on the fight's floor
+       stay whole, the ones on a floor above are hidden for the fight (C.hid, shown again at _cutDrop). One read of the room's prop
+       list at the arm (not a scene walk). */
+    function _cutIndoorProps(C, H) {
+        var keep = new Set(); C.keep = keep; C.hid = [];
+        if (!H || !H.props || !C.box) return;
+        var b = new THREE.Box3(), B = C.box, feet = -Infinity, v = _cutV || (_cutV = new THREE.Vector3());
+        var us = (typeof state !== 'undefined' && state && state.units) || [];
+        for (var i = 0; i < us.length; i++) { var u = us[i]; if (!u || u.dead) continue; var e = _ue(u.id); if (!e || !e.group) continue; e.group.getWorldPosition(v); if (v.y > feet) feet = v.y; }
+        if (feet === -Infinity) feet = (_fw && _fw.jobBox) ? _fw.jobBox.y : 0;
+        for (var j = 0; j < H.props.length; j++) {
+            var g = H.props[j] && H.props[j].grp; if (!g || !g.parent) continue;
+            try { b.setFromObject(g); } catch (e2) { continue; }
+            if (b.isEmpty() || b.max.x < B[0] || b.min.x > B[1] || b.max.z < B[2] || b.min.z > B[3]) continue;
+            keep.add(g);
+            if (b.min.y > feet + 2.2 * C.s && g.visible) { g.visible = false; C.hid.push(g); }   // a floor above the fighters
+        }
+    }
+    /* the first battle frames: the units are seated now; a walked-room fight the cut did not arm asks whether it is indoors */
+    var _cutLate = null;
+    function _cutLateTick() {
+        var L = _cutLate; if (!L) return;
+        if (_cut || !_fw || _fw.holder !== L.root || !active || typeof state === 'undefined' || !state || state.phase !== 'battle') { if (_cut || !_fw) _cutLate = null; return; }
+        if (++L.n > 90) { _cutLate = null; return; }   // asked over the first ~1.5 s only
+        if (L.n < 3) return;
+        var I = _cutIndoor(L.R, L.ts); if (!I) return;
+        _cutLate = null;
+        _cutArm(L.root, L.R, L.ts, I);
+    }
+    function _cutArm(root, R, ts, indoor) {
         if (!root || _cutOff() || typeof THREE === 'undefined') return;
-        var box = null; if (!_cutWanted(R)) { box = (_cut && _cut.box) || _cutDeckOver(R, ts); if (!box) return; }
+        var box = null; if (!_cutWanted(R)) {
+            if (!indoor && !_cut && _fw && _fw.holder === root && !_cutIndoorOff()) indoor = _cutIndoor(R, ts);   // THE INDOOR CUT
+            box = (_cut && _cut.box) || (indoor && indoor.box) || _cutDeckOver(R, ts);
+            if (!box) { if (!_cut && _fw && _fw.holder === root && !_cutIndoorOff()) _cutLate = { root: root, R: R, ts: ts, n: 0 }; return; }
+        }
         if (!_cut) {
             /* THE CUT IS WORN FROM THE DOOR: the walked room's looks wear the shared planes already; the fight only sets them */
             var wear = !!(_fw && _fw.holder === root && _fw.H && _fw.H.cutWear === true && _EW_CUT_PL !== null);
@@ -116877,6 +116952,13 @@ const ThreeRenderer = (function () {
             _cut.mats.clear();
             if (!_cut.box) _cut.box = box;
             _cut.plane = _EW_CUT_PL[0]; _cut.planes = _EW_CUT_PL; _cut.wear = true; _cut.H = _fw.H;
+        }
+        if (indoor && _cut && _cut.box === indoor.box) {
+            /* a room that wears the cut from its build (a house of floors: every look already wears it) cannot keep its furniture whole:
+               there the box stays one storey up (CUT_M) */
+            _cut.indoor = indoor.id; _cut.inM = _cut.prog ? CUT_IN_M : null;
+            if (_cut.prog) { try { _cutIndoorProps(_cut, _fw && _fw.H); } catch (eP) {} }
+            try { console.log('[HQ→battle] the indoor cut: every fighter stands in ' + indoor.id + ': its roof and walls are cut ' + (_cut.inM || CUT_M) + ' m over the feet'); } catch (e) {}
         }
         if (_cut.roots.indexOf(root) < 0) _cut.roots.push(root);
         _cut.scanAt = 0;   // read the room's looks on the next frame (the walked room's ceiling clones are made on its first draw)
@@ -116912,19 +116994,36 @@ const ThreeRenderer = (function () {
         return n;
     }
     function _cutDrop() {
+        _cutLate = null;
         var C = _cut; _cut = null; if (!C) return;
+        if (C.hid) { for (var hi = 0; hi < C.hid.length; hi++) C.hid[hi].visible = true; C.hid.length = 0; }   // THE INDOOR CUT's floor above
         if (C.wear) _cutWearSet(null);   // the shared planes rest; no look changes
         C.mats.forEach(function (prev, m) { try { if (C.box) { m.clippingPlanes = prev.p; m.clipIntersection = prev.ci; } else m.clippingPlanes = prev; m.needsUpdate = true; } catch (e) {} });
         C.mats.clear(); C.roots.length = 0;
     }
     /* is a world point (battle px) above the cut? (the sight-line fade and the camera's blockers ask) */
     function _cutTop() { return (_cut && !_cut.box && _cut.y != null && active) ? _cut.y : Infinity; }
-    function _cutHides(y) { return y > _cutTop(); }
+    /* THE BOX CUT IS READ TOO (2026-12-05, the indoor fights thread): a box cut (under a deck, over a building) answered Infinity
+       everywhere, so the sight-line fade, the camera's blockers (THE CLEAR SHOT, the shot solver's boxes) and the tall scenery kept
+       a roof or a wall the cut had taken as solid: the lens dodged what was not drawn. Now a point inside the box reads the cut's
+       height, a point outside it Infinity. Old rule: window.EW_CUT_BOX_UNREAD. */
+    function _cutTopAt(x, z) {
+        if (!_cut || _cut.y == null || !active) return Infinity;
+        if (!_cut.box) return _cut.y;
+        if (typeof window !== 'undefined' && window.EW_CUT_BOX_UNREAD) return Infinity;
+        var b = _cut.box;
+        return (x >= b[0] && x <= b[1] && z >= b[2] && z <= b[3]) ? _cut.y : Infinity;
+    }
+    function _cutHides(p) { return (typeof p === 'number') ? p > _cutTop() : p.y > _cutTopAt(p.x, p.z); }
     /* the camera's blockers (flat [x0, x1, y0, y1, z0, z1, isTree, …]) as the cut leaves them: a box over the cut is gone, one through it ends at it */
     function _cutBoxes(A) {
-        var y = _cutTop(); if (!A || y === Infinity) return A;
+        if (!A || !_cut || _cut.y == null || !active) return A;
         var out = [];
-        for (var i = 0; i + 6 < A.length + 1; i += 7) { if (A[i + 2] >= y) continue; out.push(A[i], A[i + 1], A[i + 2], Math.min(A[i + 3], y), A[i + 4], A[i + 5], A[i + 6]); }
+        for (var i = 0; i + 6 < A.length + 1; i += 7) {
+            var y = _cutTopAt((A[i] + A[i + 1]) / 2, (A[i + 4] + A[i + 5]) / 2);   // a box cut: the blocker's middle inside the box
+            if (A[i + 2] >= y) continue;
+            out.push(A[i], A[i + 1], A[i + 2], Math.min(A[i + 3], y), A[i + 4], A[i + 5], A[i + 6]);
+        }
         return out;
     }
     /* per frame (beside _fieldGroundTick): the highest feet the viewer can see, one storey over them, eased */
@@ -116950,7 +117049,8 @@ const ThreeRenderer = (function () {
             e.group.getWorldPosition(v); if (v.y > top) top = v.y;
         }
         if (top === -Infinity) { if (C.y === null) return; top = C.want; }
-        var M = (typeof window !== 'undefined' && window.EW_CUT_M > 0) ? +window.EW_CUT_M : CUT_M;
+        var M = (C.inM != null) ? ((typeof window !== 'undefined' && window.EW_CUT_IN_M > 0) ? +window.EW_CUT_IN_M : C.inM)   // THE INDOOR CUT: knee height
+            : (typeof window !== 'undefined' && window.EW_CUT_M > 0) ? +window.EW_CUT_M : CUT_M;
         var want = top + M * C.s; C.want = want;
         var dt = C.at ? Math.min(0.1, (now - C.at) / 1000) : 1; C.at = now;
         C.y = (C.y === null) ? want : C.y + (want - C.y) * Math.min(1, dt * 4);
@@ -126128,7 +126228,7 @@ const ThreeRenderer = (function () {
                     if (t > top) top = t;
                 }
             }
-            return Math.min(top, _cutTop());   // THE CUT: what stands over the cut is not drawn
+            return Math.min(top, _cutTopAt(wx, wz));   // THE CUT: what stands over the cut is not drawn (THE BOX CUT IS READ TOO)
         },
         tallFineStats: function () { return { built: _tallFineStats.built, kept: _tallFineStats.kept, ms: +_tallFineStats.ms.toFixed(2) }; },
         /* a standing body's height in world units (heightRatio 1 = 1.75 m): THE CUTSCENES measure their shots in bodies */
