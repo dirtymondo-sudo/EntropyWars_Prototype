@@ -5551,3 +5551,26 @@ No picture: a draw-order change within the old tolerance and a matrix change che
 **Found, not done:** the fight's first frame when warm still has the instance pass sync (`_hqInstSync` + `_hqInstShown`,
 ~90 ms over the first 5 s, cloud), the mask file (26-62), the first hover ray building its hit trees (~45), the lit node
 build per new look (~100 to 150).
+
+## THE COPIES IN THE BOOK + THE FIGHT'S PICTURE IS THE SCENE (2026-12-05, the steady 60 thread, piece 16)
+
+mondo's own play on the build of piece 15 (D1 `perf_beacons` rows 17-28, Firefox 161 / Mac): the city walk 48 FPS (was ~40), JS
+14.6 ms a frame (was 17-18), the matrix walk 1.0 ms (was 3.5); fights in Disaster City 36-46 FPS, JS 14-18, with "bundle check"
+1.5-1.7 ms and the fight's picture filed as "other render".
+
+- THE COPIES IN THE BOOK (three-renderer.js `_ewBunNothingDrawn`, `_ewBunWalkTop`, `_hqInstHoldN`): a big group's book (THE HELD
+  PIECES ONCE) now also lists out every top piece that draws nothing: every mesh under it a hidden original of THE INSTANCE PASS,
+  a held piece, or no mesh at all. The book is laid again when the instance pass hides an original or hands one back
+  (`_hqInstHoldN`, bumped in `_hqInstAdd`, `_hqInstSync`'s hand-back / come-home, `_hqInstDrop`). The Woods Clearing's shell:
+  11,128 pieces, 224 held, the check walked 32,749 objects to hash 16 drawn meshes (11 ms a check in the cloud). Measured in one
+  page (cloud, the Woods Clearing, standing): "bundle check" 5.0 / 3.6 ms a frame the old way, 1.2 / 1.2 the new. Old way:
+  `window.EW_BUN_INST_EVERY`. Readout: `ThreeRenderer.hq.dev.bundleBook()` (`inst` = re-lays for the instance pass).
+- THE FIGHT'S PICTURE IS THE SCENE (`_lensFwScene`): a fight in a walked room draws the parked walk's scene, which the lens and the
+  beacon filed as "other render" (draws counted as "post", in the lens "mirror/extra"). It is the frame's scene now: his next fight
+  rows read "scene: …".
+- Found on the way (cloud): the fight's "before" step of the ground's refresh is the sun's shadow map drawn inside it (not a cost of
+  its own); in the Woods ~300 trees and plants are "one of a kind" props drawn one by one (prop plots), walking and fighting;
+  the fight's sight lines (`_occComputeBlockers`) still walk small meshes triangle by triangle (no tree under 256 triangles).
+- Tried and dropped: skipping the multiply for still instanced copies in `_hqInstSync` saved ~8 % of a 0.23 ms step.
+
+Found, not done: the Woods' one-of-a-kind props drawn one by one; the occlusion's small-mesh rays; a many-part unit's draws.

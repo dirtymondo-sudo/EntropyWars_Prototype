@@ -43,7 +43,7 @@ const ThreeRenderer = (function () {
             'EW_ASSET_MOVE_LOG EW_ASYNC_NODE_BUILD EW_ATTR_WHOLE EW_BAL_AUTO_EXPORT EW_BARE_PANES EW_BATTLE_MW_EVERY_RENDER EW_BEAT_SAMPLES EW_BELT_STYLES ' +
             'EW_BOARD_FOG_MS EW_BONES_WALK_ALL EW_BOOT_TOPS EW_BOTTOM_STYLES EW_BUILD_COUNT EW_BUILD_STACKS EW_BUN_ADD_ALL EW_BUN_CHECK_EVERY EW_BUN_COLD_EVERY ' +
             'EW_BUN_CUT_HASH EW_BUN_DRY EW_BUN_FIELD_CHECK_EVERY EW_BUN_FIRSTS_AUDIT EW_BUN_FIRSTS_BY_SHADER EW_BUN_FIRSTS_DUMP EW_BUN_FIRSTS_EACH ' +
-            'EW_BUN_FREE_AT_TICK EW_BUN_FULL_REFRESH EW_BUN_FW_BY_TURN EW_BUN_HASH_MATRICES EW_BUN_HELD_EVERY EW_BUN_HELD_NO_SHARED EW_BUN_HIDE_RELEASE ' +
+            'EW_BUN_FREE_AT_TICK EW_BUN_FULL_REFRESH EW_BUN_FW_BY_TURN EW_BUN_HASH_MATRICES EW_BUN_HELD_EVERY EW_BUN_HELD_NO_SHARED EW_BUN_INST_EVERY EW_BUN_HIDE_RELEASE ' +
             'EW_BUN_INST_NO_REST EW_BUN_LAMPS_ONE EW_BUN_NO_OUT EW_BUN_NO_SIGNALS EW_BUN_OUT_HIDE_HASH EW_BUN_OUT_RETURN_ALWAYS EW_BUN_QUIET_LOOP EW_BUN_REST_5S ' +
             'EW_BUN_REST_AT_5 EW_BUN_TARGETS_EVERY EW_BUN_TURN_20 EW_BUN_WAKE_ALL EW_BU_WARM EW_BVH_LIB EW_CALM EW_CALM_LIQUIDS EW_CAM_STEP_CAP EW_CANOPY_CUT_BAND ' +
             'EW_CANOPY_CUT_RADIUS EW_CAPE_STYLES EW_CC_DEBUG_CUTS EW_CC_DEBUG_UNLIT EW_CC_NO_DETAILS EW_CC_NO_HEMS EW_CHAIN_LEG EW_CHARGE_CHASE_HOLD ' +
@@ -150,7 +150,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-05 the orders kept';
+    var _EW_TR_STAMP = '12-05 the copies in the book';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -61588,6 +61588,25 @@ const ThreeRenderer = (function () {
         try { var whyX = c._ew_bunTxW; if (whyX) src += ' [' + whyX + ']'; } catch (e3) {}
         return '"' + String(nm || c.type).slice(0, 40) + '"' + (src ? ' ' + String(src).slice(0, 40) : '') + (first && first !== nm ? ' / ' + String(first).slice(0, 30) : '') + ' (' + nMesh + ' meshes, ' + (g._ew_bunTxN | 0) + ' times in this group)';
     }
+    /* ══ THE COPIES IN THE BOOK (2026-12-05, the steady 60 thread, piece 16; mondo's own play: "bundle check" 1.5-2.0 ms of every
+       frame, walking Disaster City and fighting in it) ══
+       THE HELD PIECES ONCE kept a big group's pieces held by THE STATIC BATCH out of each check; the pieces THE INSTANCE PASS draws
+       as copies were still walked every check: their originals stay in the group, hidden. In the Woods Clearing the shell holds
+       11,128 pieces, 224 of them held, and the check walked the other 10,904 (32,749 objects, 14,343 meshes) to hash 16 drawn
+       meshes: 11 ms each check in the cloud, every third or fourth frame. A top piece that draws NOTHING (every mesh under it a
+       hidden copy of the instance pass, a held piece, or no mesh at all: an empty holder) is now put in the book with the held
+       ones. The book is laid again when the instance pass hides an original or hands one back (`_hqInstHoldN`), as well as when
+       the merge does, a piece is added under the group, or its count changes. A piece hidden by anything else, a light, a piece
+       out of the recording or cut by a fight keeps it walked. Old way: window.EW_BUN_INST_EVERY. */
+    function _ewBunNothingDrawn(o) {
+        if (o._ew_bunOut === true || o._ew_fwCutE || o.isLight || o.isBundleGroup || o.isLOD || o.isClippingGroup || o._ew_ckFar != null) return false;
+        if (o._ew_instHidden === true || o._ew_bRec) return true;   // a copy the instance pass draws / a piece the merge holds
+        if (o.visible === false) return false;   // hidden by something else: it may be shown without telling the book
+        if (o.isMesh || o.isLine || o.isPoints || o.isSprite) return false;
+        var ch = o.children;
+        for (var i = 0; i < ch.length; i++) if (!_ewBunNothingDrawn(ch[i])) return false;
+        return true;
+    }
     function _ewBunWalkTop(g, S) {
         var ch = g.children, now = _ewBun.now || 0, watch = !S.noV && !!(_hq && _hq.ready) && !_ewBunNoOut() && g._ew_bunOwn !== true, cand = null;   // (THE JUNCTION'S OWN RECORDING: its masts change colour by design and stay in it)
         /* THE HELD PIECES ONCE (2026-11-19, mondo's 13:44 F3: "downtown_streets shell 1.59 ms" a frame for 10 drawn meshes): the shell's
@@ -61597,10 +61616,13 @@ const ThreeRenderer = (function () {
            taken or handed back) or an add under it changes, and every 240 checks. Off: window.EW_BUN_HELD_EVERY. */
         var F = null, iter = ch;
         if (ch.length > 1000 && !(typeof window !== 'undefined' && window.EW_BUN_HELD_EVERY)) {
-            F = g._ew_bunF || (g._ew_bunF = { n: -1, hold: -1, k: 0, hh: 17, hc: 0, live: [] });
-            if (F.n !== ch.length || F.hold !== _hqBatchHoldN || g._ew_bunDirty || ++F.k >= 3600) { var RLc = _ewBun.relay || (_ewBun.relay = { n: 0, count: 0, hold: 0, dirty: 0, age: 0, kids: 0 }); RLc.n++; RLc.kids += ch.length; RLc[F.n !== ch.length ? 'count' : F.hold !== _hqBatchHoldN ? 'hold' : g._ew_bunDirty ? 'dirty' : 'age']++;   // (THE BOOK'S WHY: how often the big group's book is laid again, and for what)   // (11-20: was 240; his F3 "Bundle spikes: 12-17 ms check, slowest shell 8-13 ms" every ~15 s with 0 re-recorded = this just-in-case re-lay of 10,000 pieces; every real change already asks for one)
-                F.n = ch.length; F.hold = _hqBatchHoldN; F.k = 0; F.hh = 17; F.hc = 0; F.live.length = 0;
-                for (var fi = 0; fi < ch.length; fi++) { var fc = ch[fi], fHeld = !!(fc._ew_bRec && fc._ew_bunOut !== true); if (fHeld || fc._ew_fwCutE) { F.hh = _ewBunMix(F.hh, fc.id ^ 0x2b1d); F.hc++; } if (!fHeld) F.live.push(fc); }   // (a piece the fight cut out of its merged square is hashed as held: THE FADE IS NO NEW RECORDING)
+            F = g._ew_bunF || (g._ew_bunF = { n: -1, hold: -1, inst: -1, k: 0, hh: 17, hc: 0, ic: 0, live: [] });
+            var instBook = !(typeof window !== 'undefined' && window.EW_BUN_INST_EVERY);
+            if (F.n !== ch.length || F.hold !== _hqBatchHoldN || (instBook && F.inst !== _hqInstHoldN) || g._ew_bunDirty || ++F.k >= 3600) { var RLc = _ewBun.relay || (_ewBun.relay = { n: 0, count: 0, hold: 0, inst: 0, dirty: 0, age: 0, kids: 0 }); RLc.n++; RLc.kids += ch.length; RLc[F.n !== ch.length ? 'count' : F.hold !== _hqBatchHoldN ? 'hold' : (instBook && F.inst !== _hqInstHoldN) ? 'inst' : g._ew_bunDirty ? 'dirty' : 'age'] = (RLc[F.n !== ch.length ? 'count' : F.hold !== _hqBatchHoldN ? 'hold' : (instBook && F.inst !== _hqInstHoldN) ? 'inst' : g._ew_bunDirty ? 'dirty' : 'age'] | 0) + 1;   // (THE BOOK'S WHY: how often the big group's book is laid again, and for what)   // (11-20: was 240; his F3 "Bundle spikes: 12-17 ms check, slowest shell 8-13 ms" every ~15 s with 0 re-recorded = this just-in-case re-lay of 10,000 pieces; every real change already asks for one)
+                F.n = ch.length; F.hold = _hqBatchHoldN; F.inst = _hqInstHoldN; F.k = 0; F.hh = 17; F.hc = 0; F.ic = 0; F.live.length = 0;
+                for (var fi = 0; fi < ch.length; fi++) { var fc = ch[fi], fHeld = !!(fc._ew_bRec && fc._ew_bunOut !== true); if (fHeld || fc._ew_fwCutE) { F.hh = _ewBunMix(F.hh, fc.id ^ 0x2b1d); F.hc++; }
+                    if (!fHeld && !fc._ew_fwCutE && instBook && _ewBunNothingDrawn(fc)) { F.hh = _ewBunMix(F.hh, fc.id ^ 0x51a7); F.hc++; F.ic++; continue; }   // THE COPIES IN THE BOOK
+                    if (!fHeld) F.live.push(fc); }   // (a piece the fight cut out of its merged square is hashed as held: THE FADE IS NO NEW RECORDING)
             }
             S.hs = _ewBunMix(S.hs, F.hh); S.cB = (S.cB | 0) + F.hc; iter = F.live;
         }
@@ -67010,9 +67032,15 @@ const ThreeRenderer = (function () {
         if (_menu && _menuLive && _menu.scene && out.indexOf(_menu.scene) < 0) out.push(_menu.scene);
         return out;
     }
-    function _lensIsMain(sc) { return !!sc && ((sc === scene) || (_hq && sc === _hq.scene) || (_menu && sc === _menu.scene)); }
+    /* THE FIGHT'S PICTURE IS THE SCENE (2026-12-05, the steady 60 thread, piece 16; mondo's own fights in Disaster City read "other render:
+       classic draws 3.2" and no "scene:" row at all): a fight in a walked room draws the walk's scene while the walk is parked (`_hq` is
+       null), so the lens and the beacon filed the fight's own picture under "other render" and counted its draws as "post". The parked
+       walk's scene, drawn by the fight's camera, is the frame's scene. */
+    function _lensFwScene(sc) { return _fw !== null && _fw.on && !_hq && !!_fw.H && sc === _fw.H.scene; }
+    function _lensIsMain(sc) { return !!sc && ((sc === scene) || (_hq && sc === _hq.scene) || (_menu && sc === _menu.scene) || _lensFwScene(sc)); }
     function _lensMainCam(sc) {
         if (_hq && sc === _hq.scene) return _hq.camera;
+        if (_lensFwScene(sc)) return (typeof ThreeCamera !== 'undefined' && ThreeCamera.getCamera) ? ThreeCamera.getCamera() : null;
         if (_menu && sc === _menu.scene) return _menu.camera;
         return (typeof ThreeCamera !== 'undefined' && ThreeCamera.getCamera) ? ThreeCamera.getCamera() : null;
     }
@@ -67204,7 +67232,7 @@ const ThreeRenderer = (function () {
                 if (!_lensOn()) return rs.apply(this, arguments);
                 var pk = _lensPassK;
                 _lensPassK = (sc && sc.isQuadMesh) ? 'post' : (sc && sc.overrideMaterial && sc.overrideMaterial.isShadowPassMaterial) ? ((cam && cam.isPerspectiveCamera) ? 'lamp shadow' : 'sun shadow')   /* THE SHADOW SPLIT: the sun's map and a lamp's cube sides are two rows */
-                    : this._ew_sideRender ? 'mask' : (this._ew_paneRender || this._ew_paneIn) ? 'pane' : (sc && _lensIsMain(sc) && cam !== _lensMainCam(sc)) ? 'mirror/extra' : (sc && _lensIsMain(sc)) ? 'scene' : 'other render';
+                    : this._ew_sideRender ? 'mask' : (this._ew_paneRender || this._ew_paneIn) ? 'pane' : (sc && _lensIsMain(sc) && !_lensFwScene(sc) && cam !== _lensMainCam(sc)) ? 'mirror/extra' : (sc && _lensIsMain(sc)) ? 'scene' : 'other render';
                 var sp = _lensIn(_lensPassK + ': setup + lights + sort');
                 try { return rs.apply(this, arguments); } finally { _lensOut(sp); _lensPassK = pk; }
             };
@@ -113956,6 +113984,7 @@ const ThreeRenderer = (function () {
        changes what the player sees. It is dropped before the room leaves (the battle's hand-over takes the originals as
        they were) and re-run when files land after the gate. Off: window.EW_HQ_NO_INSTANCE = true (then re-enter). */
     var _hqInstObr = null, _hqInstZero = null, _hqInstM = null, _hqInstV = null, _hqInstStamp = 0;
+    var _hqInstHoldN = 0;   // THE COPIES IN THE BOOK (_ewBunWalkTop): moves each time the instance pass hides an original or hands one back
     function _hqInstNoop() {}
     function _hqInstRules() {
         var R = (typeof HQ_ENGINE_RULES !== 'undefined' && HQ_ENGINE_RULES) ? HQ_ENGINE_RULES : {};
@@ -114015,7 +114044,7 @@ const ThreeRenderer = (function () {
         H.inst = null;
         if (H.scene && H.scene.onBeforeRender === I.hook) H.scene.onBeforeRender = _hqInstObr || THREE.Object3D.prototype.onBeforeRender;
         I.recs.forEach(function (rec) {
-            rec.copies.forEach(function (o, i) { if (!rec.rel[i] && o._ew_instHidden) { o.visible = true; } o._ew_instHidden = false; });
+            rec.copies.forEach(function (o, i) { if (!rec.rel[i] && o._ew_instHidden) { o.visible = true; } o._ew_instHidden = false; }); _hqInstHoldN++;
             try { if (rec.im.parent) rec.im.parent.remove(rec.im); rec.im.dispose(); } catch (e) {}
         });
         if (I.group && I.group.parent) I.group.parent.remove(I.group);
@@ -114107,7 +114136,7 @@ const ThreeRenderer = (function () {
                 var rec = { im: im, copies: list, mat: m0.material, geoC: geo.boundingSphere.center.clone(), geoR: Math.max(geo.boundingSphere.radius || 0, 1e-3),
                             inv: new THREE.Matrix4(), C: new THREE.Vector3(), R: 0, cache: new Float64Array(list.length * 16), rel: new Uint8Array(list.length) };   // Float64: see THE STILL BATCHES in _hqInstSync
                 _hqInstFit(rec);
-                list.forEach(function (o) { o.visible = false; o._ew_instHidden = true; if (o.geometry._ew_lodBase) { o.geometry = o.geometry._ew_lodBase; o._ew_lodL = 0; } });   // a hidden original keeps its full mesh (the seat ray, the gun)
+                _hqInstHoldN++; list.forEach(function (o) { o.visible = false; o._ew_instHidden = true; if (o.geometry._ew_lodBase) { o.geometry = o.geometry._ew_lodBase; o._ew_lodL = 0; } });   // a hidden original keeps its full mesh (the seat ray, the gun)
                 var host = I.group;
                 if (big) {
                     I.cells = I.cells || {};
@@ -114154,13 +114183,13 @@ const ThreeRenderer = (function () {
                    comes home once its own material is back and nobody hid it — the fight's fade used to leave every prop it ever
                    ghosted drawing itself for the rest of the battle */
                 if (rec.rel[i] === 2 && o.material === rec.mat && o.visible && !o._ew_occOrig && !o._ew_fogOrig && o.parent) {
-                    rec.rel[i] = 0; o.visible = false; o._ew_instHidden = true; o._ew_noInstance = false; I.copies++;
+                    rec.rel[i] = 0; o.visible = false; o._ew_instHidden = true; o._ew_noInstance = false; I.copies++; _hqInstHoldN++;
                     if (o.geometry && o.geometry._ew_lodBase) { o.geometry = o.geometry._ew_lodBase; o._ew_lodL = 0; }
                 }
                 if (rec.rel[i]) continue;
                 if (o.material !== rec.mat || o.visible) {   // tinted, faded, swapped, or shown by its owner: it draws itself from now on
                     var swapped = o.material !== rec.mat && !o.visible;
-                    rec.rel[i] = swapped ? 2 : 1; o._ew_instHidden = false; o._ew_noInstance = true; if (swapped) o.visible = true;
+                    rec.rel[i] = swapped ? 2 : 1; o._ew_instHidden = false; o._ew_noInstance = true; if (swapped) o.visible = true; _hqInstHoldN++;
                     e = Z; I.copies--;
                 } else {
                     var par = o.parent, shw;   // (11-19, his profile: _hqInstShown 0.5 ms a frame; a batch's copies mostly share one parent, asked once)
