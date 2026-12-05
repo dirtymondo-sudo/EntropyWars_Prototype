@@ -10906,8 +10906,8 @@ it stands the caster and three foes on a flat spot, casts each spell and holds t
 Use `prebuilt_holosim` to iterate (4-6 fps here; the Stadium is 1 fps). Never park a unit on a NaN square: its body never comes back.
 
 ## THE FREED SHEET PROBE (2026-12-04) — playtest_freedtex.js
-A VS CPU board on WebGPU (`EW_PROBE_HEADFUL=1 EW_PROBE_GL=webgpu GPU=webgpu xvfb-run -a node playtest_freedtex.js`; headless WebGPU
-throws "Instance dropped in popErrorScope" and counts nothing). MODE=raw destroys drawn sheets' GPU copies (the positive control:
+A VS CPU board on WebGPU (`EW_PROBE_HEADFUL=1 EW_PROBE_GL=webgpu GPU=webgpu xvfb-run -a node playtest_freedtex.js`; since 12-05
+plain `EW_PROBE_GL=webgpu GPU=webgpu node playtest_freedtex.js` draws and counts headless too: "THE WEBGPU RECIPE"). MODE=raw destroys drawn sheets' GPU copies (the positive control:
 the GPU error count must grow, then stop with THE FREED SHEET HEAL); MODE=dispose disposes them the way the memory budget does;
 MODE=sweep lets the budget's own sweep run in the fight (FLAGS=EW_MEM_MB=60). It prints `ThreeRenderer.gpuStatus()`'s GPU error
 count, `ThreeRenderer.freedSheets()` and DEAD: the draws that still bind a destroyed GPU copy. playtest_handover.js now honours
@@ -11227,3 +11227,27 @@ casts. Design notes: docs/notes/spells-vfx.md "THE SHOT SOLVER".
 `--stop` (end after the fight's picture), `--onlyglb=<regex>` (the whole city with every model crashes the cloud browser), `--face=<deg>`. A room
 mesh in a walked-room fight is under `ThreeRenderer.hq.dev.fwHolder()`, not the battle scene. Shops' insides: find-doors.js JSON `openRows`.
 About 4 minutes a run once shots/.cdn-cache is warm. A 503 / "page never ready" = stale checkout: merge main.
+
+## THE WEBGPU RECIPE (2026-12-05) — real WebGPU pictures in the cloud, Chromium AND Firefox
+mondo plays Firefox / Mac / WebGPU. Until 12-05 a cloud WebGPU picture was black (headless) or mostly black in fights (headful
+xvfb), and skinned units drew only with a slowed clock. The cause was the CANVAS HAND-OFF, not WebGPU: the old flags ran Chromium's
+compositor on ANGLE-over-SwiftShader-GL while Dawn drew on SwiftShader-Vulkan, so the WebGPU canvas never reached the screen
+(a plain test page: triangle drawn, page white). Two recipes now draw everything (board, skinned units, VFX, damage numbers, the 3D
+main menu), both through `probe-fast.js`, no game change:
+- **Chromium, headless:** `EW_PROBE_GL=webgpu node <probe>` with `?ew_gpu=webgpu` on the URL. Flags (probe-fast.js): `--enable-unsafe-webgpu
+  --enable-features=Vulkan --use-angle=vulkan --use-vulkan=swiftshader --use-webgpu-adapter=swiftshader`. `--use-angle=vulkan` is
+  THE fix (compositor and Dawn on the same Vulkan). Adapter = google / swiftshader, maxVertexBuffers 8. No xvfb, no slowed clock,
+  no EW_PROBE_HEADFUL needed (the old headful lines below still work).
+- **Firefox (mondo's browser), on a virtual screen:** `EW_PROBE_GL=firefox node <probe>` (probe-fast swaps the harness's chromium for
+  Playwright's Firefox 159, starts its own Xvfb, prefs `dom.webgpu.enabled`, `gfx.webgpu.ignore-blocklist`, `gfx.webgpu.force-enabled`).
+  WebGPU runs on Mesa's lavapipe (software Vulkan): adapter maxVertexBuffers 16 / featureLevel core, like a real GPU. Headless
+  Firefox refuses WebGPU ("disabled by blocklist"), so it is always headful. One-time set-up per container, done by probe-fast
+  itself when missing (~30 s): `apt-get update && apt-get install -y mesa-vulkan-drivers` + `npx playwright install firefox` run
+  IN THE REPO (the repo's playwright 1.65 wants firefox-1572; the global 1.63 wants another build). Faster than Chromium here:
+  the fight was up ~1 min sooner and the CPU side ran live (AI turns, blood, numbers) in the same seconds.
+- Proof 12-05 (project files `webgpu-cloud/`): Training Room VS CPU fight, 21 skinned bodies drawn, Bigfoot / Catgirl / Sedan /
+  Door Agent / Goatman visible, a spell's hit + blood + damage number on Firefox; the 3D main menu (door, sedan, Antarctica sky)
+  on both. The menu canvas fades in: shoot it 30 s+ after `enterGameFromTitle` (at 10 s it is still opacity 0 = black).
+- The probe: `playtest_webgpu.js` (title, 3D menu, fight, one in-range spell, shots + skinned count).
+- Both are software GPUs: frame times are not mondo's (his Mac is many times faster); read pictures and counts, not fps.
+- Firefox quirks seen: the mp3 music does not decode under Xvfb (no audio sink; harmless). The adapter info is empty on both.

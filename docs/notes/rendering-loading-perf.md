@@ -5652,3 +5652,10 @@ RIG (32 in a walk room, lit or dark); his scene pass is 15-19 ms of GPU. `?lamps
 `?lamps=all` clears it) = N point slots, given to the N lamps nearest the camera (lit before dark); `?lamps=0` = sun + sky only.
 Read once at page load (the slot count is in every shader). No shader code changed. Beacon `lc` = [cap or -1, point slots, lamps given].
 Real lights the rig never carries (shadow-casting points, spots) still draw.
+
+## THE WEBGPU RECIPE (2026-12-05) — real WebGPU pictures in the cloud
+Cloud probes draw WebGPU now, in Chromium and in Firefox (mondo's browser). `EW_PROBE_GL=firefox node <probe>` = Playwright Firefox
+on its own Xvfb, WebGPU on Mesa lavapipe (probe-fast.js installs mesa-vulkan-drivers + the repo's Playwright Firefox on first use).
+`EW_PROBE_GL=webgpu node <probe>` = Chromium headless; the fix was `--use-angle=vulkan` (the old ANGLE-on-SwiftShader-GL flags left the
+WebGPU canvas black). Open the page with `?ew_gpu=webgpu`. Proof probe `playtest_webgpu.js`. Software GPUs: trust pictures, not fps.
+Full recipe + lessons: PLAYTEST_NOTES.md "THE WEBGPU RECIPE". PR #2972.

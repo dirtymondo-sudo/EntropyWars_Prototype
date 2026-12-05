@@ -14,7 +14,8 @@
 //        await fast.roomReady(page, { timeout: 240000 });     // after _hqEnter
 //   4. THE WRONG CODE. Every context answers cdn.entropywars.net's game scripts from this checkout, so no harness
 //      plays on the red CODE MISMATCH page (RULE #1d).
-// Env:   EW_PROBE_GL=swiftshader|llvmpipe (default: llvmpipe when it is there) · EW_PROBE_NO_HOLD=1 (screenshots
+// Env:   EW_PROBE_GL=swiftshader|llvmpipe|webgpu|firefox (default: llvmpipe when it is there; webgpu = Chromium WebGPU, headless,
+//        draws; firefox = Firefox WebGPU on lavapipe, mondo's browser: PLAYTEST_NOTES "THE WEBGPU RECIPE") · EW_PROBE_NO_HOLD=1 (screenshots
 //        without the hold) · EW_PROBE_DRAW_LOAD=1 (draw the room while it loads, as a player's machine does) ·
 //        EW_PROBE_QUIET=1 (no [PROBE] lines).
 const fs = require('fs'), path = require('path'), cp = require('child_process');
@@ -103,9 +104,31 @@ async function launch(chromium, opts) {
   /* EW_PROBE_GL=webgpu (2026-11-18, the 60 FPS thread): WebGPU on SwiftShader, the flags that keep the device alive in
      this headless Chromium (plain --use-webgpu-adapter=swiftshader loses it at boot). The picture is BLACK here: read
      counts (the perf lens, ThreeRenderer.perfLens.text()), never pixels. Open the page with ?ew_gpu=webgpu. */
+  /* EW_PROBE_GL=firefox (2026-12-05, the WebGPU-in-the-cloud thread): Firefox with WebGPU on Mesa's lavapipe (software
+     Vulkan) under its own Xvfb, the browser mondo plays on. The harness's `chromium` is swapped for Playwright's firefox;
+     Chromium-only args are dropped. Needs `npx playwright@<same version> install firefox` and `apt-get install
+     mesa-vulkan-drivers` once per container (PLAYTEST_NOTES "THE WEBGPU RECIPE"). Headless Firefox refuses WebGPU
+     (blocklist): it always runs headful on the Xvfb. Open the page with ?ew_gpu=webgpu. */
+  if (want === 'firefox') {
+    const ff = require('playwright').firefox;
+    /* the one-time set-up, done here when missing (about 30 s): Mesa's lavapipe + Playwright's own Firefox build */
+    if (!fs.existsSync('/usr/share/vulkan/icd.d/lvp_icd.json')) { say('installing mesa-vulkan-drivers (lavapipe)'); try { cp.execSync('(apt-get update -qq || true) && apt-get install -y -qq mesa-vulkan-drivers', { stdio: 'ignore', timeout: 300000 }); } catch (e) { say('lavapipe install failed: ' + String(e.message).slice(0, 120)); } }
+    if (!fs.existsSync(ff.executablePath())) { say('installing Playwright Firefox'); cp.execSync('npx playwright install firefox', { cwd: __dirname, stdio: 'ignore', timeout: 300000 }); }
+    const x = await startXvfb();
+    if (!x) throw new Error('EW_PROBE_GL=firefox needs Xvfb');
+    const fo = Object.assign({}, opts, { headless: false, args: [], executablePath: undefined,
+      env: Object.assign({}, process.env, opts.env || {}, { DISPLAY: x.display, MOZ_WEBRENDER: '1' }),
+      firefoxUserPrefs: Object.assign({ 'dom.webgpu.enabled': true, 'gfx.webgpu.ignore-blocklist': true, 'gfx.webgpu.force-enabled': true, 'dom.webgpu.workers.enabled': true, 'gfx.webrender.all': true, 'webgl.force-enabled': true, 'dom.min_background_timeout_value': 4, 'widget.windows.window_occlusion_tracking.enabled': false }, opts.firefoxUserPrefs || {}) });
+    delete fo.executablePath; delete fo.chromiumSandbox;
+    const browser = await ff.launch(fo);
+    browser.on('disconnected', x.kill);
+    say('renderer: Firefox WebGPU on Mesa lavapipe, Xvfb ' + x.display);
+    browser.__ewGL = 'firefox';
+    return patchBrowser(browser);
+  }
   if (want === 'webgpu') {
-    const browser = await chromium.launch(Object.assign({}, opts, { args: base.concat(['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader', '--use-gl=angle', '--use-angle=swiftshader', '--enable-features=Vulkan', '--use-vulkan=swiftshader', '--disable-vulkan-surface', '--ignore-gpu-blocklist', '--disable-background-timer-throttling', '--disable-renderer-backgrounding']) }));
-    say('renderer: WebGPU on SwiftShader (counts only, the picture is black)');
+    const browser = await chromium.launch(Object.assign({}, opts, { args: base.concat(['--enable-unsafe-webgpu', '--enable-features=Vulkan', '--use-angle=vulkan', '--use-vulkan=swiftshader', '--use-webgpu-adapter=swiftshader', '--ignore-gpu-blocklist', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows']) }));
+    say('renderer: WebGPU on SwiftShader Vulkan (ANGLE on Vulkan: the picture draws)');
     browser.__ewGL = 'webgpu';
     return patchBrowser(browser);
   }
