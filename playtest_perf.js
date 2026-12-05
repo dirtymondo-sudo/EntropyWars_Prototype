@@ -10,7 +10,7 @@
 //        [--tree=_hqFrame,renderScene[:depth]] (the profile under a function, by child)
 //        [--alloc] [--grassab=x,z;x,z] (the grass field grown in slices and whole at each spot: the same field? each build's time)
 //        [--fight[=race]] [--fightsecs=12] [--fight2] (a strike under the profile: how long the page stood still, and on what)
-//        [--spells[=combos,strikes,casts]] [--map=prebuilt_training] [--only=<name regex>] (THE SPELLS: every dual tech, Entropy Strike and
+//        [--spells[=combos,strikes,casts]] [--map=prebuilt_training] [--only=<name regex>] [--idle=8] [--idlewait=0] (THE SPELLS: every dual tech, Entropy Strike and
 //                   the party's own spells fired twice in a VS CPU match; a line an action + what its worst frames were made of)
 //   EW_PROBE_GL=webgpu (probe-fast.js) runs WebGPU on SwiftShader: the picture is black, the numbers are real JS.
 // The cloud's frame RATE says nothing (a software GPU); read ms of JS a frame and counts. See PLAYTEST_NOTES "THE PERF PROBE".
@@ -414,6 +414,7 @@ const run = async () => {
         console.log('    ROSTER CHECK: ' + (d.tries >= 4 ? 'NOT READ (the match never stood still)' : d.diff.length ? d.diff.length + ' DIFFERENCES\n      ' + d.diff.slice(0, 12).join('\n      ') : 'the kept roster equals a whole rebuild (' + d.n + ' units' + (d.far ? ', ' + d.far + ' plates apart only by the camera / the shot' : '') + ')') + ' · ' + JSON.stringify(d.st)); } catch (e) { console.log('    ROSTER CHECK failed ' + String(e.message).slice(0, 200)); } }
     };
     { /* THE FIGHT STANDING STILL: what a frame of the match costs with nothing cast */
+      if (flag('idlewait', false)) await sleep(Number(flag('idlewait', 0)) * 1000);   // --idlewait=<s>: the standing sample starts this long after the match is on (past the grass growing in and the first plates)
       const cdp = await context.newCDPSession(page); await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 250 });
       const gpuS0 = await gpuSnap(); const at = await page.evaluate(() => performance.now()); await cdp.send('Profiler.start'); await sleep(Number(flag('idle', 8)) * 1000);
       const { profile } = await cdp.send('Profiler.stop'); await cdp.detach(); const gpuS1 = await gpuSnap();
