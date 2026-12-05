@@ -151,7 +151,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-05 the gpu side timed';
+    var _EW_TR_STAMP = '12-05 the gpu side by pass';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -58275,9 +58275,9 @@ const ThreeRenderer = (function () {
         _ewUbo = U;
         q.writeBuffer = function (buf, bo, data, dOff, size) { _ewGq.wb++; try { _ewGq.kb += (size !== undefined ? size * ((data && data.BYTES_PER_ELEMENT) || 1) : ((data && data.byteLength) | 0)) / 1024; } catch (e) {} return qWrite.apply(this, arguments); };
         dev.createBuffer = function () { _ewGq.cb++; return dCreate.apply(this, arguments); };
-        if (!U) { q.submit = function () { _ewGq.sub++; return qSubmit.apply(this, arguments); }; return; }
-        if (EW_UBO_SLAB_BYTES % U.align !== 0 || U.align > 4096) { B._ewUbo = null; _ewUbo = null; q.submit = function () { _ewGq.sub++; return qSubmit.apply(this, arguments); }; return; }
-        q.submit = function () { _ewGq.sub++; if (U.dirty) _ewUboFlush(U); return qSubmit.apply(this, arguments); };
+        if (!U) { q.submit = function () { _ewGq.sub++; var rv = qSubmit.apply(this, arguments); if (_gp.arm) { try { _gpMark(q); } catch (eGp) { _gp.arm = false; } } return rv; }; return; }
+        if (EW_UBO_SLAB_BYTES % U.align !== 0 || U.align > 4096) { B._ewUbo = null; _ewUbo = null; q.submit = function () { _ewGq.sub++; var rv = qSubmit.apply(this, arguments); if (_gp.arm) { try { _gpMark(q); } catch (eGp) { _gp.arm = false; } } return rv; }; return; }
+        q.submit = function () { _ewGq.sub++; if (U.dirty) _ewUboFlush(U); var rv = qSubmit.apply(this, arguments); if (_gp.arm) { try { _gpMark(q); } catch (eGp) { _gp.arm = false; } } return rv; };
         /* a bind group that names a slot names the slab, the slot's offset and its size */
         dev.createBindGroup = function (desc) {
             var es = desc && desc.entries;
@@ -66836,7 +66836,7 @@ const ThreeRenderer = (function () {
         } else if (D.st) { D.st.calm = true; if (t0 - D.st.lastAt > 1500) _dipClose(D, now); }
         D.prev = { cpu: now - t0, parts: F ? F.parts : null, sub: F ? F.sub : null, c: _dipCounters(), bn: D.fb };
         D.lastT0 = t0;
-        if (!loadNow) { try { _perfBeaconFrame(t0, now - t0, F); if (!_perfBeaconOff()) { _pbTailPing(performance.now()); _pbGpuPing(); } } catch (ePb) {} }   // THE PERF BEACON (+ THE FRAME'S TAIL)
+        if (!loadNow) { try { _perfBeaconFrame(t0, now - t0, F); if (!_perfBeaconOff()) { _pbTailPing(performance.now()); _pbGpuPing(); _gpFrameEnd(performance.now()); } } catch (ePb) {} }   // THE PERF BEACON (+ THE FRAME'S TAIL)
     }
     /* THE STEADINESS, THE RHYTHM, THE CAUSES (2026-11-23, mondo: "60 fps is useless if there are still moments where it drops
        consistently. Anything you can add to the f3 loadout that would help nail those issues down?"). Read when the text is made:
@@ -66935,7 +66935,7 @@ const ThreeRenderer = (function () {
     function _perfBeaconFrame(t0, cpu, F) {
         var B = _pb, mode = _hq ? 'walk' : 'battle';
         if (B.t0 && mode !== B.mode) _perfBeaconSend(true);   // the walk and the fight are told apart
-        if (!B.t0) { B.t0 = t0; B.mode = mode; B.c0 = _dipCounters(); B.dipN = _dip.n; B.frames = 0; B.cpu = 0; B.worstCpu = 0; B.parts = {}; B.ros0 = { whole: _unitStand.whole, part: _unitStand.part, built: _unitStand.built, kept: _unitStand.kept }; B.g0 = _perfBeaconGq(); B.tl0 = [_pbTail.sum, _pbTail.n, _pbTail.late]; _pbTail.worst = 0; B.gw0 = [_pbGpu.sum, _pbGpu.n]; _pbGpu.worst = 0; B.hs0 = [_heroStat.frames, _heroStat.held, _heroStat.drawn, _heroStat.moving, _heroStat.changed, _heroStat.drift, _heroStat.sidesDrawn]; }
+        if (!B.t0) { B.t0 = t0; B.mode = mode; B.c0 = _dipCounters(); B.dipN = _dip.n; B.frames = 0; B.cpu = 0; B.worstCpu = 0; B.parts = {}; B.ros0 = { whole: _unitStand.whole, part: _unitStand.part, built: _unitStand.built, kept: _unitStand.kept }; B.g0 = _perfBeaconGq(); B.tl0 = [_pbTail.sum, _pbTail.n, _pbTail.late]; _pbTail.worst = 0; B.gw0 = [_pbGpu.sum, _pbGpu.n]; _gp.frames = 0; _gp.acc = {}; _gp.n = {}; _pbGpu.worst = 0; B.hs0 = [_heroStat.frames, _heroStat.held, _heroStat.drawn, _heroStat.moving, _heroStat.changed, _heroStat.drift, _heroStat.sidesDrawn]; }
         B.frames++; B.cpu += cpu; if (cpu > B.worstCpu) B.worstCpu = cpu;
         var M = F && F.parts, S = F && F.sub, k;
         if (M) for (k in M) B.parts[k] = (B.parts[k] || 0) + M[k];
@@ -66998,6 +66998,41 @@ const ThreeRenderer = (function () {
             q.onSubmittedWorkDone().then(function () { var d = performance.now() - t; G.pend = false; G.sum += d; G.n++; if (d > G.worst) G.worst = d; }, function () { G.pend = false; G.off = true; });
         } catch (e) { G.pend = false; G.off = true; }
     }
+    /* THE GPU'S SIDE BY PASS (2026-12-05, the steady 60 thread, piece 20). His `gw` (piece 19): the GPU side finishes a city frame 41 ms
+       after the page hands it over while the frames come 20 ms apart: the GPU side is the limit (he plays full resolution, 3456 x
+       1812, and that stays). Firefox cannot time a pass on the GPU (timestamps kill its device), but its queue answers in order:
+       every 2 s one frame is TIMED BY PASS: each submit of that frame asks `onSubmittedWorkDone`, and the time between two answers is
+       what the GPU side spent on the later pass (the queue is backed up, so it is not waiting on the page). Each submit is named by
+       the pass it ends (scene / sun shadow / lamp shadow / mask / post / ...) and its target's name. `gp` in each window: the timed
+       frames, then [name, ms a timed frame, submits] by cost. One frame in about 100. */
+    var _gp = { arm: false, last: 0, frames: 0, base: null, marks: [], acc: {}, n: {} };
+    function _gpName() {
+        var k = _lensPassK || '?', t = null;
+        try { t = renderer && renderer.getRenderTarget && renderer.getRenderTarget(); } catch (e) {}
+        var nm = t ? ((t.texture && t.texture.name) || t.name || 'target') : 'canvas';
+        return (k + ' > ' + nm).slice(0, 48);
+    }
+    function _gpMark(q) {
+        var G = _gp, nm = _gpName(), P = q.onSubmittedWorkDone();
+        G.marks.push([nm, P]);
+    }
+    function _gpFrameEnd(now) {
+        var G = _gp;
+        if (G.arm) {   // the timed frame ends: wait for its answers, then file each pass's share
+            G.arm = false; var base = G.base, marks = G.marks; G.marks = []; G.base = null;
+            if (!base || !marks.length) return;
+            var T = [base].concat(marks.map(function (m) { return m[1]; }));
+            Promise.all(T.map(function (p) { return p.then(function () { return performance.now(); }); })).then(function (ts) {
+                G.frames++;
+                for (var i = 1; i < ts.length; i++) { var k = marks[i - 1][0]; G.acc[k] = (G.acc[k] || 0) + (ts[i] - ts[i - 1]); G.n[k] = (G.n[k] | 0) + 1; }
+            }, function () {});
+            return;
+        }
+        if (now - G.last < 2000 || _pbGpu.off) return;
+        var dev = renderer && renderer.isWebGPURenderer && renderer.backend && renderer.backend.device, q = dev && dev.queue;
+        if (!q || typeof q.onSubmittedWorkDone !== 'function') return;
+        G.last = now; G.arm = true; G.base = q.onSubmittedWorkDone();   // all work before the timed frame
+    }
     function _pbTailPing(endAt) {
         var T = _pbTail;
         if (T.ch === null) { try { T.ch = new MessageChannel(); T.ch.port1.onmessage = _pbTailBack; } catch (e) { T.ch = false; } }
@@ -67055,6 +67090,7 @@ const ThreeRenderer = (function () {
             var ld = _perfBeaconLoad(t0); if (ld) out.load = ld;
             if (B.tl0 && _pbTail.ch) { var tlN = _pbTail.n - B.tl0[1]; out.tl = [tlN ? Math.round((_pbTail.sum - B.tl0[0]) / tlN * 100) / 100 : 0, tlN, _pbTail.late - B.tl0[2], Math.round(_pbTail.worst * 10) / 10]; }   // THE FRAME'S TAIL
             try { var PC = (typeof ThreePost !== 'undefined' && ThreePost.getPostChain) ? ThreePost.getPostChain() : null; out.pc = [PC ? String(PC.effectsA || '').slice(0, 40) : '', PC ? (PC.passes | 0) : 0, renderer && renderer.getPixelRatio ? Math.round(renderer.getPixelRatio() * 100) / 100 : 0]; } catch (ePc) {}   // THE POST CHAIN (piece 19): its set (aa|ao|bloom dof style frame), passes, the pixel ratio drawn
+            if (_gp.frames > 0) { var gpF = _gp.frames, gpL = []; for (var gk in _gp.acc) gpL.push([gk, Math.round(_gp.acc[gk] / gpF * 100) / 100, Math.round(_gp.n[gk] / gpF * 10) / 10]); gpL.sort(function (a, b) { return b[1] - a[1]; }); out.gp = [gpF].concat(gpL.slice(0, 14)); }   // THE GPU'S SIDE BY PASS
             if (B.gw0) { var gwN = _pbGpu.n - B.gw0[1]; if (gwN) out.gw = [Math.round((_pbGpu.sum - B.gw0[0]) / gwN * 10) / 10, gwN, Math.round(_pbGpu.worst)]; }   // THE GPU'S SIDE
             /* THE LAMP'S REASONS (piece 19): over the window, the hero lamp's frames, held, drawn, and why it drew (moving / changed / drift), its sides drawn, the last reason */
             if (B.hs0) { var HS = _heroStat, h0 = B.hs0; if (HS.frames - h0[0] > 0) out.hero = [HS.frames - h0[0], HS.held - h0[1], HS.drawn - h0[2], HS.moving - h0[3], HS.changed - h0[4], HS.drift - h0[5], HS.sidesDrawn - h0[6], String(HS.why || '').slice(0, 80)]; }
