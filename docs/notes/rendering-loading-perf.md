@@ -5574,3 +5574,14 @@ mondo's own play on the build of piece 15 (D1 `perf_beacons` rows 17-28, Firefox
 - Tried and dropped: skipping the multiply for still instanced copies in `_hqInstSync` saved ~8 % of a 0.23 ms step.
 
 Found, not done: the Woods' one-of-a-kind props drawn one by one; the occlusion's small-mesh rays; a many-part unit's draws.
+
+## THE DRAWS IN THE BEACON (2026-12-05, the steady 60 thread, piece 17)
+
+mondo in a fight in Bohemian Grove (`site_prebuilt_fairy_forest_ow_ritual`, beacon row 35): 22.6 FPS, a frame every 41 ms with 12.5 ms
+of game JS, and a 77 s dip at its worst (52 s of it outside the game's JS). The frame was WAITING, not working, and the beacon said
+nothing about what the GPU was asked to do. The cloud's run of the same fight sent ~60 KB a frame (his: 500), so the cloud cannot
+show it. The beacon's `gq` now also carries, a frame: `dc` draws three was asked for (all passes; a recorded group's pieces not
+counted), `bn` recorded groups replayed, `shS` sun shadow renders, `shL` lamp shadow cube sides drawn (a torch / bonfire's map: up
+to six a frame). Counted in the draw hook (`r.renderObject`), `r._renderBundle` and the render wrapper's shadow test.
+
+Found, not done: what the Grove fight asks of his GPU (read his next rows' `gq`).
