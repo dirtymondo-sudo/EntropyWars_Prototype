@@ -5638,3 +5638,10 @@ reach off alone `EW_LAMP_REACH_ALL`. Shaders build once more on the first load a
 Found, not done (from the old thread, 12-05): his city dips every 6.0 s exactly = Firefox's cycle collector after each GC;
 its unmerged commit 4308677 (branch claude/project-thread-x5w5bc: AE readback every 600 ms on WebGPU, mask clear folded) has
 no picture check yet.
+
+## THE GPU ERRORS IN THE BEACON (2026-12-05, piece 23)
+His city fight 18:51-19:01 (rows 104-115, page vb67): the recorded groups went OFF for the page (`bn` 0, 560 loose draws, JS 15 ->
+29.5 ms, 31.7 FPS) = three GPU errors in recorded groups within 10 s (`_ewBun.offErr`); nothing in the row said which. Now `ge` =
+[GPU errors this page, recordings off, first error, last error]. Read it on any row with `bn` 0 in a fight.
+AO test (his own, 19:05): AO off 46 FPS / 21 ms vs AO on 40-41 / 24 ms in the same city walk = the GPU work is the cap (not a fixed
+Firefox copy); the scene pass (15-19 ms GPU) is next. The lamp skip of piece 22 must come back Firefox-safe (uniform branch only).
