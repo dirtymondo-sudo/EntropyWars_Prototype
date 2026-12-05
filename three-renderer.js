@@ -152,7 +152,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-05 the dark lamps skipped';
+    var _EW_TR_STAMP = '12-05 the dark lamps off (black menu)';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -63837,7 +63837,9 @@ const ThreeRenderer = (function () {
        A lit lamp draws exactly as before; a lamp with a shadow map is never wrapped (its colour carries the shadow). The walk rooms keep 40-odd lamps LIT at once (cloud cafeteria: 39 of 44 rig lamps), so THE LAMP'S REACH below does most of the work. Reach off alone: window.EW_LAMP_REACH_ALL. The shaders
        build once more on the first load. Old way: window.EW_DARK_LAMPS_PAY = true before the page loads. */
     function _ewDarkLampSkip(G) {
-        if (typeof window !== 'undefined' && window.EW_DARK_LAMPS_PAY) return;
+        /* OFF BY DEFAULT (12-05, the black menu: mondo's Firefox / Mac WebGPU drew a black main menu after this shipped; a
+           per-pixel branch around the light model is suspect under Firefox's WGSL checks). Opt in: window.EW_DARK_LAMPS_SKIP = true. */
+        if (typeof window === 'undefined' || !window.EW_DARK_LAMPS_SKIP || window.EW_DARK_LAMPS_PAY) return;
         var LN = G && G.LightsNode && G.LightsNode.prototype, TSL = G && (G.TSL || G), IF = TSL && TSL.If, DOT = TSL && TSL.dot;
         if (!LN || LN._ewDarkSkip || typeof LN.setupDirectLight !== 'function' || typeof IF !== 'function' || typeof DOT !== 'function') return;
         LN._ewDarkSkip = true;
