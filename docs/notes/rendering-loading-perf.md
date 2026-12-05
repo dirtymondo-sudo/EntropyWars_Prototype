@@ -5615,3 +5615,12 @@ waiting on Firefox's GPU process / the Mac's GPU, not JS. Cutting JS alone does 
   (the Grove walk drew 3.7 lamp cube sides a frame standing still).
 Found, not done: read `gw` in his next rows; if GPU bound, the levers are pixels (Render Scale; his canvas is 3456 x 1812, the full
 Retina size), the lamp's cube sides and the draw count, not JS.
+
+## THE AO'S OWN DEPTH (2026-12-05, piece 21)
+His first `gp` rows (93-95, city walk + fight, full res 3456 x 1812, chain `smaa|gtao|-DSF`, 8-10 passes): `post > GTAONode.AO`
+3.3-12.6 ms and `scene > output` 9-14 ms a timed frame were the top GPU passes (gw 49-91 ms). Note: Firefox answers
+onSubmittedWorkDone in batches, so a pass that reads 0 finished in the same answer as the one before; read the big ones.
+three-post.js `_ngAoDepth`: one small pass writes the depth at the AO's half size (r = nearest of the 2 x 2 full depths, g = it as
+a distance); GTAO reads r (its 24+ taps + normals no longer walk the 6.3 M texel depth), `_ngAoMix` reads g for its 16 neighbour
+taps (no per-tap distance maths), its centre still the full depth. Cloud WebGPU cafeteria: draws, same look. Old way
+`window.EW_AO_FULL_DEPTH = true` (the chain rebuilds, key `:fd`).

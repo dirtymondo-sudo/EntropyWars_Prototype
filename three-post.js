@@ -3646,7 +3646,31 @@ const ThreePost = (function () {
         })();
     }
     /* the AO multiply: an AO texture blurred 4 × 4 by linear depth (the classic mix), × the colour */
-    function _ngAoMix(P, aoTex) {
+    /* THE AO'S OWN DEPTH (2026-12-05, the steady 60 thread, piece 21; his beacon `gp`, Firefox / Mac, 3456 x 1812: the GTAO pass 3-12 ms
+       of the GPU side a frame, the GPU side the frame's limit; mondo: the full resolution stays). The AO is drawn at half size, but
+       every one of its 24+ taps (and its normals, 4 more) read the FULL-size depth, 6.3 M texels scattered round each pixel, and the
+       blur that lays it on the frame read 17 full-size depth texels and turned each into a distance, at every one of the 6.3 M
+       pixels. Now one small pass writes the depth at the AO's own size, once: r = the nearest of the 2 x 2 full-size depths it
+       covers (what GTAO's own centre read takes), g = that depth as a distance. GTAO reads r; the blur reads g at the AO texels it
+       already samples. The same half-size AO, the same edges (the blur's centre still reads the full-size depth); a quarter of the
+       depth memory to walk and no per-tap distance maths. Old way: window.EW_AO_FULL_DEPTH = true, then the chain rebuilds. */
+    function _ngAoDepth(P) {
+        if (P.aoDepth !== undefined) return P.aoDepth;
+        var T = P.T, F = T.float, G = P.G, rt = null;
+        try {
+            rt = T.rtt(T.Fn(function () {
+                var g = P.depthTex.gather().sample(T.uv());
+                var d = T.min(T.min(g.x, g.y), T.min(g.z, g.w)).toVar();
+                var lz = T.select(P.uOrtho.greaterThan(0.5), d, T.perspectiveDepthToViewZ(d, P.uNear, P.uFar).negate());
+                return T.vec4(d, lz, 0, 1);
+            })(), null, null, { resolutionScale: 0.5, type: G.FloatType, minFilter: G.NearestFilter, magFilter: G.NearestFilter, depthBuffer: false });
+            rt.name = 'ew ao depth';
+        } catch (e) { console.warn('[ThreePost] the AO depth failed; GTAO reads the full depth', e); rt = null; }
+        P.aoDepth = rt;
+        return rt;
+    }
+    function _ngAoDepthOn() { return !(typeof window !== 'undefined' && window.EW_AO_FULL_DEPTH); }
+    function _ngAoMix(P, aoTex, aoD) {
         var T = P.T, F = T.float, V2 = T.vec2;
         return T.Fn(function () {
             var u = T.uv();
@@ -3656,7 +3680,7 @@ const ThreePost = (function () {
             var sum = F(0).toVar(), wsum = F(0).toVar();
             for (var j = -1; j <= 2; j++) for (var i = -1; i <= 2; i++) {
                 var o = V2(i - 0.5, j - 0.5).mul(texel), q = u.add(o);
-                var a = aoTex.sample(q).r, dd = lin(P.depthTex.sample(q).r);
+                var a = aoTex.sample(q).r, dd = aoD ? aoD.sample(q).g : lin(P.depthTex.sample(q).r);
                 var wgt = F(1).div(F(1).add(T.abs(dd.sub(dc)).mul(40).div(T.max(dc, 0.001))));
                 sum.addAssign(a.mul(wgt)); wsum.addAssign(wgt);
             }
@@ -3890,7 +3914,7 @@ const ThreePost = (function () {
         var frame = !!((_cinematicPass && _cinematicPass.enabled) || (_retroPass && _retroPass.enabled) || _aeEnabled());
         var style = _styleMode() > 0;   // THE ENTROPY STYLE: a part of the set, so Off costs no pass
         return { aa: aa, ao: ao, bloom: bloom, dof: dof, style: style, frame: frame, cam: ao === 'gtao' ? cam : null,
-            key: aa + '|' + ao + (ao === 'gtao' ? ':' + cam.uuid : '') + '|' + (bloom ? 'B' : '-') + (dof ? 'D' : '-') + (style ? 'S' : '-') + (frame ? 'F' : '-') };
+            key: aa + '|' + ao + (ao === 'gtao' ? ':' + cam.uuid + (_ngAoDepthOn() ? '' : ':fd') : '') + '|' + (bloom ? 'B' : '-') + (dof ? 'D' : '-') + (style ? 'S' : '-') + (frame ? 'F' : '-') };
     }
     function _ngBuild(o) {
         var P = _ng, T = P.T, made = [], passes = 1;
@@ -3912,13 +3936,14 @@ const ThreePost = (function () {
             return T.select(sum.equal(sum), T.clamp(v, T.vec4(0), T.vec4(1)), T.vec4(0, 0, 0, 1));
         };
         if (o.ao !== 'off') {
-            var aoT = P.aoTex;
+            var aoT = P.aoTex, aoD = null;
             if (o.ao === 'gtao') {
-                var g = P.mods.gtao.ao(P.depthTex, null, o.cam);
+                aoD = _ngAoDepthOn() ? _ngAoDepth(P) : null;   // THE AO'S OWN DEPTH
+                var g = P.mods.gtao.ao(aoD || P.depthTex, null, o.cam);
                 g.resolutionScale = 0.5; made.push(g);
                 aoT = g.getTextureNode(); o.gtao = g;
             }
-            var aoF = _ngAoMix(P, aoT);
+            var aoF = _ngAoMix(P, aoT, aoD);
             lit = T.vec4(col.rgb.mul(o.ao === 'gtao' ? T.mix(T.float(1), aoF, T.clamp(_ngR(P, P.U.ao.uStrength, 'float'), 0, 1)) : aoF), col.a);
             passes++;
         }
