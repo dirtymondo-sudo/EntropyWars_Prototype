@@ -99121,10 +99121,26 @@ const ThreeRenderer = (function () {
        bake's scatter or a district's hand); a structural one (catalogue `block`, a vehicle) stays drawn but blocks nothing. A kickable
        blocks nothing anyway. Read once per room (the grid is cached on the room's terrain record). Off: window.EW_HQ_NO_DOOR_LANE. */
     var HQ_DOOR_LANE = { inZ: 2.2, outZ: 2.2, body: 0.45 };
+    /* the lane grid: every hollow texbuilding's doorway + gaps (_hqArchDoorGrid) and every pack building's own door leaf (a walk-in's
+       `doorsOnly` row: data.js hqWalkInRows lays HQ_WALK_IN_PROPS `leaves`, the yard gate, the second front door) */
+    function _hqLaneGrid(texb) {
+        var g = _hqArchDoorGrid(texb) || { map: {}, n: 0 }, K = HQ_ARCH_DOOR_CLEAR, D2R = Math.PI / 180;
+        texb.forEach(function (f) {
+            if (!f || !f.doorsOnly || !Array.isArray(f.inner)) return;
+            var R = (+f.rot || 0) * D2R, c0 = Math.cos(R), s0 = Math.sin(R);
+            f.inner.forEach(function (l) {
+                var lx = +l.x || 0, lz = +l.z || 0, cw = Math.max(0.8, +l.w || 1.2), rot = (+f.rot || 0) + (+l.rot || 0), q = rot * D2R;
+                var door = { x: (+f.x || 0) + lx * c0 - lz * s0, z: (+f.z || 0) + lx * s0 + lz * c0, rot: rot, c: Math.cos(q), s: Math.sin(q), x0: -cw / 2, x1: cw / 2, z0: -K.inZ, z1: K.outZ, cw: cw, leaf: true };
+                door.wx = door.x; door.wz = door.z;
+                var k = Math.floor(door.wx / K.cell) + ',' + Math.floor(door.wz / K.cell); (g.map[k] || (g.map[k] = [])).push(door); g.n++;
+            });
+        });
+        return g.n ? g : null;
+    }
     function _hqPropInDoorLane(H, p, cat, fs) {
         if (typeof window !== 'undefined' && window.EW_HQ_NO_DOOR_LANE) return null;
         var T = H && H.terrain; if (!T || !T.texb || !T.texb.length) return null;
-        if (T._ewLaneGrid === undefined) { try { T._ewLaneGrid = _hqArchDoorGrid(T.texb) || null; } catch (e) { T._ewLaneGrid = null; } }
+        if (T._ewLaneGrid === undefined) { try { T._ewLaneGrid = _hqLaneGrid(T.texb); } catch (e) { T._ewLaneGrid = null; } }
         var g = T._ewLaneGrid; if (!g) return null;
         var x = +p.x || 0, z = +p.z || 0, K = HQ_ARCH_DOOR_CLEAR, L = HQ_DOOR_LANE;
         var r = ((cat.rect ? Math.hypot(cat.rect.hw, cat.rect.hd) : (cat.foot || 0)) * (fs || 1)) + L.body;
@@ -99223,6 +99239,8 @@ const ThreeRenderer = (function () {
             /* THE DOOR LANE: nothing that blocks stands in a walk-in doorway's lane (a small piece is left out, a structural one blocks nothing) */
             if (isBox && !onWall && !onCeil && !flip && !kick && !mount && !p.noBlock && cat.foot > 0 && !(level > 0) && !p.walkIn && (cat.block || !(p.y > 0.5 && p.y < 1))) {
                 var lane = null; try { lane = _hqPropInDoorLane(Hrec, p, cat, fs); } catch (eL) { lane = null; }
+                /* a link door's clear square too (a zone exit, a lift: THE CLEAR DOORWAY's squares, read from the room's door records) */
+                if (!lane && Hrec === _hq && _hq.doors && _hq.doors.length && !(typeof window !== 'undefined' && window.EW_HQ_NO_DOOR_LANE)) { try { lane = _hqInDoorSquare(+p.x || 0, +p.z || 0, null, (cat.rect ? Math.hypot(cat.rect.hw, cat.rect.hd) : (cat.foot || 0)) * (fs || 1) + HQ_DOOR_LANE.body); } catch (eD) { lane = null; } }
                 if (lane) {
                     if (!cat.block && !cat.vehicle && !cat.rect) { (Hrec.laneDropped || (Hrec.laneDropped = [])).push(p.key + '@' + (+p.x || 0).toFixed(1) + ',' + (+p.z || 0).toFixed(1)); return; }
                     p = Object.assign({}, p, { noBlock: true, mesh: false }); grp.userData.ewRow = p;
