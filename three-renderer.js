@@ -152,7 +152,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-05 the gpu side by pass';
+    var _EW_TR_STAMP = '12-05 the dark lamps skipped';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -63827,11 +63827,44 @@ const ThreeRenderer = (function () {
         } catch (e) { W.done = true; console.warn('[ThreeRenderer] the sheet warm stopped', e); }
         W.ms += performance.now() - now;
     }
+    /* THE DARK LAMPS COST NOTHING (2026-12-05, the steady 60 thread, piece 22; his beacon `gp`, Firefox / Mac at 3456 x 1812: the
+       scene pass 8-14 ms of the GPU side a frame, the GPU side the limit; mondo: full resolution stays). THE ONE RIG keeps every walk
+       shader's light list fixed: 32 point lamps at least (HQ_RIG_PREGROW_P) and spare suns, the spares DARK (colour x 0). three writes
+       each lamp's lighting into the shader one after another, and a dark lamp paid the whole of it at every pixel of the screen:
+       its direction, its fall-off, the light model's diffuse and specular maths (GGX on a standard look), added as zero. Now each
+       plain lamp's share sits behind one test of its own colour UNIFORM (one value for the whole draw, so every pixel takes the
+       same way: no divergence, and WGSL's uniformity rules hold for whatever the light model samples): a dark lamp is skipped.
+       A lit lamp draws exactly as before; a lamp with a shadow map is never wrapped (its colour carries the shadow). The walk rooms keep 40-odd lamps LIT at once (cloud cafeteria: 39 of 44 rig lamps), so THE LAMP'S REACH below does most of the work. Reach off alone: window.EW_LAMP_REACH_ALL. The shaders
+       build once more on the first load. Old way: window.EW_DARK_LAMPS_PAY = true before the page loads. */
+    function _ewDarkLampSkip(G) {
+        if (typeof window !== 'undefined' && window.EW_DARK_LAMPS_PAY) return;
+        var LN = G && G.LightsNode && G.LightsNode.prototype, TSL = G && (G.TSL || G), IF = TSL && TSL.If, DOT = TSL && TSL.dot;
+        if (!LN || LN._ewDarkSkip || typeof LN.setupDirectLight !== 'function' || typeof IF !== 'function' || typeof DOT !== 'function') return;
+        LN._ewDarkSkip = true;
+        var orig = LN.setupDirectLight;
+        LN.setupDirectLight = function (builder, lightNode, lightData) {
+            var self = this, args = arguments, L = lightNode && lightNode.light, c = lightNode && lightNode.colorNode;
+            if (!L || L.castShadow || lightNode.baseColorNode || !c || !c.isUniformNode) return orig.apply(this, args);
+            var ctx = builder.context || {}, lm = ctx.lightingModel, rl = ctx.reflectedLight;
+            if (!lm || typeof lm.direct !== 'function' || !rl) return orig.apply(this, args);
+            try {   // the branch is built where the stack builds it: the light model and its sums are the ones of this setup
+                LN._ewDarkN = (LN._ewDarkN | 0) + 1;
+                /* THE LAMP'S REACH: on the light models whose lamp maths read no texture and no screen slope (Phong / Lambert /
+                   Standard, their normal and colours set before the lamps), the test is the lamp's light AT THIS PIXEL (its
+                   colour x its fall-off, zero past its range): a lamp out of reach costs a test, not the maths. The pixels of a
+                   draw mostly agree, so the branch rarely splits. Any other model: the uniform test above only. */
+                var lc = lightData && lightData.lightColor, reach = !!(lc && !(typeof window !== 'undefined' && window.EW_LAMP_REACH_ALL) && ((G.PhysicalLightingModel && lm instanceof G.PhysicalLightingModel) || (G.PhongLightingModel && lm instanceof G.PhongLightingModel)));
+                if (reach) LN._ewReachN = (LN._ewReachN | 0) + 1;
+                IF(reach ? DOT(lc, lc).greaterThan(0) : DOT(c, c).greaterThan(0), function () { LN._ewDarkRan = (LN._ewDarkRan | 0) + 1; var d = {}; for (var k in lightData) d[k] = lightData[k]; d.lightNode = lightNode; d.reflectedLight = rl; lm.direct(d, builder); });
+            } catch (e) { LN._ewDarkFall = (LN._ewDarkFall | 0) + 1; return orig.apply(this, args); }
+        };
+    }
     function _ewGpuCompat(r, G) {
         /* the members the game reads off a WebGLRenderer that the node renderer has no copy of (every reader already guards
            a missing extension; isWebGL2 false keeps the lens's raw-GL timer and three-post's half-float probes away) */
         r.capabilities = { isWebGL2: false, getMaxAnisotropy: function () { return 16; }, maxTextures: 16, precision: 'highp', logarithmicDepthBuffer: false };
         r.extensions = { get: function () { return null; }, has: function () { return false; } };
+        try { _ewDarkLampSkip(G); } catch (eDk) { console.warn('[ThreeRenderer] the dark lamp skip failed', eDk); }   // THE DARK LAMPS COST NOTHING
         /* the game's legacy-decay light subclasses (_ewLegacyLightPatch) — the node library finds lights by constructor */
         try { _ewNodeLights(r, G); }
         catch (e) { console.warn('[ThreeRenderer] node renderer: could not register the legacy lights', e); }
