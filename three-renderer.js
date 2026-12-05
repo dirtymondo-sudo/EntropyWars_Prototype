@@ -98819,6 +98819,30 @@ const ThreeRenderer = (function () {
         if (p.y > 0.5 || p.scatter) return false;   // a hung piece; the compiler's scatter (plants, litter, a prefab's dressing)
         return !_HQ_MC_SOFT.test(String(p.key || ''));
     }
+    /* THE DOOR LANE (2026-12-05, mondo: "im trapped inside a building because the door has a fucking trash bag blocking the path"): a RULE,
+       not rows. Every walk-in doorway of a terrain room (a hollow texbuilding's door + its `gaps`, the same squares THE CLEAR DOORWAYS cut
+       the arch bands at: _hqArchDoorGrid) keeps a LANE clear, the doorway's width plus a body either side, HQ_DOOR_LANE.inZ m in and
+       HQ_DOOR_LANE.outZ m out. A floor prop whose footprint reaches into a lane is not stood there (a bag, a can, a crate, a planter: the
+       bake's scatter or a district's hand); a structural one (catalogue `block`, a vehicle) stays drawn but blocks nothing. A kickable
+       blocks nothing anyway. Read once per room (the grid is cached on the room's terrain record). Off: window.EW_HQ_NO_DOOR_LANE. */
+    var HQ_DOOR_LANE = { inZ: 2.2, outZ: 2.2, body: 0.45 };
+    function _hqPropInDoorLane(H, p, cat, fs) {
+        if (typeof window !== 'undefined' && window.EW_HQ_NO_DOOR_LANE) return null;
+        var T = H && H.terrain; if (!T || !T.texb || !T.texb.length) return null;
+        if (T._ewLaneGrid === undefined) { try { T._ewLaneGrid = _hqArchDoorGrid(T.texb) || null; } catch (e) { T._ewLaneGrid = null; } }
+        var g = T._ewLaneGrid; if (!g) return null;
+        var x = +p.x || 0, z = +p.z || 0, K = HQ_ARCH_DOOR_CLEAR, L = HQ_DOOR_LANE;
+        var r = ((cat.rect ? Math.hypot(cat.rect.hw, cat.rect.hd) : (cat.foot || 0)) * (fs || 1)) + L.body;
+        var reach = Math.max(L.inZ, L.outZ) + r + 4, i0 = Math.floor((x - reach) / K.cell), i1 = Math.floor((x + reach) / K.cell), j0 = Math.floor((z - reach) / K.cell), j1 = Math.floor((z + reach) / K.cell);
+        for (var i = i0; i <= i1; i++) for (var j = j0; j <= j1; j++) {
+            var B = g.map[i + ',' + j]; if (!B) continue;
+            for (var k = 0; k < B.length; k++) {
+                var d = B[k], dx = x - d.x, dz = z - d.z, lx = dx * d.c + dz * d.s, lz = -dx * d.s + dz * d.c, zf = d.z0 + K.inZ;
+                if (lx > d.x0 - r && lx < d.x1 + r && lz > zf - L.inZ - r && lz < zf + L.outZ + r) return d;
+            }
+        }
+        return null;
+    }
     function _hqPlaceProps(room) {
         var sliced = _hqSliceAsk; _hqSliceAsk = false;
         if (typeof window !== 'undefined' && window.EW_HQ_NO_PROPS) return null;
@@ -98901,6 +98925,15 @@ const ThreeRenderer = (function () {
             var tabletop = !onWall && !onCeil && !flip && !p.noSeat && (p.y != null && p.y >= 0.25) && !(cat.foot > 0.35) && !cat.block && !cat.rect && !(cat.ceil) && !mount && !cat.hover && !cat.swim;   // THE OCEAN PACK: a fish in the water is never seated on what is under it   // never a structural piece (a stair tread, a landing, a raised desk on a riser)
             /* THE PROP PASS 5.2 (2026-09-21): a kickable is a BODY — it blocks nothing, the walker knocks it along (data.js hqPropKickable) */
             var kick = !onWall && !onCeil && !flip && !(p.y > 0.5) && (typeof hqPropKickable === 'function') && hqPropKickable(p.key, cat);
+            /* THE DOOR LANE: nothing that blocks stands in a walk-in doorway's lane (a small piece is left out, a structural one blocks nothing) */
+            if (isBox && !onWall && !onCeil && !flip && !kick && !mount && !p.noBlock && cat.foot > 0 && !(level > 0) && !p.walkIn && (cat.block || !(p.y > 0.5 && p.y < 1))) {
+                var lane = null; try { lane = _hqPropInDoorLane(Hrec, p, cat, fs); } catch (eL) { lane = null; }
+                if (lane) {
+                    if (!cat.block && !cat.vehicle && !cat.rect) { (Hrec.laneDropped || (Hrec.laneDropped = [])).push(p.key + '@' + (+p.x || 0).toFixed(1) + ',' + (+p.z || 0).toFixed(1)); return; }
+                    p = Object.assign({}, p, { noBlock: true, mesh: false }); grp.userData.ewRow = p;
+                    (Hrec.laneSoft || (Hrec.laneSoft = [])).push(p.key + '@' + (+p.x || 0).toFixed(1) + ',' + (+p.z || 0).toFixed(1));
+                }
+            }
             if (cat.proc) {
                 /* procedural: built in metres, no async fit */
                 var pg = _hqProcProp(cat.proc, p);
