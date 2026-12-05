@@ -3,7 +3,7 @@
 //   the game's own perf lens text, the profile's top functions (self + whole), the WebGPU calls a frame by kind
 //   (what Firefox pays an IPC message for), and the frame gaps (middle, p95, worst).
 //   node playtest_perf.js <room> [--at=x,z] [--face=deg] [--secs=20] [--keys=w,Shift] [--gpu=webgpu|webgl2|webgl]
-//        [--flags=EW_A,EW_B] [--pre=<js>] [--eval=<js run after the teleport>] [--evalend=<js | @file.js: read at the end, printed as JSON>] [--shotend=<png>: the page's picture at the end] [--post] [--gpucount] [--top=40]
+//        [--flags=EW_A,EW_B] [--pre=<js>] [--eval=<js run after the teleport>] [--evalend=<js | @file.js: read at the end, printed as JSON>] [--shotend=<png>: the page's picture at the end] [--loadprofile[=<file>]: the load's own profile, entry to the card's drop] [--post] [--gpucount] [--top=40]
 //        [--profile=<file.cpuprofile>] [--label=<name>] [--turn=<px of mouse a second>] [--onlyglb=<regex>]
 //        [--nodraw] (the pass draws nothing, the JS all runs: the way to a settled profile on a software GPU)
 //        [--gpucanvas] (canvases go to the GPU Chromium's way; default: as bytes, the way mondo's Firefox sends them)
@@ -504,11 +504,21 @@ const run = async () => {
   }
   await page.evaluate((post) => { window.EW_HQ_NO_POST = !post; window.EW_HQ_DEBUG = true; window.EW_DISABLE_CAST = true; window.EW_HQ_VARIANT = 'none'; }, !!flag('post', false));
   if (flag('pre', false)) await page.evaluate((js) => { try { eval(js); } catch (e) { console.log('[HQ] PROBE pre failed ' + e.message); } }, String(flag('pre', '')));
+  /* --loadprofile[=<file>]: THE LOAD's own profile, from the entry to the card's drop (the walk's profile starts after it) */
+  let cdpL = null;
+  if (flag('loadprofile', false)) { await page.evaluate(() => { window.__ewLoadF = 0; const f = () => { window.__ewLoadF++; (window.__ewRawRaf || requestAnimationFrame)(f); }; (window.__ewRawRaf || requestAnimationFrame)(f); });
+    cdpL = await context.newCDPSession(page); await cdpL.send('Profiler.enable'); await cdpL.send('Profiler.setSamplingInterval', { interval: 500 }); await cdpL.send('Profiler.start'); }
+  const tEnter = Date.now();
   await page.evaluate((room) => { window._hqEnter({ from: 'play', room }); }, room);
   lap('entering ' + room);
   const rdy = await fast.roomReady(page, { timeout: Number(flag('wait', 420000)) });
   if (!rdy.ok) console.log('ROOM NOT READY');
   lap('room ready');
+  if (cdpL) { const { profile: profL } = await cdpL.send('Profiler.stop'); await cdpL.detach(); const nF = await page.evaluate(() => window.__ewLoadF | 0);
+    const lf = flag('loadprofile', ''); if (typeof lf === 'string' && lf.length > 1) fs.writeFileSync(lf, JSON.stringify(profL));
+    console.log('THE LOAD ' + LABEL + ': ' + ((Date.now() - tEnter) / 1000).toFixed(1) + ' s from the entry to the card\'s drop, ' + nF + ' frames · ' + JSON.stringify(await page.evaluate(() => { try { return [ThreeRenderer.hq.dev.loadStats(), ThreeRenderer.hq.dev.freeze(), ThreeRenderer.hq.dev.seatCheck()]; } catch (e) { return String(e); } })).slice(0, 2600));
+    analyze(profL, nF);
+    if (flag('tree', false)) String(flag('tree', '')).split(',').filter(Boolean).forEach((t) => { const [fn, d] = t.split(':'); tree(profL, nF, fn, Number(d) || 2); }); }
   await page.evaluate(() => { for (const id of ['hqLoad', 'hqPrompt', 'hqStrip', 'hqToast']) { const h = document.getElementById(id); if (h) h.style.display = 'none'; } });
   if (AT.length >= 2 && isFinite(AT[0])) await page.evaluate((v) => { try { if (window._hqPauseDrop) window._hqPauseDrop(); if (window._hqResume) window._hqResume(); } catch (e) {} ThreeRenderer.hq.dev.teleport(v); }, { x: AT[0], z: AT[1], ground: true, y: 0.1, face: Number(flag('face', 180)), pitch: -0.18, fp: false, dist: 4.2 });
   if (flag('eval', false)) await page.evaluate((js) => { try { eval(js); } catch (e) { console.log('[HQ] PROBE eval failed ' + e.message); } }, String(flag('eval', '')));
