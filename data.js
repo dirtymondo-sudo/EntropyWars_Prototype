@@ -119520,7 +119520,7 @@ function hqRoomArrival(roomId) {
 /* 5.2 THE KICKABLES — a small prop the walker (or the deck) knocks along its heading with a hop; cosmetic, never a puzzle,
    the room remembers nothing (the user's D6). The list is explicit: a key here must be in the catalogue (the test checks). */
 const HQ_KICKABLE = {
-    keys: ['cardboard_box', 'cardboard_boxes', 'wooden_bucket', 'traffic_cone', 'traffic_barrel', 'trash_bin', 'city_bin', 'mall_bin', 'solo_cup', 'coffee_mug', 'mop_bucket', 'wet_floor_sign', 'cinder_block', 'toilet_paper'],   // 2026-09-22: EVERY cardboard box (the stack of them too — the user) and the well's bucket
+    keys: ['cardboard_box', 'cardboard_boxes', 'wooden_bucket', 'traffic_cone', 'traffic_barrel', 'trash_bin', 'city_bin', 'mall_bin', 'solo_cup', 'coffee_mug', 'mop_bucket', 'wet_floor_sign', 'cinder_block', 'toilet_paper', 'garbage_bag', 'garbage_bags', 'metal_trash_can'],   // 2026-12-05 (mondo trapped by a trash bag in a doorway): a bin bag and a dented can are knocked aside, never a wall   // 2026-09-22: EVERY cardboard box (the stack of them too — the user) and the well's bucket
     maxFoot: 0.6, maxH: 1.1,   // 0.6 (was 0.35): the stack of boxes' foot is 0.55
     speed: 0.9,      // the share of the walker's speed the prop takes
     hop: 2.2,        // m/s up on the kick

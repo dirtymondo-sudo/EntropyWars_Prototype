@@ -5755,6 +5755,8 @@ touched).
 - KNOWN LIMITS: the ground cannot fade, so a rise between the lens and the unit hides its legs (the hologram shows them) until
   the hand turns or lifts; a field fight's merged pieces (ground, textured buildings, instanced batches) are never raycast and
   never fade.
+  (12-05: no longer so. The merged pieces wear THE GROUND WINDOW's see-through look where they stand in front of a fighter:
+  docs/notes/seamless-field-encounter.md "THE WINDOWED BLOCKERS".)
 - Kill switch: `window.EW_NO_HAND_ORBIT = true` (the old crane, close view, body lift, footprint and fade rules come back).
   Probe: `ThreeCamera.handOrbitState()`; playtest_handcam.js (PLAYTEST_NOTES "THE HAND CAMERA PROBE").
 - MEASURED, the same unit on the same square, old rig (`FLAGS=EW_NO_HAND_ORBIT`) against new, through a full turn at one zoom
@@ -6672,3 +6674,9 @@ Check: the paired shot check with `ABFLAG=EW_SCENERY_FLOOR` (PvP arena cuts, `SP
 Shasta slope cut (the tool's `MAP` deal), so the walked-room story fights were not measured: the cloud's walked-room fight probe
 (`playtest_perf.js --fight`) stayed in `setup` on 12-05 afternoon in three rooms (and Disaster City's full room crashes the
 page), so that is open.
+### LOVE BITE KEEPS ITS JAWS (2026-12-05)
+mondo: "why does love bite not have the jaw/teeth biting down anymore???" THE BEASTS AND THE UNDEAD (PR #2904) put `raceLoveBite` in
+`_BU_MUTE`, which muted its old geometry (`_sigJawsBite3D`, the pink fangs model) and set its impact to the pzOwn quiet def (a pzOwn
+def returns before `_geom3D` runs, so un-muting the table alone does nothing). Fix: `_BU_HIT.raceLoveBite` calls `_sigJawsBite3D`
+itself on the hit (same opts as before); the kiss, the two holes and the hearts now start after the snap (~200 ms). Lesson: when a
+polish pass replaces a row's look, keep the signature piece mondo knows the spell by (the jaws of a bite), and add to it.
