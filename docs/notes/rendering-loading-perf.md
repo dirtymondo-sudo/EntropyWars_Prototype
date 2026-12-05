@@ -5659,3 +5659,23 @@ on its own Xvfb, WebGPU on Mesa lavapipe (probe-fast.js installs mesa-vulkan-dri
 `EW_PROBE_GL=webgpu node <probe>` = Chromium headless; the fix was `--use-angle=vulkan` (the old ANGLE-on-SwiftShader-GL flags left the
 WebGPU canvas black). Open the page with `?ew_gpu=webgpu`. Proof probe `playtest_webgpu.js`. Software GPUs: trust pictures, not fps.
 Full recipe + lessons: PLAYTEST_NOTES.md "THE WEBGPU RECIPE". PR #2972.
+
+## THE LAMPS OFF + THE ROOM FILL (2026-12-05, mondo's pick)
+mondo: "turn all the lamps off ... we eventually need to switch to baked lighting anyway but indoors still need light ... figure out a
+different solution"; his pick: the fill light, the bulbs as they look today; he is wary of baking ("what if i decide to completely change
+the room?"). three-renderer.js "THE LAMPS OFF + THE ROOM FILL" (beside THE LAMP CAP):
+- Every lamp (a point or spot light the world stands: room lamps, street lamps, torches, braziers, lava glow, battle-map torches, the
+  units' own lamps) leaves the light list by layers = 0 (`_ewLampsOffTick`, THE FRONT DESK arrivals; a whole read of a scene only when the
+  desk overflowed). Neither renderer lights a pixel with it, the rig gives it no slot, no shadow renders. The hero torch shadow is off.
+- Kept (`_ew_keepLight`): ThreeVFX's flash pool, the effects' two lights, a ward's light, the Neon Sign Girl's pink, the Key Light (walk +
+  fight), the void key, the slot burst. Rig lamps and pads stay. The stage's cull pads are 0 (no lamp count to hold).
+- The point rig stays at 8 slots (was 32 in a walk room, 44 measured in the cafeteria on Firefox): `HQ_RIG_PREGROW_P = 8`.
+- THE ROOM FILL: an enclosed room (or a cave) gets one AmbientLight `ew room fill` (`H.lampFill`): its lamps' light over their reach
+  (ramp integral 2 pi D^2 / ((k+1)(k+2))), summed, over the floor (shell w x d, else the part's box), x `HQ_LAMP_FILL.gain` 0.23 (tuned
+  so the cafeteria and the Ritual Room keep their mean brightness: cloud 105/132 vs 106/~135, 17/21 vs 19/19), colour = the lamps'
+  weighted. Worked out in the browser when the room is ready, again at 3 s and 10 s; eased. A fight in a copied room hands it to the
+  board's ambient (`field.ambient`); a fight in the walked room keeps the walk's fill.
+- Old way: `?lamps=on` (localStorage `ew_lamps_on`), `?lamps=N` / `?lamps=all` (THE LAMP CAP test, lamps on); `?lamps=off` back;
+  `window.EW_LAMPS_ON`. Readout `ThreeRenderer.hq.dev.lampFill([set])`. Beacon `lc` = [cap, slots, given, lampsOn, lamps off, fill].
+- Lost by design: the pools of light under a lamp, the torch-lit warm spots (a fill is even). Found, not done: a load-time bake of each
+  lamp into the room's surfaces would bring the pools back with no per-pixel cost (offered to mondo 12-05, he has not picked it).
