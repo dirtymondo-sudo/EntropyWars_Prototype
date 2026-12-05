@@ -92862,15 +92862,20 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
     /* ═══ THE CATGIRL ═══ */
     /* LOVE BITE (hit): the kiss lands first, pink on the neck; then the two little holes show through it; hearts go up */
     _BU_HIT.raceLoveBite = function (p) {
+        /* LOVE BITE KEEPS ITS JAWS (12-05, mondo: "why does love bite not have the jaw/teeth biting down anymore???"): this pass
+           muted the row's old look, and the pink jaws went with it. They snap shut on the hit again (snap ~195 ms); the kiss, the
+           two holes and the hearts follow the snap */
+        try { _sigJawsBite3D(p.tx, p.ty, { scale: 0.6, glowColor: 0xff77bb, gumTint: 0xbb4477, toothTint: 0xffffff, hideTint: 0x77364a,
+            circleColor: 0xcc5599, sparkSprite: 'spark-pink', flashPeak: 0.08, clenchMs: 180, vcQuiet: true }); } catch (e) { console.warn('[VFX] love bite jaws failed', e); }
         var F = _nrvFrame(p.tx, p.ty), ts = F.ts, h = _buH(p.tx, p.ty, ts), cd = _nbCamDir(F);
         var kiss = _buSpr(F, _buKissTex(), _BU.kiss, ts * 0.4, cd.x * ts * 0.1, h * 0.8, cd.z * ts * 0.1), mark = _buSpr(F, _buBiteTex(), _BU.blood, ts * 0.24, cd.x * ts * 0.12, h * 0.78, cd.z * ts * 0.12), hs = [];
         kiss.material.rotation = -0.25;
         for (var i = 0; i < 4; i++) { var H = _ftP('buHeart', ts * 0.16, F.g); if (H) { H.mats.forEach(function (m) { if (m.color) m.color.set(_BU.kiss); }); hs.push({ H: H, x: rn(-1, 1) * ts * 0.22, z: rn(-1, 1) * ts * 0.22, d: 260 + i * 130, sp: rn(2, 4) }); } }
         var bl = _buBlood(F, 5, h * 0.78, null, { fan: 3.2, speed: 0.4, delay: 300 });
         for (var s = 0; s < 8; s++) _pzP(F, rn(-1, 1) * ts * 0.2, h * rn(0.5, 1), rn(-1, 1) * ts * 0.2, { sprite: 'spark-pink', tint: _BU.kiss, ml: rn(400, 700), size0: ts * 0.07, size1: 1, vz: rn(20, 70), opacity0: 0.95 });
-        return _sigRunOwned(F.g, 1700, function (el) {
-            var k = _sigEaseOutBack(_sigClamp01(el / 170)); kiss.scale.set(ts * 0.42 * k, ts * 0.28 * k, 1); kiss.material.opacity = 0.95 * _pzEnv(el, 0, 40, 1100, 1600);
-            mark.material.opacity = 0.95 * _pzEnv(el, 300, 380, 1100, 1600); bl(el);
+        return _sigRunOwned(F.g, 1900, function (el) {
+            var k = _sigEaseOutBack(_sigClamp01((el - 200) / 170)); kiss.scale.set(ts * 0.42 * k, ts * 0.28 * k, 1); kiss.material.opacity = 0.95 * _pzEnv(el, 200, 240, 1300, 1800);
+            mark.material.opacity = 0.95 * _pzEnv(el, 480, 560, 1300, 1800); bl(el);
             for (var j = 0; j < hs.length; j++) { var e = el - hs[j].d, u = _sigClamp01(e / 1000); hs[j].H.g.position.set(hs[j].x, h * 0.8 + u * ts * 0.7, hs[j].z); hs[j].H.g.rotation.y = e * 0.001 * hs[j].sp; hs[j].H.g.scale.setScalar(0.6 + 0.4 * Math.min(1, e / 150)); _ftVis(hs[j].H, e > 0 ? Math.min(1, e / 100) * (1 - u * u) : 0); }
         });
     };

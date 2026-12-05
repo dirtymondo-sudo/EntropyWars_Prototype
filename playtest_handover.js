@@ -161,6 +161,7 @@ const run = async () => {
       await ev(`(window.EW_NO_GROUND_WINDOW = false, 1)`);
     }
   }
+  if (process.env.EW_PROBE_EVAL2) { console.log('EVAL-FIGHT2', JSON.stringify(await ev(fs.readFileSync(process.env.EW_PROBE_EVAL2, 'utf8')))); await shot('3b_fight_after_eval2'); }   // EW_PROBE_EVAL2=<file.js>: a second readout after the first picture (it may act: arm Move, then read)
   if (flag('stop', false)) { console.log('HQLOGS', JSON.stringify(logs.filter(l => /\[HQ\]|HQ→battle/i.test(l)).slice(-30))); console.log('ERRORS', JSON.stringify(errs.slice(0, 12))); await browser.close(); return; }   // --stop: end after the fight's picture (no win, no way back)
   /* --flip: the round turns (day <-> night) in the fight, a picture once the light has eased (THE FIGHT IN THE WALKED ROOM, 2026-11-22) */
   if (flag('flip', false)) { console.log('FLIP', JSON.stringify(await ev(`(function(){ var a = getCurrentCyclePhase(); GAME.state.round = (GAME.state.round | 0) + 1; return a + ' -> ' + getCurrentCyclePhase(); })()`))); await sleep(Number(flag('flip', 1)) > 1 ? Number(flag('flip', 1)) : 9000); await fast.settle(page, 0, 6); await shot('3_fight_flipped'); try { console.log('FW-FLIP', JSON.stringify(await ev(`ThreeRenderer.hq.dev.fw()`)).slice(0, 900)); } catch (e) {} }

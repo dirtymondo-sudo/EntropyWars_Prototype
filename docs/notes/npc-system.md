@@ -583,3 +583,12 @@ His Relationship Web board decides who stands where. The list he approved, his c
   Frozen Sea). `hqRoomTakesRace` lets a traveller through a door by the same rule. To put people on a road: give it rows on the table.
   THE ROADS (mondo 11-22, "well obviously put the trucker and honda civic on those roads too"): the six drivable roads (look road / highway: `site_ow_r1`, `r4`, `r6`, `r8`, `r10`, `r11`) carry a Trucker + a Honda Civic like the Highway; the six footpaths (look trail: `r3`, `r5`, `r12`, `l3`, `l4`, `l6`) hold nobody.
 - **A plot's place in a room:** `x = ox + (px + 0.5) * 42`, `z = oz + (pz + 0.5) * 42` with `ox, oz` from HQ_ZONE_MAP's row of the room (`hqZoneMapRoom`).
+
+## THE BOARD'S TABLE, WRITTEN ALWAYS (2026-12-05; mondo: "why is there a knight on the beach??")
+A Knight walked Disaster City's beach. Cause: `hqPlacesExpand()` wrote a room's walk-in table (`HQ_AREA_ENCOUNTERS[room]`) only when a row
+stood someone NEW. Disaster City's rows (and the Lodge chamber's) are all `keep`, so the city kept its old 10-31 table: 42 races, among them
+Knight, Nephilim, Time Cop, Door Agent, Nun and the rest PLACES.md section 4 took out. That table drove the city's random walkers and let
+travellers in (`hqRoomTakesRace`). Now every room on HQ_NPC_PLACES gets a table of EVERY row's race (keep rows and rows that found no ground
+too), `spots: false`; Disaster City's table is the keep rows + HQ_CITY_RESIDENTS' races, weighted by how many live there. Audit after the
+fix (every room with a site: its draw pool vs its board races): nothing off the board but the Frozen Sea's builder table (`own: true`:
+Deep Sea Fish, Kraken), left as it was.

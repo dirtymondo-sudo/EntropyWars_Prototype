@@ -44,86 +44,87 @@ const ThreeRenderer = (function () {
             'EW_BOARD_FOG_MS EW_BONES_WALK_ALL EW_BOOT_TOPS EW_BOTTOM_STYLES EW_BUILD_COUNT EW_BUILD_STACKS EW_BUN_ADD_ALL EW_BUN_CHECK_EVERY EW_BUN_COLD_EVERY ' +
             'EW_BUN_CUT_HASH EW_BUN_DRY EW_BUN_FIELD_CHECK_EVERY EW_BUN_FIRSTS_AUDIT EW_BUN_FIRSTS_BY_SHADER EW_BUN_FIRSTS_DUMP EW_BUN_FIRSTS_EACH ' +
             'EW_BUN_FREE_AT_TICK EW_BUN_FULL_REFRESH EW_BUN_FW_BY_TURN EW_BUN_HASH_MATRICES EW_BUN_HELD_EVERY EW_BUN_HELD_NO_SHARED EW_BUN_HIDE_RELEASE ' +
-            'EW_BUN_INST_EVERY EW_COVER_LOOSE EW_BUN_INST_NO_REST EW_BUN_LAMPS_ONE EW_BUN_NO_OUT EW_BUN_NO_SIGNALS EW_BUN_OUT_HIDE_HASH EW_BUN_OUT_RETURN_ALWAYS EW_BUN_QUIET_LOOP ' +
+            'EW_BUN_INST_EVERY EW_BUN_INST_NO_REST EW_BUN_LAMPS_ONE EW_BUN_NO_OUT EW_BUN_NO_SIGNALS EW_BUN_OUT_HIDE_HASH EW_BUN_OUT_RETURN_ALWAYS EW_BUN_QUIET_LOOP ' +
             'EW_BUN_REST_5S EW_BUN_REST_AT_5 EW_BUN_TARGETS_EVERY EW_BUN_TURN_20 EW_BUN_WAKE_ALL EW_BU_WARM EW_BVH_LIB EW_CALM EW_CALM_LIQUIDS EW_CAM_STEP_CAP ' +
             'EW_CANOPY_CUT_BAND EW_CANOPY_CUT_RADIUS EW_CAPE_STYLES EW_CC_DEBUG_CUTS EW_CC_DEBUG_UNLIT EW_CC_NO_DETAILS EW_CC_NO_HEMS EW_CHAIN_LEG ' +
-            'EW_CHARGE_CHASE_HOLD EW_CINE_SKY_TILT EW_CK_SLOW EW_CLASSIC_PANEL EW_CLOTH_COLLIDE EW_CREATOR_HIDDEN EW_CREATOR_LOOK_RACES EW_CREATOR_NAMES EW_CREDITS ' +
-            'EW_CSS2D_ALWAYS EW_CSS2D_WALK EW_CSS_PLATES EW_CUBE_MAX_HP EW_CUBE_NO_ANIM EW_CUT_BOX_UNREAD EW_CUT_IN_M EW_CUT_M EW_CUT_NO_WEAR ' +
-            'EW_CUT_WEAR_ONLY_COVERED EW_CV_EVERY_FRAME EW_CV_LIT_BAKES EW_DEATH_CAM_ALL_UNITS EW_DEATH_CAM_CUT EW_DESK_OFF EW_DIP_FIGHT_SKIP EW_DIP_OFF ' +
-            'EW_DISABLE_3D_UNITS EW_DISABLE_AMBIENCE EW_DISABLE_ANIM_LIB EW_DISABLE_BOOT_FIT EW_DISABLE_CANOPY_CUTAWAY EW_DISABLE_CAPSTONE_DIRECTOR ' +
-            'EW_DISABLE_CAPSTONE_SIGS EW_DISABLE_CAST EW_DISABLE_CAST_LOOKS EW_DISABLE_CINE_FAMILIES EW_DISABLE_CINE_FX EW_DISABLE_CLOTH_COLLIDE ' +
-            'EW_DISABLE_COAT_FIT EW_DISABLE_COMBO_DIRECTOR EW_DISABLE_COMBO_WORLD EW_DISABLE_CRAFT EW_DISABLE_CRT EW_DISABLE_DOOR_IDENT EW_DISABLE_EARTH_PASS ' +
-            'EW_DISABLE_FACE_IDLE EW_DISABLE_FIT_TEXT EW_DISABLE_FX1 EW_DISABLE_FX4 EW_DISABLE_FX_LIGHTS EW_DISABLE_GRASS_WIND EW_DISABLE_GRAVESTONES EW_DISABLE_HQ ' +
-            'EW_DISABLE_INTRO_CINE EW_DISABLE_JIGGLE EW_DISABLE_JUICE EW_DISABLE_OWN_LOOKS_L1 EW_DISABLE_OWN_LOOKS_L5 EW_DISABLE_PANEL_ANIMS EW_DISABLE_POWER_AURA ' +
-            'EW_DISABLE_RACE_LOOKS EW_DISABLE_RIPPLE EW_DISABLE_SHADOW_GATING EW_DISABLE_SKY_MOON_3D EW_DISABLE_SPELL_DIRECTOR EW_DISABLE_SPELL_GRADE ' +
-            'EW_DISABLE_SPELL_STAGING EW_DISABLE_STATUS_FX EW_DISABLE_SWAY EW_DISABLE_TERRAIN_MERGE EW_DISABLE_TILE_GLOW EW_DISABLE_VOID_STAGE ' +
-            'EW_DISABLE_WEAPON_GLB EW_DISABLE_WINDUP_DRIFT EW_EDITOR_URL EW_ELEM_KNOW_ALL EW_ENABLE_DOOR_ROOM_TONE EW_ENC_NO_DASH_IN EW_EXACT_NO_INDEX EW_FABRICS ' +
-            'EW_FACE_RESET_KEYS EW_FADE_OWN_SHADOW EW_FC_PILE EW_FEET_STYLES EW_FIELD_DISPOSE_ALL EW_FIELD_KEY_HIGH EW_FIELD_LAMPS_ALL EW_FIELD_NO_BATCH ' +
-            'EW_FIELD_NO_INSTANCE EW_FIELD_TREES_SCAN EW_FIGHT_COPIES EW_FIGHT_ROOM_WALKED EW_FIN_TEXT EW_FIT_MODE EW_FIT_SCALE EW_FREEZE_ALL EW_FREE_ALL_AT_ONCE ' +
-            'EW_FREE_WHO EW_FT_WARM EW_FW_DISSOLVE EW_FW_FADE_IN_REC EW_FW_HOLDER_LAST EW_FW_LAMP_PULSE EW_FW_LATE_WAIT EW_FW_OWN_SCENE EW_FW_SUN_CHUNK_ALL ' +
-            'EW_FZ_COUNT_WHOLE EW_FZ_LATE EW_FZ_MOVERS_ALWAYS EW_FZ_MOVE_RECOMPOSE EW_FZ_ONE_STRIKE EW_GEO_KEY_FULL EW_GG3 EW_GGRASS EW_GG_ONE_ORDER EW_GHOST_OLD ' +
-            'EW_GLASSES_STYLES EW_GLOVE_STYLES EW_GO_NO_WAYOUT EW_GPU_ADAPTER EW_GPU_MADE EW_GPU_MODE EW_GPU_PICK EW_GPU_PICK_NEXT EW_GPU_WEAKMAPS EW_GPU_WHY ' +
-            'EW_GRASS_SHADOW EW_GRASS_WIND_T EW_GROUND_RULES EW_GUN_SCALE EW_HAIR_STYLES EW_HALF_BLOCK EW_HELD_T EW_HERO_ALL_SIDES EW_HERO_NO_NEAR EW_HERO_PACE_MS ' +
-            'EW_HERO_PAINT_LIVE EW_HERO_RIGID_EVERY_FRAME EW_HERO_SHADOW_EVERY_FRAME EW_HERO_SHADOW_UNSEEN EW_HERO_SIX_WALKS EW_HERO_SMALL_EVERY_FRAME ' +
-            'EW_HERO_WIND_EVERY_FRAME EW_HG_WARM EW_HIT_FX_NEW EW_HIT_READ EW_HIT_READ_GPU EW_HQ_ALL_DOORS EW_HQ_AREA_OLD_CAP EW_HQ_AVATAR EW_HQ_BACK_NO_HOLD ' +
-            'EW_HQ_BACK_OLD EW_HQ_BATCH_CHECK_FAST EW_HQ_BATCH_CHECK_NOCAP EW_HQ_BATCH_CHECK_WHOLE EW_HQ_BATCH_FIRST_SLOW EW_HQ_BATCH_RESCAN_ALWAYS ' +
-            'EW_HQ_BATCH_SCAN_WHOLE EW_HQ_BATCH_SLICE_MS EW_HQ_CHAR_MW_ALL EW_HQ_CHUNK_MEASURE_ALL EW_HQ_CHUNK_MW_ALWAYS EW_HQ_CHUNK_POLL_2S EW_HQ_DATA_URL ' +
-            'EW_HQ_DEBUG EW_HQ_DEV EW_HQ_DRAW_DEAD_STRIP EW_HQ_FEET_AHEAD EW_HQ_FIELD_WINDOW EW_HQ_FINDS_ALL EW_HQ_FLIP_LEAVES EW_HQ_FLOOR_FULL_LIST EW_HQ_GRASS ' +
-            'EW_HQ_GRASS_NO_CULL EW_HQ_GRASS_NO_RINGS EW_HQ_GRASS_WHOLE_CELL EW_HQ_HARD_EDGE_SHEETS EW_HQ_IMP_BACK_SHOW EW_HQ_IMP_EVERY_FRAME EW_HQ_IMP_WHOLE_SCENE ' +
-            'EW_HQ_INST_FULL_SCAN EW_HQ_INST_LEFT_ALL EW_HQ_INST_MW_ALL EW_HQ_INST_MW_EACH EW_HQ_INST_MW_FORCE EW_HQ_INST_RESCAN_COUNT EW_HQ_INST_SWAP_DROP ' +
-            'EW_HQ_INST_SYNC_EVERY EW_HQ_INST_SYNC_HIDDEN EW_HQ_LADDER_OWN_LIST EW_HQ_LAMP_WALK EW_HQ_LAND_FREE EW_HQ_LOS_FULL_LIST EW_HQ_MAP_ALL EW_HQ_MC_FLAT ' +
-            'EW_HQ_MOTTO EW_HQ_MW_EVERY_RENDER EW_HQ_NAV_GRID_OFF EW_HQ_NO_BARE_STACK EW_HQ_NO_BATCH EW_HQ_NO_BELT EW_HQ_NO_CANOPY EW_HQ_NO_CHAR_CULL ' +
-            'EW_HQ_NO_CHUNK_CULL EW_HQ_NO_CITY_BACKDROP EW_HQ_NO_CITY_MARKS EW_HQ_NO_CLEAR EW_HQ_NO_CLIMB EW_HQ_NO_COVER EW_HQ_NO_CROWD_CAP EW_HQ_NO_DISSOLVE ' +
-            'EW_HQ_NO_DOOR_CHUNKS EW_HQ_NO_EDGE_LAND EW_HQ_NO_ENCOUNTER EW_HQ_NO_FIELD_DEFORM EW_HQ_NO_FIELD_STRATA EW_HQ_NO_FIELD_WARM EW_HQ_NO_FINDS ' +
-            'EW_HQ_NO_FLAG_WAVE EW_HQ_NO_FOYER EW_HQ_NO_GLOW_BATCH EW_HQ_NO_GROUND_MERGE EW_HQ_NO_GROUND_ZONES EW_HQ_NO_GUN_LIGHT EW_HQ_NO_HALL_LIGHTS ' +
-            'EW_HQ_NO_IMPOSSIBLE EW_HQ_NO_INSTANCE EW_HQ_NO_INTAKE EW_HQ_NO_LEY_VEINS EW_HQ_NO_LIT_KEY EW_HQ_NO_LOOSE EW_HQ_NO_MATTE EW_HQ_NO_MESH_COLLISION ' +
-            'EW_HQ_NO_MOTION_BLUR EW_HQ_NO_MOVERS EW_HQ_NO_ONE_PAINT EW_HQ_NO_PARK EW_HQ_NO_PARK_DOOR EW_HQ_NO_POST EW_HQ_NO_PROPS EW_HQ_NO_PROP_BATCH ' +
-            'EW_HQ_NO_PROP_CHUNKS EW_HQ_NO_REAL_LAND EW_HQ_NO_RESIDENTS EW_HQ_NO_RESUME EW_HQ_NO_ROAD_MARKS EW_HQ_NO_ROAD_TILES EW_HQ_NO_ROOFS ' +
-            'EW_HQ_NO_ROOM_HANDOVER EW_HQ_NO_ROOM_IN_BATTLE EW_HQ_NO_ROOM_SKY EW_HQ_NO_ROUNDS EW_HQ_NO_SEAM_ROADS EW_HQ_NO_SEA_EDGE EW_HQ_NO_SEA_FX EW_HQ_NO_SETTLE ' +
-            'EW_HQ_NO_SHELL_CELLS EW_HQ_NO_SHELL_SINGLES EW_HQ_NO_SIGNALS EW_HQ_NO_SIGN_STACK EW_HQ_NO_SKATE EW_HQ_NO_SOLID_LOOK EW_HQ_NO_STACK EW_HQ_NO_STAGE ' +
-            'EW_HQ_NO_STATIC_SHADOW EW_HQ_NO_SURVEY EW_HQ_NO_SURVEY_WARM EW_HQ_NO_SWIM EW_HQ_NO_TEX_BUILDINGS EW_HQ_NO_TILES EW_HQ_NO_TRAFFIC EW_HQ_NO_TRUE_GROUND ' +
-            'EW_HQ_NO_VENDING EW_HQ_NO_WORKS_LEAVES EW_HQ_NO_WORLD_EDGES EW_HQ_NO_ZONE_FLAGS EW_HQ_NO_ZSEP EW_HQ_OLD_DOORWAYS EW_HQ_OLD_EDGE_GROUND EW_HQ_OLD_FALLS ' +
-            'EW_HQ_OLD_NAMES EW_HQ_OLD_WALKERS EW_HQ_ONLINE EW_HQ_PARK_STAGE EW_HQ_PC_LAMPS_OUT EW_HQ_PC_RETRY_ALL EW_HQ_PC_SWEEP_ALL EW_HQ_PORTAL ' +
-            'EW_HQ_RES_SPAWN_ALL EW_HQ_ROAD_TILES EW_HQ_SCENE_CLIPS EW_HQ_SEAT_GRID_NEW EW_HQ_SEAT_ON_ANY EW_HQ_SEAT_WHOLE EW_HQ_SETTLE_CAP_OLD ' +
-            'EW_HQ_SIZE_EVERY_FRAME EW_HQ_SKATE EW_HQ_SKIN_BOUNDS_EXACT EW_HQ_STACK_NO_SPLIT EW_HQ_STAGE_HOLD EW_HQ_STILL_OFF EW_HQ_STRAIGHT_EDGES ' +
-            'EW_HQ_STUCK_FULL_LIST EW_HQ_SWAP_NO_BUNMOVE EW_HQ_VARIANT EW_HQ_WALK_BLINK_ALL EW_HQ_WALK_GRID_OFF EW_HQ_WATER_STEPS EW_HUD_NO_REST EW_HUD_WAKE_ALL ' +
-            'EW_IDLE_POSES EW_INK_ON_GRASS EW_INK_ON_NEON EW_INVERT_LOOK_Y EW_JUICE EW_KEEP_DROPPED_BITMAPS EW_KEEP_LEFT_TREES EW_KEEP_PBR_MAPS EW_KTX2_LIB ' +
-            'EW_KTX2_P EW_LAMP_HALOS EW_LAMP_LIGHT_MAX EW_LAND_NOW EW_LAND_WHOLE EW_LATE_WHY EW_LATE_WHY_ALL EW_LIB_BAKE_ONE EW_LIB_BAKE_WHOLE ' +
-            'EW_LIB_CLIPS_PER_BAKE EW_LIB_DEFER_CHAINS EW_LIB_EAGER_MS EW_LIB_FIGHT_WHOLE EW_LIGHTS_EVERY_PIXEL EW_LOAD_DRAW_ALL EW_LOAD_DRAW_MERGING EW_LOAD_N8AO ' +
-            'EW_LOAD_QUARKS EW_LOD_LAND_RESCAN EW_LOG_SCROLL_ALWAYS EW_LS_AURA_TUNE EW_LT_WARM EW_MAP_META EW_MAP_PICS EW_MASK_CHUNK_FULL_WALK EW_MASK_FILE_ANY_ADD ' +
-            'EW_MASK_FULL_WALK EW_MASK_LIST_OFF EW_MASK_NO_BUNDLES EW_MASK_SCAN_ALL EW_MC_MAIN_THREAD EW_MEM_MB EW_MENU_BIOME EW_MENU_CINE_SCALE EW_MENU_NO_POST ' +
-            'EW_MH_CHEST EW_MH_EYE_PACK EW_MH_FACIAL_HAIR EW_MH_HAIR_MATS EW_MH_LIPS EW_MH_LOOKS EW_MH_MAKEUP EW_MH_WEAR EW_MH_WEAR_CATS EW_MH_WEAR_MULTI ' +
-            'EW_MM_DISPOSE_WORN EW_MM_DROP_ALL_AT_ONCE EW_MM_PARKED_IDLE EW_MM_READ_EVERY_4S EW_MM_WALK_WHOLE EW_MOBILE EW_MODEL_DIFFUSE EW_MOUTH_REST ' +
-            'EW_MPFB_BODIES EW_MPFB_BODY_SLIDERS EW_MPFB_DEFAULT_FACES EW_MPFB_FACE_KEYS EW_MPFB_FACE_PRESETS EW_MPFB_FACE_SLIDERS EW_N8AO EW_NECKWEAR_STYLES ' +
-            'EW_NO_3D_BATS EW_NO_ACTOR_VFX EW_NO_AIR_DEATH EW_NO_ANIMALS EW_NO_ANIM_GATE EW_NO_AOE_FRAME EW_NO_AP_TALLY EW_NO_ARM_CLEAR EW_NO_AR_BRUSH EW_NO_AR_VFX ' +
-            'EW_NO_ASSET_MANIFEST EW_NO_ASSET_MOVES EW_NO_ASSET_STORE EW_NO_AUTO_EXPOSURE EW_NO_BALL_RETURN EW_NO_BATTLE_CYCLE EW_NO_BIG_READ EW_NO_BITMAPS ' +
-            'EW_NO_BOARD_FOG EW_NO_BREAKABLE EW_NO_BUNDLES EW_NO_BUTTERFLY_VFX EW_NO_BU_VFX EW_NO_BVH EW_NO_CALM_LOOK EW_NO_CAR_PACK EW_NO_CHESS_SET ' +
-            'EW_NO_CITY_DOORS EW_NO_CITY_LOOK EW_NO_CLAYMATION EW_NO_CLAY_BOIL EW_NO_CLAY_VFX EW_NO_CLEAN_READ EW_NO_CLEAR_ANGLE EW_NO_CLEAR_BOARD EW_NO_CLEAR_DROP ' +
-            'EW_NO_CLEAR_SHOT EW_NO_CLIFF_CUT EW_NO_CLOSE_VIEW EW_NO_CLOTH_COLLIDE EW_NO_COBWEB_HANG EW_NO_COMBO_PIECES EW_NO_COVER EW_NO_CROP_FIELDS ' +
-            'EW_NO_CROP_VARY EW_NO_CUT EW_NO_CUTSCENES EW_NO_DAPPLE EW_NO_DEATH_CAM EW_NO_DECOR_GLB EW_NO_DELIVERY_VFX EW_NO_DEMI_DIRECTOR EW_NO_DEMI_VFX ' +
-            'EW_NO_DEPTH_FIT EW_NO_DISTRICT_LOOKS EW_NO_DOLL_VFX EW_NO_DOOR_CLEAR EW_NO_ENTROPY_STYLE EW_NO_FACILITY_SCENERY EW_NO_FIELD_FALLS EW_NO_FIELD_FRAME ' +
-            'EW_NO_FIELD_GAP EW_NO_FIELD_MOUND EW_NO_FIELD_PATCH EW_NO_FIELD_RUNOFF EW_NO_FIELD_SKINS EW_NO_FILTER_LOOK EW_NO_FIT_MEMO EW_NO_FLORA ' +
-            'EW_NO_FLORA_COMPOSE EW_NO_FLORA_FIELD EW_NO_FLORA_PROPS EW_NO_FLORA_SCENES EW_NO_FLORA_STONES EW_NO_FLORA_SWAP EW_NO_FLORA_TREES EW_NO_FLORA_ZONES ' +
-            'EW_NO_FLYER_AIM EW_NO_FLYER_PIVOT EW_NO_FOG_SHARE EW_NO_FOLD EW_NO_FREED_SHEET_HEAL EW_NO_FREEZE EW_NO_FROG_VFX EW_NO_FT_VFX EW_NO_FX_BATCH ' +
-            'EW_NO_GEAR_WEAR EW_NO_GLASS_NEON_DEATH EW_NO_GLASS_SAINT_VFX EW_NO_GLIDE_KEEP EW_NO_GLIDE_RETARGET EW_NO_GN_PARTS EW_NO_GN_VFX EW_NO_GPU_TEXT ' +
-            'EW_NO_GRASS_AUTO EW_NO_GRASS_FIELD EW_NO_GRASS_MASS EW_NO_GRASS_PAST EW_NO_GRASS_SLICE EW_NO_GROUND_RULES EW_NO_GROUP_GUARD EW_NO_GROUP_RUNS ' +
-            'EW_NO_GUARD_CARRY EW_NO_GUARD_CUT EW_NO_GUARD_HOLD EW_NO_GUARD_LANDING EW_NO_HALLOWEEN_PACK EW_NO_HAND_ORBIT EW_NO_HDR_BLOOM EW_NO_HEAD_ROOM ' +
-            'EW_NO_HELD_PROPS EW_NO_HELD_WEAPON_FX EW_NO_HELLMIND_VFX EW_NO_HGT_VFX EW_NO_HIT_SIDE EW_NO_HIT_SIDE_D EW_NO_HL_BACKING EW_NO_HL_GHOST EW_NO_HM_VFX ' +
-            'EW_NO_HM_WINGS EW_NO_HORROR_VFX EW_NO_HOURGLASS_VFX EW_NO_HP_TRAIL EW_NO_HQ_FALLS EW_NO_HQ_GRASS EW_NO_HQ_MINIMAP EW_NO_HY_VFX EW_NO_IF_VFX ' +
-            'EW_NO_IF_WIRES EW_NO_IMITATION EW_NO_IMPACT_HOLD EW_NO_INDOOR_CUT EW_NO_INSTRUMENTS EW_NO_INST_SHARE EW_NO_INTRO EW_NO_JANUS_VFX EW_NO_KEY_CAM ' +
-            'EW_NO_KEY_LIGHT EW_NO_KNOCK EW_NO_KTX2 EW_NO_LATE_LOOK EW_NO_LEAVE_SWEEP EW_NO_LENS_AT_CUT EW_NO_LENS_FLOOR EW_NO_LIBRARIAN_VFX EW_NO_LIGHT_MATCH ' +
-            'EW_NO_LIGHT_RIG EW_NO_LITTER EW_NO_LIVE_PORTRAITS EW_NO_LOD EW_NO_LONGTAIL_VFX EW_NO_LOW_SHEET_CAP EW_NO_LS_OUTLINE_AURA EW_NO_MAP_MOTION ' +
-            'EW_NO_MARKS_DEFORM EW_NO_MEM_BUDGET EW_NO_MENU_FADE EW_NO_MENU_SCENE EW_NO_MENU_SWEEP EW_NO_METRO_PACK EW_NO_MODEL_PORTRAITS EW_NO_MODEL_QUEUE ' +
-            'EW_NO_MONARCH_VFX EW_NO_MORPH_KEEP EW_NO_MOVING_SHEETS EW_NO_MTNC_VFX EW_NO_NATURAL_ROCK EW_NO_NEAREST_GRAD_FIX EW_NO_NEAR_FIRST EW_NO_NEON_HIT_VFX ' +
-            'EW_NO_NEON_VFX EW_NO_NINJA_VFX EW_NO_NODE_POST EW_NO_NOISE_WASH EW_NO_NR5_VFX EW_NO_NUMBER_WAIT EW_NO_OB_VFX EW_NO_OCEAN_PACK EW_NO_OCTO_VFX ' +
-            'EW_NO_ONE_AIR EW_NO_ONE_MOVE EW_NO_ONE_WRITE EW_NO_OPEN_CUT EW_NO_OPEN_SKY EW_NO_OPT_ASSETS EW_NO_ORIGAMI_FIGHT EW_NO_ORIGAMI_VFX EW_NO_OR_VFX ' +
-            'EW_NO_OVERHEAD_FADE EW_NO_PACK_PIZZA EW_NO_PAINTED_SKY EW_NO_PANEL_CENTRE EW_NO_PANEL_LIFT EW_NO_PANEL_SUB_LOWER EW_NO_PARALLAX EW_NO_PARTY_WARM ' +
-            'EW_NO_PB_PREVIEW EW_NO_PB_VFX EW_NO_PERF_BEACON EW_NO_PL_CULL EW_NO_PORTALS EW_NO_PRELOAD_BAKE EW_NO_QUARKS_NODE EW_NO_QUEST_MARK EW_NO_QUIET_COMPILE ' +
-            'EW_NO_RACE_LOOKS EW_NO_RAIL_CENTRE EW_NO_RAT_COURT EW_NO_RAT_VFX EW_NO_REAL_WATER EW_NO_REFIT_WIDEN_ONLY EW_NO_REWARM EW_NO_RIDE_ALONG EW_NO_RIG_CARRY ' +
-            'EW_NO_RIG_LANE EW_NO_RIOT_VFX EW_NO_RIOT_VFX_B EW_NO_RIOT_VFX_C EW_NO_RIOT_VFX_D EW_NO_ROUND EW_NO_ROUND_FRAME EW_NO_ROUND_PAINT_WARP ' +
-            'EW_NO_ROUND_PATCH EW_NO_SAFE_TEXTURES EW_NO_SATURN_VFX EW_NO_SCENE_LOOKS EW_NO_SCORE_POP EW_NO_SEDAN_IDLE EW_NO_SHADER_CACHE EW_NO_SHADER_KEEP ' +
-            'EW_NO_SHADOW_HEAL EW_NO_SHAPE_KEYS EW_NO_SHARED_REFS EW_NO_SHARED_SHEETS EW_NO_SHARED_VFX EW_NO_SHEET_WARM EW_NO_SHIELD_FRAME EW_NO_SHORE_BLEND ' +
-            'EW_NO_SHOT_GRAMMAR EW_NO_SHOT_HOLD EW_NO_SHOT_LENS EW_NO_SHOT_SOLVER EW_NO_SHOVEL_DIG EW_NO_SHOWBIZ_VFX EW_NO_SKATER_VFX EW_NO_SKIN_PICK ' +
+            'EW_CHARGE_CHASE_HOLD EW_CINE_SKY_TILT EW_CK_SLOW EW_CLASSIC_PANEL EW_CLOTH_COLLIDE EW_COVER_LOOSE EW_CREATOR_HIDDEN EW_CREATOR_LOOK_RACES ' +
+            'EW_CREATOR_NAMES EW_CREDITS EW_CSS2D_ALWAYS EW_CSS2D_WALK EW_CSS_PLATES EW_CUBE_MAX_HP EW_CUBE_NO_ANIM EW_CUT_BOX_UNREAD EW_CUT_M EW_CUT_NO_WEAR ' +
+            'EW_CUT_WEAR_ONLY_COVERED EW_CV_EVERY_FRAME EW_CV_LIT_BAKES EW_DEATH_CAM_ALL_UNITS EW_DEATH_CAM_CUT EW_DECK_DECALS_ON_ROOF EW_DESK_OFF ' +
+            'EW_DIP_FIGHT_SKIP EW_DIP_OFF EW_DISABLE_3D_UNITS EW_DISABLE_AMBIENCE EW_DISABLE_ANIM_LIB EW_DISABLE_BOOT_FIT EW_DISABLE_CANOPY_CUTAWAY ' +
+            'EW_DISABLE_CAPSTONE_DIRECTOR EW_DISABLE_CAPSTONE_SIGS EW_DISABLE_CAST EW_DISABLE_CAST_LOOKS EW_DISABLE_CINE_FAMILIES EW_DISABLE_CINE_FX ' +
+            'EW_DISABLE_CLOTH_COLLIDE EW_DISABLE_COAT_FIT EW_DISABLE_COMBO_DIRECTOR EW_DISABLE_COMBO_WORLD EW_DISABLE_CRAFT EW_DISABLE_CRT EW_DISABLE_DOOR_IDENT ' +
+            'EW_DISABLE_EARTH_PASS EW_DISABLE_FACE_IDLE EW_DISABLE_FIT_TEXT EW_DISABLE_FX1 EW_DISABLE_FX4 EW_DISABLE_FX_LIGHTS EW_DISABLE_GRASS_WIND ' +
+            'EW_DISABLE_GRAVESTONES EW_DISABLE_HQ EW_DISABLE_INTRO_CINE EW_DISABLE_JIGGLE EW_DISABLE_JUICE EW_DISABLE_OWN_LOOKS_L1 EW_DISABLE_OWN_LOOKS_L5 ' +
+            'EW_DISABLE_PANEL_ANIMS EW_DISABLE_POWER_AURA EW_DISABLE_RACE_LOOKS EW_DISABLE_RIPPLE EW_DISABLE_SHADOW_GATING EW_DISABLE_SKY_MOON_3D ' +
+            'EW_DISABLE_SPELL_DIRECTOR EW_DISABLE_SPELL_GRADE EW_DISABLE_SPELL_STAGING EW_DISABLE_STATUS_FX EW_DISABLE_SWAY EW_DISABLE_TERRAIN_MERGE ' +
+            'EW_DISABLE_TILE_GLOW EW_DISABLE_VOID_STAGE EW_DISABLE_WEAPON_GLB EW_DISABLE_WINDUP_DRIFT EW_EDITOR_URL EW_ELEM_KNOW_ALL EW_ENABLE_DOOR_ROOM_TONE ' +
+            'EW_ENC_NO_DASH_IN EW_EXACT_NO_INDEX EW_FABRICS EW_FACE_RESET_KEYS EW_FADE_OWN_SHADOW EW_FC_PILE EW_FEET_STYLES EW_FIELD_DISPOSE_ALL EW_FIELD_KEY_HIGH ' +
+            'EW_FIELD_LAMPS_ALL EW_FIELD_NO_BATCH EW_FIELD_NO_INSTANCE EW_FIELD_TREES_SCAN EW_FIGHT_COPIES EW_FIGHT_ROOM_WALKED EW_FIN_TEXT EW_FIT_MODE ' +
+            'EW_FIT_SCALE EW_FREEZE_ALL EW_FREE_ALL_AT_ONCE EW_FREE_WHO EW_FT_WARM EW_FW_DISSOLVE EW_FW_FADE_IN_REC EW_FW_HOLDER_LAST EW_FW_LAMP_PULSE ' +
+            'EW_FW_LATE_WAIT EW_FW_OWN_SCENE EW_FW_SUN_CHUNK_ALL EW_FZ_COUNT_WHOLE EW_FZ_LATE EW_FZ_MOVERS_ALWAYS EW_FZ_MOVE_RECOMPOSE EW_FZ_ONE_STRIKE ' +
+            'EW_GEO_KEY_FULL EW_GG3 EW_GGRASS EW_GG_ONE_ORDER EW_GHOST_OLD EW_GLASSES_STYLES EW_GLOVE_STYLES EW_GO_NO_WAYOUT EW_GPU_ADAPTER EW_GPU_MADE EW_GPU_MODE ' +
+            'EW_GPU_PICK EW_GPU_PICK_NEXT EW_GPU_WEAKMAPS EW_GPU_WHY EW_GRASS_SHADOW EW_GRASS_WIND_T EW_GROUND_RULES EW_GUN_SCALE EW_HAIR_STYLES EW_HALF_BLOCK ' +
+            'EW_HELD_T EW_HERO_ALL_SIDES EW_HERO_NO_NEAR EW_HERO_PACE_MS EW_HERO_PAINT_LIVE EW_HERO_RIGID_EVERY_FRAME EW_HERO_SHADOW_EVERY_FRAME ' +
+            'EW_HERO_SHADOW_UNSEEN EW_HERO_SIX_WALKS EW_HERO_SMALL_EVERY_FRAME EW_HERO_WIND_EVERY_FRAME EW_HG_WARM EW_HIT_FX_NEW EW_HIT_READ EW_HIT_READ_GPU ' +
+            'EW_HQ_ALL_DOORS EW_HQ_AREA_OLD_CAP EW_HQ_AVATAR EW_HQ_BACK_NO_HOLD EW_HQ_BACK_OLD EW_HQ_BATCH_CHECK_FAST EW_HQ_BATCH_CHECK_NOCAP ' +
+            'EW_HQ_BATCH_CHECK_WHOLE EW_HQ_BATCH_FIRST_SLOW EW_HQ_BATCH_RESCAN_ALWAYS EW_HQ_BATCH_SCAN_WHOLE EW_HQ_BATCH_SLICE_MS EW_HQ_CHAR_MW_ALL ' +
+            'EW_HQ_CHUNK_MEASURE_ALL EW_HQ_CHUNK_MW_ALWAYS EW_HQ_CHUNK_POLL_2S EW_HQ_DATA_URL EW_HQ_DEBUG EW_HQ_DEV EW_HQ_DRAW_DEAD_STRIP EW_HQ_FEET_AHEAD ' +
+            'EW_HQ_FIELD_WINDOW EW_HQ_FINDS_ALL EW_HQ_FLIP_LEAVES EW_HQ_FLOOR_FULL_LIST EW_HQ_GRASS EW_HQ_GRASS_NO_CULL EW_HQ_GRASS_NO_RINGS EW_HQ_GRASS_WHOLE_CELL ' +
+            'EW_HQ_HARD_EDGE_SHEETS EW_HQ_IMP_BACK_SHOW EW_HQ_IMP_EVERY_FRAME EW_HQ_IMP_WHOLE_SCENE EW_HQ_INST_FULL_SCAN EW_HQ_INST_LEFT_ALL EW_HQ_INST_MW_ALL ' +
+            'EW_HQ_INST_MW_EACH EW_HQ_INST_MW_FORCE EW_HQ_INST_RESCAN_COUNT EW_HQ_INST_SWAP_DROP EW_HQ_INST_SYNC_EVERY EW_HQ_INST_SYNC_HIDDEN EW_HQ_LADDER_OWN_LIST ' +
+            'EW_HQ_LAMP_WALK EW_HQ_LAND_FREE EW_HQ_LOS_FULL_LIST EW_HQ_MAP_ALL EW_HQ_MC_FLAT EW_HQ_MOTTO EW_HQ_MW_EVERY_RENDER EW_HQ_NAV_GRID_OFF ' +
+            'EW_HQ_NO_BARE_STACK EW_HQ_NO_BATCH EW_HQ_NO_BELT EW_HQ_NO_CANOPY EW_HQ_NO_CHAR_CULL EW_HQ_NO_CHUNK_CULL EW_HQ_NO_CITY_BACKDROP EW_HQ_NO_CITY_MARKS ' +
+            'EW_HQ_NO_CLEAR EW_HQ_NO_CLIMB EW_HQ_NO_COVER EW_HQ_NO_CROWD_CAP EW_HQ_NO_DISSOLVE EW_HQ_NO_DOOR_CHUNKS EW_HQ_NO_EDGE_LAND EW_HQ_NO_ENCOUNTER ' +
+            'EW_HQ_NO_FIELD_DEFORM EW_HQ_NO_FIELD_STRATA EW_HQ_NO_FIELD_WARM EW_HQ_NO_FINDS EW_HQ_NO_FLAG_WAVE EW_HQ_NO_FOYER EW_HQ_NO_GLOW_BATCH ' +
+            'EW_HQ_NO_GROUND_MERGE EW_HQ_NO_GROUND_ZONES EW_HQ_NO_GUN_LIGHT EW_HQ_NO_HALL_LIGHTS EW_HQ_NO_IMPOSSIBLE EW_HQ_NO_INSTANCE EW_HQ_NO_INTAKE ' +
+            'EW_HQ_NO_LEY_VEINS EW_HQ_NO_LIT_KEY EW_HQ_NO_LOOSE EW_HQ_NO_MATTE EW_HQ_NO_MESH_COLLISION EW_HQ_NO_MOTION_BLUR EW_HQ_NO_MOVERS EW_HQ_NO_ONE_PAINT ' +
+            'EW_HQ_NO_PARK EW_HQ_NO_PARK_DOOR EW_HQ_NO_POST EW_HQ_NO_PROPS EW_HQ_NO_PROP_BATCH EW_HQ_NO_PROP_CHUNKS EW_HQ_NO_REAL_LAND EW_HQ_NO_RESIDENTS ' +
+            'EW_HQ_NO_RESUME EW_HQ_NO_ROAD_MARKS EW_HQ_NO_ROAD_TILES EW_HQ_NO_ROOFS EW_HQ_NO_ROOM_HANDOVER EW_HQ_NO_ROOM_IN_BATTLE EW_HQ_NO_ROOM_SKY ' +
+            'EW_HQ_NO_ROUNDS EW_HQ_NO_SEAM_ROADS EW_HQ_NO_SEA_EDGE EW_HQ_NO_SEA_FX EW_HQ_NO_SETTLE EW_HQ_NO_SHELL_CELLS EW_HQ_NO_SHELL_SINGLES EW_HQ_NO_SIGNALS ' +
+            'EW_HQ_NO_SIGN_STACK EW_HQ_NO_SKATE EW_HQ_NO_SOLID_LOOK EW_HQ_NO_STACK EW_HQ_NO_STAGE EW_HQ_NO_STATIC_SHADOW EW_HQ_NO_SURVEY EW_HQ_NO_SURVEY_WARM ' +
+            'EW_HQ_NO_SWIM EW_HQ_NO_TEX_BUILDINGS EW_HQ_NO_TILES EW_HQ_NO_TRAFFIC EW_HQ_NO_TRUE_GROUND EW_HQ_NO_VENDING EW_HQ_NO_WORKS_LEAVES EW_HQ_NO_WORLD_EDGES ' +
+            'EW_HQ_NO_ZONE_FLAGS EW_HQ_NO_ZSEP EW_HQ_OLD_DOORWAYS EW_HQ_OLD_EDGE_GROUND EW_HQ_OLD_FALLS EW_HQ_OLD_NAMES EW_HQ_OLD_WALKERS EW_HQ_ONLINE ' +
+            'EW_HQ_PARK_STAGE EW_HQ_PC_LAMPS_OUT EW_HQ_PC_RETRY_ALL EW_HQ_PC_SWEEP_ALL EW_HQ_PORTAL EW_HQ_RES_SPAWN_ALL EW_HQ_ROAD_TILES EW_HQ_SCENE_CLIPS ' +
+            'EW_HQ_SEAT_GRID_NEW EW_HQ_SEAT_ON_ANY EW_HQ_SEAT_WHOLE EW_HQ_SETTLE_CAP_OLD EW_HQ_SIZE_EVERY_FRAME EW_HQ_SKATE EW_HQ_SKIN_BOUNDS_EXACT ' +
+            'EW_HQ_STACK_NO_SPLIT EW_HQ_STAGE_HOLD EW_HQ_STILL_OFF EW_HQ_STRAIGHT_EDGES EW_HQ_STUCK_FULL_LIST EW_HQ_SWAP_NO_BUNMOVE EW_HQ_VARIANT ' +
+            'EW_HQ_WALK_BLINK_ALL EW_HQ_WALK_GRID_OFF EW_HQ_WATER_STEPS EW_HUD_NO_REST EW_HUD_WAKE_ALL EW_IDLE_POSES EW_INK_ON_GRASS EW_INK_ON_NEON ' +
+            'EW_INVERT_LOOK_Y EW_JUICE EW_KEEP_DROPPED_BITMAPS EW_KEEP_LEFT_TREES EW_KEEP_PBR_MAPS EW_KTX2_LIB EW_KTX2_P EW_LAMP_HALOS EW_LAMP_LIGHT_MAX ' +
+            'EW_LAND_NOW EW_LAND_WHOLE EW_LATE_WHY EW_LATE_WHY_ALL EW_LIB_BAKE_ONE EW_LIB_BAKE_WHOLE EW_LIB_CLIPS_PER_BAKE EW_LIB_DEFER_CHAINS EW_LIB_EAGER_MS ' +
+            'EW_LIB_FIGHT_WHOLE EW_LIGHTS_EVERY_PIXEL EW_LOAD_DRAW_ALL EW_LOAD_DRAW_MERGING EW_LOAD_N8AO EW_LOAD_QUARKS EW_LOD_LAND_RESCAN EW_LOG_SCROLL_ALWAYS ' +
+            'EW_LS_AURA_TUNE EW_LT_WARM EW_MAP_META EW_MAP_PICS EW_MASK_CHUNK_FULL_WALK EW_MASK_FILE_ANY_ADD EW_MASK_FULL_WALK EW_MASK_LIST_OFF EW_MASK_NO_BUNDLES ' +
+            'EW_MASK_SCAN_ALL EW_MC_MAIN_THREAD EW_MEM_MB EW_MENU_BIOME EW_MENU_CINE_SCALE EW_MENU_NO_POST EW_MH_CHEST EW_MH_EYE_PACK EW_MH_FACIAL_HAIR ' +
+            'EW_MH_HAIR_MATS EW_MH_LIPS EW_MH_LOOKS EW_MH_MAKEUP EW_MH_WEAR EW_MH_WEAR_CATS EW_MH_WEAR_MULTI EW_MM_DISPOSE_WORN EW_MM_DROP_ALL_AT_ONCE ' +
+            'EW_MM_PARKED_IDLE EW_MM_READ_EVERY_4S EW_MM_WALK_WHOLE EW_MOBILE EW_MODEL_DIFFUSE EW_MOUTH_REST EW_MPFB_BODIES EW_MPFB_BODY_SLIDERS ' +
+            'EW_MPFB_DEFAULT_FACES EW_MPFB_FACE_KEYS EW_MPFB_FACE_PRESETS EW_MPFB_FACE_SLIDERS EW_N8AO EW_NECKWEAR_STYLES EW_NO_3D_BATS EW_NO_ACTOR_VFX ' +
+            'EW_NO_AIR_DEATH EW_NO_ANIMALS EW_NO_ANIM_GATE EW_NO_AOE_FRAME EW_NO_AP_TALLY EW_NO_ARM_CLEAR EW_NO_AR_BRUSH EW_NO_AR_VFX EW_NO_ASSET_MANIFEST ' +
+            'EW_NO_ASSET_MOVES EW_NO_ASSET_STORE EW_NO_AUTO_EXPOSURE EW_NO_BALL_RETURN EW_NO_BATTLE_CYCLE EW_NO_BIG_READ EW_NO_BITMAPS EW_NO_BOARD_FOG ' +
+            'EW_NO_BREAKABLE EW_NO_BUNDLES EW_NO_BUTTERFLY_VFX EW_NO_BU_VFX EW_NO_BVH EW_NO_CALM_LOOK EW_NO_CAR_PACK EW_NO_CHESS_SET EW_NO_CITY_DOORS ' +
+            'EW_NO_CITY_LOOK EW_NO_CLAYMATION EW_NO_CLAY_BOIL EW_NO_CLAY_VFX EW_NO_CLEAN_READ EW_NO_CLEAR_ANGLE EW_NO_CLEAR_BOARD EW_NO_CLEAR_DROP EW_NO_CLEAR_SHOT ' +
+            'EW_NO_CLIFF_CUT EW_NO_CLOSE_VIEW EW_NO_CLOTH_COLLIDE EW_NO_COBWEB_HANG EW_NO_COMBO_PIECES EW_NO_COVER EW_NO_CROP_FIELDS EW_NO_CROP_VARY EW_NO_CUT ' +
+            'EW_NO_CUTSCENES EW_NO_DAPPLE EW_NO_DEATH_CAM EW_NO_DECOR_GLB EW_NO_DELIVERY_VFX EW_NO_DEMI_DIRECTOR EW_NO_DEMI_VFX EW_NO_DEPTH_FIT ' +
+            'EW_NO_DISTRICT_LOOKS EW_NO_DOLL_VFX EW_NO_DOOR_CLEAR EW_NO_ENTROPY_STYLE EW_NO_FACILITY_SCENERY EW_NO_FIELD_FALLS EW_NO_FIELD_FRAME EW_NO_FIELD_GAP ' +
+            'EW_NO_FIELD_MOUND EW_NO_FIELD_PATCH EW_NO_FIELD_RUNOFF EW_NO_FIELD_SKINS EW_NO_FILTER_LOOK EW_NO_FIT_MEMO EW_NO_FLORA EW_NO_FLORA_COMPOSE ' +
+            'EW_NO_FLORA_FIELD EW_NO_FLORA_PROPS EW_NO_FLORA_SCENES EW_NO_FLORA_STONES EW_NO_FLORA_SWAP EW_NO_FLORA_TREES EW_NO_FLORA_ZONES EW_NO_FLYER_AIM ' +
+            'EW_NO_FLYER_PIVOT EW_NO_FOG_SHARE EW_NO_FOLD EW_NO_FREED_SHEET_HEAL EW_NO_FREEZE EW_NO_FROG_VFX EW_NO_FT_VFX EW_NO_FX_BATCH EW_NO_GEAR_WEAR ' +
+            'EW_NO_GLASS_NEON_DEATH EW_NO_GLASS_SAINT_VFX EW_NO_GLIDE_KEEP EW_NO_GLIDE_RETARGET EW_NO_GN_PARTS EW_NO_GN_VFX EW_NO_GPU_TEXT EW_NO_GRASS_AUTO ' +
+            'EW_NO_GRASS_FIELD EW_NO_GRASS_MASS EW_NO_GRASS_PAST EW_NO_GRASS_SLICE EW_NO_GROUND_RULES EW_NO_GROUP_GUARD EW_NO_GROUP_RUNS EW_NO_GUARD_CARRY ' +
+            'EW_NO_GUARD_CUT EW_NO_GUARD_HOLD EW_NO_GUARD_LANDING EW_NO_HALLOWEEN_PACK EW_NO_HAND_ORBIT EW_NO_HDR_BLOOM EW_NO_HEAD_ROOM EW_NO_HELD_PROPS ' +
+            'EW_NO_HELD_WEAPON_FX EW_NO_HELLMIND_VFX EW_NO_HGT_VFX EW_NO_HIT_SIDE EW_NO_HIT_SIDE_D EW_NO_HL_BACKING EW_NO_HL_GHOST EW_NO_HM_VFX EW_NO_HM_WINGS ' +
+            'EW_NO_HORROR_VFX EW_NO_HOURGLASS_VFX EW_NO_HP_TRAIL EW_NO_HQ_FALLS EW_NO_HQ_GRASS EW_NO_HQ_MINIMAP EW_NO_HY_VFX EW_NO_IF_VFX EW_NO_IF_WIRES ' +
+            'EW_NO_IMITATION EW_NO_IMPACT_HOLD EW_NO_INDOOR_CUT EW_NO_INSTRUMENTS EW_NO_INST_SHARE EW_NO_INTRO EW_NO_JANUS_VFX EW_NO_KEY_CAM EW_NO_KEY_LIGHT ' +
+            'EW_NO_KNOCK EW_NO_KTX2 EW_NO_LATE_LOOK EW_NO_LEAVE_SWEEP EW_NO_LENS_AT_CUT EW_NO_LENS_FLOOR EW_NO_LIBRARIAN_VFX EW_NO_LIGHT_MATCH EW_NO_LIGHT_RIG ' +
+            'EW_NO_LITTER EW_NO_LIVE_PORTRAITS EW_NO_LOD EW_NO_LONGTAIL_VFX EW_NO_LOW_SHEET_CAP EW_NO_LS_OUTLINE_AURA EW_NO_MAP_MOTION EW_NO_MARKS_DEFORM ' +
+            'EW_NO_MEM_BUDGET EW_NO_MENU_FADE EW_NO_MENU_SCENE EW_NO_MENU_SWEEP EW_NO_METRO_PACK EW_NO_MODEL_PORTRAITS EW_NO_MODEL_QUEUE EW_NO_MONARCH_VFX ' +
+            'EW_NO_MORPH_KEEP EW_NO_MOVING_SHEETS EW_NO_MTNC_VFX EW_NO_NATURAL_ROCK EW_NO_NEAREST_GRAD_FIX EW_NO_NEAR_FIRST EW_NO_NEON_HIT_VFX EW_NO_NEON_VFX ' +
+            'EW_NO_NINJA_VFX EW_NO_NODE_POST EW_NO_NOISE_WASH EW_NO_NR5_VFX EW_NO_NUMBER_WAIT EW_NO_OB_VFX EW_NO_OCEAN_PACK EW_NO_OCTO_VFX EW_NO_ONE_AIR ' +
+            'EW_NO_ONE_MOVE EW_NO_ONE_WRITE EW_NO_OPEN_CUT EW_NO_OPEN_SKY EW_NO_OPT_ASSETS EW_NO_ORIGAMI_FIGHT EW_NO_ORIGAMI_VFX EW_NO_OR_VFX EW_NO_OVERHEAD_FADE ' +
+            'EW_NO_PACK_PIZZA EW_NO_PAINTED_SKY EW_NO_PANEL_CENTRE EW_NO_PANEL_LIFT EW_NO_PANEL_SUB_LOWER EW_NO_PARALLAX EW_NO_PARTY_WARM EW_NO_PB_PREVIEW ' +
+            'EW_NO_PB_VFX EW_NO_PERF_BEACON EW_NO_PL_CULL EW_NO_PORTALS EW_NO_PRELOAD_BAKE EW_NO_QUARKS_NODE EW_NO_QUEST_MARK EW_NO_QUIET_COMPILE EW_NO_RACE_LOOKS ' +
+            'EW_NO_RAIL_CENTRE EW_NO_RAT_COURT EW_NO_RAT_VFX EW_NO_REAL_WATER EW_NO_REFIT_WIDEN_ONLY EW_NO_REWARM EW_NO_RIDE_ALONG EW_NO_RIG_CARRY EW_NO_RIG_LANE ' +
+            'EW_NO_RIOT_VFX EW_NO_RIOT_VFX_B EW_NO_RIOT_VFX_C EW_NO_RIOT_VFX_D EW_NO_ROUND EW_NO_ROUND_FRAME EW_NO_ROUND_PAINT_WARP EW_NO_ROUND_PATCH ' +
+            'EW_NO_SAFE_TEXTURES EW_NO_SATURN_VFX EW_NO_SCENE_LOOKS EW_NO_SCORE_POP EW_NO_SEDAN_IDLE EW_NO_SHADER_CACHE EW_NO_SHADER_KEEP EW_NO_SHADOW_HEAL ' +
+            'EW_NO_SHAPE_KEYS EW_NO_SHARED_REFS EW_NO_SHARED_SHEETS EW_NO_SHARED_VFX EW_NO_SHEET_WARM EW_NO_SHIELD_FRAME EW_NO_SHORE_BLEND EW_NO_SHOT_GRAMMAR ' +
+            'EW_NO_SHOT_HOLD EW_NO_SHOT_LENS EW_NO_SHOT_SOLVER EW_NO_SHOT_UNDER_CROWNS EW_NO_SHOVEL_DIG EW_NO_SHOWBIZ_VFX EW_NO_SKATER_VFX EW_NO_SKIN_PICK ' +
             'EW_NO_SLUG_VFX EW_NO_SMALL_PROP_CAP EW_NO_SNOWMAN_VFX EW_NO_SOFT_CANVAS EW_NO_SPELL_SKY EW_NO_SSAO EW_NO_STAGE_STYLE EW_NO_STAIRS_PACK ' +
             'EW_NO_STEADY_BOARD EW_NO_STEADY_CRANE EW_NO_STEEP_CLIFF EW_NO_STOP_MOTION EW_NO_STRADDLE EW_NO_STRAIGHT_SIDE EW_NO_STRATA_MERGE EW_NO_STREAMER_VFX ' +
             'EW_NO_TALL_FINE EW_NO_TANGRAM_VFX EW_NO_TD_FAN EW_NO_TD_VFX EW_NO_TERRAIN_RISE EW_NO_TITLE_WARM EW_NO_TOPIARY_CRUMBLE EW_NO_TOPIARY_VFX ' +
@@ -150,7 +151,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-05 the ground cover recorded';
+    var _EW_TR_STAMP = '12-05 the gpu side by pass';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -58566,9 +58567,9 @@ const ThreeRenderer = (function () {
         _ewUbo = U;
         q.writeBuffer = function (buf, bo, data, dOff, size) { _ewGq.wb++; try { _ewGq.kb += (size !== undefined ? size * ((data && data.BYTES_PER_ELEMENT) || 1) : ((data && data.byteLength) | 0)) / 1024; } catch (e) {} return qWrite.apply(this, arguments); };
         dev.createBuffer = function () { _ewGq.cb++; return dCreate.apply(this, arguments); };
-        if (!U) { q.submit = function () { _ewGq.sub++; return qSubmit.apply(this, arguments); }; return; }
-        if (EW_UBO_SLAB_BYTES % U.align !== 0 || U.align > 4096) { B._ewUbo = null; _ewUbo = null; q.submit = function () { _ewGq.sub++; return qSubmit.apply(this, arguments); }; return; }
-        q.submit = function () { _ewGq.sub++; if (U.dirty) _ewUboFlush(U); return qSubmit.apply(this, arguments); };
+        if (!U) { q.submit = function () { _ewGq.sub++; var rv = qSubmit.apply(this, arguments); if (_gp.arm) { try { _gpMark(q); } catch (eGp) { _gp.arm = false; } } return rv; }; return; }
+        if (EW_UBO_SLAB_BYTES % U.align !== 0 || U.align > 4096) { B._ewUbo = null; _ewUbo = null; q.submit = function () { _ewGq.sub++; var rv = qSubmit.apply(this, arguments); if (_gp.arm) { try { _gpMark(q); } catch (eGp) { _gp.arm = false; } } return rv; }; return; }
+        q.submit = function () { _ewGq.sub++; if (U.dirty) _ewUboFlush(U); var rv = qSubmit.apply(this, arguments); if (_gp.arm) { try { _gpMark(q); } catch (eGp) { _gp.arm = false; } } return rv; };
         /* a bind group that names a slot names the slab, the slot's offset and its size */
         dev.createBindGroup = function (desc) {
             var es = desc && desc.entries;
@@ -67129,7 +67130,7 @@ const ThreeRenderer = (function () {
         } else if (D.st) { D.st.calm = true; if (t0 - D.st.lastAt > 1500) _dipClose(D, now); }
         D.prev = { cpu: now - t0, parts: F ? F.parts : null, sub: F ? F.sub : null, c: _dipCounters(), bn: D.fb };
         D.lastT0 = t0;
-        if (!loadNow) { try { _perfBeaconFrame(t0, now - t0, F); if (!_perfBeaconOff()) _pbTailPing(performance.now()); } catch (ePb) {} }   // THE PERF BEACON (+ THE FRAME'S TAIL)
+        if (!loadNow) { try { _perfBeaconFrame(t0, now - t0, F); if (!_perfBeaconOff()) { _pbTailPing(performance.now()); _pbGpuPing(); _gpFrameEnd(performance.now()); } } catch (ePb) {} }   // THE PERF BEACON (+ THE FRAME'S TAIL)
     }
     /* THE STEADINESS, THE RHYTHM, THE CAUSES (2026-11-23, mondo: "60 fps is useless if there are still moments where it drops
        consistently. Anything you can add to the f3 loadout that would help nail those issues down?"). Read when the text is made:
@@ -67228,7 +67229,7 @@ const ThreeRenderer = (function () {
     function _perfBeaconFrame(t0, cpu, F) {
         var B = _pb, mode = _hq ? 'walk' : 'battle';
         if (B.t0 && mode !== B.mode) _perfBeaconSend(true);   // the walk and the fight are told apart
-        if (!B.t0) { B.t0 = t0; B.mode = mode; B.c0 = _dipCounters(); B.dipN = _dip.n; B.frames = 0; B.cpu = 0; B.worstCpu = 0; B.parts = {}; B.ros0 = { whole: _unitStand.whole, part: _unitStand.part, built: _unitStand.built, kept: _unitStand.kept }; B.g0 = _perfBeaconGq(); B.tl0 = [_pbTail.sum, _pbTail.n, _pbTail.late]; _pbTail.worst = 0; }
+        if (!B.t0) { B.t0 = t0; B.mode = mode; B.c0 = _dipCounters(); B.dipN = _dip.n; B.frames = 0; B.cpu = 0; B.worstCpu = 0; B.parts = {}; B.ros0 = { whole: _unitStand.whole, part: _unitStand.part, built: _unitStand.built, kept: _unitStand.kept }; B.g0 = _perfBeaconGq(); B.tl0 = [_pbTail.sum, _pbTail.n, _pbTail.late]; _pbTail.worst = 0; B.gw0 = [_pbGpu.sum, _pbGpu.n]; _gp.frames = 0; _gp.acc = {}; _gp.n = {}; _pbGpu.worst = 0; B.hs0 = [_heroStat.frames, _heroStat.held, _heroStat.drawn, _heroStat.moving, _heroStat.changed, _heroStat.drift, _heroStat.sidesDrawn]; }
         B.frames++; B.cpu += cpu; if (cpu > B.worstCpu) B.worstCpu = cpu;
         var M = F && F.parts, S = F && F.sub, k;
         if (M) for (k in M) B.parts[k] = (B.parts[k] || 0) + M[k];
@@ -67274,6 +67275,57 @@ const ThreeRenderer = (function () {
         var T = _pbTail, st = T.stale; T.pend = false; T.stale = false;
         if (st) return;
         var d = performance.now() - T.endAt; T.sum += d; T.n++; if (d > T.worst) T.worst = d;
+    }
+    /* THE GPU'S SIDE IN THE BEACON (2026-12-05, the steady 60 thread, piece 19). His rows: `tl` says the main thread is FREE 0.2 ms
+       after the game's JS, yet a frame comes every JS + 7 to 14 ms: the page waits on the browser's GPU side (Firefox's GPU process +
+       the Mac's GPU), which no JS timer sees and Firefox's wgpu cannot time (timestamps kill its device). At a frame's end the page
+       asks the queue when all work handed in so far is DONE (`onSubmittedWorkDone`, one question open at a time): the time from the
+       frame's end to that answer is how far the GPU side runs behind the page. `gw` in each window: [mean ms, asked, worst ms]. Read
+       beside `mid` and `cpu`: gw near (mid - cpu) or more = the GPU side is the limit, cutting JS buys nothing there. */
+    var _pbGpu = { pend: false, sum: 0, n: 0, worst: 0, off: false };
+    function _pbGpuPing() {
+        var G = _pbGpu; if (G.pend || G.off) return;
+        var dev = renderer && renderer.isWebGPURenderer && renderer.backend && renderer.backend.device, q = dev && dev.queue;
+        if (!q || typeof q.onSubmittedWorkDone !== 'function') return;
+        G.pend = true; var t = performance.now();
+        try {
+            q.onSubmittedWorkDone().then(function () { var d = performance.now() - t; G.pend = false; G.sum += d; G.n++; if (d > G.worst) G.worst = d; }, function () { G.pend = false; G.off = true; });
+        } catch (e) { G.pend = false; G.off = true; }
+    }
+    /* THE GPU'S SIDE BY PASS (2026-12-05, the steady 60 thread, piece 20). His `gw` (piece 19): the GPU side finishes a city frame 41 ms
+       after the page hands it over while the frames come 20 ms apart: the GPU side is the limit (he plays full resolution, 3456 x
+       1812, and that stays). Firefox cannot time a pass on the GPU (timestamps kill its device), but its queue answers in order:
+       every 2 s one frame is TIMED BY PASS: each submit of that frame asks `onSubmittedWorkDone`, and the time between two answers is
+       what the GPU side spent on the later pass (the queue is backed up, so it is not waiting on the page). Each submit is named by
+       the pass it ends (scene / sun shadow / lamp shadow / mask / post / ...) and its target's name. `gp` in each window: the timed
+       frames, then [name, ms a timed frame, submits] by cost. One frame in about 100. */
+    var _gp = { arm: false, last: 0, frames: 0, base: null, marks: [], acc: {}, n: {} };
+    function _gpName() {
+        var k = _lensPassK || '?', t = null;
+        try { t = renderer && renderer.getRenderTarget && renderer.getRenderTarget(); } catch (e) {}
+        var nm = t ? ((t.texture && t.texture.name) || t.name || 'target') : 'canvas';
+        return (k + ' > ' + nm).slice(0, 48);
+    }
+    function _gpMark(q) {
+        var G = _gp, nm = _gpName(), P = q.onSubmittedWorkDone();
+        G.marks.push([nm, P]);
+    }
+    function _gpFrameEnd(now) {
+        var G = _gp;
+        if (G.arm) {   // the timed frame ends: wait for its answers, then file each pass's share
+            G.arm = false; var base = G.base, marks = G.marks; G.marks = []; G.base = null;
+            if (!base || !marks.length) return;
+            var T = [base].concat(marks.map(function (m) { return m[1]; }));
+            Promise.all(T.map(function (p) { return p.then(function () { return performance.now(); }); })).then(function (ts) {
+                G.frames++;
+                for (var i = 1; i < ts.length; i++) { var k = marks[i - 1][0]; G.acc[k] = (G.acc[k] || 0) + (ts[i] - ts[i - 1]); G.n[k] = (G.n[k] | 0) + 1; }
+            }, function () {});
+            return;
+        }
+        if (now - G.last < 2000 || _pbGpu.off) return;
+        var dev = renderer && renderer.isWebGPURenderer && renderer.backend && renderer.backend.device, q = dev && dev.queue;
+        if (!q || typeof q.onSubmittedWorkDone !== 'function') return;
+        G.last = now; G.arm = true; G.base = q.onSubmittedWorkDone();   // all work before the timed frame
     }
     function _pbTailPing(endAt) {
         var T = _pbTail;
@@ -67331,6 +67383,11 @@ const ThreeRenderer = (function () {
             };
             var ld = _perfBeaconLoad(t0); if (ld) out.load = ld;
             if (B.tl0 && _pbTail.ch) { var tlN = _pbTail.n - B.tl0[1]; out.tl = [tlN ? Math.round((_pbTail.sum - B.tl0[0]) / tlN * 100) / 100 : 0, tlN, _pbTail.late - B.tl0[2], Math.round(_pbTail.worst * 10) / 10]; }   // THE FRAME'S TAIL
+            try { var PC = (typeof ThreePost !== 'undefined' && ThreePost.getPostChain) ? ThreePost.getPostChain() : null; out.pc = [PC ? String(PC.effectsA || '').slice(0, 40) : '', PC ? (PC.passes | 0) : 0, renderer && renderer.getPixelRatio ? Math.round(renderer.getPixelRatio() * 100) / 100 : 0]; } catch (ePc) {}   // THE POST CHAIN (piece 19): its set (aa|ao|bloom dof style frame), passes, the pixel ratio drawn
+            if (_gp.frames > 0) { var gpF = _gp.frames, gpL = []; for (var gk in _gp.acc) gpL.push([gk, Math.round(_gp.acc[gk] / gpF * 100) / 100, Math.round(_gp.n[gk] / gpF * 10) / 10]); gpL.sort(function (a, b) { return b[1] - a[1]; }); out.gp = [gpF].concat(gpL.slice(0, 14)); }   // THE GPU'S SIDE BY PASS
+            if (B.gw0) { var gwN = _pbGpu.n - B.gw0[1]; if (gwN) out.gw = [Math.round((_pbGpu.sum - B.gw0[0]) / gwN * 10) / 10, gwN, Math.round(_pbGpu.worst)]; }   // THE GPU'S SIDE
+            /* THE LAMP'S REASONS (piece 19): over the window, the hero lamp's frames, held, drawn, and why it drew (moving / changed / drift), its sides drawn, the last reason */
+            if (B.hs0) { var HS = _heroStat, h0 = B.hs0; if (HS.frames - h0[0] > 0) out.hero = [HS.frames - h0[0], HS.held - h0[1], HS.drawn - h0[2], HS.moving - h0[3], HS.changed - h0[4], HS.drift - h0[5], HS.sidesDrawn - h0[6], String(HS.why || '').slice(0, 80)]; }
             if (B.g0) { var g1 = _perfBeaconGq(), gF = B.frames, gd = function (gi) { return Math.round((g1[gi] - B.g0[gi]) / gF * 10) / 10; }; out.gq = { wb: gd(0), kb: gd(1), sub: gd(2), cb: gd(3), runs: gd(4), upd: gd(5), made: gd(6), slab: _ewUbo ? _ewUbo.slabs.length : 0, dc: gd(7), bn: gd(8), shS: gd(9), shL: gd(10) }; }
         } catch (e) { out = null; }
         if (!out) return;
@@ -99057,6 +99114,30 @@ const ThreeRenderer = (function () {
         if (p.y > 0.5 || p.scatter) return false;   // a hung piece; the compiler's scatter (plants, litter, a prefab's dressing)
         return !_HQ_MC_SOFT.test(String(p.key || ''));
     }
+    /* THE DOOR LANE (2026-12-05, mondo: "im trapped inside a building because the door has a fucking trash bag blocking the path"): a RULE,
+       not rows. Every walk-in doorway of a terrain room (a hollow texbuilding's door + its `gaps`, the same squares THE CLEAR DOORWAYS cut
+       the arch bands at: _hqArchDoorGrid) keeps a LANE clear, the doorway's width plus a body either side, HQ_DOOR_LANE.inZ m in and
+       HQ_DOOR_LANE.outZ m out. A floor prop whose footprint reaches into a lane is not stood there (a bag, a can, a crate, a planter: the
+       bake's scatter or a district's hand); a structural one (catalogue `block`, a vehicle) stays drawn but blocks nothing. A kickable
+       blocks nothing anyway. Read once per room (the grid is cached on the room's terrain record). Off: window.EW_HQ_NO_DOOR_LANE. */
+    var HQ_DOOR_LANE = { inZ: 2.2, outZ: 2.2, body: 0.45 };
+    function _hqPropInDoorLane(H, p, cat, fs) {
+        if (typeof window !== 'undefined' && window.EW_HQ_NO_DOOR_LANE) return null;
+        var T = H && H.terrain; if (!T || !T.texb || !T.texb.length) return null;
+        if (T._ewLaneGrid === undefined) { try { T._ewLaneGrid = _hqArchDoorGrid(T.texb) || null; } catch (e) { T._ewLaneGrid = null; } }
+        var g = T._ewLaneGrid; if (!g) return null;
+        var x = +p.x || 0, z = +p.z || 0, K = HQ_ARCH_DOOR_CLEAR, L = HQ_DOOR_LANE;
+        var r = ((cat.rect ? Math.hypot(cat.rect.hw, cat.rect.hd) : (cat.foot || 0)) * (fs || 1)) + L.body;
+        var reach = Math.max(L.inZ, L.outZ) + r + 4, i0 = Math.floor((x - reach) / K.cell), i1 = Math.floor((x + reach) / K.cell), j0 = Math.floor((z - reach) / K.cell), j1 = Math.floor((z + reach) / K.cell);
+        for (var i = i0; i <= i1; i++) for (var j = j0; j <= j1; j++) {
+            var B = g.map[i + ',' + j]; if (!B) continue;
+            for (var k = 0; k < B.length; k++) {
+                var d = B[k], dx = x - d.x, dz = z - d.z, lx = dx * d.c + dz * d.s, lz = -dx * d.s + dz * d.c, zf = d.z0 + K.inZ;
+                if (lx > d.x0 - r && lx < d.x1 + r && lz > zf - L.inZ - r && lz < zf + L.outZ + r) return d;
+            }
+        }
+        return null;
+    }
     function _hqPlaceProps(room) {
         var sliced = _hqSliceAsk; _hqSliceAsk = false;
         if (typeof window !== 'undefined' && window.EW_HQ_NO_PROPS) return null;
@@ -99139,6 +99220,15 @@ const ThreeRenderer = (function () {
             var tabletop = !onWall && !onCeil && !flip && !p.noSeat && (p.y != null && p.y >= 0.25) && !(cat.foot > 0.35) && !cat.block && !cat.rect && !(cat.ceil) && !mount && !cat.hover && !cat.swim;   // THE OCEAN PACK: a fish in the water is never seated on what is under it   // never a structural piece (a stair tread, a landing, a raised desk on a riser)
             /* THE PROP PASS 5.2 (2026-09-21): a kickable is a BODY — it blocks nothing, the walker knocks it along (data.js hqPropKickable) */
             var kick = !onWall && !onCeil && !flip && !(p.y > 0.5) && (typeof hqPropKickable === 'function') && hqPropKickable(p.key, cat);
+            /* THE DOOR LANE: nothing that blocks stands in a walk-in doorway's lane (a small piece is left out, a structural one blocks nothing) */
+            if (isBox && !onWall && !onCeil && !flip && !kick && !mount && !p.noBlock && cat.foot > 0 && !(level > 0) && !p.walkIn && (cat.block || !(p.y > 0.5 && p.y < 1))) {
+                var lane = null; try { lane = _hqPropInDoorLane(Hrec, p, cat, fs); } catch (eL) { lane = null; }
+                if (lane) {
+                    if (!cat.block && !cat.vehicle && !cat.rect) { (Hrec.laneDropped || (Hrec.laneDropped = [])).push(p.key + '@' + (+p.x || 0).toFixed(1) + ',' + (+p.z || 0).toFixed(1)); return; }
+                    p = Object.assign({}, p, { noBlock: true, mesh: false }); grp.userData.ewRow = p;
+                    (Hrec.laneSoft || (Hrec.laneSoft = [])).push(p.key + '@' + (+p.x || 0).toFixed(1) + ',' + (+p.z || 0).toFixed(1));
+                }
+            }
             if (cat.proc) {
                 /* procedural: built in metres, no async fit */
                 var pg = _hqProcProp(cat.proc, p);
@@ -116456,10 +116546,23 @@ const ThreeRenderer = (function () {
         var G = _fieldGround(); if (!G) return null;
         if (x < 0 || y < 0 || x >= G.W || y >= G.H) return null;
         var t = G.yAt(x, y);
+        if (t !== null && G.twoFloors && _fieldDeckGone(G, x, y)) return G.lowAt(x, y);   // THE FLOOR, NOT THE ROOF
         /* THE ROOFS (2026-11-01, mondo: "red squares ... floating above the roof"): a square that stays rock (a tree, a wall, a yard)
            shows its marks where its ground / its top is drawn (data.js hqFieldRockTopOf), never on the rock column's top */
         if (t === null && G.rockTops) { var rr = G.rockTops[y], rt = rr ? rr[x] : null; if (rt !== null && rt !== undefined && isFinite(+rt)) return G.floorY + (+rt) * G.s; }
         return t;
+    }
+    /* THE FLOOR, NOT THE ROOF (2026-12-05, mondo: "the tile highlights are showing on the roof instead of on the floor" + "the blood
+       is drawing on the roofs too"): on a two-floor cell (a deck over walked ground: a shop's roof slab, a bridge) whose deck the
+       fight's cut has taken away, everything laid on "the ground" with no floor named (tileTopY: blood, scorch marks, a spell's
+       ground hit, a pad, a deployable, the move tiles, the cursor) lies on the floor under it, where the fighters stand. */
+    function _fieldDeckGone(G, x, y) {
+        if (!G || !G.twoFloors || !_cut || _cut.y == null || !active) return false;
+        if (typeof window !== 'undefined' && window.EW_DECK_DECALS_ON_ROOF) return false;
+        var lY = G.lowAt(x, y); if (lY === null) return false;
+        var dY = G.yAt(x, y); if (dY === null) return false;
+        var ts = G.ts || CONFIG.tileSize || BASE_TILE;
+        return dY > _cutTopAt(x * ts + ts / 2, y * ts + ts / 2);
     }
     function _fieldGroundLive() { return _fieldGroundArmed && !!_fieldGround(); }
     /* THE WADE LINE (2026-10-08, mondo: "when units are in water they are knee deep so the tile highlights are under the water"):
@@ -116517,6 +116620,7 @@ const ThreeRenderer = (function () {
             if (top === null || top === undefined) return null;
             /* THE TWO FLOORS: a two-floor cell answers for the floor nearest refY (a plate / a ring / a walk under the deck reads the ground) */
             var onLow = false;
+            if ((refY === undefined || refY === null) && G.lows && _fieldDeckGone(G, x, y)) refY = G.lowAt(x, y);   // THE FLOOR, NOT THE ROOF
             if (refY !== undefined && refY !== null && G.lows) { var fl = G.floorNear(x, y, refY); if (fl && fl.low) { top = fl.m; onLow = true; } }
             var dug = (drawn && drawn.plan !== undefined) ? !!(drawn.plan && drawn.plan.dug.length) : ((typeof _fieldDeformDug === 'function') && _fieldDeformDug());   // typeof: the highlights-conform test evals the block alone
             var mnd = (!bare && typeof _fieldMoundPlanLive === 'function') ? _fieldMoundPlanLive() : null;
@@ -116585,7 +116689,7 @@ const ThreeRenderer = (function () {
         var lowY = G.twoFloors ? G.lowAt(cx, cy) : null;
         if (lowY !== null) {
             var useLow = (tz !== undefined && tz !== null) ? (tz < eh - 1e-6)
-                       : (refY !== undefined && refY !== null) ? (Math.abs(refY - lowY) < Math.abs(refY - top)) : false;
+                       : (refY !== undefined && refY !== null) ? (Math.abs(refY - lowY) < Math.abs(refY - top)) : _fieldDeckGone(G, cx, cy);
             if (useLow) { top = lowY; var ll = G.lowLevelAt(cx, cy); if (ll !== null) eh = ll; }
         }
         var ref = top;
@@ -117051,15 +117155,15 @@ const ThreeRenderer = (function () {
        up. Measured 11-27 in a real fight there: every ray from the battle camera met a plan wall's top or a vault first; the
        units were never on screen. The same holds for the D.U.M.B., the Cavern, the Catacombs, the pits and every other room
        without open sky: anything of the room over the fighters' heads covers the board from the battle's height.
-       Now, in a fight in a room with no open sky (`_hqEnclosed`), the room's own pieces are CUT one storey (`CUT_M`, one 3.5 m
-       battle square) over the highest feet of the units the viewer can see: a world plane on the room's materials (the classic
+       Now, in a fight in a room with no open sky (`_hqEnclosed`), the room's own pieces are CUT `CUT_M` (2 m since THE FIXED CUT,
+       12-05; was 3.5) over the highest feet of the viewer's own units, read once at the fight's start: a world plane on the room's materials (the classic
        clippingPlanes; WebGPU turns them into a discard, _ewNodeClip), the walked room's holder (`hq_walked`) or the copied
-       room's group, never the board, the units, the effects or the HUD. The cut height eases as units climb or fall. Shadows
+       room's group, never the board, the units, the effects or the HUD. The cut height never moves in a fight (THE FIXED CUT). Shadows
        are not cut (`clipShadows` stays off: the room keeps the light the walk had). What the cut took is not cover any more:
        the sight-line fade skips hits above it, and the camera's blockers (THE CLEAR SHOT, THE CLOSE VIEW's tall scenery) are
        clipped to it. Every look is given back when the fight ends. Drawn from the room and the camera: host and guest alike,
        nothing relayed. Off: window.EW_NO_CUT = true. Height: window.EW_CUT_M (metres over the highest feet). */
-    var CUT_M = 3.5, CUT_RESCAN_MS = 20000;
+    var CUT_M = 2.0, CUT_RESCAN_MS = 20000;
     var _cut = null;   // { roots: [Object3D], mats: Map(material → its own planes), plane, y, want, at, scanAt, s }
     function _cutOff() { return typeof window !== 'undefined' && !!window.EW_NO_CUT; }
     /* ══ THE CUT IS WORN FROM THE DOOR (2026-11-30, mondo's F3 at a fight's start in the Haunted House, Firefox / Mac / WebGPU: 12.8 s at
@@ -117214,12 +117318,12 @@ const ThreeRenderer = (function () {
        cross the board: the roof and the ceiling stood over every fighter, the battle lens (outside the building, at its orbit) saw only
        them, and every body was its x-ray hologram. Now, when EVERY live unit of the fight stands inside the SAME hollow building of the
        walked room (its walls' footprint, THE PROP CHUNKS' list), the cut arms as a box over that building only (its footprint +
-       CUT_IN_PAD metres for the walls, the sills and the awnings) and LOW: CUT_IN_M (1.0 m) over the highest feet, so the roof, the
-       ceiling, the floors above and the walls down to knee height are gone and the room reads like a doll's house from any heading;
+       CUT_IN_PAD metres for the walls, the sills and the awnings) at the ONE cut height every fight uses (CUT_M, THE FIXED CUT), so the roof, the
+       ceiling, the floors above and the walls over CUT_M are gone and the room reads like a doll's house from any heading;
        the city round it keeps its roofs. The furniture standing on the fight's floor is never cut (a shelf stays a shelf); what stands
        on a floor above is. Asked once the fight's units are seated (the first battle frames). Each viewer's own drawing: nothing
-       relayed (RULE #2). Off: window.EW_NO_INDOOR_CUT; height: window.EW_CUT_IN_M (metres over the highest feet). */
-    var CUT_IN_M = 1.0, CUT_IN_PAD = 1.0;
+       relayed (RULE #2). Off: window.EW_NO_INDOOR_CUT. */
+    var CUT_IN_PAD = 4.0;   // a whole square past the walls: the walls, the eaves, the roof edge over them (12-05: 1 m left the back eave standing)
     function _cutIndoorOff() { return typeof window !== 'undefined' && !!window.EW_NO_INDOOR_CUT; }
     /* → { box: [x0, x1, z0, z1] world px, id } when every live unit stands inside one hollow building of the walked room, else null */
     function _cutIndoor(R, ts) {
@@ -117308,10 +117412,10 @@ const ThreeRenderer = (function () {
         }
         if (indoor && _cut && _cut.box === indoor.box) {
             /* a room that wears the cut from its build (a house of floors: every look already wears it) cannot keep its furniture whole:
-               there the box stays one storey up (CUT_M) */
-            _cut.indoor = indoor.id; _cut.inM = _cut.prog ? CUT_IN_M : null;
+               the same CUT_M height as everywhere */
+            _cut.indoor = indoor.id;
             if (_cut.prog) { try { _cutIndoorProps(_cut, _fw && _fw.H); } catch (eP) {} }
-            try { console.log('[HQ→battle] the indoor cut: every fighter stands in ' + indoor.id + ': its roof and walls are cut ' + (_cut.inM || CUT_M) + ' m over the feet'); } catch (e) {}
+            try { console.log('[HQ→battle] the indoor cut: every fighter stands in ' + indoor.id + ': its roof and walls are cut ' + CUT_M + ' m over the feet'); } catch (e) {}
         }
         if (_cut.roots.indexOf(root) < 0) _cut.roots.push(root);
         _cut.scanAt = 0;   // read the room's looks on the next frame (the walked room's ceiling clones are made on its first draw)
@@ -117393,21 +117497,23 @@ const ThreeRenderer = (function () {
                 else for (var pqi = 0; pqi < pq.list.length; pqi++) { var px = pq.list[pqi]; if (px && px.parent && _ewDeskUnder(px, _fw.holder) && !(pSkip && _ewDeskUnder(px, pSkip))) _cutProgWalk(C, px, pSkip); }
             } catch (eP) {}
         }   // a model that lands in the fight wears it as it arrives (the desk: no rescans)
-        var vp = (typeof getViewerPlayer === 'function') ? getViewerPlayer() : (state.activePlayer || 1);
-        var top = -Infinity, us = state.units || [], v = _cutV || (_cutV = new THREE.Vector3());
-        for (var i = 0; i < us.length; i++) {
-            var u = us[i]; if (!u || u.dead) continue;
-            if (u.player !== vp && state.fogOfWar && !(_fogVisibleSet && _fogVisibleSet.has(u.x + ',' + u.y))) continue;   // an enemy the viewer cannot see moves nothing
-            var e = _ue(u.id); if (!e || !e.group) continue;
-            e.group.getWorldPosition(v); if (v.y > top) top = v.y;
+        /* THE FIXED CUT (2026-12-05, mondo: "the walls are changing heights inside the building ... why would they need to
+           recalculate???" + "should be the same everywhere in the game"): ONE height for the whole fight, read once when the
+           fight starts from the viewer's own fighters' feet (never an enemy's: fog), CUT_M over the highest of them, the same
+           rule in every room (the Sewers, the D.U.M.B., a building, under a bridge). Nothing moves it afterwards. */
+        if (C.fixed == null) {
+            var vp = (typeof getViewerPlayer === 'function') ? getViewerPlayer() : (state.activePlayer || 1);
+            var top = -Infinity, us = state.units || [], v = _cutV || (_cutV = new THREE.Vector3());
+            for (var i = 0; i < us.length; i++) {
+                var u = us[i]; if (!u || u.dead || u.player !== vp) continue;
+                var e = _ue(u.id); if (!e || !e.group) continue;
+                e.group.getWorldPosition(v); if (v.y > top) top = v.y;
+            }
+            if (top === -Infinity) return;   // the viewer's fighters are not drawn yet: wait a frame
+            var M = (typeof window !== 'undefined' && window.EW_CUT_M > 0) ? +window.EW_CUT_M : CUT_M;
+            C.fixed = top + M * C.s;
         }
-        if (top === -Infinity) { if (C.y === null) return; top = C.want; }
-        var M = (C.inM != null) ? ((typeof window !== 'undefined' && window.EW_CUT_IN_M > 0) ? +window.EW_CUT_IN_M : C.inM)   // THE INDOOR CUT: knee height
-            : (typeof window !== 'undefined' && window.EW_CUT_M > 0) ? +window.EW_CUT_M : CUT_M;
-        var want = top + M * C.s; C.want = want;
-        var dt = C.at ? Math.min(0.1, (now - C.at) / 1000) : 1; C.at = now;
-        C.y = (C.y === null) ? want : C.y + (want - C.y) * Math.min(1, dt * 4);
-        if (Math.abs(C.y - want) < 0.5) C.y = want;
+        C.y = C.fixed;
         C.plane.constant = C.y;
         /* WebGPU: a static render bundle replays its draws without asking the plane again; a moved cut records them anew */
         if (!C.wear && renderer && renderer.isWebGPURenderer && _fw && _fw.H && (C.bunY == null || Math.abs(C.y - C.bunY) > 0.5) && now - (C.bunAt || 0) > 250) {
@@ -125007,6 +125113,7 @@ const ThreeRenderer = (function () {
             where: function () { try { return _ewWhereText(); } catch (e) { return 'ERR ' + e.message; } },   // THE WHERE LINE
             lands: function () { return { n: _asLand.n, ms: Math.round(_asLand.tot), worst: Math.round(_asLand.worst), spread: _asLand.held, waiting: _asLand.q.length }; },   // THE LANDINGS SPREAD
             fwHolder: function () { return _fw ? _fw.holder : null; },   // the walked room's holder while a fight draws it (a probe's way in)
+            groundTop: function (x, y) { try { return tileTopY(x, y); } catch (e) { return null; } },   // THE FLOOR, NOT THE ROOF (dev): where a decal lies
             cut: function () { var H = _hq || (_fw && _fw.H) || (_hqParked && _hqParked.H) || null; return { armed: !!_cut, wear: !!(_cut && _cut.wear), prog: !!(_cut && _cut.prog), seen: _cut ? (_cut.progSeen | 0) : 0, box: _cut ? _cut.box : null, y: _cut ? _cut.y : null, mats: _cut ? _cut.mats.size : 0, room: H ? H.cutWear : null, roomN: H ? (H.cutWearN | 0) : 0, worn: _cutWearN, planes: _EW_CUT_PL ? _EW_CUT_PL.map(function (p) { return p.constant; }) : null }; },   // THE CUT IS WORN FROM THE DOOR (dev)
             fw: function () { var F = _fw, K = { builds: _ewKeep.builds | 0, pipes: _ewKeep.pipes | 0, reused: _ewKeep.reused | 0, recs: (_ewBun && _ewBun.recs) | 0, kept: (_ewBun && _ewBun.fwKept) | 0, why: Object.assign({}, _ewBun.why), lampWhy: _ewBun.lampWhy || null, stale: _ewBun.staleLights | 0, frees: _ewBun.frees | 0, drawErr: _ewGpuInfo.drawErr || null,  spikes: (_ewBun.spikes || []).slice(-3), epoch: _ewBun.epoch, last: (_ewKeep.last || []).slice(-6), rig: _ewRigG ? { grows: _ewRigG.grows, n: _ewRigG.n, p: _ewRigG.k.p.length, d: _ewRigG.k.d.length, ds: _ewRigG.k.ds.length, srcP: _ewRigG.src.p.length } : null }; if (!F) return { on: false, parked: !!_hqParked, stats: _fieldRoomStats, keep: K }; var L = F.H.ckList || [], out = 0; for (var i = 0; i < L.length; i++) if (L[i]._ew_ckOut) out++; return { on: F.on, kids: F.HS.children.map(function (c) { return (c.name || c.type) + (c.visible ? '' : ' (off)') + (c.children.length ? ' [' + c.children.length + ']' : ''); }).slice(0, 40), camAs: !!F.camSave, seeded: F.seeded, sh: !!F.shSave, roots: F.roots.length, big: F.bigN | 0, floors: F.floors.length, props: F.props.length, cuts: F.cuts.length, cutN: F.cutN, hid: F.hid.length, ceil: F.ceil.length, walls: Object.keys(F.walls).join(''), job: F.job ? 'running' : ('done in ' + Math.round(F.jobMs || 0) + ' ms'), chunks: L.length, chunksOut: out, sunHid: _ewSunStat.hid | 0, lights: F.lights ? F.lights.length : null, s: F.s, faded: _occFaded.size, keep: K }; },   // THE FIGHT IN THE WALKED ROOM
             bundleBook: function () { return _ewBun.relay ? Object.assign({}, _ewBun.relay) : null; },
