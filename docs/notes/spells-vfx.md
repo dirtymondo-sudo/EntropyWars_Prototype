@@ -6505,7 +6505,7 @@ before / after videos, a kill switch.
 
 **What it was.** A spell shot was a director's pose (a heading, a pitch, a boom round a tile) corrected by four stacked layers:
 THE CLEAR ANGLE turned it, the sight-line crane lifted it, THE FRAME GUARD slid it and backed it off, THE BIG READ pushed it in
-again. Each fixed one complaint; none of them COMPOSED the frame. Measured on the old camera (THE SHOT CHECK below): [[OLD_NUMBERS]]
+again. Each fixed one complaint; none of them COMPOSED the frame. Measured on the old camera (THE SHOT CHECK below): every spell cast for real, paired with the solver in the same match (764 pairs, Training Room + Shasta slopes): mean score 89.8, 50 % of casts clean, the hit body seen in 89.5 % of hit frames, the main body 23 % of the screen height, the lens drifting 7.9 degrees a cast off its cuts.
 
 **What it is now** (three-camera.js, the block before `sync`: `_ssFrame` / `_ssSolve` / `_ssPose` / `_ssCarry`; battle.js
 `_cineGuardShot` = the frame guard's `shot()` brief). At every cut of a spell shot, and when the bodies the frame is about change:
@@ -6601,7 +6601,7 @@ the floor reads round the staging spot and which room pieces' boxes cover it.
 their own lens; the hit bodies come off the numbers both sides draw and each side's own `state.units` HP. Nothing new is relayed.
 A body the viewer cannot see is never in the brief (`_cineActorVisible`).
 
-**Measured** (THE SHOT CHECK, every spell cast for real, score 0..100 a cast): [[NEW_NUMBERS]]
+**Measured** (THE SHOT CHECK, every spell cast for real, score 0..100 a cast): first full paired pass (the build of 05:00, 764 pairs): mean 89.8 -> 96.3, clean 50 % -> 79 %, hit seen 89.5 % -> 96.6 %, main body 23 % -> 33 % of the screen, lens drift 7.9 -> 0.4 degrees a cast; 384 casts better, 53 worse, 327 the same. The worse ones were fixed (THE REAL TOP, the near target, off the line, the follow's crane, the aimed square). Final build, first 57 pairs in Downtown + Fairy Forest: 89.2 -> 96.6, clean 25 % -> 75 %, main body 14 % -> 33 %; 43 better, 2 worse (Mortar Salvo and Dread Aura there; both 99 / 100 when cast again). Still worse than the old camera: Fifty Times Its Weight and Suplex (thrown allies; the check measures a carried body far off the picture, unproven), Descending Wrath stays poor with both (a sky watch, the solver stands down).
 
 **Found, not done**:
 - A big effect (a wall of fire, a summoned prop) is not a blocker for the sight lines; only bodies, props, deployed things and
