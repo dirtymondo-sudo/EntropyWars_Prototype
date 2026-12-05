@@ -11031,3 +11031,39 @@ The city on the renderer mondo plays on (WebGPU) under a CPU profile, in the clo
 - **A picture of something in a walked room**: the city cannot be drawn in the cloud (7-14 s a frame). A route room draws: the
   Badlands Highway `site_ow_r9` has two traffic junctions (`--at=-21,29 --face=0 --keys= --secs=45 --settle=40000 --shotend=…`,
   about 2.5 minutes a run); `site_ow_dh1` has two more.
+
+## THE SHOT CHECK (2026-12-05) — playtest_shots.js + playtest_shots_report.js
+What it is for: a number for "is the spell well framed" for EVERY spell, old camera against new, without anyone watching 1,269
+casts. Design notes: docs/notes/spells-vfx.md "THE SHOT SOLVER".
+- **What a run does.** A real VS CPU match (`MAP=prebuilt_training` and so on), the page clock paused and stepped one 60th of a
+  second at a time, the GPU draw off (`window.EW_PROBE_NO_DRAW`, three-renderer.js). For each act the caster's race is swapped
+  in, the bodies are stood by a hash of the spell id (gap 1-4, one of four directions, pals and foes round them), the spell is
+  cast through `GAME.doSpell`, and every step the page measures the frame the lens would draw: each subject's box on screen
+  (six points along the camera's right vector), how much of it is inside the letterbox, how tall it stands, how much of it the
+  lens SEES (rays against every triangle near the action + the other bodies), the lens (cuts, moves, the side of the caster ->
+  target line), the guard's phase and the solver's mode. One JSON line a cast with all its samples (`rows`).
+- **The commands.**
+  `MAP=prebuilt_training SPOT=open BOARD=8x8 TAG=train_new RSHARD=0/2 node playtest_shots.js` (half the races, all their spells)
+  `FLAGS=EW_NO_SHOT_SOLVER` = the old camera · `LIST=knight:raceRustle,yeti:racePermafrost` = named casts · `DONE=a.jsonl,b.jsonl`
+  = leave out casts those files hold · `FLAGS=EW_SS_DEBUG` = every solve of each cast to `shots/check/<TAG>_<spell>_ss.json` + a
+  stopwatch line · `DRAW=1 PICS=1` = pictures with the measured boxes · `VIDEO=1 VW=854 VH=480` = an MP4 a cast.
+  `node playtest_shots_report.js <files>` = the summary + the worst; `--ab <old files> <new files>` = cast by cast; `--md` /
+  `--csv` = the table. A line with `rows` is scored again when read: a scoring change needs no new run.
+- **What it costs (a 4 CPU / 16 GB cloud shell).** A cast is about 3 s; the FIRST cast of a race about 18 s (its model and
+  clips load in real time). So order by race: `RSHARD=i/n` (every n-th race with all its spells), never `SHARD` (every n-th
+  act = a new race nearly every cast, 5 times slower). All 1,269 acts on one board = about 100 minutes in one browser.
+- **Only two browsers fit** (a page is 4.5-6 GB; a third is killed: "Target crashed"). A page grows with every race it loads:
+  the tool stops itself after 42 races (exit 5) and is run again; it goes on where it stopped. Wrap it in a retry loop
+  (`until env … node playtest_shots.js; do sleep 3; done`). An act the page died on twice is skipped (`<TAG>.crash`).
+- **`BOARD=8x8`.** The Training Room is sometimes dealt as a 12x12 cut with other props: both sides of a comparison must use the
+  same board, so the tool exits 3 on another one and the loop tries again.
+- **The Training Room's "open" spot is not flat**: two squares east of the middle are 2.2 squares lower. A body standing there
+  can only be seen from above. Good: that is a real board.
+- **A cold cast is not a warm one.** The first cast of a spell loads its effects in real time while the page clock stands
+  still, so its numbers can pop a few steps later than on a second cast (Gimme a D-C-U! scored 77 cold, 100 warm). Compare runs
+  made the same way; `VIDEO=1` rehearses each cast once first.
+- **Reading a bad cast**: `FLAGS=EW_SS_DEBUG LIST=<race:spell>` and read `<TAG>_<spell>_ss.json`: each solve's bodies (id, role,
+  x, z, foot, height, radius, in squares), its key (`|id` must, `|+id` a splash body), and every pose tried
+  `[yaw, pitch, fit depth, drop limit, bodies dropped, depth, why refused]`.
+- `ThreeCamera` is a top-level const in the page, not `window.ThreeCamera` (`typeof ThreeCamera !== 'undefined'`).
+- `performance.now()` stands still inside a task on the paused clock: time page code from Node (`shotSolverBench`).

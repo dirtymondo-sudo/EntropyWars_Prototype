@@ -6495,3 +6495,74 @@ three-vfx-effects.js is one scope. `function _LT()` at its top is the lightning 
 bolt and arc). The long tail's colour table was declared `var _LT = {…}` 94,000 lines below: from then on `_LT` was the table
 and every `_LT()` threw, ending that spell's look. The colours now hang on the function (`Object.assign(_LT, {…})`), so both
 read. Before declaring a top-level name in that file, grep it (`grep -n "function _NAME\|var _NAME" three-vfx-effects.js`).
+
+## THE SHOT SOLVER (2026-12-05, thread "Fix spell camera framing with a shot solver")
+mondo 12-05: "Some of these the action is not well framed at all. Really gotta fix the shitty camera angles and cuts and framing.
+How can we ensure the best view of the spell no matter who it hits or how many people or what is on the board? Like the camera
+needs to avoid things that would block the view of the action, but that is going to change game to game and round to round ...
+The game just feels so wonky because of the camera angles." He picked the plan: a framing solver + a scored check, proof by
+before / after videos, a kill switch.
+
+**What it was.** A spell shot was a director's pose (a heading, a pitch, a boom round a tile) corrected by four stacked layers:
+THE CLEAR ANGLE turned it, the sight-line crane lifted it, THE FRAME GUARD slid it and backed it off, THE BIG READ pushed it in
+again. Each fixed one complaint; none of them COMPOSED the frame. Measured on the old camera (THE SHOT CHECK below): [[OLD_NUMBERS]]
+
+**What it is now** (three-camera.js, the block before `sync`: `_ssFrame` / `_ssSolve` / `_ssPose` / `_ssCarry`; battle.js
+`_cineGuardShot` = the frame guard's `shot()` brief). At every cut of a spell shot, and when the bodies the frame is about change:
+1. **The brief** (battle.js): `must` = the bodies the frame has to show (the caster through the cast; from the hit on the hit
+   bodies, the first = the one it is about; a mover the shot follows to its landing goes first; a director's two-actor reverse
+   cut sets `G.pair` and is about the VICTIM), `also` = the other party, `extra` = a body a splash reached that the shot was not
+   armed with, each hit body's landing, the caster -> target line, how many bodies the shot was armed with.
+2. **The poses**: 24 headings (15 degrees) x 6 pitches round the director's own heading and pitch (144; pitch kept 36..87
+   degrees, 0 = straight down). For each one the bodies are FITTED in closed form: the lens stands where every must body sits
+   in its window with head room for its number, the body the frame is about in the middle band and as tall as the beat asked
+   inside a floor and a ceiling (lone caster 44..88 % of the screen height, lone victim 34..46, two bodies 27..44, three 21..40,
+   more 17..36). A body so far off that the group would read under 20 / 14 / 10 % (2 / 3 / 4+ bodies) is left where it falls,
+   farthest first. `also` and `extra` bodies come in one by one, nearest first, while the frame gets at most 1.25x wider
+   (1.45x for a pair shot).
+3. **The score, on the live board**: cheap terms first (how far from the director's angle, smaller than asked, a body left out,
+   another body standing big in the frame or cut by its edge, the wrong side of the caster -> target line, a jump cut), then
+   REAL sight lines for the 28 cheapest poses (five points a body against the ground and walls, the props and deployed things,
+   every other drawn body; a tree counts a third: its crown fades). A body still hidden from all of those gets 60 more poses,
+   then the lens from 40 and 52 degrees higher (a body in a pit). The cheapest pose is the shot. One solve is about 1 ms (cloud).
+4. **The hold**: the lens and its gaze are fixed in the world until the next cut. A director's drift / orbit / re-angle inside a
+   beat does nothing; its push-in is a short dolly along the gaze (0.85..1.25, never past the fit); a frame about a point rides
+   the director's pan (a flight); a body that leaves the outer window is followed on the same angle.
+5. **Bodies that change with no cut**: the frame stays when it shows them. Else it is solved again and lands as a cut where the
+   shot grammar allows one (`camera._guardMayCut`). Within 0.18 s of a cut the new frame is that SAME cut set again (`settle`:
+   the number pops a few frames after the cut; not counted as a cut). Under 0.5 s from a cut the frame waits for the half second.
+   With the shot's end too near to cut, the held angle slides and eases.
+6. **The wave**: the guard keeps every body's HP as it is armed (`G.hp0`); the first number of a wave brings every body hurt
+   since then into the frame at once (one cut, not one a number).
+7. **After the shot** the last frame is carried until the rig moves, then eases out over 0.6 s (a cut home drops it). A number
+   that pops in that time (a self-cast's wave landing as the shot ends: `_cineGuardLateHit` -> `ThreeCamera.shotSolverLate`)
+   brings the hurt bodies in: a cut when the last cut is half a second old, the same cut set again within 0.18 s.
+8. **What is still in the way fades**: three-renderer.js `_updateActionCamOcclusion` adds `ThreeCamera.shotSolverSubjects()` to
+   the bodies whose sight lines fade props.
+
+While the solver holds a frame THE CLEAR ANGLE, the sight-line crane, THE FRAME GUARD's slide and THE BIG READ do not run
+(`SSV.own` in `sync`). It stands down (the old path runs) for: the hand-held camera, the seed ease, a beat that looks past the
+horizon (`rawTilt > 92`, a sky watch), no live guard, outside a battle. `clearAngleState()` answers for the solver too, so
+battle.js `_returnCut`, `_cineOpenBeat` and `_cineLensYaw` read the solved heading.
+
+**Kill switch**: `window.EW_NO_SHOT_SOLVER = true` = the camera as it was. **Probe**: `ThreeCamera.shotSolverState()` (mode
+hold / ease / follow / carry / fade, the last solve); `window.EW_SS_DEBUG = true` logs every solve with every pose tried to
+`window.__ssLog`, and `ThreeCamera.shotSolverBench(n)` runs the last one n times for a stopwatch.
+
+**Online (RULE #2)**: camera only, each viewer's own. Host and guest arm the same guard from the same relayed shot and solve
+their own lens; the hit bodies come off the numbers both sides draw and each side's own `state.units` HP. Nothing new is relayed.
+A body the viewer cannot see is never in the brief (`_cineActorVisible`).
+
+**Measured** (THE SHOT CHECK, every spell cast for real, score 0..100 a cast): [[NEW_NUMBERS]]
+
+**Found, not done**:
+- A big effect (a wall of fire, a summoned prop) is not a blocker for the sight lines; only bodies, props, deployed things and
+  the ground are.
+- Damage the rules deal the moment the cast is committed (a trap placed under a body: Deathtrap, Jack-in-the-Box, Trapdoor)
+  pops before the picture shows it. That is the spell's own timing, not the lens (the check flags it EARLY_HIT).
+- A room's shell walls are not in THE CLEAR SHOT's boxes: in a walled room the lens can still pick a spot a wall covers; the
+  overhead fade and THE CUT hide most of it.
+- The first-person aim shot (Take Aim) and other rigs that own the lens (`_fpEye`, the shooter camera) are not solved.
+
+**THE SHOT CHECK** (repo-only): `playtest_shots.js` + `playtest_shots_report.js`. How to run it, what it costs and its lessons:
+PLAYTEST_NOTES.md "THE SHOT CHECK".

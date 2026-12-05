@@ -38287,6 +38287,19 @@ const ThreeRenderer = (function () {
                 if (tp) subs.push(tp);
                 if (tgt.id != null) subjectIds.add(tgt.id);
             }
+            /* THE SHOT SOLVER (three-camera.js): every body its frame is about (each hit body, not only the shot's one
+               target) is a subject of the fade, so what the solved lens could not get round opens */
+            var ssIds = null;
+            try { ssIds = (typeof ThreeCamera !== 'undefined' && ThreeCamera.shotSolverSubjects) ? ThreeCamera.shotSolverSubjects() : null; } catch (e) { ssIds = null; }
+            if (ssIds) {
+                for (var si2 = 0; si2 < ssIds.length && subs.length < 8; si2++) {
+                    if (subjectIds.has(ssIds[si2])) continue;
+                    var su2 = _unitById.get(ssIds[si2]);
+                    if (!su2 || su2.dead) continue;
+                    var sp2 = _occUnitPoint(su2);
+                    if (sp2) { subs.push(sp2); subjectIds.add(su2.id); }
+                }
+            }
             /* Opening cinematic: keep the WHOLE framed team clear — one ray
                bundle per unit (introCineSetFocus publishes the current beat's
                subjects; capped so a big roster can't explode the raycast). */
@@ -67396,6 +67409,9 @@ const ThreeRenderer = (function () {
             }
         }
 
+        /* THE SHOT CHECK (playtest_shots.js, 2026-12-05): every frame's bookkeeping (the camera, the fades, the bodies), no GPU
+           pass: the probe measures the frame the lens would draw. Probe-only: nothing sets it in the game. */
+        if (window.EW_PROBE_NO_DRAW) _simNoDraw = true;
         if (state.devAutoSim && !_hq) { _mmMenuAt = _frameNow; try { _labSweep(_frameNow); } catch (e) { if (!_mmWarned) { _mmWarned = true; console.warn('[ThreeRenderer] the lab sweep failed', e); } } }   // THE LAB SWEEP
         else if (!_hq && _hqParked && _hqParked.H && !window.EW_MM_PARKED_IDLE) { _mmMenuAt = _frameNow; try { _mmTick(_hqParked.H, _frameNow); } catch (e) { if (!_mmWarned) { _mmWarned = true; console.warn('[ThreeRenderer] the budget tick failed in a fight', e); } } }   // THE PARKED ROOM IS IN USE: the walk's own budget (the worn walk 2 ms a frame, the drops two a frame), the room's files worn
 
