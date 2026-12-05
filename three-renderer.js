@@ -37972,7 +37972,7 @@ const ThreeRenderer = (function () {
                 hit = (qx * qx + qy * qy + qz * qz) <= rr * rr;
             }
             W.tests += P.length;
-            if (hit && _winSwap(W, o)) { W.set.delete(o); continue; }   // windowed for the rest of the fight
+            if (hit && _winSwap(W, o)) { W.set.delete(o); W.swapped[W.swapped.length - 1].rec = rec; continue; }   // windowed for the rest of the fight
             keep.push(rec);
         }
         W.cands = keep; W.at = performance.now();
@@ -38004,11 +38004,33 @@ const ThreeRenderer = (function () {
         for (var i = 0; i < state.units.length; i++) {
             var u = state.units[i]; if (!u || u.dead || !_occSubjectViewerVisible(u)) continue;
             var up = _occUnitPoint(u); if (!up) continue;
-            d.subVectors(up.P, cam.position); var L = d.length(); d.multiplyScalar(1 / L);
-            rc.set(cam.position, d); rc.near = 0; rc.far = L - (CONFIG.tileSize || BASE_TILE) * 0.5;
+            var e0 = cam.getWorldPosition(new THREE.Vector3());
+            d.subVectors(up.P, e0); var L = d.length(); d.multiplyScalar(1 / L);
+            rc.set(e0, d); rc.near = 0; rc.far = L - (CONFIG.tileSize || BASE_TILE) * 0.5;
             var h = null; try { h = rc.intersectObjects(ms, false)[0]; } catch (e) { h = null; }
             out.push({ id: u.id, blocked: !!h, by: h ? (h.object.name || h.object.type) + (h.object.isInstancedMesh ? '#inst' : '') : null, at: h ? +(h.distance / L).toFixed(2) : null,
                        windowed: h ? (typeof _gwWinMat === 'function' && W.swapped.some(function (s) { return s.o === h.object; })) : null });
+        }
+        return out;
+    }
+    /* (probe) the listed / windowed meshes (spheres under maxR squares) whose sphere stands on the lens's line to a seen unit, by name */
+    function _winCross(maxR) {
+        var cam = (typeof ThreeCamera !== 'undefined') ? ThreeCamera.getCamera() : null, W = _win, out = [];
+        if (!cam || !W || !state || !state.units) return out;
+        var ts = CONFIG.tileSize || BASE_TILE, e = cam.getWorldPosition(new THREE.Vector3()), lim = (maxR || 12) * ts;
+        var recs = W.cands.concat(W.swapped.map(function (s) { return s.rec; }).filter(Boolean));
+        for (var i = 0; i < state.units.length; i++) {
+            var u = state.units[i]; if (!u || u.dead || !_occSubjectViewerVisible(u)) continue;
+            var up = _occUnitPoint(u); if (!up) continue;
+            var P = up.P, dx = P.x - e.x, dy = P.y - e.y, dz = P.z - e.z, L2 = dx * dx + dy * dy + dz * dz, names = [];
+            for (var k = 0; k < recs.length; k++) {
+                var r = recs[k]; if (r.r === 0) _winSphere(r); if (!(r.r > 0) || r.r > lim) continue;
+                var cx = r.c.x - e.x, cy = r.c.y - e.y, cz = r.c.z - e.z, t = (cx * dx + cy * dy + cz * dz) / L2;
+                if (t < 0.05 || t > 0.9) continue;
+                var qx = cx - dx * t, qy = cy - dy * t, qz = cz - dz * t;
+                if (qx * qx + qy * qy + qz * qz <= r.r * r.r * 0.36) names.push((r.o.name || r.o.type) + (r.o.isInstancedMesh ? '#i' : '') + ':' + Math.round(r.r / ts));
+            }
+            out.push({ id: u.id, n: names.length, names: names.slice(0, 6) });
         }
         return out;
     }
@@ -124953,7 +124975,7 @@ const ThreeRenderer = (function () {
            the screenshot probe drives the cast placement with these. Not
            used by the game. */
         dev: {
-            win: function () { return _winStat(); }, winBlock: function () { return _winBlock(); },   // THE WINDOWED BLOCKERS: candidates left, windowed, sphere tests
+            win: function () { return _winStat(); }, winBlock: function () { return _winBlock(); }, winCross: function (r) { return _winCross(r); },   // THE WINDOWED BLOCKERS: candidates left, windowed, sphere tests
             /* a unit's render entry (probes: is the body shown, where, what scale) */
             unitEntry: function (uid) { return unitEntries.get(uid) || null; },
             /* THE TRIP SHEETS: the live sheets, what one redraw of each costs (ms, the mean of n), a sheet's picture as a PNG data URL (the stills) */
