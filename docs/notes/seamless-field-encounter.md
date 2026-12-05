@@ -1342,3 +1342,26 @@ All in three-renderer.js. Probe as above; `ThreeRenderer.hq.dev.cut()`, `.heroSh
 - The deck cut worn where it falls was seen in the Haunted House with `--flags=EW_CUT_WEAR_ONLY_COVERED` (dev: an open house of floors takes the city's
   path): 748 looks over the board dressed once, the picture the same as the worn cut's (/mnt/project-files/fight-freeze-20261130/pass2_*). The fully
   loaded city crashes the cloud browser; a fight struck while the city still loads is a COPIED room and keeps the old cut (1,611 looks dressed).
+
+## THE INDOOR CUT + THE SEAT UNDER A ROOF + THE BOX CUT IS READ TOO (2026-12-05, thread "Show indoor fights from inside the building")
+mondo: a fight inside a Disaster City building put the camera outside and every unit was its hologram; "if everyone involved in the fight is inside
+the building, we just show inside the building"; "i dont want god damn holograms as the default view". Researched in real fights in three shops
+(playtest_handover.js `--ground --stop --onlyglb=...`, PLAYTEST_NOTES "THE INDOOR FIGHT PROBE").
+- WHY: a shop's roof is a HIDDEN deck (`bridge` row with `hide`), so THE CUT UNDER A DECK only armed when a highway bridge happened to cross the
+  24 x 24 board (1 of 3 shops tried); otherwise roof + ceiling stood over every fighter and the x-ray twins (GreaterDepth: drawn wherever ANYTHING is
+  in front) showed everyone as a hologram.
+- THE SEAT UNDER A ROOF (data.js hqFieldBuild `seats`, map.js `_encounterPlaceSeats`): the same roof slab made every indoor square a two-floor cell,
+  and `!c.deck` refused it as a seat: the lead was moved to the nearest open square (10 m out, on the street). A square under a deck with 2 m of
+  headroom is a seat now; a body seated under a deck stands on the floor its lead's walker stood on (`lowLevels`; nearestWalkableZ with no wish
+  took the TOP floor, the roof). Old rule: `EW_SEAT_NO_DECK`.
+- THE BOX CUT IS READ TOO (three-renderer.js `_cutTopAt`, `_cutHides(point)`, `_cutBoxes`, `tallSceneryTopAt`): a box cut answered Infinity, so
+  the sight-line fade, THE CLEAR SHOT's blocker boxes and the shot solver (three-camera.js reads both through ThreeRenderer.shotBlockers /
+  tallSceneryTopAt) treated what the box had cut as solid. Inside the box a point reads the cut's height now. Old rule: `EW_CUT_BOX_UNREAD`.
+- THE INDOOR CUT (`_cutIndoor`, `_cutLateTick`, `_cutIndoorProps`): in a walked-room fight where EVERY live unit stands inside the SAME hollow
+  building (THE PROP CHUNKS' footprints), the cut arms as a box over that building (+ CUT_IN_PAD 1 m) and LOW: CUT_IN_M (1.0 m) over the highest
+  feet: roof, ceiling, floors above and the walls down to knee height go; the city round it keeps its roofs. Asked on the first battle frames
+  (the units are seated then). Placed props inside the box are never given the planes (one look is shared by every copy of a model), the ones on a
+  floor above the fighters are hidden for the fight. A room that wears the cut from its build (houses of floors) keeps CUT_M over the box (its
+  furniture already wears the planes). Off: `EW_NO_INDOOR_CUT`; height `EW_CUT_IN_M`. Drawing only, each viewer's own: nothing relayed.
+- Proof (cloud WebGL): /mnt/project-files/indoor-fight/. Cloud WebGPU fight pictures are black with and without the change (the probe says so).
+- NOT done here: the opening view / turn start choosing a heading with no wall (three-camera.js; the shot solver thread took it).
