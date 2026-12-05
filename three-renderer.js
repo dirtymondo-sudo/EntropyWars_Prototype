@@ -38491,6 +38491,12 @@ const ThreeRenderer = (function () {
         }
         /* THE HAND ORBIT'S FADE: what the lens itself stands in, and a body right at the lens */
         if (handAny && !cineActive) { _occHandEye(cam, roots, selUnit, fieldSet, ts); _occUnitWant = _occHandUnits(cam, selUnit, ts); }
+        /* THE SCENERY IS NO FLOOR (2026-12-05, three-camera.js): a spell shot's lens is no longer lifted over a house, a rock
+           or a tree beside the fight, so what it stands in fades in a shot too (the bodies at the lens are the shot's own
+           unit blockers, above) */
+        else if (cineActive && !(typeof window !== 'undefined' && window.EW_SCENERY_FLOOR)) _occHandEye(cam, roots, _unitById.get(camera._cineShotUnitId) || null, fieldSet, ts);
+        /* and any tall piece of the room round the board the lens stands in (the boxes the lens floors used to lift over) */
+        if ((handAny || cineActive) && !(typeof window !== 'undefined' && window.EW_SCENERY_FLOOR)) _occEyeInTall(cam.position, roots, ts);
         if (fieldSet) _occFieldStat(fieldSet, performance.now() - _occT0);
         return roots;
     }
@@ -38560,6 +38566,25 @@ const ThreeRenderer = (function () {
                 if (rec.r > ts * 14) continue;   // a piece this wide is a setting, not an object
                 if (_occHandBoxHolds(rec.hb || (rec.hb = {}), rec.o, eye, ts * 0.2, now)) roots.add(rec.o);
             }
+        }
+    }
+    /* THE SCENERY IS NO FLOOR (2026-12-05): the room's tall pieces (THE TALL SCENERY's own list: a house, a shop, a rock, a
+       statue, a tree, read by their real tops) that hold the lens fade. The list is the one the lens floors read, kept
+       by _tallSceneryGet (no room walk); a field fight's pieces are also in _occHandEye's own list (a root is added once). */
+    function _occEyeInTall(eye, roots, ts) {
+        var C = null;
+        try { C = _tallSceneryGet(); } catch (e) { C = null; }
+        if (!C || !C.boxes || !C.boxes.length) return;
+        var B = C.boxes, pad = ts * 0.2;
+        for (var i = 0; i < B.length; i += 6) {
+            if (eye.x < B[i] - pad || eye.x > B[i + 1] + pad || eye.z < B[i + 2] - pad || eye.z > B[i + 3] + pad) continue;
+            var top = B[i + 4];
+            if (C.wide[i / 6]) { var f = _tallFineTop(C, i, eye.x, eye.z); if (f < top) top = f; }
+            if (!(eye.y < top + ts * 0.15)) continue;
+            var o = C.objs[i / 6];
+            if (!o || o._ew_occSkip) continue;
+            var r = _occRootOf(o) || o;
+            if (r && !roots.has(r)) roots.add(r);
         }
     }
     /* the bodies the hand orbit ghosts: one the lens stands in, one right before the lens on the line to the active unit */
