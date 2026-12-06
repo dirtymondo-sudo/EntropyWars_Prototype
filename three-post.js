@@ -1646,12 +1646,13 @@ const ThreePost = (function () {
                         var qK = _liqKeep; qK.length = qL.length;
                         for (var qi = 0; qi < qL.length; qi++) {
                             var qn = qL[qi], qm = qn.material; qK[qi] = qm;
+                            var qAll = !!(qn._ew_liquid || qn._ew_liquidFlow || qn._ew_hqWater);
                             if (Array.isArray(qm)) {
-                                var qa = qn._ew_liqArr || (qn._ew_liqArr = []), qAll = !!(qn._ew_liquid || qn._ew_liquidFlow || qn._ew_hqWater);
+                                var qa = qn._ew_liqArr || (qn._ew_liqArr = []);
                                 qa.length = qm.length;
-                                for (var qj = 0; qj < qm.length; qj++) qa[qj] = (qAll || (qm[qj] && (qm[qj]._ew_fluidTop || qm[qj]._ew_liquid))) ? qM : _maskMatNone;
+                                for (var qj = 0; qj < qm.length; qj++) qa[qj] = _liqSlotMat(qm[qj], qn, qM, qAll);
                                 qn.material = qa;
-                            } else qn.material = qM;
+                            } else qn.material = _liqSlotMat(qm, qn, qM, qAll);
                         }
                         mc.layers.set(PIX_LAYER_LIQ);
                         sc.overrideMaterial = null;
@@ -4992,6 +4993,51 @@ const ThreePost = (function () {
             if (!q.isScene || !_pixLiqMesh(n)) { n._ew_pixLiq = false; try { n.layers.disable(PIX_LAYER_LIQ); } catch (e) {} _pixLiqL.splice(i, 1); continue; }   // left, or dried: an arrival writes it down again
             if (q === sc) _liqLive.push(n);
         }
+    }
+    /* the mask's look for one look of a liquid piece: the liquid look, the painted ground's own (below), or hidden */
+    function _liqSlotMat(m, mesh, qM, all) {
+        if (all) return qM;
+        if (!m || !(m._ew_fluidTop || m._ew_liquid)) return _maskMatNone;
+        var LP = m._ew_liqPaint;
+        if (!LP) return qM;
+        var g = mesh.geometry, painted = !!(g && g.attributes && g.attributes.aPaintA && g.attributes.aPaintB && g.attributes.aPaintC);
+        if (!painted) return LP.f ? qM : _maskMatNone;   // the unpainted ground (the outer land): the floor sheet alone
+        var hasW = false; for (var i = 0; i < 8; i++) if (LP.w[i]) hasW = true;
+        if (LP.f && hasW && LP.w.every(function (x) { return !!x; })) return qM;
+        return _liqPaintMat(m, LP) || _maskMatNone;
+    }
+    /* THE FROZEN GROUND (ice / snow painted on a room's ground, three-renderer.js _hqTerrainMat _ew_liqPaint): the liquid mask's look
+       with the ground's own per-vertex sheet weights: a pixel is written where the frozen sheets hold more than half of it */
+    function _liqPaintMat(m, LP) {
+        if (m._ew_liqPM !== undefined && m._ew_liqPMFor === _renderer) return m._ew_liqPM;
+        var pm = null, w = LP.w, f = LP.f ? 1 : 0;
+        try {
+            if (_renderer.isWebGPURenderer) {
+                var G = _ng && _ng.G, T = _ng && _ng.T;
+                if (!G || !T || !G.MeshBasicNodeMaterial) return null;
+                pm = new G.MeshBasicNodeMaterial();
+                var A = T.attribute('aPaintA', 'vec3'), B = T.attribute('aPaintB', 'vec3'), C = T.attribute('aPaintC', 'vec3');
+                var sum = A.x.add(A.y).add(A.z).add(B.x).add(B.y).add(B.z).add(C.x).add(C.y);
+                var hit = T.dot(A, T.vec3(w[0], w[1], w[2])).add(T.dot(B, T.vec3(w[3], w[4], w[5]))).add(C.x.mul(w[6])).add(C.y.mul(w[7]));
+                var kk = T.varying(hit.add(T.float(f).mul(T.float(1).sub(sum))));
+                var gz = T.varying(T.positionView.z.negate().mul(0.97));
+                pm.outputNode = T.Fn(function () {
+                    T.If(kk.lessThan(0.5), function () { T.Discard(); });
+                    var zt = T.clamp(T.log2(T.max(gz, 0).add(1)).div(20), 0, 1).mul(255);
+                    return T.vec4(0, T.floor(zt).div(255), T.fract(zt), 1);
+                })();
+                pm.lights = false;
+            } else {
+                pm = new THREE.ShaderMaterial({
+                    uniforms: { uWA: { value: new THREE.Vector3(w[0], w[1], w[2]) }, uWB: { value: new THREE.Vector3(w[3], w[4], w[5]) }, uWC: { value: new THREE.Vector3(w[6], w[7], 0) }, uF: { value: f } },
+                    vertexShader: 'attribute vec3 aPaintA;\nattribute vec3 aPaintB;\nattribute vec3 aPaintC;\nuniform vec3 uWA;\nuniform vec3 uWB;\nuniform vec3 uWC;\nuniform float uF;\nvarying float vLz;\nvarying float vLk;\nvoid main() {\n  float sum = aPaintA.x + aPaintA.y + aPaintA.z + aPaintB.x + aPaintB.y + aPaintB.z + aPaintC.x + aPaintC.y;\n  vLk = dot(aPaintA, uWA) + dot(aPaintB, uWB) + dot(aPaintC, uWC) + uF * (1.0 - sum);\n  vec4 mv = modelViewMatrix * vec4(position, 1.0); vLz = -mv.z * 0.97; gl_Position = projectionMatrix * mv;\n}',
+                    fragmentShader: 'varying float vLz;\nvarying float vLk;\nvoid main() { if (vLk < 0.5) discard; float zt = clamp(log2(max(vLz, 0.0) + 1.0) / 20.0, 0.0, 1.0) * 255.0; gl_FragColor = vec4(0.0, floor(zt) / 255.0, fract(zt), 1.0); }'
+                });
+            }
+            pm.side = THREE.DoubleSide; pm.fog = false; pm.toneMapped = false;
+        } catch (e) { try { console.warn('[ThreePost] the frozen ground mask look failed', e); } catch (e2) {} pm = null; }
+        m._ew_liqPM = pm; m._ew_liqPMFor = _renderer;
+        return pm;
     }
     function _styleLiquid() { return (_liqLive.length && !(typeof window !== 'undefined' && window.EW_INK_ON_LIQUID) && _styleMode() > 1) ? _liqLive : null; }
     /* the mask's look of a liquid: its view depth as log2(1 + 0.97 z) / 20 in green + blue (the grass's code, sGm / gmf read both) */

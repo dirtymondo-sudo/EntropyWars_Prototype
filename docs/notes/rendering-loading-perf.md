@@ -1792,6 +1792,20 @@ scenes (/mnt/project-files/shader-style-20261112/); he picked 1 (the grade) + 2 
   found), ice PAINTED on a room whose floor is something else (one ground material, per-pixel sheets), snow. Seen: ice blocks on Mount
   Shasta, real WebGPU, old / new (`ink-liquids/ice_before_after_webgpu.jpg`). NOT seen: the sea disc, a waterfall, pack ice, an
   ice-floored room (the cloud probe loaded Mount Shasta whatever map was picked), his Mac.
+  THE REST OF IT (same day, mondo: "why ... are you being lazy", the gaps above closed): (1) THE FROZEN GROUND: `_hqTerrainMat` tags a
+  ground whose floor OR any painted sheet is ice / snow (`/^(calm_)?(ice|snow)/`) with `_ew_liqPaint = { f, w[8] }`; the mask draws
+  that ground with `_liqPaintMat` (three-post.js), which reads the ground's own `aPaintA/B/C` weights and writes only the pixels the
+  frozen sheets hold more than half of (an unpainted mesh = the floor sheet's answer), so painted ice in any room is covered and the
+  grass / rock beside it keeps its ink. Snow tiles + snow spell sheets tagged like ice. (2) a raised block of liquid: its sides are
+  tagged (`buildFluidBoxMaterials`, not lava: the lava base under every column was the 144). Seen on real WebGPU: a walked Mount
+  Shasta board flooded by five springs, its field liquid sheet + `field_liquid_fall` + `hq:water` listed, old / new
+  (`ink-liquids/flood_waterfall_before_after_webgpu.jpg`: the blotches are gone); the ice-floored room `site_ow_l6` walked, old /
+  new, no shader error (`ice_ground_room_before_after_webgpu.jpg`). STILL NOT SEEN: the tile boards' world disc sea (no `world:liquid`
+  mesh stood in any fight the cloud loaded; a room's sea is `hq:water`, covered), pack ice, his Mac. Antarctica's PvP board wears
+  `marble_light`, not a snow sheet: not frozen by this rule.
+  PROBE FACTS: the cloud VS CPU start loads Mount Shasta for Atlantis / Bermuda; it comes up as a tile board or as the walked room
+  from run to run; `node playtest_city.js <room> '<views>' --gpu=webgpu --post [--flags=EW_INK_ON_LIQUID]` under `EW_PROBE_GL=webgpu`
+  walks a room with the style on in ~2 min (old look by the flag).
 - THE WHOLE STEP (11-12, mondo: "there are these black screen tears now" in the Main Hall; two shots, dashed black bars across the far
   floor, on the same screen rows in both): the ink's depth reads sat a FRACTION of a texel out (Thin on a Retina screen = 1.5 texels =
   the seam between two texels). Depth is read nearest, so on some rows the up read snapped a texel farther than the down read, a flat

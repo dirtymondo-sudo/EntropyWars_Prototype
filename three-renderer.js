@@ -4832,7 +4832,7 @@ const ThreeRenderer = (function () {
         }
         _terrainMatCache.set(ck, mats);
         for (var mi = 0; mi < mats.length; mi++) mats[mi]._ew_shared = true;
-        if (/^ice/.test(topKey || '')) for (var mj = 0; mj < mats.length; mj++) mats[mj]._ew_liquid = true;   // THE LIQUIDS TAKE NO INK (three-post.js): ice smudged like the water (mondo 12-06)
+        if (/^(calm_)?(ice|snow)/.test(topKey || '')) for (var mj = 0; mj < mats.length; mj++) mats[mj]._ew_liquid = true;   // THE LIQUIDS TAKE NO INK (three-post.js): ice smudged like the water (mondo 12-06)
         return mats;
     }
 
@@ -5245,6 +5245,7 @@ const ThreeRenderer = (function () {
                 mats.push(_evTintMat(new THREE.MeshLambertMaterial(matOpts), style ? topKey : (sideKey || topKey)));   // 🧪 a liquid's sides wear its own sheet, so its own base tint
             }
         }
+        if (!isLava) for (var _lq = 0; _lq < mats.length; _lq++) mats[_lq]._ew_liquid = true;   // THE LIQUIDS TAKE NO INK (three-post.js): a raised block of liquid, its sides too
         return mats;
     }
 
@@ -85355,7 +85356,6 @@ const ThreeRenderer = (function () {
         var floorTex = _hzTex(info.floor) || _hzTex('grass_2'), cliffTex = _hzTex(info.cliff) || _hzTex('cliff') || floorTex, pathTex = _hzTex(info.path) || _hzTex('dirt_2') || floorTex;   // 2026-09-21: the fallback is the plain cliff sheet, never rock_wall_1's glyphs
         var m = new THREE.MeshPhongMaterial({ map: floorTex || null, color: 0xffffff, shininess: S.open ? 4 : 6, specular: S.open ? 0x0e0e0e : 0x161616, vertexColors: false });
         m._ew_triplanar = true;   // THE ONE PIXEL DENSITY: the field samples by world position (uTriTM = the sheet), never by its UVs
-        if (/^ice/.test(info.floor || '')) m._ew_liquid = true;   // THE LIQUIDS TAKE NO INK (three-post.js; mondo 12-06 "ice too"): a room floored in ice takes the grade alone on its ground (no bands, no line)
         var calmF = _calmKeyOf(info.floor), calmP = _calmKeyOf(info.path), calmC = _calmKeyOf(info.cliff);   // THE CALM LOOK: which sheet is calm here
         var calm = !!calmF;   // THE CALM GROUND: the sheets carry their own colour — no room floorColor, no sheet tints, no shine
         if (calm) { m.color.setHex(_CALM.floor); m.specular.setHex(0x050505); m.shininess = 2; m._ew_calm = true; }
@@ -85369,6 +85369,14 @@ const ThreeRenderer = (function () {
         /* THE GROUND GRIDS (EDITOR_PLAN E3): the painted sheets (terrain.paint's palette, ≤ 8) — one sampler each, top-projected, blended by
            three vec3 weights per vertex (aPaintA/B/C: sheets 1–3, 4–6, 7–8; a mesh without them — the outer ground — reads 0: unpainted) */
         var pal = (info.paint && info.paint.pal) ? info.paint.pal.slice(0, 8) : [], palTex = pal.map(function (k) { return _hzTex(k) || floorTex; });
+        /* THE LIQUIDS TAKE NO INK (three-post.js; mondo 12-06 "ice too"): where this ground wears ice or snow (its floor sheet, or a
+           painted sheet by the same per-vertex weights the look itself blends with) it takes the grade alone: no bands, no line.
+           _ew_liqPaint = { f: the floor is frozen, w: which of the 8 painted sheets are }; the style mask draws only that share. */
+        (function () {
+            var re = /^(calm_)?(ice|snow)/, f = re.test(info.floor || '') ? 1 : 0, w = [0, 0, 0, 0, 0, 0, 0, 0], any = f;
+            pal.forEach(function (k, i) { if (re.test(k || '')) { w[i] = 1; any = 1; } });
+            if (any) { m._ew_liquid = true; m._ew_liqPaint = { f: f, w: w }; }
+        })();
         /* THE CALM LOOK: each of the three sheets is calm or his on its own (a key with no calm twin yet keeps his sheet and his look);
            a calm one takes a floor's own trio (Hell), else THE CALM GROUND's trio where that sheet plays that role, else its own colour */
         var L0 = _hqSheetLook(info), set = calm ? (_CALM.tints && _CALM.tints[info.floor]) : null;
@@ -118946,7 +118954,7 @@ const ThreeRenderer = (function () {
             if (em) { m.emissive = new THREE.Color(em.color); m.emissiveMap = tex; m.emissiveIntensity = em.intensity; }
             else m.emissive = new THREE.Color(0x111111);
             _evTintMat(m, key); m._ew_shared = true;
-            if (/^ice/.test(key || '')) m._ew_liquid = true;   // THE LIQUIDS TAKE NO INK: a spell's / a storm's ice sheet
+            if (/^(calm_)?(ice|snow)/.test(key || '')) m._ew_liquid = true;   // THE LIQUIDS TAKE NO INK: a spell's / a storm's ice or snow sheet
         } else { var bm = buildBoxMaterials(key, null); m = bm && bm[2]; }
         _fieldPatchSheetMats[key] = m;
         return m;
