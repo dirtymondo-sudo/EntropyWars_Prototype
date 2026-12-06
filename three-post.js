@@ -1352,6 +1352,9 @@ const ThreePost = (function () {
     /* THE LIQUIDS TAKE NO INK: the meshes that wear a liquid surface (three-renderer.js _buildFluidTopMat tags its material
        _ew_fluidTop; _ew_liquid = any other liquid look), kept as they arrive; _liqLive = the ones in the scene being styled */
     var PIX_LAYER_LIQ = 11, _pixLiqL = [], _liqLive = [], _maskMatLiq = null, _maskMatLiqFor = null;
+    var _maskMatNone = null, _liqKeep = [];
+    /* a mesh's own tag too: _ew_liquid (the pack ice's floes), _ew_liquidFlow (a board's runoff slabs + waterfall columns), _ew_hqWater (a room's water, falls, culverts) */
+    function _pixLiqMesh(n) { return !!(n._ew_liquid || n._ew_liquidFlow || n._ew_hqWater) || _pixIsLiquid(n.material); }
     function _pixIsLiquid(m) {
         if (!m) return false;
         if (m._ew_fluidTop || m._ew_liquid) return true;
@@ -1393,7 +1396,7 @@ const ThreePost = (function () {
            _ewMaskListSetup). By the layer bits themselves, so a clone that kept its layers is in; a piece under a listed one is
            reached through it and not listed again. */
         /* THE LIQUIDS TAKE NO INK (see _styleLiquid): a mesh that wears a liquid surface is written down as it arrives */
-        if (n.isMesh && !n._ew_pixLiq && !C.dry && _pixIsLiquid(n.material)) { n._ew_pixLiq = true; n.layers.enable(PIX_LAYER_LIQ); _pixLiqL.push(n); }
+        if (n.isMesh && !n._ew_pixLiq && !C.dry && _pixLiqMesh(n)) { n._ew_pixLiq = true; n.layers.enable(PIX_LAYER_LIQ); _pixLiqL.push(n); }
         var lm = n.layers.mask;
         if ((fl & 2) === 0 && (lm & _PIX_BS) !== 0 && !n.isScene) { if (!C.dedupe || C.LS.indexOf(n) < 0) C.LS.push(n); fl |= 2; }
         if ((fl & 4) === 0 && (lm & _PIX_BU) !== 0 && !n.isScene) { if (!C.dedupe || C.LU.indexOf(n) < 0) C.LU.push(n); fl |= 4; }
@@ -1637,11 +1640,24 @@ const ThreePost = (function () {
                        on the node renderer), each writing its view depth where the grass writes its own; a body drawn above hides it */
                     var qL = _styleLiquid(), qM = qL ? _liqMaskMat() : null;
                     if (qM) {
+                        /* each piece wears the mask's look for this one draw; of a piece with several looks (a tile's box over its bed,
+                           the board's merged ground) only the liquid ones are drawn: the rest are hidden, so the bed keeps its ink */
+                        if (!_maskMatNone) { _maskMatNone = new THREE.MeshBasicMaterial({ fog: false }); _maskMatNone.visible = false; }
+                        var qK = _liqKeep; qK.length = qL.length;
+                        for (var qi = 0; qi < qL.length; qi++) {
+                            var qn = qL[qi], qm = qn.material; qK[qi] = qm;
+                            if (Array.isArray(qm)) {
+                                var qa = qn._ew_liqArr || (qn._ew_liqArr = []), qAll = !!(qn._ew_liquid || qn._ew_liquidFlow || qn._ew_hqWater);
+                                qa.length = qm.length;
+                                for (var qj = 0; qj < qm.length; qj++) qa[qj] = (qAll || (qm[qj] && (qm[qj]._ew_fluidTop || qm[qj]._ew_liquid))) ? qM : _maskMatNone;
+                                qn.material = qa;
+                            } else qn.material = qM;
+                        }
                         mc.layers.set(PIX_LAYER_LIQ);
-                        sc.overrideMaterial = qM;
-                        _renderer._ew_maskList = qL; _renderer._ew_maskListSc = sc;
-                        try { _renderer.render(sc, mc); } finally { _renderer._ew_maskList = null; }
                         sc.overrideMaterial = null;
+                        _renderer._ew_maskList = qL; _renderer._ew_maskListSc = sc;
+                        try { _renderer.render(sc, mc); }
+                        finally { _renderer._ew_maskList = null; for (var qr = 0; qr < qL.length; qr++) { qL[qr].material = qK[qr]; qK[qr] = null; } }
                     }
                     /* 💗 THE NEON TAKES NO INK (see _styleNeon): her hidden parts alone, in the no-ink colour, each drawn by itself
                        (its own layer: none of its twins or tubes), never a walk of the scene */
@@ -4973,7 +4989,7 @@ const ThreePost = (function () {
         for (var i = _pixLiqL.length - 1; i >= 0; i--) {
             var n = _pixLiqL[i], q = n, d = 0;
             while (q.parent && d++ < 64) q = q.parent;
-            if (!q.isScene || !_pixIsLiquid(n.material)) { n._ew_pixLiq = false; try { n.layers.disable(PIX_LAYER_LIQ); } catch (e) {} _pixLiqL.splice(i, 1); continue; }   // left, or dried: an arrival writes it down again
+            if (!q.isScene || !_pixLiqMesh(n)) { n._ew_pixLiq = false; try { n.layers.disable(PIX_LAYER_LIQ); } catch (e) {} _pixLiqL.splice(i, 1); continue; }   // left, or dried: an arrival writes it down again
             if (q === sc) _liqLive.push(n);
         }
     }
