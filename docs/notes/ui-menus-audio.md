@@ -3336,3 +3336,19 @@ map.js `_hqPauseCircuitHtml` is now one window (CSS styles-base.css `.rk*`):
 - A name is never cut: `_hqRkFit` shrinks a name's font until it fits (once a render, no timer).
 Every old function kept (equip/unequip, SP, slots, finisher, fold, defaults/random/clear, learn, upgrades, borrow, gear). The Party Builder's
 own rack (party-builder.js SpellTierPanel) is unchanged. Probe: playtest_city.js cafeteria with a drive that enlists a Mime and clicks ✎ EDIT.
+
+## THE DOOR STORE, REDESIGNED (mondo 2026-12-05/06)
+mondo: the shop's BUY 1 / BUY 5 were tiny, no visual weight, wordy door text, "Story only" needless (the store is story-only);
+"keep increasing the number until i can buy all that i can afford"; "pressing - when its on 1 should take me to the max like it
+should loop around"; no boxed stats ("just make a normal table"), no BATTLE / FIELD badges. Mock-up v2 approved.
+- map.js `_hqPharmacyHtml` (the one shop panel: the Door Store's till `doors` + the vending machines' `potions`): `#hqPanel.hq-panel-shop`
+  = a wide black sheet with a white outline; a one-line list (name, IN BAG n, price; the bag's other shelf items under ALSO IN THE BAG);
+  a fixed detail box (icon, name, one line, a plain table: hits, seal rounds, range, tune-to, in bag; a red SELL 1 when you own some); a QUANTITY
+  picker that LOOPS (− at 1 = MAX, + at MAX = 1; MAX = all you can afford, capped 999; ← → / A D step, ↑ ↓ / W S pick a row, ENTER buys,
+  the mouse wheel over the picker steps) and one big green BUY; red ◂ CLOSE with the sale's one-line result beside it. No key list.
+- State `_hqShopSel` / `_hqShopQty`; `window._hqShopQtyStep(d|'max')`, `window._hqShopPick(key, step)`; `window._hqOpenCounter(id)` (probes).
+- CSS `.ds*` in styles-base.css, every rule prefixed `:root:root:not(#ds-x):not(#ds-x) #hqPage` + !important so the UI Maker skin
+  (hud.js pre/preHi) cannot repaint the green BUY / red CLOSE.
+- The bag has no per-key cap (HQ_PARTY_RULES.bagStack 0); ITEM_RULES `max` is the battle carry cap, untouched. Door `desc` lines shortened.
+- Proof: playtest_city.js doorstore with `ProfileSystem.creditLocalGold` + `_hqOpenCounter("till")`, 1920x1080; pics in
+  /mnt/project-files/door-store-redesign/.

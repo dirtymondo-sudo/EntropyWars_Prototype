@@ -5953,7 +5953,7 @@ const ITEM_RULES = {
         tier: 1,
         story: true,
         max: 4,
-        desc: 'Story only. Fire an open door onto an empty tile within 4. An enemy that lands on it is HELD in the void; hold the door 3 rounds (fewer for a hurt or debuffed foe) and it is SEALED and joins you.',
+        desc: 'An enemy that steps on it is trapped. Hold it shut and they join you.',
         shopPrice: 120
     },
     captureDoor2: {
@@ -5963,7 +5963,7 @@ const ITEM_RULES = {
         tier: 2,
         story: true,
         max: 3,
-        desc: 'Story only. A sturdier capture door: 4 hits to break, seals a healthy foe in 2 rounds.',
+        desc: 'Tougher than a One-Way Door, and it seals faster.',
         shopPrice: 300
     },
     captureDoor3: {
@@ -5973,7 +5973,7 @@ const ITEM_RULES = {
         tier: 3,
         story: true,
         max: 2,
-        desc: 'Story only. The vault leaf: 5 hits to break, seals a healthy foe at the end of the round.',
+        desc: 'The toughest door. It seals a foe in one round.',
         shopPrice: 800
     },
     captureDoorTuned: {
@@ -5984,7 +5984,7 @@ const ITEM_RULES = {
         tuned: true,
         story: true,
         max: 3,
-        desc: 'Story only. A one-way door you tune to a type as you place it (you pick: Human, Divine, Unholy, Tech, Anomaly or Alien): a foe of that type seals one round faster.',
+        desc: 'Tune it to a type as you place it. Foes of that type seal a round faster.',
         shopPrice: 300
     }
 };

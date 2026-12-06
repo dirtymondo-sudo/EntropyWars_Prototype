@@ -4394,6 +4394,7 @@
             if (_hqPanelTarget) window._hqClosePanel();
             _hqOpenPanel({ kind: 'counter', id: c.id, label: c.label, sub: c.sub, counter: c });
         }
+        window._hqOpenCounter = _hqOpenCounter;   // a counter's panel by id (the probes; THE DOOR STORE 12-05 proof)
         window._hqOpenDirectory = function () { _hqMap.sel = null; _hqOpenCounter('directory'); };
         window._hqOpenDispatch = function () { _hqOpenCounter('dispatch'); };
         /* Bay door → the pre-selected match setup (plan D3 / §3.7): Arena on
@@ -4890,46 +4891,140 @@
            same way after the bag gives the item up (hqShopSell). The panel re-renders in place. ── */
         /* DOOR HQ 2.0 (2026-11-26): ONE shop panel, two shelves. The counter's `action.shelf` picks the stock (data.js HQ_DISPENSARY.shelves:
            the Door Store's till = `doors`, a vending machine = `potions`); the header is the counter's own name and nothing under it. */
-        function _hqPharmacyHtml(shelf, title) {
+        /* THE DOOR STORE, REDESIGNED (mondo 12-05: "the buttons to buy them are incredibly tiny ... descriptions are super wordy";
+           "it should let me keep increasing the number until i can buy all that i can afford"; "pressing - when its on 1 should take me
+           to the max like it should loop around"): a one-line list on the left (name, in bag, price), a fixed detail box on the right
+           (one short line, the numbers as a plain table), a QUANTITY picker that loops (− at 1 = MAX, + at MAX = 1; ← → keys, the
+           mouse wheel) and one big green BUY; a red CLOSE with the sale's one-line result beside it. No BATTLE / FIELD badges, no
+           "Story only". The same panel is the vending machines' (shelf `potions`). */
+        let _hqShopSel = null, _hqShopQty = 1, _hqShopShelf = null;
+        /* the picker's keys: ← → step the quantity (looping), ↑ ↓ pick a row, ENTER buys; the mouse wheel over the picker steps it */
+        document.addEventListener('keydown', (e) => {
+            const t = _hqPanelTarget;
+            if (!t || t.kind !== 'counter' || !t.counter || !t.counter.action || t.counter.action.overlay !== 'pharmacy') return;
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            const k = e.key;
+            let done = false;
+            if (k === 'ArrowLeft' || k === 'a' || k === 'A') done = window._hqShopQtyStep(-1);
+            else if (k === 'ArrowRight' || k === 'd' || k === 'D') done = window._hqShopQtyStep(1);
+            else if (k === 'ArrowUp' || k === 'w' || k === 'W') done = window._hqShopPick(null, -1);
+            else if (k === 'ArrowDown' || k === 's' || k === 'S') done = window._hqShopPick(null, 1);
+            else if (k === 'Enter' && !e.repeat) { const b = document.querySelector('#hqPanelBody .ds-buy'); if (b && !b.disabled) { b.click(); done = true; } }
+            if (done) { e.preventDefault(); e.stopPropagation(); }
+        }, true);
+        document.addEventListener('wheel', (e) => {
+            const st = e.target && e.target.closest && e.target.closest('#hqPanelBody [data-qtywheel]');
+            if (!st) return;
+            e.preventDefault();
+            window._hqShopQtyStep(e.deltaY < 0 ? 1 : -1);
+        }, { passive: false });
+        function _hqShopRows(shelf) {
             const p = _hqProfile();
-            const gold = (p && p.account && p.account.gold) | 0;
             const stock = (typeof window.hqShopStock === 'function') ? window.hqShopStock(shelf || null) : [];
             const bag = (typeof window.hqBagList === 'function') ? window.hqBagList(p) : [];
             const inBag = k => { const r = bag.find(x => x.key === k); return r ? r.n : 0; };
-            const busy = !!_hqShopBusy;
-            let html = `<div class="hq-panel-hd"><b>${_hqEsc(String(title || 'DOOR STORE').toUpperCase())}</b><span>💰 ${gold.toLocaleString()}</span></div>`;
-            if (_hqShopMsg) { html += `<div class="hq-pp-msg${_hqShopMsg.bad ? ' bad' : ''}">${_hqShopMsg.html}</div>`; _hqShopMsg = null; }
-            if (!p) html += '<p class="hq-panel-note">NO ID CARD ON FILE.</p>';
-            html += '<div class="hq-shop">';
-            stock.forEach(r => {
-                const have = inBag(r.key), room = r.max - have;
-                const q1 = gold >= r.price && room >= 1, q5 = gold >= r.price * 5 && room >= 5;
-                html += `<div class="hq-shop-row${r.battle ? '' : ' field'}"><i class="hq-shop-icon">${r.icon}</i>`
-                    + `<b>${_hqEsc(r.name)}</b><span>${_hqEsc(r.desc)}</span><small>${r.battle ? 'BATTLE + FIELD' : 'FIELD ONLY'} · IN THE BAG × ${have}${isFinite(r.max) ? ' / ' + r.max : ''}</small>`
-                    + `<em class="hq-shop-price">💰 ${r.price}</em>`
-                    + `<span class="hq-shop-btns">`
-                    + `<button class="hq-btn hq-btn-xs hq-btn-primary" data-buy="${_hqEsc(r.key)}" data-n="1"${q1 && !busy && p ? '' : ' disabled'} title="${!p ? 'NO CARD' : room < 1 ? 'THE BAG IS FULL OF THESE' : gold < r.price ? 'NOT ENOUGH HAZARD PAY' : 'BUY ONE'}">BUY 1</button>`
-                    + `<button class="hq-btn hq-btn-xs" data-buy="${_hqEsc(r.key)}" data-n="5"${q5 && !busy && p ? '' : ' disabled'} title="${!p ? 'NO CARD' : room < 5 ? 'NO ROOM FOR FIVE' : gold < r.price * 5 ? 'NOT ENOUGH FOR FIVE' : 'BUY FIVE · ' + (r.price * 5)}">BUY 5</button>`
-                    + (have ? `<button class="hq-btn hq-btn-xs danger" data-sell="${_hqEsc(r.key)}" data-n="1"${busy ? ' disabled' : ''} title="SELL ONE BACK · +${r.sell}">SELL 1 · +${r.sell}</button>` : '')
-                    + `</span></div>`;
-            });
-            html += '</div>';
             const onShelf = (shelf && window.HQ_DISPENSARY && window.HQ_DISPENSARY.shelves && window.HQ_DISPENSARY.shelves[shelf]) || null;
-            const extra = bag.filter(r => !stock.some(x => x.key === r.key) && (!onShelf || onShelf(r.key)));
-            if (extra.length) {
-                html += `<div class="hq-pp-sec"><b>ALSO IN THE BAG</b><span></span></div><div class="hq-shop">`;
-                extra.forEach(r => { html += `<div class="hq-shop-row"><i class="hq-shop-icon">${r.icon}</i><b>${_hqEsc(r.name)} × ${r.n}</b><span>${_hqEsc(r.desc)}</span><small></small><em class="hq-shop-price"></em><span class="hq-shop-btns">${r.sell ? `<button class="hq-btn hq-btn-xs danger" data-sell="${_hqEsc(r.key)}" data-n="1"${busy ? ' disabled' : ''}>SELL 1 · +${r.sell}</button>` : '<i class="hq-chip dim">NO TAKERS</i>'}</span></div>`; });
+            const rows = stock.map(r => Object.assign({}, r, { have: inBag(r.key), shop: true }));
+            bag.filter(r => !stock.some(x => x.key === r.key) && (!onShelf || onShelf(r.key))).forEach(r => rows.push(Object.assign({}, r, { have: r.n, shop: false })));
+            return rows;
+        }
+        /* the most of one row this profile can buy now: all it can afford (and carry, when the bag has a cap) */
+        function _hqShopMaxQty(r, gold) {
+            if (!r || !r.shop || !(r.price > 0)) return 0;
+            const room = isFinite(r.max) ? Math.max(0, r.max - (r.have | 0)) : Infinity;
+            return Math.max(0, Math.min(999, room, Math.floor(gold / r.price)));
+        }
+        function _hqShopFacts(r) {
+            const R = window.CAPTURE_RULES, I = window.ITEM_RULES && window.ITEM_RULES[r.key];
+            const out = [];
+            if (I && I.kind === 'captureDoor' && R) {
+                const t = Math.max(1, Math.min(3, I.tier | 0 || 1)), seal = R.baseSeal[t] | 0;
+                out.push(['BREAKS AFTER', (R.hits[t] | 0) + ' HITS']);
+                out.push(['SEALS A HEALTHY FOE IN', seal + (seal === 1 ? ' ROUND' : ' ROUNDS')]);
+                out.push(['RANGE', (R.range | 0) + ' TILES']);
+                if (I.tuned) out.push(['TUNE TO', (R.types || []).length + ' TYPES']);
+            }
+            out.push(['IN BAG', String(r.have | 0)]);
+            return out;
+        }
+        function _hqShopHint(r) {
+            const R = window.CAPTURE_RULES, I = window.ITEM_RULES && window.ITEM_RULES[r.key];
+            if (!I || I.kind !== 'captureDoor' || !R) return '';
+            if (I.tuned) return (R.types || []).map(x => String(x).toUpperCase()).join(' · ');
+            return 'HURT OR DEBUFFED FOES SEAL FASTER';
+        }
+        function _hqPharmacyHtml(shelf, title) {
+            const p = _hqProfile();
+            const gold = (p && p.account && p.account.gold) | 0;
+            const busy = !!_hqShopBusy;
+            const rows = _hqShopRows(shelf);
+            let r = rows.find(x => x.key === _hqShopSel) || rows[0] || null;
+            _hqShopSel = r ? r.key : null;
+            const maxQ = _hqShopMaxQty(r, gold);
+            if (maxQ >= 1) _hqShopQty = Math.max(1, Math.min(maxQ, _hqShopQty | 0)); else _hqShopQty = 1;
+            let html = `<div class="ds"><div class="ds-hd"><b class="ds-title">${_hqEsc(String(title || 'DOOR STORE').toUpperCase())}</b><span class="ds-pay">💰 ${gold.toLocaleString()}<small>HAZARD PAY</small></span></div>`;
+            html += '<div class="ds-body"><div class="ds-list">';
+            let capDone = false;
+            rows.forEach(x => {
+                if (!x.shop && !capDone) { capDone = true; html += '<div class="ds-cap">ALSO IN THE BAG</div>'; }
+                html += `<button class="ds-row${x.key === _hqShopSel ? ' sel' : ''}${x.shop && gold < x.price ? ' poor' : ''}" data-shopsel="${_hqEsc(x.key)}"><i class="ds-ic">${x.icon || ''}</i>`
+                    + `<span class="ds-nm"><b>${_hqEsc(x.name)}</b><small>IN BAG ${x.have | 0}</small></span>`
+                    + `<em class="ds-pr">${x.shop ? '💰 ' + x.price : ''}</em></button>`;
+            });
+            if (!rows.length) html += '<div class="ds-cap">NOTHING ON THE SHELF</div>';
+            html += '</div><div class="ds-det">';
+            if (r) {
+                html += `<div class="ds-top"><i class="ds-big">${r.icon || ''}</i><b class="ds-name">${_hqEsc(r.name)}</b></div>`;
+                if (r.desc) html += `<p class="ds-desc">${_hqEsc(r.desc)}</p>`;
+                html += '<table class="ds-tb">' + _hqShopFacts(r).map(f => `<tr><td>${_hqEsc(f[0])}</td><td>${_hqEsc(f[1])}</td></tr>`).join('') + '</table>';
+                const hint = _hqShopHint(r);
+                if (hint) html += `<p class="ds-hint">${_hqEsc(hint)}</p>`;
+                html += '<div class="ds-foot">';
+                if (r.have && r.sell) html += `<button class="hq-btn ds-sell" data-sell="${_hqEsc(r.key)}" data-n="1"${busy ? ' disabled' : ''}>SELL 1 · +${r.sell}</button>`;
+                if (r.shop) {
+                    const can = !!p && maxQ >= 1 && !busy;
+                    const why = !p ? 'NO ID CARD ON FILE' : maxQ < 1 ? (isFinite(r.max) && (r.have | 0) >= r.max ? 'THE BAG IS FULL OF THESE' : 'NOT ENOUGH HAZARD PAY') : '';
+                    html += `<div class="ds-qty"><small>QUANTITY</small><span class="ds-step" data-qtywheel="1"><button class="hq-btn" data-qty="-1"${can ? '' : ' disabled'}>−</button><b>${_hqShopQty}</b><button class="hq-btn" data-qty="1"${can ? '' : ' disabled'}>+</button></span>`
+                        + `<button class="hq-btn ds-max" data-qty="max"${can ? '' : ' disabled'}>MAX ${Math.max(0, maxQ)}</button>`
+                        + `<span class="ds-tot"><small>TOTAL</small><b>💰 ${(r.price * _hqShopQty).toLocaleString()}</b></span></div>`;
+                    html += `<button class="hq-btn ds-buy" data-buy="${_hqEsc(r.key)}" data-n="${_hqShopQty}"${can ? '' : ' disabled'}>${can ? 'BUY ' + _hqShopQty : why}</button>`;
+                }
                 html += '</div>';
             }
-            html += '<div class="hq-panel-actions"><button class="hq-btn" data-close="1">CLOSE</button></div>';
+            html += '</div></div>';
+            let msg = '';
+            if (_hqShopMsg) { msg = `<span class="ds-msg${_hqShopMsg.bad ? ' bad' : ''}">${_hqShopMsg.html}</span>`; _hqShopMsg = null; }
+            html += `<div class="ds-ft"><button class="hq-btn ds-close" data-close="1">◂ CLOSE</button>${msg}</div></div>`;
             return html;
         }
+        /* the picker: −/+ loop around (− at 1 = MAX, + at MAX = 1), MAX jumps to all you can afford */
+        window._hqShopQtyStep = function (d) {
+            const t = _hqPanelTarget;
+            if (!t || t.kind !== 'counter' || !t.counter || !t.counter.action || t.counter.action.overlay !== 'pharmacy') return false;
+            const p = _hqProfile(), gold = (p && p.account && p.account.gold) | 0;
+            const r = _hqShopRows(t.counter.action.shelf).find(x => x.key === _hqShopSel);
+            const maxQ = _hqShopMaxQty(r, gold); if (maxQ < 1) return false;
+            if (d === 'max') _hqShopQty = maxQ;
+            else { const q = (_hqShopQty | 0) + d; _hqShopQty = q < 1 ? maxQ : q > maxQ ? 1 : q; }
+            try { playSfx('uiButtonConfirm'); } catch (e) {}
+            _hqShopRerender();
+            return true;
+        };
+        window._hqShopPick = function (key, step) {
+            const t = _hqPanelTarget;
+            if (!t || t.kind !== 'counter' || !t.counter || !t.counter.action || t.counter.action.overlay !== 'pharmacy') return false;
+            const rows = _hqShopRows(t.counter.action.shelf); if (!rows.length) return false;
+            if (step) { const i = Math.max(0, rows.findIndex(x => x.key === _hqShopSel)); key = rows[(i + step + rows.length) % rows.length].key; }
+            if (key !== _hqShopSel) { _hqShopSel = key; _hqShopQty = 1; try { playSfx('uiButtonConfirm'); } catch (e) {} }
+            _hqShopRerender();
+            return true;
+        };
         let _hqShopBusy = false, _hqShopMsg = null;
         function _hqShopRerender() {
             const body = _hqEl('hqPanelBody');
             const t = _hqPanelTarget;
             if (!body || !t || t.kind !== 'counter' || !t.counter || !t.counter.action || t.counter.action.overlay !== 'pharmacy') return;
-            body.innerHTML = _hqPharmacyHtml(t.counter.action.shelf, t.counter.label) + '<p class="hq-panel-foot">ESC · RIGHT CLICK · CLOSE</p>';
+            body.innerHTML = _hqPharmacyHtml(t.counter.action.shelf, t.counter.label);
         }
         /* the Quartermaster's SUPPLIES shelf (ui.js _shopBuySupply) reads the hatch's last word */
         window._hqShopTakeMsg = function () { const m = _hqShopMsg; _hqShopMsg = null; return m; };
@@ -4946,7 +5041,7 @@
             _hqShopBusy = false;
             if (!paid || !paid.ok) { _hqShopMsg = { html: `<b>NO SALE</b> ${_hqEsc(String((paid && paid.error) || 'THE WALLET SAID NO').toUpperCase())}`, bad: true }; _hqShopRerender(); try { playSfx('uiError'); } catch (e) {} return false; }
             const r = _hqPartyTx(p => window.hqShopBuyApply(p, key, n));
-            if (r && r.ok) { _hqShopMsg = { html: `<b>SOLD</b> ${r.added} × ${_hqEsc(String(r.name).toUpperCase())} · −${q.cost} · ${r.n} IN THE BAG` }; try { playSfx('uiButtonConfirm'); } catch (e) {} }
+            if (r && r.ok) { _hqShopQty = 1; _hqShopMsg = { html: `<b>SOLD</b> ${r.added} × ${_hqEsc(String(r.name).toUpperCase())} · −${q.cost} · ${r.n} IN THE BAG` }; try { playSfx('uiButtonConfirm'); } catch (e) {} }
             else { _hqShopMsg = { html: `<b>PAID, NOT BAGGED</b> THE BAG REFUSED IT`, bad: true }; }
             try { if (typeof window._refreshWallets === 'function') window._refreshWallets(); } catch (e) {}
             _hqShopRerender();
@@ -10292,7 +10387,11 @@
             if (t.kind === 'door' && t.door && (t.door.locked || _dead)) html = window.EWDlg.html({ who: '', line: 'Locked.', band: 'data-close="1"' });
             const say = !(t.kind === 'door' || t.kind === 'counter' || t.kind === 'notice') || _hqHealDlg(t) || !!(t.kind === 'door' && t.door && (t.door.locked || _dead));   // the healing machine asks in THE DIALOGUE BOX
             /* THE DIALOGUE BOX (mondo 11-18: "delete all of that bullshit"): a person's box has no hint line under it */
-            body.innerHTML = say ? html : html + '<p class="hq-panel-foot">ESC · RIGHT CLICK · CLOSE</p>';
+            const _shop = !!(t.kind === 'counter' && t.counter && t.counter.action && t.counter.action.overlay === 'pharmacy');   // THE DOOR STORE (12-05): its own wide sheet, no key list
+            if (_shop && (!t.counter.action.shelf || _hqShopShelf !== t.counter.action.shelf)) { _hqShopShelf = t.counter.action.shelf || null; _hqShopSel = null; _hqShopQty = 1; }
+            if (_shop) html = _hqPharmacyHtml(t.counter.action.shelf, t.counter.label);
+            panel.classList.toggle('hq-panel-shop', _shop);
+            body.innerHTML = (say || _shop) ? html : html + '<p class="hq-panel-foot">ESC · RIGHT CLICK · CLOSE</p>';
             _hqPanelAt = performance.now();
             if (!say && _hqPanelPlain()) { const ft = body.querySelector('.hq-panel-foot'); if (ft) ft.textContent = 'E · ESC · RIGHT CLICK · CLOSE'; }
             /* THE MAP is a FULL-SCREEN sheet (the user's rule, 2026-09-16): the
@@ -10321,7 +10420,7 @@
             _hqMap.anim++; _hqMap.ptr = null;
             if (_hqMap.resize) { _hqMap.resize.disconnect(); _hqMap.resize = null; }
             const panel = _hqEl('hqPanel');
-            if (panel) { panel.style.display = 'none'; panel.classList.remove('hq-panel-map'); panel.classList.remove('hq-panel-say'); }
+            if (panel) { panel.style.display = 'none'; panel.classList.remove('hq-panel-map'); panel.classList.remove('hq-panel-say'); panel.classList.remove('hq-panel-shop'); }
             const mugT = _hqPanelTarget;
             if (mugT && mugT._mugBox && !mugT._mugDone) { try { ThreeRenderer.hq.npcMugDone(mugT.id, 'none'); } catch (e) {} }   // THE MUGGING: closed with no answer, it asks again
             _hqPanelTarget = null;
@@ -10528,6 +10627,10 @@
             const course = e.target.closest('[data-course]');
             if (course && !course.disabled) { if (window._hqSetCourse(course.getAttribute('data-course'))) body.innerHTML = _hqNavHtml() + '<p class="hq-panel-foot">ESC · RIGHT CLICK · CLOSE</p>'; return; }
             /* THE DISPENSARY (Room 911): buy / sell — the hatch re-renders in place after the wallet answers */
+            const shSel = e.target.closest('[data-shopsel]');   // THE DOOR STORE (12-05): pick a row; −/+/MAX on the picker
+            if (shSel) { window._hqShopPick(shSel.getAttribute('data-shopsel')); return; }
+            const shQ = e.target.closest('[data-qty]');
+            if (shQ) { if (!shQ.disabled) { const v = shQ.getAttribute('data-qty'); window._hqShopQtyStep(v === 'max' ? 'max' : (parseInt(v, 10) || 0)); } return; }
             const buy = e.target.closest('[data-buy]');
             if (buy) { if (!buy.disabled) window._hqShopBuy(buy.getAttribute('data-buy'), parseInt(buy.getAttribute('data-n'), 10) || 1); return; }
             const sell = e.target.closest('[data-sell]');
