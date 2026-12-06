@@ -3332,10 +3332,31 @@ const ThreeRenderer = (function () {
         } catch (e) { return img; }
     }
     if (typeof window !== 'undefined') window._ewWhiteGuard = _ewWhiteGuard;
+    /* 💧 ONE RULE FOR EVERY WATER, LIQUID AND ICE (2026-12-06, mondo: "can you just fix all of the water and liquid and ice in the
+       game ... i just want a consistent look"): THE LIQUIDS TAKE NO INK (three-post.js) no longer goes by which builder made a
+       surface. A SHEET is liquid by its own name (a terrain key or a file name: water, lava, the liquid sheets, ice, igloo, snow,
+       frost, the wave sheet), every texture this loader makes of such a file carries `_ew_liquid` (on its shared `source` too: a
+       clone or a repeat keeps it), and the style mask treats ANY mesh wearing a tagged sheet the same way, wherever it stands:
+       a tile, a room's ground, a sheet, a fall, a berg, an igloo, a horizon piece, a spell's ice. A model file named so
+       (ice_block, icicles, snow_heap…) is tagged whole in _miscModelInstance. */
+    var _EW_LIQ_RE = /(^|[^a-z])(water|lava|magma|liquid|ice|iceblocks|icicles?|iceberg|igloo|snow|frost|glacier|waves|poison|bog|swamp|sludge|oil|blood|ooze)([^a-z]|$)/;
+    var _EW_LIQ_NOT = /(^|[^a-z])(axe|sled|gun|shoes|cooler|tower|tank|trough|can|lamp|pine|grass|leaf|tub|drum|barrel|bag|cream|machine|rig|lantern|bottle|pump|station|spill|splat|stain|decal)s?([^a-z]|$)/;
+    function _ewLiqName(s) {
+        if (typeof s !== 'string' || !s) return false;
+        var n = s.split('?')[0].split('#')[0]; n = n.slice(n.lastIndexOf('/') + 1).toLowerCase().replace(/\.[a-z0-9]+$/, '');
+        return _EW_LIQ_RE.test(n) && !_EW_LIQ_NOT.test(n);
+    }
+    /* a terrain key: by its own name, or by the calm sheet it wears (Antarctica's marble_light is calm_snow) */
+    function _ewLiqKey(k) {
+        if (_ewLiqName(k)) return true;
+        try { var c = (typeof _calmKeyOf === 'function') ? _calmKeyOf(k) : null; return !!(c && _ewLiqName(c)); } catch (e) { return false; }
+    }
+    function _ewLiqTex(tex, name) { if (tex && _ewLiqName(name)) { tex._ew_liquid = true; try { if (tex.source) tex.source._ew_liquid = true; } catch (e) {} } return tex; }
+    if (typeof window !== 'undefined') { window._ewLiqName = _ewLiqName; window._ewLiqKey = _ewLiqKey; }
     textureLoader.load = function (url, onLoad, onProgress, onError) {
         var u = window._ewCorsBust ? window._ewCorsBust(url) : url;
         var tex = new THREE.Texture();
-        tex._ew_src = u;   // THE ONE PIXEL DENSITY: _hqOneDensity knows a terrain sheet by where it came from (a bitmap has no src)
+        tex._ew_src = u; _ewLiqTex(tex, String(url));   // THE ONE PIXEL DENSITY: _hqOneDensity knows a terrain sheet by where it came from (a bitmap has no src)
         var isJPEG = /\.jpe?g($|\?)/i.test(u) || u.indexOf('data:image/jpeg') === 0;
         if (THREE.RGBFormat !== undefined) tex.format = (isJPEG && !_ewGpu) ? THREE.RGBFormat : THREE.RGBAFormat;   // (11-22) the node renderer has no 8-bit RGB: _ewGpuSafeTextures
         var rec = _alTrack('texture', u);   // THE ASSET LEDGER: a gate waits for this sheet
@@ -4832,7 +4853,7 @@ const ThreeRenderer = (function () {
         }
         _terrainMatCache.set(ck, mats);
         for (var mi = 0; mi < mats.length; mi++) mats[mi]._ew_shared = true;
-        if (/^(calm_)?(ice|snow)/.test(topKey || '')) for (var mj = 0; mj < mats.length; mj++) mats[mj]._ew_liquid = true;   // THE LIQUIDS TAKE NO INK (three-post.js): ice smudged like the water (mondo 12-06)
+        if (_ewLiqKey(topKey || '')) for (var mj = 0; mj < mats.length; mj++) mats[mj]._ew_liquid = true;   // THE LIQUIDS TAKE NO INK (three-post.js): ice smudged like the water (mondo 12-06)
         return mats;
     }
 
@@ -5245,7 +5266,7 @@ const ThreeRenderer = (function () {
                 mats.push(_evTintMat(new THREE.MeshLambertMaterial(matOpts), style ? topKey : (sideKey || topKey)));   // 🧪 a liquid's sides wear its own sheet, so its own base tint
             }
         }
-        if (!isLava) for (var _lq = 0; _lq < mats.length; _lq++) mats[_lq]._ew_liquid = true;   // THE LIQUIDS TAKE NO INK (three-post.js): a raised block of liquid, its sides too
+        for (var _lq = 0; _lq < mats.length; _lq++) mats[_lq]._ew_liquid = true;   // THE LIQUIDS TAKE NO INK (three-post.js): a raised block of liquid, its sides too
         return mats;
     }
 
@@ -50970,6 +50991,7 @@ const ThreeRenderer = (function () {
             var bb = root._ew_bbox;
             var ex = (bb.max.x - bb.min.x) || 1, ey = (bb.max.y - bb.min.y) || 1, ez = (bb.max.z - bb.min.z) || 1;
             var s = (opts.fit === 'span') ? target / Math.max(ex, ez) : target / ey;
+            var _liqFile = _ewLiqName(String(url).split('#')[0]);
             function _mk() {
                 var rig = (tickers && opts.anim && root._ewRig) ? _oceanRigTake(tickers, /SeaWeed/i.test(url)) : false;
                 var m = rig ? THREE.SkeletonUtils.clone(root._ewRig.src) : root.clone(true);
@@ -50979,10 +51001,12 @@ const ThreeRenderer = (function () {
                     // pixel-art sprite art — ride the retro filter's models-only
                     // pixelation mask (ThreePost._renderPixelMask reads the flag).
                     n._ew_pixelate = true;
+                    if (_liqFile) n._ew_liquid = true;   // ONE RULE FOR EVERY LIQUID: a model of ice / snow / water (by its file's name)
                     if (!opts.matPick) return;
                     n.material = Array.isArray(n.material)
                         ? n.material.map(function (mm) { return opts.matPick(n, mm) || mm; })
                         : (opts.matPick(n, n.material) || n.material);
+                    if (_liqFile) { var _lm = Array.isArray(n.material) ? n.material : [n.material]; for (var _li = 0; _li < _lm.length; _li++) if (_lm[_li]) _lm[_li]._ew_liquid = true; }   // (the look too: a merged batch keeps the look, not the piece)
                 });
                 m.scale.setScalar(s);
                 m.position.x = -((bb.min.x + bb.max.x) * 0.5) * s;
@@ -82740,7 +82764,7 @@ const ThreeRenderer = (function () {
         var t, base = _hqTexByUrl[url];
         if (base) {
             t = new THREE.Texture();
-            t._ew_src = base._ew_src;   // THE ONE PIXEL DENSITY: the same file as its base
+            t._ew_src = base._ew_src; if (base._ew_liquid) t._ew_liquid = true;   // THE ONE PIXEL DENSITY: the same file as its base (ONE RULE FOR EVERY LIQUID: and as liquid)
             t._ew_alRec = base._ew_alRec; _alJoin(base._ew_alRec);
             /* ONE COPY ON THE GPU (2026-11-20, the phone's memory): a repeat of a sheet used to be its own texture with its own
                copy of the picture in video memory (the foyer held one wall sheet eleven times: 55 sheets, 460 MB, for a dozen
@@ -85373,7 +85397,7 @@ const ThreeRenderer = (function () {
            painted sheet by the same per-vertex weights the look itself blends with) it takes the grade alone: no bands, no line.
            _ew_liqPaint = { f: the floor is frozen, w: which of the 8 painted sheets are }; the style mask draws only that share. */
         (function () {
-            var re = /^(calm_)?(ice|snow)/, f = re.test(info.floor || '') ? 1 : 0, w = [0, 0, 0, 0, 0, 0, 0, 0], any = f;
+            var re = { test: _ewLiqKey }, f = re.test(info.floor || '') ? 1 : 0, w = [0, 0, 0, 0, 0, 0, 0, 0], any = f;
             pal.forEach(function (k, i) { if (re.test(k || '')) { w[i] = 1; any = 1; } });
             if (any) { m._ew_liquid = true; m._ew_liqPaint = { f: f, w: w }; }
         })();
@@ -110217,7 +110241,7 @@ const ThreeRenderer = (function () {
             var me = new THREE.Mesh(g, m); me.frustumCulled = false; me.name = 'hq_edge_ice'; grp.add(me); return me;
         };
         E.ice = [mk(P, UV, C, 12, 0x566b7e), mk(BP, BUV, BC, 40, 0x5d7c96)];
-        if (E.ice[0]) E.ice[0]._ew_liquid = true;   // THE LIQUIDS TAKE NO INK: the floes (the sea's own sheet of ice); the bergs keep their line
+        for (var _ei = 0; _ei < 2; _ei++) if (E.ice[_ei]) E.ice[_ei]._ew_liquid = true;   // THE LIQUIDS TAKE NO INK: the floes and the bergs alike (ONE RULE: all ice looks the same)
         E.iceN = [P.length / 9, BP.length / 9];
     }
     function _hqEdgeArm(H) {
@@ -118954,7 +118978,7 @@ const ThreeRenderer = (function () {
             if (em) { m.emissive = new THREE.Color(em.color); m.emissiveMap = tex; m.emissiveIntensity = em.intensity; }
             else m.emissive = new THREE.Color(0x111111);
             _evTintMat(m, key); m._ew_shared = true;
-            if (/^(calm_)?(ice|snow)/.test(key || '')) m._ew_liquid = true;   // THE LIQUIDS TAKE NO INK: a spell's / a storm's ice or snow sheet
+            if (_ewLiqKey(key || '')) m._ew_liquid = true;   // THE LIQUIDS TAKE NO INK: a spell's / a storm's ice or snow sheet
         } else { var bm = buildBoxMaterials(key, null); m = bm && bm[2]; }
         _fieldPatchSheetMats[key] = m;
         return m;

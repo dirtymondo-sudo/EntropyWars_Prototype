@@ -68350,6 +68350,7 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
             emissive: glow != null ? glow : 0x1a5f9e, emissiveIntensity: 0.55 });
         m.normalScale.set(0.7, 0.7);
         m.userData.wvReal = true;
+        m._ew_liquid = true;   // ONE RULE FOR EVERY LIQUID (three-post.js THE LIQUIDS TAKE NO INK): spell water is water
         return m;
     }
     /* the glossy water surface: lit, mirrored sky, ripple glints, half lit by itself; starts at opacity 0 like every
@@ -68364,9 +68365,10 @@ EFFECTS['sharedTidalSurge_impact_tile'] = {
         m.normalScale.set(0.55, 0.55);
         if (shade) m.vertexColors = true;
         m.userData.wvReal = true;
+        m._ew_liquid = true;   // ONE RULE FOR EVERY LIQUID (three-post.js THE LIQUIDS TAKE NO INK): spell water is water
         return m;
     }
-    function _wvSheetMat(tex, color) { return _pzSolid(color != null ? color : 0xffffff, tex, { side: THREE.DoubleSide, depthWrite: false }); }
+    function _wvSheetMat(tex, color) { var m = _pzSolid(color != null ? color : 0xffffff, tex, { side: THREE.DoubleSide, depthWrite: false }); m._ew_liquid = true; return m; }   // (ONE RULE FOR EVERY LIQUID)
     /* the shared skins flow: one clock for every water body on screen */
     function _wvFlow() {
         var now = performance.now();

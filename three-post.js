@@ -1355,11 +1355,14 @@ const ThreePost = (function () {
     var _maskMatNone = null, _liqKeep = [];
     /* a mesh's own tag too: _ew_liquid (the pack ice's floes), _ew_liquidFlow (a board's runoff slabs + waterfall columns), _ew_hqWater (a room's water, falls, culverts) */
     function _pixLiqMesh(n) { return !!(n._ew_liquid || n._ew_liquidFlow || n._ew_hqWater) || _pixIsLiquid(n.material); }
+    /* ONE RULE FOR EVERY WATER, LIQUID AND ICE (12-06): a look is liquid by its tag OR by the sheet it wears (three-renderer.js
+       _ewLiqTex tags every texture of a water / liquid / ice / snow file, and its shared source), whoever built the piece */
+    function _pixLiqTex(t) { return !!(t && (t._ew_liquid || (t.source && t.source._ew_liquid))); }
+    function _pixLiq1(k) { return !!(k && (k._ew_fluidTop || k._ew_liquid || _pixLiqTex(k.map) || _pixLiqTex(k.emissiveMap))); }
     function _pixIsLiquid(m) {
         if (!m) return false;
-        if (m._ew_fluidTop || m._ew_liquid) return true;
-        if (m.length) for (var i = 0; i < m.length; i++) { var k = m[i]; if (k && (k._ew_fluidTop || k._ew_liquid)) return true; }
-        return false;
+        if (m.length) { for (var i = 0; i < m.length; i++) if (_pixLiq1(m[i])) return true; return false; }
+        return _pixLiq1(m);
     }
     var PIX_SWEEP_MS = 0.15, PIX_SWEEP_MAX = 4096, PIX_PEND_CAP = 2048;
     var _pixDeskQ = null, _pixOverN = 1, _pixStampN = 0, _pixLastSc = null;
@@ -1396,7 +1399,7 @@ const ThreePost = (function () {
            _ewMaskListSetup). By the layer bits themselves, so a clone that kept its layers is in; a piece under a listed one is
            reached through it and not listed again. */
         /* THE LIQUIDS TAKE NO INK (see _styleLiquid): a mesh that wears a liquid surface is written down as it arrives */
-        if (n.isMesh && !n._ew_pixLiq && !C.dry && _pixLiqMesh(n)) { n._ew_pixLiq = true; n.layers.enable(PIX_LAYER_LIQ); _pixLiqL.push(n); }
+        if (n.isMesh && !n.isSkinnedMesh && !n._ew_pixLiq && !C.dry && _pixLiqMesh(n)) { n._ew_pixLiq = true; n.layers.enable(PIX_LAYER_LIQ); _pixLiqL.push(n); }
         var lm = n.layers.mask;
         if ((fl & 2) === 0 && (lm & _PIX_BS) !== 0 && !n.isScene) { if (!C.dedupe || C.LS.indexOf(n) < 0) C.LS.push(n); fl |= 2; }
         if ((fl & 4) === 0 && (lm & _PIX_BU) !== 0 && !n.isScene) { if (!C.dedupe || C.LU.indexOf(n) < 0) C.LU.push(n); fl |= 4; }
@@ -4997,7 +5000,7 @@ const ThreePost = (function () {
     /* the mask's look for one look of a liquid piece: the liquid look, the painted ground's own (below), or hidden */
     function _liqSlotMat(m, mesh, qM, all) {
         if (all) return qM;
-        if (!m || !(m._ew_fluidTop || m._ew_liquid)) return _maskMatNone;
+        if (!_pixLiq1(m)) return _maskMatNone;
         var LP = m._ew_liqPaint;
         if (!LP) return qM;
         var g = mesh.geometry, painted = !!(g && g.attributes && g.attributes.aPaintA && g.attributes.aPaintB && g.attributes.aPaintC);
