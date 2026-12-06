@@ -4832,6 +4832,7 @@ const ThreeRenderer = (function () {
         }
         _terrainMatCache.set(ck, mats);
         for (var mi = 0; mi < mats.length; mi++) mats[mi]._ew_shared = true;
+        if (/^ice/.test(topKey || '')) for (var mj = 0; mj < mats.length; mj++) mats[mj]._ew_liquid = true;   // THE LIQUIDS TAKE NO INK (three-post.js): ice smudged like the water (mondo 12-06)
         return mats;
     }
 
@@ -6507,6 +6508,7 @@ const ThreeRenderer = (function () {
                 if (style) opts.color = new THREE.Color(style.tint);
                 var m = new THREE.MeshLambertMaterial(opts);
                 m._ew_fallTexBase = base || null;
+                m._ew_liquid = true;   // THE LIQUIDS TAKE NO INK (three-post.js): a board's waterfall column
                 return m;
             };
             for (var wy = 0; wy < _bh; wy++) {
@@ -57205,6 +57207,7 @@ const ThreeRenderer = (function () {
         var style = _LIQUID_STYLES[key] || null, texKey = style ? style.base : key;
         var m = K.mat(texKey, style ? style.tint : (row.liquidColor != null ? row.liquidColor : 0xffffff), { lift: key === 'lava' ? 0.6 : 0.3 });
         if (key === 'lava') { m.emissive = new THREE.Color(0xff4411); m.emissiveIntensity = 0.5; m.emissiveMap = null; }
+        m._ew_liquid = true;   // THE LIQUIDS TAKE NO INK (three-post.js): the open sea / the moat's disc to the horizon
         return m;
     }
     /* THE CRATER FIX (2026-09-13): the ground / liquid disc under the island
@@ -85352,6 +85355,7 @@ const ThreeRenderer = (function () {
         var floorTex = _hzTex(info.floor) || _hzTex('grass_2'), cliffTex = _hzTex(info.cliff) || _hzTex('cliff') || floorTex, pathTex = _hzTex(info.path) || _hzTex('dirt_2') || floorTex;   // 2026-09-21: the fallback is the plain cliff sheet, never rock_wall_1's glyphs
         var m = new THREE.MeshPhongMaterial({ map: floorTex || null, color: 0xffffff, shininess: S.open ? 4 : 6, specular: S.open ? 0x0e0e0e : 0x161616, vertexColors: false });
         m._ew_triplanar = true;   // THE ONE PIXEL DENSITY: the field samples by world position (uTriTM = the sheet), never by its UVs
+        if (/^ice/.test(info.floor || '')) m._ew_liquid = true;   // THE LIQUIDS TAKE NO INK (three-post.js; mondo 12-06 "ice too"): a room floored in ice takes the grade alone on its ground (no bands, no line)
         var calmF = _calmKeyOf(info.floor), calmP = _calmKeyOf(info.path), calmC = _calmKeyOf(info.cliff);   // THE CALM LOOK: which sheet is calm here
         var calm = !!calmF;   // THE CALM GROUND: the sheets carry their own colour — no room floorColor, no sheet tints, no shine
         if (calm) { m.color.setHex(_CALM.floor); m.specular.setHex(0x050505); m.shininess = 2; m._ew_calm = true; }
@@ -88335,7 +88339,7 @@ const ThreeRenderer = (function () {
                     for (sd = -1; sd <= 1; sd += 2) { p2.push((c2x + px * sd * w / 2) * U, prof[i][1] * U, (c2z + pz * sd * w / 2) * U); u2.push((sd + 1) / 2 * Math.max(1, Math.round(w / 3.5)), -tt); }
                     if (i > 1) { var q0 = (i - 2) * 2; i2.push(q0, q0 + 2, q0 + 1, q0 + 1, q0 + 2, q0 + 3); } }
                 var g2 = new THREE.BufferGeometry(); g2.setAttribute('position', new THREE.Float32BufferAttribute(p2, 3)); g2.setAttribute('uv', new THREE.Float32BufferAttribute(u2, 2)); g2.setIndex(i2);
-                if (!_hqFallsBuild.mat) _hqFallsBuild.mat = new THREE.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false, opacity: 0.6, side: THREE.DoubleSide });
+                if (!_hqFallsBuild.mat) { _hqFallsBuild.mat = new THREE.MeshBasicMaterial({ map: st, transparent: true, depthWrite: false, opacity: 0.6, side: THREE.DoubleSide }); _hqFallsBuild.mat._ew_liquid = true; }   // THE LIQUIDS TAKE NO INK
                 var m2 = new THREE.Mesh(g2, _hqFallsBuild.mat); m2.renderOrder = 4; m2.name = 'hq:fall:streaks'; G.add(m2);
             }
             /* THE FOAM: a churned patch lying on the lower water, from the foot out */
@@ -88345,7 +88349,7 @@ const ThreeRenderer = (function () {
                 [[fx0, -1], [fx0, 1], [fx0 + fl, -1], [fx0 + fl, 1]].forEach(function (q) { p3.push((f.x + dx * q[0] + px * q[1] * (w / 2 + 0.3)) * U, yF * U, (f.z + dz * q[0] + pz * q[1] * (w / 2 + 0.3)) * U); });
                 var g3 = new THREE.BufferGeometry(); g3.setAttribute('position', new THREE.Float32BufferAttribute(p3, 3)); g3.setAttribute('uv', new THREE.Float32BufferAttribute(u3, 2)); g3.setIndex([0, 2, 1, 1, 2, 3]);
                 var fm = new THREE.MeshBasicMaterial({ map: ft, transparent: true, depthWrite: false, opacity: 0.7, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
-                var m3 = new THREE.Mesh(g3, fm); m3.renderOrder = 4; m3.name = 'hq:fall:foam'; G.add(m3); rec.foam = fm;
+                var m3 = new THREE.Mesh(g3, fm); m3.renderOrder = 4; m3.name = 'hq:fall:foam'; G.add(m3); rec.foam = fm; fm._ew_liquid = true;
             }
             list.push(rec); n++;
         });
@@ -110205,6 +110209,7 @@ const ThreeRenderer = (function () {
             var me = new THREE.Mesh(g, m); me.frustumCulled = false; me.name = 'hq_edge_ice'; grp.add(me); return me;
         };
         E.ice = [mk(P, UV, C, 12, 0x566b7e), mk(BP, BUV, BC, 40, 0x5d7c96)];
+        if (E.ice[0]) E.ice[0]._ew_liquid = true;   // THE LIQUIDS TAKE NO INK: the floes (the sea's own sheet of ice); the bergs keep their line
         E.iceN = [P.length / 9, BP.length / 9];
     }
     function _hqEdgeArm(H) {
@@ -118941,6 +118946,7 @@ const ThreeRenderer = (function () {
             if (em) { m.emissive = new THREE.Color(em.color); m.emissiveMap = tex; m.emissiveIntensity = em.intensity; }
             else m.emissive = new THREE.Color(0x111111);
             _evTintMat(m, key); m._ew_shared = true;
+            if (/^ice/.test(key || '')) m._ew_liquid = true;   // THE LIQUIDS TAKE NO INK: a spell's / a storm's ice sheet
         } else { var bm = buildBoxMaterials(key, null); m = bm && bm[2]; }
         _fieldPatchSheetMats[key] = m;
         return m;
@@ -118956,6 +118962,7 @@ const ThreeRenderer = (function () {
         f.polygonOffset = true; f.polygonOffsetFactor = -2; f.polygonOffsetUnits = -2;
         if (mat._ewNode) _ewNodeTag(f, mat._ewNode);
         if (mat._ew_gw) _gwInject(f);   // THE GROUND WINDOW (three's copy drops the hook)
+        if (mat._ew_liquid || mat._ew_fluidTop) f._ew_liquid = true;   // THE LIQUIDS TAKE NO INK (three's copy drops the tag): the ice sheet's faded rim
         f._ew_shared = true;
         _fieldPatchFadeMats[mk] = f;
         return f;
