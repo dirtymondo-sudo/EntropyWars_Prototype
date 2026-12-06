@@ -1349,6 +1349,15 @@ const ThreePost = (function () {
          · the whole read is kept for a scene's first mask, a desk that overflowed (a room being built) or sat unread.
        The old way, live: window.EW_MASK_SCAN_ALL = true. */
     var _PIX_BS = 1 << PIX_LAYER_SKIN, _PIX_BU = 1 << PIX_LAYER_UNIT;
+    /* THE LIQUIDS TAKE NO INK: the meshes that wear a liquid surface (three-renderer.js _buildFluidTopMat tags its material
+       _ew_fluidTop; _ew_liquid = any other liquid look), kept as they arrive; _liqLive = the ones in the scene being styled */
+    var PIX_LAYER_LIQ = 11, _pixLiqL = [], _liqLive = [], _maskMatLiq = null, _maskMatLiqFor = null;
+    function _pixIsLiquid(m) {
+        if (!m) return false;
+        if (m._ew_fluidTop || m._ew_liquid) return true;
+        if (m.length) for (var i = 0; i < m.length; i++) { var k = m[i]; if (k && (k._ew_fluidTop || k._ew_liquid)) return true; }
+        return false;
+    }
     var PIX_SWEEP_MS = 0.15, PIX_SWEEP_MAX = 4096, PIX_PEND_CAP = 2048;
     var _pixDeskQ = null, _pixOverN = 1, _pixStampN = 0, _pixLastSc = null;
     var _pixStat = { full: 0, fullNodes: 0, fullMs: 0, arrivals: 0, arrivalNodes: 0, sweepNodes: 0, rounds: 0, frames: 0 };
@@ -1383,6 +1392,8 @@ const ThreePost = (function () {
            renders can start from these few dozen pieces in place of walking the scene for them (three-renderer.js
            _ewMaskListSetup). By the layer bits themselves, so a clone that kept its layers is in; a piece under a listed one is
            reached through it and not listed again. */
+        /* THE LIQUIDS TAKE NO INK (see _styleLiquid): a mesh that wears a liquid surface is written down as it arrives */
+        if (n.isMesh && !n._ew_pixLiq && !C.dry && _pixIsLiquid(n.material)) { n._ew_pixLiq = true; n.layers.enable(PIX_LAYER_LIQ); _pixLiqL.push(n); }
         var lm = n.layers.mask;
         if ((fl & 2) === 0 && (lm & _PIX_BS) !== 0 && !n.isScene) { if (!C.dedupe || C.LS.indexOf(n) < 0) C.LS.push(n); fl |= 2; }
         if ((fl & 4) === 0 && (lm & _PIX_BU) !== 0 && !n.isScene) { if (!C.dedupe || C.LU.indexOf(n) < 0) C.LU.push(n); fl |= 4; }
@@ -1621,6 +1632,16 @@ const ThreePost = (function () {
                             sc.overrideMaterial = null;
                             _renderer.render(gmU.mesh, mc);   // the field alone (one mesh), not the scene
                         } finally { gmU.value.x = 0; }
+                    }
+                    /* 💧 THE LIQUIDS TAKE NO INK (see _styleLiquid): the liquid meshes alone (the kept list, never a walk of the scene
+                       on the node renderer), each writing its view depth where the grass writes its own; a body drawn above hides it */
+                    var qL = _styleLiquid(), qM = qL ? _liqMaskMat() : null;
+                    if (qM) {
+                        mc.layers.set(PIX_LAYER_LIQ);
+                        sc.overrideMaterial = qM;
+                        _renderer._ew_maskList = qL; _renderer._ew_maskListSc = sc;
+                        try { _renderer.render(sc, mc); } finally { _renderer._ew_maskList = null; }
+                        sc.overrideMaterial = null;
                     }
                     /* 💗 THE NEON TAKES NO INK (see _styleNeon): her hidden parts alone, in the no-ink colour, each drawn by itself
                        (its own layer: none of its twins or tubes), never a walk of the scene */
@@ -4015,7 +4036,7 @@ const ThreePost = (function () {
         if (_bloomPass && _bloomPass.enabled) { P.bS.value = Math.max(0, _bloomPass.strength); P.bR.value = Math.max(0, Math.min(1, _bloomPass.radius)); P.bT.value = _bloomPass.threshold; }
         P.cineOn.value = (_cinematicPass && _cinematicPass.enabled) ? 1 : 0;
         P.retroOn.value = (_retroPass && _retroPass.enabled) ? 1 : 0;
-        P.st.mode.value = _styleMode(); P.st.inkW.value = _styleInkPx(); var _smt = _styleMaskTex(); P.st.unitK.value = _smt ? _styleUnitK() : 1; P.st.grass.value = (_smt && (_styleGrassU() || _styleNeon())) ? 1 : 0; P.st.ink.value = +_style.ink || 0; P.st.bands.value = +_style.bands || 0; P.st.amount.value = (_style.amount === undefined) ? 1 : +_style.amount; var _spl = _stylePal(); P.st.palSh.value.set(_spl.sh[0], _spl.sh[1], _spl.sh[2]); P.st.palHi.value.set(_spl.hi[0], _spl.hi[1], _spl.hi[2]);
+        P.st.mode.value = _styleMode(); P.st.inkW.value = _styleInkPx(); var _smt = _styleMaskTex(); P.st.unitK.value = _smt ? _styleUnitK() : 1; P.st.grass.value = (_smt && (_styleGrassU() || _styleNeon() || _styleLiquid())) ? 1 : 0; P.st.ink.value = +_style.ink || 0; P.st.bands.value = +_style.bands || 0; P.st.amount.value = (_style.amount === undefined) ? 1 : +_style.amount; var _spl = _stylePal(); P.st.palSh.value.set(_spl.sh[0], _spl.sh[1], _spl.sh[2]); P.st.palHi.value.set(_spl.hi[0], _spl.hi[1], _spl.hi[2]);
         if (e.raySrc) e.raySrc.autoUpdate = P.cineOn.value > 0.5 && P.U.cu.uRays.value > 0.001;   // THE RAY SOURCE: drawn only while the rays are on
         var mt = P.U.ru.tMask.value; P.maskTex.value = mt || _smt || P.ph;
         var ac = r.autoClear;
@@ -4937,9 +4958,59 @@ const ThreePost = (function () {
         for (var o = n; o; o = o.parent) { if (o.visible === false) return false; if (!o.parent) return o === sc; }
         return false;
     }
+    /* 💧 THE LIQUIDS TAKE NO INK (2026-12-06, mondo: "the ink pass makes liquids look really weird like all smudged"): the five
+       light bands cut a liquid's fine moving ripples (two scrolling sheets, the caustic web, the glints) into flat blotches that
+       crawl with the waves, and the line drew along them. The mask now carries every liquid surface's own view depth in green +
+       blue, as it carries the grass's (a hair nearer: the swell), so a pixel whose scene lies at or behind the liquid takes the
+       grade alone: no bands, no line. A body, a rock or a wall in front of the liquid is nearer and keeps both; a see-through
+       sheet (spell water, runoff) frees the ground seen through it. A liquid = a mesh wearing a material tagged _ew_fluidTop
+       (three-renderer.js _buildFluidTopMat: tiles, moats, seas, pools, the room's water, spell sheets) or _ew_liquid, written
+       down by the mask's own scan as it arrives (_pixNode). Costs one more draw of those meshes at half size while Grade + Ink
+       is on. Old look back, live: window.EW_INK_ON_LIQUID = true. */
+    function _liqScan(sc) {
+        _liqLive.length = 0;
+        if (typeof window === 'undefined' || window.EW_INK_ON_LIQUID || _styleMode() <= 1 || !sc) return;
+        for (var i = _pixLiqL.length - 1; i >= 0; i--) {
+            var n = _pixLiqL[i], q = n, d = 0;
+            while (q.parent && d++ < 64) q = q.parent;
+            if (!q.isScene || !_pixIsLiquid(n.material)) { n._ew_pixLiq = false; try { n.layers.disable(PIX_LAYER_LIQ); } catch (e) {} _pixLiqL.splice(i, 1); continue; }   // left, or dried: an arrival writes it down again
+            if (q === sc) _liqLive.push(n);
+        }
+    }
+    function _styleLiquid() { return (_liqLive.length && !(typeof window !== 'undefined' && window.EW_INK_ON_LIQUID) && _styleMode() > 1) ? _liqLive : null; }
+    /* the mask's look of a liquid: its view depth as log2(1 + 0.97 z) / 20 in green + blue (the grass's code, sGm / gmf read both) */
+    function _liqMaskMat() {
+        if (!_renderer) return null;
+        if (_maskMatLiq && _maskMatLiqFor === _renderer) return _maskMatLiq;
+        var m = null;
+        try {
+            if (_renderer.isWebGPURenderer) {
+                var G = _ng && _ng.G, T = _ng && _ng.T;
+                if (!G || !T || !G.MeshBasicNodeMaterial) return null;   // the node chain is not up yet: no liquid mask this frame
+                m = new G.MeshBasicNodeMaterial();
+                var gz = T.varying(T.positionView.z.negate().mul(0.97));
+                var zt = T.clamp(T.log2(T.max(gz, 0).add(1)).div(20), 0, 1).mul(255);
+                m.outputNode = T.vec4(0, T.floor(zt).div(255), T.fract(zt), 1);
+                m.lights = false;
+            } else {
+                m = new THREE.ShaderMaterial({
+                    vertexShader: 'varying float vLz;\nvoid main() {\n  vec4 p = vec4(position, 1.0);\n#ifdef USE_INSTANCING\n  p = instanceMatrix * p;\n#endif\n  vec4 mv = modelViewMatrix * p; vLz = -mv.z * 0.97; gl_Position = projectionMatrix * mv;\n}',
+                    fragmentShader: 'varying float vLz;\nvoid main() { float zt = clamp(log2(max(vLz, 0.0) + 1.0) / 20.0, 0.0, 1.0) * 255.0; gl_FragColor = vec4(0.0, floor(zt) / 255.0, fract(zt), 1.0); }'
+                });
+            }
+            m.side = THREE.DoubleSide; m.fog = false; m.toneMapped = false;
+        } catch (e) { try { console.warn('[ThreePost] the liquid mask look failed', e); } catch (e2) {} m = null; }
+        _maskMatLiq = m; _maskMatLiqFor = m ? _renderer : null;
+        return m;
+    }
     function _styleMaskFor(cam, sc, panes) {
         _styleFrame++;
-        if ((_styleUnitK() <= 1 && !_styleGrassU() && !_styleNeon()) || !cam) return;
+        _liqScan(sc || _scene);
+        if ((_styleUnitK() <= 1 && !_styleGrassU() && !_styleNeon() && !_styleLiquid()) || !cam) {
+            /* no mask this frame: the scan that writes the liquids down still reads its arrivals, so the first pool is seen */
+            if (cam && _styleMode() > 1 && !(typeof window !== 'undefined' && window.EW_INK_ON_LIQUID)) { try { _pixScanFor(sc || _scene, performance.now()); } catch (e) {} }
+            return;
+        }
         /* the retro pass drew it this frame. (Its old sign was "_styleMaskAt is the last frame", which the style's own draw of
            the last frame set as well: the mask was drawn once and then held, a still picture of the first frame, so the bold
            line sat where the bodies had stood. Found 11-12 when the grass's mask never moved with the camera.) */
@@ -4947,7 +5018,7 @@ const ThreePost = (function () {
         if (byRetro && _maskRT) { _styleMaskAt = _styleFrame; return; }
         if (_renderPixelMask(cam, sc || null, panes || null, true)) _styleMaskAt = _styleFrame;   // THE UNIT MASK: the units alone
     }
-    function _styleMaskTex() { return (_styleMaskAt === _styleFrame && _maskRT && (_styleUnitK() > 1 || _styleGrassU() || _styleNeon())) ? _maskRT.texture : null; }
+    function _styleMaskTex() { return (_styleMaskAt === _styleFrame && _maskRT && (_styleUnitK() > 1 || _styleGrassU() || _styleNeon() || _styleLiquid())) ? _maskRT.texture : null; }
     function _styleCam() { return (_ssaoPass && _ssaoPass.camera) || null; }
     /* the classic chains' uniforms, written at the pass's own draw */
     function _styleSync(u, w, h, cam, depthTex) {
@@ -4955,7 +5026,7 @@ const ThreePost = (function () {
         if (m > 1 && (!depthTex || !cam)) m = (m === 3) ? 0 : 1;   // no depth to read: the grade alone (the ink alone: nothing)
         u.uMode.value = m; u.tDepth.value = depthTex || null;
         u.uRes.value.set(Math.max(1, w), Math.max(1, h));
-        u.uInkW.value = _styleInkPx(); var _smt = _styleMaskTex(); u.tMask.value = _smt; u.uUnitK.value = _smt ? _styleUnitK() : 1; u.uGrass.value = (_smt && (_styleGrassU() || _styleNeon())) ? 1 : 0; u.uInk.value = +_style.ink || 0; u.uBands.value = +_style.bands || 0; u.uAmount.value = (_style.amount === undefined) ? 1 : +_style.amount; _stylePalSync(u);
+        u.uInkW.value = _styleInkPx(); var _smt = _styleMaskTex(); u.tMask.value = _smt; u.uUnitK.value = _smt ? _styleUnitK() : 1; u.uGrass.value = (_smt && (_styleGrassU() || _styleNeon() || _styleLiquid())) ? 1 : 0; u.uInk.value = +_style.ink || 0; u.uBands.value = +_style.bands || 0; u.uAmount.value = (_style.amount === undefined) ? 1 : +_style.amount; _stylePalSync(u);
         if (cam) { u.uNearFar.value.set(cam.near || 0.1, cam.far || 1000); u.uOrtho.value = cam.isOrthographicCamera ? 1 : 0; u.uP00.value = cam.projectionMatrix.elements[0] || 1; }
     }
     function _stylePalSync(u) { var p = _stylePal(); if (u.uPalSh) u.uPalSh.value.set(p.sh[0], p.sh[1], p.sh[2]); if (u.uPalHi) u.uPalHi.value.set(p.hi[0], p.hi[1], p.hi[2]); }
@@ -5307,6 +5378,7 @@ const ThreePost = (function () {
         }
         if (_maskRT) { _maskRT.dispose(); _maskRT = null; _maskW = _maskH = 0; }
         if (_maskMatSkin) { _maskMatSkin.dispose(); _maskMatSkin = null; }
+        if (_maskMatLiq) { try { _maskMatLiq.dispose(); } catch (e) {} _maskMatLiq = null; _maskMatLiqFor = null; }
         if (_maskMatStatic) { _maskMatStatic.dispose(); _maskMatStatic = null; }
         if (_retroPass) {
             _retroPass.material.uniforms['tMask'].value = null;

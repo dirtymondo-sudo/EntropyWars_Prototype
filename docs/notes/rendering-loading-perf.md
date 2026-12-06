@@ -1767,6 +1767,19 @@ scenes (/mnt/project-files/shader-style-20261112/); he picked 1 (the grade) + 2 
   silhouettes. Now a flag (`_styleMaskRetro`) the retro pass sets. Seen: Training Room on the pmndrs chain and the node renderer's
   WebGL 2 backend, Fairy Forest on node WebGL 2 (proof /mnt/project-files/grass-ink-20261112/). NOT seen: real WebGPU / his Mac,
   the legacy composer, split-screen panes, rigged units standing in the grass (headless drew sprites).
+- THE LIQUIDS TAKE NO INK (12-06, mondo on the Threshold board, Firefox WebGPU: "the ink pass makes liquids look really weird like all
+  smudged"): the five light bands cut a liquid's fine moving ripples (two scrolling sheets, the caustic web, the glints) into flat
+  blotches that crawl with the waves. Same cure as the grass: the style mask (`_renderPixelMask`) draws every liquid mesh once more with
+  one look of its own (`_liqMaskMat`: view depth as log2(1 + 0.97 z) / 20 in green + blue, the grass's code, a hair nearer for the
+  swell), and the style pass (`sGm` / `gmf`, unchanged) gives a pixel whose scene lies at or behind the liquid the grade alone: no
+  bands, no line. A body, rock or wall in front keeps both; a see-through sheet (spell water, runoff) frees the ground seen through it.
+  A liquid = a mesh wearing a material tagged `_ew_fluidTop` (three-renderer.js `_buildFluidTopMat`: tiles, moats, seas, pools, room
+  water, spell sheets) or `_ew_liquid` (tag any other liquid look with it). The mask's own scan writes them down as they arrive
+  (`_pixNode` -> `_pixLiqL`, layer 11; no scene walk on the node renderer: the kept list rides `_ew_maskList`); `_liqScan` drops the ones
+  that left or dried each frame. A water tile's box is masked whole (its sides too). Old look back, live: `window.EW_INK_ON_LIQUID = true`.
+  Seen: Mount Shasta's pond on real WebGPU (Chromium, SwiftShader) and on the classic WebGL chain, old / new / grade only side by side
+  (project files `ink-liquids/`). NOT seen: his Mac, the Threshold with spell water (the cloud builds its sheets too slowly to judge),
+  the world disc's sea (`_wdLiquidMat`, a plain sheet: not tagged), waterfalls, the legacy composer.
 - THE WHOLE STEP (11-12, mondo: "there are these black screen tears now" in the Main Hall; two shots, dashed black bars across the far
   floor, on the same screen rows in both): the ink's depth reads sat a FRACTION of a texel out (Thin on a Retina screen = 1.5 texels =
   the seam between two texels). Depth is read nearest, so on some rows the up read snapped a texel farther than the down read, a flat
