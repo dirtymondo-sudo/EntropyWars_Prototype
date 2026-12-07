@@ -703,13 +703,41 @@ const ThreeRenderer = (function () {
        whose squares are bigger than the battle tile draws its bodies at their real size, 1.75 m / the square's metres of a tile
        (_bodyScaleLatch at activate, 1 again at deactivate) — the room round the board is already drawn at ts / C per metre */
     var UNIT_SPRITE_SIZE_RATIO = 1.0;
+    /* THE BIG BODIES (2026-12-07, mondo: "the characters read way too small on screen" since the 3.5 m squares; his pick: the closer
+       camera + bodies 1.4x in battle). On a board of bigger squares a body is drawn data.js HQ_ARENA_RULES.bodyBoost times its real
+       size (never over one square a tile of height): UNIT_SPRITE_SIZE_RATIO = UNIT_SQUARE_K x the boost, so everything sized by the
+       body (the gun, the mount, the grave, the plate, the close-ups) grows with it. UNIT_SQUARE_K = the battle tile / the square with
+       NO boost: what is really about the SQUARE's metres (the walk's pace, battle.js's framings) reads that one (ThreeRenderer.squareScale).
+       THE CAP: a body whose drawn footprint would pass bodyBoostFit of a square (a car, a hydra) is boosted only as far as it fits,
+       never under its real size; the cap is measured once at its model's load and kept on its def (_ewCapC), re-applied every fight.
+       1.75 m boards, the menus and the HQ: no boost. Kill switches: window.EW_NO_BODY_BOOST, window.EW_NO_BODY_CAP. */
+    var UNIT_SQUARE_K = 1.0, UNIT_BODY_BOOST = 1.0, _bodyCapDefs = [];
+    function _bodyCapApply() {
+        for (var i = 0; i < _bodyCapDefs.length; i++) { var d = _bodyCapDefs[i]; d.heightRatio = d._ewHr0 * (UNIT_BODY_BOOST > 1 ? d._ewCapC : 1); }
+    }
+    /* the cap for one def, from its model's own box (x / z in model units, s = the scale it would be drawn at) -> the factor (1 = fits) */
+    function _bodyCapFor(def, wide, s, ts) {
+        if (!(UNIT_BODY_BOOST > 1) || !def || def._ewCapC !== undefined || (typeof window !== 'undefined' && window.EW_NO_BODY_CAP)) return 1;
+        var fit = 0.95; try { if (typeof HQ_ARENA_RULES !== 'undefined' && +HQ_ARENA_RULES.bodyBoostFit > 0) fit = +HQ_ARENA_RULES.bodyBoostFit; } catch (e) {}
+        var lim = ts * fit, w = wide * s;
+        if (!(w > lim)) return 1;
+        var c = Math.max(1 / UNIT_BODY_BOOST, lim / w);
+        if (c > 0.995) return 1;
+        def._ewHr0 = def.heightRatio || 1; def._ewCapC = c; _bodyCapDefs.push(def); def.heightRatio = def._ewHr0 * c;
+        return c;
+    }
     function _bodyScaleLatch() {
-        var k = 1;
+        var k = 1, boost = 1;
         try {
             var R = _hqBattleRoom(), tile = (typeof HQ_CAVE_CELL !== 'undefined' && HQ_CAVE_CELL > 0) ? HQ_CAVE_CELL : 1.75;
-            if (R && R.T && R.T.C > tile + 1e-6) k = tile / R.T.C;
-        } catch (e) { k = 1; }
-        UNIT_SPRITE_SIZE_RATIO = k;
+            if (R && R.T && R.T.C > tile + 1e-6) {
+                k = tile / R.T.C;
+                if (!(typeof window !== 'undefined' && window.EW_NO_BODY_BOOST) && typeof HQ_ARENA_RULES !== 'undefined' && +HQ_ARENA_RULES.bodyBoost > 1) boost = Math.min(+HQ_ARENA_RULES.bodyBoost, 1 / k);
+            }
+        } catch (e) { k = 1; boost = 1; }
+        UNIT_SQUARE_K = k; UNIT_BODY_BOOST = boost;
+        UNIT_SPRITE_SIZE_RATIO = k * boost;
+        _bodyCapApply();
     }
     const SELECTED_RING_OFFSET = 0.8;
 
@@ -28940,6 +28968,8 @@ const ThreeRenderer = (function () {
             // Same on-board height as the sprite slabs (128px art = 1 tile).
             var target = ts * UNIT_SPRITE_SIZE_RATIO * (def.heightRatio || 1);
             var s = target / h;
+            /* THE BIG BODIES, THE CAP: a body too wide for its square is boosted only as far as it fits (kept on the def) */
+            try { var _capC = _bodyCapFor(def, Math.max(bb.max.x - bb.min.x, bb.max.z - bb.min.z), s, ts); if (_capC < 1) { target *= _capC; s = target / h; } } catch (_ce) {}
             var inner = new THREE.Group();
             inner.rotation.y = def.yawOffset || 0;
             // the drawn footprint's half sizes (getUnitFootprint: the menu camera fits a long body — a car — whole)
@@ -41082,9 +41112,9 @@ const ThreeRenderer = (function () {
         // the eye could follow the path; still brisk, just trackable.
         var perTile = Math.max(155, 215 - segs * 10);
         /* THE BIG SQUARES (2026-10-28): a square of 3.5 m is twice the ground — the body runs it at its own pace, never a skate */
-        if (UNIT_SPRITE_SIZE_RATIO > 0 && UNIT_SPRITE_SIZE_RATIO < 1) perTile = perTile / UNIT_SPRITE_SIZE_RATIO;
+        if (UNIT_SQUARE_K > 0 && UNIT_SQUARE_K < 1) perTile = perTile / UNIT_SQUARE_K;   // (the SQUARE's metres, not the body's: THE BIG BODIES)
         var walkTs = 0;
-        if (opts && opts.mps > 0) { var mSq = 1.75 / Math.max(0.1, UNIT_SPRITE_SIZE_RATIO || 0.5); perTile = mSq / opts.mps * 1000; walkTs = Math.max(0.3, Math.min(1.7, opts.mps / 1.4)); }
+        if (opts && opts.mps > 0) { var mSq = 1.75 / Math.max(0.1, UNIT_SQUARE_K || 0.5); perTile = mSq / opts.mps * 1000; walkTs = Math.max(0.3, Math.min(1.7, opts.mps / 1.4)); }
         var totalMs = perTile * segs;
         var _isFlying = (typeof canFly === 'function' && typeof isUnitAirborne === 'function')
             ? (canFly(unit) && isUnitAirborne(unit)) : false;
@@ -64537,6 +64567,7 @@ const ThreeRenderer = (function () {
         try { if (typeof _fieldGroundFog !== 'undefined' && _fieldGroundFog) { _fieldGroundFog = false; _ewHeightFogSet(0, 1, 0, 0); } if (typeof _fieldGroundArmed !== 'undefined') { _fieldGroundArmed = false; _fieldGroundCache.key = null; _fieldGroundCache.G = null; } } catch (e) {}
         try { if (typeof _fieldDeformRestore === 'function') _fieldDeformRestore(); } catch (e) {}
         UNIT_SPRITE_SIZE_RATIO = 1.0;   // THE BIG SQUARES: the menus / the HQ draw bodies at a tile
+        UNIT_SQUARE_K = 1.0; UNIT_BODY_BOOST = 1.0; try { _bodyCapApply(); } catch (e) {}   // THE BIG BODIES: no boost, no cap off the board
         try { if (typeof _arenaLatchId !== 'undefined') _arenaLatchId = null; } catch (e) {}   // THE ARENAS (E8): the latch leaves with the fight   // THE DEFORM: the room's floor back to its data before the room is dropped
         try { if (typeof _bfogLeave === 'function') _bfogLeave(); } catch (e) {}   // THE BOARD FOG: handed to the walk (eased out there), else cleared
         try { if (typeof _fieldGroundRelease === 'function') _fieldGroundRelease(); } catch (e) {}   // THE SEAMLESS FIELD rev 3: the room's fog / rig / AO / ceiling leave with the fight
@@ -126975,6 +127006,8 @@ const ThreeRenderer = (function () {
         unitSurfaceY, tileTopY, surfaceYAt,
         /* THE BIG SQUARES: a body's height in tiles on this board (1; 0.5 on the Strip's 3.5 m squares) — the VFX torso, the cinematic boom */
         bodyScale: function () { return UNIT_SPRITE_SIZE_RATIO; },
+        squareScale: function () { return UNIT_SQUARE_K; },   // THE BIG BODIES: the battle tile / the square, without the bodies' boost
+        bodyBoost: function () { return UNIT_BODY_BOOST; },
 
         /* Raw voxel-z → world-Y (no smoothing/stair lifts) — jump previews
            convert jumpArcApex heights with this. */

@@ -35080,8 +35080,23 @@
            the bigger squares read as the room between them. 1 on every other board (three-renderer.js bodyScale). The hand zoom, the
            full-map overview and the Move / aim fits (they frame the reach in squares) are untouched. */
         function _framingBodyK() {
-            try { if (typeof ThreeRenderer !== 'undefined' && ThreeRenderer.isActive && ThreeRenderer.isActive() && ThreeRenderer.bodyScale) { const k = +ThreeRenderer.bodyScale(); if (k > 0 && k < 1) return k; } } catch (e) {}
+            /* THE BIG BODIES (2026-12-07): the framing reads the SQUARE's scale (the bodies' boost must not push the camera back out)
+               and stands HQ_ARENA_RULES.frameClose closer on the big squares. Kill switch: window.EW_NO_FRAME_CLOSE. */
+            try {
+                if (typeof ThreeRenderer !== 'undefined' && ThreeRenderer.isActive && ThreeRenderer.isActive() && ThreeRenderer.bodyScale) {
+                    const k = +(ThreeRenderer.squareScale ? ThreeRenderer.squareScale() : ThreeRenderer.bodyScale());
+                    if (k > 0 && k < 1) { const c = (!window.EW_NO_FRAME_CLOSE && typeof HQ_ARENA_RULES !== 'undefined' && +HQ_ARENA_RULES.frameClose > 0.3 && +HQ_ARENA_RULES.frameClose <= 1) ? +HQ_ARENA_RULES.frameClose : 1; return k * c; }
+                }
+            } catch (e) {}
             return 1;
+        }
+        function _bigSquares() { try { return typeof ThreeRenderer !== 'undefined' && ThreeRenderer.isActive && ThreeRenderer.isActive() && ThreeRenderer.squareScale && +ThreeRenderer.squareScale() < 1; } catch (e) { return false; } }
+        /* THE LOW PICK VIEW (2026-12-07, THE BIG BODIES): the Move / aim view is no longer the near-overhead (a standing body seen
+           from above was ~10 px on a 3.5 m board, ~15 px on a 1.75 m one): it pitches to HQ_ARENA_RULES.pickTilt, the range fit
+           solved at that pitch (every lit square still on screen). Every board. Kill switch: window.EW_NO_LOW_PICK. */
+        function _pickTilt() {
+            try { if (!window.EW_NO_LOW_PICK && typeof HQ_ARENA_RULES !== 'undefined' && +HQ_ARENA_RULES.pickTilt >= TILE_PICK_TILT && +HQ_ARENA_RULES.pickTilt <= 60) return +HQ_ARENA_RULES.pickTilt; } catch (e) {}
+            return TILE_PICK_TILT;
         }
         function computeZoomForVisibleTiles(targetRows) {
             const { ts, gap, parentH } = _zoomMemoRefreshKey();
@@ -35134,7 +35149,7 @@
                     && typeof ThreeCamera !== 'undefined' && ThreeCamera.getBaseDist) {
                     const bd = ThreeCamera.getBaseDist();
                     const f = (ThreeCamera.getFOV ? ThreeCamera.getFOV() : 45) * Math.PI / 360;
-                    const t = TILE_PICK_TILT * Math.PI / 180;
+                    const t = _pickTilt() * Math.PI / 180;
                     const cam3 = ThreeCamera.getCamera ? ThreeCamera.getCamera() : null;
                     const aspect = (cam3 && cam3.aspect) || (16 / 9);
                     // ground reach from the focal, per unit of eye distance: toward the near edge, the far edge, the sides
@@ -35145,7 +35160,7 @@
                     if (bd > 0 && k > 0.05) return Math.max(0.15, Math.min(10.0, bd * k / half));
                 }
             } catch (e) {}
-            return _zoomForVisibleTilesAtTilt(Math.max(7, 2 * half / ts), TILE_PICK_TILT);
+            return _zoomForVisibleTilesAtTilt(Math.max(7, 2 * half / ts), _pickTilt());
         }
         /* THE RANGE FIT (2026-10-14, mondo: "the camera still zooms out to much when i select the move button. It doesnt
            need to zoom out to view the whole damn map. Zooming out just enough to see the movement range or spell range
@@ -35174,7 +35189,7 @@
                 const ts = CONFIG.tileSize || BASE_TILE;
                 const tanV = Math.tan((ThreeCamera.getFOV ? ThreeCamera.getFOV() : 45) * Math.PI / 360);
                 const tanH = tanV * ((cam3 && cam3.aspect) || (16 / 9));
-                const t = TILE_PICK_TILT * Math.PI / 180;
+                const t = _pickTilt() * Math.PI / 180;
                 // leaving a menu two-shot: the move lands on the tactical yaw (camera.moveTo)
                 const yawDeg = camera._menuShot ? camera._menuShot.home.yaw
                     : (Number.isFinite(camera._tyaw) ? camera._tyaw : (camera.yaw || 0));
@@ -35457,7 +35472,7 @@
                    focal), so the view landed steeper and ~1.5x further out than the fit. Ask the board rig what it would
                    lift at the solved pose: when it would, solve again at the steeper tilt the lift lands on, which the
                    crane then leaves alone (the same sight line), so the fit is what the screen shows. */
-                let sol = solveAt(TILE_PICK_TILT);
+                let sol = solveAt(_pickTilt());
                 if (!sol) return null;
                 const liftOf = (o) => (ThreeCamera.boardLiftAt ? (+ThreeCamera.boardLiftAt(o.camX, o.camY, o.fy, o.d, o.tilt, yawDeg) || 0) : 0);
                 for (let it = 0; it < 4; it++) {
@@ -35501,7 +35516,7 @@
                     const f2 = u ? ((fr.opts && fr.opts.clearDrop && _clearDropFrame(u, tiles, fr.opts)) || _tilePickFrame(u, tiles, null, fr.opts)) : null;
                     if (!f2) return;
                     f2.zoom = _refitZoom(fr.zoom, f2.zoom);   // THE REFIT ONLY WIDENS
-                    camera.moveTo({ x: f2.x, y: f2.y, zoom: f2.zoom, tilt: Number.isFinite(f2.tilt) ? f2.tilt : TILE_PICK_TILT, duration: 360, easing: 'easeInOut',
+                    camera.moveTo({ x: f2.x, y: f2.y, zoom: f2.zoom, tilt: Number.isFinite(f2.tilt) ? f2.tilt : _pickTilt(), duration: 360, easing: 'easeInOut',
                         _allowZoomChange: true, _bypassCap: true, _fogAllowed: true });
                     _tilePickArmRefit(u, tiles, f2);
                 }
@@ -35522,7 +35537,7 @@
             camera.moveTo({
                 x: _fr ? _fr.x : unit.x, y: _fr ? _fr.y : unit.y, zoom,
                 // Same over-the-map overhead as the Move framing (THE CLEAR DROP may pitch it steeper, clear of the crane).
-                tilt: (_fr && Number.isFinite(_fr.tilt)) ? _fr.tilt : TILE_PICK_TILT,
+                tilt: (_fr && Number.isFinite(_fr.tilt)) ? _fr.tilt : _pickTilt(),
                 duration: 380, easing: 'easeInOut',
                 _allowZoomChange: true, _bypassCap: true, _fogAllowed: true
             });
@@ -73392,7 +73407,7 @@
                                 const _pkAll = _pkTiles.concat([{ x: _pk.x, y: _pk.y }]);
                                 const _pkFr = _tilePickFrame(unit, _pkAll);
                                 if (_pkFr) {
-                                    camera.moveTo({ x: _pkFr.x, y: _pkFr.y, zoom: _pkFr.zoom, tilt: TILE_PICK_TILT, duration: 380, easing: 'easeInOut',
+                                    camera.moveTo({ x: _pkFr.x, y: _pkFr.y, zoom: _pkFr.zoom, tilt: _pickTilt(), duration: 380, easing: 'easeInOut',
                                         _allowZoomChange: true, _bypassCap: true, _fogAllowed: true });
                                     _tilePickArmRefit(unit, _pkAll, _pkFr);
                                 }
@@ -74586,7 +74601,7 @@
                     // PRESET tilt (40) — identical to the default resting view,
                     // so "entering Move" changed nothing but zoom and the
                     // tactical view read as the camera barely reacting.
-                    tilt: TILE_PICK_TILT,
+                    tilt: _pickTilt(),
                     zoom: _mvZoom,
                     duration: 420, easing: 'easeInOut', _fogAllowed: true,
                     _allowZoomChange: true, _bypassCap: true
@@ -76743,14 +76758,16 @@
            the presets go) gets it back the moment their unit's walk ends: the pitch and zoom every turn start lands on.
            The default views keep the old behaviour. Camera only, the viewer's own (a guest's walk ends through the
            same flag on its own screen). Kill switch: window.EW_NO_CLOSE_VIEW = true. */
-        function _ownViewReturn() {
+        function _ownViewReturn(uid) {
             if (typeof window !== 'undefined' && window.EW_NO_CLOSE_VIEW) return;
             if (state.phase !== 'battle' || state.cameraDisabled || state.winner || state._fullMapOverview) return;
             if (state.actionMode || state._userPanning || state._userOrbiting) return;
             if (camera._cineShotId != null || camera._tpsHold || camera._menuShot || camera._cineTps) return;
             const rest = Math.min(camera._restTilt ?? DEFAULT_BOARD_TILT, REST_TILT_MAX);
-            if (!(isUserZoomEngaged() || rest > OWN_VIEW_TILT)) return;
-            const u = state.units.find(x => x.id === _walkAnimUnitId && !x.dead);
+            /* THE BIG BODIES (2026-12-07): every view comes back on every board, the default ones too (the pick view left the
+               bodies small for the rest of the turn). Kill switch: window.EW_NO_PICK_RETURN. */
+            if (!(isUserZoomEngaged() || rest > OWN_VIEW_TILT || !window.EW_NO_PICK_RETURN)) return;
+            const u = state.units.find(x => x.id === (uid != null ? uid : _walkAnimUnitId) && !x.dead);
             if (!u || u.id !== state._blitzActiveUnitId || _cameraActingSideIsAuto()) return;
             if (state.controllers?.[u.player] !== CTRL.LOCAL || u.player !== getViewerPlayer() || !_fogCamAllSeen(u)) return;
             const zoom = capTurnFrameZoom(u, getRestZoom());
@@ -76758,6 +76775,29 @@
             camera.moveTo({ x: u.x, y: u.y, zoom, tilt: rest, duration: 450, easing: 'easeInOut',
                 _allowZoomChange: true, _bypassCap: true, _fogAllowed: true });
         }
+
+        /* THE PICK'S WAY BACK (2026-12-07, THE BIG BODIES): backing out of a Move / aim pick (Escape, right click, BACK) left the
+           camera in the far pick view until the next turn start (measured: still there 3 s later). When an armed mode ends
+           with nothing cast and no walk, the turn view comes back (_ownViewReturn's own guards: no cinematic, no
+           hand on the camera, the viewer's own unit, in sight). Viewer-local camera: a guest's own pick returns on its own screen. */
+        let _pickModeWas = null, _pickBackTimer = null;
+        function _pickBackWatch() {
+            const m = state.actionMode || null;
+            if (m === _pickModeWas) return;
+            const was = _pickModeWas; _pickModeWas = m;
+            if (!was || m || window.EW_NO_PICK_RETURN) return;
+            if (_pickBackTimer) clearTimeout(_pickBackTimer);
+            const uid = state._blitzActiveUnitId;
+            _pickBackTimer = setTimeout(() => {
+                _pickBackTimer = null;
+                try {
+                    if (state.actionMode || state._actionExecuting || _walkAnimActive || state._walkAnimActive || state.aiThinking) return;
+                    if (uid == null || uid !== state._blitzActiveUnitId) return;
+                    _ownViewReturn(uid);
+                } catch (e) {}
+            }, 450);
+        }
+        try { window.addEventListener('ew-state-change', _pickBackWatch); } catch (e) {}
 
         function _dioGhostTransform(tiltDeg, yawDeg, elevPx) {
             const tz = elevPx ? `translateZ(${elevPx}px) ` : '';

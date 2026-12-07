@@ -116601,6 +116601,15 @@ const HQ_ARENA_RULES = {
        can stay on the battle tile with `site: 1.75`). Only bake-arenas.js reads it: a live pick plays on the square it was cut on (its `sq`,
        1.75 m without one), so a map keeps its board until it is re-cut — and a re-cut that finds no window keeps the old pick */
     squareDefault: 3.5,
+    /* THE BIG BODIES (2026-12-07, mondo: characters "read way too small on screen" on the 3.5 m squares; his pick: closer camera + bodies
+       1.4x in battle). On a board of bigger squares: bodyBoost = how many times its real size a body is drawn; bodyBoostFit = the most of a
+       square's side a body's footprint may fill (a wider one is boosted less, never under its real size); frameClose = the automatic
+       framings (turn start, rest, default) stand this much closer (x rows); pickTilt = the pitch of the Move / aim view ON EVERY BOARD (degrees off
+       straight down; 20 = the old overhead, where a standing body is a dot). three-renderer.js _bodyScaleLatch, battle.js _framingBodyK / _pickTilt. */
+    bodyBoost: 1.4,
+    bodyBoostFit: 0.95,
+    frameClose: 0.72,
+    pickTilt: 46,
     keep: [],   // THE CHESS COURT (2026-10-20): the Looking-Glass left the list — its arena is the garden's 12 × 12 board; Göbekli Tepe left it too — its arena is ENCLOSURE E in THE TELL
     /* <ARENA PICKS> — written by bake-arenas.js; site → { room, ox, oz, base, open, keys, cells } where `cells` is S×S pairs
        (row-major from the NW cell): the index into `keys` (base 36) + the cell's battle level over the floor + 1 (a pool −1 → 0) */
