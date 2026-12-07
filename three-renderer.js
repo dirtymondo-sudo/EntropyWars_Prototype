@@ -18709,6 +18709,24 @@ const ThreeRenderer = (function () {
        its feet-on-the-tile offset), the drawn half sizes and the team outline's view-space width; everything else (the bones, the
        held prop's holder, the x-ray twins) rides the clone. The fight's board is BASE_TILE, the debrief's menu size MENU_TILE,
        the walk BASE_TILE: re-baking the body for each (the creator look ~1-2 s) was the freeze at the debrief and on the way back */
+    var _bodyEases = [], _bodyEaseOn = false, BODY_EASE_MS = 650;
+    function _bodyEaseTick() {
+        var now = performance.now();
+        for (var i = _bodyEases.length - 1; i >= 0; i--) {
+            var t = _bodyEases[i], u = Math.min(1, (now - t.t0) / BODY_EASE_MS), e = u * u * (3 - 2 * u);
+            t.o.scale.setScalar(t.from + (1 - t.from) * e);
+            if (u >= 1) _bodyEases.splice(i, 1);
+        }
+        if (_bodyEases.length) requestAnimationFrame(_bodyEaseTick); else _bodyEaseOn = false;
+    }
+    function _bodyEaseStart(inner, k) {
+        if (!inner || (typeof window !== 'undefined' && window.EW_NO_BODY_EASE)) return;
+        var from = (inner.scale.x || 1) / k;
+        for (var i = _bodyEases.length - 1; i >= 0; i--) if (_bodyEases[i].o === inner) _bodyEases.splice(i, 1);
+        inner.scale.setScalar(from);
+        _bodyEases.push({ o: inner, from: from, t0: performance.now() });
+        if (!_bodyEaseOn) { _bodyEaseOn = true; requestAnimationFrame(_bodyEaseTick); }
+    }
     function _rigRescale(rig, ts) {
         /* THE BIG SQUARES (2026-11-12): a body is ts × UNIT_SPRITE_SIZE_RATIO tall, so a carried body is rescaled by BOTH (bodyK =
            the ratio it was built / last scaled at). It was ts alone: the walker's body carried onto a board of 3.5 m squares
@@ -18718,6 +18736,10 @@ const ThreeRenderer = (function () {
         var k = (ts * bk) / (rig.ts * bk0), ch = rig.inner.children;
         if (rig) rig.bodyK = bk;
         for (var i = 0; i < ch.length; i++) { ch[i].scale.multiplyScalar(k); ch[i].position.multiplyScalar(k); }
+        /* THE BODY EASES (2026-12-07, THE BIG BODIES, mondo: "how does this affect the seamless transition ... and back"): a body
+           carried between the walk and a fight on the same tile changes size with the bodies' boost (1.4x on the 3.5 m squares).
+           It grows / shrinks about its feet over BODY_EASE_MS, never in one frame. Kill switch: window.EW_NO_BODY_EASE. */
+        if (rig.ts === ts && k > 0.4 && k < 2.5 && Math.abs(k - 1) > 0.02) { try { _bodyEaseStart(rig.inner, k); } catch (_be) {} }
         if (rig.inner._ew_fitHalf) rig.inner._ew_fitHalf = [rig.inner._ew_fitHalf[0] * k, rig.inner._ew_fitHalf[1] * k];
         (rig.outlineMats || []).concat(rig.neonMats || []).forEach(function (m) { if (m.uniforms && m.uniforms.uOutline) m.uniforms.uOutline.value *= k; });   // (💗 her neon layers too)
         rig.ts = ts;
