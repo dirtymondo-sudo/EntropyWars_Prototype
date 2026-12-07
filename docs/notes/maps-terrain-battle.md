@@ -875,6 +875,13 @@ Numbers live in data.js `HQ_ARENA_RULES`: `bodyBoost` 1.4, `bodyBoostFit` 0.95, 
 - **THE BODY EASES** (three-renderer.js `_rigRescale` -> `_bodyEaseStart`): a body carried between the walk and a fight (THE BODIES CARRY OVER)
   grows / shrinks about its feet over 650 ms, both ways, never in one frame. Kill switch `EW_NO_BODY_EASE`. Checked with playtest_handover.js
   (the Clearing: walk, fight, back; the walker is his walk size again, no errors).
+- **THE CHECK PASS (12-07, same day)**: `frameClose` now on EVERY board (mondo: "i dont understand why the camera fix doesnt apply to those maps
+  automatically"; the 1.75 m boards' turn view too). `pickTiltField` 32: a `field:` fight's Move / aim view is steeper than the arenas' 46 (at 46 the
+  Haunted grounds' trees and fence covered about a third of the lit reach; at 32 nearly all of it shows). Wide units, Training Room, side by side:
+  the Sedan is capped to 0.94 of a square (x1.11, not x1.4); the Hydra (1.08 squares long) and the Mammoth (1.5) were already past a square at
+  their real size and stay there (cap = no boost); the Centaur takes the full boost (0.86). Ceilings: a fight's room is cut over the board, no head
+  through a ceiling seen. NOT put on screen: a climb's hang and a jump's landing with the bigger body. The walk: time a square unchanged.
+  Probe trap: starting a match with startMatch() before the map's room stands latches bodyScale 1 on a 3.5 m board (bodies a square tall).
 - Known: a fight that starts from the walk shows the leader 1.4x the walker's size; props and doors in the room stay real size (told to mondo
   on the card). Kill switches: `EW_NO_BODY_BOOST`, `EW_NO_BODY_CAP`, `EW_NO_FRAME_CLOSE`, `EW_NO_LOW_PICK`, `EW_NO_PICK_RETURN`.
 - Probe: /mnt/project-files/unit-size-plan/size.js (units' pixel height per camera state). Proof: unit_size_before_after.jpg there.
