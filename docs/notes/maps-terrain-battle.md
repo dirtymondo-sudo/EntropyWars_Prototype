@@ -854,6 +854,28 @@ Shots: /mnt/project-files/strip-squares/ (strip_squares_before_after.jpg, online
 - **Not scaled** (tile-sized as before — they mark squares or areas): tile highlights, the AoE / spell VFX sizes, blood decals,
   the jump arcs between levels (the Strip's board is flat). Online: nothing new is relayed — host and guest read the same pick.
 
+### THE BIG BODIES (2026-12-07, mondo: "now the characters read way too small on screen"; his pick on the card: closer camera + bodies 1.4x in battle)
+The grid stays 3.5 m (the world is plotted on it). Measured before, Training Room, 1280 x 720: a person ~40 px tall at turn start, ~10 px in
+the Move view (near-overhead pitch 20 + a range fit in squares; the portrait tag was bigger than the body), and the camera stayed in that far
+view after backing out. A 1.75 m board: ~36 px at turn start, ~15 px in the Move view. After: ~70 px and ~41 px (3.5 m), Move ~39 px (1.75 m).
+Numbers live in data.js `HQ_ARENA_RULES`: `bodyBoost` 1.4, `bodyBoostFit` 0.95, `frameClose` 0.72, `pickTilt` 46.
+- **The bodies** (three-renderer.js `_bodyScaleLatch`): on a board of bigger squares `UNIT_SPRITE_SIZE_RATIO` = `UNIT_SQUARE_K` (tile / square,
+  0.5) x `bodyBoost`, capped at one tile; everything body-sized follows (guns, mounts, graves, plates, close-ups). What is about the SQUARE's
+  metres reads `UNIT_SQUARE_K` (the walk's pace; `ThreeRenderer.squareScale()`). 1.75 m boards, menus, the HQ walk: no boost.
+- **THE CAP** (`_bodyCapFor`, at the model's load): a body whose footprint (its model box, x / z) would pass `bodyBoostFit` of a square is
+  boosted only as far as it fits, never under its real size; kept on the def (`_ewHr0`, `_ewCapC`; `heightRatio` is rewritten while a boosted
+  fight runs and restored at deactivate). A model in a T-pose with a heightRatio over ~1.35 is capped a little by its arm span.
+- **The framings** (battle.js `_framingBodyK`): read the square's scale, not the body's (a bigger body alone pushed every automatic framing
+  back out by the same factor), x `frameClose` on the big squares.
+- **THE LOW PICK VIEW** (`_pickTilt`, every board): the Move / aim / drop-pick view pitches to `pickTilt`; the range fit is solved at that
+  pitch, so every lit square is still on screen.
+- **THE PICK'S WAY BACK** (`_pickBackWatch` + `_ownViewReturn`, every board): an armed mode that ends with nothing cast and no walk returns
+  to the turn view after 450 ms; a walk's end returns for the default views too (before: only a player's own view).
+- Online: all of it is the viewer's own camera and each side's own latch; nothing new relayed.
+- Known: a fight that starts from the walk shows the leader 1.4x the walker's size; props and doors in the room stay real size (told to mondo
+  on the card). Kill switches: `EW_NO_BODY_BOOST`, `EW_NO_BODY_CAP`, `EW_NO_FRAME_CLOSE`, `EW_NO_LOW_PICK`, `EW_NO_PICK_RETURN`.
+- Probe: /mnt/project-files/unit-size-plan/size.js (units' pixel height per camera state). Proof: unit_size_before_after.jpg there.
+
 ### 2× EVERYWHERE (2026-10-28, mondo: "2x everywhere, use multiple threads so they dont turn out bad")
 - PR #638: `HQ_ARENA_RULES.squareDefault: 3.5` — every site is CUT on 3.5 m squares unless `squareM` names its own (`site: 1.75` keeps
   the battle tile). Only bake-arenas.js reads it; a live pick plays on its own `sq` (1.75 without one), so a map changes only when re-cut.
