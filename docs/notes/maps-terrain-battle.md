@@ -872,6 +872,9 @@ Numbers live in data.js `HQ_ARENA_RULES`: `bodyBoost` 1.4, `bodyBoostFit` 0.95, 
 - **THE PICK'S WAY BACK** (`_pickBackWatch` + `_ownViewReturn`, every board): an armed mode that ends with nothing cast and no walk returns
   to the turn view after 450 ms; a walk's end returns for the default views too (before: only a player's own view).
 - Online: all of it is the viewer's own camera and each side's own latch; nothing new relayed.
+- **THE BODY EASES** (three-renderer.js `_rigRescale` -> `_bodyEaseStart`): a body carried between the walk and a fight (THE BODIES CARRY OVER)
+  grows / shrinks about its feet over 650 ms, both ways, never in one frame. Kill switch `EW_NO_BODY_EASE`. Checked with playtest_handover.js
+  (the Clearing: walk, fight, back; the walker is his walk size again, no errors).
 - Known: a fight that starts from the walk shows the leader 1.4x the walker's size; props and doors in the room stay real size (told to mondo
   on the card). Kill switches: `EW_NO_BODY_BOOST`, `EW_NO_BODY_CAP`, `EW_NO_FRAME_CLOSE`, `EW_NO_LOW_PICK`, `EW_NO_PICK_RETURN`.
 - Probe: /mnt/project-files/unit-size-plan/size.js (units' pixel height per camera state). Proof: unit_size_before_after.jpg there.
