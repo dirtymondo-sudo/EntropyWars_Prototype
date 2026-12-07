@@ -116610,6 +116610,7 @@ const HQ_ARENA_RULES = {
     bodyBoostFit: 0.95,
     frameClose: 0.72,
     pickTilt: 46,
+    pickTiltField: 32,   // the same view in a fight in the walked room (`field:`): steeper, so the room's trees / fences / walls cover less of the reach
     keep: [],   // THE CHESS COURT (2026-10-20): the Looking-Glass left the list — its arena is the garden's 12 × 12 board; Göbekli Tepe left it too — its arena is ENCLOSURE E in THE TELL
     /* <ARENA PICKS> — written by bake-arenas.js; site → { room, ox, oz, base, open, keys, cells } where `cells` is S×S pairs
        (row-major from the NW cell): the index into `keys` (base 36) + the cell's battle level over the floor + 1 (a pool −1 → 0) */

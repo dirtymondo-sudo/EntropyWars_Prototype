@@ -35085,7 +35085,8 @@
             try {
                 if (typeof ThreeRenderer !== 'undefined' && ThreeRenderer.isActive && ThreeRenderer.isActive() && ThreeRenderer.bodyScale) {
                     const k = +(ThreeRenderer.squareScale ? ThreeRenderer.squareScale() : ThreeRenderer.bodyScale());
-                    if (k > 0 && k < 1) { const c = (!window.EW_NO_FRAME_CLOSE && typeof HQ_ARENA_RULES !== 'undefined' && +HQ_ARENA_RULES.frameClose > 0.3 && +HQ_ARENA_RULES.frameClose <= 1) ? +HQ_ARENA_RULES.frameClose : 1; return k * c; }
+                    /* (12-07, mondo: "i dont understand why the camera fix doesnt apply to those maps automatically": frameClose on EVERY board, the 1.75 m ones too) */
+                    if (k > 0) { const c = (!window.EW_NO_FRAME_CLOSE && typeof HQ_ARENA_RULES !== 'undefined' && +HQ_ARENA_RULES.frameClose > 0.3 && +HQ_ARENA_RULES.frameClose <= 1) ? +HQ_ARENA_RULES.frameClose : 1; return Math.min(1, k) * c; }
                 }
             } catch (e) {}
             return 1;
@@ -35095,7 +35096,16 @@
            from above was ~10 px on a 3.5 m board, ~15 px on a 1.75 m one): it pitches to HQ_ARENA_RULES.pickTilt, the range fit
            solved at that pitch (every lit square still on screen). Every board. Kill switch: window.EW_NO_LOW_PICK. */
         function _pickTilt() {
-            try { if (!window.EW_NO_LOW_PICK && typeof HQ_ARENA_RULES !== 'undefined' && +HQ_ARENA_RULES.pickTilt >= TILE_PICK_TILT && +HQ_ARENA_RULES.pickTilt <= 60) return +HQ_ARENA_RULES.pickTilt; } catch (e) {}
+            /* THE FIELD'S PICK VIEW (12-07, the check pass): a fight in the walked room stands among its trees, fences and walls; at
+               pickTilt they covered the lit squares (the Haunted grounds: a canopy over a third of the reach). A `field:` fight
+               pitches to pickTiltField, between the old overhead and the arenas' view. */
+            try {
+                if (!window.EW_NO_LOW_PICK && typeof HQ_ARENA_RULES !== 'undefined') {
+                    const fld = typeof activeGameMode !== 'undefined' && String(activeGameMode || '').indexOf('field:') === 0;
+                    const v = +(fld && +HQ_ARENA_RULES.pickTiltField > 0 ? HQ_ARENA_RULES.pickTiltField : HQ_ARENA_RULES.pickTilt);
+                    if (v >= TILE_PICK_TILT && v <= 60) return v;
+                }
+            } catch (e) {}
             return TILE_PICK_TILT;
         }
         function computeZoomForVisibleTiles(targetRows) {
