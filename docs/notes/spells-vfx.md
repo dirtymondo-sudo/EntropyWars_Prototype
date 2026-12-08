@@ -6706,3 +6706,14 @@ opens only where it rises over the feet; farther ground opens at any height (a l
   squares over the ground (`_handOrbitLift`), so on Shasta it never sat low enough for a rise to hide the active unit; `--gwforce`
   (a body set under the ground) shows the window opening; WebGPU draws the windowed field (no plain fallback). On the Shasta lodge
   board a unit on row 0 stood 3.6 m over the drawn ground (seating, not looked into).
+
+## THE KEPT ZOOM (2026-12-08)
+mondo, Dust Devil (Anubis) on the Threshold: "clicked on dust devil and it zoomed the map out an absurd amount? why do spells do this? ...
+then i have to spend time zooming back in even though i was already zoomed in". Cause: arming a spell ran the range fit (battle.js
+`_tilePickFrame` / `_clearDropFrame`), which must hold every lit square and the forecast's words clear of the battle panel; with the panel
+over the lower half of the screen the fit stood 3x further out than the view he was in (measured on the Threshold, 1728x900: zoom 2.39 or
+a wheel zoom of 2.8 -> 0.84). Now ARMING A SPELL NEVER CHANGES THE ZOOM: `_frameSpellTilePick` (free aim, THE CONFIRM FRAME, the quick-menu
+placement, THE DROP PICK) and THE PICK IN FRAME in `setTool` keep `_pickKeptZoom()` (the live zoom; the view a menu two-shot or a target shot
+left), pitch to `_pickTilt()` and slide the focal half the way to the picked tile, capped so the caster stays in frame (`_pickKeptFocus`).
+Every spell, every board. The Move / Build pick keeps its range fit (his 10-14 ask); the action camera's shots are untouched. Viewer-local
+camera, nothing relayed. Kill switch `window.EW_NO_PICK_KEEP_ZOOM` (the old fits). Proof: `/mnt/project-files/spell-pick-zoom/`.
