@@ -2623,7 +2623,7 @@ const RACE_MODELS_3D = {
     male: _mkUAL('scarecrow/male', 'scarecrow', {
       heightRatio: 1.12,          // lanky, on a frame
       basicAttackKind: 'claw',
-      lib: { idle: { clip: 'Idle_12', lib: 7 },   // THE OWN IDLES (12-08): loose, hanging off its frame
+      lib: { idle: { clip: 'Idle_No_Loop', lib: 1 },   // THE OWN IDLES (12-08): slowly shaking its sack head
              castMelee: { clip: 'Zombie_Scratch', lib: 1, ts: 1.5 } },
     }),
   },
@@ -4569,7 +4569,7 @@ const RACE_MODELS_3D = {
     male: _mkUAL('lochnessmonster/male', 'loch_ness_monster_re', {
       heightRatio: 1.5,
       basicAttackKind: 'claw',
-      lib: { idle: { clip: 'Idle_Talking_Loop', lib: 0 } },   // THE OWN IDLES (12-08): swaying its neck
+      lib: { idle: { clip: 'Idle_12', lib: 7 } },   // THE OWN IDLES (12-08): calm, surfaced on the shore
     }),
   },
   // General (Warrior, tank block) — General Voss, 1.8m human officer. Model
