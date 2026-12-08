@@ -69467,15 +69467,19 @@ const ThreeRenderer = (function () {
            flyer should require clicking on the actual flyer"): with a verb armed, a body under the pointer aims at THAT
            body (its own column, its floor), exactly like the click; the ground under a flyer aims at the ground. The
            body rides to battle.js updateHoveredTarget as window._ewHoverBodyId. */
+        /* THE BODY IS THE CLICK (mondo 2026-12-08: the pointer on the bats lit the square behind them): the hover lights what
+           the click will name, in every mode. A click on a body has always named that body's square (_screenClick); the
+           hover only did so with a unit-aimed verb armed, so with no verb, or Move, a body lit the ground the ray met
+           behind it (and a flyer over open air lit nothing). _ewHoverBodyId stays the armed verbs' own. */
         var _hvBody = null;
-        if (typeof state !== 'undefined' && state && state.phase === 'battle' && state.actionMode
-            && state.actionMode !== 'move' && state.actionMode !== 'jump' && state.actionMode !== 'climb' && state.actionMode !== 'build') {
+        if (typeof state !== 'undefined' && state && state.phase === 'battle') {
             var _hvHit = _boardPickBody(unitHit, clientX, clientY);
-            _hvBody = _hvHit ? (_unitById.get(_hvHit.unitId) || null) : null;
-            if (_hvBody) {
-                var _hvAir = typeof isUnitAirborne === 'function' && isUnitAirborne(_hvBody);
-                hit = { tileX: _hvBody.x, tileY: _hvBody.y,
-                    _floorZ: (_hvAir && typeof getFloorBelowZ === 'function') ? getFloorBelowZ(_hvBody.x, _hvBody.y, _hvBody.z ?? 0) : _hvBody.z };
+            var _hvB = _hvHit ? (_unitById.get(_hvHit.unitId) || null) : null;
+            if (_hvB) {
+                var _hvAir = typeof isUnitAirborne === 'function' && isUnitAirborne(_hvB);
+                hit = { tileX: _hvB.x, tileY: _hvB.y,
+                    _floorZ: (_hvAir && typeof getFloorBelowZ === 'function') ? getFloorBelowZ(_hvB.x, _hvB.y, _hvB.z ?? 0) : _hvB.z };
+                if (state.actionMode && state.actionMode !== 'move' && state.actionMode !== 'jump' && state.actionMode !== 'climb' && state.actionMode !== 'build') _hvBody = _hvB;
             }
         }
         window._ewHoverBodyId = _hvBody ? _hvBody.id : null;
@@ -127330,6 +127334,7 @@ const ThreeRenderer = (function () {
 
         /* Screen picks (third-person / free-roam controls) */
         pickAtScreen,
+        hoverTile: function () { return [_lastHoverX, _lastHoverY, _lastHoverZ]; },   /* THE PICK PROBE: the square the hover lights */
         hoverAtScreen,
         flipStackFloor,
         clickAtScreen: _screenClick,

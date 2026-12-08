@@ -15463,6 +15463,15 @@ function _hudHideCss() {
        over the frame; they step aside for the shot and come back with the turn clock */
     body.ew-shot-clean .ew-scoreboard, body.ew-shot-clean .ew-matchmeta, body.ew-shot-clean .achieve-toast { opacity: 0 !important; transition: opacity 0.2s ease; }
     body.ew-shot-clean .ew-scoreboard *, body.ew-shot-clean .ew-matchmeta * { pointer-events: none !important; }
+    /* THE BOARD UNDER THE HUD (mondo 2026-12-08: "it's also unresponsive when near the top of the screen like near the
+       scoreboard, which makes no sense because the scoreboard isnt even clickable"): the score strip (912 px wide across
+       the top) and the match line took every hover and click over the board under them, and the canvas heard nothing.
+       Neither is a control: the pointer passes through both to the board. Only the match line's real controls keep
+       it: the weather chip (its hover card), the zodiac's hover line and the menu button. */
+    .ew-scoreboard, .ew-scoreboard *, .ew-matchmeta, .ew-matchmeta * { pointer-events: none !important; }
+    body:not(.ew-shot-clean) .ew-matchmeta .ew-weather-chip, body:not(.ew-shot-clean) .ew-matchmeta .ew-weather-chip *,
+    body:not(.ew-shot-clean) .ew-matchmeta .ew-meta-plate > span[title], body:not(.ew-shot-clean) .ew-matchmeta .ew-meta-plate > span[title] *,
+    body:not(.ew-shot-clean) .ew-matchmeta .ew-meta-plate > span[style*="cursor"] { pointer-events: auto !important; }
 
     /* ══════════ THE AP PRESS ICONS — top left (hud.js ApPress, mondo 2026-10-17) ══════════
        Bare cube-in-a-ring icons, no plate: spent on the left (faded, hollow), live on the right (glowing gold), the

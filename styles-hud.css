@@ -3715,7 +3715,7 @@
             line-height: 1.38;
             color: var(--ink, #e9e6dc);
             background: linear-gradient(180deg, rgba(6, 8, 14, 0) 0%, rgba(6, 8, 14, 0.62) 40%, rgba(6, 8, 14, 0.72) 100%);
-            pointer-events: auto;
+            pointer-events: none;   /* THE BOARD UNDER THE LOG: see .ew-clog-line below */
             -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,var(--clog-top)) 0, #000 var(--clog-fade), #000 100%);
             mask-image: linear-gradient(to bottom, rgba(0,0,0,var(--clog-top)) 0, #000 var(--clog-fade), #000 100%);
             opacity: 1; visibility: visible;
@@ -3752,6 +3752,12 @@
         .ew-clog-body::-webkit-scrollbar { width: 6px; }
         .ew-clog-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.22); border-radius: 3px; }
         .ew-clog-lines { display: flex; flex-direction: column; gap: var(--clog-gap); min-height: 100%; justify-content: flex-end; }
+        /* THE BOARD UNDER THE LOG (mondo 2026-12-08: dead zones on the board): the log's box is 340 px square, mostly empty
+           air over the board while a fight has few lines, and all of it took the pointer (no hover, no click on the
+           units under it). Only what is written takes it now: a line (hover holds the log up, the wheel scrolls it),
+           the NEW button and the title bar. */
+        .ew-clog-body, .ew-clog-lines { pointer-events: none; }
+        .ew-clog-line, .ew-clog-new, .ew-clog-bar { pointer-events: auto; }
         .ew-clog-line {
             text-shadow: 0 1px 2px rgba(0,0,0,0.9), 0 0 6px rgba(0,0,0,0.55);
             overflow-wrap: anywhere;

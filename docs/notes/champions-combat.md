@@ -7927,3 +7927,43 @@ MULTIPLAYER_MODES row) but its code stayed. Gone now: battle.js ShooterControls 
 in three-camera.js (`cam._tpsCollide`: the dolly-in at walls), and the `.strike-*` HUD CSS. The probes' clip call is now
 `ThreeRenderer.playUnitAnim(uid, slots)`. NOT touched: Entropy Strikes, the field strike that starts a fight, `_strikeTweens`
 (the basic attack lunge), the sniper POV first-person eye (`cam._fpEye`), `hubFreeRoam`. Older notes that name Strike Mode are history.
+
+## THE BODY IS THE CLICK (2026-12-08, mondo: "my mouse is on the vampire (bats). Yet it's showing the tile behind/beneath him")
+
+What a pointer names on the board, one rule for the hover and the click, every unit and every form.
+
+**What was wrong (measured with `playtest_pick.js`, never guessed):**
+1. **The hover and the click followed two rules.** A click on a body has always named that body's square (three-renderer `_screenClick`).
+   The hover did so only with a unit-aimed verb armed; with no verb, or Move, a body lit the square the ray met on the ground BEHIND it,
+   and a flyer over open air lit nothing.
+2. **The pick pillar.** Every model carried an unseen cylinder of a GUESSED height (`_ew_pickPillar`, 0.26 squares wide, sprite size x
+   heightRatio). It answered where nothing was drawn (over a short body's head, under a flyer) and took the pointer from the body
+   standing behind it. A swarm (the Vampire's bats) had no pillar at all: between two bats the pointer named the ground.
+3. **The HUD over the board.** The score strip (912 px wide), the match line and the combat log's whole 340 px box (mostly empty air)
+   took every hover and click; the canvas hears nothing under an element that takes the pointer.
+
+**The rule now:**
+- `ThreeCamera.screenToUnit` asks twice along the same ray. (1) WHAT IS DRAWN: the nearest drawn triangle of any body (a rig in its
+  live pose, a sprite's opaque texels); the pillar, the shadow's stand-in and undrawn materials never answer. (2) THE HULL, only when
+  no drawn triangle was met: an ellipsoid fitted to what the unit draws right now (bones as they stand + a tenth of the height for the
+  flesh, loose pieces by their own boxes, every bat of a swarm), never thinner than 0.2 of a square, never wider than 0.8. Fitted on
+  demand, kept 150 ms on the group (`_ew_hull`). Body nodes = under the child flagged `_ew_facingSprite` (the model's wrap, the sprite
+  card) or `_ew_batSwarm`; rings, plates and marks beside them are not the body. A NEW KIND OF BODY that hangs straight off the unit
+  group must wear one of those flags, or its hull is fitted to the whole group.
+- A body whose model is still streaming answers by its pillar's box, as before. Decoys (their meshes do not raycast) answer by the hull.
+- three-renderer `_resolveHoverAt`: in a fight the hover lights the square of the body under the pointer in EVERY mode
+  (`_boardPickBody`, the click's own function). `window._ewHoverBodyId` stays the armed unit verbs' own.
+- battle.js `_ewPickSkipsUnitId`: Move / Jump / Climb / Build look past the ACTING unit's own body too (it can never be the answer,
+  and at 1.4x it hid the squares behind it).
+- hud.js / styles-hud.css: `.ew-scoreboard` and `.ew-matchmeta` let the pointer through (the weather chip, the zodiac's hover line and
+  the menu button keep it); `.ew-clog` takes it only on a written line, the NEW button and its title bar. The Entropy gauge's hover
+  title on the score strip is no longer reachable (the strip is not a control).
+- NOT changed: the Horologe's bays (command list, actor plate, the text box) are framed panels and still take the pointer.
+
+**The probe:** `RACES=vampire,tangram,kraken RACES1=jellyfish,... TAG=a node playtest_pick.js` (needs `npm start`). For each body:
+the pixels that change when that body alone is hidden (clock frozen, its shadow off) = what is drawn; at each, what
+`ThreeRenderer.pickAtScreen` names (green / red on `shots/pick/<TAG>_<n>_<race>.png`). `HULL=1` paints every point of its box that names
+it (blue); `HOVER=1` puts the real mouse on its middle and prints the lit square (`ThreeRenderer.hoverTile()`); `WHAT=1` lists what the
+ray meets at a miss. It also prints THE DEAD ZONES: every page element over the board that takes the pointer, by area. A unit that
+animates on its own clock (the Tangram) reads as noise in its neighbours' rows ("other"). Bat form in a probe: lift the Vampire's `z`
+over its floor and `ThreeRenderer.invalidateUnits()`.
