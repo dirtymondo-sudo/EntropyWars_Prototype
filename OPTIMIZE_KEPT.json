@@ -207,6 +207,10 @@
   "size": 4868108,
   "why": "optimizer kept the original (under 5 % gain)"
  },
+ "Assets/characters/races/music_producer/male/Meshy_AI_mondo_Running.glb": {
+  "size": 4692644,
+  "why": "optimizer kept the original (under 5 % gain)"
+ },
  "Assets/characters/races/skinwalker/male/faces/face_b.glb": {
   "size": 239572,
   "why": "optimizer kept the original (already compressed in place, or under 5 % gain)"
