@@ -8335,7 +8335,7 @@ const RACE_PORTRAITS = {
   'popstar':        { female: `${_S}/Races/popstar/popstar_female.png` },   // 2026-09-22 — the sheet stands in for the portrait for now (the user's call)
   'telepath':       { female: _pf('psychic') },
   'marksman':       { male: _pm('sniper') },   // 2026-10-25 — the female sniper wears the zoomed-in face of her new sprite (hud.js EWFaces), mondo's call
-  'music producer': { male: `${_S}/Races/music_producer/male/music_producer_portrait.png` },   // 2026-12-08 mondo's own face (Sprite AI restyle of his photo, he picked A)
+  'music producer': { male: `${_S}/Races/music_producer/male/music_producer_portrait2.png` },   // 2026-12-08 mondo's own face (Sprite AI restyle of his photo, he picked A; portrait2 = shoulders run diagonally off the bottom)
   'priest':         { male: _pm('priest') },                // the Nun (his female, 2026-10-27) wears the face of her sprite
   'witch':          { female: _pf('witch') },               // 2026-11-30 THE WIZARD SPLIT (was the wizard's female)
   'fortune teller': {
