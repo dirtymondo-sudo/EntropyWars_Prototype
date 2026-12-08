@@ -59096,6 +59096,7 @@ const ThreeRenderer = (function () {
     }
     function _hqLampFillTick(H, dt) {
         if (_ewLampsOn || !H || !H.scene || !H.ready || H.ghost) return;
+        if (_ewCluActive()) { var LF0 = H.lampFill; if (LF0 && LF0.light.intensity !== 0) { LF0.want = 0; LF0.n = 3; LF0.light.intensity = Math.max(0, LF0.light.intensity - (dt || 0) * 2); } return; }   // THE LAMP GRID: the lamps themselves light the room
         var room = H.room, inside = !!(room && (_hqEnclosed(room) || room.cave));
         var LF = H.lampFill;
         if (!LF) {
@@ -59117,6 +59118,154 @@ const ThreeRenderer = (function () {
         LF.light.color.lerp(LF.c, k);
         LF.light.intensity += (LF.want - LF.light.intensity) * k;
         if (Math.abs(LF.light.intensity - LF.want) < 0.002) LF.light.intensity = LF.want;
+    }
+    /* ══ THE LAMP GRID (2026-12-07, mondo: "the lighting and the lamps are killing fps ... it seems like such a simple thing to just
+       make a light"; his OK for tile-sorted lighting). three's forward lighting writes every lamp of the light list into every shader and
+       every pixel works every lamp out, and the list itself is part of each shader's key (a lamp more = every look built again): that
+       is why THE ONE RIG held 32-44 fixed slots, why 12-05 turned every lamp off (THE LAMPS OFF + THE ROOM FILL), and why a room could
+       never light more than ten props. Now the lamps the world stands (the ones THE LAMPS OFF takes out of three's list) are SORTED
+       INTO A GRID OF SQUARES over the ground, on the CPU, only when a lamp joins, leaves or moves:
+         · `dataTex` (float, 1024 x 3): a lamp a column: row 0 = its world place + reach, row 1 = its colour x strength (x pi, the
+           game's legacy light) + decay, row 2's first texel = the grid's corner, 1 / square size and "any lamp at all";
+         · `cellTex` (bytes, 64 x 64 squares, up to 32 lamps a square, two bytes a lamp): which lamps reach each square.
+       A pixel finds its square from its world place, reads that square's short list and works out ONLY those lamps (the game's own
+       ramp: pow(1 - d / reach, decay)), with the look's own light maths (Phong / Lambert / Standard; a toon look takes its stepped
+       diffuse). The lamp count is in no shader key: a thousand lamps or none, the shaders are the same, nothing rebuilds, and no rig
+       slot is spent. No lamp casts a live shadow (the sun does). The squares stand on x / z only (a lamp a floor up is in the list and
+       fails its own reach test). More than 1023 lamps lit at once: the nearest 1023, the last quarter fading out. A lamp that moves
+       re-sorts the grid only when it leaves the half-square margin it was sorted with.
+       Node renderer (WebGPU, and its WebGL 2 backend) only; the classic renderer keeps THE ROOM FILL. Old ways: `?lamps=fill` (the
+       12-05 fill, kept in localStorage ew_lamps_fill; `?lamps=grid` comes back), `?lamps=on` (every lamp in three's list).
+       Readout: ThreeRenderer.lampGrid(). Notes: rendering-loading-perf.md "THE LAMP GRID". */
+    var EW_CLU = { G: 64, K: 32, MAX: 1023, W: 1024 };
+    var _ewCluWant = (function () {
+        try {
+            var m = /[?&]lamps=(fill|grid)\b/.exec(location.search);
+            if (m) { try { if (m[1] === 'fill') localStorage.setItem('ew_lamps_fill', '1'); else localStorage.removeItem('ew_lamps_fill'); } catch (eS) {} }
+            if (typeof window !== 'undefined' && window.EW_LAMPS_FILL) return false;
+            var f = localStorage.getItem('ew_lamps_fill'); return f !== '1' && f !== 'auto';
+        } catch (e) { return true; }
+    })();
+    var _ewClu = { ok: false, n: 0, lamps: 0, at: 0, built: 0, fail: 0, sorts: 0, sends: 0, drops: 0, over: 0, cell: 0, ms: 0 };
+    /* the lamps light through the grid (so: no room fill, no cap on a room's prop lights, every lamp of the stage on) */
+    function _ewCluActive() { return _ewCluWant && !_ewLampsOn && _ewClu.ok && !_ewRigOff(); }
+    function _ewCluMake() {
+        var C = _ewClu, E = EW_CLU; if (C.dataTex) return C;
+        C.data = new Float32Array(E.W * 3 * 4);
+        C.dataTex = new THREE.DataTexture(C.data, E.W, 3, THREE.RGBAFormat, THREE.FloatType);
+        C.cells = new Uint8Array(E.G * E.G * E.K * 2);
+        C.cellTex = new THREE.DataTexture(C.cells, E.G * E.K / 2, E.G, THREE.RGBAFormat, THREE.UnsignedByteType);
+        [C.dataTex, C.cellTex].forEach(function (t) { t.magFilter = t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.flipY = false; t._ew_shared = true; t._ew_keepTex = true; t.needsUpdate = true; });
+        C.dataTex.name = 'ew lamp grid lamps'; C.cellTex.name = 'ew lamp grid squares';
+        C.P = new Float32Array(E.MAX * 4); C.Q = new Float32Array(E.MAX * 4);   // this frame's lamps
+        C.ids = new Int32Array(E.MAX); C.bx = new Float32Array(E.MAX * 3);        // what the squares were sorted with: the lamp, its place, its reach
+        C.cnt = new Uint8Array(E.G * E.G); C.d2 = new Float32Array(4096); C.sel = [];
+        C.ox = 0; C.oz = 0; C.inv = 0; C.pad = 0; C.sorted = -1;
+        return C;
+    }
+    /* the squares: every lamp's circle (reach + margin) laid over the grid */
+    function _ewCluSort(n, camX, camZ) {
+        var C = _ewClu, E = EW_CLU, G = E.G, K = E.K, P = C.P, cells = C.cells, cnt = C.cnt, i, j;
+        var x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity, any = false;
+        for (i = 0; i < n; i++) { var r = P[i * 4 + 3]; if (r > 1e8) continue; any = true; var x = P[i * 4], z = P[i * 4 + 2]; if (x - r < x0) x0 = x - r; if (x + r > x1) x1 = x + r; if (z - r < z0) z0 = z - r; if (z + r > z1) z1 = z + r; }
+        if (!any) { x0 = z0 = -1; x1 = z1 = 1; }
+        var cell = Math.max(x1 - x0, z1 - z0, 1e-3) / (G - 4), mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
+        /* a square is never wider than the lamps' middle reach (a far stray lamp, a city wider than the grid, would crowd every
+           square): then the grid is a window round the camera, sorted again when the camera has crossed a sixth of it */
+        var rs = C.rs || (C.rs = new Float32Array(E.MAX)), rn = 0;
+        for (i = 0; i < n; i++) if (P[i * 4 + 3] <= 1e8) rs[rn++] = P[i * 4 + 3];
+        C.win = false;
+        if (rn) { var med = rs.subarray(0, rn).sort()[rn >> 1]; if (cell > med) { cell = med; mx = camX; mz = camZ; C.win = true; C.wx = camX; C.wz = camZ; } }
+        var pad = cell * 0.5, ox = mx - cell * G / 2, oz = mz - cell * G / 2, inv = 1 / cell;
+        cells.fill(0); cnt.fill(0);
+        var bx = C.bx, ids = C.ids, sel = C.sel, drops = 0;
+        for (i = 0; i < n; i++) {
+            var lx = P[i * 4], lz = P[i * 4 + 2], lr = P[i * 4 + 3], rr = (lr > 1e8) ? Infinity : lr + pad;
+            bx[i * 3] = lx; bx[i * 3 + 1] = lz; bx[i * 3 + 2] = lr; ids[i] = sel[i].id;
+            var a0 = (rr === Infinity) ? 0 : Math.max(0, Math.floor((lx - rr - ox) * inv)), a1 = (rr === Infinity) ? G - 1 : Math.min(G - 1, Math.floor((lx + rr - ox) * inv));
+            var b0 = (rr === Infinity) ? 0 : Math.max(0, Math.floor((lz - rr - oz) * inv)), b1 = (rr === Infinity) ? G - 1 : Math.min(G - 1, Math.floor((lz + rr - oz) * inv));
+            var r2 = rr * rr, idx = i + 1, lo = idx & 255, hi = idx >> 8;
+            for (var cz = b0; cz <= b1; cz++) {
+                var zc0 = oz + cz * cell, dz = (lz < zc0) ? zc0 - lz : (lz > zc0 + cell ? lz - zc0 - cell : 0), dz2 = dz * dz;
+                if (dz2 > r2) continue;
+                for (var cx = a0; cx <= a1; cx++) {
+                    var xc0 = ox + cx * cell, dx = (lx < xc0) ? xc0 - lx : (lx > xc0 + cell ? lx - xc0 - cell : 0);
+                    if (dx * dx + dz2 > r2) continue;
+                    var ci = cz * G + cx, k = cnt[ci];
+                    if (k >= K) { drops++; continue; }
+                    cnt[ci] = k + 1; j = ci * K * 2 + k * 2; cells[j] = lo; cells[j + 1] = hi;
+                }
+            }
+        }
+        var used = 0, sum = 0, top = 0; for (i = 0; i < cnt.length; i++) if (cnt[i]) { used++; sum += cnt[i]; if (cnt[i] > top) top = cnt[i]; }
+        C.per = used ? sum / used : 0; C.top = top;
+        C.ox = ox; C.oz = oz; C.inv = inv; C.pad = pad; C.cell = cell; C.sorted = n; C.drops = drops; C.sorts++;
+    }
+    /* THE LAMP GRID's guard: the grid's loop is new shader code on every lit look, proven on the cloud's Firefox and Chromium WebGPU
+       but not on every GPU. If the GPU refuses shaders or pipelines while the grid is on (3 such errors in the page's first two
+       minutes with the grid's code in use), this browser goes back to THE ROOM FILL (localStorage ew_lamps_fill = 'auto') and the page
+       loads again ONCE, instead of a black picture. `?lamps=grid` tries the grid again. Never in a fight. No guard: EW_LAMP_GRID_NO_GUARD. */
+    function _ewCluGpuError(em) {
+        var C = _ewClu; if (!C.ok || !C.built || !_ewCluWant || (typeof window !== 'undefined' && window.EW_LAMP_GRID_NO_GUARD)) return;
+        if (!/shader|pipeline|wgsl|naga|msl|metal/i.test(em) || /destroyed/i.test(em)) return;
+        if (performance.now() > 120000 + (C.t0 || 0)) return;
+        C.gpuErr = (C.gpuErr | 0) + 1;
+        if (C.gpuErr < 3 || C.auto) return;
+        C.auto = 1;
+        try {
+            localStorage.setItem('ew_lamps_fill', 'auto'); localStorage.setItem('ew_lamps_fill_why', String(em).replace(/\s+/g, ' ').slice(0, 200));
+            console.warn('[ThreeRenderer] the lamp grid is off for this browser (the GPU refused its shaders): the room fill lights the rooms. ?lamps=grid tries it again. ' + String(em).slice(0, 200));
+            var inFight = false; try { inFight = !!(typeof GAME !== 'undefined' && GAME.state && GAME.state.phase === 'battle'); } catch (eF) {}
+            if (!inFight && !sessionStorage.getItem('ew_lamps_reloaded')) { sessionStorage.setItem('ew_lamps_reloaded', '1'); setTimeout(function () { try { location.reload(); } catch (eR) {} }, 300); }
+        } catch (e) {}
+    }
+    /* once a render, from THE ONE RIG's read of the scene's lights: `L` = the lamps of this scene that are shown to this camera */
+    function _ewCluFeed(r, cam, L) {
+        var C = _ewClu; if (!C.ok || !C.dataTex) return;
+        var E = EW_CLU, MAX = E.MAX, n = L.length, i, o, e, m = 0, sel = C.sel, P = C.P, Q = C.Q, PI = Math.PI;
+        var ce = cam.matrixWorld.elements, cx = ce[12], cy = ce[13], cz = ce[14], thr = Infinity, fadeK = 0;
+        sel.length = 0;
+        if (n > MAX) {   // too many: the nearest MAX, the far quarter of them fading
+            var d2 = C.d2; if (d2.length < n) d2 = C.d2 = new Float32Array(n * 2);
+            var lit = 0;
+            for (i = 0; i < n; i++) { o = L[i]; if (!(o.intensity > 0)) continue; e = o.matrixWorld.elements; var ax = e[12] - cx, ay = e[13] - cy, az = e[14] - cz; d2[lit++] = ax * ax + ay * ay + az * az; }
+            if (lit > MAX) { var srt = d2.subarray(0, lit).slice().sort(); thr = srt[MAX - 1]; fadeK = 1 / Math.max(1e-6, thr * 0.25); C.over = lit - MAX; } else C.over = 0;
+        } else C.over = 0;
+        for (i = 0; i < n && m < MAX; i++) {
+            o = L[i]; if (!(o.intensity > 0)) continue;
+            if (!o._ew_cluSeen) { o._ew_cluSeen = true; try { o.updateWorldMatrix(true, false); } catch (eW) {} }   // a lamp's first frame: its place before three's own update of the scene
+            e = o.matrixWorld.elements;
+            var x = e[12], y = e[13], z = e[14], f = 1;
+            if (thr !== Infinity) { var qx = x - cx, qy = y - cy, qz = z - cz, q2 = qx * qx + qy * qy + qz * qz; if (q2 > thr) continue; f = Math.min(1, (thr - q2) * fadeK); }
+            var on = (o.distance > 0 && o.decay > 0), k4 = m * 4, I = o.intensity * PI * f, c = o.color;
+            P[k4] = x; P[k4 + 1] = y; P[k4 + 2] = z; P[k4 + 3] = on ? o.distance : 1e9;
+            Q[k4] = c.r * I; Q[k4 + 1] = c.g * I; Q[k4 + 2] = c.b * I; Q[k4 + 3] = on ? o.decay : 0;
+            sel[m++] = o;
+        }
+        C.lamps = n; C.n = m; C.at = performance.now();
+        var D = C.data, W4 = E.W * 4, send = false, sort = (m !== C.sorted), j;
+        if (!sort) {   // the same lamps where the squares were sorted? (a move inside the margin, a smaller reach: the squares still hold)
+            var bx = C.bx, ids = C.ids, pad = C.pad;
+            for (i = 0; i < m; i++) {
+                if (ids[i] !== sel[i].id) { sort = true; break; }
+                var br = bx[i * 3 + 2], nr = P[i * 4 + 3];
+                if (br > 1e8) { if (nr > 1e8) continue; sort = true; break; }
+                if (nr > 1e8) { sort = true; break; }
+                var dx = P[i * 4] - bx[i * 3], dz = P[i * 4 + 2] - bx[i * 3 + 1];
+                if (Math.sqrt(dx * dx + dz * dz) + (nr - br) > pad) { sort = true; break; }   // its circle left the circle it was sorted with
+            }
+        }
+        if (!sort && C.win) { var wdx = cx - C.wx, wdz = cz - C.wz, wl = C.cell * E.G / 6; if (wdx * wdx + wdz * wdz > wl * wl) sort = true; }   // the window follows the camera
+        if (sort && m > 0) { _ewCluSort(m, cx, cz); C.cellTex.needsUpdate = true; }
+        else if (sort) C.sorted = -1;   // no lamp: the squares are not read (the "any lamp" flag is 0)
+        for (i = 0, j = m * 4; i < j; i++) { if (D[i] !== P[i]) { D[i] = P[i]; send = true; } if (D[W4 + i] !== Q[i]) { D[W4 + i] = Q[i]; send = true; } }
+        var p0 = W4 * 2, any = m > 0 ? 1 : 0;
+        if (D[p0] !== C.ox || D[p0 + 1] !== C.oz || D[p0 + 2] !== C.inv || D[p0 + 3] !== any) { D[p0] = C.ox; D[p0 + 1] = C.oz; D[p0 + 2] = C.inv; D[p0 + 3] = any; send = true; }
+        if (send) { C.dataTex.needsUpdate = true; C.sends++; }
+        /* the two sheets go to the GPU here, not when a piece next binds them (a recorded group never asks) */
+        if ((send || sort) && r && r._textures && typeof r._textures.updateTexture === 'function') {
+            try { if (send) r._textures.updateTexture(C.dataTex); if (sort && m > 0) r._textures.updateTexture(C.cellTex); } catch (eU) {}
+        }
     }
     var _ewLampCamV = null;
     function _ewLampCapPick(R, cam) {
@@ -59209,11 +59358,12 @@ const ThreeRenderer = (function () {
             while (up && up !== sc && up.visible !== false) { if (up === fwNest) { up = sc; break; } up = up.parent; }   // THE FIGHT IN THE WALKED ROOM: the fight's scene is drawn inside the walk's
             if (up !== sc) continue;   // hidden, under a hidden parent, or no longer in this scene: the walk never reached it
             var k = _ewRigKind(c);
-            if (!k) { if (c._ew_rigMask != null) { c.layers.mask = c._ew_rigMask; c._ew_rigMask = null; } if (c.isLight && (c.layers.mask & mask) !== 0) R.real.push(c); }   // THE WARM'S WHOLE LIGHT LIST: a real light the frame draws with
+            if (!k) { if (c._ew_rigMask != null) { c.layers.mask = c._ew_rigMask; c._ew_rigMask = null; } if (c.isLight && (c.layers.mask & mask) !== 0) R.real.push(c); else if (c._ew_lampOff && c.isPointLight && R.lamps && (c._ew_lampMask & mask) !== 0) R.lamps.push(c); }   // THE WARM'S WHOLE LIGHT LIST: a real light the frame draws with (THE LAMP GRID: a caster lamp lights through the grid, no shadow)
             else {
                 if (c.layers.mask !== 0 || c._ew_rigMask == null) { c._ew_rigMask = c.layers.mask; c.layers.mask = 0; }
                 var S = R.src[k];
                 if ((c._ew_rigMask & mask) !== 0 && S.length < _EW_RIG_KMAX[k]) S.push(c);
+                else if (k === 'p' && c._ew_lampOff && R.lamps && (c._ew_lampMask & mask) !== 0) R.lamps.push(c);   // THE LAMP GRID: a lamp THE LAMPS OFF took, shown to this camera
             }
         }
     }
@@ -59279,7 +59429,9 @@ const ThreeRenderer = (function () {
         var k, i;
         for (i = 0; i < _EW_RIG_KINDS.length; i++) R.src[_EW_RIG_KINDS[i]].length = 0;
         R.real.length = 0;
+        var cluOn = _ewCluActive(); if (cluOn) { if (R.lamps) R.lamps.length = 0; else R.lamps = []; } else R.lamps = null;
         _ewRigRead(sc, R, cam.layers.mask);   // THE KEPT LIGHT LIST (was a walk of the whole scene every frame)
+        if (cluOn) { var _cl0 = performance.now(); try { _ewCluFeed(renderer, cam, R.lamps); } catch (eCl) { if (!_ewClu.warned) { _ewClu.warned = true; console.warn('[ThreeRenderer] the lamp grid feed failed', eCl); } } _ewClu.ms = performance.now() - _cl0; }   // THE LAMP GRID
         if (_ewLampCap != null) _ewLampCapPick(R, cam);   // THE LAMP CAP: the N nearest lamps
         /* the point lamps grow in steps of 4, the rest one at a time — never shrink (a scene's shaders build once) */
         var grew = false;
@@ -64060,6 +64212,61 @@ const ThreeRenderer = (function () {
        same way: no divergence, and WGSL's uniformity rules hold for whatever the light model samples): a dark lamp is skipped.
        A lit lamp draws exactly as before; a lamp with a shadow map is never wrapped (its colour carries the shadow). The walk rooms keep 40-odd lamps LIT at once (cloud cafeteria: 39 of 44 rig lamps), so THE LAMP'S REACH below does most of the work. Reach off alone: window.EW_LAMP_REACH_ALL. The shaders
        build once more on the first load. Old way: window.EW_DARK_LAMPS_PAY = true before the page loads. */
+    /* THE LAMP GRID's shader side: after three has written the light list's own lamps into a lit look, one loop over the lamps of the
+       pixel's square (see THE LAMP GRID). Texture reads are loads (no sampler, no slope: legal inside the loop on every backend). */
+    function _ewCluSetup(r, G) {
+        if (!_ewCluWant || _ewLampsOn || _ewRigOff()) return;
+        var LN = G && G.LightsNode && G.LightsNode.prototype, T = G && G.TSL;
+        if (!LN || LN._ewClu || typeof LN.setupLights !== 'function' || !T) return;
+        var need = ['Fn', 'If', 'Loop', 'Break', 'textureLoad', 'ivec2', 'int', 'float', 'vec4', 'select', 'pow', 'saturate', 'mix', 'step'];
+        for (var q = 0; q < need.length; q++) if (typeof T[need[q]] !== 'function') { console.warn('[ThreeRenderer] the lamp grid is off: three has no ' + need[q]); return; }
+        if (!T.positionWorld || !T.positionView || !T.cameraViewMatrix || !T.normalView || !T.diffuseColor) return;
+        var C = _ewCluMake(), E = EW_CLU;
+        LN._ewClu = true; C.t0 = performance.now();
+        var orig = LN.setupLights;
+        LN.setupLights = function (builder, lightNodes) {
+            var ok = false, ctx, lm, rl, plain = false, toon = false;
+            try {
+                ctx = builder.context; lm = ctx && ctx.lightingModel; rl = ctx && ctx.reflectedLight;
+                plain = !!(lm && ((G.PhongLightingModel && lm instanceof G.PhongLightingModel) || (G.PhysicalLightingModel && lm instanceof G.PhysicalLightingModel)));
+                toon = !!(lm && !plain && G.ToonLightingModel && lm instanceof G.ToonLightingModel);
+                var mt = builder.material;
+                ok = !!((plain || toon) && rl && rl.directDiffuse && rl.directSpecular && typeof lm.direct === 'function' && !(mt && mt._ew_noLampGrid));
+            } catch (e0) { ok = false; }
+            if (ok) { try { rl.directDiffuse.toStack(); rl.directSpecular.toStack(); } catch (e1) { ok = false; } }
+            orig.call(this, builder, lightNodes);
+            if (!ok) return;
+            var self = this, GN = E.G, K = E.K, H = K / 2;
+            C.built++;
+            T.Fn(function () {
+                var P = T.textureLoad(C.dataTex, T.ivec2(0, 2)).toVar();
+                T.If(P.w.greaterThan(0.5), function () {
+                    var cf = T.positionWorld.xz.sub(P.xy).mul(P.z).toVar();
+                    T.If(cf.x.greaterThanEqual(0).and(cf.y.greaterThanEqual(0)).and(cf.x.lessThan(GN)).and(cf.y.lessThan(GN)), function () {
+                        var base = T.int(cf.x).mul(H).toVar(), cz = T.int(cf.y).toVar();
+                        T.Loop(K, function (it) {
+                            var i = T.int(it.i);
+                            var t = T.textureLoad(C.cellTex, T.ivec2(base.add(i.div(2)), cz)).toVar();
+                            var odd = i.mod(2).equal(1);
+                            var idx = T.int(T.select(odd, t.z, t.x).mul(255).add(0.5)).add(T.int(T.select(odd, t.w, t.y).mul(255).add(0.5)).mul(256)).toVar();
+                            T.If(idx.equal(0), function () { T.Break(); });
+                            var A = T.textureLoad(C.dataTex, T.ivec2(idx.sub(1), 0)).toVar();
+                            var lv = T.cameraViewMatrix.mul(T.vec4(A.xyz, 1)).xyz.sub(T.positionView).toVar();
+                            var d = lv.length().toVar();
+                            T.If(d.lessThan(A.w), function () {
+                                var B = T.textureLoad(C.dataTex, T.ivec2(idx.sub(1), 1)).toVar();
+                                var lc = B.rgb.mul(T.pow(T.saturate(d.div(A.w).oneMinus()), B.w)).toVar();
+                                var dir = lv.div(d.max(1e-5)).toVar();
+                                if (plain) lm.direct({ lightDirection: dir, lightColor: lc, lightNode: self, reflectedLight: rl }, builder);
+                                else rl.directDiffuse.addAssign(lc.mul(T.mix(T.float(0.7), T.float(1.0), T.step(0.7, T.normalView.dot(dir).mul(0.5).add(0.5)))).mul(T.diffuseColor.rgb).mul(1 / Math.PI));
+                            });
+                        });
+                    });
+                });
+            }, 'void')();
+        };
+        C.ok = true;
+    }
     function _ewDarkLampSkip(G) {
         if (typeof window === 'undefined' || !window.EW_DARK_LAMPS_SKIP) return;   // OFF (12-05 19:00 UTC: his main menu went black after the reload that brought it; proved on Chromium only). On for a test: EW_DARK_LAMPS_SKIP = true before load
         var LN = G && G.LightsNode && G.LightsNode.prototype, TSL = G && (G.TSL || G), IF = TSL && TSL.If, DOT = TSL && TSL.dot;
@@ -64089,6 +64296,7 @@ const ThreeRenderer = (function () {
         r.capabilities = { isWebGL2: false, getMaxAnisotropy: function () { return 16; }, maxTextures: 16, precision: 'highp', logarithmicDepthBuffer: false };
         r.extensions = { get: function () { return null; }, has: function () { return false; } };
         try { _ewDarkLampSkip(G); } catch (eDk) { console.warn('[ThreeRenderer] the dark lamp skip failed', eDk); }   // THE DARK LAMPS COST NOTHING
+        try { _ewCluSetup(r, G); } catch (eCl) { _ewClu.ok = false; console.warn('[ThreeRenderer] the lamp grid is off (set-up failed): the room fill lights the rooms', eCl); }   // THE LAMP GRID
         /* the game's legacy-decay light subclasses (_ewLegacyLightPatch) — the node library finds lights by constructor */
         try { _ewNodeLights(r, G); }
         catch (e) { console.warn('[ThreeRenderer] node renderer: could not register the legacy lights', e); }
@@ -64316,6 +64524,7 @@ const ThreeRenderer = (function () {
                     var em = String(ev && ev.error && ev.error.message || ev);
                     _ewGpuInfo.errN = (_ewGpuInfo.errN | 0) + 1; _ewGpuInfo.lastError = em.replace(/\s+/g, ' ').replace(/Validation Error Caused by: /g, '').slice(0, 220);   // THE GPU ERRORS IN THE BEACON (piece 23)
                     if (!_ewGpuInfo.firstError) _ewGpuInfo.firstError = em.replace(/\s+/g, ' ').replace(/Validation Error Caused by: /g, '').slice(0, 160);
+                    try { _ewCluGpuError(em); } catch (eCg) {}   // THE LAMP GRID's guard
                     /* THE FRAME THAT WAS THROWN AWAY HEALS (2026-11-24): a GPU error naming a recorded group (execute_bundle) means a frame
                        never reached the screen. Every recorded group is taken again before it next draws, so the next frame does; a
                        third such error within 10 s turns the recordings off for this page (the room draws piece by piece, as with
@@ -67751,7 +67960,7 @@ const ThreeRenderer = (function () {
             };
             var ld = _perfBeaconLoad(t0); if (ld) out.load = ld;
             if (B.tl0 && _pbTail.ch) { var tlN = _pbTail.n - B.tl0[1]; out.tl = [tlN ? Math.round((_pbTail.sum - B.tl0[0]) / tlN * 100) / 100 : 0, tlN, _pbTail.late - B.tl0[2], Math.round(_pbTail.worst * 10) / 10]; }   // THE FRAME'S TAIL
-            try { var PC = (typeof ThreePost !== 'undefined' && ThreePost.getPostChain) ? ThreePost.getPostChain() : null; out.pc = [PC ? String(PC.effectsA || '').slice(0, 40) : '', PC ? (PC.passes | 0) : 0, renderer && renderer.getPixelRatio ? Math.round(renderer.getPixelRatio() * 100) / 100 : 0]; out.lc = [_ewLampCap == null ? -1 : _ewLampCap, _ewRigG ? _ewRigG.k.p.length : 0, _ewRigG ? _ewRigG.src.p.length : 0, _ewLampsOn ? 1 : 0, _ewLampsN, (_hq && _hq.lampFill) ? Math.round(_hq.lampFill.light.intensity * 100) / 100 : -1]; } catch (ePc) {}   // THE POST CHAIN (piece 19): its set (aa|ao|bloom dof style frame), passes, the pixel ratio drawn
+            try { var PC = (typeof ThreePost !== 'undefined' && ThreePost.getPostChain) ? ThreePost.getPostChain() : null; out.pc = [PC ? String(PC.effectsA || '').slice(0, 40) : '', PC ? (PC.passes | 0) : 0, renderer && renderer.getPixelRatio ? Math.round(renderer.getPixelRatio() * 100) / 100 : 0]; out.lc = [_ewLampCap == null ? -1 : _ewLampCap, _ewRigG ? _ewRigG.k.p.length : 0, _ewRigG ? _ewRigG.src.p.length : 0, _ewLampsOn ? 1 : 0, _ewLampsN, (_hq && _hq.lampFill) ? Math.round(_hq.lampFill.light.intensity * 100) / 100 : -1, _ewCluActive() ? 1 : (_ewCluWant ? 0 : -1), _ewClu.n | 0, _ewClu.lamps | 0, _ewClu.sorts | 0, _ewClu.drops | 0, Math.round((_ewClu.ms || 0) * 100) / 100];   /* + THE LAMP GRID: on, lamps lit, lamps shown, sorts, drops, feed ms */ } catch (ePc) {}   // THE POST CHAIN (piece 19): its set (aa|ao|bloom dof style frame), passes, the pixel ratio drawn
             /* THE GPU ERRORS IN THE BEACON (2026-12-05, piece 23; his city fight 18:51: the recordings went off for the page, 560 loose
                draws a frame, JS 15 -> 29.5 ms, and no row said why): `ge` = [errors this page, recordings off (1), the first, the last] */
             if (_ewGpuInfo.errN || _ewBun.offErr) out.ge = [_ewGpuInfo.errN | 0, _ewBun.offErr ? 1 : 0, String(_ewGpuInfo.firstError || '').slice(0, 220), String(_ewGpuInfo.lastError || '').slice(0, 220)];
@@ -82769,6 +82978,9 @@ const ThreeRenderer = (function () {
     var HQ_TILE_M = 1.75;                // a battle tile in metres — the size the board's props (the torch) are built against in the building (2026-09-15)
     var HQ_EDGE_KERB_H = 0.05;           // an 'open' site room's paving edge (m) — flush, walked over (2026-09-11, THE EDGE)
     var HQ_EDGE_LOW_H = 0.95;            // a 'low' site room's field wall (m) — a wall to the walker
+    /* THE LAMP GRID (12-07): a lamp costs no shader and no rig slot, so a room lights every prop that carries a light (EW_CLU.props, a
+       guard against a runaway room); ten only where the grid is off (the classic renderer, ?lamps=fill, ?lamps=on) */
+    function _hqPropLightMax() { if (!_ewCluActive()) return HQ_PROP_LIGHT_MAX; var w = (typeof window !== 'undefined') ? +window.EW_LAMP_PROPS : NaN; return (w >= 0) ? w : 600; }
     var HQ_PROP_LIGHT_MAX = 10;         // Phase 8: catalogue `light` point lights per room (a Phong shader recompiles per count; ten is plenty for a torch room)
     var HQ_STEP_TOL = 0.62;              // max CLIMB per move (m) — a step up onto a box / ledge; taller is a wall
     var HQ_DROP_MAX = 1.6;               // max walk-off drop (m, 2026-09-05): counters, couches, the desk well — the 4.2 m mezzanine is a balcony (railed)
@@ -85304,7 +85516,7 @@ const ThreeRenderer = (function () {
             });
         });
         if (fluidKeys.length) _hq.moatTick = { key: fluidKeys[0], keys: fluidKeys, tile: CM };
-        if (lavaN && _hq.propLights < HQ_PROP_LIGHT_MAX) {
+        if (lavaN && _hq.propLights < _hqPropLightMax()) {
             var ll = new THREE.PointLight(0xff6a2a, 1.1, 22 * U, 2); ll.position.set((lavaCx / lavaN) * U, (lavaY + 1.6) * U, (lavaCz / lavaN) * U); G.add(ll); _hq.propLights++;
         }
         /* the crystal (a lit cell): a glow over it */
@@ -87465,7 +87677,7 @@ const ThreeRenderer = (function () {
             var lan = _hzMiscKit('lantern', { metres: 0.9, fit: 'height', hang: true, lift: 0.75, rng: rng, low: 'skip' }); lan.position.set(lx * U, Y(ly), mz * U); rgp.add(lan);
             var lgs = _hzGlowSprite(2.2 * U, 0xffb060, 0.7, 0, 0, 0); lgs.position.set(lx * U, Y(ly - 0.5), mz * U); lgs._ew_occSkip = true; rgp.add(lgs);
             _hq.fxPulse.push({ mat: lgs.material, baseOp: 0.7, opAmp: 0.12, spd: 2.2 + rng(), phase: rng() * 6 });
-            if (isMain && !lanternDone && (_hq.propLights || 0) < HQ_PROP_LIGHT_MAX) { var pl = new THREE.PointLight(0xffb070, 1.0, 16 * U, 2); pl.position.set(lx * U, Y(ly - 0.5), mz * U); rgp.add(pl); _hq.propLights = (_hq.propLights || 0) + 1; lanternDone = 1; }
+            if (isMain && !lanternDone && (_hq.propLights || 0) < _hqPropLightMax()) { var pl = new THREE.PointLight(0xffb070, 1.0, 16 * U, 2); pl.position.set(lx * U, Y(ly - 0.5), mz * U); rgp.add(pl); _hq.propLights = (_hq.propLights || 0) + 1; lanternDone = 1; }
             /* one mesh per material in the rig */
             if (mWood.length) add(rgp, _hqHullMerge(mWood), mastMat, true);
             if (mDark.length) add(rgp, _hqHullMerge(mDark), darkMat, true);
@@ -87516,7 +87728,7 @@ const ThreeRenderer = (function () {
             var sl = _hzMiscKit('lantern', { metres: big ? 1.5 : 1.1, fit: 'height', lift: 0.8, rng: rng, low: 'skip' }); sl.position.set(lx * U, Y(tafY + 0.05), lz * U); sl._ew_hqPart = 'underside'; G.add(sl);
             var gs = _hzGlowSprite((big ? 3.4 : 2.4) * U, 0xffb060, 0.75, 0, 0, 0); gs.position.set(lx * U, Y(tafY + (big ? 0.8 : 0.6)), lz * U); gs._ew_occSkip = true; hull.add(gs);
             _hq.fxPulse.push({ mat: gs.material, baseOp: 0.75, opAmp: 0.12, spd: 1.8 + rng(), phase: rng() * 6 });
-            if (big && (_hq.propLights || 0) < HQ_PROP_LIGHT_MAX) { var sll = new THREE.PointLight(0xffb060, 1.0, 18 * U, 2); sll.position.set(lx * U, Y(tafY + 0.9), lz * U); hull.add(sll); _hq.propLights = (_hq.propLights || 0) + 1; }
+            if (big && (_hq.propLights || 0) < _hqPropLightMax()) { var sll = new THREE.PointLight(0xffb060, 1.0, 18 * U, 2); sll.position.set(lx * U, Y(tafY + 0.9), lz * U); hull.add(sll); _hq.propLights = (_hq.propLights || 0) + 1; }
         });
         /* the anchors catted at the bow, a side each */
         [-1, 1].forEach(function (sd) {
@@ -88951,7 +89163,7 @@ const ThreeRenderer = (function () {
             if (seaHosts.length) { _hq.outerSides = _hq.outerSides || {}; seaMesh._ew_hqOuterSideIds = seaHosts; _hq.outerSides['~sea'] = seaMesh; }
         }
         if (fluidKeys.length) _hq.moatTick = { key: fluidKeys[0], keys: fluidKeys, tile: TM };
-        if (lavaN && _hq.propLights < HQ_PROP_LIGHT_MAX) { var ll = new THREE.PointLight(0xff6a2a, 1.1, 22 * U, 2); ll.position.set((lavaCx / lavaN) * U, (lavaY + 1.6) * U, (lavaCz / lavaN) * U); G.add(ll); _hq.propLights++; }
+        if (lavaN && _hq.propLights < _hqPropLightMax()) { var ll = new THREE.PointLight(0xff6a2a, 1.1, 22 * U, 2); ll.position.set((lavaCx / lavaN) * U, (lavaY + 1.6) * U, (lavaCz / lavaN) * U); G.add(ll); _hq.propLights++; }
         if (_hqSliceDue()) yield;
         /* ── THE DECKS: planks on posts at their height (a rail either side to grind) ── */
         var plankMat = new THREE.MeshPhongMaterial({ map: _hzTex('wood_planks') || null, color: 0xffffff, shininess: 10 }); plankMat.emissive = new THREE.Color(0x111111);
@@ -99657,7 +99869,7 @@ const ThreeRenderer = (function () {
                 if ((p.light && typeof p.light === 'object') || (p.glow && typeof p.glow === 'object')) { cat = Object.assign({}, cat); if (p.light && typeof p.light === 'object') cat.light = Object.assign({}, cat.light || {}, p.light); if (p.glow && typeof p.glow === 'object') cat.glow = Object.assign({ y: 0, size: 1 }, cat.glow || {}, p.glow); }
                 if (cat.glow && _hqLampHalo(p.key)) { var pgl = _hzGlowSprite(cat.glow.size * U, cat.glow.color, 0.5, 0.05, 0.03, 0.4); pgl.position.y = cat.glow.y * U; grp.add(pgl); if (cat.light && cat.light.night) { pgl._ew_glowC = pgl.material.color.clone(); _hq.clockLamps.push(pgl); } }   // THE WORLD CLOCK: a night lamp's head dims by day
                 /* Phase 8 (2026-09-14): a proc may carry a POINT LIGHT (catalogue `light`: colour / intensity / dist / y) — the torches, the bulbs, the orb; capped at HQ_PROP_LIGHT_MAX per room */
-                if (cat.light && !p.noLight && _hq.propLights < HQ_PROP_LIGHT_MAX && (!litRows || litRows.has(p))) {   // THE CEILING LAMPS FIRST
+                if (cat.light && !p.noLight && _hq.propLights < _hqPropLightMax() && (!litRows || litRows.has(p))) {   // THE CEILING LAMPS FIRST
                     var ppl = new THREE.PointLight(cat.light.color != null ? cat.light.color : 0xffd9a0, (cat.light.intensity != null ? cat.light.intensity : 0.6) * _hqLampK(room), (cat.light.dist || 6) * U, 2);   // THE ROOM'S OWN LAMPS (shell.lampK)
                     ppl.position.y = (cat.light.y || 0) * U; grp.add(ppl); _hq.propLights++;
                     if (cat.light.night) { ppl._ew_lampI = ppl.intensity; _hq.clockLamps.push(ppl); }   // THE WORLD CLOCK (Phase 3): on at dusk, off at dawn
@@ -99773,7 +99985,7 @@ const ThreeRenderer = (function () {
            lamps win, then row order as before (a room with no ceiling lamp keeps exactly the lights it had); the rest keep their glow sprites. */
         litRows = null;
         (function () {
-            var left = HQ_PROP_LIGHT_MAX - (_hq.propLights || 0), cands = [];
+            var left = _hqPropLightMax() - (_hq.propLights || 0), cands = [];
             rows.forEach(function (p, i) {
                 var c = p && D.catalogue[p.key]; if (!c || !c.proc || !(c.light || (p.light && typeof p.light === 'object')) || p.noLight) return;   // (2026-11-20: a `noLight` row never takes a slot it will not use)
                 cands.push({ p: p, i: i, s: (c.ceil || p.ceil) ? 1 : 0 });
@@ -100054,7 +100266,7 @@ const ThreeRenderer = (function () {
             grp.rotation.y = seed;
             grp.add(pg);
             var sp = _hqFindSparkle(color, U, seed); grp.add(sp);
-            if (_hq.findLights < HQ_FIND_LIGHT_MAX) { var pl = new THREE.PointLight(color, 0.55, 4.5 * U, 2); pl.position.y = 0.3 * U; grp.add(pl); _hq.findLights++; }
+            if (_hq.findLights < (_ewCluActive() ? 64 : HQ_FIND_LIGHT_MAX)) { var pl = new THREE.PointLight(color, 0.55, 4.5 * U, 2); pl.position.y = 0.3 * U; grp.add(pl); _hq.findLights++; }
             G.add(grp);
             var rec = { id: f.id, kind: f.kind, find: f, grp: grp, obj: pg, sparkle: sp, x: x, y: y, z: z, seed: seed,
                         label: f.kind === 'tape' ? 'A VHS CASSETTE' : f.kind === 'deck' ? 'A SKATEBOARD' : 'AN ENVELOPE',
@@ -117159,7 +117371,7 @@ const ThreeRenderer = (function () {
             var lg = new THREE.Group(); lg.name = 'hq_field_lights'; lg.applyMatrix4(M);
             var SH = LR.shadows || {};
             var field = { ambient: { intensity: 0 }, shadow: !(SH.on === false || _polishOff('shadows', 'EW_HQ_NO_SHADOWS') || W.EW_PERF_LOW) };
-            var lampMax = (typeof HQ_PROP_LIGHT_MAX !== 'undefined') ? HQ_PROP_LIGHT_MAX : 10;
+            var lampMax = _hqPropLightMax();
             if (open) {
                 var skyC = new THREE.Color((S.sky.tint != null) ? S.sky.tint : 0x8090b0), nightO = S.sky.night ? 1 : 0, LRo = _hqOpenLR(room);   // THE WHITE DAYLIGHT
                 field.hemi = { sky: _hqSkyHemiC(skyC, nightO).getHex(), ground: _hqOpenHemiG(room), intensity: nightO ? LRo.nightHemi : LRo.dayHemi };
@@ -117222,7 +117434,7 @@ const ThreeRenderer = (function () {
             if (!(_fw !== null && _fw.on)) _facilityNearGroup.add(lg);   // THE FIGHT IN THE WALKED ROOM: the walk's own lamps and fill light it
             /* THE ROOM FILL in a fight in a COPIED room (the lamps are off): the board's ambient takes the walk's fill (worked out again
                from the room's rig lamps when the walk had none); a fight in the walked room keeps the walk's own fill light */
-            if (!_ewLampsOn && !open && !(_fw !== null && _fw.on) && (_hqEnclosed(room) || room.cave)) {
+            if (!_ewLampsOn && !_ewCluActive() && !open && !(_fw !== null && _fw.on) && (_hqEnclosed(room) || room.cave)) {
                 var wLF = (_hq && _hq.lampFill && _hq.lampFill.room === room && _hq.lampFill.n > 0) ? _hq.lampFill : null;
                 var fF = wLF ? { i: wLF.want, c: wLF.c } : _ewLampFillOf(lg, s, (+S.w > 0 && +S.d > 0) ? +S.w * +S.d : 100, null);
                 if (fF.i > 0) field.ambient = { intensity: fF.i, color: fF.c.getHex() };
@@ -120202,7 +120414,7 @@ const ThreeRenderer = (function () {
                   doors: [], counters: [], chars: [], blockers: [], landings: [], player: null, fxPulse: [], site: null, sky: null, gallery: null,
                   rails: [], ramps: [], ride: null, finds: [], findLights: 0, climbs: [], climbNear: null,
                   portal: { drawn: false, ghost: null, aim: null, placed: {}, lastKey: '', hold: null, cross: null, issued: false, sight: null, fAt: 0, fFired: false, slot: 'a', vm: null },
-                  tickers: [], propLights: Math.max(0, HQ_PROP_LIGHT_MAX - HQ_BATTLE_ROOM_LIGHTS), props: [], focus: null, tabletops: [], kicks: [], seats: [], sways: [],
+                  tickers: [], propLights: _ewCluActive() ? 0 : Math.max(0, HQ_PROP_LIGHT_MAX - HQ_BATTLE_ROOM_LIGHTS), props: [], focus: null, tabletops: [], kicks: [], seats: [], sways: [],
                   clockLamps: [],   // THE WORLD CLOCK's night lamps (a lamp prop's glow, a lamp mast): the builders push here — without it every prop after the first night lamp was dropped in the battle
                   keys: {}, drag: null, lastDragAt: 0, fp: false, paused: true, ready: false, t0: 0, lastMs: 0, lastDebug: 0,
                   cam: { yaw: 0, pitch: 0, dist: 0, init: false }, targetKey: '', w: 0, h: 0, dirty: false };
@@ -121290,7 +121502,8 @@ const ThreeRenderer = (function () {
        HQ_STAGE_RULES.lampsRound, so the hall reads whole from the foyer's doorway too. */
     function _hqStageLamps(H) {
         var pk = _hqStagePick(H, null), all = pk.all, N = pk.N;
-        for (var i = 0; i < all.length; i++) all[i].o.visible = i < N;
+        var every = _ewCluActive();   // THE LAMP GRID: no budget, every lamp of the drawn parts is on
+        for (var i = 0; i < all.length; i++) all[i].o.visible = every || i < N;
         if (!_ewLampsOn) pk.pad = 0;   // THE LAMPS OFF: no lamp count to hold, no dark pads in the rig
         if (pk.pad || (H.scene && H.scene.userData && H.scene.userData.ewCullPads)) _hqCullPadsSet(H, pk.pad || 0);   // THE PORTALS: a hidden room's share of the count, dark
         H.stage.lampN = N + (pk.pad || 0);
@@ -127270,6 +127483,7 @@ const ThreeRenderer = (function () {
            'res:0' (game) | 'res:1' | 'res:1.5' | 'res:native'. snapshot() = the last half-second's numbers; text() = Copy's text. */
         /* WEBGPU_PLAN W0: which renderer draws the board (?ewdiag=1 and the F3 lens print it) */
         gpuStatus: function () { return _ewGpuStatus(); },
+        lampGrid: function () { var C = _ewClu; return { on: _ewCluActive(), want: _ewCluWant, ok: C.ok, lamps: C.lamps, lit: C.n, over: C.over, square: C.cell, window: !!C.win, perSquare: Math.round((C.per || 0) * 10) / 10, mostInASquare: C.top | 0, auto: _ewClu.auto || 0, sorts: C.sorts, sends: C.sends, drops: C.drops, looks: C.built, ms: C.ms }; },   // THE LAMP GRID
         bundleGroups: function () { return _ewBun.marked.slice(); },   // the recorded groups (playtest_freedtex.js: THE FREED SHEET HEAL's probe)
         freedSheets: function () { return { stamped: _ewShHeal.sheetFrees | 0, shadowFrees: _ewShHeal.frees | 0, healed: _ewShHeal.healed | 0, rebindAll: _ewShHeal.allN | 0, reuploaded: _ewShHeal.reup | 0, wornKept: _mmWornKept }; },
         sheetWarm: function () { return { uploaded: _ewSheet.n, ms: Math.round(_ewSheet.ms), scans: _ewSheet.scans, done: _ewSheet.done }; },   // THE SHEET WARM (node renderer)
