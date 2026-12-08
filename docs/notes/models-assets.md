@@ -3250,3 +3250,15 @@ Six Meshy models (concept nano-banana-pro -> image-to-3D, `/mnt/project-files/ga
 a Meshy text-to-image print (`gen.py poster <key>`; ask for "the flat 2D print file, not a photo of a poster" or it comes back as a
 photographed object) on a 0.6 x 0.8 m board written by `mkposter.py <png> <glb>` (plain Python, face +Z; the catalogue stands them 1 m high).
 Optimized copies: the six models KTX2 + meshopt, the posters kept as they are (OPTIMIZE_KEPT.json). The room: areas-complexes.md "THE GATE CLASSROOM".
+
+## THE OWN IDLES (2026-12-08, mondo: "there's this default idle that werewolf and a lot of other characters use, can we have zero characters using that one")
+The idle was MAL1 `Idle_10` (the "brawler sway"), set as `lib: { idle: ... }` on 25 units in sprites.js RACE_MODELS_3D. Each now has its
+own clip from the libraries already on R2 (nothing new made): bigfoot Short_Breathe_and_Look_Around (7), giant Long_Breathe_and_Look_Around (7),
+quarterback S100_Proud_Idle (6), werewolf Axe_Breathe_and_Look_Around (7), scarecrow Idle_No_Loop (1), santa clause Happy_Sway_Standing (9),
+minotaur Combat_Stance (7), juggernaut MOC_ShiftWeight_Idle (5), zombie F Zombie_Idle_Loop (1), yeti Idle_7 (7), skeleton Confused_Scratch (7),
+kaiju Alert (7), honda civic robot S100_Neutral_Idle (6), nephilim Idle_6 (7), king kong Idle_02 (7), goatman Idle_9 (7), kraken Idle_3 (7),
+overlord Scheming_Hand_Rub (7), dinosaur Look_Around_Dumbfounded (9), dragon Spell_Simple_Idle_Loop (0), black goo Idle_4 (7), gargoyle F
+Crouch_Idle_Loop (0), ghoul Idle_8 (7), golem Idle_Loop (0), loch ness Idle_12 (7). RULE: never give a unit `Idle_10` as its idle again;
+pick a clip no other unit idles on. Idle_10 stays only as the creator's "Brawler sway" pick, the skateboard ride stance (HQ_RIDE_CLIP) and the
+victory `vicStance`. The libs 5/6/7/9 headers still say "creator picks only": that was the 11-05 rule for defaults, this ask overrides it
+for these units. Proof: the Party Builder stage (EWCharViewer) of every unit, 12-08.

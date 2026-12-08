@@ -35536,11 +35536,58 @@
            nothing more (THE RANGE FIT, _tilePickFrame): centred on the range, zoomed in OR out to it, computed for the
            DESTINATION pitch (this same move pitches to TILE_PICK_TILT). No 3D lens → the old square fit of `range`.
            setTool's free aim and THE DROP PICK (_dropPickCamCheck) both frame through here. */
+        /* THE KEPT ZOOM (2026-12-08, mondo, Dust Devil on the Threshold: "clicked on dust devil and it zoomed the map out an absurd
+           amount? why do spells do this? ... then i have to spend time zooming back in even though i was already zoomed in").
+           Arming a spell never changes the zoom any more: the range fit below (THE RANGE FIT / THE CLEAR FRAME / THE CLEAR DROP)
+           had to hold every lit square AND the forecast's words clear of the battle panel, and with that panel over the lower
+           half of the screen it stood 3x further out than the view he was playing in (2.4 -> 0.84 on the Threshold). A spell's
+           pick now keeps the zoom the player has (his wheel zoom, else the zoom his turn opened on), pitches to the pick view
+           and only slides the focal a little toward what was picked, the caster always in frame. Every spell, every board: all
+           of a spell's pick framings pass through _frameSpellTilePick / _pickKeptFocus. The Move pick keeps its range fit.
+           The action camera (the cast's own shots) is untouched. Kill switch: window.EW_NO_PICK_KEEP_ZOOM. */
+        function _pickKeptZoom() {
+            if (window.EW_NO_PICK_KEEP_ZOOM) return 0;
+            try {
+                const mh = camera._menuShot && camera._menuShot.home;
+                if (mh && mh.zoom > 0) return mh.zoom;                       // a menu two-shot is up: the view it left
+                const pv = camera._preCineView;
+                if ((camera._cineShotId != null || camera._tpsHold) && pv && pv.zoom > 0) return pv.zoom;   // a target shot: the view it left
+                if (camera._cineShotId != null || camera._tpsHold) return getRestZoom();
+                const z = Number.isFinite(camera._tz) ? camera._tz : camera.zoom;
+                return z > 0 ? z : 0;
+            } catch (e) { return 0; }
+        }
+        /* the focal of a kept-zoom pick: the caster, slid toward `at` (the picked tile / the footprint) by half the way, never
+           further than keeps the caster well inside the frame at this zoom */
+        function _pickKeptFocus(unit, at, zoom) {
+            let x = unit.x, y = unit.y;
+            if (at && Number.isFinite(at.x) && Number.isFinite(at.y)) {
+                const dx = at.x - unit.x, dy = at.y - unit.y, d = Math.hypot(dx, dy);
+                if (d > 0.01) {
+                    let room = 2;
+                    try {
+                        const ts = CONFIG.tileSize || BASE_TILE, bd = ThreeCamera.getBaseDist();
+                        const tanV = Math.tan((ThreeCamera.getFOV ? ThreeCamera.getFOV() : 45) * Math.PI / 360);
+                        if (bd > 0 && zoom > 0) room = Math.max(0, 0.5 * (bd / zoom) * tanV / ts);
+                    } catch (e) {}
+                    const k = Math.min(d / 2, room) / d;
+                    x += dx * k; y += dy * k;
+                }
+            }
+            return { x, y };
+        }
         function _frameSpellTilePick(unit, tiles, range, opts) {
+            const _keepZ = _pickKeptZoom();   // THE KEPT ZOOM: read before the shot's own state is let go below
             camera._tpsHold = false;
             camera._preCineView = null;
             camera._cineShotId = null;
             camera._releaseCineSubject(420);
+            if (_keepZ > 0) {
+                const f = _pickKeptFocus(unit, opts && opts.focus, _keepZ);
+                camera.moveTo({ x: f.x, y: f.y, zoom: _keepZ, tilt: _pickTilt(), duration: 380, easing: 'easeInOut',
+                    _allowZoomChange: true, _bypassCap: true, _fogAllowed: true });
+                return;
+            }
             const _fr = (opts && opts.clearDrop && _clearDropFrame(unit, tiles, opts)) || _tilePickFrame(unit, tiles, null, opts);
             const _fitZ = _fr ? _fr.zoom : _tilePickFitZoom((range || 3) + 1.5);
             const zoom = _fr ? _fitZ : Math.min(camera.zoom || _fitZ, _fitZ);
@@ -35575,7 +35622,7 @@
                 const lv = Number.isFinite(b.z) ? b.z : hAt(b.x, b.y);
                 tiles.push({ x: b.x, y: b.y, z: lv }, { x: b.x, y: b.y, z: lv + CONFIRM_FRAME_BODY });
             }
-            _frameSpellTilePick(unit, tiles, spell.range || 3, { minHalf: CONFIRM_FRAME_MIN_HALF });
+            _frameSpellTilePick(unit, tiles, spell.range || 3, { minHalf: CONFIRM_FRAME_MIN_HALF, focus: { x, y } });
             return true;
         }
         function _frameQuickAoePlace(unit, spell) {
@@ -73415,6 +73462,15 @@
                                the same board read to take in the picked target too. */
                             const _pk = targets[0];
                             const _pkTiles = _tilePickTiles(unit, 'spell', spell);
+                            const _pkKeepZ = _pickKeptZoom();
+                            if (_pkKeepZ > 0) {
+                                /* THE KEPT ZOOM: the zoom stays; the view slides part of the way to the picked target */
+                                if (!state.cameraDisabled && _fogCamAllSeen(unit, _pk.unit || _pk)) {
+                                    const _pkF = _pickKeptFocus(unit, _pk, _pkKeepZ);
+                                    camera.moveTo({ x: _pkF.x, y: _pkF.y, zoom: _pkKeepZ, tilt: _pickTilt(), duration: 380, easing: 'easeInOut',
+                                        _allowZoomChange: true, _bypassCap: true, _fogAllowed: true });
+                                }
+                            } else
                             if (!state.cameraDisabled && _fogCamAllSeen(unit, _pk.unit || _pk)
                                 && !_pkTiles.some(t => t.x === _pk.x && t.y === _pk.y)) {
                                 const _pkAll = _pkTiles.concat([{ x: _pk.x, y: _pk.y }]);
