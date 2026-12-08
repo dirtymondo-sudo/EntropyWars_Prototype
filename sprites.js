@@ -2488,7 +2488,7 @@ const RACE_MODELS_3D = {
     male: _mkUAL('bigfoot/male', 'bigfoot_v2', {   // 2026-11-18 THE NEW LOOKS (mondo's concepts round, Meshy made + rigged by Claude; parts apart: three-renderer.js THE UNIT GEAR)
          model: 'https://cdn.entropywars.net/Assets/characters/races/bigfoot/male/Meshy_AI_bigfoot_v2_Running.glb',   // was 'bigfoot' (kept on R2)
          heightRatio: 1.4,      // towering cryptid
-         lib: { idle: { clip: 'Idle_10', lib: 2 },                    // brawler sway
+         lib: { idle: { clip: 'Short_Breathe_and_Look_Around', lib: 7 },   // THE OWN IDLES (12-08): the cryptid glancing round for whoever is watching
                 castMelee: { clip: 'Melee_Hook', lib: 1, ts: 0.45 } } }),
   },
   // Giant (Warrior, melee tank) — "ancient_giant". A brawler with charged
@@ -2500,7 +2500,7 @@ const RACE_MODELS_3D = {
       idle: 'Idle_11', walk: 'Running', jump: 'Regular_Jump', hit: 'Face_Punch_Reaction',
       death: 'Dead', cast: 'Charged_Upward_Slash', castMelee: 'Charged_Ground_Slam',
     }, { castTimeScale: 2.2, heightRatio: 1.7,      // colossal ancient giant
-         lib: { idle: { clip: 'Idle_10', lib: 2 },                    // brawler sway
+         lib: { idle: { clip: 'Long_Breathe_and_Look_Around', lib: 7 },   // THE OWN IDLES (12-08): slow, heavy breaths of a colossus
                 castMelee: { clip: 'Punch_Cross', ts: 0.9 } } }),
   },
   'grey': {
@@ -2519,7 +2519,7 @@ const RACE_MODELS_3D = {
       cast: 'Right_Hand_Sword_Slash', castThrow: 'Right_Hand_Sword_Slash',
     }, { castTimeScale: 2.2, heightRatio: 1.1,      // big athlete + pads
          basicAttackKind: 'throw',  // he just throws — footballs ARE his basic attack
-         lib: { idle: { clip: 'Idle_10', lib: 2 } } }),                // brawler sway
+         lib: { idle: { clip: 'S100_Proud_Idle', lib: 6 } } }),   // THE OWN IDLES (12-08): chest out, the cocky jock
   },
   // Female Atlantean — standard idle (the swim loop read as floating on land).
   'atlantean': {
@@ -2542,7 +2542,7 @@ const RACE_MODELS_3D = {
       // the old 'werewolf' rig + clips stay on R2 (Races/Werewolf/male/)
       model: 'https://cdn.entropywars.net/Assets/characters/races/werewolf/male/Meshy_AI_werewolf_m_v2_Running.glb',
       castTimeScale: 2.2, heightRatio: 1.3,      // large hulking beast
-      lib: { idle: { clip: 'Idle_10', lib: 2 },        // feral sway
+      lib: { idle: { clip: 'Axe_Breathe_and_Look_Around', lib: 7 },   // THE OWN IDLES (12-08): hunched, panting, scenting the air
              walk: { clip: 'Zombie_Walk_Fwd_Loop', lib: 1, ts: 2.5 },
              castMelee: { clip: 'Zombie_Scratch', lib: 1, ts: 1.5 } },
     }),
@@ -2623,7 +2623,7 @@ const RACE_MODELS_3D = {
     male: _mkUAL('scarecrow/male', 'scarecrow', {
       heightRatio: 1.12,          // lanky, on a frame
       basicAttackKind: 'claw',
-      lib: { idle: { clip: 'Idle_10', lib: 2 },
+      lib: { idle: { clip: 'Idle_12', lib: 7 },   // THE OWN IDLES (12-08): loose, hanging off its frame
              castMelee: { clip: 'Zombie_Scratch', lib: 1, ts: 1.5 } },
     }),
   },
@@ -2633,7 +2633,7 @@ const RACE_MODELS_3D = {
     male: _mkUAL('santaclause', 'Santa_Clause', {
       heightRatio: 1.08,          // big-bellied but human-scale
       basicAttackKind: 'throw',
-      lib: { idle: { clip: 'Idle_10', lib: 2 } },   // broad jolly sway
+      lib: { idle: { clip: 'Happy_Sway_Standing', lib: 9 } },   // THE OWN IDLES (12-08): jolly sway
     }),
   },
   // Mermaid (White Mage, healer) — aquatic: swim-idle like the atlantean;
@@ -2753,7 +2753,7 @@ const RACE_MODELS_3D = {
     male: _mkUAL('minotaur', 'minotaur_realistic', {
       heightRatio: 1.25,
       basicAttackKind: 'punch',
-      lib: { idle: { clip: 'Idle_10', lib: 2 } },
+      lib: { idle: { clip: 'Combat_Stance', lib: 7 } },   // THE OWN IDLES (12-08): the bull squared up to charge
     }),
   },
   // Mothman (Harbinger, support) — eerie psychic zaps.
@@ -4011,7 +4011,7 @@ const RACE_MODELS_3D = {
     male: _mkUAL('juggernaut', 'a_giant_juggernaut', {
       model: `${_S}/Races/juggernaut/Meshy_AI_a_giant_juggernaut_Running.glb`,
       heightRatio: 1.42, basicAttackKind: 'punch',
-      lib: { idle: { clip: 'Idle_10', lib: 2 } },
+      lib: { idle: { clip: 'MOC_ShiftWeight_Idle', lib: 5 } },   // THE OWN IDLES (12-08): a heavy body shifting its weight
     }),
   },
   // Symbiote (caster) — "a_female_symbiote" Running export (Races/symbiote/). The suit lashes: magic basics
@@ -4076,7 +4076,7 @@ const RACE_MODELS_3D = {
     female: _mkUAL('zombie/female', 'female_zombie_pretty', {
       heightRatio: 0.96,
       basicAttackKind: 'claw',
-      lib: { idle: { clip: 'Idle_10', lib: 2 },
+      lib: { idle: { clip: 'Zombie_Idle_Loop', lib: 1 },   // THE OWN IDLES (12-08): the shambling zombie sway
              walk: { clip: 'Zombie_Walk_Fwd_Loop', lib: 1, ts: 2.5 },
              castMelee: { clip: 'Zombie_Scratch', lib: 1, ts: 1.5 } },
     }),
@@ -4116,7 +4116,7 @@ const RACE_MODELS_3D = {
     male: _mkUAL('yeti/male', 'yeti', {
       heightRatio: 1.38,
       basicAttackKind: 'claw',
-      lib: { idle: { clip: 'Idle_10', lib: 2 } },   // brawler sway
+      lib: { idle: { clip: 'Idle_7', lib: 7 } },   // THE OWN IDLES (12-08): big frost cryptid at rest
     }),
   },
   // Skeleton (undead) — shambles with the zombie gait, rakes with bone claws.
@@ -4132,7 +4132,7 @@ const RACE_MODELS_3D = {
       breakable: 'skeleton',
       heightRatio: 1.0,
       basicAttackKind: 'claw',
-      lib: { idle: { clip: 'Idle_10', lib: 2 },
+      lib: { idle: { clip: 'Confused_Scratch', lib: 7 },   // THE OWN IDLES (12-08): scratching its skull
              walk: { clip: 'Zombie_Walk_Fwd_Loop', lib: 1, ts: 2.5 },
              castMelee: { clip: 'Zombie_Scratch', lib: 1, ts: 1.5 } },
     }),
@@ -4149,7 +4149,7 @@ const RACE_MODELS_3D = {
       sway: { stiffness: 2.2, gravity: 0.1, drag: 0.3, maxRoot: 35, maxBend: 22, wave: 0.5, waveHz: 0.4, caps: [] },
       heightRatio: 1.6,
       basicAttackKind: 'claw',
-      lib: { idle: { clip: 'Idle_10', lib: 2 } },   // monster sway
+      lib: { idle: { clip: 'Alert', lib: 7 } },   // THE OWN IDLES (12-08): the monster on watch
     }),
   },
   // Superhero (flying bruiser) — leads with superhuman haymakers.
@@ -4223,7 +4223,7 @@ const RACE_MODELS_3D = {
         heightRatio: 1.45,        // 3.2m bipedal combat platform (mech is 1.5)
         basicAttackKind: 'punch', // "it stood up and punched a building"
         transformFx: true,
-        lib: { idle: { clip: 'Idle_10', lib: 2 } },
+        lib: { idle: { clip: 'S100_Neutral_Idle', lib: 6 } },   // THE OWN IDLES (12-08): the machine standing level
       });
       car.overrideForms = {};
       if (typeof HONDA_CIVIC_SPRITES !== 'undefined') {
@@ -4349,7 +4349,7 @@ const RACE_MODELS_3D = {
       model: 'https://cdn.entropywars.net/Assets/characters/races/nephilim/male/Meshy_AI_nephilim_wings2_Character_output.glb', sway: { wings: 'grigori' },   // 2026-11-27 THE LOOSE WINGS EVERYWHERE: the same rig + wing bones (bake-wings.py --soft; a tail's chain: bake-tail.py), its own beat
       heightRatio: 1.5,
       basicAttackKind: 'punch',
-      lib: { idle: { clip: 'Idle_10', lib: 2 } },
+      lib: { idle: { clip: 'Idle_6', lib: 7 } },   // THE OWN IDLES (12-08): the half-angel, arms held out
     }),
   },
   // ── 2026-07-24 batch ──
@@ -4394,7 +4394,7 @@ const RACE_MODELS_3D = {
     male: _mkUAL('kingkong', 'evil_gorilla_monster_', {
       heightRatio: 1.65,
       basicAttackKind: 'punch',
-      lib: { idle: { clip: 'Idle_10', lib: 2 } },   // monster sway
+      lib: { idle: { clip: 'Idle_02', lib: 7 } },   // THE OWN IDLES (12-08): the ape ready to fight
     }),
   },
   // Goatman (Raider, bruiser) — 2.0m cryptid: brawler sway, raking hooves.
@@ -4403,7 +4403,7 @@ const RACE_MODELS_3D = {
     male: _mkUAL('goatman/male', 'goatman_realistic', {
       heightRatio: 1.15,
       basicAttackKind: 'claw',
-      lib: { idle: { clip: 'Idle_10', lib: 2 } },   // brawler sway
+      lib: { idle: { clip: 'Idle_9', lib: 7 } },   // THE OWN IDLES (12-08): the cryptid restless on its hooves
     }),
   },
   // Kraken (Harbinger, support) — 12m deep-sea horror surfaced on legs;
@@ -4420,7 +4420,7 @@ const RACE_MODELS_3D = {
       sway: { stiffness: 1.7, gravity: 0.12, drag: 0.28, maxRoot: 32, maxBend: 24, wave: 0.9, waveHz: 0.32, caps: [] },
       heightRatio: 1.55,
       basicAttackKind: 'claw',
-      lib: { idle: { clip: 'Idle_10', lib: 2 } },   // monster sway
+      lib: { idle: { clip: 'Idle_3', lib: 7 } },   // THE OWN IDLES (12-08): calm, the arms writhe on their own
     }),
   },
   // Politician (Freelancer, support) — the President himself. Plain human
@@ -4454,7 +4454,7 @@ const RACE_MODELS_3D = {
     male: _mkUAL('overlord', 'underworld_overlord_', {
       heightRatio: 1.3,
       basicAttackKind: 'magic',
-      lib: { idle: { clip: 'Idle_10', lib: 2 } },   // brawler sway
+      lib: { idle: { clip: 'Scheming_Hand_Rub', lib: 7 } },   // THE OWN IDLES (12-08): the sovereign rubbing his hands
     }),
   },
   // ── 2026-08-06 batch (sprites.js RACE_MODELS_3D — prehistoric predators) ──
@@ -4464,7 +4464,7 @@ const RACE_MODELS_3D = {
     male: _mkUAL('dinosaur/male', 'dinosaur_realistic', {
       heightRatio: 1.5,
       basicAttackKind: 'claw',
-      lib: { idle: { clip: 'Idle_10', lib: 2 } },   // monster sway
+      lib: { idle: { clip: 'Look_Around_Dumbfounded', lib: 9 } },   // THE OWN IDLES (12-08): the theropod casting about
     }),
   },
   // Dragon (flyer, SKY_RACES) — 6m wyrm in the colossal tier alongside king
@@ -4476,7 +4476,7 @@ const RACE_MODELS_3D = {
       procRig: 'unitGear', gear: { wings: 'dragon', wingLen: 0.6 },   // the game's dragon wing (Hoard's), beating apart
       heightRatio: 1.6,
       basicAttackKind: 'claw',
-      lib: { idle: { clip: 'Idle_10', lib: 2 } },   // monster sway
+      lib: { idle: { clip: 'Spell_Simple_Idle_Loop', lib: 0 } },   // THE OWN IDLES (12-08): the fire held ready
     }),
   },
   // ── 2026-08-13 batch (user upload — horrors, cryptids & the general) ──────
@@ -4491,7 +4491,7 @@ const RACE_MODELS_3D = {
       model: 'https://cdn.entropywars.net/Assets/characters/races/blackgoo/black_goo_shapes.glb', shapeKeys: 'goo',
       heightRatio: 0.9,
       basicAttackKind: 'magic',
-      lib: { idle: { clip: 'Idle_10', lib: 2 } },   // monster sway
+      lib: { idle: { clip: 'Idle_4', lib: 7 } },   // THE OWN IDLES (12-08): still, the goo waits
     }),
   },
   // Cosmic Wraith (Sniper, ranged) — 2.2m spectral horror (djinn 2.3m → 1.25):
@@ -4525,7 +4525,7 @@ const RACE_MODELS_3D = {
       model: 'https://cdn.entropywars.net/Assets/characters/races/gargoyle/female/Meshy_AI_female_gargoyle_wt_Character_output.glb', sway: { wings: 'stone', stiffness: 2.2, gravity: 0.1, drag: 0.3, maxRoot: 35, maxBend: 22, wave: 0.5, waveHz: 0.4, caps: [] },   // 2026-11-27 THE LOOSE WINGS EVERYWHERE: the same rig + wing bones (bake-wings.py --soft; a tail's chain: bake-tail.py), its own beat
       heightRatio: 1.05,
       basicAttackKind: 'claw',
-      lib: { idle: { clip: 'Idle_10', lib: 2 } },   // stone-beast sway
+      lib: { idle: { clip: 'Crouch_Idle_Loop', lib: 0 } },   // THE OWN IDLES (12-08): the stone beast crouched as on a ledge
     }),
   },
   // Ghoul (Agent, assassin) — 1.8m graveyard feeder: bite/claw basics.
@@ -4533,7 +4533,7 @@ const RACE_MODELS_3D = {
     male: _mkUAL('ghoul/male', 'ghoul_realistic', {
       heightRatio: 1.0,
       basicAttackKind: 'claw',
-      lib: { idle: { clip: 'Idle_10', lib: 2 } },   // hunched sway
+      lib: { idle: { clip: 'Idle_8', lib: 7 } },   // THE OWN IDLES (12-08): the feeder looking round the graves
     }),
   },
   // Glitch (Engineer, specialist, SKY_RACES) — 1.7m holographic entity:
@@ -4559,7 +4559,7 @@ const RACE_MODELS_3D = {
       breakable: 'golem',
       heightRatio: 1.35,
       basicAttackKind: 'punch',
-      lib: { idle: { clip: 'Idle_10', lib: 2 } },   // monster sway
+      lib: { idle: { clip: 'Idle_Loop', lib: 0 } },   // THE OWN IDLES (12-08): the stones at rest
     }),
   },
   // Loch Ness Monster (Tank) — 10m lake cryptid surfaced on land, rendered in
@@ -4569,7 +4569,7 @@ const RACE_MODELS_3D = {
     male: _mkUAL('lochnessmonster/male', 'loch_ness_monster_re', {
       heightRatio: 1.5,
       basicAttackKind: 'claw',
-      lib: { idle: { clip: 'Idle_10', lib: 2 } },   // monster sway
+      lib: { idle: { clip: 'Idle_Talking_Loop', lib: 0 } },   // THE OWN IDLES (12-08): swaying its neck
     }),
   },
   // General (Warrior, tank block) — General Voss, 1.8m human officer. Model
