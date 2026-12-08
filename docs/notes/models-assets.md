@@ -2161,7 +2161,12 @@ metres, polys, prompt; batches 1 = asked by 3+ districts, 2 animals + plants, 3 
 Race map sprites are 128x128 (the unit fits the square, feet at the bottom). mondo works backwards now: Meshy model first, then
 the sprite from its Meshy concept art (`/mnt/project-files/new-races/concepts/<key>.png`). Sprite AI (sprite-ai.art) is reachable
 from cloud threads: the proxy injects his key for host `sprite-ai.art` only (NOT `www.`), JSON-RPC MCP at
-`https://sprite-ai.art/api/mcp` (header `Accept: application/json, text/event-stream`). Its MCP has no image-to-pixel-art or resize
+`https://sprite-ai.art/api/mcp` (header `Accept: application/json, text/event-stream`; the MCP stays open). THE JOBS ROUTE (12-08):
+Sprite AI closed its per-tool REST routes; REST calls go `POST /api/jobs/{kind}` (import, restyle, image-gen, animate, ...) then
+`GET /api/jobs/{id}`, same bodies; `node sprite-ai.js import <png>` / `node sprite-ai.js run restyle '<body>' out.png` does it
+(curl inside: Node's fetch skips the proxy that adds the key). Restyle has no `size` field on REST: the result comes back at the
+source's size (import at 128). MONDO HIMSELF (12-08): his own photos -> portrait + A-pose, the Music Producer's
+`music_producer_portrait.png` + `music_producer_px2.png`; source + picks in `/mnt/project-files/mondo-sprites/`. Its MCP has no image-to-pixel-art or resize
 tool, so the recipe that won (Mole Man, mondo picked it):
 1. Locally: cut the concept's grey background (flood fill from the border over light low-saturation pixels), crop, fit the figure
    into 128x128 feet-down, hard alpha. `sprite_import` it (free).

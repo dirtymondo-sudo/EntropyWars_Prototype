@@ -888,7 +888,7 @@ const _CHARACTER_SPRITES = {
   'actor': `${_S}/Races/actor/male/actor_px.png`,   // 2026-11-27 THE ACTOR — 128x128 pixel sprite (Sprite AI restyle of mondo's audition concept)
   'princess': `${_S}/Races/princess/female/princess_px.png`,   // 2026-11-24 THE PRINCESS — 128x128 pixel sprite (Sprite AI restyle of her Meshy concept)
   'point guard': `${_S}/Races/point_guard/male/point_guard_px.png`,   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD — 128x128 pixel sprite (Sprite AI restyle of his Meshy concept)
-  'music producer': `${_S}/Races/music_producer/male/music_producer_px.png`,   // 2026-11-24 THE MUSIC PRODUCER — 128x128 pixel sprite (Sprite AI restyle of his Meshy concept)
+  'music producer': `${_S}/Races/music_producer/male/music_producer_px2.png`,   // 2026-12-08 mondo himself (Sprite AI restyle of his own A-pose photo; was music_producer_px.png, the 11-24 hoodie concept)
   'plastic surgeon': `${_S}/Races/plastic_surgeon/male/plastic_surgeon_px.png`,   // 2026-11-23 THE COMING RACES 2 — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept)
   'librarian': `${_S}/Races/librarian/female/librarian_px.png`,   // 2026-11-17 — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept)
   'televangelist': `${_S}/Races/televangelist/male/televangelist_px.png`,   // 2026-11-17 — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept)
@@ -1075,7 +1075,7 @@ const _NEW_MALE_SPRITES = {
   'rider': 'https://cdn.entropywars.net/Assets/characters/races/rider/male/rider_m_px.png',   // 2026-11-30 HYPERBOLEA'S BEASTS
   'mammoth': 'https://cdn.entropywars.net/Assets/characters/races/mammoth/male/mammoth_px.png',   // 2026-11-30 HYPERBOLEA'S BEASTS
   'point guard': `${_S}/Races/point_guard/male/point_guard_px.png`,   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD
-  'music producer': `${_S}/Races/music_producer/male/music_producer_px.png`,   // 2026-11-24 THE MUSIC PRODUCER
+  'music producer': `${_S}/Races/music_producer/male/music_producer_px2.png`,   // 2026-11-24 THE MUSIC PRODUCER; 12-08 mondo himself
   'streamer': `${_S}/Races/streamer/male/streamer_m_px.png`,   // 2026-11-19 — 128x128 pixel sprite (Sprite AI restyle of his 3D model's front render)
   'skater': `${_S}/Races/skater/male/skater_m_px.png`,   // 2026-11-17 — the male skater (Meshy model + Sprite AI restyle of its front render)
   'lifeguard': `${_S}/Races/lifeguard/male/lifeguard_m_px.png`,   // 2026-11-17 — the male lifeguard (same way)
@@ -8333,6 +8333,7 @@ const RACE_PORTRAITS = {
   'popstar':        { female: `${_S}/Races/popstar/popstar_female.png` },   // 2026-09-22 — the sheet stands in for the portrait for now (the user's call)
   'telepath':       { female: _pf('psychic') },
   'marksman':       { male: _pm('sniper') },   // 2026-10-25 — the female sniper wears the zoomed-in face of her new sprite (hud.js EWFaces), mondo's call
+  'music producer': { male: `${_S}/Races/music_producer/male/music_producer_portrait.png` },   // 2026-12-08 mondo's own face (Sprite AI restyle of his photo, he picked A)
   'priest':         { male: _pm('priest') },                // the Nun (his female, 2026-10-27) wears the face of her sprite
   'witch':          { female: _pf('witch') },               // 2026-11-30 THE WIZARD SPLIT (was the wizard's female)
   'fortune teller': {
@@ -8501,7 +8502,7 @@ const RACE_SPRITES = {
   'actor': `${_S}/Races/actor/male/actor_px.png`,   // 2026-11-27 THE ACTOR
   'princess': `${_S}/Races/princess/female/princess_px.png`,   // 2026-11-24 THE PRINCESS — 128x128 pixel sprite (Sprite AI restyle of her Meshy concept)
   'point guard': `${_S}/Races/point_guard/male/point_guard_px.png`,   // 2026-11-24 THE CHEERLEADER + THE POINT GUARD — 128x128 pixel sprite (Sprite AI restyle of his Meshy concept)
-  'music producer': `${_S}/Races/music_producer/male/music_producer_px.png`,   // 2026-11-24 THE MUSIC PRODUCER — 128x128 pixel sprite (Sprite AI restyle of his Meshy concept)
+  'music producer': `${_S}/Races/music_producer/male/music_producer_px2.png`,   // 2026-12-08 mondo himself (Sprite AI restyle of his own A-pose photo; was music_producer_px.png, the 11-24 hoodie concept)
   'plastic surgeon': `${_S}/Races/plastic_surgeon/male/plastic_surgeon_px.png`,   // 2026-11-23 THE COMING RACES 2 — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept)
   'librarian': `${_S}/Races/librarian/female/librarian_px.png`,   // 2026-11-17 — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept)
   'televangelist': `${_S}/Races/televangelist/male/televangelist_px.png`,   // 2026-11-17 — 128x128 pixel sprite (Sprite AI restyle of its Meshy concept)

@@ -6561,6 +6561,7 @@ never misses on the run." One race `centaur`, male (chestnut) and female (dapple
   stats a first pass between Robin Hood and the Unicorn. The spells use the stock VFX of their kinds (no own VFX yet).
 
 ## THE MUSIC PRODUCER (2026-11-24, thread "Add the Music Producer unit"; mondo's own image + his plan: "I want him to build a beat progressively. He could add a beat, chords, bass, and melody ... just the notes in C major"; plan https://claude.ai/artifact/PCvHQykaa2oXjaY4umTK8K, sounds approved in the Beat Lab https://claude.ai/artifact/Cj3L7skrLrQ7HBJikSoSNV, project files `music-producer/`)
+- HIS SPRITES ARE MONDO (12-08, mondo): the map/party sprite `music_producer_px2.png` (A-pose) and the portrait `music_producer_portrait.png` (sprites.js RACE_PORTRAITS) are Sprite AI restyles of mondo's own photos (`/mnt/project-files/mondo-sprites/`). The 3D model is still the 11-24 hoodie one until his Meshy model of himself lands.
 Race `'music producer'` (male only, human, specialist, home Downtown / Mid Records, range 2, sonic resist / water weak, price 400). Model: Meshy
 (his image, pad removed) at R2 `Assets/characters/races/music_producer/male/Meshy_AI_music_producer_Running.glb`, sprite `music_producer_px.png`
 same folder (Sprite AI); THE UNIT GEAR holds the grey beat pad (pad B, `Assets/characters/gear/held/beat_pad.glb`, texture cut to 1024 px) in his
