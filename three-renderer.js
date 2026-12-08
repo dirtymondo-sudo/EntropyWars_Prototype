@@ -59143,7 +59143,7 @@ const ThreeRenderer = (function () {
             var m = /[?&]lamps=(fill|grid)\b/.exec(location.search);
             if (m) { try { if (m[1] === 'fill') localStorage.setItem('ew_lamps_fill', '1'); else localStorage.removeItem('ew_lamps_fill'); } catch (eS) {} }
             if (typeof window !== 'undefined' && window.EW_LAMPS_FILL) return false;
-            return localStorage.getItem('ew_lamps_fill') !== '1';
+            var f = localStorage.getItem('ew_lamps_fill'); return f !== '1' && f !== 'auto';
         } catch (e) { return true; }
     })();
     var _ewClu = { ok: false, n: 0, lamps: 0, at: 0, built: 0, fail: 0, sorts: 0, sends: 0, drops: 0, over: 0, cell: 0, ms: 0 };
@@ -59164,13 +59164,19 @@ const ThreeRenderer = (function () {
         return C;
     }
     /* the squares: every lamp's circle (reach + margin) laid over the grid */
-    function _ewCluSort(n) {
+    function _ewCluSort(n, camX, camZ) {
         var C = _ewClu, E = EW_CLU, G = E.G, K = E.K, P = C.P, cells = C.cells, cnt = C.cnt, i, j;
         var x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity, any = false;
         for (i = 0; i < n; i++) { var r = P[i * 4 + 3]; if (r > 1e8) continue; any = true; var x = P[i * 4], z = P[i * 4 + 2]; if (x - r < x0) x0 = x - r; if (x + r > x1) x1 = x + r; if (z - r < z0) z0 = z - r; if (z + r > z1) z1 = z + r; }
         if (!any) { x0 = z0 = -1; x1 = z1 = 1; }
-        var cell = Math.max(x1 - x0, z1 - z0, 1e-3) / (G - 4), pad = cell * 0.5;
-        var ox = (x0 + x1) / 2 - cell * G / 2, oz = (z0 + z1) / 2 - cell * G / 2, inv = 1 / cell;
+        var cell = Math.max(x1 - x0, z1 - z0, 1e-3) / (G - 4), mx = (x0 + x1) / 2, mz = (z0 + z1) / 2;
+        /* a square is never wider than the lamps' middle reach (a far stray lamp, a city wider than the grid, would crowd every
+           square): then the grid is a window round the camera, sorted again when the camera has crossed a sixth of it */
+        var rs = C.rs || (C.rs = new Float32Array(E.MAX)), rn = 0;
+        for (i = 0; i < n; i++) if (P[i * 4 + 3] <= 1e8) rs[rn++] = P[i * 4 + 3];
+        C.win = false;
+        if (rn) { var med = rs.subarray(0, rn).sort()[rn >> 1]; if (cell > med) { cell = med; mx = camX; mz = camZ; C.win = true; C.wx = camX; C.wz = camZ; } }
+        var pad = cell * 0.5, ox = mx - cell * G / 2, oz = mz - cell * G / 2, inv = 1 / cell;
         cells.fill(0); cnt.fill(0);
         var bx = C.bx, ids = C.ids, sel = C.sel, drops = 0;
         for (i = 0; i < n; i++) {
@@ -59191,7 +59197,27 @@ const ThreeRenderer = (function () {
                 }
             }
         }
+        var used = 0, sum = 0, top = 0; for (i = 0; i < cnt.length; i++) if (cnt[i]) { used++; sum += cnt[i]; if (cnt[i] > top) top = cnt[i]; }
+        C.per = used ? sum / used : 0; C.top = top;
         C.ox = ox; C.oz = oz; C.inv = inv; C.pad = pad; C.cell = cell; C.sorted = n; C.drops = drops; C.sorts++;
+    }
+    /* THE LAMP GRID's guard: the grid's loop is new shader code on every lit look, proven on the cloud's Firefox and Chromium WebGPU
+       but not on every GPU. If the GPU refuses shaders or pipelines while the grid is on (3 such errors in the page's first two
+       minutes with the grid's code in use), this browser goes back to THE ROOM FILL (localStorage ew_lamps_fill = 'auto') and the page
+       loads again ONCE, instead of a black picture. `?lamps=grid` tries the grid again. Never in a fight. No guard: EW_LAMP_GRID_NO_GUARD. */
+    function _ewCluGpuError(em) {
+        var C = _ewClu; if (!C.ok || !C.built || !_ewCluWant || (typeof window !== 'undefined' && window.EW_LAMP_GRID_NO_GUARD)) return;
+        if (!/shader|pipeline|wgsl|naga|msl|metal/i.test(em) || /destroyed/i.test(em)) return;
+        if (performance.now() > 120000 + (C.t0 || 0)) return;
+        C.gpuErr = (C.gpuErr | 0) + 1;
+        if (C.gpuErr < 3 || C.auto) return;
+        C.auto = 1;
+        try {
+            localStorage.setItem('ew_lamps_fill', 'auto'); localStorage.setItem('ew_lamps_fill_why', String(em).replace(/\s+/g, ' ').slice(0, 200));
+            console.warn('[ThreeRenderer] the lamp grid is off for this browser (the GPU refused its shaders): the room fill lights the rooms. ?lamps=grid tries it again. ' + String(em).slice(0, 200));
+            var inFight = false; try { inFight = !!(typeof GAME !== 'undefined' && GAME.state && GAME.state.phase === 'battle'); } catch (eF) {}
+            if (!inFight && !sessionStorage.getItem('ew_lamps_reloaded')) { sessionStorage.setItem('ew_lamps_reloaded', '1'); setTimeout(function () { try { location.reload(); } catch (eR) {} }, 300); }
+        } catch (e) {}
     }
     /* once a render, from THE ONE RIG's read of the scene's lights: `L` = the lamps of this scene that are shown to this camera */
     function _ewCluFeed(r, cam, L) {
@@ -59229,7 +59255,8 @@ const ThreeRenderer = (function () {
                 if (Math.sqrt(dx * dx + dz * dz) + (nr - br) > pad) { sort = true; break; }   // its circle left the circle it was sorted with
             }
         }
-        if (sort && m > 0) { _ewCluSort(m); C.cellTex.needsUpdate = true; }
+        if (!sort && C.win) { var wdx = cx - C.wx, wdz = cz - C.wz, wl = C.cell * E.G / 6; if (wdx * wdx + wdz * wdz > wl * wl) sort = true; }   // the window follows the camera
+        if (sort && m > 0) { _ewCluSort(m, cx, cz); C.cellTex.needsUpdate = true; }
         else if (sort) C.sorted = -1;   // no lamp: the squares are not read (the "any lamp" flag is 0)
         for (i = 0, j = m * 4; i < j; i++) { if (D[i] !== P[i]) { D[i] = P[i]; send = true; } if (D[W4 + i] !== Q[i]) { D[W4 + i] = Q[i]; send = true; } }
         var p0 = W4 * 2, any = m > 0 ? 1 : 0;
@@ -64195,7 +64222,7 @@ const ThreeRenderer = (function () {
         for (var q = 0; q < need.length; q++) if (typeof T[need[q]] !== 'function') { console.warn('[ThreeRenderer] the lamp grid is off: three has no ' + need[q]); return; }
         if (!T.positionWorld || !T.positionView || !T.cameraViewMatrix || !T.normalView || !T.diffuseColor) return;
         var C = _ewCluMake(), E = EW_CLU;
-        LN._ewClu = true;
+        LN._ewClu = true; C.t0 = performance.now();
         var orig = LN.setupLights;
         LN.setupLights = function (builder, lightNodes) {
             var ok = false, ctx, lm, rl, plain = false, toon = false;
@@ -64497,6 +64524,7 @@ const ThreeRenderer = (function () {
                     var em = String(ev && ev.error && ev.error.message || ev);
                     _ewGpuInfo.errN = (_ewGpuInfo.errN | 0) + 1; _ewGpuInfo.lastError = em.replace(/\s+/g, ' ').replace(/Validation Error Caused by: /g, '').slice(0, 220);   // THE GPU ERRORS IN THE BEACON (piece 23)
                     if (!_ewGpuInfo.firstError) _ewGpuInfo.firstError = em.replace(/\s+/g, ' ').replace(/Validation Error Caused by: /g, '').slice(0, 160);
+                    try { _ewCluGpuError(em); } catch (eCg) {}   // THE LAMP GRID's guard
                     /* THE FRAME THAT WAS THROWN AWAY HEALS (2026-11-24): a GPU error naming a recorded group (execute_bundle) means a frame
                        never reached the screen. Every recorded group is taken again before it next draws, so the next frame does; a
                        third such error within 10 s turns the recordings off for this page (the room draws piece by piece, as with
@@ -67932,7 +67960,7 @@ const ThreeRenderer = (function () {
             };
             var ld = _perfBeaconLoad(t0); if (ld) out.load = ld;
             if (B.tl0 && _pbTail.ch) { var tlN = _pbTail.n - B.tl0[1]; out.tl = [tlN ? Math.round((_pbTail.sum - B.tl0[0]) / tlN * 100) / 100 : 0, tlN, _pbTail.late - B.tl0[2], Math.round(_pbTail.worst * 10) / 10]; }   // THE FRAME'S TAIL
-            try { var PC = (typeof ThreePost !== 'undefined' && ThreePost.getPostChain) ? ThreePost.getPostChain() : null; out.pc = [PC ? String(PC.effectsA || '').slice(0, 40) : '', PC ? (PC.passes | 0) : 0, renderer && renderer.getPixelRatio ? Math.round(renderer.getPixelRatio() * 100) / 100 : 0]; out.lc = [_ewLampCap == null ? -1 : _ewLampCap, _ewRigG ? _ewRigG.k.p.length : 0, _ewRigG ? _ewRigG.src.p.length : 0, _ewLampsOn ? 1 : 0, _ewLampsN, (_hq && _hq.lampFill) ? Math.round(_hq.lampFill.light.intensity * 100) / 100 : -1, _ewCluActive() ? 1 : 0, _ewClu.n | 0, _ewClu.lamps | 0, _ewClu.sorts | 0, _ewClu.drops | 0, Math.round((_ewClu.ms || 0) * 100) / 100];   /* + THE LAMP GRID: on, lamps lit, lamps shown, sorts, drops, feed ms */ } catch (ePc) {}   // THE POST CHAIN (piece 19): its set (aa|ao|bloom dof style frame), passes, the pixel ratio drawn
+            try { var PC = (typeof ThreePost !== 'undefined' && ThreePost.getPostChain) ? ThreePost.getPostChain() : null; out.pc = [PC ? String(PC.effectsA || '').slice(0, 40) : '', PC ? (PC.passes | 0) : 0, renderer && renderer.getPixelRatio ? Math.round(renderer.getPixelRatio() * 100) / 100 : 0]; out.lc = [_ewLampCap == null ? -1 : _ewLampCap, _ewRigG ? _ewRigG.k.p.length : 0, _ewRigG ? _ewRigG.src.p.length : 0, _ewLampsOn ? 1 : 0, _ewLampsN, (_hq && _hq.lampFill) ? Math.round(_hq.lampFill.light.intensity * 100) / 100 : -1, _ewCluActive() ? 1 : (_ewCluWant ? 0 : -1), _ewClu.n | 0, _ewClu.lamps | 0, _ewClu.sorts | 0, _ewClu.drops | 0, Math.round((_ewClu.ms || 0) * 100) / 100];   /* + THE LAMP GRID: on, lamps lit, lamps shown, sorts, drops, feed ms */ } catch (ePc) {}   // THE POST CHAIN (piece 19): its set (aa|ao|bloom dof style frame), passes, the pixel ratio drawn
             /* THE GPU ERRORS IN THE BEACON (2026-12-05, piece 23; his city fight 18:51: the recordings went off for the page, 560 loose
                draws a frame, JS 15 -> 29.5 ms, and no row said why): `ge` = [errors this page, recordings off (1), the first, the last] */
             if (_ewGpuInfo.errN || _ewBun.offErr) out.ge = [_ewGpuInfo.errN | 0, _ewBun.offErr ? 1 : 0, String(_ewGpuInfo.firstError || '').slice(0, 220), String(_ewGpuInfo.lastError || '').slice(0, 220)];
@@ -127455,7 +127483,7 @@ const ThreeRenderer = (function () {
            'res:0' (game) | 'res:1' | 'res:1.5' | 'res:native'. snapshot() = the last half-second's numbers; text() = Copy's text. */
         /* WEBGPU_PLAN W0: which renderer draws the board (?ewdiag=1 and the F3 lens print it) */
         gpuStatus: function () { return _ewGpuStatus(); },
-        lampGrid: function () { var C = _ewClu; return { on: _ewCluActive(), want: _ewCluWant, ok: C.ok, lamps: C.lamps, lit: C.n, over: C.over, square: C.cell, sorts: C.sorts, sends: C.sends, drops: C.drops, looks: C.built, ms: C.ms }; },   // THE LAMP GRID
+        lampGrid: function () { var C = _ewClu; return { on: _ewCluActive(), want: _ewCluWant, ok: C.ok, lamps: C.lamps, lit: C.n, over: C.over, square: C.cell, window: !!C.win, perSquare: Math.round((C.per || 0) * 10) / 10, mostInASquare: C.top | 0, auto: _ewClu.auto || 0, sorts: C.sorts, sends: C.sends, drops: C.drops, looks: C.built, ms: C.ms }; },   // THE LAMP GRID
         bundleGroups: function () { return _ewBun.marked.slice(); },   // the recorded groups (playtest_freedtex.js: THE FREED SHEET HEAL's probe)
         freedSheets: function () { return { stamped: _ewShHeal.sheetFrees | 0, shadowFrees: _ewShHeal.frees | 0, healed: _ewShHeal.healed | 0, rebindAll: _ewShHeal.allN | 0, reuploaded: _ewShHeal.reup | 0, wornKept: _mmWornKept }; },
         sheetWarm: function () { return { uploaded: _ewSheet.n, ms: Math.round(_ewSheet.ms), scans: _ewSheet.scans, done: _ewSheet.done }; },   // THE SHEET WARM (node renderer)

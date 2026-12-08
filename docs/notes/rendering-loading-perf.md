@@ -4659,6 +4659,44 @@ cast asks the GPU for.
   The colours now hang on the function (`Object.assign(_LT, {…})`). A name at that file's top level is taken: grep before
   declaring one.
 
+## THE LAMP GRID (2026-12-07, tile-sorted lighting; mondo: "the lighting and the lamps are killing fps ... it seems like such a simple thing to just make a light")
+Why a lamp was dear: three's forward lighting writes every light of the list into every lit shader, each pixel works every one of
+them out, and the list is part of every shader's key (a lamp more = every look built again). Hence THE ONE RIG's 32-44 fixed slots,
+the ten-prop-lights-a-room cap, and 12-05's THE LAMPS OFF + THE ROOM FILL. His frames before: city walk 49 FPS / fight 45 / Grove 36
+with the lamps on (12-05 rows 55-73, scene pass 15-19 ms of GPU at 3456 x 1812); lamps off: fights 67, city walk 37-46 (12-06).
+- **What** (three-renderer.js "THE LAMP GRID": `EW_CLU`, `_ewClu`, `_ewCluSort`, `_ewCluFeed`, `_ewCluSetup`): the lamps THE LAMPS OFF
+  takes out of three's list (every world point lamp: rooms, streets, torches, braziers, lava, battle-map torches, units' own) are
+  sorted on the CPU into a 64 x 64 grid of squares over the ground (x / z), up to 32 lamps a square. Two data sheets: `dataTex`
+  (float 1024 x 3: place + reach, colour x strength x pi + decay, the grid's corner / square size / any-lamp flag) and `cellTex`
+  (bytes: each square's lamp list, two bytes a lamp). After three's own lights, every lit look (Phong / Lambert / Standard with their
+  own lamp maths; a toon look with a stepped diffuse) runs ONE loop over its square's list, with the game's ramp
+  pow(1 - d / reach, decay). Loads only (`textureLoad`), so it is legal in the loop on Tint and naga.
+- **The lamp count is in no shader key**: nothing rebuilds when lamps come and go, no rig slot is spent (the point rig stays at 8
+  for the key light, flashes, wards). The grid is sorted again only when a lamp joins, leaves or leaves the half-square margin it was
+  sorted with; the lamp sheet (48 KB) is sent when a lamp's colour or place changed. Fed once a render from the rig's kept light list
+  (`_ewRigRead` -> `R.lamps`): no scene walk.
+- **Limits**: 1023 lamps lit at once (more: the nearest, the far quarter fading); a square no wider than the lamps' middle reach
+  (else the grid is a window round the camera, re-sorted every sixth of its width); no lamp casts a live shadow (the hero torch's
+  cube shadow stays off); spot lamps (2 in the game) stay off; a lamp with no reach or decay 0 lights every square.
+- **With it on** (`_ewCluActive()`): no room fill (`_hqLampFillTick` eases it out, a copied-room fight takes none), every lamp of the
+  drawn stage parts is on (`_hqStageLamps`), a room lights EVERY prop that carries a light (`_hqPropLightMax()` 600, was
+  HQ_PROP_LIGHT_MAX 10; the fight's room 600 not 4; finds 64 not 4).
+- **Where**: the node renderer (WebGPU; its WebGL 2 backend compiles the same graph). The classic WebGL renderer keeps THE ROOM FILL.
+- **Proof** (cloud, Firefox WebGPU on lavapipe + Chromium WebGPU, no GPU errors): main hall 38 lamps lit, 2.5 lamps a square on
+  average, 10 at most; Ritual Room grid vs `?lamps=on` = the same picture (mean 17.2 / 255 both); 3D menu, Training Room fight draw.
+  The cloud's software GPU cannot time it (2-4 FPS in every mode): read his beacon rows, `lc` = [cap, slots, given, lampsOn, off,
+  fill, GRID on (1 / 0 / -1 asked off), lamps lit, lamps shown, sorts, drops, feed ms].
+- **The guard** (`_ewCluGpuError`): 3 shader / pipeline GPU errors in the page's first two minutes with the grid in use = this
+  browser goes back to the fill (localStorage `ew_lamps_fill` = `auto`, the reason in `ew_lamps_fill_why`) and reloads once. The
+  12-05 lamp skip went black on his Mac and never did in the cloud, so the cloud is not a full proof for his GPU.
+- **Switches**: `?lamps=fill` (the 12-05 fill, kept) / `?lamps=grid` (back); `?lamps=on` (three's own list); `window.EW_LAMPS_FILL`,
+  `EW_LAMP_PROPS = N` (prop lights a room), `EW_LAMP_GRID_NO_GUARD`. Readout `ThreeRenderer.lampGrid()`. A material opts out with
+  `_ew_noLampGrid`.
+- **Baked light later**: this stacks with a Blender bake. A bake lights the still set (walls, floors); the grid then lights only what
+  moves (units, spells, doors) from the same lamps, or everything where a room has no bake.
+- Found, not done: the classic renderer's loop (a ShaderChunk patch + the two sheets as shared uniforms); spot lamps as cones;
+  lights for lit windows and candles (they have no PointLight today; with the grid they can be given one).
+
 ## THE PERF BEACON (2026-12-04, the steady 60 thread; mondo: "im fucking tired of sending you f3 readings")
 The game reports its own frame numbers, so nobody has to send an F3.
 - **What**: three-renderer.js THE PERF BEACON rides THE DIP LOG (which already times every walked and fought frame's named parts
