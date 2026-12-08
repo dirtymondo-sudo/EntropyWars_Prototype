@@ -3004,9 +3004,11 @@ closeup face portrait you would use these". Catgirl (female) only, a test of Spr
   asking him. His next idea for Sprite AI: animated STATUS EFFECTS over the portraits (flames, static, poison).
 - NOT done yet (pilot): no death clip; no head shake on a greyed-out row; no spent pose at 0 AP; the whole body is small in the 63 px card portrait and on the disc.
   Off: `window.EW_DISABLE_PANEL_ANIMS = true`.
-- Making more: Sprite AI (sprite-ai.art, key in the env's Network secrets): `POST /api/sprites/import` `{ image: <base64>, title,
-  asset_type }` (free) -> id; `POST /api/animations` `{ source_generation_id, preset: Idle|Walk|Run|Jump|Attack|Hurt|Death|Custom,
-  frame_count }` (14 tokens for 8 frames) -> poll `GET /api/sprites/<id>` until `completed` -> `GET /api/sprites/<id>/download`.
+- Making more: Sprite AI (sprite-ai.art, key in the env's Network secrets). SINCE 2026-12-08 THE OLD PER-TOOL ROUTES ARE CLOSED
+  (410 route_closed): every tool starts with `POST /api/jobs/{kind}` (202 + id) and is read with `GET /api/jobs/{id}`; the repo
+  tool `node sprite-ai.js` does both (see its header). `import` `{ image: <base64>, title, asset_type }` (free) -> id;
+  `animate` `{ source_generation_id, preset: Idle|Walk|Run|Jump|Attack|Hurt|Death|Custom, frame_count }` (14 tokens for 8
+  frames); the finished job carries the PNG (`image.pngBase64` / `image.spritesheetBase64`), also at `GET /api/sprites/<id>/download`.
   Source must be a still 32-256 px. Reach it at `sprite-ai.art` (the `www.` host is not allowed from the cloud container).
 
 ## THE CORNER SHOWS THE DISTRICT (2026-11-20, mondo 11-19)
@@ -3056,7 +3058,7 @@ ones that make sense ... the pixel density might have to be lower. If this 128x1
   over a wound) and `bends` (deep water + gas bubbles + a pressure gauge in the red). statUp, statDown, pixieDust, overclock
   have NO frame now (stat-change carriers). The replaced sheets stay on R2 under their old names. 45 statuses on 40 sheets
   in use. Corroded keeps its name.
-- How they were made (Sprite AI, see THE PANEL ANIMATIONS for the calls): `POST /api/sprites` `{ prompt, asset_type: 'effect',
+- How they were made (Sprite AI, see THE PANEL ANIMATIONS for the calls; since 12-08 `POST /api/sprites` = `POST /api/jobs/image-gen`, `/api/sprites/import` = `/api/jobs/import`): `POST /api/sprites` `{ prompt, asset_type: 'effect',
   width: 64, height: 64, direction: 'none', camera_perspective: 'front' }` (1 token; the reply carries the PNG, also at
   `/api/sprites/<id>/download`), prompt = "a hollow square ring of <what> hugging the four edges ... the whole middle empty
   and fully transparent". About one still in five comes back with the middle FILLED (fire always): flood the fill out from
