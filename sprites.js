@@ -3430,7 +3430,9 @@ const RACE_MODELS_3D = {
                         // unit-concepts-20261124b/models/music_producer*). THE UNIT GEAR holds his grey beat pad (pad B, the retro MPC; its texture
                         // cut to 1024 px, project files music-producer/models/beat_pad.glb) in his left hand; the basic attack is a pad hit (a sound wave).
     male: _mkUAL('music_producer/male', 'music_producer', {
-      model: 'https://cdn.entropywars.net/Assets/characters/races/music_producer/male/Meshy_AI_music_producer_Running.glb',
+      /* 2026-12-08 mondo himself: Meshy image-to-3d + rigging from his own A-pose photo (project files mondo-sprites/models/);
+         the 11-24 hoodie body Meshy_AI_music_producer_Running.glb stays on R2 */
+      model: 'https://cdn.entropywars.net/Assets/characters/races/music_producer/male/Meshy_AI_mondo_Running.glb',
       heightRatio: 1.0, basicAttackKind: 'magic',
       procRig: 'unitGear', gear: { held: { url: 'https://cdn.entropywars.net/Assets/characters/gear/held/beat_pad.glb', hand: 'LeftHand', len: 0.22, fit: 'max', grip: 0.5 } },
     }),
