@@ -3168,6 +3168,107 @@ const ThreeCamera = (function () {
         };
     }
 
+    /* THE BODY IS THE CLICK (mondo 2026-12-08: "my mouse is on the vampire (bats). Yet it's showing the tile behind/beneath
+       him ... i want to click on the unit who am i literally hovering over"). What a pointer names among the bodies, in two
+       passes over the same ray:
+       1. WHAT IS DRAWN: the nearest drawn triangle of any body (a rig in its live pose, a sprite's opaque texels).
+          The old fixed "pick pillar" (a cylinder of a guessed height under every model, unseen) is no longer asked: it
+          answered where nothing was drawn and took the pointer from the body standing behind it.
+       2. THE HULL, only when no drawn triangle was met: the body's own outline filled in, an ellipsoid fitted to what
+          the unit draws right now (its bones as they stand, its loose pieces, every bat of a swarm). The gap between two
+          bats, between an arm and the chest, between a Kraken's arms is the body, not the square behind it. Fitted on
+          demand and kept HULL_MS; it follows every form (a shape-shifter's shape, a flyer in the air, the bodies' size).
+       A body with nothing drawn yet (its model still streaming) answers by its pillar, as before. */
+    const HULL_MS = 150;
+    const _hullV = new THREE.Vector3();
+    let _hullSkels = [];
+    function _pickUndrawn(o) {
+        const m = Array.isArray(o.material) ? o.material[0] : o.material;
+        if (!m) return false;
+        return m.visible === false || m.colorWrite === false || (m.transparent && m.opacity <= 0.02);
+    }
+    function _hullGrow(box, x, y, z) {
+        if (!(x === x && y === y && z === z)) return;
+        if (x < box.min.x) box.min.x = x; if (y < box.min.y) box.min.y = y; if (z < box.min.z) box.min.z = z;
+        if (x > box.max.x) box.max.x = x; if (y > box.max.y) box.max.y = y; if (z > box.max.z) box.max.z = z;
+    }
+    function _hullWalk(o, H, body) {
+        if (o.visible === false) return;
+        if (o._ew_pickPillar) { H.pillar = o; return; }
+        if (o._ew_shadowProxy || o._ew_silhouette) return;
+        if (!body && (o._ew_facingSprite || o._ew_batSwarm)) body = true;   // the model's wrap, the sprite card, the swarm: the body itself (rings, plates and marks beside it are not)
+        if (body && (o.isMesh || o.isSprite) && !o.isInstancedMesh && !_pickUndrawn(o)) {
+            const m = Array.isArray(o.material) ? o.material[0] : o.material;
+            if (!(m && m.blending === THREE.AdditiveBlending)) {   // a glow round a body is not the body
+                if (o.isSkinnedMesh && o.skeleton && o.skeleton.bones && o.skeleton.bones.length) {
+                    if (_hullSkels.indexOf(o.skeleton) < 0) {
+                        _hullSkels.push(o.skeleton);
+                        const bs = o.skeleton.bones;
+                        for (let i = 0; i < bs.length; i++) { const e = bs[i].matrixWorld.elements; _hullGrow(H.bones, e[12], e[13], e[14]); }
+                    }
+                } else if (o.geometry) {
+                    const g = o.geometry;
+                    if (g.boundingBox === null) { try { g.computeBoundingBox(); } catch (e) {} }
+                    const bb = g.boundingBox;
+                    if (bb && !bb.isEmpty()) for (let i = 0; i < 8; i++) {
+                        _hullV.set(i & 1 ? bb.max.x : bb.min.x, i & 2 ? bb.max.y : bb.min.y, i & 4 ? bb.max.z : bb.min.z).applyMatrix4(o.matrixWorld);
+                        _hullGrow(H.box, _hullV.x, _hullV.y, _hullV.z);
+                    }
+                }
+            }
+        }
+        const ch = o.children;
+        for (let i = 0; i < ch.length; i++) _hullWalk(ch[i], H, body);
+    }
+    /* the hull of one body group: { cx, cy, cz, rx, ry, rz } in world units, or null (nothing to stand for it) */
+    function _unitHull(g) {
+        const now = performance.now();
+        let H = g._ew_hull;
+        if (H && now - H.at < HULL_MS) return H.ok ? H : null;
+        if (!H) H = g._ew_hull = { at: 0, ok: false, box: new THREE.Box3(), bones: new THREE.Box3(), pillar: null, cx: 0, cy: 0, cz: 0, rx: 0, ry: 0, rz: 0 };
+        H.at = now; H.ok = false; H.pillar = null; H.box.makeEmpty(); H.bones.makeEmpty();
+        _hullSkels.length = 0;
+        let anyBody = false;
+        for (let i = 0; i < g.children.length && !anyBody; i++) if (g.children[i]._ew_facingSprite || g.children[i]._ew_batSwarm) anyBody = true;
+        _hullWalk(g, H, !anyBody);   // a group with no marked body (a decoy's clone): all of it
+        _hullSkels.length = 0;
+        const B = H.box;
+        if (!H.bones.isEmpty()) {
+            /* a skeleton is the body's middle line: the flesh round it is about a tenth of its height (a head over its bone) */
+            const hb = H.bones, pad = Math.max(hb.max.y - hb.min.y, hb.max.x - hb.min.x, hb.max.z - hb.min.z) * 0.1;
+            _hullGrow(B, hb.min.x - pad, hb.min.y, hb.min.z - pad); _hullGrow(B, hb.max.x + pad, hb.max.y + pad, hb.max.z + pad);
+        }
+        if (B.isEmpty() && H.pillar && H.pillar.geometry) {
+            const pg = H.pillar.geometry; if (pg.boundingBox === null) pg.computeBoundingBox();
+            for (let i = 0; i < 8; i++) { _hullV.set(i & 1 ? pg.boundingBox.max.x : pg.boundingBox.min.x, i & 2 ? pg.boundingBox.max.y : pg.boundingBox.min.y, i & 4 ? pg.boundingBox.max.z : pg.boundingBox.min.z).applyMatrix4(H.pillar.matrixWorld); _hullGrow(B, _hullV.x, _hullV.y, _hullV.z); }
+        }
+        if (B.isEmpty()) return null;
+        /* never thinner than a slim body, never wider than a square and a half (a banner, a long tail, a thrown piece) */
+        const ts = tileSize || 1, lo = ts * 0.2, hi = ts * 0.8;
+        H.cx = (B.min.x + B.max.x) / 2; H.cy = (B.min.y + B.max.y) / 2; H.cz = (B.min.z + B.max.z) / 2;
+        H.rx = Math.min(hi, Math.max(lo, (B.max.x - B.min.x) / 2)); H.rz = Math.min(hi, Math.max(lo, (B.max.z - B.min.z) / 2));
+        H.ry = Math.max(lo, (B.max.y - B.min.y) / 2);
+        H.ok = true;
+        return H;
+    }
+    /* the nearest body hull the ray enters: { unitId } or null */
+    function _pickHull(ray, groups) {
+        let best = null, bt = Infinity;
+        const o = ray.origin, d = ray.direction;
+        for (let i = 0; i < groups.length; i++) {
+            const g = groups[i];
+            if (!g || g._ew_unitId === undefined || g.visible === false) continue;
+            const H = _unitHull(g); if (!H) continue;
+            const ox = (o.x - H.cx) / H.rx, oy = (o.y - H.cy) / H.ry, oz = (o.z - H.cz) / H.rz;
+            const dx = d.x / H.rx, dy = d.y / H.ry, dz = d.z / H.rz;
+            const a = dx * dx + dy * dy + dz * dz, b = ox * dx + oy * dy + oz * dz, c = ox * ox + oy * oy + oz * oz - 1;
+            const q = b * b - a * c; if (q < 0 || a <= 0) continue;
+            const sq = Math.sqrt(q); let t = (-b - sq) / a; if (t < 0) t = (-b + sq) / a; if (t < 0) continue;
+            if (t < bt) { bt = t; best = g; }
+        }
+        return best ? { unitId: best._ew_unitId, hull: true } : null;
+    }
+
     function screenToUnit(screenX, screenY, canvas, unitGroup) {
         if (!threeCamera || !unitGroup || unitGroup.children.length === 0) return null;
 
@@ -3180,10 +3281,13 @@ const ThreeCamera = (function () {
         const raycaster = _getPickRaycaster();
         raycaster.setFromCamera(ndc, threeCamera);
 
+        /* 1. WHAT IS DRAWN */
         const hits = raycaster.intersectObjects(unitGroup.children, true);
         for (let i = 0; i < hits.length; i++) {
 
             let obj = hits[i].object;
+            /* the unseen helpers never answer: the old pick pillar, the shadow's stand-in, a piece that is not drawn */
+            if (obj && (obj._ew_pickPillar || obj._ew_shadowProxy || _pickUndrawn(obj))) continue;
             /* Pixel-accurate pick: a sprite quad's transparent padding must not
                eat clicks aimed at the unit visible behind/above it (stacked or
                airborne units). Meshes carrying _ew_alphaPickTest (attached by
@@ -3203,7 +3307,8 @@ const ThreeCamera = (function () {
                 obj = obj.parent;
             }
         }
-        return null;
+        /* 2. THE HULL */
+        return _pickHull(raycaster.ray, unitGroup.children);
     }
 
     function screenDeltaToWorldXZ(dxPx, dyPx) {

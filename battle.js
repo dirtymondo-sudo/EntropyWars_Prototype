@@ -55255,6 +55255,9 @@
             const u = getSelectedUnit();
             if (!u || u.dead || state.phase !== 'battle') return null;
             if (state.actionMode === 'attack') return u.id;
+            /* THE BODY IS THE CLICK (2026-12-08): a verb that names a SQUARE can never take the acting unit either; its own
+               body (1.4x in a fight) hid the squares behind it from the pointer */
+            if (state.actionMode === 'move' || state.actionMode === 'jump' || state.actionMode === 'climb' || state.actionMode === 'build') return u.id;
             if (state.actionMode !== 'spell') return null;
             const sp = (u.spells || []).find(s => s.name === state.selectedTool)
                 || (u._raceAbilities || []).find(s => s.name === state.selectedTool);
