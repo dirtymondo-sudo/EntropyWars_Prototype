@@ -120509,7 +120509,7 @@ function hqTrophyCount(profile) {
    (MASTER A7's middle form — the plaque that reads the chapter band is
    4.4's, the Bureau's); `punched` says whether today's visit is the one
    the punch clock (Room 247) took. Nothing is written. */
-const HQ_MOTTO_FORMS = ['DO OBSERVE OTHER REALITIES.', 'DON’T. OPEN. OBSERVE. REPORT.', 'DO OPEN OUR REALITY.'];
+const HQ_MOTTO_FORMS = ['DO OBSERVE OTHER REALITIES.', 'DON’T OPEN. OBSERVE & REPORT.', 'DO OPEN OUR REALITY.'];
 function hqCornerInspection(profile) {
     const ic = hqIntakeCard(profile);
     let punch = null;
@@ -120531,7 +120531,7 @@ function hqCornerInspection(profile) {
 /* ── THE MOTTO PLAQUE · THE REALITY BAROMETER (THE BUREAU OF CONTINUITY,
    HQ plan 4.4; 2026-09-15) ───────────────────────────────────────────────
    MASTER A7: there is one official motto and its wording changes with
-   reality — DO OBSERVE OTHER REALITIES (early) · DON’T. OPEN. OBSERVE.
+   reality — DO OBSERVE OTHER REALITIES (early) · DON’T OPEN. OBSERVE &
    REPORT. (the middle form, the one employees insist was taught at
    orientation) · DO OPEN OUR REALITY (the crisis form). The plaque reads
    the CHAPTER BAND: until the story track (4.1) lands, the band is the
