@@ -95064,7 +95064,7 @@ const ThreeRenderer = (function () {
                 bar = (typeof window !== 'undefined' && typeof window.hqMottoBarometer === 'function') ? window.hqMottoBarometer(prof, { force: window.EW_HQ_MOTTO }) : null;
                 if (bar) idx = bar.idx | 0;
             } catch (e) { bar = null; }
-            var text = bar ? bar.form : 'DON’T. OPEN. OBSERVE. REPORT.';
+            var text = bar ? bar.form : 'DON’T OPEN. OBSERVE & REPORT.';
             var tex = (typeof _hzTextTex === 'function') ? _hzTextTex('hq_motto_plaque_' + idx, ['DEPARTMENT OF ORTHOGONAL REALITIES', text, 'THE OFFICIAL MOTTO · IT HAS ALWAYS READ THIS'], { w: 1024, h: 384, bg: '#b8933f', color: '#2c1d08', border: '#7a5a1c', pad: 0.12, sizes: [40, 110, 30], font: 'Georgia, "Times New Roman", serif' }) : null;
             var plate = new THREE.Mesh(new THREE.PlaneGeometry((W - 0.16) * U, (H - 0.16) * U), tex ? new THREE.MeshLambertMaterial({ map: tex, emissive: 0x3a2a08, emissiveIntensity: 0.25 }) : brass);
             plate.position.set(0, (H / 2) * U, (D + 0.004) * U); g.add(plate);

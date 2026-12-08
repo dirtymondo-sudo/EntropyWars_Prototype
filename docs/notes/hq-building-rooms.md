@@ -243,6 +243,7 @@ the source sites. `HQ_LOST_CARD_FEE` (86) is never charged — a number the
 sheet prints, not an economy hook.
 
 ## THE BUREAU OF CONTINUITY + THE MOTTO PLAQUE (the reality barometer, HQ plan 4.4) — added 2026-09-15
+**THE MIDDLE MOTTO'S WORDING (mondo 2026-12-08):** "DON’T OPEN. OBSERVE & REPORT." (was "DON’T. OPEN. OBSERVE. REPORT."); data.js `HQ_MOTTO_FORMS[1]` + the plaque's fallback in three-renderer.js. The D.O.O.R. social art uses the same words.
 `DOOR_HQ.rooms.continuity` (data.js) is THE CANON OFFICE, a `kind: 'box'`
 room behind the mezzanine's house door at 315° (`central_egress.doors`
 id `continuity`, `leaf_suburban_house`; the gate — GATEKEEPER + 24 Keys —
