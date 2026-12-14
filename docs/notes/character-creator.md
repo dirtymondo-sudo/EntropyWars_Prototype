@@ -2000,3 +2000,29 @@ default (EW_MPFB_BODIES gender: male 0, female 0.10). The old 0.5 default was wr
 the `jiggleV: 2` mark holding exactly 0.5 counts as unset; normalizeCharacterAppearance stamps `jiggleV: 2` on every look, so a hand
 picked 0.5 from now on sticks. Other values (0, 0.11, 0.13, 0.2 in the baked looks) are kept. Changing body in the creator moves a
 jiggle still at the old body's default to the new body's default. three-renderer.js jigTick uses the same rule (raw story / NPC looks).
+
+## THE FANTASY MANSION PORT (2026-12-14, mondo's hand-off ENTROPY_WARS_CREATOR_HANDOFF.md: creator changes built in his Fantasy Mansion copy)
+- THE JAW AT REST (item 1): the MPFB face is modelled with the lips apart, so jawOpen 0 never shut the mouth. three-renderer.js faceIdle
+  now writes jawOpen = `_faceJawRest()` (-0.22; `window.EW_JAW_REST` overrides, 0 = the old parted rest; -0.5 presses the lips in) + the
+  breath. THE FACE LAB maps a move's jawOpen 0..1 onto rest..1 (a pause between syllables shuts the mouth, a full open still reaches 1)
+  and clamps the jaw at the rest, not 0. Checked on screen: mpfb_female, mpfb_male, the Succubus + Pirate race faces (custom_shapes
+  *Face.json): all close, no lip pressing. Shots: project files creator-fm-port/.
+- THE BODY SCULPTS (item 2): three one-sided female sliders (BODY tab), `bodySoftCurvy` / `bodySlender` / `bodyPetite` = custom shapes
+  `custom_shapes/body*.json`, written by `node bake-body-sculpts.js` (a blend of the MakeHuman female targets already in
+  mpfb_shapes.glb, at the creator's own slider gains; the recipe table is at the tool's top), then `node bake-custom-shape.js`.
+  mondo's own Fantasy Mansion JSONs stayed on his PC: dropped in custom_shapes/ under the same keys they replace these. Skin only;
+  Petite also makes the look up to 10 % shorter (sprites.js `EW_PETITE_SHORTER`, the model's heightRatio). RANDOM leaves them at 0.
+- THE LID LASH FILES (item 3): the repo still held the old wide (helper-drawn) eyelashes01-04 PNGs; R2 + ASSET_MANIFEST had the
+  bake-lashes.py ones all along (the live game was right). The repo now holds the R2 copies.
+- THE STORE KEY (item 4): the asset store already keys a file on its ASSET_MANIFEST sha, so a file re-uploaded IN PLACE without a new
+  manifest row stays stale for anyone who had it (and the edge serves ?h=<old sha>). `sync-zip.js --put` now refreshes the manifest row
+  of every key it uploads (commit ASSET_MANIFEST.json + bump the token) and names any key whose OPTIMIZED copy the game loads instead;
+  `find-unoptimized.js --fix --redo --keys <key>` re-makes that copy (it skipped a file that already had one). The MPFB bodies' and the
+  look_fixed_* rows were stale (R2 = repo, manifest older): refreshed. The bodies' optimized copies were checked: same geometry.
+- EW_NO_HELD_PROPS (item 5): `_unitAttachHeld` now honours it (the gun stayed in the hand).
+- THE SOFTER NOSE + THE BROWS BY WEIGHT (item 8): the female default face takes Fantasy Mansion's softer nose (a look still on the
+  old default counts as default: `EW_MPFB_DEFAULT_FACES_OLD`); the brow picker lists the 26 brows thin to heavy (`EW_MH_BROW_WEIGHT`,
+  ink measured on the PNGs; eyebrow006, the female kit's, is the thinnest). The default brow pick stays 'own' (any other pick makes a
+  put-together 4 MB sheet per rig). Skins "with makeup" are NOT labelled: which pack skins carry it could not be told reliably.
+- Item 7 (face preset buttons): EW already has them (FACE > DEFAULT FACE / NEUTRAL FACE / the bake-faces.js presets); FM's version
+  also cleared the shaped ears, which EW keeps on by rule (THE SHAPED EARS). Not ported. Item 9 is Fantasy Mansion only.

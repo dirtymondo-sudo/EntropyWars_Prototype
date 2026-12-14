@@ -5657,6 +5657,14 @@ const EW_MH_LOOKS = {
   ],
 };
 // EW_MH_LOOKS:END
+/* THE BROWS BY WEIGHT (2026-12-14, from the Fantasy Mansion creator: "brow names do not tell you their weight: eyebrow006 turned out to
+   be the thinnest of the 26"): the brow picker lists them thin to heavy, ranked by the ink in each layer (alpha x darkness, measured on
+   the 1024 px PNGs). Ids and labels unchanged; a brow missing from the rank keeps its place at the end. */
+const EW_MH_BROW_WEIGHT = ['eyebrow006', 'eyebrow007', 'eyebrow011', 'mindfront_eyebrows_02', 'mindfront_eyebrows_01', 'eyebrow010', 'eyebrow005',
+  'mindfront_eyebrows_03', 'mindfront_eyebrows_04', 'eyebrow001', 'eyebrow004', 'eyebrow003', 'mindfront_eyebrows_13', 'mindfront_eyebrows_10',
+  'mindfront_eyebrows_09', 'mindfront_eyebrows_12', 'eyebrow008', 'mindfront_eyebrows_08', 'eyebrow002', 'eyebrow012', 'mindfront_eyebrows_06',
+  'mindfront_eyebrows_14', 'eyebrow009', 'mindfront_eyebrows_11', 'mindfront_eyebrows_05', 'mindfront_eyebrows_07'];
+EW_MH_LOOKS.brows.sort((a, b) => { const r = id => { const i = EW_MH_BROW_WEIGHT.indexOf(id); return i < 0 ? 999 : i; }; return r(a[0]) - r(b[0]); });
 /* THE WEREWOLF FUR SKINS (2026-11-03, mondo: "texture the heavy body with werewolf head on meshy to look more like a werewolf"): Meshy
    Retexture on the MPFB heavy body with the Wolf head (its own hm08 UVs, so any MPFB body wears it): A = the text prompt, B = matched to
    the Meshy werewolf's own look. mpfb/looks/skin_<id>.jpg like the pack skins; sources in project files meshy/retexture/werewolf/. */
@@ -6591,8 +6599,14 @@ const EW_SHAPE_EARS = EW_MPFB_FACE_SLIDERS.filter(g => g.inEars).reduce((a, g) =
    spacing / height show on female bodies only, like Bust. */
 const EW_MPFB_BODY_SLIDERS = [['weight', 'Weight'], ['muscle', 'Muscle'], ['shoulders', 'Shoulders'], ['vshape', 'V-shape'], ['pecs', 'Chest muscle'],
   ['belly', 'Belly'], ['glutes', 'Glutes'], ['thighs', 'Thighs'], ['calves', 'Calves'], ['upperArms', 'Upper arms'],
-  ['bustSpacing', 'Bust spacing', 'female'], ['bustHeight', 'Bust height', 'female']];
-EW_MPFB_BODY_SLIDERS.forEach(r => { EW_APPEARANCE_LIMITS[r[0]] = [-1, 1, 0]; });
+  ['bustSpacing', 'Bust spacing', 'female'], ['bustHeight', 'Bust height', 'female'],
+  /* THE BODY SCULPTS (2026-12-14, from the Fantasy Mansion creator): three one-sided female builds, custom shapes in mpfb_shapes.glb
+     (bake-body-sculpts.js -> custom_shapes/body*.json -> bake-custom-shape.js). Petite also makes the look up to 10 % shorter
+     (getCharacterAppearanceModel, EW_PETITE_SHORTER). */
+  ['bodySoftCurvy', 'Soft curvy', 'female'], ['bodySlender', 'Slender', 'female'], ['bodyPetite', 'Petite', 'female']];
+const EW_BODY_SCULPT_KEYS = ['bodySoftCurvy', 'bodySlender', 'bodyPetite'];
+EW_MPFB_BODY_SLIDERS.forEach(r => { EW_APPEARANCE_LIMITS[r[0]] = EW_BODY_SCULPT_KEYS.includes(r[0]) ? [0, 1, 0] : [-1, 1, 0]; });
+const EW_PETITE_SHORTER = 0.1;
 const EW_MPFB_FACE_KEYS = EW_MPFB_FACE_SLIDERS.reduce((a, g) => a.concat(g.rows.map(r => r[0])), []);
 EW_MPFB_FACE_KEYS.forEach(k => { if (!EW_APPEARANCE_LIMITS[k]) EW_APPEARANCE_LIMITS[k] = [-1, 1, 0]; });
 /* the face keys a face reset sets (DEFAULT / NEUTRAL FACE, a face preset, a body swap, RANDOM): every face slider but the shaped
@@ -6620,7 +6634,7 @@ const EW_MPFB_DEFAULT_FACES = {
   female: {
     eyeSize: 0.15, eyeTilt: 0.35, eyeOpen: -0.3, eyelid: 0.3, eyeBags: -0.3,
     browHeight: -0.3, browAngle: 0.15, browRidge: -0.15,
-    nose: -0.25, noseWidth: -0.3, noseLength: -0.15, noseBridge: -0.2, noseTip: 0.1, nostrils: -0.3,
+    nose: -0.35, noseWidth: -0.25, noseLength: -0.3, noseBridge: -0.25, noseTip: 0.12, noseDepth: -0.35, nostrils: -0.3,   // THE SOFTER NOSE (12-14, Fantasy Mansion): less pointed in profile
     mouthHeight: 0.1, upperLip: 0.1, lowerLip: 0.15, cupidsBow: 0.3, mouthCorners: 0.15, mouthDepth: -0.6,
     jaw: -0.4, jawAngle: -0.1, chinLength: -0.15, chinJut: 0.4,
     cheekbones: 0.35, cheekHeight: 0.25, faceFat: -0.05,
@@ -6668,10 +6682,12 @@ const EW_MPFB_FACE_PRESETS = [
 /* the face keys a look should take when it moves onto `body`: the body gender's default face when the look's face is untouched
    (all 0) or still another default face; all 0 when it goes back to a classic base wearing a default face (head / jaw / nose /
    cheeks / eye size shape the classic head too); {} when the player has made the face their own. `force` = FACE > DEFAULT FACE. */
+/* the female default face before THE SOFTER NOSE (12-14): a look still wearing it counts as a default face (a body swap moves it on) */
+const EW_MPFB_DEFAULT_FACES_OLD = [Object.assign({}, EW_MPFB_DEFAULT_FACES.female, { nose: -0.25, noseWidth: -0.3, noseLength: -0.15, noseBridge: -0.2, noseTip: 0.1, noseDepth: 0 })];
 function mpfbFacePatch(a, body, force) {
   const cur = a || {}, row = EW_MPFB_BODIES.find(b => b.id === body);
   const same = (d) => EW_FACE_RESET_KEYS.every(k => Math.abs((+cur[k] || 0) - ((d && d[k]) || 0)) < 0.004);
-  const isDefault = same(EW_MPFB_DEFAULT_FACES.male) || same(EW_MPFB_DEFAULT_FACES.female);
+  const isDefault = same(EW_MPFB_DEFAULT_FACES.male) || same(EW_MPFB_DEFAULT_FACES.female) || EW_MPFB_DEFAULT_FACES_OLD.some(same);
   const full = (d) => { const o = {}; EW_FACE_RESET_KEYS.forEach(k => { o[k] = (d && d[k]) || 0; }); return o; };
   if (!row) return isDefault ? full(null) : {};
   return (force || same(null) || isDefault) ? full(EW_MPFB_DEFAULT_FACES[row.gender]) : {};
@@ -7064,7 +7080,7 @@ function randomCharacterAppearance(rng) {
   for (const key of EW_MPFB_FACE_KEYS) out[key] = Math.round((r() * 2 - 1) * 35) / 100;   // THE FACE SLIDERS: a random face stays a face
   out.headSize = 0;   // THE HEAD SIZE (2026-11-13): a random face keeps the body's own head size
   for (const key of EW_SHAPE_PICK_KEYS) out[key] = 0;   // (no random wolf head / cat ears: those are OUTFIT picks)
-  for (const row of EW_MPFB_BODY_SLIDERS) out[row[0]] = Math.round((r() * 2 - 1) * 30) / 100;   // THE BODY DETAILS
+  for (const row of EW_MPFB_BODY_SLIDERS) out[row[0]] = EW_BODY_SCULPT_KEYS.includes(row[0]) ? 0 : Math.round((r() * 2 - 1) * 30) / 100;   // THE BODY DETAILS (the sculpts stay off: a random look keeps its build)
   out.beltHeight = 0;   // THE BELT HEIGHT: a random look keeps the belt where it was baked
   delete out.jiggleChest; delete out.jiggleButt;   // THE JIGGLE DEFAULT: a random look keeps the jiggle it had (a new one takes its body's default)
   out.skin = pick(skinTones); out.hairColor = pick(hairTones); out.eyeColor = pick(eyeTones);
@@ -7685,7 +7701,8 @@ function getCharacterAppearanceModel(race, gender, appearance) {
     || ((EW_CREATOR_LOOK_RACES.includes(race) || raceLooksAreDefault()) && getRaceCreatorLook(race, gender));
   if (!a) return null;
   const mp = a.body && EW_MPFB_BASES[a.body];
-  const def = mp ? Object.assign({}, mp, { heightRatio: mp.heightRatio * a.height })
+  const pet = mp && EW_MPFB_BODIES.some(b => b.id === a.body && b.gender === 'female') ? 1 - EW_PETITE_SHORTER * Math.max(0, Math.min(1, +a.bodyPetite || 0)) : 1;   // THE BODY SCULPTS: Petite is shorter
+  const def = mp ? Object.assign({}, mp, { heightRatio: mp.heightRatio * a.height * pet })
     : Object.assign({}, EW_CHARACTER_BASES[gender === 'female' ? 'female' : 'male'], { heightRatio: a.height });
   if (race !== 'homosapien') {
     const set = RACE_MODELS_3D[race], own = set && (set[gender === 'female' ? 'female' : 'male'] || set.male || set.female);
