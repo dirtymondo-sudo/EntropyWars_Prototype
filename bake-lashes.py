@@ -288,9 +288,12 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     body = Body(a.mpfb)
     print('lashes: [')
+    rows = {}
     for n in ('01', '02', '03', '04'):
-        lash(body, os.path.join(a.sys, 'eyelashes', 'eyelashes' + n), 'eyelashes' + n, a.out, 'Lashes %d' % int(n))
+        rows['eyelashes' + n] = lash(body, os.path.join(a.sys, 'eyelashes', 'eyelashes' + n), 'eyelashes' + n, a.out, 'Lashes %d' % int(n))
     print(']')
+    import json
+    json.dump({'px': PX, 'lashes': rows}, open(os.path.join(a.out, 'lid_lashes.json'), 'w'))   # (bake-looks-hi.js reads it)
     if a.check:
         d = os.path.join(a.check, 'eyelashes')
         for n in sorted(os.listdir(d)):

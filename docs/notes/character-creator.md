@@ -2016,9 +2016,15 @@ jiggle still at the old body's default to the new body's default. three-renderer
   is gone; bake-body-sculpts.js never overwrites a file it did not write) + three more female sliders he sent, `bodyCurvy` (Curvy),
   `bodySoft` (Soft), `bodyHeavy` (Heavy). His Petite is shorter in the shape itself, so EW_PETITE_SHORTER = 0. His `bodyRefA.json`
   is kept in project files creator-fm-port/, not wired (asked him what it is).
-- THE SHARP FACES (item 6, IN PROGRESS): sprites.js EW_MH_LOOKS_HI (null until the 2048 bake lands = no change) + getMhLookLayers(a,
-  sharp); rigs made with { sharp: true } (the creator stage, the portrait studio) wear it; the kept-sheet cache counts a 2048 sheet as
-  four 1024 ones; bake-lashes.py --px.
+- THE SHARP FACES (item 6, live 12-14): the looks re-baked at 2048 in the cloud (`bake-mpfb.py --looks <hi> --tex 2048` with pip bpy 5.2.3
+  + an mpfb2 clone + the CC0 packs it downloads; `bake-lashes.py --px 2048` for Lashes 1-4; `node bake-looks-hi.js <hi> <lid>` keeps
+  the layers the 1024 table lists, writes sprites.js EW_MH_LOOKS_HI and the upload folder) = 78 skins, 9 eyes, 26 brows, 9 lashes,
+  5 fixed, 127 files / 29 MB in charactercreation/mpfb/looks_hi/ = R2 mpfb/looks_hi/. ONLY rigs made with { sharp: true } wear them:
+  the creator stage (charViewer) and the portrait studio; board / HQ / dock / team room stay 1024. A sharp rig builds its sheet even
+  with every pick 'own'. A layer not in the 2048 table (the EW custom skins ew_face_* / werewolf / morgan, the eye pack, make-up) is its
+  1024 file drawn at twice its box. The kept-sheet cache counts a 2048 sheet as four. Off: window.EW_NO_SHARP_FACES. The 1024 bake
+  through the same tools reproduces the sprites.js boxes exactly (checked). Cutscene close-ups are NOT sharp yet (their rigs are the
+  board's units; would need a per-shot switch: rig.sharp(true/false) exists for it).
 - THE LID LASH FILES (item 3): the repo still held the old wide (helper-drawn) eyelashes01-04 PNGs; R2 + ASSET_MANIFEST had the
   bake-lashes.py ones all along (the live game was right). The repo now holds the R2 copies.
 - THE STORE KEY (item 4): the asset store already keys a file on its ASSET_MANIFEST sha, so a file re-uploaded IN PLACE without a new
