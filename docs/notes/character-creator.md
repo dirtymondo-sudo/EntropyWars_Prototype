@@ -2012,6 +2012,13 @@ jiggle still at the old body's default to the new body's default. three-renderer
   mpfb_shapes.glb, at the creator's own slider gains; the recipe table is at the tool's top), then `node bake-custom-shape.js`.
   mondo's own Fantasy Mansion JSONs stayed on his PC: dropped in custom_shapes/ under the same keys they replace these. Skin only;
   Petite also makes the look up to 10 % shorter (sprites.js `EW_PETITE_SHORTER`, the model's heightRatio). RANDOM leaves them at 0.
+- 12-14 later: mondo sent his own Fantasy Mansion shape files: bodySoftCurvy / bodySlender / bodyPetite now ARE his (the cloud rebuild
+  is gone; bake-body-sculpts.js never overwrites a file it did not write) + three more female sliders he sent, `bodyCurvy` (Curvy),
+  `bodySoft` (Soft), `bodyHeavy` (Heavy). His Petite is shorter in the shape itself, so EW_PETITE_SHORTER = 0. His `bodyRefA.json`
+  is kept in project files creator-fm-port/, not wired (asked him what it is).
+- THE SHARP FACES (item 6, IN PROGRESS): sprites.js EW_MH_LOOKS_HI (null until the 2048 bake lands = no change) + getMhLookLayers(a,
+  sharp); rigs made with { sharp: true } (the creator stage, the portrait studio) wear it; the kept-sheet cache counts a 2048 sheet as
+  four 1024 ones; bake-lashes.py --px.
 - THE LID LASH FILES (item 3): the repo still held the old wide (helper-drawn) eyelashes01-04 PNGs; R2 + ASSET_MANIFEST had the
   bake-lashes.py ones all along (the live game was right). The repo now holds the R2 copies.
 - THE STORE KEY (item 4): the asset store already keys a file on its ASSET_MANIFEST sha, so a file re-uploaded IN PLACE without a new

@@ -23,6 +23,7 @@ Writes <out>/eyelash_<name>.png (upload to R2 Assets/characters/creator/mpfb/loo
 EW_MH_LOOKS.lashes rows (the new boxes). --check re-draws the pack's mindfront lashes (already body-fitted) and prints
 their boxes, which must match the rows bake-mpfb.py wrote (proves this tool's UVs are the game sheet's).
 A re-run of bake-mpfb.py --looks writes the helper-drawn lash PNGs again: run this after it.
+--px 2048 (2026-12-14, THE SHARP FACES) draws them for looks_hi/ (boxes in 2048 px).
 Notes: docs/notes/character-creator.md "THE LID LASHES".
 """
 import argparse, os
@@ -182,7 +183,8 @@ def bilinear(tex, x, y):
             tex[yi + 1, xi] * (1 - fx) * fy + tex[yi + 1, xi + 1] * fx * fy)
 
 
-def draw(puv, vts, faces, tex, px=PX, alpha=ALPHA, ss=4):
+def draw(puv, vts, faces, tex, px=None, alpha=ALPHA, ss=4):
+    px = px or PX
     """bake-mpfb.py project_proxy's rasteriser: the proxy's triangles at puv (the sheet's UV, v up), sampling its texture"""
     th, tw = tex.shape[:2]
     S = px * ss
@@ -230,7 +232,8 @@ def draw(puv, vts, faces, tex, px=PX, alpha=ALPHA, ss=4):
     return layer
 
 
-def save_layer(lay, path, px=PX):
+def save_layer(lay, path, px=None):
+    px = px or PX
     """bake_looks' save_layer: premultiplied RGBA -> a straight-alpha PNG cropped to its box; returns [x, y, w, h]"""
     a = lay[..., 3]
     ys, xs = np.nonzero(a > 1.0 / 255)
@@ -278,7 +281,10 @@ def main():
     ap.add_argument('--sys', required=True, help='makehuman_system_assets unzipped (eyelashes/eyelashes01..04)')
     ap.add_argument('--out', required=True, help='where the eyelash_<name>.png layers go')
     ap.add_argument('--check', default='', help='eyelashes01_cc0 unzipped: re-draw its body-fitted lashes, print their boxes')
+    ap.add_argument('--px', type=int, default=1024, help='the sheet size (THE SHARP FACES, 2026-12-14: 2048 for looks_hi/; the boxes are in this size)')
     a = ap.parse_args()
+    global PX
+    PX = a.px
     os.makedirs(a.out, exist_ok=True)
     body = Body(a.mpfb)
     print('lashes: [')

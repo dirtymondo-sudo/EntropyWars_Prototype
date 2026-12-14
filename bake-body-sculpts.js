@@ -10,7 +10,7 @@
 // modifiers), at the strength the creator's own sliders use (three-renderer.js SHAPE_GAIN), so slider 1 = the recipe below.
 // Skin only, the bones stay (like every body slider). Petite is also 10 % shorter: sprites.js scales the look's height by it.
 // The recipes copy the Fantasy Mansion ones in spirit (its body_mh.py stayed on mondo's PC): if his own JSON files are dropped
-// in custom_shapes/ under the same keys, they simply replace these. Repo-only tooling, no dependencies.
+// in custom_shapes/ under the same keys, they simply replace these (12-14: they did; this tool never overwrites a file it did not write). Repo-only tooling, no dependencies.
 'use strict';
 const fs = require('fs'), path = require('path');
 const GLB = path.join(__dirname, 'charactercreation', 'mpfb', 'mpfb_shapes.glb');
@@ -68,6 +68,8 @@ for (const key of Object.keys(SCULPTS)) {
   const off = [];
   let big = 0;
   for (const i of idx) { const a = acc.get(i); off.push(+a[0].toFixed(5), +a[1].toFixed(5), +a[2].toFixed(5)); big = Math.max(big, Math.hypot(a[0], a[1], a[2])); }
-  fs.writeFileSync(path.join(DIR, key + '.json'), JSON.stringify({ key, sign: '+', note: key + ': ' + S.label + '. Made by bake-body-sculpts.js from ' + JSON.stringify(S.mix) + ' (creator slider units)', idx, off }));
+  const dst = path.join(DIR, key + '.json');
+  try { const had = JSON.parse(fs.readFileSync(dst, 'utf8')); if (!/bake-body-sculpts\.js/.test(had.note || '')) { console.log(key + ': kept mondo\'s own file (Fantasy Mansion), not overwritten'); continue; } } catch (e) {}
+  fs.writeFileSync(dst, JSON.stringify({ key, sign: '+', note: key + ': ' + S.label + '. Made by bake-body-sculpts.js from ' + JSON.stringify(S.mix) + ' (creator slider units)', idx, off }));
   console.log(key + ': ' + idx.length + ' offsets, largest ' + (big * 100).toFixed(1) + ' cm');
 }

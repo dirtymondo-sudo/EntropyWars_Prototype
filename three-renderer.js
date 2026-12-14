@@ -70631,8 +70631,15 @@ const ThreeRenderer = (function () {
     }
     /* THE SHARED SHEETS: a look's put-together skin sheet, one per look (setLook), the last CC_LOOK_SHEETS_MAX kept (4 MB each) */
     var _ccLookSheets = new Map(), CC_LOOK_SHEETS_MAX = 24;
+    /* THE SHARP FACES (12-14): the cap counts 1024 px sheets; a 2048 one (16.8 MB) counts as four, so the kept canvases stay under
+       the same ~100 MB whatever their size (24 x 2048 would have been 403 MB) */
+    function _ccLookSheetUnits(c) { var w = (c && c.width) || 1024; return Math.max(1, Math.round((w * w) / (1024 * 1024))); }
     function _ccLookSheetGet(k) { var c = _ccLookSheets.get(k); if (c) { _ccLookSheets.delete(k); _ccLookSheets.set(k, c); } return c || null; }
-    function _ccLookSheetPut(k, c) { _ccLookSheets.delete(k); _ccLookSheets.set(k, c); while (_ccLookSheets.size > CC_LOOK_SHEETS_MAX) _ccLookSheets.delete(_ccLookSheets.keys().next().value); }
+    function _ccLookSheetPut(k, c) {
+        _ccLookSheets.delete(k); _ccLookSheets.set(k, c);
+        var u = 0; _ccLookSheets.forEach(function (v) { u += _ccLookSheetUnits(v); });   // (at most 24 entries: no scene walk)
+        while (u > CC_LOOK_SHEETS_MAX && _ccLookSheets.size > 1) { var first = _ccLookSheets.keys().next().value; u -= _ccLookSheetUnits(_ccLookSheets.get(first)); _ccLookSheets.delete(first); }
+    }
 
     /* THE EYE PACK (2026-11-03): MakeHuman's high-poly eye mesh (eye_proxy.json, bake-eyes.py), loaded once. cb(data | null).
        The table names the body's vertices by UV (every MPFB GLB keeps hm08's sheet), so one file fits all the MPFB bodies. */
@@ -72358,7 +72365,8 @@ const ThreeRenderer = (function () {
        below can count every load it starts (its own loaders of the same names wrap these). */
     var _ccShared = { wear: _ccLoadWear, hair: _ccLoadHair, wings: _ccLoadWings, image: _ccLoadImage, fabric: _ccLoadFabric, eye: _ccLoadEyeProxy, lash: _ccOwnLashMap };
     var CC_DRESS_MAX_MS = 20000;   // a load that never answers still lets the body show after this
-    function _createAppearanceRig(root, initial, unmanagedColor) {
+    function _createAppearanceRig(root, initial, unmanagedColor, rigOpts) {
+        var rigSharp = !!(rigOpts && rigOpts.sharp);   // THE SHARP FACES (12-14): the 2048 px look from the first sheet on
         var parts = [], ownedGeometries = [], ownedMaterials = [], ownedTextures = [];
         if (root) root._ew_whole = true;   // THE WHOLE BODY: the late look shows this body's pieces together (_lwGate)
         /* THE QUICK PICKS: a dropped garment's / hair's material is kept (its textures let go), not disposed: disposing it freed its
@@ -73106,7 +73114,8 @@ const ThreeRenderer = (function () {
                 armFrac[ai2] = Math.max(0, Math.min(1, armAt(part, q[ai2]).along / aLen));
             }
             part.armFrac = armFrac;
-            parts.push(part);
+            if (rigSharp && part.stock) part.sharp = true;
+             parts.push(part);
         });
         function bump(t, center, radius) { var d = (t - center) / radius; return Math.exp(-d * d * 2); }
         /* THE SKULL MAP (rev 5, 2026-09-11): the head as a radial height field —
@@ -73390,7 +73399,7 @@ const ThreeRenderer = (function () {
         var FACE_KEYS = (typeof EW_MPFB_FACE_KEYS !== 'undefined' ? EW_MPFB_FACE_KEYS : []).filter(function (k) { return ['head', 'jaw', 'nose', 'cheeks'].indexOf(k) < 0; });
         /* + THE BODY DETAILS (2026-11-02): weight / muscle (MakeHuman's macros, '_f' / '_m' by the body) + body modifiers */
         var BODY_KEYS = (typeof EW_MPFB_BODY_SLIDERS !== 'undefined' ? EW_MPFB_BODY_SLIDERS : []).map(function (r) { return r[0]; });
-        var BODY_GENDERED = { weight: 1, muscle: 1 }, BODY_FEMALE = { bustSpacing: 1, bustHeight: 1, bodySoftCurvy: 1, bodySlender: 1, bodyPetite: 1 };   // (+ THE BODY SCULPTS 12-14)
+        var BODY_GENDERED = { weight: 1, muscle: 1 }, BODY_FEMALE = { bustSpacing: 1, bustHeight: 1, bodySoftCurvy: 1, bodySlender: 1, bodyPetite: 1, bodyCurvy: 1, bodySoft: 1, bodyHeavy: 1 };   // (+ THE BODY SCULPTS 12-14)
         var SHAPE_KEYS = ['width', 'chest', 'bust', 'waist', 'hips', 'head', 'jaw', 'nose', 'cheeks'].concat(FACE_KEYS, BODY_KEYS);
         /* THE SLIDER STRENGTH (2026-11-02, mondo: "it seems most of the sliders dont really work for the mpfb body"): measured on
            all ten MPFB bodies, every slider moved the skin, but MakeHuman's own +-1 step is a few millimetres for most of the
@@ -80046,7 +80055,7 @@ const ThreeRenderer = (function () {
         function setLook(part, a) {
             if (!part.stock || !part.stockMap || typeof getMhLookLayers !== 'function') return;
             try { setEyePack(part, a); } catch (e) { console.warn('[ThreeRenderer] eye pack failed', e); }   // THE EYE PACK
-            var layers = getMhLookLayers(Object.assign({}, a, { body: 'mpfb_' + part.mpfbBody }));
+            var layers = getMhLookLayers(Object.assign({}, a, { body: 'mpfb_' + part.mpfbBody }), !!part.sharp);   // THE SHARP FACES: 2048 on a rig whose face fills the screen
             var key = layers ? layers.map(function (l) { return l[0] + (l[2] ? '-' + l[2].join(',') : ''); }).join('|') + (layers.smooth ? '|smooth' : '') + (layers.lips ? '|lips' + layers.lips.color : '') + (layers.makeup ? '|mk' + [layers.makeup.liner, layers.makeup.shadow, layers.makeup.blush].join(',') : '') + (layers.tint ? '|tint' + JSON.stringify(layers.tint) : '') : '';   // (+ THE CHEST + THE LIP COLOUR + THE LOOK COLOURS)
             if (part.lookKey === key) return;
             part.lookKey = key;
@@ -80066,7 +80075,7 @@ const ThreeRenderer = (function () {
                 _ccOwnLashMap(part.stockMap, own, function (t) { if (alive && part.lookKey === key) wear(t || part.stockMap); });
                 return;
             }
-            var px = (typeof EW_MH_LOOKS !== 'undefined' && EW_MH_LOOKS.px) || 1024, sheetKey = px + '#' + key;
+            var px = layers.px || (typeof EW_MH_LOOKS !== 'undefined' && EW_MH_LOOKS.px) || 1024, sheetKey = px + '#' + key;
             /* THE SHARED SHEETS (2026-11-05, mondo: "switching to my team with all created characters ... freezes the game ... 4
                seconds"): the put-together sheet of a look is the same picture on every body that wears it, so it is made ONCE per
                look and kept (_ccLookSheets); the next rig of that look (the team room's next visit, the board, the dock) wears it
@@ -80108,7 +80117,9 @@ const ThreeRenderer = (function () {
                     for (var j = 1; j < layers.length; j++) {
                         var b = layers[j][1], cut = layers[j][2]; if (!imgs[j] || !b || layers[j].kind === 'makeup') continue;
                         if (layers[j].kind && TT[layers[j].kind]) {   // THE LOOK COLOURS: the irises / brows / lashes in the picked colour
-                            var tl = null; try { tl = tintLayer(imgs[j], layers[j].kind, TT[layers[j].kind], layers.iris); } catch (e) { console.warn('[ThreeRenderer] look colour failed', e); }
+                            var lir = layers.iris, ls = layers[j].s || 1;   // THE SHARP FACES: a 2048 layer's iris centres (layer pixels) x its scale
+                            if (lir && ls !== 1) lir = { centres: (lir.centres || []).map(function (q) { return [q[0] * ls, q[1] * ls]; }), r: (lir.r || 3.8) * ls };
+                            var tl = null; try { tl = tintLayer(imgs[j], layers[j].kind, TT[layers[j].kind], lir); } catch (e) { console.warn('[ThreeRenderer] look colour failed', e); }
                             if (tl) { x.drawImage(tl, b[0], b[1], b[2], b[3]); continue; }
                         }
                         if (cut) {   // THE CHEST: the fixed layer without its painted band (draw round the rect)
@@ -80318,6 +80329,14 @@ const ThreeRenderer = (function () {
             },
             /* dev (2026-11-05): the parts, for probes (THE CLOTH COLLISION's colStats; never used by the game) */
             devParts: function () { return parts; },
+            /* THE SHARP FACES (12-14): sharp(true) = this rig wears the 2048 px look (the creator stage, the portrait studio); the sheet is
+               made again at once (the old one is disposed by setLook's wear) */
+            sharp: function (on) {
+                on = !!on; var changed = false;
+                parts.forEach(function (p) { if (p.stock && !!p.sharp !== on) { p.sharp = on; p.lookKey = null; changed = true; } });
+                if (changed && alive && state.last) { try { parts.forEach(function (p) { setLook(p, state.last); }); } catch (e) { console.warn('[ThreeRenderer] sharp faces failed', e); } }
+                return changed;
+            },
             /* THE FACE LAB: faceLab(true) gives the MPFB body all its face shapes (the geometry again), faceLab(false) the idle face's 16;
                both return { ok, n, names, headOff } (ok = a body with face shapes) */
             faceLab: function (on) {
@@ -81072,7 +81091,7 @@ const ThreeRenderer = (function () {
             if (entry.procClips) { v.procEye = _procRigAttachEye(m, 'viewer'); hasSkin = true; }   // THE PROCEDURAL RIGS: a mixer for the assembly's clips (the eye: tracked below)
             v.fitM = m; v.fitBB = bb;   // THE MPFB BODIES: the height slider re-fits this (see the same-character path)
             if (def.creatorBase) {
-                v.appearanceRig = _createAppearanceRig(m, appearance);
+                v.appearanceRig = _createAppearanceRig(m, appearance, undefined, { sharp: true });   // THE SHARP FACES: the creator stage's face fills the screen
                 v.appearanceRoot = m; v.appearanceScale = s / h; v.appearanceY = m.position.y / h;
             }
             /* THE RACE LOOKS (2026-11-01): a def's held prop (the cowboy's revolver, the Door Agent's gun) in the viewer too, at the
@@ -82705,7 +82724,7 @@ const ThreeRenderer = (function () {
                 var hasSkin = _cvOwnBakes(m, S.ownedMats, S.ownedTex);   // the viewer's look: the bake matte, its maps sRGB, on the studio's own copies
                 S.sway = (m.userData && m.userData.ewSway === true) ? m : null;
                 if (entry.procClips) { _procRigAttachEye(m, 'viewer'); hasSkin = true; }
-                if (def.creatorBase) S.rig = _createAppearanceRig(m, def.raceLook || S.look);
+                if (def.creatorBase) S.rig = _createAppearanceRig(m, def.raceLook || S.look, undefined, { sharp: true });   // THE SHARP FACES: a portrait is a face close-up
                 S.bake = !S.rig && !entry.procClips;
                 var inner = new THREE.Group();
                 inner.rotation.y = (def.yawOffset || 0) + (def.showYaw || 0);   // showYaw: a unit shown side-on in the menus (the Ouroboros: its circle faces you)
