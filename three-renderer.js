@@ -18268,6 +18268,7 @@ const ThreeRenderer = (function () {
         return cg;
     }
     function _unitAttachHeld(m, hold, ts) {
+        if (typeof window !== 'undefined' && window.EW_NO_HELD_PROPS) return null;   // the kill switch (three-vfx-effects.js _heldOff reads it too; it left the gun in the hand, 12-14)
         var D = (typeof DOOR_HQ !== 'undefined') ? DOOR_HQ : null;
         /* the door gun's grip is tuned in ONE place — data.js HQ_PORTAL_RULES.gun (sprites.js loads before data.js, so its row is the fallback) */
         try { var G = (typeof HQ_PORTAL_RULES !== 'undefined') ? HQ_PORTAL_RULES.gun : null; if (G && G.key === hold.key) hold = Object.assign({}, hold, G); } catch (_g) {}
@@ -73389,7 +73390,7 @@ const ThreeRenderer = (function () {
         var FACE_KEYS = (typeof EW_MPFB_FACE_KEYS !== 'undefined' ? EW_MPFB_FACE_KEYS : []).filter(function (k) { return ['head', 'jaw', 'nose', 'cheeks'].indexOf(k) < 0; });
         /* + THE BODY DETAILS (2026-11-02): weight / muscle (MakeHuman's macros, '_f' / '_m' by the body) + body modifiers */
         var BODY_KEYS = (typeof EW_MPFB_BODY_SLIDERS !== 'undefined' ? EW_MPFB_BODY_SLIDERS : []).map(function (r) { return r[0]; });
-        var BODY_GENDERED = { weight: 1, muscle: 1 }, BODY_FEMALE = { bustSpacing: 1, bustHeight: 1 };
+        var BODY_GENDERED = { weight: 1, muscle: 1 }, BODY_FEMALE = { bustSpacing: 1, bustHeight: 1, bodySoftCurvy: 1, bodySlender: 1, bodyPetite: 1 };   // (+ THE BODY SCULPTS 12-14)
         var SHAPE_KEYS = ['width', 'chest', 'bust', 'waist', 'hips', 'head', 'jaw', 'nose', 'cheeks'].concat(FACE_KEYS, BODY_KEYS);
         /* THE SLIDER STRENGTH (2026-11-02, mondo: "it seems most of the sliders dont really work for the mpfb body"): measured on
            all ten MPFB bodies, every slider moved the skin, but MakeHuman's own +-1 step is a few millimetres for most of the
@@ -76550,6 +76551,7 @@ const ThreeRenderer = (function () {
             mesh.updateMorphTargets();
             if (keep) fm.names.forEach(function (k, j) { var d = mesh.morphTargetDictionary[k]; if (d != null) mesh.morphTargetInfluences[d] = keep[j]; });
         }
+        function _faceJawRest() { var w = typeof window !== 'undefined' ? window.EW_JAW_REST : null; return (w == null || !isFinite(+w)) ? -0.22 : +w; }
         function faceIdle(part, dt, now) {
             var m = part.body, D = m.morphTargetDictionary, I = m.morphTargetInfluences;
             if (!D || !I || !(dt > 0)) return;
@@ -76586,7 +76588,12 @@ const ThreeRenderer = (function () {
             set('eyeLookUpLeft', f.gy * 0.3); set('eyeLookUpRight', f.gy * 0.3); set('eyeLookDownLeft', down); set('eyeLookDownRight', down);
             set('browInnerUp', drift + f.lift * 0.6); set('browOuterUpLeft', f.lift); set('browOuterUpRight', f.lift * 0.9);
             set('mouthSmileLeft', f.smile); set('mouthSmileRight', f.smile * 0.9);
-            set('jawOpen', breath);
+            /* THE JAW AT REST (2026-12-14, from the Fantasy Mansion creator): the MPFB face is modelled with the lips a little apart, so a
+               jawOpen of 0 never shuts the mouth. A small NEGATIVE jawOpen closes it past the modelled rest (-0.5 presses the lips in,
+               -0.22 just meets them); the breath rides on top of it. Talk / emotes add to this rest (THE FACE LAB keeps it as its floor).
+               Console: window.EW_JAW_REST = <number> (0 = the old parted rest). */
+            var jj = D.jawOpen;
+            if (jj != null) I[jj] = _faceJawRest() + breath * 0.5;
         }
         /* THE FACE LAB (see EW_FACE_LAB): the face this frame = the idle face (when on; eased out under a move but its blinks) +
            the raw sliders + the move, every shape clamped 0..1; the move's head turn goes on the Head bone after the clip (undone
@@ -76595,16 +76602,21 @@ const ThreeRenderer = (function () {
         function faceLabTick(part, dt, now) {
             var m = part.body, D = m.morphTargetDictionary, I = m.morphTargetInfluences, L = EW_FACE_LAB.state;
             if (!D || !I) return;
-            var S = EW_FACE_LAB.sample(now), k, j;
+            var S = EW_FACE_LAB.sample(now), k, j, keep = 1;
             for (j = 0; j < I.length; j++) I[j] = 0;
             if (L.idle && !(typeof window !== 'undefined' && window.EW_DISABLE_FACE_IDLE)) {
                 faceIdle(part, dt, now);
-                var keep = 1 - Math.min(1, S.e);
+                keep = 1 - Math.min(1, S.e);
                 if (keep < 1) for (k in D) { if (!S.noBlink && (k === 'eyeBlinkLeft' || k === 'eyeBlinkRight')) continue; I[D[k]] *= keep; }
             }
-            for (k in L.base) { j = D[k]; if (j != null) I[j] += L.base[k]; }
-            for (k in S.v) { j = D[k]; if (j != null) I[j] += S.v[k]; }
-            for (j = 0; j < I.length; j++) I[j] = I[j] < 0 ? 0 : I[j] > 1 ? 1 : I[j];
+            /* THE JAW AT REST (12-14): a move's jawOpen opens FROM the idle face's closed rest, not from MakeHuman's parted 0: the move's
+               0 .. 1 maps onto rest .. 1, so a pause between syllables shuts the mouth and a full open still reaches 1 */
+            var jawJ = D.jawOpen, jawRest = (jawJ != null && L.idle && !(typeof window !== 'undefined' && window.EW_DISABLE_FACE_IDLE)) ? Math.min(0, _faceJawRest()) : 0;
+            var jawIdle = jawJ != null ? I[jawJ] : 0, jawMv = 0;
+            for (k in L.base) { j = D[k]; if (j != null) { if (j === jawJ) jawMv += L.base[k]; else I[j] += L.base[k]; } }
+            for (k in S.v) { j = D[k]; if (j != null) { if (j === jawJ) jawMv += S.v[k]; else I[j] += S.v[k]; } }
+            if (jawJ != null) I[jawJ] = (jawRest < 0 ? jawIdle + (1 - keep) * jawRest : jawIdle) + jawMv * (1 - jawRest);
+            for (j = 0; j < I.length; j++) { var lo = j === jawJ ? jawRest : 0; I[j] = I[j] < lo ? lo : I[j] > 1 ? 1 : I[j]; }
             L.live = { D: D, I: I };
             // the head turn (radians, in the body's own frame: pitch + = chin down, yaw + = toward screen right, roll + = toward screen left)
             var sk = m.skeleton, hb = sk && part.headBone >= 0 ? sk.bones[part.headBone] : null;

@@ -7,6 +7,7 @@
 //   node find-unoptimized.js --all           # also the GLBs no game script names (old versions, raw Meshy exports)
 //   node find-unoptimized.js --fix [--jobs 3]    # and MAKE them: download, optimize-assets.js, upload, manifest rows
 //   node find-unoptimized.js --fix --keys <bucket key> [...]  # only these files
+//   node find-unoptimized.js --fix --redo --keys <key> [...]  # a file RE-BAKED in place: make its copy again
 //
 // "Optimized" = what the game's asset store (three-renderer.js _asResolve) picks up: ASSET_MANIFEST.json lists a
 // `<name>.opt.glb` sibling or an `alt` row (the flat copies in Assets/opt/), OR the file is in OPTIMIZE_KEPT.json (the
@@ -61,6 +62,10 @@ const ALL = flag('--all'), FIX = flag('--fix');
    compressed in place" = meshopt + WebP, or "under 5 % gain") as KTX2 copies, because a WebP / PNG sheet unpacks to full RGBA on the
    graphics card (22 MB a 2048 x 2048 sheet). Only the keys named; their KEPT rows go when a copy is made. */
 const GPU = flag('--gpu');
+/* THE RE-BAKE (2026-12-14, Fantasy Mansion hand-off item 4): --redo --keys <...> makes the copy AGAIN for files that already have one
+   (a creator file re-baked in place: mpfb_shapes.glb after bake-custom-shape.js). The game loads the copy, so without this the
+   re-bake never showed. The copy keeps its flat name; its manifest row gets the new sha. */
+const REDO = flag('--redo');
 const JOBS = Math.max(1, parseInt(val('--jobs', '3'), 10) || 3);
 const ONLY = (() => { const i = args.indexOf('--keys'); if (i < 0) return null; const o = []; for (let j = i + 1; j < args.length && !args[j].startsWith('--'); j++) o.push(args[j]); return o; })();
 
@@ -103,7 +108,7 @@ function gap() {
         if (!/\.glb$/i.test(k) || NEVER.some(r => r.test(k))) continue;
         if (ONLY && !ONLY.includes(k)) continue;
         if (SINCE && o.at.slice(0, 10) < SINCE) continue;
-        if ((man.alt && man.alt[k]) || man.files[k.replace(/\.glb$/i, '.opt.glb')] || keys.has(k.replace(/\.glb$/i, '.opt.glb'))) continue;
+        if (!(REDO && ONLY) && ((man.alt && man.alt[k]) || man.files[k.replace(/\.glb$/i, '.opt.glb')] || keys.has(k.replace(/\.glb$/i, '.opt.glb')))) continue;
         if (kept[k] && kept[k].size === o.size && !(GPU && ONLY)) continue;
         const isNamed = named(k, text);
         if (!isNamed && !ALL && !ONLY) continue;

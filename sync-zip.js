@@ -122,16 +122,47 @@ function movedKey(key) {
     return key;
 }
 
+/* THE STORE KEY (2026-12-14, Fantasy Mansion hand-off item 4: "after mpfb_shapes.glb was re-baked, the browser kept serving the old
+   copy"): the game's asset store (three-renderer.js THE ASSET STORE) keeps a file until ASSET_MANIFEST.json gives it a NEW sha, and the
+   edge caches it under ?h=<sha>. A file --put IN PLACE over a key the manifest lists therefore reached nobody who had it stored (the
+   lid lashes, the MPFB bodies). Every --put now rewrites that key's manifest row ([bytes, sha1[:12]], as manifest-assets.js does) in
+   the repo's ASSET_MANIFEST.json: commit it and bump the ?v= token in the same PR. A key with an optimized copy (alt / .opt.glb)
+   is named: the game loads the COPY, so run `node find-unoptimized.js --fix --redo --keys <key>` too. */
+function manifestOpen() {
+    const f = path.join(REPO_ROOT, 'ASSET_MANIFEST.json');
+    try { return { f, j: JSON.parse(fs.readFileSync(f, 'utf8')), changed: 0 }; } catch (e) { return null; }
+}
+function manifestRow(man, key, buf, stale) {
+    if (!man || !man.j || !man.j.files || !/\.(glb|gltf|dae|bin|obj|mtl|png|jpe?g|webp|ktx2|gif|mp3|ogg|wav|m4a|json)$/i.test(key)) return;
+    const row = [buf.length, crypto.createHash('sha1').update(buf).digest('hex').slice(0, 12)], old = man.j.files[key];
+    if (old && old[0] === row[0] && old[1] === row[1]) return;
+    if (old && old[2] != null) row[2] = old[2];
+    man.j.files[key] = row; man.changed++;
+    const opt = (man.j.alt && man.j.alt[key]) || (man.j.files[key.replace(/\.glb$/i, '.opt.glb')] && key.replace(/\.glb$/i, '.opt.glb'));
+    if (/\.glb$/i.test(key) && opt && !/\.opt\.glb$/i.test(key)) stale.push(key + ' (its copy ' + opt + ')');
+}
+function manifestSave(man, stale) {
+    if (!man || !man.changed) return;
+    man.j.made = new Date().toISOString();
+    fs.writeFileSync(man.f, JSON.stringify(man.j));
+    console.log(`  ASSET_MANIFEST.json: ${man.changed} row(s) refreshed — commit it and bump the ?v= token (RULE #1b).`);
+    if (stale.length) console.log('  STALE OPTIMIZED COPY (the game loads the copy, not this file): run node find-unoptimized.js --fix --redo --keys for:\n    ' + stale.join('\n    '));
+}
+
 function putMode() {
     const i = args.indexOf('--put');
     const pairs = args.slice(i + 1);
     if (!pairs.length || pairs.length % 2) fail('--put needs <local file> <R2 key> pairs');
     let bad = 0;
+    const man = manifestOpen(), stale = [];
     for (let j = 0; j < pairs.length; j += 2) {
         if (!fs.existsSync(pairs[j])) { console.error('  missing local file ' + pairs[j]); bad++; continue; }
         if (DRY) { console.log(`  would upload ${pairs[j]} -> ${pairs[j + 1]}`); continue; }
-        if (!r2Put(movedKey(pairs[j + 1].replace(/^\/+/, '')), fs.readFileSync(pairs[j]))) bad++;
+        const key = movedKey(pairs[j + 1].replace(/^\/+/, '')), buf = fs.readFileSync(pairs[j]);
+        if (!r2Put(key, buf)) { bad++; continue; }
+        manifestRow(man, key, buf, stale);
     }
+    manifestSave(man, stale);
     if (bad) fail(bad + ' file(s) not uploaded / not live');
     console.log('all files live on R2.');
 }
