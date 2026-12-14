@@ -6603,10 +6603,12 @@ const EW_MPFB_BODY_SLIDERS = [['weight', 'Weight'], ['muscle', 'Muscle'], ['shou
   /* THE BODY SCULPTS (2026-12-14, from the Fantasy Mansion creator): three one-sided female builds, custom shapes in mpfb_shapes.glb
      (bake-body-sculpts.js -> custom_shapes/body*.json -> bake-custom-shape.js). Petite also makes the look up to 10 % shorter
      (getCharacterAppearanceModel, EW_PETITE_SHORTER). */
-  ['bodySoftCurvy', 'Soft curvy', 'female'], ['bodySlender', 'Slender', 'female'], ['bodyPetite', 'Petite', 'female']];
-const EW_BODY_SCULPT_KEYS = ['bodySoftCurvy', 'bodySlender', 'bodyPetite'];
+  ['bodySoftCurvy', 'Soft curvy', 'female'], ['bodySlender', 'Slender', 'female'], ['bodyPetite', 'Petite', 'female'],
+  /* (12-14, mondo's own Fantasy Mansion files replaced the cloud rebuild, + three more he sent) */
+  ['bodyCurvy', 'Curvy', 'female'], ['bodySoft', 'Soft', 'female'], ['bodyHeavy', 'Heavy', 'female']];
+const EW_BODY_SCULPT_KEYS = ['bodySoftCurvy', 'bodySlender', 'bodyPetite', 'bodyCurvy', 'bodySoft', 'bodyHeavy'];
 EW_MPFB_BODY_SLIDERS.forEach(r => { EW_APPEARANCE_LIMITS[r[0]] = EW_BODY_SCULPT_KEYS.includes(r[0]) ? [0, 1, 0] : [-1, 1, 0]; });
-const EW_PETITE_SHORTER = 0.1;
+const EW_PETITE_SHORTER = 0;   // (12-14: mondo's own Petite shape is shorter itself; the extra scale of the cloud rebuild is off)
 const EW_MPFB_FACE_KEYS = EW_MPFB_FACE_SLIDERS.reduce((a, g) => a.concat(g.rows.map(r => r[0])), []);
 EW_MPFB_FACE_KEYS.forEach(k => { if (!EW_APPEARANCE_LIMITS[k]) EW_APPEARANCE_LIMITS[k] = [-1, 1, 0]; });
 /* the face keys a face reset sets (DEFAULT / NEUTRAL FACE, a face preset, a body swap, RANDOM): every face slider but the shaped
@@ -7145,10 +7147,25 @@ function mpfbKitOf(body) {   // the EW_MH_LOOKS kit of an MPFB body id ('mpfb_cl
   const row = EW_MPFB_BODIES.find(b => b.id === body);
   return row ? (row.kit || row.id.slice(5)) : null;
 }
-function getMhLookLayers(a) {
+/* THE SHARP FACES (2026-12-14, Fantasy Mansion hand-off item 6): the look's layers re-baked at 2048 px (bake-mpfb.py --looks --tex 2048
+   + bake-lashes.py --px 2048 -> R2 mpfb/looks_hi/, table written by bake-looks-hi.js). ONLY a rig whose face fills the screen asks
+   for them (`sharp`: the creator stage, the portrait studio); the board, the HQ, the dock keep 1024 (a 2048 sheet is 16.8 MB of
+   GPU memory a rig, 4x the 1024 one, and buys nothing at board size). A listed layer takes its 2048 file + box; every other layer
+   keeps its 1024 file drawn at its box doubled. A sharp rig builds its sheet even with every pick 'own' (the stock sheet in the
+   body GLB is 1024). window.EW_NO_SHARP_FACES = never. */
+// EW_MH_LOOKS_HI:BEGIN (written by bake-looks-hi.js)
+const EW_MH_LOOKS_HI = null;
+// EW_MH_LOOKS_HI:END
+function mhSharpFaces() {
+  try { if (typeof window !== 'undefined' && window.EW_NO_SHARP_FACES) return null; } catch (e) {}
+  return EW_MH_LOOKS_HI && EW_MH_LOOKS_HI.px > EW_MH_LOOKS.px ? EW_MH_LOOKS_HI : null;
+}
+function getMhLookLayers(a, sharp) {
   const body = a && typeof a.body === 'string' && /^mpfb_/.test(a.body) ? mpfbKitOf(a.body) : null;
   const kit = body && EW_MH_LOOKS.kits[body];
   if (!kit) return null;
+  const HI = sharp ? mhSharpFaces() : null, K = HI ? HI.px / EW_MH_LOOKS.px : 1, hiBase = EW_CHARACTER_ASSET_BASE + '/mpfb/looks_hi/';
+  const at = (b) => b ? b.map(v => v * K) : b;   // a 1024 layer's box on the bigger sheet
   const pack = !!EW_MH_EYE_PACK_BY_ID[a.mhEyes];   // THE EYE PACK: worn by the eye mesh (getMhEyePack); the sheet keeps the body's own eyes
   const pick = { skin: a.mhSkin, eyes: pack ? 'own' : a.mhEyes, brows: a.mhBrows, lashes: a.mhLashes };
   const chest = EW_MH_CHEST.band[body] && a.mhChest === 'smooth' ? 'smooth' : null;   // THE CHEST ('nipples' = the sheet as baked)
@@ -7159,15 +7176,22 @@ function getMhLookLayers(a) {
   const mk = { liner: a.linerTint === 'pick' ? hex(a.linerColor) : null, shadow: a.shadowTint === 'pick' ? hex(a.shadowColor) : null, blush: a.blushTint === 'pick' ? hex(a.blushColor) : null };   // THE MAKE-UP
   const madeUp = !!(mk.liner || mk.shadow || mk.blush);
   const tinted = Object.keys(tint).some(k => tint[k]);
-  if (!chest && !lips && !tinted && !madeUp && Object.keys(pick).every(k => !pick[k] || pick[k] === 'own')) return null;
+  if (!HI && !chest && !lips && !tinted && !madeUp && Object.keys(pick).every(k => !pick[k] || pick[k] === 'own')) return null;
   const id = k => (pick[k] && pick[k] !== 'own' ? pick[k] : kit[k]);
   const base = EW_CHARACTER_ASSET_BASE + '/mpfb/looks/';
-  const out = [[base + 'skin_' + id('skin') + '.jpg', null]];
+  const out = [[(HI && HI.skins && HI.skins.includes(id('skin')) ? hiBase : base) + 'skin_' + id('skin') + '.jpg', null]];
+  out.px = HI ? HI.px : EW_MH_LOOKS.px;   // THE SHARP FACES: the sheet's size (boxes below are in it)
   for (const k of ['eyes', 'brows', 'lashes']) {
     const row = EW_MH_LOOKS[_EW_LOOK_ROWS[k][0]].find(r => r[0] === id(k));
-    if (row) { const l = [base + _EW_LOOK_ROWS[k][1] + row[0] + '.png', row.slice(2, 6)]; l.kind = k; out.push(l); }   // (kind: THE LOOK COLOURS)
+    if (!row) continue;
+    const hb = HI && HI[k] && HI[k][row[0]];
+    const l = hb ? [hiBase + _EW_LOOK_ROWS[k][1] + row[0] + '.png', hb.slice()] : [base + _EW_LOOK_ROWS[k][1] + row[0] + '.png', at(row.slice(2, 6))];
+    l.kind = k; l.s = hb ? K : 1; out.push(l);   // (kind: THE LOOK COLOURS; s: the layer's own scale, for the iris centres)
   }
-  if (EW_MH_LOOKS.fixed[body]) out.push([base + 'look_fixed_' + body + '.png', EW_MH_LOOKS.fixed[body], null]);   // [url, box, the rect left out (none since the underwear went)]
+  if (EW_MH_LOOKS.fixed[body]) {
+    const hf = HI && HI.fixed && HI.fixed[body];
+    out.push(hf ? [hiBase + 'look_fixed_' + body + '.png', hf.slice(), null] : [base + 'look_fixed_' + body + '.png', at(EW_MH_LOOKS.fixed[body]), null]);   // [url, box, the rect left out (none since the underwear went)]
+  }
   if (madeUp) { const l = [base + EW_MH_MAKEUP.file, EW_MH_MAKEUP.box]; l.kind = 'makeup'; out.push(l); out.makeup = Object.assign({ box: EW_MH_MAKEUP.box, a: EW_MH_MAKEUP.a }, mk); }   // THE MAKE-UP (three-renderer.js paintMakeup; the mask rides the layer list so it loads with them)
   if (chest === 'smooth') out.smooth = EW_MH_CHEST;
   if (lips) out.lips = Object.assign({ color: lips }, EW_MH_LIPS);   // THE LIP COLOUR (painted over the skin, three-renderer.js tintLips)
@@ -7796,7 +7820,7 @@ if (typeof window !== 'undefined') {
   window.EW_WEAR_SHELVES = EW_WEAR_SHELVES; window.wearShelfOf = wearShelfOf; window.wearMadeFor = wearMadeFor; window.outerMadeFor = outerMadeFor; window.EW_OUTER_GROUPS = EW_OUTER_GROUPS;   // THE SHELVES
   window.EW_WEAR_SLOTS = EW_WEAR_SLOTS; window.EW_WEAR_GROUPS = EW_WEAR_GROUPS; window.wearGroupOf = wearGroupOf; window.wearSlotOf = wearSlotOf; window.wearSlotOfGroup = wearSlotOfGroup;   // THE BODY SLOTS
   window.EW_CREATOR_LOOK_RACES = EW_CREATOR_LOOK_RACES; window.ewCreatorLookRace = ewCreatorLookRace; window.raceLooksAreDefault = raceLooksAreDefault; window.remadeLooksOn = remadeLooksOn; window.setRemadeLooksOn = setRemadeLooksOn;   // THE MESHY DEFAULT
-  window.RACE_CREATOR_LOOKS = RACE_CREATOR_LOOKS; window.getRaceCreatorLook = getRaceCreatorLook; window.RACE_REMADE_LOOKS = RACE_REMADE_LOOKS; window.getRaceRemadeLook = getRaceRemadeLook; window.RACE_REMADE_ALTS = RACE_REMADE_ALTS; window.getRaceRemadeAlts = getRaceRemadeAlts; window.hasRaceCreatorLook = hasRaceCreatorLook;   // THE RACE LOOKS
+  window.RACE_CREATOR_LOOKS = RACE_CREATOR_LOOKS; window.getRaceCreatorLook = getRaceCreatorLook; window.mhSharpFaces = mhSharpFaces; window.RACE_REMADE_LOOKS = RACE_REMADE_LOOKS; window.getRaceRemadeLook = getRaceRemadeLook; window.RACE_REMADE_ALTS = RACE_REMADE_ALTS; window.getRaceRemadeAlts = getRaceRemadeAlts; window.hasRaceCreatorLook = hasRaceCreatorLook;   // THE RACE LOOKS
   window.getCharacterAppearanceAssets = getCharacterAppearanceAssets;
 }
 
