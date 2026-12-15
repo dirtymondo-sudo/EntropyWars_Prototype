@@ -1,6 +1,6 @@
 # Entropy Wars · Master implementation plan
 
-**14 December 2026 · Current job 01 · Planning only**
+**14 December 2026 · updated 15 December 2026 · Job 01 done (PR #2997) · Current job 02**
 
 The first milestone is a match that feels steady while you think, move the camera, attack and wait for the other player. Keep the PvP demo small. Give the story a separate weekly session in the Story Planner. Finish Orientation and one trip to the Bayside Mall entrance before expanding the campaign.
 
@@ -10,11 +10,19 @@ Start one implementation conversation on the latest main branch. Point it to `do
 
 **One person or agent writes the game at a time.** Other threads can review a proposed change, compare captures, plan shots, or work on story ideas. Have one thread integrate and verify the result. Eleven of the twelve Markdown audits reference `three-renderer.js` and nine reference `battle.js`. Even edits that merge cleanly can change the same behavior. Overlapping performance changes also make it hard to identify what helped.
 
-### Prompt for the first thread
+### Status board
+
+| Job | Status | Record |
+| --- | --- | --- |
+| 01 · Make the frame numbers trustworthy | **Done 15 Dec 2026**, PR #2997. Clock check and cloud browser check passed. The comparison on the M1 and the PC is pending. | [Job 01 record](#job-01-record) |
+| 02 · Pace the frames | **Next.** Not started. | [Prompt for job 02](#prompt-for-job-02) |
+| 03 to 12 | Not started. | |
+
+### Prompt for the first thread (job 01, done)
 
 > Work on **job 01 only** in `docs/plans/implementation/README.md`. Read the current project rules and inspect current main before editing. Use the findings as leads and verify they still apply. Correct the frame accounting in the existing reporting path while keeping rendering, pacing, gameplay and visuals unchanged. Follow the project's delivery rules. Return the before and after counts, build or commit, checks actually completed, any outstanding verification and the recommended next job. Stop after 01. If a fix already exists, show the evidence and avoid duplicating it.
 
-## 01 · Make the frame numbers trustworthy
+## 01 · Make the frame numbers trustworthy (done, see the Job 01 record below)
 
 **Start with the [frame-counting comparison](references/Entropy-Wars-performance-second-pass.md#count-the-right-frames-before-comparing).** The [frame stability review](references/Entropy-Wars-frame-stability.pdf) covers pacing and longer stalls. Its proposed changes start after job 01.
 
@@ -28,6 +36,69 @@ Start one implementation conversation on the latest main branch. Point it to `do
 4. **Finish when** equal windows agree on picture count and frame intervals with F3 on and off. For an isolated ten-second input containing exactly 300 admitted pictures and 900 skips, require 300 pictures, 1,200 callbacks and 900 skips. Show that a 3.5 second visible stall remains identifiable. Distinguish a hidden-tab pause. Check 30, 60 and uncapped. The walk currently ignores the cap, so record what it actually does. A live comparison on target hardware remains necessary before claiming smoother play. If the clock check passes but the hardware comparison is pending, report those outcomes separately.
 
 **Leave for later.** No limiter changes, new scheduler, batching, shader work, camera moves, visual redesign, room handover, balance or network changes in job 01. No performance gain is expected from fixing the measurement itself.
+
+## Job 01 record
+
+**Five lines.**
+
+- **Job 01, done. Next: job 02 (pace the frames).**
+- **Start** main `263f90b`. **Result** PR #2997 merged to main, page token `?v=20261215-framemeter-01-cors`, renderer stamp `12-15 the frame meter`. Live on the CDN (each uploaded file re-read and matched). Not yet seen on target hardware.
+- **Change** `three-renderer.js` THE FRAME METER (`_fm*`, between `/*EW-FM-BEGIN*/` and `/*EW-FM-END*/`) and its readers (`_tickFpsCounter`, `_lensEnd`, `_dipEnd`, `_dipSteadyLines`, `_perfBeaconFrame`, `_perfBeaconSend`), the old overlay in `ui.js`, the probe `playtest_meter.js`. Measurement only. **Undo** by reverting PR #2997; nothing else reads the meter.
+- **Before and after, same input** (10 s, 120 callbacks a second, cap 30): the automatic report said 1,200 frames, middle gap 8.3 ms, 1.5 ms of JS a frame; it now says 300 pictures, 1,200 callbacks, 900 cap skips, middle gap 33.3 ms, 6.0 ms a picture. A 3.5 s freeze with the tab showing: was in no number (17 ms worst); now the worst gap (3,517 ms) and a listed long gap. The same pause with the tab hidden: left out and counted.
+- **Pending** the same-scene comparison on M1 Firefox WebGPU and the PC; a live PvP host + guest pair (the seat label is verified by reading the code only); see "Outstanding" below.
+
+**The audit findings, checked against main `263f90b`.**
+
+| Finding | Verdict |
+| --- | --- |
+| The battle wrapper opens the dip log and F3 before the cap check, so a skipped callback reaches both end handlers. | Confirmed. |
+| F3's headline rejects a callback with no renders. | Confirmed, with a correction: "renders" was any `renderer.render` call, so a walk callback under a held load card that drew a mirror or an impossible door still counted as a frame. |
+| The steadiness ring and the automatic report count every callback, which dilutes JS a frame under a cap. | Confirmed (120 Hz, cap 30: four times too many frames, a quarter of the JS). |
+| The ring drops gaps of 3 s+, F3 drops 2 s+. | Confirmed. The dip history dropped them too, and `perf()` dropped 1 s+. |
+| The online label is one for both seats. | Confirmed. Also one label (`battle`) for VS CPU, a fight from the walk and the board drawn behind the menus before a match. |
+| The walk ignores the FPS cap. | Confirmed and recorded as it is: with 30 saved, a walked room made 0 cap skips. Job 02 owns it. |
+| "The main counter updates about twice a second." | Incomplete. There are two counters. The Video setting's counter counted the battle's admitted callbacks and every callback of the walk (held ones too). An older overlay in `ui.js` (`ew_showFps`) ran its own loop and counted the screen's refreshes, so it read 60 under a 30 cap. |
+| Not in the audits | The report's `fps` divided the frames outside the load by a window that held the load. Nothing told a hidden tab from a freeze. The battle renderer runs behind the menus before a match, and those callbacks were reported as battle frames. Under a 30 cap the dip log's own rules (50 ms, under 30 FPS) would fire on every second once the gaps are true. |
+
+**What the game reports now.** One meter counts callbacks, pictures, cap skips, load-card and way-back holds, dev-sim ticks, other callbacks without a picture and failed frames. A picture's gap is never dropped and carries a phase: `play`, `load`, `switch`, `warm` (a room's first 3 s) or `fight` (a fight's first 6 s). Steadiness numbers are settled play only; the other phases are told beside them with their worst gap. A hidden tab breaks the chain and is counted. Gaps of 500 ms+ with the tab showing are listed. The target gap is the cap's in a fight and the screen's refresh elsewhere; a settled picture later than 1.25 times the target is "late". The report's `mode` is `walk`, `battle cpu`, `battle story`, `battle host`, `battle guest`, `battle local`, `battle lab` or `pre-match`, and each line carries the build token, the cap, the refresh, the late count, the phases and the long gaps. Details and the query: `docs/notes/rendering-loading-perf.md` "THE FRAME METER".
+
+**Verification done** (logs and the picture: project files `frame-meter/`).
+
+| Check | Result |
+| --- | --- |
+| Clock check, `node playtest_meter.js --clock` (the meter's own code, a mock clock, the battle's cap gate) | 120 Hz + cap 30: 300 pictures, 1,200 callbacks, 900 skips. 120 Hz + cap 60: 600 / 1,200 / 600. 120 Hz uncapped: 1,200 / 1,200 / 0. 60 Hz + cap 30: 300 / 600 / 300. 60 Hz + cap 60 and uncapped: 600 / 600 / 0. All exact. |
+| Whole-millisecond clock, 60 Hz, cap 30 | 300 pictures, 100 of them late (50 ms gaps). This is the limiter's 50 / 17 / 33 beat from the frame stability review, now visible in the numbers. It is job 02's "before". |
+| 3.5 s freeze, tab showing | Worst gap 3,517 ms, listed as a long gap, hidden count 0. In the browser: 3,537 ms, and the dip history carries it. |
+| 3.5 s with the tab hidden | No gap recorded, hidden 1 time, 3,500 ms. In the browser: 3,505 ms, no long gap from it. |
+| F3 on and off, cloud browser, VS CPU match, 10 s windows | Cap off, 60 and 30, F3 closed and open: the meter's callbacks and pictures equal a count the probe keeps by itself in all six windows (cap 30: 62 refreshes, 43 pictures, 19 cap skips on both sides, twice). The counter, F3's FPS and the report's line agree with those pictures. |
+| The walk | A room's load: 2,008 callbacks, 63 pictures, 1,945 held (the old log would have called them 2,008 frames). Cap 30 saved and cap off: every callback a picture, 0 cap skips. |
+
+The cloud browser is a software GPU at 4 to 5 pictures a second on WebGL, so it proves the counts and nothing about speed.
+
+**Outstanding.**
+
+1. **Target hardware.** Play a few minutes on M1 Firefox WebGPU (and the PC) on token `20261215-framemeter-01-cors`: a walk, a VS CPU match at cap 30 and at 60, F3 closed. The report rows arrive by themselves in D1 `perf_beacons`; read them with the query in the notes. Confirm that `hz` reads the real screen, that `fm` shows cap skips only in fights, and that `late` at cap 30 shows the limiter's beat. This is also job 02's baseline.
+2. **PvP seats.** The first online match should produce `battle host` rows from one machine and `battle guest` rows from the other. Verified by code only.
+3. **Not built in job 01**, left as proposals: telling idle, moving and acting apart inside settled play; timing the portrait renderer's own loop and the work before a callback; a reader that flags a regression from the table by itself; command latency for PvP (job 05).
+4. **Old rows.** Rows before this build used `battle` and `battle online` and counted callbacks. Do not compare them with new rows.
+
+## Prompt for job 02
+
+> ENTROPY WARS — JOB 02 — Pace the frames
+>
+> Read `docs/plans/implementation/README.md` in full, including the Job 01 record. Read `CLAUDE.md`, the project rules, `docs/notes/rendering-loading-perf.md` "THE FRAME METER" and "THE PERF BEACON", and pages 2 and 4 of `docs/plans/implementation/references/Entropy-Wars-frame-stability.pdf`. Start from the latest main.
+>
+> Implement JOB 02 ONLY. Frame stability is the priority: a consistent 30 FPS beats an inconsistent 60. Stable 60 is the later goal.
+>
+> First read the baseline. Query D1 `perf_beacons` for rows with `tok` `20261215-framemeter-01-cors` or newer (the query is in the notes) and write down, per mode, the cap, the screen's refresh, the middle gap, `late` and the long gaps. If there are no rows from my machine yet, say so and ask me to play five minutes, do not guess. Run `node playtest_meter.js --clock`: its whole-millisecond line shows 100 of 300 pictures late under a 30 cap. That is the limiter's 50 / 17 / 33 beat and it is the number to fix.
+>
+> Then fix the pacing at its root, as one shared timing rule for walking and battle, not a second limiter beside the first: use the animation callback's own timestamp; allow for clock rounding; advance to the next future slot and discard missed slots so a hitch is never followed by a catch-up burst; reset on resume from a hidden tab, on a cap change and on a loop switch. Make the walk obey the cap setting (today it ignores it; job 01 recorded 0 cap skips with 30 saved). Keep gameplay updates, input, networking and audio independent of skipped draws, and check that walking speed, casts, timers and both PvP seats behave the same at 30, 60 and uncapped. Verify the audit's claims against current code before relying on them.
+>
+> Do not change rendering quality, graphics settings, camera behavior, gameplay rules or content. Do not start batching, shader, loading or scheduler work: those are job 03.
+>
+> Evidence to finish: in the clock check with the real gate, 300 pictures in 10 s at a 30 cap land 33 to 34 ms apart with 0 late, at 60 and 120 Hz and on a whole-millisecond clock; a 100 ms hitch recovers without a burst; the browser probe still shows the meter equal to its own count; and beacon rows from my machine after the upload show `late` near 0 in settled play at cap 30. Report cloud results and hardware results separately, and mark anything not run as pending.
+>
+> Follow the repository delivery rules. Update the master plan's status board with a Job 02 record (status, findings, changes, verification, outstanding) so the next thread starts from the repository. When finished, summarize in plain English, say whether we are ready for job 03 and which branch of job 03 the numbers point to, and give me the prompt for that thread. Do not start job 03.
 
 ## Implementation order
 

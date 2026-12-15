@@ -152,7 +152,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-05 the lamp cap';
+    var _EW_TR_STAMP = '12-15 the frame meter';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -64729,7 +64729,7 @@ const ThreeRenderer = (function () {
 
     function activate() {
         var tA = performance.now();
-        try { return _activateBody(); } finally { _dip.actAt = tA; _dip.actMs = Math.round(performance.now() - tA); }   // THE FIGHT'S START IS LOGGED: what laying the fight's scene cost
+        try { return _activateBody(); } finally { _dip.actAt = tA; _dip.actMs = Math.round(performance.now() - tA); _fmFightStart(); }   // THE FIGHT'S START IS LOGGED: what laying the fight's scene cost
     }
     function _activateBody() {
         if (!initialized) init();
@@ -64846,6 +64846,7 @@ const ThreeRenderer = (function () {
         _zoneBorderMats.length = 0;
         _lastWeatherVfxKey = '';
         if (renderer) renderer.setAnimationLoop(null);
+        _fmLoopGone();   // THE FRAME METER: no loop runs now
         if (_fpsEl) _fpsEl.style.display = 'none';
         if (_miniWrap) { _miniWrap.style.display = 'none'; _miniWrap.classList.remove('md-scanner'); }
         _mmHide();                       /* THE MINIMAP leaves with the board */
@@ -67418,9 +67419,12 @@ const ThreeRenderer = (function () {
         return _fpsEl;
     }
 
-    function _tickFpsCounter(now, frame) {
+    /* THE FRAME METER: the counter counts PICTURES (M = a closed callback that drew one): the pictures since the window's first,
+       over the time between them. A hidden tab starts the window again. */
+    function _tickFpsCounter(M, frame) {
+        var now = M.t0;
+        if (M.hidden || !_fpsWinStart) { _fpsFrames = 0; _fpsWinStart = now; return; }
         _fpsFrames++;
-        if (!_fpsWinStart) { _fpsWinStart = now; return; }
         var span = now - _fpsWinStart;
         if (span < 500) return;
         var fps = Math.round(_fpsFrames * 1000 / span);
@@ -67439,10 +67443,7 @@ const ThreeRenderer = (function () {
        to the battle's in the same room: the battle should be at or under the walk. */
     var _perfFrameMs = 0, _perfLastT = 0, _fieldRoomStats = null;
     var _hqFrameInfo = null;   // { calls, tris } of the walk's last WHOLE frame (the readout's, OPEN_WORLD_PLAN.md Phase 0; null while the counter is off)
-    function _perfTick(now) {
-        if (_perfLastT) { var d = now - _perfLastT; if (d > 0 && d < 1000) _perfFrameMs += (d - _perfFrameMs) * 0.08; }
-        _perfLastT = now;
-    }
+    /* (THE FRAME METER feeds this average now, a picture at a time: `_fmAfter`) */
     function _perfRead() {
         var inf = (renderer && renderer.info) ? renderer.info : null, r = inf ? inf.render : null, m = inf ? inf.memory : null;
         return { fps: _perfFrameMs > 0 ? +(1000 / _perfFrameMs).toFixed(1) : 0, ms: +_perfFrameMs.toFixed(2),
@@ -67547,6 +67548,175 @@ const ThreeRenderer = (function () {
        gap, where the officer stood (start and end), its costliest parts summed over the dip, and what happened in it (bundle
        re-records, a shared epoch move, shader builds, new pipelines, GPU buffers freed, objects added, models loaded). A dip closes
        1.5 s after its last slow frame. The last 40 of the session print in Shift+F3 as "Dips this session". Off: window.EW_DIP_OFF. */
+    /* ══ THE FRAME METER (2026-12-15, the master plan's job 01, docs/plans/implementation/README.md; mondo: "make sure the FPS
+       counter, F3, dip history and automatic performance reporting consistently measure actual drawn frames") ══════════════
+       ONE count of the pictures the game drew, and every reader reads it. Before this each reader kept its own clock: the
+       counter counted the battle's admitted callbacks and the walk's every callback, F3 counted callbacks in which three drew
+       anything (a mirror or a shadow under a held load card was "a frame"), the dip history and THE PERF BEACON counted every
+       callback (a 30 cap on a 120 Hz screen read as 120 frames a second with a quarter of the true JS a frame), and each threw
+       away gaps over 1, 2 or 3 s, so a 3.5 s freeze was in none of them.
+       - A CALLBACK is one run of a loop's function (the screen's refresh): `_fmBegin(t0, loop)` at its top, `_fmEnd()` at its end.
+       - A PICTURE is a callback in which the loop handed its main picture to the renderer (`_fmPicture()`, right after that one
+         draw: the post chain's or the plain render's; the split screen's panes are one picture). Shadows, mirrors, portraits,
+         the mask and the post passes mark nothing. Handed in is not proof the screen showed it.
+       - A callback with no picture says why (`_fmSkip`): 'cap' (the FPS cap's skip), 'hold' (the walk's load-card and way-back
+         holds), 'lab' (the dev sim's throttle and its no-draw tick); none given = no picture for another reason (the room was
+         left mid-frame); a frame that threw is FAILED (counted beside its picture when the walk's guard still drew one).
+       - A picture's GAP is its callback's start minus the last picture's callback's start, never thrown away for being long.
+         Each gap carries its PHASE: play (settled), load (the walk's card is up), switch (the first picture of another room or
+         loop), warm (a room's first 3 s, from the later of its change and its card's drop), fight (a fight's first 6 s: the
+         walk-to-fight gap and a match's start). Steadiness numbers read 'play'; the others are told beside them.
+       - A HIDDEN TAB breaks the chain: the first picture after it has no gap (counted in `hidN` / `hidMs`), and every reader
+         starts its window again. So does a stretch with no loop running in which the page was free for 2 s+ (`idleN`: a DOM
+         menu, not a freeze).
+       - A gap of 500 ms+ with the tab visible is kept in `stalls` (the newest 24) with its phase and the callbacks inside it.
+       Costs a callback: a few adds and one ring write. Nothing is scanned. The ring is 8,192 gaps (a minute at 120 a second).
+       Read it: ThreeRenderer.frameMeter() (totals; `frameMeter(ms)` adds the last ms of gaps). */
+    /*EW-FM-BEGIN*/
+    var _FM_PH = ['play', 'load', 'switch', 'warm', 'fight'], _FM_LP = { walk: 0, battle: 1, menu: 2, 'team room': 3 };
+    var _fm = { on: false, t0: 0, loop: '', picd: false, why: '', fail: false,
+        cb: 0, pic: 0, skCap: 0, skHold: 0, skLab: 0, noPic: 0, failed: 0, hidN: 0, hidMs: 0, idleN: 0, hidAt: 0, brk: '',
+        lastPic: 0, lastCb: 0, picLoop: '', room: '', since: 0, fightAt: 0, pendFight: false, gapCb: 0, gapHold: 0, nullAt: 0, nullFree: 0, ch: null,
+        iv: new Float32Array(8192), t: new Float64Array(8192), ph: new Uint8Array(8192), lp: new Uint8Array(8192), i: 0, n: 0,
+        cbIv: new Float32Array(256), cbI: 0, cbN: 0, stalls: [], hooked: false,
+        out: { pic: false, t0: 0, iv: 0, ph: 0, changed: false, intoFight: false, hidden: false, why: '' } };
+    function _fmHook() {
+        var M = _fm; M.hooked = true;
+        try {
+            document.addEventListener('visibilitychange', function () {
+                var now = performance.now();
+                if (document.visibilityState === 'hidden') { if (!M.hidAt) M.hidAt = now; }
+                else if (M.hidAt) { M.hidMs += now - M.hidAt; M.hidAt = 0; }
+                M.brk = 'hidden'; M.lastCb = 0;
+            });
+        } catch (e) {}
+    }
+    /* a loop was taken off the renderer and none put on: if the page is free for 2 s+ before the next one starts, that stretch was a screen with no 3D loop */
+    function _fmLoopGone() {
+        var M = _fm; if (M.nullAt) return;
+        M.nullAt = performance.now(); M.nullFree = 0;
+        try {
+            if (M.ch === null) { M.ch = new MessageChannel(); M.ch.port1.onmessage = function () { if (_fm.nullAt && !_fm.nullFree) _fm.nullFree = performance.now(); }; }
+            if (M.ch) M.ch.port2.postMessage(0);
+        } catch (e) { M.ch = false; }
+    }
+    function _fmFightStart() { _fm.pendFight = true; }   // a fight's scene was laid (activate): its next picture opens the 'fight' phase
+    function _fmBegin(t0, loop) {
+        var M = _fm; if (!M.hooked) _fmHook();
+        if (M.nullAt) { if (M.nullFree && t0 - M.nullFree > 2000 && !M.brk) M.brk = 'idle'; M.nullAt = 0; M.nullFree = 0; }
+        M.cb++;
+        if (M.lastCb && !M.brk) { var d = t0 - M.lastCb; if (d > 0 && d < 250) { M.cbIv[M.cbI] = d; M.cbI = (M.cbI + 1) & 255; if (M.cbN < 256) M.cbN++; } }
+        M.lastCb = t0; M.on = true; M.t0 = t0; M.loop = loop; M.picd = false; M.why = ''; M.fail = false;
+    }
+    function _fmSkip(why) { if (_fm.on && !_fm.why) _fm.why = why; }
+    function _fmPicture() { if (_fm.on) _fm.picd = true; }
+    function _fmFail() { if (_fm.on) _fm.fail = true; }
+    function _fmEnd(threw) {
+        var M = _fm, O = M.out;
+        O.pic = false; O.iv = 0; O.ph = 0; O.changed = false; O.intoFight = false; O.hidden = false; O.why = ''; O.t0 = M.t0;
+        if (!M.on) return O;
+        M.on = false;
+        var t0 = M.t0, loop = M.loop;
+        if (threw || M.fail) M.failed++;
+        if (!M.picd) {
+            var w = (threw || M.fail) ? 'failed' : (M.why || 'none');
+            if (w === 'cap') M.skCap++; else if (w === 'hold') { M.skHold++; M.gapHold++; } else if (w === 'lab') M.skLab++; else if (w !== 'failed') M.noPic++;
+            M.gapCb++; O.why = w;
+            return O;
+        }
+        M.pic++; O.pic = true;
+        var rm = _fmRoom(loop), ph, hidden = M.brk === 'hidden' || M.brk === 'idle';
+        if (M.brk === 'hidden') M.hidN++; else if (M.brk === 'idle') M.idleN++;
+        M.brk = '';
+        if (loop !== M.picLoop || rm !== M.room || (M.pendFight && loop === 'battle')) {
+            var into = loop === 'battle' && rm === '*match';   // a match's (or a walked fight's) first picture
+            O.changed = true; O.intoFight = into;
+            M.picLoop = loop; M.room = rm; M.pendFight = false;
+            if (into) { M.fightAt = t0; ph = 4; } else { M.since = t0; M.fightAt = 0; ph = 2; }
+        }
+        else if (_fmLoading(loop)) ph = 1;
+        else if (M.fightAt && t0 - M.fightAt < 6000) ph = 4;
+        else if (t0 - Math.max(M.since, _fmReadyAt(loop)) <= 3000) ph = 3;
+        else ph = 0;
+        if ((ph === 0 || ph === 3) && (M.gapHold > 0 || M.wasLoad)) ph = 1;   // a gap that began under the card, or held callbacks in it, is the load's
+        M.wasLoad = _fmLoading(loop);
+        var iv = (M.lastPic && !hidden) ? t0 - M.lastPic : 0;
+        if (iv > 0) {
+            M.iv[M.i] = iv; M.t[M.i] = t0; M.ph[M.i] = ph; M.lp[M.i] = _FM_LP[loop] | 0; M.i = (M.i + 1) & 8191; if (M.n < 8192) M.n++;
+            if (iv >= 500) { M.stalls.push({ t: t0, at: new Date().toISOString().slice(11, 19), ms: Math.round(iv), ph: _FM_PH[ph], loop: loop, room: loop === 'walk' ? rm : '', cbs: M.gapCb, holds: M.gapHold }); if (M.stalls.length > 24) M.stalls.shift(); }
+        }
+        M.lastPic = t0; M.gapCb = 0; M.gapHold = 0;
+        O.iv = iv; O.ph = ph; O.hidden = hidden;
+        return O;
+    }
+    /* the screen's refresh, read off the callbacks' own spacing (the fastest quarter of the last 256, set on a common rate when within 7 %
+       of one): 0 until 32 are in. Only as good as the page is fast: a page that never finishes a frame inside one refresh reads its own rate. */
+    var _FM_RATES = [30, 48, 50, 60, 72, 75, 90, 100, 120, 144, 165, 240];
+    function _fmHz() {
+        var M = _fm; if (M.cbN < 32) return 0;
+        var a = Array.prototype.slice.call(M.cbIv, 0, M.cbN).sort(function (x, y) { return x - y; }), v = a[Math.floor(a.length * 0.25)];
+        if (!(v > 0)) return 0;
+        var hz = 1000 / v, best = 0, bd = 1e9;
+        for (var i = 0; i < _FM_RATES.length; i++) { var d = Math.abs(_FM_RATES[i] - hz) / _FM_RATES[i]; if (d < bd) { bd = d; best = _FM_RATES[i]; } }
+        return bd <= 0.07 ? best : Math.round(hz);
+    }
+    /* the gap a picture is due in: the cap's where the loop obeys it (the battle's), else the screen's refresh; 0 = not known yet */
+    function _fmTarget(loop, cap, hz) { return (loop === 'battle' && cap > 0) ? 1000 / cap : (hz > 0 ? 1000 / hz : 0); }
+    function _fmSnap() { var M = _fm; return [M.cb, M.pic, M.skCap, M.skHold, M.skLab, M.noPic, M.failed, M.hidN, M.hidMs, M.idleN]; }
+    /* the walked and fought gaps since a time, newest first: the settled ones (`iv`, their times `tt`), each phase's [pictures, ms, worst gap],
+       and against a target gap the settled pictures later than 1.25x it (`miss`) and their longest run (`run`). Read when a report is made. */
+    function _fmStats(since, target) {
+        var M = _fm, iv = [], tt = [], P = [[0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0], [0, 0, 0]], miss = 0, run = 0, cur = 0, lim = target > 0 ? target * 1.25 : 0;
+        for (var k = 0; k < M.n; k++) {
+            var j = (M.i - 1 - k) & 8191; if (M.t[j] < since) break;
+            if (M.lp[j] > 1) continue;
+            var v = M.iv[j], p = M.ph[j], e = P[p]; e[0]++; e[1] += v; if (v > e[2]) e[2] = v;
+            if (p !== 0) continue;
+            iv.push(v); tt.push(M.t[j]);
+            if (lim && v > lim) { miss++; cur++; if (cur > run) run = cur; } else cur = 0;
+        }
+        return { iv: iv, tt: tt, ph: P, miss: miss, run: run };
+    }
+    /*EW-FM-END*/
+    /* what a change of means "another place": the walk's room; in the battle loop a live match ('*match') against the board that stands behind the menus before one */
+    function _fmRoom(loop) { return loop === 'walk' ? String((_hq && _hq.opts && _hq.opts.room) || 'central_egress') : (loop === 'battle' ? ((typeof state !== 'undefined' && state && state.phase === 'battle') ? '*match' : '*pre') : ''); }
+    function _fmLoading(loop) { return loop === 'walk' && !!(_hq && !_hq.ready); }
+    function _fmReadyAt(loop) { return (loop === 'walk' && _hq && _hq.readyAt) ? _hq.readyAt : 0; }
+    /* WHO IS PLAYING WHAT (the beacon's `mode`, F3's first line): walk · battle cpu (VS CPU) · battle story (a fight from the walk) ·
+       battle host / battle guest (online PvP, this seat) · battle local (two seats on one machine) · battle lab (the dev sim) · pre-match (the board drawn behind the menus before a match) */
+    function _fmMode() {
+        if (_hq) return 'walk';
+        if (!active) return (_menu && _menuLive) ? 'menu' : 'idle';
+        try {
+            if (typeof state !== 'undefined' && state && state.phase !== 'battle') return 'pre-match';
+            var net = window._NET;
+            if (typeof window.isOnlineMatch === 'function' && window.isOnlineMatch()) return 'battle ' + ((net && (net.role === 'host' || net.role === 'guest')) ? net.role : 'online');
+            if (state && state.devAutoSim) return 'battle lab';
+            if (typeof _hqParked !== 'undefined' && _hqParked && _hqParked.H) return 'battle story';
+            var c = state && state.controllers, AI = (typeof CTRL !== 'undefined' && CTRL) ? CTRL.AI : null;
+            if (c && AI != null) { var a1 = c[1] === AI, a2 = c[2] === AI; return (a1 && a2) ? 'battle lab' : (a1 || a2) ? 'battle cpu' : 'battle local'; }
+        } catch (e) {}
+        return 'battle cpu';
+    }
+    /* what every loop does with its closed callback: the readout's average and the counter read the meter's pictures */
+    function _fmAfter(M, frame) {
+        if (!M.pic) return;
+        if (M.iv > 0 && M.iv < 1000) _perfFrameMs += (M.iv - _perfFrameMs) * 0.08;
+        if (_perfSettings.fpsCounter) _tickFpsCounter(M, frame);
+    }
+    function _fmRead(ms) {
+        var M = _fm, cap = _perfSettings.fpsCap, hz = _fmHz(), tgt = _fmTarget(M.picLoop, cap, hz);
+        var o = { pictures: M.pic, callbacks: M.cb, capSkips: M.skCap, holds: M.skHold, lab: M.skLab, noPicture: M.noPic, failed: M.failed, hidden: M.hidN, hiddenMs: Math.round(M.hidMs), idle: M.idleN,
+            loop: M.picLoop, mode: _fmMode(), room: M.picLoop === 'walk' ? M.room : '', cap: cap, capApplies: M.picLoop === 'battle', hz: hz, targetMs: tgt, stalls: M.stalls.slice() };
+        if (ms > 0) {
+            var S = _fmStats(performance.now() - ms, tgt), so = S.iv.slice().sort(function (a, b) { return a - b; }), n = so.length, sum = 0;
+            for (var i = 0; i < n; i++) sum += so[i];
+            var q = function (f) { return n ? so[Math.min(n - 1, Math.floor(n * f))] : 0; }, ov = function (x) { var c = 0; for (var k = n - 1; k >= 0 && so[k] > x; k--) c++; return c; };
+            o.window = { ms: ms, settled: n, settledMs: sum, fps: sum > 0 ? n * 1000 / sum : 0, mid: q(0.5), p99: q(0.99), worst: n ? so[n - 1] : 0, over33: ov(33), over50: ov(50), over100: ov(100), late: S.miss, lateRun: S.run,
+                phases: { play: S.ph[0], load: S.ph[1], 'switch': S.ph[2], warm: S.ph[3], fight: S.ph[4] } };
+        }
+        return o;
+    }
     var _dip = { cur: null, t0: 0, lastT0: 0, prev: null, ring: [], st: null, log: [], n: 0, hooked: false, freed: 0, since: 0 };
     function _dipOff() { try { return !!window.EW_DIP_OFF; } catch (e) { return false; } }
     function _lensOn() { return !!((_lens && _lens.cur) || _dip.cur); }
@@ -67673,42 +67843,56 @@ const ThreeRenderer = (function () {
         st.whereEnd = _dipWhere(); st.len = st.lastAt - st.t;
         D.log.push(st); D.n++; if (D.log.length > 40) D.log.shift();
     }
-    function _dipEnd() {
+    /* THE FRAME METER (2026-12-15): the log reads the meter's closed callback M. Only a PICTURE is a frame here: a callback that
+       drew none (the cap's skip, a hold) adds its JS to the gap it sits in and nothing else. The gap, the room change, the
+       fight's start and the hidden tab are the meter's; a gap is never dropped for being long (a 3.5 s freeze is a dip). */
+    function _dipEnd(M) {
         var D = _dip, F = (_lens && _lens.cur) || D.cur; D.cur = null;
         if (_dipOff() || !D.t0) return;
-        var now = performance.now(), t0 = D.t0; D.t0 = 0;
-        var rm = (_hq && _hq.opts && _hq.opts.room) || '';
-        /* THE FIGHT'S START IS LOGGED (2026-11-22, mondo: "still freezes and drops to 0 when a fight starts"; his dip list showed nothing after
-           the walk's last dip): leaving the walked room for a fight counted as "a new room", whose first 3 s are never logged, so the
-           one moment he was reporting was the one the log skipped. Into a fight the log now runs on (the gap that holds the fight's
-           lay is its first frame) and the dip is marked FIGHT START. */
-        if (rm !== D.room) {
-            if (!rm && D.room && !(typeof window !== 'undefined' && window.EW_DIP_FIGHT_SKIP)) { D.room = rm; D.fightAt = t0; if (!D.since || t0 - D.since <= 3000) D.since = t0 - 3001; }
-            else { if (D.st) _dipClose(D, now); D.room = rm; D.since = t0; D.ring.length = 0; D.lastT0 = 0; D.prev = null; }   // a new room: its first 3 s are the load
+        var now = performance.now(), t0 = D.t0, cpu = now - t0, mk; D.t0 = 0;
+        if (!M || !M.pic) {
+            D.skCpu = (D.skCpu || 0) + cpu;
+            var P0 = D.prev;
+            if (P0) {
+                P0.cpu += cpu;
+                if (F && F.parts) { if (!P0.parts) P0.parts = {}; for (mk in F.parts) P0.parts[mk] = (P0.parts[mk] || 0) + F.parts[mk]; }
+                if (F && F.sub) { if (!P0.sub) P0.sub = {}; for (mk in F.sub) P0.sub[mk] = (P0.sub[mk] || 0) + F.sub[mk]; }
+            }
+            return;
         }
+        /* THE FIGHT'S START IS LOGGED (2026-11-22, mondo: "still freezes and drops to 0 when a fight starts"): into a fight the log
+           runs on (the gap that holds the fight's lay is its first frame) and the dip is marked FIGHT START. Another room, or the
+           tab back from hidden: the open dip closes and the gap across is no dip (a new room's first 3 s are the load). */
+        if (M.hidden || (M.changed && !M.intoFight)) { if (D.st) _dipClose(D, now); D.ring.length = 0; D.ringAt = t0; D.prev = null; }
+        if (M.intoFight) D.fightAt = t0;
+        D.room = _fm.picLoop === 'walk' ? _fm.room : ''; D.since = _fm.since;
         var R = D.ring; R.push(t0); while (R.length && t0 - R[0] > 1000) R.shift();
-        var iv = D.lastT0 ? t0 - D.lastT0 : 0, P = D.prev;
-        if (!D.since) D.since = t0;
-        var fps = R.length, full = t0 - D.since > 3000;   // the frames that began in the last second (after the room's first 3 s)
-        /* THE GAP'S SPLIT (2026-11-23): the timers that ran since the last frame (setTimeout / setInterval, timed at the top of this
+        if (!D.ringAt) D.ringAt = t0;
+        var iv = M.iv, P = D.prev;
+        var fps = R.length, full = M.ph === 4 || t0 - _fm.since > 3000;   // the pictures of the last second (after the room's first 3 s)
+        /* THE CAP IS THE TARGET: under a 30 cap a steady second holds 30 pictures and a picture one refresh late comes 50 ms after the
+           last, so "under 30 FPS" and "50 ms" would be every second: there a second is slow under 85 % of the cap and a gap from
+           1.75x the cap's own (58 ms). A late picture short of that is counted by the steadiness line ("late for the target"). */
+        var capD = (_fm.picLoop === 'battle') ? _perfSettings.fpsCap : 0, fpsLow = (capD > 0 && capD <= 30) ? Math.round(capD * 0.85) : 30, slowMs = (capD > 0 && capD <= 30) ? 1750 / capD : 50, ringFull = t0 - D.ringAt >= 1000;
+        /* THE GAP'S SPLIT (2026-11-23): the timers that ran since the last picture (setTimeout / setInterval, timed at the top of this
            file), and the rest of the gap that no JS of ours explains (a GC, the browser, a GPU wait) */
         var tmGap = _ewTmr.tot - (D.tmTot || 0), tmTop = _ewTmr.dTop, tmF = _ewTmr.dF; D.tmTot = _ewTmr.tot; _ewTmr.dTop = 0; _ewTmr.dF = null;
         var ldGap = _asLand.tot - (D.ldTot || 0); D.ldTot = _asLand.tot;   // THE LANDINGS SPREAD: the models that landed in the gap
-        var loadNow = !!(_hq && !_hq.ready);   // under the load card: kept out of the steadiness and the causes
-        if (iv > 0 && iv < 3000 && full && !loadNow) { var FR = D.fr || (D.fr = { iv: new Float32Array(8192), t: new Float64Array(8192), i: 0, n: 0 }); FR.iv[FR.i] = iv; FR.t[FR.i] = t0; FR.i = (FR.i + 1) & 8191; if (FR.n < 8192) FR.n++; }   // THE STEADINESS ring: every frame's gap, the last ~60 s
-        if (iv > 0 && iv < 3000 && P && full && (iv >= 50 || fps < 30)) {
+        var loadNow = M.ph === 1;   // under the load card: the meter's 'load' phase, kept out of the steadiness and the causes
+        if (iv > 0 && P && full && (iv >= slowMs || (ringFull && fps < fpsLow))) {
             var st = D.st;
             if (st && st.calm && t0 - st.lastAt > 1500) { _dipClose(D, now); st = null; }   // (a run of slow frames with long gaps stays one dip)
             if (st) st.calm = false;
             if (!st) st = D.st = { at: new Date().toISOString().slice(11, 19), t: D.lastT0, lastAt: t0, frames: 0, worst: 0, minFps: 999, js: 0, gap: 0, tm: 0, out: 0, parts: {}, where: _dipWhere(), c0: P.c, room: (_hq && _hq.opts && _hq.opts.room) || '' };
             var outF = Math.max(0, iv - P.cpu - tmGap - ldGap);
             st.lastAt = t0; st.frames++; st.js += P.cpu; st.gap += iv; st.tm += tmGap; st.ldm = (st.ldm || 0) + ldGap; st.out += outF; if (tmTop > (st.tmTop || 0)) { st.tmTop = tmTop; st.tmN = _ewTmrName(tmF); } if (D.fightAt && t0 - D.fightAt < 6000) { st.fight = true; if (D.actAt && Math.abs(D.actAt - D.fightAt) < 6000) st.lay = D.actMs; } else if (_hq && !_hq.ready) st.loadF = (st.loadF | 0) + 1; if (iv > st.worst) { st.worst = iv; st.wJs = P.cpu; st.wTm = tmGap; st.wLd = ldGap; st.wOut = outF; st.wTop = ''; if (P.parts) { var wk = '', wv = 0; for (var wp in P.parts) if (P.parts[wp] > wv) { wv = P.parts[wp]; wk = wp; } if (wk) st.wTop = wk + ' ' + Math.round(wv); } } if (P.bn) { var sbn = st.bn || (st.bn = {}); for (var bi = 0; bi < P.bn.length; bi++) sbn[P.bn[bi]] = (sbn[P.bn[bi]] | 0) + 1; } if (fps < st.minFps) st.minFps = fps;   // (loadF: a frame under the load card)
-            var M = P.parts; if (M) for (var pk in M) st.parts[pk] = (st.parts[pk] || 0) + M[pk];
+            var PM2 = P.parts; if (PM2) for (var pk in PM2) st.parts[pk] = (st.parts[pk] || 0) + PM2[pk];
             var S2 = P.sub; if (S2) for (var sk in S2) st.parts['> ' + sk] = (st.parts['> ' + sk] || 0) + S2[sk];
         } else if (D.st) { D.st.calm = true; if (t0 - D.st.lastAt > 1500) _dipClose(D, now); }
-        D.prev = { cpu: now - t0, parts: F ? F.parts : null, sub: F ? F.sub : null, c: _dipCounters(), bn: D.fb };
+        var skC = D.skCpu || 0; D.skCpu = 0;   // the JS of the callbacks since the last picture that drew none: this picture's too
+        D.prev = { cpu: cpu, parts: F ? F.parts : null, sub: F ? F.sub : null, c: _dipCounters(), bn: D.fb };
         D.lastT0 = t0;
-        if (!loadNow) { try { _perfBeaconFrame(t0, now - t0, F); if (!_perfBeaconOff()) { _pbTailPing(performance.now()); _pbGpuPing(); _gpFrameEnd(performance.now()); } } catch (ePb) {} }   // THE PERF BEACON (+ THE FRAME'S TAIL)
+        try { _perfBeaconFrame(t0, cpu + skC, F, M); if (!loadNow && !_perfBeaconOff()) { _pbTailPing(performance.now()); _pbGpuPing(); _gpFrameEnd(performance.now()); } } catch (ePb) {}   // THE PERF BEACON (+ THE FRAME'S TAIL)
     }
     /* THE STEADINESS, THE RHYTHM, THE CAUSES (2026-11-23, mondo: "60 fps is useless if there are still moments where it drops
        consistently. Anything you can add to the f3 loadout that would help nail those issues down?"). Read when the text is made:
@@ -67718,22 +67902,27 @@ const ThreeRenderer = (function () {
        - CAUSES: over every dip logged, which part was among a dip's top four how often, and how the dips' gaps split between our
          frame's JS, our timers and time no JS of ours explains (a GC, the browser, the GPU) — the three need different fixes. */
     function _dipSteadyLines(all) {
-        var L = [], D = _dip, FR = D.fr;
-        if (FR && FR.n > 30) {
-            var now = performance.now(), iv = [], tt = [];
-            for (var k = 0; k < FR.n; k++) { var j = (FR.i - 1 - k) & 8191; if (now - FR.t[j] > 60000) break; iv.push(FR.iv[j]); tt.push(FR.t[j]); }
-            if (iv.length > 30) {
-                var so = iv.slice().sort(function (a, b) { return a - b; }), n = so.length;
-                var q = function (f) { return so[Math.min(n - 1, Math.floor(n * f))]; };
-                var over = function (ms) { var c = 0; for (var i = 0; i < n; i++) if (iv[i] > ms) c++; return c; };
-                var span = (tt[0] - tt[tt.length - 1]) / 1000;
-                L.push('Steadiness (last ' + Math.round(span) + ' s, ' + n + ' frames): middle frame ' + q(0.5).toFixed(1) + ' ms (' + Math.round(1000 / q(0.5)) + ' FPS) · 1% low ' + Math.round(1000 / q(0.99)) + ' FPS · 0.1% low ' + Math.round(1000 / q(0.999)) + ' FPS · frames over 25 ms ' + over(25) + ', 33 ms ' + over(33) + ', 50 ms ' + over(50) + ', 100 ms ' + over(100));
-                var B = [], t0 = tt[tt.length - 1];
-                for (var b = 0; b < iv.length; b++) { var bi = Math.floor((tt[b] - t0) / 5000); if (bi < 0) bi = 0; if (iv[b] > (B[bi] || 0)) B[bi] = iv[b]; }
-                var row = []; for (var bb = 0; bb < B.length; bb++) row.push(B[bb] ? Math.round(B[bb]) : '-');
-                L.push('  worst gap of each 5 s, oldest first (ms): ' + row.join(' '));
-            }
+        var L = [], D = _dip, FMm = _fm;
+        var now = performance.now(), capS = _perfSettings.fpsCap, hzS = _fmHz(), tgtS = _fmTarget(FMm.picLoop, capS, hzS), ST = _fmStats(now - 60000, tgtS), iv = ST.iv, tt = ST.tt;
+        /* THE FRAME METER's own lines (2026-12-15): what was counted, against what target, and what the steadiness leaves out */
+        L.push('Pictures this page: ' + FMm.pic + ' drawn in ' + FMm.cb + ' screen refreshes · not drawn: FPS cap ' + FMm.skCap + ', held (load card / way back) ' + FMm.skHold + ', dev sim ' + FMm.skLab + ', other ' + FMm.noPic + ' · failed frames ' + FMm.failed);
+        L.push('Target: ' + (tgtS > 0 ? tgtS.toFixed(1) + ' ms a picture' : 'not known yet') + ' (FPS cap ' + (capS > 0 ? capS : 'off') + (FMm.picLoop === 'walk' && capS > 0 ? ', which the walk does not obey' : '') + ' · screen ' + (hzS > 0 ? '~' + hzS + ' Hz' : '? Hz') + ') · ' + _fmMode());
+        if (iv.length > 30) {
+            var so = iv.slice().sort(function (a, b) { return a - b; }), n = so.length, sumS = 0;
+            for (var si = 0; si < n; si++) sumS += so[si];
+            var q = function (f) { return so[Math.min(n - 1, Math.floor(n * f))]; };
+            var over = function (ms) { var c = 0; for (var i = n - 1; i >= 0 && so[i] > ms; i--) c++; return c; };
+            L.push('Steadiness (settled play, ' + Math.round(sumS / 1000) + ' s of the last 60, ' + n + ' pictures, ' + (n * 1000 / sumS).toFixed(1) + ' FPS): middle gap ' + q(0.5).toFixed(1) + ' ms (' + Math.round(1000 / q(0.5)) + ' FPS) · 1% low ' + Math.round(1000 / q(0.99)) + ' FPS · 0.1% low ' + Math.round(1000 / q(0.999)) + ' FPS · gaps over 25 ms ' + over(25) + ', 33 ms ' + over(33) + ', 50 ms ' + over(50) + ', 100 ms ' + over(100) + ' · worst ' + Math.round(so[n - 1]) + ' ms' + (tgtS > 0 ? ' · late for the target (over ' + (tgtS * 1.25).toFixed(1) + ' ms): ' + ST.miss + ', longest run ' + ST.run : ''));
+            var B = [], t0 = tt[tt.length - 1];
+            for (var b = 0; b < iv.length; b++) { var bi = Math.floor((tt[b] - t0) / 5000); if (bi < 0) bi = 0; if (iv[b] > (B[bi] || 0)) B[bi] = iv[b]; }
+            var row = []; for (var bb = 0; bb < B.length; bb++) row.push(B[bb] ? Math.round(B[bb]) : '-');
+            L.push('  worst gap of each 5 s, oldest first (ms): ' + row.join(' '));
         }
+        var phL = [];
+        [[1, 'loading (the card up)'], [2, 'a room or loop switch'], [3, "a room's first 3 s"], [4, "a fight's first 6 s"]].forEach(function (x) { var e = ST.ph[x[0]]; if (e[0]) phL.push(x[1] + ': ' + e[0] + ' pictures in ' + (e[1] / 1000).toFixed(1) + ' s, worst gap ' + Math.round(e[2]) + ' ms'); });
+        if (phL.length) L.push('Kept out of the steadiness (last 60 s): ' + phL.join(' · '));
+        if (FMm.stalls.length) L.push('Long gaps (500 ms+ with the tab showing, newest last): ' + FMm.stalls.slice(-8).map(function (x) { return x.at + 'Z ' + x.ms + ' ms ' + x.ph + ' (' + x.loop + (x.holds ? ', ' + x.holds + ' held refreshes' : x.cbs ? ', ' + x.cbs + ' refreshes without a picture' : '') + ')'; }).join(' · '));
+        if (FMm.hidN || FMm.idleN) L.push('Left out of every number: the tab hidden ' + FMm.hidN + 'x (' + Math.round(FMm.hidMs / 1000) + ' s)' + (FMm.idleN ? ' · no 3D loop running ' + FMm.idleN + 'x' : ''));
         if (all.length >= 4) {
             var gs = []; for (var a = 1; a < all.length; a++) if (all[a].t && all[a - 1].t && all[a].room === all[a - 1].room && !all[a].loadF && !all[a - 1].loadF) gs.push((all[a].t - all[a - 1].t) / 1000);
             if (gs.length >= 3) {
@@ -67760,7 +67949,7 @@ const ThreeRenderer = (function () {
         var D = _dip, L = [];
         var all = D.log.slice(); if (D.st) all.push(D.st);
         try { _dipSteadyLines(all).forEach(function (x) { L.push(x); }); } catch (eSt) {}   // THE STEADINESS + THE RHYTHM + THE CAUSES (2026-11-23)
-        if (!all.length) return L.concat(['Dips this session: none (no frame gap of 50 ms+ and no second under 30 FPS' + (_dipOff() ? '; the log is OFF' : '') + ')']);
+        if (!all.length) return L.concat(['Dips this session: none (no gap of 50 ms+ between two pictures and no second under 30 FPS; under a 30 cap in a fight: 58 ms+ and 26 FPS' + (_dipOff() ? '; the log is OFF' : '') + ')']);
         L.push('Dips this session (' + (D.n + (D.st ? 1 : 0)) + ', last ' + Math.min(all.length, 12) + '; time · length · lowest FPS · worst gap · slow frames, their JS · where (squares) · top parts summed · what happened):');
         all.slice(-12).forEach(function (st, si, arr) {
             var d = st.d, open = !d, prevSt = si ? arr[si - 1] : (all.length > 12 ? all[all.length - 13] : null);
@@ -67804,13 +67993,18 @@ const ThreeRenderer = (function () {
         return (B.env = { br: br, os: os, cores: (typeof navigator !== 'undefined' && navigator.hardwareConcurrency) | 0 });
     }
     /* each walked / fought frame (from _dipEnd): the frame's JS and its named parts join the window */
-    function _perfBeaconFrame(t0, cpu, F) {
-        var B = _pb, mode = _hq ? 'walk' : 'battle';
-        if (B.t0 && mode !== B.mode) _perfBeaconSend(true);   // the walk and the fight are told apart
-        if (!B.t0) { B.t0 = t0; B.mode = mode; B.c0 = _dipCounters(); B.dipN = _dip.n; B.frames = 0; B.cpu = 0; B.worstCpu = 0; B.parts = {}; B.ros0 = { whole: _unitStand.whole, part: _unitStand.part, built: _unitStand.built, kept: _unitStand.kept }; B.g0 = _perfBeaconGq(); B.tl0 = [_pbTail.sum, _pbTail.n, _pbTail.late]; _pbTail.worst = 0; B.gw0 = [_pbGpu.sum, _pbGpu.n]; _gp.frames = 0; _gp.acc = {}; _gp.n = {}; _pbGpu.worst = 0; B.hs0 = [_heroStat.frames, _heroStat.held, _heroStat.drawn, _heroStat.moving, _heroStat.changed, _heroStat.drift, _heroStat.sidesDrawn]; }
+    /* THE FRAME METER (2026-12-15): called for PICTURES only; `cpu` holds the JS of the callbacks since the last picture that drew
+       none. The window's `mode` says who plays what (`_fmMode`: walk · battle cpu · battle story · battle host · battle guest ·
+       battle local · battle lab); a change of it, and the tab back from hidden, close the window. A picture under the load card
+       is the meter's 'load' phase: counted there, kept out of the JS-a-frame averages (as before). */
+    function _perfBeaconFrame(t0, cpu, F, M) {
+        var B = _pb, mode = _fmMode();
+        if (B.t0 && (mode !== B.mode || (M && M.hidden))) _perfBeaconSend(true);   // the walk, the fight and the seat are told apart
+        if (!B.t0) { B.t0 = t0; B.mode = mode; B.fm0 = _fmSnap(); B.fm0[0]--; B.fm0[1]--;   /* (this picture is the window's first) */ B.c0 = _dipCounters(); B.dipN = _dip.n; B.frames = 0; B.cpu = 0; B.worstCpu = 0; B.parts = {}; B.ros0 = { whole: _unitStand.whole, part: _unitStand.part, built: _unitStand.built, kept: _unitStand.kept }; B.g0 = _perfBeaconGq(); B.tl0 = [_pbTail.sum, _pbTail.n, _pbTail.late]; _pbTail.worst = 0; B.gw0 = [_pbGpu.sum, _pbGpu.n]; _gp.frames = 0; _gp.acc = {}; _gp.n = {}; _pbGpu.worst = 0; B.hs0 = [_heroStat.frames, _heroStat.held, _heroStat.drawn, _heroStat.moving, _heroStat.changed, _heroStat.drift, _heroStat.sidesDrawn]; }
+        if (M && M.ph === 1) return;
         B.frames++; B.cpu += cpu; if (cpu > B.worstCpu) B.worstCpu = cpu;
-        var M = F && F.parts, S = F && F.sub, k;
-        if (M) for (k in M) B.parts[k] = (B.parts[k] || 0) + M[k];
+        var PM = F && F.parts, S = F && F.sub, k;
+        if (PM) for (k in PM) B.parts[k] = (B.parts[k] || 0) + PM[k];
         if (S) for (k in S) B.parts['> ' + k] = (B.parts['> ' + k] || 0) + S[k];
         if (!B.hooked) {
             B.hooked = true;
@@ -67929,10 +68123,12 @@ const ThreeRenderer = (function () {
         if (_perfBeaconOff() || B.frames < 30 || secs < (early ? 8 : 30)) return;
         var out = null;
         try {
-            var FR = D.fr, iv = [];
-            if (FR) for (var i = 0; i < FR.n; i++) { var j = (FR.i - 1 - i) & 8191; if (FR.t[j] < t0) break; iv.push(FR.iv[j]); }
+            /* THE FRAME METER: the window's settled gaps (mid / p99 / over-N / worst are theirs), each other phase's [pictures, s, worst gap],
+               the callbacks and what the ones without a picture were, the cap, the screen's refresh, the late pictures, the long gaps */
+            var capB = _perfSettings.fpsCap, hzB = _fmHz(), loopB = B.mode === 'walk' ? 'walk' : 'battle', tgtB = _fmTarget(loopB, capB, hzB), ST = _fmStats(t0, tgtB), iv = ST.iv, playMs = ST.ph[0][1];
             iv.sort(function (a, b) { return a - b; });
             var n = iv.length, r1 = function (v) { return Math.round(v * 10) / 10; };
+            var f1 = _fmSnap(), f0 = B.fm0 || f1, phR = function (e) { return [e[0], r1(e[1] / 1000), Math.round(e[2])]; };
             var q = function (f) { return n ? r1(iv[Math.min(n - 1, Math.floor(n * f))]) : 0; };
             var over = function (ms) { var c = 0; for (var o = n - 1; o >= 0 && iv[o] > ms; o--) c++; return c; };
             var parts = []; for (var pk in B.parts) { var pv = B.parts[pk] / B.frames; if (pv >= 0.05) parts.push([pk, Math.round(pv * 100) / 100]); }
@@ -67948,11 +68144,16 @@ const ThreeRenderer = (function () {
             var cv = renderer && renderer.domElement, online = false;
             try { online = typeof window.isOnlineMatch === 'function' && !!window.isOnlineMatch(); } catch (eO) {}
             out = {
-                v: 1, sid: B.sid || (B.sid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4)), seq: B.seq++, tr: _EW_TR_STAMP, mode: B.mode + (online ? ' online' : ''), early: early ? 1 : 0,
+                v: 1, sid: B.sid || (B.sid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4)), seq: B.seq++, tr: _EW_TR_STAMP, tok: _ewBuildTok().slice(0, 40), mode: B.mode, online: online ? 1 : 0, early: early ? 1 : 0,
+                fm: [f1[0] - f0[0], f1[1] - f0[1], f1[2] - f0[2], f1[3] - f0[3], f1[4] - f0[4], f1[5] - f0[5], f1[6] - f0[6]],   // callbacks, pictures, cap skips, holds, dev-sim skips, other no-picture, failed
+                cap: capB, capOn: loopB === 'battle' ? 1 : 0, hz: hzB, tgt: r1(tgtB), late: [ST.miss, ST.run],
+                ph: { play: phR(ST.ph[0]), load: phR(ST.ph[1]), sw: phR(ST.ph[2]), warm: phR(ST.ph[3]), fight: phR(ST.ph[4]) },
+                st: _fm.stalls.filter(function (x) { return x.t >= t0; }).slice(-6).map(function (x) { return [x.ms, x.ph, Math.round((x.t - t0) / 1000), x.cbs, x.holds]; }),
+                hid: [_fm.hidN, Math.round(_fm.hidMs / 1000), _fm.idleN],
                 room: String(D.room || (typeof _hqParked !== 'undefined' && _hqParked && _hqParked.H && _hqParked.H.opts && _hqParked.H.opts.room) || '').slice(0, 80), where: _ewWhereText().slice(0, 300),
                 env: _perfBeaconEnv(), gpu: (renderer && renderer.isWebGPURenderer) ? 'webgpu' : 'webgl', cv: cv ? [cv.width | 0, cv.height | 0] : null, dpr: r1(window.devicePixelRatio || 1),
-                units: (B.mode === 'battle' && typeof unitEntries !== 'undefined' && unitEntries) ? unitEntries.size : 0,
-                secs: Math.round(secs), frames: B.frames, fps: r1(B.frames / secs), mid: q(0.5), p99: q(0.99), p999: q(0.999), worst: n ? Math.round(iv[n - 1]) : 0,
+                units: (B.mode !== 'walk' && typeof unitEntries !== 'undefined' && unitEntries) ? unitEntries.size : 0,
+                secs: Math.round(secs), frames: B.frames, fps: r1(playMs > 0 ? n * 1000 / playMs : B.frames / secs), fpsAll: r1(B.frames / secs), mid: q(0.5), p99: q(0.99), p999: q(0.999), worst: n ? Math.round(iv[n - 1]) : 0,
                 o25: over(25), o33: over(33), o50: over(50), o100: over(100),
                 cpu: Math.round(B.cpu / B.frames * 100) / 100, cpuWorst: Math.round(B.worstCpu), parts: parts.slice(0, 18),
                 dipN: newDips, dips: dips,
@@ -68370,7 +68571,10 @@ const ThreeRenderer = (function () {
         });
         return Object.keys(by).map(function (k) { return [k, by[k][0], by[k][1]]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 8);
     }
-    function _lensEnd() {
+    /* THE FRAME METER (2026-12-15): M = the meter's closed callback. F3's frame is the meter's PICTURE and its gap is the meter's
+       (no gap is dropped for being long); a callback that drew no picture leaves its JS to the next one; the tab back from hidden
+       starts the window again. (A loop the meter does not close, none today, falls back to "three drew something".) */
+    function _lensEnd(M) {
         var L = _lens; if (!L || !L.cur) return;
         var F = L.cur; L.cur = null;
         var t1 = performance.now();
@@ -68382,13 +68586,15 @@ const ThreeRenderer = (function () {
         if (G && G.active) { try { G.gl.endQuery(G.ext.TIME_ELAPSED_EXT); G.q.push({ q: G.active, drew: F.renders > 0 }); } catch (e) { L.gpu = false; } G.active = null; }
         _lensGpuPoll(L);
         }
-        if (!F.renders) return;   // a capped / throttled tick that drew nothing is not a frame
+        if (!(M ? M.pic : F.renders > 0)) { L.skCpu = (L.skCpu || 0) + F.cpu; return; }   // a capped / throttled / held tick that drew no picture is not a frame
+        if (L.skCpu) { F.cpu += L.skCpu; L.skCpu = 0; }
+        if (M && M.hidden) { L.acc = _lensAcc(); L.accT0 = t1; L.worstHist.length = 0; L.fmHist = null; L.prevF = null; }
         var A = L.acc;
-        if (L.lastT0) { var iv = F.t0 - L.lastT0; if (iv > 0 && iv < 2000) { A.iv += iv; A.ivN++; if (iv > A.worst) A.worst = iv; }
+        if (L.lastT0) { var iv = M ? M.iv : (F.t0 - L.lastT0); if (iv > 0) { A.iv += iv; A.ivN++; if (iv > A.worst) A.worst = iv; }
             /* THE SLOW FRAMES (2026-11-18, mondo: "common fps drop to the 20s or teens or even lower"): a gap over 50 ms between two frames
                is written down with the previous frame's own JS (the gap is that frame's work + what the browser did after it): its CPU
                and its three costliest parts / inner steps. A gap with little JS in it is the browser (a GC, the GPU, the compositor). */
-            if (iv >= 50 && iv < 2000 && L.prevF) { var PF = L.prevF, top = []; [PF.parts, PF.sub].forEach(function (M, mi) { if (M) for (var tk in M) top.push([(mi ? '> ' : '') + tk, M[tk]]); }); top.sort(function (a, b) { return b[1] - a[1]; });
+            if (iv >= 50 && L.prevF) { var PF = L.prevF, top = []; [PF.parts, PF.sub].forEach(function (M, mi) { if (M) for (var tk in M) top.push([(mi ? '> ' : '') + tk, M[tk]]); }); top.sort(function (a, b) { return b[1] - a[1]; });
                 (L.slow || (L.slow = [])).push({ iv: iv, cpu: PF.cpu, top: top.slice(0, 3), rec: PF.rec, ep: PF.ep, pp: PF.pp, pb: PF.pb, tm: _ewTmr.ms, tmTop: _ewTmr.topMs >= 1 ? Math.round(_ewTmr.topMs) + ' ms ' + _ewTmrName(_ewTmr.topF) : '' }); if (L.slow.length > 6) L.slow.shift(); } }
         _ewTmr.ms = 0; _ewTmr.topMs = 0; _ewTmr.topF = null;   // THE TIMERS BETWEEN FRAMES: from this frame's end to the next one's
         /* (and how many bundle groups that frame re-recorded, and whether the shared epoch moved: a freed resource / a rig grow re-records them all) */
@@ -68444,6 +68650,11 @@ const ThreeRenderer = (function () {
         S.slow = L.slow ? L.slow.slice() : null;
         L.worstHist.push(A.worst); if (L.worstHist.length > 4) L.worstHist.shift();
         S.worst2s = Math.max.apply(null, L.worstHist);
+        /* THE FRAME METER: the last ~10 s of its counts (a snapshot each window, 21 kept) */
+        var FH = L.fmHist || (L.fmHist = []); FH.push([t1, _fmSnap()]); if (FH.length > 21) FH.shift();
+        var fA = FH[0], fB = FH[FH.length - 1];
+        S.fm = { secs: (fB[0] - fA[0]) / 1000, cb: fB[1][0] - fA[1][0], pic: fB[1][1] - fA[1][1], cap: fB[1][2] - fA[1][2], hold: fB[1][3] - fA[1][3], lab: fB[1][4] - fA[1][4], none: fB[1][5] - fA[1][5], failed: fB[1][6] - fA[1][6] };
+        S.fpsCap = _perfSettings.fpsCap; S.hz = _fmHz(); S.play = _fmMode();
         var inf = renderer ? renderer.info : null;
         S.backend = _ewGpuStatus();
         S.geometries = inf ? inf.memory.geometries : 0; S.textures = inf ? inf.memory.textures : 0; S.programs = inf && inf.programs ? inf.programs.length : 0;
@@ -68483,7 +68694,7 @@ const ThreeRenderer = (function () {
         if (!S) return 'PERF LENS: waiting for a drawn frame';
         var c = S.census || {}, L = [];
         var pad = function (s, n) { s = String(s); while (s.length < n) s += ' '; return s; };
-        L.push('PERF LENS · ' + S.mode + (S.room ? ' · ' + S.room : '') + ' · ' + new Date().toISOString().slice(0, 19) + 'Z');
+        L.push('PERF LENS · ' + (S.play || S.mode) + (S.room ? ' · ' + S.room : '') + ' · ' + new Date().toISOString().slice(0, 19) + 'Z');
         /* THE BUILD LINE (2026-11-20: three of mondo's battle F3s in a row could not say whether the fix merged minutes before was
            the code that ran; Render redeploys the page some minutes after a merge and the old token keeps the old cached file):
            the page's token (which index.html the browser holds) and this file's own stamp (which three-renderer.js ran). */
@@ -68491,6 +68702,7 @@ const ThreeRenderer = (function () {
         try { L.push(_ewWhereText()); } catch (eW) {}   // THE WHERE LINE (2026-11-23)
         if (S.backend) L.push('Renderer ' + S.backend);   // WEBGPU_PLAN W0
         L.push('FPS ' + S.fps.toFixed(1) + '  frame ' + _lensMs(S.frameMs) + '  worst ' + _lensMs(S.worst2s));
+        if (S.fm && S.fm.secs > 0) L.push('Pictures (last ' + S.fm.secs.toFixed(1) + ' s): ' + S.fm.pic + ' drawn in ' + S.fm.cb + ' screen refreshes · not drawn: FPS cap ' + S.fm.cap + ', held ' + S.fm.hold + ', dev sim ' + S.fm.lab + ', other ' + S.fm.none + (S.fm.failed ? ' · FAILED frames ' + S.fm.failed : '') + ' · FPS cap ' + (S.fpsCap > 0 ? S.fpsCap + (S.mode === 'walk' ? ' (the walk does not obey it)' : '') : 'off') + ' · screen ' + (S.hz > 0 ? '~' + S.hz + ' Hz' : '? Hz'));
         L.push('CPU ' + _lensMs(S.cpuMs) + ' (submit ' + S.submitMs.toFixed(1) + ' · anim ' + S.animMs.toFixed(1) + ')  GPU ' + (S.gpuOk ? _lensMs(S.gpuMs) : (_ewGpu ? 'n/a (no timestamp query' + (/Firefox\//.test(navigator.userAgent || '') ? ' on Firefox' : '') + ')' : 'n/a (no timer query)')));
         if (S.parts && S.parts.length) {   // THE FRAME BREAKDOWN: where the CPU ms go, biggest first
             var pl = S.parts.filter(function (r) { return r[1] >= 0.05; }).slice(0, 24).map(function (r) { return r[0] + ' ' + r[1].toFixed(1); });
@@ -68734,15 +68946,19 @@ const ThreeRenderer = (function () {
     function renderFrame() {
         /* THE FIGHT'S START IS LOGGED: the dip log ran in the walk's frame only, so a fight's dips (and the switch into it) were never in
            "Dips this session". A fight's frames are logged the same way now. Off: window.EW_DIP_FIGHT_SKIP */
-        if (active && !_hq && renderer && scene && !(typeof window !== 'undefined' && window.EW_DIP_FIGHT_SKIP)) {
-            var t0 = performance.now();
-            if (_lens) _lensBegin(t0);
-            _dipBegin(t0);
-            try { return _renderFrameBody(); }
-            finally { try { _dipEnd(); } catch (eD) { _dip.cur = null; } if (_lens) _lensEnd(); }
+        if (!active || !renderer || !scene) return;
+        /* THE FRAME METER: the callback is opened and closed here, whatever the body does (a cap skip, a lab tick, a throw) */
+        var t0 = performance.now(), dipOn = !_hq && !(typeof window !== 'undefined' && window.EW_DIP_FIGHT_SKIP), ok = false, M = null;
+        _fmBegin(t0, 'battle');
+        if (_lens) _lensBegin(t0);
+        if (dipOn) _dipBegin(t0);
+        try { var out = _renderFrameBody(); ok = true; return out; }
+        finally {
+            M = _fmEnd(!ok);
+            if (dipOn) { try { _dipEnd(M); } catch (eD) { _dip.cur = null; } }
+            if (_lens) _lensEnd(M);
+            _fmAfter(M, null);
         }
-        if (_lens) return _lensRun(_renderFrameBody);
-        return _renderFrameBody();
     }
     function _renderFrameBody() {
         if (!active || !renderer || !scene) return;
@@ -68752,13 +68968,11 @@ const ThreeRenderer = (function () {
            comparison. 0 = uncapped (every display refresh, as before). */
         var _frameNow = performance.now();
         if (_perfSettings.fpsCap > 0) {
-            if (_frameNow < _fpsNextDue) return;
+            if (_frameNow < _fpsNextDue) { _fmSkip('cap'); return; }   // (THE FRAME METER: a cap skip, not a frame)
             _fpsNextDue += 1000 / _perfSettings.fpsCap;
             /* after a stall (tab hidden, long GC) resync instead of bursting */
             if (_frameNow - _fpsNextDue > 250) _fpsNextDue = _frameNow + 1000 / _perfSettings.fpsCap;
         }
-        if (_perfSettings.fpsCounter) _tickFpsCounter(_frameNow);
-        _perfTick(_frameNow);
         _ewFrameNo++;   // THE PAGE IS ASKED ONCE: this drawn frame's number
 
         /* Dev-sim turbo: while the auto-sim runs with animations hidden, the
@@ -68777,13 +68991,13 @@ const ThreeRenderer = (function () {
                retire and hasActiveAnims() stays truthful, but skip every GPU
                pass below (post, scene draw, CSS2D plates). */
             if (window.EW_SIM_NO_RENDER) {
-                if (_frameNow < _turboNextDue) return;
+                if (_frameNow < _turboNextDue) { _fmSkip('lab'); return; }
                 _turboNextDue = _frameNow + 1000;
                 _simNoDraw = true;
             } else {
                 var _turboMs = (window.EW_TURBO_FRAME_MS == null) ? 200 : window.EW_TURBO_FRAME_MS;
                 if (_turboMs > 0) {
-                    if (_frameNow < _turboNextDue) return;
+                    if (_frameNow < _turboNextDue) { _fmSkip('lab'); return; }
                     _turboNextDue = _frameNow + _turboMs;
                 }
             }
@@ -69069,11 +69283,13 @@ const ThreeRenderer = (function () {
             if (!_simNoDraw) _lightMatchBoard(_frameNow);   // THE SAME LIGHT COUNT: a story fight keeps the walk's count
             if (_simNoDraw) {
                 /* headless lab tick: bookkeeping only, no draw */
+                _fmSkip('lab');
             } else if (_ss.active) {
                 /* Splitscreen cinematic owns the frame: one scissored render
                    per pane camera. Post/CSS2D are bypassed — their overlays
                    are hidden for the duration (see showSplitscreen). */
                 _ssRenderFrame();
+                _fmPicture();   // THE FRAME METER: the panes are one picture
             } else {
                 try { if (state && (state._cube || _cubeR.touched.length)) _cubeFoldFrame(_frameNow || performance.now()); } catch (e) { console.warn('[CUBE] the fold', e); }   // THE CUBE: fold the frame into the cube
                 _quietBefore(cam);   // THE QUIET COMPILE: a piece whose shader is still building sits this frame out — the frame draws
@@ -69095,6 +69311,7 @@ const ThreeRenderer = (function () {
                     } else {
                         renderer.render(scene, cam);
                     }
+                    _fmPicture();   // THE FRAME METER: the fight's picture was handed in
                 } finally { if (mwB) scene.matrixWorldAutoUpdate = true; _hqFogBack(_airF); if (_fw !== null) _fw.walked = false; }
                 _quietAfter();
 
@@ -114811,8 +115028,8 @@ const ThreeRenderer = (function () {
     var _hqFrameErrs = {};
     function _hqFrameGuarded() {
         var H = _hq; if (!H || !renderer) return;
-        var t0 = performance.now();
-        _perfTick(t0);
+        var t0 = performance.now(), M = null;
+        _fmBegin(t0, 'walk');   // THE FRAME METER
         if (_lens) _lensBegin(t0);   // THE PERF LENS: the walk's frame edges
         _dipBegin(t0);   // THE DIP LOG (always on)
         /* THE READOUT IN THE WALK (OPEN_WORLD_PLAN.md Phase 0, 2026-09-26): behind the FPS counter setting (Video), the
@@ -114822,13 +115039,15 @@ const ThreeRenderer = (function () {
         if (readout) { renderer.info.autoReset = false; renderer.info.reset(); }
         try { _hqFrameBody(H); }
         finally {
-            try { _dipEnd(); } catch (eD) { _dip.cur = null; }
-            if (_lens) _lensEnd();
+            M = _fmEnd(false);
+            try { _dipEnd(M); } catch (eD) { _dip.cur = null; }
+            if (_lens) _lensEnd(M);
             if (readout) {
-                _hqFrameInfo = { calls: _ewInfoCalls(renderer.info), tris: renderer.info.render.triangles };
+                if (M.pic || !_hqFrameInfo) _hqFrameInfo = { calls: _ewInfoCalls(renderer.info), tris: renderer.info.render.triangles };   // (a held callback drew no picture: the last picture's numbers stay)
                 renderer.info.autoReset = true;
-                if (_hq === H) { var fe = _ensureFpsEl(); if (fe.style.display !== 'block') fe.style.display = 'block'; _tickFpsCounter(t0, _hqFrameInfo); }
+                if (_hq === H) { var fe = _ensureFpsEl(); if (fe.style.display !== 'block') fe.style.display = 'block'; }
             } else _hqFrameInfo = null;
+            _fmAfter(M, (readout && _hq === H) ? _hqFrameInfo : null);
         }
     }
     function _hqFrameBody(H) {
@@ -114843,7 +115062,8 @@ const ThreeRenderer = (function () {
                 try { if (H.opts && H.opts.onFrameError && !rec) H.opts.onFrameError(msg); } catch (e4) {}
             }
             /* the frame that threw may have left the scene half-ticked: still draw it, so the eye is never black */
-            try { var fh5 = _hqFogHold(H); try { renderer.render(H.scene, H.camera); } finally { _hqFogBack(fh5); } } catch (e5) {}
+            _fmFail();   // THE FRAME METER: a failed frame (and a picture, when the draw below goes through)
+            try { var fh5 = _hqFogHold(H); try { renderer.render(H.scene, H.camera); _fmPicture(); } finally { _hqFogBack(fh5); } } catch (e5) {}
         }
     }
     var _hqClockMsLast = 0;   // THE WORLD CLOCK: the real time since the last frame that ran it
@@ -115036,10 +115256,11 @@ const ThreeRenderer = (function () {
             var cardMerging = !!((cardWhy === 'props' || cardWhy === 'files' || cardWhy === 'warm' || cardWhy === 'shaders') && !(typeof window !== 'undefined' && window.EW_LOAD_DRAW_MERGING));
             var cardHold = !backHold && !H.ready && (!H.landed || cardMerging) && !(H.opts && H.opts.onFirstFrame) && !(typeof window !== 'undefined' && window.EW_LOAD_DRAW_ALL) && H._cardDrawAt && performance.now() - H._cardDrawAt < Math.max(1000, ((typeof window !== 'undefined' && window.EW_LOAD_DRAW_MERGING) ? 3 : 9) * (H._cardDrawMs || 0));   // (from the draw's END, and 9x a slow draw: a draw is never more than a tenth of the time; it was 3x, a quarter)
             H._cardHeld = cardHold ? ((H._cardHeld | 0) + 1) : 0; if (cardHold) H._heldN = (H._heldN | 0) + 1;
-            if (backHold || cardHold) { /* held */ }
+            if (backHold || cardHold) { /* held */ _fmSkip('hold'); }
             else { var _cd0 = performance.now();
             if (!noPost && ThreePost && ThreePost.renderScene) ThreePost.renderScene(H.scene, H.camera, _hqPostOpts(H));
             else renderer.render(H.scene, H.camera);
+            _fmPicture();   // THE FRAME METER: the walk's picture was handed in
             if (!H.ready) { H._cardDrawAt = performance.now(); H._cardDrawMs = H._cardDrawAt - _cd0; }
             try { _hqXcFrame(H, _cd0); } catch (eXc) {} }   // THE CROSSING CAPTURE
         } finally { if (mwHold) mwScene.matrixWorldAutoUpdate = true; _hqFogBack(fogHold); _EW_PLU.on.x = 0; }   // (THE ROUND WORLDS: the classic bend is the walk's draw only)
@@ -124961,6 +125182,7 @@ const ThreeRenderer = (function () {
         try { if (typeof ThreePost !== 'undefined' && ThreePost.setExposureContext) ThreePost.setExposureContext('battle'); } catch (e) {}   // THE ONE BRIGHTNESS: same value; the building's auto-exposure eases off
         if (H.sky) _horizonFogDirty = true;   // an outdoor room drove the shared sky uniforms: the battle re-applies its fog
         try { renderer.setAnimationLoop(active ? renderFrame : null); } catch (e) {}
+        if (!active) _fmLoopGone();   // THE FRAME METER: no loop runs now
         if (!park) { try { _hqStageLeave(H); } catch (e) {} }   // THE STAGE: the neighbours' gates, the detached parts (THE PARKED ROOM keeps its stage standing)
         var handed = park ? _hqParkStash(H, parkSt, !!(opts && opts.parkDoor)) : _hqHandoverStash(H, opts);   // THE HAND-OVER: the room's groups leave the scene before the disposal below (THE PARKED ROOM: nothing leaves, nothing is disposed)
         /* characters: evict their rig-cache records (ids are ours) — into a fight, the bodies are PARKED for it (THE BODIES CARRY OVER) */
@@ -126423,8 +126645,11 @@ const ThreeRenderer = (function () {
         cam.lookAt(lx * U, ly * U, lz * U);
     }
     function _menuFrame() {
-        if (_lens) return _lensRun(_menuFrameBody);   // THE PERF LENS: the menu's frame edges
-        return _menuFrameBody();
+        var t0 = performance.now(), M = null;
+        _fmBegin(t0, 'menu');   // THE FRAME METER
+        if (_lens) _lensBegin(t0);   // THE PERF LENS: the menu's frame edges
+        try { return _menuFrameBody(); }
+        finally { M = _fmEnd(false); if (_lens) _lensEnd(M); }
     }
     function _menuFrameBody() {
         var M = _menu; if (!M || !_menuLive || !renderer) return;
@@ -126450,6 +126675,7 @@ const ThreeRenderer = (function () {
         try {
             if (!noPost && ThreePost && ThreePost.renderScene) ThreePost.renderScene(M.scene, M.camera);
             else renderer.render(M.scene, M.camera);
+            _fmPicture();   // THE FRAME METER
         } finally { _hqFogBack(mfh); }
     }
     /* THE GATE (2026-09-20): reveal the scene only when it is COMPLETE — the catalogue leaf hot (the door
@@ -126515,6 +126741,7 @@ const ThreeRenderer = (function () {
         if (!_menuLive) return;
         _menuLive = false;
         try { renderer.setAnimationLoop(active ? renderFrame : null); } catch (e) {}
+        if (!active) _fmLoopGone();   // THE FRAME METER: no loop runs now
         if (_menu && _menu.sky) _horizonFogDirty = true;   // the menu drove the shared sky uniforms: the battle re-applies its fog
         try {
             canvas.style.pointerEvents = 'auto';
@@ -127009,15 +127236,18 @@ const ThreeRenderer = (function () {
         } catch (e) {}
     }
     function _trFrame() {
-        if (_lens) return _lensRun(_trFrameBody);
-        return _trFrameBody();
+        var t0 = performance.now(), M = null;
+        _fmBegin(t0, 'team room');   // THE FRAME METER
+        if (_lens) _lensBegin(t0);
+        try { return _trFrameBody(); }
+        finally { M = _fmEnd(false); if (_lens) _lensEnd(M); }
     }
     function _trFrameBody() {
         var T = _tr; if (!T || !_trLive || !renderer) return;
         var host = T.host, w = host.clientWidth, h = host.clientHeight;
         if (!(w > 0 && h > 0)) return;
         var now = performance.now();
-        if (_trLowPerf() && T.lastDraw && now - T.lastDraw < 31) return;   // 30 fps on a weak machine
+        if (_trLowPerf() && T.lastDraw && now - T.lastDraw < 31) { _fmSkip('cap'); return; }   // 30 fps on a weak machine
         var dt = T.lastNow ? Math.min(0.1, (now - T.lastNow) / 1000) : 0;
         T.lastNow = now; T.lastDraw = now;
         if (T.w !== w || T.h !== h) {
@@ -127049,6 +127279,7 @@ const ThreeRenderer = (function () {
         var noPost = (typeof window !== 'undefined' && window.EW_MENU_NO_POST) || (_lens && !_lens.post);
         if (!noPost && ThreePost && ThreePost.renderScene) ThreePost.renderScene(T.scene, T.camera, { noBloom: true });   // mondo 2026-10-07: no bloom in the room
         else renderer.render(T.scene, T.camera);
+        _fmPicture();   // THE FRAME METER
     }
     function _trEnter(opts) {
         _bfog.walk = null; _bfogZero();   // THE BOARD FOG: nor the team room
@@ -127089,6 +127320,7 @@ const ThreeRenderer = (function () {
         _trLive = false;
         _HQ_AO.w = 0;
         try { renderer.setAnimationLoop(active ? renderFrame : null); } catch (e) {}
+        if (!active) _fmLoopGone();   // THE FRAME METER: no loop runs now
         try {
             canvas.style.pointerEvents = 'auto';
             canvas.style.opacity = ''; canvas.style.transition = '';
@@ -127509,11 +127741,13 @@ const ThreeRenderer = (function () {
         /* §4 performance pass — Video-settings hooks + shadow gate */
         markShadowsDirty,
         setFpsCap: function (n) {
+            try { _perfBeaconSend(true); } catch (e) {}   // THE FRAME METER: a report's window holds one cap
             _perfSettings.fpsCap = (n === 30 || n === 60) ? n : 0;
             _fpsNextDue = 0;
             try { localStorage.setItem('ew_fpsCap', String(_perfSettings.fpsCap)); } catch (e) {}
         },
         getFpsCap: function () { return _perfSettings.fpsCap; },
+        frameMeter: function (ms) { return _fmRead(ms | 0); },   // THE FRAME METER: pictures, callbacks, skips, holds, stalls (+ the last ms of settled gaps)
         /* THE PERF LENS (2026-10-01): the dev overlay — F3, ?perf, or Settings > Performance > Perf Overlay once unlocked.
            set(id, on): 'shadows' | 'post' | 'lights' | 'chars' | 'props' | 'terrain' | 'env' | 'fx' | 'other' | 'outline' |
            'res:0' (game) | 'res:1' | 'res:1.5' | 'res:native'. snapshot() = the last half-second's numbers; text() = Copy's text. */
