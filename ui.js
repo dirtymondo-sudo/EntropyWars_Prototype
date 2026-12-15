@@ -14721,34 +14721,23 @@
         let _fpsRingFilled = 0;
         let _fpsPrevTime = 0;
 
+        /* THE FRAME METER (2026-12-15, master plan job 01): this old overlay (the `ew_showFps` key) counted its own screen
+           refreshes, so under a 30 cap on a 60 Hz screen it read 60. It reads the renderer's one count of drawn pictures
+           now (ThreeRenderer.frameMeter), like the Video counter, F3 and the automatic report. */
+        function _fpsPictures() {
+            try { return (typeof ThreeRenderer !== 'undefined' && ThreeRenderer.frameMeter) ? ThreeRenderer.frameMeter().pictures : 0; } catch (e) { return 0; }
+        }
         function _fpsLoop(now) {
             if (!_fpsRunning) return;
-            _fpsFrames++;
-
-            if (_fpsPrevTime > 0) {
-                _fpsRing[_fpsRingIdx] = now - _fpsPrevTime;
-                _fpsRingIdx = (_fpsRingIdx + 1) % _FPS_RING_SIZE;
-                if (_fpsRingFilled < _FPS_RING_SIZE) _fpsRingFilled++;
-            }
-            _fpsPrevTime = now;
             if (now - _fpsLastSample >= 500) {
-                _fpsDisplay = Math.round(_fpsFrames * 1000 / (now - _fpsLastSample));
-                _fpsFrames = 0;
+                const pics = _fpsPictures(), span = now - _fpsLastSample, drawn = Math.max(0, pics - _fpsFrames);
+                _fpsFrames = pics;
                 _fpsLastSample = now;
+                _fpsDisplay = Math.round(drawn * 1000 / span);
                 if (_fpsOverlay) {
-
-                    let minFt = 999, maxFt = 0, sumFt = 0;
-                    const count = _fpsRingFilled;
-                    for (let i = 0; i < count; i++) {
-                        const ft = _fpsRing[i];
-                        if (ft < minFt) minFt = ft;
-                        if (ft > maxFt) maxFt = ft;
-                        sumFt += ft;
-                    }
-                    const avgFt = count > 0 ? (sumFt / count) : 0;
                     const color = _fpsDisplay >= 55 ? '#4f4' : _fpsDisplay >= 30 ? '#ff4' : '#f44';
                     _fpsOverlay.style.color = color;
-                    _fpsOverlay.textContent = `${_fpsDisplay} FPS · ${avgFt.toFixed(1)}ms`;
+                    _fpsOverlay.textContent = `${_fpsDisplay} FPS · ${drawn > 0 ? (span / drawn).toFixed(1) : '--'}ms`;
                 }
             }
             requestAnimationFrame(_fpsLoop);
@@ -14766,10 +14755,8 @@
                 _fpsOverlay.style.display = '';
                 if (!_fpsRunning) {
                     _fpsRunning = true;
-                    _fpsFrames = 0;
+                    _fpsFrames = _fpsPictures();
                     _fpsLastSample = performance.now();
-                    _fpsPrevTime = 0;
-                    _fpsRingFilled = 0;
                     requestAnimationFrame(_fpsLoop);
                 }
             } else {

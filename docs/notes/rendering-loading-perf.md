@@ -4708,7 +4708,7 @@ The game reports its own frame numbers, so nobody has to send an F3.
   the mean and worst JS of a frame, the 18 costliest named parts (ms a frame), the dips that closed in the window (the rows of
   "Dips this session": length, lowest FPS, worst gap, JS / timers / unexplained split, top parts, shader builds, pipelines,
   re-records, where), what was built (shader builds, pipelines, objects added, models loaded), the roster's rebuild counts, the
-  room and THE WHERE LINE, `mode` (`walk`, `battle`, `battle online`), the renderer stamp, and the machine in a few words
+  room and THE WHERE LINE, `mode` (`walk`, `battle`, `battle online`; since 12-15 THE FRAME METER's modes, see that section), the renderer stamp, and the machine in a few words
   (browser family + major version, OS family, WebGPU or WebGL, canvas size, pixel ratio, core count).
 - **Not in a line**: no account, no name, no saved id (`sid` is a random word made for one page load), no address is stored.
 - **Off**: `window.EW_NO_PERF_BEACON = true`, or `?nobeacon` in the address. A local server without D1 drops the line (204).
@@ -5757,3 +5757,58 @@ the room?"). three-renderer.js "THE LAMPS OFF + THE ROOM FILL" (beside THE LAMP 
   `window.EW_LAMPS_ON`. Readout `ThreeRenderer.hq.dev.lampFill([set])`. Beacon `lc` = [cap, slots, given, lampsOn, lamps off, fill].
 - Lost by design: the pools of light under a lamp, the torch-lit warm spots (a fill is even). Found, not done: a load-time bake of each
   lamp into the room's surfaces would bring the pools back with no per-pixel cost (offered to mondo 12-05, he has not picked it).
+
+## THE FRAME METER (2026-12-15, the master plan's job 01; mondo: "make sure the FPS counter, F3, dip history and automatic performance reporting consistently measure actual drawn frames")
+One count of the pictures the game drew, read by every reader. Measurement only: no pacing, picture, gameplay or setting changed.
+- **What was wrong** (checked on main 263f90b against the three audits in `docs/plans/implementation/references/`):
+  each reader kept its own clock. The Video counter counted the battle's admitted callbacks and EVERY callback of the walk (a held
+  load card too). F3 counted any callback in which three drew anything (a mirror under a held card was "a frame") and dropped gaps
+  of 2 s+. The dip history and THE PERF BEACON ran on every callback: under a 30 cap on a 120 Hz screen the beacon said 120
+  frames a second, a middle gap of 8.3 ms and a quarter of the true JS a frame; both dropped gaps of 3 s+, so a 3.5 s freeze was in
+  no number. Nothing knew a hidden tab from a freeze. The beacon's `fps` was frames (the load's left out) over a window that held
+  the load. `mode` said `battle` for VS CPU, a story fight and the board drawn behind the menus, `battle online` for both seats.
+  The old ui.js overlay (`ew_showFps`) counted the screen's refreshes.
+- **THE FRAME METER** (three-renderer.js, `_fm*`, the block between `/*EW-FM-BEGIN*/` and `/*EW-FM-END*/`). A CALLBACK is one run of
+  a loop (`_fmBegin` / `_fmEnd` in the four loops: battle `renderFrame`, walk `_hqFrameGuarded`, `_menuFrame`, `_trFrame`). A PICTURE
+  is a callback in which the loop handed its MAIN picture in (`_fmPicture()` right after that one draw; the split screen's panes are
+  one; shadows, mirrors, portraits, the mask and the post passes mark nothing). A callback without one says why: `cap` (the FPS
+  cap's skip), `hold` (the walk's load-card / way-back hold), `lab` (the dev sim), none (the room was left mid-frame), FAILED (it
+  threw). A picture's GAP = its callback's start minus the last picture's, never dropped for being long, and it carries a PHASE:
+  `play` (settled) · `load` (the card is up, or held callbacks sit in the gap) · `switch` (first picture of another room / loop) ·
+  `warm` (a room's first 3 s, from the later of its change and its card's drop) · `fight` (a match's or a walked fight's first 6 s).
+  A HIDDEN TAB breaks the chain (its first picture back has no gap; `hidN`, `hidMs`); so does 2 s+ of a free page with no loop running
+  (`idleN`). A gap of 500 ms+ with the tab showing is kept in `stalls` (newest 24). Cost: a few adds and one ring write a callback.
+- **The readers.** The Video counter (`_tickFpsCounter`): pictures over the time between them. F3 (`_lensEnd(M)`): its frame is a
+  picture, its gap the meter's; new lines "Pictures (last 10 s): N drawn in M screen refreshes · not drawn: FPS cap a, held b ...
+  · FPS cap · screen ~Hz", and in the dip block "Pictures this page", "Target", "Steadiness (settled play ...)" with "late for the
+  target", "Kept out of the steadiness" (load / switch / first 3 s / a fight's first 6 s, each with its worst gap), "Long gaps",
+  "Left out of every number" (hidden). The dip history (`_dipEnd(M)`): pictures only; a callback that drew none adds its JS to
+  the gap it sits in; no 3 s cut-off. `perf()`'s average and the old ui.js overlay read the meter too.
+- **The target.** In a fight the cap's gap (33.3 / 16.7 ms); in the walk (which does not obey the cap) and uncapped, the screen's
+  refresh, read off the callbacks' own spacing (`_fmHz`, set on a common rate within 7 %; only as good as the page is fast). A settled
+  picture later than 1.25x the target is LATE (`late` = [count, longest run]). Under a 30 cap in a fight a dip opens at 58 ms / under
+  26 FPS (was 50 ms / 30 FPS, which the limiter's own 50 ms beat would hit every second); the beat is counted as late.
+- **THE PERF BEACON's line** (same server, same table, the new fields ride in `body`): `mode` = `walk` · `battle cpu` · `battle story`
+  (a fight from the walk) · `battle host` · `battle guest` · `battle local` · `battle lab` · `pre-match` (the board behind the menus)
+  (old rows: `battle`, `battle online`; query `mode LIKE 'battle%'`); `tok` (the page's `?v=` token); `fm` [callbacks, pictures, cap
+  skips, holds, dev-sim skips, other no-picture, failed]; `cap`, `capOn` (1 = this loop obeys it), `hz`, `tgt`, `late`; `ph`
+  {play, load, sw, warm, fight: [pictures, s, worst gap ms]}; `st` the window's long gaps [ms, phase, s into the window, callbacks
+  inside, held]; `hid` [times hidden, s, idle breaks] this page. `frames` = pictures outside the load; `fps` / `mid` / `p99` /
+  `p999` / `o25..o100` / `worst` = SETTLED play only (`fpsAll` = frames over the whole window); `cpu` = JS a PICTURE (skipped
+  callbacks' JS included). A change of mode, of the cap, or the tab back from hidden closes the window. Under a 30 cap read `late`,
+  not `o33` (a 33.3 ms gap is over 33).
+- **Read it**: `ThreeRenderer.frameMeter()` (totals, mode, cap, hz, stalls); `frameMeter(60000)` adds the last minute's settled
+  gaps + phases. Query: `SELECT id, at, mode, json_extract(body,'$.tok') tok, json_extract(body,'$.cap') cap, json_extract(body,'$.hz') hz, fps, mid_ms, p99_ms, worst_ms, json_extract(body,'$.late') late, json_extract(body,'$.fm') fm, json_extract(body,'$.ph') ph, json_extract(body,'$.st') st FROM perf_beacons ORDER BY id DESC LIMIT 40;`
+- **Checked** (`playtest_meter.js`, PLAYTEST_NOTES "THE METER PROBE"; logs + picture in `/mnt/project-files/frame-meter/`): the clock
+  check (the meter's own code on a mock clock behind the battle's cap gate): 120 Hz + cap 30, 10 s = 300 pictures, 1,200 callbacks,
+  900 cap skips, middle gap 33.3 ms (the old report: 1,200 frames, 8.3 ms); caps 30 / 60 / off at 60 and 120 Hz all exact; a 3.5 s
+  freeze = worst gap 3,517 ms + listed; the same pause hidden = left out, counted; a whole-ms clock under cap 30 = 100 of 300
+  pictures late (the limiter's 50 / 17 / 33 beat: job 02's "before"). The browser (cloud, WebGL llvmpipe, 4-5 FPS: counts only): a VS
+  CPU match at cap off / 60 / 30 with F3 closed and open, six windows, the meter's callbacks and pictures equal to the probe's own
+  count every time (cap 30: 62 refreshes, 43 pictures, 19 cap skips, on both); a walked room's load = 2,008 callbacks, 63 pictures,
+  1,945 held; the walk with cap 30 saved: 0 cap skips.
+- **Not checked / not built**: his Mac (Firefox, WebGPU) and the PC; a live host + guest pair (the seat's label is read off
+  `window._NET.role`, by code only); idle / moving / acting are not told apart inside `play`; the portrait renderer's own loop and
+  the work before a callback are not timed; nothing reads the table by itself yet (a regression flag is a later job).
+- **Undo**: revert the PR (measurement only; nothing else reads `_fm`). The dip log's own switches (`EW_DIP_OFF`, `EW_DIP_FIGHT_SKIP`,
+  `EW_NO_PERF_BEACON`) work as before.

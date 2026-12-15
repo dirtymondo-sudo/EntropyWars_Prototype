@@ -11251,3 +11251,15 @@ main menu), both through `probe-fast.js`, no game change:
 - The probe: `playtest_webgpu.js` (title, 3D menu, fight, one in-range spell, shots + skinned count).
 - Both are software GPUs: frame times are not mondo's (his Mac is many times faster); read pictures and counts, not fps.
 - Firefox quirks seen: the mp3 music does not decode under Xvfb (no audio sink; harmless). The adapter info is empty on both.
+
+## THE METER PROBE (2026-12-15) — playtest_meter.js
+The check of THE FRAME METER (docs/notes/rendering-loading-perf.md "THE FRAME METER"; the master plan's job 01). Three modes:
+- `node playtest_meter.js --clock`: no browser. The meter's own code (cut out of three-renderer.js between `/*EW-FM-BEGIN*/` and
+  `/*EW-FM-END*/`) on a mock clock behind a copy of the battle's cap gate: 10 s at 60 / 120 Hz x cap 30 / 60 / off, a whole-ms clock,
+  a 3.5 s freeze, the same pause hidden, the walk's card hold. Exit 1 when a count is off. Job 02 (the limiter) changes the gate
+  copy in this file with the real one and must turn "late 100" on the whole-ms line into 0.
+- `node playtest_meter.js [--secs=10] [--caps=0,60,30]` (needs `npm start`): a VS CPU match standing still; for each cap, F3 closed
+  then open, the meter's callbacks / pictures beside a count the probe keeps itself (its own rAF chain + the main draw wrapped), the
+  counter's text, F3's lines, the beacon's line, then a 3.5 s busy loop and a 3.5 s faked hidden tab. Picture `shots/meter/f3.png`.
+- `node playtest_meter.js --walk[=<room>]`: a walked room's load (held callbacks), then the cap saved at 30 and off.
+The cloud draws 4-5 pictures a second (llvmpipe), so the cap skips little there: the COUNTS agreeing is the check, never the rate.
