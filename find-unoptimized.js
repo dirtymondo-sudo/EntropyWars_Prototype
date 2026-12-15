@@ -100,7 +100,8 @@ function gap() {
     if (!man || !man.files) throw new Error('no ASSET_MANIFEST.json at the repo root');
     const kept = readJson(KEPT_FILE, {});
     /* --keys: list only their folders (a whole-bucket listing can stop short of a file uploaded minutes ago; 12-05) */
-    const objs = ONLY ? [...new Set(ONLY.map(k => k.replace(/[^/]*$/, '')))].flatMap(d => listBucket(d)) : listBucket(), keys = new Set(objs.map(o => o.key));
+    const objs0 = ONLY ? [...new Set(ONLY.map(k => k.replace(/[^/]*$/, '')))].flatMap(d => listBucket(d)) : listBucket(), keys = new Set(objs0.map(o => o.key));
+    const objs = ONLY ? [...new Map(objs0.map(o => [o.key, o])).values()] : objs0;   // a folder and its sub-folder both named: each object once (12-15)
     const text = gameText();
     const rows = [];
     for (const o of objs) {

@@ -5812,3 +5812,34 @@ One count of the pictures the game drew, read by every reader. Measurement only:
   the work before a callback are not timed; nothing reads the table by itself yet (a regression flag is a later job).
 - **Undo**: revert the PR (measurement only; nothing else reads `_fm`). The dip log's own switches (`EW_DIP_OFF`, `EW_DIP_FIGHT_SKIP`,
   `EW_NO_PERF_BEACON`) work as before.
+
+## THE VIDEO MEMORY COUNT + THE CITY'S GPU COPIES (2026-12-15, mondo: "i cant even get the game to fucking load properly on my pc")
+mondo has no MacBook any more: he plays on a Windows PC, Firefox 159, WebGPU, 1920 x 995. His beacon rows 249 + 251 (Disaster City):
+the load 200-270 s, single stalls of 22-38 s, then 68 / 179 GPU errors whose first says **"Out of Memory"** (`Texture::create_view ...
+invalid`, `Queue::write_buffer Buffer ... invalid`). Small DOOR HQ rooms ran 58 FPS on the same PC. The M1's 16 GB shared memory hid it.
+- **THE VIDEO MEMORY COUNT** (three-renderer.js `_ewVramWrap`, hung on the WebGPU device in THE CORE ADAPTER's requestDevice): every
+  texture and buffer the device makes is counted at its real size (format block x w x h x layers x levels x samples) and taken off at
+  `destroy()`. A sum, never a scan. `ThreeRenderer.vram(top)` = now, the high mark, the biggest names (an unnamed sheet is listed by
+  format and size), MB by format. The beacon carries `vr` = [textures MB, n, buffers MB, n, compressed MB, high mark MB, top 3 names,
+  top 3 formats]. Off: `?ew_vram=0`. WebGL has no hook (empty there).
+- **THE GRAPHICS CARD** (`_pbGpuCard`): beacon `env.card` = WebGL's unmasked renderer name (Firefox rounds it, "X, or similar") plus
+  the WebGPU adapter info when it says more. Query: `json_extract(body,'$.env.card')`.
+- **WHAT THE CITY HELD** (cloud, Chromium WebGPU on SwiftShader, `playtest_perf.js --nodraw`, the count above): 3.2 GB of textures and
+  still climbing when the cloud browser itself ran out of memory in the warm. By format: rgba8unorm 1.58 GB, bc7 0.47 GB at 2 GB. The
+  KTX2 path worked (BC7 picked on desktop, as it should); it just covered a quarter. Copies of one sheet were small (~140 MB).
+- **THE ROOT**: 107 city props (100 Meshy props in `Assets/world/props/meshy/`, the elbolilloduro interiors, the playground pack,
+  a few `Assets/misc/`) wear 2048 px sheets whose optimized copy was an old `.opt.glb` SIBLING with WebP sheets (small to download,
+  full RGBA on the card: 21 MB a sheet). THE GPU GAIN (12-02) only re-did files OPTIMIZE_KEPT.json listed, never these.
+- **THE FIX**: `find-unoptimized.js --fix --gpu --redo --keys <the 107>` made KTX2 copies of 104 (3 keys were pre-move paths), all through the tool's own `--check`, uploaded to `Assets/opt/`, `alt` rows in ASSET_MANIFEST.json. Sheets compressed, never
+  repainted or resized. **THE GPU COPY FIRST** (`_asResolve`): a file whose sibling copy is not KTX2 and whose `alt` copy is wears the
+  `alt` one where KTX2 transcodes (before, a sibling always won and the new copy would never load).
+- A second cloud run found 8 more (closed bitmaps had hidden them from the first list; `Assets/misc/ebd_*` is
+  `Assets/world/packs/elbolilloduro/` after EW_ASSET_MOVES): 112 copies in all, 0 failed the check.
+- **AFTER** (same probe): the city loads to the end in the cloud and settles at **2.6 GB** of textures (before: past 3.2 GB and the
+  browser died in the warm); model sheets still uncompressed ~0.3 GB (from ~1.5 GB). What is left: ~0.37 GB of pictures drawn in
+  code (signs, plates, sheet stacks), the PSX packs' small sheets (kept on purpose), 3 files whose KTX2 copy still loaded the
+  original once (elbolilloduro pizzeria inside / open, playground sandbox: not chased). Proof picture, original (top) vs the
+  copy (bottom), three 0.186.1: project files `pc-windows-vram/props_original_top_vs_gpu_copy_bottom.png`.
+- find-unoptimized.js: `--keys` naming a folder and its sub-folder listed each object twice (two jobs on one file); now once.
+- The list of city files with uncompressed sheets came from the probe reading `_miscModelCache` (each file's open sheets); the
+  283 files with sheets under 1024 px (the PSX packs' pixel art) were left alone on purpose, as on 12-02.

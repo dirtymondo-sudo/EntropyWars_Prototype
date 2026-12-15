@@ -2415,6 +2415,10 @@ const ThreeRenderer = (function () {
         var k = _asKey(url); if (k == null) return url;
         var sib = k.replace(/\.glb$/i, '.opt.glb'), oe = _asMan.files[sib], ak = null;
         if (!oe && _asMan.alt && _asMan.alt[k]) { ak = _asMan.alt[k]; oe = _asMan.files[ak]; }   // R3: the copy in the flat folder
+        /* THE GPU COPY FIRST (2026-12-15, mondo's Windows PC ran out of video memory in Disaster City): a file whose old sibling copy
+           holds WebP sheets (meshopt + WebP: smaller to download, but full RGBA on the graphics card, 21 MB a 2048 sheet) and whose
+           flat copy holds KTX2 sheets wears the KTX2 one where it transcodes */
+        else if (oe && oe[2] !== 1 && _asMan.alt && _asMan.alt[k]) { var ae = _asMan.files[_asMan.alt[k]]; if (ae && ae[2] === 1 && _ktxLoader() && !_ktxCpuRead[k]) { ak = _asMan.alt[k]; oe = ae; } }
         if (!oe) return url;
         /* R3: a copy with KTX2 textures only where they transcode (else the original, which always draws), and never for a
            file whose textures the game reads back on the CPU (the creator's hair masks) */
@@ -63724,6 +63728,62 @@ const ThreeRenderer = (function () {
        even where the GPU has more; mondo's log: 'The number of vertex buffers 13 exceeds the limit 8'). Chrome's Dawn tops
        out at 8, so there it changes nothing. A wrapper on navigator.gpu, not a patch of the vendored three (it loads from
        jsdelivr). Off: ?ew_gpucore=0 (reload). */
+    /* THE VIDEO MEMORY COUNT (2026-12-15, mondo's Windows PC: Disaster City ends in "Out of Memory" GPU errors, 68-179 a walk,
+       and no line ever said how much the GPU held or of what). Every texture and buffer the WebGPU device makes is counted by its
+       real size (format block x width x height x layers x mip levels x samples) and taken off again when it is destroyed. A sum,
+       never a scan: two numbers move per create / destroy. Read: ThreeRenderer.vram() (now + the high mark + the biggest names;
+       a sheet with no name is listed by format and size); the perf beacon carries `vr`. WebGL has no such hook: there it stays
+       empty. Off: ?ew_vram=0. */
+    var _ewVram = { on: false, tb: 0, tn: 0, bb: 0, bn: 0, cb: 0, peak: 0, peakT: 0, lab: {}, fmt: {}, fail: 0 };
+    var _EW_VRAM_BPP = { r8unorm: 1, r8snorm: 1, r8uint: 1, r8sint: 1, rg8unorm: 2, r16float: 2, r16uint: 2, r16sint: 2, depth16unorm: 2, stencil8: 1,
+        rgba8unorm: 4, 'rgba8unorm-srgb': 4, bgra8unorm: 4, 'bgra8unorm-srgb': 4, rgba8snorm: 4, rgba8uint: 4, rgba8sint: 4, rg16float: 4, r32float: 4, r32uint: 4, r32sint: 4,
+        rgb10a2unorm: 4, rg11b10ufloat: 4, rgb9e5ufloat: 4, depth24plus: 4, depth32float: 4, 'depth24plus-stencil8': 4, 'depth32float-stencil8': 5,
+        rgba16float: 8, rgba16uint: 8, rgba16sint: 8, rg32float: 8, rg32uint: 8, rgba32float: 16, rgba32uint: 16, rgba32sint: 16 };
+    function _ewVramBpp(f) {   // bytes a pixel (block formats: bytes of a 4 x 4 block / 16)
+        f = String(f || ''); if (_EW_VRAM_BPP[f]) return _EW_VRAM_BPP[f];
+        if (/^bc[14]-/.test(f) || /^etc2-rgb8/.test(f) || /^eac-r11/.test(f)) return 0.5;
+        if (/^bc|^etc2|^eac/.test(f)) return 1;
+        var a = /^astc-(\d+)x(\d+)/.exec(f); if (a) return 16 / (a[1] * a[2]);
+        return 4;
+    }
+    function _ewVramWrap(dev) {
+        if (!dev || dev._ewVram || typeof dev.createTexture !== 'function') return;
+        try { if (/[?&]ew_vram=0\b/.test(location.search)) return; } catch (e) {}
+        dev._ewVram = true; _ewVram.on = true;
+        var V = _ewVram, ct = dev.createTexture, cbuf = dev.createBuffer;
+        var peakNow = function () { var t = V.tb + V.bb; if (t > V.peak) { V.peak = t; V.peakT = Math.round(performance.now() / 1000); } };
+        dev.createTexture = function (d) {
+            var t = ct.apply(this, arguments);
+            try {
+                var sz = d.size || {}, w = (sz.width != null ? sz.width : sz[0]) | 0, h = (sz.height != null ? sz.height : sz[1]) | 0 || 1, L = (sz.depthOrArrayLayers != null ? sz.depthOrArrayLayers : sz[2]) | 0 || 1;
+                var f = String(d.format || ''), bpp = _ewVramBpp(f), mips = d.mipLevelCount | 0 || 1, b = 0, mw = w, mh = h;
+                var comp = /^(bc|etc2|eac|astc)/.test(f), up = function (v) { return comp ? Math.ceil(v / 4) * 4 : v; };   // a block format pads each level to whole 4 x 4 blocks
+                for (var i = 0; i < mips; i++) { b += up(mw) * up(mh) * bpp; mw = Math.max(1, mw >> 1); mh = Math.max(1, mh >> 1); }
+                b = Math.round(b * L * Math.max(1, d.sampleCount | 0));
+                var lab = String(d.label || '').slice(0, 48) || ('(no name) ' + f + ' ' + w + 'x' + h + (L > 1 ? 'x' + L : ''));
+                V.tb += b; V.tn++; if (comp) V.cb += b; V.lab[lab] = (V.lab[lab] || 0) + b; V.fmt[f] = (V.fmt[f] || 0) + b; peakNow();
+                var ds = t.destroy, done = false;
+                t.destroy = function () { if (!done) { done = true; V.tb -= b; V.tn--; if (comp) V.cb -= b; V.lab[lab] -= b; if (V.lab[lab] <= 0) delete V.lab[lab]; V.fmt[f] -= b; } return ds.apply(this, arguments); };
+            } catch (e) { V.fail++; }
+            return t;
+        };
+        dev.createBuffer = function (d) {
+            var bu = cbuf.apply(this, arguments);
+            try {
+                var b = +(d && d.size) || 0; V.bb += b; V.bn++; peakNow();
+                var ds = bu.destroy, done = false;
+                bu.destroy = function () { if (!done) { done = true; V.bb -= b; V.bn--; } return ds.apply(this, arguments); };
+            } catch (e) { V.fail++; }
+            return bu;
+        };
+    }
+    function _ewVramRead(top) {
+        var V = _ewVram, MB = function (b) { return Math.round(b / 104857.6) / 10; };
+        if (!V.on) return null;
+        var labs = Object.keys(V.lab).map(function (k) { return [k, MB(V.lab[k])]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, top || 12);
+        var fmts = Object.keys(V.fmt).filter(function (k) { return V.fmt[k] > 0; }).map(function (k) { return [k, MB(V.fmt[k])]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 8);
+        return { texMB: MB(V.tb), tex: V.tn, bufMB: MB(V.bb), buf: V.bn, compressedMB: MB(V.cb), peakMB: MB(V.peak), peakAt: V.peakT, top: labs, formats: fmts };
+    }
     function _ewGpuCoreShim() {
         var gpu = (typeof navigator !== 'undefined') ? navigator.gpu : null;
         if (!gpu || typeof gpu.requestAdapter !== 'function' || gpu._ewCoreShim) return;
@@ -63745,6 +63805,7 @@ const ThreeRenderer = (function () {
                     d.requiredLimits = rl;
                     return rd.call(this, d).then(function (dev) {
                         try { _ewGpuInfo.limits += '; device maxVertexBuffers ' + (dev.limits.maxVertexBuffers | 0); } catch (e) {}
+                        try { _ewVramWrap(dev); } catch (eV) {}   // THE VIDEO MEMORY COUNT
                         return dev;
                     });
                 };
@@ -67990,7 +68051,20 @@ const ThreeRenderer = (function () {
             var m = /(Firefox|Edg|OPR|Chrome|Version)\/(\d+)/.exec(ua);
             br = m ? ((m[1] === 'Version' ? 'Safari' : m[1] === 'Edg' ? 'Edge' : m[1] === 'OPR' ? 'Opera' : m[1]) + ' ' + m[2]) : 'other';
         } catch (e) {}
-        return (B.env = { br: br, os: os, cores: (typeof navigator !== 'undefined' && navigator.hardwareConcurrency) | 0 });
+        return (B.env = { br: br, os: os, cores: (typeof navigator !== 'undefined' && navigator.hardwareConcurrency) | 0, card: _pbGpuCard() });
+    }
+    /* THE GRAPHICS CARD (2026-12-15, mondo's new Windows PC): which GPU a line came from. WebGL's unmasked renderer name (Firefox
+       gives a rounded one, e.g. "NVIDIA GeForce GTX 980, or similar"), plus the WebGPU adapter's own info when it says more
+       (index.html EW_GPU_ADAPTER). Read once a page, off a 1 px canvas dropped at once. */
+    function _pbGpuCard() {
+        var out = '';
+        try {
+            var cv = document.createElement('canvas'); cv.width = cv.height = 1;
+            var gl = cv.getContext('webgl2') || cv.getContext('webgl'), ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
+            if (gl) out = String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER) || '');
+        } catch (e) {}
+        try { var ad = window.EW_GPU_ADAPTER; if (ad && !/no info|missing|failed|no adapter/.test(ad) && out.indexOf(ad) < 0) out = out ? out + ' | ' + ad : String(ad); } catch (e) {}
+        return out.replace(/\s+/g, ' ').slice(0, 140);
     }
     /* each walked / fought frame (from _dipEnd): the frame's JS and its named parts join the window */
     /* THE FRAME METER (2026-12-15): called for PICTURES only; `cpu` holds the JS of the callbacks since the last picture that drew
@@ -68165,6 +68239,7 @@ const ThreeRenderer = (function () {
             try { var PC = (typeof ThreePost !== 'undefined' && ThreePost.getPostChain) ? ThreePost.getPostChain() : null; out.pc = [PC ? String(PC.effectsA || '').slice(0, 40) : '', PC ? (PC.passes | 0) : 0, renderer && renderer.getPixelRatio ? Math.round(renderer.getPixelRatio() * 100) / 100 : 0]; out.lc = [_ewLampCap == null ? -1 : _ewLampCap, _ewRigG ? _ewRigG.k.p.length : 0, _ewRigG ? _ewRigG.src.p.length : 0, _ewLampsOn ? 1 : 0, _ewLampsN, (_hq && _hq.lampFill) ? Math.round(_hq.lampFill.light.intensity * 100) / 100 : -1, _ewCluActive() ? 1 : (_ewCluWant ? 0 : -1), _ewClu.n | 0, _ewClu.lamps | 0, _ewClu.sorts | 0, _ewClu.drops | 0, Math.round((_ewClu.ms || 0) * 100) / 100];   /* + THE LAMP GRID: on, lamps lit, lamps shown, sorts, drops, feed ms */ } catch (ePc) {}   // THE POST CHAIN (piece 19): its set (aa|ao|bloom dof style frame), passes, the pixel ratio drawn
             /* THE GPU ERRORS IN THE BEACON (2026-12-05, piece 23; his city fight 18:51: the recordings went off for the page, 560 loose
                draws a frame, JS 15 -> 29.5 ms, and no row said why): `ge` = [errors this page, recordings off (1), the first, the last] */
+            try { var VR = _ewVramRead(3); if (VR) out.vr = [VR.texMB, VR.tex, VR.bufMB, VR.buf, VR.compressedMB, VR.peakMB, VR.top.map(function (x) { return x[0].slice(0, 32) + ' ' + x[1]; }).join(' · '), VR.formats.slice(0, 3).map(function (x) { return x[0] + ' ' + x[1]; }).join(' · ')]; } catch (eVr) {}   // THE VIDEO MEMORY COUNT: textures MB, n, buffers MB, n, compressed MB, high mark MB, biggest names, formats
             if (_ewGpuInfo.errN || _ewBun.offErr) out.ge = [_ewGpuInfo.errN | 0, _ewBun.offErr ? 1 : 0, String(_ewGpuInfo.firstError || '').slice(0, 220), String(_ewGpuInfo.lastError || '').slice(0, 220)];
             if (_gp.frames > 0) { var gpF = _gp.frames, gpL = []; for (var gk in _gp.acc) gpL.push([gk, Math.round(_gp.acc[gk] / gpF * 100) / 100, Math.round(_gp.n[gk] / gpF * 10) / 10]); gpL.sort(function (a, b) { return b[1] - a[1]; }); out.gp = [gpF].concat(gpL.slice(0, 14)); }   // THE GPU'S SIDE BY PASS
             if (B.gw0) { var gwN = _pbGpu.n - B.gw0[1]; if (gwN) out.gw = [Math.round((_pbGpu.sum - B.gw0[0]) / gwN * 10) / 10, gwN, Math.round(_pbGpu.worst)]; }   // THE GPU'S SIDE
@@ -127753,6 +127828,7 @@ const ThreeRenderer = (function () {
            'res:0' (game) | 'res:1' | 'res:1.5' | 'res:native'. snapshot() = the last half-second's numbers; text() = Copy's text. */
         /* WEBGPU_PLAN W0: which renderer draws the board (?ewdiag=1 and the F3 lens print it) */
         gpuStatus: function () { return _ewGpuStatus(); },
+        vram: function (top) { return _ewVramRead(top); },   // THE VIDEO MEMORY COUNT
         lampGrid: function () { var C = _ewClu; return { on: _ewCluActive(), want: _ewCluWant, ok: C.ok, lamps: C.lamps, lit: C.n, over: C.over, square: C.cell, window: !!C.win, perSquare: Math.round((C.per || 0) * 10) / 10, mostInASquare: C.top | 0, auto: _ewClu.auto || 0, sorts: C.sorts, sends: C.sends, drops: C.drops, looks: C.built, ms: C.ms }; },   // THE LAMP GRID
         bundleGroups: function () { return _ewBun.marked.slice(); },   // the recorded groups (playtest_freedtex.js: THE FREED SHEET HEAL's probe)
         freedSheets: function () { return { stamped: _ewShHeal.sheetFrees | 0, shadowFrees: _ewShHeal.frees | 0, healed: _ewShHeal.healed | 0, rebindAll: _ewShHeal.allN | 0, reuploaded: _ewShHeal.reup | 0, wornKept: _mmWornKept }; },
