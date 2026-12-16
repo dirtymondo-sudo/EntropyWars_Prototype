@@ -5983,3 +5983,20 @@ budget, files by distance): https://claude.ai/artifact/QduBu7YU8yVFfs8opbKVir. N
   kept, and the small sheets (PSX packs: to be compared close up before any ship, `--ktx2 uastc` is the sharper setting).
 - Lanes: the Disaster City load thread builds THE NEAR SHEETS (a sheet's top level by the camera's distance to its prop chunk) in
   three-renderer.js; step 3 extends that to every zone rather than build a second one.
+
+## THE ONE SHEET (2026-12-16, the streamed world; three-renderer.js `_os*`)
+- **What**: the same picture arriving inside two DIFFERENT model files (a pack's sheet packed into each of its GLBs) was decoded
+  and sent to the card once per file. A GLTF parser hook (`_osHook`, registered in `_asWireMeshopt`'s loader wrapper) keys each
+  image by its bytes (SHA-1 of the buffer view + length + mime + sampler): the second file takes the first file's Texture.
+  ONE COPY A PICTURE (the city thread, same day) covers the other case, many Textures of one file's picture.
+- **Frees**: a per-parser set counts the files that hold a sheet; `_mmEvict` / `_mmRigEvict` pass their dispose list through
+  `_osLeft`, which takes out every sheet another file still holds. Nothing is resized, repainted or deleted.
+- **Numbers (cloud, headless WebGPU)**: DOOR HQ `central_egress` 102 hits of 790 loaded, about 150 MB; Came A Lot about 7 MB.
+- **Proof**: Came A Lot, three views in one page, on vs `?ew_onesheet=0`: the same pictures, no errors.
+- Count: `ThreeRenderer.oneSheet()`. Off: `?ew_onesheet=0` / `window.EW_NO_ONE_SHEET`.
+- **Not shipped**: this thread's own GPU-copy sharing (the same idea as ONE COPY A PICTURE, built before that merged); dropped.
+- **Open, told to the city thread**: Came A Lot, spawn -> far jump -> castle jump, cloud: the castle view is an empty white scene
+  with GPU-copy sharing on (4 of 4 runs) and whole with `?ew_share=0` (3 of 3). Cause not found; the cloud is flaky both ways
+  (the far view is black both ways). Picture `/mnt/project-files/world-streaming/camelot_jumps_share_on_top_off_bottom.png`.
+- **His card's real limit (beacon rows 260-263)**: out of memory at 1.8 GB pictures + 0.25 GB buffers: plan every room under
+  about 1.5 GB of pictures, not 2.5-3 GB.
