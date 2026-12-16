@@ -58418,6 +58418,7 @@ const ThreeRenderer = (function () {
             tu.destroyTexture = function (texture, isDefaultTexture) {
                 try { if (texture && isDefaultTexture !== true) _ewShHealFreed(texture); } catch (eH) {}   // THE SHADOW HEAL, and THE FREED SHEET HEAL for every sheet
                 try { _ns.gpu.delete(texture); } catch (eNg) {}   // THE LEFT ROOM'S SHEETS: no longer on the card
+                if (window.EW_NS_TRACE) { try { var tdT = B.get(texture), gT = tdT && tdT.texture; if (gT && gT.width) { (_ns.dead || (_ns.dead = [])).push(Math.round(performance.now() / 1000) + 's ' + gT.width + 'x' + gT.height + ' ' + gT.format + ' k' + (texture._ew_nsK | 0) + (texture._ew_nsPin ? ' PIN' : '') + (_ns.tex.get(texture) ? ' listed' : ' unlisted') + ' ' + (texture.name || '') + ' | ' + String(new Error().stack || '').split('\n').slice(2, 8).map(function (q) { return q.trim().replace(/^at /, '').split(' ')[0]; }).join(' < ')); if (_ns.dead.length > 400) _ns.dead.shift(); } } catch (eTd) {} }
                 try {
                     var td = B.get(texture);
                     if (td.texture !== undefined && isDefaultTexture !== true && texture.isExternalTexture !== true && td.externalTexture !== true) later(td.texture);
@@ -116340,7 +116341,7 @@ const ThreeRenderer = (function () {
     try { var _nsBq = /[?&]ew_vram_mb=(\d+)/.exec(location.search); if (_nsBq) NS.budgetMB = Math.max(600, +_nsBq[1]); } catch (eNb) {}
     var _NS_PRESS = [1, 1.41, 2, 2.83, 4];   // THE BUDGET: over it, the spare kept round every far sheet is cut a step at a time (8x the pixels it shows, down to 2x)
     var _ns = { p: 0, pAt: 0, H: null, seen: null, recs: [], tex: new Map(), Q: null, pend: [], at: 0, grace: 0, dirty: new Set(), ups: [], downs: [], bunAll: false, cam: null,
-                n: { builds: 0, reads: 0, ups: 0, downs: 0, pins: 0, copies: 0, slices: 0, fails: 0, bunAll: 0, ms: 0, sweeps: 0, swept: 0, sweptMB: 0 }, up: {}, gpu: new Set(), prov: new Set() };
+                n: { builds: 0, reads: 0, ups: 0, downs: 0, pins: 0, copies: 0, slices: 0, fails: 0, bunAll: 0, ms: 0, sweeps: 0, swept: 0, sweptMB: 0 }, up: {}, gpu: new Set(), prov: new Set(), wp: new Map() };
     function _nsOff() {
         if (_ns.off != null) return _ns.off;
         var off = !_ewGpu || !renderer || !renderer.isWebGPURenderer || !renderer._textures || !renderer.backend || !renderer.backend.device;
@@ -116398,9 +116399,19 @@ const ThreeRenderer = (function () {
         return (g._ew_nsE = e);
     }
     /* one drawn piece of an owner: each sheet it wears, with the piece's size over its reach across the sheet */
+    /* THE WEARER'S OWN GROUP (2026-12-16, the proof run: one "Destroyed texture used in a submit" and a torn frame on a jump across
+       the city): a sheet's level change re-records the recorded groups ABOVE ITS OWNER, but a wearer can sit in a recorded group
+       of its own under the owner (a joined batch, a frozen sub-group). Every wearer's parent is kept a sheet, and a level change
+       walks up from each. */
+    function _nsWp(o, m) {
+        var par = o.parent; if (!par) return;
+        _nsMatTex(m, function (t) { var W = _ns.wp.get(t); if (!W) { W = new Set(); _ns.wp.set(t, W); } W.add(par); });
+    }
     function _nsUse(rec, o) {
-        if (!o.material || o._ew_hqBatch) return;
+        if (!o.material) return;
         var ms = Array.isArray(o.material) ? o.material : [o.material], g = o.geometry;
+        for (var w0 = 0; w0 < ms.length; w0++) if (ms[w0]) _nsWp(o, ms[w0]);
+        if (o._ew_hqBatch) return;
         if (!(o.isMesh || o.isSprite) || !g) { for (var j = 0; j < ms.length; j++) if (ms[j]) _nsMatTex(ms[j], _nsPin); return; }   // points, lines: whole
         var e = o.matrixWorld.elements, sc = Math.sqrt(Math.max(e[0] * e[0] + e[1] * e[1] + e[2] * e[2], e[4] * e[4] + e[5] * e[5] + e[6] * e[6], e[8] * e[8] + e[9] * e[9] + e[10] * e[10]));
         if (!g.boundingSphere) { try { g.computeBoundingSphere(); } catch (x) {} }
@@ -116471,7 +116482,7 @@ const ThreeRenderer = (function () {
     }
     function _nsForget() {   // every list let go (another room stands): a sheet held low gives its GPU copy back, and is whole the next time anything draws it
         for (var i = 0; i < _ns.recs.length; i++) { try { _ns.recs[i].g._ew_nsRec = null; } catch (e) {} }
-        _ns.recs = []; _ns.pend = []; _ns.H = null; _ns.ups = []; _ns.downs = []; _ns.dirty.clear();
+        _ns.recs = []; _ns.pend = []; _ns.H = null; _ns.ups = []; _ns.downs = []; _ns.dirty.clear(); _ns.wp.clear();
         var TX = renderer._textures, n = 0;
         _ns.tex.forEach(function (T) {
             var t = T.t; T.users.clear();
@@ -116535,6 +116546,7 @@ const ThreeRenderer = (function () {
         if (_nsOff() || !H || H !== _hq || !H.scene || !_hqChunkBig(H) || !H.pChunks) return false;
         var t0 = performance.now();
         if (_ns.H && _ns.H !== H) _nsForget();
+        _ns.wp.clear();
         if (_ns.H === H) { for (var i0 = 0; i0 < _ns.recs.length; i0++) { try { _ns.recs[i0].g._ew_nsRec = null; } catch (e) {} } _ns.recs = []; _ns.tex.forEach(function (T) { T.users.clear(); _ns.dirty.add(T); }); }
         _ns.H = H; _ns.seen = H; _ns.pend = [];
         if (!_ns.Q) _ns.Q = _ewDeskQueue();
@@ -116549,7 +116561,7 @@ const ThreeRenderer = (function () {
             if (o.material) { var wm = Array.isArray(o.material) ? o.material : [o.material]; for (var wi = 0; wi < wm.length; wi++) if (wm[wi]) _nsMatTex(wm[wi], wornAdd); }
             if (o._ew_nsRec) own = o._ew_nsRec;
             if (!own && pg && o.parent === pg && !o._ew_pChunk && !o._ew_pcNo && mine && mine.has(o)) { _ns.pend.push(o); _nsWornOf(o, worn); continue; }   // a placed prop the sweep has not filed yet: whole until it is
-            if (o.material) { if (own) _nsUse(own, o); else if (!o._ew_hqBatch && !o._ew_hqInst) { var ms = Array.isArray(o.material) ? o.material : [o.material]; for (var m = 0; m < ms.length; m++) if (ms[m]) _nsMatTex(ms[m], _nsPin); } }
+            if (o.material) { if (own) _nsUse(own, o); else { var ms = Array.isArray(o.material) ? o.material : [o.material]; for (var m = 0; m < ms.length; m++) if (ms[m]) _nsMatTex(ms[m], _nsPin); } }
             var ch = o.children; for (var c = 0; c < ch.length; c++) { so.push(ch[c]); sr.push(own); }
         }
         for (i = 0; i < _ns.recs.length; i++) { var R = _ns.recs[i]; R.n = R.g.children.length; R.dirty = false; _nsCommit(R, null); }
@@ -116561,7 +116573,7 @@ const ThreeRenderer = (function () {
         try { var S = _nsStats(); console.log('[HQ] the near sheets: ' + _ns.recs.length + ' chunks and people, ' + S.sheets + ' sheets listed, ' + S.held + ' held from a lower level, ' + S.pinned + ' pinned whole (' + Math.round(performance.now() - t0) + ' ms)'); } catch (e) {}
         return true;
     }
-    function _nsBunDirty(g) { for (var q = g, d = 0; q && d < 32; q = q.parent, d++) if (q._ew_bun || q._ew_fz) q._ew_bunDirty = true; }
+    function _nsBunDirty(g) { for (var q = g, d = 0; q && d < 32; q = q.parent, d++) if (q._ew_bun || q._ew_fz) { q._ew_bunFree = true; q._ew_bunDirty = true; } }   // (`_ew_bunFree`: recorded again whatever its hashes say; `_ew_bunDirty` alone only has it CHECKED, and a sheet's new GPU copy changes no hash: the proof run's "Destroyed texture used in a submit")
     /* a sheet's level set: its GPU copy is let go and taken again from the new level; whatever recorded it records again */
     function _nsSet(T, k, quiet) {
         var t = T.t;
@@ -116573,6 +116585,8 @@ const ThreeRenderer = (function () {
         if (!quiet) { try { renderer.initTexture(t); } catch (e2) { _ns.n.fails++; } }   // (under the card the warm-up sends it)
         var loose = false;
         T.gs.forEach(function (g) { if (g && g.parent) _nsBunDirty(g); else loose = true; });
+        var Wp = _ns.wp.get(t); if (Wp) Wp.forEach(function (pp) { _nsBunDirty(pp); });
+        if (window.EW_NS_TRACE) { try { (_ns.last || (_ns.last = [])).push(Math.round(performance.now() / 1000) + 's ' + T.dim + '>k' + k + (t.isCompressedTexture ? ' comp' : ' bmp') + ' owners ' + T.gs.size + ' wearers ' + (Wp ? Wp.size : 0) + (loose ? ' loose' : '') + ' ' + (t.name || '')); if (_ns.last.length > 40) _ns.last.shift(); } catch (eTr) {} }
         if (loose || !T.gs.size) _ns.bunAll = true;
     }
     function _nsWant(T) {
@@ -116645,7 +116659,7 @@ const ThreeRenderer = (function () {
             var D = _ns.downs.shift(), kd = _nsWant(D);
             if (kd > D.k) { _nsSet(D, kd, quiet); _ns.n.downs++; dn++; }
         }
-        if (_ns.bunAll) { _ns.bunAll = false; _ns.n.bunAll++; try { var M = _ewBun.marked; for (var i = 0; i < M.length; i++) if (M[i]) M[i]._ew_bunDirty = true; } catch (e) {} }
+        if (_ns.bunAll) { _ns.bunAll = false; _ns.n.bunAll++; try { var M = _ewBun.marked; for (var i = 0; i < M.length; i++) if (M[i]) { M[i]._ew_bunFree = true; M[i]._ew_bunDirty = true; } } catch (e) {} }
     }
     /* the frame's own check (the outer render's, before the bundle check): the arrivals, then a measure every NS.evalMs */
     function _nsTick(sc, cam) {
@@ -116738,7 +116752,7 @@ const ThreeRenderer = (function () {
         if (_nsOff()) return false;
         _ns.tex.forEach(function (T) { if (T.k > 0) _nsSet(T, 0, false); });
         _nsForget(); _ns.tex.clear(); _ns.dirty.clear(); _ns.ups = []; _ns.downs = []; _ns.grace = 0; _ns.seen = null;
-        try { var M = _ewBun.marked; for (var i = 0; i < M.length; i++) if (M[i]) M[i]._ew_bunDirty = true; } catch (e) {}
+        try { var M = _ewBun.marked; for (var i = 0; i < M.length; i++) if (M[i]) { M[i]._ew_bunFree = true; M[i]._ew_bunDirty = true; } } catch (e) {}
         _ns.off = true;
         return false;
     }
@@ -128289,6 +128303,8 @@ const ThreeRenderer = (function () {
                 _ns.gpu.forEach(function (t) { if (!wn.has(t)) return; var im = t.image || {}, kk = t._ew_nsK | 0; wornMB += ((im.width | 0) >> kk) * ((im.height | 0) >> kk) * (t.isCompressedTexture ? 1 : 4) * 1.333 / 1048576; });
                 return [[Math.round(tot), _ns.gpu.size, 'ALL UNWORN (as whole) · worn ' + Math.round(wornMB) + ' MB']].concat(Object.keys(rows).map(function (k2) { return [Math.round(rows[k2][1]), rows[k2][0], k2]; }).sort(function (a2, b2) { return b2[0] - a2[0]; }).slice(0, 40));
             }
+            if (on === 'dead') return (_ns.dead || []).slice();   // (dev, with EW_NS_TRACE: the last GPU copies let go, and by what)
+            if (on === 'last') return (_ns.last || []).slice();   // (dev, with EW_NS_TRACE: the last level changes)
             if (on === true || on === false) _nsSwitch(on);
             return _nsStats();
         },   // THE NEAR SHEETS
