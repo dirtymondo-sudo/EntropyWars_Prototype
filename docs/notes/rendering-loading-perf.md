@@ -5921,6 +5921,45 @@ ready never set: the warm-up under the card has no time limit and each of its fr
 - Cloud numbers, city entered straight, drawn, 1280x720: OLD 2,570 MB pictures + 450-500 MB buffers = 3.0 GB; NEW 1,740-1,765 MB
   + the same buffers = 2.2 GB. DOOR HQ first: the old way kept HQ's 1.7 GB on top of that.
 
+## THE SHAPES IN A FEW BUFFERS + NEVER LEFT BLACK (2026-12-16, mondo's PC, thread "DC load fix")
+
+mondo 12-16, build fronts-01, Disaster City on his Radeon RX 470 4 GB (Windows, Firefox 162, WebGPU): "it finally made it past the
+loading screen but everything is still black", then "audit and diagnose what the fuck the problem is".
+
+THE AUDIT (his rows, `perf_beacons` 279-280). The city is 1,064 m x 756 m (0.80 km2, 0.31 square miles). When it went black the card
+held 2,307 pictures = 1.17 GB and **49,868 GPU buffers holding 0.29 GB** (about 6 KB each: 12,650 shapes, one buffer an attribute and
+one an index), 57,034 meshes. The load took 260 s, the device was lost 3 times in it (123,477 buffers and 7,461 pictures sent), 1,682
+GPU errors starting "Out of Memory", then draw calls 0.
+
+THE ROOT. On Windows Firefox draws through Direct3D 12, where a buffer is placed in its own slot of whole 64 KB steps (wgpu-hal dx12
+`suballocation.rs` places every buffer with the size and alignment `GetResourceAllocationInfo` gives; for a buffer that is 64 KB). So
+49,868 buffers cost about 3.0 GB of the card, not the 0.29 GB THE VIDEO MEMORY COUNT showed: the city asked for 4.2 GB of a 4 GB card.
+wgpu also refuses an allocation when the process nears the budget Windows gives it, which is why "Out of Memory" came under 4 GB. All
+the picture cuts before this (the KTX2 copies, the near sheets, one copy a picture, the sheet copies) cut the smaller part. The same
+rule explains DOOR HQ's lobby (rows 260-263: 1.8 GB pictures + 9,085 buffers = 0.57 GB more). This is read from documented Direct3D 12
+/ wgpu behaviour and his numbers; no Direct3D 12 machine was at hand to measure it. The "texture is invalid" lines and the 227
+"image could not be decoded" (`tf`) come with the device deaths.
+
+THE FIX (three-renderer.js `_ewGpuGeoSlab`, `_ewGeoAlloc`, `_ewGeoPatchPass`). Every vertex / index buffer of up to 512 KB is a range of
+a 4 MB GPU buffer. three's own `createAttribute` still makes, pads and fills it: for the length of that call `device.createBuffer`
+hands out a stand-in (`{_ewGeo: slab, off, size}`, with `getMappedRange` / `unmap` / `destroy`); `queue.writeBuffer` and the pass /
+bundle encoders' `setVertexBuffer` / `setIndexBuffer` turn a stand-in into (slab, offset, size). Freed ranges join their neighbours;
+an empty slab is freed through the late frees. Storage / indirect buffers and bigger ones keep their own. The same bytes reach the
+same shaders. It is in the one node renderer the game makes (`_ewMakeBoardRenderer`), so every zone, DOOR HQ, battles, the creator.
+Old way: `?ew_geo=own` / `window.EW_NO_GEO_SLAB`. Read: `ThreeRenderer.geoSlabs()`, beacon `gs` [slabs, ranges, range MB, free MB,
+own buffers, own MB]; `ThreeRenderer.vram().bufCardMB` = the buffers at 64 KB a slot (beacon `vr[8]`).
+
+CLOUD (Chromium WebGPU, HEAD 569a661 + this): city 44,192 buffers / 2,861 MB at 64 KB a slot the old way, 84 buffers / 285 MB the new
+way (44,076 ranges in 66 slabs); DOOR HQ lobby 7,860 / 515 MB -> 19 / 46 MB; 11,159 attributes checked, none dead, no GPU errors,
+the player (skinned) and the recorded groups draw. The cloud's own device dies once right after the city is ready, BOTH ways
+("A valid external Instance reference no longer exists"): not this change; the rebuild then came back by itself with the slabs.
+
+NEVER LEFT BLACK (`_ewGpuRebuild`). The stop after three lost devices a session left the screen black for good. Now: three in any three
+minutes, then a 20 s wait and one more build (twelve a session at most); each rebuild after the first takes a fifth off the near
+sheets' budget (floor 700 MB). The F3 line shows the true count.
+
+NOT CONFIRMED ON HIS PC YET: read the rows after 280 (`gs`, `vr[8]`, `ge`, load).
+
 ## ONE COPY A PICTURE + THE SECOND TRY (2026-12-16, mondo's PC: "its just all black")
 His lens in Disaster City: `DEVICE LOST: Out of memory (rebuilt 3x)`, 191 GPU errors, draw calls 0. His beacon rows 260-263: the card
 already reports "Out of Memory" in DOOR HQ's lobby at 1.8 GB of pictures + 0.25 GB of buffers, before and after THE NEAR SHEETS.

@@ -58445,7 +58445,7 @@ const ThreeRenderer = (function () {
         if (_ewGpuInfo.asked !== 'webgl' && !_ewGpu) s += ' — asked ' + _ewGpuInfo.asked + ' but ' + (_ewGpuInfo.why || 'the node lib did not load');
         if (_ewGpu && renderer && renderer.backend && renderer.backend.trackTimestamp) s += ' · GPU timestamps on';
         if (_ewGpu === 'webgpu' && _ewGpuInfo.limits) s += ' · ' + _ewGpuInfo.limits;
-        if (_ewGpuInfo.lost) s += ' · DEVICE LOST: ' + _ewGpuInfo.lost + (_ewGpuInfo.rebuilds ? ' (rebuilt ' + Math.min(3, _ewGpuInfo.rebuilds) + '×)' : '');
+        if (_ewGpuInfo.lost) s += ' · DEVICE LOST: ' + _ewGpuInfo.lost + (_ewGpuInfo.rebuilds ? ' (rebuilt ' + _ewGpuInfo.rebuilds + '×)' : '');
         if (_ewBun.marked.length) {
             s += ' · bundles ' + _ewBun.marked.length + ' groups, ' + _ewBun.objs + ' meshes (replayed, not in the draw count), ' + _ewBun.recRate + ' re-records/s';
             if (_ewBun.rpShow) { var rpS = _ewBun.rpShow; s += ' · refreshed ' + rpS.asked + ' of ' + rpS.all + ' a frame (awake ' + rpS.awake + ', turns ' + rpS.turn + ', woken ' + rpS.wokeN + ', firsts ' + rpS.reps + (rpS.repsSk ? ' (' + rpS.repsSk + ' more left out, their buffers already written)' : '') + ', whole groups ' + (rpS.asked - rpS.awake - rpS.turn - rpS.wokeN - rpS.reps) + '; quiet groups ' + rpS.quiet + ')'; }
@@ -59099,6 +59099,120 @@ const ThreeRenderer = (function () {
             U.upd++;
             if (c0 >= 0) _ewUboMark(U, s, pb.off + c0 * 4, pb.off + c1 * 4 + 4); else U.same++;
         };
+    }
+    /* ══ THE SHAPES IN A FEW BUFFERS (2026-12-16, mondo's PC, a Radeon RX 470 4 GB on Windows: Disaster City loaded for 260 s, lost
+       its device three times and stood black; "audit and diagnose what the fuck the problem is"). His own row (perf_beacons 279):
+       1.17 GB of pictures and 49,868 GPU buffers holding 0.29 GB, about 6 KB each (12,650 shapes, a buffer an attribute and one
+       for the index). On Windows Firefox draws through Direct3D 12, and there a buffer is PLACED IN ITS OWN SLOT OF AT LEAST 64 KB
+       (the placement alignment of a buffer; wgpu sets every buffer down that way), so those buffers took about 3.0 GB of the card
+       where the count said 0.29: the city asked for over 4 GB of a 4 GB card and every cut of the pictures before this one missed
+       it. Metal and Vulkan pack small buffers, which is why no other machine showed it.
+       Here every vertex and index buffer of up to EW_GEO_ITEM_MAX bytes is a RANGE of a big GPU buffer (slabs of 4 MB): three's
+       own code makes it, fills it, updates it and frees it as before, through a stand-in that names the slab and the range; a
+       draw binds the slab at the range's offset with the range's size (`setVertexBuffer` / `setIndexBuffer` take both). The same
+       bytes reach the same shaders: nothing is dropped, shrunk or drawn another way. A freed range joins its free neighbours and
+       is given out again; a slab with nothing in it is freed. A storage or indirect buffer, and one over the limit, keeps its
+       own GPU buffer. Old way: window.EW_NO_GEO_SLAB = true or ?ew_geo=own (read when the renderer is made). Counters:
+       ThreeRenderer.geoSlabs(), the beacon's `gs`. THE VIDEO MEMORY COUNT also keeps what the buffers cost at 64 KB a slot
+       (`bufCardMB`, the beacon's vr[8]). Viewer-local. ══ */
+    var EW_GEO_SLAB_BYTES = 4194304, EW_GEO_ITEM_MAX = 524288;
+    var _ewGeo = null;
+    function _ewGeoMap() { return (this._tmp = new ArrayBuffer(this.size)); }
+    function _ewGeoUnmap() { var t = this._tmp, G = this._ewG; this._tmp = null; if (t && !this.dead) G.qWrite.call(G.queue, this._ewGeo.gpu, this.off, t, 0, this.size); }
+    function _ewGeoDestroy() {
+        if (this.dead) return; this.dead = true;
+        var G = this._ewG, s = this._ewGeo, F = s.free, off = this.off, len = this.span;
+        G.live--; G.bytes -= len; s.live--;
+        if (s.dead) return;
+        /* the free list is [offset, length, ...] by offset: the range goes in at its place and joins a free neighbour on either side */
+        var lo = 0, hi = F.length >> 1;
+        while (lo < hi) { var mid = (lo + hi) >> 1; if (F[mid * 2] < off) lo = mid + 1; else hi = mid; }
+        var k = lo * 2;
+        if (k > 0 && F[k - 2] + F[k - 1] === off) { k -= 2; F[k + 1] += len; } else F.splice(k, 0, off, len);
+        if (k + 2 < F.length && F[k] + F[k + 1] === F[k + 2]) { F[k + 1] += F[k + 3]; F.splice(k + 2, 2); }
+        if (F[k + 1] > s.big) s.big = F[k + 1];
+        if (s.live === 0 && G.slabs.length > 1) {   // nothing left in it: the slab goes (with the late frees: a pass still open may name it)
+            var i = G.slabs.indexOf(s); if (i >= 0) G.slabs.splice(i, 1);
+            s.dead = true; G.freedSlabs++;
+            var r = G.r; (r._ew_freeLater || (r._ew_freeLater = [])).push(s.gpu);
+        }
+    }
+    function _ewGeoAlloc(G, n) {
+        var need = (n + 15) & ~15, S = G.slabs, s = null, off = -1;
+        for (var i = S.length - 1; i >= 0 && off < 0; i--) {
+            s = S[i]; if (s.big < need) continue;
+            var F = s.free, best = 0;
+            for (var k = 0; k < F.length; k += 2) {
+                var len = F[k + 1];
+                if (len >= need) { off = F[k]; if (len === need) F.splice(k, 2); else { F[k] += need; F[k + 1] = len - need; } break; }
+                if (len > best) best = len;
+            }
+            if (off < 0) s.big = best;   // (the true longest free run: this slab is passed by until a free makes a longer one)
+        }
+        if (off < 0) {
+            var gpu = G.create.call(G.dev, { label: 'ew_geo_slab_' + G.madeSlabs, size: EW_GEO_SLAB_BYTES, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.INDEX | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST });
+            s = { gpu: gpu, free: [need, EW_GEO_SLAB_BYTES - need], big: EW_GEO_SLAB_BYTES - need, live: 0, dead: false };
+            S.push(s); G.madeSlabs++; off = 0;
+        }
+        s.live++; G.live++; G.made++; G.bytes += need; if (G.bytes > G.peak) G.peak = G.bytes;
+        return { _ewGeo: s, _ewG: G, off: off, size: n, span: need, label: '', dead: false, _tmp: null, getMappedRange: _ewGeoMap, unmap: _ewGeoUnmap, destroy: _ewGeoDestroy };
+    }
+    /* a pass (or a recorded bundle) that binds a stand-in binds its slab at the range */
+    function _ewGeoPatchPass(P) {
+        if (!P || P._ewGeoP || typeof P.setVertexBuffer !== 'function') return;
+        var sv = P.setVertexBuffer, si = P.setIndexBuffer;
+        Object.defineProperty(P, '_ewGeoP', { value: true });
+        P.setVertexBuffer = function (slot, b, o, n) {
+            if (b && b._ewGeo !== undefined) { o = o | 0; return sv.call(this, slot, b._ewGeo.gpu, b.off + o, n === undefined ? b.size - o : n); }
+            return sv.apply(this, arguments);
+        };
+        P.setIndexBuffer = function (b, fmt, o, n) {
+            if (b && b._ewGeo !== undefined) { o = o | 0; return si.call(this, b._ewGeo.gpu, fmt, b.off + o, n === undefined ? b.size - o : n); }
+            return si.apply(this, arguments);
+        };
+    }
+    function _ewGpuGeoSlab(r) {
+        var B = r && r.backend, au = B && B.isWebGPUBackend && B.attributeUtils, dev = B && B.device, q = dev && dev.queue;
+        if (!au || !q || B._ewGeo !== undefined || typeof au.createAttribute !== 'function' || typeof GPUBufferUsage === 'undefined') return;
+        var off = false; try { off = !!window.EW_NO_GEO_SLAB || /[?&]ew_geo=own\b/.test(location.search); } catch (e) {}
+        if (off || typeof GPURenderPassEncoder === 'undefined') { B._ewGeo = null; _ewGeo = null; return; }
+        _ewGeoPatchPass(GPURenderPassEncoder.prototype);
+        if (typeof GPURenderBundleEncoder !== 'undefined') _ewGeoPatchPass(GPURenderBundleEncoder.prototype);
+        var qW = q.writeBuffer, create = dev.createBuffer;
+        var G = B._ewGeo = { r: r, dev: dev, queue: q, qWrite: qW, create: create, slabs: [], live: 0, made: 0, bytes: 0, peak: 0, raw: 0, rawBytes: 0, madeSlabs: 0, freedSlabs: 0 };
+        _ewGeo = G;
+        q.writeBuffer = function (buf, bo, data, dOff, size) {
+            if (buf && buf._ewGeo !== undefined) {
+                if (buf.dead) return;
+                var g = buf._ewGeo.gpu, o = buf.off + (bo | 0);
+                if (size !== undefined) return qW.call(this, g, o, data, dOff, size);
+                if (dOff !== undefined) return qW.call(this, g, o, data, dOff);
+                return qW.call(this, g, o, data);
+            }
+            return qW.apply(this, arguments);
+        };
+        var NOT = GPUBufferUsage.STORAGE | GPUBufferUsage.INDIRECT | GPUBufferUsage.UNIFORM | GPUBufferUsage.MAP_READ | GPUBufferUsage.MAP_WRITE | GPUBufferUsage.QUERY_RESOLVE;
+        var hook = function (d) {
+            var n = d ? d.size | 0 : 0;
+            if (d && d.mappedAtCreation === true && n > 0 && n <= EW_GEO_ITEM_MAX && (d.usage & NOT) === 0 && (d.usage & (GPUBufferUsage.VERTEX | GPUBufferUsage.INDEX)) !== 0) return _ewGeoAlloc(G, n);
+            G.raw++; G.rawBytes += n;
+            return create.apply(this, arguments);
+        };
+        var rawCA = au.createAttribute;
+        au.createAttribute = function () {
+            /* three makes the buffer inside: for the length of this call the device hands out a range (the size, the padding and the
+               fill stay three's own code) */
+            var had = Object.prototype.hasOwnProperty.call(dev, 'createBuffer'), prev = dev.createBuffer;
+            dev.createBuffer = hook;
+            try { return rawCA.apply(this, arguments); }
+            finally { if (had) dev.createBuffer = prev; else delete dev.createBuffer; }
+        };
+    }
+    function _ewGeoStats() {
+        var G = _ewGeo; if (!G) return null;
+        var fr = 0; for (var i = 0; i < G.slabs.length; i++) { var F = G.slabs[i].free; for (var k = 1; k < F.length; k += 2) fr += F[k]; }
+        var MB = function (b) { return Math.round(b / 104857.6) / 10; };
+        return { slabs: G.slabs.length, slabMB: MB(G.slabs.length * EW_GEO_SLAB_BYTES), ranges: G.live, rangeMB: MB(G.bytes), freeMB: MB(fr), peakMB: MB(G.peak), own: G.raw, ownMB: MB(G.rawBytes), made: G.made, slabsMade: G.madeSlabs, slabsFreed: G.freedSlabs };
     }
     /* THE TEAM OUTLINES (2026-10-14, mondo: the red / blue outlines "dont perfectly follow the perimeter of the model like
        they were before" on WebGPU). The model rim is an inverted hull masked by a per-unit stencil ref (see
@@ -64025,7 +64139,7 @@ const ThreeRenderer = (function () {
        never a scan: two numbers move per create / destroy. Read: ThreeRenderer.vram() (now + the high mark + the biggest names;
        a sheet with no name is listed by format and size); the perf beacon carries `vr`. WebGL has no such hook: there it stays
        empty. Off: ?ew_vram=0. */
-    var _ewVram = { on: false, tb: 0, tn: 0, bb: 0, bn: 0, cb: 0, peak: 0, peakT: 0, lab: {}, fmt: {}, fail: 0 };
+    var _ewVram = { on: false, tb: 0, tn: 0, bb: 0, bn: 0, b64: 0, cb: 0, peak: 0, peakT: 0, lab: {}, fmt: {}, fail: 0 };
     var _EW_VRAM_BPP = { r8unorm: 1, r8snorm: 1, r8uint: 1, r8sint: 1, rg8unorm: 2, r16float: 2, r16uint: 2, r16sint: 2, depth16unorm: 2, stencil8: 1,
         rgba8unorm: 4, 'rgba8unorm-srgb': 4, bgra8unorm: 4, 'bgra8unorm-srgb': 4, rgba8snorm: 4, rgba8uint: 4, rgba8sint: 4, rg16float: 4, r32float: 4, r32uint: 4, r32sint: 4,
         rgb10a2unorm: 4, rg11b10ufloat: 4, rgb9e5ufloat: 4, depth24plus: 4, depth32float: 4, 'depth24plus-stencil8': 4, 'depth32float-stencil8': 5,
@@ -64062,9 +64176,9 @@ const ThreeRenderer = (function () {
         dev.createBuffer = function (d) {
             var bu = cbuf.apply(this, arguments);
             try {
-                var b = +(d && d.size) || 0; V.bb += b; V.bn++; peakNow();
+                var b = +(d && d.size) || 0, b6 = Math.max(1, Math.ceil(b / 65536)) * 65536; V.bb += b; V.b64 += b6; V.bn++; peakNow();   // (b64: what Direct3D 12 sets aside, a slot of whole 64 KB steps a buffer: THE SHAPES IN A FEW BUFFERS)
                 var ds = bu.destroy, done = false;
-                bu.destroy = function () { if (!done && (V.gen | 0) === gen0) { done = true; V.bb -= b; V.bn--; } return ds.apply(this, arguments); };
+                bu.destroy = function () { if (!done && (V.gen | 0) === gen0) { done = true; V.bb -= b; V.b64 -= b6; V.bn--; } return ds.apply(this, arguments); };
             } catch (e) { V.fail++; }
             return bu;
         };
@@ -64074,7 +64188,7 @@ const ThreeRenderer = (function () {
         if (!V.on) return null;
         var labs = Object.keys(V.lab).map(function (k) { return [k, MB(V.lab[k])]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, top || 12);
         var fmts = Object.keys(V.fmt).filter(function (k) { return V.fmt[k] > 0; }).map(function (k) { return [k, MB(V.fmt[k])]; }).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 8);
-        return { texMB: MB(V.tb), tex: V.tn, bufMB: MB(V.bb), buf: V.bn, compressedMB: MB(V.cb), peakMB: MB(V.peak), peakAt: V.peakT, top: labs, formats: fmts };
+        return { texMB: MB(V.tb), tex: V.tn, bufMB: MB(V.bb), buf: V.bn, bufCardMB: MB(V.b64), compressedMB: MB(V.cb), peakMB: MB(V.peak), peakAt: V.peakT, top: labs, formats: fmts };
     }
     function _ewGpuCoreShim() {
         var gpu = (typeof navigator !== 'undefined') ? navigator.gpu : null;
@@ -64867,6 +64981,7 @@ const ThreeRenderer = (function () {
             try { _ewGpuNearestGrad(r); } catch (e) {}
             _ewGpuOneWrite(r);
             try { _ewGpuUboSlab(r); } catch (e) { console.warn('[ThreeRenderer] node renderer: every piece keeps its own value buffer', e); }   // THE VALUES IN ONE BUFFER
+            try { _ewGpuGeoSlab(r); } catch (e) { console.warn('[ThreeRenderer] node renderer: every shape keeps its own GPU buffers', e); }   // THE SHAPES IN A FEW BUFFERS
             _ewGpuInterleaveFix(r);
             try { _ewKeepSetup(r); } catch (e) { console.warn('[ThreeRenderer] node renderer: the kept shaders failed', e); }
             try { _ewScSetup(r); } catch (e) { console.warn('[ThreeRenderer] node renderer: the shader cache failed', e); }
@@ -64925,15 +65040,31 @@ const ThreeRenderer = (function () {
        waking from sleep); three then refuses every draw and the board stays black. The board renderer is rebuilt on the same
        canvas with a new device: the scenes, materials, geometry and textures are plain objects that the new renderer uploads
        again on its first frames; the post chain drops its pipelines (ThreePost.swapRenderer); the frame loop moves over; the
-       bundles set up again. Three rebuilds a session at most (a device that keeps dying is a broken GPU: ?ew_gpu=webgl). The
+       bundles set up again. Three rebuilds in three minutes, then a 20 s wait and another (NEVER LEFT BLACK, below). The
        old renderer is not disposed: its dispose would fire 'dispose' on the shared textures and free the new copies. The WebGL
        2 backend waits for the browser's own context restore. Console: ThreeRenderer.gpuRebuild() runs it by hand. */
     function _ewGpuRebuild(old) {
         if (!old || old !== renderer || old._ew_dead || !canvas) return false;
         var n = _ewGpuInfo.rebuilds = (_ewGpuInfo.rebuilds || 0) + 1;
-        if (n > 3) {
-            console.error('[ThreeRenderer] the GPU device was lost ' + n + ' times — not rebuilding again (reload, or ?ew_gpu=webgl for the classic renderer)');
-            try { if (typeof window._ewGpuFailed === 'function') window._ewGpuFailed('device lost ' + n + ' times', false); } catch (x) {}   // Auto: the next load draws classic
+        /* NEVER LEFT BLACK (12-16, mondo's PC: the city lost its device three times under the load card, the game then stopped
+           drawing for good: "everything is still black except for like the minimap"). The three-a-session stop is now three in
+           any three minutes, and a stop is a wait, not the end: 20 s later the renderer is built once more (twelve a session
+           at the very most). Each rebuild also takes a fifth off the near sheets' budget, so the room that comes back asks the
+           card for less than the one that was lost (far things hold lower levels of their own pictures; nothing is removed). */
+        var nowL = Date.now(), LA = _ewGpuInfo.lostAt || (_ewGpuInfo.lostAt = []);
+        LA.push(nowL); while (LA.length && nowL - LA[0] > 180000) LA.shift();
+        try { if (n > 1) NS.budgetMB = Math.max(700, Math.round(NS.budgetMB * 0.8)); } catch (eNb2) {}
+        if (LA.length > 3 || n > 12) {
+            if (n > 12) {
+                console.error('[ThreeRenderer] the GPU device was lost ' + n + ' times — not rebuilding again (reload, or ?ew_gpu=webgl for the classic renderer)');
+                try { if (typeof window._ewGpuFailed === 'function') window._ewGpuFailed('device lost ' + n + ' times', false); } catch (x) {}   // Auto: the next load draws classic
+                return false;
+            }
+            if (!_ewGpuInfo.retryT) {
+                console.warn('[ThreeRenderer] the GPU device was lost ' + LA.length + ' times in three minutes: the renderer is built again in 20 s');
+                _ewGpuInfo.rebuilds = n - 1;
+                _ewGpuInfo.retryT = setTimeout(function () { _ewGpuInfo.retryT = 0; _ewGpuInfo.lostAt = []; _ewGpuRebuild(old); }, 20000);
+            } else _ewGpuInfo.rebuilds = n - 1;
             return false;
         }
         old._ew_dead = true;
@@ -64956,7 +65087,7 @@ const ThreeRenderer = (function () {
         renderer = r;
         /* THE COUNT STARTS AGAIN (12-16, mondo's rows 264-278: 3.6 GB / 6,120 pictures / 247,338 buffers counted after three rebuilds, three
            devices' worth): what the lost device held is gone with it, so THE VIDEO MEMORY COUNT (and the budget that reads it) starts from nothing */
-        try { _ewVram.gen = (_ewVram.gen | 0) + 1; _ewVram.tb = 0; _ewVram.tn = 0; _ewVram.bb = 0; _ewVram.bn = 0; _ewVram.cb = 0; _ewVram.lab = {}; _ewVram.fmt = {}; } catch (eVr) {}
+        try { _ewVram.gen = (_ewVram.gen | 0) + 1; _ewVram.tb = 0; _ewVram.tn = 0; _ewVram.bb = 0; _ewVram.b64 = 0; _ewVram.bn = 0; _ewVram.cb = 0; _ewVram.lab = {}; _ewVram.fmt = {}; } catch (eVr) {}
         _ewBun.setup = false; _ewBun.epoch++;
         try { if (ThreePost && ThreePost.swapRenderer) ThreePost.swapRenderer(r); } catch (e) { console.warn('[ThreeRenderer] post swap failed', e); }
         _shadowsDirty = true;
@@ -68538,7 +68669,8 @@ const ThreeRenderer = (function () {
             try { if (_asTexFail.n) out.tf = [_asTexFail.n, _asTexFail.healed, _asTexFail.lost, _asTexFail.why]; } catch (eTfB) {}   // THE SECOND TRY: [refused, healed, lost, the first reason]
             try { var SHs = _ewShareStats(); if (SHs.on) out.sh = [SHs.sharedNow, SHs.savedMB, SHs.joined, SHs.left]; } catch (eShB) {}   // ONE COPY A PICTURE: [wearers on another's copy now, MB not sent twice, joins, leaves]
             try { var NSs = _nsStats(); if (NSs.on) out.ns = [NSs.owners, NSs.sheets, NSs.held, NSs.pinned, NSs.ups, NSs.downs, NSs.copies, NSs.slices, NSs.fails, NSs.bunAll, NSs.ms, NSs.step, NSs.sent]; } catch (eNsB) {}   // THE NEAR SHEETS: owners, sheets listed, held low, pinned, ups, downs, level copies, level slices, fails, whole re-records, ms, budget step, MB sent by kind
-            try { var VR = _ewVramRead(3); if (VR) out.vr = [VR.texMB, VR.tex, VR.bufMB, VR.buf, VR.compressedMB, VR.peakMB, VR.top.map(function (x) { return x[0].slice(0, 32) + ' ' + x[1]; }).join(' · '), VR.formats.slice(0, 3).map(function (x) { return x[0] + ' ' + x[1]; }).join(' · ')]; } catch (eVr) {}   // THE VIDEO MEMORY COUNT: textures MB, n, buffers MB, n, compressed MB, high mark MB, biggest names, formats
+            try { var VR = _ewVramRead(3); if (VR) out.vr = [VR.texMB, VR.tex, VR.bufMB, VR.buf, VR.compressedMB, VR.peakMB, VR.top.map(function (x) { return x[0].slice(0, 32) + ' ' + x[1]; }).join(' · '), VR.formats.slice(0, 3).map(function (x) { return x[0] + ' ' + x[1]; }).join(' · '), VR.bufCardMB]; } catch (eVr) {}
+            try { var GS = _ewGeoStats(); if (GS) out.gs = [GS.slabs, GS.ranges, GS.rangeMB, GS.freeMB, GS.own, GS.ownMB]; } catch (eGs) {}   // THE SHAPES IN A FEW BUFFERS   // THE VIDEO MEMORY COUNT: textures MB, n, buffers MB, n, compressed MB, high mark MB, biggest names, formats
             if (_ewGpuInfo.errN || _ewBun.offErr) out.ge = [_ewGpuInfo.errN | 0, _ewBun.offErr ? 1 : 0, String(_ewGpuInfo.firstError || '').slice(0, 220), String(_ewGpuInfo.lastError || '').slice(0, 220)];
             if (_gp.frames > 0) { var gpF = _gp.frames, gpL = []; for (var gk in _gp.acc) gpL.push([gk, Math.round(_gp.acc[gk] / gpF * 100) / 100, Math.round(_gp.n[gk] / gpF * 10) / 10]); gpL.sort(function (a, b) { return b[1] - a[1]; }); out.gp = [gpF].concat(gpL.slice(0, 14)); }   // THE GPU'S SIDE BY PASS
             if (B.gw0) { var gwN = _pbGpu.n - B.gw0[1]; if (gwN) out.gw = [Math.round((_pbGpu.sum - B.gw0[0]) / gwN * 10) / 10, gwN, Math.round(_pbGpu.worst)]; }   // THE GPU'S SIDE
@@ -128629,7 +128761,8 @@ const ThreeRenderer = (function () {
            'res:0' (game) | 'res:1' | 'res:1.5' | 'res:native'. snapshot() = the last half-second's numbers; text() = Copy's text. */
         /* WEBGPU_PLAN W0: which renderer draws the board (?ewdiag=1 and the F3 lens print it) */
         gpuStatus: function () { return _ewGpuStatus(); },
-        vram: function (top) { return _ewVramRead(top); },   // THE VIDEO MEMORY COUNT
+        vram: function (top) { return _ewVramRead(top); },
+        geoSlabs: function () { return _ewGeoStats(); },   // THE SHAPES IN A FEW BUFFERS   // THE VIDEO MEMORY COUNT
         sharedSheets: function () { return _ewShareStats(); },   // ONE COPY A PICTURE
         texFails: function () { return { refused: _asTexFail.n, healed: _asTexFail.healed, lost: _asTexFail.lost, why: _asTexFail.why }; },   // THE SECOND TRY
         oneSheet: function () { return _osStats(); },   // THE ONE SHEET
