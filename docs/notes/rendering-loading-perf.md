@@ -5958,6 +5958,12 @@ before the card is full). Plan every room for under ~1.5 GB of pictures.
   beside 240 MB of loose 1024 sheets, every sign strip size twice), the same `calm/*.png` file loaded as 2-4 separate Sources,
   hundreds of code-drawn sign canvases, 78,096 buffers = 431 MB. The next cuts are there (about 300 MB of stack twins first).
   `playtest_near.js --q='&ew_vram_mb=1300'` adds to the page's address.
+- **THE STACK'S TWINS, TRIED AND NOT SHIPPED (12-16):** freeing the loose GPU copy of a sheet that stands in a stack took 3 MB off.
+  Counted (a probe: every texture a live-joined piece wears as `map`, and who else wears it): 752 such sheets on the card =
+  539 MB; 564 of them (473 MB) are ALSO worn loose, by `hq_arch` pieces as `emissiveMap`, by `hq_batch` meshes as their own
+  `map`, by `hq_edge_land`; only 188 (67 MB) are worn by joined pieces alone. So the stack is not the waste; the waste is that
+  these sheets are UNCOMPRESSED (rgba8, 5.3 MB a 1024 sheet; BC7 would be 1.3 MB). The city's real next cut = KTX2 copies of
+  the loose `calm/*.png`, `textures/*.png`, `urban/*.png` sheets (and a compressed stack), which is the streaming thread's job.
 
 ## THE STREAMED WORLD, STEP 1: EVERY BIG SHEET HAS ITS GPU COPY (2026-12-16, mondo: "why the fuck load the entire fucking world ... fix for the entire game"; "dont fuck with my game")
 The game-wide plan (five steps: GPU copies of big sheets, the small sheets + creator files, pictures by distance in every zone, the
