@@ -11263,3 +11263,13 @@ The check of THE FRAME METER (docs/notes/rendering-loading-perf.md "THE FRAME ME
   counter's text, F3's lines, the beacon's line, then a 3.5 s busy loop and a 3.5 s faked hidden tab. Picture `shots/meter/f3.png`.
 - `node playtest_meter.js --walk[=<room>]`: a walked room's load (held callbacks), then the cap saved at 30 and off.
 The cloud draws 4-5 pictures a second (llvmpipe), so the cap skips little there: the COUNTS agreeing is the check, never the rate.
+
+## THE NEAR SHEETS' PROBE (2026-12-16) — playtest_near.js
+- `EW_PROBE_GL=webgpu node playtest_near.js [room] --out=shots/near` (needs `npm start`): a big room drawn on WebGPU, four spots
+  (arrival, a prop chunk from far, the same from near, inside a building), a picture each + `ThreeRenderer.vram()` and
+  `nearSheets()`; writes `spots.json`. Then the old way IN A PAGE OF ITS OWN: add `--off --spots=shots/near/spots.json`
+  (`?ew_near=0`; switching in one page sends 400 sheets whole at once and the cloud page dies).
+- About 11 minutes a run in the cloud. NEVER edit a game .js while a probe page is open: the page re-reads its scripts and
+  covers itself with CODE MISMATCH (the numbers stay true, the pictures are lost).
+- A DOOR HQ -> city session (`playtest_perf.js central_egress --nodraw --eval="window._hqEnter({from:'walk',room:'site_prebuilt_downtown_streets'})" --settle=420000`,
+  `EW_LIVE_LOG=1` for a timeline printed by a `setInterval` in the eval) dies about 300 s in: the page's own JS heap passes 5 GB.
