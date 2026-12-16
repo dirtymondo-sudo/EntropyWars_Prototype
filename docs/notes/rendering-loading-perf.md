@@ -5881,3 +5881,38 @@ ready never set: the warm-up under the card has no time limit and each of its fr
   sheet whole again (the proof's switch); `nearSheets('spots')`. Off: `?ew_near=0`, `window.EW_NO_NEAR_SHEETS`, `EW_NO_SHEET_SWEEP`.
 - Probe: `playtest_near.js` (the same spots with the near sheets on and off, the memory both ways).
 - NOT merged: PR #2999 (a `?ew_tex=512` switch that shrinks sheets: against mondo's rule, nothing is shrunk).
+### THE FREES UNDER THE CARD + SMALL FIRST + THE COUNT SEES THE LATE FREE (same day, later: the traced DOOR HQ -> city session)
+- **THE ROOT OF HIS OUT OF MEMORY.** three's texture destroy is deferred to "the next frame's first render" (`_ew_freeLater`,
+  drained by `_ewGpuFreeLater` in the outer render). Under a load card NO frame renders, so every picture the left room gave
+  back stayed on the card for the whole load of the next room: DOOR HQ's 1.66 GB sat beside all of the city's own. `_hqGateTick`
+  (between frames, under the card) now destroys the whole queue. Traced: leaving DOOR HQ the card goes 1,701 -> 110 MB at once;
+  the city then builds from there (about 1.15 GB of pictures when the cloud page ended), where the same session passed 3.2 GB.
+- **THE COUNT WAS WRONG TOO.** `_ewVramWrap` hangs its own `destroy` on each GPU texture; the late-free wrapper wrote over it,
+  so a freed picture never left `ThreeRenderer.vram()` / the beacon's `vr` (it only ever grew). The late free now runs whatever
+  destroy the texture carried. Every `vr` number before token 20261216-near-01 overstates what was held after any room change.
+- **SMALL FIRST** (`_nsProvK` / `_nsProvEnd`, off `window.EW_NO_SMALL_FIRST`): a big room's pieces are drawn under its card as
+  they join, so each sheet went up whole before the room's one read; until that read a sheet goes up from its lowest kept level,
+  then the read sends near ones whole and anything no list holds goes back whole. Counts `prov`, `provBack` in `nearSheets()`.
+- **A third sweep** when the big room stands (`_nsSwept2`). Dev: `window.EW_NS_TRACE` + `ThreeRenderer.nearSheets('unworn')`
+  (the pictures on the card nothing in the walked room wears, by the scene that sent them; a whole walk, never on a timer in play).
+- The cloud cannot finish a DOOR HQ -> city session: the PAGE's own memory passes 5 GB of JS heap about 300 s in and the
+  container kills it (not the GPU). A city entered straight finishes. Not looked into here.
+
+## THE STREAMED WORLD, STEP 1: EVERY BIG SHEET HAS ITS GPU COPY (2026-12-16, mondo: "why the fuck load the entire fucking world ... fix for the entire game"; "dont fuck with my game")
+The game-wide plan (five steps: GPU copies of big sheets, the small sheets + creator files, pictures by distance in every zone, the
+budget, files by distance): https://claude.ai/artifact/QduBu7YU8yVFfs8opbKVir. Nothing is deleted, shrunk or repainted in any step.
+- **THE CENSUS** (project files `world-streaming/census.js`, no downloads: it range-reads the JSON chunk and each image's header of the
+  copy `_asResolve` would pick for every GLB in ASSET_MANIFEST.json; `census_before.json` / `census.json`): 3,265 files, 5,231
+  pictures. Before: 2,112 KTX2 (3.5 GB on the card), 715 uncompressed of 1024 px and up (10.5 GB), 2,404 smaller (1.7 GB); all of it
+  on the card at once would be 15.8 GB. A copy with WebP sheets is small to download and full RGBA on the card.
+- **THE FIX**: `find-unoptimized.js --fix --gpu --redo --keys <296 files>` = every non-creator file with an uncompressed sheet of
+  1024 px or more (223 props, 47 unit files, 12 pack files, 8 flora, 4 animation libraries, gear, an animal), the tool's standard
+  setting, each copy through `--check`, uploaded to `Assets/opt/`, `alt` rows in the manifest. 294 KTX2 copies; 2 failed the check
+  and got the lossless repack (still RGBA). After: 2,769 KTX2, 9.7 GB if all were on the card (from 15.8).
+- **Proof** (three 0.186.1, original on top, the copy below, BC7 picked): project files `world-streaming/step1_*.png`
+  (`shot.js <out> <zoom> <keys…>` + `page.html` make them for any key).
+- **Left for step 2**: the creator's wear + hair (2.75 + 0.56 GB; `_ktxNoCompress` refuses KTX2 there and the lossless pass keeps
+  their custom attributes byte-exact, so they need a copy that changes the pictures only), JPEG sheets inside files the optimizer
+  kept, and the small sheets (PSX packs: to be compared close up before any ship, `--ktx2 uastc` is the sharper setting).
+- Lanes: the Disaster City load thread builds THE NEAR SHEETS (a sheet's top level by the camera's distance to its prop chunk) in
+  three-renderer.js; step 3 extends that to every zone rather than build a second one.
