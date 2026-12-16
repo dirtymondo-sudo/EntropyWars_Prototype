@@ -6027,3 +6027,15 @@ budget, files by distance): https://claude.ai/artifact/QduBu7YU8yVFfs8opbKVir. N
   arrays built from the .png pictures: a compressed stack can be built from the twins' blocks), 141 urban sheets 11 MB.
 - **A probe trap**: `playtest_near.js`'s `prop_far` spot in Came A Lot is outside the map; after it the next view is empty and
   white. It is the probe, not the game (the city thread drew the castle whole on the DOOR HQ route).
+
+## THE COMPRESSED STACK (2026-12-16, the streamed world; three-renderer.js `_hqStackBc`, in the sheet stack)
+- **What**: the sheet stack of the 1024 px ground sheets was an rgba8 array filled from the .png pictures (13 layers a stack, two
+  stacks, 139 MB in Disaster City). Sheets that have a twin (THE SHEET COPIES) now stand in a stack of their own, a
+  `THREE.CompressedArrayTexture` whose levels are the twins' blocks one after the other, sent by three's own upload: 26 layers in
+  ONE stack, 35 MB (the 96 MB split no longer cuts it in two). `_hqStackKey` carries `,bc<format>:<levels>` so twin sheets never
+  share a stack with plain ones; `_hqStackFill` copies nothing for it; a device rebuild re-sends it from its own blocks.
+- **Numbers (cloud, headless WebGPU, DOOR HQ then the city)**: Disaster City's pictures 1,478 MB with both off, 1,229 MB with the
+  sheet copies + this. Proof picture `/mnt/project-files/world-streaming/city_sheet_copies_on_top_off_bottom.png`.
+- Off: `window.EW_HQ_NO_BC_STACK` before the room (the plain stack), or `?ew_sheetcopy=0` (no twins at all).
+- `_ewScTexSig` (the shader cache's stand-in sheets) now leaves a compressed array alone, as it does a data array.
+- **Left**: the sign-strip stacks and the 666 code-drawn canvases (304 MB) are painted in code: no twin can exist for them.
