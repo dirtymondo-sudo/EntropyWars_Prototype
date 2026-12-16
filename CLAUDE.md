@@ -217,6 +217,7 @@ Never deliver patches, diffs or loose files in place of the merged PR + upload (
 - `bake-map.js` (2026-11-16): THE MAP REMAKE: every plot-built room's ground -> `Assets/ui/map/<room>.png` (one pixel a square) + data.js HQ_ZONE_MAP (zone places, districts, the city's plots). Rerun for a room whose heights changed, then `--put` its picture. Notes: ui-menus-audio.md "THE MAP REMAKE".
 - `grow-room.js` (2026-10-28): `node grow-room.js <prebuilt_site | room id…> [--k 2] [--dry-run]` grows a room ×k in plan for
   the 3.5 m squares (props real size, kept with their walls/tables) and compares its lattice. Notes: maps-terrain-battle.md "2× EVERYWHERE".
+- `bake-sheet-copies.js` (2026-12-16): `node bake-sheet-copies.js <out dir> [--only <name>]` writes the GPU-compressed twin of each loose 1024 px sheet (calm ground, DOOR HQ walls); a new such sheet gets its twin in the same PR. Notes: rendering-loading-perf.md "THE SHEET COPIES".
 - `find-unoptimized.js` (2026-11-29): THE OPTIMIZE CHECK, lists every game-named GLB on R2 with no optimized copy; `--fix` makes, checks, uploads
   and lists them (RULE #1f). Notes: models-assets.md "THE OPTIMIZE CHECK".
 - `optimize-assets.js` / `manifest-assets.js` (2026-09-27, OPEN_WORLD_PLAN Phase 9): `npm run optimize -- <dir>` writes

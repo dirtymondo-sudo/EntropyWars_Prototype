@@ -2639,6 +2639,67 @@ const ThreeRenderer = (function () {
     }
     function _ktxNoCompress(url) { var k = _asKey(url); if (k != null) _ktxCpuRead[k] = 1; }
     function _ktxStats() { return { loader: !!_ktx.loader, fmt: _ktx.fmt, off: _ktx.loader ? '' : (_ktx.why || (_ktx.tried ? 'failed' : 'not loaded')), files: _asMan ? _asMan.ktx || 0 : 0 }; }
+    /* ══ THE SHEET COPIES (2026-12-16, the streamed world; Disaster City on mondo's 4 GB card) ═══════════════════════════════════════
+       A loose ground / wall sheet (a .png the game loads by itself: the calm sheets, DOOR HQ's walls) sat on the card UNCOMPRESSED,
+       5.3 MB a 1024 px sheet, and the city wears fifty of them. bake-sheet-copies.js writes a GPU-compressed twin of the SAME picture
+       (KTX2 / UASTC, with its own levels; Assets/opt/sheets/, found by its name: `_shcKey`). On the WebGPU renderer the loader (textureLoader.load) fetches
+       the .png AND its twin; the Texture is the same plain Texture with the same picture in `image` (everything that reads pixels,
+       draws it on a canvas or stacks it reads the original, unchanged), and only at the moment three SENDS it to the card does it
+       wear the twin's blocks (`_shcInstall`: the upload hook, a swap for that one call). BC7 on a desktop card: 1.3 MB.
+       No twin, no transcoder, another renderer, a sheet darkened or resized at its load: the .png goes up as before. The twin is the
+       file's own way up, which is what the card holds for a sheet decoded as a bitmap (the walk); an <img> sent with flipY keeps its .png.
+       Count: ThreeRenderer.sheetCopies(). Off: ?ew_sheetcopy=0 / window.EW_NO_SHEET_COPIES. ══ */
+    var _shc = { byUrl: {}, got: 0, raw: 0, fails: 0, sends: 0, asked: 0 };
+    function _shcOff() { try { return !!window.EW_NO_SHEET_COPIES || /[?&]ew_sheetcopy=0\b/.test(location.search); } catch (e) { return false; } }
+    function _shcKey(key) { return 'Assets/opt/sheets/' + String(key).replace(/^Assets\//, '').replace(/\.(png|jpe?g|webp)$/i, '').replace(/[^A-Za-z0-9._-]+/g, '__') + '.ktx2'; }
+    function _shcUrlOf(url) {
+        var W = _shc.why || (_shc.why = {});
+        if (_shcOff()) return null;
+        if (!_asMan) { W.noList = (W.noList | 0) + 1; return null; }
+        if (!(_ewGpu && renderer && renderer.isWebGPURenderer && renderer.backend && renderer.backend.isWebGPUBackend)) { W.notGpu = (W.notGpu | 0) + 1; return null; }
+        var k = _asKey(url); if (k == null || !/\.png$/i.test(k)) { W.notPng = (W.notPng | 0) + 1; return null; }
+        var ck = _shcKey(k); if (!_asMan.files[ck]) { W.noTwin = (W.noTwin | 0) + 1; return null; }
+        return _asNetUrl(_asMan.base + ck);
+    }
+    function _shcGet(cu, cb) {
+        var E = _shc.byUrl[cu];
+        if (E) { if (E.done) cb(E.rec); else E.cbs.push(cb); return; }
+        E = _shc.byUrl[cu] = { done: false, rec: null, cbs: [cb] }; _shc.asked++;
+        var fin = function (rec) { E.done = true; E.rec = rec; var c = E.cbs; E.cbs = null; for (var i = 0; i < c.length; i++) { try { c[i](rec); } catch (e) {} } };
+        _ktxWanted = true;
+        var go = function () {
+            var kl = null; try { kl = _ktxLoader(); } catch (e) {}
+            if (!kl) { _shc.fails++; return fin(null); }
+            try {
+                kl.load(cu, function (ct) {
+                    try {
+                        var m0 = ct && ct.mipmaps && ct.mipmaps[0];
+                        if (!ct || !ct.isCompressedTexture || !m0 || !m0.data || ct.format === THREE.RGBAFormat) { _shc.raw++; try { if (ct) ct.dispose(); } catch (x) {} return fin(null); }   // (no block format here: the .png as before)
+                        _shc.got++; fin({ format: ct.format, mipmaps: ct.mipmaps, w: m0.width | 0, h: m0.height | 0 });
+                    } catch (e) { _shc.fails++; fin(null); }
+                }, undefined, function () { _shc.fails++; fin(null); });
+            } catch (e) { _shc.fails++; fin(null); }
+        };
+        try { _ktxWait().then(go, go); } catch (e) { go(); }
+    }
+    function _shcInstall(r) {
+        var T = r && r._textures, B = r && r.backend;
+        if (!T || T._ewShc || !B || !B.isWebGPUBackend || typeof T.updateTexture !== 'function') return;
+        T._ewShc = true;
+        var ut = T.updateTexture, RGBA = THREE.RGBAFormat, UB = THREE.UnsignedByteType;
+        T.updateTexture = function (texture) {
+            var bc = texture && texture.source && texture.source._ew_bc;
+            if (!bc) return ut.apply(this, arguments);
+            var td = this.get(texture);
+            if ((td.initialized === true && td.version === texture.version) || texture.isCompressedTexture || (texture.flipY !== false && !(typeof ImageBitmap !== 'undefined' && texture.image instanceof ImageBitmap)) || texture.premultiplyAlpha || texture.format !== RGBA || texture.type !== UB ||
+                (texture.mipmaps && texture.mipmaps.length) || !texture.image || (texture.image.width | 0) !== bc.w || (texture.image.height | 0) !== bc.h || _shcOff()) return ut.apply(this, arguments);
+            var f = texture.format, m = texture.mipmaps, g = texture.generateMipmaps;
+            texture.isCompressedTexture = true; texture.format = bc.format; texture.mipmaps = bc.mipmaps; texture.generateMipmaps = false;
+            try { _shc.sends++; return ut.apply(this, arguments); }
+            finally { delete texture.isCompressedTexture; texture.format = f; texture.mipmaps = m; texture.generateMipmaps = g; }
+        };
+    }
+    function _shcStats() { return { on: !_shcOff(), plain: _shc.why || {}, asked: _shc.asked, got: _shc.got, raw: _shc.raw, fails: _shc.fails, sends: _shc.sends }; }
     _asWireMeshopt();
     try { if (typeof window !== 'undefined' && typeof document !== 'undefined') _asManLoad(); } catch (e) {}
     /* ══ THE BVH (RENDERER_PLAN.md R4, 2026-10-02) ══════════════════════════════════════════════════════════════════════════
@@ -3505,8 +3566,17 @@ const ThreeRenderer = (function () {
         if (THREE.RGBFormat !== undefined) tex.format = (isJPEG && !_ewGpu) ? THREE.RGBFormat : THREE.RGBAFormat;   // (11-22) the node renderer has no 8-bit RGB: _ewGpuSafeTextures
         var rec = _alTrack('texture', u);   // THE ASSET LEDGER: a gate waits for this sheet
         tex._ew_alRec = rec;
-        function landed(img) {
-            img = _ewWhiteGuard(u, img, tex);   // THE WHITE SHEETS (2026-11-03): a near-white sheet darkened once, before it is drawn
+        /* THE SHEET COPIES: the sheet's GPU-compressed twin is asked for beside the .png; the sheet lands when both are in */
+        var shcU = null, shcRec, shcWait = null;
+        try { shcU = _shcUrlOf(String(url)); } catch (eSc) { shcU = null; }
+        if (shcU) _shcGet(shcU, function (r) { shcRec = r || null; if (shcWait) { var w = shcWait; shcWait = null; w(); } });
+        function landed(img0) {
+            var img = _ewWhiteGuard(u, img0, tex);   // THE WHITE SHEETS (2026-11-03): a near-white sheet darkened once, before it is drawn
+            if (shcU && shcRec === undefined && img === img0) { shcWait = function () { landed2(img, true); }; return; }
+            landed2(img, img === img0);
+        }
+        function landed2(img, same) {
+            if (shcU && shcRec && same && (img.width | 0) === shcRec.w && (img.height | 0) === shcRec.h) { try { tex.source._ew_bc = shcRec; } catch (eSb) {} }
             tex.image = img; tex.needsUpdate = true;
             try { if (typeof _lowSheetCap === 'function') _lowSheetCap(tex, _LOOSE_TEX_LOW_CAP); } catch (e) {}   // THE PHONE'S LOOSE SHEETS (2026-11-20): Low mode only
             if (onLoad) { try { onLoad(tex); } catch (e) { console.warn('[ThreeRenderer] texture onLoad threw', e); } }
@@ -64682,7 +64752,7 @@ const ThreeRenderer = (function () {
         r.clear = function () { if (!this.initialized) return; return rawClear.apply(this, arguments); };
         _ewGpuSafeBuffers(r);
         _ewGpuSafeBindings(r);
-        try { _ewGpuSafeTextures(r); } catch (e) {}
+        try { _ewGpuSafeTextures(r); } catch (e) {} try { _shcInstall(r); } catch (e) {}
         try { _ewGpuNearestGrad(r); } catch (e) {}
         _ewGpuDepthOnlyViews(r);   // THE TEAM OUTLINES: the scene pass's depth-stencil texture, sampled by its depth only
         /* THE SHARED SHADOW DEPTH (W5a, 2026-10-04, mondo: "the transition from exploration to battle is still really laggy"):
@@ -64793,7 +64863,7 @@ const ThreeRenderer = (function () {
             _ewGpuSafeBindings(r);
             try { _ewShHealSetup(r); } catch (e) { console.warn('[ThreeRenderer] node renderer: the shadow heal failed', e); }
             try { _ewBlameSetup(r); } catch (e) {}
-            try { _ewGpuSafeTextures(r); } catch (e) {}
+            try { _ewGpuSafeTextures(r); } catch (e) {} try { _shcInstall(r); } catch (e) {}
             try { _ewGpuNearestGrad(r); } catch (e) {}
             _ewGpuOneWrite(r);
             try { _ewGpuUboSlab(r); } catch (e) { console.warn('[ThreeRenderer] node renderer: every piece keeps its own value buffer', e); }   // THE VALUES IN ONE BUFFER
@@ -128524,6 +128594,7 @@ const ThreeRenderer = (function () {
         sharedSheets: function () { return _ewShareStats(); },   // ONE COPY A PICTURE
         texFails: function () { return { refused: _asTexFail.n, healed: _asTexFail.healed, lost: _asTexFail.lost, why: _asTexFail.why }; },   // THE SECOND TRY
         oneSheet: function () { return _osStats(); },   // THE ONE SHEET
+        sheetCopies: function () { return _shcStats(); },   // THE SHEET COPIES
         nearSheets: function (on) {
             if (on === 'spots') {   // (the proof probe: where the sheets held lowest stand, in metres)
                 var U = _hqUnits(), out = [];

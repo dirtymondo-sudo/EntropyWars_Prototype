@@ -6000,3 +6000,30 @@ budget, files by distance): https://claude.ai/artifact/QduBu7YU8yVFfs8opbKVir. N
   (the far view is black both ways). Picture `/mnt/project-files/world-streaming/camelot_jumps_share_on_top_off_bottom.png`.
 - **His card's real limit (beacon rows 260-263)**: out of memory at 1.8 GB pictures + 0.25 GB buffers: plan every room under
   about 1.5 GB of pictures, not 2.5-3 GB.
+
+## THE SHEET COPIES (2026-12-16, the streamed world; three-renderer.js `_shc*`, tool `bake-sheet-copies.js`)
+- **What**: a loose sheet (a .png the game loads by itself through `textureLoader.load`: the calm ground / wall sheets, DOOR HQ's
+  walls) sat on the card uncompressed, 5.3 MB a 1024 px sheet. `node bake-sheet-copies.js <out dir>` writes a KTX2 / UASTC twin of
+  the SAME picture with its own levels (`Assets/opt/sheets/<path with __>.ktx2`, 71 sheets: 64 calm + 7 DOOR HQ `hq60_*`), uploaded
+  with `node sync-zip.js --put` (which writes the ASSET_MANIFEST.json rows). The game finds a twin by its name alone (`_shcKey`):
+  a manifest row for that key = a twin exists. The .png is never changed and is still loaded.
+- **How it goes up**: `textureLoader.load` asks for the twin beside the .png and lands the sheet when both are in (the room's gate
+  waits for both). The Texture stays a plain Texture with the picture in `image` (canvases, the sheet stack, colour reads: all read
+  the original); the twin's blocks ride on `texture.source._ew_bc`. `_shcInstall` wraps `Textures.updateTexture` OUTSIDE every other
+  hook: for the one call that sends the sheet it reads as a compressed texture (`isCompressedTexture`, `format`, `mipmaps`,
+  `generateMipmaps` swapped, put back in `finally`), so THE NEAR SHEETS slice it and ONE COPY A PICTURE shares it like any KTX2 sheet.
+- **Way up**: the twin is the file's own way up. The walk decodes a sheet as a flipped bitmap, three flips it back at the send and
+  flips the read in the shader, so the card holds the file as it is. An `<img>` sent with `flipY` (the battle board's `getTexture`)
+  would need the flipped picture: it keeps its .png. So: the walk only, WebGPU only.
+- **Never a twin**: a sheet under 1024 px (the 128 px urban sheets are 87 KB each), a size that is not whole 4 px blocks (DOOR HQ's
+  seven 1254 px sheets: a picture is never resized), a sheet THE WHITE SHEETS darkened or Low mode capped at its load, no transcoder.
+- **Numbers (cloud, headless WebGPU)**: Disaster City's calm sheets 220 -> 64 MB, the city's pictures 1,478 -> 1,347 MB; DOOR HQ
+  lobby 613 -> 549 MB. Download: 66 MB of twins in all, each fetched only with its sheet.
+- **Proof**: DOOR HQ lobby, copies on vs `?ew_sheetcopy=0`: floors and walls the same
+  (`/mnt/project-files/world-streaming/door_hq_sheet_copies_on_top_off_bottom.png`). Not checked on mondo's PC.
+- Count: `ThreeRenderer.sheetCopies()` (`plain` = why a sheet took the plain way). Off: `?ew_sheetcopy=0` / `window.EW_NO_SHEET_COPIES`.
+- **A new calm sheet** (1024 px): rerun the tool with `--only <name>` and `--put` its twin in the same PR.
+- **Left in the city (same measure)**: 303 MB of pictures drawn in code (666 canvases: signs, fronts), the sheet stacks (rgba8
+  arrays built from the .png pictures: a compressed stack can be built from the twins' blocks), 141 urban sheets 11 MB.
+- **A probe trap**: `playtest_near.js`'s `prop_far` spot in Came A Lot is outside the map; after it the next view is empty and
+  white. It is the probe, not the game (the city thread drew the castle whole on the DOOR HQ route).
