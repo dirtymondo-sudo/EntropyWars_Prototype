@@ -37,7 +37,7 @@ const T0 = Date.now(), lap = l => console.log('TIME ' + ((Date.now() - T0) / 100
   const rr = await fast.roomReady(page, { timeout: 900000 });
   lap('room ' + (rr.ok ? 'ready' : 'NOT READY'));
   const frames = (n) => page.evaluate((n) => new Promise(r => { let i = 0; const f = () => { if (++i >= n) r(i); else requestAnimationFrame(f); }; requestAnimationFrame(f); setTimeout(() => r(i), 240000); }), n);
-  const read = (label) => page.evaluate(() => { const V = ThreeRenderer.vram(6), N = ThreeRenderer.nearSheets(), G = String(ThreeRenderer.gpuStatus ? ThreeRenderer.gpuStatus() : ''); return { vram: V && [V.texMB, V.bufMB, V.peakMB, V.formats], near: N, gpuErrors: (G.match(/GPU errors?[^·]*/i) || [''])[0], build: window.EW_BUILD && window.EW_BUILD.head }; }).then(x => { console.log('READ ' + label + ' ' + JSON.stringify(x)); return x; });
+  const read = (label) => page.evaluate(() => { const V = ThreeRenderer.vram(6), N = ThreeRenderer.nearSheets(), G = String(ThreeRenderer.gpuStatus ? ThreeRenderer.gpuStatus() : ''); return { vram: V && [V.texMB, V.bufMB, V.peakMB, V.formats], buffers: V && { n: V.buf, cardMB: V.bufCardMB }, geo: ThreeRenderer.geoSlabs ? ThreeRenderer.geoSlabs() : null, near: N, gpuErrors: (G.match(/GPU errors?[^·]*/i) || [''])[0], build: window.EW_BUILD && window.EW_BUILD.head }; }).then(x => { console.log('READ ' + label + ' ' + JSON.stringify(x)); return x; });
   await frames(FR * 2);
   await read('on, arrival');
   const OFF = !!flag('off', false);   // --off --spots=<SPOTS json of an earlier run>: the old way's pictures of the same spots, in a page of its own (?ew_near=0)
@@ -52,6 +52,7 @@ const T0 = Date.now(), lap = l => console.log('TIME ' + ((Date.now() - T0) / 100
   const go = async (vw, tag) => { if (vw.v) await page.evaluate((v) => { try { if (window._hqPauseDrop) window._hqPauseDrop(); if (window._hqResume) window._hqResume(); } catch (e) {} ThreeRenderer.hq.dev.teleport(v); }, vw.v); await frames(FR); await sleep(1500); await frames(FR); await page.screenshot({ path: path.join(OUT, vw.name + '_' + tag + '.png') }); lap('shot ' + vw.name + '_' + tag); };
   if (OFF) { for (const vw of views) { await go(vw, 'whole'); await read('off, ' + vw.name); } console.log('ERRORS ' + JSON.stringify(errs.slice(0, 10))); await browser.close(); process.exit(0); }
   for (const vw of views) { await go(vw, 'near'); await read('on, ' + vw.name); const low = await page.evaluate(() => ThreeRenderer.nearSheets('here')); console.log('LOW NEAR THE CAMERA at ' + vw.name + ': ' + low.length + (low.length ? '\n  ' + low.slice(0, 30).join('\n  ') : ' (every sheet within 12 m is whole)')); }
+  if (flag('eval', false)) { try { console.log('EVAL ' + await page.evaluate(fs.readFileSync(String(flag('eval', '')), 'utf8'))); } catch (e) { console.log('EVAL failed ' + e.message); } await sleep(8000); await page.screenshot({ path: path.join(OUT, 'later.png') }); }   // --eval=<file.js>: an expression read in the page after the views, then one more picture 8 s on
   if (!flag('switch', false)) { console.log('ERRORS ' + JSON.stringify(errs.slice(0, 10))); await browser.close(); process.exit(0); }   // (--switch: the old way in the same page too; the cloud page often dies of it)
   console.log('SWITCH ' + JSON.stringify(await page.evaluate(() => ThreeRenderer.nearSheets(false).on)));
   await frames(FR * 2);
