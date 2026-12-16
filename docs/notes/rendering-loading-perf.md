@@ -5898,6 +5898,29 @@ ready never set: the warm-up under the card has no time limit and each of its fr
 - The cloud cannot finish a DOOR HQ -> city session: the PAGE's own memory passes 5 GB of JS heap about 300 s in and the
   container kills it (not the GPU). A city entered straight finishes. Not looked into here.
 
+### THE PROOF RUN'S FIVE FINDS (same day, later still: playtest_near.js, new way against old way, drawn)
+- **THE PIECE KEEPS ITS SHEET** (`_ewGpuSafeTextures`, `TXk._destroyTexture`; old way `window.EW_BIND_RELEASE_OLD`): three 0.186's
+  `Textures._destroyTexture` RELEASES every binding that samples the texture (`_texture = null`). Right for a texture gone for
+  good; this game lets a GPU copy go and uploads it again. A released binding never rebuilt its bind group, the piece kept
+  drawing the freed copy: "Destroyed texture used in a submit" and a torn frame. Caught on the device (the stale group's first
+  sampled binding read `texture: null`). Now: the bind groups are taken aside for three's call, their caches cleared, their
+  bindings RESET, and each is marked `_ew_stale`; `B.draw` updates a stale group before it is set. This is not only the near
+  sheets: every free-and-reuse (the memory budget, a left room) went through the same hole.
+- **A level change RE-RECORDS** (`_nsBunDirty` sets `_ew_bunFree`): `_ew_bunDirty` alone only has a group CHECKED, and a new GPU
+  copy changes no hash. Every wearer's parent is kept a sheet (`_ns.wp`) and walked up from.
+- **A joined batch and a rigged body WEAR their sheets**: `_nsUse` skipped `_ew_hqBatch` (the gym's floor was held at a far
+  chunk's level) and read a skinned mesh as centimetres (the walker's own 2048 sheet at 256, two metres away). Batches are
+  measured like any piece; a person / skinned piece counts as two metres across its sheet; an unowned batch pins.
+- **THE SWEEP IS ONLY UNDER THE CARD** (`_nsSweep` returns when `H.ready`; `window.EW_SHEET_SWEEP_IN_PLAY` = the old way): in play
+  it let go the sheets of building insides that were not attached at that moment, and the gym drew without its ring after a
+  jump across the city.
+- **THE RARE WHOLE READ**: a desk overflow no longer re-reads the room every frame (seven in a row, 0.3 s each, one 10 s):
+  cheap road at once, the whole read at most once in 20 s, and a whole measure in play is applied a few sheets a frame.
+- The acceptance check: `ThreeRenderer.nearSheets('here')` = every shown piece within 12 m of the camera that wears a lowered,
+  missing, stand-in or dead sheet. It must be empty; the probe prints it at every view.
+- Cloud numbers, city entered straight, drawn, 1280x720: OLD 2,570 MB pictures + 450-500 MB buffers = 3.0 GB; NEW 1,740-1,765 MB
+  + the same buffers = 2.2 GB. DOOR HQ first: the old way kept HQ's 1.7 GB on top of that.
+
 ## THE STREAMED WORLD, STEP 1: EVERY BIG SHEET HAS ITS GPU COPY (2026-12-16, mondo: "why the fuck load the entire fucking world ... fix for the entire game"; "dont fuck with my game")
 The game-wide plan (five steps: GPU copies of big sheets, the small sheets + creator files, pictures by distance in every zone, the
 budget, files by distance): https://claude.ai/artifact/QduBu7YU8yVFfs8opbKVir. Nothing is deleted, shrunk or repainted in any step.
