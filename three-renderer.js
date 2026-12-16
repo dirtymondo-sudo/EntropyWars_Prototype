@@ -60269,7 +60269,7 @@ const ThreeRenderer = (function () {
     var _EW_SC_TFMT = { 1023: 4, 1030: 2, 1028: 1 };   // RGBA, RG, Red: channels a stand-in sheet needs
     function _ewScTexSig(t) {
         if (t.isVideoTexture || t.isCubeTexture || t.isRenderTargetTexture || t.isDepthTexture || t.isData3DTexture || t.isDataArrayTexture
-            || t.isArrayTexture) return null;
+            || t.isArrayTexture || t.isCompressedArrayTexture) return null;
         var fmt = t.isCompressedTexture ? 1023 : t.format;
         if (!_EW_SC_TFMT[fmt]) return null;
         var mx = (t.offset.x || t.offset.y || t.repeat.x !== 1 || t.repeat.y !== 1 || t.rotation || t.center.x || t.center.y) ? 1 : 0;
@@ -123218,7 +123218,19 @@ const ThreeRenderer = (function () {
         for (var i = 1; i < _HQ_BATCH_MAPS.length; i++) { var o = m[_HQ_BATCH_MAPS[i]]; if (o && !(_HQ_BATCH_MAPS[i] === 'emissiveMap' && o === t)) return null; }
         return t;
     }
-    function _hqStackKey(t) { return [t.image.width, t.image.height, t.wrapS, t.wrapT, t.magFilter, t.minFilter, t.anisotropy, t.colorSpace, t.flipY, t.premultiplyAlpha, t.generateMipmaps].join(','); }
+    /* THE COMPRESSED STACK (2026-12-16, the streamed world): sheets that have a GPU-compressed twin (THE SHEET COPIES) stand in a stack of
+       their own, built from the twins' blocks: 1.3 MB a 1024 px layer where the plain stack holds 5.3 MB. Same pictures, same levels.
+       Off: window.EW_HQ_NO_BC_STACK before the room (they stand in the plain stack, as before). */
+    function _hqStackBc(t) {
+        try {
+            var bc = t && t.source && t.source._ew_bc, im = t && t.image;
+            if (!bc || !im || (typeof window !== 'undefined' && window.EW_HQ_NO_BC_STACK) || _shcOff() || !THREE.CompressedArrayTexture) return null;
+            if (!(typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap) && t.flipY !== false) return null;   // (the twin is the file's own way up: what a bitmap's layer holds)
+            if ((im.width | 0) !== bc.w || (im.height | 0) !== bc.h || t.premultiplyAlpha) return null;
+            return bc;
+        } catch (e) { return null; }
+    }
+    function _hqStackKey(t) { var bc = _hqStackBc(t); return [t.image.width, t.image.height, t.wrapS, t.wrapT, t.magFilter, t.minFilter, t.anisotropy, t.colorSpace, t.flipY, t.premultiplyAlpha, t.generateMipmaps].join(',') + (bc ? ',bc' + bc.format + ':' + bc.mipmaps.length : ''); }
     /* the layer a look wears: { arr, layer, key, ver } or null */
     /* THE BARE STACK (2026-11-16, mondo's F3s in Disaster City: "alone: no sheet, lit ~250" of ~1,300 square meshes in view): a
        part with NO sheet (a lamp's glass, a lit window, a neon tube, a trim) kept a look of its own for every glow colour and
@@ -123253,7 +123265,7 @@ const ThreeRenderer = (function () {
             var L = arr._ew_srcs || [];
             for (var i = 0; i < L.length; i++) { var t = L[i]; if (t && t.image) { if (_hqStk.refusedImg) _hqStk.refusedImg.add(t.image); var e = _hqStk.byImg.get(t.image); if (e && e.arr === arr) _hqStk.byImg.delete(t.image); } }
             var at = _hqStk.arrays.indexOf(arr);
-            if (at >= 0) { _hqStk.arrays.splice(at, 1); _hqStk.sheets = Math.max(0, _hqStk.sheets - L.length); _hqStk.bytes = Math.max(0, (_hqStk.bytes | 0) - arr.image.width * arr.image.height * 4 * L.length); }
+            if (at >= 0) { _hqStk.arrays.splice(at, 1); _hqStk.sheets = Math.max(0, _hqStk.sheets - L.length); _hqStk.bytes = Math.max(0, (_hqStk.bytes | 0) - arr.image.width * arr.image.height * (arr._ew_bcStack ? 1 : 4) * L.length); }
             _hqStk.forgot = (_hqStk.forgot | 0) + 1;
             try { arr.dispose(); } catch (eD) {}
         } catch (e) {}
@@ -123277,14 +123289,14 @@ const ThreeRenderer = (function () {
             var lay = _hqStackLayerCap(); if (L.length > lay) return false;
             /* the card's own refusal is not a throw: it comes back later. A refused stack is dropped and the shell merges again without it */
             try { if (dev.pushErrorScope && dev.popErrorScope) { dev.pushErrorScope('validation'); scoped = true; } } catch (eS) { scoped = false; }
-            for (var i = 0; i < L.length; i++) {
+            for (var i = 0; i < L.length && !arr._ew_bcStack; i++) {   // (THE COMPRESSED STACK: three sent its blocks at initTexture, nothing to copy)
                 var t = L[i];
                 if (!t || !t.image || t.image.width !== w || t.image.height !== h) { _hqStk.skipped.resized = (_hqStk.skipped.resized | 0) + 1; continue; }   // THE REFUSED STACK LOOP (2)
                 /* THE SIGNS STACK: a canvas goes in by three's own upload call (on Firefox as bytes, THE SOFT CANVASES: never the copy that waits) */
                 if (t.image && t.image.tagName === 'CANVAS' && typeof be.textureUtils._copyImageToTexture === 'function') { be.textureUtils._copyImageToTexture(t.image, gt, { size: { width: w, height: h }, format: gt.format }, i, !!t.flipY, !!t.premultiplyAlpha, 0); _hqStk.canvases = (_hqStk.canvases | 0) + 1; continue; }
                 q.copyExternalImageToTexture({ source: t.image, flipY: !!t.flipY }, { texture: gt, mipLevel: 0, origin: { x: 0, y: 0, z: i }, premultipliedAlpha: !!t.premultiplyAlpha }, { width: w, height: h });
             }
-            if (arr.generateMipmaps) be.textureUtils._generateMipmaps(gt);
+            if (arr.generateMipmaps && !arr._ew_bcStack) be.textureUtils._generateMipmaps(gt);
             if (scoped) { popped = true; try { dev.popErrorScope().then(function (err) {
                 if (!err || arr._ew_dead) return;
                 arr._ew_dead = true; _hqStk.skipped.refused = (_hqStk.skipped.refused | 0) + L.length;
@@ -123330,7 +123342,7 @@ const ThreeRenderer = (function () {
                320 MB. The whole bucket left out, as before: window.EW_HQ_STACK_NO_SPLIT before the room. */
             var parts = [], LIM = 100663296, noSplit = (typeof window !== 'undefined' && !!window.EW_HQ_STACK_NO_SPLIT), LAY = _hqStackLayerCap();
             for (var kg in groups) {
-                var G0 = groups[kg], sz0 = G0[0].image.width * G0[0].image.height * 4, per = Math.min(LAY, Math.floor(LIM / sz0));   // (THE REFUSED STACK LOOP (1): and never more layers than the card takes)
+                var G0 = groups[kg], sz0 = G0[0].image.width * G0[0].image.height * (_hqStackBc(G0[0]) ? 1 : 4), per = Math.min(LAY, Math.floor(LIM / sz0));   // (THE REFUSED STACK LOOP (1): and never more layers than the card takes)
                 if (G0.length < 2) { K.alone = (K.alone | 0) + 1; continue; }
                 if (sz0 * G0.length <= LIM && G0.length <= LAY) { parts.push([kg, G0]); continue; }
                 if (noSplit || per < 2) { K.tooBig = (K.tooBig | 0) + G0.length; continue; }
@@ -123338,12 +123350,25 @@ const ThreeRenderer = (function () {
                 for (var left = G0.length, at = 0, np = Math.ceil(G0.length / per); np > 0; np--) { var take = Math.ceil(left / np); if (take >= 2) parts.push([kg, G0.slice(at, at + take)]); else K.alone = (K.alone | 0) + take; at += take; left -= take; }
             }
             for (var pi = 0; pi < parts.length; pi++) {
-                var k2 = parts[pi][0], G = parts[pi][1], t0 = G[0], w = t0.image.width, h = t0.image.height, n = G.length, sz = w * h * 4;
+                var k2 = parts[pi][0], G = parts[pi][1], t0 = G[0], w = t0.image.width, h = t0.image.height, n = G.length, bc0 = _hqStackBc(t0), sz = w * h * (bc0 ? 1 : 4);
                 if ((_hqStk.bytes | 0) + sz * n > 335544320) { K.tooBig = (K.tooBig | 0) + n; continue; }
-                var arr = new THREE.DataArrayTexture(new Uint8Array(sz * n), w, h, n);
-                arr.format = THREE.RGBAFormat; arr.type = THREE.UnsignedByteType; arr.wrapS = t0.wrapS; arr.wrapT = t0.wrapT; arr.magFilter = t0.magFilter; arr.minFilter = t0.minFilter;
-                arr.anisotropy = t0.anisotropy; arr.colorSpace = t0.colorSpace; arr.flipY = false; arr.premultiplyAlpha = t0.premultiplyAlpha; arr.generateMipmaps = t0.generateMipmaps;
-                arr.name = 'ew sheet stack ' + w + 'x' + h + ' x' + n; arr._ew_stack = true; arr._ew_srcs = G.slice(); arr.needsUpdate = true;
+                var arr = null;
+                if (bc0) {   // THE COMPRESSED STACK: each level = the twins' blocks one after the other
+                    try {
+                        var mmS = [], okS = true;
+                        for (var lS = 0; lS < bc0.mipmaps.length && okS; lS++) {
+                            var m0S = bc0.mipmaps[lS], lenS = m0S.data.byteLength, bufS = new Uint8Array(lenS * n);
+                            for (var jS = 0; jS < n; jS++) { var bj = _hqStackBc(G[jS]), mj = bj && bj.format === bc0.format && bj.mipmaps[lS], dj = mj && mj.data; if (!dj || dj.byteLength !== lenS || mj.width !== m0S.width || mj.height !== m0S.height) { okS = false; break; } bufS.set(new Uint8Array(dj.buffer, dj.byteOffset, lenS), jS * lenS); }
+                            mmS.push({ data: bufS, width: m0S.width, height: m0S.height });
+                        }
+                        if (okS && mmS.length) { arr = new THREE.CompressedArrayTexture(mmS, w, h, n, bc0.format, THREE.UnsignedByteType); arr._ew_bcStack = true; }
+                    } catch (eBc) { arr = null; }
+                    if (!arr) { K.bcFail = (K.bcFail | 0) + n; continue; }
+                }
+                if (!arr) { arr = new THREE.DataArrayTexture(new Uint8Array(sz * n), w, h, n); arr.format = THREE.RGBAFormat; arr.type = THREE.UnsignedByteType; }
+                arr.wrapS = t0.wrapS; arr.wrapT = t0.wrapT; arr.magFilter = t0.magFilter; arr.minFilter = t0.minFilter;
+                arr.anisotropy = t0.anisotropy; arr.colorSpace = t0.colorSpace; arr.flipY = false; arr.premultiplyAlpha = t0.premultiplyAlpha; arr.generateMipmaps = arr._ew_bcStack ? false : t0.generateMipmaps;
+                arr.name = 'ew sheet stack ' + w + 'x' + h + ' x' + n + (arr._ew_bcStack ? ' compressed' : ''); arr._ew_stack = true; arr._ew_srcs = G.slice(); arr.needsUpdate = true;
                 if (!_hqStackFill(arr)) { arr._ew_dead = true; try { arr.dispose(); } catch (eD) {} K.refused = (K.refused | 0) + n; if (_hqStk.refusedImg) for (var jr = 0; jr < n; jr++) _hqStk.refusedImg.add(G[jr].image); continue; }
                 for (var j = 0; j < n; j++) _hqStk.byImg.set(G[j].image, { arr: arr, layer: j, key: k2, ver: G[j].version });
                 _hqStk.arrays.push(arr); _hqStk.sheets += n; _hqStk.bytes = (_hqStk.bytes | 0) + sz * n;
