@@ -5946,7 +5946,18 @@ before the card is full). Plan every room for under ~1.5 GB of pictures.
   more, then through a plain image element; `ThreeRenderer.texFails()` and the beacon's `tf` = [refused, healed, lost, first
   reason] name the reason on his next row. Old way: `window.EW_NO_TEX_RETRY`.
 - data.js `_mfRegisterAreaDeltas`: a board for a room `DOOR_HQ.retired` sends elsewhere is skipped quietly (13 warnings a page load).
-- NOT DONE: why the screen stays black after the third device rebuild (draw calls 0); the city's own repeats were not counted.
+- **THE BLACK SCREEN, read (rows 264-278):** Out of Memory -> device lost -> `_ewGpuRebuild` sends the whole room again -> lost
+  again; after the third rebuild the game stops (by design, "reload"), draw calls 0 = black. Those rows' `vr` (3.6 GB, 6,120
+  textures, 247,338 buffers) was three devices' worth: THE VIDEO MEMORY COUNT never forgot a lost device. Now `_ewGpuRebuild`
+  starts the count again (`_ewVram.gen`; a lost device's late frees take nothing off), and a texture's shared-copy entry of the
+  lost backend is dropped so the rebuilt one shares again.
+- **THE BUDGET 2300 -> 1500** (`NS.budgetMB`, `?ew_vram_mb=`): the city in the cloud (1280x720) holds 1,725 MB of textures at step
+  0 and 1,555 MB at step 4 (2x the pixels a far sheet shows, was 8x; run at 1300: no GPU error, nothing lowered within 12 m).
+- **THE CITY'S CENSUS (not fixed yet):** 1,175 MB of its textures are uncompressed. Sharing gains 11 MB there (no clones). What it
+  holds: every sheet of a SHEET STACK twice (the array `ew sheet stack WxH xN` AND each loose source: 1024 x 1024 x13 138.7 MB
+  beside 240 MB of loose 1024 sheets, every sign strip size twice), the same `calm/*.png` file loaded as 2-4 separate Sources,
+  hundreds of code-drawn sign canvases, 78,096 buffers = 431 MB. The next cuts are there (about 300 MB of stack twins first).
+  `playtest_near.js --q='&ew_vram_mb=1300'` adds to the page's address.
 
 ## THE STREAMED WORLD, STEP 1: EVERY BIG SHEET HAS ITS GPU COPY (2026-12-16, mondo: "why the fuck load the entire fucking world ... fix for the entire game"; "dont fuck with my game")
 The game-wide plan (five steps: GPU copies of big sheets, the small sheets + creator files, pictures by distance in every zone, the

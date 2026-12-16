@@ -58414,7 +58414,9 @@ const ThreeRenderer = (function () {
     function _ewShareMap(B) { return B._ewShare || (B._ewShare = new Map()); }
     function _ewShareJoin(TX, B, ut, texture, args) {
         var key = _ewShareKey(texture); if (!key) return false;
-        var M = _ewShareMap(B), E = M.get(key); if (!E) return false;
+        var M = _ewShareMap(B), E = M.get(key);
+        if (texture._ew_shE && texture._ew_shE.map !== M) texture._ew_shE = null;   // (a copy of a device that was lost: the rebuilt renderer starts its own)
+        if (!E) return false;
         if (!E.gpu || E.gpu._ew_dead || E.gpu._ew_nsSmall || !E.users.size || E.img !== texture.image || (texture.isCompressedTexture && E.mm0 !== (texture.mipmaps && texture.mipmaps[0]))) { M.delete(key); return false; }
         if (E.users.has(texture)) return false;
         var names = ['createTexture', 'updateTexture', 'generateMipmaps'], had = [], old = [], i, made = false;
@@ -58427,6 +58429,7 @@ const ThreeRenderer = (function () {
         return true;
     }
     function _ewShareOwn(TX, B, texture) {
+        if (texture._ew_shE && texture._ew_shE.map !== _ewShareMap(B)) texture._ew_shE = null;
         if (texture._ew_shE || (texture._ew_nsK | 0) > 0 || texture._ew_nsProv) return;
         var key = _ewShareKey(texture); if (!key) return;
         var d = B.get(texture), g = d && d.texture; if (!g || g._ew_dead || g._ew_nsSmall || !TX.has(texture) || TX.get(texture).isDefaultTexture !== false) return;
@@ -63902,6 +63905,7 @@ const ThreeRenderer = (function () {
         try { if (/[?&]ew_vram=0\b/.test(location.search)) return; } catch (e) {}
         dev._ewVram = true; _ewVram.on = true;
         var V = _ewVram, ct = dev.createTexture, cbuf = dev.createBuffer;
+        var gen0 = V.gen | 0;   // (THE COUNT STARTS AGAIN: a lost device's late frees take nothing off the new device's count)
         var peakNow = function () { var t = V.tb + V.bb; if (t > V.peak) { V.peak = t; V.peakT = Math.round(performance.now() / 1000); } };
         dev.createTexture = function (d) {
             var t = ct.apply(this, arguments);
@@ -63914,7 +63918,7 @@ const ThreeRenderer = (function () {
                 var lab = String(d.label || '').slice(0, 48) || ('(no name) ' + f + ' ' + w + 'x' + h + (L > 1 ? 'x' + L : ''));
                 V.tb += b; V.tn++; if (comp) V.cb += b; V.lab[lab] = (V.lab[lab] || 0) + b; V.fmt[f] = (V.fmt[f] || 0) + b; peakNow();
                 var ds = t.destroy, done = false;
-                t.destroy = function () { if (!done) { done = true; V.tb -= b; V.tn--; if (comp) V.cb -= b; V.lab[lab] -= b; if (V.lab[lab] <= 0) delete V.lab[lab]; V.fmt[f] -= b; } return ds.apply(this, arguments); };
+                t.destroy = function () { if (!done && (V.gen | 0) === gen0) { done = true; V.tb -= b; V.tn--; if (comp) V.cb -= b; V.lab[lab] -= b; if (V.lab[lab] <= 0) delete V.lab[lab]; V.fmt[f] -= b; } return ds.apply(this, arguments); };
             } catch (e) { V.fail++; }
             return t;
         };
@@ -63923,7 +63927,7 @@ const ThreeRenderer = (function () {
             try {
                 var b = +(d && d.size) || 0; V.bb += b; V.bn++; peakNow();
                 var ds = bu.destroy, done = false;
-                bu.destroy = function () { if (!done) { done = true; V.bb -= b; V.bn--; } return ds.apply(this, arguments); };
+                bu.destroy = function () { if (!done && (V.gen | 0) === gen0) { done = true; V.bb -= b; V.bn--; } return ds.apply(this, arguments); };
             } catch (e) { V.fail++; }
             return bu;
         };
@@ -64813,6 +64817,9 @@ const ThreeRenderer = (function () {
         r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true;
         r.autoClear = old.autoClear;
         renderer = r;
+        /* THE COUNT STARTS AGAIN (12-16, mondo's rows 264-278: 3.6 GB / 6,120 pictures / 247,338 buffers counted after three rebuilds, three
+           devices' worth): what the lost device held is gone with it, so THE VIDEO MEMORY COUNT (and the budget that reads it) starts from nothing */
+        try { _ewVram.gen = (_ewVram.gen | 0) + 1; _ewVram.tb = 0; _ewVram.tn = 0; _ewVram.bb = 0; _ewVram.bn = 0; _ewVram.cb = 0; _ewVram.lab = {}; _ewVram.fmt = {}; } catch (eVr) {}
         _ewBun.setup = false; _ewBun.epoch++;
         try { if (ThreePost && ThreePost.swapRenderer) ThreePost.swapRenderer(r); } catch (e) { console.warn('[ThreeRenderer] post swap failed', e); }
         _shadowsDirty = true;
@@ -116480,7 +116487,7 @@ const ThreeRenderer = (function () {
        a fight's units, any other scene) is pinned whole, and so is a sheet no chunk has listed. No scan in the frame: the lists
        are read once at the room's build and then from THE FRONT DESK's arrivals and a chunk's own count.
        Count: ThreeRenderer.nearSheets(). Off: ?ew_near=0 / window.EW_NO_NEAR_SHEETS (before the room). */
-    var NS = { margin: 8, floor: 256, minDim: 512, evalMs: 120, upMs: 4, downN: 3, readMs: 6, graceMs: 4000, budgetMB: 2300 };
+    var NS = { margin: 8, floor: 256, minDim: 512, evalMs: 120, upMs: 4, downN: 3, readMs: 6, graceMs: 4000, budgetMB: 1500 };   // (12-16: 2300 -> 1500. mondo's card reports Out of Memory at about 2.0 GB for the game, beacon rows 260-263; the city then keeps 2x the pixels a far sheet shows, not 8x)
     try { var _nsBq = /[?&]ew_vram_mb=(\d+)/.exec(location.search); if (_nsBq) NS.budgetMB = Math.max(600, +_nsBq[1]); } catch (eNb) {}
     var _NS_PRESS = [1, 1.41, 2, 2.83, 4];   // THE BUDGET: over it, the spare kept round every far sheet is cut a step at a time (8x the pixels it shows, down to 2x)
     var _ns = { p: 0, pAt: 0, H: null, seen: null, recs: [], tex: new Map(), Q: null, pend: [], at: 0, grace: 0, dirty: new Set(), ups: [], downs: [], bunAll: false, cam: null,

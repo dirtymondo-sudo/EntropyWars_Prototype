@@ -2,6 +2,7 @@
 // A big room on WebGPU, drawn: at each spot a picture with the near sheets ON, then the same spots with them OFF (every sheet whole),
 // and the video memory both ways. The two pictures of a spot should be the same picture.
 //   EW_PROBE_HEADFUL=1 EW_PROBE_GL=webgpu xvfb-run -a node playtest_near.js [room] [--out=shots/near] [--w=1280 --h=720] [--frames=5]
+//   --q='&ew_vram_mb=1500' adds to the page's address (a lower budget, ?ew_share=0)
 //   then the old way in a page of its own (switching in one page runs the cloud out of memory): add --off --spots=shots/near/spots.json
 // Needs npm start. Notes: docs/notes/rendering-loading-perf.md "THE NEAR SHEETS".
 const REPO = __dirname, fs = require('fs'), path = require('path');
@@ -23,7 +24,7 @@ const T0 = Date.now(), lap = l => console.log('TIME ' + ((Date.now() - T0) / 100
   const errs = [];
   page.on('pageerror', e => errs.push(String(e.message).split('\n')[0].slice(0, 160)));
   page.on('console', m => { const t = m.text(); if (/near sheets|EW BUILD|Out of Memory|destroyed|device lost|STALE|take its sheet/i.test(t)) { console.log('CON', t.slice(0, 900)); if (/a destroyed sheet was drawn/.test(t)) page.evaluate(() => ThreeRenderer.nearSheets('dead').filter(x => / 512x512 bc7/.test(x)).slice(-25)).then(l => console.log('DEAD ' + l.join('\nDEAD ')), () => {}); } });
-  await page.goto('http://localhost:3000/?hq&nomenu3d&ew_gpu=webgpu' + (flag('off', false) ? '&ew_near=0' : ''), { waitUntil: 'commit', timeout: 60000 });
+  await page.goto('http://localhost:3000/?hq&nomenu3d&ew_gpu=webgpu' + (flag('off', false) ? '&ew_near=0' : '') + (flag('q', false) ? String(flag('q', '')) : ''), { waitUntil: 'commit', timeout: 60000 });
   for (let i = 0; i < 150; i++) { try { if (await page.evaluate(() => typeof window._hqEnter === 'function' && typeof ThreeRenderer !== 'undefined' && !!ThreeRenderer.hq)) break; } catch (e) {} await sleep(800); }
   await page.evaluate((room) => { window._hqEnter({ from: 'play', room }); }, room);
   for (let tr = 0; tr < 3; tr++) {   // (the entry sometimes lands in DOOR HQ: asked again until the room is the one named)
