@@ -5843,3 +5843,41 @@ invalid`, `Queue::write_buffer Buffer ... invalid`). Small DOOR HQ rooms ran 58 
 - find-unoptimized.js: `--keys` naming a folder and its sub-folder listed each object twice (two jobs on one file); now once.
 - The list of city files with uncompressed sheets came from the probe reading `_miscModelCache` (each file's open sheets); the
   283 files with sheets under 1024 px (the PSX packs' pixel art) were left alone on purpose, as on 12-02.
+
+## THE NEAR SHEETS + THE LEFT ROOM'S SHEETS + THE HONEST CARD (2026-12-16, mondo: "still stuck. why does it say 1126/1126 files if its still not loading?")
+His PC: Radeon RX 470, **4.0 GB** of its own video memory, 1.0 GB of it in use before the game starts (his Task Manager), 24 GB of
+system RAM (which a discrete card cannot draw from: past its own memory Windows pages pictures through system RAM, the 25 s GPU
+stalls of beacon row 252, and creations fail with "Out of Memory"). Firefox names the card "Radeon R9 200 Series, or similar".
+Beacon row 252 (after PR #2998): 3.77 GB of pictures + 0.30 GB of buffers, 353 GPU errors, `load.steps "0 props, 25784 warm"`,
+ready never set: the warm-up under the card has no time limit and each of its frames took seconds once the card was full.
+- **WHAT WAS FOUND, measured in the cloud** (`playtest_perf.js --init=<hook>` on GPUDevice.createTexture + a read of the scene:
+  every GPU picture by what wears it; listing in project files `pc-load/`):
+  1. Entered straight, the city holds 2.54 GB. The warm-up sends EVERY sheet of the 504 m room whole: ~770 MB is furniture inside
+     closed buildings (`hq_room_props`, drawn only within 40 m), the rest props far off wearing 2048 px sheets.
+  2. Entered the way he does (DOOR HQ first, then the city) it holds **3.26 GB**, with his own signature (1.09 GB of unnamed
+     1024 px rgba8, 0.32 GB of 1254 px): **1.9 GB of pictures that nothing in the city wears**. A room that is left hands its
+     files to the file store, the store keeps their sheets with the GPU copies, and THE MEMORY BUDGET only drops idle files later.
+- **THE NEAR SHEETS** (three-renderer.js `_ns*`, WebGPU, rooms cut in chunks): a card draws a far thing from the small levels
+  of its picture. Each chunk (prop chunk, closed room, door chunk) and each person keeps the list of sheets its pieces wear with
+  size factor = piece size / its reach across the sheet (`_nsUse`, `_nsUvE`); from the camera's distance each sheet is held from
+  the first level that still gives `NS.margin` (8) x the pixels its nearest wearer shows, never under `NS.floor` (256 px), and
+  takes its higher levels as the camera nears (`_nsEval` every 120 ms over the lists, never the scene; ups 4 ms a frame).
+  NOTHING IS RESIZED OR REPAINTED: a KTX2 copy uploads its own levels from k down (`_nsUpload`, mipmaps sliced for the call);
+  an image goes up whole, the GPU makes its levels as always, the levels from k down are copied GPU to GPU into the copy that
+  stays and the whole one is freed. `texture.image` is never changed. A sheet anything outside a chunk wears (shell, ground, sky,
+  walker, a fight's units, any other scene: THE FRONT DESK's arrivals) is pinned whole; so is a sheet no chunk listed, a sheet
+  under 512 px, a sheet with no levels, a canvas drawn twice in ten seconds. A changed level lets the GPU copy go
+  (`Textures._destroyTexture`, THE FREED SHEET HEAL rebinds) and marks its chunks' recordings (`_ew_bunDirty`).
+  The lists are read at the room's build (`_nsBuild`, called by `_hqWarmWholeNew` BEFORE the warm-up sends anything).
+- **THE BUDGET** (`NS.budgetMB` 2300, `?ew_vram_mb=`): THE VIDEO MEMORY COUNT over it cuts the spare round far sheets a step at a
+  time (8x down to 2x the pixels shown); back up after 20 s under 65 %.
+- **THE LEFT ROOM'S SHEETS** (`_nsSweep`): on entering a chunked room and again at its build, the GPU copy of every sheet nothing
+  in the room's scene wears is let go (only the GPU copy: the picture stays in the store; drawn again = sent again by three).
+  Never a target, a stack, a film, a closed picture. Leaving a chunked room gives back the copies held low (`_nsForget`).
+- **THE HONEST CARD** (map.js `_hqLoadTick`, `gate().settleP`): once the files are in the line says
+  "building <room> · all N files are in · step k of 4: <what is running> · NN%" and the bar is the whole load (files = its first half).
+- Counts: `ThreeRenderer.nearSheets()` (owners, sheets, held, byLevel, ups, downs, copies, slices, swept, sweptMB, step, sent = MB
+  sent by kind: comp / bmp / img / canvas, 1k / 2k, P pinned · L listed · U nobody listed). Beacon `ns`. `nearSheets(false)` = every
+  sheet whole again (the proof's switch); `nearSheets('spots')`. Off: `?ew_near=0`, `window.EW_NO_NEAR_SHEETS`, `EW_NO_SHEET_SWEEP`.
+- Probe: `playtest_near.js` (the same spots with the near sheets on and off, the memory both ways).
+- NOT merged: PR #2999 (a `?ew_tex=512` switch that shrinks sheets: against mondo's rule, nothing is shrunk).

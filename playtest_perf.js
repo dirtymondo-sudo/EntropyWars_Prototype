@@ -209,6 +209,7 @@ const run = async () => {
       const kv = await page.evaluate((want) => { try { window.dispatchEvent(new Event('pagehide')); } catch (e) {} const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (!want || want.indexOf(k) >= 0) o[k] = localStorage.getItem(k); } return o; }, want);
       fs.writeFileSync(file, JSON.stringify(kv)); console.log('[PROBE] localStorage written to ' + file + ': ' + Object.keys(kv).map(k => k + ' ' + String(kv[k]).length + ' B').join(', ')); } catch (e) { console.log('[PROBE] --lsdump failed ' + e.message); } };
   if (flag('nodraw', false)) await page.addInitScript(GPU_NODRAW);
+  if (flag('init', false)) await page.addInitScript({ content: fs.readFileSync(String(flag('init', '')).replace(/^@/, ''), 'utf8') });   // --init=<file.js>: a script run before the page's own (a hook on the GPU device, 12-16)
   if (flag('gpucount', false)) await page.addInitScript(GPU_COUNT);
   if (flag('spells', false) || flag('steady', false) || (flag('fight', false) && (flag('panes', false) || flag('fightsteady', false)))) await page.addInitScript(RAF_TIME);
   page.on('pageerror', e => errs.push(String(e && e.message || e).slice(0, 300)));

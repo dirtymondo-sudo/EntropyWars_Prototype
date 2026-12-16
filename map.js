@@ -1361,10 +1361,25 @@
                 } else {
                     let g = null; try { g = (typeof ThreeRenderer !== 'undefined' && ThreeRenderer.hq && ThreeRenderer.hq.gate) ? ThreeRenderer.hq.gate() : null; } catch (e) {}
                     if (g && g.total > 0) {
-                        pct = Math.round(100 * g.done / g.total);
+                        /* THE HONEST CARD (2026-12-16, mondo: "why does it say 1126/1126 files if its still not loading? dont even ... tell me the
+                           numbers if its not an accurate representation of what it takes to load the game"): the files are HALF of a big room's
+                           load. Once they are in, the line names the step that is really running and how far it is, and the bar is the whole
+                           load (the files its first half, the room's build its second), never a full bar over work still to do. */
+                        if (g.landed && !g.ready) {
+                            const sp = g.settleP || null, why = g.settle || '';
+                            const part = (sp && sp[1] > 0) ? Math.max(0, Math.min(1, sp[0] / sp[1])) : 0;
+                            let step = 4, what = 'last checks', at = 0.97;
+                            if (why === 'files') { step = 1; what = 'the people of the room'; at = 0.5; }
+                            else if (why === 'props') { step = 2; what = 'placing and joining the props'; at = 0.55; }
+                            else if (why === 'warm') { step = 3; what = 'handing ' + ((sp && sp[1]) ? sp[1].toLocaleString('en-US') + ' ' : '') + 'pieces to the graphics card · ' + Math.round(part * 100) + '%'; at = 0.6 + 0.33 * part; }
+                            else if (why === 'shaders') { step = 4; what = 'the graphics card is finishing its shaders'; at = 0.95; }
+                            pct = Math.round(100 * at);
+                            txt = 'building ' + label + ' · all ' + g.total + ' files are in · step ' + step + ' of 4: ' + what;
+                        } else {
+                        pct = Math.round(50 * g.done / g.total);
                         /* THE ASSET STORE (2026-09-20): how many of the room's files came off the disk, not the network */
-                        txt = 'loading ' + label + ' · ' + g.done + ' / ' + g.total + ' files' + (g.cached ? ' · ' + g.cached + ' from the store' : '') + (g.pending === 0 && !g.player ? ' · dressing the officer…' : '')
-                            + (g.landed && !g.ready ? ' · setting the room…' : '');   // THE CARD WAITS (2026-11-12): every file is in; the shaders, the sheets and the props' passes finish under the card
+                        txt = 'loading ' + label + ' · ' + g.done + ' / ' + g.total + ' files' + (g.cached ? ' · ' + g.cached + ' from the store' : '') + (g.pending === 0 && !g.player ? ' · dressing the officer…' : '');
+                        }
                     } else if (g) {
                         txt = baseNote;
                     }

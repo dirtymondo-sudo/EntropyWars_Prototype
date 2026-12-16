@@ -1,0 +1,47 @@
+// playtest_near.js — THE NEAR SHEETS' PROOF (2026-12-16). Repo-only dev tooling.
+// A big room on WebGPU, drawn: at each spot a picture with the near sheets ON, then the same spots with them OFF (every sheet whole),
+// and the video memory both ways. The two pictures of a spot should be the same picture.
+//   EW_PROBE_HEADFUL=1 EW_PROBE_GL=webgpu xvfb-run -a node playtest_near.js [room] [--out=shots/near] [--w=1280 --h=720] [--frames=5]
+// Needs npm start. Notes: docs/notes/rendering-loading-perf.md "THE NEAR SHEETS".
+const REPO = __dirname, fs = require('fs'), path = require('path');
+const { chromium } = require(path.join(REPO, 'node_modules/playwright'));
+const fast = require('./probe-fast.js');
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const args = process.argv.slice(2).filter(a => !a.startsWith('--')), flags = process.argv.slice(2).filter(a => a.startsWith('--'));
+const flag = (k, d) => { const f = flags.find(x => x === '--' + k || x.startsWith('--' + k + '=')); if (!f) return d; const i = f.indexOf('='); return i < 0 ? true : f.slice(i + 1); };
+const room = args[0] || 'site_prebuilt_downtown_streets', OUT = String(flag('out', path.join(REPO, 'shots/near')));
+const W = Number(flag('w', 1280)), Hh = Number(flag('h', 720)), FR = Number(flag('frames', 5));
+fs.mkdirSync(OUT, { recursive: true });
+const T0 = Date.now(), lap = l => console.log('TIME ' + ((Date.now() - T0) / 1000).toFixed(1) + ' s  ' + l);
+(async () => {
+  const browser = await fast.launch(chromium, { headless: !process.env.EW_PROBE_HEADFUL, executablePath: fast.EXE, args: ['--no-sandbox', '--disable-dev-shm-usage', '--ignore-certificate-errors'] });
+  const ctx = await browser.newContext({ viewport: { width: W, height: Hh }, ignoreHTTPSErrors: true });
+  await ctx.addInitScript(() => { window.EW_HQ_NO_SURVEY = true; window.EW_HQ_NO_ENCOUNTER = true; window.EW_SOFT_CANVAS = true; });
+  const page = await ctx.newPage();
+  const errs = [];
+  page.on('pageerror', e => errs.push(String(e.message).split('\n')[0].slice(0, 160)));
+  page.on('console', m => { const t = m.text(); if (/near sheets|EW BUILD|Out of Memory|destroyed|device lost/i.test(t)) console.log('CON', t.slice(0, 260)); });
+  await page.goto('http://localhost:3000/?hq&nomenu3d&ew_gpu=webgpu', { waitUntil: 'commit', timeout: 60000 });
+  for (let i = 0; i < 150; i++) { try { if (await page.evaluate(() => typeof window._hqEnter === 'function' && typeof ThreeRenderer !== 'undefined' && !!ThreeRenderer.hq)) break; } catch (e) {} await sleep(800); }
+  await page.evaluate((room) => { window._hqEnter({ from: 'play', room }); }, room);
+  const rr = await fast.roomReady(page, { timeout: 900000 });
+  lap('room ' + (rr.ok ? 'ready' : 'NOT READY'));
+  const frames = (n) => page.evaluate((n) => new Promise(r => { let i = 0; const f = () => { if (++i >= n) r(i); else requestAnimationFrame(f); }; requestAnimationFrame(f); setTimeout(() => r(i), 240000); }), n);
+  const read = (label) => page.evaluate(() => { const V = ThreeRenderer.vram(6), N = ThreeRenderer.nearSheets(), G = String(ThreeRenderer.gpuStatus ? ThreeRenderer.gpuStatus() : ''); return { vram: V && [V.texMB, V.bufMB, V.peakMB, V.formats], near: N, gpuErrors: (G.match(/GPU errors?[^·]*/i) || [''])[0], build: window.EW_BUILD && window.EW_BUILD.head }; }).then(x => { console.log('READ ' + label + ' ' + JSON.stringify(x)); return x; });
+  await frames(FR * 2);
+  await read('on, arrival');
+  const sp = await page.evaluate(() => ThreeRenderer.nearSheets('spots'));
+  console.log('SPOTS ' + JSON.stringify(sp));
+  const at0 = await page.evaluate(() => { const g = ThreeRenderer.hq.dev.playerGroup().position; return { x: g.x / 73, z: g.z / 73 }; });
+  const far = sp.find(s => !s.room) || sp[0], views = [{ name: 'arrival', v: { x: at0.x, z: at0.z, ground: true, y: 0.1, face: 180, pitch: -0.12, fp: false, dist: 4.2 } }];
+  if (far) { views.push({ name: 'prop_far', v: { x: far.x + far.r + 45, z: far.z, ground: true, y: 0.1, face: 270, pitch: -0.12, fp: false, dist: 4.2 } }); views.push({ name: 'prop_near', v: { x: far.x + Math.min(far.r, 6) + 3, z: far.z, ground: true, y: 0.1, face: 270, pitch: -0.12, fp: false, dist: 4.2 } }); }
+  const inn = sp.find(s => s.room); if (inn) views.push({ name: 'inside', v: { x: inn.x, z: inn.z, ground: true, y: 0.1, face: 0, pitch: -0.15, fp: false, dist: 3 } });
+  const go = async (vw, tag) => { if (vw.v) await page.evaluate((v) => { try { if (window._hqPauseDrop) window._hqPauseDrop(); if (window._hqResume) window._hqResume(); } catch (e) {} ThreeRenderer.hq.dev.teleport(v); }, vw.v); await frames(FR); await sleep(1500); await frames(FR); await page.screenshot({ path: path.join(OUT, vw.name + '_' + tag + '.png') }); lap('shot ' + vw.name + '_' + tag); };
+  for (const vw of views) { await go(vw, 'near'); await read('on, ' + vw.name); }
+  console.log('SWITCH ' + JSON.stringify(await page.evaluate(() => ThreeRenderer.nearSheets(false).on)));
+  await frames(FR * 2);
+  for (const vw of views.slice().reverse()) { await go(vw, 'whole'); }
+  await read('off, every sheet whole');
+  console.log('ERRORS ' + JSON.stringify(errs.slice(0, 10)));
+  await browser.close(); process.exit(0);
+})().catch(e => { console.log('FAIL', e); process.exit(1); });
