@@ -23,7 +23,7 @@ const T0 = Date.now(), lap = l => console.log('TIME ' + ((Date.now() - T0) / 100
   const page = await ctx.newPage();
   const errs = [];
   page.on('pageerror', e => errs.push(String(e.message).split('\n')[0].slice(0, 160)));
-  page.on('console', m => { const t = m.text(); if (/near sheets|EW BUILD|Out of Memory|destroyed|device lost|STALE|take its sheet/i.test(t)) { console.log('CON', t.slice(0, 900)); if (/a destroyed sheet was drawn/.test(t)) page.evaluate(() => ThreeRenderer.nearSheets('dead').filter(x => / 512x512 bc7/.test(x)).slice(-25)).then(l => console.log('DEAD ' + l.join('\nDEAD ')), () => {}); } });
+  page.on('console', m => { const t = m.text(); if (/near sheets|stack's twins|EW BUILD|Out of Memory|destroyed|device lost|STALE|take its sheet/i.test(t)) { console.log('CON', t.slice(0, 900)); if (/a destroyed sheet was drawn/.test(t)) page.evaluate(() => ThreeRenderer.nearSheets('dead').filter(x => / 512x512 bc7/.test(x)).slice(-25)).then(l => console.log('DEAD ' + l.join('\nDEAD ')), () => {}); } });
   await page.goto('http://localhost:3000/?hq&nomenu3d&ew_gpu=webgpu' + (flag('off', false) ? '&ew_near=0' : '') + (flag('q', false) ? String(flag('q', '')) : ''), { waitUntil: 'commit', timeout: 60000 });
   for (let i = 0; i < 150; i++) { try { if (await page.evaluate(() => typeof window._hqEnter === 'function' && typeof ThreeRenderer !== 'undefined' && !!ThreeRenderer.hq)) break; } catch (e) {} await sleep(800); }
   await page.evaluate((room) => { window._hqEnter({ from: 'play', room }); }, room);
