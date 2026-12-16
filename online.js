@@ -3532,14 +3532,14 @@
             })();
 
             var _friendlyMode = 'arena';
-            var _friendlySize = 4;
+            var _friendlySize = 5;   // 5v5 THE DEFAULT (2026-12-16); the squad's size sets it (_friendlySquadTeam)
             var _friendlyMapId = 'medium';
             /* the room opens on Arena, so it opens on Arena's own round limit (it said 15 until Arena was clicked again —
                online playtest 2026-10-23) */
             var _friendlyRounds = (typeof MULTIPLAYER_MODES !== 'undefined' && MULTIPLAYER_MODES[_friendlyMode]
                 && MULTIPLAYER_MODES[_friendlyMode].roundLimit) || 20;
 
-            var _queueTeamSize = 4;
+            var _queueTeamSize = 5;
             var _queueTimerInterval = null;
             var _queueStartTime = 0;
             var _inQueue = false;

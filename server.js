@@ -2419,7 +2419,7 @@ io.on('connection', (socket) => {
     });
 
     socket.on('queue-join', (data) => {
-        const teamSize = (data && data.teamSize === 5) ? 5 : 4;   // THE ARENA SIZES (2026-10-17): 4v4 (10×10 / 12×12) or 5v5 (9×9 / 11×11), nothing else
+        const teamSize = (data && data.teamSize === 4) ? 4 : 5;   // THE ARENA SIZES (2026-10-17): 4v4 (10×10 / 12×12) or 5v5 (9×9 / 11×11), nothing else · 5v5 THE DEFAULT (2026-12-16): a join that names no size is 5v5
         const rankedMode = (data && data.rankedMode) || 'arena';
 
         const auth = authenticatedSockets.get(socket.id);
