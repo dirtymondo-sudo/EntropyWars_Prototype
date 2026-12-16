@@ -2479,6 +2479,70 @@ const ThreeRenderer = (function () {
         return { name: 'EW_tex_second_try' };
     }
     /* every GLTFLoader decodes EXT_meshopt_compression (the MeshoptDecoder script index.html loads after GLTFLoader.js) */
+    /* ══ THE ONE SHEET (2026-12-16, the streamed world; mondo: "why the fuck load the entire fucking world") ═══════════════════════════
+       Measured in DOOR HQ's arrival room on WebGPU: 1.74 GB of pictures on the card, and 1.0 GB of it THE SAME PICTURES AGAIN: one
+       1024 px sheet 59 times, another 39 times, a 1254 px one 25 times. Every model file of a pack carries its own copy of the
+       pack's sheet, each file was decoded and sent to the card by itself. Now a picture inside a GLB is known by its BYTES (SHA-1 +
+       length + its sampler): the second file that carries the same bytes gets the first file's texture, nothing is decoded or sent
+       twice. Nothing is resized, recompressed or repainted: it is the same picture, held once. A file that is dropped by THE MEMORY
+       BUDGET gives the sheet back only when it is the last file holding it (_osLeft). A shared sheet whose picture was closed
+       (THE UNDRAWN MAPS) is never handed out again. Count: ThreeRenderer.oneSheet(). Off: ?ew_onesheet=0 / window.EW_NO_ONE_SHEET. */
+    var _os = { map: new Map(), hits: 0, miss: 0, savedPx: 0, dead: 0, left: 0, freed: 0, fails: 0 };
+    function _osOff() { try { return !!window.EW_NO_ONE_SHEET || /[?&]ew_onesheet=0\b/.test(location.search); } catch (e) { return false; } }
+    function _osAlive(t) {
+        if (!t || !t.isTexture || t._ew_undrawn) return false;
+        var im = t.image; if (!im) return false;
+        if (t.isCompressedTexture) return !!(t.mipmaps && t.mipmaps.length && t.mipmaps[0] && t.mipmaps[0].data);
+        return (im.width | 0) > 0 && (im.height | 0) > 0;   // (a closed bitmap reads width 0)
+    }
+    function _osHash(buf) {
+        try { if (typeof crypto !== 'undefined' && crypto.subtle && crypto.subtle.digest) return crypto.subtle.digest('SHA-1', buf).then(function (d) { var a = new Uint8Array(d), h = ''; for (var i = 0; i < a.length; i++) h += (a[i] < 16 ? '0' : '') + a[i].toString(16); return h; }); } catch (e) {}
+        var u = new Uint8Array(buf), h1 = 2166136261, h2 = 5381;   // (no SubtleCrypto: two whole-file hashes)
+        for (var i = 0; i < u.length; i++) { h1 ^= u[i]; h1 = Math.imul(h1, 16777619); h2 = (Math.imul(h2, 33) + u[i]) | 0; }
+        return Promise.resolve('f' + (h1 >>> 0).toString(16) + '_' + (h2 >>> 0).toString(16));
+    }
+    function _osHook(parser) {
+        if (!parser || parser._ew_os || typeof parser.loadTextureImage !== 'function') return;
+        parser._ew_os = new Set();   // the sheets this file holds (counted once a file)
+        var orig = parser.loadTextureImage, json = parser.json || {};
+        parser.loadTextureImage = function (ti, si, ldr) {
+            var self = this, args = arguments, sd = json.images && json.images[si], td = (json.textures && json.textures[ti]) || {};
+            if (!sd || sd.bufferView == null || sd.uri) return orig.apply(self, args);
+            return parser.getDependency('bufferView', sd.bufferView).then(function (buf) { return _osHash(buf).then(function (h) { return [h, buf.byteLength]; }); }).then(function (hb) {
+                var smp = td.sampler != null && json.samplers ? json.samplers[td.sampler] : null;
+                var key = hb[0] + ':' + hb[1] + ':' + (sd.mimeType || '') + ':' + (smp ? [smp.magFilter, smp.minFilter, smp.wrapS, smp.wrapT].join(',') : '-');
+                var R = _os.map.get(key);
+                if (R && R.t && !_osAlive(R.t)) { _os.map.delete(key); _os.dead++; R = null; }
+                if (R) {
+                    return R.p.then(function (t) {
+                        if (!_osAlive(t)) { if (_os.map.get(key) === R) _os.map.delete(key); _os.dead++; return orig.apply(self, args); }   // (its picture went while this file waited)
+                        if (!parser._ew_os.has(R)) { parser._ew_os.add(R); R.n++; }
+                        _os.hits++; try { var im = t.image; _os.savedPx += (im.width | 0) * (im.height | 0) * (t.isCompressedTexture ? 1 : 4); } catch (e) {}
+                        return t;
+                    });
+                }
+                R = { key: key, n: 1, t: null, p: null }; parser._ew_os.add(R);
+                R.p = orig.apply(self, args).then(function (t) { if (t && t.isTexture) { R.t = t; t._ew_os = R; } else if (_os.map.get(key) === R) _os.map.delete(key); return t; },
+                                                   function (e) { if (_os.map.get(key) === R) _os.map.delete(key); throw e; });
+                _os.map.set(key, R); _os.miss++;
+                return R.p;
+            }, function (e) { _os.fails++; return orig.apply(self, args); });
+        };
+    }
+    /* a file is dropped: of its sheets, the ones another file still holds stay as they are (returned list = the ones that may go) */
+    function _osLeft(texs) {
+        var out = [];
+        for (var i = 0; i < texs.length; i++) {
+            var t = texs[i], R = t && t._ew_os;
+            if (!R) { out.push(t); continue; }
+            R.n--; _os.left++;
+            if (R.n > 0) continue;   // another file wears this very sheet
+            if (_os.map.get(R.key) === R) _os.map.delete(R.key);
+            t._ew_os = null; _os.freed++; out.push(t);
+        }
+        return out;
+    }
+    function _osStats() { var n = 0, sh = 0; _os.map.forEach(function (R) { n++; if (R.n > 1) sh++; }); return { on: !_osOff(), sheets: n, shared: sh, hits: _os.hits, loaded: _os.miss, savedMB: Math.round(_os.savedPx * 1.333 / 1048576), dead: _os.dead, left: _os.left, freed: _os.freed, fails: _os.fails }; }
     function _asWireMeshopt() {
         try {
             if (typeof THREE === 'undefined' || typeof THREE.GLTFLoader !== 'function' || THREE.GLTFLoader._ewMeshopt) return false;
@@ -2489,6 +2553,7 @@ const ThreeRenderer = (function () {
                 try { if (l.setMeshoptDecoder) l.setMeshoptDecoder(MeshoptDecoder); } catch (e) {}
                 try { if (l.register && !(typeof window !== 'undefined' && window.EW_NO_TEX_RETRY)) l.register(_asTexRetry); } catch (e) {}   // THE SECOND TRY
                 try { var kl = (_asMan && _asMan.ktx) || _ktxWanted ? _ktxLoader() : null; if (kl && l.setKTX2Loader) l.setKTX2Loader(kl); } catch (e) {}   // R3: KTX2 textures (only once the manifest lists any — or a file ships them itself: THE ANIMALS' Wolf1.glb)
+                try { if (l.register && !_osOff()) l.register(function (parser) { _osHook(parser); return { name: 'EW_one_sheet' }; }); } catch (e) {}   // THE ONE SHEET
                 return l;
             };
             W.prototype = G.prototype; W._ewMeshopt = true; W._ewInner = G;
@@ -50684,6 +50749,7 @@ const ThreeRenderer = (function () {
             _hqPropTintCache.forEach(function (tm, tk) { if (tk.indexOf(m.uuid + '|') === 0) { _hqPropTintCache.delete(tk); if (mats.indexOf(tm) < 0) mats.push(tm); } });   // THE CROPS VARY: its tinted twins
         });
         mats.forEach(function (m) { for (var k in m) { var t = m[k]; if (t && t.isTexture && texs.indexOf(t) < 0) texs.push(t); } });
+        texs = _osLeft(texs);   // THE ONE SHEET: a sheet another file still holds stays
         var KW = _mmKeepWorn(mats, texs); mats = KW.mats; texs = KW.texs;   // THE WORN LOOKS STAY
         texs.forEach(function (t) { var dm = _cutoutDepthMats.get(t); if (dm) { _cutoutDepthMats.delete(t); try { dm.dispose(); } catch (x) {} } try { t.dispose(); } catch (x) {} });
         _mmCloseBitmaps(texs, mats);   // THE BITMAPS GO WITH THE FILE
@@ -50913,6 +50979,7 @@ const ThreeRenderer = (function () {
             ms.forEach(function (m) { if (m && mats.indexOf(m) < 0) mats.push(m); });
         });
         mats.forEach(function (m) { for (var k in m) { var t = m[k]; if (t && t.isTexture && texs.indexOf(t) < 0) texs.push(t); } });
+        texs = _osLeft(texs);   // THE ONE SHEET: a sheet another file still holds stays
         var KW = _mmKeepWorn(mats, texs); mats = KW.mats; texs = KW.texs;   // THE WORN LOOKS STAY
         texs.forEach(function (t) { try { t.dispose(); } catch (x) {} });
         _mmCloseBitmaps(texs, mats);   // THE BITMAPS GO WITH THE FILE
@@ -128456,6 +128523,7 @@ const ThreeRenderer = (function () {
         vram: function (top) { return _ewVramRead(top); },   // THE VIDEO MEMORY COUNT
         sharedSheets: function () { return _ewShareStats(); },   // ONE COPY A PICTURE
         texFails: function () { return { refused: _asTexFail.n, healed: _asTexFail.healed, lost: _asTexFail.lost, why: _asTexFail.why }; },   // THE SECOND TRY
+        oneSheet: function () { return _osStats(); },   // THE ONE SHEET
         nearSheets: function (on) {
             if (on === 'spots') {   // (the proof probe: where the sheets held lowest stand, in metres)
                 var U = _hqUnits(), out = [];
