@@ -2432,6 +2432,52 @@ const ThreeRenderer = (function () {
         return url + (String(url).indexOf('?') >= 0 ? '&' : '?') + 'h=' + e[1];
     }
     if (typeof window !== 'undefined') window.ewAssetNetUrl = _asNetUrl;   // (the creator's CREDITS fetch: a changed file by its manifest sha)
+    /* ══ THE SECOND TRY (2026-12-16, mondo's PC console: fifteen "THREE.GLTFLoader: Couldn't load texture blob:…" in a row; none in
+       the cloud's Firefox on the same build). A model's pictures sit inside its file; the loader hands each to the browser to
+       decode, and when the browser refuses ONE time three gives the model up: it stands with a bare material for the whole
+       session. A refusal under a burst (hundreds of models landing from the disk cache at once) is not a broken picture, so a
+       refused picture is asked for again after a moment, then once more through a plain image element, and only then given up.
+       What refused and how it ended is kept (ThreeRenderer.texFails(), the beacon's `tf`) so the next read names the reason.
+       Old way: window.EW_NO_TEX_RETRY. ══ */
+    var _asTexFail = { n: 0, healed: 0, lost: 0, why: '' };
+    function _asTexRetry(parser) {
+        try {
+            var tl = parser && parser.textureLoader;
+            if (tl && !tl._ewRetry && typeof tl.load === 'function') {
+                tl._ewRetry = true;
+                var ld = tl.load, bmp = tl.isImageBitmapLoader === true;
+                tl.load = function (url, onLoad, onProgress, onError) {
+                    var self = this, tries = 0;
+                    var viaImage = function (e0) {   // the last try: the browser's own image element
+                        try {
+                            var img = new Image();
+                            img.onload = function () {
+                                _asTexFail.healed++;
+                                if (bmp && typeof createImageBitmap === 'function') createImageBitmap(img, Object.assign({}, self.options || {}, { colorSpaceConversion: 'none' })).then(onLoad, function () { onLoad(img); });
+                                else onLoad(img);
+                            };
+                            img.onerror = function () { _asTexFail.lost++; if (onError) onError(e0); };
+                            img.src = url;
+                        } catch (e) { _asTexFail.lost++; if (onError) onError(e0); }
+                    };
+                    var go = function () {
+                        return ld.call(self, url, function (x) { if (tries) _asTexFail.healed++; onLoad(x); }, onProgress, function (e) {
+                            tries++;
+                            if (tries === 1) {
+                                _asTexFail.n++;
+                                var why = String((e && (e.name ? e.name + ': ' : '') + (e.message || '')) || e || '?').slice(0, 120);
+                                if (!_asTexFail.why) { _asTexFail.why = why; try { console.warn('[ThreeRenderer] a model picture was refused by the browser (' + why + '): asked for again'); } catch (x) {} }
+                            }
+                            if (tries < 3) setTimeout(go, 300 * tries);
+                            else viaImage(e);
+                        });
+                    };
+                    return go();
+                };
+            }
+        } catch (e) {}
+        return { name: 'EW_tex_second_try' };
+    }
     /* every GLTFLoader decodes EXT_meshopt_compression (the MeshoptDecoder script index.html loads after GLTFLoader.js) */
     function _asWireMeshopt() {
         try {
@@ -2441,6 +2487,7 @@ const ThreeRenderer = (function () {
             var W = function (manager) {
                 var l = new G(manager);
                 try { if (l.setMeshoptDecoder) l.setMeshoptDecoder(MeshoptDecoder); } catch (e) {}
+                try { if (l.register && !(typeof window !== 'undefined' && window.EW_NO_TEX_RETRY)) l.register(_asTexRetry); } catch (e) {}   // THE SECOND TRY
                 try { var kl = (_asMan && _asMan.ktx) || _ktxWanted ? _ktxLoader() : null; if (kl && l.setKTX2Loader) l.setKTX2Loader(kl); } catch (e) {}   // R3: KTX2 textures (only once the manifest lists any — or a file ships them itself: THE ANIMALS' Wolf1.glb)
                 return l;
             };
@@ -58342,6 +58389,58 @@ const ThreeRenderer = (function () {
        3. A resize destroyed a pass's textures at once, while commands the frame had already encoded still named them: the whole
           submit was refused. A destroyed texture now goes with the late frees (the next frame's first render), like the buffers.
        Off: window.EW_NO_SAFE_TEXTURES (read once, at start). Counts: ThreeRenderer.gpuStatus() "sheets with no picture". */
+    /* ══ ONE COPY A PICTURE (2026-12-16, mondo's PC: "its just all black", DEVICE LOST: Out of memory in DOOR HQ and in the city).
+       A wall that tiles a picture its own way wears a CLONE of the picture's texture (its own repeat / offset), and on WebGPU three
+       sends every clone to the card as a picture of its own. Counted in DOOR HQ's lobby: hq60_panel_wall.png on the card 59 times,
+       hq60_teak_slats 39, the office drywall 25, the tangerine wall 25: 1.0 GB of the room's 1.47 GB of pictures was the same
+       pictures again. The tiling is not in the GPU's picture at all (it is a number in the wall's own draw, and the sampler is
+       an object of its own), so every clone can wear ONE copy. Here the first clone that goes up whole is the copy, each later
+       clone of the same picture (same Source, same colour space / format / flip / levels) takes it without sending anything,
+       and the copy is freed when its last wearer lets go. NOTHING IS DELETED, RESIZED OR REPAINTED: it is the same picture, once.
+       Never shared: a canvas, a video, a data sheet (they change), a sheet THE NEAR SHEETS holds lowered (it has a copy of its own
+       until it is whole again). Count: ThreeRenderer.sharedSheets(). Off: ?ew_share=0 / window.EW_NO_SHARE_SHEETS. ══ */
+    var _ewShareSt = { joined: 0, left: 0, mb: 0, own: 0, off: null };
+    function _ewShareOff() {
+        if (_ewShareSt.off === null) { var o = false; try { o = !!window.EW_NO_SHARE_SHEETS || /[?&]ew_share=0/.test(location.search); } catch (e) {} _ewShareSt.off = o; }
+        return _ewShareSt.off;
+    }
+    function _ewShareKey(t) {
+        var im = t && t.image; if (!im || !t.source || _ewShareOff()) return null;
+        if (t.isCubeTexture || t.isVideoTexture || t.isCanvasTexture || t.isDataTexture || t.isDataArrayTexture || t.isData3DTexture || t.isCompressedArrayTexture || (im.depth | 0) > 1) return null;
+        var ok = !!t.isCompressedTexture || (typeof ImageBitmap !== 'undefined' && im instanceof ImageBitmap) || (typeof HTMLImageElement !== 'undefined' && im instanceof HTMLImageElement);
+        if (!ok) return null;
+        return t.source.uuid + '|' + t.colorSpace + '|' + t.format + '|' + t.type + '|' + (t.internalFormat || '') + '|' + (t.flipY ? 1 : 0) + (t.premultiplyAlpha ? 1 : 0) + (t.generateMipmaps ? 1 : 0) + '|' + (t.mipmaps ? t.mipmaps.length : 0) + '|' + (im.width | 0) + 'x' + (im.height | 0);
+    }
+    function _ewShareMap(B) { return B._ewShare || (B._ewShare = new Map()); }
+    function _ewShareJoin(TX, B, ut, texture, args) {
+        var key = _ewShareKey(texture); if (!key) return false;
+        var M = _ewShareMap(B), E = M.get(key); if (!E) return false;
+        if (!E.gpu || E.gpu._ew_dead || E.gpu._ew_nsSmall || !E.users.size || E.img !== texture.image || (texture.isCompressedTexture && E.mm0 !== (texture.mipmaps && texture.mipmaps[0]))) { M.delete(key); return false; }
+        if (E.users.has(texture)) return false;
+        var names = ['createTexture', 'updateTexture', 'generateMipmaps'], had = [], old = [], i, made = false;
+        for (i = 0; i < 3; i++) { had[i] = Object.prototype.hasOwnProperty.call(B, names[i]); old[i] = B[names[i]]; }
+        B.createTexture = function (tx) { var d = B.get(tx); d.texture = E.gpu; d.format = E.format; d.textureDescriptorGPU = E.desc; d.initialized = true; made = true; };
+        B.updateTexture = function () {}; B.generateMipmaps = function () {};
+        try { ut.apply(TX, args); } finally { for (i = 0; i < 3; i++) { if (had[i]) B[names[i]] = old[i]; else delete B[names[i]]; } }
+        if (!made || B.get(texture).texture !== E.gpu) return made;   // (three kept its stand-in: nothing was sent, nothing is shared)
+        E.users.add(texture); texture._ew_shE = E; _ewShareSt.joined++; _ewShareSt.mb += E.mb;
+        return true;
+    }
+    function _ewShareOwn(TX, B, texture) {
+        if (texture._ew_shE || (texture._ew_nsK | 0) > 0 || texture._ew_nsProv) return;
+        var key = _ewShareKey(texture); if (!key) return;
+        var d = B.get(texture), g = d && d.texture; if (!g || g._ew_dead || g._ew_nsSmall || !TX.has(texture) || TX.get(texture).isDefaultTexture !== false) return;
+        var M = _ewShareMap(B), E0 = M.get(key); if (E0 && E0.gpu && !E0.gpu._ew_dead && E0.users.size) return;   // (a copy stands already: this one keeps its own)
+        var bpp = /^bc[1,4]/.test(g.format) ? 0.5 : /^(bc|astc|etc)/.test(g.format) ? 1 : 4;
+        var E = { key: key, map: M, gpu: g, format: d.format, desc: d.textureDescriptorGPU, users: new Set([texture]), img: texture.image, mm0: texture.mipmaps && texture.mipmaps[0], mb: g.width * g.height * bpp * (g.mipLevelCount > 1 ? 1.333 : 1) / 1048576 };
+        M.set(key, E); texture._ew_shE = E; _ewShareSt.own++;
+    }
+    function _ewShareStats() {
+        var now = 0, mb = 0, top = [];
+        try { var M = renderer && renderer.backend && renderer.backend._ewShare; if (M) M.forEach(function (E) { var n = E.users.size - 1; if (n > 0) { now += n; mb += n * E.mb; top.push([Math.round(n * E.mb), n + 1, String((E.img && (E.img.currentSrc || E.img.src)) || (E.users.values().next().value || {}).name || '').split('/').pop().split('?')[0].slice(0, 40)]); } }); } catch (e) {}
+        top.sort(function (a, b) { return b[0] - a[0]; });
+        return { on: !_ewShareOff(), sharedNow: now, savedMB: Math.round(mb), joined: _ewShareSt.joined, left: _ewShareSt.left, copies: _ewShareSt.own, top: top.slice(0, 8) };
+    }
     function _ewGpuSafeTextures(r) {
         if (typeof window !== 'undefined' && window.EW_NO_SAFE_TEXTURES) return;
         var T = r && r._textures, B = r && r.backend;
@@ -58387,11 +58486,14 @@ const ThreeRenderer = (function () {
                             im.data = o4; texture.format = RGBA;
                         } else if (!d) texture.format = RGBA;
                     }
+                    /* ONE COPY A PICTURE: a wall that wears a picture another piece already holds whole on the card takes that copy */
+                    if (B && B.isWebGPUBackend && !(texture._ew_nsK > 0) && !(td.initialized === true && td.isDefaultTexture === false)) { var shJ = false; try { shJ = _ewShareJoin(this, B, ut, texture, arguments); } catch (eSj) { shJ = false; } if (shJ) { _ns.gpu.add(texture); return; } }
                     _ewGq.tx++;   // a picture really sent (THE DIP'S SENDS)
                     _nsCount(texture); _ns.gpu.add(texture);
                     if (window.EW_NS_TRACE) { try { var cS = _ns.cur; texture._ew_upIn = (cS ? (cS.name || cS.type) + (_hq && cS === _hq.scene ? '*' : '') + (cS.isQuadMesh ? 'Q' : '') : '-') + (_hq && _hq.ready ? ' R' : ' L'); } catch (eTr) {} }
                     if (texture._ew_nsK === undefined && B && B.isWebGPUBackend) { try { var pk = _nsProvK(texture); if (pk > 0) { texture._ew_nsK = pk; texture._ew_nsProv = true; _ns.prov.add(texture); _ns.n.prov = (_ns.n.prov | 0) + 1; } } catch (ePk) {} }   // SMALL FIRST
                     if (texture._ew_nsK > 0 && !texture._ew_nsPin && B && B.isWebGPUBackend) return _nsUpload(this, B, ut, texture, arguments);   // THE NEAR SHEETS: held from the level its nearest wearer can show
+                    if (B && B.isWebGPUBackend) { var rSh = ut.apply(this, arguments); try { _ewShareOwn(this, B, texture); } catch (eSo) {} return rSh; }   // ONE COPY A PICTURE: this whole copy is the one the next wearer takes
                 }
                 return ut.apply(this, arguments);
             };
@@ -58442,6 +58544,10 @@ const ThreeRenderer = (function () {
                 try { if (texture && isDefaultTexture !== true) _ewShHealFreed(texture); } catch (eH) {}   // THE SHADOW HEAL, and THE FREED SHEET HEAL for every sheet
                 try { _ns.gpu.delete(texture); } catch (eNg) {}   // THE LEFT ROOM'S SHEETS: no longer on the card
                 if (window.EW_NS_TRACE) { try { var tdT = B.get(texture), gT = tdT && tdT.texture; if (gT && gT.width) { (_ns.dead || (_ns.dead = [])).push(Math.round(performance.now() / 1000) + 's ' + gT.width + 'x' + gT.height + ' ' + gT.format + ' k' + (texture._ew_nsK | 0) + (texture._ew_nsPin ? ' PIN' : '') + (_ns.tex.get(texture) ? ' listed' : ' unlisted') + ' ' + (texture.name || '') + ' | ' + String(new Error().stack || '').split('\n').slice(2, 8).map(function (q) { return q.trim().replace(/^at /, '').split(' ')[0]; }).join(' < ')); if (_ns.dead.length > 400) _ns.dead.shift(); } } catch (eTd) {} }
+                /* ONE COPY A PICTURE: a wearer that lets go of a copy others still wear gives back only its own hold on it */
+                try { var shE = texture && texture._ew_shE; if (shE) { texture._ew_shE = null; shE.users.delete(texture); var tdS = B.get(texture);
+                    if (shE.users.size > 0 && tdS.texture === shE.gpu && isDefaultTexture !== true) { _ewShareSt.left++; return dt.call(this, texture, true); }
+                    if (!shE.users.size && shE.map.get(shE.key) === shE) shE.map.delete(shE.key); } } catch (eSl) {}
                 try {
                     var td = B.get(texture);
                     if (td.texture !== undefined && isDefaultTexture !== true && texture.isExternalTexture !== true && td.externalTexture !== true) later(td.texture);
@@ -68285,6 +68391,8 @@ const ThreeRenderer = (function () {
             try { var PC = (typeof ThreePost !== 'undefined' && ThreePost.getPostChain) ? ThreePost.getPostChain() : null; out.pc = [PC ? String(PC.effectsA || '').slice(0, 40) : '', PC ? (PC.passes | 0) : 0, renderer && renderer.getPixelRatio ? Math.round(renderer.getPixelRatio() * 100) / 100 : 0]; out.lc = [_ewLampCap == null ? -1 : _ewLampCap, _ewRigG ? _ewRigG.k.p.length : 0, _ewRigG ? _ewRigG.src.p.length : 0, _ewLampsOn ? 1 : 0, _ewLampsN, (_hq && _hq.lampFill) ? Math.round(_hq.lampFill.light.intensity * 100) / 100 : -1, _ewCluActive() ? 1 : (_ewCluWant ? 0 : -1), _ewClu.n | 0, _ewClu.lamps | 0, _ewClu.sorts | 0, _ewClu.drops | 0, Math.round((_ewClu.ms || 0) * 100) / 100];   /* + THE LAMP GRID: on, lamps lit, lamps shown, sorts, drops, feed ms */ } catch (ePc) {}   // THE POST CHAIN (piece 19): its set (aa|ao|bloom dof style frame), passes, the pixel ratio drawn
             /* THE GPU ERRORS IN THE BEACON (2026-12-05, piece 23; his city fight 18:51: the recordings went off for the page, 560 loose
                draws a frame, JS 15 -> 29.5 ms, and no row said why): `ge` = [errors this page, recordings off (1), the first, the last] */
+            try { if (_asTexFail.n) out.tf = [_asTexFail.n, _asTexFail.healed, _asTexFail.lost, _asTexFail.why]; } catch (eTfB) {}   // THE SECOND TRY: [refused, healed, lost, the first reason]
+            try { var SHs = _ewShareStats(); if (SHs.on) out.sh = [SHs.sharedNow, SHs.savedMB, SHs.joined, SHs.left]; } catch (eShB) {}   // ONE COPY A PICTURE: [wearers on another's copy now, MB not sent twice, joins, leaves]
             try { var NSs = _nsStats(); if (NSs.on) out.ns = [NSs.owners, NSs.sheets, NSs.held, NSs.pinned, NSs.ups, NSs.downs, NSs.copies, NSs.slices, NSs.fails, NSs.bunAll, NSs.ms, NSs.step, NSs.sent]; } catch (eNsB) {}   // THE NEAR SHEETS: owners, sheets listed, held low, pinned, ups, downs, level copies, level slices, fails, whole re-records, ms, budget step, MB sent by kind
             try { var VR = _ewVramRead(3); if (VR) out.vr = [VR.texMB, VR.tex, VR.bufMB, VR.buf, VR.compressedMB, VR.peakMB, VR.top.map(function (x) { return x[0].slice(0, 32) + ' ' + x[1]; }).join(' · '), VR.formats.slice(0, 3).map(function (x) { return x[0] + ' ' + x[1]; }).join(' · ')]; } catch (eVr) {}   // THE VIDEO MEMORY COUNT: textures MB, n, buffers MB, n, compressed MB, high mark MB, biggest names, formats
             if (_ewGpuInfo.errN || _ewBun.offErr) out.ge = [_ewGpuInfo.errN | 0, _ewBun.offErr ? 1 : 0, String(_ewGpuInfo.firstError || '').slice(0, 220), String(_ewGpuInfo.lastError || '').slice(0, 220)];
@@ -128339,6 +128447,8 @@ const ThreeRenderer = (function () {
         /* WEBGPU_PLAN W0: which renderer draws the board (?ewdiag=1 and the F3 lens print it) */
         gpuStatus: function () { return _ewGpuStatus(); },
         vram: function (top) { return _ewVramRead(top); },   // THE VIDEO MEMORY COUNT
+        sharedSheets: function () { return _ewShareStats(); },   // ONE COPY A PICTURE
+        texFails: function () { return { refused: _asTexFail.n, healed: _asTexFail.healed, lost: _asTexFail.lost, why: _asTexFail.why }; },   // THE SECOND TRY
         nearSheets: function (on) {
             if (on === 'spots') {   // (the proof probe: where the sheets held lowest stand, in metres)
                 var U = _hqUnits(), out = [];
