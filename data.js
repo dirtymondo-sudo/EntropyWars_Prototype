@@ -23148,7 +23148,13 @@ function _mfRegisterAreaDeltas() {
     const S = MF_DELTA_S;
     Object.keys(_MF_AREA_DELTA_BUILDERS).forEach(roomId => {
         const room = (typeof DOOR_HQ !== 'undefined' && DOOR_HQ.rooms) ? DOOR_HQ.rooms[roomId] : null;
-        if (!room) { console.warn('[MapForge] area Δ for an unknown room: ' + roomId); return; }
+        if (!room) {
+            /* (12-16, mondo's console: 13 of these on every page load) a room DOOR_HQ.retired sends elsewhere was rebuilt on purpose:
+               its old board is skipped quietly; only a room no list knows is worth a warning */
+            const gone = (typeof DOOR_HQ !== 'undefined' && DOOR_HQ.retired) ? DOOR_HQ.retired[roomId] : null;
+            if (!gone) console.warn('[MapForge] area Δ for an unknown room: ' + roomId);
+            return;
+        }
         const site = (typeof hqRoomSite === 'function') ? hqRoomSite(roomId) : null;
         const siteMeta = site ? EW_MAP_META.find(m => m.id === site) : null;
         if (!site || !siteMeta) { console.warn('[MapForge] area Δ for a room with no site: ' + roomId); return; }

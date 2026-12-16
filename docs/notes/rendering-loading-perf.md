@@ -5921,6 +5921,33 @@ ready never set: the warm-up under the card has no time limit and each of its fr
 - Cloud numbers, city entered straight, drawn, 1280x720: OLD 2,570 MB pictures + 450-500 MB buffers = 3.0 GB; NEW 1,740-1,765 MB
   + the same buffers = 2.2 GB. DOOR HQ first: the old way kept HQ's 1.7 GB on top of that.
 
+## ONE COPY A PICTURE + THE SECOND TRY (2026-12-16, mondo's PC: "its just all black")
+His lens in Disaster City: `DEVICE LOST: Out of memory (rebuilt 3x)`, 191 GPU errors, draw calls 0. His beacon rows 260-263: the card
+already reports "Out of Memory" in DOOR HQ's lobby at 1.8 GB of pictures + 0.25 GB of buffers, before and after THE NEAR SHEETS.
+So HIS REAL LIMIT IS ABOUT 2 GB FOR THE GAME, not the 3 GB the Task Manager suggested (Firefox's WebGPU refuses new memory well
+before the card is full). Plan every room for under ~1.5 GB of pictures.
+- **THE FIND (cloud census, /tmp probe: every material's texture -> its GPU copy, grouped by `texture.source`):** a wall that tiles
+  a picture its own way wears a CLONE of the texture (own repeat / offset), and three 0.186's WebGPU backend sends every clone up
+  as its own GPU texture. DOOR HQ's lobby: hq60_panel_wall.png 59 times, hq60_teak_slats 39, aged_beige_office_drywall 25,
+  hq60_tangerine 25. 1,001 MB of the room's 1,478 MB of pictures were repeats.
+- **ONE COPY A PICTURE** (three-renderer.js `_ewShareJoin` / `_ewShareOwn`, in `_ewGpuSafeTextures`' upload hook; the leave is in the
+  `tu.destroyTexture` wrapper): the first clone that goes up WHOLE is the copy (kept per backend, `B._ewShare`, key = Source +
+  colour space / format / type / flip / premultiply / levels / size); a later clone runs three's own `updateTexture` with the
+  backend's create / upload / mipmap calls stood in for, so it takes the copy and sends nothing; the copy is destroyed when its
+  last wearer lets go (a wearer that leaves while others stay calls three's destroy as for a default texture). Never shared: a
+  canvas, video, data sheet, cube / array, or a sheet THE NEAR SHEETS holds lowered (`_ew_nsK > 0`, `_ew_nsSmall`).
+  Count: `ThreeRenderer.sharedSheets()`, beacon `sh` = [wearers on another's copy, MB not sent twice, joins, leaves].
+  Off: `?ew_share=0` / `window.EW_NO_SHARE_SHEETS`. Nothing deleted, resized or repainted.
+- **Measured (cloud, WebGPU, 1280x720, the lobby):** 1,612-1,618 MB of textures the old way, 616-627 MB now; the two pictures differ
+  in 0.038 % of pixels (project files `pc-load/door-hq-one-copy-old-vs-new.png`).
+- **THE SECOND TRY** (`_asTexRetry`, a GLTFLoader plugin every loader gets in `_asWireMeshopt`): his console had fifteen
+  "THREE.GLTFLoader: Couldn't load texture blob:…" in a row; the cloud's Firefox (WebGPU, both menu scenes) had none, so the cause
+  on his PC is NOT KNOWN yet. Until now one refusal left the model bare for the session. Now a refused picture is asked for twice
+  more, then through a plain image element; `ThreeRenderer.texFails()` and the beacon's `tf` = [refused, healed, lost, first
+  reason] name the reason on his next row. Old way: `window.EW_NO_TEX_RETRY`.
+- data.js `_mfRegisterAreaDeltas`: a board for a room `DOOR_HQ.retired` sends elsewhere is skipped quietly (13 warnings a page load).
+- NOT DONE: why the screen stays black after the third device rebuild (draw calls 0); the city's own repeats were not counted.
+
 ## THE STREAMED WORLD, STEP 1: EVERY BIG SHEET HAS ITS GPU COPY (2026-12-16, mondo: "why the fuck load the entire fucking world ... fix for the entire game"; "dont fuck with my game")
 The game-wide plan (five steps: GPU copies of big sheets, the small sheets + creator files, pictures by distance in every zone, the
 budget, files by distance): https://claude.ai/artifact/QduBu7YU8yVFfs8opbKVir. Nothing is deleted, shrunk or repainted in any step.
