@@ -116856,6 +116856,20 @@ const ThreeRenderer = (function () {
             var o = so.pop(), own = sr.pop();
             if (o.material) { var wm = Array.isArray(o.material) ? o.material : [o.material]; for (var wi = 0; wi < wm.length; wi++) if (wm[wi]) _nsMatTex(wm[wi], wornAdd); }
             if (o._ew_nsRec) own = o._ew_nsRec;
+            /* THE FRONTS BY DISTANCE (2026-12-16, the streamed world): a building front painted in code (`hq_arch`, a canvas of its own a
+               front: 445 of them, 272 MB in Disaster City) had no owner, so it was pinned whole wherever the walk stood. Each front is
+               its own owner now, measured from its own bounds, and its picture goes by distance like a prop's. Off: window.EW_NS_NO_FRONTS. */
+            if (!own && o.isMesh && o.name === 'hq_arch' && o.geometry && o.material && !Array.isArray(o.material) && o.material.map && o.material.map.image && o.material.map.image.tagName === 'CANVAS' && !(typeof window !== 'undefined' && window.EW_NS_NO_FRONTS)) {
+                try {
+                    if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+                    var bsA = o.geometry.boundingSphere;
+                    if (bsA && bsA.radius > 0) {
+                        o.updateWorldMatrix(true, false);
+                        var cA = bsA.center.clone().applyMatrix4(o.matrixWorld), rA = bsA.radius * o.matrixWorld.getMaxScaleOnAxis();
+                        own = _nsRecOf(o, 'c'); own.x = cA.x; own.y = cA.y; own.z = cA.z; own.r = rA; own.sphAt = 0; _ns.n.fronts = (_ns.n.fronts | 0) + 1;
+                    }
+                } catch (eA) { own = null; }
+            }
             if (!own && pg && o.parent === pg && !o._ew_pChunk && !o._ew_pcNo && mine && mine.has(o)) { _ns.pend.push(o); _nsWornOf(o, worn); continue; }   // a placed prop the sweep has not filed yet: whole until it is
             if (o.material) { if (own) _nsUse(own, o); else { var ms = Array.isArray(o.material) ? o.material : [o.material]; for (var m = 0; m < ms.length; m++) if (ms[m]) _nsMatTex(ms[m], _nsPin); } }
             var ch = o.children; for (var c = 0; c < ch.length; c++) { so.push(ch[c]); sr.push(own); }

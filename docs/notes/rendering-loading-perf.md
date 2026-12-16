@@ -6039,3 +6039,16 @@ budget, files by distance): https://claude.ai/artifact/QduBu7YU8yVFfs8opbKVir. N
 - Off: `window.EW_HQ_NO_BC_STACK` before the room (the plain stack), or `?ew_sheetcopy=0` (no twins at all).
 - `_ewScTexSig` (the shader cache's stand-in sheets) now leaves a compressed array alone, as it does a data array.
 - **Left**: the sign-strip stacks and the 666 code-drawn canvases (304 MB) are painted in code: no twin can exist for them.
+
+## THE FRONTS BY DISTANCE (2026-12-16, the streamed world; three-renderer.js `_nsBuild`)
+- **What**: a building front painted in code (`hq_arch` wearing a canvas of its own, 445 of them in Disaster City, strips like
+  2048 x 128) had no owner in THE NEAR SHEETS, so every one was pinned whole: 272 MB. In the room's read each such front is its own
+  owner now (kind 'c', its sphere from its own geometry bounds, set once: `sphAt = 0`), so its picture goes by distance like a
+  prop's. Only fronts whose `map` is a canvas get an owner (all 8,200 `hq_arch` pieces would be 10,000 owners to measure a tick).
+- **Numbers (cloud, headless WebGPU, DOOR HQ then the city)**: code-drawn pictures 305 -> 164 MB; the city's pictures 1,227 -> about
+  1,150 MB (the budget's pressure also eases, so some props stand a level higher than before). `nearSheets('here')`: 0 low within 12 m.
+- **Proof**: three views by a mall front, on and off: `/mnt/project-files/world-streaming/city_fronts_by_distance_on_top_off_bottom.png`.
+- **Not measured**: the cost of a level change while walking (a front's frozen group is recorded again, as a prop chunk's is); the
+  cloud's software frames cannot show it. Read his beacon rows (`fm`, `st`) after he walks the city. Off: `window.EW_NS_NO_FRONTS`.
+- **A probe trap, again**: a direct entry to a big room in the cloud often draws a broken state (night sky, no people, no trees);
+  the DOOR HQ first route draws the room whole. Enter with no room, wait 15 s, then ask for the room.
