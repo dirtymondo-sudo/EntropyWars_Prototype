@@ -5843,3 +5843,28 @@ invalid`, `Queue::write_buffer Buffer ... invalid`). Small DOOR HQ rooms ran 58 
 - find-unoptimized.js: `--keys` naming a folder and its sub-folder listed each object twice (two jobs on one file); now once.
 - The list of city files with uncompressed sheets came from the probe reading `_miscModelCache` (each file's open sheets); the
   283 files with sheets under 1024 px (the PSX packs' pixel art) were left alone on purpose, as on 12-02.
+
+## Disaster City loading retry on Windows (2026-12-15, after #2998)
+
+A fresh PC load still showed 1,126/1,126 files, 1,014 from the store and “setting the room”. That text means the room
+reached `landed` and has yet to reach `ready`. The counter can read 0 during the draw hold. MEM 1405/700 is the model
+cache estimate and its budget. The earlier PC runs reported GPU memory exhaustion. The cause of this particular stall
+needs a fresh trace. All 112 replacement objects on the CDN matched the manifest lengths and SHA-1 prefixes, with
+177 KTX2 images including 103 at 2048². File counts alone do not identify what loaded on the PC.
+
+- Retry from the same game origin with `?ew_tex=512`. Use `?ew_tex=1024` for a sharper intermediate step.
+  Open the normal URL for full quality. The option applies to eligible KTX2 model textures for the page, including
+  actors and battle. It writes no preferences. The existing Low preset changes several other settings at once.
+- In the index.html KTX2 module, three 0.186.1 calls parse() from load(). The opt-in loader keeps the original texture
+  and the smaller levels already decoded, before glTF clones it or the renderer uploads it. The worker still transcodes
+  the full chain. Irregular levels that would start on a partial 4×4 block, single levels, cube and array textures,
+  and non-KTX2 assets stay as they were. Existing per-prop limits still apply. No extra GPU resources or timers.
+- If it stalls, reload on the same origin with `?ewdiag=1`. PREVIOUS SESSION → where now includes the last sampled
+  loading step, any selected cap and count reduced, and WebGPU allocation estimates if available. The existing
+  three-second crash trail sample reads the gate and memory only under the loading card. A long renderer line keeps
+  its first GPU error. A blocked main thread can stop the samples. The last recorded step can predate the stall.
+- Checked 21 inline scripts and exercised four live city GLBs using the pinned GLTFLoader, MeshoptDecoder and
+  KTX2Loader with Basis in Node workers. The agave's BC7 mip data was 5,592,432 bytes normally, 1,398,128 at 1024
+  and 349,552 at 512. RGBA fallback was 22,369,620 / 5,592,404 / 1,398,100. The 1252×872 building sheet stayed
+  intact. These are decoder results before other prop caps. Full Windows room entry, GPU peak and walking remain
+  unverified. No R2 assets changed. Render serves the entry page.

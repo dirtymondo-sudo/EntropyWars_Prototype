@@ -240,7 +240,22 @@
                         var m = TR.hq.mem ? TR.hq.mem() : null;
                         if (m && m.misc && m.rigs) s += ' · models ' + Math.round(m.misc.mb + m.rigs.mb) + '/' + m.budget + ' MB (' + (m.misc.n + m.rigs.n) + ' files)';
                     }
-                    if (TR.gpuStatus) s += ' · ' + String(TR.gpuStatus()).slice(0, 200);
+                    // Use the existing crash trail sample only while the room's loading card is up.
+                    var card = rm && document.getElementById('hqLoad');
+                    if (card && card.style.display !== 'none' && !card.classList.contains('done') && TR.hq.gate) {
+                        var gate = TR.hq.gate(), ktx = window.EW_KTX2_LIB;
+                        if (gate && !gate.ready) {
+                            s += ' · load ' + gate.done + '/' + gate.total + ' ' + (gate.landed ? gate.settle || 'settling' : 'files');
+                            if (ktx && ktx.cap) s += ' · KTX2 ' + ktx.cap + 'px (' + ktx.trimmed + ' reduced)';
+                            var v = TR.vram && TR.vram(1);
+                            if (v) s += ' · GPU MB textures ' + v.texMB + ' (compressed ' + v.compressedMB + '), buffers ' + v.bufMB + ', peak ' + v.peakMB;
+                        }
+                    }
+                    if (TR.gpuStatus) {
+                        var status = String(TR.gpuStatus()), err = status.indexOf('GPU errors ');
+                        s += ' · ' + status.slice(0, err < 0 ? 200 : Math.min(err, 200));
+                        if (err >= 0) s += (err > 200 ? ' · ' : '') + status.slice(err, err + 200);
+                    }
                     return s;
                 } catch (e) { return 'unreadable (' + (e && e.message) + ')'; }
             }
@@ -851,7 +866,38 @@
            it to every GLTFLoader so an `.opt.glb` made with `optimize-assets.js --ktx2` keeps its textures compressed on the GPU;
            its Basis transcoder (basis_transcoder.js/.wasm) comes from the same three release on the CDN, beside the loader. A
            miss leaves window.EW_KTX2_LIB unset and the game loads the original GLBs. */
-        window.EW_KTX2_P = import('three/addons/loaders/KTX2Loader.js').then(function (m) { window.EW_KTX2_LIB = { KTX2Loader: m.KTX2Loader }; })
+        window.EW_KTX2_P = import('three/addons/loaders/KTX2Loader.js').then(function (m) {
+            const lib = { KTX2Loader: m.KTX2Loader };
+            window.EW_KTX2_LIB = lib;
+            /* A low-memory retry for a PC that stalls during room setup. Only this URL asks for smaller
+               model textures. Keep the player's graphics preset, 3D units and cached files intact.
+               Three r186.1 routes load() through parse(). Trim before the GLTF loader clones the texture
+               or uploads it. No second texture, resampling, or disposal of a shared GPU resource. */
+            const pick = new URLSearchParams(location.search).get('ew_tex');
+            if (pick !== '512' && pick !== '1024') return;
+            const cap = Number(pick);
+            lib.cap = cap;
+            lib.trimmed = 0;
+            lib.KTX2Loader = class extends m.KTX2Loader {
+                parse(buffer, onLoad, onError) {
+                    return super.parse(buffer, texture => {
+                        const levels = texture.mipmaps;
+                        if (texture.isCompressedTexture && !texture.isCubeTexture && !texture.isCompressedArrayTexture &&
+                            levels && levels.length > 1 && Math.max(levels[0].width, levels[0].height) > cap) {
+                            // A WebGPU BC texture must start on a whole 4x4 block. Keep an irregular chain
+                            // intact if its nearest useful level cannot serve as the top level.
+                            const i = levels.findIndex(t => Math.max(t.width, t.height) <= cap);
+                            if (i > 0 && i < levels.length - 1 && levels[i].width % 4 === 0 && levels[i].height % 4 === 0) {
+                                texture.mipmaps = levels.slice(i);
+                                texture.image = { width: levels[i].width, height: levels[i].height };
+                                lib.trimmed++;
+                            }
+                        }
+                        if (onLoad) return onLoad(texture);
+                    }, onError);
+                }
+            };
+        })
             .catch(function (e) { console.warn('[KTX2] KTX2Loader did not load — models keep their original textures', e); });
     </script>
     <script type="module">
