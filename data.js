@@ -18386,8 +18386,8 @@ const NEXUS_CUBE_DMG_MAX_MULT = 2.0;
       incoming unit acts with the leftover AP, and at most
       `switchesPerRound` voluntary switches per team per round. */
 const RESERVE_RULES = {
-    roster: 8,            // units per side in a reserves match (the archive's cap)
-    deploy: 4,            // on the board at once
+    roster: 10,           // units per side in a reserves match (the archive's cap) · 5v5 THE DEFAULT (mondo 2026-12-16: 8 -> 10, two shifts of 5)
+    deploy: 5,            // on the board at once (was 4)
     switchApCost: 2,      // ⇄ SWITCH — same as Gauntlet
     switchesPerRound: 1,  // voluntary switches per team per round (Gauntlet stays uncapped)
     seatMinHpPct: 0.6,    // the AI sends a reserve into a dead seat only above this HP
@@ -112119,7 +112119,7 @@ const HQ_ENCOUNTER_RULES = {
     /* THE FIELD stage A (Phase 9 Delivery 6, 2026-09-16 — the user's rule): an encounter is TEAM DEATHMATCH;
        a fight with a Cube / a Code Red on the site is ARENA. The mode is never the sticky config's any more —
        only the team size sticks (the console's last crossing). */
-    gm: 'tdm', gmCodeRed: 'arena', teamSize: 4,
+    gm: 'tdm', gmCodeRed: 'arena', teamSize: 5,   // 5v5 THE DEFAULT (mondo 2026-12-16): the party's shift
     tileM: 1.75,         // metres per battle tile — the frame a room with no board (a cave, a complex part) is read in
     snapMs: 260,         // THE SLIDE: the walker + the native ease onto their cells before the cut
     /* THE ARRIVAL (2026-09-22): the ONE camera move from the walker's eye into the fight — never the board's
@@ -112241,7 +112241,13 @@ function hqMarkerLaunch(roomId, cfg, opts) {
     if (ET && ET.levels) lv.levels = lv.levels.map(l => Math.max(1, Math.min(LEVEL_CAP, Math.max(ET.levels[0], Math.min(ET.levels[1], l)))));
     /* THE CRYSTAL FIGHTS AN ARENA (mondo 2026-10-16: "are those the voxel maps? ... replace them with the arena maps for now"):
        the board is the site's 12×12 arena (hqMarkerArenaId), never the room's own 8×8 area Δ */
-    const launchId = hqMarkerArenaId(site);
+    /* 5v5 THE DEFAULT (mondo 2026-12-16): a crystal's fight of five a side takes the site's own 5v5 arena (its 11×11, else its 9×9:
+       the 2×3 spawn blocks), never five squeezed onto the 12×12's row of four; a site with no 5v5 cut keeps its 12×12 */
+    let launchId = hqMarkerArenaId(site);
+    if (launchId && typeof hqArenaSizesOf === 'function' && !(HQ_ARENA_RULES.keep || []).includes(site)) {   // (a kept board, the Looking-Glass's chessboard, stays)
+        const fit = hqArenaSizesOf(site).filter(z => z.team === n && z.id !== launchId);
+        if (fit.length && hqArenaTeamFor((PREBUILT_MAPS[launchId] || {}).w) !== n) launchId = fit[fit.length - 1].id;
+    }
     let label = site;
     try { const M = (typeof EW_MAP_META !== 'undefined') ? EW_MAP_META.find(m => m.id === site) : null; if (M && M.label) label = M.label; } catch (e) {}
     return {
@@ -113155,8 +113161,8 @@ function hqEncounterWakeRoom(profile) {
    D5-style union). Every write below is PURE over the profile object handed in — THE
    CALLER SAVES ONCE (map.js's _hqTakeFind transaction shape). */
 const HQ_PARTY_RULES = {
-    roster: 8,            // the party: FIRST SHIFT + SECOND SHIFT
-    shift: 4,             // on the board at once (= RESERVE_RULES.deploy; the launch caps it there)
+    roster: 10,           // the party: FIRST SHIFT + SECOND SHIFT · 5v5 THE DEFAULT (mondo 2026-12-16: "for story mode too (so two shifts of 5 i think)"; was 8)
+    shift: 5,             // on the board at once (= RESERVE_RULES.deploy; the launch caps it there; was 4)
     lossRestore: true,    // an EXIT (a loss) wakes the party TREATED — full HP / MP (the Pokémon rule; the ward does it for free anyway)
     restRoom: 'medical', restCounter: 'cot',   // where the party is rested for free: THE COT in Room 1111
     healKinds: ['heal', 'healAll', 'selfHeal', 'revive'],   // the spell kinds FIELD MEDICINE casts outside a battle
@@ -114813,7 +114819,7 @@ const HQ_FIELD_RULES = {
     fluidMin: -1,       // a sheet never sinks below one level under the floor (the Δ's lake depth)
     prefix: 'field:',   // the synthetic map id: field:<roomId>:<ox>,<oz>
     label: 'THE FIELD',
-    teamSize: 4,
+    teamSize: 5,   // 5v5 THE DEFAULT (mondo 2026-12-16): five seats a side in the walked room (the party's shift)
     /* STAGE C (Phase 9 Delivery 9, 2026-09-16) — a BOX room (a complex part) is
        rasterised on a LATTICE of the room's own axes (rule §2: cells of a battle
        tile, edges at off + k·C from the room's centre — `off` per axis is 0 or
@@ -116661,6 +116667,7 @@ const HQ_ARENA_RULES = {
         prebuilt_stonehenge: {"room":"site_prebuilt_stonehenge_henge","ox":40,"oz":22,"base":"grass_2","open":1,"keys":["dirt","grass_2"],"cells":"011111111111121101111111111111121211111111111111111212111111111111111212111111111111111212111111111111111212111111111111111212111111111111111212111111111111111212","sq":3.5},
         prebuilt_giza: {"room":"site_prebuilt_giza_plateau","ox":44,"oz":52,"base":"desert","open":1,"keys":["desert","bricks_1"],"cells":"020201010101011401010101010101010101011401010101020201010101010101010101010101010101010101020201010101140101010101010101010101140101010101020201010101010101010101","sq":3.5},
         prebuilt_heaven: {"room":"site_prebuilt_heaven_stair","ox":0,"oz":19,"base":"cloud_2","open":1,"keys":["cloud_thick","cloud_2","marble_light"],"cells":"041212111111111111041212111111110404111111111111040404041111111111110404042111111111110404042111111111110404112121212111110411111111111121212121111111111111041111","sq":3.5},
+        prebuilt_hell: {"room":"site_prebuilt_hell_plots","ox":14,"oz":22,"base":"scorched","open":1,"keys":["rocks_5","scorched"],"cells":"041111111111111111041111111111111111041111111111111111041111111111111111041111111111111111041111111111111111041111111111111111041111111111111111040411111111111111","sq":3.5},
         prebuilt_cyberpunk: {"room":"site_prebuilt_cyberpunk_streets","ox":25,"oz":19,"base":"urban_street","open":1,"keys":["rock_wall_1","urban_street"],"cells":"051211111111111111051111111111110513050511111111111111121111111111111111111111111111111111111111111111111111111111111111111212051111111111050505051111111111110505","sq":3.5},
         prebuilt_camelot: {"room":"site_prebuilt_camelot_ward","ox":12,"oz":12,"base":"grass_2","open":1,"keys":["grass_2","cobblestone"],"cells":"010101010101011111010101010101021111010101010101011111010101010101011111010101010101031111010101010101031111010101010101011111010101010101011111010101010101021111","sq":3.5},
         prebuilt_stadium: {"room":"site_prebuilt_stadium_bowl","ox":8,"oz":15,"base":"grass_2","open":1,"keys":["grass_2"],"cells":"010101010101010102010101010101010101010101010101010201010201010101010101010101010101020101020101010101010102010101010101010102010101010101010101040101010101010201","sq":3.5},
@@ -116738,6 +116745,7 @@ const HQ_ARENA_RULES = {
         prebuilt_shasta: {"room":"site_prebuilt_shasta_slopes","ox":4,"oz":18,"base":"grass_2","open":1,"keys":["grass_2","water","dirt"],"cells":"01010101010101010101110101010101010101010111010101010101010101011121212121210101010101110101010121212101010111010101010101212121212101010101010101012121210101010101010101010111010101010101010101011101010101010101010101110101010101010101212111","sq":3.5},
         prebuilt_stonehenge: {"room":"site_prebuilt_stonehenge_henge","ox":39,"oz":22,"base":"grass_2","open":1,"keys":["dirt","grass_2"],"cells":"01011111111111121101010111111111111112121111111111111111111112121114111111111111111212111411111111111111121211111111111111111112121111111111111111111212111411111111111111121211141111111111111112121111111111111111111212111111111111111112121111","sq":3.5},
         prebuilt_giza: {"room":"site_prebuilt_giza_plateau","ox":42,"oz":51,"base":"desert","open":1,"keys":["dirt_2","desert","bricks_1"],"cells":"02021111111111111111140202121211111111112611020211111111111111111102021126111111111212110202111111111111111111020211111111111111111102021212111111112611110202111111111111111111020226111111111112121101041111111111111111110101111111111111111111","sq":3.5},
+        prebuilt_hell: {"room":"site_prebuilt_hell_plots","ox":15,"oz":18,"base":"scorched","open":1,"keys":["scorched","rocks_5","lava"],"cells":"04161601010101010101010416010101010101010101160101010101010101010101010101010101010101010101010101010101010101010101010101010101012001010101010101010120200101010101010101202020010101010101010120202001010101010101012020200101010101010101010101","sq":3.5},
         prebuilt_cyberpunk: {"room":"site_prebuilt_cyberpunk_streets","ox":23,"oz":18,"base":"urban_street","open":1,"keys":["urban_street","rock_wall_1","water"],"cells":"01010101010101010201011616160201010101010101161616010101010101160416161616010101010101010102020101010101010101210101010101010101010121010101010101010101010101010101010101010202161616010101010116161616161601010101010116160101010101010101021616","sq":3.5},
         prebuilt_camelot: {"room":"site_prebuilt_camelot_ward","ox":10,"oz":12,"base":"grass_2","open":1,"keys":["grass_2","cobblestone"],"cells":"02010101010101010111110101010101010101021111010101010101010101111101010101010101010111110101010101010101031111010101010101010103111101010101010101010111110101010101010101011111010101010101010102111111111111111111111111110101010101010101021111","sq":3.5},
         prebuilt_stadium: {"room":"site_prebuilt_stadium_bowl","ox":6,"oz":13,"base":"grass_2","open":1,"keys":["grass_2"],"cells":"01010101010101010101010101020101010101010401010101010101010101010201020101010101010101010102010101010101010201010101020101010101010104010101010101010201010101020101010101010102010101010101010101010201020101010101010101010101040101010101010201","sq":3.5},

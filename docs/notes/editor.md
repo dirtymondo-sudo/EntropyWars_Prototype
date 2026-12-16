@@ -430,6 +430,16 @@ mondo: "Let's make all arena maps 12x12 instead of 8x8. Make whatever changes ne
 - Result: 31 site arenas + the 2 kept boards, all 12×12, = the online pool (33). Hell, Revenge, Bermuda still have no arena
   (they keep their 8×8 voxel Δ and stay out of PvP, as before). Facility boards (Training Room, Holo Sim) stay 8×8.
 
+### 5v5 THE DEFAULT (2026-12-16)
+mondo 12-16: "let's make 5v5 the PvP default". The squad desk opens on 5v5 (map.js `SQ_DEPLOY` 5; a desk he set to 4v4 stays
+there: localStorage `ew_sq_team` = '4'), so Quick Play queues 5v5, a friendly room is 5v5 (the room's size is the host's
+squad, online.js `_friendlySquadTeam`) and VS CPU opens on the site's 11×11. 4v4 is the other button, nothing was removed.
+The server's queue reads a join with no size as 5v5 (server.js `queue-join`). A new sheet in the forge has five slots.
+Known and meant: a saved team of four shows NEEDS 5 on the 5v5 desk (add a fifth in EDIT, or press 4v4). A squad of five
+in a 4v4 room or in Clash fields its first four (map.js `_ewApplySquad`). Hell had no 5v5 board: its 9×9 and 11×11 were
+baked (`node bake-arenas.js --size 9|11 prebuilt_hell`); Heaven has only its 9×9 (no 11 fits), every other site has both.
+Story side: docs/notes/story-party-progression.md "5v5 THE DEFAULT — TWO SHIFTS OF FIVE".
+
 ### E8 follow-up 2 — THE ARENA SIZES: 9×9, 10×10, 11×11 + 5v5 (2026-10-17)
 mondo: "i would like to add 9x9, 10x10, and 11x11 maps ... an option to play 5v5, where each spawn zone is 2x3 and the cube spawns
 in the middle front or back ... for the 9x9 and 11x11 ... the middle nexus can be 3x3 ... The 10x10 is for 4v4 ... Make them the

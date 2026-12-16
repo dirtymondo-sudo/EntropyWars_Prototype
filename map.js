@@ -246,8 +246,10 @@
         /* THE ARENA SIZES (2026-10-17, mondo: "an option to play 5v5"): the desk's 4v4 / 5v5 switch sets how many cross (SQ_DEPLOY,
            remembered in localStorage ew_sq_team). 5v5 plays the 9×9 / 11×11 arenas (VS CPU's SIZE field, the friendly room, the 5v5
            Quick Play queue); 4v4 the 10×10 / 12×12 ones and every other board as before. A 5v5 squad needs 5 vessels, online or not. */
-        let SQ_DEPLOY = 4;
-        try { if (localStorage.getItem('ew_sq_team') === '5') SQ_DEPLOY = 5; } catch (e) {}
+        /* 5v5 THE DEFAULT (mondo 2026-12-16: "let's make 5v5 the PvP default"): the desk opens on 5v5; 4v4 stays one click away and a
+           desk the player set to 4v4 stays there (the stored '4') */
+        let SQ_DEPLOY = 5;
+        try { if (localStorage.getItem('ew_sq_team') === '4') SQ_DEPLOY = 4; } catch (e) {}
         window._sqTeamSize = () => SQ_DEPLOY;
         function _sqSetTeam(n) {
             n = (n === 5) ? 5 : 4;
@@ -1952,7 +1954,7 @@
             const el = _hqEl('hqDock'); if (!el) return;
             let rec = null;
             try { rec = _hqParty(); } catch (e) { rec = null; }
-            const mem = rec && Array.isArray(rec.members) ? rec.members.slice(0, (window.HQ_PARTY_RULES && HQ_PARTY_RULES.shift) || 4) : [];
+            const mem = rec && Array.isArray(rec.members) ? rec.members.slice(0, (window.HQ_PARTY_RULES && HQ_PARTY_RULES.shift) || 5) : [];
             if (!mem.length) { el.innerHTML = ''; el.style.display = 'none'; return; }
             el.style.display = '';
             el.innerHTML = mem.map((m, i) => {
@@ -6575,7 +6577,7 @@
            cot (Part C row 30). VS-CPU only (RULE #2). Off: localStorage
            `ew_hq_encounter = 'off'` / window.EW_HQ_NO_ENCOUNTER.
            ══════════════════════════════════════════════════════════════════ */
-        const HQ_ENCOUNTER_CFG_KEY = 'ew_hq_encounter_cfg';
+        const HQ_ENCOUNTER_CFG_KEY = 'ew_hq_encounter_cfg5';   // 5v5 THE DEFAULT (2026-12-16): a new key, so a size filed under the old 4v4 default does not hold the story at four
         function _hqEncounterEnabled() {
             if (typeof window !== 'undefined' && window.EW_HQ_NO_ENCOUNTER) return false;
             try { if (localStorage.getItem('ew_hq_encounter') === 'off') return false; } catch (e) {}
@@ -6843,6 +6845,9 @@
         function _hqEncounterStart(L, ev, field) {
             let party = _hqPartyLaunch() || _hqLastParty();
             if (party && party.party) {
+                /* 5v5 THE DEFAULT (mondo 2026-12-16): a party fight fields THE FIRST SHIFT, whatever size the terminal last filed
+                   (a crossing on a 4v4 board used to leave the next story fight at four) */
+                L.teamSize = Math.max(L.teamSize | 0, party.deploy | 0);
                 party.enemyTeam = L.enemyTeam || L.teamSize;   // THE GROUP (2026-09-21): the native + its companions — never the crossing's team size; the bench is the officer's alone
                 party.enemyLevels = Array.isArray(L.levels) ? L.levels.slice() : null;   // THE LEVELS: the adaptive levels, the lead's first
                 party.swarm = L.swarm || null;   // THE SWARM (CAPTURE_PLAN §5.2): all n on the board — the seats below size for it
@@ -13337,7 +13342,7 @@
                RESERVE_RULES.deploy on the board (the chosen team size caps
                it lower); state.reserves is the engine's flag (battle.js
                _isReservesMatch). Never in Clash / FFA / a no-respawn mode. */
-            const _RR = (typeof RESERVE_RULES !== 'undefined' && RESERVE_RULES) || { roster: 8, deploy: 4 };
+            const _RR = (typeof RESERVE_RULES !== 'undefined' && RESERVE_RULES) || { roster: 10, deploy: 5 };
             /* THE PARTY (2026-09-19): an encounter fought by the officer's PARTY is a reserves match — FIRST SHIFT on the
                board, SECOND SHIFT the bench — with NO respawns (state.noRespawns; the bench fills a fallen seat the
                Gauntlet way). The party is peeked here (consumed below) so the bench sizes before the seats are laid. */
@@ -13354,9 +13359,9 @@
             state.reserves = _reservesLaunch;
             if (gm.id === 'gauntlet' || _reservesLaunch) {
                 const mode = GAME_MODES[launchModeId];
-                const ROSTER = _reservesLaunch ? (_RR.roster || 8) : ((mpMode && mpMode.rosterSize) || 8);
+                const ROSTER = _reservesLaunch ? (_RR.roster || 10) : ((mpMode && mpMode.rosterSize) || 8);
                 const DEPLOY = _reservesLaunch
-                    ? Math.max(1, Math.min(Math.max(_RR.deploy || 4, (_encParty_ && _encPeek.questDeploy) | 0), CONFIG.teamSize || 4))   // THE QUESTS: a quest's guest is one seat more
+                    ? Math.max(1, Math.min(Math.max(_RR.deploy || 5, (_encParty_ && _encPeek.questDeploy) | 0), CONFIG.teamSize || 4))   // THE QUESTS: a quest's guest is one seat more
                     : ((mpMode && mpMode.deploySize) || 4);
                 CONFIG.teamSize = ROSTER;
                 CONFIG.gauntletDeploy = DEPLOY;

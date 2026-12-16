@@ -143,6 +143,25 @@ Unseen live (RULE #1c): the checklist's grid on the CRT at narrow widths,
 the promotion notice firing on the first arrival for a profile that
 already has stabilized sites.
 
+## 5v5 THE DEFAULT — TWO SHIFTS OF FIVE (2026-12-16)
+mondo 12-16: "let's make 5v5 the PvP default, and for story mode too (so two shifts of 5 i think). Try to account for
+everything this change would affect, like the spawn zones and stuff". What changed, all of it by the rule tables:
+- **The party** is ten: `HQ_PARTY_RULES.roster` 8 -> 10, `shift` 4 -> 5 (members[0..4] FIRST SHIFT = the board, [5..9] SECOND
+  SHIFT = the bench). `RESERVE_RULES.roster` 10, `deploy` 5 (the same bench in a VS CPU RESERVES match). A party filed before
+  the change is not rewritten: its fifth member simply stands on the board now, and two slots are free.
+- **A fight in the walked room** seats five a side: `HQ_FIELD_RULES.teamSize` 5 (hqEncounterSeats), `HQ_ENCOUNTER_RULES.teamSize` 5.
+  The enemy is still the native you hit + its own group (never padded to five). A party fight always fields the first shift
+  (map.js `_hqEncounterStart` lifts `L.teamSize` to `party.deploy`): the size the terminal last filed no longer shrinks it, and
+  the sticky key is new (`ew_hq_encounter_cfg5`) so a 4 filed under the old default does not hold.
+- **A crystal's fight** (hqMarkerLaunch) of five a side takes the site's own 5v5 arena (its 11×11, else its 9×9: the 2×3 spawn
+  blocks), not the 12×12's row of four. A quest fight keeps the board its row names; a quest's guest and allies are still seats
+  beside the shift (5 + them), laid by the row rule.
+- NOT changed, on purpose: the tutorial tapes (their own scripted 4v4 boards), Clash (4v4, its fixed stage), Gauntlet (roster
+  8 / deploy 4, the mode's own row), the HQ desk's CROSS ▸ Δ crossings and the Training Room / Holo Sim presets (4v4, their boards).
+- PvP side of the same change: docs/notes/editor.md "5v5 THE DEFAULT".
+- Cost to know: ten bodies on the board instead of eight (and ten vessels' models and sheets held for a story fight instead of
+  eight) is more GPU memory and more skinned bodies a frame; the streaming / texture threads own that budget.
+
 ## THE PARTY — TWO SHIFTS, THE HEALTH THAT CARRIES, FIELD MEDICINE (the JRPG party, 2026-09-19, local delivery)
 The user: "a party like a standard JRPG — the units you have unlocked are on call / off duty; four including yourself on
 FIRST SHIFT (sent out first), four more on SECOND SHIFT (switching in and out during battle), eight in all; encounters in the

@@ -572,7 +572,7 @@ function MatchSelect(props) {
   _msOnline = false;
   _msSelectedRounds = rounds;
   _msTraining = training;
-  const RR = (typeof RESERVE_RULES !== 'undefined' && RESERVE_RULES) || { roster: 8, deploy: 4, switchApCost: 2, switchesPerRound: 1 };
+  const RR = (typeof RESERVE_RULES !== 'undefined' && RESERVE_RULES) || { roster: 10, deploy: 5, switchApCost: 2, switchesPerRound: 1 };
   const reservesOk = !squad && !!(mpMode && mpMode.respawns && !mpMode.isFFA && !mpMode.isClash);   // a squad of 4 has no bench
   const reservesOn = reservesOk && reserves;
   _msReserves = reservesOn;
