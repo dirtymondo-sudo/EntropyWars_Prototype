@@ -5843,3 +5843,22 @@ invalid`, `Queue::write_buffer Buffer ... invalid`). Small DOOR HQ rooms ran 58 
 - find-unoptimized.js: `--keys` naming a folder and its sub-folder listed each object twice (two jobs on one file); now once.
 - The list of city files with uncompressed sheets came from the probe reading `_miscModelCache` (each file's open sheets); the
   283 files with sheets under 1024 px (the PSX packs' pixel art) were left alone on purpose, as on 12-02.
+
+## THE STREAMED WORLD, STEP 1: EVERY BIG SHEET HAS ITS GPU COPY (2026-12-16, mondo: "why the fuck load the entire fucking world ... fix for the entire game"; "dont fuck with my game")
+The game-wide plan (five steps: GPU copies of big sheets, the small sheets + creator files, pictures by distance in every zone, the
+budget, files by distance): https://claude.ai/artifact/QduBu7YU8yVFfs8opbKVir. Nothing is deleted, shrunk or repainted in any step.
+- **THE CENSUS** (project files `world-streaming/census.js`, no downloads: it range-reads the JSON chunk and each image's header of the
+  copy `_asResolve` would pick for every GLB in ASSET_MANIFEST.json; `census_before.json` / `census.json`): 3,265 files, 5,231
+  pictures. Before: 2,112 KTX2 (3.5 GB on the card), 715 uncompressed of 1024 px and up (10.5 GB), 2,404 smaller (1.7 GB); all of it
+  on the card at once would be 15.8 GB. A copy with WebP sheets is small to download and full RGBA on the card.
+- **THE FIX**: `find-unoptimized.js --fix --gpu --redo --keys <296 files>` = every non-creator file with an uncompressed sheet of
+  1024 px or more (223 props, 47 unit files, 12 pack files, 8 flora, 4 animation libraries, gear, an animal), the tool's standard
+  setting, each copy through `--check`, uploaded to `Assets/opt/`, `alt` rows in the manifest. 294 KTX2 copies; 2 failed the check
+  and got the lossless repack (still RGBA). After: 2,769 KTX2, 9.7 GB if all were on the card (from 15.8).
+- **Proof** (three 0.186.1, original on top, the copy below, BC7 picked): project files `world-streaming/step1_*.png`
+  (`shot.js <out> <zoom> <keys…>` + `page.html` make them for any key).
+- **Left for step 2**: the creator's wear + hair (2.75 + 0.56 GB; `_ktxNoCompress` refuses KTX2 there and the lossless pass keeps
+  their custom attributes byte-exact, so they need a copy that changes the pictures only), JPEG sheets inside files the optimizer
+  kept, and the small sheets (PSX packs: to be compared close up before any ship, `--ktx2 uastc` is the sharper setting).
+- Lanes: the Disaster City load thread builds THE NEAR SHEETS (a sheet's top level by the camera's distance to its prop chunk) in
+  three-renderer.js; step 3 extends that to every zone rather than build a second one.
