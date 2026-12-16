@@ -3961,7 +3961,7 @@ function PartyBuilder(props) {
 
   // ── Standalone TEAM ARCHIVE actions (Pokémon-Showdown-style locker) ──
   const tbNewTeam = () => {
-    if (window.CONFIG) window.CONFIG.teamSize = 4;   // standard squad; modes clamp on load
+    if (window.CONFIG) window.CONFIG.teamSize = 5;   // standard squad, 5v5 THE DEFAULT (2026-12-16; was 4); modes clamp on load
     if (typeof window.defaultAllTeams === 'function') window.defaultAllTeams();
     st.builderConfirmedSlots = {};
     st.teamLockedIn = false;
@@ -3972,7 +3972,7 @@ function PartyBuilder(props) {
     sfx('uiButtonConfirm');
   };
   const tbEditTeam = (preset) => {
-    const size = Math.max(1, Math.min(8, (preset.slots || []).length || 4));
+    const size = Math.max(1, Math.min(Math.max(8, window.RESERVE_RULES?.roster || 8), (preset.slots || []).length || 5));
     if (window.CONFIG) window.CONFIG.teamSize = size;
     loadTeamPreset(preset);
     setSlot(0);
