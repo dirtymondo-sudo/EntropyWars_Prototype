@@ -6197,3 +6197,31 @@ budget, files by distance): https://claude.ai/artifact/QduBu7YU8yVFfs8opbKVir. N
   cloud's software frames cannot show it. Read his beacon rows (`fm`, `st`) after he walks the city. Off: `window.EW_NS_NO_FRONTS`.
 - **A probe trap, again**: a direct entry to a big room in the cloud often draws a broken state (night sky, no people, no trees);
   the DOOR HQ first route draws the room whole. Enter with no room, wait 15 s, then ask for the room.
+
+## THE GIANT PLANTER (2026-12-18, mondo's PC in Disaster City: "a huge grey chunk like a rectangular prism or a cube, walking into it did nothing")
+
+- **What it was**: the `planter` at room metres 120.75, 82.25 (beside the Bayside arrival spot), drawn 73 times too big and about
+  60 m from where it stands. Only its picture was wrong (its place in the room, its blocker and its sun shadow were right), so
+  nothing stopped the walker. WebGPU only. Its colour differs run to run (whatever its sheets hold at that size).
+- **The cause**: THE FREED SHEET HEAL and THE PIECE KEEPS ITS SHEET ask three for a piece's FULL bindings update at the draw
+  itself (`B.draw`), "whatever three thought needed a refresh". A full bindings update copies what the shared uniform nodes
+  hold AT THAT MOMENT into the piece's own buffer, and three sets those nodes to a piece's values (`modelWorldMatrix`,
+  `modelNormalMatrix`) only when it decides the piece needs a refresh. A piece recorded again unchanged gets refresh NONE: the
+  nodes still hold the piece refreshed before it, and the heal wrote that piece's matrix into this piece's buffer. Nothing
+  corrected it afterwards: to three the piece never changed (a re-record, `EW_BUN_FULL_REFRESH`, sending the value slabs again:
+  all left it). A `_hqBox` planter is built at world size (matrix scale 1), so another prop's scale of 73 made it a 70 m box.
+  Since THE UNDRAWN SHEETS LEAVE THE CARD (12-17) a heal fires for every piece whose sheet came back, and since the card
+  waits for the merge (PR #3014) sheets park under the card: that is why it showed now.
+- **The fix**: `ufrOwn` in `_ewShHealSetup`: the two heals at the draw call `r._nodes.updateForRender(ro)` first (three's own
+  order), then the full bindings update. Count: `_ewGpuInfo.ownVals`. The heal inside `updateSharedForRender` was already
+  right (its callers set the nodes first).
+- **RULE**: never call `_bindings.updateForRender(ro)` without `_nodes.updateForRender(ro)` just before it for the same piece.
+- **How it was found** (the cloud holds the city on headless WebGPU again: ~190 s to ready, ~10 s a frame after). Stand at room
+  metres 141.75, 64.75 facing 334. (1) Skip recorded groups one by one in a wrapped `backend.addBundle`: one `hq_prop_chunk`.
+  (2) For each render object of that group print every uniform of its object bind group beside `object.matrixWorld`: the
+  planter's `modelWorldMatrix` was another object's. Hiding pieces to search does NOT work (no single hide removes it for the
+  right reason, and the fault can leave by itself when a later heal lands on a good moment).
+- **Wrong leads, each ruled out by a test**: refused pictures, LOD files, geometry parking and its offsets, the values slab's
+  slots and its bytes on the card, the quiet replay's shortcuts, the instance pass (hiding the benches' batches left the box).
+- **Not seen on his PC yet.** Any other "one prop huge / in the wrong place / missing, walk-through" report on WebGPU before this
+  token is this fault.
