@@ -1451,3 +1451,24 @@ hidden rock columns. Fix (data.js `hqFieldFrame`, third arg `_moved`): a terrain
 nearest walked square of the room's lattice (console: "the fight's board had no ground under the walker"). Scan: 235 rooms x 5 real
 walkable spots = 1,175 frames, none without ground before the fix, so only a walker off the walked ground (a teleport, a landing in a
 solid wall) meets it. Probe eval: feet = drawn ground after the fix (606 / 608 px).
+
+## THE FIGHT MEASURES FROM WHERE IT STANDS + THE LOST DEVICE IN THE BEACON (2026-12-18, mondo's PC, Firefox WebGPU, RX 470: Disaster City at about 20 FPS, "got into a fight and the screen froze and went black")
+His rows: none from that page (`perf_beacons` 283-284 are the page before it: 60 callbacks a second, `gq.dc` 0, no `vr`, no scene parts =
+nothing drawn, standing at the spawn). So the cause was looked for in the cloud (`EW_PROBE_GL=webgpu node playtest_perf.js
+site_prebuilt_downtown_streets --at=-357,150 --face=180 --settle=120000 --flags=EW_HQ_NO_SURVEY,EW_HQ_NO_RESIDENTS --post --nodraw --gpucount
+--onlyglb='^[a-e]' --fight --fightsecs=40`, about 9 min a run; read its UPLOADS block).
+- The fight DID draw the walked room there (`FIGHT START (its scene was laid in 41 ms)`): no copy, no rebuild.
+- THE CAUSE FOUND: THE NEAR SHEETS (12-16, `_nsEval`) measure each owner's distance from the frame's camera. In a walked-room fight the
+  room hangs under `hq_walked` (moved and scaled onto the board, `_fw.M`), the fight's camera is in the BOARD's frame and the records
+  (`_ew_ckSph` centres) stay in the WALK's frame. The two were compared as they were: at the strike the sheets round the fight read as far
+  and dropped levels, the sheets round an unrelated spot of the city read as near and went up whole. On a card already at its limit that
+  is the out of memory, the lost device and the black screen. Now the camera's place goes through `_fw.inv` first (a person's record too);
+  a perspective lens needs no more, a flat lens counts pixels a walk unit (`F * _fw.s`). `ThreeRenderer.nearSheets().fw` counts the
+  measures taken that way. Old way: `window.EW_NS_FIGHT_FRAME_OLD`.
+- THE UNDRAWN SHEETS (`_tpFrame`) never take the sky of the scene a fight draws (it read `_hq.scene` only, null in a fight).
+- THE LOST DEVICE IN THE BEACON: `onDeviceLost` sends the window at once, and every later row carries `dl` = [times lost this page,
+  rebuilds, the last reason, s since, 1 = in a walked-room fight]. Read `dl` beside `ge` and `gq.dc` before trusting an FPS.
+- NOT seen on his PC. If a city fight still goes black: read `dl`, `vr`, `ns` (ups / downs) and `tp` of the row sent at the loss.
+- The master plan's job 10 ("Walk into battle", `docs/plans/implementation/references/Entropy-Wars-transition-audit.md`) is the larger
+  change: the room stays in its own coordinates and only the battle layer moves, which removes this whole class of fault. Not started.
+Drawing only, each viewer's own: nothing relayed (RULE #2).

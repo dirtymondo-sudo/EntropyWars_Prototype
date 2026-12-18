@@ -59439,7 +59439,7 @@ const ThreeRenderer = (function () {
         var total = (_ewVram.tb + _ewVram.bb) / 1048576, bud = NS.budgetMB;
         if (total < bud * 0.8) { _tp.it = null; return; }
         var idle = total > bud ? EW_TEX_PARK.hotMs : EW_TEX_PARK.idleMs, TX = r._textures, done = 0, bgT = null, envT = null;
-        try { var sc = _hq && _hq.scene; if (sc) { bgT = sc.background; envT = sc.environment; } } catch (e) {}
+        try { var sc = (_hq && _hq.scene) || (_fw && _fw.on && _fw.HS) || (typeof scene !== 'undefined' ? scene : null); if (sc) { bgT = sc.background; envT = sc.environment; } } catch (e) {}   // (12-18: the fight's sky too, the walked room's or the board's own)
         if (!_tp.it) _tp.it = _ns.gpu.values();
         for (var n = 0; n < EW_TEX_PARK.look && done < EW_TEX_PARK.perFrame; n++) {
             var st = _tp.it.next(); if (st.done) { _tp.it = null; break; }
@@ -65149,6 +65149,8 @@ const ThreeRenderer = (function () {
             var gpu = !!(info && info.api === 'WebGPU');
             console.error('THREE.WebGPURenderer: device lost — ' + _ewGpuInfo.lost + (gpu ? ' (rebuilding the renderer)' : ' (waiting for the browser to restore the context)'));
             this._isDeviceLost = true;
+            _ewGpuInfo.lostN = (_ewGpuInfo.lostN | 0) + 1; _ewGpuInfo.lostWhen = Date.now();
+            try { _perfBeaconSend(true); } catch (eLb) {}   // THE LOST DEVICE IN THE BEACON (12-18): the window up to the loss is sent now (his black city fight left no row at all)
             var self = this;
             if (gpu) setTimeout(function () { _ewGpuRebuild(self); }, 0);   // out of three's promise callback
         };
@@ -68873,6 +68875,7 @@ const ThreeRenderer = (function () {
             try { var VR = _ewVramRead(3); if (VR) out.vr = [VR.texMB, VR.tex, VR.bufMB, VR.buf, VR.compressedMB, VR.peakMB, VR.top.map(function (x) { return x[0].slice(0, 32) + ' ' + x[1]; }).join(' · '), VR.formats.slice(0, 3).map(function (x) { return x[0] + ' ' + x[1]; }).join(' · '), VR.bufCardMB]; } catch (eVr) {}
             try { if (_tp.on) out.tp = [_tp.parks, Math.round(_tp.mb), _tp.pins, _ns.gpu.size]; } catch (eTp) {}   // THE UNDRAWN SHEETS LEAVE THE CARD
             try { var GS = _ewGeoStats(); if (GS) out.gs = [GS.slabs, GS.ranges, GS.rangeMB, GS.freeMB, GS.own, GS.ownMB, GS.parked, GS.parks, GS.backs, GS.blanks, GS.refused, GS.emptied]; } catch (eGs) {}   // THE SHAPES IN A FEW BUFFERS   // THE VIDEO MEMORY COUNT: textures MB, n, buffers MB, n, compressed MB, high mark MB, biggest names, formats
+            if (_ewGpuInfo.lostN) out.dl = [_ewGpuInfo.lostN | 0, _ewGpuInfo.rebuilds | 0, String(_ewGpuInfo.lost || '').slice(0, 100), Math.round((Date.now() - (_ewGpuInfo.lostWhen || 0)) / 1000), (typeof _fw !== 'undefined' && _fw && _fw.on) ? 1 : 0];   // THE LOST DEVICE IN THE BEACON (12-18): [times lost this page, rebuilds, the last reason, s since, in a walked-room fight]
             if (_ewGpuInfo.errN || _ewBun.offErr) out.ge = [_ewGpuInfo.errN | 0, _ewBun.offErr ? 1 : 0, String(_ewGpuInfo.firstError || '').slice(0, 220), String(_ewGpuInfo.lastError || '').slice(0, 220)];
             if (_gp.frames > 0) { var gpF = _gp.frames, gpL = []; for (var gk in _gp.acc) gpL.push([gk, Math.round(_gp.acc[gk] / gpF * 100) / 100, Math.round(_gp.n[gk] / gpF * 10) / 10]); gpL.sort(function (a, b) { return b[1] - a[1]; }); out.gp = [gpF].concat(gpL.slice(0, 14)); }   // THE GPU'S SIDE BY PASS
             if (B.gw0) { var gwN = _pbGpu.n - B.gw0[1]; if (gwN) out.gw = [Math.round((_pbGpu.sum - B.gw0[0]) / gwN * 10) / 10, gwN, Math.round(_pbGpu.worst)]; }   // THE GPU'S SIDE
@@ -117252,6 +117255,21 @@ const ThreeRenderer = (function () {
         if (ortho) F = hpx * (cam.zoom || 1) / Math.max(1e-6, (cam.top - cam.bottom));
         else F = (hpx / 2) / Math.tan(((cam.fov || 50) * Math.PI / 360)) * (cam.zoom || 1);
         var recs = _ns.recs, t0 = performance.now(), H = _ns.H, live = !!H && H === _hq;
+        /* THE FIGHT MEASURES FROM WHERE IT STANDS (2026-12-18, mondo's PC: a city fight "froze and went black"). A fight in the walked
+           room draws the room under a holder (moved and scaled onto the board), with the fight's camera in the BOARD's frame; the
+           records here keep their places in the WALK's frame. The measure compared the two as they were: the moment a fight began,
+           the sheets round the fight read as far (they dropped to low levels) and the sheets round an unrelated spot of the room
+           read as near (they went up whole): in the city 172 pictures sent in the fight's first 12 s (the cloud's count), over a
+           card that was already at its limit. The fight camera's place is brought into the walk's frame first; a perspective lens
+           needs no more (a piece s times smaller stands s times nearer), a flat lens counts pixels a walk unit. Old way:
+           window.EW_NS_FIGHT_FRAME_OLD. */
+        var fwN = (_fw && _fw.on && _fw.inv && H && _fw.H === H && !(typeof window !== 'undefined' && window.EW_NS_FIGHT_FRAME_OLD)) ? _fw : null;
+        if (fwN) {
+            var ie = fwN.inv.elements, fx = cx, fy = cy, fz = cz;
+            cx = ie[0] * fx + ie[4] * fy + ie[8] * fz + ie[12]; cy = ie[1] * fx + ie[5] * fy + ie[9] * fz + ie[13]; cz = ie[2] * fx + ie[6] * fy + ie[10] * fz + ie[14];
+            if (ortho) F *= (fwN.s || 1);
+            _ns.n.fw = (_ns.n.fw | 0) + 1;
+        }
         /* THE BUDGET: what the card holds (THE VIDEO MEMORY COUNT) against NS.budgetMB, read every 2 s once the last step's changes are done */
         if (_ewVram.on && t0 - _ns.pAt > 2000 && !_ns.ups.length && !_ns.downs.length) {
             var vmb = (_ewVram.tb + _ewVram.bb) / 1048576, p0 = _ns.p | 0;
@@ -117266,7 +117284,7 @@ const ThreeRenderer = (function () {
             var R = recs[i], g = R.g;
             if (R.kind === 'p') {
                 if (!g.parent) { var oldU = R.uses; R.uses = new Map(); _nsCommit(R, oldU); g._ew_nsRec = null; recs.splice(i, 1); continue; }   // a person who left
-                var me = g.matrixWorld.elements; R.x = me[12]; R.y = me[13] + 1 * U; R.z = me[14]; R.r = 1.5 * U;
+                var me = g.matrixWorld.elements, px = me[12], py = me[13], pz = me[14]; if (fwN) { var pe = fwN.inv.elements, qx = px, qy = py, qz = pz; px = pe[0] * qx + pe[4] * qy + pe[8] * qz + pe[12]; py = pe[1] * qx + pe[5] * qy + pe[9] * qz + pe[13]; pz = pe[2] * qx + pe[6] * qy + pe[10] * qz + pe[14]; }   /* (a person under the fight's holder: back in the walk's frame) */ R.x = px; R.y = py + 1 * U; R.z = pz; R.r = 1.5 * U;
                 if (R.n !== g.children.length) R.dirty = true;
             } else if (g.parent) {
                 if (R.n !== g.children.length) R.dirty = true;
