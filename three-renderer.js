@@ -152,7 +152,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-15 the frame meter';
+    var _EW_TR_STAMP = '12-18 a hidden tab draws no picture';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -68246,7 +68246,7 @@ const ThreeRenderer = (function () {
     /*EW-FM-BEGIN*/
     var _FM_PH = ['play', 'load', 'switch', 'warm', 'fight'], _FM_LP = { walk: 0, battle: 1, menu: 2, 'team room': 3 };
     var _fm = { on: false, t0: 0, loop: '', picd: false, why: '', fail: false,
-        cb: 0, pic: 0, skCap: 0, skHold: 0, skLab: 0, noPic: 0, failed: 0, hidN: 0, hidMs: 0, idleN: 0, hidAt: 0, brk: '',
+        cb: 0, pic: 0, skCap: 0, skHold: 0, skLab: 0, skHid: 0, noPic: 0, failed: 0, hidN: 0, hidMs: 0, idleN: 0, hidAt: 0, brk: '', hzTop: 0,
         lastPic: 0, lastCb: 0, picLoop: '', room: '', since: 0, fightAt: 0, pendFight: false, gapCb: 0, gapHold: 0, nullAt: 0, nullFree: 0, ch: null,
         iv: new Float32Array(8192), t: new Float64Array(8192), ph: new Uint8Array(8192), lp: new Uint8Array(8192), i: 0, n: 0,
         cbIv: new Float32Array(256), cbI: 0, cbN: 0, stalls: [], hooked: false,
@@ -68254,6 +68254,7 @@ const ThreeRenderer = (function () {
     function _fmHook() {
         var M = _fm; M.hooked = true;
         try {
+            if (document.visibilityState === 'hidden') { M.hidAt = performance.now(); M.brk = 'hidden'; }   // (the page began behind another tab)
             document.addEventListener('visibilitychange', function () {
                 var now = performance.now();
                 if (document.visibilityState === 'hidden') { if (!M.hidAt) M.hidAt = now; }
@@ -68278,6 +68279,7 @@ const ThreeRenderer = (function () {
         M.cb++;
         if (M.lastCb && !M.brk) { var d = t0 - M.lastCb; if (d > 0 && d < 250) { M.cbIv[M.cbI] = d; M.cbI = (M.cbI + 1) & 255; if (M.cbN < 256) M.cbN++; } }
         M.lastCb = t0; M.on = true; M.t0 = t0; M.loop = loop; M.picd = false; M.why = ''; M.fail = false;
+        if (M.cbI === 0 && M.cbN === 256) _fmHz();   // (once every 256 callbacks: the screen's rate is the fastest the page was ever given, see _fmHz)
     }
     function _fmSkip(why) { if (_fm.on && !_fm.why) _fm.why = why; }
     function _fmPicture() { if (_fm.on) _fm.picd = true; }
@@ -68289,6 +68291,14 @@ const ThreeRenderer = (function () {
         M.on = false;
         var t0 = M.t0, loop = M.loop;
         if (threw || M.fail) M.failed++;
+        /* A CALLBACK WHILE THE TAB IS HIDDEN IS NO PICTURE (2026-12-18, mondo's F3 in the city: "worst 482347 ms", a dip "1250.3 s" long, with
+           "the tab hidden 2x (1520 s)" under them). Firefox does not stop a hidden tab's animation callbacks: it slows them, 1 s apart, then
+           2, 4, 8 ... up to 512 s. The first one of them took the 'hidden' break off the chain and every later one was a picture with a
+           gap of minutes, in the steadiness, the dip history and F3's worst. Nobody saw those pictures. So while the page says it is
+           hidden a callback is counted (`skHid`) and nothing else: no picture, no gap, and the break stays on until the first callback
+           with the tab showing. (Chromium parks the loop, which is all job 01's check had tried.) */
+        var hidNow = false; try { hidNow = document.visibilityState === 'hidden'; } catch (eV) {}
+        if (hidNow) { M.skHid++; M.brk = 'hidden'; M.gapCb = 0; M.gapHold = 0; O.why = 'hidden'; return O; }
         if (!M.picd) {
             var w = (threw || M.fail) ? 'failed' : (M.why || 'none');
             if (w === 'cap') M.skCap++; else if (w === 'hold') { M.skHold++; M.gapHold++; } else if (w === 'lab') M.skLab++; else if (w !== 'failed') M.noPic++;
@@ -68321,19 +68331,26 @@ const ThreeRenderer = (function () {
         return O;
     }
     /* the screen's refresh, read off the callbacks' own spacing (the fastest quarter of the last 256, set on a common rate when within 7 %
-       of one): 0 until 32 are in. Only as good as the page is fast: a page that never finishes a frame inside one refresh reads its own rate. */
+       of one): 0 until 32 are in. A page that never finishes a frame inside one refresh is only given its own rate (his city at 4 FPS read
+       "screen ~15 Hz" and a target of 66.7 ms, 12-18), and a screen does not get slower because the game did: so the answer is THE FASTEST
+       common rate the page was ever given this session (`hzTop`, looked at every 256 callbacks and at every read). `_fmHzNow` = the
+       callbacks' rate right now, for the reports to tell beside it. Only when no common rate was ever seen is the raw rate the answer. */
     var _FM_RATES = [30, 48, 50, 60, 72, 75, 90, 100, 120, 144, 165, 240];
-    function _fmHz() {
+    function _fmHzNow() {
         var M = _fm; if (M.cbN < 32) return 0;
         var a = Array.prototype.slice.call(M.cbIv, 0, M.cbN).sort(function (x, y) { return x - y; }), v = a[Math.floor(a.length * 0.25)];
-        if (!(v > 0)) return 0;
-        var hz = 1000 / v, best = 0, bd = 1e9;
+        return v > 0 ? 1000 / v : 0;
+    }
+    function _fmHz() {
+        var M = _fm, hz = _fmHzNow(); if (!(hz > 0)) return M.hzTop;
+        var best = 0, bd = 1e9;
         for (var i = 0; i < _FM_RATES.length; i++) { var d = Math.abs(_FM_RATES[i] - hz) / _FM_RATES[i]; if (d < bd) { bd = d; best = _FM_RATES[i]; } }
-        return bd <= 0.07 ? best : Math.round(hz);
+        if (bd <= 0.07 && best > M.hzTop) M.hzTop = best;
+        return M.hzTop || Math.round(hz);
     }
     /* the gap a picture is due in: the cap's where the loop obeys it (the battle's), else the screen's refresh; 0 = not known yet */
     function _fmTarget(loop, cap, hz) { return (loop === 'battle' && cap > 0) ? 1000 / cap : (hz > 0 ? 1000 / hz : 0); }
-    function _fmSnap() { var M = _fm; return [M.cb, M.pic, M.skCap, M.skHold, M.skLab, M.noPic, M.failed, M.hidN, M.hidMs, M.idleN]; }
+    function _fmSnap() { var M = _fm; return [M.cb, M.pic, M.skCap, M.skHold, M.skLab, M.noPic, M.failed, M.hidN, M.hidMs, M.idleN, M.skHid]; }
     /* the walked and fought gaps since a time, newest first: the settled ones (`iv`, their times `tt`), each phase's [pictures, ms, worst gap],
        and against a target gap the settled pictures later than 1.25x it (`miss`) and their longest run (`run`). Read when a report is made. */
     function _fmStats(since, target) {
@@ -68377,7 +68394,7 @@ const ThreeRenderer = (function () {
     }
     function _fmRead(ms) {
         var M = _fm, cap = _perfSettings.fpsCap, hz = _fmHz(), tgt = _fmTarget(M.picLoop, cap, hz);
-        var o = { pictures: M.pic, callbacks: M.cb, capSkips: M.skCap, holds: M.skHold, lab: M.skLab, noPicture: M.noPic, failed: M.failed, hidden: M.hidN, hiddenMs: Math.round(M.hidMs), idle: M.idleN,
+        var o = { pictures: M.pic, callbacks: M.cb, capSkips: M.skCap, holds: M.skHold, lab: M.skLab, noPicture: M.noPic, failed: M.failed, hidden: M.hidN, hiddenMs: Math.round(M.hidMs), hiddenCallbacks: M.skHid, idle: M.idleN, hzNow: Math.round(_fmHzNow()),
             loop: M.picLoop, mode: _fmMode(), room: M.picLoop === 'walk' ? M.room : '', cap: cap, capApplies: M.picLoop === 'battle', hz: hz, targetMs: tgt, stalls: M.stalls.slice() };
         if (ms > 0) {
             var S = _fmStats(performance.now() - ms, tgt), so = S.iv.slice().sort(function (a, b) { return a - b; }), n = so.length, sum = 0;
@@ -68534,6 +68551,7 @@ const ThreeRenderer = (function () {
         /* THE FIGHT'S START IS LOGGED (2026-11-22, mondo: "still freezes and drops to 0 when a fight starts"): into a fight the log
            runs on (the gap that holds the fight's lay is its first frame) and the dip is marked FIGHT START. Another room, or the
            tab back from hidden: the open dip closes and the gap across is no dip (a new room's first 3 s are the load). */
+        if (M.hidden) D.skCpu = 0;   // (the JS of the callbacks while the tab was hidden is nobody's picture's)
         if (M.hidden || (M.changed && !M.intoFight)) { if (D.st) _dipClose(D, now); D.ring.length = 0; D.ringAt = t0; D.prev = null; }
         if (M.intoFight) D.fightAt = t0;
         D.room = _fm.picLoop === 'walk' ? _fm.room : ''; D.since = _fm.since;
@@ -68576,8 +68594,8 @@ const ThreeRenderer = (function () {
         var L = [], D = _dip, FMm = _fm;
         var now = performance.now(), capS = _perfSettings.fpsCap, hzS = _fmHz(), tgtS = _fmTarget(FMm.picLoop, capS, hzS), ST = _fmStats(now - 60000, tgtS), iv = ST.iv, tt = ST.tt;
         /* THE FRAME METER's own lines (2026-12-15): what was counted, against what target, and what the steadiness leaves out */
-        L.push('Pictures this page: ' + FMm.pic + ' drawn in ' + FMm.cb + ' screen refreshes · not drawn: FPS cap ' + FMm.skCap + ', held (load card / way back) ' + FMm.skHold + ', dev sim ' + FMm.skLab + ', other ' + FMm.noPic + ' · failed frames ' + FMm.failed);
-        L.push('Target: ' + (tgtS > 0 ? tgtS.toFixed(1) + ' ms a picture' : 'not known yet') + ' (FPS cap ' + (capS > 0 ? capS : 'off') + (FMm.picLoop === 'walk' && capS > 0 ? ', which the walk does not obey' : '') + ' · screen ' + (hzS > 0 ? '~' + hzS + ' Hz' : '? Hz') + ') · ' + _fmMode());
+        L.push('Pictures this page: ' + FMm.pic + ' drawn in ' + FMm.cb + ' screen refreshes · not drawn: FPS cap ' + FMm.skCap + ', held (load card / way back) ' + FMm.skHold + ', dev sim ' + FMm.skLab + ', the tab hidden ' + FMm.skHid + ', other ' + FMm.noPic + ' · failed frames ' + FMm.failed);
+        L.push('Target: ' + (tgtS > 0 ? tgtS.toFixed(1) + ' ms a picture' : 'not known yet') + ' (FPS cap ' + (capS > 0 ? capS : 'off') + (FMm.picLoop === 'walk' && capS > 0 ? ', which the walk does not obey' : '') + ' · screen ' + (hzS > 0 ? '~' + hzS + ' Hz' : '? Hz') + (function () { var hn = Math.round(_fmHzNow()); return (hzS > 0 && hn > 0 && hn < hzS * 0.9) ? ', the fastest the page was given; it is given ' + hn + ' refreshes a second now, the frames take longer than one' : ''; })() + ') · ' + _fmMode());
         if (iv.length > 30) {
             var so = iv.slice().sort(function (a, b) { return a - b; }), n = so.length, sumS = 0;
             for (var si = 0; si < n; si++) sumS += so[si];
@@ -68593,7 +68611,7 @@ const ThreeRenderer = (function () {
         [[1, 'loading (the card up)'], [2, 'a room or loop switch'], [3, "a room's first 3 s"], [4, "a fight's first 6 s"]].forEach(function (x) { var e = ST.ph[x[0]]; if (e[0]) phL.push(x[1] + ': ' + e[0] + ' pictures in ' + (e[1] / 1000).toFixed(1) + ' s, worst gap ' + Math.round(e[2]) + ' ms'); });
         if (phL.length) L.push('Kept out of the steadiness (last 60 s): ' + phL.join(' · '));
         if (FMm.stalls.length) L.push('Long gaps (500 ms+ with the tab showing, newest last): ' + FMm.stalls.slice(-8).map(function (x) { return x.at + 'Z ' + x.ms + ' ms ' + x.ph + ' (' + x.loop + (x.holds ? ', ' + x.holds + ' held refreshes' : x.cbs ? ', ' + x.cbs + ' refreshes without a picture' : '') + ')'; }).join(' · '));
-        if (FMm.hidN || FMm.idleN) L.push('Left out of every number: the tab hidden ' + FMm.hidN + 'x (' + Math.round(FMm.hidMs / 1000) + ' s)' + (FMm.idleN ? ' · no 3D loop running ' + FMm.idleN + 'x' : ''));
+        if (FMm.hidN || FMm.idleN || FMm.skHid) L.push('Left out of every number: the tab hidden ' + FMm.hidN + 'x (' + Math.round(FMm.hidMs / 1000) + ' s' + (FMm.skHid ? ', ' + FMm.skHid + ' refreshes the browser still ran behind it' : '') + ')' + (FMm.idleN ? ' · no 3D loop running ' + FMm.idleN + 'x' : ''));
         if (all.length >= 4) {
             var gs = []; for (var a = 1; a < all.length; a++) if (all[a].t && all[a - 1].t && all[a].room === all[a - 1].room && !all[a].loadF && !all[a - 1].loadF) gs.push((all[a].t - all[a - 1].t) / 1000);
             if (gs.length >= 3) {
@@ -68833,7 +68851,7 @@ const ThreeRenderer = (function () {
                 cap: capB, capOn: loopB === 'battle' ? 1 : 0, hz: hzB, tgt: r1(tgtB), late: [ST.miss, ST.run],
                 ph: { play: phR(ST.ph[0]), load: phR(ST.ph[1]), sw: phR(ST.ph[2]), warm: phR(ST.ph[3]), fight: phR(ST.ph[4]) },
                 st: _fm.stalls.filter(function (x) { return x.t >= t0; }).slice(-6).map(function (x) { return [x.ms, x.ph, Math.round((x.t - t0) / 1000), x.cbs, x.holds]; }),
-                hid: [_fm.hidN, Math.round(_fm.hidMs / 1000), _fm.idleN],
+                hid: [_fm.hidN, Math.round(_fm.hidMs / 1000), _fm.idleN, _fm.skHid], hzn: Math.round(_fmHzNow()),
                 room: String(D.room || (typeof _hqParked !== 'undefined' && _hqParked && _hqParked.H && _hqParked.H.opts && _hqParked.H.opts.room) || '').slice(0, 80), where: _ewWhereText().slice(0, 300),
                 env: _perfBeaconEnv(), gpu: (renderer && renderer.isWebGPURenderer) ? 'webgpu' : 'webgl', cv: cv ? [cv.width | 0, cv.height | 0] : null, dpr: r1(window.devicePixelRatio || 1),
                 units: (B.mode !== 'walk' && typeof unitEntries !== 'undefined' && unitEntries) ? unitEntries.size : 0,
@@ -69277,6 +69295,7 @@ const ThreeRenderer = (function () {
         _lensGpuPoll(L);
         }
         if (!(M ? M.pic : F.renders > 0)) { L.skCpu = (L.skCpu || 0) + F.cpu; return; }   // a capped / throttled / held tick that drew no picture is not a frame
+        if (M && M.hidden) L.skCpu = 0;
         if (L.skCpu) { F.cpu += L.skCpu; L.skCpu = 0; }
         if (M && M.hidden) { L.acc = _lensAcc(); L.accT0 = t1; L.worstHist.length = 0; L.fmHist = null; L.prevF = null; }
         var A = L.acc;

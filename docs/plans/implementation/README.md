@@ -1,6 +1,6 @@
 # Entropy Wars · Master implementation plan
 
-**14 December 2026 · updated 15 December 2026 · Job 01 done (PR #2997) · Current job 02**
+**14 December 2026 · updated 18 December 2026 · Job 01 done (PR #2997, checked again 18 Dec on the PC's own rows) · Current job 02, after the Disaster City frame-rate fix**
 
 The first milestone is a match that feels steady while you think, move the camera, attack and wait for the other player. Keep the PvP demo small. Give the story a separate weekly session in the Story Planner. Finish Orientation and one trip to the Bayside Mall entrance before expanding the campaign.
 
@@ -14,8 +14,8 @@ Start one implementation conversation on the latest main branch. Point it to `do
 
 | Job | Status | Record |
 | --- | --- | --- |
-| 01 · Make the frame numbers trustworthy | **Done 15 Dec 2026**, PR #2997. Clock check and cloud browser check passed. The comparison on the M1 and the PC is pending. | [Job 01 record](#job-01-record) |
-| 02 · Pace the frames | **Next.** Not started. | [Prompt for job 02](#prompt-for-job-02) |
+| 01 · Make the frame numbers trustworthy | **Done 15 Dec 2026**, PR #2997. **Checked again 18 Dec** against the PC's own report rows: two faults of the meter found and fixed (a hidden tab in Firefox, the screen's rate on a slow page). Nothing of job 01 is left to build. | [Job 01 record](#job-01-record), [the 18 Dec check](#job-01-the-18-december-check) |
+| 02 · Pace the frames | **Next.** Not started. Start it once the Disaster City thread has landed its frame-rate fix (same file, one writer at a time). Job 02 itself does not need the city. | [Prompt for job 02](#prompt-for-job-02) |
 | 03 to 12 | Not started. | |
 
 ### Prompt for the first thread (job 01, done)
@@ -77,24 +77,38 @@ The cloud browser is a software GPU at 4 to 5 pictures a second on WebGL, so it 
 
 **Outstanding.**
 
-1. **Target hardware.** Play a few minutes on M1 Firefox WebGPU (and the PC) on token `20261215-framemeter-01-cors`: a walk, a VS CPU match at cap 30 and at 60, F3 closed. The report rows arrive by themselves in D1 `perf_beacons`; read them with the query in the notes. Confirm that `hz` reads the real screen, that `fm` shows cap skips only in fights, and that `late` at cap 30 shows the limiter's beat. This is also job 02's baseline.
+1. **Target hardware (done 18 Dec from the PC's rows, see the 18 December check).** Was: play a few minutes on M1 Firefox WebGPU (and the PC) on token `20261215-framemeter-01-cors`: a walk, a VS CPU match at cap 30 and at 60, F3 closed. The report rows arrive by themselves in D1 `perf_beacons`; read them with the query in the notes. Confirm that `hz` reads the real screen, that `fm` shows cap skips only in fights, and that `late` at cap 30 shows the limiter's beat. This is also job 02's baseline.
 2. **PvP seats.** The first online match should produce `battle host` rows from one machine and `battle guest` rows from the other. Verified by code only.
 3. **Not built in job 01**, left as proposals: telling idle, moving and acting apart inside settled play; timing the portrait renderer's own loop and the work before a callback; a reader that flags a regression from the table by itself; command latency for PvP (job 05).
 4. **Old rows.** Rows before this build used `battle` and `battle online` and counted callbacks. Do not compare them with new rows.
+
+## Job 01, the 18 December check
+
+**Question asked:** is job 01 done, and is the game ready for job 02? **Answer:** job 01 is done. Its numbers had two faults on the PC, both fixed on 18 December. Job 02 can start; one thing should land first (below).
+
+- **The machine.** The Mac is gone. The target is the Windows PC: Firefox 162, WebGPU, Radeon RX 470 4 GB, 60 Hz, 1920 x 995. Its rows arrive by themselves (D1 `perf_beacons` 252 to 282). **The FPS cap is off in every row.**
+- **Outstanding item 1 of job 01 (target hardware): done from those rows.** `mode` reads `walk` and `battle cpu`, the counts agree, the screen reads 60 Hz wherever the page keeps up. No cap skips anywhere, because no cap is set.
+- **Fault 1, fixed.** Firefox keeps running a hidden tab's loop, 1 s apart, then 2, 4 ... 512 s. The meter took those for pictures, so F3 said "527 s of the last 60", a worst gap of 482,347 ms and a dip 1,250 s long while the tab was simply behind another. A callback behind a hidden tab is now counted as that and nothing else.
+- **Fault 2, fixed.** On a slow page the meter read the screen's rate off the game's own slowness ("screen ~15 Hz", target 66.7 ms; report rows with `hz` 13 to 38). It now keeps the fastest rate the page was ever given, so the target stays the screen's 16.7 ms and "late" means late.
+- **Verification.** `node playtest_meter.js --clock`: all twelve cases pass, two of them new (17 minutes hidden with Firefox's ten slow callbacks: 600 pictures, worst gap 17 ms, hidden once; a 60 Hz screen with the page at 4 a second: screen 60 Hz, 240 of 240 late). Not run: a real Firefox window on the PC. His next F3 or report row after a spell in another tab shows it (`hid[3]` above 0, no gap of minutes).
+- **Baseline for job 02, from the rows.** VS CPU, 16 Dec, cap off (rows 255 to 258): 24 to 28 pictures a second, middle gap 28 to 35 ms, 1 % worst 125 to 166 ms. DOOR HQ rooms: 13 to 57 (the lobby 13 to 26, the training room 57). So on this PC a fight does not reach 60 with the cap off, and nothing has been measured at cap 30 yet, which is the setting job 02 repairs.
+- **Disaster City at 2 to 4 FPS is not a measuring fault and not job 02's.** His F3 and row 282 agree: 382 ms of the game's own JS a picture. Classic draws 169 ms (about 4,100 separate draws: the city's shell is not merged while its batch is still building), the static batch's build step 62 to 74 ms every picture and not finishing, the whole shell group (11,514 pieces) recorded again about once a second, the bundle check walking that group every picture (21 to 29 ms), residents 24 ms. Row 281 (the build before sheet parking) was 9.8 FPS with the build step at 0.6 ms, so the parking PRs (#3011, #3012) made the batch and the re-records far worse. The 308 skipped draws ("texturesTextureData.bindGroups is null") and the destroyed-texture error are that parking too. It belongs to the Disaster City thread. The rows that said "58 FPS in the city" on 16 Dec (265 to 278) were the black screen: no draw work in them.
+- **Why wait for it.** Job 02 edits the same file the city thread is in the middle of, and the plan's rule is one writer at a time. Job 02's own proof (cap 30 in a DOOR HQ room and a VS CPU match) does not need the city.
+- **Still not built** (unchanged from job 01's list): idle / moving / acting told apart; a reader that flags a regression by itself; PvP host and guest rows (no online match has been played on a metered build). New: a picture handed to a lost device still counts as a picture (read the parts and `ge`, not `fps` alone).
 
 ## Prompt for job 02
 
 > ENTROPY WARS — JOB 02 — Pace the frames
 >
-> Read `docs/plans/implementation/README.md` in full, including the Job 01 record. Read `CLAUDE.md`, the project rules, `docs/notes/rendering-loading-perf.md` "THE FRAME METER" and "THE PERF BEACON", and pages 2 and 4 of `docs/plans/implementation/references/Entropy-Wars-frame-stability.pdf`. Start from the latest main.
+> Read `docs/plans/implementation/README.md` in full, including the Job 01 record and "Job 01, the 18 December check". Read `CLAUDE.md`, the project rules, `docs/notes/rendering-loading-perf.md` "THE FRAME METER" (with its 12-18 check) and "THE PERF BEACON", and pages 2 and 4 of `docs/plans/implementation/references/Entropy-Wars-frame-stability.pdf`. Start from the latest main. My machine is the Windows PC (Firefox, WebGPU, Radeon RX 470 4 GB, 60 Hz). Never mention the Mac.
 >
 > Implement JOB 02 ONLY. Frame stability is the priority: a consistent 30 FPS beats an inconsistent 60. Stable 60 is the later goal.
 >
-> First read the baseline. Query D1 `perf_beacons` for rows with `tok` `20261215-framemeter-01-cors` or newer (the query is in the notes) and write down, per mode, the cap, the screen's refresh, the middle gap, `late` and the long gaps. If there are no rows from my machine yet, say so and ask me to play five minutes, do not guess. Run `node playtest_meter.js --clock`: its whole-millisecond line shows 100 of 300 pictures late under a 30 cap. That is the limiter's 50 / 17 / 33 beat and it is the number to fix.
+> First read the baseline. Query D1 `perf_beacons` for my newest rows (the query is in the notes) and write down, per mode, the cap, the screen's refresh, the middle gap, `late` and the long gaps. Every row of mine so far has the FPS cap OFF, and a VS CPU fight ran at 24 to 28 FPS, so there is no cap 30 baseline from my machine: if there is still none, tell me exactly which setting to change and what to play for five minutes (a DOOR HQ room and one VS CPU match at cap 30), do not guess. Run `node playtest_meter.js --clock`: its whole-millisecond line shows 100 of 300 pictures late under a 30 cap. That is the limiter's 50 / 17 / 33 beat and it is the number to fix.
 >
-> Then fix the pacing at its root, as one shared timing rule for walking and battle, not a second limiter beside the first: use the animation callback's own timestamp; allow for clock rounding; advance to the next future slot and discard missed slots so a hitch is never followed by a catch-up burst; reset on resume from a hidden tab, on a cap change and on a loop switch. Make the walk obey the cap setting (today it ignores it; job 01 recorded 0 cap skips with 30 saved). Keep gameplay updates, input, networking and audio independent of skipped draws, and check that walking speed, casts, timers and both PvP seats behave the same at 30, 60 and uncapped. Verify the audit's claims against current code before relying on them.
+> Then fix the pacing at its root, as one shared timing rule for walking and battle, not a second limiter beside the first: use the animation callback's own timestamp; allow for clock rounding; advance to the next future slot and discard missed slots so a hitch is never followed by a catch-up burst; reset on resume from a hidden tab, on a cap change and on a loop switch. Firefox keeps calling a hidden tab's loop 1 to 512 s apart: decide what the gate does with those and say so. Make the walk obey the cap setting (today it ignores it; job 01 recorded 0 cap skips with 30 saved). Keep gameplay updates, input, networking and audio independent of skipped draws, and check that walking speed, casts, timers and both PvP seats behave the same at 30, 60 and uncapped. Verify the audit's claims against current code before relying on them. Tell me, from my rows, whether cap 30 should become my default: do not change the default without my yes.
 >
-> Do not change rendering quality, graphics settings, camera behavior, gameplay rules or content. Do not start batching, shader, loading or scheduler work: those are job 03.
+> Do not change rendering quality, graphics settings, camera behavior, gameplay rules or content. Do not start batching, shader, loading or scheduler work: those are job 03. Disaster City's own frame rate is another thread's work: do not touch the static batch, the bundles, sheet parking or the memory budget, and do not use the city as the proof room.
 >
 > Evidence to finish: in the clock check with the real gate, 300 pictures in 10 s at a 30 cap land 33 to 34 ms apart with 0 late, at 60 and 120 Hz and on a whole-millisecond clock; a 100 ms hitch recovers without a burst; the browser probe still shows the meter equal to its own count; and beacon rows from my machine after the upload show `late` near 0 in settled play at cap 30. Report cloud results and hardware results separately, and mark anything not run as pending.
 >
