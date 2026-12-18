@@ -5950,8 +5950,21 @@ CLOUD: DOOR HQ lobby at `?ew_vram_mb=600`: 2,360 ranges parked, 349 back, same p
 parked at once, 0 GPU errors, props blank for the wait and back after it. The city cannot be read whole in the cloud any more: the
 cloud's own device dies at room-ready on main (with or without this).
 
-LEFT (next): the pictures. 1.5 GB held against about 0.25 GB drawn. The same rule (a sheet no bind group used for a while leaves the
-card) needs a per-texture "last used" and the re-send must be proven (the 12-16 in-play sweep broke the gym's ring).
+THE SAME BYTES OR IT STAYS (12-17, PR after #3011; the fault was live in geopark-01 for about two hours). The first look-away-and-
+back proof (Came A Lot, `--back=25000`) came back with a huge garbled rock: a range that had been WRITTEN AGAIN after its start (a
+moving / instanced shape) did not come back right from its array. Now a range parks only if (a) nothing wrote it after its first
+send and (b) its array still sums to the bytes first sent (`_ewGeoSum` / `_ewGeoSame`; a padded attribute never parks). What comes
+back is byte for byte what the card held. Same run after: before / back pictures 1.8 % apart (the day clock), no GPU errors.
+
+THE UNDRAWN SHEETS LEAVE THE CARD (`_tpFrame`, `_tpStamp`, `EW_TEX_PARK`, the same PR). The draw stamps the sheets its piece samples
+(`B.draw`, at most every 0.4 s a piece). Over 80 % of the near sheets' budget, a sheet of `_ns.gpu` no draw sampled for 30 s (10 s
+over the budget) gives up its GPU copy (`TX._destroyTexture`, 6 a frame, 80 looked at); the draw that samples it again sends it
+again first (THE FREED SHEET HEAL at the draw). Never: what `_nsFreeOk` refuses, the scene's background / environment, a sheet drawn
+inside a render-bundle recording (`B.beginBundle` .. `finishBundle`: pinned), anything under a load card. Unlike the 12-16 in-play
+sweep it asks "was it drawn", not "does something attached wear it". Off: `?ew_texpark=0` / `window.EW_NO_SHEET_PARK`.
+Read: `ThreeRenderer.sheetPark()`, beacon `tp` [parked, MB, pinned, on the card]. Cloud (Came A Lot at a 600 MB budget): 173 sheets
+(106 MB) and 2,721 ranges parked while looking away, the first view back the same. NOT seen in the city (the cloud cannot hold it):
+read his rows after 281 (`tp`, `gs`, `vr`, `ge`). A refused TEXTURE can still cost frames (not handled).
 
 ## THE SHAPES IN A FEW BUFFERS + NEVER LEFT BLACK (2026-12-16, mondo's PC, thread "DC load fix")
 
