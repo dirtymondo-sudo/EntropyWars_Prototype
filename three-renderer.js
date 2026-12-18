@@ -59116,16 +59116,33 @@ const ThreeRenderer = (function () {
        ThreeRenderer.geoSlabs(), the beacon's `gs`. THE VIDEO MEMORY COUNT also keeps what the buffers cost at 64 KB a slot
        (`bufCardMB`, the beacon's vr[8]). Viewer-local. ══ */
     var EW_GEO_SLAB_BYTES = 4194304, EW_GEO_ITEM_MAX = 524288;
+    /* THE UNDRAWN SHAPES LEAVE THE CARD + A REFUSED SLAB IS NOT A LOST FRAME (2026-12-17, mondo's PC, row 281: "not all black but still
+       frozen and things not loading", 8 FPS, the minimap moving). With the slabs his card held 1.52 GB of pictures and 0.59 GB of
+       shapes (95,118 ranges in 133 slabs): 2.1 GB, over what Firefox gives the game (about 2.0 GB). Slab 76 was refused ("Out of
+       Memory"), every pass that named a range of it was thrown away whole ("In CommandEncoder::finish ... Buffer with
+       'ew_geo_slab_76' label is invalid"), so no new picture reached the screen while the game ran on underneath. Two things:
+       1. A range is PARKED when nothing has drawn it for a while and the card is near its budget: its bytes leave the slab (the
+          page keeps the arrays, as it always did). The next draw that binds it sets it down again and sends the same bytes
+          (three's own updateAttribute) before the draw runs, so nothing is ever drawn without its shape. Of the city's 473 prop
+          cells 64 are drawn at a time: most of those 0.59 GB were shapes nobody was looking at. A slab left nearly empty is
+          emptied (its few ranges park and come back in fuller slabs), so the memory really returns to the card.
+       2. A slab the card refuses (asked under an out-of-memory error scope) is dropped; its ranges park. While no slab can be had,
+          a parked range is bound to one slab of zeros made at start: that draw paints nothing, and the frame is whole. It is
+          asked again a little later (the wait doubles, 2 s to 30 s).
+       A range a recorded group (a render bundle) binds is never parked: the recording names the slab and the offset.
+       Old way: window.EW_NO_GEO_PARK = true or ?ew_geopark=0. Read: ThreeRenderer.geoSlabs(), the beacon's `gs`. */
+    var EW_GEO_PARK = { idleMs: 20000, hotMs: 6000, perFrame: 500, backMB: 6, backN: 500, evacFill: 0.4 };
     var _ewGeo = null;
     function _ewGeoMap() { return (this._tmp = new ArrayBuffer(this.size)); }
-    function _ewGeoUnmap() { var t = this._tmp, G = this._ewG; this._tmp = null; if (t && !this.dead) G.qWrite.call(G.queue, this._ewGeo.gpu, this.off, t, 0, this.size); }
-    function _ewGeoDestroy() {
-        if (this.dead) return; this.dead = true;
-        var G = this._ewG, s = this._ewGeo, F = s.free, off = this.off, len = this.span;
-        G.live--; G.bytes -= len; s.live--;
+    function _ewGeoUnmap() { var t = this._tmp, G = this._ewG; this._tmp = null; if (t && !this.dead && this._ewGeo !== null) G.qWrite.call(G.queue, this._ewGeo.gpu, this.off, t, 0, this.size); }
+    /* a range goes back to its slab's free list ([offset, length, ...] by offset; it joins a free neighbour on either side) */
+    function _ewGeoRelease(G, pb) {
+        var s = pb._ewGeo, off = pb.off, len = pb.span;
+        pb._ewGeo = null; pb.off = 0;
+        if (s === null) return;
+        G.live--; G.bytes -= len; s.live--; s.used -= len;
         if (s.dead) return;
-        /* the free list is [offset, length, ...] by offset: the range goes in at its place and joins a free neighbour on either side */
-        var lo = 0, hi = F.length >> 1;
+        var F = s.free, lo = 0, hi = F.length >> 1;
         while (lo < hi) { var mid = (lo + hi) >> 1; if (F[mid * 2] < off) lo = mid + 1; else hi = mid; }
         var k = lo * 2;
         if (k > 0 && F[k - 2] + F[k - 1] === off) { k -= 2; F[k + 1] += len; } else F.splice(k, 0, off, len);
@@ -59137,10 +59154,40 @@ const ThreeRenderer = (function () {
             var r = G.r; (r._ew_freeLater || (r._ew_freeLater = [])).push(s.gpu);
         }
     }
-    function _ewGeoAlloc(G, n) {
-        var need = (n + 15) & ~15, S = G.slabs, s = null, off = -1;
+    function _ewGeoDestroy() {
+        if (this.dead) return; this.dead = true;
+        var G = this._ewG, I = G.items, i = this.idx;
+        if (i >= 0) { var last = I.pop(); if (last !== this) { I[i] = last; last.idx = i; } this.idx = -1; }
+        if (this._ewGeo !== null) _ewGeoRelease(G, this); else G.parked--;
+        this.attr = null;
+    }
+    /* a slab the card refused: dropped, its ranges parked (each comes back in another slab at its next draw) */
+    function _ewGeoBad(G, s) {
+        if (s.dead) return;
+        var i = G.slabs.indexOf(s); if (i >= 0) G.slabs.splice(i, 1);
+        s.dead = true; G.refused++;
+        var now = performance.now();
+        G.wait = Math.min(30000, Math.max(2000, G.wait * 2)); G.oomUntil = now + G.wait; G.oomAt = now;
+        var I = G.items, n = 0;
+        for (var k = 0; k < I.length; k++) { var pb = I[k]; if (pb._ewGeo === s) { _ewGeoRelease(G, pb); G.parked++; n++; if (pb.pin) { try { _ewBunFreed(pb.attr); if (pb.attr && pb.attr.isInterleavedBufferAttribute) _ewBunFreed(pb.attr.data); } catch (e) {} } } }   // (a recorded group that named the slab records again: it binds the range's new place, or the zeros and then G.late)
+        var r = G.r; (r._ew_freeLater || (r._ew_freeLater = [])).push(s.gpu);
+        try { console.warn('[ThreeRenderer] the card refused a 4 MB slab of shapes (Out of Memory): ' + n + ' ranges wait and are sent again, asking again in ' + Math.round(G.wait / 1000) + ' s'); } catch (e) {}
+    }
+    function _ewGeoSlabNew(G) {
+        var dev = G.dev, gpu = null, scope = false;
+        try { dev.pushErrorScope('out-of-memory'); scope = true; } catch (e) {}
+        try { gpu = G.create.call(dev, { label: 'ew_geo_slab_' + G.madeSlabs, size: EW_GEO_SLAB_BYTES, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.INDEX | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST }); } catch (e) { gpu = null; }
+        var s = gpu ? { gpu: gpu, free: [0, EW_GEO_SLAB_BYTES], big: EW_GEO_SLAB_BYTES, live: 0, used: 0, dead: false, at: performance.now() } : null;
+        if (scope) { try { dev.popErrorScope().then(function (err) { if (err && s) _ewGeoBad(G, s); }, function () {}); } catch (e) {} }
+        if (!s) { G.oomUntil = performance.now() + G.wait; return null; }
+        G.slabs.push(s); G.madeSlabs++;
+        return s;
+    }
+    /* a place for `need` bytes: [slab, offset], or null while the card has no room (the caller parks) */
+    function _ewGeoPlace(G, need) {
+        var S = G.slabs, s = null, off = -1;
         for (var i = S.length - 1; i >= 0 && off < 0; i--) {
-            s = S[i]; if (s.big < need) continue;
+            s = S[i]; if (s.big < need || s.evac) continue;
             var F = s.free, best = 0;
             for (var k = 0; k < F.length; k += 2) {
                 var len = F[k + 1];
@@ -59150,40 +59197,100 @@ const ThreeRenderer = (function () {
             if (off < 0) s.big = best;   // (the true longest free run: this slab is passed by until a free makes a longer one)
         }
         if (off < 0) {
-            var gpu = G.create.call(G.dev, { label: 'ew_geo_slab_' + G.madeSlabs, size: EW_GEO_SLAB_BYTES, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.INDEX | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST });
-            s = { gpu: gpu, free: [need, EW_GEO_SLAB_BYTES - need], big: EW_GEO_SLAB_BYTES - need, live: 0, dead: false };
-            S.push(s); G.madeSlabs++; off = 0;
+            if (performance.now() < G.oomUntil) return null;
+            s = _ewGeoSlabNew(G); if (!s) return null;
+            off = 0; s.free[0] = need; s.free[1] = EW_GEO_SLAB_BYTES - need; s.big = s.free[1];
         }
-        s.live++; G.live++; G.made++; G.bytes += need; if (G.bytes > G.peak) G.peak = G.bytes;
-        return { _ewGeo: s, _ewG: G, off: off, size: n, span: need, label: '', dead: false, _tmp: null, getMappedRange: _ewGeoMap, unmap: _ewGeoUnmap, destroy: _ewGeoDestroy };
+        s.live++; s.used += need; G.live++; G.bytes += need; if (G.bytes > G.peak) G.peak = G.bytes;
+        G.place = s; G.placeOff = off;
+        return s;
+    }
+    function _ewGeoAlloc(G, n) {
+        var need = (n + 15) & ~15, s = _ewGeoPlace(G, need);
+        var pb = { _ewGeo: s, _ewG: G, off: s ? G.placeOff : 0, size: n, span: need, label: '', dead: false, _tmp: null, attr: null, seen: G.now, pin: false, idx: G.items.length,
+            getMappedRange: _ewGeoMap, unmap: _ewGeoUnmap, destroy: _ewGeoDestroy };
+        G.items.push(pb); G.made++;
+        if (!s) G.parked++;
+        return pb;
+    }
+    /* a parked range is set down again and its bytes sent (three's own update, the whole array). false: no room yet */
+    function _ewGeoBack(G, pb) {
+        if (pb.attr === null || G.backBytes > EW_GEO_PARK.backMB * 1048576 || G.backN > EW_GEO_PARK.backN) return false;
+        var s = _ewGeoPlace(G, pb.span); if (!s) return false;
+        pb._ewGeo = s; pb.off = G.placeOff; G.parked--; G.backs++; G.backN++; G.backBytes += pb.span;
+        var a = pb.attr, ba = a.isInterleavedBufferAttribute ? a.data : a, ur = ba.updateRanges;
+        try { if (ur && ur.length) ba.updateRanges = []; G.au.updateAttribute(a); } catch (e) { G.backFails++; } finally { if (ur && ur.length) ba.updateRanges = ur; }
+        return true;
     }
     /* a pass (or a recorded bundle) that binds a stand-in binds its slab at the range */
-    function _ewGeoPatchPass(P) {
+    function _ewGeoPatchPass(P, bundle) {
         if (!P || P._ewGeoP || typeof P.setVertexBuffer !== 'function') return;
         var sv = P.setVertexBuffer, si = P.setIndexBuffer;
         Object.defineProperty(P, '_ewGeoP', { value: true });
+        var at = function (b) {   // the slab to bind: the range's own, or (parked with no room) the slab of zeros
+            var G = b._ewG; b.seen = G.now;
+            if (bundle && !b.pin) { b.pin = true; }
+            if (b._ewGeo === null && !b.dead && !_ewGeoBack(G, b)) { G.blanks++; if (bundle) G.late.push(b); return null; }
+            return b._ewGeo;
+        };
         P.setVertexBuffer = function (slot, b, o, n) {
-            if (b && b._ewGeo !== undefined) { o = o | 0; return sv.call(this, slot, b._ewGeo.gpu, b.off + o, n === undefined ? b.size - o : n); }
+            if (b && b._ewGeo !== undefined) { var s = at(b); o = o | 0; if (s === null) return sv.call(this, slot, b._ewG.blank, o, n === undefined ? b.size - o : n); return sv.call(this, slot, s.gpu, b.off + o, n === undefined ? b.size - o : n); }
             return sv.apply(this, arguments);
         };
         P.setIndexBuffer = function (b, fmt, o, n) {
-            if (b && b._ewGeo !== undefined) { o = o | 0; return si.call(this, b._ewGeo.gpu, fmt, b.off + o, n === undefined ? b.size - o : n); }
+            if (b && b._ewGeo !== undefined) { var s = at(b); o = o | 0; if (s === null) return si.call(this, b._ewG.blank, fmt, o, n === undefined ? b.size - o : n); return si.call(this, s.gpu, fmt, b.off + o, n === undefined ? b.size - o : n); }
             return si.apply(this, arguments);
         };
+    }
+    /* once a frame, at its start (no pass is open): the clock, the ranges that waited for room, and the parking */
+    function _ewGeoFrame(r) {
+        var G = r && r.backend && r.backend._ewGeo; if (!G) return;
+        var now = G.now = performance.now();
+        G.backN = 0; G.backBytes = 0;
+        if (G.wait > 2000 && now - G.oomAt > 60000) G.wait = 2000;
+        /* a recorded group that bound the slab of zeros records again once its range is back */
+        if (G.late.length && now >= G.oomUntil) {
+            var L = G.late; G.late = [];
+            for (var q = 0; q < L.length; q++) { var lb = L[q]; if (lb.dead) continue; if (lb._ewGeo === null && !_ewGeoBack(G, lb)) { G.late.push(lb); continue; } try { _ewBunFreed(lb.attr); if (lb.attr && lb.attr.isInterleavedBufferAttribute) _ewBunFreed(lb.attr.data); } catch (e) {} }
+        }
+        if (!G.park) return;
+        var I = G.items, N = I.length; if (!N) return;
+        var total = (_ewVram.tb + _ewVram.bb) / 1048576, bud = NS.budgetMB, hot = total > bud || now < G.oomUntil || now - G.oomAt < 30000;
+        if (!hot && total < bud * 0.8) return;
+        var idle = hot ? EW_GEO_PARK.hotMs : EW_GEO_PARK.idleMs, n = Math.min(N, EW_GEO_PARK.perFrame), c = G.cur;
+        for (var k = 0; k < n; k++) {
+            if (c >= I.length) c = 0;
+            var pb = I[c++];
+            if (pb._ewGeo !== null && !pb.pin && pb.attr !== null && (now - pb.seen > idle)) { _ewGeoRelease(G, pb); G.parked++; G.parks++; }
+        }
+        G.cur = c;
+        /* a slab left nearly empty is emptied: its last ranges park and come back in fuller slabs (one slab a second at most; a
+           slab a recorded group holds a range of is left alone) */
+        if (now - G.evacAt > 1000) {
+            G.evacAt = now;
+            var S = G.slabs, low = null, spare = 0;
+            for (var i = 0; i < S.length; i++) { var s = S[i]; spare += EW_GEO_SLAB_BYTES - s.used; if (!s.noEvac && now - s.at > 10000 && s.used < EW_GEO_SLAB_BYTES * EW_GEO_PARK.evacFill && (low === null || s.used < low.used)) low = s; }
+            if (low !== null && S.length > 1 && spare - (EW_GEO_SLAB_BYTES - low.used) > low.used * 1.5) {
+                low.evac = true; G.evacs++;
+                for (var e = 0; e < I.length; e++) { var eb = I[e]; if (eb._ewGeo === low) { if (eb.pin || eb.attr === null) { low.evac = false; low.noEvac = true; } else { _ewGeoRelease(G, eb); G.parked++; G.parks++; } } }
+            }
+        }
     }
     function _ewGpuGeoSlab(r) {
         var B = r && r.backend, au = B && B.isWebGPUBackend && B.attributeUtils, dev = B && B.device, q = dev && dev.queue;
         if (!au || !q || B._ewGeo !== undefined || typeof au.createAttribute !== 'function' || typeof GPUBufferUsage === 'undefined') return;
-        var off = false; try { off = !!window.EW_NO_GEO_SLAB || /[?&]ew_geo=own\b/.test(location.search); } catch (e) {}
+        var off = false, park = true; try { off = !!window.EW_NO_GEO_SLAB || /[?&]ew_geo=own\b/.test(location.search); park = !(window.EW_NO_GEO_PARK || /[?&]ew_geopark=0\b/.test(location.search)); } catch (e) {}
         if (off || typeof GPURenderPassEncoder === 'undefined') { B._ewGeo = null; _ewGeo = null; return; }
-        _ewGeoPatchPass(GPURenderPassEncoder.prototype);
-        if (typeof GPURenderBundleEncoder !== 'undefined') _ewGeoPatchPass(GPURenderBundleEncoder.prototype);
+        _ewGeoPatchPass(GPURenderPassEncoder.prototype, false);
+        if (typeof GPURenderBundleEncoder !== 'undefined') _ewGeoPatchPass(GPURenderBundleEncoder.prototype, true);
         var qW = q.writeBuffer, create = dev.createBuffer;
-        var G = B._ewGeo = { r: r, dev: dev, queue: q, qWrite: qW, create: create, slabs: [], live: 0, made: 0, bytes: 0, peak: 0, raw: 0, rawBytes: 0, madeSlabs: 0, freedSlabs: 0 };
+        var G = B._ewGeo = { r: r, dev: dev, queue: q, qWrite: qW, create: create, au: au, park: park, slabs: [], items: [], late: [], cur: 0, now: performance.now(), blank: null, place: null, placeOff: 0,
+            live: 0, made: 0, bytes: 0, peak: 0, raw: 0, rawBytes: 0, madeSlabs: 0, freedSlabs: 0, parked: 0, parks: 0, backs: 0, backFails: 0, backN: 0, backBytes: 0, blanks: 0, refused: 0, evacs: 0, evacAt: 0, oomUntil: 0, oomAt: -1e9, wait: 2000 };
+        G.blank = create.call(dev, { label: 'ew_geo_zeros', size: EW_GEO_SLAB_BYTES, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.INDEX | GPUBufferUsage.COPY_DST });   // (zeros: every triangle drawn from it is a point)
         _ewGeo = G;
         q.writeBuffer = function (buf, bo, data, dOff, size) {
             if (buf && buf._ewGeo !== undefined) {
-                if (buf.dead) return;
+                if (buf.dead || buf._ewGeo === null) return;   // (parked: the whole array is sent when it is set down again)
                 var g = buf._ewGeo.gpu, o = buf.off + (bo | 0);
                 if (size !== undefined) return qW.call(this, g, o, data, dOff, size);
                 if (dOff !== undefined) return qW.call(this, g, o, data, dOff);
@@ -59192,27 +59299,29 @@ const ThreeRenderer = (function () {
             return qW.apply(this, arguments);
         };
         var NOT = GPUBufferUsage.STORAGE | GPUBufferUsage.INDIRECT | GPUBufferUsage.UNIFORM | GPUBufferUsage.MAP_READ | GPUBufferUsage.MAP_WRITE | GPUBufferUsage.QUERY_RESOLVE;
+        var made = null;
         var hook = function (d) {
             var n = d ? d.size | 0 : 0;
-            if (d && d.mappedAtCreation === true && n > 0 && n <= EW_GEO_ITEM_MAX && (d.usage & NOT) === 0 && (d.usage & (GPUBufferUsage.VERTEX | GPUBufferUsage.INDEX)) !== 0) return _ewGeoAlloc(G, n);
+            if (d && d.mappedAtCreation === true && n > 0 && n <= EW_GEO_ITEM_MAX && (d.usage & NOT) === 0 && (d.usage & (GPUBufferUsage.VERTEX | GPUBufferUsage.INDEX)) !== 0) return (made = _ewGeoAlloc(G, n));
             G.raw++; G.rawBytes += n;
             return create.apply(this, arguments);
         };
         var rawCA = au.createAttribute;
-        au.createAttribute = function () {
+        au.createAttribute = function (attribute) {
             /* three makes the buffer inside: for the length of this call the device hands out a range (the size, the padding and the
                fill stay three's own code) */
             var had = Object.prototype.hasOwnProperty.call(dev, 'createBuffer'), prev = dev.createBuffer;
-            dev.createBuffer = hook;
+            dev.createBuffer = hook; made = null;
             try { return rawCA.apply(this, arguments); }
-            finally { if (had) dev.createBuffer = prev; else delete dev.createBuffer; }
+            finally { if (had) dev.createBuffer = prev; else delete dev.createBuffer; if (made !== null) { made.attr = attribute; made = null; } }
         };
     }
     function _ewGeoStats() {
         var G = _ewGeo; if (!G) return null;
         var fr = 0; for (var i = 0; i < G.slabs.length; i++) { var F = G.slabs[i].free; for (var k = 1; k < F.length; k += 2) fr += F[k]; }
         var MB = function (b) { return Math.round(b / 104857.6) / 10; };
-        return { slabs: G.slabs.length, slabMB: MB(G.slabs.length * EW_GEO_SLAB_BYTES), ranges: G.live, rangeMB: MB(G.bytes), freeMB: MB(fr), peakMB: MB(G.peak), own: G.raw, ownMB: MB(G.rawBytes), made: G.made, slabsMade: G.madeSlabs, slabsFreed: G.freedSlabs };
+        return { slabs: G.slabs.length, slabMB: MB(G.slabs.length * EW_GEO_SLAB_BYTES), ranges: G.live, rangeMB: MB(G.bytes), freeMB: MB(fr), peakMB: MB(G.peak), own: G.raw, ownMB: MB(G.rawBytes), made: G.made, slabsMade: G.madeSlabs, slabsFreed: G.freedSlabs,
+            parkOn: G.park, parked: G.parked, parks: G.parks, backs: G.backs, backFails: G.backFails, blanks: G.blanks, refused: G.refused, emptied: G.evacs, waitMs: Math.max(0, Math.round(G.oomUntil - performance.now())) };
     }
     /* THE TEAM OUTLINES (2026-10-14, mondo: the red / blue outlines "dont perfectly follow the perimeter of the model like
        they were before" on WebGPU). The model rim is an inverted hull masked by a per-unit stencil ref (see
@@ -64789,7 +64898,7 @@ const ThreeRenderer = (function () {
             var more = !!this._ew_paneMore && !shadowPass && !quad, moreBg = null;
             if (more && sc && sc.background && sc.background.isColor) { moreBg = sc.background; sc.background = null; }
             var outer = !depth && !shadowPass && !quad && !side && !more;
-            if (outer) { this._ew_shadowFrame = true; _ewLwLog = window.EW_LATE_WHY ? (window.EW_LATE_WHY_ALL ? 2 : 1) : 0; var _fsp = _lensIn('render: gpu frees'); try { _ewUboFrame(this); _ewGpuFreeLater(this); } finally { _lensOut(_fsp); } var _nsp = _lensIn('render: node + rig ticks'); try { _ewNodeTick(); if (!this._ew_noBunTick) _ewRigTick(sc, cam); } finally { _lensOut(_nsp); } if (!this._ew_noBunTick) { var _nss = _lensIn('tick: near sheets'); try { _nsTick(sc, cam); } catch (eNs) {} finally { _lensOut(_nss); } } if (!this._ew_noBunTick) { var _bsp = _lensIn('bundle check'); try { _ewBunTick(this, sc, cam); } finally { _lensOut(_bsp); } } }   // THE IMPOSSIBLE DOORS' picture: the real camera's check only (_hqImpDraw)
+            if (outer) { this._ew_shadowFrame = true; _ewLwLog = window.EW_LATE_WHY ? (window.EW_LATE_WHY_ALL ? 2 : 1) : 0; var _fsp = _lensIn('render: gpu frees'); try { _ewUboFrame(this); _ewGpuFreeLater(this); _ewGeoFrame(this); } finally { _lensOut(_fsp); } var _nsp = _lensIn('render: node + rig ticks'); try { _ewNodeTick(); if (!this._ew_noBunTick) _ewRigTick(sc, cam); } finally { _lensOut(_nsp); } if (!this._ew_noBunTick) { var _nss = _lensIn('tick: near sheets'); try { _nsTick(sc, cam); } catch (eNs) {} finally { _lensOut(_nss); } } if (!this._ew_noBunTick) { var _bsp = _lensIn('bundle check'); try { _ewBunTick(this, sc, cam); } finally { _lensOut(_bsp); } } }   // THE IMPOSSIBLE DOORS' picture: the real camera's check only (_hqImpDraw)
             /* THE RENDER BUNDLES (W6): a point light's six cube faces share one camera — they draw the groups the classic
                way, frustum-culled per face, instead of replaying a bundle recorded unculled */
             var unb = shadowPass && cam && cam.isPerspectiveCamera && _ewBun.marked.length ? _ewBun.marked : null;
@@ -68670,7 +68779,7 @@ const ThreeRenderer = (function () {
             try { var SHs = _ewShareStats(); if (SHs.on) out.sh = [SHs.sharedNow, SHs.savedMB, SHs.joined, SHs.left]; } catch (eShB) {}   // ONE COPY A PICTURE: [wearers on another's copy now, MB not sent twice, joins, leaves]
             try { var NSs = _nsStats(); if (NSs.on) out.ns = [NSs.owners, NSs.sheets, NSs.held, NSs.pinned, NSs.ups, NSs.downs, NSs.copies, NSs.slices, NSs.fails, NSs.bunAll, NSs.ms, NSs.step, NSs.sent]; } catch (eNsB) {}   // THE NEAR SHEETS: owners, sheets listed, held low, pinned, ups, downs, level copies, level slices, fails, whole re-records, ms, budget step, MB sent by kind
             try { var VR = _ewVramRead(3); if (VR) out.vr = [VR.texMB, VR.tex, VR.bufMB, VR.buf, VR.compressedMB, VR.peakMB, VR.top.map(function (x) { return x[0].slice(0, 32) + ' ' + x[1]; }).join(' · '), VR.formats.slice(0, 3).map(function (x) { return x[0] + ' ' + x[1]; }).join(' · '), VR.bufCardMB]; } catch (eVr) {}
-            try { var GS = _ewGeoStats(); if (GS) out.gs = [GS.slabs, GS.ranges, GS.rangeMB, GS.freeMB, GS.own, GS.ownMB]; } catch (eGs) {}   // THE SHAPES IN A FEW BUFFERS   // THE VIDEO MEMORY COUNT: textures MB, n, buffers MB, n, compressed MB, high mark MB, biggest names, formats
+            try { var GS = _ewGeoStats(); if (GS) out.gs = [GS.slabs, GS.ranges, GS.rangeMB, GS.freeMB, GS.own, GS.ownMB, GS.parked, GS.parks, GS.backs, GS.blanks, GS.refused, GS.emptied]; } catch (eGs) {}   // THE SHAPES IN A FEW BUFFERS   // THE VIDEO MEMORY COUNT: textures MB, n, buffers MB, n, compressed MB, high mark MB, biggest names, formats
             if (_ewGpuInfo.errN || _ewBun.offErr) out.ge = [_ewGpuInfo.errN | 0, _ewBun.offErr ? 1 : 0, String(_ewGpuInfo.firstError || '').slice(0, 220), String(_ewGpuInfo.lastError || '').slice(0, 220)];
             if (_gp.frames > 0) { var gpF = _gp.frames, gpL = []; for (var gk in _gp.acc) gpL.push([gk, Math.round(_gp.acc[gk] / gpF * 100) / 100, Math.round(_gp.n[gk] / gpF * 10) / 10]); gpL.sort(function (a, b) { return b[1] - a[1]; }); out.gp = [gpF].concat(gpL.slice(0, 14)); }   // THE GPU'S SIDE BY PASS
             if (B.gw0) { var gwN = _pbGpu.n - B.gw0[1]; if (gwN) out.gw = [Math.round((_pbGpu.sum - B.gw0[0]) / gwN * 10) / 10, gwN, Math.round(_pbGpu.worst)]; }   // THE GPU'S SIDE
@@ -128762,7 +128871,8 @@ const ThreeRenderer = (function () {
         /* WEBGPU_PLAN W0: which renderer draws the board (?ewdiag=1 and the F3 lens print it) */
         gpuStatus: function () { return _ewGpuStatus(); },
         vram: function (top) { return _ewVramRead(top); },
-        geoSlabs: function () { return _ewGeoStats(); },   // THE SHAPES IN A FEW BUFFERS   // THE VIDEO MEMORY COUNT
+        geoSlabs: function () { return _ewGeoStats(); },   // THE SHAPES IN A FEW BUFFERS
+        geoRefuse: function (n) { var G = _ewGeo, k = 0; if (G) for (var i = Math.min(n || 1, G.slabs.length); i > 0; i--) { _ewGeoBad(G, G.slabs[0]); k++; } return k; },   // (a probe's: what the card refusing a slab does)   // THE VIDEO MEMORY COUNT
         sharedSheets: function () { return _ewShareStats(); },   // ONE COPY A PICTURE
         texFails: function () { return { refused: _asTexFail.n, healed: _asTexFail.healed, lost: _asTexFail.lost, why: _asTexFail.why }; },   // THE SECOND TRY
         oneSheet: function () { return _osStats(); },   // THE ONE SHEET
