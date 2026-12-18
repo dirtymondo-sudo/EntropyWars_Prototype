@@ -5921,6 +5921,38 @@ ready never set: the warm-up under the card has no time limit and each of its fr
 - Cloud numbers, city entered straight, drawn, 1280x720: OLD 2,570 MB pictures + 450-500 MB buffers = 3.0 GB; NEW 1,740-1,765 MB
   + the same buffers = 2.2 GB. DOOR HQ first: the old way kept HQ's 1.7 GB on top of that.
 
+## THE UNDRAWN SHAPES LEAVE THE CARD + A REFUSED SLAB IS NOT A LOST FRAME (2026-12-17, mondo's PC, same thread)
+
+mondo 12-17 on build geoslab-01: "getting better, not all black but still frozen and things not loading. can still move around ...
+the minimap showing me moving, but the screen is still frozen" (8 FPS, 1654 calls, MEM 2015/700 MB).
+
+HIS ROW 281: pictures 1,520 MB (2,386; rgba8 988, bc7 316), buffers 587 MB in 283 real buffers (133 slabs, 95,118 ranges = the WHOLE
+city's shapes: the 12-16 "49,868" was a count taken mid re-send), peak 2,108 MB, the near sheets already at step 4 of 4. 259 GPU
+errors: first "Out of Memory", last "In CommandEncoder::finish, label = 'renderContext_9' In a set_index_buffer command Buffer with
+'ew_geo_slab_76' label is invalid". So: (1) his real limit is about 2.0 GB counted, as rows 260-263 said; (2) ONE refused slab made
+every pass that bound a range of it invalid, so no new picture was shown while the game ran: the freeze. The 8 FPS is those failing
+frames. (3) A cloud city whose device was lost and rebuilt re-sends only what is drawn: 250 MB of pictures and 240 MB of shapes at
+step 0. Everything above that is held because the warm-up under the card drew it once.
+
+THE FIX (three-renderer.js, in THE SHAPES IN A FEW BUFFERS; `_ewGeoFrame`, `_ewGeoBack`, `_ewGeoBad`, `EW_GEO_PARK`):
+- PARKING. Each range keeps when a pass last bound it. When the card holds over 80 % of the near sheets' budget, a range no pass
+  bound for 20 s (6 s over the budget or after a refusal) gives its bytes back to the slab; the next bind sets it down again and
+  sends the whole array with three's own `updateAttribute`, before the draw (at most 6 MB / 500 ranges a frame; past that the range
+  draws from the zeros for that frame). A slab under 40 % full is emptied so the memory returns. A range bound by a render bundle
+  is pinned (the recording names slab + offset). Not a scene scan: 500 ranges of a list a frame (RULE #1e).
+- THE REFUSAL. A slab is made under an out-of-memory error scope; refused, it is dropped and its ranges park. With no room, a parked
+  range binds `ew_geo_zeros` (4 MB of zeros, made at start): the draw paints nothing and the frame is valid. Asked again after 2 s,
+  doubling to 30 s. Recorded groups re-record.
+- Off: `?ew_geopark=0` / `window.EW_NO_GEO_PARK`. Beacon `gs` gains [.., parked, parks, backs, blanks, refused, emptied].
+  Probe hook `ThreeRenderer.geoRefuse(n)`; playtest_near.js `--eval=<file>` (+ soon.png / later.png).
+
+CLOUD: DOOR HQ lobby at `?ew_vram_mb=600`: 2,360 ranges parked, 349 back, same picture, no GPU errors. `geoRefuse(3)`: 2,397 ranges
+parked at once, 0 GPU errors, props blank for the wait and back after it. The city cannot be read whole in the cloud any more: the
+cloud's own device dies at room-ready on main (with or without this).
+
+LEFT (next): the pictures. 1.5 GB held against about 0.25 GB drawn. The same rule (a sheet no bind group used for a while leaves the
+card) needs a per-texture "last used" and the re-send must be proven (the 12-16 in-play sweep broke the gym's ring).
+
 ## THE SHAPES IN A FEW BUFFERS + NEVER LEFT BLACK (2026-12-16, mondo's PC, thread "DC load fix")
 
 mondo 12-16, build fronts-01, Disaster City on his Radeon RX 470 4 GB (Windows, Firefox 162, WebGPU): "it finally made it past the
