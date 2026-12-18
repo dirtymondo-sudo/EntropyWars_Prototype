@@ -58654,7 +58654,7 @@ const ThreeRenderer = (function () {
             var dTk = TXk._destroyTexture;
             TXk._destroyTexture = function (texture) {
                 var bgs = null;
-                if (!window.EW_BIND_RELEASE_OLD) { try { if (this.has(texture) === true) { var tdK = this.get(texture); if (tdK.bindGroups && tdK.bindGroups.size) { bgs = tdK.bindGroups; tdK.bindGroups = null; } } } catch (eK) {} }
+                if (!window.EW_BIND_RELEASE_OLD) { try { if (this.has(texture) === true) { var tdK = this.get(texture); if (tdK.bindGroups && tdK.bindGroups.size) { bgs = tdK.bindGroups; tdK.bindGroups = new Set(); }   /* (2026-12-18, mondo's F3: "skipped draws 308 ... texturesTextureData.bindGroups is null"): an empty set, never null. three's Bindings reads this record BEFORE its updateTexture call; when that call lets the GPU copy go (a near sheet taken again at its level) three adds the bind group to this same, old record, and a null there threw inside the draw */ } } catch (eK) {} }
                 var outK = dTk.apply(this, arguments);
                 if (bgs) bgs.forEach(function (bg) {
                     try { var bdK = B.get(bg); bdK.groups = undefined; bdK.versions = undefined; var bsK = bg.bindings; for (var iK = 0; iK < bsK.length; iK++) { var bK = bsK[iK]; if (bK && bK.isSampler && bK.texture === texture && typeof bK.reset === 'function') bK.reset(); } bg._ew_stale = true; } catch (eK2) {}   // (`_ew_stale`: the draw itself asks for the group's update, below)
@@ -117996,6 +117996,7 @@ const ThreeRenderer = (function () {
            still building, and HQ_SETTLE_FRAMES drawn frames in a row in which nothing new reached the card. A room that never rests
            drops its card after HQ_SETTLE_CAP_MS (and HQ_SETTLE_CAP_FRAMES drawn frames) of settling, with a console line.
        (3) The walk back from a fight (no card: opts.arrive) settles nothing, as before. Off: window.EW_HQ_NO_SETTLE. */
+    var HQ_MERGE_HOLD_MS = 300000;   // THE CARD WAITS FOR THE MERGE: the most ticked time a working first merge holds its card past the caps
     var HQ_GATE_CAP_MS = 75000, HQ_GATE_HARD_MS = 600000, HQ_SETTLE_FRAMES = 8, HQ_SETTLE_MS = 500, HQ_SETTLE_CAP_MS = 30000, HQ_SETTLE_CAP_FRAMES = 300, HQ_SETTLE_REWARM = 3, HQ_SETTLE_MOVE_MS = 8000, HQ_SETTLE_QUIET_MS = 3000, HQ_SETTLE_QUIET_FRAMES = 45;
     function _hqSettleOff(H) { return (typeof window !== 'undefined' && !!window.EW_HQ_NO_SETTLE) || !!(H.opts && H.opts.arrive) || !!H._resumed; }
     /* what has reached the card and what is still held back: a frame in which this does not change brought nothing new */
@@ -118096,7 +118097,7 @@ const ThreeRenderer = (function () {
         if (why !== S.why && (why === 'props' || why === 'shaders')) S.capAt = now;   // (a step that begins has moved)
         if (why === 'props') {   // the merge's own progress (the settle's cap never drops the cover on a merge that still moves)
             var ps = (H._instTried ? 'i' : '') + _hqStk.fills + '/' + _hqStk.sheets + '/' + (_hqSeatSG ? _hqSeatSG.rays : 0);
-            for (var pb = 0; pb < 2; pb++) { var PB = pb ? H.batchP : H.batch; ps += PB ? '|' + PB.phase + '.' + PB.batches.length + '.' + PB.cands.length + '.' + PB.stats.scanned + '.' + PB.stats.pieces : '|-'; }
+            for (var pb = 0; pb < 2; pb++) { var PB = pb ? H.batchP : H.batch; ps += PB ? '|' + PB.phase + '.' + PB.batches.length + '.' + PB.cands.length + '.' + PB.stats.scanned + '.' + PB.stats.pieces + '.' + (PB.work | 0) : '|-'; }
             if (ps !== S.propSig) { S.propSig = ps; S.capAt = now; }
         } else if (why === 'shaders') {   // a look that landed is progress too (the cap dropped the card the moment a long warm-up ended, its looks still compiling)
             var fl = 0; try { fl = (_ewLate.flying | 0) + ((S.warm && S.warm.flying) | 0) + ((_glL.q && _glL.q.length) | 0); } catch (eF) {}
@@ -118156,8 +118157,34 @@ const ThreeRenderer = (function () {
         var G = H.gate, pd = H.player ? H.player.def : null;
         var playerOk = H.playerAttached || !pd || !pd.model || !!(_unitGlbCache[pd.model] && _unitGlbCache[pd.model].failed);   // (2026-09-22: the walker is a rig whatever the board's 3D-unit preference — the card waits for it)
         var gateOk = !G || G.idle() || G.closed;
+        /* THE CARD WAITS FOR THE MERGE, WHATEVER THE CLOCK SAYS (2026-12-18, mondo's PC: Disaster City walked at 2 FPS, "Static batch
+           build 21→3", "shell rest 11493 (1 groups)", "tick: static batch 28.0" on every frame, the tab hidden 1,520 s during the
+           load). Every cap of the card read the wall clock. (1) This tick runs with the frames, and a hidden tab has none: back
+           after 25 minutes, `now - H.t0` was past HQ_GATE_HARD_MS and the card dropped on its first tick, the city's 11,500 shell
+           pieces not merged. (2) The gate's own progress line does not read the merge, so a merge longer than HQ_GATE_CAP_MS
+           dropped it too. In the open the merge has HQ_BATCH.firstSliceMs a FRAME while every piece it installs has the whole
+           unmerged shell recorded again (half a second): the slower the frames, the slower it ends. Now (a) a gap between two
+           ticks (a hidden tab, a stall) is taken out of every clock of the card, and (b) no cap drops the card of a big room
+           while its first merge still works (its slices are counted: `B.work`), for at most HQ_MERGE_HOLD_MS of ticked time.
+           `H.capWhy` / the beacon's load.cap say when a cap did drop it. Old rule: window.EW_HQ_CARD_CLOCK_OLD. */
+        var mergeBusy = false;
+        if (!(typeof window !== 'undefined' && window.EW_HQ_CARD_CLOCK_OLD)) {
+            if (H._gtLast != null && now - H._gtLast > 1500) {
+                var gGap = now - H._gtLast - 16, gS = H.settle;
+                H.t0 += gGap; if (H._gateAt != null) H._gateAt += gGap; if (H.landedAt) H.landedAt += gGap; if (H._mwAt) H._mwAt += gGap;
+                if (gS) { gS.t0 += gGap; gS.at += gGap; if (gS.capAt) gS.capAt += gGap; if (gS.busyAt) gS.busyAt += gGap; }
+                H._gtGaps = (H._gtGaps | 0) + 1; H._gtGapMs = (H._gtGapMs || 0) + gGap;
+            }
+            if (H.landed && !_hqSettleOff(H) && _hqMergeFirst(H) && !_hqBatchesLive(H)) {
+                var mw = ((H.batch && H.batch.work) | 0) + ((H.batchP && H.batchP.work) | 0);
+                if (mw !== H._mwN) { H._mwN = mw; H._mwAt = now; }
+                if (H._gtLast != null) H._mwMs = (H._mwMs || 0) + Math.min(100, Math.max(0, now - H._gtLast));
+                mergeBusy = !!H._mwAt && now - H._mwAt < HQ_SETTLE_MOVE_MS && (H._mwMs || 0) < HQ_MERGE_HOLD_MS;
+            }
+            H._gtLast = now;
+        }
         var still = _hqGateProgress(H, now);
-        var capped = still > HQ_GATE_CAP_MS || now - H.t0 > HQ_GATE_HARD_MS;
+        var capped = !mergeBusy && (still > HQ_GATE_CAP_MS || now - H.t0 > HQ_GATE_HARD_MS);
         var landed = playerOk && gateOk && !_hqCharsAnimWaiting(H) && !(H.stage && H.stage.round && !_hqStageRoundBeside(H));   // THE ROUND JOIN: the card holds until the room beyond stands beside this one
         if (landed && !H.landed) { H.landed = true; H.landedAt = now; }   // the passes start under the card (_hqFrame)
         if (!capped) {
@@ -118168,7 +118195,7 @@ const ThreeRenderer = (function () {
                 /* (work that still moves: its last move; the quiet check: its last work. A 'props' or 'shaders' step that stands still for HQ_SETTLE_MOVE_MS is a stuck one and the cap drops the card on it, as before) */
                 var capMoves = !capOld && S0 && ((S0.why === 'props' || S0.why === 'shaders') ? (now - (S0.capAt || 0) < HQ_SETTLE_MOVE_MS)
                     : (S0.why === 'quiet' && S0.busyAt > 0 && (now - S0.busyAt < HQ_SETTLE_QUIET_MS || S0.ticks - (S0.busyTick | 0) < HQ_SETTLE_QUIET_FRAMES)));
-                if (!(S0 && now - S0.t0 > HQ_SETTLE_CAP_MS && S0.ticks > HQ_SETTLE_CAP_FRAMES && S0.why !== 'files' && S0.why !== 'warm' && !capMoves)) return;   // a counter that never rests is not a room that never loads (THE CAP IS NO CLOCK ON A ROOM THAT MOVES, 12-05: a merge that still moves, a look that just landed, is no counter; old rule: window.EW_HQ_SETTLE_CAP_OLD)
+                if (mergeBusy || !(S0 && now - S0.t0 > HQ_SETTLE_CAP_MS && S0.ticks > HQ_SETTLE_CAP_FRAMES && S0.why !== 'files' && S0.why !== 'warm' && !capMoves)) return;   // a counter that never rests is not a room that never loads (THE CAP IS NO CLOCK ON A ROOM THAT MOVES, 12-05: a merge that still moves, a look that just landed, is no counter; old rule: window.EW_HQ_SETTLE_CAP_OLD)
                 H.capWhy = 'settle ' + S0.why;
                 try { console.warn('[HQ] the room never came to rest (' + S0.why + ') — the card drops after ' + Math.round((now - S0.t0) / 1000) + ' s of settling'); } catch (e) {}
             }
@@ -124031,7 +124058,14 @@ const ThreeRenderer = (function () {
         var firstRun = !!(H.ready && !(typeof window !== 'undefined' && window.EW_HQ_BATCH_FIRST_SLOW) && !(H.batch && H.batch.lived && (!H.batchP || H.batchP.lived || H.batchP.phase === 'off')));
         var held = !H.field && _hqBackHold(H, now);   // THE WAY BACK MERGES FIRST: no frame is drawn, the merge has the tick
         _bw = _lensSub('batch: hold check', _bw);
-        var end = _alNow() + ((typeof window !== 'undefined' && window.EW_HQ_BATCH_SLICE_MS > 0) ? window.EW_HQ_BATCH_SLICE_MS : held ? (HQ_BATCH.holdSliceMs || 220) : !H.ready ? ((H._cardHeld | 0) > 1 && !(typeof window !== 'undefined' && window.EW_LOAD_DRAW_MERGING) ? HQ_CARD_HELD_SLICE_MS : HQ_CARD_SLICE_MS) : firstRun ? (HQ_BATCH.firstSliceMs || 28) : HQ_BATCH.sliceMs);   // the probe's knob (a slow machine)
+        /* THE FIRST MERGE KEEPS PACE WITH THE FRAME (2026-12-18, mondo's PC, the city at 2 FPS with its first merge in the open): a
+           fixed 28 ms a frame is a tenth of a 270 ms frame, and the frames are that slow BECAUSE the merge is not done. A first
+           merge in the open now takes 60 % of the last frame's length (never under firstSliceMs, never over holdSliceMs), so
+           it ends in seconds whatever the frame rate. Old rule: window.EW_HQ_BATCH_FIRST_FIXED. */
+        var fGap = H._btAt ? now - H._btAt : 0; H._btAt = now;
+        var firstMs = HQ_BATCH.firstSliceMs || 28;
+        if (firstRun && fGap > 0 && fGap < 5000 && !(typeof window !== 'undefined' && window.EW_HQ_BATCH_FIRST_FIXED)) firstMs = Math.max(firstMs, Math.min(HQ_BATCH.holdSliceMs || 220, fGap * 0.6));
+        var end = _alNow() + ((typeof window !== 'undefined' && window.EW_HQ_BATCH_SLICE_MS > 0) ? window.EW_HQ_BATCH_SLICE_MS : held ? (HQ_BATCH.holdSliceMs || 220) : !H.ready ? ((H._cardHeld | 0) > 1 && !(typeof window !== 'undefined' && window.EW_LOAD_DRAW_MERGING) ? HQ_CARD_HELD_SLICE_MS : HQ_CARD_SLICE_MS) : firstRun ? firstMs : HQ_BATCH.sliceMs);   // the probe's knob (a slow machine)
         for (var r = 0; r < recs.length; r++) {
             var R = recs[r];
             if (!R.batch) R.batch = _hqBatchNew('shellGroup', now);
@@ -124072,6 +124106,7 @@ const ThreeRenderer = (function () {
             if (_alNow() >= end) return;
             _hqSliceEnd = end;
             var res = null;
+            B.work = (B.work | 0) + 1;   // THE CARD WAITS FOR THE MERGE: a slice of the merge worked
             try { res = B.it.next(); } catch (e) { console.warn('[HQ batch] the pass failed — every piece handed back', e); _hqBatchDrop(R); res = { done: true }; B.phase = 'off'; }
             finally { _hqSliceEnd = 0; }
             _lensSub('batch: ' + _bPh + ' step', _bt);
