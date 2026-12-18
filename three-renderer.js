@@ -59513,12 +59513,27 @@ const ThreeRenderer = (function () {
            playtest_freedtex.js (MeshLambertMaterial pieces of the board, drawn thousands of times on a freed sheet). The draw
            itself now asks once per stamp: a piece that samples a freed sheet gets its full update before it is drawn. */
         var dr = B.draw;
+        /* THE GIANT PLANTER (2026-12-18, mondo in Disaster City: "a huge grey chunk like a rectangular prism or a cube, walking into
+           it did nothing"). The two heals below ask three for a piece's FULL bindings update at the draw itself, "whatever three
+           thought needed a refresh this frame". A full bindings update copies the values the shared uniform nodes hold at that
+           moment into the piece's own buffer, and three sets those nodes to a piece's values (its world matrix, its normal
+           matrix) only when IT decides the piece needs a refresh. A piece that is recorded again unchanged gets none: the nodes
+           still hold the values of the piece refreshed before it, and the heal wrote THAT piece's size and place into this
+           piece's buffer. Nothing ever corrected it, since to three the piece had not changed (not a re-record, not
+           EW_BUN_FULL_REFRESH). Since the undrawn sheets leave the card (12-17) a heal fires for every piece whose sheet came
+           back, so one planter by the Bayside arrival spot (a box built at world size) was drawn 73 times too big, 60 m from
+           where it stands. The piece's own values are now set first (three's own order). Every room. */
+        var ufrOwn = function (ro) {
+            try { r._nodes.updateForRender(ro); } catch (eN) {}
+            ufr.call(BN, ro);
+            _ewGpuInfo.ownVals = (_ewGpuInfo.ownVals | 0) + 1;
+        };
         if (typeof dr === 'function' && !B._ewShDraw) {
             B._ewShDraw = true;
             try { var bB = B.beginBundle, fB = B.finishBundle; if (typeof bB === 'function' && typeof fB === 'function') { B.beginBundle = function () { _tp.inB++; return bB.apply(this, arguments); }; B.finishBundle = function () { if (_tp.inB > 0) _tp.inB--; return fB.apply(this, arguments); }; } } catch (eTb) {}   // THE UNDRAWN SHEETS: a draw inside a recording
             B.draw = function (ro) {
                 if (_tp.on && ro && (_tp.inB > 0 || !(_tp.now - ro._ew_tpAt < 400))) _tpStamp(ro);   // THE UNDRAWN SHEETS LEAVE THE CARD: the sheets this piece samples were drawn now
-                if (_ewShHeal.gen !== 0 && ro && ro._ew_shg !== _ewShHeal.gen && heal(ro)) { try { ufr.call(BN, ro); } catch (e) {} }
+                if (_ewShHeal.gen !== 0 && ro && ro._ew_shg !== _ewShHeal.gen && heal(ro)) { try { ufrOwn(ro); } catch (e) {} }
                 /* THE PIECE KEEPS ITS SHEET at the draw: a bind group whose sheet's GPU copy was let go is updated before it is set,
                    whatever three thought needed a refresh this frame (a few property reads a draw) */
                 try {
@@ -59526,7 +59541,7 @@ const ThreeRenderer = (function () {
                     if (gbs) for (var gi = 0; gi < gbs.length; gi++) if (gbs[gi] && gbs[gi]._ew_stale) { gbs[gi]._ew_stale = false; stl = true; }
                     if (stl) {
                         var g0t = window.EW_NS_TRACE ? gbs.map(function (q) { return B.get(q).group; }) : null;
-                        ufr.call(BN, ro); _ewGpuInfo.staleBind = (_ewGpuInfo.staleBind | 0) + 1;
+                        ufrOwn(ro); _ewGpuInfo.staleBind = (_ewGpuInfo.staleBind | 0) + 1;
                         if (g0t && (_ewGpuInfo.staleLog = (_ewGpuInfo.staleLog | 0) + 1) <= 6) console.log('[HQ] STALE-FIX ' + (ro.object && (ro.object.name || ro.object.type)) + ' groups remade: ' + gbs.map(function (q, qi) { return B.get(q).group !== g0t[qi] ? 'yes' : 'no'; }).join(','));
                     }
                 } catch (eSt) { if (!_ewGpuInfo.staleErr) { _ewGpuInfo.staleErr = String(eSt && eSt.message); try { console.warn('[ThreeRenderer] a piece could not take its sheet again: ' + _ewGpuInfo.staleErr); } catch (x) {} } }
