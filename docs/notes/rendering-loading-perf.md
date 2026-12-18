@@ -5813,6 +5813,29 @@ One count of the pictures the game drew, read by every reader. Measurement only:
 - **Undo**: revert the PR (measurement only; nothing else reads `_fm`). The dip log's own switches (`EW_DIP_OFF`, `EW_DIP_FIGHT_SKIP`,
   `EW_NO_PERF_BEACON`) work as before.
 
+### THE FRAME METER, THE 12-18 CHECK (mondo: "i think we did job 01 already. are we ready for job 02?"; his F3 in the city)
+His PC's rows are in D1 (`perf_beacons` 252-282, Firefox 162 / Windows / WebGPU, 60 Hz, FPS cap OFF in every row), so job 01's "target
+hardware" check is done from them: `mode` reads `walk` and `battle cpu`, `fm` counts match, `hz` reads 60 wherever the page keeps up.
+Two faults of the meter showed in his F3 ("Steadiness (settled play, 527 s of the last 60 ... worst 482347 ms", a dip "1250.3 s"
+long with a 511,935 ms gap, under "the tab hidden 2x (1520 s)"; "screen ~15 Hz", target 66.7 ms). Both fixed in the meter itself:
+- **A CALLBACK BEHIND A HIDDEN TAB IS NO PICTURE.** Firefox does not park a hidden tab's animation loop: it runs it 1 s apart, then
+  2, 4, 8 ... 512 s (511,935 ms is that last step). The first of those took the meter's 'hidden' break off and each later one was a
+  "picture" with a gap of minutes. Chromium parks the loop, and job 01's hidden check held the loop by hand, so it never showed.
+  `_fmEnd` now reads `document.visibilityState`: hidden = counted in `skHid` (F3 "the tab hidden N", `frameMeter().hiddenCallbacks`,
+  beacon `hid[3]`), no picture, no gap, the break stays on; the dip log and the lens drop those callbacks' JS. The game still runs
+  those callbacks exactly as before (nothing about what is drawn or when changed).
+- **THE SCREEN IS THE FASTEST RATE THE PAGE WAS EVER GIVEN.** `_fmHz` read the callbacks' spacing, so a page at 4 FPS said "screen
+  ~15 Hz" (rows with `hz` 13 to 38 are this) and the target, and so `late`, were measured against the game's own slowness. It now
+  keeps the fastest common rate seen this session (`hzTop`, looked at every 256 callbacks); `_fmHzNow` / beacon `hzn` = the rate
+  right now, and F3 says both when they differ. Limit: a page that is never fast enough once (not even in the menu) still reads low.
+- Clock check: two new cases in `node playtest_meter.js --clock` ("17 min hidden, Firefox still calls 10 times": 600 pictures, 610
+  refreshes, worst 17 ms, hidden 1x; "60 Hz screen, the page down to 4 a second": screen 60 Hz, 240 of 240 late). All pass.
+- **Read with care, not fixed:** (1) rows 265-278 say the city ran 58 FPS on 12-16. Their parts hold no `scene: classic draws` and 9 ms
+  of JS: that was the black screen after the lost device. A picture handed to a dead device still counts; tell it by the parts list
+  and `ge`, never by `fps` alone. (2) A screen lock or sleep that fires no visibility event reads as a freeze. (3) "N s of the last
+  60" is the sum of the gaps that END in the last 60 s, so one real long freeze makes it more than 60.
+- Token `20261218-framemeter-02-cors`, renderer stamp `12-18 a hidden tab draws no picture`.
+
 ## THE VIDEO MEMORY COUNT + THE CITY'S GPU COPIES (2026-12-15, mondo: "i cant even get the game to fucking load properly on my pc")
 mondo has no MacBook any more: he plays on a Windows PC, Firefox 159, WebGPU, 1920 x 995. His beacon rows 249 + 251 (Disaster City):
 the load 200-270 s, single stalls of 22-38 s, then 68 / 179 GPU errors whose first says **"Out of Memory"** (`Texture::create_view ...

@@ -70,6 +70,14 @@ function clock() {
   want(r.worst >= 3500 && r.worst < 3530 && r.stalls.length === 1 && r.hidN === 0, 'the freeze must be the worst gap and be listed');
   W = fresh(60, 0); run(W, { hz: 60, cap: 0, secs: 10, hideAt: 5000, hideMs: 3500 }); r = report('60 Hz, cap off, 3.5 s with the tab hidden', W, 'battle', 0);
   want(r.worst < 20 && r.hidN === 1 && r.hidMs === 3500 && !r.stalls.length, 'the hidden pause must be left out and counted');
+  /* Firefox does not park a hidden tab's loop: it runs it 1 s apart, then 2, 4 ... 512 s (12-18, mondo's F3: "worst 482347 ms") */
+  W = fresh(60, 0, 'walk'); W.vis = 'hidden'; W.lis();
+  { const m = W.m, h0 = W.now; let d = 1000; while (d <= 512000) { W.now += d; m._fmBegin(W.now, 'walk'); m._fmPicture(); m._fmEnd(false); d *= 2; } W.now += 2000; W.vis = 'visible'; W.lis(); W.hidSpan = W.now - h0; }
+  run(W, { hz: 60, cap: 0, secs: 10, loop: 'walk' }); r = report('17 min hidden, Firefox still calls 10 times', W, 'walk', 0);
+  want(r.worst < 20 && r.pic === 600 && r.cb === 610 && r.hidN === 1 && r.hidMs === W.hidSpan && !r.stalls.length && W.m._fm.skHid === 10, 'a callback behind a hidden tab is no picture and leaves no gap');
+  /* a page too slow for the screen is only given its own rate: the screen is still the fastest rate it was ever given */
+  W = fresh(60, 0, 'walk'); run(W, { hz: 4, cap: 0, secs: 80, loop: 'walk' }); W.t = W.now - 60000; r = report('60 Hz screen, the page down to 4 a second', W, 'walk', 0);
+  want(W.m._fmHz() === 60 && r.late === 240 && r.mid === 250, 'the screen stays 60 Hz and every 250 ms picture is late');
   W = fresh(60, 30, 'walk'); W.loading = true; run(W, { hz: 60, cap: 30, secs: 4, loop: 'walk', holdTo: 4000 }); W.loading = false; run(W, { hz: 60, cap: 30, secs: 6, loop: 'walk' });
   r = report('walk, cap 30 saved, 4 s card hold + 6 s', W, 'walk', 30);
   want(r.cap === 0 && r.hold === 236 && r.worst < 20, 'the walk has no cap skips; held callbacks are holds; their gaps are the load\'s');
