@@ -5758,6 +5758,44 @@ the room?"). three-renderer.js "THE LAMPS OFF + THE ROOM FILL" (beside THE LAMP 
 - Lost by design: the pools of light under a lamp, the torch-lit warm spots (a fill is even). Found, not done: a load-time bake of each
   lamp into the room's surfaces would bring the pools back with no per-pixel cost (offered to mondo 12-05, he has not picked it).
 
+## THE CARD WAITS FOR THE MERGE + THE FIRST MERGE KEEPS PACE (2026-12-18, mondo's PC: Disaster City walked at 2 FPS; "what else could there possibly be left that is making it run so slow?")
+HIS ROW 282 + F3 (Firefox 162, Windows, RX 470, token texpark-01): 2.4 FPS, CPU 381 ms, 4,040 draws a frame ("scene: classic draws"
+169 ms), "tick: static batch 28.0" on EVERY frame, "Static batch build 21→3", "shell rest 11493 (1 groups)", "squares 3", 2,420
+re-records and 9,972 objects added in 57 s, "the tab hidden 2x (1520 s)". A settled city on the old machine (rows 128-197) was
+150-320 draws and 2 ms of classic draws. Rows 265-280 (46-58 FPS) are the BLACK SCREEN (`gq.dc` 0, 530-1,682 GPU errors): read
+`gq.dc` and `ge` before calling an FPS a baseline.
+
+THE CAUSE. The city's first merge (static batch) was running in the open. Every cap of the load card read the wall clock:
+`now - H.t0 > HQ_GATE_HARD_MS` (600 s), `_hqGateProgress` standing still for HQ_GATE_CAP_MS (75 s; its line does not read the merge),
+the settle's 8 s without a change of the merge's phase / counts. The gate tick runs with the frames; a hidden tab has none, so
+the first tick back after 25 minutes was past the hard cap and the card dropped: nothing merged, nothing warmed. In the open the
+merge had HQ_BATCH.firstSliceMs (28 ms) a FRAME, and each piece it installs changes the shell group's tree, so the whole unmerged
+shell (11,493 pieces, ONE recorded group) is recorded again, about half a second each time. Slow frames starve the merge; the
+merge keeps the frames slow.
+
+WHAT CHANGED (three-renderer.js):
+- `_hqGateTick`: a gap of 1.5 s+ between two ticks is taken out of every clock of the card (`H.t0`, `_gateAt`, `landedAt`, the
+  settle's `t0` / `at` / `capAt` / `busyAt`; counted in `H._gtGaps` / `_gtGapMs`). No cap (gate, hard, settle) drops the card of a
+  big room (`_hqMergeFirst`) while its first merge still works: `_hqBatchTick` counts its slices in `B.work`, a merge whose count
+  moved in the last HQ_SETTLE_MOVE_MS holds the card, for at most HQ_MERGE_HOLD_MS (300 s) of ticked time. The settle's 'props'
+  progress line reads `B.work` too. Old rule: `window.EW_HQ_CARD_CLOCK_OLD`.
+- `_hqBatchTick`: a first merge in the open takes 60 % of the last frame's length (never under firstSliceMs, never over
+  holdSliceMs 220 ms). Old rule: `window.EW_HQ_BATCH_FIRST_FIXED`.
+- THE PIECE KEEPS ITS SHEET (`_destroyTexture` wrapper): the record's `bindGroups` is left an EMPTY SET, not null. three's Bindings
+  reads the record before `updateTexture`; when that call lets the GPU copy go (a near sheet taken again at its level) three adds
+  the bind group to the old record, and the null threw inside the draw: his "skipped draws 308 (hq_arch ... texturesTextureData.
+  bindGroups is null)".
+
+PROOF (cloud, WebGL, `node playtest_cardclock.js [room] [--old]`: Came A Lot Kingdom, the page's clock jumped 700 s under the card,
+as a hidden tab does). Old rule: "settled in 700320 ms more (warmed 0 material(s) + 0 sheet(s))", cap `gate`, shell merge in
+`build`, props in `watch`. New rule: cap none, both merges live, 1,666 materials + 200 sheets warmed, settled in 5 s of ticked
+time. Logs: project files `dc-unstick/`. NOT seen on his PC: read his next city rows (`load.cap` empty, `gq.dc` in the hundreds,
+"tick: static batch" under 1 ms).
+
+NOT FIXED HERE (the root, next): the shell's leftover is one recorded group, so any change records all of it; the city is built
+from rows and merged in the browser at every load (132 s to land, 188 s to ready on his PC). Plan: the city packed into
+pre-merged chunk files offline, a ring of chunks loaded, a merged far version (his Invasion Day GDD's method).
+
 ## THE FRAME METER (2026-12-15, the master plan's job 01; mondo: "make sure the FPS counter, F3, dip history and automatic performance reporting consistently measure actual drawn frames")
 One count of the pictures the game drew, read by every reader. Measurement only: no pacing, picture, gameplay or setting changed.
 - **What was wrong** (checked on main 263f90b against the three audits in `docs/plans/implementation/references/`):
