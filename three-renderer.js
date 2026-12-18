@@ -59134,7 +59134,24 @@ const ThreeRenderer = (function () {
     var EW_GEO_PARK = { idleMs: 20000, hotMs: 6000, perFrame: 500, backMB: 6, backN: 500, evacFill: 0.4 };
     var _ewGeo = null;
     function _ewGeoMap() { return (this._tmp = new ArrayBuffer(this.size)); }
-    function _ewGeoUnmap() { var t = this._tmp, G = this._ewG; this._tmp = null; if (t && !this.dead && this._ewGeo !== null) G.qWrite.call(G.queue, this._ewGeo.gpu, this.off, t, 0, this.size); }
+    /* THE SAME BYTES OR IT STAYS (12-17, the first proof: a rock came back huge after parking, its array had been changed in the page
+       after it was sent). The bytes sent at the start are summed; a range parks only if its array still sums to that, so what comes
+       back is byte for byte what the card held. A range written again later (a moving shape) or padded on the way never parks. */
+    function _ewGeoSum(u8, n) {
+        var h = 0x811c9dc5 | 0, i = 0, len = u8.length, w = (len & 3) === 0 && (u8.byteOffset & 3) === 0 ? new Uint32Array(u8.buffer, u8.byteOffset, len >> 2) : null;
+        if (w) { for (i = 0; i < w.length; i++) h = Math.imul(h ^ w[i], 16777619) + (h >>> 13) | 0; }
+        else { var end = len & ~3; for (i = 0; i < end; i += 4) h = Math.imul(h ^ (u8[i] | u8[i + 1] << 8 | u8[i + 2] << 16 | u8[i + 3] << 24), 16777619) + (h >>> 13) | 0; if (end < len) { var v = 0; for (var k = len - 1; k >= end; k--) v = v << 8 | u8[k]; h = Math.imul(h ^ v, 16777619) + (h >>> 13) | 0; } }
+        for (i = (len + 3) >> 2; i < (n >> 2); i++) h = Math.imul(h, 16777619) + (h >>> 13) | 0;
+        return h;
+    }
+    function _ewGeoSame(pb) {
+        var a = pb.attr; if (a === null || pb.nopark) return false;
+        var ba = a.isInterleavedBufferAttribute ? a.data : a, A = ba && ba.array;
+        if (!A || !ArrayBuffer.isView(A) || ((A.byteLength + 3) & ~3) !== pb.size) { pb.nopark = true; return false; }
+        if (_ewGeoSum(new Uint8Array(A.buffer, A.byteOffset, A.byteLength), pb.size) !== pb.sum) { pb.nopark = true; pb._ewG.changed++; return false; }
+        return true;
+    }
+    function _ewGeoUnmap() { var t = this._tmp, G = this._ewG; this._tmp = null; if (!t) return; this.sum = _ewGeoSum(new Uint8Array(t), this.size); if (!this.dead && this._ewGeo !== null) G.qWrite.call(G.queue, this._ewGeo.gpu, this.off, t, 0, this.size); }
     /* a range goes back to its slab's free list ([offset, length, ...] by offset; it joins a free neighbour on either side) */
     function _ewGeoRelease(G, pb) {
         var s = pb._ewGeo, off = pb.off, len = pb.span;
@@ -59207,7 +59224,7 @@ const ThreeRenderer = (function () {
     }
     function _ewGeoAlloc(G, n) {
         var need = (n + 15) & ~15, s = _ewGeoPlace(G, need);
-        var pb = { _ewGeo: s, _ewG: G, off: s ? G.placeOff : 0, size: n, span: need, label: '', dead: false, _tmp: null, attr: null, seen: G.now, pin: false, idx: G.items.length,
+        var pb = { _ewGeo: s, _ewG: G, off: s ? G.placeOff : 0, size: n, span: need, label: '', dead: false, _tmp: null, attr: null, seen: G.now, pin: false, nopark: false, sum: 0, idx: G.items.length,
             getMappedRange: _ewGeoMap, unmap: _ewGeoUnmap, destroy: _ewGeoDestroy };
         G.items.push(pb); G.made++;
         if (!s) G.parked++;
@@ -59219,7 +59236,8 @@ const ThreeRenderer = (function () {
         var s = _ewGeoPlace(G, pb.span); if (!s) return false;
         pb._ewGeo = s; pb.off = G.placeOff; G.parked--; G.backs++; G.backN++; G.backBytes += pb.span;
         var a = pb.attr, ba = a.isInterleavedBufferAttribute ? a.data : a, ur = ba.updateRanges;
-        try { if (ur && ur.length) ba.updateRanges = []; G.au.updateAttribute(a); } catch (e) { G.backFails++; } finally { if (ur && ur.length) ba.updateRanges = ur; }
+        G.backing = true;
+        try { if (ur && ur.length) ba.updateRanges = []; G.au.updateAttribute(a); } catch (e) { G.backFails++; } finally { G.backing = false; if (ur && ur.length) ba.updateRanges = ur; }
         return true;
     }
     /* a pass (or a recorded bundle) that binds a stand-in binds its slab at the range */
@@ -59261,7 +59279,7 @@ const ThreeRenderer = (function () {
         for (var k = 0; k < n; k++) {
             if (c >= I.length) c = 0;
             var pb = I[c++];
-            if (pb._ewGeo !== null && !pb.pin && pb.attr !== null && (now - pb.seen > idle)) { _ewGeoRelease(G, pb); G.parked++; G.parks++; }
+            if (pb._ewGeo !== null && !pb.pin && !pb.nopark && now - pb.seen > idle && _ewGeoSame(pb)) { _ewGeoRelease(G, pb); G.parked++; G.parks++; }
         }
         G.cur = c;
         /* a slab left nearly empty is emptied: its last ranges park and come back in fuller slabs (one slab a second at most; a
@@ -59272,7 +59290,7 @@ const ThreeRenderer = (function () {
             for (var i = 0; i < S.length; i++) { var s = S[i]; spare += EW_GEO_SLAB_BYTES - s.used; if (!s.noEvac && now - s.at > 10000 && s.used < EW_GEO_SLAB_BYTES * EW_GEO_PARK.evacFill && (low === null || s.used < low.used)) low = s; }
             if (low !== null && S.length > 1 && spare - (EW_GEO_SLAB_BYTES - low.used) > low.used * 1.5) {
                 low.evac = true; G.evacs++;
-                for (var e = 0; e < I.length; e++) { var eb = I[e]; if (eb._ewGeo === low) { if (eb.pin || eb.attr === null) { low.evac = false; low.noEvac = true; } else { _ewGeoRelease(G, eb); G.parked++; G.parks++; } } }
+                for (var e = 0; e < I.length; e++) { var eb = I[e]; if (eb._ewGeo === low) { if (eb.pin || !_ewGeoSame(eb)) { low.evac = false; low.noEvac = true; } else { _ewGeoRelease(G, eb); G.parked++; G.parks++; } } }
             }
         }
     }
@@ -59285,12 +59303,13 @@ const ThreeRenderer = (function () {
         if (typeof GPURenderBundleEncoder !== 'undefined') _ewGeoPatchPass(GPURenderBundleEncoder.prototype, true);
         var qW = q.writeBuffer, create = dev.createBuffer;
         var G = B._ewGeo = { r: r, dev: dev, queue: q, qWrite: qW, create: create, au: au, park: park, slabs: [], items: [], late: [], cur: 0, now: performance.now(), blank: null, place: null, placeOff: 0,
-            live: 0, made: 0, bytes: 0, peak: 0, raw: 0, rawBytes: 0, madeSlabs: 0, freedSlabs: 0, parked: 0, parks: 0, backs: 0, backFails: 0, backN: 0, backBytes: 0, blanks: 0, refused: 0, evacs: 0, evacAt: 0, oomUntil: 0, oomAt: -1e9, wait: 2000 };
+            live: 0, made: 0, bytes: 0, peak: 0, raw: 0, rawBytes: 0, madeSlabs: 0, freedSlabs: 0, parked: 0, parks: 0, backs: 0, backFails: 0, backN: 0, backBytes: 0, blanks: 0, refused: 0, changed: 0, backing: false, evacs: 0, evacAt: 0, oomUntil: 0, oomAt: -1e9, wait: 2000 };
         G.blank = create.call(dev, { label: 'ew_geo_zeros', size: EW_GEO_SLAB_BYTES, usage: GPUBufferUsage.VERTEX | GPUBufferUsage.INDEX | GPUBufferUsage.COPY_DST });   // (zeros: every triangle drawn from it is a point)
         _ewGeo = G;
         q.writeBuffer = function (buf, bo, data, dOff, size) {
             if (buf && buf._ewGeo !== undefined) {
                 if (buf.dead || buf._ewGeo === null) return;   // (parked: the whole array is sent when it is set down again)
+                if (!G.backing) buf.nopark = true;   // (written again after its start: a moving shape, it stays)
                 var g = buf._ewGeo.gpu, o = buf.off + (bo | 0);
                 if (size !== undefined) return qW.call(this, g, o, data, dOff, size);
                 if (dOff !== undefined) return qW.call(this, g, o, data, dOff);
@@ -59321,7 +59340,7 @@ const ThreeRenderer = (function () {
         var fr = 0; for (var i = 0; i < G.slabs.length; i++) { var F = G.slabs[i].free; for (var k = 1; k < F.length; k += 2) fr += F[k]; }
         var MB = function (b) { return Math.round(b / 104857.6) / 10; };
         return { slabs: G.slabs.length, slabMB: MB(G.slabs.length * EW_GEO_SLAB_BYTES), ranges: G.live, rangeMB: MB(G.bytes), freeMB: MB(fr), peakMB: MB(G.peak), own: G.raw, ownMB: MB(G.rawBytes), made: G.made, slabsMade: G.madeSlabs, slabsFreed: G.freedSlabs,
-            parkOn: G.park, parked: G.parked, parks: G.parks, backs: G.backs, backFails: G.backFails, blanks: G.blanks, refused: G.refused, emptied: G.evacs, waitMs: Math.max(0, Math.round(G.oomUntil - performance.now())) };
+            parkOn: G.park, parked: G.parked, parks: G.parks, backs: G.backs, backFails: G.backFails, blanks: G.blanks, refused: G.refused, changedInPage: G.changed, emptied: G.evacs, waitMs: Math.max(0, Math.round(G.oomUntil - performance.now())) };
     }
     /* THE TEAM OUTLINES (2026-10-14, mondo: the red / blue outlines "dont perfectly follow the perimeter of the model like
        they were before" on WebGPU). The model rim is an inverted hull masked by a per-unit stencil ref (see
@@ -59384,6 +59403,59 @@ const ThreeRenderer = (function () {
        refused those draws and the pass with them. Now a freed shadow map is stamped, and the next bindings update of any piece
        that samples it resets those bindings, drops the group's cached GPU groups and runs the full update once, so it binds the
        new map. Only pieces that read a freed shadow map pay, once per free. Off: window.EW_NO_SHADOW_HEAL. */
+    /* ══ THE UNDRAWN SHEETS LEAVE THE CARD (2026-12-17, mondo's PC, the same thread as THE UNDRAWN SHAPES). His row 281: 1,520 MB of
+       pictures on the card with the near sheets at their last step. A cloud city whose device was lost and built again re-sends
+       only what is drawn: 250 MB. The other 1.3 GB are sheets the warm-up under the load card drew once (it draws the whole room to
+       build its shaders) and sheets of the districts behind him: on the card, sampled by nothing on screen.
+       Every sheet keeps when a draw last sampled it (the draw stamps its piece's sheets, at most every 0.4 s a piece). When the
+       card holds over 80 % of the near sheets' budget, a sheet no draw sampled for 30 s (10 s over the budget) gives up its GPU
+       copy, a few a frame. Only the GPU copy: the picture stays in the page, and the draw that samples it again sends it again
+       before it is drawn (THE FREED SHEET HEAL at the draw + THE PIECE KEEPS ITS SHEET: the same road a near sheet takes when it
+       changes level). Never: what `_nsFreeOk` refuses (a target, a stack, a sheet whose picture is closed), the scene's
+       background, a sheet a recorded group (render bundle) drew: its replay does not pass the draw. Nothing is removed, shrunk or
+       repainted. Unlike the 12-16 sweep in play (it asked "does anything attached wear it" and took the gym's ring), this asks
+       "was it drawn", and a sheet drawn is never taken. Old way: window.EW_NO_SHEET_PARK = true or ?ew_texpark=0.
+       Read: ThreeRenderer.sheetPark(), the beacon's `tp`. Viewer-local. ══ */
+    var EW_TEX_PARK = { idleMs: 30000, hotMs: 10000, look: 80, perFrame: 6 };
+    var _tp = { on: false, off: null, now: 0, inB: 0, it: null, parks: 0, mb: 0, pins: 0, last: 0 };
+    function _tpStamp(ro) {
+        var now = _tp.now, pin = _tp.inB > 0; ro._ew_tpAt = now;
+        var bg = (typeof ro.getBindings === 'function') ? ro.getBindings() : null; if (!bg) return;
+        for (var i = 0; i < bg.length; i++) {
+            var bs = bg[i] && bg[i].bindings; if (!bs) continue;
+            for (var k = 0; k < bs.length; k++) {
+                var b = bs[k]; if (!b || !b.isSampledTexture) continue;
+                var t = (b.textureNode && b.textureNode.value) || b._texture || b.texture;
+                if (t) { t._ew_seen = now; if (pin && !t._ew_tpPin) { t._ew_tpPin = true; _tp.pins++; } }
+            }
+        }
+    }
+    function _tpFrame(r) {
+        var now = _tp.now = performance.now();
+        if (_tp.off === null) { try { _tp.off = !!(window.EW_NO_SHEET_PARK || /[?&]ew_texpark=0\b/.test(location.search)); } catch (e) { _tp.off = false; } }
+        if (_tp.off || !r || r !== renderer || !r.isWebGPURenderer || !r._textures || !_ewVram.on) { _tp.on = false; return; }
+        _tp.on = true;
+        if (_hq && !_hq.ready) return;   // (under a load card the warm-up is drawing the room: nothing is idle yet)
+        var total = (_ewVram.tb + _ewVram.bb) / 1048576, bud = NS.budgetMB;
+        if (total < bud * 0.8) { _tp.it = null; return; }
+        var idle = total > bud ? EW_TEX_PARK.hotMs : EW_TEX_PARK.idleMs, TX = r._textures, done = 0, bgT = null, envT = null;
+        try { var sc = _hq && _hq.scene; if (sc) { bgT = sc.background; envT = sc.environment; } } catch (e) {}
+        if (!_tp.it) _tp.it = _ns.gpu.values();
+        for (var n = 0; n < EW_TEX_PARK.look && done < EW_TEX_PARK.perFrame; n++) {
+            var st = _tp.it.next(); if (st.done) { _tp.it = null; break; }
+            var t = st.value; if (!t || t._ew_tpPin || t === bgT || t === envT) continue;
+            var seen = t._ew_seen; if (seen === undefined) { t._ew_seen = now; continue; }
+            if (now - seen < idle) continue;
+            try {
+                if (!TX.has(t)) continue;
+                var d = TX.get(t); if (d.initialized !== true || d.isDefaultTexture !== false || !_nsFreeOk(t)) continue;
+                var im = t.image, w = im.width | 0, h = im.height | 0, k = t._ew_nsK | 0;
+                TX._destroyTexture(t); done++; _tp.parks++; _tp.mb += (w >> k) * (h >> k) * (t.isCompressedTexture ? 1 : 4) * 1.333 / 1048576;
+                t._ew_seen = undefined;
+            } catch (e) {}
+        }
+        if (done) _tp.last = now;
+    }
     /* THE FREED SHEET HEAL (2026-12-04, mondo's black battle on WebGPU: "Texture with '' label has been destroyed" in Queue::submit,
        every frame after it). The same hole as a shadow map's, for ANY sheet: a sheet disposed while a drawn piece still samples it
        (the memory budget dropping a file whose look a static batch or a copy still wore; a spell's sheet let go before its mesh)
@@ -59443,7 +59515,9 @@ const ThreeRenderer = (function () {
         var dr = B.draw;
         if (typeof dr === 'function' && !B._ewShDraw) {
             B._ewShDraw = true;
+            try { var bB = B.beginBundle, fB = B.finishBundle; if (typeof bB === 'function' && typeof fB === 'function') { B.beginBundle = function () { _tp.inB++; return bB.apply(this, arguments); }; B.finishBundle = function () { if (_tp.inB > 0) _tp.inB--; return fB.apply(this, arguments); }; } } catch (eTb) {}   // THE UNDRAWN SHEETS: a draw inside a recording
             B.draw = function (ro) {
+                if (_tp.on && ro && (_tp.inB > 0 || !(_tp.now - ro._ew_tpAt < 400))) _tpStamp(ro);   // THE UNDRAWN SHEETS LEAVE THE CARD: the sheets this piece samples were drawn now
                 if (_ewShHeal.gen !== 0 && ro && ro._ew_shg !== _ewShHeal.gen && heal(ro)) { try { ufr.call(BN, ro); } catch (e) {} }
                 /* THE PIECE KEEPS ITS SHEET at the draw: a bind group whose sheet's GPU copy was let go is updated before it is set,
                    whatever three thought needed a refresh this frame (a few property reads a draw) */
@@ -64898,7 +64972,7 @@ const ThreeRenderer = (function () {
             var more = !!this._ew_paneMore && !shadowPass && !quad, moreBg = null;
             if (more && sc && sc.background && sc.background.isColor) { moreBg = sc.background; sc.background = null; }
             var outer = !depth && !shadowPass && !quad && !side && !more;
-            if (outer) { this._ew_shadowFrame = true; _ewLwLog = window.EW_LATE_WHY ? (window.EW_LATE_WHY_ALL ? 2 : 1) : 0; var _fsp = _lensIn('render: gpu frees'); try { _ewUboFrame(this); _ewGpuFreeLater(this); _ewGeoFrame(this); } finally { _lensOut(_fsp); } var _nsp = _lensIn('render: node + rig ticks'); try { _ewNodeTick(); if (!this._ew_noBunTick) _ewRigTick(sc, cam); } finally { _lensOut(_nsp); } if (!this._ew_noBunTick) { var _nss = _lensIn('tick: near sheets'); try { _nsTick(sc, cam); } catch (eNs) {} finally { _lensOut(_nss); } } if (!this._ew_noBunTick) { var _bsp = _lensIn('bundle check'); try { _ewBunTick(this, sc, cam); } finally { _lensOut(_bsp); } } }   // THE IMPOSSIBLE DOORS' picture: the real camera's check only (_hqImpDraw)
+            if (outer) { this._ew_shadowFrame = true; _ewLwLog = window.EW_LATE_WHY ? (window.EW_LATE_WHY_ALL ? 2 : 1) : 0; var _fsp = _lensIn('render: gpu frees'); try { _ewUboFrame(this); _ewGpuFreeLater(this); _ewGeoFrame(this); _tpFrame(this); } finally { _lensOut(_fsp); } var _nsp = _lensIn('render: node + rig ticks'); try { _ewNodeTick(); if (!this._ew_noBunTick) _ewRigTick(sc, cam); } finally { _lensOut(_nsp); } if (!this._ew_noBunTick) { var _nss = _lensIn('tick: near sheets'); try { _nsTick(sc, cam); } catch (eNs) {} finally { _lensOut(_nss); } } if (!this._ew_noBunTick) { var _bsp = _lensIn('bundle check'); try { _ewBunTick(this, sc, cam); } finally { _lensOut(_bsp); } } }   // THE IMPOSSIBLE DOORS' picture: the real camera's check only (_hqImpDraw)
             /* THE RENDER BUNDLES (W6): a point light's six cube faces share one camera — they draw the groups the classic
                way, frustum-culled per face, instead of replaying a bundle recorded unculled */
             var unb = shadowPass && cam && cam.isPerspectiveCamera && _ewBun.marked.length ? _ewBun.marked : null;
@@ -68779,6 +68853,7 @@ const ThreeRenderer = (function () {
             try { var SHs = _ewShareStats(); if (SHs.on) out.sh = [SHs.sharedNow, SHs.savedMB, SHs.joined, SHs.left]; } catch (eShB) {}   // ONE COPY A PICTURE: [wearers on another's copy now, MB not sent twice, joins, leaves]
             try { var NSs = _nsStats(); if (NSs.on) out.ns = [NSs.owners, NSs.sheets, NSs.held, NSs.pinned, NSs.ups, NSs.downs, NSs.copies, NSs.slices, NSs.fails, NSs.bunAll, NSs.ms, NSs.step, NSs.sent]; } catch (eNsB) {}   // THE NEAR SHEETS: owners, sheets listed, held low, pinned, ups, downs, level copies, level slices, fails, whole re-records, ms, budget step, MB sent by kind
             try { var VR = _ewVramRead(3); if (VR) out.vr = [VR.texMB, VR.tex, VR.bufMB, VR.buf, VR.compressedMB, VR.peakMB, VR.top.map(function (x) { return x[0].slice(0, 32) + ' ' + x[1]; }).join(' · '), VR.formats.slice(0, 3).map(function (x) { return x[0] + ' ' + x[1]; }).join(' · '), VR.bufCardMB]; } catch (eVr) {}
+            try { if (_tp.on) out.tp = [_tp.parks, Math.round(_tp.mb), _tp.pins, _ns.gpu.size]; } catch (eTp) {}   // THE UNDRAWN SHEETS LEAVE THE CARD
             try { var GS = _ewGeoStats(); if (GS) out.gs = [GS.slabs, GS.ranges, GS.rangeMB, GS.freeMB, GS.own, GS.ownMB, GS.parked, GS.parks, GS.backs, GS.blanks, GS.refused, GS.emptied]; } catch (eGs) {}   // THE SHAPES IN A FEW BUFFERS   // THE VIDEO MEMORY COUNT: textures MB, n, buffers MB, n, compressed MB, high mark MB, biggest names, formats
             if (_ewGpuInfo.errN || _ewBun.offErr) out.ge = [_ewGpuInfo.errN | 0, _ewBun.offErr ? 1 : 0, String(_ewGpuInfo.firstError || '').slice(0, 220), String(_ewGpuInfo.lastError || '').slice(0, 220)];
             if (_gp.frames > 0) { var gpF = _gp.frames, gpL = []; for (var gk in _gp.acc) gpL.push([gk, Math.round(_gp.acc[gk] / gpF * 100) / 100, Math.round(_gp.n[gk] / gpF * 10) / 10]); gpL.sort(function (a, b) { return b[1] - a[1]; }); out.gp = [gpF].concat(gpL.slice(0, 14)); }   // THE GPU'S SIDE BY PASS
@@ -128871,6 +128946,7 @@ const ThreeRenderer = (function () {
         /* WEBGPU_PLAN W0: which renderer draws the board (?ewdiag=1 and the F3 lens print it) */
         gpuStatus: function () { return _ewGpuStatus(); },
         vram: function (top) { return _ewVramRead(top); },
+        sheetPark: function () { return { on: _tp.on, parked: _tp.parks, parkedMB: Math.round(_tp.mb), pinned: _tp.pins, onCard: _ns.gpu.size }; },   // THE UNDRAWN SHEETS LEAVE THE CARD
         geoSlabs: function () { return _ewGeoStats(); },   // THE SHAPES IN A FEW BUFFERS
         geoRefuse: function (n) { var G = _ewGeo, k = 0; if (G) for (var i = Math.min(n || 1, G.slabs.length); i > 0; i--) { _ewGeoBad(G, G.slabs[0]); k++; } return k; },   // (a probe's: what the card refusing a slab does)   // THE VIDEO MEMORY COUNT
         sharedSheets: function () { return _ewShareStats(); },   // ONE COPY A PICTURE
