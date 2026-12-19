@@ -176,7 +176,7 @@ No GPU error in any row. There is still **no cap 30 row from the PC**, from befo
 
 **Status: diagnosis done, measurement live, the fix not built.** Branch chosen from "How to choose job 03": **every settled frame costs too much**, in a fight.
 
-- **Start** main `4eedd4c`. **Result** PR #PRNUM, page token `?v=20261219-draws-01-cors`, renderer stamp `12-19 whose draws`. Measurement and one test switch only: no change to what a player sees or plays.
+- **Start** main `4eedd4c`. **Result** PR #3018, page token `?v=20261219-draws-01-cors`, renderer stamp `12-19 whose draws`. Measurement and one test switch only: no change to what a player sees or plays.
 - **The PC's rows** (D1 `perf_beacons` 291 to 307, 19 Dec, cap 30 from row 293):
 
 | Rows | Build | Fight | FPS | Middle gap | Game's JS a picture | Graphics side (`gw`) | Draws a picture (`gq.dc`) |
