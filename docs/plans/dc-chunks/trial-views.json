@@ -1,0 +1,8 @@
+[
+ { "name": "marina_lighthouse", "x": 336, "z": -48, "y": 35, "face": 90, "pitch": -0.6, "fp": true, "dist": 4 },
+ { "name": "marina_jetty", "x": 336, "z": -48, "y": 35, "face": 180, "pitch": -0.6, "fp": true, "dist": 4 },
+ { "name": "marina_to_the_street", "x": 336, "z": -48, "y": 35, "face": 270, "pitch": -0.6, "fp": true, "dist": 4 },
+ { "name": "street_north", "x": 240, "z": -48, "y": 35, "face": 0, "pitch": -0.6, "fp": true, "dist": 4 },
+ { "name": "street_south", "x": 240, "z": -48, "y": 35, "face": 180, "pitch": -0.6, "fp": true, "dist": 4 },
+ { "name": "street_on_foot", "x": 250, "z": -60, "ground": true, "y": 2, "face": 270, "pitch": -0.05, "fp": true, "dist": 4 }
+]

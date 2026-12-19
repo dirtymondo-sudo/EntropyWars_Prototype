@@ -6276,3 +6276,28 @@ budget, files by distance): https://claude.ai/artifact/QduBu7YU8yVFfs8opbKVir. N
   slots and its bytes on the card, the quiet replay's shortcuts, the instance pass (hiding the benches' batches left the box).
 - **Not seen on his PC yet.** Any other "one prop huge / in the wrong place / missing, walk-through" report on WebGPU before this
   token is this fault.
+
+## THE CITY IN CHUNK FILES, the offline half (2026-12-19, mondo: "start the offline half of the disaster city chunk fix (the tool that bakes the city into chunk files)")
+The root rebuild of Disaster City (plan https://claude.ai/artifact/PZZ5gBgQjg2oZZYfejXuCC; cause in "THE CARD WAITS FOR THE MERGE"): the city is built from
+data rows and merged in the browser at every load. Step 1 of the plan is a tool that does that work ONCE, offline, and writes it as files.
+- **The tool:** `bake-city-chunks.js` + `bake-city-chunks.page.js` (repo-only, never on R2). It stands the room in a real browser by the game's own
+  builder, waits for the first merge, reads what the renderer DRAWS and files each piece into a 96 m square by its centre (the shell cells' rule).
+  `node bake-city-chunks.js [room] --cells="3,-1;2,-1"` (or `--cells=all`) writes `c_<cx>_<cz>.glb` (near) + `f_<cx>_<cz>.glb` (far: what is drawn
+  from 150 m+, lowest LODs, props thinned) + `index.json` into `shots/chunks/<room>/`. A flag's value is ALWAYS `--key=value` (a loose value is read as the room id).
+  `--census` = the counts only; `--serve` = keep the page, run `<out>/cmd.js` files (a load is 3.5 min); `--exact` = no float rounding.
+- **The file:** a standard GLB, meshopt-compressed; the game's part is in `extras.ew`. One node = one draw: a merged piece per look, or a table of
+  copies (shape + 4 x 4 places). A look is a RECIPE (type, properties, `_ew*` flags, the `_ewNode` descriptor, a hook's NAME). A picture is a POINTER
+  (loose file url; model file path + texture index, checked) and is never copied, re-baked or repainted; only code-painted pictures (signs, fronts) are
+  saved, once, as `pic/<sha1>.png`. The full format + what the loader must do: `docs/plans/dc-chunks/FORMAT.md`.
+- **What is not baked:** doors, cars, signals, animals, flora cards, skinned and code-moved things: listed in the file's `live`, built the old way.
+- **A look that reads the model's own space** (wind, fluid, layered hooks) is never laid into the square's frame: a table of copies even for one
+  (`worldSafe`). Found by the proof: three swaying trees stood 0.4 % of the picture off.
+- **Trial squares** (the marina `3,-1` and the street west of it `2,-1`): near 4.1 / 5.2 MB, 119 / 195 draws; far 1.2 / 1.8 MB.
+- **The proof:** `--proof --views=docs/plans/dc-chunks/trial-views.json`: clock held still, HUD hidden, each view four times (live, pieces out, the
+  chunk FILES read back in their place, live again), pixels compared, `proof/<view>_side.png`. Without the held clock water and sky differ 1-8 %.
+- **The whole city** (`--cells=all`, 40 min): 141 squares, near 543 MB (358 gzipped), far 122 MB, 11,326 draws, 34 M triangles, no pointer error. Worst 3 x 3
+  ring 2,370 draws / 103 MB: OVER the plan's 400 draws, because every look stays apart (the sheet stack's joining is not in the bake yet) and the
+  download is not smaller than today's 761 MB by much (a model is stored once per square). Both are the next bake steps, in FORMAT.md.
+- **Bake first, prove after:** the proof's switching makes the game mark pieces as changers (`_ew_bunOut`); a square baked after it lost 253 of 258 copies. `CK.bake` refuses a page that ran the proof.
+- **Not done / next:** the loader half (ring of squares, behind a switch; waits for Job 03, which owns three-renderer.js), the upload (no chunk file is
+  on R2), a shared shape library if the whole-city size asks for it, a WebGPU draw of a chunk, the full walk + nav data.
