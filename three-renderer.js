@@ -152,7 +152,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-19 whose draws';
+    var _EW_TR_STAMP = '12-19 the self test';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -68431,6 +68431,55 @@ const ThreeRenderer = (function () {
         return true;
     }
     /*EW-FP-END*/
+    /* ══ THE SELF TEST (2026-12-19, master plan job 03; mondo is fed up with round trips) ═══════════════════════════════════════════════
+       `?bench=1` in the address, a test page only (no setting, nothing saved): 25 s into a fight the game times ITSELF under eight
+       set-ups in a row, 7 s each (the first 2 s of each thrown away), then puts everything back: yours / cap off / cap 30 the old
+       limiter / cap 30 the pace / no twins / half size / no post / yours again. The last three run uncapped so the machine's own
+       speed shows. A row = [name, pictures a second, middle gap ms, worst gap ms, callbacks a second, the GPU's wait ms, pictures].
+       The rows ride the automatic report (`bench`). A fight that ends in the middle puts everything back (a 9 s watchdog) and the
+       next fight starts the test again. */
+    var _bn = null; try { if (/[?&]bench=1\b/.test(location.search)) _bn = { i: -1, first: 0, t0: 0, set: false, cb: 0, g0: null, out: [], done: false, keep: null, wd: 0, noPost: false, half: false }; } catch (eBn) {}
+    if (_bn) { try { window.EW_BENCH = _bn; } catch (eBw) {} }   // readable by a probe
+    var _BN_V = ['yours', 'cap off', 'cap 30 old', 'cap 30 pace', 'no twins', 'half size', 'no post', 'yours again'];
+    function _bnBack() {
+        var B = _bn, K = B && B.keep; if (!K) return;
+        _perfSettings.fpsCap = K.cap; try { window.EW_PACE_OLD = K.old; } catch (e0) {}
+        _ewTwinsOff = K.tw; B.noPost = false;
+        if (B.half) { B.half = false; try { ThreePost.setPixelRatio(K.ratio, false); } catch (e1) {} }
+        _fpReset(); _fpsNextDue = performance.now();
+    }
+    function _bnApply(name) {
+        var B = _bn; _bnBack();
+        if (name === 'cap off' || name === 'no twins' || name === 'half size' || name === 'no post') _perfSettings.fpsCap = 0;
+        if (name === 'cap 30 old' || name === 'cap 30 pace') _perfSettings.fpsCap = 30;
+        if (name === 'cap 30 old') { try { window.EW_PACE_OLD = true; } catch (e0) {} }
+        if (name === 'cap 30 pace') { try { window.EW_PACE_OLD = false; } catch (e2) {} }
+        if (name === 'no twins') _ewTwinsOff = true;
+        if (name === 'no post') B.noPost = true;
+        if (name === 'half size') { try { ThreePost.setPixelRatio(0.5, false); B.half = true; } catch (e1) {} }
+        _fpReset(); _fpsNextDue = performance.now();
+    }
+    function _bnAbort() { var B = _bn; if (!B || B.done || B.i < 0) return; _bnBack(); B.i = -1; B.first = 0; B.out = []; B.keep = null; }
+    function _bnTick(now) {
+        var B = _bn; if (!B || B.done) return;
+        if (!B.first) { B.first = now; return; }
+        if (B.i < 0) {
+            if (now - B.first < 25000) return;
+            var rr = 1; try { rr = ThreePost.getRenderScale().ratio || 1; } catch (eR) {}
+            B.keep = { cap: _perfSettings.fpsCap, old: !!(typeof window !== 'undefined' && window.EW_PACE_OLD), tw: _ewTwinsOff, ratio: rr };
+            B.i = 0; B.t0 = now; B.set = false; _bnApply(_BN_V[0]);
+        }
+        try { clearTimeout(B.wd); } catch (eW) {} B.wd = setTimeout(_bnAbort, 9000);
+        if (!B.set) { if (now - B.t0 >= 2000) { B.set = true; B.cb = 0; B.g0 = [_pbGpu.sum, _pbGpu.n]; } return; }
+        B.cb++;
+        if (now - B.t0 < 7000) return;
+        var S = _fmStats(B.t0 + 2000, 0), iv = S.iv.slice().sort(function (a, b) { return a - b; }), n = iv.length;
+        var gn = _pbGpu.n - B.g0[1], secs = (now - B.t0 - 2000) / 1000;
+        B.out.push([_BN_V[B.i], n ? Math.round(n / secs * 10) / 10 : 0, n ? Math.round(iv[n >> 1]) : 0, n ? Math.round(iv[n - 1]) : 0, Math.round(B.cb / secs * 10) / 10, gn ? Math.round((_pbGpu.sum - B.g0[0]) / gn * 10) / 10 : -1, n]);
+        B.i++;
+        if (B.i >= _BN_V.length) { _bnBack(); B.done = true; try { clearTimeout(B.wd); } catch (eW2) {} try { console.log('[EW BENCH] ' + JSON.stringify(B.out)); } catch (eL) {} return; }
+        B.t0 = now; B.set = false; _bnApply(_BN_V[B.i]);
+    }
     var _fpTs = 0;   // the fight's callback's own timestamp (renderFrame -> _renderFrameBody)
     function _fpTime(ts, now) { return (typeof ts === 'number' && ts > 0 && Math.abs(now - ts) < 1000) ? ts : now; }
     /* what a change of means "another place": the walk's room; in the battle loop a live match ('*match') against the board that stands behind the menus before one */
@@ -68949,6 +68998,7 @@ const ThreeRenderer = (function () {
             if (B.g0) { var g1 = _perfBeaconGq(), gF = B.frames, gd = function (gi) { return Math.round((g1[gi] - B.g0[gi]) / gF * 10) / 10; }; out.gq = { wb: gd(0), kb: gd(1), sub: gd(2), cb: gd(3), runs: gd(4), upd: gd(5), made: gd(6), slab: _ewUbo ? _ewUbo.slabs.length : 0, dc: gd(7), bn: gd(8), shS: gd(9), shL: gd(10), tw: gd(11), ub: gd(12), sk: gd(13) }; }
             /* THE FIGHT'S BOARD AND PARTY (job 03): which arena room the fight stands in and which races fight, so a heavy row names its fight */
             if (_ewTwinsOff) out.two = 1;
+            if (_bn && _bn.out.length) { out.bench = _bn.out; if (!_bn.done) out.benchRun = 1; }   // THE SELF TEST
             if (B.mode !== 'walk') { try { var bR = _hqBattleRoom(); out.arena = bR ? String(bR.roomId) : ''; if (typeof state !== 'undefined' && state && state.units) out.party = state.units.map(function (u) { return (u.player || 0) + ':' + String(u.race || '').slice(0, 18) + (u.gender === 'female' ? ' f' : ''); }).slice(0, 14).join(', '); } catch (eA) {} }
         } catch (e) { out = null; }
         if (!out) return;
@@ -69731,6 +69781,7 @@ const ThreeRenderer = (function () {
         var t0 = performance.now(), dipOn = !_hq && !(typeof window !== 'undefined' && window.EW_DIP_FIGHT_SKIP), ok = false, M = null;
         _fpTs = _fpTime(ts, t0);
         _fmBegin(t0, 'battle');
+        if (_bn) { try { _bnTick(t0); } catch (eBt) {} }   // THE SELF TEST (job 03)
         if (_lens) _lensBegin(t0);
         if (dipOn) _dipBegin(t0);
         try { var out = _renderFrameBody(); ok = true; return out; }
@@ -70090,7 +70141,7 @@ const ThreeRenderer = (function () {
                     if (_fw !== null && _fw.on) { try { _fwWalk(_fw, cam); } catch (eFa) {} }   // the walk's scene's own matrices (the room hangs in it)
                     if (_fwTorchHolds()) { try { _hqHeroGate(_fw.H, _frameNow || performance.now(), _fwTorchX(scene, cam)); } catch (eTg) { _hqHeroRelease(_fw.H.heroLit); } }   // THE STILL TORCH IN THE FIGHT
                     if (_ewGpu && renderer._renderContexts && !renderer._renderContexts._ew_by) { try { _ewCtxHook(); } catch (eCh) {} }   // THE PASS IS KNOWN FROM THE FIRST FRAME OF THE PAGE
-                    if (ThreePost && ThreePost.isReady() && !(_lens && !_lens.post)) {   // THE PERF LENS: post off = the scene straight to the screen
+                    if (ThreePost && ThreePost.isReady() && !(_lens && !_lens.post) && !(_bn && _bn.noPost)) {   // THE PERF LENS: post off = the scene straight to the screen
                         ThreePost.render(cam);
                     } else {
                         renderer.render(scene, cam);
