@@ -193,6 +193,19 @@ No GPU error in any row. There is still **no cap 30 row from the PC**, from befo
 - **The fix this points to (not built).** Draw each unit's twins as one piece, not one a mesh: one merged see-through twin and one merged outline twin on the unit's own skeleton (rigid pieces weighted whole to the bone they hang on). A unit of N pieces goes from 3N draws to N + 2 with the same picture. It has to carry the face and body shapes the twins follow today, the pieces a unit hides and shows (forms, held weapons) and the outline's stencil order, so it is its own careful build, a unit kind at a time, each checked by picture.
 - **Pending.** One fight on the PC with `?twins=off` beside a normal one (same party, same arena) to size the gain before building; the merged twins; the fight-start freezes (their own pass).
 
+## Job 03, the twins reading + the self test (12-19, later)
+
+mondo played two VS CPU fights on the PC, same team, Gobekli Tell, cap 30: rows 308-310 as shipped, rows 311-313 with `?twins=off`.
+
+| | draws a picture | twin draws | FPS | JS a picture | GPU wait |
+|---|---|---|---|---|---|
+| as shipped | 99 to 140 | 19 to 25 | 22.1 to 24.4 | 24 ms | 57 to 65 ms |
+| twins off | 71 to 103 | 0 | 22.8 to 25.2 | 23 ms | 52 to 59 ms |
+
+A quarter of the draws gone bought about one FPS. THE TWINS ARE NOT THE STALL; merging them is not worth its risk and is dropped. What the rows do show: the browser calls the game only about 30 times a second on a 60 Hz screen (JS is 24 ms of each picture, of which drawing is about 15), the pace then skips a quarter of those calls, and the graphics side answers 52 to 65 ms after a picture is handed in. Whether the card (fill, the post passes), the JS, or the cap itself holds the fight under 30 cannot be told from these rows, and the cloud's software card cannot tell either.
+
+THE SELF TEST (`?bench=1`, a test page, nothing saved): 25 s into a fight the game times itself under eight set-ups, 7 s each, and puts everything back: yours / cap off / cap 30 old limiter / cap 30 the pace / no twins / half size / no post / yours again. The rows ride the automatic report as `bench` ([name, pictures a second, middle gap, worst gap, callbacks a second, GPU wait, pictures]). Checked in a cloud WebGPU fight: all eight ran, everything restored, no error. Waits one fight from mondo on that link; the fix is chosen from its rows.
+
 ## Prompt for job 03 (started, see the first pass above)
 
 > ENTROPY WARS — JOB 03 — Remove the worst repeatable stall
