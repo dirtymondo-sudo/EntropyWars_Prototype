@@ -110,6 +110,9 @@ It prints, per view, how many pixels differ (over 16 / 255) for live vs live aga
 writes `proof/<view>_side.png` (live | chunk | difference x 4). The reader in the page lib (`CK.stand`) is a PROOF reader,
 not the loader: it shows the file holds everything.
 
+Result on main 94ff7fb (12-19, cloud WebGL), six views: live vs live again 0 to 0.08 % of pixels, live vs chunk files 0.02 to 0.12 %,
+the squares' pieces taken out 0.8 to 17 %. Pictures: project files `dc-chunks/proof/`, the four trial files + the whole city's `index.json`: `dc-chunks/trial/`.
+
 ## What the loader half must do (not built)
 
 1. Read `index.json`, load the ring of `c_` files round the player and `f_` files beyond; never build those squares from rows.
