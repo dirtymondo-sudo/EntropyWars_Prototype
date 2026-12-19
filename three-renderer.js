@@ -152,7 +152,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-18 a hidden tab draws no picture';
+    var _EW_TR_STAMP = '12-19 the pace';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -68365,8 +68365,8 @@ const ThreeRenderer = (function () {
         if (bd <= 0.07 && best > M.hzTop) M.hzTop = best;
         return M.hzTop || Math.round(hz);
     }
-    /* the gap a picture is due in: the cap's where the loop obeys it (the battle's), else the screen's refresh; 0 = not known yet */
-    function _fmTarget(loop, cap, hz) { return (loop === 'battle' && cap > 0) ? 1000 / cap : (hz > 0 ? 1000 / hz : 0); }
+    /* the gap a picture is due in: the cap's where the loop obeys it (the fight's and, since THE PACE, the walk's), else the screen's refresh; 0 = not known yet */
+    function _fmTarget(loop, cap, hz) { return ((loop === 'battle' || loop === 'walk') && cap > 0 && !(hz > 0 && hz < cap)) ? 1000 / cap : (hz > 0 ? 1000 / hz : 0); }
     function _fmSnap() { var M = _fm; return [M.cb, M.pic, M.skCap, M.skHold, M.skLab, M.noPic, M.failed, M.hidN, M.hidMs, M.idleN, M.skHid]; }
     /* the walked and fought gaps since a time, newest first: the settled ones (`iv`, their times `tt`), each phase's [pictures, ms, worst gap],
        and against a target gap the settled pictures later than 1.25x it (`miss`) and their longest run (`run`). Read when a report is made. */
@@ -68383,6 +68383,48 @@ const ThreeRenderer = (function () {
         return { iv: iv, tt: tt, ph: P, miss: miss, run: run };
     }
     /*EW-FM-END*/
+    /* ══ THE PACE (2026-12-19, master plan job 02, mondo: "a consistent 30 FPS beats an inconsistent 60") ═══════════════════════════════
+       ONE timing rule says whether a callback draws, for the fight AND the walk (the walk ignored the FPS cap until now). The old
+       limiter (the fight's only) asked `performance.now() < due` against an exact 33.333 ms grid: on a 60 Hz screen a callback that
+       came 0.3 ms "early" (Firefox rounds its clock to the millisecond) was skipped, the picture waited a whole refresh, and the grid
+       then asked for the next one 17 ms later: gaps of 50 / 17 / 33 ms, a third of the pictures late at "30 FPS" (job 01's clock
+       check: 100 of 300). And after a hitch it drew every refresh until its grid caught up (a burst), up to 250 ms of them.
+       The rule:
+       - the time is the animation callback's own timestamp (the screen's refresh), not a clock read in the middle of the callback;
+       - where the cap divides the screen's rate (30 on 60 / 120 / 240, 60 on 120 / 240) a picture is due a WHOLE NUMBER OF REFRESHES
+         after the last drawn one, with half a refresh of give: every 2nd (or 4th) refresh, whatever the clock rounds to. The slot
+         is anchored on the callback that drew, so a late picture is followed by a full gap, never a short one or a burst;
+       - elsewhere (144 Hz with a 60 cap, a rate not read yet) the slots are a grid of 1000 / cap ms with 1.5 ms of give for the
+         clock's rounding; a picture more than a refresh late throws the missed slots away and starts the grid again from itself;
+       - a cap at or over the screen's rate skips nothing (a 60 cap on a 59.94 Hz screen never drops a refresh);
+       - it starts again (the next callback draws) on a cap change, on a change of loop (walk <-> fight), and after a hidden tab.
+         Firefox still calls a hidden tab's loop, 1 to 512 s apart: those callbacks pass (as before: the game's own timers and the
+         online relay may lean on them), nobody sees them, the meter counts them as hidden, and the first callback back draws.
+       - the walk's load (its card up) is never capped: the load's work is sliced by callback and would take twice as long.
+       The menu's and the team room's loops are not capped (as before). Old: window.EW_PACE_OLD (the fight's old limiter, the walk uncapped).
+       Probe: `node playtest_meter.js --clock` runs this very block on a mock clock. */
+    /*EW-FP-BEGIN*/
+    var _fp = { due: 0, loop: '', cap: 0 };
+    function _fpReset() { _fp.due = 0; }
+    function _fpGate(loop, ts, cap) {
+        var G = _fp;
+        if (!(cap > 0)) { G.due = 0; return true; }
+        var hid = false; try { hid = document.visibilityState === 'hidden'; } catch (eV) {}
+        if (hid) { G.due = 0; return true; }
+        if (G.loop !== loop || G.cap !== cap) { G.loop = loop; G.cap = cap; G.due = 0; }
+        var P = 1000 / cap, hz = _fm.hzTop, R = hz > 0 ? 1000 / hz : 0;
+        if (R > P * 0.93) { G.due = 0; return true; }   // the cap is at or over the screen's rate
+        if (!G.due) { G.due = ts + P; return true; }
+        var n = R > 0 ? Math.round(P / R) : 0, whole = n >= 2 && Math.abs(n * R - P) <= P * 0.07;
+        var give = whole ? R * 0.5 : 1.5;
+        if (ts < G.due - give) return false;
+        if (whole) G.due = ts + n * R;
+        else G.due = (ts - G.due > (R > 0 ? R : P * 0.5) + give) ? ts + P : G.due + P;
+        return true;
+    }
+    /*EW-FP-END*/
+    var _fpTs = 0;   // the fight's callback's own timestamp (renderFrame -> _renderFrameBody)
+    function _fpTime(ts, now) { return (typeof ts === 'number' && ts > 0 && Math.abs(now - ts) < 1000) ? ts : now; }
     /* what a change of means "another place": the walk's room; in the battle loop a live match ('*match') against the board that stands behind the menus before one */
     function _fmRoom(loop) { return loop === 'walk' ? String((_hq && _hq.opts && _hq.opts.room) || 'central_egress') : (loop === 'battle' ? ((typeof state !== 'undefined' && state && state.phase === 'battle') ? '*match' : '*pre') : ''); }
     function _fmLoading(loop) { return loop === 'walk' && !!(_hq && !_hq.ready); }
@@ -68412,7 +68454,7 @@ const ThreeRenderer = (function () {
     function _fmRead(ms) {
         var M = _fm, cap = _perfSettings.fpsCap, hz = _fmHz(), tgt = _fmTarget(M.picLoop, cap, hz);
         var o = { pictures: M.pic, callbacks: M.cb, capSkips: M.skCap, holds: M.skHold, lab: M.skLab, noPicture: M.noPic, failed: M.failed, hidden: M.hidN, hiddenMs: Math.round(M.hidMs), hiddenCallbacks: M.skHid, idle: M.idleN, hzNow: Math.round(_fmHzNow()),
-            loop: M.picLoop, mode: _fmMode(), room: M.picLoop === 'walk' ? M.room : '', cap: cap, capApplies: M.picLoop === 'battle', hz: hz, targetMs: tgt, stalls: M.stalls.slice() };
+            loop: M.picLoop, mode: _fmMode(), room: M.picLoop === 'walk' ? M.room : '', cap: cap, capApplies: M.picLoop === 'battle' || M.picLoop === 'walk', hz: hz, targetMs: tgt, stalls: M.stalls.slice() };
         if (ms > 0) {
             var S = _fmStats(performance.now() - ms, tgt), so = S.iv.slice().sort(function (a, b) { return a - b; }), n = so.length, sum = 0;
             for (var i = 0; i < n; i++) sum += so[i];
@@ -68579,7 +68621,7 @@ const ThreeRenderer = (function () {
         /* THE CAP IS THE TARGET: under a 30 cap a steady second holds 30 pictures and a picture one refresh late comes 50 ms after the
            last, so "under 30 FPS" and "50 ms" would be every second: there a second is slow under 85 % of the cap and a gap from
            1.75x the cap's own (58 ms). A late picture short of that is counted by the steadiness line ("late for the target"). */
-        var capD = (_fm.picLoop === 'battle') ? _perfSettings.fpsCap : 0, fpsLow = (capD > 0 && capD <= 30) ? Math.round(capD * 0.85) : 30, slowMs = (capD > 0 && capD <= 30) ? 1750 / capD : 50, ringFull = t0 - D.ringAt >= 1000;
+        var capD = (_fm.picLoop === 'battle' || _fm.picLoop === 'walk') ? _perfSettings.fpsCap : 0, fpsLow = (capD > 0 && capD <= 30) ? Math.round(capD * 0.85) : 30, slowMs = (capD > 0 && capD <= 30) ? 1750 / capD : 50, ringFull = t0 - D.ringAt >= 1000;
         /* THE GAP'S SPLIT (2026-11-23): the timers that ran since the last picture (setTimeout / setInterval, timed at the top of this
            file), and the rest of the gap that no JS of ours explains (a GC, the browser, a GPU wait) */
         var tmGap = _ewTmr.tot - (D.tmTot || 0), tmTop = _ewTmr.dTop, tmF = _ewTmr.dF; D.tmTot = _ewTmr.tot; _ewTmr.dTop = 0; _ewTmr.dF = null;
@@ -68865,7 +68907,7 @@ const ThreeRenderer = (function () {
             out = {
                 v: 1, sid: B.sid || (B.sid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4)), seq: B.seq++, tr: _EW_TR_STAMP, tok: _ewBuildTok().slice(0, 40), mode: B.mode, online: online ? 1 : 0, early: early ? 1 : 0,
                 fm: [f1[0] - f0[0], f1[1] - f0[1], f1[2] - f0[2], f1[3] - f0[3], f1[4] - f0[4], f1[5] - f0[5], f1[6] - f0[6]],   // callbacks, pictures, cap skips, holds, dev-sim skips, other no-picture, failed
-                cap: capB, capOn: loopB === 'battle' ? 1 : 0, hz: hzB, tgt: r1(tgtB), late: [ST.miss, ST.run],
+                cap: capB, capOn: 1, hz: hzB, tgt: r1(tgtB), late: [ST.miss, ST.run],
                 ph: { play: phR(ST.ph[0]), load: phR(ST.ph[1]), sw: phR(ST.ph[2]), warm: phR(ST.ph[3]), fight: phR(ST.ph[4]) },
                 st: _fm.stalls.filter(function (x) { return x.t >= t0; }).slice(-6).map(function (x) { return [x.ms, x.ph, Math.round((x.t - t0) / 1000), x.cbs, x.holds]; }),
                 hid: [_fm.hidN, Math.round(_fm.hidMs / 1000), _fm.idleN, _fm.skHid], hzn: Math.round(_fmHzNow()),
@@ -69670,12 +69712,13 @@ const ThreeRenderer = (function () {
         if (typeof document !== 'undefined' && document.readyState === 'loading') document.addEventListener('DOMContentLoaded', _lensBoot);
         else setTimeout(_lensBoot, 0);
     }
-    function renderFrame() {
+    function renderFrame(ts) {
         /* THE FIGHT'S START IS LOGGED: the dip log ran in the walk's frame only, so a fight's dips (and the switch into it) were never in
            "Dips this session". A fight's frames are logged the same way now. Off: window.EW_DIP_FIGHT_SKIP */
         if (!active || !renderer || !scene) return;
         /* THE FRAME METER: the callback is opened and closed here, whatever the body does (a cap skip, a lab tick, a throw) */
         var t0 = performance.now(), dipOn = !_hq && !(typeof window !== 'undefined' && window.EW_DIP_FIGHT_SKIP), ok = false, M = null;
+        _fpTs = _fpTime(ts, t0);
         _fmBegin(t0, 'battle');
         if (_lens) _lensBegin(t0);
         if (dipOn) _dipBegin(t0);
@@ -69691,15 +69734,18 @@ const ThreeRenderer = (function () {
         if (!active || !renderer || !scene) return;
         try { _ewPlBattleFrame(); } catch (e) { if (!_ewPl.bWarn) { _ewPl.bWarn = true; console.warn('[HQ] the fight on a ball', e); } }   // THE FIGHT ON A BALL
 
-        /* §4.7 FPS cap — drift-free accumulator; skipped frames cost one
-           comparison. 0 = uncapped (every display refresh, as before). */
+        /* §4.7 FPS cap: THE PACE (_fpGate, job 02) decides; a skipped callback costs a few comparisons.
+           0 = uncapped (every display refresh, as before). */
         var _frameNow = performance.now();
-        if (_perfSettings.fpsCap > 0) {
-            if (_frameNow < _fpsNextDue) { _fmSkip('cap'); return; }   // (THE FRAME METER: a cap skip, not a frame)
-            _fpsNextDue += 1000 / _perfSettings.fpsCap;
-            /* after a stall (tab hidden, long GC) resync instead of bursting */
-            if (_frameNow - _fpsNextDue > 250) _fpsNextDue = _frameNow + 1000 / _perfSettings.fpsCap;
+        if (typeof window !== 'undefined' && window.EW_PACE_OLD) {
+            if (_perfSettings.fpsCap > 0) {
+                if (_frameNow < _fpsNextDue) { _fmSkip('cap'); return; }   // (THE FRAME METER: a cap skip, not a frame)
+                _fpsNextDue += 1000 / _perfSettings.fpsCap;
+                /* after a stall (tab hidden, long GC) resync instead of bursting */
+                if (_frameNow - _fpsNextDue > 250) _fpsNextDue = _frameNow + 1000 / _perfSettings.fpsCap;
+            }
         }
+        else if (!_fpGate('battle', _fpTs || _frameNow, _perfSettings.fpsCap)) { _fmSkip('cap'); return; }   // THE PACE: one timing rule, the fight's and the walk's
         _ewFrameNo++;   // THE PAGE IS ASKED ONCE: this drawn frame's number
 
         /* Dev-sim turbo: while the auto-sim runs with animations hidden, the
@@ -115753,10 +115799,15 @@ const ThreeRenderer = (function () {
        stack in the console, `window._ewHqFrameErrors`), shown to the officer through opts.onFrameError, and the next
        frame still comes. A second throw of the same kind inside one second is not re-logged. */
     var _hqFrameErrs = {};
-    function _hqFrameGuarded() {
+    function _hqFrameGuarded(ts) {
         var H = _hq; if (!H || !renderer) return;
         var t0 = performance.now(), M = null;
         _fmBegin(t0, 'walk');   // THE FRAME METER
+        /* THE PACE (job 02): the walk obeys the FPS cap by the fight's own rule. A skipped callback runs nothing of the frame: the
+           walker, the people and the camera move by the time since the last frame that ran (dt, at most 50 ms), so their speed is
+           the same at 30, 60 and uncapped. Never under the load card (the load's slices ride the callbacks). */
+        var paceSkip = false;
+        if (!(typeof window !== 'undefined' && window.EW_PACE_OLD)) { if (H.ready) paceSkip = !_fpGate('walk', _fpTime(ts, t0), _perfSettings.fpsCap); else _fpReset(); }
         if (_lens) _lensBegin(t0);   // THE PERF LENS: the walk's frame edges
         _dipBegin(t0);   // THE DIP LOG (always on)
         /* THE READOUT IN THE WALK (OPEN_WORLD_PLAN.md Phase 0, 2026-09-26): behind the FPS counter setting (Video), the
@@ -115764,7 +115815,7 @@ const ThreeRenderer = (function () {
            so the post chain's last quad would read as the whole frame) — the numbers the stage's budget is set against */
         var readout = _perfSettings.fpsCounter && renderer.info;
         if (readout) { renderer.info.autoReset = false; renderer.info.reset(); }
-        try { _hqFrameBody(H); }
+        try { if (paceSkip) _fmSkip('cap'); else _hqFrameBody(H); }
         finally {
             M = _fmEnd(false);
             try { _dipEnd(M); } catch (eD) { _dip.cur = null; }
@@ -129022,7 +129073,7 @@ const ThreeRenderer = (function () {
         setFpsCap: function (n) {
             try { _perfBeaconSend(true); } catch (e) {}   // THE FRAME METER: a report's window holds one cap
             _perfSettings.fpsCap = (n === 30 || n === 60) ? n : 0;
-            _fpsNextDue = 0;
+            _fpsNextDue = 0; _fpReset();
             try { localStorage.setItem('ew_fpsCap', String(_perfSettings.fpsCap)); } catch (e) {}
         },
         getFpsCap: function () { return _perfSettings.fpsCap; },
