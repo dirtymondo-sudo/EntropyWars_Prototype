@@ -13,8 +13,9 @@
 //       callbacks / pictures / cap skips, the Video counter's text, F3's FPS and THE PERF BEACON's line. Then a 3.5 s freeze
 //       with the tab showing and a 3.5 s pause with the tab hidden.
 //   node playtest_meter.js --walk[=<room>] [--secs=10]                                    (needs `npm start`)
-//       A walked room: the load (held callbacks, the 'load' phase), then windows with the cap saved at 30 and off
-//       (the walk does not obey the cap: both must draw every refresh the machine manages).
+//       A walked room: the load (held callbacks, the 'load' phase), then windows with the cap saved at 30 and off.
+//       Add --pace (job 02): the draw swapped for nothing so the callbacks come at the screen's rate, W held 3 s at each cap:
+//       the same distance at off / 60 / 30, and at 30 half the callbacks are cap skips.
 //   EW_PROBE_GL=webgpu|firefox as in probe-fast.js. The cloud's frame RATE says nothing; the COUNTS agreeing is the check.
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const REPO = __dirname, sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -26,27 +27,39 @@ function clock() {
   const src = fs.readFileSync(path.join(REPO, 'three-renderer.js'), 'utf8');
   const blk = src.slice(src.indexOf('/*EW-FM-BEGIN*/'), src.indexOf('/*EW-FM-END*/'));
   if (blk.length < 500) { console.log('THE FRAME METER block was not found in three-renderer.js'); process.exit(1); }
+  const pace = src.slice(src.indexOf('/*EW-FP-BEGIN*/'), src.indexOf('/*EW-FP-END*/'));
+  if (pace.length < 300) { console.log('THE PACE block was not found in three-renderer.js'); process.exit(1); }
   function world() {
     const W = { now: 1000, vis: 'visible', lis: null, room: 'r1', loading: false };
     const ctx = { performance: { now: () => W.now }, document: { addEventListener: (t, f) => { W.lis = f; }, get visibilityState() { return W.vis; } },
       MessageChannel: function () { this.port1 = {}; this.port2 = { postMessage() {} }; }, Date, Math, Array, Float32Array, Float64Array, Uint8Array,
       _fmRoom: (l) => l === 'walk' ? W.room : '', _fmLoading: () => W.loading, _fmReadyAt: () => 0 };
     vm.createContext(ctx);
-    vm.runInContext(blk + '\nthis.api = { _fm, _fmBegin, _fmSkip, _fmPicture, _fmFail, _fmEnd, _fmHz, _fmTarget, _fmSnap, _fmStats };', ctx);
+    vm.runInContext(blk + '\n' + pace + '\nthis.api = { _fm, _fmBegin, _fmSkip, _fmPicture, _fmFail, _fmEnd, _fmHz, _fmTarget, _fmSnap, _fmStats, _fp, _fpGate, _fpReset };', ctx);
     W.m = ctx.api; return W;
   }
-  /* the battle's cap gate, as it stands in _renderFrameBody (job 01 does not touch it; job 02 does) */
-  const gate = (G, now, cap) => { if (cap > 0) { if (now < G.due) return false; G.due += 1000 / cap; if (now - G.due > 250) G.due = now + 1000 / cap; } return true; };
+  /* THE PACE (job 02): the game's own gate, cut out of three-renderer.js (`_fpGate`), the fight's and the walk's. `--old` runs the
+     limiter it replaced (the fight's only), to show the before. */
+  const OLD = flag('old', false);
+  const oldGate = (G, now, cap) => { if (cap > 0) { if (now < G.due) return false; G.due += 1000 / cap; if (now - G.due > 250) G.due = now + 1000 / cap; } return true; };
   function run(W, o) {
     const m = W.m, G = { due: 0 }, step = 1000 / o.hz, t00 = W.now, n = Math.round(o.secs * o.hz);
     for (let k = 0; k < n; k++) {
       let t = t00 + k * step;
       if (o.stallAt != null && k * step >= o.stallAt) t += o.stallMs;
       if (o.hideAt != null && k * step >= o.hideAt) { if (!W.hid) { W.hid = 1; W.now = t00 + o.hideAt; W.vis = 'hidden'; W.lis(); W.now += o.hideMs; W.vis = 'visible'; W.lis(); } t += o.hideMs; }
+      if (o.hitchAt != null && k * step >= o.hitchAt) t += o.hitchMs;   // one long frame: every later refresh is on the screen's grid again
+      if (o.jit) t += o.jit * Math.sin(k * 12.9898) ;                    // a callback's time off the refresh by up to +-jit ms
       if (o.round) t = Math.round(t);
+      const cap = o.capAt != null && k * step >= o.capAt ? o.cap2 : o.cap;
       W.now = t; m._fmBegin(t, o.loop || 'battle');
-      if (o.loop === 'walk') { if (o.holdTo != null && k * step < o.holdTo && (k % o.hz) !== 0) m._fmSkip('hold'); else m._fmPicture(); }
-      else if (!gate(G, t, o.cap)) m._fmSkip('cap'); else m._fmPicture();
+      let drew = true;
+      if (o.loop === 'walk') {
+        if (o.holdTo != null && k * step < o.holdTo) { m._fpReset(); if ((k % o.hz) !== 0) { m._fmSkip('hold'); drew = false; } }   // (the card is up: the load is never capped)
+        else if (!OLD && !m._fpGate('walk', t, cap)) { m._fmSkip('cap'); drew = false; }
+      }
+      else if (OLD ? !oldGate(G, t, cap) : !m._fpGate('battle', t, cap)) { m._fmSkip('cap'); drew = false; }
+      if (drew) { m._fmPicture(); if (o.gaps) { if (o.gaps.last) o.gaps.push(t - o.gaps.last); o.gaps.last = t; } }
       m._fmEnd(false);
     }
     W.now = t00 + n * step + (o.stallMs || 0) + (o.hideMs || 0);
@@ -64,8 +77,28 @@ function clock() {
     W = fresh(hz, cap); run(W, { hz, cap, secs: 10 }); r = report(hz + ' Hz, cap ' + (cap || 'off') + ', 10 s', W, 'battle', cap);
     want(r.cb === hz * 10 && r.pic === pics && r.cap === hz * 10 - pics, 'wanted ' + hz * 10 + ' refreshes, ' + pics + ' pictures, ' + (hz * 10 - pics) + ' skips');
   }
-  W = fresh(60, 30); run(W, { hz: 60, cap: 30, secs: 10, round: true }); r = report('60 Hz on a whole-ms clock, cap 30', W, 'battle', 30);
-  want(r.pic === 300 && r.late >= 90, "the limiter's 50 ms beat must show as late pictures");
+  /* THE PACE: 300 pictures in 10 s at a 30 cap, 33 to 34 ms apart, none late: on an exact clock, a whole-millisecond clock, 60 and 120 Hz, a jittery callback */
+  const span = (g) => { let lo = 1e9, hi = 0; for (const v of g) { if (v < lo) lo = v; if (v > hi) hi = v; } return [lo, hi]; };
+  for (const [hz, name, extra] of [[60, '60 Hz on a whole-ms clock, cap 30', { round: true }], [120, '120 Hz on a whole-ms clock, cap 30', { round: true }], [60, '60 Hz, callbacks +-2 ms off, cap 30', { jit: 2 }], [59.94, '59.94 Hz screen, cap 30', {}]]) {
+    W = fresh(hz, 30); const g = []; run(W, Object.assign({ hz, cap: 30, secs: 10, gaps: g }, extra)); r = report(name, W, 'battle', 30); const sp = span(g);
+    if (OLD) continue;
+    want(Math.abs(r.pic - 300) <= 1 && r.late === 0 && sp[0] >= (extra.jit ? 29 : 32.9) && sp[1] <= (extra.jit ? 38 : 34.1), 'wanted 300 pictures 33 to 34 ms apart, none late; got ' + r.pic + ', gaps ' + sp[0].toFixed(1) + ' to ' + sp[1].toFixed(1) + ' ms, late ' + r.late);
+  }
+  if (!OLD) {
+    /* the six exact cases above must also have no late picture and no gap off the cap's */
+    for (const [hz, cap] of [[120, 30], [60, 30], [120, 60]]) { W = fresh(hz, cap); const g = []; run(W, { hz, cap, secs: 10, gaps: g }); const sp = span(g), P = 1000 / cap; want(sp[0] > P - 0.5 && sp[1] < P + 0.5, hz + ' Hz cap ' + cap + ': every gap ' + P.toFixed(1) + ' ms, got ' + sp[0].toFixed(1) + ' to ' + sp[1].toFixed(1)); }
+    /* a cap at the screen's rate skips nothing, even when the screen is a hair faster or slower than the cap */
+    for (const hz of [59.94, 60.05]) { W = fresh(hz, 60); run(W, { hz, cap: 60, secs: 10 }); r = report(hz + ' Hz screen, cap 60', W, 'battle', 60); want(r.cap === 0 && r.late === 0, 'a 60 cap on a ' + hz + ' Hz screen must skip nothing'); }
+    /* a rate the cap does not divide: 144 Hz, cap 60 = 600 pictures in 10 s, two or three refreshes apart */
+    { W = fresh(144, 60); const g = []; run(W, { hz: 144, cap: 60, secs: 10, gaps: g }); r = report('144 Hz, cap 60', W, 'battle', 60); const sp = span(g); want(Math.abs(r.pic - 600) <= 2 && sp[0] > 13.5 && sp[1] < 21.5, '144 Hz cap 60: 600 pictures 13.9 or 20.8 ms apart; got ' + r.pic + ', ' + sp[0].toFixed(1) + ' to ' + sp[1].toFixed(1)); }
+    /* A 100 MS HITCH: the long gap, then full gaps again; never a short one (the old limiter drew the next two refreshes 17 ms apart) */
+    for (const hz of [60, 120]) { W = fresh(hz, 30); const g = []; run(W, { hz, cap: 30, secs: 10, gaps: g, round: true, hitchAt: 5000, hitchMs: 100 }); r = report(hz + ' Hz, cap 30, one 100 ms hitch', W, 'battle', 30); const sp = span(g), longs = g.filter(v => v > 42).length;
+      want(sp[0] >= 32.9 && longs === 1 && sp[1] >= 100 && sp[1] < 140, 'after a hitch: one long gap, no gap under 33 ms; got shortest ' + sp[0].toFixed(1) + ', ' + longs + ' long, longest ' + sp[1].toFixed(1)); }
+    /* a cap change in the middle (30 -> 60): the next callback draws, then the new cap's gaps */
+    { W = fresh(60, 30); const g = []; run(W, { hz: 60, cap: 30, cap2: 60, capAt: 5000, secs: 10, gaps: g }); r = report('60 Hz, cap 30 then 60 at 5 s', W, 'battle', 60); const sp = span(g); want(r.pic === 450 && sp[0] > 16 && sp[1] < 34, 'cap 30 -> 60: 150 + 300 pictures, no gap over 33.4 ms; got ' + r.pic + ', ' + sp[0].toFixed(1) + ' to ' + sp[1].toFixed(1)); }
+    /* back from a hidden tab at a 30 cap: the first callback draws, then full gaps */
+    { W = fresh(60, 30); const g = []; run(W, { hz: 60, cap: 30, secs: 10, gaps: g, hideAt: 5000, hideMs: 3500 }); r = report('60 Hz, cap 30, 3.5 s hidden', W, 'battle', 30); const short = g.filter(v => v < 32.9).length; want(r.late === 0 && short === 0 && r.hidN === 1, 'after a hidden tab: no late picture, no short gap; got late ' + r.late + ', short ' + short); }
+  }
   W = fresh(60, 0); run(W, { hz: 60, cap: 0, secs: 10, stallAt: 5000, stallMs: 3500 }); r = report('60 Hz, cap off, a 3.5 s freeze (tab showing)', W, 'battle', 0);
   want(r.worst >= 3500 && r.worst < 3530 && r.stalls.length === 1 && r.hidN === 0, 'the freeze must be the worst gap and be listed');
   W = fresh(60, 0); run(W, { hz: 60, cap: 0, secs: 10, hideAt: 5000, hideMs: 3500 }); r = report('60 Hz, cap off, 3.5 s with the tab hidden', W, 'battle', 0);
@@ -79,8 +112,9 @@ function clock() {
   W = fresh(60, 0, 'walk'); run(W, { hz: 4, cap: 0, secs: 80, loop: 'walk' }); W.t = W.now - 60000; r = report('60 Hz screen, the page down to 4 a second', W, 'walk', 0);
   want(W.m._fmHz() === 60 && r.late === 240 && r.mid === 250, 'the screen stays 60 Hz and every 250 ms picture is late');
   W = fresh(60, 30, 'walk'); W.loading = true; run(W, { hz: 60, cap: 30, secs: 4, loop: 'walk', holdTo: 4000 }); W.loading = false; run(W, { hz: 60, cap: 30, secs: 6, loop: 'walk' });
-  r = report('walk, cap 30 saved, 4 s card hold + 6 s', W, 'walk', 30);
-  want(r.cap === 0 && r.hold === 236 && r.worst < 20, 'the walk has no cap skips; held callbacks are holds; their gaps are the load\'s');
+  r = report('walk, cap 30, 4 s card hold + 6 s', W, 'walk', 30);
+  if (OLD) want(r.cap === 0 && r.hold === 236 && r.worst < 20, 'the old walk has no cap skips');
+  else want(r.cap === 180 && r.pic === 184 && r.hold === 236 && r.late === 0 && r.worst < 34, 'THE PACE: the walk obeys the cap once its card is down (180 pictures, 180 skips in 6 s), never under the card (4 pictures, 236 held)');
   console.log(bad ? bad + ' CHECK(S) FAILED' : 'CLOCK CHECK: ALL PASSED');
   process.exit(bad ? 1 : 0);
 }
@@ -133,8 +167,25 @@ const row = (label, a, b) => {
     await page.evaluate(() => { for (const id of ['hqLoad', 'hqPrompt', 'hqStrip', 'hqToast']) { const h = document.getElementById(id); if (h) h.style.display = 'none'; } });
     await sleep(4000); await page.evaluate(OWN);
     for (const cap of [30, 0]) { await page.evaluate((c) => ThreeRenderer.setFpsCap(c), cap); await window10('walk, cap ' + (cap || 'off') + ' saved'); }
-    const m = await page.evaluate(() => ThreeRenderer.frameMeter()); want(m.capSkips === 0, 'the walk skipped for the cap (' + m.capSkips + ')');
-    console.log('THE WALK DOES NOT OBEY THE CAP: cap skips ' + m.capSkips + ' (recorded as it is; pacing is job 02)');
+    const m = await page.evaluate(() => ThreeRenderer.frameMeter());
+    console.log('THE WALK OBEYS THE CAP since THE PACE (job 02): cap skips ' + m.capSkips + ' (the cloud draws under 30 a second, so 0 here is right: see --pace)');
+    if (flag('pace', false)) {
+      /* THE PACE in a real browser: the cloud's software GPU is the 2 FPS, the frame's own work is not, so the probe swaps the draw for
+         nothing and the walk's callbacks come at the screen's rate. Then: W held for 3 s from the same spot at each cap. The distance must
+         be the same (the walker moves by the clock, not by the picture), and at a 30 cap half the callbacks are cap skips. */
+      await page.evaluate(() => { const r = ThreeRenderer.hq.dev.renderer(); r.render = function () {}; if (r.renderAsync) r.renderAsync = async function () {}; for (const k of ['render', 'renderScene']) if (typeof ThreePost !== 'undefined' && typeof ThreePost[k] === 'function') ThreePost[k] = function () {}; });
+      const p0 = await page.evaluate(() => { const R = ThreeRenderer.hq.dev.rideRaw(); return { x: R.pl.x, z: R.pl.z, y: R.pl.y }; }), sp = {};
+      for (const cap of [0, 60, 30, 0, 30, 60]) {
+        await page.evaluate(([c, p]) => { ThreeRenderer.setFpsCap(c); const R = ThreeRenderer.hq.dev.rideRaw(); R.pl.x = p.x; R.pl.z = p.z; R.pl.y = p.y; R.pl.vy = 0; }, [cap, p0]); await sleep(1200);
+        const r = await page.evaluate(() => new Promise(res => { const R = ThreeRenderer.hq.dev.rideRaw(), a = ThreeRenderer.frameMeter(), x0 = R.pl.x, z0 = R.pl.z, t0 = performance.now(); R.keys.w = true;
+          setTimeout(() => { const t1 = performance.now(); R.keys.w = false; const b = ThreeRenderer.frameMeter(3000), w = b.window || {}; res({ ms: t1 - t0, d: Math.hypot(R.pl.x - x0, R.pl.z - z0), cb: b.callbacks - a.callbacks, pic: b.pictures - a.pictures, skip: b.capSkips - a.capSkips, mid: w.mid || 0, worst: w.worst || 0, late: w.late | 0 }); }, 3000); }));
+        const v = r.d / r.ms * 1000; (sp[cap] = sp[cap] || []).push(v);
+        console.log('walk, cap ' + String(cap || 'off').padStart(3) + ' · W held ' + Math.round(r.ms) + ' ms: ' + r.d.toFixed(2) + ' squares = ' + v.toFixed(3) + ' a second · callbacks ' + r.cb + ', pictures ' + r.pic + ', cap skips ' + r.skip + ' · middle gap ' + r.mid.toFixed(1) + ' ms, worst ' + Math.round(r.worst) + ' ms, late ' + r.late);
+        if (cap === 30) want(r.cb > 150 ? Math.abs(r.pic - 90) <= 3 && r.skip >= 80 : true, 'at a 30 cap on a 60 Hz loop: 90 pictures in 3 s, the rest cap skips');
+      }
+      const all = [].concat(sp[0], sp[60], sp[30]), lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
+      console.log('WALKING SPEED at off / 60 / 30: ' + lo.toFixed(3) + ' to ' + hi.toFixed(3) + ' squares a second'); want(lo > 0.5 && (hi - lo) / hi < 0.04, 'the walking speed must not change with the cap');
+    }
   } else {
     await page.goto('http://localhost:3000/?nomenu3d' + (GPUQ ? '&' + GPUQ : ''), { waitUntil: 'load', timeout: 180000 });
     for (let i = 0; i < 180; i++) { if (await page.evaluate(() => typeof window._goToVsCpu === 'function' && !!window.GAME).catch(() => false)) break; await sleep(1000); }
@@ -155,6 +206,8 @@ const row = (label, a, b) => {
     want(mode0 === 'battle cpu', 'a VS CPU match must read "battle cpu", read "' + mode0 + '"');
     const st0 = await page.evaluate(() => ThreeRenderer.frameMeter(600000));
     console.log('THE MATCH\'S START: phases ' + JSON.stringify(st0.window.phases) + ' · long gaps ' + JSON.stringify(st0.stalls.map(x => [x.ms, x.ph, x.loop])));
+    /* --pace (job 02): the draw swapped for nothing, so the fight's callbacks come at the screen's rate and the cap has something to skip */
+    if (flag('pace', false)) await page.evaluate(() => { const r = ThreeRenderer.hq.dev.renderer(); r.render = function () {}; if (r.renderAsync) r.renderAsync = async function () {}; for (const k of ['render', 'renderScene']) if (typeof ThreePost !== 'undefined' && typeof ThreePost[k] === 'function') ThreePost[k] = function () {}; });
     await page.evaluate(OWN);
     for (const cap of String(flag('caps', '0,60,30')).split(',').map(Number)) for (const f3 of [false, true]) {
       await page.evaluate(([c, f]) => { ThreeRenderer.setFpsCap(c); ThreeRenderer.setFpsCounter(true); ThreeRenderer.perfLens.toggle(f); }, [cap, f3]);

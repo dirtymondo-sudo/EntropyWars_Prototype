@@ -5822,7 +5822,7 @@ One count of the pictures the game drew, read by every reader. Measurement only:
   target", "Kept out of the steadiness" (load / switch / first 3 s / a fight's first 6 s, each with its worst gap), "Long gaps",
   "Left out of every number" (hidden). The dip history (`_dipEnd(M)`): pictures only; a callback that drew none adds its JS to
   the gap it sits in; no 3 s cut-off. `perf()`'s average and the old ui.js overlay read the meter too.
-- **The target.** In a fight the cap's gap (33.3 / 16.7 ms); in the walk (which does not obey the cap) and uncapped, the screen's
+- **The target.** In a fight the cap's gap (33.3 / 16.7 ms), and since THE PACE (12-19) in the walk too; uncapped, the screen's
   refresh, read off the callbacks' own spacing (`_fmHz`, set on a common rate within 7 %; only as good as the page is fast). A settled
   picture later than 1.25x the target is LATE (`late` = [count, longest run]). Under a 30 cap in a fight a dip opens at 58 ms / under
   26 FPS (was 50 ms / 30 FPS, which the limiter's own 50 ms beat would hit every second); the beat is counted as late.
@@ -5873,6 +5873,46 @@ long with a 511,935 ms gap, under "the tab hidden 2x (1520 s)"; "screen ~15 Hz",
   and `ge`, never by `fps` alone. (2) A screen lock or sleep that fires no visibility event reads as a freeze. (3) "N s of the last
   60" is the sum of the gaps that END in the last 60 s, so one real long freeze makes it more than 60.
 - Token `20261218-framemeter-02-cors`, renderer stamp `12-18 a hidden tab draws no picture`.
+
+## THE PACE (2026-12-19, the master plan's job 02; mondo: "a consistent 30 FPS beats an inconsistent 60")
+ONE timing rule decides whether a callback draws, for the fight and the walk: three-renderer.js `_fpGate(loop, ts, cap)`, the block
+between `/*EW-FP-BEGIN*/` and `/*EW-FP-END*/` (right under the meter). The master plan's Job 02 record has the five lines.
+- **What was wrong.** The fight's limiter asked `performance.now() < due` against an exact 33.333 ms grid. On a 60 Hz screen with a
+  clock rounded to the millisecond (Firefox) the callback at 33 ms was "early" by 0.33 ms and skipped, the picture came a refresh late
+  (50 ms), and the grid asked for the next one 17 ms after it: gaps of 50 / 17 / 33, a third of the pictures late at "30 FPS"
+  (`node playtest_meter.js --clock --old`: 100 of 300). After a hitch it drew every refresh until the grid caught up (up to 250 ms of
+  them). The walk did not read the cap at all.
+- **The rule.** The time is the animation callback's own timestamp (`setAnimationLoop` hands it to `renderFrame(ts)` and
+  `_hqFrameGuarded(ts)`; `_fpTime` falls back to the clock when it is missing or over a second off). Where the cap divides the
+  screen's rate (the meter's `hzTop`: 30 on 60 / 120 / 240, 60 on 120 / 240) a picture is due a whole number of refreshes after the
+  last DRAWN callback, with half a refresh of give: the slot is anchored on the picture, so a late one is followed by a full gap,
+  never a short one. Elsewhere (144 Hz and a 60 cap; a rate not read yet; a rate read wrong) the slots are a 1000 / cap grid with
+  1.5 ms of give, and a picture over a refresh late starts the grid again from itself. A cap at or over the screen's rate skips
+  nothing. It starts again on a cap change (`setFpsCap` -> `_fpReset`), a change of loop, a hidden tab, and all through the walk's
+  load.
+- **Hidden tab.** Firefox still calls a hidden tab's loop 1 to 512 s apart. Those callbacks PASS the gate (as they always did: timers
+  and the online relay may lean on them), the meter counts them as hidden, and the first callback with the tab showing draws.
+- **The walk obeys the cap** once its card is down (`H.ready`); never under the card (the load's slices ride the callbacks). A skipped
+  callback runs nothing of the frame: the walker, the people and the camera move by `dt` = the time since the last frame that RAN (at
+  most 50 ms), so the speed is the clock's. What rides the walk's frames by COUNT (the static batch's steps, the chunks' attach, the
+  near sheets' uploads) gets half the turns at a 30 cap on a 60 Hz screen: the same as a machine that draws 30 by itself. Not measured.
+- **Not capped** (as before): the menu's loop and the team room's. The dev sim's own throttle (`lab`) is untouched.
+- **The meter's readers.** `_fmTarget` = the cap's gap in the walk too; the beacon's `capOn` is 1 in both; the dip log's 30-cap rule
+  (a dip opens at 58 ms / under 26 FPS) covers the walk.
+- **Old way:** `window.EW_PACE_OLD = true` (the fight's old limiter, the walk uncapped).
+- **Proof.** `node playtest_meter.js --clock` runs the game's own block on a mock clock, 25 checks: cap 30 at 60 / 120 / 59.94 Hz, on an
+  exact and a whole-millisecond clock and with callbacks +-2 ms off = 300 pictures 33 to 34 ms apart, 0 late; a 100 ms hitch = one
+  long gap and no gap under 33 ms; a 60 cap on 59.94 / 60.05 Hz = 0 skips; 144 Hz + cap 60 = 600 pictures, 13.9 or 20.8 ms apart (two
+  or three refreshes: the meter calls the 20.8 ones late, which is what that screen can do); cap 30 -> 60 mid-run; back from a hidden
+  tab; the walk = 180 pictures + 180 skips in 6 s, none under the card. `--clock --old` = the limiter it replaced.
+  `node playtest_meter.js --walk --pace` (cloud Chromium, the draw swapped for nothing so the callbacks come at 60 a second; DOOR HQ
+  Central Egress, W held 3 s): off 2.378 and 2.400 squares a second, 60: 2.399 and 2.401, 30: 2.397 and 2.412; at 30: 180 callbacks,
+  90 pictures, 90 cap skips, middle gap 33.4 ms, 1 late (a 53 ms callback of the cloud's). `node playtest_meter.js` (VS CPU): the
+  meter's callbacks and pictures equal the probe's own in all six windows. In the cloud a fight's callbacks never come faster than
+  30 a second (even with `--pace`), so the cap skipping IN A FIGHT is proven by the clock check and by the walk (one function), not
+  seen in a browser fight. Logs: project files `frame-pace/`.
+- **His PC before** (rows 285-290, 12-19, cap OFF): a VS CPU fight 33 to 39 FPS settled, middle gap 25 to 28 ms, 1 % worst 37 to 71 ms,
+  2,213 of 2,345 pictures late for a 60 Hz target; DOOR HQ Central Egress 19 to 31 FPS. No cap 30 row exists from before this build.
 
 ## THE VIDEO MEMORY COUNT + THE CITY'S GPU COPIES (2026-12-15, mondo: "i cant even get the game to fucking load properly on my pc")
 mondo has no MacBook any more: he plays on a Windows PC, Firefox 159, WebGPU, 1920 x 995. His beacon rows 249 + 251 (Disaster City):
