@@ -1,6 +1,6 @@
 # Entropy Wars · Master implementation plan
 
-**14 December 2026 · updated 19 December 2026 · Job 01 done (PR #2997) · Job 02 built and live 19 Dec, waiting for the PC's cap 30 rows · Next job 03**
+**14 December 2026 · updated 19 December 2026 · Job 01 done (PR #2997) · Job 02 built and live 19 Dec · Job 03 started 19 Dec: the stall is named, the cut is not built yet**
 
 The first milestone is a match that feels steady while you think, move the camera, attack and wait for the other player. Keep the PvP demo small. Give the story a separate weekly session in the Story Planner. Finish Orientation and one trip to the Bayside Mall entrance before expanding the campaign.
 
@@ -15,8 +15,8 @@ Start one implementation conversation on the latest main branch. Point it to `do
 | Job | Status | Record |
 | --- | --- | --- |
 | 01 · Make the frame numbers trustworthy | **Done 15 Dec 2026**, PR #2997. **Checked again 18 Dec** against the PC's own report rows: two faults of the meter found and fixed (a hidden tab in Firefox, the screen's rate on a slow page). Nothing of job 01 is left to build. | [Job 01 record](#job-01-record), [the 18 Dec check](#job-01-the-18-december-check) |
-| 02 · Pace the frames | **Built and live 19 Dec 2026.** One timing rule for the fight and the walk; the walk obeys the cap. Proven on the clock and in the cloud browser. **Pending:** rows from the PC at cap 30 (`late` near 0), and mondo's yes or no on cap 30 as his default. | [Job 02 record](#job-02-record) |
-| 03 · Remove the worst repeatable stall | **Next.** Not started. Start it when the PC's cap 30 rows are in. | [Prompt for job 03](#prompt-for-job-03) |
+| 02 · Pace the frames | **Built and live 19 Dec 2026.** One timing rule for the fight and the walk; the walk obeys the cap. Proven on the clock and in the cloud browser. The PC's cap 30 fights (rows 300 to 307) ran under 30 by themselves, so the cap had nothing to skip there: no harm, no proof. **Pending:** a cap 30 walk row from the PC, and mondo's yes or no on cap 30 as his default. | [Job 02 record](#job-02-record) |
+| 03 · Remove the worst repeatable stall | **Started 19 Dec 2026. The stall is named (a fight's frame costs too much: the units' draws), the counters and a test switch are live, the cut is NOT built.** | [Job 03, the first pass](#job-03-the-first-pass) |
 | 04 to 12 | Not started. | |
 
 ### Prompt for the first thread (job 01, done)
@@ -172,7 +172,28 @@ No GPU error in any row. There is still **no cap 30 row from the PC**, from befo
 5. **The meter's screen rate in headless Chromium** read 75 Hz for a 60 Hz loop. The gate was built to stay right when that number is wrong (it falls to the grid rule); the PC's rows read 60.
 6. **Seen in row 285, not job 02's:** before the DOOR HQ minute the same page logged a Disaster City dip 209 s long with one gap of 152 s (Bayside). For the Disaster City thread.
 
-## Prompt for job 03
+## Job 03, the first pass
+
+**Status: diagnosis done, measurement live, the fix not built.** Branch chosen from "How to choose job 03": **every settled frame costs too much**, in a fight.
+
+- **Start** main `4eedd4c`. **Result** PR #3018, page token `?v=20261219-draws-01-cors`, renderer stamp `12-19 whose draws`. Measurement and one test switch only: no change to what a player sees or plays.
+- **The PC's rows** (D1 `perf_beacons` 291 to 307, 19 Dec, cap 30 from row 293):
+
+| Rows | Build | Fight | FPS | Middle gap | Game's JS a picture | Graphics side (`gw`) | Draws a picture (`gq.dc`) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 288 to 290 | old, cap off | Atlantean, Cowboy ... | 33 to 39 | 25 to 28 ms | 17 to 21 ms | 37 to 45 ms | 115 to 122 |
+| 294 | old, cap 30 | a light fight's first minute | 29 | 33 ms | 10 ms | not read | not read |
+| 295 to 299 | old, cap 30 | Clown ... | 16 to 19 | 39 to 55 ms | 40 to 49 ms | 73 to 90 ms | 167 to 262 |
+| 300 to 306 | job 02, cap 30 | Mad Scientist, Swordfighter ... | 20 to 24 | 34 to 44 ms | 29 to 36 ms | 61 to 71 ms | 171 to 199 |
+
+- **What they say.** These fights run under 30 by themselves, so a cap cannot steady them. Two things are over budget at once: the game's own JS (26 to 36 ms a picture; `scene: classic draws` alone is 10 to 15 ms) and the graphics side (`gw`, a picture's end to the card being done: 60 to 90 ms, longer than the gap, so pictures queue). Both follow the draw count: across the rows `gw` is close to 0.35 ms a draw. The cap-off fight with 115 draws ran 39 FPS, the fights with 170 to 260 ran 16 to 24. Fight starts also froze 2.0 to 5.7 s (rows 287, 295, 300); not looked at yet.
+- **What the draws are** (cloud, `node playtest_perf.js --spells=none --idle=12 --idlewait=30 --draws --gpucount --nodraw`, Mount Shasta's arena, four units a side): 165 of a standing picture's 180 draws are in the scene pass, and about two thirds of those are the units. **Every mesh piece of a unit is drawn three times**: its body, its see-through twin (the hologram behind cover, `renderOrder` 1) and its team-outline twin (`renderOrder` 3). A one-mesh unit is 3 draws plus its markers. The Sedan (31 loose pieces) is 16 + 15 bodies and 62 twins: about 110 draws by itself. A creator-built unit (body, clothes, hair, weapon as separate skinned pieces) multiplies the same way. That is why one party runs at 39 and another at 18 on the same PC.
+- **Built in this pass (measurement only).** The report's `gq` now carries `tw` (twin draws a picture), `ub` (unit body draws) and `sk` (skinned ones among both); a fight's row carries `arena` (its room) and `party` (the races). A test switch, `?twins=off` in the address (that page only, nothing saved, the row says `two: 1`): no see-through twin and no team outline is drawn. It exists to answer one question on the PC before the real build: how much of the frame the twins are.
+- **Verification.** `node --check`. Cloud fight: the new fields read `tw` 31.6, `ub` 22.3, `sk` 7.6 of `dc` 101.7, `arena` `site_prebuilt_shasta_slopes`, the party listed. With `--q=twins=off` the fight starts and plays with no error; its picture was not judged (the cloud had not drawn the bodies yet when it was taken).
+- **The fix this points to (not built).** Draw each unit's twins as one piece, not one a mesh: one merged see-through twin and one merged outline twin on the unit's own skeleton (rigid pieces weighted whole to the bone they hang on). A unit of N pieces goes from 3N draws to N + 2 with the same picture. It has to carry the face and body shapes the twins follow today, the pieces a unit hides and shows (forms, held weapons) and the outline's stencil order, so it is its own careful build, a unit kind at a time, each checked by picture.
+- **Pending.** One fight on the PC with `?twins=off` beside a normal one (same party, same arena) to size the gain before building; the merged twins; the fight-start freezes (their own pass).
+
+## Prompt for job 03 (started, see the first pass above)
 
 > ENTROPY WARS — JOB 03 — Remove the worst repeatable stall
 >

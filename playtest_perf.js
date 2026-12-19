@@ -301,7 +301,7 @@ const run = async () => {
     const top = (m, n) => Object.entries(m || {}).sort((a, b) => b[1] - a[1]).slice(0, n).map(e => '    ' + String(e[1]).padStart(5) + 'x  ' + e[0]).join('\n');
     console.log('  TEXTURE CLONES since the last print (by stack):\n' + top(r.clones, 8) + '\n  TEXTURE DISPOSES (by stack):\n' + top(r.disp, 8) + '\n  BIND GROUP stacks (1 in 40):\n' + top(r.bgs, 8) + '\n  BUFFER stacks (1 in 8):\n' + top(r.bufs, 6));
   } catch (e) { console.log('UPLOADS ' + label + ' failed ' + String(e.message).slice(0, 200)); } };
-  await page.goto('http://localhost:3000/?' + (flag('spells', false) && !flag('fight', false) ? '' : 'hq&') + 'nomenu3d&ew_gpu=' + GPU, { waitUntil: 'commit', timeout: 60000 });
+  await page.goto('http://localhost:3000/?' + (flag('spells', false) && !flag('fight', false) ? '' : 'hq&') + 'nomenu3d&ew_gpu=' + GPU + (flag('q', '') ? '&' + String(flag('q', '')) : ''), { waitUntil: 'commit', timeout: 60000 });   // --q=<more of the address, e.g. twins=off>
   const t0 = Date.now(); let ok = false;
   while (Date.now() - t0 < 120000) { try { const st = await page.evaluate(() => [document.readyState, typeof window._hqEnter, typeof ThreeRenderer !== 'undefined' && !!ThreeRenderer.hq]); if (st[1] === 'function' && st[2]) { ok = true; break; } } catch (e) {} await sleep(800); }
   if (!ok) { console.log('page never ready', errs.slice(0, 5)); await browser.close(); process.exit(1); }
