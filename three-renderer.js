@@ -152,7 +152,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-19 the pace';
+    var _EW_TR_STAMP = '12-19 whose draws';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -58997,6 +58997,7 @@ const ThreeRenderer = (function () {
        the renderer is made. Counters: ThreeRenderer.uboStats(). Viewer-local (RULE #2: each seat sends its own values). */
     var EW_UBO_SLAB_BYTES = 1048576, EW_UBO_PAGE = 1024, EW_UBO_GAP = 16, EW_UBO_ITEM_MAX = 16384;
     var _ewUbo = null;
+    var _ewTwinsOff = false; try { _ewTwinsOff = /[?&]twins=off\b/.test(location.search); } catch (eTw) {}   // THE TWINS TEST (job 03)
     var _ewGq = { wb: 0, kb: 0, sub: 0, cb: 0, str: 0, strW: 0, bg: 0, tx: 0 };   // every queue.writeBuffer / submit and device.createBuffer of the page (the beacon's `gq`: a frame's sends)
     function _ewUboProxyDestroy() { if (this.dead) return; this.dead = true; this._ewU.freeQ.push(this); }
     function _ewUboSlabNew(U) {
@@ -65091,7 +65092,14 @@ const ThreeRenderer = (function () {
            guest alike). window.EW_FADE_OWN_SHADOW = true → each clone builds its own again. */
         var rawRO = r.renderObject;
         if (typeof rawRO === 'function') r.renderObject = function (object, sc, cam, geometry, material, group, lightsNode, clippingContext, passId) {
+            /* THE TWINS TEST (2026-12-19, job 03, a test switch like `?lamps=N`): `?twins=off` in the address, for that page only (nothing
+               is saved), draws no see-through twin and no team outline of any unit. It answers one question on mondo's own PC: how much of
+               a fight's frame is the twins' draws (the report's `gq.tw` reads 0, `two` = 1). Not a setting, not a fix. */
+            if (_ewTwinsOff && object && object._ew_silhouette) return;
             _ewGq.dc = (_ewGq.dc | 0) + 1;   // THE DRAWS IN THE BEACON (piece 17): every draw three is asked for, all passes
+            /* WHOSE DRAWS (2026-12-19, master plan job 03): of those, the units' see-through and outline twins (`tw`), the units' own
+               bodies (`ub`) and, of both, the skinned ones (`sk`). Three property reads a draw. */
+            if (object) { if (object._ew_silhouette) { _ewGq.tw = (_ewGq.tw | 0) + 1; if (object.isSkinnedMesh) _ewGq.sk = (_ewGq.sk | 0) + 1; } else if (object._ew_modelSkin) { _ewGq.ub = (_ewGq.ub | 0) + 1; if (object.isSkinnedMesh) _ewGq.sk = (_ewGq.sk | 0) + 1; } }
             /* THE WARMED TWIN (2026-11-12, mondo OK'd chasing the foyer's one `Material "ShaderMaterial" is not compatible` line):
                the room warm-up's renderer.compile is compileAsync here, and compileAsync calls renderObject straight, past the
                draw hook below, so a warmed ShaderMaterial (the foyer's dust motes, atmos:dust) reached three's node builder
@@ -68875,7 +68883,7 @@ const ThreeRenderer = (function () {
     /* THE DRAWS IN THE BEACON (2026-12-05, the steady 60 thread, piece 17; mondo's fight in Bohemian Grove: 41 ms a frame with 12 ms of
        game JS, the rest waiting): what the frame asks of the GPU, a frame: `dc` draws three was asked for (all passes, the recorded
        groups' pieces not counted), `bn` recorded groups replayed, `shS` sun shadow renders, `shL` lamp shadow cube sides drawn. */
-    function _perfBeaconGq() { var U = _ewUbo; return [_ewGq.wb, _ewGq.kb, _ewGq.sub, _ewGq.cb, U ? U.writes : 0, U ? U.upd : 0, U ? U.made : 0, _ewGq.dc | 0, _ewGq.bn | 0, _ewGq.shS | 0, _ewGq.shL | 0]; }
+    function _perfBeaconGq() { var U = _ewUbo; return [_ewGq.wb, _ewGq.kb, _ewGq.sub, _ewGq.cb, U ? U.writes : 0, U ? U.upd : 0, U ? U.made : 0, _ewGq.dc | 0, _ewGq.bn | 0, _ewGq.shS | 0, _ewGq.shL | 0, _ewGq.tw | 0, _ewGq.ub | 0, _ewGq.sk | 0]; }
     /* early = the window ends before its minute (the play changed, the tab went away): sent when it holds 8 s of play or more */
     function _perfBeaconSend(early) {
         var B = _pb, D = _dip; if (!B.t0) return;
@@ -68938,7 +68946,10 @@ const ThreeRenderer = (function () {
             if (B.gw0) { var gwN = _pbGpu.n - B.gw0[1]; if (gwN) out.gw = [Math.round((_pbGpu.sum - B.gw0[0]) / gwN * 10) / 10, gwN, Math.round(_pbGpu.worst)]; }   // THE GPU'S SIDE
             /* THE LAMP'S REASONS (piece 19): over the window, the hero lamp's frames, held, drawn, and why it drew (moving / changed / drift), its sides drawn, the last reason */
             if (B.hs0) { var HS = _heroStat, h0 = B.hs0; if (HS.frames - h0[0] > 0) out.hero = [HS.frames - h0[0], HS.held - h0[1], HS.drawn - h0[2], HS.moving - h0[3], HS.changed - h0[4], HS.drift - h0[5], HS.sidesDrawn - h0[6], String(HS.why || '').slice(0, 80)]; }
-            if (B.g0) { var g1 = _perfBeaconGq(), gF = B.frames, gd = function (gi) { return Math.round((g1[gi] - B.g0[gi]) / gF * 10) / 10; }; out.gq = { wb: gd(0), kb: gd(1), sub: gd(2), cb: gd(3), runs: gd(4), upd: gd(5), made: gd(6), slab: _ewUbo ? _ewUbo.slabs.length : 0, dc: gd(7), bn: gd(8), shS: gd(9), shL: gd(10) }; }
+            if (B.g0) { var g1 = _perfBeaconGq(), gF = B.frames, gd = function (gi) { return Math.round((g1[gi] - B.g0[gi]) / gF * 10) / 10; }; out.gq = { wb: gd(0), kb: gd(1), sub: gd(2), cb: gd(3), runs: gd(4), upd: gd(5), made: gd(6), slab: _ewUbo ? _ewUbo.slabs.length : 0, dc: gd(7), bn: gd(8), shS: gd(9), shL: gd(10), tw: gd(11), ub: gd(12), sk: gd(13) }; }
+            /* THE FIGHT'S BOARD AND PARTY (job 03): which arena room the fight stands in and which races fight, so a heavy row names its fight */
+            if (_ewTwinsOff) out.two = 1;
+            if (B.mode !== 'walk') { try { var bR = _hqBattleRoom(); out.arena = bR ? String(bR.roomId) : ''; if (typeof state !== 'undefined' && state && state.units) out.party = state.units.map(function (u) { return (u.player || 0) + ':' + String(u.race || '').slice(0, 18) + (u.gender === 'female' ? ' f' : ''); }).slice(0, 14).join(', '); } catch (eA) {} }
         } catch (e) { out = null; }
         if (!out) return;
         try { var body = JSON.stringify(out); if (body.length < 11000) navigator.sendBeacon('/api/perf', body); _pb.lastSent = out; } catch (e2) {}

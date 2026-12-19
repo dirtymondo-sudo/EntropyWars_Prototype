@@ -5914,6 +5914,17 @@ between `/*EW-FP-BEGIN*/` and `/*EW-FP-END*/` (right under the meter). The maste
 - **His PC before** (rows 285-290, 12-19, cap OFF): a VS CPU fight 33 to 39 FPS settled, middle gap 25 to 28 ms, 1 % worst 37 to 71 ms,
   2,213 of 2,345 pictures late for a 60 Hz target; DOOR HQ Central Egress 19 to 31 FPS. No cap 30 row exists from before this build.
 
+## WHOSE DRAWS + THE TWINS TEST (2026-12-19, the master plan's job 03, first pass; measurement only)
+His PC's cap 30 fights (rows 295-307) run 16 to 24 FPS by themselves: JS 26-49 ms a picture and `gw` 60-90 ms, both following
+`gq.dc` (115 draws = 39 FPS, 170-260 = 16-24). Cloud count of a standing fight: every mesh piece of a unit is drawn three times
+(body, see-through twin at renderOrder 1, team-outline twin at renderOrder 3); the Sedan's 31 pieces are ~110 draws.
+- The beacon's `gq` carries `tw` (twin draws a picture), `ub` (unit bodies), `sk` (skinned among both), counted in the
+  `renderObject` hook beside `dc`; a fight's row carries `arena` (`_hqBattleRoom().roomId`) and `party` (player:race).
+- THE TWINS TEST: `?twins=off` in the address (that page only, not saved; the row says `two: 1`) skips every draw of an object
+  marked `_ew_silhouette` (both twins). A test switch like `?lamps=N`, not a setting.
+- playtest_perf.js `--q=<more of the address>`.
+- Not built: one merged twin a unit (3N draws -> N + 2). The master plan's "Job 03, the first pass" has the table and the plan.
+
 ## THE VIDEO MEMORY COUNT + THE CITY'S GPU COPIES (2026-12-15, mondo: "i cant even get the game to fucking load properly on my pc")
 mondo has no MacBook any more: he plays on a Windows PC, Firefox 159, WebGPU, 1920 x 995. His beacon rows 249 + 251 (Disaster City):
 the load 200-270 s, single stalls of 22-38 s, then 68 / 179 GPU errors whose first says **"Out of Memory"** (`Texture::create_view ...
