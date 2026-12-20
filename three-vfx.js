@@ -2430,14 +2430,29 @@ const ThreeVFX = (function () {
             _rvWl.length = 0;
             if (_rvCells) _rvCells.clear();
         }
-        var shown = 0;
+        var shown = 0, _bNow = performance.now();
         for (i = 0; i < _batchList.length; i++) {
             g = _batchList[i];
             var n = g.list.length, mesh = g.mesh;
             if (!n) {
                 if (mesh.visible) { mesh.visible = false; mesh.count = 0; }
+                /* THE IDLE BATCH LEAVES (2026-12-20, master plan job 03): a group is made per effect picture and was kept for the whole
+                   match (mondo's PC: 8 -> 57 groups in four minutes, 170 more in another match, nearly all of them empty). A group
+                   empty for 20 s is taken out of the scene and its own GPU things freed; the next particle of that picture makes it
+                   again (_batchGroup). The plane's shared shape stays. Off: window.EW_FX_KEEP_BATCHES */
+                if (!g.idleAt) g.idleAt = _bNow;
+                else if (_bNow - g.idleAt > 20000 && !(typeof window !== 'undefined' && window.EW_FX_KEEP_BATCHES)) {
+                    try {
+                        if (mesh.parent) mesh.parent.remove(mesh);
+                        mesh.material.dispose();
+                        var _bg = mesh.geometry; _bg.setIndex(null); _bg.deleteAttribute('position'); _bg.deleteAttribute('normal'); _bg.deleteAttribute('uv'); _bg.dispose();
+                        if (mesh.dispose) mesh.dispose();
+                    } catch (eBd) {}
+                    delete _batchGroups[g.key]; _batchList.splice(i, 1); i--; _batchStat.freed = (_batchStat.freed | 0) + 1;
+                }
                 continue;
             }
+            g.idleAt = 0;
             if (!g.add && n > 1) g.list.sort(_batchFarFirst);
             var mArr = mesh.instanceMatrix.array, cArr = mesh.instanceColor.array, oArr = g.op.array;
             var mx = 0, my = 0, mz = 0;

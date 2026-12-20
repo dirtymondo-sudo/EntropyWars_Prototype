@@ -6717,3 +6717,6 @@ placement, THE DROP PICK) and THE PICK IN FRAME in `setTool` keep `_pickKeptZoom
 left), pitch to `_pickTilt()` and slide the focal half the way to the picked tile, capped so the caster stays in frame (`_pickKeptFocus`).
 Every spell, every board. The Move / Build pick keeps its range fit (his 10-14 ask); the action camera's shots are untouched. Viewer-local
 camera, nothing relayed. Kill switch `window.EW_NO_PICK_KEEP_ZOOM` (the old fits). Proof: `/mnt/project-files/spell-pick-zoom/`.
+
+## THE IDLE BATCH LEAVES (2026-12-20, master plan job 03)
+three-vfx.js `_batchGroup` makes one InstancedMesh per (pool, blend, effect picture) and kept each for the whole match: mondo's PC rows 324-328 counted 8 -> 57 groups in four minutes, nearly all empty (another match: about 170). `_batchFlush` now stamps a group when it goes empty (`idleAt`) and after 20 s takes it out of the scene, disposes its material, its own attributes (the shared plane's are taken off the geometry first) and the mesh (the 'dispose' event frees three's draw record), and forgets its key; the next particle of that picture builds it again. `_batchStat.freed` counts them. Off: `window.EW_FX_KEEP_BATCHES`. Cloud: 37 groups left after every spell cast twice -> 10.
