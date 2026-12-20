@@ -6307,3 +6307,4 @@ data rows and merged in the browser at every load. Step 1 of the plan is a tool 
 
 ## THE FIGHT'S HEAD COUNT (2026-12-19, master plan job 03)
 Beacon `hc`, fights only: one read of the fight's scene a report (a minute apart, ~1,500 objects; never the walk's room, RULE #1e) = [objects, meshes seen, unit pieces seen, twins seen, aura shells seen, lights lit, point lights lit, sprites seen, particles, top-level groups]. Why: mondo's self test fight (rows 314-318) ran 30 FPS at its start and 17 a minute in on the same settings; the rows of one fight side by side now say what grew (units in view, aura shells, lights, left-over effect groups).
+Beacon `hk` (12-20, same read): the fight's top-level groups by name, the ten most numerous = [name, groups, groups shown, meshes seen in them]; an unnamed group is named by its first child. Why: rows 319-323 showed the groups going 37 -> 208 in two rounds and staying, with the draws going 87 -> 364.
