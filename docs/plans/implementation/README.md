@@ -214,6 +214,12 @@ Read: THE PACE holds when the machine can; the fight itself gets heavier as it r
 
 THE HEAD COUNT (beacon `hc`, fights only, one read of the fight's scene a report): [objects, meshes seen, unit pieces seen, twins seen, aura shells seen, lights lit, point lights lit, sprites seen, particles, top-level groups]. A fight's rows side by side say what grows. Cloud start of a fight: [1374, 397, 34, 68, 0, 21, 15, 17, 1, 37].
 
+## Job 03, the match of 12-19 night + who the groups are
+
+mondo's normal match (rows 319-323, Skinwalker Fields, 5v5: lifeguard, butterfly girl, gladiator, mummy, glass saint vs quetzalcoatl, ai, cowboy, hollow, nordic; cap 30): 8 to 13 FPS, no cap skips. Head count by minute: top-level groups 37, 69, 206, 208, 207; meshes seen 239, 324, 454, 469, 452; draws a picture 87, 132, 221, 364, 315; scene draws JS 16 to 50 ms; lights flat (18-19), aura shells 0, unit pieces flat after all came into view (35-37). So about 170 top-level groups joined the fight's scene in rounds 1-2 and STAYED: that is a pile-up, by count. Not named yet: the cloud's own party casting every spell leaves 37 effect batches of which 2 are shown, nothing like it.
+
+WHO THE GROUPS ARE (beacon `hk`, fights only): the ten most numerous top-level group names = [name, groups, groups shown, meshes seen]. The next fight's rows name the left-overs.
+
 ## Prompt for job 03 (started, see the first pass above)
 
 > ENTROPY WARS — JOB 03 — Remove the worst repeatable stall

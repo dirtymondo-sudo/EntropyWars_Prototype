@@ -152,7 +152,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-19 the head count';
+    var _EW_TR_STAMP = '12-20 who the groups are';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -69005,6 +69005,12 @@ const ThreeRenderer = (function () {
             if (!_hq && scene) { try { var hc = [0, 0, 0, 0, 0, 0, 0, 0, 0, scene.children.length]; (function hcW(o, vis) { vis = vis && o.visible; hc[0]++;
                 if (vis) { if (o.isMesh) { hc[1]++; if (o._ew_lsAura) hc[4]++; else if (o._ew_silhouette) hc[3]++; else if (o._ew_modelSkin) hc[2]++; } else if (o.isLight) { if (o.intensity > 0) { hc[5]++; if (o.isPointLight || o.isSpotLight) hc[6]++; } } else if (o.isSprite) hc[7]++; else if (o.isPoints) hc[8]++; }
                 var ch = o.children; for (var hi = 0; hi < ch.length; hi++) hcW(ch[hi], vis); })(scene, true); out.hc = hc; } catch (eHc) {} }
+            /* WHO THE GROUPS ARE (job 03): the fight's top-level groups by name, the ten most numerous = [name, groups, groups shown, meshes seen in them].
+               An unnamed group is named by its first child. Same read's cost class as the head count (once a report, the fight's scene only). */
+            if (!_hq && scene) { try { var hkT = {}, hkN = function (o) { return String((o && (o.name || o.type)) || '?').replace(/[:=][^ ]*$/, ':').replace(/[0-9a-f]{8}-[0-9a-f-]{20,}/g, '').replace(/[0-9_.\-]+$/, '').slice(0, 28); };
+                for (var hq1 = 0; hq1 < scene.children.length; hq1++) { var hcC = scene.children[hq1], hkK = hkN(hcC); if ((hkK === 'Group' || hkK === 'Object3D' || hkK === 'Mesh' || hkK === 'Sprite') && hcC.children.length) hkK += '>' + hkN(hcC.children[0]); if (hcC._ew_fxBatch) hkK = 'fxBatch';
+                    var hkE = hkT[hkK] || (hkT[hkK] = [hkK, 0, 0, 0]); hkE[1]++; if (hcC.visible) { hkE[2]++; (function hkW(o) { if (!o.visible) return; if (o.isMesh) hkE[3]++; var ch = o.children; for (var i2 = 0; i2 < ch.length; i2++) hkW(ch[i2]); })(hcC); } }
+                var hkL = []; for (var hkI in hkT) hkL.push(hkT[hkI]); hkL.sort(function (a, b) { return b[1] - a[1]; }); out.hk = hkL.slice(0, 10); } catch (eHk) {} }
             if (B.mode !== 'walk') { try { var bR = _hqBattleRoom(); out.arena = bR ? String(bR.roomId) : ''; if (typeof state !== 'undefined' && state && state.units) out.party = state.units.map(function (u) { return (u.player || 0) + ':' + String(u.race || '').slice(0, 18) + (u.gender === 'female' ? ' f' : ''); }).slice(0, 14).join(', '); } catch (eA) {} }
         } catch (e) { out = null; }
         if (!out) return;
