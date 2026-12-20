@@ -206,6 +206,14 @@ A quarter of the draws gone bought about one FPS. THE TWINS ARE NOT THE STALL; m
 
 THE SELF TEST (`?bench=1`, a test page, nothing saved): 25 s into a fight the game times itself under eight set-ups, 7 s each, and puts everything back: yours / cap off / cap 30 old limiter / cap 30 the pace / no twins / half size / no post / yours again. The rows ride the automatic report as `bench` ([name, pictures a second, middle gap, worst gap, callbacks a second, GPU wait, pictures]). Checked in a cloud WebGPU fight: all eight ran, everything restored, no error. Waits one fight from mondo on that link; the fix is chosen from its rows.
 
+## Job 03, the self test's reading + the head count (12-19, evening)
+
+mondo's self test fight (rows 314-318, Gobekli Tell, 5v5): the first 30 s held cap 30 exactly (30.4 FPS, middle gap 33 ms, worst 51) and ran 40.3 uncapped; a minute in, the same settings gave 17.4, no twins 19.1, half size 27.5, no post 17.5, yours again 17.1. Over the fight's rows JS a picture went 23 to 40 ms, draws 82 to 159, twin draws 16 to 44, the mask pass on the card 0.6 to 20 ms.
+
+Read: THE PACE holds when the machine can; the fight itself gets heavier as it runs. NOT PROVEN a leak: units coming into view, the aura shells (`_ew_lsAura`, a third shell a piece on a unit that wears one) and spell lights all add cost by design. Half size giving back 10 FPS says the card's per-pixel work grew (lights are the suspect). Twins: about 2 FPS in the heavy state, stays on the list (mondo: every FPS counts).
+
+THE HEAD COUNT (beacon `hc`, fights only, one read of the fight's scene a report): [objects, meshes seen, unit pieces seen, twins seen, aura shells seen, lights lit, point lights lit, sprites seen, particles, top-level groups]. A fight's rows side by side say what grows. Cloud start of a fight: [1374, 397, 34, 68, 0, 21, 15, 17, 1, 37].
+
 ## Prompt for job 03 (started, see the first pass above)
 
 > ENTROPY WARS — JOB 03 — Remove the worst repeatable stall

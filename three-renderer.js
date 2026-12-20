@@ -152,7 +152,7 @@ const ThreeRenderer = (function () {
         }
     })();
     /* THE BUILD LINE (the perf lens): bump the stamp in every PR that changes this file's walk / fight drawing */
-    var _EW_TR_STAMP = '12-19 the self test';
+    var _EW_TR_STAMP = '12-19 the head count';
     function _ewBuildTok() {
         var sc = document.querySelectorAll('script[src*="three-renderer.js"]'), t = '';
         for (var i = 0; i < sc.length; i++) { var m = /[?&]v=([^&#]+)/.exec(sc[i].src || ''); if (m) { t = m[1]; break; } }
@@ -68999,6 +68999,12 @@ const ThreeRenderer = (function () {
             /* THE FIGHT'S BOARD AND PARTY (job 03): which arena room the fight stands in and which races fight, so a heavy row names its fight */
             if (_ewTwinsOff) out.two = 1;
             if (_bn && _bn.out.length) { out.bench = _bn.out; if (!_bn.done) out.benchRun = 1; }   // THE SELF TEST
+            /* THE FIGHT'S HEAD COUNT (job 03): what stands in the fight's scene at this report, one read a report (a minute apart; a fight's
+               scene is ~1,500 objects, never the walk's room). [objects, meshes seen, unit pieces seen, twins seen, aura shells seen, lights lit,
+               point lights lit, sprites seen, particles, top-level groups]. Rows of one fight side by side say what grows as it runs. */
+            if (!_hq && scene) { try { var hc = [0, 0, 0, 0, 0, 0, 0, 0, 0, scene.children.length]; (function hcW(o, vis) { vis = vis && o.visible; hc[0]++;
+                if (vis) { if (o.isMesh) { hc[1]++; if (o._ew_lsAura) hc[4]++; else if (o._ew_silhouette) hc[3]++; else if (o._ew_modelSkin) hc[2]++; } else if (o.isLight) { if (o.intensity > 0) { hc[5]++; if (o.isPointLight || o.isSpotLight) hc[6]++; } } else if (o.isSprite) hc[7]++; else if (o.isPoints) hc[8]++; }
+                var ch = o.children; for (var hi = 0; hi < ch.length; hi++) hcW(ch[hi], vis); })(scene, true); out.hc = hc; } catch (eHc) {} }
             if (B.mode !== 'walk') { try { var bR = _hqBattleRoom(); out.arena = bR ? String(bR.roomId) : ''; if (typeof state !== 'undefined' && state && state.units) out.party = state.units.map(function (u) { return (u.player || 0) + ':' + String(u.race || '').slice(0, 18) + (u.gender === 'female' ? ' f' : ''); }).slice(0, 14).join(', '); } catch (eA) {} }
         } catch (e) { out = null; }
         if (!out) return;
