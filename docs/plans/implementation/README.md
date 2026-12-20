@@ -220,6 +220,12 @@ mondo's normal match (rows 319-323, Skinwalker Fields, 5v5: lifeguard, butterfly
 
 WHO THE GROUPS ARE (beacon `hk`, fights only): the ten most numerous top-level group names = [name, groups, groups shown, meshes seen]. The next fight's rows name the left-overs.
 
+## Job 03, the leak named + the idle batch leaves (12-20)
+
+mondo's next match (rows 324-328, Olympus Summit, another party; his read: "a general memory leak", not the team or the map). `hk` names the groups: `fxBatch` 8, 28, 53, 57, 57 by minute, of which 0 to 12 shown. three-vfx.js makes one instanced group per effect picture (`_batchGroup`) and kept every one for the whole match. FIX: a group empty for 20 s leaves the scene and frees its own GPU things; the next particle of that picture makes it again (off `window.EW_FX_KEEP_BATCHES`). Cloud, every spell of the default party cast twice: 37 groups left at the end before, 10 after, no error.
+
+HONEST SIZE: the empty groups are hidden, so they were never drawn; this fixes the leak, it is not expected to move the FPS by itself. What the same rows say about the FPS: the fight ran 15 FPS from its first minute at 95 draws, `scene: classic draws` 13.8 ms, 26.5 ms at 207 draws: about 0.13 ms of JS A DRAW on his Firefox (the cloud's slow CPU does a draw in a third of that), and the graphics side waits 110 to 140 ms. On his browser every draw costs, so the draw count is the lever: the merged twins (3 draws a piece to 1 + 2 a unit), the aura shells (21 by minute 3), the mask passes (each redraws the unit pieces, up to 3 a picture). That is the next build.
+
 ## Prompt for job 03 (started, see the first pass above)
 
 > ENTROPY WARS — JOB 03 — Remove the worst repeatable stall
