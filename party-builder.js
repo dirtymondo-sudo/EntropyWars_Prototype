@@ -650,6 +650,7 @@ if (typeof window !== 'undefined') window.PB_TABS = PB_TABS;
    (--pb-stats-w 21%): 0.36 + (1 - 0.36 - 0.21) / 2. Keep in step with
    styles-base.css "THE FORGE TERMINAL". */
 const PB_STAGE_CX = 0.575;
+const PB_CREATOR_CX = 0.73;   // THE WIDE CREATOR (2026-12-21): the hero's place while the creator is open (its list is 46 % wide, no stats column)
 
 const TYPE_C = { human:EW.human, alien:EW.alien, divine:EW.divine, unholy:EW.unholy, anomaly:EW.anomaly, tech:EW.tech };
 // the wall's six type discs (Stage 4): a two-letter glyph per damage type
@@ -1315,7 +1316,7 @@ function pbExportHidden(note) {
   } catch (e) { if (typeof note === 'function') note('Export failed: ' + e.message); return false; }
 }
 /* the NAME field + the locker's rack — one block at the top of the creator (`name` / `onName` / `onLoad` from the home) */
-function SavedLooks({ name, gender, appearance, disabled, onName, onLoad }) {
+function SavedLooks({ name, gender, appearance, disabled, onName, onLoad, onSaved }) {
   const [list, setList] = React.useState(() => pbLooksLoad());
   const [note, setNote] = React.useState('');
   const nameRef = React.useRef(null);
@@ -1326,6 +1327,7 @@ function SavedLooks({ name, gender, appearance, disabled, onName, onLoad }) {
     const entry = pbLooksSave(nm, gender, appearance);
     if (!entry) { setNote('Could not save (storage is full or blocked).'); return; }
     setList(pbLooksLoad()); setNote('Saved “' + entry.name + '”.');
+    if (onSaved) onSaved();   // THE UNDO: "back to last saved" now means this look
     try { if (typeof playDoorSfx === 'function') playDoorSfx('stamp', { volume: 0.35 }); } catch (e) {}
   };
   return h('div', { className: 'pb-looks' },
@@ -1361,13 +1363,107 @@ const CC_ICONS = {
   'slot:larm': 'slot_larm', 'slot:rarm': 'slot_rarm', 'slot:waist': 'slot_waist', 'slot:legs': 'slot_legs', 'slot:feet': 'slot_feet',
 };
 const ccIcon = (key) => CC_ICONS[key] ? h('i', { className: 'pb-cc-icon', 'aria-hidden': true, style: { '--cc-icon': 'url(' + CC_ICON_BASE + CC_ICONS[key] + '.png)' } }) : null;
-function CreatorControls({ appearance, gender, disabled, onChange, footer, name, onName, onLoad }) {
-  const changeAppearance = (changes, g) => onChange(changes, g);
+/* THE PICK PICTURES (2026-12-21, mondo: "can we make preview images of all the stuff like the hair and the eyes? otherwise im just
+   playing a complete guessing game and clicking through them one at a time"): every pick's tile wears a photo of the pick on the
+   default body. The photos are shot once by bake-creator-thumbs.js (the game's own stage in a browser) and packed into picture
+   sheets on R2 (Assets/ui/creator-picks/): nothing is rendered live here. CC_PICS_INDEX = the index file the tool wrote (it names
+   the sheets + each pick's cell; a new bake = a new file name, so no cache ever serves an old one). A pick with no photo keeps its
+   name-only tile. Hovering a photo tile shows it large beside the list (ccPicHover: one element, no re-render). Notes:
+   docs/notes/character-creator.md "THE PICK PICTURES". */
+const CC_PICS_BASE = 'https://cdn.entropywars.net/Assets/ui/creator-picks/';
+const CC_PICS_INDEX = 'ccp_202612210803.json';
+let _ccPics = null, _ccPicsAsked = false;
+const _ccPicsSubs = new Set();
+function ccPicsLoad() {
+  if (_ccPicsAsked || !CC_PICS_INDEX || typeof fetch !== 'function' || window.EW_NO_PICK_PICTURES) return;
+  _ccPicsAsked = true;
+  fetch(CC_PICS_BASE + CC_PICS_INDEX).then(r => r.ok ? r.json() : null).then(j => {
+    if (!j || !j.picks || !j.sheets) return;
+    _ccPics = j; _ccPicsSubs.forEach(f => { try { f(); } catch (e) {} });
+  }).catch(() => { _ccPicsAsked = false; });
+}
+// a pick's photo: { url, shape, size, pos } (side = 'f' | 'm': the photo on the body like the player's, where both were shot)
+function ccPicOf(kind, id, side) {
+  const P = _ccPics; if (!P || id == null) return null;
+  const k = kind + ':' + id, hit = P.picks[k + '@' + side] || P.picks[k] || P.picks[k + '@f'] || P.picks[k + '@m'];
+  if (!hit) return null;
+  const sh = P.sheets[hit[0]]; if (!sh) return null;
+  const cols = P.cols || 8, rows = sh[2] || 1, c = hit[1] % cols, r = Math.floor(hit[1] / cols);
+  const out = { url: CC_PICS_BASE + sh[0], shape: sh[1], size: (cols * 100) + '% ' + (rows * 100) + '%',
+    pos: (cols > 1 ? c / (cols - 1) * 100 : 0) + '% ' + (rows > 1 ? r / (rows - 1) * 100 : 0) + '%', dims: (P.shapes || {})[sh[1]] || [224, 224] };
+  /* THE LARGE PHOTO (the hover picture): the same cell at twice the size, in the sheet's corner file <sheet>_L0..3 (4 x 4 cells) */
+  if (P.big === 4 && cols === 8) { const qr = Math.floor(r / 4), qrows = Math.min(4, rows - qr * 4);
+    out.big = [CC_PICS_BASE + sh[0].replace('.webp', '_L' + (qr * 2 + Math.floor(c / 4)) + '.webp'), ((c % 4) / 3 * 100) + '% ' + (qrows > 1 ? (r % 4) / (qrows - 1) * 100 : 0) + '%', '400% ' + (qrows * 100) + '%']; }
+  return out;
+}
+/* the large photo beside the list: one element on the page, moved + filled on hover (a tile carries its photo in data-cc-pic) */
+let _ccPicPop = null;
+function ccPicHover(e) {
+  const t = e && e.target && e.target.closest ? e.target.closest('[data-cc-pic]') : null;
+  if (!t || e.type === 'mouseout' || e.type === 'scroll') {
+    if (e && e.type === 'mouseout' && t && e.relatedTarget && t.contains(e.relatedTarget)) return;
+    if (_ccPicPop) _ccPicPop.style.display = 'none';
+    return;
+  }
+  let d; try { d = JSON.parse(t.getAttribute('data-cc-pic')); } catch (er) { return; }
+  if (!_ccPicPop) { _ccPicPop = document.createElement('div'); _ccPicPop.className = 'pb-cc-picpop'; _ccPicPop.setAttribute('aria-hidden', 'true'); _ccPicPop.innerHTML = '<i></i><b></b>'; document.body.appendChild(_ccPicPop); }
+  const pic = _ccPicPop.firstChild, cap = _ccPicPop.lastChild, k = Math.min(2, (window.innerHeight - 90) / d.h, 460 / d.w), w = Math.round(d.w * k), hgt = Math.round(d.h * k);
+  // the large photo over the tile's own (shown at once, while the large one arrives)
+  pic.style.cssText = 'display:block;width:' + w + 'px;height:' + hgt + 'px;background:' + (d.b ? 'url("' + d.b[0] + '") ' + d.b[1] + ' / ' + d.b[2] + ' no-repeat, ' : '') + 'url("' + d.u + '") ' + d.p + ' / ' + d.s + ' no-repeat';
+  cap.textContent = d.n || '';
+  const host = t.closest('.pb-zone') || t.closest('.pb-creator-controls') || t, hr = host.getBoundingClientRect(), tr = t.getBoundingClientRect();
+  let x = hr.right + 14; if (x + w + 16 > window.innerWidth) x = Math.max(8, hr.left - w - 30);
+  const y = Math.max(8, Math.min(window.innerHeight - hgt - 48, tr.top + tr.height / 2 - hgt / 2));
+  _ccPicPop.style.left = x + 'px'; _ccPicPop.style.top = y + 'px'; _ccPicPop.style.display = 'block';
+}
+function ccPicHide() { if (_ccPicPop) _ccPicPop.style.display = 'none'; }
+function CreatorControls({ appearance, gender, disabled, onChange, footer, name, onName, onLoad, histKey }) {
+  /* THE UNDO (2026-12-21, mondo approved: undo, redo and "back to last saved"): every change files the look before it (a slider
+     drag or a colour drag = one step: changes under half a second apart share a step); UNDO / REDO walk the steps (Ctrl+Z / Ctrl+Y
+     too), LAST SAVED puts back the look as it was when the creator opened on this slot, or as last filed with SAVE CHARACTER.
+     histKey = the slot being edited: another slot starts a fresh history. Nothing is stored past the creator. */
+  const hist = React.useRef({ key: undefined, undo: [], redo: [], last: 0, start: null });
+  const [, setHistTick] = React.useState(0);
+  if (hist.current.key !== (histKey || 'one') || (!hist.current.start && appearance)) { const keep = hist.current.key === (histKey || 'one'); hist.current = { key: histKey || 'one', undo: keep ? hist.current.undo : [], redo: keep ? hist.current.redo : [], last: 0, start: appearance ? { a: appearance, g: gender } : null }; }
+  const changeAppearance = (changes, g) => {
+    const H = hist.current, now = Date.now();
+    if (appearance) { if (now - H.last > 500 || !H.undo.length) { H.undo.push({ a: appearance, g: gender }); if (H.undo.length > 80) H.undo.shift(); } H.redo.length = 0; H.last = now; }
+    onChange(changes, g);
+  };
+  const histGo = (from, to) => { const H = hist.current, e = H[from].pop(); if (!e || !appearance) return; H[to].push({ a: appearance, g: gender }); H.last = 0; onChange(e.a, e.g !== gender ? e.g : undefined); setHistTick(n => n + 1); };
+  const histUndo = () => histGo('undo', 'redo'), histRedo = () => histGo('redo', 'undo');
+  const histSame = (e) => !!(e && appearance && JSON.stringify(e.a) === JSON.stringify(appearance) && e.g === gender);
+  const histRevert = () => { const H = hist.current; if (!H.start || histSame(H.start)) return; changeAppearance(H.start.a, H.start.g !== gender ? H.start.g : undefined); H.last = 0; };
+  const histRef = React.useRef(null); histRef.current = { undo: histUndo, redo: histRedo };
+  React.useEffect(() => {
+    const k = (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.defaultPrevented) return;
+      const key = String(e.key || '').toLowerCase(), t = e.target, typing = t && (t.tagName === 'INPUT' && !/^(range|color|button|checkbox|radio)$/.test(t.type || '') || t.tagName === 'TEXTAREA' || t.isContentEditable);
+      if (typing || (key !== 'z' && key !== 'y')) return;
+      e.preventDefault();
+      if (key === 'y' || e.shiftKey) histRef.current.redo(); else histRef.current.undo();
+    };
+    window.addEventListener('keydown', k);
+    return () => window.removeEventListener('keydown', k);
+  }, []);
   const mpfb = !!(appearance && appearance.body && appearance.body !== 'classic');   // THE MPFB BODIES (2026-11-01)
   /* THE BUST (2026-11-01, mondo: "let's remove the bust slider from non female bodies"): only on the classic FEMALE base and
      the female MPFB bodies (sprites.js EW_MPFB_BODIES gender) */
   const femaleBody = mpfb ? ((window.EW_MPFB_BODIES || []).find(b => b.id === appearance.body) || {}).gender === 'female' : gender === 'female';
   const chestBand = mpfb && window.mpfbKitOf && window.EW_MH_CHEST && window.EW_MH_CHEST.band[window.mpfbKitOf(appearance.body)];   // THE CHEST: this body paints a chest band
+  /* THE PICK PICTURES: the index arrives once (a re-render then gives every tile its photo); ccPic(kind, id, name) = a tile's photo
+     ({ el: the picture, data: what the large hover photo needs }) or null */
+  const [, setPicTick] = React.useState(0);
+  React.useEffect(() => { const f = () => setPicTick(n => n + 1); _ccPicsSubs.add(f); ccPicsLoad(); return () => { _ccPicsSubs.delete(f); ccPicHide(); }; }, []);
+  const picSide = femaleBody ? 'f' : 'm';
+  const ccPic = (kind, id, name) => {
+    const p = kind ? ccPicOf(kind, id, picSide) : null; if (!p) return null;
+    return { el: h('i', { className: 'pb-cc-pic ' + p.shape, 'aria-hidden': true, style: { backgroundImage: 'url("' + p.url + '")', backgroundSize: p.size, backgroundPosition: p.pos } }),
+      data: JSON.stringify({ u: p.url, p: p.pos, s: p.size, w: p.dims[0], h: p.dims[1], n: name || '', b: p.big || undefined }) };
+  };
+  // a pick tile: its photo (when there is one) over its name
+  const picTile = (kind, id, name, props, label) => { const pc = ccPic(kind, id, name);
+    return h('button', Object.assign({}, props, { className: props.className + (pc ? ' has-pic' : ''), 'data-cc-pic': pc ? pc.data : undefined }), pc ? pc.el : null, label); };
   const [mainTab, setMainTab] = React.useState(() => _pbCcTab);   // THE TABS (2026-11-03): BODY / FACE / SKIN / HAIR / OUTFIT
   const [slotTab, setSlotTab] = React.useState(() => _pbCcSlot);   // THE BODY SLOTS: the body part open on OUTFIT
   const [kindBySlot, setKindBySlot] = React.useState(() => ({ ..._pbCcKinds }));   // THE BODY SLOTS: the kind open on each body part
@@ -1495,8 +1591,16 @@ function CreatorControls({ appearance, gender, disabled, onChange, footer, name,
     h('div', { className: 'pb-creator-swatches' }, swatches.map(color =>
       h('button', { key: color, className: 'pb-creator-swatch', style: { background: color }, 'aria-label': label + ' ' + color, 'aria-pressed': appearance[key] === color, onClick: () => changeAppearance({ [key]: color }) })),
       h('label', { className: 'pb-creator-custom', title: 'Custom ' + label.toLowerCase() }, h('input', { type: 'color', value: appearance[key], 'aria-label': 'Custom ' + label, onChange: e => queueChange({ [key]: e.target.value }) }), h('i', null, '+'))));
-  const ccChoice = (key, options, lookOf, hideKind, onPick) => h('div', { className: 'pb-creator-options', role: 'group' }, options.filter(([id]) => keepPick(hideKind, id, appearance[key] === id)).map(([id, label]) =>
-    devTile(hideKind, id, label, h('button', { key: id, className: 'ms-tty-btn' + (appearance[key] === id ? ' primary' : ''), 'aria-pressed': appearance[key] === id, onClick: () => { const same = appearance[key] === id; changeAppearance(Object.assign({ [key]: id }, lookOf && !same ? lookOf(id) : {})); if (onPick) onPick(id, same); } }, shownName(hideKind, id, label)))));   // (THE HIDDEN PICKS: hideKind = the pick's kind; THE RENAMED PICKS: his name; onPick(id, same): after the pick, THE WALK STYLE)
+  const ccChoice = (key, options, lookOf, hideKind, onPick, picKind) => {
+    const list = options.filter(([id]) => keepPick(hideKind, id, appearance[key] === id));
+    const click = (id) => () => { const same = appearance[key] === id; changeAppearance(Object.assign({ [key]: id }, lookOf && !same ? lookOf(id) : {})); if (onPick) onPick(id, same); };
+    // THE PICK PICTURES: a row whose picks have photos (picKind) is a row of photo tiles, like the hair
+    if (picKind && list.some(([id]) => ccPicOf(picKind, id, picSide))) return h('div', { className: 'pb-cc-tiles pb-cc-hair', role: 'group' }, list.map(([id, label]) =>
+      devTile(hideKind, id, label, picTile(picKind, id, shownName(hideKind, id, label), { key: id, className: 'pb-cc-tile pb-hair-tile', 'aria-pressed': appearance[key] === id, title: shownName(hideKind, id, label), onClick: click(id) },
+        h('span', null, _pbSoftWrap(shownName(hideKind, id, label)))))));
+    return h('div', { className: 'pb-creator-options', role: 'group' }, list.map(([id, label]) =>
+      devTile(hideKind, id, label, h('button', { key: id, className: 'ms-tty-btn' + (appearance[key] === id ? ' primary' : ''), 'aria-pressed': appearance[key] === id, onClick: click(id) }, shownName(hideKind, id, label)))));
+  };   // (THE HIDDEN PICKS: hideKind = the pick's kind; THE RENAMED PICKS: his name; onPick(id, same): after the pick, THE WALK STYLE)
   // a wardrobe LAYER row: the style buttons, then (while something is worn) its fabric tiles + the print + the colours
   /* THE RETIRED CLASSIC CLOTHES (2026-11-02, mondo: "get rid of any classic clothes and shoes ... make sure we have a
      replacement"): a catalogue without the retired coded picks (sprites.js EW_RETIRED_CLOTHES; a look wearing one is moved to
@@ -1508,6 +1612,7 @@ function CreatorControls({ appearance, gender, disabled, onChange, footer, name,
     opts = opts || {};
     const cat = (Array.isArray(catalogue) ? catalogue : (window[catalogue] || [{ id: 'none', label: 'None' }]));
     const hk = key === 'outer' || key === 'outer2' ? 'outer' : key === 'feet' ? 'feet' : null;   // THE HIDDEN PICKS
+    const picK = key === 'outer2' ? 'outer' : key === 'outfit2' ? 'outfit' : key === 'bottoms2' ? 'bottoms' : key;   // THE PICK PICTURES
     const list = cat.map(o => [o.id, o.label]).filter(([id]) => keepPick(hk, id, appearance[key] === id));
     const worn = appearance[key] !== 'none';
     // THE BLENDER COATS (2026-11-01): a pick with a `look` (sprites.js EW_BLENDER_COATS) starts at its colour + fabric
@@ -1531,8 +1636,8 @@ function CreatorControls({ appearance, gender, disabled, onChange, footer, name,
       h('div', { className: 'pb-creator-colorlabel pb-layer-head' }, label, onRemove ? h('button', { className: 'ms-tty-btn pb-layer-remove', title: 'Take this layer off', onClick: onRemove }, '✕ REMOVE') : null),
       groups ? h(React.Fragment, null,
         !opts.noNone && list.some(([id]) => id === 'none') ? ccChoice(key, list.filter(([id]) => id === 'none'), lookOf) : null,
-        groups.map(([gl, items]) => h(React.Fragment, { key: gl }, h('div', { className: 'pb-creator-colorlabel pb-cc-shelf-sub' }, gl), ccChoice(key, items, lookOf, hk))))
-        : ccChoice(key, list, lookOf, hk),
+        groups.map(([gl, items]) => h(React.Fragment, { key: gl }, h('div', { className: 'pb-creator-colorlabel pb-cc-shelf-sub' }, gl), ccChoice(key, items, lookOf, hk, null, picK))))
+        : ccChoice(key, list, lookOf, hk, null, picK),
       hasFronts ? h('div', { className: 'pb-creator-options pb-cc-front', role: 'group', 'aria-label': label + ' front' },
         h('span', { className: 'pb-creator-colorlabel' }, 'Front'),
         [['open', 'OPEN'], ['closed', 'CLOSED']].map(([id, txt]) => h('button', { key: id, className: 'ms-tty-btn' + (frontNow === id ? ' primary' : ''), 'aria-pressed': frontNow === id,
@@ -1702,7 +1807,7 @@ function CreatorControls({ appearance, gender, disabled, onChange, footer, name,
      (sprites.js EW_SHAPE_HEADS, a MakeHuman target) is a pick here like the model heads; picked = full strength + its slider below */
   const ccShapePicks = (list, g, cam, name, tip) => list.length ? h(React.Fragment, null,
     h('div', { className: 'pb-cc-tiles pb-cc-hair', role: 'group', 'aria-label': name, 'data-cc-cam-own': cam },
-      list.map(([k, label]) => h('button', { key: k, className: 'pb-cc-tile pb-hair-tile', 'aria-pressed': shapeHeadOn(k), title: label + tip,
+      list.map(([k, label]) => picTile('shape', k, label, { key: k, className: 'pb-cc-tile pb-hair-tile', 'aria-pressed': shapeHeadOn(k), title: label + tip,
         onClick: () => {
           if (shapeHeadOn(k)) { changeAppearance({ [k]: 0 }); return; }
           const patch = { [k]: 1, wear: worn.filter(x => (g === 'heads' ? shelfOf(x) : groupOf(x)) !== g) };
@@ -1718,7 +1823,7 @@ function CreatorControls({ appearance, gender, disabled, onChange, footer, name,
   const ccShapeEars = (cam) => ccShapePicks(shapeEars, 'ears', cam, 'Shaped ears', ' (reshapes the body\u2019s own ears)');
   const wearTile = (cam) => ([id, label]) => {
     const on = worn.includes(id), rn = renamedOf('wear', id);   // THE RENAMED PICKS: his name as he typed it (no men's / women's trim)
-    return devTile('wear', id, label, h('button', { key: id, className: 'pb-cc-tile pb-hair-tile', 'aria-pressed': on, title: rn || label, 'data-cc-cam-own': cam, onClick: () => toggleWear(shelfOf(id), id) },
+    return devTile('wear', id, label, picTile('wear', id, rn || tileLabel(label), { key: id, className: 'pb-cc-tile pb-hair-tile', 'aria-pressed': on, title: rn || label, 'data-cc-cam-own': cam, onClick: () => toggleWear(shelfOf(id), id) },
       h('span', null, rn != null ? _pbSoftWrap(rn) : tileLabel(label))));
   };
   const wearGrid = (key, head, name, cam, list) => list.length ? h(React.Fragment, { key },
@@ -1757,9 +1862,12 @@ function CreatorControls({ appearance, gender, disabled, onChange, footer, name,
   const capeOn = appearance.cape && appearance.cape !== 'none', capeDef = (window.EW_CAPE_STYLES || []).find(c => c.id === appearance.cape) || {};
   const ccCape = () => (window.EW_CAPE_STYLES || []).length > 1 ? h(React.Fragment, { key: 'cape' },
     h('div', { className: 'pb-creator-colorlabel pb-layer-head' }, 'Cape'),
-    h('div', { className: 'pb-creator-options', role: 'group', 'aria-label': 'Cape' }, window.EW_CAPE_STYLES.filter(c => keepPick('cape', c.id, appearance.cape === c.id)).map(c =>
-      devTile('cape', c.id, c.label, h('button', { key: c.id, className: 'ms-tty-btn' + (appearance.cape === c.id ? ' primary' : ''), 'aria-pressed': appearance.cape === c.id,
-        onClick: () => changeAppearance(Object.assign({ cape: c.id }, c.look && appearance.cape !== c.id ? { capeColor: c.look.color, capeFabric: c.look.fabric, capePattern: 'solid' } : {})) }, shownName('cape', c.id, c.label))))),
+    (() => { const pics = window.EW_CAPE_STYLES.some(c => ccPicOf('cape', c.id, picSide));   // THE PICK PICTURES: photo tiles once the capes have photos
+      return h('div', { className: pics ? 'pb-cc-tiles pb-cc-hair' : 'pb-creator-options', role: 'group', 'aria-label': 'Cape' }, window.EW_CAPE_STYLES.filter(c => keepPick('cape', c.id, appearance.cape === c.id)).map(c => {
+        const nm = shownName('cape', c.id, c.label), click = () => changeAppearance(Object.assign({ cape: c.id }, c.look && appearance.cape !== c.id ? { capeColor: c.look.color, capeFabric: c.look.fabric, capePattern: 'solid' } : {}));
+        return devTile('cape', c.id, c.label, pics
+          ? picTile('cape', c.id, nm, { key: c.id, className: 'pb-cc-tile pb-hair-tile', 'aria-pressed': appearance.cape === c.id, title: nm, onClick: click }, h('span', null, nm))
+          : h('button', { key: c.id, className: 'ms-tty-btn' + (appearance.cape === c.id ? ' primary' : ''), 'aria-pressed': appearance.cape === c.id, onClick: click }, nm)); })); })(),
     // (a fur / leaf cloak keeps its own tile: only its tint is a choice)
     capeOn && !capeDef.own ? ccFabricTiles('capeFabric', 'Cape', true) : null,
     capeOn && !capeDef.own ? ccPrint('capeFabric', 'capeColor', 'Cape') : null,
@@ -1890,7 +1998,7 @@ function CreatorControls({ appearance, gender, disabled, onChange, footer, name,
       // 2026-10-27: the wings (mondo's wings upload, the Occulus's), worn on the back and flapping; the pack's costume wings beside them
       layer === 'wings' ? h(React.Fragment, null,
         h('div', { className: 'pb-creator-colorlabel pb-layer-head' }, 'Flapping wings'),
-        ccChoice('wings', (window.EW_WINGS_STYLES || [{ id: 'none', label: 'None' }]).map(o => [o.id, o.label]), null, 'wings'),
+        ccChoice('wings', (window.EW_WINGS_STYLES || [{ id: 'none', label: 'None' }]).map(o => [o.id, o.label]), null, 'wings', null, 'wings'),
         appearance.wings && appearance.wings !== 'none' ? ccColorRow('wingsColor', 'Wing colour', hairSwatches) : null) : null,
       layer === 'feet' ? ccLayer('Feet', 'feet', ccLive('feet', window.EW_FEET_STYLES), 'feetFabric', 'feetColor') : null,
       g === 'heads' ? ccShapeHeads(cam) : null,
@@ -1948,10 +2056,10 @@ function CreatorControls({ appearance, gender, disabled, onChange, footer, name,
     if (!window.EW_MH_LOOKS || !rows.length) return null;
     return h(React.Fragment, { key: key || cat },
       head ? h('div', { className: 'pb-creator-colorlabel' + (cat === 'mhSkin' ? ' pb-cc-shelf-sub' : ''), 'data-cc-cam-own': cam }, head) : null,
-      h('div', { className: 'pb-cc-tiles pb-cc-hair', role: 'group', 'aria-label': 'MakeHuman ' + (head || cat.slice(2)).toLowerCase(), 'data-cc-cam-own': cam },
-        rows.map(([id, label]) =>
-          devTile(cat, id, label, h('button', { key: id, className: 'pb-cc-tile pb-hair-tile', 'aria-pressed': (appearance[cat] || 'own') === id, title: shownName(cat, id, label), onClick: () => changeAppearance({ [cat]: id }) },
-            h('span', null, renamedOf(cat, id) != null ? _pbSoftWrap(renamedOf(cat, id)) : cat === 'mhSkin' && id !== 'own' ? tileLabel(label) : label))))));   // (THE RENAMED PICKS)
+      h('div', { className: 'pb-cc-tiles pb-cc-hair' + (cat === 'mhEyes' || cat === 'mhBrows' || cat === 'mhLashes' ? ' pb-cc-eyes' : ''), role: 'group', 'aria-label': 'MakeHuman ' + (head || cat.slice(2)).toLowerCase(), 'data-cc-cam-own': cam },
+        rows.map(([id, label, shown]) =>
+          devTile(cat, id, label, picTile(cat, id, shownName(cat, id, shown || label), { key: id, className: 'pb-cc-tile pb-hair-tile', 'aria-pressed': (appearance[cat] || 'own') === id, title: shownName(cat, id, shown || label), onClick: () => changeAppearance({ [cat]: id }) },
+            h('span', null, renamedOf(cat, id) != null ? _pbSoftWrap(renamedOf(cat, id)) : cat === 'mhSkin' && id !== 'own' ? tileLabel(label) : (shown || label)))))));   // (THE RENAMED PICKS; THE ONE EYE LIST: `shown` = a name told apart from its twin)
   };
   /* THE LOOK COLOURS: "<thing> colour": Original colours / (Same as hair) / Pick a colour, then the swatches + the custom picker */
   const lookTint = (key, label, colorKey, swatches, hairToo, cam) => h(React.Fragment, { key },
@@ -1966,6 +2074,20 @@ function CreatorControls({ appearance, gender, disabled, onChange, footer, name,
   const linerSwatches = ['#17110f', '#3a2418', '#4a3a36', '#1c2a4a', '#2f4a3a', '#5b3a8a', '#7a2e33', '#e8e2d8'];
   const shadowSwatches = ['#6b4a55', '#8a6a5a', '#4a3a36', '#2a2428', '#7a5a8a', '#3a5a8a', '#3f7a6a', '#b8862f', '#c26a8a', '#a0413f', '#d8c8b8'];
   const blushSwatches = ['#c9727c', '#d98a7a', '#c26a8a', '#b8605a', '#e0a08a', '#a0413f', '#b87a9a'];
+  /* THE ONE EYE LIST: [id, label, shown name]. Rank: 0 natural (the stock colours, the plain pack textures, the human materials),
+     then the anime + toon eyes, 1 bloodshot, 2 cat eyes, 3 creature materials, 4 the various pack; by colour family, then name, inside a rank. Two picks with one name (the stock
+     "Blue" and the pack's "Blue") are told apart by a number on the later one. */
+  const eyeList = (() => {
+    const rows = ((window.EW_MH_LOOKS || {}).eyes || []).map(r => [r[0], r[1], 0]).concat((window.EW_MH_EYE_PACK || []).map(r => {
+      const l = String(r[1] || '');
+      return [r[0], l, r[5] === 'creature' ? 3 : r[5] === 'more' ? 4 : /cat/i.test(l) ? 2 : /bloodshot/i.test(l) ? 1 : /all black/i.test(l) ? 3 : /anime|toon/i.test(l) ? 0.5 : 0];
+    }));
+    // inside a rank: by colour family (the blues together, then greens, greys, ambers, browns, the dark and the odd ones), then by name
+    const fam = (l) => { const i = [/blue|ice|sapphire|sea/i, /green|olive/i, /grey/i, /amber|hazel/i, /brown/i, /black/i, /purple|violet|lilac/i, /red/i].findIndex(re => re.test(l)); return i < 0 ? 9 : i; };
+    rows.sort((a, b) => a[2] - b[2] || fam(a[1]) - fam(b[1]) || String(a[1]).localeCompare(String(b[1])));
+    const seen = {};
+    return [['own', "Body's own"]].concat(rows.map(([id, label]) => { const k = String(label).toLowerCase(), n = seen[k] = (seen[k] || 0) + 1; return [id, label, n > 1 ? label + ' ' + n : label]; }));
+  })();
   const faceLooks = { eyes: ['mhEyes', 'eyeTint', 'mhLashes', 'lashTint', 'linerTint', 'shadowTint'], brows: ['mhBrows', 'browTint'], mouth: ['lipTint'], cheeks: ['blushTint'] };
   /* THE HIDDEN PICKS: the hider's bar (top of the creator): the marks on / off (off = the lists as players see them), the hidden list
      (each with SHOW, + SHOW ALL), and EXPORT HIDDEN LIST (the file bake-hidden.js bakes into sprites.js EW_CREATOR_HIDDEN).
@@ -2019,11 +2141,13 @@ function CreatorControls({ appearance, gender, disabled, onChange, footer, name,
                 const all = [['classic', 'male', 'MALE'], ['classic', 'female', 'FEMALE']].concat((window.EW_MPFB_BODIES || []).map(b => [b.id, b.gender, b.label.toUpperCase()]));
                 const btn = ([id, g, label]) => {
                   const on = (appearance.body || 'classic') === id && (id !== 'classic' || gender === g);
-                  return h('button', { key: id + g, className: 'ms-tty-btn' + (on ? ' primary' : ''), 'aria-pressed': on, onClick: () => changeAppearance(Object.assign({ body: id }, window.mpfbFacePatch ? window.mpfbFacePatch(appearance, id) : {}, window.mpfbJigglePatch ? window.mpfbJigglePatch(appearance, id) : {}), g) }, label);   // THE DEFAULT FACES: an untouched face follows the body's gender
+                  const pick = () => changeAppearance(Object.assign({ body: id }, window.mpfbFacePatch ? window.mpfbFacePatch(appearance, id) : {}, window.mpfbJigglePatch ? window.mpfbJigglePatch(appearance, id) : {}), g);
+                  if (ccPicOf('body', id, picSide)) return picTile('body', id, label, { key: id + g, className: 'pb-cc-tile pb-hair-tile', 'aria-pressed': on, title: label, onClick: pick }, h('span', null, String(label).replace(/^MPFB /i, '')));   // THE PICK PICTURES
+                  return h('button', { key: id + g, className: 'ms-tty-btn' + (on ? ' primary' : ''), 'aria-pressed': on, onClick: pick }, label);   // THE DEFAULT FACES: an untouched face follows the body's gender
                 };
                 return [['male', 'Men\u2019s bodies'], ['female', 'Women\u2019s bodies']].map(([g, head]) => h(React.Fragment, { key: g },
                   h('div', { className: 'pb-creator-colorlabel pb-cc-shelf-sub' }, head),
-                  h('div', { className: 'pb-creator-options', 'aria-label': 'Base model ' + (g === 'female' ? 'women' : 'men') }, all.filter(b => b[1] === g).map(btn))));
+                  h('div', { className: all.some(b => ccPicOf('body', b[0], picSide)) ? 'pb-cc-tiles pb-cc-hair pb-cc-mixed' : 'pb-creator-options', 'aria-label': 'Base model ' + (g === 'female' ? 'women' : 'men') }, all.filter(b => b[1] === g).map(btn))));
               })(),
               h('div', { className: 'pb-creator-grid' }, ccSlider('height', 'Height', true), ccSlider('width', 'Build', true), ccSlider('chest', 'Chest'), femaleBody ? ccSlider('bust', 'Bust') : null, ccSlider('waist', 'Waist'), ccSlider('hips', 'Hips')),
               /* THE BODY DETAILS (2026-11-02, mondo: female thick / thin bodies; plan row 26): MakeHuman's Weight + Muscle and body
@@ -2061,6 +2185,7 @@ function CreatorControls({ appearance, gender, disabled, onChange, footer, name,
                   if (same && cv.walk) cv.walk();
                 })) : null,
     null);
+  const facePresetPics = !!window.mpfbFacePatch && (window.EW_MPFB_FACE_PRESETS || []).some(p => ccPicOf('facePreset', p.id, picSide));
   const ccFaceTab = () => h(React.Fragment, null,
               /* THE FACE SLIDERS (2026-11-02, mondo: "a standard AAA video game character creator where you can control the size of
                  the eyes and the lips and everything"): an MPFB head takes MakeHuman's own face modifiers (sprites.js
@@ -2073,30 +2198,36 @@ function CreatorControls({ appearance, gender, disabled, onChange, footer, name,
                   h('button', { className: 'ms-tty-btn', title: 'Every face slider at 0 (MakeHuman\u2019s own face)', onClick: () => changeAppearance(Object.fromEntries((window.EW_FACE_RESET_KEYS || window.EW_MPFB_FACE_KEYS || []).map(k => [k, 0]))) }, 'NEUTRAL FACE'),
                   /* THE FACE PRESETS (2026-11-03): MakeHuman community faces baked by bake-faces.js (sprites.js EW_MPFB_FACE_PRESETS);
                      a pick sets every face slider (the ones the preset leaves out go to 0) */
-                  (window.EW_MPFB_FACE_PRESETS || []).map(p => h('button', { key: p.id, className: 'ms-tty-btn', title: [p.label, p.author, p.license].filter(Boolean).join(' \u00b7 '),
+                  facePresetPics ? null : (window.EW_MPFB_FACE_PRESETS || []).map(p => h('button', { key: p.id, className: 'ms-tty-btn', title: [p.label, p.author, p.license].filter(Boolean).join(' \u00b7 '),
                     onClick: () => changeAppearance(Object.assign(Object.fromEntries((window.EW_FACE_RESET_KEYS || window.EW_MPFB_FACE_KEYS || []).map(k => [k, 0])), p.face || {})) },
                     p.label.toUpperCase() + (p.gender === 'female' ? ' \u2640' : ' \u2642')))) : null,
+                /* THE PICK PICTURES: the face presets as photo tiles (this body's gender first) */
                 h('div', { className: 'pb-creator-options', role: 'group', 'aria-label': 'Face feature', 'data-cc-cam-own': 'face' },
+                  /* THE PICK PICTURES: the face presets are photo tiles on a feature tab of their own, the first one */
+                  facePresetPics ? h('button', { key: 'presets', className: 'ms-tty-btn' + (faceCat === 'presets' ? ' primary' : ''), 'aria-pressed': faceCat === 'presets', onClick: () => setFaceCat('presets') }, 'PRESETS') : null,
                   window.EW_MPFB_FACE_SLIDERS.filter(g => !g.inHeads && !g.inEars).map(g => h('button', { key: g.id, className: 'ms-tty-btn' + (faceCat === g.id ? ' primary' : ''), 'aria-pressed': faceCat === g.id, onClick: () => setFaceCat(g.id) },
                     g.label.toUpperCase() + (g.rows.some(r => Math.abs(+appearance[r[0]] || 0) > 0.004) || (faceLooks[g.id] || []).some(k => appearance[k] && appearance[k] !== 'own') ? ' \u2022' : '')))),
+                facePresetPics && faceCat === 'presets' ? h(React.Fragment, null,
+                  h('div', { className: 'pb-creator-colorlabel', 'data-cc-cam-own': 'face' }, 'Face presets'),
+                  h('div', { className: 'pb-cc-tiles pb-cc-hair', role: 'group', 'aria-label': 'Face preset faces', 'data-cc-cam-own': 'face' },
+                    (window.EW_MPFB_FACE_PRESETS || []).slice().sort((x, y) => ((x.gender === 'female') === femaleBody ? 0 : 1) - ((y.gender === 'female') === femaleBody ? 0 : 1)).map(p =>
+                      picTile('facePreset', p.id, p.label, { key: p.id, className: 'pb-cc-tile pb-hair-tile', title: [p.label, p.author, p.license].filter(Boolean).join(' \u00b7 '),
+                        onClick: () => changeAppearance(Object.assign(Object.fromEntries((window.EW_FACE_RESET_KEYS || window.EW_MPFB_FACE_KEYS || []).map(k => [k, 0])), p.face || {})) },
+                        h('span', null, p.label + (p.gender === 'female' ? ' \u2640' : ' \u2642')))))) :
                 (() => { const g = window.EW_MPFB_FACE_SLIDERS.find(x => x.id === faceCat && !x.inHeads && !x.inEars) || window.EW_MPFB_FACE_SLIDERS[0];
+                  /* THE PICKS FIRST (2026-12-21): a face tab's picture picks and colours come first, its sliders after them */
                   return h(React.Fragment, null,
-                    h('div', { className: 'pb-creator-grid', 'data-cc-cam-own': 'face' }, g.rows.map(([k, label]) => ccSlider(k, label)),
-                      h('button', { className: 'ms-tty-btn', disabled: !g.rows.some(r => Math.abs(+appearance[r[0]] || 0) > 0.004), onClick: () => changeAppearance(Object.fromEntries(g.rows.map(r => [r[0], 0]))) }, 'RESET ' + g.label.toUpperCase() + ' SLIDERS')),
                     /* THE ONE EYES TAB (2026-11-03, mondo: "there is an eyes tab, but then there is another make human skin and face eyes
                        tab, all of those settings need to appear together"): the MakeHuman eye colours + lashes sit under the eye sliders,
                        the brows under the brow sliders, and the lip colour under the mouth sliders (same picks, same saved keys) */
                     /* THE LOOK COLOURS (2026-11-03, mondo: "there is no color picker ... Everything that can possibly have one needs a
                        tint/color picker"): each pick row is followed by its colour: its own, or any colour (three-renderer.js tintLayer) */
                     g.id === 'eyes' ? h(React.Fragment, null,
-                      mhTiles('mhEyes', 'Eye colour'),
-                      /* THE EYE PACK (2026-11-03): the MakeHuman Eye Texture Pack mondo uploaded (plain, bloodshot, cat eyes), worn by
-                         MakeHuman's own eye mesh at full size; same saved key (mhEyes), the Iris colour below recolours these too */
-                      mhTiles('mhEyes', 'Eye textures', (window.EW_MH_EYE_PACK || []).filter(r => !r[5]).map(r => [r[0], r[1]]), 'mhEyesPack'),
-                      /* THE EYE MATERIALS (2026-11-03): MakeHuman's system eye material packs 01-03 (sprites.js EW_MH_EYE_MATS, in the same
-                         list as the pack: same eye mesh, same saved key, the Iris colour recolours them too), one row per pack */
-                      [['human', 'Eye materials: human'], ['creature', 'Eye materials: non-human'], ['more', 'Eye materials: various']].map(([g, head]) =>
-                        mhTiles('mhEyes', head, (window.EW_MH_EYE_PACK || []).filter(r => r[5] === g).map(r => [r[0], r[1]]), 'mhEyesMat_' + g)),
+                      /* THE ONE EYE LIST (2026-12-21, mondo: "i'm very confused by the eye section, it seems like they are separated by
+                         what pack they come from, i dont want that. If it changes the eyes then it just needs to be all in one group"):
+                         the stock eye colours, the eye texture pack and the three eye material packs are ONE list (same saved key
+                         mhEyes, nothing removed): the natural eyes first, then bloodshot, cat, creature and the rest (eyeList) */
+                      mhTiles('mhEyes', 'Eyes', eyeList, 'mhEyesAll'),
                       lookTint('eyeTint', 'Iris colour', 'eyeColor', eyeSwatches),
                       mhTiles('mhLashes', 'Lashes'), lookTint('lashTint', 'Lash colour', 'lashColor', hairSwatches),
                       makeupTint('linerTint', 'Eye liner', 'linerColor', linerSwatches), makeupTint('shadowTint', 'Eye shadow', 'shadowColor', shadowSwatches)) : null,
@@ -2106,7 +2237,9 @@ function CreatorControls({ appearance, gender, disabled, onChange, footer, name,
                     g.id === 'mouth' ? h(React.Fragment, null,
                       /* THE LIP COLOUR (2026-11-03, mondo: "There are different makeups in the skin tab, but what if i just want to change
                          the lips specifically?"): the skin's own lips, or a picked colour painted on the lips only (three-renderer.js tintLips) */
-                      lookTint('lipTint', 'Lip colour', 'lipColor', lipSwatches)) : null); })())
+                      lookTint('lipTint', 'Lip colour', 'lipColor', lipSwatches)) : null,
+                    h('div', { className: 'pb-creator-grid', 'data-cc-cam-own': 'face' }, g.rows.map(([k, label]) => ccSlider(k, label)),
+                      h('button', { className: 'ms-tty-btn', disabled: !g.rows.some(r => Math.abs(+appearance[r[0]] || 0) > 0.004), onClick: () => changeAppearance(Object.fromEntries(g.rows.map(r => [r[0], 0]))) }, 'RESET ' + g.label.toUpperCase() + ' SLIDERS'))); })())
                 : h('div', { className: 'pb-creator-grid' }, ccSlider('head', 'Head width'), ccSlider('jaw', 'Jaw width'), ccSlider('nose', 'Nose'), ccSlider('cheeks', 'Cheeks'), ccSlider('eyeSize', 'Eye size'), ccSlider('brows', 'Brow weight')),
               /* THE FACIAL HAIR (2026-11-01, mondo: "im not seeing the option to change the facial hair or its color"): an MPFB body
                  wears the pack's beards + moustaches (sprites.js EW_MH_FACIAL_HAIR, one at a time) in the hair colour, a picked
@@ -2118,7 +2251,7 @@ function CreatorControls({ appearance, gender, disabled, onChange, footer, name,
                   h('div', { className: 'pb-creator-colorlabel' }, 'Facial hair'),
                   h('div', { className: 'pb-cc-tiles pb-cc-hair', role: 'group', 'aria-label': 'Facial hair' },
                     [['none', 'Clean']].concat(rows.map(r => [r[0], r[1]])).map(([id, label]) =>
-                      devTile('wear', id, label, h('button', { key: id, className: 'pb-cc-tile pb-hair-tile', 'aria-pressed': cur === id,
+                      devTile('wear', id, label, picTile(id === 'none' ? null : 'wear', id, label, { key: id, className: 'pb-cc-tile pb-hair-tile', 'aria-pressed': cur === id,
                         onClick: () => changeAppearance({ wear: (appearance.wear || []).filter(x => !ids.includes(x)).concat(id === 'none' ? [] : [id]) }) },
                         h('span', null, id === 'none' ? label : shownName('wear', id, label)))))),   // (THE RENAMED PICKS)
                   cur !== 'none' ? h(React.Fragment, null,
@@ -2156,17 +2289,21 @@ function CreatorControls({ appearance, gender, disabled, onChange, footer, name,
               ccColorRow('skin', 'Skin tone', skinSwatches),
                 null),
     null);
+  /* THE ONE HAIR LIST (2026-12-21, mondo approved: hair in one list as well, ordered short to long): the first styles and the
+     MakeHuman pack styles ("More hair styles") are one row of photo tiles. The order is the picture index's `hairOrder` (the bake
+     tool measures how far each style hangs in its photo); without it, the lists' own order. */
+  const hairList = (() => {
+    const all = ccHair.filter(st => keepPick('hair', st.id, appearance.hair === st.id));
+    const ord = _ccPics && _ccPics.hairOrder; if (!ord) return all;
+    const at = {}; ord.forEach((id, i) => { at[id] = i; });
+    return all.map((st, i) => [st, at[st.id] != null ? at[st.id] : ord.length + i]).sort((x, y) => x[1] - y[1]).map(x => x[0]);
+  })();
   const ccHairTab = () => h(React.Fragment, null,
+              h('div', { className: 'pb-creator-colorlabel' }, 'Hair style'),
               h('div', { className: 'pb-cc-tiles pb-cc-hair', role: 'group', 'aria-label': 'Hair style' },
-                [{ id: 'bald', label: 'Bald' }].concat(ccHair.filter(st => !st.mh && keepPick('hair', st.id, appearance.hair === st.id))).map(style =>
-                  devTile('hair', style.id, style.label, h('button', { key: style.id, className: 'pb-cc-tile pb-hair-tile' + (style.short ? ' short' : ''), 'aria-pressed': appearance.hair === style.id, onClick: () => changeAppearance({ hair: style.id }) },
-                    h('i', { className: 'pb-hair-glyph' }), h('span', null, shownName('hair', style.id, style.label)))))),   // (THE RENAMED PICKS)
-              // THE PACK HAIR (2026-11-01): the MakeHuman community styles (sprites.js EW_MH_HAIR_STYLES), same tiles, own row
-              h('div', { className: 'pb-creator-colorlabel' }, 'More hair styles'),
-              h('div', { className: 'pb-cc-tiles pb-cc-hair', role: 'group', 'aria-label': 'MakeHuman hair style' },
-                ccHair.filter(st => st.mh && keepPick('hair', st.id, appearance.hair === st.id)).map(style =>
-                  devTile('hair', style.id, style.label, h('button', { key: style.id, className: 'pb-cc-tile pb-hair-tile', 'aria-pressed': appearance.hair === style.id, onClick: () => changeAppearance({ hair: style.id }) },
-                    h('i', { className: 'pb-hair-glyph' }), h('span', null, shownName('hair', style.id, style.label)))))),   // (THE RENAMED PICKS)
+                [{ id: 'bald', label: 'Bald' }].concat(hairList).map(style => { const nm = shownName('hair', style.id, style.label), pc = ccPicOf('hair', style.id, picSide);
+                  return devTile('hair', style.id, style.label, picTile('hair', style.id, nm, { key: style.id, className: 'pb-cc-tile pb-hair-tile' + (style.short ? ' short' : ''), 'aria-pressed': appearance.hair === style.id, title: nm, onClick: () => changeAppearance({ hair: style.id }) },
+                    h(React.Fragment, null, pc ? null : h('i', { className: 'pb-hair-glyph' }), h('span', null, nm)))); })),   // (THE RENAMED PICKS)
               /* THE HAIR MATERIALS (2026-11-03, mondo: "can we download ... system_hair_materials 1 and 2 ... and implement them in the
                  character creator?"): a MakeHuman system style (Bob 01 / 02, Braid 01, Long 01, Ponytail 01, Short 01 / 02 / 04) can wear one
                  of MakeHuman's recolours of it (sprites.js EW_MH_HAIR_MATS) in the texture's own colours; "Style's own" = its own texture,
@@ -2179,7 +2316,7 @@ function CreatorControls({ appearance, gender, disabled, onChange, footer, name,
                   h('div', { className: 'pb-creator-colorlabel' }, 'Hair texture'),
                   h('div', { className: 'pb-cc-tiles pb-cc-hair', role: 'group', 'aria-label': 'Hair texture' },
                     [['own', "Style's own"]].concat(mats.filter(r => keepPick('hairMat', r[0], cur === r[0])).map(r => [r[0], r[1]])).map(([id, label]) =>
-                      devTile(id === 'own' ? null : 'hairMat', id, label, h('button', { key: id, className: 'pb-cc-tile pb-hair-tile', 'aria-pressed': cur === id, title: shownName('hairMat', id, label), onClick: () => changeAppearance({ hairMat: id }) },
+                      devTile(id === 'own' ? null : 'hairMat', id, label, picTile(id === 'own' ? 'hair' : 'hairMat', id === 'own' ? appearance.hair : id, shownName('hairMat', id, label), { key: id, className: 'pb-cc-tile pb-hair-tile', 'aria-pressed': cur === id, title: shownName('hairMat', id, label), onClick: () => changeAppearance({ hairMat: id }) },
                         h('span', null, id === 'own' ? label : shownName('hairMat', id, label)))))));
               })(),
               (window.EW_MH_HAIR_MATS || []).some(r => r[0] === appearance.hairMat && r[2] === appearance.hair)
@@ -2192,11 +2329,41 @@ function CreatorControls({ appearance, gender, disabled, onChange, footer, name,
                 ccChoice('hairAccent', [['own', 'Original colours'], ['tint', 'Pick a colour']]),
                 appearance.hairAccent === 'tint' ? ccColorRow('hairColor2', 'Second hair colour', hairSwatches) : null) : null,
     null);
+  /* THE WEARING NOW (2026-12-21, mondo approved: a "wearing now" strip that lists every worn piece with an X to take it off): one
+     chip a worn thing (the hair, each layer, cape, wings, every pack / Blender piece): its name opens where it is picked, its X
+     takes it off. Nothing here is a new setting: each X is the same change as picking None / clicking the worn tile. */
+  const ccWornStrip = () => {
+    const rows = [], nameIn = (list, id) => { const o = (list || []).find(x => x.id === id); return o ? o.label : id; };
+    const goOutfit = (slot, kind) => () => { _pbCcTab = 'outfit'; setMainTab('outfit'); if (slot) { setSlotTab(slot); if (kind) setKindBySlot(k => ({ ...k, [slot]: kind })); } };
+    if (appearance.hair && appearance.hair !== 'bald') rows.push(['hair', shownName('hair', appearance.hair, nameIn(ccHair, appearance.hair)), () => { _pbCcTab = 'hair'; setMainTab('hair'); }, () => changeAppearance({ hair: 'bald' })]);
+    [['outfit', 'EW_OUTFIT_STYLES', 'torso'], ['bottoms', 'EW_BOTTOM_STYLES', 'legs'], ['outer', 'EW_OUTER_STYLES', 'torso'], ['outer2', 'EW_OUTER_STYLES', 'torso'], ['feet', 'EW_FEET_STYLES', 'feet'], ['gloves', 'EW_GLOVE_STYLES', null],
+      ['belt', 'EW_BELT_STYLES', 'waist'], ['neckwear', 'EW_NECKWEAR_STYLES', 'neck'], ['glasses', 'EW_GLASSES_STYLES', 'face'], ['cape', 'EW_CAPE_STYLES', 'back'], ['wings', 'EW_WINGS_STYLES', 'back']].forEach(([key, cat, slot]) => {
+      const v = appearance[key]; if (!v || v === 'none') return;
+      const hk = key === 'outer2' ? 'outer' : key;
+      rows.push([key, shownName(hk === 'outer' || hk === 'feet' || hk === 'cape' || hk === 'wings' ? hk : null, v, nameIn(window[cat], v)), goOutfit(slot, slot === 'torso' ? 'layers' : key === 'cape' ? 'capes' : key === 'wings' ? 'wings' : key === 'feet' ? 'shoes' : null), () => changeAppearance({ [key]: 'none' })]);
+    });
+    if (appearance.wear2 && appearance.wear2 !== 'none') { const r2 = (window.EW_MH_WEAR || []).find(w => w[0] === appearance.wear2); rows.push(['wear2', renamedOf('wear', appearance.wear2) || tileLabel(r2 ? r2[1] : appearance.wear2), goOutfit('torso', 'layers'), () => changeAppearance({ wear2: 'none' })]); }
+    worn.forEach(id => { const r = (window.EW_MH_WEAR || []).find(w => w[0] === id), facial = (window.EW_MH_FACIAL_HAIR || []).includes(id);
+      const g = groupOf(id), slot = window.wearSlotOf ? window.wearSlotOf(id) : null, at = slot === 'arms' ? 'rarm' : slot;
+      rows.push(['w:' + id, renamedOf('wear', id) || tileLabel(r ? r[1] : id), facial ? () => { _pbCcTab = 'face'; setMainTab('face'); } : goOutfit(at, g === 'tops' || g === 'coats' ? 'layers' : g), () => changeAppearance({ wear: worn.filter(x => x !== id) })]); });
+    if (!rows.length) return null;
+    return h('div', { className: 'pb-cc-wearing', role: 'group', 'aria-label': 'Wearing now' },
+      h('span', { className: 'pb-creator-colorlabel' }, 'Wearing now'),
+      rows.map(([k, nm, go, off]) => h('span', { key: k, className: 'pb-cc-wornchip' },
+        h('button', { type: 'button', className: 'pb-cc-wornname', title: 'Show where ' + nm + ' is picked', onClick: go }, nm),
+        h('button', { type: 'button', className: 'pb-cc-wornx', title: 'Take ' + nm + ' off', 'aria-label': 'Take ' + nm + ' off', onClick: off }, '\u2715'))));
+  };
   const mainTabs = [['body', 'BODY', 'body'], ['face', 'FACE', 'face'], ['skin', 'SKIN', 'body'], ['hair', 'HAIR', 'face'], ['outfit', 'OUTFIT', 'body']];
   const tab = mainTabs.some(t => t[0] === mainTab) ? mainTab : 'body', tabCam = (mainTabs.find(t => t[0] === tab) || [])[2];
-  return h('fieldset', { className: 'pb-creator-controls', disabled, onPointerDownCapture: ccCamFrom, onFocusCapture: ccCamFrom },
+  return h('fieldset', { className: 'pb-creator-controls', disabled, onPointerDownCapture: ccCamFrom, onFocusCapture: ccCamFrom, onMouseOver: ccPicHover, onMouseOut: ccPicHover, onWheel: ccPicHide },
               // rev 10: the NAME and THE LOCKER first — name the character where the look is made, save / load it
-              h(SavedLooks, { name: name || '', gender, appearance, disabled, onName, onLoad }),
+              h(SavedLooks, { name: name || '', gender, appearance, disabled, onName, onLoad, onSaved: () => { hist.current.start = { a: appearance, g: gender }; setHistTick(n => n + 1); } }),
+              /* THE UNDO: its three buttons, then THE WEARING NOW strip */
+              h('div', { className: 'pb-cc-histbar', role: 'group', 'aria-label': 'Undo' },
+                h('button', { type: 'button', className: 'ms-tty-btn', disabled: !hist.current.undo.length, title: 'Undo the last change (Ctrl+Z)', onClick: histUndo }, '\u21b6 UNDO'),
+                h('button', { type: 'button', className: 'ms-tty-btn', disabled: !hist.current.redo.length, title: 'Redo (Ctrl+Y)', onClick: histRedo }, '\u21b7 REDO'),
+                h('button', { type: 'button', className: 'ms-tty-btn', disabled: !hist.current.start || histSame(hist.current.start), title: 'Back to the look as it was last saved, or as it was when you opened the creator', onClick: histRevert }, 'LAST SAVED')),
+              ccWornStrip(),
               devHider ? ccDevBar() : null,   // THE HIDDEN PICKS: the dev item hider's bar
               h('div', { className: 'pb-cc-maintabs', role: 'tablist', 'aria-label': 'Character creator' },
                 mainTabs.map(([t, label, cam]) => h('button', { key: t, role: 'tab', className: 'ms-tty-btn pb-cc-maintab' + (tab === t ? ' primary' : ''), 'aria-selected': tab === t, 'aria-pressed': tab === t,
@@ -5379,7 +5546,11 @@ function PartyBuilder(props) {
               : h('button', { className: 'ms-tty-btn primary', onClick: doStart, title: 'Seal the manifest and cross' }, h('b', null, 'SEAL YOUR FATE'), h('i', null, '↵')))));
 
   // TECHNIQUES (THE FAMILY COLUMNS, 2026-10-01): the hero stands in its own cell beside the columns, centred
-  const stageCx = (pbTab === 'roster' || (pbTab === 'tech' && !creatorOpen)) ? 0.5 : PB_STAGE_CX;
+  /* THE WIDE CREATOR (2026-12-21, mondo approved: "while the creator is open, the combat stats panel on the right is hidden and the
+     pick list takes that room"): creatorWide = the creator is up on TECHNIQUES / GEAR; the stats column is not drawn, the list
+     column is wider (styles-base.css `.pb-body[data-creator]`) and the hero stands in the middle of what is left. */
+  const creatorWide = creatorOpen && (pbTab === 'tech' || pbTab === 'gear');
+  const stageCx = creatorWide ? PB_CREATOR_CX : (pbTab === 'roster' || (pbTab === 'tech' && !creatorOpen)) ? 0.5 : PB_STAGE_CX;
   // THE TECHNIQUE PANEL: its own FIXED cell under the hero, right of the family columns (2026-10-01 — it used to sit in an
   // auto-height row under the rack, so a hovered spell grew it over the cards it described and the hover flickered).
   // Only on TECHNIQUES with a rack; its height never follows its content (it scrolls inside).
@@ -5485,7 +5656,7 @@ function PartyBuilder(props) {
                 h('button', { className: 'ms-tty-btn', disabled: isWaitingOnline, onClick: () => changeAppearance(Object.assign(window.randomCharacterAppearance ? window.randomCharacterAppearance() : {}, { body: mpfbDefaultBody })) }, '⚄ RANDOM')))
           : h(React.Fragment, null,
             !viewerLoads ? h('p', { className: 'pb-creator-note' }, 'The 3D stage is unavailable here — changes still save with the team.') : null,
-            h(CreatorControls, { appearance, gender: identity.gender || 'male', disabled: isWaitingOnline, onChange: changeAppearance,
+            h(CreatorControls, { appearance, gender: identity.gender || 'male', disabled: isWaitingOnline, onChange: changeAppearance, histKey: player + ':' + slot,
               name: unitCustomName, onName: (v) => { handleNameChange(v); refresh(); },
               onLoad: (e) => { changeAppearance(e.appearance, e.gender); handleNameChange(e.name); refresh(); }, footer: h(React.Fragment, null,
               h('div', { className: 'pb-creator-options' },
@@ -5796,7 +5967,7 @@ function PartyBuilder(props) {
   }
 
   const zoneContent = pbTab === 'roster' ? rosterPanel : pbTab === 'tech' ? (creatorOpen ? creatorPanel : loMode ? kitPanel : techPanel) : pbTab === 'gear' ? (creatorOpen ? creatorPanel : gearPanel) : dossierPanel;
-  const body = h('div', { className: 'pb-body', 'data-tab': (pbTab === 'tech' && creatorOpen) ? 'gear' : pbTab, 'data-panel': hasPanel ? '1' : '0', 'data-lo': loMode ? '1' : undefined },
+  const body = h('div', { className: 'pb-body', 'data-tab': (pbTab === 'tech' && creatorOpen) ? 'gear' : pbTab, 'data-panel': hasPanel ? '1' : '0', 'data-lo': loMode ? '1' : undefined, 'data-creator': creatorWide ? '1' : undefined },
     loMode ? loNameBar : null,
     h('div', { key: 'tech', className: 'pb-zone pb-zone-tech pb-zone-' + pbTab }, zoneContent),
     // The stage spans the WHOLE body on TECHNIQUES / GEAR / DOSSIER (the side
@@ -5823,7 +5994,7 @@ function PartyBuilder(props) {
         (pbTab !== 'roster' && !loMode && !creatorOpen && !(standalone && tbView === 'locker')) ? h(PbNotes, { notes: unitNotes, seed: unitRace + ':' + (identity.gender || ''), paper: notePaper, onOpen: () => { setNotesOpen(true); sfx('uiCursorMove'); } }) : null),
       pbTab === 'roster' ? quickCard : null),
     // the stats sit on GEAR / DOSSIER; TECHNIQUES gives their width to the family columns (2026-10-01)
-    (pbTab !== 'roster' && (pbTab !== 'tech' || loMode || creatorOpen)) ? h('div', { key: 'stats', className: 'pb-zone pb-zone-stats' }, statsPanel) : null,
+    (pbTab !== 'roster' && !creatorWide && (pbTab !== 'tech' || loMode || creatorOpen)) ? h('div', { key: 'stats', className: 'pb-zone pb-zone-stats' }, statsPanel) : null,   // (THE WIDE CREATOR: no stats beside the creator)
     loMode ? loDetail : panelZone,
     partyRow);
 

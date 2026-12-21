@@ -5541,6 +5541,32 @@ html.ew-hq-cover #startOverlay > .title-page:not(.active):not(#hqPage) * { anima
 .pb-cc-tile:hover { border-color: #c9ad6d; }
 .pb-cc-tile[aria-pressed="true"] { border-color: #f0cc83; box-shadow: 0 0 0 2px rgba(240, 204, 131, .55), inset 0 0 18px rgba(240, 204, 131, .18); }
 .pb-hair-tile { min-height: 58px; }
+/* THE PICK PICTURES (2026-12-21, party-builder.js ccPic): a tile with a photo = the photo edge to edge, the pick's name under it.
+   The photo is one cell of a picture sheet (background-size / -position set inline). Shapes: sq (heads, faces, pieces), eye (an eye
+   close-up, wide), tall (whole bodies, coats, legs). .pb-cc-picpop = the large photo shown beside the list on hover. */
+.pb-cc-tile.has-pic { padding: 0 0 5px; justify-content: flex-start; background: #000; }
+.pb-cc-pic { display: block; flex: none; width: 100%; background-color: #16130f; background-repeat: no-repeat; border-bottom: 1px solid #6f5d3d; margin-bottom: 4px; image-rendering: auto; }
+.pb-cc-pic.sq { aspect-ratio: 1 / 1; } .pb-cc-pic.eye { aspect-ratio: 320 / 120; } .pb-cc-pic.tall { aspect-ratio: 192 / 256; }
+.pb-cc-tile.has-pic span { padding: 0 3px; }
+.pb-cc-tiles.pb-cc-hair.pb-cc-eyes, .pb-cc-tiles.pb-cc-eyes { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.pb-cc-tiles.pb-cc-mixed > .ms-tty-btn { align-self: end; }
+.pb-cc-picpop { position: fixed; z-index: 2147483000; display: none; pointer-events: none; padding: 6px; background: #000; border: 2px solid #fff; box-shadow: 0 6px 28px rgba(0,0,0,.8); font-family: 'DotGothic16', monospace; }
+.pb-cc-picpop b { display: block; margin-top: 6px; color: #fff; font-size: 12px; font-weight: normal; letter-spacing: .08em; text-transform: uppercase; text-align: center; overflow-wrap: anywhere; }
+/* THE UNDO + THE WEARING NOW (2026-12-21) */
+.pb-cc-histbar { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+.pb-cc-histbar .ms-tty-btn { flex: 1 1 0; min-width: 96px; padding: 8px 6px; }
+.pb-cc-histbar .ms-tty-btn:disabled { opacity: .38; cursor: default; }
+.pb-cc-wearing { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 4px 0 8px; }
+.pb-cc-wearing > .pb-creator-colorlabel { margin: 0 4px 0 0; min-width: 0; }
+.pb-cc-wornchip { display: inline-flex; align-items: stretch; max-width: 100%; border: 1px solid #6f5d3d; background: #000; }
+.pb-cc-wornname, .pb-cc-wornx { font: inherit; font-size: 10px; letter-spacing: .04em; text-transform: uppercase; color: #eee1be; background: none; border: 0; cursor: pointer; padding: 4px 6px; }
+.pb-cc-wornname { text-align: left; overflow-wrap: anywhere; }
+.pb-cc-wornname:hover { color: #fff; }
+.pb-cc-wornx { color: #ff6a5c; border-left: 1px solid #6f5d3d; }
+.pb-cc-wornx:hover { background: rgba(255,106,92,.18); }
+/* THE WIDE CREATOR (2026-12-21): while the creator is open the stats column is not drawn and the creator's column takes its room */
+.pb-body[data-creator="1"][data-tab] { grid-template-columns: minmax(0, 46%) minmax(0, 1fr) 0; }
+@media (max-width: 1100px) { .pb-body[data-creator="1"][data-tab] { grid-template-columns: minmax(0, 1fr); } }
 /* THE SHELVES (2026-11-02): the name tiles (hair, clothes, skins) fit their names: a hair-line smaller, no letter gaps, a long word hyphenated */
 .pb-cc-tiles.pb-cc-hair { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }   /* (THE BODY SLOTS 2026-11-03: 96 -> 112 px, so a long word like FIREFIGHTER / MOTORCYCLE fits whole on one line) */
 .pb-cc-hair .pb-cc-tile { font-size: 9px; letter-spacing: .02em; padding: 5px 4px; }
