@@ -2075,6 +2075,26 @@ Plan + mock-ups first, his OK 12-21 ("yeah let's do all of that"): pictures on e
 - THE REAL NAMES: the pack names that said nothing ("Hair 01", "Harvey 1") were renamed at their sprites.js rows by what the photo
   shows; ids unchanged, his own renames (THE RENAMED PICKS) still win.
 
+## THE GAME FACE, PASS 3: THE SMOOTH HEAD + THE REAL LASHES (2026-12-21, mondo on pass 2: "no it still looks really rough and chunky, not natural at all. and there ARE separate eyelash models in the character creator, what are you even talking about? Try again")
+- WHY IT WAS CHUNKY, three causes: the MPFB head is ~5,000 vertices and was drawn as flat facets on the big stage; passes 1 + 2 pushed those
+  vertices about by hand-written rules; the lashes were painted on the skin, where an eye is ~55 texels wide.
+- THE SHAPE is now fitted to a real sculpt: Meshy made a fine head from his two pictures (multi-image, `multi.glb` in project files
+  creator-game-face/); `docs/creator/game-face/pass3/` wraps the MPFB head onto it (landmarks + non-rigid ICP), sets the ears by a turn + scale of
+  their own shape, puts the balls, lids, crease and mouth lining back in order and writes `gameFace.json`. Run in a scratch copy of game-face/:
+  `gcc -O3 -shared -fPIC -o r.so r.c -lm`, `multi.npz` beside it (V, N, F, C read off multi.glb), `icp.py`, `fin.py`, `skin3.py`, then
+  `node bake-custom-shape.js`. lib.py `R` is the checkout's path.
+- THE SKIN + THE BROWS (`skin3.py`): flat tone, fine pores, blush, lips and brows where the sculpt has them.
+- THE SMOOTH HEAD (three-renderer.js `headSmooth`): on a SHARP rig (creator stage, portraits) the head's triangles are cut finer and curved by their
+  own normals (PN triangles; three passes; edges shared with uncut triangles stay uncut, so no cracks). Every MPFB face gets it. A new vertex moves
+  with the mean of its two parents' face shapes. Board / field rigs are unchanged. Off: `window.EW_NO_SMOOTH_HEAD`.
+- THE REAL LASHES: "Mesh lashes 1-5" are Mindfront's modelled hairs (MakeHuman pack, CC0), 900 to 1,650 a style; until now the game only drew them flat.
+  `bake-lash-mesh.py` writes each hair in the frame of the lid's edge (`mpfb/looks/lash_mesh.json`), three-renderer.js `lashWrite` stands them on the
+  lids, so they follow the sliders, a sculpted head and the blink. Sharp rigs only; elsewhere the drawn layer as before. Colour = vertex colours
+  (black, or the lash colour pick). Off: `window.EW_NO_REAL_LASHES`. The preset wears Mesh lashes 4.
+- THE SMALL MOUTH: talk and emote moves of the mouth and jaw are worn at 60 % on this shape (`gmF` in faceLabTick), else the lower lip pulls into a V.
+- KNOWN: a fully shut lid shows a dark fold for the blink's 40 ms; a wide open mouth is still pointed. CHECKED in Chromium WebGL2 only: front, turned,
+  side, blink, mild smile, two hairs, the default female. Not checked: WebGPU, the other bodies.
+
 ## THE GAME FACE, PASS 2 (2026-12-21, mondo: "let's do another pass, looks too uncanny" + a side picture: "side profile too")
 - WHY IT WAS UNCANNY: pass 1 was fitted from the front only. From the side the nose stood 8 mm off a flat face, the mouth and chin were
   13 mm too far forward, the brow was a flat shelf 9 mm over the eyes (the stern look) and the eyes sat too deep.
