@@ -76,7 +76,7 @@ function buildJobs() {
   (L.skins || []).forEach(r => { const s = side(r[1]); if (s) add('mhSkin:' + r[0], s, { mhSkin: r[0], hair: 'bald' }, V.face); else both('mhSkin:' + r[0], { mhSkin: r[0], hair: 'bald' }, V.face); });
   // face presets (each on its own gender's body), the base bodies (whole body, dressed as a new look is)
   const zero = Object.fromEntries((W.EW_FACE_RESET_KEYS || W.EW_MPFB_FACE_KEYS || []).map(k => [k, 0]));
-  (W.EW_MPFB_FACE_PRESETS || []).forEach(p => add('facePreset:' + p.id, p.gender === 'female' ? 'f' : 'm', Object.assign({}, zero, p.face || {}), V.face));
+  (W.EW_MPFB_FACE_PRESETS || []).forEach(p => add('facePreset:' + p.id, p.gender === 'female' ? 'f' : 'm', Object.assign({}, zero, p.face || {}, p.look ? Object.assign({ hair: 'bald' }, p.look) : null), V.face));
   (W.EW_MPFB_BODIES || []).forEach(b => jobs.push({ key: 'body:' + b.id, body: b.gender === 'female' ? 'f' : 'm', bodyId: b.id, patch: {}, view: V.full, shape: 'tall', dressed: true }));
   // the shaped heads + ears (a reshape of the body's own head)
   (W.EW_SHAPE_HEADS || []).forEach(r => both('shape:' + r[0], { [r[0]]: 1 }, V.head));

@@ -1371,7 +1371,7 @@ const ccIcon = (key) => CC_ICONS[key] ? h('i', { className: 'pb-cc-icon', 'aria-
    name-only tile. Hovering a photo tile shows it large beside the list (ccPicHover: one element, no re-render). Notes:
    docs/notes/character-creator.md "THE PICK PICTURES". */
 const CC_PICS_BASE = 'https://cdn.entropywars.net/Assets/ui/creator-picks/';
-const CC_PICS_INDEX = 'ccp_202612210803.json';
+const CC_PICS_INDEX = 'ccp_202612212105.json';
 let _ccPics = null, _ccPicsAsked = false;
 const _ccPicsSubs = new Set();
 function ccPicsLoad() {
@@ -2185,6 +2185,11 @@ function CreatorControls({ appearance, gender, disabled, onChange, footer, name,
                   if (same && cv.walk) cv.walk();
                 })) : null,
     null);
+  /* THE GAME FACE (2026-12-21): a preset may carry a `look` beside its sliders (the gameFace head shape + its painted skin, brows, eyes).
+     Any other face pick takes that head shape and its skin off again (the lid lines and lips are painted for that shape only) */
+  const facePresetPatch = (p) => Object.assign(Object.fromEntries((window.EW_FACE_RESET_KEYS || window.EW_MPFB_FACE_KEYS || []).map(k => [k, 0])), gameFaceOff(), p.face || {},
+    p.look ? Object.assign(Object.fromEntries((window.EW_SHAPE_HEADS || []).map(([k]) => [k, 0])), p.look) : null);
+  const gameFaceOff = () => Object.assign({}, +appearance.gameFace ? { gameFace: 0 } : null, appearance.mhSkin === 'ew_game_face' ? { mhSkin: 'own' } : null);
   const facePresetPics = !!window.mpfbFacePatch && (window.EW_MPFB_FACE_PRESETS || []).some(p => ccPicOf('facePreset', p.id, picSide));
   const ccFaceTab = () => h(React.Fragment, null,
               /* THE FACE SLIDERS (2026-11-02, mondo: "a standard AAA video game character creator where you can control the size of
@@ -2194,12 +2199,12 @@ function CreatorControls({ appearance, gender, disabled, onChange, footer, name,
                 /* THE DEFAULT FACES (2026-11-03, mondo: good-looking male + female default faces): the body gender's default face
                    (sprites.js EW_MPFB_DEFAULT_FACES) or MakeHuman's own neutral face (every face slider at 0), in one click */
                 window.mpfbFacePatch ? h('div', { className: 'pb-creator-options', role: 'group', 'aria-label': 'Face preset', 'data-cc-cam-own': 'face' },
-                  h('button', { className: 'ms-tty-btn', title: 'Every face slider at this body\u2019s default face', onClick: () => changeAppearance(window.mpfbFacePatch(appearance, appearance.body, true)) }, 'DEFAULT FACE'),
-                  h('button', { className: 'ms-tty-btn', title: 'Every face slider at 0 (MakeHuman\u2019s own face)', onClick: () => changeAppearance(Object.fromEntries((window.EW_FACE_RESET_KEYS || window.EW_MPFB_FACE_KEYS || []).map(k => [k, 0]))) }, 'NEUTRAL FACE'),
+                  h('button', { className: 'ms-tty-btn', title: 'Every face slider at this body\u2019s default face', onClick: () => changeAppearance(Object.assign({}, window.mpfbFacePatch(appearance, appearance.body, true), gameFaceOff())) }, 'DEFAULT FACE'),
+                  h('button', { className: 'ms-tty-btn', title: 'Every face slider at 0 (MakeHuman\u2019s own face)', onClick: () => changeAppearance(facePresetPatch({})) }, 'NEUTRAL FACE'),
                   /* THE FACE PRESETS (2026-11-03): MakeHuman community faces baked by bake-faces.js (sprites.js EW_MPFB_FACE_PRESETS);
                      a pick sets every face slider (the ones the preset leaves out go to 0) */
                   facePresetPics ? null : (window.EW_MPFB_FACE_PRESETS || []).map(p => h('button', { key: p.id, className: 'ms-tty-btn', title: [p.label, p.author, p.license].filter(Boolean).join(' \u00b7 '),
-                    onClick: () => changeAppearance(Object.assign(Object.fromEntries((window.EW_FACE_RESET_KEYS || window.EW_MPFB_FACE_KEYS || []).map(k => [k, 0])), p.face || {})) },
+                    onClick: () => changeAppearance(facePresetPatch(p)) },
                     p.label.toUpperCase() + (p.gender === 'female' ? ' \u2640' : ' \u2642')))) : null,
                 /* THE PICK PICTURES: the face presets as photo tiles (this body's gender first) */
                 h('div', { className: 'pb-creator-options', role: 'group', 'aria-label': 'Face feature', 'data-cc-cam-own': 'face' },
@@ -2212,7 +2217,7 @@ function CreatorControls({ appearance, gender, disabled, onChange, footer, name,
                   h('div', { className: 'pb-cc-tiles pb-cc-hair', role: 'group', 'aria-label': 'Face preset faces', 'data-cc-cam-own': 'face' },
                     (window.EW_MPFB_FACE_PRESETS || []).slice().sort((x, y) => ((x.gender === 'female') === femaleBody ? 0 : 1) - ((y.gender === 'female') === femaleBody ? 0 : 1)).map(p =>
                       picTile('facePreset', p.id, p.label, { key: p.id, className: 'pb-cc-tile pb-hair-tile', title: [p.label, p.author, p.license].filter(Boolean).join(' \u00b7 '),
-                        onClick: () => changeAppearance(Object.assign(Object.fromEntries((window.EW_FACE_RESET_KEYS || window.EW_MPFB_FACE_KEYS || []).map(k => [k, 0])), p.face || {})) },
+                        onClick: () => changeAppearance(facePresetPatch(p)) },
                         h('span', null, p.label + (p.gender === 'female' ? ' \u2640' : ' \u2642')))))) :
                 (() => { const g = window.EW_MPFB_FACE_SLIDERS.find(x => x.id === faceCat && !x.inHeads && !x.inEars) || window.EW_MPFB_FACE_SLIDERS[0];
                   /* THE PICKS FIRST (2026-12-21): a face tab's picture picks and colours come first, its sliders after them */
