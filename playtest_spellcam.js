@@ -92,7 +92,7 @@ const TILT_START = process.env.START_CAM ? JSON.parse(process.env.START_CAM) : n
   await page.evaluate(() => { window.EW_DISABLE_INTRO_CINE = true; });
   await page.evaluate(() => window._goToVsCpu());
   await sleep(1500);
-  await page.evaluate((label) => { const cards = [...document.querySelectorAll('.ms-tty-card, .ms-map-card')]; const c = cards.find(b => { const t = b.querySelector('b'); return ((t && t.textContent) || b.textContent || '').trim() === label || (b.textContent || '').includes(label); }); if (c) c.click(); }, m.label);
+  await page.evaluate((label) => { const cards = [...document.querySelectorAll('.ms-tty-siterow, .ms-tty-card, .ms-map-card')]; const c = cards.find(b => { const t = b.querySelector('b'); return ((t && t.textContent) || b.textContent || '').trim() === label || (b.textContent || '').includes(label); }); if (c) c.click(); }, m.label);
   await sleep(500);
   await page.evaluate(() => { const el = [...document.querySelectorAll('.ms-tty-row, .ms-mode-card')].find(b => /team\s*death\s*match/i.test(b.textContent || '')); if (el) el.click(); });
   await sleep(600);

@@ -3755,7 +3755,7 @@ function HorologeBlade({ b, idx, sel, active, muted, fireId, onFire, onHover, co
   // the right-hand chips so it reads first on quick-menu and target rows.
   if (b.superEff) put('press', h('span', {
     key: 'se', className: 'hrlg-supereff' + (b.superEff === 'half' ? ' half' : ''),
-    title: b.superEff === 'half' ? '+1 AP back: it presses, but a resistance takes 1 off' : 'Super effective against this target! +2 AP back',
+    title: b.superEff === 'half' ? '+1 AP back: a super effective type alone, or a resistance takes 1 off the press' : 'Super effective against this target! +2 AP back',
   }, '!'), true);
   // Red !-circle: the target is IMMUNE to (or ABSORBS) this action's element — the warning twin of the green one.
   if (b.immWarn) put('press', h('span', {
