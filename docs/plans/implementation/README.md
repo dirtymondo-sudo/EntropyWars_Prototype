@@ -228,7 +228,7 @@ HONEST SIZE: the empty groups are hidden, so they were never drawn; this fixes t
 
 ## Job 03, the one twin (12-21)
 
-**Start** main `26dc0b3`. **Result** the PR of 21 Dec, page token `?v=20261221-onetwin-01-cors`, renderer stamp `12-21 the one twin`.
+**Start** main `26dc0b3`. **Result** PR #3024, page token `?v=20261221-onetwin-01-cors`, renderer stamp `12-21 the one twin`.
 
 THE ONE TWIN (three-renderer.js `_oneTwinWear`, notes rendering-loading-perf.md "THE ONE TWIN"): the pieces of one body that can share a draw wear ONE see-through twin and ONE outline twin between them, drawn as one skinned mesh (a skinned piece keeps its bones and weights; a loose piece, a car panel or a held weapon, is weighted whole to itself as a bone). Same two materials, colours, stencil, depth rules and draw order as before. A body of N pieces costs N + 2 draws in place of 3N. A piece with shape keys, a one-piece body and the Neon Sign Girl keep a pair a piece, as before. A hidden piece leaves the joined twins; a piece that changes is seen and the twins are laid again. The Last Stand aura hangs on the joined hull (3 shells a unit, not 3 a piece). Lazy: a body whose twins nobody draws (a walker, a townsperson) never builds the joined geometry. The old way: `?twins=old`.
 
@@ -249,7 +249,7 @@ What it is worth on the PC, from his own rows (not measured there yet): rows 319
 
 ## Job 03 record
 
-- **Status:** built and live 21 Dec 2026. PRs #3018, #3020, #3021, #3022, #3023 and the one twin's PR.
+- **Status:** built and live 21 Dec 2026. PRs #3018, #3020, #3021, #3022, #3023 and #3024 (the one twin).
 - **The stall:** every settled frame of a fight costs too much on the PC (Firefox, WebGPU, RX 470): 15 to 26 FPS at cap 30, the game's JS 24 to 40 ms a picture, the graphics side answering 52 to 140 ms later. Both follow the draw count (about 0.13 ms of JS a draw there, three times the cloud's).
 - **Findings:** (1) every unit piece was drawn three times (body, see-through twin, outline twin); (2) a real leak: one effect batch per effect picture was kept all match (8 to 57 groups in four minutes), hidden so not drawn; (3) the pace (job 02) holds 30 when the machine can (30.4 FPS, 33 ms gaps, in a fight's first 30 s); (4) half resolution gave back 10 FPS in a heavy fight, post effects off gave nothing: the card's per-pixel work in the scene pass is a second blocker, not named yet.
 - **Changes:** the counters (`gq.tw`, `ub`, `sk`, `hc`, `hk`, `arena`, `party`), the test switches (`?twins=off`, `?bench=1`), THE IDLE BATCH LEAVES (PR #3023), THE ONE TWIN.
