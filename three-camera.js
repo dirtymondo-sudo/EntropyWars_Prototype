@@ -3513,18 +3513,23 @@ var EWCine = (function () {
             return new Promise(function (ok) { var q = db.transaction('shots', 'readonly').objectStore('shots').get(site); q.onsuccess = function () { ok(q.result || null); }; q.onerror = function () { ok(null); }; });
         }).catch(function () { return null; });
     }
-    /* the picture the map select shows for a site: this browser's own shot, else the one on R2; null when neither loads */
+    /* the picture the map select shows for a site, in this order: a shot taken in this browser SINCE THE RETAKE
+       (12-21, key `v2:<site>`), else the one on R2, else this browser's older shot (key `<site>`, kept, never deleted);
+       null when none loads. THE RETAKE (12-21): every R2 picture was retaken with the bigger fight bodies, and a
+       browser that held its own older shots would have gone on showing those in place of the new ones. */
     function mapShotUrl(site) {
         if (!site) return Promise.resolve(null);
         if (_urls[site] !== undefined) return Promise.resolve(_urls[site]);
-        return shotGet(site).then(function (blob) {
+        return shotGet('v2:' + site).then(function (blob) {
             if (blob) return (_urls[site] = URL.createObjectURL(blob));
             var tok = window._EW_BUILD_TOKEN ? '?v=' + window._EW_BUILD_TOKEN : '';
             var url = 'https://cdn.entropywars.net/Assets/ui/mapshots/' + encodeURIComponent(site) + '.jpg' + tok;
             return new Promise(function (ok) {
                 var im = new Image();
                 im.onload = function () { ok(_urls[site] = url); };
-                im.onerror = function () { ok(_urls[site] = null); };
+                im.onerror = function () {
+                    shotGet(site).then(function (old) { ok(_urls[site] = old ? URL.createObjectURL(old) : null); });
+                };
                 im.src = url;
             });
         });
@@ -3789,7 +3794,7 @@ var EWCine = (function () {
                     if (!b) { toast('THE MAP SHOT CAME BACK EMPTY'); return; }
                     if (_urls[site]) { try { URL.revokeObjectURL(_urls[site]); } catch (e) {} }
                     delete _urls[site];
-                    shotPut(site, b).catch(function () {});
+                    shotPut('v2:' + site, b).catch(function () {});
                     download(b, safeName(site) + '.jpg');
                     toast('MAP SHOT · ' + safeName(site) + '.jpg · R2 Assets/ui/mapshots/');
                 }, 'image/jpeg', 0.88);

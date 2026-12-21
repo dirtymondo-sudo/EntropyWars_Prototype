@@ -1093,6 +1093,15 @@ right side and it changes based on what map you are hovered over/selected". He p
   - The site file (stamp, summary, the stabilization checklist, the crossings) was the middle band; it now opens over the
     picture from the plate's SITE FILE chip (`.ms-tty-band.ms-tty-fileover`, so the theme's hidden words stay hidden).
 - THE LOADING CIRCLE (12-21, token mapsteps-02; mondo: not the board's grid while it loads): `MapShot` box mode shows `.ms-tty-shotload` (a
+- THE RETAKE (12-21, mondo: "the units are too small in the screenshots", since THE BIG BODIES): all 39 pictures on R2
+  `Assets/ui/mapshots/` retaken from a real VS CPU match on each map (bodies 1.4x, camera on the player's spawn lane pulled
+  0.3 toward the board's middle, zoom 1.7, tilt 42, page layers hidden, 1600x900 JPEG q88). The old pictures are kept in
+  `/mnt/project-files/map-select-layouts/old-shots/`. Traps met taking them: start only after `hqArenaOf(mode).ready` (else
+  bodyScale latches 1); seat 2 must not be `local` (a hot-seat match shows the ACTIVE seat's fog, so the player's team
+  vanishes when the enemy acts first); `camera.moveTo` needs `_allowZoomChange` + `_bypassCap`, and the camera takes over
+  10 s to settle in the cloud. Hollow Earth's board reports bodyScale 1. The Haunted House's lane is under trees.
+  three-camera.js `mapShotUrl` order is now: a shot taken in this browser since the retake (IndexedDB key `v2:<site>`),
+  else R2, else this browser's older shot (key `<site>`, kept): a browser holding its own old shots sees the new ones.
   turning circle) until `EWCine.mapShotUrl` answers; the grid `.ms-tty-shotnone` stands only for a site with NO picture on file.
 - Foot: the summary line is the SITE variant's only (the plate carries it); NEXT: MODE ▸ / NEXT: SETTINGS ▸ walks the tabs;
   CONFIRM works from any tab.
